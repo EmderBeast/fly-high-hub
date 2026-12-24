@@ -77,17 +77,18 @@ async function welt() {
     // von = das Dokument, das schreibt: Der Browser meldet eine Änderung allen anderen Dokumenten, in jedem Tab. traege = so viele Millisekunden braucht ein
     // Tab für jede Meldung. Im Speicher steht dann schon der letzte Stand, während er noch die erste hört: Wie in Chrome, wenn er gerade beschäftigt ist
     // prozesse = jeder Tab hat seinen eigenen, mit seiner Abschrift des Speichers (T.M). Was ein anderer schreibt, steht dort etwas später, jeder Eintrag
-    // für sich. Bis der Browser es bestätigt (T.eigen), geht vor, was der Tab selbst geschrieben hat. Am Ende gilt die Reihenfolge beim Browser (M)
+    // für sich (nach je 3 ms, oder prozesse = so viele). Bis der Browser es bestätigt (T.eigen), geht vor, was der Tab selbst geschrieben hat. Am Ende gilt
+    // die Reihenfolge beim Browser (M)
     G.setze = (k, v, von, T = von?.T) => {
       const S = T ? T.M : M, vorher = S.get(k) ?? null; if (v !== null) v = String(v); if (v === vorher) return;
       lege(S, k, v); if (v !== null && belegt(S) > G.platz) { lege(S, k, vorher); throw new Error("QuotaExceededError"); }
       const sag = (t, alt) => { for (const d of t.dokumente()) if (d !== von) { const f = () => { for (const f of d.hoert) f({ key: k, oldValue: alt, newValue: v }); }; if (G.traege) spaeter(f, (t.frei = Math.max(t.frei || 0, uhr) + G.traege) - uhr, t, false, true); else setImmediate(f); } };
       if (S === M) { for (const t of G.tabs) sag(t, vorher); return; }
       T.eigen[k] = (T.eigen[k] || 0) + 1; spaeter(() => { const alt = M.get(k) ?? null; lege(M, k, v);
-        for (const t of G.tabs) spaeter(() => { if (t === T) t.eigen[k]--; else if (!t.eigen[k]) lege(t.M, k, v); if (alt !== v) sag(t, alt); }, (t.post = Math.max(t.post || 0, uhr) + 3) - uhr); }, 1);
+        for (const t of G.tabs) spaeter(() => { if (t === T) t.eigen[k]--; else if (!t.eigen[k]) lege(t.M, k, v); if (alt !== v) sag(t, alt); }, (t.post = Math.max(t.post || 0, uhr) + (+G.prozesse > 1 ? G.prozesse : 3)) - uhr); }, 1);
     };
     G.anmelden = async u => { G.uid = u; G.tok = (name + u + ++nr).replace(/\W/g, "").padEnd(40, "s"); raw.prepare(`INSERT INTO sessions (th, uid, created, expires) VALUES (?, ?, 1, 9e15)`).run(await sha256(G.tok), u); };
-    G.auf = async () => { const T = await tab(G); G.tabs.push(T); await T.start(); return T; };
+    G.auf = async ohneHub => { const T = await tab(G); G.tabs.push(T); await T.start(ohneHub); return T; };   // ohneHub = nur diese App, unter ihrer eigenen Adresse geöffnet
     Object.defineProperty(G, "tab", { get: () => G.tabs.find(t => t.sichtbar) || G.tabs[0] });
     G.lies = k => parse(M.get(k) ?? null); G.uhr = () => uhr + geht; G.sprache = sprache;
     if (uid) await G.anmelden(uid); W.geraete.push(G); if (auf) await G.auf(); return G;
@@ -141,7 +142,7 @@ async function welt() {
     };
     T.app = app => T.rahmen["panel-" + app].contentDocument; T.lade = lade;
     T.neuLaden = () => { T.geladen = (T.geladen || 0) + 1; for (const id in T.rahmen) { const dran = () => T.frei > uhr ? spaeter(dran, T.frei - uhr, T) : lade(id.slice(6)); spaeter(dran, 150, T); } };   // erst was schon wartet, dann die neue Seite
-    T.start = async () => { (G.frueher ? FRUEHER : LOGIN).runInContext(T.w); await W.warte(5); for (const a of G.apps) lade(a); await ruhe(); };
+    T.start = async ohneHub => { if (!ohneHub) { (G.frueher ? FRUEHER : LOGIN).runInContext(T.w); await W.warte(5); } for (const a of ohneHub ? [ohneHub] : G.apps) lade(a); await ruhe(); };
     const sicht = async () => { for (const f of doc.visibilitychange || []) f(); await ruhe(); };
     T.weg = async starr => { if (!T.sichtbar) return; T.sichtbar = false; await sicht(); T.starr = !!starr; };
     T.da = async () => { if (T.sichtbar) return; T.starr = false; while (wach.length) wach.shift()(); T.sichtbar = true; await sicht(); };
@@ -518,6 +519,14 @@ const SZENEN = {
     { const rot = []; for (const p of [9, 13, 17, 21]) { const W = await welt(), B = buch(), pc = await W.geraet("PC", { schutz: true }), h = await W.geraet("Handy", { prozesse: true, schutz: true }), t1 = h.tab; await W.warte(5 * S); const t2 = await h.auf(); await W.warte(5 * S); await auf.cc(pc.tab, B, 0); await W.warte(3 * S);
         W.bremse = t => t === t1 ? 24 : 0; await t1.melde("online"); await W.warte(p); await auf.konto(t2, true, "Zweit"); await W.warte(MIN); W.bremse = null; await ausklingen(W); if (fehlt(W, B).length || verirrt(W, B).length || ungleich(W).length) rot.push(p + " ms" + kurz(fehlt(W, B)) + kurz(verirrt(W, B))); }
       ok(!rot.length, "ein neues Gerät mit zwei Tabs: Der erste holt gerade die Teams, da legt der andere das erste neue Spielkonto an. Die Teams bleiben in ihrem" + kurz(rot)); }
+    // Beim ersten Öffnen nach dem Umbau gibt es noch keine Prüfsumme (SUM in hub/login.js). Ein Simulator ohne Hub schreibt nie eine, und in einem Browser, der nichts
+    // meldet, darf der Hub sie nicht vergessen. p: Der erste Tab schickt etwa 60 ms nach dem
+    // Anstoß, die beiden Hälften des Wechsels kommen 3 ms auseinander an. halb = so lange stand im Konto nur die eine
+    for (const [t, taub, ohne] of [["der Simulator läuft daneben ohne Hub", false, "cc"], ["der Browser meldet nichts", true]]) { const rot = []; for (let p = 38; p < 56; p++) { const B = buch(), m = frisch(B), da = profil(); da.teams[0].team = ccTeam(m); B.wo.set(m, "");
+        const W = await welt(), pc = await W.geraet("PC", { prozesse: true, schutz: true, taub, daten: { [CC]: J({ mine: da }), [KONTEN]: J({ cur: "a1", list: [{ id: "a1", name: "" }], data: {} }) } }), t1 = pc.tab; await W.warte(5 * S); const t2 = await pc.auf(ohne); await W.warte(5 * S); if (!ohne) await auf.tbNeu(t2, B); await W.warte(10 * S);
+        const da0 = fehlt(W, B).length; await t1.melde("online"); await W.warte(p); await auf.konto(t2, true, "Zweit"); let halb = 0; for (let i = 0; i < 40; i++) { await W.warte(1); if (fehlt(W, B).length) halb++; } await W.warte(MIN); await ausklingen(W);
+        if (da0 || halb || fehlt(W, B).length || verirrt(W, B).length || ungleich(W).length) rot.push(p + " ms" + (da0 ? " · die Szene passt nicht mehr" : halb ? " halb" : "") + kurz(fehlt(W, B)) + kurz(verirrt(W, B)) + kurz(ungleich(W))); }
+      ok(!rot.length, `das erste Mal nach dem Umbau, ${t}, und man wechselt im anderen Tab das Spielkonto: Es geht nie nur die eine Hälfte ins Konto` + kurz(rot)); }
     // Danach steht wieder derselbe Text da wie vor dem ersten Wechsel, und die Meldung zum ersten kommt erst jetzt: Das war kein anderer Tab
     { const rot = []; for (const n of [6, 12]) { const W = await welt(), B = buch(), pc = await W.geraet("PC", { prozesse: true, schutz: true, traege: 3000 }), T = pc.tab; await W.warte(5 * S); await auf.cc(T, B, 0); await W.warte(MIN); await auf.konto(T, true, "Zweit"); await W.warte(n * S); await auf.konto(T); await ausklingen(W); if (fehlt(W, B).length || verirrt(W, B).length) rot.push(n + " s"); }
       ok(!rot.length, "ein sehr langsames Gerät, ein neues Spielkonto angelegt und gleich wieder zurück" + kurz(rot)); }
@@ -549,6 +558,41 @@ const SZENEN = {
     { const rot = []; for (const s of [2, 4, 8]) for (const um of [false, true]) { const W = await welt(), B = buch(), pc = await W.geraet("PC", { prozesse: true, traege: 1 }), t2 = pc.tab; await W.warte(5 * S); const t1 = await pc.auf(); t1.frei = uhr + (s + 1) * S;
         const los = [() => auf.tbNeu(t2, B), () => auf.tbNeu(t1, B)]; if (um) los.reverse(); for (const f of los) await f(); await W.warte(s * S); await auf.tbNeu(t1, B); await W.warte(MIN); await ausklingen(W); if (rest(W, B)) rot.push(s + " s" + (um ? " umgekehrt" : "") + rest(W, B)); }
       ok(!rot.length, "beide speichern zugleich, eins ist dabei noch beim Laden und hört erst Sekunden später davon" + kurz(rot)); }
+  },
+  "Zwei Hub-Konten in einem Browser": async () => {
+    // Ein Tab von vorhin zeigt noch die Teams des vorigen Kontos. Was man dort jetzt anlegt, gehört dem Konto, das inzwischen angemeldet ist. Alles andere nicht
+    const fremd = (W, uid, B) => [...B.lebt, ...B.tot].filter(m => imKonto(W, uid).has(m)), rest = (W, A, Z) => kurz(fehlt(W, A, U1)) + kurz(fehlt(W, Z, U2)) + (fremd(W, U2, A).length ? " im anderen Konto:" + kurz(fremd(W, U2, A)) : "") + (fremd(W, U1, Z).length ? " im ersten Konto:" + kurz(fremd(W, U1, Z)) : "");
+    for (const [t, weg, zurueck] of [["ohne Netz", g => { g.netz = false; }, g => { g.netz = true; }], ["mit langsamem Netz", g => { g.hin = g.her = 700; }, g => { g.hin = g.her = 0; }]]) { const rot = []; for (const prozesse of [false, true]) for (const p of [0, 1, 20, 160, 1000]) {
+        const W = await welt(), A = buch(), Z = buch(), pc = await W.geraet("PC", { prozesse, schutz: true }), t1 = pc.tab; await W.geraet("Handy", { uid: U2 }); await W.warte(5 * S); for (let i = 0; i < 3; i++) await auf.tbNeu(t1, A, "Geheim " + i); await auf.cc(t1, A, 0); await W.warte(3 * S); await auf.tbNeu(t1, A); await auf.konto(t1, true, "Zweit"); await auf.cc(t1, A, 1); await W.warte(10 * S);
+        await t1.weg(); await pc.anmelden(U2); const t2 = await pc.auf(); await W.warte(5 * S); weg(pc); await t2.weg(); await t1.da(); await W.warte(p); await auf.tbNeu(t1, Z); await auf.cc(t1, Z, 2); await W.warte(20 * S); zurueck(pc); await W.warte(3 * MIN); const r = rest(W, A, Z); if (r) rot.push(p + " ms" + (prozesse ? " eigene Prozesse" : "") + r); }
+      ok(!rot.length, `im neuen Tab meldet sich jemand anders an, dann legt man im alten ${t} ein Team an: Nur dieses kommt ins neue Konto` + kurz(rot)); }
+    // Der alte Tab war beim ersten Wechsel vorn. Danach geht es ohne ihn hin und zurück, und wieder ist das zweite Konto dran. Er weiß also, wer angemeldet ist
+    { const rot = []; for (const leer of [true, false]) for (const prozesse of [false, true]) for (const cc of [false, true]) for (const p of [0, 20]) { const W = await welt(), A = buch(), Z = buch(), pc = await W.geraet("PC", { prozesse, schutz: true }), t1 = pc.tab, h = leer ? null : await W.geraet("Handy", { uid: U2 }); await W.warte(5 * S);
+        if (h) { await auf.tbNeu(h.tab, Z); await auf.cc(h.tab, Z, 0); } await auf.tbNeu(t1, A); await auf.cc(t1, A, 0); await W.warte(10 * S); await t1.weg(); await pc.anmelden(U2); const t2 = await pc.auf(); await W.warte(5 * S); await t2.weg(); await t1.da(); await W.warte(5 * S); await t1.weg();
+        await pc.anmelden(U1); await t2.da(); await W.warte(5 * S); await auf.tbNeu(t2, A); await auf.cc(t2, A, 1); await W.warte(10 * S); await t2.weg(); await pc.anmelden(U2); const t3 = await pc.auf(); await W.warte(5 * S);
+        await t3.weg(); await t1.da(); await W.warte(p); await (cc ? auf.cc(t1, Z, 2) : auf.tbNeu(t1, Z)); await W.warte(MIN); const r = rest(W, A, Z); if (r) rot.push(p + " ms" + (leer ? " leeres Konto" : "") + (prozesse ? " eigene Prozesse" : "") + r); }
+      ok(!rot.length, "die Konten wechseln hin und her: Im alten Tab steht immer, was dem gehört, der gerade angemeldet ist" + kurz(rot)); }
+    // Zwei Fenster nebeneinander, und man tippt im alten genau in dem Augenblick, in dem sich im neuen jemand anders anmeldet (Q). Bis das alte neu geladen hat,
+    // nimmt der Hub dort nichts mehr an: Es entstünde auf dem Stand des ersten Kontos
+    for (const [t, traege] of [["", 0], [", die Meldungen kommen spät", 30]]) { const rot = []; for (const prozesse of [false, true]) for (const p of [0, 5, 10, 20, 60, 140, 180]) { const W = await welt(), A = buch(), Z = buch(), Q = buch(), pc = await W.geraet("PC", { prozesse, schutz: true, traege }), t1 = pc.tab; await W.warte(5 * S);
+        for (let i = 0; i < 3; i++) await auf.tbNeu(t1, A); await auf.cc(t1, A, 0); await W.warte(3 * S); await auf.tbNeu(t1, A); await auf.konto(t1, true, "Zweit"); await auf.cc(t1, A, 1); await W.warte(30 * S);
+        await pc.anmelden(U2); const t2 = await pc.auf(); await W.warte(p); await auf.tbNeu(t1, Q); await auf.cc(t1, Q, 2); await W.warte(MIN); await auf.tbNeu(t1, Z); await auf.cc(t2, Z, 0); await W.warte(10 * S);
+        for (const t of [...pc.tabs]) await t.zu(); for (const u of [U1, U2]) { await pc.anmelden(u); const t = await pc.auf(); await W.warte(MIN); await t.zu(); } const r = rest(W, A, Z); if (r) rot.push(p + " ms" + (prozesse ? " eigene Prozesse" : "") + r); }
+      ok(!rot.length, `zwei Fenster nebeneinander, im neuen meldet sich jemand anders an, im alten tippt man weiter${t}: Vom ersten Konto kommt nichts ins zweite, und beide haben alles` + kurz(rot)); }
+    // Der alte Tab gleicht gerade ab, während sich im neuen jemand anders anmeldet. Vom Wechsel hört er Eintrag für Eintrag, und mittendrin speichert er den
+    // Zustand des Abgleichs. Bliebe seiner stehen, gälte das zweite Konto hier als Stand des ersten, und dessen Teams wären gelöscht
+    for (const [t, prozesse, antwort] of [["", true, "acc"], [", die Meldungen kommen spät", 40, "acc"], [" und die Daten aus diesem Browser übernimmt", true, "dev"]]) { const rot = []; for (let p = 0; p < 300; p += 10) { const W = await welt(), A = buch(), Z = buch(), pc = await W.geraet("PC", { prozesse, schutz: true, antwort }), t1 = pc.tab, h = await W.geraet("Handy", { uid: U2 }); await W.warte(5 * S);
+        await auf.tbNeu(h.tab, Z); await auf.cc(h.tab, Z, 0); await auf.tbNeu(t1, A); await auf.cc(t1, A, 0); await W.warte(10 * S); pc.netz = false; await auf.tbNeu(t1, A); await W.warte(8 * S); await t1.weg(); pc.netz = true; await t1.da(); await W.warte(p);
+        await pc.anmelden(U2); const t2 = await pc.auf(); await W.warte(MIN); await auf.tbNeu(t2, Z); await W.warte(10 * S); pc.antwort = "acc"; for (const t of [...pc.tabs]) await t.zu(); for (const u of [U1, U2]) { await pc.anmelden(u); const t = await pc.auf(); await W.warte(MIN); await t.zu(); } const r = antwort === "acc" ? rest(W, A, Z) : kurz(fehlt(W, A, U1)) + kurz(fehlt(W, Z, U2)) + kurz(fehlt(W, A, U2)); if (r) rot.push(p + " ms" + r); }
+      ok(!rot.length, `der alte Tab gleicht gerade ab, als sich im neuen jemand anders anmeldet${t}: Jedes Konto behält, was ihm gehört` + kurz(rot)); }
+    // Das Zeichen dafür ist da, aber der Rest kommt nie an (der andere Tab ist genau dabei abgestürzt): Der Hub sperrt niemanden dauerhaft aus
+    { const W = await welt(), B = buch(), pc = await W.geraet("PC", { prozesse: true }), t1 = pc.tab; await W.warte(5 * S); await auf.tbNeu(t1, B); await W.warte(5 * S); const t2 = await pc.auf(); await W.warte(5 * S); t2.w.localStorage.setItem("hfh:acct:way", J([pc.uhr() + 1])); await W.warte(10 * S);
+      await auf.tbNeu(t1, B); await auf.tbNeu(t2, B); await auf.cc(t1, B, 0); await W.warte(MIN); ok(!fehlt(W, B, U1).length, "ein Wechsel bricht mittendrin ab: Nach ein paar Sekunden nimmt der Hub wieder alles an" + kurz(fehlt(W, B, U1))); }
+    // Zwei Tabs merken im selben Augenblick, dass wieder das erste Konto angemeldet ist. Was vom anderen noch nicht hochgeladen war, wartet hier auf dessen nächste Anmeldung
+    { const rot = []; for (const p of [0, 2, 4, 6, 8, 12, 20, 40]) { const W = await welt(), A = buch(), Z = buch(), pc = await W.geraet("PC", { prozesse: true, schutz: true }), t1 = pc.tab; await W.warte(5 * S); for (let i = 0; i < 3; i++) { await auf.tbNeu(t1, A); await auf.cc(t1, A, i); } await W.warte(10 * S);
+        await t1.weg(); await pc.anmelden(U2); const t2 = await pc.auf(); await W.warte(5 * S); await auf.tbNeu(t2, Z); await auf.cc(t2, Z, 3); await W.warte(10 * S); pc.netz = false; await auf.tbNeu(t2, Z); await auf.cc(t2, Z, 1); await W.warte(2 * S); await t2.weg();
+        pc.netz = true; await pc.anmelden(U1); const t3 = await pc.auf(); await W.warte(p); await t3.weg(); await t1.da(); await W.warte(MIN); for (const t of [...pc.tabs]) await t.zu(); await pc.anmelden(U2); await pc.auf(); await W.warte(2 * MIN); const r = rest(W, A, Z); if (r) rot.push(p + " ms" + r); }
+      ok(!rot.length, "zwei Tabs gehen zugleich auf das erste Konto zurück: Was im anderen noch offen war, bleibt beim anderen" + kurz(rot)); }
   },
   "Zwei Tabs, ein weggelegtes Gerät": async () => {
     // Die Seite lädt eine App neu oder der Browser hält sie an, während noch Meldungen unterwegs sind

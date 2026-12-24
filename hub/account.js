@@ -206,21 +206,25 @@
   } };
 
   // Felder, die nur zusammen stimmen, kommen alle von einer Seite. "=" ist ihr gemeinsamer Prüfwert. Haben beide etwas daran geändert, gilt der neuere
-  // Login aus dem Spiel (kontoT), sonst entscheidet who.
-  const unit = (kind, fields, who) => {
-    const sum = v => tiny(fields.map(f => v[f] === undefined ? null : v[f])), login = v => +v.kontoT || 0;
+  // Login aus dem Spiel (kontoT), sonst entscheidet who. "ev.reg" = das Feld reg in ev. Ein Feld aus along kommt mit, ist für sich aber keine Änderung.
+  // Was fehlt oder ab Werk gilt (der Server "gl"), steht nicht im Prüfwert: Trägt eine neue Fassung ein Feld nach, hat niemand etwas geändert.
+  const at = (v, f) => { const [k, n] = f.split("."), e = n ? isObj(v[k]) ? v[k][n] : null : v[k]; return e === undefined ? null : e; };
+  const unit = (kind, fields, who, along = []) => {
+    const sum = v => tiny(fields.map(f => [f, at(v, f)]).filter(e => e[1] !== null && e[1] !== "gl")), login = v => +v.kontoT || 0;
     return { ok: isObj, d: v => Object.assign(kind.d(v), { "=": sum(v) }), m(b, x, y, c) {
-      const o = kind.m(b, x, y, c), sx = sum(x), sy = sum(y), w = sx === sy || b && b["="] === sy ? x : b && b["="] === sx || login(x) < login(y) ? y : login(x) > login(y) ? x : who(b, x, y, c);
-      for (const f of fields) if (has(w, f)) o[f] = w[f]; else delete o[f];
+      const o = kind.m(b, x, y, c), sx = sum(x), sy = sum(y); if (sx === sy) return o;
+      const w = b && b["="] === sy ? x : b && b["="] === sx || login(x) < login(y) ? y : login(x) > login(y) ? x : who(b, x, y, c, o);
+      for (const f of fields.concat(along)) { const [k, n] = f.split("."); if (n) { if (isObj(o[k])) o[k] = Object.assign({}, o[k], { [n]: at(w, f) || "gl" }); } else if (has(w, k)) o[k] = w[k]; else delete o[k]; }
       return o;
     } };
   };
   const quietly = fields => Object.fromEntries(fields.map(f => [f, quiet]));
-  // Diamanten-Rechner (wiki/lib/rechner.js). Er rechnet seinen Stand von selbst auf heute hoch: Dann gibt es rolled, und cur ist eine Zahl, Eingetipptes
-  // ist ein Text. Das hat niemand geändert: Es weicht Eingetipptem, sonst gilt der spätere Tag.
+  // Diamanten-Rechner (wiki/lib/rechner.js, sein Stand: wiki/lib/diastate.js). Er rechnet seinen Stand von selbst auf heute hoch: Dann gibt es rolled, und
+  // cur ist eine Zahl, Eingetipptes ist ein Text. Das hat niemand geändert: Es weicht Eingetipptem, sonst gilt der spätere Tag.
+  // Zum Stand gehört auch der Server (ev.reg, seit dem 24.12.2026 für alles) und ob jemand etwas eingetragen hat (own, seit v = 3).
   // Bis zum 23.12.2026 speicherte schon das Öffnen: 1000 Diamanten, Ziel 5000 und die Einnahmen aus GIVEN. Gibt es noch keinen gemeinsamen Stand, gilt
   // genau das als nicht angefasst und weicht dem, was die andere Seite hat.
-  const STAND = ["cur", "startDate", "todayDone", "tix", "rolled", "kontoT"];
+  const STAND = ["cur", "startDate", "todayDone", "tix", "rolled", "kontoT", "ev.reg"];
   const GIVEN = { daily: { "Daily Mission": 60, "Training Program": 85, "Peak Daily Rankings": 30, "Peak Daily Challenge": 15, "Daily Comfort Pack": 10, "Quiz": 10 },
     weekly: { "Specialty Trial": 520, "Casual Games": 150, "Weekend Bonus": 120, "Weekly Mission": 100, "Instagram": 88, "Triple Clash": 60, "Club Bonus": 50, "Garden Order Goals": 50 },
     biweekly: { "Match Streak 2v2": 960, "Match Streak 3v3": 720, "Character Event": 775, "Check-in Bonus": 50 }, monthly: { "Peak Season Rank": 350, "Maintenance": 300, "Triple Clash Rank Up": 280, "Triple Clash Final Rank": 100 } };
@@ -228,19 +232,23 @@
   const rate = e => [e.amount, e.freq, e.on, /once|biweekly/.test(e.freq) ? e.date : e.freq === "daily" ? 0 : e.day];   // das Datum steht auch da, wo es nicht zählt
   const income = byName(e => isObj(e) ? rate(e) : null), early = byName(e => isObj(e) ? given(e) ? e.name : rate(e) : null), untouched = Object.values(GIVEN).flatMap(o => Object.keys(o)).map(n => [n, tiny(n)]);
   const START = { mode: tiny("goal"), goal: tiny(5000), pull: tiny(""), ev: { on: tiny(true), reg: tiny("gl"), rank: tiny(""), off: {} } };
+  const lines = Object.assign({}, income, { m: (b, x, y, c) => b ? weave(income, b, x, y, c) : weave(early, untouched, x, y, c, true) });   // sources = die Einnahmen auf Global, jp = die in Japan
   const calc = rec(Object.assign(quietly(STAND.concat("target", "tLabel", "mode")), { v: high, ev: rec({ off: rec({}, quiet) }, quiet),
     cp: { d: tiny, m: (b, x, y, c) => !y || !y.id ? x : !x || !x.id ? y : one.m(b, x, y, c) },   // Charakter-Planer ohne Charakter
-    sources: Object.assign({}, income, { m: (b, x, y, c) => b ? weave(income, b, x, y, c) : weave(early, untouched, x, y, c, true) }) }));
-  // v = 2: Der Rechner hat Beträge und Zeilen von früher umgestellt und die Prognosen eingeschaltet (lift). Ist nur eine Seite so weit, gilt ihre Wahl dabei.
-  const diamonds = unit({ d: calc.d, m(b, x, y, c) {
-    const o = calc.m(b || START, x, y, c), w = +x.v === 2 ? x : y; if (!b && x.v !== y.v && isObj(o.ev) && isObj(w.ev) && has(w.ev, "pred")) o.ev = Object.assign({}, o.ev, { pred: w.ev.pred }); return o;
-  } }, STAND, (b, x, y, c) => {
-    const idle = v => !b && v.cur === 1000 && !v.rolled && !v.kontoT && !Object.values(v.tix || {}).some(t => t && t[0] > 0), auto = v => b !== null && typeof v.cur === "number" && !!v.rolled, day = () => x.startDate >= y.startDate ? x : y;
-    if (idle(x) || idle(y)) return !idle(x) ? x : !idle(y) ? y : day();
-    if (!x.tix !== !y.tix && STAND.every(f => f === "tix" || like(x[f], y[f]))) return x.tix ? x : y;   // die Tickets stehen erst seit dem 24.12.2026 hier
+    sources: lines, jp: lines }));
+  // Ab v = 2 hat der Rechner Beträge und Zeilen von früher umgestellt und die Prognosen eingeschaltet (lift). Ist nur eine Seite so weit, gilt ihre Wahl dabei.
+  const stock = unit({ d: calc.d, m(b, x, y, c) {
+    const o = calc.m(b || START, x, y, c), neu = v => +v.v >= 2, w = neu(x) ? x : y; if (!b && neu(x) !== neu(y) && isObj(o.ev) && isObj(w.ev) && has(w.ev, "pred")) o.ev = Object.assign({}, o.ev, { pred: w.ev.pred }); return o;
+  } }, STAND, (b, x, y, c, o) => {
+    const idle = v => +v.v >= 3 ? !v.own && !v.kontoT : !b && v.cur === 1000 && !v.rolled && !v.kontoT && !Object.values(v.tix || {}).some(t => t && t[0] > 0);   // niemand hat etwas eingetragen
+    const auto = v => b !== null && typeof v.cur === "number" && !!v.rolled, day = () => x.startDate >= y.startDate ? x : y;
+    if (idle(x) || idle(y)) return !idle(x) ? x : !idle(y) ? y : Object.assign({}, day(), { ev: o.ev });   // ohne Diamanten zählt die Wahl des Servers für sich
+    if (!x.tix !== !y.tix && STAND.every(f => f === "tix" || like(at(x, f), at(y, f)))) return x.tix ? x : y;   // die Tickets stehen erst seit dem 24.12.2026 hier
     if (auto(x) !== auto(y)) return auto(x) ? y : x;
     if (auto(x)) return day(); c.hit(); return x;
-  });
+  }, ["own"]);
+  // Ein Zug kostet nicht auf jedem Server gleich viel: Haben die Seiten verschiedene, kommt der eingetragene Preis von der, deren Server gilt
+  const diamonds = Object.assign({}, stock, { m(b, x, y, c) { const o = stock.m(b, x, y, c), reg = v => at(v, "ev.reg") || "gl", w = reg(o) === reg(x) ? x : y; if (reg(x) !== reg(y) && has(w, "pull")) o.pull = w.pull; return o; } });
   // Pull-Planer (wiki/lib/pullplan.js): je Banner die Züge und die gewählte Karte. Pity, Gutscheine und (bis zum 23.12.2026) Tickets sind ein Satz.
   const PLAN = ["kontoT", "pity", "pityU", "pityM", "vc", "vb", "tix", "tixU", "tixM", "tixT"];
   const plans = unit(rec(Object.assign(quietly(PLAN.concat("undo")), { want: rec({}), sel: rec({}), old: rec({}, quiet), v: high })), PLAN, (b, x, y, c) => {
@@ -300,22 +308,23 @@
   // Zustand des Abgleichs: uid Konto, made = wann es angelegt wurde, rev bis zu diesem Stand ist alles hier, h {Schlüssel: Prüfwerte vom letzten
   // gemeinsamen Stand, siehe mark}, c {Schlüssel: hier geändert am}, dev dieser Browser, n laufende Nummer der Sendungen, out Sendungen ohne Antwort,
   // miss {Schlüssel: Neueres liegt im Konto, passte hier aber nicht in den Speicher}, done {Schlüssel: dieser Stand ist wieder eingearbeitet, eine
-  // frühere Fassung hatte ihn ungesehen überschrieben}, t letzter Abgleich, old = Zustand einer früheren Fassung, einmal alles nachsehen
-  const fill = m => { const d = { uid: "", made: 0, rev: 0, h: {}, c: {}, dev: "", n: 0, out: [], miss: {}, done: {}, t: 0 }; for (const k in d) if (m[k] === undefined || m[k] === null) m[k] = d[k]; if (!m.dev) m.dev = Math.random().toString(36).slice(2, 12).padEnd(8, "0"); return m; };
+  // frühere Fassung hatte ihn ungesehen überschrieben}, t letzter Abgleich, old = Zustand einer früheren Fassung, einmal alles nachsehen.
+  // line = für welche Anmeldung er gilt (hub/login.js). Ein Tab, der von der neuesten noch nichts gehört hat, schreibt vielleicht seinen alten darüber
+  const lite = window.HFHAccount || {}, line = lite.line || (() => 0), valid = m => m.line >= line();
+  const fill = m => { const d = { line: 0, uid: "", made: 0, rev: 0, h: {}, c: {}, dev: "", n: 0, out: [], miss: {}, done: {}, t: 0 }; for (const k in d) if (m[k] === undefined || m[k] === null) m[k] = d[k]; if (!m.dev) m.dev = Math.random().toString(36).slice(2, 12).padEnd(8, "0"); return m; };
   function readMeta() {
     const s = P(ls.get(STATE) || "null"), o = P(ls.get(META) || "null"), old = isObj(o) ? o : {};
-    if (isObj(s) && (!isObj(o) || (s.uid || "") === (o.uid || ""))) return fill(s);
-    const h = {}; for (const k in old.h || {}) h[k] = [old.h[k]];
-    return fill({ uid: old.uid, rev: old.rev, h, t: old.t, old: !!old.uid, dev: s && s.dev, n: s && s.n });
+    if (isObj(s) && (!isObj(o) || (has(o, "line") ? !(o.line > s.line) : (s.uid || "") === (o.uid || "")))) return fill(s);
+    const h = {}; for (const k in old.h || {}) h[k] = [old.h[k]];   // META ist von einer früheren Fassung (ohne line), oder STATE passte nicht mehr in den Speicher
+    return fill({ line: has(old, "line") ? old.line : line(), uid: old.uid, rev: old.rev, h, t: old.t, old: !!old.uid, dev: s && s.dev, n: s && s.n });
   }
   // Mehrere Tabs teilen sich den Zustand: vor jedem Schritt neu lesen, danach sofort schreiben. Geht Schreiben nicht (Speicher voll), gilt der hier.
   let seen;
-  function load() { const t = ls.get(STATE); if (t !== seen) { seen = t; meta = readMeta(); } }
+  function load() { const t = ls.get(STATE); if (t !== seen) { const m = readMeta(); if (!valid(m) && valid(meta)) return saveMeta(); seen = t; meta = m; } }
   const neu = () => dispatchEvent(new Event("hfh:acct"));   // an- oder abgemeldet, frisch abgeglichen: die Übersicht „Ich“ zeichnet sich neu (hub/shell.js)
   function saveMeta() {
-    const h = {}, t = J(fill(meta)), undo = announce(STATE, t); for (const k in meta.h) h[k] = meta.h[k][0];
-    if (ls.set(STATE, t)) seen = t; else undo();
-    ls.set(META, J({ uid: meta.uid, rev: meta.rev, h, t: meta.t })); neu();
+    fill(meta); if (!valid(meta)) return; const h = {}, t = J(meta); for (const k in meta.h) h[k] = meta.h[k][0];
+    ls.set(META, J({ line: meta.line, uid: meta.uid, rev: meta.rev, h, t: meta.t })); const undo = announce(STATE, t); if (ls.set(STATE, t)) seen = t; else undo(); neu();
   }
   function everything() { const o = {}; ls.keys().filter(tracked).forEach(k => { const v = ls.get(k); if (v !== null) o[k] = v; }); return o; }
   const lang = () => (window.hfhHubLang && window.hfhHubLang() === "de") ? "de" : "en";
@@ -403,12 +412,12 @@
   // ---------- Zustand ----------
   let meta = readMeta(), user = null, on = null, busy = Promise.resolve(), lastErr = "", status = "", cut = false;   // cut: beim Start kam keine Antwort
   const isMain = () => !/\.workers\.dev$/.test(location.hostname);
-  function emit(keys, auto) { if (keys.length) dispatchEvent(new CustomEvent("hfh:acct-applied", { detail: { keys, auto } })); }
+  function emit(keys, auto) { if (keys.length || auto && strange()) dispatchEvent(new CustomEvent("hfh:acct-applied", { detail: { keys, auto } })); }
   const queue = fn => (busy = busy.then(fn, fn));
   // Erst wenn die erste Anmeldung auf diesem Gerät ganz durch ist, kennt es den Stand des Kontos. Vorher lädt es nichts hoch, sonst
   // würde es ihn überschreiben (23.12.2026). Klappt dabei etwas nicht, holt sync() sie nach. Wurde das Konto inzwischen gelöscht und
   // neu angelegt, zählt der alte Stand nicht mehr.
-  const joined = () => { load(); return !!user && meta.uid === user.id && (meta.made ? meta.made === user.created : !(meta.t && user.created > meta.t)); };
+  const joined = () => { load(); return !!user && valid(meta) && meta.uid === user.id && (meta.made ? meta.made === user.created : !(meta.t && user.created > meta.t)); };
   const known = () => joined() || (cut || on === null) && !!meta.uid;   // auch ohne Netz geöffnet oder noch ohne Antwort: das Gerät gehört trotzdem zu seinem Konto
   const num = m => m ? m[0] : "", age = (now, t) => Math.max(0, now - (t || 0)), unitOf = k => PAIR.includes(k) ? PAIR : k, keysOf = u => u === PAIR ? PAIR : [u], tooBig = v => (v || "").length > MAX_VALUE;
   const touched = {}, stuck = {}, told = {}, clash = []; let looked = new Map(), lookedAt = 0, only = [], room = true;   // room: Neueres (miss) passt vielleicht hinein
@@ -416,13 +425,16 @@
   // ---------- Offene Apps ----------
   // hub/login.js merkt sich je App, was sie zuletzt gelesen oder geschrieben hat (knows), und legt in lost ab, worüber eine geschrieben hat, ohne es zu
   // kennen: knew = was sie kannte, put = was dort stand. Das kommt hier wieder dazu. Die App zeigt es erst, wenn sie neu lädt (stale).
-  const lite = window.HFHAccount || {}, apps = lite.apps || {}, lost = lite.lost || [];
+  const apps = lite.apps || {}, lost = lite.lost || [];
   const stale = () => Object.values(apps).filter(lite.alive || (() => false)).flatMap(a => [...a.knows].filter(([k, v]) => !still(k) && v !== ls.get(k)).map(z => z[0]));
   function mend() {
     if (lost.length) load();
     for (let z; z = lost.shift();) {
       if (z.keys[0] === STATE) { rejoin(P(z.knew[STATE] || "null"), P(z.put[STATE] || "null")); continue; }
       const { keys, me, raw, last } = z, main = keys[0], pair = main === PROFILES, same = (a, b) => keys.every(k => a[k] === b[k]); if (still(main) || (z.done = same(z.own, z.put))) continue;
+      if ((has(z, "line") ? z.line : me.line) !== line()) {   // geschrieben, bevor sich jemand anders angemeldet hat: Davon kommt nichts ins neue Konto
+        const out = {}; for (const k of keys) { const v = ls.get(k); out[k] = v === z.own[k] ? z.put[k] : v; } z.done = write(out, []); continue;
+      }
       const mine = pair && me ? names(me) : {}, ids = raw && pair ? names({ ids: {}, log: z.log }) : mine, to = o => renamed(o, ids, raw), gone = o => o[main] === null;
       const base = was => { const o = {}; for (const k of keys) o[k] = was[k] === null ? null : digest(kindOf(k), value(was[k])); return o; }, join = (was, a, b, first) => {
         if (gone(a) || gone(b)) { const [x, y] = gone(a) ? [a, b] : [b, a]; return same(y, was) ? x : y; }   // geändert schlägt gelöscht
@@ -447,6 +459,7 @@
   }
   // Auch den Zustand selbst können zwei Tabs im selben Augenblick speichern. was = der gemeinsame davor, put = der andere, den wir überschrieben haben
   function rejoin(was, put) {
+    if (!valid(meta) && isObj(put) && valid(put)) { meta = put; return saveMeta(); }   // unserer galt schon nicht mehr
     if (![was, put].every(isObj) || put.uid !== meta.uid || put.made !== meta.made) return; fill(was); fill(put);
     for (const f of ["h", "c", "miss", "done"]) for (const k of new Set(Object.keys(put[f]).concat(Object.keys(was[f])))) {
       const [a, b, c] = [was, put, meta].map(m => J(has(m[f], k) ? m[f][k] : null)); if (a === b || b === c || a !== c && !(f === "h" && put.h[k] && (!meta.h[k] || put.h[k][1] > meta.h[k][1]))) continue;
@@ -473,9 +486,10 @@
     return Object.assign({}, o, { [ACCOUNTS]: J(Object.assign({}, a, { cur: id(a.cur), list: a.list.map(e => e && has(ids, e.id) ? Object.assign({}, e, { id: ids[e.id] }) : e), data })) });
   }
   // Jeder Tab hat meist seinen eigenen Prozess. Was ein anderer in einem Zug schreibt, kommt hier einzeln an. Ob beide Einträge des Simulators zusammengehören,
-  // zeigt ihre gemeinsame Prüfsumme (hub/login.js, stamp). Passt sie nach einer halben Sekunde immer noch nicht, hat sie jemand geschrieben, der sie nicht kennt.
-  const whole = lite.whole || (() => true), stamp = lite.stamp || (() => {}), announce = lite.announce || (() => () => {}), pending = lite.pending || (() => false), seal = lite.sum || (() => ""), way = lite.way || (() => new Set()), sleep = ms => new Promise(r => setTimeout(r, ms));
-  async function settled() { for (let i = 0; i < 10 && (!whole() || pending()); i++) await sleep(50); if (!whole()) stamp([], null); }
+  // zeigt ihre gemeinsame Prüfsumme (hub/login.js, stamp). Passt sie nach einer halben Sekunde immer noch nicht, hat sie jemand geschrieben, der sie nicht kennt. Auf den Rest eines
+  // Kontowechsels wartet er länger: Bis dahin weiß er nicht, wem gehört, was hier steht.
+  const whole = lite.whole || (() => true), stamp = lite.stamp || (() => {}), announce = lite.announce || (() => () => {}), pending = lite.pending || (() => false), seal = lite.sum || (() => ""), way = lite.way || (() => new Set()), fresh = lite.fresh || (() => {}), strange = lite.strange || (() => false), sleep = ms => new Promise(r => setTimeout(r, ms));
+  async function settled() { for (let i = 0; load(), !valid(meta) ? i < 36 : i < 10 && (!whole() || pending()); i++) await sleep(50); if (!whole()) stamp([], null); }
   // Ein Tab nach dem anderen: Arbeiten zwei dieselbe Antwort zugleich ein, schreibt am Ende jeder eine Hälfte. Die Sperre gilt nur für das, was gleich nach
   // turn() in einem Zug läuft, und kurz danach, bis es die anderen gehört haben. Hält der Browser den Tab dabei an, wartet niemand länger als zwei Sekunden
   const turn = () => Promise.race([sleep(2000), new Promise(go => { const f = async () => { await settled(); go(); await sleep(30); }; if (navigator.locks) navigator.locks.request("hfh:acct", f).catch(go); else f(); })]);
@@ -695,7 +709,7 @@
   }
   // Noch nicht hochgeladene Daten des vorigen Kontos warten hier auf dessen nächste Anmeldung
   function park(local, news) {
-    const all = P(ls.get(PARK) || "null") || {}, z = { made: meta.made, h: {}, v: {}, c: {} }, moved = k => (has(local, k) ? hashOf(k, local[k]) : "") !== num(meta.h[k]);
+    if (!valid(meta)) return; const all = P(ls.get(PARK) || "null") || {}, z = { made: meta.made, h: {}, v: {}, c: {} }, moved = k => (has(local, k) ? hashOf(k, local[k]) : "") !== num(meta.h[k]);
     for (const k of new Set(Object.keys(local).concat(Object.keys(meta.h)))) if (!LOOK.test(k) && keysOf(unitOf(k)).some(moved)) { z.v[k] = has(local, k) ? local[k] : null; z.h[k] = meta.h[k] || null; z.c[k] = meta.c[k] || meta.t; }
     if (!Object.keys(z.v).length) return;
     all[meta.uid] = z; const t = J(all); if (ls.set(PARK, t)) return;
@@ -708,22 +722,23 @@
   function firstSync() {
     return queue(async () => {
       if (!user || joined()) return;
-      const me = user, q = asked, other = !!meta.uid && meta.uid !== me.id, r = await ask(0), remote = {}, news = new Set();
+      const me = user, q = asked, r = await ask(0), remote = {}, news = new Set(), others = () => !valid(meta) || !!meta.uid && meta.uid !== me.id, late = () => { load(); return user !== me || joined(); };
       r.items.forEach(it => { if (it.v !== null && tracked(it.k)) remote[it.k] = it.v; });
-      let local, plan, dev;
+      let local, plan, dev, other;
       for (;;) {
-        local = everything(); plan = compare(local, remote, other);
+        if (late()) return run(true, true); other = others(); local = everything(); plan = compare(local, remote, other);
         // Erst fragen (in der Sprache, die das Gerät gerade zeigt), dann alles auf einmal einspielen
-        dev = plan.open.length > 0 && (q.answer || (q.answer = await askConflict(plan.open, other))) === "dev"; if (user !== me || joined()) return;
+        dev = plan.open.length > 0 && (q.answer || (q.answer = await askConflict(plan.open, other))) === "dev"; if (late()) return run(true, true);
         // Sicherung des Geräte-Stands, sobald das Konto schon Daten hatte, die hier anders waren. Daten eines anderen Kontos kommen nur auf Wunsch hinein.
         if (plan.differs && (!other || dev)) await secure(q, T().bkDev, local);
         if (dev) { const old = {}; plan.open.forEach(k => { if (has(remote, k)) old[k] = remote[k]; }); if (Object.keys(old).length) await secure(q, T().bkAcc, old); }
-        if (user !== me || joined()) return;
-        if (J(everything()) === J(local)) break;   // sonst hat sich hier inzwischen etwas geändert: noch einmal vergleichen
+        await turn(); if (late()) return run(true, true);   // das hat inzwischen ein anderer Tab erledigt
+        if (J(everything()) === J(local) && others() === other) break;   // sonst hat sich hier inzwischen etwas geändert: noch einmal vergleichen
       }
       const to = Object.assign({}, plan.set), miss = {}, h = {}, swap = other && !dev;
       if (!dev) plan.open.forEach(k => { to[k] = has(remote, k) ? remote[k] : null; });
       if (swap) { for (const k in local) if (!LOOK.test(k)) to[k] = null; Object.assign(to, remote); park(local, news); }   // hier steht danach genau, was im neuen Konto liegt
+      if (other) fresh();
       const units = [...new Set(Object.keys(to).map(unitOf))].map(u => keysOf(u).filter(k => has(to, k) && ls.get(k) !== to[k])), gone = keys => keys.every(k => to[k] === null);
       for (const keys of units.filter(gone).concat(units.filter(u => !gone(u)))) {
         const out = {}; for (const k of keys) out[k] = to[k]; const fits = write(out);
@@ -732,8 +747,8 @@
       }
       if (!swap && !keysOf(PAIR).some(k => miss[k]) && Object.keys(plan.ids).length) note(plan.ids);
       for (const { k, v, rev } of r.items) if (has(remote, k) && !miss[k]) { h[k] = mark(k, v); h[k][1] = rev; }
-      meta = fill({ uid: me.id, made: me.created || 0, rev: r.rev, h, miss, dev: meta.dev, n: Math.max(meta.n, r.got || 0) }); looked = new Map(); asked = { id: me.id, answer: "", saved: {} };
-      saveMeta();   // ab hier gehört das Gerät zu diesem Konto, auch wenn danach etwas schiefgeht
+      meta = fill({ line: line(), uid: me.id, made: me.created || 0, rev: r.rev, h, miss, dev: meta.dev, n: Math.max(meta.n, r.got || 0) }); looked = new Map(); asked = { id: me.id, answer: "", saved: {} };
+      saveMeta();   // ab hier gehört das Gerät zu diesem Konto, auch wenn danach etwas schiefgeht. Das ist auch für die anderen Tabs das Zeichen (hub/login.js)
       const all = P(ls.get(PARK) || "null") || {}, z = all[me.id];
       if (z) {   // hier wartet noch etwas von diesem Konto. Erst weg damit: Das macht genau den Platz frei, den es gleich braucht
         delete all[me.id]; ls.set(PARK, Object.keys(all).length ? J(all) : null);
@@ -742,7 +757,8 @@
           take(Object.assign({}, r, { got: 0 }), 0, news, keys);
         }
       }
-      saveMeta(); try { await step(false, news); } finally { emit([...news], true); }
+      saveMeta(); if (swap) { emit([...news], true); news.clear(); }   // die offenen Apps zeigen noch das vorige Konto und dürfen nichts mehr schreiben
+      try { await step(false, news); } finally { emit([...news], true); }
       if (clash.length || told.room === 1 || told.full === 1) tell([], true); else toast(T().welcome(user.name));
     }).then(() => { lastErr = ""; }, e => {
       if (!lastErr) toast(e.message === "account_full" ? T().full : e.message === "room" ? T().room : T().fail);
@@ -867,7 +883,7 @@
     else if (a === "del") { delAsk = true; renderPanel(); }
     else if (a === "nodel") { delAsk = false; renderPanel(); }
     else if (a === "del2") {
-      try { await api("delete", { confirm: "DELETE", uid: user.id }); android?.reset(true); user = null; meta = { uid: "", rev: 0, h: {}, t: 0 }; saveMeta(); info = t.deleted; } catch (e) { if (someoneElse(e)) return; info = t.fail; }
+      try { await api("delete", { confirm: "DELETE", uid: user.id }); android?.reset(true); user = null; meta = { line: line() }; saveMeta(); info = t.deleted; } catch (e) { if (someoneElse(e)) return; info = t.fail; }
       delAsk = false; paintBtn(); renderPanel();
     }
     else if (a === "restore") { restoreAsk = +el.dataset.id; renderPanel(); }
@@ -953,17 +969,22 @@
   const visible = () => document.visibilityState === "visible", may = () => visible() && joined() && Date.now() >= pause;
   let pushT = 0;
   const soon = ms => { clearTimeout(pushT); pushT = setTimeout(() => { if (may()) queue(() => run(false, false)); }, ms); };
+  // In einem anderen Tab hat sich jemand anders angemeldet: Was die Apps hier zeigen, gehört noch dem vorigen Konto. Das merkt sonst erst die nächste Anfrage
+  const foreign = () => { load(); return strange() || !!user && !!meta.uid && meta.uid !== user.id; };
   addEventListener("storage", e => {
+    if (e.key === STATE && foreign()) emit(stale(), true);
     if (e.key === META && !user) return void booted.then(() => user || restart());   // in einem anderen Tab hat sich jemand angemeldet
     if (!e.key || !tracked(e.key)) return;
     touched[e.key] = Date.now(); soon(1500);
   });
   lite.mend = mend; mend();
-  setInterval(() => { if (may() && (waiting().length || changes().length)) queue(() => run(false, false)); }, 5000);
+  setInterval(() => {
+    if (may()) { if (waiting().length || changes().length) queue(() => run(false, false)); } else if (visible() && user && !valid(meta)) sync(true);   // ein Wechsel, der mittendrin abgebrochen ist
+  }, 5000);
   setInterval(() => { if (!visible()) return; if (!user) return void (cut && restart()); if (!joined() || Date.now() >= pause) sync(false); }, 90000);
   document.addEventListener("visibilitychange", () => {
     if (!visible()) return leave();
-    again(); settled().then(() => { if (known()) emit(stale(), true); });   // die Apps zeigen noch einen früheren Stand
+    again(); if (foreign()) emit(stale(), true); settled().then(() => { if (known() || foreign()) emit(stale(), true); });   // die Apps zeigen noch einen früheren Stand
     if (user) setTimeout(() => sync(true), 50); else if (cut) restart();   // erst, wenn auch der vorige Tab alles gespeichert hat: Das tut er in diesem Augenblick
   });
   addEventListener("pagehide", () => { if (visible()) leave(); });   // ein Tab im Hintergrund weiß vielleicht noch nicht, was der vordere eben gespeichert hat
