@@ -84,7 +84,8 @@
   const link = (c, p) => { from.set(c, [...new Set((from.get(c) || []).concat(p))].slice(-8)); if (from.size > 999) from.delete(from.keys().next().value); };
   const learnt = t => { try { for (const [c, ...p] of JSON.parse(t || "[]")) link(c, p); } catch (e) {} };
   function trace(o, before) {
-    const c = sum(o), p = before.map(sum).filter(x => x !== c); if (!p.length) return; learnt(get(WAY)); link(c, p);
+    const c = sum(o), p = before.map(sum).filter(x => x !== c); if (!p.length) return; learnt(get(WAY));
+    const old = from.get(c) || []; from.delete(c); link(c, old.concat(p));   // kommt ein Stand wieder, ist er wieder der jüngste
     set(WAY, JSON.stringify([...from].slice(-60).map(([c, p]) => [c].concat(p))));
   }
   const way = o => { learnt(get(WAY)); const all = new Set([sum(o)]); for (const c of all) for (const p of from.get(c) || []) all.add(p); return all; };
@@ -99,17 +100,17 @@
   let first = 0, hears = false; const deaf = () => !hears && first && Date.now() - first > 3000;   // deaf: Dieser Browser meldet nichts. Dann wartet auch niemand darauf
   // Vor jedem Schreiben. Der neue Stand entsteht aus dem, was dasteht (eine App: aus was, das sie kennt), und aus more. → zurücknehmen, falls es nicht ging
   function announce(k, v, more = [], was) {
-    const keys = keysOf(k), m = keys[0], here = view(keys), now = Date.now(), e = [k, v, here[k]], one = keys.length < 2 && !/^hfh:acct/.test(k); if (here[k] === v || !following) return () => {}; if (deaf()) { sent = {}; return () => {}; }
-    if (one) trace({ [k]: v }, [was || here].concat(more)); else if (keys.length > 1 && whole()) good = here;
-    let z = sent[m]; first = first || now; const anew = !z || now - z.t > 60000 && !z.put && !z.half, knew = keys.length > 1 && good || here;
+    const keys = keysOf(k), m = keys[0], here = view(keys), now = Date.now(), e = [k, v, here[k]], two = keys.length > 1, one = !two && !/^hfh:acct/.test(k); if (here[k] === v || !following) return () => {}; if (deaf()) { sent = {}; return () => {}; }
+    if (one) trace({ [k]: v }, [was || here].concat(more)); else if (two && whole()) good = here;
+    let z = sent[m]; first = first || now; const anew = !z || now - z.t > 60000 && !z.put && !z.half, knew = two && good || here;
     if (anew) z = sent[m] = { keys, knew, theirs: Object.assign({}, here), seen: [], L: [], log: get(IDS) };
-    let size = 0; if (anew || one) z.past = past[m] = [knew].concat(past[m] || []).filter((o, i) => i < 3 || i < 60 && (size += (o[m] || "").length) < 1e6);
+    let size = 0; if (one || two && anew) z.past = past[m] = [knew].concat(past[m] || []).filter((o, i) => { for (const q of keys) size += (o[q] || "").length; return i < 3 || i < 60 && size < 4e6; });
     if (here[k] === z.theirs[k]) z.late = false;
     latest[m] = z; z.L.push(e); z.own = Object.assign({}, here, { [k]: v }); z.t = now; return () => { z.L = z.L.filter(x => x !== e); z.own = here; };
   }
   function hear(e) {
     hears = true; if (e.key === WAY) return learnt(e.newValue); const z = e.key && sent[keysOf(e.key)[0]], own = x => x[0] === e.key && x[1] === e.newValue; if (!z) return;
-    const one = z.keys.length < 2, theirs = v => { const o = { [e.key]: v }, w = way(o); z.theirs[e.key] = v; if (one && traced(o)) z.seen = z.seen.filter(x => !w.has(sum(x))).concat(o); };
+    const one = z.keys.length < 2, theirs = v => { const o = { [e.key]: v }; z.theirs[e.key] = v; if (one && traced(o)) { const w = way(o); z.seen = z.seen.filter(x => !w.has(sum(x))).concat(o); } };
     let i = z.L.findIndex(x => own(x) && x[2] === e.oldValue); if (i < 0) i = z.L.findIndex(own);   // hin und zurück gewechselt steht derselbe Text zweimal da
     if (i < 0) { theirs(e.newValue); z.late = one; return; }   // das war ein anderer
     if (e.oldValue !== z.L[i][2]) { theirs(e.oldValue); z.put = Object.assign({}, z.theirs); }
