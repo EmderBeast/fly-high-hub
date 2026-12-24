@@ -110,7 +110,7 @@ HFH.need = (function () {
     pt: ['Carregando …', 'Não foi possível carregar. Verifique sua conexão.', 'Tentar de novo', 'Fechar', 'Há uma nova versão desta página.', 'Recarregar a página', 'Está demorando um pouco …']};
   const CSS = '.hfh-lz{display:grid;place-content:center;justify-items:center;gap:12px;min-height:60vh;padding:24px;text-align:center;color:var(--ink-2,#c9c9d4);font-size:15px}.hfh-lz p{margin:0}'
     + '.hfh-lz i{width:28px;height:28px;border-radius:50%%;border:3px solid rgba(255,255,255,.18);border-top-color:var(--accent,#63d4e2);animation:hfh-lz .8s linear infinite}@keyframes hfh-lz{to{transform:rotate(1turn)}}'
-    + '.hfh-lzw{position:fixed;inset:0;z-index:90;display:grid;place-items:center;background:rgba(6,12,20,.55);outline:none;animation:hfh-lzw .15s .12s both}@keyframes hfh-lzw{from{opacity:0}}'
+    + '.hfh-lzw{position:fixed;inset:0;z-index:90;display:grid;place-items:center;background:rgba(8,8,12,.55);outline:none;animation:hfh-lzw .15s .12s both}@keyframes hfh-lzw{from{opacity:0}}'
     + '.hfh-lzw .hfh-lz{position:relative;min-height:0;min-width:220px;max-width:min(340px,86vw);padding:26px 40px;border-radius:14px;border:1px solid var(--line,#34343f);background:var(--surface,#1b1b21)}'
     + '.hfh-lzw .hfh-lzx{position:absolute;top:4px;right:4px;width:40px;height:40px;border:0;background:none;color:inherit;font-size:22px;cursor:pointer}@media (prefers-reduced-motion:reduce){.hfh-lz i{animation-duration:2.4s}.hfh-lzw{animation:none}}';
   const SLOW = 20000; // after so many milliseconds without an answer the note says so and offers another try
