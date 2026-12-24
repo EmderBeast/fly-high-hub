@@ -25,6 +25,8 @@ require('./uebergabe.cjs')(require('playwright').chromium, ({ open, ready, ok, D
   const team = p => p.evaluate(() => { const S = HFH.ccApi().S, T = S.team, t = S.teams[S.cur], l = HFH.ccApi().teamMembers(T); return { ids: l.map(q => q.id), start: [1, 2, 3, 4, 5, 6].filter(i => T.slots[i]).length, subs: (T.subs || []).length, name: t.name, solo: t.solo, opp: t.opp, hub: !!t.hub, prof: S.prof, avg: S.result && S.result.avg, reiter: S.teams.length }; });
   const merker = (t = Date.now(), mehr = {}) => `try { if (!sessionStorage.mk) { sessionStorage.mk = 1; sessionStorage.setItem('hfh:quick', JSON.stringify(Object.assign({ t: ${t}, reg: 'gl' }, ${JSON.stringify(mehr)}))); } } catch (e) {}`;
   const punkte = p => p.evaluate(() => parseFloat(document.querySelector('.qt-res b').textContent.replace(/[^\d.]/g, ''))), kam = p => warte(p, () => { const S = HFH.ccApi().S; return S.result && !S.running && S.teams[S.cur].hub; });
+  // die kleinste Schrift, die in einem Stück der Seite zu sehen ist
+  const schrift = (p, s) => p.evaluate(s => { const w = document.createTreeWalker(document.querySelector(s), NodeFilter.SHOW_TEXT); let k = 99; while (w.nextNode()) { const e = w.currentNode.parentElement; if (w.currentNode.data.trim() && e.getClientRects().length && !e.closest('.vh')) k = Math.min(k, parseFloat(getComputedStyle(e).fontSize)); } return k; }, s);
   const mine = p => p.evaluate(() => { const m = HFH.ccApi().S.profiles.mine; return { chars: ((m.own || {}).chars || []).slice().sort((a, b) => a - b), kader: Object.keys(m.roster || {}).length, voll: Object.values(m.roster || {}).filter(r => r.memory || r.pot).length }; });
 
   return [
@@ -35,6 +37,7 @@ require('./uebergabe.cjs')(require('playwright').chromium, ({ open, ready, ok, D
       await klick(p, '#qtGo'); ok(await warte(p, () => document.querySelector('#qtBest .lu-court') && !document.querySelector('#qtTake').disabled, null, 60000), 'schon beim Suchen steht ein Team da, das man nehmen kann');
       ok(await warte(p, () => document.querySelector('#qtMore')), 'die Suche wird fertig'); const t = await text(p), mal = parseFloat((/([\d.]+) times as many/.exec(t) || [])[1]);
       ok(mal >= 1.2, `besser als die sechs seltensten Karten (${mal}-mal so viele Punkte)`); ok(/fully built/.test(t) && /not added a coach yet, so one on level 15/.test(t) && !/\{\d\}|undefined|NaN/.test(t), 'es steht dabei, dass die Karten als voll ausgebaut zählen und ein Coach aushilft');
+      const kl = await schrift(p, '#qtDlg'), co = await p.evaluate(() => document.querySelector('#qtDlg .lu-co').innerText.replace(/\s+/g, ' ')); ok(kl >= 12, `keine Schrift im Fenster ist kleiner als 12 Pixel (${kl})`); ok(/15/.test(co) && /boosts/.test(co), 'welcher Coach mitspielt und wen er stärkt, steht dabei: ' + co);
       // Weiter suchen: nie schlechter
       const a = await punkte(p); await klick(p, '#qtMore');
       ok(await p.evaluate(() => !!document.querySelector('#qtBest .lu-court') && !document.querySelector('#qtTake').disabled), 'beim Weitersuchen bleibt das gefundene Team stehen'); await warte(p, () => document.querySelector('#qtMore')); const b = await punkte(p); ok(b >= a, `danach nie schlechter (${a} -> ${b} Mio.)`);
@@ -94,7 +97,7 @@ require('./uebergabe.cjs')(require('playwright').chromium, ({ open, ready, ok, D
         ok(t.toLowerCase().includes(TITEL[l].toLowerCase()) && !/\{\d\}|undefined|NaN/.test(t), `${l}: ${t.slice(0, 90)}`); await c.close(); }
       const { c, p } = await open(); await ready(p); await p.evaluate(() => HFH.ccApi().setNav('tier', true)); await p.locator('[data-tl2c]').first().click({ timeout: 20000 });
       await p.locator('[data-tl2team]').first().click({ timeout: 10000 }); await warte(p, () => document.querySelector('#luDlg .lu-court'), null, 20000);
-      const lu = await p.evaluate(() => { const d = document.querySelector('#luDlg'); return { plaetze: [...d.querySelectorAll('.lu-court')].map(x => x.querySelectorAll('.lu-c .lu-p:not(.empty)').length), ich: d.querySelectorAll('.lu-p.me').length, seite: [...d.querySelectorAll('.lu-side > div > b')].map(x => x.textContent), text: d.innerText.replace(/\s+/g, ' ') }; });
+      const lu = await p.evaluate(() => { const d = document.querySelector('#luDlg'); return { plaetze: [...d.querySelectorAll('.lu-court')].map(x => x.querySelectorAll('.lu-c .lu-p:not(.empty)').length), ich: d.querySelectorAll('.lu-p.me').length, seite: [...d.querySelectorAll('.lu-side > div > b')].map(x => x.textContent), text: d.innerText.replace(/\s+/g, ' ') }; }); const kl = await schrift(p, '#luDlg .lu-courts'); ok(kl >= 12, `auch dort sind Namen und Positionen zu lesen (${kl} Pixel)`);
       ok(lu.plaetze.length && lu.plaetze.every(n => n === 6) && lu.ich >= 1 && lu.seite.slice(0, 2).join() === 'Libero,Coach' && /Main scorer ★/.test(lu.text) && !/undefined|\{\d\}/.test(lu.text), '„Team zeigen“ der Tierliste: ' + JSON.stringify([lu.plaetze, lu.ich, lu.seite])); await c.close();
     }
   ];

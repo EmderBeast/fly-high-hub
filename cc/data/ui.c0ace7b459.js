@@ -3303,7 +3303,6 @@ function lineupDlg(reg, id, sp) {
   const de = ptDe(), R = HFH.PTEAM && HFH.PTEAM[reg], per = R && R.T[id], c = ch(id); if (!per || !per[sp] || !c) return;
   const t = ptTeam(reg, id, sp), [v, own, role] = per[sp], main = t.coach && t.coach.target, T = tl2L();
   const L = luTeam(t, main, id, de ? 0 : 1), nm = L.nm;
-  const co = typeof coachOf === 'function' ? coachOf(t.coach) : null;
   const sum = de ? `Gegen ${TL2_SP[sp]}: Team ${tl2P(v)} des besten Teams. ${HFH.shortName(c.name)} ist dort ${T[role]}${own != null && role !== 'l' ? `, mit einer N-Karte statt ihm wäre es ${tl2P(own)} schwächer` : ''}.`
     : `Vs ${TL2_SP[sp]}: team ${tl2P(v)} of the best team. ${HFH.shortName(c.name)} is ${T[role].toLowerCase()} there${own != null && role !== 'l' ? `; with an N card instead of him it would be ${tl2P(own)} weaker` : ''}.`;
   const tabs = Object.keys(TL2_SP).map(k => per[k] ? `<button type="button" data-lusp="${k}" aria-pressed="${k === sp}">${de ? 'gegen' : 'vs'} ${TL2_SP[k]}<small>${tl2P(per[k][0])}</small></button>` : '').join('');
@@ -3313,9 +3312,7 @@ function lineupDlg(reg, id, sp) {
     <div class="iv-db"><div class="chips pt-sps lu-sps" role="group" aria-label="${de ? 'Gegner' : 'Opponent'}">${tabs}</div>
     <p class="lu-sum">${esc(sum)}</p>
     ${L.courts}
-    <div class="lu-side">${L.libero}
-      <div><b>Coach</b>${co ? `<span class="lu-co">${coachAvHtml(co, t.coach)}<span>${esc(co.name)}${main ? `<small>${de ? 'stärkt' : 'boosts'} ${esc(nm(main))}</small>` : ''}</span></span>` : '–'}</div>
-      ${L.bench}</div>
+    <div class="lu-side">${L.libero}${L.coach}${L.bench}</div>
     ${L.subs}
     ${HFH.shirabuNote(t)}
     ${L.info}
@@ -6315,16 +6312,18 @@ function luTeam(t, main, me, l = impL()) {
   for (const s of [1, 2, 3, 4, 5, 6]) { start[s] = t.slots[s]; end[s] = t.slots[s] && byId(endOf(t.slots[s].id)); }
   const subRow = [1, 2, 3, 4, 5, 6].some(s => start[s] && end[s] && start[s].id !== end[s].id);
   const pl = (q, cls) => { const d = q && ch(q.id); if (!d) return '<span class="lu-p empty"></span>';
-    return `<span class="lu-p${q.id === me ? ' me' : ''}${cls ? ' ' + cls : ''}" title="${esc(d.name)}"><span class="lu-h">${HFH.ART.head(d)}</span><span class="lu-n">${esc(HFH.shortName(d.name))}${q.id === main ? ' ★' : ''}</span><small>${esc(d.pos)} · ${esc(d.rarity)}</small></span>`; };
+    return `<span class="lu-p${q.id === me ? ' me' : ''}${cls ? ' ' + cls : ''}" title="${esc(d.name)}"><span class="lu-h">${HFH.ART.head(d)}</span><span class="lu-t"><span class="lu-n">${esc(HFH.shortName(d.name))}${q.id === main ? ' ★' : ''}</span><small>${esc(d.pos)} · ${esc(d.rarity)}</small></span></span>`; };
   const court = (L, lab, other) => { const cell = s => `<div class="lu-c"><i>${s}</i>${pl(L[s], other && L[s] && other[s] && other[s].id !== L[s].id ? 'chg' : '')}</div>`;
     return `<div class="lu-court"><b class="lu-lab">${lab}</b><div class="lu-net">${tx('net')}</div><div class="lu-g">${[4, 3, 2, 5, 6, 1].map(cell).join('')}</div></div>`; };
-  const usedB = new Set(subs.map(s => +s.in)), extra = t.bench.filter(q => q && !usedB.has(q.id));
+  const co = coachOf(t.coach), ct = co && ch(+t.coach.target), usedB = new Set(subs.map(s => +s.in)), extra = t.bench.filter(q => q && !usedB.has(q.id));
   const list = subs.slice().sort((a, b) => a.afterRally - b.afterRally).map(s => tx('sub', nm(s.in), nm(s.out), s.afterRally));
   const info = [main ? `${tx('main')} ★: ${nm(main)}` : '', t.libero ? `${tx('lfor')} ${t.liberoFor === 'off' ? tx('nobody') : t.liberoFor}` : '',
     t.blockLead ? `${tx('lead')}: ${nm(t.blockLead)}` : '', t.specialty && t.specialty !== 'auto' ? `Specialty: ${t.specialty}` : '',
     t.concedeFirst ? tx('trick') : '', t.finisher ? `${tx('fin')}: ${nm(t.finisher)}` : ''].filter(Boolean);
   return {nm, courts: `<div class="lu-courts">${court(start, subRow ? tx('start') : tx('whole'), subRow ? end : null)}${subRow ? court(end, tx('end'), start) : ''}</div>`,
-    libero: `<div><b>Libero</b>${t.libero ? pl(t.libero) : '–'}</div>`, bench: extra.length ? `<div><b>${tx('bench')}</b><span class="lu-bench">${extra.map(q => pl(q)).join('')}</span></div>` : '',
+    libero: `<div><b>Libero</b>${t.libero ? pl(t.libero) : '–'}</div>`,
+    coach: `<div><b>${tx('trainer')}</b>${co ? `<span class="lu-co">${coachAvHtml(co, t.coach)}<span>${esc(co.name)}${ct ? `<small>${esc(tx('boosts', nm(ct.id)))}</small>` : ''}</span></span>` : '–'}</div>`,
+    bench: extra.length ? `<div><b>${tx('bench')}</b><span class="lu-bench">${extra.map(q => pl(q)).join('')}</span></div>` : '',
     subs: list.length ? `<p class="small"><b>${tx('subs')}:</b> ${esc(list.join(' · '))}</p>` : '', info: info.length ? `<p class="small">${esc(info.join(' · '))}</p>` : ''};
 }
 // the result once more on matches no round has seen, next to the team you play now, or without one the six rarest cards. per = who makes the points
@@ -6377,7 +6376,7 @@ function qtDlg(o = {}) {
     on('#qtNo', close); on('#qtGo', () => search()); on('#qtMore', () => search(true)); on('#qtTake', take); on('#qtLast', () => { ({Q, found} = QT.last); result(); }); on('#qtLong', () => { close(); bestDlg({long: true}); });
     on('#qtNr', e => { qtNr(e.target.checked); const again = !!found; found = null; note = ''; if (first() && again) search(); else { const b = $d('#qtNr'); if (b) b.focus(); } }, 'change');
     if (dlg.isConnected) $d(focus).focus({preventScroll: true}); };
-  const team = T => { const L = luTeam(T, +T.attackRest || null); return `${L.courts}<div class="lu-side">${L.libero}${L.bench}</div>${L.subs}${L.info}`; };
+  const team = T => { const L = luTeam(T, +T.attackRest || null); return `${L.courts}<div class="lu-side">${L.libero}${L.coach}${L.bench}</div>${L.subs}${L.info}`; };
   const empty = (k, ...a) => page(`<p>${esc(qt(k, ...a))}</p>${nrBox()}`, `<a class="btn primary" id="qtMark" href="/#scan/account" target="_top">${esc(qt('mark'))}</a>${btn('qtNo', 'close', 'ghost')}`);
   const first = () => {
     ids = qtOwn(); const n = qtCount(ids), l = QT.last && QT.last.key === key() ? QT.last.found : null;

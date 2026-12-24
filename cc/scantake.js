@@ -289,7 +289,7 @@
     if (S.prof === 'mine') { A.syncRoster(); A.aiOwn(); }   // aiOwn legt die Liste beim ersten Mal an: aus dem Kader und den eigenen Teams
     const r = mische(A, S.profiles.mine, o.chars, o.off); stand = s;
     if (r.anders) { A.save(); A.renderAll(); }
-    if (r.neu && !get(QUICK, sessionStorage)) A.toast(de() ? `${r.neu} ${r.neu === 1 ? 'Karte' : 'Karten'} aus „Meine Karten“ dazugenommen` : `${r.neu} ${r.neu === 1 ? 'card' : 'cards'} added from “My cards”`, de() ? 'Profil „Mein Account“' : 'Profile "My account"');
+    if (r.neu && !get(QUICK, sessionStorage) && !push()) A.toast(de() ? `${r.neu} ${r.neu === 1 ? 'Karte' : 'Karten'} aus „Meine Karten“ dazugenommen` : `${r.neu} ${r.neu === 1 ? 'card' : 'cards'} added from “My cards”`, de() ? 'Profil „Mein Account“' : 'Profile "My account"');
     return true;
   }
   // Simulator -> Hub. an: gehört dir. aus: gehört dir nicht, als Liste (hier abgewählt) oder als Frage je Karte (steht nicht in der eingelesenen Datei)
@@ -320,7 +320,7 @@
     mine.roster = mine.roster || {}; inRoster(A, mine, ids);
     try { localStorage.setItem('hfh:own:done', JSON.stringify(+p.t)); } catch (e) {}
     A.save(); A.renderAll();
-    A.toast(de() ? `${ids.length} eigene Karten übernommen` : `${ids.length} own cards taken over`, de() ? 'Profil „Mein Account“' : 'Profile "My account"');
+    A.toast(de() ? `${ids.length} eigene ${ids.length === 1 ? 'Karte' : 'Karten'} übernommen` : `${ids.length} own ${ids.length === 1 ? 'card' : 'cards'} taken over`, de() ? 'Profil „Mein Account“' : 'Profile "My account"');
     return true;
   }
 
