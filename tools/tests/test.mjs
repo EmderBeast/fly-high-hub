@@ -158,8 +158,8 @@ ok(["b1215", "b1216", "b1225", "b1259"].every((k) => bk.includes(k)) && !["b1121
 ok(S.keyOf(111851121, true).k === "b1185" && S.keyOf(112411131, true) === null, "Bonds mit passendem Muster bleiben, die Team-Marke zählt weiter nicht");
 ok(!LIST.items.some((x) => ["b1177", "b1264", "b1265"].includes(x.k)), "Bonds ohne Skill und Buff stehen nicht in der Testliste (nicht nachweisbar)");
 // 24.12.2026: Bokutos Resonanz stapelt je Angriff, gesehen waren höchstens 6: erst ab 7 Angriffen in einem Match zählt ":long"
-const spikes = (n) => S.scanText(F.match({ home: [5505, 5802, 5005, 5004], away, rallies: [[{ court: PLAY, hits: PLAY, buffs: [55055411], spikes: Array(n).fill(0) }]] }));
-ok(spikes(7).keys.includes("c5505:R4:long") && spikes(7).own.includes("c5505:R4:long") && !spikes(6).keys.includes("c5505:R4:long"), "Angriffe zählen: " + spikes(7).keys);
+const spikes = (n, reso = 10) => S.scanText(F.match({ home: [[5505, reso], 5802, 5005, 5004], away, rallies: [[{ court: PLAY, hits: PLAY, buffs: [55055411], spikes: Array(n).fill(0) }]] }));
+ok(spikes(7).keys.includes("c5505:R4:long") && spikes(7).own.includes("c5505:R4:long") && !spikes(6).keys.includes("c5505:R4:long") && !spikes(7, 0).keys.includes("c5505:R4:long"), "Angriffe zählen: " + spikes(7).keys);
 // Memory Bokuto BB auf Bokuto Schulfest: erst ein Angriff im Awakening sagt, ob die +20 % auch dann kommen
 const combo = (mem, awake) => S.scanText(F.match({ home: [[5505, 0, mem], 5802, 5005, 5004], away, rallies: [[
   { court: PLAY, hits: PLAY, buffs: awake ? [[321, "T", 0, 1]] : [] }, { court: PLAY, hits: PLAY, buffs: [[215201131, 0, 0, 1]] }]] }));

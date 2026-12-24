@@ -111,6 +111,7 @@ const SPIKE = 1;      // HitBallData.formula_type eines Angriffs (server/engine.
 // Schulfest stapelt je Angriff, gesehen sind höchstens 6). key "<Test>:long" = der Grundtest hat ausgelöst UND die Karte
 // hat mindestens so oft angegriffen.
 const LONG = { "c5505:R4": 7 };
+const RESO = { R2: 6, R4: 10 };   // Resonanz-Summe, ab der die Stufe offen ist (nur die Karte mit ihr zählt, nicht eine Kopie ohne)
 // Karte + Memory im [Team Morale Awakening] (24.12.2026): kommt der Zusatz der Memory auch dann? Zählt, wenn die Karte mit der
 // Memory angreift (der Grund-Buff "on" erscheint an ihr), während ihr Team im Awakening ist (Buffs AWAKE). Ob der Zusatz-Buff
 // kam, entscheidet der Prüfer (server/verify_tests.py COMBO, gleiche Regel).
@@ -422,7 +423,8 @@ function scanText(text) {
   for (const list of attacks.values()) for (const p of list) made.set(p, (made.get(p) || 0) + 1);
   for (const [base, min] of Object.entries(LONG)) {
     if (!keys.has(base)) continue;
-    const who = copies(+/^c(\d+):/.exec(base)[1]).filter((p) => (made.get(p) || 0) >= min);
+    const [, card, part] = /^c(\d+):(\w+)/.exec(base), slot = (p) => (p >= 13 ? lu.away : lu.home).slots[p % 13];
+    const who = copies(+card).filter((p) => (made.get(p) || 0) >= min && slot(p).reso >= (RESO[part] || 0));
     if (who.length) long.set(base + ":long", !lu.replay && who.some((p) => p < 13));
   }
   const all = [...new Set([...keys, ...(watched ? bench : []), ...(watched ? out : []), ...state.keys(), ...long.keys()])].sort();
