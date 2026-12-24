@@ -5,7 +5,7 @@
    - „Dein Team“ ist dieselbe Zahl wie in „Für dich“ (HFHSave.overview), auch wenn die Karten erst danach eingetragen werden; ohne komplettes Team steht da, was fehlt
    - die Seite ist kurz, und trotzdem fehlt nichts: jede Reihe unter „Mehr im Hub“ geht auf und zu, bleibt beim Zurückkommen offen und bringt, was früher auf der Seite stand
    - ein Auswahl-Banner (27 SP, eine davon frei wählbar) steht als Auswahl da und nicht als Rerun seiner ersten Karte; der Klick führt auf „Welche SP soll ich nehmen?“
-   - nichts ist breiter als der Bildschirm (Handy, Tablet, PC, fünf Sprachen), Namen stehen ganz da, Angepinntes ist eine Zeile, am Handy steht die App vor dem Client
+   - nichts ist breiter als der Bildschirm (Handy, Tablet, PC, fünf Sprachen), Namen stehen ganz da oder kürzen sich mit Absicht, Angepinntes ist eine Zeile, am Handy steht die App vor dem Client
    - eine Farbe je Aufgabe: keine Verläufe, das Zeichen ist überall dasselbe
    - ohne Kopfzeile des Wikis geht nichts verloren: „/“ öffnet die Suche des Hubs, deren letzte Zeile sucht im Wiki weiter, „Stimmt nicht?“ steht am Ende
    - fette Schrift: überall steht eine Schrift mit echten Fettschnitten vorn (auf Windows verschmierte sonst alles Fette) */
@@ -156,6 +156,31 @@ const TEILE = { bald: { "Kommt bald": ".wk-up .wu-row", Reruns: ".wk-up .wn-tag.
   const sprachen = async () => { for (const l of ["de", "es", "fr", "pt"]) {
     const { p, f, m } = await open(320, 640, true, { "hfh:lang": l === "de" ? "de" : "en", "hfhtools:lang": l }); await f.click('[data-stmo="peak"]'); const k = await f.evaluate(messen); ok(m.ueber <= 0 && !m.raus.length && !m.kurz.length && m.fragen === 8 && balkenGut(m) && balkenGut(k) && k.ueber <= 0 && !k.raus.length, `${l}: passt auf das schmalste Handy (320), CC und Peak ${[...m.raus, ...m.kurz, ...k.raus].join(", ")}`);
     ok(m.auswahl && /27 SP/.test(m.auswahl.t), `${l}: Auswahl-Banner „${m.auswahl ? m.auswahl.t : "fehlt"}“`); ok(!/undefined|\[object/.test(await f.evaluate(() => document.querySelector("#tab-wiki").textContent)), `${l}: kein Text fehlt`); await p.context().close(); } };
+  // Der nächste Schritt mit langen Namen (eine oder zwei Karten): Auf schmalen Handys steht dort eine kürzere Beschriftung, breit wieder die ganze. Dazu Karten, die es nur in Japan gibt: Sie zählen nicht mit
+  const namen = async () => {
+    const START = (() => { const x = { document: { addEventListener() {} }, addEventListener() {}, localStorage: { getItem: () => null, setItem() {} } }; x.window = x; vm.runInNewContext(fs.readFileSync(path.join(ROOT, "wiki/lib/start.js"), "utf8"), x); return x.HFHStart; })();
+    const jedes = Object.keys(D.cards).map(Number), alle = [...SAVE.zaehlt(D, "gl", new Set(jedes), JETZT)], nr = alle.filter(i => /^[NR]$/.test(D.cards[i][1])), team = ids => START.team(D, Z, SAVE.overview(D, "gl", new Set([...ids, ...nr]), JETZT));
+    let z = 7; const zufall = () => (z = z * 48271 % 2147483647) / 2147483647, eng = (e, b) => { const l = e[b].x / Math.max(e[b].v || 0, (Z.cc[b] || Z.pk[b]).v); return l > .75 && l < .85; }, laenge = (e, k) => Math.max(0, ...["q", "atk", "def"].filter(b => e[b].w.length === k && eng(e, b)).map(b => e[b].n.join(" + ").length));   // eng: der Balken ist lang genug, dass die Schrift in ihm steht, und kurz genug, dass es knapp wird
+    const K = Array.from({ length: 40 }, (_, i) => alle.filter(() => zufall() < .2 + i % 8 * .09)).map(ids => ({ ids, e: team(ids) })), lang = k => K.slice().sort((a, b) => laenge(b.e, k) - laenge(a.e, k))[0];
+    for (const [name, ids, k] of [["eine Karte mit langem Namen", lang(1).ids, 1], ["zwei Karten mit langen Namen", lang(2).ids, 2], ["alle Karten, auch die nur aus Japan", jedes, 0]]) {
+      const { p, f } = await open(390, 844, true, { "hfh:own": JSON.stringify({ chars: ids }) }), falsch = [], soll = team(ids); await ms(() => !document.querySelector(".sta-warte"), f, 20000); let kurz = 0;
+      for (const w of [390, 360, 320, 1280]) { await p.setViewportSize({ width: w, height: 844 }); for (const x of ["q", "atk", "def"]) {
+        await f.click(`[data-stmo="${x === "q" ? "cc" : "peak"}"]`); if (x !== "q") await f.click(`[data-stpk="${x}"]`); await p.waitForTimeout(90); const m = await f.evaluate(messen), ich = m.balken.find(b => b.ich);
+        if (w < 400 ? m.balken.some(b => b.kurz || b.nah <= 1 || b.r > m.karte.r || !b.hoch) || m.raus.length : false) falsch.push(`${w} ${x} ${m.balken.map(b => b.t).join(" | ")}`); if (soll[x].v != null && ich.v !== Math.round(soll[x].v)) falsch.push(`${w} ${x} ${ich.em} statt ${soll[x].v}`);
+        const n = await f.evaluate(() => [...document.querySelectorAll(".sta-bk .t")].map(t => t.dataset.n.split("|").indexOf(t.textContent))); if (w < 400) kurz += n.some(i => i > 0); else if (n.some(i => i)) falsch.push(`${w} ${x}: nicht die ganze Beschriftung`); } }
+      ok(!falsch.length && (!k || laenge(soll, k) > 8 && kurz), `${name}: Schrift passt auf jedes Handy, ${kurz} Mal kürzer, am PC steht sie ganz da ${falsch.slice(0, 3).join("; ")}`); await p.context().close(); } };
+  // Jeder Name einer Karte ab SSR in jeder Balkenlänge auf den schmalsten Handys: Kein Wort ist breiter als sein Platz (bis 24.12.2026 lief „Tsukishima Pr“ bei 320 Pixeln in die Zahl), keine Schrift höher als ihr
+  // Balken. Die Balken bekommen die Namen der Reihe nach selbst, sonst bräuchte es ein Konto je Name
+  const jeder = async () => { const N = Object.values(D.cards).filter(c => /^(SP|UR|SSR)$/.test(c[1])).map(c => c[0]), falsch = []; let n = 0;
+    await Promise.all(["en", "de", "es", "fr", "pt"].map(async l => { const { p, f } = await open(320, 640, true, { "hfh:lang": l === "de" ? "de" : "en", "hfhtools:lang": l, "hfh:mode": "peak" });
+      for (const w of [320, 360]) { await p.setViewportSize({ width: w, height: 640 }); await p.waitForTimeout(150);
+        const r = await f.evaluate(N => { const z = document.querySelectorAll(".sta-bk")[1], t = z.querySelector(".t"), b = z.querySelector(".b"), em = z.querySelector("em"), W = document.querySelector(".sta-gross").getBoundingClientRect().right, aus = []; let n = 0;
+          em.innerHTML = "888 <small>Mio</small>"; em.className = "";
+          for (const name of N) for (const l of [46, 58, 66, 70, 74, 74.5, 77, 80, 84, 88, 93, 99]) { z.classList.toggle("innen", l > 74); z.style.setProperty("--l", l); t.dataset.n = HFHStart.texte(1, [name]); HFHStart.passt(); n++;
+            const T = t.getBoundingClientRect(), E = em.getBoundingClientRect(); if (t.scrollWidth > t.clientWidth + 1 || t.offsetHeight > b.offsetHeight || E.left - T.right < 1 || E.right > W || T.right > W) aus.push(`${innerWidth} ${l} % „${t.textContent}“`); }
+          return { n, aus }; }, N); n += r.n; falsch.push(...r.aus.map(x => l + " " + x)); }
+      await p.context().close(); }));
+    ok(N.length > 90 && !falsch.length, `alle ${N.length} Namen in zwölf Balkenlängen, zwei Breiten und fünf Sprachen (${n}): Jede Schrift passt${falsch.length ? ` – ${falsch.length} nicht: ${falsch.slice(0, 4).join("; ")}` : ""}`); };
   // Das Zeichen des Hubs: in der Kopfleiste, auf der großen Karte und als Datei dieselbe Zeichnung
   const zeichen = () => { const W = ["index.html", "wiki/lib/start.js", "tools/seiten/html.cjs"].map(f => (/ d="(M1\.4[^"]+)"/.exec(fs.readFileSync(path.join(ROOT, f), "utf8")) || [])[1]); ok(W[0] && W.every(x => x === W[0]), "das Zeichen ist überall dieselbe Zeichnung"); };
   // „Franklin Gothic Medium“ gibt es auf Windows nur in einer Stärke: steht sie vorn, verdickt der Browser alles Fette selbst
@@ -168,6 +193,6 @@ const TEILE = { bald: { "Kommt bald": ".wk-up .wu-row", Reruns: ".wk-up .wn-tag.
     await p.context().close(); };
 
   zeichen(); const NUR = (process.env.NUR || "").split(",").filter(Boolean), los = o => Promise.all(Object.keys(o).filter(k => !NUR.length || NUR.includes(k)).map(k => o[k]()));
-  await los({ pc, reihen, deins, suche }); await los({ pins, klein, mittel, sprachen, schrift });
+  await los({ pc, reihen, deins, suche }); await los({ pins, klein, mittel, sprachen, schrift }); await los({ namen, jeder });
   await b.close(); server.close(); console.log(bad ? `\n${bad} Fehler` : "\nAlles ok"); process.exit(bad ? 1 : 0);
 })().catch(e => { console.error(e); process.exit(1); });

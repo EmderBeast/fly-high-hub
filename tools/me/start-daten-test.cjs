@@ -50,6 +50,9 @@ for (const b of ['r', 'p', 'q', 'b']) {
     if (P.cc.best) continue; ohne.push(i);
     for (const b of ['r', 'p', 'q', 'b']) { const c = P.cc.closeBy[b], x = e[b]; nah++; if (!c || c.nur !== b || c.miss.some(id => O.has(id)) || P.cc.close.some(r => r.nur === b && r.miss.length < c.miss.length) || x.v !== null || Math.abs(x.x - c.v * Z.cc[b].m) > 1e-6 || x.w.join() !== c.miss.join()) falsch.push([b, x, c && c.v]); } }
   ok(!falsch.length && rat > 200 && ohne.length > 10 && nah > 10, `60 zufällige Konten, ${ohne.length} noch ohne Team: Alle ${rat} Vorschläge brauchen nur Karten, die man bekommen kann, und das nächste Team gilt für den richtigen Gegner (${nah})${falsch.length ? ' FALSCH: ' + JSON.stringify(falsch.slice(0, 3)) : ''}`); }
+// Wer auch Karten hat, die es nur in Japan gibt: Auf der Startseite zählen sie nicht mit, sonst stünde „Dein Team“ über dem besten Global-Team
+{ const alles = Object.keys(D.cards).map(Number), wert = O => { const e = START.team(D, Z, SAVE.overview(D, 'gl', O, heute)); return Object.keys(WER).map(k => e[k].v); }, mit = wert(new Set(alles)), nur = wert(new Set(alles.filter(global))), best = Object.keys(WER).map(k => (Z.cc[k] || Z.pk[k]).v);
+  ok(alles.length > alles.filter(global).length && mit.join() === nur.join() && mit.every((v, i) => v <= best[i] * 1.03), `Karten nur aus Japan zählen nicht mit: ${Object.values(WER).map((n, i) => `${n} ${mit[i].toFixed(0)}`).join(', ')}`); }
 // ---------------------------------------------------------------- Peak
 for (const k of ['atk', 'def']) {
   const x = Z.pk[k], G = D.peak[k].filter(t => t.g === 1), B = G.reduce((a, t) => (t.sc > a.sc ? t : a)); team(k, x);

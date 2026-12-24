@@ -48,7 +48,7 @@ body.sta-seite { background: var(--h-bg); }
 .sta-bk > em { margin-left: 11px; font: italic 800 19px/1 var(--f-display); font-variant-numeric: tabular-nums; white-space: nowrap; color: var(--h-on); }
 .sta-bk > em small { font: 700 12px/1 var(--f-display); color: var(--h-dim); } .sta .sta-bk > .fehlt { font: 400 14px/1.2 var(--f-display); color: var(--h-text); }
 .sta-bk.innen > em { position: absolute; left: calc(var(--v) + var(--l) * (100% - 98px) / 100 - 5px); margin: 0; transform: translateX(-100%); } .sta-bk.innen > em small { color: var(--h-text); }
-.sta-bk.eng > .t { white-space: normal; } .sta-bk.raus > .t { position: static; flex: 0 1 auto; min-width: 0; margin-left: 8px; white-space: normal; }
+.sta-bk.eng > .t { white-space: normal; } @media (max-width: 379px) { .sta-bk.eng:not(.ziel) > em small { display: none; } } .sta-bk.raus > .t { position: static; flex: 0 1 auto; min-width: 0; margin-left: 8px; white-space: normal; }
 .sta-bk > .ball { flex: none; width: 30px; height: 30px; margin: -6px 0 0 5px; border-radius: 50%; background: var(--h-main); }
 .sta-bk.ich > .b::before, .sta-bk.ich:hover > .b::before { background: var(--h-main); }
 .sta-bk.ich:not(.raus) > .t { color: var(--h-on-main); } .sta-bk.ich > em { font-size: 24px; color: var(--h-main); }

@@ -9,19 +9,19 @@
 (function () {
   "use strict";
   const TX = {
-    de: { inZ: "in", vs: "Club Contest Global, diese Woche gegen", next: "Danach", best: "Bestes Team", ohne: (n) => "Ohne " + n, mit: (n) => "Mit " + n, mehr: (n) => `Mit ${n} Karten mehr`, du: "Dein Team", fehlt: (n) => (n > 1 ? n + " Karten fehlen" : "1 Karte fehlt"), mio: "Mio", go: "Mein bestes Team finden", see: "Mein Team ansehen", top: "Bestes Team",
+    de: { inZ: "in", vs: "Club Contest Global, diese Woche gegen", next: "Danach", best: "Bestes Team", ohne: (n) => "Ohne " + n, mit: (n) => "Mit " + n, mehr: (n) => `Mit ${n} Karten mehr`, plus: (n) => (n > 1 ? `+ ${n} Karten` : "+ 1 Karte"), du: "Dein Team", fehlt: (n) => (n > 1 ? n + " Karten fehlen" : "1 Karte fehlt"), mio: "Mio", go: "Mein bestes Team finden", see: "Mein Team ansehen", top: "Bestes Team",
       atk: ["Angriff", "Gewonnen gegen die besten Global-Teams"], def: ["Abwehr", "Gehalten gegen die besten Global-Teams"], wahl: "Club Contest oder Peak", seite: "Angriff oder Abwehr", rech: "wird gerechnet",
       fuss: "Im Simulator gerechnet: Level 80, perfekte Potentials.", ok: (a, b) => `${a} von ${b} Wirkungen im Spiel geprüft.` },
-    en: { inZ: "in", vs: "Club Contest Global, this week against", next: "Next", best: "Best team", ohne: (n) => "Without " + n, mit: (n) => "With " + n, mehr: (n) => `With ${n} more cards`, du: "Your team", fehlt: (n) => (n > 1 ? n + " cards missing" : "1 card missing"), mio: "M", go: "Find my best team", see: "See my team", top: "Best team",
+    en: { inZ: "in", vs: "Club Contest Global, this week against", next: "Next", best: "Best team", ohne: (n) => "Without " + n, mit: (n) => "With " + n, mehr: (n) => `With ${n} more cards`, plus: (n) => (n > 1 ? `+ ${n} cards` : "+ 1 card"), du: "Your team", fehlt: (n) => (n > 1 ? n + " cards missing" : "1 card missing"), mio: "M", go: "Find my best team", see: "See my team", top: "Best team",
       atk: ["Attack", "Won against the best Global teams"], def: ["Defense", "Held against the best Global teams"], wahl: "Club Contest or Peak", seite: "Attack or defense", rech: "working it out",
       fuss: "Worked out in the simulator: level 80, perfect potentials.", ok: (a, b) => `${a} of ${b} effects confirmed in the game.` },
-    es: { inZ: "en", vs: "Club Contest Global, esta semana contra", next: "Después", best: "Mejor equipo", ohne: (n) => "Sin " + n, mit: (n) => "Con " + n, mehr: (n) => `Con ${n} cartas más`, du: "Tu equipo", fehlt: (n) => (n > 1 ? `faltan ${n} cartas` : "falta 1 carta"), mio: "M", go: "Encontrar mi mejor equipo", see: "Ver mi equipo", top: "Mejor equipo",
+    es: { inZ: "en", vs: "Club Contest Global, esta semana contra", next: "Después", best: "Mejor equipo", ohne: (n) => "Sin " + n, mit: (n) => "Con " + n, mehr: (n) => `Con ${n} cartas más`, plus: (n) => (n > 1 ? `+ ${n} cartas` : "+ 1 carta"), du: "Tu equipo", fehlt: (n) => (n > 1 ? `faltan ${n} cartas` : "falta 1 carta"), mio: "M", go: "Encontrar mi mejor equipo", see: "Ver mi equipo", top: "Mejor equipo",
       atk: ["Ataque", "Ganados contra los mejores de Global"], def: ["Defensa", "Defendidos contra los mejores de Global"], wahl: "Club Contest o Peak", seite: "Ataque o defensa", rech: "calculando",
       fuss: "Calculado en el simulador: nivel 80, potentials perfectos.", ok: (a, b) => `${a} de ${b} efectos confirmados en el juego.` },
-    fr: { inZ: "dans", vs: "Club Contest Global, cette semaine contre", next: "Ensuite", best: "Meilleure équipe", ohne: (n) => "Sans " + n, mit: (n) => "Avec " + n, mehr: (n) => `Avec ${n} cartes de plus`, du: "Ton équipe", fehlt: (n) => (n > 1 ? `il manque ${n} cartes` : "il manque 1 carte"), mio: "M", go: "Trouver ma meilleure équipe", see: "Voir mon équipe", top: "Meilleure équipe",
+    fr: { inZ: "dans", vs: "Club Contest Global, cette semaine contre", next: "Ensuite", best: "Meilleure équipe", ohne: (n) => "Sans " + n, mit: (n) => "Avec " + n, mehr: (n) => `Avec ${n} cartes de plus`, plus: (n) => (n > 1 ? `+ ${n} cartes` : "+ 1 carte"), du: "Ton équipe", fehlt: (n) => (n > 1 ? `il manque ${n} cartes` : "il manque 1 carte"), mio: "M", go: "Trouver ma meilleure équipe", see: "Voir mon équipe", top: "Meilleure équipe",
       atk: ["Attaque", "Gagnés contre les meilleures équipes Global"], def: ["Défense", "Tenus contre les meilleures équipes Global"], wahl: "Club Contest ou Peak", seite: "Attaque ou défense", rech: "calcul en cours",
       fuss: "Calculé dans le simulateur : niveau 80, potentials parfaits.", ok: (a, b) => `${a} effets sur ${b} confirmés en jeu.` },
-    pt: { inZ: "em", vs: "Club Contest Global, nesta semana contra", next: "Depois", best: "Melhor time", ohne: (n) => "Sem " + n, mit: (n) => "Com " + n, mehr: (n) => `Com mais ${n} cartas`, du: "Seu time", fehlt: (n) => (n > 1 ? `faltam ${n} cartas` : "falta 1 carta"), mio: "M", go: "Encontrar meu melhor time", see: "Ver meu time", top: "Melhor time",
+    pt: { inZ: "em", vs: "Club Contest Global, nesta semana contra", next: "Depois", best: "Melhor time", ohne: (n) => "Sem " + n, mit: (n) => "Com " + n, mehr: (n) => `Com mais ${n} cartas`, plus: (n) => (n > 1 ? `+ ${n} cartas` : "+ 1 carta"), du: "Seu time", fehlt: (n) => (n > 1 ? `faltam ${n} cartas` : "falta 1 carta"), mio: "M", go: "Encontrar meu melhor time", see: "Ver meu time", top: "Melhor time",
       atk: ["Ataque", "Vencidas contra os melhores times do Global"], def: ["Defesa", "Seguradas contra os melhores times do Global"], wahl: "Club Contest ou Peak", seite: "Ataque ou defesa", rech: "calculando",
       fuss: "Calculado no simulador: nível 80, potentials perfeitos.", ok: (a, b) => `${a} de ${b} efeitos confirmados no jogo.` }
   };
@@ -43,10 +43,10 @@
     return { ids: [...S].sort((x, y) => x - y), nr: (lies("hfhme:prefs") || {}).nr !== false };
   }
   const kenn = (K) => { let h = 5381; for (const c of K.ids.join() + K.nr) h = (h * 33 + c.charCodeAt(0)) >>> 0; return h.toString(36); };
-  const heute = () => window.HFH_START.sig + new Date().toISOString().slice(0, 10);   // Banner und Erscheinen hängen am Tag
+  const heute = () => "2." + window.HFH_START.sig + new Date().toISOString().slice(0, 10);   // Banner und Erscheinen hängen am Tag. 2: Stand der Rechnung unten; ändert sie sich, zählt ein gemerktes Ergebnis nicht mehr
   const skript = (src) => new Promise((ok, no) => { const s = document.createElement("script"); s.src = src; s.onload = ok; s.onerror = () => { s.remove(); no(new Error(src)); }; document.head.append(s); });
   let da = null;
-  const dateien = () => da || (da = Promise.all(["/me/data.js?v=8", "/me/sparen.js?v=7"].map(skript)).catch((e) => { da = null; throw e; }));
+  const dateien = () => da || (da = Promise.all(["/me/data.js?v=8", "/me/sparen.js?v=8"].map(skript)).catch((e) => { da = null; throw e; }));
   // Eine Seite der Rechnung (cc, atk, def) als kleine Zahlen: v = dein Team heute (null = noch keins komplett), w = Karten, mit denen es am meisten mehr wird, n = ihre Namen, x = der Wert damit.
   // wert = null: Gegen diesen Gegner geht mit den Karten noch kein Team, gegen einen anderen schon
   function seite(s, wert, name) {
@@ -65,20 +65,22 @@
   async function rechne(K) {
     await dateien();
     const D = window.HFHME, O = new Set(K.ids); if (K.nr) for (const id in D.cards) if (/^[NR]$/.test(D.cards[id][1])) O.add(+id);
-    return team(D, window.HFH_START, window.HFHSave.overview(D, "gl", O));
+    return team(D, window.HFH_START, window.HFHSave.overview(D, "gl", O));   // Karten, die es nur in Japan gibt, zählen dort nicht mit
   }
 
   // ---------- Zeichnen ----------
   let A = null, E = null, stand = "", läuft = "";   // A = Kasten und Angaben der Seite, E = dein Team (alle Seiten), stand = Kennung dazu
   const peak = () => wort(MODUS) === "peak", side = () => (wort(SEITE) === "def" ? "def" : "atk");
   const T = () => TX[A.lang] || TX.en;
+  // Der nächste Schritt: die Beschriftung, dahinter mit | immer kürzere für schmale Handys (passt). k = wie viele Karten, n = ihre Namen
+  const texte = (k, n) => { const t = T(); return [...(k === 1 ? [t.mit(n[0]), "+ " + n[0], n[0]] : [...(k === 2 ? [t.mit(n.join(" + "))] : []), t.mehr(k)]), t.plus(k)].join("|"); };
   const knopf = (k, v, an, text) => `<button type="button" data-${k}="${v}" aria-pressed="${an}">${text}</button>`;
   function inhalt() {
     const Z = window.HFH_START, t = T(), pk = peak(), k = pk ? side() : Z.opp[A.woche], S = pk ? Z.pk[k] : Z.cc[k], K = karten(), ich = K.ids.length > 0, e = ich && E ? E[k] : null, einh = pk ? "%" : t.mio;
     const zahl = (v) => `${Math.round(v)} <small>${einh}</small>`, karte = (id) => "#player-" + id;
     const Z3 = [{ v: S.v, t: t.best, h: pk ? "/#peak/meta" : "/#cc/meta", top: 1, c: "ziel" }];
     // Mitte: der nächste Schritt. Mit eigenen Karten die eine (oder die zwei), die am meisten bringt; sonst das beste bekannte Team ohne die wichtigste Karte
-    if (e && e.w.length) Z3.push({ v: e.x, t: e.w.length > 2 ? t.mehr(e.w.length) : t.mit(e.n.join(" + ")), h: e.w.length > 2 ? "/#me/for-you" : karte(e.w[0]), top: e.w.length > 2 });
+    if (e && e.w.length) { const k = e.w.length; Z3.push({ v: e.x, t: texte(k, e.n), h: k > 1 ? "/#me/for-you" : karte(e.w[0]), top: k > 1 }); }
     else if (S.o) Z3.push({ v: S.o[2], t: t.ohne(S.o[1]), h: karte(S.o[0]) });
     if (e && e.v != null) Z3.push({ v: e.v, t: t.du, h: "/#me/for-you", top: 1, c: "ich" });
     Z3.sort((x, y) => y.v - x.v);
@@ -86,7 +88,7 @@
     // Noch kein Team komplett: gestrichelt, und dazu, was dem nächsten fehlt
     if (!(e && e.v != null)) Z3.push({ t: t.du, h: "/#me/for-you", top: 1, c: "ich leer", s: !ich ? "?" : !e ? `<span class="sta-warte" title="${t.rech}">…</span>` : e.w.length ? t.fehlt(e.w.length) : "?" });
     const balken = Z3.map((z, i) => { const l = z.v == null ? 42 : Math.max(4, 100 * z.v / max), innen = !i || l > 74;
-      return `<a class="sta-bk${z.c ? " " + z.c : ""}${innen ? " innen" : ""}" href="${z.h}"${z.top ? ' target="_top"' : ""} style="--l:${l.toFixed(1)};--v:${(Z3.length - 1 - i) * 17}px"><i class="b"></i><b class="t">${A.esc(z.t)}</b><em${z.s && z.s.length > 1 && e ? ' class="fehlt"' : ""}>${z.v != null ? zahl(z.v) : z.s}</em>${i ? "" : '<i class="ball"></i>'}</a>`; }).join("");
+      return `<a class="sta-bk${z.c ? " " + z.c : ""}${innen ? " innen" : ""}" href="${z.h}"${z.top ? ' target="_top"' : ""} style="--l:${l.toFixed(1)};--v:${(Z3.length - 1 - i) * 17}px"><i class="b"></i><b class="t" data-n="${A.esc(z.t)}">${A.esc(z.t.split("|")[0])}</b><em${z.s && z.s.length > 1 && e ? ' class="fehlt"' : ""}>${z.v != null ? zahl(z.v) : z.s}</em>${i ? "" : '<i class="ball"></i>'}</a>`; }).join("");
     const rechts = pk ? `<span class="sta-seg klein" role="group" aria-label="${t.seite}">${["atk", "def"].map((x) => knopf("stpk", x, x === k, t[x][0])).join("")}</span>`
       : `<a class="sta-uhr" href="#clubcontest"><span>${t.next} ${A.esc(A.danach)}</span> ${t.inZ} <b data-ck="${A.wechsel}">${A.uhr(A.wechsel - Date.now())}</b></a>`;
     return `<div class="sta-hinten">${zeichen}</div><div class="sta-glas">
@@ -97,12 +99,16 @@
       <a class="h-btn main l sta-los" href="/#me/for-you" target="_top">${ich ? t.see : t.go}</a>
       <a class="sta-kader" href="${pk ? "/#peak/meta" : "/#cc/meta"}" target="_top"><span>${S.t.map((id) => A.kopf(id)).join("")}</span><b>${t.top} ›</b></a></div>`;
   }
-  // Passt die Schrift nicht in ihren Balken, steht sie daneben. In den langen Balken steht auch die Zahl: dort bricht die Schrift in zwei Zeilen um
+  // Passt die Schrift nicht in ihren Balken, steht sie daneben. In den langen Balken steht auch die Zahl: dort bricht die Schrift in zwei Zeilen um.
+  // Braucht sie am Handy drei Zeilen (zwei lange Namen) oder ist ein Wort breiter als der Platz, kommt die nächste kürzere Beschriftung: „Mit 2 Karten mehr“, zuletzt „+ 2 Karten“
   function passt() {
     if (A) A.el.querySelectorAll(".sta-bk").forEach((z) => {
-      const t = z.querySelector(".t"), b = z.querySelector(".b"), innen = z.classList.contains("innen"); z.classList.remove("raus", "eng"); t.style.maxWidth = "";
-      const platz = b.offsetWidth - (innen ? z.querySelector("em").offsetWidth + 43 : 34), zu = t.offsetWidth > platz;   // 34 und 43: die Schrägen und etwas Luft
-      if (zu && innen) t.style.maxWidth = platz + "px"; z.classList.toggle(innen ? "eng" : "raus", zu);
+      const t = z.querySelector(".t"), b = z.querySelector(".b"), innen = z.classList.contains("innen"), platz = () => b.offsetWidth - (innen ? z.querySelector("em").offsetWidth + 43 : 34);   // 34 und 43: die Schrägen und etwas Luft
+      for (const n of t.dataset.n.split("|")) {
+        z.classList.remove("raus", "eng"); t.style.maxWidth = ""; t.textContent = n; const zu = t.offsetWidth > platz();
+        z.classList.toggle(innen ? "eng" : "raus", zu); if (zu && innen) t.style.maxWidth = platz() + "px";   // erst die Klasse: Auf sehr schmalen Handys fällt damit „Mio“ weg, und die Zahl wird kürzer
+        if (t.offsetHeight <= b.offsetHeight && t.scrollWidth <= t.clientWidth + 1) break;
+      }
     });
   }
   const breite = window.ResizeObserver ? new ResizeObserver(() => passt()) : null;
@@ -134,5 +140,5 @@
   addEventListener("storage", (e) => { if (!A || !A.el.isConnected) return; if (["hfh:own", "hfh-cc-sim-v1:profiles", "hfhme:prefs"].includes(e.key)) { eigenes(); male(); } else if (e.key === MODUS) male(); });
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(passt);
 
-  window.HFHStart = { zeichne, zeichen, karten, team };
+  window.HFHStart = { zeichne, zeichen, karten, team, texte, passt };
 })();
