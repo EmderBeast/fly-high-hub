@@ -8,8 +8,10 @@
 //   title   die Frage, so wie Spieler sie stellen (englisch)
 //   answer  die Antwort in ein bis vier kurzen Sätzen, höchstens 420 Zeichen (steht auch im Prompt)
 //   sure    proven = in Mitschnitten gesehen oder im Spiel abgelesen, strong = gut gestützt, aber nicht bewiesen, table = nur Spieltabelle,
-//           sim = im Simulator gemessen (Vergleiche und Empfehlungen, keine Spielregel)
-//   prompt  false = Fund zu einzelnen Karten: nur in der Suche, nicht in der Kurzfassung im Prompt, und dort vorn nur, wenn die Frage eine davon nennt
+//           sim = im Simulator gemessen (Vergleiche und Empfehlungen, keine Spielregel), data = Preise, Mengen und Abläufe aus Tabellen und Hilfetexten des
+//           Spiels: Die stehen dort so fest, dass die Antwort nichts dazu sagen muss
+//   prompt  false = nur in der Suche, nicht in der Kurzfassung im Prompt (der Web-Chat hat dort nur 120.000 Zeichen). Das gilt für Funde zu einzelnen Karten: Sie stehen
+//           vorn nur, wenn die Frage eine davon nennt. Mit card: false ist es ein allgemeiner Eintrag, zum Beispiel zu einem Laden oder Spielmodus
 //   proof   worauf es sich stützt, mit Zahlen
 //   more    Einzelheiten, ein Satz je Punkt
 //   keys    weitere Suchwörter, auch deutsche. Die Testfragen NICHT hierher kopieren, sonst prüft der Test nichts.
@@ -27,6 +29,7 @@ const SURE = {
   strong: ["Well supported by recorded matches, but not proven. Say so in the answer.", " (well supported, not proven)"],
   table: ["From the game tables, not seen in a recorded match yet. Say so in the answer.", " (from the game tables, not seen in a match yet)"],
   sim: ["Measured in the simulator, not in recorded matches. Say so in the answer.", " (measured in the simulator)"],
+  data: ["From the tables and help texts of the game itself.", ""],
 };
 const MONTH = "January February March April May June July August September October November December".split(" ");
 const day = (d) => `${+d.slice(8)} ${MONTH[+d.slice(5, 7) - 1]} ${d.slice(0, 4)}`;
@@ -39,7 +42,7 @@ module.exports = (dir) => {
     if (!/^\d{4}-\d\d-\d\d$/.test(f.date || "")) bad("date fehlt (JJJJ-MM-TT)");
     if (!/\?$/.test(f.title || "")) bad("title muss eine Frage sein");
     if (!f.answer || f.answer.length > 420) bad(`answer fehlt oder ist zu lang (${(f.answer || "").length} von 420 Zeichen)`);
-    if (!SURE[f.sure]) bad("sure muss proven, strong, table oder sim sein");
+    if (!SURE[f.sure]) bad("sure muss proven, strong, table, sim oder data sein");
     if (!f.proof || !Array.isArray(f.more) || !f.keys) bad("proof, more oder keys fehlt");
     if (!Array.isArray(f.ask) || f.ask.length < 4 || new Set(f.ask).size !== f.ask.length) bad("mindestens vier verschiedene Testfragen (ask)");
     if (!f.must) bad("must fehlt");
@@ -49,7 +52,7 @@ module.exports = (dir) => {
   }
   return {
     chunks: list.map((f) => ({
-      kind: "finding", id: f.id, ...(f.prompt === false ? { card: true } : {}), title: `Checked rule: ${f.title}`, keys: `rule ${f.title} ${f.keys}`.toLowerCase(), ...(f.weak ? { weak: `rule ${f.weak}` } : {}), ...(f.phrases ? { phrases: f.phrases } : {}), ...(f.need ? { need: f.need } : {}),
+      kind: "finding", id: f.id, ...(f.prompt === false && f.card !== false ? { card: true } : {}), title: `Checked rule: ${f.title}`, keys: `rule ${f.title} ${f.keys}`.toLowerCase(), ...(f.weak ? { weak: `rule ${f.weak}` } : {}), ...(f.phrases ? { phrases: f.phrases } : {}), ...(f.need ? { need: f.need } : {}),
       text: [`Short answer: ${f.answer}`, `How sure: ${SURE[f.sure][0]} ${f.proof}`, f.more.length ? `Details:\n${f.more.map((x) => `- ${x}`).join("\n")}` : "", `Checked on ${day(f.date)}.`].filter(Boolean).join("\n"),
     })),
     short: ["# Geprüfte Regeln des Spiels, Kurzfassung", "",

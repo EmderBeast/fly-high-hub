@@ -74,7 +74,7 @@ How to raise the score:
 - Use a fast device: a slow one plays fewer rallies in the same ${set("duration") / 60} minutes.
 - What helps your own team most: the Team Coach (https://fly-high-hub.pages.dev/#cc/ai-coach). The best team from your own cards: CC simulator, "★ Best teams from my inventory" (https://fly-high-hub.pages.dev/#cc/lineup).
 How high can it go: fully built, the four best Global teams average ${span(gl.map((t) => t.score))} million in the simulator (${version}), one per opponent specialty. Real matches vary.
-Not in this knowledge: how many attempts the club has and which rewards it gets. Say so and point to the Club Contest page in the game.` });
+How often and what for: play as often as you like. Your best score of the day opens your own chests (gold and Club Points, from difficulty 7 also Match Records), the best daily scores of all members together open the six club chests of the week. Nobody picks the difficulty, it rises by itself. Numbers: search "Club Contest rewards".` });
 
   // ---------- 11-tierliste.md und Tierlisten-Test (v3: jede Karte nur mit ihrem eigenen Bestteam) ----------
   const T = grab(page, "HFH.TIER2"); if (T.m !== 3) throw new Error("HFH.TIER2 ist nicht die Tierliste v3");

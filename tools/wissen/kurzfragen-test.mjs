@@ -2,16 +2,19 @@
 // "best memory for peak", "what is crit", "which SP should I save for": Zu jeder Karte gibt es eigene Einträge, ohne Namen kam früher irgendeiner davon oder eine lange
 // Liste. Jede Zeile war in einem Vergleich mit rund 30 000 Kurzfragen am 23.12.2026 einmal falsch oder schlechter als auf der Seite davor.
 import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
 import DATA from "../../chat-api/daten.js";
 import { searchWiki } from "../../chat-api/hub.js";
 
+const FUNDE = new Map(JSON.parse(readFileSync(new URL("./fest/funde.json", import.meta.url), "utf8")).funde.map((f) => [f.id, f.title]));
 const day = new Date("2026-12-24T12:00:00Z"), top = (q) => [...searchWiki(DATA, q, 5, day).matchAll(/^### (.*)$/gm)].map((m) => m[1]);
 const R = (x) => `Checked rule: ${x}`, CC = "Club Contest: how it works", PEAK = "Peak Challenge rules", OPP = "Club Contest opponent school of the week", vs = (x) => `Best CC team Global vs ${x}`;
 const MEM = "Best memories", POT = "Best potentials", COACH = "Best coaches", SOON = "Upcoming SP cards in Global", PICK = R("Which SP should I pick"), F2P = "Hub video: Complete F2P guide", BEGIN = "Hub video: Beginner start guide";
 const RANK = "CC ranking: best cards of all positions", PRANK = "Peak ranking: best cards of all positions", BLOCK = R("How often does our block touch"), MULTI = R("Two or three players block together"), SERVE = R("Who has to receive the serve in Peak");
 const QUICK = R("What does the team rating do in a Peak match"), LEVEL = R("My memory is at level 20"), STAM = R("How does stamina work"), SPEC = R("How much does the lineup specialty bring"), CRIT = R("Is a PERFECT the same as a critical hit"), MORALE = R("How does Team Morale Awakening start"), FULL = R("When does a full morale bar switch on");
 const TESTED = "Tested in the game", SUBS = "Substitutions: which skill", CODES = "Gift codes (Global)", BONDS = "How bonds work", COUNT = R("How are R1 to R6 counted"), COPIES = R("How many copies"), CLEAN = "List: Debuff cleansers", BACK = "Limited players and reruns", MBACK = "Limited memories and reruns";
-const FREE = "Free diamonds and tickets", SWAP = "Resonance Swap event", MANY = "How many cards are in the game", RARITY = "CC ranking by rarity", PRARITY = "Peak ranking by rarity", ALLSCHOOL = "All school bonuses at a glance", ODDS = "Banner odds", TRUST = "How accurate is the CC simulator", LOSE = 'How to use the page "Improve Peak team"', RESET = R("Can I reset a card"), FIRST = "What should I upgrade first";
+const REPL = (x) => `Replacement for ${x}:`, KORAI = REPL("Korai Hoshiumi (Winter Sports)"), LEV = REPL("Lev Haiba (Term-End)"), KENMA = REPL("Kenma Kozume (Term-End)"), SHIRA = REPL("Kenjiro Shirabu (Blazing Beach)");
+const FREE = "Free diamonds and tickets", SWAP = "Resonance Swap event", MANY = "How many cards are in the game", RARITY = "CC ranking by rarity", PRARITY = "Peak ranking by rarity", ALLSCHOOL = "All school bonuses at a glance", ODDS = "Banner odds", SUBST = "Which cards of the best teams can I replace", NOKORAI = "Club Contest without Korai Hoshiumi (Winter Sports)", TRUST = "How accurate is the CC simulator", LOSE = 'How to use the page "Improve Peak team"', RESET = R("Can I reset a card"), FIRST = "What should I upgrade first";
 
 // [Fragen, { n: was unter den ersten n stehen muss }, was nicht unter den ersten drei stehen darf]
 const CASES = [
@@ -41,7 +44,7 @@ const CASES = [
   [["is block good in cc", "block cc", "block in cc", "does block matter in cc", "how good is block in cc", "block value cc", "is block important in cc", "bringt Block was im CC"], { 2: [BLOCK] }],
   [["block together", "2 blockers", "when 2 players block", "do blocks add up", "whose block counts"], { 1: [MULTI] }],
   [["how does quick win work", "what does quick win mean", "quick win percentage", "quick win vs normal win", "does quick win give less points", "win without playing", "quick win in cc"], { 1: [QUICK] }],
-  [["how does memory level work", "max memory level", "how to upgrade memories", "memory level effect", "what level should my memory be"], { 1: [LEVEL] }],
+  [["max memory level"], { 1: [R("How high can I level a card")], 2: [LEVEL] }], [["how does memory level work", "how to upgrade memories", "memory level effect", "what level should my memory be"], { 1: [LEVEL] }],
   [["how many copies do I need", "dupes needed in club contest"], { 1: [COPIES] }], [["can the libero set"], { 1: [R("On auto")] }], [["can I sub the libero", "sub libero in peak"], { 1: [R("Can I swap my libero")] }], [["how does the libero work in peak"], { 1: [R("Two players of the libero")] }],
   [["who can I sub out", "what stays after a sub", "substitution timing", "Substitutions", "what happens when I sub"], { 1: [SUBS] }], [["how many subs are allowed", "wie viele Wechsel habe ich im CC"], { 1: [CC] }],
   // beste Karten, auch ohne "best"
@@ -52,7 +55,7 @@ const CASES = [
   [["next memory banner", "which memory banner comes next", "welches Memory-Banner kommt als nächstes", "wann läuft das Memory-Banner", "memory banner schedule"], { 1: ["Memory banners"] }],
   [["memory banner pity", "how many pulls for a memory", "wie viele Züge brauche ich für eine Memory"], { 1: ["Banner odds"] }],
   [["next banner", "which next banner is best", "what is next banner", "best banner for peak", "cc banner"], { 1: [SOON], 2: ["Hub video: Global roadmap"] }],
-  [["best SP to pull jp", "which SP should I pull in japan"], { 1: [R("Which SP should I pick")] }, [SOON]], [["should I buy diamonds", "soll ich Diamanten kaufen"], { 2: ["Real-money packs"] }, [SOON]],
+  [["best SP to pull jp", "which SP should I pull in japan"], { 1: [R("Which SP should I pick")] }, [SOON]], [["should I buy diamonds", "soll ich Diamanten kaufen", "where can I buy diamonds", "lohnt es sich, Diamanten zu kaufen"], { 1: ["Real-money packs"] }, [SOON]], [["what should I buy with diamonds"], { 1: [R("Which shops are there")] }], [["what should I buy first", "was zuerst kaufen", "Was soll ich zuerst kaufen?", "what is worth buying", "was lohnt sich zu kaufen"], { 1: [R("Which shops are there")], 2: ["Real-money packs"] }], [["which pack should I buy first", "welches Paket zuerst kaufen", "which pack is worth it", "lohnt sich der Pass"], { 1: ["Real-money packs"] }], [["which SP should I buy", "who should I buy"], { 1: [SOON] }, [R("Which shops are there")]],
   [["how many copies should I pull", "how many copies of SP should I pull"], { 1: [R("How many copies")] }], [["how to level up fast"], { 1: [R("My memory is at level")] }],
   // Angriffsarten sind keine Specialty, außer bei der Frage nach einem Team
   [["best team against power attack", "best cc team vs power spikes"], { 1: ["Best CC team Global vs Power"] }],
@@ -60,7 +63,7 @@ const CASES = [
   [["how long does cc morale last"], { 1: [MORALE] }], [["how long does cc buff last"], {}, [R("How many rallies")]],
   [["wie bekomme ich mehr Ausdauer", "Ausdauer erhöhen", "wie erhöhe ich Ausdauer", "how to get more stamina"], { 1: ["List: stamina"] }],
   // der ausgeschriebene Modus zählt wie die Abkürzung
-  [["wer heilt Ausdauer in club contest", "who heals stamina in club contest", "wer gibt Ausdauer in peak challenge", "Ausdauer auffüllen", "wie spare ich Ausdauer in club contest", "wie bekomme ich Ausdauer zurück in cc"], { 1: ["List: stamina"] }], [["ist Ausdauer wichtig in club contest", "how does stamina work"], { 1: [R("How does stamina work")] }],
+  [["wer heilt Ausdauer in club contest", "who heals stamina in club contest", "wer gibt Ausdauer in peak challenge", "wie spare ich Ausdauer in club contest", "wie bekomme ich Ausdauer zurück in cc"], { 1: ["List: stamina"] }], [["Ausdauer auffüllen"], { 2: ["List: stamina", R("How does the stamina for stages")] }], [["ist Ausdauer wichtig in club contest", "how does stamina work"], { 1: [R("How does stamina work")] }],
   // Budget: das Video der richtigen Region, bei genanntem Gegner hinter dem Bestteam
   [["budget team jp", "budget cc team japan"], { 1: ["Hub video: Best CC teams vs every boss + budget swaps (Japan)"] }], [["budget team vs Power", "budget cc team vs Quick", "budget team against Karasuno"], { 3: ["Hub video: Best CC teams vs every boss + budget swaps (Global)"] }],
   // Coach, Memory oder Block gegen eine Specialty: nicht zuerst die allgemeine Regel
@@ -139,12 +142,30 @@ const CASES = [
   [["how do I get stronger", "how to get better", "how do I make my team stronger", "how to improve my team", "tips to get stronger", "wie werde ich stärker", "wie verbessere ich mein Team", "how to improve my cc team"], { 1: [FIRST], 3: ['How to use the page "Team Coach (CC)"'] }], [["how to improve my peak team"], { 1: [FIRST], 2: ['How to use the page "Team Coach (Peak)"'] }],
   [["is it worth leveling to 80", "is level 80 worth it", "lohnt sich Level 80", "do levels matter", "do potentials matter", "how much do potentials matter", "do skill levels matter", "how much does a memory bring"], { 1: [FIRST] }], [["do memories matter"], { 1: [MEM], 2: [FIRST] }],
   [["what should I upgrade first on Korai", "should I sub Lev in first", "who serves first in cc", "which SSR should I upgrade first", "do sets matter", "is the UR banner worth it", "who should start first", "should I block first", "best cards to build a team"], {}, [FIRST]],
+  // Karte fehlt: der gemessene Ersatz, dahinter Teams ohne sie. Vorher kam das Bestteam, in dem sie mitspielt
+  [["who can replace Korai", "replacement for Korai", "Korai alternative", "I don't have Korai", "what if I don't have Korai", "I have no Korai, what do I do", "is Korai replaceable", "is Korai a must have", "Ersatz für Korai", "Wer ersetzt Korai?", "Ich habe Korai nicht, wen nehme ich stattdessen?", "Korai fehlt mir, was nun", "how do I beat receive without Korai"], { 1: [KORAI], 2: [NOKORAI] }],
+  [["cc team without Korai", "best global team without Korai Hoshiumi", "bestes CC Team ohne Korai", "Aufstellung ohne Korai"], { 1: [NOKORAI], 2: [KORAI] }], [["peak team without Korai"], { 1: [KORAI] }, [NOKORAI]],
+  [["who can I use instead of Lev", "wen statt Lev", "do I need Lev for the best team", "is Lev necessary", "brauche ich Lev", "Brauche ich Lev unbedingt?"], { 1: [LEV] }], [["I didn't pull Kenma, who else can set", "Mir fehlt Kenma", "cheap alternative for Kenma", "budget option for Kenma", "is Kenma irreplaceable", "which SSR can replace Kenma"], { 1: [KENMA] }],
+  [["Kann ich Shirabu ersetzen?", "is Shirabu replaceable", "Ist Shirabu ersetzbar?", "can I replace Shirabu with an SSR"], { 1: [SHIRA] }], [["I don't have Bokuto"], { 1: [REPL("Kotaro Bokuto (School Festival)")] }], [["what can I use if I didn't get Hirugami", "I don't own Hirugami, what now"], { 1: [REPL("Sachiro Hirugami (Winter Sports)")] }],
+  [["alternative to Oikawa", "Brauche ich unbedingt Oikawa?"], { 1: [REPL("Toru Oikawa (School Festival)")] }], [["can I use another libero instead of Yaku"], { 1: [REPL("Morisuke Yaku (Fireworks Festival)")] }], [["do I need Kita in Peak"], { 1: [REPL("Shinsuke Kita (Fireworks Festival)")] }],
+  // ohne Namen und bei Karten, die in keinem der Teams stehen: die Übersicht
+  [["who can I use instead of a card I don't have", "I don't have all the cards of the best team", "I am missing some cards of the best team", "what if I'm missing a card", "alternative cc team", "replacement cards for the best team", "which cards are replaceable", "which cards are irreplaceable", "welche Karten kann ich ersetzen", "Ersatz für fehlende Karten", "mir fehlen Karten vom besten Team", "do I need Asahi", "I don't have Asahi", "replacement for Kenma Sakura"], { 1: [SUBST] }],
+  // Hier geht es um etwas anderes: Wechsel im Match, Memory, Set, Coach, Züge, Kopien, Resonanz, ein Vergleich oder die eigene Liste
+  [["who replaces Kenma in the match", "when do I sub out Lev", "do I need to sub out Lev", "which memory instead of Korai's own", "what can I use instead of Shirabu's memory", "do I need Kenma's memory", "which potential set instead of Status EnH for Korai", "coach instead of Ukai", "how many pulls do I need for Kita", "how many copies of Kita do I need", "do I need R4 on Lev", "which cards am I missing", "welche Karten fehlen mir noch", "Can Aran be the main attacker instead of Bokuto", "what set for Kenma", "is Kenma worth pulling", "budget cc team", "cc team without SP", "bestes Team nur mit SSR"], {}, [SUBST, KORAI, NOKORAI, LEV, KENMA, SHIRA]],
+  [["Can Aran be the main attacker instead of Bokuto"], { 1: [R("Can Aran (Winter Sports) be the main attacker")] }],
+  // Der Name EINER Memory ("Set Boost: Kenjiro Shirabu" ist die der SSR) ist keine Frage nach der Karte. Und "max level" meint die Grenzen, nicht irgendeinen Eintrag mit "level"
+  [["Is the memory Set Boost: Kenjiro Shirabu limited?", "Set Boost: Kenjiro Shirabu", "what does Set Boost: Kenjiro Shirabu do"], { 2: ["Set Boost: KENJIRO SHIRABU (memory)"] }], [["max level", "max level of an SP", "Ab welchem Level bekommt man 6 Sterne?", "how high can I level a card"], { 1: [R("How high can I level a card")] }],
+  // "wofür" und "wozu" sagen nichts über das Thema, und nach Punkten im CC gefragt, zählt erst, wie sie entstehen
+  [["wofür ist Moral", "wofür ist Moral im CC", "wozu ist Moral gut", "Wofür ist Moral gut?"], { 2: [MORALE, FULL] }], [["cc points", "points in cc", "how are cc points counted", "Punkte im CC", "cc score", "max score cc"], { 1: [CC] }], [["can the boss win a point in cc"], { 1: [R("Can the Club Contest boss win a point")] }],
+  // Fragen von Einsteigern zu den Einträgen aus den Spieltabellen
+  ...JSON.parse(readFileSync(new URL("./einsteiger-fragen.json", import.meta.url), "utf8")).map((x) => [x.fragen, { 2: { any: x.funde.map((id) => R(FUNDE.get(id))) } }]),
 ];
 const bad = [];
 let n = 0;
 for (const [qs, want, never = []] of CASES) for (const q of qs) {
   const t = top(q); n++;
-  for (const [k, l] of Object.entries(want)) for (const w of l) if (!t.slice(0, +k).some((x) => x.startsWith(w))) bad.push(`„${q}“: „${w}“ fehlt unter den ersten ${k}\n    ${t.join("\n    ")}`);
+  // { any: […] }: Einer davon genügt
+  for (const [k, l] of Object.entries(want)) if (l.any) { if (!t.slice(0, +k).some((x) => l.any.some((w) => x.startsWith(w)))) bad.push(`„${q}“: „${l.any.join("“ oder „")}“ fehlt unter den ersten ${k}\n    ${t.join("\n    ")}`); } else for (const w of l) if (!t.slice(0, +k).some((x) => x.startsWith(w))) bad.push(`„${q}“: „${w}“ fehlt unter den ersten ${k}\n    ${t.join("\n    ")}`);
   for (const w of never) if (t.slice(0, 3).some((x) => x.startsWith(w))) bad.push(`„${q}“: „${w}“ gehört nicht nach vorn\n    ${t.join("\n    ")}`);
 }
 assert.deepEqual(bad, [], `${bad.length} von ${n} Kurzfragen falsch:\n${bad.join("\n")}`);

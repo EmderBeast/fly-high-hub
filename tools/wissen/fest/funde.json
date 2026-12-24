@@ -569,7 +569,8 @@
         "level should my memory",
         "max memory",
         "memory nicht leveln",
-        "level up fast"
+        "level up fast",
+        "need breakthrough"
       ],
       "ask": [
         "memory level cap breakthrough",
@@ -641,7 +642,14 @@
         "many dupes",
         "many copies",
         "wie viele kopien",
-        "wie viele dupes"
+        "wie viele dupes",
+        "skill level cost",
+        "skill levels cost",
+        "skill upgrade cost",
+        "cost of a skill",
+        "kostet eine skill",
+        "skill level up cost",
+        "gold for a skill"
       ],
       "ask": [
         "how many copies for R4",
@@ -872,8 +880,9 @@
       "sure": "table",
       "proof": "Table of the game with the unlock levels (Global).",
       "more": [
+        "All of them: Training Program 5, Practice Match and Gallery 9, Friends 10, Exercising 11, Daily Mission 12, Club 13, Quiz 14, Weekly Mission and Extreme Training 15, Casual Games 16, Gym 17, Match Guess, Friend Challenge and Memories 18, Dismantle and Match Streak 19, Cheers 20, Player Training 21, Peak Challenge 24, Potentials 25, Specialty Trial 26, Coaches 28, Triple Clash 32.",
         "EXP you need in total: level 10 1,850, level 18 13,150, level 24 36,725, level 25 45,262, level 28 84,096, level 30 123,039.",
-        "Training Camp gives 10 EXP per energy point. One point comes back every 5 minutes, up to 180."
+        "Training Camp gives 10 account EXP per point of stamina. One point comes back every 5 minutes, up to 180, later 240."
       ],
       "keys": "account player level unlock unlocks unlocked open opens available when mode modes feature peak challenge potentials coach memory practice friends triple clash exp experience beginner freischalten freigeschaltet ab welchem level stufe spielerlevel konto anfänger",
       "weak": "beginner anfänger account konto player",
@@ -890,7 +899,7 @@
       "id": "daily-limits",
       "date": "2026-12-23",
       "title": "How often can I play each mode per day, and when does it reset?",
-      "answer": "Exercising: up to 2 runs wait for you, a used one comes back after 20 hours. Peak Challenge: 5 free attempts a day, 5 more for diamonds. Triple Clash: 3 free a day. Extreme Training: full after 24 hours. Energy: 1 every 5 minutes, up to 180. Daily reset: 06:00 UTC. Match Guess (Global): vote from 06:00 to 19:59 UTC, result at 20:00 UTC.",
+      "answer": "Exercising: up to 2 runs wait for you, a used one comes back after 20 hours. Peak Challenge: 5 free attempts a day, 5 more for diamonds. Triple Clash: 3 free a day. Extreme Training: full after 24 hours. Club Contest: no limit. Stamina for stages: 1 every 5 minutes, up to 180, later 240. Daily reset: 06:00 UTC. Match Guess (Global): vote from 06:00 to 19:59 UTC, result at 20:00 UTC.",
       "sure": "proven",
       "proof": "Game tables, checked in recorded sessions of three Global accounts (6 to 16 December 2026).",
       "more": [
@@ -1227,7 +1236,6 @@
         "reset a player",
         "reset a character",
         "dismantle players",
-        "dismantle store",
         "karte zurücksetzen",
         "spieler zurücksetzen",
         "karten zerlegen"
@@ -1246,6 +1254,1449 @@
       ],
       "must": "\\bno\\b|nein|cannot|can.t|not possible|nicht|kein|dismantl|zerleg",
       "never": "yes, you can reset"
+    },
+    {
+      "id": "level-caps",
+      "date": "2026-12-24",
+      "prompt": false,
+      "card": false,
+      "title": "How high can I level a card, a memory and a potential?",
+      "answer": "Cards go up to level 80, and every star raises the cap: 2 stars level 20, 3 stars 40, 4 stars 60, 5 stars 70, 6 stars 80. For the star you need account level 10 (3 stars), 20 (4), 30 (5) and 40 (6). Memories of every rarity go up to 80, with a breakthrough at 20, 40, 60 and 70. Potentials: Rare 6, Epic 9, Legendary 12.",
+      "sure": "data",
+      "proof": "Game tables and help texts of the Global version of 23 December 2026.",
+      "more": [
+        "The caps are the same for every rarity, also for N and R cards.",
+        "Stuck at level 20, 40, 60 or 70? A card needs its next star, a memory its breakthrough.",
+        "Player Training (7 steps, from account level 21) does not change the cap.",
+        "The account itself stops at level 60. After that every point of account EXP becomes 5 gold."
+      ],
+      "keys": "level levels cap caps max maximum highest limit star stars rank up promote stuck further past breakthrough card memory memories potential potentials account höchstlevel maximallevel maximales maximal höchstes stufe stern sterne obergrenze grenze hoch leveln karte konto weiter",
+      "weak": "card memory memories potential potentials account karte konto up level levels further weiter hoch",
+      "phrases": [
+        "level cap",
+        "max level of",
+        "stars can a card",
+        "account level do i need for",
+        "sterne kann eine karte",
+        "maximales level"
+      ],
+      "ask": [
+        "what is the max level of a card",
+        "why can't I level my card past level 40",
+        "how many stars can a card have",
+        "what account level do I need for 6 stars",
+        "max level of a memory",
+        "Wie hoch kann ich eine Karte leveln?",
+        "Wie viele Sterne kann eine Karte haben?"
+      ],
+      "must": "\\b80\\b"
+    },
+    {
+      "id": "level-costs",
+      "date": "2026-12-24",
+      "prompt": false,
+      "card": false,
+      "title": "How much EXP, gold and how many cards do I need to bring a card to level 80 and 6 stars?",
+      "answer": "SSR, UR and SP need 1,964,620 EXP from level 1 to 80 (194,120 up to 40, 884,120 up to 60, 1,397,120 up to 70). Leveling costs no gold, stars do: 3 stars 2 cards and 100,000 gold, 4 stars 3 and 200,000, 5 stars 3 and 300,000, 6 stars 4 and 400,000. Any cards with exactly one star less will do.",
+      "sure": "data",
+      "proof": "Game tables and help texts of the Global version of 23 December 2026.",
+      "more": [
+        "SR: 1,768,158 EXP up to level 80 (174,708 up to 40, 795,708 up to 60). N and R: 1,571,440 (155,040 up to 40, 707,040 up to 60).",
+        "The last step is the most expensive: from 60 to 80 an SSR, UR or SP needs 1,080,500 EXP, 55 % of everything.",
+        "If you raise all the star material yourself, one card with 6 stars takes about 240 cards with 2 stars and 13.9 million gold. So keep your N, R and SR cards.",
+        "Every card comes with 2 stars. As star material any other card works, SSR, UR and SP too (the game warns you). \"Quick Training\" only takes N, R and SR.",
+        "Skill levels cost extra: 1 copy and 80,000 gold each for SSR, UR and SP (SR 60,000, R 40,000, N 20,000)."
+      ],
+      "keys": "exp gold cost costs price much many need needed level up leveling max maxing star stars rank material materials cards from to 60 80 6 player karte leveln kostet kosten erfahrung sterne stern materialkarten brauche braucht bringen spieler",
+      "weak": "gold cost costs price level up max cards player karte kostet kosten spieler 60 80 6",
+      "phrases": [
+        "exp to level a card",
+        "exp from 60",
+        "exp for level 80",
+        "to max a card",
+        "to rank up a card",
+        "star up cost",
+        "cards do i need for 6 stars",
+        "karten brauche ich für 6 sterne",
+        "karte auf level 80"
+      ],
+      "ask": [
+        "how much exp to level a card to 80",
+        "how much gold to max a card",
+        "how much exp from 60 to 80",
+        "how many cards do I need for 6 stars",
+        "what do I need to rank up a card",
+        "Wie viel EXP braucht eine Karte bis Level 80?",
+        "Wie viele Karten brauche ich für 6 Sterne?"
+      ],
+      "must": "1[.,]964[.,]620|1[.,]080[.,]500|1[.,]9\\d? ?(m|mio)"
+    },
+    {
+      "id": "milk",
+      "date": "2026-12-24",
+      "prompt": false,
+      "card": false,
+      "title": "What are Healthy Milk, Banana Milk and Coffee Milk for, and where do I get them?",
+      "answer": "One milk replaces one copy of a card: it raises one random skill by one level. Healthy Milk is for cards up to SSR, Healthy Banana Milk for UR, Healthy Coffee Milk for SP. 20 vouchers make one milk. The gold stays the same: 80,000 per skill level for SSR, UR and SP.",
+      "sure": "data",
+      "proof": "Game tables and help texts of the Global version of 23 December 2026.",
+      "more": [
+        "Healthy Milk (up to SSR): Dismantle Store, 20 Deluxe Vouchers, once a month. Vouchers: Match Streak Store 720 badges (2 a month), Bonus Training Store 1,080 stickers (8 per two-week round), Player Recruitment Store 50 points (5).",
+        "Banana Milk (UR): a voucher in the Bonus Training Store for 2,280 stickers (1 per round), and 5 vouchers each at pull 160 and 360 of a UR banner.",
+        "Coffee Milk (SP): no permanent shop sells it. An SP banner gives vouchers at pull 160 (5), 240 (2), 280 (3), 320 (5) and 360 (5), together exactly one milk. Some events and packs have it too."
+      ],
+      "keys": "milk healthy banana coffee voucher vouchers replace instead copy copies skill level use get where milch bananenmilch kaffeemilch gutschein gutscheine wofür woher bekomme statt kopie",
+      "weak": "copy copies skill level replace instead voucher vouchers kopie statt",
+      "phrases": [
+        "healthy milk",
+        "coffee milk",
+        "banana milk",
+        "healthy banana milk",
+        "healthy coffee milk",
+        "milk instead of",
+        "die milch"
+      ],
+      "ask": [
+        "what is healthy milk for",
+        "how do I get healthy milk",
+        "where do I get coffee milk",
+        "banana milk",
+        "can I use milk instead of a copy",
+        "Wofür ist die Milch?",
+        "Woher bekomme ich Healthy Milk?"
+      ],
+      "must": "cop(y|ies)|kopie"
+    },
+    {
+      "id": "potential-costs",
+      "date": "2026-12-24",
+      "prompt": false,
+      "card": false,
+      "title": "What does it cost to level a potential, and what do I get back when I dismantle it?",
+      "answer": "Potential Essence and gold up to the top level: Rare (level 6) 16,030 and 44,800, Epic (level 9) 67,065 and 147,200, Legendary (level 12) 251,900 and 454,000. Dismantling a maxed one gives back about 80 % of the Essence and 60 % of the gold, for a Legendary 202,500 and 272,400. So testing a potential is not free, but most of it comes back.",
+      "sure": "data",
+      "proof": "Game tables and help texts of the Global version of 23 December 2026.",
+      "more": [
+        "Dismantled at level 0: Rare 590, Epic 780, Legendary 980 Essence.",
+        "Most Essence comes from Extreme Training, which runs by itself: 8,352 a day at stage 100, 25,632 at 300, 42,912 at 500, 63,648 at 700.",
+        "The Practice Match against KARASUNO, NEKOMA or FUKURODANI gives about 3,500 Essence and 2 to 3 potentials per run (15 stamina, highest stage)."
+      ],
+      "keys": "potential potentials essence cost costs price level gold back return dismantle dismantling upgrade twelve 12 legendary epic rare kostet kosten zurück zerlegen aufwerten essenz stufe",
+      "weak": "potential potentials level gold back return upgrade legendary epic rare kosten kostet stufe 12 aufwerten cost costs price dismantle dismantling zerlegen zurück",
+      "phrases": [
+        "potential essence",
+        "cost to level a potential",
+        "kostet ein potential"
+      ],
+      "ask": [
+        "how much does it cost to level a potential",
+        "potential essence cost",
+        "do I get potential essence back",
+        "how to get potential essence",
+        "Was kostet ein Potential auf Level 12?",
+        "Woher bekomme ich Potential Essence?"
+      ],
+      "must": "essence|251[.,]900"
+    },
+    {
+      "id": "potential-sources",
+      "date": "2026-12-24",
+      "prompt": false,
+      "card": false,
+      "title": "Where do I get good potentials, also Legendary ones?",
+      "answer": "Practice Match against KARASUNO, NEKOMA or FUKURODANI (from account level 25): 2 to 3 potentials per run for 15 stamina. Legendary ones for sure: the Club Store (3,000 Club Points, 5 random and 3 with a free choice of position a week), the Dismantle Store (55 Basic Vouchers, 10 a month with a choice of position) and the Challenge Store (3,300 Challenge Tokens, 3 a month).",
+      "sure": "data",
+      "proof": "Game tables and help texts of the Global version of 23 December 2026.",
+      "more": [
+        "The \"Legendary Potential Position Selection Box\" lets you pick the slot (I to VI). Sub stats are always random.",
+        "Epic ones: Club Store 500 Club Points (5 a week), Dismantle Store 10 Basic Vouchers (5 a week), Challenge Store two for 400 Challenge Tokens (5 a week).",
+        "Each new round of Match Streak gives 3 Random Legendary Potential Packs.",
+        "Which main stats and sets are worth it for a card: page Perfect Potentials, https://fly-high-hub.pages.dev/#cc/perfpot"
+      ],
+      "keys": "potential potentials legendary epic farm farming get where source sources good box pack selection position random shop woher farmen bekomme legendäre gute quelle quellen",
+      "weak": "potential potentials good get position random legendary epic gute",
+      "phrases": [
+        "farm potentials",
+        "get legendary potentials",
+        "farm legendary potentials",
+        "get more potentials",
+        "get good potentials",
+        "farme ich potentials",
+        "legendäre potentials"
+      ],
+      "ask": [
+        "where do I farm potentials",
+        "how to get legendary potentials",
+        "where do I get good potentials",
+        "best way to farm legendary potentials",
+        "Wo farme ich Potentials?",
+        "Woher bekomme ich legendäre Potentials?"
+      ],
+      "must": "practice|club store|KARASUNO|dismantle"
+    },
+    {
+      "id": "shops",
+      "date": "2026-12-24",
+      "prompt": false,
+      "card": false,
+      "title": "Which shops are there, what do they sell and what should I buy first?",
+      "answer": "Recruit tickets first: each one saves you 150 diamonds (Memory tickets 100). Every month: Challenge Store 5 SP, 5 UR and 5 Memory tickets for Golden Challenge Tokens (from Triple Clash), Match Streak Store 5 UR and 5 Memory, Dismantle Store 10 Recruit Tickets. Every two weeks: Bonus Training Store 3 SP, 1 UR and 1 Memory. Then milk vouchers, Legendary potentials and gold.",
+      "sure": "data",
+      "proof": "Game tables and help texts of the Global version of 23 December 2026.",
+      "more": [
+        "Challenge Store (from account level 24). Golden Challenge Tokens, per month: SP or UR ticket 300 (5 each), Memory ticket 200 (5), Large Stamina Gift Box 750 (5), Lucky Draw Cheer Selection Box 6,000 (1), Mythic Memory Ascension Orb 25,000 (1). Challenge Tokens (from Peak): 50,000 EXP 1,000 (5 a week), 4,000 Potential Essence 200 (10 a week), 2 Epic potentials 400 (5 a week), Legendary potential with a choice of position 3,300 (3 a month), Cheer Hitoka Yachi (Uniform) 3,000 (once).",
+        "Club Store (Club Points, per week): 100,000 gold 500 (20), Epic potential 500 (5), Legendary potential 3,000 (5), Legendary potential with a choice of position 3,000 (3), N card with 3 stars 1,250 (5), with 4 stars 12,500 (1), three cheers 7,500 each (once).",
+        "Match Streak Store (badges, per month, from account level 19): UR ticket 300 (5), Memory ticket 200 (5), Healthy Milk Voucher 720 (2), 20,000 gold 20 (50), 4,000 EXP 40 (25), 800 Potential Essence 20 (50), five memories 4,000 each (once).",
+        "Dismantle Store (from account level 19). Deluxe Vouchers: Healthy Milk 20 (1 a month). Basic Vouchers: 50,000 gold 5 (50 a week), 20,000 EXP 50 (30 a week), Epic potential 10 (5 a week), Legendary potential 55 (1 a week), with a choice of position 55 (10 a month), 10 Recruit Tickets 150 (1 a month), Legendary Memory Boost Card 125 and SSR Player Boost Card 250 (1 a month each).",
+        "Bonus Training Store (Sports Towel Stickers, per two-week round): SP ticket 450 (3), UR ticket 300 (1), Memory ticket 200 (1), Healthy Milk Voucher 1,080 (8), Banana Milk Voucher 2,280 (1), 3 SSR fragment packs 360 (5).",
+        "Player Recruitment Store (points from pulls): Healthy Milk Voucher 50 (5), 5 Memory tickets 60 (4), 5 Recruit Tickets 80 (2), SSR Player Selection Pack 240 (2), 30,000 gold 4 (50).",
+        "Cheer Store (Cheer Coins, from account level 20): cheers 3,600 or 1,600, 20 Cheer EXP 50 (20). Daily Specials (gold or diamonds, 8 random offers a day): 2 fragments for 40,000 gold are fine, the offers for diamonds are not worth it.",
+        "Triple Clash has no shop of its own. The Match Guess Store is only open during that event."
+      ],
+      "keys": "shop shops store stores buy buying first sell sells sold offer offers currency token tokens badge badges sticker stickers voucher vouchers points spend challenge club match streak dismantle bonus training cheer recruitment daily specials triple clash peak laden läden kaufen kaufe einkaufen zuerst ausgeben münzen marken",
+      "weak": "first challenge club match streak bonus training daily triple clash peak points zuerst spend sell offer offers currency",
+      "phrases": [
+        "challenge store",
+        "club store",
+        "match streak store",
+        "dismantle store",
+        "bonus training store",
+        "cheer store",
+        "recruitment store",
+        "match streak shop",
+        "triple clash shop",
+        "bonus training shop",
+        "peak shop",
+        "peak store",
+        "club shop",
+        "daily specials",
+        "challenge token",
+        "challenge tokens",
+        "golden challenge token",
+        "golden challenge tokens",
+        "streak badges",
+        "match streak badge",
+        "match streak badges",
+        "towel sticker",
+        "towel stickers",
+        "deluxe voucher",
+        "deluxe vouchers",
+        "basic voucher",
+        "basic vouchers",
+        "use club points",
+        "with club points",
+        "in the shop",
+        "in the shops",
+        "in the store",
+        "im laden",
+        "which shops",
+        "welche läden",
+        "sind club points",
+        "recruitment points",
+        "cheer coins"
+      ],
+      "ask": [
+        "what should I buy in the shop",
+        "which shops are there",
+        "what to buy in the challenge store",
+        "what to buy with club points",
+        "match streak store",
+        "what are deluxe vouchers for",
+        "sports towel sticker",
+        "Was soll ich im Laden kaufen?",
+        "Was kaufe ich mit Challenge Tokens?"
+      ],
+      "must": "ticket"
+    },
+    {
+      "id": "club-basics",
+      "date": "2026-12-24",
+      "prompt": false,
+      "card": false,
+      "title": "How do I join or create a club, and what does a club give?",
+      "answer": "You can join a club from account level 13. Creating one costs 300 diamonds. A club has room for 30 members at level 1 and 100 from level 8. It gives 450 to 1,000 Club Points a day, the Club Contest with its chests, the Club Store and Club Wish. After leaving on your own you wait 24 hours before you can join another one.",
+      "sure": "data",
+      "proof": "Game tables and help texts of the Global version of 23 December 2026.",
+      "more": [
+        "If you were removed or the club was closed, you can join another one at once.",
+        "Club Points buy gold, potentials and cards in the Club Store: 100,000 gold for 500 points is the best gold in the game.",
+        "Club Wish: ask for fragments once a day (N 5, R 5, SR 3, SSR 3) and give some up to three times a day. Giving SSR fragments brings 300 Club Points.",
+        "So any active club is much better than none: without one you miss the Club Contest and its gold."
+      ],
+      "keys": "club clubs join create found founding leave left again members member size wish points reward rewards give gives worth beitreten beitritt gründen gründe erstellen verlassen mitglieder größe verein bringt lohnt",
+      "weak": "points reward rewards give gives worth bringt lohnt again create leave left",
+      "phrases": [
+        "join a club",
+        "create a club",
+        "leave a club",
+        "left my club",
+        "club wish",
+        "a club give",
+        "club worth it",
+        "members can a club",
+        "einem club bei",
+        "einen club",
+        "bringt ein club",
+        "get club points",
+        "more club points"
+      ],
+      "ask": [
+        "how do I join a club",
+        "how to create a club",
+        "what does a club give",
+        "how many members can a club have",
+        "I left my club when can I join again",
+        "is a club worth it",
+        "Wie trete ich einem Club bei?",
+        "Was bringt ein Club?"
+      ],
+      "must": "\\b13\\b|club points|300"
+    },
+    {
+      "id": "specialty-trial",
+      "date": "2026-12-24",
+      "prompt": false,
+      "card": false,
+      "title": "How does Specialty Trial work, and what does it give?",
+      "answer": "From account level 26: stages for four skills, each open on certain days and all of them on Sunday, played as best of 3. Every stage pays once a week. All four skills together give 320 diamonds on Easy, 420 on Normal and 520 on Hard, plus gold, Potential Essence, N cards and Memory tickets. Clear a whole week and the next week offers the higher difficulty. It resets every Monday.",
+      "sure": "data",
+      "proof": "Game tables and help texts of the Global version of 23 December 2026.",
+      "more": [
+        "Open days: two weekdays per skill (Monday and Friday, Tuesday and Saturday, Wednesday and Friday, Thursday and Saturday) and always Sunday.",
+        "Hard gives 136,000 gold, 10,400 Potential Essence, 80,000 EXP and 16 N cards with 3 stars a week. Those cards are star material, so do not skip it.",
+        "Hell is one single stage that is always open. It runs until the time is up or the opponent has 3 points. 800,000 Total Power pay 200 diamonds and 2 Memory tickets, 1,300,000 another 320 and 3, so 520 diamonds and 5 tickets a week. The other difficulties give 4 tickets.",
+        "After the reset \"Quick Clear\" wins the stages you already cleared at once."
+      ],
+      "keys": "specialty speciality trial trials hell",
+      "weak": "specialty",
+      "phrases": [
+        "specialty trial",
+        "speciality trial",
+        "specialty trials"
+      ],
+      "ask": [
+        "what is specialty trial",
+        "how does specialty trial work",
+        "specialty trial rewards",
+        "specialty trial hell",
+        "when does specialty trial reset",
+        "Was ist Specialty Trial?",
+        "Welche Belohnung gibt Specialty Trial?"
+      ],
+      "must": "26|520|week|woche"
+    },
+    {
+      "id": "triple-clash",
+      "date": "2026-12-24",
+      "prompt": false,
+      "card": false,
+      "title": "How does Triple Clash work, and what does it give?",
+      "answer": "From account level 32: you set up three attack and three defense teams, and two wins of three decide a match. You have 3 free attempts a day and 3 more for diamonds. A season lasts one month and starts at 1,000 points. The weekly chests for 3, 9 and 15 matches give 60 diamonds, 1,800 Golden Challenge Tokens and 1 Memory ticket, also if you lose.",
+      "sure": "data",
+      "proof": "Game tables and help texts of the Global version of 23 December 2026.",
+      "more": [
+        "A rank gives its reward once per season (10 to 50 diamonds, tokens and 1 Memory ticket each), and the final place is paid by mail on the last day.",
+        "All 15 SP, UR and Memory tickets of the month in the Challenge Store cost 4,000 Golden Challenge Tokens together. The weekly chests of three weeks already pay for that.",
+        "\"Quick Match\" decides only by the team rating, without a match.",
+        "No stamina needed."
+      ],
+      "keys": "triple clash",
+      "phrases": [
+        "what is triple clash",
+        "how does triple clash work",
+        "triple clash work",
+        "triple clash rewards",
+        "triple clash guide",
+        "for triple clash",
+        "ist triple clash",
+        "funktioniert triple clash",
+        "in triple clash",
+        "triple clash season",
+        "triple clash worth"
+      ],
+      "ask": [
+        "what is triple clash",
+        "how does triple clash work",
+        "triple clash rewards",
+        "how many teams do I need for triple clash",
+        "is triple clash worth it",
+        "Was ist Triple Clash?",
+        "Wie funktioniert Triple Clash?"
+      ],
+      "must": "three|3|drei"
+    },
+    {
+      "id": "match-streak",
+      "date": "2026-12-24",
+      "prompt": false,
+      "card": false,
+      "title": "How does Match Streak (2v2 and 3v3) work, and what does it give?",
+      "answer": "From account level 19: you set up several teams, each team plays only one match, and you must win all of them in a row. A card may be used only once, another version of the same character is allowed. 2v2 and 3v3 open after regular stage 12 and change every two weeks. A full 2v2 round gives 960 diamonds, a full 3v3 round 720 diamonds, 1.3 million gold and 3 Legendary potentials, plus badges for the Match Streak Store.",
+      "sure": "data",
+      "proof": "Game tables and help texts of the Global version of 23 December 2026.",
+      "more": [
+        "Full round with all stars and first clears: 2v2 (8 stages) 960 diamonds, 1,320 badges, 35,200 EXP and 10,720 Potential Essence. 3v3 (6 stages) 720 diamonds, 1,320,000 gold, 750 badges, 18,000 Potential Essence and 3 Random Legendary Potential Packs.",
+        "The dates of the rounds are in the event list (search \"Match Streak event\"). 2v2 and 3v3 start in turns, each on a Wednesday.",
+        "The regular stages pay once: together 1,625 diamonds and 31,500 EXP.",
+        "It needs many cards, so level more than one team a little. There is no ranking."
+      ],
+      "keys": "match streak 2v2 3v3",
+      "weak": "match",
+      "phrases": [
+        "what is match streak",
+        "match streak work",
+        "match streak 2v2",
+        "match streak 3v3",
+        "match streak rewards",
+        "in match streak",
+        "for match streak",
+        "ist match streak",
+        "funktioniert match streak",
+        "match streak guide"
+      ],
+      "ask": [
+        "what is match streak",
+        "how does match streak work",
+        "match streak 2v2",
+        "can I use the same card twice in match streak",
+        "Was ist Match Streak?",
+        "Wie funktioniert Match Streak?"
+      ],
+      "must": "team"
+    },
+    {
+      "id": "gym",
+      "date": "2026-12-24",
+      "prompt": false,
+      "card": false,
+      "title": "How does the Gym work, and what are Challenge Tickets for?",
+      "answer": "From account level 17: you pick one of 9 opponents, and every match costs 1 Challenge Ticket. Each match gives 2,000 gold and 1,000 EXP. Chests at 3, 6 and 9 wins give 15,000, 25,000 and 30,000 gold plus random R fragments, the last one an SSR fragment pack.",
+      "sure": "data",
+      "proof": "Game tables and help texts of the Global version of 23 December 2026.",
+      "more": [
+        "Challenge Tickets drop in the Practice Match, about one in four runs.",
+        "Weekly goals of the Gym give another 20,000 gold and 1,000 EXP each.",
+        "Challenge Tickets are not Challenge Tokens: tokens come from Peak and are spent in the Challenge Store."
+      ],
+      "keys": "gym challenge ticket",
+      "weak": "challenge ticket",
+      "phrases": [
+        "what is the gym",
+        "gym work",
+        "gym rewards",
+        "the gym",
+        "challenge ticket",
+        "challenge tickets",
+        "das gym",
+        "gym guide"
+      ],
+      "ask": [
+        "what is the gym",
+        "how does the gym work",
+        "gym rewards",
+        "what are challenge tickets for",
+        "Was ist das Gym?"
+      ],
+      "must": "ticket|gold"
+    },
+    {
+      "id": "extreme-training",
+      "date": "2026-12-24",
+      "prompt": false,
+      "card": false,
+      "title": "What is Extreme Training, and how much does it give?",
+      "answer": "It opens at account level 15 and runs by itself: your team trains up to 24 hours, then you must collect. The higher the stage you have cleared, the more it gives per day: stage 100 62,784 EXP and 8,352 Potential Essence, stage 300 126,144 and 25,632, stage 500 189,504 and 42,912, stage 700 233,280 and 63,648. After 24 hours it is full and stops.",
+      "sure": "data",
+      "proof": "Game tables and help texts of the Global version of 23 December 2026.",
+      "more": [
+        "It is the biggest steady source of EXP and Potential Essence. Collect once a day, that also counts for the Daily Mission.",
+        "First wins pay extra, for example at stage 700 10,000 EXP, 10 diamonds and 1 Healthy Milk. So try the next stages whenever your team got stronger."
+      ],
+      "keys": "extreme training idle afk",
+      "weak": "training",
+      "phrases": [
+        "extreme training"
+      ],
+      "ask": [
+        "what is extreme training",
+        "how does extreme training work",
+        "extreme training rewards",
+        "how long does extreme training run",
+        "Was ist Extreme Training?"
+      ],
+      "must": "24|exp"
+    },
+    {
+      "id": "bonus-training",
+      "date": "2026-12-24",
+      "prompt": false,
+      "card": false,
+      "title": "What are Energy Bars and Bonus Training for?",
+      "answer": "In Bonus Training you spend Energy Bars. You get prizes and Sports Towel Stickers, and with the stickers you buy in the Bonus Training Store: 3 SP tickets, 1 UR ticket and 1 Memory ticket per round, together 1,850 stickers. Tasks and store start anew every two weeks on Monday. Energy Bars and stickers you still have stay.",
+      "sure": "data",
+      "proof": "Game tables and help texts of the Global version of 23 December 2026.",
+      "more": [
+        "Energy Bars come from Exercising, the Quiz (2 a day), the Weekly Mission (5), Casual Games (9 a week) and the check-in (3 every 15 days).",
+        "An Energy Bar is not stamina: you cannot use it for stages."
+      ],
+      "keys": "bonus training energy bar bars sticker stickers sports towel riegel energieriegel",
+      "weak": "bonus training energy",
+      "phrases": [
+        "bonus training",
+        "energy bar",
+        "energy bars"
+      ],
+      "ask": [
+        "what is bonus training",
+        "what are energy bars for",
+        "how do I get energy bars",
+        "bonus training guide",
+        "Wofür sind Energy Bars?"
+      ],
+      "must": "sticker|store|ticket"
+    },
+    {
+      "id": "exercising-basics",
+      "date": "2026-12-24",
+      "prompt": false,
+      "card": false,
+      "title": "How does Exercising work, and what does it give?",
+      "answer": "From account level 11: GO costs 1 Action Point, you run over fields and collect what lies there. At the goal you take everything or keep running until the points are used up. It gives about 45 diamonds per run, stamina and Energy Bars. Up to 2 runs wait for you, and a used one comes back after 20 hours.",
+      "sure": "data",
+      "proof": "Game tables and help texts of the Global version of 23 December 2026.",
+      "more": [
+        "After the first run there is an automatic mode.",
+        "On the way you get questions with several answers. Ask for the question, every answer and its reward is in the notes (\"Exercising: …\").",
+        "With 2 of 2 runs waiting the clock stands still, so use one before."
+      ],
+      "keys": "exercising jogging action point",
+      "weak": "action point",
+      "phrases": [
+        "what is exercising",
+        "exercising work",
+        "get from exercising",
+        "ist exercising",
+        "funktioniert exercising",
+        "exercising rewards",
+        "exercising guide"
+      ],
+      "ask": [
+        "what is exercising",
+        "how does exercising work",
+        "what do I get from exercising",
+        "exercising rewards",
+        "Was ist Exercising?"
+      ],
+      "must": "diamond|diamant|stamina|energy bar"
+    },
+    {
+      "id": "casual-games",
+      "date": "2026-12-24",
+      "prompt": false,
+      "card": false,
+      "title": "What are Casual Games, and what do they give?",
+      "answer": "Three small games from account level 16: Keep It Alive, Memory Game and Serve Practice. Your points of a week open five chests (400, 900, 1,800, 2,800 and 4,200 points), together 150 diamonds, 75,000 gold, 70,000 EXP and 9 Energy Bars. They reset every Monday.",
+      "sure": "data",
+      "proof": "Game tables and help texts of the Global version of 23 December 2026.",
+      "more": [
+        "The ranking counts your best score or your online wins.",
+        "You do not need strong cards for them, so they are easy diamonds for new players."
+      ],
+      "keys": "casual games minigame minigames minispiele keep it alive memory game serve practice",
+      "weak": "games game memory serve practice alive keep",
+      "phrases": [
+        "casual game",
+        "casual games",
+        "keep it alive",
+        "serve practice",
+        "mini games",
+        "minigames",
+        "minispiele",
+        "memory game"
+      ],
+      "ask": [
+        "what are casual games",
+        "casual games rewards",
+        "keep it alive",
+        "serve practice",
+        "Was sind Casual Games?"
+      ],
+      "must": "150|chest|kist|diamond|diamant"
+    },
+    {
+      "id": "garden",
+      "date": "2026-12-24",
+      "prompt": false,
+      "card": false,
+      "title": "How does the Vegetable Garden work?",
+      "answer": "It opens at Base level 13. Planting costs nothing, new fields cost Cement. You hand in ripe vegetables for Garden Orders, they pay you and give garden EXP, with new orders every day. The Garden Order Goals are the weekly target with an extra reward: 50 diamonds and 1 Memory ticket. Below 55 % soil quality the harvest is smaller.",
+      "sure": "data",
+      "proof": "Game tables and help texts of the Global version of 23 December 2026.",
+      "more": [
+        "Cement comes from the Daily Mission (1,000 at 100 points)."
+      ],
+      "keys": "garden garten vegetable vegetables plant planting harvest soil gemüse pflanzen ernte zement cement",
+      "phrases": [
+        "the garden",
+        "vegetable garden",
+        "garden order",
+        "garden orders",
+        "der garten",
+        "garden work"
+      ],
+      "ask": [
+        "how does the garden work",
+        "vegetable garden",
+        "garden orders",
+        "what does the garden give",
+        "Wie funktioniert der Garten?"
+      ],
+      "must": "order|cement|bestell|harvest|ernte"
+    },
+    {
+      "id": "quiz-basics",
+      "date": "2026-12-24",
+      "prompt": false,
+      "card": false,
+      "title": "How does the Quiz work, and what does it give?",
+      "answer": "From account level 14: 10 questions a day, and 6 right answers are enough. You have 5 free attempts, after that each one costs 10 stamina. It gives 10 diamonds, 40 Cheer EXP and 2 Energy Bars a day.",
+      "sure": "data",
+      "proof": "Game tables and help texts of the Global version of 23 December 2026.",
+      "more": [
+        "It also counts 15 points for the Daily Mission."
+      ],
+      "keys": "quiz",
+      "phrases": [
+        "the quiz",
+        "quiz rewards",
+        "quiz work",
+        "das quiz",
+        "quiz answers",
+        "daily quiz"
+      ],
+      "ask": [
+        "what is the quiz",
+        "how many questions in the quiz",
+        "quiz rewards",
+        "how does the quiz work",
+        "Was bringt das Quiz?"
+      ],
+      "must": "10|6"
+    },
+    {
+      "id": "coach-leveling",
+      "date": "2026-12-24",
+      "prompt": false,
+      "card": false,
+      "title": "How do I get and level coaches, and can I choose their bonus?",
+      "answer": "Coaches open at account level 28 with four coaches and 5,000 Match Records as a gift. Later ones come mostly from the Random Legendary Coach Gift Box in the club chests from Club Contest difficulty 8. The top level is 15. At level 3, 6, 9, 12 and 15 the coach gets one random bonus for a position. You cannot choose it.",
+      "sure": "data",
+      "proof": "Game tables and help texts of the Global version of 23 December 2026.",
+      "more": [
+        "Cost up to level 15 in Match Records: Rare 164,500, Epic 194,250, Legendary 224,000.",
+        "Match Records come from the Joint Competition (a daily reward by the number of stages you cleared) and from the Club Contest from difficulty 7.",
+        "Chances of the bonus (Rare / Epic / Legendary / Mythic): Rare coach 70 / 30 / 0 / 0 %, Epic coach 40 / 50 / 10 / 0 %, Legendary coach 30 / 40 / 25 / 5 %. At most 2 bonuses per position.",
+        "If the bonuses are bad, dismantle the coach: at level 15 about 80 % of the Match Records come back. So level several and keep the best. A coach in a team or locked cannot be dismantled.",
+        "There are 6 people (Rare, Epic and Legendary each, 18 coaches), one coach per team, no stars."
+      ],
+      "keys": "coach coaches get getting level leveling upgrade legendary bonus ability positional advantage reroll choose random match records joint competition trainer bekomme bekommen leveln aufwerten aussuchen wählen fähigkeit zufällig",
+      "weak": "coach coaches trainer get getting legendary bonus choose random upgrade ability level bekomme bekommen",
+      "phrases": [
+        "positional advantage",
+        "match record",
+        "match records",
+        "get coaches",
+        "get more coaches",
+        "a legendary coach",
+        "level up a coach",
+        "level a coach",
+        "reroll coach",
+        "coach to level",
+        "coach cost",
+        "coach ability",
+        "einen coach",
+        "bekomme ich coaches",
+        "fähigkeit des coaches",
+        "joint competition"
+      ],
+      "ask": [
+        "how do I get coaches",
+        "how to get a legendary coach",
+        "how do I level up a coach",
+        "can I choose the coach ability",
+        "what is positional advantage",
+        "where do I get match records",
+        "Wie bekomme ich Coaches?",
+        "Kann ich die Fähigkeit des Coaches aussuchen?"
+      ],
+      "must": "random|zuf(a|ä)ll|match records"
+    },
+    {
+      "id": "cheers",
+      "date": "2026-12-24",
+      "prompt": false,
+      "card": false,
+      "title": "What are cheers, what do they do and how do I get them?",
+      "answer": "Cheers open at account level 20. Their Active Stats count for your players as soon as you own the cheer, also without setting it up. Up to 3 you can set up, and those raise the Team Morale in matches. You get them from Free Time, some Training Camp stages and the shops (Cheer Store, Challenge Store, Club Store). There are 28, and each goes up to 6 stars.",
+      "sure": "data",
+      "proof": "Game tables and help texts of the Global version of 23 December 2026.",
+      "more": [
+        "The steps between the stars cost Cheer EXP, a star itself costs fragments of that cheer. Duplicates turn into fragments.",
+        "Cheer EXP comes from the Quiz (40 a day) and the Cheer Store (20 for 50 Cheer Coins)."
+      ],
+      "keys": "cheer cheers cheerleader support supporter stats morale star stars exp fragments free time store coins anfeuern jubel cheerleader sterne fragmente werte bringen",
+      "weak": "support stats morale star stars exp free time store werte bringen sterne",
+      "phrases": [
+        "cheers do",
+        "are cheers",
+        "get cheers",
+        "cheers matter",
+        "upgrade cheers",
+        "cheer exp",
+        "cheers give",
+        "sind cheers",
+        "bringen cheers",
+        "bekomme ich cheers",
+        "a cheer",
+        "my cheers"
+      ],
+      "ask": [
+        "what are cheers",
+        "what do cheers do",
+        "how do I get cheers",
+        "do cheers matter",
+        "how to upgrade cheers",
+        "Was sind Cheers?",
+        "Was bringen Cheers?"
+      ],
+      "must": "stats|werte|morale|moral"
+    },
+    {
+      "id": "gallery",
+      "date": "2026-12-24",
+      "prompt": false,
+      "card": false,
+      "title": "What does the Gallery give, and should I collect all cards?",
+      "answer": "Every card counts once: SP and UR 200 points, SSR 50, SR, R and N 10. Every 50 points give a reward: diamonds, tickets or fixed stats for ALL your players of a position. So every new card makes the whole account a little stronger, also if you never play it. You must collect the rewards by hand. Dismantling a card later takes nothing away.",
+      "sure": "data",
+      "proof": "Game tables and help texts of the Global version of 23 December 2026.",
+      "more": [
+        "All rewards up to 20,000 points together: 10,875 diamonds, 20 Recruit, 30 Ultra (UR) and 50 Supreme (SP) Recruit Tickets.",
+        "With all 163 cards of Global you are at 13,440 points. That gives every WS, MB and S about +230 Quick, +240 Power, +250 Set, +270 Block, +270 Receive, +230 Serve and +210 Save, a libero +550 Set, +570 Receive and +580 Save.",
+        "There are also steps per school with 20 diamonds and 10,000 gold each.",
+        "The Gallery opens at account level 9."
+      ],
+      "keys": "gallery collect collecting collection points card cards all every stats reward rewards tickets diamonds sammeln sammlung galerie punkte karten alle werte belohnung belohnungen",
+      "weak": "points card cards all every stats reward rewards tickets diamonds punkte karten alle werte belohnung belohnungen",
+      "phrases": [
+        "the gallery",
+        "gallery points",
+        "gallery rewards",
+        "gallery give",
+        "collecting cards",
+        "collect all cards",
+        "karten zu sammeln",
+        "alle karten sammeln",
+        "die gallery",
+        "die galerie"
+      ],
+      "ask": [
+        "what does the gallery do",
+        "gallery rewards",
+        "does the gallery give stats",
+        "should I collect all cards",
+        "Was bringt die Gallery?",
+        "Bringt es was, alle Karten zu sammeln?"
+      ],
+      "must": "stats|werte|point|punkt"
+    },
+    {
+      "id": "dismantle-which",
+      "date": "2026-12-24",
+      "prompt": false,
+      "card": false,
+      "title": "Which cards should I dismantle, and what do I do with N, R, SR and extra SSR cards?",
+      "answer": "Keep N, R and SR cards as star material: one card with 6 stars takes about 240 of them with 2 stars. Extra copies of an SSR, UR or SP that you play go into its skills, never dismantle those. Only copies of SSR cards you will never use are worth dismantling: 5 Deluxe Vouchers each, and 20 of them buy one Healthy Milk a month.",
+      "sure": "data",
+      "proof": "Game tables and help texts of the Global version of 23 December 2026.",
+      "more": [
+        "Vouchers by rarity: N 1, R 5, SR 20 Basic Vouchers, SSR 5, UR 20, SP 20 Deluxe Vouchers. Levels and stars do not change that.",
+        "Too many N cards? Basic Vouchers buy 50,000 gold for 5 (50 times a week), 10 Recruit Tickets for 150 and Legendary potentials for 55.",
+        "The first copy of every card counts for the Gallery and for collection bonds. The Gallery points stay after dismantling, a collection bond needs the card.",
+        "All skills full (11 copies of an SSR, UR or SP)? Another copy is then star material for any card with the same stars, or vouchers. It does not help in a second team: Peak and Triple Clash allow every card only once.",
+        "Dismantle never works on cards in a defense lineup, in the Triple Clash team, in the Base or on your profile."
+      ],
+      "keys": "dismantle dismantling keep duplicate duplicates extra dupes dupe copies n r sr ssr cards card material fodder what do with useless old zerlegen behalten doppelte doppelten überzählige karten material futter unnötige",
+      "weak": "copies cards card material keep extra old karten sr ssr n r do with behalten",
+      "phrases": [
+        "should i dismantle",
+        "dismantle ssr",
+        "dismantle sr",
+        "do with n cards",
+        "do with r cards",
+        "do with sr cards",
+        "do with extra cards",
+        "do with duplicates",
+        "do with duplicate cards",
+        "keep my sr",
+        "keep my r cards",
+        "soll ich zerlegen",
+        "mit doppelten karten",
+        "mit n karten",
+        "doppelte ssr",
+        "star material"
+      ],
+      "ask": [
+        "what should I dismantle",
+        "should I dismantle SSR",
+        "what to do with N cards",
+        "what to do with extra cards",
+        "should I keep my SR cards",
+        "Was soll ich zerlegen?",
+        "Was mache ich mit doppelten Karten?"
+      ],
+      "must": "star|stern|material|skill"
+    },
+    {
+      "id": "same-memory-twice",
+      "date": "2026-12-24",
+      "prompt": false,
+      "card": false,
+      "title": "Can two players wear the same memory?",
+      "answer": "Yes, if you own two copies of it. Every player can wear one memory, and nothing forbids that two players of a team wear the same one. Both effects work, as long as the position of the player fits the memory. A second copy that you use up to raise the tier is gone, so for two players you need two separate ones.",
+      "sure": "proven",
+      "proof": "Rule text 79 of the game and recorded matches: 3 of 22 Club Contest lineups and 13 of 146 lineups in Peak and friendly matches had the same memory on two players of the court.",
+      "more": [
+        "You can own up to 1,000 memories."
+      ],
+      "keys": "same memory twice two players both double duplicate stack equip wear dieselbe gleiche zweimal doppelt beide spieler tragen ausrüsten",
+      "weak": "players both spieler beide memory duplicate two stack",
+      "phrases": [
+        "same memory",
+        "memory twice",
+        "memory on two players",
+        "memory for two players",
+        "memory for both players",
+        "dieselbe memory",
+        "gleiche memory",
+        "memory zweimal",
+        "memory doppelt"
+      ],
+      "ask": [
+        "can two players use the same memory",
+        "can I equip the same memory twice",
+        "same memory on two players",
+        "do I need two copies of a memory for two players",
+        "Kann ich dieselbe Memory zweimal benutzen?",
+        "Können zwei Spieler die gleiche Memory haben?"
+      ],
+      "must": "yes|ja\\b|two|zwei"
+    },
+    {
+      "id": "match-guess-rules",
+      "date": "2026-12-24",
+      "prompt": false,
+      "card": false,
+      "title": "How does Match Guess work, and how many tickets should I bet?",
+      "answer": "An event of 14 days, from account level 18: one match a day, and you vote from 06:00 to 19:59 UTC (Global) with 20, 30, 50 or 100 tickets. A right guess gives 35 points per ticket, a wrong one still 15. So a wrong guess loses nothing you had, and it is best to use all your tickets. From 20:00 UTC you can watch the match. The points are for the Match Guess Store.",
+      "sure": "data",
+      "proof": "Game tables and help texts of the Global version of 23 December 2026.",
+      "more": [
+        "Rewards you do not collect come by mail the next day.",
+        "The last round in Global ran from 9 to 23 December 2026. The store is only open during the event, so spend the points before it ends.",
+        "On the North America server the pairings and the closing time are different.",
+        "The hub shows the pairing and the prediction of the day while the event runs."
+      ],
+      "keys": "match guess guessing tipp tippen bet betting wetten",
+      "weak": "match",
+      "phrases": [
+        "match guess work",
+        "is match guess",
+        "match guess rewards",
+        "match guess worth",
+        "match guess points",
+        "bet in match guess",
+        "ist match guess",
+        "funktioniert match guess",
+        "bringt match guess",
+        "match guess rules"
+      ],
+      "ask": [
+        "how does match guess work",
+        "what is match guess",
+        "match guess rewards",
+        "how many tickets should I bet in match guess",
+        "Wie funktioniert Match Guess?",
+        "Was bringt Match Guess?"
+      ],
+      "must": "35|15|ticket"
+    },
+    {
+      "id": "server-account",
+      "date": "2026-12-24",
+      "prompt": false,
+      "card": false,
+      "title": "Can I change the server, move my account or save a guest account?",
+      "answer": "You can pick another server in the server selection (not during a match), but your progress stays on the server where you played. The game has no function to move an account to another server or to merge two accounts. A guest account is lost when you log out or change the phone, so tap \"Link Guest Account\" first.",
+      "sure": "data",
+      "proof": "Game tables and help texts of the Global version of 23 December 2026.",
+      "more": [
+        "Things you bought as a guest do not work on other devices.",
+        "Deleting an account is final.",
+        "Lost your account? Only the support of the game can help. Never give your login to anybody else."
+      ],
+      "keys": "server servers change switch transfer move account accounts guest link bind merge lose lost region na eu asia save sichern konto gastkonto verknüpfen binden wechseln umziehen übertragen zusammenlegen verloren",
+      "weak": "change switch move lose lost save account accounts konto wechseln region link asia eu na",
+      "phrases": [
+        "change my server",
+        "change server",
+        "change the server",
+        "switch server",
+        "switch servers",
+        "transfer my account",
+        "move my account",
+        "guest account",
+        "bind my account",
+        "link my account to",
+        "merge two accounts",
+        "merge accounts",
+        "server wechseln",
+        "gastkonto",
+        "konto auf einen anderen server",
+        "two accounts"
+      ],
+      "ask": [
+        "can I change my server",
+        "how do I switch servers",
+        "can I transfer my account to another server",
+        "how do I save my guest account",
+        "merge two accounts",
+        "Kann ich den Server wechseln?",
+        "Wie sichere ich mein Gastkonto?"
+      ],
+      "must": "guest|server|gast"
+    },
+    {
+      "id": "stage-stamina",
+      "date": "2026-12-24",
+      "prompt": false,
+      "card": false,
+      "title": "How does the stamina for stages (energy) refill, and should I buy more with diamonds?",
+      "answer": "1 point every 5 minutes, that is 288 a day. The storage holds 180 at first and up to 240 with a higher activity level. Every day you can refill 60 points eight times: two are free, then 50, 75, 75, 100, 100 and 150 diamonds. Always take the two free ones. The others are only worth it if you do not save for a banner, 150 diamonds are one pull.",
+      "sure": "data",
+      "proof": "Game tables and help texts of the Global version of 23 December 2026.",
+      "more": [
+        "Only the Training Camp and the Practice Match cost stamina (and the Quiz from the sixth attempt). Peak, Triple Clash, Gym and Club Contest cost none.",
+        "\"Afternoon Nap\" (from account level 13) stores another 240 to 360 points, so nothing is lost over night.",
+        "Spending 120 stamina a day gives 40 points for the Daily Mission.",
+        "This is not the stamina of your players in a match (120 per player), see \"How does stamina work in a match?\"."
+      ],
+      "keys": "stamina energy refill refills recharge regenerate buy diamonds cost cap storage stages farm outside points per day afternoon nap ausdauer energie auffüllen aufladen kaufen diamanten speicher höchstens voll schnell füllt",
+      "weak": "stamina energy ausdauer energie diamonds diamanten cost buy kaufen points farm outside voll schnell cap per day",
+      "phrases": [
+        "max stamina account",
+        "account stamina",
+        "stamina refill",
+        "refill stamina",
+        "energy refill",
+        "refill energy",
+        "stamina with diamonds",
+        "stamina mit diamanten",
+        "afternoon nap",
+        "stamina cap",
+        "energy cap",
+        "stamina outside of",
+        "stamina wieder auf",
+        "energie wieder auf",
+        "energy per day",
+        "stamina per day"
+      ],
+      "ask": [
+        "how fast does energy refill",
+        "should I buy stamina with diamonds",
+        "how much does a stamina refill cost",
+        "what is the stamina cap",
+        "afternoon nap",
+        "Soll ich Stamina mit Diamanten kaufen?",
+        "Wie schnell füllt sich Stamina wieder auf?"
+      ],
+      "must": "5 min|288|free|gratis|kostenlos|umsonst"
+    },
+    {
+      "id": "friends",
+      "date": "2026-12-24",
+      "prompt": false,
+      "card": false,
+      "title": "What do friends give, and what are Friendship Tokens for?",
+      "answer": "From account level 10 you can have up to 100 friends. You send each other Friendship Tokens, at most 20 a day, and 30 tokens are one pull in the Friend Recruit. From account level 18 you can play friendly matches (Friend Challenge) against them, and visits in their Base count for a weekly task.",
+      "sure": "data",
+      "proof": "Game tables and help texts of the Global version of 23 December 2026.",
+      "more": [
+        "Friendly matches cost nothing. The tables name no reward for them."
+      ],
+      "keys": "friend friends friendship friendly recruit freund freunde freundschaft",
+      "weak": "recruit",
+      "phrases": [
+        "friendship token",
+        "friendship tokens",
+        "friend recruit",
+        "friends can i have",
+        "friends work",
+        "friends give",
+        "freunde kann ich",
+        "add friends",
+        "friend list"
+      ],
+      "ask": [
+        "how do friends work",
+        "how many friends can I have",
+        "what are friendship tokens for",
+        "friend recruit",
+        "Wie viele Freunde kann ich haben?",
+        "Wofür sind Friendship Tokens?"
+      ],
+      "must": "100|30|token"
+    },
+    {
+      "id": "daily-todo",
+      "date": "2026-12-24",
+      "prompt": false,
+      "card": false,
+      "title": "What should I do every day and every week?",
+      "answer": "Every day: 100 points in the Daily Mission (60 diamonds, 50,000 gold), Training Program, Quiz, Exercising, 5 Peak matches, 3 Triple Clash matches, one good Club Contest score, collect Extreme Training and the club reward, use your stamina and the 2 free refills. Every week: 150 points in the Weekly Mission, Specialty Trial, Casual Games, Gym, 15 Triple Clash matches and the shops with tickets.",
+      "sure": "data",
+      "proof": "Game tables and help texts of the Global version of 23 December 2026.",
+      "more": [
+        "Daily Mission points: spend 120 stamina 40, level a player 20, log in 10, one Memory pull 10, and 15 each for leveling a memory, Player Training, upgrading a potential, Exercising, collecting Extreme Training, the club reward, the Quiz and buying one item. 100 are enough.",
+        "Daily Mission rewards: 20 points 15,000 EXP, 40 points 50,000 gold, 60 and 80 points memory material, 100 points 60 diamonds, 1,000 Cement and 15,000 EXP.",
+        "Check-in: within 15 login days 50 diamonds (day 5), 3 Energy Bars (day 10) and 1 Memory ticket (day 15), then it starts again.",
+        "Weekly Mission (from account level 15): 60 points 1 Memory ticket, 120 points 100 diamonds, 150 points 1 Recruit Ticket, 25,000 EXP and 50,000 gold.",
+        "Every two weeks: Match Streak 2v2 and 3v3, Bonus Training with its store. The hub shows what is running right now: https://fly-high-hub.pages.dev/#wiki/events"
+      ],
+      "keys": "daily every day week weekly todo to do checklist list routine tasks mission missions what should täglich jeden tag woche wöchentlich aufgaben liste machen mission missionen alltag",
+      "weak": "daily every day week weekly tasks list what should do täglich tag woche mission missions machen liste aufgaben to",
+      "phrases": [
+        "do every day",
+        "do daily",
+        "do every week",
+        "daily checklist",
+        "daily routine",
+        "daily to do",
+        "daily tasks",
+        "daily mission",
+        "daily missions",
+        "weekly mission",
+        "weekly missions",
+        "weekly checklist",
+        "jeden tag machen",
+        "tägliche aufgaben"
+      ],
+      "ask": [
+        "what should I do every day",
+        "daily checklist",
+        "daily routine",
+        "how to get 100 daily mission points",
+        "weekly missions",
+        "Was soll ich jeden Tag machen?"
+      ],
+      "must": "daily mission|peak|quiz"
+    },
+    {
+      "id": "modes",
+      "date": "2026-12-24",
+      "prompt": false,
+      "card": false,
+      "title": "Which game modes are there, and what does each one give?",
+      "answer": "The two big ones are the Club Contest (score against a boss with your club, gold and Club Points) and the Peak Challenge (PvP ranking, diamonds and Challenge Tokens). Then Triple Clash, Match Streak, Specialty Trial and Extreme Training for diamonds, tickets, EXP and potentials, Training Camp and Practice Match for material, and small daily ones: Exercising, Quiz, Training Program, Casual Games, Gym, Garden.",
+      "sure": "data",
+      "proof": "Game tables and help texts of the Global version of 23 December 2026.",
+      "more": [
+        "Diamonds: Specialty Trial up to 520 a week, Match Streak 720 to 960 per round, Casual Games 150 a week, Triple Clash 60 a week, Training Program about 85 a day, Exercising about 45 per run.",
+        "SP and UR tickets: Triple Clash (Challenge Store), Bonus Training Store, Match Streak Store (UR).",
+        "EXP and Potential Essence: Extreme Training. Potentials: Practice Match. Gold: Club Contest, Club Store.",
+        "Each mode has its own entry here, search its name. The account level that opens it: \"At which account level does each mode open?\"."
+      ],
+      "keys": "mode modes game all list which exist overview gives spielmodus spielmodi modi modus alle welche gibt überblick übersicht",
+      "weak": "game all list which gives alle welche gibt overview",
+      "phrases": [
+        "game modes",
+        "do in this game",
+        "do in the game",
+        "all modes",
+        "which modes",
+        "what modes",
+        "modes are there",
+        "spielmodi",
+        "welche modi",
+        "alle modi"
+      ],
+      "ask": [
+        "which game modes are there",
+        "what game modes exist",
+        "all game modes",
+        "what modes are in the game",
+        "Welche Spielmodi gibt es?"
+      ],
+      "must": "club contest|peak"
+    },
+    {
+      "id": "peak-rewards",
+      "date": "2026-12-24",
+      "prompt": false,
+      "card": false,
+      "title": "What rewards does the Peak Challenge give?",
+      "answer": "Every day at 21:00 UTC you get mail by your place: place 1 gets 650 Challenge Tokens, 100 diamonds and 30,000 gold, place 101 to 200 350, 35 and 7,000, place 1,001 to 5,000 200, 20 and 4,000, from 20,001 on 150, 10 and 2,000. The daily Peak task gives about 15 diamonds more. New season ranks give Memory tickets, and the end of a season diamonds by rank.",
+      "sure": "data",
+      "proof": "Game tables and help texts of the Global version of 23 December 2026.",
+      "more": [
+        "A good active player gets about 12 Memory tickets for the ranks and about 350 diamonds at the end of a season (one month).",
+        "The Challenge Tokens are spent in the Challenge Store: 50,000 EXP 1,000, 4,000 Potential Essence 200, a Legendary potential with a choice of position 3,300.",
+        "A lost challenge costs no points, so always use the 5 free attempts."
+      ],
+      "keys": "peak challenge reward rewards prize prizes mail place ranking daily season belohnung belohnungen preise platz rang täglich saison",
+      "weak": "challenge reward rewards prize prizes mail place ranking daily season belohnung belohnungen preise platz rang täglich saison",
+      "phrases": [
+        "rewards does peak",
+        "peak rewards",
+        "peak challenge rewards",
+        "peak ranking rewards",
+        "peak daily rewards",
+        "peak season rewards",
+        "rewards in peak",
+        "belohnungen im peak",
+        "peak belohnungen",
+        "belohnungen gibt peak",
+        "get from peak",
+        "diamonds does peak",
+        "diamonds from peak",
+        "peak diamonds",
+        "bringt peak",
+        "diamanten gibt peak",
+        "diamanten im peak"
+      ],
+      "ask": [
+        "what rewards does peak give",
+        "peak rewards",
+        "peak season rewards",
+        "how many diamonds does peak give per day",
+        "what do I get from peak",
+        "Welche Belohnungen gibt es im Peak?",
+        "Was bringt Peak?"
+      ],
+      "must": "diamond|diamant|token"
+    },
+    {
+      "id": "cc-rewards",
+      "date": "2026-12-24",
+      "prompt": false,
+      "card": false,
+      "title": "Which rewards does the Club Contest give, and which difficulty should I play?",
+      "answer": "Nobody picks the difficulty: when the club's total of a week is high enough, the next week is one level harder, up to 10. You can play as often as you like. Your best score of the day opens your own chests, new every day: 750,000 to 1,000,000 gold and 750 to 1,000 Club Points up to difficulty 6. From 7 on it is 100,000 gold and about 550 points, but also 1,000 to 4,000 Match Records for coaches.",
+      "sure": "data",
+      "proof": "Game tables and help texts of the Global version of 23 December 2026.",
+      "more": [
+        "For the last own chest you need 120,000 points at difficulty 1, 300,000 at 2, 500,000 at 3, 700,000 at 4, 900,000 at 5, 1.1 million at 6, 1.4 at 7, 1.7 at 8, 2.0 at 9 and 2.3 million at 10. One good match a day is enough. Collect by hand, the chests are gone the next day.",
+        "The next difficulty comes with this club total in one week: 2 at 4 million, 3 at 8, 4 at 25, 5 at 50, 6 at 100, 7 at 200, 8 at 400, 9 at 800 million, 10 at 1.7 billion.",
+        "The six club chests of a week count the best daily scores of all members: 2,000 to 3,350 Club Points, SSR and SR fragment packs, from difficulty 7 a Legendary potential with a choice of position, from 8 a Random Legendary Coach Gift Box.",
+        "Match Records level your coaches (up to level 15: Rare 164,500, Epic 194,250, Legendary 224,000)."
+      ],
+      "keys": "club contest cc reward rewards chest chests difficulty difficulties attempts tries often play gold points match record records give schwierigkeit schwierigkeitsgrad belohnung belohnungen truhen kisten versuche oft welche",
+      "weak": "play gold points match record records give often reward rewards belohnung belohnungen oft welche",
+      "phrases": [
+        "club contest reward",
+        "club contest rewards",
+        "cc reward",
+        "cc rewards",
+        "cc chest",
+        "cc chests",
+        "club contest chests",
+        "difficulty in club contest",
+        "difficulty in cc",
+        "cc difficulty",
+        "club contest difficulty",
+        "how often can i play",
+        "attempts in club contest",
+        "attempts in cc",
+        "match records",
+        "belohnungen im club contest",
+        "belohnungen im cc",
+        "schwierigkeit im cc",
+        "schwierigkeit im club contest",
+        "oft darf ich cc",
+        "oft kann ich cc"
+      ],
+      "ask": [
+        "what rewards does club contest give",
+        "which difficulty should I play in club contest",
+        "how often can I play club contest",
+        "cc chests",
+        "what are match records for",
+        "Welche Belohnungen gibt es im Club Contest?",
+        "Wie oft darf ich CC spielen?"
+      ],
+      "must": "chest|gold"
+    },
+    {
+      "id": "gold-exp",
+      "date": "2026-12-24",
+      "prompt": false,
+      "card": false,
+      "title": "How do I get gold and EXP fast, and what should I spend my stamina on?",
+      "answer": "Gold: the daily chests of the Club Contest give by far the most, 750,000 to 1,000,000 a day up to difficulty 6. Then the Club Store, 100,000 for 500 Club Points. EXP: Extreme Training runs by itself, 126,144 a day at stage 300. Stamina: the last stage you can win in the Training Camp, up to 1,075 EXP and 1,000 gold per point, or the Practice Match for potentials.",
+      "sure": "data",
+      "proof": "Game tables and help texts of the Global version of 23 December 2026.",
+      "more": [
+        "More gold: Dismantle Store 50,000 for 5 Basic Vouchers (50 times a week), a full 3v3 round of Match Streak 1,320,000, Daily Mission 50,000 a day, Weekly Mission 50,000.",
+        "Practice Match against DATE KOGYO: up to 870 EXP per point of stamina and no gold, but with \"Quick Clear\". In the Training Camp you have to play every run yourself.",
+        "What eats the gold: stars (1,000,000 for one card up to 6 stars), skill levels (80,000 each for SSR, UR and SP) and Legendary potentials (454,000 each up to level 12). So put it into the few cards of your best team.",
+        "From Club Contest difficulty 7 the daily chests give only 100,000 gold."
+      ],
+      "keys": "gold exp experience money coins farm farming get more fast quick quickly spend stamina best stage where source left bekomme schnell geld erfahrung ausgeben farmen wofür",
+      "weak": "get more fast quick quickly best where stage spend stamina left bekomme schnell ausgeben experience coins source",
+      "phrases": [
+        "get gold",
+        "farm gold",
+        "more gold",
+        "gold fast",
+        "out of gold",
+        "no gold",
+        "need gold",
+        "get exp",
+        "farm exp",
+        "more exp",
+        "exp fast",
+        "spend stamina on",
+        "spend my stamina",
+        "use my stamina",
+        "use stamina outside",
+        "stage should i farm",
+        "what should i farm",
+        "gold farmen",
+        "exp farmen",
+        "bekomme ich gold",
+        "bekomme ich schnell exp",
+        "bekomme ich exp",
+        "bekomme ich mehr gold",
+        "schnell gold",
+        "ich stamina ausgeben",
+        "stamina ausgeben",
+        "soll ich farmen"
+      ],
+      "ask": [
+        "how do I get gold",
+        "how to farm exp",
+        "what should I spend stamina on",
+        "which stage should I farm",
+        "no gold left what do I do",
+        "Wie bekomme ich Gold?",
+        "Wofür soll ich Stamina ausgeben?",
+        "Wie bekomme ich schnell EXP?"
+      ],
+      "must": "club contest|gold"
+    },
+    {
+      "id": "practice-match",
+      "date": "2026-12-24",
+      "prompt": false,
+      "card": false,
+      "title": "What does the Practice Match give, and which school should I play there?",
+      "answer": "Each run costs 15 stamina, and every school drops something else. KARASUNO, NEKOMA and FUKURODANI: 2 to 3 potentials and about 3,500 Potential Essence. DATE KOGYO: 13,050 EXP. AOBA JOHSAI: 30 Energy Drinks and 10 Training Manuals for Player Training. TOKONAMI: Memory Promotion Manuals and memory EXP. These are the numbers of the highest stage, lower ones give less.",
+      "sure": "data",
+      "proof": "Game tables and help texts of the Global version of 23 December 2026.",
+      "more": [
+        "Open from account level 9 (DATE KOGYO), 18 (TOKONAMI), 21 (AOBA JOHSAI) and 25 (KARASUNO, NEKOMA, FUKURODANI). Some are only open on certain days.",
+        "After the first win with 3 stars \"Quick Clear\" finishes a stage at once.",
+        "About one run in four also drops a Challenge Ticket for the Gym.",
+        "Playing against a friend is the Friend Challenge (from account level 18), that is something else."
+      ],
+      "keys": "practice match",
+      "weak": "match practice",
+      "phrases": [
+        "practice match",
+        "practice matches"
+      ],
+      "ask": [
+        "what is practice match",
+        "practice match rewards",
+        "which practice match should I play",
+        "what does date kogyo give in practice match",
+        "Was gibt das Practice Match?"
+      ],
+      "must": "potential|exp"
+    },
+    {
+      "id": "memory-costs",
+      "date": "2026-12-24",
+      "prompt": false,
+      "card": false,
+      "title": "What does it cost to level a memory to 80, and where do I get the material?",
+      "answer": "An SSR, UR or SP memory needs 1,200,145 EXP up to level 80 (SR 1,080,105, R 960,055). The EXP notebooks cost 2 gold per EXP, so 2.4 million gold. The breakthroughs cost 810,000 more plus Memory Promotion Manuals. Those come from the Practice Match against TOKONAMI, and 3 of one rarity make 1 of the next one in your bag.",
+      "sure": "data",
+      "proof": "Game tables and help texts of the Global version of 23 December 2026.",
+      "more": [
+        "Breakthroughs at level 20, 40, 60 and 70, for an SSR, UR or SP memory together 48 Common, 62 Rare, 74 Epic and 20 Legendary Manuals, worth 1,440 Common ones. That is about 160 runs of the highest TOKONAMI stage or 2,400 stamina.",
+        "By far the dearest one is the last: 500,000 gold at level 70. Up to level 60 all of them cost only 110,000 gold.",
+        "The game calls the memory rarities Rare (R), Epic (SR), Legendary (SSR), Mythic (UR) and Supreme (SP).",
+        "Exchange in the bag: 3 Common for 1 Rare, 3 Rare for 1 Epic, 3 Epic for 1 Legendary, 100 gold each.",
+        "More Manuals: Daily Mission 5 Common a day (80 points), Bonus Training Store 20 for 300 stickers (10 times a round), Battle Pass 18 free and 36 more in the paid one.",
+        "The tier (1 to 5) is something else, it needs duplicates."
+      ],
+      "keys": "memory memories level exp cost costs manual manuals promotion notebook notebooks breakthrough 80 material get where kostet kosten woher bekomme stufe",
+      "weak": "memory memories level exp cost costs 80 material get where kostet kosten woher bekomme stufe",
+      "phrases": [
+        "level a memory",
+        "memory to 80",
+        "memory exp",
+        "memory manual",
+        "memory manuals",
+        "memory promotion manual",
+        "memory promotion manuals",
+        "promotion manuals",
+        "memory notebook",
+        "memory auf level",
+        "eine memory auf"
+      ],
+      "ask": [
+        "how much does it cost to level a memory to 80",
+        "memory exp cost",
+        "what are memory manuals for",
+        "where do I get memory manuals",
+        "Was kostet eine Memory auf Level 80?",
+        "Woher bekomme ich Memory Manuals?"
+      ],
+      "must": "1[.,]200[.,]145|manual"
+    },
+    {
+      "id": "memory-tier",
+      "date": "2026-12-24",
+      "prompt": false,
+      "card": false,
+      "title": "How do I raise the tier of a memory, and what are Memory Ascension Orbs (Mini Volleyballs)?",
+      "answer": "One duplicate of the memory or one Memory Ascension Orb of its rarity raises it by one tier. Tier 5 is the highest, so a full one takes 4 of them, and 25,000 gold per step. The help text calls the orbs Mini Volleyballs. Without money only the Mythic orb (UR memories) is for sale: Challenge Store, 25,000 Golden Challenge Tokens, once a month. All others come from events and packs.",
+      "sure": "data",
+      "proof": "Game tables and help texts of the Global version of 23 December 2026.",
+      "more": [
+        "25,000 tokens are a lot: with all 15 Triple Clash matches a week and a good rank you get about 18,000 a month.",
+        "R memories cost 5,000 gold per step, SR ones 12,000 or 25,000. In the game: Rare = R, Epic = SR, Legendary = SSR, Mythic = UR, Supreme = SP.",
+        "How much a tier brings differs from memory to memory: search \"<name> CC memory test\", it compares tier 1 and tier 5."
+      ],
+      "keys": "memory memories tier tiers raise increase upgrade duplicate duplicates orb orbs ascension mini volleyball volleyballs stufe erhöhen doppelte",
+      "weak": "memory memories tier tiers raise increase upgrade duplicate duplicates stufe erhöhen doppelte",
+      "phrases": [
+        "memory tier up",
+        "increase memory tier",
+        "raise the tier",
+        "raise memory tier",
+        "upgrade memory tier",
+        "tier of a memory",
+        "memory ascension",
+        "ascension orb",
+        "ascension orbs",
+        "mini volleyball",
+        "mini volleyballs",
+        "duplicate memory",
+        "duplicate memories",
+        "doppelte memory",
+        "doppelte memorys",
+        "memory stufe erhöhen"
+      ],
+      "ask": [
+        "how to increase memory tier",
+        "what are mini volleyballs for",
+        "what is a memory ascension orb",
+        "what do I do with duplicate memories",
+        "Wofür sind Mini Volleyballs?"
+      ],
+      "must": "duplicate|orb"
+    },
+    {
+      "id": "fragments",
+      "date": "2026-12-24",
+      "prompt": false,
+      "card": false,
+      "title": "How many fragments do I need for a card, and where do they come from?",
+      "answer": "30 fragments make an N card, 60 an R, 90 an SR and 120 an SSR. SP fragments exist only for four cards so far, 150 each: Kenji Futakuchi (After-School), Takanobu Aone (Blazing Beach), Kanji Koganegawa (Sports Festival) and Lev Haiba (Term-End). UR cards have none. You get fragments from Club Wish, the club chests, the Gym and the Bonus Training Store.",
+      "sure": "data",
+      "proof": "Game tables and help texts of the Global version of 23 December 2026.",
+      "more": [
+        "Club Wish: ask for fragments of one card a day (N 5, R 5, SR 3, SSR 3). So one SSR takes 40 days with it alone.",
+        "Bonus Training Store: 3 SSR fragment packs for 360 stickers (5 times a round). Daily Specials: 2 fragments for 40,000 gold.",
+        "Fragments of a cheer are for its stars, not for cards."
+      ],
+      "keys": "fragment fragments shard shards piece pieces card need fragmente splitter",
+      "weak": "card need piece pieces",
+      "phrases": [
+        "fragments do i need",
+        "card fragments",
+        "ssr fragments",
+        "ssr fragment",
+        "sp fragments",
+        "player fragments",
+        "what are fragments",
+        "fragmente brauche ich",
+        "shards do i need"
+      ],
+      "ask": [
+        "how many fragments do I need for an SSR",
+        "how many fragments for a card",
+        "what are fragments for",
+        "where do I get SSR fragments",
+        "Wie viele Fragmente brauche ich für eine SSR?"
+      ],
+      "must": "120"
+    },
+    {
+      "id": "player-training",
+      "date": "2026-12-24",
+      "prompt": false,
+      "card": false,
+      "title": "How does Player Training work, and why is Skill 3 locked?",
+      "answer": "Skill 3 of every card from R to SP stays locked until all 7 steps of its Player Training are done. It opens at account level 21, the card itself needs no level and no stars for it. Steps 1 to 6 raise stats, step 7 opens Skill 3. All steps of an SSR cost 1,550 Energy Drinks, 540 Training Manuals and 570,000 gold, of a UR or SP 1,750, 630 and 570,000.",
+      "sure": "data",
+      "proof": "Game tables and help texts of the Global version of 23 December 2026.",
+      "more": [
+        "So do it early for the cards you really play. The stats are a fixed amount per step, about 13 % of all stats at level 80 and much more on a low level.",
+        "Material: Practice Match against AOBA JOHSAI, on the highest stage 30 Energy Drinks and 10 Training Manuals for 15 stamina. That is about 54 runs (810 stamina) for an SSR and 63 runs (945 stamina) for a UR or SP.",
+        "R: 700 Energy Drinks, 270 Manuals, 342,000 gold. SR: 1,000, 360 and 456,000. N cards cannot be trained, their Skill 3 is open from the start.",
+        "The first two steps need no Manuals (SSR 90 and 140 Energy Drinks). At account level 21 you get 90 Energy Drinks as a gift.",
+        "Bonus Training Store: 30 Energy Drinks for 225 stickers and 10 Manuals for 150, three times each. The shop also sells both for diamonds, but save those for banners."
+      ],
+      "keys": "player training train trained energy drink drinks manual manuals skill 3 s3 third locked unlock spieler trainieren gesperrt freischalten kostet dritter",
+      "weak": "player train 3 skill kostet spieler unlock manual manuals energy training freischalten",
+      "phrases": [
+        "player training",
+        "energy drink",
+        "energy drinks",
+        "training manual",
+        "training manuals",
+        "skill 3 locked",
+        "skill 3 is locked",
+        "is skill 3 locked",
+        "unlock skill 3",
+        "unlock the third skill",
+        "third skill locked",
+        "s3 locked",
+        "unlock s3",
+        "skill 3 gesperrt",
+        "skill 3 freischalten",
+        "skill 3 frei",
+        "train a player",
+        "train my player",
+        "train my players",
+        "training eines spielers",
+        "spieler trainieren"
+      ],
+      "ask": [
+        "what is player training",
+        "why is skill 3 locked",
+        "how do I unlock skill 3",
+        "how do I get energy drinks",
+        "how much does player training cost",
+        "what are training manuals for",
+        "Was ist Player Training?",
+        "Warum ist Skill 3 gesperrt?"
+      ],
+      "must": "skill 3"
     }
   ]
 }
