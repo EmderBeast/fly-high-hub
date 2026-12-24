@@ -12,38 +12,25 @@
 //   GET    /api/cap/list              → [{id, t, note, app, size, matches}]           (nur Emder)
 //   GET    /api/cap/file?id=N         → .jsonl (Browser entpackt selbst)               (nur Emder)
 //   POST   /api/cap/delete {id}                                                         (nur Emder)
-// Wer Emder ist: Discord-Login des Hubs (Sitzung aus /api/acct), sha256 der Konto-ID in ADMIN_H oder Variable CAP_ADMINS.
+// Wer Emder ist: Discord-Login des Hubs (Sitzung aus /api/acct), siehe isAdmin in chat-api/token.js. Weitere Konten: Variable CAP_ADMINS.
 
-import { cookie } from "../../../chat-api/cookie.js";
+import { sessionUid, isAdmin } from "../../../chat-api/token.js";
+import { readBytes, readJson, badBody } from "../../../chat-api/body.js";
 import { take, anon } from "../../../chat-api/limit.js";
 import { hasRoom } from "../../../chat-api/room.js";
-const ADMIN_H = ["7f9e6da2a01dbb2eb6e7eca5e51286cf4d4e91d56a447221302d1d2f04c0d720"];
+import { tables } from "../../../chat-api/once.js";
 const MAX_UP = 6_000_000, PART = 1_500_000, MAX_TOTAL = 300_000_000, PER_DAY = 15;
 const SCHEMA = [
   `CREATE TABLE IF NOT EXISTS caps (id INTEGER PRIMARY KEY AUTOINCREMENT, t INTEGER, note TEXT, app TEXT, size INTEGER, matches INTEGER, parts INTEGER)`,
   `CREATE TABLE IF NOT EXISTS cap_parts (id INTEGER NOT NULL, n INTEGER NOT NULL, data BLOB, PRIMARY KEY (id, n))`
 ];
-let schemaOk = null;
-const ensure = db => schemaOk || (schemaOk = db.batch(SCHEMA.map(s => db.prepare(s))).catch(e => { schemaOk = null; throw e; }));
+const ensure = tables(SCHEMA);
 const json = (d, status = 200) => new Response(JSON.stringify(d), { status, headers: { "content-type": "application/json; charset=utf-8", "cache-control": "no-store" } });
 const err = (m, s = 400) => json({ error: m }, s);
-async function sha256(s) {
-  const d = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(s));
-  return [...new Uint8Array(d)].map(x => x.toString(16).padStart(2, "0")).join("");
-}
-async function isAdmin(req, env) {
-  const tok = cookie(req, "hfh_s"); if (!tok || tok.length > 100) return false;
-  const row = await env.ACCOUNTS_DB.prepare(`SELECT uid, expires FROM sessions WHERE th = ?`).bind(await sha256(tok)).first().catch(() => null);
-  if (!row || row.expires < Date.now()) return false;
-  const extra = String(env.CAP_ADMINS || "").split(",").map(s => s.trim()).filter(Boolean);
-  return extra.includes(row.uid) || ADMIN_H.includes(await sha256(row.uid));
-}
 
 async function upload(req, env) {
-  const len = +(req.headers.get("content-length") || 0);
-  if (!len || len > MAX_UP) return err("size", 413);
-  const buf = new Uint8Array(await req.arrayBuffer());
-  if (buf.length > MAX_UP || buf.length < 20 || buf[0] !== 0x1f || buf[1] !== 0x8b) return err("format");
+  let buf; try { buf = await readBytes(req, MAX_UP); } catch (e) { return err("size", 413); }
+  if (buf.length < 20 || buf[0] !== 0x1f || buf[1] !== 0x8b) return err("format");
   const db = env.ACCOUNTS_DB, t = await take(db, await anon(req, db, "cap"), "cap", PER_DAY); if (!t) return err("limit", 429);
   let note = ""; try { note = decodeURIComponent(req.headers.get("x-hfh-note") || ""); } catch (e) {}
   note = note.replace(/[\u0000-\u001f]/g, " ").slice(0, 500);
@@ -55,7 +42,7 @@ async function upload(req, env) {
     const now = Date.now(), [ins] = await db.batch([   // Eintrag und Stücke in einem Zug, alles oder nichts
       db.prepare(`INSERT INTO caps (t, note, app, size, matches, parts) SELECT ?, ?, ?, ?, ?, ? WHERE (SELECT COALESCE(SUM(size), 0) FROM caps) + ? <= ?`)
         .bind(now, note, app, buf.length, matches, parts, buf.length, MAX_TOTAL),
-      ...Array.from({ length: parts }, (_, n) => db.prepare(`INSERT INTO cap_parts (id, n, data) SELECT id, ?, ? FROM caps WHERE t = ? AND size = ? ORDER BY id DESC LIMIT 1`).bind(n, buf.slice(n * PART, (n + 1) * PART), now, buf.length))
+      ...Array.from({ length: parts }, (_, n) => db.prepare(`INSERT INTO cap_parts (id, n, data) SELECT id, ?, ? FROM caps WHERE id = (SELECT MAX(id) FROM caps) AND t = ? AND size = ?`).bind(n, buf.slice(n * PART, (n + 1) * PART), now, buf.length))
     ]);
     if (!ins.meta.changes) { await t.back(); return err("full", 507); }
     return json({ ok: true, id: ins.meta.last_row_id });
@@ -82,23 +69,24 @@ export async function onRequest(ctx) {
   if (!env.ACCOUNTS_DB || env.CAP_OFF === "1") return err("off", 503);
   try {
     await ensure(env.ACCOUNTS_DB);
-    if (path === "upload" && m === "POST") return upload(req, env);
-    const admin = await isAdmin(req, env);
+    if (path === "upload" && m === "POST") return await upload(req, env);
+    const admin = await isAdmin(await sessionUid(req, env.ACCOUNTS_DB), env, "CAP_ADMINS");
     if (path === "me" && m === "GET") return json({ admin });
     if (!admin) return err("forbidden", 403);
     if (path === "list" && m === "GET") {
       const rs = await env.ACCOUNTS_DB.prepare(`SELECT id, t, note, app, size, matches FROM caps ORDER BY id DESC LIMIT 500`).all();
       return json(rs.results);
     }
-    if (path === "file" && m === "GET") return file(env, url);
+    if (path === "file" && m === "GET") return await file(env, url);
     if (path === "delete" && m === "POST") {
       if (req.headers.get("origin") !== url.origin) return err("origin", 403);
-      const { id } = await req.json();
-      await drop(env.ACCOUNTS_DB, +id);
+      let b; try { b = await readJson(req, 200); } catch (e) { return badBody(e); }
+      if (!Number.isInteger(b.id)) return err("id");
+      await drop(env.ACCOUNTS_DB, b.id);
       return json({ ok: true });
     }
     return err("not_found", 404);
   } catch (e) {
-    return err("server", 500);
+    console.log("cap:", String(e && e.message || e).slice(0, 200)); return err("server", 500);
   }
 }
