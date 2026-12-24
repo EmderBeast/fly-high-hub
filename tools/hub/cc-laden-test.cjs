@@ -102,6 +102,11 @@ const WEGE = [
     await p.evaluate(weg); const msg = await wait(p, "/newer version/.test((document.querySelector('.hfh-lz') || {}).textContent) && !!document.querySelector('.hfh-lz .btn')", 8000);
     p.on('load', () => loads++); if (msg) await p.evaluate(click('.hfh-lz .btn')); await p.waitForTimeout(2500); ok(`neue Fassung der Seite (${teil}): sie sagt es und lädt sich auf Knopfdruck neu`, msg && loads === 1); await p.context().close();
   }
+  { // direkt nach dem Hochladen antwortet Cloudflare rund eine Minute lang mal aus dem alten, mal aus dem neuen Stand (gemessen am 24.12.2026)
+    const p = await open({save: true, prof: 'best'}); let n = 0, neu = false; await p.route('**/cc/data/ui.*.js', r => n++ < 2 ? r.fulfill({status: 404}) : r.continue());
+    await p.evaluate(nav('inv')); const da = await wait(p, `(window.__neu = window.__neu || /newer version/.test((document.querySelector('.hfh-lz') || {}).textContent), !document.querySelector('.hfh-lz') && ${SIDE})`, 9000); neu = await p.evaluate(() => window.__neu);
+    ok('eine Datei fehlt nur kurz (Hochladen läuft noch): die Seite fragt von selbst nach', da && !neu && n === 3, `${n} Anfragen`); await p.context().close();
+  }
   { // 5
     const p = await open({real: true, save: true}), tut = await wait(p, "!!document.getElementById('tut')", 8000);
     ok('erster Besuch: Der Rundgang kommt von selbst, ohne Nachladen', tut && !p.got.length && !p.errs.length, [...p.got, ...p.errs].join(' ')); await p.context().close();

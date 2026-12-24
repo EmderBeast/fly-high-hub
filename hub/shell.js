@@ -86,6 +86,7 @@
     // 17.12.2026 (Hikenplays-Stream: Download nicht gefunden, Suche "client" zeigte nur die Bestenlisten): eigene Seite außerhalb der Rahmen, siehe EXT
     ["client/download", "more", "", "HFH Client (PC-Download)", "HFH Client (PC download)", "Kostenloses PC-Programm für LDPlayer und BlueStacks: holt dein Konto und deine Teams aus dem Spiel in den Hub, dazu Live-HUD, Clips und Team Coach.", "Free PC app for LDPlayer and BlueStacks: brings your account and teams from the game into the Hub, plus live HUD, clips and Team Coach.", 1, "download herunterladen launcher installieren install windows exe ldplayer bluestacks emulator hud overlay capture mitschnitt konto account import desktop programm app"],
     ["scan/app", "more", "", "App: Konto aus dem Spiel", "App: account from the game", "Android-App: liest beim Login dein Konto (Spieler, Potentials, Diamanten, SP-Tickets) und trägt es im Hub ein. Nur Global, nur lesend.", "Android app: reads your account at login (players, potentials, diamonds, SP tickets) and puts it into the Hub. Global only, read only."],
+    ["status/live", "more", "", "Status des Hubs", "Hub status", "Was im Hub gerade läuft und was nicht, mit den letzten Ausfällen.", "What is running in the Hub right now and what is not, with recent outages.", 0, "ausfall störung kaputt offline server down outage uptime bot discord geht nicht not working"],   // eigene Seite, siehe EXT
     ["wiki/exercising-questions", "exercising", "ex", "Exercising-Fragen", "Exercising questions", "Alle Exercising-Fragen mit Antworten.", "All Exercising questions with answers."],
     ["wiki/exercising-bot", "exercising", "ex", "Exercising: Bot", "Exercising: bot", "Frage eintippen, Antwort bekommen.", "Type a question, get the answer."],
     ["wiki/exercising-cards", "exercising", "ex", "Exercising: Karten", "Exercising: cards", "Exercising-Karten im Überblick.", "Exercising cards at a glance."],
@@ -124,7 +125,7 @@
   const COLS = {};
   const head = id => MERGED[id] || id;
   // Seiten, die nicht in einem Rahmen der Hülle laufen, sondern eine eigene Adresse haben (Menü, Übersicht, Suche und "#client/download" führen dorthin)
-  const EXT = { "client/download": "/client/download/" };
+  const EXT = { "client/download": "/client/download/", "status/live": "/status/" };
   const GROUPS = { cc: ["Club Contest (CC)", "Club Contest (CC)"], peak: ["Peak Challenge", "Peak Challenge"], both: ["Für beide & mehr", "For both & more"], acc: ["Konto & Werkzeuge", "Account & tools"], ex: ["Exercising", "Exercising"], bg: ["Hintergrund & Regeln", "Background & rules"] };
   // Erklärvideo je Tab (16.12.2026), gefüllt aus discord/tabs.json
   const TABVID = {}, TVX = { de: ["So funktioniert's", "Kurzes Video: so funktioniert diese Seite", "Schließen"], en: ["How it works", "Short video: how this page works", "Close"] };
@@ -148,6 +149,7 @@
   Object.assign(ALIAS, { "for-you": "me/for-you", me: "me/for-you", foryou: "me/for-you", "banner-worth": "me/banners", save: "me/save", "save-for": "me/save", sparen: "me/save", "what-to-pull": "me/save", "jp-preview": "me/jp-preview", "meta-report": "me/meta", meta: "me/meta", club: "me/club", leaderboard: "me/leaderboard", leaderboards: "me/leaderboard" });
   ALIAS.calendar = ALIAS.kalender = "wiki/events";   // darüber öffnet hub/calendar.js das Fenster „In meinen Kalender“
   Object.assign(ALIAS, { client: "client/download", "hfh-client": "client/download", download: "client/download", launcher: "client/download", "client-download": "client/download" });
+  ALIAS.status = ALIAS.ausfall = ALIAS.down = ALIAS.outage = "status/live";
   const ART = /^(player|memory|coach|school|bond|collection)-[a-z0-9-]+$/;
   const ART_LIST = { player: "wiki/players", memory: "wiki/memories", coach: "wiki/coaches", school: "wiki/schools", bond: "wiki/bonds", collection: "wiki/bonds" };
 
@@ -181,7 +183,7 @@
   };
   const dc = () => DC[window.hfhHubLang()] || DC.en;
   const dcCard = () => `<a class="dccard" href="${DISCORD}" target="_blank" rel="noopener"><i>💬</i><span><b>${dc()[0]}</b>${dc()[1]}</span></a>`;
-  const APP = { wiki: "Wiki", cc: "CC-Simulator", peak: "Peak", scan: "Team-Scanner", pot: "Potentials", reso: "Resonance", me: "For you", com: "Community", client: "HFH Client" };
+  const APP = { wiki: "Wiki", cc: "CC-Simulator", peak: "Peak", scan: "Team-Scanner", pot: "Potentials", reso: "Resonance", me: "For you", com: "Community", client: "HFH Client", status: "Status" };
   // Design-Feinschliff (13.12.2026, Tipps aus UI-Videos): je Seite ein Symbol, damit man die Übersichts-Kacheln schneller überfliegt
   const ICO = { "cc/lineup": "🏐", "cc/meta": "👑", "peak/meta": "🏔️", "wiki/team-builder": "🧩", "scan/team": "📷", "peak/lineup": "⚔️", "wiki/cc-videos": "🎬", "wiki/peak-videos": "🎬",
     "cc/best-team": "🏆", "peak/improve": "📈", "wiki/tier-list": "🥇", "cc/tierlist": "🥇", "peak/tierlist": "🥇", "scan/account": "🗂️", "scan/app": "📱", "scan/pots": "💠", "cc/inventory": "🎒", "peak/inventory": "🎒",
@@ -189,7 +191,7 @@
     "wiki/videos": "🎬", "wiki/events": "🎉", "wiki/banners": "🎴", "wiki/release-plan": "🗓️", "wiki/codes": "🎁", "wiki/club-contest": "🏟️",
     "wiki/diamond-calculator": "💎", "me/pick": "☝️", "wiki/gacha-calculator": "🎰", "cc/potential-calculator": "🧪", "cc/potential-guide": "📘", "pot/perfect": "🎯", "pot/perfect-peak": "🎯", "reso/cc": "📶", "reso/peak": "📶", "peak/potentials": "📘",
     "wiki/exercising-questions": "❓", "wiki/exercising-bot": "💬", "wiki/exercising-cards": "🃏", "wiki/formula": "➗", "wiki/sources": "🔍", "wiki/substitutions": "🔄", "wiki/sim-accuracy": "🎯", "cc/rules": "📜", "peak/rules": "📜",
-    "peak/hfh-bot": "🤖", "cc/new": "🆕", "me/for-you": "✨", "me/banners": "🎟️", "me/save": "🐷", "me/jp-preview": "🗾", "me/compare": "⚖️", "me/meta": "📰", "me/leaderboard": "🏆", "com/feed": "🤝", "client/download": "🖥️" };
+    "peak/hfh-bot": "🤖", "cc/new": "🆕", "me/for-you": "✨", "me/banners": "🎟️", "me/save": "🐷", "me/jp-preview": "🗾", "me/compare": "⚖️", "me/meta": "📰", "me/leaderboard": "🏆", "com/feed": "🤝", "client/download": "🖥️", "status/live": "🚦" };
   const ico = id => ICO[id] || (ROUTE[id] && AREAS[ROUTE[id].area] ? AREAS[ROUTE[id].area].ico : "📄");
   const UX = {
     de: { recent: "Weitermachen", recentS: "Zuletzt geöffnet", copy: "Link kopieren", copied: "Link kopiert", copyFail: "Kopieren ging nicht – Link steht in der Adresszeile",
@@ -385,7 +387,7 @@
     const moved = bare(location.hash) !== bare(hashAt);   // hashAt zieht erst das Ereignis nach: hook() ruft setHash mehrmals hintereinander
     const raw = curArea ? curArea : cur + (subOf(cur) ? "/" + subOf(cur) : ""), h = curArea ? raw : pretty(raw) + (extra[raw] ? "/" + extra[raw] : "");
     const hv = location.hash.slice(1), qi = hv.indexOf("?");   // Filter-Teil der Videoseiten (?o=new …) bleibt stehen, solange die Seite gleich ist
-    if (!moved && (qi > 0 ? hv.slice(0, qi) : hv) !== h) { history.replaceState(null, "", "#" + h + (qi > 0 && /videos$/.test(h) && /videos$/.test(hv.slice(0, qi)) ? hv.slice(qi) : "")); hashAt = location.hash; }
+    if (!moved && (qi > 0 ? hv.slice(0, qi) : hv) !== h) { history.replaceState(history.state, "", "#" + h + (qi > 0 && /videos$/.test(h) && /videos$/.test(hv.slice(0, qi)) ? hv.slice(qi) : "")); hashAt = location.hash; }
     paint(); if (window.HFHHead) HFHHead.draw();
     if (window.HFHStat) HFHStat.page(raw);   // Zählung unter dem inneren Namen (pot/perfect …), damit /stats/ weiter passt   // Besucherzählung (hub/stats.js), ohne persönliche Daten
   }
@@ -403,7 +405,15 @@
     const i = navButtons(id).findIndex(b => b.getAttribute("aria-selected") === "true" || b.hasAttribute("aria-current"));
     if (i >= 0 && PAGES[id][i]) sub[id] = PAGES[id][i];
   }
-  function frameHash(id, h) { try { frames[id].contentWindow.location.hash = h; return true; } catch (e) { return false; } }
+  // Seite in einer App öffnen, ohne dass der Rahmen einen eigenen Eintrag im Verlauf anlegt: den hat schon die Adresse des Hubs. Bis 24.12.2026 waren es
+  // zwei je Seite, am Handy tat jedes zweite „Zurück“ nichts. Volle Adresse, denn „#seite“ allein gälte hier für die Hülle: der Rahmen lüde den Hub in sich
+  function frameHash(id, h) { try { const l = frames[id].contentWindow.location; if (l.hash !== "#" + h) l.replace(l.href.split("#")[0] + "#" + h); return true; } catch (e) { return false; } }
+  function press(id, b) {
+    const t = b.dataset && b.dataset.tab;
+    if (id === "wiki" && t && frameHash(id, t)) return;   // das Wiki folgt nur seiner Adresse
+    if ((id === "pot" || id === "reso") && t) try { frames[id].contentWindow.history.replaceState(null, "", "#" + t); } catch (e) {}   // der Knopf findet sie dann schon vor
+    b.click();
+  }
   // Statt der App liegt die Offline-Seite im Rahmen (sw.js: diese App ist noch nicht gespeichert). Antwortet der Hub wieder, lädt sie sich selbst neu,
   // hook() öffnet dann die gewünschte Seite (want). Liegt der Rahmen im Hintergrund, versucht es show() beim nächsten Öffnen
   const keinNetz = id => { try { return frames[id].contentDocument.documentElement.hasAttribute("data-offline"); } catch (e) { return false; } };
@@ -419,11 +429,12 @@
       if (bs.length || ++tries > 80) {
         clearInterval(t);
         ready[id] = true; weg[id] = "";
-        try { frames[id].contentWindow.addEventListener("hashchange", () => syncSub(id)); } catch (e) {}
+        try { frames[id].contentWindow.addEventListener("hashchange", () => { zurueckBis = 0; syncSub(id); }); } catch (e) {}   // die App hat ihre Seite gerade geöffnet und HFHShell.back() schon gefragt
         try { frames[id].contentDocument.addEventListener("click", e => {
+          zurueckBis = 0;   // was jetzt kommt, ist eine neue Seite
           const b = e.target.closest && e.target.closest("button"); if (!b) return;
           const i = navButtons(id).indexOf(b); if (i < 0 || !PAGES[id][i]) return;
-          sub[id] = PAGES[id][i]; if (cur === id && !curArea) setHash();
+          sub[id] = PAGES[id][i]; if (cur === id && !curArea && !(window.HFHHandy && HFHHandy.halte(setHash))) setHash();
         }, true); } catch (e) {}
         if (id === "peak") try {   // Peak wechselt die Seite auch selbst ("Als mein Team" …): Adresse, Menü und Hilfe ziehen nach, "Zurück" führt zur Seite davor
           const nav = frames.peak.contentDocument.querySelector(".snav");
@@ -431,15 +442,17 @@
             const i = navButtons("peak").findIndex(b => b.hasAttribute("aria-current")), p = i >= 0 && PAGES.peak[i];
             if (!p || p === sub.peak) return;
             sub.peak = p; if (cur !== "peak" || curArea) return;
-            history.pushState(null, "", "#" + pretty("peak/" + p)); hashAt = location.hash; setHash();   // pushState löst kein hashchange aus, hashAt zieht sonst nicht nach
+            const neu = () => { schritt(null, "#" + pretty("peak/" + p)); hashAt = location.hash; setHash(); };   // pushState löst kein hashchange aus, hashAt zieht sonst nicht nach
+            if (!(window.HFHHandy && HFHHandy.halte(neu))) neu();
           }).observe(nav, { subtree: true, childList: true, attributes: true, attributeFilter: ["aria-current"] });
         } catch (e) {}
         if (id === "cc") { try { ["click", "keyup"].forEach(ev => frames.cc.contentDocument.addEventListener(ev, () => setTimeout(ccMetaSync, 60, false, true), true)); } catch (e) {} ccMetaSync(); }
         const w = want[id]; want[id] = null;
-        if (w) { const i = PAGES[id].indexOf(w); if (i >= 0 && bs[i]) { bs[i].click(); sub[id] = w; } else sub[id] = id === "wiki" && ART.test(w) && frameHash(id, w) ? w : ""; }   // "" = shownSub fragt die App
+        if (w) { const i = PAGES[id].indexOf(w); if (i >= 0 && bs[i]) { press(id, bs[i]); sub[id] = w; } else sub[id] = id === "wiki" && ART.test(w) && frameHash(id, w) ? w : ""; }   // "" = shownSub fragt die App
         shownSub(id);
         syncPro(id); syncLang(id); watchPins(id);
         try { if (window.HFHStat) HFHStat.watch(frames[id].contentDocument, id); } catch (e) {}   // Klicks auf Teamsuche, Quick share … zählen
+        if (window.HFHHandy) HFHHandy.app(frames[id].contentWindow);   // „Zurück“ schließt Fenster, Runterziehen lädt neu
         if (cur === id && !curArea) { loadEl.classList.remove("on"); setHash(); }
       }
     }, 150);
@@ -452,7 +465,7 @@
     // HTML standen; der Klick lief ins Leere, danach öffnete hook() die ZUERST gewünschte Seite. Wer schnell weitertippte, landete wieder dort.
     if (!ready[id]) return wish(id, page);
     const bs = navButtons(id), i = PAGES[id].indexOf(page);
-    if (bs.length) { if (i >= 0 && bs[i]) { bs[i].click(); sub[id] = page; } else if (id === "wiki" && ART.test(page) && frameHash(id, page)) sub[id] = page; }
+    if (bs.length) { if (i >= 0 && bs[i]) { press(id, bs[i]); sub[id] = page; } else if (id === "wiki" && ART.test(page) && frameHash(id, page)) sub[id] = page; }
     else want[id] = page;
   }
   function show(id, page, raw) {
@@ -534,7 +547,7 @@
   function nochmal() { if (weg[cur]) resolve(weg[cur]); loadEl.classList.add("on"); }
   function route(raw) {
     const r = resolve(raw);
-    if (r && r.ext) return location.replace(r.ext);   // eigene Seite; die Adresse "#client/download" bleibt nicht im Verlauf stehen
+    if (r && r.ext) { closeDrawer(); return location.replace(r.ext); }   // eigene Seite; die Adresse "#client/download" bleibt nicht im Verlauf stehen
     if (r && r.acct) { if (window.HFHAccount) window.HFHAccount.checkHash(); const t = store("hfh3in1:tab"); return cur ? setHash() : show(TABS[t] ? t : "wiki", TABS[t] ? null : "home"); }
     if (!r) { const t = store("hfh3in1:tab"); return show(TABS[t] ? t : "wiki", TABS[t] ? null : "home"); }
     const lineup = r.id === "cc" && r.page === "lineup";
@@ -1062,7 +1075,7 @@
         (de ? "Banner, Planung und weitere Rechner" : "Banners, planning and more calculators") +
         "</summary>" + h.slice(first) + "</details>";
     }
-    if (window.HFHWrong) h = HFHWrong.html("head") + h + HFHWrong.html("end");   // „Stimmt nicht?“ (hub/wrong.js)
+    if (window.HFHWrong) h = HFHWrong.html("head") + h + HFHWrong.html("end");   // „Stimmt nicht?“ (hub/wrong-knopf.js)
     if (areaEl.__h !== h) {
       areaEl.__h = h; areaEl.innerHTML = h;
       if (a === "pulls") renderBudget(de);
@@ -1225,7 +1238,7 @@
 
   // Öffnen: Teams werden eingespielt, alles andere ist eine Adresse
   function pinOpen(id) {
-    const p = pinRaw().find(x => x.id === id); if (!p) return;
+    const p = pinRaw().find(x => x.id === id); if (!p || window.HFHHandy && HFHHandy.halte(() => pinOpen(id))) return;
     if (p.k === "ccteam") return openCcTeam(p);
     if (p.k === "peakteam") return openPeakTeam(p);
     if (location.hash.slice(1) === p.h) route(p.h); else location.hash = p.h;
@@ -1353,7 +1366,15 @@
       }, 700);
     } catch (e) {}
   }
-  function reloadFrame(id) { clearInterval(hookT[id]); want[id] = sub[id] || null; ready[id] = false; if (cur === id && !curArea) loadEl.classList.add("on"); frames[id].src = keinNetz(id) ? frames[id].src : TABS[id]; }
+  // Neuladen ist kein Schritt im Verlauf, sonst zeigt das nächste „Zurück“ nur dieselbe Seite noch einmal. Darum lädt sich der Rahmen selbst neu und bekommt
+  // keine neue Adresse (src, location.replace): Chrome setzt ihn sonst beim Zurückgehen auf seine alte Seite und die Hülle zieht mit
+  function reloadFrame(id) {
+    clearInterval(hookT[id]); want[id] = sub[id] || null; ready[id] = false; if (cur === id && !curArea) loadEl.classList.add("on");
+    const f = frames[id], w = f.contentWindow; let adr = TABS[id];   // für die Fehlerseite des Browsers: dort wirkt reload() nicht
+    // Noch nichts da: erst die hängende Anfrage beenden, sonst fragt Chrome kein zweites Mal. Die Adresse bleibt (Peak: ?team=…)
+    try { if (w.location.href !== "about:blank") return w.location.reload(); w.stop(); adr = f.src; } catch (e) {}
+    f.src = adr;
+  }
   function proOn() { return store("hfh:pro") === "1"; }
   function setPro(on) { store("hfh:pro", on ? "1" : "0"); for (const id in frames) syncPro(id); applyPrefs(); }
   function syncPro(id) {
@@ -1390,7 +1411,26 @@
     if (curArea) return location.reload();
     if (cur && frames[cur]) reloadFrame(cur);
   });
-  addEventListener("hashchange", () => { hashAt = location.hash; route(location.hash); });
+  // Jeder Eintrag im Verlauf trägt eine Nummer (state.hub). So weiß die Hülle, ob jemand zurück (-1) oder vor (1) geht oder ob die Seite neu ist (0):
+  // das Wiki zeigt auf dem Rückweg dieselbe Stelle der Liste (HFHShell.back), hub/handy.js schließt bei „Zurück“ zuerst das offene Fenster (HFHShell.lauf).
+  // Der Stand liegt in sessionStorage: er gilt nur für diesen Tab und übersteht das Neuladen
+  const PLATZ = "hfh3in1:verlauf"; let zurueckBis = 0, richtung = 0, stelle = 0, letzte = 0;
+  try { [stelle, letzte] = (sessionStorage.getItem(PLATZ) || "0|0").split("|").map(Number); } catch (e) {}
+  const merke = () => { try { sessionStorage.setItem(PLATZ, stelle + "|" + letzte); } catch (e) {} };
+  function schritt(mehr, adr) { history.pushState(Object.assign({}, mehr, { hub: letzte = ++stelle }), "", adr); richtung = 0; merke(); }
+  function schau() {
+    const n = history.state && history.state.hub;
+    richtung = n ? Math.sign(n - stelle) : 0; zurueckBis = richtung ? Date.now() + 5000 : 0;
+    if (n) { stelle = n; letzte = Math.max(letzte, n); } else { letzte = ++stelle; try { history.replaceState(Object.assign({}, history.state, { hub: stelle }), ""); } catch (e) {} }
+    merke();
+  }
+  addEventListener("popstate", schau);   // kommt auch, wenn jemand einen Link antippt, und immer vor „hashchange“
+  addEventListener("hashchange", () => {
+    if (!(history.state && history.state.hub)) schau();
+    if (richtung && location.hash === hashAt) return;   // die Hülle zeigt diese Seite schon (handy.js nimmt beim Schließen eines Fensters die neue Adresse mit)
+    hashAt = location.hash; route(location.hash);
+  });
+  schau();
   mq.addEventListener("change", () => { side.__h = null; paint(); });
   applyPrefs();
   // Konten (hub/account.js): war das Gerät angemeldet, kurz auf den ersten Abgleich warten, damit die Apps mit den Konto-Daten starten
@@ -1405,9 +1445,9 @@
   // Für „Stimmt nicht?“ (hub/wrong.js): Adresse und Name der offenen Seite, anders als pageInfo auch auf Übersichten und bevor die App fertig ist
   function where() {
     const r = currentRoute(), art = !curArea && cur === "wiki" && ART.test(sub.wiki || "") ? artTitle() : "";
-    return { app: curArea ? "" : cur, addr: bare(location.hash).slice(1) || "wiki/home", name: curArea ? (AREAS[curArea].l || AREAS[curArea])[L()] : art || (r ? nm(r) : ""), ver: verText() };
+    return { app: curArea ? "" : cur, id: curArea || curId(), addr: bare(location.hash).slice(1) || "wiki/home", name: curArea ? (AREAS[curArea].l || AREAS[curArea])[L()] : art || (r ? nm(r) : ""), ver: verText() };
   }
-  window.HFHShell = { reloadFrames, nochmal, page: pageInfo, where, video: tabVideo, fit: fitTop, week: () => ({ school: ccSchool(), opp: CC_OPP[ccI()] }) };
+  window.HFHShell = { reloadFrames, nochmal, page: pageInfo, where, back: () => Date.now() < zurueckBis, neu: () => { zurueckBis = 0; }, schritt, lauf: () => ({ richtung, vorn: stelle >= letzte }), video: tabVideo, fit: fitTop, week: () => ({ school: ccSchool(), opp: CC_OPP[ccI()] }) };
   addEventListener("hfh:acct-applied", e => {
     prefs = loadPrefs(); applyPrefs(); side.__h = bar.__h = null; paint(); pinChanged();
     if (e.detail && e.detail.auto) reloadFrames();

@@ -8,7 +8,7 @@
 // abgeleiteten Dateien (tools/wiki/leicht.cjs) passen zu ihren Quellen.
 const { chromium } = require('playwright'), http = require('http'), fs = require('fs'), path = require('path'), zlib = require('zlib'), vm = require('vm');
 const ROOT = path.resolve(process.argv[2] || path.join(__dirname, '..', '..'));
-const GRENZE = 440;   // KB ohne Bilder, gepackt wie bei Cloudflare (brotli). Stand 23.12.2026: 415 KB, davon 17 KB Meldeknopf und Kalender
+const GRENZE = 440;   // KB ohne Bilder, gepackt wie bei Cloudflare (brotli). Stand 24.12.2026: 431 KB. Das Fenster „Stimmt nicht?“ (12 KB) lädt erst beim Antippen
 const NIE = [/\/hls\.light\.min\.js/, /\.m3u8$/, /\/wiki\/vid\/.*\.(ts|mp4|m4s)$/, /\/com\/lib\.js/, /\/discord\/videos\.json/,
   /\/wiki\/lib\/(hfh-data|events|tr-game|engine|exercising|rechner|banner|diaev|packs|packs-data|pullplan|matchguess|herkunft|herkunft-checks|herkunft-texte|formel|subs|simacc|vidmeta|vidcom)\.js/];
 const BILD = /\.(webp|jpe?g|png|svg|ico|gif)$/i;
@@ -167,7 +167,7 @@ const laden = (...dateien) => { const c = { console, URL, URLSearchParams }; c.w
   pruef(!p.fehler.length, 'keine Skriptfehler', p.fehler.join(' | ')); await p.zu(); bremse = null;
   // Der Release-Plan ist in die Bannerseite gewandert: die alte Adresse führt dorthin, und zwar nur einmal
   p = await auf('/#wiki/release-plan'); w = await p.wiki(); await w.waitForFunction(() => location.hash === '#banners' && document.querySelector('#tab-banners .wk-tbl'), null, { timeout: 30000 }); await offen(); await warte(800);
-  pruef(await p.evaluate(() => history.length) === eins + 2 && await p.evaluate(() => location.hash) === '#wiki/banners' && !p.fehler.length, 'alte Adresse #wiki/release-plan führt einmal weiter', await p.evaluate(() => history.length + ' ' + location.hash) + ' statt ' + (eins + 2) + ' ' + p.fehler.join(' | ')); await p.zu();
+  pruef(await p.evaluate(() => history.length) === eins && await p.evaluate(() => location.hash) === '#wiki/banners' && !p.fehler.length, 'alte Adresse #wiki/release-plan führt weiter, ohne im Verlauf stehen zu bleiben', await p.evaluate(() => history.length + ' ' + location.hash) + ' statt ' + eins + ' ' + p.fehler.join(' | ')); await p.zu();
   // Ein geteilter Video-Link kommt als #wiki/videos an, erst das Wiki weiß, auf welcher der drei Videoseiten das Video steht. Der Klick des Hubs danach darf das nicht zurückdrehen
   p = await auf('/#wiki/peak-videos'); w = await p.wiki(); await w.locator('#tab-peakvideos #vidMain').waitFor({ timeout: 30000 }); const film = await w.locator('#vidList [data-vplay]').last().getAttribute('data-vplay'); await p.zu();
   for (const [von, h] of [['/#video/' + film, ''], ['/#more', '#video/' + film]]) {

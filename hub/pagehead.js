@@ -36,7 +36,7 @@
       box = make(doc, "div", "hub-tools"); box.setAttribute("data-noi18n", "");
       const r = host.querySelector(":scope > .hbar-r"); if (r) r.before(box); else host.append(box);
     }
-    const wrong = !!window.HFHWrong && HFHWrong.place(doc, box, p.id);   // „Stimmt nicht?“ steht auf jeder Seite, auch ohne Hilfe (hub/wrong.js)
+    const wrong = !!window.HFHWrong && HFHWrong.place(doc, box, p.id);   // „Stimmt nicht?“ steht auf jeder Seite, auch ohne Hilfe (hub/wrong-knopf.js)
     if (box.hidden !== (!help && !wrong)) box.hidden = !help && !wrong;
     let b = box.querySelector(".hub-how");
     if (!help) { if (b) b.remove(); return ""; }

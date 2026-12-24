@@ -1,6 +1,6 @@
 // Was CC und Peak beide brauchen, liegt nur einmal im Repo (23.12.2026, zuerst die 3D-Dateien in /3d/). Aufruf:
 //   node tools/hub/gemeinsam-test.cjs [Hub-Ordner]      (ohne npm-Pakete, ohne Browser, wenige Sekunden)
-// 1. keine Datei über 50 KB liegt mit gleichem Inhalt in cc/ und in peak/ (die Bilder in peak/img/ ziehen erst mit dem Umbau der Peak-Seite um)
+// 1. keine Datei über 50 KB liegt mit gleichem Inhalt in cc/ und in peak/
 // 2. jede Adresse, die der 3D-Zeichner laden kann (alle Modelle, Halle, Bewegungen), gibt es; CC und Peak nehmen dieselbe,
 //    sonst lädt ein Browser alles zweimal. Ebenso jede Datei, die die CC-Seite erst bei Bedarf holt (HFH.lazy), und jedes
 //    ausgelagerte Bild (img/x/<Prüfsumme>) beider Seiten
@@ -25,7 +25,7 @@ const files = d => { const out = []; const w = p => { for (const e of fs.readdir
   const sum = new Map();
   for (const f of files('cc')) if (fs.statSync(path.join(ROOT, f)).size > MAX) sum.set(crypto.createHash('sha256').update(fs.readFileSync(path.join(ROOT, f))).digest('hex'), f);
   const twice = []; let n = 0;
-  for (const f of files('peak').filter(f => !f.startsWith('peak/img/'))) { const s = fs.statSync(path.join(ROOT, f)).size; if (s <= MAX) continue; const h = crypto.createHash('sha256').update(fs.readFileSync(path.join(ROOT, f))).digest('hex'); if (sum.has(h)) { twice.push(`${sum.get(h)} = ${f} (${mb(s)})`); n += s; } }
+  for (const f of files('peak')) { const s = fs.statSync(path.join(ROOT, f)).size; if (s <= MAX) continue; const h = crypto.createHash('sha256').update(fs.readFileSync(path.join(ROOT, f))).digest('hex'); if (sum.has(h)) { twice.push(`${sum.get(h)} = ${f} (${mb(s)})`); n += s; } }
   ok('keine Datei über 50 KB doppelt in cc/ und peak/' + (n ? ` (jetzt ${twice.length}, ${mb(n)})` : ''), twice);
 }
 

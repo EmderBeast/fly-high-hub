@@ -10,7 +10,7 @@ const vm = require("vm");
 module.exports = (dir, release = []) => {
 const rd = (f) => fs.readFileSync(path.join(dir, f), "utf8");
 
-const html = rd("index.html");
+const html = require("../peak-seite.cjs")(dir);
 const ctx = { console };
 ctx.window = ctx; ctx.self = ctx; ctx.globalThis = ctx;
 vm.createContext(ctx);
