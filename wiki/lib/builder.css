@@ -309,7 +309,7 @@ body.adv .hb .adv-only.grd, body.adv .hbm .adv-only.grd { display: grid !importa
 .mcard2 .mc-img { position: absolute; z-index: 2; width: 95%; top: 3%; left: 50%; transform: translateX(-50%); }
 .mcard2 .mc-pos { position: absolute; z-index: 3; bottom: 2.5%; left: 2.5%; width: 11%; }
 .mcard2 .mc-name { position: absolute; z-index: 3; bottom: 1.5%; right: 3%; width: 82%; height: 17%; display: flex; align-items: center; justify-content: flex-end;
-  font: 700 clamp(10px, .8vw, 13px)/1.1 var(--f-display); color: #fff; text-shadow: 0 1px 2px rgba(0,0,0,.7), 0 0 3px rgba(0,0,0,.5); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; display: block; line-height: 2.1; text-align: right; }
+  font: 700 clamp(10px, .8vw, 13px)/1.1 var(--f-display); color: #fff; text-shadow: 0 0 1px #000, 0 1px 2px rgba(0,0,0,.9), 0 0 4px rgba(0,0,0,.75); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; display: block; line-height: 2.1; text-align: right; }
 .mcard2.sel { outline: 3px solid #ffd166; outline-offset: 1px; border-radius: 6px; }
 
 .mcard2 .mc-name > span { display: inline-block; white-space: nowrap; }
