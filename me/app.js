@@ -83,6 +83,11 @@
     toast(opt.more ? T('Teams gehen an den CC-Simulator …', 'Sending the teams to the CC simulator …') : T('Team geht an den CC-Simulator …', 'Sending the team to the CC simulator …'));
     setTimeout(() => go('#cc/lineup'), 300);
   }
+  // Sofort ein Team aus den eigenen Karten suchen lassen (24.12.2026): der CC-Simulator übernimmt, cc/scantake.js. N und R zählt er nach demselben Haken dazu
+  function toQuick() {
+    const s = ownedSources(); try { sessionStorage.setItem('hfh:quick', JSON.stringify({ t: Date.now(), reg: P.reg, own: [...new Set([...s.mine, ...s.cc])] })); } catch (e) {}
+    go('#cc/lineup');
+  }
   const regSeg = (on = P.reg) => `<span class="seg" role="group" aria-label="Region"><button type="button" data-reg="gl" class="${on === 'gl' ? 'on' : ''}">Global</button><button type="button" data-reg="jp" class="${on === 'jp' ? 'on' : ''}">JP</button></span>`;   // on = gezeigte Region (ein geteilter Vergleich kann von der eigenen abweichen)
 
   // ---------------------------------------------------------------- Seite "For you"
@@ -120,10 +125,12 @@
         <button type="button" class="btn pri" data-cc="best">▶ ${T('Im CC-Simulator öffnen', 'Open in CC simulator')}</button></div>
         <div class="bar" style="margin:10px 0 4px"><i style="width:${Math.max(3, Math.min(100, r.v))}%"></i></div>
         ${teamHtml(r.s, r.e, r.li, O, { bench: r.bank, note: T(`Das eigene Bestteam von <b>${esc(name(r.id))}</b> (Hauptangreifer ${esc(name(r.main))}). Je Boss: ${perHtml(r.per)}.`, `<b>${esc(name(r.id))}</b>’s own best team (main scorer ${esc(name(r.main))}). Per boss: ${perHtml(r.per)}.`) + (r.missB.length ? ' ' + T(`Für die Wechsel fehlen dir ${r.missB.map(name).join(', ')} – ohne sie etwas weniger.`, `You’re missing ${r.missB.map(name).join(', ')} for the subs – a bit less without them.`) : '') })}
-        <p class="small muted">${T('Der Simulator rechnet mit vollen Werten (Level 80, Potentials nach Guide). Mit deinen echten Werten im CC-Simulator prüfen.', 'The simulator assumes full builds (level 80, potentials from the guide). Check it with your real values in the CC simulator.')}</p></div>`;
+        <p class="small muted">${T('Der Simulator rechnet mit vollen Werten (Level 80, Potentials nach Guide). Mit deinen echten Werten im CC-Simulator prüfen.', 'The simulator assumes full builds (level 80, potentials from the guide). Check it with your real values in the CC simulator.')}</p>
+        <div class="row"><button type="button" class="btn" data-quick>${T('Passendes Team gegen den Boss suchen', 'Find a team to match the boss')}</button><span class="small muted">${T('Aus allen deinen Karten, etwa 20 Sekunden im CC-Simulator.', 'From all your cards, about 20 seconds in the CC simulator.')}</span></div></div>`;
       if (cp.alt.length) h += `<details class="more"><summary>${T('Andere Teams, die du schon stellen kannst', 'Other teams you can already field')}</summary>${cp.alt.map((r, i) => `<div class="box"><div class="row"><b>${pc(r.v)}</b><span class="muted small">${T('Bestteam von', 'best team of')} ${esc(name(r.id))}${jpNote(r) && ' · ' + jpNote(r)}</span><span class="sp"></span><button type="button" class="btn sm" data-cc="alt${i}">▶ CC</button></div>${teamHtml(r.s, r.e, r.li, O, { bench: r.bank })}</div>`).join('')}</details>`;
     } else {
-      h += `<div class="box"><p>${T('Mit deinen Karten geht noch keins der gemessenen Bestteams ganz auf. Am nächsten dran:', 'None of the measured best teams is complete with your cards yet. Closest:')}</p>${cp.close.map((r, i) => `<div class="box"><div class="row"><b>${pc(r.v)}</b><span class="warn small">${T('fehlt', 'missing')}: ${r.miss.map(name).join(', ')}</span>${jpNote(r) && `<span class="muted small">${jpNote(r)}</span>`}<span class="sp"></span><button type="button" class="btn sm" data-cc="close${i}">▶ CC</button></div>${teamHtml(r.s, r.e, r.li, O, { bench: r.bank })}</div>`).join('')}</div>`;
+      h += `<div class="box hi need"><p>${T('Der CC-Simulator stellt dir in etwa 20 Sekunden das stärkste Team zusammen, das er aus deinen Karten findet, mit Wechseln und Libero.', 'In about 20 seconds the CC simulator puts together the strongest team it finds from your cards, with substitutions and libero.')}</p><button type="button" class="btn pri" data-quick>${T('Bestes Team suchen', 'Find my best team')}</button></div>
+        <div class="box"><p>${T('Mit deinen Karten geht noch keins der gemessenen Bestteams ganz auf. Am nächsten dran:', 'None of the measured best teams is complete with your cards yet. Closest:')}</p>${cp.close.map((r, i) => `<div class="box"><div class="row"><b>${pc(r.v)}</b><span class="warn small">${T('fehlt', 'missing')}: ${r.miss.map(name).join(', ')}${r.missB.length ? ` · ${T('für die Wechsel', 'for the subs')}: ${r.missB.map(name).join(', ')}` : ''}</span>${jpNote(r) && `<span class="muted small">${jpNote(r)}</span>`}<span class="sp"></span><button type="button" class="btn sm" data-cc="close${i}">▶ CC</button></div>${teamHtml(r.s, r.e, r.li, O, { bench: r.bank })}</div>`).join('')}</div>`;
     }
     // Karte mit dem größten Gewinn
     h += `<h2>💎 ${T('Diese Karte bringt dir am meisten: Club Contest', 'This card helps you most: Club Contest')}</h2>`;
@@ -691,6 +698,7 @@
     if (e.target.closest('[data-club-region]') && !lbWeek) lbWeek = 'now';
     const g = e.target.closest('[data-go]'); if (g) { e.preventDefault(); go(g.dataset.go); return; }
     const rg = e.target.closest('[data-reg]'); if (rg) { P.reg = rg.dataset.reg; saveP(); PAGES[cur](); return; }
+    if (e.target.closest('[data-quick]')) { toQuick(); return; }
     const cc = e.target.closest('[data-cc]'); if (cc) { const pl = $('#pg-for-you')._plan; if (!pl) return; const k = cc.dataset.cc;
       const r = k === 'best' ? pl.best : /^alt/.test(k) ? pl.alt[+k.slice(3)] : pl.close[+k.slice(5)]; if (r) toCC(r, T('Für dich', 'For you') + ' · ' + name(r.id)); return; }
     const js = e.target.closest('[data-jps]'); if (js) { jpSort = js.dataset.jps; renderJp(); return; }

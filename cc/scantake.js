@@ -4,6 +4,8 @@
 //    Danach auf Wunsch Simulation + "Verbesserungen finden". Teams von ../me/ (src "me") bringen ihre gemessene Ausrüstung mit, siehe takeHub.
 // 2) "hfh:own" + "hfh:own:push" (Seite Meine Karten): die Karten zählen im Profil "Mein Account" als deine (own.chars),
 //    fehlende kommen mit Standardwerten in den Kader, damit Team Coach und Verbesserungs-Suche sie einsetzen können.
+// 3) "hfh:quick" (von Meine Karten und Für dich, im sessionStorage): sucht sofort ein Team aus den eigenen Karten (bestDlg in ui.js).
+//    Karten, die der Hub kennt und "Mein Account" noch nicht, kommen dort dazu
 // Braucht in cc/index.html die Zeile HFH.ccApi = () => ({...}) nach HFH.ccState (bei Hub-Updates aus hfh-sim-repo erhalten).
 (function () {
   'use strict';
@@ -35,6 +37,8 @@
     return list.map(n => S.teams.findIndex(t => t === n || same(t, n)));
   }
   const go = (A, i) => { if (i === A.S.cur) { A.oppForTab(); A.save(); A.renderAll(); } else A.switchTeam(i); };
+  // Ein Team, das die Seite selbst gefunden hat (schnelle Suche in ui.js), als Reiter öffnen. false: kein Platz, dann steht dazu schon ein Hinweis da
+  if (window.HFH) HFH.hubTab = n => { const A = api(); if (!A) return false; n.hub = print(n); const at = place(A, [n]); if (!at) return false; go(A, at[0]); return true; };
 
   // Erst die Simulation, dann die Verbesserungs-Suche (Tausch, Libero, Positionen, Memories, Potentials).
   // turn zählt die Übergaben: Kommt inzwischen ein anderes Team, rechnet und scrollt für dieses hier nichts mehr. hands: zuletzt selbst gescrollt, geklickt oder getippt
@@ -111,7 +115,6 @@
   // ausgebaut wie gemessen. Ein Team aus „Für dich“ öffnet in „Mein Account“: mit deinen Werten, Cheers und Bonds, und Vorschläge kommen aus deinem Kader
   const NR = [1, 2, 3, 4, 5, 6], SPEC = {receive: 'Receive', power: 'Power', quick: 'Quick', block: 'Block'};
   const lineup = T => NR.map(p => (T.slots[p] || {}).id || 0).join() + '|' + ((T.libero || {}).id || 0);
-  const pots = q => q.pot && (q.pot.set4 || q.pot.set2 || Object.values(q.pot.buff || {}).some(v => +v) || (q.pot.slots || []).some(Boolean)) ? q.pot : null;
   // Fingerabdruck von Name und ganzem Team. Passt er noch zum Reiter, hat dort niemand gearbeitet
   const flat = v => Array.isArray(v) ? '[' + v.map(flat) + ']' : v && typeof v === 'object' ? '{' + Object.keys(v).filter(k => v[k] != null && k !== 'uid' && k !== 'fresh').sort().map(k => k + ':' + flat(v[k])) + '}' : JSON.stringify(v);
   const print = t => { const s = t.name + flat(t.team); let a = 5381, b = 52711; for (let i = 0; i < s.length; i++) { const c = s.charCodeAt(i); a = Math.imul(a, 33) ^ c; b = Math.imul(b, 31) + c | 0; } return (a >>> 0).toString(36) + (b >>> 0).toString(36); };
@@ -120,10 +123,9 @@
     A.setMode('cc'); A.switchProfile(prof); if (A.VER().v !== reg) A.setVer(reg, A.VER().us);
     // Ein Vergleich braucht für beide denselben Boss: in Global den dieser Woche, in JP (Reihenfolge nicht bekannt) den, gegen den die erste Karte am besten ist
     const spec = !duel ? '' : reg === 'gl' ? A.ccWeekBoss().spec : h.sp, mine = S.profiles.mine.roster || {};
-    // Eigene Werte gehen vor. Noch keine eingetragen (Level 80, alle Skills voll, keine Memory, keine Potentials, so legt „Meine Karten“ sie an): gemessene Ausrüstung
-    const bare = r => { const d = A.PL(r.id).skill || {}; return !r.memory && !pots(r) && (+r.lv || 80) === 80 && ['S1', 'S2', 'S3', 'S4'].every(k => (+(r.skill || {})[k] || 0) === (+d[k] || 0)); };
+    // Eigene Werte gehen vor. Noch keine eingetragen (so legt „Meine Karten“ sie an): gemessene Ausrüstung
     let std = 0;   // Karten ohne eigene Werte
-    const own = q => { const r = q && !duel && mine[q.id]; if (!r || bare(r)) { if (q) std++; return q; } const pl = A.clone(r); delete pl.fresh; A.fixRes(pl); return pl; };
+    const own = q => { const r = q && !duel && mine[q.id]; if (!r || A.cardBare(r)) { if (q) std++; return q; } const pl = A.clone(r); delete pl.fresh; A.fixRes(pl); return pl; };
     const build = t => {
       let T = A.ptTeam(t.from === 'jp' ? 'jp' : reg, +t.pt, spec || t.sp); const seen = plain(A, t.team, id => A.ch(+id) ? A.PL(+id) : null);
       if (!T || (!duel && lineup(T) !== lineup(seen))) T = seen;   // andere Aufstellung als auf der Seite davor: dann gilt die Seite
@@ -190,6 +192,12 @@
     el.parentNode.insertBefore(d, el);
   }
 
+  // Karten ohne Eintrag kommen mit Standardwerten in den Kader von „Mein Account“
+  function inRoster(A, ids) {
+    const {S} = A, mine = S.profiles.mine; mine.roster = mine.roster || {};
+    for (const id of ids) if (!mine.roster[id]) { const pl = A.PL(id); A.fixRes(pl); mine.roster[id] = pl; }
+    if (S.prof === 'mine') S.roster = mine.roster;
+  }
   function takeOwn() {
     const p = get('hfh:own:push'), o = get('hfh:own'); if (!p || !o || !Array.isArray(o.chars)) return false;
     const done = +get('hfh:own:done') || 0; if ((+p.t || 0) <= done) return false;
@@ -201,18 +209,30 @@
     mine.own = Object.assign({chars: [], mems: {}}, mine.own || {});
     // taken off on "Meine Karten": he no longer counts for the collection bonds, also when he is set up (own.off, 23.12.2026)
     mine.own.off = [...new Set([...(mine.own.off || []), ...mine.own.chars])].filter(id => !ids.includes(+id));
-    mine.own.chars = ids.slice();
-    mine.roster = mine.roster || {};
-    let add = 0; for (const id of ids) if (!mine.roster[id]) { const pl = A.PL(id); A.fixRes(pl); mine.roster[id] = pl; add++; }
-    if (S.prof === 'mine') S.roster = mine.roster;
+    mine.own.chars = ids.slice(); inRoster(A, ids);
     try { localStorage.setItem('hfh:own:done', JSON.stringify(+p.t)); } catch (e) {}
     A.save(); A.renderAll();
     A.toast(de() ? `${ids.length} eigene Karten übernommen` : `${ids.length} own cards taken over`, de() ? 'Profil „Mein Account“' : 'Profile "My account"');
     return true;
   }
 
-  function check() { try { takeOwn(); } catch (e) { console.warn('scantake own', e); } try { takeTeam(); } catch (e) { console.warn('scantake team', e); } }
-  addEventListener('storage', e => { if ((e.key === TEAM && e.storageArea === sessionStorage) || e.key === 'hfh:own:push') setTimeout(check, 50); });
+  // Sofort ein Team aus den eigenen Karten suchen: {t, reg, own: [Karten, die der Hub kennt]}. Wie bei einem Team wartet es, bis der Rahmen zu sehen ist und nichts mehr rechnet
+  const QUICK = 'hfh:quick'; let asked = 0;
+  function takeQuick() {
+    const q = get(QUICK, sessionStorage); if (!q || asked === q.t) return false;
+    if (Date.now() - (+q.t || 0) > 15 * 60 * 1000) { sessionStorage.removeItem(QUICK); return false; }
+    const A = api(); if (!A) return false; if (!document.documentElement.getClientRects().length) return again(150); if (!A.settled()) return again(500);
+    if (HFH.soonOff) HFH.soonOff();
+    A.setMode('cc'); A.switchProfile('mine'); const reg = q.reg === 'jp' ? 'jp' : 'gl'; if (A.VER().v !== reg) A.setVer(reg, A.VER().us);
+    // nur dazu, nichts weg: Wer sein Konto eingelesen hat, behält es. Wieder eingetragen heißt auch: zählt wieder für die Sammlungs-Bonds (own.off)
+    const mine = A.S.profiles.mine, own = mine.own = Object.assign({chars: [], mems: {}}, mine.own || {}), ids = (Array.isArray(q.own) ? q.own : []).map(Number).filter(id => A.ch(id)), neu = ids.filter(id => !own.chars.includes(id));
+    if (neu.length) { own.chars = own.chars.concat(neu); own.off = (own.off || []).filter(id => !neu.includes(+id)); inRoster(A, neu); A.save(); }
+    asked = q.t; A.setNav('lineup'); A.bestDlg({start: true});   // das Fenster lädt vielleicht noch und nimmt den Merker selbst weg: solange er da ist, warten Rundgang und Neuigkeiten
+    return true;
+  }
+
+  function check() { try { takeOwn(); } catch (e) { console.warn('scantake own', e); } try { takeTeam() || takeQuick(); } catch (e) { console.warn('scantake team', e); } }
+  addEventListener('storage', e => { if (((e.key === TEAM || e.key === QUICK) && e.storageArea === sessionStorage) || e.key === 'hfh:own:push') setTimeout(check, 50); });
   addEventListener('focus', check);
   // nach dem Start der Seite (Profil geladen)
   let n = 0; const t = setInterval(() => { if (api() || ++n > 60) { clearInterval(t); check(); } }, 250);

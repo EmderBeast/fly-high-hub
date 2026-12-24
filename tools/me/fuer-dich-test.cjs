@@ -4,7 +4,9 @@
    - Japan-Banner laufen nach japanischer Zeit (12:00 in Tokio = 03:00 UTC), egal in welcher Zeitzone der Spieler sitzt; vorher standen sie 9 Stunden zu spät
    - „Diese Karte bringt dir am meisten": die Bank des Teams steht dabei, nicht nur die sechs Starter
    - „Im CC-Simulator öffnen": das Team kommt so an, wie es gemessen wurde (Potentials, Memory, Coach, Wechsel) und wird gleich gespielt
-   - ein Team zu öffnen, dessen Karten man nicht hat, trägt sie nirgends als vorhanden ein, obwohl es in „Mein Account" steht */
+   - ein Team zu öffnen, dessen Karten man nicht hat, trägt sie nirgends als vorhanden ein, obwohl es in „Mein Account" steht
+   - geht noch kein gemessenes Team auf, führt der große Knopf zu einem Team aus den eigenen Karten: der CC-Simulator sucht sofort los, mit den Karten aus
+     „Meine Karten" und aus „Mein Account", ohne N und R als markiert einzutragen. Bei den nächsten Teams steht auch, wer für die Wechsel fehlt */
 'use strict';
 const { chromium } = require('playwright'), http = require('http'), fs = require('fs'), path = require('path');
 const ROOT = path.resolve(process.argv[2] || path.join(__dirname, '..', '..'));
@@ -54,6 +56,19 @@ global.window = {}; eval(fs.readFileSync(path.join(ROOT, 'me', 'data.js'), 'utf8
   const nach = await f2.evaluate(() => { const m = (JSON.parse(localStorage.getItem('hfh-cc-sim-v1:profiles') || '{}') || {}).mine || {}; return { own: JSON.parse(localStorage.getItem('hfh:own')).chars, konto: ((m.own || {}).chars || []).concat(Object.keys(m.roster || {}).map(Number)), text: document.querySelector('#nrChk').closest('.row').innerText }; });
   ok(nach.own.join() === vor.own.join() && !nach.konto.includes(miss) && nach.text === vor.text, `danach gilt ${D.cards[miss][0]} weiter als fehlend, die Zahl der Karten bleibt (${nach.text.replace(/\s+/g, ' ').slice(0, 90)})`);
   ok(!err.length, 'keine JavaScript-Fehler ' + err.join(' | '));
+
+  // Ein neuer Spieler: 22 Karten, kein gemessenes Team geht auf. Eine 23. Karte steht nur in „Mein Account" des Simulators
+  { const neu = [5903, 2705, 1105, 1507, 1204, 1110, 1216, 1112, 1533, 1246, 1234, 1309, 1304, 1207, 1512, 1341, 1302, 1135, 2203, 3202, 1106, 2702], nurCC = 1101, prof = { mine: { roster: { [nurCC]: { id: nurCC, lv: 80 } }, teams: [], own: { chars: [nurCC], mems: {} } } };
+    const { c, p, err } = await open({ hash: 'me/for-you', ls: { 'hfh:own': { v: 1, t: 1, chars: neu }, 'hfh-cc-sim-v1:profiles': prof } }), f = await frame(p, /\/me\//); await f.waitForSelector('#pg-for-you .team');
+    const nah = await f.$$eval('#pg-for-you .box > .box .warn', l => l.map(x => x.textContent)), knopf = f.locator('#pg-for-you [data-quick]');
+    ok(await knopf.count() === 1 && await knopf.evaluate(b => b.classList.contains('pri') && !!b.closest('.hi')), 'ohne ein ganzes Bestteam steht ein großer Knopf da, der eins sucht');
+    const soll = D.cc.gl.map(x => [...new Set(x[6])].filter(id => id && !x[5].includes(id) && !neu.includes(id) && id !== nurCC && !/^(N|R)$/.test(D.cards[id][1])).map(id => D.cards[id][0]));
+    ok(nah.length && nah.some(x => /for the subs: /.test(x)) && nah.every(x => !/undefined|null/.test(x)) && nah.filter(x => /for the subs: /.test(x)).every(x => soll.some(l => l.length && l.every(n => x.includes(n)))), 'bei den nächsten Teams steht auch, wer für die Wechsel fehlt: ' + nah.join(' | '));
+    await knopf.click(); const cc = await frame(p, /\/cc\//); ok(await cc.waitForFunction(() => document.querySelector('#qtDlg .progress'), null, { timeout: 40000 }).then(() => 1, () => 0) && await p.evaluate(() => location.hash === '#cc/lineup'), 'er führt in den CC-Simulator, und dort läuft die Suche schon');
+    const own = await cc.evaluate(() => HFH.ccApi().S.profiles.mine.own.chars.slice().sort((x, y) => x - y)); ok(own.join() === neu.concat(nurCC).sort((x, y) => x - y).join(), `mit den ${own.length} eigenen Karten, N und R stehen nicht als markiert da`); if (err.length) ok(false, 'JavaScript-Fehler ' + err); await c.close(); }
+  // Geht ein gemessenes Team auf, ist das die Antwort. Der Knopf bleibt, aber klein darunter
+  { const { c, f } = await (async () => { const o = await open({ hash: 'me/for-you', ls: { 'hfh:own': { v: 1, t: 1, chars: [...new Set(R[5].concat(R[6], R[7], R[10] || []))].filter(Boolean) } } }); return { c: o.c, f: await frame(o.p, /\/me\//) }; })(); await f.waitForSelector('#pg-for-you .team');
+    ok(await f.locator('#pg-for-you [data-cc=best]').count() === 1 && await f.locator('#pg-for-you [data-quick]').count() === 1 && !(await f.locator('#pg-for-you [data-quick].pri').count()), 'mit einem ganzen Bestteam steht das vorn, die Suche ist der kleine Knopf darunter'); await c.close(); }
 
   await b.close(); server.close(); console.log(bad ? `${bad} Fehler` : 'Alles ok'); process.exit(bad ? 1 : 0);
 })().catch(e => { console.error('ABBRUCH', e); process.exit(1); });

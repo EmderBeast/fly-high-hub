@@ -20,9 +20,11 @@
     goCC: 'Check and improve in the CC simulator', optRun: 'Start the simulation and the improvement search right away', optOwn: 'Add these cards to "My cards"', again: 'Another picture',
     ccNote: 'The team arrives in the simulator as a new team tab. Cards you already set up there (levels, memory, potentials) are used; all others start at level 80 with the standard skills.',
     howT: 'How it works', how1: 'The scanner looks for the 3 + 4 cards of the lineup (top: positions 1, 6, 5; bottom: libero, 2, 3, 4).', how2: 'Each card is compared with the pictures of every card from the game files, variants like Halloween or Winter Sports included.', how3: 'The CC simulator plays your team 2000 times and tries swaps, libero, positions, memories and potentials. Every suggestion shows how many percent it adds.',
-    accH1: 'My cards', accLead: 'Mark the cards you own in the game. The CC simulator (Team Coach, improvements, characters from your roster) then only uses your cards.',
-    ownOf: 'of 167 cards', accToCC: 'Send to the CC simulator', accFromCC: 'Load from the CC simulator', accScan: 'Add cards from a screenshot', accClear: 'Unselect all', onlyMine: 'only mine', search: 'Search a name …',
-    nextT: 'What you can do with your cards', t1: 'Your best team', t1d: 'Team Coach in the CC simulator: tries every change with your cards.', t2: 'Find improvements', t2d: 'Below the simulation result: which of your cards lifts your team most.', t3: 'Is a banner worth it?', t3d: 'The wiki shows the banners; the list below shows which strong cards you are missing.',
+    accH1: 'My cards', accLead: 'Tap every card you own in the game. The Hub builds your best team from them and tells you which card helps you most.',
+    ownOf: n => `of ${n} cards`, accToCC: 'Send to the CC simulator', accFromCC: 'Load from the CC simulator', accScan: 'Add cards from a screenshot', accClear: 'Unselect all', onlyMine: 'only mine', search: 'Search a name …',
+    nextT: 'What you can do with your cards', t1: 'For you', t1d: 'Which measured teams you can already field and which card helps you most, for Club Contest and Peak.', t2: 'Improve your team', t2d: 'The Team Coach in the CC simulator tries every change with your cards.', t3: 'What to save for?', t3d: 'Which banners are worth it for your cards, with your diamonds and your pity.',
+    accToCCd: 'Only the cards, without looking for a team.', accFast: 'With the app or the HFH Client your whole account comes here by itself.', accFastL: 'How it works', accTeam: 'Find my best team', undo: 'Undo',
+    cardsN: n => n === 1 ? 'card' : 'cards', tapFirst: 'Tap the cards you own', allG: 'all', noneG: 'none', nrOn: n => `N and R: ${n} cards, count as yours for team suggestions`, nrOff: n => `N and R: ${n} cards`, nrChk: 'Count N and R cards as owned', soonG: n => `Not in Global yet: ${n} card${n === 1 ? '' : 's'}`,
     pickT: 'Pick a card', pickEmpty: 'Slot is empty',
     pos: p => p === 'L' ? 'Libero' : 'Pos ' + p, empty: 'empty', unsure: 'unsure', sure: 'sure', change: 'change',
     loadingData: 'Loading card pictures …', reading: 'Reading picture …', scanning: 'Finding cards …', notFound: 'No lineup found. Use a screenshot of the Team Lineup screen (all 7 cards visible).',
@@ -86,6 +88,7 @@
     missCCd: (d) => `CC-Tierlist vom ${d}. Beitrag = so viel schwächer wäre das eigene Bestteam der Karte mit einer N-Karte auf ihrem Platz.`, missPeakd: (d) => `Peak-Tierlist vom ${d}. Punkte = Siegquote über der besten N- oder R-Karte auf demselben Platz.`, contrib: 'Beitrag', atk: 'Angriff', def: 'Abwehr', jpTeams: 'in Japan-Teams gemessen', main: 'Hauptangreifer',
     missNone: 'Die starken hast du alle.', missNew: 'Neu in Global und noch nicht in der Global-Tierlist. Rang und Beitrag stammen aus der Japan-Liste, also nicht mit denen oben vergleichen:', missMore: 'Was deinem eigenen Team am meisten hilft: Für dich › Worauf sparen?',
     ownSaved: n => `${n} Karten gespeichert.`, ccLoaded: n => `${n} Karten aus dem CC-Simulator („Mein Account“) geladen.`, ccNone: 'Der CC-Simulator hat in diesem Browser noch keine Konto-Daten.', toCC: n => `${n} Karten zählen jetzt im CC-Simulator-Profil „Mein Account“ als deine.`,
+    ownOf: n => `von ${n} Karten`, cardsN: n => n === 1 ? 'Karte' : 'Karten', tapFirst: 'Tipp deine Karten an', allG: 'alle', noneG: 'keine', nrOn: n => `N und R: ${n} Karten, zählen für Team-Vorschläge als vorhanden`, nrOff: n => `N und R: ${n} Karten`, nrChk: 'N- und R-Karten zählen als vorhanden', soonG: n => `Noch nicht in Global: ${n} Karte${n === 1 ? '' : 'n'}`,
     bulkAll: 'alle gezeigten wählen', bulkNone: 'alle gezeigten abwählen', noRes: 'Keine Karte gefunden.', scanAdd: n => `${n} Karten aus dem Screenshot hinzugefügt.`, err: 'Etwas ist schiefgelaufen: ', search: 'Name suchen …',
     noCoach: '– kein Coach –', coachFound: 'Im Bild erkannt.', coachUnsure: 'Im Bild erkannt (unsicher, bitte prüfen).', coachNone: 'Im Bild nicht gefunden, hier auswählen.',
     lv: 'Level', rk: 'R', mem: 'Memory', mlv: 'Mem.-Lv', pot: 'Potentials', memNone: '– keine –', potNone: 'keine', potHalf: 'halb (Guide-Sets, +6)', potGuide: 'voll wie im Guide (+12)', potCC: 'wie im CC-Simulator',
@@ -392,8 +395,7 @@
     const est = ids.filter(id => S.vals[id] && S.vals[id].src === 'def').length, bench = r.bench.map(b => b.id).filter(id => id && !Object.values(slots).includes(id) && id !== libero).slice(0, 6);
     try { sessionStorage.setItem('hfh:scan:handoff', JSON.stringify({v: 2, t: Date.now(), name: 'Scan ' + z(d.getHours()) + ':' + z(d.getMinutes()), run: $('#optRun').checked, est, team: {slots, libero, bench, coach: r.coachId || null}, vals})); } catch (e) {}
     if ($('#optOwn').checked) { r.slots.forEach(s => { if (s.id) S.own.add(s.id); }); bench.forEach(id => S.own.add(id)); saveOwn(); }
-    let inHub = false; try { inHub = window.parent !== window && !!window.parent.document.getElementById('main'); } catch (e) {}
-    say(tx('sent')); if (inHub) window.parent.location.hash = '#cc/lineup'; else location.href = '../#cc/lineup';   // im selben Tab: nur er sieht die Übergabe
+    say(tx('sent')); goHub('#cc/lineup');   // im selben Tab: nur er sieht die Übergabe
   });
 
   // ---------------------------------------------------------------- Meine Karten
@@ -405,17 +407,38 @@
     return S.meta.cards.filter(c => (!accRar.size || accRar.has(c.rarity)) && (!sc || c.school === sc) && (!accOnly || S.own.has(c.id)) && (!q || c.name.toLowerCase().includes(q)))
       .sort((a, b) => RARS.indexOf(a.rarity) - RARS.indexOf(b.rarity) || (window.hfhRelIdx ? window.hfhRelIdx(a.id) - window.hfhRelIdx(b.id) : 0) || a.id - b.id);
   }
+  // Nach Seltenheit in Gruppen, am Handy vier Karten je Reihe. Zugeklappt darunter, solange niemand filtert: was es in Global noch nicht gibt (außer für JP-Spieler)
+  // und N und R, denn die zählen für Team-Vorschläge ohnehin als vorhanden (derselbe Haken wie auf „Für dich“)
+  const prefs = () => ls.get('hfhme:prefs', {}) || {}, nrOwn = () => prefs().nr !== false, offen = {};
+  const plan = new Map(((window.HFH_REL || {}).chars || []).map(c => [c.id, c.gl])), kommt = id => plan.has(id) && !(plan.get(id) && plan.get(id) <= new Date().toISOString().slice(0, 16));
+  const accTile = c => { const on = S.own.has(c.id); return `<button type="button" class="card${on ? ' on' : ''}" data-id="${c.id}" aria-pressed="${on}" style="--rc:${RCOL[c.rarity]}" title="${esc(c.name)}"><img src="${imgUrl(c.id)}" alt="" width="117" height="150" loading="lazy"><i>${esc(c.pos)}</i><span><b>${esc(nice(c.name).split(' · ')[0])}</b><small>${esc(variant(c.name) || c.school || '')}</small></span></button>`; };
+  const group = (r, l) => `<section class="cg" data-grp="${r}" style="--rc:${RCOL[r]}"><div class="cg-h"><h2>${r}</h2><span class="small muted" data-grpn></span><button type="button" class="lnk" data-grpall></button></div><div class="cgrid">${l.map(accTile).join('')}</div></section>`;
   function renderAcc() {
     if (!S.meta) return;
-    $('#ownN').textContent = S.own.size;
-    $('#accRar').innerHTML = RARS.map(r => `<button type="button" class="chip${accRar.has(r) ? ' on' : ''}" data-rar="${r}" style="--rc:${RCOL[r]}">${r}</button>`).join('');
+    $('#accRar').innerHTML = RARS.map(r => `<button type="button" class="chip${accRar.has(r) ? ' on' : ''}" data-rar="${r}" aria-pressed="${accRar.has(r)}" style="--rc:${RCOL[r]}">${r}</button>`).join('');
     const sel = $('#accSchool'), cur = sel.value, schools = [...new Set(S.meta.cards.map(c => c.school).filter(Boolean))].sort();
     sel.innerHTML = `<option value="">${lang() === 'de' ? 'alle Schulen' : 'all schools'}</option>` + schools.map(s => `<option${s === cur ? ' selected' : ''}>${esc(s)}</option>`).join('');
-    const list = accList();
-    $('#accBulk').innerHTML = `<button type="button" class="lnk" data-bulk="1">${esc(tx('bulkAll'))}</button> · <button type="button" class="lnk" data-bulk="0">${esc(tx('bulkNone'))}</button>`;
-    $('#accGrid').innerHTML = list.length ? list.map(c => cardTile(c, S.own.has(c.id))).join('') : `<p class="muted">${esc(tx('noRes'))}</p>`;
-    renderMissing();
+    const list = accList(), filter = !!(accRar.size || cur || accOnly || $('#accQ').value.trim()), jp = filter || prefs().reg === 'jp' || S.meta.cards.some(c => kommt(c.id) && S.own.has(c.id)) ? [] : list.filter(c => kommt(c.id));
+    const nr = filter ? [] : list.filter(c => c.rarity === 'N' || c.rarity === 'R'), haupt = list.filter(c => !jp.includes(c) && !nr.includes(c)), groups = l => RARS.map(r => [r, l.filter(c => c.rarity === r)]).filter(x => x[1].length).map(x => group(...x)).join('');
+    const mehr = (k, l, t, vor = '') => l.length ? `<details class="cg-more" data-mehr="${k}"${offen[k] ? ' open' : ''}><summary>${esc(t)}</summary>${vor}${groups(l)}</details>` : '', nrText = () => tx(nrOwn() ? 'nrOn' : 'nrOff')(nr.length);
+    // „alle gezeigten“ nur, wenn etwas gefiltert ist: sonst stände da ein Tipp, der alle Karten abwählt
+    $('#accBulk').hidden = !filter || !list.length; $('#accBulk').innerHTML = `<button type="button" class="lnk" data-bulk="1">${esc(tx('bulkAll'))}</button> · <button type="button" class="lnk" data-bulk="0">${esc(tx('bulkNone'))}</button>`;
+    $('#accGrid').innerHTML = list.length ? groups(haupt) + mehr('jp', jp, tx('soonG')(jp.length)) + mehr('nr', nr, nrText(), `<p><label class="opt"><input type="checkbox" id="accNr"${nrOwn() ? ' checked' : ''}> ${esc(tx('nrChk'))}</label></p>`) : `<p class="muted">${esc(tx('noRes'))}</p>`;
+    $$('#accGrid details').forEach(d => d.addEventListener('toggle', () => { offen[d.dataset.mehr] = d.open; }));
+    const h = $('#accNr'); if (h) h.addEventListener('change', () => { ls.set('hfhme:prefs', Object.assign(prefs(), {nr: h.checked})); h.closest('details').querySelector('summary').textContent = nrText(); });
+    accCount(); renderMissing();
   }
+  // Zahlen und Häkchen nach jedem Antippen, ohne die Bilder neu zu zeichnen
+  function accCount() {
+    $$('#accGrid [data-id]').forEach(b => { const on = S.own.has(+b.dataset.id); b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); });
+    $$('#accGrid .cg').forEach(g => { const l = [...g.querySelectorAll('[data-id]')], n = l.filter(b => S.own.has(+b.dataset.id)).length, all = n === l.length; g.querySelector('[data-grpn]').textContent = `${n} / ${l.length}`;
+      const b = g.querySelector('[data-grpall]'); b.textContent = tx(all ? 'noneG' : 'allG'); b.setAttribute('aria-label', `${g.dataset.grp}: ${tx(all ? 'noneG' : 'allG')}`); });
+    const n = S.own.size; $('#ownN').textContent = n; $('#ownOf').textContent = tx('ownOf')(S.meta.cards.length); $('#accN').textContent = n || ''; $('#accNt').textContent = n ? tx('cardsN')(n) : tx('tapFirst');
+    $('#accTeam').disabled = !n; $('#accUndo').hidden = !undo;
+  }
+  // Viele Karten auf einmal: Ein falscher Tipp darf die Liste nicht kosten, darum geht es bis zum nächsten Antippen zurück
+  let undo = null;
+  const many = f => { undo = new Set(S.own); f(); if (undo.size === S.own.size && [...undo].every(id => S.own.has(id))) undo = null; saveOwn(); accCount(); renderMissing(); };
   // Beide Tierlisten kommen aus me/data.js, das bei jedem neuen Stand von selbst neu gebaut wird (tools/me/build.cjs). Bis 24.12.2026 lag hier eine eigene Kopie vom 11.11.
   const loadTiers = () => S.tiers || (S.tiers = new Promise(res => { const s = document.createElement('script'); s.src = '../me/data.js'; s.onload = () => res(window.HFHME || null); s.onerror = () => { S.tiers = null; res(null); }; document.head.append(s); }));
   // Je Modus die acht stärksten Karten, die es schon gibt und die nicht in „Meine Karten“ stehen. CC: nach Rang, darin nach Beitrag, aber nur mit Beitrag: Sugawara (After-School) hat Rang S,
@@ -445,27 +468,34 @@
     box.hidden = false;
     $('#missJP').addEventListener('change', e => { missJP = e.target.checked; renderMissing(); });
   }
-  $('#accGrid').addEventListener('click', e => { const b = e.target.closest('[data-id]'); if (!b) return; const id = +b.dataset.id; if (S.own.has(id)) S.own.delete(id); else S.own.add(id); saveOwn(); b.classList.toggle('on', S.own.has(id)); $('#ownN').textContent = S.own.size; renderMissing(); });
+  $('#accGrid').addEventListener('click', e => {
+    const g = e.target.closest('[data-grpall]'), b = e.target.closest('[data-id]');
+    if (g) { const ids = [...g.closest('.cg').querySelectorAll('[data-id]')].map(x => +x.dataset.id), all = ids.every(id => S.own.has(id)); many(() => ids.forEach(id => all ? S.own.delete(id) : S.own.add(id))); return; }
+    if (!b) return; const id = +b.dataset.id; if (S.own.has(id)) S.own.delete(id); else S.own.add(id); undo = null; saveOwn(); accCount(); renderMissing(); });
+  $('#accUndo').addEventListener('click', () => { if (!undo) return; S.own = undo; undo = null; saveOwn(); renderAcc(); $('#accTeam').focus({preventScroll: true}); });
   $('#accRar').addEventListener('click', e => { const b = e.target.closest('[data-rar]'); if (!b) return; const r = b.dataset.rar; if (accRar.has(r)) accRar.delete(r); else accRar.add(r); renderAcc(); });
   $('#accSchool').addEventListener('change', renderAcc);
   $('#accQ').addEventListener('input', renderAcc);
   $('#accOnly').addEventListener('change', e => { accOnly = e.target.checked; renderAcc(); });
-  $('#accBulk').addEventListener('click', e => { const b = e.target.closest('[data-bulk]'); if (!b) return; accList().forEach(c => { if (b.dataset.bulk === '1') S.own.add(c.id); else S.own.delete(c.id); }); saveOwn(); renderAcc(); });
-  $('#accClear').addEventListener('click', () => { S.own.clear(); saveOwn(); renderAcc(); });
+  $('#accBulk').addEventListener('click', e => { const b = e.target.closest('[data-bulk]'); if (!b) return; const l = accList(); many(() => l.forEach(c => { if (b.dataset.bulk === '1') S.own.add(c.id); else S.own.delete(c.id); })); if (accOnly) renderAcc(); });
+  $('#accClear').addEventListener('click', () => { many(() => S.own.clear()); if (accOnly) renderAcc(); });
   $('#accScan').addEventListener('click', () => { file.dataset.purpose = 'acc'; file.click(); });
   // Konto aus dem CC-Simulator lesen ("Mein Account": own.chars + Kader)
   $('#accFromCC').addEventListener('click', () => {
     const pr = ls.get('hfh-cc-sim-v1:profiles', null), m = pr && pr.mine;
     const ids = new Set([...((m && m.own && m.own.chars) || []), ...Object.keys((m && m.roster) || {})].map(Number).filter(id => S.byId[id]));
     if (!ids.size) { say(tx('ccNone'), true, $('#accMsg')); return; }
-    ids.forEach(id => S.own.add(id)); saveOwn(); renderAcc(); say(tx('ccLoaded')(ids.size), false, $('#accMsg'));
+    many(() => ids.forEach(id => S.own.add(id))); renderAcc(); say(tx('ccLoaded')(ids.size), false, $('#accMsg'));
   });
+  const inHub = () => { try { return window.parent !== window && !!window.parent.document.getElementById('main'); } catch (e) { return false; } }, goHub = h => { if (inHub()) window.parent.location.hash = h; else location.href = '../' + h; };
+  const push = () => { saveOwn(); ls.set('hfh:own:push', {t: Date.now()}); };
   $('#accToCC').addEventListener('click', () => {
-    saveOwn(); ls.set('hfh:own:push', {t: Date.now()});
-    say(tx('toCC')(S.own.size), false, $('#accMsg'));
-    let inHub = false; try { inHub = window.parent !== window && !!window.parent.document.getElementById('main'); } catch (e) {}
-    if (inHub) setTimeout(() => { window.parent.location.hash = '#cc/ai-coach'; }, 600);
+    push(); say(tx('toCC')(S.own.size), false, $('#accMsg'));
+    if (inHub()) setTimeout(() => goHub('#cc/ai-coach'), 600);
   });
+  $$('#accNext [data-push]').forEach(a => a.addEventListener('click', push));   // der Team Coach rechnet dort mit genau diesen Karten
+  // Der CC-Simulator sucht sofort los (cc/scantake.js): erst die Karten übernehmen, dann das Team
+  $('#accTeam').addEventListener('click', () => { push(); try { sessionStorage.setItem('hfh:quick', JSON.stringify({t: Date.now(), reg: prefs().reg === 'jp' ? 'jp' : 'gl', own: [...S.own]})); } catch (e) {} goHub('#cc/lineup'); });
 
   // ---------------------------------------------------------------- Start
   applyLang();

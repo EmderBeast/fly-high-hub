@@ -10365,7 +10365,7 @@ HFH.POT_GUIDE = {date: '18.12.2026', ver: '4.63.308', tieN: 0, groups: {"Power":
 // off() if the note was closed or, with 'still' and 'soft' (it works without them too, the note goes away by itself), if a download failed
 // ('still': also if there is no answer for 20 seconds). HFH.need.close(own): the note over the page that was opened with this last argument is not
 // wanted any more, it goes away without again() and off(). HFH.lazy(key, low, true) starts a hanging download anew.
-HFH.lazy = (function () { const files = {POT_WHY: 'data/potguide_why.2bd3780fff.js', CHANGELOG: 'data/changelog.e4861d77a5.js', P3D: 'data/play3d.bee74717c6.js', SOON_X: 'data/soon_extra.0eddfca6a9.js', X_UI: 'data/ui.574381d3f7.js', X_CSS: 'data/style.f0513df5f3.css', X_PLAY: 'data/play.b0da8ebec0.js', X_WHY: 'data/why.a1e623277a.js', X_TIER: 'data/tierlisten.346029de55.js', X_GUIDE: 'data/guide.277c057663.js', X_FIT: 'data/fit.f1c3b50652.js', X_READ: 'data/potread.6d2740ffba.js', X_SOON: 'data/soon.801cbf92cc.js'}, jobs = {};
+HFH.lazy = (function () { const files = {POT_WHY: 'data/potguide_why.2bd3780fff.js', CHANGELOG: 'data/changelog.e4861d77a5.js', P3D: 'data/play3d.bee74717c6.js', SOON_X: 'data/soon_extra.0eddfca6a9.js', X_UI: 'data/ui.208b12a55d.js', X_CSS: 'data/style.f0513df5f3.css', X_PLAY: 'data/play.b0da8ebec0.js', X_WHY: 'data/why.a1e623277a.js', X_TIER: 'data/tierlisten.346029de55.js', X_GUIDE: 'data/guide.277c057663.js', X_FIT: 'data/fit.f1c3b50652.js', X_READ: 'data/potread.6d2740ffba.js', X_SOON: 'data/soon.801cbf92cc.js'}, jobs = {};
   // the file is not there (404): for about a minute after an update the servers answer from the old and the new version in turn, so ask twice more.
   // Still not there: since this page was opened a newer one went online, with new file names (e.old: load the page again)
   const get = (k, o, more = 2) => fetch(files[k], o).then(r => { if (r.ok) return r.text(); const e = new Error('load ' + k); e.old = r.status === 404;
@@ -12273,7 +12273,7 @@ const TEILE = {openWhy: ['X_UI', 'X_CSS', 'X_SOON', 'X_WHY'],
   myWhyOpen: ['X_UI', 'X_CSS', 'X_SOON', 'X_WHY'],
   fitOpen: ['X_UI', 'X_CSS', 'X_FIT', 'X_WHY'],
   whyToggle: ['X_UI', 'X_CSS'],
-  bestDlg: ['X_UI', 'X_CSS'],
+  bestDlg: ['X_UI', 'X_CSS', 'X_TIER'],
   openCoach: ['X_UI', 'X_CSS'],
   renderCoach: ['X_UI', 'X_CSS'],
   openModal: ['X_UI', 'X_CSS', 'X_READ'],
@@ -12286,7 +12286,7 @@ const TEILE = {openWhy: ['X_UI', 'X_CSS', 'X_SOON', 'X_WHY'],
   renderQs: ['X_UI', 'X_CSS'],
   aiStart: ['X_UI', 'X_CSS'],
   inv: ['X_UI', 'X_CSS', 'X_READ'],
-  coach: ['X_UI', 'X_CSS', 'X_READ'],
+  coach: ['X_UI', 'X_CSS', 'X_READ', 'X_TIER'],
   pots: ['X_UI', 'X_CSS', 'X_GUIDE'],
   rcalc: ['X_UI', 'X_CSS'],
   tier: ['X_UI', 'X_CSS', 'X_TIER'],
@@ -12520,6 +12520,8 @@ const aiFix = (U, base) => { migrateTeam(U); fixMems(U); memUnique(U, base); };
 
 // ---------------------------------------------------------------- team presets
 const PL = (id, mem, pot, extra) => Object.assign({id, lv: 80, R: 4, skill: {S1: 3, S2: 3, S3: 3, S4: 5}, memory: mem ? {id: mem, lv: 5} : null, pot: pot ? JSON.parse(JSON.stringify(POT[pot].pot)) : null}, extra || {});
+// a card nobody has set up yet: as PL makes it, level 80 with every skill, no memory, no potentials ("My cards" puts them into the roster like that)
+const cardBare = r => { const d = PL(r.id).skill, q = r.pot || {}; return !(r.memory && r.memory.id) && (+r.lv || 80) === 80 && !(q.set4 || q.set2 || Object.values(q.buff || {}).some(v => +v) || (q.slots || []).some(Boolean)) && ['S1', 'S2', 'S3', 'S4'].every(k => (+(r.skill || {})[k] || 0) === (+d[k] || 0)); };
 const PRESETS = {
   empty: {name: 'Leeres Team', team: () => ({slots: {1: null, 2: null, 3: null, 4: null, 5: null, 6: null}, libero: null, bench: [null, null, null, null, null, null], liberoFor: 'off', setterSlot: 'auto', attackPolicy: 'smart', priority: [], opening: [], subs: [], coach: {id: null, target: 'random'}, bondStar: 5, specialty: 'auto'})}
 };
@@ -12705,9 +12707,9 @@ if (!S.profiles || !S.profiles.mine) {
   if (!Array.isArray(teams) || !teams.length) teams = [{name: S.teamName, team: S.team}, ...S.saved.filter(t => t.name !== S.teamName).map(t => ({name: t.name, team: t.team}))].slice(0, TEAM_MAX);
   S.profiles = {mine: {teams, cur: Math.min(Math.max(0, +store.get('cur', 0) || 0), teams.length - 1), cheer: S.cheer, coll: S.coll, coachCfg: S.coachCfg}};
 }
-if (!S.profiles.lab) { const m = S.profiles.mine; S.profiles.lab = {teams: [{name: 'Test 1', team: clone(m.teams[m.cur || 0].team)}], cur: 0, roster: clone(m.roster || rosterFrom(m.teams.filter(t => !t.fixed), 0)), cheer: clone(m.cheer), coll: clone(m.coll), bstar: clone(m.bstar || {}), coachCfg: clone(m.coachCfg || {})}; }
+if (!S.profiles.lab) { const m = S.profiles.mine; S.profiles.lab = {teams: [{name: 'Test 1', team: clone(m.teams[m.cur || 0].team)}], cur: 0, roster: clone(m.roster || rosterFrom(m.teams.filter(t => !t.fixed), 0)), cheer: clone(m.cheer || null), coll: clone(m.coll || {}), bstar: clone(m.bstar || {}), coachCfg: clone(m.coachCfg || {})}; }
 ensureFixed(S.profiles.lab);
-if (!S.profiles.best) { const l = S.profiles.lab; S.profiles.best = {teams: [], cur: 0, roster: {}, cheer: clone(l.cheer), coll: {def: 5, lv: {}}, bstar: {}, coachCfg: {}}; }
+if (!S.profiles.best) { const l = S.profiles.lab; S.profiles.best = {teams: [], cur: 0, roster: {}, cheer: clone(l.cheer || null), coll: {def: 5, lv: {}}, bstar: {}, coachCfg: {}}; }
 ensureBest(S.profiles.best);
 // 4.63.93: "Beste Teams" always gets every cheer at maximum (before, it copied the test lab's cheers once, often none at all)
 S.profiles.best.cheer = HFH.cheerMax();
@@ -12843,15 +12845,18 @@ document.addEventListener('keydown', e => {
   if (to) { e.preventDefault(); to.focus(); }
 }, true);
 
+// true when nothing calculates any more; the search for improvements (a hand-over starts it by itself) is told to stop
+const settled = () => { if (IMP.run) IMP.run.stop = true; return !(foreign || S.running || AI.run || aiAll || IMP.run); };
 HFH.ccApi = () => ({S, PL, emptyTeam, migrateTeam, origTeam, hasCards, normalTeams, isStale, fixMems, fixRes, save, renderAll, runSim, impStart, switchTeam, toast, clone, ch, syncRoster, TEAM_MAX, guidePresets, potCalc, potSlotsFromPreset, accountImport, scanImport, switchProfile, oppForTab, switchLock, locked: () => !!(foreign || aiAll || AI.run), saveProfiles, D: () => D, rcRes: () => rcRes, rcPieces: aiPiecesRC, aiPotOf, simTeam, simTeamOf, aiOwnMems, memCopies, aiBuilds, aiPieceVal,
   // cc/konten.js (game accounts, captures, the game's lineups as tabs) and cc/comtake.js (community: help requests and suggestions)
   loadProfile: () => { loadProfile(); oppForTab(); }, newPlayer, prepProfile, newAccountProfile, switchAccount, saveAccounts, accCur, accName, renderCourt, isFixedTab, teamMembers, applyRoster, linkCoach, setNav, store,
   // hub/shell.js: "CC meta" (#cc/meta) opens the profile "Best teams" on the tab against this week's opponent (17.12.2026)
   ccWeekBoss,
+  // cc/scantake.js: a team from your cards right away (bestDlg), and which cards nobody has set up (24.12.2026)
+  bestDlg, cardBare,
   // cc/scantake.js: a measured team (HFH.PTEAM) with its gear, on its region and opponent, for "For you" and "Compare two cards" (23.12.2026)
   ptTeam, setVer, setMode, setOpp, deleteTeam, VER: () => VER,
-  // true when nothing calculates any more; the search for improvements (a hand-over starts it by itself) is told to stop
-  settled: () => { if (IMP.run) IMP.run.stop = true; return !(foreign || S.running || AI.run || aiAll || IMP.run); }});
+  settled});
 // after every change: the active team's characters go into the roster, and from there into the other teams of the profile
 function syncRoster() {
   // a character joins the roster with the first change you make for him ("fresh" = untouched defaults)
@@ -13105,7 +13110,7 @@ function teamTabsHtml() {
   const add = S.prof !== 'best' ? `<button type="button" class="tt add${normalTeams() < TEAM_MAX ? '' : ' full'}" id="ttAdd" aria-label="Neues Team" title="Neues Team">+</button>` : '';
   // 17.11.2026 (the user: "einen Knopf, wo dann die bestmöglichen Teams in My Account berechnet werden mit den Sachen aus dem Inventar"):
   // starts the Team Coach's "All 4 specialties" (one tab each for Receive, Power, Quick and Block, built from the inventory)
-  const best = S.prof === 'mine' ? `<button type="button" class="tt calc" id="ttBest" data-ttbest data-noi18n ${aiAll || AI.run || S.running ? 'disabled' : ''} title="${HFH.LANG === 'de' ? 'Baut mit deinem Inventar das beste Team gegen jede Gegner-Specialty (je ein Tab), mit Potentials und Memories' : 'Builds the best team against each opponent specialty from your inventory (one tab each), with potentials and memories'}">${aiAll ? (HFH.LANG === 'de' ? `Berechne … ${aiAll.i}/${aiAll.n || 4}` : `Computing … ${aiAll.i}/${aiAll.n || 4}`) : (HFH.LANG === 'de' ? '★ Beste Teams aus meinem Inventar' : '★ Best teams from my inventory')}</button>` : '';
+  const best = S.prof === 'mine' ? `<button type="button" class="tt calc" id="ttBest" data-ttbest data-noi18n ${aiAll || AI.run || S.running ? 'disabled' : ''} title="${HFH.LANG === 'de' ? 'Baut aus deinem Inventar in Sekunden das beste Team, oder gründlich eins gegen jede Gegner-Specialty (je ein Tab), mit Potentials und Memories' : 'Builds the best team from your inventory in seconds, or thoroughly one against each opponent specialty (one tab each), with potentials and memories'}">${aiAll ? (HFH.LANG === 'de' ? `Berechne … ${aiAll.i}/${aiAll.n || 4}` : `Computing … ${aiAll.i}/${aiAll.n || 4}`) : (HFH.LANG === 'de' ? '★ Beste Teams aus meinem Inventar' : '★ Best teams from my inventory')}</button>` : '';
   const pf = (k, icon, name, sub) => `<button type="button" class="pf pf-${k} ${S.prof === k ? 'on' : ''}${k === 'lab' ? advCls(S.prof === 'lab') : ''}" data-prof="${k}" aria-pressed="${S.prof === k}">${icon}<span><b>${name}</b><small>${sub}</small></span>${k === 'best' ? '' : `<i>${Object.keys(S.profiles[k].roster).length}</i>`}</button>`;
   return `<div class="profbar" role="group" aria-label="Profil"><div class="pf-wrap">${pf('mine', PF_ICON.mine, accCur().name ? `<span data-noi18n>${esc(accCur().name)}</span>` : 'Mein Account', S.accounts.list.length > 1 ? `Account ${S.accounts.list.indexOf(accCur()) + 1} ${HFH.LANG === 'de' ? 'von' : HFH.LANG === 'fr' ? 'sur' : HFH.LANG === 'es' || HFH.LANG === 'pt' ? 'de' : 'of'} ${S.accounts.list.length}` : 'Charaktere wie im Spiel')}<button type="button" class="pf-acc" id="accBtn" aria-haspopup="menu" aria-expanded="${accOpen}" aria-label="Accounts" title="Accounts wechseln, umbenennen, anlegen"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button>${accMenuHtml()}</div>${pf('lab', PF_ICON.lab, 'Testlabor', 'frei ausprobieren')}${pf('best', PF_ICON.best, 'Beste Teams', `<span data-noi18n>${VER.v === 'jp' ? 'JP' : 'Global'} · v7</span>`)}</div>
   <nav class="teamtabs" aria-label="Teams">${tabs}${add}${best}</nav>${best ? `<div class="tt-calc-m">${best.replace('id="ttBest"', 'data-ttbest')}</div>` : ''}${S.prof === 'best' && !SOONV ? bestPotBarHtml() : ''}${guestBarHtml()}`;
@@ -15415,7 +15420,8 @@ function spEngineSrc() {
 // stutter): as a standard only about a quarter of the processor's threads play matches (half the cores of a processor with two
 // threads per core), at least 2 and at most 4 workers. "Volle Geschwindigkeit" (store 'spFull') feeds every worker as before.
 const spFull = () => !!store.get('spFull', false);
-const spUse = () => { const n = SPOOL.ws.length; return spFull() ? n : Math.min(n, Math.max(2, Math.min(4, Math.floor((navigator.hardwareConcurrency || 2) / 4)))); };
+// The quick search (SPOOL.fast, qtDlg) takes half the threads for its few seconds.
+const spUse = () => { const n = SPOOL.ws.length, k = navigator.hardwareConcurrency || 2; return spFull() ? n : Math.min(n, SPOOL.fast ? Math.max(2, Math.ceil(k / 2)) : Math.max(2, Math.min(4, Math.floor(k / 4)))); };
 function spStart() {
   if (SPOOL.state === 'on') return Promise.resolve(SPOOL.ws.length);
   if (SPOOL.state === 'off') return Promise.resolve(0);
@@ -15584,18 +15590,21 @@ const INV = {tab: ['chars', 'mems', 'pot'].includes(store.get('invTab', 'pot')) 
 //~X_UI.88
 let aiAll = null; AI.allLog = store.get('aiAllLog', null);
 //~X_UI.89
+// is the window there, or on its way (cc/scantake.js)? Then the tour and the news of a first visit wait for the next one
+const qtOpen = () => { try { return !!($('#qtDlg') || sessionStorage.getItem('hfh:quick')); } catch (e) { return false; } };
+//~X_UI.90
 let aiAutoRes = null;
 // the same content gives the same text: order of the fields and empty ones do not count (opening a tab drops "memory: null")
 const aiPlain = x => !x || typeof x !== 'object' ? x : Array.isArray(x) ? x.map(aiPlain) : Object.fromEntries(Object.keys(x).filter(k => x[k] != null).sort().map(k => [k, aiPlain(x[k])]));
 const aiSame = (a, b) => JSON.stringify(aiPlain(a)) === JSON.stringify(aiPlain(b));
-//~X_UI.90
+//~X_UI.91
 // the analysis area again (when the wizard shows it); the focus moves only if it was inside the wizard
 function aiEvalDraw(focusSel) {
   if (S.tab !== 'coach' || AI.step !== AI_N - 1) return;
   const a = $('#ai'), had = a && document.activeElement && a.contains(document.activeElement);
   aiRedraw(had ? focusSel : null);
 }
-//~X_UI.91
+//~X_UI.92
 
 // One Simulate button (05.11.2026): the one under the court ("Simulieren" next to "Match starten"). Until then the
 // header had a second one. The number of simulations stands right next to it (06.11.2026, before in the header); the header
@@ -16021,7 +16030,7 @@ const tutSeen = () => store.get('tutSeen', {}) || {};
 // the first visit of a page opens its tour by itself (not in automated browsers, the tests)
 function tutAuto(tab) {
   if (store.get('tutOff', false) || navigator.webdriver || !TUT_TOURS[tab] || tutSeen()[tab] || TUT) return;
-  setTimeout(() => { if (!S.modal && S.tab === tab && !TUT_SEEN_NOW.has(tab) && tutDa(tab)) tutOpen(tab); }, 450);
+  setTimeout(() => { if (!S.modal && !qtOpen() && S.tab === tab && !TUT_SEEN_NOW.has(tab)) tutOpen(tab); }, 450);
 }
 const TUT_SEEN_NOW = new Set();
 let TUT = null;
@@ -16166,7 +16175,7 @@ setTimeout(() => { if (!S.result) { const keep = S.runs; S.runs = Math.min(+S.ru
 // the tour at the start, unless switched off with its box (and not in automated browsers, so the tests see the page)
 tutAuto(S.tab);
 // what is new since the last visit (after the tour check, so a first visit gets the tour and no popup)
-setTimeout(() => { if (!TUT && !S.modal && !document.getElementById('play')) newsPopup(); }, 600);
+setTimeout(() => { if (!TUT && !S.modal && !qtOpen() && !document.getElementById('play')) newsPopup(); }, 600);
 })();
 
 //~X_SOON.1 soon_data.js to soon.js: see data/soon.*.js
@@ -16365,6 +16374,13 @@ label.field.rng > span > .qh-btn { margin-right: auto; }
 .bt-sum { margin-right: auto; font-weight: 700; color: #fbe7a8; }
 @media (max-width: 520px) { .bt-specs { grid-template-columns: 1fr; } }
 .bt-sp > span:last-child { display: flex; flex-direction: column; }
+.bt-quick { margin-right: auto; }
+.qt-dlg .iv-db p { margin: 0; line-height: 1.45; }
+.qt-dlg .iv-dh h3 { margin: 0; flex: 1; min-width: 0; font: 700 17px/1.25 var(--f-display); color: #fff; outline: none; }
+.qt-res b { font: 700 24px/1.2 var(--f-display); color: #fbe7a8; }
+.qt-nr { display: flex; align-items: center; gap: 8px; min-height: 40px; cursor: pointer; }
+.qt-box { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; padding: 10px 12px; border-radius: 10px; background: rgba(242, 201, 76, .10); border: 1px solid rgba(242, 201, 76, .45); }
+.qt-box p { margin: 0; flex: 1 1 200px; line-height: 1.4; }
 .bt-sp .svs, .bt-sp .svs span { flex-direction: row; }
 .mw-sk { margin: 4px 0 0; padding-left: 16px; font-size: 12px; }
 .mw-sk li { margin: 1px 0; }
@@ -16417,5 +16433,5 @@ label.field.rng > span > .qh-btn { margin-right: auto; }
 #play.flat #plExit { background: url(img/m2d/btn_stop.webp) center / 100% no-repeat; border-radius: 50%; }
 #play.flat.m3d .m2-pts { display: none; }
 </style>
-<script src="../peak/memwhy.js"></script><script src="../peak/teamwhy.js"></script><script src="teamshot.js?v=4"></script><script src="duell.js?v=1" defer></script><script src="scantake.js?v=5" defer></script><script src="konten.js?v=10" defer></script><script src="../com/lib.js?v=2" defer></script><script src="comtake.js?v=3" defer></script><script src="kontotake.js?v=11" defer></script><script src="sharetake.js?v=4" defer></script><script src="potplan.js?v=2" defer></script><script src="teamgear.js?v=3" defer></script><link rel="stylesheet" href="teamgear.css?v=2">
+<script src="../peak/memwhy.js"></script><script src="../peak/teamwhy.js"></script><script src="teamshot.js?v=4"></script><script src="duell.js?v=1" defer></script><script src="scantake.js?v=6" defer></script><script src="konten.js?v=10" defer></script><script src="../com/lib.js?v=2" defer></script><script src="comtake.js?v=3" defer></script><script src="kontotake.js?v=11" defer></script><script src="sharetake.js?v=4" defer></script><script src="potplan.js?v=2" defer></script><script src="teamgear.js?v=3" defer></script><link rel="stylesheet" href="teamgear.css?v=2">
 </body></html>
