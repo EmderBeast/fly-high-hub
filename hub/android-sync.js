@@ -164,7 +164,8 @@
       }
       return '<div class="pnext has"><b>' + tr("Dein Spielkonto aus der App", "Your game account from the app") + '</b><span role="status">' + note + '</span><span class="pbtns">' + buttons + '</span></div>';
     }
-    ready.then(() => {
+    // What an earlier page left. account.js calls it again when the Hub's accounts did not answer at first and do now.
+    function again() {
       noted();
       if (!item) return;
       // A failed session lookup is not evidence that the account changed.
@@ -172,7 +173,8 @@
       if (id() && setting() === "off" || item.owner && item.owner !== id()) return reset();
       if (item.owner && enabled()) send();
       else ask();
-    });
+    }
+    ready.then(again);
     window.addEventListener("storage", e => {
       unwritten.delete(e.key);
       if (e.key === key() && !enabled()) { reset(); render(); }
@@ -183,6 +185,6 @@
       if (!data || !id()) return null;
       return data.region + ":" + (data.game_uid || slot());
     }
-    return {offer, html, action, reset: leave, profileKey};
+    return {offer, html, action, reset: leave, profileKey, again};
   };
 })();

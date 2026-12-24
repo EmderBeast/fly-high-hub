@@ -775,7 +775,9 @@ window.HFH_JPCHG.params = {
     de: ["Fly High Hub App für Android", "Für alle ohne PC: Anzeige im Spiel (Peak-Gewinnchance, CC-Punkte, Ukai-Buff, Specialty-Symbole), Match-Verlauf, Erinnerungen und dein Konto im Hub.", "Herunterladen", "Einrichtung & Hilfe"],
     en: ["Fly High Hub app for Android", "For everyone without a PC: overlay in the game (Peak win chance, CC score, Ukai buff, specialty icons), match history, reminders and your account in the Hub.", "Download", "Setup & help"] };
   let appMeta = null;
+  const inApp = /FlyHighHubApp\//.test(navigator.userAgent);   // die Android-App zeigt diese Seite selbst: dort nicht noch einmal zum Herunterladen
   function homeApp() {
+    if (inApp) return "";
     const [ti, d, b, m] = APP_TXT[L()] || APP_TXT.en;
     return dlCard("📱", ti, d, "data-apmeta", appMeta || "APK · Android 5+", `<a class="h-btn" href="/app/Fly-High-Hub.apk" download="Fly-High-Hub.apk">⬇ ${esc(b)}</a>`, "/scan/", m);
   }
@@ -830,7 +832,7 @@ window.HFH_JPCHG.params = {
     const x = hx(), he = heroChar(now, fp), [hn, hv0] = nameParts(he.c);
     const wide = matchMedia("(min-width: 1700px)").matches;   // großer Bildschirm: Neuigkeiten neben Video und Downloads statt ganz unten
     root.innerHTML = `<div class="wk-hero"><div class="wk-hero-t"><div class="eyebrow">HAIKYU!! FLY HIGH</div><h1>${t.welcome}</h1><p><span>${t.intro}</span> <b>${hm().intro2}</b></p>
-        <div class="h-btns"><a class="h-btn main l" href="/#me/for-you" target="_top">${x.go}</a><a class="h-btn pc" href="/client/download/" target="_top">🖥️ ${x.cl}</a>${/Android/i.test(navigator.userAgent) ? `<a class="h-btn ph" href="/#scan/app" target="_top">📱 App</a>` : ""}</div></div>
+        <div class="h-btns"><a class="h-btn main l" href="/#me/for-you" target="_top">${x.go}</a><a class="h-btn pc" href="/client/download/" target="_top">🖥️ ${x.cl}</a>${/Android/i.test(navigator.userAgent) && !inApp ? `<a class="h-btn ph" href="/#scan/app" target="_top">📱 App</a>` : ""}</div></div>
         <a class="wk-hero-c" href="#player-${he.c.id}" title="${esc(cName(he.c))}"><span class="wk-hero-n"><small>${he.e ? x.ban : t.featured}</small><b>${esc(hn)}</b>${hv0 ? `<i>${esc(hv0)}</i>` : ""}${he.e ? `<em>${hm().ends} <b data-cd="${he.e}">${fmtCd(he.e - now)}</b></em>` : ""}</span><img class="wk-hero-img" src="${img.half(he.c.id)}" alt="" fetchpriority="high"></a></div>
       ${homeTools(u0, now)}
       <div class="wk-week">${homeCC(now)}${homeLive(now)}</div>
