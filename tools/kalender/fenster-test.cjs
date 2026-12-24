@@ -128,8 +128,7 @@ const tastatur = async b => {
 const handy = async b => {
   const t = K.TX.en, teilen = () => { window.__geteilt = []; window.__kopiert = []; if (navigator.clipboard) navigator.clipboard.writeText = async x => { window.__kopiert.push(x); };   // die Zwischenablage teilen sich alle Fenster des Tests
     navigator.share = async d => { window.__geteilt.push(d.url); if (window.__nein) throw Object.assign(new Error("x"), { name: "AbortError" }); }; };
-  let { p, c } = await start(b, "android", HANDY, "/index.html#wiki/events", "en", teilen); await knopf(p).waitFor(); ok(await bis(p, async () => (await knopf(p).boundingBox()).height) >= 39.5, "Handy: der Knopf auf der Seite ist mindestens 40 px hoch");   // die Seite zeichnet sich beim Laden noch einmal: dann ist der Knopf kurz weg und hat keine Maße
-  await knopf(p).tap(); await box(p).waitFor({ state: "visible" });
+  let { p, c } = await start(b, "android", HANDY, "/index.html#wiki/events", "en", teilen); const hoch = await bis(p, async () => (await knopf(p).boundingBox()).height); ok(hoch >= 39.5, "Handy: der Knopf auf der Seite ist mindestens 40 px hoch"); await knopf(p).tap(); await box(p).waitFor({ state: "visible" });
   ok((await box(p).innerText()).includes(t.pc("Google Calendar")) && await haupt(p).innerText() === t.send, "Android mit Google: sagt, dass es einmal den PC braucht, und bietet „Send link“"); await haupt(p).tap();
   ok(await bis(p, () => p.evaluate(() => window.__geteilt.join())) === KURZ.gl, "der Link geht ins Teilen-Menü"); await p.evaluate(() => { window.__nein = 1; }); await haupt(p).tap(); await bis(p, () => p.evaluate(() => window.__geteilt.length === 2)); await p.waitForTimeout(200);
   ok(await p.evaluate(() => window.__geteilt.length === 2 && !window.__kopiert.length) && await haupt(p).innerText() === t.send, "Teilen abgebrochen: es passiert nichts weiter");
