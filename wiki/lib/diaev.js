@@ -153,19 +153,19 @@
     return r;
   }
   /* 23.12.2026: Eingaben für den gemeinsamen Rechenkern (lib/diacore.js) aus dem Zustand des Rechners. Tickets der Standard-Zeilen kommen
-     über den Namen aus dem Kern (SOURCES), Beträge und Takt aus der Tabelle des Nutzers. have = Tickets, pity vom Pull-Planer. */
+     über den Namen aus dem Kern (SOURCES), Beträge und Takt aus der Tabelle des Nutzers. pity vom Pull-Planer. */
   // Tickets, die bis zu einem Tag dazukommen (Events und regelmäßige Quellen zusammen)
   const TL = { de: ["dazu bis dahin:", "SP-Tickets", "UR-Tickets", "Memory-Tickets"], en: ["plus until then:", "SP tickets", "UR tickets", "Memory tickets"], es: ["además hasta entonces:", "tickets SP", "tickets UR", "tickets de memoria"], fr: ["en plus d'ici là :", "tickets SP", "tickets UR", "tickets mémoire"], pt: ["mais até lá:", "tickets SP", "tickets UR", "tickets de memória"] };
   function tixLine(sp, ur, mem) { const w = TL[L()]; return w[0] + " " + [[sp, w[1]], [ur, w[2]], [mem, w[3]]].filter((y) => y[0]).map((y) => `<b>${nf().format(y[0])}</b> ${y[1]}`).join(", "); }
   let PL = null; // {sig, plan}
-  function inp(have, pity) {
+  function inp(pity) {
     const C = root.HFHDiaCore, D = root.HFHDia, S = D && D.state && D.state(), c = cfg(); if (!C || !S) return null;
     const N = (v) => { v = Number(v); return v === v ? Math.min(1e9, Math.max(0, v)) : 0; }, start = C.dn(S.startDate || isoOf(new Date())), sources = D.sources ? D.sources() : [];
     const W = root.HFHW, on = c.on !== false && W && W.evList;
     const ps = JSON.stringify([c.pred, c.reg, c.rank, c.off, start]);
     if (on && (!PL || PL.sig !== ps)) PL = { sig: ps, plan: C.plan(events(c), start, { rank: c.rank, off: c.off, pred: !!c.pred }) };
     const plan = on ? PL.plan : null;
-    return { start, done: !!S.todayDone, have: Object.assign({ dia: N(S.cur), sp: 0, ur: 0, mem: 0 }, have || {}), sources, plan, pity: pity || {} };
+    const q = S.tix || {}; return { start, done: !!S.todayDone, have: { dia: N(S.cur), sp: N(q.sp), ur: N(q.ur), mem: N(q.mem) }, sources, plan, pity: pity || {} };
   }
   function render() {
     const box = document.getElementById("evPanel"); if (!box) return;

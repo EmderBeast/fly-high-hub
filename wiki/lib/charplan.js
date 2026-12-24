@@ -40,9 +40,7 @@
   const face = (id, ur, cls) => `<span class="pp-face ${ur ? "pp-ur" : "pp-sp"}${cls ? " " + cls : ""}"><img src="img/head/${id}.webp" alt="" loading="lazy"></span>`;
   const tag = (r) => `<span class="h-tag ${r.toLowerCase()}">${r}</span>`, GOAL = { mean: "avg", p90: "p90", cap: "sure" };
   const S = () => window.HFHDia.state();
-  function cp() { const s = S(); if (!s.cp || typeof s.cp !== "object") s.cp = {}; const c = s.cp; if (!GOAL[c.goal]) c.goal = "p90"; c.n = Math.min(5, Math.max(1, Math.floor(+c.n) || 1));
-    // "Tickets schon da" stand früher hier, jetzt zählt das Feld im Pull-Planer
-    if (+c.tix > 0) { const P = HP.state(); if (!(+P.tix > 0)) P.tix = Math.floor(+c.tix); c.tix = 0; } return c; }
+  function cp() { const s = S(); if (!s.cp || typeof s.cp !== "object") s.cp = {}; const c = s.cp; if (!GOAL[c.goal]) c.goal = "p90"; c.n = Math.min(5, Math.max(1, Math.floor(+c.n) || 1)); return c; }
   const NOW = () => C.gameDay(Date.now(), "gl");
   function data() {
     const now = NOW(), bs = C.banners(R(), null, now), own = {}, pick = {};

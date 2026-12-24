@@ -2,7 +2,7 @@
    23.12.2026 (Emder: "so wie im Client", "auch für Memories"): neu auf dem gemeinsamen Rechenkern lib/diacore.js. Je Banner eine Karte mit Bild und
    einem Feld für die Zahl der Züge. Es wird nicht mehr gewürfelt, der Kern rechnet genau: zuerst Tickets der Banner-Art, dann Diamanten,
    die am letzten Tag des Banners da sind. Banner kommen aus HFH_REL (SP, UR, Auswahl) und HFH_MEMB (Memory, wenn die Datei da ist).
-   Gespeichert in hfh-pullplan-v1: want {Banner-Schlüssel des Kerns: Züge}, sel {Auswahl-Banner: Karte}, Tickets und Pity je Art, old = Plan der alten Fassung.
+   Gespeichert in hfh-pullplan-v1: want {Banner-Schlüssel des Kerns: Züge}, sel {Auswahl-Banner: Karte}, Pity je Art, old = Plan der alten Fassung (Tickets: siehe rechner.js).
    23.12.2026: Eine weitere Kopie (oder Milch) hebt einen Skill um eine Stufe, erst zwei sind eine Resonanz-Stufe (cop). */
 (function () {
   "use strict";
@@ -89,7 +89,7 @@
       lad: "Todos os níveis de recompensa por tipo de banner", ladZ: "Giro", rules: "Regras e chances", none2: "Nenhum banner ativo ou futuro nos dados.",
       note: "Regras dos arquivos do jogo: SP e UR: 1 giro = 1 ticket ou 150 diamantes, 0,1 % por giro, +0,32 % por giro a partir do 91, o 140 garantido. Memória: 1 giro = 1 ticket de memória ou 100 diamantes, 0,2 % por giro, +2,8 % por giro a partir do 81, o 100 garantido. O pity continua entre banners do mesmo tipo e recomeça após cada acerto. A cópia grátis não o zera. Tickets só valem em banners do seu tipo. O que termina primeiro é pago primeiro. Salvo só neste navegador." } };
   const ICON = { sp: "img/ev/it/icon_item_318.webp", ur: "img/ev/it/icon_item_23.webp", mem: "img/ev/it/icon_wupin_zhuiyizhaomuquan.webp", cv: "img/ev/it/icon_item_39.webp" }, EMO = { copy: "🎁", vb: "🍌", mb: "🧠", pb: "⬆️", ssr: "📦" };
-  const ITEMS = ["t", "copy", "mem", "ssr", "cv", "vb", "mb", "pb"], KN = { sp: "SP", ur: "UR", mem: "MEM" }, TKEY = { sp: "tix", ur: "tixU", mem: "tixM" }, PKEY = { sp: "pity", ur: "pityU", mem: "pityM" };
+  const ITEMS = ["t", "copy", "mem", "ssr", "cv", "vb", "mb", "pb"], KN = { sp: "SP", ur: "UR", mem: "MEM" }, TKEY = { sp: "tix", ur: "tixU", mem: "tixM" }, TK = { tix: "sp", tixU: "ur", tixM: "mem" }, PKEY = { sp: "pity", ur: "pityU", mem: "pityM" };
   const L = () => { const l = (document.documentElement.lang || "en").slice(0, 2); return T[l] ? l : "en"; }, t = () => T[L()];
   const esc = (x) => String(x == null ? "" : x).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
   const num = (v, d) => new Intl.NumberFormat(L(), { maximumFractionDigits: d || 0 }).format(v);
@@ -123,13 +123,10 @@
     P.want = neu; P.v = 2; if (P.pred === undefined) P.pred = 1; save();
   }
   migrate();
-  // Tickets, Pity und Gutscheine aus dem Spiel (App "Fly High Hub" / PC-Mitschnitt, cc/kontotake.js -> "hfh:konto:res")
+  // Pity und Gutscheine aus dem Spiel (App "Fly High Hub" / PC-Mitschnitt, cc/kontotake.js -> "hfh:konto:res"). Diamanten und Tickets nimmt lib/rechner.js
   function kontoRes() {
     let k = null; try { k = JSON.parse(localStorage.getItem("hfh:konto:res")); } catch (e) {}
-    if (!k || !k.res) return false; const r = k.res, N = (x) => typeof x === "number";
-    // Memory-Tickets kennt die alte Fassung nicht: einmal nachholen, auch wenn der Stand schon übernommen ist
-    if (!(+k.t > (+P.kontoT || 0))) { if (P.tixM === undefined && N(r.memoryTickets)) { P.tixM = r.memoryTickets; save(); return true; } return false; }
-    if (N(r.spTickets)) P.tix = r.spTickets; if (N(r.ultraTickets)) P.tixU = r.ultraTickets; if (N(r.memoryTickets)) P.tixM = r.memoryTickets;
+    if (!k || !k.res || !(+k.t > (+P.kontoT || 0))) return false; const r = k.res, N = (x) => typeof x === "number";
     if (N(r.pity)) P.pity = Math.min(r.pity, 139); if (N(r.ultraPity)) P.pityU = Math.min(r.ultraPity, 139); if (N(r.memoryPity)) P.pityM = Math.min(r.memoryPity, 99);
     if (N(r.coffeeVouchers)) P.vc = r.coffeeVouchers; if (N(r.bananaVouchers)) P.vb = r.bananaVouchers;
     P.kontoT = +k.t; save(); return true;
@@ -138,13 +135,11 @@
   addEventListener("storage", (e) => { if (e.key === "hfh:konto:res" && kontoRes()) try { render(); } catch (err) {} });
 
   // ---------------------------------------------------------------- Eingaben für den Kern
-  const EV = () => window.HFHDiaEv, have = () => ({ sp: clamp(P.tix, 0, 99999), ur: clamp(P.tixU, 0, 99999), mem: clamp(P.tixM, 0, 99999) });
+  // Die Tickets stehen beim Diamanten-Stand (lib/rechner.js, HFHDia.tix), denn beides gilt für denselben Tag
+  const EV = () => window.HFHDiaEv, have = () => { const D = window.HFHDia, q = D && D.tix ? D.tix() : {}; return { sp: clamp(q.sp, 0, 99999), ur: clamp(q.ur, 0, 99999), mem: clamp(q.mem, 0, 99999) }; };
   const pity = () => ({ sp: clamp(P.pity, 0, 139), ur: clamp(P.pityU, 0, 139), mem: clamp(P.pityM, 0, 99) });
   function input() {
-    const E = EV(), D = window.HFHDia, q = D && D.takeTix ? D.takeTix() : null;
-    // Der Rechner schiebt „Dein Stand“ beim Öffnen auf heute (rollForward). Die Tickets aus denselben Tagen kommen hier dazu
-    if (q) { const h = have(); P.tix = clamp(h.sp + q.sp, 0, 99999); P.tixU = clamp(h.ur + q.ur, 0, 99999); P.tixM = clamp(h.mem + q.mem, 0, 99999); save(); }
-    let i = E && E.inp ? E.inp(have(), pity()) : null;
+    const E = EV(), D = window.HFHDia; let i = E && E.inp ? E.inp(pity()) : null;
     if (!i) { const s = localDay(); let d = 0; try { d = D && D.balanceOn ? D.balanceOn(C.iso(s)) : 0; } catch (e) {} i = { start: s, done: false, have: Object.assign({ dia: d }, have()), sources: [], plan: null, pity: pity() }; }
     return i;
   }
@@ -291,13 +286,13 @@
   document.addEventListener("input", (e) => {
     const el = e.target; if (!el.closest || !el.closest("#ppPanel, #ppTiles")) return;
     if (el.hasAttribute("data-ppn")) { setWant(el.closest("[data-k]").dataset.k, el.value); later(120); return; }
-    const k = el.dataset.pp; if (!k) return; const max = { pity: 139, pityU: 139, pityM: 99, res: 1e9 }[k] || 99999;
-    P[k] = clamp(el.value, 0, max); save(); later(200);
+    const k = el.dataset.pp; if (!k) return; const max = { pity: 139, pityU: 139, pityM: 99, res: 1e9 }[k] || 99999, v = clamp(el.value, 0, max);
+    if (TK[k]) window.HFHDia.tix(TK[k], v); else { P[k] = v; save(); } later(200);
   });
   document.addEventListener("change", (e) => {
     const el = e.target; if (!el.closest || !el.closest("#ppPanel, #ppTiles")) return;
     if (el.hasAttribute("data-ppn")) { const v = clamp(el.value, 0, C.PULL_MAX); el.value = v || ""; }
-    else if (el.dataset.pp) el.value = P[el.dataset.pp];
+    else if (el.dataset.pp) el.value = TK[el.dataset.pp] ? have()[TK[el.dataset.pp]] : P[el.dataset.pp];
     else if (el.hasAttribute("data-pppred")) { const c = EV() && EV().cfg(); if (c) { c.pred = el.checked; P.pred = 2; save(); if (EV().reset) EV().reset(); window.HFHDia.update(); } render(); const n = document.querySelector("[data-pppred]"); if (n) n.focus({ preventScroll: true }); }
   });
   document.addEventListener("click", (e) => {
