@@ -21,12 +21,16 @@
 
   // Neue Reiter ins offene Profil. Feste Reiter („Beste Teams“, „Bestes JP-Team“) zählen auch im Simulator nicht mit. Reicht der Platz nicht,
   // kommen die leeren Reiter dran. Ein fertiges Team wird nie überschrieben, dann bleibt alles, wie es war
-  function place(A, list) {
+  // Reiter aus dem Hub, an denen niemand etwas geändert hat: gleiche werden wieder benutzt, alte machen Platz, wenn es eng wird. Ein umgebauter ist ein eigener,
+  // und eins, das jemand aus den eigenen Karten gesucht hat (kept), räumt niemand weg
+  function room(A, list) {
     const {S} = A, free = () => A.TEAM_MAX - A.normalTeams(), leer = t => !A.isFixedTab(t) && !A.teamMembers(t.team).length, idle = t => t.hub && t.hub === print(t), same = (t, n) => idle(t) && t.hub === n.hub;
-    A.save();
-    // Reiter aus dem Hub, an denen niemand etwas geändert hat: gleiche werden wieder benutzt, alte machen Platz, wenn es eng wird. Ein umgebauter ist ein eigener
-    S.teams.forEach(t => { if (t.hub && !idle(t)) delete t.hub; });
-    const add = list.filter(n => !S.teams.some(t => same(t, n))), old = t => idle(t) && !list.some(n => same(t, n)), have = free() + S.teams.filter(t => old(t) || leer(t)).length;
+    const add = list.filter(n => !S.teams.some(t => same(t, n))), old = t => idle(t) && !t.kept && !list.some(n => same(t, n));
+    return {free, leer, idle, same, old, add, have: free() + S.teams.filter(t => old(t) || leer(t)).length};
+  }
+  function place(A, list) {
+    const {S} = A; A.save();
+    const {free, leer, idle, same, old, add, have} = room(A, list); S.teams.forEach(t => { if (t.hub && !idle(t)) delete t.hub; });
     if (add.length > have) {
       A.toast(de() ? 'Zu wenig freie Team-Reiter' : 'Not enough free team tabs', de() ? `Gebraucht: ${add.length}, frei: ${Math.max(0, have)}. Lösch einen Reiter und tippe dann noch einmal auf den Knopf.`
         : `Needed: ${add.length}, free: ${Math.max(0, have)}. Delete a tab, then press the button again.`);
@@ -37,8 +41,13 @@
     return list.map(n => S.teams.findIndex(t => t === n || same(t, n)));
   }
   const go = (A, i) => { if (i === A.S.cur) { A.oppForTab(); A.save(); A.renderAll(); } else A.switchTeam(i); };
-  // Ein Team, das die Seite selbst gefunden hat (schnelle Suche in ui.js), als Reiter öffnen. false: kein Platz, dann steht dazu schon ein Hinweis da
-  if (window.HFH) HFH.hubTab = n => { const A = api(); if (!A) return false; n.hub = print(n); const at = place(A, [n]); if (!at) return false; go(A, at[0]); return true; };
+  // Ein Team, das die Seite selbst gefunden hat (schnelle Suche in ui.js), als Reiter öffnen, immer in „Mein Account“ und in der Region der Suche: mk() macht den
+  // Reiter, wenn dort alles steht. false: kein Platz, dann steht dazu schon ein Hinweis da. hubFree sagt es vorher (in einem anderen Profil weiß es das noch nicht)
+  if (window.HFH) {
+    HFH.hubFree = n => { const A = api(); if (!A || A.S.prof !== 'mine') return true; const r = room(A, [Object.assign({hub: print(n)}, n)]); return r.add.length <= r.have; };
+    HFH.hubTab = (mk, reg) => { const A = api(); if (!A) return false; toMine(A, reg); const n = mk(); n.hub = print(n); const at = place(A, [n]); if (!at) return false; go(A, at[0]); return true; };
+  }
+  function toMine(A, reg) { if (HFH.soonOff) HFH.soonOff(); A.setMode('cc'); A.switchProfile('mine'); if (/^(gl|jp)$/.test(reg) && A.VER().v !== reg) A.setVer(reg, A.VER().us); }
 
   // Erst die Simulation, dann die Verbesserungs-Suche (Tausch, Libero, Positionen, Memories, Potentials).
   // turn zählt die Übergaben: Kommt inzwischen ein anderes Team, rechnet und scrollt für dieses hier nichts mehr. hands: zuletzt selbst gescrollt, geklickt oder getippt
@@ -198,12 +207,27 @@
     for (const id of ids) if (!mine.roster[id]) { const pl = A.PL(id); A.fixRes(pl); mine.roster[id] = pl; }
     if (S.prof === 'mine') S.roster = mine.roster;
   }
+  // Karten dazunehmen, ohne eine zu verlieren, die nur der Simulator kennt (Konto-Import, dort markiert). Weg fällt nur, was jemand im Hub selbst abgewählt hat.
+  // Wieder eingetragen heißt auch: zählt wieder für die Sammlungs-Bonds (own.off). Rückgabe: wie viele neu sind und ob sich überhaupt etwas ändert
+  function addOwn(A, ids, off) {
+    const list = l => [...new Set((Array.isArray(l) ? l : []).map(Number))].filter(id => A.ch(id)), {S} = A, mine = S.profiles.mine, da = list(ids), weg = new Set(list(off).filter(id => !da.includes(id)));
+    if (S.prof === 'mine') { A.syncRoster(); A.aiOwn(); }   // aiOwn legt die Liste beim ersten Mal an: aus dem Kader und den eigenen Teams
+    const own = mine.own = Object.assign({mems: {}}, mine.own || {}, {chars: list((mine.own || {}).chars || Object.keys(mine.roster || {}))}), neu = da.filter(id => !own.chars.includes(id)), raus = own.chars.filter(id => weg.has(id));
+    own.off = [...new Set([...list(own.off), ...raus, ...Object.keys(mine.roster || {}).map(Number).filter(id => weg.has(id))])].filter(id => !da.includes(id));
+    own.chars = own.chars.filter(id => !weg.has(id)).concat(neu); inRoster(A, neu); if (neu.length || raus.length) A.save(); return {neu: neu.length, anders: neu.length + raus.length};
+  }
   function takeOwn() {
     const p = get('hfh:own:push'), o = get('hfh:own'); if (!p || !o || !Array.isArray(o.chars)) return false;
     const done = +get('hfh:own:done') || 0; if ((+p.t || 0) <= done) return false;
     const A = api(); if (!A) return false;
     const {S} = A, mine = S.profiles && S.profiles.mine; if (!mine) return false;
     if (HFH.soonOff) HFH.soonOff();   // solange „Bald in Global“ offen ist, wird nichts gespeichert
+    if (p.add) {   // im Vorbeigehen mitgenommen (Kachel „Team verbessern“): nur dazu. Der Knopf „In den CC-Simulator übernehmen“ ersetzt die Liste
+      try { localStorage.setItem('hfh:own:done', JSON.stringify(+p.t)); } catch (e) {}
+      const r = addOwn(A, o.chars, o.off); if (!r.anders) return false; A.renderAll();
+      if (r.neu) A.toast(de() ? `${r.neu} ${r.neu === 1 ? 'Karte' : 'Karten'} dazugenommen` : `${r.neu} ${r.neu === 1 ? 'card' : 'cards'} added`, de() ? 'Profil „Mein Account“' : 'Profile "My account"');
+      return true;
+    }
     if (S.prof === 'mine') A.syncRoster();
     const ids = o.chars.map(Number).filter(id => A.ch(id));
     mine.own = Object.assign({chars: [], mems: {}}, mine.own || {});
@@ -216,17 +240,14 @@
     return true;
   }
 
-  // Sofort ein Team aus den eigenen Karten suchen: {t, reg, own: [Karten, die der Hub kennt]}. Wie bei einem Team wartet es, bis der Rahmen zu sehen ist und nichts mehr rechnet
+  // Sofort ein Team aus den eigenen Karten suchen: {t, own: [Karten, die der Hub kennt], off: [im Hub abgewählt], reg: gl oder jp, ohne Angabe bleibt die Region}.
+  // Wie bei einem Team wartet es, bis der Rahmen zu sehen ist und nichts mehr rechnet
   const QUICK = 'hfh:quick'; let asked = 0;
   function takeQuick() {
     const q = get(QUICK, sessionStorage); if (!q || asked === q.t) return false;
     if (Date.now() - (+q.t || 0) > 15 * 60 * 1000) { sessionStorage.removeItem(QUICK); return false; }
     const A = api(); if (!A) return false; if (!document.documentElement.getClientRects().length) return again(150); if (!A.settled()) return again(500);
-    if (HFH.soonOff) HFH.soonOff();
-    A.setMode('cc'); A.switchProfile('mine'); const reg = q.reg === 'jp' ? 'jp' : 'gl'; if (A.VER().v !== reg) A.setVer(reg, A.VER().us);
-    // nur dazu, nichts weg: Wer sein Konto eingelesen hat, behält es. Wieder eingetragen heißt auch: zählt wieder für die Sammlungs-Bonds (own.off)
-    const mine = A.S.profiles.mine, own = mine.own = Object.assign({chars: [], mems: {}}, mine.own || {}), ids = (Array.isArray(q.own) ? q.own : []).map(Number).filter(id => A.ch(id)), neu = ids.filter(id => !own.chars.includes(id));
-    if (neu.length) { own.chars = own.chars.concat(neu); own.off = (own.off || []).filter(id => !neu.includes(+id)); inRoster(A, neu); A.save(); }
+    toMine(A, q.reg); addOwn(A, q.own, q.off);
     asked = q.t; A.setNav('lineup'); A.bestDlg({start: true});   // das Fenster lädt vielleicht noch und nimmt den Merker selbst weg: solange er da ist, warten Rundgang und Neuigkeiten
     return true;
   }

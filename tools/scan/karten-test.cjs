@@ -7,6 +7,8 @@
    - ein Tipp markiert (auch mit der Tastatur), die Zahlen stimmen, „alle“, „keine“ und „Alle abwählen“ lassen sich zurücknehmen
    - die Leiste mit Zahl und Knopf ist immer zu sehen und liegt frei, auch über dem runden Knopf der Hülle
    - „Bestes Team suchen“ führt in den Simulator, der mit genau diesen Karten sofort sucht
+   - was der Simulator sonst noch kennt, geht dabei nie verloren, steht aber als Zeile da. Abgewählt gilt auf beiden Seiten
+   - ein zweiter Tipp auf „keine“ oder „Alle abwählen“ kostet das Zurück nicht, eine Änderung in einem anderen Fenster schon: sie bekäme sonst den alten Stand
    - nichts läuft über den Rand (320 bis 1280 Pixel), keine Schrift unter 12 Pixel, Deutsch und Englisch ohne Lücke */
 'use strict';
 const { chromium } = require('playwright'), http = require('http'), fs = require('fs'), path = require('path');
@@ -92,6 +94,32 @@ const JP = 6001, JETZT = '2026-12-24T12:00:00Z';   // Kuroo (School Flag): an di
           return { breit: document.documentElement.scrollWidth - innerWidth, klein: [...new Set(klein)], raus: [...new Set(raus)], text: sec.innerText, tipp: Math.min(...[...sec.querySelectorAll('.cg-h button, .acc-bar button, summary')].filter(e => e.getClientRects().length).map(e => e.getBoundingClientRect().height)) }; });
         ok(r.breit <= 0 && !r.raus.length && !r.klein.length && r.tipp >= 36, `${w} × ${h} ${lang}: nichts läuft raus, keine Schrift unter 12 Pixel, Knöpfe mindestens 36 hoch ` + JSON.stringify([r.breit, r.raus, r.klein, r.tipp]));
         ok(await leiste(p) && !/undefined|\{\d\}|=>/.test(r.text) && (lang === 'de' ? /Bestes Team suchen/.test(r.text) && !/Find my best team|Not in Global|Tap every card/.test(r.text) : /Find my best team/.test(r.text) && !/Karten zählen|Noch nicht in Global|Tipp alle/.test(r.text)), `${w} × ${h} ${lang}: Leiste frei, Texte in der richtigen Sprache`); await c.close(); }
+    },
+
+    // 5) Der CC-Simulator kennt schon Karten von einem, hier ist noch keine markiert (so nach dem Einlesen eines Kontos)
+    async () => {
+      const sim = { 'hfh-cc-sim-v1:profiles': { mine: { teams: [], roster: {}, own: { chars: KARTEN, mems: {}, off: [] } } } }, mehr = f => f.evaluate(() => { const e = document.querySelector('#accMore'); return e && !e.hidden ? e.innerText.replace(/\s+/g, ' ').trim() : ''; });
+      { const { c, p, f } = await open({ own: null, ls: sim }); ok(/^The CC simulator knows 22 more cards of yours that are not marked here\. Add them$/.test(await mehr(f)), 'es steht da, wie viele Karten nur der Simulator kennt: ' + await mehr(f));
+        await tun(f, '#accNext [data-push]'); let cc; for (let i = 0; i < 200 && !(cc = p.frames().find(x => /\/cc\//.test(x.url()))); i++) await p.waitForTimeout(50);
+        await cc.waitForFunction(() => { const t = JSON.parse(localStorage.getItem('hfh:own:push') || '{}').t; return t && localStorage.getItem('hfh:own:done') === String(t); }, null, { timeout: 40000 }).catch(() => {}); const da = await cc.evaluate(() => HFH.ccApi().S.profiles.mine.own.chars); ok(sort(da) === sort(KARTEN), `„Team verbessern“ nimmt dem Simulator keine Karte weg (${da.length} von 22)`); await c.close(); }
+      { const { c, p, f } = await open({ own: null, ls: sim }); await tun(f, '#accMore button').catch(() => {}); ok(await an(f) === sort(KARTEN) && !await mehr(f) && await f.isEnabled('#accTeam'), '„Add them“ markiert sie, die Zeile ist weg');
+        // eine davon abwählen: sie gilt ab jetzt auf beiden Seiten als weg und wird nicht wieder angeboten
+        await tun(f, `#accGrid [data-id="${KARTEN[0]}"]`); ok((await f.evaluate(() => JSON.parse(localStorage.getItem('hfh:own')).off || [])).join() === String(KARTEN[0]), 'eine abgewählte Karte ist als abgewählt gespeichert'); await p.reload(); let g; for (let i = 0; i < 200 && !(g = p.frames().find(x => /\/scan\//.test(x.url()))); i++) await p.waitForTimeout(50); await g.waitForSelector('#accGrid [data-id]', { state: 'attached' });
+        ok(!await mehr(g), 'sie wird nicht wieder angeboten'); const m = await g.evaluate(() => { document.querySelector('#accTeam').click(); return JSON.parse(sessionStorage.getItem('hfh:quick')); }); ok(sort(m.own) === sort(KARTEN.slice(1)) && (m.off || []).join() === String(KARTEN[0]) && !('reg' in m), '„Bestes Team suchen“ sagt dem Simulator, was dazukommt und was weg ist, und nennt keine Region, die niemand gewählt hat ' + JSON.stringify([m.own.length, m.off, m.reg])); await c.close(); }
+      { const { c, f } = await open({ ls: { 'hfhme:prefs': { reg: 'jp' } } }); const m = await f.evaluate(() => { document.querySelector('#accTeam').click(); return JSON.parse(sessionStorage.getItem('hfh:quick')); }); ok(m.reg === 'jp', 'eine gewählte Region geht mit'); await c.close(); }
+    },
+
+    // 6) Zweimal getippt, und ein zweites Fenster daneben
+    async () => {
+      const { c, f } = await open(), weg = () => f.evaluate(() => document.querySelector('#accUndo').hidden);
+      await tun(f, '#accClear'); await tun(f, '#accClear'); if (!await weg()) await tun(f, '#accUndo'); ok(sort(await eigene(f)) === sort(KARTEN), `zweimal „Unselect all“: die Liste kommt zurück (${(await eigene(f)).length} von 22)`);
+      await tun(f, '[data-grp=SR] [data-grpall]'); await tun(f, '[data-grp=SR] [data-grpall]'); const zwei = await eigene(f); if (!await weg()) await tun(f, '#accUndo'); ok(zwei.length === 7 && sort(await eigene(f)) === sort(KARTEN), `zweimal „all“ (erst alle, dann keine): auch die kommt zurück (${(await eigene(f)).length} von 22)`);
+      // im zweiten Fenster kommt eine Karte dazu, während hier noch „Undo“ steht
+      await tun(f, '#accClear'); const q = await c.newPage(); await q.goto(BASE + '/404.html'); await q.evaluate(l => { localStorage.setItem('hfh:own', JSON.stringify({ v: 1, t: 9, chars: l })); }, KARTEN.concat(1101)); await f.waitForFunction(() => document.querySelector('#ownN').textContent === '23', null, { timeout: 5000 }).catch(() => {});
+      ok(await zahl(f) === '23/23' && await weg(), 'was ein anderes Fenster speichert, steht sofort hier, und „Undo“ überschreibt es nicht ' + await zahl(f));
+      // „Für dich“ in einem anderen Fenster: der Haken für N und R und die Region
+      const nr = () => f.evaluate(() => [document.querySelector('#accNr').checked, document.querySelector('[data-mehr=nr] summary').textContent, !!document.querySelector('[data-mehr=jp]')]), vor = await nr(); await q.evaluate(() => { localStorage.setItem('hfhme:prefs', JSON.stringify({ reg: 'jp', nr: false })); }); await f.waitForFunction(() => !document.querySelector('#accNr').checked, null, { timeout: 5000 }).catch(() => {});
+      const nach = await nr(); ok(vor[0] === true && vor[2] === true && nach[0] === false && !/count as yours/.test(nach[1]) && nach[2] === false, 'der Haken für N und R und die Region ziehen mit ' + JSON.stringify([vor, nach])); await c.close();
     }
   ];
   await Promise.all(teile.map((t, i) => t().catch(e => ok(false, `Abschnitt ${i + 1} abgebrochen: ${String(e.message).split('\n')[0]}`)))); ok(!fehler.length, 'keine JavaScript-Fehler ' + [...new Set(fehler)].join(' | '));

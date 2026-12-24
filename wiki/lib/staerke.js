@@ -80,8 +80,8 @@ window.HFHStaerke = (() => {
   }
   // Eigene Karten wie auf „Für dich“: „Meine Karten“ und „Mein Account“ im CC-Simulator. n = Kopien, wenn sie bekannt sind (Skill-Summe 4 = eine Kopie)
   function besitz(id) {
-    const m = (lies("hfh-cc-sim-v1:profiles") || {}).mine || {}, k = Object.keys(m.roster || {}).find((q) => +((m.roster[q] || {}).id || q) === id), q = k && m.roster[k], mine = ((lies("hfh:own") || {}).chars || []).map(Number).includes(id);
-    const cc = !!k || ((m.own && m.own.chars) || []).map(Number).includes(id), sk = q && (q.skill || q.skills);
+    const m = (lies("hfh-cc-sim-v1:profiles") || {}).mine || {}, k = Object.keys(m.roster || {}).find((q) => +((m.roster[q] || {}).id || q) === id), q = k && m.roster[k], hub = lies("hfh:own") || {}, hat = (l) => (l || []).map(Number).includes(id), mine = hat(hub.chars), o = m.own || {};
+    const cc = !hat(hub.off) && ((!!k && !hat(o.off)) || hat(o.chars)), sk = q && (q.skill || q.skills);
     let sum = sk ? [1, 2, 3, 4].reduce((a, i) => a + (+sk["S" + i] || 0), 0) : 0; if (sum === 14 && !q.memory && !q.pot && (+q.lv || 80) === 80) sum = 0;   // so steht eine Karte da, deren Stufen niemand eingetragen hat
     // Auf „Welche SP soll ich nehmen?“ angegebene Kopien gelten, solange das Konto nichts Neues meldet (wie stand() in me/pick.js)
     const cop = ((lies("hfhme:prefs") || {}).cop || {})[id]; if (cop && +cop[1] === sum) sum = +cop[0] || 0;
@@ -156,7 +156,7 @@ window.HFHStaerke = (() => {
   function hab(id) {
     let a = lies("hfh:own"); if (!a || typeof a !== "object") a = {};
     const S = new Set((a.chars || []).map(Number)); if (S.has(id)) S.delete(id); else S.add(id);
-    try { localStorage.setItem("hfh:own", JSON.stringify(Object.assign({}, a, { v: 1, t: Date.now(), chars: [...S].sort((x, y) => x - y) }))); } catch (e) {}
+    try { localStorage.setItem("hfh:own", JSON.stringify(Object.assign({}, a, { v: 1, t: Date.now(), chars: [...S].sort((x, y) => x - y), off: [...new Set([...(a.off || []), ...(a.chars || [])].map(Number))].filter((x) => !S.has(x)) }))); } catch (e) {}
   }
   document.addEventListener("click", (e) => {
     const b = e.target.closest && e.target.closest(".wk-st [data-st]"); if (!b || !W) return;

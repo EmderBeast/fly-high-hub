@@ -39,10 +39,10 @@
 
   // ---------------------------------------------------------------- Deine Karten (Meine Karten, CC "Mein Account", Konto-Import)
   function ownedSources() {
-    const src = { mine: new Set(), cc: new Set() };
-    ((ls.get('hfh:own', {}) || {}).chars || []).forEach(id => src.mine.add(+id));
-    const pr = ls.get('hfh-cc-sim-v1:profiles', null), m = pr && pr.mine;
-    if (m) { ((m.own && m.own.chars) || []).forEach(id => src.cc.add(+id)); Object.keys(m.roster || {}).forEach(id => src.cc.add(+id)); }
+    const own = ls.get('hfh:own', {}) || {}, pr = ls.get('hfh-cc-sim-v1:profiles', null), m = (pr && pr.mine) || {}, o = m.own || {}, src = { mine: new Set((own.chars || []).map(Number)), cc: new Set() };
+    // Abgewählt zählt nicht (24.12.2026): im Simulator (own.off), auch wenn die Werte der Karte noch im Kader stehen, und auf „Meine Karten“ (hfh:own.off), auch wenn der Simulator sie noch hat
+    const dort = new Set((o.off || []).map(Number)); src.off = (own.off || []).map(Number).filter(id => !src.mine.has(id));
+    Object.keys(m.roster || {}).forEach(id => { if (!dort.has(+id)) src.cc.add(+id); }); (o.chars || []).forEach(id => src.cc.add(+id)); src.off.forEach(id => src.cc.delete(id));
     return src;
   }
   function owned() {
@@ -85,7 +85,7 @@
   }
   // Sofort ein Team aus den eigenen Karten suchen lassen (24.12.2026): der CC-Simulator übernimmt, cc/scantake.js. N und R zählt er nach demselben Haken dazu
   function toQuick() {
-    const s = ownedSources(); try { sessionStorage.setItem('hfh:quick', JSON.stringify({ t: Date.now(), reg: P.reg, own: [...new Set([...s.mine, ...s.cc])] })); } catch (e) {}
+    const s = ownedSources(); try { sessionStorage.setItem('hfh:quick', JSON.stringify({ t: Date.now(), reg: P.reg, own: [...new Set([...s.mine, ...s.cc])], off: s.off })); } catch (e) {}
     go('#cc/lineup');
   }
   const regSeg = (on = P.reg) => `<span class="seg" role="group" aria-label="Region"><button type="button" data-reg="gl" class="${on === 'gl' ? 'on' : ''}">Global</button><button type="button" data-reg="jp" class="${on === 'jp' ? 'on' : ''}">JP</button></span>`;   // on = gezeigte Region (ein geteilter Vergleich kann von der eigenen abweichen)
@@ -408,7 +408,7 @@
       const jpd = (c && c[2]) || (jpB && jpB[0].slice(0, 10)) || '';
       let gd = '', how = '';
       if (b) { gd = b[0]; how = 'plan'; } else if (D.rel.glPlan && D.rel.glPlan[id]) { gd = D.rel.glPlan[id]; how = 'plan'; } else if (c && c[1]) { gd = c[1]; how = 'plan'; }
-      else if (jpd) { gd = new Date(new Date(jpd).getTime() + lag * 864e5).toISOString().slice(0, 10); how = 'est'; }
+      else if (jpd) { gd = (((D.rel.est || []).find(e => e[0] === id) || [])[1]) || new Date(new Date(jpd).getTime() + lag * 864e5).toISOString().slice(0, 10); how = 'est'; }   // rel.est: dieselbe Schätzung wie überall
       out.push({ x, id, jpd, gd, how });
     });
     return { out: out.sort((a, b) => (a.gd || '9') < (b.gd || '9') ? -1 : (a.gd || '9') > (b.gd || '9') ? 1 : b.x[3] - a.x[3]), lag };
@@ -421,8 +421,8 @@
       <div class="row"><span class="seg"><button type="button" data-jps="date" class="${jpSort === 'date' ? 'on' : ''}">${T('Nach Termin', 'By date')}</button><button type="button" data-jps="tier" class="${jpSort === 'tier' ? 'on' : ''}">${T('Nach Stärke', 'By strength')}</button></span><span class="sp"></span><button type="button" class="btn sm" data-go="#wiki/release-plan">🗓️ ${T('Release-Plan', 'Release plan')}</button></div>`;
     if (!L.length) h += `<div class="empty">${T('Gerade keine JP-only-Karten.', 'No JP-only cards right now.')}</div>`;
     h += '<div class="list" style="margin-top:10px">' + L.map((o, i) => {
-      const x = o.x, c = card(o.id), d = o.gd ? days(o.gd) : null;
-      const when = o.gd ? `<span class="pill ${o.how === 'est' ? 'est' : 'soon'}">${o.how === 'est' ? T('geschätzt', 'estimated') : T('geplant', 'planned')}</span> ${fmtDate(o.gd)}${d != null && d > 0 ? ' · ' + inDays(d) : ''}` : `<span class="muted">${T('unbekannt', 'unknown')}</span>`;
+      const x = o.x, c = card(o.id), d = o.gd ? days(o.gd) : null, von = o.how === 'est' && o.gd ? new Date(new Date(o.gd).getTime() - lag * 864e5).toISOString().slice(0, 10) : o.jpd;
+      const when = o.gd ? `<span class="pill ${o.how === 'est' ? 'est' : 'soon'}">${o.how === 'est' ? T('geschätzt', 'estimated') : T('geplant', 'planned')}</span> ${fmtDate(o.gd)}${d != null && d > 0 ? ' · ' + inDays(d) : ''}${von !== o.jpd ? T(' · ab dem Banner in Japan vom ', ' · from the Japanese banner of ') + fmtDate(von) : ''}` : `<span class="muted">${T('unbekannt', 'unknown')}</span>`;
       return `<details class="box" style="margin:0"><summary style="list-style:none;cursor:pointer"><div class="li r-${esc(c[1])}" style="border:0;padding:0;background:none"><span class="hd"><img src="${head(o.id)}" alt="" loading="lazy"></span>
         <span class="t"><b><span class="tier t-${esc(x[1])}">${esc(x[1])}</span>${esc(c[0])}</b><small>${esc(c[1])} · ${esc(c[2])} · ${esc(c[3])}${o.jpd ? ' · JP ' + fmtDate(o.jpd) : ''}</small><small style="display:block">Global: ${when}</small></span>
         <span class="v">+${pc(x[3])}<small>${T('Beitrag', 'contribution')} · ${T('Team', 'team')} ${pc(x[2])}</small></span></div></summary>
@@ -739,7 +739,8 @@
       if (cur === 'save') renderSave();
     });
   });
-  addEventListener('storage', e => { if (e.key === 'hfh:lang') applyLang(); else if (/^hfh:own$|^hfh-cc-sim-v1:profiles$|^hfh:konto:res$|^hfh-tools-diamanten-v1$|^hfh-pullplan-v1$/.test(e.key || '') && cur && cur !== 'meta' && cur !== 'leaderboard') PAGES[cur](); });
+  // Region und Haken für N und R ändern auch „Meine Karten“ und die Suche im CC-Simulator: Hier gilt immer der letzte Stand
+  addEventListener('storage', e => { if (e.key === 'hfhme:prefs') Object.assign(P, ls.get('hfhme:prefs', {})); if (e.key === 'hfh:lang') applyLang(); else if (/^hfhme:prefs$|^hfh:own$|^hfh-cc-sim-v1:profiles$|^hfh:konto:res$|^hfh-tools-diamanten-v1$|^hfh-pullplan-v1$/.test(e.key || '') && cur && cur !== 'meta' && cur !== 'leaderboard') PAGES[cur](); });
   addEventListener('hashchange', () => { const h = location.hash.slice(1); if (h && h !== cur && PAGES[h]) showPage(h); });
 
   applyLang();

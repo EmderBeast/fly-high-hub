@@ -64,11 +64,15 @@ const server = http.createServer((q, r) => {
     await f.click('[data-st="jp"]'); ok((await gross(f)).join() === soll('jp') && await f.evaluate(() => document.querySelector('[data-st="jp"]').getAttribute('aria-pressed') === 'true' && document.activeElement.dataset.st === 'jp'), `Japan: ${(await gross(f)).join(' / ')}, der Fokus bleibt auf dem Schalter`);
     const own = () => f.evaluate(() => JSON.parse(localStorage.getItem('hfh:own')));
     await f.click('[data-st="hab"]'); let o = await own(); ok(o.chars.join() === [5501, KORAI].join() && o.extra === 'bleibt' && /✓ Hast du/.test(await text(f)), '„Habe ich“ trägt die Karte in „Meine Karten“ ein, andere Einträge bleiben');
-    await f.click('[data-st="hab"]'); o = await own(); ok(o.chars.join() === '5501' && /＋ Habe ich/.test(await text(f)), 'noch einmal: wieder weg');
+    await f.click('[data-st="hab"]'); o = await own(); ok(o.chars.join() === '5501' && /＋ Habe ich/.test(await text(f)), 'noch einmal: wieder weg'); ok((o.off || []).join() === String(KORAI) && o.extra === 'bleibt', 'und als abgewählt gemerkt, damit auch der CC-Simulator sie nicht mehr zählt');
     await f.click('.st-team summary'); const t = await f.evaluate(() => ({ n: document.querySelectorAll('.st-tr a').length, er: document.querySelectorAll('.st-tr .er').length })), r = X.c.jp[KORAI]; ok(t.n === r[9].length + (r[10] ? 1 : 0) + r[11].length && t.er === 1, `„Sein bestes Team“ zeigt ${t.n} Köpfe, er selbst ist markiert`);
     await f.click('[data-st="gl"]'); ok(await f.evaluate(() => document.querySelector('.st-team').open), 'das aufgeklappte Team bleibt beim Umschalten offen');
     const l = await f.evaluate(() => [...document.querySelectorAll('.wk-st .st-l a')].map(a => a.getAttribute('href'))); ok(l.join() === ['pot/perfect', 'cc/resonance', 'pot/perfect-peak', 'peak/resonance'].map(x => `/#${x}/${KORAI}`).join(), `Wege weiter: ${l.join(' ')}`);
     ok(!p.errs.length, `keine Fehler auf der Seite${p.errs.length ? ': ' + p.errs[0] : ''}`); await c.close();
+  }
+  // Abgewählt zählt nicht, auch wenn die Werte der Karte noch im Kader stehen: im Simulator (own.off) oder auf einer Seite des Hubs (hfh:own.off)
+  for (const [was, mine, hub, hat] of [['im Simulator abgewählt', { roster: { [KORAI]: { id: KORAI, lv: 80 } }, own: { chars: [], off: [KORAI] } }, null, false], ['im Hub abgewählt', { roster: { [KORAI]: { id: KORAI, lv: 80 } }, own: { chars: [KORAI] } }, { v: 1, t: 1, chars: [], off: [KORAI] }, false], ['nur im Simulator markiert', { roster: {}, own: { chars: [KORAI] } }, null, true]]) {
+    const { p, f, c } = await open(KORAI, { ls: Object.assign({ 'hfh-cc-sim-v1:profiles': JSON.stringify({ mine }) }, hub ? { 'hfh:own': JSON.stringify(hub) } : {}) }), t = await text(f); ok(hat ? /Hast du/.test(t) : /＋ Habe ich/.test(t), `${was}: ${hat ? 'zählt' : 'zählt nicht'} als vorhanden`); ok(!p.errs.length, 'keine Fehler auf der Seite'); await c.close();
   }
   { // Kopien aus dem CC-Konto, dazu jede Karte in jeder Sprache
     const profil = JSON.stringify({ mine: { roster: { [KORAI]: { id: KORAI, lv: 80, skill: { S1: 1, S2: 1, S3: 1, S4: 3 } } } } }), { p, f, c } = await open(KORAI, { w: 360, h: 800, handy: true, ls: { 'hfh-cc-sim-v1:profiles': profil } }), s = X.c.gl[KORAI][8], t = await text(f);

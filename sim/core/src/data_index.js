@@ -18,6 +18,11 @@ HFH.GLOBAL_LAST = 5303;
 // team search and the "Soon in Global" data were computed for: HFH.GLOBAL_LAST_DATA). Node (tools, team search) keeps that value,
 // so their results do not depend on the day they run.
 HFH.GLOBAL_LAST_DATA = HFH.GLOBAL_LAST;
+// 24.12.2026: a card without SP can be missing in Global as well. Takeru Nakashima (UR, 2301) never had a Global banner (wiki/lib/release.js: five in Japan, and Global's "Ultra Select Recruit"
+// has the other eleven UR), so he, his memory and the collection bond he shares with Hinata (Jazz) count as Japan only until the plan has a Global banner with him that has started.
+// The same for the two coaches Global's tables do not have (Norimune Kurosu 7, Ittetsu Takeda 8, as HFH_COACH_JP in the wiki); nothing moves them on, take them off by hand.
+HFH.GL_MISSING = {2301: 1};
+HFH.GL_MISSING_COACH = {7: 1, 8: 1};
 HFH.GL_RELEASE = {5205: '2026-12-09T06:00', 5206: '2026-12-23T06:00', 5303: '2026-12-23T06:00', 5304: '2027-01-06T06:00'};
 // start of the first Global banner of every SP character: from the wiki's release plan when there is one, else HFH.GL_RELEASE
 HFH.glReleaseDates = function (rel) {
@@ -37,18 +42,24 @@ HFH.globalLastAt = function (t, rel) {
   ORDER.forEach((id, i) => { const s = dates[id]; if (s && i > k && Date.parse(s.length <= 10 ? s + 'T06:00Z' : s + 'Z') <= t) k = i; });
   return ORDER[Math.max(0, k)];
 };
+// the cards of HFH.GL_MISSING that are still missing at the time t (ms)
+HFH.glMissingAt = function (t, rel) {
+  const out = Object.assign({}, HFH.GL_MISSING);
+  for (const b of (rel && rel.gl) || []) if (b.s && Date.parse(b.s + 'Z') <= t) for (const id of b.c || []) delete out[id];
+  return out;
+};
 if (typeof document !== 'undefined') {
   // ?gldate=2027-01-10 shows the page as on that day (to check the step ahead of time)
   let t = Date.now();
   try { const q = new URLSearchParams(location.search).get('gldate'); if (q && !isNaN(Date.parse(q))) t = Date.parse(q); } catch (e) {}
-  try { HFH.GLOBAL_LAST = HFH.globalLastAt(t, root.HFH_REL); } catch (e) {}
+  try { HFH.GLOBAL_LAST = HFH.globalLastAt(t, root.HFH_REL); HFH.GL_MISSING = HFH.glMissingAt(t, root.HFH_REL); } catch (e) {}
   HFH.GLOBAL_FROM_PLAN = !!(root.HFH_REL && root.HFH_REL.gl);
 }
 // order of the player bank on hfh-builder (all 163 cards, with 'Load Low Rarity Players' on), read on 30.10.2026
 HFH.BUILDER_ORDER = [5001,5003,5101,5102,5201,5202,5203,5301,5302,5401,5402,5501,5502,5503,5504,5601,5602,5603,5701,5702,5801,5802,5004,5005,5901,5902,5903,5103,5104,5204,5205,5206,5303,5304,5305,5306,6001,6002,5505,5506,5507,6101,6102,5604,5605,5703,5704,2301,1601,1301,1201,1704,2707,2711,2605,2606,2510,2513,1109,1110,1139,1101,1103,1104,1105,1111,1605,1608,1610,1603,1604,1614,1231,1204,1216,1305,1331,1303,1311,1507,1506,1527,1503,1705,1707,1711,1702,2201,2701,2710,2704,2715,2705,1140,1131,1102,1133,1134,1135,1141,1112,1106,1234,1202,1203,1206,1207,1212,1213,1246,1335,1333,1341,1304,1302,1306,1307,1309,1537,1536,1557,1501,1502,1533,1512,1612,1703,2203,2204,2702,3202,1142,1136,1107,1108,1312,1513,1508,1511,1712,2202,2207,2205,2211,2713,2714,1404,1401,1403,1405,1409,1410,1412,2001,2021,3101,3205,3206,3106,3105,3103,3104,3102,3201,3210,3203,3212];
 // 17.12.2026: characters with a banner date re-sorted by release (Global first by Global date, then JP-only by JP date), wiki/lib/relorder.js
 if (typeof window !== 'undefined' && window.hfhRelOrder) HFH.BUILDER_ORDER = window.hfhRelOrder(HFH.BUILDER_ORDER);
-HFH.isGlobal = function (id) { const i = HFH.SP_ORDER.indexOf(id); if (i < 0) return true; return i <= HFH.SP_ORDER.indexOf(HFH.GLOBAL_LAST); };
+HFH.isGlobal = function (id) { const i = HFH.SP_ORDER.indexOf(id); if (i < 0) return !(HFH.GL_MISSING && HFH.GL_MISSING[id]); return i <= HFH.SP_ORDER.indexOf(HFH.GLOBAL_LAST); };
 // 4.63.245 (26.11.2026): values per game version. The JP update of 26.11.2026 changed cards that Global already has; Global
 // (1.1.9) still has the old values. data/hfh_data.json carries the Global values of those cards, HFH.JP_VALUES the JP ones
 // (skill params per slot, training steps of +280 instead of +250). Cards Global does not have yet carry their JP values in the data.

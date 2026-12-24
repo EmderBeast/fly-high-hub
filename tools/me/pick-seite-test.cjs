@@ -53,7 +53,8 @@ const KORAI = 5701, HIRU = 5702, FREI = 5201, UR = 2605;
     ok(JSON.stringify(s.own.chars) === JSON.stringify([UR, HIRU]) && s.own.extra === 'x' && s.own.v === 1 && s.own.t > 1, `antippen trägt ein, der Rest bleibt (${JSON.stringify(s.own)})`);
     ok(s.da.join() === String(HIRU) && s.marken[HIRU] === 'R1', 'ohne Angabe gilt eine Kopie (R1)'); ok(Math.abs(await lage() - vor) < 2, 'die Seite springt beim Antippen nicht');
     ok(await f.evaluate(id => document.activeElement && document.activeElement.dataset.pk === String(id), HIRU), 'der Fokus bleibt auf der Karte');
-    await f.click(`[data-pk="${HIRU}"]`); s = await stand(f); ok(JSON.stringify(s.own.chars) === JSON.stringify([UR]) && !s.da.length, 'noch einmal antippen nimmt sie wieder heraus'); ok(!p.errs.length, 'keine JavaScript-Fehler'); await c.close();
+    await f.click(`[data-pk="${HIRU}"]`); s = await stand(f); ok(JSON.stringify(s.own.chars) === JSON.stringify([UR]) && !s.da.length, 'noch einmal antippen nimmt sie wieder heraus');
+    ok(JSON.stringify(s.own.off) === JSON.stringify([HIRU]), 'und merkt sie als abgewählt, damit auch der CC-Simulator sie nicht mehr zählt'); await f.click(`[data-pk="${HIRU}"]`); s = await stand(f); ok(s.own.chars.includes(HIRU) && !s.own.off.length, 'wieder angetippt gilt sie wieder'); ok(!p.errs.length, 'keine JavaScript-Fehler'); await c.close();
   }
   { // Korai Hoshiumi (Winter Sports) angetippt: An seinen Kopien hängt die Antwort, also fragt die Seite sofort danach
     const { p, f, c } = await open({ w: 390, h: 844, handy: 1 }); await f.click(`[data-pk="${KORAI}"]`); let s = await stand(f); const q = `.pk-frage [data-pkc="${KORAI}"]`, oben = () => f.evaluate(id => document.querySelector(`[data-pk="${id}"]`).getBoundingClientRect().top, KORAI);
