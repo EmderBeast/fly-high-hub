@@ -57,11 +57,41 @@
       } catch (e) {
         if (item === current) error = ["401","403"].includes(e.message)
           ? tr("Bitte erneut anmelden.", "Please sign in again.")
-          : tr("Nur lokal gespeichert. Übertragung fehlgeschlagen.", "Saved locally. Upload failed.");
+          : tr("Auf diesem Gerät ist alles da. Das Sichern im Hub-Konto hat nicht geklappt.", "Everything is here on this device. Saving it to your Hub account did not work.");
       } finally {
         sending = false; render();
         if (item && item !== current) send();
       }
+    }
+    // The Hub account this device saves to by itself. The note stays when the session runs out, not after a logout.
+    const saver = prefix + "on", paused = () => !id() && localStorage.getItem(saver) || "";
+    function noted() {
+      if (!id()) return;
+      try {
+        localStorage.removeItem(saver + ":asked");
+        if (enabled()) localStorage.setItem(saver, id()); else localStorage.removeItem(saver);
+      } catch {}
+    }
+    // The app hands an account over after every login in the game. The window comes by itself at most once in 30 days per Hub
+    // account (or guest), once a week when saving has stopped; in between the line only stands in the account window. It counts
+    // as asked when it stood on a visible page for three seconds: the app may hand over while the Hub is in the background.
+    function ask() {
+      const off = paused(), k = (off ? saver : key()) + ":asked", last = Number(localStorage.getItem(k)) || 0;
+      if (!off && window.HFHAccount?.on === false) return render();   // the Hub does not answer: nobody can sign in now
+      if (Math.abs(Date.now() - last) < (off ? 7 : 30) * 864e5) return render();
+      show(k);
+    }
+    function show(k) {
+      open();
+      let left = 3;
+      const seen = () => {
+        if (!item) return;   // answered, or the Hub account is gone
+        left = document.visibilityState === "hidden" ? 3 : left - 1;
+        if (left) return setTimeout(seen, 1000);
+        try { localStorage.setItem(k, String(Date.now())); } catch {}
+        if (id() && !item.owner) remember({...item, asked:id()});
+      };
+      setTimeout(seen, 1000);
     }
     function offer(source) {
       const data = inventory(source);
@@ -71,53 +101,58 @@
         error = "";
         remember({owner:id(), data});
         if (enabled()) send();
-        else open();
+        else ask();
       });
     }
-    function reset(removeDevice = false) {
-      if (removeDevice && id()) {
-        localStorage.removeItem(key());
-        localStorage.removeItem(key() + ":slot");
-      }
-      remember(null); error = "";
+    function reset() { remember(null); error = ""; }
+    // logged out on purpose, or (removeDevice) the Hub account was deleted
+    function leave(removeDevice = false) {
+      if (removeDevice && id()) for (const k of ["", ":slot", ":asked"]) localStorage.removeItem(key() + k);
+      for (const k of ["", ":asked"]) localStorage.removeItem(saver + k);
+      reset();
     }
     function action(a) {
       if (a === "android-off") {
         if (id()) localStorage.setItem(key(), "off");
-        reset(); render();
+        noted(); reset(); render();
       } else if (a === "android-on" && id() && (!item?.owner || item.owner === id())) {
         localStorage.setItem(key(), "on");
+        noted();
         if (item) { remember({...item, owner:id()}); send(); }
         render();
       } else if (a === "android-retry") send();
     }
     function html() {
-      if (!item && !setting()) return "";
+      if (!item && !setting() && !paused() && !localStorage.getItem(key() + ":asked")) return "";
       const button = (key, text) => '<button type="button" class="ibtn" data-a="android-' + key + '">' + text + '</button>';
       let note, buttons = "";
       if (!id()) {
-        note = tr("Dein Mitschnitt ist lokal verfügbar. Melde dich an, um ihn im Hub zu sichern.", "Your capture is available locally. Sign in to save it to the Hub.");
+        note = paused()
+          ? tr("Es ist auf diesem Gerät geladen. In deinem Hub-Konto wird es gerade nicht gesichert: Du bist nicht angemeldet, oder der Hub antwortet nicht.", "It is loaded on this device. It is not being saved to your Hub account right now: you are signed out, or the Hub does not answer.")
+          : tr("Es ist auf diesem Gerät geladen, auch ohne Anmeldung.", "It is loaded on this device, no login needed.");
       } else if (sending) {
         note = tr("Wird im Hub gespeichert …", "Saving to the Hub…");
       } else if (item && (!item.owner || !enabled())) {
-        note = tr("Diesen und künftige Mitschnitte auf diesem Gerät im angezeigten Hub-Konto speichern? Dazu gehören deine Spieler-ID, Spieler, Teams, Ausrüstung und Ressourcen. Der normale Kontoabgleich läuft bei beiden Optionen weiter.", "Save this and future captures from this device to the Hub account shown here? This includes your player ID, players, teams, equipment and resources. Regular account sync continues either way.");
-        buttons = button("on", tr("Automatisch sichern", "Save automatically")) + button("off", tr("Ohne Archiv", "Skip archive"));
+        note = tr("Soll der Hub es ab jetzt von diesem Gerät auch in deinem Hub-Konto sichern? Dann kannst du die letzten zehn Stände am PC öffnen. Dazu gehören deine Spieler-ID, Spieler, Teams, Ausrüstung und Ressourcen. Der normale Kontoabgleich läuft so oder so weiter.", "Save it from this device to your Hub account from now on? Then you can open the last ten versions on your PC. This includes your player ID, players, teams, equipment and resources. Regular account sync continues either way.");
+        buttons = button("on", tr("Automatisch sichern", "Save automatically")) + button("off", tr("Nicht sichern", "Do not save"));
       } else if (enabled()) {
-        note = error || tr("Automatische Sicherung auf diesem Gerät aktiv.", "Automatic saving is on for this device.");
+        note = error || tr("Wird von diesem Gerät automatisch in deinem Hub-Konto gesichert.", "Saved to your Hub account automatically from this device.");
         buttons = (item ? button("retry", tr("Erneut versuchen", "Retry")) : "") + button("off", tr("Ausschalten", "Turn off"));
       } else {
-        note = tr("Neue Mitschnitte werden nicht im Archiv gespeichert.", "New captures will not be archived.");
+        note = tr("Wird nicht automatisch in deinem Hub-Konto gesichert.", "Not saved to your Hub account automatically.");
         buttons = button("on", tr("Künftig automatisch sichern", "Auto-save future captures"));
       }
-      return '<div class="pnext has"><b>' + tr("Android-Mitschnitte", "Android captures") + '</b><span role="status">' + note + '</span><span class="pbtns">' + buttons + '</span></div>';
+      return '<div class="pnext has"><b>' + tr("Dein Spielkonto aus der App", "Your game account from the app") + '</b><span role="status">' + note + '</span><span class="pbtns">' + buttons + '</span></div>';
     }
     ready.then(() => {
+      noted();
       if (!item) return;
       // A failed session lookup is not evidence that the account changed.
       if (item.owner && !id()) return;
-      if (item.owner && (item.owner !== id() || setting() === "off")) return reset();
+      if (id() && setting() === "off" || item.owner && item.owner !== id()) return reset();
       if (item.owner && enabled()) send();
-      else open();
+      else if (id() && !item.owner && item.asked !== id()) show(key() + ":asked");   // just signed in
+      else ask();
     });
     window.addEventListener("storage", e => {
       if (e.key === key() && !enabled()) { reset(); render(); }
@@ -128,6 +163,6 @@
       if (!data || !id()) return null;
       return data.region + ":" + (data.game_uid || slot());
     }
-    return {offer, html, action, reset, profileKey};
+    return {offer, html, action, reset: leave, profileKey};
   };
 })();

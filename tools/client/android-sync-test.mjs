@@ -4,7 +4,7 @@ import vm from "node:vm";
 import assert from "node:assert/strict";
 const storage = () => {
   const values = new Map();
-  return { getItem:k=>values.get(k) ?? null, setItem:(k,v)=>values.set(k,v), removeItem:k=>values.delete(k) };
+  return { getItem:k=>values.get(k) ?? null, setItem:(k,v)=>values.set(k,v), removeItem:k=>values.delete(k), keys:()=>[...values.keys()] };
 };
 const localStorage = storage(), sessionStorage = storage(), posts = [];
 let fail = false, prompts = 0, saved = 0;
@@ -15,7 +15,7 @@ const fetch = async (path, req) => {
   return {ok:!fail,status:fail?503:200,json:async()=>({ok:true,id:1})};
 };
 vm.runInNewContext(readFileSync(new URL("../../hub/android-sync.js",import.meta.url),"utf8"),
-  {window,localStorage,sessionStorage,crypto,fetch});
+  {window,document:{visibilityState:"visible"},localStorage,sessionStorage,crypto,fetch,setTimeout(){}});
 const start = id => window.createAndroidSync({
   user:()=>id?{id}:null,ready:Promise.resolve(),open:()=>prompts++,render(){},saved:()=>saved++,de:()=>false
 });
@@ -136,4 +136,139 @@ events["android-saved"]({detail:{active:latest,sourceTime:77}});
 await tick();
 assert.equal(ui.accCur().game?.capId,12,"guest profile linked after login");
 assert.equal(accounts.list.length,3,"no duplicate profile after login");
-console.log("Android sync OK: opt-in, inventory filter, retry, opt-out, guest login and account changes");
+// 24.12.2026, found with the app on an emulator: the account window came after every login in the game although nobody had signed in.
+// It asks by itself once in 30 days per Hub account (or guest); in between the line only stands in the account window.
+{
+  const local = storage(), session = storage(), win = {addEventListener() {}}, doc = {visibilityState:"visible"};
+  let now = 1000 * 864e5, user = null, opened = 0, timers = [];
+  class Clock extends Date { static now() { return now; } }
+  vm.runInNewContext(readFileSync(new URL("../../hub/android-sync.js",import.meta.url),"utf8"),
+    {window:win, document:doc, localStorage:local, sessionStorage:session, crypto, fetch, Date:Clock, setTimeout:f=>timers.push(f)});
+  const page = async (de = false) => {   // the page is loaded (again): its timers are gone
+    timers = [];
+    const s = win.createAndroidSync({user:()=>user, ready:Promise.resolve(), open:()=>opened++, render(){}, saved(){}, de:()=>de});
+    await tick();
+    return s;
+  };
+  const count = () => { const n = opened; opened = 0; return n; };
+  const later = (days = 0, seconds = 4) => {   // some seconds (and days) go by
+    for (let i = 0; i < seconds; i++) { const run = timers; timers = []; run.forEach(f=>f()); }
+    now += days * 864e5;
+  };
+  let t = 100; const login = async hub => { hub.offer({...cap,t:t++}); await tick(); return count(); };         // a login in the game
+  fail = false;
+  let hub = await page();
+  assert.equal(await login(hub), 1, "a guest sees the window for the first account");
+  assert.match(hub.html(), /is loaded on this device, no login needed/, "the account is there, also without signing in");
+  assert.doesNotMatch(hub.html(), /Sign in|capture is available/);
+  assert.match((await page(true)).html(), /ist auf diesem Gerät geladen, auch ohne Anmeldung/);
+  assert.equal(count(), 1, "the page was loaded again before anybody could read it: once more");
+  later();
+  assert.equal(await login(hub), 0, "not again after the next login in the game");
+  hub = await page();
+  assert.equal(count(), 0, "nor with the next visit");
+  assert.match(hub.html(), /is loaded on this device/, "the line stays in the account window");
+
+  user = {id:"c"}; hub = await page();
+  assert.equal(count(), 1, "just signed in: the question comes at once");
+  assert.match(hub.html(), /Save automatically/);
+  later();
+  assert.equal(await login(hub), 0, "closed without an answer: not again after every login in the game");
+  session.removeItem("hfh:acct:android:pending"); hub = await page();   // the app was closed and opened again
+  assert.match(hub.html(), /Auto-save future captures/, "the account window still offers it");
+  later(31);
+  assert.equal(await login(hub), 1, "but once more a month later");
+  later(-400);
+  assert.equal(await login(hub), 1, "a clock that was wrong does not silence it for a year");
+  later();
+  user = null; hub = await page(); await login(hub); later(); count();
+  user = {id:"c"}; hub = await page();
+  assert.equal(count(), 1, "signed in with an account that was loaded as a guest: always asked, however long the last time is ago");
+  hub = await page();
+  assert.equal(count(), 1, "... and again when the page was gone before anybody could read it");
+  later(); hub = await page();
+  assert.equal(count(), 0, "but not with every visit");
+
+  // the app hands over while the Hub is in the background: a window nobody has seen does not count
+  later(40); doc.visibilityState = "hidden";
+  assert.equal(await login(hub), 1);
+  later();
+  hub = await page();
+  assert.equal(count(), 1, "nobody has seen the question: it comes back");
+  later(); doc.visibilityState = "visible"; later(0, 1);
+  hub = await page();
+  assert.equal(count(), 1, "... also when the player was back for a second only");
+  later();
+  hub = await page();
+  assert.equal(count(), 0);
+
+  // saving was on and the session has run out: the window says that nothing is saved any more
+  later(31); assert.equal(await login(hub), 1);
+  hub.action("android-on"); await tick(); later();
+  let sent = posts.length;
+  session.removeItem("hfh:acct:android:pending"); local.removeItem("hfh:acct:android::asked");
+  user = null; hub = await page();
+  assert.equal(count(), 0);
+  assert.match(hub.html(), /is not being saved/, "the account window says it before the next login in the game, too");
+  assert.equal(await login(hub), 1, "saving has stopped: said at once");
+  assert.match(hub.html(), /loaded on this device\. It is not being saved to your Hub account right now: you are signed out/);
+  later();
+  assert.equal(await login(hub), 0);
+  later(8);
+  assert.equal(await login(hub), 1, "and once a week");
+  later();
+  user = {id:"c"}; hub = await page();
+  assert.deepEqual([posts.length, count()], [sent, 1], "signed in again: loaded while nobody was signed in, so it may be somebody else's: asked, not sent");
+  hub.action("android-on"); await tick();
+  assert.deepEqual([posts.length, posts.at(-1).account], [sent + 1, "c"]);
+  user = null; hub = await page(); count(); later(1);
+  assert.equal(await login(hub), 1, "it has run out once more, two days later: said again");
+  user = {id:"d"}; hub = await page();
+  assert.deepEqual([posts.length, count()], [sent + 1, 1], "somebody else signs in: asked for that Hub account");
+  assert.match(hub.html(), /Save automatically/);
+  later();
+
+  // logged out on purpose: no reminder that saving has stopped, and what comes now belongs to nobody
+  hub.action("android-on"); await tick(); sent = posts.length;
+  hub.reset(); user = null; hub = await page(); count(); later(60);
+  assert.equal(await login(hub), 1);
+  assert.match(hub.html(), /no login needed/);
+  user = {id:"d"}; hub = await page();
+  assert.deepEqual([posts.length, count()], [sent, 1]);
+
+  // the Hub did not answer when the page started (no internet for a moment)
+  hub.reset(); user = null; hub = await page(); count(); later(60); win.HFHAccount = {on:false};
+  assert.equal(await login(hub), 0, "a guest cannot sign in now: no window");
+  user = {id:"d"}; delete win.HFHAccount; hub = await page(); hub.action("android-on"); await tick(); count();
+  user = null; hub = await page(); win.HFHAccount = {on:false};
+  assert.equal(await login(hub), 1, "saving was on: said that it does not work now");
+  assert.match(hub.html(), /or the Hub does not answer/);
+  delete win.HFHAccount;
+  // who saved before this note existed is noted with the next visit
+  const saver = "hfh:acct:android:on";
+  user = {id:"d"}; local.removeItem(saver); hub = await page(); count();
+  assert.equal(local.getItem(saver), "d");
+
+  // the Hub account is deleted: nothing of it stays on the device, and the same Discord account is asked again
+  const kept = u => local.keys().filter(k => k.startsWith("hfh:acct:android:" + u) || k.startsWith("hfh:acct:android:on"));
+  user = {id:"d"}; hub = await page(); await login(hub); count();
+  assert.equal(kept("d").length > 2, true);
+  hub.reset(true);
+  assert.deepEqual(kept("d"), []);
+  user = {id:"e"}; hub = await page();
+  assert.equal(await login(hub), 1);
+  hub.reset(true); later();
+  assert.deepEqual(kept("e"), [], "... also when the window stood there for less than three seconds");
+  assert.equal(await login(hub), 1);
+  hub.action("android-off"); hub = await page(); count();
+  assert.equal(await login(hub), 0, "no thanks: never again");
+  user = null; hub = await page(); await login(hub); count();
+  user = {id:"e"}; hub = await page();
+  assert.equal(count(), 0, "... also when the account was loaded as a guest");
+
+  // storage that refuses to write must not stop the hand-over
+  user = null; later(60); local.setItem = () => { throw new Error("full"); };
+  assert.equal(await login(await page()), 1);
+  assert.doesNotThrow(() => later());
+}
+console.log("Android sync OK: opt-in, inventory filter, retry, opt-out, guest login, account changes, one question a month");
