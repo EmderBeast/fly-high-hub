@@ -70,7 +70,7 @@ async function build() {
   if (opt('--live')) { const l = await live(); if (l.chk && (!chk || l.chk.v >= chk.v)) chk = l.chk; counts = l.counts; from = 'live'; }
   const day = opt('--day') || new Date().toISOString().slice(0, 10);   // für "auf diesem Server schon erschienen?"
   const C = loadCC(), P = loadPeak(), teams = [];
-  const slim = r => { const o = {}; for (const k of ['k', 'kind', 'card', 'part', 'who', 'title', 'role', 'st', 'n', 'eff', 'last', 'cmp', 'trig', 'diff', 'note', 'sim', 'enter', 'sub', 'lib', 'libWho', 'libFor', 'bond', 'members', 'mem', 'from', 'loss', 'other', 'unreleased']) if (r[k] !== undefined && r[k] !== '' && !(k === 'from' && !r[k])) o[k] = r[k]; return o; };
+  const slim = r => { const o = {}; for (const k of ['k', 'kind', 'card', 'part', 'who', 'title', 'role', 'st', 'n', 'eff', 'last', 'cmp', 'trig', 'diff', 'note', 'sim', 'enter', 'sub', 'lib', 'libWho', 'libFor', 'bond', 'members', 'mem', 'from', 'loss', 'imp', 'other', 'unreleased']) if (r[k] !== undefined && r[k] !== '' && !(k === 'from' && !r[k])) o[k] = r[k]; return o; };
   for (const [id, [key, srv, opp]] of Object.entries(CC)) {
     const team = C.best['BEST_B_' + key]; if (!team) continue;
     const rep = TT.report(team, {D: C.D, HFH: C.HFH, list, chk, counts, subs, srv, mode: 'cc', why: C.why[id], day});
