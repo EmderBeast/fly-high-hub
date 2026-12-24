@@ -66,7 +66,7 @@
   // das sie nicht kennt, steht beides danach in lost, und hub/account.js führt es zusammen (mend).
   const KEYS = { cc: /^hfh-cc-/, peak: /^peak\./, wiki: /^(hfhtools:|hfh-tools-|hfh-pullplan|hfh-packs)/ }, IDS = "hfh:acct:ids";   // IDS: neue Kennungen von Spielkonten, siehe dort
   const PAIR = ["hfh-cc-sim-v1:profiles", "hfh-cc-sim-v1:accounts"];   // das offene Spielkonto und alle anderen, sie gelten nur zusammen
-  const SUM = "hfh:acct:sum", apps = {}, lost = [], heard = new WeakSet(), sent = {}, keysOf = k => PAIR.includes(k) ? PAIR : [k]; let writing = null, following = false;
+  const SUM = "hfh:acct:sum", apps = {}, lost = [], heard = new WeakSet(), keysOf = k => PAIR.includes(k) ? PAIR : [k]; let writing = null, following = false, sent = {};
   const get = k => { try { return localStorage.getItem(k); } catch (e) { return null; } };
   const set = (k, v) => { try { v === null ? localStorage.removeItem(k) : localStorage.setItem(k, v); } catch (e) {} };
   const view = keys => { const o = {}; for (const k of keys) o[k] = get(k); return o; };
@@ -82,8 +82,10 @@
   // Der Browser meldet aber jedes Schreiben der Reihe nach, mit dem, was dort vorher wirklich stand. L = was er noch nicht gemeldet hat, knew = unser Stand
   // davor, own = danach, theirs = was ohne uns dort stünde. Haben wir etwas überschrieben, das wir nicht kannten (put), kommt es nach lost. raw: knew und own
   // standen so im Speicher. half: Eine App hat geschrieben, als vom anderen Tab erst einer der beiden Einträge da war. Dann gilt, was sie kennt
+  let first = 0, hears = false; const deaf = () => !hears && first && Date.now() - first > 3000;   // deaf: Dieser Browser meldet nichts. Dann wartet auch niemand darauf
   function announce(k, v) {   // vor jedem Schreiben. → zurücknehmen, falls es nicht ging
-    const keys = keysOf(k), here = view(keys), now = Date.now(), e = [k, v, here[k]]; let z = sent[keys[0]]; if (here[k] === v) return () => {};
+    const keys = keysOf(k), here = view(keys), now = Date.now(), e = [k, v, here[k]]; if (here[k] === v || !following) return () => {}; if (deaf()) { sent = {}; return () => {}; }
+    let z = sent[keys[0]]; first = first || now;
     if (!z || now - z.t > 60000 && !z.put && !z.half) {
       if (keys.length > 1 && whole()) good = here;
       z = sent[keys[0]] = { keys, knew: keys.length > 1 && good || here, theirs: Object.assign({}, here), L: [], log: get(IDS) };
@@ -91,7 +93,7 @@
     z.L.push(e); z.own = Object.assign({}, here, { [k]: v }); z.t = now; return () => { z.L = z.L.filter(x => x !== e); z.own = here; };
   }
   function hear(e) {
-    const z = e.key && sent[keysOf(e.key)[0]], own = x => x[0] === e.key && x[1] === e.newValue; if (!z) return;
+    hears = true; const z = e.key && sent[keysOf(e.key)[0]], own = x => x[0] === e.key && x[1] === e.newValue; if (!z) return;
     let i = z.L.findIndex(x => own(x) && x[2] === e.oldValue); if (i < 0) i = z.L.findIndex(own);   // hin und zurück gewechselt steht derselbe Text zweimal da
     if (i < 0) { z.theirs[e.key] = e.newValue; return; }   // das war ein anderer
     if (e.oldValue !== z.L[i][2]) { z.theirs[e.key] = e.oldValue; z.put = Object.assign({}, z.theirs); }
@@ -105,7 +107,7 @@
     lost.push({ keys, me: half || apps.cc, raw: !half, knew: half ? z.half0 : z.knew, own, put, now: other ? now : null, log: z.log }); if (self.mend) self.mend();
   }
   // Ist zu diesem Eintrag (ohne Angabe: zu irgendeinem) noch etwas offen?
-  const pending = k => (k ? [sent[keysOf(k)[0]]] : Object.values(sent)).some(z => z && (z.L.length || z.put || z.half) && (!k || Date.now() - z.t < 60000));
+  const pending = k => !deaf() && (k ? [sent[keysOf(k)[0]]] : Object.values(sent)).some(z => z && (z.L.length || z.put || z.half) && (!k || Date.now() - z.t < 60000));
   // Ein Fenster hört nie, was es selbst schreibt. Ein leeres daneben hört alles: von den Apps, vom Hub und aus den anderen Tabs
   function ear() {
     const f = document.createElement("iframe"), on = () => { try { const w = f.contentWindow, S = w.localStorage; if (!heard.has(S)) { heard.add(S); w.addEventListener("storage", hear); } } catch (e) {} };

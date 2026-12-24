@@ -306,8 +306,8 @@
   function load() { const t = ls.get(STATE); if (t !== seen) { seen = t; meta = readMeta(); } }
   const neu = () => dispatchEvent(new Event("hfh:acct"));   // an- oder abgemeldet, frisch abgeglichen: die Übersicht „Ich“ zeichnet sich neu (hub/shell.js)
   function saveMeta() {
-    const h = {}, t = J(fill(meta)); for (const k in meta.h) h[k] = meta.h[k][0];
-    if (ls.set(STATE, t)) seen = t;
+    const h = {}, t = J(fill(meta)), undo = announce(STATE, t); for (const k in meta.h) h[k] = meta.h[k][0];
+    if (ls.set(STATE, t)) seen = t; else undo();
     ls.set(META, J({ uid: meta.uid, rev: meta.rev, h, t: meta.t })); neu();
   }
   function everything() { const o = {}; ls.keys().filter(tracked).forEach(k => { const v = ls.get(k); if (v !== null) o[k] = v; }); return o; }
@@ -414,6 +414,7 @@
   function mend() {
     if (lost.length) load();
     for (let z; z = lost.shift();) {
+      if (z.keys[0] === STATE) { rejoin(P(z.knew[STATE] || "null"), P(z.put[STATE] || "null")); continue; }
       const { keys, me, raw } = z, main = keys[0], pair = main === PROFILES, same = (a, b) => keys.every(k => a[k] === b[k]); if (still(main) || same(z.own, z.put)) continue;
       const mine = pair && me ? names(me) : {}, ids = raw && pair ? names({ ids: {}, log: z.log }) : mine, to = o => renamed(o, ids, raw);
       const join = (was, a, b, first) => {
@@ -421,10 +422,20 @@
         const base = {}; for (const k of keys) base[k] = was[k] === null ? null : digest(kindOf(k), value(was[k]));
         const f = fuse(base, a, b, first); if (f.other) keep(f.other); if (f.ids) { if (raw) note(f.ids); else rename(me, f.ids); } return f.out;
       };
-      const knew = to(z.knew), own = to(z.own); let out = join(knew, own, raw ? to(z.put) : z.put, true); if (z.now) out = join(own, out, to(z.now), false);
+      const knew = to(z.knew), own = to(z.own); let out = join(knew, own, raw ? to(z.put) : z.put, true); if (z.now) out = join(own, out, raw ? to(z.now) : z.now, false);
       if (write(out)) continue;
       for (const k of keys) { meta.miss[k] = 1; if (knew[k] === null) delete meta.h[k]; else meta.h[k] = mark(k, knew[k]); } saveMeta();   // passt nicht hinein: noch einmal aus dem Konto holen
     }
+  }
+  // Auch den Zustand selbst können zwei Tabs im selben Augenblick speichern. was = der gemeinsame davor, put = der andere, den wir überschrieben haben
+  function rejoin(was, put) {
+    if (![was, put].every(isObj) || put.uid !== meta.uid || put.made !== meta.made) return; fill(was); fill(put);
+    for (const f of ["h", "c", "miss", "done"]) for (const k of new Set(Object.keys(put[f]).concat(Object.keys(was[f])))) {
+      const [a, b, c] = [was, put, meta].map(m => J(has(m[f], k) ? m[f][k] : null)); if (a === b || b === c || a !== c && !(f === "h" && put.h[k] && (!meta.h[k] || put.h[k][1] > meta.h[k][1]))) continue;
+      if (has(put[f], k)) meta[f][k] = put[f][k]; else delete meta[f][k];
+    }
+    const nr = L => L.map(e => e.n); meta.out = meta.out.filter(e => !nr(was.out).includes(e.n) || nr(put.out).includes(e.n)).concat(put.out.filter(e => !nr(was.out).concat(nr(meta.out)).includes(e.n))).sort((p, q) => p.n - q.n);
+    for (const f of ["rev", "n", "t"]) meta[f] = Math.max(meta[f], put[f]); if (!put.old) delete meta.old; saveMeta();
   }
   // Alle Einträge oder keiner. Zuerst, was kürzer wird: Das macht Platz für den Rest
   function write(out) {
@@ -473,7 +484,7 @@
 
   // ---------- Senden ----------
   // Was ist hier anders als beim letzten gemeinsamen Stand? Merkt sich auch, wann es sich geändert hat, denn es gilt die spätere Änderung.
-  const underway = e => !e.x && Math.abs(Date.now() - e.at) < 20000;
+  const tab = Math.floor(Math.random() * 1000), underway = e => !e.x && Math.abs(Date.now() - e.at) < 20000;
   function changes() {
     const out = [], now = Date.now(), keys = new Set(ls.keys().filter(tracked)), flying = meta.out.filter(underway); only = [];
     if (ls.get(STATE) !== null) for (const k in meta.h) keys.add(k);   // hier gelöscht
@@ -502,9 +513,9 @@
   }
   const bytes = s => { let n = s.length; for (let i = 0; i < s.length && n < KEEPALIVE; i++) { const c = s.charCodeAt(i); if (c > 127) n += c > 2047 ? 2 : 1; } return n; };
   // Eine Sendung steht in meta.out, bis klar ist, ob sie ankam. quick = die Seite wird verlassen (keepalive geht nur bis 64 KB)
-  // Ihre Nummer ist die Uhrzeit: Zwei Tabs, die kurz nacheinander senden, zählten sonst vielleicht beide auf dieselbe
+  // Ihre Nummer kommt von der Uhrzeit und vom Tab: Zwei Tabs, die zugleich senden, zählten sonst vielleicht beide auf dieselbe
   function send(items, quick) {
-    const at = Date.now(), n = meta.n = Math.max(meta.n + 1, at), b = {}, list = items.map(({ k, v }) => { b[k] = v === null ? null : mark(k, v); return { k, v, age: age(at, meta.c[k] || at) }; });
+    const at = Date.now(), n = meta.n = Math.max(meta.n + 1, at * 1000 + tab), b = {}, list = items.map(({ k, v }) => { b[k] = v === null ? null : mark(k, v); return { k, v, age: age(at, meta.c[k] || at) }; });
     const done = {}; for (const k in meta.done) if (has(b, k) || num(meta.h[k]) === hash(ls.get(k))) done[k] = meta.done[k];
     meta.out.push({ n, at, b, d: done }); while (meta.out.length > 3 && (meta.out.length > 12 || J(meta.out).length > 2e5)) meta.out.shift(); saveMeta();   // sehr langsames Netz: Fehlt hier die, die ankam, käme Gelöschtes zurück
     // with: Von Profilen und Konten hat sich nur eins geändert, das andere muss im Konto noch so sein, wie wir es kennen. Zwischen zwei leeren Spielkonten zu
