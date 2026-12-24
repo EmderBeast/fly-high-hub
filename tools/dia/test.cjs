@@ -65,6 +65,13 @@ function cases(I) {
   P({ start: N - 9, done: false, have: { dia: 7777, sp: 61, ur: 12, mem: 80 }, pity: { sp: 90, ur: 3, mem: 81 } }, w({ [sp[0]]: 61, [mem[0]]: 80, [estM[0]]: 45, [est[1]]: 140 }));
   P({ have: { dia: 45000, sp: 20, ur: 0, mem: 30 }, plan: { off: { [first[0].key]: 1 } } }, w({ [est[2]]: 9999, [estM[2]]: 9999 }));  // mehr als möglich
   P({ have: { dia: 45000, sp: 20, ur: 0, mem: 30 }, sources: S({ dailies: false, extra_daily: 100 }) }, w({ [sp[1]]: "70", [sp[2]]: -5, [mem[1]]: 33.7, unbekannt: 50 }));
+  // Eine geschätzte Karte und ihr Memory bekommen einen festen Termin: eigenes Banner, Auswahl-Banner, beides
+  const eb = B.find((b) => b.est && b.t === "sp"), em = B.find((b) => b.est && b.t === "mem"), other = B.find((b) => b.est && b.t === "sp" && b.c !== eb.c).c, T0 = "2027-01-27T06:00", T1 = "2027-02-10T05:59";
+  const own = { id: 9001, t: 13, s: T0, e: T1, c: [eb.c] }, choice = { id: 9002, t: 16, s: T0, e: T1, c: [other, eb.c] }, mOwn = { id: 91, s: T0, e: T1, m: [em.m], c: [eb.c] }, mSel = { id: 92, s: T0, e: T1, m: [em.m], c: [], sel: 1 };
+  const E = "est-" + eb.c, EM = "est-m" + em.m, F1 = "2027-01-27-" + eb.c, FS = "2027-01-27-sel9002", FM = "2027-01-27-msel92";
+  for (const more of [{ gl: [own], mem: [mOwn] }, { gl: [choice], mem: [mSel] }, { gl: [own, choice], mem: [mOwn, mSel] }, {}])
+    for (const [want, sel] of [[{ [E]: 126, [EM]: 40 }, {}], [{ [E]: 126, [F1]: 10, [FS]: 20, [FM]: 5, [EM]: 40 }, {}], [{ [E]: 126, [EM]: 40 }, { [FS]: other, [FM]: 1 }], [{ [E]: 126 }, { [FS]: eb.c }], [{ ["est-" + other]: 30, [E]: 126 }, { [FS]: 0 }]])
+      add("movePlan", { now: N, more, want, sel });
   // UR-Banner (gerade läuft keines in Global): zwei erfundene
   const U = [{ k: "u1", t: "ur", s: N, e: N + 13, c: 1 }, { k: "u2", t: "ur", s: N + 7, e: N + 20, c: 2 }, { k: "s1", t: "sp", s: N, e: N + 13, c: 3 }, { k: "m1", t: "mem", s: N, e: N + 13, m: 4 }];
   add("pullPlan", { bans: U, inp: inp({ have: { dia: 60000, sp: 12, ur: 45, mem: 9 }, pity: { ur: 100, sp: 5 } }), want: { u1: 210, u2: 60, s1: 40, m1: 30 } });
@@ -75,6 +82,8 @@ function run(I, c) {
   const inp = c.inp && Object.assign({}, c.inp, { plan: c.inp.plan ? D.plan(I.ev, c.inp.start, c.inp.plan) : null });
   switch (c.f) {
     case "banners": return D.banners(I.rel, I.mem, c.now, c.opt);
+    case "movePlan": { const w = Object.assign({}, c.want), s = Object.assign({}, c.sel), l = D.banners(Object.assign({}, I.rel, { gl: I.rel.gl.concat(c.more.gl || []) }), Object.assign({}, I.mem, { gl: I.mem.gl.concat(c.more.mem || []) }), c.now);
+      return { moved: D.movePlan(l, w, s), want: w, sel: s, again: D.movePlan(l, w, s), est: l.filter((b) => b.est).map((b) => b.k) }; }
     case "plan": { const p = D.plan(I.ev, c.from, c.opt); return { day: p.day, iv: p.iv, until: p.until, predUntil: p.predUntil, rows: p.rows.map((r) => [r.key, r.k, r.a, r.b, r.cr, r.sum, r.on]) }; }
     case "lastDay": return D.lastDay(c.e, c.reg);
     case "gameDay": return D.gameDay(c.ms, c.reg);

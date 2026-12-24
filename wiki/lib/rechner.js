@@ -52,7 +52,8 @@ const _rew = _in({
 const _choice = _in({ de: (d) => ` Zuletzt konnte man sie bis ${d} in einem Auswahl-Banner nehmen.`, en: (d) => ` It could last be picked in a select banner until ${d}.`, es: (d) => ` La última vez se pudo elegir en un banner de selección hasta el ${d}.`,
   fr: (d) => ` On a pu la choisir pour la dernière fois dans une bannière de sélection jusqu'au ${d}.`, pt: (d) => ` A última vez que deu para escolhê-la em um banner de seleção foi até ${d}.` });
 (function(){
-  const KEY = 'hfh-tools-diamanten-v1', C = window.HFHDiaCore;
+  // Der Stand selbst (Form, alte Fassungen, Login aus dem Spiel, Tickets je Tag, hochrechnen) steht in lib/diastate.js: „Worauf sparen?“ rechnet mit demselben
+  const C = window.HFHDiaCore, Q = window.HFHDiaState, {KEY, KINDS, ROW, mkRow, preset, num, cnt} = Q;
   const WD = {map:(f)=>[0,1,2,3,4,5,6].map((j)=>f(LDateTimeFormat({weekday:'short'}).format(new Date(2024,0,7+j)),j))};
   const nf = LNumberFormat();
   const df = LDateTimeFormat({weekday:'short',day:'2-digit',month:'2-digit',year:'numeric'});
@@ -63,95 +64,13 @@ const _choice = _in({ de: (d) => ` Zuletzt konnte man sie bis ${d} in einem Ausw
   function addDays(d,n){ const x=new Date(d); x.setDate(x.getDate()+n); return x; }
   const today = iso(new Date());
 
-  // Übliche Diamanten-Quellen (Richtwerte eines aktiven Spielers, vom HFH Calculator & Planner von senzaemon_giyuu).
-  // v:true = hängt stark vom Spieler ab (Rang, Club, Pässe, Teilnahme)
-  // 23.12.2026: Die Liste steht jetzt einmal im gemeinsamen Rechenkern (lib/diacore.js, SOURCES), mit Tickets und nachgeprüften Beträgen.
-  const ROW = {}; C.SOURCES.forEach(s=>{ ROW[s.n]=s; });
-  const mkRow = s => ({name:s.n, amount:s.dia||0, freq:s.f, day:s.day||1, date:s.a||today, on:true, v:!!s.v, ...(s.ev?{ev:s.ev}:{})});
-  function preset(){ return C.SOURCES.map(mkRow); }
-  const defaults = {
-    cur: 1000, startDate: today, todayDone: true, mode: 'goal', goal: 5000, pull: '', target: iso(addDays(new Date(),30)),
-    sources: preset(), v: 2
-  };
-
-  const read = k => { try { const o = JSON.parse(localStorage.getItem(k)); return o && typeof o==='object' ? o : null; } catch(e){ return null; } };
-  // Pauschalen, die die Events (lib/diaev.js) bis zum letzten bekannten Event ersetzen (18.12.2026)
-  const DAY = /^\d{4}-\d\d-\d\d$/, FREQ = ['daily','20h','weekly','biweekly','monthly','once'], attr = v => String(v).replace(/[&<>"]/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
-  const EVSRC = {'Match Streak 2v2':'streak2','Match Streak 3v3':'streak3','Character Event':'sp'};
+  const attr = v => String(v).replace(/[&<>"]/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
   // Gespeichert wird nur, was jemand hier ändert, und zwei Fenster überschreiben sich nicht (lib/stand.js)
-  const copy = o => JSON.parse(JSON.stringify(o)), st = window.HFHStand(KEY, [['cur','startDate','todayDone','tix','kontoT','rolled']]), S = st.open(copy(defaults));
-  // Was ohne Zutun passiert, beim Öffnen und wenn woanders gespeichert wurde: Unsinn heilen, alte Fassungen umstellen, neuester Login
-  function heal(){
-    for(const k in defaults) if(k!=='v' && S[k]===undefined) S[k] = copy(defaults[k]);
-    if(!Array.isArray(S.sources)) S.sources = preset();
-    if(S.sources.some(s=>!s || typeof s!=='object')) S.sources = S.sources.filter(s=>s && typeof s==='object');
-    S.sources.forEach(s=>{ s.name = String(s.name==null ? '' : s.name).slice(0,80); if(s.amount!=='') s.amount = num(s.amount,1); if(s.date && !DAY.test(s.date)) s.date = ''; if(!FREQ.includes(s.freq)) s.freq = 'daily'; });
-    // Früher blieb beim Tippen eines Datums manchmal ein Tag wie im Jahr 0002 stehen
-    if(!(Math.abs(daysBetween(String(S.startDate), today)) <= 3660)) S.startDate = today;
-    if(!DAY.test(S.target) || S.target < today) S.target = defaults.target;
-    if(S.rolled && !DAY.test(S.rolled.from)) delete S.rolled;
-    ['cur','goal','pull'].forEach(k=>{ if(Number(S[k])!==Number(S[k])) S[k] = 0; });
-    // Charakter-Planer und Banner-Plan: lib/charplan.js (rechnet mit lib/diacore.js, Banner aus lib/release.js)
-    if(!S.cp || typeof S.cp!=='object') S.cp = {id:null, goal:'p90', date:''};
-    // Events und Prognosen: lib/diaev.js
-    S.ev = Object.assign({on:true, pred:true, reg:'gl', rank:'', off:{}}, S.ev); if(S.ev.reg!=='jp') S.ev.reg = 'gl'; if(!S.ev.off || typeof S.ev.off!=='object') S.ev.off = {};
-    S.sources.forEach(s=>{ if(s.ev===undefined && EVSRC[s.name]) s.ev = EVSRC[s.name]; });
-    lift(); login(tickets());
-  }
-  // Alte Stände (bis 23.12.2026) auf die neue Liste heben: nur Zeilen, die noch genau die alte Vorgabe haben. Eigene Zeilen und geänderte Beträge bleiben.
-  function lift(){
-    if(S.v>=2) return;
-    const OLD = {'Daily Mission':60,'Training Program':85,'Peak Daily Rankings':30,'Peak Daily Challenge':15,'Daily Comfort Pack':10,'Quiz':10,'Specialty Trial':520,'Casual Games':150,'Weekend Bonus':120,'Weekly Mission':100,'Instagram':88,'Triple Clash':60,'Club Bonus':50,'Garden Order Goals':50,'Match Streak 2v2':960,'Match Streak 3v3':720,'Character Event':775,'Check-in Bonus':50,'Peak Season Rank':350,'Maintenance':300,'Triple Clash Rank Up':280,'Triple Clash Final Rank':100};
-    let same = 0;
-    S.sources.forEach(s=>{ const k = s && ROW[s.name]; if(!k || !(s.name in OLD)) return; same++;
-      if(Number(s.amount)===OLD[s.name]) s.amount = k.dia||0;
-      if(s.freq==='biweekly' && k.a && s.date && C.dow(C.dn(s.date))===3) s.date = k.a; });
-    // Quellen, die es in der alten Liste nicht gab (Läden, Exercising ...): nur dazu, wenn jemand die Liste überhaupt benutzt
-    if(same >= 11) C.SOURCES.forEach(k=>{ if(!(k.n in OLD) && !S.sources.some(s=>s && s.name===k.n)) S.sources.push(mkRow(k)); });
-    // Prognosen zählen jetzt mit. Bis 23.12.2026 waren sie aus, ohne dass das jemand gewählt hat
-    S.ev.pred = true; S.v = 2;
-  }
+  const st = window.HFHStand(KEY, Q.SETS), S = st.open(Q.defaults()), heal = ()=>Q.heal(S), firstDay = ()=>Q.firstDay(S);
   const EVX = ()=> window.HFHDiaEv || null;
 
   const $ = id => document.getElementById(id);
-  // Eingaben begrenzen: leer oder Unsinn = 0, nichts unter 0 (nur Einnahmen dürfen negativ sein), höchstens 1 Mrd. – sonst sprengen die Zahlen die Kästen
-  const LIM = 1e9, num = (v, neg) => { v = Number(v); return v !== v ? 0 : Math.min(LIM, Math.max(neg ? -LIM : 0, v)); };
-  // Konto aus dem Spiel (App "Fly High Hub" / PC-Mitschnitt, 13.12.2026): Diamanten-Stand vom Login übernehmen.
-  // cc/kontotake.js legt {t: Login-Zeit, res: {diamonds, spTickets, pity, ...}} in "hfh:konto:res"; neuer als der letzte Stand = übernehmen.
-  // Startdatum = Tag des Logins (die Simulation rechnet von dort weiter), heutige Belohnungen gelten als noch nicht abgeholt.
-  const KRES = {sp:'spTickets', ur:'ultraTickets', mem:'memoryTickets'}, KINDS = Object.keys(KRES);
-  const cnt = v => Math.min(99999, Math.max(0, Math.floor(Number(v)) || 0));
-  const firstDay = () => iso(addDays(parse(S.startDate), S.todayDone ? 1 : 0)); // erster Tag, dessen Einnahmen beim jetzigen Stand noch zählen
-  // Tickets: S.tix = {sp:[Zahl, Tag], ur:…, mem:…}. Tag = der erste, dessen Einnahmen noch dazukommen. Er kann je Art ein anderer sein, weil nicht jeder
-  // Login alle Zahlen hat. Bis 24.12.2026 standen die Tickets ohne Tag beim Pull-Planer, davor beim Charakter-Planer.
-  function tickets(){
-    const neu = !S.tix || typeof S.tix!=='object'; // Umstieg: Der Login von jetzt ist danach schon eingerechnet
-    if(neu){
-      // alt = der Login, den die alte Fassung zuletzt übernommen hat (tixT: Der neue Pull-Planer hat schon gespeichert, kontoT gehört dann ihm).
-      // Ihre Tickets können seitdem von Hand geändert sein und gelten weiter, bis ein neuerer Login kommt.
-      const p = read('hfh-pullplan-v1') || {}, k = read('hfh:konto:res') || {}, r = k.res || {}, t = +k.t || 0, alt = +(p.v===2 ? p.tixT : p.kontoT) || 0, old = {sp:p.tix, ur:p.tixU};
-      S.tix = {};
-      KINDS.forEach(n=>{
-        const g = t && typeof r[KRES[n]]==='number' ? cnt(r[KRES[n]]) : null, c = g!==null && (t>alt || old[n]===undefined) ? g : cnt(old[n] || (g===null && n==='sp' ? S.cp.tix : 0));
-        S.tix[n] = [c, c===g && (t>=alt || old[n]===undefined) ? iso(new Date(t)) : firstDay()];
-      });
-    }
-    KINDS.forEach(n=>{ const [c, d] = Array.isArray(S.tix[n]) ? S.tix[n] : []; S.tix[n] = [cnt(c), Math.abs(daysBetween(String(d), today)) <= 3660 ? d : firstDay()]; });
-    return neu;
-  }
-  function login(had){
-    const k = read('hfh:konto:res'), r = k && k.res, t = k ? +k.t : 0; if(!r || !(t > (+S.kontoT||0))) return;
-    const d = iso(new Date(t)); S.kontoT = t;
-    if(typeof r.diamonds==='number'){ S.cur = num(r.diamonds); S.startDate = d; S.todayDone = false; delete S.rolled; }
-    if(!had) KINDS.forEach(n=>{ if(typeof r[KRES[n]]==='number') S.tix[n] = [cnt(r[KRES[n]]), d]; });
-  }
-  // Tickets am Morgen des Tages b (als Nummer), mit den Einnahmen i. Gelten sie erst ab einem späteren Tag, kann das unter 0 sein: Was sie bis dahin
-  // bekommen, rechnet der Kern ja noch dazu. Angezeigt wird dann 0.
-  function tixAt(b, i){
-    const r = {};
-    KINDS.forEach(k=>{ const [n, d] = S.tix[k], a = C.dn(d), z = a===b ? 0 : C.walk({start:Math.min(a,b), sources:i.sources, plan:i.plan}, Math.max(a,b)-1)[k]; r[k] = a<b ? n+z : n-z; });
-    return r;
-  }
+  const tixAt = (b, i) => Q.tixAt(S, b, i);
   st.auto(S, heal);
   // Ein zweites Fenster, der Abgleich mit dem Konto oder ein Login aus dem Spiel hat gespeichert: gilt hier sofort. Nur das Feld, in dem gerade jemand
   // schreibt, bleibt stehen, bis er es verlässt (late).
@@ -162,9 +81,8 @@ const _choice = _in({ de: (d) => ` Zuletzt konnte man sie bis ${d} in einem Ausw
   document.addEventListener('focusout', ()=>{ if(late){ late = false; setTimeout(fill, 250); } });
 
   // ---------- Simulation ----------
-  // Zeilen der Tabelle für den Kern; Tickets der bekannten Quellen kommen über den Namen dazu
-  function coreSources(){ return S.sources.filter(s=>s && s.on).map(s=>{ const k = ROW[s.name]||{}; return {n:s.name, f:s.freq, day:s.day, a:s.date||today, dia:num(s.amount,1), sp:k.sp||0, ur:k.ur||0, mem:k.mem||0, ev:s.ev||k.ev}; }); }
-  function coreInp(){ const ev = EVX(), i = ev && ev.inp ? ev.inp() : null; if(i) return i; const o = {start:C.dn(S.startDate), done:!!S.todayDone, sources:coreSources(), plan:null}; o.have = Object.assign({dia:num(S.cur)}, tixAt(C.dn(firstDay()), o)); return o; }
+  const coreSources = ()=>Q.sources(S);
+  function coreInp(){ const ev = EVX(); return (ev && ev.inp ? ev.inp() : null) || Q.input(S); }
   // series[i] = Stand am Ende von Tag start+i, dazu die Tickets, die bis dahin dazukommen
   function simulate(days){
     const i = coreInp(), start = parse(S.startDate||today), out = [], h = i.have;
@@ -387,7 +305,7 @@ const _choice = _in({ de: (d) => ` Zuletzt konnte man sie bis ${d} in einem Ausw
     update: ()=>{ renderSources(); update(); },
     // Tickets am Tag des Stands {sp, ur, mem}; mit Art und Zahl: ändern (Kacheln des Pull-Planers). tixAt/tixFrom braucht lib/diaev.js
     tix(k, n){ if(k){ S.tix[k] = [cnt(n), firstDay()]; save(); } const h = coreInp().have; return {sp:h.sp, ur:h.ur, mem:h.mem}; },
-    tixAt, tixFrom: ()=>Math.min(...KINDS.map(k=>C.dn(S.tix[k][1]))),
+    tixAt, tixFrom: ()=>Q.tixFrom(S),
     // SP-/UR-Tickets aus Events vom Stand bis einschließlich isoD (für Pull-Planer und Charakter-Planer)
     ticketsOn(isoD){ const ev = EVX(); return ev ? ev.tickets(S.startDate||today, isoD, !!S.todayDone) : {sp:0, ur:0}; },
     // Stand am Ende des Tages iso (für den Pull-Planer)
@@ -399,21 +317,8 @@ const _choice = _in({ de: (d) => ` Zuletzt konnte man sie bis ${d} in einem Ausw
   function esc(s){ return String(_n(_t(String(s)))).replace(/[&<>"]/g, c=>({'&':'&amp;','<':_t('&lt;'),'>':_t('&gt;'),'"':'&quot;'}[c])); }
   const dfDay = LDateTimeFormat({day:'2-digit',month:'2-digit',year:'numeric'});
   function fmtD(s){ return s ? dfDay.format(parse(String(s).slice(0,10))) : '–'; }
-  // Beim Öffnen wird der Stand bis heute hochgerechnet. Weitergerechnet wird jedes Mal von dem Tag, bis zu dem es schon gemacht ist (ROLL, nur auf diesem
-  // Gerät, läuft nicht mit dem Konto mit): Was vergangen ist, ändert sich nicht mehr, wenn alte Events aus den Daten fallen.
-  const ROLL = 'dia-stand-heute';
-  function rollForward(){
-    if(rollDone) return; rollDone = true;
-    st.auto(S, ()=>{
-      const now = ()=>({cur:S.cur, startDate:S.startDate, todayDone:S.todayDone, tix:S.tix}), base = JSON.stringify(now()), from = S.startDate, old = num(S.cur), c = read(ROLL), b = C.dn(today);
-      if(c && c.base===base && c.now && c.now.startDate<=today) Object.assign(S, copy(c.now));
-      const i = coreInp(), h = tixAt(b, i);
-      KINDS.forEach(k=>{ if(C.dn(S.tix[k][1]) < b) S.tix[k] = [cnt(h[k]), today]; });
-      if(S.startDate < today){ S.cur = C.stock(i, b-1).dia; S.startDate = today; S.todayDone = false; }
-      if(from < today) S.rolled = {from, old};
-      if(JSON.stringify(now())!==base) try{ localStorage.setItem(ROLL, JSON.stringify({base, now:now()})); }catch(e){}
-    });
-  }
+  // Beim Öffnen wird der Stand bis heute hochgerechnet (lib/diastate.js)
+  function rollForward(){ if(rollDone) return; rollDone = true; st.auto(S, ()=>Q.heute(S, coreInp)); }
   function showRoll(){
     const el = $('rollNote');
     if(!S.rolled){ el.hidden = true; return; }
