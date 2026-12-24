@@ -134,10 +134,10 @@ window.HFHLade = (() => {
     hinweis(); if (!start) return;
     holeAlle(braucht(h)).then(() => { if (n === nr) nachgeladen(); }, () => { if (n === nr) hinweis(true); });
   }
-  function auf() {   // erste Seite im Hub: im Verlauf liegt wie immer die Startseite darunter, sie legt keinen eigenen Eintrag an
+  function auf() {   // erste Seite im Hub: sie legt keinen eigenen Eintrag im Verlauf an. „Zurück“ führt so zur Seite davor, nicht auf eine Startseite, auf der man nie war
     if (start) return; start = true; const h = leitet(kommt) ? "" : kommt; kommt = "";
     if (!kennt(location.hash.slice(1))) history.replaceState(null, "", "#wiki");
-    if (h) location.hash = h; else dispatchEvent(new HashChangeEvent("hashchange"));
+    if (h && location.hash !== "#" + h) location.replace(location.href.split("#")[0] + "#" + h); else dispatchEvent(new HashChangeEvent("hashchange"));
   }
   // Erste Berührung (auch das Menü des Hubs): laden, aber noch nicht ausführen, was fast jede nächste Seite braucht
   const vorholen = () => { if (start && !(navigator.connection || {}).saveData) PLAN.artikel.forEach(vorab); };
@@ -1193,7 +1193,12 @@ showTab();
     if (e.key === "Enter" || e.key === " ") { e.preventDefault(); document.activeElement.click(); }
     if (e.key === "Escape") { openLd(false); ldBtn.focus(); }
   });
-  addEventListener("hashchange", () => { if (HFHLade.wiederholt()) return; chrome(); scrollTo({ top: 0 }); });
+  // Eine neue Seite beginnt oben. „Zurück“ führt an die Stelle, an der man war (Spielerliste, Spieler, zurück zur Liste): dieser Eintrag im Verlauf
+  // trägt schon ein Zeichen, oder die Hülle sagt, dass sie gerade zurückgeht
+  const hoehe = {}, zurueck = () => { if (history.state && history.state.wiki) return true; try { return parent !== window && !!parent.HFHShell.back(); } catch (e) { return false; } };
+  const zeichen = () => { try { history.replaceState(Object.assign({ wiki: 1 }, history.state), ""); } catch (e) {} };
+  addEventListener("scroll", () => { hoehe[location.hash] = scrollY; }, { passive: true }); zeichen();
+  addEventListener("hashchange", () => { if (HFHLade.wiederholt()) return; const h = location.hash, y = zurueck() && hoehe[h] || 0; zeichen(); chrome(); scrollTo({ top: 0 }); if (y) HFHLade.dann(() => { if (location.hash === h) scrollTo({ top: y }); }); });
   const btn = $("#toTop");
   const upd = () => btn.classList.toggle("on", scrollY > 600);
   addEventListener("scroll", upd, { passive: true }); upd();

@@ -384,7 +384,7 @@
     const moved = bare(location.hash) !== bare(hashAt);   // hashAt zieht erst das Ereignis nach: hook() ruft setHash mehrmals hintereinander
     const raw = curArea ? curArea : cur + (subOf(cur) ? "/" + subOf(cur) : ""), h = curArea ? raw : pretty(raw) + (extra[raw] ? "/" + extra[raw] : "");
     const hv = location.hash.slice(1), qi = hv.indexOf("?");   // Filter-Teil der Videoseiten (?o=new …) bleibt stehen, solange die Seite gleich ist
-    if (!moved && (qi > 0 ? hv.slice(0, qi) : hv) !== h) { history.replaceState(null, "", "#" + h + (qi > 0 && /videos$/.test(h) && /videos$/.test(hv.slice(0, qi)) ? hv.slice(qi) : "")); hashAt = location.hash; }
+    if (!moved && (qi > 0 ? hv.slice(0, qi) : hv) !== h) { history.replaceState(history.state, "", "#" + h + (qi > 0 && /videos$/.test(h) && /videos$/.test(hv.slice(0, qi)) ? hv.slice(qi) : "")); hashAt = location.hash; }
     paint(); if (window.HFHHead) HFHHead.draw();
     if (window.HFHStat) HFHStat.page(raw);   // Zählung unter dem inneren Namen (pot/perfect …), damit /stats/ weiter passt   // Besucherzählung (hub/stats.js), ohne persönliche Daten
   }
@@ -402,7 +402,15 @@
     const i = navButtons(id).findIndex(b => b.getAttribute("aria-selected") === "true" || b.hasAttribute("aria-current"));
     if (i >= 0 && PAGES[id][i]) sub[id] = PAGES[id][i];
   }
-  function frameHash(id, h) { try { frames[id].contentWindow.location.hash = h; return true; } catch (e) { return false; } }
+  // Seite in einer App öffnen, ohne dass der Rahmen einen eigenen Eintrag im Verlauf anlegt: den hat schon die Adresse des Hubs. Bis 24.12.2026 waren es
+  // zwei je Seite, am Handy tat jedes zweite „Zurück“ nichts. Volle Adresse, denn „#seite“ allein gälte hier für die Hülle: der Rahmen lüde den Hub in sich
+  function frameHash(id, h) { try { const l = frames[id].contentWindow.location; if (l.hash !== "#" + h) l.replace(l.href.split("#")[0] + "#" + h); return true; } catch (e) { return false; } }
+  function press(id, b) {
+    const t = b.dataset && b.dataset.tab;
+    if (id === "wiki" && t && frameHash(id, t)) return;   // das Wiki folgt nur seiner Adresse
+    if ((id === "pot" || id === "reso") && t) try { frames[id].contentWindow.history.replaceState(null, "", "#" + t); } catch (e) {}   // der Knopf findet sie dann schon vor
+    b.click();
+  }
   const hookT = {};   // laufender Takt je App: reloadFrame() beendet ihn, sonst klickt er noch in die alte Seite und verbraucht den Wunsch
   function hook(id) {
     let tries = 0;
@@ -430,10 +438,11 @@
         } catch (e) {}
         if (id === "cc") { try { ["click", "keyup"].forEach(ev => frames.cc.contentDocument.addEventListener(ev, () => setTimeout(ccMetaSync, 60, false, true), true)); } catch (e) {} ccMetaSync(); }
         const w = want[id]; want[id] = null;
-        if (w) { const i = PAGES[id].indexOf(w); if (i >= 0 && bs[i]) { bs[i].click(); sub[id] = w; } else sub[id] = id === "wiki" && ART.test(w) && frameHash(id, w) ? w : ""; }   // "" = shownSub fragt die App
+        if (w) { const i = PAGES[id].indexOf(w); if (i >= 0 && bs[i]) { press(id, bs[i]); sub[id] = w; } else sub[id] = id === "wiki" && ART.test(w) && frameHash(id, w) ? w : ""; }   // "" = shownSub fragt die App
         shownSub(id);
         syncPro(id); syncLang(id); watchPins(id);
         try { if (window.HFHStat) HFHStat.watch(frames[id].contentDocument, id); } catch (e) {}   // Klicks auf Teamsuche, Quick share … zählen
+        if (window.HFHHandy) HFHHandy.app(frames[id].contentWindow);   // „Zurück“ schließt Fenster, Runterziehen lädt neu
         if (cur === id && !curArea) { loadEl.classList.remove("on"); setHash(); }
       }
     }, 150);
@@ -446,7 +455,7 @@
     // HTML standen; der Klick lief ins Leere, danach öffnete hook() die ZUERST gewünschte Seite. Wer schnell weitertippte, landete wieder dort.
     if (!ready[id]) return wish(id, page);
     const bs = navButtons(id), i = PAGES[id].indexOf(page);
-    if (bs.length) { if (i >= 0 && bs[i]) { bs[i].click(); sub[id] = page; } else if (id === "wiki" && ART.test(page) && frameHash(id, page)) sub[id] = page; }
+    if (bs.length) { if (i >= 0 && bs[i]) { press(id, bs[i]); sub[id] = page; } else if (id === "wiki" && ART.test(page) && frameHash(id, page)) sub[id] = page; }
     else want[id] = page;
   }
   function show(id, page) {
@@ -1377,7 +1386,10 @@
     if (curArea) return location.reload();
     if (cur && frames[cur]) reloadFrame(cur);
   });
-  addEventListener("hashchange", () => { hashAt = location.hash; route(location.hash); });
+  // Jeder Eintrag im Verlauf bekommt ein Zeichen. Steht es schon da, geht der Besucher gerade zurück: das Wiki zeigt dann die Stelle, an der er war
+  let zurueckBis = 0; const zeichen = () => { if (!(history.state && history.state.hub)) try { history.replaceState(Object.assign({ hub: 1 }, history.state), ""); } catch (e) {} };
+  addEventListener("hashchange", () => { hashAt = location.hash; if (history.state && history.state.hub) zurueckBis = Date.now() + 500; else zurueckBis = 0; zeichen(); route(location.hash); });
+  zeichen();
   mq.addEventListener("change", () => { side.__h = null; paint(); });
   applyPrefs();
   // Konten (hub/account.js): war das Gerät angemeldet, kurz auf den ersten Abgleich warten, damit die Apps mit den Konto-Daten starten
@@ -1392,9 +1404,9 @@
   // Für „Stimmt nicht?“ (hub/wrong.js): Adresse und Name der offenen Seite, anders als pageInfo auch auf Übersichten und bevor die App fertig ist
   function where() {
     const r = currentRoute(), art = !curArea && cur === "wiki" && ART.test(sub.wiki || "") ? artTitle() : "";
-    return { app: curArea ? "" : cur, addr: bare(location.hash).slice(1) || "wiki/home", name: curArea ? (AREAS[curArea].l || AREAS[curArea])[L()] : art || (r ? nm(r) : ""), ver: verText() };
+    return { app: curArea ? "" : cur, id: curArea || curId(), addr: bare(location.hash).slice(1) || "wiki/home", name: curArea ? (AREAS[curArea].l || AREAS[curArea])[L()] : art || (r ? nm(r) : ""), ver: verText() };
   }
-  window.HFHShell = { reloadFrames, page: pageInfo, where, video: tabVideo, fit: fitTop, week: () => ({ school: ccSchool(), opp: CC_OPP[ccI()] }) };
+  window.HFHShell = { reloadFrames, page: pageInfo, where, back: () => Date.now() < zurueckBis, video: tabVideo, fit: fitTop, week: () => ({ school: ccSchool(), opp: CC_OPP[ccI()] }) };
   addEventListener("hfh:acct-applied", e => {
     prefs = loadPrefs(); applyPrefs(); side.__h = bar.__h = null; paint(); pinChanged();
     if (e.detail && e.detail.auto) reloadFrames();
