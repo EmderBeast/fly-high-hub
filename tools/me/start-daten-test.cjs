@@ -3,7 +3,8 @@
    node tools/me/start-daten-test.cjs   (ohne Browser, unter 5 s)
    Geprüft wird, frisch gebaut in einen leeren Ordner:
    - bestes Team und Wert sind die der CC-Seite und der Peak-Meta, nur mit Karten, die es in Global gibt, und kein Spieler steht doppelt drin
-   - „Ohne …“: die Karte gehört zum besten Team, und ohne sie sind es weniger Punkte
+   - „Ohne …“: von allen Karten des besten Teams ist es die, ohne die am wenigsten bleibt, gerechnet wie „Dein Team“. Ein neues, stärkeres Bestteam oder neue Regeln im Simulator machen die
+     Teams ohne sie nicht stärker (bis 24.12.2026 stand in Club Contest eine feste Zahl da)
    - der Test-Stand ist der aus teams/tested.json
    - „Dein Team“ (team() in wiki/lib/start.js) ist die Rechnung von „Für dich“, bei jedem Gegner und mit jedem Konto nie mehr als das beste Team, und der nächste Schritt
      bringt immer etwas
@@ -32,7 +33,11 @@ const team = (k, x) => { ok(x.t.length === 7 && x.t.every(global) && new Set(x.t
 for (const b of ['r', 'p', 'q', 'b']) {
   const x = Z.cc[b], best = C.bestAvg.tabs['b_g_' + b], B = D.cc.best['b_g_' + b]; team(b, x);
   ok(Math.abs(x.v - best.perfect / 1e6) <= .05 && x.t.join() === [...B.s, B.li].join(), `${WER[b]}: ${x.v} Mio und Aufstellung wie auf der CC-Seite`);
-  if (x.o) ok([...B.s, B.li, ...B.bench].includes(x.o[0]) && x.o[2] > 0 && x.o[2] < x.v && x.o[1] === name(x.o[0]), `${WER[b]}: ohne ${x.o[1]} sind es ${x.o[2]} Mio`);
+  // „Ohne …“ noch einmal aus den Daten: je Karte dasselbe Team mit dem besten Ersatz, den es in Global gibt, oder ein anderes, dem nichts fehlt, auch aus den Tierlisten
+  const im = t => [...t.s, t.li, ...t.b].filter(Boolean), sk = (D.cc.skala || { gl: {} }).gl[b] || 1, liste = [[D.cc.gl, sk], [D.cc.jp, sk * D.cc.jpTop[b]]].flatMap(([l, f]) => l.filter(r => r[1] !== 'L' && r[11].includes(b)).map(r => [[...r[5], ...r[6], r[7], ...r[10]].filter(Boolean), (r[9][b] || 0) * f])).filter(([ids]) => ids.every(global));
+  const rest = id => Math.max(...liste.filter(([ids]) => !ids.includes(id)).map(y => y[1]), ...(D.cc.teams || []).filter(t => t.o === b && t.v > 0 && im(t).every(y => y === id || global(y))).map(t => { if (!im(t).includes(id)) return t.v; const a = t.al[id], i = a.findIndex((y, n) => n % 2 === 0 && (!y || global(y))); return t.v * (1 + Math.min(0, a[i + 1]) / 100); })) * x.m;
+  const R = [...new Set([...B.s, B.li, ...B.bench])].filter(Boolean).map(id => [id, rest(id)]).sort((p, q) => p[1] - q[1]);
+  ok(x.o && Math.abs(x.o[2] - R[0][1]) < .15 && Math.abs(rest(x.o[0]) - R[0][1]) < .15 && x.o[2] < x.v && x.o[1] === name(x.o[0]), `${WER[b]}: am meisten fehlt ${name(R[0][0])}, ohne sind es ${R[0][1].toFixed(1)} Mio (danach ${R.slice(1, 4).map(y => name(y[0]) + ' ' + y[1].toFixed(1)).join(', ')})${x.o ? '' : ' – steht nicht da'}`);
   ok(x.m * 100 <= x.v * 1.01 && x.m * 100 >= x.v * ((D.cc.teams || []).length ? .99 : .7), `${WER[b]}: 100 % in „Für dich“ sind ${(x.m * 100).toFixed(1)} Mio, das beste Team schafft ${x.v}`);
   // Konten: genau das beste Team, alle Global-Karten, alle ohne die Karten des besten Teams (bis auf eine) und ein leeres
   const best7 = [...B.s, B.li, ...B.bench], alle = Object.keys(D.cards).map(Number).filter(global), zeig = [];
@@ -53,6 +58,10 @@ for (const b of ['r', 'p', 'q', 'b']) {
 // Wer auch Karten hat, die es nur in Japan gibt: Auf der Startseite zählen sie nicht mit, sonst stünde „Dein Team“ über dem besten Global-Team
 { const alles = Object.keys(D.cards).map(Number), wert = O => { const e = START.team(D, Z, SAVE.overview(D, 'gl', O, heute)); return Object.keys(WER).map(k => e[k].v); }, mit = wert(new Set(alles)), nur = wert(new Set(alles.filter(global))), best = Object.keys(WER).map(k => (Z.cc[k] || Z.pk[k]).v);
   ok(alles.length > alles.filter(global).length && mit.join() === nur.join() && mit.every((v, i) => v <= best[i] * 1.03), `Karten nur aus Japan zählen nicht mit: ${Object.values(WER).map((n, i) => `${n} ${mit[i].toFixed(0)}`).join(', ')}`); }
+// Ein neues Bestteam, das ein Viertel mehr Punkte macht: Bis es gemessen ist, schaffen alle Teams in den Daten in Prozent weniger (rutsch in lib.cjs), in Punkten aber genau so viel wie vorher
+{ const X = JSON.parse(JSON.stringify(D)), Y = JSON.parse(JSON.stringify(C)); X.cc.teams.forEach(t => { if (t.v) t.v /= 1.25; }); for (const b in X.cc.skala.gl) { X.cc.skala.gl[b] /= 1.25; Y.bestAvg.tabs['b_g_' + b].perfect *= 1.25; Y.bestAvg.tabs['b_g_' + b].avg *= 1.25; }
+  const S = require('./start.cjs').start({ D: X, C: Y, avg: L.listAvg(C), stand: { cc: () => null, peak: () => [] }, week: [] }).cc;
+  ok(['r', 'p', 'q', 'b'].every(b => S[b].v > Z.cc[b].v * 1.24 && S[b].o[0] === Z.cc[b].o[0] && Math.abs(S[b].o[2] - Z.cc[b].o[2]) < .15), `ein neues Bestteam mit 25 % mehr Punkten ändert nichts daran, was ohne die Karte geht (${['r', 'p', 'q', 'b'].map(b => `${S[b].o[2]} statt ${Z.cc[b].o[2]}`).join(', ')})`); }
 // ---------------------------------------------------------------- Peak
 for (const k of ['atk', 'def']) {
   const x = Z.pk[k], G = D.peak[k].filter(t => t.g === 1), B = G.reduce((a, t) => (t.sc > a.sc ? t : a)); team(k, x);
