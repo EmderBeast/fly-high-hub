@@ -75,10 +75,10 @@
     da(); weiter(selbst);
   });
   addEventListener("pageshow", e => { if (e.persisted) getippt = false; da(); });   // persisted: von einer anderen Seite zurück, der Hub war nur angehalten
-  // Ein Link im Fenster ersetzt dessen Schritt: ein „Zurück“ führt zur Seite davor, ein „Vor“ wieder her
+  // Ein Link im Fenster ersetzt dessen Schritt: ein „Zurück“ führt zur Seite davor, ein „Vor“ wieder her. Räumt geh() den Schritt gerade weg, reicht halte()
   document.addEventListener("click", e => {
     const a = e.target.closest && e.target.closest("a[href]"), f = schild();
-    if (!a || !f || e.defaultPrevented || e.button || e.ctrlKey || e.metaKey || e.shiftKey || e.altKey || a.target && a.target !== "_self" || a.hasAttribute("download") || !a.closest(FENSTER + ", #side")) return;
+    if (!a || !f || ziel || e.defaultPrevented || e.button || e.ctrlKey || e.metaKey || e.shiftKey || e.altKey || a.target && a.target !== "_self" || a.hasAttribute("download") || !a.closest(FENSTER + ", #side")) return;
     if (a.origin !== location.origin || a.href === location.href || f.ort !== hier() || f.n !== history.length) return;
     e.preventDefault(); if (a.pathname !== location.pathname) ruhe = Date.now() + 5000;
     location.replace(a.href);
@@ -89,7 +89,7 @@
     for (const t of ["click", "keyup", "close"]) d.addEventListener(t, bald, true);   // close: <dialog>, das jemand mit Esc schließt
     if (nav) nav.addEventListener("navigate", e => {   // kommt vor „popstate“
       if (e.navigationType === "traverse") { taste = e.userInitiated; if (taste) getippt = false; }
-      else if (e.navigationType === "push" && e.hashChange && halte(() => { win.location.hash = new URL(e.destination.url).hash; })) e.preventDefault();
+      else if (e.navigationType === "push" && e.hashChange && halte(() => { S.neu(); win.location.hash = new URL(e.destination.url).hash; })) e.preventDefault();
     });
     // Ein Schritt, der nur im Rahmen liegt, meldet sich nur dort. Das Wiki schickt „hashchange“ auch selbst (nachgeladen), das ist kein Schritt
     if (win !== window && nav) nav.addEventListener("currententrychange", e => { if (e.navigationType !== "traverse") return bald(); if (!eigen && !ziel) getippt = false; da(); });   // eigen: das ✕ geht dort selbst zurück

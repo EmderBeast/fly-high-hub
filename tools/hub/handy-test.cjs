@@ -170,10 +170,17 @@ const warte = ms => new Promise(f => setTimeout(f, ms));
     }
     await p.geh("wiki/memories"); await p.evaluate(() => { gos = 0; }); await menue(); await w.evaluate(() => dispatchEvent(new HashChangeEvent("hashchange"))); await warte(1500); const n = await p.evaluate(() => gos), wo = await p.wo();
     ok(n === 1 && wo === "wiki/memories", "langsam: das Wiki lädt inzwischen nach, trotzdem geht es nur einen Schritt zurück", n + " " + wo);
-    // Im Fenster gewählt (neue Adresse, der Schritt des Fensters soll weg), aber schon tippt jemand auf einen Link: der Link gewinnt
-    await p.evaluate(() => { location.hash = "me/compare"; }); while (!/compare\/\d/.test(await p.wo())) await warte(100); await p.evaluate(() => { gos = 0; stumm = true; });
-    await (await auswahl(p)).locator("dialog [data-id]:not([aria-current])").nth(3).tap(); for (let i = 0; i < 30 && !await p.evaluate(() => gos); i++) await warte(50); const vorher = await p.evaluate(() => gos); await p.evaluate(() => { location.hash = "wiki/players"; }); await warte(700);
-    ok(vorher === 1 && await p.wo() === "wiki/players" && await p.rahmen() === "wiki#players", "langsam: Karte gewählt und gleich auf einen Link getippt, der Link öffnet sich", [vorher, await p.wo(), await p.rahmen()].join(" | ")); await p.zu();
+    // Menü zu, gleich wieder auf und dort ein Link: der Schritt des ersten Menüs räumt sich noch weg
+    await menue(); await p.locator("#menuBtn").tap(); await warte(150); await p.locator('#side a[href="#wiki/players"]:visible').first().tap({ timeout: 4000 }); await warte(1500); const ba = await p.wo(), za = await wege(p, ["zurueck"]);
+    ok(ba === "wiki/players" && za === "wiki/memories", "langsam: Menü zu, gleich wieder auf und dort weiter, ein Zurück führt zur Seite davor", ba + " | " + za);
+    // Im Fenster gewählt (neue Adresse, der Schritt des Fensters soll weg), aber schon tippt jemand auf einen Link: beides bleibt, der Link öffnet sich. Kommt der Schritt nie an, wartet er höchstens drei Sekunden
+    for (const nie of [false, true]) {
+      await p.evaluate(() => { location.hash = "me/compare"; }); while (!/compare\/\d/.test(await p.wo())) await warte(100); await p.evaluate(nie => { gos = 0; stumm = nie; }, nie);
+      await (await auswahl(p)).locator("dialog [data-id]:not([aria-current])").nth(3).tap(); for (let i = 0; i < 30 && !await p.evaluate(() => gos); i++) await warte(50); const vorher = await p.evaluate(() => gos), paar = await p.wo(); await p.evaluate(() => { location.hash = "wiki/players"; }); await warte(nie ? 3400 : 1100);
+      const wo = await p.wo(), r = await p.rahmen(); await p.evaluate(() => { stumm = false; }); const z = await wege(p, ["zurueck"]);
+      ok(vorher === 1 && wo === "wiki/players" && r === "wiki#players" && /compare\/\d/.test(paar) && z === paar, "langsam: Karte gewählt und gleich auf einen Link getippt, der Link öffnet sich" + (nie ? ", auch wenn der Schritt nie ankommt" : ""), [vorher, wo, r, paar, z].join(" | "));
+    }
+    await p.zu();
   };
   const vorMitLuecke = async () => {   // Tablet: aus Chat und Menü heraus weiter, zurück, wieder vor, und noch während der Hub den alten Schritt überspringt, geht die Suche auf
     const p = await auf("wiki/players", { width: 820, height: 1180 }); await p.geh("wiki/memories"); await p.locator(".chatbtn").tap(); await warte(400); await p.locator("#menuBtn").tap(); await warte(400);
@@ -289,10 +296,12 @@ const warte = ms => new Promise(f => setTimeout(f, ms));
     ["wiki/players", 'setTimeout(() => { location.hash = "cc/lineup"; }, 300)', "cc/lineup", "der Schritt kommt erst nach zwei Sekunden an", "wiki/players", 2000], ["wiki/players", APP + '.location.hash = "player-5701"', "wiki/player-5701", "Karte in der Liste angetippt"],
     ["peak/lineup", APP + ".document.querySelector('.pk-bnav button[data-k=\"3\"]').click()", "peak/improve", "Reiter in Peak angetippt (kein eigener Schritt)", "wiki/home"], ["peak/meta", APP + ".document.querySelector('[data-mine]').click()", "peak/lineup", "Peak wechselt selbst die Seite"]];
   const sofort = async ([wo, code, hin, was, danach = wo, spaet = 0]) => {
-    const p = await wettlauf(); await p.geh(wo); if (wo === "peak/meta") await p.app("peak").waitForSelector("[data-mine]", { state: "attached" });
+    const p = await wettlauf(), karte = /player-/.test(hin), hoehe = () => p.app("wiki").evaluate(() => Math.round(scrollY));
+    if (karte) { await p.geh(wo); await p.geh(hin); await p.app("wiki").waitForFunction(() => { scrollTo(0, 900); return scrollY === 900; }); await p.zurueck(); }   // die Seite war schon offen: trotzdem beginnt sie oben
+    else await p.geh(wo); if (wo === "peak/meta") await p.app("peak").waitForSelector("[data-mine]", { state: "attached" });
     await p.tipp(); await p.neu(code, -1, spaet); await p.locator("#menuBtn").tap(); await p.waitForFunction(() => (history.state || {}).fenster); await p.touchscreen.tap(380, 500); const da = await p.da(hin); await warte(spaet ? 2300 : 500);
-    const bleibt = await p.da(hin); await p.evaluate(() => { __spaet = 0; }); await p.zurueck(); const r = await p.da(danach);
-    ok(da === hin && bleibt === hin && r === danach && !p.fehler.length, "Menü zu und sofort weiter: " + was + ", dann führt Zurück zur Seite davor", [da, bleibt, r, ...p.fehler].join(" | ")); await p.zu();
+    const bleibt = await p.da(hin), y = karte ? await hoehe() : 0; await p.evaluate(() => { __spaet = 0; }); await p.zurueck(); const r = await p.da(danach);
+    ok(da === hin && bleibt === hin && y < 60 && r === danach && !p.fehler.length, "Menü zu und sofort weiter: " + was + ", dann führt Zurück zur Seite davor", [da, bleibt, y, r, ...p.fehler].join(" | ")); await p.zu();
   };
 
   const L = [...Object.entries(WEGE).map(w => () => weg(w)), erstesWiki, umleitung, ...Object.entries(FENSTER).map(f => () => einFenster(f)), vonSelbst, ausDemMenue, imRahmen, stelle, runter, pc, vor, weiterMitFenster, karteWaehlen, ausDerApp, neuGeladen, tablet, videos, runter2, beitrag, ausDemPopup, ohneTipp, haengt, langsam, zweiFenster, nurKlick, peakKreuz, rahmenZurueck, vorMitLuecke, rennen, ...RENNEN.map(w => () => sofort(w))];

@@ -1238,7 +1238,7 @@
 
   // Öffnen: Teams werden eingespielt, alles andere ist eine Adresse
   function pinOpen(id) {
-    const p = pinRaw().find(x => x.id === id); if (!p) return;
+    const p = pinRaw().find(x => x.id === id); if (!p || window.HFHHandy && HFHHandy.halte(() => pinOpen(id))) return;
     if (p.k === "ccteam") return openCcTeam(p);
     if (p.k === "peakteam") return openPeakTeam(p);
     if (location.hash.slice(1) === p.h) route(p.h); else location.hash = p.h;
@@ -1447,7 +1447,7 @@
     const r = currentRoute(), art = !curArea && cur === "wiki" && ART.test(sub.wiki || "") ? artTitle() : "";
     return { app: curArea ? "" : cur, id: curArea || curId(), addr: bare(location.hash).slice(1) || "wiki/home", name: curArea ? (AREAS[curArea].l || AREAS[curArea])[L()] : art || (r ? nm(r) : ""), ver: verText() };
   }
-  window.HFHShell = { reloadFrames, nochmal, page: pageInfo, where, back: () => Date.now() < zurueckBis, schritt, lauf: () => ({ richtung, vorn: stelle >= letzte }), video: tabVideo, fit: fitTop, week: () => ({ school: ccSchool(), opp: CC_OPP[ccI()] }) };
+  window.HFHShell = { reloadFrames, nochmal, page: pageInfo, where, back: () => Date.now() < zurueckBis, neu: () => { zurueckBis = 0; }, schritt, lauf: () => ({ richtung, vorn: stelle >= letzte }), video: tabVideo, fit: fitTop, week: () => ({ school: ccSchool(), opp: CC_OPP[ccI()] }) };
   addEventListener("hfh:acct-applied", e => {
     prefs = loadPrefs(); applyPrefs(); side.__h = bar.__h = null; paint(); pinChanged();
     if (e.detail && e.detail.auto) reloadFrames();
