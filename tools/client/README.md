@@ -79,7 +79,7 @@ Der Client (`hfh_client_seen.py`, `hfh_client_server.py`) schickt an `POST /api/
 - Match Guess wird erst gezeigt, wenn es bestätigt ist (23.12.2026): mindestens zwei verschiedene Internet-Anschlüsse haben am selben Tag
   (UTC) dieselben Aufstellungen gemeldet, bei einem fertigen Tag auch dasselbe Ergebnis. Der Support des offenen Tages ist der höchste Stand,
   den zwei Anschlüsse gesehen haben. Bis dahin bleibt der bisherige Stand stehen; bei mehreren bestätigten gewinnt der mit den meisten
-  Anschlüssen. Eine neue Runde löst die alte ab, sobald ihr erster Tag bestätigt ist. Kommt das Ende einer Runde erst Wochen später an, gehört es weiter zu ihr. `wait` in `?servers=1` = Tage, die bisher nur ein
+  Anschlüssen. Eine neue Runde löst die alte ab, sobald ihr erster Tag bestätigt ist. `wait` in `?servers=1` = Tage, die bisher nur ein
   Anschluss gemeldet hat. Global im Wiki und im Discord kommt nicht von hier, sondern vom Mitschnitt des PCs (`tools/matchguess/pc`).
 - Gegner: ein Team ist eine Zeile, seine Karten stehen als JSON in `cards` (vor dem 23.12.2026 je Karte eine Zeile in `client_seen_cards`,
   die wird nur noch gelesen und verschwindet, sobald dasselbe Team wieder gemeldet wird).

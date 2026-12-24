@@ -9,6 +9,7 @@ export { ADMIN_H, sha256 };
 export { readJson } from "./body.js";
 
 export const HIDE_AT = 3, NEW_MS = 3 * 864e5, REASONS = ["spam", "abuse", "copyright", "personal", "illegal", "other"];
+export const ONLINE_MS = 200e3;   // so lange nach der letzten gespeicherten Meldung seines Clients gilt jemand als online (functions/api/client/social.js)
 const SCHEMA = [
   `CREATE TABLE IF NOT EXISTS client_people (uid TEXT PRIMARY KEY, bio TEXT, vis TEXT NOT NULL DEFAULT 'friends', show TEXT, updated INTEGER, hidden INTEGER NOT NULL DEFAULT 0, ban INTEGER NOT NULL DEFAULT 0)`,
   `CREATE TABLE IF NOT EXISTS client_blocks (a TEXT NOT NULL, b TEXT NOT NULL, at INTEGER, PRIMARY KEY (a, b))`,

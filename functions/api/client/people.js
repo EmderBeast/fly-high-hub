@@ -19,7 +19,7 @@
 // ja → sofort sichtbar, nein → nicht gespeichert, unsicher oder Prüfung nicht möglich → wartet auf Emder. Animierte GIFs warten
 // immer: die KI sieht nur das erste Bild. Bis zur Freigabe sieht es nur der Besitzer.
 // Einstellungen (alle optional): PEOPLE_OFF=1 schaltet ab, PEOPLE_MODEL (claude-haiku-5-5), PEOPLE_AI_DAY (200 Prüfungen am Tag).
-import { json, err, userOf, ensurePeople, readJson, rate, clean, lines, nameOf, newId, faces, FACE, hasLink, isNew, areFriends, blocked, uidOfCode, report } from "../../../chat-api/people.js";
+import { json, err, userOf, ensurePeople, readJson, rate, clean, lines, nameOf, newId, faces, FACE, hasLink, isNew, areFriends, blocked, uidOfCode, report, ONLINE_MS } from "../../../chat-api/people.js";
 import { readBytes, badBody } from "../../../chat-api/body.js";
 import { claude } from "../../../chat-api/claude.js";
 import { take } from "../../../chat-api/limit.js";
@@ -265,7 +265,7 @@ async function users(db, q) {
   const rs = await db.prepare(`SELECT u.rowid AS n, u.name, u.avatar, u.created, u.seen, s.seen AS client, p.ban, p.hidden, p.vis FROM users u LEFT JOIN client_social s ON s.uid = u.id LEFT JOIN client_people p ON p.uid = u.id
     WHERE u.rowid < ? AND (? = '' OR instr(lower(u.name), lower(?)) > 0) ORDER BY u.rowid DESC LIMIT 100`).bind(before, s, s).all();
   const day = Date.now() - 864e5, t = await db.prepare(`SELECT COUNT(*) AS all_, SUM(CASE WHEN created > ? THEN 1 ELSE 0 END) AS fresh FROM users`).bind(Date.now() - 7 * 864e5).first();
-  const c = await db.prepare(`SELECT COUNT(*) AS n, SUM(CASE WHEN seen > ? THEN 1 ELSE 0 END) AS today, SUM(CASE WHEN seen > ? THEN 1 ELSE 0 END) AS now_ FROM client_social WHERE seen > 0`).bind(day, Date.now() - 150e3).first();
+  const c = await db.prepare(`SELECT COUNT(*) AS n, SUM(CASE WHEN seen > ? THEN 1 ELSE 0 END) AS today, SUM(CASE WHEN seen > ? THEN 1 ELSE 0 END) AS now_ FROM client_social WHERE seen > 0`).bind(day, Date.now() - ONLINE_MS).first();
   return json({ total: t.all_, week: t.fresh || 0, client: c.n, today: c.today || 0, online: c.now_ || 0, users: rs.results || [] });
 }
 

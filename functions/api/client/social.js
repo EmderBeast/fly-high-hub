@@ -13,14 +13,18 @@
 //   POST /api/client/social {op:"invite_done", id}                    Einladung gesehen/erledigt
 // Der Freundescode ("ABCD-EFGH") wird beim ersten Aufruf angelegt. Status sehen nur bestätigte Freunde.
 import { ensureDuel, duelsQ, duelList } from "./duel.js";
-import { ensurePeople, line, nameOf, faces, FACE } from "../../../chat-api/people.js";
+import { ensurePeople, line, nameOf, faces, FACE, ONLINE_MS } from "../../../chat-api/people.js";
 import { take } from "../../../chat-api/limit.js";
 import { tokenUser } from "../../../chat-api/token.js";
 import { tables } from "../../../chat-api/once.js";
 import { readJson, badBody } from "../../../chat-api/body.js";
-const ONLINE_MS = 150e3, INVITE_TTL = 30 * 60e3, INVITE_WINDOW = 10 * 60e3, INVITE_MAX = 20, MAX_FRIENDS = 200, MAX_REQ = 100, MAX_IN = 200;
-const SAVE_MS = 80e3;    // unveränderter Status: nur jede zweite Meldung speichern, geschriebene Zeilen sind knapp. Bleibt mit einer Minute dazu unter ONLINE_MS
-const DEVICE_MS = 75e3;  // so lange gilt der Status eines PCs gegenüber einem zweiten. Darum wird im Match jede Meldung gespeichert (jede Minute kommt eine)
+const INVITE_TTL = 30 * 60e3, INVITE_WINDOW = 10 * 60e3, INVITE_MAX = 20, MAX_FRIENDS = 200, MAX_REQ = 100, MAX_IN = 200;
+// Der Client meldet sich jede Minute. Unverändert wird nur jede zweite Meldung gespeichert (geschriebene Zeilen sind knapp), im Match jede. Fällt eine
+// aus, gilt der letzte Stand trotzdem weiter: ONLINE_MS (chat-api/people.js) reicht für zwei Abstände und eine Minute dazu.
+const SAVE_MS = 80e3;
+// So lange gilt der Status eines PCs gegenüber einem zweiten: länger als zwei Minuten (Abstand beim Speichern, im Match darf eine Meldung fehlen),
+// und mit einer Minute dazu noch unter ONLINE_MS: geht der eine PC aus, übernimmt der andere, bevor das Konto als offline gilt
+const DEVICE_MS = 135e3;
 const STATES = new Set(["menu", "lobby", "match", "idle"]);
 const SCHEMA = [
   `CREATE TABLE IF NOT EXISTS client_social (uid TEXT PRIMARY KEY, code TEXT UNIQUE NOT NULL, presence TEXT, seen INTEGER)`,
@@ -89,11 +93,12 @@ async function op(req, db, user) {
   const now = Date.now(), o = String(b.op || "");
   if (o === "presence" || o === "offline") {   // kommt am häufigsten: der Code wird nur angelegt, wenn es ihn noch nicht gibt
     const p = { state: STATES.has(b.state) ? b.state : "menu", mode: str(b.mode, 40), server: str(b.server, 40), detail: str(b.detail, 80), badge: str(b.badge, 24), pc: user.tid };
-    // hat sich eben ein anderer PC dieses Kontos gemeldet? Dann meldet ihn dieser nicht ab, und ein laufendes Match dort bleibt stehen
-    const other = `COALESCE(seen > ?2 - ${DEVICE_MS} AND json_extract(presence, '$.pc') != ?3, 0)`;
-    const save = o === "offline" ? db.prepare(`UPDATE client_social SET seen = ?2 - ${ONLINE_MS} - 1 WHERE uid = ?1 AND NOT ${other}`).bind(user.id, now, user.tid)
-      : db.prepare(`UPDATE client_social SET presence = ?4, seen = ?2 WHERE uid = ?1 AND (presence IS NOT ?4 OR ?5 = 'match' OR seen <= ?2 - ${SAVE_MS})
-          AND (?5 = 'match' OR NOT ${other} OR json_extract(presence, '$.state') != 'match')`).bind(user.id, now, user.tid, JSON.stringify(p), p.state);
+    // Ein Konto, zwei PCs: gezeigt wird, was zuletzt gemeldet wurde. Ein laufendes Match bleibt aber stehen, solange der andere PC es weiter meldet,
+    // und wer zugeht, meldet nur sich selbst ab, nicht den anderen
+    const pc = `json_extract(presence, '$.pc')`, playing = `COALESCE(seen > ?2 - ${DEVICE_MS} AND ${pc} != ?3 AND json_extract(presence, '$.state') = 'match', 0)`;
+    const save = o === "offline" ? db.prepare(`UPDATE client_social SET seen = ?2 - ${ONLINE_MS} - 1 WHERE uid = ?1 AND COALESCE(${pc}, ?3) = ?3`).bind(user.id, now, user.tid)
+      : db.prepare(`UPDATE client_social SET presence = ?4, seen = ?2 WHERE uid = ?1 AND (presence IS NOT ?4 OR ?5 = 'match' OR seen <= ?2 - ${SAVE_MS}) AND (?5 = 'match' OR NOT ${playing})`)
+        .bind(user.id, now, user.tid, JSON.stringify(p), p.state);
     const [, there] = await db.batch([save, db.prepare(`SELECT 1 AS x FROM client_social WHERE uid = ?`).bind(user.id)]);
     if (!there.results.length) { await myCode(db, user.id); await save.run(); }
     return json({ ok: true });

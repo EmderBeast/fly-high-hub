@@ -54,13 +54,15 @@ const say = (who, state, detail = "") => call(who, { op: "presence", state, deta
   ok(s1 === "online match 12:9" && s2 === s1 && s3 === s1, `zweiter PC nur offen oder zu: das Match bleibt zu sehen (${[s1, s2, s3].join(" | ")})`);
   await say("a", "match", "13:9"); const s4 = await seenBy(); await say("a2", "match", "1:0"); const s5 = await seenBy(); await say("a2", "menu"); const s6 = await seenBy();
   ok(s4 === "online match 13:9" && s5 === "online match 1:0" && s6 === "online menu", `derselbe PC und ein neues Match gelten sofort (${[s4, s5, s6].join(" | ")})`);
-  // der PC mit dem Match meldet sich jede Minute, gespeichert wird davon nur jede zweite: dazwischen darf der andere ihn nicht verdrängen
-  now += 1e6; const saw = []; for (let i = 0; i < 12; i++) { await say("a", "match", "9:9"); now += 20e3; await say("a2", "menu"); saw.push(await seenBy()); await off("a2"); saw.push(await seenBy()); now += 42e3; saw.push(await seenBy()); }
-  ok(saw.every(x => x === "online match 9:9"), `zwölf Minuten Match neben einem offenen Client: immer das Match (${[...new Set(saw)].join(" | ")})`);
-  const gap = []; for (let first = 0; first < 60e3; first += 5e3) {   // der PC mit dem Match geht aus, der andere meldet sich weiter jede Minute
-    now += 1e6; await say("a", "match", "20:20"); const t0 = now; for (let t = 5e3; t <= 240e3; t += 5e3) { now = t0 + t; if (t % 60e3 === first) await say("a2", "menu"); const s = await seenBy(); if (!s.startsWith("online")) gap.push(`${first / 1e3}/${t / 1e3}`); }
-    if (await seenBy() !== "online menu") gap.push(`${first / 1e3}/Ende`); }
-  ok(!gap.length, "meldet sich der PC mit dem Match nicht mehr, gilt der andere, ohne Lücke" + (gap.length ? ": " + gap.slice(0, 6).join(" ") : ""));
+  // Zwei PCs, jeder meldet sich jede Minute, in jeder Lage zueinander (first = so viele Sekunden nach dem ersten meldet sich der zweite).
+  // look(Status von PC 1 je Minute oder null = nichts, Ende in Minuten, erlaubt) → Zeitpunkte, zu denen Freunde etwas anderes sehen
+  const look = async (one, end, good) => { const bad = []; for (let first = 5; first < 60; first += 10) { now += 1e7; const t0 = now;
+    for (let s = 0; s < end * 60; s += 5) { now = t0 + s * 1e3; const x = s % 60 === 0 && one(s / 60); if (x) await (x === "aus" ? off("a") : say("a", ...x)); if (s % 60 === first) await say("a2", "menu"); const v = await seenBy(); if (!good(v, s)) bad.push(`+${first}: ${v || "nichts"} nach ${s} s`); } } return bad.slice(0, 3).join(", "); };
+  const M = ["match", "9:9"], is = v => v === "online match 9:9"; let r;
+  r = await look(() => M, 8, is); ok(!r, "Match neben einem offenen Client: immer das Match " + r);
+  r = await look(m => m !== 3 && M, 8, is); ok(!r, "auch wenn eine Meldung ausfällt " + r);
+  r = await look(m => m < 3 && M, 8, (v, s) => v.startsWith("online") && (s < 400 || v === "online menu")); ok(!r, "geht der PC mit dem Match aus, übernimmt der andere ohne Lücke " + r);
+  { now += 1e7; const bad = []; for (let s = 0; s < 1200; s += 5) { if (s % 60 === 0 && s !== 240) await say("a", "menu"); if (s % 60 === 35) await off("a2"); const v = await seenBy(); if (v !== "online menu") bad.push(s); now += 5e3; } ok(!bad.length, "ein zweiter PC, der zugeht, meldet den ersten nicht ab, auch wenn eine Meldung ausfällt " + bad.slice(0, 4)); }
   await say("a", "menu"); await off("a2"); const s7 = await seenBy(); await off("a"); const s8 = await seenBy(); ok(s7 === "online menu" && s8 === "offline", `ein Client geht zu, der andere ist noch offen: online (${s7}), beide zu: ${s8}`);
   ok(!/"pc"/.test(JSON.stringify((await call("c")).j)), "welcher PC es war, geht niemanden etwas an"); }
 
