@@ -54,7 +54,7 @@ const sha = s => crypto.createHash('sha256').update(s).digest('hex');
 const lf = s => s.replace(/\r\n/g, '\n');
 const esc = s => s.replace(/<\/script/gi, '<\\/script');          // wie live/build.js: "</script" darf im Seitentext nicht stehen
 const unesc = s => s.replace(/<\\\/script/gi, '</script');
-const read = f => fs.readFileSync(path.join(ROOT, f), 'utf8');
+const read = f => lf(fs.readFileSync(path.join(ROOT, f), 'utf8'));           // Windows holt die Dateien mit \r\n ab, der Kern-Abzug und die Prüfsummen kennen nur \n
 
 // ---------------------------------------------------------------- Kern lesen / holen
 function loadCore() {
@@ -62,10 +62,10 @@ function loadCore() {
   if (!fs.existsSync(mf)) throw new Error('sim/core/manifest.json fehlt: erst --from <Simulator-Repo> laufen lassen');
   const m = JSON.parse(fs.readFileSync(mf, 'utf8')), src = {};
   for (const f of m.order) {
-    src[f] = fs.readFileSync(path.join(CDIR, 'src', f), 'utf8');
+    src[f] = lf(fs.readFileSync(path.join(CDIR, 'src', f), 'utf8'));
     if (sha(src[f]) !== m.files[f].sha256) throw new Error(`sim/core/src/${f} passt nicht zu manifest.json (von Hand geändert?). Kern nur über --from ändern.`);
   }
-  const data = fs.readFileSync(path.join(CDIR, 'data', 'hfh_data.json'), 'utf8');
+  const data = lf(fs.readFileSync(path.join(CDIR, 'data', 'hfh_data.json'), 'utf8'));
   if (sha(data) !== m.data.sha256) throw new Error('sim/core/data/hfh_data.json passt nicht zu manifest.json');
   return {m, src, data};
 }
