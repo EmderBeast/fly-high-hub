@@ -12,9 +12,9 @@
   const S = window.HFHShell;
 
   // ---------- 1. „Zurück“ schließt das oberste Fenster ----------
-  // Eine Wache für die Fenster der Hülle und der offenen App. Steht eins offen, liegt dafür ein eigener Schritt im Verlauf (state.fenster, mit der Adresse
-  // der Seite darunter). „Zurück“ verbraucht ihn, und das oberste Fenster geht zu. Schließt man es selbst, nimmt pruefe() den Schritt wieder weg. Blieb einer
-  // liegen, weil es aus dem Fenster heraus weiterging, wird er auf dem Weg zurück oder vor übersprungen
+  // Eine Wache für die Fenster der Hülle und der offenen App. Jedes offene Fenster hat einen eigenen Schritt im Verlauf: state.fenster = { ort: Adresse der
+  // Seite darunter, k: das wievielte Fenster }. Geht jemand zurück, schließen sich die obersten Fenster, bis so viele offen sind, wie der Eintrag sagt. Schließt
+  // man eins selbst, geht pruefe() den Schritt zurück. Blieb einer liegen, weil es aus dem Fenster heraus weiterging, wird er übersprungen
   const FENSTER = 'dialog[open], [role="dialog"]', EIGEN = /^\/(cc|peak)\//;   // CC und Peak haben ihre eigene Wache, sie fragt im Match auch nach
   const rahmen = () => { const f = document.querySelector("#main iframe.on"); return f && f.contentWindow; };
   let reihe = [];   // offene Fenster, zuletzt geöffnetes hinten
@@ -38,31 +38,34 @@
   }
 
   const hier = () => location.hash.split("?")[0], seite = ort => ort.split("/").slice(0, 2).join("/"), schild = () => (history.state || {}).fenster;
+  const soll = () => { const f = schild(); return f && f.ort === hier() ? f.k : 0; };   // so viele Fenster gehören zu diesem Eintrag
   const fremd = () => { try { const s = rahmen().history.state; return !!(s && (s.hfhWin || s.pkWin)); } catch (e) { return false; } };   // obenauf liegt der Schritt eines Fensters von CC oder Peak
-  let aktiv = false, uhr = 0, ruhe = 0, mit = "";
+  // getippt: seit dem letzten „Zurück“ oder „Vor“ hat jemand die Seite berührt. Ohne das legt pruefe() keinen Schritt an: die Zurück-Taste von Chrome
+  // überspringt dann alle Einträge der Seite und führt aus dem Hub hinaus (chromium/docs/history_manipulation_intervention.md)
+  let getippt = false, lauf = 0, uhr = 0, ruhe = 0, wartet = false, mit = "";
   const bald = () => { if (!uhr) uhr = setTimeout(() => { uhr = 0; pruefe(); }, 80); };
-  const geh = n => { ruhe = Date.now() + 1000; history.go(n); };   // bis der Browser dort ist, sieht pruefe() noch den alten Eintrag
+  const geh = n => { ruhe = Date.now() + 3000; wartet = true; history.go(n); };   // bis der Browser dort ist, sieht pruefe() noch den alten Eintrag
+  const da = () => { ruhe = 0; wartet = false; bald(); };
   function pruefe() {
     if (Date.now() < ruhe) return bald();
-    const f = schild(), da = !!f && f.ort === hier();
-    aktiv = offene().length > 0;
-    if (aktiv) {
-      if (!da) try { S.schritt(); history.replaceState(Object.assign({ fenster: { ort: hier(), n: history.length, innen: fremd() } }, history.state), ""); } catch (e) { aktiv = false; }
-      return;
-    }
-    if (!f || fremd() && !f.innen) return;
-    const { richtung, vorn } = S.lauf(), ende = vorn && history.length <= f.n;   // ende: danach kommt nichts mehr
-    if (da) geh(richtung > 0 && !ende ? 1 : -1);
-    else if (ende && history.length === f.n && seite(f.ort) === seite(hier())) { mit = location.hash; geh(-1); }   // im Fenster gewählt, dieselbe Seite: neue Adresse mitnehmen
+    if (wartet) { wartet = false; const s = Object.assign({}, history.state); delete s.fenster; history.replaceState(s, ""); }   // dorthin geht es nicht: nicht immer wieder versuchen
+    const f = schild(), k = soll(), w = offene().length, vor = lauf > 0; lauf = 0;   // die Richtung gilt nur für die Prüfung direkt nach dem Schritt
+    if (w > k && getippt) try {
+      S.schritt(); history.replaceState(Object.assign({ fenster: { ort: hier(), k: k + 1, n: history.length, innen: fremd() } }, history.state), "");
+    } catch (e) {}
+    if (w >= k && w || !f || fremd() && !f.innen) return;
+    const ende = S.lauf().vorn && history.length <= f.n;   // danach kommt nichts mehr
+    if (k) geh(vor && !ende ? 1 : w - k);
+    else if (ende && history.length === f.n && seite(f.ort) === seite(hier())) { mit = location.hash; geh(-f.k); }   // im Fenster gewählt, dieselbe Seite: neue Adresse mitnehmen
   }
   addEventListener("popstate", () => {
-    const { richtung } = S.lauf(); ruhe = 0;
-    if (mit && richtung < 0) history.replaceState(history.state, "", mit);
+    lauf = S.lauf().richtung; if (lauf) getippt = false;
+    if (mit && lauf < 0) history.replaceState(history.state, "", mit);
     mit = "";
-    if (aktiv && richtung < 0) { const w = offene().pop(); if (w) zu(w); }
-    aktiv = false; bald();
+    if (lauf < 0) offene().slice(soll()).reverse().forEach(zu);
+    da();
   });
-  addEventListener("pageshow", () => { ruhe = 0; bald(); });
+  addEventListener("pageshow", da);
   // Ein Link im Fenster ersetzt dessen Schritt: ein „Zurück“ führt zur Seite davor, ein „Vor“ wieder her
   document.addEventListener("click", e => {
     const a = e.target.closest && e.target.closest("a[href]"), f = schild();
@@ -73,8 +76,9 @@
   });
   function hoere(win) {
     const d = win.document, eigen = EIGEN.test(win.location.pathname);
+    for (const t of ["pointerup", "keydown"]) d.addEventListener(t, e => { if (e.isTrusted && e.key !== "Escape") getippt = true; }, true);
     for (const t of ["click", "keyup", "close"]) d.addEventListener(t, bald, true);   // close: <dialog>, das jemand mit Esc schließt
-    for (const t of ["hashchange", "popstate"]) win.addEventListener(t, bald);
+    if (win !== window) for (const t of ["hashchange", "popstate"]) win.addEventListener(t, da);   // ein Schritt, der nur im Rahmen liegt, meldet sich nur dort
     if (eigen) return;
     const M = new win.MutationObserver(bald);   // Fenster, die ohne Tippen auf- oder zugehen
     if (win === window) M.observe(d.body, { subtree: true, childList: true, attributes: true, attributeFilter: ["class", "open", "hidden", "style"] });
@@ -86,7 +90,7 @@
   const darf = () => { const s = S.where(); return !s.app || LESEN.test(s.id) && !NICHT.test(s.id); };
   const TEXT = 'textarea, input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="hidden"]):not([type="file"])';
   // Etwas zu verlieren: gerade läuft eine Rechnung, ein Beitrag ist aufgeklappt, oder in einem Feld steht etwas Getipptes
-  const belegt = d => d.documentElement.hasAttribute("data-rechnet") || !!d.querySelector(".back[data-back]") || [...d.querySelectorAll(TEXT)].some(e => e.value !== e.defaultValue && e.getClientRects().length);
+  const belegt = d => d.documentElement.hasAttribute("data-rechnet") || !!d.querySelector(".back[data-back]") || [...d.querySelectorAll(TEXT)].some(e => (e.tagName === "TEXTAREA" ? e.value.trim() && !e.readOnly : e.value !== e.defaultValue) && e.getClientRects().length);
   let rad = null, laeuft = false;
   function zeige(y) {   // y = Weg des Zeichens unter der Kopfleiste
     if (!rad) {

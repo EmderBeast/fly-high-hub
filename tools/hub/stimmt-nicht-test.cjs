@@ -137,6 +137,14 @@ const entwuerfe = p => p.evaluate(() => Object.keys(sessionStorage).filter(k => 
 const rahmenAn = p => p.evaluate(() => getComputedStyle(document.querySelector("#wrong .wy label")).outlineStyle !== "none");
 const auf = async (p, ort) => { const k = await bis(p, () => knopf(p, ort)); await k.scrollIntoViewIfNeeded(); await k.click(); await D_.box(p).waitFor({ state: "visible" }); return k; };
 
+// Das Fenster lädt erst beim Antippen: ohne Netz sagt der Knopf das, danach geht es wieder
+const ohneNetz = async b => {
+  const { p, c } = await start(b, "ohneNetz", PC, "me/pick"); await zeige(p, "me/pick"); let zu = true; await p.route("**/hub/wrong.js", r => zu ? r.abort() : r.continue()); const k = await bis(p, () => knopf(p, "kopf")); await k.click();
+  const text = async () => (await k.textContent()).trim(), a = []; for (let i = 0; i < 8; i++) { await p.waitForTimeout(250); a.push(await text()); }
+  await p.waitForTimeout(1600); const danach = await text(); zu = false; await k.click(); await D_.box(p).waitFor({ state: "visible" });
+  ok(a.every(t => t === "No connection") && danach === W.TX.en.btn, `ohne Verbindung steht es zwei Sekunden lang am Knopf, dann wieder „${danach}“, und der nächste Tipp öffnet das Fenster`); await c.close();
+};
+
 // Ganzer Weg mit der Maus: zu kurz, senden, danke, Zitat
 const maus = async b => {
   const { p, c, l } = await start(b, "maus", PC, "cc/lineup"); await zeige(p, "cc/lineup"); const geladen = () => p.evaluate(() => !!window.HFHWrongFenster), vorher = await geladen(); await auf(p, "kopf");
@@ -275,7 +283,7 @@ const sprachen = async (b, vp, sprache) => {
   await new Promise(f => server.listen(0, "127.0.0.1", f)); BASE = `http://127.0.0.1:${server.address().port}`; const b = await chromium.launch();
   try {
     const halb = Math.ceil(SEITEN.length / 2);
-    await Promise.all([seiten(b, PC, SEITEN.slice(0, halb)), seiten(b, HANDY, SEITEN.slice(0, halb)), maus(b), fehler(b), zweiteAdresse(b), vorschau(b)]);
+    await Promise.all([seiten(b, PC, SEITEN.slice(0, halb)), seiten(b, HANDY, SEITEN.slice(0, halb)), maus(b), ohneNetz(b), fehler(b), zweiteAdresse(b), vorschau(b)]);
     await Promise.all([seiten(b, PC, SEITEN.slice(halb)), seiten(b, HANDY, SEITEN.slice(halb)), tastatur(b), handy(b)]);
     await Promise.all([sprachen(b, HANDY, "de"), sprachen(b, HANDY, "fr"), sprachen(b, { width: 360, height: 640 }, "es"), sprachen(b, { width: 1920, height: 1080 }, "pt"), sprachen(b, { width: 2560, height: 1440 }, "de")]);
   } catch (e) { bad++; console.error(e); }

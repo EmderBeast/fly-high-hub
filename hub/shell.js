@@ -429,8 +429,9 @@
       if (bs.length || ++tries > 80) {
         clearInterval(t);
         ready[id] = true; weg[id] = "";
-        try { frames[id].contentWindow.addEventListener("hashchange", () => syncSub(id)); } catch (e) {}
+        try { frames[id].contentWindow.addEventListener("hashchange", () => { zurueckBis = 0; syncSub(id); }); } catch (e) {}   // die App hat ihre Seite gerade geöffnet und HFHShell.back() schon gefragt
         try { frames[id].contentDocument.addEventListener("click", e => {
+          zurueckBis = 0;   // was jetzt kommt, ist eine neue Seite
           const b = e.target.closest && e.target.closest("button"); if (!b) return;
           const i = navButtons(id).indexOf(b); if (i < 0 || !PAGES[id][i]) return;
           sub[id] = PAGES[id][i]; if (cur === id && !curArea) setHash();
@@ -1368,7 +1369,9 @@
   // keine neue Adresse (src, location.replace): Chrome setzt ihn sonst beim Zurückgehen auf seine alte Seite und die Hülle zieht mit
   function reloadFrame(id) {
     clearInterval(hookT[id]); want[id] = sub[id] || null; ready[id] = false; if (cur === id && !curArea) loadEl.classList.add("on");
-    try { frames[id].contentWindow.location.reload(); } catch (e) { frames[id].src = keinNetz(id) ? frames[id].src : TABS[id]; }
+    const w = frames[id].contentWindow;
+    try { if (w.location.href !== "about:blank") return w.location.reload(); w.stop(); } catch (e) {}   // noch nichts da: erst die hängende Anfrage beenden, sonst fragt Chrome kein zweites Mal
+    frames[id].src = keinNetz(id) ? frames[id].src : TABS[id];   // auch für die Fehlerseite des Browsers: dort wirkt reload() nicht
   }
   function proOn() { return store("hfh:pro") === "1"; }
   function setPro(on) { store("hfh:pro", on ? "1" : "0"); for (const id in frames) syncPro(id); applyPrefs(); }
@@ -1415,7 +1418,7 @@
   function schritt(mehr, adr) { history.pushState(Object.assign({}, mehr, { hub: letzte = ++stelle }), "", adr); richtung = 0; merke(); }
   function schau() {
     const n = history.state && history.state.hub;
-    richtung = n ? Math.sign(n - stelle) : 0; zurueckBis = richtung ? Date.now() + 500 : 0;
+    richtung = n ? Math.sign(n - stelle) : 0; zurueckBis = richtung ? Date.now() + 5000 : 0;
     if (n) { stelle = n; letzte = Math.max(letzte, n); } else { letzte = ++stelle; try { history.replaceState(Object.assign({}, history.state, { hub: stelle }), ""); } catch (e) {} }
     merke();
   }

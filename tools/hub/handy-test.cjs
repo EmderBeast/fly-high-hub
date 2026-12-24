@@ -34,6 +34,7 @@ const warte = ms => new Promise(f => setTimeout(f, ms));
     p.steht = async (h, ms = 15000) => { const t = Date.now(); let n = ""; while (Date.now() - t < ms) { n = await p.wo(); if (n.replace("Übersicht ", "") === h && !(await p.evaluate(() => document.getElementById("load").classList.contains("on")))) { await warte(250); return true; } await warte(60); } return false; };
     p.geh = async h => { await p.evaluate(x => { const a = document.createElement("a"); a.href = "#" + x; document.body.append(a); a.click(); a.remove(); }, h); return p.steht(h); };
     p.zurueck = async () => { await p.goBack({ waitUntil: "commit", timeout: 4000 }).catch(() => {}); await warte(450); };
+    p.tipp = () => p.touchscreen.tap(225, 24);   // ein echter Tipp auf eine freie Stelle der Kopfleiste: ohne ihn legt die Wache keinen Schritt an
     p.vor = async () => { await p.goForward({ waitUntil: "commit", timeout: 4000 }).catch(() => {}); await warte(450); };
     p.app = id => p.frames().find(f => f.url().includes(`/${id}/`));
     p.rahmen = () => p.evaluate(() => { const f = document.querySelector("#main iframe.on"); return f ? f.id.slice(6) + f.contentWindow.location.hash : "-"; });
@@ -62,8 +63,8 @@ const warte = ms => new Promise(f => setTimeout(f, ms));
 
   // ---------- Zurück schließt zuerst das Fenster ----------
   const FENSTER = { "Menü": p => p.locator("#menuBtn").tap(), "Suche": p => p.locator("#searchBtn").tap(), "Chat": p => p.locator(".chatbtn").tap(),
-    "Anpassen": async p => { await p.locator("#menuBtn").tap(); await warte(300); await p.evaluate(() => [...document.querySelectorAll("#side button")].find(b => /Customize|Anpassen/.test(b.textContent)).click()); },
-    "Stimmt nicht?": p => p.evaluate(() => { const x = document.createElement("button"); x.setAttribute("data-wrong", ""); document.body.append(x); x.click(); x.remove(); }), "Kalender": p => p.evaluate(() => HFHCal.open("gl")), "Konto": p => p.evaluate(() => HFHAccount.open()) };
+    "Anpassen": async p => { await p.locator("#menuBtn").tap(); await warte(300); await p.locator("#side button", { hasText: /Customize|Anpassen/ }).first().tap(); },
+    "Stimmt nicht?": async p => { await p.locator("#menuBtn").tap(); await warte(300); await p.locator("#side .wrongOpen").tap(); }, "Kalender": async p => { await p.tipp(); await p.evaluate(() => HFHCal.open("gl")); }, "Konto": async p => { await p.tipp(); await p.evaluate(() => HFHAccount.open()); } };
   const einFenster = async ([name, oeffne]) => {
     const p = await auf("wiki/players"); await p.geh("wiki/memories"); const n0 = await p.evaluate(() => history.length);
     await oeffne(p); await warte(500); const da = await fenster(p);
@@ -86,7 +87,7 @@ const warte = ms => new Promise(f => setTimeout(f, ms));
   };
   const imRahmen = async () => {   // Fenster in einer App: Kartenauswahl im Vergleich
     const p = await auf("wiki/home"); await p.evaluate(() => { location.hash = "me/compare"; }); while (!p.app("me")) await warte(100); const m = p.app("me"); await m.locator(".vs [data-vs], .vs button").first().waitFor({ timeout: 10000 });
-    await m.evaluate(() => { const b = [...document.querySelectorAll(".vs button")].find(x => /Pick|Wähl|Change|Tausch|Card|Karte/i.test(x.textContent + x.getAttribute("aria-label"))); b.click(); }); await warte(500);
+    await m.locator('[data-pick="a"]').first().tap(); await warte(500);
     const da = await m.evaluate(() => document.querySelectorAll("dialog[open]").length); await p.zurueck(); const weg1 = await m.evaluate(() => document.querySelectorAll("dialog[open]").length), wo = await p.wo();
     ok(da === 1 && weg1 === 0 && wo.startsWith("me/compare"), "Auswahl-Fenster in der App: Zurück schließt es, die Seite bleibt", [da, weg1, wo].join(" ")); await p.zurueck();
     ok(await p.steht("wiki/home", 3000), "danach zurück zur Seite davor", await p.wo()); await p.zu();
@@ -103,13 +104,13 @@ const warte = ms => new Promise(f => setTimeout(f, ms));
     w = await wege(q, ["zurueck", "vor", "zurueck", "zurueck"]); ok(w === "wiki/memories > wiki/coaches > wiki/memories > wiki/players", "Link in einer Antwort des Chats: Zurück und Vor gehen genau eine Seite", w); ok(!q.fehler.length && !p.fehler.length, "vor und zurück: keine Skriptfehler", p.fehler.concat(q.fehler).join(" | ")); await q.zu();
   };
   const auswahl = async p => { const m = p.app("me"); await m.locator(".vs [data-pick]").first().waitFor({ timeout: 10000 }); await m.locator(".vs [data-pick]").first().tap(); await warte(400); return m; };
-  const probe = w => w.evaluate(() => { const d = document.createElement("dialog"); d.id = "probe"; d.innerHTML = '<button type="button" class="x">✕</button>'; d.firstChild.onclick = () => d.close(); document.body.append(d); d.showModal(); });
+  const probe = async p => { await p.tipp(); return p.app("wiki").evaluate(() => { const d = document.createElement("dialog"); d.id = "probe"; d.innerHTML = '<button type="button" class="x">✕</button>'; d.firstChild.onclick = () => d.close(); document.body.append(d); d.showModal(); }); };
   const probeOffen = p => p.app("wiki").evaluate(() => document.getElementById("probe").open);
   const weiterMitFenster = async () => {   // Fenster in einer App offen gelassen, über die Leiste weiter: beim Zurückkommen steht es noch da, und Schließen springt nirgendwohin
-    const p = await auf("wiki/players"); await p.geh("wiki/memories"); await probe(p.app("wiki")); await warte(400); await p.geh("me/pick"); await p.geh("wiki/coaches"); await warte(400); const da = await probeOffen(p);
+    const p = await auf("wiki/players"); await p.geh("wiki/memories"); await probe(p); await warte(400); await p.geh("me/pick"); await p.geh("wiki/coaches"); await warte(400); const da = await probeOffen(p);
     await p.app("wiki").locator("#probe .x").tap(); await warte(1500); const a = await p.wo(), z = await probeOffen(p), w = await wege(p, ["zurueck", "zurueck", "zurueck"]);
     ok(da && !z && a === "wiki/coaches" && w === "me/pick > wiki/memories > wiki/players", "Fenster in der App offen gelassen, weiter, wieder her, geschlossen: der Hub springt nicht", [da, z, a, w].join(" | ")); await p.zu();
-    const q = await auf("wiki/players"); await q.geh("wiki/memories"); await probe(q.app("wiki")); await warte(400); await q.geh("me/pick"); const r = [];
+    const q = await auf("wiki/players"); await q.geh("wiki/memories"); await probe(q); await warte(400); await q.geh("me/pick"); const r = [];
     for (let k = 0; k < 3; k++) { await q.zurueck(); await warte(300); r.push(await q.wo() + (await probeOffen(q) ? " offen" : " zu")); }
     ok(r.join(" > ") === "wiki/memories offen > wiki/memories zu > wiki/players zu", "Zurück zur Seite mit dem offenen Fenster: das nächste Zurück schließt es", r.join(" > ")); await q.zu();
   };
@@ -129,9 +130,25 @@ const warte = ms => new Promise(f => setTimeout(f, ms));
   };
   const tablet = async () => {   // ab 600 px steht der Chat neben der Seite und bleibt offen
     const p = await auf("wiki/players", { width: 820, height: 1100 }); await p.geh("wiki/memories"); await p.locator(".chatbtn").tap(); await warte(400); await p.geh("wiki/coaches"); await warte(300); const da = await fenster(p);
-    let w = await wege(p, ["zurueck", "zurueck", "zurueck"]); ok(da === "hfhchat" && w === "wiki/coaches > wiki/memories > wiki/players", "Tablet: der Chat bleibt beim Weiterblättern offen, das erste Zurück schließt ihn, dann Seite für Seite", da + " | " + w);
-    await p.geh("wiki/memories"); await p.locator(".chatbtn").tap(); await warte(300); await p.evaluate(() => [...document.querySelectorAll("#side button")].find(b => /Customize|Anpassen/.test(b.textContent)).click()); await warte(400); const zwei = await fenster(p);
+    let w = await wege(p, ["zurueck", "zurueck", "zurueck"]); ok(da === "hfhchat" && w === "wiki/coaches > wiki/memories > wiki/players", "Tablet: der Chat bleibt beim Weiterblättern offen, das erste Zurück schließt ihn, danach ist jedes eine Seite", da + " | " + w);
+    await p.geh("wiki/memories"); await p.locator(".chatbtn").tap(); await warte(300); await p.locator("#menuBtn").tap(); await warte(300); await p.locator("#side button", { hasText: /Customize|Anpassen/ }).first().tap(); await warte(400); const zwei = await fenster(p);
     w = await wege(p, ["zurueck", "zurueck", "zurueck"]); ok(zwei.split(",").length === 2 && w === "wiki/memories mit hfhchat > wiki/memories > wiki/players", "Tablet: „Anpassen“ über dem Chat, Zurück schließt erst das obere Fenster, dann den Chat", zwei + " | " + w); ok(!p.fehler.length, "Tablet: keine Skriptfehler", p.fehler.join(" | ")); await p.zu();
+  };
+  const ausDemPopup = async () => {   // Link in einem Fenster des Wikis: die neue Seite liegt nur im Rahmen als eigener Schritt
+    const p = await auf("wiki/players"); await p.geh("wiki/memories"); await probe(p); await warte(400); const w = p.app("wiki"), n = await p.evaluate(() => history.length);
+    await w.evaluate(() => { document.getElementById("probe").close(); location.hash = "coaches"; }); await p.steht("wiki/coaches"); await warte(400); const da = await p.evaluate(() => history.length) - n;
+    const r = await wege(p, ["zurueck", "vor", "zurueck", "vor", "zurueck", "zurueck"]); ok(da === 1 && r === "wiki/memories > wiki/coaches > wiki/memories > wiki/coaches > wiki/memories > wiki/players", "Link in einem Fenster des Wikis: Zurück und Vor gehen genau eine Seite", da + " | " + r); await p.zu();
+  };
+  const ohneTipp = async () => {   // geht ein Fenster von selbst auf, bleibt der Verlauf, wie er ist (Chrome überspränge die Seite sonst); ein Zurück schließt es trotzdem
+    const p = await auf("wiki/players"); await p.geh("wiki/memories"); const n = await p.evaluate(() => history.length); await p.evaluate(() => HFHCal.open("gl")); await warte(500); const n1 = await p.evaluate(() => history.length), da = await fenster(p); await p.zurueck();
+    ok(da === "cal" && n1 === n && await p.steht("wiki/players", 3000) && !(await fenster(p)), "Fenster geht ohne Tipp auf: kein eigener Schritt, Zurück schließt es und geht zur Seite davor", [da, n, n1, await p.wo(), await fenster(p)].join(" | "));
+    // der Browser geht nicht zurück (kein Eintrag davor): ein Versuch, danach ist Ruhe
+    await p.locator("#menuBtn").tap(); await warte(400); const mitSchild = await p.evaluate(() => { window.gos = 0; History.prototype.go = () => { gos++; }; return !!history.state.fenster; }); await p.touchscreen.tap(380, 500); await warte(5000);
+    const nach = await p.evaluate(() => [gos, !!history.state.fenster].join()); ok(mitSchild && nach === "1,false" && !(await fenster(p)), "der Browser geht nicht zurück: ein Versuch, dann ist Ruhe", [mitSchild, nach].join(" | ")); await p.zu();
+  };
+  const haengt = async () => {   // die allererste Anfrage einer App bleibt hängen: ↻ fragt neu
+    const p = await auf("wiki/players"); let n = 0; await p.route(u => u.pathname === "/me/", r => { if (n++) r.continue(); }); await p.evaluate(() => { location.hash = "me/pick"; }); await warte(800); const vor = n; await p.evaluate(() => document.getElementById("reload").click());
+    ok(vor === 1 && await p.steht("me/pick") && n === 2, "App hängt beim ersten Laden: „Neu laden“ fragt noch einmal", [vor, n, await p.wo()].join(" ")); await p.zu();
   };
 
   // ---------- Dieselbe Stelle ----------
@@ -142,6 +159,9 @@ const warte = ms => new Promise(f => setTimeout(f, ms));
     ok(y0 > 1000 && oben === 0 && /player-\d+/.test(wo) && Math.abs(y1 - y0) < 40 && await p.wo() === "wiki/players", "Spielerliste, Spieler, zurück: dieselbe Stelle in der Liste", [id, y0, oben, wo, y1].join(" "));
     await p.geh("wiki/memories"); await warte(500); const neu = await w.evaluate(() => scrollY); await p.zurueck(); await warte(700); const y2 = await w.evaluate(() => scrollY);
     ok(neu === 0 && Math.abs(y2 - y0) < 40, "auch wenn man über das Menü des Hubs weiterging", [neu, y2].join(" "));
+    // ein langsames Handy: bis die Liste wieder dran ist, vergeht mehr als eine halbe Sekunde
+    await p.geh("wiki/memories"); await w.evaluate(() => addEventListener("popstate", () => { for (const t = Date.now(); Date.now() - t < 900;); }, true)); await p.evaluate(() => addEventListener("popstate", () => { for (const t = Date.now(); Date.now() - t < 900;); }));
+    await p.zurueck(); let y3 = 0; for (let i = 0; i < 40 && Math.abs(y3 - y0) >= 40; i++) { await warte(200); y3 = await w.evaluate(() => scrollY); } ok(Math.abs(y3 - y0) < 40, "auch auf einem langsamen Handy", String(y3));
     await p.geh("wiki/memories"); await p.geh("wiki/players"); await warte(500); ok(await w.evaluate(() => scrollY) === 0, "neu geöffnet beginnt die Liste oben", String(await w.evaluate(() => scrollY))); await p.zu();
   };
 
@@ -181,10 +201,14 @@ const warte = ms => new Promise(f => setTimeout(f, ms));
     ok(await neu("com", () => zieh(p, 200, 200, 205, 480)), "Community: auf der Liste lädt Runterziehen neu"); await c.locator('[data-open="abcdefgh"]').first().tap(); await c.locator("textarea").first().waitFor({ timeout: 8000 }); await c.evaluate(() => scrollTo(0, 0));
     ok(!await neu("com", () => zieh(p, 200, 150, 205, 480)), "im offenen Beitrag: nichts, er bleibt offen"); await c.locator("textarea").first().fill("halb fertig"); await c.evaluate(() => scrollTo(0, 0)); await warte(200);
     ok(!await neu("com", () => zieh(p, 200, 150, 205, 480)) && await c.locator("textarea").first().inputValue() === "halb fertig", "halb geschriebener Kommentar: er bleibt stehen"); await p.zu();
+    // unter einem Video im Wiki: das Senden ist gescheitert, der Text steht wieder im Feld
+    const q = await auf("wiki/videos", true, { "/com/comments": { comments: [] }, "/acct/me": { user: { name: "Test" } } }), w = q.app("wiki"), feld = w.locator(".hc-f textarea").first(); await q.route("**/api/com/comments", r => r.request().method() === "POST" ? r.fulfill({ status: 500, json: { error: "x" } }) : r.fallback());
+    await feld.waitFor({ state: "attached", timeout: 15000 }); await feld.scrollIntoViewIfNeeded(); await feld.fill("nicht gesendet"); await w.locator(".hc-f .hc-btn").first().tap(); await warte(600); await w.evaluate(() => scrollTo(0, 0)); await warte(300);
+    ok(!await laedt(q)("wiki", () => zieh(q, 200, 230, 205, 520)) && await feld.inputValue() === "nicht gesendet", "Kommentar nicht gesendet: er bleibt beim Runterziehen stehen"); await q.zu();
   };
   const pc = async () => { const p = await auf("wiki/players", false); await p.geh("wiki/memories"); const n = await p.evaluate(() => history.length); await p.evaluate(() => HFHWrong.open()); await p.mouse.click(5, 300); await warte(400); ok(await p.evaluate(() => !window.HFHHandy) && await p.evaluate(() => history.length) === n, "am PC bleibt alles, wie es war"); await p.zu(); };
 
-  const L = [...Object.entries(WEGE).map(w => () => weg(w)), erstesWiki, umleitung, ...Object.entries(FENSTER).map(f => () => einFenster(f)), vonSelbst, ausDemMenue, imRahmen, stelle, runter, pc, vor, weiterMitFenster, karteWaehlen, ausDerApp, neuGeladen, tablet, videos, runter2, beitrag];
+  const L = [...Object.entries(WEGE).map(w => () => weg(w)), erstesWiki, umleitung, ...Object.entries(FENSTER).map(f => () => einFenster(f)), vonSelbst, ausDemMenue, imRahmen, stelle, runter, pc, vor, weiterMitFenster, karteWaehlen, ausDerApp, neuGeladen, tablet, videos, runter2, beitrag, ausDemPopup, ohneTipp, haengt];
   const NUR = process.env.NUR; let i = 0;
   await Promise.all([0, 1, 2, 3].map(async () => { while (i < L.length) { const k = i++; if (NUR && !NUR.split(",").includes(String(k))) continue; try { await L[k](); } catch (e) { ok(false, `Teil ${k} bricht ab`, e.message.slice(0, 300)); } } }));
   await b.close(); server.close(); console.log(bad ? `\n${bad} Fehler` : "\nalles gut"); process.exit(bad ? 1 : 0);

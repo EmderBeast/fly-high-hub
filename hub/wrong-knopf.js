@@ -35,12 +35,12 @@
     const q = quoted(); if (b) b.setAttribute("aria-busy", "true");
     const gut = await fenster().then(() => true, () => false); if (b) b.removeAttribute("aria-busy");
     if (gut) { mark = null; return HFHWrongFenster.open(b, q); }
-    const s = b && b.lastElementChild; if (!s) return;
-    const text = s.textContent, off = T().off; s.textContent = off; setTimeout(() => { if (s.textContent === off) s.textContent = text; }, 3000);
+    if (!b || b.hasAttribute("data-aus")) return;   // steht schon da
+    const s = b.lastElementChild, text = s.textContent; b.setAttribute("data-aus", ""); s.textContent = T().off; setTimeout(() => { s.textContent = text; b.removeAttribute("data-aus"); }, 3000);
   }
 
   // Für die Apps im Rahmen: hub/pagehead.js ruft das bei jedem Durchgang auf. Rückgabe: steht im Kopf gerade ein Knopf?
-  const put = (el, text, tip) => { const s = el.lastElementChild; if (s.textContent !== text) s.textContent = text; if (el.title !== tip) el.title = tip; };
+  const put = (el, text, tip) => { if (el.hasAttribute("data-aus")) return; const s = el.lastElementChild; if (s.textContent !== text) s.textContent = text; if (el.title !== tip) el.title = tip; };
   function make(doc) {
     const b = doc.createElement("button"); b.type = "button"; b.className = "hub-wrong"; b.innerHTML = FLAG + "<span></span>";
     b.addEventListener("pointerdown", () => { remember(doc); vorab(); });   // der Tipp hebt die Markierung auf: vorher merken
