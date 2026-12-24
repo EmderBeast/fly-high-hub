@@ -134,12 +134,13 @@ const entwuerfe = p => p.evaluate(() => Object.keys(sessionStorage).filter(k => 
 const rahmenAn = p => p.evaluate(() => getComputedStyle(document.querySelector("#wrong .wy label")).outlineStyle !== "none");
 const auf = async (p, ort) => { const k = await bis(p, () => knopf(p, ort)); await k.scrollIntoViewIfNeeded(); await k.click(); await D_.box(p).waitFor({ state: "visible" }); return k; };
 
-// Das Fenster lädt erst beim Antippen: ohne Netz sagt der Knopf das, danach geht es wieder
+// Das Fenster lädt erst beim Antippen: ohne Netz sagt der Knopf das drei Sekunden lang, danach geht es wieder. Die Seite schreibt selbst mit, was wann am Knopf steht
 const ohneNetz = async b => {
-  const { p, c } = await start(b, "ohneNetz", PC, "me/pick"); await zeige(p, "me/pick"); let zu = true; await p.route("**/hub/wrong.js", r => zu ? r.abort() : r.continue()); const k = await bis(p, () => knopf(p, "kopf")); await k.click();
-  const text = async () => (await k.textContent()).trim(), a = []; for (let i = 0; i < 8; i++) { await p.waitForTimeout(250); a.push(await text()); }
-  await p.waitForTimeout(1600); const danach = await text(); zu = false; await k.click(); await D_.box(p).waitFor({ state: "visible" });
-  ok(a.every(t => t === "No connection") && danach === W.TX.en.btn, `ohne Verbindung steht es zwei Sekunden lang am Knopf, dann wieder „${danach}“, und der nächste Tipp öffnet das Fenster`); await c.close();
+  const { p, c } = await start(b, "ohneNetz", PC, "me/pick"); await zeige(p, "me/pick"); let zu = true; await p.route("**/hub/wrong.js", r => zu ? r.abort() : r.continue()); const k = await bis(p, () => knopf(p, "kopf"));
+  await k.evaluate(e => { window.stand = []; const s = e.lastElementChild, da = () => { const t = s.textContent, l = stand[stand.length - 1]; if (!l || l[0] !== t) stand.push([t, performance.now()]); }; da(); new MutationObserver(da).observe(s, { childList: true, characterData: true, subtree: true }); });
+  await k.click(); const v = await bis(p, () => k.evaluate(() => stand), x => x && x.length > 2) || [], W0 = W.TX.en;
+  ok(v.map(x => x[0]).join() === [W0.btn, "No connection", W0.btn].join() && v[2][1] - v[1][1] > 2500, `ohne Verbindung steht es am Knopf und bleibt dort ${Math.round((v.length > 2 ? v[2][1] - v[1][1] : 0) / 100) / 10} s stehen: ${v.map(x => x[0]).join(" → ")}`);
+  zu = false; await k.click(); await D_.box(p).waitFor({ state: "visible" }); ok(true, "der nächste Tipp öffnet das Fenster"); await c.close();
 };
 
 // Ganzer Weg mit der Maus: zu kurz, senden, danke, Zitat
