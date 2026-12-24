@@ -1,19 +1,20 @@
 // Der Konto-Knopf (hub/login.js, 24.12.2026): Wer den Hub ohne Konto besucht, lädt hub/account.js nicht. Es kommt, sobald es jemand braucht, und danach geht
 // alles wie vorher: Knopf, #account, Rückkehr von Discord, erste Anmeldung, Mitschnitt aus der Android-App. Klappt das Laden nicht, sagt der Knopf es.
 // Aufruf: flock /tmp/browser.lock node tools/acct/konto-knopf-test.cjs [Hub-Ordner] [Ordner für Screenshots]
-const fs = require("fs"), path = require("path"), { chromium } = require("playwright"), { serve, UID } = require("./server.cjs");
+const fs = require("fs"), path = require("path"), { chromium } = require("playwright"), { serve, UID, UID2 } = require("./server.cjs");
 const HUB = path.resolve(process.argv[2] || path.join(__dirname, "../..")), SHOTS = process.argv[3] || "", sleep = ms => new Promise(r => setTimeout(r, ms));
 let bad = 0; const ok = (c, msg, more) => { console.log((c ? "ok   " : "FAIL ") + msg + (c || more === undefined ? "" : "\n       " + JSON.stringify(more))); if (!c) bad++; };
 const until = async (f, ms = 6000) => { for (const end = Date.now() + ms; Date.now() < end; await sleep(40)) if (await f()) return true; return false; };
 
 (async () => {
   const S = await serve(HUB), browser = await chromium.launch(), errors = [], t0 = Date.now(); let nr = 0;
-  // Ein Besuch in einem eigenen Browser. user = angemeldet, data und session = das liegt schon im Speicher, no = diese Dateien kommen nicht an
-  async function visit({ user = false, data = {}, session = {}, lang = "de", hash = "#wiki/events", size = [1280, 800], no = null, origin = S.origin } = {}) {
-    const c = await browser.newContext({ viewport: { width: size[0], height: size[1] }, serviceWorkers: "block", deviceScaleFactor: SHOTS ? 2 : 1 }), d = { c, got: [], asked: 0, no }; c.setDefaultTimeout(8000);
-    if (user) { const tok = ("k" + ++nr).padEnd(40, "x"); await S.session(tok, UID); await c.addCookies([{ name: "hfh_s", value: tok, url: S.origin }]); }
+  // Ein Besuch in einem eigenen Browser. user = angemeldet (oder mit diesem Konto), data und session = das liegt schon im Speicher, no = diese Dateien kommen nicht an
+  async function visit({ user = false, data = {}, session = {}, lang = "de", hash = "#wiki/events", size = [1280, 800], no = null, later = false, origin = S.origin } = {}) {
+    const c = await browser.newContext({ viewport: { width: size[0], height: size[1] }, serviceWorkers: "block", deviceScaleFactor: SHOTS ? 2 : 1 }), d = { c, got: [], sent: [], asked: 0, no }; c.setDefaultTimeout(8000);
+    if (user) { const tok = ("k" + ++nr).padEnd(40, "x"); await S.session(tok, user === true ? UID : user); d.login = () => c.addCookies([{ name: "hfh_s", value: tok, url: S.origin }]); if (!later) await d.login(); }
     await c.route(u => u.origin !== origin, r => r.abort());
     await c.route(/\/hub\/(account|android-sync)\.js/, r => { d.got.push(new URL(r.request().url()).pathname); return d.no && d.no.test(r.request().url()) ? r.abort() : r.continue(); });
+    await c.route("**/api/client/konto/mobile", r => { d.sent.push(r.request().postDataJSON()); return r.fulfill({ json: { ok: true, id: d.sent.length, t: 1 } }); });
     if (origin !== S.origin) await c.route(u => u.origin === origin, async r => {   // dieselben Dateien, aber keine Dienste
       const u = new URL(r.request().url()); if (u.pathname.startsWith("/api/")) return r.fulfill({ status: 404, contentType: "text/html", body: "<h1>404</h1>" });
       const x = await fetch(S.origin + u.pathname); await r.fulfill({ status: x.status, contentType: x.headers.get("content-type") || "", body: Buffer.from(await x.arrayBuffer()) }).catch(() => {});
@@ -22,6 +23,7 @@ const until = async (f, ms = 6000) => { for (const end = Date.now() + ms; Date.n
     await c.addInitScript(([a, b]) => { try { if (window === top && !sessionStorage.getItem("da")) { sessionStorage.setItem("da", "1"); for (const k in a) localStorage.setItem(k, a[k]); for (const k in b) sessionStorage.setItem(k, b[k]); } } catch (e) {} }, [{ "hfh:lang": lang, ...data }, session]);
     const p = d.p = await c.newPage(); p.on("pageerror", e => errors.push(e.stack || String(e))); await p.goto(origin + "/" + hash, { waitUntil: "domcontentloaded" });
     d.btn = () => p.$eval("#acctBtn", b => b.hidden ? "" : b.querySelector(".lg").textContent).catch(() => ""); d.text = () => p.$eval("#acct", e => e.classList.contains("on") ? e.textContent : "").catch(() => ""); d.says = (re, ms) => until(async () => re.test(await d.text()), ms);
+    d.failed = () => until(() => p.evaluate(() => HFHAccount.on === false));   // das Laden hat nicht geklappt
     d.toast = () => p.$eval("#acctToast", e => e.classList.contains("on") ? e.textContent : "").catch(() => ""); d.shot = async n => { if (SHOTS) { fs.mkdirSync(SHOTS, { recursive: true }); await p.screenshot({ path: path.join(SHOTS, n + ".png") }); } }; return d;
   }
   const LOGIN = { de: "Mit Discord anmelden", en: "Log in with Discord" }, both = ["/hub/account.js", "/hub/android-sync.js"], CAP = { hfhcap: 1, src: "app", t: 1, msgs: { "0901": "AA==" } };
@@ -49,6 +51,12 @@ const until = async (f, ms = 6000) => { for (const end = Date.now() + ms; Date.n
       await d.c.addInitScript(() => { if (window !== top) return; new MutationObserver((_, o) => { if (document.querySelector("#main iframe")) { o.disconnect(); window.__then = localStorage.getItem("hfh:notiz"); } }).observe(document, { childList: true, subtree: true }); });
       await d.p.reload({ waitUntil: "domcontentloaded" }); await until(() => d.p.evaluate(() => window.__then !== undefined)); S.wait = {}; ok(await d.p.evaluate(() => window.__then) === '"aus dem Konto"', "die Apps öffnen erst, wenn die Daten aus dem Konto da sind", await d.p.evaluate(() => window.__then)); await d.c.close();
     },
+    async () => { // Fenster offen, während sich das Gerät zum ersten Mal abgleicht
+      const count = () => S.raw.prepare(`SELECT COUNT(*) n FROM backups WHERE uid = ? AND label LIKE 'Dieses Gerät%'`).get(UID2).n, before = count(), team = n => JSON.stringify({ list: [{ id: n, name: n, slots: {} }], cur: n });
+      S.raw.prepare(`INSERT INTO items (uid, k, v, rev, t) VALUES (?, 'hfhtools:teams', ?, 99, 1)`).run(UID2, team("konto")); S.raw.prepare(`UPDATE users SET rev = 99 WHERE id = ?`).run(UID2); S.wait = { "/api/acct/sync": 500 };
+      const d = await visit({ user: UID2, data: { "hfhtools:teams": team("hier") } }); await until(async () => !!await d.btn()); await d.p.click("#acctBtn"); const shown = async () => (await d.text()).split("Dieses Gerät vor dem ersten Login").length - 1;
+      ok(await until(() => count() > before) && await until(async () => await shown() === count(), 3000), "beim ersten Mal schon offen: Das Fenster zeigt auch die Sicherung, die dabei entsteht", [before, count(), await shown()]); S.wait = {}; await d.c.close();
+    },
     async () => { // Laden klappt nicht
       const d = await visit({ no: /hub\/account/ }); await until(async () => await d.btn() === LOGIN.de); await d.p.click("#acctBtn"); ok(await until(async () => /lädt gerade nicht/.test(await d.toast())) && await d.btn() === LOGIN.de && !await d.p.$("#acctBtn[aria-busy]"), "der Abgleich lädt nicht: Ein Hinweis sagt es, der Knopf bleibt", [await d.toast(), await d.btn()]); await d.shot("nicht-erreichbar");
       d.no = null; await d.p.click("#acctBtn"); ok(await d.says(/Melde dich an/) && await d.p.$$eval("#acctToast", L => L.length) === 1, "der nächste Klick versucht es neu", (await d.text()).slice(0, 80)); await d.c.close();
@@ -64,6 +72,15 @@ const until = async (f, ms = 6000) => { for (const end = Date.now() + ms; Date.n
       const d = await visit({}); await until(async () => !!await d.btn()); ok(await d.p.evaluate(() => HFHAccount.android.profileKey({}) === null), "nicht angemeldet: kein Spielkonto im Hub"); await d.p.evaluate(c => HFHAccount.android.offer(c), CAP); ok(await d.says(/Dein Spielkonto aus der App/), "ein Mitschnitt aus der App lädt den Abgleich, und die Frage kommt", (await d.text()).slice(0, 120)); await d.c.close();
       const e = await visit({ session: { "hfh:acct:android:pending": JSON.stringify({ owner: "", data: { region: "gl", game_uid: "", cap: CAP } }) } }); ok(await e.says(/Dein Spielkonto aus der App/), "wartet noch einer von vorhin, kommt sie gleich beim Öffnen"); await e.c.close();
       for (const no of [/hub\/account/, /hub\/android/]) { const f = await visit({ no }); await until(async () => !!await f.btn()); await f.p.evaluate(c => HFHAccount.android.offer(c), CAP); await until(() => f.got.length > 1); await sleep(300); const early = await f.text(); f.no = null; await f.p.reload({ waitUntil: "domcontentloaded" }); ok(!early && await f.says(/Dein Spielkonto aus der App/), `${no.source.slice(5)} kam nicht an, als die App ihn übergab: Nach dem Neuladen kommt die Frage`, [early.slice(0, 80), (await f.text()).slice(0, 80)]); await f.c.close(); }
+      // Neu geladen, während das Fenster noch fragt, welcher Stand gelten soll
+      S.raw.prepare(`INSERT INTO items (uid, k, v, rev, t) VALUES (?, 'hfh:notiz', '"aus dem Konto"', 1, 1)`).run(UID2); S.raw.prepare(`UPDATE users SET rev = 1 WHERE id = ?`).run(UID2);
+      const g = await visit({ user: UID2, data: { "hfh:notiz": '"von hier"' }, no: /hub/ }); await until(async () => !!await g.btn()); await g.p.evaluate(c => HFHAccount.android.offer(c), CAP); await g.failed(); g.no = null; await g.p.evaluate(() => dispatchEvent(new Event("online")));
+      const asks = await g.says(/Welcher Stand soll gelten/); await sleep(200); await g.p.reload({ waitUntil: "domcontentloaded" }); await g.p.click("#acct [data-c]"); ok(asks && await g.says(/Dein Spielkonto aus der App/), "neu geladen, bevor eine andere Frage beantwortet war: Die zum Spielkonto kommt trotzdem", [asks, (await g.text()).slice(0, 80)]); await g.c.close();
+      // Ohne Anmeldung geladen, danach angemeldet: Auch wer von selbst sichern lässt, wird erst gefragt
+      const auto = { ["hfh:acct:android:" + UID2]: "on" }, h = await visit({ user: UID2, later: true, data: auto, no: /hub\/android/ }); await until(async () => !!await h.btn()); await h.p.evaluate(c => HFHAccount.android.offer(c), CAP); await until(() => h.got.length > 1); h.no = null; await h.login(); await h.p.reload({ waitUntil: "domcontentloaded" });
+      ok(await h.says(/geladen, als du nicht angemeldet warst/) && !h.sent.length, "vor dem Anmelden geladen: Es geht nicht ungefragt in das Konto", [(await h.text()).slice(0, 300), h.sent.length]); await h.c.close();
+      const i = await visit({ user: UID2, data: auto, no: /hub/ }); await until(async () => !!await i.btn()); await i.p.evaluate(c => { HFHAccount.android.offer({ ...c, t: 1, game_uid: "11" }); HFHAccount.android.offer({ ...c, t: 2, game_uid: "22" }); }, CAP); await i.failed(); i.no = null; await i.p.evaluate(() => dispatchEvent(new Event("online")));
+      ok(await until(() => i.sent.length > 1) && i.sent.map(z => z.game_uid + z.account).join() === `11${UID2},22${UID2}`, "zwei Spielkonten nacheinander übergeben, bevor der Abgleich da ist: Beide werden gesichert", i.sent.map(z => z.game_uid)); await i.c.close();
     },
     async () => { // Zweite Adresse: nur Dateien, keine Dienste
       const d = await visit({ origin: "https://fly-high-hub.example.workers.dev" }); ok(await until(async () => await d.btn() === LOGIN.de) && !d.got.length, "zweite Adresse ohne Dienste: Der Knopf steht da", [await d.btn(), d.got]);
@@ -71,7 +88,7 @@ const until = async (f, ms = 6000) => { for (const end = Date.now() + ms; Date.n
     }
   ];
   // Was die Datenbank oder den Dienst umstellt, läuft nacheinander
-  await Promise.all([0, 1, 3, 5, 6].map(i => TESTS[i]())); await TESTS[2](); await TESTS[4]();
+  await Promise.all([0, 1, 4, 6, 7].map(i => TESTS[i]())); await TESTS[2](); await TESTS[3](); await TESTS[5]();
 
   ok(!errors.length, "keine Fehler auf der Seite", errors.slice(0, 5));
   await browser.close(); S.close(); console.log((bad ? `\n${bad} Fehler` : "\nalles ok") + ` (${((Date.now() - t0) / 1000).toFixed(0)} s)`); process.exit(bad ? 1 : 0);

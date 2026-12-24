@@ -74,6 +74,15 @@ let bad = 0; const ok = (c, msg, more) => { console.log((c ? "ok   " : "FAIL ") 
     await p.goto(S.origin + "/#wiki/team-builder", { waitUntil: "domcontentloaded" }); await late.app(); await pc.add("Vorher"); await inAccount("Vorher"); go(); await p.waitForFunction(() => window.HFHAccount.user); await late.sync(); await pc.add("Nachher"); await inAccount("Nachher"); await late.add("Später Tab"); await inAccount("Später Tab"); await sleep(300);
     ok(await inAccount("Vorher", "Nachher", "Später Tab"), "der Abgleich kommt erst an, als die App schon offen ist: Was ein anderer Tab davor und danach gespeichert hat, bleibt", konto().map(t => t.name)); await p.close(); }
 
+  // Angemeldet wird in einem anderen Tab. Im alten kennt der Team Builder die Teams aus dem Konto noch nicht
+  for (const [name, before] of [["Neu", false], ["Bekannt", true]]) {
+    const D = await device(name, { width: 1000, height: 700 }), cookies = await D.c.cookies(); if (before) await (await D.tab("#wiki/events")).p.close();
+    await D.c.clearCookies(); const p = await D.c.newPage(), old = page(name, p); p.on("pageerror", e => errors.push(name + ": " + (e.stack || e))); await p.goto(S.origin + "/#wiki/team-builder"); await old.app();
+    await pc.add("Inzwischen, " + name); await inAccount("Inzwischen, " + name); await D.c.addCookies(cookies); const tab = await D.tab("#wiki/events"), L = konto().map(t => t.name);
+    await old.add("Alter Tab, " + name); await inAccount("Alter Tab, " + name); await sleep(300); await tab.sync();
+    ok(await inAccount("Alter Tab, " + name, ...L), `In einem anderen Tab angemeldet (${before ? "das Gerät war es früher schon" : "zum ersten Mal"}): Speichert der alte weiter, bleibt alles aus dem Konto`, konto().map(t => t.name)); await D.c.close();
+  }
+
   // 4. Dasselbe Team auf beiden Geräten geändert, beide ohne Netz: das spätere gilt, das andere liegt bei den Sicherungen
   const count = L => { const t = L.find(x => x.name === "Vom Handy"); return t ? Object.keys(t.slots).length + !!t.libero : -1; };   // Spieler im Team
   await pc.p.reload(); await pc.select("Vom Handy"); await pc.pick(0); for (let i = 0; i < 60 && count(konto()) !== 1; i++) await sleep(100);

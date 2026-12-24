@@ -31,6 +31,9 @@
     const enabled = () => setting() === "on";
     let item = null, sending = false, error = "";
     try { item = JSON.parse(sessionStorage.getItem(pending)); } catch {}
+    // hub/login.js puts a capture here until this file is loaded. On the same page it comes through offer() as well. After a
+    // reload nobody knows who was signed in back then, so it counts as loaded while signed out: that asks first.
+    if (item?.source) { const data = item.page !== performance.timeOrigin && inventory(item.source); item = data ? {owner:"", data} : null; }
     function remember(value) {
       item = value;
       try {

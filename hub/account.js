@@ -809,7 +809,7 @@
     else if (a === "logout") {
       if (joined()) await Promise.race([queue(() => run(false, true)), new Promise(r => setTimeout(r, 4000))]);   // was noch fehlt, geht vorher hoch
       try { await api("logout", {}); } catch (e) {}
-      android?.reset();
+      if (android) android.reset(); else try { sessionStorage.removeItem("hfh:acct:android:pending"); } catch (e) {}   // von hub/login.js
       user = null; status = ""; games = null; paintBtn(); renderPanel();
     }
     else if (a === "del") { delAsk = true; renderPanel(); }
@@ -869,7 +869,7 @@
     if (user && asked.id !== user.id) asked = { id: user.id, answer: "", saved: {} };
     seen = undefined; paintBtn(); if (panel.classList.contains("on")) { renderPanel(); more(); }
     if (!user) return;
-    await sync(true);
+    await sync(true); if (user && panel.classList.contains("on")) loadBackups();   // beim ersten Mal legt er selbst eine an
   }
   // Kam beim Start keine Antwort (cut), wird er wiederholt. Klappt es dann, erfährt es auch die Android-App: Vielleicht wartet dort etwas aufs Konto.
   let starting = null;
@@ -902,6 +902,7 @@
   const soon = ms => { clearTimeout(pushT); pushT = setTimeout(() => { if (may()) queue(() => run(false, false)); }, ms); };
   let settleT = 0;
   addEventListener("storage", e => {
+    if (e.key === META && !user) return void restart();   // in einem anderen Tab hat sich jemand angemeldet
     if (!e.key || !tracked(e.key)) return;
     const doc = docOf(e.key); if (doc) wrote[e.key] = doc;
     touched[e.key] = Date.now(); soon(1500);
