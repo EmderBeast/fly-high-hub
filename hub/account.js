@@ -27,7 +27,7 @@
   const EXCL = [/^hfh:acct/, /^hfh:scan:handoff$/, /^hfh:konto:cap/, /^hfh3in1:/, /^hfhchat:/];
   const tracked = k => /^(hfh|peak\.|pk-pts-)/.test(k) && !EXCL.some(r => r.test(k));
   // Einstellungen, Ansichten und Übergaben zwischen den Apps: Hier gilt still die spätere Änderung, beim ersten Login das Konto
-  const QUIET = /^(hfh:((lang|ui|pro|mode)$|vid|evPred|banPred|guide-off:|konto:|com:|share:|scan:|own:|tests:|peak:|potbot:)|hfhcc[:.]|hfhhub:|hfhwiki:|hfhtools:(lang|navzu|adv|map|pref|q|res|f[A-Z]\w*)$|hfh-tools-gacha|hfh-cc-mm|hfh-cc-play|hfh-peak-play|hfh-teamshot-opts|pk-pts-|peak\.(lang|adv|tab|compact|runs|inv(Sort|Tab|Char)|example|pool|best|rules|ai\w+)$|hfh-cc-sim-v1:(adv|ai\w+|bestCoach|bestPot|btSel|cc|cheerMine|clean\w+|cur|gameVer\w*|impCats|inv(Tab|Char|Sort)|newsSeen|owner|planTab|potShared|potView|prof|rcalc|runs\w*|settings|soon\w*|spFull|tut\w+)$)/;
+  const QUIET = /^(hfh:((lang|ui|pro|mode|dia:view)$|vid|evPred|banPred|guide-off:|konto:|com:|share:|scan:|own:|tests:|peak:|potbot:)|hfhcc[:.]|hfh(hub|wiki|pot|reso):|hfhtools:(lang|navzu|adv|map|pref|q|res|f[A-Z]\w*)$|hfh-tools-gacha|hfh-cc-mm|hfh-cc-play|hfh-peak-play|hfh-teamshot-opts|pk-pts-|peak\.(lang|adv|tab|compact|runs|inv(Sort|Tab|Char)|example|pool|best|rules|ai\w+)$|hfh-cc-sim-v1:(adv|ai\w+|bestCoach|bestPot|btSel|cc|cheerMine|clean\w+|cur|gameVer\w*|impCats|inv(Tab|Char|Sort)|newsSeen|owner|planTab|potShared|potView|prof|rcalc|runs\w*|settings|soon\w*|spFull|tut\w+)$)/;
   // Aussehen dieses Geräts, gehört zu niemandem persönlich
   const LOOK = /^(hfh:(lang|ui|pro)|hfhtools:lang|hfhcc:lang|peak\.lang)$/;
   // Der CC-Simulator legt seine Teams mehrfach ab. Gültig sind die Profile, der Rest ist eine Kopie davon.
@@ -77,12 +77,12 @@
     return rising(x) && rising(y) ? out.sort((p, q) => p < q ? -1 : p > q ? 1 : 0) : out;
   } };
   // Liste: kind.keys sagt, welche Elemente dieselben sind. Die Reihenfolge kommt von x, was nur y hat, folgt dahinter.
-  function weave(kind, b, x, y, c) {
+  function weave(kind, b, x, y, c, blind = b === undefined) {
     const kx = kind.keys(b, x), ky = kind.keys(b, y), inY = new Map(ky.map((k, i) => [k, y[i]])), inX = new Set(kx), out = [], extra = [];
     const was = kind.was(b), gone = (k, e) => { const w = was(k); return w !== null && kind.same(e, w); };   // unverändert und drüben nicht mehr da
     x.forEach((e, i) => {
       if (!inY.has(kx[i])) { if (!gone(kx[i], e)) out.push(e); return; }
-      const f = inY.get(kx[i]), r = kind.both(was(kx[i]), e, f, c, b === undefined); out.push(r[0]); c.at.set(e, r[0]); c.at.set(f, r[r.length - 1]); if (r[1]) extra.push([f, r[1]]);
+      const f = inY.get(kx[i]), r = kind.both(was(kx[i]), e, f, c, blind); out.push(r[0]); c.at.set(e, r[0]); c.at.set(f, r[r.length - 1]); if (r[1]) extra.push([f, r[1]]);
     });
     y.forEach((e, i) => { if (!inX.has(ky[i]) && !gone(ky[i], e)) extra.push([e, e]); });
     for (const [from, e] of extra) { const n = kind.free ? kind.free(e, out) : e; out.push(n); c.at.set(from, n); }
@@ -95,6 +95,8 @@
       was: b => { const w = new Map(Array.isArray(b) ? b : []); return k => w.has(k) ? w.get(k) : null; }, both: (was, x, y, c, blind) => [mix(kind, blind ? undefined : was, x, y, c)] };
     return self;
   };
+  // Höchstens n: Was nicht mehr hineinpasst, kommt mit der anderen Fassung in die Sicherung
+  const atMost = (n, kind) => Object.assign({}, kind, { m(b, x, y, c) { const o = kind.m(b, x, y, c); if (o.length > n) c.hit(); return o.slice(0, n); } });
   // Elemente mit Namen (Teams). Wieder erkannt wird ein Team am Inhalt, dann am Namen: umbenannt hier und geändert dort trifft dasselbe Team.
   // core(e) = der Inhalt, auf den es ankommt, null = leer. Neue Teams mit gleichem Namen, aber anderem Inhalt bleiben beide.
   const hollow = v => v === null || v === undefined || v === "" || v === false || typeof v === "object" && Object.values(v).every(hollow);
@@ -133,11 +135,12 @@
   const pieces = (k => Object.assign({}, k, { m: (b, x, y, c) => { const ids = new Set(x.map(e => e && e.uid)); return (!x.length || !y.length || y.some(e => e && ids.has(e.uid)) ? k : one).m(b, x, y, c); } }))(byId(e => e.uid));
 
   // Ein CC-Team ist seine Aufstellung: Spieler mit Memory und Potentials, Coach, Taktik. Stufe und Skills kommen beim Laden aus dem Kader (roster).
+  // Was jedes Gerät selbst vergibt, zählt nicht: die Nummer des Reiters (tid), von welchem man kam (home), Zeit und Coach einer Übernahme aus dem Spiel.
   const ccCore = e => {
     const t = e && e.team; if (!isObj(t)) return null;
     const who = p => p && { id: p.id, pot: p.pot, memory: p.memory }, slots = Object.keys(t.slots || {}).map(k => [k, who(t.slots[k])]), bench = (t.bench || []).map(who), co = t.coach || {};
     if (!slots.some(s => s[1]) && !t.libero && !bench.some(Boolean) && !co.id) return null;
-    return Object.assign({}, e, { name: 0, team: Object.assign({}, t, { slots, bench, libero: who(t.libero), coach: { id: co.id, target: co.target } }) });
+    return Object.assign({}, e, { name: 0, tid: 0, home: 0, game: isObj(e.game) ? [e.game.n, e.game.orig] : 0, team: Object.assign({}, t, { slots, bench, libero: who(t.libero), coach: { id: co.id, target: co.target } }) });
   };
   // Was ein eingelesener Mitschnitt ganz ersetzt. own.game = wann zuletzt eingelesen wurde.
   const IMPORT = ["roster", "pots", "own", "coaches", "cheer", "coll", "bstar", "gallery", "coachCfg"], game = v => isObj(v.own) && +v.own.game || 0;
@@ -182,30 +185,52 @@
     return { [PROFILES]: p, [ACCOUNTS]: x[ACCOUNTS] || y[ACCOUNTS] || list.length > 1 ? Object.assign({}, x[ACCOUNTS] || y[ACCOUNTS], { cur, list: list.filter(e => accs[e.id]), data }) : null };
   } };
 
-  // Diamanten-Rechner: Er rechnet seinen Stand bei jedem Öffnen der Seite selbst auf heute hoch (dann gibt es rolled, und cur ist eine Zahl, Eingetipptes
-  // ist ein Text). Das hat niemand geändert: Es weicht Eingetipptem, sonst gilt der spätere Tag. Ein nur geöffneter Rechner (fresh) weicht dem benutzten.
-  const STAND = ["cur", "startDate", "todayDone", "rolled", "kontoT"], standOf = v => tiny(STAND.map(f => v[f] === undefined ? null : v[f]));
-  const income = byName(e => isObj(e) ? [e.amount, e.freq, e.on, /once|biweekly/.test(e.freq) ? e.date : e.freq === "daily" ? 0 : e.day] : null);   // das Datum steht auch da, wo es nicht zählt
-  const calc = rec({ sources: Object.assign({}, income, { m: (b, x, y, c) => weave(income, b || undefined, x, y, c) }), target: quiet, cur: quiet, startDate: quiet, todayDone: quiet, rolled: quiet, kontoT: quiet });
-  const diamonds = { ok: isObj, d: v => Object.assign(calc.d(v), { stand: standOf(v) }), m(b, x, y, c) {
-    const fresh = v => v.cur === 1000 && !v.rolled && !v.kontoT && v.goal === 5000 && !v.pull, auto = v => b !== null && typeof v.cur === "number" && !!v.rolled, read = v => +v.kontoT || 0;
-    if (!b && (fresh(x) || fresh(y))) return fresh(x) && !fresh(y) ? y : x;
-    const o = calc.m(b, x, y, c), sx = standOf(x), sy = standOf(y); let w = x;
-    if (sx !== sy && !(b && b.stand === sy)) {
-      if (b && b.stand === sx) w = y; else if (read(x) !== read(y)) w = read(x) > read(y) ? x : y;   // kontoT: aus dem Spielkonto gelesen
-      else if (auto(x) !== auto(y)) w = auto(x) ? y : x; else if (auto(x)) w = x.startDate >= y.startDate ? x : y; else c.hit();
-    }
-    for (const f of STAND) if (has(w, f)) o[f] = w[f]; else delete o[f];
-    return o;
-  } };
+  // Felder, die nur zusammen stimmen, kommen alle von einer Seite. "=" ist ihr gemeinsamer Prüfwert. Haben beide etwas daran geändert, gilt der neuere
+  // Login aus dem Spiel (kontoT), sonst entscheidet who.
+  const unit = (kind, fields, who) => {
+    const sum = v => tiny(fields.map(f => v[f] === undefined ? null : v[f])), login = v => +v.kontoT || 0;
+    return { ok: isObj, d: v => Object.assign(kind.d(v), { "=": sum(v) }), m(b, x, y, c) {
+      const o = kind.m(b, x, y, c), sx = sum(x), sy = sum(y), w = sx === sy || b && b["="] === sy ? x : b && b["="] === sx || login(x) < login(y) ? y : login(x) > login(y) ? x : who(b, x, y, c);
+      for (const f of fields) if (has(w, f)) o[f] = w[f]; else delete o[f];
+      return o;
+    } };
+  };
+  const quietly = fields => Object.fromEntries(fields.map(f => [f, quiet]));
+  // Diamanten-Rechner (wiki/lib/rechner.js). Er rechnet seinen Stand von selbst auf heute hoch: Dann gibt es rolled, und cur ist eine Zahl, Eingetipptes
+  // ist ein Text. Das hat niemand geändert: Es weicht Eingetipptem, sonst gilt der spätere Tag.
+  // Bis zum 23.12.2026 speicherte schon das Öffnen: 1000 Diamanten, Ziel 5000 und die Einnahmen aus GIVEN. Gibt es noch keinen gemeinsamen Stand, gilt
+  // genau das als nicht angefasst und weicht dem, was die andere Seite hat.
+  const STAND = ["cur", "startDate", "todayDone", "tix", "rolled", "kontoT"];
+  const GIVEN = { daily: { "Daily Mission": 60, "Training Program": 85, "Peak Daily Rankings": 30, "Peak Daily Challenge": 15, "Daily Comfort Pack": 10, "Quiz": 10 },
+    weekly: { "Specialty Trial": 520, "Casual Games": 150, "Weekend Bonus": 120, "Weekly Mission": 100, "Instagram": 88, "Triple Clash": 60, "Club Bonus": 50, "Garden Order Goals": 50 },
+    biweekly: { "Match Streak 2v2": 960, "Match Streak 3v3": 720, "Character Event": 775, "Check-in Bonus": 50 }, monthly: { "Peak Season Rank": 350, "Maintenance": 300, "Triple Clash Rank Up": 280, "Triple Clash Final Rank": 100 } };
+  const given = e => e.on === true && +e.day === 1 && has(GIVEN, e.freq) && GIVEN[e.freq][e.name] === e.amount;
+  const rate = e => [e.amount, e.freq, e.on, /once|biweekly/.test(e.freq) ? e.date : e.freq === "daily" ? 0 : e.day];   // das Datum steht auch da, wo es nicht zählt
+  const income = byName(e => isObj(e) ? rate(e) : null), early = byName(e => isObj(e) ? given(e) ? e.name : rate(e) : null), untouched = Object.values(GIVEN).flatMap(o => Object.keys(o)).map(n => [n, tiny(n)]);
+  const START = { mode: tiny("goal"), goal: tiny(5000), pull: tiny(""), ev: { on: tiny(true), reg: tiny("gl"), rank: tiny(""), off: {} } };
+  const calc = rec(Object.assign(quietly(STAND.concat("target", "tLabel", "mode")), { v: high, ev: rec({ off: rec({}, quiet) }, quiet),
+    cp: { d: tiny, m: (b, x, y, c) => !y || !y.id ? x : !x || !x.id ? y : one.m(b, x, y, c) },   // Charakter-Planer ohne Charakter
+    sources: Object.assign({}, income, { m: (b, x, y, c) => b ? weave(income, b, x, y, c) : weave(early, untouched, x, y, c, true) }) }));
+  const diamonds = unit({ d: calc.d, m(b, x, y, c) { const o = calc.m(b || START, x, y, c); if (!b) { if (has(x, "v")) o.v = x.v; else delete o.v; } return o; } }, STAND, (b, x, y, c) => {   // v = Fassung der Einnahmen: Was gleich ist, kommt von x
+    const idle = v => !b && v.cur === 1000 && !v.rolled && !v.kontoT && !Object.values(v.tix || {}).some(t => t && t[0] > 0), auto = v => b !== null && typeof v.cur === "number" && !!v.rolled, day = () => x.startDate >= y.startDate ? x : y;
+    if (idle(x) || idle(y)) return !idle(x) ? x : !idle(y) ? y : day();
+    if (!x.tix !== !y.tix && STAND.every(f => f === "tix" || like(x[f], y[f]))) return x.tix ? x : y;   // die Tickets stehen erst seit dem 24.12.2026 hier
+    if (auto(x) !== auto(y)) return auto(x) ? y : x;
+    if (auto(x)) return day(); c.hit(); return x;
+  });
+  // Pull-Planer (wiki/lib/pullplan.js): je Banner die Züge und die gewählte Karte. Pity, Gutscheine und (bis zum 23.12.2026) Tickets sind ein Satz.
+  const PLAN = ["kontoT", "pity", "pityU", "pityM", "vc", "vb", "tix", "tixU", "tixM", "tixT"];
+  const planner = unit(rec(Object.assign(quietly(PLAN.concat("undo")), { want: rec({}), sel: rec({}), old: rec({}, quiet), v: high })), PLAN, (b, x, y, c) => {
+    const none = v => !b && PLAN.every(f => !v[f]); if (none(x) || none(y)) return none(x) ? y : x; c.hit(); return x;
+  });
   // Peak: Beim ersten Öffnen steht von selbst ein Meta-Team da (ändert man etwas daran, ändert sich der Name). Gab es noch keinen gemeinsamen Stand, weicht es dem eigenen.
   const lineup = { d: tiny, m: (b, x, y, c) => { const own = v => !isObj(v) || !/^Meta-(Angriff|Verteidigung) \(.* & Co\.\)$/.test(v.n); return b !== null || own(x) && own(y) ? one.m(b, x, y, c) : own(y) ? y : x; } };
 
   // Welcher Schlüssel ist von welcher Art? Alles Unbekannte ist unteilbar, das ist immer sicher.
   const KIND = [
     [/^hfh:own$/, rec({ chars: set, t: high }, quiet)], [/^hfhtools:codes-done$/, rec({}, quiet)], [/^hfhtools:teams$/, tabs("list", byName())], [/^hfhtools:(own|acc)$/, rec({})],
-    [/^hfh:pins$/, byId(e => e.id, quiet)],   // Angepinntes (15.12.2026)
-    [/^hfh-pullplan-v1$/, rec({ want: rec({}) })], [/^hfh-tools-diamanten-v1$/, diamonds], [/^peak\.(lab\.)?(mine|opp)$/, lineup],
+    [/^hfh:pins$/, atMost(60, byId(e => e.id, quiet))],   // Angepinntes (15.12.2026), PIN_MAX in hub/shell.js
+    [/^hfh-pullplan-v1$/, planner], [/^hfh-tools-diamanten-v1$/, diamonds], [/^hfh-packs-v1$/, rec({ sel: rec({}, quiet), own: rec({}, quiet) }, quiet)], [/^hfhme:prefs$/, rec({ cop: rec({}, quiet) }, quiet)], [/^peak\.(lab\.)?(mine|opp)$/, lineup],
     [/^hfh-cc-sim-v1:(saved|compare|invPresets)$/, byName()], [/^hfh-cc-sim-v1:favs$/, set],
     [/^peak\.inv$/, rec({ own: set, mems: rec({}), roster: rec({}), pots: pieces, scan: quiet })]
   ];
