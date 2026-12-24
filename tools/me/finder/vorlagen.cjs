@@ -1,0 +1,40 @@
+/* Die bekannten Bestteams (HFH.PTEAM in cc/index.html) als Startpunkte für die Suche.
+   node tools/me/finder/vorlagen.cjs            misst sie neu und tauscht sie in me/finder-modell.js aus. Das reicht, wenn nur neue Bestteams dazugekommen sind
+   node tools/me/finder/vorlagen.cjs --check    stehen in me/finder-modell.js die Bestteams von heute? (Rückgabewert 1 = nein)
+
+   Jedes Team spielt 24 Matches, voll ausgebaut und mit der Ausrüstung, die auch die Suche benutzt. 890 Teams dauern mit 4 Kernen rund anderthalb Minuten.
+   27 Byte je Team: Hauptangreifer, 6 Start, 6 am Ende, Wechsel (je 2 Bit), Libero, für wen, bis zu 5 nur Bank, Zwischenspieler (Platz, Karte, Ballwechsel),
+   Punktmacher, gemessene Stärke. 255 = keiner. */
+'use strict';
+const fs = require('fs'), path = require('path'), crypto = require('crypto'), { isMainThread, workerData, parentPort } = require('worker_threads');
+const L = require('./labor.cjs'), { F } = L, MATCHES = 24;
+
+// Woran man sieht, ob das Paket noch zu den Bestteams passt: Prüfsumme über die Aufstellungen, ohne die gemessene Stärke
+const kennung = () => crypto.createHash('sha1').update(JSON.stringify(L.REGIONEN.map(r => L.bekannte(r).map(t => F.schluessel(t.x))))).digest('hex').slice(0, 12);
+
+async function messen(M) {
+  const aufgaben = L.REGIONEN.flatMap(reg => L.bekannte(reg).map((t, i) => ({ reg, i, x: t.x }))), wert = {};
+  await L.verteile(__filename, { M }, aufgaben, { fertig: o => { wert[o.reg + o.i] = o.v; } });
+  const vor = {}; for (const reg of L.REGIONEN) vor[reg] = [0, 1, 2, 3].map(b => {
+    const T = L.bekannte(reg).map((t, i) => ({ x: t.x, v: wert[reg + i] })).filter(t => t.x.b === b), B = Buffer.alloc(T.length * 27, 255);
+    T.forEach(({ x, v }, i) => {
+      const o = i * 27, leg = (von, a) => a.forEach((w, k) => { B[o + von + k] = w; }); B[o] = x.m; leg(1, x.s); leg(7, x.e); B.writeUInt16LE(x.r.reduce((a, w, k) => a | w - 1 << 2 * k, 0), o + 13);
+      B[o + 15] = x.li; B[o + 16] = x.lf; leg(17, x.x.slice(0, 5)); leg(22, x.z); B[o + 25] = x.f; B[o + 26] = Math.max(0, Math.min(255, Math.round((v - F.ANKER(0)) / (F.ANKER(1) - F.ANKER(0)))));
+    });
+    return B.toString('base64');
+  });
+  return { vor, kennung: kennung() };
+}
+const schreib = (ziel, P) => fs.writeFileSync(ziel, `// Gelerntes Paket für die Teamsuche (me/finder-kern.js). Nicht von Hand ändern, gebaut von tools/me/finder/packen.cjs und vorlagen.cjs\n(function (r) { const M = ${JSON.stringify(P)};\n  if (typeof module === 'object' && module.exports) module.exports = M; if (r) r.HFHFinderModell = M;\n})(typeof self !== 'undefined' ? self : null);\n`);
+module.exports = { messen, schreib, kennung };
+
+if (!isMainThread) {
+  const C = L.motor(), B = F.bauer({ HFH: C.HFH, D: C.D }, workerData.M);
+  parentPort.on('message', ({ reg, i, x }) => { const p = B.spielen(reg, B.team(reg, x, () => 14), x.b, 0, MATCHES); parentPort.postMessage({ reg, i, v: Math.log(p.reduce((a, v) => a + v, 0) / p.length + 1e6) }); });
+} else if (require.main === module) (async () => {
+  const ziel = path.join(L.ROOT, 'me/finder-modell.js'), P = require(ziel), k = kennung();
+  if (process.argv.includes('--check')) { const ok = P.vorKennung === k; console.log(ok ? 'Vorlagen aktuell' : `me/finder-modell.js kennt die Bestteams von heute nicht (${P.vorKennung} statt ${k}): node tools/me/finder/vorlagen.cjs`); process.exit(ok ? 0 : 1); }
+  // Platznummern sind die des Pakets: Fehlt dort eine Karte, muss erst das ganze Modell neu gebaut werden
+  if (JSON.stringify(P.ids) !== JSON.stringify(L.ids)) { console.error('Dem Paket fehlen Karten: ' + L.ids.filter(i => !P.ids.includes(i)).join(', ') + '. Erst neu lernen, siehe tools/me/finder/LIESMICH.md'); process.exit(1); }
+  const t0 = Date.now(), v = await messen(P); schreib(ziel, Object.assign(P, { vor: v.vor, vorKennung: v.kennung })); console.log('fertig', ziel, Math.round((Date.now() - t0) / 1000) + ' s');
+})();

@@ -6,6 +6,7 @@
   const KONTER = { receive: 'power', power: 'block', quick: 'receive', block: 'quick' }, AB = { receive: 5, power: 4, quick: 4, block: 4 };   // womit man den Boss kontert, ab wie vielen Karten
   let A = null, ort = null, K = null;   // K = {reg, O, sicher, sk}, siehe zeig() unten
   let gegner = null, lauf = null, fehler = '';
+  const MACHER = [1105, 1101];   // wie in me/finder-kern.js
   const T = (d, e) => A.T(d, e), esc = s => A.esc(s), name = id => esc(A.name(id)), Gross = b => b[0].toUpperCase() + b.slice(1);
   const mio = v => A.num(v / 1e6, v < 1e8 ? 1 : 0) + ' ' + T('Mio.', 'M');
 
@@ -56,8 +57,8 @@
   // ---------------------------------------------------------------- Suche
   const daten = (reg, b, st) => { const m = mein(); return { reg, b: BOSS.indexOf(b), karten: A.D.cards, eigene: Object.keys(st).map(Number), stand: st, klasse: Object.fromEntries(Object.keys(st).map(id => [id, klasse(st[id])])), konto: { cheer: m.cheer, coll: m.coll, bstar: m.bstar, karten: [...K.sicher] } }; };
   // Platznummern <-> Karten-Nummern: gemerkt wird mit Karten-Nummern, die ändern sich nie
-  const inIds = (x, ids) => ({ b: BOSS[x.b], m: ids[x.m], s: x.s.map(i => ids[i]), e: x.e.map(i => ids[i]), r: x.r, li: ids[x.li], lf: x.lf, x: x.x.map(i => ids[i]), g: x.g || 0 });
-  const inNr = (x, ix) => ({ b: BOSS.indexOf(x.b), m: ix(x.m), s: x.s.map(ix), e: x.e.map(ix), r: x.r, li: ix(x.li), lf: x.lf, x: x.x.map(ix), g: x.g || 0 });
+  const inIds = (x, ids) => ({ b: BOSS[x.b], m: ids[x.m], s: x.s.map(i => ids[i]), e: x.e.map(i => ids[i]), r: x.r, li: ids[x.li], lf: x.lf, x: x.x.map(i => ids[i]), g: x.g || 0, z: x.z.length ? [x.z[0], ids[x.z[1]], x.z[2]] : [], f: x.f });
+  const inNr = (x, ix) => ({ b: BOSS.indexOf(x.b), m: ix(x.m), s: x.s.map(ix), e: x.e.map(ix), r: x.r, li: ix(x.li), lf: x.lf, x: x.x.map(ix), g: x.g || 0, z: x.z.length ? [x.z[0], ix(x.z[1]), x.z[2]] : [], f: x.f });
   async function suchen() {
     if (lauf) return;
     const reg = K.reg, b = wahl(), st = stand(), sig = zeichen(st), l = lauf = { reg, b, anteil: 0, x: null, punkte: 0, schluss: false }, a = art(); fehler = ''; malen();
@@ -80,8 +81,9 @@
   // Das Feld wie im Spiel: vorne 4-3-2, hinten 5-6-1. Bei einem Wechsel steht links, wer startet, und rechts, wer kommt
   const REIHE = [3, 2, 1, 4, 5, 0];
   const platz = (x, k) => {
-    const a = x.s[k], e = x.e[k], h = e === x.m ? ' haupt' : '';
-    return a === e ? `<div class="fz${h}">${A.pl(a)}</div>` : `<div class="fz geht${h}"><div class="raus">${A.pl(a)}</div><span class="pfeil" aria-hidden="true">→</span>${A.pl(e)}<span class="wann"><span class="fuer">${T('für', 'for')} ${name(a)}<br></span><span class="gross">${T('Wechsel nach', 'sub after')}</span><span class="fuer">${T('nach', 'after')}</span> ${T('Ballwechsel', 'rally')} ${x.r[k]}</span></div>`;
+    const a = x.s[k], e = x.e[k], h = e === x.m ? ' haupt' : ''; if (a === e) return `<div class="fz${h}">${A.pl(a)}</div>`;
+    const z = x.z[0] === k ? x.z : null, wann = z ? T(`${x.r[k]} und ${z[2]}`, `${x.r[k]} and ${z[2]}`) : x.r[k], raus = z ? [a, z[1]] : [a];
+    return `<div class="fz geht${h}"><div class="raus">${raus.map(i => A.pl(i)).join('')}</div><span class="pfeil" aria-hidden="true">→</span>${A.pl(e)}<span class="wann"><span class="fuer">${T('für', 'for')} ${raus.map(name).join(', ')}<br></span><span class="gross">${T('Wechsel nach', 'sub after')}</span><span class="fuer">${T('nach', 'after')}</span> ${T('Ballwechsel', 'rally')} ${wann}</span></div>`;
   };
   const neben = (t, ids) => `<div><small>${t}</small><div class="row">${ids.map(id => A.pl(id)).join('')}</div></div>`;
   const feld = x => `<div class="ffeld">${REIHE.map(k => platz(x, k)).join('')}</div>`, mini = x => `<div class="fmini">${REIHE.map(k => A.pl(x.e[k])).join('')}</div>`;
@@ -93,21 +95,27 @@
       + (geht.length ? ' ' + T(`${geht.map(name).join(', ')} ${geht.length > 1 ? 'starten' : 'startet'} dafür und ${geht.length > 1 ? 'machen' : 'macht'} dann Platz: Der Bonus bleibt das ganze Match.`, `${geht.map(name).join(', ')} ${geht.length > 1 ? 'start' : 'starts'} for that and then ${geht.length > 1 ? 'make' : 'makes'} room: the bonus stays for the whole match.`) : ''));
     const schule = {}; for (const id of [...x.s, x.li]) { const s = A.card(id)[3]; schule[s] = (schule[s] || 0) + 1; } const gross = Object.keys(schule).find(s => schule[s] >= 4); if (gross) L.push(T(`Vier Karten von ${esc(gross)}: Schul-Bonus.`, `Four cards from ${esc(gross)}: school bonus.`));
     if (x.x.length) L.push(T(`${x.x.map(name).join(', ')} ${x.x.length > 1 ? 'helfen' : 'hilft'} schon von der Bank aus.`, `${x.x.map(name).join(', ')} ${x.x.length > 1 ? 'help' : 'helps'} from the bench.`));
+    if (x.z.length) L.push(T(`${name(x.z[1])} spielt nur kurz: Nach Ballwechsel ${x.r[x.z[0]]} kommt die Karte rein, nach Ballwechsel ${x.z[2]} macht sie Platz für ${name(x.e[x.z[0]])}.`, `${name(x.z[1])} only plays briefly: in after rally ${x.r[x.z[0]]}, out again for ${name(x.e[x.z[0]])} after rally ${x.z[2]}.`));
+    // Punktmacher (R4 von Tanaka und Daichi): dieselbe Einstellung steht im Simulator unter „Er macht unseren …“
+    const macher = x.f ? MACHER.find(id => x.s.includes(id) || x.e.includes(id) || x.z[1] === id) : 0;
+    if (macher) L.push(T(`Lass ${name(macher)} euren ${x.f}. Punkt machen. Punktet die Karte selbst, hilft ihr Bonus dem ganzen Team.`, `Let ${name(macher)} score your ${x.f === 1 ? 'first' : 'second'} point. When this card scores, its bonus helps the whole team.`));
     const w = (e.ohne || []).filter(o => o[1] < -.02 && o[0] !== x.m).slice(0, 4);
     if (w.length) L.push(T('Das würde fehlen: ', 'What you would lose: ') + w.map(o => `${name(o[0])} −${A.pc(-o[1] * 100)}`).join(', ') + ' ' + T('(bestes gemessenes Team ohne diese Karte).', '(best measured team without that card).'));
     return L.length ? `<ul class="fgrund">${L.map(t => `<li>${t}</li>`).join('')}</ul>` : '';
   }
+  // Reichen die Karten für ein ganzes Team?
+  const genug = () => { const da = [...K.O].filter(id => A.card(id)[1] !== 'N'), f = da.filter(id => A.card(id)[2] !== 'Li').length; return f >= 7 && da.length > f; };   // N-Karten kennt die Suche nicht
   const zeug = e => !(e.zeug || []).length ? '' : `<details class="more fzeug"><summary>${T('Potentials und Memorys', 'Potentials and memories')}</summary><p class="small muted">${T('Eigene Werte stehen drin, wo dein Konto bekannt ist. Bei allen anderen steht, womit die Karte in starken Teams am besten spielt.', 'Your own values where your account is known. For all others: what the card plays best with in strong teams.')}</p>
     <div class="ftab">${e.zeug.map(z => `<div><b>${name(z.id)}</b><span>${esc(z.sets || '–')}</span><span>${esc(z.mem || T('ohne Memory', 'no memory'))}</span></div>`).join('')}</div></details>`;
   function malen() {
     if (!ort || !ort.isConnected) return;
-    const w = woche(), b = wahl(), e = ((mem()[K.reg] || {})[b[0]]) || null, neu = e && e.sig !== zeichen(stand()), felder = [...K.O].filter(id => A.card(id)[2] !== 'Li').length, li = K.O.size - felder;
+    const w = woche(), b = wahl(), e = ((mem()[K.reg] || {})[b[0]]) || null, neu = e && e.sig !== zeichen(stand());
     const kopf = `<div class="row fkopf"><b>${w && w.b === b ? T(`Diese Woche: ${esc(w.schule)}`, `This week: ${esc(w.schule)}`) + ` <span class="muted">(${Gross(b)})</span>` : T(`Gegen ${Gross(b)}`, `Against ${Gross(b)}`)}</b><span class="sp"></span>${seg(b, w)}</div>`;
     let h = '';
     if (lauf) {
       h = `<div class="fbar" role="progressbar" aria-label="${T('Fortschritt', 'Progress')}"><i></i></div><p class="small muted" data-ftext aria-live="polite">${T('Lädt den Simulator …', 'Loading the simulator …')}</p><div data-fteam></div>
         <div class="row"><button type="button" class="btn sm" data-fstop="1">${T('Reicht mir, nimm das beste bisher', 'Good enough, take the best so far')}</button><button type="button" class="btn sm" data-fstop="2">${T('Abbrechen', 'Cancel')}</button></div>`;
-    } else if (felder < 7 || !li) h = `<p>${T('Für ein ganzes Team braucht die Suche mindestens sieben Spieler und einen Libero. Trag auch deine SR- und R-Karten ein, sie zählen für den Konter-Bonus.', 'For a full team the search needs at least seven players and a libero. Add your SR and R cards too, they count for the counter bonus.')}</p><div class="row"><button type="button" class="btn pri" data-go="#scan/account">${T('Karten eintragen', 'Add cards')}</button></div>`;
+    } else if (!genug()) h = `<p>${T('Für ein ganzes Team braucht die Suche mindestens sieben Spieler und einen Libero. Trag auch deine SR- und R-Karten ein, sie zählen für den Konter-Bonus.', 'For a full team the search needs at least seven players and a libero. Add your SR and R cards too, they count for the counter bonus.')}</p><div class="row"><button type="button" class="btn pri" data-go="#scan/account">${T('Karten eintragen', 'Add cards')}</button></div>`;
     else if (e) {
       const x = e.x;
       h = `<div class="row"><div><div class="big">${mio(e.punkte)}</div><div class="small muted">${T('Punkte im Schnitt', 'points on average')}, ${HFHGenau.html.avg({ n: e.n, pct: e.genau })}</div></div><span class="sp"></span><button type="button" class="btn pri" data-fcc="1">▶ ${T('Im CC-Simulator öffnen', 'Open in CC simulator')}</button></div>
@@ -149,13 +157,14 @@
   function abbrechen() { const l = lauf; lauf = null; l.weg = true; if (l.pool) l.pool.ende(); malen(); }
   window.HFHMeFinder = {
     probe: null,   // {matches} für die Prüfung (tools/me/finder-test.cjs)
+    los: false,    // true: beim nächsten zeig() gleich suchen (me/start.js: gerade die Karten eingetragen)
     // konto = {reg, O (Set der eigenen Karten), sicher (nur die eingetragenen, ohne „N- und R-Karten zählen als vorhanden“: so zählt der Simulator die
     // Sammlungs-Bonds), sk (Map Karte -> Summe der Skill-Stufen)}
     zeig(el, app, konto) {
+      if (!el) { if (lauf) abbrechen(); ort = null; return; }
       A = app; ort = el; const alt = K; K = konto; if (alt && alt.reg !== K.reg) { gegner = null; if (lauf) abbrechen(); }
-      if (!el) return;
       el.addEventListener('click', klick); el.addEventListener('change', x => { if (x.target.matches('[data-fart]')) { merken(m => { m.art = x.target.value; }); malen(); } });
-      malen();
+      malen(); if (window.HFHMeFinder.los) { window.HFHMeFinder.los = false; if (genug()) suchen(); }
     }
   };
 })();

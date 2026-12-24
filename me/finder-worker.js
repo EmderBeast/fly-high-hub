@@ -20,12 +20,7 @@ const auf = {
   start,
   vorlagen: ({ n }) => { const { a, F, M, K, O, W, lv, A } = S; return F.vorlagen(K, O, W, M, a.reg, a.b, lv, A, n); },
   klettern: ({ m, seed, x }) => { const { a, F, K, O, W, lv, A } = S; return F.klettern(K, O, W, x || F.anfang(K, A, m, a.b, F.zufall(seed)), lv, A); },
-  // die n besten Nachbarn laut Modell
-  umfeld({ x, n }) {
-    const { F, K, O, W, lv, A } = S, v = F.schaetze(K, O, W, x, lv), L = [];
-    F.nachbarn(x, A, y => { const d = F.schaetze(K, O, W, y, lv) - v; if (L.length < n || d > L[L.length - 1].d) { L.push({ d, x: F.kopie(y) }); L.sort((p, q) => q.d - p.d); if (L.length > n) L.pop(); } });
-    return L;
-  },
+  umfeld: ({ x, n }) => { const { F, K, O, W, lv, A } = S; return F.umfeld(K, O, W, x, lv, A, n); },
   spielen: ({ x, team, von, n }) => S.B.spielen(S.a.reg, team || S.team(x), S.a.b, von, n),
   // fertiges Team für den Simulator, dazu je Spieler Potential-Sets und Memory zum Lesen
   team({ x }) {
