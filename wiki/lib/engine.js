@@ -3268,9 +3268,9 @@ HFH.loadData = function (D) {
   D.bondById = {}; for (const b of D.bonds) D.bondById[b.id] = b;
   HFH.DATA = D; return D;
 };
-// release order of SP characters (JP/TW). Global data state: up to Ushijima (Blazing Beach) (25.11.2026); on the page it moves on by date (below).
+// release order of SP characters (JP/TW). Global data state: up to Yaku (Fireworks Festival) (23.12.2026); on the page it moves on by date (below).
 HFH.SP_ORDER = [5001, 5003, 5101, 5102, 5201, 5202, 5203, 5301, 5302, 5401, 5402, 5501, 5502, 5503, 5504, 5601, 5602, 5603, 5701, 5702, 5801, 5802, 5004, 5005, 5901, 5902, 5903, 5103, 5104, 5204, 5205, 5206, 5303, 5304, 5305, 5306, 6001, 6002, 5505, 5506, 5507, 6101, 6102, 5604, 5605, 5703, 5704];
-HFH.GLOBAL_LAST = 5204;
+HFH.GLOBAL_LAST = 5303;
 // 4.63.294 (10.12.2026): on the page, Global moves forward on its own along the release plan of the wiki. The hub loads
 // wiki/lib/release.js (window.HFH_REL, made from the game tables cardlotteryconfig/lotterypoolconfig) before this script; every SP
 // character whose first Global banner has started counts as released, and HFH.GLOBAL_LAST becomes the last of them in
@@ -3321,14 +3321,16 @@ HFH.JP_VALUES = {
   },
   train: {5103: 280, 5602: 280, 5902: 280, 6102: 280}
 };
-// 4.63.264: what the Global tables (dump of 29.11.2026) hold for cards whose data entry carries the JP values; only used when the rule
-// region says 'gl' ('auto' stays as before). Shirabu (Blazing Beach): skilllist 5205101/301/401; his S1 counter stops at 99 stacks
+// 4.63.264: what the Global tables (dump of 29.11.2026) hold for cards whose data entry carries the JP values; used for every
+// team that plays in Global (regionData below). Shirabu (Blazing Beach): skilllist 5205101/301/401; his S1 counter stops at 99 stacks
 // (99 x 0.5 = 49.5 % Set), his S2 has 8 net crossings of cooldown. Kita (Fireworks) and Kageyama (Jazz) have no Power specialty.
 HFH.GL_VALUES = {
   chars: {5205: {S1: ["1/2/3", "10", "0.5", "40/49.5/49.5", "10", "200", "3", "15"], S3: ["1/2/3", "110", "150", "2", "5/7/10", "600", "25", "1200", "40"], S4: ["1/2/3/4/5", "250/265/280/295/310", "150", "4"]}},
   cd: {5205: {S2: 8}}, noSpec: {5304: 'Power', 5902: 'Power'}
 };
-// a team plays with the JP values when the rule region says 'jp', or (region 'auto') when one of its players is not in Global yet
+// a team plays with the JP values when the rule region says 'jp', or (region 'auto') when one of its players is not in Global yet. Every other team plays with
+// the Global values, also with 'auto' (4.63.325): up to 4.63.324 'auto' left the data as they are, so Shirabu (Blazing Beach), in Global since 09.12.2026, had his
+// JP values and Kageyama (Jazz) the Power specialty Global does not give him. The pages always name the server; the Discord bot and the tools do not.
 HFH.isJpTeam = function (team) {
   if (!team) return false; const ps = [...Object.values(team.slots || {}), team.libero, ...(team.bench || [])];
   return ps.some(q => q && q.id && !HFH.isGlobal(q.id));
@@ -3342,9 +3344,9 @@ const JPD = new WeakMap();
 // 80/110/140/170/200)
 HFH.GLF_VALUES = {mems: {}};
 HFH.regionData = function (D, team, cc) {
-  const r = cc && cc.region, glf = r === 'glf', gl = glf || r === 'gl' || r === 'global', jp = r === 'jp' || (!gl && HFH.isJpTeam(team));
-  if ((!jp && !gl) || !D || !D.charById) return D;
-  const key = jp ? 'jp' : glf ? 'glf' : cc.jpUS ? 'glUS' : 'gl';
+  const r = cc && cc.region, glf = r === 'glf', named = glf || r === 'gl' || r === 'global', jp = r === 'jp' || (!named && HFH.isJpTeam(team));
+  if ((!jp && !named && !team) || !D || !D.charById) return D; // no server named and no team to tell it from
+  const us = !!(cc && cc.jpUS), key = jp ? 'jp' : glf ? 'glf' : us ? 'glUS' : 'gl';
   let by = JPD.get(D); if (!by) JPD.set(D, by = {});
   if (by[key]) return by[key];
   const J = by[key] = Object.create(D); Object.defineProperty(J, 'characters', {get: () => D.characters.map(c => J.charById[c.id] || c)}); J.jp = jp; J.oldUS = key === 'gl' || key === 'glf'; J.glTab = !jp; J.glf = glf; J.charById = Object.assign({}, D.charById);
@@ -3354,7 +3356,7 @@ HFH.regionData = function (D, team, cc) {
   if (jp) { for (const id of Object.keys(HFH.JP_VALUES.chars)) vals(id, HFH.JP_VALUES.chars[id]); return J; }
   const G = HFH.GL_VALUES;
   if (glf) { J.memById = Object.assign({}, D.memById); for (const id of Object.keys(HFH.GLF_VALUES.mems)) if (J.memById[id]) J.memById[id] = Object.assign({}, J.memById[id], {params: HFH.GLF_VALUES.mems[id]}); }
-  if (cc.jpUS && !glf) vals(5204, HFH.JP_VALUES.chars[5204]);
+  if (us && !glf) vals(5204, HFH.JP_VALUES.chars[5204]);
   else {
     for (const id of Object.keys(G.chars)) vals(id, G.chars[id]);
     for (const id of Object.keys(G.cd)) for (const sl of Object.keys(G.cd[id])) put(id, sl, {cd: G.cd[id][sl]});
