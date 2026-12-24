@@ -69,6 +69,10 @@ let bad = 0; const ok = (c, msg, more) => { console.log((c ? "ok   " : "FAIL ") 
   const all = ["Vom Handy", "Vom PC", "Handy zwei", "PC zwei", "PC drei", ...three]; await handy.away(); await handy.back();
   ok(await handy.sees(...all) && konto().length === (await handy.stored()).length, "Handy zeigt am Ende alle Teams", await handy.shown());
   ok(!backups().length && !/Auf zwei Geräten/.test(await pc.toast() + await handy.toast() + await tab.toast()), "Bis hier kein Hinweis und keine Sicherung: nichts davon war ein Widerspruch", backups()); await tab.p.close();
+  // Langsames Netz: Im neuen Tab ist der Team Builder schon offen, hub/account.js kommt erst danach an. Er zeigt noch den Stand von vorhin
+  { let go; const wait = new Promise(r => { go = r; }), p = await PC.c.newPage(), late = page("PC", p); p.on("pageerror", e => errors.push("PC spät: " + (e.stack || e))); await p.route("**/hub/account.js", async r => { await wait; await r.continue(); });
+    await p.goto(S.origin + "/#wiki/team-builder", { waitUntil: "domcontentloaded" }); await late.app(); await pc.add("Vorher"); await inAccount("Vorher"); go(); await p.waitForFunction(() => window.HFHAccount.user); await late.sync(); await pc.add("Nachher"); await inAccount("Nachher"); await late.add("Später Tab"); await inAccount("Später Tab"); await sleep(300);
+    ok(await inAccount("Vorher", "Nachher", "Später Tab"), "der Abgleich kommt erst an, als die App schon offen ist: Was ein anderer Tab davor und danach gespeichert hat, bleibt", konto().map(t => t.name)); await p.close(); }
 
   // 4. Dasselbe Team auf beiden Geräten geändert, beide ohne Netz: das spätere gilt, das andere liegt bei den Sicherungen
   const count = L => { const t = L.find(x => x.name === "Vom Handy"); return t ? Object.keys(t.slots).length + !!t.libero : -1; };   // Spieler im Team

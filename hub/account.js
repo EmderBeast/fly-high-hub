@@ -741,7 +741,8 @@
   }
 
   let delAsk = false, restoreAsk = null, backups = null, info = "", games = null;
-  function open(msg) { mount(); info = msg || ""; delAsk = false; restoreAsk = null; backups = null; renderPanel(); panel.classList.add("on"); const c = panel.querySelector(".pclose"); if (c) c.focus(); if (user) { loadBackups(); loadGames(); } }
+  function open(msg) { mount(); info = msg || ""; delAsk = false; restoreAsk = null; backups = null; renderPanel(); panel.classList.add("on"); const c = panel.querySelector(".pclose"); if (c) c.focus(); more(); }
+  function more() { if (user) { loadBackups(); loadGames(); } }
   // Spielkonten aus dem HFH Client (GET /api/client/konten): 0 = „Nächster Schritt“ zeigen (17.12.2026, nach der Anmeldung wusste ein neuer Nutzer nicht weiter
   // und hielt „Export“ für den nächsten Schritt). null = unbekannt (ohne Functions, Fehler): dann ebenfalls den nächsten Schritt zeigen.
   async function loadGames() {
@@ -754,7 +755,7 @@
   function someoneElse(e) {
     if (e.message !== "other_account") return false;
     delAsk = false; restoreAsk = backups = games = null; status = "";
-    setTimeout(async () => { await boot(); if (panel.classList.contains("on") && user) { loadBackups(); loadGames(); } }, 0); return true;
+    setTimeout(boot, 0); return true;
   }
   function renderPanel() {
     if (panel.querySelector("[data-c]")) return;   // die Frage (askConflict) bleibt, bis sie beantwortet ist: Auf die Antwort wartet der Abgleich
@@ -859,14 +860,14 @@
   }
 
   // ---------- Start ----------
-  let me = window.HFHAccount && window.HFHAccount.me;   // hub/login.js hat gerade eben schon gefragt
+  const lite = window.HFHAccount || {}; let me = lite.me;   // hub/login.js hat gerade eben schon gefragt
   async function boot() {
     try {
       const r = me || await api("me", undefined, { method: "GET" }); me = null;
       on = !!r.on; user = r.user || null; cut = false;
     } catch (e) { on = false; user = null; cut = !e.status || e.status >= 500; }
     if (user && asked.id !== user.id) asked = { id: user.id, answer: "", saved: {} };
-    seen = undefined; paintBtn(); if (panel.classList.contains("on")) renderPanel();
+    seen = undefined; paintBtn(); if (panel.classList.contains("on")) { renderPanel(); more(); }
     if (!user) return;
     await sync(true);
   }
@@ -911,6 +912,7 @@
     for (const k in echo) if (appOf(k) === app[1]) delete echo[k];
     try { f.contentWindow.addEventListener("storage", x => foreign(app[1], x)); } catch (x) {}
   }, true);
+  if (lite.heard) { for (const z of lite.heard) foreign(...z); lite.hear = foreign; }   // Apps, die schon vorher offen waren
   setInterval(() => { if (may() && (waiting().length || changes().length)) queue(() => run(false, false)); }, 5000);
   setInterval(() => { if (!visible()) return; if (!user) return void (cut && restart()); if (!joined() || Date.now() >= pause) sync(false); }, 90000);
   document.addEventListener("visibilitychange", () => {
