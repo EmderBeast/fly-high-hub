@@ -11,10 +11,11 @@ const summe = (n) => { if (!da.has(n)) { const f = path.join(HUB, "img", "share"
 // Alle Adressen von Bildern aus img/share in einem Text auf den Stand der Bilder bringen
 const mit = (s) => s.replace(/(img\/share\/([a-z0-9-]+)\.jpg)(?:\?v=[0-9a-f]+)?/g, (_, u, n) => (summe(n) ? `${u}?v=${summe(n)}` : u));
 const namen = (s) => [...s.matchAll(/img\/share\/([a-z0-9-]+)\.jpg/g)].map((m) => m[1]);
-// Wo sie stehen: die kleinen Seiten hinter geteilten Links (/cc/lineup/ …), der Hub selbst und die Dienste hinter /p/… und /t/…
+// Wo sie stehen: jede Seite in einem Ordner des Hubs (/teams/, /calendar/ …), die kleinen Seiten hinter geteilten Links (/cc/lineup/ …), der Hub selbst und die Dienste hinter /p/… und /t/…
 function dateien() {
-  const apps = ["wiki", "cc", "peak", "scan", "pot", "reso", "me", "com"].flatMap((a) => (fs.existsSync(path.join(HUB, a)) ? fs.readdirSync(path.join(HUB, a), { withFileTypes: true }).filter((d) => d.isDirectory()).map((d) => `${a}/${d.name}/index.html`) : []));
-  return ["index.html", "discord/tabs.json", "functions/p/[[path]].js", "functions/t/[id].js", ...apps].filter((f) => fs.existsSync(path.join(HUB, f)));
+  const ordner = (d) => fs.readdirSync(path.join(HUB, d), { withFileTypes: true }).filter((e) => e.isDirectory() && !/^(\.|node_modules$)/.test(e.name)).map((e) => path.posix.join(d, e.name));
+  const seiten = [...ordner("."), ...["wiki", "cc", "peak", "scan", "pot", "reso", "me", "com"].filter((a) => fs.existsSync(path.join(HUB, a))).flatMap(ordner)].map((d) => `${d}/index.html`);
+  return ["index.html", "discord/tabs.json", "functions/p/[[path]].js", "functions/t/[id].js", ...seiten].filter((f) => fs.existsSync(path.join(HUB, f)));
 }
 function eintragen(pruefen) {
   const alt = [], fehlt = []; da.clear();
@@ -24,7 +25,7 @@ function eintragen(pruefen) {
   }
   return { alt, fehlt };
 }
-module.exports = { mit, eintragen };
+module.exports = { mit, eintragen, HUB };
 if (require.main === module) {
   const pruefen = process.argv.includes("--check"), { alt, fehlt } = eintragen(pruefen);
   if (fehlt.length) console.log("Bild fehlt:", fehlt.join(", ")); if (alt.length) console.log(pruefen ? "veraltet (node tools/share/bild.cjs):" : "neu eingetragen:", alt.join(", "));
