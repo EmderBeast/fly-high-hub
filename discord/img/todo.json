@@ -1,13 +1,22 @@
 {
- "todo": [],
+ "todo": [
+  "cc-g-p",
+  "cc-g-r",
+  "cc-g-q",
+  "cc-g-b",
+  "cc-jp-p",
+  "cc-jp-r",
+  "cc-jp-q",
+  "cc-jp-b"
+ ],
  "hashes": {
-  "cc-g-p": "1290dfa5f96c",
-  "cc-g-r": "0342442f71f4",
-  "cc-g-q": "512e0560f20e",
-  "cc-g-b": "f10b3ba3e414",
-  "cc-jp-p": "adb672a34a0d",
-  "cc-jp-r": "4194965b6aae",
-  "cc-jp-q": "ed494c9e6d70",
-  "cc-jp-b": "543eedebf092"
+  "cc-g-p": "25e5cd6f3116",
+  "cc-g-r": "bcd6e1393de2",
+  "cc-g-q": "677758b61f58",
+  "cc-g-b": "37b1e7c49803",
+  "cc-jp-p": "eded30fa4734",
+  "cc-jp-r": "59c2d4711bbe",
+  "cc-jp-q": "478cc4ff0dae",
+  "cc-jp-b": "b59a3c53b46c"
  }
 }

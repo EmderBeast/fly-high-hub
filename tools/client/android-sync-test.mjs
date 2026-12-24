@@ -67,7 +67,7 @@ assert.equal(posts.length,7);
 assert.doesNotMatch(sync.html(),/Retry/);
 // Exercise the actual handoff after both a rejected and a successful local import.
 let accepted = false, offered = 0;
-const api = {accountImport(){}, scanImport:()=>accepted, S:{prof:"mine"},toast(){}};
+const api = {accountImport(){}, scanImport:()=>accepted, S:{prof:"mine"},toast(){}, locked:()=>false, switchLock:()=>false};
 const HFH = {ccApi:()=>api};
 const HFHKonto = {toScan:()=>({scan:{players:[]},info:{players:0}})};
 const frame = {HFH, HFHKonto,parent:{HFHAccount:{android:{offer:()=>offered++}}}};
@@ -86,9 +86,9 @@ const events = {};
 const win = {id:"pc",game:{key:"gl:111",capId:8,capV:2}};
 const phone = {id:"phone",game:{key:"gl:android-0123456789ab",capId:9,capV:2,pin:9}};
 const accounts = {cur:"pc",list:[win,phone],data:{}};
-const ui = {S:{accounts,prof:"mine",profiles:{mine:{}}},saveAccounts(){},
+const ui = {S:{accounts,prof:"mine",profiles:{mine:{}}},saveAccounts(){},locked:()=>false,switchLock:()=>false,
   accCur:()=>accounts.list.find(x=>x.id===accounts.cur),
-  switchAccount(id){ accounts.cur=id; sim.kontenSwitched(); }};
+  switchAccount(id){ accounts.cur=id; sim.kontenSwitched(); return true; }};
 const sim = {ccApi:()=>ui};
 const parent = {addEventListener:(k,fn)=>events[k]=fn,HFHAccount:{android:{profileKey:()=>phone.game.key}}};
 const cc = {parent,HFH:sim,HFHKontoTake:{take:async()=>{}}};

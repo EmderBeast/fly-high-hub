@@ -35,8 +35,9 @@ K[5402] = k => {
   k.on('action', () => {
     if (!p.onCourt || sim.fiw <= P('S3', 11)) return;
     for (const q of sim.players) {
-      if (q.sec('Awareness') > P('S3', 12)) k.buff(q, 'koS3str', 'Strength', P('S3', 13), {stackless: true});
-      if (q.sec('Reflex') > P('S3', 15)) k.buff(q, 'koS3spi', 'Spirit', P('S3', 16), {stackless: true});
+      // whoever has them keeps them to the end of the match: no need to look again after every action
+      if (!sim.stacks(q, 'koS3str') && q.sec('Awareness') > P('S3', 12)) k.buff(q, 'koS3str', 'Strength', P('S3', 13), {stackless: true});
+      if (!sim.stacks(q, 'koS3spi') && q.sec('Reflex') > P('S3', 15)) k.buff(q, 'koS3spi', 'Spirit', P('S3', 16), {stackless: true});
     }
   });
   // S4 High Wall
