@@ -456,7 +456,7 @@
       frames[id] = f;
       if (page) wish(id, page);
       loadEl.classList.add("on");
-    } else if (keinNetz(id)) { if (page) sub[id] = page; reloadFrame(id); }
+    } else if (keinNetz(id)) { if (page) wish(id, page); frames[id].src = frames[id].src; }   // noch ein Versuch, die Adresse bleibt (Peak: ?team=…)
     else goPage(id, page);
     for (const k in frames) frames[k].classList.toggle("on", k === id);
     if (!ready[id]) loadEl.classList.add("on"); else loadEl.classList.remove("on");

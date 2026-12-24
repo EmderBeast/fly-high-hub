@@ -19,7 +19,7 @@ Nach jedem neuen CC-Stand einmal `python3 tools/cc-schlank.py` laufen lassen: ho
 ## Was CC und Peak beide brauchen, liegt nur einmal da (24.12.2026)
 Gleiche Adresse = der Browser lädt eine Datei einmal, auch wenn jemand von CC zu Peak wechselt.
 - **3D-Modelle, Halle und Bewegungen** des spielbaren Matches: `3d/models/`, `3d/hall/`, `3d/anim/` (vorher je 45 MB in `cc/` und `peak/`). Der 3D-Zeichner aus dem Simulator-Repo sucht sie neben der Seite; `tools/cc-schlank.py` und `tools/peak-schlank.py` stellen die drei Adressen um (gemeinsamer Teil: `tools/gemeinsam.py`). Wird ein Modell ersetzt: Nummer in `HFH.M3D_GLB.rev` hochzählen (`?r=…`), sonst zeigen Browser 7 Tage und die installierte Web-App bis zum nächsten `VERSION`-Wechsel in `sw.js` das alte.
-- **Alte Adressen** stehen in `_redirects` (Aufbau und Grenzen im Kopf der Datei). Eine Weiterleitung gewinnt bei Cloudflare immer gegen eine Datei unter derselben Adresse. Auch die alten Namen der Dateien in `cc/data/` stehen dort: wer die Seite noch offen hat, bekommt den heutigen Stand statt nichts.
+- **Alte Adressen** stehen in `_redirects` (Aufbau und Grenzen im Kopf der Datei). Eine Weiterleitung gewinnt bei Cloudflare immer gegen eine Datei unter derselben Adresse. Für die Dateien in `cc/data/` (Prüfsumme im Namen) gibt es keine: `_headers` gälte auch für die Weiterleitung, der Browser würde sie sich ein Jahr lang merken.
 - Prüfung bei jedem PR: `node tools/hub/gemeinsam-test.cjs` (nichts doppelt, jede Adresse und jedes Ziel gibt es, Modelle kommen beim zweiten Mal aus dem Cache).
 
 ## Ein Simulator für alle Stellen (22.12.2026)

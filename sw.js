@@ -62,11 +62,13 @@ function offlinePage() {   // data-offline: daran erkennt die Hülle (hub/shell.
 <style>body{margin:0;min-height:100vh;display:grid;place-items:center;background:#07141c;color:#c6dbe2;font:16px/1.5 system-ui,sans-serif;text-align:center}main{padding:24px;max-width:420px}
 .i{font-size:42px}h1{font-size:22px;margin:8px 0;color:#fff}button,a{display:inline-block;margin:8px 4px 0;padding:12px 18px;border-radius:10px;font:700 16px system-ui,sans-serif;cursor:pointer;text-decoration:none}
 button{border:0;background:#ff9a2e;color:#14130f}a{border:1px solid #3b6a80;color:#fff}</style>
-<main><div class="i" aria-hidden="true">📡</div><h1>${h}</h1><p>${t}</p><button type="button">${r}</button><a href="/" target="_top">${m}</a></main>
+<main><div class="i" aria-hidden="true">📡</div><h1>${h}</h1><p>${t}</p><button type="button">${r}</button><a href="/#wiki/home" target="_top">${m}</a></main>
 <script>(function () { var T = ${JSON.stringify(OFFLINE)}, l = "en", q = function (s) { return document.querySelector(s); };
   try { l = localStorage.getItem("hfh:lang") === "de" ? "de" : localStorage.getItem("hfhtools:lang") || "en"; } catch (e) {} var t = T[l] || T.en;
   document.documentElement.lang = T[l] ? l : "en"; document.title = t[0] + " · Fly High Hub"; q("h1").textContent = t[0]; q("p").textContent = t[1]; q("button").textContent = t[2]; q("a").textContent = t[3];
-  q("button").addEventListener("click", function () { location.reload(); }); addEventListener("online", function () { location.reload(); }); })();</script>`,
+  q("button").addEventListener("click", function () { location.reload(); });
+  // „online“ heißt nur: es gibt ein WLAN. Erst neu laden, wenn der Hub wirklich antwortet (no-store geht am Service Worker vorbei)
+  addEventListener("online", function () { fetch("/robots.txt", { cache: "no-store" }).then(function (r) { if (r.ok) location.reload(); }, function () {}); }); })();</script>`,
     { status: 503, headers: { "content-type": "text/html; charset=utf-8", "cache-control": "no-store" } });
 }
 // Gespeicherte Antwort suchen: erst genau, dann ohne ?… (z. B. "/?app=1" findet "/")

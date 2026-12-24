@@ -1,5 +1,5 @@
 /* Der Hub ohne Internet (sw.js), im echten Browser. node tools/hub/offline-test.cjs [Hub-Ordner]   (braucht playwright, rund 15 s)
-   - alles, was index.html beim Start lädt, speichert der Service Worker schon beim ersten Besuch: der Hub geht danach ohne Netz auf
+   - alles, was index.html beim Start lädt, speichert der Service Worker schon beim ersten Besuch; ab dem zweiten geht auch die Startseite ohne Netz auf
    - eine Seite, die noch nie offen war, erklärt sich in der Sprache des Hubs, bietet „Nochmal versuchen“ und den Weg zur Startseite
    - kommt das Netz wieder, lädt sie von selbst; im Rahmen der Hülle bleibt die Leiste bedienbar */
 "use strict";
@@ -24,14 +24,18 @@ let bad = 0; const ok = (c, t, mehr = "") => { if (!c) bad++; console.log((c ? "
     const k = (await caches.keys()).find(n => n.startsWith("hub-shell-")), s = await caches.open(k), out = []; for (const u of l) if (!await s.match(u.pathname + u.search, { ignoreSearch: true })) out.push(u.pathname); return out;
   });
   ok(!fehlt.length, "alles, was die Startseite lädt, ist nach dem ersten Besuch gespeichert", fehlt.join(" "));
-  await c.setOffline(true);
-  await p.goto(BASE + "/").catch(() => {}); await p.waitForTimeout(800); let s = await sicht();
-  ok(s.leiste && s.h1 && !/not saved|nicht gespeichert/.test(s.text), "der Hub geht ohne Netz auf", JSON.stringify(s).slice(0, 200));
+  const skelett = () => p.evaluate(() => { const e = document.getElementById("load"); return !!e && e.classList.contains("on"); });
+  const rahmen = () => p.evaluate(() => { const f = document.querySelector("#main iframe.on"); return f && f.contentDocument && f.contentDocument.body ? f.contentDocument.body.innerText : ""; });   // der sichtbare
+  const warte = async (f, ms = 5000) => { for (const t = Date.now(); Date.now() - t < ms;) { if (await f().catch(() => false)) return true; await p.waitForTimeout(100); } return false; };
+  const start = async () => (await sicht()).leiste && !await skelett() && (await rahmen()).length > 500 && !/not saved/.test(await rahmen());
+  await p.goto(BASE + "/#wiki/home"); await p.reload(); await warte(start); await p.waitForTimeout(500);   // zweiter Besuch: jetzt läuft alles durch den Service Worker
+  await c.setOffline(true); await p.goto("about:blank"); await p.goto(BASE + "/").catch(() => {});
+  ok(await warte(start), "die Startseite geht ohne Netz auf", (await rahmen()).slice(0, 200)); let s;
   // 2. noch nie geöffnete Seite
   await p.goto(BASE + KARTE).catch(() => {}); s = await sicht();
   ok(s.lang === "en" && /offline/i.test(s.h1) && /not saved/.test(s.text) && !/gespeichert/.test(s.text), "unbekannte Seite auf Englisch", JSON.stringify(s).slice(0, 240));
   const weg = await p.evaluate(() => [...document.querySelectorAll("a")].map(a => [a.getAttribute("href"), a.target]));
-  ok(weg.some(([h, t]) => h === "/" && t === "_top"), "sie führt zur Startseite, auch aus einem Rahmen", JSON.stringify(weg));
+  ok(weg.length === 1 && weg[0][1] === "_top", "ein Weg zur Startseite, auch aus einem Rahmen", JSON.stringify(weg));
   for (const [l, tl, wort] of [["de", "de", /nicht gespeichert/], ["en", "es", /guardada/], ["en", "fr", /enregistrée/], ["en", "pt", /salva/]]) {
     await p.evaluate(([l, tl]) => { localStorage.setItem("hfh:lang", l); localStorage.setItem("hfhtools:lang", tl); }, [l, tl]); await p.reload().catch(() => {}); s = await sicht();
     ok(s.lang === tl && wort.test(s.text) && !/not saved/.test(s.text), `… und auf ${tl}`, JSON.stringify(s).slice(0, 240));
@@ -42,14 +46,18 @@ let bad = 0; const ok = (c, t, mehr = "") => { if (!c) bad++; console.log((c ? "
   ok(/Hinata/.test(await p.title()), "ist das Netz wieder da, lädt die Seite von selbst", await p.title());
   // 4. im Rahmen der Hülle: kein Lade-Skelett davor, beim nächsten Antippen ein neuer Versuch, mit Netz geht die gewünschte Seite auf
   await c.setOffline(true); await p.goto(BASE + "/#peak/meta").catch(() => {});
-  const skelett = () => p.evaluate(() => { const e = document.getElementById("load"); return !!e && e.classList.contains("on"); });
-  const rahmen = async () => (await Promise.all(p.frames().slice(1).map(f => f.evaluate(() => document.body.innerText).catch(() => "")))).join("\n");
-  const warte = async (f, ms = 4000) => { for (const t = Date.now(); Date.now() - t < ms;) { if (await f()) return true; await p.waitForTimeout(100); } return false; };
   const erklaert = async () => /not saved/.test(await rahmen()) && !await skelett();
   ok(await warte(erklaert) && (await sicht()).leiste, "eine App, die noch nie offen war: die Leiste bleibt, der Rahmen erklärt es, kein Skelett davor");
-  await p.evaluate(() => { location.hash = "#wiki/home"; }); await p.waitForTimeout(400); await p.evaluate(() => { location.hash = "#peak/coach"; });
+  await p.evaluate(() => { location.hash = "#wiki/home"; }); await p.waitForTimeout(400); await p.evaluate(() => { location.hash = "#peak/lineup"; });
   ok(await warte(erklaert), "wieder angetippt: neuer Versuch, danach wieder die Erklärung");
+  await p.frames().slice(1).reduce(async (v, f) => (await v) || (/not saved/.test(await f.evaluate(() => document.body.innerText).catch(() => "")) && (await f.click("a"), true)), Promise.resolve(false));
+  ok(await warte(start), "„Main page“ im Rahmen führt auf die gespeicherte Startseite, obwohl zuletzt die andere App offen war", p.url());
+  await p.evaluate(() => { location.hash = "#peak/lineup"; }); await warte(erklaert);
   await c.setOffline(false);
-  ok(await warte(async () => !await skelett() && !/not saved/.test(await rahmen()) && /Peak/i.test(await rahmen()), 15000) && /#peak\/coach/.test(p.url()), "Netz wieder da: die App lädt von selbst und zeigt die gewünschte Seite", p.url());
+  const reiter = () => p.evaluate(() => { const b = document.querySelector("#main iframe.on").contentDocument.querySelector("[data-nav][aria-current=page]"); return b && b.dataset.nav; });
+  ok(await warte(async () => !/not saved/.test(await rahmen()) && await reiter() === "match", 15000) && /#peak\/lineup/.test(p.url()), "Netz wieder da: die App lädt von selbst und zeigt die gewünschte Seite", p.url());
+  // wer inzwischen woanders ist, bleibt dort, auch wenn der Rahmen im Hintergrund lädt
+  await c.setOffline(true); await p.goto(BASE + "/#scan/team").catch(() => {}); await warte(erklaert); await p.evaluate(() => { location.hash = "#wiki/home"; }); await warte(start);
+  await c.setOffline(false); await p.waitForTimeout(1500); ok(/#wiki\/home|#home|\/$/.test(p.url()) && await start(), "wer inzwischen eine andere Seite gewählt hat, bleibt dort", p.url());
   await b.close(); server.close(); console.log(bad ? `\n${bad} Prüfung(en) rot` : "\nalles ok"); process.exit(bad ? 1 : 0);
 })().catch(e => { console.error(e); process.exit(1); });
