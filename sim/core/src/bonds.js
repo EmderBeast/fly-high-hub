@@ -121,11 +121,24 @@ B[1225] = (sim, P) => { // Sakura (Yamamoto + Tanaka)
   sim.on('action', a => { if (sim.oppHasDebuff('any')) for (const id of [5004, 5005]) { const q = by(sim, id); if (q) sim.addBuff(q, 'bSak3', ['AtkTech', 'DefTech'], P(1), {max: P(2) / P(1)}); } });
 };
 B[1228] = (sim, P) => { // Jazz
-  sim.on('turnStart', () => {
-    const n = sim.court().filter(q => [5901, 5902, 5903].includes(q.id)).length;
+  const give = n => {
     for (const q of sim.players) sim.addBuff(q, 'bJazz', ['Quick', 'Set'], P(1) * n, {replace: true, stackless: true});
     // "Quick Attack-tagged players plus YU NISHINOYA (Jazz) gain an additional P(2) % Set stat" (per Jazz player, like the first part)
     for (const q of sim.players) if (q.specialty.includes('quick') || q.id === 5903) sim.addBuff(q, 'bJazz2', 'Set', P(2) * n, {replace: true, stackless: true});
+  };
+  const count = () => sim.court().filter(q => [5901, 5902, 5903].includes(q.id)).length;
+  // rule jazzHinata: the mark 112281131 lasts one rally and is set by every Jazz player on the court; the bonus for the team is
+  // only in Hinata's bond list (round start, on the court). So it follows Hinata: counted anew at every round start while he is
+  // on the court, also when Kageyama or Nishinoya is not, and gone in a round he starts off the court or behind the libero.
+  // Nishinoya's own list gives him the extra Set: he keeps it for the Jazz players on the court while he is on the court himself
+  // (captures: 10 % with two players in 111 of 111 rallies with Hinata behind the libero).
+  // With bonds that work from the bench (benchBonds) and with the rule off: as up to 4.63.325.
+  if (sim.cc.jazzHinata === false || sim.cc.benchBonds) { sim.on('turnStart', () => give(count())); return; }
+  const hi = by(sim, 5901), ny = by(sim, 5903);
+  sim.always.on('turnStart', () => {
+    if (hi && hi.onCourt) { give(count()); return; }
+    for (const q of sim.players) { sim.removeBuff(q, 'bJazz'); sim.removeBuff(q, 'bJazz2'); }
+    if (ny && ny.onCourt) sim.addBuff(ny, 'bJazz2', 'Set', P(2) * count(), {replace: true, stackless: true});
   });
 };
 B[1233] = (sim, P) => { const s = combo(sim, 5902, 5901, P(0), 'quick', {name: 'Freak Quick (Jazz)'}); if (s) { s.before = a => { a.forceCrit = true; a.extra.ignoreBlock = true; }; } };

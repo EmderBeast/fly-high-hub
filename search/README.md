@@ -12,6 +12,7 @@ API (`window.HFHSearch`)
 - `open(initialQuery?)`, `close()`, `isOpen()`, `preload()`
 - `addPages([{ k:"page", de, en, s_de, s_en, x, h, area_de, area_en }])` – hub pages, rank first on equal score, shown when the query is empty
 - `onPick(cb)` – `cb(h, entry)` after the user picks a result (palette closes first); default `location.hash = h`
+- `onMore(cb)` – adds a last row "Search the wiki for …" to every non-empty search; `cb(query)` after the user picks it
 - `setLang("de"|"en")` – other values fall back to `en`; initial value from `<html lang>`
 - Ctrl/Cmd+K toggles the palette (in the document that loads `search.js`).
 

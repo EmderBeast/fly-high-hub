@@ -103,7 +103,9 @@ K[5104] = k => {
   k.on('turnStart', () => {
     if (!p.onCourt) return;
     // the whole Block stat of the block players, capped at 1000 each (4.53.1; up to 4.53 the white value)
-    const v = blockers(sim).filter(q => q.onCourt && q !== p).reduce((s, q) => s + Math.min(P('S3', 6), P('S3', 5) / 100 * q.stat('Block')), 0);
+    // rule fuAsS3Tab: 6.5 % as the table (buff 51043132), the text says P('S3', 5) = 6 %
+    const pct = sim.cc.fuAsS3Tab !== false ? 6.5 : P('S3', 5);
+    const v = blockers(sim).filter(q => q.onCourt && q !== p).reduce((s, q) => s + Math.min(P('S3', 6), pct / 100 * q.stat('Block')), 0);
     k.self('fuS3', 'Power', v, {mode: 'flat', dur: {turn: P('S3', 7)}, replace: true});
   });
   if (us) {

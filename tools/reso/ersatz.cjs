@@ -48,7 +48,8 @@ const uniq = l => l.filter((x, i) => l.findIndex(y => y.id === x.id) === i);
 const lines = f => (fs.existsSync(f) ? fs.readFileSync(f, 'utf8').split('\n').filter(Boolean).map(l => JSON.parse(l)) : []);
 
 // Das beste Team einer Seite (Peak) oder gegen einen Gegner (CC), wie es heute auf der Seite steht. ready = Plätze, für die schon die Seite einen Ersatz bis SSR nennt
-function best(mode, reg, who) {
+// nr = nicht das beste, sondern dieses Team der Peak-Meta (Platz in M.atk oder M.def)
+function best(mode, reg, who, nr) {
   if (mode === 'cc') {
     const C = L.loadCC(), html = require('../cc-seite.cjs')(p => fs.readFileSync(path.join(L.ROOT, p), 'utf8')), key = `BEST_B_${reg === 'jp' ? 'JP' : 'G'}_${who[0].toUpperCase()}`, HFH = C.HFH, chars = Object.values(C.D.characters);
     const team = Object.assign(JSON.parse(html.match(new RegExp(`^const ${key} = (\\{.*\\});\\s*$`, 'm'))[1]), { cheer: HFH.cheerTeam(HFH.cheerMax()) });
@@ -62,12 +63,13 @@ function best(mode, reg, who) {
   const { HFH, D, M, CHEER } = require('../peak/harness9.js')(true), RULES = { ...M.rules, region: gl ? null : 'jp' }, cell = new Map(M.res.map(r => [r[0] + ':' + r[1], r[2]])), ids = l => l.map((x, i) => i).filter(i => !l[i].hist && (!gl || l[i].global)), A = ids(M.atk), B = ids(M.def);
   const va = i => mean(B.map(j => cell.get(i + ':' + j) || 0)), vd = j => 1 - mean(A.map(i => cell.get(i + ':' + j) || 0)), atk = who === 'a', wc = t => ({ ...t, cheer: CHEER });
   A.sort((x, y) => va(y) - va(x)); B.sort((x, y) => vd(y) - vd(x));
-  const team = (atk ? M.atk[A[0]] : M.def[B[0]]).team, foes = (atk ? B.map(j => M.def[j]) : A.map(i => M.atk[i])).slice(0, 8).map(o => wc(o.team));
+  const team = (atk ? M.atk[nr ?? A[0]] : M.def[nr ?? B[0]]).team, foes = (atk ? B.map(j => M.def[j]) : A.map(i => M.atk[i])).slice(0, 8).map(o => wc(o.team));
   const play = (t, a, b) => { const T = wc(t), o = []; for (let i = a; i < b; i++) { const f = foes[i % 8], s = 1000 + (i >> 3) * 7919, r = atk ? new HFH.PvP(D, T, f, RULES, s).run() : new HFH.PvP(D, f, T, RULES, s).run(), m = (r.score[0] - r.score[1]) * (atk ? 1 : -1); o.push([m > 0 ? 100 : 0, m]); } return o; };
-  return { HFH, chars: Object.values(D.characters), team, builds: new Map(Object.entries(M.builds).map(([id, b]) => [+id, { id: +id, ...b }])), ready: new Set(), play, meta: { meta: M.date }, ids: membersOf(team).map(p => p.id) };
+  return { HFH, chars: Object.values(D.characters), team, builds: new Map(Object.entries(M.builds).map(([id, b]) => [+id, { id: +id, ...b }])), ready: new Set(), play, meta: { meta: M.date }, ids: membersOf(team).map(p => p.id), list: atk ? A : B, M };
 }
 
-if (mode === 'cc' || mode === 'peak') {
+if (require.main !== module) module.exports = { best };   // tools/reso/auto.cjs
+else if (mode === 'cc' || mode === 'peak') {
   fs.mkdirSync(dir, { recursive: true });
   const cc = mode === 'cc', opp = cc ? OPPS[+who] : who, file = path.join(dir, `${mode}_${reg}_${opp}.jsonl`), { HFH, chars, team, builds, ready, play, meta } = best(mode, reg, opp), key = teamKey(team), done = new Set([...lines(file).filter(x => x.team === key).map(x => x.id), ...ready]);
   const byId = new Map(chars.map(c => [c.id, c])), all = released(chars), max = c => { const m = HFH.skillMaxOf(c), o = {}; for (const k of L.SK) if (c.skills[k]) o[k] = m[k]; return o; }, B = [], base = n => { if (B.length < n) B.push(...play(team, B.length, n)); return B; };

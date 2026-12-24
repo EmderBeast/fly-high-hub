@@ -12,7 +12,9 @@ module.exports = (X, url) => {
   const release = (p) => {
     const r = p.rel; if (!r) return "";
     if (r.gl) return `Release: Global ${day(r.gl)}${r.jp ? `, Japan ${day(r.jp)}` : ""}.`;
-    return `Release: ${r.jp ? `Japan ${day(r.jp)}, ` : ""}${r.glEst ? `Global about ${day(r.glEst)} (estimate: Japan date plus ${X.lag} days)` : "no date for Global yet"}.`;
+    // Nakashima: sein erstes Banner in Japan war ein Auswahl-Banner, geschätzt wird ab dem ersten eigenen (tools/wissen/wiki.cjs)
+    const from = r.glEst && new Date(Date.parse(r.glEst) - X.lag * 864e5).toISOString().slice(0, 10), how = from && r.jp && from !== r.jp.slice(0, 10) ? `${X.lag} days after the Japanese banner of ${day(from)}` : `Japan date plus ${X.lag} days`;
+    return `Release: ${r.jp ? `Japan ${day(r.jp)}, ` : ""}${r.glEst ? `Global about ${day(r.glEst)} (estimate: ${how})` : "no date for Global yet"}.`;
   };
   // „C tier on Global“ usw. in Worten für Einleitung und Beschreibung
   const ccWord = (p) => { const x = p.cc.gl || p.cc.jp; return x ? { t: x.t, reg: p.cc.gl ? "Global" : "Japan", v: x.v } : null; };

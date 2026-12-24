@@ -63,12 +63,12 @@ const S = {
    Die übersetzten Spieltexte dazu (lib/tr-game.js, 1,2 MB, für die Startseite lib/tr-kern-de.js …) braucht nur, wer nicht Englisch liest. */
 window.HFHLade = (() => {
   const HK = ["herkunft", "herkunft-checks", "herkunft-texte"], VI = ["vidmeta"], EX = ["exercising"], RE = ["diacore", "stand", "diastate", "membanner", "evpred", "rechner", "diaev", "packs-data", "packs", "pullplan", "diastand", "charplan"];
-  const PLAN = { wiki: [], teambuilder: ["com"], videos: VI, ccvideos: VI, peakvideos: VI, players: [], memories: [], coaches: [], schools: [], bonds: [], banners: [], releases: [], codes: [],
+  const PLAN = { wiki: ["start-daten", "start"], teambuilder: ["com"], videos: VI, ccvideos: VI, peakvideos: VI, players: [], memories: [], coaches: [], schools: [], bonds: [], banners: [], releases: [], codes: [],
     events: ["matchguess"], clubcontest: [], formula: ["formel"], sources: HK, substitutions: ["subs"], simacc: ["simacc"], tierlist: [], diamanten: RE, gacha: RE,
     exercising: EX, "exercising-bot": EX, "exercising-karten": EX, artikel: ["staerke-daten", "staerke", ...HK] };
   const VOLL = S.lang === "en" ? ["hfh-data", "events"] : ["hfh-data", "events", "tr-game"], KERN = S.lang === "en" ? ["hfh-kern"] : ["hfh-kern", "tr-kern-" + S.lang];
   for (const h in PLAN) if (h !== "wiki") PLAN[h] = [...VOLL, ...PLAN[h]];
-  const ADR = { staerke: "lib/staerke.js?v=1", diacore: "lib/diacore.js?v=2", diaev: "lib/diaev.js?v=3", "packs-data": "lib/packs-data.js?v=1", packs: "lib/packs.js?v=1", pullplan: "lib/pullplan.js?v=10", diastand: "lib/diastand.js?v=1", charplan: "lib/charplan.js?v=2", vidcom: "lib/vidcom.js?v=3", com: "../com/lib.js?v=2" };
+  const ADR = { staerke: "lib/staerke.js?v=1", diacore: "lib/diacore.js?v=2", diaev: "lib/diaev.js?v=3", "packs-data": "lib/packs-data.js?v=1", packs: "lib/packs.js?v=1", pullplan: "lib/pullplan.js?v=11", diastand: "lib/diastand.js?v=2", charplan: "lib/charplan.js?v=2", vidcom: "lib/vidcom.js?v=3", com: "../com/lib.js?v=2" };
   // Namen aus dem Hub und ältere Namen -> Name im Wiki (wiki/#players, wiki/#diamond-calculator …)
   const ALIAS = { "home": "wiki", "startseite": "wiki", "team-builder": "teambuilder", "cc-videos": "ccvideos", "peak-videos": "peakvideos", "spieler": "players", "schulen": "schools", "banner": "banners", "release-plan": "releases",
     "kommende-events": "events", "club-contest": "clubcontest", "formel": "formula", "herkunft": "sources", "auswechslung": "substitutions", "sim-accuracy": "simacc", "sim-genauigkeit": "simacc", "tier-list": "tierlist", "diamond-calculator": "diamanten", "diamanten-rechner": "diamanten",
@@ -94,7 +94,7 @@ window.HFHLade = (() => {
 
   const adr = (d) => ADR[d] || "lib/" + d + ".js";
   function vorab(d) { if (da.has(d) || vorgeladen.has(d)) return; vorgeladen.add(d); const l = document.createElement("link"); l.rel = "preload"; l.as = "script"; l.href = adr(d); document.head.appendChild(l); }
-  const start0 = () => { const l = braucht(kommt || hier()); return l.length ? l : KERN; };   // Dateien der ersten Seite
+  const start0 = () => { const l = braucht(kommt || hier()); return l.length && l !== PLAN.wiki ? l : [...KERN, ...PLAN.wiki]; };   // Dateien der ersten Seite
   // Die Skripte stehen ganz unten in dieser Datei: hier schon anfordern, sonst beginnt ihr Laden erst, wenn sie ganz da ist
   ["werte", "release", "relorder", "builder", "codes", "evlist", "wiki"].concat(start0()).forEach(vorab);
   function hole(d) {   // eine Datei, höchstens einmal
@@ -123,8 +123,10 @@ window.HFHLade = (() => {
     const h = hier(), l = danach; danach = []; raeum();
     if (h !== "wiki" || gebaut !== h) HFHW.route();
     gebaut = h; l.forEach((f) => setTimeout(f, 60));
-    if (window.HFH_KERN && HFH_KERN.fehlt && !VOLL.every((d) => da.has(d))) holeAlle(VOLL).then(() => HFHW.route(), () => {});   // die Startseite wollte mehr, als der Kern hat
+    ganz();
   }
+  // Wollte die Startseite mehr, als der Kern hat (auch beim Aufklappen einer Reihe): die vollen Daten holen und neu aufbauen
+  function ganz() { if (window.HFH_KERN && HFH_KERN.fehlt && !VOLL.every((d) => da.has(d))) holeAlle(VOLL).then(() => HFHW.route(), () => {}); }
   function nachgeladen() {   // danach noch einmal hashchange für alle, die nur darauf hören (builder.js, Rechner, Titel im Hub)
     bau(); echo = true; try { dispatchEvent(new HashChangeEvent("hashchange")); } finally { echo = false; }
   }
@@ -139,8 +141,8 @@ window.HFHLade = (() => {
     if (!kennt(location.hash.slice(1))) history.replaceState(null, "", "#wiki");
     if (h && location.hash !== "#" + h) location.replace(location.href.split("#")[0] + "#" + h); else dispatchEvent(new HashChangeEvent("hashchange"));
   }
-  // Erste Berührung (auch das Menü des Hubs): laden, aber noch nicht ausführen, was fast jede nächste Seite braucht
-  const vorholen = () => { if (start && !(navigator.connection || {}).saveData) PLAN.artikel.forEach(vorab); };
+  // Erste Berührung (auch das Menü des Hubs): laden, aber noch nicht ausführen, was fast jede nächste Seite braucht. Dazu die Kurzhilfe des Hubs
+  const vorholen = () => { if (start && !(navigator.connection || {}).saveData) PLAN.artikel.forEach(vorab); if (imHub) try { parent.hfhHilfe(); } catch (e) {} };
   for (const z of new Set([window, parent])) try { for (const e of ["pointerdown", "keydown", "scroll", "wheel"]) z.addEventListener(e, vorholen, { capture: true, passive: true, once: true }); } catch (e) {}
 
   // Ohne Netz sollen weiter alle Seiten gehen: Hat der Service Worker (sw.js) die Seite schon im Griff (ab dem zweiten Besuch), kommen die übrigen
@@ -158,7 +160,7 @@ window.HFHLade = (() => {
   }
 
   const schreibe = (d) => { if (!da.has(d)) document.write('<script src="' + adr(d) + '" onload="HFHLade.da(\'' + d + '\')"><\/script>'); };
-  return { VOLL, hier, kennt, fertig, zeige, dann, hole, holeAlle, wiederholt: () => echo,
+  return { VOLL, hier, kennt, fertig, zeige, dann, hole, holeAlle, ganz, wiederholt: () => echo,
     da: (d) => { da.add(d); if (window.HFHB && d.startsWith("tr-")) HFHB.gtr(); },   // kam erst beim zweiten Versuch an: builder.js läuft schon, noch ohne Übersetzung
     daten() { start0().slice(0, VOLL.length).forEach(schreibe); },   // Spieldaten und ihre Übersetzung vor builder.js
     schreib() { start0().forEach(schreibe); },
@@ -1222,11 +1224,17 @@ showTab();
   });
   const suche = () => HFHLade.hole("search").catch(() => {});   // klappt es nicht, noch einmal beim Antippen des Felds
   $("#wikiSearch").addEventListener("focus", suche);
+  // Suche öffnen: „/“, Strg+K und die letzte Zeile der Hub-Suche (die gibt ihr Wort q mit). Im Hub hat die Startseite keine Kopfzeile: dort öffnet
+  // sich die Suche des Hubs, und nur mit einem Wort von dort kommt die Zeile des Wikis hervor (hub/theme.css), bis zur nächsten Seite
+  const sucheAuf = (q) => {
+    const i = $("#wikiSearch"); if (q) { document.body.classList.add("sucht"); i.value = q; }
+    if (!i.offsetParent) try { return parent.HFHSearch.open(); } catch (e) {}
+    i.focus(); i.select(); if (q) { scrollTo({ top: 0 }); i.dispatchEvent(new Event("input")); }
+  };
+  window.hfhSuche = (q) => (q ? HFHLade.dann(() => sucheAuf(q)) : sucheAuf());   // mit einem Wort erst, wenn die Seite steht (der Aufbau nimmt „sucht“ wieder weg)
   addEventListener("keydown", (e) => {
     if (e.key === "Escape") setNav(false);
-    if (e.key === "/" && !/^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement.tagName)) {
-      e.preventDefault(); $("#wikiSearch").focus();
-    }
+    if (e.key === "/" && !/^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement.tagName) || (e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k") { e.preventDefault(); hfhSuche(); }
   });
 })();
 </script>

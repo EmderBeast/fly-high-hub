@@ -36,7 +36,7 @@ if (!isMainThread) {
   // the meta's build where it has one, else the full build of the CC team search (Lv 80, max skills, own memory, Potential Guide)
   const POTG = Object.assign({}, ...require('fs').readdirSync(__dirname + '/pg').filter(f => /^out\d*\.json$/.test(f)).sort().map(f => JSON.parse(require('fs').readFileSync(__dirname + '/pg/' + f, 'utf8'))));
   const guidePot = id => { const g = POTG[id]; if (!g || !g.set4) return null; let rolls = {}; if (g.subs && g.subs.length >= 4) g.subs.slice().sort((a, b) => b.perRoll - a.perRoll).slice(0, 4).forEach((x, i) => { rolls[x.k] = i ? 6 : 30; }); return {set4: g.set4, set2: g.set2, I: g.I, II: g.II, IV: g.IV, VI: g.VI, lvl: 12, rolls}; };
-  const ownMemId = id => { const c = D.charById[id]; const m = D.memories.filter(m => m.pos === c.pos && m.name.toUpperCase().includes(c.name.toUpperCase())).sort((a, b) => b.id - a.id)[0]; return m ? m.id : null; };
+  const ownMemId = id => { const c = D.charById[id], n = c.name.toUpperCase(), l = D.memories.filter(m => m.pos === c.pos && m.name.toUpperCase().includes(n)).sort((a, b) => b.id - a.id), m = l.find(m => m.name.toUpperCase().endsWith(': ' + n)) || l[0]; return m ? m.id : null; };   // 24.12.2026: the one named after exactly this card first; the newest with his name can belong to a version Global does not have
   const player = id => { const mem = ownMemId(id); return {id, lv: 80, skill: Object.assign({}, HFH.skillMaxOf(D.charById[id])), memory: mem ? {id: mem, lv: 5} : null, pot: guidePot(id)}; };
   const build = id => clone(M.builds && M.builds[id] || player(id));
   // the slots of a team: start s (and its occupant), the subs coming in, the libero

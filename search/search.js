@@ -1,6 +1,6 @@
 /* Fly High Hub – global search (command palette). Vanilla JS, no dependencies.
    Index: search/index.json (built by tools/search/build-index.cjs), fetched lazily on first open.
-   API: window.HFHSearch = { open(q?), close(), addPages(list), setPageFilter(fn), setRecent(fn), onPick(cb), setLang(l) }  – see search/README.md */
+   API: window.HFHSearch = { open(q?), close(), addPages(list), setPageFilter(fn), setRecent(fn), onPick(cb), onMore(cb), setLang(l) }  – see search/README.md */
 (function () {
   "use strict";
   if (window.HFHSearch) return;
@@ -18,10 +18,12 @@
   const TX = {
     de: { ph: "Spieler, Memories, Events suchen …", label: "Suche", none: "Nichts gefunden für", load: "Lade Suchindex …", fail: "Suchindex konnte nicht geladen werden.",
       hint: "Tippe einen Namen – z. B. Hinata, Oikawa, Monsterschnell oder Battle Pass.", keys: "↑↓ wählen · Enter öffnen · Esc schließen", close: "Schließen",
-      g: { recent: "Zuletzt geöffnet", page: "Seiten", player: "Spieler", memory: "Memories", coach: "Coaches", school: "Schulen", bond: "Bonds", event: "Events", banner: "Banner" }, more: (n) => "+" + n + " weitere" },
+      g: { recent: "Zuletzt geöffnet", page: "Seiten", player: "Spieler", memory: "Memories", coach: "Coaches", school: "Schulen", bond: "Bonds", event: "Events", banner: "Banner" }, more: (n) => "+" + n + " weitere",
+      wiki: (q) => "Im Wiki nach „" + q + "“ suchen", wikiS: "Findet auch Skills und Exercising-Fragen" },
     en: { ph: "Search players, memories, events …", label: "Search", none: "No results for", load: "Loading search index …", fail: "Could not load the search index.",
       hint: "Type a name – e.g. Hinata, Oikawa, Freak Quick or Battle Pass.", keys: "↑↓ select · Enter open · Esc close", close: "Close",
-      g: { recent: "Recently opened", page: "Pages", player: "Players", memory: "Memories", coach: "Coaches", school: "Schools", bond: "Bonds", event: "Events", banner: "Banners" }, more: (n) => "+" + n + " more" }
+      g: { recent: "Recently opened", page: "Pages", player: "Players", memory: "Memories", coach: "Coaches", school: "Schools", bond: "Bonds", event: "Events", banner: "Banners" }, more: (n) => "+" + n + " more",
+      wiki: (q) => "Search the wiki for “" + q + "”", wikiS: "Finds skills and Exercising questions too" }
   };
   const ORDER = ["page", "player", "memory", "coach", "school", "bond", "event", "banner"];
   const BADGE = { page: "≡", player: "P", memory: "M", coach: "C", school: "S", bond: "B", event: "E", banner: "★" };
@@ -132,7 +134,7 @@
   }
 
   // ---------- UI
-  let root, input, list, status, isOpen = false, active = -1, flat = [], lastFocus = null, pickCb = null, uid = 0, prevOverflow = "";
+  let root, input, list, status, isOpen = false, active = -1, flat = [], lastFocus = null, pickCb = null, moreCb = null, uid = 0, prevOverflow = "";
   const esc = (s) => String(s == null ? "" : s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
   const title = (e) => (lang === "de" ? e.de || e.en : e.en || e.de) || "";
   const subt = (e) => (lang === "de" ? e.s_de || e.s_en || e.area_de || e.area_en : e.s_en || e.s_de || e.area_en || e.area_de) || "";
@@ -210,6 +212,8 @@
       }
       html += "</div>";
     }
+    // Skills und Exercising-Fragen kennt nur die Suche des Wikis, sie lädt dafür eigene Daten: mit demselben Wort dort weitersuchen
+    if (moreCb && norm(q)) { const i = flat.push({ _q: q.trim() }) - 1; html += `<div class="hfhs-opt hfhs-wiki" role="option" id="hfhs-o${i}" data-idx="${i}" aria-selected="false"><span class="hfhs-badge">📖</span><span class="hfhs-txt"><span class="hfhs-t">${esc(t.wiki(q.trim()))}</span><span class="hfhs-s">${esc(t.wikiS)}</span></span></div>`; }
     list.innerHTML = html;
     list.hidden = !flat.length;
     status.hidden = !status.textContent;
@@ -235,6 +239,7 @@
   function pick(i) {
     const e = flat[i]; if (!e) return;
     close();
+    if (e._q) return moreCb(e._q);
     const clean = {}; for (const k in e) if (k.charAt(0) !== "_") clean[k] = e[k];
     try { if (pickCb) pickCb(e.h, clean); else location.hash = e.h; }
     catch (err) { setTimeout(() => { throw err; }); }
@@ -254,7 +259,7 @@
     render();
     load();
     input.focus();
-    if (typeof q === "string" && q) input.select();
+    if (input.value) input.select();   // das Wort vom letzten Mal ist markiert: wer tippt, ersetzt es
   }
   function close() {
     if (!isOpen) return;
@@ -288,6 +293,7 @@
     setRecent(fn) { recentFn = typeof fn === "function" ? fn : null; if (isOpen) render(); },
     setPageFilter(fn) { pageOk = typeof fn === "function" ? fn : () => true; if (isOpen) render(); },
     onPick(cb) { pickCb = typeof cb === "function" ? cb : null; },
+    onMore(cb) { moreCb = typeof cb === "function" ? cb : null; },
     setLang(l) {
       lang = l === "de" ? "de" : "en";
       labels(); if (isOpen) render();

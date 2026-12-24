@@ -299,8 +299,9 @@ K[6102] = k => {
   k.on('skillStart', a => { if (!p.onCourt && a.isUlt) effort += P('S1', 2); });
   k.on('ult', () => {});
   k.on('turnEnd', () => {
-    // 4.63.291 rule yaS3Keep (Global tables): below 5 stacks 61023112 counts the stacks but (unlike JP) does not remove them
-    const keep = sim.cc.yaS3Keep != null ? sim.cc.yaS3Keep : !!(sim.D && sim.D.glTab);
+    // rule yaS3Keep (4.63.291 for Global, 4.63.326 also for JP): below 5 stacks 61023112 counts the stacks but does not remove them;
+    // JP captures: 9 of 9 rallies that ended with fewer than 5 stacks kept them, and the used-up counter grew all the same
+    const keep = sim.cc.yaS3Keep !== false;
     const n = Math.min(P('S3', 1), effort); if (!n) return; if (!(keep && n < P('S3', 1))) effort -= n; consumed += n;
     // 4.63.247: the total used up in the match counts (61023111 match counter), not only this round
     k.self('yaS3', 'Serve', P('S3', 3) * consumed, {mode: 'flat', max: 1, replace: true, stackless: true});

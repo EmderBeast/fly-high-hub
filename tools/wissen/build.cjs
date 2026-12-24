@@ -13,7 +13,7 @@ const HUB = path.resolve(__dirname, "../.."), CHAT = path.join(HUB, "chat-api");
 const read = (...p) => fs.readFileSync(path.join(HUB, ...p), "utf8").replace(/\r/g, "");
 const fest = (f) => read("tools", "wissen", "fest", f).trim();
 
-const wiki = require("./wiki.cjs")(HUB), extra = require("./extra.cjs")(HUB, wiki.release), cc = require("./cc.cjs")(HUB, wiki.release);
+const wiki = require("./wiki.cjs")(HUB), extra = require("./extra.cjs")(HUB, wiki.release, { made: wiki.relMade }), cc = require("./cc.cjs")(HUB, wiki.release);
 // geprüfte Regeln des Spiels (fest/funde.json): neue Funde kommen dorthin, jede mit eigenen Testfragen
 const funde = require("./funde.cjs")(HUB);
 
@@ -90,7 +90,7 @@ for (const { t: ts, reg, side, key, start, names, li } of stand.peak()) {
 // Die Einträge der Peak-Teams selbst bleiben, wie sie sind: Zwei davon füllen die 16 000 Zeichen der Suche schon bis auf 30 Zeichen
 // (tools/wissen/suche-test.mjs), eine Zeile mehr und der zweite fiele heraus. Der Stand steht für sie in 12-peak.md (immer dabei) und im eigenen Eintrag.
 standPeak.sort((a, b) => (a[0] < b[0] ? -1 : a[0] > b[0] ? 1 : a[1] < b[1] ? -1 : a[1] > b[1] ? 1 : a[2] - b[2]));
-const peak = require("./peak-text.cjs")(path.join(HUB, "peak"), wiki.release).trim() + (standPeak.length ? `\n\n${STAND_HEAD("Beste Peak-Teams")}${standPeak.map((x) => x[3]).join("\n")}` : "");
+const peak = require("./peak-text.cjs")(path.join(HUB, "peak"), wiki.release, { made: wiki.relMade }).trim() + (standPeak.length ? `\n\n${STAND_HEAD("Beste Peak-Teams")}${standPeak.map((x) => x[3]).join("\n")}` : "");
 const files = {
   "10-beste-teams.md": `${cc.teams.trim()}${STAND_CC}\n\n${extra.soonText(cc.jpRank)}`, "11-tierliste.md": cc.tier.trim(), "12-peak.md": peak, "14-coaches.md": coaches,
   "15-hub-seite.md": fest("15-hub-seite.md").replace("{{SEITEN}}", require("./seiten.cjs")(HUB)),
@@ -138,13 +138,21 @@ for (const [kind, mode, test] of [["cc-soon", "CC", (n) => `${n} CC tier test`],
   }
   if (!n) throw new Error(`kein Tierlisten-Eintrag zu ${kind}`);
 }
-// Überblicke zu Memories, Potentials, Coaches und kommenden Karten: für Fragen ohne Kartennamen, aus den Einträgen von oben
-chunks.push(...require("./ueberblick.cjs")({ hub: HUB, chunks, cards, release: wiki.release, made: wiki.relMade, cc: cc.tierData, peak: extra.tierData, best: ccBest, memName: memory.memName }));
-// Einsteigerfragen: Resonance Swap, wie viele Karten es gibt
-chunks.push(...require("./grundfragen.cjs")({ hub: HUB, raw, release: wiki.release, made: wiki.relMade, nm: extra.nm }));
 // „Ich habe Korai nicht, wen nehme ich stattdessen?“: Ersatz je Karte der Bestteams
 const keyOf = (mode, reg, who) => require("./teamkey.cjs")(mode === "cc" ? cc.best(reg === "gl" ? "g" : "jp", who[0]) : require("./peak-text.cjs").best[reg][who]);
-chunks.push(...require("./ersatz.cjs")({ hub: HUB, raw, why: cc.why, keyOf, nm: extra.nm, memName: memory.memName }));
+const swaps = require("./ersatz.cjs")({ hub: HUB, raw, why: cc.why, keyOf, nm: extra.nm, memName: memory.memName });
+// Überblicke zu Memories, Potentials, Hauptangreifern, Coaches und kommenden Karten: für Fragen ohne Kartennamen, aus den Einträgen von oben
+const aufbau = require("./aufbau.cjs"), form = { ccTeam: (reg, vs) => cc.best(reg === "gl" ? "g" : "jp", vs[0]), peakTeams: extra.peakTeams }, auto = aufbau.measured({ hub: HUB, ...form });
+chunks.push(...require("./ueberblick.cjs")({ hub: HUB, chunks: [...chunks, ...swaps], scorers: auto.peak.filter((x) => x.r.pts).map((x) => ({ reg: x.reg, rank: x.rank, id: x.r.pts[0][0], share: x.r.pts[0][1] })), cards, release: wiki.release, made: wiki.relMade, coachJp: raw.coaches.filter((c) => wiki.coachJp[c.id]).map((c) => c.name), cc: cc.tierData, peak: extra.tierData, best: ccBest, memName: memory.memName, potSets: cc.potSets, why: cc.why }));
+// „Auto oder von Hand?“ (gemessen) und „Wie baue ich ein Team?“
+chunks.push(...aufbau({ auto, ...form, cards, why: cc.why, cheap: swaps.cheap }));
+// „Was ist gerade die Meta?“: stärkste Teams und meistgenutzte Karten
+chunks.push(...require("./meta.cjs")({ auto, ...form, cards, why: cc.why, fromBench: chunks.find((c) => c.kind === "list" && c.title.startsWith("List: which skills and resonances work from the bench")).text }));
+// Wörterbuch: Positionen, Kürzel, Ultimate, Abklingzeit
+chunks.push(...require("./glossar.cjs")({ chars: raw.characters }));
+// Einsteigerfragen: Resonance Swap, wie viele Karten es gibt
+chunks.push(...require("./grundfragen.cjs")({ hub: HUB, raw, release: wiki.release, made: wiki.relMade, nm: extra.nm }));
+chunks.push(...swaps);
 const SITE = "https://fly-high-hub.pages.dev/";
 for (const c of chunks) {
   c.text = String(c.text || "").replace(/https:\/\/claude\.ai\/artifact\/Hzk2J5V4nWn73TZ7fp58Mx/g, SITE);

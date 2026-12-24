@@ -154,5 +154,5 @@ In the game you see it before the match under "Opponent Specialty". If it shows 
 const codes = CODES ? { date: CODES.date, active: CODES.new, old: CODES.old, expired: CODES.exp } : null;
 if (codes) add("codes", "Gift codes (Global)", `Gift codes Global (as of ${codes.date}), [code, reward kind, amount, date]. Newest: ${codes.active.map((x) => `${x[0]} (${x[2]} ${x[1]}, ${x[3]})`).join("; ")}. Older (may still work): ${codes.old.map((x) => x[0]).join(", ")}. Expired: ${codes.expired.map((x) => x[0]).join(", ")}. Reward kinds: mem = Memory Recruit Tickets, sp = SP tickets, dia = diamonds, ur/ssr = recruit tickets, rad = radiance.`, "code codes gift redeem");
 
-return { hubVersion: D.version, relMade: REL.made, lag: LAG, ccOrder: CC_ORDER, ccSpec: CC_SPEC, ccCounter: COUNTER, banners, release, chunks, mem: { made: ctx.HFH_MEMB.made, gl: MB, name: mname } };
+return { hubVersion: D.version, relMade: REL.made, coachJp: ctx.HFH_COACH_JP, lag: LAG, ccOrder: CC_ORDER, ccSpec: CC_SPEC, ccCounter: COUNTER, banners, release, chunks, mem: { made: ctx.HFH_MEMB.made, gl: MB, name: mname } };
 };

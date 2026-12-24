@@ -50,7 +50,7 @@ module.exports = ({ hub, raw, why, keyOf, nm, memName, M = load(hub, "ersatz.jso
     kind: "ersatz-team", max: 5000, title: `Club Contest without ${without}: best known ${REG[O.reg]} teams (measured)`,
     keys: `without ${without} best known team teams lineup club contest cc ${REG[O.reg]} budget alternative another main attacker ohne bestes team aufstellung anderer hauptangreifer`.toLowerCase(),
     text: [`Short answer: the best known ${REG[O.reg]} teams without ${without} reach ${about} of the score of the best team. Main attacker ${top1.map((t) => `vs ${t.vs} ${who(t.main)}`).join(", ")}.`,
-      `Measured in the simulator ${O.ver} (${O.date}), ${O.n.toLocaleString("en-US")} matches per team, all cards fully built, the main attacker spikes every ball he can reach. These teams were known already, nobody searched for better ones around these attackers yet, so a bit more is possible. The coach is the best one of those that are on ${REG[O.reg]}.`,
+      `Measured in the simulator ${O.ver} (${O.date}), ${O.n.toLocaleString("en-US")} matches per team, all cards fully built, the main attacker spikes every ball he can reach. These teams were known already, nobody searched for better ones around these attackers yet, so a bit more is possible. The coach is the best one of those that are on ${REG[O.reg]}.${O.usual ? ` The potentials are made for these teams: with the usual ones of each card it is ${O.usual.join(" to ")} points less.` : ""}`,
       ...O.teams.map(teamLine),
       `Fewer of these cards? ${COACH_LINK}.`].join("\n"),
   };
@@ -107,5 +107,6 @@ module.exports = ({ hub, raw, why, keyOf, nm, memName, M = load(hub, "ersatz.jso
       `${stale.length ? `These best teams changed after the measurement, so their replacements may be missing here: ${stale.join(", ")}.` : "A card that is not named here is in none of these teams, so you do not need it for them."} With the name of a card you also get the best replacement up to SSR (search "replacement for <name>").`,
       `Without ${without} play another CC team (search "club contest without ${without}"). Several cards missing: ${COACH_LINK.replace(/^The/, "the")}. Cheap teams: video "Best CC teams vs every boss + budget swaps".`].join("\n"),
   });
-  return chunks;
+  // für „Wie viele SP brauche ich?“ (aufbau.cjs): was es im CC kostet, wenn statt der Karte die beste bis SSR spielt. low = gemessen, sonst steht hier der beste Ersatz überhaupt
+  return Object.assign(chunks, { cheap: Object.fromEntries(["gl", "jp"].map((r) => [r, [...cards].flatMap(([id, c]) => c.cc[r].map((x) => ({ id, vs: x.vs, low: x.low, loss: clamp(x.cheap[1]) })))])) });
 };

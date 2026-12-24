@@ -129,7 +129,7 @@
         "Wer nimmt auf Auto den Ball an?"
       ],
       "must": "ult",
-      "never": "random|coin|zufällig ausgewählt"
+      "never": "\\b(?:is|are|picked|chosen|decided) (?:at |completely |purely )?random|\\bby a coin (?:flip|toss)|coin (?:flip|toss) decides|zufällig (?:ausgewählt|bestimmt)"
     },
     {
       "id": "stamina-basics",
@@ -429,6 +429,61 @@
       "must": "first|rally 1|erste"
     },
     {
+      "id": "rotation-basics",
+      "date": "2026-12-24",
+      "prompt": false,
+      "card": false,
+      "title": "How does the rotation work, and who serves first?",
+      "answer": "Spots 2, 3 and 4 are the front row (they block), 5, 6 and 1 the back row (they receive). Spot 1 serves. When your team wins a point on the opponent's serve, everybody moves on by one spot and the player from spot 2 serves. While you keep scoring on your own serve, nobody moves. In the Club Contest your team serves first, and the boss hardly ever scores, so the lineup normally never rotates.",
+      "sure": "proven",
+      "proof": "Help text \"Player Rotation\" of the game, and recorded matches.",
+      "more": [
+        "The way: 2 goes to 1, 1 to 6, 6 to 5, 5 to 4, 4 to 3, 3 to 2. Opposite spots (diagonals): 1 and 4, 2 and 5, 3 and 6.",
+        "So in the Club Contest put a strong server on spot 1, and the main attacker and the blockers where they should stay the whole match. Some teams give the first point away on purpose to rotate exactly once.",
+        "In Peak the ball changes sides more often, so the team rotates several times. Who serves first there is not written anywhere, the simulator lets the challenger serve.",
+        "\"Server Pre-Setting\": a bench player of the same position serves for a starter and goes back as soon as the opponent scores. It does not use a substitution in the simulator.",
+        "Infinite Challenge and some school stages start with the serve of the opponent."
+      ],
+      "keys": "rotation rotate rotates rotating rotiert rotieren drehen spot spots position positions front back row zone serve serves first server order diagonal diagonals opposite vorne hinten aufschlag aufschläger reihe positionen",
+      "weak": "position positions front back row serve serves first server order opposite spot spots vorne hinten aufschlag reihe positionen",
+      "phrases": [
+        "rotation work",
+        "what is rotation",
+        "what is the rotation",
+        "how does rotation",
+        "when does the team rotate",
+        "when do players rotate",
+        "who serves first",
+        "front row and back row",
+        "what is the back row",
+        "what is the front row",
+        "what does back row mean",
+        "what does front row mean",
+        "back row mean",
+        "front row mean",
+        "server pre setting",
+        "which spot serves",
+        "position numbers",
+        "court positions",
+        "wie funktioniert die rotation",
+        "was ist rotation",
+        "was ist die rotation",
+        "wann rotiert"
+      ],
+      "ask": [
+        "how does the rotation work",
+        "what is rotation",
+        "when does the team rotate",
+        "who serves first in Club Contest",
+        "what does back row mean",
+        "which positions are the front row",
+        "what is Server Pre-Setting",
+        "Wie funktioniert die Rotation?",
+        "Wer schlägt im CC zuerst auf?"
+      ],
+      "must": "spot 1|position 1|pos 1|platz 1|2, 3"
+    },
+    {
       "id": "cc-own-block",
       "date": "2026-12-22",
       "title": "How often does our block touch the ball in the Club Contest?",
@@ -579,6 +634,59 @@
       "must": "break|durchbr|before|vor"
     },
     {
+      "id": "memory-basics",
+      "date": "2026-12-24",
+      "prompt": false,
+      "card": false,
+      "title": "What is a memory, and how do I get one?",
+      "answer": "A memory is a card that one player wears. It raises his stats and has an effect of its own, which only works if his position fits the memory. Each player wears one. Memories open at account level 18. Most come from memory banners: 100 diamonds or one Memory Recruit Ticket a pull, the banner memory for sure at pull 100. Five more are in the Match Streak Store for 4,000 badges each.",
+      "sure": "data",
+      "proof": "Game tables and help texts of the Global version of 23 December 2026.",
+      "more": [
+        "Free ones: one Rare (R) memory at account level 18 and one each from nine Training Camp stages (6-4, 6-8, 6-12, 7-4, 7-8, 7-12, 8-4, 8-8, 8-12), three Epic (SR) ones from the tasks of the first seven days, more from events and packs.",
+        "Two ways to improve it: the level up to 80 (EXP notebooks and Promotion Manuals) and the tier up to 5 (duplicates or Memory Ascension Orbs).",
+        "Memory fragments do not exist, fragments are only for player cards.",
+        "Which one for which player: search \"<name> memory test\". Club Contest and Peak have separate tests.",
+        "What runs now: search \"memory banners\"."
+      ],
+      "keys": "memory memories what is are get getting where how equip wear effect store free erinnerung erinnerungen bekomme bekommen woher anlegen ausrüsten was",
+      "weak": "what is are get getting where how store free bekomme bekommen woher was memory memories effect",
+      "phrases": [
+        "what is a memory",
+        "what are memories",
+        "what do memories do",
+        "what does a memory do",
+        "get memories",
+        "get more memories",
+        "get a memory",
+        "get new memories",
+        "where do memories come from",
+        "equip a memory",
+        "equip memories",
+        "free memories",
+        "free memory",
+        "memory fragments",
+        "was ist eine memory",
+        "was sind memories",
+        "was sind memorys",
+        "memories bekommen",
+        "memorys bekommen",
+        "bekomme ich memories",
+        "bekomme ich memorys",
+        "woher bekomme ich eine memory"
+      ],
+      "ask": [
+        "what is a memory",
+        "how do I get memories",
+        "what do memories do",
+        "how do I equip a memory",
+        "free memories",
+        "Was ist eine Memory?",
+        "Woher bekomme ich Memories?"
+      ],
+      "must": "banner|position"
+    },
+    {
       "id": "peak-rating-quick-win",
       "date": "2026-12-23",
       "title": "What does the team rating do in a Peak match?",
@@ -667,17 +775,18 @@
     },
     {
       "id": "select-banner-which-sp",
-      "date": "2026-12-23",
-      "title": "Which SP should I pick from the box of the select banner (Supreme Select Recruit)?",
-      "answer": "You get one copy, so it depends on your cards. Club Contest: with Korai (Winter Sports) at R4 take Hirugami (Winter Sports); if this copy completes Korai's R4, take Korai; otherwise a strong setter, Kenma (Term-End) or Oikawa (School Festival). Peak: Kenma (Term-End) or Kuroo (Fireworks Festival). For both modes: Kenma. Tap your SPs here: https://fly-high-hub.pages.dev/#me/pick",
+      "date": "2026-12-24",
+      "title": "Which SP should I pick on the select banner (Supreme Select Recruit), and how does it work?",
+      "answer": "You choose one of 27 SPs before your first pull. One copy each time, so it depends on your cards. Club Contest: with Korai (Winter Sports) at R4 take Hirugami (Winter Sports); if this copy completes Korai's R4, take Korai; otherwise a strong setter, Kenma (Term-End) or Oikawa (School Festival). Peak: Kenma (Term-End) or Kuroo (Fireworks Festival). For both: Kenma. Tap your SPs: https://fly-high-hub.pages.dev/#me/pick",
       "sure": "sim",
-      "proof": "Sample accounts with 0, 6, 16 and 27 SPs, the cards of the box added with one copy each, and for full teams the card on R1 in its own best team (CC simulator 4.63.322, Peak against the measured Global teams).",
+      "proof": "Sample accounts with 0, 6, 16 and 27 SPs, the cards of the banner added with one copy each, and for full teams the card on R1 in its own best team (CC simulator 4.63.322, Peak against the measured Global teams).",
       "more": [
         "Club Contest, accounts without a strong setter: one copy of Kenma (Term-End) gives about +18 to +43 % score, Oikawa (School Festival) about +17 to +34 %. Both are setters: if you have one of them, the other one adds much less.",
         "Hirugami (Winter Sports) needs Korai Hoshiumi (Winter Sports) at R4 (7 copies). Next to him one copy gives about +56 to +66 % in Club Contest. While Korai is below R4 it was 0 % in small and medium accounts and about +6 % in an account with all 27 SPs. Reason: from R4 on Korai's block counts as an Ultimate, and Hirugami shortens the cooldown of players with a block Ultimate.",
         "Korai Hoshiumi (Winter Sports) with 1 copy is weaker in Club Contest than the best replacement, and up to R3 he is no real gain. Completing his R4 is the biggest single step: about +35 to +45 % in small and medium accounts, about double the score in an account with all 27 SPs.",
         "Peak, points of win rate, average of attack and defense: without any SP Kenma (Term-End) and Kuroo (Fireworks Festival) give about +23 each and Iwaizumi (School Festival) about +14. In a full team Kuroo gives about +14, Kenma +13 and Hirugami (Winter Sports) +12.",
-        "The box comes at pull 200 of the banner (30,000 diamonds or SP tickets). The banner runs until January 20, 2027."
+        "How it works, by the game tables (not recorded yet): a normal SP banner with a wish list. Before your first pull you choose one of the 27 SPs, and that one comes with the usual chances, at pity 140 at the latest. So you do not need 200 pulls for it.",
+        "Pull 200 gives a box on top: once more one of the 27, whichever you like. The other rewards for the number of pulls: 10: 2 SP tickets, 20: 5 Memory tickets, 50: 5 SP tickets, 80, 120 and 160: coffee milk vouchers. A pull costs 1 SP ticket or 150 diamonds. The banner runs until January 20, 2027."
       ],
       "keys": "selector selection auswahlbanner auswahlbox wahlbox auswahl korai hoshiumi hirugami kenma oikawa kuroo tetsuro sachiro sp select choose choice pick recommend recommendation nehmen wählen soll wunsch empfehlung lohnt worth first one 200 pulls pull free",
       "weak": "200 pulls pull free sp one korai hoshiumi hirugami kenma oikawa kuroo tetsuro sachiro lohnt worth first soll banner",
@@ -690,16 +799,80 @@
         "sp select",
         "sp selector",
         "select box",
-        "free sps"
+        "free sps",
+        "select recruit",
+        "box at pull 200",
+        "box at 200",
+        "200 pulls box",
+        "200 pull box",
+        "box after 200",
+        "box bei 200",
+        "box bei zug 200",
+        "box nach 200"
       ],
       "ask": [
         "which SP should I pick from the select banner",
         "what should I choose at 200 pulls on Supreme Select Recruit",
         "best SP from the select box for Club Contest and Peak",
         "should I take Hirugami or Korai from the SP select box",
-        "Welche SP soll ich aus der Auswahlbox nehmen?"
+        "Welche SP soll ich aus der Auswahlbox nehmen?",
+        "how many pulls do I need on the select banner"
       ],
       "must": "kenma|me/pick"
+    },
+    {
+      "id": "tickets",
+      "date": "2026-12-24",
+      "prompt": false,
+      "card": false,
+      "title": "Which ticket is for which banner, and how do I get SP, UR and SSR players?",
+      "answer": "SP players come from SP banners (Supreme Recruit Ticket), UR players from UR banners (Ultra Recruit Ticket), SSR players from the wish banner (Recruit Ticket), memories from memory banners (Memory Recruit Ticket). Without a ticket a pull costs 150 diamonds, a memory pull 100. There is no 50/50: the SP or UR you hit is always the player of the banner, at pull 140 at the latest.",
+      "sure": "data",
+      "proof": "Banner tables of the Global version.",
+      "more": [
+        "Pity stays when a banner ends and counts on for the next banner of the same type. SP, UR, SSR and memory banners each have their own count.",
+        "SSR wish banner: an SSR for sure at pull 80. Half of the SSR are the player you wished for, after two others in a row the next one is.",
+        "Other ways to an SSR: 120 fragments of a card, SSR selection packs (new accounts get two, SP and UR banners one at pull 120). SP and UR players never come from the SSR wish banner.",
+        "One copy is enough to play a card. More copies raise its skills: search \"how many copies\".",
+        "Chances and costs: search \"banner odds\". Where free tickets come from: search \"free tickets\"."
+      ],
+      "keys": "ticket tickets supreme ultra recruit banner type which for sp ur ssr get player players card cards 50/50 guaranteed guarantee difference bekomme bekommen welches wofür karten spieler",
+      "weak": "which for get player players card cards difference bekomme bekommen welches wofür karten spieler banner type sp ur ssr guaranteed guarantee tickets ticket",
+      "phrases": [
+        "supreme ticket",
+        "supreme tickets",
+        "ultra ticket",
+        "ultra tickets",
+        "supreme recruit ticket",
+        "ultra recruit ticket",
+        "which ticket",
+        "which tickets",
+        "get sp cards",
+        "get sp players",
+        "get ur cards",
+        "get ssr cards",
+        "get ur players",
+        "get ssr players",
+        "sp and ur ticket",
+        "sp and ur tickets",
+        "sp ticket and ur ticket",
+        "welches ticket",
+        "welche tickets",
+        "sp karten bekommen",
+        "ich sp karten",
+        "ich eine sp",
+        "supreme tickets für"
+      ],
+      "ask": [
+        "which ticket for which banner",
+        "how do I get SP cards",
+        "what is a supreme ticket",
+        "is there a 50/50",
+        "difference between SP and UR ticket",
+        "Wie bekomme ich SP-Karten?",
+        "Wofür sind Supreme Tickets?"
+      ],
+      "must": "supreme|banner"
     },
     {
       "id": "hirugami-cd-after-sub",
@@ -767,6 +940,58 @@
         "Zählt der Libero-Wechsel als Auswechslung?"
       ],
       "must": "yes|ja\\b|trigger|count|zählt|löst"
+    },
+    {
+      "id": "subs-basics",
+      "date": "2026-12-24",
+      "prompt": false,
+      "card": false,
+      "title": "How do substitutions work, how many do I have and when should I sub?",
+      "answer": "You have 4 substitutions in a Club Contest or Peak match (4 per set). Tap \"Substitute\" during the match: the change counts from the next rally. Bench and substitutions open at account level 19. Take a player out when his job is done: cheap starters who are only there for the specialty or an opening buff leave after rally 1 to 4, then the strong cards come in. The libero swap is free.",
+      "sure": "proven",
+      "proof": "Game tables and help texts of the Global version of 23 December 2026, recorded matches and the plans of the best teams.",
+      "more": [
+        "The exact plan of a team (who for whom, after which rally) is in its entry: search \"best CC team Global vs Power\" or \"peak meta global attack 1\".",
+        "How much good substitutions bring: search \"auto or by hand\".",
+        "You can take a change back until the next rally starts. You cannot sub the player who is about to serve or the one the libero stands in for, and not after the end of the set.",
+        "\"Auto Switch\": a player with too little stamina is replaced by a bench player of the same position. It does not follow a plan. The game gives no number, the simulator uses 30 %.",
+        "A saved Peak defense makes no planned substitutions, only libero and Auto Switch. Match Streak has 6 per set, some stages 3 or none. In Specialty Trial every set counts anew.",
+        "What stays active after a player went out (buffs, bonds): search \"what stays after a substitution\"."
+      ],
+      "keys": "sub subs subbing substitution substitutions substitute swap change bench how many limit when auto switch wechsel wechseln auswechslung auswechslungen auswechseln einwechseln bank wann viele",
+      "weak": "swap change bench how many limit when auto switch bank wann viele wechseln wechsel",
+      "phrases": [
+        "when should i sub",
+        "when to sub",
+        "how many subs",
+        "how many substitutions",
+        "substitutions work",
+        "subs work",
+        "set substitutions",
+        "make a substitution",
+        "make substitutions",
+        "do a substitution",
+        "substitution limit",
+        "auto switch",
+        "how to substitute",
+        "how do i substitute",
+        "wie viele wechsel",
+        "wie viele auswechslungen",
+        "wie oft kann ich wechseln",
+        "wann soll ich wechseln",
+        "wann auswechseln",
+        "wie wechsle ich"
+      ],
+      "ask": [
+        "how do substitutions work",
+        "when should I sub",
+        "how many substitutions do I have",
+        "how do I set substitutions",
+        "what does Auto Switch do",
+        "Wie viele Wechsel habe ich?",
+        "Wann soll ich auswechseln?"
+      ],
+      "must": "4|four|vier"
     },
     {
       "id": "block-ult-start-spot",
@@ -881,19 +1106,43 @@
       "proof": "Table of the game with the unlock levels (Global).",
       "more": [
         "All of them: Training Program 5, Practice Match and Gallery 9, Friends 10, Exercising 11, Daily Mission 12, Club 13, Quiz 14, Weekly Mission and Extreme Training 15, Casual Games 16, Gym 17, Match Guess, Friend Challenge and Memories 18, Dismantle and Match Streak 19, Cheers 20, Player Training 21, Peak Challenge 24, Potentials 25, Specialty Trial 26, Coaches 28, Triple Clash 32.",
+        "In a match: Auto Play opens with Training Camp 2-2, \"Switch Libero\" with 2-3, faster speed at account level 10, bench and substitutions at 19, skipping a match at 32.",
         "EXP you need in total: level 10 1,850, level 18 13,150, level 24 36,725, level 25 45,262, level 28 84,096, level 30 123,039.",
         "Training Camp gives 10 account EXP per point of stamina. One point comes back every 5 minutes, up to 180, later 240."
       ],
-      "keys": "account player level unlock unlocks unlocked open opens available when mode modes feature peak challenge potentials coach memory practice friends triple clash exp experience beginner freischalten freigeschaltet ab welchem level stufe spielerlevel konto anfänger",
-      "weak": "beginner anfänger account konto player",
+      "keys": "account player level unlock unlocks unlocked open opens available when mode modes feature peak challenge potentials coach memory practice friends triple clash exp experience beginner freischalten freigeschaltet ab welchem level stufe spielerlevel konto anfänger wann levels",
+      "weak": "beginner anfänger account konto player wann",
       "ask": [
         "at what level do you unlock peak",
         "when do potentials unlock",
         "which level for coach",
         "how much exp to level 24",
-        "Ab welchem Level gibt es Potentials?"
+        "Ab welchem Level gibt es Potentials?",
+        "when can I play peak",
+        "when does club contest unlock",
+        "Ab welchem Level gibt es Club Contest?",
+        "Ab wann kann ich Peak spielen?",
+        "unlock levels"
       ],
-      "must": "24|25|28|36[.,]?725"
+      "must": "24|25|28|36[.,]?725",
+      "phrases": [
+        "account level",
+        "unlock level",
+        "unlock levels",
+        "when can i play peak",
+        "when can i play club contest",
+        "when can i play cc",
+        "when can i play match streak",
+        "when can i play triple clash",
+        "contest unlock",
+        "peak unlock",
+        "modes unlock",
+        "ab wann kann ich",
+        "ab welchem level gibt es",
+        "level do i need for peak",
+        "level do i need for club contest",
+        "level do i need for cc"
+      ]
     },
     {
       "id": "daily-limits",
@@ -944,6 +1193,46 @@
       "must": "gallery|cheer|collection|preset|Galerie"
     },
     {
+      "id": "play-on-pc",
+      "date": "2026-12-24",
+      "prompt": false,
+      "card": false,
+      "title": "Can I play on PC or in an emulator?",
+      "answer": "Yes, in an Android emulator such as LDPlayer or BlueStacks: install the game there and log in with your linked account. The free HFH Client of the Hub is an extra Windows program next to LDPlayer or BlueStacks: it shows score, morale and reminders over the game. It does not replace the emulator.",
+      "sure": "proven",
+      "proof": "Page of the game on bluestacks.com and the download page of the HFH Client.",
+      "more": [
+        "A guest account does not move to another device: tap \"Link Guest Account\" on the phone first.",
+        "A fast device plays more rallies in the 5 minutes of a Club Contest match, that means more score.",
+        "HFH Client (versions it needs, features): https://fly-high-hub.pages.dev/client/download/ . Is it safe: search \"HFH Client safe\"."
+      ],
+      "keys": "pc computer laptop windows mac emulator ldplayer bluestacks play spielen handy desktop",
+      "weak": "play spielen handy computer windows",
+      "phrases": [
+        "play on pc",
+        "play on a pc",
+        "play on the pc",
+        "play it on pc",
+        "on my pc",
+        "pc version",
+        "play on emulator",
+        "play on an emulator",
+        "which emulator",
+        "best emulator",
+        "auf dem pc",
+        "welcher emulator",
+        "im emulator"
+      ],
+      "ask": [
+        "can I play on pc",
+        "can I play on emulator",
+        "which emulator should I use",
+        "is there a pc version",
+        "Kann ich am PC spielen?"
+      ],
+      "must": "emulator|ldplayer"
+    },
+    {
       "id": "libero-for-libero",
       "date": "2026-12-23",
       "title": "Can I swap my libero for another libero during the match?",
@@ -974,6 +1263,89 @@
         "Kann ich den Libero gegen einen anderen Libero auswechseln?"
       ],
       "must": "yes|ja\\b|can|kann"
+    },
+    {
+      "id": "same-character-twice",
+      "date": "2026-12-24",
+      "prompt": false,
+      "card": false,
+      "title": "Can I put two cards of the same character in one team?",
+      "answer": "No. A team holds only one card of each character, starters and bench counted together. Hinata (Sakura) and Hinata (Jazz) cannot be in the same lineup, even if you own both. Pick the stronger one for this team. In another team you can use his other card.",
+      "sure": "data",
+      "proof": "Help texts and tables of the Global version of 23 December 2026.",
+      "more": [
+        "Extreme Training needs several teams in a row: there each card may be used only once, but another card of the same character is allowed.",
+        "To see which of his cards is stronger, search both names, for example \"Hinata Sakura vs Hinata Jazz\"."
+      ],
+      "keys": "same character player twice two versions cards both one team lineup together version zwei karten versionen gleicher selber charakter spieler doppelt zweimal zusammen team aufstellung",
+      "weak": "can i put of the in same character player twice two versions cards both one team lineup together version zwei karten versionen gleicher selber charakter spieler doppelt zweimal zusammen team aufstellung",
+      "phrases": [
+        "two cards of the same character in one team",
+        "same character twice in one team",
+        "same player twice in one team",
+        "same character twice in my team",
+        "same player twice in my team"
+      ],
+      "ask": [
+        "can I use two versions of the same player in one team",
+        "can I play the same character twice",
+        "two cards of the same character in one lineup",
+        "Kann ich zwei Karten vom selben Spieler aufstellen?",
+        "can I have both versions of one character in my team"
+      ],
+      "must": "only one card of each|not be in the same|cannot|can't|nur eine karte|nicht"
+    },
+    {
+      "id": "libero-basics",
+      "date": "2026-12-24",
+      "prompt": false,
+      "card": false,
+      "title": "What does a libero do, and where can he play?",
+      "answer": "He is the defense specialist: he receives and saves. He only stands on spots 5 and 6 in the back row, so he never serves, spikes or blocks. Under \"Switch Libero\" you choose which position he replaces, normally the middle blockers. When that player rotates to the back, the libero comes in by himself. When he rotates to the front or has to serve, he comes back. These swaps are free.",
+      "sure": "proven",
+      "proof": "Game tables and help texts of the Global version of 23 December 2026, and recorded matches.",
+      "more": [
+        "\"Switch Libero\" opens with stage 2-3 of the Training Camp. Choose the position with the weakest receivers. In the best Club Contest teams that is not always the middle blocker, look at the settings of the team.",
+        "A lineup has exactly one libero among the seven starters and at most two in the whole team. A libero can only be swapped for another libero from the bench, and that uses one of the 4 substitutions.",
+        "Two players of that position stand at the back: he takes the one with the lower Receive.",
+        "Effects like \"when he leaves the court\" also trigger when the libero takes a player's place.",
+        "Best liberos: search \"best liberos\"."
+      ],
+      "keys": "libero liberos role job do does what is for position spot back row serve spike block attack replace switch zones defense specialist aufgabe macht spielt darf hinten hinterfeld aufschlagen angreifen blocken",
+      "weak": "role job do does position spot back row serve spike block attack replace switch macht spielt darf hinten",
+      "phrases": [
+        "what is a libero",
+        "what does a libero do",
+        "what does the libero do",
+        "libero do",
+        "can a libero spike",
+        "can the libero spike",
+        "can a libero attack",
+        "can the libero attack",
+        "can a libero block",
+        "can the libero block",
+        "can a libero serve",
+        "can the libero serve",
+        "switch libero",
+        "was macht ein libero",
+        "was macht der libero",
+        "was ist ein libero",
+        "kann der libero angreifen",
+        "kann der libero blocken",
+        "kann der libero aufschlagen",
+        "wofür ist der libero"
+      ],
+      "ask": [
+        "what is a libero",
+        "what does a libero do",
+        "can the libero spike or block",
+        "how does the libero work",
+        "what is Switch Libero",
+        "where does the libero play",
+        "Was macht ein Libero?",
+        "Kann der Libero angreifen?"
+      ],
+      "must": "back row|5 and 6|receive|hinten|annahme|annimm|hinterfeld|5 und 6"
     },
     {
       "id": "kita-ssr-sugawara-ws",
@@ -1159,22 +1531,22 @@
       "date": "2026-12-24",
       "prompt": false,
       "title": "Yamaguchi (Halloween): bench buffer or server on the court?",
-      "answer": "Depends on his resonance. At Resonance II keep him on the bench (+3.3 to +3.9 % score). From Resonance IV a team built around his serve beats the bench team in the Club Contest: +10 % against Receive, +5 % Power, +1 % Quick, −2 % Block in the simulator, more in the game, since the simulator counts too few [Effort] stacks. He serves 6 times for 76 to 118M. Peak: bench, or start, serve once and leave.",
+      "answer": "Depends on his resonance. At Resonance II keep him on the bench (+3.3 to +3.9 % score); only against Receive a team built around his serve is ahead. From Resonance IV that team beats the bench team in the Club Contest: +12 to +15 % against Receive, +5 to +9 % Power, +3 to +6 % Quick, no gain against Block. He serves about 6 times for 83 to 104M. Peak: bench, or start, serve once and leave.",
       "sure": "sim",
-      "proof": "Simulator 4.63.325, Japan cards and values, max skills. Team search with several starting teams per specialty, once for him as server and once for him on the bench, then 600 fresh paired matches per team (spread ±0.8 %). Resonance steps: 400 matches per step. Global card pool at his release (without Sugawara, Ojiro, Sakusa and Komori of the later banners): 500 matches per team, shorter search. The [Effort] rules come from the game table and three recorded Japan matches; they are not in the simulator yet. An earlier version of this entry said \"bench\" because it only moved him onto position 1 of the bench team.",
+      "proof": "Simulator 4.63.326, Japan cards and values. Team search with several starting teams per specialty, once for him as server and once for him on the bench (4.63.325), then 600 fresh paired matches per team (spread ±0.8 %). Resonance steps: 400 matches per step. Global card pool at his release (without Sugawara, Ojiro, Sakusa and Komori of the later banners): 500 matches per team, shorter search. The [Effort] rules come from the game table and three recorded Japan matches. Since 4.63.326 the simulator keeps fewer than 5 [Effort] stacks for the next round, like the game. An earlier version of this entry said \"bench\" because it only moved him onto position 1 of the bench team.",
       "more": [
-        "Japan cards, team score in the simulator as it is, bench team → server team: Receive 614M → 677M, Power 534M → 561M, Quick 566M → 574M, Block 511M → 503M. Without him at all: 594M, 515M, 545M, 494M.",
-        "How the Receive team works: Bokuto (School Festival) moves to position 3, Konoha (School Festival) starts on position 1, and Yamaguchi comes in for Konoha after rally 5. Bokuto only loses about 9M (538M → 529M), Yamaguchi adds about 76M with 6 serves, and Konoha keeps buffing from the bench. Against Block he only comes in after rally 8 and serves 3 times, so there is no gain.",
+        "Japan cards, max skills, team score in the simulator, bench team → server team: Receive 605M → 702M, Power 536M → 587M, Quick 557M → 598M, Block 509M → 510M. Without him at all: 585M, 517M, 536M, 492M.",
+        "How the Receive team works: Bokuto (School Festival) moves to position 3, Konoha (School Festival) starts on position 1, and Yamaguchi comes in for Konoha after rally 5. Bokuto only loses about 13M (534M → 521M), Yamaguchi adds about 99M with 6 serves, and Konoha keeps buffing from the bench. Against Block he only comes in after rally 8 and serves 3 times, so there is no gain.",
         "Only swapping him onto position 1 of the bench team is worse than the bench (Bokuto loses 58 to 100M there). The gain needs a team built for it.",
-        "Proven from the game table and three recorded Japan matches, but not in the simulator yet: with fewer than 5 [Effort] stacks at the end of a round the stacks are counted but stay, and count again next round (in one match 3 stacks became 15 counted). With that rule the server team is +14 % (Receive), +10 % (Power), +7 % (Quick), −1 % (Block) against the bench team, serves 97M.",
-        "Also proven there: on the bench he gains [Effort] from opponent Ults too (10 of 28 stacks came from the opponent). How often the Club Contest boss uses Ults is an estimate; with every second opponent touch: +17 % (Receive), +14 % (Power), +11 % (Quick), +1 % (Block), serves 118M.",
-        "Resonance, server team against bench team, range from the simulator as it is to the proven rules. Resonance II: Receive +1 to +8 %, Power −6 to +3 %, Quick −8 to −2 %, Block −8 to −4 %. Resonance IV: Receive +8 to +17 %, Power +1 to +12 %, Quick 0 to +11 %, Block −5 to +1 %.",
+        "How his stacks work (game table and three recorded Japan matches): with fewer than 5 [Effort] stacks at the end of a round the stacks are counted but stay, and count again next round. In one match 3 stacks became 15 counted.",
+        "Also proven there, but not in the simulator yet: on the bench he gains [Effort] from opponent Ults too (10 of 28 stacks came from the opponent). With the Ults the Club Contest boss used in 254 recorded Global matches (1 to 3 per round in the first six rounds) the server team is +19 % (Receive), +13 % (Power), +10 % (Quick) and +2 % (Block) ahead at max skills.",
+        "Resonance, server team against bench team; the higher value has the copies in his third skill. Resonance II: Receive +4 to +7 %, Power −4 to 0 %, Quick −6 to −4 %, Block −7 to −4 %. Resonance IV: Receive +12 to +15 %, Power +5 to +9 %, Quick +3 to +6 %, Block −3 to 0 %. Counting the opponent Ults adds 1 to 3 points.",
         "On the bench Resonance I gives nothing, and Resonance III and higher add nothing to Resonance II. The higher steps only count while he is on the court.",
         "Global card pool at his release, Global values, max skills: server team against bench team +10 % (Receive), +12 % (Power), +16 % (Quick), +3 % (Block); with opponent Ults counted +14, +16, +20, +6 %. The bench teams of this card pool were searched less thoroughly, so the Power and Quick gaps may shrink.",
-        "A Specialty Trial video shows six serves from 7.6M to 18.6M, 75M in total, in a weak team. The simulator matches the first serve (7.0M) but not the growth after it, which fits the missing stack rule.",
+        "A Specialty Trial video shows six serves hit PERFECT, from 7.6M to 18.6M, 75M in total, in a weak team. With the same timing the simulator gets 61M (41M before 4.63.326) and 73M with the opponent Ults counted. The first serve is a bit too strong there and the last one too weak.",
         "Tsukishima (Halloween) gives no direct serve buff. On the court his block Ult has no cooldown in rounds with an own serve skill, so Yamaguchi collects more [Effort]: serves +33 % in a Karasuno team. That Karasuno team still scores far less (about 170M) than the Bokuto teams above.",
         "Peak, Japan meta, 1,200 matches per row: the best attack team wins 70.9 % with him on the bench and 66.3 % without, the best defense 70.7 % and 68.7 %; Resonance II is enough there. Starting on position 1, serving the first rally and leaving: 67.3 %, against 63.4 % with him only on the bench of that team. Staying as server for the whole match: 56.1 %.",
-        "Limits: the server teams were searched with max skills, so at Resonance II another server team could do a little better. Daichi (School Flag) Resonance IV gives one used [Effort] stack back according to the table; that is not built and not seen in a recording."
+        "Limits: real scores are probably lower than the ones above, because the simulator keeps two bonds running after a substitution that end in the game. The server teams were searched with max skills, so at Resonance II another server team could do a little better. Daichi (School Flag) Resonance IV gives one used [Effort] stack back according to the table; that is not built and not seen in a recording."
       ],
       "keys": "yamaguchi halloween tadashi sp bench buffer server serve signature weapon key server bench ace effort stacks r2 r4 resonance aufschlag aufschläger aufschlagen bank bankspieler club contest cc peak worth court",
       "weak": "bench buffer server serve r2 r4 resonance cc peak worth court sp bank aufschlag",
@@ -1190,6 +1562,84 @@
         "What is the best CC team with Yamaguchi Halloween serving?"
       ],
       "must": "Resonance IV|R4"
+    },
+    {
+      "id": "bond-jazz-hinata",
+      "date": "2026-12-24",
+      "prompt": false,
+      "title": "Bond Jazz (Hinata, Kageyama, Nishinoya): when is the team bonus active?",
+      "answer": "It hangs on Hinata (Jazz). The team gets the extra Set while he is on the court: 10 % with two of the three Jazz players on the court, 15 % with all three. When Hinata stands behind the libero, the team bonus is gone, even if Kageyama and Nishinoya are both on the court.",
+      "sure": "proven",
+      "proof": "170 rallies from 32 recorded matches of 9 teams (30 Global, 2 Japan): bonus there in 57 of 57 rallies with Hinata on the court, missing in 113 of 113 without him. In the simulator since 4.63.326.",
+      "more": [
+        "The effect on the score is small: +0.2 and −0.4 % in two test teams in the Club Contest, nothing measurable in Peak.",
+        "Not recorded yet: Hinata substituted out to the bench."
+      ],
+      "keys": "jazz bond hinata kageyama nishinoya noya set bonus extra active libero behind on court team trio bindung aktiv wann",
+      "weak": "bond set bonus active hinata kageyama nishinoya libero",
+      "need": [
+        "jazz",
+        "bond|bindung|trio|bonus"
+      ],
+      "ask": [
+        "when is the bond Jazz active?",
+        "does the Jazz bond work when Hinata is behind the libero?",
+        "Jazz bond Hinata Kageyama Nishinoya how much set?",
+        "Wann wirkt der Bond Jazz?"
+      ],
+      "must": "Hinata"
+    },
+    {
+      "id": "school-flag-memories-wearer",
+      "date": "2026-12-24",
+      "prompt": false,
+      "card": false,
+      "title": "The two School Flag memories (Nekoma and Karasuno): does the wearer count as a school player?",
+      "answer": "Yes. The memories of Kuroo (Nekoma) and Daichi (Karasuno) count every player of their school on the court at the start of the rally, the wearer included: up to 6 for Kuroo, up to 7 for Daichi. While the wearer stands behind the libero he does not count himself.",
+      "sure": "proven",
+      "proof": "20 cases in recorded Japan matches of 3 teams, all with the memory at tier 1. The game table has the same counter for every tier and for Global. In the simulator since 4.63.326.",
+      "more": [
+        "The effect on the score is small: no best team of the site wears them, and test teams in Peak changed by at most 0.2 points."
+      ],
+      "keys": "memory memories school flag kuroo daichi nekoma karasuno how many stacks max wearer equipper himself counts stacks players träger zählt mit stufen",
+      "weak": "memory school players counts stacks nekoma karasuno kuroo daichi",
+      "need": [
+        "flag",
+        "memor|erinnerung",
+        "count|stack|z.hl|wearer|himself|selbst|tr.ger"
+      ],
+      "ask": [
+        "does the Kuroo School Flag memory count the wearer himself?",
+        "Daichi School Flag memory how many stacks",
+        "Kuroo School Flag memory: max stacks with six Nekoma players?",
+        "Zählt die Memory von Daichi (School Flag) den Träger mit?"
+      ],
+      "must": "wearer|Träger"
+    },
+    {
+      "id": "futakuchi-after-school-s3",
+      "date": "2026-12-24",
+      "prompt": false,
+      "title": "Futakuchi (After-School) S3: 6 % or 6.5 % of the Block stat?",
+      "answer": "6.5 %. The skill text says 6 %, but the game gives him 6.5 % of the Block stat of every teammate with a block skill at the start of each rally. It is the same on every skill level.",
+      "sure": "proven",
+      "proof": "1,228 of 1,228 values in recorded matches (1,222 Global on skill level 1 to 3, 6 Japan on level 2) and the game table of both servers. In the simulator since 4.63.326.",
+      "more": [
+        "It hardly changes anything: at most +0.01 % score in the best Global teams."
+      ],
+      "keys": "futakuchi after-school after school s3 skill 3 block stat percent 6 6.5 text wrong falsch prozent",
+      "weak": "s3 skill block stat percent text",
+      "need": [
+        "futakuchi",
+        "s3|skill 3|block|6"
+      ],
+      "ask": [
+        "Futakuchi After-School S3 6 or 6.5 percent block",
+        "how much block does Futakuchi (After-School) skill 3 give",
+        "is the 6 % in the text of Futakuchi After-School S3 right?",
+        "Wie viel Block gibt S3 von Futakuchi (After-School)?"
+      ],
+      "must": "6\\.5"
     },
     {
       "id": "hanamaki-bb-spam",
@@ -1318,7 +1768,38 @@
         "star up cost",
         "cards do i need for 6 stars",
         "karten brauche ich für 6 sterne",
-        "karte auf level 80"
+        "karte auf level 80",
+        "kostet ein ssr auf",
+        "kostet eine sp auf",
+        "kostet eine ur auf",
+        "ssr auf 80",
+        "ur auf 80",
+        "sp auf 80",
+        "cost to max a ur",
+        "cost to max an ssr",
+        "cost to max an sp",
+        "cost to max a sp",
+        "cost to max a card",
+        "max a ur",
+        "max an ssr",
+        "max an sp",
+        "stars of a card",
+        "star up a card",
+        "sterne einer karte",
+        "mehr sterne",
+        "how to level a card",
+        "how to level up a card",
+        "how to level cards",
+        "how to level up cards",
+        "how to level my card",
+        "how do i level a card",
+        "how do i level up a card",
+        "how do i level my card",
+        "how do i level cards",
+        "level a card fast",
+        "level up a card fast",
+        "level cards fast",
+        "level cards faster"
       ],
       "ask": [
         "how much exp to level a card to 80",
@@ -1327,7 +1808,10 @@
         "how many cards do I need for 6 stars",
         "what do I need to rank up a card",
         "Wie viel EXP braucht eine Karte bis Level 80?",
-        "Wie viele Karten brauche ich für 6 Sterne?"
+        "Wie viele Karten brauche ich für 6 Sterne?",
+        "Wie viel Gold kostet ein SSR auf 80?",
+        "cost to max a UR",
+        "how do I raise the stars of a card"
       ],
       "must": "1[.,]964[.,]620|1[.,]080[.,]500|1[.,]9\\d? ?(m|mio)"
     },
@@ -1341,8 +1825,8 @@
       "sure": "data",
       "proof": "Game tables and help texts of the Global version of 23 December 2026.",
       "more": [
-        "Healthy Milk (up to SSR): Dismantle Store, 20 Deluxe Vouchers, once a month. Vouchers: Match Streak Store 720 badges (2 a month), Bonus Training Store 1,080 stickers (8 per two-week round), Player Recruitment Store 50 points (5).",
-        "Banana Milk (UR): a voucher in the Bonus Training Store for 2,280 stickers (1 per round), and 5 vouchers each at pull 160 and 360 of a UR banner.",
+        "Healthy Milk (up to SSR): Dismantle Store, 20 Deluxe Vouchers, once a month. Vouchers: Match Streak Store 720 badges (2 a month), Bonus Training Store 1,080 stickers (8 per two-week round), Player Recruitment Store 50 points (5). Extreme Training: 1 Healthy Milk for the first win on each of the stages 400, 500 and 600.",
+        "Banana Milk (UR): a voucher in the Bonus Training Store for 2,280 stickers (1 per round), 5 vouchers each at pull 160 and 360 of a UR banner, and 1 Banana Milk for the first win on stage 700 of Extreme Training.",
         "Coffee Milk (SP): no permanent shop sells it. An SP banner gives vouchers at pull 160 (5), 240 (2), 280 (3), 320 (5) and 360 (5), together exactly one milk. Some events and packs have it too."
       ],
       "keys": "milk healthy banana coffee voucher vouchers replace instead copy copies skill level use get where milch bananenmilch kaffeemilch gutschein gutscheine wofür woher bekomme statt kopie",
@@ -1421,10 +1905,11 @@
         "The \"Legendary Potential Position Selection Box\" lets you pick the slot (I to VI). Sub stats are always random.",
         "Epic ones: Club Store 500 Club Points (5 a week), Dismantle Store 10 Basic Vouchers (5 a week), Challenge Store two for 400 Challenge Tokens (5 a week).",
         "Each new round of Match Streak gives 3 Random Legendary Potential Packs.",
+        "Extreme Training, first wins: a Legendary potential with a fixed set on every fifth stage from 350 to 595 (48 in all, before that Rare and Epic ones), and one Legendary Potential Position Selection Box each on stages 605, 610, 615 and so on up to 695 (19 in all).",
         "Which main stats and sets are worth it for a card: page Perfect Potentials, https://fly-high-hub.pages.dev/#cc/perfpot"
       ],
-      "keys": "potential potentials legendary epic farm farming get where source sources good box pack selection position random shop woher farmen bekomme legendäre gute quelle quellen",
-      "weak": "potential potentials good get position random legendary epic gute",
+      "keys": "potential potentials legendary epic farm farming get where source sources good box pack selection position random shop woher farmen bekomme legendäre gute quelle quellen place",
+      "weak": "potential potentials good get position random legendary epic gute place",
       "phrases": [
         "farm potentials",
         "get legendary potentials",
@@ -1432,7 +1917,10 @@
         "get more potentials",
         "get good potentials",
         "farme ich potentials",
-        "legendäre potentials"
+        "legendäre potentials",
+        "place for potentials",
+        "place to farm potentials",
+        "potentials farmen"
       ],
       "ask": [
         "where do I farm potentials",
@@ -1440,7 +1928,8 @@
         "where do I get good potentials",
         "best way to farm legendary potentials",
         "Wo farme ich Potentials?",
-        "Woher bekomme ich legendäre Potentials?"
+        "Woher bekomme ich legendäre Potentials?",
+        "best place for potentials"
       ],
       "must": "practice|club store|KARASUNO|dismantle"
     },
@@ -1454,7 +1943,7 @@
       "sure": "data",
       "proof": "Game tables and help texts of the Global version of 23 December 2026.",
       "more": [
-        "Challenge Store (from account level 24). Golden Challenge Tokens, per month: SP or UR ticket 300 (5 each), Memory ticket 200 (5), Large Stamina Gift Box 750 (5), Lucky Draw Cheer Selection Box 6,000 (1), Mythic Memory Ascension Orb 25,000 (1). Challenge Tokens (from Peak): 50,000 EXP 1,000 (5 a week), 4,000 Potential Essence 200 (10 a week), 2 Epic potentials 400 (5 a week), Legendary potential with a choice of position 3,300 (3 a month), Cheer Hitoka Yachi (Uniform) 3,000 (once).",
+        "Challenge Store (from account level 24). Golden Challenge Tokens, per month: SP or UR ticket 300 (5 each), Memory ticket 200 (5), Large Stamina Gift Box 750 (5), Lucky Draw Cheer Selection Box 6,000 (1), Mythic Memory Ascension Orb 25,000 (1). Challenge Tokens (from Peak): 50,000 EXP 1,000 (5 a week), 4,000 Potential Essence 200 (10 a week), 2 Epic potentials 400 (5 a week), Legendary potential with a choice of position 3,300 (3 a month), 4 SSR fragments of Daichi, Tanaka, Aone, Iwaizumi or Lev 300 (each card 2 a week), Cheer Hitoka Yachi (Uniform) 3,000 (once).",
         "Club Store (Club Points, per week): 100,000 gold 500 (20), Epic potential 500 (5), Legendary potential 3,000 (5), Legendary potential with a choice of position 3,000 (3), N card with 3 stars 1,250 (5), with 4 stars 12,500 (1), three cheers 7,500 each (once).",
         "Match Streak Store (badges, per month, from account level 19): UR ticket 300 (5), Memory ticket 200 (5), Healthy Milk Voucher 720 (2), 20,000 gold 20 (50), 4,000 EXP 40 (25), 800 Potential Essence 20 (50), five memories 4,000 each (once).",
         "Dismantle Store (from account level 19). Deluxe Vouchers: Healthy Milk 20 (1 a month). Basic Vouchers: 50,000 gold 5 (50 a week), 20,000 EXP 50 (30 a week), Epic potential 10 (5 a week), Legendary potential 55 (1 a week), with a choice of position 55 (10 a month), 10 Recruit Tickets 150 (1 a month), Legendary Memory Boost Card 125 and SSR Player Boost Card 250 (1 a month each).",
@@ -1529,11 +2018,12 @@
       "proof": "Game tables and help texts of the Global version of 23 December 2026.",
       "more": [
         "If you were removed or the club was closed, you can join another one at once.",
+        "Club Bonus: you also get diamonds every week for your own contribution: 10 for up to 100 points, 20 up to 300, 30 up to 500, 40 up to 900 and 50 above that.",
         "Club Points buy gold, potentials and cards in the Club Store: 100,000 gold for 500 points is the best gold in the game.",
         "Club Wish: ask for fragments once a day (N 5, R 5, SR 3, SSR 3) and give some up to three times a day. Giving SSR fragments brings 300 Club Points.",
         "So any active club is much better than none: without one you miss the Club Contest and its gold."
       ],
-      "keys": "club clubs join create found founding leave left again members member size wish points reward rewards give gives worth beitreten beitritt gründen gründe erstellen verlassen mitglieder größe verein bringt lohnt",
+      "keys": "club clubs join create found founding leave left again members member size wish points reward rewards give gives worth bonus contribution beitreten beitritt gründen gründe erstellen verlassen mitglieder größe verein bringt lohnt",
       "weak": "points reward rewards give gives worth bringt lohnt again create leave left",
       "phrases": [
         "join a club",
@@ -1548,7 +2038,9 @@
         "einen club",
         "bringt ein club",
         "get club points",
-        "more club points"
+        "more club points",
+        "club bonus",
+        "club contribution"
       ],
       "ask": [
         "how do I join a club",
@@ -1558,9 +2050,47 @@
         "I left my club when can I join again",
         "is a club worth it",
         "Wie trete ich einem Club bei?",
-        "Was bringt ein Club?"
+        "Was bringt ein Club?",
+        "how many diamonds do I get from club contribution"
       ],
       "must": "\\b13\\b|club points|300"
+    },
+    {
+      "id": "club-wars",
+      "date": "2026-12-24",
+      "prompt": false,
+      "card": false,
+      "title": "What are the Club Wars in the HFH Client?",
+      "answer": "A monthly ranking between clubs, made by the HFH Client and not by the game. It starts in January 2027. Every week the five best Club Contest scores of a club count, and the clubs get points by place: 25, 18, 15, 12, 10, 8, 6, 4, 2, 1. A club counts from three players who entered. Global and Japan have separate rankings. The best three clubs get badges for their profile.",
+      "sure": "data",
+      "proof": "The rules of the service itself. You enter in the HFH Client for Windows.",
+      "more": [
+        "A month has all Club Contest weeks that start in it. If two clubs have the same points, the higher sum in Club Contest wins.",
+        "Your club stays the same for the whole month. Who enters later counts from that week on.",
+        "Three days after the last week the result is final and the badges are given out.",
+        "The public ranking shows only club name, place and points.",
+        "The client: https://fly-high-hub.pages.dev/#client/download"
+      ],
+      "keys": "club wars war clubs ranking league hfh client month monthly clan guild krieg rangliste",
+      "weak": "club clubs ranking month monthly client hfh league rangliste",
+      "phrases": [
+        "club wars",
+        "club war",
+        "clubwars",
+        "clan wars",
+        "clan war",
+        "guild war",
+        "guild wars",
+        "club league"
+      ],
+      "ask": [
+        "what are club wars",
+        "how do club wars work",
+        "when do club wars start",
+        "how to join club wars",
+        "Was sind Club Wars?"
+      ],
+      "must": "client|2027|january"
     },
     {
       "id": "specialty-trial",
@@ -1575,6 +2105,7 @@
         "Open days: two weekdays per skill (Monday and Friday, Tuesday and Saturday, Wednesday and Friday, Thursday and Saturday) and always Sunday.",
         "Hard gives 136,000 gold, 10,400 Potential Essence, 80,000 EXP and 16 N cards with 3 stars a week. Those cards are star material, so do not skip it.",
         "Hell is one single stage that is always open. It runs until the time is up or the opponent has 3 points. 800,000 Total Power pay 200 diamonds and 2 Memory tickets, 1,300,000 another 320 and 3, so 520 diamonds and 5 tickets a week. The other difficulties give 4 tickets.",
+        "Hell goes on above 1,300,000: 2,000,000 pay 6 Potential Position Selection Boxes, 600 Cheer Coins and 10,000 Potential Essence, 4,000,000 3 Position Boxes and 5 Recruit Tickets, 6,000,000 3 Legendary Coach boxes and 3 boxes with a choice of the main stat, 12,000,000 4 Coach and 4 Position Boxes.",
         "After the reset \"Quick Clear\" wins the stages you already cleared at once."
       ],
       "keys": "specialty speciality trial trials hell",
@@ -1622,7 +2153,14 @@
         "funktioniert triple clash",
         "in triple clash",
         "triple clash season",
-        "triple clash worth"
+        "triple clash worth",
+        "3 teams mode",
+        "three teams mode",
+        "mode with 3 teams",
+        "mode with three teams",
+        "modus mit 3 teams",
+        "modus mit drei teams",
+        "3 team mode"
       ],
       "ask": [
         "what is triple clash",
@@ -1631,7 +2169,8 @@
         "how many teams do I need for triple clash",
         "is triple clash worth it",
         "Was ist Triple Clash?",
-        "Wie funktioniert Triple Clash?"
+        "Wie funktioniert Triple Clash?",
+        "3 teams mode"
       ],
       "must": "three|3|drei"
     },
@@ -1715,12 +2254,13 @@
       "prompt": false,
       "card": false,
       "title": "What is Extreme Training, and how much does it give?",
-      "answer": "It opens at account level 15 and runs by itself: your team trains up to 24 hours, then you must collect. The higher the stage you have cleared, the more it gives per day: stage 100 62,784 EXP and 8,352 Potential Essence, stage 300 126,144 and 25,632, stage 500 189,504 and 42,912, stage 700 233,280 and 63,648. After 24 hours it is full and stops.",
+      "answer": "It opens at account level 15 and runs by itself for up to 24 hours, then you must collect. The higher the stage you have cleared, the more you get per day: stage 100 62,784 EXP and 8,352 Potential Essence, stage 300 126,144 and 25,632, stage 700 233,280 and 63,648. The first win on every stage also pays 10 diamonds, 7,000 over all 700 stages. So try the next stages whenever your team got stronger.",
       "sure": "data",
       "proof": "Game tables and help texts of the Global version of 23 December 2026.",
       "more": [
-        "It is the biggest steady source of EXP and Potential Essence. Collect once a day, that also counts for the Daily Mission.",
-        "First wins pay extra, for example at stage 700 10,000 EXP, 10 diamonds and 1 Healthy Milk. So try the next stages whenever your team got stronger."
+        "It is the biggest steady source of EXP and Potential Essence. Collect once a day, that also counts for the Daily Mission. Stage 500 gives 189,504 EXP and 42,912 Potential Essence a day.",
+        "More rewards for the first win: 1 Memory Recruit Ticket on each of the stages 5, 10, 15 and so on up to 45 (9 in all). Every fifth stage gives a potential with a fixed set: Rare from stage 50 to 95, Epic from 100 to 345, Legendary from 350 to 595 (48 in all). Stages 400, 500 and 600 give 1 Healthy Milk instead, stage 700 gives 1 Healthy Banana Milk. Stages 605, 610, 615 and so on up to 695 give one Legendary Potential Position Selection Box each (19 in all).",
+        "All first wins together: 7,000 diamonds, about 5.15 million EXP and 126,000 Potential Essence."
       ],
       "keys": "extreme training idle afk",
       "weak": "training",
@@ -1732,9 +2272,286 @@
         "how does extreme training work",
         "extreme training rewards",
         "how long does extreme training run",
-        "Was ist Extreme Training?"
+        "Was ist Extreme Training?",
+        "does extreme training give diamonds",
+        "Was gibt Extreme Training?"
       ],
       "must": "24|exp"
+    },
+    {
+      "id": "one-time",
+      "date": "2026-12-24",
+      "prompt": false,
+      "card": false,
+      "title": "How many diamonds and tickets can I get once: first wins, stars, achievements, Gallery?",
+      "answer": "Beating every stage once pays 15,890 diamonds, 33 Memory tickets and 101 Recruit Tickets: Extreme Training 7,000, Enhancement Camp 4,000 and Training Camp 3,290 (both with all stars), Story 1,600. Collecting pays even more, but slowly: achievements 9,360 diamonds, bonds 8,500, Affection 340 per character, the full Player Gallery 10,875.",
+      "sure": "data",
+      "proof": "Game tables of the Global version of 23 December 2026. They do not say which modes are open right now.",
+      "more": [
+        "Training Camp (197 stages): 1,990 diamonds for the first wins, 1,300 diamonds and 45 Recruit Tickets for stars. Enhancement Camp (240 stages): 2,400 for the first wins, 1,600 and 48 Recruit Tickets for stars.",
+        "Extreme Training (700 stages): 10 diamonds each, and 9 Memory tickets on stages 5 to 45. Story (32 parts): 1,600 diamonds, 24 Memory tickets (from 4-1 on) and 8 Recruit Tickets.",
+        "Achievements: 3,960 diamonds from 415 tasks, plus 5,400 diamonds and 65 Recruit Tickets for achievement points. Bonds: 40 to 50 diamonds each time all players of a bond reach 4, 5 and 6 stars.",
+        "Affection: 20, 30, 40, 50 and 200 diamonds when a character reaches level 3, 5, 7, 9 and 10 (34 characters = 11,560), plus 50 once per character for the collection.",
+        "Player Gallery: 125 diamonds up to value 1,000; 875 and 5 UR tickets up to 5,000; 3,375 and 30 UR tickets up to 10,000; all of it (20,000) 10,875 diamonds, 30 UR and 50 SP tickets. School galleries: 760 diamonds.",
+        "What comes back every day, week and month: search \"free diamonds\". The first days of a new account: search \"new account rewards\"."
+      ],
+      "keys": "one time once only first win wins clear clears reward rewards star stars achievement achievements story training camp enhancement affection bonds collection diamonds tickets einmalig einmalige diamanten erstsieg erfolge geschichte zuneigung belohnung",
+      "weak": "one time once only first win wins reward rewards star stars collection diamonds tickets training camp bonds belohnung diamanten enhancement",
+      "phrases": [
+        "one time diamonds",
+        "one time reward",
+        "one time rewards",
+        "first clear",
+        "first clears",
+        "first win reward",
+        "first win rewards",
+        "first time clear",
+        "achievement diamonds",
+        "achievement reward",
+        "achievement rewards",
+        "achievements give",
+        "diamonds from story",
+        "diamonds from achievements",
+        "story rewards",
+        "story reward",
+        "story diamonds",
+        "affection diamonds",
+        "affection reward",
+        "affection rewards",
+        "training camp reward",
+        "training camp rewards",
+        "enhancement camp",
+        "bond rewards",
+        "bond diamonds",
+        "einmalige diamanten",
+        "diamanten einmalig",
+        "erfolge bringen",
+        "diamanten aus der story"
+      ],
+      "ask": [
+        "one time diamonds",
+        "how many diamonds from story",
+        "achievement diamonds",
+        "affection rewards",
+        "first clear rewards",
+        "training camp rewards",
+        "Wie viele Diamanten bekommt man einmalig?",
+        "how many diamonds do bonds give"
+      ],
+      "must": "15,890|7,000|1,600|9,360|340|8,500|3,290"
+    },
+    {
+      "id": "new-account",
+      "date": "2026-12-24",
+      "prompt": false,
+      "card": false,
+      "title": "What does a new account get in the first days?",
+      "answer": "Log in on seven days: day 1 and day 7 each bring a pack with one SSR player of your choice, days 2 to 6 each bring 5 Player Recruit Ticket Selection Boxes. The tasks of the first seven days add 40 diamonds and 28 Recruit Tickets. The free track of the Growth Fund pays 50 diamonds at account level 5, 10, 15 and so on up to 40. Account level 18 gives 10 Memory tickets.",
+      "sure": "data",
+      "proof": "Game tables of the Global version of 23 December 2026.",
+      "more": [
+        "The tasks of the first seven days also give three Epic (SR) memories on day 2, 3 and 4.",
+        "The tables also hold tasks for the first 14 days: 25 Rookie Points give an SSR player of your choice, 55 a Legendary (SSR) memory of your choice, all together 240 diamonds, 3 Recruit and 3 Memory tickets. Whether Global shows them right now is not in the tables, look at your event page.",
+        "No other account level pays tickets or diamonds.",
+        "Then come the first wins: together 15,890 diamonds from Extreme Training, Enhancement Camp, Training Camp and Story (search \"one-time diamonds\").",
+        "Gift codes work for new accounts too: search \"gift codes\".",
+        "Which SSR to take: search \"best SSR cards\". How to start: search \"beginner guide\"."
+      ],
+      "keys": "new account accounts player beginner starter start first days login log in reward rewards bonus rookie growth fund seven day pack ssr selection neues konto neuer spieler anfang geschenk belohnung",
+      "weak": "new player beginner starter start first days login log in reward rewards bonus day pack ssr selection account accounts anfang belohnung",
+      "phrases": [
+        "new player reward",
+        "new player rewards",
+        "beginner rewards",
+        "beginner reward",
+        "starter rewards",
+        "starter pack",
+        "login reward",
+        "login rewards",
+        "login bonus",
+        "first seven days",
+        "first 7 days",
+        "7 day login",
+        "seven day login",
+        "rookie mission",
+        "rookie missions",
+        "rookie reward",
+        "rookie rewards",
+        "growth fund",
+        "ssr selection pack",
+        "ssr player selection pack"
+      ],
+      "ask": [
+        "new account rewards",
+        "what do I get as a new player",
+        "7 day login rewards",
+        "growth fund",
+        "beginner rewards",
+        "Was bekommt man mit einem neuen Account?"
+      ],
+      "must": "ssr|recruit"
+    },
+    {
+      "id": "first-steps",
+      "date": "2026-12-24",
+      "prompt": false,
+      "card": false,
+      "title": "How do I start as a new player, and what should I do first?",
+      "answer": "Spend your stamina in the Training Camp: your account level opens the modes (club 13, Extreme Training 15, Peak 24, potentials 25, coaches 28). Log in on the first seven days for two SSR players of your choice, enter the gift codes and join a club at level 13. Build only one lineup, its main attacker first. Save your diamonds for one strong SP card until you can reach pull 140, the guarantee.",
+      "sure": "data",
+      "proof": "Game tables and help texts of the Global version of 23 December 2026.",
+      "more": [
+        "Training Camp gives 10 account EXP per point of stamina. First wins also pay once: 15,890 diamonds from Extreme Training, Enhancement Camp, Training Camp and Story together (search \"one-time diamonds\").",
+        "Keep your N, R and SR cards: they are the material for stars.",
+        "Every day: search \"what should I do every day\". What to upgrade first: search \"what should I upgrade first\". Which SP to save for: search \"which SP should I save for\".",
+        "Club Contest and Peak Challenge need different teams. Start with one of them, most players start with the Club Contest because of the club.",
+        "The hub has two videos on it, \"Beginner start guide\" and \"Complete F2P guide\": https://fly-high-hub.pages.dev/#wiki/videos"
+      ],
+      "keys": "start starting started begin beginner beginners new player guide tips first steps do anfangen anfang anfänger neu spieler tipps erste schritte zuerst machen",
+      "weak": "start starting started begin new player guide tips first do anfang neu spieler tipps zuerst machen beginner beginners",
+      "phrases": [
+        "start as a new player",
+        "as a beginner",
+        "new to the game",
+        "new to this game",
+        "getting started",
+        "beginner tips",
+        "tips for beginners",
+        "tips for new players",
+        "first steps",
+        "erste schritte",
+        "als anfänger",
+        "tipps für anfänger",
+        "neu im spiel"
+      ],
+      "ask": [
+        "how do I start as a new player",
+        "how to start",
+        "I am new, what should I do first",
+        "tips for beginners",
+        "getting started",
+        "Wie fange ich an?",
+        "Was soll ich als Anfänger machen?"
+      ],
+      "must": "stamina|club|ssr"
+    },
+    {
+      "id": "stats-meaning",
+      "date": "2026-12-24",
+      "prompt": false,
+      "card": false,
+      "title": "What do Strength, Awareness, Spirit, Reflex and Technique do?",
+      "answer": "Awareness is the chance that a serve, set or spike is critical, Reflex the same for receives, blocks and saves. From 100 % on practically every touch is critical. Strength makes critical serves, sets and spikes stronger: × (1.5 + Strength). Spirit does that for receives, blocks and saves. ATK Technique and DEF Technique raise every action of their side, critical or not.",
+      "sure": "proven",
+      "proof": "The formula of the game, rebuilt from recorded Club Contest matches. With colours and an example: https://fly-high-hub.pages.dev/#wiki/formula",
+      "more": [
+        "Example: a spike worth 16,000 with 20 % ATK Technique makes 19,200. As a critical spike with 70 % Strength it makes 16,000 × 2.2 × 1.2 = 42,240.",
+        "Strength or Awareness on a potential: +40 % Strength beats +20 % Awareness as soon as the critical chance is above 25 % + half of the Strength. Who rarely hits critically needs Awareness first. In a strong team that raises Awareness anyway, Strength is better.",
+        "The basic stats Power Attack, Quick Attack, Set, Serve, Block, Receive and Save are the base value of the action itself.",
+        "What fits one card: search \"CC potentials <name>\" or \"Peak potentials <name>\"."
+      ],
+      "keys": "strength awareness spirit reflex technique atk def attack defense critical crit chance stat stats mean meaning do does difference explained werte bedeuten bedeutung kritisch",
+      "weak": "atk def attack defense chance stat stats mean meaning do does difference explained",
+      "phrases": [
+        "what does awareness",
+        "what does strength",
+        "what does spirit",
+        "what does reflex",
+        "strength and awareness",
+        "awareness and strength",
+        "strength vs awareness",
+        "awareness vs strength",
+        "strength or awareness",
+        "awareness or strength",
+        "spirit and reflex",
+        "reflex and spirit",
+        "spirit or reflex",
+        "reflex or spirit",
+        "was macht awareness",
+        "was macht strength",
+        "was macht spirit",
+        "was macht reflex",
+        "was bringt awareness",
+        "was bringt strength",
+        "was bringt reflex",
+        "was bringt spirit",
+        "stats mean",
+        "stats do",
+        "stats explained",
+        "what is atk technique",
+        "what is attack technique",
+        "what is def technique",
+        "what is defense technique",
+        "what does atk technique",
+        "what does attack technique",
+        "what does technique",
+        "what is technique",
+        "was ist atk technique",
+        "was macht atk technique"
+      ],
+      "ask": [
+        "what does awareness do",
+        "what is strength good for",
+        "difference between strength and awareness",
+        "what is atk technique",
+        "what does reflex do",
+        "Was macht Awareness?",
+        "crit chance",
+        "what do the stats mean"
+      ],
+      "must": "critical"
+    },
+    {
+      "id": "power-quick",
+      "date": "2026-12-24",
+      "prompt": false,
+      "card": false,
+      "title": "Power Attack or Quick Attack: which spiker uses which stat?",
+      "answer": "They are two kinds of spikes, each with its own stat. Middle blockers spike with Quick Attack, wing spikers and opposite hitters with Power Attack. The only exception is Osamu Miya (UR and Winter Break), an opposite hitter with Quick Attack. So raise only the stat your attacker uses. Some buffs, receivers and blockers work against one kind only.",
+      "sure": "data",
+      "proof": "Stats and skill texts of all 167 cards.",
+      "more": [
+        "Potential sets for Power Attackers: Status EnH., Morale Surge, Power Vibe, Power Rise. For Quick Attackers: Rapid Quick Attack, Sharp Sense.",
+        "Works against one kind only: Supreme Receive (4 pieces) helps against Quick Spikes, Precise Block (4 pieces) against Power Spikes.",
+        "A few setters also have the higher Quick Attack stat: Tobio Kageyama and Atsumu Miya.",
+        "The specialties Power and Quick are something else: they belong to the whole lineup. Power beats Receive, Receive beats Quick, Quick beats Block, Block beats Power."
+      ],
+      "keys": "power attack quick attack spike spikes difference kind type angriff unterschied schnellangriff",
+      "weak": "power attack quick spike spikes difference kind type angriff unterschied",
+      "phrases": [
+        "power attack and quick attack",
+        "quick attack and power attack",
+        "power attack vs quick attack",
+        "quick attack vs power attack",
+        "power attack or quick attack",
+        "quick attack or power attack",
+        "power spike and quick spike",
+        "power spike vs quick spike",
+        "quick spike vs power spike",
+        "power and quick",
+        "quick and power",
+        "power vs quick",
+        "quick vs power",
+        "what is quick attack",
+        "what is a quick attack",
+        "what is a quick spike",
+        "what is power attack",
+        "what is a power attack",
+        "what is a power spike",
+        "was ist quick attack",
+        "was ist power attack",
+        "power attack und quick attack",
+        "quick attack und power attack",
+        "power und quick"
+      ],
+      "ask": [
+        "difference between power attack and quick attack",
+        "what is a quick attack",
+        "power attack vs quick attack",
+        "power spike vs quick spike",
+        "Was ist der Unterschied zwischen Power Attack und Quick Attack?"
+      ],
+      "must": "middle blocker"
     },
     {
       "id": "bonus-training",
@@ -1905,12 +2722,12 @@
       "more": [
         "Cost up to level 15 in Match Records: Rare 164,500, Epic 194,250, Legendary 224,000.",
         "Match Records come from the Joint Competition (a daily reward by the number of stages you cleared) and from the Club Contest from difficulty 7.",
-        "Chances of the bonus (Rare / Epic / Legendary / Mythic): Rare coach 70 / 30 / 0 / 0 %, Epic coach 40 / 50 / 10 / 0 %, Legendary coach 30 / 40 / 25 / 5 %. At most 2 bonuses per position.",
+        "Chances of the bonus (Rare / Epic / Legendary / Mythic): Rare coach 70 / 30 / 0 / 0 %, Epic coach 40 / 50 / 10 / 0 %. For a Legendary coach the help text in the game says 30 / 40 / 25 / 5 %, but the weights in the game table give 25 / 38 / 25 / 12 %. Which of the two the server uses is not known. At most 2 bonuses per position.",
         "If the bonuses are bad, dismantle the coach: at level 15 about 80 % of the Match Records come back. So level several and keep the best. A coach in a team or locked cannot be dismantled.",
         "There are 6 people (Rare, Epic and Legendary each, 18 coaches), one coach per team, no stars."
       ],
-      "keys": "coach coaches get getting level leveling upgrade legendary bonus ability positional advantage reroll choose random match records joint competition trainer bekomme bekommen leveln aufwerten aussuchen wählen fähigkeit zufällig",
-      "weak": "coach coaches trainer get getting legendary bonus choose random upgrade ability level bekomme bekommen",
+      "keys": "coach coaches get getting level leveling upgrade legendary bonus ability positional advantage reroll choose random match records joint competition trainer bekomme bekommen leveln aufwerten aussuchen wählen fähigkeit zufällig box boxes chance chances exp",
+      "weak": "coach coaches trainer get getting legendary bonus choose random upgrade ability level bekomme bekommen box boxes exp",
       "phrases": [
         "positional advantage",
         "match record",
@@ -1927,7 +2744,29 @@
         "einen coach",
         "bekomme ich coaches",
         "fähigkeit des coaches",
-        "joint competition"
+        "joint competition",
+        "coach level",
+        "coach levels",
+        "bonus chances",
+        "coach bonus chance",
+        "legendäre coaches",
+        "legendären coach",
+        "levele ich meinen coach",
+        "coach leveln",
+        "trainer leveln",
+        "coach upgrade",
+        "upgrade my coach",
+        "upgrade a coach",
+        "coach box",
+        "coach boxes",
+        "coach bonus reroll",
+        "reroll the coach",
+        "change the coach bonus",
+        "coach exp",
+        "level my coach",
+        "get coach",
+        "coach bekommen",
+        "coach auf level"
       ],
       "ask": [
         "how do I get coaches",
@@ -1937,7 +2776,12 @@
         "what is positional advantage",
         "where do I get match records",
         "Wie bekomme ich Coaches?",
-        "Kann ich die Fähigkeit des Coaches aussuchen?"
+        "Kann ich die Fähigkeit des Coaches aussuchen?",
+        "coach bonus chances",
+        "Wie bekomme ich legendäre Coaches?",
+        "Wie levele ich meinen Coach?",
+        "where do I get coach boxes",
+        "can I change the coach bonus"
       ],
       "must": "random|zuf(a|ä)ll|match records"
     },
@@ -2155,8 +2999,8 @@
         "Deleting an account is final.",
         "Lost your account? Only the support of the game can help. Never give your login to anybody else."
       ],
-      "keys": "server servers change switch transfer move account accounts guest link bind merge lose lost region na eu asia save sichern konto gastkonto verknüpfen binden wechseln umziehen übertragen zusammenlegen verloren",
-      "weak": "change switch move lose lost save account accounts konto wechseln region link asia eu na",
+      "keys": "server servers change switch transfer move account accounts guest link bind merge lose lost region na eu asia save sichern konto gastkonto verknüpfen binden wechseln umziehen übertragen zusammenlegen verloren phone handy device devices gerät geräte serverwechsel",
+      "weak": "change switch move lose lost save account accounts konto wechseln region link asia eu na phone handy device devices gerät geräte",
       "phrases": [
         "change my server",
         "change server",
@@ -2173,7 +3017,21 @@
         "server wechseln",
         "gastkonto",
         "konto auf einen anderen server",
-        "two accounts"
+        "two accounts",
+        "from na to",
+        "na to global",
+        "global to na",
+        "switch from na",
+        "new phone",
+        "neues handy",
+        "anderes handy",
+        "neuen handy",
+        "two devices",
+        "zwei geräten",
+        "zwei geräte",
+        "serverwechsel",
+        "lost my account",
+        "account lost"
       ],
       "ask": [
         "can I change my server",
@@ -2182,9 +3040,53 @@
         "how do I save my guest account",
         "merge two accounts",
         "Kann ich den Server wechseln?",
-        "Wie sichere ich mein Gastkonto?"
+        "Wie sichere ich mein Gastkonto?",
+        "how to switch from NA to global",
+        "new phone, is my account lost",
+        "play on two devices",
+        "Serverwechsel"
       ],
       "must": "guest|server|gast"
+    },
+    {
+      "id": "rename",
+      "date": "2026-12-24",
+      "prompt": false,
+      "card": false,
+      "title": "How do I change my name in the game?",
+      "answer": "The first change is free. After that each change costs one Rename Card, and the shop sells it for 150 diamonds.",
+      "sure": "data",
+      "proof": "Game tables and help texts of the Global version of 23 December 2026.",
+      "more": [
+        "The tables name no account level that you would need for it."
+      ],
+      "keys": "name rename nickname ign change player username umbenennen ändern spielername namen",
+      "weak": "change player ändern namen name",
+      "phrases": [
+        "change my name",
+        "change name",
+        "change the name",
+        "change my nickname",
+        "change my username",
+        "change my ign",
+        "rename card",
+        "rename my account",
+        "new name",
+        "namen ändern",
+        "name ändern",
+        "spielernamen ändern",
+        "umbenennen",
+        "meinen namen",
+        "anderen namen"
+      ],
+      "ask": [
+        "how do I change my name",
+        "can I change my name",
+        "rename card",
+        "change nickname",
+        "Wie ändere ich meinen Namen?"
+      ],
+      "must": "rename|150|free|kostenlos|gratis"
     },
     {
       "id": "stage-stamina",
@@ -2201,8 +3103,8 @@
         "Spending 120 stamina a day gives 40 points for the Daily Mission.",
         "This is not the stamina of your players in a match (120 per player), see \"How does stamina work in a match?\"."
       ],
-      "keys": "stamina energy refill refills recharge regenerate buy diamonds cost cap storage stages farm outside points per day afternoon nap ausdauer energie auffüllen aufladen kaufen diamanten speicher höchstens voll schnell füllt",
-      "weak": "stamina energy ausdauer energie diamonds diamanten cost buy kaufen points farm outside voll schnell cap per day",
+      "keys": "stamina energy refill refills recharge regenerate buy diamonds cost cap storage stages farm outside points per day afternoon nap ausdauer energie auffüllen aufladen kaufen diamanten speicher höchstens voll schnell füllt lädt laden",
+      "weak": "stamina energy ausdauer energie diamonds diamanten cost buy kaufen points farm outside voll schnell cap per day laden",
       "phrases": [
         "max stamina account",
         "account stamina",
@@ -2219,7 +3121,17 @@
         "stamina wieder auf",
         "energie wieder auf",
         "energy per day",
-        "stamina per day"
+        "stamina per day",
+        "lädt ausdauer",
+        "lädt stamina",
+        "lädt energie",
+        "ausdauer lädt",
+        "energie pro tag",
+        "ausdauer pro tag",
+        "stamina pro tag",
+        "what is max stamina",
+        "max stamina of my account",
+        "get more stamina"
       ],
       "ask": [
         "how fast does energy refill",
@@ -2228,7 +3140,9 @@
         "what is the stamina cap",
         "afternoon nap",
         "Soll ich Stamina mit Diamanten kaufen?",
-        "Wie schnell füllt sich Stamina wieder auf?"
+        "Wie schnell füllt sich Stamina wieder auf?",
+        "Wie schnell lädt Ausdauer?",
+        "Wie viel Energie pro Tag?"
       ],
       "must": "5 min|288|free|gratis|kostenlos|umsonst"
     },
@@ -2244,8 +3158,8 @@
       "more": [
         "Friendly matches cost nothing. The tables name no reward for them."
       ],
-      "keys": "friend friends friendship friendly recruit freund freunde freundschaft",
-      "weak": "recruit",
+      "keys": "friend friends friendship friendly recruit freund freunde freundschaft gift gifts limit freundschaftsmünzen",
+      "weak": "recruit gift gifts limit",
       "phrases": [
         "friendship token",
         "friendship tokens",
@@ -2255,7 +3169,16 @@
         "friends give",
         "freunde kann ich",
         "add friends",
-        "friend list"
+        "friend list",
+        "friends stamina",
+        "friend stamina",
+        "stamina gift",
+        "stamina to friends",
+        "friend limit",
+        "limit of friends",
+        "freundschaftsmünzen",
+        "freundschaftsmünze",
+        "freunde limit"
       ],
       "ask": [
         "how do friends work",
@@ -2263,7 +3186,10 @@
         "what are friendship tokens for",
         "friend recruit",
         "Wie viele Freunde kann ich haben?",
-        "Wofür sind Friendship Tokens?"
+        "Wofür sind Friendship Tokens?",
+        "friends stamina gift",
+        "friend limit",
+        "Freundschaftsmünzen"
       ],
       "must": "100|30|token"
     },
@@ -2283,7 +3209,7 @@
         "Weekly Mission (from account level 15): 60 points 1 Memory ticket, 120 points 100 diamonds, 150 points 1 Recruit Ticket, 25,000 EXP and 50,000 gold.",
         "Every two weeks: Match Streak 2v2 and 3v3, Bonus Training with its store. The hub shows what is running right now: https://fly-high-hub.pages.dev/#wiki/events"
       ],
-      "keys": "daily every day week weekly todo to do checklist list routine tasks mission missions what should täglich jeden tag woche wöchentlich aufgaben liste machen mission missionen alltag",
+      "keys": "daily every day week weekly todo to do checklist list routine tasks mission missions what should täglich jeden tag woche wöchentlich aufgaben liste machen mission missionen alltag dailies weeklies",
       "weak": "daily every day week weekly tasks list what should do täglich tag woche mission missions machen liste aufgaben to",
       "phrases": [
         "do every day",
@@ -2299,7 +3225,11 @@
         "weekly missions",
         "weekly checklist",
         "jeden tag machen",
-        "tägliche aufgaben"
+        "tägliche aufgaben",
+        "dailies",
+        "weeklies",
+        "weekly task",
+        "weekly tasks"
       ],
       "ask": [
         "what should I do every day",
@@ -2307,7 +3237,9 @@
         "daily routine",
         "how to get 100 daily mission points",
         "weekly missions",
-        "Was soll ich jeden Tag machen?"
+        "Was soll ich jeden Tag machen?",
+        "dailies",
+        "weekly tasks"
       ],
       "must": "daily mission|peak|quiz"
     },
@@ -2406,6 +3338,7 @@
       "proof": "Game tables and help texts of the Global version of 23 December 2026.",
       "more": [
         "For the last own chest you need 120,000 points at difficulty 1, 300,000 at 2, 500,000 at 3, 700,000 at 4, 900,000 at 5, 1.1 million at 6, 1.4 at 7, 1.7 at 8, 2.0 at 9 and 2.3 million at 10. One good match a day is enough. Collect by hand, the chests are gone the next day.",
+        "\"Auto-Clear\": after one match in a week you can collect the reward for your best Total Power of that week without playing again.",
         "The next difficulty comes with this club total in one week: 2 at 4 million, 3 at 8, 4 at 25, 5 at 50, 6 at 100, 7 at 200, 8 at 400, 9 at 800 million, 10 at 1.7 billion.",
         "The six club chests of a week count the best daily scores of all members: 2,000 to 3,350 Club Points, SSR and SR fragment packs, from difficulty 7 a Legendary potential with a choice of position, from 8 a Random Legendary Coach Gift Box.",
         "Match Records level your coaches (up to level 15: Rare 164,500, Epic 194,250, Legendary 224,000)."
@@ -2635,16 +3568,16 @@
       "prompt": false,
       "card": false,
       "title": "How many fragments do I need for a card, and where do they come from?",
-      "answer": "30 fragments make an N card, 60 an R, 90 an SR and 120 an SSR. SP fragments exist only for four cards so far, 150 each: Kenji Futakuchi (After-School), Takanobu Aone (Blazing Beach), Kanji Koganegawa (Sports Festival) and Lev Haiba (Term-End). UR cards have none. You get fragments from Club Wish, the club chests, the Gym and the Bonus Training Store.",
+      "answer": "30 fragments make an N card, 60 an R, 90 an SR and 120 an SSR. SP fragments exist only for four cards so far, 150 each: Kenji Futakuchi (After-School), Takanobu Aone (Blazing Beach), Kanji Koganegawa (Sports Festival) and Lev Haiba (Term-End). UR cards have none. You get fragments from Club Wish, the club chests, the Gym, the Challenge Store and the Bonus Training Store.",
       "sure": "data",
       "proof": "Game tables and help texts of the Global version of 23 December 2026.",
       "more": [
         "Club Wish: ask for fragments of one card a day (N 5, R 5, SR 3, SSR 3). So one SSR takes 40 days with it alone.",
-        "Bonus Training Store: 3 SSR fragment packs for 360 stickers (5 times a round). Daily Specials: 2 fragments for 40,000 gold.",
+        "Challenge Store: SSR fragments of Daichi, Tanaka, Aone, Iwaizumi and Lev, 4 for 300 Challenge Tokens, each card 2 times a week. So one copy takes 15 weeks and 9,000 tokens. Bonus Training Store: 3 SSR fragment packs for 360 stickers (5 times a round). Daily Specials: 2 fragments for 40,000 gold.",
         "Fragments of a cheer are for its stars, not for cards."
       ],
-      "keys": "fragment fragments shard shards piece pieces card need fragmente splitter",
-      "weak": "card need piece pieces",
+      "keys": "fragment fragments shard shards piece pieces card need fragmente splitter farm farming farmen",
+      "weak": "card need piece pieces farm farming farmen",
       "phrases": [
         "fragments do i need",
         "card fragments",
@@ -2654,14 +3587,21 @@
         "player fragments",
         "what are fragments",
         "fragmente brauche ich",
-        "shards do i need"
+        "shards do i need",
+        "fragment farming",
+        "farm fragments",
+        "fragmente farmen",
+        "ssr shards",
+        "ssr splitter"
       ],
       "ask": [
         "how many fragments do I need for an SSR",
         "how many fragments for a card",
         "what are fragments for",
         "where do I get SSR fragments",
-        "Wie viele Fragmente brauche ich für eine SSR?"
+        "Wie viele Fragmente brauche ich für eine SSR?",
+        "fragment farming",
+        "where to farm fragments"
       ],
       "must": "120"
     },
@@ -2717,6 +3657,29 @@
         "Warum ist Skill 3 gesperrt?"
       ],
       "must": "skill 3"
+    },
+    {
+      "id": "kageyama-r4-korai-ultimate",
+      "date": "2026-12-24",
+      "title": "Does Resonance IV of Kageyama (UR) also raise the Strength of the Ultimate of Korai (Winter Sports)?",
+      "answer": "Not in the simulator: there Kageyama's R4 (+6 % Strength per 500 of his Set stat, up to 90 %) only counts for real Quick spikes and setter dumps, not for Korai's Ultimate SCORING MACHINE. In recorded matches Korai's Ultimate got the bonus 3 of 3 times with a Block lineup, but 0 of 4 times with a Quick lineup.",
+      "sure": "strong",
+      "prompt": false,
+      "proof": "7 Ultimates of Korai in recorded matches with Kageyama (R4 or higher) on the court, simulator 4.63.325.",
+      "more": [
+        "The text of SCORING MACHINE says it is also treated as a Quick Spike skill when the lineup specialty is Block or Quick ATK. For this bonus the matches only show it with a Block lineup.",
+        "Real Quick skills got the bonus every time (28 of 28), no matter who set the ball.",
+        "Korai's own R4 (+40 % Strength and Spirit per Ultimate) is a different effect and works in both."
+      ],
+      "keys": "kageyama ur tobio r4 resonance 4 resonance iv strength korai hoshiumi winter sports ultimate scoring machine quick spike quick attack lineup block no effect not working simulator pairing stärke wirkt nicht",
+      "ask": [
+        "For quick teams Korai winter sports ultimate counts as a quick attack, but with Kageyama UR in the simulator his resonance 4 has no effect on Korai's strength",
+        "does kageyama r4 give korai ws strength on his ult?",
+        "Kageyama UR R4 and Korai Winter Sports: does the 90 % strength work?",
+        "Wirkt Kageyamas R4 auch auf das Ultimate von Korai Winter Sports?"
+      ],
+      "must": "kageyama[\\s\\S]*block|block[\\s\\S]*kageyama",
+      "never": "R4 (?:does|really) works? (?:on|for) korai"
     }
   ]
 }

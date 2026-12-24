@@ -2,14 +2,14 @@
 // Braucht playwright. Öffnet das Wiki in der Hülle wie ein Handy beim ersten Besuch (leerer Cache, Englisch) und zählt am eigenen
 // Server mit, was die Seite holt, bevor jemand sie berührt. Rot wird der Test, wenn die Startseite wieder schwer wird:
 // Video-Abspieler, Rechenkern, volle Spieldaten oder eingebaute Werkzeuge vor der ersten Berührung, oder mehr KB als GRENZE.
-// Dazu: Mit dem kleinen Auszug der Spieldaten sieht die Startseite genauso aus wie mit den vollen, Bilder halten sie nicht auf und laden
-// erst in der Nähe des Fensters, das Video holt den Abspieler erst beim Start, andere Unterseiten holen ihre Dateien nach (Lade-Zustand,
+// Dazu: Mit dem kleinen Auszug der Spieldaten sieht die Startseite genauso aus wie mit den vollen, auch in den Reihen, die erst beim Antippen
+// aufgehen, Bilder halten sie nicht auf und laden erst in der Nähe des Fensters, das Video holt den Abspieler erst beim Start, andere Unterseiten holen ihre Dateien nach (Lade-Zustand,
 // Ausfall, schneller Wechsel), der Team Builder den Motor erst für die Wertung (Lade-Zustand, Ausfall, richtige Zahlen), und die
 // abgeleiteten Dateien (tools/wiki/leicht.cjs) passen zu ihren Quellen.
 const { chromium } = require('playwright'), http = require('http'), fs = require('fs'), path = require('path'), zlib = require('zlib'), vm = require('vm');
 const ROOT = path.resolve(process.argv[2] || path.join(__dirname, '..', '..'));
-const GRENZE = 440;   // KB ohne Bilder, gepackt wie bei Cloudflare (brotli). Stand 24.12.2026: 431 KB. Das Fenster „Stimmt nicht?“ (12 KB) lädt erst beim Antippen
-const NIE = [/\/hub\/(account|android-sync)\.js/, /\/hls\.light\.min\.js/, /\.m3u8$/, /\/wiki\/vid\/.*\.(ts|mp4|m4s)$/, /\/com\/lib\.js/, /\/discord\/videos\.json/,
+const GRENZE = 440;   // KB ohne Bilder, gepackt wie bei Cloudflare (brotli). Stand 24.12.2026: 427 KB. Das Fenster „Stimmt nicht?“ (12 KB) lädt erst beim Antippen, die Kurzhilfe (19 KB) mit der ersten Berührung
+const NIE = [/\/hub\/(account|android-sync)\.js/, /\/guide\/guide\.js/, /\/hls\.light\.min\.js/, /\.m3u8$/, /\/wiki\/vid\/.*\.(ts|mp4|m4s)$/, /\/com\/lib\.js/, /\/discord\/videos\.json/,
   /\/wiki\/lib\/(hfh-data|events|tr-game|engine|exercising|rechner|banner|diaev|packs|packs-data|pullplan|matchguess|herkunft|herkunft-checks|herkunft-texte|formel|subs|simacc|vidmeta|vidcom)\.js/];
 const BILD = /\.(webp|jpe?g|png|svg|ico|gif)$/i;
 const TYP = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css', '.json': 'application/json', '.png': 'image/png', '.jpg': 'image/jpeg', '.webp': 'image/webp', '.svg': 'image/svg+xml', '.woff2': 'font/woff2', '.ico': 'image/x-icon' };
@@ -56,31 +56,35 @@ const laden = (...dateien) => { const c = { console, URL, URLSearchParams }; c.w
     await p.goto(BASE + adresse); p.wiki = async () => { for (let i = 0; i < 100; i++) { const f = p.frames().find((x) => /\/wiki\//.test(x.url())); if (f) return f; await warte(50); } throw new Error('kein Wiki-Rahmen'); };
     p.zu = () => c.close(); return p;
   };
+  // Alle Reihen der Startseite aufklappen (per Skript: das zählt nicht als erste Berührung)
+  const reihen = (f) => f.evaluate(() => { const zu = [...document.querySelectorAll('#tab-wiki [data-reihe][aria-expanded=false]')]; zu.forEach((x) => x.click()); return zu.length; });
 
   // ---------- Startseite vor der ersten Berührung
   console.log('Startseite');
   let p = await auf('/#wiki/home'), w = await p.wiki();
-  await w.locator('.wk-hero').waitFor({ timeout: 30000 }); await p.waitForFunction(() => !document.getElementById('load').classList.contains('on'), null, { timeout: 30000 }); await warte(2500);
+  await w.locator('.sta-gross').waitFor({ timeout: 30000 }); await p.waitForFunction(() => !document.getElementById('load').classList.contains('on'), null, { timeout: 30000 }); await warte(2500);
   const da = [...new Map(holte.map((x) => [x[0], x])).values()];   // jede Datei einmal, wie mit Browser-Cache
   const kb = Math.round(da.filter(([u]) => !BILD.test(u)).reduce((a, [, n]) => a + n, 0) / 1024);
   const zuviel = da.map(([u]) => u).filter((u) => NIE.some((re) => re.test(u)));
   pruef(!zuviel.length, 'nichts Schweres vor der ersten Berührung', zuviel.join(', '));
   pruef(kb <= GRENZE, `${kb} KB ohne Bilder (Grenze ${GRENZE})`, da.filter(([u, n]) => !BILD.test(u) && n > 12000).sort((x, y) => y[1] - x[1]).map(([u, n]) => Math.round(n / 1024) + ' ' + u).join(', '));
-  pruef(await w.locator('.wk-tile').count() >= 7 && await w.locator('.wk-cat').count() === 8 && await w.locator('.wk-feat .skh').count() >= 1, 'Startseite ist vollständig');
+  pruef(await w.locator('.sta-bk').count() === 3 && await w.locator('.sta-fragen a').count() === 8 && await w.locator('.sta-jetzt .sta-z').count() >= 2, 'Startseite ist vollständig');
+  // Aufgeklappt wird es wieder eine lange Seite
+  pruef(await reihen(w) === 7 && await w.locator('.wk-cat').count() === 8 && await w.locator('.wk-feat .skh').count() >= 1 && await w.locator('.ev-vid video').count() >= 1, 'alle sieben Reihen gehen auf'); await warte(1200);
   // Bilder: was unter dem Fenster steht, lädt erst beim Blättern. Hintergründe und Vorschaubilder ab 500 px vorher (bilderSpaeter in wiki.js),
   // <img> holt der Browser selbst schon früher: 1250 px bei gutem Netz, 3000 px, solange er das Netz nicht kennt (wie hier)
   const bilder = () => w.evaluate(() => [...document.querySelectorAll('#tab-wiki *')].filter((x) => x.offsetParent).map((x) => { const bg = /url\("?([^")]+)/.exec(getComputedStyle(x).backgroundImage), u = x.tagName === 'IMG' ? (x.complete && x.naturalWidth ? x.currentSrc : '') : x.poster || (bg && bg[1]) || '';
     return u && !u.startsWith('data:') ? [Math.round(x.getBoundingClientRect().top - innerHeight) - (x.tagName === 'IMG' ? 3100 : 600), new URL(u, location.href).pathname] : null; }).filter(Boolean));
   const alle = await bilder(), nahe = new Set(alle.filter(([y]) => y <= 0).map(([, u]) => u)), fern = [...new Set(alle.filter(([y, u]) => y > 0 && !nahe.has(u)).map(([, u]) => u))];
   pruef(nahe.size > 5 && !fern.length, `Bilder weit unter dem Fenster warten (${nahe.size} geladen)`, fern.join(', '));
-  pruef(holte.findIndex(([u]) => u === '/guide/guide.js') > holte.findIndex(([u]) => u === '/wiki/lib/wiki.js'), 'die Kurzhilfe (auf der Startseite gibt es keine) wartet, bis das Wiki da ist');
+  pruef(!holte.some(([u]) => NIE.some((re) => re.test(u))), 'auch das Aufklappen holt nichts Schweres', [...new Set(holte.map(([u]) => u).filter((u) => NIE.some((re) => re.test(u))))].join(', '));
   // Auszug der Spieldaten (hfh-kern.js, auf Deutsch dazu tr-kern-de.js) gegen die vollen Daten: heute und in den nächsten Wochen dieselbe Seite, ohne
   // dass ein Feld oder Text fehlt, und dieselben Fenster hinter den Events. Rot? KERN oder events() in tools/wiki/leicht.cjs ergänzen
-  const seite = (f, neu) => f.evaluate((neu) => { if (neu) HFHW.route(); const r = document.querySelector('#tab-wiki').cloneNode(true); r.querySelectorAll('.vidCh').forEach((x) => x.remove()); r.querySelectorAll('[data-cd]').forEach((x) => { x.textContent = ''; }); return r.innerHTML; }, neu)
+  const seite = (f, neu) => f.evaluate((neu) => { if (neu) HFHW.route(); const r = document.querySelector('#tab-wiki').cloneNode(true); r.querySelectorAll('.vidCh').forEach((x) => x.remove()); r.querySelectorAll('[data-ck]').forEach((x) => { x.textContent = ''; }); return r.innerHTML; }, neu)
     .then((h) => h.replace(/ poster="[^"]*"/g, '').replace(/background-image: ?url\([^)]*\);?/g, '').replace(/ style=""/g, ''));   // Bilder und Kapitel kommen erst beim Blättern dazu, die Uhren laufen weiter
   const T = [0, 2, 5, 9, 14, 21, 30], jetzt = Date.now(), sprach = (l) => { localStorage.setItem('hfh:lang', l === 'de' ? 'de' : 'en'); localStorage.setItem('hfhtools:lang', l); };
   for (const lang of ['en', 'de']) {
-    const c = await b.newContext({ viewport: { width: 390, height: 844 }, serviceWorkers: 'block' }), f = await c.newPage(); await c.addInitScript(sprach, lang); await f.goto(BASE + '/wiki/'); await f.locator('.wk-hero').waitFor({ timeout: 30000 });
+    const c = await b.newContext({ viewport: { width: 390, height: 844 }, serviceWorkers: 'block' }), f = await c.newPage(); await c.addInitScript(sprach, lang); await f.goto(BASE + '/wiki/'); await f.locator('.sta-gross').waitFor({ timeout: 30000 }); await reihen(f);   // was offen ist, baut route() mit auf
     const tage = async () => { const o = []; for (const t of T) { await c.clock.setFixedTime(new Date(jetzt + t * 864e5)); o.push(await seite(f, true)); }
       await c.clock.setFixedTime(new Date(jetzt)); o.push(await f.evaluate(() => { HFHW.route(); return [...document.querySelectorAll('#tab-wiki [data-hev]')].map((x) => { x.click(); return document.querySelector('.ev-modal').innerHTML; }).join('\n'); })); return o; };
     const klein = await tage(), fehlt = await f.evaluate(() => HFH_KERN.fehlt), kern = await f.evaluate(() => !HFHB._.D.characters[0].hasOwnProperty('lv80') && (S.lang === 'en' || HFH_GTR === HFH_GTR_KERN));
@@ -93,41 +97,48 @@ const laden = (...dateien) => { const c = { console, URL, URLSearchParams }; c.w
   for (let i = 0; i < 100 && !holte.some(([u]) => /f\.m3u8$/.test(u) && holte.some(([y]) => /hls\.light/.test(y))); i++) await warte(50);
   pruef(holte.some(([u]) => /\/hls\.light\.min\.js$/.test(u)) && holte.some(([u]) => /\.m3u8$/.test(u)), 'Video-Abspieler lädt beim Start eines Videos', JSON.stringify(holte.map((x) => x[0])));
   // ganz nach unten: jetzt sind alle Bilder da, auch in den aufgeklappten Kästen
-  await w.evaluate(async () => { document.querySelectorAll('#tab-wiki .wk-clipb').forEach((x) => x.click()); document.querySelectorAll('#tab-wiki details:not([open])').forEach((x) => { x.open = true; });
+  await w.evaluate(async () => { document.querySelectorAll('#tab-wiki details:not([open])').forEach((x) => { x.open = true; });
     for (let y = 0; y < document.scrollingElement.scrollHeight; y += 500) { document.scrollingElement.scrollTo(0, y); await new Promise((ok) => setTimeout(ok, 60)); } });
   await warte(700);
   const leer = await w.evaluate(() => [...document.querySelectorAll('#tab-wiki img, #tab-wiki video, #tab-wiki .hev-pic')].filter((x) => x.offsetParent && !(x.tagName === 'IMG' ? x.complete && x.naturalWidth : x.tagName === 'VIDEO' ? x.poster : /url\(/.test(x.style.backgroundImage))).map((x) => x.outerHTML.slice(0, 120)));
   pruef(!leer.length, 'beim Blättern kommen alle Bilder', leer.slice(0, 3).join(' '));
-  pruef(holte.some(([u]) => u === '/wiki/lib/hfh-data.js') && await w.evaluate(() => !HFHLade.fertig('players')), 'erste Berührung holt die vollen Spieldaten vorab');
+  pruef(holte.some(([u]) => u === '/wiki/lib/hfh-data.js') && holte.some(([u]) => u === '/guide/guide.js') && await w.evaluate(() => !HFHLade.fertig('players')), 'erste Berührung holt die vollen Spieldaten und die Kurzhilfe vorab');
   pruef(!p.fehler.length, 'keine Skriptfehler', p.fehler.join(' | ')); await p.zu();
   // Was erst beim Blättern dazukommt (Kapitel und Kommentare unter dem Video, Bilder), schiebt nichts weg: ihr Platz ist von Anfang an frei
-  bremse = (u) => (/\/(videos\.json|com\/lib\.js)$/.test(u) ? 700 : 0); p = await auf('/#wiki/home'); w = await p.wiki(); await w.locator('.wk-hero').waitFor({ timeout: 30000 }); await p.waitForFunction(() => !document.getElementById('load').classList.contains('on'), null, { timeout: 30000 }); await warte(500);
+  bremse = (u) => (/\/(videos\.json|com\/lib\.js)$/.test(u) ? 700 : 0); p = await auf('/#wiki/home'); w = await p.wiki(); await w.locator('.sta-gross').waitFor({ timeout: 30000 }); await p.waitForFunction(() => !document.getElementById('load').classList.contains('on'), null, { timeout: 30000 }); await warte(500);
+  await reihen(w); await warte(500);
   const ruck = await w.evaluate(async () => { let s = 0; new PerformanceObserver((l) => { for (const e of l.getEntries()) if (!e.hadRecentInput) s += e.value; }).observe({ type: 'layout-shift' }); const r = document.scrollingElement, warte = (ms) => new Promise((ok) => setTimeout(ok, ms)), ch = document.querySelector('#tab-wiki .ev-vid .vidCh'), leer = !ch.childNodes.length;
     r.scrollTo(0, ch.getBoundingClientRect().top + r.scrollTop - innerHeight / 2); await warte(1800); const voll = ch.childNodes.length > 0 && !!ch.nextElementSibling; for (let y = r.scrollTop; y < r.scrollHeight; y += 400) { r.scrollTo(0, y); await warte(80); } await warte(500); return { s, leer, voll }; });
   pruef(ruck.leer && ruck.voll && ruck.s < 0.002, 'beim Blättern rückt nichts', JSON.stringify(ruck)); await p.zu(); bremse = null;
   // Bilder hängen im Netz: die Seite steht trotzdem (der Hub zeigt das Wiki erst, wenn sein Rahmen fertig geladen ist)
   let los = 0; bremse = (u) => (/\/wiki\/(img|vid)\//.test(u) ? Math.max(0, los - Date.now()) : 0); los = Date.now() + 9000;
   p = await auf('/#wiki/home'); w = await p.wiki(); await p.waitForFunction(() => !document.getElementById('load').classList.contains('on'), null, { timeout: 30000 });
-  pruef(Date.now() < los && await w.locator('.wk-hero').isVisible(), 'Bilder halten die Startseite nicht auf'); los = 0; await p.zu(); bremse = null;
+  pruef(Date.now() < los && await w.locator('.sta-gross').isVisible(), 'Bilder halten die Startseite nicht auf'); los = 0; await p.zu(); bremse = null;
 
   // Die Startseite will ein Feld, das der Auszug nicht hat: dann kommen die vollen Daten von selbst, und nichts fehlt
   dazu = (u) => (u === '/wiki/lib/hfh-kern.js' ? '(function(){var c=HFH_RAW.characters,P=Object.getPrototypeOf(c[0]);c.forEach(function(x){delete x.name});Object.defineProperty(P,"name",{get:function(){HFH_KERN.fehlt=HFH_KERN.fehlt||"characters.name";return""}})})();' : '');
   p = await auf('/#wiki/home'); w = await p.wiki(); await w.waitForFunction(() => window.HFHB && Object.hasOwn(HFHB._.D.characters[0], 'lv80'), null, { timeout: 30000 }); await warte(300);
-  pruef(await seite(w) === await seite(w, true) && !p.fehler.length, 'fehlt doch ein Feld, holt sie die vollen Daten nach', p.fehler.join(' | ')); await p.zu(); dazu = null;
+  pruef(await seite(w) === await seite(w, true) && !p.fehler.length, 'fehlt doch ein Feld, holt sie die vollen Daten nach', p.fehler.join(' | ')); await p.zu();
+  // Fehlt es erst in einer Reihe, kommen sie beim Aufklappen: die Namen der Fähigkeiten stehen nur beim „Spieler des Tages“
+  dazu = (u) => (u === '/wiki/lib/hfh-kern.js' ? '(function(){var P;HFH_RAW.characters.forEach(function(c){if(!Object.hasOwn(c,"skills"))return;for(var k in c.skills){P=Object.getPrototypeOf(c.skills[k]);delete c.skills[k].name}});Object.defineProperty(P,"name",{get:function(){HFH_KERN.fehlt=HFH_KERN.fehlt||"skill.name";return""}})})();' : '');
+  p = await auf('/#wiki/home'); w = await p.wiki(); await w.locator('.sta-gross').waitFor({ timeout: 30000 }); await warte(800); const zuFrueh = await w.evaluate(() => Object.hasOwn(HFHB._.D.characters[0], 'lv80'));
+  await reihen(w); const spaeter = await w.waitForFunction(() => Object.hasOwn(HFHB._.D.characters[0], 'lv80') && document.querySelector('#sta-wiki .skh b').textContent, null, { timeout: 15000 }).then(() => true, () => false); await warte(300);
+  pruef(!zuFrueh && spaeter && await seite(w) === await seite(w, true) && !p.fehler.length, 'fehlt es erst in einer Reihe, kommen sie beim Aufklappen', [zuFrueh, spaeter, ...p.fehler].join(' | ')); await p.zu(); dazu = null;
 
   // ---------- Andere Sprachen: am Anfang nur der Auszug der Spieltexte, beim Umschalten und auf anderen Seiten die ganzen
   console.log('Sprachen');
-  const TR = laden('tr-game.js').HFH_GTR, held = '#tab-wiki .wk-feat .skh b', zeigt = (soll) => w.waitForFunction(([s, x]) => document.querySelector(s).textContent === x, [held, soll], { timeout: 15000 }).then(() => true, () => false);
+  const TR = laden('tr-game.js').HFH_GTR, held = '#tab-wiki .sta-jetzt .sta-t b', zeigt = (soll) => w.waitForFunction(([s, x]) => document.querySelector(s).textContent === x, [held, soll], { timeout: 15000 }).then(() => true, () => false);
   const kam = (d) => holte.some(([u]) => u === '/wiki/lib/' + d + '.js'), um = (l) => w.evaluate((l) => document.querySelector('#ldList [data-lang="' + l + '"]').click(), l);
-  // Der Spieler des Tages wechselt, und nicht jeder Skill ist in jede Sprache übersetzt (dann steht dort Englisch): den nächsten Tag nehmen, an dem es geht
-  let en; for (uhr = Date.now(); ; uhr += 864e5) { p = await auf('/#wiki/home'); w = await p.wiki(); await w.locator('.wk-hero').waitFor({ timeout: 30000 }); en = await w.locator(held).first().textContent(); if (TR[en] && TR[en].de && TR[en].fr) break; await p.zu(); }
-  const heisst = (l) => TR[en][l]; await um('de');
+  // Die erste Karte in „Jetzt im Spiel“, „Hanamaki (Blazing Beach)“: ihr Zusatz ist Spieltext. Er wechselt mit den Bannern: den nächsten Tag nehmen, an dem es geht
+  let en, wer; for (uhr = Date.now(); ; uhr += 864e5) { p = await auf('/#wiki/home'); w = await p.wiki(); await w.locator('.sta-gross').waitFor({ timeout: 30000 }); en = await w.locator(held).first().textContent();
+    const [, ruf, zusatz] = /^(.*) \((.*)\)$/.exec(en) || []; wer = ruf && roh.characters.find((c) => c.name.endsWith(` (${zusatz})`) && c.name.split(' ').includes(ruf.toUpperCase())); if (wer && TR[wer.name] && TR[wer.name].de && TR[wer.name].fr) break; await p.zu(); }
+  const heisst = (l) => en.split(' (')[0] + ' (' + TR[wer.name][l].split(' (')[1]; await um('de');
   pruef(await zeigt(heisst('de')) && heisst('de') !== en && kam('tr-game') && !p.fehler.length, `Umschalten auf Deutsch holt die Spieltexte nach („${en}“ → „${heisst('de')}“)`, p.fehler.join(' | ')); await p.zu();
-  p = await auf('/#wiki/home', true, 'de'); w = await p.wiki(); await w.locator('.wk-hero').waitFor({ timeout: 30000 }); await warte(1500);
+  p = await auf('/#wiki/home', true, 'de'); w = await p.wiki(); await w.locator('.sta-gross').waitFor({ timeout: 30000 }); await warte(1500);
   pruef(await zeigt(heisst('de')) && kam('tr-kern-de') && !kam('tr-game') && !kam('hfh-data'), 'deutsche Startseite kommt mit dem Auszug der Spieltexte aus'); await um('fr');
   pruef(await zeigt(heisst('fr')) && kam('tr-game'), 'von dort auf Französisch: ganze Spieltexte'); await um('de'); await zeigt(heisst('de')); await p.evaluate(() => { location.hash = '#wiki/player-5104'; }); await w.locator('h1.wk-h1').waitFor({ timeout: 15000 });
   const n5104 = roh.characters.find((c) => c.id === 5104).name.split(/ \(|\)/); pruef((await w.locator('h1.wk-h1').textContent()).includes(TR[n5104[1]].de) && !p.fehler.length, `Spielerseite auf Deutsch („${TR[n5104[1]].de}“)`, await w.locator('h1.wk-h1').textContent() + ' ' + p.fehler.join(' | ')); await p.zu();
-  dazu = (u) => (u === '/wiki/lib/tr-kern-de.js' ? 'delete HFH_GTR[' + JSON.stringify(en) + '];' : '');
+  dazu = (u) => (u === '/wiki/lib/tr-kern-de.js' ? 'delete HFH_GTR[' + JSON.stringify(wer.name) + '];' : '');
   p = await auf('/#wiki/home', true, 'de'); w = await p.wiki(); pruef(await w.locator(held).first().waitFor({ timeout: 30000 }).then(() => zeigt(heisst('de'))) && kam('tr-game') && !p.fehler.length, 'fehlt doch ein Text, holt sie die ganzen nach', p.fehler.join(' | ')); await p.zu(); dazu = null;
 
   // Kommen die Spieltexte beim ersten Versuch nicht an, steht am Ende trotzdem alles auf Deutsch da: der nächste Versuch zählt, auch wenn das Wiki schon läuft
@@ -145,7 +156,7 @@ const laden = (...dateien) => { const c = { console, URL, URLSearchParams }; c.w
   const sieht = (sel) => w.locator(sel).first().isVisible();
   const offen = () => p.waitForFunction(() => !document.getElementById('load').classList.contains('on'), null, { timeout: 30000 });
   p = await auf('/legal/'); const eins = await p.evaluate(() => history.length); await p.zu();
-  p = await auf('/#wiki/home'); w = await p.wiki(); await w.locator('.wk-hero').waitFor({ timeout: 30000 }); await offen(); await warte(400);
+  p = await auf('/#wiki/home'); w = await p.wiki(); await w.locator('.sta-gross').waitFor({ timeout: 30000 }); await offen(); await warte(400);
   pruef(await p.evaluate(() => history.length) === eins, 'Startseite legt keinen zweiten Eintrag im Verlauf an (Zurück-Taste)');
   bremsen({ 'hfh-data.js': 1500 }); await hin('players'); await warte(350);
   pruef(await sieht('#tab-players > .lade') && !(await sieht('#tab-players .pcard3')), 'Spielerliste bei langsamem Netz: sofort „Loading …“'); await w.locator('#tab-players .pcard3').first().waitFor({ timeout: 15000 }); await warte(800);
@@ -176,22 +187,23 @@ const laden = (...dateien) => { const c = { console, URL, URLSearchParams }; c.w
     pruef(da === film && /^#wiki\/(cc|peak)-videos$/.test(adr) && !kam('hfh-kern') && !p.fehler.length, `Video-Link${h ? ' aus dem Hub heraus' : ''} öffnet genau dieses Video`, [da, 'statt', film, adr, kam('hfh-kern'), ...p.fehler].join(' ')); await p.zu(); }
   // Spielerseite direkt: ihre Dateien kommen gleich mit, die Startseite wird dafür nicht erst aufgebaut
   p = await auf('/#wiki/player-5104'); w = await p.wiki(); await w.locator('h1.wk-h1').waitFor({ timeout: 30000 }); await offen(); await warte(300);
-  pruef(await w.locator('#tab-article .src-tbl').count() === 1 && !(await w.locator('#tab-wiki .wk-hero').count()), 'Spielerseite direkt: vollständig, ohne Umweg über die Startseite');
+  pruef(await w.locator('#tab-article .src-tbl').count() === 1 && !(await w.locator('#tab-wiki .sta-gross').count()), 'Spielerseite direkt: vollständig, ohne Umweg über die Startseite');
   pruef(!holte.some(([u]) => /\/(hfh-kern|exercising|rechner|hls\.light\.min|engine)\.js$/.test(u)) && !p.fehler.length, 'ohne fremde Werkzeuge und Skriptfehler', p.fehler.join(' | '));
-  await p.evaluate(() => { location.hash = '#wiki/home'; }); await w.locator('.wk-hero').waitFor({ timeout: 15000 }); pruef(await sieht('.wk-hero'), 'von dort zur Startseite'); await p.zu();
+  await p.evaluate(() => { location.hash = '#wiki/home'; }); await w.locator('.sta-gross').waitFor({ timeout: 15000 }); pruef(await sieht('.sta-gross'), 'von dort zur Startseite'); await p.zu();
   // Genauso direkt mit einer Kurzadresse und aus dem Hub heraus, wenn das Wiki noch gar nicht offen war
   p = await auf('/#team-builder'); w = await p.wiki(); await w.locator('.court2').waitFor({ timeout: 30000 }); await offen(); const kurz = kam('hfh-kern'); await p.zu();
   p = await auf('/#more'); await p.locator('#area.on').waitFor({ timeout: 30000 }); await p.evaluate(() => { location.hash = '#wiki/players'; }); w = await p.wiki(); await w.locator('#tab-players .pcard3').first().waitFor({ timeout: 30000 }); await offen(); await warte(300);
   pruef(!kurz && !kam('hfh-kern') && await p.evaluate(() => location.hash) === '#wiki/players' && !p.fehler.length, 'Kurzadresse und Wechsel aus dem Hub: auch ohne Umweg über die Startseite', [kurz, kam('hfh-kern'), await p.evaluate(() => location.hash), ...p.fehler].join(' | ')); await p.zu();
-  // Suche: findet auch, was sonst erst mit anderen Seiten lädt
-  p = await auf('/#wiki/home'); w = await p.wiki(); await w.locator('.wk-hero').waitFor({ timeout: 30000 }); await offen(); await warte(400);
-  await w.locator('#wikiSearch').fill('puddle'); await w.locator('.ws-it').first().waitFor({ timeout: 15000 }); await w.locator('.ws-it').first().click(); await w.locator('#rows tr').first().waitFor({ timeout: 15000 }); await warte(200);
+  // Suche: findet auch, was sonst erst mit anderen Seiten lädt. Am Handy im Hub über die Lupe oben und die letzte Zeile ihrer Liste
+  p = await auf('/#wiki/home'); w = await p.wiki(); await w.locator('.sta-gross').waitFor({ timeout: 30000 }); await offen(); await warte(400);
+  await p.locator('#searchBtn').click(); await p.keyboard.type('puddle'); await p.locator('.hfhs-wiki').click(); await w.locator('.ws-it').first().waitFor({ timeout: 15000 }); await w.locator('.ws-it').first().click(); await w.locator('#rows tr').first().waitFor({ timeout: 15000 }); await warte(200);
   pruef(await w.locator('#rows tr').count() < 5 && /puddle/i.test(await w.locator('#rows').innerText()), 'Suche findet eine Exercising-Frage und öffnet sie', await w.locator('#rows').innerText());
   pruef(!p.fehler.length, 'keine Skriptfehler', p.fehler.join(' | ')); await p.zu();
   // Kommen die vollen Daten, während jemand mit den Pfeiltasten schon etwas gewählt hat, rutscht die Liste: gewählt bleibt trotzdem dasselbe
-  p = await auf('/#wiki/home', false); w = await p.wiki(); await w.locator('.wk-hero').waitFor({ timeout: 30000 }); await offen(); await warte(400); bremsen({ 'exercising.js': 1500 });
+  p = await auf('/#wiki/home', false); w = await p.wiki(); await w.locator('.sta-gross').waitFor({ timeout: 30000 }); await offen(); await warte(400); bremsen({ 'exercising.js': 1500 });
+  await w.evaluate(() => hfhSuche('spirit')); await w.locator('.ws-it').first().waitFor({ timeout: 15000 });
   const gewaehlt = () => w.locator('.ws-it[aria-selected=true] .ws-t b').textContent(), stelle = () => w.evaluate(() => [...document.querySelectorAll('.ws-it')].findIndex((x) => x.getAttribute('aria-selected') === 'true'));
-  await w.locator('#wikiSearch').fill('spirit'); for (let i = 0; i < 2; i++) await w.locator('#wikiSearch').press('ArrowDown'); const vor = [await gewaehlt(), await stelle()];
+  for (let i = 0; i < 2; i++) await w.locator('#wikiSearch').press('ArrowDown'); const vor = [await gewaehlt(), await stelle()];
   await w.waitForFunction((t) => !document.querySelector('.ws-foot').textContent.includes(t), await w.evaluate(() => KURZ[S.lang].lade[0]), { timeout: 15000 }); const nachher = [await gewaehlt(), await stelle()];
   pruef(nachher[0] === vor[0] && nachher[1] !== vor[1] && !p.fehler.length, `Suche: gewählt bleibt „${vor[0]}“, wenn mehr Treffer dazukommen`, vor + ' / ' + nachher + ' ' + p.fehler.join(' | ')); await p.zu(); bremse = null;
   // Kommentare unter dem großen Video stehen offen, auch wenn der Abspieler beim Start eines anderen Videos noch lädt
@@ -208,7 +220,7 @@ const laden = (...dateien) => { const c = { console, URL, URLSearchParams }; c.w
     const frueh = holte.filter(([u]) => NIE.some((re) => re.test(u))).map(([u]) => u); await p.waitForFunction(() => localStorage.getItem('pwa:wiki'), null, { timeout: 60000 }); await c.setOffline(true); w = p.frames().find((x) => /\/wiki\//.test(x.url()));
     const ohne = []; for (const [h, sel] of [['players', '#tab-players .pcard3'], ['sources', '#tab-sources .src-tbl'], ['formula', '#tab-formula .fx-grid'], ['diamond-calculator', '#incPanel label'], ['exercising-questions', '#rows tr'], ['player-5104', 'h1.wk-h1'], ['release-plan', '.wk-rel tr']]) { await hin(h); await w.locator(sel).first().waitFor({ timeout: 8000 }).catch(() => ohne.push(h)); }
     pruef(!frueh.length && !ohne.length, 'nach dem zweiten Besuch gehen alle Seiten ohne Netz, und das Nachladen beginnt erst in Ruhe', 'zu früh ' + frueh.join(' ') + ' fehlt ' + ohne.join(' '));
-    await hin('home'); await w.locator('.wk-hero').waitFor({ timeout: 8000 }); await w.evaluate(async () => { for (let y = 0; y < document.scrollingElement.scrollHeight; y += 500) { document.scrollingElement.scrollTo(0, y); await new Promise((ok) => setTimeout(ok, 40)); } }); await warte(400);
+    await hin('home'); await w.locator('.sta-gross').waitFor({ timeout: 8000 }); await reihen(w); await w.evaluate(async () => { for (let y = 0; y < document.scrollingElement.scrollHeight; y += 500) { document.scrollingElement.scrollTo(0, y); await new Promise((ok) => setTimeout(ok, 40)); } }); await warte(400);
     const klein = await w.evaluate(() => ['[data-clmeta]', '.ev-vid .vidCh'].map((s) => document.querySelector('#tab-wiki ' + s).textContent)); pruef(/^v\d/.test(klein[0]) && /\d/.test(klein[1]), 'auch was die Startseite erst beim Blättern holt (Fassung des Clients, Kapitel)', klein.join(' | ').slice(0, 200));
     pruef(!p.fehler.length, 'keine Skriptfehler', p.fehler.join(' | ')); await c.close(); }
 
