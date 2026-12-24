@@ -49,13 +49,14 @@ async function browser() {
 
   const eingaben = async () => {
     const { p, m, geladen, zu } = await open("#me/for-you", [["**/me/app.js*", an(`setTimeout(() => { const team = {}; team["Team Sarah"].name = "Sarah"; }, 40); setTimeout(() => { throw new Error("Team von Sarah 4711 gibt es nicht"); }, 80);
-      setTimeout(() => Promise.reject(new RangeError("Invalid count “Sarah” at https://x.example/?k=9 99")), 120); setTimeout(() => { nichtDa(); }, 160);`)]]);
-    await warte(p); await kurz(p, 1300); const f = F(m), z = lies("me/app.js").split("\n").length + 1;
+      setTimeout(() => Promise.reject(new RangeError("Invalid count “Sarah” at https://x.example/?k=9 99")), 120); addEventListener("unhandledrejection", () => setTimeout(() => { nichtDa(); }, 40), { once: true });`)]]);   // der vierte erst nach dem dritten, sonst tauschen sie auf einem vollen Rechner die Plätze
+    const bis = async n => { for (let i = 0; i < 100 && F(m).length < n; i++) await p.waitForTimeout(100); await kurz(p, 600); };
+    await warte(p); await bis(3); const f = F(m), z = lies("me/app.js").split("\n").length + 1;
     ok(f.length === 3, "drei Meldungen, die vierte bleibt weg", f); const [a, e, r] = f;
     ok(a && a.k === "TypeError" && new RegExp(`^me/app\\.js:${z}:\\d+$`).test(a.f) && a.t === "Cannot set properties of undefined (setting )" && a.p === "me/for-you" && a.b === "chrome-m", "Fehler in einer App: Datei, Zeile, Seite, Browser und der feste Text", a);
     ok(e && e.k === "Error" && e.t === "" && e.f, "eigene Texte bleiben auf dem Gerät", e); ok(r && r.k === "RangeError" && r.t === "Invalid count at" && /^me\/app\.js:/.test(r.f), "vergessenes Versprechen: Stelle aus dem Stapel", r);
     ok(!/Sarah|4711|example|99/.test(JSON.stringify(m)), "keine Eingabe, Zahl oder Adresse geht mit");
-    await p.reload(); await warte(p); await kurz(p, 1300); const g = F(m); ok(g.length === 4 && g[3].k === "ReferenceError" && g[3].t === "nichtDa is not defined", "nach dem Neuladen kommt nur, was noch nicht gemeldet ist", g.slice(3)); ok(geladen.filter(x => x === "/hub/fehler.js").length === 2, "hub/fehler.js kam je Laden einmal"); await zu(); };
+    await p.reload(); await warte(p); await bis(4); const g = F(m); ok(g.length === 4 && g[3].k === "ReferenceError" && g[3].t === "nichtDa is not defined", "nach dem Neuladen kommt nur, was noch nicht gemeldet ist", g.slice(3)); ok(geladen.filter(x => x === "/hub/fehler.js").length === 2, "hub/fehler.js kam je Laden einmal"); await zu(); };
   const stumm = async () => {
     const { p, m, geladen, zu } = await open("#me/for-you"); await warte(p); await kurz(p); ok(!F(m).length && !geladen.includes("/hub/fehler.js"), "ohne Fehler lädt nichts zusätzlich und nichts wird gemeldet", F(m));
     await p.evaluate(() => { const los = (o) => dispatchEvent(new ErrorEvent("error", o)); los({ message: "Script error." }); los({ message: "ResizeObserver loop completed with undelivered notifications.", filename: location.href, lineno: 1 });
