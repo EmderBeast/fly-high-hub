@@ -617,7 +617,7 @@
     }
     h += '<div class="lb-filters">';
     if (lbKind === 'cc') {
-      const dt = new Date(Date.now() + (reg === 'jp' ? 4 : -6) * 3600000);
+      const dt = new Date(Date.now() + (reg === 'jp' ? 3 : -6) * 3600000);
       dt.setUTCDate(dt.getUTCDate() - (dt.getUTCDay()+6)%7);
       const current = dt.toISOString().slice(0,10);
       h += '<div class="row"><label>' + T('Zeitraum', 'Period') + ' <select id="lbWeek">' +
