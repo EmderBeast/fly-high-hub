@@ -2,7 +2,28 @@
    Der Motor selbst lädt erst, wenn die Team-Wertung gebraucht wird (motor() in lib/builder.js). */
 (function (root) {
 "use strict";
-const HFH = root.HFH = root.HFH || {}, STATS = ["Serve","Block","Set","Quick","Power","Save","Receive"];
+const HFH = root.HFH = root.HFH || {}, STATS = ["Serve","Block","Set","Quick","Power","Save","Receive"], baseStatsOf = function (t, lv, raw, star) {
+  const out = {};
+  if (!t) { for (const s of STATS) out[s] = 1000; return out; }
+  const w = [20, 40, 60, 70, 80];
+  const map = {Serve: [3, 18], Block: [6, 21], Set: [7, 22], Quick: [4, 19], Power: [5, 20], Save: [9, 24], Receive: [8, 23]};
+  lv = Math.max(1, Math.min(80, Math.round(+lv) || 80));   // Lv. 1 to 80, also without stars (an imported team can hold anything)
+  if (star != null && +star >= 2) {
+    const need = HFH.RANK_CAPS ? HFH.RANK_CAPS.filter(c => lv > c).length : 0;
+    const s = Math.max(0, Math.min(t.length - 1, Math.max(need, Math.round(+star) - 2)));
+    for (const [g, [r, a]] of Object.entries(map)) { const e = t[s][r] + (t[s][a] || 0) * lv; out[g] = raw ? e / 1e4 : Math.floor(e / 1e4); }
+    return out;
+  }
+  for (const [g, [r, a]] of Object.entries(map)) {
+    let e = t[0][r] + (t[0][a] || 0), s = 0;
+    for (let o = 2; o <= lv; o++) {
+      if (w.includes(o) && t[s + 1]) { s += 1; const n = t[s]; e = n[r] + (n[a] || 0) * o; }
+      else e += t[s][a] || 0;
+    }
+    out[g] = raw ? e / 1e4 : Math.floor(e / 1e4);
+  }
+  return out;
+}, BASE_MEMO = new WeakMap(), DEF = {block: true, receive: true, save: true};
 HFH.COACH = {base:{1:29,2:36,3:42},lvAdd:{1:[0,9,17,26,34,42,51,59,68,76,84,93,101,110,118],2:[0,10,20,30,41,51,61,71,81,92,102,112,122,132,143]},basic:(L, r) => { L = Math.max(1, Math.min(15, Math.round(+L) || 15)); r = [1, 2, 3].includes(+r) ? +r : 3;
     return HFH.COACH.base[r] + (r === 3 ? 12 * (L - 1) : HFH.COACH.lvAdd[r][L - 1]); },force:{1:600,2:1000,3:2000},paF:{r:[4,1,[2000,2284,2570,2856,3142,3428,3714,4000]],o:[3,1,[1000,1142,1285,1428,1571,1714,1857,2000]],p:[3,1,[700,800,900,1000]],b:[35,1,[600]],r1:[6,2,[2000,2284,2570,2856,3142,3714,4000,4000]],r2:[20,5,[2000,2284,2570,2856,3142,3428,3714,4000]],r8:[20,5,[2000,2284,2570,2856,3142,3428,3714,4000]],o1:[4,2,[1000,1142,1285,1428,1571,1714,1857,2000]],o2:[15,5,[1000,1142,1285,1428,1571,1714,1857,2000]],o8:[15,5,[1000,1142,1285,1428,1571,1714,1857,2000]]}};
 HFH.COACH_PA = [{id:"r1",t:"r",max:[20,2],txt:"When performing Block, increases DEF Technique by {0}%, lasting for {1} net crossings; when Block result is PERFECT, removes all debuffs from self"},{id:"r2",t:"r",max:[55,4],txt:"When Block result is BAD, increases your side's back row players' Receive power by {0}% of their Receive stat, lasting for {1} net crossings"},{id:"r3",t:"r",max:[11,11],txt:"When performing Set, increases your side's next spiking player's ATK Technique by {0}% and Power/Quick ATK stat by {1}%"},{id:"r4",t:"r",max:[11],txt:"When casting skills, recovers {0} Stamina"},{id:"r5",t:"r",max:[11,11],txt:"When performing Receive, increases your side's next spiking player's ATK Technique by {0}% and Strength by {1}%"},{id:"r6",t:"r",max:[11,4,6],txt:"When performing Receive or Set, increases Basic Stats by {0}%, lasting for {1} net crossings, and increases your Team Morale by {2}"},{id:"r7",t:"r",max:[11,11],txt:"Increases Basic Stats by {0}%; when your side is behind, additionally increases Basic Stats by {1}%"},{id:"r8",t:"r",max:[55,50],txt:"When stamina is above {1} points, increases Spike power by {0}% of Power/Quick ATK stat",low:[1]},{id:"r9",t:"r",max:[11,5,2],txt:"When the ball crosses the net, increases Power/Quick ATK stat by {0}%, up to {1} stacks, lasting {2} rounds"},{id:"r10",t:"r",max:[11,13],txt:"Increases ATK Technique by {0}%; when scoring with Spike or Setter Dump, recovers {1} Stamina"},{id:"o1",t:"o",max:[18,2],txt:"When performing Block, increases DEF Technique by {0}%, lasting for {1} net crossings"},{id:"o2",t:"o",max:[50,2],txt:"When Block result is BAD, increases your side's back row players' Receive power by {0}% of their Receive stat, lasting for {1} net crossings"},{id:"o3",t:"o",max:[10],txt:"When performing Set, increases your side's next spiking player's ATK Technique by {0}%"},{id:"o4",t:"o",max:[10],txt:"When casting Ultimate skills, recovers {0} Stamina"},{id:"o5",t:"o",max:[10],txt:"When performing Receive, increases your side's next spiking player's ATK Technique by {0}%"},{id:"o6",t:"o",max:[10,2],txt:"When performing Receive or Set, increases Basic Stats by {0}%, lasting for {1} net crossings"},{id:"o7",t:"o",max:[10],txt:"When your side is behind, increases Basic Stats by {0}%"},{id:"o8",t:"o",max:[50,90],txt:"When stamina is above {1} points, increases Spike power by {0}% of Power/Quick ATK stat",low:[1]},{id:"o9",t:"o",max:[10,4,1],txt:"When the ball crosses the net, increases Power/Quick ATK stat by {0}%, up to {1} stacks, lasting {2} rounds"},{id:"o10",t:"o",max:[10],txt:"Increases Attack Technique by {0}%"},{id:"pSave",t:"p",max:[6],stat:"Save",txt:"Increases Save stat by {0}%"},{id:"pBlock",t:"p",max:[6],stat:"Block",txt:"Increases Block stat by {0}%"},{id:"pSet",t:"p",max:[6],stat:"Set",txt:"Increases Set stat by {0}%"},{id:"pServe",t:"p",max:[6],stat:"Serve",txt:"Increases Serve stat by {0}%"},{id:"pReceive",t:"p",max:[6],stat:"Receive",txt:"Increases Receive stat by {0}%"},{id:"pPowerQuick",t:"p",max:[6],stat:"PowerQuick",txt:"Increases Power/Quick Attack stat by {0}%"},{id:"bSave",t:"b",max:[35],stat:"Save",txt:"Increases Save stat by {0}"},{id:"bBlock",t:"b",max:[35],stat:"Block",txt:"Increases Block stat by {0}"},{id:"bSet",t:"b",max:[35],stat:"Set",txt:"Increases Set stat by {0}"},{id:"bServe",t:"b",max:[35],stat:"Serve",txt:"Increases Serve stat by {0}"},{id:"bReceive",t:"b",max:[35],stat:"Receive",txt:"Increases Receive stat by {0}"},{id:"bPowerQuick",t:"b",max:[35],stat:"PowerQuick",txt:"Increases Power/Quick Attack stat by {0}"}];
@@ -13,6 +34,7 @@ HFH.MEM_STATS = ["Quick","Power","Set","Block","Receive","Serve","Save"];
 HFH.PA_POS = ["WS","MB","S","OP","Li"];
 HFH.POT_SEC = ["Awareness","Reflex","Strength","Spirit","AtkTech","DefTech"];
 HFH.POT_SETS = ["Status EnH.","Morale Surge","Power Vibe","Power Rise","Precise Serve","Precise Set","Setter Dump","Rapid Quick Attack","Sharp Sense","Awareness EnH.","Precise Block","Block Movement","Assist Receive","Supreme Receive","Forceful Guard"];
+HFH.RANK_CAPS = [20,40,60,70];
 HFH.SKILL_DEF = {S1:3,S2:3,S3:3,S4:5};
 HFH.SKILL_LOW = {S1:2,S2:2,S3:2,S4:3};
 HFH.baseStats = function (id, lv, raw, star) {
