@@ -341,7 +341,7 @@ window.HFH_JPCHG.params = {
     const rest = x.replace(/^(table|Tabelle|laut Tabelle)( [\d\/-]+)*( has no on-court check| ohne Feld-Prüfung| with the values of \w+| mit den Werten von \w+)?[,;]? */, ""); return rest ? `(${rest})` : ""; })
     .replace(/(Japan (?:since|seit)[^:]*):/, (m, x) => ((SRC.basis || {})[r[5]] === "data" ? m : `${x} (${srT().fromData}):`)).replace(/ +([.,;:])/g, "$1");
   const srcFact = (r) => { if (!r || !r[5] || (SRC.auto || []).includes(r[5])) return ""; const full = srcNote(r).split(" Simulator ")[0], o = (SRC.open || []).includes(r[5]);
-    let f = srcPlain(full, r); if (/^Global[: ]/.test(full) && /Japan (since|seit)/.test(full)) f = full.replace(/\((table|Tabelle)[,;] */g, "(").replace(/ \((table|Tabelle)( [\d\/-]+)*\)/g, "").replace(/(Japan (?:since|seit)[^:]*):/, `$1 (${srT().fromData}):`);
+    let f = srcPlain(full, r); if (/^Global[: ]/.test(full) && /Japan (since|seit)/.test(full)) f = full.replace(/\((table|Tabelle)[,;] */g, "(").replace(/ \((table|Tabelle)( [\d\/-]+)*\)/g, "").replace(/(Japan (?:since|seit)[^:]*):/, (m, x) => (["data", "partly"].includes((SRC.basis || {})[r[5]] || "data") ? m : `${x} (${srT().fromData}):`));
     if ((SRC.basis || {})[r[5]] === "gl") f = f.replace(/^Global: /, "");   // steht schon in der Überschrift
     return `<p class="src-fact${o ? " open" : ""}"><b>${esc(o ? srT().open : srcHead(r))}</b> ${esc(f)}${f !== full ? ` <span class="src-i" title="${esc(full)}">ⓘ</span>` : ""}</p>`; };
   // r[6] = [JP, Global] Matches, in denen der Teil wirkte, während die Karte nur auf der Bank saß (Prüfer client/tests/scan.cjs)
