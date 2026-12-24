@@ -457,7 +457,7 @@
       if ((has(z, "line") ? z.line : me.line) !== line()) {   // geschrieben, bevor sich jemand anders angemeldet hat: Davon kommt nichts ins neue Konto
         const out = {}; for (const k of keys) { const v = ls.get(k); out[k] = v === z.own[k] ? z.put[k] : v; } z.done = write(out, []); continue;
       }
-      const mine = pair && me ? names(me) : {}, ids = raw && pair ? names({ ids: {}, log: z.log }) : mine, to = o => renamed(o, ids, raw), gone = o => o[main] === null;
+      const mine = pair && me ? names(me) : {}, ids = raw && pair ? names({ ids: {}, log: z.log }) : mine, to = o => renamed(o, ids, raw), held = raw ? ids : pair && last ? names({ ids: {}, log: last.log }) : {}, was = o => renamed(o, held, true), gone = o => o[main] === null;
       const base = was => { const o = {}; for (const k of keys) o[k] = was[k] === null ? null : digest(kindOf(k), value(was[k])); return o; }, join = (was, a, b, first) => {
         if (gone(a) || gone(b)) { const [x, y] = gone(a) ? [a, b] : [b, a]; return same(y, was) ? x : y; }   // geändert schlägt gelöscht
         const f = fuse(base(was), a, b, first); if (f.other) keep(f.other); if (f.ids) { if (raw) note(f.ids); else rename(me, f.ids); } return f.out;
@@ -466,10 +466,10 @@
       // Was dem anderen fehlt, hat er gelöscht oder noch nicht gekannt. Woraus sein Stand entstanden ist, weiß hub/login.js (WAY). Gemeinsam ist der jüngste
       // von unseren, der darin vorkommt. Weiß es niemand (frühere Fassung, Seite ohne Hülle), sagt es der Inhalt: aware = o enthält, was sich von was zu is geändert hat
       const aware = (o, was, is) => gone(o) || gone(is) ? same(o, is) : same(fuse(base(was), o, is, true).out, o), from = way(z.put), at = way(cur);
-      const knows = (w, z, o, ago) => w.has(seal(z.own)) || !z.past.some(x => w.has(seal(x))) && (ago > 1000 || aware(o, to(z.knew), to(z.own)));
+      const knows = (w, z, o, ago) => w.has(seal(z.own)) || !z.past.some(x => w.has(seal(x))) && (ago > 1000 || aware(o, was(z.knew), was(z.own)));
       const add = (z, put) => {
-        const i = z.past.findIndex(o => from.has(seal(o))); let knew = to(z.past[Math.max(i, 0)]); if (i < 0) for (const o of z.past.slice(1)) { const was = to(o); if (aware(put, was, knew)) break; knew = was; }
-        return join(knew, to(z.own), put, true);
+        const i = z.past.findIndex(o => from.has(seal(o))); let knew = was(z.past[Math.max(i, 0)]); if (i < 0) for (const o of z.past.slice(1)) { const w = was(o); if (aware(put, w, knew)) break; knew = w; }
+        return join(knew, was(z.own), put, true);
       };
       // Hat danach noch jemand geschrieben, ohne unseren Stand zu kennen, fällt es ihm selbst auf, und er holt ihn nach. Sonst kommt nur dazu, was er nicht kennt
       if (raw && (later && !knows(at, z, now, 0) || at.has(seal(z.own)) && at.has(seal(z.put)))) continue;

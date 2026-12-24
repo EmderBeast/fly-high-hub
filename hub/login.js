@@ -140,7 +140,7 @@
     if (other && keys.length > 1 && !whole() && more) return void setTimeout(() => clash(z, more - 1), 100);
     delete sent[keys[0]]; if (other && Date.now() - z.t > 60000) return;
     const w = way(is), L = z.seen.filter(o => !w.has(sum(o))); if (!L.length && put && !(keys.length < 2 && traced(put))) L.push(put);   // bei einzelnen Einträgen weiß way genau, was fehlt
-    for (const put of L) lost.push({ keys, me: half || apps.cc, raw: !half, knew: half ? z.half0 : z.knew, past: z.past, own, put, log: z.log, line: half ? half.line : z.line }); if (L.length && self.mend) self.mend();
+    for (const put of L) lost.push({ keys, me: half || apps.cc, raw: !half, knew: half ? z.half0 : z.knew, past: z.past, own, put, log: z.log, last: half && z.last, line: half ? half.line : z.line }); if (L.length && self.mend) self.mend();
   }
   // Ist zu diesem Eintrag (ohne Angabe: zu irgendeinem) noch etwas offen? sure: Nur, wenn schon feststeht, dass etwas fehlt
   const pending = (k, sure) => !deaf() && (k ? [sent[keysOf(k)[0]]] : Object.values(sent)).some(z => z && (!sure && z.L.length || z.put || z.half) && (!k || Date.now() - z.t < 60000));
@@ -160,11 +160,13 @@
     const known = q => (knows.has(q) ? knows : start).get(q) ?? null, tell = L => { lost.push(L); try { if (self.mend) self.mend(); } catch (e) { setTimeout(() => { throw e; }); } return L.done; };   // ein Fehler hier darf die App nicht aufhalten
     // Ein Wechsel des Spielkontos schreibt beide Einträge mehrmals in einem Zug. Zusammengeführt wird danach, von dem Stand vor dem ersten aus
     const pair = () => {
-      if (writing && writing.me === me) return writing; const z = writing = { me, keys: PAIR, knew: {}, put: view(PAIR), sum: seal(), did: {} }; for (const q of PAIR) z.knew[q] = known(q);
+      if (writing && writing.me === me) return writing; const z = writing = { me, keys: PAIR, knew: {}, put: view(PAIR), sum: seal(), did: {}, last: latest[PAIR[0]] && Object.assign({}, latest[PAIR[0]]) }; for (const q of PAIR) z.knew[q] = known(q);
       Promise.resolve().then(() => { writing = null; written(z); }); return z;
     };
     S.getItem = function (k) {
-      const v = getItem.apply(this, arguments); if (mine(this, k)) { learn(k, v); if (k === PAIR[1]) { me.ids = {}; me.log = get(IDS); } } return v;
+      let v = getItem.apply(this, arguments); if (mine(this, k)) {
+        const s = PAIR.includes(k) && sent[PAIR[0]]; if (s && !whole()) v = (s.half ? shows(s.half, s.half0) : good || { [k]: v })[k];   // ein Eintrag von hier, einer vom anderen Tab: Bis das geklärt ist (clash), sieht sie beim Neuladen, was sie vorher zeigte
+        learn(k, v); if (k === PAIR[1]) { me.ids = {}; me.log = get(IDS); } } return v;
     };
     for (const name of ["setItem", "removeItem"]) { const f = S[name]; S[name] = function (k, v) {
       if (!mine(this, k)) return f.apply(this, arguments); if (me.line !== now()) return renew();
@@ -177,22 +179,22 @@
   }
   function shows(me, was) { const o = {}; for (const k in was) o[k] = me.knows.has(k) ? me.knows.get(k) : was[k]; return o; }
   function written(z) {
-    const { me, keys, knew, put } = z, same = keys.every(k => put[k] === knew[k]), s = sent[keys[0]], gone = me.gone || {};
+    const { me, keys, knew, put, last } = z, same = keys.every(k => put[k] === knew[k]), s = sent[keys[0]], gone = me.gone || {};
     if (keys[0] in gone && get(keys[0]) === null) {   // „Alles zurücksetzen“ im CC-Simulator: Das gilt auch für, was er noch nicht kannte. hub/account.js macht eine Sicherung daraus
       for (const k in gone) if (get(k) !== null) { announce(k, null); set(k, null); me.knows.set(k, null); }
       stamp([], put); lost.push({ gone, line: me.line }); if (self.mend) self.mend(); return;
     }
     if (z.full) { for (const k of keys.concat(keys)) { announce(k, put[k]); set(k, put[k]); me.knows.set(k, knew[k]); } return; }   // Speicher voll: Passte nur einer der beiden hinein, stünde ein Spielkonto im anderen
     if (s && (s.half || !same && z.sum !== null && z.sum !== sum(put))) {
-      const first = !s.half; if (first) { s.half = me; s.half0 = knew; s.saw = {}; } for (const k in z.did) if (!(k in s.saw)) s.saw[k] = put[k]; if (first) rest(s, 4); return;
+      const first = !s.half; if (first) { s.half = me; s.half0 = knew; s.last = last; s.saw = {}; } for (const k in z.did) if (!(k in s.saw)) s.saw[k] = put[k]; if (first) rest(s, 4); return;
     }
-    stamp([], knew); if (!same) { lost.push({ keys, me, knew, own: shows(me, knew), put }); if (self.mend) self.mend(); }
+    stamp([], knew); if (!same) { lost.push({ keys, me, knew, own: shows(me, knew), put, last }); if (self.mend) self.mend(); }
   }
   // Meist fehlte nur noch wenig: Passt der andere Eintrag gleich darauf zur Prüfsumme, ist klar, was dort stand. Sonst weiß es erst clash
   function rest(s, ms) {
     if (!s.half || sent[s.keys[0]] !== s) return; const put = {}; for (const k of s.keys) put[k] = k in s.saw ? s.saw[k] : get(k);
     if (get(SUM) !== sum(put)) return void (ms < 100 && setTimeout(() => rest(s, ms * 2), ms));
-    lost.push({ keys: s.keys, me: s.half, knew: s.half0, own: shows(s.half, s.half0), put }); s.half = null; if (self.mend) self.mend();
+    lost.push({ keys: s.keys, me: s.half, knew: s.half0, own: shows(s.half, s.half0), put, last: s.last }); s.half = null; if (self.mend) self.mend();
   }
   // Mithören muss er, bevor die App ihren Stand liest: sobald ihr Rahmen da ist (dessen leeres Fenster behält sie), und nach jedem Neuladen wieder. In Safari
   // kommt er danach erst hinein, wenn ihr erstes Skript schon lief
