@@ -9,7 +9,7 @@
 'use strict';
 const fs = require('fs'), path = require('path'), vm = require('vm');
 const args = process.argv.slice(2), opt = n => { const i = args.indexOf(n); return i < 0 ? null : args[i + 1]; };
-const ROOT = path.resolve(opt('--root') || path.join(__dirname, '..', '..')), dir = path.join(ROOT, 'peak'), page = fs.readFileSync(path.join(dir, 'index.html'), 'utf8');
+const ROOT = path.resolve(opt('--root') || path.join(__dirname, '..', '..')), dir = path.join(ROOT, 'peak'), page = require('../peak-seite.cjs')(dir);
 const c = {console}; c.window = c; c.self = c; c.globalThis = c; c.navigator = {}; vm.createContext(c);
 const script = mark => { const i = page.indexOf(mark); if (i < 0) throw new Error('peak/index.html: ' + mark + ' nicht gefunden'); return page.slice(page.lastIndexOf('>', i) + 1, page.indexOf('</script>', i)); };
 for (const [m, f] of [['window.HFH = window.HFH || {};', 'peak-bundle.js'], ['/* HFH Peak Challenge – PvP match', 'peak-pvp.js'], ['window.HFH_RAW = ', 'peak-data.js']]) vm.runInContext(script(m), c, {filename: f});

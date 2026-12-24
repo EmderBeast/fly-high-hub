@@ -30,7 +30,7 @@ function loadCC() {
   return {HFH: c.HFH, D: c.HFH.loadData(JSON.parse(m[1].replace(/<\\\//g, '</'))), best, why: w ? JSON.parse(w[1]) : {}};
 }
 function loadPeak() {
-  const dir = path.join(ROOT, 'peak'), page = fs.readFileSync(path.join(dir, 'index.html'), 'utf8'), c = ctx();
+  const dir = path.join(ROOT, 'peak'), page = require('../peak-seite.cjs')(dir), c = ctx();
   const script = mark => { const i = page.indexOf(mark); if (i < 0) throw new Error('peak/index.html: ' + mark + ' nicht gefunden'); return page.slice(page.lastIndexOf('>', i) + 1, page.indexOf('</script>', i)); };
   vm.runInContext(script('window.HFH = window.HFH || {};'), c, {filename: 'peak-bundle.js'});
   // dieselben Zusätze zur Meta wie die Seite, in ihrer Reihenfolge: peak-meta-li.js (N-Libero, wo der Libero egal ist) wartet auf
