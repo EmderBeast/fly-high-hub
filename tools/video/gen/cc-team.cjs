@@ -121,8 +121,9 @@ scenes.push({say: 'How to read the numbers. Every percentage is team score compa
   const insp = rows.filter(r => r.noI != null);
   const who = Object.entries(TEAMS[0].M.roles.insp).sort((a, b) => b[1] - a[1])[0];
   const oikSetsNone = rows.filter(r => !r.sets.some(s => s[0] === 5501)), t0 = TEAMS[0];
+  const topOik = rows.filter(r => r.sets[0] && r.sets[0][0] === 5501);
   const r0 = row(t0, 5501, 'S1', ['skill']), b0 = badge(r0);
-  scenes.push({say: `So the answer is: it depends on the boss. ${oikSetsNone.length ? `Against ${list(oikSetsNone.map(r => r.t.opp))} Oikawa does not set at all. ` : ''}In the other teams Oikawa and Sugawara share the setting. But the boost is real in every team. Oikawa makes the player diagonal to him Inspired, here that is ${nm(+who[0])}. Switch only that state off and the team loses ${list(insp.map(r => `${pc(r.noI)} percent against ${r.t.opp}`))}. ${SAY[stOf(r0)]}`, els: [
+  scenes.push({say: `${setters.includes(5401) || setters.some(id => /sugawara/i.test(nm(id))) ? 'So the answer is: it depends on the boss.' : `Sugawara does not set in any of these four teams, so on ${regName} the question is who else sets. ${topOik.length ? `Oikawa is the top setter only against ${list(topOik.map(r => r.t.opp))}.` : 'Oikawa is never the top setter.'}`} ${oikSetsNone.length ? `Against ${list(oikSetsNone.map(r => r.t.opp))} Oikawa does not set at all. ` : ''}${setters.some(id => /sugawara/i.test(nm(id))) ? 'In the other teams Oikawa and Sugawara share the setting. ' : ''}But the boost is real in every team. Oikawa makes the player diagonal to him Inspired, here that is ${nm(+who[0])}. Switch only that state off and the team loses ${list(insp.map(r => `${pc(r.noI)} percent against ${r.t.opp}`))}. ${SAY[stOf(r0)]}`, els: [
     tag('Oikawa: the diagonal boost', '5501_1'),
     ...insp.map((r, i) => chip(230 + i * 125, `vs ${r.t.opp} without Inspired`, `−${pc(r.noI)} % score`, {color: 'r', cue: `against ${r.t.opp}`, w: 900})),
     chip(750, 'Inspired', `${nm(+who[0])} · diagonal to Oikawa · round start`, {color: 'g', cue: 'here that is'}),
@@ -161,7 +162,7 @@ function player(id, t, label, deep) {
 
   // was er von der Bank gibt
   const bench = rowsOf(t).filter(r => r.card === id && r.kind === 'bench');
-  if (bench.length) scenes.push({say: `${nm(id)} also works from the bench. ${bench.slice(0, 3).map(r => `${r.part[0] === 'R' ? 'Resonance ' + r.part[1] : title(r.title)}${r.loss ? `, worth ${pc(r.loss)} percent` : ''}: ${SAY[stOf(r)].replace(/\.$/, '')}`).join('. ')}.`, els: [
+  if (bench.length) scenes.push({say: `${nm(id)} also works from the bench. ${bench.slice(0, 3).map(r => `${r.part[0] === 'R' ? 'Resonance ' + r.part[1] : title(r.title)}${r.loss ? `, worth ${pc(r.loss)} percent` : ''}. ${SAY[stOf(r)].replace(/\.$/, '')}`).join('. ')}.`, els: [
     tag(`${shown(id)} · from the bench`), ...bench.slice(0, 4).map((r, i) => chip(230 + i * 140, r.part[0] === 'R' ? 'Resonance ' + r.part[1] : title(r.title), `${badge(r)[0]}${r.loss ? `  ·  worth ${pc(r.loss)} %` : ''}`, {color: badge(r)[1], atF: 0.1 + i * 0.25})), card(id)]});
 
   // was er gibt
@@ -250,6 +251,21 @@ for (const t of TEAMS) {
     tag(`${regName} · vs ${t.opp} boss`),
     {kind: 'subs', x: 120, y: 200, tokens: Object.keys(T.slots).map(tok), libero: T.libero ? {id: T.libero.id, name: nm(T.libero.id).toUpperCase()} : null,
       subs: subs.map(s => ({id: s.in, name: nm(s.in).toUpperCase(), pos: posOf(s.out), label: `AFTER RALLY ${s.afterRally}`, cue: `After rally ${s.afterRally}, ${nm(s.in)} comes`})), atF: 0.02}]});
+  // Tipps der Seite zu diesem Team (BEST_WHY intro): Wechsel-Zeitpunkt, Aufschlag-Trick, Libero
+  const tips = ((((W[`b_${reg}_${t.k.toLowerCase()}`] || {}).intro || [])[1]) || []).filter(x => !/^New since/.test(x)).map(x => x.replace(/(, about \d+ M)\. If you do not use the trick.*$/, '$1. The team from before 24 December without the trick is shown on the hub.'));
+  const speak = x => x.replace(/×/g, ' times').replace(/\+/g, 'plus ').replace(/−/g, 'minus ').replace(/±/g, 'plus minus ').replace(/%/g, ' percent').replace(/\(OP\)/g, '').replace(/\bOP\b/g, 'opposite').replace(/\bMB\b/g, 'middle blocker').replace(/ \(([^)]*)\)/g, ', $1,').replace(/,([:.])/g, '$1').replace(/ {2,}/g, ' ');
+  // Die Zeile im Bild ist einzeilig: Stichworte statt des ganzen Tipps
+  const num = x => (x.match(/−\d+ %|\d+ % less/) || [''])[0].replace(/(\d+) % less/, '−$1 %');
+  const brief = x => { let m;
+    if ((m = x.match(/(\d+× \w+) at kick-off gives (\+\d+ %).*makes (\d+ %) less/))) return ['Counter tags', `${m[1]} at kick-off: ${m[2]} · wrong starters −${m[3]}`];
+    if (/first point/i.test(x)) return ['First point', /^Do not give/.test(x) ? `keep it · serve trick would be ${num(x)}` : `give it away (serve trick) · without it ${num(x)}`];
+    if (/^(Do not sub|Set the subs)/.test(x)) return ['Sub timing', x.replace(/^[^:]*: /, '').split('. ')[0].replace(/\.$/, '')];
+    if ((m = x.match(/without (\w+) \(.*?\) it is (\d+ %) less/))) return ['4th sub', `without ${m[1]}: −${m[2]}`];
+    if ((m = x.match(/^Libero (\w+) .*?comes in for the (\w+)\. For the (\w+) .*?: (−\d+ %)/))) return ['Libero', `${m[1]} for the ${m[2]} · for the ${m[3]} ${m[4]}`];
+    if ((m = x.match(/^(\w+) leads the block.*On Auto: (−\d+ %)/))) return ['Block lead', `${m[1]} · on Auto ${m[2]}`];
+    return ['Tip', short(x, 80)]; };
+  for (let i = 0; i < tips.length; i += 3) { const l = tips.slice(i, i + 3);
+    scenes.push({say: l.map(speak).join(' '), els: [tag(`vs ${t.opp} · ${i ? 'more tips' : 'how to play it'}`), ...l.map((x, j) => chip(230 + j * 230, brief(x)[0], brief(x)[1], {w: 1660, color: /first point/i.test(x) ? 'r' : '', atF: 0.02 + j * 0.3}))]}); }
   // Bindungen dieses Teams: was sie bringen, ob getestet, ob sie nach dem Wechsel bleiben
   for (const bd of (t.M.bonds && t.M.bonds.list) || []) {
     const def = (D.bonds || []).find(x => x.id === bd.id) || {}, d = (t.M[`bond:${bd.id}`] || {}).d;

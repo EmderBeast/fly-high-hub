@@ -1,0 +1,5059 @@
+{
+ "id": "cc-team-global-4.63.325",
+ "title": "Best Club Contest teams Global in full detail",
+ "style": "v3",
+ "poster": 8,
+ "scenes": [
+  {
+   "chapter": true,
+   "say": "The best Club Contest teams on Global, one for each boss, in full detail. Who sets, who spikes, who receives, what each player gives the team, what still counts after he is subbed out, what has been tested in the real game, how much every resonance step is worth, the top three memories and the potentials. Simulator version 4 point 63 point 325.",
+   "els": [
+    {
+     "kind": "big",
+     "x": 120,
+     "y": 220,
+     "lines": [
+      "Best teams Global",
+      "in full detail"
+     ],
+     "size": 116,
+     "at": 0.1
+    },
+    {
+     "kind": "tag",
+     "x": 126,
+     "y": 520,
+     "text": "Club Contest · simulator 4.63.325",
+     "at": 0.8
+    },
+    {
+     "kind": "chip",
+     "x": 126,
+     "y": 650,
+     "head": "4 bosses",
+     "text": "Receive · Power · Quick · Block",
+     "color": "k",
+     "cue": "one for each boss"
+    }
+   ]
+  },
+  {
+   "say": "How to read the numbers. Every percentage is team score compared with the team shown on the hub, same matches, same random numbers. Below one percent is noise. And for every important effect you will see one of four stamps. Tested in game means a real match recording proves it. Game differs means the game does something else than the simulator. Seen means it showed up but is not fully checked. Not tested yet means it comes only from the skill text or the game tables.",
+   "els": [
+    {
+     "kind": "tag",
+     "x": 120,
+     "y": 90,
+     "text": "How to read it"
+    },
+    {
+     "kind": "chip",
+     "x": 120,
+     "y": 230,
+     "head": "Numbers",
+     "text": "team score vs the hub team · same matches",
+     "w": 1300,
+     "cue": "Every percentage"
+    },
+    {
+     "kind": "chip",
+     "x": 120,
+     "y": 350,
+     "head": "Noise",
+     "text": "below 1 % = no real difference",
+     "w": 1300,
+     "color": "k",
+     "cue": "Below one percent"
+    },
+    {
+     "kind": "chip",
+     "x": 120,
+     "y": 490,
+     "head": "TESTED IN GAME ✓",
+     "text": "a real match recording proves it",
+     "w": 1300,
+     "color": "g",
+     "cue": "Tested in game"
+    },
+    {
+     "kind": "chip",
+     "x": 120,
+     "y": 610,
+     "head": "GAME DIFFERS FROM SIM",
+     "text": "the game does something else",
+     "w": 1300,
+     "color": "r",
+     "cue": "Game differs"
+    },
+    {
+     "kind": "chip",
+     "x": 120,
+     "y": 730,
+     "head": "PARTLY SEEN IN GAME",
+     "text": "showed up, check not finished",
+     "w": 1300,
+     "cue": "Seen means"
+    },
+    {
+     "kind": "chip",
+     "x": 120,
+     "y": 850,
+     "head": "NOT TESTED YET",
+     "text": "only skill text or game tables",
+     "w": 1300,
+     "color": "k",
+     "cue": "Not tested yet"
+    }
+   ]
+  },
+  {
+   "chapter": true,
+   "say": "First the setter question, because you hear a lot about it: is Sugawara the main setter and Oikawa only there for the diagonal boost? We counted every set in the simulator. Against a Receive boss: Shirabu 45 percent, Kenma 39 percent, Yaku 8 percent and Korai 5 percent. Against a Power boss: Kenma 47 percent, Shirabu 28 percent, Korai 14 percent and Oikawa 8 percent. Against a Quick boss: Kenma 60 percent, Shirabu 29 percent and Oikawa 6 percent. Against a Block boss: Oikawa 37 percent, Shirabu 29 percent, Kenma 16 percent and Korai 13 percent.",
+   "els": [
+    {
+     "kind": "tag",
+     "x": 120,
+     "y": 90,
+     "text": "Who really sets?"
+    },
+    {
+     "kind": "chip",
+     "x": 120,
+     "y": 230,
+     "head": "vs Receive",
+     "text": "Shirabu 45 % · Kenma 39 % · Yaku 8 % · Korai 5 %",
+     "w": 1300,
+     "color": "",
+     "cue": "Against a Receive boss"
+    },
+    {
+     "kind": "chip",
+     "x": 120,
+     "y": 370,
+     "head": "vs Power",
+     "text": "Kenma 47 % · Shirabu 28 % · Korai 14 % · Oikawa 8 %",
+     "w": 1300,
+     "color": "b",
+     "cue": "Against a Power boss"
+    },
+    {
+     "kind": "chip",
+     "x": 120,
+     "y": 510,
+     "head": "vs Quick",
+     "text": "Kenma 60 % · Shirabu 29 % · Oikawa 6 %",
+     "w": 1300,
+     "color": "",
+     "cue": "Against a Quick boss"
+    },
+    {
+     "kind": "chip",
+     "x": 120,
+     "y": 650,
+     "head": "vs Block",
+     "text": "Oikawa 37 % · Shirabu 29 % · Kenma 16 % · Korai 13 %",
+     "w": 1300,
+     "color": "b",
+     "cue": "Against a Block boss"
+    },
+    {
+     "kind": "card",
+     "x": 1470,
+     "y": 190,
+     "id": 5205,
+     "name": "SHIRABU",
+     "sub": "SP · BB",
+     "atF": 0.3,
+     "rot": 3
+    }
+   ]
+  },
+  {
+   "say": "Sugawara does not set in any of these four teams, so on Global the question is who else sets. Oikawa is the top setter only against Block. Against Receive Oikawa does not set at all. But the boost is real in every team. Oikawa makes the player diagonal to him Inspired, here that is Korai. Switch only that state off and the team loses 19.6 percent against Receive, 21.8 percent against Power, 22.4 percent against Quick and 22.1 percent against Block. That is confirmed by a real match recording.",
+   "els": [
+    {
+     "kind": "tag",
+     "x": 190,
+     "y": 90,
+     "text": "Oikawa: the diagonal boost",
+     "icon": "5501_1"
+    },
+    {
+     "kind": "chip",
+     "x": 120,
+     "y": 230,
+     "head": "vs Receive without Inspired",
+     "text": "−19.6 % score",
+     "w": 900,
+     "color": "r",
+     "cue": "against Receive"
+    },
+    {
+     "kind": "chip",
+     "x": 120,
+     "y": 355,
+     "head": "vs Power without Inspired",
+     "text": "−21.8 % score",
+     "w": 900,
+     "color": "r",
+     "cue": "against Power"
+    },
+    {
+     "kind": "chip",
+     "x": 120,
+     "y": 480,
+     "head": "vs Quick without Inspired",
+     "text": "−22.4 % score",
+     "w": 900,
+     "color": "r",
+     "cue": "against Quick"
+    },
+    {
+     "kind": "chip",
+     "x": 120,
+     "y": 605,
+     "head": "vs Block without Inspired",
+     "text": "−22.1 % score",
+     "w": 900,
+     "color": "r",
+     "cue": "against Block"
+    },
+    {
+     "kind": "chip",
+     "x": 120,
+     "y": 750,
+     "head": "Inspired",
+     "text": "Korai · diagonal to Oikawa · round start",
+     "w": 1300,
+     "color": "g",
+     "cue": "here that is"
+    },
+    {
+     "kind": "chip",
+     "x": 120,
+     "y": 870,
+     "head": "TESTED IN GAME ✓",
+     "text": "Oikawa · 100% Performance",
+     "w": 1300,
+     "color": "g",
+     "atF": 0.95
+    },
+    {
+     "kind": "card",
+     "x": 1470,
+     "y": 190,
+     "id": 5501,
+     "name": "OIKAWA",
+     "sub": "SP · ScF",
+     "atF": 0.02,
+     "rot": 3
+    }
+   ]
+  },
+  {
+   "chapter": true,
+   "say": "Korai from Winter Sports: main spiker and main receiver. He plays the whole match. Per match he makes 16.6 spikes, 0.9 sets, 11.8 receives and 11.1 serves. 87 percent of the team's points power comes from him.",
+   "els": [
+    {
+     "kind": "tag",
+     "x": 120,
+     "y": 90,
+     "text": "Core player · Korai WS"
+    },
+    {
+     "kind": "chip",
+     "x": 120,
+     "y": 230,
+     "head": "Role",
+     "text": "main spiker · main receiver",
+     "w": 1300,
+     "color": "g",
+     "atF": 0.05
+    },
+    {
+     "kind": "chip",
+     "x": 120,
+     "y": 360,
+     "head": "On court",
+     "text": "whole match",
+     "w": 1300,
+     "atF": 0.3
+    },
+    {
+     "kind": "chip",
+     "x": 120,
+     "y": 490,
+     "head": "Per match",
+     "text": "16.6 spikes · 0.9 sets · 11.8 receives · 11.1 serves",
+     "w": 1300,
+     "color": "b",
+     "atF": 0.5
+    },
+    {
+     "kind": "stamp",
+     "x": 140,
+     "y": 650,
+     "text": "87 % of the points",
+     "atF": 0.85
+    },
+    {
+     "kind": "card",
+     "x": 1470,
+     "y": 190,
+     "id": 5701,
+     "name": "KORAI",
+     "sub": "SP · WS",
+     "atF": 0.02,
+     "rot": 3
+    }
+   ]
+  },
+  {
+   "say": "You do not have Korai? The best replacement on his spot is Ginjima from Cleanup, and the team loses 55.7 percent.",
+   "els": [
+    {
+     "kind": "tag",
+     "x": 120,
+     "y": 90,
+     "text": "Korai WS · budget option"
+    },
+    {
+     "kind": "chip",
+     "x": 120,
+     "y": 300,
+     "head": "Best replacement",
+     "text": "Ginjima Cleanup",
+     "w": 1300,
+     "color": "b",
+     "atF": 0.3
+    },
+    {
+     "kind": "chip",
+     "x": 120,
+     "y": 430,
+     "head": "Team score",
+     "text": "−55.7 %",
+     "w": 1300,
+     "color": "r",
+     "atF": 0.7
+    },
+    {
+     "kind": "card",
+     "x": 1470,
+     "y": 190,
+     "id": 5504,
+     "name": "GINJIMA",
+     "sub": "SP · Cleanup",
+     "atF": 0.02,
+     "rot": 3
+    }
+   ]
+  },
+  {
+   "say": "Resonance 4: Versatile Attacks always crit and count as Ultimates; his Ultimates raise Strength and Spirit 40 percent. Without it the team scores 50.2 percent less. That is confirmed by a real match recording.",
+   "els": [
+    {
+     "kind": "tag",
+     "x": 120,
+     "y": 90,
+     "text": "Korai WS · Resonance 4"
+    },
+    {
+     "kind": "chip",
+     "x": 120,
+     "y": 230,
+     "head": "Resonance",
+     "text": "Versatile Attacks always crit and count as Ultimates; his Ultimates raise Strength and Spirit 40 %",
+     "w": 1300,
+     "atF": 0.02
+    },
+    {
+     "kind": "chip",
+     "x": 120,
+     "y": 390,
+     "head": "Without it",
+     "text": "−50.2 % team score",
+     "w": 1300,
+     "color": "r",
+     "cue": "Without it"
+    },
+    {
+     "kind": "chip",
+     "x": 120,
+     "y": 515,
+     "head": "TESTED IN GAME ✓",
+     "text": "in the real game",
+     "w": 1300,
+     "color": "g",
+     "atF": 0.55
+    },
+    {
+     "kind": "card",
+     "x": 1470,
+     "y": 190,
+     "id": 5701,
+     "name": "KORAI",
+     "sub": "SP · WS",
+     "atF": 0.02,
+     "rot": 3
+    }
+   ]
+  },
+  {
+   "say": "Versatile Attacks: Lv.3: Korai can use multiple ball contact skills. Without it the team scores 47.6 percent less. That is confirmed by a real match recording.",
+   "els": [
+    {
+     "kind": "tag",
+     "x": 190,
+     "y": 90,
+     "text": "Korai WS · Versatile Attacks",
+     "icon": "5701_2"
+    },
+    {
+     "kind": "chip",
+     "x": 120,
+     "y": 230,
+     "head": "Skill",
+     "text": "Lv.3: Korai can use multiple ball contact skills",
+     "w": 1300,
+     "atF": 0.02
+    },
+    {
+     "kind": "chip",
+     "x": 120,
+     "y": 390,
+     "head": "Without it",
+     "text": "−47.6 % team score",
+     "w": 1300,
+     "color": "r",
+     "cue": "Without it"
+    },
+    {
+     "kind": "chip",
+     "x": 120,
+     "y": 515,
+     "head": "TESTED IN GAME ✓",
+     "text": "in the real game",
+     "w": 1300,
+     "color": "g",
+     "atF": 0.55
+    },
+    {
+     "kind": "card",
+     "x": 1470,
+     "y": 190,
+     "id": 5701,
+     "name": "KORAI",
+     "sub": "SP · WS",
+     "atF": 0.02,
+     "rot": 3
+    }
+   ]
+  },
+  {
+   "say": "Scoring Machine: Lv.5: Korai performs a Power Spike with 335 percent Power ATK stat power. Without it the team scores 33.5 percent less. That is confirmed by a real match recording.",
+   "els": [
+    {
+     "kind": "tag",
+     "x": 190,
+     "y": 90,
+     "text": "Korai WS · Scoring Machine",
+     "icon": "5701_4"
+    },
+    {
+     "kind": "chip",
+     "x": 120,
+     "y": 230,
+     "head": "Skill",
+     "text": "Lv.5: Korai performs a Power Spike with 335% Power ATK stat power",
+     "w": 1300,
+     "atF": 0.02
+    },
+    {
+     "kind": "chip",
+     "x": 120,
+     "y": 390,
+     "head": "Without it",
+     "text": "−33.5 % team score",
+     "w": 1300,
+     "color": "r",
+     "cue": "Without it"
+    },
+    {
+     "kind": "chip",
+     "x": 120,
+     "y": 515,
+     "head": "TESTED IN GAME ✓",
+     "text": "in the real game",
+     "w": 1300,
+     "color": "g",
+     "atF": 0.55
+    },
+    {
+     "kind": "card",
+     "x": 1470,
+     "y": 190,
+     "id": 5701,
+     "name": "KORAI",
+     "sub": "SP · WS",
+     "atF": 0.02,
+     "rot": 3
+    }
+   ]
+  },
+  {
+   "say": "Korai's resonance scale, only his card changes. At resonance one the team scores 60.2 percent less than with him maxed. The big steps are resonance 2, resonance 4 and resonance 5. Resonance 3 is worth it. At resonance 4 you are 12.4 percent behind. At resonance 2 you are 54.2 percent behind.",
+   "els": [
+    {
+     "kind": "tag",
+     "x": 120,
+     "y": 90,
+     "text": "Korai WS · resonance"
+    },
+    {
+     "kind": "scale",
+     "x": 120,
+     "y": 260,
+     "id": 5701,
+     "name": "KORAI",
+     "steps": [
+      {
+       "r": "R1",
+       "lines": [
+        "−60.2 %"
+       ],
+       "level": "wait",
+       "g": null
+      },
+      {
+       "r": "R2",
+       "lines": [
+        "−54.2 %"
+       ],
+       "level": "must",
+       "g": 6
+      },
+      {
+       "r": "R3",
+       "lines": [
+        "−52.5 %"
+       ],
+       "level": "good",
+       "g": 1.7000000000000028
+      },
+      {
+       "r": "R4",
+       "lines": [
+        "−12.4 %"
+       ],
+       "level": "must",
+       "g": 40.1
+      },
+      {
+       "r": "R5",
+       "lines": [
+        "−0.1 %"
+       ],
+       "level": "must",
+       "g": 12.3
+      },
+      {
+       "r": "R6",
+       "lines": [
+        "±0 %"
+       ],
+       "level": "wait",
+       "g": 0.1
+      }
+     ],
+     "atF": 0.05
+    },
+    {
+     "kind": "chip",
+     "x": 120,
+     "y": 520,
+     "head": "Read it",
+     "text": "team score against this card maxed (R6)",
+     "w": 1300,
+     "color": "k",
+     "atF": 0.1
+    },
+    {
+     "kind": "chip",
+     "x": 120,
+     "y": 650,
+     "head": "Colours",
+     "text": "green = big step · orange = worth it · grey = small step",
+     "w": 1300,
+     "atF": 0.3
+    }
+   ]
+  },
+  {
+   "say": "Top three memories for Korai. At tier five: Korai Winter Sports's SP memory, attack and defense boost. Then Sakusa's UR memory, power attack/attack technique boost, 10.3 percent behind, and Yamamoto Sakura's SP memory, power attack and strength boost, 10.5 behind. At tier one the same memory is still first. No memory at all would cost 24.8 percent.",
+   "els": [
+    {
+     "kind": "tag",
+     "x": 120,
+     "y": 90,
+     "text": "Korai WS · memory top 3"
+    },
+    {
+     "kind": "chip",
+     "x": 120,
+     "y": 195,
+     "head": "Tier 5",
+     "text": "1. Korai WS SP · ATK & DEF Boost  ",
+     "w": 1330,
+     "color": "b",
+     "atF": 0.08
+    },
+    {
+     "kind": "chip",
+     "x": 120,
+     "y": 307,
+     "head": "Tier 5",
+     "text": "2. Sakusa (UR) UR · Power ATK/ATK Technique Boost  −10.3 %",
+     "w": 1330,
+     "color": "b",
+     "atF": 0.22999999999999998
+    },
+    {
+     "kind": "chip",
+     "x": 120,
+     "y": 419,
+     "head": "Tier 5",
+     "text": "3. Yamamoto Sakura SP · Power ATK & Strength Boost  −10.5 %",
+     "w": 1330,
+     "color": "b",
+     "atF": 0.38
+    },
+    {
+     "kind": "chip",
+     "x": 120,
+     "y": 550,
+     "head": "Tier 1",
+     "text": "1. Korai WS SP · ATK & DEF Boost  ",
+     "w": 1330,
+     "color": "",
+     "atF": 0.65
+    },
+    {
+     "kind": "chip",
+     "x": 120,
+     "y": 662,
+     "head": "Tier 1",
+     "text": "2. Sakusa (UR) UR · Power ATK/ATK Technique Boost  −4.8 %",
+     "w": 1330,
+     "color": "",
+     "atF": 0.7000000000000001
+    },
+    {
+     "kind": "chip",
+     "x": 120,
+     "y": 774,
+     "head": "Tier 1",
+     "text": "3. Bokuto BB SP · Overall Offense Boost  −5.3 %",
+     "w": 1330,
+     "color": "",
+     "atF": 0.75
+    },
+    {
+     "kind": "chip",
+     "x": 120,
+     "y": 895,
+     "head": "No memory",
+     "text": "−24.8 %",
+     "w": 1300,
+     "color": "r",
+     "cue": "No memory"
+    },
+    {
+     "kind": "stamp",
+     "x": 900,
+     "y": 905,
+     "text": "TESTED IN GAME ✓",
+     "red": false,
+     "atF": 0.9
+    },
+    {
+     "kind": "card",
+     "x": 1470,
+     "y": 190,
+     "id": 5701,
+     "name": "KORAI",
+     "sub": "SP · WS",
+     "atF": 0.02,
+     "rot": 3
+    }
+   ]
+  },
+  {
+   "say": "Potentials: Status EnH. four piece with Morale Surge two piece. Main stats: Power and Receive. Without potentials the team loses 36.6 percent. ",
+   "els": [
+    {
+     "kind": "tag",
+     "x": 120,
+     "y": 90,
+     "text": "Korai WS · potentials"
+    },
+    {
+     "kind": "chip",
+     "x": 120,
+     "y": 250,
+     "head": "4 piece",
+     "text": "Status EnH.",
+     "w": 1300,
+     "color": "p",
+     "cue": "four piece"
+    },
+    {
+     "kind": "chip",
+     "x": 120,
+     "y": 370,
+     "head": "2 piece",
+     "text": "Morale Surge",
+     "w": 1300,
+     "color": "p",
+     "cue": "two piece"
+    },
+    {
+     "kind": "chip",
+     "x": 120,
+     "y": 490,
+     "head": "Main stats",
+     "text": "Power · Receive",
+     "w": 1300,
+     "cue": "Main stats"
+    },
+    {
+     "kind": "chip",
+     "x": 120,
+     "y": 610,
+     "head": "No potentials",
+     "text": "−36.6 %",
+     "w": 1300,
+     "color": "r",
+     "cue": "Without potentials"
+    },
+    {
+     "kind": "card",
+     "x": 1470,
+     "y": 190,
+     "id": 5701,
+     "name": "KORAI",
+     "sub": "SP · WS",
+     "atF": 0.02,
+     "rot": 3
+    }
+   ]
+  },
+  {
+   "chapter": true,
+   "say": "Hirugami from Winter Sports: blocker. He plays the whole match. Per match he makes 13.5 blocks. 7 percent of the team's points power comes from him.",
+   "els": [
+    {
+     "kind": "tag",
+     "x": 120,
+     "y": 90,
+     "text": "Core player · Hirugami WS"
+    },
+    {
+     "kind": "chip",
+     "x": 120,
+     "y": 230,
+     "head": "Role",
+     "text": "blocker",
+     "w": 1300,
+     "color": "g",
+     "atF": 0.05
+    },
+    {
+     "kind": "chip",
+     "x": 120,
+     "y": 360,
+     "head": "On court",
+     "text": "whole match",
+     "w": 1300,
+     "atF": 0.3
+    },
+    {
+     "kind": "chip",
+     "x": 120,
+     "y": 490,
+     "head": "Per match",
+     "text": "13.5 blocks",
+     "w": 1300,
+     "color": "b",
+     "atF": 0.5
+    },
+    {
+     "kind": "stamp",
+     "x": 140,
+     "y": 650,
+     "text": "7 % of the points",
+     "atF": 0.85
+    },
+    {
+     "kind": "card",
+     "x": 1470,
+     "y": 190,
+     "id": 5702,
+     "name": "HIRUGAMI",
+     "sub": "SP · WS",
+     "atF": 0.02,
+     "rot": 3
+    }
+   ]
+  },
+  {
+   "say": "You do not have Hirugami? The best replacement on his spot is Tendo from Winter Break, and the team loses 36.8 percent.",
+   "els": [
+    {
+     "kind": "tag",
+     "x": 120,
+     "y": 90,
+     "text": "Hirugami WS · budget option"
+    },
+    {
+     "kind": "chip",
+     "x": 120,
+     "y": 300,
+     "head": "Best replacement",
+     "text": "Tendo WB",
+     "w": 1300,
+     "color": "b",
+     "atF": 0.3
+    },
+    {
+     "kind": "chip",
+     "x": 120,
+     "y": 430,
+     "head": "Team score",
+     "text": "−36.8 %",
+     "w": 1300,
+     "color": "r",
+     "atF": 0.7
+    },
+    {
+     "kind": "card",
+     "x": 1470,
+     "y": 190,
+     "id": 5601,
+     "name": "TENDO",
+     "sub": "SP · WB",
+     "atF": 0.02,
+     "rot": 3
+    }
+   ]
+  },
+  {
+   "say": "Stressful Block: Lv.3: At the start of each turn, Hirugami's Block power increases by 10 percent of Block stats, stacking up to 6 time(s). Without it the team scores 27 percent less. That is confirmed by a real match recording.",
+   "els": [
+    {
+     "kind": "tag",
+     "x": 190,
+     "y": 90,
+     "text": "Hirugami WS · Stressful Block",
+     "icon": "5702_1"
+    },
+    {
+     "kind": "chip",
+     "x": 120,
+     "y": 230,
+     "head": "Skill",
+     "text": "Lv.3: At the start of each turn, Hirugami's Block power increases by 10% of Block stats, stacking up to 6 time(s)",
+     "w": 1300,
+     "atF": 0.02
+    },
+    {
+     "kind": "chip",
+     "x": 120,
+     "y": 390,
+     "head": "Without it",
+     "text": "−27 % team score",
+     "w": 1300,
+     "color": "r",
+     "cue": "Without it"
+    },
+    {
+     "kind": "chip",
+     "x": 120,
+     "y": 515,
+     "head": "TESTED IN GAME ✓",
+     "text": "in the real game",
+     "w": 1300,
+     "color": "g",
+     "atF": 0.55
+    },
+    {
+     "kind": "card",
+     "x": 1470,
+     "y": 190,
+     "id": 5702,
+     "name": "HIRUGAMI",
+     "sub": "SP · WS",
+     "atF": 0.02,
+     "rot": 3
+    }
+   ]
+  },
+  {
+   "say": "Unwavering Block: Touches raise his Block; end of turn team ATK and DEF Technique up. Without it the team scores 16.9 percent less. That is confirmed by a real match recording.",
+   "els": [
+    {
+     "kind": "tag",
+     "x": 190,
+     "y": 90,
+     "text": "Hirugami WS · Unwavering Block",
+     "icon": "5702_3"
+    },
+    {
+     "kind": "chip",
+     "x": 120,
+     "y": 230,
+     "head": "Skill",
+     "text": "Touches raise his Block; end of turn team ATK and DEF Technique up",
+     "w": 1300,
+     "atF": 0.02
+    },
+    {
+     "kind": "chip",
+     "x": 120,
+     "y": 390,
+     "head": "Without it",
+     "text": "−16.9 % team score",
+     "w": 1300,
+     "color": "r",
+     "cue": "Without it"
+    },
+    {
+     "kind": "chip",
+     "x": 120,
+     "y": 515,
+     "head": "TESTED IN GAME ✓",
+     "text": "in the real game",
+     "w": 1300,
+     "color": "g",
+     "atF": 0.55
+    },
+    {
+     "kind": "card",
+     "x": 1470,
+     "y": 190,
+     "id": 5702,
+     "name": "HIRUGAMI",
+     "sub": "SP · WS",
+     "atF": 0.02,
+     "rot": 3
+    }
+   ]
+  },
+  {
+   "say": "Resonance 4: In multi blocks: blockers plus 20 percent stats, front row plus 2000 Block and Quick. Without it the team scores 5.8 percent less. That is confirmed by a real match recording.",
+   "els": [
+    {
+     "kind": "tag",
+     "x": 120,
+     "y": 90,
+     "text": "Hirugami WS · Resonance 4"
+    },
+    {
+     "kind": "chip",
+     "x": 120,
+     "y": 230,
+     "head": "Resonance",
+     "text": "In multi blocks: blockers +20 % stats, front row +2000 Block and Quick",
+     "w": 1300,
+     "atF": 0.02
+    },
+    {
+     "kind": "chip",
+     "x": 120,
+     "y": 390,
+     "head": "Without it",
+     "text": "−5.8 % team score",
+     "w": 1300,
+     "color": "r",
+     "cue": "Without it"
+    },
+    {
+     "kind": "chip",
+     "x": 120,
+     "y": 515,
+     "head": "TESTED IN GAME ✓",
+     "text": "in the real game",
+     "w": 1300,
+     "color": "g",
+     "atF": 0.55
+    },
+    {
+     "kind": "card",
+     "x": 1470,
+     "y": 190,
+     "id": 5702,
+     "name": "HIRUGAMI",
+     "sub": "SP · WS",
+     "atF": 0.02,
+     "rot": 3
+    }
+   ]
+  },
+  {
+   "say": "Hirugami's resonance scale, only his card changes. At resonance one the team scores 9.9 percent less than with him maxed. The big steps are resonance 4. Resonance 2 is worth it. At resonance 4 you are as good as maxed. At resonance 2 you are 7.1 percent behind.",
+   "els": [
+    {
+     "kind": "tag",
+     "x": 120,
+     "y": 90,
+     "text": "Hirugami WS · resonance"
+    },
+    {
+     "kind": "scale",
+     "x": 120,
+     "y": 260,
+     "id": 5702,
+     "name": "HIRUGAMI",
+     "steps": [
+      {
+       "r": "R1",
+       "lines": [
+        "−9.9 %"
+       ],
+       "level": "wait",
+       "g": null
+      },
+      {
+       "r": "R2",
+       "lines": [
+        "−7.1 %"
+       ],
+       "level": "good",
+       "g": 2.8000000000000007
+      },
+      {
+       "r": "R3",
+       "lines": [
+        "−6.6 %"
+       ],
+       "level": "wait",
+       "g": 0.5
+      },
+      {
+       "r": "R4",
+       "lines": [
+        "−0.7 %"
+       ],
+       "level": "must",
+       "g": 5.8999999999999995
+      },
+      {
+       "r": "R5",
+       "lines": [
+        "±0 %"
+       ],
+       "level": "wait",
+       "g": 0.7
+      },
+      {
+       "r": "R6",
+       "lines": [
+        "±0 %"
+       ],
+       "level": "wait",
+       "g": 0
+      }
+     ],
+     "atF": 0.05
+    },
+    {
+     "kind": "chip",
+     "x": 120,
+     "y": 520,
+     "head": "Read it",
+     "text": "team score against this card maxed (R6)",
+     "w": 1300,
+     "color": "k",
+     "atF": 0.1
+    },
+    {
+     "kind": "chip",
+     "x": 120,
+     "y": 650,
+     "head": "Colours",
+     "text": "green = big step · orange = worth it · grey = small step",
+     "w": 1300,
+     "atF": 0.3
+    }
+   ]
+  },
+  {
+   "say": "Top three memories for Hirugami. At tier five: Tendo's SSR memory, block boost. Then Kuroo's UR memory, quick attack and block boost, 0.4 percent behind, and Hirugami's UR memory, block boost, 0.6 behind. These three are so close that it is noise: take what you have. At tier one the same memory is still first. No memory at all would cost 1.9 percent.",
+   "els": [
+    {
+     "kind": "tag",
+     "x": 120,
+     "y": 90,
+     "text": "Hirugami WS · memory top 3"
+    },
+    {
+     "kind": "chip",
+     "x": 120,
+     "y": 195,
+     "head": "Tier 5",
+     "text": "1. Tendo (SSR) SSR · Block Boost  ",
+     "w": 1330,
+     "color": "b",
+     "atF": 0.08
+    },
+    {
+     "kind": "chip",
+     "x": 120,
+     "y": 307,
+     "head": "Tier 5",
+     "text": "2. Kuroo (UR) UR · Quick Attack & Block Boost  −0.4 %",
+     "w": 1330,
+     "color": "b",
+     "atF": 0.22999999999999998
+    },
+    {
+     "kind": "chip",
+     "x": 120,
+     "y": 419,
+     "head": "Tier 5",
+     "text": "3. Hirugami (UR) UR · Block Boost  −0.6 %",
+     "w": 1330,
+     "color": "b",
+     "atF": 0.38
+    },
+    {
+     "kind": "chip",
+     "x": 120,
+     "y": 550,
+     "head": "Tier 1",
+     "text": "1. Tendo (SSR) SSR · Block Boost  ",
+     "w": 1330,
+     "color": "",
+     "atF": 0.65
+    },
+    {
+     "kind": "chip",
+     "x": 120,
+     "y": 662,
+     "head": "Tier 1",
+     "text": "2. Kuroo (UR) UR · Quick Attack & Block Boost  −0.4 %",
+     "w": 1330,
+     "color": "",
+     "atF": 0.7000000000000001
+    },
+    {
+     "kind": "chip",
+     "x": 120,
+     "y": 774,
+     "head": "Tier 1",
+     "text": "3. Hirugami (UR) UR · Block Boost  −0.6 %",
+     "w": 1330,
+     "color": "",
+     "atF": 0.75
+    },
+    {
+     "kind": "chip",
+     "x": 120,
+     "y": 895,
+     "head": "No memory",
+     "text": "−1.9 %",
+     "w": 1300,
+     "color": "r",
+     "cue": "No memory"
+    },
+    {
+     "kind": "stamp",
+     "x": 900,
+     "y": 905,
+     "text": "TESTED IN GAME ✓",
+     "red": false,
+     "atF": 0.9
+    },
+    {
+     "kind": "card",
+     "x": 1470,
+     "y": 190,
+     "id": 5702,
+     "name": "HIRUGAMI",
+     "sub": "SP · WS",
+     "atF": 0.02,
+     "rot": 3
+    }
+   ]
+  },
+  {
+   "say": "Potentials: Forceful Guard four piece with Precise Block two piece. Main stats: Spirit and Defense Technique. Without potentials the team loses 3.7 percent. ",
+   "els": [
+    {
+     "kind": "tag",
+     "x": 120,
+     "y": 90,
+     "text": "Hirugami WS · potentials"
+    },
+    {
+     "kind": "chip",
+     "x": 120,
+     "y": 250,
+     "head": "4 piece",
+     "text": "Forceful Guard",
+     "w": 1300,
+     "color": "p",
+     "cue": "four piece"
+    },
+    {
+     "kind": "chip",
+     "x": 120,
+     "y": 370,
+     "head": "2 piece",
+     "text": "Precise Block",
+     "w": 1300,
+     "color": "p",
+     "cue": "two piece"
+    },
+    {
+     "kind": "chip",
+     "x": 120,
+     "y": 490,
+     "head": "Main stats",
+     "text": "Spirit · Defense Technique",
+     "w": 1300,
+     "cue": "Main stats"
+    },
+    {
+     "kind": "chip",
+     "x": 120,
+     "y": 610,
+     "head": "No potentials",
+     "text": "−3.7 %",
+     "w": 1300,
+     "color": "r",
+     "cue": "Without potentials"
+    },
+    {
+     "kind": "card",
+     "x": 1470,
+     "y": 190,
+     "id": 5702,
+     "name": "HIRUGAMI",
+     "sub": "SP · WS",
+     "atF": 0.02,
+     "rot": 3
+    }
+   ]
+  },
+  {
+   "chapter": true,
+   "say": "Futakuchi from After-School: support from his skills. He starts and leaves after rally 3. Per match he makes 0.9 spikes. ",
+   "els": [
+    {
+     "kind": "tag",
+     "x": 120,
+     "y": 90,
+     "text": "Core player · Futakuchi AS"
+    },
+    {
+     "kind": "chip",
+     "x": 120,
+     "y": 230,
+     "head": "Role",
+     "text": "support from his skills",
+     "w": 1300,
+     "color": "g",
+     "atF": 0.05
+    },
+    {
+     "kind": "chip",
+     "x": 120,
+     "y": 360,
+     "head": "On court",
+     "text": "starts, out after rally 3",
+     "w": 1300,
+     "atF": 0.3
+    },
+    {
+     "kind": "chip",
+     "x": 120,
+     "y": 490,
+     "head": "Per match",
+     "text": "0.9 spikes",
+     "w": 1300,
+     "color": "b",
+     "atF": 0.5
+    },
+    {
+     "kind": "card",
+     "x": 1470,
+     "y": 190,
+     "id": 5104,
+     "name": "FUTAKUCHI",
+     "sub": "SP · AS",
+     "atF": 0.02,
+     "rot": 3
+    }
+   ]
+  },
+  {
+   "say": "You do not have Futakuchi? The best replacement on his spot is Hanamaki from Blazing Beach, and the team loses 11.9 percent.",
+   "els": [
+    {
+     "kind": "tag",
+     "x": 120,
+     "y": 90,
+     "text": "Futakuchi AS · budget option"
+    },
+    {
+     "kind": "chip",
+     "x": 120,
+     "y": 300,
+     "head": "Best replacement",
+     "text": "Hanamaki BB",
+     "w": 1300,
+     "color": "b",
+     "atF": 0.3
+    },
+    {
+     "kind": "chip",
+     "x": 120,
+     "y": 430,
+     "head": "Team score",
+     "text": "−11.9 %",
+     "w": 1300,
+     "color": "r",
+     "atF": 0.7
+    },
+    {
+     "kind": "card",
+     "x": 1470,
+     "y": 190,
+     "id": 5206,
+     "name": "HANAMAKI",
+     "sub": "SP · BB",
+     "atF": 0.02,
+     "rot": 3
+    }
+   ]
+  },
+  {
+   "say": "Ultra Spike: Lv.5: Futakuchi performs a spike with power equal to 320 percent of his Power Attack stat. Without it the team scores 9.5 percent less. That is confirmed by a real match recording. He leaves after rally 3. By the text: no court condition in the text. What happens after the substitution is not confirmed in game.",
+   "els": [
+    {
+     "kind": "tag",
+     "x": 190,
+     "y": 90,
+     "text": "Futakuchi AS · Ultra Spike",
+     "icon": "5104_4"
+    },
+    {
+     "kind": "chip",
+     "x": 120,
+     "y": 230,
+     "head": "Skill",
+     "text": "Lv.5: Futakuchi performs a spike with power equal to 320% of his Power Attack stat",
+     "w": 1300,
+     "atF": 0.02
+    },
+    {
+     "kind": "chip",
+     "x": 120,
+     "y": 390,
+     "head": "Without it",
+     "text": "−9.5 % team score",
+     "w": 1300,
+     "color": "r",
+     "cue": "Without it"
+    },
+    {
+     "kind": "chip",
+     "x": 120,
+     "y": 515,
+     "head": "TESTED IN GAME ✓",
+     "text": "in the real game",
+     "w": 1300,
+     "color": "g",
+     "atF": 0.55
+    },
+    {
+     "kind": "chip",
+     "x": 120,
+     "y": 660,
+     "head": "After sub out (rally 3)",
+     "text": "no court condition in the text",
+     "w": 1300,
+     "color": "b",
+     "cue": "He leaves after"
+    },
+    {
+     "kind": "chip",
+     "x": 120,
+     "y": 795,
+     "head": "NOT TESTED YET",
+     "text": "behaviour after the substitution",
+     "w": 1300,
+     "color": "k",
+     "atF": 0.92
+    },
+    {
+     "kind": "card",
+     "x": 1470,
+     "y": 190,
+     "id": 5104,
+     "name": "FUTAKUCHI",
+     "sub": "SP · AS",
+     "atF": 0.02,
+     "rot": 3
+    }
+   ]
+  },
+  {
+   "say": "Morale Boost: Ultra Spike raises team Power and Quick Attack 5 percent; spike power plus 100 percent on cooldown. Without it the team scores 5.7 percent less. That is confirmed by a real match recording. He leaves after rally 3. By the text: what he already gave keeps running. What happens after the substitution is not confirmed in game.",
+   "els": [
+    {
+     "kind": "tag",
+     "x": 190,
+     "y": 90,
+     "text": "Futakuchi AS · Morale Boost",
+     "icon": "5104_3"
+    },
+    {
+     "kind": "chip",
+     "x": 120,
+     "y": 230,
+     "head": "Skill",
+     "text": "Ultra Spike raises team Power and Quick Attack 5 %; spike power +100 % on cooldown",
+     "w": 1300,
+     "atF": 0.02
+    },
+    {
+     "kind": "chip",
+     "x": 120,
+     "y": 390,
+     "head": "Without it",
+     "text": "−5.7 % team score",
+     "w": 1300,
+     "color": "r",
+     "cue": "Without it"
+    },
+    {
+     "kind": "chip",
+     "x": 120,
+     "y": 515,
+     "head": "TESTED IN GAME ✓",
+     "text": "in the real game",
+     "w": 1300,
+     "color": "g",
+     "atF": 0.55
+    },
+    {
+     "kind": "chip",
+     "x": 120,
+     "y": 660,
+     "head": "After sub out (rally 3)",
+     "text": "what he already gave keeps running",
+     "w": 1300,
+     "color": "b",
+     "cue": "He leaves after"
+    },
+    {
+     "kind": "chip",
+     "x": 120,
+     "y": 795,
+     "head": "NOT TESTED YET",
+     "text": "behaviour after the substitution",
+     "w": 1300,
+     "color": "k",
+     "atF": 0.92
+    },
+    {
+     "kind": "card",
+     "x": 1470,
+     "y": 190,
+     "id": 5104,
+     "name": "FUTAKUCHI",
+     "sub": "SP · AS",
+     "atF": 0.02,
+     "rot": 3
+    }
+   ]
+  },
+  {
+   "say": "Resonance 2: On court: team Basic Stats plus 10 percent when Ever-Evolving Block is ready again, max 30 percent. Without it the team scores 5.2 percent less. That is confirmed by a real match recording. He leaves after rally 3. Text says \"while on court … Basic Stats +10 %, up to 30 %\". The stacks he already gave stay on all players after he leaves (JP capture). He just can't add new ones. What the game does after the substitution is seen in a recording.",
+   "els": [
+    {
+     "kind": "tag",
+     "x": 120,
+     "y": 90,
+     "text": "Futakuchi AS · Resonance 2"
+    },
+    {
+     "kind": "chip",
+     "x": 120,
+     "y": 230,
+     "head": "Resonance",
+     "text": "On court: team Basic Stats +10 % when Ever-Evolving Block is ready again, max 30 %",
+     "w": 1300,
+     "atF": 0.02
+    },
+    {
+     "kind": "chip",
+     "x": 120,
+     "y": 390,
+     "head": "Without it",
+     "text": "−5.2 % team score",
+     "w": 1300,
+     "color": "r",
+     "cue": "Without it"
+    },
+    {
+     "kind": "chip",
+     "x": 120,
+     "y": 515,
+     "head": "TESTED IN GAME ✓",
+     "text": "in the real game",
+     "w": 1300,
+     "color": "g",
+     "atF": 0.55
+    },
+    {
+     "kind": "chip",
+     "x": 120,
+     "y": 660,
+     "head": "After sub out (rally 3)",
+     "text": "Text says \"while on court … Basic Stats +10 %, up to 30 %\". The stacks he …",
+     "w": 1300,
+     "color": "b",
+     "cue": "He leaves after"
+    },
+    {
+     "kind": "chip",
+     "x": 120,
+     "y": 795,
+     "head": "TESTED IN GAME ✓",
+     "text": "behaviour after the substitution",
+     "w": 1300,
+     "color": "g",
+     "atF": 0.92
+    },
+    {
+     "kind": "card",
+     "x": 1470,
+     "y": 190,
+     "id": 5104,
+     "name": "FUTAKUCHI",
+     "sub": "SP · AS",
+     "atF": 0.02,
+     "rot": 3
+    }
+   ]
+  },
+  {
+   "say": "Futakuchi's resonance scale, only his card changes. At resonance one the team scores 9.6 percent less than with him maxed. The big steps are resonance 2. Resonance 4 is worth it. At resonance 4 you are as good as maxed. At resonance 2 you are 2.5 percent behind.",
+   "els": [
+    {
+     "kind": "tag",
+     "x": 120,
+     "y": 90,
+     "text": "Futakuchi AS · resonance"
+    },
+    {
+     "kind": "scale",
+     "x": 120,
+     "y": 260,
+     "id": 5104,
+     "name": "FUTAKUCHI",
+     "steps": [
+      {
+       "r": "R1",
+       "lines": [
+        "−9.6 %"
+       ],
+       "level": "wait",
+       "g": null
+      },
+      {
+       "r": "R2",
+       "lines": [
+        "−2.5 %"
+       ],
+       "level": "must",
+       "g": 7.1
+      },
+      {
+       "r": "R3",
+       "lines": [
+        "−2.2 %"
+       ],
+       "level": "wait",
+       "g": 0.2999999999999998
+      },
+      {
+       "r": "R4",
+       "lines": [
+        "±0 %"
+       ],
+       "level": "good",
+       "g": 2.2
+      },
+      {
+       "r": "R5",
+       "lines": [
+        "±0 %"
+       ],
+       "level": "wait",
+       "g": 0
+      },
+      {
+       "r": "R6",
+       "lines": [
+        "±0 %"
+       ],
+       "level": "wait",
+       "g": 0
+      }
+     ],
+     "atF": 0.05
+    },
+    {
+     "kind": "chip",
+     "x": 120,
+     "y": 520,
+     "head": "Read it",
+     "text": "team score against this card maxed (R6)",
+     "w": 1300,
+     "color": "k",
+     "atF": 0.1
+    },
+    {
+     "kind": "chip",
+     "x": 120,
+     "y": 650,
+     "head": "Colours",
+     "text": "green = big step · orange = worth it · grey = small step",
+     "w": 1300,
+     "atF": 0.3
+    }
+   ]
+  },
+  {
+   "chapter": true,
+   "say": "Aone from After-School: blocker. He starts and leaves after rally 3. Per match he makes 5 blocks. ",
+   "els": [
+    {
+     "kind": "tag",
+     "x": 120,
+     "y": 90,
+     "text": "Core player · Aone AS"
+    },
+    {
+     "kind": "chip",
+     "x": 120,
+     "y": 230,
+     "head": "Role",
+     "text": "blocker",
+     "w": 1300,
+     "color": "g",
+     "atF": 0.05
+    },
+    {
+     "kind": "chip",
+     "x": 120,
+     "y": 360,
+     "head": "On court",
+     "text": "starts, out after rally 3",
+     "w": 1300,
+     "atF": 0.3
+    },
+    {
+     "kind": "chip",
+     "x": 120,
+     "y": 490,
+     "head": "Per match",
+     "text": "5 blocks",
+     "w": 1300,
+     "color": "b",
+     "atF": 0.5
+    },
+    {
+     "kind": "card",
+     "x": 1470,
+     "y": 190,
+     "id": 5103,
+     "name": "AONE",
+     "sub": "SP · AS",
+     "atF": 0.02,
+     "rot": 3
+    }
+   ]
+  },
+  {
+   "say": "You do not have Aone? The best replacement on his spot is Bokuto UR, and the team loses 16.2 percent.",
+   "els": [
+    {
+     "kind": "tag",
+     "x": 120,
+     "y": 90,
+     "text": "Aone AS · budget option"
+    },
+    {
+     "kind": "chip",
+     "x": 120,
+     "y": 300,
+     "head": "Best replacement",
+     "text": "Bokuto (UR)",
+     "w": 1300,
+     "color": "b",
+     "atF": 0.3
+    },
+    {
+     "kind": "chip",
+     "x": 120,
+     "y": 430,
+     "head": "Team score",
+     "text": "−16.2 %",
+     "w": 1300,
+     "color": "r",
+     "atF": 0.7
+    },
+    {
+     "kind": "card",
+     "x": 1470,
+     "y": 190,
+     "id": 1704,
+     "name": "BOKUTO",
+     "sub": "UR",
+     "atF": 0.02,
+     "rot": 3
+    }
+   ]
+  },
+  {
+   "chapter": true,
+   "say": "The team against a Receive boss. It uses the Power lineup specialty, because Power counters Receive. Start: Korai, Hirugami, Futakuchi, Aone, Kunimi and Ushijima, with Yaku as libero. After rally 1, Shirabu comes in for Ushijima. After rally 3, Kenma comes in for Futakuchi. After rally 3, Oikawa comes in for Aone. After rally 3, Lev comes in for Kunimi. Test status: of 98 things this team relies on, 73 are confirmed by recordings, 12 are only partly seen and the rest is not tested yet.",
+   "els": [
+    {
+     "kind": "tag",
+     "x": 120,
+     "y": 90,
+     "text": "Global · vs Receive boss"
+    },
+    {
+     "kind": "subs",
+     "x": 120,
+     "y": 200,
+     "tokens": [
+      {
+       "pos": 1,
+       "id": 5701,
+       "name": "KORAI",
+       "hl": true
+      },
+      {
+       "pos": 2,
+       "id": 5702,
+       "name": "HIRUGAMI",
+       "hl": true
+      },
+      {
+       "pos": 3,
+       "id": 5104,
+       "name": "FUTAKUCHI",
+       "hl": true
+      },
+      {
+       "pos": 4,
+       "id": 5103,
+       "name": "AONE",
+       "hl": true
+      },
+      {
+       "pos": 5,
+       "id": 5401,
+       "name": "KUNIMI",
+       "hl": false
+      },
+      {
+       "pos": 6,
+       "id": 1601,
+       "name": "USHIJIMA",
+       "hl": false
+      }
+     ],
+     "libero": {
+      "id": 5303,
+      "name": "YAKU"
+     },
+     "subs": [
+      {
+       "id": 5205,
+       "name": "SHIRABU",
+       "pos": 6,
+       "label": "AFTER RALLY 1",
+       "cue": "After rally 1, Shirabu comes"
+      },
+      {
+       "id": 5801,
+       "name": "KENMA",
+       "pos": 3,
+       "label": "AFTER RALLY 3",
+       "cue": "After rally 3, Kenma comes"
+      },
+      {
+       "id": 5501,
+       "name": "OIKAWA",
+       "pos": 4,
+       "label": "AFTER RALLY 3",
+       "cue": "After rally 3, Oikawa comes"
+      },
+      {
+       "id": 5802,
+       "name": "LEV",
+       "pos": 5,
+       "label": "AFTER RALLY 3",
+       "cue": "After rally 3, Lev comes"
+      }
+     ],
+     "atF": 0.02
+    }
+   ]
+  },
+  {
+   "say": "The starters bring the tags: 4 times Power at kick-off gives plus 15 percent counter bonus against Receive for the whole match, even after they went out. With Kenma, Oikawa, Lev and Shirabu on the court from the start there is no counter, and the team makes 54 percent less. Do not sub too early: Shirabu comes in after rally 1, the other three only after rally 3. All four after rally 1: minus 8 percent. The fourth sub counts: without Shirabu, Blazing Beach, it is 18 percent less. If you do not have him, Koganegawa, Sports Festival, in his place costs only 2 to 3 percent.",
+   "els": [
+    {
+     "kind": "tag",
+     "x": 120,
+     "y": 90,
+     "text": "vs Receive · how to play it"
+    },
+    {
+     "kind": "chip",
+     "x": 120,
+     "y": 230,
+     "head": "Counter tags",
+     "text": "4× Power at kick-off: +15 % · wrong starters −54 %",
+     "w": 1660,
+     "color": "",
+     "atF": 0.02
+    },
+    {
+     "kind": "chip",
+     "x": 120,
+     "y": 460,
+     "head": "Sub timing",
+     "text": "Shirabu comes in after rally 1, the other three only after rally 3",
+     "w": 1660,
+     "color": "",
+     "atF": 0.32
+    },
+    {
+     "kind": "chip",
+     "x": 120,
+     "y": 690,
+     "head": "4th sub",
+     "text": "without Shirabu: −18 %",
+     "w": 1660,
+     "color": "",
+     "atF": 0.62
+    }
+   ]
+  },
+  {
+   "say": "Libero Yaku, Fireworks Festival, comes in for the opposite. For the middle blocker instead of the opposite: minus 29 percent. With Watari instead of Yaku: minus 15 percent. Do not give away the first point here: with the serve trick it would be 28 percent less.",
+   "els": [
+    {
+     "kind": "tag",
+     "x": 120,
+     "y": 90,
+     "text": "vs Receive · more tips"
+    },
+    {
+     "kind": "chip",
+     "x": 120,
+     "y": 230,
+     "head": "Libero",
+     "text": "Yaku for the OP · for the MB −29 %",
+     "w": 1660,
+     "color": "",
+     "atF": 0.02
+    },
+    {
+     "kind": "chip",
+     "x": 120,
+     "y": 460,
+     "head": "First point",
+     "text": "keep it · serve trick would be −28 %",
+     "w": 1660,
+     "color": "r",
+     "atF": 0.32
+    }
+   ]
+  },
+  {
+   "say": "Bond: Winter Sports, Korai and Hirugami. Without this bond the team scores 7 percent less. That is confirmed by a real match recording. All its players stay on the court, so it stays active.",
+   "els": [
+    {
+     "kind": "tag",
+     "x": 120,
+     "y": 90,
+     "text": "vs Receive · bond Winter Sports"
+    },
+    {
+     "kind": "chip",
+     "x": 120,
+     "y": 230,
+     "head": "Players",
+     "text": "Korai + Hirugami",
+     "w": 1300,
+     "atF": 0.05
+    },
+    {
+     "kind": "chip",
+     "x": 120,
+     "y": 360,
+     "head": "Without the bond",
+     "text": "−7 % team score",
+     "w": 1300,
+     "color": "r",
+     "cue": "Without this bond"
+    },
+    {
+     "kind": "chip",
+     "x": 120,
+     "y": 490,
+     "head": "TESTED IN GAME ✓",
+     "text": "in the real game",
+     "w": 1300,
+     "color": "g",
+     "atF": 0.35
+    },
+    {
+     "kind": "chip",
+     "x": 120,
+     "y": 640,
+     "head": "Substitutions",
+     "text": "bond stays active",
+     "w": 1300,
+     "color": "b",
+     "atF": 0.6
+    }
+   ]
+  },
+  {
+   "say": "Bond: Term-End, Kenma and Lev. Without this bond the team scores 3.9 percent less. Nobody has tested this in the game yet. All its players stay on the court, so it stays active.",
+   "els": [
+    {
+     "kind": "tag",
+     "x": 120,
+     "y": 90,
+     "text": "vs Receive · bond Term-End"
+    },
+    {
+     "kind": "chip",
+     "x": 120,
+     "y": 230,
+     "head": "Players",
+     "text": "Kenma + Lev",
+     "w": 1300,
+     "atF": 0.05
+    },
+    {
+     "kind": "chip",
+     "x": 120,
+     "y": 360,
+     "head": "Without the bond",
+     "text": "−3.9 % team score",
+     "w": 1300,
+     "color": "r",
+     "cue": "Without this bond"
+    },
+    {
+     "kind": "chip",
+     "x": 120,
+     "y": 490,
+     "head": "NOT TESTED YET",
+     "text": "in the real game",
+     "w": 1300,
+     "color": "k",
+     "atF": 0.35
+    },
+    {
+     "kind": "chip",
+     "x": 120,
+     "y": 640,
+     "head": "Substitutions",
+     "text": "bond stays active",
+     "w": 1300,
+     "color": "b",
+     "atF": 0.6
+    }
+   ]
+  },
+  {
+   "say": "Bond stars: with one star instead of five the team loses 3.5 percent, with three stars 1.3 percent.",
+   "els": [
+    {
+     "kind": "tag",
+     "x": 120,
+     "y": 90,
+     "text": "vs Receive · bond stars"
+    },
+    {
+     "kind": "chip",
+     "x": 120,
+     "y": 300,
+     "head": "1 star",
+     "text": "−3.5 %",
+     "w": 1300,
+     "atF": 0.2
+    },
+    {
+     "kind": "chip",
+     "x": 120,
+     "y": 430,
+     "head": "3 stars",
+     "text": "−1.3 %",
+     "w": 1300,
+     "atF": 0.6
+    }
+   ]
+  },
+  {
+   "chapter": false,
+   "say": "Kunimi from Sports Festival: support from his skills. He starts and leaves after rally 3. ",
+   "els": [
+    {
+     "kind": "tag",
+     "x": 120,
+     "y": 90,
+     "text": "vs Receive · Kunimi SpF"
+    },
+    {
+     "kind": "chip",
+     "x": 120,
+     "y": 230,
+     "head": "Role",
+     "text": "support from his skills",
+     "w": 1300,
+     "color": "g",
+     "atF": 0.05
+    },
+    {
+     "kind": "chip",
+     "x": 120,
+     "y": 360,
+     "head": "On court",
+     "text": "starts, out after rally 3",
+     "w": 1300,
+     "atF": 0.3
+    },
+    {
+     "kind": "card",
+     "x": 1470,
+     "y": 190,
+     "id": 5401,
+     "name": "KUNIMI",
+     "sub": "SP · SpF",
+     "atF": 0.02,
+     "rot": 3
+    }
+   ]
+  },
+  {
+   "say": "You do not have Kunimi? The best replacement on his spot is Kunimi SR, and the team loses 20.9 percent.",
+   "els": [
+    {
+     "kind": "tag",
+     "x": 120,
+     "y": 90,
+     "text": "Kunimi SpF · budget option"
+    },
+    {
+     "kind": "chip",
+     "x": 120,
+     "y": 300,
+     "head": "Best replacement",
+     "text": "Kunimi (SR)",
+     "w": 1300,
+     "color": "b",
+     "atF": 0.3
+    },
+    {
+     "kind": "chip",
+     "x": 120,
+     "y": 430,
+     "head": "Team score",
+     "text": "−20.9 %",
+     "w": 1300,
+     "color": "r",
+     "atF": 0.7
+    },
+    {
+     "kind": "card",
+     "x": 1470,
+     "y": 190,
+     "id": 1213,
+     "name": "KUNIMI",
+     "sub": "SR",
+     "atF": 0.02,
+     "rot": 3
+    }
+   ]
+  },
+  {
+   "chapter": false,
+   "say": "Ushijima UR: support from his skills. He starts and leaves after rally 1. ",
+   "els": [
+    {
+     "kind": "tag",
+     "x": 120,
+     "y": 90,
+     "text": "vs Receive · Ushijima (UR)"
+    },
+    {
+     "kind": "chip",
+     "x": 120,
+     "y": 230,
+     "head": "Role",
+     "text": "support from his skills",
+     "w": 1300,
+     "color": "g",
+     "atF": 0.05
+    },
+    {
+     "kind": "chip",
+     "x": 120,
+     "y": 360,
+     "head": "On court",
+     "text": "starts, out after rally 1",
+     "w": 1300,
+     "atF": 0.3
+    },
+    {
+     "kind": "card",
+     "x": 1470,
+     "y": 190,
+     "id": 1601,
+     "name": "USHIJIMA",
+     "sub": "UR",
+     "atF": 0.02,
+     "rot": 3
+    }
+   ]
+  },
+  {
+   "say": "You do not have Ushijima? Kyotani SSR does the same job with almost no loss.",
+   "els": [
+    {
+     "kind": "tag",
+     "x": 120,
+     "y": 90,
+     "text": "Ushijima (UR) · budget option"
+    },
+    {
+     "kind": "chip",
+     "x": 120,
+     "y": 300,
+     "head": "Best replacement",
+     "text": "Kyotani (SSR)",
+     "w": 1300,
+     "color": "b",
+     "atF": 0.3
+    },
+    {
+     "kind": "chip",
+     "x": 120,
+     "y": 430,
+     "head": "Team score",
+     "text": "almost the same",
+     "w": 1300,
+     "color": "g",
+     "atF": 0.7
+    },
+    {
+     "kind": "card",
+     "x": 1470,
+     "y": 190,
+     "id": 1216,
+     "name": "KYOTANI",
+     "sub": "SSR",
+     "atF": 0.02,
+     "rot": 3
+    }
+   ]
+  },
+  {
+   "chapter": false,
+   "say": "Yaku from Fireworks Festival: second setter. He is the libero. Per match he makes 1.4 sets and 2.2 receives. ",
+   "els": [
+    {
+     "kind": "tag",
+     "x": 120,
+     "y": 90,
+     "text": "vs Receive · Yaku FF"
+    },
+    {
+     "kind": "chip",
+     "x": 120,
+     "y": 230,
+     "head": "Role",
+     "text": "second setter",
+     "w": 1300,
+     "color": "g",
+     "atF": 0.05
+    },
+    {
+     "kind": "chip",
+     "x": 120,
+     "y": 360,
+     "head": "On court",
+     "text": "libero",
+     "w": 1300,
+     "atF": 0.3
+    },
+    {
+     "kind": "chip",
+     "x": 120,
+     "y": 490,
+     "head": "Per match",
+     "text": "1.4 sets · 2.2 receives",
+     "w": 1300,
+     "color": "b",
+     "atF": 0.5
+    },
+    {
+     "kind": "card",
+     "x": 1470,
+     "y": 190,
+     "id": 5303,
+     "name": "YAKU",
+     "sub": "SP · FF",
+     "atF": 0.02,
+     "rot": 3
+    }
+   ]
+  },
+  {
+   "say": "You do not have Yaku? The best replacement on his spot is Nishinoya from Jazz, and the team loses 14.5 percent.",
+   "els": [
+    {
+     "kind": "tag",
+     "x": 120,
+     "y": 90,
+     "text": "Yaku FF · budget option"
+    },
+    {
+     "kind": "chip",
+     "x": 120,
+     "y": 300,
+     "head": "Best replacement",
+     "text": "Nishinoya Jazz",
+     "w": 1300,
+     "color": "b",
+     "atF": 0.3
+    },
+    {
+     "kind": "chip",
+     "x": 120,
+     "y": 430,
+     "head": "Team score",
+     "text": "−14.5 %",
+     "w": 1300,
+     "color": "r",
+     "atF": 0.7
+    },
+    {
+     "kind": "card",
+     "x": 1470,
+     "y": 190,
+     "id": 5903,
+     "name": "NISHINOYA",
+     "sub": "SP · Jazz",
+     "atF": 0.02,
+     "rot": 3
+    }
+   ]
+  },
+  {
+   "chapter": false,
+   "say": "Kenma from Term-End: setter. He comes in after rally 3. Per match he makes 6.9 sets. ",
+   "els": [
+    {
+     "kind": "tag",
+     "x": 120,
+     "y": 90,
+     "text": "vs Receive · Kenma TE"
+    },
+    {
+     "kind": "chip",
+     "x": 120,
+     "y": 230,
+     "head": "Role",
+     "text": "setter",
+     "w": 1300,
+     "color": "g",
+     "atF": 0.05
+    },
+    {
+     "kind": "chip",
+     "x": 120,
+     "y": 360,
+     "head": "On court",
+     "text": "in after rally 3",
+     "w": 1300,
+     "atF": 0.3
+    },
+    {
+     "kind": "chip",
+     "x": 120,
+     "y": 490,
+     "head": "Per match",
+     "text": "6.9 sets",
+     "w": 1300,
+     "color": "b",
+     "atF": 0.5
+    },
+    {
+     "kind": "card",
+     "x": 1470,
+     "y": 190,
+     "id": 5801,
+     "name": "KENMA",
+     "sub": "SP · TE",
+     "atF": 0.02,
+     "rot": 3
+    }
+   ]
+  },
+  {
+   "say": "You do not have Kenma? The best replacement on his spot is Koganegawa from Sports Festival, and the team loses 9.4 percent.",
+   "els": [
+    {
+     "kind": "tag",
+     "x": 120,
+     "y": 90,
+     "text": "Kenma TE · budget option"
+    },
+    {
+     "kind": "chip",
+     "x": 120,
+     "y": 300,
+     "head": "Best replacement",
+     "text": "Koganegawa SpF",
+     "w": 1300,
+     "color": "b",
+     "atF": 0.3
+    },
+    {
+     "kind": "chip",
+     "x": 120,
+     "y": 430,
+     "head": "Team score",
+     "text": "−9.4 %",
+     "w": 1300,
+     "color": "r",
+     "atF": 0.7
+    },
+    {
+     "kind": "card",
+     "x": 1470,
+     "y": 190,
+     "id": 5402,
+     "name": "KOGANEGAWA",
+     "sub": "SP · SpF",
+     "atF": 0.02,
+     "rot": 3
+    }
+   ]
+  },
+  {
+   "chapter": false,
+   "say": "Oikawa from School Festival: support from his skills. He comes in after rally 3. ",
+   "els": [
+    {
+     "kind": "tag",
+     "x": 120,
+     "y": 90,
+     "text": "vs Receive · Oikawa ScF"
+    },
+    {
+     "kind": "chip",
+     "x": 120,
+     "y": 230,
+     "head": "Role",
+     "text": "support from his skills",
+     "w": 1300,
+     "color": "g",
+     "atF": 0.05
+    },
+    {
+     "kind": "chip",
+     "x": 120,
+     "y": 360,
+     "head": "On court",
+     "text": "in after rally 3",
+     "w": 1300,
+     "atF": 0.3
+    },
+    {
+     "kind": "card",
+     "x": 1470,
+     "y": 190,
+     "id": 5501,
+     "name": "OIKAWA",
+     "sub": "SP · ScF",
+     "atF": 0.02,
+     "rot": 3
+    }
+   ]
+  },
+  {
+   "say": "You do not have Oikawa? The best replacement on his spot is Koganegawa from Sports Festival, and the team loses 13.6 percent.",
+   "els": [
+    {
+     "kind": "tag",
+     "x": 120,
+     "y": 90,
+     "text": "Oikawa ScF · budget option"
+    },
+    {
+     "kind": "chip",
+     "x": 120,
+     "y": 300,
+     "head": "Best replacement",
+     "text": "Koganegawa SpF",
+     "w": 1300,
+     "color": "b",
+     "atF": 0.3
+    },
+    {
+     "kind": "chip",
+     "x": 120,
+     "y": 430,
+     "head": "Team score",
+     "text": "−13.6 %",
+     "w": 1300,
+     "color": "r",
+     "atF": 0.7
+    },
+    {
+     "kind": "card",
+     "x": 1470,
+     "y": 190,
+     "id": 5402,
+     "name": "KOGANEGAWA",
+     "sub": "SP · SpF",
+     "atF": 0.02,
+     "rot": 3
+    }
+   ]
+  },
+  {
+   "chapter": false,
+   "say": "Lev from Term-End: support from his skills. He comes in after rally 3. ",
+   "els": [
+    {
+     "kind": "tag",
+     "x": 120,
+     "y": 90,
+     "text": "vs Receive · Lev TE"
+    },
+    {
+     "kind": "chip",
+     "x": 120,
+     "y": 230,
+     "head": "Role",
+     "text": "support from his skills",
+     "w": 1300,
+     "color": "g",
+     "atF": 0.05
+    },
+    {
+     "kind": "chip",
+     "x": 120,
+     "y": 360,
+     "head": "On court",
+     "text": "in after rally 3",
+     "w": 1300,
+     "atF": 0.3
+    },
+    {
+     "kind": "card",
+     "x": 1470,
+     "y": 190,
+     "id": 5802,
+     "name": "LEV",
+     "sub": "SP · TE",
+     "atF": 0.02,
+     "rot": 3
+    }
+   ]
+  },
+  {
+   "say": "You do not have Lev? The best replacement on his spot is Koganegawa from Sports Festival, and the team loses 9.9 percent.",
+   "els": [
+    {
+     "kind": "tag",
+     "x": 120,
+     "y": 90,
+     "text": "Lev TE · budget option"
+    },
+    {
+     "kind": "chip",
+     "x": 120,
+     "y": 300,
+     "head": "Best replacement",
+     "text": "Koganegawa SpF",
+     "w": 1300,
+     "color": "b",
+     "atF": 0.3
+    },
+    {
+     "kind": "chip",
+     "x": 120,
+     "y": 430,
+     "head": "Team score",
+     "text": "−9.9 %",
+     "w": 1300,
+     "color": "r",
+     "atF": 0.7
+    },
+    {
+     "kind": "card",
+     "x": 1470,
+     "y": 190,
+     "id": 5402,
+     "name": "KOGANEGAWA",
+     "sub": "SP · SpF",
+     "atF": 0.02,
+     "rot": 3
+    }
+   ]
+  },
+  {
+   "chapter": false,
+   "say": "Shirabu from Blazing Beach: setter. He comes in after rally 1. Per match he makes 7.9 sets. ",
+   "els": [
+    {
+     "kind": "tag",
+     "x": 120,
+     "y": 90,
+     "text": "vs Receive · Shirabu BB"
+    },
+    {
+     "kind": "chip",
+     "x": 120,
+     "y": 230,
+     "head": "Role",
+     "text": "setter",
+     "w": 1300,
+     "color": "g",
+     "atF": 0.05
+    },
+    {
+     "kind": "chip",
+     "x": 120,
+     "y": 360,
+     "head": "On court",
+     "text": "in after rally 1",
+     "w": 1300,
+     "atF": 0.3
+    },
+    {
+     "kind": "chip",
+     "x": 120,
+     "y": 490,
+     "head": "Per match",
+     "text": "7.9 sets",
+     "w": 1300,
+     "color": "b",
+     "atF": 0.5
+    },
+    {
+     "kind": "card",
+     "x": 1470,
+     "y": 190,
+     "id": 5205,
+     "name": "SHIRABU",
+     "sub": "SP · BB",
+     "atF": 0.02,
+     "rot": 3
+    }
+   ]
+  },
+  {
+   "say": "You do not have Shirabu? The best replacement on his spot is Koganegawa from Sports Festival, and the team loses 1.9 percent.",
+   "els": [
+    {
+     "kind": "tag",
+     "x": 120,
+     "y": 90,
+     "text": "Shirabu BB · budget option"
+    },
+    {
+     "kind": "chip",
+     "x": 120,
+     "y": 300,
+     "head": "Best replacement",
+     "text": "Koganegawa SpF",
+     "w": 1300,
+     "color": "b",
+     "atF": 0.3
+    },
+    {
+     "kind": "chip",
+     "x": 120,
+     "y": 430,
+     "head": "Team score",
+     "text": "−1.9 %",
+     "w": 1300,
+     "color": "r",
+     "atF": 0.7
+    },
+    {
+     "kind": "card",
+     "x": 1470,
+     "y": 190,
+     "id": 5402,
+     "name": "KOGANEGAWA",
+     "sub": "SP · SpF",
+     "atF": 0.02,
+     "rot": 3
+    }
+   ]
+  },
+  {
+   "chapter": false,
+   "say": "Sugawara from After-School: bench support. He stays on the bench the whole match. ",
+   "els": [
+    {
+     "kind": "tag",
+     "x": 120,
+     "y": 90,
+     "text": "vs Receive · Sugawara AS"
+    },
+    {
+     "kind": "chip",
+     "x": 120,
+     "y": 230,
+     "head": "Role",
+     "text": "bench support",
+     "w": 1300,
+     "color": "g",
+     "atF": 0.05
+    },
+    {
+     "kind": "chip",
+     "x": 120,
+     "y": 360,
+     "head": "On court",
+     "text": "bench only",
+     "w": 1300,
+     "atF": 0.3
+    },
+    {
+     "kind": "card",
+     "x": 1470,
+     "y": 190,
+     "id": 5102,
+     "name": "SUGAWARA",
+     "sub": "SP · AS",
+     "atF": 0.02,
+     "rot": 3
+    }
+   ]
+  },
+  {
+   "say": "You do not have Sugawara? The best replacement on his spot is Koganegawa from Practice, and the team loses 1.7 percent.",
+   "els": [
+    {
+     "kind": "tag",
+     "x": 120,
+     "y": 90,
+     "text": "Sugawara AS · budget option"
+    },
+    {
+     "kind": "chip",
+     "x": 120,
+     "y": 300,
+     "head": "Best replacement",
+     "text": "Koganegawa Practice",
+     "w": 1300,
+     "color": "b",
+     "atF": 0.3
+    },
+    {
+     "kind": "chip",
+     "x": 120,
+     "y": 430,
+     "head": "Team score",
+     "text": "−1.7 %",
+     "w": 1300,
+     "color": "r",
+     "atF": 0.7
+    },
+    {
+     "kind": "card",
+     "x": 1470,
+     "y": 190,
+     "id": 1557,
+     "name": "KOGANEGAWA",
+     "sub": "SR · Practice",
+     "atF": 0.02,
+     "rot": 3
+    }
+   ]
+  },
+  {
+   "say": "Sugawara also works from the bench. Resonance 4, worth 1.9 percent. That is confirmed by a real match recording.",
+   "els": [
+    {
+     "kind": "tag",
+     "x": 120,
+     "y": 90,
+     "text": "Sugawara AS · from the bench"
+    },
+    {
+     "kind": "chip",
+     "x": 120,
+     "y": 230,
+     "head": "Resonance 4",
+     "text": "TESTED IN GAME ✓  ·  worth 1.9 %",
+     "w": 1300,
+     "color": "g",
+     "atF": 0.1
+    },
+    {
+     "kind": "card",
+     "x": 1470,
+     "y": 190,
+     "id": 5102,
+     "name": "SUGAWARA",
+     "sub": "SP · AS",
+     "atF": 0.02,
+     "rot": 3
+    }
+   ]
+  },
+  {
+   "chapter": true,
+   "say": "The team against a Power boss. It uses the Block lineup specialty, because Block counters Power. Start: Futakuchi, Korai, Hirugami, Aone, Onagawa and Kamasaki, with Yaku as libero. After rally 2, Kenma comes in for Futakuchi. After rally 2, Lev comes in for Aone. After rally 2, Oikawa comes in for Onagawa. After rally 4, Shirabu comes in for Kamasaki. Test status: of 100 things this team relies on, 69 are confirmed by recordings, 11 are only partly seen and the rest is not tested yet.",
+   "els": [
+    {
+     "kind": "tag",
+     "x": 120,
+     "y": 90,
+     "text": "Global · vs Power boss"
+    },
+    {
+     "kind": "subs",
+     "x": 120,
+     "y": 200,
+     "tokens": [
+      {
+       "pos": 1,
+       "id": 5104,
+       "name": "FUTAKUCHI",
+       "hl": true
+      },
+      {
+       "pos": 2,
+       "id": 5701,
+       "name": "KORAI",
+       "hl": true
+      },
+      {
+       "pos": 3,
+       "id": 5702,
+       "name": "HIRUGAMI",
+       "hl": true
+      },
+      {
+       "pos": 4,
+       "id": 5103,
+       "name": "AONE",
+       "hl": true
+      },
+      {
+       "pos": 5,
+       "id": 1508,
+       "name": "ONAGAWA",
+       "hl": false
+      },
+      {
+       "pos": 6,
+       "id": 1501,
+       "name": "KAMASAKI",
+       "hl": false
+      }
+     ],
+     "libero": {
+      "id": 5303,
+      "name": "YAKU"
+     },
+     "subs": [
+      {
+       "id": 5801,
+       "name": "KENMA",
+       "pos": 1,
+       "label": "AFTER RALLY 2",
+       "cue": "After rally 2, Kenma comes"
+      },
+      {
+       "id": 5802,
+       "name": "LEV",
+       "pos": 4,
+       "label": "AFTER RALLY 2",
+       "cue": "After rally 2, Lev comes"
+      },
+      {
+       "id": 5501,
+       "name": "OIKAWA",
+       "pos": 5,
+       "label": "AFTER RALLY 2",
+       "cue": "After rally 2, Oikawa comes"
+      },
+      {
+       "id": 5205,
+       "name": "SHIRABU",
+       "pos": 6,
+       "label": "AFTER RALLY 4",
+       "cue": "After rally 4, Shirabu comes"
+      }
+     ],
+     "atF": 0.02
+    }
+   ]
+  },
+  {
+   "say": "The starters bring the tags: 6 times Block at kick-off gives plus 25 percent counter bonus against Power for the whole match, even after they went out. With Kenma, Lev, Oikawa and Shirabu on the court from the start there is no counter, and the team makes 57 percent less. Give away the first point, serve trick: without it, it is 22 percent less. Do not sub too early: Futakuchi, Aone and Onagawa go out after rally 2, Kamasaki after rally 4. All four after rally 1: minus 11 percent.",
+   "els": [
+    {
+     "kind": "tag",
+     "x": 120,
+     "y": 90,
+     "text": "vs Power · how to play it"
+    },
+    {
+     "kind": "chip",
+     "x": 120,
+     "y": 230,
+     "head": "Counter tags",
+     "text": "6× Block at kick-off: +25 % · wrong starters −57 %",
+     "w": 1660,
+     "color": "",
+     "atF": 0.02
+    },
+    {
+     "kind": "chip",
+     "x": 120,
+     "y": 460,
+     "head": "First point",
+     "text": "give it away (serve trick) · without it −22 %",
+     "w": 1660,
+     "color": "r",
+     "atF": 0.32
+    },
+    {
+     "kind": "chip",
+     "x": 120,
+     "y": 690,
+     "head": "Sub timing",
+     "text": "Futakuchi, Aone and Onagawa go out after rally 2, Kamasaki after rally 4",
+     "w": 1660,
+     "color": "",
+     "atF": 0.62
+    }
+   ]
+  },
+  {
+   "say": "The fourth sub counts: without Shirabu, Blazing Beach, it is 15 percent less. If you do not have him, Koganegawa, Sports Festival, in his place costs only about 2 percent. Libero Yaku, Fireworks Festival, comes in for the middle blocker. For the opposite instead of the middle blocker: minus 13 percent. With Sakunami instead of Yaku: minus 15 percent. Aone leads the block while he is on the court. On Auto: minus 7 percent.",
+   "els": [
+    {
+     "kind": "tag",
+     "x": 120,
+     "y": 90,
+     "text": "vs Power · more tips"
+    },
+    {
+     "kind": "chip",
+     "x": 120,
+     "y": 230,
+     "head": "4th sub",
+     "text": "without Shirabu: −15 %",
+     "w": 1660,
+     "color": "",
+     "atF": 0.02
+    },
+    {
+     "kind": "chip",
+     "x": 120,
+     "y": 460,
+     "head": "Libero",
+     "text": "Yaku for the MB · for the OP −13 %",
+     "w": 1660,
+     "color": "",
+     "atF": 0.32
+    },
+    {
+     "kind": "chip",
+     "x": 120,
+     "y": 690,
+     "head": "Block lead",
+     "text": "Aone · on Auto −7 %",
+     "w": 1660,
+     "color": "",
+     "atF": 0.62
+    }
+   ]
+  },
+  {
+   "say": "Bond: Winter Sports, Korai and Hirugami. Without this bond the team scores 6.2 percent less. That is confirmed by a real match recording. All its players stay on the court, so it stays active.",
+   "els": [
+    {
+     "kind": "tag",
+     "x": 120,
+     "y": 90,
+     "text": "vs Power · bond Winter Sports"
+    },
+    {
+     "kind": "chip",
+     "x": 120,
+     "y": 230,
+     "head": "Players",
+     "text": "Korai + Hirugami",
+     "w": 1300,
+     "atF": 0.05
+    },
+    {
+     "kind": "chip",
+     "x": 120,
+     "y": 360,
+     "head": "Without the bond",
+     "text": "−6.2 % team score",
+     "w": 1300,
+     "color": "r",
+     "cue": "Without this bond"
+    },
+    {
+     "kind": "chip",
+     "x": 120,
+     "y": 490,
+     "head": "TESTED IN GAME ✓",
+     "text": "in the real game",
+     "w": 1300,
+     "color": "g",
+     "atF": 0.35
+    },
+    {
+     "kind": "chip",
+     "x": 120,
+     "y": 640,
+     "head": "Substitutions",
+     "text": "bond stays active",
+     "w": 1300,
+     "color": "b",
+     "atF": 0.6
+    }
+   ]
+  },
+  {
+   "say": "Bond: Term-End, Kenma and Lev. Without this bond the team scores 4.6 percent less. Nobody has tested this in the game yet. All its players stay on the court, so it stays active.",
+   "els": [
+    {
+     "kind": "tag",
+     "x": 120,
+     "y": 90,
+     "text": "vs Power · bond Term-End"
+    },
+    {
+     "kind": "chip",
+     "x": 120,
+     "y": 230,
+     "head": "Players",
+     "text": "Kenma + Lev",
+     "w": 1300,
+     "atF": 0.05
+    },
+    {
+     "kind": "chip",
+     "x": 120,
+     "y": 360,
+     "head": "Without the bond",
+     "text": "−4.6 % team score",
+     "w": 1300,
+     "color": "r",
+     "cue": "Without this bond"
+    },
+    {
+     "kind": "chip",
+     "x": 120,
+     "y": 490,
+     "head": "NOT TESTED YET",
+     "text": "in the real game",
+     "w": 1300,
+     "color": "k",
+     "atF": 0.35
+    },
+    {
+     "kind": "chip",
+     "x": 120,
+     "y": 640,
+     "head": "Substitutions",
+     "text": "bond stays active",
+     "w": 1300,
+     "color": "b",
+     "atF": 0.6
+    }
+   ]
+  },
+  {
+   "say": "Bond stars: with one star instead of five the team loses 2.4 percent, with three stars 1.2 percent.",
+   "els": [
+    {
+     "kind": "tag",
+     "x": 120,
+     "y": 90,
+     "text": "vs Power · bond stars"
+    },
+    {
+     "kind": "chip",
+     "x": 120,
+     "y": 300,
+     "head": "1 star",
+     "text": "−2.4 %",
+     "w": 1300,
+     "atF": 0.2
+    },
+    {
+     "kind": "chip",
+     "x": 120,
+     "y": 430,
+     "head": "3 stars",
+     "text": "−1.2 %",
+     "w": 1300,
+     "atF": 0.6
+    }
+   ]
+  },
+  {
+   "chapter": false,
+   "say": "Onagawa R: support from his skills. He starts and leaves after rally 2. ",
+   "els": [
+    {
+     "kind": "tag",
+     "x": 120,
+     "y": 90,
+     "text": "vs Power · Onagawa (R)"
+    },
+    {
+     "kind": "chip",
+     "x": 120,
+     "y": 230,
+     "head": "Role",
+     "text": "support from his skills",
+     "w": 1300,
+     "color": "g",
+     "atF": 0.05
+    },
+    {
+     "kind": "chip",
+     "x": 120,
+     "y": 360,
+     "head": "On court",
+     "text": "starts, out after rally 2",
+     "w": 1300,
+     "atF": 0.3
+    },
+    {
+     "kind": "card",
+     "x": 1470,
+     "y": 190,
+     "id": 1508,
+     "name": "ONAGAWA",
+     "sub": "R",
+     "atF": 0.02,
+     "rot": 3
+    }
+   ]
+  },
+  {
+   "say": "You do not have Onagawa? Tendo from Winter Break does the same job with almost no loss.",
+   "els": [
+    {
+     "kind": "tag",
+     "x": 120,
+     "y": 90,
+     "text": "Onagawa (R) · budget option"
+    },
+    {
+     "kind": "chip",
+     "x": 120,
+     "y": 300,
+     "head": "Best replacement",
+     "text": "Tendo WB",
+     "w": 1300,
+     "color": "b",
+     "atF": 0.3
+    },
+    {
+     "kind": "chip",
+     "x": 120,
+     "y": 430,
+     "head": "Team score",
+     "text": "almost the same",
+     "w": 1300,
+     "color": "g",
+     "atF": 0.7
+    },
+    {
+     "kind": "card",
+     "x": 1470,
+     "y": 190,
+     "id": 5601,
+     "name": "TENDO",
+     "sub": "SP · WB",
+     "atF": 0.02,
+     "rot": 3
+    }
+   ]
+  },
+  {
+   "chapter": false,
+   "say": "Kamasaki SR: support from his skills. He starts and leaves after rally 4. ",
+   "els": [
+    {
+     "kind": "tag",
+     "x": 120,
+     "y": 90,
+     "text": "vs Power · Kamasaki (SR)"
+    },
+    {
+     "kind": "chip",
+     "x": 120,
+     "y": 230,
+     "head": "Role",
+     "text": "support from his skills",
+     "w": 1300,
+     "color": "g",
+     "atF": 0.05
+    },
+    {
+     "kind": "chip",
+     "x": 120,
+     "y": 360,
+     "head": "On court",
+     "text": "starts, out after rally 4",
+     "w": 1300,
+     "atF": 0.3
+    },
+    {
+     "kind": "card",
+     "x": 1470,
+     "y": 190,
+     "id": 1501,
+     "name": "KAMASAKI",
+     "sub": "SR",
+     "atF": 0.02,
+     "rot": 3
+    }
+   ]
+  },
+  {
+   "say": "You do not have Kamasaki? Fukiage R does the same job with almost no loss.",
+   "els": [
+    {
+     "kind": "tag",
+     "x": 120,
+     "y": 90,
+     "text": "Kamasaki (SR) · budget option"
+    },
+    {
+     "kind": "chip",
+     "x": 120,
+     "y": 300,
+     "head": "Best replacement",
+     "text": "Fukiage (R)",
+     "w": 1300,
+     "color": "b",
+     "atF": 0.3
+    },
+    {
+     "kind": "chip",
+     "x": 120,
+     "y": 430,
+     "head": "Team score",
+     "text": "almost the same",
+     "w": 1300,
+     "color": "g",
+     "atF": 0.7
+    },
+    {
+     "kind": "card",
+     "x": 1470,
+     "y": 190,
+     "id": 1511,
+     "name": "FUKIAGE",
+     "sub": "R",
+     "atF": 0.02,
+     "rot": 3
+    }
+   ]
+  },
+  {
+   "say": "Yaku you already know. In this team: libero.",
+   "els": [
+    {
+     "kind": "tag",
+     "x": 120,
+     "y": 90,
+     "text": "vs Power · Yaku FF"
+    },
+    {
+     "kind": "chip",
+     "x": 120,
+     "y": 300,
+     "head": "In this team",
+     "text": "libero",
+     "w": 1300,
+     "atF": 0.2
+    },
+    {
+     "kind": "card",
+     "x": 1470,
+     "y": 190,
+     "id": 5303,
+     "name": "YAKU",
+     "sub": "SP · FF",
+     "atF": 0.02,
+     "rot": 3
+    }
+   ]
+  },
+  {
+   "say": "Kenma you already know. In this team: he comes in after rally 2.",
+   "els": [
+    {
+     "kind": "tag",
+     "x": 120,
+     "y": 90,
+     "text": "vs Power · Kenma TE"
+    },
+    {
+     "kind": "chip",
+     "x": 120,
+     "y": 300,
+     "head": "In this team",
+     "text": "in after rally 2",
+     "w": 1300,
+     "atF": 0.2
+    },
+    {
+     "kind": "card",
+     "x": 1470,
+     "y": 190,
+     "id": 5801,
+     "name": "KENMA",
+     "sub": "SP · TE",
+     "atF": 0.02,
+     "rot": 3
+    }
+   ]
+  },
+  {
+   "say": "Lev you already know. In this team: he comes in after rally 2.",
+   "els": [
+    {
+     "kind": "tag",
+     "x": 120,
+     "y": 90,
+     "text": "vs Power · Lev TE"
+    },
+    {
+     "kind": "chip",
+     "x": 120,
+     "y": 300,
+     "head": "In this team",
+     "text": "in after rally 2",
+     "w": 1300,
+     "atF": 0.2
+    },
+    {
+     "kind": "card",
+     "x": 1470,
+     "y": 190,
+     "id": 5802,
+     "name": "LEV",
+     "sub": "SP · TE",
+     "atF": 0.02,
+     "rot": 3
+    }
+   ]
+  },
+  {
+   "say": "Oikawa you already know. In this team: he comes in after rally 2.",
+   "els": [
+    {
+     "kind": "tag",
+     "x": 120,
+     "y": 90,
+     "text": "vs Power · Oikawa ScF"
+    },
+    {
+     "kind": "chip",
+     "x": 120,
+     "y": 300,
+     "head": "In this team",
+     "text": "in after rally 2",
+     "w": 1300,
+     "atF": 0.2
+    },
+    {
+     "kind": "card",
+     "x": 1470,
+     "y": 190,
+     "id": 5501,
+     "name": "OIKAWA",
+     "sub": "SP · ScF",
+     "atF": 0.02,
+     "rot": 3
+    }
+   ]
+  },
+  {
+   "say": "Shirabu you already know. In this team: he comes in after rally 4.",
+   "els": [
+    {
+     "kind": "tag",
+     "x": 120,
+     "y": 90,
+     "text": "vs Power · Shirabu BB"
+    },
+    {
+     "kind": "chip",
+     "x": 120,
+     "y": 300,
+     "head": "In this team",
+     "text": "in after rally 4",
+     "w": 1300,
+     "atF": 0.2
+    },
+    {
+     "kind": "card",
+     "x": 1470,
+     "y": 190,
+     "id": 5205,
+     "name": "SHIRABU",
+     "sub": "SP · BB",
+     "atF": 0.02,
+     "rot": 3
+    }
+   ]
+  },
+  {
+   "say": "Kunimi you already know. In this team: he stays on the bench.",
+   "els": [
+    {
+     "kind": "tag",
+     "x": 120,
+     "y": 90,
+     "text": "vs Power · Kunimi SpF"
+    },
+    {
+     "kind": "chip",
+     "x": 120,
+     "y": 300,
+     "head": "In this team",
+     "text": "bench only",
+     "w": 1300,
+     "atF": 0.2
+    },
+    {
+     "kind": "card",
+     "x": 1470,
+     "y": 190,
+     "id": 5401,
+     "name": "KUNIMI",
+     "sub": "SP · SpF",
+     "atF": 0.02,
+     "rot": 3
+    }
+   ]
+  },
+  {
+   "say": "Sugawara you already know. In this team: he stays on the bench.",
+   "els": [
+    {
+     "kind": "tag",
+     "x": 120,
+     "y": 90,
+     "text": "vs Power · Sugawara AS"
+    },
+    {
+     "kind": "chip",
+     "x": 120,
+     "y": 300,
+     "head": "In this team",
+     "text": "bench only",
+     "w": 1300,
+     "atF": 0.2
+    },
+    {
+     "kind": "card",
+     "x": 1470,
+     "y": 190,
+     "id": 5102,
+     "name": "SUGAWARA",
+     "sub": "SP · AS",
+     "atF": 0.02,
+     "rot": 3
+    }
+   ]
+  },
+  {
+   "chapter": true,
+   "say": "The team against a Quick boss. It uses the Receive lineup specialty, because Receive counters Quick. Start: Onagawa, Korai, Aone, Hirugami, Hanamaki and Sawamura, with Yaku as libero. After rally 1, Lev comes in for Onagawa. After rally 1, Kenma comes in for Aone. After rally 1, Oikawa comes in for Hanamaki. After rally 4, Shirabu comes in for Sawamura. Test status: of 91 things this team relies on, 66 are confirmed by recordings, 11 are only partly seen and the rest is not tested yet.",
+   "els": [
+    {
+     "kind": "tag",
+     "x": 120,
+     "y": 90,
+     "text": "Global · vs Quick boss"
+    },
+    {
+     "kind": "subs",
+     "x": 120,
+     "y": 200,
+     "tokens": [
+      {
+       "pos": 1,
+       "id": 1508,
+       "name": "ONAGAWA",
+       "hl": false
+      },
+      {
+       "pos": 2,
+       "id": 5701,
+       "name": "KORAI",
+       "hl": true
+      },
+      {
+       "pos": 3,
+       "id": 5103,
+       "name": "AONE",
+       "hl": true
+      },
+      {
+       "pos": 4,
+       "id": 5702,
+       "name": "HIRUGAMI",
+       "hl": true
+      },
+      {
+       "pos": 5,
+       "id": 5206,
+       "name": "HANAMAKI",
+       "hl": false
+      },
+      {
+       "pos": 6,
+       "id": 1101,
+       "name": "SAWAMURA",
+       "hl": false
+      }
+     ],
+     "libero": {
+      "id": 5303,
+      "name": "YAKU"
+     },
+     "subs": [
+      {
+       "id": 5802,
+       "name": "LEV",
+       "pos": 1,
+       "label": "AFTER RALLY 1",
+       "cue": "After rally 1, Lev comes"
+      },
+      {
+       "id": 5801,
+       "name": "KENMA",
+       "pos": 3,
+       "label": "AFTER RALLY 1",
+       "cue": "After rally 1, Kenma comes"
+      },
+      {
+       "id": 5501,
+       "name": "OIKAWA",
+       "pos": 5,
+       "label": "AFTER RALLY 1",
+       "cue": "After rally 1, Oikawa comes"
+      },
+      {
+       "id": 5205,
+       "name": "SHIRABU",
+       "pos": 6,
+       "label": "AFTER RALLY 4",
+       "cue": "After rally 4, Shirabu comes"
+      }
+     ],
+     "atF": 0.02
+    }
+   ]
+  },
+  {
+   "say": "The starters bring the tags: 5 times Receive at kick-off gives plus 15 percent counter bonus against Quick for the whole match, even after they went out. With Lev, Kenma, Oikawa and Shirabu on the court from the start there is no counter, and the team makes 49 percent less. Give away the first point, serve trick: without it, it is 25 percent less. Set the subs exactly like this: three after rally 1, Daichi only after rally 4. All four after rally 1: minus 7 percent, all four after rally 2: minus 10 percent.",
+   "els": [
+    {
+     "kind": "tag",
+     "x": 120,
+     "y": 90,
+     "text": "vs Quick · how to play it"
+    },
+    {
+     "kind": "chip",
+     "x": 120,
+     "y": 230,
+     "head": "Counter tags",
+     "text": "5× Receive at kick-off: +15 % · wrong starters −49 %",
+     "w": 1660,
+     "color": "",
+     "atF": 0.02
+    },
+    {
+     "kind": "chip",
+     "x": 120,
+     "y": 460,
+     "head": "First point",
+     "text": "give it away (serve trick) · without it −25 %",
+     "w": 1660,
+     "color": "r",
+     "atF": 0.32
+    },
+    {
+     "kind": "chip",
+     "x": 120,
+     "y": 690,
+     "head": "Sub timing",
+     "text": "three after rally 1, Daichi only after rally 4",
+     "w": 1660,
+     "color": "",
+     "atF": 0.62
+    }
+   ]
+  },
+  {
+   "say": "The fourth sub counts: without Shirabu, Blazing Beach, it is 17 percent less. If you do not have him, Koganegawa, Sports Festival, in his place costs only 2 to 3 percent. Libero Yaku, Fireworks Festival, comes in for the opposite. For the middle blocker instead of the opposite: minus 27 percent. With Nishinoya instead of Yaku: minus 14 percent.",
+   "els": [
+    {
+     "kind": "tag",
+     "x": 120,
+     "y": 90,
+     "text": "vs Quick · more tips"
+    },
+    {
+     "kind": "chip",
+     "x": 120,
+     "y": 230,
+     "head": "4th sub",
+     "text": "without Shirabu: −17 %",
+     "w": 1660,
+     "color": "",
+     "atF": 0.02
+    },
+    {
+     "kind": "chip",
+     "x": 120,
+     "y": 460,
+     "head": "Libero",
+     "text": "Yaku for the OP · for the MB −27 %",
+     "w": 1660,
+     "color": "",
+     "atF": 0.32
+    }
+   ]
+  },
+  {
+   "say": "Bond: Winter Sports, Korai and Hirugami. Without this bond the team scores 7.4 percent less. That is confirmed by a real match recording. All its players stay on the court, so it stays active.",
+   "els": [
+    {
+     "kind": "tag",
+     "x": 120,
+     "y": 90,
+     "text": "vs Quick · bond Winter Sports"
+    },
+    {
+     "kind": "chip",
+     "x": 120,
+     "y": 230,
+     "head": "Players",
+     "text": "Korai + Hirugami",
+     "w": 1300,
+     "atF": 0.05
+    },
+    {
+     "kind": "chip",
+     "x": 120,
+     "y": 360,
+     "head": "Without the bond",
+     "text": "−7.4 % team score",
+     "w": 1300,
+     "color": "r",
+     "cue": "Without this bond"
+    },
+    {
+     "kind": "chip",
+     "x": 120,
+     "y": 490,
+     "head": "TESTED IN GAME ✓",
+     "text": "in the real game",
+     "w": 1300,
+     "color": "g",
+     "atF": 0.35
+    },
+    {
+     "kind": "chip",
+     "x": 120,
+     "y": 640,
+     "head": "Substitutions",
+     "text": "bond stays active",
+     "w": 1300,
+     "color": "b",
+     "atF": 0.6
+    }
+   ]
+  },
+  {
+   "say": "Bond: Term-End, Kenma and Lev. Without this bond the team scores 5.5 percent less. Nobody has tested this in the game yet. All its players stay on the court, so it stays active.",
+   "els": [
+    {
+     "kind": "tag",
+     "x": 120,
+     "y": 90,
+     "text": "vs Quick · bond Term-End"
+    },
+    {
+     "kind": "chip",
+     "x": 120,
+     "y": 230,
+     "head": "Players",
+     "text": "Kenma + Lev",
+     "w": 1300,
+     "atF": 0.05
+    },
+    {
+     "kind": "chip",
+     "x": 120,
+     "y": 360,
+     "head": "Without the bond",
+     "text": "−5.5 % team score",
+     "w": 1300,
+     "color": "r",
+     "cue": "Without this bond"
+    },
+    {
+     "kind": "chip",
+     "x": 120,
+     "y": 490,
+     "head": "NOT TESTED YET",
+     "text": "in the real game",
+     "w": 1300,
+     "color": "k",
+     "atF": 0.35
+    },
+    {
+     "kind": "chip",
+     "x": 120,
+     "y": 640,
+     "head": "Substitutions",
+     "text": "bond stays active",
+     "w": 1300,
+     "color": "b",
+     "atF": 0.6
+    }
+   ]
+  },
+  {
+   "say": "Bond stars: with one star instead of five the team loses 2.9 percent, with three stars 1.4 percent.",
+   "els": [
+    {
+     "kind": "tag",
+     "x": 120,
+     "y": 90,
+     "text": "vs Quick · bond stars"
+    },
+    {
+     "kind": "chip",
+     "x": 120,
+     "y": 300,
+     "head": "1 star",
+     "text": "−2.9 %",
+     "w": 1300,
+     "atF": 0.2
+    },
+    {
+     "kind": "chip",
+     "x": 120,
+     "y": 430,
+     "head": "3 stars",
+     "text": "−1.4 %",
+     "w": 1300,
+     "atF": 0.6
+    }
+   ]
+  },
+  {
+   "say": "Onagawa you already know. In this team: he starts and leaves after rally 1.",
+   "els": [
+    {
+     "kind": "tag",
+     "x": 120,
+     "y": 90,
+     "text": "vs Quick · Onagawa (R)"
+    },
+    {
+     "kind": "chip",
+     "x": 120,
+     "y": 300,
+     "head": "In this team",
+     "text": "starts, out after rally 1",
+     "w": 1300,
+     "atF": 0.2
+    },
+    {
+     "kind": "card",
+     "x": 1470,
+     "y": 190,
+     "id": 1508,
+     "name": "ONAGAWA",
+     "sub": "R",
+     "atF": 0.02,
+     "rot": 3
+    }
+   ]
+  },
+  {
+   "chapter": false,
+   "say": "Hanamaki from Blazing Beach: receiver. He starts and leaves after rally 1. Per match he makes 1.2 receives. ",
+   "els": [
+    {
+     "kind": "tag",
+     "x": 120,
+     "y": 90,
+     "text": "vs Quick · Hanamaki BB"
+    },
+    {
+     "kind": "chip",
+     "x": 120,
+     "y": 230,
+     "head": "Role",
+     "text": "receiver",
+     "w": 1300,
+     "color": "g",
+     "atF": 0.05
+    },
+    {
+     "kind": "chip",
+     "x": 120,
+     "y": 360,
+     "head": "On court",
+     "text": "starts, out after rally 1",
+     "w": 1300,
+     "atF": 0.3
+    },
+    {
+     "kind": "chip",
+     "x": 120,
+     "y": 490,
+     "head": "Per match",
+     "text": "1.2 receives",
+     "w": 1300,
+     "color": "b",
+     "atF": 0.5
+    },
+    {
+     "kind": "card",
+     "x": 1470,
+     "y": 190,
+     "id": 5206,
+     "name": "HANAMAKI",
+     "sub": "SP · BB",
+     "atF": 0.02,
+     "rot": 3
+    }
+   ]
+  },
+  {
+   "say": "You do not have Hanamaki? Iwaizumi from School Festival does the same job with almost no loss.",
+   "els": [
+    {
+     "kind": "tag",
+     "x": 120,
+     "y": 90,
+     "text": "Hanamaki BB · budget option"
+    },
+    {
+     "kind": "chip",
+     "x": 120,
+     "y": 300,
+     "head": "Best replacement",
+     "text": "Iwaizumi ScF",
+     "w": 1300,
+     "color": "b",
+     "atF": 0.3
+    },
+    {
+     "kind": "chip",
+     "x": 120,
+     "y": 430,
+     "head": "Team score",
+     "text": "almost the same",
+     "w": 1300,
+     "color": "g",
+     "atF": 0.7
+    },
+    {
+     "kind": "card",
+     "x": 1470,
+     "y": 190,
+     "id": 5502,
+     "name": "IWAIZUMI",
+     "sub": "SP · ScF",
+     "atF": 0.02,
+     "rot": 3
+    }
+   ]
+  },
+  {
+   "chapter": false,
+   "say": "Sawamura SSR: support from his skills. He starts and leaves after rally 4. ",
+   "els": [
+    {
+     "kind": "tag",
+     "x": 120,
+     "y": 90,
+     "text": "vs Quick · Sawamura (SSR)"
+    },
+    {
+     "kind": "chip",
+     "x": 120,
+     "y": 230,
+     "head": "Role",
+     "text": "support from his skills",
+     "w": 1300,
+     "color": "g",
+     "atF": 0.05
+    },
+    {
+     "kind": "chip",
+     "x": 120,
+     "y": 360,
+     "head": "On court",
+     "text": "starts, out after rally 4",
+     "w": 1300,
+     "atF": 0.3
+    },
+    {
+     "kind": "card",
+     "x": 1470,
+     "y": 190,
+     "id": 1101,
+     "name": "SAWAMURA",
+     "sub": "SSR",
+     "atF": 0.02,
+     "rot": 3
+    }
+   ]
+  },
+  {
+   "say": "You do not have Sawamura? The best replacement on his spot is Sawamura from Practice, and the team loses 2.2 percent.",
+   "els": [
+    {
+     "kind": "tag",
+     "x": 120,
+     "y": 90,
+     "text": "Sawamura (SSR) · budget option"
+    },
+    {
+     "kind": "chip",
+     "x": 120,
+     "y": 300,
+     "head": "Best replacement",
+     "text": "Sawamura Practice",
+     "w": 1300,
+     "color": "b",
+     "atF": 0.3
+    },
+    {
+     "kind": "chip",
+     "x": 120,
+     "y": 430,
+     "head": "Team score",
+     "text": "−2.2 %",
+     "w": 1300,
+     "color": "r",
+     "atF": 0.7
+    },
+    {
+     "kind": "card",
+     "x": 1470,
+     "y": 190,
+     "id": 1131,
+     "name": "SAWAMURA",
+     "sub": "SR · Practice",
+     "atF": 0.02,
+     "rot": 3
+    }
+   ]
+  },
+  {
+   "say": "Yaku you already know. In this team: libero.",
+   "els": [
+    {
+     "kind": "tag",
+     "x": 120,
+     "y": 90,
+     "text": "vs Quick · Yaku FF"
+    },
+    {
+     "kind": "chip",
+     "x": 120,
+     "y": 300,
+     "head": "In this team",
+     "text": "libero",
+     "w": 1300,
+     "atF": 0.2
+    },
+    {
+     "kind": "card",
+     "x": 1470,
+     "y": 190,
+     "id": 5303,
+     "name": "YAKU",
+     "sub": "SP · FF",
+     "atF": 0.02,
+     "rot": 3
+    }
+   ]
+  },
+  {
+   "say": "Lev you already know. In this team: he comes in after rally 1.",
+   "els": [
+    {
+     "kind": "tag",
+     "x": 120,
+     "y": 90,
+     "text": "vs Quick · Lev TE"
+    },
+    {
+     "kind": "chip",
+     "x": 120,
+     "y": 300,
+     "head": "In this team",
+     "text": "in after rally 1",
+     "w": 1300,
+     "atF": 0.2
+    },
+    {
+     "kind": "card",
+     "x": 1470,
+     "y": 190,
+     "id": 5802,
+     "name": "LEV",
+     "sub": "SP · TE",
+     "atF": 0.02,
+     "rot": 3
+    }
+   ]
+  },
+  {
+   "say": "Kenma you already know. In this team: he comes in after rally 1.",
+   "els": [
+    {
+     "kind": "tag",
+     "x": 120,
+     "y": 90,
+     "text": "vs Quick · Kenma TE"
+    },
+    {
+     "kind": "chip",
+     "x": 120,
+     "y": 300,
+     "head": "In this team",
+     "text": "in after rally 1",
+     "w": 1300,
+     "atF": 0.2
+    },
+    {
+     "kind": "card",
+     "x": 1470,
+     "y": 190,
+     "id": 5801,
+     "name": "KENMA",
+     "sub": "SP · TE",
+     "atF": 0.02,
+     "rot": 3
+    }
+   ]
+  },
+  {
+   "say": "Oikawa you already know. In this team: he comes in after rally 1.",
+   "els": [
+    {
+     "kind": "tag",
+     "x": 120,
+     "y": 90,
+     "text": "vs Quick · Oikawa ScF"
+    },
+    {
+     "kind": "chip",
+     "x": 120,
+     "y": 300,
+     "head": "In this team",
+     "text": "in after rally 1",
+     "w": 1300,
+     "atF": 0.2
+    },
+    {
+     "kind": "card",
+     "x": 1470,
+     "y": 190,
+     "id": 5501,
+     "name": "OIKAWA",
+     "sub": "SP · ScF",
+     "atF": 0.02,
+     "rot": 3
+    }
+   ]
+  },
+  {
+   "say": "Shirabu you already know. In this team: he comes in after rally 4.",
+   "els": [
+    {
+     "kind": "tag",
+     "x": 120,
+     "y": 90,
+     "text": "vs Quick · Shirabu BB"
+    },
+    {
+     "kind": "chip",
+     "x": 120,
+     "y": 300,
+     "head": "In this team",
+     "text": "in after rally 4",
+     "w": 1300,
+     "atF": 0.2
+    },
+    {
+     "kind": "card",
+     "x": 1470,
+     "y": 190,
+     "id": 5205,
+     "name": "SHIRABU",
+     "sub": "SP · BB",
+     "atF": 0.02,
+     "rot": 3
+    }
+   ]
+  },
+  {
+   "say": "Kunimi you already know. In this team: he stays on the bench.",
+   "els": [
+    {
+     "kind": "tag",
+     "x": 120,
+     "y": 90,
+     "text": "vs Quick · Kunimi SpF"
+    },
+    {
+     "kind": "chip",
+     "x": 120,
+     "y": 300,
+     "head": "In this team",
+     "text": "bench only",
+     "w": 1300,
+     "atF": 0.2
+    },
+    {
+     "kind": "card",
+     "x": 1470,
+     "y": 190,
+     "id": 5401,
+     "name": "KUNIMI",
+     "sub": "SP · SpF",
+     "atF": 0.02,
+     "rot": 3
+    }
+   ]
+  },
+  {
+   "say": "Sugawara you already know. In this team: he stays on the bench.",
+   "els": [
+    {
+     "kind": "tag",
+     "x": 120,
+     "y": 90,
+     "text": "vs Quick · Sugawara AS"
+    },
+    {
+     "kind": "chip",
+     "x": 120,
+     "y": 300,
+     "head": "In this team",
+     "text": "bench only",
+     "w": 1300,
+     "atF": 0.2
+    },
+    {
+     "kind": "card",
+     "x": 1470,
+     "y": 190,
+     "id": 5102,
+     "name": "SUGAWARA",
+     "sub": "SP · AS",
+     "atF": 0.02,
+     "rot": 3
+    }
+   ]
+  },
+  {
+   "chapter": true,
+   "say": "The team against a Block boss. It uses the Quick lineup specialty, because Quick counters Block. Start: Tendo, Korai, Hirugami, Aone, Futakuchi and Tsukishima, with Yaku as libero. After rally 2, Kenma comes in for Tendo. After rally 2, Lev comes in for Aone. After rally 2, Oikawa comes in for Futakuchi. After rally 4, Shirabu comes in for Tsukishima. Test status: of 106 things this team relies on, 72 are confirmed by recordings, 14 are only partly seen and the rest is not tested yet.",
+   "els": [
+    {
+     "kind": "tag",
+     "x": 120,
+     "y": 90,
+     "text": "Global · vs Block boss"
+    },
+    {
+     "kind": "subs",
+     "x": 120,
+     "y": 200,
+     "tokens": [
+      {
+       "pos": 1,
+       "id": 5601,
+       "name": "TENDO",
+       "hl": false
+      },
+      {
+       "pos": 2,
+       "id": 5701,
+       "name": "KORAI",
+       "hl": true
+      },
+      {
+       "pos": 3,
+       "id": 5702,
+       "name": "HIRUGAMI",
+       "hl": true
+      },
+      {
+       "pos": 4,
+       "id": 5103,
+       "name": "AONE",
+       "hl": true
+      },
+      {
+       "pos": 5,
+       "id": 5104,
+       "name": "FUTAKUCHI",
+       "hl": true
+      },
+      {
+       "pos": 6,
+       "id": 5301,
+       "name": "TSUKISHIMA",
+       "hl": false
+      }
+     ],
+     "libero": {
+      "id": 5303,
+      "name": "YAKU"
+     },
+     "subs": [
+      {
+       "id": 5801,
+       "name": "KENMA",
+       "pos": 1,
+       "label": "AFTER RALLY 2",
+       "cue": "After rally 2, Kenma comes"
+      },
+      {
+       "id": 5802,
+       "name": "LEV",
+       "pos": 4,
+       "label": "AFTER RALLY 2",
+       "cue": "After rally 2, Lev comes"
+      },
+      {
+       "id": 5501,
+       "name": "OIKAWA",
+       "pos": 5,
+       "label": "AFTER RALLY 2",
+       "cue": "After rally 2, Oikawa comes"
+      },
+      {
+       "id": 5205,
+       "name": "SHIRABU",
+       "pos": 6,
+       "label": "AFTER RALLY 4",
+       "cue": "After rally 4, Shirabu comes"
+      }
+     ],
+     "atF": 0.02
+    }
+   ]
+  },
+  {
+   "say": "The starters bring the tags: 4 times Quick at kick-off gives plus 15 percent counter bonus against Block for the whole match, even after they went out. With Kenma, Lev, Oikawa and Shirabu on the court from the start there is no counter, and the team makes 51 percent less. Give away the first point, serve trick: without it, it is 22 percent less, about 288 M. The team from before 24 December without the trick is shown on the hub. Do not sub too early: Tendo, Aone and Futakuchi go out after rally 2, Tsukishima after rally 4. All four after rally 1: minus 9 percent.",
+   "els": [
+    {
+     "kind": "tag",
+     "x": 120,
+     "y": 90,
+     "text": "vs Block · how to play it"
+    },
+    {
+     "kind": "chip",
+     "x": 120,
+     "y": 230,
+     "head": "Counter tags",
+     "text": "4× Quick at kick-off: +15 % · wrong starters −51 %",
+     "w": 1660,
+     "color": "",
+     "atF": 0.02
+    },
+    {
+     "kind": "chip",
+     "x": 120,
+     "y": 460,
+     "head": "First point",
+     "text": "give it away (serve trick) · without it −22 %",
+     "w": 1660,
+     "color": "r",
+     "atF": 0.32
+    },
+    {
+     "kind": "chip",
+     "x": 120,
+     "y": 690,
+     "head": "Sub timing",
+     "text": "Tendo, Aone and Futakuchi go out after rally 2, Tsukishima after rally 4",
+     "w": 1660,
+     "color": "",
+     "atF": 0.62
+    }
+   ]
+  },
+  {
+   "say": "The fourth sub counts: without Shirabu, Blazing Beach, it is 16 percent less. If you do not have him, Atsumu, Winter Break, in his place costs about 3 percent, Koganegawa, Sports Festival, 4 percent. Libero Yaku, Fireworks Festival, comes in for the middle blocker. For the opposite instead of the middle blocker: minus 12 percent. With Nishinoya instead of Yaku: minus 14 percent.",
+   "els": [
+    {
+     "kind": "tag",
+     "x": 120,
+     "y": 90,
+     "text": "vs Block · more tips"
+    },
+    {
+     "kind": "chip",
+     "x": 120,
+     "y": 230,
+     "head": "4th sub",
+     "text": "without Shirabu: −16 %",
+     "w": 1660,
+     "color": "",
+     "atF": 0.02
+    },
+    {
+     "kind": "chip",
+     "x": 120,
+     "y": 460,
+     "head": "Libero",
+     "text": "Yaku for the MB · for the OP −12 %",
+     "w": 1660,
+     "color": "",
+     "atF": 0.32
+    }
+   ]
+  },
+  {
+   "say": "Bond: Winter Sports, Korai and Hirugami. Without this bond the team scores 7.7 percent less. That is confirmed by a real match recording. All its players stay on the court, so it stays active.",
+   "els": [
+    {
+     "kind": "tag",
+     "x": 120,
+     "y": 90,
+     "text": "vs Block · bond Winter Sports"
+    },
+    {
+     "kind": "chip",
+     "x": 120,
+     "y": 230,
+     "head": "Players",
+     "text": "Korai + Hirugami",
+     "w": 1300,
+     "atF": 0.05
+    },
+    {
+     "kind": "chip",
+     "x": 120,
+     "y": 360,
+     "head": "Without the bond",
+     "text": "−7.7 % team score",
+     "w": 1300,
+     "color": "r",
+     "cue": "Without this bond"
+    },
+    {
+     "kind": "chip",
+     "x": 120,
+     "y": 490,
+     "head": "TESTED IN GAME ✓",
+     "text": "in the real game",
+     "w": 1300,
+     "color": "g",
+     "atF": 0.35
+    },
+    {
+     "kind": "chip",
+     "x": 120,
+     "y": 640,
+     "head": "Substitutions",
+     "text": "bond stays active",
+     "w": 1300,
+     "color": "b",
+     "atF": 0.6
+    }
+   ]
+  },
+  {
+   "say": "Bond: Term-End, Kenma and Lev. Without this bond the team scores 4.8 percent less. Nobody has tested this in the game yet. All its players stay on the court, so it stays active.",
+   "els": [
+    {
+     "kind": "tag",
+     "x": 120,
+     "y": 90,
+     "text": "vs Block · bond Term-End"
+    },
+    {
+     "kind": "chip",
+     "x": 120,
+     "y": 230,
+     "head": "Players",
+     "text": "Kenma + Lev",
+     "w": 1300,
+     "atF": 0.05
+    },
+    {
+     "kind": "chip",
+     "x": 120,
+     "y": 360,
+     "head": "Without the bond",
+     "text": "−4.8 % team score",
+     "w": 1300,
+     "color": "r",
+     "cue": "Without this bond"
+    },
+    {
+     "kind": "chip",
+     "x": 120,
+     "y": 490,
+     "head": "NOT TESTED YET",
+     "text": "in the real game",
+     "w": 1300,
+     "color": "k",
+     "atF": 0.35
+    },
+    {
+     "kind": "chip",
+     "x": 120,
+     "y": 640,
+     "head": "Substitutions",
+     "text": "bond stays active",
+     "w": 1300,
+     "color": "b",
+     "atF": 0.6
+    }
+   ]
+  },
+  {
+   "say": "Bond stars: with one star instead of five the team loses 2.1 percent, with three stars 0.9 percent.",
+   "els": [
+    {
+     "kind": "tag",
+     "x": 120,
+     "y": 90,
+     "text": "vs Block · bond stars"
+    },
+    {
+     "kind": "chip",
+     "x": 120,
+     "y": 300,
+     "head": "1 star",
+     "text": "−2.1 %",
+     "w": 1300,
+     "atF": 0.2
+    },
+    {
+     "kind": "chip",
+     "x": 120,
+     "y": 430,
+     "head": "3 stars",
+     "text": "almost the same",
+     "w": 1300,
+     "atF": 0.6
+    }
+   ]
+  },
+  {
+   "chapter": false,
+   "say": "Tendo from Winter Break: support from his skills. He starts and leaves after rally 2. Per match he makes 0.7 receives and 1 serves. ",
+   "els": [
+    {
+     "kind": "tag",
+     "x": 120,
+     "y": 90,
+     "text": "vs Block · Tendo WB"
+    },
+    {
+     "kind": "chip",
+     "x": 120,
+     "y": 230,
+     "head": "Role",
+     "text": "support from his skills",
+     "w": 1300,
+     "color": "g",
+     "atF": 0.05
+    },
+    {
+     "kind": "chip",
+     "x": 120,
+     "y": 360,
+     "head": "On court",
+     "text": "starts, out after rally 2",
+     "w": 1300,
+     "atF": 0.3
+    },
+    {
+     "kind": "chip",
+     "x": 120,
+     "y": 490,
+     "head": "Per match",
+     "text": "0.7 receives · 1 serves",
+     "w": 1300,
+     "color": "b",
+     "atF": 0.5
+    },
+    {
+     "kind": "card",
+     "x": 1470,
+     "y": 190,
+     "id": 5601,
+     "name": "TENDO",
+     "sub": "SP · WB",
+     "atF": 0.02,
+     "rot": 3
+    }
+   ]
+  },
+  {
+   "say": "You do not have Tendo? The best replacement on his spot is Hinata from Sakura, and the team loses 2 percent.",
+   "els": [
+    {
+     "kind": "tag",
+     "x": 120,
+     "y": 90,
+     "text": "Tendo WB · budget option"
+    },
+    {
+     "kind": "chip",
+     "x": 120,
+     "y": 300,
+     "head": "Best replacement",
+     "text": "Hinata Sakura",
+     "w": 1300,
+     "color": "b",
+     "atF": 0.3
+    },
+    {
+     "kind": "chip",
+     "x": 120,
+     "y": 430,
+     "head": "Team score",
+     "text": "−2 %",
+     "w": 1300,
+     "color": "r",
+     "atF": 0.7
+    },
+    {
+     "kind": "card",
+     "x": 1470,
+     "y": 190,
+     "id": 5001,
+     "name": "HINATA",
+     "sub": "SP · Sakura",
+     "atF": 0.02,
+     "rot": 3
+    }
+   ]
+  },
+  {
+   "say": "Tendo's resonance scale, only his card changes. At resonance one the team scores 1.8 percent less than with him maxed. At resonance 4 you are as good as maxed. At resonance 2 you are 1.4 percent behind.",
+   "els": [
+    {
+     "kind": "tag",
+     "x": 120,
+     "y": 90,
+     "text": "Tendo WB · resonance"
+    },
+    {
+     "kind": "scale",
+     "x": 120,
+     "y": 260,
+     "id": 5601,
+     "name": "TENDO",
+     "steps": [
+      {
+       "r": "R1",
+       "lines": [
+        "−1.8 %"
+       ],
+       "level": "wait",
+       "g": null
+      },
+      {
+       "r": "R2",
+       "lines": [
+        "−1.4 %"
+       ],
+       "level": "wait",
+       "g": 0.40000000000000013
+      },
+      {
+       "r": "R3",
+       "lines": [
+        "−0.8 %"
+       ],
+       "level": "wait",
+       "g": 0.5999999999999999
+      },
+      {
+       "r": "R4",
+       "lines": [
+        "±0 %"
+       ],
+       "level": "wait",
+       "g": 1
+      },
+      {
+       "r": "R5",
+       "lines": [
+        "±0 %"
+       ],
+       "level": "wait",
+       "g": -0.2
+      },
+      {
+       "r": "R6",
+       "lines": [
+        "±0 %"
+       ],
+       "level": "wait",
+       "g": 0
+      }
+     ],
+     "atF": 0.05
+    },
+    {
+     "kind": "chip",
+     "x": 120,
+     "y": 520,
+     "head": "Read it",
+     "text": "team score against this card maxed (R6)",
+     "w": 1300,
+     "color": "k",
+     "atF": 0.1
+    },
+    {
+     "kind": "chip",
+     "x": 120,
+     "y": 650,
+     "head": "Colours",
+     "text": "green = big step · orange = worth it · grey = small step",
+     "w": 1300,
+     "atF": 0.3
+    }
+   ]
+  },
+  {
+   "say": "Memory: for Tendo it does not matter here. The best one and no memory at all are within 0.7 percent.",
+   "els": [
+    {
+     "kind": "tag",
+     "x": 120,
+     "y": 90,
+     "text": "Tendo WB · memory"
+    },
+    {
+     "kind": "chip",
+     "x": 120,
+     "y": 300,
+     "head": "Memory",
+     "text": "does not matter here (within noise)",
+     "w": 1300,
+     "color": "k",
+     "atF": 0.1
+    },
+    {
+     "kind": "card",
+     "x": 1470,
+     "y": 190,
+     "id": 5601,
+     "name": "TENDO",
+     "sub": "SP · WB",
+     "atF": 0.02,
+     "rot": 3
+    }
+   ]
+  },
+  {
+   "say": "Potentials on Tendo barely change the score here, so build him last.",
+   "els": [
+    {
+     "kind": "tag",
+     "x": 120,
+     "y": 90,
+     "text": "Tendo WB · potentials"
+    },
+    {
+     "kind": "chip",
+     "x": 120,
+     "y": 300,
+     "head": "Potentials",
+     "text": "almost no effect on this team",
+     "w": 1300,
+     "color": "k",
+     "atF": 0.1
+    },
+    {
+     "kind": "card",
+     "x": 1470,
+     "y": 190,
+     "id": 5601,
+     "name": "TENDO",
+     "sub": "SP · WB",
+     "atF": 0.02,
+     "rot": 3
+    }
+   ]
+  },
+  {
+   "chapter": false,
+   "say": "Tsukishima from Fireworks Festival: support from his skills. He starts and leaves after rally 4. ",
+   "els": [
+    {
+     "kind": "tag",
+     "x": 120,
+     "y": 90,
+     "text": "vs Block · Tsukishima FF"
+    },
+    {
+     "kind": "chip",
+     "x": 120,
+     "y": 230,
+     "head": "Role",
+     "text": "support from his skills",
+     "w": 1300,
+     "color": "g",
+     "atF": 0.05
+    },
+    {
+     "kind": "chip",
+     "x": 120,
+     "y": 360,
+     "head": "On court",
+     "text": "starts, out after rally 4",
+     "w": 1300,
+     "atF": 0.3
+    },
+    {
+     "kind": "card",
+     "x": 1470,
+     "y": 190,
+     "id": 5301,
+     "name": "TSUKISHIMA",
+     "sub": "SP · FF",
+     "atF": 0.02,
+     "rot": 3
+    }
+   ]
+  },
+  {
+   "say": "You do not have Tsukishima? Narita R does the same job with almost no loss.",
+   "els": [
+    {
+     "kind": "tag",
+     "x": 120,
+     "y": 90,
+     "text": "Tsukishima FF · budget option"
+    },
+    {
+     "kind": "chip",
+     "x": 120,
+     "y": 300,
+     "head": "Best replacement",
+     "text": "Narita (R)",
+     "w": 1300,
+     "color": "b",
+     "atF": 0.3
+    },
+    {
+     "kind": "chip",
+     "x": 120,
+     "y": 430,
+     "head": "Team score",
+     "text": "almost the same",
+     "w": 1300,
+     "color": "g",
+     "atF": 0.7
+    },
+    {
+     "kind": "card",
+     "x": 1470,
+     "y": 190,
+     "id": 1108,
+     "name": "NARITA",
+     "sub": "R",
+     "atF": 0.02,
+     "rot": 3
+    }
+   ]
+  },
+  {
+   "say": "Yaku you already know. In this team: libero.",
+   "els": [
+    {
+     "kind": "tag",
+     "x": 120,
+     "y": 90,
+     "text": "vs Block · Yaku FF"
+    },
+    {
+     "kind": "chip",
+     "x": 120,
+     "y": 300,
+     "head": "In this team",
+     "text": "libero",
+     "w": 1300,
+     "atF": 0.2
+    },
+    {
+     "kind": "card",
+     "x": 1470,
+     "y": 190,
+     "id": 5303,
+     "name": "YAKU",
+     "sub": "SP · FF",
+     "atF": 0.02,
+     "rot": 3
+    }
+   ]
+  },
+  {
+   "say": "Kenma you already know. In this team: he comes in after rally 2.",
+   "els": [
+    {
+     "kind": "tag",
+     "x": 120,
+     "y": 90,
+     "text": "vs Block · Kenma TE"
+    },
+    {
+     "kind": "chip",
+     "x": 120,
+     "y": 300,
+     "head": "In this team",
+     "text": "in after rally 2",
+     "w": 1300,
+     "atF": 0.2
+    },
+    {
+     "kind": "card",
+     "x": 1470,
+     "y": 190,
+     "id": 5801,
+     "name": "KENMA",
+     "sub": "SP · TE",
+     "atF": 0.02,
+     "rot": 3
+    }
+   ]
+  },
+  {
+   "say": "Lev you already know. In this team: he comes in after rally 2.",
+   "els": [
+    {
+     "kind": "tag",
+     "x": 120,
+     "y": 90,
+     "text": "vs Block · Lev TE"
+    },
+    {
+     "kind": "chip",
+     "x": 120,
+     "y": 300,
+     "head": "In this team",
+     "text": "in after rally 2",
+     "w": 1300,
+     "atF": 0.2
+    },
+    {
+     "kind": "card",
+     "x": 1470,
+     "y": 190,
+     "id": 5802,
+     "name": "LEV",
+     "sub": "SP · TE",
+     "atF": 0.02,
+     "rot": 3
+    }
+   ]
+  },
+  {
+   "say": "Oikawa you already know. In this team: he comes in after rally 2.",
+   "els": [
+    {
+     "kind": "tag",
+     "x": 120,
+     "y": 90,
+     "text": "vs Block · Oikawa ScF"
+    },
+    {
+     "kind": "chip",
+     "x": 120,
+     "y": 300,
+     "head": "In this team",
+     "text": "in after rally 2",
+     "w": 1300,
+     "atF": 0.2
+    },
+    {
+     "kind": "card",
+     "x": 1470,
+     "y": 190,
+     "id": 5501,
+     "name": "OIKAWA",
+     "sub": "SP · ScF",
+     "atF": 0.02,
+     "rot": 3
+    }
+   ]
+  },
+  {
+   "say": "Shirabu you already know. In this team: he comes in after rally 4.",
+   "els": [
+    {
+     "kind": "tag",
+     "x": 120,
+     "y": 90,
+     "text": "vs Block · Shirabu BB"
+    },
+    {
+     "kind": "chip",
+     "x": 120,
+     "y": 300,
+     "head": "In this team",
+     "text": "in after rally 4",
+     "w": 1300,
+     "atF": 0.2
+    },
+    {
+     "kind": "card",
+     "x": 1470,
+     "y": 190,
+     "id": 5205,
+     "name": "SHIRABU",
+     "sub": "SP · BB",
+     "atF": 0.02,
+     "rot": 3
+    }
+   ]
+  },
+  {
+   "say": "Kunimi you already know. In this team: he stays on the bench.",
+   "els": [
+    {
+     "kind": "tag",
+     "x": 120,
+     "y": 90,
+     "text": "vs Block · Kunimi SpF"
+    },
+    {
+     "kind": "chip",
+     "x": 120,
+     "y": 300,
+     "head": "In this team",
+     "text": "bench only",
+     "w": 1300,
+     "atF": 0.2
+    },
+    {
+     "kind": "card",
+     "x": 1470,
+     "y": 190,
+     "id": 5401,
+     "name": "KUNIMI",
+     "sub": "SP · SpF",
+     "atF": 0.02,
+     "rot": 3
+    }
+   ]
+  },
+  {
+   "say": "Sugawara you already know. In this team: he stays on the bench.",
+   "els": [
+    {
+     "kind": "tag",
+     "x": 120,
+     "y": 90,
+     "text": "vs Block · Sugawara AS"
+    },
+    {
+     "kind": "chip",
+     "x": 120,
+     "y": 300,
+     "head": "In this team",
+     "text": "bench only",
+     "w": 1300,
+     "atF": 0.2
+    },
+    {
+     "kind": "card",
+     "x": 1470,
+     "y": 190,
+     "id": 5102,
+     "name": "SUGAWARA",
+     "sub": "SP · AS",
+     "atF": 0.02,
+     "rot": 3
+    }
+   ]
+  },
+  {
+   "chapter": true,
+   "say": "What to upgrade first. The biggest resonance steps over all four teams: Korai resonance 4, Korai resonance 5, Hirugami resonance 6, Aone resonance 4, Futakuchi resonance 2 and Hirugami resonance 4. After the resonances come the memories of your main spiker, then potentials.",
+   "els": [
+    {
+     "kind": "tag",
+     "x": 120,
+     "y": 90,
+     "text": "Upgrade order"
+    },
+    {
+     "kind": "chip",
+     "x": 120,
+     "y": 210,
+     "head": "1.",
+     "text": "Korai WS to R4  ·  +45.5 %",
+     "w": 1300,
+     "color": "g",
+     "atF": 0.15
+    },
+    {
+     "kind": "chip",
+     "x": 120,
+     "y": 335,
+     "head": "2.",
+     "text": "Korai WS to R5  ·  +12.3 %",
+     "w": 1300,
+     "color": "g",
+     "atF": 0.25
+    },
+    {
+     "kind": "chip",
+     "x": 120,
+     "y": 460,
+     "head": "3.",
+     "text": "Hirugami WS to R6  ·  +8.7 %",
+     "w": 1300,
+     "color": "",
+     "atF": 0.35
+    },
+    {
+     "kind": "chip",
+     "x": 120,
+     "y": 585,
+     "head": "4.",
+     "text": "Aone AS to R4  ·  +8 %",
+     "w": 1300,
+     "color": "",
+     "atF": 0.45000000000000007
+    },
+    {
+     "kind": "chip",
+     "x": 120,
+     "y": 710,
+     "head": "5.",
+     "text": "Futakuchi AS to R2  ·  +7.1 %",
+     "w": 1300,
+     "color": "",
+     "atF": 0.55
+    },
+    {
+     "kind": "chip",
+     "x": 120,
+     "y": 835,
+     "head": "6.",
+     "text": "Hirugami WS to R4  ·  +5.9 %",
+     "w": 1300,
+     "color": "",
+     "atF": 0.65
+    }
+   ]
+  },
+  {
+   "chapter": true,
+   "say": "All teams with their test status are on Fly High Hub, and you can help: play the open tests with the client. See you on the court!",
+   "els": [
+    {
+     "kind": "big",
+     "x": 120,
+     "y": 260,
+     "lines": [
+      "Teams and test status",
+      "on Fly High Hub"
+     ],
+     "size": 100,
+     "at": 0.1
+    },
+    {
+     "kind": "tag",
+     "x": 126,
+     "y": 560,
+     "text": "fly-high-hub.pages.dev",
+     "white": true,
+     "at": 0.8
+    },
+    {
+     "kind": "chip",
+     "x": 126,
+     "y": 700,
+     "head": "Note",
+     "text": "simulator results, not a guarantee",
+     "color": "r",
+     "at": 1.4
+    },
+    {
+     "kind": "logo",
+     "x": 1350,
+     "y": 250,
+     "at": 0.5
+    }
+   ]
+  }
+ ]
+}
