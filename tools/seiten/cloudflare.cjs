@@ -12,7 +12,7 @@ module.exports = (text) => {
     if (nurFest ? ++n > 2000 : ++m > 100) { weg.push(z); continue; }
     gesehen.add(von);
     if (nurFest) fest.set(von, [nach, +st]);
-    else beweglich.push([new RegExp(`^${von.split("*").map((s) => s.replace(/[-/\\^$*+?.()|[\]{}]/g, "\\$&")).join("(?<splat>.*)").replace(/:([A-Za-z]\w*)/g, "(?<$1>[^/]+)")}$`), nach, +st]);
+    else beweglich.push([new RegExp(`^${von.split("*").map((s) => s.replace(/[-/\\^$*+?.()|[\]{}]/g, "\\$&")).join("(?<splat>.*)").replace(/:([A-Za-z]\w*)/g, "(?<$1>[^/]+)")}$`), nach, +st, von]);
   }
   const ziel = (pfad) => {   // [Adresse, Status] oder null
     if (fest.has(pfad)) return fest.get(pfad);
