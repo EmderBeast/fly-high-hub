@@ -1,7 +1,8 @@
 // Konto-Abgleich mit mehreren Geräten (23.12.2026): hub/login.js, hub/account.js und functions/api/acct laufen hier echt und zusammen. Nachgebaut sind Uhr,
 // Netz, Browser, Datenbank und die Apps im Rahmen: Sie halten ihren Stand im Speicher und schreiben ihn bei jeder Änderung ganz zurück, wie die echten.
 // Geprüft wird: Keine Änderung verschwindet still, Gelöschtes bleibt weg, nichts landet im falschen Konto, am Ende zeigen alle Geräte dasselbe.
-//   node tools/acct/abgleich-geraete-test.mjs [Hub-Ordner]                 alles, etwa eine Minute
+//   node tools/acct/abgleich-geraete-test.mjs [Hub-Ordner] [Teil des Namens]   die Szenen, etwa eine Minute
+//   node tools/acct/abgleich-zufall-test.mjs [Hub-Ordner]                      die Zufallsläufe, noch eine
 //   node tools/acct/abgleich-geraete-test.mjs <Hub-Ordner> lauf <Startwert> [alt|konten|prozesse]   ein Zufallslauf mit seinem Ablauf (alt = mit einem Gerät früherer Fassung, konten = mit mehreren Spielkonten)
 import vm from "node:vm";
 import fs from "node:fs";
@@ -612,9 +613,9 @@ async function lauf(seed, { alt = false, konten = false, prozesse = false, zeig 
 
 const t0 = performance.now();
 if (process.argv[3] === "lauf") { const art = process.argv[5], r = await lauf(+process.argv[4] || 1, { alt: art === "alt", konten: art === "konten" || art === "prozesse", prozesse: art === "prozesse", zeig: true }); process.exit(r.weg || r.un || r.her || r.irr ? 1 : 0); }
-const nur = process.argv[3] && process.argv[3] !== "zufall" ? process.argv[3] : "";
-if (process.argv[3] !== "zufall") for (const [name, f] of Object.entries(SZENEN)) { if (nur && !name.includes(nur)) continue; console.log(name); try { await f(); } catch (e) { ok(false, name + ": " + (e.stack || e).split("\n").slice(0, 3).join(" ")); } }
-if (!nur) for (const [art, wie, zahl] of [["", {}, 45], [" mit einem Gerät früherer Fassung", { alt: true }, 15], [" mit mehreren Spielkonten und verspäteten Meldungen", { konten: true }, 30], [" mit mehreren Spielkonten, jeder Tab mit eigenem Prozess", { konten: true, prozesse: true }, 30]]) {
+const zufall = process.argv[3] === "zufall";   // zufall [Anzahl] [erster Startwert] [Art], siehe abgleich-zufall-test.mjs
+if (!zufall) for (const [name, f] of Object.entries(SZENEN)) { if (!name.includes(process.argv[3] || "")) continue; console.log(name); try { await f(); } catch (e) { ok(false, name + ": " + (e.stack || e).split("\n").slice(0, 3).join(" ")); } }
+if (zufall) for (const [art, wie, zahl] of [["", {}, 45], [" mit einem Gerät früherer Fassung", { alt: true }, 15], [" mit mehreren Spielkonten und verspäteten Meldungen", { konten: true }, 30], [" mit mehreren Spielkonten, jeder Tab mit eigenem Prozess", { konten: true, prozesse: true }, 30]]) {
   if (process.argv[6] && process.argv[6] !== Object.keys(wie).at(-1)) continue;
   const n = +process.argv[4] || zahl, von = +process.argv[5] || 1, sum = { aend: 0, weg: 0, her: 0, irr: 0, un: 0, sich: 0 }, rot = [];
   for (let i = von; i < von + n; i++) { let r; try { r = await lauf(i, wie); } catch (e) { console.log(`Lauf ${i}: ${(e.stack || e).split("\n").slice(0, 3).join(" ")}`); r = { aend: 0, weg: 0, her: 0, irr: 0, un: 1, sich: 0 }; } for (const k in sum) sum[k] += r[k]; if (r.weg || r.her || r.irr || r.un) rot.push(i); }

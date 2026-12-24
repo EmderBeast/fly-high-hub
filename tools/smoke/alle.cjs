@@ -22,8 +22,10 @@ const EXTRA = [['tools/smoke/name-check.cjs', '.', ...(FAST ? ['--files'] : [])]
 const LONG = ['cc/bald', 'hub/cc-laden', 'hub/leicht-peak', 'me/vergleich', 'hub/handy-test', 'hub/leicht-wiki', 'cc/uebergabe', 'dia/seite', 'hub/vorlesen', 'cc/coach', 'matchguess/mg-auto', 'cc/fremdes', 'hub/handy-safari', 'hub/zurueck',
   'peak/oppcd', 'hub/schnellklick', 'cc/rueckgaengig', 'hub/stimmt-nicht', 'hub/offline', 'peak/pvpg', 'kalender/fenster', 'com/e2e', 'kalender/rechner-banner', 'hub/teamfit-page', 'cc/konten'];
 const PAGES = ['tools/smoke/smoke.cjs', '.'];                       // der Seitentest öffnet selbst vier Fenster, darum läuft er zum Schluss allein
-// Sekunden, sonst 240. bald, cc-laden, leicht-peak und handy: hier 160, 170, 100 und 115, auf einem langsamen Rechner der Action doppelt so lang
-const LIMIT = { 'tools/smoke/smoke.cjs': 900, 'tools/hub/cc-laden-test.cjs': 420, 'tools/hub/handy-test.cjs': 420, 'tools/hub/handy-safari-test.cjs': 420, 'tools/cc/bald-test.cjs': 600, 'tools/hub/leicht-peak-test.cjs': 480 };
+// Sekunden, sonst 240. bald, cc-laden, leicht-peak, handy und abgleich-geraete: hier 160, 170, 100, 115 und 60, auf einem langsamen Rechner der Action
+// zwei- bis dreimal so lang
+const LIMIT = { 'tools/smoke/smoke.cjs': 900, 'tools/hub/cc-laden-test.cjs': 420, 'tools/hub/handy-test.cjs': 420, 'tools/hub/handy-safari-test.cjs': 420, 'tools/cc/bald-test.cjs': 600, 'tools/hub/leicht-peak-test.cjs': 480,
+  'tools/acct/abgleich-geraete-test.mjs': 420 };
 // Mit --schnell nur bei Änderungen in diesen Ordnern: beide spielen Tausende Peak-Matches und brauchen 15 bis 45 Sekunden
 const ONLY_IF = { 'tools/peak/cal2212-test.cjs': /^(sim|peak|tools\/(sim|peak))\//, 'tools/peak/oppcd-test.cjs': /^(sim|peak|tools\/(sim|peak))\//, 'tools/cc/teambild-plan-test.cjs': /^(cc\/teamshot\.js|tools\/cc\/teambild)/ };
 
