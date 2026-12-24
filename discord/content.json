@@ -1,6 +1,6 @@
 {
- "made": "2026-12-23",
- "sim": "4.63.323",
+ "made": "2026-12-24",
+ "sim": "4.63.324",
  "forums": {
   "top-teams": {
    "topic": "The best Club Contest teams from the Hub simulator, Global and Japan. Updated automatically when the simulator finds better teams.",
@@ -32,7 +32,7 @@
           "url": "https://fly-high-hub.pages.dev/discord/img/cc-g-p.png?v=25e5cd6f"
          },
          "footer": {
-          "text": "Fly High Hub · CC simulator 4.63.323 · auto-updated"
+          "text": "Fly High Hub · CC simulator 4.63.324 · auto-updated"
          }
         }
        ]
@@ -44,7 +44,7 @@
          "color": 3900150,
          "description": "**Pos 1 · Kenji Futakuchi (After-School)** (WS) · **0.2 %** of points\nPos 1, out after rally 1 · memory: Power ATK Boost: Kenji Futakuchi (After-School) · pots: Status EnH. ×4 + Morale Surge ×2 · mains Strength / Spirit / Power ATK\n\n**Pos 2 · Korai Hoshiumi (Winter Sports)** (WS) · **86.9 %** of points\nPos 2, whole match · memory: ATK & DEF Boost: Korai Hoshiumi (Winter Sports) · pots: Status EnH. ×4 + Morale Surge ×2 · mains Power ATK / Receive / Power ATK\n\n**Pos 3 · Sachiro Hirugami (Winter Sports)** (MB) · **5.0 %** of points\nPos 3, whole match · memory: Block Boost: Satori Tendo · pots: Forceful Guard ×4 + Precise Block ×2 · mains Strength / Spirit / Def Tech\n\n**Pos 4 · Takanobu Aone (After-School)** (MB) · **0.6 %** of points\nPos 4, out after rally 1 · memory: Block Boost: Takanobu Aone (After-School) · pots: Forceful Guard ×4 + Precise Block ×2 · mains Strength / Spirit / Block\n\n**Pos 5 · Taro Onagawa** (OP)\nPos 5, out after rally 1 · memory: Receive/Power Attack Boost: Daichi Sawamura · pots: Forceful Guard ×4 + Precise Block ×2 · mains Strength / Spirit / Def Tech\n\n**Pos 6 · Satori Tendo (Winter Break)** (MB) · **0.1 %** of points\nPos 6, out after rally 1 · memory: Quick ATK & Block Boost: Kei Tsukishima (Fireworks Festival) · pots: Forceful Guard ×4 + Precise Block ×2 · mains Strength / Spirit / Def Tech\n\n\n\n**Libero · Kosuke Sakunami**: memory Receive Boost: Kosuke Sakunami · pots: Assist Receive ×4 + Supreme Receive ×2 · mains Strength / Reflex / Receive",
          "footer": {
-          "text": "Fly High Hub · CC simulator 4.63.323 · auto-updated"
+          "text": "Fly High Hub · CC simulator 4.63.324 · auto-updated"
          }
         },
         {
@@ -61,7 +61,7 @@
          "color": 3900150,
          "description": "**Subs**\n• after rally **1**: Kenji Futakuchi (After-School) → **Kenma Kozume (Term-End)**\n• after rally **1**: Takanobu Aone (After-School) → **Tetsuro Kuroo (Fireworks Festival)**\n• after rally **1**: Taro Onagawa → **Toru Oikawa (School Festival)**\n• after rally **1**: Satori Tendo (Winter Break) → **Lev Haiba (Term-End)**\n\n**Libero switch**\n• **off**: Kosuke Sakunami is only in the lineup (rating, specialty, bonds) and never comes in\n• Auto switch: **off** (the subs above are planned by hand)\n\n**Who spikes and when**\n• **Korai Hoshiumi (Winter Sports)** spikes every ball he can reach for the whole match (“Choose Spiker” each time); otherwise the normal auto choice\n\n**Block**\n• **Takanobu Aone (After-School)** leads every block he can while he is on court (he goes out after rally 1, then the game picks)\n\n**First rally**\n• **Let rally 1 go** (concede the first point). After the side-out the team has rotated and the player from pos 2 serves from then on. The simulator checked this is better for this team.\n\n**Coach**\n• Keishin Ukai (target: Korai Hoshiumi (Winter Sports))\n\n**Cheers**\n• Deploy 3 gold cheers at 6★, e.g. Kiyoko Shimizu (Sportswear), Shiratorizawa Cheer Squad, Date Kogyo Cheer Squad. Every gold cheer at 6★ gives the same deploy bonus (+53 basic stats, +6 morale), so take the ones you have.\n• Bond stars: 5★ · setter: auto · lineup specialty: block 6",
          "footer": {
-          "text": "Fly High Hub · CC simulator 4.63.323 · auto-updated"
+          "text": "Fly High Hub · CC simulator 4.63.324 · auto-updated"
          }
         }
        ]
@@ -73,7 +73,7 @@
          "color": 3900150,
          "description": "Each number is what the team loses in the simulator when that one skill, resonance or memory is switched off (same seeds, 300 matches). Source in front: Skill, Resonance or Memory.\n\n**Korai Hoshiumi (Winter Sports)** · 86.9 % of points\n› Resonance 4: **−50.2 %** without it. When KORAI HOSHIUMI (Winter Sports) uses [VERSATILE ATTACKS], he always performs Critical plays, and all ball contact skills within [VERSATILE ATTACKS] are treated as Ultimates; When KORAI HOSHIUMI (Winter Sports) uses Ultimate, …\n› Skill 2 “Versatile Attacks”: **−45.9 %** without it. KORAI HOSHIUMI (Winter Sports) can use multiple ball contact skills; Jump Serve: KORAI HOSHIUMI (Winter Sports) performs a Jump Serve with 180% Serve stat power, cooldown: 6 net crossings, KORAI HOSHIUMI (Winter Sports)'s Power …\n› Memory ATK & DEF Boost: Korai Hoshiumi (Winter Sports): −22.4 % without it.\n**Sachiro Hirugami (Winter Sports)** · 5.0 % of points\n› Skill 1 “Stressful Block”: **−36.1 %** without it. At the start of each turn, SACHIRO HIRUGAMI (Winter Sports)'s Block power increases by 10% of Block stats, stacking up to 6 time(s); When SACHIRO HIRUGAMI (Winter Sports) is on the court, at the start of each turn, if your …\n› Skill 3 “Unwavering Block”: **−18.1 %** without it. When SACHIRO HIRUGAMI (Winter Sports) is on the court, when your players touch the ball, gain 1 stack(s) of [Role Swap], each stack increases SACHIRO HIRUGAMI (Winter Sports)'s Block stats by 5%; At the end of each turn, consume …\n› Memory Block Boost: Satori Tendo: −1.4 % without it.\n**Kenma Kozume (Term-End)** · 3.6 % of points\n› Skill 3 “Team Core”: **−9.1 %** without it. When KENMA KOZUME (Term-End) is on the court, when your players' ball contacts are PERFECT, if the next ball contact player has receive skills, that player's Basic Stats increase by 15%, the team gains 2 stack(s) of [Maintain]; …\n› Skill 4 “Effective Technique” (Ultimate): **−5.4 %** without it. KENMA KOZUME (Term-End) performs one set with power equal to 320% of Set stats; when your players' receives are PERFECT, this set is guaranteed to be Critical and doesn't enter cooldown; when your players' receives are not …\n› Memory Set Boost: Kenjiro Shirabu: −2 % without it.\n**Tetsuro Kuroo (Fireworks Festival)** · 3.4 % of points\n› Skill 3 “Flawless Player”: **−8.2 %** without it. When TETSURO KUROO (Fireworks Festival) touches the ball, TETSURO KUROO (Fireworks Festival)'s Reflex and Spirit increase; Reflex increases by 50% of each other player's Reflex in the same row, up to 100%, Spirit increases by …\n› Skill 4 “Disgusting Block” (Ultimate): **−6.2 %** without it. TETSURO KUROO (Fireworks Festival) performs a Block with 360% of his Block stat; if this Block result is not PERFECT but does not lose the point, your side's next Receive will not lose the point; if this Block result is PERFECT, …\n› Memory Block Boost: Satori Tendo: −3.2 % without it.\n**Takanobu Aone (After-School)** · 0.6 % of points\n› Skill 4 “Forged Block” (Ultimate): **−16.7 %** without it. TAKANOBU AONE (After-School) performs a Block with power equal to 310% of his Block stat; when this is a multi-player block, his Reflex increases by 100% for 2 net crossings; when this block doesn't concede a point, your Team …\n› Resonance 4: **−7.8 %** without it. While TAKANOBU AONE (After-School) is on court and your players' block skills enter cooldown, the Attack Technique and Defense Technique of your players with a block skill increase by 5%, up to 20%; at round start, if you have …",
          "footer": {
-          "text": "Fly High Hub · CC simulator 4.63.323 · auto-updated"
+          "text": "Fly High Hub · CC simulator 4.63.324 · auto-updated"
          }
         }
        ]
@@ -85,7 +85,7 @@
          "color": 3900150,
          "description": "**Kenji Futakuchi (After-School)** · 0.2 % of points\n› Skill 4 “Ultra Spike” (Ultimate): **−8.3 %** without it. KENJI FUTAKUCHI (After-School) performs a spike with power equal to 320% of his Power Attack stat; when [EVER-EVOLVING BLOCK]'s cooldown is longer than 2 net crossings, this spike's power increases by 70% of Power Attack stat; …\n› Skill 3 “Morale Boost”: **−6.2 %** without it. When KENJI FUTAKUCHI (After-School) casts [ULTRA SPIKE], your players' Power Attack and Quick Attack stats increase by 5%, up to 20%, for 1 rounds; while [ULTRA SPIKE] is on cooldown, your players' spike power increases by 100% …\n› Memory Power ATK Boost: Kenji Futakuchi (After-School): −1.2 % without it.\n**Satori Tendo (Winter Break)** · 0.1 % of points\n› Resonance 4: **−2.4 %** without it. When SATORI TENDO (Winter Break) is on the court, when your players cast Ultimates, your on-court players' base stats increase by 1%, up to 20 stacks, lasting 1 sets; When SATORI TENDO (Winter Break) leaves the court for the …\n› Memory Quick ATK & Block Boost: Kei Tsukishima (Fireworks Festival): −1.3 % without it.",
          "footer": {
-          "text": "Fly High Hub · CC simulator 4.63.323 · auto-updated"
+          "text": "Fly High Hub · CC simulator 4.63.324 · auto-updated"
          }
         }
        ]
@@ -97,7 +97,7 @@
          "color": 3900150,
          "description": "Sorted by how much the team loses. Small numbers (under 3 %) are safe budget swaps; big numbers mean the card is the heart of the team.\n\n• **Korai Hoshiumi (Winter Sports)** → best replacement **Hitoshi Ginjima (Cleanup)**: **−57.5 %**\n• **Sachiro Hirugami (Winter Sports)** → best replacement **Kei Tsukishima (Fireworks Festival)**: **−49 %**\n• **Toru Oikawa (School Festival)** → best replacement **Kanji Koganegawa (Sports Festival)**: **−20.1 %**\n• **Takanobu Aone (After-School)** → best replacement **Yasushi Kamasaki**: **−16.5 %**\n• **Kenma Kozume (Term-End)** → best replacement **Atsumu Miya (Winter Break)**: **−12.9 %** · other memory Basic Stats Boost: Koshi Sugawara (After-School) −0.2 %\n• **Lev Haiba (Term-End)** → best replacement **Kanji Koganegawa (Sports Festival)**: **−12.3 %**\n• **Akira Kunimi (Sports Festival)** → best replacement **Kanji Koganegawa (Practice)**: **−10.6 %**\n• **Kenji Futakuchi (After-School)** → best replacement **Kanji Koganegawa (Practice)**: **−9.1 %**\n• **Satori Tendo (Winter Break)** → best replacement **Kei Tsukishima**: **−3.1 %**\n• **Tetsuro Kuroo (Fireworks Festival)** → best replacement **Kanji Koganegawa (Sports Festival)**: **−1.8 %**\n• **Koshi Sugawara (After-School)** → best replacement **Kanji Koganegawa (Practice)**: **−1.8 %**\n• **Taro Onagawa** → best replacement **Yutaka Obara**: **−1.5 %**\n• **Kosuke Sakunami** → best replacement **Yu Nishinoya**: **−0.4 %**",
          "footer": {
-          "text": "Fly High Hub · CC simulator 4.63.323 · auto-updated"
+          "text": "Fly High Hub · CC simulator 4.63.324 · auto-updated"
          }
         }
        ]
@@ -109,13 +109,13 @@
          "color": 3900150,
          "description": "• Letting the game choose the spiker. Pick **Korai Hoshiumi (Winter Sports)** with “Choose Spiker” every time he can attack.\n• Fighting for rally 1. This team is built to lose it on purpose so the rotation is right.\n• Forgetting the subs. All 4 must be set **before** the match (after rally 1); Auto switch stays off.\n• Turning the libero on. Here the libero only counts for the lineup; letting him play costs points.\n• Wrong block leader. Takanobu Aone (After-School) should lead blocks while he is on court (he goes out after rally 1, then the game picks).\n• Swapping Korai Hoshiumi (Winter Sports) for a “similar” card: even the best replacement costs −57.5 %.\n• Ignoring potentials. Use the sets and main stats listed above; the potential guide shows the best build per card.\n\n💬 Questions? Ask the bot in #ask-emder-bot or the community in #team-help.",
          "footer": {
-          "text": "Fly High Hub · CC simulator 4.63.323 · auto-updated"
+          "text": "Fly High Hub · CC simulator 4.63.324 · auto-updated"
          }
         }
        ]
       }
      ],
-     "hash": "cc7599201a9b"
+     "hash": "efa239991bf2"
     },
     {
      "key": "cc-g-r",
@@ -136,7 +136,7 @@
           "url": "https://fly-high-hub.pages.dev/discord/img/cc-g-r.png?v=bcd6e139"
          },
          "footer": {
-          "text": "Fly High Hub · CC simulator 4.63.323 · auto-updated"
+          "text": "Fly High Hub · CC simulator 4.63.324 · auto-updated"
          }
         }
        ]
@@ -148,7 +148,7 @@
          "color": 3900150,
          "description": "**Pos 1 · Korai Hoshiumi (Winter Sports)** (WS) · **86.6 %** of points\nPos 1, whole match · memory: ATK & DEF Boost: Korai Hoshiumi (Winter Sports) · pots: Status EnH. ×4 + Morale Surge ×2 · mains Power ATK / Receive / Power ATK\n\n**Pos 2 · Akira Kunimi (Sports Festival)** (OP) · **0.1 %** of points\nPos 2, out after rally 1 · memory: Receive/Power Attack Boost: Daichi Sawamura · pots: Status EnH. ×4 + Morale Surge ×2 · mains Power ATK / Spirit / Power ATK\n\n**Pos 3 · Sachiro Hirugami (Winter Sports)** (MB) · **9.2 %** of points\nPos 3, whole match · memory: Block Boost: Satori Tendo · pots: Forceful Guard ×4 + Precise Block ×2 · mains Strength / Spirit / Def Tech\n\n**Pos 4 · Takanobu Aone (After-School)** (MB) · **0.3 %** of points\nPos 4, out after rally 1 · memory: Block Boost: Takanobu Aone (After-School) · pots: Forceful Guard ×4 + Precise Block ×2 · mains Strength / Spirit / Block\n\n**Pos 5 · Kenji Futakuchi (After-School)** (WS) · **0.2 %** of points\nPos 5, out after rally 1 · memory: Power ATK Boost: Kenji Futakuchi (After-School) · pots: Status EnH. ×4 + Morale Surge ×2 · mains Strength / Spirit / Power ATK\n\n**Pos 6 · Hajime Iwaizumi (School Festival)** (WS)\nPos 6, out after rally 1 · memory: Spike Boost: Kotaro Bokuto · pots: Assist Receive ×4 + Forceful Guard ×2 · mains Awareness / Spirit / Receive\n\n\n\n**Libero · Shinji Watari**: memory Spike Boost: Shinji Watari · pots: Assist Receive ×4 + Supreme Receive ×2 · mains Strength / Reflex / Receive",
          "footer": {
-          "text": "Fly High Hub · CC simulator 4.63.323 · auto-updated"
+          "text": "Fly High Hub · CC simulator 4.63.324 · auto-updated"
          }
         },
         {
@@ -165,7 +165,7 @@
          "color": 3900150,
          "description": "**Subs**\n• after rally **1**: Akira Kunimi (Sports Festival) → **Lev Haiba (Term-End)**\n• after rally **1**: Takanobu Aone (After-School) → **Toru Oikawa (School Festival)**\n• after rally **1**: Kenji Futakuchi (After-School) → **Kenma Kozume (Term-End)**\n• after rally **1**: Hajime Iwaizumi (School Festival) → **Kanji Koganegawa (Sports Festival)**\n\n**Libero switch**\n• libero comes in for the **MB**\n• Auto switch: **off** (the subs above are planned by hand)\n\n**Who spikes and when**\n• **Korai Hoshiumi (Winter Sports)** spikes every ball he can reach for the whole match (“Choose Spiker” each time); otherwise the normal auto choice\n\n**Block**\n• **Takanobu Aone (After-School)** leads every block he can while he is on court (he goes out after rally 1, then the game picks)\n\n**First rally**\n• Play rally 1 normally (don't concede it).\n\n**Coach**\n• Keishin Ukai (target: Korai Hoshiumi (Winter Sports))\n\n**Cheers**\n• Deploy 3 gold cheers at 6★, e.g. Kiyoko Shimizu (Sportswear), Shiratorizawa Cheer Squad, Date Kogyo Cheer Squad. Every gold cheer at 6★ gives the same deploy bonus (+53 basic stats, +6 morale), so take the ones you have.\n• Bond stars: 5★ · setter: auto · lineup specialty: power 4",
          "footer": {
-          "text": "Fly High Hub · CC simulator 4.63.323 · auto-updated"
+          "text": "Fly High Hub · CC simulator 4.63.324 · auto-updated"
          }
         }
        ]
@@ -177,7 +177,7 @@
          "color": 3900150,
          "description": "Each number is what the team loses in the simulator when that one skill, resonance or memory is switched off (same seeds, 300 matches). Source in front: Skill, Resonance or Memory.\n\n**Korai Hoshiumi (Winter Sports)** · 86.6 % of points\n› Resonance 4: **−51.6 %** without it. When KORAI HOSHIUMI (Winter Sports) uses [VERSATILE ATTACKS], he always performs Critical plays, and all ball contact skills within [VERSATILE ATTACKS] are treated as Ultimates; When KORAI HOSHIUMI (Winter Sports) uses Ultimate, …\n› Skill 2 “Versatile Attacks”: **−48 %** without it. KORAI HOSHIUMI (Winter Sports) can use multiple ball contact skills; Jump Serve: KORAI HOSHIUMI (Winter Sports) performs a Jump Serve with 180% Serve stat power, cooldown: 6 net crossings, KORAI HOSHIUMI (Winter Sports)'s Power …\n› Memory ATK & DEF Boost: Korai Hoshiumi (Winter Sports): −24.1 % without it.\n**Sachiro Hirugami (Winter Sports)** · 9.2 % of points\n› Skill 1 “Stressful Block”: **−36.3 %** without it. At the start of each turn, SACHIRO HIRUGAMI (Winter Sports)'s Block power increases by 10% of Block stats, stacking up to 6 time(s); When SACHIRO HIRUGAMI (Winter Sports) is on the court, at the start of each turn, if your …\n› Skill 3 “Unwavering Block”: **−20.2 %** without it. When SACHIRO HIRUGAMI (Winter Sports) is on the court, when your players touch the ball, gain 1 stack(s) of [Role Swap], each stack increases SACHIRO HIRUGAMI (Winter Sports)'s Block stats by 5%; At the end of each turn, consume …\n› Memory Block Boost: Satori Tendo: −3.1 % without it.\n**Kenma Kozume (Term-End)** · 3.3 % of points\n› Skill 3 “Team Core”: **−9.2 %** without it. When KENMA KOZUME (Term-End) is on the court, when your players' ball contacts are PERFECT, if the next ball contact player has receive skills, that player's Basic Stats increase by 15%, the team gains 2 stack(s) of [Maintain]; …\n› Skill 1 “Fill The Gaps”: **−6.8 %** without it. When KENMA KOZUME (Term-End) is on the court, when your team makes a touch that is not BAD, and if the next player to touch the ball has receive skills, that player's Basic Stats increase by 10%, the team gains 1 stack(s) of …\n› Memory Basic Stats Boost: Koshi Sugawara (After-School): −4.7 % without it.\n**Takanobu Aone (After-School)** · 0.3 % of points\n› Skill 4 “Forged Block” (Ultimate): **−16.2 %** without it. TAKANOBU AONE (After-School) performs a Block with power equal to 310% of his Block stat; when this is a multi-player block, his Reflex increases by 100% for 2 net crossings; when this block doesn't concede a point, your Team …\n› Resonance 4: **−8.6 %** without it. While TAKANOBU AONE (After-School) is on court and your players' block skills enter cooldown, the Attack Technique and Defense Technique of your players with a block skill increase by 5%, up to 20%; at round start, if you have …\n**Kenji Futakuchi (After-School)** · 0.2 % of points\n› Skill 4 “Ultra Spike” (Ultimate): **−10.7 %** without it. KENJI FUTAKUCHI (After-School) performs a spike with power equal to 320% of his Power Attack stat; when [EVER-EVOLVING BLOCK]'s cooldown is longer than 2 net crossings, this spike's power increases by 70% of Power Attack stat; …\n› Skill 3 “Morale Boost”: **−9.1 %** without it. When KENJI FUTAKUCHI (After-School) casts [ULTRA SPIKE], your players' Power Attack and Quick Attack stats increase by 5%, up to 20%, for 1 rounds; while [ULTRA SPIKE] is on cooldown, your players' spike power increases by 100% …\n› Memory Power ATK Boost: Kenji Futakuchi (After-School): −10.1 % without it.",
          "footer": {
-          "text": "Fly High Hub · CC simulator 4.63.323 · auto-updated"
+          "text": "Fly High Hub · CC simulator 4.63.324 · auto-updated"
          }
         }
        ]
@@ -189,7 +189,7 @@
          "color": 3900150,
          "description": "**Akira Kunimi (Sports Festival)** · 0.1 % of points\n› Resonance 2: **−10.7 %** without it. [FULL POTENTIAL] condition modified: \"When AKIRA KUNIMI (Sports Festival) recovers stamina\" changed to \"While AKIRA KUNIMI (Sports Festival) is on the court, when your side's players recover stamina\"; when AKIRA KUNIMI (Sports …\n› Resonance 4: **−1.4 %** without it. While AKIRA KUNIMI (Sports Festival) is in the formation, your side's players' base stats increase by 5%; while AKIRA KUNIMI (Sports Festival) is on the court, at match start, AKIRA KUNIMI (Sports Festival)'s max stamina …\n› Memory Receive/Power Attack Boost: Daichi Sawamura: −1.3 % without it.\n**Lev Haiba (Term-End)** · 0.1 % of points\n› Resonance 4: **−13.2 %** without it. When your players with [Scoring Ace] touch the ball, each PERFECT touch by your team this round increases its power by 20% of the corresponding stats, up to 300% maximum, lasting 2 net crossings; for every 1 point your team …\n› Resonance 2: **−5.3 %** without it. Your players with [Scoring Ace] have their Basic Stats increased by 15%; when LEV HAIBA (Term-End) has [Scoring Ace], his Basic Stats are additionally increased by 15%; at the end of each round, players with [Scoring Ace] …",
          "footer": {
-          "text": "Fly High Hub · CC simulator 4.63.323 · auto-updated"
+          "text": "Fly High Hub · CC simulator 4.63.324 · auto-updated"
          }
         }
        ]
@@ -201,7 +201,7 @@
          "color": 3900150,
          "description": "Sorted by how much the team loses. Small numbers (under 3 %) are safe budget swaps; big numbers mean the card is the heart of the team.\n\n• **Korai Hoshiumi (Winter Sports)** → best replacement **Hitoshi Ginjima (Cleanup)**: **−56.9 %**\n• **Sachiro Hirugami (Winter Sports)** → best replacement **Tetsuro Kuroo (Fireworks Festival)**: **−48.6 %**\n• **Toru Oikawa (School Festival)** → best replacement **Atsumu Miya (Winter Break)**: **−16.5 %**\n• **Kenma Kozume (Term-End)** → best replacement **Atsumu Miya (Winter Break)**: **−13.4 %**\n• **Takanobu Aone (After-School)** → best replacement **Kentaro Kyotani**: **−12.6 %**\n• **Lev Haiba (Term-End)** → best replacement **Atsumu Miya (Winter Break)**: **−12.6 %**\n• **Akira Kunimi (Sports Festival)** → best replacement **Ryunosuke Tanaka**: **−10.5 %**\n• **Kenji Futakuchi (After-School)** → best replacement **Ryunosuke Tanaka**: **−8.8 %**\n• **Koshi Sugawara (After-School)** → best replacement **Kotaro Bokuto (Blazing Beach)**: **−2 %**\n• **Hajime Iwaizumi (School Festival)** → best replacement **Takahiro Hanamaki**: **−0.9 %**\n• **Kanji Koganegawa (Sports Festival)** → best replacement **Atsumu Miya (Winter Break)**: **−0.9 %** · other memory Set Boost: Kenma Kozume −0.2 %\n• **Shinji Watari** → best replacement **Yu Nishinoya**: **±0 %**",
          "footer": {
-          "text": "Fly High Hub · CC simulator 4.63.323 · auto-updated"
+          "text": "Fly High Hub · CC simulator 4.63.324 · auto-updated"
          }
         }
        ]
@@ -213,13 +213,13 @@
          "color": 3900150,
          "description": "• Letting the game choose the spiker. Pick **Korai Hoshiumi (Winter Sports)** with “Choose Spiker” every time he can attack.\n• Forgetting the subs. All 4 must be set **before** the match (after rally 1); Auto switch stays off.\n• Putting the libero on the wrong spot. He replaces the **MB** only.\n• Wrong block leader. Takanobu Aone (After-School) should lead blocks while he is on court (he goes out after rally 1, then the game picks).\n• Swapping Korai Hoshiumi (Winter Sports) for a “similar” card: even the best replacement costs −56.9 %.\n• Ignoring potentials. Use the sets and main stats listed above; the potential guide shows the best build per card.\n\n💬 Questions? Ask the bot in #ask-emder-bot or the community in #team-help.",
          "footer": {
-          "text": "Fly High Hub · CC simulator 4.63.323 · auto-updated"
+          "text": "Fly High Hub · CC simulator 4.63.324 · auto-updated"
          }
         }
        ]
       }
      ],
-     "hash": "6f3a08008f87"
+     "hash": "17e5bba80720"
     },
     {
      "key": "cc-g-q",
@@ -240,7 +240,7 @@
           "url": "https://fly-high-hub.pages.dev/discord/img/cc-g-q.png?v=677758b6"
          },
          "footer": {
-          "text": "Fly High Hub · CC simulator 4.63.323 · auto-updated"
+          "text": "Fly High Hub · CC simulator 4.63.324 · auto-updated"
          }
         }
        ]
@@ -252,7 +252,7 @@
          "color": 3900150,
          "description": "**Pos 1 · Hitoshi Ginjima (Cleanup)** (WS) · **0.2 %** of points\nPos 1, out after rally 1 · memory: Power ATK Boost: Kenji Futakuchi (After-School) · pots: Status EnH. ×4 + Morale Surge ×2 · mains Strength / Spirit / Power ATK\n\n**Pos 2 · Korai Hoshiumi (Winter Sports)** (WS) · **85.9 %** of points\nPos 2, whole match · memory: ATK & DEF Boost: Korai Hoshiumi (Winter Sports) · pots: Status EnH. ×4 + Morale Surge ×2 · mains Power ATK / Receive / Power ATK\n\n**Pos 3 · Takanobu Aone (After-School)** (MB) · **0.2 %** of points\nPos 3, out after rally 1 · memory: Quick ATK & Block Boost: Kei Tsukishima (Fireworks Festival) · pots: Forceful Guard ×4 + Precise Block ×2 · mains Strength / Spirit / Block\n\n**Pos 4 · Sachiro Hirugami (Winter Sports)** (MB) · **9.7 %** of points\nPos 4, whole match · memory: Block Boost: Satori Tendo · pots: Forceful Guard ×4 + Precise Block ×2 · mains Strength / Spirit / Def Tech\n\n**Pos 5 · Taro Onagawa** (OP)\nPos 5, out after rally 1 · memory: Receive/Power Attack Boost: Daichi Sawamura · pots: Forceful Guard ×4 + Precise Block ×2 · mains Strength / Spirit / Def Tech\n\n**Pos 6 · Daichi Sawamura** (OP)\nPos 6, out after rally 1 · memory: Receive/Power Attack Boost: Daichi Sawamura · pots: Assist Receive ×4 + Supreme Receive ×2 · mains Strength / Receive / Receive\n\n\n\n**Libero · Yu Nishinoya**: memory Receive Boost: Yu Nishinoya (Jazz) · pots: Assist Receive ×4 + Supreme Receive ×2 · mains Strength / Reflex / Receive",
          "footer": {
-          "text": "Fly High Hub · CC simulator 4.63.323 · auto-updated"
+          "text": "Fly High Hub · CC simulator 4.63.324 · auto-updated"
          }
         },
         {
@@ -269,7 +269,7 @@
          "color": 3900150,
          "description": "**Subs**\n• after rally **1**: Hitoshi Ginjima (Cleanup) → **Kenma Kozume (Term-End)**\n• after rally **1**: Takanobu Aone (After-School) → **Lev Haiba (Term-End)**\n• after rally **1**: Taro Onagawa → **Toru Oikawa (School Festival)**\n• after rally **1**: Daichi Sawamura → **Kanji Koganegawa (Sports Festival)**\n\n**Libero switch**\n• **off**: Yu Nishinoya is only in the lineup (rating, specialty, bonds) and never comes in\n• Auto switch: **off** (the subs above are planned by hand)\n\n**Who spikes and when**\n• **Korai Hoshiumi (Winter Sports)** spikes every ball he can reach for the whole match (“Choose Spiker” each time); otherwise the normal auto choice\n\n**Block**\n• **Takanobu Aone (After-School)** leads every block he can while he is on court (he goes out after rally 1, then the game picks)\n\n**First rally**\n• **Let rally 1 go** (concede the first point). After the side-out the team has rotated and the player from pos 2 serves from then on. The simulator checked this is better for this team.\n\n**Coach**\n• Keishin Ukai (target: Korai Hoshiumi (Winter Sports))\n\n**Cheers**\n• Deploy 3 gold cheers at 6★, e.g. Kiyoko Shimizu (Sportswear), Shiratorizawa Cheer Squad, Date Kogyo Cheer Squad. Every gold cheer at 6★ gives the same deploy bonus (+53 basic stats, +6 morale), so take the ones you have.\n• Bond stars: 5★ · setter: auto · lineup specialty: receive 5",
          "footer": {
-          "text": "Fly High Hub · CC simulator 4.63.323 · auto-updated"
+          "text": "Fly High Hub · CC simulator 4.63.324 · auto-updated"
          }
         }
        ]
@@ -281,7 +281,7 @@
          "color": 3900150,
          "description": "Each number is what the team loses in the simulator when that one skill, resonance or memory is switched off (same seeds, 300 matches). Source in front: Skill, Resonance or Memory.\n\n**Korai Hoshiumi (Winter Sports)** · 85.9 % of points\n› Skill 2 “Versatile Attacks”: **−49.6 %** without it. KORAI HOSHIUMI (Winter Sports) can use multiple ball contact skills; Jump Serve: KORAI HOSHIUMI (Winter Sports) performs a Jump Serve with 180% Serve stat power, cooldown: 6 net crossings, KORAI HOSHIUMI (Winter Sports)'s Power …\n› Resonance 4: **−47.3 %** without it. When KORAI HOSHIUMI (Winter Sports) uses [VERSATILE ATTACKS], he always performs Critical plays, and all ball contact skills within [VERSATILE ATTACKS] are treated as Ultimates; When KORAI HOSHIUMI (Winter Sports) uses Ultimate, …\n› Memory ATK & DEF Boost: Korai Hoshiumi (Winter Sports): −17.5 % without it.\n**Sachiro Hirugami (Winter Sports)** · 9.7 % of points\n› Skill 1 “Stressful Block”: **−36.2 %** without it. At the start of each turn, SACHIRO HIRUGAMI (Winter Sports)'s Block power increases by 10% of Block stats, stacking up to 6 time(s); When SACHIRO HIRUGAMI (Winter Sports) is on the court, at the start of each turn, if your …\n› Skill 3 “Unwavering Block”: **−20.6 %** without it. When SACHIRO HIRUGAMI (Winter Sports) is on the court, when your players touch the ball, gain 1 stack(s) of [Role Swap], each stack increases SACHIRO HIRUGAMI (Winter Sports)'s Block stats by 5%; At the end of each turn, consume …\n› Memory Block Boost: Satori Tendo: −3.4 % without it.\n**Kenma Kozume (Term-End)** · 3.6 % of points\n› Skill 3 “Team Core”: **−9.4 %** without it. When KENMA KOZUME (Term-End) is on the court, when your players' ball contacts are PERFECT, if the next ball contact player has receive skills, that player's Basic Stats increase by 15%, the team gains 2 stack(s) of [Maintain]; …\n› Resonance 4: **−5.9 %** without it. When KENMA KOZUME (Term-End) is on the court, when your players' set is PERFECT, your players with Receive skills have their Power ATK/Quick ATK stats increased by 40% for 2 net crossing(s); when KENMA KOZUME (Term-End) …\n› Memory Basic Stats Boost: Koshi Sugawara (After-School): −2.9 % without it.\n**Hitoshi Ginjima (Cleanup)** · 0.2 % of points\n› Skill 4 “Tide-Turning Strike” (Ultimate): **−1.4 %** without it. HITOSHI GINJIMA (Cleanup) performs a Power Spike with 340% of his Power ATK stat; opponent's blocking and receiving players' stamina decreases by 8 points; when your Lineup Specialty counters the opponent's, HITOSHI GINJIMA …\n› Memory Power ATK Boost: Kenji Futakuchi (After-School): −1.2 % without it.\n**Takanobu Aone (After-School)** · 0.2 % of points\n› Skill 4 “Forged Block” (Ultimate): **−14.1 %** without it. TAKANOBU AONE (After-School) performs a Block with power equal to 310% of his Block stat; when this is a multi-player block, his Reflex increases by 100% for 2 net crossings; when this block doesn't concede a point, your Team …\n› Resonance 4: **−8.8 %** without it. While TAKANOBU AONE (After-School) is on court and your players' block skills enter cooldown, the Attack Technique and Defense Technique of your players with a block skill increase by 5%, up to 20%; at round start, if you have …\n**Lev Haiba (Term-End)** · 0.1 % of points\n› Resonance 4: **−13.2 %** without it. When your players with [Scoring Ace] touch the ball, each PERFECT touch by your team this round increases its power by 20% of the corresponding stats, up to 300% maximum, lasting 2 net crossings; for every 1 point your team …\n› Resonance 2: **−3.8 %** without it. Your players with [Scoring Ace] have their Basic Stats increased by 15%; when LEV HAIBA (Term-End) has [Scoring Ace], his Basic Stats are additionally increased by 15%; at the end of each round, players with [Scoring Ace] …",
          "footer": {
-          "text": "Fly High Hub · CC simulator 4.63.323 · auto-updated"
+          "text": "Fly High Hub · CC simulator 4.63.324 · auto-updated"
          }
         }
        ]
@@ -293,7 +293,7 @@
          "color": 3900150,
          "description": "**Toru Oikawa (School Festival)** · 0.1 % of points\n› Resonance 4: **−17.3 %** without it. TORU OIKAWA (School Festival)'s Strength increases by 40%; [Inspired] players have their offensive stats (Power ATK/Quick ATK/Set/Serve/Awareness/Strength/ATK Technique) increased by 50% of TORU OIKAWA (School Festival)'s …\n› Skill 1 “100% Performance”: **−13 %** without it. TORU OIKAWA (School Festival)'s Set stat increases by 16%; at round start, the player diagonal to TORU OIKAWA (School Festival) becomes [Inspired] until they leave the court; while [Inspired], the player's Awareness increases by …",
          "footer": {
-          "text": "Fly High Hub · CC simulator 4.63.323 · auto-updated"
+          "text": "Fly High Hub · CC simulator 4.63.324 · auto-updated"
          }
         }
        ]
@@ -305,7 +305,7 @@
          "color": 3900150,
          "description": "Sorted by how much the team loses. Small numbers (under 3 %) are safe budget swaps; big numbers mean the card is the heart of the team.\n\n• **Korai Hoshiumi (Winter Sports)** → best replacement **Korai Hoshiumi**: **−57.3 %** · other memory Power ATK Boost: Ryunosuke Tanaka (Sakura) −0.4 %\n• **Sachiro Hirugami (Winter Sports)** → best replacement **Tetsuro Kuroo (Fireworks Festival)**: **−47.5 %**\n• **Toru Oikawa (School Festival)** → best replacement **Atsumu Miya (Winter Break)**: **−18.3 %**\n• **Kenma Kozume (Term-End)** → best replacement **Atsumu Miya (Winter Break)**: **−13.3 %**\n• **Lev Haiba (Term-End)** → best replacement **Satori Tendo (Winter Break)**: **−13.1 %** · other memory Serve Boost: Tadashi Yamaguchi −0.3 %\n• **Akira Kunimi (Sports Festival)** → best replacement **Shinsuke Kita**: **−11.2 %**\n• **Takanobu Aone (After-School)** → best replacement **Yutaka Obara**: **−9.4 %**\n• **Koshi Sugawara (After-School)** → best replacement **Shinsuke Kita**: **−1.9 %**\n• **Hitoshi Ginjima (Cleanup)** → best replacement **Yamato Sarukui**: **−0.9 %**\n• **Taro Onagawa** → best replacement **Tetsuro Kuroo (Fireworks Festival)**: **−0.8 %**\n• **Kanji Koganegawa (Sports Festival)** → best replacement **Atsumu Miya (Winter Break)**: **−0.6 %** · other memory Set Boost: Kenma Kozume −0.2 %\n• **Daichi Sawamura** → best replacement **Kotaro Bokuto (Blazing Beach)**: **−0.3 %**\n• **Yu Nishinoya** → best replacement **Yu Nishinoya (Practice)**: **±0 %**",
          "footer": {
-          "text": "Fly High Hub · CC simulator 4.63.323 · auto-updated"
+          "text": "Fly High Hub · CC simulator 4.63.324 · auto-updated"
          }
         }
        ]
@@ -317,13 +317,13 @@
          "color": 3900150,
          "description": "• Letting the game choose the spiker. Pick **Korai Hoshiumi (Winter Sports)** with “Choose Spiker” every time he can attack.\n• Fighting for rally 1. This team is built to lose it on purpose so the rotation is right.\n• Forgetting the subs. All 4 must be set **before** the match (after rally 1); Auto switch stays off.\n• Turning the libero on. Here the libero only counts for the lineup; letting him play costs points.\n• Wrong block leader. Takanobu Aone (After-School) should lead blocks while he is on court (he goes out after rally 1, then the game picks).\n• Swapping Korai Hoshiumi (Winter Sports) for a “similar” card: even the best replacement costs −57.3 %.\n• Ignoring potentials. Use the sets and main stats listed above; the potential guide shows the best build per card.\n\n💬 Questions? Ask the bot in #ask-emder-bot or the community in #team-help.",
          "footer": {
-          "text": "Fly High Hub · CC simulator 4.63.323 · auto-updated"
+          "text": "Fly High Hub · CC simulator 4.63.324 · auto-updated"
          }
         }
        ]
       }
      ],
-     "hash": "00a72a33588e"
+     "hash": "8b387f786d1f"
     },
     {
      "key": "cc-g-b",
@@ -344,7 +344,7 @@
           "url": "https://fly-high-hub.pages.dev/discord/img/cc-g-b.png?v=37b1e7c4"
          },
          "footer": {
-          "text": "Fly High Hub · CC simulator 4.63.323 · auto-updated"
+          "text": "Fly High Hub · CC simulator 4.63.324 · auto-updated"
          }
         }
        ]
@@ -356,7 +356,7 @@
          "color": 3900150,
          "description": "**Pos 1 · Korai Hoshiumi (Winter Sports)** (WS) · **85.1 %** of points\nPos 1, whole match · memory: Power ATK Boost: Ryunosuke Tanaka (Sakura) · pots: Status EnH. ×4 + Morale Surge ×2 · mains Power ATK / Receive / Power ATK\n\n**Pos 2 · Sachiro Hirugami (Winter Sports)** (MB) · **10.1 %** of points\nPos 2, whole match · memory: Block Boost: Satori Tendo · pots: Forceful Guard ×4 + Precise Block ×2 · mains Strength / Spirit / Def Tech\n\n**Pos 3 · Osamu Miya (Winter Break)** (OP)\nPos 3, out after rally 1 · memory: Receive/Power Attack Boost: Daichi Sawamura · pots: Awareness EnH. ×4 + Rapid Quick Attack ×2 · mains Quick ATK / Spirit / Atk Tech\n\n**Pos 4 · Takanobu Aone (After-School)** (MB) · **1.0 %** of points\nPos 4, out after rally 2 · memory: Quick ATK & Block Boost: Kei Tsukishima (Fireworks Festival) · pots: Forceful Guard ×4 + Precise Block ×2 · mains Strength / Spirit / Block\n\n**Pos 5 · Atsumu Miya (Winter Break)** (S)\nPos 5, out after rally 1 · memory: Set Boost: Keiji Akaashi · pots: Precise Set ×4 + Precise Serve ×2 · mains Strength / Spirit / Set\n\n**Pos 6 · Satori Tendo (Winter Break)** (MB)\nPos 6, out after rally 3 · memory: Awareness Boost: Satori Tendo (Winter Break) · pots: Forceful Guard ×4 + Precise Block ×2 · mains Strength / Spirit / Def Tech\n\n\n\n**Libero · Yu Nishinoya**: memory Receive Boost: Yu Nishinoya (Jazz) · pots: Assist Receive ×4 + Forceful Guard ×2 · mains Strength / Reflex / Def Tech",
          "footer": {
-          "text": "Fly High Hub · CC simulator 4.63.323 · auto-updated"
+          "text": "Fly High Hub · CC simulator 4.63.324 · auto-updated"
          }
         },
         {
@@ -373,7 +373,7 @@
          "color": 3900150,
          "description": "**Subs**\n• after rally **1**: Osamu Miya (Winter Break) → **Lev Haiba (Term-End)**\n• after rally **2**: Takanobu Aone (After-School) → **Toru Oikawa (School Festival)**\n• after rally **1**: Atsumu Miya (Winter Break) → **Kenma Kozume (Term-End)**\n• after rally **3**: Satori Tendo (Winter Break) → **Kanji Koganegawa (Sports Festival)**\n\n**Libero switch**\n• libero comes in for the **WS**\n• Auto switch: **off** (the subs above are planned by hand)\n\n**Who spikes and when**\n• **Korai Hoshiumi (Winter Sports)** spikes every ball he can reach for the whole match (“Choose Spiker” each time); otherwise the normal auto choice\n\n**Block**\n• the game picks the block leader\n\n**First rally**\n• Play rally 1 normally (don't concede it).\n\n**Coach**\n• Keishin Ukai (target: Korai Hoshiumi (Winter Sports))\n\n**Cheers**\n• Deploy 3 gold cheers at 6★, e.g. Kiyoko Shimizu (Sportswear), Shiratorizawa Cheer Squad, Date Kogyo Cheer Squad. Every gold cheer at 6★ gives the same deploy bonus (+53 basic stats, +6 morale), so take the ones you have.\n• Bond stars: 5★ · setter: auto · lineup specialty: quick 5",
          "footer": {
-          "text": "Fly High Hub · CC simulator 4.63.323 · auto-updated"
+          "text": "Fly High Hub · CC simulator 4.63.324 · auto-updated"
          }
         }
        ]
@@ -385,7 +385,7 @@
          "color": 3900150,
          "description": "Each number is what the team loses in the simulator when that one skill, resonance or memory is switched off (same seeds, 300 matches). Source in front: Skill, Resonance or Memory.\n\n**Korai Hoshiumi (Winter Sports)** · 85.1 % of points\n› Resonance 4: **−47.9 %** without it. When KORAI HOSHIUMI (Winter Sports) uses [VERSATILE ATTACKS], he always performs Critical plays, and all ball contact skills within [VERSATILE ATTACKS] are treated as Ultimates; When KORAI HOSHIUMI (Winter Sports) uses Ultimate, …\n› Skill 2 “Versatile Attacks”: **−47.1 %** without it. KORAI HOSHIUMI (Winter Sports) can use multiple ball contact skills; Jump Serve: KORAI HOSHIUMI (Winter Sports) performs a Jump Serve with 180% Serve stat power, cooldown: 6 net crossings, KORAI HOSHIUMI (Winter Sports)'s Power …\n› Memory Power ATK Boost: Ryunosuke Tanaka (Sakura): −17.8 % without it.\n**Sachiro Hirugami (Winter Sports)** · 10.1 % of points\n› Skill 1 “Stressful Block”: **−36.9 %** without it. At the start of each turn, SACHIRO HIRUGAMI (Winter Sports)'s Block power increases by 10% of Block stats, stacking up to 6 time(s); When SACHIRO HIRUGAMI (Winter Sports) is on the court, at the start of each turn, if your …\n› Skill 3 “Unwavering Block”: **−19 %** without it. When SACHIRO HIRUGAMI (Winter Sports) is on the court, when your players touch the ball, gain 1 stack(s) of [Role Swap], each stack increases SACHIRO HIRUGAMI (Winter Sports)'s Block stats by 5%; At the end of each turn, consume …\n› Memory Block Boost: Satori Tendo: −3 % without it.\n**Kenma Kozume (Term-End)** · 2.7 % of points\n› Skill 3 “Team Core”: **−8.6 %** without it. When KENMA KOZUME (Term-End) is on the court, when your players' ball contacts are PERFECT, if the next ball contact player has receive skills, that player's Basic Stats increase by 15%, the team gains 2 stack(s) of [Maintain]; …\n› Resonance 4: **−5.2 %** without it. When KENMA KOZUME (Term-End) is on the court, when your players' set is PERFECT, your players with Receive skills have their Power ATK/Quick ATK stats increased by 40% for 2 net crossing(s); when KENMA KOZUME (Term-End) …\n› Memory Set Boost: Kenjiro Shirabu: −0.6 % without it.\n**Toru Oikawa (School Festival)** · 1.1 % of points\n› Resonance 4: **−16.2 %** without it. TORU OIKAWA (School Festival)'s Strength increases by 40%; [Inspired] players have their offensive stats (Power ATK/Quick ATK/Set/Serve/Awareness/Strength/ATK Technique) increased by 50% of TORU OIKAWA (School Festival)'s …\n› Skill 1 “100% Performance”: **−12.5 %** without it. TORU OIKAWA (School Festival)'s Set stat increases by 16%; at round start, the player diagonal to TORU OIKAWA (School Festival) becomes [Inspired] until they leave the court; while [Inspired], the player's Awareness increases by …\n› Memory Set Boost: Kenjiro Shirabu: −1.1 % without it.\n**Takanobu Aone (After-School)** · 1.0 % of points\n› Skill 4 “Forged Block” (Ultimate): **−12 %** without it. TAKANOBU AONE (After-School) performs a Block with power equal to 310% of his Block stat; when this is a multi-player block, his Reflex increases by 100% for 2 net crossings; when this block doesn't concede a point, your Team …\n› Resonance 4: **−8.8 %** without it. While TAKANOBU AONE (After-School) is on court and your players' block skills enter cooldown, the Attack Technique and Defense Technique of your players with a block skill increase by 5%, up to 20%; at round start, if you have …\n› Memory Quick ATK & Block Boost: Kei Tsukishima (Fireworks Festival): −1.1 % without it.\n**Osamu Miya (Winter Break)**\n\n› Memory Receive/Power Attack Boost: Daichi Sawamura: −1.5 % without it.\n**Atsumu Miya (Winter Break)**\n",
          "footer": {
-          "text": "Fly High Hub · CC simulator 4.63.323 · auto-updated"
+          "text": "Fly High Hub · CC simulator 4.63.324 · auto-updated"
          }
         }
        ]
@@ -397,7 +397,7 @@
          "color": 3900150,
          "description": "Sorted by how much the team loses. Small numbers (under 3 %) are safe budget swaps; big numbers mean the card is the heart of the team.\n\n• **Korai Hoshiumi (Winter Sports)** → best replacement **Hitoshi Ginjima (Cleanup)**: **−58.1 %**\n• **Sachiro Hirugami (Winter Sports)** → best replacement **Sachiro Hirugami**: **−49.9 %**\n• **Kenma Kozume (Term-End)** → best replacement **Tobio Kageyama (Jazz)**: **−19 %** · other memory Attack Technique Boost: Tobio Kageyama (Jazz) −0.1 %\n• **Toru Oikawa (School Festival)** → best replacement **Tetsuro Kuroo (Fireworks Festival)**: **−18.1 %** · other memory Set Boost: Keiji Akaashi −0.3 %\n• **Lev Haiba (Term-End)** → best replacement **Tetsuro Kuroo (Fireworks Festival)**: **−14.5 %** · other memory DEF Technique & Block Boost: Takanobu Aone (Blazing Beach) −0.1 %\n• **Akira Kunimi (Sports Festival)** → best replacement **Daichi Sawamura**: **−12.9 %**\n• **Kanji Koganegawa (Sports Festival)** → best replacement **Tobio Kageyama (Jazz)**: **−12.1 %** · other memory Set Boost: Kenma Kozume −0.3 %\n• **Takanobu Aone (After-School)** → best replacement **Takanobu Aone**: **−11 %**\n• **Satori Tendo (Winter Break)** → best replacement **Kei Tsukishima (Fireworks Festival)**: **−7.8 %**\n• **Osamu Miya (Winter Break)** → best replacement **Tetsuro Kuroo**: **−5 %**\n• **Atsumu Miya (Winter Break)** → best replacement **Atsumu Miya**: **−2.6 %**\n• **Koshi Sugawara (After-School)** → best replacement **Daichi Sawamura**: **−2.2 %**\n• **Yu Nishinoya** → best replacement **Yu Nishinoya (Practice)**: **±0 %**",
          "footer": {
-          "text": "Fly High Hub · CC simulator 4.63.323 · auto-updated"
+          "text": "Fly High Hub · CC simulator 4.63.324 · auto-updated"
          }
         }
        ]
@@ -409,13 +409,13 @@
          "color": 3900150,
          "description": "• Letting the game choose the spiker. Pick **Korai Hoshiumi (Winter Sports)** with “Choose Spiker” every time he can attack.\n• Forgetting the subs. All 4 must be set **before** the match (after rally 1/2/3); Auto switch stays off.\n• Putting the libero on the wrong spot. He replaces the **WS** only.\n• Swapping Korai Hoshiumi (Winter Sports) for a “similar” card: even the best replacement costs −58.1 %.\n• Ignoring potentials. Use the sets and main stats listed above; the potential guide shows the best build per card.\n\n💬 Questions? Ask the bot in #ask-emder-bot or the community in #team-help.",
          "footer": {
-          "text": "Fly High Hub · CC simulator 4.63.323 · auto-updated"
+          "text": "Fly High Hub · CC simulator 4.63.324 · auto-updated"
          }
         }
        ]
       }
      ],
-     "hash": "7a68573260fe"
+     "hash": "ca3c99bae1f6"
     },
     {
      "key": "cc-jp-p",
@@ -436,7 +436,7 @@
           "url": "https://fly-high-hub.pages.dev/discord/img/cc-jp-p.png?v=eded30fa"
          },
          "footer": {
-          "text": "Fly High Hub · CC simulator 4.63.323 · auto-updated"
+          "text": "Fly High Hub · CC simulator 4.63.324 · auto-updated"
          }
         }
        ]
@@ -448,7 +448,7 @@
          "color": 15680580,
          "description": "**Pos 1 · Kotaro Bokuto (School Festival)** (WS) · **83.3 %** of points\nPos 1, whole match · memory: Overall Offense Boost: Kotaro Bokuto (Blazing Beach) · pots: Status EnH. ×4 + Morale Surge ×2 · mains Strength / Receive / Power ATK\n\n**Pos 2 · Satori Tendo (Winter Break)** (MB) · **0.9 %** of points\nPos 2, out after rally 4 · memory: Awareness Boost: Satori Tendo (Winter Break) · pots: Forceful Guard ×4 + Precise Block ×2 · mains Strength / Spirit / Def Tech\n\n**Pos 3 · Tetsuro Kuroo (School Flag)** (MB)\nPos 3, out after rally 1 · memory: Strength Boost: Shoyo Hinata (Sakura) · pots: Forceful Guard ×4 + Precise Block ×2 · mains Strength / Spirit / Block\n\n**Pos 4 · Yutaka Obara** (WS)\nPos 4, out after rally 1 · memory: – · pots: Forceful Guard ×4 + Precise Block ×2 · mains Strength / Spirit / Def Tech\n\n**Pos 5 · Kanji Koganegawa (Practice)** (S)\nPos 5, whole match · memory: – · pots: Forceful Guard ×4 + Precise Block ×2 · mains Strength / Spirit / Def Tech\n\n**Pos 6 · Kenjiro Shirabu (Blazing Beach)** (S) · **0.1 %** of points\nPos 6, out after rally 1 · memory: Set & Strength Boost: Kenjiro Shirabu (Blazing Beach) · pots: Precise Set ×4 + Precise Serve ×2 · mains Strength / Block / Set\n\n\n\n**Libero · Haruki Komi (School Festival)**: memory Receive Boost: Haruki Komi · pots: Assist Receive ×4 + Supreme Receive ×2 · mains Strength / Spirit / Receive",
          "footer": {
-          "text": "Fly High Hub · CC simulator 4.63.323 · auto-updated"
+          "text": "Fly High Hub · CC simulator 4.63.324 · auto-updated"
          }
         },
         {
@@ -465,7 +465,7 @@
          "color": 15680580,
          "description": "**Subs**\n• after rally **4**: Satori Tendo (Winter Break) → **Lev Haiba (Term-End)**\n• after rally **1**: Tetsuro Kuroo (School Flag) → **Sachiro Hirugami (Winter Sports)**\n• after rally **1**: Yutaka Obara → **Toru Oikawa (School Festival)**\n• after rally **1**: Kenjiro Shirabu (Blazing Beach) → **Koshi Sugawara (Winter Sports)**\n\n**Libero switch**\n• libero comes in for the **S**\n• Auto switch: **off** (the subs above are planned by hand)\n\n**Who spikes and when**\n• **Kotaro Bokuto (School Festival)** spikes every ball he can reach for the whole match (“Choose Spiker” each time); otherwise the strongest spike at that moment\n\n**Block**\n• **Tetsuro Kuroo (Fireworks Festival)** leads every block he can\n\n**First rally**\n• Play rally 1 normally (don't concede it).\n\n**Coach**\n• Tanji Washijo (target: Kotaro Bokuto (School Festival))\n\n**Cheers**\n• Deploy 3 gold cheers at 6★, e.g. Kiyoko Shimizu (Sportswear), Shiratorizawa Cheer Squad, Date Kogyo Cheer Squad. Every gold cheer at 6★ gives the same deploy bonus (+53 basic stats, +6 morale), so take the ones you have.\n• Bond stars: 5★ · setter: auto · lineup specialty: block 4",
          "footer": {
-          "text": "Fly High Hub · CC simulator 4.63.323 · auto-updated"
+          "text": "Fly High Hub · CC simulator 4.63.324 · auto-updated"
          }
         }
        ]
@@ -477,7 +477,7 @@
          "color": 15680580,
          "description": "Each number is what the team loses in the simulator when that one skill, resonance or memory is switched off (same seeds, 300 matches). Source in front: Skill, Resonance or Memory.\n\n**Kotaro Bokuto (School Festival)** · 83.3 % of points\n› Resonance 4: **−38.6 %** without it. If your side is in the [Team Morale Awakening] state, when KOTARO BOKUTO (School Festival) spikes the ball, the power of the spike increases by 100% of his Power Attack stat, up to 1000%, lasting until KOTARO BOKUTO (School …\n› Resonance 2: **−30.5 %** without it. While KOTARO BOKUTO (School Festival) is on the court and your side is in the [Team Morale Awakening] state, the Basic Stats of both sides' players increase by 40%, KOTARO BOKUTO (School Festival)'s skills do not go on cooldown, …\n› Memory Overall Offense Boost: Kotaro Bokuto (Blazing Beach): −16.2 % without it.\n**Haruki Komi (School Festival)** · 7.6 % of points\n› Resonance 4: **−10.2 %** without it. When HARUKI KOMI (School Festival) touches the ball, the power of the next spiker increases by 200% of the corresponding stat, lasting for 1 round; when HARUKI KOMI (School Festival) touches the ball, if your side is in the …\n› Skill 1 “Smooth Operator”: **−5.7 %** without it. For every 1 player on your side with the skill tag, \"Team Morale,\" your team's Morale increases by 10 points, and HARUKI KOMI (School Festival)'s Receive and Save Stats increase by 7%, up to 42%, lasting for 1 round; when there …\n› Memory Receive Boost: Haruki Komi: −2.8 % without it.\n**Sachiro Hirugami (Winter Sports)** · 3.9 % of points\n› Skill 3 “Unwavering Block”: **−14.4 %** without it. When SACHIRO HIRUGAMI (Winter Sports) is on the court, when your players touch the ball, gain 1 stack(s) of [Role Swap], each stack increases SACHIRO HIRUGAMI (Winter Sports)'s Block stats by 5%; At the end of each turn, consume …\n› Resonance 4: **−12.9 %** without it. When SACHIRO HIRUGAMI (Winter Sports) participates in multi-player blocks, your players with Block skills have their Basic Stats increased by 20%, and front row players' Block stats and Quick ATK stats increase by 2000 points, …\n› Memory Block Boost: Takanobu Aone (After-School): −1.5 % without it.\n**Toru Oikawa (School Festival)** · 2.2 % of points\n› Resonance 4: **−16.7 %** without it. TORU OIKAWA (School Festival)'s Strength increases by 40%; [Inspired] players have their offensive stats (Power ATK/Quick ATK/Set/Serve/Awareness/Strength/ATK Technique) increased by 50% of TORU OIKAWA (School Festival)'s …\n› Skill 1 “100% Performance”: **−11.7 %** without it. TORU OIKAWA (School Festival)'s Set stat increases by 16%; at round start, the player diagonal to TORU OIKAWA (School Festival) becomes [Inspired] until they leave the court; while [Inspired], the player's Awareness increases by …\n› Memory Set Boost: Keiji Akaashi: −2.5 % without it.\n**Koshi Sugawara (Winter Sports)** · 2.1 % of points\n› Skill 3 “Strong-Willed”: **−14.5 %** without it. While KOSHI SUGAWARA (Winter Sports) is on the court, when a player on your side uses a ball-touching skill, 2 stack(s) of KOSHI SUGAWARA (Winter Sports)'s [Cooperation] Buff is consumed, and the player's Attack and Defense …\n› Skill 1 “Court Awareness”: **−11.6 %** without it. While KOSHI SUGAWARA (Winter Sports) is on the court, at the start of each round, the Stamina of players on your side decreases by 20% of their current Stamina; for every 10 Stamina lost by your players, KOSHI SUGAWARA (Winter …\n› Memory Set Boost: Kenjiro Shirabu: −1.6 % without it.",
          "footer": {
-          "text": "Fly High Hub · CC simulator 4.63.323 · auto-updated"
+          "text": "Fly High Hub · CC simulator 4.63.324 · auto-updated"
          }
         }
        ]
@@ -489,7 +489,7 @@
          "color": 15680580,
          "description": "**Satori Tendo (Winter Break)** · 0.9 % of points\n› Resonance 4: **−5.1 %** without it. When SATORI TENDO (Winter Break) is on the court, when your players cast Ultimates, your on-court players' base stats increase by 1%, up to 20 stacks, lasting 1 sets; When SATORI TENDO (Winter Break) leaves the court for the …\n› Skill 3 “Unorthodox Style”: **−2.2 %** without it. At the start of the match, SATORI TENDO (Winter Break)'s Awareness increases by 50%; when SATORI TENDO (Winter Break) makes a Critical play, Awareness decreases by 10%, Block stat increases by 5%, up to 6 stacks; When SATORI …\n**Kenjiro Shirabu (Blazing Beach)** · 0.1 % of points\n› Resonance 4: **−7.7 %** without it. When your side has gained a total of 600 Team Morale, KENJIRO SHIRABU (Blazing Beach)'s Strength increases by 100%; when [HIGH-LEVEL COORDINATION] makes your side exit [Team Morale Awakening], your players' Strength increases by …\n› Skill 3 “High-Level Coordination”: **−3.3 %** without it. While your side is in [Team Morale Awakening] and KENJIRO SHIRABU (Blazing Beach) casts [FOCUSED SET], your players' Awareness increases by 110% and Strength by 225% for 2 net crossings, and your side exits [Team Morale …",
          "footer": {
-          "text": "Fly High Hub · CC simulator 4.63.323 · auto-updated"
+          "text": "Fly High Hub · CC simulator 4.63.324 · auto-updated"
          }
         }
        ]
@@ -501,7 +501,7 @@
          "color": 15680580,
          "description": "Sorted by how much the team loses. Small numbers (under 3 %) are safe budget swaps; big numbers mean the card is the heart of the team.\n\n• **Kotaro Bokuto (School Festival)** → best replacement **Aran Ojiro (Winter Sports)**: **−48.9 %**\n• **Koshi Sugawara (Winter Sports)** → best replacement **Atsumu Miya (Winter Break)**: **−18.3 %** · other memory Set Boost: Keiji Akaashi −0.1 %\n• **Sachiro Hirugami (Winter Sports)** → best replacement **Kenma Kozume (Term-End)**: **−14.3 %** · other memory Attack Boost: Tetsuro Kuroo (Practice) ±0 %\n• **Toru Oikawa (School Festival)** → best replacement **Atsumu Miya (Winter Break)**: **−14.3 %**\n• **Haruki Komi (School Festival)** → best replacement **Yu Nishinoya (Jazz)**: **−12.8 %** · other memory Receive & Touch Power Boost: Haruki Komi (School Festival) +0.1 %\n• **Tetsuro Kuroo (School Flag)** → best replacement **Takanobu Aone (Blazing Beach)**: **−7.7 %**\n• **Satori Tendo (Winter Break)** → best replacement **Takanobu Aone (After-School)**: **−5.1 %** · other memory Block Boost: Takanobu Aone (After-School) +0.1 %\n• **Lev Haiba (Term-End)** → best replacement **Atsumu Miya (Winter Break)**: **−4.5 %** · other memory Block & Quick ATK Boost: Kei Tsukishima (Halloween) −0.2 %\n• **Akira Kunimi (Sports Festival)** → best replacement **Shinsuke Kita**: **−4 %**\n• **Tadashi Yamaguchi (Halloween)** → best replacement **Shinsuke Kita**: **−3.7 %**\n• **Kenjiro Shirabu (Blazing Beach)** → best replacement **Takanobu Aone (Blazing Beach)**: **−3.6 %**\n• **Yutaka Obara** → best replacement **Takanobu Aone (Blazing Beach)**: **−1.5 %**\n• **Kanji Koganegawa (Practice)** → best replacement **Kaname Moniwa**: **−0.1 %**",
          "footer": {
-          "text": "Fly High Hub · CC simulator 4.63.323 · auto-updated"
+          "text": "Fly High Hub · CC simulator 4.63.324 · auto-updated"
          }
         }
        ]
@@ -513,13 +513,13 @@
          "color": 15680580,
          "description": "• Letting the game choose the spiker. Pick **Kotaro Bokuto (School Festival)** with “Choose Spiker” every time he can attack.\n• Forgetting the subs. All 4 must be set **before** the match (after rally 4/1); Auto switch stays off.\n• Putting the libero on the wrong spot. He replaces the **S** only.\n• Wrong block leader. Tetsuro Kuroo (Fireworks Festival) should lead blocks.\n• Swapping Kotaro Bokuto (School Festival) for a “similar” card: even the best replacement costs −48.9 %.\n• Ignoring potentials. Use the sets and main stats listed above; the potential guide shows the best build per card.\n\n💬 Questions? Ask the bot in #ask-emder-bot or the community in #team-help.",
          "footer": {
-          "text": "Fly High Hub · CC simulator 4.63.323 · auto-updated"
+          "text": "Fly High Hub · CC simulator 4.63.324 · auto-updated"
          }
         }
        ]
       }
      ],
-     "hash": "9c40b53bc126"
+     "hash": "c971ecf34018"
     },
     {
      "key": "cc-jp-r",
@@ -540,7 +540,7 @@
           "url": "https://fly-high-hub.pages.dev/discord/img/cc-jp-r.png?v=59c2d471"
          },
          "footer": {
-          "text": "Fly High Hub · CC simulator 4.63.323 · auto-updated"
+          "text": "Fly High Hub · CC simulator 4.63.324 · auto-updated"
          }
         }
        ]
@@ -552,7 +552,7 @@
          "color": 15680580,
          "description": "**Pos 1 · Kotaro Bokuto (School Festival)** (WS) · **87.8 %** of points\nPos 1, whole match · memory: Overall Offense Boost: Kotaro Bokuto (Blazing Beach) · pots: Status EnH. ×4 + Morale Surge ×2 · mains Strength / Receive / Power ATK\n\n**Pos 2 · Akinori Konoha (School Festival)** (OP)\nPos 2, out after rally 4 · memory: Receive/Power Attack Boost: Daichi Sawamura · pots: Morale Surge ×4 + Status EnH. ×2 · mains Strength / Spirit / Atk Tech\n\n**Pos 3 · Kenjiro Shirabu (Blazing Beach)** (S)\nPos 3, out after rally 1 · memory: Set & Strength Boost: Kenjiro Shirabu (Blazing Beach) · pots: Precise Set ×4 + Precise Serve ×2 · mains Strength / Block / Set\n\n**Pos 4 · Aran Ojiro (Winter Sports)** (WS)\nPos 4, out after rally 1 · memory: Strength & Power Attack Boost: Aran Ojiro (Winter Sports) · pots: Status EnH. ×4 + Morale Surge ×2 · mains Strength / Spirit / Power ATK\n\n**Pos 5 · Koshi Sugawara (Winter Sports)** (S) · **3.3 %** of points\nPos 5, whole match · memory: Set Boost: Keiji Akaashi · pots: Precise Set ×4 + Precise Serve ×2 · mains Strength / Spirit / Set\n\n**Pos 6 · Keiji Akaashi** (S)\nPos 6, whole match · memory: Set & Basic Stats Boost: Keiji Akaashi (Blazing Beach) · pots: Setter Dump ×4 + Precise Set ×2 · mains Strength / Block / Set\n\n\n\n**Libero · Haruki Komi (School Festival)**: memory Receive Boost: Haruki Komi · pots: Assist Receive ×4 + Supreme Receive ×2 · mains Strength / Spirit / Receive",
          "footer": {
-          "text": "Fly High Hub · CC simulator 4.63.323 · auto-updated"
+          "text": "Fly High Hub · CC simulator 4.63.324 · auto-updated"
          }
         },
         {
@@ -569,7 +569,7 @@
          "color": 15680580,
          "description": "**Subs**\n• after rally **4**: Akinori Konoha (School Festival) → **Tetsuro Kuroo (Fireworks Festival)**\n• after rally **1**: Kenjiro Shirabu (Blazing Beach) → **Sachiro Hirugami (Winter Sports)**\n• after rally **2**: Ryunosuke Tanaka → **Toru Oikawa (School Festival)**\n• after rally **1**: Aran Ojiro (Winter Sports) → **Ryunosuke Tanaka**\n\n**Libero switch**\n• libero comes in for the **S**\n• Auto switch: **off** (the subs above are planned by hand)\n\n**Who spikes and when**\n• **Kotaro Bokuto (School Festival)** spikes every ball he can reach for the whole match (“Choose Spiker” each time); otherwise the strongest spike at that moment\n\n**Block**\n• **Tetsuro Kuroo (Fireworks Festival)** leads every block he can\n\n**First rally**\n• Play rally 1 normally (don't concede it).\n\n**Coach**\n• Takeyuki Yamiji (target: Kotaro Bokuto (School Festival))\n\n**Cheers**\n• Deploy 3 gold cheers at 6★, e.g. Kiyoko Shimizu (Sportswear), Shiratorizawa Cheer Squad, Date Kogyo Cheer Squad. Every gold cheer at 6★ gives the same deploy bonus (+53 basic stats, +6 morale), so take the ones you have.\n• Bond stars: 5★ · setter: auto · lineup specialty: power 6",
          "footer": {
-          "text": "Fly High Hub · CC simulator 4.63.323 · auto-updated"
+          "text": "Fly High Hub · CC simulator 4.63.324 · auto-updated"
          }
         }
        ]
@@ -581,7 +581,7 @@
          "color": 15680580,
          "description": "Each number is what the team loses in the simulator when that one skill, resonance or memory is switched off (same seeds, 300 matches). Source in front: Skill, Resonance or Memory.\n\n**Kotaro Bokuto (School Festival)** · 87.8 % of points\n› Resonance 4: **−41.7 %** without it. If your side is in the [Team Morale Awakening] state, when KOTARO BOKUTO (School Festival) spikes the ball, the power of the spike increases by 100% of his Power Attack stat, up to 1000%, lasting until KOTARO BOKUTO (School …\n› Resonance 2: **−25.4 %** without it. While KOTARO BOKUTO (School Festival) is on the court and your side is in the [Team Morale Awakening] state, the Basic Stats of both sides' players increase by 40%, KOTARO BOKUTO (School Festival)'s skills do not go on cooldown, …\n› Memory Overall Offense Boost: Kotaro Bokuto (Blazing Beach): −16.9 % without it.\n**Haruki Komi (School Festival)** · 6.1 % of points\n› Resonance 4: **−10.2 %** without it. When HARUKI KOMI (School Festival) touches the ball, the power of the next spiker increases by 200% of the corresponding stat, lasting for 1 round; when HARUKI KOMI (School Festival) touches the ball, if your side is in the …\n› Skill 4 “Defensive Specialist” (Ultimate): **−9.3 %** without it. HARUKI KOMI (School Festival) performs a Receive with 310% of his Receive stat; if the opponent performed a Power Spike, the power of this Receive increases by 120% of his Receive stat; if the opponent performed a Quick Spike, …\n› Memory Receive Boost: Haruki Komi: −2.3 % without it.\n**Koshi Sugawara (Winter Sports)** · 3.3 % of points\n› Skill 3 “Strong-Willed”: **−14 %** without it. While KOSHI SUGAWARA (Winter Sports) is on the court, when a player on your side uses a ball-touching skill, 2 stack(s) of KOSHI SUGAWARA (Winter Sports)'s [Cooperation] Buff is consumed, and the player's Attack and Defense …\n› Skill 4 “Careful Set” (Ultimate): **−10.7 %** without it. KOSHI SUGAWARA (Winter Sports) performs a Set with 320% of his Set stat. The Stamina of players on your side decreases by 10% of their current Stamina. For every 1 Stamina lost by the player who spikes the ball in this way, …\n› Memory Set Boost: Keiji Akaashi: −5.9 % without it.\n**Tetsuro Kuroo (Fireworks Festival)** · 2.1 % of points\n› Resonance 2: **−6.3 %** without it. When TETSURO KUROO (Fireworks Festival) touches the ball, your side's next spiker's Power ATK/Quick ATK stats increase by 20% of TETSURO KUROO (Fireworks Festival)'s Block stats, up to 1600 points. When the spiker is in the back …\n› Skill 3 “Flawless Player”: **−6 %** without it. When TETSURO KUROO (Fireworks Festival) touches the ball, TETSURO KUROO (Fireworks Festival)'s Reflex and Spirit increase; Reflex increases by 50% of each other player's Reflex in the same row, up to 100%, Spirit increases by …\n› Memory Block Boost: Satori Tendo: −1.3 % without it.\n**Sachiro Hirugami (Winter Sports)** · 0.4 % of points\n› Skill 3 “Unwavering Block”: **−12.1 %** without it. When SACHIRO HIRUGAMI (Winter Sports) is on the court, when your players touch the ball, gain 1 stack(s) of [Role Swap], each stack increases SACHIRO HIRUGAMI (Winter Sports)'s Block stats by 5%; At the end of each turn, consume …\n› Resonance 4: **−7 %** without it. When SACHIRO HIRUGAMI (Winter Sports) participates in multi-player blocks, your players with Block skills have their Basic Stats increased by 20%, and front row players' Block stats and Quick ATK stats increase by 2000 points, …",
          "footer": {
-          "text": "Fly High Hub · CC simulator 4.63.323 · auto-updated"
+          "text": "Fly High Hub · CC simulator 4.63.324 · auto-updated"
          }
         }
        ]
@@ -593,7 +593,7 @@
          "color": 15680580,
          "description": "**Ryunosuke Tanaka** · 0.3 % of points\n› Skill 4 “Super Inner Cross” (Ultimate): **−5.1 %** without it. RYUNOSUKE TANAKA consumes 5 extra Stamina to perform a Short Diagonal Spike with 305% of Power Attack stat as power; when this is TANAKA's first spike in this set, increases spike power by an additional 30% of TANAKA's Power …\n› Resonance 4: **−4 %** without it. When scoring with SUPER INNER CROSS, players on your side gain +40% Power Attack stat. Can be triggered 1 time per set\n› Memory Power ATK Boost: Kenji Futakuchi (After-School): −1.2 % without it.\n› Comes in for Aran on spot 4 after rally 1 and makes our 2nd point, so his R4 gives everybody +40 % Power ATK (works in about 2 of 3 matches; otherwise a block or Bokuto scores first). After rally 2 he goes out for Oikawa, who stands diagonal to Bokuto. With Tanaka +1.9 % (3000 matches); without …\n**Kenjiro Shirabu (Blazing Beach)**\n› Skill 3 “High-Level Coordination”: **−3.5 %** without it. While your side is in [Team Morale Awakening] and KENJIRO SHIRABU (Blazing Beach) casts [FOCUSED SET], your players' Awareness increases by 110% and Strength by 225% for 2 net crossings, and your side exits [Team Morale …",
          "footer": {
-          "text": "Fly High Hub · CC simulator 4.63.323 · auto-updated"
+          "text": "Fly High Hub · CC simulator 4.63.324 · auto-updated"
          }
         }
        ]
@@ -605,7 +605,7 @@
          "color": 15680580,
          "description": "Sorted by how much the team loses. Small numbers (under 3 %) are safe budget swaps; big numbers mean the card is the heart of the team.\n\n• **Kotaro Bokuto (School Festival)** → best replacement **Korai Hoshiumi (Winter Sports)**: **−57.9 %** · other memory ATK Technique & Strength Boost: Kotaro Bokuto (School Festival) −0.4 %\n• **Koshi Sugawara (Winter Sports)** → best replacement **Lev Haiba (Term-End)**: **−28 %**\n• **Haruki Komi (School Festival)** → best replacement **Yu Nishinoya (Jazz)**: **−15.9 %** · other memory Receive & Touch Power Boost: Haruki Komi (School Festival) −0.1 %\n• **Toru Oikawa (School Festival)** → best replacement **Shinsuke Kita (Fireworks Festival)**: **−14.4 %**\n• **Aran Ojiro (Winter Sports)** → best replacement **Wakatoshi Ushijima (Blazing Beach)**: **−10.1 %** · other memory ATK Technique & Strength Boost: Kotaro Bokuto (School Festival) ±0 %\n• **Sachiro Hirugami (Winter Sports)** → best replacement **Shinsuke Kita (Fireworks Festival)**: **−6.7 %**\n• **Akinori Konoha (School Festival)** → best replacement **Shinsuke Kita (Fireworks Festival)**: **−5.5 %**\n• **Ryunosuke Tanaka** → best replacement **Tobio Kageyama (Jazz)**: **−4.2 %**\n• **Tadashi Yamaguchi (Halloween)** → best replacement **Kanji Koganegawa (Practice)**: **−3.2 %**\n• **Akira Kunimi (Sports Festival)** → best replacement **Kanji Koganegawa (Practice)**: **−2.9 %**\n• **Kenjiro Shirabu (Blazing Beach)** → best replacement **Wakatoshi Ushijima (Blazing Beach)**: **−2.2 %**\n• **Keiji Akaashi** → best replacement **Shigeru Yahaba**: **−0.3 %**\n• **Tetsuro Kuroo (Fireworks Festival)** → best replacement **Lev Haiba (Term-End)**: **−0.3 %**",
          "footer": {
-          "text": "Fly High Hub · CC simulator 4.63.323 · auto-updated"
+          "text": "Fly High Hub · CC simulator 4.63.324 · auto-updated"
          }
         }
        ]
@@ -617,13 +617,13 @@
          "color": 15680580,
          "description": "• Letting the game choose the spiker. Pick **Kotaro Bokuto (School Festival)** with “Choose Spiker” every time he can attack.\n• Forgetting the subs. All 4 must be set **before** the match (after rally 4/1/2); Auto switch stays off.\n• Putting the libero on the wrong spot. He replaces the **S** only.\n• Wrong block leader. Tetsuro Kuroo (Fireworks Festival) should lead blocks.\n• Swapping Kotaro Bokuto (School Festival) for a “similar” card: even the best replacement costs −57.9 %.\n• Ignoring potentials. Use the sets and main stats listed above; the potential guide shows the best build per card.\n\n💬 Questions? Ask the bot in #ask-emder-bot or the community in #team-help.",
          "footer": {
-          "text": "Fly High Hub · CC simulator 4.63.323 · auto-updated"
+          "text": "Fly High Hub · CC simulator 4.63.324 · auto-updated"
          }
         }
        ]
       }
      ],
-     "hash": "c70bb1d506da"
+     "hash": "49ae2bf0bfa6"
     },
     {
      "key": "cc-jp-q",
@@ -644,7 +644,7 @@
           "url": "https://fly-high-hub.pages.dev/discord/img/cc-jp-q.png?v=478cc4ff"
          },
          "footer": {
-          "text": "Fly High Hub · CC simulator 4.63.323 · auto-updated"
+          "text": "Fly High Hub · CC simulator 4.63.324 · auto-updated"
          }
         }
        ]
@@ -656,7 +656,7 @@
          "color": 15680580,
          "description": "**Pos 1 · Kotaro Bokuto (School Festival)** (WS) · **86.3 %** of points\nPos 1, whole match · memory: Overall Offense Boost: Kotaro Bokuto (Blazing Beach) · pots: Status EnH. ×4 + Morale Surge ×2 · mains Strength / Receive / Power ATK\n\n**Pos 2 · Tetsuro Kuroo (School Flag)** (MB) · **0.2 %** of points\nPos 2, out after rally 2 · memory: Strength Boost: Shoyo Hinata (Sakura) · pots: Forceful Guard ×4 + Precise Block ×2 · mains Strength / Spirit / Block\n\n**Pos 3 · Akinori Konoha (School Festival)** (OP)\nPos 3, out after rally 3 · memory: Receive/Power Attack Boost: Daichi Sawamura · pots: Morale Surge ×4 + Status EnH. ×2 · mains Strength / Spirit / Atk Tech\n\n**Pos 4 · Takahiro Hanamaki (Blazing Beach)** (WS)\nPos 4, out after rally 1 · memory: Defense Boost: Chikara Ennoshita · pots: Assist Receive ×4 + Supreme Receive ×2 · mains Strength / Spirit / Receive\n\n**Pos 5 · Shinsuke Kita (Fireworks Festival)** (WS)\nPos 5, out after rally 2 · memory: Receive & Ball Contact Boost: Shinsuke Kita (Fireworks Festival) · pots: Supreme Receive ×4 + Assist Receive ×2 · mains Strength / Receive / Receive\n\n**Pos 6 · Akira Kunimi (Sports Festival)** (OP)\nPos 6, whole match · memory: ATK & Stamina Boost: Akira Kunimi (Sports Festival) · pots: Status EnH. ×4 + Morale Surge ×2 · mains Power ATK / Spirit / Power ATK\n\n\n\n**Libero · Haruki Komi (School Festival)**: memory Receive & Touch Power Boost: Haruki Komi (School Festival) · pots: Assist Receive ×4 + Supreme Receive ×2 · mains Strength / Spirit / Receive",
          "footer": {
-          "text": "Fly High Hub · CC simulator 4.63.323 · auto-updated"
+          "text": "Fly High Hub · CC simulator 4.63.324 · auto-updated"
          }
         },
         {
@@ -673,7 +673,7 @@
          "color": 15680580,
          "description": "**Subs**\n• after rally **2**: Tetsuro Kuroo (School Flag) → **Koshi Sugawara (Winter Sports)**\n• after rally **3**: Akinori Konoha (School Festival) → **Lev Haiba (Term-End)**\n• after rally **1**: Takahiro Hanamaki (Blazing Beach) → **Toru Oikawa (School Festival)**\n• after rally **2**: Shinsuke Kita (Fireworks Festival) → **Sachiro Hirugami (Winter Sports)**\n\n**Libero switch**\n• libero comes in for the **OP**\n• Auto switch: **off** (the subs above are planned by hand)\n\n**Who spikes and when**\n• **Kotaro Bokuto (School Festival)** spikes every ball he can reach for the whole match (“Choose Spiker” each time); otherwise the normal auto choice\n\n**Block**\n• **Koshi Sugawara (Winter Sports)** leads every block he can\n\n**First rally**\n• Play rally 1 normally (don't concede it).\n\n**Coach**\n• Tanji Washijo (target: Kotaro Bokuto (School Festival))\n\n**Cheers**\n• Deploy 3 gold cheers at 6★, e.g. Kiyoko Shimizu (Sportswear), Shiratorizawa Cheer Squad, Date Kogyo Cheer Squad. Every gold cheer at 6★ gives the same deploy bonus (+53 basic stats, +6 morale), so take the ones you have.\n• Bond stars: 5★ · setter: auto · lineup specialty: receive 6",
          "footer": {
-          "text": "Fly High Hub · CC simulator 4.63.323 · auto-updated"
+          "text": "Fly High Hub · CC simulator 4.63.324 · auto-updated"
          }
         }
        ]
@@ -685,7 +685,7 @@
          "color": 15680580,
          "description": "Each number is what the team loses in the simulator when that one skill, resonance or memory is switched off (same seeds, 300 matches). Source in front: Skill, Resonance or Memory.\n\n**Kotaro Bokuto (School Festival)** · 86.3 % of points\n› Resonance 4: **−42.2 %** without it. If your side is in the [Team Morale Awakening] state, when KOTARO BOKUTO (School Festival) spikes the ball, the power of the spike increases by 100% of his Power Attack stat, up to 1000%, lasting until KOTARO BOKUTO (School …\n› Resonance 2: **−28.2 %** without it. While KOTARO BOKUTO (School Festival) is on the court and your side is in the [Team Morale Awakening] state, the Basic Stats of both sides' players increase by 40%, KOTARO BOKUTO (School Festival)'s skills do not go on cooldown, …\n› Memory Overall Offense Boost: Kotaro Bokuto (Blazing Beach): −16.9 % without it.\n**Haruki Komi (School Festival)** · 9.8 % of points\n› Skill 4 “Defensive Specialist” (Ultimate): **−11.7 %** without it. HARUKI KOMI (School Festival) performs a Receive with 310% of his Receive stat; if the opponent performed a Power Spike, the power of this Receive increases by 120% of his Receive stat; if the opponent performed a Quick Spike, …\n› Resonance 4: **−10.3 %** without it. When HARUKI KOMI (School Festival) touches the ball, the power of the next spiker increases by 200% of the corresponding stat, lasting for 1 round; when HARUKI KOMI (School Festival) touches the ball, if your side is in the …\n› Memory Receive & Touch Power Boost: Haruki Komi (School Festival): −4.6 % without it.\n**Toru Oikawa (School Festival)** · 2.0 % of points\n› Skill 1 “100% Performance”: **−21.6 %** without it. TORU OIKAWA (School Festival)'s Set stat increases by 16%; at round start, the player diagonal to TORU OIKAWA (School Festival) becomes [Inspired] until they leave the court; while [Inspired], the player's Awareness increases by …\n› Resonance 4: **−17.3 %** without it. TORU OIKAWA (School Festival)'s Strength increases by 40%; [Inspired] players have their offensive stats (Power ATK/Quick ATK/Set/Serve/Awareness/Strength/ATK Technique) increased by 50% of TORU OIKAWA (School Festival)'s …\n› Memory Set Boost: Keiji Akaashi: −1.9 % without it.\n**Koshi Sugawara (Winter Sports)** · 1.7 % of points\n› Skill 3 “Strong-Willed”: **−12.8 %** without it. While KOSHI SUGAWARA (Winter Sports) is on the court, when a player on your side uses a ball-touching skill, 2 stack(s) of KOSHI SUGAWARA (Winter Sports)'s [Cooperation] Buff is consumed, and the player's Attack and Defense …\n› Skill 1 “Court Awareness”: **−11.8 %** without it. While KOSHI SUGAWARA (Winter Sports) is on the court, at the start of each round, the Stamina of players on your side decreases by 20% of their current Stamina; for every 10 Stamina lost by your players, KOSHI SUGAWARA (Winter …\n› Memory Set Boost: Keiji Akaashi: −2.1 % without it.\n**Tetsuro Kuroo (School Flag)** · 0.2 % of points\n› Resonance 4: **−7.8 %** without it. Increases your players' Strength and Spirit by 50% of TETSURO KUROO (School Flag)'s corresponding stats, up to 60%; when [MAINTAIN] Buff is at least 2 stacks, TETSURO KUROO (School Flag)'s offensive plays are guaranteed to be …\n› Memory Strength Boost: Shoyo Hinata (Sakura): −1.9 % without it.",
          "footer": {
-          "text": "Fly High Hub · CC simulator 4.63.323 · auto-updated"
+          "text": "Fly High Hub · CC simulator 4.63.324 · auto-updated"
          }
         }
        ]
@@ -697,7 +697,7 @@
          "color": 15680580,
          "description": "**Akinori Konoha (School Festival)**\n› Skill 3 “Time To Shine”: **−4.6 %** without it. While AKINORI KONOHA (School Festival) is on the court, if the number of [Spirited] buff stacks is less than 4, all of AKINORI KONOHA (School Festival)'s defensive plays will be Critical, and the power of his defensive plays …\n› Memory Receive/Power Attack Boost: Daichi Sawamura: −1.9 % without it.\n› With R3 instead of R6 (skill levels adding up to 8 or 9). With R4 he would have 4 [Spirited] stacks at kick-off and so the highest Power ATK; coach Washijo’s +50 % would go to him instead of Bokuto, although he never spikes (R6: −5 % against Kai, R3: +4 %). He is in for the School Festival bond …\n**Takahiro Hanamaki (Blazing Beach)**\n› Resonance 4: **−1.8 %** without it. After TAKAHIRO HANAMAKI (Blazing Beach) enters the court, at the end of your first round [ADAPTIVE DEFENSE]'s cooldown is reset and your side gains 150 Team Morale; when he casts an Ultimate, your players' Attack Technique …\n› Skill 1 “Calm Defense”: **−1.1 %** without it. TAKAHIRO HANAMAKI (Blazing Beach)'s Defense Technique increases by 15%; when your side enters [Team Morale Awakening], his Set stat increases by 10% and his Receive stat by 20% for 2 rounds; when your side exits [Team Morale …",
          "footer": {
-          "text": "Fly High Hub · CC simulator 4.63.323 · auto-updated"
+          "text": "Fly High Hub · CC simulator 4.63.324 · auto-updated"
          }
         }
        ]
@@ -709,7 +709,7 @@
          "color": 15680580,
          "description": "Sorted by how much the team loses. Small numbers (under 3 %) are safe budget swaps; big numbers mean the card is the heart of the team.\n\n• **Kotaro Bokuto (School Festival)** → best replacement **Aran Ojiro (Winter Sports)**: **−63.4 %** · other memory ATK Technique & Strength Boost: Kotaro Bokuto (School Festival) −0.5 %\n• **Koshi Sugawara (Winter Sports)** → best replacement **Koshi Sugawara (After-School)**: **−16.8 %** · other memory Set Boost: Kenjiro Shirabu −0.4 %\n• **Haruki Komi (School Festival)** → best replacement **Yu Nishinoya (Jazz)**: **−15.7 %** · other memory Receive Boost: Yu Nishinoya (Jazz) −0.1 %\n• **Toru Oikawa (School Festival)** → best replacement **Atsumu Miya (Winter Break)**: **−15.5 %** · other memory Set & Strength & Team Morale Boost: Koshi Sugawara (Winter Sports) −0.1 %\n• **Akinori Konoha (School Festival)** → best replacement **Chikara Ennoshita**: **−12.6 %**\n• **Tetsuro Kuroo (School Flag)** → best replacement **Yamato Sarukui**: **−8.2 %**\n• **Sachiro Hirugami (Winter Sports)** → best replacement **Atsumu Miya (Winter Break)**: **−6.2 %** · other memory Quick Attack Boost: MB −0.4 %\n• **Shinsuke Kita (Fireworks Festival)** → best replacement **Hajime Iwaizumi (School Festival)**: **−6 %**\n• **Takahiro Hanamaki (Blazing Beach)** → best replacement **Yamato Sarukui**: **−3.9 %**\n• **Lev Haiba (Term-End)** → best replacement **Satori Tendo (Winter Break)**: **−3.6 %**\n• **Tadashi Yamaguchi (Halloween)** → best replacement **So Inuoka**: **−3.6 %**\n• **Akira Kunimi (Sports Festival)** → best replacement **Daichi Sawamura**: **−1 %**",
          "footer": {
-          "text": "Fly High Hub · CC simulator 4.63.323 · auto-updated"
+          "text": "Fly High Hub · CC simulator 4.63.324 · auto-updated"
          }
         }
        ]
@@ -721,13 +721,13 @@
          "color": 15680580,
          "description": "• Letting the game choose the spiker. Pick **Kotaro Bokuto (School Festival)** with “Choose Spiker” every time he can attack.\n• Forgetting the subs. All 4 must be set **before** the match (after rally 2/3/1); Auto switch stays off.\n• Putting the libero on the wrong spot. He replaces the **OP** only.\n• Wrong block leader. Koshi Sugawara (Winter Sports) should lead blocks.\n• Swapping Kotaro Bokuto (School Festival) for a “similar” card: even the best replacement costs −63.4 %.\n• Ignoring potentials. Use the sets and main stats listed above; the potential guide shows the best build per card.\n\n💬 Questions? Ask the bot in #ask-emder-bot or the community in #team-help.",
          "footer": {
-          "text": "Fly High Hub · CC simulator 4.63.323 · auto-updated"
+          "text": "Fly High Hub · CC simulator 4.63.324 · auto-updated"
          }
         }
        ]
       }
      ],
-     "hash": "d5faa07cd524"
+     "hash": "20806370e22e"
     },
     {
      "key": "cc-jp-b",
@@ -748,7 +748,7 @@
           "url": "https://fly-high-hub.pages.dev/discord/img/cc-jp-b.png?v=b59a3c53"
          },
          "footer": {
-          "text": "Fly High Hub · CC simulator 4.63.323 · auto-updated"
+          "text": "Fly High Hub · CC simulator 4.63.324 · auto-updated"
          }
         }
        ]
@@ -760,7 +760,7 @@
          "color": 15680580,
          "description": "**Pos 1 · Kotaro Bokuto (School Festival)** (WS) · **84.3 %** of points\nPos 1, whole match · memory: Overall Offense Boost: Kotaro Bokuto (Blazing Beach) · pots: Status EnH. ×4 + Morale Surge ×2 · mains Strength / Receive / Power ATK\n\n**Pos 2 · Sachiro Hirugami (Winter Sports)** (MB) · **0.3 %** of points\nPos 2, whole match · memory: Block Boost: Tatsuki Washio · pots: Forceful Guard ×4 + Precise Block ×2 · mains Strength / Spirit / Def Tech\n\n**Pos 3 · Satori Tendo (Winter Break)** (MB) · **0.3 %** of points\nPos 3, out after rally 3 · memory: Block Boost: Satori Tendo · pots: Forceful Guard ×4 + Precise Block ×2 · mains Strength / Spirit / Def Tech\n\n**Pos 4 · Osamu Miya (Winter Break)** (OP)\nPos 4, out after rally 1 · memory: Receive/Power Attack Boost: Daichi Sawamura · pots: Awareness EnH. ×4 + Rapid Quick Attack ×2 · mains Quick ATK / Spirit / Atk Tech\n\n**Pos 5 · Atsumu Miya (Winter Break)** (S)\nPos 5, out after rally 1 · memory: Set & ATK Boost: Atsumu Miya (Winter Break) · pots: Precise Set ×4 + Precise Serve ×2 · mains Strength / Spirit / Set\n\n**Pos 6 · Korai Hoshiumi (Winter Sports)** (WS)\nPos 6, whole match · memory: ATK & DEF Boost: Korai Hoshiumi (Winter Sports) · pots: Status EnH. ×4 + Morale Surge ×2 · mains Power ATK / Receive / Power ATK\n\n\n\n**Libero · Haruki Komi (School Festival)**: memory Receive & Touch Power Boost: Haruki Komi (School Festival) · pots: Assist Receive ×4 + Supreme Receive ×2 · mains Strength / Spirit / Receive",
          "footer": {
-          "text": "Fly High Hub · CC simulator 4.63.323 · auto-updated"
+          "text": "Fly High Hub · CC simulator 4.63.324 · auto-updated"
          }
         },
         {
@@ -777,7 +777,7 @@
          "color": 15680580,
          "description": "**Subs**\n• after rally **3**: Satori Tendo (Winter Break) → **Tetsuro Kuroo (Fireworks Festival)**\n• after rally **1**: Osamu Miya (Winter Break) → **Toru Oikawa (School Festival)**\n• after rally **1**: Atsumu Miya (Winter Break) → **Koshi Sugawara (Winter Sports)**\n\n**Libero switch**\n• libero comes in for the **WS**\n• Auto switch: **off** (the subs above are planned by hand)\n\n**Who spikes and when**\n• **Kotaro Bokuto (School Festival)** spikes every ball he can reach for the whole match (“Choose Spiker” each time); otherwise the normal auto choice\n\n**Block**\n• **Tetsuro Kuroo (Fireworks Festival)** leads every block he can\n\n**First rally**\n• Play rally 1 normally (don't concede it).\n\n**Coach**\n• Takeyuki Yamiji (target: Kotaro Bokuto (School Festival))\n\n**Cheers**\n• Deploy 3 gold cheers at 6★, e.g. Kiyoko Shimizu (Sportswear), Shiratorizawa Cheer Squad, Date Kogyo Cheer Squad. Every gold cheer at 6★ gives the same deploy bonus (+53 basic stats, +6 morale), so take the ones you have.\n• Bond stars: 5★ · setter: auto · lineup specialty: quick 5",
          "footer": {
-          "text": "Fly High Hub · CC simulator 4.63.323 · auto-updated"
+          "text": "Fly High Hub · CC simulator 4.63.324 · auto-updated"
          }
         }
        ]
@@ -789,7 +789,7 @@
          "color": 15680580,
          "description": "Each number is what the team loses in the simulator when that one skill, resonance or memory is switched off (same seeds, 300 matches). Source in front: Skill, Resonance or Memory.\n\n**Kotaro Bokuto (School Festival)** · 84.3 % of points\n› Resonance 4: **−42.4 %** without it. If your side is in the [Team Morale Awakening] state, when KOTARO BOKUTO (School Festival) spikes the ball, the power of the spike increases by 100% of his Power Attack stat, up to 1000%, lasting until KOTARO BOKUTO (School …\n› Resonance 2: **−29.7 %** without it. While KOTARO BOKUTO (School Festival) is on the court and your side is in the [Team Morale Awakening] state, the Basic Stats of both sides' players increase by 40%, KOTARO BOKUTO (School Festival)'s skills do not go on cooldown, …\n› Memory Overall Offense Boost: Kotaro Bokuto (Blazing Beach): −16.2 % without it.\n**Haruki Komi (School Festival)** · 8.5 % of points\n› Resonance 4: **−10.7 %** without it. When HARUKI KOMI (School Festival) touches the ball, the power of the next spiker increases by 200% of the corresponding stat, lasting for 1 round; when HARUKI KOMI (School Festival) touches the ball, if your side is in the …\n› Skill 4 “Defensive Specialist” (Ultimate): **−5.7 %** without it. HARUKI KOMI (School Festival) performs a Receive with 310% of his Receive stat; if the opponent performed a Power Spike, the power of this Receive increases by 120% of his Receive stat; if the opponent performed a Quick Spike, …\n› Memory Receive & Touch Power Boost: Haruki Komi (School Festival): −2.5 % without it.\n**Tetsuro Kuroo (Fireworks Festival)** · 3.4 % of points\n› Resonance 2: **−6.7 %** without it. When TETSURO KUROO (Fireworks Festival) touches the ball, your side's next spiker's Power ATK/Quick ATK stats increase by 20% of TETSURO KUROO (Fireworks Festival)'s Block stats, up to 1600 points. When the spiker is in the back …\n› Skill 3 “Flawless Player”: **−6.2 %** without it. When TETSURO KUROO (Fireworks Festival) touches the ball, TETSURO KUROO (Fireworks Festival)'s Reflex and Spirit increase; Reflex increases by 50% of each other player's Reflex in the same row, up to 100%, Spirit increases by …\n› Memory Block Boost: Satori Tendo: −1.7 % without it.\n**Toru Oikawa (School Festival)** · 1.7 % of points\n› Resonance 4: **−18.6 %** without it. TORU OIKAWA (School Festival)'s Strength increases by 40%; [Inspired] players have their offensive stats (Power ATK/Quick ATK/Set/Serve/Awareness/Strength/ATK Technique) increased by 50% of TORU OIKAWA (School Festival)'s …\n› Skill 1 “100% Performance”: **−12.6 %** without it. TORU OIKAWA (School Festival)'s Set stat increases by 16%; at round start, the player diagonal to TORU OIKAWA (School Festival) becomes [Inspired] until they leave the court; while [Inspired], the player's Awareness increases by …\n› Memory Set Boost: Keiji Akaashi: −2.3 % without it.\n**Koshi Sugawara (Winter Sports)** · 1.4 % of points\n› Skill 3 “Strong-Willed”: **−13.8 %** without it. While KOSHI SUGAWARA (Winter Sports) is on the court, when a player on your side uses a ball-touching skill, 2 stack(s) of KOSHI SUGAWARA (Winter Sports)'s [Cooperation] Buff is consumed, and the player's Attack and Defense …\n› Resonance 4: **−10.1 %** without it. While KOSHI SUGAWARA (Winter Sports) is on the court, at the start of each round, for every 1 points that your players' current Stamina is below their maximum Stamina, that player’s Basic stats increase by 0.5%, up to a maximum …\n› Memory Set Boost: Kenjiro Shirabu: −1.9 % without it.",
          "footer": {
-          "text": "Fly High Hub · CC simulator 4.63.323 · auto-updated"
+          "text": "Fly High Hub · CC simulator 4.63.324 · auto-updated"
          }
         }
        ]
@@ -801,7 +801,7 @@
          "color": 15680580,
          "description": "**Sachiro Hirugami (Winter Sports)** · 0.3 % of points\n› Skill 3 “Unwavering Block”: **−13.3 %** without it. When SACHIRO HIRUGAMI (Winter Sports) is on the court, when your players touch the ball, gain 1 stack(s) of [Role Swap], each stack increases SACHIRO HIRUGAMI (Winter Sports)'s Block stats by 5%; At the end of each turn, consume …\n› Resonance 4: **−10.6 %** without it. When SACHIRO HIRUGAMI (Winter Sports) participates in multi-player blocks, your players with Block skills have their Basic Stats increased by 20%, and front row players' Block stats and Quick ATK stats increase by 2000 points, …\n**Satori Tendo (Winter Break)** · 0.3 % of points\n› Resonance 4: **−5.3 %** without it. When SATORI TENDO (Winter Break) is on the court, when your players cast Ultimates, your on-court players' base stats increase by 1%, up to 20 stacks, lasting 1 sets; When SATORI TENDO (Winter Break) leaves the court for the …\n› Skill 4 “Towering Blockade” (Ultimate): **−2.2 %** without it. SATORI TENDO (Winter Break) performs a Block with 300% of his Block stat; each time an Ultimate is cast, Ultimate power increases by 20% of Block stat, maximum cooldown increases by 2 net crossing(s)",
          "footer": {
-          "text": "Fly High Hub · CC simulator 4.63.323 · auto-updated"
+          "text": "Fly High Hub · CC simulator 4.63.324 · auto-updated"
          }
         }
        ]
@@ -813,7 +813,7 @@
          "color": 15680580,
          "description": "Sorted by how much the team loses. Small numbers (under 3 %) are safe budget swaps; big numbers mean the card is the heart of the team.\n\n• **Kotaro Bokuto (School Festival)** → best replacement **Aran Ojiro (Winter Sports)**: **−53.5 %** · other memory ATK Technique & Strength Boost: Kotaro Bokuto (School Festival) −0.4 %\n• **Toru Oikawa (School Festival)** → best replacement **Lev Haiba (Term-End)**: **−20.6 %** · other memory Set & Strength & Team Morale Boost: Koshi Sugawara (Winter Sports) −0.1 %\n• **Koshi Sugawara (Winter Sports)** → best replacement **Lev Haiba (Term-End)**: **−15.1 %** · other memory Set Boost: Keiji Akaashi −0.2 %\n• **Sachiro Hirugami (Winter Sports)** → best replacement **Lev Haiba (Term-End)**: **−11.6 %**\n• **Haruki Komi (School Festival)** → best replacement **Yu Nishinoya (Jazz)**: **−10.8 %** · other memory Receive Boost: Haruki Komi ±0 %\n• **Tetsuro Kuroo (Fireworks Festival)** → best replacement **Tetsuro Kuroo (School Flag)**: **−9.2 %**\n• **Satori Tendo (Winter Break)** → best replacement **Aran Ojiro (Winter Sports)**: **−4.9 %**\n• **Korai Hoshiumi (Winter Sports)** → best replacement **Yuji Terushima (Fireworks Festival)**: **−4 %**\n• **Osamu Miya (Winter Break)** → best replacement **Tobio Kageyama (Jazz)**: **−3.6 %**\n• **Akira Kunimi (Sports Festival)** → best replacement **Yuji Terushima (Fireworks Festival)**: **−3.6 %**\n• **Tadashi Yamaguchi (Halloween)** → best replacement **Yuji Terushima (Fireworks Festival)**: **−3.1 %**\n• **Atsumu Miya (Winter Break)** → best replacement **Tobio Kageyama (Jazz)**: **−2.9 %**",
          "footer": {
-          "text": "Fly High Hub · CC simulator 4.63.323 · auto-updated"
+          "text": "Fly High Hub · CC simulator 4.63.324 · auto-updated"
          }
         }
        ]
@@ -825,13 +825,13 @@
          "color": 15680580,
          "description": "• Letting the game choose the spiker. Pick **Kotaro Bokuto (School Festival)** with “Choose Spiker” every time he can attack.\n• Forgetting the subs. All 3 must be set **before** the match (after rally 3/1); Auto switch stays off.\n• Putting the libero on the wrong spot. He replaces the **WS** only.\n• Wrong block leader. Tetsuro Kuroo (Fireworks Festival) should lead blocks.\n• Swapping Kotaro Bokuto (School Festival) for a “similar” card: even the best replacement costs −53.5 %.\n• Ignoring potentials. Use the sets and main stats listed above; the potential guide shows the best build per card.\n\n💬 Questions? Ask the bot in #ask-emder-bot or the community in #team-help.",
          "footer": {
-          "text": "Fly High Hub · CC simulator 4.63.323 · auto-updated"
+          "text": "Fly High Hub · CC simulator 4.63.324 · auto-updated"
          }
         }
        ]
       }
      ],
-     "hash": "44e903e369ab"
+     "hash": "122295dc4685"
     }
    ]
   },
@@ -864,7 +864,7 @@
           "url": "https://fly-high-hub.pages.dev/wiki/vid/cc-guide-4.63.298.jpg"
          },
          "footer": {
-          "text": "Fly High Hub · CC simulator 4.63.323 · auto-updated"
+          "text": "Fly High Hub · CC simulator 4.63.324 · auto-updated"
          }
         }
        ]
@@ -881,13 +881,13 @@
           "url": "https://fly-high-hub.pages.dev/wiki/vid/lineup-2026-12-13.jpg"
          },
          "footer": {
-          "text": "Fly High Hub · CC simulator 4.63.323 · auto-updated"
+          "text": "Fly High Hub · CC simulator 4.63.324 · auto-updated"
          }
         }
        ]
       }
      ],
-     "hash": "e49375cc34a1"
+     "hash": "1303c3df7de5"
     },
     {
      "key": "tip-boss",
@@ -904,13 +904,13 @@
          "color": 16347926,
          "description": "The boss has a specialty (Power, Receive, Quick or Block) and the best team changes with it. Average points of the best teams in the simulator:\n🌍 **Global:** Power 368 M · Receive 335 M · Quick 311 M · Block 326 M\n🇯🇵 **Japan:** Power 528 M · Receive 610 M · Quick 561 M · Block 509 M\n\n• Check the boss specialty before you enter and load the matching team.\n• The **lineup specialty** of your own team (e.g. Block 6) also matters, because many skills count tags.\n• Full teams with settings are in the #top-teams forum and in the [CC simulator](https://fly-high-hub.pages.dev/p/cc/best-team?ref=discord).",
          "footer": {
-          "text": "Fly High Hub · CC simulator 4.63.323 · auto-updated"
+          "text": "Fly High Hub · CC simulator 4.63.324 · auto-updated"
          }
         }
        ]
       }
      ],
-     "hash": "7008da9db79b"
+     "hash": "3b7de26bf093"
     },
     {
      "key": "tip-spiker",
@@ -926,13 +926,13 @@
          "color": 16347926,
          "description": "In every best team one player makes almost all the points. On Global vs Power **Korai Hoshiumi (Winter Sports)** makes **86.9 %** of the points.\n\n• Set your main spiker with **Choose Spiker** every time he can attack. If the game picks for you, weaker players take the ball and the big Ultimates come later.\n• Some teams start with a fixed order for the first spikes (the #top-teams posts list it).\n• Everyone else is there to buff, block or set up the main spiker. Don't judge them by their own points.",
          "footer": {
-          "text": "Fly High Hub · CC simulator 4.63.323 · auto-updated"
+          "text": "Fly High Hub · CC simulator 4.63.324 · auto-updated"
          }
         }
        ]
       }
      ],
-     "hash": "1b0f4a3babb8"
+     "hash": "243145aec02b"
     },
     {
      "key": "tip-libero",
@@ -949,13 +949,13 @@
          "color": 16347926,
          "description": "The libero always replaces one position. If that position is a spiker or blocker your team needs, you lose his skills every time the libero comes in.\n\n• Test (12.12.2026, a community Korai team): libero for **MB** took Lev out and cost about **−30 %**. The same libero on **OP** gave **+43 %**.\n• Many best teams turn the libero switch **off** completely: the libero only counts for rating, specialty and bonds.\n• Rule of thumb: put the libero on the spot whose player adds the least in the back row.",
          "footer": {
-          "text": "Fly High Hub · CC simulator 4.63.323 · auto-updated"
+          "text": "Fly High Hub · CC simulator 4.63.324 · auto-updated"
          }
         }
        ]
       }
      ],
-     "hash": "5aebe2d2a6ce"
+     "hash": "3530667bd1bd"
     },
     {
      "key": "tip-diagonal",
@@ -971,13 +971,13 @@
          "color": 16347926,
          "description": "Some skills only work on the player standing **diagonal** (pos 1↔4, 2↔5, 3↔6). Oikawa (School Festival) gives [Inspired] to that player at the start of every round. He does **not** have to set the ball.\n\n• All Global best teams put Oikawa diagonal to Korai.\n• Test (12.12.2026): Oikawa not diagonal to Korai cost **−24 to −29 %**.\n• [Inspired] ends when the inspired player or Oikawa leaves the court, so plan your subs around it.",
          "footer": {
-          "text": "Fly High Hub · CC simulator 4.63.323 · auto-updated"
+          "text": "Fly High Hub · CC simulator 4.63.324 · auto-updated"
          }
         }
        ]
       }
      ],
-     "hash": "ff06b8caabc0"
+     "hash": "300bf7f4ce8a"
     },
     {
      "key": "tip-subs",
@@ -994,13 +994,13 @@
          "color": 16347926,
          "description": "You have 4 subs. Most best teams use all of them right **after rally 1**: the starters give their start-of-match buffs, bonds and specialty tags, then the real lineup comes in.\n\n• Set the subs before the match and keep **Auto switch off**, so the game doesn't change your plan.\n• Bench players still matter: bench skills, bonds and the team rating. Example: Konoha (School Festival) gives +150 % Reflex/Spirit from the bench (game tables; the simulator counts it once).\n• Buffs that last “while on court” end when the player goes out. Read the skill before you sub him out.",
          "footer": {
-          "text": "Fly High Hub · CC simulator 4.63.323 · auto-updated"
+          "text": "Fly High Hub · CC simulator 4.63.324 · auto-updated"
          }
         }
        ]
       }
      ],
-     "hash": "eb9d4340a8e4"
+     "hash": "7a20dc1b301f"
     },
     {
      "key": "tip-rally1",
@@ -1016,13 +1016,13 @@
          "color": 16347926,
          "description": "Several best teams **concede the first point on purpose**. After the side-out the team has rotated, and the player from pos 2 serves for the rest of the match. That can put your main spiker in a better spot and gives your subs a clean start.\n\n• Only do it when the team is built for it (the #top-teams post says “Let rally 1 go”).",
          "footer": {
-          "text": "Fly High Hub · CC simulator 4.63.323 · auto-updated"
+          "text": "Fly High Hub · CC simulator 4.63.324 · auto-updated"
          }
         }
        ]
       }
      ],
-     "hash": "95d671da27c3"
+     "hash": "37e937339654"
     },
     {
      "key": "tip-cheers",
@@ -1039,13 +1039,13 @@
          "color": 16347926,
          "description": "• **Cheers:** every gold cheer at 6★ gives the same deploy bonus (+53 basic stats, +6 morale). Deploy the 3 gold ones you have at the highest stars. Collected cheers add stats even when not deployed.\n• **Coach:** set the coach target to your main spiker. The #top-teams posts list the coach for each team.\n• **Bond stars:** the simulator assumes 5★ bonds. Lower bonds mean fewer points, but the lineup usually stays the same.",
          "footer": {
-          "text": "Fly High Hub · CC simulator 4.63.323 · auto-updated"
+          "text": "Fly High Hub · CC simulator 4.63.324 · auto-updated"
          }
         }
        ]
       }
      ],
-     "hash": "1e81b668c38b"
+     "hash": "eccf6f63832f"
     },
     {
      "key": "tip-memories",
@@ -1061,13 +1061,13 @@
          "color": 16347926,
          "description": "A memory usually moves the score by 0–3 %, the main spiker's own memory much more (Korai's own memory is worth about **20 %** in the Global Power team).\n\n• Give the main spiker his best memory first.\n• Test (12.12.2026, JP Bokuto teams, 2000 matches): Akaashi's memory beat Shirabu's by +1.0 % (Receive) and +1.4 % (Quick); in Power both are equal.\n• The [simulator](https://fly-high-hub.pages.dev/p/cc/best-team?ref=discord) shows for every player what his memory is worth.",
          "footer": {
-          "text": "Fly High Hub · CC simulator 4.63.323 · auto-updated"
+          "text": "Fly High Hub · CC simulator 4.63.324 · auto-updated"
          }
         }
        ]
       }
      ],
-     "hash": "a27f2180c9c0"
+     "hash": "a586fcfd587a"
     },
     {
      "key": "tip-potentials",
@@ -1083,13 +1083,13 @@
          "color": 16347926,
          "description": "Most points come from Strength/Spirit and the attack stat of the main spiker.\n\n• Spikers: Status EnH. ×4 + Morale Surge ×2 is the usual build in the best teams.\n• Blockers: Forceful Guard ×4 + Precise Block ×2.\n• Setters: Precise Set ×4 + Precise Serve ×2.\n• Exact main stats per card: [Potential guide](https://fly-high-hub.pages.dev/p/cc/potential-guide?ref=discord) and [Potential calculator](https://fly-high-hub.pages.dev/p/cc/potential-calculator?ref=discord).",
          "footer": {
-          "text": "Fly High Hub · CC simulator 4.63.323 · auto-updated"
+          "text": "Fly High Hub · CC simulator 4.63.324 · auto-updated"
          }
         }
        ]
       }
      ],
-     "hash": "a543ba297d54"
+     "hash": "37e4768cf041"
     },
     {
      "key": "tip-20",
@@ -1105,13 +1105,13 @@
          "color": 16347926,
          "description": "A Club Contest match ends when one side reaches **20 points**, not when the timer runs out. More points per rally (crits, Ultimates, combos) matter more than long rallies.\n\n• The boss digs your first spike back in most rallies and the second one scores, so a strong 2nd attack is worth a lot.\n• Teams that bring their big Ultimates early score more over 20 points.",
          "footer": {
-          "text": "Fly High Hub · CC simulator 4.63.323 · auto-updated"
+          "text": "Fly High Hub · CC simulator 4.63.324 · auto-updated"
          }
         }
        ]
       }
      ],
-     "hash": "4382b0d45874"
+     "hash": "75fcbbb6e2ac"
     }
    ]
   }
