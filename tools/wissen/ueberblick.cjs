@@ -5,15 +5,15 @@
 const fs = require("fs"), path = require("path");
 const TOP = 12, POS = ["WS", "MB", "S", "OP", "Li"], POSN = { WS: "wing spikers (WS)", MB: "middle blockers (MB)", S: "setters (S)", OP: "opposite hitters (OP)", Li: "liberos (Li)" };
 
-// chunks = alle bisherigen Einträge, cards = id -> { name, rarity, pos }, release = Release-Plan, made = sein Stand, cc/peak = die Tierlisten, best = [{ reg, opp, coach }], memName = id -> Name einer Memory
-module.exports = ({ hub, chunks, cards, release, made, cc, peak, best, memName }) => {
+// chunks = alle bisherigen Einträge, cards = id -> { name, rarity, pos }, release = Release-Plan, made = sein Stand, cc/peak = die Tierlisten, best = [{ reg, opp, coach }], memName = id -> Name einer Memory, potSets = Potential-Set -> { two, four } (Spieltext), why = BEST_WHY der CC-Seite, scorers = [{ reg, rank, id, share }]: wer in den besten Peak-Angriffsteams die Punkte macht
+module.exports = ({ hub, chunks, cards, release, made, coachJp = [], cc, peak, best, memName, potSets, why, scorers = [] }) => {
   const by = new Map(chunks.map((c) => [c.title, c])), name = (id) => (cards.get(+id) || {}).name, label = (id) => { const c = cards.get(+id); return `${c.name} (${c.rarity} ${c.pos})`; };
   const need = (t) => { const c = by.get(t); if (!c) throw new Error("Überblick: Eintrag fehlt: " + t); return c.text; };
   const pick = (text, re, what) => { const m = text.match(re); if (!m) throw new Error(`Überblick: ${what} nicht gefunden in „${text.slice(0, 120)}“`); return m[1]; };
   // die stärksten Karten, die es in Global schon gibt: im CC ohne Liberos (die ändern den Score kaum), im Peak zählt die bessere Seite
-  const inGlobal = new Set(release.filter((r) => r.gl && r.gl <= made).map((r) => r.id)), has = (id) => cards.has(+id) && inGlobal.has(+id), side = (e) => Math.max(e.a ? e.a.v : -99, e.d ? e.d.v : -99);
-  const ccTop = "SABCDEF".split("").flatMap((t) => cc.gl.filter((x) => x.t === t)).filter((x) => has(x.id)).slice(0, TOP).map((x) => +x.id);
-  const peakAll = peak.list.filter((e) => e.g && has(e.id)).sort((x, y) => side(y) - side(x)).map((e) => +e.id), peakTop = peakAll.slice(0, TOP);
+  const inGlobal = new Set(release.filter((r) => r.gl && r.gl <= made).map((r) => r.id)), has = (id) => cards.has(+id) && inGlobal.has(+id), planned = new Set(release.map((r) => r.id)), isOut = (id) => has(id) || !planned.has(+id), side = (e) => Math.max(e.a ? e.a.v : -99, e.d ? e.d.v : -99);
+  const ccAll = "SABCDEF".split("").flatMap((t) => cc.gl.filter((x) => x.t === t)).map((x) => +x.id).filter((id) => cards.has(id)), ccTop = ccAll.filter(has).slice(0, TOP);
+  const peakSort = peak.list.filter((e) => e.g && cards.has(+e.id)).sort((x, y) => side(y) - side(x)).map((e) => +e.id), peakAll = peakSort.filter(has), peakTop = peakAll.slice(0, TOP);
   const out = [], add = (title, text) => out.push({ kind: "overview", title, keys: title.toLowerCase(), text: text.flat().join("\n") });
 
   // ---------- Memories: je Karte die beste (Test der Seite „Perfekte Potentials“, Teil 3), dazu welche den meisten Karten hilft ----------
@@ -43,21 +43,54 @@ module.exports = ({ hub, chunks, cards, release, made, cc, peak, best, memName }
   // ---------- Potentials: je Karte das beste Set, dazu das häufigste je Position ----------
   const cPot = (id) => pick(need(`CC potentials: ${name(id)}`), /^- (?:[^:\n]*: )?(4x .*?) · substats/m, "CC-Potentials").replace(/ \(any other[^)]*\)/, "").replace(" · main stats:", "; main stats");
   const pPot = (id) => { const t = need(`Peak potentials: ${name(id)}`); return `${pick(t, /^(4-set .*?)\. Main stats/m, "Peak-Potentials").replace(/4-set (.*?), 2-set (.*?)(?: \(2-set stat .*\))?$/, "4x $1 + 2x $2")}; main stats ${pick(t, /Main stats: (.*?)\./, "Hauptwerte")}`; };
-  const usual = (of, title) => POS.map((p) => {
-    const n = new Map(); let all = 0;
-    for (const [id, c] of cards) { if (c.pos !== p || !/^(SP|UR|SSR)$/.test(c.rarity) || !by.has(title(c.name))) continue; const s = of(id).match(/^4x (.*?)(?: \+| \(|;|$)/); if (!s) continue; all++; n.set(s[1], (n.get(s[1]) || 0) + 1); }
-    return all ? `- ${POSN[p]}: ${[...n].sort((a, b) => b[1] - a[1]).slice(0, 3).map(([s, k]) => `${s} (${k} of ${all})`).join(", ")}` : "";
+  // das beste 4er-Set jeder SP, UR und SSR
+  const set4 = (of, title) => [...cards].filter(([, c]) => /^(SP|UR|SSR)$/.test(c.rarity) && by.has(title(c.name))).map(([id, c]) => ({ id: +id, pos: c.pos, set: (of(id).match(/^4x (.*?)(?: \+| \(|;|$)/) || [])[1] })).filter((x) => x.set);
+  const c4 = set4(cPot, (n) => `CC potentials: ${n}`), p4 = set4(pPot, (n) => `Peak potentials: ${n}`);
+  const usual = (all) => POS.map((p) => {
+    const l = all.filter((x) => x.pos === p), n = new Map(); for (const x of l) n.set(x.set, (n.get(x.set) || 0) + 1);
+    return l.length ? `- ${POSN[p]}: ${[...n].sort((a, b) => b[1] - a[1]).slice(0, 3).map(([s, k]) => `${s} (${k} of ${l.length})`).join(", ")}` : "";
   }).filter(Boolean);
   add("Best potentials in Club Contest and Peak (overview)", [
     "The best set depends on the card and on the mode. Name what fits, and ask which card it is for. Every card has its own entry with substats and what other sets cost: search \"CC potentials <name>\" or \"Peak potentials <name>\".",
     "Club Contest, the strongest cards in Global (from Resonance IV on):", ccTop.map((id) => `- ${label(id)}: ${cPot(id)}`),
-    "Club Contest, best 4-set by position (SP, UR and SSR):", usual(cPot, (n) => `CC potentials: ${n}`),
+    "Club Contest, best 4-set by position (SP, UR and SSR):", usual(c4),
     "Peak, the strongest cards in Global:", peakTop.map((id) => `- ${label(id)}: ${pPot(id)}`),
-    "Peak, best 4-set by position:", usual(pPot, (n) => `Peak potentials: ${n}`),
+    "Peak, best 4-set by position:", usual(p4),
+  ]);
+
+  // ---------- Potential-Sets: was jedes mit 2 und mit 4 Teilen bringt und für wie viele Karten es das beste 4er-Set ist ----------
+  const two = new Map(); for (const [s, t] of Object.entries(potSets)) two.set(t.two, [...(two.get(t.two) || []), s]);
+  const who = (all, s, order) => { const ids = all.filter((x) => x.set === s).map((x) => x.id), top = order.filter((id) => ids.includes(id)).slice(0, 3); return ids.length ? `${ids.length} of ${all.length}${top.length ? ` (${top.map(name).join(", ")})` : ""}` : "none"; };
+  const seen = { "Forceful Guard": "recorded matches show the +20 % also on his next action without a skill" }; // Mitschnitte vom Server (Kuroo, Hirugami)
+  if (Object.keys(seen).some((s) => !potSets[s])) throw new Error("Überblick: Potential-Set fehlt");
+  add("Potential sets: what each set gives with 2 and 4 pieces", [
+    "Every card has six potential slots. 2 pieces of the same set give the small bonus, 4 pieces give the 4-piece effect on top. So the normal build is 4 + 2. The best set of one card: search \"CC potentials <name>\" or \"Peak potentials <name>\".",
+    "2 pieces (sets in the same line are equal as a 2-piece set):", [...two].map(([t, l]) => `- ${t}: ${l.join(", ")}`),
+    "4 pieces (text of the game), and for how many SP, UR and SSR cards it is the best 4-piece set in the simulator:",
+    Object.entries(potSets).map(([s, t]) => `- ${s}: ${t.four.replace(/\.$/, "")}${seen[s] ? ` (${seen[s]})` : ""}. Best for: Club Contest ${who(c4, s, ccAll)}; Peak ${who(p4, s, peakSort)}.`),
+  ]);
+
+  // ---------- Hauptangreifer: wer im CC die Punkte macht und wer im Peak am stärksten angreift ("best attacker", "who should be my carry") ----------
+  const share = (l) => [...new Set([Math.min(...l), Math.max(...l)].map(Math.round))].join(" to ");
+  const main = (reg) => { const n = new Map(); for (const o of "rpqb") { const r = why[`b_${reg}_${o}`].rows.reduce((a, x) => ((x.s || 0) > (a.s || 0) ? x : a)); n.set(+r.id, [...(n.get(+r.id) || []), r.s]); } return [...n]; };
+  const mains = (reg) => main(reg).map(([id, l]) => `${label(id)} is the main attacker in ${l.length === 4 ? "all four" : `${l.length} of the four`} best teams and makes ${share(l)} % of the score himself`).join("; ");
+  const pk1 = name(main("g")[0][0]), noPk = (by.get(`Club Contest without ${pk1}: best known Global teams (measured)`) || {}).text, hit = peak.list.filter((e) => e.a && cards.has(+e.id) && /^(WS|MB|OP)$/.test(cards.get(+e.id).pos)).sort((x, y) => y.a.v - x.a.v), pts = (l, d = () => "") => l.map((e) => `${label(e.id).replace(/\)$/, `${d(e.id)})`)} ${e.a.v > 0 ? "+" : ""}${e.a.v.toFixed(1)}`).join("; ");
+  // Peak: wer in den gemessenen Angriffsteams die Punkte macht (tools/reso/auto.cjs), aufeinanderfolgende Plätze mit demselben Angreifer zusammen
+  const lead = (reg) => { const l = scorers.filter((x) => x.reg === reg), g = []; for (const x of l) { const y = g.at(-1); if (y && y.id === x.id) y.of.push(x); else g.push({ id: x.id, of: [x] }); } return g.length ? `${reg === "gl" ? "Global" : "Japan"} ${g.map(({ id, of }) => `#${of[0].rank}${of.length > 1 ? ` to #${of.at(-1).rank}` : ""} ${label(id)} with ${share(of.map((x) => x.share))} %`).join(", ")}` : ""; };
+  const soonHit = hit.filter((e) => !isOut(e.id)).slice(0, 4), plan = new Map(release.map((r) => [r.id, r])), day1 = (id) => require("./rang.cjs").later(plan.get(+id) || {}, made);
+  add("Best main attackers (carry, main scorer) in Club Contest and Peak", [
+    "Club Contest: one main attacker makes almost the whole score, all others feed him. So he gets the best potentials, the best memory and the Resonance first.",
+    `- Global: ${mains("g")}.`,
+    ...(noPk ? [`- Global without ${pk1}: ${pick(noPk, /^Short answer: (.*)$/m, "Kurzantwort")} Teams: search "CC without ${pk1.split(" ")[0]}".`] : []),
+    `- Japan: ${mains("jp")}.`,
+    `Peak: here too one attacker makes most of the points${lead("gl") || lead("jp") ? `. In the best attack teams: ${[lead("gl"), lead("jp")].filter(Boolean).join("; ")}` : ""}. The strongest attackers of an attack team in Global by the Peak tier list (points of win rate over the best N or R card on the same spot):`,
+    `- ${pts(hit.filter((e) => isOut(e.id)).slice(0, 10))}`,
+    ...(soonHit.length ? [`- New or coming (compare the date with today): ${pts(soonHit, day1)}`] : []),
+    "By position: search \"best wing spikers\", \"best middle blockers\" or \"best opposite hitters\". Best team from your own cards: https://fly-high-hub.pages.dev/#cc/ai-coach (CC) and https://fly-high-hub.pages.dev/#peak/ai-coach (Peak).",
   ]);
 
   // ---------- Coaches: wen die besten Teams nehmen ----------
-  const count = (re) => { const n = new Map(); let all = 0; for (const c of chunks) { const m = c.kind === "peak-team" && c.title.match(re); if (!m || +m[1] > 10) continue; const k = pick(c.text, /^Coach: ([^,.\n]+)/m, "Coach"); all++; n.set(k, (n.get(k) || 0) + 1); } if (!all) throw new Error("Überblick: keine Peak-Teams für " + re); return `${[...n].sort((a, b) => b[1] - a[1]).map(([k, v]) => `${k} (${v} of ${all})`).join(", ")}`; };
+  const count = (re) => { const n = new Map(); let all = 0; for (const c of chunks) { const m = c.kind === "peak-team" && c.title.match(re); if (!m || +m[1] > 10) continue; const k = pick(c.text, /^Coach: ([^,.\n]+)/m, "Coach"); all++; n.set(k, (n.get(k) || 0) + 1); } if (!all) throw new Error("Überblick: keine Peak-Teams für " + re); return `${[...n].sort((a, b) => b[1] - a[1]).map(([k, v]) => `${k} (${v} of ${all}${/^Global/.test(re.source) && coachJp.includes(k) ? ", but he is in Japan only so far" : ""})`).join(", ")}`; };
   add("Best coaches in Club Contest and Peak (overview)", [
     "Which coach is best depends on the team, so name the one of the team that fits. What each coach does: his own entry, search \"<name> coach\". Positional Advantages of a team: search the team.",
     "Club Contest (coach of the best team of the simulator):", best.map((x) => `- ${x.reg} vs ${x.opp}: ${x.coach}`),

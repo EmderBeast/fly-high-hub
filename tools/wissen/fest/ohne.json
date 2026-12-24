@@ -1,10 +1,11 @@
 {
-  "src": "Beste bekannte Global-Teams im CC ohne Korai Hoshiumi (Winter Sports). Keine neue Suche: Teams aus den Teamsuchen bis 24.12.2026 und das heutige Bestteam mit getauschtem Hauptangreifer. Memory und Opfer des ersten Punkts je Team ausprobiert, Coach: der beste der sechs, die es in Global gibt. Werte in Prozent des heutigen Bestteams, dieselben Matches.",
+  "src": "Beste bekannte Global-Teams im CC ohne Korai Hoshiumi (Winter Sports). Keine neue Suche: Teams aus den Teamsuchen bis 24.12.2026 und das heutige Bestteam mit getauschtem Hauptangreifer. Memory und Opfer des ersten Punkts je Team ausprobiert, Coach: der beste der sechs, die es in Global gibt. Werte in Prozent des heutigen Bestteams, dieselben Matches. usual = so viele Punkte weniger sind es mit den üblichen Potentials jeder Karte (unabhängig nachgerechnet).",
   "date": "2026-12-24",
   "ver": "4.63.325",
   "n": 1000,
   "reg": "gl",
   "without": 5701,
+  "usual": [1, 7],
   "other": {"jp": {"5505": "Teams built around Aran Ojiro (Winter Sports) keep more, they lose 32 to 45 % (search \"can Aran be the main attacker instead of Bokuto\")."}},
   "teams": [
     {"vs":"Receive","main":5504,"pct":45.9,"score":179.8,"coach":1,"mem":215005,"start":[5504,5702,5104,5103,5401,1601],"li":5303,"liFor":"OP","subs":[[3,5104,5801],[3,5103,5501],[3,5401,5802],[1,1601,5205]],"bench":[5102],"concede":false},
