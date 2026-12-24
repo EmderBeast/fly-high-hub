@@ -5,6 +5,7 @@
    und führt dann auf einmal aus dem Hub hinaus. Darum drückt hier eine kleine Erweiterung die echte Taste (chrome.tabs.goBack tut dasselbe wie der Knopf).
 
    - ein laufendes Match fragt nach, in CC und in Peak, auch das zweite nach einem Ausflug auf eine andere Seite (hub/wache.js). Danach geht es ohne leeren Schritt weiter
+   - läuft der letzte Ballwechsel noch, kommt erst das Ergebnis und dann der Weg hinaus
    - ein Fenster in CC und in Peak schließt sich, die Seite bleibt
    - ein Link im Wiki führt auch nach dem Neuladen und nach einem früheren „Zurück“ wieder zur Seite davor (HFHShell.geh)
    - wechseln CC oder Peak selbst die Seite („← Aufstellung“, Schnellwahl), ziehen Adresse und Titel mit, und „Zurück“ führt wieder her */
@@ -31,7 +32,7 @@ let bad = 0, n = 0; const ok = (c, t, mehr) => { if (!c) bad++; console.log((c ?
     await c.route(u => u.hostname !== "127.0.0.1" && /^https?:/.test(u.protocol), r => r.abort());
     p.ende = () => c.close(); p.app = id => p.frames().find(f => f.url().includes(`/${id}/`));
     // wo: Adresse des Hubs, was im Match offen ist. Steht der Browser nicht mehr im Hub, seine Adresse
-    p.wo = async () => !p.url().startsWith(BASE) ? p.url() : p.evaluate(() => { let m = ""; try { const d = document.querySelector("#main iframe.on").contentDocument, s = d.getElementById("play") && d.getElementById("plSheet"); m = !s ? "" : s.hidden ? " Match" : " fragt"; } catch (e) {} return location.hash.slice(1) + m; });
+    p.wo = async () => !p.url().startsWith(BASE) ? p.url() : p.evaluate(() => { let m = ""; try { const d = document.querySelector("#main iframe.on").contentDocument, s = d.getElementById("play") && d.getElementById("plSheet"); m = !s ? "" : s.hidden ? " Match" : s.querySelector(".end") ? " Ergebnis" : " fragt"; } catch (e) {} return location.hash.slice(1) + m; });
     p.bis = async soll => { let w = ""; for (let i = 0; i < 80; i++) { w = await p.wo().catch(() => ""); if (w === soll) break; await warte(100); } return w; };
     p.zurueck = async soll => { await warte(300); await taste.evaluate(() => zurueck()); const w = await p.bis(soll); await warte(300); return w === soll ? await p.wo() : w; };   // noch einmal gelesen: bleibt es dort?
     p.geh = async h => { await p.touchscreen.tap(225, 24); await p.evaluate(h => { location.hash = h; }, h); await p.bis(h); await p.waitForFunction(() => document.querySelector("#area.on") || !document.getElementById("load").classList.contains("on")); await warte(400); };
@@ -47,6 +48,11 @@ let bad = 0, n = 0; const ok = (c, t, mehr) => { if (!c) bad++; console.log((c ?
     await raus(); await warte(300); await p.geh("wiki/codes"); await p.geh(ort); await spiel();
     soll = [ort + " fragt"]; [gut, mehr] = wieGewollt(await weg(p, soll), soll); ok(gut, `${name}: auch das zweite Match fragt nach, nachdem man zwischendurch woanders war`, mehr);
     await raus(); soll = ["wiki/codes", ort, "wiki/players"]; [gut, mehr] = wieGewollt(await weg(p, soll), soll); ok(gut, `${name}: nach dem Match führt jedes „Zurück“ genau eine Seite zurück`, mehr);
+    // Jetzt mit „Zurück“ weg gewesen und wieder da: Der Eintrag des Browsers kennt den Rahmen nicht mehr, „Zurück“ muss im Match trotzdem ankommen (replaceState in hub/wache.js).
+    // Der letzte Ballwechsel läuft noch auf dem Feld, gerechnet ist das Match schon zu Ende: hier nach sechs Entscheidungen statt nach einem ganzen Match
+    await p.geh(ort); await f.evaluate(id => { const K = id === "cc" ? HFH.Sim : HFH.PvP, alt = K.prototype.runG; K.prototype.runG = function* () { const g = alt.call(this); let r = g.next(); for (let i = 0; i < 6 && !r.done; i++) r = g.next(r.value.def); return id === "cc" ? this.result() : Object.assign(this.A.result(), { pvp: this.result() }); }; }, id);
+    await spiel(); await f.locator("#plSet").tap(); await p.bis(ort + " fragt"); soll = [ort + " Match", ort + " Ergebnis", ort, "wiki/players"]; [gut, mehr] = wieGewollt(await weg(p, soll), soll);
+    ok(gut, `${name}: „Zurück“ im letzten Ballwechsel schließt erst das offene Blatt, zeigt dann das Ergebnis und verlässt erst danach das Match`, mehr);
     ok(!p.fehler.length, `${name}: keine Skriptfehler`, p.fehler.join(" | ")); await p.ende();
   };
   const fenster = async () => {   // ein Fenster in CC und eins in Peak

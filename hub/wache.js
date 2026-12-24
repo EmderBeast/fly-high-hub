@@ -15,7 +15,9 @@ window.HFHWache = function (offen, zurueck) {
   const geh = () => { selbst = Date.now(); history.back(); };
   function pruefe() {
     const w = offen();
-    if (w && !mein) try { ort = oben.location.href; adresse = location.href; mein = steht = Date.now(); history.pushState({ hfhWin: mein }, ""); } catch (e) { mein = 0; }
+    // replaceState zuerst: War man schon einmal auf der Seite, ging zurück und kam wieder, kennt der jetzige Eintrag des Browsers diesen Rahmen noch nicht. Ohne das käme
+    // hier kein popstate an: Der erste Druck auf „Zurück“ tat dann nichts und der zweite verließ das Match ohne Nachfrage
+    if (w && !mein) try { ort = oben.location.href; adresse = location.href; mein = steht = Date.now(); history.replaceState(history.state, ""); history.pushState({ hfhWin: mein }, ""); } catch (e) { mein = 0; }
     else if (!w && mein) { const obenauf = nr() === mein && oben.location.href === ort; mein = 0; if (obenauf) geh(); }
   }
   const gleich = () => { clearTimeout(uhr); uhr = setTimeout(pruefe, 90); };   // gleich: oft geht ein Fenster zu und sofort das nächste auf

@@ -225,8 +225,9 @@ PLAY.close = function () {
   M.root.remove(); document.body.classList.remove('playing'); frameFlag(false);
   const cb = M.opts.onClose; M = null; if (cb) cb();
 };
-// „Zurück“ (hub/wache.js): erst das offene Blatt zu, sonst nachfragen wie bei Esc. Ist das Match zu Ende, geht es gleich hinaus
-function zurueck() { if (!M) return; if (M.done) PLAY.close(); else if (!$p('#plSheet').hidden) closeSheet(); else openLeave(); }
+// „Zurück“ (hub/wache.js): erst das offene Blatt zu, sonst nachfragen wie #plExit. M.done gilt schon, während der letzte Ballwechsel noch läuft: dann kommt das
+// Ergebnis, und erst von dort geht es hinaus
+function zurueck() { if (!M) return; const sh = $p('#plSheet'); if (M.done && sh.querySelector('.end')) PLAY.close(); else if (!sh.hidden) closeSheet(); else if (M.done) showEnd(); else openLeave(); }
 // the page's language changed during a match
 PLAY.relang = function () { if (!M) return; renderStatic(); renderMode(); renderBench(); renderLog(); if (M.capEv) caption(M.capEv); };
 function restart() { const o = M.opts; o.seed = (M.seed * 7 + 13) % 1e9; PLAY.open(o); }
