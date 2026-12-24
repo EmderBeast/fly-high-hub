@@ -19,7 +19,7 @@ const mean = a => a.reduce((x, y) => x + y, 0) / (a.length || 1);
 
 // ------------------------------------------------------------------ Teams
 function ccTeams() {
-  const h = fs.readFileSync(path.join(ROOT, 'cc/index.html'), 'utf8'), out = [];
+  const h = require('../cc-seite.cjs')(), out = [];
   for (const reg of ['g', 'jp']) for (const s of 'rpqb') {
     const k = `const BEST_B_${reg.toUpperCase()}_${s.toUpperCase()} = `, i = h.indexOf(k);
     if (i < 0) throw new Error('cc/index.html: ' + k + 'fehlt');
