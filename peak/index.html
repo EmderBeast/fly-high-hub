@@ -44,7 +44,7 @@ window.addEventListener('storage',function(e){if(e.key===K)apply(e.newValue==='1
  *   HFH.teil(name)      Dateien eines Teils holen und der Reihe nach starten -> Promise; HFH.teilDa(name); HFH.teilVon(reiter) = Teil, der noch fehlt
  *                       HFH.teil(name, false, true): was noch unterwegs ist, ein zweites Mal anfragen, denn das Netz hängt
  *   HFH.warteAuf(...)   Lade-Zustand zeichnen, bei einem Fehler Meldung und Knopf zum Wiederholen; dauert es länger als 20 Sekunden, sagt er das
- *   HFH.lazy(datei)     eine einzelne Datei jetzt; HFH.lazyIdle(datei) am Ende des Leerlaufs */
+ *   HFH.lazy(datei)     eine einzelne Datei jetzt, mit true als zweitem Wert noch einmal anfragen; HFH.lazyIdle(datei) am Ende des Leerlaufs */
 (function () {
 'use strict';
 const W = window, D = document, H = W.HFH || (W.HFH = {});
@@ -133,7 +133,7 @@ H.teil = (n, leise, neu) => {
 };
 H.teilDa = n => !!da[n];
 H.teilVon = tab => { const n = ANSICHT[tab]; return n && !da[n] ? n : null; };
-H.lazy = u => gelesen.then(() => starte(u));
+H.lazy = (u, neu) => gestartet[u] || hole(u, false, neu).then(() => gelesen).then(() => starte(u));
 // Das Inventar gehört zum ersten Blick, wenn eines eingetragen ist oder ein Konto zum Einlesen bereitliegt (CC-Seite, Konten): dann läuft peak-inv.js wie früher an seinem Platz
 const mitInventar = !!(merker(praefix + 'inv') || merker('hfh:konto:cap:peak'));
 H.mit = u => { if (mitInventar) { gestartet[u] = Promise.resolve(); D.write('<script src="' + u + '"></' + 'script>'); } };
@@ -12147,7 +12147,7 @@ function bindProf() {
 function openPlay() {
   if (!S.mine || !S.opp) return;
   // the 3D view (peak-3d.js) loads on demand: here only when 3D is on; the match opens once it is there (or could not be loaded: then without 3D, as before)
-  if (HFH.PKPLAY.d3 && HFH.PKPLAY.d3() && !HFH.P3D && !S.p3dTried) { const go3 = () => { S.p3dTried = true; }; return mitWarten(() => HFH.lazy('peak-3d.js').then(go3, go3), 'Match', openPlay, '#sbPlay'); }
+  if (HFH.PKPLAY.d3 && HFH.PKPLAY.d3() && !HFH.P3D && !S.p3dTried) { const go3 = () => { S.p3dTried = true; }; return mitWarten(neu => HFH.lazy('peak-3d.js', neu).then(go3, go3), 'Match', openPlay, '#sbPlay'); }
   HFH.LANG = S.lang; if (!HFH.tr) HFH.tr = t => HFH.peakTr(t, S.lang);   // peak-play.js asks HFH.tr for the 3D button's On / Off
   HFH.PKPLAY.open({D, team: Object.assign(engineTeam(S.mine), {cheer: CHEER}), opp: Object.assign(clone(S.opp), {cheer: CHEER}), rules: rulesNow(),
     name: nameTr(S.mineName || 'Dein Team'), oppName: nameTr(S.oppName || 'Gegner'), onClose: () => { const b = $('#sbPlay'); if (b) b.focus(); }});

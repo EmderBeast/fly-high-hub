@@ -145,7 +145,7 @@ SEITE = [(VIEW_ALT, VIEW_NEU),
     ("  // the 3D view (peak-3d.js) loads on demand; the match opens once it is there (or could not be loaded: then without 3D, as before)\n"
      "  if (!HFH.P3D && !S.p3dTried) { if (S.p3dWait) return; S.p3dWait = true; const done = () => { S.p3dWait = false; S.p3dTried = true; openPlay(); }; HFH.lazy('peak-3d.js').then(done, done); return; }\n",
      "  // the 3D view (peak-3d.js) loads on demand: here only when 3D is on; the match opens once it is there (or could not be loaded: then without 3D, as before)\n"
-     "  if (HFH.PKPLAY.d3 && HFH.PKPLAY.d3() && !HFH.P3D && !S.p3dTried) { const go3 = () => { S.p3dTried = true; }; return mitWarten(() => HFH.lazy('peak-3d.js').then(go3, go3), 'Match', openPlay, '#sbPlay'); }\n"),
+     "  if (HFH.PKPLAY.d3 && HFH.PKPLAY.d3() && !HFH.P3D && !S.p3dTried) { const go3 = () => { S.p3dTried = true; }; return mitWarten(neu => HFH.lazy('peak-3d.js', neu).then(go3, go3), 'Match', openPlay, '#sbPlay'); }\n"),
     # ungeduldig zweimal getippt: der zweite Tipp trifft neben das Fenster, das gerade lädt, und soll es nicht schließen
     ("addEventListener('mousedown', e => { if (e.target === e.currentTarget) closeModal(); });\n  if (bindFn) bindFn(el.querySelector('.gw'));",
      "addEventListener('mousedown', e => { if (e.target === e.currentTarget && !e.currentTarget.querySelector('.pk-laden i')) closeModal(); });\n  if (bindFn) bindFn(el.querySelector('.gw'));"),

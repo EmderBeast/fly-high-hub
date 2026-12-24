@@ -6,7 +6,7 @@
  *   HFH.teil(name)      Dateien eines Teils holen und der Reihe nach starten -> Promise; HFH.teilDa(name); HFH.teilVon(reiter) = Teil, der noch fehlt
  *                       HFH.teil(name, false, true): was noch unterwegs ist, ein zweites Mal anfragen, denn das Netz hängt
  *   HFH.warteAuf(...)   Lade-Zustand zeichnen, bei einem Fehler Meldung und Knopf zum Wiederholen; dauert es länger als 20 Sekunden, sagt er das
- *   HFH.lazy(datei)     eine einzelne Datei jetzt; HFH.lazyIdle(datei) am Ende des Leerlaufs */
+ *   HFH.lazy(datei)     eine einzelne Datei jetzt, mit true als zweitem Wert noch einmal anfragen; HFH.lazyIdle(datei) am Ende des Leerlaufs */
 (function () {
 'use strict';
 const W = window, D = document, H = W.HFH || (W.HFH = {});
@@ -95,7 +95,7 @@ H.teil = (n, leise, neu) => {
 };
 H.teilDa = n => !!da[n];
 H.teilVon = tab => { const n = ANSICHT[tab]; return n && !da[n] ? n : null; };
-H.lazy = u => gelesen.then(() => starte(u));
+H.lazy = (u, neu) => gestartet[u] || hole(u, false, neu).then(() => gelesen).then(() => starte(u));
 // Das Inventar gehört zum ersten Blick, wenn eines eingetragen ist oder ein Konto zum Einlesen bereitliegt (CC-Seite, Konten): dann läuft peak-inv.js wie früher an seinem Platz
 const mitInventar = !!(merker(praefix + 'inv') || merker('hfh:konto:cap:peak'));
 H.mit = u => { if (mitInventar) { gestartet[u] = Promise.resolve(); D.write('<script src="' + u + '"></' + 'script>'); } };

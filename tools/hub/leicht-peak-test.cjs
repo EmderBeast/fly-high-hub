@@ -155,6 +155,11 @@ const kb = (n) => Math.round(n / 1024);
     await f.locator('#sbPlay').click(); await f.locator('#play').waitFor({ state: 'attached', timeout: 12000 }).catch(() => {}); pruef(await f.locator('#play').count() === 1 && !await f.evaluate(() => window.__neu), 'eine Datei fehlt nur kurz (Hochladen läuft noch): die Seite fragt von selbst nach', k + ' Anfragen'); await p.zu();
     k = 0; bremse = (u) => (/\/peak\/data\/raw\./.test(u) && k++ < 1 ? -2 : 0); p = await auf('/#peak/lineup', { sparen: true }); f = await p.bereit(ANSICHT.lineup, 15000); pruef(k === 2 && await f.locator(LADEN).count() === 0, 'fehlen die Spieldaten nur kurz, lädt sie sich einmal selbst neu und zeigt die Aufstellung', k + ' Anfragen'); await p.zu();
 
+    // 3D ist an, und die erste Anfrage nach dem 3D-Zeichner bekommt nie eine Antwort
+    k = 0; bremse = (u) => (/\/peak-3d\.js$/.test(u) && !k++ ? tor() : 0); p = await auf('/#peak/lineup', { sparen: true, kurz: true, merk: { 'hfh-peak-play-v1:settings': '{"d3":true}' } }); f = await p.bereit(ANSICHT.lineup);
+    await f.locator('#sbPlay').click(); await f.locator(LADEN + ':has-text("taking a while") button').waitFor({ timeout: 10000 }); await f.locator(NOCHMAL).click(); await f.locator('#play').waitFor({ state: 'attached', timeout: 12000 }).catch(() => {});
+    pruef(k === 2 && await f.locator('#play').count() === 1 && await f.evaluate(() => !!HFH.P3D), 'hängt der 3D-Zeichner, fragt „Noch einmal versuchen“ auch ihn neu an', `${k} Anfragen`); await p.zu();
+
     const z = tor(); p = await auf('/#peak/lineup', { sparen: true }); f = await p.bereit(ANSICHT.lineup); bremse = (u) => (/\/peak-play\.js$/.test(u) ? z : 0);
     await f.locator('#sbPlay').click(); await f.locator(LADEN).waitFor({ timeout: 2000 }); await f.locator('.gw-back').click({ position: { x: 5, y: 5 } }); const steht = await f.locator(LADEN).count(); z.auf(); await f.locator('#play').waitFor({ state: 'attached', timeout: 20000 }).catch(() => {});
     pruef(steht === 1 && await f.locator('#play').count() === 1, 'ungeduldig daneben getippt: das Match kommt trotzdem', steht + ' ' + await f.locator('#play').count()); pruef(!p.fehler.length, 'keine Skriptfehler', p.fehler.join(' | ')); await p.zu();
