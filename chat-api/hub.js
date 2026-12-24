@@ -56,7 +56,7 @@ const RANKQ = /\b(ranks?|ranking|rangliste|tiers?|tierlist|tierliste|top)\b/;
 // Wort und die Karten dahinter; steht dort keine Karte, der Rest der Frage ("Who can heal besides the libero?"), wenn davor schon steht, worum es geht
 const BESIDES = /^(besides|except|excluding|ausser)$/, BETWEEN = /^(the|my|for|from|der|die|das|den|dem|mein\w*|and|or|und|oder)$/;
 // "Ich habe alle außer Korai": Gefragt ist gerade nach dem, der fehlt (lacks)
-const ALLBUT = "(?:have|got|own|pulled|hab\\w*|besitz\\w*) (?:\\S+ ){0,2}?(?:every(?:one|body|thing)|all|alles?) (?:\\S+ )?(?:but|except|besides|ausser|bis auf)", HAVEALL = new RegExp(`\\b${ALLBUT}\\b`);
+const ALLOF = "(?:every(?:one|body|thing)?|all|alles?|jede\\w*) (?:\\S+ ){0,3}?", ALLBUT = `(?:have|got|own|pulled|hab\\w*|besitz\\w*) (?:\\S+ ){0,2}?${ALLOF}(?:except|besides|ausser|bis auf)`, HAVEALL = new RegExp(`\\b${ALLBUT}\\b`);
 function without(H, q) {
   const w = q.split(/\s+/).filter(Boolean), two = (k) => /^(other|apart|aside)$/.test(w[k]) && /^(than|from)$/.test(w[k + 1] || "");
   const i = w.findIndex((t, k) => BESIDES.test(t) || two(k)); if (i < 0 || HAVEALL.test(q)) return q;
@@ -180,10 +180,11 @@ const NEG = "(?:do not|don t|dont|did not|didn t|didnt|never|haven t|havent|have
 const HAVE = "(?:hab\\w*|hat|hast|besitz\\w*)", GET = "(?:hab\\w*|hat|hast|besitz\\w*|krieg\\w*|bekomm\\w*)", NOT = "(?:(?:leider|noch|gar|immer|einfach|uberhaupt|auch|halt|eben|bisher|aktuell|momentan) )*(?:nicht|nich|nie)";
 // THIS = die Karte selbst, nicht etwas von ihr ("Korai's ult", "no Korai build"). HAS: Danach steht, was sie nicht kann, er hat sie also ("nicht gelevelt", "nicht zum Laufen", "to work", "on R4")
 const ART = "(?:(?:a|an|the|my|any|of|both|either|having|card|den|die|der|einen?|meine\\w*|karte|ich|really|wirklich|unbedingt) )*", ITS = "s|builds?|guides?|tipps?|tips?|stats?|info\\w*|videos?|help|hilfe|event\\w*", THIS = `@(?! (?:${ITS})\\b)`;
-const NOTOWN = new RegExp(`\\b${NEG} ${SMALL}${OWN}\\b`), AT = "(?:r ?\\d|level|lvl|max\\w*|\\d+)";
-const HASDE = `(?! (?:(?!gezogen|gepullt|gekriegt|gehabt|geht|gehen|gern|gerade|genau|gegen)ge\\w+|zum|zur|richtig|stark|gut|hoch\\w*|besiegt|down|weg|klein|ver\\w+t|level\\w*|max\\w*|auf ${AT})\\b)`, HASEN = `(?! (?:to|past|teams?|level\\w*|max\\w*|built|working|blocked|high|enough|(?:at|on|up to) ${AT})\\b)`;
+const NOTOWN = new RegExp(`\\b${NEG} ${SMALL}${OWN}\\b`);
+const HASDE = `(?! (?:(?!(?:gezogen|gepullt|gekriegt|gehabt|geholt|gekauft|gefunden|gewonnen|geschafft|geht|gehen|gern\\w*|gerade|genau|gegen|gesehen)\\b)(?:auf|aus|hoch|ein|an|ab|durch|um)?ge\\w+|(?:ver|ent|er)\\w+t|\\w+iert|zum|zur|richtig|stark|gut|hoch\\w*|besiegt|down|weg|klein|level\\w*|max\\w*|auf(?! (?:mein\\w*|dies\\w*|dem (?:account|konto)|global|jp)\\b))\\b)`;
+const HASEN = `(?! (?:to|past|up|teams?|level\\w*|max\\w*|built|working|blocked|high|enough|(?:at|on)(?! (?:all|the (?:moment|account)|this|my|hand|any|global|jp)\\b))\\b)`;
 const GONE = new RegExp([`\\b(?:without|missing|lack\\w*|no|neither|(?:i|we) (?:skipped|missed)|ohne|kein\\w*|weder) ${ART}${THIS}`,
-  `(?:\\b${ALLBUT}|^(?:every(?:one|body|thing)|all|alles?) (?:\\S+ )?(?:but|bis auf)) ${ART}${THIS}(?=$| (?:and|so|who|what|wen|wer|was|und|yet|now|jetzt|can|how|[@#])\\b)`,
+  `\\b${ALLBUT} ${ART}${THIS}`, `(?:^|\\b(?:have|got|own|pulled) (?:\\S+ ){0,2}?)${ALLOF}(?:but|bis auf) ${ART}${THIS}(?=$| (?:and|so|who|what|which|best|any|is there|wen|wer|was|wie|welche\\w*|und|yet|now|jetzt|can i|how|[@#])\\b)`,
   `\\b(?:need|brauch\\w*) ${ART}${THIS}(?! teams?\\b)`, "@ (?:\\S+ ){0,2}?(?:fehlt|fehlen|missing|necessary|required|mandatory|essential|must(?: |-)?have|notig|notwendig|pflicht|unverzichtbar)\\b", `\\bfehl(?:t|en) (?:mir |uns )?${ART}${THIS}`,
   `(?<![@#] )\\b(?:${NEG}|doesn t|does not|hasn t|has not) ${SMALL}${OWN} ${ART}${THIS}${HASEN}`, `@ (?:i|we|you|they) ${NEG} ${SMALL}${OWN}\\b(?! ${ART}[@#])`,
   `\\b${GET} (?:ich |wir |du |man )?${ART}@ ${NOT}\\b${HASDE}`, `@ ${GET} (?:ich|wir|du|man) ${NOT}\\b${HASDE}`, `@ ${NOT} (?:${GET}|gezogen)\\b`].join("|"));
@@ -198,6 +199,7 @@ function lacks(H, q, asked) {
   const sign = (r) => runs.reduceRight((l, x) => [...l.slice(0, x[0]), x === r ? "@" : "#", ...(bare(H, t[x[1] - 1]) === t[x[1] - 1] ? [] : ["s"]), ...l.slice(x[1])], t).join(" ");
   return asked.filter((a) => runs.some((r) => t.slice(...r).some((w) => bare(H, w) === a) && GONE.test(sign(r))));
 }
+const MAYBE = new RegExp(`\\b(?:${NEG}|no|not|without|ohne|nicht|nich|nie|kein\\w*|weder|neither|missing|missed|skipped|lack\\w*|fehl\\w*|except|but|ausser|bis auf)\\b`), HAVEW = new RegExp(`\\b(?:${OWN}|${GET}|without|ohne|missing|missed|skipped|lack\\w*|fehl\\w*|gezogen)\\b`);
 // Ohne Namen: "I don't have all the cards of the best team", "Was, wenn ich nicht alle Karten habe?"
 const LACKQ = new RegExp(`(?:^|\\b(?:i|we) (?:(?:still|just|also|currently) )?|\\b(?:if|when|because|and|but|who) (?:(?:i|we|you|u|they|people|someone|one) )?(?:(?:still|just|also) )?)${NEG} ${SMALL}${OWN}\\b|\\b(?:i|we|you) (?:have|got) no\\b|\\b${HAVE} (?:ich |wir |du |man )?(?:\\S+ ){0,4}?(?:nicht|nich|nie|kein\\w*)\\b|\\b(?:nicht|kein\\w*) (?:\\S+ ){0,5}?${HAVE}\\b`);
 // "I am missing some cards of the best team", "Ersatz für fehlende Karten". "Which cards am I missing?" fragt dagegen nach der Seite mit den fehlenden Karten
@@ -468,8 +470,10 @@ export function searchWiki(DATA, query, max = 5, now = new Date()) {
   // Bokuto") sind ein Vergleich, da kommt der Ersatz nur dazu. Ohne Namen ("alternative cc team", "I don't have all the cards of the best team"): die Übersicht
   const gone = asked.length ? lacks(H, q, asked) : [], lacking = asked.length ? gone.length > 0 : LACKQ.test(q) || (MISSQ.test(q) && !MISSNO.test(q)), SUBOF = "Which cards of the best teams can I replace";
   const swapQ = ((SWAPQ.test(q) && !HAPPENS.test(q) && !BUILDS.test(q)) || lacking) && !SWAPNO.test(q.replace(LACKQ, " ").replace(NOTOWN, " "));
+  const has = (l) => [...new Set(l.map((p) => p.title))].map((t) => `Replacement for ${t}:`).filter((t) => H.chunks.some((c) => c.title.startsWith(t)));
+  // Nicht eindeutig ("I can't seem to get Korai going"): Der Ersatz kommt als letzter Eintrag dazu, dann entscheidet das Modell, was gemeint ist
+  const perhaps = !swapQ && asked.length && MAYBE.test(q) && HAVEW.test(q) && !SWAPNO.test(q) ? has(asked.flatMap(picks))[0] : null;
   if (swapQ && asked.length) {
-    const has = (l) => [...new Set(l.map((p) => p.title))].map((t) => `Replacement for ${t}:`).filter((t) => H.chunks.some((c) => c.title.startsWith(t)));
     // Ohne Version gefragt, und die seltenste steht in keinem Bestteam: die Version, die drinsteht (Tanaka SSR in Japan). Bei "Can I replace Shirabu with an SSR?"
     // meint das SSR den Ersatz, nicht den Shirabu der SSR
     const l = [...new Set((gone.length ? gone : asked).flatMap((a) => { const x = has(picks(a)); return x.length || (meant.get(a).length && !/\b(ssrs?|srs?)\b/.test(q)) ? x : has(H._cards.filter((p) => p.who.includes(a) && (several || asked.every((b) => p.who.includes(b))))); }))];
@@ -679,6 +683,12 @@ export function searchWiki(DATA, query, max = 5, now = new Date()) {
     const L = c.max || (c.kind === "player" ? 5000 : 3000), s = `### ${c.title}\n${c.text.length > L ? c.text.slice(0, L) + " …" : c.text}`;
     if (out.length && len + s.length > 16000) break;
     out.push(s); len += s.length;
+  }
+  const extra = perhaps && H.chunks.find((c) => c.title.startsWith(perhaps));
+  if (extra && !out.some((s) => s.startsWith(`### ${extra.title}`))) {
+    const s = `### ${extra.title}\n${extra.text}`;
+    while (out.length > 1 && (out.length >= max || len + s.length > 16000)) len -= out.pop().length;
+    out.push(s);
   }
   return (note ? note.text + "\n\n" : "") + out.join("\n\n");
 }
