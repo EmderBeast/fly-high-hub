@@ -22,12 +22,13 @@ const buffOf = (x) => { const [id, p, t, n] = who(x); return B(1, cat(p === "T" 
 // ready/expired = Ultimate wird bereit / verfällt, ohne Einsatz
 // Für "bleibt der Effekt nach dem Wechsel?": round = Ballwechsel (Satz 1), idx = frame_index, setup = player_ids auf dem Feld
 // beim Aufstellungsbild (alle anderen tragen clear_curve), subs = [[raus, rein]], Buffs mit Zähler als [id, player_id, 0, n]
-const frame = ({ court = [], cast = [], buffs = [], failed = [], cd = [], hits = [], ready = [], expired = [], round, idx, setup, subs = [] }) => cat(
+const frame = ({ court = [], cast = [], buffs = [], failed = [], cd = [], hits = [], spikes = [], ready = [], expired = [], round, idx, setup, subs = [] }) => cat(
   idx ? V(1, idx) : [], round ? cat(V(8, 1), V(9, round)) : [],
   setup ? Array.from({ length: 26 }, (_, p) => B(3, cat(V(1, p), setup.includes(p) ? [] : V(7, 1)))) : [],
   subs.length ? B(4, B(2, cat(subs.map(([off, on]) => cat(V(1, on), V(2, off)))))) : [],
   court.map((p) => B(3, V(1, p))),
   hits.length ? B(5, cat(hits.map((p) => B(6, V(1, p))))) : [],
+  spikes.map((p) => B(5, B(6, cat(V(1, p), V(8, 1))))),       // Angriffe (formula_type 1) eines Spielers
   cast.length || failed.length || cd.length || ready.length || expired.length ? B(11, cat(ready.map((id) => B(1, V(1, id))), expired.map((id) => B(5, V(1, id))), cast.map(castOf), failed.map((id) => B(3, V(1, id))), cd.map((id) => B(9, V(1, id))))) : [],
   buffs.length ? B(12, cat(buffs.map(buffOf))) : []);
 const line = (mid, body, d = "G") => JSON.stringify({ t: 0, d, mid, flags: 0, body: Buffer.concat([Buffer.from([0]), body]).toString("base64") });

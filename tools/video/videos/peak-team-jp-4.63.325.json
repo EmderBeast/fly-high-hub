@@ -1,0 +1,4057 @@
+{
+ "id": "peak-team-jp-4.63.325",
+ "title": "Best Peak defense Japan in full detail",
+ "style": "v3",
+ "poster": 8,
+ "scenes": [
+  {
+   "chapter": true,
+   "say": "The best Peak defense team on Japan, in full detail. The lineup and its specialty, who sets, who spikes, who receives, what every player gives the team, what has been tested in the real game, how much every resonance step is worth, the top three memories, the potentials, budget swaps and what to upgrade first. Simulator version 4 point 63 point 325.",
+   "els": [
+    {
+     "kind": "big",
+     "x": 120,
+     "y": 220,
+     "lines": [
+      "Best Peak defense",
+      "Japan"
+     ],
+     "size": 116,
+     "at": 0.1
+    },
+    {
+     "kind": "tag",
+     "x": 126,
+     "y": 520,
+     "text": "Peak Challenge · simulator 4.63.325",
+     "at": 0.8
+    },
+    {
+     "kind": "chip",
+     "x": 126,
+     "y": 650,
+     "head": "Defense team",
+     "text": "Bokuto ScF · Tendo WB · Hirugami WS · Konoha ScF · Kenma TE · Kuroo Flag",
+     "w": 1600,
+     "color": "k",
+     "cue": "The lineup"
+    }
+   ]
+  },
+  {
+   "say": "How to read the numbers. A defense team cannot substitute by plan, so we measure it against the eight strongest attack teams on Japan. The team as shown on the hub wins 71.7 percent of those matches. Every loss you hear is in points of win rate, with the same matches and the same random numbers. Below two points is noise. Tested in game means a real match recording proves it. Not tested yet means it comes only from the skill text or the game tables.",
+   "els": [
+    {
+     "kind": "tag",
+     "x": 120,
+     "y": 90,
+     "text": "How to read it"
+    },
+    {
+     "kind": "chip",
+     "x": 120,
+     "y": 230,
+     "head": "Opponents",
+     "text": "the 8 strongest Japan attack teams",
+     "w": 1300,
+     "cue": "eight strongest"
+    },
+    {
+     "kind": "chip",
+     "x": 120,
+     "y": 360,
+     "head": "Team as shown",
+     "text": "71.7 % wins",
+     "w": 1300,
+     "color": "g",
+     "cue": "wins"
+    },
+    {
+     "kind": "chip",
+     "x": 120,
+     "y": 490,
+     "head": "Noise",
+     "text": "below 2 points = no real difference",
+     "w": 1300,
+     "color": "k",
+     "cue": "Below two points"
+    },
+    {
+     "kind": "chip",
+     "x": 120,
+     "y": 620,
+     "head": "TESTED IN GAME ✓",
+     "text": "a real match recording proves it",
+     "w": 1300,
+     "color": "g",
+     "cue": "Tested in game"
+    },
+    {
+     "kind": "chip",
+     "x": 120,
+     "y": 750,
+     "head": "NOT TESTED YET",
+     "text": "only skill text or game tables",
+     "w": 1300,
+     "color": "k",
+     "cue": "Not tested yet"
+    }
+   ]
+  },
+  {
+   "chapter": true,
+   "say": "The lineup. Positions one to six: Bokuto, Tendo, Hirugami, Konoha, Kenma and Kuroo. Komi is the libero and comes in for the middle blocker. On the bench: Sugawara, Kunimi and Yamaguchi. Test status: of 61 things this team relies on, 28 are confirmed by recordings, 16 are only partly seen and the rest is not tested yet.",
+   "els": [
+    {
+     "kind": "tag",
+     "x": 120,
+     "y": 90,
+     "text": "Japan · defense lineup"
+    },
+    {
+     "kind": "subs",
+     "x": 120,
+     "y": 200,
+     "tokens": [
+      {
+       "pos": 1,
+       "id": 5505,
+       "name": "BOKUTO"
+      },
+      {
+       "pos": 2,
+       "id": 5601,
+       "name": "TENDO"
+      },
+      {
+       "pos": 3,
+       "id": 5702,
+       "name": "HIRUGAMI"
+      },
+      {
+       "pos": 4,
+       "id": 5506,
+       "name": "KONOHA"
+      },
+      {
+       "pos": 5,
+       "id": 5801,
+       "name": "KENMA"
+      },
+      {
+       "pos": 6,
+       "id": 6001,
+       "name": "KUROO"
+      }
+     ],
+     "libero": {
+      "id": 5507,
+      "name": "KOMI"
+     },
+     "subs": [],
+     "bench": [
+      {
+       "id": 5102,
+       "name": "SUGAWARA"
+      },
+      {
+       "id": 5401,
+       "name": "KUNIMI"
+      },
+      {
+       "id": 6102,
+       "name": "YAMAGUCHI"
+      }
+     ],
+     "atF": 0.02
+    }
+   ]
+  },
+  {
+   "say": "The lineup specialty. This lineup does not reach any specialty, because it does not have enough tags of one kind. So the setting changes nothing here.",
+   "els": [
+    {
+     "kind": "tag",
+     "x": 120,
+     "y": 90,
+     "text": "Lineup specialty"
+    },
+    {
+     "kind": "chip",
+     "x": 120,
+     "y": 300,
+     "head": "Specialty",
+     "text": "none: not enough tags of one kind",
+     "w": 1300,
+     "color": "k",
+     "atF": 0.2
+    },
+    {
+     "kind": "chip",
+     "x": 120,
+     "y": 700,
+     "head": "Auto Switch on",
+     "text": "71.9 % wins",
+     "w": 1300,
+     "color": "b",
+     "atF": 0.85
+    }
+   ]
+  },
+  {
+   "say": "Where it struggles. Its worst matchup is the attack with Kenma TE, Korai WS, Hirugami WS, where it wins 54.3 percent. Its best is against Iwaizumi ScF, Kenma TE, Hinata Sakura, with 87.3 percent.",
+   "els": [
+    {
+     "kind": "tag",
+     "x": 120,
+     "y": 90,
+     "text": "Matchups"
+    },
+    {
+     "kind": "chip",
+     "x": 120,
+     "y": 190,
+     "head": "Kenma TE, Korai WS, Hirugami WS",
+     "text": "54.3 % wins",
+     "w": 1660,
+     "color": "",
+     "atF": 0.05
+    },
+    {
+     "kind": "chip",
+     "x": 120,
+     "y": 290,
+     "head": "Iwaizumi ScF, Kenma TE, Bokuto ScF",
+     "text": "55.7 % wins",
+     "w": 1660,
+     "color": "",
+     "atF": 0.15000000000000002
+    },
+    {
+     "kind": "chip",
+     "x": 120,
+     "y": 390,
+     "head": "Atsumu WB, Lev TE, Hirugami WS",
+     "text": "63.7 % wins",
+     "w": 1660,
+     "color": "g",
+     "atF": 0.25
+    },
+    {
+     "kind": "chip",
+     "x": 120,
+     "y": 490,
+     "head": "Hanamaki BB, Lev TE, Hirugami WS",
+     "text": "75.7 % wins",
+     "w": 1660,
+     "color": "g",
+     "atF": 0.35000000000000003
+    },
+    {
+     "kind": "chip",
+     "x": 120,
+     "y": 590,
+     "head": "Atsumu WB, Lev TE, Sugawara WS",
+     "text": "76 % wins",
+     "w": 1660,
+     "color": "g",
+     "atF": 0.45
+    },
+    {
+     "kind": "chip",
+     "x": 120,
+     "y": 690,
+     "head": "Atsumu WB, Lev TE, Kuroo FF",
+     "text": "78.7 % wins",
+     "w": 1660,
+     "color": "g",
+     "atF": 0.55
+    },
+    {
+     "kind": "chip",
+     "x": 120,
+     "y": 790,
+     "head": "Lev TE, Atsumu WB, Ojiro WS",
+     "text": "82 % wins",
+     "w": 1660,
+     "color": "g",
+     "atF": 0.6500000000000001
+    },
+    {
+     "kind": "chip",
+     "x": 120,
+     "y": 890,
+     "head": "Iwaizumi ScF, Kenma TE, Hinata Sakura",
+     "text": "87.3 % wins",
+     "w": 1660,
+     "color": "g",
+     "atF": 0.7500000000000001
+    }
+   ]
+  },
+  {
+   "chapter": true,
+   "say": "Who does what. We counted every touch. Sets: Kenma 100 percent. So Kenma is the main setter. Spikes: Bokuto 80 percent and Konoha 20 percent. Bokuto is the main spiker. Receives: Komi 99 percent, so Komi is the main receiver.",
+   "els": [
+    {
+     "kind": "tag",
+     "x": 120,
+     "y": 90,
+     "text": "Who does what"
+    },
+    {
+     "kind": "chip",
+     "x": 120,
+     "y": 230,
+     "head": "Sets",
+     "text": "Kenma 100 %",
+     "w": 1300,
+     "color": "g",
+     "cue": "Sets"
+    },
+    {
+     "kind": "chip",
+     "x": 120,
+     "y": 370,
+     "head": "Spikes",
+     "text": "Bokuto 80 % · Konoha 20 %",
+     "w": 1300,
+     "cue": "Spikes"
+    },
+    {
+     "kind": "chip",
+     "x": 120,
+     "y": 510,
+     "head": "Receives",
+     "text": "Komi 99 %",
+     "w": 1300,
+     "color": "b",
+     "cue": "Receives"
+    },
+    {
+     "kind": "card",
+     "x": 1470,
+     "y": 190,
+     "id": 5505,
+     "name": "BOKUTO",
+     "sub": "SP · ScF",
+     "atF": 0.02,
+     "rot": 3
+    }
+   ]
+  },
+  {
+   "chapter": true,
+   "say": "Bokuto from School Festival: main spiker. He starts on the court. Per match he makes 9.2 spikes.",
+   "els": [
+    {
+     "kind": "tag",
+     "x": 120,
+     "y": 90,
+     "text": "Bokuto ScF"
+    },
+    {
+     "kind": "chip",
+     "x": 120,
+     "y": 230,
+     "head": "Role",
+     "text": "main spiker",
+     "w": 1300,
+     "color": "g",
+     "atF": 0.05
+    },
+    {
+     "kind": "chip",
+     "x": 120,
+     "y": 360,
+     "head": "Where",
+     "text": "starter",
+     "w": 1300,
+     "atF": 0.3
+    },
+    {
+     "kind": "chip",
+     "x": 120,
+     "y": 490,
+     "head": "Per match",
+     "text": "9.2 spikes",
+     "w": 1300,
+     "color": "b",
+     "atF": 0.55
+    },
+    {
+     "kind": "card",
+     "x": 1470,
+     "y": 190,
+     "id": 5505,
+     "name": "BOKUTO",
+     "sub": "SP · ScF",
+     "atF": 0.02,
+     "rot": 3
+    }
+   ]
+  },
+  {
+   "say": "High Spirits Spike: Power spike 330 percent, plus 100 percent in Awakening. Without it, the win rate drops by 48.7 points. That is confirmed by a real match recording.",
+   "els": [
+    {
+     "kind": "tag",
+     "x": 120,
+     "y": 90,
+     "text": "Bokuto ScF · High Spirits Spike"
+    },
+    {
+     "kind": "chip",
+     "x": 120,
+     "y": 230,
+     "head": "Skill",
+     "text": "Power spike 330 %, +100 % in Awakening",
+     "w": 1300,
+     "atF": 0.02
+    },
+    {
+     "kind": "chip",
+     "x": 120,
+     "y": 390,
+     "head": "Without it",
+     "text": "−48.7 points",
+     "w": 1300,
+     "color": "r",
+     "cue": "Without it"
+    },
+    {
+     "kind": "chip",
+     "x": 120,
+     "y": 515,
+     "head": "TESTED IN GAME ✓",
+     "text": "in the real game",
+     "w": 1300,
+     "color": "g",
+     "atF": 0.55
+    },
+    {
+     "kind": "card",
+     "x": 1470,
+     "y": 190,
+     "id": 5505,
+     "name": "BOKUTO",
+     "sub": "SP · ScF",
+     "atF": 0.02,
+     "rot": 3
+    }
+   ]
+  },
+  {
+   "say": "Resonance 2: In Awakening: both sides plus 40 percent stats, his skills have no cooldown, plus 40 percent Strength. Without it, the win rate drops by 42.4 points. Only part of it has been seen in real matches.",
+   "els": [
+    {
+     "kind": "tag",
+     "x": 120,
+     "y": 90,
+     "text": "Bokuto ScF · Resonance 2"
+    },
+    {
+     "kind": "chip",
+     "x": 120,
+     "y": 230,
+     "head": "Resonance",
+     "text": "In Awakening: both sides +40 % stats, his skills have no cooldown, +40 % Strength",
+     "w": 1300,
+     "atF": 0.02
+    },
+    {
+     "kind": "chip",
+     "x": 120,
+     "y": 390,
+     "head": "Without it",
+     "text": "−42.4 points",
+     "w": 1300,
+     "color": "r",
+     "cue": "Without it"
+    },
+    {
+     "kind": "chip",
+     "x": 120,
+     "y": 515,
+     "head": "PARTLY SEEN IN GAME",
+     "text": "in the real game",
+     "w": 1300,
+     "color": "",
+     "atF": 0.55
+    },
+    {
+     "kind": "card",
+     "x": 1470,
+     "y": 190,
+     "id": 5505,
+     "name": "BOKUTO",
+     "sub": "SP · ScF",
+     "atF": 0.02,
+     "rot": 3
+    }
+   ]
+  },
+  {
+   "say": "Fired Up: plus 50 Power Attack per 10 morale; in Awakening plus 100 percent Awareness and team stats plus 30 percent. Without it, the win rate drops by 26.9 points. That is confirmed by a real match recording.",
+   "els": [
+    {
+     "kind": "tag",
+     "x": 120,
+     "y": 90,
+     "text": "Bokuto ScF · Fired Up"
+    },
+    {
+     "kind": "chip",
+     "x": 120,
+     "y": 230,
+     "head": "Skill",
+     "text": "+50 Power Attack per 10 morale; in Awakening +100 % Awareness and team stats +30 %",
+     "w": 1300,
+     "atF": 0.02
+    },
+    {
+     "kind": "chip",
+     "x": 120,
+     "y": 390,
+     "head": "Without it",
+     "text": "−26.9 points",
+     "w": 1300,
+     "color": "r",
+     "cue": "Without it"
+    },
+    {
+     "kind": "chip",
+     "x": 120,
+     "y": 515,
+     "head": "TESTED IN GAME ✓",
+     "text": "in the real game",
+     "w": 1300,
+     "color": "g",
+     "atF": 0.55
+    },
+    {
+     "kind": "card",
+     "x": 1470,
+     "y": 190,
+     "id": 5505,
+     "name": "BOKUTO",
+     "sub": "SP · ScF",
+     "atF": 0.02,
+     "rot": 3
+    }
+   ]
+  },
+  {
+   "say": "Bokuto's resonance scale, only his card changes. At resonance one the win rate is 50.9 points lower than with him maxed. The big steps are resonance 2 and resonance 4. Resonance 3 is worth it. At resonance 4 you are as good as maxed. At resonance 2 you are 26 points behind.",
+   "els": [
+    {
+     "kind": "tag",
+     "x": 120,
+     "y": 90,
+     "text": "Bokuto ScF · resonance"
+    },
+    {
+     "kind": "scale",
+     "x": 120,
+     "y": 260,
+     "id": 5505,
+     "name": "BOKUTO",
+     "steps": [
+      {
+       "r": "R1",
+       "lines": [
+        "−50.9"
+       ],
+       "level": "wait"
+      },
+      {
+       "r": "R2",
+       "lines": [
+        "−26"
+       ],
+       "level": "must"
+      },
+      {
+       "r": "R3",
+       "lines": [
+        "−22"
+       ],
+       "level": "good"
+      },
+      {
+       "r": "R4",
+       "lines": [
+        "−1.6"
+       ],
+       "level": "must"
+      },
+      {
+       "r": "R5",
+       "lines": [
+        "−0.6"
+       ],
+       "level": "wait"
+      },
+      {
+       "r": "R6",
+       "lines": [
+        "±0"
+       ],
+       "level": "wait"
+      }
+     ],
+     "atF": 0.05
+    },
+    {
+     "kind": "chip",
+     "x": 120,
+     "y": 520,
+     "head": "Read it",
+     "text": "points of win rate against this card maxed (R6)",
+     "w": 1300,
+     "color": "k",
+     "atF": 0.1
+    },
+    {
+     "kind": "chip",
+     "x": 120,
+     "y": 650,
+     "head": "Colours",
+     "text": "green = big step · orange = worth it · grey = small step",
+     "w": 1300,
+     "atF": 0.3
+    }
+   ]
+  },
+  {
+   "say": "Top three memories for Bokuto. At tier five: Bokuto Blazing Beach's SP memory, overall offense boost. Then Bokuto School Festival's SP memory, attack technique and strength boost, 0.3 points behind, and Goshiki's SSR memory, spike boost, 1 behind. These three are so close that it is noise: take what you have. At tier one the same memory is still first. No memory at all would cost 6.2 points.",
+   "els": [
+    {
+     "kind": "tag",
+     "x": 120,
+     "y": 90,
+     "text": "Bokuto ScF · memory top 3"
+    },
+    {
+     "kind": "chip",
+     "x": 120,
+     "y": 195,
+     "head": "Tier 5",
+     "text": "1. Bokuto BB SP · Overall Offense Boost  ",
+     "w": 1330,
+     "color": "b",
+     "atF": 0.08
+    },
+    {
+     "kind": "chip",
+     "x": 120,
+     "y": 307,
+     "head": "Tier 5",
+     "text": "2. Bokuto ScF SP · ATK Technique & Strength Boost  −0.3",
+     "w": 1330,
+     "color": "b",
+     "atF": 0.22999999999999998
+    },
+    {
+     "kind": "chip",
+     "x": 120,
+     "y": 419,
+     "head": "Tier 5",
+     "text": "3. Goshiki (SSR) SSR · Spike Boost  −1",
+     "w": 1330,
+     "color": "b",
+     "atF": 0.38
+    },
+    {
+     "kind": "chip",
+     "x": 120,
+     "y": 550,
+     "head": "Tier 1",
+     "text": "1. Bokuto BB SP · Overall Offense Boost  ",
+     "w": 1330,
+     "atF": 0.65
+    },
+    {
+     "kind": "chip",
+     "x": 120,
+     "y": 662,
+     "head": "Tier 1",
+     "text": "2. Ginjima Cleanup SP · ATK Boost  −1.4",
+     "w": 1330,
+     "atF": 0.7000000000000001
+    },
+    {
+     "kind": "chip",
+     "x": 120,
+     "y": 774,
+     "head": "Tier 1",
+     "text": "3. Bokuto ScF SP · ATK Technique & Strength Boost  −1.7",
+     "w": 1330,
+     "atF": 0.75
+    },
+    {
+     "kind": "chip",
+     "x": 120,
+     "y": 895,
+     "head": "No memory",
+     "text": "−6.2 points",
+     "w": 1300,
+     "color": "r",
+     "cue": "No memory"
+    },
+    {
+     "kind": "card",
+     "x": 1470,
+     "y": 190,
+     "id": 5505,
+     "name": "BOKUTO",
+     "sub": "SP · ScF",
+     "atF": 0.02,
+     "rot": 3
+    }
+   ]
+  },
+  {
+   "say": "Potentials: Power Rise four piece with Status EnH. two piece. Main stats: Power, Strength and Spirit. Without potentials, the win rate drops by 32.7 points. Level six is almost as good as level twelve here.",
+   "els": [
+    {
+     "kind": "tag",
+     "x": 120,
+     "y": 90,
+     "text": "Bokuto ScF · potentials"
+    },
+    {
+     "kind": "chip",
+     "x": 120,
+     "y": 250,
+     "head": "4 piece",
+     "text": "Power Rise",
+     "w": 1300,
+     "color": "p",
+     "cue": "four piece"
+    },
+    {
+     "kind": "chip",
+     "x": 120,
+     "y": 370,
+     "head": "2 piece",
+     "text": "Status EnH.",
+     "w": 1300,
+     "color": "p",
+     "cue": "two piece"
+    },
+    {
+     "kind": "chip",
+     "x": 120,
+     "y": 490,
+     "head": "Main stats",
+     "text": "Power · Strength · Spirit",
+     "w": 1300,
+     "cue": "Main stats"
+    },
+    {
+     "kind": "chip",
+     "x": 120,
+     "y": 610,
+     "head": "No potentials",
+     "text": "−32.7 points",
+     "w": 1300,
+     "color": "r",
+     "cue": "Without potentials"
+    },
+    {
+     "kind": "chip",
+     "x": 120,
+     "y": 730,
+     "head": "Level 6",
+     "text": "almost the same",
+     "w": 1300,
+     "atF": 0.9
+    },
+    {
+     "kind": "card",
+     "x": 1470,
+     "y": 190,
+     "id": 5505,
+     "name": "BOKUTO",
+     "sub": "SP · ScF",
+     "atF": 0.02,
+     "rot": 3
+    }
+   ]
+  },
+  {
+   "say": "You do not have Bokuto? The best replacement we found is Korai from Winter Sports, and the win rate drops by 64.4 points.",
+   "els": [
+    {
+     "kind": "tag",
+     "x": 120,
+     "y": 90,
+     "text": "Bokuto ScF · budget option"
+    },
+    {
+     "kind": "chip",
+     "x": 120,
+     "y": 300,
+     "head": "Best replacement",
+     "text": "Korai WS",
+     "w": 1300,
+     "color": "b",
+     "atF": 0.3
+    },
+    {
+     "kind": "chip",
+     "x": 120,
+     "y": 430,
+     "head": "Win rate",
+     "text": "−64.4 points",
+     "w": 1300,
+     "color": "r",
+     "atF": 0.7
+    },
+    {
+     "kind": "card",
+     "x": 1470,
+     "y": 190,
+     "id": 5701,
+     "name": "KORAI",
+     "sub": "SP · WS",
+     "atF": 0.02,
+     "rot": 3
+    }
+   ]
+  },
+  {
+   "chapter": true,
+   "say": "Tendo from Winter Break: support from his skills. He starts on the court. Per match he makes 0.6 blocks and 1.9 serves.",
+   "els": [
+    {
+     "kind": "tag",
+     "x": 120,
+     "y": 90,
+     "text": "Tendo WB"
+    },
+    {
+     "kind": "chip",
+     "x": 120,
+     "y": 230,
+     "head": "Role",
+     "text": "support from his skills",
+     "w": 1300,
+     "color": "g",
+     "atF": 0.05
+    },
+    {
+     "kind": "chip",
+     "x": 120,
+     "y": 360,
+     "head": "Where",
+     "text": "starter",
+     "w": 1300,
+     "atF": 0.3
+    },
+    {
+     "kind": "chip",
+     "x": 120,
+     "y": 490,
+     "head": "Per match",
+     "text": "0.6 blocks · 1.9 serves",
+     "w": 1300,
+     "color": "b",
+     "atF": 0.55
+    },
+    {
+     "kind": "card",
+     "x": 1470,
+     "y": 190,
+     "id": 5601,
+     "name": "TENDO",
+     "sub": "SP · WB",
+     "atF": 0.02,
+     "rot": 3
+    }
+   ]
+  },
+  {
+   "say": "Resonance 4: Ultimates raise court stats 1 percent each; helps his substitute. Without it, the win rate drops by 3.2 points. Nobody has tested this in the game yet. Whether it still counts while the libero stands in for him is not tested.",
+   "els": [
+    {
+     "kind": "tag",
+     "x": 120,
+     "y": 90,
+     "text": "Tendo WB · Resonance 4"
+    },
+    {
+     "kind": "chip",
+     "x": 120,
+     "y": 230,
+     "head": "Resonance",
+     "text": "Ultimates raise court stats 1 % each; helps his substitute",
+     "w": 1300,
+     "atF": 0.02
+    },
+    {
+     "kind": "chip",
+     "x": 120,
+     "y": 390,
+     "head": "Without it",
+     "text": "−3.2 points",
+     "w": 1300,
+     "color": "r",
+     "cue": "Without it"
+    },
+    {
+     "kind": "chip",
+     "x": 120,
+     "y": 515,
+     "head": "NOT TESTED YET",
+     "text": "in the real game",
+     "w": 1300,
+     "color": "k",
+     "atF": 0.55
+    },
+    {
+     "kind": "chip",
+     "x": 120,
+     "y": 660,
+     "head": "Libero swap",
+     "text": "not tested while the libero is in",
+     "w": 1300,
+     "color": "b",
+     "cue": "libero stands"
+    },
+    {
+     "kind": "card",
+     "x": 1470,
+     "y": 190,
+     "id": 5601,
+     "name": "TENDO",
+     "sub": "SP · WB",
+     "atF": 0.02,
+     "rot": 3
+    }
+   ]
+  },
+  {
+   "say": "Unorthodox Style: Crits plus 65 percent power, misses minus 85 percent; Ultimates raise team Technique. Without it, the win rate drops by 2.6 points. Only part of it has been seen in real matches. Whether it still counts while the libero stands in for him is not tested.",
+   "els": [
+    {
+     "kind": "tag",
+     "x": 190,
+     "y": 90,
+     "text": "Tendo WB · Unorthodox Style",
+     "icon": "5601_3"
+    },
+    {
+     "kind": "chip",
+     "x": 120,
+     "y": 230,
+     "head": "Skill",
+     "text": "Crits +65 % power, misses −85 %; Ultimates raise team Technique",
+     "w": 1300,
+     "atF": 0.02
+    },
+    {
+     "kind": "chip",
+     "x": 120,
+     "y": 390,
+     "head": "Without it",
+     "text": "−2.6 points",
+     "w": 1300,
+     "color": "r",
+     "cue": "Without it"
+    },
+    {
+     "kind": "chip",
+     "x": 120,
+     "y": 515,
+     "head": "PARTLY SEEN IN GAME",
+     "text": "in the real game",
+     "w": 1300,
+     "color": "",
+     "atF": 0.55
+    },
+    {
+     "kind": "chip",
+     "x": 120,
+     "y": 660,
+     "head": "Libero swap",
+     "text": "not tested while the libero is in",
+     "w": 1300,
+     "color": "b",
+     "cue": "libero stands"
+    },
+    {
+     "kind": "card",
+     "x": 1470,
+     "y": 190,
+     "id": 5601,
+     "name": "TENDO",
+     "sub": "SP · WB",
+     "atF": 0.02,
+     "rot": 3
+    }
+   ]
+  },
+  {
+   "say": "Tendo's resonance scale, only his card changes. At resonance one the win rate is 3.8 points lower than with him maxed. Resonance 4 is worth it. At resonance 4 you are as good as maxed. At resonance 2 you are 3.6 points behind.",
+   "els": [
+    {
+     "kind": "tag",
+     "x": 120,
+     "y": 90,
+     "text": "Tendo WB · resonance"
+    },
+    {
+     "kind": "scale",
+     "x": 120,
+     "y": 260,
+     "id": 5601,
+     "name": "TENDO",
+     "steps": [
+      {
+       "r": "R1",
+       "lines": [
+        "−3.8"
+       ],
+       "level": "wait"
+      },
+      {
+       "r": "R2",
+       "lines": [
+        "−3.6"
+       ],
+       "level": "wait"
+      },
+      {
+       "r": "R3",
+       "lines": [
+        "−3.2"
+       ],
+       "level": "wait"
+      },
+      {
+       "r": "R4",
+       "lines": [
+        "±0"
+       ],
+       "level": "good"
+      },
+      {
+       "r": "R5",
+       "lines": [
+        "−0.1"
+       ],
+       "level": "wait"
+      },
+      {
+       "r": "R6",
+       "lines": [
+        "±0"
+       ],
+       "level": "wait"
+      }
+     ],
+     "atF": 0.05
+    },
+    {
+     "kind": "chip",
+     "x": 120,
+     "y": 520,
+     "head": "Read it",
+     "text": "points of win rate against this card maxed (R6)",
+     "w": 1300,
+     "color": "k",
+     "atF": 0.1
+    },
+    {
+     "kind": "chip",
+     "x": 120,
+     "y": 650,
+     "head": "Colours",
+     "text": "green = big step · orange = worth it · grey = small step",
+     "w": 1300,
+     "atF": 0.3
+    }
+   ]
+  },
+  {
+   "say": "Memory: for Tendo it does not matter here. The best one and no memory at all are within noise.",
+   "els": [
+    {
+     "kind": "tag",
+     "x": 120,
+     "y": 90,
+     "text": "Tendo WB · memory"
+    },
+    {
+     "kind": "chip",
+     "x": 120,
+     "y": 300,
+     "head": "Memory",
+     "text": "does not matter here (within noise)",
+     "w": 1300,
+     "color": "k",
+     "atF": 0.1
+    },
+    {
+     "kind": "card",
+     "x": 1470,
+     "y": 190,
+     "id": 5601,
+     "name": "TENDO",
+     "sub": "SP · WB",
+     "atF": 0.02,
+     "rot": 3
+    }
+   ]
+  },
+  {
+   "say": "Potentials on Tendo barely change the win rate here, so build him last.",
+   "els": [
+    {
+     "kind": "tag",
+     "x": 120,
+     "y": 90,
+     "text": "Tendo WB · potentials"
+    },
+    {
+     "kind": "chip",
+     "x": 120,
+     "y": 300,
+     "head": "Potentials",
+     "text": "almost no effect on this team",
+     "w": 1300,
+     "color": "k",
+     "atF": 0.1
+    },
+    {
+     "kind": "card",
+     "x": 1470,
+     "y": 190,
+     "id": 5601,
+     "name": "TENDO",
+     "sub": "SP · WB",
+     "atF": 0.02,
+     "rot": 3
+    }
+   ]
+  },
+  {
+   "say": "You do not have Tendo? Lev from Term-End does the same job with no real loss.",
+   "els": [
+    {
+     "kind": "tag",
+     "x": 120,
+     "y": 90,
+     "text": "Tendo WB · budget option"
+    },
+    {
+     "kind": "chip",
+     "x": 120,
+     "y": 300,
+     "head": "Best replacement",
+     "text": "Lev TE",
+     "w": 1300,
+     "color": "b",
+     "atF": 0.3
+    },
+    {
+     "kind": "chip",
+     "x": 120,
+     "y": 430,
+     "head": "Win rate",
+     "text": "about the same",
+     "w": 1300,
+     "color": "g",
+     "atF": 0.7
+    },
+    {
+     "kind": "card",
+     "x": 1470,
+     "y": 190,
+     "id": 5802,
+     "name": "LEV",
+     "sub": "SP · TE",
+     "atF": 0.02,
+     "rot": 3
+    }
+   ]
+  },
+  {
+   "chapter": true,
+   "say": "Hirugami from Winter Sports: blocker. He starts on the court. Per match he makes 1.2 blocks and 1.4 serves.",
+   "els": [
+    {
+     "kind": "tag",
+     "x": 120,
+     "y": 90,
+     "text": "Hirugami WS"
+    },
+    {
+     "kind": "chip",
+     "x": 120,
+     "y": 230,
+     "head": "Role",
+     "text": "blocker",
+     "w": 1300,
+     "color": "g",
+     "atF": 0.05
+    },
+    {
+     "kind": "chip",
+     "x": 120,
+     "y": 360,
+     "head": "Where",
+     "text": "starter",
+     "w": 1300,
+     "atF": 0.3
+    },
+    {
+     "kind": "chip",
+     "x": 120,
+     "y": 490,
+     "head": "Per match",
+     "text": "1.2 blocks · 1.4 serves",
+     "w": 1300,
+     "color": "b",
+     "atF": 0.55
+    },
+    {
+     "kind": "card",
+     "x": 1470,
+     "y": 190,
+     "id": 5702,
+     "name": "HIRUGAMI",
+     "sub": "SP · WS",
+     "atF": 0.02,
+     "rot": 3
+    }
+   ]
+  },
+  {
+   "say": "Unwavering Block: Touches raise his Block; end of turn team ATK and DEF Technique up. Without it, the win rate drops by 4.4 points. That is confirmed by a real match recording. Whether it still counts while the libero stands in for him is not tested.",
+   "els": [
+    {
+     "kind": "tag",
+     "x": 190,
+     "y": 90,
+     "text": "Hirugami WS · Unwavering Block",
+     "icon": "5702_3"
+    },
+    {
+     "kind": "chip",
+     "x": 120,
+     "y": 230,
+     "head": "Skill",
+     "text": "Touches raise his Block; end of turn team ATK and DEF Technique up",
+     "w": 1300,
+     "atF": 0.02
+    },
+    {
+     "kind": "chip",
+     "x": 120,
+     "y": 390,
+     "head": "Without it",
+     "text": "−4.4 points",
+     "w": 1300,
+     "color": "r",
+     "cue": "Without it"
+    },
+    {
+     "kind": "chip",
+     "x": 120,
+     "y": 515,
+     "head": "TESTED IN GAME ✓",
+     "text": "in the real game",
+     "w": 1300,
+     "color": "g",
+     "atF": 0.55
+    },
+    {
+     "kind": "chip",
+     "x": 120,
+     "y": 660,
+     "head": "Libero swap",
+     "text": "not tested while the libero is in",
+     "w": 1300,
+     "color": "b",
+     "cue": "libero stands"
+    },
+    {
+     "kind": "card",
+     "x": 1470,
+     "y": 190,
+     "id": 5702,
+     "name": "HIRUGAMI",
+     "sub": "SP · WS",
+     "atF": 0.02,
+     "rot": 3
+    }
+   ]
+  },
+  {
+   "say": "Resonance 4: In multi blocks: blockers plus 20 percent stats, front row plus 2000 Block and Quick. Without it, the win rate drops by 3.4 points. That is confirmed by a real match recording.",
+   "els": [
+    {
+     "kind": "tag",
+     "x": 120,
+     "y": 90,
+     "text": "Hirugami WS · Resonance 4"
+    },
+    {
+     "kind": "chip",
+     "x": 120,
+     "y": 230,
+     "head": "Resonance",
+     "text": "In multi blocks: blockers +20 % stats, front row +2000 Block and Quick",
+     "w": 1300,
+     "atF": 0.02
+    },
+    {
+     "kind": "chip",
+     "x": 120,
+     "y": 390,
+     "head": "Without it",
+     "text": "−3.4 points",
+     "w": 1300,
+     "color": "r",
+     "cue": "Without it"
+    },
+    {
+     "kind": "chip",
+     "x": 120,
+     "y": 515,
+     "head": "TESTED IN GAME ✓",
+     "text": "in the real game",
+     "w": 1300,
+     "color": "g",
+     "atF": 0.55
+    },
+    {
+     "kind": "card",
+     "x": 1470,
+     "y": 190,
+     "id": 5702,
+     "name": "HIRUGAMI",
+     "sub": "SP · WS",
+     "atF": 0.02,
+     "rot": 3
+    }
+   ]
+  },
+  {
+   "say": "Hirugami's resonance scale, only his card changes. At resonance one the win rate is 5.1 points lower than with him maxed. Resonance 4 is worth it. At resonance 4 you are as good as maxed. At resonance 2 you are 4.8 points behind.",
+   "els": [
+    {
+     "kind": "tag",
+     "x": 120,
+     "y": 90,
+     "text": "Hirugami WS · resonance"
+    },
+    {
+     "kind": "scale",
+     "x": 120,
+     "y": 260,
+     "id": 5702,
+     "name": "HIRUGAMI",
+     "steps": [
+      {
+       "r": "R1",
+       "lines": [
+        "−5.1"
+       ],
+       "level": "wait"
+      },
+      {
+       "r": "R2",
+       "lines": [
+        "−4.8"
+       ],
+       "level": "wait"
+      },
+      {
+       "r": "R3",
+       "lines": [
+        "−4.8"
+       ],
+       "level": "wait"
+      },
+      {
+       "r": "R4",
+       "lines": [
+        "−0.5"
+       ],
+       "level": "good"
+      },
+      {
+       "r": "R5",
+       "lines": [
+        "−0.5"
+       ],
+       "level": "wait"
+      },
+      {
+       "r": "R6",
+       "lines": [
+        "±0"
+       ],
+       "level": "wait"
+      }
+     ],
+     "atF": 0.05
+    },
+    {
+     "kind": "chip",
+     "x": 120,
+     "y": 520,
+     "head": "Read it",
+     "text": "points of win rate against this card maxed (R6)",
+     "w": 1300,
+     "color": "k",
+     "atF": 0.1
+    },
+    {
+     "kind": "chip",
+     "x": 120,
+     "y": 650,
+     "head": "Colours",
+     "text": "green = big step · orange = worth it · grey = small step",
+     "w": 1300,
+     "atF": 0.3
+    }
+   ]
+  },
+  {
+   "say": "Memory: for Hirugami it does not matter here. The best one and no memory at all are within noise.",
+   "els": [
+    {
+     "kind": "tag",
+     "x": 120,
+     "y": 90,
+     "text": "Hirugami WS · memory"
+    },
+    {
+     "kind": "chip",
+     "x": 120,
+     "y": 300,
+     "head": "Memory",
+     "text": "does not matter here (within noise)",
+     "w": 1300,
+     "color": "k",
+     "atF": 0.1
+    },
+    {
+     "kind": "card",
+     "x": 1470,
+     "y": 190,
+     "id": 5702,
+     "name": "HIRUGAMI",
+     "sub": "SP · WS",
+     "atF": 0.02,
+     "rot": 3
+    }
+   ]
+  },
+  {
+   "say": "Potentials on Hirugami barely change the win rate here, so build him last.",
+   "els": [
+    {
+     "kind": "tag",
+     "x": 120,
+     "y": 90,
+     "text": "Hirugami WS · potentials"
+    },
+    {
+     "kind": "chip",
+     "x": 120,
+     "y": 300,
+     "head": "Potentials",
+     "text": "almost no effect on this team",
+     "w": 1300,
+     "color": "k",
+     "atF": 0.1
+    },
+    {
+     "kind": "card",
+     "x": 1470,
+     "y": 190,
+     "id": 5702,
+     "name": "HIRUGAMI",
+     "sub": "SP · WS",
+     "atF": 0.02,
+     "rot": 3
+    }
+   ]
+  },
+  {
+   "say": "You do not have Hirugami? Lev from Term-End does the same job with no real loss.",
+   "els": [
+    {
+     "kind": "tag",
+     "x": 120,
+     "y": 90,
+     "text": "Hirugami WS · budget option"
+    },
+    {
+     "kind": "chip",
+     "x": 120,
+     "y": 300,
+     "head": "Best replacement",
+     "text": "Lev TE",
+     "w": 1300,
+     "color": "b",
+     "atF": 0.3
+    },
+    {
+     "kind": "chip",
+     "x": 120,
+     "y": 430,
+     "head": "Win rate",
+     "text": "about the same",
+     "w": 1300,
+     "color": "g",
+     "atF": 0.7
+    },
+    {
+     "kind": "card",
+     "x": 1470,
+     "y": 190,
+     "id": 5802,
+     "name": "LEV",
+     "sub": "SP · TE",
+     "atF": 0.02,
+     "rot": 3
+    }
+   ]
+  },
+  {
+   "chapter": true,
+   "say": "Konoha from School Festival: second attacker. He starts on the court. Per match he makes 2.3 spikes.",
+   "els": [
+    {
+     "kind": "tag",
+     "x": 120,
+     "y": 90,
+     "text": "Konoha ScF"
+    },
+    {
+     "kind": "chip",
+     "x": 120,
+     "y": 230,
+     "head": "Role",
+     "text": "second attacker",
+     "w": 1300,
+     "color": "g",
+     "atF": 0.05
+    },
+    {
+     "kind": "chip",
+     "x": 120,
+     "y": 360,
+     "head": "Where",
+     "text": "starter",
+     "w": 1300,
+     "atF": 0.3
+    },
+    {
+     "kind": "chip",
+     "x": 120,
+     "y": 490,
+     "head": "Per match",
+     "text": "2.3 spikes",
+     "w": 1300,
+     "color": "b",
+     "atF": 0.55
+    },
+    {
+     "kind": "card",
+     "x": 1470,
+     "y": 190,
+     "id": 5506,
+     "name": "KONOHA",
+     "sub": "SP · ScF",
+     "atF": 0.02,
+     "rot": 3
+    }
+   ]
+  },
+  {
+   "say": "Adaptive Spike: Power spike 310 percent; at 4 or more stacks always critical, no cooldown, uses 4 stacks. Without it, the win rate drops by 6.3 points. That is confirmed by a real match recording.",
+   "els": [
+    {
+     "kind": "tag",
+     "x": 120,
+     "y": 90,
+     "text": "Konoha ScF · Adaptive Spike"
+    },
+    {
+     "kind": "chip",
+     "x": 120,
+     "y": 230,
+     "head": "Skill",
+     "text": "Power spike 310 %; at 4+ stacks always critical, no cooldown, uses 4 stacks",
+     "w": 1300,
+     "atF": 0.02
+    },
+    {
+     "kind": "chip",
+     "x": 120,
+     "y": 390,
+     "head": "Without it",
+     "text": "−6.3 points",
+     "w": 1300,
+     "color": "r",
+     "cue": "Without it"
+    },
+    {
+     "kind": "chip",
+     "x": 120,
+     "y": 515,
+     "head": "TESTED IN GAME ✓",
+     "text": "in the real game",
+     "w": 1300,
+     "color": "g",
+     "atF": 0.55
+    },
+    {
+     "kind": "card",
+     "x": 1470,
+     "y": 190,
+     "id": 5506,
+     "name": "KONOHA",
+     "sub": "SP · ScF",
+     "atF": 0.02,
+     "rot": 3
+    }
+   ]
+  },
+  {
+   "say": "Time To Shine: Below 4 stacks: critical defense plus 100 percent; from 4 stacks plus 150 percent Strength. Without it, the win rate drops by 6.1 points. That is confirmed by a real match recording.",
+   "els": [
+    {
+     "kind": "tag",
+     "x": 120,
+     "y": 90,
+     "text": "Konoha ScF · Time To Shine"
+    },
+    {
+     "kind": "chip",
+     "x": 120,
+     "y": 230,
+     "head": "Skill",
+     "text": "Below 4 stacks: critical defense +100 %; from 4 stacks +150 % Strength",
+     "w": 1300,
+     "atF": 0.02
+    },
+    {
+     "kind": "chip",
+     "x": 120,
+     "y": 390,
+     "head": "Without it",
+     "text": "−6.1 points",
+     "w": 1300,
+     "color": "r",
+     "cue": "Without it"
+    },
+    {
+     "kind": "chip",
+     "x": 120,
+     "y": 515,
+     "head": "TESTED IN GAME ✓",
+     "text": "in the real game",
+     "w": 1300,
+     "color": "g",
+     "atF": 0.55
+    },
+    {
+     "kind": "card",
+     "x": 1470,
+     "y": 190,
+     "id": 5506,
+     "name": "KONOHA",
+     "sub": "SP · ScF",
+     "atF": 0.02,
+     "rot": 3
+    }
+   ]
+  },
+  {
+   "say": "Resonance 2: plus 100 percent touch power per stack; 4 stacks give morale or plus 30 percent Strength and Spirit. Without it, the win rate drops by 4.5 points. Only part of it has been seen in real matches.",
+   "els": [
+    {
+     "kind": "tag",
+     "x": 120,
+     "y": 90,
+     "text": "Konoha ScF · Resonance 2"
+    },
+    {
+     "kind": "chip",
+     "x": 120,
+     "y": 230,
+     "head": "Resonance",
+     "text": "+100 % touch power per stack; 4 stacks give morale or +30 % Strength and Spirit",
+     "w": 1300,
+     "atF": 0.02
+    },
+    {
+     "kind": "chip",
+     "x": 120,
+     "y": 390,
+     "head": "Without it",
+     "text": "−4.5 points",
+     "w": 1300,
+     "color": "r",
+     "cue": "Without it"
+    },
+    {
+     "kind": "chip",
+     "x": 120,
+     "y": 515,
+     "head": "PARTLY SEEN IN GAME",
+     "text": "in the real game",
+     "w": 1300,
+     "color": "",
+     "atF": 0.55
+    },
+    {
+     "kind": "card",
+     "x": 1470,
+     "y": 190,
+     "id": 5506,
+     "name": "KONOHA",
+     "sub": "SP · ScF",
+     "atF": 0.02,
+     "rot": 3
+    }
+   ]
+  },
+  {
+   "say": "Konoha's resonance scale, only his card changes. At resonance one the win rate is 6.8 points lower than with him maxed. Resonance 2 and resonance 4 are worth it. At resonance 4 you are as good as maxed. At resonance 2 you are 4.7 points behind.",
+   "els": [
+    {
+     "kind": "tag",
+     "x": 120,
+     "y": 90,
+     "text": "Konoha ScF · resonance"
+    },
+    {
+     "kind": "scale",
+     "x": 120,
+     "y": 260,
+     "id": 5506,
+     "name": "KONOHA",
+     "steps": [
+      {
+       "r": "R1",
+       "lines": [
+        "−6.8"
+       ],
+       "level": "wait"
+      },
+      {
+       "r": "R2",
+       "lines": [
+        "−4.7"
+       ],
+       "level": "good"
+      },
+      {
+       "r": "R3",
+       "lines": [
+        "−4.5"
+       ],
+       "level": "wait"
+      },
+      {
+       "r": "R4",
+       "lines": [
+        "−0.3"
+       ],
+       "level": "good"
+      },
+      {
+       "r": "R5",
+       "lines": [
+        "±0"
+       ],
+       "level": "wait"
+      },
+      {
+       "r": "R6",
+       "lines": [
+        "±0"
+       ],
+       "level": "wait"
+      }
+     ],
+     "atF": 0.05
+    },
+    {
+     "kind": "chip",
+     "x": 120,
+     "y": 520,
+     "head": "Read it",
+     "text": "points of win rate against this card maxed (R6)",
+     "w": 1300,
+     "color": "k",
+     "atF": 0.1
+    },
+    {
+     "kind": "chip",
+     "x": 120,
+     "y": 650,
+     "head": "Colours",
+     "text": "green = big step · orange = worth it · grey = small step",
+     "w": 1300,
+     "atF": 0.3
+    }
+   ]
+  },
+  {
+   "say": "Memory: for Konoha it does not matter here. The best one and no memory at all are within noise.",
+   "els": [
+    {
+     "kind": "tag",
+     "x": 120,
+     "y": 90,
+     "text": "Konoha ScF · memory"
+    },
+    {
+     "kind": "chip",
+     "x": 120,
+     "y": 300,
+     "head": "Memory",
+     "text": "does not matter here (within noise)",
+     "w": 1300,
+     "color": "k",
+     "atF": 0.1
+    },
+    {
+     "kind": "card",
+     "x": 1470,
+     "y": 190,
+     "id": 5506,
+     "name": "KONOHA",
+     "sub": "SP · ScF",
+     "atF": 0.02,
+     "rot": 3
+    }
+   ]
+  },
+  {
+   "say": "Potentials on Konoha barely change the win rate here, so build him last.",
+   "els": [
+    {
+     "kind": "tag",
+     "x": 120,
+     "y": 90,
+     "text": "Konoha ScF · potentials"
+    },
+    {
+     "kind": "chip",
+     "x": 120,
+     "y": 300,
+     "head": "Potentials",
+     "text": "almost no effect on this team",
+     "w": 1300,
+     "color": "k",
+     "atF": 0.1
+    },
+    {
+     "kind": "card",
+     "x": 1470,
+     "y": 190,
+     "id": 5506,
+     "name": "KONOHA",
+     "sub": "SP · ScF",
+     "atF": 0.02,
+     "rot": 3
+    }
+   ]
+  },
+  {
+   "say": "You do not have Konoha? The best replacement we found is Sawamura from School Flag, and the win rate drops by 6 points.",
+   "els": [
+    {
+     "kind": "tag",
+     "x": 120,
+     "y": 90,
+     "text": "Konoha ScF · budget option"
+    },
+    {
+     "kind": "chip",
+     "x": 120,
+     "y": 300,
+     "head": "Best replacement",
+     "text": "Sawamura Flag",
+     "w": 1300,
+     "color": "b",
+     "atF": 0.3
+    },
+    {
+     "kind": "chip",
+     "x": 120,
+     "y": 430,
+     "head": "Win rate",
+     "text": "−6 points",
+     "w": 1300,
+     "color": "r",
+     "atF": 0.7
+    },
+    {
+     "kind": "card",
+     "x": 1470,
+     "y": 190,
+     "id": 6002,
+     "name": "SAWAMURA",
+     "sub": "SP · Flag",
+     "atF": 0.02,
+     "rot": 3
+    }
+   ]
+  },
+  {
+   "chapter": true,
+   "say": "Kenma from Term-End: setter. He starts on the court. Per match he makes 11.4 sets.",
+   "els": [
+    {
+     "kind": "tag",
+     "x": 120,
+     "y": 90,
+     "text": "Kenma TE"
+    },
+    {
+     "kind": "chip",
+     "x": 120,
+     "y": 230,
+     "head": "Role",
+     "text": "setter",
+     "w": 1300,
+     "color": "g",
+     "atF": 0.05
+    },
+    {
+     "kind": "chip",
+     "x": 120,
+     "y": 360,
+     "head": "Where",
+     "text": "starter",
+     "w": 1300,
+     "atF": 0.3
+    },
+    {
+     "kind": "chip",
+     "x": 120,
+     "y": 490,
+     "head": "Per match",
+     "text": "11.4 sets",
+     "w": 1300,
+     "color": "b",
+     "atF": 0.55
+    },
+    {
+     "kind": "card",
+     "x": 1470,
+     "y": 190,
+     "id": 5801,
+     "name": "KENMA",
+     "sub": "SP · TE",
+     "atF": 0.02,
+     "rot": 3
+    }
+   ]
+  },
+  {
+   "say": "Fill The Gaps: Good touches give receivers plus 10 percent stats and the team a Maintain stack. Without it, the win rate drops by 7.1 points. That is confirmed by a real match recording.",
+   "els": [
+    {
+     "kind": "tag",
+     "x": 190,
+     "y": 90,
+     "text": "Kenma TE · Fill The Gaps",
+     "icon": "5801_1"
+    },
+    {
+     "kind": "chip",
+     "x": 120,
+     "y": 230,
+     "head": "Skill",
+     "text": "Good touches give receivers +10 % stats and the team a Maintain stack",
+     "w": 1300,
+     "atF": 0.02
+    },
+    {
+     "kind": "chip",
+     "x": 120,
+     "y": 390,
+     "head": "Without it",
+     "text": "−7.1 points",
+     "w": 1300,
+     "color": "r",
+     "cue": "Without it"
+    },
+    {
+     "kind": "chip",
+     "x": 120,
+     "y": 515,
+     "head": "TESTED IN GAME ✓",
+     "text": "in the real game",
+     "w": 1300,
+     "color": "g",
+     "atF": 0.55
+    },
+    {
+     "kind": "card",
+     "x": 1470,
+     "y": 190,
+     "id": 5801,
+     "name": "KENMA",
+     "sub": "SP · TE",
+     "atF": 0.02,
+     "rot": 3
+    }
+   ]
+  },
+  {
+   "say": "Team Core: Perfect touches give plus 15 percent stats and 2 Maintain; Maintain saves a bad receive. Without it, the win rate drops by 2.2 points. Only part of it has been seen in real matches.",
+   "els": [
+    {
+     "kind": "tag",
+     "x": 190,
+     "y": 90,
+     "text": "Kenma TE · Team Core",
+     "icon": "5801_3"
+    },
+    {
+     "kind": "chip",
+     "x": 120,
+     "y": 230,
+     "head": "Skill",
+     "text": "Perfect touches give +15 % stats and 2 Maintain; Maintain saves a bad receive",
+     "w": 1300,
+     "atF": 0.02
+    },
+    {
+     "kind": "chip",
+     "x": 120,
+     "y": 390,
+     "head": "Without it",
+     "text": "−2.2 points",
+     "w": 1300,
+     "color": "r",
+     "cue": "Without it"
+    },
+    {
+     "kind": "chip",
+     "x": 120,
+     "y": 515,
+     "head": "PARTLY SEEN IN GAME",
+     "text": "in the real game",
+     "w": 1300,
+     "color": "",
+     "atF": 0.55
+    },
+    {
+     "kind": "card",
+     "x": 1470,
+     "y": 190,
+     "id": 5801,
+     "name": "KENMA",
+     "sub": "SP · TE",
+     "atF": 0.02,
+     "rot": 3
+    }
+   ]
+  },
+  {
+   "say": "Kenma's resonance hardly matters for this team: even at resonance one the win rate stays within noise.",
+   "els": [
+    {
+     "kind": "tag",
+     "x": 120,
+     "y": 90,
+     "text": "Kenma TE · resonance"
+    },
+    {
+     "kind": "scale",
+     "x": 120,
+     "y": 260,
+     "id": 5801,
+     "name": "KENMA",
+     "steps": [
+      {
+       "r": "R1",
+       "lines": [
+        "−1.6"
+       ],
+       "level": "wait"
+      },
+      {
+       "r": "R2",
+       "lines": [
+        "±0"
+       ],
+       "level": "wait"
+      },
+      {
+       "r": "R3",
+       "lines": [
+        "±0"
+       ],
+       "level": "wait"
+      },
+      {
+       "r": "R4",
+       "lines": [
+        "±0"
+       ],
+       "level": "wait"
+      },
+      {
+       "r": "R5",
+       "lines": [
+        "±0"
+       ],
+       "level": "wait"
+      },
+      {
+       "r": "R6",
+       "lines": [
+        "±0"
+       ],
+       "level": "wait"
+      }
+     ],
+     "atF": 0.05
+    },
+    {
+     "kind": "chip",
+     "x": 120,
+     "y": 520,
+     "head": "Read it",
+     "text": "points of win rate against this card maxed (R6)",
+     "w": 1300,
+     "color": "k",
+     "atF": 0.1
+    },
+    {
+     "kind": "chip",
+     "x": 120,
+     "y": 650,
+     "head": "Colours",
+     "text": "green = big step · orange = worth it · grey = small step",
+     "w": 1300,
+     "atF": 0.3
+    }
+   ]
+  },
+  {
+   "say": "Memory: for Kenma it does not matter here. The best one and no memory at all are within noise.",
+   "els": [
+    {
+     "kind": "tag",
+     "x": 120,
+     "y": 90,
+     "text": "Kenma TE · memory"
+    },
+    {
+     "kind": "chip",
+     "x": 120,
+     "y": 300,
+     "head": "Memory",
+     "text": "does not matter here (within noise)",
+     "w": 1300,
+     "color": "k",
+     "atF": 0.1
+    },
+    {
+     "kind": "card",
+     "x": 1470,
+     "y": 190,
+     "id": 5801,
+     "name": "KENMA",
+     "sub": "SP · TE",
+     "atF": 0.02,
+     "rot": 3
+    }
+   ]
+  },
+  {
+   "say": "Potentials on Kenma barely change the win rate here, so build him last.",
+   "els": [
+    {
+     "kind": "tag",
+     "x": 120,
+     "y": 90,
+     "text": "Kenma TE · potentials"
+    },
+    {
+     "kind": "chip",
+     "x": 120,
+     "y": 300,
+     "head": "Potentials",
+     "text": "almost no effect on this team",
+     "w": 1300,
+     "color": "k",
+     "atF": 0.1
+    },
+    {
+     "kind": "card",
+     "x": 1470,
+     "y": 190,
+     "id": 5801,
+     "name": "KENMA",
+     "sub": "SP · TE",
+     "atF": 0.02,
+     "rot": 3
+    }
+   ]
+  },
+  {
+   "say": "You do not have Kenma? The best replacement we found is Akaashi SSR, and the win rate drops by 8.8 points.",
+   "els": [
+    {
+     "kind": "tag",
+     "x": 120,
+     "y": 90,
+     "text": "Kenma TE · budget option"
+    },
+    {
+     "kind": "chip",
+     "x": 120,
+     "y": 300,
+     "head": "Best replacement",
+     "text": "Akaashi (SSR)",
+     "w": 1300,
+     "color": "b",
+     "atF": 0.3
+    },
+    {
+     "kind": "chip",
+     "x": 120,
+     "y": 430,
+     "head": "Win rate",
+     "text": "−8.8 points",
+     "w": 1300,
+     "color": "r",
+     "atF": 0.7
+    },
+    {
+     "kind": "card",
+     "x": 1470,
+     "y": 190,
+     "id": 1705,
+     "name": "AKAASHI",
+     "sub": "SSR",
+     "atF": 0.02,
+     "rot": 3
+    }
+   ]
+  },
+  {
+   "chapter": true,
+   "say": "Kuroo from School Flag: blocker. He starts on the court. Per match he makes 0.8 blocks.",
+   "els": [
+    {
+     "kind": "tag",
+     "x": 120,
+     "y": 90,
+     "text": "Kuroo Flag"
+    },
+    {
+     "kind": "chip",
+     "x": 120,
+     "y": 230,
+     "head": "Role",
+     "text": "blocker",
+     "w": 1300,
+     "color": "g",
+     "atF": 0.05
+    },
+    {
+     "kind": "chip",
+     "x": 120,
+     "y": 360,
+     "head": "Where",
+     "text": "starter",
+     "w": 1300,
+     "atF": 0.3
+    },
+    {
+     "kind": "chip",
+     "x": 120,
+     "y": 490,
+     "head": "Per match",
+     "text": "0.8 blocks",
+     "w": 1300,
+     "color": "b",
+     "atF": 0.55
+    },
+    {
+     "kind": "card",
+     "x": 1470,
+     "y": 190,
+     "id": 6001,
+     "name": "KUROO",
+     "sub": "SP · Flag",
+     "atF": 0.02,
+     "rot": 3
+    }
+   ]
+  },
+  {
+   "say": "Resonance 4: Team Strength and Spirit from his stats, up to 60 percent; critical attacks at 2 or more stacks. Without it, the win rate drops by 3.4 points. That is confirmed by a real match recording. Whether it still counts while the libero stands in for him is not tested.",
+   "els": [
+    {
+     "kind": "tag",
+     "x": 120,
+     "y": 90,
+     "text": "Kuroo Flag · Resonance 4"
+    },
+    {
+     "kind": "chip",
+     "x": 120,
+     "y": 230,
+     "head": "Resonance",
+     "text": "Team Strength and Spirit from his stats, up to 60 %; critical attacks at 2+ stacks",
+     "w": 1300,
+     "atF": 0.02
+    },
+    {
+     "kind": "chip",
+     "x": 120,
+     "y": 390,
+     "head": "Without it",
+     "text": "−3.4 points",
+     "w": 1300,
+     "color": "r",
+     "cue": "Without it"
+    },
+    {
+     "kind": "chip",
+     "x": 120,
+     "y": 515,
+     "head": "TESTED IN GAME ✓",
+     "text": "in the real game",
+     "w": 1300,
+     "color": "g",
+     "atF": 0.55
+    },
+    {
+     "kind": "chip",
+     "x": 120,
+     "y": 660,
+     "head": "Libero swap",
+     "text": "not tested while the libero is in",
+     "w": 1300,
+     "color": "b",
+     "cue": "libero stands"
+    },
+    {
+     "kind": "card",
+     "x": 1470,
+     "y": 190,
+     "id": 6001,
+     "name": "KUROO",
+     "sub": "SP · Flag",
+     "atF": 0.02,
+     "rot": 3
+    }
+   ]
+  },
+  {
+   "say": "Kuroo's resonance scale, only his card changes. At resonance one the win rate is 3.6 points lower than with him maxed. Resonance 4 is worth it. At resonance 4 you are as good as maxed. At resonance 2 you are 3.7 points behind.",
+   "els": [
+    {
+     "kind": "tag",
+     "x": 120,
+     "y": 90,
+     "text": "Kuroo Flag · resonance"
+    },
+    {
+     "kind": "scale",
+     "x": 120,
+     "y": 260,
+     "id": 6001,
+     "name": "KUROO",
+     "steps": [
+      {
+       "r": "R1",
+       "lines": [
+        "−3.6"
+       ],
+       "level": "wait"
+      },
+      {
+       "r": "R2",
+       "lines": [
+        "−3.7"
+       ],
+       "level": "wait"
+      },
+      {
+       "r": "R3",
+       "lines": [
+        "−3.5"
+       ],
+       "level": "wait"
+      },
+      {
+       "r": "R4",
+       "lines": [
+        "±0"
+       ],
+       "level": "good"
+      },
+      {
+       "r": "R5",
+       "lines": [
+        "±0"
+       ],
+       "level": "wait"
+      },
+      {
+       "r": "R6",
+       "lines": [
+        "±0"
+       ],
+       "level": "wait"
+      }
+     ],
+     "atF": 0.05
+    },
+    {
+     "kind": "chip",
+     "x": 120,
+     "y": 520,
+     "head": "Read it",
+     "text": "points of win rate against this card maxed (R6)",
+     "w": 1300,
+     "color": "k",
+     "atF": 0.1
+    },
+    {
+     "kind": "chip",
+     "x": 120,
+     "y": 650,
+     "head": "Colours",
+     "text": "green = big step · orange = worth it · grey = small step",
+     "w": 1300,
+     "atF": 0.3
+    }
+   ]
+  },
+  {
+   "say": "Memory: for Kuroo it does not matter here. The best one and no memory at all are within noise.",
+   "els": [
+    {
+     "kind": "tag",
+     "x": 120,
+     "y": 90,
+     "text": "Kuroo Flag · memory"
+    },
+    {
+     "kind": "chip",
+     "x": 120,
+     "y": 300,
+     "head": "Memory",
+     "text": "does not matter here (within noise)",
+     "w": 1300,
+     "color": "k",
+     "atF": 0.1
+    },
+    {
+     "kind": "card",
+     "x": 1470,
+     "y": 190,
+     "id": 6001,
+     "name": "KUROO",
+     "sub": "SP · Flag",
+     "atF": 0.02,
+     "rot": 3
+    }
+   ]
+  },
+  {
+   "say": "Potentials on Kuroo barely change the win rate here, so build him last.",
+   "els": [
+    {
+     "kind": "tag",
+     "x": 120,
+     "y": 90,
+     "text": "Kuroo Flag · potentials"
+    },
+    {
+     "kind": "chip",
+     "x": 120,
+     "y": 300,
+     "head": "Potentials",
+     "text": "almost no effect on this team",
+     "w": 1300,
+     "color": "k",
+     "atF": 0.1
+    },
+    {
+     "kind": "card",
+     "x": 1470,
+     "y": 190,
+     "id": 6001,
+     "name": "KUROO",
+     "sub": "SP · Flag",
+     "atF": 0.02,
+     "rot": 3
+    }
+   ]
+  },
+  {
+   "say": "You do not have Kuroo? Lev from Term-End does the same job with no real loss.",
+   "els": [
+    {
+     "kind": "tag",
+     "x": 120,
+     "y": 90,
+     "text": "Kuroo Flag · budget option"
+    },
+    {
+     "kind": "chip",
+     "x": 120,
+     "y": 300,
+     "head": "Best replacement",
+     "text": "Lev TE",
+     "w": 1300,
+     "color": "b",
+     "atF": 0.3
+    },
+    {
+     "kind": "chip",
+     "x": 120,
+     "y": 430,
+     "head": "Win rate",
+     "text": "about the same",
+     "w": 1300,
+     "color": "g",
+     "atF": 0.7
+    },
+    {
+     "kind": "card",
+     "x": 1470,
+     "y": 190,
+     "id": 5802,
+     "name": "LEV",
+     "sub": "SP · TE",
+     "atF": 0.02,
+     "rot": 3
+    }
+   ]
+  },
+  {
+   "chapter": true,
+   "say": "Komi from School Festival: main receiver. He is the libero. Per match he makes 13.1 receives.",
+   "els": [
+    {
+     "kind": "tag",
+     "x": 120,
+     "y": 90,
+     "text": "Komi ScF"
+    },
+    {
+     "kind": "chip",
+     "x": 120,
+     "y": 230,
+     "head": "Role",
+     "text": "main receiver",
+     "w": 1300,
+     "color": "g",
+     "atF": 0.05
+    },
+    {
+     "kind": "chip",
+     "x": 120,
+     "y": 360,
+     "head": "Where",
+     "text": "libero",
+     "w": 1300,
+     "atF": 0.3
+    },
+    {
+     "kind": "chip",
+     "x": 120,
+     "y": 490,
+     "head": "Per match",
+     "text": "13.1 receives",
+     "w": 1300,
+     "color": "b",
+     "atF": 0.55
+    },
+    {
+     "kind": "card",
+     "x": 1470,
+     "y": 190,
+     "id": 5507,
+     "name": "KOMI",
+     "sub": "SP · ScF",
+     "atF": 0.02,
+     "rot": 3
+    }
+   ]
+  },
+  {
+   "say": "Defensive Specialist: Receive 310 percent; plus 120 percent against power spikes, plus 60 percent against quick spikes. Without it, the win rate drops by 20.6 points. That is confirmed by a real match recording.",
+   "els": [
+    {
+     "kind": "tag",
+     "x": 120,
+     "y": 90,
+     "text": "Komi ScF · Defensive Specialist"
+    },
+    {
+     "kind": "chip",
+     "x": 120,
+     "y": 230,
+     "head": "Skill",
+     "text": "Receive 310 %; +120 % against power spikes, +60 % against quick spikes",
+     "w": 1300,
+     "atF": 0.02
+    },
+    {
+     "kind": "chip",
+     "x": 120,
+     "y": 390,
+     "head": "Without it",
+     "text": "−20.6 points",
+     "w": 1300,
+     "color": "r",
+     "cue": "Without it"
+    },
+    {
+     "kind": "chip",
+     "x": 120,
+     "y": 515,
+     "head": "TESTED IN GAME ✓",
+     "text": "in the real game",
+     "w": 1300,
+     "color": "g",
+     "atF": 0.55
+    },
+    {
+     "kind": "card",
+     "x": 1470,
+     "y": 190,
+     "id": 5507,
+     "name": "KOMI",
+     "sub": "SP · ScF",
+     "atF": 0.02,
+     "rot": 3
+    }
+   ]
+  },
+  {
+   "say": "Resonance 4: Every touch: next spiker plus 200 percent power; in Awakening his touches plus 200 percent. Without it, the win rate drops by 14.1 points. That is confirmed by a real match recording.",
+   "els": [
+    {
+     "kind": "tag",
+     "x": 120,
+     "y": 90,
+     "text": "Komi ScF · Resonance 4"
+    },
+    {
+     "kind": "chip",
+     "x": 120,
+     "y": 230,
+     "head": "Resonance",
+     "text": "Every touch: next spiker +200 % power; in Awakening his touches +200 %",
+     "w": 1300,
+     "atF": 0.02
+    },
+    {
+     "kind": "chip",
+     "x": 120,
+     "y": 390,
+     "head": "Without it",
+     "text": "−14.1 points",
+     "w": 1300,
+     "color": "r",
+     "cue": "Without it"
+    },
+    {
+     "kind": "chip",
+     "x": 120,
+     "y": 515,
+     "head": "TESTED IN GAME ✓",
+     "text": "in the real game",
+     "w": 1300,
+     "color": "g",
+     "atF": 0.55
+    },
+    {
+     "kind": "card",
+     "x": 1470,
+     "y": 190,
+     "id": 5507,
+     "name": "KOMI",
+     "sub": "SP · ScF",
+     "atF": 0.02,
+     "rot": 3
+    }
+   ]
+  },
+  {
+   "say": "Smooth Operator: plus 10 morale and plus 7 percent Receive and Save per Team Morale player; critical receives from 4 morale players. Without it, the win rate drops by 6.9 points. That is confirmed by a real match recording.",
+   "els": [
+    {
+     "kind": "tag",
+     "x": 120,
+     "y": 90,
+     "text": "Komi ScF · Smooth Operator"
+    },
+    {
+     "kind": "chip",
+     "x": 120,
+     "y": 230,
+     "head": "Skill",
+     "text": "+10 morale and +7 % Receive and Save per Team Morale player; critical receives from 4 morale players",
+     "w": 1300,
+     "atF": 0.02
+    },
+    {
+     "kind": "chip",
+     "x": 120,
+     "y": 390,
+     "head": "Without it",
+     "text": "−6.9 points",
+     "w": 1300,
+     "color": "r",
+     "cue": "Without it"
+    },
+    {
+     "kind": "chip",
+     "x": 120,
+     "y": 515,
+     "head": "TESTED IN GAME ✓",
+     "text": "in the real game",
+     "w": 1300,
+     "color": "g",
+     "atF": 0.55
+    },
+    {
+     "kind": "card",
+     "x": 1470,
+     "y": 190,
+     "id": 5507,
+     "name": "KOMI",
+     "sub": "SP · ScF",
+     "atF": 0.02,
+     "rot": 3
+    }
+   ]
+  },
+  {
+   "say": "Komi's resonance scale, only his card changes. At resonance one the win rate is 20.7 points lower than with him maxed. The big step is resonance 4. Resonance 2 is worth it. At resonance 4 you are as good as maxed. At resonance 2 you are 16.4 points behind.",
+   "els": [
+    {
+     "kind": "tag",
+     "x": 120,
+     "y": 90,
+     "text": "Komi ScF · resonance"
+    },
+    {
+     "kind": "scale",
+     "x": 120,
+     "y": 260,
+     "id": 5507,
+     "name": "KOMI",
+     "steps": [
+      {
+       "r": "R1",
+       "lines": [
+        "−20.7"
+       ],
+       "level": "wait"
+      },
+      {
+       "r": "R2",
+       "lines": [
+        "−16.4"
+       ],
+       "level": "good"
+      },
+      {
+       "r": "R3",
+       "lines": [
+        "−14.6"
+       ],
+       "level": "wait"
+      },
+      {
+       "r": "R4",
+       "lines": [
+        "−0.6"
+       ],
+       "level": "must"
+      },
+      {
+       "r": "R5",
+       "lines": [
+        "±0"
+       ],
+       "level": "wait"
+      },
+      {
+       "r": "R6",
+       "lines": [
+        "±0"
+       ],
+       "level": "wait"
+      }
+     ],
+     "atF": 0.05
+    },
+    {
+     "kind": "chip",
+     "x": 120,
+     "y": 520,
+     "head": "Read it",
+     "text": "points of win rate against this card maxed (R6)",
+     "w": 1300,
+     "color": "k",
+     "atF": 0.1
+    },
+    {
+     "kind": "chip",
+     "x": 120,
+     "y": 650,
+     "head": "Colours",
+     "text": "green = big step · orange = worth it · grey = small step",
+     "w": 1300,
+     "atF": 0.3
+    }
+   ]
+  },
+  {
+   "say": "Top three memories for Komi. At tier five: Komi School Festival's SP memory, receive and touch power boost. Then Komori's UR memory, defense/attack stat boost, 1 point behind, and Nishinoya Jazz's SP memory, receive boost, 1.8 behind. These three are so close that it is noise: take what you have. At tier one the best one is different: Komori's UR memory, defense/attack stat boost. No memory at all would cost 6.5 points.",
+   "els": [
+    {
+     "kind": "tag",
+     "x": 120,
+     "y": 90,
+     "text": "Komi ScF · memory top 3"
+    },
+    {
+     "kind": "chip",
+     "x": 120,
+     "y": 195,
+     "head": "Tier 5",
+     "text": "1. Komi ScF SP · Receive & Touch Power Boost  ",
+     "w": 1330,
+     "color": "b",
+     "atF": 0.08
+    },
+    {
+     "kind": "chip",
+     "x": 120,
+     "y": 307,
+     "head": "Tier 5",
+     "text": "2. Komori (UR) UR · DEF/ATK Stat Boost  −1",
+     "w": 1330,
+     "color": "b",
+     "atF": 0.22999999999999998
+    },
+    {
+     "kind": "chip",
+     "x": 120,
+     "y": 419,
+     "head": "Tier 5",
+     "text": "3. Nishinoya Jazz SP · Receive Boost  −1.8",
+     "w": 1330,
+     "color": "b",
+     "atF": 0.38
+    },
+    {
+     "kind": "chip",
+     "x": 120,
+     "y": 550,
+     "head": "Tier 1",
+     "text": "1. Komori (UR) UR · DEF/ATK Stat Boost  ",
+     "w": 1330,
+     "atF": 0.65
+    },
+    {
+     "kind": "chip",
+     "x": 120,
+     "y": 662,
+     "head": "Tier 1",
+     "text": "2. Komi ScF SP · Receive & Touch Power Boost  −0.5",
+     "w": 1330,
+     "atF": 0.7000000000000001
+    },
+    {
+     "kind": "chip",
+     "x": 120,
+     "y": 774,
+     "head": "Tier 1",
+     "text": "3. Nishinoya Jazz SP · Receive Boost  −0.7",
+     "w": 1330,
+     "atF": 0.75
+    },
+    {
+     "kind": "chip",
+     "x": 120,
+     "y": 895,
+     "head": "No memory",
+     "text": "−6.5 points",
+     "w": 1300,
+     "color": "r",
+     "cue": "No memory"
+    },
+    {
+     "kind": "card",
+     "x": 1470,
+     "y": 190,
+     "id": 5507,
+     "name": "KOMI",
+     "sub": "SP · ScF",
+     "atF": 0.02,
+     "rot": 3
+    }
+   ]
+  },
+  {
+   "say": "Potentials: Assist Receive four piece with Supreme Receive two piece. Main stats: Receive, Strength and Spirit. Without potentials, the win rate drops by 8.7 points. Level six is almost as good as level twelve here.",
+   "els": [
+    {
+     "kind": "tag",
+     "x": 120,
+     "y": 90,
+     "text": "Komi ScF · potentials"
+    },
+    {
+     "kind": "chip",
+     "x": 120,
+     "y": 250,
+     "head": "4 piece",
+     "text": "Assist Receive",
+     "w": 1300,
+     "color": "p",
+     "cue": "four piece"
+    },
+    {
+     "kind": "chip",
+     "x": 120,
+     "y": 370,
+     "head": "2 piece",
+     "text": "Supreme Receive",
+     "w": 1300,
+     "color": "p",
+     "cue": "two piece"
+    },
+    {
+     "kind": "chip",
+     "x": 120,
+     "y": 490,
+     "head": "Main stats",
+     "text": "Receive · Strength · Spirit",
+     "w": 1300,
+     "cue": "Main stats"
+    },
+    {
+     "kind": "chip",
+     "x": 120,
+     "y": 610,
+     "head": "No potentials",
+     "text": "−8.7 points",
+     "w": 1300,
+     "color": "r",
+     "cue": "Without potentials"
+    },
+    {
+     "kind": "chip",
+     "x": 120,
+     "y": 730,
+     "head": "Level 6",
+     "text": "almost the same",
+     "w": 1300,
+     "atF": 0.9
+    },
+    {
+     "kind": "card",
+     "x": 1470,
+     "y": 190,
+     "id": 5507,
+     "name": "KOMI",
+     "sub": "SP · ScF",
+     "atF": 0.02,
+     "rot": 3
+    }
+   ]
+  },
+  {
+   "say": "You do not have Komi? The best replacement we found is Nishinoya from Jazz, and the win rate drops by 19 points.",
+   "els": [
+    {
+     "kind": "tag",
+     "x": 120,
+     "y": 90,
+     "text": "Komi ScF · budget option"
+    },
+    {
+     "kind": "chip",
+     "x": 120,
+     "y": 300,
+     "head": "Best replacement",
+     "text": "Nishinoya Jazz",
+     "w": 1300,
+     "color": "b",
+     "atF": 0.3
+    },
+    {
+     "kind": "chip",
+     "x": 120,
+     "y": 430,
+     "head": "Win rate",
+     "text": "−19 points",
+     "w": 1300,
+     "color": "r",
+     "atF": 0.7
+    },
+    {
+     "kind": "card",
+     "x": 1470,
+     "y": 190,
+     "id": 5903,
+     "name": "NISHINOYA",
+     "sub": "SP · Jazz",
+     "atF": 0.02,
+     "rot": 3
+    }
+   ]
+  },
+  {
+   "chapter": true,
+   "say": "Sugawara from After-School: bench support. He stays on the bench. What he gives comes from his bench skills. ",
+   "els": [
+    {
+     "kind": "tag",
+     "x": 120,
+     "y": 90,
+     "text": "Sugawara AS"
+    },
+    {
+     "kind": "chip",
+     "x": 120,
+     "y": 230,
+     "head": "Role",
+     "text": "bench support",
+     "w": 1300,
+     "color": "g",
+     "atF": 0.05
+    },
+    {
+     "kind": "chip",
+     "x": 120,
+     "y": 360,
+     "head": "Where",
+     "text": "bench",
+     "w": 1300,
+     "atF": 0.3
+    },
+    {
+     "kind": "card",
+     "x": 1470,
+     "y": 190,
+     "id": 5102,
+     "name": "SUGAWARA",
+     "sub": "SP · AS",
+     "atF": 0.02,
+     "rot": 3
+    }
+   ]
+  },
+  {
+   "say": "Sugawara works from the bench with Resonance 4. Not all of that is confirmed in game yet. Without him on the bench, the win rate stays about the same.",
+   "els": [
+    {
+     "kind": "tag",
+     "x": 120,
+     "y": 90,
+     "text": "Sugawara AS · from the bench"
+    },
+    {
+     "kind": "chip",
+     "x": 120,
+     "y": 230,
+     "head": "Resonance 4",
+     "text": "NOT TESTED YET",
+     "w": 1300,
+     "color": "k",
+     "atF": 0.1
+    },
+    {
+     "kind": "chip",
+     "x": 120,
+     "y": 370,
+     "head": "Without him",
+     "text": "about the same",
+     "w": 1300,
+     "color": "r",
+     "cue": "Without him"
+    },
+    {
+     "kind": "card",
+     "x": 1470,
+     "y": 190,
+     "id": 5102,
+     "name": "SUGAWARA",
+     "sub": "SP · AS",
+     "atF": 0.02,
+     "rot": 3
+    }
+   ]
+  },
+  {
+   "say": "Sugawara's resonance hardly matters for this team: even at resonance one the win rate stays within noise.",
+   "els": [
+    {
+     "kind": "tag",
+     "x": 120,
+     "y": 90,
+     "text": "Sugawara AS · resonance"
+    },
+    {
+     "kind": "scale",
+     "x": 120,
+     "y": 260,
+     "id": 5102,
+     "name": "SUGAWARA",
+     "steps": [
+      {
+       "r": "R1",
+       "lines": [
+        "−0.2"
+       ],
+       "level": "wait"
+      },
+      {
+       "r": "R2",
+       "lines": [
+        "−0.2"
+       ],
+       "level": "wait"
+      },
+      {
+       "r": "R3",
+       "lines": [
+        "−0.2"
+       ],
+       "level": "wait"
+      },
+      {
+       "r": "R4",
+       "lines": [
+        "±0"
+       ],
+       "level": "wait"
+      },
+      {
+       "r": "R5",
+       "lines": [
+        "±0"
+       ],
+       "level": "wait"
+      },
+      {
+       "r": "R6",
+       "lines": [
+        "±0"
+       ],
+       "level": "wait"
+      }
+     ],
+     "atF": 0.05
+    },
+    {
+     "kind": "chip",
+     "x": 120,
+     "y": 520,
+     "head": "Read it",
+     "text": "points of win rate against this card maxed (R6)",
+     "w": 1300,
+     "color": "k",
+     "atF": 0.1
+    },
+    {
+     "kind": "chip",
+     "x": 120,
+     "y": 650,
+     "head": "Colours",
+     "text": "green = big step · orange = worth it · grey = small step",
+     "w": 1300,
+     "atF": 0.3
+    }
+   ]
+  },
+  {
+   "say": "Memory: for Sugawara it does not matter here. The best one and no memory at all are within noise.",
+   "els": [
+    {
+     "kind": "tag",
+     "x": 120,
+     "y": 90,
+     "text": "Sugawara AS · memory"
+    },
+    {
+     "kind": "chip",
+     "x": 120,
+     "y": 300,
+     "head": "Memory",
+     "text": "does not matter here (within noise)",
+     "w": 1300,
+     "color": "k",
+     "atF": 0.1
+    },
+    {
+     "kind": "card",
+     "x": 1470,
+     "y": 190,
+     "id": 5102,
+     "name": "SUGAWARA",
+     "sub": "SP · AS",
+     "atF": 0.02,
+     "rot": 3
+    }
+   ]
+  },
+  {
+   "say": "Potentials on Sugawara barely change the win rate here, so build him last.",
+   "els": [
+    {
+     "kind": "tag",
+     "x": 120,
+     "y": 90,
+     "text": "Sugawara AS · potentials"
+    },
+    {
+     "kind": "chip",
+     "x": 120,
+     "y": 300,
+     "head": "Potentials",
+     "text": "almost no effect on this team",
+     "w": 1300,
+     "color": "k",
+     "atF": 0.1
+    },
+    {
+     "kind": "card",
+     "x": 1470,
+     "y": 190,
+     "id": 5102,
+     "name": "SUGAWARA",
+     "sub": "SP · AS",
+     "atF": 0.02,
+     "rot": 3
+    }
+   ]
+  },
+  {
+   "chapter": true,
+   "say": "Kunimi from Sports Festival: bench support. He stays on the bench. What he gives comes from his bench skills. ",
+   "els": [
+    {
+     "kind": "tag",
+     "x": 120,
+     "y": 90,
+     "text": "Kunimi SpF"
+    },
+    {
+     "kind": "chip",
+     "x": 120,
+     "y": 230,
+     "head": "Role",
+     "text": "bench support",
+     "w": 1300,
+     "color": "g",
+     "atF": 0.05
+    },
+    {
+     "kind": "chip",
+     "x": 120,
+     "y": 360,
+     "head": "Where",
+     "text": "bench",
+     "w": 1300,
+     "atF": 0.3
+    },
+    {
+     "kind": "card",
+     "x": 1470,
+     "y": 190,
+     "id": 5401,
+     "name": "KUNIMI",
+     "sub": "SP · SpF",
+     "atF": 0.02,
+     "rot": 3
+    }
+   ]
+  },
+  {
+   "say": "Kunimi works from the bench with Reserved Strength, Resonance 2 and Resonance 4. Not all of that is confirmed in game yet. Without him on the bench, the win rate drops by 10.3 points.",
+   "els": [
+    {
+     "kind": "tag",
+     "x": 120,
+     "y": 90,
+     "text": "Kunimi SpF · from the bench"
+    },
+    {
+     "kind": "chip",
+     "x": 120,
+     "y": 230,
+     "head": "Reserved Strength",
+     "text": "TESTED IN GAME ✓",
+     "w": 1300,
+     "color": "g",
+     "atF": 0.1
+    },
+    {
+     "kind": "chip",
+     "x": 120,
+     "y": 370,
+     "head": "Resonance 2",
+     "text": "TESTED IN GAME ✓",
+     "w": 1300,
+     "color": "g",
+     "atF": 0.30000000000000004
+    },
+    {
+     "kind": "chip",
+     "x": 120,
+     "y": 510,
+     "head": "Resonance 4",
+     "text": "NOT TESTED YET",
+     "w": 1300,
+     "color": "k",
+     "atF": 0.5
+    },
+    {
+     "kind": "chip",
+     "x": 120,
+     "y": 650,
+     "head": "Without him",
+     "text": "−10.3 points",
+     "w": 1300,
+     "color": "r",
+     "cue": "Without him"
+    },
+    {
+     "kind": "card",
+     "x": 1470,
+     "y": 190,
+     "id": 5401,
+     "name": "KUNIMI",
+     "sub": "SP · SpF",
+     "atF": 0.02,
+     "rot": 3
+    }
+   ]
+  },
+  {
+   "say": "Resonance 2: From the bench: team recovers 8 stamina every round. Without it, the win rate drops by 11 points. That is confirmed by a real match recording.",
+   "els": [
+    {
+     "kind": "tag",
+     "x": 120,
+     "y": 90,
+     "text": "Kunimi SpF · Resonance 2"
+    },
+    {
+     "kind": "chip",
+     "x": 120,
+     "y": 230,
+     "head": "Resonance",
+     "text": "From the bench: team recovers 8 stamina every round",
+     "w": 1300,
+     "atF": 0.02
+    },
+    {
+     "kind": "chip",
+     "x": 120,
+     "y": 390,
+     "head": "Without it",
+     "text": "−11 points",
+     "w": 1300,
+     "color": "r",
+     "cue": "Without it"
+    },
+    {
+     "kind": "chip",
+     "x": 120,
+     "y": 515,
+     "head": "TESTED IN GAME ✓",
+     "text": "in the real game",
+     "w": 1300,
+     "color": "g",
+     "atF": 0.55
+    },
+    {
+     "kind": "card",
+     "x": 1470,
+     "y": 190,
+     "id": 5401,
+     "name": "KUNIMI",
+     "sub": "SP · SpF",
+     "atF": 0.02,
+     "rot": 3
+    }
+   ]
+  },
+  {
+   "say": "Kunimi's resonance scale, only his card changes. At resonance one the win rate is 10.3 points lower than with him maxed. The big step is resonance 2. At resonance 2 you are as good as maxed.",
+   "els": [
+    {
+     "kind": "tag",
+     "x": 120,
+     "y": 90,
+     "text": "Kunimi SpF · resonance"
+    },
+    {
+     "kind": "scale",
+     "x": 120,
+     "y": 260,
+     "id": 5401,
+     "name": "KUNIMI",
+     "steps": [
+      {
+       "r": "R1",
+       "lines": [
+        "−10.3"
+       ],
+       "level": "wait"
+      },
+      {
+       "r": "R2",
+       "lines": [
+        "±0"
+       ],
+       "level": "must"
+      },
+      {
+       "r": "R3",
+       "lines": [
+        "±0"
+       ],
+       "level": "wait"
+      },
+      {
+       "r": "R4",
+       "lines": [
+        "±0"
+       ],
+       "level": "wait"
+      },
+      {
+       "r": "R5",
+       "lines": [
+        "±0"
+       ],
+       "level": "wait"
+      },
+      {
+       "r": "R6",
+       "lines": [
+        "±0"
+       ],
+       "level": "wait"
+      }
+     ],
+     "atF": 0.05
+    },
+    {
+     "kind": "chip",
+     "x": 120,
+     "y": 520,
+     "head": "Read it",
+     "text": "points of win rate against this card maxed (R6)",
+     "w": 1300,
+     "color": "k",
+     "atF": 0.1
+    },
+    {
+     "kind": "chip",
+     "x": 120,
+     "y": 650,
+     "head": "Colours",
+     "text": "green = big step · orange = worth it · grey = small step",
+     "w": 1300,
+     "atF": 0.3
+    }
+   ]
+  },
+  {
+   "say": "Memory: for Kunimi it does not matter here. The best one and no memory at all are within noise.",
+   "els": [
+    {
+     "kind": "tag",
+     "x": 120,
+     "y": 90,
+     "text": "Kunimi SpF · memory"
+    },
+    {
+     "kind": "chip",
+     "x": 120,
+     "y": 300,
+     "head": "Memory",
+     "text": "does not matter here (within noise)",
+     "w": 1300,
+     "color": "k",
+     "atF": 0.1
+    },
+    {
+     "kind": "card",
+     "x": 1470,
+     "y": 190,
+     "id": 5401,
+     "name": "KUNIMI",
+     "sub": "SP · SpF",
+     "atF": 0.02,
+     "rot": 3
+    }
+   ]
+  },
+  {
+   "say": "Potentials on Kunimi barely change the win rate here, so build him last.",
+   "els": [
+    {
+     "kind": "tag",
+     "x": 120,
+     "y": 90,
+     "text": "Kunimi SpF · potentials"
+    },
+    {
+     "kind": "chip",
+     "x": 120,
+     "y": 300,
+     "head": "Potentials",
+     "text": "almost no effect on this team",
+     "w": 1300,
+     "color": "k",
+     "atF": 0.1
+    },
+    {
+     "kind": "card",
+     "x": 1470,
+     "y": 190,
+     "id": 5401,
+     "name": "KUNIMI",
+     "sub": "SP · SpF",
+     "atF": 0.02,
+     "rot": 3
+    }
+   ]
+  },
+  {
+   "chapter": true,
+   "say": "Yamaguchi from Halloween: bench support. He stays on the bench. What he gives comes from his bench skills. ",
+   "els": [
+    {
+     "kind": "tag",
+     "x": 120,
+     "y": 90,
+     "text": "Yamaguchi Hw"
+    },
+    {
+     "kind": "chip",
+     "x": 120,
+     "y": 230,
+     "head": "Role",
+     "text": "bench support",
+     "w": 1300,
+     "color": "g",
+     "atF": 0.05
+    },
+    {
+     "kind": "chip",
+     "x": 120,
+     "y": 360,
+     "head": "Where",
+     "text": "bench",
+     "w": 1300,
+     "atF": 0.3
+    },
+    {
+     "kind": "card",
+     "x": 1470,
+     "y": 190,
+     "id": 6102,
+     "name": "YAMAGUCHI",
+     "sub": "SP · Hw",
+     "atF": 0.02,
+     "rot": 3
+    }
+   ]
+  },
+  {
+   "say": "Yamaguchi works from the bench with Bench Ace and Resonance 2. Not all of that is confirmed in game yet. Without him on the bench, the win rate drops by 2 points.",
+   "els": [
+    {
+     "kind": "tag",
+     "x": 120,
+     "y": 90,
+     "text": "Yamaguchi Hw · from the bench"
+    },
+    {
+     "kind": "chip",
+     "x": 120,
+     "y": 230,
+     "head": "Bench Ace",
+     "text": "PARTLY SEEN IN GAME",
+     "w": 1300,
+     "color": "",
+     "atF": 0.1
+    },
+    {
+     "kind": "chip",
+     "x": 120,
+     "y": 370,
+     "head": "Resonance 2",
+     "text": "PARTLY SEEN IN GAME",
+     "w": 1300,
+     "color": "",
+     "atF": 0.30000000000000004
+    },
+    {
+     "kind": "chip",
+     "x": 120,
+     "y": 510,
+     "head": "Without him",
+     "text": "−2 points",
+     "w": 1300,
+     "color": "r",
+     "cue": "Without him"
+    },
+    {
+     "kind": "card",
+     "x": 1470,
+     "y": 190,
+     "id": 6102,
+     "name": "YAMAGUCHI",
+     "sub": "SP · Hw",
+     "atF": 0.02,
+     "rot": 3
+    }
+   ]
+  },
+  {
+   "say": "Resonance 2: Serve ready (even from the bench): team plus 10 percent Techniques. Without it, the win rate drops by 2 points. Only part of it has been seen in real matches.",
+   "els": [
+    {
+     "kind": "tag",
+     "x": 120,
+     "y": 90,
+     "text": "Yamaguchi Hw · Resonance 2"
+    },
+    {
+     "kind": "chip",
+     "x": 120,
+     "y": 230,
+     "head": "Resonance",
+     "text": "Serve ready (even from the bench): team +10 % Techniques",
+     "w": 1300,
+     "atF": 0.02
+    },
+    {
+     "kind": "chip",
+     "x": 120,
+     "y": 390,
+     "head": "Without it",
+     "text": "−2 points",
+     "w": 1300,
+     "color": "r",
+     "cue": "Without it"
+    },
+    {
+     "kind": "chip",
+     "x": 120,
+     "y": 515,
+     "head": "PARTLY SEEN IN GAME",
+     "text": "in the real game",
+     "w": 1300,
+     "color": "",
+     "atF": 0.55
+    },
+    {
+     "kind": "card",
+     "x": 1470,
+     "y": 190,
+     "id": 6102,
+     "name": "YAMAGUCHI",
+     "sub": "SP · Hw",
+     "atF": 0.02,
+     "rot": 3
+    }
+   ]
+  },
+  {
+   "say": "Yamaguchi's resonance scale, only his card changes. At resonance one the win rate is 2 points lower than with him maxed. Resonance 2 is worth it. At resonance 2 you are as good as maxed.",
+   "els": [
+    {
+     "kind": "tag",
+     "x": 120,
+     "y": 90,
+     "text": "Yamaguchi Hw · resonance"
+    },
+    {
+     "kind": "scale",
+     "x": 120,
+     "y": 260,
+     "id": 6102,
+     "name": "YAMAGUCHI",
+     "steps": [
+      {
+       "r": "R1",
+       "lines": [
+        "−2"
+       ],
+       "level": "wait"
+      },
+      {
+       "r": "R2",
+       "lines": [
+        "±0"
+       ],
+       "level": "good"
+      },
+      {
+       "r": "R3",
+       "lines": [
+        "±0"
+       ],
+       "level": "wait"
+      },
+      {
+       "r": "R4",
+       "lines": [
+        "±0"
+       ],
+       "level": "wait"
+      },
+      {
+       "r": "R5",
+       "lines": [
+        "±0"
+       ],
+       "level": "wait"
+      },
+      {
+       "r": "R6",
+       "lines": [
+        "±0"
+       ],
+       "level": "wait"
+      }
+     ],
+     "atF": 0.05
+    },
+    {
+     "kind": "chip",
+     "x": 120,
+     "y": 520,
+     "head": "Read it",
+     "text": "points of win rate against this card maxed (R6)",
+     "w": 1300,
+     "color": "k",
+     "atF": 0.1
+    },
+    {
+     "kind": "chip",
+     "x": 120,
+     "y": 650,
+     "head": "Colours",
+     "text": "green = big step · orange = worth it · grey = small step",
+     "w": 1300,
+     "atF": 0.3
+    }
+   ]
+  },
+  {
+   "say": "Memory: for Yamaguchi it does not matter here. The best one and no memory at all are within noise.",
+   "els": [
+    {
+     "kind": "tag",
+     "x": 120,
+     "y": 90,
+     "text": "Yamaguchi Hw · memory"
+    },
+    {
+     "kind": "chip",
+     "x": 120,
+     "y": 300,
+     "head": "Memory",
+     "text": "does not matter here (within noise)",
+     "w": 1300,
+     "color": "k",
+     "atF": 0.1
+    },
+    {
+     "kind": "card",
+     "x": 1470,
+     "y": 190,
+     "id": 6102,
+     "name": "YAMAGUCHI",
+     "sub": "SP · Hw",
+     "atF": 0.02,
+     "rot": 3
+    }
+   ]
+  },
+  {
+   "say": "Potentials on Yamaguchi barely change the win rate here, so build him last.",
+   "els": [
+    {
+     "kind": "tag",
+     "x": 120,
+     "y": 90,
+     "text": "Yamaguchi Hw · potentials"
+    },
+    {
+     "kind": "chip",
+     "x": 120,
+     "y": 300,
+     "head": "Potentials",
+     "text": "almost no effect on this team",
+     "w": 1300,
+     "color": "k",
+     "atF": 0.1
+    },
+    {
+     "kind": "card",
+     "x": 1470,
+     "y": 190,
+     "id": 6102,
+     "name": "YAMAGUCHI",
+     "sub": "SP · Hw",
+     "atF": 0.02,
+     "rot": 3
+    }
+   ]
+  },
+  {
+   "chapter": true,
+   "say": "Who should the libero come in for? On the hub team it is the middle blocker. For the wing spiker instead, the win rate drops by 69.2 points, for the opposite instead, the win rate drops by 55.6 points and for nobody instead, the win rate drops by 56.7 points.",
+   "els": [
+    {
+     "kind": "tag",
+     "x": 120,
+     "y": 90,
+     "text": "Libero swap"
+    },
+    {
+     "kind": "chip",
+     "x": 120,
+     "y": 230,
+     "head": "Now",
+     "text": "Komi for the middle blocker",
+     "w": 1300,
+     "color": "g"
+    },
+    {
+     "kind": "chip",
+     "x": 120,
+     "y": 370,
+     "head": "for the wing spiker",
+     "text": "−69.2 points",
+     "w": 1300,
+     "color": "r",
+     "atF": 0.3
+    },
+    {
+     "kind": "chip",
+     "x": 120,
+     "y": 500,
+     "head": "for the opposite",
+     "text": "−55.6 points",
+     "w": 1300,
+     "color": "r",
+     "atF": 0.5
+    },
+    {
+     "kind": "chip",
+     "x": 120,
+     "y": 630,
+     "head": "for nobody",
+     "text": "−56.7 points",
+     "w": 1300,
+     "color": "r",
+     "atF": 0.7
+    }
+   ]
+  },
+  {
+   "say": "Bond: School Festival, Bokuto, Konoha and Komi. Without it, the win rate drops by 3 points. This is confirmed in real matches, but the game behaves differently from the simulator. Bokuto's Power bonus is gone after his next spike in the match; the simulator keeps it for the whole match.",
+   "els": [
+    {
+     "kind": "tag",
+     "x": 120,
+     "y": 90,
+     "text": "Bond · School Festival"
+    },
+    {
+     "kind": "chip",
+     "x": 120,
+     "y": 230,
+     "head": "Players",
+     "text": "Bokuto + Konoha + Komi",
+     "w": 1300,
+     "atF": 0.05
+    },
+    {
+     "kind": "chip",
+     "x": 120,
+     "y": 360,
+     "head": "Without the bond",
+     "text": "−3 points",
+     "w": 1300,
+     "color": "r",
+     "cue": "Without it"
+    },
+    {
+     "kind": "chip",
+     "x": 120,
+     "y": 490,
+     "head": "GAME DIFFERS FROM SIM",
+     "text": "in the real game",
+     "w": 1300,
+     "color": "r",
+     "atF": 0.5
+    }
+   ]
+  },
+  {
+   "say": "Bond stars barely matter for this team.",
+   "els": [
+    {
+     "kind": "tag",
+     "x": 120,
+     "y": 90,
+     "text": "Bond stars"
+    },
+    {
+     "kind": "chip",
+     "x": 120,
+     "y": 300,
+     "head": "1 star",
+     "text": "about the same",
+     "w": 1300,
+     "atF": 0.2
+    },
+    {
+     "kind": "chip",
+     "x": 120,
+     "y": 430,
+     "head": "3 stars",
+     "text": "about the same",
+     "w": 1300,
+     "atF": 0.6
+    }
+   ]
+  },
+  {
+   "chapter": true,
+   "say": "What to upgrade first. The biggest resonance steps: Bokuto resonance 2, Bokuto resonance 4, Komi resonance 4, Kunimi resonance 2, Komi resonance 2 and Hirugami resonance 4. After the resonances come the memories, then potentials.",
+   "els": [
+    {
+     "kind": "tag",
+     "x": 120,
+     "y": 90,
+     "text": "Upgrade order"
+    },
+    {
+     "kind": "chip",
+     "x": 120,
+     "y": 210,
+     "head": "1.",
+     "text": "Bokuto ScF to R2  ·  +24.9 points",
+     "w": 1300,
+     "color": "g",
+     "atF": 0.15
+    },
+    {
+     "kind": "chip",
+     "x": 120,
+     "y": 335,
+     "head": "2.",
+     "text": "Bokuto ScF to R4  ·  +20.4 points",
+     "w": 1300,
+     "color": "g",
+     "atF": 0.25
+    },
+    {
+     "kind": "chip",
+     "x": 120,
+     "y": 460,
+     "head": "3.",
+     "text": "Komi ScF to R4  ·  +14 points",
+     "w": 1300,
+     "color": "",
+     "atF": 0.35
+    },
+    {
+     "kind": "chip",
+     "x": 120,
+     "y": 585,
+     "head": "4.",
+     "text": "Kunimi SpF to R2  ·  +10.5 points",
+     "w": 1300,
+     "color": "",
+     "atF": 0.45000000000000007
+    },
+    {
+     "kind": "chip",
+     "x": 120,
+     "y": 710,
+     "head": "5.",
+     "text": "Komi ScF to R2  ·  +4.3 points",
+     "w": 1300,
+     "color": "",
+     "atF": 0.55
+    },
+    {
+     "kind": "chip",
+     "x": 120,
+     "y": 835,
+     "head": "6.",
+     "text": "Hirugami WS to R4  ·  +4.3 points",
+     "w": 1300,
+     "color": "",
+     "atF": 0.65
+    }
+   ]
+  },
+  {
+   "chapter": true,
+   "say": "The team and its test status are on Fly High Hub, and you can help: play the open tests with the client. See you on the court!",
+   "els": [
+    {
+     "kind": "big",
+     "x": 120,
+     "y": 260,
+     "lines": [
+      "Fly High Hub",
+      "Peak teams"
+     ],
+     "size": 116,
+     "at": 0.1
+    },
+    {
+     "kind": "chip",
+     "x": 126,
+     "y": 620,
+     "head": "Help the Sim",
+     "text": "play the open tests with the HFH Client",
+     "w": 1600,
+     "color": "g",
+     "atF": 0.5
+    }
+   ]
+  }
+ ]
+}

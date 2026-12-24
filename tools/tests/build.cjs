@@ -23,7 +23,7 @@ const SERVERS = [
   { id: "gl", name: "Global", flag: "🌍", pool: "gl", base: "gl", cap: "yes" },
   { id: "na", name: "North America", flag: "🌎", pool: "gl", cap: "untested" },
   { id: "sea", name: "SEA", flag: "🌏", pool: "gl", cap: "untested" },
-  { id: "jp", name: "Japan", flag: "🇯🇵", pool: "jp", base: "jp", cap: "no" },
+  { id: "jp", name: "Japan", flag: "🇯🇵", pool: "jp", base: "jp", cap: "untested" },
   { id: "tw", name: "Taiwan / HK / Macau", flag: "🇹🇼", pool: "all", cap: "no" },
   { id: "kr", name: "Korea", flag: "🇰🇷", pool: "all", cap: "no" },
   { id: "cn", name: "China", flag: "🇨🇳", pool: "all", cap: "no" },
@@ -171,6 +171,27 @@ ranked.forEach((r, i) => {
   it.pts = Math.max(it.pts, tier[1]); it.w = 1;
   it.ti = `TOP −${it.imp.loss}%: ${it.ti}`;
 });
+
+// Japan (24.12.2026, Emders Auftrag nach der Prüfung des hohen Japan-Scores): was das beste Japan-Team im Simulator trägt
+// und noch kein Mitschnitt zeigt. Verluste aus /japan-score-pruefung (600 Matches je Zeile, gleiche Seeds): Schnitt ohne den
+// Teil. Diese Einträge stehen ganz oben (imp.n = 0); die Karten gibt es nur in Japan, Global sieht davon nichts.
+const jpImp = (it, loss) => { if (!it || it.g !== null || seenN(it) >= NEED) return; it.imp = { n: 0, loss, team: "cc:jp:receive", jp: true };
+  it.pts = Math.max(it.pts, loss >= 10 ? 80 : 60); it.w = 1; it.ti = `TOP −${loss}%: ${it.ti}`; };
+for (const [k, loss] of [["c5704:S1", 12], ["c5704:S3", 14], ["c5704:S4", 10], ["c5704:R2", 13], ["c5704:R4", 8], ["c5507:R4", 9]]) jpImp(items.find((x) => x.k === k), loss);
+const JP_HOW = " To record it, choose “Japan (official)” in the HFH Client (new, not tried with a real Japan login yet). No recording possible: post a video with your line-up and the result screen in #help-the-sim on Discord (points only come from a recording).";
+// Zwei Fragen, die die Grundtests nicht beantworten (sie gelten als belegt). Den Schlüssel erkennt client/tests/scan.cjs.
+for (const [k, base, ti, loss, how, more] of [
+  ["c5505:R4:long", "c5505:R4", "Resonance 4 beyond 6 attacks", 12, "Play one whole Club Contest match in which this card attacks at least 7 times with Resonance 4: so far no match shows more than 6.",
+    { p: "R4", pts: 80, cc: true, wh: "cc", why: "long" }],
+  ["c5505:M215201", "c5505:R4", "Memory of Bokuto (Blazing Beach) in the Awakening: does the +20 % come?", 5,
+    "Give this card the memory of Kotaro Bokuto (Blazing Beach) and let it attack while your side is in the [Team Morale Awakening].", { pts: 60, mem: 215201 }],
+]) {
+  const b = items.find((x) => x.k === base);
+  const it = { k, t: "s", c: b.c, nm: b.nm, ti, r: b.r, src: "tab", how: how + JP_HOW, g: null, j: b.j, ...more };
+  if (baseOf(k).jp) it.base = baseOf(k);
+  items.push(it);
+  jpImp(it, loss);
+}
 
 const out = { v: new Date().toISOString().slice(0, 10), data: D.version, sim: H.sim, need: NEED, half: 0.5, own: BASE.matches, servers: SERVERS, tiers: TIERS,
   kinds: { s: "Skill", r: "Resonance", n: "From the bench", u: "Court, then bench", l: "Libero swap", b: "Bond", m: "Memory" },

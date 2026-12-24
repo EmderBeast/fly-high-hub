@@ -38,5 +38,18 @@
  "5104": {
   "S3": "Ultra Spike raises team Power and Quick Attack 5 %; spike power +100 % on cooldown",
   "R2": "On court: team Basic Stats +10 % when Ever-Evolving Block is ready again, max 30 %"
+ },
+ "5602": {
+  "R2": "Low-Awareness teammates get Ultimates back faster; his Set Ultimates feed his best set"
+ },
+ "5801": {
+  "S1": "Good touches give receivers +10 % stats and the team a Maintain stack",
+  "S3": "Perfect touches give +15 % stats and 2 Maintain; Maintain saves a bad receive"
+ },
+ "5903": {
+  "R4": "Set skills give the spiker up to +100 % Strength and +40 % Attack Technique"
+ },
+ "5507": {
+  "S1": "+10 morale and +7 % Receive and Save per Team Morale player; critical receives from 4 morale players"
  }
 }
