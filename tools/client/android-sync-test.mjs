@@ -270,8 +270,23 @@ assert.equal(accounts.list.length,3,"no duplicate profile after login");
   assert.match(hub.html(), /Save automatically/);
   later();
 
+  // two Hub accounts that both save from this phone: what one has closed or was told says nothing about the other
+  hub.action("android-on"); await tick();
+  user = null; hub = await page(); await login(hub); later(); count();
+  user = {id:"c"}; hub = await page(); assert.equal(count(), 1); later();
+  hub = await page(); assert.equal(count(), 0);
+  user = {id:"d"}; hub = await page(); assert.equal(count(), 1, "the other one is asked, too"); hub.action("android-skip");
+  user = {id:"c"}; hub = await page(); user = null; hub = await page(); later(8); assert.equal(await login(hub), 1); later();
+  user = {id:"d"}; hub = await page(); count(); user = null; hub = await page();
+  assert.equal(count(), 1, "it has run out for the other one: said at once, although the first one was told a moment ago");
+  later();
+  // turned on in the account window after the question was closed: that saving has stopped is news all the same
+  user = {id:"q"}; hub = await page(); count(); assert.equal(await login(hub), 1); later(1);
+  hub.action("android-on"); await tick();
+  user = null; hub = await page(); count(); assert.equal(await login(hub), 1); later();
+
   // logged out on purpose: no reminder that saving has stopped, and what comes now belongs to nobody
-  hub.action("android-on"); await tick(); sent = posts.length;
+  user = {id:"d"}; hub = await page(); count(); sent = posts.length;
   hub.reset(); user = null; hub = await page(); count(); later(60);
   assert.equal(await login(hub), 1);
   assert.match(hub.html(), /no login needed/);
@@ -335,6 +350,9 @@ assert.equal(accounts.list.length,3,"no duplicate profile after login");
   hub.reset(true);
   assert.deepEqual(kept("d"), []);
   user = {id:"e"}; hub = await page();
+  assert.equal(await login(hub), 1); later();
+  hub.reset(true);
+  assert.deepEqual(kept("e"), [], "... nor that it was asked");
   assert.equal(await login(hub), 1);
   hub.reset(true); later();
   assert.deepEqual(kept("e"), [], "... also when the window stood there for less than three seconds");

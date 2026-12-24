@@ -75,7 +75,6 @@
     // The Hub account this device saves to by itself. The note stays when the session runs out, not after a logout.
     const saver = prefix + "on", paused = () => !id() && read(saver) || "";
     function noted() { if (id()) write(saver, enabled() ? id() : null); }
-    function forget() { for (const k of ["", ":asked"]) write(saver + k); }
     // The app hands an account over after every login in the game. The window comes by itself at most once in 30 days per Hub
     // account (or guest), once a week when saving has stopped; in between the line only stands in the account window. It counts
     // as asked when the player has closed it or it stood on a visible page for three seconds: the app may hand over while the
@@ -83,9 +82,9 @@
     // or it would silently not be saved.
     let unwatch = () => {};
     function ask() {
-      const off = paused(), k = (off ? saver : key()) + ":asked", last = enabled() ? item.asked : Number(read(k));
+      const off = paused(), k = prefix + (id() || off) + ":asked";
       if (!off && window.HFHAccount?.on === false) return render();   // the Hub does not answer: nobody can sign in now
-      if (Math.abs(Date.now() - last) < (off ? 7 : 30) * 864e5) return render();
+      if (enabled() ? item.asked === id() : Math.abs(Date.now() - read(k)) < (off ? 7 : 30) * 864e5) return render();
       unwatch(); open();
       const which = item, who = id(), panel = document.getElementById("acct"), closed = new MutationObserver(look);
       let timer = 0;
@@ -98,7 +97,7 @@
       function seen() {
         unwatch();
         if (item !== which || id() !== who) return;   // answered (and on its way to the Hub), or the Hub account is gone
-        if (enabled()) remember({...item, asked:Date.now()}); else write(k, String(Date.now()));
+        if (enabled()) remember({...item, asked:who}); else write(k, String(Date.now()));
       }
       closed.observe(panel, {attributes:true, attributeFilter:["class"]});
       document.addEventListener("visibilitychange", look);
@@ -119,16 +118,16 @@
     // logged out on purpose, or (removeDevice) the Hub account was deleted
     function leave(removeDevice = false) {
       if (removeDevice && id()) for (const k of ["", ":slot", ":asked"]) write(key() + k);
-      forget(); reset();
+      write(saver); reset();
     }
     function action(a) {
       if (a === "android-off") {
         const who = id() || paused();
         if (who) write(prefix + who, "off");
         write(key() + ":asked", String(Date.now()));   // asked and answered, also for a guest
-        forget(); reset(); render();
+        write(saver); reset(); render();
       } else if (a === "android-on" && id() && (!item?.owner || item.owner === id())) {
-        write(key(), "on");
+        write(key(), "on"); write(key() + ":asked");
         noted();
         if (item) { remember({...item, owner:id()}); send(); }
         render();
