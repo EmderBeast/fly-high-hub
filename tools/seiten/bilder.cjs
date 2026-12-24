@@ -34,11 +34,13 @@ figure img{position:absolute;left:50%;top:14px;height:100%;transform:translateX(
 footer{display:flex;gap:18px;align-items:center;height:62px;padding:0 48px;border-top:1px solid #24485a;background:#050d12;font-size:21px}footer b{color:var(--h-sel);font-style:italic;font-weight:800;font-size:24px;letter-spacing:.03em}`;
 const SETS = { memories: "memories", bonds: "bonds", schools: "schools", banners: "banners" };
 const pruef = (html) => crypto.createHash("sha256").update(html).digest("hex").slice(0, 10);
+// Was steht in img/og/index.json? Die neue Prüfsumme nur bei Bildern, die wirklich gemalt wurden, sonst die alte. Was es nicht mehr gibt, fällt weg
+const merken = (alt, neu, gemalt) => Object.fromEntries(Object.keys(neu).map((id) => [id, gemalt.has(id) ? neu[id] : alt[id]]).filter(([, h]) => h));
 
-module.exports = { inhalt, SETS, pruef };
+module.exports = { inhalt, SETS, pruef, merken };
 if (require.main === module) (async () => {
   const X = require("./daten.cjs")(HUB), slugs = JSON.parse(fs.readFileSync(path.join(__dirname, "slugs.json"), "utf8")), { schluessel } = require("./adressen.cjs"), OUT = path.join(HUB, "img", "og"), f0 = path.join(OUT, "index.json");
-  const alt = fs.existsSync(f0) ? JSON.parse(fs.readFileSync(f0, "utf8")) : {}, neu = {}, H = inhalt(X), all = process.argv.includes("--alle"), only = process.argv.slice(2).filter((a) => !a.startsWith("--")), todo = [];
+  const alt = fs.existsSync(f0) ? JSON.parse(fs.readFileSync(f0, "utf8")) : {}, neu = {}, H = inhalt(X), all = process.argv.includes("--alle"), only = process.argv.slice(2).filter((a) => !a.startsWith("--")), todo = [], gemalt = new Set();
   for (const [dir, key] of Object.entries(SETS)) for (const x of X[key]) {
     const s = slugs[x.kind][schluessel(x)], id = `${dir}/${s}`, html = H[dir](x), h = pruef(html); neu[id] = h;
     if (only.length ? only.includes(id) : all || alt[id] !== h || !fs.existsSync(path.join(OUT, `${id}.jpg`))) todo.push([id, html]);
@@ -53,12 +55,12 @@ if (require.main === module) (async () => {
       const [id] = todo.shift(); await page.goto(`${base}/${id}`, { waitUntil: "load" }); await page.evaluate(() => document.fonts.ready);
       // Lange Namen und Texte: Schrift verkleinern, bis alles in die Höhe passt. Fehlende Bilder melden
       const res = await page.evaluate(() => { const t = document.querySelector(".t"), h = document.querySelector("h1"), d = document.querySelector(".d"); let a = 52, c = 25; while ((t.scrollHeight > 500 || h.scrollWidth > h.clientWidth + 1) && a > 30) { h.style.fontSize = `${--a}px`; if (a % 3 === 0 && c > 20) d.style.fontSize = `${--c}px`; } return { zu: t.scrollHeight > 520, bild: [...document.images].filter((i) => !i.naturalWidth).map((i) => i.src) }; });
-      if (res.zu || res.bild.length) { bad++; console.error(`${id}: ${res.zu ? "Text passt nicht " : ""}${res.bild.join(" ")}`); }
-      const f = path.join(OUT, `${id}.jpg`); fs.mkdirSync(path.dirname(f), { recursive: true }); await page.screenshot({ path: f, type: "jpeg", quality: 72 }); if (++n % 50 === 0) console.log(`${n} Bilder`);
+      if (res.zu || res.bild.length) { bad++; console.error(`${id}: ${res.zu ? "Text passt nicht " : ""}${res.bild.join(" ")}`); continue; }   // lieber das Bild aus dem Spiel als ein kaputtes
+      const f = path.join(OUT, `${id}.jpg`); fs.mkdirSync(path.dirname(f), { recursive: true }); await page.screenshot({ path: f, type: "jpeg", quality: 72 }); gemalt.add(id); if (++n % 50 === 0) console.log(`${n} Bilder`);
     }
   }));
   await b.close(); srv.close();
   for (const id of Object.keys(alt)) if (!neu[id]) fs.rmSync(path.join(OUT, `${id}.jpg`), { force: true });
-  fs.writeFileSync(f0, `{\n${Object.entries(neu).map(([k, v]) => `${JSON.stringify(k)}: ${JSON.stringify(v)}`).join(",\n")}\n}\n`);
+  fs.writeFileSync(f0, `{\n${Object.entries(merken(alt, neu, gemalt)).map(([k, v]) => `${JSON.stringify(k)}: ${JSON.stringify(v)}`).join(",\n")}\n}\n`);
   console.log(`${n} Bilder geschrieben${bad ? `, ${bad} mit Fehlern` : ""}`); process.exit(bad ? 1 : 0);
 })();

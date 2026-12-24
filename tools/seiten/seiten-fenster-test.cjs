@@ -43,7 +43,7 @@ const server = http.createServer((q, r) => {
     ok(!leer.length, 'ohne JavaScript steht der Inhalt da', leer); await c.close(); }
 
   // ---------- Filter und Suche ----------
-  { const c = await open(), p = await c.newPage(); await p.goto(BASE + '/players/?q=bokuto'); const sicht = () => p.$$eval('main [data-k]:not([hidden])', a => a.map(x => x.textContent)); let a = await sicht();
+  { const c = await open(), p = await c.newPage(); await p.goto(BASE + '/players/?q=bokuto'); const sicht = () => p.$$eval('main [data-k]', a => a.filter(x => x.getClientRects().length).map(x => x.textContent)); let a = await sicht();
     ok(a.length >= 3 && a.length < 10 && a.every(t => /Bokuto/.test(t)), `/players/?q=bokuto zeigt nur Bokutos (${a.length})`, a); const n0 = a.length;
     const sp = p.locator('.pg-filter button[data-f="SP"]'); await sp.click(); a = await sicht(); ok(a.length && a.length < n0 && await sp.getAttribute('aria-pressed') === 'true' && /of \d+/.test(await p.locator('.pg-count').innerText()), 'Knopf SP grenzt weiter ein und meldet die Zahl', a);
     await p.fill('.pg-filter input', 'zzz'); ok(!(await sicht()).length && await p.locator('.pg-count').innerText() === 'Nothing found', 'ohne Treffer steht es da');

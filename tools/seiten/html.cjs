@@ -6,8 +6,8 @@ const MON = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct
 
 const day = (s) => { const [y, m, d] = String(s).slice(0, 10).split("-").map(Number); return `${d} ${MON[m - 1]} ${y}`; };
 const time = (s) => `<time datetime="${String(s).slice(0, 10)}">${day(s)}</time>`;
-// Zeitpunkt mit Zone: Global rechnet in UTC, Japan in japanischer Zeit (UTC+9)
-const stamp = (s, reg) => (s ? `${String(s).slice(0, 16)}${reg === "jp" ? "+09:00" : "Z"}` : "");
+// Zeitpunkt mit Zone: Global rechnet in UTC, Japan in japanischer Zeit (UTC+9). Steht nur der Tag da, zählt die übliche Uhrzeit des Bannerwechsels; Safari liest einen Tag mit Zone ohne Uhrzeit nicht
+const stamp = (s, reg) => (s ? `${String(s).length > 10 ? String(s).slice(0, 16) : `${s}T${reg === "jp" ? "12:00" : "06:00"}`}${reg === "jp" ? "+09:00" : "Z"}` : "");
 const list = (a, last = " and ") => (a.length < 2 ? a.join("") : a.slice(0, -1).join(", ") + last + a[a.length - 1]);
 const tag = (r) => `<span class="h-tag ${r.toLowerCase()}">${r}</span>`;
 const pct = (v) => `${(Math.round(v * 10) / 10).toFixed(1).replace(/\.0$/, "")}\u00a0%`;

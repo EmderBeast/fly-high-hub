@@ -112,6 +112,7 @@ a { color:var(--h-sel); text-underline-offset:3px; text-decoration-thickness:1px
 img { max-width:100%; }
 p { margin:0 0 10px; }
 b { color:var(--h-on); font-weight:700; }
+[hidden] { display:none !important; }
 :focus-visible { outline:2px solid var(--h-sel); outline-offset:2px; border-radius:4px; }
 .pg-in { box-sizing:border-box; width:100%; max-width:1160px; margin:0 auto; padding-inline:16px; }
 .pg-sr, .pg-skip:not(:focus) { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); white-space:nowrap; }
@@ -182,7 +183,7 @@ dt { color:var(--h-dim); } dd { margin:0; color:var(--h-on); } .pg-eq { display:
 .pg-list, .pg-scroll { margin-top:14px; } .h-card > .h-cp + p { margin-top:8px; } .h-card > :last-child { margin-bottom:0; }
 .pg-stats { display:grid; grid-template-columns:repeat(auto-fill, minmax(104px, 1fr)); gap:8px; margin:0; } .pg-stats > div { padding:8px 12px; border:1px solid var(--h-line); border-radius:10px; background:var(--h-card); } .pg-stats dt { font-size:12px; } .pg-stats dd { font:700 var(--h-t-l)/1.3 var(--h-f-ui); font-variant-numeric:tabular-nums; }
 .pg-codes { display:grid; grid-template-columns:repeat(auto-fill, minmax(min(100%, 300px), 1fr)); gap:10px; } .pg-code { display:flex; align-items:center; gap:12px; padding:10px 12px; } .pg-code code { color:var(--h-on); font:700 16px/1.2 ui-monospace, Consolas, monospace; user-select:all; } .pg-code span { flex:1; font-size:var(--h-t-s); } .pg-code small { display:block; color:var(--h-dim); }
-.pg-filter { display:flex; flex-wrap:wrap; align-items:center; gap:8px; margin:16px 0 0; } .pg-filter[hidden] { display:none; } .pg-filter .h-in { flex:1 1 220px; max-width:420px; box-sizing:border-box; } .pg-chips { display:flex; flex-wrap:wrap; gap:6px; } .pg-count { color:var(--h-dim); font-size:var(--h-t-s); }
+.pg-filter { display:flex; flex-wrap:wrap; align-items:center; gap:8px; margin:16px 0 0; } .pg-filter .h-in { flex:1 1 220px; max-width:420px; box-sizing:border-box; } .pg-chips { display:flex; flex-wrap:wrap; gap:6px; } .pg-count { color:var(--h-dim); font-size:var(--h-t-s); }
 .pg-now { margin:16px 0 0; } .pg-wk tr.over { display:none; }
 @media (min-width:760px) {
 .pg-hero { grid-template-columns:172px 1fr; gap:24px; } .pg-hero.mem { grid-template-columns:400px 1fr; }

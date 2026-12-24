@@ -105,7 +105,7 @@ module.exports = (HUB) => {
     const ps = b.chars.map((id) => P.get(id)).filter(Boolean), day = (k) => (ps.every((p) => !p.rel || p.rel[k]) ? ps.map((p) => (p.rel && p.rel[k]) || "").sort().pop() : null);
     // in Global nutzbar, sobald die letzte der Karten da ist
     const est = ps.map((p) => (p.rel ? p.rel.gl || p.rel.glEst : "") || "").sort().pop();
-    return { id: b.id, kind: "bond", name: b.name === b.name.toUpperCase() ? skillName(b.name) : nice(b.name), also: INGAME[b.id] ? nice(INGAME[b.id]) : "", chars: b.chars, text: text(b.desc, b.params), note: inGame(spiel.bond(b.id)), gl: day("gl"), glEst: day("gl") ? null : est, jp: day("jp") };
+    return { id: b.id, kind: "bond", name: b.name === b.name.toUpperCase() ? skillName(b.name) : nice(b.name), also: INGAME[b.id] ? nice(INGAME[b.id]) : "", chars: b.chars, text: text(b.desc, b.params), note: inGame(spiel.bond(b.id)), jpc: (JPC.bonds[b.id] || []).map((r) => nice(r[2])), gl: day("gl"), glEst: day("gl") ? null : est, jp: day("jp") };
   });
   const schools = [...new Set(D.characters.map((c) => c.school).filter(Boolean))].map((s) => ({ id: slug(s), kind: "school", name: s, bonus: D.schools[s] ? nice(D.schools[s]) : "", players: players.filter((p) => p.school === s).map((p) => p.id), spec: wiki.ccSpec[s] || "", counter: wiki.ccSpec[s] ? wiki.ccCounter[wiki.ccSpec[s]] : "" }))
     .sort((a, b) => (b.bonus ? 1 : 0) - (a.bonus ? 1 : 0) || b.players.length - a.players.length || (a.name < b.name ? -1 : 1));
@@ -121,10 +121,11 @@ module.exports = (HUB) => {
   const enOf = {}, cardOf = {};
   for (const reg of ["gl", "jp"]) for (const b of REL[reg]) if (b.name && b.name.en) { if (b.name.ja) enOf[b.name.ja] = b.name.en; if (b.c.length === 1) cardOf[`${b.kind}|${b.c}`] = b.name.en; }
   const known = (b) => { const n = b.name || {}, tr = (wiki.banners.jp.find((x) => x.s === b.s && x.c.join() === b.c.join()) || {}).name || ""; return n.en || enOf[n.ja] || cardOf[`${b.kind}|${b.c}`] || (n.ja ? tr.replace(/\s*\([^()]*\)$/, "") : ""); };
-  const bans = {}; for (const reg of ["gl", "jp"]) bans[reg] = REL[reg].map((b) => ({ id: b.id, s: b.s, e: b.e, kind: b.kind, type: KIND[b.kind] || b.kind, name: known(b) ? nice(known(b)) : "", ja: (b.name && b.name.ja) || "", c: b.c || [] })).sort((x, y) => (x.s < y.s ? -1 : x.s > y.s ? 1 : 0));
+  // Kennt noch niemand einen englischen Namen (neues Banner in Japan), heißt es nach seinen Karten. Die Adresse daraus bleibt, der Name wechselt, sobald es einen gibt
+  const bannerName = (b) => { const n = known(b), ps = (b.c || []).map((id) => P.get(id)).filter(Boolean); return n && !/[\u3040-\u30ff\u3400-\u9fff]/.test(n) ? nice(n) : ps.length && ps.length < 4 ? `${KIND[b.kind] || b.kind} with ${ps.map((p) => p.name).join(" and ")}` : `${KIND[b.kind] || b.kind} from ${b.s.slice(0, 10)}`; };
+  const bans = {}; for (const reg of ["gl", "jp"]) bans[reg] = REL[reg].map((b) => ({ id: b.id, s: b.s, e: b.e, kind: b.kind, type: KIND[b.kind] || b.kind, name: bannerName(b), ja: (b.name && b.name.ja) || "", c: b.c || [] })).sort((x, y) => (x.s < y.s ? -1 : x.s > y.s ? 1 : 0));
   const sets = new Map();
   for (const reg of ["gl", "jp"]) for (const b of bans[reg]) {
-    if (!b.name) continue;
     if (!sets.has(b.name)) sets.set(b.name, { kind: "banner", id: slug(b.name), name: b.name, types: new Set(), runs: { gl: [], jp: [] }, cards: new Set() });
     const s = sets.get(b.name); s.types.add(b.type); s.runs[reg].push(b); b.c.forEach((id) => s.cards.add(id));
   }
@@ -145,7 +146,13 @@ module.exports = (HUB) => {
       subs: t.subs.map((s) => ({ in: +s.in, out: +s.out, after: s.afterRally, mem: ((bank.find((q) => q.id === +s.in) || {}).memory || {}).id })), bench: bank.map((q) => q.id).filter((id) => !late.has(id)), share: new Map(wy.rows.map((r) => [r.n.toUpperCase(), r.s])) });
   }
   const inBest = new Map(); for (const t of teamsCC) for (const id of new Set([...t.slots.map((q) => q.id), t.li && t.li.id, ...t.subs.map((s) => s.in), ...t.bench])) if (id) { if (!inBest.has(id)) inBest.set(id, []); inBest.get(id).push(t); }
-  const teamsWith = (ids) => teamsCC.filter((t) => ids.every((id) => (inBest.get(id) || []).includes(t) && !t.bench.includes(id)));
+  // Stehen diese Karten in dem Team irgendwann zugleich auf dem Feld? Wechsel nach demselben Ballwechsel passieren zusammen, der Libero zählt durchgehend
+  const together = (t, ids) => {
+    const on = new Set([...t.slots.map((q) => q.id), t.li && t.li.id]), all = () => ids.every((id) => on.has(id)); if (all()) return true;
+    for (const n of [...new Set(t.subs.map((s) => s.after))].sort((a, b) => a - b)) { for (const s of t.subs) if (s.after === n) { on.delete(s.out); on.add(s.in); } if (all()) return true; }
+    return false;
+  };
+  const teamsWith = (ids) => teamsCC.filter((t) => together(t, ids));
 
   // Exercising-Fragen (DATA in wiki/lib/exercising.js), Banner-Chancen und Club-Contest-Regeln aus dem Wissen des Bots
   const ex = rd("wiki/lib/exercising.js"), i0 = ex.indexOf("const DATA = ") + 13; let i1 = i0, dep = 0;
@@ -154,7 +161,7 @@ module.exports = (HUB) => {
   const gachaText = require("../wissen/ziehen.cjs")(HUB).chunks.find((c) => c.kind === "gacha").text, ccText = cc.chunks.find((c) => c.kind === "cc" && /how it works/.test(c.title)).text;
 
   return { D, REL, POS, RARS, SPEC, ROLE, RESO, made: wiki.relMade, version: cc.version, lag: wiki.lag, tierDates: { cc: cc.tierData.date, ccVer: cc.tierData.ver, peak: pt.date, peakVer: pt.ver }, ccCut: Object.fromEntries(cc.tierData.cut), peakCut: pt.cut, tierOf,
-    players, P, memories, M, bonds, schools, coaches, collections, collLevels: D.collLevels, banners, bans, KIND, art, idx, codes: w.HFH_CODES, contest, teamsCC, teamsPeak: extra.teams, inBest, teamsWith, coachName: extra.coachNm, exercising, gachaText, ccText, memDate: MD.date, ccOrder: wiki.ccOrder, ccSpec: wiki.ccSpec, ccCounter: wiki.ccCounter, tierCC: cc.tierData, best: cc.best, soon: extra.chunks.filter((c) => c.kind === "cc-soon" || c.kind === "peak-soon"),
+    players, P, memories, M, bonds, schools, coaches, collections, collLevels: D.collLevels, banners, bans, KIND, art, idx, codes: w.HFH_CODES, contest, teamsCC, teamsPeak: extra.teams, inBest, teamsWith, together, bannerName, coachName: extra.coachNm, exercising, gachaText, ccText, memDate: MD.date, ccOrder: wiki.ccOrder, ccSpec: wiki.ccSpec, ccCounter: wiki.ccCounter, tierCC: cc.tierData, best: cc.best, soon: extra.chunks.filter((c) => c.kind === "cc-soon" || c.kind === "peak-soon"),
     esc, slug, nice, name, skillName, plain, text };
 };
 module.exports.slug = slug;

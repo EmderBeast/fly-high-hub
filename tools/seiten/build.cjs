@@ -13,6 +13,7 @@ const H = require("./html.cjs"), { SITE, esc } = H;
 // Baut alles im Speicher und schreibt nichts. Der Test (seiten-test.cjs) prüft genau dieses Ergebnis
 function bau() {
   const X = require("./daten.cjs")(HUB);
+  X.today = process.env.SEITEN_HEUTE || new Date().toISOString().slice(0, 10);   // Bautag, nur um „kommt noch“ und „schon da“ zu trennen
 
   const A = require("./adressen.cjs"), { DIR, schluessel } = A, { ITEMS, slugs, url } = A(X, JSON.parse(rd("tools/seiten/slugs.json")));
 
@@ -41,7 +42,7 @@ function bau() {
     L.schools(), ...X.schools.map(W.school), W.coaches(), W.collections());
 
   const out = new Map(), put = (f, s) => out.set(f, s);
-  for (const p of pages) { if (out.has(p.path + "index.html")) throw new Error("Adresse doppelt: " + p.path); put(p.path + "index.html", H.page(p).replace(/\n{2,}/g, "\n")); }
+  for (const p of pages) { if (!/^[a-z0-9-]+\/([a-z0-9-]+\/)?$/.test(p.path) || out.has(p.path + "index.html")) throw new Error("Adresse ungültig oder doppelt: " + p.path); put(p.path + "index.html", H.page(p).replace(/\n{2,}/g, "\n")); }
   const OWN = [...new Set(pages.map((p) => p.path.split("/")[0]))];
 
   // ---------- Aussehen: Farben und Bausteine aus hub/theme.css, dazu tools/seiten/seiten.css. So bleibt eine Quelle, und die Seiten laden nur einen kleinen Stil ----------
@@ -65,8 +66,8 @@ function bau() {
   put("_redirects", `# Weiterleitungen von Cloudflare Pages. Erzeugt von tools/seiten/build.cjs, nicht von Hand ändern\n# Adressen, die man rät oder abkürzt\n${alias.map(([a, b]) => `/${a} /${b} 301`).join("\n")}\n${spots.map(([a, b]) => `/${a}/:name /${b}/:name 301`).join("\n")}\n# Nummer aus dem Spiel → Seite (so können Bot, Client und App ohne Namensliste verlinken)\n${nums.join("\n")}\n${gone.length ? `# Seiten, die es nicht mehr gibt\n${gone.join("\n")}\n` : ""}`);
 
   // ---------- Sitemap: das Datum ändert sich nur, wenn sich der Inhalt einer Seite ändert (stand.json) ----------
-  const STAND = JSON.parse(rd("tools/seiten/stand.json")), today = process.env.SEITEN_HEUTE || new Date().toISOString().slice(0, 10), stand = {};
-  for (const p of pages) { const h = hash(p.title + p.desc + p.body), old = STAND[p.path]; stand[p.path] = old && old[0] === h ? old : [h, today]; }
+  const STAND = JSON.parse(rd("tools/seiten/stand.json")), stand = {};
+  for (const p of pages) { const h = hash(p.title + p.desc + p.body), old = STAND[p.path]; stand[p.path] = old && old[0] === h ? old : [h, X.today]; }
   const HAND = [["", "2026-12-24"], ["wiki/", "2026-12-24"], ["cc/", "2026-12-24"], ["me/", "2026-12-15"], ["peak/", "2026-12-24"], ["legal/", "2026-12-17"]];
   put("sitemap.xml", `<?xml version="1.0" encoding="UTF-8"?>
 <!-- Erzeugt von tools/seiten/build.cjs, nicht von Hand ändern. Oben die Apps des Hubs, darunter jede feste Seite mit dem Tag ihrer letzten Änderung.

@@ -17,7 +17,7 @@ module.exports = (X, alt) => {
     const used = new Set(Object.values((slugs[k] = slugs[k] || {})));
     for (const x of items) {
       const key = schluessel(x); if (slugs[k][key]) continue;
-      const base = slug(x.name), twins = items.filter((y) => slug(y.name) === base), cand = [];
+      const base = slug(x.name) || `${k}-${slug(key)}`, twins = items.filter((y) => slug(y.name) === base), cand = [];
       if (twins.length > 1 && k === "bond") { const { v, n } = teile(X, x); if (twins.filter((y) => teile(X, y).v === v).length === 1 && v !== base) cand.push(v ? `${base}-${v}` : base); cand.push(`${base}-${n}`); } else cand.push(base);
       const s = [...cand, `${base}-${slug(key)}`].find((c) => !used.has(c));
       used.add(s); slugs[k][key] = s;

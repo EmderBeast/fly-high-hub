@@ -39,7 +39,7 @@ ${sec("players", "Who should use it?", uses ? `<p>Measured by the hub: every ${m
   // ---------- Bond ----------
   const bond = (b) => {
     const ps = b.chars.map((id) => X.P.get(id)), names = ps.map((p) => p.name), short = X.plain(b.text.join(" "));
-    const when = b.gl != null && b.gl !== "" ? `All cards are on Global since ${day(b.gl)}.` : b.glEst ? `Works on Global from about ${day(b.glEst)} (estimate), when the last of the cards arrives.` : "";
+    const when = b.gl != null && b.gl !== "" ? `It works on Global from ${day(b.gl)} on, the day the last of its cards arrives.` : b.glEst ? `It works on Global from about ${day(b.glEst)} on (estimate), when the last of its cards arrives.` : "";
     const dates = ps.filter((p) => p.rel);
     const together = X.teamsWith(b.chars);
     return {
@@ -49,7 +49,7 @@ ${sec("players", "Who should use it?", uses ? `<p>Measured by the hub: every ${m
 <header><h1 class="h-title">${esc(b.name)}</h1><p class="h-lead">Bond between ${esc(list(names))}.${b.also ? ` In the game it is called “${esc(b.also)}”.` : ""} It only works with exactly these cards and only while all of them are on the court, not from the bench.</p>
 <p class="h-btns"><a class="h-btn main" href="/#wiki/bond-${b.id}">Open in the hub</a><a class="h-btn" href="/#wiki/team-builder">Try it in the Team Builder</a></p></header>
 ${sec("cards", "The cards", people(b.chars, (p) => `${p.variant ? `${esc(p.variant)} · ` : ""}${p.rarity} ${p.pos}`))}
-${sec("effect", "Effect", `<div class="h-card"><p class="h-cp">The values stand for bond star 1 to 5.</p>${paras(b.text)}${note(b.note)}</div>`)}
+${sec("effect", "Effect", `<div class="h-card"><p class="h-cp">The values stand for bond star 1 to 5.</p>${paras(b.text)}${note(b.note)}${b.jpc.map((t) => `<p class="pg-note jp"><b>Changed in Japan:</b> ${esc(t)}</p>`).join("")}</div>`)}
 ${dates.length ? sec("release", "When can you use it?", `<p>${when}</p><div class="pg-scroll"><table class="pg-tbl"><thead><tr><th scope="col">Card</th><th scope="col">Global</th><th scope="col">Japan</th></tr></thead><tbody>${dates.map((p) => `<tr><td>${link(p)}</td><td>${p.rel.gl ? time(p.rel.gl) : p.rel.glEst ? `about ${day(p.rel.glEst)}` : "no date yet"}</td><td>${p.rel.jp ? time(p.rel.jp) : "–"}</td></tr>`).join("")}</tbody></table></div>`) : ""}
 ${together.length ? sec("teams", "Teams that use it", `<p>All cards of the bond are part of these best Club Contest teams: ${together.map((t) => `<a href="/best-teams/#${t.id}">${t.reg} against ${t.opp}</a>`).join(", ")}.</p>`) : ""}
 </article>` };

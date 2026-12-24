@@ -36,6 +36,12 @@ console.log('Vollständig');
   leer(`alle ${roh.characters.length} Karten der Spieldaten`, weg); leer('alle Werte der Skills, Resonanzen, Memories, Bonds und Coaches', zahl);
   const nie = pages.filter(p => /\b(undefined|NaN|null|Infinity)\b|\[object |\{\d+\}/.test(text(html(p.path)))).map(p => `${p.path}: ${text(html(p.path)).match(/.{30}(\bundefined|\bNaN|\bnull\b|\bInfinity|\[object |\{\d+\}).{20}/)}`);
   leer('nirgends steht undefined, NaN oder ein leerer Platzhalter', nie);
+  // was in Japan anders ist, steht im Hub in HFH_JPCHG (wiki/lib/wiki.js), je Karte, Memory und Bond
+  const w = {}; w.window = w; vm.createContext(w); try { vm.runInContext(rd('wiki/lib/wiki.js'), w); } catch (e) {} const J = w.HFH_JPCHG, art3 = [['chars', 'player'], ['mems', 'memory'], ['bonds', 'bond']];
+  leer(`was in Japan geändert ist, steht dabei (${art3.map(([k]) => Object.keys(J[k]).length).join(' + ')})`, art3.flatMap(([k, kind]) => Object.keys(J[k]).filter(id => !/<b>(Changed in )?Japan( since [^<]*)?:<\/b>/.test(html(url({ kind, id: +id })))).map(id => `${kind} ${id}`)));
+  // Safari liest „2026-12-09Z“ nicht: jeder Zeitpunkt braucht Tag, Uhrzeit und Zone
+  leer('jeder Zeitpunkt für die Marken „in 3 Tagen“ ist vollständig', pages.flatMap(p => [...html(p.path).matchAll(/ data-[se]="([^"]*)"/g)].map(m => m[1]).filter(s => s && !/^\d{4}-\d\d-\d\dT\d\d:\d\d(Z|\+09:00)$/.test(s)).slice(0, 1).map(s => `${p.path}: ${s}`)));
+  leer('kein Satz behauptet, dass etwas schon läuft (der Bau kennt den Tag nicht, an dem jemand liest)', pages.filter(p => /Global since|\bcurrently\b|right now/i.test(text(html(p.path)))).map(p => `${p.path}: ${text(html(p.path)).match(/.{30}(Global since|currently|right now).{20}/i)}`));
   leer('kein japanischer Text auf den englischen Seiten', pages.filter(p => /[\u3040-\u30ff\u3400-\u9fff]/.test(text(html(p.path)))).map(p => `${p.path}: ${text(html(p.path)).match(/.{0,30}[\u3040-\u30ff\u3400-\u9fff].{0,20}/)}`));
 }
 
@@ -60,6 +66,12 @@ console.log('Gleiche Antwort wie der Bot');
     for (const [, s, st, v] of t[3].matchAll(/(attack|defense) ([SABCDEF]) ([+-][\d.]+)/g)) { k++; const z = (+v > 0 ? '+' : +v < 0 ? '−' : '±') + Math.abs(+v); if (!h.includes(`<span class="pg-rank t${st}">${st}</span><span><b>${s === 'attack' ? 'Attack' : 'Defense'}</b> ${z} points`)) fp.push(`${p.name}: ${s} ${st} ${v}`); }
   }
   leer(`Peak Challenge: ${k} Stufen und Punkte`, k > 200 ? fp : [`nur ${k} Werte gelesen`, ...fp]);
+  const bt = html('best-teams/'), reihe = id => { const s = bt.slice(bt.indexOf(`<section class="pg-sec" id="${id}">`)); return s.slice(0, s.indexOf('<section class="pg-sec"', 9) > 0 ? s.indexOf('<section class="pg-sec"', 9) : undefined).split('Defense teams').map(x => [...x.matchAll(/<h4>No\. (\d+)<\/h4>/g)].map(m => +m[1]).join()); };
+  leer('Beste Peak-Teams: je Region und Seite die Plätze 1, 2 und 3', ['peak-global', 'peak-japan'].flatMap(id => reihe(id).filter(r => r !== '1,2,3').map(r => `${id}: ${r}`)));
+  const jpTop = W.filter(c => c.kind === 'peak-team').flatMap(c => [...c.text.matchAll(/JP (attack|defense) team #([123])\b/g)].map(() => c)).length; ok(jpTop >= 6, 'der Bot kennt dieselben sechs Japan-Teams');
+  // Ein Bond wirkt nur, solange alle Karten zugleich auf dem Feld stehen
+  const probe = { slots: [1, 2, 3, 4, 5, 6].map(id => ({ s: id, id })), li: { id: 7 }, subs: [{ in: 8, out: 1, after: 1 }, { in: 9, out: 2, after: 1 }, { in: 10, out: 9, after: 4 }], bench: [11] }, zus = ids => X.together(probe, ids);
+  ok(zus([1, 2]) && zus([8, 9]) && zus([3, 10]) && zus([4, 7]) && !zus([1, 8]) && !zus([2, 9]) && !zus([9, 10]) && !zus([1, 11]), 'Teams bei einem Bond: nur wenn alle Karten einmal zusammen auf dem Feld stehen');
   const lib = X.players.filter(p => p.cc.gl && p.cc.gl.t === 'L').length; ok(lib > 5, `Liberos haben ihre eigene Reihe (${lib})`);
 }
 
@@ -83,9 +95,13 @@ console.log('Für Google und Discord');
   if (fehlt.length) console.log(`  Hinweis: ${fehlt.length} Vorschaubilder fehlen noch oder sind älter als die Daten, dort steht so lange das Bild aus dem Spiel (discord.yml malt sie nach dem Merge)`);
   const map = out.get('sitemap.xml'), locs = [...map.matchAll(/<loc>([^<]+)<\/loc><lastmod>(\d{4}-\d\d-\d\d)<\/lastmod>/g)].map(m => m[1].replace(SITE + '/', ''));
   leer(`Sitemap: ${locs.length} Adressen, jede Seite genau einmal`, [...pages.filter(p => locs.filter(l => l === p.path).length !== 1).map(p => p.path), ...locs.filter(l => !out.has(l + 'index.html') && !has(l + 'index.html'))]);
-  const heute = process.env.SEITEN_HEUTE; process.env.SEITEN_HEUTE = '2099-01-01'; const neu = bau().out.get('sitemap.xml'); if (heute == null) delete process.env.SEITEN_HEUTE; else process.env.SEITEN_HEUTE = heute;
-  const alt = JSON.parse(rd('tools/seiten/stand.json')), gleich = pages.filter(p => alt[p.path] && JSON.parse(out.get('tools/seiten/stand.json'))[p.path][0] === alt[p.path][0]).filter(p => neu.includes(`${SITE}/${p.path}</loc><lastmod>2099`));
-  leer('das Datum in der Sitemap ändert sich nur mit dem Inhalt', gleich.map(p => p.path));
+  const am = t => { const heute = process.env.SEITEN_HEUTE; process.env.SEITEN_HEUTE = t; const r = bau().out; if (heute == null) delete process.env.SEITEN_HEUTE; else process.env.SEITEN_HEUTE = heute; return r; }, neu = am('2099-01-01'), noch0 = () => Object.keys(JSON.parse(rd('tools/seiten/stand.json'))).length < 400;
+  const alt = JSON.parse(rd('tools/seiten/stand.json')), dann = JSON.parse(neu.get('tools/seiten/stand.json')), gleich = pages.filter(p => alt[p.path] && dann[p.path][0] === alt[p.path][0]);
+  ok(gleich.length > 400 || noch0(), `das Datum in der Sitemap ändert sich nur mit dem Inhalt (${gleich.length} Seiten bleiben gleich)`); leer('… und bleibt bei allen anderen stehen', gleich.filter(p => neu.get('sitemap.xml').includes(`${SITE}/${p.path}</loc><lastmod>2099`)).map(p => p.path));
+  // Der Release-Plan nennt als Nächstes nur Karten, die am Bautag noch fehlen
+  const kommt = X.players.filter(p => p.rel && (p.rel.gl || p.rel.glEst)).map(p => [(p.rel.gl || p.rel.glEst).slice(0, 10), p.name]).sort(), tage = [...new Set(kommt.map(k => k[0]))].slice(-8), daneben = [];
+  for (const t of tage.slice(0, 3)) { const h = am(t).get('release-plan/index.html'), d = h.match(/<meta name="description" content="([^"]*)">/)[1], neu3 = h.slice(h.indexOf('id="pg-next"'), h.indexOf('id="pg-out"')); for (const [s, n] of kommt) if (s <= t && (d.includes(X.esc(n) + ': ') || neu3.includes(`>${X.esc(n)}<`))) daneben.push(`am ${t} steht ${n} (${s}) noch als „kommt“`); }
+  leer(`der Release-Plan nennt nur Karten, die noch kommen (geprüft für ${tage.slice(0, 3).join(', ')})`, daneben);
 }
 
 // ---------- Links und alte Adressen ----------
@@ -127,6 +143,9 @@ console.log('Links und alte Adressen');
   leer('jede Nummer aus dem Spiel führt auf ihre Seite (/players/5001)', ['player', 'memory', 'bond'].flatMap(k => ITEMS[k].filter(x => fest.get(`/${{ player: 'players', memory: 'memories', bond: 'bonds' }[k]}/${x.id}`) !== url(x)).map(x => `${k} ${x.id}`)));
   // Adressen bleiben: Was einmal in slugs.json auf main stand, darf nicht verschwinden oder anders heißen
   const stand = JSON.parse(rd('tools/seiten/slugs.json')); leer('keine vergebene Adresse hat sich geändert', Object.entries(stand).flatMap(([k, m]) => Object.entries(m).filter(([id, s]) => slugs[k][id] !== s).map(([id, s]) => `${k} ${id}: ${s} → ${slugs[k][id]}`)));
+  const nurJp = { kind: 'SP', s: '2099-01-01T12:00', c: [5001, 5903], name: { ja: '新しい祭り' } }, nm = X.bannerName ? X.bannerName(nurJp) : nurJp.name.ja, probe = require('./adressen.cjs')({ ...X, banners: [...X.banners, { kind: 'banner', id: '', name: '新しい祭り', runs: { gl: [], jp: [{ id: 9999, s: nurJp.s }] } }] }, slugs);
+  ok(/^SP banner with [\x20-\x7e]{8,}$/.test(nm) && /^[a-z0-9-]+$/.test(probe.slugs.banner.jp9999), `ein neues Banner in Japan ohne englischen Namen bekommt Namen und Adresse („${nm}“, ${probe.slugs.banner.jp9999})`);
+  const M = require('./bilder.cjs').merken, m1 = M && M({ a: '1', b: '1', c: '1' }, { a: '2', b: '2', d: '2' }, new Set(['a'])); ok(M && JSON.stringify(m1) === '{"a":"2","b":"1"}', 'Vorschaubilder: nur wirklich gemalte gelten als neu', JSON.stringify(m1));
   leer('gültige, eindeutige Adressen', Object.values(slugs).flatMap(m => { const v = Object.values(m); return v.filter((s, i) => !/^[a-z0-9]+(-[a-z0-9]+)*$/.test(s) || v.indexOf(s) !== i); }));
   const teilen = [...rd('tools/share/make.cjs').match(/const FEST = \{([\s\S]*?)\};/)[1].matchAll(/'([^']+)': '([^']+)'/g)].map(m => [m[1], m[2]]);
   leer(`die ${teilen.length} alten Teilen-Seiten (/wiki/players/ …) nennen Google die neue Seite und leiten weiter in den Hub`, teilen.filter(([a, z]) => { const h = rd(a + '/index.html'); return !out.has(z + '/index.html') || !h.includes(`<link rel="canonical" href="${SITE}/${z}/">`) || !h.includes(`url=/#${a}"`); }).map(x => x.join(' → ')));
@@ -139,7 +158,8 @@ console.log('Automatik');
   const eigen = new Set(['img/og/index.json', 'cc/data']);   // entsteht erst hier / Ordner, dessen Dateien einzeln dabei sind
   leer('jede Datei, aus der die Seiten entstehen, startet den Neubau (discord.yml)', [...gelesen].filter(f => !eigen.has(f) && !muster.some(re => re.test(f) || re.test(f + '/x'))));
   const bauen = yml.slice(yml.indexOf("cat > /tmp/bauen.sh"), yml.indexOf('bash /tmp/bauen.sh'));
-  ok(/node tools\/seiten\/build\.cjs\n[\s\S]*--bilder[\s\S]*node tools\/seiten\/bilder\.cjs\n\s*node tools\/seiten\/build\.cjs\n[\s\S]*git add \$\(node tools\/seiten\/build\.cjs --liste\)/.test(bauen), 'der Neubau malt fehlende Bilder und speichert alles, was entsteht');
+  ok(/node tools\/seiten\/build\.cjs\n[\s\S]*--bilder[\s\S]*node tools\/seiten\/bilder\.cjs[\s\S]*node tools\/seiten\/build\.cjs\n[\s\S]*seiten-test\.cjs[\s\S]*git add \$\(node tools\/seiten\/build\.cjs --liste\)/.test(bauen), 'der Neubau malt fehlende Bilder, prüft das Ergebnis und speichert alles, was entsteht');
+  ok(/if bash \/tmp\/seiten\.sh; then/.test(bauen) && /if: always\(\)[\s\S]{0,200}seiten-rot/.test(yml), 'ein Fehler in den festen Seiten hält Bot, Suche und Kalender nicht auf, wird aber gemeldet');
   const noch = [...out].filter(([f, s]) => !has(f) || rd(f) !== s).length; if (noch) console.log(`  Hinweis: ${noch} Dateien auf der Platte sind älter als die Daten: node tools/seiten/build.cjs (nach dem Merge macht es discord.yml)`);
 }
 console.log(rot ? `\n${rot} rot` : `\nalles ok (${((Date.now() - T0) / 1000).toFixed(1)} s)`); process.exitCode = rot ? 1 : 0;
