@@ -92,16 +92,17 @@ async function welt() {
     if (uid) await G.anmelden(uid); W.geraete.push(G); if (auf) await G.auf(); return G;
   };
   async function tab(G) {
-    const T = { G, M: G.prozesse ? new Map(G.M) : G.M, eigen: {}, lebt: true, sichtbar: true, starr: false, rahmen: {} }, shell = { T, hoert: [] }, on = {}, doc = {}, wach = [];
-    T.dokumente = () => [shell, ...Object.values(T.rahmen).map(r => r.contentDocument)];
+    const T = { G, M: G.prozesse ? new Map(G.M) : G.M, eigen: {}, lebt: true, sichtbar: true, starr: false, rahmen: {}, ohren: [] }, shell = { T, hoert: [] }, on = {}, doc = {}, wach = [];
+    T.dokumente = () => [shell, ...T.ohren, ...Object.values(T.rahmen).map(r => r.contentDocument)];
     const el = () => { const e = { style: {}, dataset: {}, isConnected: true, classList: { s: new Set(), add(x) { this.s.add(x); }, remove(x) { this.s.delete(x); }, toggle() {}, contains(x) { return this.s.has(x); } }, addEventListener() {}, setAttribute() {}, removeAttribute() {}, appendChild() {}, append() {}, remove() {}, focus() {},
       set innerHTML(h) { this.html = h; if (this.id === "acctToast") G.hinweise.push(h.replace(/<button[^]*$/, "").replace(/<[^>]+>/g, "").replace(/&quot;/g, '"')); }, get innerHTML() { return this.html || ""; }, querySelector: q => q === "[data-c]" ? null : el(),
       querySelectorAll(q) { if (q !== "[data-c]") return []; G.fragen.push(this.html); if (G.antwort === "später") return [{ dataset: { c: "dev" }, addEventListener: (_, f) => { G.klick = f; } }]; return G.antwort ? [{ dataset: { c: G.antwort }, addEventListener: (_, f) => queueMicrotask(f) }] : []; } }; return e; };
     const main = { querySelectorAll: () => Object.values(T.rahmen) }, schauen = []; let gleich = null;   // schauen: wer wissen will, wenn eine App dazukommt (MutationObserver)
-    const dokument = { get visibilityState() { return T.sichtbar ? "visible" : "hidden"; }, get hidden() { return !T.sichtbar; }, hasFocus: () => T.sichtbar, createElement: el, getElementById: id => id === "main" ? main : T.rahmen[id] || null, body: el(), addEventListener: (t, f) => (doc[t] ||= []).push(f),
+    const dokument = { get visibilityState() { return T.sichtbar ? "visible" : "hidden"; }, get hidden() { return !T.sichtbar; }, hasFocus: () => T.sichtbar, createElement: t => t === "iframe" ? ohr() : el(), getElementById: id => id === "main" ? main : T.rahmen[id] || null, body: el(), addEventListener: (t, f) => (doc[t] ||= []).push(f),
       head: { append: s => spaeter(() => { (/account/.test(s.src) ? KONTO : ANDROID).runInContext(T.w); s.onload(); }, 1, T) } };   // das holt hub/login.js nach
     const store = new Proxy({}, { ownKeys: () => [...T.M.keys()], getOwnPropertyDescriptor: (_, k) => T.M.has(k) ? { value: T.M.get(k), enumerable: true, configurable: true } : undefined,
       get: (_, p) => ({ getItem: k => T.M.get(k) ?? null, setItem: (k, v) => G.setze(k, v, shell), removeItem: k => G.setze(k, null, shell) })[p] });
+    const ohr = () => { const d = { T, hoert: [] }; T.ohren.push(d); return Object.assign(el(), { contentWindow: { localStorage: store, addEventListener: (t, f) => t === "storage" && d.hoert.push(f) } }); };   // ein leeres Fenster neben den Apps
     T.ende = new Promise(f => { T.aus = f; });   // Eine Sperre gilt für alle Tabs eines Browsers. Schließt der Tab, der sie hält, ist sie frei
     const nie = new Promise(() => {}), dauert = ms => ms ? new Promise(r => spaeter(r, ms)) : null;
     const bytes = t => new TextEncoder().encode(t || "").length;
@@ -499,6 +500,12 @@ const SZENEN = {
       ok(!rot.length, `zwei Fenster nebeneinander speichern zugleich: ${t}` + kurz(rot)); }
     { const W = await welt(), B = buch(), pc = await W.geraet("PC", { prozesse: true, schutz: true }), h = await W.geraet("Handy", { schutz: true }), t1 = pc.tab; await W.warte(5 * S); const t2 = await pc.auf(); await W.warte(5 * S); pc.netz = false; await auf.cc(t1, B, 0); await W.warte(S); await auf.konto(h.tab, true, "Main"); await auf.cc(h.tab, B, 1); await W.warte(10 * S);
       pc.netz = true; await Promise.all([t1, t2].map(t => t.melde("online"))); await W.warte(MIN); await ausklingen(W); gut(W, B, "das Netz ist wieder da, beide Tabs gleichen in derselben Sekunde ab"); }
+    // Die App im ersten Tab nennt das Spielkonto noch bei seiner früheren Kennung, die inzwischen das vom Handy trägt
+    for (const [t, zwei] of [["der andere Tab baut im selben Spielkonto", (T, B) => auf.cc(T, B, 1)], ["der andere wechselt das Spielkonto und baut dort", async (T, B) => { await auf.konto(T); await auf.cc(T, B, 1); }]]) { const rot = [];
+      for (let p = 0; p < 10; p++) { const W = await welt(), B = buch(), pc = await W.geraet("PC", { prozesse: true }), h = await W.geraet("Handy"), t1 = pc.tab; await W.warte(5 * S); pc.netz = false; await auf.konto(h.tab, true, "Main"); await auf.cc(h.tab, B, 0); await auf.konto(t1, true, "Zweit"); await auf.cc(t1, B, 0); await W.warte(10 * S); pc.netz = true; await W.warte(30 * S);
+        if (t1.geladen || !pc.lies(KONTEN).list.some(a => a.id === "a2x" && a.name === "Zweit")) rot.push("die Szene passt nicht mehr"); const t2 = await pc.auf(); await W.warte(5 * S);
+        const los = [() => auf.cc(t1, B, 2), () => zwei(t2, B)]; if (p % 2) los.reverse(); await los[0](); if (p > 1) await W.warte(p >> 1); await los[1](); await W.warte(MIN); await ausklingen(W); if (fehlt(W, B).length || verirrt(W, B).length || ungleich(W).length) rot.push((p >> 1) + " ms" + (p % 2 ? " umgekehrt" : "") + kurz(fehlt(W, B)) + kurz(verirrt(W, B))); }
+      ok(!rot.length, `ein Spielkonto mit neuer Kennung, die App hat noch die alte, und ${t}` + kurz(rot)); }
     // Danach steht wieder derselbe Text da wie vor dem ersten Wechsel, und die Meldung zum ersten kommt erst jetzt: Das war kein anderer Tab
     { const rot = []; for (const n of [6, 12]) { const W = await welt(), B = buch(), pc = await W.geraet("PC", { prozesse: true, schutz: true, traege: 3000 }), T = pc.tab; await W.warte(5 * S); await auf.cc(T, B, 0); await W.warte(MIN); await auf.konto(T, true, "Zweit"); await W.warte(n * S); await auf.konto(T); await ausklingen(W); if (fehlt(W, B).length || verirrt(W, B).length) rot.push(n + " s"); }
       ok(!rot.length, "ein sehr langsames Gerät, ein neues Spielkonto angelegt und gleich wieder zurück" + kurz(rot)); }

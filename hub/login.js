@@ -69,37 +69,57 @@
   const SUM = "hfh:acct:sum", apps = {}, lost = [], heard = new WeakSet(), sent = {}, keysOf = k => PAIR.includes(k) ? PAIR : [k]; let writing = null, following = false;
   const get = k => { try { return localStorage.getItem(k); } catch (e) { return null; } };
   const set = (k, v) => { try { v === null ? localStorage.removeItem(k) : localStorage.setItem(k, v); } catch (e) {} };
-  // Prüfsumme über beide Einträge des Simulators: Ein anderer Tab bekommt sie nacheinander und erkennt daran, ob er schon beide hat
-  const sum = (from = get) => { let h = 0; for (const k of PAIR) { const v = from(k) || ""; h = Math.imul(h, 31) + v.length | 0; for (let i = 0; i < v.length; i++) h = Math.imul(h, 31) + v.charCodeAt(i) | 0; } return String(h); };
-  const stamp = () => set(SUM, sum()), whole = () => { const t = get(SUM); return t === null || t === sum(); };
+  const view = keys => { const o = {}; for (const k of keys) o[k] = get(k); return o; };
+  // Prüfsumme über beide Einträge des Simulators: Ein anderer Tab bekommt sie nacheinander und erkennt daran, ob er schon beide hat. good = zuletzt beide
+  let good = null, memo = [];
+  const sum = (o = view(PAIR)) => {
+    const [p, a] = PAIR.map(k => o[k] || ""); if (memo[0] === p && memo[1] === a) return memo[2];
+    let h = 0; for (const v of [p, a]) { h = Math.imul(h, 31) + v.length | 0; for (let i = 0; i < v.length; i++) h = Math.imul(h, 31) + v.charCodeAt(i) | 0; }
+    memo = [p, a, String(h)]; return memo[2];
+  };
+  const stamp = () => { good = view(PAIR); set(SUM, sum(good)); }, whole = () => { const t = get(SUM); return t === null || t === sum(); };
   // Schreiben zwei Tabs im selben Augenblick, kennt keiner den Stand des anderen: Jeder hat meist seinen eigenen Prozess mit einer Abschrift des Speichers.
-  // Der Browser meldet aber zu jedem Schreiben, was dort vorher wirklich stand. was = unser Stand davor, own = danach, L = was er noch nicht gemeldet hat,
-  // put = was wir so überschrieben haben. Das kommt nach lost, sobald alles gemeldet ist. Hat danach schon wieder ein anderer geschrieben, merkt es dessen Tab
-  function announce(k, v, app) {   // ohne app schreibt der Hub selbst
-    const keys = keysOf(k), before = get(k), now = Date.now(); let z = sent[keys[0]]; if (before === v) return;
-    if (!z || now - z.t > 60000) { z = sent[keys[0]] = { keys, was: {}, own: {}, put: {}, L: [] }; for (const q of keys) z.was[q] = z.own[q] = get(q); }
-    z.L.push([k, v, before, app]); z.own[k] = v; z.t = now;
+  // Der Browser meldet aber jedes Schreiben der Reihe nach, mit dem, was dort vorher wirklich stand. L = was er noch nicht gemeldet hat, knew = unser Stand
+  // davor, own = danach, theirs = was ohne uns dort stünde. Haben wir etwas überschrieben, das wir nicht kannten (put), kommt es nach lost. raw: knew und own
+  // standen so im Speicher. half: Eine App hat geschrieben, als vom anderen Tab erst einer der beiden Einträge da war. Dann gilt, was sie kennt
+  function announce(k, v) {   // vor jedem Schreiben. → zurücknehmen, falls es nicht ging
+    const keys = keysOf(k), here = view(keys), now = Date.now(), e = [k, v, here[k]]; let z = sent[keys[0]]; if (here[k] === v) return () => {};
+    if (!z || now - z.t > 60000 && !z.put && !z.half) {
+      if (keys.length > 1 && whole()) good = here;
+      z = sent[keys[0]] = { keys, knew: keys.length > 1 && good || here, theirs: Object.assign({}, here), L: [], log: get(IDS) };
+    }
+    z.L.push(e); z.own = Object.assign({}, here, { [k]: v }); z.t = now; return () => { z.L = z.L.filter(x => x !== e); z.own = here; };
   }
-  // Ein Fenster hört nur, was andere schreiben: der Hub alles von den Apps, und eine von ihnen das vom Hub
-  function hear(e, app) {
-    const z = e.key && sent[keysOf(e.key)[0]], of = x => x[0] === e.key && !x[3] === !!app, own = x => of(x) && x[1] === e.newValue; if (!z) return;
-    let i = z.L.findIndex(x => own(x) && x[2] === e.oldValue); if (i < 0) i = z.L.findIndex(own); if (i < 0) return;   // hin und zurück gewechselt steht derselbe Text zweimal da
-    if (e.oldValue !== z.L[i][2]) z.put[e.key] = e.oldValue; z.L = z.L.filter((x, j) => j > i || !of(x));
-    if (!z.L.length) setTimeout(() => {
-      if (z.L.length || sent[z.keys[0]] !== z) return; delete sent[z.keys[0]]; if (!Object.keys(z.put).length || Object.keys(z.put).some(k => get(k) !== z.own[k])) return;
-      for (const k of z.keys) if (!(k in z.put)) { const v = get(k); z.put[k] = v === z.own[k] ? z.was[k] : v; }
-      lost.push({ me: apps.cc, keys: z.keys, knew: z.was, own: z.own, put: z.put }); if (self.mend) self.mend();
-    }, 100);
+  function hear(e) {
+    const z = e.key && sent[keysOf(e.key)[0]], own = x => x[0] === e.key && x[1] === e.newValue; if (!z) return;
+    let i = z.L.findIndex(x => own(x) && x[2] === e.oldValue); if (i < 0) i = z.L.findIndex(own);   // hin und zurück gewechselt steht derselbe Text zweimal da
+    if (i < 0) { z.theirs[e.key] = e.newValue; return; }   // das war ein anderer
+    if (e.oldValue !== z.L[i][2]) { z.theirs[e.key] = e.oldValue; z.put = Object.assign({}, z.theirs); }
+    z.L = z.L.filter((x, j) => j > i || x[0] !== e.key); if (!z.L.length) setTimeout(() => clash(z, 5), 100);
+  }
+  function clash(z, more) {
+    const { keys, half } = z; if (z.L.length || sent[keys[0]] !== z) return;
+    const put = z.put || half && z.theirs, own = half ? shows(half, z.half0) : z.own, now = view(keys), other = put && keys.some(k => now[k] !== own[k] && now[k] !== put[k]);   // other: Danach hat noch jemand geschrieben
+    if (other && keys.length > 1 && !whole() && more) return void setTimeout(() => clash(z, more - 1), 100);
+    delete sent[keys[0]]; if (!put || other && Date.now() - z.t > 60000) return;
+    lost.push({ keys, me: half || apps.cc, raw: !half, knew: half ? z.half0 : z.knew, own, put, now: other ? now : null, log: z.log }); if (self.mend) self.mend();
+  }
+  // Ist zu diesem Eintrag (ohne Angabe: zu irgendeinem) noch etwas offen?
+  const pending = k => (k ? [sent[keysOf(k)[0]]] : Object.values(sent)).some(z => z && (z.L.length || z.put || z.half) && (!k || Date.now() - z.t < 60000));
+  // Ein Fenster hört nie, was es selbst schreibt. Ein leeres daneben hört alles: von den Apps, vom Hub und aus den anderen Tabs
+  function ear() {
+    const f = document.createElement("iframe"), on = () => { try { const w = f.contentWindow, S = w.localStorage; if (!heard.has(S)) { heard.add(S); w.addEventListener("storage", hear); } } catch (e) {} };
+    f.style.display = "none"; f.addEventListener("load", on); document.body.append(f); on();
   }
   const alive = a => (document.getElementById("panel-" + a.id) || {}).contentWindow === a.w;
   function listen(app, w) {
     const S = w.Storage.prototype, { getItem } = S, re = KEYS[app], mine = (s, k) => s === w.localStorage && re.test(k);
     const knows = new Map(), start = new Map(), me = apps[app] = { id: app, w, knows, ids: {}, log: get(IDS) }, learn = (k, v) => { knows.set(k, v); start.delete(k); };
-    heard.add(S); w.addEventListener("storage", e => { if (Object.values(apps).find(alive) === me) hear(e, app); }); for (const k of Object.keys(localStorage)) if (re.test(k)) start.set(k, get(k));   // falls sie schon etwas gelesen hat, bevor hier jemand mithört
+    heard.add(S); for (const k of Object.keys(localStorage)) if (re.test(k)) start.set(k, get(k));   // falls sie schon etwas gelesen hat, bevor hier jemand mithört
     // Ein Wechsel des Spielkontos schreibt beide Einträge mehrmals in einem Zug. Zusammengeführt wird danach, von dem Stand vor dem ersten aus
     const before = k => {
-      const keys = PAIR.includes(k) ? PAIR : [k], old = writing && writing.find(z => z.me === me && z.keys[0] === keys[0]); if (old) return old;
-      const z = { me, keys, knew: {}, put: {}, sum: get(SUM) }; for (const q of keys) { z.put[q] = get(q); z.knew[q] = (knows.has(q) ? knows : start).get(q) ?? null; }
+      const keys = keysOf(k), old = writing && writing.find(z => z.me === me && z.keys[0] === keys[0]); if (old) return old;
+      const z = { me, keys, knew: {}, put: view(keys), sum: get(SUM), did: {} }; for (const q of keys) z.knew[q] = (knows.has(q) ? knows : start).get(q) ?? null;
       if (!writing) { writing = []; Promise.resolve().then(written); } writing.push(z); return z;
     };
     S.getItem = function (k) {
@@ -107,21 +127,30 @@
     };
     for (const name of ["setItem", "removeItem"]) { const f = S[name]; S[name] = function (k, v) {
       if (!mine(this, k)) return f.apply(this, arguments);
-      const z = before(k), text = name === "setItem" ? String(v) : null; announce(k, text, app); try { f.apply(this, arguments); learn(k, text); } catch (e) { z.full = true; throw e; }
+      const z = before(k), text = name === "setItem" ? String(v) : null, undo = announce(k, text); try { f.apply(this, arguments); learn(k, text); z.did[k] = 1; } catch (e) { undo(); z.full = true; throw e; }
     }; }
   }
+  function shows(me, was) { const o = {}; for (const k in was) o[k] = me.knows.has(k) ? me.knows.get(k) : was[k]; return o; }
   function written() {
-    const L = writing; writing = null;
+    const L = writing; writing = null; let both = false;
     for (const z of L) {
-      const { me, keys, knew, put } = z, own = z.own = {}, pair = keys.length > 1; for (const k of keys) own[k] = me.knows.has(k) ? me.knows.get(k) : knew[k];
-      if (z.full && pair) for (const k of keys.concat(keys)) { set(k, put[k]); me.knows.set(k, knew[k]); }   // Speicher voll: Passte nur einer der beiden hinein, stünde ein Spielkonto im anderen
-      else if (keys.some(k => put[k] !== knew[k])) {
-        const half = pair && z.sum !== null && z.sum !== sum(k => put[k]); if (!half) { lost.push(z); continue; }
-        setTimeout(() => { for (const k of keys) if (own[k] === knew[k]) put[k] = get(k); lost.push(z); if (self.mend) self.mend(); }, 100);   // vom anderen Tab ist erst einer der beiden da
+      const { me, keys, knew, put } = z, pair = keys.length > 1, s = sent[keys[0]], half = pair && (s && !!s.half || z.sum !== null && z.sum !== sum(put));
+      if (z.full && pair) for (const k of keys.concat(keys)) { announce(k, put[k]); set(k, put[k]); me.knows.set(k, knew[k]); }   // Speicher voll: Passte nur einer der beiden hinein, stünde ein Spielkonto im anderen
+      else if (half && s) {
+        const first = !s.half; if (first && keys.every(k => put[k] === knew[k])) { both = true; continue; }
+        if (first) { s.half = me; s.half0 = knew; s.saw = {}; } for (const k in z.did) if (!(k in s.saw)) s.saw[k] = put[k]; if (first) rest(s, 4);
       }
+      else if (keys.some(k => put[k] !== knew[k])) { lost.push({ keys, me, knew, own: shows(me, knew), put }); both = true; }
+      else both = both || pair;
     }
-    if (L.some(z => z.keys.length > 1)) stamp();
+    if (both) stamp();
     if (lost.length && self.mend) self.mend();
+  }
+  // Meist fehlte nur noch wenig: Passt der andere Eintrag gleich darauf zur Prüfsumme, ist klar, was dort stand. Sonst weiß es erst clash
+  function rest(s, ms) {
+    if (!s.half || sent[s.keys[0]] !== s) return; const put = {}; for (const k of s.keys) put[k] = k in s.saw ? s.saw[k] : get(k);
+    if (get(SUM) !== sum(put)) return void (ms < 100 && setTimeout(() => rest(s, ms * 2), ms));
+    lost.push({ keys: s.keys, me: s.half, knew: s.half0, own: shows(s.half, s.half0), put }); s.half = null; if (self.mend) self.mend();
   }
   // Mithören muss er, bevor die App ihren Stand liest: sobald ihr Rahmen da ist (dessen leeres Fenster behält sie), und nach jedem Neuladen wieder
   function join(f) {
@@ -133,7 +162,7 @@
     look(0); f.addEventListener("load", () => look(0));
   }
   function follow() {
-    if (following) return; following = true; addEventListener("storage", e => hear(e)); const main = document.getElementById("main"), open = main.querySelectorAll("iframe"); open.forEach(f => join(f));
+    if (following) return; following = true; ear(); const main = document.getElementById("main"), open = main.querySelectorAll("iframe"); open.forEach(f => join(f));
     new MutationObserver(L => { for (const m of L) m.addedNodes.forEach(f => join(f)); }).observe(main, { childList: true });
     if (open.length) window.HFHShell.reloadFrames();   // was sie bis jetzt gelesen haben, weiß hier niemand
   }
@@ -143,7 +172,7 @@
     ready: Promise.resolve(), me: null, user: null, get on() { return on; }, tile, card: () => on ? tile(T()[0], T()[3]) : "", close() {}, open: msg => go(a => a.open(msg)), sync: () => go(a => a.sync()),
     checkHash() { const h = location.hash; if (!/^#account/.test(h)) return false; go(a => a.checkHash(h)); return true; },
     android: { offer(c) { caps.push(c); start(); }, profileKey: () => null },
-    apps, alive, lost, mend: null, follow, stamp, whole, announce
+    apps, alive, lost, mend: null, follow, stamp, whole, announce, pending
   };
   // In einem anderen Tab hat sich jemand angemeldet: dann hier auch. Sonst speichern die Apps hier ihren alten Stand über den aus dem Konto.
   // Ein Mitschnitt, der noch wartet, gehört dann vielleicht jemand anderem. Bleibt es dasselbe Konto (jeder Abgleich speichert den Schlüssel neu), wartet er weiter

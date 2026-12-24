@@ -414,11 +414,14 @@
   function mend() {
     if (lost.length) load();
     for (let z; z = lost.shift();) {
-      const { keys, me, put, own } = z, main = keys[0], of = f => { const o = {}; for (const k of keys) o[k] = f(k); return o; }; if (still(main) || keys.every(k => own[k] === put[k])) continue;
-      const ids = main === PROFILES && me ? names(me) : {}, knew = renamed(z.knew, ids), mine = renamed(own, ids); let out = mine;
-      if (mine[main] === null) out = put;   // geändert schlägt gelöscht
-      else if (put[main] === null) { if (keys.every(k => mine[k] === knew[k])) out = put; }
-      else { const f = fuse(of(k => knew[k] === null ? null : digest(kindOf(k), value(knew[k]))), mine, put, true); out = f.out; if (f.other) keep(f.other); if (f.ids && me) rename(me, f.ids); }
+      const { keys, me, raw } = z, main = keys[0], pair = main === PROFILES, same = (a, b) => keys.every(k => a[k] === b[k]); if (still(main) || same(z.own, z.put)) continue;
+      const mine = pair && me ? names(me) : {}, ids = raw && pair ? names({ ids: {}, log: z.log }) : mine, to = o => renamed(o, ids, raw);
+      const join = (was, a, b, first) => {
+        if (a[main] === null || b[main] === null) { const [x, y] = a[main] === null ? [a, b] : [b, a]; return same(y, was) ? x : y; }   // geändert schlägt gelöscht
+        const base = {}; for (const k of keys) base[k] = was[k] === null ? null : digest(kindOf(k), value(was[k]));
+        const f = fuse(base, a, b, first); if (f.other) keep(f.other); if (f.ids) { if (raw) note(f.ids); else rename(me, f.ids); } return f.out;
+      };
+      const knew = to(z.knew), own = to(z.own); let out = join(knew, own, raw ? to(z.put) : z.put, true); if (z.now) out = join(own, out, to(z.now), false);
       if (write(out)) continue;
       for (const k of keys) { meta.miss[k] = 1; if (knew[k] === null) delete meta.h[k]; else meta.h[k] = mark(k, knew[k]); } saveMeta();   // passt nicht hinein: noch einmal aus dem Konto holen
     }
@@ -426,7 +429,7 @@
   // Alle Einträge oder keiner. Zuerst, was kürzer wird: Das macht Platz für den Rest
   function write(out) {
     const was = {}, more = k => (out[k] || "").length - (was[k] || "").length, keys = Object.keys(out).filter(k => (was[k] = ls.get(k)) !== out[k]).sort((p, q) => more(p) - more(q));
-    const done = keys.every(k => { announce(k, out[k]); return ls.set(k, out[k]); }); if (!done) for (const k of keys.reverse()) ls.set(k, was[k]); else if (PAIR.some(k => keys.includes(k))) stamp(); return done;
+    const done = keys.every(k => { const undo = announce(k, out[k]), ok = ls.set(k, out[k]); if (!ok) undo(); return ok; }); if (!done) for (const k of keys.reverse()) { announce(k, was[k]); ls.set(k, was[k]); } else if (PAIR.some(k => keys.includes(k))) stamp(); return done;
   }
   // Bekommt ein Spielkonto hier eine neue Kennung (ccPair), schreibt eine App, die ihren Stand davor gelesen hat, noch unter der alten. Unter IDS steht darum
   // für alle Tabs, was sich wann geändert hat: [[laufende Nummer, {alt: neu}], …]. me.ids = von der Kennung, die diese App kennt, zu der jetzigen.
@@ -434,15 +437,16 @@
   function note(to) { const L = past(ls.get(IDS)).slice(-19); L.push([Math.max(latest(L) + 1, Date.now()), to]); if (!ls.set(IDS, J(L)) && apps.cc) rename(apps.cc, to); }
   function rename(me, to) { for (const id of new Set(Object.keys(me.ids).concat(Object.keys(to)))) { const now = has(me.ids, id) ? me.ids[id] : id; me.ids[id] = has(to, now) ? to[now] : now; } }
   function names(me) { const t = ls.get(IDS), n = latest(past(me.log)); if (t !== me.log) for (const [i, to] of past(t)) if (i > n) rename(me, to); me.log = t; return me.ids; }
-  function renamed(o, ids) {
+  function renamed(o, ids, raw) {   // raw: vielleicht heißt es dort schon so
     const a = value(o[ACCOUNTS] === undefined ? null : o[ACCOUNTS]), id = q => has(ids, q) ? ids[q] : q; if (!Object.keys(ids).length || !isObj(a) || !Array.isArray(a.list)) return o;
+    if (raw && a.list.some(e => e && Object.keys(ids).some(q => ids[q] === e.id && !has(ids, e.id)))) return o;
     const data = {}; for (const q in a.data) data[id(q)] = a.data[q];
     return Object.assign({}, o, { [ACCOUNTS]: J(Object.assign({}, a, { cur: id(a.cur), list: a.list.map(e => e && has(ids, e.id) ? Object.assign({}, e, { id: ids[e.id] }) : e), data })) });
   }
   // Jeder Tab hat meist seinen eigenen Prozess. Was ein anderer in einem Zug schreibt, kommt hier einzeln an. Ob beide Einträge des Simulators zusammengehören,
   // zeigt ihre gemeinsame Prüfsumme (hub/login.js, stamp). Passt sie nach einer halben Sekunde immer noch nicht, hat sie jemand geschrieben, der sie nicht kennt.
-  const whole = lite.whole || (() => true), stamp = lite.stamp || (() => {}), announce = lite.announce || (() => {}), sleep = ms => new Promise(r => setTimeout(r, ms));
-  async function settled() { for (let i = 0; i < 10 && !whole(); i++) await sleep(50); if (!whole()) stamp(); }
+  const whole = lite.whole || (() => true), stamp = lite.stamp || (() => {}), announce = lite.announce || (() => () => {}), pending = lite.pending || (() => false), sleep = ms => new Promise(r => setTimeout(r, ms));
+  async function settled() { for (let i = 0; i < 10 && (!whole() || pending()); i++) await sleep(50); if (!whole()) stamp(); }
   // Ein Tab nach dem anderen: Arbeiten zwei dieselbe Antwort zugleich ein, schreibt am Ende jeder eine Hälfte. Die Sperre gilt nur für das, was gleich nach
   // turn() in einem Zug läuft, und kurz danach, bis es die anderen gehört haben. Hält der Browser den Tab dabei an, wartet niemand länger als zwei Sekunden
   const turn = () => Promise.race([sleep(2000), new Promise(go => { const f = async () => { await settled(); go(); await sleep(30); }; if (navigator.locks) navigator.locks.request("hfh:acct", f).catch(go); else f(); })]);
@@ -590,7 +594,7 @@
           if (!t.need && !t.again) { const there = new Set(all.items.map(z => z.k)); for (const k in meta.h) if (!there.has(k)) delete meta.h[k]; meta.old = false; }
         }
       } else {
-        const items = part(changes()); if (!items.length) break;
+        const items = part(changes().filter(i => !pending(i.k))); if (!items.length) break;
         let s; try { s = await send(items); } catch (e) { if (!joined() || !squeeze(e, items)) throw e; continue; }
         await turn(); if (!joined()) return; t = take(s.r, s.n, news, []); if (!s.r.ok) no++;
       }
@@ -627,7 +631,7 @@
   // Die Seite wird verlassen: letzte Änderungen schnell noch hochladen. Das Handy friert sie danach vielleicht ein, die Antwort kommt dann später.
   function leave() {
     if (!joined()) return;
-    const items = part(changes().filter(i => !PAIR.includes(i.k) || whole())); if (!items.length) return;   // das schickt der Tab, der es eben gespeichert hat
+    const items = part(changes().filter(i => !pending(i.k) && (!PAIR.includes(i.k) || whole()))); if (!items.length) return;   // das schickt der Tab, der es eben gespeichert hat
     if (waiting().length) return void queue(() => run(false, true));
     send(items, true).then(async ({ r, n }) => {
       await turn(); if (!joined()) return;
