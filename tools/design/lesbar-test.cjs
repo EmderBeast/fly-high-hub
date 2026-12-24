@@ -16,7 +16,7 @@ const TYPES = { ".html": "text/html; charset=utf-8", ".js": "text/javascript; ch
 const SEITEN = ["wiki/home", "wiki/player-5501", "wiki/events", "wiki/team-builder", "wiki/tier-list", "wiki/sim-accuracy", "cc/inventory", "cc/meta", "peak/inventory", "peak/meta", "me/for-you", "me/compare/5501-5902", "scan/account",
   // Hinter dem > steht, was vorher angetippt wird: Fenster, Auswahl, Match. Beim Match zählen nur die Bilder: Das Feld wird dort mit Absicht dunkel, solange man zielt
   "cc/meta > .bslot.p1", "cc/meta > #sbPick", "cc/meta > #sbBond", "peak/lineup > #sbPick", "peak/lineup > #sbPlay", "wiki/events > [data-evview=list]",
-  "cc/inventory > #ivTab-pot > #ivAdd", "cc/inventory > #ivTab-pot > #ivFbtn", "peak/inventory > #ivTab-pot > #ivFbtn"];
+  "cc/inventory > #ivTab-pot > #ivAdd", "cc/inventory > #ivTab-pot > #ivFbtn", "cc/inventory > #ivTab-pot > #ivFbtn > [data-ivfv=sets]", "peak/inventory > #ivTab-pot > #ivFbtn"];
 const NUR = (process.env.NUR || "").replace(/^#/, ""), KLEIN = 3.7, GROSS = 2.6;
 let bad = 0; const ok = (c, t, mehr = "") => { if (!c) bad++; console.log((c ? "ok  " : "FEHLER ") + t + (c || !mehr ? "" : "\n       " + mehr)); };
 const server = http.createServer((q, r) => {

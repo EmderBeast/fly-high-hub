@@ -150,6 +150,8 @@ html[data-hub] { scrollbar-color: #373754 transparent; }
 html[data-hub] ::selection { background: var(--accent-soft, rgba(99,212,226,.3)); }
 /* „Suchen …“ in leeren Feldern: ohne eigene Farbe nimmt der Browser ein Grau, das auf unseren Feldern kaum zu lesen ist */
 html[data-hub] ::placeholder { color: var(--h-dim); opacity: 1; }
+/* Links ohne eigene Farbe sind türkis statt im Lila des Browsers. In einer Ebene, damit jede andere Regel gewinnt */
+@layer h-links { html[data-hub] a[href] { color: var(--h-sel); } }
 
 /* ---------- Akzentfarbe (Einstellung) ---------- */
 html[data-hub-acc="orange"] { --accent: #f6a53a; --accent-soft: rgba(246,165,58,.16); --g-teal-hi: #f6a53a; --hub-acc: #f6a53a; }
@@ -178,7 +180,7 @@ html[data-hub-theme="light"][data-hub][data-hub-app="com"] .btn:not(.sm, .gh, .b
 html[data-hub-theme="light"]:not([data-hub-app="shell"]) :is(.sta-bk.ich:not(.leer) > .b, .sta-bk.ich:not(.leer, .raus) > .t, .sta-bk.ich.innen > em, .sta-bk > .ball, .sta-p, .sta-e) { filter: var(--h-echt); }
 html[data-hub-theme="light"]:not([data-hub-app="shell"]) .sta-hinten circle { fill: #af4a00; }
 /* Was das Spiel nachbildet, bleibt, wie es im Spiel ist: Feld, weiße Spiel-Fenster und die Spielerauswahl darunter */
-html[data-hub-theme="light"]:not([data-hub-app="shell"]) :is(.bfield, .gw, .psel, .iv-t, .iv-card, .iv-eff i, .iv-circ > i, .pslot, .hub-pinned .hp-go i) { filter: var(--h-echt); }
+html[data-hub-theme="light"]:not([data-hub-app="shell"]) :is(.bfield, .gw, .psel, .iv-t, .iv-card, .iv-set, .iv-eff i, .iv-circ > i, .pslot, .hub-pinned .hp-go i) { filter: var(--h-echt); }
 /* Was von sich aus bunt ist, bleibt bunt (24.12.2026): Noten und Marken mit dunkler Schrift, Kacheln und Bänder der Events, Namen auf Spieler- und Memory-Karten. Umgekehrt war die Schrift darauf kaum zu lesen */
 html[data-hub-theme="light"]:not([data-hub-app="shell"]) :is(.tier, .wk .st-t, .wk-live, .sc .tr, .tg .tr, .nm .jp, .gp-tag, .fx-chip, .hb .tl-lab, .hc2 .hc-name, .mcard2 .mc-name, .hb .spc, .wk .ev-mh, .wk .ev-colh, .wk .ev-tile, .wk .ev-band, .wk .ev-bx, .pcard, .mcard, .pcard3 .pc-name) { filter: var(--h-echt); }
 html[data-hub-theme="light"]:not([data-hub-app="shell"]) .wk :is(.ev-band, .ev-bx) { background-color: #13131b; }
@@ -188,7 +190,7 @@ html[data-hub-theme="light"]:not([data-hub-app="shell"]) .svs:is(.ctr, .bad) .sv
 /* Fenster aus <dialog> liegen über der Seite, ihre Umkehrung reicht nicht bis dorthin: Sie haben eine eigene */
 html[data-hub-theme="light"]:not([data-hub-app="shell"]) :is(dialog:modal, :popover-open) { filter: var(--h-echt); box-shadow: 0 20px 60px rgba(255,255,255,.4); }
 /* Und was in so einem Stück liegt, nicht noch einmal umkehren */
-html[data-hub-theme="light"]:not([data-hub-app="shell"]) :is(.bfield, .gw, .psel, .iv-t, .iv-card, .pslot, .pcard, .mcard, .sta-p, picture, .hb .spc, .wk .ev-tile, .wk .ev-band, .wk .ev-bx, .btn:is(.primary, .pri, .gold, .iv-eqbtn):not(.small, .sm, [data-ivpa]), .h-btn.main, .h-btn.go, [style*="background-image"], [style*="url("]) > * { --h-echt: none; }
+html[data-hub-theme="light"]:not([data-hub-app="shell"]) :is(.bfield, .gw, .psel, .iv-t, .iv-card, .iv-set, .pslot, .pcard, .mcard, .sta-p, picture, .hb .spc, .wk .ev-tile, .wk .ev-band, .wk .ev-bx, .btn:is(.primary, .pri, .gold, .iv-eqbtn):not(.small, .sm, [data-ivpa]), .h-btn.main, .h-btn.go, [style*="background-image"], [style*="url("]) > * { --h-echt: none; }
 
 /* ---------- Anpinnen (15.12.2026): 📌-Knöpfe am Inhalt und Liste „Angepinnt“ (die Hülle setzt beides in Wiki, Perfekte Potentials und Für dich ein) ---------- */
 html[data-hub] .hubpin { appearance:none; display:inline-grid; place-items:center; width:30px; height:30px; padding:0; border:1px solid rgba(255,255,255,.18); border-radius:50%;
