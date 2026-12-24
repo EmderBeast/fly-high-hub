@@ -8,7 +8,7 @@ const vm = require("vm");
 const konst = require("./cc.cjs").grab; // Objekt hinter "const NAME = " aus der CC-Seite
 
 
-module.exports = (dir, release = []) => {
+module.exports = (dir, release = [], { made = "" } = {}) => {
 const c = { console: { log() {}, warn() {}, error() {}, info() {} } }; c.window = c; c.globalThis = c; c.navigator = {}; vm.createContext(c);
 // Engine und PvP stehen als Skripte in peak/index.html, die Spieldaten in peak/data/ (seite.cjs setzt sie ein), die Meta-Dateien daneben
 {
@@ -49,27 +49,35 @@ function ranked(side, reg) {
   // Angriff = mittlere Siegquote gegen alle Verteidigungen des Pools, Verteidigung = Anteil aller Angriffe, den sie hält; doppelte Aufstellungen nur einmal
   const ok = (t) => t && !t.hist && (reg === "jp" || t.global);
   const ai = M.atk.map((t, i) => i).filter((i) => ok(M.atk[i])), dj = M.def.map((t, j) => j).filter((j) => ok(M.def[j]));
-  const cell = {}; for (const r of M.res || []) cell[r[0] + ":" + r[1]] = r[2];
+  const cell = {}, auto = {}; for (const r of M.res || []) cell[r[0] + ":" + r[1]] = r[2];
+  for (const r of M.resAuto || []) auto[r[0] + ":" + r[1]] = r[2]; // dieselben Teams, wenn Auto den Angreifer wählt
   const mean = (xs) => xs.reduce((x, y) => x + y, 0) / Math.max(1, xs.length);
   const def = dj.map((j) => [j, 1 - mean(ai.map((i) => cell[i + ":" + j] || 0))]).sort((x, y) => y[1] - x[1]);
   const top5 = def.slice(0, 5).map(([j]) => j);
   const list = side === "atk"
-    ? ai.map((i) => [i, mean(dj.map((j) => cell[i + ":" + j] || 0)), mean(top5.map((j) => cell[i + ":" + j] || 0))]).sort((x, y) => y[1] - x[1])
+    ? ai.map((i) => [i, mean(dj.map((j) => cell[i + ":" + j] || 0)), mean(top5.map((j) => cell[i + ":" + j] || 0)), dj.every((j) => auto[i + ":" + j] != null) ? mean(dj.map((j) => auto[i + ":" + j])) : null]).sort((x, y) => y[1] - x[1])
     : def;
   const seen = new Set(), T = M[side];
   return list.filter(([i]) => { const c = T[i], k = Object.values(c.end).slice().sort().join() + "|" + c.li + "|" + (c.subs || 0); if (seen.has(k)) return false; seen.add(k); return true; });
 }
-// Kurzliste = Aufstellung nach den Wechseln (t.names); bei Wechseln so beschriften, sonst wirkt sie wie die Startaufstellung
-const subbed = (t) => Object.keys(t.end || {}).some((p) => String(t.end[p]) !== String((t.start || {})[p]));
+// Kurzliste = Aufstellung nach den Wechseln (t.names); bei Wechseln so beschriften, sonst wirkt sie wie die Startaufstellung. Gefragt ist der Wechselplan, nicht start und end:
+// Eine Verteidigung trägt in start noch das Angriffsteam, aus dem sie gebaut wurde, und wechselt nie (bis 24.12.2026 stand hier bei fast allen „after the substitutions“)
+const subbed = (t) => !!((t.team && t.team.subs) || []).length;
 const TEAMS = {};
 for (const side of ["atk", "def"]) for (const reg of ["jp", "gl"]) {
-  ranked(side, reg).forEach(([i, w, all], k) => {
+  ranked(side, reg).forEach(([i, w, all, auto], k) => {
     const t = M[side][i]; if (reg === "gl" && !t.global) return;
     // ein Global-Team steht auch in der JP-Liste: beide Ränge nennen (sonst fehlt z. B. "JP defense team #1")
     const kind = side === "atk" ? "attack" : "defense", jp = reg === "gl" && TEAMS[sig(side, t)];
-    TEAMS[sig(side, t)] = { side, t, rank: k + 1, jpRank: jp ? jp.rank : reg === "jp" ? k + 1 : 0, win: { ...(jp && jp.win), [reg]: [w, all] }, label: `${reg === "gl" ? "Global" : "JP"} ${kind} team #${k + 1}${jp ? ` and JP ${kind} team #${jp.rank}` : ""} of the meta (${subbed(t) ? "on court after the substitutions: " : ""}${t.names.join(", ")}${t.liName ? ", libero " + t.liName : ""}; ${side === "atk" ? `${(w * 100).toFixed(0)} % average win rate against all meta defenses, ${(all * 100).toFixed(0)} % against the top 5 defenses` : `holds ${(w * 100).toFixed(0)} % of all meta attacks`})` };
+    TEAMS[sig(side, t)] = { side, t, rank: k + 1, jpRank: jp ? jp.rank : reg === "jp" ? k + 1 : 0, win: { ...(jp && jp.win), [reg]: [w, all] }, auto: { ...(jp && jp.auto), ...(auto != null && { [reg]: auto }) }, label: `${reg === "gl" ? "Global" : "JP"} ${kind} team #${k + 1}${jp ? ` and JP ${kind} team #${jp.rank}` : ""} of the meta (${subbed(t) ? "on court after the substitutions: " : ""}${t.names.join(", ")}${t.liName ? ", libero " + t.liName : ""}; ${side === "atk" ? `${(w * 100).toFixed(0)} % average win rate against all meta defenses, ${(all * 100).toFixed(0)} % against the top 5 defenses` : `holds ${(w * 100).toFixed(0)} % of all meta attacks`})` };
   });
 }
+// „Choose Spiker“: Manche Angriffsteams nehmen immer denselben Angreifer, und nur damit stimmt ihre Siegquote. Die Seite zeigt daneben den Wert auf Auto (24.12.2026)
+const spikerOf = (T) => {
+  const id = +(T.t.team && T.t.team.attackRest) || 0; if (T.side !== "atk" || !id) return "";
+  const l = Object.entries(T.auto).sort(([a]) => (a === "gl" ? -1 : 1)).map(([reg, v]) => [reg, Math.round(T.win[reg][0] * 100), Math.round(v * 100)]);
+  return `Choose Spiker: always pick ${nm(id)}, the win rate above counts on it.${l.length ? ` On Auto ${l.map(([reg, w, v], i) => `${v} %${i ? "" : " wins"} instead of ${w} %${l.length > 1 ? ` (${reg === "gl" ? "Global" : "Japan"})` : ""}`).join(", ")}${Math.max(...l.map(([, w, v]) => w - v)) < 5 ? ", that may be luck" : ""}.` : ""}`;
+};
 const tierOf = (v) => { const cut = TIER.cut; for (const k of ["S", "A", "B", "C", "D", "E"]) if (v >= cut[k]) return k; return "F"; };
 const slotTxt = (sl) => (!sl ? "?" : sl.kind === "li" ? "the libero spot" : sl.kind === "start" ? "starting position " + sl.s : sl.kind === "sub" ? "the substitute who comes in" : sl.kind);
 
@@ -194,6 +202,13 @@ const paText = (x) => { const p = H.paById(x.t); if (!p) throw new Error("Coach-
 const pasOf = (co) => (((co && co.pas) || []).filter(Boolean).length ? ` Coach PAs: ${co.pas.filter(Boolean).map(paText).join(" | ")}.` : "");
 const coachNm = (id) => ((RAW.coaches || []).find((x) => x.id === +id) || {}).name || "coach " + id;
 const memOf = (p) => (p && p.memory && p.memory.id ? memNm(p.memory.id) : null);
+// Global-Team mit einer Karte oder Memory, die es dort noch nicht gibt (global.cjs)
+const missing = require("./global.cjs")({ release, made });
+const notYet = (team) => {
+  const x = missing(team); if (!x) return "";
+  const never = x.never.map((r) => `${r.mem ? `the memory ${memNm(r.mem)} is not on Global so far, its card` : nm(r.id)} had no Global banner so far (≈ ${r.glEst}, estimate)`);
+  return [x.last ? `Newest ${x.last.mem ? "memory" : "card"} it needs: ${x.last.mem ? memNm(x.last.mem) : nm(x.last.id)}, on Global from ${x.last.gl}.` : "", never.length ? `Not playable on Global exactly like this: ${never.join("; ")}.` : ""].filter(Boolean).join(" ");
+};
 for (const [key, T] of Object.entries(TEAMS)) {
   const t = T.t, tm = t.team || {}, slots = tm.slots || {};
   const start = Object.entries(slots).map(([s, p]) => `pos ${s} ${nm(p.id)}${memOf(p) ? " (memory " + memOf(p) + ")" : ""}`).join("; ");
@@ -210,8 +225,10 @@ for (const [key, T] of Object.entries(TEAMS)) {
     text: [
       `Peak Challenge meta team of the Fly High Hub (meta ${M.date}): ${T.label}.`,
       `Lineup at kick-off: ${start}. Libero ${t.liName || (tm.libero ? nm(tm.libero.id) : "none")}${tm.libero && memOf(tm.libero) ? " (memory " + memOf(tm.libero) + ")" : ""}, libero plays for ${t.liberoFor || tm.liberoFor || "?"}.`,
+      spikerOf(T),
       subs ? `Substitutions: ${subs}.` : T.side === "def" ? "No sub plan (a defense does not sub, only libero and auto switch)." : "No substitutions.",
       `Coach: ${tm.coach && tm.coach.id ? coachNm(tm.coach.id) + (tm.coach.target ? ", bonus on " + (tm.coach.target === "random" ? "a random player" : nm(+tm.coach.target)) : "") : "?"}.${pasOf(tm.coach)}${tm.blockLead ? " Block leader " + nm(+tm.blockLead) + "." : ""}${(tm.opening || []).length ? " Opening spikes " + [...new Set(tm.opening.map((x) => nm(+x)))].join(", ") + "." : ""}`,
+      T.t.global ? notYet(tm) : "",
       bench.length ? `Bench players who never play: ${bench.join(" | ")}.` : "",
       li ? (li.s ? `Libero check: without its libero (N libero ${nm(3212)} instead) the team loses only ${Math.abs(li.dd).toFixed(2)} points per set and ${(Math.abs(li.dw) * 100).toFixed(1)} % win rate (${li.n} matches), so the libero hardly matters here and the page shows the N libero.` : `Libero check: the libero matters here (with an N libero instead the team loses ${Math.abs(li.dd).toFixed(2)} points per set and ${(Math.abs(li.dw) * 100).toFixed(1)} % win rate).`) : "",
       solo ? `Value of each player = what the team loses with the best N/R card instead of him (${fit.n} matches): ${solo}.` : "",

@@ -58,7 +58,7 @@ Genaue Aufstellung, Wechsel-Zeitpunkte, Potentials und Coach stehen im Simulator
   // "How is the CC score calculated?", "How can I raise my CC score?" und "Regeln im Club Contest" fanden vorher nur einzelne Regeln. Spielzeit, Abbruch, Wechsel
   // und Konter kommen aus den Einstellungen des Simulators, Anteile und Punkte aus den Bestteams: So veraltet hier nichts
   const rules = page.slice(page.indexOf("HFH.defaultCC = ")), set = (k) => { const m = rules.match(new RegExp(`\\n  ${k}: (\\[[\\d, ]+\\]|\\d+),`)); if (!m) throw new Error(`cc/index.html: ${k} fehlt in HFH.defaultCC`); return JSON.parse(m[1]); };
-  const gl = ["b_g_r", "b_g_p", "b_g_q", "b_g_b"].map((k) => BEST_WHY[k]), share = gl.map((t) => Math.max(...t.rows.map((r) => r.s || 0))), span = (l) => `${Math.round(Math.min(...l))} to ${Math.round(Math.max(...l))}`, [p4, p5, p6] = set("counterPct");
+  const gl = ["b_g_r", "b_g_p", "b_g_q", "b_g_b"].map((k) => BEST_WHY[k]), share = gl.map((t) => Math.max(...t.rows.map((r) => r.s || 0))), span = (l) => [...new Set([Math.min(...l), Math.max(...l)].map(Math.round))].join(" to "), [p4, p5, p6] = set("counterPct");
   // weak: Wörter, die für sich allein nicht nach dem Club Contest fragen ("how to level up fast", "exercising stages"). solo: Damit ist er gemeint, wenn sonst nichts
   // genannt ist ("how many subs are allowed", "damage formula")
   chunks.push({ kind: "cc", max: 4000, weak: "how it works rules rule explained explanation guide count counts counted counting improve improving higher more high highest boost maximum max level levels match end ends early strong allowed many attempts tries regeln regel ablauf erklärung erklärt zählt zählen gezählt verbessern mehr höher höchster stufe stufen erlaubt versuche funktioniert geht points point stage stages stufe stufen boost rewards reward belohnung belohnungen damage", solo: "substitutions subs sub swaps swap order reihenfolge wechsel allowed erlaubt damage formula formel calculate calculated calculation berechnet berechnung",
@@ -206,6 +206,6 @@ How often and what for: play as often as you like. Your best score of the day op
     Object.entries(worn).sort((a, b) => b[1].teams.size - a[1].teams.size)
       .map(([id, w]) => `- ${mem.get(+id).name.replace(/[^:]*$/, title)} (${mem.get(+id).pos}): in ${w.teams.size} von ${teamCount} Teams, auf ${[...w.by].join(", ")}`).join("\n");
   const jpRank = (id) => { const x = (per[id] || []).find((q) => q.reg === "jp"); return x ? `${x.x.t === "L" ? "Libero" : x.x.t}${x.x.t === "L" ? ` Platz ${x.rk}` : ""} (${D(x.x.v)})` : ""; };
-  return { version, teams, tier, chunks, best, why: BEST_WHY, lower, jpRank, tierData: T, since, dates: { tier: T.date, pot: P.date } };
+  return { version, teams, tier, chunks, best, why: BEST_WHY, potSets: grab(page, "HFH.POTSET_TXT"), lower, jpRank, tierData: T, since, dates: { tier: T.date, pot: P.date } };
 };
 module.exports.grab = grab;

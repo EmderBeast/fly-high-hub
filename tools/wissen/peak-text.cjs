@@ -7,7 +7,7 @@ const vm = require("vm");
 
 
 // dir = peak/ des Hubs, release = Erscheinungstage je Karte (wiki.cjs, aus dem Release-Plan)
-module.exports = (dir, release = []) => {
+module.exports = (dir, release = [], { made = "" } = {}) => {
 const rd = (f) => fs.readFileSync(path.join(dir, f), "utf8");
 
 const html = require("../peak-seite.cjs")(dir);
@@ -43,6 +43,8 @@ const pools = (e) => { if (e.g) return "Global+JP"; const r = REL.get(e.id) || {
 
 // Ergebnisse: res = [Angriff, Verteidigung, Siegquote, eigene Punkte, Gegnerpunkte]
 const R = new Map(M.res.map((r) => [r[0] + ":" + r[1], r]));
+// dieselben Paarungen, wenn Auto den Angreifer wählt: nur Angriffsteams, die immer denselben nehmen („Choose Spiker“, peak-meta-cal.js)
+const RA = new Map((M.resAuto || []).map((r) => [r[0] + ":" + r[1], r]));
 const pool = (t) => (t.global ? "g" : "jp");
 // Coach-IDs wie in den Spieldaten (HFH_RAW.coaches); bis 30.11.2026 stand hier eine falsche Zuordnung (3 hieß "Washijo", ist aber Nekomata)
 const COACH = { 1: "Ukai", 2: "Irihata", 3: "Nekomata", 4: "Oiwake", 5: "Washijo", 6: "Yamiji", 7: "Kurosu", 8: "Takeda" };
@@ -50,13 +52,24 @@ for (const c of (ctx.HFH_RAW && ctx.HFH_RAW.coaches) || []) COACH[c.id] = String
 
 // mit Seltenheit hinter jedem Namen: Ohne sie nannte der Bot eine SP-Karte schon mal SSR
 const rar = (id) => (cards.has(+id) ? ` (${cards.get(+id).rarity})` : "");
-function teamLine(t) {
-  const list = (names, ids) => names.map((n, i) => n + rar(Object.values(ids)[i])).join(", ");
-  const start = list(t.startNames || t.names, t.start || t.end), end = list(t.names, t.end);
-  const subs = start !== end ? ` → nach den Wechseln: ${end}` : "";
+// Aufstellung beim Anpfiff, dann nur, wer für wen kommt. Eine Verteidigung wechselt nie: Ihr start/startNames stammt noch vom Angriffsteam, aus dem sie gebaut wurde,
+// gespielt wird end (bis 24.12.2026 standen hier Wechsel, die es im Match nicht gibt)
+function teamLine(t, auto) {
+  const tm = t.team || {}, plan = tm.subs || [], from = plan.length ? [t.startNames || t.names, t.start || t.end] : [t.names, t.end];
+  const short = new Map([[t.startNames || [], t.start || {}], [t.names, t.end]].flatMap(([n, o]) => Object.values(o).map((id, i) => [+id, n[i]]))), who = (id) => (short.get(+id) || nm(+id)) + rar(id);
+  const subs = [...new Set(plan.map((x) => x.afterRally))].map((r) => `nach Rally ${r} ${plan.filter((x) => x.afterRally === r).map((x) => `${who(x.in)} für ${short.get(+x.out) || nm(+x.out)}`).join(", ")}`).join("; ");
   const coach = COACH[t.coach] || (t.coach ? `Coach ${t.coach}` : "");
-  return `Start: ${start}${subs} · Libero ${t.liName || nm(t.li)}${rar(t.li)}${t.liberoFor ? ` (für ${t.liberoFor})` : ""}${coach ? ` · Coach ${coach}` : ""}`;
+  return `Start: ${from[0].map((n, i) => n + rar(Object.values(from[1])[i])).join(", ")}${subs ? ` · Wechsel: ${subs}` : ""} · Libero ${t.liName || nm(t.li)}${rar(t.li)}${t.liberoFor ? ` (für ${t.liberoFor})` : ""}${coach ? ` · Coach ${coach}` : ""}${auto ? ` · Choose Spiker immer ${short.get(+tm.attackRest) || nm(+tm.attackRest)}, auf Auto nur ${pc(auto)}` : ""}`;
 }
+
+// Global-Team mit etwas, das es dort noch nicht gibt (global.cjs)
+const missing = require("./global.cjs")({ release, made });
+const notYet = (t) => {
+  const x = missing(t.team || {}); if (!x) return "";
+  const kurz = ({ id, mem }) => { if (mem) return `die Memory von ${nm(id)}`; for (const [n, o] of [[t.startNames || t.names, t.start || t.end], [t.names, t.end]]) { const i = Object.values(o).map(Number).indexOf(id); if (i >= 0) return n[i]; } return nm(id); };
+  const no = x.never.map((r) => `${kurz(r)} (noch nie auf einem Banner, etwa ab ${r.glEst})`);
+  return `${x.last ? ` · braucht ${kurz(x.last)}, in Global ab ${x.last.gl}` : ""}${no.length ? ` · in Global so noch nicht spielbar: ${no.join(", ")}` : ""}`;
+};
 
 let txt = `# Peak Challenge – Meta und Tierliste (live auf der Seite, Engine ${M.resEngine || "?"}, Tierliste vom ${T ? T.date : "?"})
 
@@ -82,6 +95,7 @@ for (const p of ["g", "jp"]) {
   for (const a of A0) {
     const all = D0.map((d) => R.get(a.i + ":" + d.i)).filter(Boolean), t5 = top5.map((d) => R.get(a.i + ":" + d.i)).filter(Boolean);
     a.w = avgOf(all, 2); a.w5 = avgOf(t5, 2); a.pf = avgOf(t5, 3); a.pa = avgOf(t5, 4);
+    const au = D0.map((d) => RA.get(a.i + ":" + d.i)).filter(Boolean), w = avgOf(au, 2); a.auto = a.t.team.attackRest && au.length === D0.length && a.w - w >= 0.05 ? w : 0;
   }
   A0.sort((a, b) => b.w - a.w);
   const A = uniq(A0), D = uniq(D0);
@@ -89,11 +103,11 @@ for (const p of ["g", "jp"]) {
   const label = p === "g" ? "Global" : "JP";
   txt += `\n## ${label}: beste Angriffsteams (Rang wie auf der Seite: Ø Siegquote gegen alle Meta-Verteidigungen; dazu Siegquote und Punkte pro Satz gegen die Top 5 Verteidigungen)\n`;
   A.slice(0, 6).forEach((a, k) => {
-    txt += `${k + 1}. ${pc(a.w)} Siege im Schnitt, gegen die Top 5 ${pc(a.w5)} (${n1(a.pf)}:${n1(a.pa)}) – ${teamLine(a.t)}\n`;
+    txt += `${k + 1}. ${pc(a.w)} Siege im Schnitt, gegen die Top 5 ${pc(a.w5)} (${n1(a.pf)}:${n1(a.pa)}) – ${teamLine(a.t, a.auto)}${p === "g" ? notYet(a.t) : ""}\n`;
   });
   txt += `\n## ${label}: beste Verteidigungen (Siegquote, die Angreifer gegen sie schaffen; niedriger = besser)\n`;
   D.slice(0, 6).forEach((d, k) => {
-    txt += `${k + 1}. Angreifer gewinnen ${pc(d.allowed)} – ${teamLine(d.t)}\n`;
+    txt += `${k + 1}. Angreifer gewinnen ${pc(d.allowed)} – ${teamLine(d.t)}${p === "g" ? notYet(d.t) : ""}\n`;
   });
 }
 
