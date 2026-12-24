@@ -46,10 +46,14 @@ const CHEERS = (() => {
   return ids.map((id) => names[id] || id);
 })();
 
+// Fassung eines Teams auf der Seite (b_g_p: {name: "...", v: 27, ...})
+const tabV = (key) => +(html.match(new RegExp(key + ": \\{name: \"[^\"]*\", v: (\\d+)")) || [])[1];
+
 function teamPost(reg, k) {
   const R = reg === "g" ? "G" : "JP", key = `b_${reg}_${k}`, B = grab(`BEST_B_${R}_${k.toUpperCase()}`), W = grab("BEST_WHY")[key];
   const region = reg === "g" ? "🌍 Global" : "🇯🇵 Japan", opp = OPP[k], score = Math.round(W.score);
-  const notes = (NOTES[key] && NOTES[key].rows) || {};
+  // Die Notizen je Spieler gelten nur für die Fassung des Teams, für die sie gemessen wurden (wie im „?“ der Seite)
+  const N0 = NOTES[key], notes = (N0 && (N0.v == null || N0.v === tabV(key)) && N0.rows) || {};
   const rowBy = {}; W.rows.forEach((r) => { if (r.id) rowBy[r.id] = r; });
   const starters = Object.entries(B.slots).sort((a, b) => a[0] - b[0]);
   const scorers = W.rows.filter((r) => r.s != null).sort((a, b) => b.s - a.s);
@@ -115,7 +119,9 @@ function teamPost(reg, k) {
       top.map((s) => `› ${skLabel(s)}: **${pct(s[2])}** without it. ${cut(s[3], 230)}`).join("\n") +
       (r.mv && r.mv <= -0.5 ? `\n› Memory ${memFix(r.mem)}: ${pct(r.mv)} without it.` : "") + (n ? `\n› ${cut(n[1], 300)}` : "");
   });
+  const team = ((W.intro || [])[1] || []).map((x) => `• ${x}`);
   const m4 = splitEmbeds("🧠 Why this team works", color, foot, [
+    ...(team.length ? ["**The team as a whole**", ...team, "", "**Player by player**"] : []),
     "Each number is what the team loses in the simulator when that one skill, resonance or memory is switched off (same seeds, 300 matches). Source in front: Skill, Resonance or Memory.", "", ...why]);
 
   // 5) Ersatz und Budget
