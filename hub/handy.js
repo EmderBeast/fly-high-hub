@@ -40,9 +40,9 @@
   const hier = () => location.hash.split("?")[0], seite = ort => ort.split("/").slice(0, 2).join("/"), schild = () => (history.state || {}).fenster;
   const soll = () => { const f = schild(); return f && f.ort === hier() ? f.k : 0; };   // so viele Fenster gehören zu diesem Eintrag
   const fremd = () => { try { const s = rahmen().history.state; return !!(s && (s.hfhWin || s.pkWin)); } catch (e) { return false; } };   // obenauf liegt der Schritt eines Fensters von CC oder Peak
-  // getippt: seit dem letzten „Zurück“ oder „Vor“ hat jemand die Seite berührt. Ohne das legt pruefe() keinen Schritt an: die Zurück-Taste von Chrome
-  // überspringt dann alle Einträge der Seite und führt aus dem Hub hinaus (chromium/docs/history_manipulation_intervention.md)
-  let getippt = false, lauf = 0, uhr = 0, ruhe = 0, wartet = false, mit = "";
+  // tipp: wann jemand die Seite zuletzt berührt hat, 0 = seit dem letzten „Zurück“ oder „Vor“ nicht. Ohne Berührung legt pruefe() keinen Schritt an: die
+  // Zurück-Taste von Chrome überspringt dann alle Einträge der Seite und führt aus dem Hub hinaus (chromium/docs/history_manipulation_intervention.md)
+  let tipp = 0, lauf = 0, uhr = 0, ruhe = 0, wartet = false, mit = "";
   const bald = () => { if (!uhr) uhr = setTimeout(() => { uhr = 0; pruefe(); }, 80); };
   const geh = n => { ruhe = Date.now() + 3000; wartet = true; history.go(n); };   // bis der Browser dort ist, sieht pruefe() noch den alten Eintrag
   const da = () => { ruhe = 0; wartet = false; bald(); };
@@ -50,8 +50,9 @@
     if (Date.now() < ruhe) return bald();
     if (wartet) { wartet = false; const s = Object.assign({}, history.state); delete s.fenster; history.replaceState(s, ""); }   // dorthin geht es nicht: nicht immer wieder versuchen
     const f = schild(), k = soll(), w = offene().length, vor = lauf > 0; lauf = 0;   // die Richtung gilt nur für die Prüfung direkt nach dem Schritt
-    if (w > k && getippt) try {
+    if (w > k && tipp) try {
       S.schritt(); history.replaceState(Object.assign({ fenster: { ort: hier(), k: k + 1, n: history.length, innen: fremd() } }, history.state), "");
+      if (w > k + 1) bald();   // noch ein Fenster ohne Schritt
     } catch (e) {}
     if (w >= k && w || !f || fremd() && !f.innen) return;
     const ende = S.lauf().vorn && history.length <= f.n;   // danach kommt nichts mehr
@@ -59,10 +60,10 @@
     else if (ende && history.length === f.n && seite(f.ort) === seite(hier())) { mit = location.hash; geh(-f.k); }   // im Fenster gewählt, dieselbe Seite: neue Adresse mitnehmen
   }
   addEventListener("popstate", () => {
-    lauf = S.lauf().richtung; if (lauf) getippt = false;
+    const selbst = wartet; lauf = S.lauf().richtung; if (lauf) tipp = 0;
     if (mit && lauf < 0) history.replaceState(history.state, "", mit);
     mit = "";
-    if (lauf < 0) offene().slice(soll()).reverse().forEach(zu);
+    if (lauf < 0 && !selbst) offene().slice(soll()).reverse().forEach(zu);   // selbst: geh() räumt nur auf, inzwischen kann schon das nächste Fenster offen sein
     da();
   });
   addEventListener("pageshow", da);
@@ -76,9 +77,11 @@
   });
   function hoere(win) {
     const d = win.document, eigen = EIGEN.test(win.location.pathname);
-    for (const t of ["pointerup", "keydown"]) d.addEventListener(t, e => { if (e.isTrusted && e.key !== "Escape") getippt = true; }, true);
+    for (const t of ["pointerup", "keydown", "click"]) d.addEventListener(t, e => { if (e.isTrusted && e.key !== "Escape") tipp = Date.now(); }, true);   // die Sprachausgabe schickt nur „click“
     for (const t of ["click", "keyup", "close"]) d.addEventListener(t, bald, true);   // close: <dialog>, das jemand mit Esc schließt
-    if (win !== window) for (const t of ["hashchange", "popstate"]) win.addEventListener(t, da);   // ein Schritt, der nur im Rahmen liegt, meldet sich nur dort
+    // Ein Schritt, der nur im Rahmen liegt, meldet sich nur dort. Liegt der letzte Tipp länger zurück, war es kein Link, sondern „Zurück“ oder „Vor“.
+    // Das Wiki schickt „hashchange“ auch selbst (nachgeladen), das ist kein Schritt
+    if (win !== window) for (const t of ["hashchange", "popstate"]) win.addEventListener(t, e => { if (!e.isTrusted) return bald(); if (Date.now() - tipp > 1000) tipp = 0; da(); });
     if (eigen) return;
     const M = new win.MutationObserver(bald);   // Fenster, die ohne Tippen auf- oder zugehen
     if (win === window) M.observe(d.body, { subtree: true, childList: true, attributes: true, attributeFilter: ["class", "open", "hidden", "style"] });

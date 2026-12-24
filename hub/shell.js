@@ -1369,9 +1369,10 @@
   // keine neue Adresse (src, location.replace): Chrome setzt ihn sonst beim Zurückgehen auf seine alte Seite und die Hülle zieht mit
   function reloadFrame(id) {
     clearInterval(hookT[id]); want[id] = sub[id] || null; ready[id] = false; if (cur === id && !curArea) loadEl.classList.add("on");
-    const w = frames[id].contentWindow;
-    try { if (w.location.href !== "about:blank") return w.location.reload(); w.stop(); } catch (e) {}   // noch nichts da: erst die hängende Anfrage beenden, sonst fragt Chrome kein zweites Mal
-    frames[id].src = keinNetz(id) ? frames[id].src : TABS[id];   // auch für die Fehlerseite des Browsers: dort wirkt reload() nicht
+    const f = frames[id], w = f.contentWindow; let adr = TABS[id];   // für die Fehlerseite des Browsers: dort wirkt reload() nicht
+    // Noch nichts da: erst die hängende Anfrage beenden, sonst fragt Chrome kein zweites Mal. Die Adresse bleibt (Peak: ?team=…)
+    try { if (w.location.href !== "about:blank") return w.location.reload(); w.stop(); adr = f.src; } catch (e) {}
+    f.src = adr;
   }
   function proOn() { return store("hfh:pro") === "1"; }
   function setPro(on) { store("hfh:pro", on ? "1" : "0"); for (const id in frames) syncPro(id); applyPrefs(); }
