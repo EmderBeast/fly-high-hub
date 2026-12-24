@@ -39,7 +39,7 @@ try{new MutationObserver(function(){var b=document.getElementById('x3nav');if(b)
 <!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1"><style>:root{color-scheme:light}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style><style id="botbox-extra">.ai-bdauto { flex: none; padding: 6px 10px; border-radius: 8px; background: var(--surface-2, rgba(255,255,255,.06)); font-weight: 700; white-space: nowrap; } .botbox h5.botsub { margin: 12px 0 2px; font-size: .95em; } .botbox .botwarn { margin: 6px 0 10px; padding: 8px 12px; border-radius: 8px; border: 1px solid rgba(245,180,0,.55); background: rgba(245,180,0,.12); font-size: .92em; line-height: 1.45; } .botbox .attn::before { content: "\26A0\FE0E"; color: #f5b400; font-size: 1.25em; font-weight: 700; margin-right: 6px; vertical-align: -1px; } .botbox ol.botsteps { padding-left: 22px; margin: 4px 0; } .botbox ol.botsteps li { margin: 3px 0; }</style></head><body>
 
 <script>/* cc-schlank: Sprachen. English and Deutsch are in the page; the file of a saved Français, Español or Português loads here, before the page script */
-(function () { var F = window.HFH_LANGFILES = {es: 'data/i18n_es.2e8a00f3ce.js', fr: 'data/i18n_fr.2d08c0a809.js', pt: 'i18n/pt.js?v=3'}, o, s;
+(function () { var F = window.HFH_LANGFILES = {es: 'data/i18n_es.881d99730c.js', fr: 'data/i18n_fr.b0f07ddb65.js', pt: 'i18n/pt.js?v=3'}, o, s;
   try { o = (localStorage.getItem('hfhcc:lang') || '').split('|'); s = localStorage.getItem('hfh:lang'); } catch (e) { return; }
   if (F[o[0]] && (!(s === 'de' || s === 'en') || o[1] === s)) document.write('<script src="' + F[o[0]] + '"><\/script>'); })();</script>
 <meta charset="utf-8">
@@ -2094,7 +2094,11 @@ HFH.COUNTERS = {receive: 'quick', quick: 'block', block: 'power', power: 'receiv
 //   roll with blockBack1 would have sent back about 3). ts41R4Every: his R4 comes with every DELAYED BLOCK against a Power Spike, not
 //   once per match (twice in one match; table CDType 2, CDValue 1; 0 of 4 against a Quick Ult), and its [Enrage] lasts 8 net crossings
 //   (table buff 1111 TimeValue 8, seen in every case). Aone (SSR) R4 has the same buff values in the table and follows noLossTouch.
-HFH.CALIB = 53;
+// CALIB 54 (24.12.2026, version 4.63.326, the user's yes 24.12.2026 for the first three): fuAsS3Tab (Futakuchi After-School S3 6.5 %
+//   instead of 6 %), sfMemSelf (the memories of Kuroo and Daichi School Flag count the equipper himself while he is on the court),
+//   jazzHinata (bond Jazz: the team bonus only with Hinata Jazz on the court); yaS3Keep now also in JP: fewer than 5 [Effort] stacks
+//   of Yamaguchi (Halloween) are counted after a rally but stay (9 of 9 captured rallies).
+HFH.CALIB = 54;
 HFH.RALLY_BREAK_OLD = 8.85; // the pause up to 4.63.317 (fast device, the PC of the old captures)
 HFH.calibCC = () => ({
   time: {touch: 1.24, skill: 0, ult: 0, rallyBreak: 10.6, breakSpread: 4, start: 5.5, oppBlock: true, lastDig: true},
@@ -2167,7 +2171,7 @@ HFH.defaultCC = () => ({
   counterPct: [15, 20, 25],   // counter bonus at 4/5/6 tags (Receive 5/6/7), game text 30.10.2026
   counterAll: true,           // the bonus applies to the action power of all own actions
   region: 'auto',             // game version of the values (4.63.245): 'auto' = JP when a player of the team is not in Global yet, 'jp', 'gl'; 'glf' (4.63.291) = Global tables for every card they hold, JP only for 5604/5605/5703/5704
-  yaS3Keep: null,             // 4.63.291: Yamaguchi (Halloween) S3 below 5 [Effort] stacks counts them without removing them (Global tables, 61023112); null = by region (Global yes, JP no)
+  yaS3Keep: true,             // Yamaguchi (Halloween) S3 below 5 [Effort] stacks counts them without removing them (61023112): Global since 4.63.291, JP since 4.63.326 (captures: 9 of 9 rallies); false: they go after every rally
   jpUS: false,                // with region 'gl': Ushijima and Shirabu (Blazing Beach) with their JP values (4.63.264)
   oppSpecialty: 'receive',    // opponent lineup specialty ('always' = assume we always counter)
   // mode (4.64, 13.11.2026): 'cc' Club Contest, 'st' Specialty Trial. The Specialty Trial of the week is named after the
@@ -2259,6 +2263,9 @@ HFH.defaultCC = () => ({
   opMemTable: true,           // OP memory 250001 (Receive on the first entry): 2 rallies as buff 250001111-15 (Time 3, 2); false: 3 as the text
   ennoMem: true,              // Ennoshita memory 210002: its effects as the table (DEF Technique +3.2..6.4 %, after his scoring Power Spike the back row +4..8 % Receive for 3 net crossings, buffs 210002111-25; seen in JP captures); false: only its base stats as before
   uaBondGl: true,             // bond 1104 (Shirabu + Ushijima UR) with the Global tables: the spike gets +10 % Awareness for 2 net crossings (buff 111041121 ModifyTarget 9); JP: Strength (10); false: Strength in both
+  fuAsS3Tab: true,            // Futakuchi (After-School) S3: his Power Attack rises by 6.5 % of the Block stat of each teammate with a block skill, as buff 51043132 (Args [3, 10000, 650, ..]; 1,228 of 1,228 values in the captures); false: 6 % as the text
+  sfMemSelf: true,            // memories 226001 (Kuroo School Flag) and 256002 (Daichi School Flag): the equipper counts himself while he is on the court, at most 6 / 7 stacks (marks 226001131 / 256002121; JP captures: 4 stacks with 4 Nekoma players incl. him, 5 with 5 Karasuno players incl. him); false: only his teammates, no cap
+  jazzHinata: true,           // bond 1228 Jazz: the bonus is given at each round start by Hinata (Jazz) alone while he is on the court, for each Jazz player on the court (mark 112281131, buff 112281121 only in his bond list; Global captures: there in 57 of 57 rallies with him on the court, gone in 113 of 113 without); false: only counted anew while all three are on the court, the last value stays
   bbBondTurns: true,          // bond 1241 Blazing Beach: ATK/DEF Technique after the awakening starts for 3 rallies counted from the current one (buff 112411121-25 Time 3, 3); false: 3 + 1
   fuSlotSwap: true,           // 4.63.285: Futakuchi (1506) S1/S2 as in the game data: the serve at S1's level, the block bonus at S2's level (skill lists 1506101-03 / 1506201-03 swapped against their texts); false: as the texts, up to 4.63.284
   kjS2Table: true,            // 4.63.297: Kageyama (Jazz) S2 per game version as in the tables (buff 59022111-13 ModifyTarget): JP +60/80/100 % on the serve itself (160/180/200 %), Global on his Receive for 2 net crossings and the serve at 100 %; false: everywhere like JP and the text, up to 4.63.296
@@ -2565,6 +2572,8 @@ HFH.migrateCC = cc => {
   if (v < 52) for (const k of ['glKagS3', 'glIzaS1', 'glAkaS3', 'glYamS3', 'glNoyaMem', 'glWinterBond', 'collOut']) cc[k] = true;
   // CALIB 53 (4.63.324): a forced block touch stays a touch, Tsukishima (Practice) R4 with every Ult block
   if (v < 53) { cc.noLossTouch = true; cc.ts41R4Every = true; }
+  // CALIB 54 (4.63.326): three proven counting rules and Yamaguchi's (Halloween) left-over [Effort] stacks in JP
+  if (v < 54) for (const k of ['fuAsS3Tab', 'sfMemSelf', 'jazzHinata', 'yaS3Keep']) cc[k] = true;
   cc.calib = HFH.CALIB;
   return cc;
 };
@@ -3970,7 +3979,7 @@ HFH.VERSION_CODE = {'Sakura': 'Sakura', 'After-School': 'AS', 'Blazing Beach': '
 HFH.GIVEN = ['KORAI', 'ATSUMU', 'OSAMU', 'KENMA', 'LEV', 'DAICHI', 'ASAHI'];
 HFH.shortName = function (n) {
   const m = n.match(/^([A-Z'\- ]+?)(?: \((.+)\))?$/);
-  if (!m) return n;
+  if (!m || /^(WS|MB|OP)$/.test(n)) return n;   // a position stays as it is ("Power Attack Boost: WS")
   const parts = m[1].trim().split(' ');
   const cap = s => s.split('-').map(w => w.charAt(0) + w.slice(1).toLowerCase()).join('-');
   const given = parts[0], fam = parts.length > 1 ? parts[parts.length - 1] : parts[0];
@@ -5319,6 +5328,11 @@ HFH.GLOBAL_LAST = 5303;
 // team search and the "Soon in Global" data were computed for: HFH.GLOBAL_LAST_DATA). Node (tools, team search) keeps that value,
 // so their results do not depend on the day they run.
 HFH.GLOBAL_LAST_DATA = HFH.GLOBAL_LAST;
+// 24.12.2026: a card without SP can be missing in Global as well. Takeru Nakashima (UR, 2301) never had a Global banner (wiki/lib/release.js: five in Japan, and Global's "Ultra Select Recruit"
+// has the other eleven UR), so he, his memory and the collection bond he shares with Hinata (Jazz) count as Japan only until the plan has a Global banner with him that has started.
+// The same for the two coaches Global's tables do not have (Norimune Kurosu 7, Ittetsu Takeda 8, as HFH_COACH_JP in the wiki); nothing moves them on, take them off by hand.
+HFH.GL_MISSING = {2301: 1};
+HFH.GL_MISSING_COACH = {7: 1, 8: 1};
 HFH.GL_RELEASE = {5205: '2026-12-09T06:00', 5206: '2026-12-23T06:00', 5303: '2026-12-23T06:00', 5304: '2027-01-06T06:00'};
 // start of the first Global banner of every SP character: from the wiki's release plan when there is one, else HFH.GL_RELEASE
 HFH.glReleaseDates = function (rel) {
@@ -5338,18 +5352,24 @@ HFH.globalLastAt = function (t, rel) {
   ORDER.forEach((id, i) => { const s = dates[id]; if (s && i > k && Date.parse(s.length <= 10 ? s + 'T06:00Z' : s + 'Z') <= t) k = i; });
   return ORDER[Math.max(0, k)];
 };
+// the cards of HFH.GL_MISSING that are still missing at the time t (ms)
+HFH.glMissingAt = function (t, rel) {
+  const out = Object.assign({}, HFH.GL_MISSING);
+  for (const b of (rel && rel.gl) || []) if (b.s && Date.parse(b.s + 'Z') <= t) for (const id of b.c || []) delete out[id];
+  return out;
+};
 if (typeof document !== 'undefined') {
   // ?gldate=2027-01-10 shows the page as on that day (to check the step ahead of time)
   let t = Date.now();
   try { const q = new URLSearchParams(location.search).get('gldate'); if (q && !isNaN(Date.parse(q))) t = Date.parse(q); } catch (e) {}
-  try { HFH.GLOBAL_LAST = HFH.globalLastAt(t, root.HFH_REL); } catch (e) {}
+  try { HFH.GLOBAL_LAST = HFH.globalLastAt(t, root.HFH_REL); HFH.GL_MISSING = HFH.glMissingAt(t, root.HFH_REL); } catch (e) {}
   HFH.GLOBAL_FROM_PLAN = !!(root.HFH_REL && root.HFH_REL.gl);
 }
 // order of the player bank on hfh-builder (all 163 cards, with 'Load Low Rarity Players' on), read on 30.10.2026
 HFH.BUILDER_ORDER = [5001,5003,5101,5102,5201,5202,5203,5301,5302,5401,5402,5501,5502,5503,5504,5601,5602,5603,5701,5702,5801,5802,5004,5005,5901,5902,5903,5103,5104,5204,5205,5206,5303,5304,5305,5306,6001,6002,5505,5506,5507,6101,6102,5604,5605,5703,5704,2301,1601,1301,1201,1704,2707,2711,2605,2606,2510,2513,1109,1110,1139,1101,1103,1104,1105,1111,1605,1608,1610,1603,1604,1614,1231,1204,1216,1305,1331,1303,1311,1507,1506,1527,1503,1705,1707,1711,1702,2201,2701,2710,2704,2715,2705,1140,1131,1102,1133,1134,1135,1141,1112,1106,1234,1202,1203,1206,1207,1212,1213,1246,1335,1333,1341,1304,1302,1306,1307,1309,1537,1536,1557,1501,1502,1533,1512,1612,1703,2203,2204,2702,3202,1142,1136,1107,1108,1312,1513,1508,1511,1712,2202,2207,2205,2211,2713,2714,1404,1401,1403,1405,1409,1410,1412,2001,2021,3101,3205,3206,3106,3105,3103,3104,3102,3201,3210,3203,3212];
 // 17.12.2026: characters with a banner date re-sorted by release (Global first by Global date, then JP-only by JP date), wiki/lib/relorder.js
 if (typeof window !== 'undefined' && window.hfhRelOrder) HFH.BUILDER_ORDER = window.hfhRelOrder(HFH.BUILDER_ORDER);
-HFH.isGlobal = function (id) { const i = HFH.SP_ORDER.indexOf(id); if (i < 0) return true; return i <= HFH.SP_ORDER.indexOf(HFH.GLOBAL_LAST); };
+HFH.isGlobal = function (id) { const i = HFH.SP_ORDER.indexOf(id); if (i < 0) return !(HFH.GL_MISSING && HFH.GL_MISSING[id]); return i <= HFH.SP_ORDER.indexOf(HFH.GLOBAL_LAST); };
 // 4.63.245 (26.11.2026): values per game version. The JP update of 26.11.2026 changed cards that Global already has; Global
 // (1.1.9) still has the old values. data/hfh_data.json carries the Global values of those cards, HFH.JP_VALUES the JP ones
 // (skill params per slot, training steps of +280 instead of +250). Cards Global does not have yet carry their JP values in the data.
@@ -5413,7 +5433,7 @@ HFH.regionData = function (D, team, cc) {
 (function (root) {
 'use strict';
 const HFH = root.HFH;
-HFH.VERSION = '4.63.325';
+HFH.VERSION = '4.63.326';
 // cc-schlank: the list itself (HFH.CHANGELOG = [...]) lives in data/changelog.*.js and loads with the page "What's new"
 // or when the window "New since your last visit" has something to show (HFH.lazy('CHANGELOG')); HFH.VERSION stays here.
 HFH.changelog = lang => (HFH.CHANGELOG || []).map(e => ({v: e.v, date: e.date, items: e[lang] || e.en}));
@@ -6231,7 +6251,9 @@ K[5104] = k => {
   k.on('turnStart', () => {
     if (!p.onCourt) return;
     // the whole Block stat of the block players, capped at 1000 each (4.53.1; up to 4.53 the white value)
-    const v = blockers(sim).filter(q => q.onCourt && q !== p).reduce((s, q) => s + Math.min(P('S3', 6), P('S3', 5) / 100 * q.stat('Block')), 0);
+    // rule fuAsS3Tab: 6.5 % as the table (buff 51043132), the text says P('S3', 5) = 6 %
+    const pct = sim.cc.fuAsS3Tab !== false ? 6.5 : P('S3', 5);
+    const v = blockers(sim).filter(q => q.onCourt && q !== p).reduce((s, q) => s + Math.min(P('S3', 6), pct / 100 * q.stat('Block')), 0);
     k.self('fuS3', 'Power', v, {mode: 'flat', dur: {turn: P('S3', 7)}, replace: true});
   });
   if (us) {
@@ -6777,8 +6799,9 @@ K[6102] = k => {
   k.on('skillStart', a => { if (!p.onCourt && a.isUlt) effort += P('S1', 2); });
   k.on('ult', () => {});
   k.on('turnEnd', () => {
-    // 4.63.291 rule yaS3Keep (Global tables): below 5 stacks 61023112 counts the stacks but (unlike JP) does not remove them
-    const keep = sim.cc.yaS3Keep != null ? sim.cc.yaS3Keep : !!(sim.D && sim.D.glTab);
+    // rule yaS3Keep (4.63.291 for Global, 4.63.326 also for JP): below 5 stacks 61023112 counts the stacks but does not remove them;
+    // JP captures: 9 of 9 rallies that ended with fewer than 5 stacks kept them, and the used-up counter grew all the same
+    const keep = sim.cc.yaS3Keep !== false;
     const n = Math.min(P('S3', 1), effort); if (!n) return; if (!(keep && n < P('S3', 1))) effort -= n; consumed += n;
     // 4.63.247: the total used up in the match counts (61023111 match counter), not only this round
     k.self('yaS3', 'Serve', P('S3', 3) * consumed, {mode: 'flat', max: 1, replace: true, stackless: true});
@@ -9759,7 +9782,10 @@ M[225601] = (k, P) => { k.self('m1', 'Awareness', P(0)); k.on('skillStart', a =>
 M[225702] = (k, P) => { k.self('m1', 'Block', P(0)); k.aura({stat: 'BlockQuick', val: P(2), who: () => true, when: () => k.p.onCourt && k.sim.court().filter(q => HFH.blockTypes(q)).length >= P(1)}); };
 M[225802] = (k, P) => { k.self('m1', 'Quick', P(0)); k.on('action', a => { if (a.crit && a.type === 'set') k.self('m2', 'AtkTech', P(1), {dur: {nc: P(2)}, stackless: true}); if (a.crit && a.type === 'receive') k.self('m3', 'AtkTech', P(3), {dur: {nc: P(4)}, stackless: true}); }); };
 M[225901] = (k, P) => { k.self('m1', 'Quick', P(0)); k.on('preAction', a => { if (me(k, a) && isSpike(a) && a.extra.ignoreBlock) a.critStr = (a.critStr || 0) + P(1); }); };
-M[226001] = (k, P) => { k.self('m1', 'Receive', P(0)); k.aura({stat: 'Block', val: () => P(2) * k.sim.court().filter(q => q !== k.p && q.school === k.p.school).length / P(1), who: q => q === k.p}); };
+// rule sfMemSelf (226001 and 256002): the equipper counts himself while he is on the court, capped at the stack limit of the
+// mark (226001131: 6, 256002121: 7). Off: only his teammates and no cap, as up to 4.63.325.
+const sameSchool = (k, cap) => { const on = k.sim.cc.sfMemSelf !== false, n = k.sim.court().filter(q => (on || q !== k.p) && q.school === k.p.school).length; return on ? Math.min(cap, n) : n; };
+M[226001] = (k, P) => { k.self('m1', 'Receive', P(0)); k.aura({stat: 'Block', val: () => P(2) * sameSchool(k, 6) / P(1), who: q => q === k.p}); };
 M[226101] = (k, P) => { k.self('m1', 'Block', k.sim.cc.tsMemTable ? [12, 15, 18, 21, 24][(k.p.memLv || 5) - 1] : P(0));   /* 4.63.300 rule tsMemTable: buff 226101111-15 */ k.on('action', a => { if (me(k, a) && isSpike(a) && k.sim.oppHasDebuff('front')) k.self('m2', 'Quick', P(1), {max: Math.round(P(2) / P(1))}); }); };
 M[226102] = (k, P) => { k.self('m1', 'Serve', P(0)); k.on('preAction', a => { if (me(k, a) && a.type === 'serve') (a.critBonus = a.critBonus || []).push({ref: 'Serve', pct: P(1)}); }); };
 // ---------------- S
@@ -9810,7 +9836,7 @@ M[255401] = (k, P) => { k.self('m1', 'Power', P(0)); k.aura({stat: 'AtkTech', va
 M[255503] = (k, P) => { k.self('m1', 'Strength', P(0)); k.self('m2', 'Awareness', P(1)); k.on('action', a => { if (me(k, a) && isSpike(a)) { k.self('m3', 'Awareness', -P(2), {max: P(4)}); k.self('m4', 'Strength', P(3), {max: P(4)}); } }); };
 M[255506] = (k, P) => { k.self('m1', 'Receive', P(0)); k.on('action', a => { if (me(k, a) && a.isUlt) k.self('m2', 'Power', P(1), {max: Math.round(P(2) / P(1))}); if (me(k, a) && isSpike(a) && !a.isUlt) k.sim.removeBuff(k.p, 'm2'); }); };
 M[255603] = (k, P) => { k.self('m1', 'Quick', P(0)); k.on('action', a => { if (a.type === 'set') k.self('m2', 'Strength', P(1), {max: P(2), add: me(k, a) ? 1 + P(3) : 1}); }); };
-M[256002] = (k, P) => { k.self('m1', 'Power', P(0)); k.aura({stat: 'Receive', val: () => P(2) * k.sim.court().filter(q => q !== k.p && q.school === k.p.school).length / P(1), who: q => q === k.p}); };
+M[256002] = (k, P) => { k.self('m1', 'Power', P(0)); k.aura({stat: 'Receive', val: () => P(2) * sameSchool(k, 7) / P(1), who: q => q === k.p}); };
 
 })(typeof window !== 'undefined' ? window : globalThis);
 
@@ -9938,11 +9964,24 @@ B[1225] = (sim, P) => { // Sakura (Yamamoto + Tanaka)
   sim.on('action', a => { if (sim.oppHasDebuff('any')) for (const id of [5004, 5005]) { const q = by(sim, id); if (q) sim.addBuff(q, 'bSak3', ['AtkTech', 'DefTech'], P(1), {max: P(2) / P(1)}); } });
 };
 B[1228] = (sim, P) => { // Jazz
-  sim.on('turnStart', () => {
-    const n = sim.court().filter(q => [5901, 5902, 5903].includes(q.id)).length;
+  const give = n => {
     for (const q of sim.players) sim.addBuff(q, 'bJazz', ['Quick', 'Set'], P(1) * n, {replace: true, stackless: true});
     // "Quick Attack-tagged players plus YU NISHINOYA (Jazz) gain an additional P(2) % Set stat" (per Jazz player, like the first part)
     for (const q of sim.players) if (q.specialty.includes('quick') || q.id === 5903) sim.addBuff(q, 'bJazz2', 'Set', P(2) * n, {replace: true, stackless: true});
+  };
+  const count = () => sim.court().filter(q => [5901, 5902, 5903].includes(q.id)).length;
+  // rule jazzHinata: the mark 112281131 lasts one rally and is set by every Jazz player on the court; the bonus for the team is
+  // only in Hinata's bond list (round start, on the court). So it follows Hinata: counted anew at every round start while he is
+  // on the court, also when Kageyama or Nishinoya is not, and gone in a round he starts off the court or behind the libero.
+  // Nishinoya's own list gives him the extra Set: he keeps it for the Jazz players on the court while he is on the court himself
+  // (captures: 10 % with two players in 111 of 111 rallies with Hinata behind the libero).
+  // With bonds that work from the bench (benchBonds) and with the rule off: as up to 4.63.325.
+  if (sim.cc.jazzHinata === false || sim.cc.benchBonds) { sim.on('turnStart', () => give(count())); return; }
+  const hi = by(sim, 5901), ny = by(sim, 5903);
+  sim.always.on('turnStart', () => {
+    if (hi && hi.onCourt) { give(count()); return; }
+    for (const q of sim.players) { sim.removeBuff(q, 'bJazz'); sim.removeBuff(q, 'bJazz2'); }
+    if (ny && ny.onCourt) sim.addBuff(ny, 'bJazz2', 'Set', P(2) * count(), {replace: true, stackless: true});
   });
 };
 B[1233] = (sim, P) => { const s = combo(sim, 5902, 5901, P(0), 'quick', {name: 'Freak Quick (Jazz)'}); if (s) { s.before = a => { a.forceCrit = true; a.extra.ignoreBlock = true; }; } };
@@ -10365,7 +10404,7 @@ HFH.POT_GUIDE = {date: '18.12.2026', ver: '4.63.308', tieN: 0, groups: {"Power":
 // off() if the note was closed or, with 'still' and 'soft' (it works without them too, the note goes away by itself), if a download failed
 // ('still': also if there is no answer for 20 seconds). HFH.need.close(own): the note over the page that was opened with this last argument is not
 // wanted any more, it goes away without again() and off(). HFH.lazy(key, low, true) starts a hanging download anew.
-HFH.lazy = (function () { const files = {POT_WHY: 'data/potguide_why.2bd3780fff.js', CHANGELOG: 'data/changelog.e4861d77a5.js', P3D: 'data/play3d.bee74717c6.js', SOON_X: 'data/soon_extra.0eddfca6a9.js', X_UI: 'data/ui.574381d3f7.js', X_CSS: 'data/style.f0513df5f3.css', X_PLAY: 'data/play.b0da8ebec0.js', X_WHY: 'data/why.a1e623277a.js', X_TIER: 'data/tierlisten.346029de55.js', X_GUIDE: 'data/guide.277c057663.js', X_FIT: 'data/fit.f1c3b50652.js', X_READ: 'data/potread.6d2740ffba.js', X_SOON: 'data/soon.801cbf92cc.js'}, jobs = {};
+HFH.lazy = (function () { const files = {POT_WHY: 'data/potguide_why.2bd3780fff.js', CHANGELOG: 'data/changelog.b36355068b.js', P3D: 'data/play3d.bee74717c6.js', SOON_X: 'data/soon_extra.0eddfca6a9.js', X_UI: 'data/ui.29a97250b4.js', X_CSS: 'data/style.f0513df5f3.css', X_PLAY: 'data/play.b0da8ebec0.js', X_WHY: 'data/why.7f6ce15541.js', X_TIER: 'data/tierlisten.9d59b64434.js', X_GUIDE: 'data/guide.277c057663.js', X_FIT: 'data/fit.f1c3b50652.js', X_READ: 'data/potread.6d2740ffba.js', X_SOON: 'data/soon.801cbf92cc.js'}, jobs = {};
   // the file is not there (404): for about a minute after an update the servers answer from the old and the new version in turn, so ask twice more.
   // Still not there: since this page was opened a newer one went online, with new file names (e.old: load the page again)
   const get = (k, o, more = 2) => fetch(files[k], o).then(r => { if (r.ok) return r.text(); const e = new Error('load ' + k); e.old = r.status === 404;
@@ -10974,7 +11013,15 @@ const D = {
   'Block „mindestens NORMAL“ bleibt eine Berührung': ['Block “at least NORMAL” stays a touch'],
   'Aone (SSR) R4 und Tsukishima (Practice) SR R4: Der Skill macht aus einem Block ins Leere einen berührten Ball, den das eigene Team annimmt. Mitgeschnittene Freundschaftsspiele mit Tsukishima (Practice) auf R4 (23.12.2026): 7 von 7 dieser Blocks blieben berührt, keiner ging zurück zum Gegner. Die Spieltabelle nennt für beide Karten dieselben Werte. Aus: Der erzwungene Ball wird wie jede Berührung weitergewürfelt und geht beim 1. Gegnerangriff in 43,5 % zurück zum Gegner (bis 4.63.323).': ['Aone (SSR) R4 and Tsukishima (Practice) SR R4: the skill turns a block that misses into a touched ball that your own team receives. Captured friend matches with Tsukishima (Practice) on R4 (23.12.2026): 7 of 7 of these blocks stayed a touch, none went back to the opponent. The game table gives the same values for both cards. Off: the forced ball is rolled on like any touch and goes back to the opponent in 43.5 % at the 1st opponent attack (up to 4.63.323).'],
   'Tsukishima (Practice) R4 bei jedem DELAYED BLOCK gegen Power': ['Tsukishima (Practice) R4 with every DELAYED BLOCK against Power'],
-  'Tsukishima (Practice, 1141) R4: Mitgeschnittene Freundschaftsspiele (23.12.2026): Der Effekt kam bei 7 von 7 Ults gegen einen Power-Angriff, in einem Match zweimal, und bei 0 von 4 gegen einen Quick-Angriff. Der Skilltext nennt 1-mal je Match, die Spieltabelle 1-mal je Ballwechsel. [Enrage] hielt jedes Mal 8 Netzüberquerungen. Aus: 1-mal je Match und 2 Netzüberquerungen (bis 4.63.323).': ['Tsukishima (Practice, 1141) R4: captured friend matches (23.12.2026): the effect came with 7 of 7 Ults against a Power Spike, twice in one match, and with 0 of 4 against a Quick Spike. The skill text says once per match, the game table once per rally. [Enrage] lasted 8 net crossings every time. Off: once per match and 2 net crossings (up to 4.63.323).'],
+  'Tsukishima (Practice, 1141) R4: Mitgeschnittene Freundschaftsspiele (23.12.2026): Der Effekt kam bei 7 von 7 Ults gegen einen Power-Angriff, in einem Match zweimal, und bei 0 von 4 gegen einen Quick-Angriff. Der Skilltext nennt 1-mal je Match, die Spieltabelle 1-mal je Satz. In den Mitschnitten kam der Effekt trotzdem zweimal im selben Satz. [Enrage] hielt jedes Mal 8 Netzüberquerungen. Aus: 1-mal je Match und 2 Netzüberquerungen (bis 4.63.323).': ['Tsukishima (Practice, 1141) R4: captured friend matches (23.12.2026): the effect came with 7 of 7 Ults against a Power Spike, twice in one match, and with 0 of 4 against a Quick Spike. The skill text says once per match, the game table once per set. In the captures the effect still came twice in the same set. [Enrage] lasted 8 net crossings every time. Off: once per match and 2 net crossings (up to 4.63.323).'],
+  'Futakuchi (After-School) S3 mit 6,5 % wie in der Spieltabelle': ['Futakuchi (After-School) S3 with 6.5 % as in the game table'],
+  'Futakuchi (After-School, 5104) S3: Zu Beginn jedes Ballwechsels steigt sein Power Attack um einen Teil des Block-Werts jedes Mitspielers auf dem Feld, der einen Block-Skill hat. Der Skilltext nennt 6 %, die Spieltabelle 6,5 %. In den Mitschnitten waren es in 1.228 von 1.228 Fällen 6,5 %. Aus: 6 % (bis 4.63.325).': ['Futakuchi (After-School, 5104) S3: at the start of every rally his Power Attack rises by a share of the Block stat of each teammate on the court who has a block skill. The skill text says 6 %, the game table 6.5 %. In the captures it was 6.5 % in 1,228 of 1,228 cases. Off: 6 % (up to 4.63.325).'],
+  'Memories Kuroo und Daichi (School Flag) zählen den Träger mit': ['Memories Kuroo and Daichi (School Flag) count the equipper himself'],
+  'Die Memories „Kuroo (School Flag)“ und „Daichi (School Flag)“ geben eine Stufe für jeden Spieler auf dem Feld, der von der Schule des Trägers ist. Der Träger zählt selbst mit, solange er auf dem Feld steht, höchstens 6 bzw. 7 Stufen. Beleg: Japan-Mitschnitte, 20 Fälle. Aus: Er zählt nicht mit (bis 4.63.325).': ['The memories “Kuroo (School Flag)” and “Daichi (School Flag)” give one stack for each player on the court from the equipper’s school. The equipper counts himself while he is on the court, at most 6 and 7 stacks. Evidence: JP captures, 20 cases. Off: he does not count (up to 4.63.325).'],
+  'Bond Jazz: Team-Bonus nur mit Hinata auf dem Feld': ['Bond Jazz: team bonus only with Hinata on the court'],
+  'Bond Jazz (1228): Den Bonus auf Quick Attack und Set gibt Hinata (Jazz) zu Beginn jedes Ballwechsels, aber nur, wenn er dann auf dem Feld steht. Gezählt werden die Jazz-Spieler auf dem Feld. Steht er hinter dem Libero, fehlt der Bonus, nur Nishinoya (Jazz) behält seinen zusätzlichen Set. Beleg: 170 Ballwechsel von 9 Teams. Aus: Der Bonus gilt in jedem Ballwechsel (bis 4.63.325).': ['Bond Jazz (1228): Hinata (Jazz) gives the bonus on Quick Attack and Set at the start of every rally, but only if he is on the court then. The Jazz players on the court are counted. While he is behind the libero the bonus is missing, only Nishinoya (Jazz) keeps his extra Set. Evidence: 170 rallies of 9 teams. Off: the bonus counts in every rally (up to 4.63.325).'],
+  'Yamaguchi (Halloween): weniger als 5 [Effort] bleiben liegen': ['Yamaguchi (Halloween): fewer than 5 [Effort] stay with him'],
+  'Yamaguchi (Halloween, 6102) S3: Am Ende eines Ballwechsels verbraucht er bis zu 5 [Effort] für seinen Aufschlag. Hat er weniger als 5, zählen sie, bleiben ihm aber für den nächsten Ballwechsel. In Global steht das so in der Spieltabelle, in Japan zeigen es die Mitschnitte mit ihm auf der Bank (9 von 9 Ballwechseln). Aus: Sie sind danach weg (in Japan bis 4.63.325).': ['Yamaguchi (Halloween, 6102) S3: at the end of a rally he uses up to 5 [Effort] for his serve. If he has fewer than 5, they count but stay with him for the next rally. In Global the game table says so, in Japan the captures with him on the bench show it (9 of 9 rallies). Off: they are gone afterwards (in Japan up to 4.63.325).'],
   'Futakuchi R2: Serve-Bonus nur mit seinem Sprungaufschlag-Skill': ['Futakuchi R2: Serve bonus only with his Jump Serve skill'],
   'Futakuchi (1506) R2: Die +10 % Serve sind kein dauerhafter Bonus. Sie kommen mit dem Aufschlag aus seinem Sprungaufschlag-Skill und halten 2 Netzüberquerungen, ohne zu stapeln (Spieltabelle und 4 geprüfte Global-Matches). Aus: dauerhaft (bis 4.63.314).': ['Futakuchi (1506) R2: the +10 % Serve is no lasting bonus. It comes with the serve of his Jump Serve skill and lasts 2 net crossings without stacking (game table and 4 checked Global matches). Off: lasting (up to 4.63.314).'],
   'Zeit zwischen zwei Ballwechseln, die nicht an den Ballkontakten hängt (Pause nach dem Punkt, Aufstellen, Aufschlag). Seit 4.63.318 sind es 10,6 Sekunden: In den Uploads anderer Spieler läuft ein Ballwechsel 1 bis 4 Sekunden langsamer als auf dem PC der alten Mitschnitte (16 Matches, 10,8 Ballwechsel je Match). Der Simulator spielt damit etwa 11,0 statt 11,7 Ballwechsel und zeigt bei den besten Teams 6 bis 8 % weniger Punkte. Läuft dein Spiel schnell (11 bis 12 Ballwechsel je Match), stell 8,85 ein, den Wert bis 4.63.317.': ['Time between two rallies that does not depend on the ball contacts (pause after the point, lining up, serve). Since 4.63.318 it is 10.6 seconds: in the uploads of other players a rally runs 1 to 4 seconds slower than on the PC of the old captures (16 matches, 10.8 rallies per match). The simulator now plays about 11.0 instead of 11.7 rallies and shows 6 to 8 % fewer points for the best teams. If your game runs fast (11 to 12 rallies per match), set 8.85, the value up to 4.63.317.'],
@@ -12383,6 +12430,7 @@ const verCC = cc => { cc.region = SOONV ? 'glf' : VER.v; cc.jpUS = !SOONV && VER
 const ch = id => (VD || (VD = HFH.regionData(D, null, verCC({})))).charById[id];
 const vChars = () => (ch(0), VD.characters);   // all cards with the version's values
 const inVer = id => VER.v === 'jp' || HFH.isGlobal(id);
+//~X_UI.2
 // a memory only fits a player of the same position (WS memory on a WS player and so on)
 const memFits = (pl, m) => !!(pl && m && ch(pl.id) && m.pos === ch(pl.id).pos);
 function fixMems(T) { let n = 0; if (!T) return 0; [...Object.values(T.slots || {}), T.libero, ...(T.bench || [])].forEach(pl => { if (pl && pl.memory && !memFits(pl, D.memById[pl.memory.id])) { pl.memory = null; n++; } }); return n; }
@@ -12391,7 +12439,7 @@ function fixMems(T) { let n = 0; if (!T) return 0; [...Object.values(T.slots || 
 // nothing of his and enters their own (saved in their browser, never mixed with anyone's). A password in a page is no real
 // protection: it only keeps other people from starting with his pieces by mistake and getting wrong results.
 const isOwner = () => store.get('owner', false) === true;
-//~X_UI.2
+//~X_UI.3
 
 // ---------------------------------------------------------------- potentials presets
 const POT = {
@@ -12516,7 +12564,7 @@ function memUnique(T, base) {
 }
 function memCopies(id) { try { const n = +((aiOwn().memN || {})[id]) || 0; return n > 0 ? n : 1; } catch (e) { return 1; } }
 const aiFix = (U, base) => { migrateTeam(U); fixMems(U); memUnique(U, base); };
-//~X_UI.3
+//~X_UI.4
 
 // ---------------------------------------------------------------- team presets
 const PL = (id, mem, pot, extra) => Object.assign({id, lv: 80, R: 4, skill: {S1: 3, S2: 3, S3: 3, S4: 5}, memory: mem ? {id: mem, lv: 5} : null, pot: pot ? JSON.parse(JSON.stringify(POT[pot].pot)) : null}, extra || {});
@@ -12548,12 +12596,12 @@ const BEST_B_G_B = {"slots":{"1":{"id":5601,"lv":80,"skill":{"S1":3,"S2":3,"S3":
 // 05.12.2026: who plays in the best Japan teams ("Bald in Global", Die Nächsten): every character of the tab, also subs and bench
 HFH.BEST_JP_IDS = (() => { const ids = t => [...new Set([...Object.values(t.slots || {}), t.libero, ...(t.bench || [])].filter(p => p && p.id).map(p => +p.id).concat((t.subs || []).filter(x => x && x.in).map(x => +x.in)))];
   return {receive: ids(BEST_B_JP_R), power: ids(BEST_B_JP_P), quick: ids(BEST_B_JP_Q), block: ids(BEST_B_JP_B)}; })();
-//~X_UI.4
+//~X_UI.5
 HFH.BEST_COACH = {g: {receive: BEST_B_G_R.coach, power: BEST_B_G_P.coach, quick: BEST_B_G_Q.coach, block: BEST_B_G_B.coach}, jp: {receive: BEST_B_JP_R.coach, power: BEST_B_JP_P.coach, quick: BEST_B_JP_Q.coach, block: BEST_B_JP_B.coach}};
 const FIXED = {jp4: {name: 'Bestes JP-Team', v: 9, opp: 'receive', team: () => clone(JP4_TEAM)}, b_jp_r: {name: "JP · Receive", v: 20, opp: 'receive', team: () => clone(BEST_B_JP_R)}, b_jp_p: {name: "JP · Power", v: 28, opp: 'power', team: () => clone(BEST_B_JP_P)}, b_jp_q: {name: "JP · Quick", v: 24, opp: 'quick', team: () => clone(BEST_B_JP_Q)}, b_jp_b: {name: "JP · Block", v: 28, opp: 'block', team: () => clone(BEST_B_JP_B)}, b_g_r: {name: "Global · Receive", v: 23, opp: 'receive', team: () => clone(BEST_B_G_R)}, b_g_p: {name: "Global · Power", v: 27, opp: 'power', team: () => clone(BEST_B_G_P)}, b_g_q: {name: "Global · Quick", v: 23, opp: 'quick', team: () => clone(BEST_B_G_Q)}, b_g_b: {name: "Global · Block", v: 26, opp: 'block', team: () => clone(BEST_B_G_B)}};
 // the profile "Beste Teams" (07.11.2026): only fixed tabs, the v7 teams for JP and Global against every opponent specialty
 const BEST_KEYS = ["b_jp_r", "b_jp_p", "b_jp_q", "b_jp_b", "b_g_r", "b_g_p", "b_g_q", "b_g_b"];
-//~X_UI.5
+//~X_UI.6
 // 4.63.256: 'avg' is the default (the user: "bei den potentials in den best teams average good das standart ist"). 4.63.253 (the user: "bei Best Teams die Potentials switchen kann zu den Average Potentials"): the potentials of the fixed teams,
 // 'perfect' (as searched) or 'avg' (the potential guide's average-good substats, src/bestavg.js). With 'avg' a tab shows the team of
 // its group that is best with them against its specialty (HFH.BEST_AVG.tabs[k].pick, only while the entry is for this tab version).
@@ -12905,7 +12953,7 @@ const toast = (msg, sub, raw) => {
   toastLive.textContent = ''; setTimeout(() => { toastLive.textContent = t.innerText; }, 60);
   setTimeout(() => { t.remove(); lift(); }, Math.min(7000, Math.max(sub ? 2600 : 1800, (String(msg).length + String(sub || '').length) * 45)));
 };
-//~X_UI.6
+//~X_UI.7
 const setSel = v => { const s = S.sel; if (s.kind === 'roster') { if (v) S.roster[s.idx] = v; else delete S.roster[s.idx]; return; } if (s.kind === 'slot') S.team.slots[s.idx] = v; else if (s.kind === 'libero') S.team.libero = v; else S.team.bench[s.idx] = v; };
 const allMembers = () => [...Object.values(S.team.slots), S.team.libero, ...S.team.bench].filter(Boolean);
 
@@ -12918,7 +12966,7 @@ function simTeam() { return simTeamOf(S.team); }
 // the libero who comes on: none when "Libero für" is set to off (he stays in the lineup and counts for the team rating,
 // the specialty and the school bonus, but is never subbed in and his bonds do not work)
 const liberoOn = T => T && T.liberoFor !== 'off' ? T.libero || null : null;
-//~X_UI.7
+//~X_UI.8
 // the point maker's modes besides "our 1st, 2nd or 3rd point" (4.63.306): 'first' = his first spike point once he is on the
 // court, 'court' = every point while he is on the court (engine: finisherNow)
 const FIN_MODES = ['first', 'court'];
@@ -12949,7 +12997,7 @@ function bondStarsFor(T) {
   for (const [id, v] of Object.entries(S.bstar || {})) { const b = D.bondById[id]; if (b && +v && b.chars.some(c => ids.has(c))) o[id] = +v; }
   return o;
 }
-//~X_UI.8
+//~X_UI.9
 const bondMates = b => (b.chars || []).map(id => ch(id)).filter(Boolean).map(c => HFH.shortName(c.name)).join(' · ');
 // the stars of one bond: buttons 1 to 5 with its level lit; the same in the lineup, the player window and the Team Coach
 const bstarCtl = b => { const lv = bondLv(b.id); return `<span class="bst" role="group" aria-label="${esc(b.name)}: Sterne">${[1, 2, 3, 4, 5].map(i => `<button type="button" data-bst="${b.id}" data-bsv="${i}" class="${lv === i ? 'on' : ''}" aria-pressed="${lv === i}">${i}</button>`).join('')}</span>`; };
@@ -13024,15 +13072,15 @@ function liberoTaken(idx) { // true: the libero does not come in for the player 
 // court slots in the team-builder look: hexagonal frames, "+" when empty, number bubbles below
 const SCHOOL_COL = {'Karasuno': '#f07f1f', 'Aoba Johsai': '#4fc6b6', 'Nekoma': '#d8304a', 'Date Kogyo': '#39a85a', 'Shiratorizawa': '#8a52c8', 'Fukurodani': '#71879b', 'Johzenji': '#d9b42e', 'Inarizaki': '#b8365e', 'Kamomedai': '#3a74d8', 'Itachiyama': '#2f9c8f', 'Tokonami': '#4a6fb0', 'Ogiminami': '#d06a2a', 'Yukigaoka': '#8aa0b8', 'Kitagawa Daiichi': '#4ca0d8', 'Wakutani Minami': '#5a9a5a'};
 const initials = n => { const b = baseName(n).split(/\s+/); return ((b[0] || '?')[0] + (b[1] ? b[1][0] : '')).toUpperCase(); };
-//~X_UI.9
+//~X_UI.10
 const HEX = '<svg class="hx" viewBox="0 0 100 140" preserveAspectRatio="none" aria-hidden="true"><polygon points="50,1.5 98.5,14 98.5,126 50,138.5 1.5,126 1.5,14" vector-effect="non-scaling-stroke"/></svg>';
 const PLUS = '<svg class="plus" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>';
-//~X_UI.10
+//~X_UI.11
 function memScreen(on) {
   S.memPick = !!on; renderModal();
   const f = on ? $('#pmodal .mem-q') : $('#pmem'); if (f) f.focus({preventScroll: !on});
 }
-//~X_UI.11
+//~X_UI.12
 const SPOT2 = {1: [33, 25], 6: [50.5, 25], 5: [68, 25], li: [22.5, 66], 2: [40, 66], 3: [57.5, 66], 4: [75, 66]};
 function slotHtml(p, kind, idx, label) {
   const key = kind === 'libero' ? 'li' : idx, [x, y] = SPOT2[key];
@@ -13118,7 +13166,7 @@ const GUEST_T = {undo: ['Rückgängig', 'Undo', 'Annuler', 'Deshacer'], info: ['
   from: ['Beim Absender: Ø {1} gegen {2}, {3} Cheers im Einsatz.', 'At the sender: avg. {1} vs {2}, {3} cheers deployed.', 'Chez l’expéditeur : Ø {1} contre {2}, {3} Cheers déployés.', 'Con el remitente: Ø {1} contra {2}, {3} Cheers desplegados.'],
   chg: ['Geändert, die Zahlen im „?“ gelten für das Original.', 'Changed, the numbers in the “?” are for the original.', 'Modifiée, les chiffres du « ? » valent pour l’original.', 'Cambiado, los números del «?» son del original.'], orig: ['Original laden', 'Load original', 'Charger l’original', 'Cargar el original'],
   full: ['Du hast schon {0} Teams', 'You already have {0} teams', 'Tu as déjà {0} équipes', 'Ya tienes {0} equipos'], fullS: ['Lösch zuerst eins.', 'Delete one first.', 'Supprimes-en une d’abord.', 'Borra uno primero.']};
-//~X_UI.12
+//~X_UI.13
 const gt = (k, a) => HFH.ptS(GUEST_T[k][impL()] || GUEST_T[k][1]).replace('{0}', a);
 // weicht das offene feste Team vom Original ab? Verglichen wird nur, was man einstellen kann
 const teamSig = T => { const p = x => x ? [x.id, x.lv, x.skill, x.memory && [x.memory.id, x.memory.lv, x.memory.level], x.pot && [x.pot.set4, x.pot.set2, x.pot.buff]] : null, c = T.coach || {};
@@ -13240,11 +13288,11 @@ const PF_ICON = {
   mine: '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4.5 20.5c1.2-4 4.2-6 7.5-6s6.3 2 7.5 6"/></svg>',
   lab: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 3h6M10 3v6.2L4.6 18.4A1.8 1.8 0 0 0 6.2 21h11.6a1.8 1.8 0 0 0 1.6-2.6L14 9.2V3"/><path d="M7.2 15h9.6"/></svg>'
 };
-//~X_UI.13
+//~X_UI.14
 // the explanation of one "Beste Teams" team (08.11.2026)
 // a memory's name with its rarity (the Team Coach and the team explanation), e.g. two Tendo memories exist, SSR and SP
 function memNm(m) { return m ? m.name + (m.rarity ? ` (${m.rarity})` : '') : ''; }
-//~X_UI.14
+//~X_UI.15
 HFH.openWhy = (w, title, from) => openWhy(null, from, w, title);
 // ---- several accounts (08.11.2026)
 const accCur = () => S.accounts.list.find(a => a.id === S.accounts.cur) || S.accounts.list[0];
@@ -13549,7 +13597,7 @@ window.addEventListener('resize', () => { cancelAnimationFrame(fitRaf); fitRaf =
 // refit when the page switches back to the lineup (the court can be rebuilt while another page is open)
 (function watchTab() { const a = document.querySelector('.app'); if (!a) { setTimeout(watchTab, 200); return; }
   new MutationObserver(() => { cancelAnimationFrame(fitRaf); fitRaf = requestAnimationFrame(fitCourt); }).observe(a, {attributes: true, attributeFilter: ['data-tab']}); })();
-//~X_UI.15
+//~X_UI.16
 // specialty icons as on hfh-builder (diamond badges); the court picture is the builder's arena
 const SPEC_ICON = Object.fromEntries(Object.entries(HFH.SPEC_IMG).map(([k, u]) => [k, `<img src="${u}" alt="">`]));
 // 17.11.2026 (the user, with the game's counter circle: "dass man direkt sieht, welche Specialty man hat und welcher Gegner"):
@@ -13819,10 +13867,10 @@ function renderSide() {
   else side.innerHTML = ''; // the lineup page: no player bank any more, the players come from the player selection under the court
   const sb = $('#sBack'); if (sb) sb.addEventListener('click', () => setNav('lineup'));
 }
-//~X_UI.16
+//~X_UI.17
 // player window: player selection for an empty position, all settings for a filled one
 let modalView = null;
-//~X_UI.17
+//~X_UI.18
 function closeModal() {
   if (!S.modal) return;
   S.modal = false; S.memPick = false; modalView = null; resetAsk = 0; $('#pmodal').innerHTML = '';
@@ -13836,9 +13884,9 @@ function closeModal() {
   renderCourt(); if (S.tab === 'lineup' || S.tab === 'coach') renderSide();
   const k = S.sel.kind, b = S.tab === 'coach' ? $(`#side [data-aik="${k}"][data-aii="${k === 'libero' ? 0 : S.sel.idx}"]`) || $(`#court [data-kind="${k}"][data-idx="${k === 'libero' ? 0 : S.sel.idx}"]`) : $(`#court [data-kind="${k}"][data-idx="${k === 'libero' ? 0 : S.sel.idx}"]`); if (b) b.focus();
 }
-//~X_UI.18
-document.addEventListener('keydown', e => { if (e.key !== 'Escape' || document.getElementById('play')) return; if (gwOpen) { e.preventDefault(); closeGW(); return; } if (subsOpen) { e.preventDefault(); subsMenu(false); return; } if (qsOpen) { e.preventDefault(); if (apick) { const k = apick; apick = null; renderQs(false, `[data-ap="${k}"]`); } else closeQs(); return; } if (planOpen) { e.preventDefault(); if (subPick) { const f = subPick; subPick = null; renderPlanWin(false, `[data-sbp="${f.i}"][data-f="${f.f}"]`); } else if (apick) { const k = apick; apick = null; renderPlanWin(false, `[data-ap="${k}"]`); } else closePlan(); } else if (coachOpen) { e.preventDefault(); closeCoach(); } else if (S.modal && S.memPick) { e.preventDefault(); memScreen(false); } else if (S.modal) { e.preventDefault(); closeModal(); } });
 //~X_UI.19
+document.addEventListener('keydown', e => { if (e.key !== 'Escape' || document.getElementById('play')) return; if (gwOpen) { e.preventDefault(); closeGW(); return; } if (subsOpen) { e.preventDefault(); subsMenu(false); return; } if (qsOpen) { e.preventDefault(); if (apick) { const k = apick; apick = null; renderQs(false, `[data-ap="${k}"]`); } else closeQs(); return; } if (planOpen) { e.preventDefault(); if (subPick) { const f = subPick; subPick = null; renderPlanWin(false, `[data-sbp="${f.i}"][data-f="${f.f}"]`); } else if (apick) { const k = apick; apick = null; renderPlanWin(false, `[data-ap="${k}"]`); } else closePlan(); } else if (coachOpen) { e.preventDefault(); closeCoach(); } else if (S.modal && S.memPick) { e.preventDefault(); memScreen(false); } else if (S.modal) { e.preventDefault(); closeModal(); } });
+//~X_UI.20
 // picker: filter chips and player cards
 // ---------------------------------------------------------------- "Mein Account" from the game: only the account's cards (16.12.2026)
 // Seen in a player's stream: the profile held his account read from the game (118 characters), but the player selection still
@@ -13873,9 +13921,9 @@ let pickQ = '', pickPos = 'auto', pickGlobal = false, pickLow = true;
 const pickRar = new Set(), pickSpec = new Set(), pickSchool = new Set(), pickTags = new Set();
 const pickSt = {get q() { return pickQ; }, set q(v) { pickQ = v; }, tags: pickTags};
 const BORDER = {}; HFH.BUILDER_ORDER.forEach((id, i) => { BORDER[id] = i; });
-//~X_UI.20
-const RAR_CHIPS = ['SP', 'UR', 'SSR', 'SR', 'R', 'N'];
 //~X_UI.21
+const RAR_CHIPS = ['SP', 'UR', 'SSR', 'SR', 'R', 'N'];
+//~X_UI.22
 // defaults for a character that is not in the roster yet, like a new card in the game (05.11.2026): level 80, every skill on
 // level 1 and skill 3 locked (it still needs training; N and R cards have no lock), no memory, and "Eigene Werte" for the
 // potentials, still empty: nothing is equipped, and the values of his real pieces can go straight in (test, 01.11.2026).
@@ -13887,7 +13935,7 @@ function newPlayer(id, base) {
   pl.fresh = true;
   fixRes(pl); return pl;
 }
-//~X_UI.22
+//~X_UI.23
 // search: every word of the query must appear in name (without brackets), version, school, position or rarity. A word that is in
 // no character's name (receive, block, dump …) is looked up in his skill tags instead (05.11.2026). tags: the tags kept as filters.
 const searchHay = c => `${c.name} ${c.school} ${c.pos} ${c.rarity}`.toLowerCase().replace(/[()]/g, ' ');
@@ -13913,26 +13961,26 @@ function hasTags(c, tags) {
   const sks = Object.values(c.skills || {}).filter(sk => types.every(t => (sk.tags || []).includes(t))), eff = all.filter(t => !TYPE_TAGS.has(t));
   return eff.length ? eff.every(t => sks.some(sk => sk.tags.includes(t))) : sks.length > 0;
 }
-//~X_UI.23
+//~X_UI.24
 // ---------------------------------------------------------------- favourites (test, 02.11.2026): marked players come first in every
 // player list (bank, player window, roster, potential guide), in the order they were marked. Kept in this browser.
 const FAV = (() => { const a = store.get('favs', []); return Array.isArray(a) ? a.map(Number).filter(Boolean) : []; })();
-//~X_UI.24
+//~X_UI.25
 let statsOpen = false, potOpen = null, resetAsk = 0;
 // the list of saved characters under "Speichern": open or closed, and which row asks "Ja, zurücksetzen"
 let rlistOpen = false, rlistAsk = 0, ioAsk = null;
-//~X_UI.25
+//~X_UI.26
 // ---------------------------------------------------------------- potential circle, like the game's Potential screen
 // Two views of the same potentials, switched with a toggle: the list (the game's Stat Buff totals, as before) and the circle
 // with the six pieces (set, main stat, level and substat rolls per slot). A change in the circle writes the totals, the sets
 // and the pieces; a change in the list writes the totals and keeps the pieces for later.
 let potView = store.get('potView', 'list'), potSlot = 0;
-//~X_UI.26
-const POT_SUBKEYS = [...HFH.POT_BASIC.flatMap(s => [s + 'Flat', s + 'Pct']), ...HFH.POT_SEC];
 //~X_UI.27
+const POT_SUBKEYS = [...HFH.POT_BASIC.flatMap(s => [s + 'Flat', s + 'Pct']), ...HFH.POT_SEC];
+//~X_UI.28
 const potMainOf = (slot, pc) => slot === 'I' ? HFH.setStat(pc.set) : HFH.POT_FIXED[slot] || pc.main || HFH.POT_MAIN[slot][0];
 const potMainKey = (slot, st) => HFH.POT_FLATSLOT[slot] ? st + 'Flat' : HFH.POT_SEC.includes(st) ? st : st + 'Pct';
-//~X_UI.28
+//~X_UI.29
 // a piece starts with 3 or 4 substats and gets one roll on +3, +6, +9 and +12; one substat holds at most 5 rolls
 const potMaxRolls = lv => 4 + Math.floor((+lv || 0) / 3);
 const potUsed = pc => Object.values(pc.subs || {}).reduce((a, n) => a + (+n || 0), 0);
@@ -13960,7 +14008,7 @@ function potPresetKey(pot, id) {
   if (id && pot && pot.buff) { const gp = [...guidePresets(id), ...avgPresets(id)].find(x => (x.pot.set4 || null) === (pot.set4 || null) && (x.pot.set2 || null) === (pot.set2 || null) && same(x.pot.buff, pot.buff)); if (gp) return gp.key; }
   return Object.keys(POT).filter(k => !POT[k].hidden && (!POT[k].owner || isOwner())).find(k => { const a = POT[k].pot, b = pot; if (!a || !b) return !a && !b; return (a.set4 || null) === (b.set4 || null) && (a.set2 || null) === (b.set2 || null) && same(a.buff, b.buff); }) || 'custom';
 }
-//~X_UI.29
+//~X_UI.30
 const potBare = (sets, mains, lv) => sets.map((set, i) => {
   const slot = HFH.POT_SLOTS[i], pc = {set, lv: lv ? lv[i] : 12, subs: {}};
   if (HFH.POT_MAIN[slot] && slot !== 'I') pc.main = (mains && mains[i]) || HFH.POT_MAIN[slot][0];
@@ -14031,7 +14079,7 @@ function potSlotsFromPreset(r) {
   potPlace(slots, HFH.potRolls(r));
   return slots;
 }
-//~X_UI.30
+//~X_UI.31
 // ---------------------------------------------------------------- the guide's builds, ready to pick (test, 02.11.2026)
 // For every character the potential guide's build, complete: 4x the 4-set, 2x a set of the 2-set group, slot I from the set that gives
 // the guide's main stat there, II/IV/VI as in the guide, all six pieces on +12 and perfect substats: every piece has the best substat
@@ -14054,7 +14102,7 @@ function guidePresets(id) {
   };
   return (guideCache[id] = [mk(g.s4, 0), ...(g.f4 || []).filter(([x]) => x !== g.s4).map(([x, d]) => mk(x, d))]);
 }
-//~X_UI.31
+//~X_UI.32
 // ---------------------------------------------------------------- average-good builds (test 03.11.2026)
 // The guide's builds with substats like on good pieces you really get, not perfect ones. From the scan of the main account (180 pieces on
 // +12 on his players): a piece has 7 or 8 rolls; on his best nine players 2.0 of the 4 substats are among the player's
@@ -14081,19 +14129,19 @@ function avgPresets(id) {
       pot: {set4: r.set4, set2: r.set2, buff: r.buff}, label: gp.d ? `${sets} (${pgN(gp.d)} % mit perfekten Nebenwerten)` : `${sets} · bestes laut Guide`};
   }));
 }
-//~X_UI.32
+//~X_UI.33
 function potCommit(p, slots) {
   const r = potCalc(slots);
   // no piece left: no potentials, like the preset "Keine Potentials"
   p.pot = slots.some(x => x && x.set) ? {set4: r.set4, set2: r.set2, sets: r.sets, buff: r.buff, slots: slots.map(x => x && x.set ? x : null), src: 'circle'} : null;
 }
-//~X_UI.33
+//~X_UI.34
 // a tap outside an open dropdown closes it
 document.addEventListener('mousedown', e => document.querySelectorAll('.pdd-list:not([hidden])').forEach(l => { if (!l.parentElement.contains(e.target)) { l.hidden = true; const b = l.parentElement.querySelector('.pdd-btn'); if (b) b.setAttribute('aria-expanded', 'false'); } }));
-//~X_UI.34
+//~X_UI.35
 const CO_RCOL = {1: '#3b7dd8', 2: '#8a4fd1', 3: '#e0a020'};
 const coachOf = c => c && c.id ? D.coaches.find(x => x.id === +c.id) || null : null;
-//~X_UI.35
+//~X_UI.36
 // noLv: without the level number on the picture (coach lists, where the level is written next to it, and the "add" row)
 function coachAvHtml(co, c, big, noLv) {
   c = c || {};
@@ -14114,9 +14162,9 @@ function gbarHtml(pv) {
     + grp('sbCheer', 'cheer', 'Cheer', cheers, advCls(S.cheer.list.some(x => x.own)), `Cheer: ${dep.filter(Boolean).length} von 3`)
     + grp('sbCoach', 'coach', 'Coach', co ? coachAvHtml(co, c) : '<span class="gb-por empty" aria-hidden="true"></span>', '', co ? `Coach einstellen: ${esc(co.name)}, Lv ${HFH.coachLevel(c)}` : 'Coach wählen');
 }
-//~X_UI.36
-let gwOpen = null, gwFrom = null, gwBusy = false;
 //~X_UI.37
+let gwOpen = null, gwFrom = null, gwBusy = false;
+//~X_UI.38
 function closeGW(silent) {
   if (!gwOpen) return;
   const from = gwFrom; gwOpen = null; gwFrom = null; $('#pmodal').innerHTML = '';
@@ -14126,14 +14174,14 @@ function closeGW(silent) {
   renderCourt();
   const b = from && $(from); if (b) b.focus();
 }
-//~X_UI.38
+//~X_UI.39
 // 23.12.2026 (hub only): cheers by drag and drop like in the game (06.11.2026, the user: "ich will die cheers wie im spiel auch per
 // dragon and drop rein machen"). A collected cheer goes from the collection onto a place (the one standing there goes out), a deployed
 // one onto another place (they swap) or out of the places (its place gets free). Mouse: drag right away. Finger: hold for a moment,
 // then drag, so the window and the collection still scroll (like the players on the court, dragDown). A tap works as before, it is
 // also the way for the keyboard. far: the pointer really moved, else the release is a slow tap; dead: stopped with Escape.
 let cwDrag = null;
-//~X_UI.39
+//~X_UI.40
 function cwClear() {
   const d = cwDrag, stage = $('.gw-cheer .cw-stage'); clearTimeout(d.timer); clearInterval(d.scroll);
   if (d.ghost) d.ghost.remove();
@@ -14141,7 +14189,7 @@ function cwClear() {
   if (stage) stage.classList.remove('dz');
   d.el.classList.remove('drag-src'); document.body.classList.remove('dragging');
 }
-//~X_UI.40
+//~X_UI.41
 // Escape stops the drag, the window stays open
 document.addEventListener('keydown', e => { if (!cwDrag || !cwDrag.on || e.key !== 'Escape') return; e.preventDefault(); e.stopImmediatePropagation(); if (!cwDrag.dead) { cwClear(); cwDrag.dead = true; } }, true);
 
@@ -14156,7 +14204,7 @@ function teamRating() {
   const sc = HFH.schoolRating(T).total;  // 08.12.2026: school bond like the game (HFH.schoolRating), exact on the captured Garena rooms
   return {sp, co, bd, sc, cheer, total: sp + bd + sc + co + cheer};
 }
-//~X_UI.41
+//~X_UI.42
 
 // ---- Auswechslungseinstellungen (06.11.2026, the user: "wenn man auf substitution settings clickt dann öffnet sich dieses
 // fenster"): "Wechsel" opens a small bar above it with Aufschlag-Voreinstellung, Libero einwechseln and Auto-Wechsel (a switch),
@@ -14193,7 +14241,7 @@ function bindSubsPop() {
 }
 // a tap outside the bar or Escape closes it
 document.addEventListener('pointerdown', e => { if (subsOpen && !e.target.closest('.gb-subsw')) subsMenu(false, true); });
-//~X_UI.42
+//~X_UI.43
 const svCourt = T => [1, 2, 3, 4, 5, 6].map(i => T.slots[i]).filter(Boolean);
 const svBench = T => (T.bench || []).filter(Boolean);
 function serveSubOk(T) {
@@ -14201,7 +14249,7 @@ function serveSubOk(T) {
   const a = svCourt(T).find(p => p.id === +ps.out), b = svBench(T).find(p => p.id === +ps.in);
   return !!(a && b && ch(a.id) && ch(b.id) && ch(a.id).pos === ch(b.id).pos);
 }
-//~X_UI.43
+//~X_UI.44
 
 // ---- Lineup Specialty like the game (06.11.2026; the magnifier and the switch symbol on the court open it): left the counter
 // circle, the opponent and who counters whom, right the four specialties with their steps and the starters with the tag. A tap
@@ -14217,7 +14265,7 @@ function specInfo(pv) {
   const cntTxt = !chosen ? 'Ohne Specialty kontert dich jeder Gegner mit Specialty' : counter ? (opp === 'always' ? `Konter angenommen: +${pv.counterPct} % auf alle Aktionen` : `${SPEC_DE[chosen]} kontert ${SPEC_DE[opp]}: +${pv.counterPct} % auf alle Aktionen`) : (theyCounter ? `Der Gegner kontert deine ${SPEC_DE[chosen]}-Specialty` : 'Kein Konter') + (better ? ` · Wechsel auf ${SPEC_DE[better]} würde kontern` : '');
   return {opp, act, chosen, counter, theyCounter, better, max, specTxt, cntTxt};
 }
-//~X_UI.44
+//~X_UI.45
 
 // ---- Rotation (06.11.2026, the user): everybody moves one position on clockwise (2 → 1, 1 → 6, 6 → 5, 5 → 4, 4 → 3, 3 → 2),
 // the libero stays where he is
@@ -14235,17 +14283,17 @@ function linkCoach(T) {
   const inst = S.coaches.filter(x => x.id === +c.id).sort(coachSort)[0] || addCoach(null, Object.assign({lv: 3, level: 15, pas: []}, c));
   T.coach = Object.assign(coachData(inst), {uid: inst.uid, target: c.target || 'random'});
 }
-//~X_UI.45
+//~X_UI.46
 // a new saved coach of that kind (Legendary, Lv 15, no Positional Advantages yet), or a copy of an existing one
 function addCoach(id, from) {
   const inst = Object.assign(from ? coachData(from) : {id: +id, lv: 3, level: 1, pas: []}, {uid: coachUid()}); // a new coach starts at level 1
   S.coaches.push(inst); return inst;
 }
-//~X_UI.46
-const coachSort = (a, b) => (a.id - b.id) || ((+b.lv || 3) - (+a.lv || 3)) || (HFH.coachLevel(b) - HFH.coachLevel(a));
 //~X_UI.47
-let coachOpen = false, coachDelAsk = false;
+const coachSort = (a, b) => (a.id - b.id) || ((+b.lv || 3) - (+a.lv || 3)) || (HFH.coachLevel(b) - HFH.coachLevel(a));
 //~X_UI.48
+let coachOpen = false, coachDelAsk = false;
+//~X_UI.49
 function closeCoach(silent) {
   if (!coachOpen) return;
   coachOpen = false; $('#pmodal').innerHTML = '';
@@ -14255,18 +14303,18 @@ function closeCoach(silent) {
   renderCourt();
   const b = $('#sbCoach'); if (b) b.focus();
 }
-//~X_UI.49
+//~X_UI.50
 // the cheer's picture from the game (HFH.CHEER_ART, tools/ui/cheer_art.py): the half-body picture on its rarity's card
 const cheerPic = (id, cls) => { const u = HFH.CHEER_ART && id ? HFH.CHEER_ART[id] : null; return u ? `<img class="${cls}" src="${u}" alt="" decoding="async">` : `<span class="${cls} none" aria-hidden="true"></span>`; };
-//~X_UI.50
+//~X_UI.51
 // ---------------------------------------------------------------- potential guide
 // Best potential build per character, found in the simulator (HFH.POT_GUIDE from potguide.js). The important part is
 // slot I: its main stat comes from the set of the piece, so the guide says which set the slot I piece has to come from.
 let pgQ = '', pgPos = 'all', pgRole = 'all', pgOnly = false, pgOpen = null;
 const pgTags = new Set(), pgSt = {get q() { return pgQ; }, set q(v) { pgQ = v; }, tags: pgTags};
-//~X_UI.51
-const pgN = (v, d = 1) => (Math.round((+v || 0) * 10 ** d) / 10 ** d).toFixed(d).replace('.', ',');
 //~X_UI.52
+const pgN = (v, d = 1) => (Math.round((+v || 0) * 10 ** d) / 10 ** d).toFixed(d).replace('.', ',');
+//~X_UI.53
 
 // ---------------------------------------------------------------- rating calculator (Rating-Rechner)
 // Which six of your Legendary potential pieces give a player the highest Player Rating: every player on his own, or a
@@ -14288,21 +14336,21 @@ const pgN = (v, d = 1) => (Math.round((+v || 0) * 10 ** d) / 10 ** d).toFixed(d)
 const RC_DEF = {mode: 'single', goal: 'score', sets: 'free', others: true, sel: null, rat: {}, nT: 3, keep: [], order: 'best', prio: [], by: '', facts: null};
 let RC = Object.assign({}, RC_DEF, store.get('rcalc', {})), rcRes = null, rcQ = '', rcBusy = false, rcGoNext = false;
 const rcSave = () => store.set('rcalc', {mode: RC.mode, goal: RC.goal, sets: RC.sets, others: RC.others, sel: RC.sel, rat: RC.rat, nT: RC.nT, keep: RC.keep, order: RC.order, prio: RC.prio, by: RC.by, facts: RC.facts});
-//~X_UI.53
+//~X_UI.54
 
 // ---------------------------------------------------------------- sub plan editor (05.11.2026)
 // Shared by "Plan & Wechsel" and the Team Coach. Up to four subs, the players as pictures like in the game (tap one to choose;
 // since 06.11.2026 the only view, the lists with names are gone). Subs with the same rally number happen at the same time,
 // so a player can only be in one of them.
 let subPick = null; // {i, f: 'out' | 'in'}, the open chooser
-//~X_UI.54
+//~X_UI.55
 // ---------------------------------------------------------------- plan window (05.11.2026)
 // "Wechsel" under the court opens a small window with the plan in two tabs: the subs and the attack (with giving the
 // first point away). It replaces the menu page "Plan & Wechsel". There is no team tab any more (05.11.2026): the setter
 // is always the game's own choice, the libero's role is set on the court ("Libero für"), the specialty under the court
 // ("Wechseln (Switch)"), the bond stars in the Bonds panel and the collection bonds' default level in the player window.
 let planOpen = false, planBusy = false, planTab = store.get('planTab', 'subs') === 'attack' ? 'attack' : 'subs';
-//~X_UI.55
+//~X_UI.56
 function closePlan(silent) {
   if (!planOpen) return;
   planOpen = false; subPick = null; apick = null; $('#pmodal').innerHTML = '';
@@ -14312,12 +14360,12 @@ function closePlan(silent) {
   renderAll();
   const b = $('#sbSubs'); if (b) b.focus();
 }
-//~X_UI.56
+//~X_UI.57
 // all: every field even in the basic mode (the Team Coach's step "Angriff"); the plan window hides the rarely used ones there
 // the attack settings with pictures like the subs (06.11.2026): who hits the 1st to 5th spike, who keeps attacking, who leads
 // the block, who makes the point, the fixed order. A tap on a card opens the chooser under its group, a second tap closes it.
 let apick = null; // the open chooser: 'open0'..'open4', 'rest', 'lead', 'fin', 'prio0'..'prio3'
-//~X_UI.57
+//~X_UI.58
 // can he ever lead the block? Only the front row blocks (frontRow: 2, 3, 4); the team rotates once, so a player who starts on 2, 3,
 // 4 or 5 stands at the front at some time, one on 1 or 6 never (08.11.2026). A sub takes the spot of the one he replaces.
 function canLeadBlock(T, id) {
@@ -14336,7 +14384,7 @@ const OPEN_MAX = 40;
 // the fields: spikes 1 to 5, every other spike that has a player, and the one typed into "Spike Nr." (openExtra)
 let openExtra = null;
 const openIdx = T => { const set = new Set([0, 1, 2, 3, 4]); (T.opening || []).forEach((id, i) => { if (id && i < OPEN_MAX) set.add(i); }); if (openExtra != null) set.add(openExtra); return [...set].sort((a, b) => a - b); };
-//~X_UI.58
+//~X_UI.59
 
 // ---------------------------------------------------------------- match settings in the lineup (11.11.2026)
 // The small gear in the bar under the court. One small window with four plan fields and the pictures of the plan window's tab
@@ -14360,7 +14408,7 @@ function qsBtnHtml(T) {
   const n = qsState(T).n;
   return `<button type="button" class="gb-set${n ? ' set' : ''}" id="sbSet" aria-haspopup="dialog" title="Match-Einstellungen" aria-label="Match-Einstellungen"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 8.6a3.4 3.4 0 1 0 0 6.8 3.4 3.4 0 0 0 0-6.8z"/><path d="M19.4 13.5a7.6 7.6 0 0 0 0-3l2-1.5-2-3.4-2.3 1a7.6 7.6 0 0 0-2.6-1.5L14.1 2.6H9.9l-.4 2.5A7.6 7.6 0 0 0 6.9 6.6l-2.3-1-2 3.4 2 1.5a7.6 7.6 0 0 0 0 3l-2 1.5 2 3.4 2.3-1a7.6 7.6 0 0 0 2.6 1.5l.4 2.5h4.2l.4-2.5a7.6 7.6 0 0 0 2.6-1.5l2.3 1 2-3.4z"/></svg>${n ? `<b class="gb-n" data-noi18n>${n}</b>` : ''}</button>`;
 }
-//~X_UI.59
+//~X_UI.60
 function closeQs(silent) {
   if (!qsOpen) return;
   qsOpen = false; apick = null; $('#pmodal').innerHTML = '';
@@ -14370,10 +14418,10 @@ function closeQs(silent) {
   renderAll();
   const b = $('#sbSet'); if (b) b.focus();
 }
-//~X_UI.60
+//~X_UI.61
 // 4.63.303: with the CC schools of that specialty (the specialty most of the opponent's six starters have; game screen "Opponent Specialty")
 const SPEC_OPTS = [['quick', 'Quick (Karasuno, Inarizaki)'], ['power', 'Power (Aoba Johsai, Shiratorizawa, Fukurodani, Johzenji)'], ['block', 'Block (Date Kogyo)'], ['receive', 'Receive (Nekoma)'], ['none', 'Keine'], ['always', 'Egal: ich kontere immer']];
-//~X_UI.61
+//~X_UI.62
 
 // update log (src/changelog.js, written with every release): newest first, bigger steps collected. German or English;
 // French and Spanish show the English text. No personal names on the page.
@@ -14421,13 +14469,13 @@ function newsPopup() {
   document.addEventListener('keydown', key);
   document.body.appendChild(el); el.querySelector('[data-np="ok"]').focus();
 }
-//~X_UI.62
+//~X_UI.63
 // ---------------------------------------------------------------- Bestes Team je Spieler (04.12.2026, the owner: "best team for each
 // player" as its own tab, Global and JP apart). From tools/tier2/pteam.js (HFH.PTEAM in src/pteam_data.js): per region and character
 // the best team the tier list v2 found around him against each opponent specialty. A tap on a player shows his teams; "Im Testlabor
 // öffnen" puts the team as a new team into the test lab (region and opponent set to it).
 const PT = {reg: VER.v === 'jp' ? 'jp' : 'gl', rar: 'all', pos: 'all', q: '', sel: null, sp: null};
-//~X_UI.63
+//~X_UI.64
 function ptTeam(reg, id, sp) {
   const R = HFH.PTEAM && HFH.PTEAM[reg], x = R && R.T[id] && R.T[id][sp]; if (!x) return null;
   const t = clone(x[3]), P = i => i == null ? null : clone(R.P[i]);
@@ -14435,13 +14483,13 @@ function ptTeam(reg, id, sp) {
   t.libero = P(t.libero); t.bench = t.bench.map(P); t.coach = clone(R.C[t.coach]); t.cheer = clone(R.H[t.cheer]);
   return t;
 }
-//~X_UI.64
+//~X_UI.65
 // ---------------------------------------------------------------- HFH-Bot (06.11.2026, the owner's wish)
 // A Python program for Windows and the LDPlayer (tools/potbot, published at github.com/EmderBeast/hfh-bot). It equips in
 // the game the potentials the simulator shows (a team from "Export / Import" or "Für den Bot kopieren" in the Potential-Rechner)
 // and reads the account into a scan file ({hfhscan: 1, ...}), which "Scan-Datei laden" puts into "Mein Account".
 let scanMsg = null;
-//~X_UI.65
+//~X_UI.66
 function scanImport(o) {
   try { scanMsg = accountImport(o); renderAll(); toast('Account importiert'); return true; }
   catch (e) { toast('Import fehlgeschlagen', e.message); return false; }
@@ -14686,7 +14734,7 @@ function accountImport(o) {
   save();
   return msg;
 }
-//~X_UI.66
+//~X_UI.67
 
 // ---------------------------------------------------------------- simulation
 function validate() {
@@ -14834,6 +14882,9 @@ function memChar(m) {
   return (memCharCache[m.id] = best);
 }
 const memGlobal = m => { const c = memChar(m); return !c || inVer(c.id); };
+// 24.12.2026: his own memory is the one named after exactly this card. Up to then it was the newest one with his name in it (ownMemOf), for 37 cards the memory of another version of him,
+// like the one of Daichi (School Flag) for Daichi SSR, which Global does not even have
+const ownMemId = id => { const c = ch(id), m = c && D.memories.find(x => memChar(x) === c); return m ? m.id : null; };
 function impFind(T, id) {
   for (const k of Object.keys(T.slots)) if (T.slots[k] && T.slots[k].id === id) return ['slot', k];
   if (T.libero && T.libero.id === id) return ['libero', 0];
@@ -14861,7 +14912,7 @@ function impReplace(T, oldId, np) {
 // a character you do not have yet, fully built: level 80, every skill on its maximum, his own memory on tier V and the
 // potential guide's best build
 function impFull(id) {
-  const c = ch(id), own = D.memories.filter(m => m.pos === c.pos && m.name.includes(c.name)).sort((a, b) => b.id - a.id)[0], gp = guidePresets(id)[0];
+  const c = ch(id), own = D.memById[ownMemId(id)], gp = guidePresets(id)[0];
   const pl = {id, lv: 80, R: 0, skill: Object.assign({}, HFH.skillMaxOf(c)), memory: own ? {id: own.id, lv: 5} : null, pot: gp ? clone(gp.pot) : {set4: null, set2: null, buff: {}}};
   fixRes(pl); return pl;
 }
@@ -14922,7 +14973,7 @@ function impCands(T, cats) {
       const cur = pl.memory && pl.memory.id ? D.memById[pl.memory.id] : null;
       if (cur && memFits(pl, cur) && (+pl.memory.lv || 1) < 5) add('mem', () => it('dMemTier', impName(id), memNm(cur), ['I', 'II', 'III', 'IV', 'V'][(+pl.memory.lv || 1) - 1]), U => { const q = impMember(U, id); if (q && q.memory) q.memory = {id: q.memory.id, lv: 5}; });
       const pool = top.includes(id) ? D.memories.filter(m => m.pos === c.pos && (m.rarity === 'SP' || m.rarity === 'UR') && memGlobal(m))
-        : D.memories.filter(m => m.pos === c.pos && m.name.includes(c.name));
+        : D.memories.filter(m => m.pos === c.pos && m.name.includes(c.name) && memGlobal(m));
       for (const m of pool) {
         if (cur && m.id === cur.id) continue;
         add('mem', () => cur ? it('dMem', impName(id), memNm(m), memNm(cur)) : it('dMem0', impName(id), memNm(m)), U => { const q = impMember(U, id); if (q) q.memory = {id: m.id, lv: 5}; }, true);
@@ -15102,7 +15153,7 @@ const WHY_T = { // German, English, French, Spanish
 const wt = (k, ...a) => { const r = WHY_T[k]; let s = r ? HFH.ptS(r[impL()] || r[1]) : k; a.forEach((v, i) => { s = s.split('{' + i + '}').join(String(v)); }); return s; };
 const why1 = v => v.toLocaleString(LOC(), {minimumFractionDigits: 1, maximumFractionDigits: 1});
 const whySigned = v => (v < 0 ? '−' : '+') + fmtM(Math.abs(v));
-//~X_UI.67
+//~X_UI.68
 // the id of a suggestion's "Why?" (registered again at every render, so the click finds the candidate and its search)
 function whyId(c, ctx) { let id = WHY.ids.get(c); if (!id) { id = WHY.next++; WHY.ids.set(c, id); } WHY.reg.set(id, {c, ctx}); return id; }
 function whyBtn(c, ctx, off) { const id = whyId(c, ctx), st = WHY.st.get(c); return `<button type="button" class="btn small ghost imp-whyb" data-whybtn="${id}" aria-expanded="${st && st.open ? 'true' : 'false'}" ${off ? 'disabled' : ''}>${esc(wt('btn'))}</button>`; }
@@ -15147,23 +15198,23 @@ function whyBody(c) {
     <p class="why-sum">${esc(wt(m > 2 * se ? 'sure' : 'unsure', fmt(n), fmtM(a0), fmtM(a1), (rel < 0 ? '−' : '+') + pct(Math.abs(rel)), fmtM(se)))}</p>
     <p class="small muted">${esc(wt('foot'))}</p>`;
 }
-//~X_UI.68
-document.addEventListener('click', e => { const b = e.target && e.target.closest ? e.target.closest('[data-whybtn]') : null; if (b && !b.disabled) whyToggle(+b.dataset.whybtn); });
 //~X_UI.69
+document.addEventListener('click', e => { const b = e.target && e.target.closest ? e.target.closest('[data-whybtn]') : null; if (b && !b.disabled) whyToggle(+b.dataset.whybtn); });
+//~X_UI.70
 // steps: team, subs, attack (06.11.2026), characters, memories, potentials, coaches, bonds, analysis. The step is stored by
 // its name (aiStepK); up to 06.11.2026 it was the number (aiStep) of the old order without "atk".
 const AI_ORDER = ['team', 'subs', 'atk', 'chars', 'mems', 'pots', 'coaches', 'coll', 'eval'];
 const AI_OLD = ['team', 'subs', 'chars', 'mems', 'pots', 'coaches', 'coll', 'eval'];
 const AI_N = AI_ORDER.length;
-//~X_UI.70
-const aiStepStart = () => { const k = store.get('aiStepK', null); if (AI_ORDER.includes(k)) return AI_ORDER.indexOf(k); return Math.max(0, AI_ORDER.indexOf(AI_OLD[+store.get('aiStep', 0) || 0] || 'team')); };
 //~X_UI.71
+const aiStepStart = () => { const k = store.get('aiStepK', null); if (AI_ORDER.includes(k)) return AI_ORDER.indexOf(k); return Math.max(0, AI_ORDER.indexOf(AI_OLD[+store.get('aiStep', 0) || 0] || 'team')); };
+//~X_UI.72
 const AI = {step: aiStepStart(), cats: Object.assign({plan: true, chars: true, mem: true, pot: true, coach: true, upg: true}, store.get('aiCats', {}) || {}),
   run: null, res: null, open: new Set(),
   cq: '', ctags: new Set(), cpos: 'all', crar: new Set(), conly: false, mq: '', mpos: 'all', mrar: new Set(), monly: false,
   pslot: 'all', psets: new Set(), pmain: '', psubs: [], psubN: 1, psubDlg: false, psort: 'lv', plim: 40, pdraft: null, pdel: null,
   copen: null, cdel: null, bshow: 'team', bq: '', bkind: 'team'};
-//~X_UI.72
+//~X_UI.73
 const aiMean = a => a.length ? a.reduce((x, y) => x + y, 0) / a.length : 0;
 
 // ---------------------------------------------------------------- what you own
@@ -15184,7 +15235,7 @@ const invRoster = () => invAway() ? (invProf().roster || {}) : S.roster;
 // only the account's team counts by itself (its players and the memories they wear)
 const invTeamCounts = () => invProf() === S.profiles.mine;
 const invTeamIds = () => new Set(invTeamCounts() ? teamMembers(invTeam()).map(p => p.id) : []);
-//~X_UI.73
+//~X_UI.74
 function aiOwn() {
   const pr = invProf();
   if (pr === S.profiles.lab && !pr.ownInvInit) labInvCopy();
@@ -15200,7 +15251,7 @@ function aiOwn() {
   if (!pr.own.mems || typeof pr.own.mems !== 'object') pr.own.mems = {};
   return pr.own;
 }
-//~X_UI.74
+//~X_UI.75
 // what counts as yours: what you marked, plus on your account everybody in its team and the memories they wear
 function aiOwnChars() { const s = new Set(aiOwn().chars.filter(inVer)); invTeamIds().forEach(id => s.add(id)); return s; }
 function aiOwnMems() {
@@ -15208,7 +15259,7 @@ function aiOwnMems() {
   if (invTeamCounts()) teamMembers(invTeam()).forEach(p => { if (p.memory && p.memory.id && D.memById[p.memory.id] && !m.has(p.memory.id)) m.set(p.memory.id, Math.max(1, Math.min(5, +p.memory.lv || 5))); });
   return m;
 }
-//~X_UI.75
+//~X_UI.76
 // the test lab's own inventory: a copy of what the account has right now (its marks and team, its pieces; worn pieces
 // keep their player). Also the button "Vom Account übernehmen".
 function labInvCopy() {
@@ -15220,7 +15271,7 @@ function labInvCopy() {
     lab.own = {chars, mems}; lab.pots = {list}; lab.ownInvInit = true;
   } finally { lab.ownInv = was; }
 }
-//~X_UI.76
+//~X_UI.77
 
 // ---------------------------------------------------------------- potential inventory
 const aiUid = () => 'p' + Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
@@ -15229,7 +15280,7 @@ const aiPcUid = (pc, id, j) => pc.uid || (potTab() ? 'h' + aiHash(JSON.stringify
 // the owner's scan as stored pieces, and the characters it knows
 const aiScanPieces = () => HFH.myPotPieces().map(p => ({uid: 's' + p.uid, slot: p.slot, set: p.set, lv: p.lv, main: p.main, rolls: Object.assign({}, p.rolls), char: p.src === 'eq' && p.char ? +p.char : null, lock: p.src === 'locked'}));
 const aiScanChars = () => HFH.MY_POTS ? [...new Set([...Object.keys(HFH.MY_POTS.ratings || {}).map(Number), ...HFH.myPotPieces().filter(p => p.char).map(p => +p.char)])].filter(id => ch(id) && inVer(id)) : [];
-//~X_UI.77
+//~X_UI.78
 function aiPotStore() {
   const pr = invProf();
   // the test lab's own inventory starts as a copy of the account's
@@ -15283,17 +15334,17 @@ const aiPiecesRC = () => {
   const scanned = new Set(all.filter(p => p.real).map(p => p.real));
   return all.map(p => { const c = p.real || (p.cj != null && p.char && !scanned.has(p.char) ? p.char : null); return Object.assign({}, p, {char: c, src: c ? 'eq' : p.lock ? 'locked' : 'unlocked'}); });
 };
-//~X_UI.78
+//~X_UI.79
 // a piece in a player's circle keeps its uid, so it can be found again
 const aiToCircle = p => { const pc = {uid: /^c/.test(p.uid) ? aiUid() : p.uid, set: p.set, lv: p.lv, subs: Object.assign({}, p.rolls)}; if (HFH.POT_MAIN[p.slot] && p.slot !== 'I') pc.main = p.main; if (p.lock) pc.lock = true; return pc; };
-//~X_UI.79
+//~X_UI.80
 // up to six pieces as a player's potentials: the circle, own values
 function aiPotOf(pieces) {
   const slots = HFH.POT_SLOTS.map(s => { const p = pieces.find(x => x && x.slot === s); return p ? aiToCircle(p) : null; });
   const r = potCalc(slots);
   return {set4: r.set4, set2: r.set2, sets: r.sets, buff: r.buff, slots, src: 'circle', own: true};
 }
-//~X_UI.80
+//~X_UI.81
 
 // ---------------------------------------------------------------- what each skill brings (12.11.2026, the user)
 // At the end of every simulation the page plays the same matches once more for every skill of every team member
@@ -15319,13 +15370,13 @@ const SKV_T = { // German, English, French, Spanish
   none: ['Keine Fähigkeit zu testen.', 'No skill to test.', 'Aucune compétence à tester.', 'Ninguna habilidad que probar.']
 };
 const skt = (k, ...a) => { const r = SKV_T[k]; let s = r ? HFH.ptS(r[impL()] || r[1]) : k; a.forEach((v, i) => { s = s.split('{' + i + '}').join(String(v)); }); return s; };
-//~X_UI.81
+//~X_UI.82
 // is the tab still the team of the page (players, spots, memories, subs)? Potentials and coach follow the switches
 HFH.sameTeam = (T0, k) => { try { const sg = t => JSON.stringify([[1, 2, 3, 4, 5, 6].map(i => t.slots[i]), t.libero, ...(t.bench || []).filter(Boolean)].flat().map(p => p && [+p.id, p.memory ? +p.memory.id : 0]).concat([(t.subs || []).filter(x => x && x.out && x.in).map(x => [+x.out, +x.in, +x.afterRally])]));
   return sg(T0) === sg(FIXED[k].team()); } catch (e) { return false; } };
 const FIT_BTN = () => { const q = HFH.LANG === 'de' ? 'Warum passen diese Spieler zusammen?' : 'Why do these players fit together?';
   return `<button type="button" class="tt-why tt-fit" data-fit aria-label="${q}" title="${q}" data-noi18n><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="8.6" cy="12" r="5.2"/><circle cx="15.4" cy="12" r="5.2"/></svg></button>`; };
-//~X_UI.82
+//~X_UI.83
 function skvList(team) {
   const out = [], seen = new Set();
   const cfgs = [...Object.values(team.slots || {}), team.liberoFor === 'off' ? null : team.libero, ...(team.bench || [])].filter(Boolean);
@@ -15541,7 +15592,7 @@ function aiBuilds(id, pool, profile = null) {
   const res = []; for (const b of out) { if (res.length >= 2) break; if (!res.some(r => r.s4 === b.s4 && r.s2 === b.s2)) res.push(b); }
   return res;
 }
-//~X_UI.83
+//~X_UI.84
 
 // ---------------------------------------------------------------- Team Coach: the analysis
 // 0: your team, 40 matches, with every player's share of the score (who matters first for potentials, memories and Ukai)
@@ -15560,7 +15611,7 @@ function aiAwake() {
   aiLock = navigator.wakeLock.request('screen').then(l => { const t = setInterval(() => { if (aiBusy()) return; clearInterval(t); aiLock = null; l.release().catch(() => {}); }, 2000); l.addEventListener('release', () => { clearInterval(t); aiLock = null; }); return l; }, () => { aiLock = null; return null; });
 }
 document.addEventListener('visibilitychange', () => { if (!document.hidden && aiBusy()) aiAwake(); });
-//~X_UI.84
+//~X_UI.85
 // draw the wizard again; the side panel keeps its scroll position and the control that was used keeps the focus
 function aiRedraw(focusSel) {
   const side = $('#side'), top = side ? side.scrollTop : 0, y = window.scrollY;
@@ -15569,33 +15620,33 @@ function aiRedraw(focusSel) {
   if (window.scrollY !== y) window.scrollTo(0, y);
   if (focusSel) { const el = side && side.querySelector(focusSel); if (el) el.focus({preventScroll: true}); }
 }
-//~X_UI.85
+//~X_UI.86
 // pieces from screenshots (05.11.2026): drop, pick or paste pictures of the game's piece window; HFH.POTREAD (potread.js) reads
 // set, slot, level, main stat and substats from the pixels, in the browser. Every picture becomes a row to check, then the
 // pieces go into the inventory like a piece from the form ("Bearbeiten" opens the form with the values).
 AI.pdz = [];
-//~X_UI.86
-const ivNoF = () => ({sets: [], mains: [], subs: [], subN: 1, lock: 'all', where: 'all', who: ''});
 //~X_UI.87
+const ivNoF = () => ({sets: [], mains: [], subs: [], subN: 1, lock: 'all', where: 'all', who: ''});
+//~X_UI.88
 const INV = {tab: ['chars', 'mems', 'pot'].includes(store.get('invTab', 'pot')) ? store.get('invTab', 'pot') : 'pot', slot: 'all',
   sort: ['lvD', 'lvA', 'set', 'new'].includes(store.get('invSort', 'lvD')) ? store.get('invSort', 'lvD') : 'lvD',
   f: ivNoF(), char: store.get('invChar', null), q: '', lim: 60, sel: null, dlg: null, fd: null, form: null, del: false, tpl: false,
   tray: [], fresh: new Set(), drop: 0, ret: null};
-//~X_UI.88
-let aiAll = null; AI.allLog = store.get('aiAllLog', null);
 //~X_UI.89
+let aiAll = null; AI.allLog = store.get('aiAllLog', null);
+//~X_UI.90
 let aiAutoRes = null;
 // the same content gives the same text: order of the fields and empty ones do not count (opening a tab drops "memory: null")
 const aiPlain = x => !x || typeof x !== 'object' ? x : Array.isArray(x) ? x.map(aiPlain) : Object.fromEntries(Object.keys(x).filter(k => x[k] != null).sort().map(k => [k, aiPlain(x[k])]));
 const aiSame = (a, b) => JSON.stringify(aiPlain(a)) === JSON.stringify(aiPlain(b));
-//~X_UI.90
+//~X_UI.91
 // the analysis area again (when the wizard shows it); the focus moves only if it was inside the wizard
 function aiEvalDraw(focusSel) {
   if (S.tab !== 'coach' || AI.step !== AI_N - 1) return;
   const a = $('#ai'), had = a && document.activeElement && a.contains(document.activeElement);
   aiRedraw(had ? focusSel : null);
 }
-//~X_UI.91
+//~X_UI.92
 
 // One Simulate button (05.11.2026): the one under the court ("Simulieren" next to "Match starten"). Until then the
 // header had a second one. The number of simulations stands right next to it (06.11.2026, before in the header); the header

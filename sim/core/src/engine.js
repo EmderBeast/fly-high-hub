@@ -188,7 +188,11 @@ HFH.COUNTERS = {receive: 'quick', quick: 'block', block: 'power', power: 'receiv
 //   roll with blockBack1 would have sent back about 3). ts41R4Every: his R4 comes with every DELAYED BLOCK against a Power Spike, not
 //   once per match (twice in one match; table CDType 2, CDValue 1; 0 of 4 against a Quick Ult), and its [Enrage] lasts 8 net crossings
 //   (table buff 1111 TimeValue 8, seen in every case). Aone (SSR) R4 has the same buff values in the table and follows noLossTouch.
-HFH.CALIB = 53;
+// CALIB 54 (24.12.2026, version 4.63.326, the user's yes 24.12.2026 for the first three): fuAsS3Tab (Futakuchi After-School S3 6.5 %
+//   instead of 6 %), sfMemSelf (the memories of Kuroo and Daichi School Flag count the equipper himself while he is on the court),
+//   jazzHinata (bond Jazz: the team bonus only with Hinata Jazz on the court); yaS3Keep now also in JP: fewer than 5 [Effort] stacks
+//   of Yamaguchi (Halloween) are counted after a rally but stay (9 of 9 captured rallies).
+HFH.CALIB = 54;
 HFH.RALLY_BREAK_OLD = 8.85; // the pause up to 4.63.317 (fast device, the PC of the old captures)
 HFH.calibCC = () => ({
   time: {touch: 1.24, skill: 0, ult: 0, rallyBreak: 10.6, breakSpread: 4, start: 5.5, oppBlock: true, lastDig: true},
@@ -261,7 +265,7 @@ HFH.defaultCC = () => ({
   counterPct: [15, 20, 25],   // counter bonus at 4/5/6 tags (Receive 5/6/7), game text 30.10.2026
   counterAll: true,           // the bonus applies to the action power of all own actions
   region: 'auto',             // game version of the values (4.63.245): 'auto' = JP when a player of the team is not in Global yet, 'jp', 'gl'; 'glf' (4.63.291) = Global tables for every card they hold, JP only for 5604/5605/5703/5704
-  yaS3Keep: null,             // 4.63.291: Yamaguchi (Halloween) S3 below 5 [Effort] stacks counts them without removing them (Global tables, 61023112); null = by region (Global yes, JP no)
+  yaS3Keep: true,             // Yamaguchi (Halloween) S3 below 5 [Effort] stacks counts them without removing them (61023112): Global since 4.63.291, JP since 4.63.326 (captures: 9 of 9 rallies); false: they go after every rally
   jpUS: false,                // with region 'gl': Ushijima and Shirabu (Blazing Beach) with their JP values (4.63.264)
   oppSpecialty: 'receive',    // opponent lineup specialty ('always' = assume we always counter)
   // mode (4.64, 13.11.2026): 'cc' Club Contest, 'st' Specialty Trial. The Specialty Trial of the week is named after the
@@ -353,6 +357,9 @@ HFH.defaultCC = () => ({
   opMemTable: true,           // OP memory 250001 (Receive on the first entry): 2 rallies as buff 250001111-15 (Time 3, 2); false: 3 as the text
   ennoMem: true,              // Ennoshita memory 210002: its effects as the table (DEF Technique +3.2..6.4 %, after his scoring Power Spike the back row +4..8 % Receive for 3 net crossings, buffs 210002111-25; seen in JP captures); false: only its base stats as before
   uaBondGl: true,             // bond 1104 (Shirabu + Ushijima UR) with the Global tables: the spike gets +10 % Awareness for 2 net crossings (buff 111041121 ModifyTarget 9); JP: Strength (10); false: Strength in both
+  fuAsS3Tab: true,            // Futakuchi (After-School) S3: his Power Attack rises by 6.5 % of the Block stat of each teammate with a block skill, as buff 51043132 (Args [3, 10000, 650, ..]; 1,228 of 1,228 values in the captures); false: 6 % as the text
+  sfMemSelf: true,            // memories 226001 (Kuroo School Flag) and 256002 (Daichi School Flag): the equipper counts himself while he is on the court, at most 6 / 7 stacks (marks 226001131 / 256002121; JP captures: 4 stacks with 4 Nekoma players incl. him, 5 with 5 Karasuno players incl. him); false: only his teammates, no cap
+  jazzHinata: true,           // bond 1228 Jazz: the bonus is given at each round start by Hinata (Jazz) alone while he is on the court, for each Jazz player on the court (mark 112281131, buff 112281121 only in his bond list; Global captures: there in 57 of 57 rallies with him on the court, gone in 113 of 113 without); false: only counted anew while all three are on the court, the last value stays
   bbBondTurns: true,          // bond 1241 Blazing Beach: ATK/DEF Technique after the awakening starts for 3 rallies counted from the current one (buff 112411121-25 Time 3, 3); false: 3 + 1
   fuSlotSwap: true,           // 4.63.285: Futakuchi (1506) S1/S2 as in the game data: the serve at S1's level, the block bonus at S2's level (skill lists 1506101-03 / 1506201-03 swapped against their texts); false: as the texts, up to 4.63.284
   kjS2Table: true,            // 4.63.297: Kageyama (Jazz) S2 per game version as in the tables (buff 59022111-13 ModifyTarget): JP +60/80/100 % on the serve itself (160/180/200 %), Global on his Receive for 2 net crossings and the serve at 100 %; false: everywhere like JP and the text, up to 4.63.296
@@ -659,6 +666,8 @@ HFH.migrateCC = cc => {
   if (v < 52) for (const k of ['glKagS3', 'glIzaS1', 'glAkaS3', 'glYamS3', 'glNoyaMem', 'glWinterBond', 'collOut']) cc[k] = true;
   // CALIB 53 (4.63.324): a forced block touch stays a touch, Tsukishima (Practice) R4 with every Ult block
   if (v < 53) { cc.noLossTouch = true; cc.ts41R4Every = true; }
+  // CALIB 54 (4.63.326): three proven counting rules and Yamaguchi's (Halloween) left-over [Effort] stacks in JP
+  if (v < 54) for (const k of ['fuAsS3Tab', 'sfMemSelf', 'jazzHinata', 'yaS3Keep']) cc[k] = true;
   cc.calib = HFH.CALIB;
   return cc;
 };
@@ -2064,7 +2073,7 @@ HFH.VERSION_CODE = {'Sakura': 'Sakura', 'After-School': 'AS', 'Blazing Beach': '
 HFH.GIVEN = ['KORAI', 'ATSUMU', 'OSAMU', 'KENMA', 'LEV', 'DAICHI', 'ASAHI'];
 HFH.shortName = function (n) {
   const m = n.match(/^([A-Z'\- ]+?)(?: \((.+)\))?$/);
-  if (!m) return n;
+  if (!m || /^(WS|MB|OP)$/.test(n)) return n;   // a position stays as it is ("Power Attack Boost: WS")
   const parts = m[1].trim().split(' ');
   const cap = s => s.split('-').map(w => w.charAt(0) + w.slice(1).toLowerCase()).join('-');
   const given = parts[0], fam = parts.length > 1 ? parts[parts.length - 1] : parts[0];

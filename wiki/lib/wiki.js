@@ -280,7 +280,12 @@ window.HFH_JPCHG.params = {
   const daysBetween = (a, b) => Math.round((dOf(b) - dOf(a)) / 864e5);
   let LAG = 180;
   if (REL) { const sh = REL.chars.filter((c) => c.gl && c.jp).sort((x, y) => x.jp < y.jp ? -1 : 1).slice(-6).map((c) => daysBetween(c.jp, c.gl)).sort((x, y) => x - y); if (sh.length) LAG = sh[Math.floor(sh.length / 2)]; }
-  const RELC = {}; if (REL) REL.chars.forEach((c) => { RELC[c.id] = Object.assign({}, c, { glEst: !c.gl && c.jp ? addDays(c.jp, LAG) : null }); });
+  // Wer im Release-Plan kein Datum hat (Takeru Nakashima, UR: in Japan auf Bannern, in Global nie): sein erstes Banner zählt, geschätzt wird ab dem ersten normalen UR-Banner in Japan,
+  // wie in lib/bantimeline.js, im Wissen des Bots (tools/wissen/wiki.cjs) und auf „Für dich“ (tools/me/build.cjs)
+  const RELC = {}; if (REL) REL.chars.forEach((c) => {
+    const ban = (reg, kind) => (REL[reg] || []).filter((b) => (b.c || []).includes(c.id) && (!kind || b.kind === kind)).map((b) => b.s.slice(0, 10)).sort()[0] || null, gl = c.gl || ban("gl"), jp = c.jp || ban("jp"), from = c.jp || ban("jp", "UR") || jp;
+    RELC[c.id] = Object.assign({}, c, { gl, jp, glEst: !gl && from ? addDays(from, LAG) : null });
+  });
   const relName = (c) => { const x = charBy(c.id); if (x) return cName(x); const n = c.n || {}; return n[L()] || n.en || n.ja || String(c.id); };
   const KINDN = { de: { SP: "SP-Banner", UR: "UR-Banner", "UR-Auswahl": "UR-Auswahl", "SP-Auswahl": "SP-Auswahl", "UR-Wunsch": "UR-Wunsch" }, en: { SP: "SP Banner", UR: "UR Banner", "UR-Auswahl": "UR Select", "SP-Auswahl": "SP Select", "UR-Wunsch": "UR Wish" },
     es: { SP: "Banner SP", UR: "Banner UR", "UR-Auswahl": "Selección UR", "SP-Auswahl": "Selección SP", "UR-Wunsch": "Deseo UR" }, fr: { SP: "Bannière SP", UR: "Bannière UR", "UR-Auswahl": "Sélection UR", "SP-Auswahl": "Sélection SP", "UR-Wunsch": "Souhait UR" },
@@ -920,7 +925,7 @@ window.HFH_JPCHG.params = {
   function relTable(ls, now) {
     const t = w();
     return `<table class="wk-tbl wk-rel"><tr><th>${t.players}</th><th>${t.rarity}</th><th>🇯🇵 ${t.jp}</th><th>🌍 ${t.gl}</th><th>${t.lag}</th></tr>${ls.map((c) => {
-      const g = glDate(c), fut = g && g >= now; return `<tr class="${fut ? "fut" : ""}"><td>${relHead(c)}</td><td>${orb(c.r, "orb-s")} ${c.r}</td><td class="nw">${relDateCell(c, "jp")}</td><td class="nw">${relDateCell(c, "gl")}</td><td class="nw">${c.jp && g ? t.days(daysBetween(c.jp, g)) : "–"}</td></tr>`; }).join("")}</table>`;
+      const g = glDate(c), fut = g && g >= now; return `<tr class="${fut ? "fut" : ""}"><td>${relHead(c)}</td><td>${orb(c.r, "orb-s")} ${c.r}</td><td class="nw">${relDateCell(c, "jp")}</td><td class="nw">${relDateCell(c, "gl")}</td><td class="nw">${c.jp && g && (c.gl || daysBetween(c.jp, g) === LAG) ? t.days(daysBetween(c.jp, g)) : "–"}</td></tr>`; }).join("")}</table>`;
   }
   function renderBanners() {
     const root = $("#tab-banners"); if (!root) return;

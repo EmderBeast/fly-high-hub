@@ -40,8 +40,15 @@
     if (!IDX) { IDX = {}; hfhRelOrder(BASE).forEach((x, i) => { IDX[x] = i; }); }
     const i = IDX[id]; return i == null ? 9999 : i;
   }
+  // Gibt es die Karte in Global schon? Aus dem Release-Plan: ab dem Start ihres ersten Global-Banners. Wer im Plan gar nicht vorkommt, ist eine Grundkarte und war von Anfang an dabei.
+  // Ohne Plan null, dann gilt der Merker der Seite. Dieselbe Regel wie im Rechenkern (HFH.isGlobal, geprüft in tools/cc/nur-global-test.cjs).
+  function hfhInGlobal(id, t) {
+    const R = root.HFH_REL; if (!R || !Array.isArray(R.chars) || !Array.isArray(R.gl)) return null;
+    return !R.chars.some((c) => c.id === +id) || R.gl.some((b) => b.s && Date.parse(b.s + 'Z') <= (t || Date.now()) && (b.c || []).includes(+id));
+  }
+  root.hfhInGlobal = hfhInGlobal;
   root.hfhRelOrder = hfhRelOrder;
   root.hfhRelIdx = hfhRelIdx;
   root.hfhRelCmp = cmpRel;
-  if (typeof module !== 'undefined' && module.exports) module.exports = {hfhRelOrder, hfhRelIdx, BASE};
+  if (typeof module !== 'undefined' && module.exports) module.exports = {hfhRelOrder, hfhRelIdx, hfhInGlobal, BASE};
 })(typeof window !== 'undefined' ? window : globalThis);

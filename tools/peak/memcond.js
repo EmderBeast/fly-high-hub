@@ -27,7 +27,7 @@ if (!isMainThread) {
   const ai = M.atk.map((c, i) => i).filter(i => ok(M.atk[i])), dj = M.def.map((c, j) => j).filter(j => ok(M.def[j]));
   const A = ai.map(i => ({i, w: dj.reduce((s, j) => s + cell[i + ':' + j], 0) / dj.length})).sort((x, y) => y.w - x.w).map(x => x.i);
   const Dd = dj.map(j => ({j, w: 1 - ai.reduce((s, i) => s + cell[i + ':' + j], 0) / ai.length})).sort((x, y) => y.w - x.w).map(x => x.j);
-  const ownMemId = id => { const c = D.charById[id]; const m = D.memories.filter(m => m.pos === c.pos && m.name.toUpperCase().includes(c.name.toUpperCase())).sort((a, b) => b.id - a.id)[0]; return m ? m.id : null; };
+  const ownMemId = id => { const c = D.charById[id], n = c.name.toUpperCase(), l = D.memories.filter(m => m.pos === c.pos && m.name.toUpperCase().includes(n)).sort((a, b) => b.id - a.id), m = l.find(m => m.name.toUpperCase().endsWith(': ' + n)) || l[0]; return m ? m.id : null; };   // 24.12.2026: the one named after exactly this card first; the newest with his name can belong to a version Global does not have
   const players = t => { const ins = new Set((t.subs || []).map(s => +s.in)); return [...Object.values(t.slots), ...(t.bench || []).filter(p => p && ins.has(p.id))].filter(Boolean); };
   const setMem = (t, id, m, off) => { const u = clone(t); for (const p of [...Object.values(u.slots), ...(u.bench || [])]) if (p && p.id === id) p.memory = m === 1 ? null : {id: m, lv: 5}; if (off) u._noDebuff = true; return u; };
   const jobs = [], meta = [];
