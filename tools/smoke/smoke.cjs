@@ -127,13 +127,13 @@ const IGNORE = [/Failed to load resource/i, /net::ERR_/i, /chat-api/i];
     console.log((u.length ? 'FAIL ' : 'ok   ') + 'client download findable' + (u.length ? '\n  ' + u.join('\n  ') : ''));
     if (u.length) bad.push('client'); await c4.close();
   }
-  // Team Builder fest in der Leiste oben und unten am Handy (17.12.2026, Emder: meistgenutzte Seite)
+  // Team Builder fest in der Leiste oben (17.12.2026, Emder: meistgenutzte Seite), am Handy im Menü ☰ (24.12.2026: dort gehört die Mitte der Leiste „Mein Team“)
   if (!process.env.ONLY) for (const vp of [{ width: 1280, height: 900 }, { width: 1000, height: 800 }, { width: 390, height: 800 }]) {
     const c5 = await b.newContext({ viewport: vp, locale: 'en-US', isMobile: vp.width < 600, hasTouch: vp.width < 600 }), p = await c5.newPage(), errs = [];
     p.on('pageerror', e => errs.push('pageerror: ' + (e.message || e)));
     try {
       await p.goto(`${BASE}/index.html`, { waitUntil: 'load', timeout: 60000 }); await p.waitForTimeout(WAIT);
-      const sel = vp.width < 900 ? '#bottom a[href="#wiki/team-builder"]' : '#bar > a.tab.tb';
+      const sel = vp.width < 900 ? '#side a[href="#wiki/team-builder"]' : '#bar > a.tab.tb';
       if (!(await p.$(sel))) errs.push('team builder tab missing');
       else {
         if (vp.width >= 900 && await p.evaluate(() => { const e = document.getElementById('bar'); return e.scrollWidth > e.clientWidth; })) errs.push('top bar overflows');
@@ -178,11 +178,11 @@ const IGNORE = [/Failed to load resource/i, /net::ERR_/i, /chat-api/i];
         if (pkSix !== 'peak/lineup peak/potentials peak/resonance peak/meta peak/ai-coach peak/inventory wiki/peak-videos') errs.push('Peak menu order: ' + pkSix);
       } else {
         const bot = await p.evaluate(() => [...document.getElementById('bottom').children].map(e => e.getAttribute('href') || '.' + e.className.split(' ')[0]).join(' '));
-        if (bot !== '#wiki/home #cc-home #peak-home #wiki/team-builder .bmore') errs.push('bottom bar: ' + bot);
+        if (bot !== '#wiki/home #cc-home #me/for-you #peak-home #me') errs.push('bottom bar: ' + bot);   // mehr dazu: tools/hub/leiste-test.cjs
         const fit = await p.evaluate(() => [...document.getElementById('bottom').children].every(e => e.scrollWidth <= e.clientWidth + 1));
         if (!fit) errs.push('bottom bar: a label does not fit');
-        await p.click('#bottom .bmore'); await p.waitForTimeout(500);
-        if (!(await p.evaluate(() => document.body.classList.contains('drawer')))) errs.push('“More” does not open the menu');
+        await p.click('#menuBtn'); await p.waitForTimeout(500);
+        if (!(await p.evaluate(() => document.body.classList.contains('drawer')))) errs.push('☰ does not open the menu');
         for (const a of ['pulls', 'cards', 'events', 'more']) if (!(await p.$(`#side .area[data-a="${a}"]`))) errs.push('menu: section ' + a + ' missing');
         await p.click('#shade', { position: { x: 380, y: 300 } }); await p.waitForTimeout(300);
         await p.click('#bottom a[href="#cc-home"]'); await p.waitForTimeout(1500);
