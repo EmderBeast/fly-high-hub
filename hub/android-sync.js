@@ -169,6 +169,7 @@
     ready.then(() => {
       noted();
       if (!item) return;
+      if (item.owner && item.outage && !id() && !silent()) remember({data:item.data});   // it was a guess: nobody is signed in
       // A failed session lookup is not evidence that the account changed.
       if (item.owner && !id()) return;
       if (id() && setting() === "off" || item.owner && item.owner !== id()) return reset();

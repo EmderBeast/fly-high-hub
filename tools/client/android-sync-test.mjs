@@ -287,6 +287,18 @@ assert.equal(accounts.list.length,3,"no duplicate profile after login");
   }
   sent = posts.length; user = {id:"x"}; delete win.HFHAccount; hub = await page();
   assert.equal(posts.length, sent, "somebody else: not sent");
+  // the Hub is back and says that nobody is signed in: then it was a guess, and it is asked like any other
+  user = {id:"d"}; hub = await page(); user = null; hub = await page(); win.HFHAccount = {on:false}; await login(hub); later();
+  delete win.HFHAccount; hub = await page(); later(); count(); sent = posts.length;
+  user = {id:"d"}; hub = await page();
+  assert.deepEqual([posts.length, count()], [sent, 1]);
+  assert.match(hub.html(), /loaded while you were not signed in/);
+  // no guess: loaded while signed in, the upload failed and then the session ran out. Sent when the same account is back
+  hub.action("android-skip"); fail = true; await login(hub); fail = false;
+  user = null; hub = await page(); later(); count(); sent = posts.length;
+  user = {id:"d"}; hub = await page();
+  assert.deepEqual([posts.length, count()], [sent + 1, 0]);
+  user = {id:"x"}; hub = await page(); count();
   // ... and whoever has closed the question is not asked again after every failure
   assert.equal(await login(hub), 1); later();
   for (let i = 0; i < 3; i++) {
