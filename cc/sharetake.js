@@ -27,6 +27,7 @@
       if (!A.hasCards(T)) throw new Error('bad');   // keine einzige bekannte Karte: kein Team
       T.guest = true;   // eigene Werte, der Kader bleibt unberührt (siehe GUEST_T in index.html)
       const {S} = A, name = safe(String(j.name || '')).slice(0, 40) || 'Team';
+      if (HFH.soonOff) HFH.soonOff();   // „Bald in Global“ (oder „Lädt …“ dafür) käme sonst über das Team, auch wenn die Ansicht erst nach ihm fertig lädt
       if (S.prof === 'best') A.switchProfile('mine');   // „Beste Teams“ hat nur feste Reiter
       // voll: in den ersten leeren Reiter, nie über ein fertiges Team
       const leer = t => !A.isFixedTab(t) && !A.teamMembers(t.team).length, voll = A.normalTeams() >= A.TEAM_MAX;
