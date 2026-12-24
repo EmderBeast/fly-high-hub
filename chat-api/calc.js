@@ -16,7 +16,7 @@ const fmt = (n) => Math.round(n).toLocaleString("en-US"), pct = (p) => (p > 1 - 
 // Web-Fassung: "root" ist hier das fertige Datenobjekt (chat-api/daten.js).
 const hub = (H) => H;
 const norm = (s) => String(s || "").toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/[^a-z0-9\s]/g, " ");
-const ALIAS = { ws: "winter sports", wb: "winter break", scf: "school festival", te: "term end", ff: "fireworks festival", spf: "sports festival", as: "after school", bb: "blazing beach", hw: "halloween" };
+const ALIAS = { __proto__: null, ws: "winter sports", wb: "winter break", scf: "school festival", te: "term end", ff: "fireworks festival", spf: "sports festival", as: "after school", bb: "blazing beach", hw: "halloween" };
 // Release-Liste (UR/SP mit Daten) plus die Basiskarten SSR/SR/R/N aus den Spieler-Einträgen (gibt es in Global und JP seit Start).
 // Ohne die Basiskarten ließen sich z. B. Libero Komi (SSR) oder Tanaka (SSR) in den Simulationen nicht tauschen.
 let CARDS = null, CARDS_KEY = null;
@@ -106,6 +106,7 @@ function eventPlan(H, region, skip) {
   return { day, iv };
 }
 const DAYS = { daily: 1, "20h": 20 / 24, weekly: 7, biweekly: 14, monthly: 365.25 / 12 };
+const FAR = 3650; // so viele Tage rechnet er höchstens voraus
 const FREQ = { daily: "daily", weekly: "weekly", biweekly: "every 2 weeks", monthly: "monthly", once: "once", "20h": "every 20 hours" };
 
 // input: { current, sp_tickets?, ur_tickets?, memory_tickets?, pity?, copies?, date?, goal?, player?, region?, today_done?, use_defaults?, dailies?, ranks?, extras?, shops?, off?, sources?, extra_daily?, monthly_pass?, premium_pass? }
@@ -131,7 +132,7 @@ export function diamonds(root, input = {}, now = new Date()) {
   const inp = { start, done: input.today_done !== false, have, sources: [...sources, ...passes], plan: events }, tix = (st) => C.CUR.slice(1).filter((c) => Math.floor(st[c])).map((c) => `${fmt(st[c])} ${TIX[c]}`).join(", ");
 
   let target = null, card = null, ban = null;
-  if (DAY.test(input.date)) { const label = input.date.slice(0, 10); target = C.dn(label); if (C.iso(target) !== label) return `${label} is not a date.`; if (target < start) return `The date ${label} is in the past.`; }
+  if (DAY.test(input.date)) { const label = input.date.slice(0, 10); target = C.dn(label); if (C.iso(target) !== label) return `${label} is not a date.`; if (target < start) return `The date ${label} is in the past.`; if (target > start + FAR) return `The date ${label} is more than 10 years away. This calculator looks at most 10 years ahead (until ${C.iso(start + FAR)}).`; }
   else if (input.player) {
     const cs = findPlayer(root, input.player);
     if (!cs.length) return `No player found for "${input.player}". Use the full name and variant, e.g. "Oikawa School Festival".`;
@@ -157,7 +158,7 @@ export function diamonds(root, input = {}, now = new Date()) {
   }
   if (num(input.goal)) {
     const g = num(input.goal); let hit = have.dia >= g ? start : null;
-    if (hit == null) C.walk(inp, start + 3650, (d, st) => { if (hit == null && st.dia >= g) hit = d; });
+    if (hit == null) C.walk(inp, start + FAR, (d, st) => { if (hit == null && st.dia >= g) hit = d; });
     lines.push(hit != null ? `Goal ${fmt(g)} diamonds reached on ${C.iso(hit)} (in ${hit - start} days).` : `Goal ${fmt(g)} not reached within 10 years with this income.`);
   }
   if (off.length) lines.push(`Switched off: ${off.map((s) => s.n).join(", ")}.`);
