@@ -21,14 +21,20 @@ const cards = {};
 const TAG = { Power: 'p', Quick: 'q', Block: 'b', Receive: 'r' };
 for (const c of C.chars) cards[c.id] = [short(c.name), c.rarity, c.pos, c.school || '', (c.spec || []).map(t => TAG[t] || '').join('')];
 
-// ---- CC: je Karte ihr eigenes Bestteam (Tierliste v2). [id, Rang, Team %, Beitrag %, beste Specialty, Start, Ende, Libero, Hauptangreifer, {opp: Team %}, Bank]
+// ---- CC: je Karte ihr eigenes Bestteam (Tierliste v2). [id, Rang, Team %, Beitrag %, beste Specialty, Start, Ende, Libero, Hauptangreifer, {opp: Team %}, Bank, gilt]
 // Bank = wer zum Team gehört, aber weder im Start noch am Ende steht: hilft nur von draußen (Sugawara AS, Kunimi SpF) oder kommt für einen Ballwechsel
-// rein und geht wieder (Tanaka in JP). Letztere kennt nur das gemessene Bestteam mit denselben sechs Startern (C.best, mit Wechseln)
-function tierList(list) {
-  const extra = t => { const M = Object.values(C.best || {}).find(b => b.s.join() === t.s.join() && b.li === t.li), e = t.e || t.s;
-    return [...new Set((t.bench || []).concat(M ? (M.subs || []).map(x => x.in).filter(id => !t.s.includes(id) && !e.includes(id)) : []))]; };
-  return (list || []).filter(x => x.team && x.team.s).map(x => [x.id, x.t, r1(x.v), r1(x.b), x.best || '', x.team.s, x.team.e || x.team.s, x.team.li || null, x.team.main || null,
-    Object.fromEntries(OPP.filter(o => x.per && x.per[o]).map(o => [o[0], r1(x.per[o][0])])), extra(x.team)]);
+// rein und geht wieder (Tanaka in JP)
+// Gegen jeden Boss-Typ hat die Karte ein eigenes Bestteam (HFH.PTEAM), hier steht nur das gegen ihren besten. gilt = die Boss-Typen, gegen die es genau dieses Team ist:
+// Nur dort darf {opp: Team %} für dieses Team stehen, sonst gehört die Zahl zu einer anderen Aufstellung mit anderen Karten (me/sparen.js, 24.12.2026)
+function tierList(list, reg) {
+  const PT = (C.pteam || {})[reg], pt = (id, o) => { const R = PT && PT.T[id] && PT.T[id][o], t = R && R[3], p = i => i == null ? null : PT.P[i].id; return t && { s: [1, 2, 3, 4, 5, 6].map(k => p(t.slots[k])), li: p(t.libero), b: (t.bench || []).map(p).filter(Boolean), u: (t.subs || []).filter(x => x && x.in).map(x => [x.afterRally, x.out, x.in]) }; };
+  const extra = (t, T) => { const M = T || Object.values(C.best || {}).map(b => ({ s: b.s, li: b.li, b: (b.subs || []).map(x => x.in) })).find(b => b.s.join() === t.s.join() && b.li === t.li), e = t.e || t.s;
+    return [...new Set((t.bench || []).concat(M ? M.b.filter(id => !t.s.includes(id) && !e.includes(id)) : []))]; };
+  const gleich = (a, b) => a && b && ['s', 'li', 'u'].every(k => JSON.stringify(a[k]) === JSON.stringify(b[k])) && a.b.slice().sort().join() === b.b.slice().sort().join();
+  return (list || []).filter(x => x.team && x.team.s).map(x => { const T = pt(x.id, OPP.find(o => o[0] === (x.best || '')[0])), passt = T && T.s.join() === x.team.s.join() && T.li === (x.team.li || null);
+    if (PT && x.t !== 'L' && !passt) throw new Error(`Tierliste und HFH.PTEAM passen nicht zusammen: ${reg} ${x.id}`);
+    return [x.id, x.t, r1(x.v), r1(x.b), x.best || '', x.team.s, x.team.e || x.team.s, x.team.li || null, x.team.main || null, Object.fromEntries(OPP.filter(o => x.per && x.per[o]).map(o => [o[0], r1(x.per[o][0])])), extra(x.team, passt && T),
+      passt ? OPP.filter(o => gleich(pt(x.id, o), T)).map(o => o[0]).join('') : (x.best || '')[0] || '']; });
 }
 const T2 = C.tier2 || {};
 // jpTop: Punkte des stärksten JP-Teams geteilt durch die des stärksten Global-Teams, je Gegner (HFH.BEST_AVG). Beide Listen zählen in
@@ -37,7 +43,21 @@ const T2 = C.tier2 || {};
 const AVG = L.listAvg(C), jpTop = Object.fromEntries(OPP.map(o => o[0]).filter(o => AVG['b_g_' + o] && AVG['b_jp_' + o])
   .map(o => [o, Math.round(1000 * AVG['b_jp_' + o] / AVG['b_g_' + o]) / 1000]));
 const neu = Object.fromEntries(Object.keys(C.tl3.base).map(reg => [reg, L.listNew(C, reg)]).filter(x => x[1]).map(([reg, { date, from, to }]) => [reg, { date, from, to }]));
-const ccOut = { date: T2.date, ver: T2.ver, sim: C.version, gl: tierList(T2.gl), jp: tierList(T2.jp), best: C.best, jpTop, ...(Object.keys(neu).length ? { neu } : {}) };
+const ccOut = { date: T2.date, ver: T2.ver, sim: C.version, gl: tierList(T2.gl, 'gl'), jp: tierList(T2.jp, 'jp'), best: C.best, jpTop, ...(Object.keys(neu).length ? { neu } : {}) };
+
+// ---- Grundteams (24.12.2026): Teams, die im Hub stehen, vom Einsteiger ohne SP bis zu den kommenden Karten, je Platz mit dem gemessenen Ersatz (tools/me/teams.json,
+// gemessen mit tools/me/grundteams.cjs). Daraus rechnet me/sparen.js das stärkste Team, das jemand mit seinen Karten stellen kann. 100 % ist dort das Bestteam von heute:
+//   skala = Bestteam, mit dem die Tierliste gerechnet ist, geteilt durch das von heute (je Region und Boss-Typ; 1, solange die Tierliste zum heutigen gehört)
+//   Kommt ein neues Bestteam dazu, bevor die Grundteams neu gemessen sind, rutschen sie um denselben Anteil nach unten, statt weiter als 100 % dazustehen
+const TM = (() => { try { return JSON.parse(rd('tools/me/teams.json')); } catch (e) { return null; } })();
+if (TM) {
+  const heute = Object.fromEntries(Object.entries((C.bestAvg && C.bestAvg.tabs) || {}).map(([k, t]) => [k, t.avg])), key = (reg, o) => `b_${reg === 'jp' ? 'jp' : 'g'}_${o}`, teil = (a, b) => a && b ? a / b : 1, je = f => Object.fromEntries(OPP.map(o => o[0]).map(o => [o, f(o)]));
+  ccOut.skala = Object.fromEntries(['gl', 'jp'].map(reg => [reg, je(o => Math.round(1e4 * teil(AVG[key(reg, o)], heute[key(reg, o)])) / 1e4)]));
+  const rutsch = Object.fromEntries(['gl', 'jp'].map(reg => [reg, je(o => teil((TM.avg || {})[key(reg, o)], heute[key(reg, o)]))])), alt = Object.entries(rutsch).flatMap(([reg, x]) => Object.keys(x).filter(o => Math.abs(x[o] - 1) > 0.005).map(o => reg + ' ' + o));
+  if (alt.length) console.log(`Hinweis: „Beste Teams“ ist neuer als die Grundteams (${alt.join(', ')}). Neu messen: node tools/me/grundteams.cjs`);
+  ccOut.teams = TM.cc.map(({ k, ...t }) => Object.assign(t, t.v ? { v: r1(t.v * rutsch.gl[t.o]) } : {}, t.r ? { r: r1(t.r * rutsch.gl[t.o]) } : {}, t.j ? { j: r1(t.j * rutsch.jp[t.o]) } : {}));
+  ccOut.ers = TM.ers; ccOut.team = { date: TM.date, ver: TM.ver };
+}
 
 // ---- Peak: Angriffs- und Abwehr-Teams der Meta mit einfachem Wert (Siegquote gegen die Teams derselben Region)
 const pf = {}; for (const f of L.PEAK_FILES) { try { pf[f] = rd('peak/' + f); } catch (e) {} }
@@ -60,6 +80,14 @@ const peakOut = { date: P.meta.timeDate || P.meta.date, atk: [], def: [] };
     if (!ws.length) return; const x = team(d, 'def', j); x.sc = r1(100 * (1 - ws.reduce((a, b) => a + b, 0) / ws.length)); peakOut.def.push(x);
   });
   peakOut.atk.sort((a, b) => b.sc - a.sc); peakOut.def.sort((a, b) => b.sc - a.sc);
+  // Teams mit Ersatz auch hier (tools/me/teams.json): Die Siegquote in der eigenen Region ist die aus der Liste, sobald das Team dort steht, die in der anderen ist gemessen.
+  // gs = was ein Team aus Japan gegen die Teams schafft, die in Global gespielt werden
+  if (TM && TM.peak && TM.peak.length) {
+    const sc = new Map(), wer = o => [1, 2, 3, 4, 5, 6].map(k => o[k] ? +o[k].id : null), sig = (k, T) => L.peakSig(k, wer(T.slots), T.libero && T.libero.id, (T.bench || []).filter(Boolean).map(b => +b.id));
+    for (const k of ['atk', 'def']) for (const x of peakOut[k]) { const id = sig(k, M[k][x.i].team), gs = (TM.pkgl || {})[id]; sc.set(id, [x.g ? 'v' : 'j', x.sc]); if (!x.g && gs != null) x.gs = gs; }
+    peakOut.teams = TM.peak.map(({ k, ...t }) => { const x = sc.get(L.peakSig(t.o, t.s, t.li, t.b)); if (!x) console.log(`Hinweis: ${k} steht nicht mehr in der Peak-Meta. Neu messen: node tools/me/grundteams.cjs`); return x ? Object.assign(t, { [x[0]]: x[1] }) : t; });
+    peakOut.ers = TM.ersPeak;
+  }
   // Kurznamen aus der Peak-Meta für Karten ohne Eintrag
   M.atk.concat(M.def).forEach(t => { const s = t.start || {}; (t.startNames || []).forEach((n, k) => { const id = s[k + 1]; if (id && !cards[id]) cards[id] = [n, '', '', '']; }); });
 }
