@@ -322,7 +322,7 @@ window.HFH_JPCHG.params = {
       <div class="wk-art"><div class="wk-main">
         <h1 class="wk-h1">${esc(o.title)}${o.sub ? ` <small>${esc(o.sub)}</small>` : ""}</h1>
         <p class="wk-lead">${o.lead}</p>
-        ${o.top ? `<div class="wk-top">${toc}${o.top}</div>` : toc}
+        ${o.top ? `<div class="wk-topw"><div class="wk-top">${toc}${o.top}</div></div>` : toc}
         ${secs.map((s) => `<section class="wk-sec" id="wk-${s[0]}"><h2>${esc(s[1])}</h2>${s[2]}</section>`).join("")}
       </div><aside class="wk-ibox">${o.box}</aside></div>`;
   }

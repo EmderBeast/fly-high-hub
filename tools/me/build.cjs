@@ -83,12 +83,15 @@ const relOut = {
   glPlan: C.glRelease
 };
 
-// JP-only-Karten ohne Global-Termin: geschätzter Global-Start = JP-Start + mittlerer Abstand (wie die JP-Vorschau)
+// JP-only-Karten ohne Global-Termin: geschätzter Global-Start = JP-Start + üblicher Abstand. Üblich = Median der letzten sechs Karten mit beiden
+// Terminen, wie im Release-Plan des Wikis (LAG in wiki/lib/wiki.js) und im Wissen des Bots. Bis 24.12.2026 zählten hier alle Karten seit dem Start
+// (208 statt 180 Tage): „Für dich“, JP-Vorschau und Vergleich nannten dieselbe Karte vier Wochen später als das Wiki. Nachgerechnet an den letzten
+// 25 Karten lag der alte Weg im Mittel 32 Tage daneben, dieser 9
 {
-  const lags = relOut.chars.filter(c => c[1] && c[2] && c[3]).map(c => (new Date(c[1]) - new Date(c[2])) / 864e5).filter(x => x > 0).sort((a, b) => a - b);
-  const lag = lags.length ? lags[Math.floor(lags.length / 2)] : 300;
+  const lags = REL.chars.filter(c => c.gl && c.jp).sort((x, y) => x.jp < y.jp ? -1 : 1).slice(-6).map(c => Math.round((new Date(c.gl) - new Date(c.jp)) / 864e5)).sort((a, b) => a - b);
+  const lag = lags.length ? lags[Math.floor(lags.length / 2)] : 180;
   relOut.est = relOut.chars.filter(c => !c[3] && !c[1] && c[2] && !relOut.glPlan[c[0]]).map(c => [c[0], new Date(new Date(c[2]).getTime() + lag * 864e5).toISOString().slice(0, 10)]);
-  relOut.lag = Math.round(lag);
+  relOut.lag = lag;
 }
 
 // ---- Kartenlisten stehen überall in der Reihenfolge des Global-Release-Plans (wiki/lib/relorder.js). Fertig sortiert, damit me/ die

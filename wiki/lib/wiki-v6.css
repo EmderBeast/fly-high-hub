@@ -150,7 +150,8 @@
   .wk .wk-ib-pic .pcard3 { width: 150px; }
 }
 
-/* „Wie gut ist er?“ (lib/staerke.js): am PC neben dem Inhaltsverzeichnis, am Handy darüber */
+/* „Wie gut ist er?“ (lib/staerke.js): neben dem Inhaltsverzeichnis, wenn dafür Platz ist (gemessen am Artikel, denn ohne Hub-Rahmen steht links noch die Seitenleiste), sonst darüber */
+.wk .wk-topw { container-type: inline-size; }
 .wk .wk-top { display: flex; gap: 16px; align-items: flex-start; margin: 0 0 18px; }
 .wk .wk-top .wk-toc { flex: none; margin: 0; }
 .wk .wk-st { flex: 1 1 0; min-width: 0; max-width: 820px; container-type: inline-size; padding: 12px 16px 14px; background: var(--h-card); border: 1px solid var(--h-line); border-top: 3px solid var(--h-main); border-radius: var(--h-rad-l); }
@@ -198,8 +199,8 @@
 .wk .wk-st .hint2 { margin: 10px 0 0; }
 .wk .st-z { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 0 10px; }
 .wk .st-z > span:not(.st-t) { white-space: nowrap; }
-@container (max-width: 460px) { .wk .st-2 { grid-template-columns: 1fr; } .wk .st-2 > div + div { margin-top: 12px; padding: 12px 0 0; border-left: 0; border-top: 1px solid var(--h-line); } }
-@media (max-width: 1000px) { .wk .wk-top { flex-direction: column; } .wk .wk-top .wk-toc { width: 100%; } .wk .wk-st { order: -1; flex: none; width: 100%; max-width: none; } }
+@container (max-width: 520px) { .wk .st-2 { grid-template-columns: 1fr; } .wk .st-2 > div + div { margin-top: 12px; padding: 12px 0 0; border-left: 0; border-top: 1px solid var(--h-line); } }
+@container (max-width: 640px) { .wk .wk-top { flex-direction: column; } .wk .wk-top .wk-toc { width: 100%; } .wk .wk-top .wk-st { order: -1; flex: none; width: 100%; max-width: none; } }
 
 /* Kategorien */
 .wk .wk-schools { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 12px; }

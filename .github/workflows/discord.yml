@@ -29,6 +29,8 @@ on:
       - client/download/index.html
       - client/tests/**
       - me/reports/**
+      - me/vergleich-kern.js
+      - me/sparen.js
       - discord/videos.json
       - tools/video/videos/**
       - tools/discord/**

@@ -6,13 +6,16 @@
    - Werte, die es nicht gibt, heißen auch so: R- und N-Karten, neue Karten, Karten, die noch nicht in Global sind (dann stehen die Werte aus Japan da)
    - Global/Japan umschalten, „Habe ich“ schreibt in „Meine Karten“ (hfh:own) und nimmt es wieder zurück, andere Einträge bleiben
    - Kopien aus dem CC-Konto: eigene Stufe am Balken und der nächste Schritt, den man merkt
+   - derselbe geschätzte Global-Termin wie in der Tabelle daneben; ist eine Schätzung verstrichen, heißt die Karte nicht „neu in Global“
+   - wer noch nicht in Global ist, zeigt keine japanischen Banner; Kopien zählen wie auf „Welche SP soll ich nehmen?“
+   - ändert ein anderer Tab die Karten, bleibt eine andere offene Wiki-Seite unberührt (ein Video liefe sonst von vorn)
    - am Handy stehen die zwei wichtigsten Werte auf dem ersten Bildschirm gleich unter dem Bild, der Kasten vor den Skills */
 'use strict';
 const { chromium } = require('playwright'), http = require('http'), fs = require('fs'), path = require('path'), vm = require('vm');
 const ROOT = path.resolve(process.argv[2] || path.join(__dirname, '..', '..')), rd = p => fs.readFileSync(path.join(ROOT, p), 'utf8');
 let bad = 0; const ok = (c, t) => { if (!c) bad++; console.log((c ? 'ok     ' : 'FEHLER ') + t); };
-const w = {}; w.window = w; for (const f of ['me/data.js', 'reso/data.js', 'wiki/lib/staerke-daten.js']) vm.runInNewContext(rd(f), w);
-const D = w.HFHME, R = w.RESO, X = w.HFH_STAERKE, K = require(path.join(ROOT, 'me/vergleich-kern.js')), S = require(path.join(ROOT, 'tools/me/staerke.cjs')), now = Date.now();
+const w = {}; w.window = w; for (const f of ['me/data.js', 'reso/data.js', 'wiki/lib/staerke-daten.js', 'wiki/lib/release.js']) vm.runInNewContext(rd(f), w);
+const REL = w.HFH_REL, D = w.HFHME, R = w.RESO, X = w.HFH_STAERKE, K = require(path.join(ROOT, 'me/vergleich-kern.js')), S = require(path.join(ROOT, 'tools/me/staerke.cjs')), now = Date.now();
 const KORAI = 5701, ids = Object.keys(D.cards).map(Number), beiR = (a, r) => a[Math.min(a.length, r) - 1];
 
 // ---------------------------------------------------------------- 1. Der Auszug
@@ -27,6 +30,10 @@ const KORAI = 5701, ids = Object.keys(D.cards).map(Number), beiR = (a, r) => a[M
     const T = ['r', 'p', 'q', 'b'].map(o => D.cc.best[`b_${g === 'gl' ? 'g' : 'jp'}_${o}`]).filter(Boolean), feld = t => new Set(t.s.concat(t.li, (t.subs || []).map(s => s.in))); ok(ids.every(id => (neu.top[g][id] || 0) === T.filter(t => feld(t).has(id)).length) && neu.top.of[g] === T.length, `${g}: „spielt in n von ${T.length} Bestteams“ stimmt`);
   }
   ok(Object.keys(neu.soon).every(id => !neu.c.gl[id]), `${Object.keys(neu.soon).length} Karten sind noch nicht in Global und haben dort keinen Wert`);
+  // Die Schätzung im Wiki: Median der letzten sechs Karten mit beiden Terminen (LAG in wiki/lib/wiki.js)
+  const l = REL.chars.filter(c => c.gl && c.jp).sort((a, b) => a.jp < b.jp ? -1 : 1).slice(-6).map(c => Math.round((new Date(c.gl) - new Date(c.jp)) / 864e5)).sort((a, b) => a - b), lag = l[Math.floor(l.length / 2)];
+  const falsch = Object.entries(neu.soon).filter(([id, s]) => { const c = REL.chars.find(x => x.id === +id); return s[1] && c && c.jp && s[0] !== new Date(new Date(c.jp).getTime() + lag * 864e5).toISOString().slice(0, 10); });
+  ok(D.rel.lag === lag && !falsch.length, `geschätzte Global-Termine wie im Release-Plan des Wikis (Japan + ${lag} Tage)${falsch.length ? ' – falsch: ' + falsch.map(x => x[0]).join() : ''}`);
 }
 
 // ---------------------------------------------------------------- 2. Die Seite
@@ -38,11 +45,12 @@ const server = http.createServer((q, r) => {
 });
 (async () => {
   await new Promise(done => server.listen(0, '127.0.0.1', done)); const BASE = `http://127.0.0.1:${server.address().port}`, b = await chromium.launch();
-  const open = async (id, { w = 1280, h = 720, lang = 'de', ls = {}, handy } = {}) => {
+  const open = async (id, { w = 1280, h = 720, lang = 'de', ls = {}, handy, heute, direkt } = {}) => {
     const c = await b.newContext({ viewport: { width: w, height: h }, isMobile: !!handy, hasTouch: !!handy, locale: 'en-US', serviceWorkers: 'block' }), p = await c.newPage(); p.errs = []; p.on('pageerror', e => p.errs.push(String(e.message || e)));
     await c.route(u => u.hostname !== '127.0.0.1' && /^https?:/.test(u.protocol), r => r.abort());
     await p.addInitScript(o => { for (const k in o) if (localStorage.getItem(k) === null) localStorage.setItem(k, o[k]); }, Object.assign({ 'hfh:lang': lang, 'hfhtools:lang': lang }, ls));
-    await p.goto(BASE + '/index.html#wiki/player-' + id); let f; for (let i = 0; i < 100 && !f; i++) { f = p.frames().find(x => x.url().includes('/wiki/')); await p.waitForTimeout(100); }
+    if (heute) await p.clock.setFixedTime(new Date(heute));
+    await p.goto(BASE + (direkt ? '/wiki/#player-' : '/index.html#wiki/player-') + id); let f = direkt ? p.mainFrame() : null; for (let i = 0; i < 100 && !f; i++) { f = p.frames().find(x => x.url().includes('/wiki/')); await p.waitForTimeout(100); }
     await f.waitForSelector('.wk-st', { timeout: 20000 }); await p.waitForTimeout(400); return { p, f, c };
   };
   const text = f => f.evaluate(() => document.querySelector('.wk-st').innerText.replace(/\u00a0/g, ' ')), gross = f => f.evaluate(() => [...document.querySelectorAll('.wk-st .st-n b')].map(e => e.textContent.replace(/\u00a0/g, ' ')));
@@ -82,8 +90,32 @@ const server = http.createServer((q, r) => {
     ok(/R and N cards are not measured for Club Contest/.test(await text(f)) && await f.evaluate(() => !document.querySelector('.st-hab')), `R-Karte (${D.cards[klein][0]}): „nicht gemessen“, kein Prozentwert, kein „Habe ich“`);
     const geh = async id => { await f.evaluate(i => { location.hash = '#player-' + i; }, id); await p.waitForTimeout(400); return text(f); };
     if (bald) ok(/Not in Global yet, (planned|estimated) for .* values from Japan/.test(await geh(bald)) && (await gross(f))[0] === Math.round(Math.min(100, X.c.jp[bald][1])) + '%', `noch nicht in Global (${D.cards[bald][0]}): Termin und die Werte aus Japan`);
+    // Termine: Kasten und Tabelle daneben nennen denselben Tag, und japanische Banner stehen bei Global nicht als seine Banner da
+    const est = Object.keys(X.soon).map(Number).filter(id => X.soon[id][1] && X.soon[id][0] > new Date(now).toISOString().slice(0, 10)), zwei = [];
+    for (const id of [est[0], est[est.length - 1]].filter(Boolean)) { await geh(id); zwei.push(await f.evaluate(() => { const T = /(\d{2}\/\d{2}\/\d{4}|\d{2}\.\d{2}\.\d{4})/, a = T.exec(document.querySelector('.wk-st .st-w').textContent), z = [...document.querySelectorAll('.wk-ib tr')].find(r => /🌍/.test(r.textContent)), b = z && T.exec(z.textContent); return [a && a[1], b && b[1]]; })); }
+    ok(zwei.length && zwei.every(([a, b]) => a && a === b), `geschätzter Termin im Kasten und in der Tabelle gleich (${zwei.map(x => x.join(' = ')).join(', ')})`);
+    const nurJp = Object.keys(X.soon).map(Number).filter(id => REL.jp.some(b => b.c.includes(id) && b.e > new Date(now).toISOString()) && !REL.gl.some(b => b.c.includes(id))), bz = []; for (const id of nurJp.slice(0, 4)) if (/banner/i.test((await geh(id)).replace(/[\s\S]*(I have him|You have him)/, ''))) bz.push(id);
+    ok(!bz.length, `Karten, die nur in Japan ein Banner haben (${nurJp.slice(0, 4).join()}), nennen es bei Global nicht als ihr nächstes${bz.length ? ' – falsch: ' + bz.join() : ''}`);
     if (neu) ok(/New in Global and not measured there yet/.test(await geh(neu)), `neu in Global (${D.cards[neu][0]}): steht so da${X.top.gl[neu] ? `, dazu „in ${X.top.gl[neu]} von ${X.top.of.gl} Bestteams“` : ''}`);
     ok(!p.errs.length, `keine Fehler auf der Seite${p.errs.length ? ': ' + p.errs[0] : ''}`); await c.close();
+  }
+  { // Zwei Jahre später: verstrichene Schätzung = Termin offen, verstrichener geplanter Termin = neu in Global
+    const est = Object.keys(X.soon).map(Number).find(id => X.soon[id][1]), plan = Object.keys(X.soon).map(Number).find(id => !X.soon[id][1]), { p, f, c } = await open(est, { lang: 'en', heute: '2028-12-24T12:00:00Z' });
+    ok(/Not in Global yet, no date so far\. /.test(await text(f)), `verstrichene Schätzung (${D.cards[est][0]}): „noch kein Termin“, nicht „neu in Global“`);
+    if (plan) { await f.evaluate(i => { location.hash = '#player-' + i; }, plan); await p.waitForTimeout(400); ok(/New in Global and not measured there yet/.test(await text(f)), `geplanter Termin vorbei (${D.cards[plan][0]}): „neu in Global“`); } await c.close();
+  }
+  { // Kopien von „Welche SP soll ich nehmen?“ (cop = [Skill-Summe, Summe im Konto beim Eintragen]) und der Schalter bei Karten, die nur Global-Werte haben
+    const konto = n => JSON.stringify({ mine: { roster: { [KORAI]: { id: KORAI, lv: 80, memory: 1, skill: { S1: n - 3, S2: 1, S3: 1, S4: 1 } } } } }), cop = JSON.stringify({ reg: 'jp', cop: { [KORAI]: [6, 4] } });
+    let x = await open(KORAI, { lang: 'en', ls: { 'hfh-cc-sim-v1:profiles': konto(4), 'hfhme:prefs': cop } }); ok(/You have him at R2 \(3 copies\)/.test(await text(x.f)), 'eingetragene Kopien zählen, solange das Konto noch denselben Stand meldet');
+    const nurGl = ids.find(id => !X.soon[id] && !['N'].includes(D.cards[id][1]) && (X.p.gl[id] || X.c.gl[id]) && !X.p.jp[id] && !X.c.jp[id]);
+    if (nurGl) { await x.f.evaluate(i => { location.hash = '#player-' + i; }, nurGl); await x.p.waitForTimeout(400); ok(await x.f.evaluate(() => document.querySelectorAll('.wk-st .h-seg button').length === 2), `Japan gewählt, Werte gibt es nur für Global (${D.cards[nurGl][0]}): Der Schalter ist da`); }
+    // Ein anderer Tab ändert die Karten, offen ist gerade eine andere Wiki-Seite
+    await x.f.evaluate(() => { location.hash = '#ccvideos'; }); await x.p.waitForTimeout(600);
+    ok(await x.f.evaluate(async () => { const t = [...document.querySelectorAll('[id^="tab-"]')].find(e => e.id !== 'tab-article' && e.getClientRects().length && e.children.length); if (!t) return false; const k = t.firstElementChild; dispatchEvent(new StorageEvent('storage', { key: 'hfh:own' })); await new Promise(r => setTimeout(r, 300)); return k.isConnected; }), 'Karten in einem anderen Tab geändert: Eine andere offene Wiki-Seite wird nicht neu gezeichnet'); await x.c.close();
+    x = await open(KORAI, { lang: 'en', ls: { 'hfh-cc-sim-v1:profiles': konto(5), 'hfhme:prefs': cop } }); ok(/You have him at R1 \(2 copies\)/.test(await text(x.f)), 'meldet das Konto etwas Neues, gilt das Konto'); await x.c.close();
+  }
+  { // Ohne Hub-Rahmen steht links noch die Seitenleiste: Der Kasten wird nicht zusammengedrückt
+    const { f, c } = await open(KORAI, { w: 1024, h: 768, direkt: 1 }), br = await f.evaluate(() => Math.round(document.querySelector('.wk-st').getBoundingClientRect().width)); ok(br >= 400, `Wiki ohne Hub-Rahmen, 1024 Pixel: Kasten ${br} Pixel breit`); await c.close();
   }
   await b.close(); server.close(); console.log(bad ? `\n${bad} Fehler` : '\nalles in Ordnung'); process.exit(bad ? 1 : 0);
 })().catch(e => { console.error('FEHLER', e); process.exit(1); });
