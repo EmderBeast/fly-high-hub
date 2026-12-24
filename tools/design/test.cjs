@@ -1,6 +1,6 @@
 // Prüft die gemeinsamen Gestaltungswerte: node tools/design/test.cjs
 const fs = require("fs"), path = require("path");
-const { T, files } = require("./build.cjs"), ROOT = path.resolve(__dirname, "../..");
+const { T, files, um } = require("./build.cjs"), ROOT = path.resolve(__dirname, "../..");
 let bad = 0; const t = (n, ok, more) => { if (!ok) bad++; console.log((ok ? "ok     " : "FEHLER ") + n + (ok || !more ? "" : ": " + more)); };
 const read = f => fs.readFileSync(path.join(ROOT, f), "utf8").replace(/\r\n/g, "\n");
 
@@ -11,9 +11,14 @@ const con = (a, b) => { const [x, y] = [lum(a), lum(b)].sort((p, q) => q - p); r
 const c = T.color, flat = ["bg", "bar", "card", "card-hi"];
 for (const mode of ["v", "light"]) {
   const v = k => c[k][mode] || c[k].v, low = [];
-  for (const f of ["on", "text", "dim", "faint", "good", "warn", "bad", "cc", "peak"].concat("sel")) for (const b of flat) { const x = con(v(f), v(b)); if (x < (b === "card-hi" && mode === "light" ? 4 : 4.5)) low.push(`${f} auf ${b} ${x.toFixed(2)}`); }
+  for (const f of ["on", "text", "dim", "faint", "good", "warn", "bad", "cc", "peak"].concat("sel")) for (const b of flat) { const x = con(v(f), v(b)); if (x < 4.5) low.push(`${f} auf ${b} ${x.toFixed(2)}`); }
   t(`Schrift gut lesbar (${mode === "v" ? "dunkel" : "hell"})`, !low.length, low.join(", "));
 }
+// Hell in den Seiten ist umgekehrtes Dunkel (theme.css). Was der Browser daraus macht, muss die helle Farbe der Hülle sein, bei sattem Rot und Blau so nah, wie die Rechnung es zulässt
+const seite = k => um(um(c[k].light)), ab = k => Math.max(...[1, 3, 5].map(i => Math.abs(parseInt(seite(k).slice(i, i + 2), 16) - parseInt(c[k].light.slice(i, i + 2), 16))));
+const weit = Object.keys(c).filter(k => c[k].light && ab(k) > (/^(bad|peak)$/.test(k) ? 30 : 3)).map(k => `${k} ${c[k].light} wird ${seite(k)}`)
+  .concat(["on", "text", "dim", "faint", "good", "warn", "bad", "cc", "peak", "sel"].flatMap(f => flat.filter(b => con(seite(f), seite(b)) < 4.5).map(b => `${f} auf ${b} ${con(seite(f), seite(b)).toFixed(2)}`)));
+t("Hell in den Seiten sieht aus wie Hell in der Hülle", !weit.length, weit.join(", "));
 const pairs = [["on-main", "main"], ["on-main", "main-hi"], ["on-main", "main-lo"], ["on-sel", "sel"], ["on-go", "go"], ["on-go", "go-lo"]].map(([a, b]) => [a, b, con(c[a].v, c[b].v)]).filter(x => x[2] < 4.5);
 t("Schrift auf den Knopffarben gut lesbar", !pairs.length, JSON.stringify(pairs));
 
