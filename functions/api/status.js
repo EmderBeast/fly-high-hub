@@ -33,7 +33,7 @@ async function answer({ request: req, env }) {
     try { const out = await check(env, new URL(req.url).origin); if (!mem.out || out.at >= mem.out.at) mem.out = out; }   // wer lange brauchte, überschreibt nichts Neueres
     finally { if (mem.busy === now) mem.busy = 0; }
   }
-  const open = forAll(mem.out), broken = open.parts.some(p => p.id === "db" && p.state === "down");
+  const open = forAll(mem.out), broken = open.parts.some(p => p.id === "db" && p.code === "no_answer");   // geht nur Speichern nicht, lässt sich trotzdem nachsehen, wer fragt
   let me = null;
   if (cookie(req, "hfh_s")) try { if (broken) throw new Error("no_db"); me = await late(userOf(req, env), 3000); } catch (e) { return json({ ...open, who: "unknown" }, 200, "private, no-store"); }
   if (await isAdmin(me && me.id, env)) return json(mem.out, 200, "private, no-store");
