@@ -14,7 +14,7 @@ function inputs() {
   const NOW = "2026-12-23";
   require(path.join(LIB, "release.js")); require(path.join(LIB, "events.js"));
   const R = global.HFH_REL, M = require(path.join(LIB, "membanner.js")), E = global.HFH_EVENTS, ITEMS = new Set([108, 318, 240, 9901]), ITEMJ = new Set(Object.keys(JP.ITEM).map(Number));
-  const ban = (b) => ({ id: b.id, t: b.t, s: b.s, e: b.e, c: b.c });
+  const ban = (b) => Object.assign({ id: b.id, t: b.t, s: b.s, e: b.e, c: b.c }, b.e ? {} : { name: { ja: (b.name || {}).ja } });   // ohne Ende: Am Namen erkennt der Kern das Anfänger-Banner
   // Belohnungen ohne die Items, die der Rechner nicht zählt (eins je Zeile bleibt, damit das Überspringen mit geprüft wird)
   const slim = (items) => (e) => ({ k: e.k, sub: e.sub, s: e.s, e: e.e, n: e.n && { en: e.n.en }, char: e.char,
     sec: e.sec && e.sec.map((x) => ({ t: x.t, rows: (x.rows || []).map(([l, it]) => [l, (it || []).filter((y, i) => items.has(y[0]) || i === 0)]) })) });
@@ -24,7 +24,7 @@ function inputs() {
   const plus = (s, n) => D.iso(D.dn(s) + n) + s.slice(10);
   const pred = ev.filter((e) => ["sp", "streak", "chain"].includes(e.k)).slice(0, 4).map((e, i) => Object.assign({}, e, i % 2 ? { s: plus(e.s, 28), e: plus(e.e, 28) }
     : { s: D.iso(D.dn(e.s) + 27) + "T23:00", e: plus(e.e, 28).replace("T05:59", "T22:59"), s0: plus(e.s, 28), e0: plus(e.e, 28) }, { pred: true }));
-  return { now: D.dn(NOW), rel: { gl: R.gl.filter((b) => b.e >= "2026-09" || D.SELECT.has(b.t)).map(ban), jp: R.jp.slice(-6).map(ban), chars: R.chars.map((c) => ({ id: c.id, r: c.r, gl: c.gl, jp: c.jp })) },
+  return { now: D.dn(NOW), rel: { gl: R.gl.filter((b) => b.e >= "2026-09" || D.SELECT.has(b.t)).map(ban), jp: R.jp.filter((b, i, l) => !b.e || i >= l.length - 6).map(ban), chars: R.chars.map((c) => ({ id: c.id, r: c.r, gl: c.gl, jp: c.jp })) },
     mem: { gl: M.gl.filter((b) => b.e >= "2026-11"), of: M.of }, ev: ev.concat(pred), evjp: E.jp.flatMap(now(ITEMJ)) };
 }
 
@@ -98,6 +98,8 @@ function casesJp(I, U) {
   P({}, {}); P({ have: { dia: 90000, sp: 40, ur: 0, mem: 60 }, pity: { sp: 139 } }, { [sp[0]]: 1, [sp[1]]: 200 });
   P({ have: { dia: 9000, sp: 5, ur: 5, mem: 5 }, passes: pass, pity: { sp: 71 } }, { [sp[0]]: 69, [sp[1]]: 120 });
   add("pullPlan", { bans: U, inp: inp({ have: { dia: 120000, sp: 12, ur: 45, mem: 9 }, pity: { ur: 100, sp: 5 } }), want: { u1: 420, u2: 60, s1: 40, m1: 30 } });
+  const open = JP.banners(I.rel, I.mem, N).find((b) => b.open);   // das UR-Auswahlbanner ohne Ende
+  P({ have: { dia: 60000, sp: 5, ur: 25, mem: 5 }, pity: { ur: 41 } }, { [open.k]: 210, [sp[1]]: 60 });
   return out;
 }
 const bans = {};
@@ -144,6 +146,15 @@ near(D.chance("sp", 90), 0.001); near(D.chance("sp", 91), 0.0042); near(D.chance
   assert.deepStrictEqual([JP.pull("sp", 5, 0, 1499).made, JP.pull("ur", 5, 0, 1500).made, JP.pull("mem", 5, 0, 1000).made, JP.pull("mem", 5, 0, 999).made], [4, 5, 5, 4]);
   assert.deepStrictEqual([200, 400, 600].map((z) => JP.copies("ur", z)), [1, 2, 3]); assert.strictEqual(JP.copies("sp", 600), 1);
   assert(D.of("na") === D && D.of() === D && D.of("gl") === D && JP.of("gl") === D, "alles außer jp ist Global"); ok("Japan: 300 Diamanten je Zug, 200 je Memory, ab Zug 81 bessere Chancen, Gratis-Kopie der UR alle 200 Züge"); }
+{ const b = (id, t, s, e, c, ja) => ({ id, t, s, e, c: [c], name: { ja } }), N = D.dn("2026-12-24"), K = "2026-11-20-sel179", S = "2027-01-08-5704";
+  const jp = [b(142, 15, "2026-01-23T00:00", "", 1109, "ビギナーガチャ"), b(179, 15, "2026-11-20T12:00", "", 1201, "ウルトラウィッシュガチャ"), b(182, 13, "2026-12-11T12:00", "2026-12-24T23:59", 5605, "a"), b(186, 13, "2027-01-08T12:00", "2027-01-21T23:59", 5704, "b")];
+  const B = JP.banners({ jp, chars: [] }, null, N), of = (l, now) => JP.banners({ jp: l, chars: [] }, null, now).map((x) => [x.k, x.e - now, !!x.open]);
+  assert.deepStrictEqual(of(jp, N), [["2026-12-11-5605", 0, false], [S, 28, false], [K, 28, true]]);
+  assert.deepStrictEqual(of(jp.slice(0, 2), N), [[K, 13, true]]); assert.deepStrictEqual(of(jp, D.dn("2026-11-18")).pop(), [K, 64, true]);
+  const p = JP.pullPlan({ start: N, done: true, have: { dia: 3000 }, sources: [], plan: null }, B, { [K]: 10, [S]: 10 }).byKey;
+  assert.deepStrictEqual([p[S].made, p[K].made, p[K].missDia], [10, 0, 3000]);
+  const ur = [jp[1], b(190, 9, "2026-12-25T12:00", "2027-01-07T23:59", 1301, "c")], U = "2026-12-25-1301", q = JP.pullPlan({ start: N, done: true, have: { dia: 3000 }, sources: [], plan: null }, JP.banners({ jp: ur, chars: [] }, null, N), { [K]: 10, [U]: 10 }).byKey;
+  assert.deepStrictEqual([q[U].made, q[K].made], [10, 2], "auch nach dem letzten befristeten UR-Banner, dessen zwei Tickets von Zug 10 bleiben ihm"); ok("Banner ohne Ende (Japans UR-Auswahl): läuft immer, kommt zuletzt dran; das Anfänger-Banner fehlt"); }
 { const o = D.odds("sp", D.pityDist("sp", 70), 70); assert.strictEqual(o.any, 1); assert.strictEqual(D.odds("sp", D.pityDist("sp", 70), 69).sure, 0); ok("Pity 70 + 70 Züge = sicher"); }
 { const inp = { start: D.dn("2026-12-24"), done: true, have: {}, sources: D.SOURCES, plan: null }, a = D.stock(inp, D.dn("2027-12-23"));   // ein Jahr ohne Events
   near(a.dia / 365, D.perDay(D.SOURCES), 6); near(a.mem / 365, D.perDay(D.SOURCES, "mem"), 0.1); ok("Tag für Tag gerechnet kommt dieselbe Einnahme heraus wie im Schnitt"); }
