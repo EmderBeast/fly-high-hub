@@ -93,6 +93,12 @@ Bei jedem Push auf `main` und bei jedem PR öffnet die GitHub Action „Hub smok
 - `app/today.json` (Banner mit Ende und Kopie-Ziel, endende Events, aktuelle Geschenkcodes, nur Global) baut `node tools/app/today.cjs` aus `wiki/lib/release.js`, `events.js` und `codes.js` (Kartennamen aus `hfh-data.js` und `tr-game.js`). Nach einer Änderung dort baut die Action `discord.yml` sie von selbst neu, von Hand ist nichts zu tun.
 - Die App (ab 2.7.0) holt sie höchstens alle 8 Stunden und prüft jeden Eintrag. Neue Banner und Codes kommen so ohne App-Update an. Ändert sich das Format, `v` erhöhen: ältere Apps lassen die Datei dann liegen und nehmen ihren eingebauten Stand. Test: `tools/app/today-test.cjs`.
 
+## Ein Rechenkern für Diamanten und Pulls (23.12.2026)
+- `wiki/lib/diacore.js` rechnet Einnahmen, Pity, Chancen und den Pull-Plan. `hfh_client_money.py` im HFH Client ist dieselbe Datei in Python. Beide rechnen dieselben 157 Beispiele nach (`tools/dia/fixture.json`, hier `node tools/dia/test.cjs`, dort `server/test_client_money.py`, exakt gleich). Regel geändert: `node tools/dia/test.cjs --write`, Datei in den Client kopieren, dort nachziehen.
+- Daten: `wiki/lib/membanner.js` (Memory-Banner Global und Karte → Memory, `tools/dia/membanner.py`) und `wiki/lib/evpred.js` (Prognosen mit Gratis-Diamanten oder Tickets, `node tools/dia/evpred.cjs`). Beide laufen am Ende von `tools/hfh_events.py` mit; `evpred.js` baut dazu `discord.yml` nach jedem Push neu.
+- Events für die Rechner immer als `HFH_EVENTS.gl` + `HFH_EVPRED.gl` nehmen (im Wiki macht das `HFHW.evList`): das ist die Liste der Events-Seite. Selbst gerechnet ohne `events-old.js` fehlen Prognosen (54 statt 67), der Takt eines Events braucht drei vergangene Termine.
+- `wiki/lib/evlist.js` baut die Event-Liste samt Prognosen in Tabellenzeit (auch in Node), `wiki.js` rechnet nur noch in die Zeitzone des Besuchers um. Test: `tools/dia/evpred-test.cjs`.
+
 ## „For you“, Banner-Wert, JP-Vorschau, Meta-Bericht, Bestenlisten, Team-Kurzlinks (15.12.2026)
 Emder: „Was wären gute Ideen, damit Leute nicht HFH Builder oder valkren, sondern meine Seite benutzen?“ → alles gebaut.
 - App `me/` (Tab `me` in `TABS`/`PAGES`, Einträge in `R` in `hub/shell.js`): `#me/for-you` (bestes CC-/Peak-Team aus deinen Karten, die Karte mit dem größten Gewinn, Ein-Klick-Import vom HFH Client), `#me/banners` (lohnt sich das Banner für dein Konto, Diamanten/Pity aus `hfh:konto:res`), `#me/jp-preview` (JP-only-Karten mit Termin oder Schätzung), `#me/meta` (Wochenbericht), `#me/leaderboard`.
