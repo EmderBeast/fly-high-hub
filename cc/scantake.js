@@ -1,7 +1,7 @@
 // Team-Scanner -> CC-Simulator (13.12.2026). Eigenständiges Zusatzskript wie teamshot.js.
 // 1) "hfh:scan:handoff" (von ../scan/): das erkannte Team wird ein neuer Team-Tab im offenen Profil; Karten aus dem Kader des
 //    Profils behalten ihre Einstellungen (Stufen, Memory, Potentials), alle anderen kommen mit den Standardwerten (Level 80).
-//    Danach auf Wunsch Simulation + "Verbesserungen finden".
+//    Danach auf Wunsch Simulation + "Verbesserungen finden". Teams von ../me/ (src "me") bringen ihre gemessene Ausrüstung mit, siehe takeHub.
 // 2) "hfh:own" + "hfh:own:push" (Seite Meine Karten): die Karten zählen im Profil "Mein Account" als deine (own.chars),
 //    fehlende kommen mit Standardwerten in den Kader, damit Team Coach und Verbesserungs-Suche sie einsetzen können.
 // Braucht in cc/index.html die Zeile HFH.ccApi = () => ({...}) nach HFH.ccState (bei Hub-Updates aus hfh-sim-repo erhalten).
@@ -16,11 +16,62 @@
   const css = document.createElement('style'); css.textContent = 'body.scan-imp .adv-only:has(> #imp){display:block!important}'; document.head.appendChild(css);
   try { if (sessionStorage.getItem('hfh:scan:imp')) document.body.classList.add('scan-imp'); } catch (e) {}
 
+  // Neue Reiter ins offene Profil. Feste Reiter („Beste Teams“, „Bestes JP-Team“) zählen auch im Simulator nicht mit. Reicht der Platz nicht,
+  // kommen die leeren Reiter dran. Ein fertiges Team wird nie überschrieben, dann bleibt alles, wie es war
+  function place(A, list) {
+    const {S} = A, free = () => A.TEAM_MAX - A.normalTeams(), leer = t => !A.isFixedTab(t) && !A.teamMembers(t.team).length, idle = t => t.hub && t.hub === print(t), same = (t, n) => idle(t) && t.hub === n.hub;
+    A.save();
+    // Reiter aus dem Hub, an denen niemand etwas geändert hat: gleiche werden wieder benutzt, alte machen Platz, wenn es eng wird. Ein umgebauter ist ein eigener
+    S.teams.forEach(t => { if (t.hub && !idle(t)) delete t.hub; });
+    const add = list.filter(n => !S.teams.some(t => same(t, n))), old = t => idle(t) && !list.some(n => same(t, n)), have = free() + S.teams.filter(t => old(t) || leer(t)).length;
+    if (add.length > have) {
+      A.toast(de() ? 'Zu wenig freie Team-Reiter' : 'Not enough free team tabs', de() ? `Gebraucht: ${add.length}, frei: ${Math.max(0, have)}. Lösch einen Reiter und tippe dann noch einmal auf den Knopf.`
+        : `Needed: ${add.length}, free: ${Math.max(0, have)}. Delete a tab, then press the button again.`);
+      return null;
+    }
+    while (add.length > free() && S.teams.some(old)) A.deleteTeam(S.teams.findIndex(old));
+    add.forEach(n => { if (free() > 0) { S.teams.push(n); return; } const i = S.teams.findIndex(leer); S.teams[i] = n; if (i === S.cur) { S.team = n.team; S.teamName = n.name; } });
+    return list.map(n => S.teams.findIndex(t => t === n || same(t, n)));
+  }
+  const go = (A, i) => { if (i === A.S.cur) { A.oppForTab(); A.save(); A.renderAll(); } else A.switchTeam(i); };
+
+  // Erst die Simulation, dann die Verbesserungs-Suche (Tausch, Libero, Positionen, Memories, Potentials).
+  // turn zählt die Übergaben: Kommt inzwischen ein anderes Team, rechnet und scrollt für dieses hier nichts mehr. hands: zuletzt selbst gescrollt, geklickt oder getippt
+  let turn = 0, hands = 0;
+  ['wheel', 'touchmove', 'pointerdown', 'keydown'].forEach(e => addEventListener(e, () => { hands = Date.now(); }, {capture: true, passive: true}));
+  function simAndImprove(A, note) {
+    document.body.classList.add('scan-imp'); try { sessionStorage.setItem('hfh:scan:imp', '1'); } catch (e) {}
+    const me = turn, since = Date.now(), imp = () => document.getElementById('imp'), show = () => { if (imp() && hands < since) imp().scrollIntoView({behavior: 'smooth', block: 'start'}); };
+    setTimeout(() => {
+      if (me !== turn) return;
+      A.runSim();
+      const wait = setInterval(() => {
+        if (me === turn && A.S.running) return; clearInterval(wait);
+        if (me !== turn || !A.S.result) return;
+        setTimeout(() => {
+          if (me !== turn) return;
+          A.impStart(); note(); show();
+          // noch einmal, wenn die Vorschläge da sind (die Liste wird beim Rechnen neu gezeichnet). Wer die Suche abbricht, bleibt, wo er ist
+          const sc = setInterval(() => { if (me === turn && document.getElementById('impStop')) return; clearInterval(sc); if (me === turn && imp() && imp().querySelector('.imp-row')) show(); }, 500);
+        }, 300);
+      }, 250);
+    }, 400);
+  }
+
+  let waits = 0, hid = false, againT = 0;
+  const again = ms => { clearTimeout(againT); againT = setTimeout(check, ms); return false; };
   function takeTeam() {
     const h = get('hfh:scan:handoff'); if (!h || !(+h.v >= 1) || !h.team) return false;
     if (Date.now() - (+h.t || 0) > 15 * 60 * 1000) { del('hfh:scan:handoff'); return false; }   // alt: nicht mehr anwenden
     const A = api(); if (!A) return false;
-    del('hfh:scan:handoff');
+    // Die Hülle zeigt diesen Rahmen erst kurz nach der Übergabe und stellt ihn dabei nach oben. Vorher ginge jedes Scrollen zum Ergebnis ins Leere
+    if (!document.documentElement.getClientRects().length) { hid = true; return again(150); }
+    if (hid) { hid = false; return again(250); }
+    // Erst zu Ende rechnen lassen, was läuft (Simulation, Team Coach). Die Verbesserungs-Suche fürs vorige Team bricht settled() ab
+    if (!A.settled()) { if (++waits === 6 && !A.switchLock()) A.toast(de() ? 'Das Team kommt gleich' : 'The team is on its way', de() ? 'Erst wird die laufende Berechnung fertig.' : 'The running calculation finishes first.'); return again(500); }
+    waits = 0; turn++; del('hfh:scan:handoff'); if (HFH.duell) HFH.duell([]);   // der Kasten vom letzten Vergleich gehört nicht zu diesem Team
+    if (HFH.soonOff) HFH.soonOff();   // „Bald in Global“ läge sonst über dem Team, und nichts würde gespeichert
+    if (h.src === 'me') return takeHub(A, h);
     const {S} = A, vals = h.vals || {}, mk = id => {
       id = +id; if (!id || !A.ch(id)) return null;
       const r = S.roster && S.roster[id], v = vals[id];
@@ -28,41 +79,63 @@
       if (v) applyVals(A, pl, v);
       A.fixRes(pl); return pl;
     };
-    const T = A.emptyTeam();
-    for (let p = 1; p <= 6; p++) T.slots[p] = mk(h.team.slots && h.team.slots[p]);
-    T.libero = mk(h.team.libero);
-    (h.team.bench || []).slice(0, 6).forEach((id, i) => { T.bench[i] = mk(id); });
-    if (h.team.coach) T.coach = Object.assign({}, T.coach, {id: +h.team.coach});
-    A.migrateTeam(T); A.fixMems(T);
-    A.save();
-    // alle Reiter voll: in den ersten leeren, nie über ein fertiges Team (23.12.2026: vorher ersetzte der Scan das offene)
-    const i = A.normalTeams() >= A.TEAM_MAX ? S.teams.findIndex(t => !A.isFixedTab(t) && !A.teamMembers(t.team).length) : S.teams.length;
-    if (i < 0) { A.toast(de() ? 'Kein Platz für das Team vom Scanner' : 'No room for the scanned team', de() ? `Du hast schon ${A.TEAM_MAX} Teams. Lösch eins und übernimm das Team im Scanner noch einmal.` : `You already have ${A.TEAM_MAX} teams. Delete one and take the team over from the scanner again.`); return true; }
-    S.teams[i] = {name: h.name || 'Scan', team: T};
-    if (i === S.cur) { S.team = T; S.teamName = h.name || 'Scan'; A.oppForTab(); A.save(); A.renderAll(); } else A.switchTeam(i);
+    if (S.prof === 'best') A.switchProfile('mine');   // dort gibt es nur die festen Teams
+    const T = plain(A, h.team, mk), at = place(A, [{name: h.name || 'Scan', team: T}]); if (!at) return false;
+    go(A, at[0]);
     A.toast(de() ? 'Team aus dem Scanner übernommen' : 'Team taken from the scanner', h.name || '');
-    setTimeout(() => estNote(+h.est || 0), 300);
-    const empty = [1, 2, 3, 4, 5, 6].some(p => !T.slots[p]);
-    if (h.run && !empty) {
-      document.body.classList.add('scan-imp'); try { sessionStorage.setItem('hfh:scan:imp', '1'); } catch (e) {}
-      // erst die Simulation, dann die Verbesserungs-Suche (Tausch, Libero, Positionen, Memories, Potentials)
-      setTimeout(() => {
-        A.runSim();
-        const wait = setInterval(() => {
-          if (S.running) return; clearInterval(wait);
-          if (!S.result) return;
-          setTimeout(() => {
-            A.impStart(); estNote(+h.est || 0);
-            // zur Liste scrollen, sobald die ersten Vorschläge da sind (die Liste wird beim Rechnen neu gezeichnet)
-            let k = 0; const sc = setInterval(() => { const el = document.getElementById('imp'); if (el && (el.querySelector('.imp-row') || ++k > 240)) { clearInterval(sc); el.scrollIntoView({behavior: 'smooth', block: 'start'}); } }, 500);
-            const el = document.getElementById('imp'); if (el) el.scrollIntoView({behavior: 'smooth', block: 'start'});
-          }, 300);
-        }, 250);
-      }, 400);
-    }
+    const note = () => estNote(+h.est || 0); setTimeout(note, 300);
+    if (h.run && NR.every(p => T.slots[p])) simAndImprove(A, note);
     return true;
   }
+  // Nur die Aufstellung: mk(id) macht aus einer Karte einen Spieler
+  function plain(A, t, mk) {
+    const T = A.emptyTeam();
+    NR.forEach(p => { T.slots[p] = mk(t.slots && t.slots[p]); });
+    T.libero = mk(t.libero);
+    (t.bench || []).slice(0, 6).forEach((id, i) => { T.bench[i] = mk(id); });
+    if (Array.isArray(t.subs)) T.subs = t.subs.filter(x => x && +x.in && +x.out).map(x => ({afterRally: Math.max(1, +x.r || 1), out: +x.out, in: +x.in}));
+    if (t.coach) T.coach = Object.assign({}, T.coach, {id: +t.coach});
+    A.migrateTeam(T); A.fixMems(T); return T;
+  }
 
+  // ---- Teams aus „Für dich“ und „Zwei Karten vergleichen“ (me/app.js toCC, 23.12.2026) ----
+  // pt = Karte, um die das Team gebaut ist, sp = Boss-Typ: dazu kennt der Simulator das gemessene Team (HFH.PTEAM, „Bestes Team je Spieler“) mit
+  // Potentials, Memories, Wechseln und Coach. Ohne sie spielten alle mit Standardwerten, und hier ständen andere Zahlen als auf der Seite davor.
+  // Der Reiter steht für sich (solo in cc/index.html): sonst zählten Karten, die dir fehlen, danach als deine. Ein Vergleich öffnet im Testlabor, voll
+  // ausgebaut wie gemessen. Ein Team aus „Für dich“ öffnet in „Mein Account“: mit deinen Werten, Cheers und Bonds, und Vorschläge kommen aus deinem Kader
+  const NR = [1, 2, 3, 4, 5, 6], SPEC = {receive: 'Receive', power: 'Power', quick: 'Quick', block: 'Block'};
+  const lineup = T => NR.map(p => (T.slots[p] || {}).id || 0).join() + '|' + ((T.libero || {}).id || 0);
+  const pots = q => q.pot && (q.pot.set4 || q.pot.set2 || Object.values(q.pot.buff || {}).some(v => +v) || (q.pot.slots || []).some(Boolean)) ? q.pot : null;
+  // Fingerabdruck von Name und ganzem Team. Passt er noch zum Reiter, hat dort niemand gearbeitet
+  const flat = v => Array.isArray(v) ? '[' + v.map(flat) + ']' : v && typeof v === 'object' ? '{' + Object.keys(v).filter(k => v[k] != null && k !== 'uid' && k !== 'fresh').sort().map(k => k + ':' + flat(v[k])) + '}' : JSON.stringify(v);
+  const print = t => { const s = t.name + flat(t.team); let a = 5381, b = 52711; for (let i = 0; i < s.length; i++) { const c = s.charCodeAt(i); a = Math.imul(a, 33) ^ c; b = Math.imul(b, 31) + c | 0; } return (a >>> 0).toString(36) + (b >>> 0).toString(36); };
+  function takeHub(A, h) {
+    const {S} = A, reg = h.reg === 'jp' ? 'jp' : 'gl', all = [h].concat(h.more || []).filter(t => t && t.team), duel = !!h.duel, prof = duel ? 'lab' : 'mine';
+    A.setMode('cc'); A.switchProfile(prof); if (A.VER().v !== reg) A.setVer(reg, A.VER().us);
+    // Ein Vergleich braucht für beide denselben Boss: in Global den dieser Woche, in JP (Reihenfolge nicht bekannt) den, gegen den die erste Karte am besten ist
+    const spec = !duel ? '' : reg === 'gl' ? A.ccWeekBoss().spec : h.sp, mine = S.profiles.mine.roster || {};
+    // Eigene Werte gehen vor. Noch keine eingetragen (Level 80, alle Skills voll, keine Memory, keine Potentials, so legt „Meine Karten“ sie an): gemessene Ausrüstung
+    const bare = r => { const d = A.PL(r.id).skill || {}; return !r.memory && !pots(r) && (+r.lv || 80) === 80 && ['S1', 'S2', 'S3', 'S4'].every(k => (+(r.skill || {})[k] || 0) === (+d[k] || 0)); };
+    const own = q => { const r = q && !duel && mine[q.id]; if (!r || bare(r)) return q; const pl = A.clone(r); delete pl.fresh; A.fixRes(pl); return pl; };
+    const build = t => {
+      let T = A.ptTeam(t.from === 'jp' ? 'jp' : reg, +t.pt, spec || t.sp); const seen = plain(A, t.team, id => A.ch(+id) ? A.PL(+id) : null);
+      if (!T || (!duel && lineup(T) !== lineup(seen))) T = seen;   // andere Aufstellung als auf der Seite davor: dann gilt die Seite
+      NR.forEach(p => { T.slots[p] = own(T.slots[p]); }); T.libero = own(T.libero); T.bench = (T.bench || []).map(own);
+      if (T.coach) delete T.coach.uid;   // ohne uid gehört der Coach nur zu diesem Team
+      A.migrateTeam(T); A.fixMems(T); return T;
+    };
+    const vs = spec ? ' · ' + SPEC[spec] : '', tab = t => { const n = Object.assign({name: t.name + vs, team: build(t), solo: duel ? 'full' : 1}, spec ? {opp: spec} : {}); n.hub = print(n); return n; };
+    let list = all.map(tab);
+    if (duel && list.length > 1 && flat(list[0].team) === flat(list[1].team)) { list = [Object.assign(list[0], {name: all.map(t => t.name).join(' + ') + vs})]; list[0].hub = print(list[0]); }   // beide Karten im selben Team
+    const at = place(A, list); if (!at) return false;
+    go(A, at[0]);   // der Boss steht am Reiter (opp), deiner kommt mit dem nächsten eigenen Team zurück
+    A.toast(!duel ? (de() ? 'Team übernommen' : 'Team added') : list.length > 1 ? (de() ? 'Beide Teams spielen gegen denselben Boss' : 'Both teams play the same boss') : all.length > 1 ? (de() ? 'Beide spielen im selben Team' : 'Both play in the same team') : (de() ? 'Team übernommen' : 'Team added'), list.map(t => t.name).join(' · '));
+    const wk = reg === 'gl' && A.ccWeekBoss(), boss = wk ? `${wk.school} (${SPEC[spec]})` : (de() ? 'gegen ' : 'against ') + SPEC[spec];
+    const open = n => () => { const k = S.teams.findIndex(t => t.hub === n.hub); if (S.prof === prof && k >= 0) { A.switchTeam(k); document.getElementById('court').scrollIntoView({behavior: 'smooth', block: 'start'}); } };
+    if (duel && list.length > 1) HFH.duell(list.map((t, i) => ({name: t.name.slice(0, -vs.length), team: S.teams[at[i]].team, open: open(t)})), {boss, back: h.back});
+    else simAndImprove(A, () => estNote(null));
+    return true;
+  }
   // Werte aus dem Scanner auf einen Spieler legen: Level, R (über die Skill-Stufen), Memory, Potentials
   function applyVals(A, pl, v) {
     const c = A.ch(pl.id);
@@ -98,7 +171,7 @@
   }
   // Hinweis über "Verbesserungen finden", solange Werte fehlen
   function estNote(n) {
-    document.querySelectorAll('.scan-est').forEach(x => x.remove());
+    document.querySelectorAll('.scan-est').forEach(x => x.remove()); if (n == null) return;   // null = Team aus dem Hub, nicht aus dem Scanner
     const el = document.getElementById('imp'); if (!el || !el.parentNode) return;
     const d = document.createElement('div'); d.className = 'scan-est';
     d.style.cssText = 'margin:8px 0 10px;padding:10px 12px;border-radius:10px;font-size:14px;line-height:1.4;' + (n ? 'background:rgba(243,179,61,.12);border:1px solid rgba(243,179,61,.45);color:#f6d38f' : 'background:rgba(70,224,220,.10);border:1px solid rgba(70,224,220,.4);color:#bdf3f1');

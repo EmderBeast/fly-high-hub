@@ -113,7 +113,7 @@ ${t.li ? `<h3 class="pg-h3">Libero</h3>${people([t.li])}` : ""}
 <div class="pg-who"><h1 class="h-title">${esc(p.short)}${p.variant ? ` <small>${esc(p.variant)}</small>` : ""}</h1>
 <p class="pg-tags">${tag(p.rarity)}<span class="h-tag"><img src="/wiki/img/ui/ic_${p.pos}.webp" width="16" height="16" alt="">${p.pos}</span>${p.school ? `<a class="h-tag" href="${url({ kind: "school", id: p.school })}">${esc(p.school)}</a>` : ""}${p.spec.map((s) => `<span class="h-tag"><img src="/wiki/img/ui/ic_${s.toLowerCase()}.webp" width="16" height="16" alt="">${esc(s)}</span>`).join("")}</p>
 <p class="h-lead">${esc(lead(p))}</p>
-<p class="h-btns"><a class="h-btn main" href="/#wiki/player-${p.id}">Open in the hub</a>${b ? `<a class="h-btn" href="#build">Best build</a>` : ""}<a class="h-btn" href="#skills">Skills</a></p></div></header>
+<p class="h-btns"><a class="h-btn main" href="/#wiki/player-${p.id}">Open in the hub</a>${b ? `<a class="h-btn" href="#build">Best build</a>` : ""}<a class="h-btn" href="#skills">Skills</a>${p.cc.gl || p.cc.jp ? `<a class="h-btn" href="/#me/compare/${p.id}">Compare with another card</a>` : ""}</p></div></header>
 ${tiles(p)}
 ${sec("build", `Best build for ${p.short}`, builds(p))}
 ${sec("skills", "Skills and resonance", skills(p))}

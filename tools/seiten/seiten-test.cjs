@@ -112,10 +112,11 @@ console.log('Links und alte Adressen');
   const da = p => out.has(p.slice(1) + 'index.html') || (p.endsWith('/') ? has(p.slice(1) + 'index.html') : has(p.slice(1)) && fs.statSync(path.join(HUB, p)).isFile());
   const anker = (p, a) => (out.get(p.slice(1) + 'index.html') || (has(p.slice(1) + 'index.html') ? rd(p.slice(1) + 'index.html') : '')).includes(` id="${a}"`);
   const nrs = { player: new Set(X.players.map(p => String(p.id))), memory: new Set(X.memories.map(p => String(p.id))), bond: new Set(X.bonds.map(p => String(p.id))) }, gut = new Set();
-  const zumHub = h => {   // Ziel in der Hülle: #wiki/player-1101, #cc/potentials/1101, #cc/lineup …
+  const zumHub = h => {   // Ziel in der Hülle: #wiki/player-1101, #cc/potentials/1101, #me/compare/1101, #cc/lineup …
     const m = h.match(/^(\w+)\/(.+)$/); if (!m) return false; const [, app, s] = m; if (PAGES[app] && PAGES[app].includes(s)) return true;
     const a = s.match(/^(player|memory|bond)-(\d+)$/); if (a) return app === 'wiki' && nrs[a[1]].has(a[2]);
     if (app === 'wiki' && s.startsWith('school-')) return JSON.parse(rd('search/index.json')).some(e => e.h === h);
+    const cmp = s.match(/^compare\/(\d+)$/); if (cmp) return app === 'me' && PAGES.me.includes('compare') && nrs.player.has(cmp[1]);
     const pot = s.match(/^potentials\/(\d+)$/); return !!pot && (app === 'cc' || app === 'peak') && nrs.player.has(pot[1]);
   };
   for (const p of pages) {
