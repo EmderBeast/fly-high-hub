@@ -270,7 +270,19 @@ const warte = ms => new Promise(f => setTimeout(f, ms));
   };
   const pc = async () => { const p = await auf("wiki/players", false); await p.geh("wiki/memories"); const n = await p.evaluate(() => history.length); await p.evaluate(() => HFHWrong.open()); await p.mouse.click(5, 300); await warte(400); ok(await p.evaluate(() => !window.HFHHandy) && await p.evaluate(() => history.length) === n, "am PC bleibt alles, wie es war"); await p.zu(); };
 
-  const L = [...Object.entries(WEGE).map(w => () => weg(w)), erstesWiki, umleitung, ...Object.entries(FENSTER).map(f => () => einFenster(f)), vonSelbst, ausDemMenue, imRahmen, stelle, runter, pc, vor, weiterMitFenster, karteWaehlen, ausDerApp, neuGeladen, tablet, videos, runter2, beitrag, ausDemPopup, ohneTipp, haengt, langsam, zweiFenster, nurKlick, peakKreuz, rahmenZurueck, vorMitLuecke];
+  // Fenster zu und im selben Augenblick eine andere Seite gewählt: unser eigener Schritt ist noch unterwegs und führte danach auf die alte Seite zurück
+  const rennen = async () => {
+    const p = await auf("me/compare/5501-5902"), f = p.app("me"), r = [];
+    await p.evaluate(() => { const go = History.prototype.go; History.prototype.go = function (n) { go.call(this, n); const h = window.__neu, d = window.__in; window.__neu = ""; if (h) d < 0 ? (location.hash = h) : setTimeout(() => { location.hash = h; }, d); }; });
+    for (const d of [-1, 0, 1]) {
+      await f.waitForSelector('#pg-compare[data-ready="1"][data-pair="5501-5902"]'); await f.locator("[data-pick=b]").tap(); await f.waitForSelector("dialog.vs-dlg[open]"); await p.waitForFunction(() => (history.state || {}).fenster);
+      await p.evaluate(d => { window.__in = d; window.__neu = "me/compare/5304-5701"; }, d); await f.locator(".vs-dlg [data-close]").first().tap(); await warte(900); r.push(await p.evaluate(() => location.hash.slice(1) + (window.__neu ? " (kein eigener Schritt)" : "")));
+      await p.tipp(); await p.evaluate(() => { location.hash = "me/compare/5501-5902"; });
+    }
+    ok(r.every(x => x === "me/compare/5304-5701"), "Fenster zu und sofort weiter: die neue Seite bleibt, auch wenn das Aufräumen noch läuft", r.join(" | ")); await p.zu();
+  };
+
+  const L = [...Object.entries(WEGE).map(w => () => weg(w)), erstesWiki, umleitung, ...Object.entries(FENSTER).map(f => () => einFenster(f)), vonSelbst, ausDemMenue, imRahmen, stelle, runter, pc, vor, weiterMitFenster, karteWaehlen, ausDerApp, neuGeladen, tablet, videos, runter2, beitrag, ausDemPopup, ohneTipp, haengt, langsam, zweiFenster, nurKlick, peakKreuz, rahmenZurueck, vorMitLuecke, rennen];
   const NUR = process.env.NUR, noch = []; let i = 0, bad = 0;
   const teil = async k => { const z = []; await HEFT.run(z, async () => { try { await L[k](); } catch (e) { ok(false, `Teil ${k} bricht ab`, e.message.slice(0, 300)); } }); return z; };
   const rot = z => z.filter(([c]) => !c), zeige = z => { bad += rot(z).length; for (const [c, t, mehr] of z) console.log((c ? "ok  " : "FEHLER ") + t + (c || !mehr ? "" : "\n       " + mehr)); };
