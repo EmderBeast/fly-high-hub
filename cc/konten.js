@@ -179,7 +179,7 @@
       login = true; caps = (await r.json()).caps || [];
       link();
       if (!localImport) await importCur();
-    } catch (e) { note = e && e.message ? e.message : String(e); }
+    } catch (e) { note = HFHKlar(e); }
     finally {
       busy = false; redraw();
       if (refreshPending) { refreshPending = false; refresh(true); }
@@ -328,12 +328,12 @@
       A.saveAccounts();
       if (A.S.prof !== 'mine') A.switchProfile('mine');
       busy = true; redraw();
-      try { await importCur(id || g.caps[0].id); } catch (e) { note = e.message; A.toast(tx('Mitschnitt nicht geladen', 'Could not load the capture'), e.message); }
+      try { await importCur(id || g.caps[0].id); } catch (e) { note = HFHKlar(e); A.toast(tx('Mitschnitt nicht geladen', 'Could not load the capture'), note); }
       finally { busy = false; redraw(); }
     }); }
     const rf = root.querySelector('#accRef'); if (rf) rf.addEventListener('click', e => { e.stopPropagation(); localImport = false; incoming = null; refresh(true); });
   };
-  HFH.kontenSwitched = () => { if (switching) return; incoming = null; localImport = false; setTimeout(() => { if (caps) importCur().catch(e => { note = e.message; }); else refresh(true); }, 50); };
+  HFH.kontenSwitched = () => { if (switching) return; incoming = null; localImport = false; setTimeout(() => { if (caps) importCur().catch(e => { note = HFHKlar(e); }); else refresh(true); }, 50); };
 
   const css = document.createElement('style'); css.id = 'konten-css';
   css.textContent = `.acc-game{margin:0 4px 6px 34px;font-size:11.5px;color:rgba(255,255,255,.62);display:flex;flex-direction:column;gap:5px}

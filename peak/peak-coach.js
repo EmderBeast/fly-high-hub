@@ -169,7 +169,6 @@ qwAll: ['Gegen keins der {1} Angriffsteams kommt es zu einem Match: Quick Win, i
   stopped: ['Abgebrochen.', 'Cancelled.', 'Annulé.', 'Cancelado.', 'Cancelado.'],
   awayDone: ['Der Team Coach ist fertig.', 'The Team Coach is done.', 'Le Team Coach a terminé.', 'El Team Coach ha terminado.', 'O Team Coach terminou.'], awayErr: ['Beim Team Coach gab es einen Fehler.', 'The Team Coach ran into an error.', 'Le Team Coach a rencontré une erreur.', 'El Team Coach tuvo un error.', 'O Team Coach teve um erro.'],
   awayShow: ['Ansehen', 'Show', 'Voir', 'Ver', 'Ver'],
-  err: ['Fehler: {0}', 'Error: {0}', 'Erreur : {0}', 'Error: {0}', 'Erro: {0}'],
   noTeam: ['Erst unter „Aufstellung“ ein Team aufstellen.', 'Set up a team under “Lineup” first.', 'Compose d’abord une équipe sous « Composition ».', 'Primero prepara un equipo en «Alineación».', 'Primeiro monte um time em “Escalação”.'],
   gPlan: ['Wechsel und Einstellungen', 'Subs and settings', 'Remplacements et réglages', 'Cambios y ajustes', 'Substituições e ajustes'],
   // suggestion texts
@@ -554,7 +553,7 @@ async function start(auto) {
     }
     if (runner.err) console.error('Team Coach: ' + runner.err + ' matches failed');
   } catch (e) {
-    res = null; if (R.stop) AC.stopped = true; else { AC.err = e.message; console.error(e); }
+    res = null; if (R.stop) AC.stopped = true; else { AC.err = window.HFHKlar(e); console.error(e); }
   }
   const secs = t0 ? (performance.now() - t0) / 1000 : 0; if (R.runner) R.runner.stop();
   if (R.done > 200 && !R.stop) { AC.msPerMatch = Math.max(1, Math.min(60, secs * 1000 / R.done)); store.set('pcMs', Math.round(AC.msPerMatch * 100) / 100); }
@@ -708,7 +707,7 @@ function evalHtml() {
       ${R ? `<button type="button" class="btn" id="pcStop">${esc(R.stop ? at('stopping') : at('stop'))}</button>` : `<button type="button" class="btn primary" id="pcGo" ${no}>${esc(AC.res ? at('again') : at('start'))}</button><button type="button" class="btn" id="pcAuto" ${no}>${esc(at('autoB'))}</button>`}</div>
     ${est ? `<p class="ai-p muted">${esc(at('eTime', fmt(est.n), fmt(est.total), est.ms < 60000 ? at('sec') : at('eMin', Math.round(est.ms / 60000))))}</p><p class="ai-p muted">${esc(at('autoH', ROUNDS))}</p>` : ''}
     ${R ? `<div class="ai-run pk-airun">${R.auto ? `<p class="ai-p"><b>${esc(at('autoRun', R.auto.round, ROUNDS))}</b></p>` : ''}<p id="pcPh" class="ai-p" aria-live="polite"></p><div class="progress"><i id="pcBar" style="width:0%"></i></div><p id="pcLab" class="ai-p muted"></p>${R.auto && R.auto.steps.length ? `<p class="ai-tsh">${esc(at('autoSoFar'))}</p><ol class="pk-aol">${R.auto.steps.map(c => `<li>${esc(c.txt())}</li>`).join('')}</ol>` : ''}</div>` : ''}
-    ${!R && AC.err ? `<p class="ai-warn">${esc(at('err', AC.err))}</p>` : ''}
+    ${!R && AC.err ? `<p class="ai-warn">${esc(AC.err)}</p>` : ''}
     ${!R && AC.stopped && !AC.auto ? `<p class="ai-p muted">${esc(at('stopped'))}</p>` : ''}
     ${!R ? autoHtml() : ''}${!R && AC.res ? resHtml(AC.res) : ''}`;
 }

@@ -1880,7 +1880,7 @@ body {
 .cs-up-list { display: grid; gap: 0; }/*~X_CSS.200~*/
 .cs-tl-rest { display: inline-flex; flex-wrap: wrap; gap: 5px; margin-left: 6px; padding-left: 10px; border-left: 1px solid var(--line); opacity: .85; }/*~X_CSS.201~*/
 </style>
-<link rel="stylesheet" href="/hub/portrait.css?v=2"><script src="/hub/portrait.js?v=2"></script><script src="/hub/teamtested.js?v=1"></script><script src="/hub/genau.js?v=1"></script><script src="/hub/wache.js?v=1"></script><!-- 17.12.2026 (hub only): round portraits like the game -->
+<link rel="stylesheet" href="/hub/portrait.css?v=2"><script src="/hub/portrait.js?v=2"></script><script src="/hub/teamtested.js?v=1"></script><script src="/hub/genau.js?v=1"></script><script src="/hub/wache.js?v=1"></script><script src="/hub/klar.js?v=1"></script><!-- 17.12.2026 (hub only): round portraits like the game -->
 <div class="app" id="app">
   <nav class="snav" id="snav" aria-label="Bereiche"></nav>
   <div class="navshade" id="navShade" hidden></div>
@@ -10404,7 +10404,7 @@ HFH.POT_GUIDE = {date: '18.12.2026', ver: '4.63.308', tieN: 0, groups: {"Power":
 // off() if the note was closed or, with 'still' and 'soft' (it works without them too, the note goes away by itself), if a download failed
 // ('still': also if there is no answer for 20 seconds). HFH.need.close(own): the note over the page that was opened with this last argument is not
 // wanted any more, it goes away without again() and off(). HFH.lazy(key, low, true) starts a hanging download anew.
-HFH.lazy = (function () { const files = {POT_WHY: 'data/potguide_why.2bd3780fff.js', CHANGELOG: 'data/changelog.b36355068b.js', P3D: 'data/play3d.bee74717c6.js', SOON_X: 'data/soon_extra.0eddfca6a9.js', X_UI: 'data/ui.518b52d702.js', X_CSS: 'data/style.2256dfd1aa.css', X_PLAY: 'data/play.34b39d8bd3.js', X_WHY: 'data/why.7f6ce15541.js', X_TIER: 'data/tierlisten.9d59b64434.js', X_GUIDE: 'data/guide.277c057663.js', X_FIT: 'data/fit.f1c3b50652.js', X_READ: 'data/potread.6d2740ffba.js', X_SOON: 'data/soon.79370ae4ca.js'}, jobs = {};
+HFH.lazy = (function () { const files = {POT_WHY: 'data/potguide_why.2bd3780fff.js', CHANGELOG: 'data/changelog.b36355068b.js', P3D: 'data/play3d.bee74717c6.js', SOON_X: 'data/soon_extra.0eddfca6a9.js', X_UI: 'data/ui.75c584dff0.js', X_CSS: 'data/style.2256dfd1aa.css', X_PLAY: 'data/play.5f971f2ae9.js', X_WHY: 'data/why.7f6ce15541.js', X_TIER: 'data/tierlisten.9d59b64434.js', X_GUIDE: 'data/guide.277c057663.js', X_FIT: 'data/fit.f1c3b50652.js', X_READ: 'data/potread.6d2740ffba.js', X_SOON: 'data/soon.79370ae4ca.js'}, jobs = {};
   // the file is not there (404): for about a minute after an update the servers answer from the old and the new version in turn, so ask twice more.
   // Still not there: since this page was opened a newer one went online, with new file names (e.old: load the page again)
   const get = (k, o, more = 2) => fetch(files[k], o).then(r => { if (r.ok) return r.text(); const e = new Error('load ' + k); e.old = r.status === 404;
@@ -14494,7 +14494,7 @@ let scanMsg = null;
 //~X_UI.66
 function scanImport(o) {
   try { scanMsg = accountImport(o); renderAll(); toast('Account importiert'); return true; }
-  catch (e) { toast('Import fehlgeschlagen', e.message); return false; }
+  catch (e) { toast('Import fehlgeschlagen', HFHKlar(e)); return false; }
 }
 // The scan file into the profile "Mein Account". Only the parts the file has are replaced: players (roster entries with level,
 // skills, memory and their pieces as their circle; every scanned player counts as owned), pots (the stored pieces nobody wears),
@@ -14760,7 +14760,7 @@ function runSim(why) {
   const acc = {key: JSON.stringify([team, cc]), team, cc, teamName: S.teamName, tab: S.teams[S.cur], asked: why !== 'auto', prev: S.lastAvg || 0, prevS: S.lastAvg && S.lastS && Math.abs(HFHGenau.ci(S.lastS).mean / S.lastAvg - 1) < 1e-9 ? S.lastS : null, scores: [], rallies: 0, pointsUs: 0, pointsOpp: 0, per: {}, sample: null, meta: null, time: 0, blocks: {}, morale: {total: 0, awake: 0, awakenings: 0}, mm: {}, spikes: {n: 0, sum: 0, min: Infinity, max: 0}};
   let i = 0; const tok = S.runTok = (S.runTok || 0) + 1;
   // 23.12.2026: Fehler mitten im Lauf: Knopf wieder frei und eine Meldung, statt für immer „Rechnet …“
-  const step = () => { try { stepDo(); } catch (e) { console.error(e); S.running = false; renderRunbar(); aiEvalDraw(); toast('Die Simulation ist mit einem Fehler abgebrochen', String(e && e.message || e), true); } };
+  const step = () => { try { stepDo(); } catch (e) { console.error(e); S.running = false; renderRunbar(); aiEvalDraw(); toast('Die Simulation ist mit einem Fehler abgebrochen', HFHKlar(e), true); } };
   // in a background tab the browser calls a page once a second only, so the slice is longer there
   const stepDo = () => {
     const lim = document.hidden ? 900 : 40;
@@ -16464,5 +16464,5 @@ label.field.rng > span > .qh-btn { margin-right: auto; }
 #play.flat #plExit { background: url(img/m2d/btn_stop.webp) center / 100% no-repeat; border-radius: 50%; }
 #play.flat.m3d .m2-pts { display: none; }
 </style>
-<script src="../peak/memwhy.js"></script><script src="../peak/teamwhy.js"></script><script src="teamshot.js?v=5"></script><script src="duell.js?v=1" defer></script><script src="scantake.js?v=6" defer></script><script src="konten.js?v=10" defer></script><script src="../com/lib.js?v=2" defer></script><script src="comtake.js?v=3" defer></script><script src="kontotake.js?v=11" defer></script><script src="sharetake.js?v=4" defer></script><script src="potplan.js?v=2" defer></script><script src="teamgear.js?v=4" defer></script><link rel="stylesheet" href="teamgear.css?v=2">
+<script src="../peak/memwhy.js"></script><script src="../peak/teamwhy.js"></script><script src="teamshot.js?v=5"></script><script src="duell.js?v=1" defer></script><script src="scantake.js?v=6" defer></script><script src="konten.js?v=11" defer></script><script src="../com/lib.js?v=2" defer></script><script src="comtake.js?v=3" defer></script><script src="kontotake.js?v=12" defer></script><script src="sharetake.js?v=4" defer></script><script src="potplan.js?v=3" defer></script><script src="teamgear.js?v=4" defer></script><link rel="stylesheet" href="teamgear.css?v=2">
 </body></html>

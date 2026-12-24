@@ -104,7 +104,7 @@
       const {scan} = HFHKonto.toScan(o, map);
       localStorage.setItem(KEY, JSON.stringify({v: 1, t: +o.t || Date.now(), list: scan.potsAll || []}));
       render();
-    } catch (err) { const b = $('#potsBox'); if (b) b.insertAdjacentHTML('afterbegin', `<div class="msg bad">${esc(err.message || L.bad)}</div>`); }
+    } catch (err) { const b = $('#potsBox'); if (b) b.insertAdjacentHTML('afterbegin', `<div class="msg bad">${esc(HFHKlar(err))}</div>`); }
   }
   document.addEventListener('change', e => { if (e.target.id === 'potsFile' && e.target.files[0]) { loadFile(e.target.files[0]); e.target.value = ''; } });
   addEventListener('storage', e => { if (e.key === KEY || e.key === 'hfh:lang') render(); });

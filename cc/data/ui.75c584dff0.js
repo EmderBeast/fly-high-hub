@@ -4550,7 +4550,7 @@ function aiStart$x() {
     const shown = frBase || bS;
     AI.res = Object.assign(done0(), {list, base: aiMean(shown), n: shown.length, basePm: relPm(shown), tested: C, ref, combo: cChk ? Object.assign({items: combo}, cChk) : null});
     AI.run = null; aiEvalDraw('#aiGo'); aiShowRes();
-  })().catch(e => { console.error(e); AI.run = null; aiEvalDraw('#aiGo'); toast('Team Coach: ' + (e && e.message || e)); });
+  })().catch(e => { console.error(e); AI.run = null; aiEvalDraw('#aiGo'); toast('Team Coach: ' + HFHKlar(e)); });
 }
 function aiShowRes() {
   const r = AI.res; if (!r || aiAll) return;
@@ -6245,7 +6245,7 @@ async function aiAutoRun() {
       const a = aiMean(r[0].scores), g = HFHGenau.diff(r[1].scores, r[0].scores);
       out = {steps: st, stopped, rounds, before: a, now: aiMean(r[1].scores), n: 200, d: g.d, pct: a ? g.d / a : 0, pm: a ? g.pm / a : null, secs: (Date.now() - t0) / 1000};
     } else out = {steps: [], stopped, rounds};
-  } catch (e) { console.error(e); toast('Die Suche ist mit einem Fehler abgebrochen', String(e && e.message || e), true); if (aiAll.steps.length) out = {steps: aiAll.steps, stopped: true, rounds: aiAll.round, secs: (Date.now() - t0) / 1000}; }
+  } catch (e) { console.error(e); toast('Die Suche ist mit einem Fehler abgebrochen', HFHKlar(e), true); if (aiAll.steps.length) out = {steps: aiAll.steps, stopped: true, rounds: aiAll.round, secs: (Date.now() - t0) / 1000}; }
   aiAll = null; save();
   if (out) { if (out.steps.length) out.undo = {was: T0, now: clone(S.team), list: aiAutoDiff(old, aiAutoState())}; aiAutoRes = Object.assign(out, {at: tabId()}); }
   renderAll(); aiEvalDraw('#aiAuto');
@@ -6273,7 +6273,7 @@ function aiAutoHtml() {
 // 23.12.2026: Bricht die Suche mit einem Fehler ab, muss aiAll trotzdem weg, sonst bleiben alle Reiter und Knöpfe bis zum Neuladen gesperrt
 async function aiStartAll(only) {
   if (AI.run || S.running || aiAll) return;
-  try { await aiAllRun(only); } catch (e) { console.error(e); toast('Die Suche ist mit einem Fehler abgebrochen', String(e && e.message || e), true); } finally { if (aiAll) { aiAll = null; oppForTab(); save(); renderAll(); } }
+  try { await aiAllRun(only); } catch (e) { console.error(e); toast('Die Suche ist mit einem Fehler abgebrochen', HFHKlar(e), true); } finally { if (aiAll) { aiAll = null; oppForTab(); save(); renderAll(); } }
 }
 async function aiAllRun(only) {
   const de = HFH.LANG === 'de';

@@ -35,7 +35,7 @@ window.addEventListener('load',mk);
 window.addEventListener('storage',function(e){if(e.key===K)apply(e.newValue==='1')});
 })();
 </script><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1"><style>:root{color-scheme:light}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style><!-- peak-lader: von tools/peak-schlank.py aus tools/peak/lader.js eingesetzt -->
-<link rel="preload" as="style" href="/fonts/fonts.css"><link rel="preload" as="script" href="../wiki/lib/release.js"><link rel="preload" as="script" href="../wiki/lib/relorder.js"><link rel="preload" as="style" href="/hub/portrait.css?v=2"><link rel="preload" as="script" href="/hub/portrait.js?v=2"><link rel="preload" as="script" href="/hub/teamtested.js?v=1"><link rel="preload" as="script" href="/hub/wache.js?v=1"><link rel="preload" as="script" href="peak-mem-img.js"><link rel="preload" as="script" href="data/raw.e04387ab4b.js"><link rel="preload" as="script" href="data/meta.b971013a6b.js"><link rel="preload" as="style" href="peak-ui.css"><link rel="preload" as="script" href="peak-i18n-ui.js"><link rel="preload" as="script" href="peak-subs.js"><link rel="preload" as="script" href="peak-faces.js"><link rel="preload" as="script" href="peak-art.js"><link rel="preload" as="style" href="peak-lineup.css"><link rel="preload" as="script" href="peak-lineup.js"><link rel="preload" as="style" href="peak-bench.css"><link rel="preload" as="style" href="peak-team.css"><link rel="preload" as="script" href="peak-bench.js"><link rel="preload" as="script" href="peak-inv-i18n.js"><link rel="preload" as="script" href="peak-prof.js"><link rel="preload" as="script" href="peak-points.js"><link rel="preload" as="script" href="peak-choice.js"><link rel="preload" as="script" href="/hub/genau.js?v=1"><link rel="preload" as="script" href="peak-genau.js"><link rel="preload" as="style" href="peak-mobile.css"><link rel="preload" as="script" href="peak-bnav.js"><link rel="preload" as="script" href="peak-drag.js?v=1"><link rel="preload" as="script" href="peak-gear.js?v=2">
+<link rel="preload" as="style" href="/fonts/fonts.css"><link rel="preload" as="script" href="../wiki/lib/release.js"><link rel="preload" as="script" href="../wiki/lib/relorder.js"><link rel="preload" as="style" href="/hub/portrait.css?v=2"><link rel="preload" as="script" href="/hub/portrait.js?v=2"><link rel="preload" as="script" href="/hub/teamtested.js?v=1"><link rel="preload" as="script" href="/hub/wache.js?v=1"><link rel="preload" as="script" href="/hub/klar.js?v=1"><link rel="preload" as="script" href="peak-mem-img.js"><link rel="preload" as="script" href="data/raw.e04387ab4b.js"><link rel="preload" as="script" href="data/meta.b971013a6b.js"><link rel="preload" as="style" href="peak-ui.css"><link rel="preload" as="script" href="peak-i18n-ui.js"><link rel="preload" as="script" href="peak-subs.js"><link rel="preload" as="script" href="peak-faces.js"><link rel="preload" as="script" href="peak-art.js"><link rel="preload" as="style" href="peak-lineup.css"><link rel="preload" as="script" href="peak-lineup.js"><link rel="preload" as="style" href="peak-bench.css"><link rel="preload" as="style" href="peak-team.css"><link rel="preload" as="script" href="peak-bench.js"><link rel="preload" as="script" href="peak-inv-i18n.js"><link rel="preload" as="script" href="peak-prof.js"><link rel="preload" as="script" href="peak-points.js"><link rel="preload" as="script" href="peak-choice.js"><link rel="preload" as="script" href="/hub/genau.js?v=1"><link rel="preload" as="script" href="peak-genau.js"><link rel="preload" as="style" href="peak-mobile.css"><link rel="preload" as="script" href="peak-bnav.js"><link rel="preload" as="script" href="peak-drag.js?v=1"><link rel="preload" as="script" href="peak-gear.js?v=2">
 <script>/* Peak-Lader (23.12.2026): Die Seite lädt in Teilen. Quelle: tools/peak/lader.js, eingesetzt von tools/peak-schlank.py; hier nichts ändern.
  * Zuerst kommt nur, was der erste Blick braucht. Die Dateien der anderen Ansichten (TEILE) kommen mit ihrer Ansicht oder ihrem Knopf und,
  * wenn das Netz still ist, nacheinander im Leerlauf: so sind sie beim Tippen schon da und auch ohne Netz (sw.js merkt sich jede geladene
@@ -2169,7 +2169,7 @@ body {
 @media (prefers-reduced-motion: reduce) { .gb-set { transition: none; } .gb-set:hover { transform: none; } }
 </style>
 <link rel="stylesheet" data-href="peak-rest.css"><link rel="stylesheet" data-href="peak-play.css">
-<script src="../wiki/lib/release.js"></script><script src="../wiki/lib/relorder.js"></script><link rel="stylesheet" href="/hub/portrait.css?v=2"><script src="/hub/portrait.js?v=2"></script><script src="/hub/teamtested.js?v=1"></script><script src="/hub/wache.js?v=1"></script><!-- 17.12.2026: round portraits like the game -->
+<script src="../wiki/lib/release.js"></script><script src="../wiki/lib/relorder.js"></script><link rel="stylesheet" href="/hub/portrait.css?v=2"><script src="/hub/portrait.js?v=2"></script><script src="/hub/teamtested.js?v=1"></script><script src="/hub/wache.js?v=1"></script><script src="/hub/klar.js?v=1"></script><!-- 17.12.2026: round portraits like the game -->
 <div class="app" id="app" data-tab="pk-meta">
   <nav class="snav" id="snav" aria-label="Bereiche"></nav>
   <div class="navshade" id="navShade" hidden></div>
@@ -11083,7 +11083,6 @@ const PAT = [
   [/^(.+) \(geändert\)$/, (m, a) => `${tr(a)} (changed)`],
   [/^(.+) \(importiert\)$/, (m, a) => `${tr(a)} (imported)`],
   [/^(.+) \(Link\)$/, (m, a) => `${tr(a)} (Link)`],
-  [/^Das hat nicht geklappt: (.*)$/, (m, a) => `That did not work: ${tr(a)}`],
   [/^(Lineup Specialty|Gegner|Herausforderer): (\w+)$/, (m, a, b) => `${a === 'Gegner' ? 'Opponent' : a === 'Herausforderer' ? 'Challenger' : a}: ${b === 'Keine' ? 'None' : b}`],
   [/^Herausforderer$/, () => 'Challenger'],
   [/^Position (\d): (.+), tauschen$/, (m, a, b) => `Position ${a}: ${b}, swap`],
@@ -11104,7 +11103,6 @@ Object.assign(EN, {'Rating (geschätzt)': 'Rating (estimated)', 'Eigenes Team': 
 PAT.push(
   [/^(Dein Team|Gegner), Blick vom Netz: hinten (.+), vorne (.+)$/, (m, a, b, c) => `${a === 'Gegner' ? 'Opponent' : 'Your team'}, view from the net: back ${b}, front ${c}`],
   [/^Kein Team im Text gefunden\. Im CC-Simulator: Speichern → Export \/ Import → Kopieren\.$/, () => 'No team found in the text. In the CC-Simulator: Save → Export / Import → Copy.'],
-  [/^Fehler in der Simulation: (.*)$/, (m, a) => `Error in the simulation: ${a}`],
   [/^(\d+(?:,\d+)?) Mio\.$/, (m, a) => `${a.replace(',', '.')} M`],
   [/^(\d+) Tsd\.$/, (m, a) => `${a} k`]
 );
@@ -12291,7 +12289,7 @@ function openSpecWin(which) {
 function startMatch() {
   if (!S.mine || !S.opp) return;
   let r; try { r = new HFH.PvP(D, engineTeam(S.mine), S.opp, rulesNow(), 1 + Math.floor(Math.random() * 1e6), {log: true}).run(); }
-  catch (e) { toast('Fehler in der Simulation', e.message); return; }
+  catch (e) { toast('Fehler in der Simulation', HFHKlar(e)); return; }
   const faces = T => [1, 2, 3, 4, 5, 6].map(i => T.slots[i] ? headOf(T.slots[i].id) : '').join('');
   openWin('play', 'Match', `<div class="pk-sb ${r.win ? 'win' : 'loss'}"><div class="pk-sbt"><span class="pk-vs-f">${faces(S.mine)}</span><small>Du</small></div>
       <b class="pk-sbs" data-noi18n>${r.score[0]} : ${r.score[1]}</b><div class="pk-sbt"><span class="pk-vs-f">${faces(S.opp)}</span><small>Gegner</small></div></div>
@@ -12642,9 +12640,10 @@ function cleanTeam(T) {
   X.libero = one(X.libero); X.bench = (Array.isArray(X.bench) ? X.bench : []).map(one).filter(Boolean).slice(0, 6); X.cheer = CHEER;
   return X;
 }
+const KEIN_TEAM = 'Kein Team im Text gefunden. Im CC-Simulator: Speichern → Export / Import → Kopieren.';
 function fromCC(o) {
   const T = cleanTeam(o && (o.team || o));
-  if (!T) throw new Error('Kein Team im Text gefunden. Im CC-Simulator: Speichern → Export / Import → Kopieren.');
+  if (!T) throw new Error(KEIN_TEAM);
   const coach = T.coach && T.coach.id ? {id: +T.coach.id, lv: +T.coach.lv || 3, level: HFH.coachLevel(T.coach), basic: +T.coach.basic || null, pas: (T.coach.pas || []).map(x => x ? {pos: x.pos, t: x.t, v: x.v} : null), target: T.coach.target || 'random'} : null;
   return {slots: T.slots, libero: T.libero || null, bench: (T.bench || []).filter(Boolean), liberoFor: T.liberoFor || 'MB', setterSlot: 'auto', attackPolicy: T.attackPolicy,
     priority: (T.priority || []).filter(Boolean).map(Number), opening: (T.opening || []).slice(0, 5).map(id => id ? +id : null),
@@ -12694,13 +12693,13 @@ function openIO() {
   $('#ioX').addEventListener('click', () => closeModal());
   $('#ioLoad').addEventListener('click', () => {
     try { takeTeam(which, JSON.parse($('#ioText').value), 'Eigenes Team', ' (importiert)'); closeModal(); toast(which === 'opp' ? 'Gegner geladen' : 'Team geladen', nameTr(S[which === 'mine' ? 'mineName' : 'oppName']), undoAct()); }
-    catch (e) { $('#ioMsg').textContent = HFH.peakTr('Das hat nicht geklappt: ' + e.message, S.lang); }
+    catch (e) { $('#ioMsg').textContent = HFH.peakTr(HFHKlar(e, {datei: KEIN_TEAM}), S.lang); }
   });
   $('#ioLink').addEventListener('click', async () => { const done = m => { $('#ioMsg').textContent = HFH.peakTr(m, S.lang); };
     try { const url = await teamLink({name: which === 'mine' ? S.mineName : S.oppName, side: which, team: t});
       $('#ioText').value = url; $('#ioText').select();
       try { await navigator.clipboard.writeText(url); done('Link kopiert. Wer ihn öffnet, hat dein Team in der Aufstellung.'); } catch (e) { done('Text ist markiert: mit Strg+C kopieren.'); } }
-    catch (e) { done('Das hat nicht geklappt: ' + e.message); } });
+    catch (e) { done(HFHKlar(e)); } });
   $('#ioCopy').addEventListener('click', () => { const ta = $('#ioText'); ta.select(); const done = m => { $('#ioMsg').textContent = HFH.peakTr(m, S.lang); }; try { navigator.clipboard.writeText(ta.value).then(() => done('Kopiert.'), () => done('Text ist markiert: mit Strg+C kopieren.')); } catch (e) { done('Text ist markiert: mit Strg+C kopieren.'); } });
 }
 
@@ -12757,7 +12756,7 @@ async function runMatch() {
   if (!err && !r) { S.result = null; render(); return toast('Abgebrochen.'); }
   if (!err && simKey() !== key) { S.result = null; render(); return toast(HFH.peakTr('Team geändert: bitte neu simulieren.', S.lang)); }
   S.result = r; render();
-  if (err) { const r = $('#results'); if (r) r.innerHTML = `<div class="panel"><p class="warn">${esc(HFH.peakTr('Fehler in der Simulation: ' + err.message, S.lang))}</p></div>`; }
+  if (err) { const r = $('#results'); if (r) r.innerHTML = `<div class="panel"><p class="warn">${esc(HFHKlar(err))}</p></div>`; }
 }
 
 // ------------------------------------------------------------- improvement search
@@ -12765,7 +12764,7 @@ function betterHtml() {
   if (S.imp && S.imp.key && S.imp.key !== simKey()) S.imp = null;
   const R = S.imp;
   const rows = R && R.good.length ? `<div class="imp-list">${R.good.map((r, i) => `<div class="imp-row"><span class="imp-cat">${r.slot === 'li' ? 'Libero' : /^b/.test(r.slot) ? 'Bank' : 'Pos ' + r.slot}</span><span class="imp-d">${pchip(r.out)} → ${pchip(r.id)}</span><span class="imp-gain">+${r.p.toLocaleString(HFH.LOC(), {minimumFractionDigits: 2, maximumFractionDigits: 2})} (±${lossPm(r.pse)}) Punkte pro Satz · ${pct(R.base)} → ${pct(r.w)}</span><button type="button" class="btn small" data-take="${i}" ${r.taken ? 'disabled' : ''}>${r.taken ? 'Übernommen' : 'Übernehmen'}</button></div>`).join('')}</div>`
-    : R ? R.err ? `<p class="warn">${esc(HFH.peakTr('Fehler in der Simulation: ' + R.err, S.lang))}</p>` : '<p class="muted">Kein einzelner Tausch macht das Team sicher besser.</p>' : '<p class="muted">Noch nicht gestartet. Bei vielen Kandidaten dauert das mehrere Minuten.</p>';
+    : R ? R.err ? `<p class="warn">${esc(R.err)}</p>` : '<p class="muted">Kein einzelner Tausch macht das Team sicher besser.</p>' : '<p class="muted">Noch nicht gestartet. Bei vielen Kandidaten dauert das mehrere Minuten.</p>';
   return `<div class="pk-page"><div class="panel" id="imp"><h2>Team verbessern</h2>
     <p class="hint basic adv-only">Die Seite tauscht nacheinander jeden deiner Startspieler und den Libero gegen jeden passenden Spieler der gleichen Position aus den Meta-Teams (gleicher Server, keine doppelten Charaktere). Jeder Tausch spielt dieselben 30 Matches pro Gegner.</p>
     <p class="hint basic">Die besten acht spielen danach noch einmal 300 frische Matches. Gezeigt wird nur, was auch dort klar besser ist.</p>
@@ -12809,7 +12808,7 @@ async function improve() {
     res.sort((a, b) => b.d1 - a.d1); const best = res.filter(r => r.d1 > 0).slice(0, KEEP), b2 = await evalTeam(T, n2, 9e6), good = [];
     for (const t of best) { const e = await evalTeam(swapped(t), n2, 9e6), p = diff(e.d, b2.d), w = diff(e.w, b2.w); if (p.m >= .1 && p.m > 2.3 * p.se) good.push(Object.assign(t, {p: p.m, pse: p.se, d: w.m, w: mean(e.w)})); }
     S.imp = simKey() === key ? {base: mean(b2.w), top, src, key, tries: tries.length, n2: n2 * field.length, good: good.sort((a, b) => b.p - a.p)} : null;
-  } catch (e) { S.imp = cut ? null : {err: e.message, good: [], base: 0, tries: 0}; }
+  } catch (e) { S.imp = cut ? null : {err: HFHKlar(e), good: [], base: 0, tries: 0}; }
   setBusy(false); render(); if (cut) toast('Abgebrochen.');
 }
 
@@ -12940,7 +12939,7 @@ async function runCoach() {
     for (let k = 0; k < steps.length; k++) { const s = await aiEval(steps[k].team, mode, field, E.f, 120000); steps[k].s = s; if (s > bs + 0.01) { bi = k; bs = s; } }
     const kept = steps.slice(0, bi + 1);
     A.res = {mode, field: mode === 'def' ? 'atk5' : A.field, before, after: bs, steps: kept, dropped: steps.length - kept.length, team: bi >= 0 ? steps[bi].team : start, n: E.f};
-  } catch (e) { if (e.message !== 'stop') A.err = e.message; else A.res = steps.length ? {mode, field: mode === 'def' ? 'atk5' : A.field, before: null, after: null, steps, team: cur, n: 0, stopped: true} : null; A.cancelled = !steps.length; }
+  } catch (e) { if (e.message !== 'stop') A.err = HFHKlar(e); else A.res = steps.length ? {mode, field: mode === 'def' ? 'atk5' : A.field, before: null, after: null, steps, team: cur, n: 0, stopped: true} : null; A.cancelled = !steps.length; }
   A.status = ''; A.stop = false; setBusy(false); render();
 }
 function aiStepHtml(x) {
@@ -12974,7 +12973,7 @@ function coachHtml() {
     ? 'Verteidigung: Dein Team wird als gespeicherte Verteidigung aufgestellt. Wie im Spiel gibt es keinen Wechsel-Plan; der Auto-Wechsel bleibt, wie du ihn eingestellt hast. Der Coach probiert andere Spieler auf jeder Position, für welche Position der Libero einspringt und die Aufschlag-Voreinstellung, gegen die Top 5 Angriffsteams mit ihren Wechseln.'
     : 'Angriff: Dein Team fordert heraus und darf wechseln, höchstens 4 Mal. Der Coach probiert andere Spieler auf jeder Position, für welche Position der Libero einspringt, einen Wechsel-Plan mit bis zu 4 Wechseln (wer raus, wer rein, nach welchem Ballwechsel) und die Aufschlag-Voreinstellung.';
   let res = '';
-  if (A.err) res = `<p class="warn">${esc(HFH.peakTr('Fehler: ' + A.err, S.lang))}</p>`;
+  if (A.err) res = `<p class="warn">${esc(A.err)}</p>`;
   else if (R) {
     const vs = R.mode === 'def' ? 'gegen die Top 5 Angriffsteams' : R.field === 'opp' ? 'gegen den gewählten Gegner' : 'gegen die Top 5 Verteidigungen';
     const key = R.mode === 'def' ? 'Gehaltene Angriffe' : 'Siegquote';
