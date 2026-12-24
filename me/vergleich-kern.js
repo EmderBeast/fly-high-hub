@@ -176,7 +176,7 @@
     return out;
   }
   // Erst nach der großen Team-Suche nach Global gekommen: er kann noch unterschätzt sein
-  const late = (id, data) => { const r = release(id, data), at = (data.D.peak || {}).date || '9'; return data.reg === 'gl' && r.date.slice(0, 10) > at ? [{ k: 'late', id, date: r.date, at }] : []; };
+  const late = (id, data) => { const r = release(id, data), p = data.D.peak || {}, at = p.such || p.date || '9'; return data.reg === 'gl' && r.date.slice(0, 10) > at ? [{ k: 'late', id, date: r.date, at }] : []; };
   // Braucht er Kopien? Ohne sie verliert sein Team so viele Punkte Siegquote
   const needs = list => list.filter(f => f.need && !f.need.flat && f.need.R >= 3).map(f => ({ k: 'need', id: f.id, R: f.need.R, n: f.need.n, loss: f.need.loss }));
 
