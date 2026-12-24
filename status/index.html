@@ -1,0 +1,353 @@
+<!DOCTYPE html>
+<html lang="en" data-hub data-hub-app="shell">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Status · Fly High Hub</title>
+<meta name="description" content="Is Fly High Hub down? Live status of the website, database, web chat, Discord bot and test servers, with recent outages.">
+<link rel="canonical" href="https://fly-high-hub.pages.dev/status/">
+<link rel="icon" href="/favicon.ico" sizes="any"><link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png">
+<!-- Statusseite (23.12.2026, Emders Wunsch): was läuft, was nicht, seit wann. Daten: /api/status (functions/api/status.js, chat-api/status.js),
+     Alarm von außen: .github/workflows/status.yml, Erklärung: tools/status/README.md, Test: tools/status/seite-test.cjs.
+     data-hub-app="shell": nur dafür hat hub/theme.css echte helle Farben (die Apps im Rahmen werden für „hell“ umgedreht).
+     Aussehen und Sprache kommen aus den Einstellungen des Hubs (hfh:ui, hfh:lang, hfhtools:lang). -->
+<script>
+(function () {
+  var p = {}, h = document.documentElement;
+  try { p = JSON.parse(localStorage.getItem('hfh:ui') || '{}') || {}; } catch (e) {}
+  h.setAttribute('data-hub-theme', p.theme === 'light' || p.theme === 'plain' ? p.theme : 'hall');
+  if (/^(orange|green|violet|pink)$/.test(p.acc)) h.setAttribute('data-hub-acc', p.acc);
+  if (/^[sl]$/.test(p.size)) h.setAttribute('data-hub-size', p.size);
+})();
+</script>
+<link rel="stylesheet" href="/hub/theme.css">
+<style>
+  :root { color-scheme:dark; } html[data-hub-theme="light"] { color-scheme:light; }
+  * { box-sizing:border-box; } html { background:var(--h-bg); }
+  body { margin:0; min-height:100vh; padding:var(--h-s4) var(--h-s4) var(--h-s7); background:radial-gradient(circle at 30% 0%, var(--h-card-hi) 0, var(--h-bg) 60%) fixed; color:var(--h-text); font:400 var(--h-t-m)/1.45 var(--h-f-ui); }
+  html[data-hub-size="s"] body { zoom:.9; } html[data-hub-size="l"] body { zoom:1.12; }
+  main { max-width:1060px; margin:0 auto; } a { color:var(--h-sel); }
+  .top { display:flex; align-items:center; justify-content:space-between; gap:var(--h-s3); margin-bottom:var(--h-s4); }
+  .top a { display:inline-flex; align-items:center; min-height:44px; } .top select { color:var(--h-text); }
+  .h-head { margin-bottom:var(--h-s4); }
+
+  /* Farbe je Zustand. Nie allein: immer mit eigener Form und Wort */
+  .st { --c:var(--h-dim); --soft:transparent; } .st.ok { --c:var(--h-good); --soft:var(--h-good-soft); } .st.warn { --c:var(--h-warn); --soft:var(--h-warn-soft); } .st.down { --c:var(--h-bad); --soft:var(--h-bad-soft); }
+  .st > svg { flex:none; width:28px; height:28px; } .st > svg .f { fill:var(--c); } .st > svg .m { fill:none; stroke:var(--h-card); stroke-width:2.4; stroke-linecap:round; stroke-linejoin:round; }
+  .st.unknown > svg .f { fill:none; stroke:var(--c); stroke-width:2; stroke-dasharray:3.4 2.6; } .st.unknown > svg .m { stroke:var(--c); }
+
+  .hero { display:flex; align-items:center; gap:var(--h-s4); padding:var(--h-s4) var(--h-s5); border-color:color-mix(in srgb, var(--c) 45%, var(--h-line)); background:linear-gradient(120deg, var(--soft), transparent 70%), var(--h-card); }
+  .hero > svg { width:56px; height:56px; } .hero > div { flex:1; min-width:0; }
+  .hero h2 { margin:0; font:italic 800 var(--h-t-2xl)/1.15 var(--h-f-ui); color:var(--h-on); text-wrap:balance; }
+  .hero p { margin:4px 0 0; max-width:75ch; } .hero .asof { color:var(--h-dim); font-size:var(--h-t-s); } .hero p:empty { display:none; }
+  .hero .h-btn { flex:none; }
+  .hero.wait > svg .f { animation:hSpin 6s linear infinite; transform-origin:50% 50%; }
+
+  .parts { display:grid; grid-template-columns:repeat(auto-fit, minmax(min(100%, 420px), 1fr)); gap:var(--h-s3); margin:0; padding:0; list-style:none; }
+  .parts li { display:flex; gap:var(--h-s3); padding:var(--h-s3) var(--h-s4); }
+  .parts li:is(.warn, .down) { border-color:color-mix(in srgb, var(--c) 45%, var(--h-line)); background:linear-gradient(120deg, var(--soft), transparent 70%), var(--h-card); }
+  .parts li > div { flex:1; min-width:0; } .line { display:flex; align-items:baseline; justify-content:space-between; gap:4px var(--h-s3); }
+  .line b { color:var(--h-on); } .parts p { margin:2px 0 0; color:var(--h-text); font-size:var(--h-t-s); } .when { color:var(--h-dim); font-size:var(--h-t-s); font-variant-numeric:tabular-nums; }
+  .word { color:var(--c); font:800 var(--h-t-s)/1.3 var(--h-f-ui); white-space:nowrap; }
+  .old { opacity:.6; } #facts[hidden] { display:none; }
+
+  .log:not(:empty) { margin-block:-8px; }
+  .log > li { display:grid; grid-template-columns:22px 1fr auto minmax(118px, auto); gap:0 var(--h-s3); } .log > li > svg { width:22px; height:22px; } .log b { color:var(--h-on); } .log .dur { text-align:right; color:var(--h-on); font-weight:700; font-variant-numeric:tabular-nums; }
+  .note { margin:var(--h-s5) 0 0; color:var(--h-dim); font-size:var(--h-t-s); }
+
+  .more .h-grid { --min:300px; } .more table { width:100%; border-collapse:collapse; font-size:var(--h-t-s); font-variant-numeric:tabular-nums; } .more td { padding:5px 0; border-top:1px solid var(--h-line); overflow-wrap:anywhere; } .more tr:first-child td { border-top:0; } .more td + td { padding-left:var(--h-s3); text-align:right; color:var(--h-dim); white-space:nowrap; }
+  .more .h-meter { margin:8px 0; }
+
+  @media (max-width:640px) {
+    body { padding-inline:var(--h-s3); }
+    .hero { flex-wrap:wrap; gap:var(--h-s3); padding:var(--h-s4); } .hero > svg { width:44px; height:44px; } .hero h2 { font-size:22px; } .hero > svg { align-self:flex-start; margin-top:4px; } .hero .h-btn { flex:1 1 100%; }
+    .log > li { grid-template-columns:22px 1fr auto; } .log .dur { grid-area:1 / 3; } .log .when { grid-area:2 / 2 / auto / -1; }
+  }
+  @media (prefers-reduced-motion:reduce) { .hero.wait > svg .f { animation:none; } }
+</style>
+</head>
+<body>
+<main>
+  <div class="top"><a href="/">← Fly High Hub</a><select class="h-in" id="lang" aria-label="Language"></select></div>
+  <header class="h-head"><div><h1 class="h-title" data-t="title">Status</h1><p class="h-lead" data-t="lead">What is running in the Hub right now, and what is not.</p></div></header>
+
+  <section class="h-card hero st unknown wait" id="hero">
+    <div><div aria-live="polite"><h2>Checking …</h2><p></p></div><p class="asof"></p></div><button class="h-btn" type="button" id="again" data-t="again">Check now</button>
+  </section>
+  <noscript><p class="note">This page needs JavaScript. The raw data is at <a href="/api/status">/api/status</a>.</p></noscript>
+
+  <section id="facts">
+    <h2 class="h-h2" data-t="parts">Part by part</h2>
+    <ul class="parts" id="parts"></ul>
+    <h2 class="h-h2" data-t="log">Recent outages</h2>
+    <div class="h-card"><ul class="h-rows log" id="log"></ul><p class="h-cp" id="nolog" hidden></p></div>
+  </section>
+
+  <!-- Einzelheiten nur für Emder: der Server schickt sie nur ihm (more), deshalb auch nur auf Deutsch, wie die anderen Verwaltungsseiten -->
+  <section class="more" id="more" lang="de" hidden><h2 class="h-h2">Einzelheiten, nur für dich</h2><div class="h-grid" id="cards"></div></section>
+
+  <p class="note" id="tell"></p>
+</main>
+<script>
+(function () {
+'use strict';
+const T = {
+  de: {
+    name: 'Deutsch', title: 'Status', lead: 'Hier siehst du, was im Hub gerade läuft und was nicht.', lang: 'Sprache', wait: 'Wird geprüft …', again: 'Jetzt prüfen',
+    all: 'Alles läuft', hint: ['Alles läuft, mit einem Hinweis', 'Alles läuft, mit {n} Hinweisen'], known: 'Soweit bekannt, läuft alles',
+    out: ['{x} antwortet gerade nicht', '{x} antworten gerade nicht', '{n} Teile antworten gerade nicht'], rest: 'Alles andere läuft.', open: 'Noch unklar: {x}.',
+    asof: 'Stand {t}. Die Seite prüft jede Minute von selbst.', stale: 'Letzter bekannter Stand: {t}.',
+    gone: ['Der Status-Dienst antwortet nicht', 'Diese Seite ist da, aber der Dienst dahinter antwortet nicht. Meist gehen dann auch Anmelden, Speichern und die Community nicht. Wiki, CC und Peak laufen in deinem Browser weiter.'],
+    off: ['Du bist offline', 'Dein Gerät hat gerade kein Internet. Sobald es wieder da ist, prüft die Seite von selbst.'],
+    parts: 'Die Teile im Einzelnen', log: 'Letzte Ausfälle', nolog: 'Bisher kein Ausfall. Der Hub schreibt seit dem {d} mit.', nolog0: 'Bisher kein Ausfall.', badlog: 'Der Verlauf lässt sich gerade nicht laden.', going: 'seit {t}, dauert noch an',
+    tell: 'Geht etwas nicht, das hier nicht steht? Schreib uns auf {x}.', checked: 'geprüft {t}', heard: 'letztes Zeichen {t}', since: 'seit {t}', now: 'gerade eben', least: 'mindestens {n}',
+    st: { ok: 'Läuft', warn: 'Hinweis', down: 'Ausfall', unknown: 'Unklar' }, calm: 'Normal',
+    n: { hub: 'Hub-Seite', db: 'Datenbank', chat: 'Web-Chat', bot: 'Discord-Bot', srv_gl: 'Test server Global', srv_jp: 'Test server Japan', sim: 'Simulator', err: 'Fehler der Dienste' },
+    the: { hub: 'die Hub-Seite', db: 'die Datenbank', chat: 'der Web-Chat', bot: 'der Discord-Bot', srv_gl: 'der Test server Global', srv_jp: 'der Test server Japan' },
+    x: {
+      'hub/ok': 'Startseite, CC, Peak und Dienste antworten.', 'hub/page': 'Eine der Hauptseiten lädt gerade nicht.',
+      'db/ok': 'Antwortet in {ms} ms und ist zu {pct} % voll.', 'db/ok0': 'Antwortet in {ms} ms.', 'db/full': 'Läuft, ist aber schon zu {pct} % voll.', 'db/slow': 'Antwortet langsam, erst nach {ms} ms.',
+      'db/no_answer': 'Anmelden, Speichern und Community gehen gerade nicht. Wiki und Rechner schon.', 'db/readonly': 'Lesen geht, Speichern gerade nicht.',
+      'chat/ok': 'Nimmt Fragen an.', 'chat/off': 'Ist zurzeit abgeschaltet.', 'chat/no_key': 'Kann gerade nicht antworten.', 'chat/db': 'Wartet auf die Datenbank.',
+      'bot/ok': 'Ist verbunden.', 'bot/silent': 'Meldet sich gerade nicht. Antworten und Beiträge auf Discord können so lange ausfallen.', 'bot/none': 'Hat sich noch nicht gemeldet.',
+      'srv/ok': 'Nimmt Verbindungen an.', 'srv/closed': 'Nimmt gerade keine Verbindungen an.', 'srv/closed_old': 'Nahm zuletzt keine Verbindungen an. Neues erfährt der Hub erst, wenn sich der Discord-Bot meldet.', 'srv/no_bot': 'Unklar, solange sich der Discord-Bot nicht meldet.', 'srv/none': 'Noch keine Meldung.',
+      'sim/ok': 'Überall Version {v}.', 'sim/bot_soon': 'Version {v}. Der Discord-Bot bekommt sie noch.', 'sim/differs': 'Die neueste Version ist {v}. Anders: {x}.', 'sim/none': 'Die Version lässt sich gerade nicht lesen.', 'sim/old': 'Version {v}. Ob sie schon überall gleich ist, lässt sich gerade nicht prüfen.',
+      'err/0': 'Keine in den letzten 24 Stunden.', 'err/1': 'Einer in den letzten 24 Stunden.', 'err/ok': '{n} in den letzten 24 Stunden.', 'err/many': '{n} in den letzten 24 Stunden. Das sind mehr als sonst.', no_db: 'Unklar, solange die Datenbank nicht antwortet.'
+    }
+  },
+  en: {
+    name: 'English', title: 'Status', lead: 'What is running in the Hub right now, and what is not.', lang: 'Language', wait: 'Checking …', again: 'Check now',
+    all: 'Everything is running', hint: ['Everything is running, with one notice', 'Everything is running, with {n} notices'], known: 'As far as we know, everything is running',
+    out: ['{x} is not responding right now', '{x} are not responding right now', '{n} parts are not responding right now'], rest: 'Everything else is running.', open: 'Not known yet: {x}.',
+    asof: 'As of {t}. This page checks again every minute.', stale: 'Last known state: {t}.',
+    gone: ['The status service is not responding', 'This page loaded, but the service behind it did not answer. Signing in, saving and the community usually don’t work then either. Wiki, CC and Peak keep running in your browser.'],
+    off: ['You are offline', 'Your device has no internet right now. The page checks again as soon as it is back.'],
+    parts: 'Part by part', log: 'Recent outages', nolog: 'No outage so far. The Hub has been keeping track since {d}.', nolog0: 'No outage so far.', badlog: 'The history can’t be loaded right now.', going: 'since {t}, still ongoing',
+    tell: 'Is something broken that you don’t see here? Tell us on {x}.', checked: 'checked {t}', heard: 'last sign {t}', since: 'since {t}', now: 'just now', least: 'at least {n}',
+    st: { ok: 'Running', warn: 'Notice', down: 'Down', unknown: 'Unknown' }, calm: 'Normal',
+    n: { hub: 'Hub website', db: 'Database', chat: 'Web chat', bot: 'Discord bot', srv_gl: 'Test server Global', srv_jp: 'Test server Japan', sim: 'Simulator', err: 'Service errors' },
+    the: { hub: 'the Hub website', db: 'the database', chat: 'the web chat', bot: 'the Discord bot', srv_gl: 'the test server Global', srv_jp: 'the test server Japan' },
+    x: {
+      'hub/ok': 'Home page, CC, Peak and services respond.', 'hub/page': 'One of the main pages is not loading.',
+      'db/ok': 'Responds in {ms} ms and is {pct}% full.', 'db/ok0': 'Responds in {ms} ms.', 'db/full': 'Running, but already {pct}% full.', 'db/slow': 'Responding slowly, after {ms} ms.',
+      'db/no_answer': 'Signing in, saving and the community don’t work right now. Wiki and calculators do.', 'db/readonly': 'Reading works, saving doesn’t right now.',
+      'chat/ok': 'Taking questions.', 'chat/off': 'Switched off at the moment.', 'chat/no_key': 'Can’t answer right now.', 'chat/db': 'Waiting for the database.',
+      'bot/ok': 'Connected.', 'bot/silent': 'Not reporting in right now. Replies and posts on Discord may be paused until it is back.', 'bot/none': 'Hasn’t reported in yet.',
+      'srv/ok': 'Accepting connections.', 'srv/closed': 'Not accepting connections right now.', 'srv/closed_old': 'Was not accepting connections when last checked. The Hub learns more once the Discord bot reports in.', 'srv/no_bot': 'Unknown until the Discord bot reports in again.', 'srv/none': 'No report yet.',
+      'sim/ok': 'Version {v} everywhere.', 'sim/bot_soon': 'Version {v}. The Discord bot gets it soon.', 'sim/differs': 'The latest version is {v}. Different: {x}.', 'sim/none': 'The version can’t be read right now.', 'sim/old': 'Version {v}. Whether it is the same everywhere can’t be checked right now.',
+      'err/0': 'None in the last 24 hours.', 'err/1': 'One in the last 24 hours.', 'err/ok': '{n} in the last 24 hours.', 'err/many': '{n} in the last 24 hours. That is more than usual.', no_db: 'Unknown until the database responds again.'
+    }
+  },
+  es: {
+    name: 'Español', title: 'Estado', lead: 'Aquí ves qué funciona ahora mismo en el Hub y qué no.', lang: 'Idioma', wait: 'Comprobando …', again: 'Comprobar ahora',
+    all: 'Todo funciona', hint: ['Todo funciona, con un aviso', 'Todo funciona, con {n} avisos'], known: 'Por lo que sabemos, todo funciona',
+    out: ['{x} no responde en este momento', '{x} no responden en este momento', '{n} partes no responden en este momento'], rest: 'Todo lo demás funciona.', open: 'Sin información todavía: {x}.',
+    asof: 'Datos de las {t}. La página vuelve a comprobar cada minuto.', stale: 'Último estado conocido: {t}.',
+    gone: ['El servicio de estado no responde', 'La página ha cargado, pero el servicio que hay detrás no contesta. En ese caso tampoco suelen funcionar el inicio de sesión, el guardado ni la comunidad. El wiki, CC y Peak siguen funcionando en tu navegador.'],
+    off: ['Estás sin conexión', 'Tu dispositivo no tiene internet ahora mismo. La página volverá a comprobar en cuanto vuelva.'],
+    parts: 'Parte por parte', log: 'Últimas caídas', nolog: 'Ninguna caída hasta ahora. El Hub lleva el registro desde el {d}.', nolog0: 'Ninguna caída hasta ahora.', badlog: 'El historial no se puede cargar ahora mismo.', going: 'desde {t}, sigue así',
+    tell: '¿Algo no funciona y no aparece aquí? Cuéntanoslo en {x}.', checked: 'comprobado {t}', heard: 'última señal {t}', since: 'desde {t}', now: 'ahora mismo', least: 'al menos {n}',
+    st: { ok: 'Funciona', warn: 'Aviso', down: 'Caído', unknown: 'Sin datos' }, calm: 'Normal',
+    n: { hub: 'Web del Hub', db: 'Base de datos', chat: 'Chat web', bot: 'Bot de Discord', srv_gl: 'Test server Global', srv_jp: 'Test server Japón', sim: 'Simulador', err: 'Errores de los servicios' },
+    the: { hub: 'la web del Hub', db: 'la base de datos', chat: 'el chat web', bot: 'el bot de Discord', srv_gl: 'el Test server Global', srv_jp: 'el Test server Japón' },
+    x: {
+      'hub/ok': 'La portada, CC, Peak y los servicios responden.', 'hub/page': 'Una de las páginas principales no carga.',
+      'db/ok': 'Responde en {ms} ms y está llena al {pct} %.', 'db/ok0': 'Responde en {ms} ms.', 'db/full': 'Funciona, pero ya está llena al {pct} %.', 'db/slow': 'Responde despacio, en {ms} ms.',
+      'db/no_answer': 'Ahora no se puede iniciar sesión, guardar ni usar la comunidad. El wiki y las calculadoras sí funcionan.', 'db/readonly': 'Se puede leer, pero no guardar.',
+      'chat/ok': 'Acepta preguntas.', 'chat/off': 'Está desactivado por ahora.', 'chat/no_key': 'No puede responder ahora mismo.', 'chat/db': 'Espera a la base de datos.',
+      'bot/ok': 'Está conectado.', 'bot/silent': 'Ahora mismo no da señales. Las respuestas y publicaciones en Discord pueden quedar en pausa hasta que vuelva.', 'bot/none': 'Todavía no ha dado señales.',
+      'srv/ok': 'Acepta conexiones.', 'srv/closed': 'No acepta conexiones ahora mismo.', 'srv/closed_old': 'La última vez no aceptaba conexiones. El Hub sabrá más cuando el bot de Discord dé señales.', 'srv/no_bot': 'No se sabe hasta que el bot de Discord vuelva a dar señales.', 'srv/none': 'Todavía sin información.',
+      'sim/ok': 'Versión {v} en todas partes.', 'sim/bot_soon': 'Versión {v}. El bot de Discord la recibirá pronto.', 'sim/differs': 'La última versión es {v}. Distinta: {x}.', 'sim/none': 'La versión no se puede leer ahora mismo.', 'sim/old': 'Versión {v}. Ahora mismo no se puede comprobar si ya es la misma en todas partes.',
+      'err/0': 'Ninguno en las últimas 24 horas.', 'err/1': 'Uno en las últimas 24 horas.', 'err/ok': '{n} en las últimas 24 horas.', 'err/many': '{n} en las últimas 24 horas. Son más de lo normal.', no_db: 'No se sabe hasta que la base de datos vuelva a responder.'
+    }
+  },
+  fr: {
+    name: 'Français', title: 'État', lead: 'Ici, tu vois ce qui fonctionne en ce moment dans le Hub et ce qui ne fonctionne pas.', lang: 'Langue', wait: 'Vérification …', again: 'Vérifier maintenant',
+    all: 'Tout fonctionne', hint: ['Tout fonctionne, avec une remarque', 'Tout fonctionne, avec {n} remarques'], known: 'À notre connaissance, tout fonctionne',
+    out: ['{x} ne répond pas pour le moment', '{x} ne répondent pas pour le moment', '{n} éléments ne répondent pas pour le moment'], rest: 'Tout le reste fonctionne.', open: 'Pas encore d’information : {x}.',
+    asof: 'État à {t}. La page vérifie à nouveau chaque minute.', stale: 'Dernier état connu : {t}.',
+    gone: ['Le service d’état ne répond pas', 'La page s’est chargée, mais le service derrière ne répond pas. En général, la connexion, l’enregistrement et la communauté ne marchent pas non plus dans ce cas. Le wiki, CC et Peak continuent de tourner dans ton navigateur.'],
+    off: ['Tu es hors ligne', 'Ton appareil n’a pas internet pour le moment. La page vérifiera dès que la connexion sera de retour.'],
+    parts: 'Élément par élément', log: 'Dernières pannes', nolog: 'Aucune panne jusqu’ici. Le Hub tient le registre depuis le {d}.', nolog0: 'Aucune panne jusqu’ici.', badlog: 'L’historique ne peut pas être chargé pour le moment.', going: 'depuis {t}, toujours en cours',
+    tell: 'Quelque chose ne marche pas et tu ne le vois pas ici ? Dis-le-nous sur {x}.', checked: 'vérifié à {t}', heard: 'dernier signe {t}', since: 'depuis {t}', now: 'à l’instant', least: 'au moins {n}',
+    st: { ok: 'Fonctionne', warn: 'Remarque', down: 'En panne', unknown: 'Inconnu' }, calm: 'Normal',
+    n: { hub: 'Site du Hub', db: 'Base de données', chat: 'Chat web', bot: 'Bot Discord', srv_gl: 'Test server Global', srv_jp: 'Test server Japon', sim: 'Simulateur', err: 'Erreurs des services' },
+    the: { hub: 'le site du Hub', db: 'la base de données', chat: 'le chat web', bot: 'le bot Discord', srv_gl: 'le Test server Global', srv_jp: 'le Test server Japon' },
+    x: {
+      'hub/ok': 'L’accueil, CC, Peak et les services répondent.', 'hub/page': 'Une des pages principales ne se charge pas.',
+      'db/ok': 'Répond en {ms} ms et est pleine à {pct} %.', 'db/ok0': 'Répond en {ms} ms.', 'db/full': 'Fonctionne, mais est déjà pleine à {pct} %.', 'db/slow': 'Répond lentement, en {ms} ms.',
+      'db/no_answer': 'La connexion, l’enregistrement et la communauté ne marchent pas pour le moment. Le wiki et les calculateurs, si.', 'db/readonly': 'La lecture marche, l’enregistrement non.',
+      'chat/ok': 'Prend les questions.', 'chat/off': 'Désactivé pour le moment.', 'chat/no_key': 'Ne peut pas répondre pour le moment.', 'chat/db': 'Attend la base de données.',
+      'bot/ok': 'Connecté.', 'bot/silent': 'Ne donne pas signe de vie pour le moment. Les réponses et les messages sur Discord peuvent être en pause jusqu’à son retour.', 'bot/none': 'N’a pas encore donné signe de vie.',
+      'srv/ok': 'Accepte les connexions.', 'srv/closed': 'N’accepte pas de connexions pour le moment.', 'srv/closed_old': 'N’acceptait pas de connexions la dernière fois. Le Hub en saura plus quand le bot Discord donnera signe de vie.', 'srv/no_bot': 'Inconnu tant que le bot Discord ne donne pas signe de vie.', 'srv/none': 'Pas encore d’information.',
+      'sim/ok': 'Version {v} partout.', 'sim/bot_soon': 'Version {v}. Le bot Discord la reçoit bientôt.', 'sim/differs': 'La dernière version est {v}. Différente : {x}.', 'sim/none': 'La version ne peut pas être lue pour le moment.', 'sim/old': 'Version {v}. Impossible de vérifier pour le moment si elle est déjà la même partout.',
+      'err/0': 'Aucune ces dernières 24 heures.', 'err/1': 'Une ces dernières 24 heures.', 'err/ok': '{n} ces dernières 24 heures.', 'err/many': '{n} ces dernières 24 heures. C’est plus que d’habitude.', no_db: 'Inconnu tant que la base de données ne répond pas.'
+    }
+  },
+  pt: {
+    name: 'Português', title: 'Status', lead: 'Aqui você vê o que está funcionando agora no Hub e o que não está.', lang: 'Idioma', wait: 'Verificando …', again: 'Verificar agora',
+    all: 'Está tudo funcionando', hint: ['Está tudo funcionando, com um aviso', 'Está tudo funcionando, com {n} avisos'], known: 'Até onde sabemos, está tudo funcionando',
+    out: ['{x} não responde no momento', '{x} não respondem no momento', '{n} partes não respondem no momento'], rest: 'Todo o resto está funcionando.', open: 'Ainda sem informação: {x}.',
+    asof: 'Dados de {t}. A página verifica de novo a cada minuto.', stale: 'Último estado conhecido: {t}.',
+    gone: ['O serviço de status não responde', 'A página carregou, mas o serviço por trás dela não respondeu. Nesse caso, entrar, salvar e a comunidade também costumam não funcionar. O wiki, CC e Peak continuam funcionando no seu navegador.'],
+    off: ['Você está offline', 'Seu aparelho está sem internet agora. A página verifica de novo assim que ela voltar.'],
+    parts: 'Parte por parte', log: 'Últimas quedas', nolog: 'Nenhuma queda até agora. O Hub registra desde {d}.', nolog0: 'Nenhuma queda até agora.', badlog: 'O histórico não pode ser carregado agora.', going: 'desde {t}, ainda continua',
+    tell: 'Algo não funciona e não aparece aqui? Conte para a gente no {x}.', checked: 'verificado {t}', heard: 'último sinal {t}', since: 'desde {t}', now: 'agora mesmo', least: 'pelo menos {n}',
+    st: { ok: 'Funcionando', warn: 'Aviso', down: 'Fora do ar', unknown: 'Sem dados' }, calm: 'Normal',
+    n: { hub: 'Site do Hub', db: 'Banco de dados', chat: 'Chat web', bot: 'Bot do Discord', srv_gl: 'Test server Global', srv_jp: 'Test server Japão', sim: 'Simulador', err: 'Erros dos serviços' },
+    the: { hub: 'o site do Hub', db: 'o banco de dados', chat: 'o chat web', bot: 'o bot do Discord', srv_gl: 'o Test server Global', srv_jp: 'o Test server Japão' },
+    x: {
+      'hub/ok': 'A página inicial, CC, Peak e os serviços respondem.', 'hub/page': 'Uma das páginas principais não está carregando.',
+      'db/ok': 'Responde em {ms} ms e está {pct}% cheio.', 'db/ok0': 'Responde em {ms} ms.', 'db/full': 'Funciona, mas já está {pct}% cheio.', 'db/slow': 'Responde devagar, em {ms} ms.',
+      'db/no_answer': 'Entrar, salvar e a comunidade não funcionam agora. O wiki e as calculadoras, sim.', 'db/readonly': 'Dá para ler, mas não para salvar.',
+      'chat/ok': 'Aceita perguntas.', 'chat/off': 'Está desligado no momento.', 'chat/no_key': 'Não consegue responder agora.', 'chat/db': 'Espera o banco de dados.',
+      'bot/ok': 'Está conectado.', 'bot/silent': 'Não está dando sinal agora. Respostas e publicações no Discord podem ficar em pausa até ele voltar.', 'bot/none': 'Ainda não deu sinal.',
+      'srv/ok': 'Aceita conexões.', 'srv/closed': 'Não aceita conexões no momento.', 'srv/closed_old': 'Da última vez não aceitava conexões. O Hub saberá mais quando o bot do Discord der sinal.', 'srv/no_bot': 'Sem informação até o bot do Discord dar sinal de novo.', 'srv/none': 'Ainda sem informação.',
+      'sim/ok': 'Versão {v} em todo lugar.', 'sim/bot_soon': 'Versão {v}. O bot do Discord recebe em breve.', 'sim/differs': 'A versão mais recente é {v}. Diferente: {x}.', 'sim/none': 'Não dá para ler a versão agora.', 'sim/old': 'Versão {v}. Agora não dá para verificar se já é a mesma em todo lugar.',
+      'err/0': 'Nenhum nas últimas 24 horas.', 'err/1': 'Um nas últimas 24 horas.', 'err/ok': '{n} nas últimas 24 horas.', 'err/many': '{n} nas últimas 24 horas. É mais do que o normal.', no_db: 'Sem informação até o banco de dados responder de novo.'
+    }
+  }
+};
+const MIN = 60e3, HOUR = 36e5, DAY = 864e5, EVERY = 60e3, PATIENCE = 15e3, SHOW = 10;
+const $ = id => document.getElementById(id), store = (k, v) => { try { return v === undefined ? localStorage.getItem(k) : localStorage.setItem(k, v); } catch (e) { return null; } };
+const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text !== undefined) e.textContent = text; return e; };
+const put = (s, o) => String(s).replace(/\{(\w+)\}/g, (m, k) => o[k] === undefined || o[k] === null ? '' : o[k]);
+
+// ---------- Sprache: wie im Hub (hub/shell.js). Die Hülle kennt Deutsch und Englisch, die Werkzeuge dazu ES, FR, PT ----------
+function hubLang() { const h = store('hfh:lang'), w = store('hfhtools:lang'); return h === 'de' ? 'de' : h === 'en' && T[w] && w !== 'de' ? w : 'en'; }
+let L = hubLang(), t = T[L], loc = L;
+const fmt = (d, o) => new Intl.DateTimeFormat(loc, o).format(d), CLOCK = { hour: 'numeric', minute: '2-digit' }, DATE = { day: 'numeric', month: 'short' };
+const sameDay = (a, b) => new Date(a).toDateString() === new Date(b).toDateString();
+const time = d => fmt(d, sameDay(d, now()) ? CLOCK : { ...DATE, ...CLOCK });
+const big = s => s.charAt(0).toUpperCase() + s.slice(1);
+const list = names => { try { return new Intl.ListFormat(L, { type: 'conjunction' }).format(names); } catch (e) { return names.join(', '); } };
+const unit = (n, u, long) => new Intl.NumberFormat(loc, { style: 'unit', unit: u, unitDisplay: long ? 'long' : 'short' }).format(n);
+function duration(ms) {
+  const m = Math.max(1, Math.round(ms / MIN)), h = Math.floor(m / 60), d = Math.floor(h / 24);
+  if (m < 60) return unit(m, 'minute', true);
+  if (h < 48) return unit(h, 'hour') + (m % 60 ? ' ' + unit(m % 60, 'minute') : '');
+  return unit(d, 'day', true);
+}
+function ago(at) {
+  const s = Math.max(0, now() - at); if (s < MIN) return t.now;
+  const r = new Intl.RelativeTimeFormat(L, { numeric: 'always' }), m = Math.floor(s / MIN);
+  return m < 90 ? r.format(-m, 'minute') : m < 48 * 60 ? r.format(-Math.round(m / 60), 'hour') : r.format(-Math.round(m / 1440), 'day');
+}
+
+// ---------- Zeichen: je Zustand eine eigene Form ----------
+const SHAPE = {
+  ok: '<circle class="f" cx="12" cy="12" r="10"/><path class="m" d="m7.5 12.4 3 3 6-6.6"/>',
+  warn: '<path class="f" d="M12 2.6 22.6 21H1.4Z"/><path class="m" d="M12 9.4v4.8M12 17.6v.1"/>',
+  down: '<path class="f" d="M7.9 2h8.2L22 7.9v8.2L16.1 22H7.9L2 16.1V7.9Z"/><path class="m" d="m8.6 8.6 6.8 6.8m0-6.8-6.8 6.8"/>',
+  unknown: '<circle class="f" cx="12" cy="12" r="9.6"/><path class="m" d="M9.4 9.6a2.7 2.7 0 1 1 3.9 2.4c-.9.5-1.3 1-1.3 1.9M12 17.2v.1"/>'
+};
+function sign(state) { const s = document.createElementNS('http://www.w3.org/2000/svg', 'svg'); s.setAttribute('viewBox', '0 0 24 24'); s.setAttribute('aria-hidden', 'true'); s.innerHTML = SHAPE[state] || SHAPE.unknown; return s; }
+
+// ---------- Daten ----------
+let data = null, bad = '', busy = false, tried = 0, skew = 0;   // bad: '' | 'gone' | 'off'
+// Nur wer den Hub verwaltet, bekommt Einzelheiten. Das merkt sich dieses Gerät, damit der Hinweis im Hub (status/hint.js) hier fragt und sonst nirgends.
+// Konnte der Server nicht nachsehen, wer fragt (who), bleibt der Merker, wie er ist: gerade dann wird der Hinweis gebraucht.
+function remember(j) { try { if (j.more) localStorage.setItem('status:hint', '1'); else if (j.who !== 'unknown') localStorage.removeItem('status:hint'); } catch (e) {} }
+const now = () => Date.now() + skew;                             // geht die Uhr des Geräts falsch, zählt die des Servers
+const API = /\.workers\.dev$/.test(location.hostname) ? 'https://fly-high-hub.pages.dev/api/status' : '/api/status';   // die zweite Adresse hat keine Dienste
+async function load() {
+  if (busy) return; busy = true; tried = Date.now(); $('again').setAttribute('aria-busy', 'true');
+  const stop = new AbortController(), timer = setTimeout(() => stop.abort(), PATIENCE);
+  try {
+    const r = await fetch(API, { cache: 'no-store', credentials: 'same-origin', signal: stop.signal }), j = await r.json();
+    if (!r.ok || !Array.isArray(j.parts) || !j.parts.length) throw new Error('Antwort ' + r.status);
+    const off = j.at - Date.now(); skew = Math.abs(off) > 2 * MIN ? off : 0; data = j; bad = '';
+    remember(j);
+  } catch (e) { bad = navigator.onLine === false ? 'off' : 'gone'; }
+  clearTimeout(timer); busy = false; $('again').removeAttribute('aria-busy'); render();
+}
+
+// ---------- Anzeige ----------
+const kind = id => id.startsWith('srv_') ? 'srv' : id;
+function say(p) {   // ein Satz je Teil. Kennt die Seite einen Code noch nicht, bleibt der Satz weg, Zeichen und Wort stehen trotzdem da
+  const k = kind(p.id) + '/', o = { ms: p.ms, pct: p.pct, n: p.n && p.min ? put(t.least, { n: p.n }) : p.n };
+  if (p.id === 'db' && p.code === 'ok' && p.pct == null) return put(t.x['db/ok0'], o);
+  if (p.id === 'err' && p.n != null && p.n < 2) return t.x['err/' + p.n];
+  if (p.id === 'sim' && p.v) { o.v = p.v.core; o.x = ['cc', 'peak', 'bot'].filter(q => p.v[q] && p.v[q] !== p.v.core).map(q => ({ cc: 'CC', peak: 'Peak', bot: t.n.bot })[q] + ' ' + p.v[q]).join(', '); }
+  return big(put(t.x[k + p.code] || t.x[p.code] || '', o)).replace(/(\d) (%|ms)/g, '$1\u00a0$2');
+}
+const byState = s => (data ? data.parts : []).filter(p => p.state === s && t.n[p.id]);
+function verdict() {   // → [Zustand, Satz, Zusatz]
+  if (bad) return [bad === 'off' ? 'unknown' : 'down', ...t[bad]];
+  if (!data) return ['unknown', t.wait, ''];
+  const down = byState('down'), warn = byState('warn'), hints = warn.map(p => t.n[p.id] + ': ' + say(p)).join(' '), open = byState('unknown'), unclear = open.length ? put(t.open, { x: open.map(p => t.n[p.id]).join(', ') }) : '';
+  if (down.length) {
+    const s = down.length > 3 ? put(t.out[2], { n: down.length }) : put(t.out[down.length > 1 ? 1 : 0], { x: list(down.map(p => t.the[p.id] || t.n[p.id])) });
+    return ['down', big(s), [unclear, hints || t.rest].join(' ').trim()];
+  }
+  if (warn.length) return ['warn', put(t.hint[warn.length > 1 ? 1 : 0], { n: warn.length }), [hints, unclear].join(' ').trim()];
+  return open.length ? ['unknown', t.known, unclear] : ['ok', t.all, ''];
+}
+const setText = (e, s) => { if (e.textContent !== s) e.textContent = s; };   // nur Neues schreiben: sonst liest ein Vorleseprogramm jede Minute alles vor
+function render() {
+  const [state, head, more] = verdict(), hero = $('hero'), [h, p1, p2] = [hero.querySelector('h2'), ...hero.querySelectorAll('p')];
+  if (hero.dataset.state !== state) { hero.dataset.state = state; hero.className = 'h-card hero st ' + state; const old = hero.querySelector('svg'); if (old) old.remove(); hero.prepend(sign(state)); }
+  hero.classList.toggle('wait', !data && !bad);
+  setText(h, head); setText(p1, more); setText(p2, data ? put(bad ? t.stale : t.asof, { t: time(data.at) }) : '');
+  document.title = ({ ok: '✓ ', warn: '! ', down: '✕ ', unknown: '' })[state] + (data || bad ? head + ' · ' : '') + t.title + ' · Fly High Hub';
+
+  $('parts').replaceChildren(...(data ? data.parts.filter(p => t.n[p.id]).map(p => {
+    const li = el('li', 'h-card st ' + p.state), box = el('div'), line = el('div', 'line'), bot = p.id === 'bot' || kind(p.id) === 'srv', heard = bot && !/^(none|no_db)$/.test(p.code);
+    const w = heard ? put(t.heard, { t: ago(p.at) }) : bot ? '' : p.since && (p.state === 'down' || p.state === 'warn') ? put(t.since, { t: time(p.since) }) : put(t.checked, { t: time(p.at) });
+    const when = el('span', 'when', w); if (w) when.title = fmt(heard || !p.since ? p.at : p.since, { dateStyle: 'medium', timeStyle: 'medium' });
+    line.append(el('b', '', t.n[p.id]), el('span', 'word', p.id === 'err' && p.state === 'ok' ? t.calm : t.st[p.state] || p.state)); box.append(line, el('p', '', say(p)), when); li.append(sign(p.state), box); return li;
+  }) : Array.from({ length: 8 }, () => { const li = el('li', 'h-card'); li.append(el('span', 'h-skel')); li.firstChild.style.cssText = 'flex:1;min-height:52px'; return li; })));
+  $('facts').hidden = !!bad && !data;
+  $('parts').classList.toggle('old', !!(bad && data)); $('parts').setAttribute('aria-busy', String(!data && !bad));
+
+  // läuft noch zuerst, dann die neuesten
+  const log = data && data.log ? [...data.log].filter(o => t.n[o.part]).sort((a, b) => !a.to - !b.to ? (a.to ? 1 : -1) : b.from - a.from).slice(0, SHOW) : [];
+  $('log').replaceChildren(...log.map(o => {
+    const li = el('li', 'st ' + o.state), end = o.to || now(); let span = put(t.going, { t: time(o.from) });
+    if (o.to) { const f = new Intl.DateTimeFormat(loc, { ...DATE, ...CLOCK }); span = f.formatRange ? f.formatRange(o.from, o.to) : f.format(o.from) + ' – ' + f.format(o.to); }
+    li.append(sign(o.state), el('b', '', t.n[o.part] + (o.state === 'warn' ? ' (' + t.st.warn + ')' : '')), el('span', 'when', span), el('span', 'dur', duration(end - o.from))); return li;
+  }));
+  const none = $('nolog'); none.hidden = !!log.length;
+  setText(none, !data ? (bad ? t.badlog : t.wait) : !data.log ? t.badlog : data.first ? put(t.nolog, { d: fmt(data.first, { dateStyle: 'long' }) }) : t.nolog0);
+  details();
+}
+
+// Einzelheiten für Emder (nur Deutsch)
+function details() {
+  const m = data && data.more; $('more').hidden = !m; if (!m) return;
+  const card = (over, title, ...rest) => { const c = el('div', 'h-card'); c.append(el('span', 'h-over', over), el('b', 'h-ct', title), ...rest); return c; };
+  const table = rows => { const x = el('table'); for (const r of rows) { const tr = x.insertRow(); r.forEach(v => { tr.insertCell().textContent = v; }); } return x; }, p = s => el('p', 'h-cp', s);
+  const mb = n => new Intl.NumberFormat('de', { maximumFractionDigits: 0 }).format(n / 1e6) + ' MB', b = m.bot, jobs = b ? Object.entries(b.jobs) : [];
+  const meter = el('span', 'h-meter'), bar = el('i'); bar.style.width = Math.min(100, 100 * m.db.size / m.db.max) + '%'; meter.append(bar);
+  const alarms = p(''), a = el('a', '', 'Alarme auf GitHub ansehen'); a.href = 'https://github.com/EmderBeast/fly-high-hub/issues?q=is%3Aissue+Status+in%3Atitle'; a.target = '_blank'; a.rel = 'noopener'; alarms.append(a);
+  $('cards').replaceChildren(
+    card('Discord-Bot', b ? 'Stand ' + b.v : 'Noch keine Meldung', p(b ? 'Letztes Zeichen ' + time(b.at) + (b.start ? '. Läuft seit ' + time(b.start) + ' (' + duration(b.at - b.start) + ').' : '.') : 'Er meldet sich, sobald seine neue Fassung läuft.'),
+      ...(jobs.length ? [table(jobs.map(([n, at]) => [n, at ? ago(at) : 'noch nie']))] : [])),
+    card('Fehler der Dienste', m.err.length ? 'Letzte 24 Stunden' : 'Keine', ...(m.err.length ? [table(m.err.map(e => [e.grp, e.n + ', zuletzt ' + new Date(e.at).getHours() + ' Uhr']))] : [p('In den letzten 24 Stunden hat kein Dienst einen Fehler gemeldet.')])),
+    card('Datenbank', m.db.size ? mb(m.db.size) + ' von ' + mb(m.db.max) : 'Größe unbekannt', meter, p('Ab 80 % kommt ein Hinweis und ein Alarm.')),
+    card('Simulator', 'Versionen', table([['core', 'Kern'], ['cc', 'CC-Seite'], ['peak', 'Peak-Seite'], ['bot', 'Discord-Bot']].map(([k, n]) => [n, m.ver[k] ? (m.ver[k].v || '?') + ', seit ' + fmt(m.ver[k].at, DATE) : 'unbekannt']))),
+    card('Alarm', 'Mail bei Ausfall', p('GitHub prüft den Hub mehrmals am Tag von außen, manchmal liegen Stunden dazwischen. Fällt etwas aus, entsteht genau ein Issue, und du bekommst eine Mail.'), alarms)
+  );
+}
+
+function setLang(l, save) {
+  L = l; t = T[L]; loc = (navigator.languages || []).find(x => x.split('-')[0] === L) || L;
+  if (save) { store('hfh:lang', l === 'de' ? 'de' : 'en'); store('hfhtools:lang', l); }
+  document.documentElement.lang = L; $('lang').value = L; $('lang').setAttribute('aria-label', t.lang);
+  document.querySelectorAll('[data-t]').forEach(e => setText(e, t[e.dataset.t]));
+  const a = el('a', '', 'Discord'), [pre, post] = t.tell.split('{x}'); a.href = 'https://discord.gg/bn7TNdfJxw'; a.target = '_blank'; a.rel = 'noopener'; $('tell').replaceChildren(pre, a, post);
+  render();
+}
+$('lang').append(...Object.keys(T).map(l => { const o = el('option', '', T[l].name); o.value = l; return o; }));
+$('lang').addEventListener('change', () => setLang($('lang').value, true));
+$('again').addEventListener('click', load);
+// Solange die Seite zu sehen ist: jede Minute neu fragen, dazwischen nur die Zeitangaben nachführen. Verdeckt fragt sie nichts.
+const seen = () => document.visibilityState === 'visible';
+setInterval(() => { if (seen()) Date.now() - tried >= EVERY ? load() : render(); }, 10e3);
+document.addEventListener('visibilitychange', () => { if (seen() && Date.now() - tried > 20e3) load(); });
+addEventListener('online', load);
+setLang(L); load();
+})();
+</script>
+</body>
+</html>

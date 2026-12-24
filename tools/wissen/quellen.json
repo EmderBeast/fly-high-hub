@@ -29,7 +29,6 @@
     "wiki/lib/events-old.js": "vergangene Events",
     "wiki/lib/matchguess.js": "Aufstellungen und Chancen der laufenden Match-Guess-Runde; Regeln und Tipps stehen in den Videos, die Tagesergebnisse postet der Bot",
     "wiki/lib/herkunft-checks.js": "Prüfliste; die Hinweise selbst kommen aus herkunft.js",
-    "teams/tested.json": "Test-Stand der Bestteams für Videos und Berichte, gerechnet aus Testliste und Prüfliste; die Seiten zeigen ihn live. Noch nicht im Wissen: Bot und Web-Chat nennen den Test-Stand eines Bestteams bisher nicht",
     "me/data.js": "aus Tierlisten und Bannern gerechnet, die der Bau selbst liest",
     "me/karten.js": "Werte und Skills je Karte für „Zwei Karten vergleichen“, aus denselben Spieldaten, die der Bau selbst liest",
     "wiki/lib/staerke-daten.js": "Auszug aus me/data.js und reso/data.js für den Kasten „Wie gut ist er?“ auf den Spielerseiten, gebaut von tools/me/build.cjs",
