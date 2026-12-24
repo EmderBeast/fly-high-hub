@@ -374,8 +374,7 @@
   // ---------------------------------------------------------------- JP-Vorschau
   function jpList() {
     const glIds = new Set((D.cc.gl || []).map(x => x[0])), ch = new Map((D.rel.chars || []).map(c => [c[0], c]));
-    const lags = (D.rel.chars || []).filter(c => c[1] && c[2] && c[3]).map(c => (new Date(c[1]) - new Date(c[2])) / 864e5).filter(x => x > 0).sort((a, b) => a - b);
-    const lag = lags.length ? lags[Math.floor(lags.length / 2)] : 300;
+    const lag = D.rel.lag || 180;   // üblicher Abstand Japan → Global, für alle Seiten gleich (tools/me/build.cjs)
     const now = new Date().toISOString().slice(0, 16);
     const out = [];
     (D.cc.jp || []).forEach(x => {

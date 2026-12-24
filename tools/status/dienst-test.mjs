@@ -6,7 +6,7 @@ import { createServer } from "node:http";
 import { fakeD1, sha256 } from "../client/d1.mjs";
 import { onRequest as alive } from "../../functions/api/bot/alive.js";
 import { onRequest as schutz } from "../../functions/api/_middleware.js";
-import { SCHEMA } from "../../chat-api/status.js";
+import { SCHEMA, forAll } from "../../chat-api/status.js";
 import { SCHEMA as LIMITS } from "../../chat-api/limit.js";
 
 let fails = 0; const ok = (c, m, more) => { console.log((c ? "ok   " : "FAIL ") + m + (c || more === undefined ? "" : "\n     " + JSON.stringify(more).slice(0, 900))); if (!c) fails++; };
@@ -14,7 +14,7 @@ const MIN = 60e3, HOUR = 36e5, KEY = "k".repeat(32), ADMIN = "d99999999999999999
 const many = (n, f) => Promise.all(Array.from({ length: n }, (_, i) => f(i)));
 
 // Jede Instanz bei Cloudflare hat ihren eigenen Speicher. Ein Zusatz hinter dem Dateinamen lädt den Dienst frisch, ohne Zwischenspeicher.
-let inst = 0, worlds = 0; const fresh = async () => (await import("../../functions/api/status.js?i=" + ++inst)).onRequest;
+let inst = 0, worlds = 0; const fresh = async () => { const m = await import("../../functions/api/status.js?i=" + ++inst); return Object.assign(c => m.onRequest(c), { mem: m.mem }); };
 
 // ---------- eine kleine Welt: Datenbank, Seiten, Einstellungen ----------
 function world({ env = {}, files = {} } = {}) {
@@ -31,9 +31,10 @@ function world({ env = {}, files = {} } = {}) {
   const e = { ACCOUNTS_DB: d1.db, HFH_BOT_KEY: KEY, ANTHROPIC_API_KEY: "test", CLIENT_ADMINS: ADMIN, ASSETS, ...env };
   const w = { ...d1, env: e, site, hits,
     get: async ({ f, h = {}, method = "GET", e: other = e, at = "https://x" } = {}) => {
-      const r = await (f || await fresh())({ env: other, request: new Request(at + "/api/status", { method, headers: h }) });
-      const t = await r.text(); let j = null; try { j = JSON.parse(t); } catch (x) {}
-      return { s: r.status, j, t, h: r.headers, p: j && j.parts ? Object.fromEntries(j.parts.map(p => [p.id, p])) : {} };
+      f ||= await fresh(); const r = await f({ env: other, request: new Request(at + "/api/status", { method, headers: h }) });
+      const t = await r.text(), byId = j => j && j.parts ? Object.fromEntries(j.parts.map(p => [p.id, p])) : {}; let j = null; try { j = JSON.parse(t); } catch (x) {}
+      const all = f.mem && f.mem.out;   // all = dasselbe mit den Servern, wie es Emder bekommt
+      return { s: r.status, j, t, h: r.headers, p: byId(j), all: { j: all, p: byId(all) } };
     },
     beat: async (body = {}, { h = { authorization: "Bearer " + KEY }, method = "POST" } = {}) => {
       const r = await alive({ env: e, request: new Request("https://x/api/bot/alive", { method, headers: h, body: method === "GET" ? undefined : typeof body === "string" ? body : JSON.stringify({ v: "1.0", ...body }) }) });
@@ -69,7 +70,7 @@ const never = new Promise(() => {}), STUCK = { prepare: () => ({ bind() { return
     const t1 = Date.now(), no = await call("u".repeat(60)), ms = Date.now() - t1; slow = 4300; const yes = await call("v".repeat(60)); dc.closeAllConnections(); dc.close();
     ok(no.status === 504 && ms < 6500 && yes.status === 200, "ein neuer Token: antwortet Discord langsam, wartet der Hub darauf, antwortet es gar nicht, sagt er genau das und nicht, dass der Token falsch ist", [no.status, ms, yes.status]); w.raw.exec("DELETE FROM status_note WHERE k = 'bot'"); }
   const r = await w.beat({}); ok(r.s === 200 && JSON.stringify(r.j) === '{"ok":true}', "Lebenszeichen nur mit v: angenommen, Antwort {ok:true}", r);
-  const s = await w.get(); ok(st(s.p.bot) === "ok/ok" && st(s.p.srv_gl) === "unknown/none" && st(s.p.srv_jp) === "unknown/none", "ohne servers: Bot da, Test server unbekannt", s.j);
+  const s = await w.get(); ok(st(s.p.bot) === "ok/ok" && st(s.all.p.srv_gl) === "unknown/none" && st(s.all.p.srv_jp) === "unknown/none", "ohne servers: Bot da, Server unbekannt", s.j);
 }
 { const w = world(), now = Date.now();
   await w.beat({ v: " 2026.12.23+ab<b>c ", sim: "4.63.322 <x>", start: "gestern", jobs: Object.fromEntries([["wissen\u202e\u0000 <b>neu</b>", now], ["morgen", now + 9e9], ["nie", null], ["Text", "x"], ["", 5], ["203.0.113.7:5555", now], ...Array.from({ length: 40 }, (_, i) => ["lauf " + i, now - i])]),
@@ -85,35 +86,37 @@ const never = new Promise(() => {}), STUCK = { prepare: () => ({ bind() { return
 
 // ---------- alle Zustände ----------
 { const w = world(); let s = await w.get();
-  ok(s.s === 200 && s.j.state === "unknown" && st(s.p.bot) === "unknown/none" && st(s.p.srv_jp) === "unknown/none", "vor dem ersten Lebenszeichen: Bot und Test server unbekannt, kein Ausfall", s.j);
+  ok(s.s === 200 && s.j.state === "unknown" && st(s.p.bot) === "unknown/none" && st(s.all.p.srv_jp) === "unknown/none", "vor dem ersten Lebenszeichen: Bot und Server unbekannt, kein Ausfall", s.j);
   ok(["hub", "db", "chat", "sim", "err"].every(k => st(s.p[k]) === "ok/ok") && s.j.log.length === 0, "der Rest ist in Ordnung, keine Ausfälle", s.j);
   await w.beat(FULL); s = await w.get();
-  ok(s.j.state === "ok" && s.j.parts.length === 8 && s.j.parts.every(p => p.state === "ok"), "alles läuft: acht Teile, alle ok", s.j);
-  ok(s.j.parts.map(p => p.id).join() === "hub,db,chat,bot,srv_gl,srv_jp,sim,err" && s.j.parts.every(p => p.at > Date.now() - 5000 && p.since > Date.now() - 5000), "feste Reihenfolge, jeder Teil mit Zeitpunkt und Beginn", s.j);
+  ok(s.j.state === "ok" && s.all.j.parts.length === 8 && s.all.j.parts.every(p => p.state === "ok"), "alles läuft: acht Teile, alle ok", s.j);
+  ok(s.j.parts.map(p => p.id).join() === "hub,db,chat,bot,sim,err" && s.all.j.parts.map(p => p.id).join() === "hub,db,chat,bot,srv_gl,srv_jp,sim,err" && s.all.j.parts.every(p => p.at > Date.now() - 5000 && p.since > Date.now() - 5000), "feste Reihenfolge, jeder Teil mit Zeitpunkt und Beginn", s.j);
   ok(s.p.db.pct === 22 && s.p.db.ms >= 0 && s.p.sim.v.core === V && s.p.sim.v.cc === V && s.p.sim.v.peak === V && s.p.sim.v.bot === V && s.p.err.n === 0, "Zahlen: Füllstand, Antwortzeit, Versionen, Fehler", s.j);
   ok(!/match guess|"start"|"jobs"|"size"/.test(s.t) && !s.j.more, "öffentlich: keine Einzelheiten des Bots", s.t);
 
   // 12-Minuten-Grenze
-  await w.beat(FULL); w.later(12 * MIN - 3000); s = await w.get(); ok(st(s.p.bot) === "ok/ok" && st(s.p.srv_gl) === "ok/ok", "knapp unter 12 Minuten ohne Zeichen: Bot gilt noch als da", s.j);
+  await w.beat(FULL); w.later(12 * MIN - 3000); s = await w.get(); ok(st(s.p.bot) === "ok/ok" && st(s.all.p.srv_gl) === "ok/ok", "knapp unter 12 Minuten ohne Zeichen: Bot gilt noch als da", s.j);
   w.later(3000); s = await w.get(); const last = w.raw.prepare(`SELECT at FROM status_note WHERE k = 'bot'`).get().at;
   ok(st(s.p.bot) === "down/silent" && s.p.bot.at === last && s.p.bot.since === last && s.j.state === "down", "ab 12 Minuten: keine Verbindung, Beginn = letztes Zeichen", s.j);
-  ok(st(s.p.srv_gl) === "unknown/no_bot" && st(s.p.srv_jp) === "unknown/no_bot", "ohne Bot weiß der Hub nichts über die Test server", s.j);
+  ok(st(s.all.p.srv_gl) === "unknown/no_bot" && st(s.all.p.srv_jp) === "unknown/no_bot", "ohne Bot weiß der Hub nichts über die Server", s.j);
   ok(s.j.log.length === 1 && s.j.log[0].part === "bot" && s.j.log[0].from === last && s.j.log[0].to === null, "der Ausfall steht in der Liste und läuft noch", s.j.log);
   await w.beat(FULL); s = await w.get();
   ok(s.j.state === "ok" && s.j.log[0].from === last && s.j.log[0].to > last + 11 * MIN, "nächstes Zeichen: Ausfall beendet, mit Dauer", s.j.log);
 
-  // Test server
+  // Server
   await w.beat({ ...FULL, servers: [{ id: "gl", up: true }, { id: "jp", up: false }] }); s = await w.get();
-  ok(st(s.p.srv_jp) === "down/closed" && st(s.p.srv_gl) === "ok/ok" && s.j.state === "down", "Test server Japan nimmt keine Verbindungen an", s.j);
+  ok(st(s.all.p.srv_jp) === "down/closed" && st(s.all.p.srv_gl) === "ok/ok" && s.all.j.state === "down", "der Server Japan nimmt keine Verbindungen an", s.j);
+  // Das geht nur Emder etwas an: Besucher und der Alarm auf GitHub (öffentlich) erfahren höchstens, dass etwas fehlt, aber nie, was
+  ok(!/srv|server|japan|closed/i.test(s.t) && s.j.state === "ok" && s.j.own.map(x => x.state).join() === "ok,down" && s.j.own[1].since === s.all.p.srv_jp.since && s.j.own[1].log.length === 1 && s.j.own[1].log[0].to === null, "Besucher: kein Server in der Antwort, der Zustand oben bleibt gut", s.t);
   w.later(13 * MIN); const t0 = w.log("srv_jp").at(-1).at; s = await w.get();
-  ok(st(s.p.srv_jp) === "down/closed_old" && s.p.srv_jp.since === t0 && st(s.p.srv_gl) === "unknown/no_bot", "Bot weg: Japan bleibt auf dem letzten Stand (geht nicht), Global ist unbekannt", s.j);
+  ok(st(s.all.p.srv_jp) === "down/closed_old" && s.all.p.srv_jp.since === t0 && st(s.all.p.srv_gl) === "unknown/no_bot", "Bot weg: Japan bleibt auf dem letzten Stand (geht nicht), Global ist unbekannt", s.j);
   ok(w.log("srv_jp").length === 2, "dabei kein neuer Eintrag für den Server", w.log("srv_jp"));
   // Frisch gestartet hat der Bot die Server vielleicht noch nicht angesehen. Ein laufender Ausfall ist damit nicht vorbei, sonst gäbe es für ihn zwei Mails
   await w.beat({ ...FULL, servers: [] }); w.later(5 * MIN); await w.beat({ ...FULL, servers: [{ id: "gl", up: true }, { id: "jp" }] }); s = await w.get();
-  ok(st(s.p.srv_jp) === "down/closed" && s.p.srv_jp.since === w.log("srv_jp").at(-1).at && w.log("srv_jp").length === 2 && st(s.p.srv_gl) === "ok/ok", "fehlt ein Server nur kurz im Zeichen, gilt sein letzter Stand weiter", [s.j, w.log("srv_jp")]);
+  ok(st(s.all.p.srv_jp) === "down/closed" && s.all.p.srv_jp.since === w.log("srv_jp").at(-1).at && w.log("srv_jp").length === 2 && st(s.all.p.srv_gl) === "ok/ok", "fehlt ein Server nur kurz im Zeichen, gilt sein letzter Stand weiter", [s.j, w.log("srv_jp")]);
   for (let i = 0; i < 2; i++) { w.later(5 * MIN); await w.beat({ ...FULL, servers: [{ id: "gl", up: true }] }); } s = await w.get();
-  ok(st(s.p.srv_jp) === "unknown/none" && s.j.log.filter(l => l.part === "srv_jp").length === 1 && s.j.log.find(l => l.part === "srv_jp").to && w.log("srv_jp").map(x => x.state).join() === "ok,down,unknown", "meldet der Bot einen Server nicht mehr mit, ist er unbekannt, und sein Ausfall läuft nicht für immer weiter", [s.j, w.log("srv_jp")]);
-  await w.beat(FULL); s = await w.get(); ok(st(s.p.srv_jp) === "ok/ok" && s.j.log.filter(l => l.part === "srv_jp").length === 1, "meldet er ihn wieder mit, gilt das ab dann", s.j.log);
+  ok(st(s.all.p.srv_jp) === "unknown/none" && s.all.j.log.filter(l => l.part === "srv_jp").length === 1 && s.all.j.log.find(l => l.part === "srv_jp").to && w.log("srv_jp").map(x => x.state).join() === "ok,down,unknown", "meldet der Bot einen Server nicht mehr mit, ist er unbekannt, und sein Ausfall läuft nicht für immer weiter", [s.j, w.log("srv_jp")]);
+  await w.beat(FULL); s = await w.get(); ok(st(s.all.p.srv_jp) === "ok/ok" && s.all.j.log.filter(l => l.part === "srv_jp").length === 1, "meldet er ihn wieder mit, gilt das ab dann", s.j.log);
 }
 { // Datenbank: Füllstand
   const w = world(); await w.beat(FULL);
@@ -126,7 +129,7 @@ const never = new Promise(() => {}), STUCK = { prepare: () => ({ bind() { return
   const w = world(); await w.beat(FULL); const f = await fresh(); await w.get({ f });
   w.fail.on = /./; let s = await w.get();
   ok(s.s === 200 && st(s.p.db) === "down/no_answer" && s.j.state === "down", "Datenbank antwortet nicht: der Status antwortet trotzdem", s.j);
-  ok(st(s.p.hub) === "ok/ok" && st(s.p.chat) === "down/db" && st(s.p.sim) === "unknown/old" && s.p.sim.v.cc === V && ["bot", "srv_gl", "srv_jp", "err"].every(k => st(s.p[k]) === "unknown/no_db"), "Hub-Seite und Versionen bleiben sichtbar, der Rest ist unbekannt, Web-Chat braucht die Datenbank", s.j);
+  ok(st(s.p.hub) === "ok/ok" && st(s.p.chat) === "down/db" && st(s.p.sim) === "unknown/old" && s.p.sim.v.cc === V && ["bot", "srv_gl", "srv_jp", "err"].every(k => st(s.all.p[k]) === "unknown/no_db") && s.j.own.every(x => x.state === "unknown"), "Hub-Seite und Versionen bleiben sichtbar, der Rest ist unbekannt, Web-Chat braucht die Datenbank", s.j);
   w.fail.on = /INSERT|UPDATE|DELETE|CREATE/i; s = await w.get();
   ok(st(s.p.db) === "down/readonly" && st(s.p.bot) === "ok/ok", "Lesen geht, Speichern nicht: Datenbank gilt als gestört", s.j);
   w.later(20 * MIN); s = await w.get(); ok(st(s.p.bot) === "unknown/no_db", "kann der Hub nichts speichern, sagt ein altes Lebenszeichen nichts über den Bot", s.j);
@@ -283,7 +286,15 @@ const lost = (from, to, code, every = 5 * MIN) => { const l = [], now = Date.now
   for (let i = 0; i < 130; i++) await w.beat({ ...FULL, servers: [{ id: "gl", up: true }, { id: "jp", up: i % 2 === 1 }] });
   const n = w.raw.prepare(`SELECT COUNT(*) AS n FROM status_log`).get().n, s = await w.get();
   ok(w.log("srv_jp").length <= 41 && n < 60 && w.log("bot").length === 3, "Verlauf bleibt klein (" + n + " Einträge), Einträge der anderen Teile bleiben", n);
-  ok(s.j.log.filter(l => l.part === "srv_jp").length === 20 && s.j.log.some(l => l.part === "bot") && s.t.length < 9000, "die Liste nennt je Teil höchstens 20 Ausfälle, und jeder Teil kommt darin vor", [s.j.log.length, s.t.length]);
+  ok(s.all.j.log.filter(l => l.part === "srv_jp").length === 20 && s.j.log.some(l => l.part === "bot") && s.t.length < 9000, "die Liste nennt je Teil höchstens 20 Ausfälle, und jeder Teil kommt darin vor", [s.j.log.length, s.t.length]);
+}
+
+// ---------- own: was der Alarm ohne Anmeldung über die Server erfährt ----------
+{ const srv = (id, state, since = null, code = state) => ({ id: "srv_" + id, state, code, since }), out = (parts, log = []) => forAll({ at: 9, state: "?", parts: [{ id: "hub", state: "ok" }, ...parts], log, more: { bot: 1 } }), o = (id, from, to) => ({ part: "srv_" + id, state: "down", code: "closed", from, to });
+  let x = out([srv("gl", "down", 40, "closed"), srv("jp", "ok")], [o("gl", 40, null), o("jp", 15, 30), o("gl", 10, 20), { part: "bot", state: "down", from: 1, to: 2 }]);
+  ok(JSON.stringify(x.own) === '[{"state":"down","since":40,"log":[{"from":40,"to":null},{"from":10,"to":20}]},{"state":"ok","since":null,"log":[{"from":15,"to":30}]}]' && x.log.length === 1 && x.parts.length === 1 && x.state === "ok" && !x.more, "je Server ein Eintrag in fester Reihenfolge, ohne Namen und ohne Grund", x);
+  ok(out([srv("gl", "unknown", null, "none"), srv("jp", "unknown", null, "no_bot")]).own.map(x => x.state).join() === "none,unknown" && !out([]).own.length, "niemand meldet ihn: none, der Bot schweigt: unknown");
+  x = out([srv("gl", "down", 40)], null); ok(x.log === null && x.own[0].since === 40 && !x.own[0].log.length, "Verlauf nicht lesbar: der Beginn steht trotzdem da", x);
 }
 
 // ---------- Vorschau eines Branches: sie kann dieselbe Datenbank haben, gehört aber nicht in den Verlauf des Hubs ----------
@@ -343,6 +354,7 @@ const lost = (from, to, code, every = 5 * MIN) => { const l = [], now = Date.now
   let s = await w.get({ f }); ok(!s.j.more && /public/.test(s.h.get("cache-control")) && /max-age=\d+/.test(s.h.get("cache-control")), "Besucher: keine Einzelheiten, kurz zwischenspeicherbar", s.h.get("cache-control"));
   for (const c of ["spieler-sitzung", "alte-sitzung", "erfunden"]) { s = await w.get({ f, h: { cookie: "hfh_s=" + c } }); ok(s.s === 200 && !s.j.more, `Sitzung „${c}“: keine Einzelheiten`, s.t); }
   s = await w.get({ f, h: { cookie: "hfh_s=admin-sitzung" } });
+  ok(s.j.parts.length === 8 && s.j.more.names[s.j.parts[5].id] === "Server Japan" && !s.j.own, "Emder angemeldet: alle Teile, die Server mit Namen", s.j);
   ok(s.j.more && s.j.more.bot.v === "1.0" && s.j.more.bot.jobs["match guess"] > 0 && s.j.more.bot.start > 0 && s.j.more.db.size === 100e6 && s.j.more.err[0].grp === "acct" && s.j.more.err[0].n === 3, "Emder angemeldet: Bot-Stand, Läufe, Größe, Fehler je Gruppe", s.j.more);
   ok(/no-store/.test(s.h.get("cache-control")) && /private/.test(s.h.get("cache-control")), "seine Antwort wird nirgends zwischengespeichert", s.h.get("cache-control"));
   s = await w.get({ f }); ok(!s.j.more && !/match guess/.test(s.t), "der nächste Besucher bekommt wieder nur das Öffentliche", s.t);
@@ -351,6 +363,7 @@ const lost = (from, to, code, every = 5 * MIN) => { const l = [], now = Date.now
   ok(s.j.who === "unknown" && /no-store/.test(s.h.get("cache-control")), "und sie sagt, dass sie nicht nachsehen konnte, wer da fragt", [s.j.who, s.h.get("cache-control")]);
   for (const [c, who] of [[undefined, undefined], ["hfh_s=spieler-sitzung", undefined], ["hfh_s=erfunden", undefined], ["hfh_s=admin-sitzung", undefined]]) { s = await w.get({ f, h: c ? { cookie: c } : {} }); ok(s.j.who === who, `${c || "ohne Anmeldung"}: nachgesehen, kein Vermerk`, s.j.who); }
   { const x = await import("../../functions/api/status.js?who"); w.fail.on = /./; s = await w.get({ f: x.onRequest, h: { cookie: "hfh_s=admin-sitzung" } }); const no = await w.get({ f: x.onRequest }); w.fail.on = null; ok(s.j.who === "unknown" && !no.j.who, "Datenbank weg: dasselbe, aber nur für jemanden mit Anmeldung", [s.j.who, no.j.who]); }
+  { const x = await import("../../functions/api/status.js?nurlesen"); w.fail.on = /^\s*(INSERT|UPDATE|DELETE)/i; s = await w.get({ f: x.onRequest, h: { cookie: "hfh_s=admin-sitzung" } }); w.fail.on = null; ok(st(s.p.db) === "down/readonly" && s.j.more && s.j.parts.length === 8, "geht nur Speichern nicht: Emder sieht trotzdem alles", s.j); }
   const g = await fresh(); await w.get({ f: g }); w.count.n = 0; await many(20, () => w.get({ f: g })); ok(w.count.n === 0, "20 weitere Aufrufe kurz danach: keine Abfrage", w.count.n);
   const m = await import("../../functions/api/status.js?m"), see = () => w.get({ f: m.onRequest }); await see(); m.mem.out.at -= 25e3; const before = m.mem.out.at; w.count.n = 0;
   const rs = await many(30, see); ok(w.count.n <= 3 && rs.every(r => r.s === 200) && m.mem.out.at > before, "30 Aufrufe zugleich, Stand gerade abgelaufen: nur einer rechnet neu (" + w.count.n + " Abfragen)", w.count.n);
