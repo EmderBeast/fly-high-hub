@@ -63,7 +63,7 @@
       const used = new Set(); try { for (const f of HFHKonto.formations ? HFHKonto.formations(cap) : []) if (f.coachInst && f.coachInst !== '0') used.add(String(f.coachInst)); } catch (e) {}
       scan.coachesAll = scan.coaches; scan.coaches = tidyCoaches(scan.coaches, used);
     }
-    if (from === 'app' && cap.src === 'app' && !cap.meta) window.HFHKonten?.beginAndroid(cap);
+    if (from === 'app' && cap.src === 'app' && !cap.meta && window.HFHKonten?.beginAndroid(cap) === false) throw new Error(de() ? 'Der Account konnte nicht gewechselt werden' : 'Could not switch the account');
     // scanImport: same as "Scan-Datei laden" (report lines under the button, toast); accountImport throws on errors
     if (A.scanImport) {
       if (A.scanImport(scan) === false) throw new Error(de() ? 'Spielkonto konnte nicht geladen werden' : 'Could not load game account');
@@ -103,9 +103,13 @@
   }
   if (get(KEY)) quietTour();
 
+  let told = false;
   async function check() {
     if (busy) return; const cap = get(KEY); if (!cap) return;
-    if (!api()) return;
+    const A = api(); if (!A) return;
+    // 23.12.2026: solange eine Suche rechnet oder die Frage nach dem anderen Fenster offen ist, bleibt der Mitschnitt liegen und kommt danach
+    if (A.locked()) { if (!told) { told = true; A.switchLock(); } setTimeout(check, 2000); return; }
+    told = false;
     busy = true;
     try {
       await take(cap, 'app'); del(KEY);
@@ -114,7 +118,7 @@
         try { window.parent.HFHAccount?.android?.offer(cap); } catch { /* local import still works */ }
       }
     }
-    catch (e) { if (cap.src === 'app') window.HFHKonten?.finishAndroid(false); console.warn('kontotake', e); del(KEY); const A = api(); if (A) A.toast(de() ? 'Konto-Übernahme fehlgeschlagen' : 'Account import failed', e.message); }
+    catch (e) { if (cap.src === 'app') window.HFHKonten?.finishAndroid(false); console.warn('kontotake', e); del(KEY); A.toast(de() ? 'Konto-Übernahme fehlgeschlagen' : 'Account import failed', e.message); }
     finally { busy = false; }
   }
 
