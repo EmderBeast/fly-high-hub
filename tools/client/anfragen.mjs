@@ -63,6 +63,8 @@ const HELP = (await must("Beitrag mit Konto", "com:posts", "", { web: 1, body: {
 const FACE = (await must("Bild des Verfassers", "com:posts", "", {})).posts.find(p => p.id === POST).avatar;   // die übrigen bekommen ihre Nummer beim ersten Abruf
 raw.exec(`INSERT INTO st_notes (t, text, users) VALUES (1, 'Meldung', '[]')`); const REF = w.all(`SELECT ref FROM club_review`)[0].ref, INV = w.n(`SELECT MAX(id) FROM client_invites`), TOK = w.n(`SELECT MIN(id) FROM client_tokens WHERE uid = ?`, uid[0]), N1 = w.n(`SELECT rowid FROM users WHERE id = ?`, uid[1]);
 for (let i = 0; i < 6; i++) await must("Nummern der Bilder", "client/social", "", { as: i });
+const DEV = (since, n, items) => ({ web: 0, body: { uid: uid[0], since, dev: "geraet1", n, items } }), BACKUP = { web: 0, body: { uid: uid[0], label: "Vorher", data: { "hfh:pins": "[]" } } };
+await must("Abgleich", "acct:sync", "", DEV(0, 1, [{ k: "hfh:own", v: "{}" }, { k: "hfh:pins", v: "[]" }])); await must("Sicherung", "acct:backups", "", BACKUP);
 raw.exec(`INSERT INTO client_war_final (region, month, data, at) VALUES ('gl', '2026-11', '{"clubs":[],"few":0}', 1); DELETE FROM rate_limits`); w.snap(); console.log = say;
 
 // name, Dienst, Frage, Optionen; dann: free = Zähler, der bei einem Fehler zurückgeht; again = Antworten, die beim zweiten Versuch auch richtig sind
@@ -123,5 +125,8 @@ export const F = [
   ["Mitschnitte: darf ich?", "cap:me", "", { web: 0 }], ["Besucherzahlen: darf ich?", "stats:me", "", { web: 0 }], ["Klick zählen", "stats:hit", "", { body: { p: "cc", e: "teilen" }, h: { origin: "http://localhost", "user-agent": "Mozilla/5.0" } }], ["Bot-Schalter ansehen", "bot:me", "", { web: 0 }],
   ["Bot: Erinnerung kam nicht an", "bot/remind", "", { bot: true, body: { op: "fail", discord: uid[0].slice(1) } }], ["Bot: Meldung geschickt", "bot/tests", "", { bot: true, body: { op: "noted", id: 1 } }], ["Bot: Spielstand einer Region", "bot:konto", "?region=gl&discord=" + uid[0].slice(1), { bot: true }], ["Bot: Coach einer Region", "bot:coach", "?region=gl&discord=" + uid[0].slice(1), { bot: true }],
   ["Bot: Coach zu einem Spielstand", "bot:coach", `?id=${w.n(`SELECT MAX(id) FROM client_caps`)}&discord=${uid[0].slice(1)}`, { bot: true }], ["Bot: Frage zum Bericht", "bot/help", "", { bot: true, body: { discord: uid[0].slice(1), question: "And now?" } }, { less: ["left", "age_min"] }], ["Bot: Meldung mit Wrong?", "client/feedback", "", { bot: 1, body: { text: "Die Antwort stimmt nicht", kind: "bug" } }, { free: "feedback" }],
+  ["Konto: wer bin ich", "acct:me", "", { web: 0 }], ["Konto: holen", "acct:sync", "?since=0&dev=geraet2&also=" + encodeURIComponent('["hfh:pins"]'), { web: 0 }], ["Konto: holen (alte Fassung)", "acct:sync", "?since=0", { web: 0 }], ["Konto: schicken", "acct:sync", "", DEV(1, 2, [{ k: "hfh:own", v: '{"1101":1}', age: 5 }])],
+  ["Konto: schicken (alte Fassung)", "acct:sync", "", { web: 0, body: { items: [{ k: "hfh:own", v: "{}" }, { k: "hfh:pins", v: null }] } }], ["Konto: Sicherungen", "acct:backups", "", { web: 0 }], ["Konto: sichern", "acct:backups", "", BACKUP], ["Konto: eine Sicherung holen", "acct:backup", "?id=" + w.n(`SELECT MAX(id) FROM backups`), { web: 0 }],
+  ["Konto: abmelden", "acct:logout", "", { web: 0, method: "POST" }],
   ["Bot: Bestenliste der Woche", "bot:board", "?kind=cc&region=gl&week=now", { bot: true }], ["Bot: Hilfe", "bot/help", "?discord=" + uid[0].slice(1), { bot: true }], ["Besucher zählen", "stats:hit", "", { body: { p: "cc" }, h: { origin: "http://localhost", "user-agent": "Mozilla/5.0" } }]
 ];

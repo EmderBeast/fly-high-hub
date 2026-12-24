@@ -64,6 +64,8 @@ const SCHEMA = [
   `CREATE INDEX IF NOT EXISTS st_scans_open ON st_scans(sid) WHERE srv = '' AND err = ''`,
   // Merker: queue = bis zu welcher Nummer jedes Match geprüft ist (../bot/tests.js), rev = zählt jede Änderung (change)
   `CREATE TABLE IF NOT EXISTS st_marks (k TEXT PRIMARY KEY, n INTEGER NOT NULL, t INTEGER NOT NULL)`,
+  // Matches, zu denen der Bot nichts meldet (../bot/tests.js): n = so oft vorgelegt, bad = so oft prüfte er danach nur andere, t = zuletzt vorgelegt
+  `CREATE TABLE IF NOT EXISTS st_tries (sid INTEGER PRIMARY KEY, n INTEGER NOT NULL, bad INTEGER NOT NULL, t INTEGER NOT NULL, got INTEGER NOT NULL DEFAULT 0)`,
   // summary, server=… und die Punktestände ohne Konto als fertiger Text (stored)
   `CREATE TABLE IF NOT EXISTS st_texts (k TEXT PRIMARY KEY, rev INTEGER NOT NULL, t INTEGER NOT NULL, tag TEXT NOT NULL, body TEXT NOT NULL)`
 ];
@@ -289,22 +291,23 @@ export async function applyScan(db, L, sid, scan, verify = false) {
   const bad = old ? "" : !scan || !scan.ok ? String((scan && scan.error) || "unreadable").slice(0, 40) : "";
   if (old) { keys = parseKeys(old.keys) || []; own = parseKeys(old.own); }
   // "geprüft" steht im selben Zug fest wie Belege, Zählung und Punkte: bricht er ab, prüft der Bot das Match noch einmal
-  const mark = old ? nameServer(db, sid, srv)
-    : db.prepare(`INSERT INTO st_scans (sid, t, srv, kind, keys, err, own) VALUES (?, ?, ?, ?, ?, ?, ?)`).bind(sid, Date.now(), srv, up.kind, JSON.stringify(keys), bad, own ? JSON.stringify(own) : null);
+  const mark = [old ? nameServer(db, sid, srv)
+    : db.prepare(`INSERT INTO st_scans (sid, t, srv, kind, keys, err, own) VALUES (?, ?, ?, ?, ?, ?, ?)`).bind(sid, Date.now(), srv, up.kind, JSON.stringify(keys), bad, own ? JSON.stringify(own) : null),
+    db.prepare(`DELETE FROM st_tries WHERE sid = ?`).bind(sid)];
   const uid = claim ? claim.uid : null, twice = { ok: true, dup: true, credited: [] };   // zwei Ergebnisse zum selben Upload im selben Moment: das erste gilt
   const save = cmds => change(db, cmds).catch(e => { if (/UNIQUE constraint failed: st_scans/i.test(String(e && e.message))) return null; throw e; });
   if (bad || !srv) {
     const why = bad ? "unreadable" : "no_server";
-    if (!await save([mark, db.prepare(`UPDATE st_claims SET state = 1, sid = ?, srv = ?, pts = 0, why = ? WHERE mh = ?`).bind(sid, srv, why, up.mh)])) return twice;
+    if (!await save([...mark, db.prepare(`UPDATE st_claims SET state = 1, sid = ?, srv = ?, pts = 0, why = ? WHERE mh = ?`).bind(sid, srv, why, up.mh)])) return twice;
     return { ok: true, sid, srv, uid, valid: 0, credited: [], why };
   }
   if (verify) {
     const h = await hold(db, L, { sid, srv, keys, own, t: up.t, cnt: 0 });
-    if (!await save([...h.cmds, mark, ...finish(db, L, { sid, mh: up.mh, srv, t: up.t, rows: [], approved: true, none: "all_confirmed" })])) return twice;
+    if (!await save([...h.cmds, ...mark, ...finish(db, L, { sid, mh: up.mh, srv, t: up.t, rows: [], approved: true, none: "all_confirmed" })])) return twice;
     return { ok: true, sid, srv, uid, valid: h.n, held: h.n, credited: [], why: h.n ? WAIT : "all_confirmed" };
   }
   const rows = worth(L, { srv, keys, own, t: up.t, again: await reopened(db, L, srv, sid) });
-  const out = await save([countAll(db, { srv, rows, t: up.t, mh: up.mh, sid, late: !!old }), mark, ...finish(db, L, { sid, mh: up.mh, srv, t: up.t, rows, approved: false, none: "no_items" })]);
+  const out = await save([countAll(db, { srv, rows, t: up.t, mh: up.mh, sid, late: !!old }), ...mark, ...finish(db, L, { sid, mh: up.mh, srv, t: up.t, rows, approved: false, none: "no_items" })]);
   if (!out) return twice;
   const f = finished(out.slice(-3));
   return { ok: true, sid, srv, uid: f.uid, valid: rows.length, credited: f.credited, why: rows.length ? f.why : "no_items" };
@@ -471,7 +474,8 @@ async function stored(db, key, make) {
     db.prepare(`DELETE FROM st_texts WHERE t < ?`).bind(now - 864e5)]).catch(e => console.log("tests: Text nicht gemerkt, " + (e && e.message)));   // dann rechnet der nächste Aufruf noch einmal
   return ready(body, tag);
 }
-const cached = (req, db, L, name, make) => { const key = `${name}|${day()}|${L.id}`; return M.reply(req, db, key, () => stored(db, key, make)); };
+// FORM erhöhen, wenn sich der Aufbau einer dieser Antworten ändert: Sonst käme nach dem Veröffentlichen bis zu 30 Minuten lang noch der alte Text
+const FORM = 1, cached = (req, db, L, name, make) => { const key = `${FORM}|${name}|${day()}|${L.id}`; return M.reply(req, db, key, () => stored(db, key, make)); };
 const data = async (db, key, make) => JSON.parse((await M.get(db, key, () => stored(db, key, make))).body);
 
 export async function onRequest({ request: req, env }) {

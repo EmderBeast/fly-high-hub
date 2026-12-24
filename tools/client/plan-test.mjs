@@ -16,6 +16,7 @@ const MAY = [
   ["client_seen_srv", /^SELECT ls, code FROM client_seen_srv$/, "eine Zeile je benanntem Spielserver"],
   ["st_items", /^SELECT (srv, )?k, n FROM st_items/, "eine Zeile je Eintrag der Testliste"],
   ["st_notes", /WHERE posted IS NULL/, "eine Zeile je Punkteabzug"],
+  ["st_tries", /FROM st_tries y CROSS JOIN/, "eine Zeile je Match, das der Bot länger als zehn Minuten liegen lässt"],
   ["st_texts", /^DELETE FROM st_texts WHERE t </, "eine Handvoll fertiger Texte (je Spielserver einer am Tag)"],
   ["caps", /^INSERT INTO caps/, "Clips von App-Nutzern: wenige große Dateien"],
   ["bot_rank", /FROM bot_rank WHERE joined = 1/, "wer bei der Rangliste im Discord mitmacht"],
@@ -52,8 +53,8 @@ const MAY = [
 ];
 // ein eindeutiger Index, bei dem jede Spalte feststeht, trifft höchstens eine Zeile
 const single = (index, terms) => { if (!index) return false; const cols = w.all(`PRAGMA index_info("${index}")`), t = w.all(`SELECT tbl_name AS t FROM sqlite_master WHERE name = ?`, index)[0]; return !!t && terms.length === cols.length && terms.every(x => /=\?$/.test(x) && !/[<>]/.test(x)) && w.all(`PRAGMA index_list("${t.t}")`).some(x => x.name === index && x.unique); };
-const seen = new Map(), prepare = w.env.ACCOUNTS_DB.prepare; let name = "";
-w.env.ACCOUNTS_DB.prepare = sql => { if (!seen.has(sql)) seen.set(sql, new Set()); seen.get(sql).add(name); return prepare(sql); };
+const seen = new Map(); let name = "";
+w.count.on = sql => { if (!seen.has(sql)) seen.set(sql, new Set()); seen.get(sql).add(name); };
 const list = F.filter(f => f[0].includes(only)); for (const [n, svc, query, o] of list) { name = n; w.back(); const r = await w.call(svc, query, o); if (r.s !== 200 && r.s !== 204) ok(false, `${n}: ${r.s} ${JSON.stringify(r.j)}`); }
 
 const tables = new Set(w.all(`SELECT name FROM sqlite_master WHERE type = 'table' AND name NOT LIKE 'sqlite_%'`).map(t => t.name)), values = sql => { let max = 0; for (const m of sql.replace(/'(?:[^']|'')*'|--.*/g, "").matchAll(/\?(\d*)/g)) max = m[1] ? Math.max(max, +m[1]) : max + 1; return max; };

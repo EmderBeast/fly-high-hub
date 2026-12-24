@@ -4,10 +4,12 @@
 //   stream: true   body ist ein ReadableStream (Inhalt ohne Längenangabe)
 //   as: 0      Client-Token von Konto 0        web: 0   Hub-Sitzung von Konto 0 (Browser, eigene Seite)
 //   bot: true  der Discord-Bot                 ip, h, method, env wie erwartet
+//   ganz: true durch functions/api/_middleware.js, wie live, und was nebenher läuft, ist danach fertig
 //   w.reset()  alles leer außer Konten, Token und Sitzungen; w.n("SELECT COUNT(*) AS n …"), w.all(sql, …)
 import { readFileSync } from "node:fs";
 import { fakeD1, sha256 } from "./d1.mjs";
 import { forget } from "../../chat-api/memo.js";
+import { onRequest as schutz } from "../../functions/api/_middleware.js";
 const O = "https://x", KEY = "k".repeat(32);
 const LIST = JSON.parse(readFileSync(new URL("../../client/tests/list.json", import.meta.url), "utf8"));
 const FILES = { "client": "client/[[path]].js", "bot": "bot/[[path]].js", "com": "com/[[path]].js", "share": "share/[[path]].js", "cap": "cap/[[path]].js", "stats": "stats/[[path]].js", "acct": "acct/[[path]].js" };
@@ -22,11 +24,12 @@ export async function welt({ slow = true, users = 4, env: extra = {}, list = LIS
   const env = { ACCOUNTS_DB: f.db, DISCORD_CLIENT_ID: "42", DISCORD_CLIENT_SECRET: "x", HFH_BOT_KEY: KEY, ANTHROPIC_API_KEY: "test", HELP_STABLE: "1.2.60",
     ASSETS: { fetch: async () => Response.json(list) }, ...extra };
   const w = { ...f, env, uid: [], tok: [], ses: [], list };
-  w.call = async (name, query = "", { as, web, bot, method, body, stream, h = {}, ip = "9.9.9.9", i = 0, e = env } = {}) => {
+  w.call = async (name, query = "", { as, web, bot, method, body, stream, h = {}, ip = "9.9.9.9", i = 0, e = env, ganz } = {}) => {
     const [svc, path = ""] = name.split(":"), u = new URL(`${O}/api/${svc}${path ? "/" + path : ""}${query}`), m = await service(svc, i), n0 = count.n;
     const headers = { "cf-connecting-ip": ip, ...(as != null ? { authorization: "Bearer " + w.tok[as] } : web != null ? { cookie: "hfh_s=" + w.ses[web], origin: O } : bot ? { authorization: "Bearer " + KEY } : {}), ...h };
     const raw = body == null || stream || typeof body === "string" || body instanceof Uint8Array, request = new Request(u, { method: method || (body == null ? "GET" : "POST"), headers, body: raw ? body : JSON.stringify(body), ...(stream ? { duplex: "half" } : {}) });
-    let r; try { r = await (m.onRequest || m.onRequestPost)({ env: e, request, params: { path: path ? path.split("/") : [] }, waitUntil() {} }); } catch (x) { return { s: "geworfen", j: { error: String(x && x.message) }, q: count.n - n0 }; }
+    const jobs = [], ctx = { env: e, request, params: { path: path ? path.split("/") : [] }, waitUntil: p => { jobs.push(p); } }, run = () => (m.onRequest || m.onRequestPost)(ctx);
+    let r; try { r = await (ganz ? schutz({ ...ctx, next: run }) : run()); if (ganz) await Promise.all(jobs); } catch (x) { return { s: "geworfen", j: { error: String(x && x.message) }, q: count.n - n0 }; }
     const json = r.status !== 304 && (r.headers.get("content-type") || "").startsWith("application/json");
     return { s: r.status, r, j: json ? await r.json() : null, q: count.n - n0 };
   };

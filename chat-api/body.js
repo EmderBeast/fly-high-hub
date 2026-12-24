@@ -6,22 +6,22 @@
 // wird Stück für Stück gelesen und an der Grenze aufgehört: alle Anfragen einer Instanz teilen sich 128 MB Speicher.
 // Test: tools/client/eingaben-test.mjs
 const tooBig = () => new Error("too_big");
-async function read(req, max, whole, none) {
-  const size = req.headers.get("content-length");
-  if (size != null) { if (!(+size <= max)) throw tooBig(); return whole(); }
-  if (!req.body) return none;
-  const parts = [], r = req.body.getReader(); let n = 0;
-  for (let x; !(x = await r.read()).done;) {
-    n += x.value.length; if (n > max) { r.cancel().catch(() => null); throw tooBig(); }
-    parts.push(x.value);
-  }
-  const all = new Uint8Array(n); let at = 0; for (const p of parts) { all.set(p, at); at += p.length; } return all;
+// Steht die Länge dabei und passt sie: true. Sonst liest each() Stück für Stück, bis zur Grenze oder bis f false antwortet
+const sized = (req, max) => { const size = req.headers.get("content-length"); if (size != null && !(+size <= max)) throw tooBig(); return size != null; };
+async function each(req, max, f) {
+  if (!req.body) return 0;
+  const r = req.body.getReader(); let n = 0;
+  for (let x; !(x = await r.read()).done;) { n += x.value.length; if (n > max || f(x.value) === false) { r.cancel().catch(() => null); throw tooBig(); } }
+  return n;
 }
 export async function readBytes(req, max) {
-  const b = new Uint8Array(await read(req, max, () => req.arrayBuffer(), 0)); if (b.length > max) throw tooBig(); return b;
+  if (sized(req, max)) { const b = new Uint8Array(await req.arrayBuffer()); if (b.length > max) throw tooBig(); return b; }
+  const parts = [], all = new Uint8Array(await each(req, max, x => { parts.push(x); })); let at = 0; for (const p of parts) { all.set(p, at); at += p.length; } return all;
 }
 export async function readText(req, max, bytes = max) {
-  const t = await read(req, bytes, () => req.text(), ""), s = typeof t === "string" ? t : new TextDecoder().decode(t); if (s.length > max) throw tooBig(); return s;
+  let s = ""; if (sized(req, bytes)) s = await req.text();
+  else { const d = new TextDecoder(); await each(req, bytes, x => { s += d.decode(x, { stream: true }); return s.length <= max; }); s += d.decode(); }
+  if (s.length > max) throw tooBig(); return s;
 }
 /** Es gibt gültiges JSON, an dem der Code dahinter scheitert und mit 500 antwortet: ein Feld „toString“ (String(x) wirft dann einen Fehler)
  *  fällt weg, und was tiefer als DEPTH ineinander steckt, wird abgelehnt (JSON.stringify hört dort mit einem Fehler auf). */
