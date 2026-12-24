@@ -204,12 +204,9 @@ if (typeof window !== 'undefined' && typeof document !== 'undefined') (function 
     el.querySelectorAll('details[data-pkd]').forEach(d => { if (auf.has(d.dataset.pkd)) d.open = true; });
   }
 
-  // Karte an- oder abwählen: gleiche Liste wie "Meine Karten" (hfh:own), andere Einträge bleiben stehen
+  // Karte an- oder abwählen: dieselbe Liste wie auf allen Seiten (wiki/lib/besitz.js)
   function tippe(A, id) {
-    const alt = A.ls.get('hfh:own', null) || {}, S = new Set((alt.chars || []).map(Number)), cc = A.ownedSources().cc;
-    if (cc.has(id)) { A.toast(A.T('Diese Karte steht in „Mein Account“ im CC-Simulator. Dort kannst du sie entfernen.', 'This card is in “My account” in the CC simulator. You can remove it there.')); return; }
-    if (S.has(id)) S.delete(id); else S.add(id);
-    A.ls.set('hfh:own', Object.assign({}, alt, { v: 1, t: Date.now(), chars: [...S].sort((a, b) => a - b), off: [...new Set([...(alt.off || []), ...(alt.chars || [])].map(Number))].filter(x => !S.has(x)) }));
+    HFHBesitz.setze([id], !A.ownedSources().alle.has(id));
     if (A.P.cop && A.P.cop[id]) { delete A.P.cop[id]; A.saveP(); }
   }
   // Nach dem Antippen neu zeichnen, ohne dass die Seite unter dem Finger wegrutscht

@@ -3830,10 +3830,13 @@ const AI_X = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 7l10 10M17
 const invNoMove = () => invAway() || alone(S.teams[S.cur]);
 //~X_UI.75
 // marks on or off. A mark taken off is kept in own.off, so a player who is set up does not count for the collection bonds any more (collWho)
+// 24.12.2026: the inventory of "Mein Account" and "My cards" of the Hub are one list (cc/scantake.js): what the Hub has news comes first, then this mark counts there too
 function aiMark(ids, on) {
+  if (HFH.ownSync) HFH.ownSync();
   const o = aiOwn(), own = new Set(o.chars), off = new Set(o.off);
   for (const id of ids) { (on ? own : off).add(id); (on ? off : own).delete(id); }
   o.chars = [...own]; o.off = [...off];
+  if (HFH.ownTold && invProf() === S.profiles.mine) HFH.ownTold(on ? ids : [], on ? [] : ids);
 }
 //~X_UI.76
 // who wears which memory: in the team the Team Coach works on, and (for the lists of what you own) in the counted team
@@ -6163,8 +6166,11 @@ const QT_PAR = {div: 36, beam: 2, narrow: 1, per: 5, n1: 8, n2: 40, top: 10};
 // N and R cards count as yours, the same switch as on "For you"
 const qtPrefs = () => { try { return JSON.parse(localStorage.getItem('hfhme:prefs')) || {}; } catch (e) { return {}; } };
 const qtNr = v => { if (v != null) try { localStorage.setItem('hfhme:prefs', JSON.stringify(Object.assign(qtPrefs(), {nr: v}))); } catch (e) { /* private window */ } return qtPrefs().nr !== false; };
+// The same cards as on every page of the Hub (wiki/lib/besitz.js) and for the collection bonds (collWho): what is marked, and on "Mein Account" also whoever is
+// set up, unless his mark was taken off or the account read from the game does not have him
 function qtOwn() {
-  const s = new Set(aiOwnChars()), off = new Set((aiOwn().off || []).map(Number));
+  const s = new Set(aiOwnChars()), o = aiOwn(), off = new Set((o.off || []).map(Number)), rar = o.game && Array.isArray(o.gameRar) ? o.gameRar : [];
+  if (invProf() === S.profiles.mine) for (const k of Object.keys(invRoster())) if (ch(+k) && !off.has(+k) && !rar.includes(ch(+k).rarity)) s.add(+k);
   if (qtNr()) for (const c of vChars()) if ((c.rarity === 'N' || c.rarity === 'R') && !off.has(c.id)) s.add(c.id);
   return [...s].filter(id => ch(id) && inVer(id));
 }
@@ -6350,7 +6356,7 @@ async function qtInto() {
 // opponent that is set
 function qtDlg(o = {}) {
   if (AI.run || aiAll) return;
-  const from = document.activeElement, old = $('#qtDlg'); if (old) { old.close(); old.dispatchEvent(new Event('close')); }
+  const from = document.activeElement; qtShut();
   const reg = VER.v, spec = QT_OPP.includes(o.opp) ? o.opp : S.cc.oppSpecialty, wk = ccWeekBoss(), sn = HFH.tr(SPEC_DE[spec] || spec), vs = reg === 'jp' ? `${sn} (JP)` : sn, opp = reg !== 'jp' && wk.spec === spec ? qt('week', wk.school, sn) : vs, dlg = document.createElement('dialog');
   dlg.className = 'iv-dlg lu-dlg qt-dlg'; dlg.id = 'qtDlg'; dlg.setAttribute('data-noi18n', ''); dlg.setAttribute('aria-labelledby', 'qtT');
   dlg.innerHTML = `<div class="iv-dh"><h3 id="qtT" tabindex="-1">${esc(qt('title'))}</h3><button type="button" class="iv-x" id="qtX" aria-label="${esc(qt('close'))}">${AI_X}</button></div><p class="vh" role="status" id="qtSay"></p><div class="iv-db"></div><div class="iv-df"></div>`;

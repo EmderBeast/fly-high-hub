@@ -100,7 +100,8 @@
       if (typeof r.pity === 'number') msg.push(de() ? `SP-Pity ${r.pity}/140 (im Pull-Planer)` : `SP pity ${r.pity}/140 (in the pull planner)`);
     }
     if (A.toast) setTimeout(() => A.toast(de() ? 'Konto aus dem Spiel übernommen' : 'Account taken from the game', msg.join(' · ')), 1200);
-    set('hfh:own', {v: 1, t: Date.now(), chars: scan.players.map(p => p.id).filter(id => A.ch(id)).sort((a, b) => a - b)});
+    // acc: zu diesem Account im Simulator gehört die Liste (wiki/lib/besitz.js). Das geteilte Konto von jemand anderem ist nie „Meine Karten“
+    const acc = A.accCur && A.accCur(); if (!(acc && acc.com)) set('hfh:own', {v: 1, t: Date.now(), chars: scan.players.map(p => p.id).filter(id => A.ch(id)).sort((a, b) => a - b), acc: acc ? acc.id : undefined});
     set('hfh:konto:last', {t: Date.now(), from: from || cap.src || '', capT: +cap.t || 0, info, msg});
     return msg;
   }

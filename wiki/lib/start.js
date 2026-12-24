@@ -36,17 +36,13 @@
   const zeichen = '<svg viewBox="0 0 31 24" aria-hidden="true"><path fill="currentColor" stroke="currentColor" stroke-width=".9" stroke-linejoin="round" d="M1.4 22.4h6.4l1.98-4.4h-6.4zM4.5 15.5h9.6l1.98-4.4h-9.6zM7.6 8.6h11.2l1.98-4.4h-11.2z"/><circle cx="25.9" cy="5.4" r="4.4"/></svg>';
 
   // ---------- Dein Team ----------
-  // Deine Karten: „Meine Karten“ und „Mein Account“ im CC-Simulator, wie ownedSources() in me/app.js; dazu alle N- und R-Karten, wenn das dort so eingestellt ist
-  function karten() {
-    const m = (lies("hfh-cc-sim-v1:profiles") || {}).mine || {}, S = new Set();
-    [(lies("hfh:own") || {}).chars, (m.own || {}).chars, Object.keys(m.roster || {})].forEach((l) => liste(l).forEach((id) => { if (+id) S.add(+id); }));
-    return { ids: [...S].sort((x, y) => x - y), nr: (lies("hfhme:prefs") || {}).nr !== false };
-  }
+  // Deine Karten, wie auf allen Seiten (besitz.js); dazu alle N- und R-Karten, wenn das auf „Für dich“ so eingestellt ist
+  const karten = () => ({ ids: [...HFHBesitz.liste().alle].sort((x, y) => x - y), nr: (lies("hfhme:prefs") || {}).nr !== false });
   const kenn = (K) => { let h = 5381; for (const c of K.ids.join() + K.nr) h = (h * 33 + c.charCodeAt(0)) >>> 0; return h.toString(36); };
   const heute = () => window.HFH_START.sig + new Date().toISOString().slice(0, 10);   // Banner und Erscheinen hängen am Tag
   const skript = (src) => new Promise((ok, no) => { const s = document.createElement("script"); s.src = src; s.onload = ok; s.onerror = () => { s.remove(); no(new Error(src)); }; document.head.append(s); });
   let da = null;
-  const dateien = () => da || (da = Promise.all(["/me/data.js?v=8", "/me/sparen.js?v=7"].map(skript)).catch((e) => { da = null; throw e; }));
+  const dateien = () => da || (da = Promise.all(["/me/data.js?v=8", "/me/sparen.js?v=8"].map(skript)).catch((e) => { da = null; throw e; }));
   // Eine Seite der Rechnung (cc, atk, def) als kleine Zahlen: v = dein Team heute (null = noch keins komplett), w = Karten, mit denen es am meisten mehr wird, n = ihre Namen, x = der Wert damit.
   // wert = null: Gegen diesen Gegner geht mit den Karten noch kein Team, gegen einen anderen schon
   function seite(s, wert, name) {

@@ -70,7 +70,7 @@ window.HFHStaerke = (() => {
   // ---------------------------------------------------------------- Was über die Karte bekannt ist
   const ccOf = (id, g) => { const r = X().c[g][id]; return r ? { tier: r[0], v: r[1], job: JOB[r[2]], share: r[3], add: r[4], n: r[5], of: r[6], need: r[7], steps: r[8], s: r[9], li: r[10], later: r[11] } : null; };
   const pkOf = (id, g) => { const r = X().p[g][id]; return r ? { def: r[0], atk: r[1], nDef: r[2], nAtk: r[3], need: r[4], steps: r[5], brief: r[6] } : null; };
-  const pref = () => ((lies("hfhme:prefs") || {}).reg === "jp" ? "jp" : "gl");
+  const pref = () => HFHBesitz.region();
   // Welche Region steht da? Wer noch nicht in Global ist, zeigt die Werte aus Japan, mit einem Satz dazu
   function lage(id, g) {
     const soll = g || reg || pref(), s = X().soon[id], da = (g) => !!(X().c[g][id] || X().p[g][id]), kommt = s && s[0] > new Date().toISOString().slice(0, 10);
@@ -78,14 +78,13 @@ window.HFHStaerke = (() => {
     if (soll === "gl" && !X().c.gl[id] && (s || X().c.jp[id])) return { g: "jp", soll, warum: kommt || (s && s[1]) ? t().soon(kommt ? W.date(new Date(s[0] + "T06:00Z")) : "", s[1]) : t().neuJp(X().top.gl[id] || 0, X().top.of.gl) };
     return { g: soll, soll, warum: "", beide: !s && (da("jp") || (soll === "jp" && da("gl"))) };
   }
-  // Eigene Karten wie auf „Für dich“: „Meine Karten“ und „Mein Account“ im CC-Simulator. n = Kopien, wenn sie bekannt sind (Skill-Summe 4 = eine Kopie)
+  // Eigene Karten wie auf allen Seiten (besitz.js). n = Kopien, wenn sie bekannt sind (Skill-Summe 4 = eine Kopie)
   function besitz(id) {
-    const m = (lies("hfh-cc-sim-v1:profiles") || {}).mine || {}, k = Object.keys(m.roster || {}).find((q) => +((m.roster[q] || {}).id || q) === id), q = k && m.roster[k], hub = lies("hfh:own") || {}, hat = (l) => (l || []).map(Number).includes(id), mine = hat(hub.chars), o = m.own || {};
-    const cc = !hat(hub.off) && ((!!k && !hat(o.off)) || hat(o.chars)), sk = q && (q.skill || q.skills);
+    const R = HFHBesitz.konto().roster || {}, k = Object.keys(R).find((q) => +((R[q] || {}).id || q) === id), q = k && R[k], da = HFHBesitz.liste().alle.has(id), sk = q && (q.skill || q.skills);
     let sum = sk ? [1, 2, 3, 4].reduce((a, i) => a + (+sk["S" + i] || 0), 0) : 0; if (sum === 14 && !q.memory && !q.pot && (+q.lv || 80) === 80) sum = 0;   // so steht eine Karte da, deren Stufen niemand eingetragen hat
     // Auf „Welche SP soll ich nehmen?“ angegebene Kopien gelten, solange das Konto nichts Neues meldet (wie stand() in me/pick.js)
     const cop = ((lies("hfhme:prefs") || {}).cop || {})[id]; if (cop && +cop[1] === sum) sum = +cop[0] || 0;
-    return { da: mine || cc, fest: cc, n: (mine || cc) && sum >= 4 ? sum - 3 : 0 };
+    return { da, n: da && sum >= 4 ? sum - 3 : 0 };
   }
 
   // ---------------------------------------------------------------- Bausteine
@@ -125,7 +124,7 @@ window.HFHStaerke = (() => {
   function eigen(id, g, B, wo) {   // wo = Region, in der der Leser spielt: Wer noch nicht in Global ist, zeigt Werte aus Japan, aber nicht dessen Banner
     const T = t(), b = W.banner(id, wo), ban = b ? `<p>${W.esc(b.on ? T.ban.on(W.date(b.e)) : T.ban.next(W.date(b.s)))}</p>` : "";
     if (["N", "R"].includes(W.rar(id))) return "";   // zählen im Hub überall als vorhanden
-    const da = B.da ? `<${B.fest ? "span" : `button type="button" data-st="hab" title="${W.esc(T.weg)}"`} class="h-btn s st-hab on">✓ ${W.esc(T.hast)}</${B.fest ? "span" : "button"}>` : `<button type="button" class="h-btn s st-hab" data-st="hab">＋ ${W.esc(T.hab)}</button>`;
+    const da = B.da ? `<button type="button" data-st="hab" title="${W.esc(T.weg)}" class="h-btn s st-hab on">✓ ${W.esc(T.hast)}</button>` : `<button type="button" class="h-btn s st-hab" data-st="hab">＋ ${W.esc(T.hab)}</button>`;
     const x = B.n ? T.hastR(stufe(B.n), B.n) + " " + weiter(id, g, B.n) : "";
     return `<div class="st-own">${B.n ? `<p><b>✓</b> ${W.esc(x)}</p>` : da}${ban}</div>`;
   }
@@ -153,21 +152,16 @@ window.HFHStaerke = (() => {
     return [f ? [jp + T.row[0], `<span class="st-z">${stufeTag(f.tier)} ${pc(f.v)}</span>`] : null, p ? [jp + T.row[1], `<span class="st-z">${[p.atk == null ? "" : `<span>${W.esc(T.rowA)} ${pc(p.atk)}</span>`, p.def == null ? "" : `<span>${W.esc(T.rowD)} ${pc(p.def)}</span>`].join("")}</span>`] : null].filter(Boolean);
   }
 
-  function hab(id) {
-    let a = lies("hfh:own"); if (!a || typeof a !== "object") a = {};
-    const S = new Set((a.chars || []).map(Number)); if (S.has(id)) S.delete(id); else S.add(id);
-    try { localStorage.setItem("hfh:own", JSON.stringify(Object.assign({}, a, { v: 1, t: Date.now(), chars: [...S].sort((x, y) => x - y), off: [...new Set([...(a.off || []), ...(a.chars || [])].map(Number))].filter((x) => !S.has(x)) }))); } catch (e) {}
-  }
   document.addEventListener("click", (e) => {
     const b = e.target.closest && e.target.closest(".wk-st [data-st]"); if (!b || !W) return;
     const id = +(/^#player-(\d+)$/.exec(location.hash) || [])[1]; if (!id) return;
-    if (b.dataset.st === "hab") hab(id); else reg = b.dataset.st;
+    if (b.dataset.st === "hab") HFHBesitz.setze([id], !HFHBesitz.liste().alle.has(id)); else reg = b.dataset.st;
     const s = b.dataset.st; W.again(); const n = document.querySelector(`.wk-st [data-st="${s}"]`); if (n) n.focus({ preventScroll: true });
   });
   document.addEventListener("toggle", (e) => { if (e.target.matches && e.target.matches(".wk-st .st-team")) offen = e.target.open; }, true);
   // Nur, wenn gerade eine Spielerseite offen ist: Der alte Artikel bleibt unsichtbar stehen, und neu gezeichnet wird immer die offene Seite. Sonst
   // bricht ein laufendes Video ab, weil in einem anderen Tab eine Karte dazukam
-  addEventListener("storage", (e) => { if (W && ["hfh:own", "hfh-cc-sim-v1:profiles", "hfhme:prefs"].includes(e.key) && /^#player-\d+$/.test(location.hash) && document.querySelector(".wk-st")) W.again(); });
+  addEventListener("storage", (e) => { if (W && ["hfh:own", "hfh-cc-sim-v1:profiles", "hfh-cc-sim-v1:gameVer", "hfhme:prefs"].includes(e.key) && /^#player-\d+$/.test(location.hash) && document.querySelector(".wk-st")) W.again(); });
 
   return { mit: (w) => { W = w; }, box, zeilen, TXT, sprache: (l) => { fest = l; } };   // TXT und sprache nur für tools/me/staerke-test.cjs
 })();

@@ -35,22 +35,17 @@
   const inDays = n => n <= 0 ? T('heute', 'today') : n === 1 ? T('morgen', 'tomorrow') : T(`in ${n} Tagen`, `in ${n} days`);
 
   // ---------------------------------------------------------------- Einstellungen
-  const P = Object.assign({ reg: 'gl', nr: true }, ls.get('hfhme:prefs', {}));
-  const saveP = () => ls.set('hfhme:prefs', P);
+  // reg nur mit regOk speichern, also wenn jemand die Region hier gewählt hat. Sonst gilt die aus dem CC-Simulator (region in wiki/lib/besitz.js)
+  const P = {}, ladeP = () => { const s = ls.get('hfhme:prefs', {}) || {}; Object.assign(P, { nr: true }, s, { reg: HFHBesitz.region() }, s.reg === 'jp' ? { regOk: 1 } : {}); };
+  const saveP = () => ls.set('hfhme:prefs', Object.assign({}, P, P.regOk ? {} : { reg: undefined }));
+  ladeP();
 
   // ---------------------------------------------------------------- Deine Karten (Meine Karten, CC "Mein Account", Konto-Import)
-  function ownedSources() {
-    const own = ls.get('hfh:own', {}) || {}, pr = ls.get('hfh-cc-sim-v1:profiles', null), m = (pr && pr.mine) || {}, o = m.own || {}, src = { mine: new Set((own.chars || []).map(Number)), cc: new Set() };
-    // Abgewählt zählt nicht (24.12.2026): im Simulator (own.off), auch wenn die Werte der Karte noch im Kader stehen, und auf „Meine Karten“ (hfh:own.off), auch wenn der Simulator sie noch hat
-    const dort = new Set((o.off || []).map(Number)); src.off = (own.off || []).map(Number).filter(id => !src.mine.has(id));
-    Object.keys(m.roster || {}).forEach(id => { if (!dort.has(+id)) src.cc.add(+id); }); (o.chars || []).forEach(id => src.cc.add(+id)); src.off.forEach(id => src.cc.delete(id));
-    return src;
-  }
+  const ownedSources = () => HFHBesitz.liste();   // wiki/lib/besitz.js, für alle Seiten dieselbe Liste
   function owned() {
-    const s = ownedSources(), O = new Set([...s.mine, ...s.cc]);
-    const n = O.size;
+    const O = ownedSources().alle, n = O.size;
     if (P.nr) for (const id in D.cards) { const r = D.cards[id][1]; if (r === 'N' || r === 'R') O.add(+id); }
-    return { O, n, src: s };
+    return { O, n };
   }
 
   // ---------------------------------------------------------------- Rechnung: bestes Team + Karte mit dem größten Gewinn, für CC und Peak
@@ -101,8 +96,8 @@
   }
   // Sofort ein Team aus den eigenen Karten suchen lassen (24.12.2026): der CC-Simulator übernimmt, cc/scantake.js. N und R zählt er nach demselben Haken dazu
   function toQuick() {
-    const s = ownedSources(), cp = $('#pg-for-you')._plan, opp = cp && cp.best && cp.best.boss ? OPP[bossWahl(cp.best)].toLowerCase() : undefined;   // gegen den Boss, dessen Team hier gerade steht
-    try { sessionStorage.setItem('hfh:quick', JSON.stringify({ t: Date.now(), reg: P.reg, opp, own: [...new Set([...s.mine, ...s.cc])], off: s.off })); } catch (e) {}
+    const cp = $('#pg-for-you')._plan, opp = cp && cp.best && cp.best.boss ? OPP[bossWahl(cp.best)].toLowerCase() : undefined;   // gegen den Boss, dessen Team hier gerade steht
+    try { sessionStorage.setItem('hfh:quick', JSON.stringify({ t: Date.now(), reg: P.reg, opp })); } catch (e) {}
     go('#cc/lineup');
   }
   const regSeg = (on = P.reg) => `<span class="seg" role="group" aria-label="Region"><button type="button" data-reg="gl" class="${on === 'gl' ? 'on' : ''}">Global</button><button type="button" data-reg="jp" class="${on === 'jp' ? 'on' : ''}">JP</button></span>`;   // on = gezeigte Region (ein geteilter Vergleich kann von der eigenen abweichen)
@@ -111,9 +106,9 @@
   let acct = null;   // {on, user} aus /api/acct/me; konten = Konto-Mitschnitte vom HFH Client (neueste zuerst)
   let konten = null;
   function renderMe() {
-    const el = $('#pg-for-you'), { O, n, src } = owned(), reg = P.reg;
+    const el = $('#pg-for-you'), { O, n } = owned(), reg = P.reg;
     const head1 = `<header class="hero"><h1>${T('Für dich', 'For you')}</h1><p>${T('Aus den Karten, die du hast: deine besten Teams für Club Contest und Peak und die eine Karte, die dir am meisten bringt. Gerechnet mit den besten Teams aus den Simulatoren und dem eigenen Bestteam jeder Karte.', 'From the cards you own: your best teams for Club Contest and Peak, and the one card that helps you most. Worked out with the best teams from the simulators and every card’s own best team.')} ${ersatzSatz()}</p></header>`;
-    const srcTxt = [src.mine.size ? T(`${src.mine.size} aus „Meine Karten“`, `${src.mine.size} from “My cards”`) : '', src.cc.size ? T(`${src.cc.size} aus „Mein Account“ im CC-Simulator`, `${src.cc.size} from “My account” in the CC simulator`) : ''].filter(Boolean).join(' · ');
+    const k = HFHBesitz.wessen(), kn = k && esc(k.name || T('Mein Account', 'My account')), wer = k ? ' · ' + T(`Account „${kn}“`, `account “${kn}”`) : '';   // mehrere Accounts im CC-Simulator: Wessen Karten sind das?
     const imp = importBox();
     if (!n) {
       el.innerHTML = head1 + imp + `<div class="box hi"><h2 style="margin-top:0">${T('Erst deine Karten eintragen', 'First add your cards')}</h2>
@@ -133,7 +128,7 @@
       const say = (pl, isCC) => !pl.pick.length ? T('sparen', 'save') : pl.pick.map(name).map(esc).join(' + ') + ` (${was(pl, isCC)})`;
       tz = `<div class="box hi row"><span>🐷 <b>${T('Worauf sparen?', 'What to save for?')}</b> ${R ? `CC: <b>${say(R.cc.plan, 1)}</b> · Peak: <b>${say(R.peak.plan, 0)}</b>` : T('rechnet …', 'working it out …')}</span><span class="sp"></span><button type="button" class="btn sm pri" data-go="#me/save">${T('Ganzer Plan', 'Full plan')}</button></div>`;
     } catch (e) { console.warn('save', e); }
-    let h = head1 + imp + tz + `<div class="row" style="margin:4px 0 8px">${regSeg()}<label class="chk"><input type="checkbox" id="nrChk"${P.nr ? ' checked' : ''}> ${T('N- und R-Karten zählen als vorhanden', 'Count N and R cards as owned')}</label><span class="sp"></span><span class="small muted">${n} ${T('Karten', 'cards')}${srcTxt ? ' · ' + srcTxt : ''} · <a href="#" data-go="#scan/account">${T('ändern', 'edit')}</a></span></div>`;
+    let h = head1 + imp + tz + `<div class="row" style="margin:4px 0 8px">${regSeg()}<label class="chk"><input type="checkbox" id="nrChk"${P.nr ? ' checked' : ''}> ${T('N- und R-Karten zählen als vorhanden', 'Count N and R cards as owned')}</label><span class="sp"></span><span class="small muted">${n} ${T('Karten', 'cards')}${wer} · <a href="#" data-go="#scan/account">${T('ändern', 'edit')}</a></span></div>`;
     // CC
     h += `<h2>🏐 ${T('Deine besten Club-Contest-Teams', 'Your best Club Contest teams')}</h2>`;
     if (cp.best) {
@@ -311,7 +306,7 @@
   function saveInputs() {
     const { O, n } = owned();
     // Skill-Stufen (Resonanz): aus dem Konto-Mitschnitt, sonst aus "Mein Account" im CC-Simulator
-    const pr = ls.get('hfh-cc-sim-v1:profiles', null), sk = HFHSave.rosterSk(pr && pr.mine && pr.mine.roster);
+    const sk = HFHSave.rosterSk(HFHBesitz.konto().roster);
     let peakF = null, ccF = null;
     const cap = kontoCap || ls.get('hfh:konto:cap:peak', null);
     if (cap && window.HFHKonto && HFHKonto.formations) {
@@ -321,7 +316,7 @@
         const ss = HFHKonto.skillSums(cap); for (const id in ss) if (ss[id]) sk.set(+id, ss[id]);
       } catch (e) { /* alter Mitschnitt ohne 0x0B01 */ }
     } else {   // Peak hat den Mitschnitt schon übernommen und gelöscht: „Mein Account“ hat die Aufstellungen noch (cc/konten.js), bis etwas Neueres ohne Aufstellungen dazukommt (Scan-Datei)
-      const own = (pr && pr.mine && pr.mine.own) || {}, tm = own.teams, list = tm && tm.game === own.game && Array.isArray(tm.list) ? tm.list : [];
+      const own = HFHBesitz.konto().own || {}, tm = own.teams, list = tm && tm.game === own.game && Array.isArray(tm.list) ? tm.list : [];
       const x = HFHSave.fromAccount({ players: [], formations: list.filter(f => f && [f.court, f.bench, f.uses].every(Array.isArray)) });
       peakF = x.peakF; ccF = x.ccF;
     }
@@ -747,7 +742,7 @@
     const m = mod(); if (m && m.click && m.click(A, e)) return;
     if (e.target.closest('[data-club-region]') && !lbWeek) lbWeek = 'now';
     const g = e.target.closest('[data-go]'); if (g) { e.preventDefault(); go(g.dataset.go); return; }
-    const rg = e.target.closest('[data-reg]'); if (rg) { P.reg = rg.dataset.reg; saveP(); PAGES[cur](); return; }
+    const rg = e.target.closest('[data-reg]'); if (rg) { P.reg = rg.dataset.reg; P.regOk = 1; saveP(); PAGES[cur](); return; }
     if (e.target.closest('[data-quick]')) { toQuick(); return; }
     const cc = e.target.closest('[data-cc]'); if (cc) { const pl = $('#pg-for-you')._plan; if (!pl) return; const k = cc.dataset.cc;
       if (k === 'boss') { const o = bossWahl(pl.best); toCC(pl.best.boss[o], T('Für dich', 'For you'), { opp: pl.best.boss[o].best }); return; }
@@ -792,7 +787,7 @@
     });
   });
   // Region und Haken für N und R ändern auch „Meine Karten“ und die Suche im CC-Simulator: Hier gilt immer der letzte Stand
-  addEventListener('storage', e => { if (e.key === 'hfhme:prefs') Object.assign(P, ls.get('hfhme:prefs', {})); if (e.key === 'hfh:lang') applyLang(); else if (/^hfhme:prefs$|^hfh:own$|^hfh-cc-sim-v1:profiles$|^hfh:konto:res$|^hfh-tools-diamanten-v1$|^hfh-pullplan-v1$/.test(e.key || '') && cur && cur !== 'meta' && cur !== 'leaderboard') PAGES[cur](); });
+  addEventListener('storage', e => { if (/^hfhme:prefs$|:gameVer$/.test(e.key || '')) ladeP(); if (e.key === 'hfh:lang') applyLang(); else if (/^hfhme:prefs$|^hfh:own$|^hfh-cc-sim-v1:(profiles|gameVer)$|^hfh:konto:res$|^hfh-tools-diamanten-v1$|^hfh-pullplan-v1$/.test(e.key || '') && cur && cur !== 'meta' && cur !== 'leaderboard') PAGES[cur](); });
   addEventListener('hashchange', () => { const h = location.hash.slice(1); if (h && h !== cur && PAGES[h]) showPage(h); });
 
   applyLang();
