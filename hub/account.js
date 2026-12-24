@@ -215,7 +215,10 @@
   const calc = rec(Object.assign(quietly(STAND.concat("target", "tLabel", "mode")), { v: high, ev: rec({ off: rec({}, quiet) }, quiet),
     cp: { d: tiny, m: (b, x, y, c) => !y || !y.id ? x : !x || !x.id ? y : one.m(b, x, y, c) },   // Charakter-Planer ohne Charakter
     sources: Object.assign({}, income, { m: (b, x, y, c) => b ? weave(income, b, x, y, c) : weave(early, untouched, x, y, c, true) }) }));
-  const diamonds = unit({ d: calc.d, m(b, x, y, c) { const o = calc.m(b || START, x, y, c); if (!b) { if (has(x, "v")) o.v = x.v; else delete o.v; } return o; } }, STAND, (b, x, y, c) => {   // v = Fassung der Einnahmen: Was gleich ist, kommt von x
+  // v = 2: Der Rechner hat Beträge und Zeilen von früher umgestellt und die Prognosen eingeschaltet (lift). Ist nur eine Seite so weit, gilt ihre Wahl dabei.
+  const diamonds = unit({ d: calc.d, m(b, x, y, c) {
+    const o = calc.m(b || START, x, y, c), w = +x.v === 2 ? x : y; if (!b && x.v !== y.v && isObj(o.ev) && isObj(w.ev) && has(w.ev, "pred")) o.ev = Object.assign({}, o.ev, { pred: w.ev.pred }); return o;
+  } }, STAND, (b, x, y, c) => {
     const idle = v => !b && v.cur === 1000 && !v.rolled && !v.kontoT && !Object.values(v.tix || {}).some(t => t && t[0] > 0), auto = v => b !== null && typeof v.cur === "number" && !!v.rolled, day = () => x.startDate >= y.startDate ? x : y;
     if (idle(x) || idle(y)) return !idle(x) ? x : !idle(y) ? y : day();
     if (!x.tix !== !y.tix && STAND.every(f => f === "tix" || like(x[f], y[f]))) return x.tix ? x : y;   // die Tickets stehen erst seit dem 24.12.2026 hier
@@ -224,9 +227,11 @@
   });
   // Pull-Planer (wiki/lib/pullplan.js): je Banner die Züge und die gewählte Karte. Pity, Gutscheine und (bis zum 23.12.2026) Tickets sind ein Satz.
   const PLAN = ["kontoT", "pity", "pityU", "pityM", "vc", "vb", "tix", "tixU", "tixM", "tixT"];
-  const planner = unit(rec(Object.assign(quietly(PLAN.concat("undo")), { want: rec({}), sel: rec({}), old: rec({}, quiet), v: high })), PLAN, (b, x, y, c) => {
+  const plans = unit(rec(Object.assign(quietly(PLAN.concat("undo")), { want: rec({}), sel: rec({}), old: rec({}, quiet), v: high })), PLAN, (b, x, y, c) => {
     const none = v => !b && PLAN.every(f => !v[f]); if (none(x) || none(y)) return none(x) ? y : x; c.hit(); return x;
   });
+  // tixT = bis zu diesem Login kennt die frühere Fassung die Tickets. Bringt eine Seite ihren alten Satz in einen neuen Plan, steht es sonst nirgends (migrate dort).
+  const planner = Object.assign({}, plans, { m(b, x, y, c) { const o = plans.m(b, x, y, c); if (o.v === 2 && !has(o, "tixT") && (has(o, "tix") || has(o, "tixU"))) o.tixT = +o.kontoT || 0; return o; } });
   // Peak: Beim ersten Öffnen steht von selbst ein Meta-Team da (ändert man etwas daran, ändert sich der Name). Gab es noch keinen gemeinsamen Stand, weicht es dem eigenen.
   const lineup = { d: tiny, m: (b, x, y, c) => { const own = v => !isObj(v) || !/^Meta-(Angriff|Verteidigung) \(.* & Co\.\)$/.test(v.n); return b !== null || own(x) && own(y) ? one.m(b, x, y, c) : own(y) ? y : x; } };
 
@@ -616,7 +621,7 @@
   // Braucht er einen zweiten Versuch: nicht noch einmal fragen und sichern. Das gilt nur für dieses Konto (boot).
   let asked = { id: "", answer: "", saved: {} };
   async function backup(label, data, uid) { await api("backups", { label: label + " · " + new Date().toLocaleString(lang()), data, uid }); }
-  async function secure(label, data) { const a = asked, h = hash(J(data)); if (a.saved[label] !== h) await backup(label, data, a.id); a.saved[label] = h; }
+  async function secure(q, label, data) { const h = hash(J(data)); if (q.saved[label] !== h) await backup(label, data, q.id); q.saved[label] = h; }
   // Was cc/kontotake.js aus dem Spielkonto liest, gehört zusammen und ist mehr als eine Einstellung: Es gilt, was zuletzt eingelesen wurde
   const GAME = /^hfh:konto:(last|active|res|pots)$/, gameRead = o => { const v = P(o["hfh:konto:last"] || "null"); return isObj(v) && +v.t || 0; };
   // Was ändert sich hier (set), worüber entscheidet der Nutzer (open)? other: Die Daten hier gehören noch einem anderen Konto
@@ -657,17 +662,19 @@
       for (;;) {
         local = everything(); plan = compare(local, remote, other);
         // Erst fragen (in der Sprache, die das Gerät gerade zeigt), dann alles auf einmal einspielen
-        dev = plan.open.length > 0 && (q.answer || (q.answer = await askConflict(plan.open, other))) === "dev";
+        dev = plan.open.length > 0 && (q.answer || (q.answer = await askConflict(plan.open, other))) === "dev"; if (user !== me || joined()) return;
         // Sicherung des Geräte-Stands, sobald das Konto schon Daten hatte, die hier anders waren. Daten eines anderen Kontos kommen nur auf Wunsch hinein.
-        if (plan.differs && (!other || dev)) await secure(T().bkDev, local);
-        if (dev) { const old = {}; plan.open.forEach(k => { if (has(remote, k)) old[k] = remote[k]; }); if (Object.keys(old).length) await secure(T().bkAcc, old); }
+        if (plan.differs && (!other || dev)) await secure(q, T().bkDev, local);
+        if (dev) { const old = {}; plan.open.forEach(k => { if (has(remote, k)) old[k] = remote[k]; }); if (Object.keys(old).length) await secure(q, T().bkAcc, old); }
         if (user !== me || joined()) return;
         if (J(everything()) === J(local)) break;   // sonst hat sich hier inzwischen etwas geändert: noch einmal vergleichen
       }
-      const to = Object.assign({}, plan.set), miss = {}, h = {};
+      const to = Object.assign({}, plan.set), miss = {}, h = {}, swap = other && !dev;
       if (!dev) plan.open.forEach(k => { to[k] = has(remote, k) ? remote[k] : null; });
-      if (other && !dev) { for (const k in local) if (!has(remote, k) && !LOOK.test(k)) to[k] = null; park(local, news); }
-      for (const k of Object.keys(to).sort((a, b) => (to[a] !== null) - (to[b] !== null))) if (ls.get(k) !== to[k]) { if (put(k, to[k])) news.add(k); else { miss[k] = 1; told.room = told.room || 1; } }
+      if (swap) { for (const k in local) if (!LOOK.test(k)) to[k] = null; Object.assign(to, remote); park(local, news); }   // hier steht danach genau, was im neuen Konto liegt
+      for (const k of Object.keys(to).sort((a, b) => (to[a] !== null) - (to[b] !== null))) if (ls.get(k) !== to[k]) {
+        if (put(k, to[k])) news.add(k); else { miss[k] = 1; told.room = told.room || 1; if (swap) { put(k, null); news.add(k); } }   // sonst hielte es den Wert des alten Kontos für eine Änderung am neuen
+      }
       for (const { k, v, rev } of r.items) if (has(remote, k) && !miss[k]) { h[k] = mark(k, v); h[k][1] = rev; }
       meta = fill({ uid: me.id, made: me.created || 0, rev: r.rev, h, miss, dev: meta.dev, n: Math.max(meta.n, r.got || 0) }); looked = new Map(); asked = { id: me.id, answer: "", saved: {} };
       saveMeta();   // ab hier gehört das Gerät zu diesem Konto, auch wenn danach etwas schiefgeht

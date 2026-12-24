@@ -33,7 +33,7 @@ import { take, anon } from "../../../chat-api/limit.js";
 import { cleanName } from "../../../chat-api/people.js";
 const COOKIE = "hfh_s", STATE_COOKIE = "hfh_os";
 const SESSION_DAYS = 180;
-const MAX_KEY = 160, MAX_VALUE = 1_000_000, MAX_TOTAL = 10_000_000, MAX_ITEMS = 200, MAX_BACKUPS = 10, MAX_AUTO = 5, MAX_KEPT = 20_000_000, ROWS_PER_STMT = 32;
+const MAX_KEY = 160, MAX_VALUE = 1_000_000, MAX_TOTAL = 10_000_000, MAX_ITEMS = 200, MAX_BACKUPS = 10, MAX_KEPT = 20_000_000, MAX_AUTO = 5, MAX_AUTO_KEPT = 5_000_000, ROWS_PER_STMT = 32;
 const MAX_ROW = 1_900_000;   // D1 nimmt höchstens 2 MB je Zeile
 
 const SCHEMA = [
@@ -290,8 +290,10 @@ async function exportAll(env, user) {
 }
 // Eine Zeile in D1 fasst 2 MB, der Text einer großen Sicherung ist darum auf mehrere verteilt. Zusammen gehören die Zeilen mit derselben Zeit t: Jede
 // Sicherung bekommt eine eigene, auch wenn zwei im selben Moment kommen. id ist die der ersten Zeile.
-// Es bleiben die 10 neuesten, zusammen höchstens 20 MB. Was der Abgleich von selbst sichert (Name beginnt mit ⇄), belegt davon höchstens
-// 5, damit es die Sicherungen vom ersten Login oder vom Zurückholen nicht verdrängt. Ablegen und Aufräumen gehen in einem Zug.
+// Es bleiben die 10 neuesten, zusammen höchstens 20 MB. Was der Abgleich von selbst sichert (Name beginnt mit ⇄), belegt davon höchstens 5 Plätze und
+// 5 MB, damit es die Sicherungen vom ersten Login oder vom Zurückholen nicht verdrängt. Die neueste bleibt immer. Ablegen und Aufräumen gehen in einem Zug.
+const trim = (only, most, size) => `DELETE FROM backups WHERE uid = ?1 ${only} AND t NOT IN (SELECT t FROM (
+  SELECT t, ROW_NUMBER() OVER (ORDER BY t DESC) AS n, SUM(SUM(size)) OVER (ORDER BY t DESC) AS kept FROM backups WHERE uid = ?1 ${only} GROUP BY t) WHERE n = 1 OR n <= ${most} AND kept <= ${size})`;
 const BACKUPS = `SELECT MIN(id) AS id, t, label, SUM(size) AS size FROM backups WHERE uid = ? GROUP BY t`;
 async function listBackups(env, user) {
   const bs = await env.ACCOUNTS_DB.prepare(BACKUPS + ` ORDER BY t DESC`).bind(user.id).all();
@@ -309,10 +311,7 @@ async function addBackup(req, env, user) {
   const label = String(body.label || "").slice(0, 120), db = env.ACCOUNTS_DB, now = Date.now(), uid = user.id;
   const rows = parts.map((part, i) => db.prepare(`INSERT INTO backups (uid, t, label, size, data)
     SELECT ?1, MAX(?2, COALESCE(MAX(t), 0) + ${i ? 0 : 1}), ?3, ?4, ?5 FROM backups WHERE uid = ?1 RETURNING id`).bind(uid, now, label, wide ? new TextEncoder().encode(part).length : part.length, part));
-  const out = await db.batch([...rows,
-    db.prepare(`DELETE FROM backups WHERE uid = ?1 AND label LIKE '⇄%' AND t NOT IN (SELECT DISTINCT t FROM backups WHERE uid = ?1 AND label LIKE '⇄%' ORDER BY t DESC LIMIT ${MAX_AUTO})`).bind(uid),
-    db.prepare(`DELETE FROM backups WHERE uid = ?1 AND t NOT IN (SELECT t FROM (SELECT t, ROW_NUMBER() OVER (ORDER BY t DESC) AS n, SUM(SUM(size)) OVER (ORDER BY t DESC) AS kept
-      FROM backups WHERE uid = ?1 GROUP BY t) WHERE n = 1 OR n <= ${MAX_BACKUPS} AND kept <= ${MAX_KEPT})`).bind(uid)]);
+  const out = await db.batch([...rows, db.prepare(trim("AND label LIKE '⇄%'", MAX_AUTO, MAX_AUTO_KEPT)).bind(uid), db.prepare(trim("", MAX_BACKUPS, MAX_KEPT)).bind(uid)]);
   return json({ id: out[0].results[0].id });
 }
 async function getBackup(env, user, url) {
