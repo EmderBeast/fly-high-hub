@@ -17,6 +17,7 @@ on:
       - cc/teamshot.js
       - cc/data/**
       - cc/guide/**
+      - tools/cc-seite.cjs
       - peak/*.js
       - peak/index.html
       - pot/data.js

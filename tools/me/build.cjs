@@ -10,7 +10,7 @@ const L = require('./lib.cjs');
 const ROOT = path.resolve(__dirname, '..', '..');
 const rd = p => fs.readFileSync(path.join(ROOT, p), 'utf8');
 
-const C = L.cc(rd('cc/index.html'));
+const C = L.cc(require('../cc-seite.cjs')(rd));
 const short = L.shortNamer(C.vcode, C.given);
 const OPP = ['receive', 'power', 'quick', 'block'];
 const r1 = v => Math.round(v * 10) / 10;

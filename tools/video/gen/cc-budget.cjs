@@ -2,7 +2,7 @@
 // Je Gegner: Aufstellung, Pflichtkarten (Ersatz kostet viel) und leicht ersetzbare Plätze (beste Alternative laut BEST_WHY, mit Seltenheit und Verlust).
 const fs = require("fs"), path = require("path");
 const HUB = path.resolve(__dirname, "../../.."), reg = process.argv[2] || "g", R = reg.toUpperCase();
-const html = fs.readFileSync(path.join(HUB, "cc/index.html"), "utf8");
+const html = require("../../cc-seite.cjs")();
 const grab = (k) => { const i = html.indexOf(k + " = ") + k.length + 3; let d = 0, j = i, str = false, esc = false;
   for (; j < html.length; j++) { const c = html[j]; if (str) { if (esc) esc = false; else if (c === "\\") esc = true; else if (c === '"') str = false; continue; }
     if (c === '"') str = true; else if (c === "{") d++; else if (c === "}") { d--; if (!d) break; } } return JSON.parse(html.slice(i, j + 1)); };

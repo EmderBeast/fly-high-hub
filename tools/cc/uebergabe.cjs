@@ -21,7 +21,8 @@ module.exports = async (chromium, bau) => { try {
     await c.addInitScript(o => { if (!sessionStorage.once) { sessionStorage.once = 1; for (const k in o) localStorage.setItem(k, typeof o[k] === 'string' ? o[k] : JSON.stringify(o[k])); } }, Object.assign({ 'hfh:lang': 'en' }, ls));
     if (init) await c.addInitScript(init); const p = await c.newPage(); p.on('pageerror', e => fehler.push(e.message)); await p.goto(BASE + url); return { c, p };
   };
-  const ready = f => f.waitForFunction(() => { try { return HFH.ccApi().S.teams.length > 3; } catch (e) { return false; } }, null, { timeout: 30000 });
+  // Die Seite steht. Was sie sonst erst beim Öffnen eines Fensters holt (tools/cc-schlank.py), kommt hier gleich mit: das Nachladen prüft tools/hub/cc-laden-test.cjs
+  const ready = async f => { await f.waitForFunction(() => { try { return HFH.ccApi().S.teams.length > 3; } catch (e) { return false; } }, null, { timeout: 30000 }); await f.evaluate(() => Promise.all(['X_UI', 'X_CSS', 'X_READ'].filter(k => HFH.part && HFH.part(k)).map(k => HFH.lazy(k))).then(() => 1)); };
   // Matches von 40 statt 300 Sekunden: für alles, wo nur zählt, dass die Verbesserungs-Suche fertig wird. Sie spielt rund 2.000 Matches, auf dem GitHub-Rechner neben
   // drei anderen Prüfungen dauert das mit ganzen Matches über zwei Minuten
   const kurz = f => f.evaluate(() => { HFH.ccApi().S.cc.duration = 40; });

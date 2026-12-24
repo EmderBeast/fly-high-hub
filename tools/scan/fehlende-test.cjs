@@ -16,7 +16,7 @@ let ohne = false; const server = http.createServer((q, r) => {
 });
 let bad = 0; const ok = (c, t) => { if (!c) bad++; console.log((c ? 'ok     ' : 'FEHLER ') + t); };
 
-const T2 = L.cc(rd('cc/index.html')).tier2, pf = {}; for (const f of L.PEAK_FILES) try { pf[f] = rd('peak/' + f); } catch (e) {}
+const T2 = L.cc(require('../cc-seite.cjs')(rd)).tier2, pf = {}; for (const f of L.PEAK_FILES) try { pf[f] = rd('peak/' + f); } catch (e) {}
 const PT = L.peak(rd('peak/index.html'), pf).tier, RANG = 'SABCDEF', cut = Object.entries(PT.cut).sort((a, b) => b[1] - a[1]), rang = v => (cut.find(c => v >= c[1]) || ['F'])[0];
 const best = e => Math.max(e.a ? e.a.v : -99, e.d ? e.d.v : -99);
 // Es gibt sie schon: Tag im Release-Plan oder ein Banner, das schon lief. Nakashima (UR) hat keinen Tag, stand in Japan aber auf Bannern, in Global noch nie. Karten ohne Eintrag (SSR und darunter) gibt es immer

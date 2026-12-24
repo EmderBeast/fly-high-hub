@@ -22,7 +22,7 @@ function grab(src, mark) {
 module.exports = (dir, release = []) => {
   const REL = new Map(release.map((r) => [r.id, r]));
   const rd = (f) => fs.readFileSync(path.join(dir, f), "utf8");
-  const page = rd("cc/index.html"), version = page.match(/HFH\.VERSION = '([\d.]+)'/)[1];
+  const page = require("../cc-seite.cjs")(rd), version = page.match(/HFH\.VERSION = '([\d.]+)'/)[1];
   const c = {}; c.window = c; vm.createContext(c);
   vm.runInContext(rd("wiki/lib/hfh-data.js"), c); vm.runInContext(rd("pot/data.js"), c);
   const P = c.POTP; c.HFH = c.HFH || {}; vm.runInContext(rd(P.why), c);
