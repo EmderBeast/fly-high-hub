@@ -32,6 +32,8 @@ Abzug in `sim/core/` (mit Prüfsummen in `sim/core/manifest.json`). Alles andere
 
 - **Nie** den Motor direkt in `cc/index.html`, `peak/index.html`, `wiki/lib/engine.js` ändern.
   Der Prüfer meldet das, und der nächste Lauf von `sync.cjs` würde es überschreiben.
+- `wiki/lib/werte.js` ist ein kleiner Auszug aus `wiki/lib/engine.js` (den ganzen Motor lädt das Wiki erst für die
+  Team-Wertung). `sync.cjs` baut ihn beim Eintragen mit (`node tools/wiki/leicht.cjs`), auch er wird nie von Hand geändert.
 - Alles außerhalb der Kern-Abschnitte (Oberfläche, Nur-Hub-Stellen, Texte, Bestteams) fasst `sync.cjs` nicht an.
 - Peak-Regeln: `HFH.PEAK_RULES_OFF` im Peak-Match-Skript von `peak/index.html` nennt Regeln des Kerns, die in Peak aus
   bleiben. Seit 22.12.2026 ist die Liste leer (Emder: „Jetzt heben“), Peak rechnet mit allen Regeln des Kerns. Eine Regel

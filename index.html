@@ -66,6 +66,16 @@ const OLD = {
   peak: { "aufstellung":"lineup", "inventar":"inventory", "verbessern":"improve", "regeln":"rules" }
 };
 </script>
+<script>
+// Die Kurzhilfe steht nur auf Unterseiten. Wer auf der Startseite beginnt, holt sie erst nach dem Wiki, sonst teilen sich beide die Leitung.
+(function () {
+  let da = false, tab = null;
+  const hol = () => { if (da) return; da = true; const s = document.createElement("script"); s.src = "guide/guide.js"; s.onload = () => { if (window.HFHHead) HFHHead.draw(); }; document.head.appendChild(s); };
+  try { tab = localStorage.getItem("hfh3in1:tab"); } catch (e) {}   // ohne Adresse öffnet der Hub die zuletzt benutzte App
+  if (location.hash.length > 1 ? !/^#(wiki|(wiki\/)?(home|startseite))$/.test(location.hash) : tab && tab !== "wiki") return hol();
+  addEventListener("load", hol); addEventListener("hashchange", hol);
+})();
+</script>
 <script src="hub/stats.js"></script>
 <script src="hub/android-sync.js?v=4"></script>
 <script src="hub/account.js?v=3"></script>
@@ -74,7 +84,6 @@ const OLD = {
 <script src="hub/shell.js"></script>
 <script src="hub/pwa.js"></script>
 <script src="chat/chat.js" defer></script>
-<script src="guide/guide.js" defer></script>
 <script src="hub/pagehead.js" defer></script>
 <script src="search/search.js" defer></script>
 </body>
