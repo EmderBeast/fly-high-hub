@@ -1,5 +1,5 @@
 // Lebenszeichen des Discord-Bots (23.12.2026): alle 5 Minuten und einmal nach dem Start. Daraus macht /api/status den Zustand von Bot
-// und Test-Servern. Nur der Bot (wie /api/bot: Authorization: Bot <Discord-Bot-Token> oder Bearer <HFH_BOT_KEY>).
+// und Servern. Nur der Bot (wie /api/bot: Authorization: Bot <Discord-Bot-Token> oder Bearer <HFH_BOT_KEY>).
 //   POST /api/bot/alive {v, sim?, start?, jobs?, servers?, lost?} → {ok:true}
 //        v        Stand des Bots, Pflicht
 //        sim      Version des Simulator-Kerns, z. B. "4.63.322"
