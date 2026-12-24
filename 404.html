@@ -25,6 +25,8 @@
   (function () {
     var p = location.pathname.replace(/\/+$/, "").split("/").filter(Boolean);
     if (p.length && ["wiki", "cc", "peak"].indexOf(p[0]) >= 0 && p.length <= 2 && !/\./.test(p[p.length - 1] || "")) location.replace("/#" + p.join("/"));
+    // /players/bokuto ist kein ganzer Name: Übersicht der festen Seiten (tools/seiten) mit diesem Wort im Filter
+    else if (p.length === 2 && /^(players|memories|bonds|schools|banners)$/.test(p[0])) location.replace("/" + p[0] + "/?q=" + encodeURIComponent(decodeURIComponent(p[1]).replace(/[-_+]+/g, " ")));
   })();
 </script>
 </head>
