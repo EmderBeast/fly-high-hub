@@ -12692,7 +12692,7 @@ function openIO() {
   HFH.peakI18n($('#pmodal'), S.lang);
   $('#ioX').addEventListener('click', () => closeModal());
   $('#ioLoad').addEventListener('click', () => {
-    try { takeTeam(which, JSON.parse($('#ioText').value), 'Eigenes Team', ' (importiert)'); closeModal(); toast(which === 'opp' ? 'Gegner geladen' : 'Team geladen', nameTr(S[which === 'mine' ? 'mineName' : 'oppName']), undoAct()); }
+    try { takeTeam(which, HFHKlar.lies($('#ioText').value), 'Eigenes Team', ' (importiert)'); closeModal(); toast(which === 'opp' ? 'Gegner geladen' : 'Team geladen', nameTr(S[which === 'mine' ? 'mineName' : 'oppName']), undoAct()); }
     catch (e) { $('#ioMsg').textContent = HFH.peakTr(HFHKlar(e, {datei: KEIN_TEAM}), S.lang); }
   });
   $('#ioLink').addEventListener('click', async () => { const done = m => { $('#ioMsg').textContent = HFH.peakTr(m, S.lang); };

@@ -393,18 +393,26 @@
     if (!moved && (qi > 0 ? hv.slice(0, qi) : hv) !== h) { history.replaceState(history.state, "", "#" + h + (qi > 0 && /videos$/.test(h) && /videos$/.test(hv.slice(0, qi)) ? hv.slice(qi) : "")); hashAt = location.hash; }
     paint(); if (window.HFHHead) HFHHead.draw();
     if (window.HFHStat) HFHStat.page(raw);   // Zählung unter dem inneren Namen (pot/perfect …), damit /stats/ weiter passt   // Besucherzählung (hub/stats.js), ohne persönliche Daten
-    clearTimeout(lese); const wo = !curArea && LESEN[raw]; if (wo) { frag(wo); lese = setTimeout(() => { try { if (frames[cur].contentDocument.querySelector(wo)) HFHWin(raw, wo); } catch (e) {} }, 8000); }
+    lesen(raw);
   }
   // ---------- Das erste Ergebnis (24.12.2026) ----------
   // Simulatoren und Scanner melden selbst, wenn ein Ergebnis dasteht: parent.HFHWin("cc", "#simLine", 1). Seiten, die ihres gleich beim Öffnen zeigen (LESEN), zählen, wenn jemand
   // acht Sekunden dort bleibt. Gezählt wird je Besuch und Name einmal (win_…). Beim ersten eigenen Ergebnis auf diesem Gerät fragt hub/erfolg.js gleich daneben, ob es geholfen hat.
   // wo = Auswahl in der App (innen: in der Zeile, sonst darunter). Ohne „wo“ wird nur gezählt: Das Beispielteam ist noch kein eigenes Ergebnis
-  const LESEN = { "me/for-you": "#ccBest", "me/save": "#pg-save .cols", "me/pick": ".pk-top", "me/compare": ".vs-v2" }, WIN = "hfh3in1:win", won = new Set(); let lese = 0;
+  const LESEN = { "me/for-you": "#ccBest", "me/save": "#pg-save .cols", "me/pick": ".pk-top", "me/compare": ".vs-v2" }, WIN = "hfh3in1:win", won = new Set(); let lese = 0, gelesen = [], frageJs = null;
   const gewonnen = o => { try { const w = JSON.parse(localStorage.getItem(WIN) || "{}") || {}; if (o) localStorage.setItem(WIN, JSON.stringify(Object.assign(w, o))); return w; } catch (e) { return { a: 1 }; } };
+  const seite = id => { try { return frames[id].contentDocument; } catch (e) { return null; } };
+  // Die acht Sekunden beginnen mit einer neuen Seite oder einem neu geladenen Rahmen, nicht mit jedem setHash(): Das läuft auch auf derselben Seite jede Sekunde (syncSub)
+  function lesen(raw) {
+    const wo = !curArea && LESEN[raw], d = wo ? seite(cur) : null; if (raw === gelesen[0] && d === gelesen[1]) return;
+    gelesen = [raw, d]; clearTimeout(lese); if (!d) return;
+    const schau = () => { if (!document.hidden && d.querySelector(wo)) HFHWin(raw, wo); else lese = setTimeout(schau, 8000); };   // vielleicht hakt gerade jemand seine Karten an
+    frag(wo); lese = setTimeout(schau, 8000);
+  }
   function frag(wo, innen) {
-    const w = gewonnen(), id = cur, los = () => { if (cur === id && !curArea) try { HFHFrage.hier(frames[id].contentDocument, wo, innen); } catch (e) {} };
-    if (w.a || !window.HFHFrage && w.n > 1) return; if (window.HFHFrage) return los();
-    const s = document.createElement("script"); s.src = "hub/erfolg.js"; s.onload = los; document.head.append(s);
+    const w = gewonnen(), id = cur; if (w.a || !window.HFHFrage && w.n > 1) return;
+    if (!frageJs) frageJs = new Promise((ja, nein) => { const s = document.createElement("script"); s.src = "hub/erfolg.js"; s.onload = ja; s.onerror = () => { frageJs = null; s.remove(); nein(); }; document.head.append(s); });
+    frageJs.then(() => { const d = cur === id && !curArea && seite(id); if (d) HFHFrage.hier(d, wo, innen); }, () => {});   // eine Datei für alle Aufrufe: zwei Fassungen stritten sich um den Platz
   }
   window.HFHWin = (name, wo, innen) => {
     if (window.HFHStat && !won.has(name)) { won.add(name); HFHStat.event("win_" + name.replace("/", "_")); }
@@ -458,6 +466,7 @@
       start: ["🏐", "This page does not start", "Reloading it once usually helps. If not, please tell us.", "Reload"], heim: "Main page" }
   };
   function laden(neu) {   // neu = die Offline-Seite steht noch im Rahmen, wird aber gerade ersetzt
+    if (!cur && !curArea) return;   // noch ist keine Seite gewählt (wer angemeldet ist, wartet erst auf sein Konto): Das Ladebild aus index.html bleibt stehen
     const an = !!cur && !curArea && !ready[cur] && (neu || !keinNetz(cur)), was = an && aus[cur] || "";
     loadEl.classList.toggle("on", an);
     if (was) loadEl.dataset.aus = was; else delete loadEl.dataset.aus;
@@ -475,15 +484,15 @@
   // Eine Minute nach dem Laden noch keine Knöpfe, und es ist noch dieselbe Seite: Die App kam nicht hoch, hub/fehler.js meldet es. Nach zwölf Sekunden wäre es oft nur ein langsames Netz.
   // Ohne Dokument steht im Rahmen die Fehlerseite des Browsers: Dann war das Netz ganz weg
   function kamNicht(id) {
-    const seite = () => { try { return frames[id].contentDocument; } catch (e) { return null; } }, d = seite();
-    if (d && window.hfhF) setTimeout(() => { if (seite() === d && !keinNetz(id) && !navButtons(id).length) hfhF.push([{ hub: "Start", f: TABS[id] + "index.html" }, window]); }, 48e3);
+    const d = seite(id);
+    if (d && window.hfhF) setTimeout(() => { if (seite(id) === d && !keinNetz(id) && !navButtons(id).length) hfhF.push([{ hub: "Start", f: TABS[id] + "index.html" }, window]); }, 48e3);
   }
   const weg = {};   // je App der letzte Weg (Adresse), bis sie ihn geöffnet hat
   const hookT = {};   // laufender Takt je App: reloadFrame() beendet ihn, sonst klickt er noch in die alte Seite und verbraucht den Wunsch
   function hook(id) {
-    let tries = 0, da = false;
+    let tries = 0;
     embed(id); clearInterval(hookT[id]); delete aus[id];
-    try { da = !!frames[id].contentDocument; } catch (e) {}
+    const da = !!seite(id);
     if (!da) aus[id] = "netz";
     if (!da || keinNetz(id)) { ready[id] = false; want[id] = want[id] || sub[id] || null; if (cur === id) laden(); return; }   // gleich beim nächsten Laden: dieselbe Seite
     // Erst zeigen, wenn auch das gemeinsame Aussehen da ist (höchstens anderthalb Sekunden warten), sonst springen Farben und Abstände vor den Augen um

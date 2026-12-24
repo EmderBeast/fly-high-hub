@@ -1,6 +1,7 @@
 /* Fehlertexte, die man versteht (24.12.2026). HFHKlar(e) sagt in einem Satz, was los ist und was hilft, statt „Failed to fetch“ oder „Unexpected token '<'“.
    HFHKlar(e, {datei: "…"}) nimmt für diesen Fall den eigenen Satz (Namen siehe TX). Eigene Meldungen in ganzen Sätzen (throw new Error("Keine Scan-Datei …")) bleiben, wie sie sind. Was niemand erwartet hat, ist ein Fehler im Hub: Es geht an
    /stats/ (hub/fehler.js), denn abgefangen erfährt sonst niemand davon.
+   HFHKlar.lies(text) statt JSON.parse, wenn jemand die Datei oder den Text selbst gewählt hat: Nur dann ist „Diese Datei lässt sich nicht lesen“ richtig. Sonst war es eine Antwort des Hubs, die keine war.
    Geladen in scan/, cc/ und peak/. Test: node tools/hub/klar-test.cjs */
 (function (w) {
   "use strict";
@@ -24,14 +25,16 @@
   };
   const de = () => { try { return localStorage.getItem("hfh:lang") === "de"; } catch (e) { return false; } };
   // So melden Chrome, Firefox und Safari ein fehlendes Netz; dazu eigene Kurzmeldungen, wenn eine Datei der Seite nicht kam
-  const NETZ = /^(Failed to fetch|NetworkError when|network error|Load failed|The (network|Internet) connection|The request timed out|Could not connect|error loading dynamically|Importing a module)|^(scan\/konto\.js|Tesseract|Worker)$|capmap\.json/i;
+  const NETZ = /^(Failed to fetch|NetworkError when|network error|Load failed|The (network|Internet) connection|The request timed out|Could not connect|error loading dynamically|Importing a module)|^(scan\/konto\.js|Tesseract|Worker|html-to-image)( fehlt)?$|^(load|language) \w+$|capmap\.json/i;
   function art(e) {
     const n = String(e && e.name || ""), m = String(e && e.message || (typeof e === "string" || typeof e === "number" ? e : "")).trim();
     if (/quota/i.test(n + m)) return "voll";
-    if (/^Bild |attempting to read image/.test(m) || n === "EncodingError") return "bild";
+    if (/^Bild (blob|data):|attempting to read image/.test(m) || n === "EncodingError") return "bild";
+    if (/^Bild /.test(m)) return "netz";                                                                                  // ein Bild des Hubs, etwa die Vorlagen des Scanners
     if (e && e.type === "error" && e.target || NETZ.test(m) || /^(Network|Timeout|Abort)Error$/.test(n)) return "netz";   // onerror eines <script> gibt ein Ereignis, keinen Fehler
     const s = /^(\d{3})$|\((\d{3})\)$/.exec(m); if (s) return /^40[13]$/.test(s[1] || s[2]) ? "login" : "hub";
-    if (n === "SyntaxError" || /^Kein Mitschnitt/.test(m)) return "datei";                                                 // JSON.parse; echte Schreibfehler im Hub meldet der Browser schon beim Laden
+    if (e && e.gewaehlt || /^Kein Mitschnitt/.test(m)) return "datei";
+    if (n === "SyntaxError") return "hub";                                                                                // statt der Daten kam eine Fehlerseite oder die Anmeldung eines WLANs; Schreibfehler im Hub meldet der Browser schon beim Laden
     if (/Spieler-Paket|^Paket |^Kein Protobuf/.test(m)) return "halb";
     return n === "Error" && /\S+ \S+ \S/.test(m) && !/https?:|undefined|null|[{}<>]/.test(m) ? "" : "sonst";              // "" = eigener ganzer Satz
   }
@@ -44,4 +47,5 @@
     }
     return eigen && eigen[a] || TX[de() ? "de" : "en"][a];
   };
+  w.HFHKlar.lies = function (text) { try { return JSON.parse(text); } catch (e) { e.gewaehlt = true; throw e; } };
 })(window);

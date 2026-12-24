@@ -97,7 +97,7 @@
   async function loadFile(f) {
     const L = tx();
     try {
-      const o = JSON.parse(await f.text());
+      const o = HFHKlar.lies(await f.text());
       if (!o || !o.hfhcap) throw new Error(L.bad);
       if (!window.HFHKonto) await new Promise((ok, no) => { const s = document.createElement('script'); s.src = 'konto.js?v=4'; s.onload = ok; s.onerror = no; document.head.appendChild(s); });
       const map = await fetch('data/capmap.json?v=2').then(r => r.json());

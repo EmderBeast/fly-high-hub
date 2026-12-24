@@ -119,7 +119,7 @@ html[data-hub-theme="light"]:not([data-hub-app="shell"])[data-hub-acc="pink"] { 
 .hub-hilf > span { flex:0 1 auto; font:inherit; }
 .hub-hilf button { flex:none; min-height:32px; margin:0; padding:3px 12px; border:1px solid color-mix(in srgb, currentColor 34%, transparent); border-radius:var(--h-rad-m); background:color-mix(in srgb, currentColor 9%, transparent); color:inherit; font:600 var(--h-t-s)/1.2 var(--h-f-ui); letter-spacing:0; text-transform:none; cursor:pointer; }
 .hub-hilf button:hover { background:color-mix(in srgb, currentColor 18%, transparent); }
-.hub-hilf button:focus-visible { outline:2px solid var(--h-focus, var(--h-sel)); outline-offset:2px; }
+.hub-hilf button:focus-visible { outline:2px solid var(--h-sel); outline-offset:2px; }
 .hub-hilf .x { min-width:32px; padding:3px 6px; border-color:transparent; background:none; } .hub-hilf.frei .x { position:absolute; top:8px; right:6px; }
 @media (pointer:coarse) { .hub-hilf button { min-height:40px; } .hub-hilf .x { min-width:40px; } }
 @keyframes hubHilf { from { opacity:0; } }

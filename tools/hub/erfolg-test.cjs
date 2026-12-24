@@ -18,14 +18,15 @@ const TAG = 864e5, KARTEN = [5501, 5601, 5401, 5301, 5302, 5303, 5304];
 
 (async () => {
   await new Promise(done => server.listen(0, '127.0.0.1', done)); const BASE = `http://127.0.0.1:${server.address().port}`, b = await chromium.launch(), fehler = [];
-  // Eine Hülle: ls = Speicher beim ersten Laden, handy = 390 Pixel mit Finger. Die acht Sekunden Lesezeit dauern hier eine halbe. p.hits = was gezählt würde
-  const open = async (hash, { ls = {}, handy = false, lang = 'en' } = {}) => {
+  // Eine Hülle: ls = Speicher beim ersten Laden, handy = 390 Pixel mit Finger. Die acht Sekunden Lesezeit dauern hier 1,6: länger als der Takt der Hülle, die jede Sekunde nachsieht, wo man ist. p.hits = was gezählt würde
+  const open = async (hash, { ls = {}, handy = false, lang = 'en', spaet = 0 } = {}) => {
     const c = await b.newContext({ viewport: handy ? { width: 390, height: 844 } : { width: 1280, height: 800 }, isMobile: handy, hasTouch: handy, locale: 'en-US', serviceWorkers: 'block' }), hits = [];
     await c.route(u => u.hostname !== '127.0.0.1' && /^https?:/.test(u.protocol), r => r.abort());
     await c.route('**/api/**', r => { if (/stats\/hit/.test(r.request().url())) { try { hits.push(JSON.parse(r.request().postData())); } catch (e) {} } r.fulfill({ status: 204, body: '' }); });
+    if (spaet) await c.route('**/hub/erfolg.js*', async r => { await new Promise(g => setTimeout(g, spaet)); r.continue(); });
     await c.addInitScript(o => { if (!sessionStorage.once) { sessionStorage.once = 1; for (const k in o) localStorage.setItem(k, typeof o[k] === 'string' ? o[k] : JSON.stringify(o[k])); }
       Object.defineProperty(navigator, 'userAgent', { get: () => 'Mozilla/5.0 (Windows NT 10.0) Chrome/140 Safari/537.36' }); navigator.sendBeacon = () => false;   // Zählung an, obwohl hier kein Mensch sitzt
-      const st = window.setTimeout; window.setTimeout = (f, ms, ...x) => st(f, ms === 8000 ? 500 : ms, ...x); },
+      const st = window.setTimeout; window.setTimeout = (f, ms, ...x) => st(f, ms === 8000 ? 1600 : ms, ...x); },
       Object.assign({ 'hfh:lang': lang, 'st:test': '1', 'hfh-cc-sim-v1:tutOff': 'true' }, ls));
     const p = await c.newPage(); p.hits = hits; p.on('pageerror', e => fehler.push(e.message)); await p.goto(BASE + '/index.html' + hash);
     const fr = async app => { await p.waitForFunction(a => { const f = document.getElementById('panel-' + a); return f && f.contentDocument && f.classList.contains('on') && !document.querySelector('#load.on'); }, app, { timeout: 30000 }); return p.frames().find(f => new RegExp('/' + app + '/').test(f.url())); };
@@ -66,9 +67,19 @@ const TAG = 864e5, KARTEN = [5501, 5601, 5401, 5301, 5302, 5303, 5304];
     async lesen() {   // Seiten, die ihr Ergebnis gleich zeigen
       for (const [hash, app, wo] of [['#me/pick', 'me', 'pk-top'], ['#me/compare', 'me', 'vs-v2'], ['#me/for-you', 'me', 'ccBest']]) {
         const o = await open(hash, { handy: hash === '#me/pick', ls: { 'hfh:own': { v: 1, t: 1, chars: KARTEN } } }), f = await o.fr(app), q = await frage(f, 9000); if (hash === '#me/pick' && q) { await f.locator('.hub-hilf').scrollIntoViewIfNeeded(); await bild(o.p, 'pick-handy-frage'); }
-        await o.p.waitForTimeout(700); ok(q && q.vor.includes(wo) && q.breit && gezaehlt(o.p, 'win_' + hash.slice(1).replace('/', '_')) === 1, `${hash}: Frage unter dem Ergebnis ` + JSON.stringify(q)); await o.c.close();
+        for (let i = 0; i < 40 && !gezaehlt(o.p, 'win_' + hash.slice(1).replace('/', '_')); i++) await o.p.waitForTimeout(100); ok(q && q.vor.includes(wo) && q.breit && gezaehlt(o.p, 'win_' + hash.slice(1).replace('/', '_')) === 1, `${hash}: Frage unter dem Ergebnis ` + JSON.stringify(q)); await o.c.close();
       }
       const o = await open('#me/for-you'), f = await o.fr('me'); await o.p.waitForTimeout(2600); ok(!await f.$('.hub-hilf') && !await merk(o.p), 'ohne Karten kein Ergebnis und keine Frage'); await o.c.close();
+    },
+    async langsam() {   // Die Datei mit der Frage kommt spät, inzwischen wechselt man die Seite: trotzdem nur eine Frage, und sie steht still
+      const o = await open('#me/meta', { ls: { 'hfh:own': { v: 1, t: 1, chars: KARTEN } }, spaet: 500 }), { p } = o, f = await o.fr('me'); await p.evaluate(() => { location.hash = '#me/pick'; }); await p.waitForTimeout(150); await p.evaluate(() => { location.hash = '#me/save'; });
+      await f.waitForSelector('.hub-hilf', { timeout: 9000 }).catch(() => {}); await p.waitForTimeout(900);
+      const s = await f.evaluate(() => new Promise(g => { let n = 0; const w = new MutationObserver(l => { n += l.length; }); w.observe(document.body, { childList: true, subtree: true }); setTimeout(() => { w.disconnect(); g([document.querySelectorAll('.hub-hilf').length, n]); }, 700); })), k = await p.evaluate(() => document.querySelectorAll('script[src="hub/erfolg.js"]').length);
+      ok(s[0] === 1 && s[1] < 6 && k === 1, 'langsames Netz und zwei Seitenwechsel: eine Frage, eine Datei, nichts flackert ' + JSON.stringify([...s, k])); await o.c.close();
+    },
+    async ohneFenster() {   // „Nein“, dann ist das Netz weg: Der Knopf sagt es, statt still zu bleiben
+      const o = await open('#me/pick', { ls: { 'hfh:own': { v: 1, t: 1, chars: KARTEN } } }), { p } = o, f = await o.fr('me'); await frage(f, 9000); await p.route('**/hub/wrong.js*', r => r.abort()); await f.locator('.hub-hilf button').nth(1).click(); await f.locator('.hub-hilf button').first().click();
+      ok(await f.waitForFunction(() => /No connection/.test((document.querySelector('.hub-hilf') || {}).textContent), null, { timeout: 5000 }).then(() => 1, () => 0), '„Tell us“ ohne Netz sagt „No connection“'); await o.c.close();
     },
     async zwei() {
       const o = await open('#me/pick', { ls: { 'hfh:own': { v: 1, t: 1, chars: KARTEN } } }), { p } = o; const wie = [];

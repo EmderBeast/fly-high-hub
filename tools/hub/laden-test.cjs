@@ -6,6 +6,7 @@
    - eine App ohne Antwort: „Keine Verbindung“, sie öffnet sich von selbst, sobald das Netz wieder da ist
    - eine App, die nicht startet: Das steht da, mit Knopf, Weg zur Startseite und „Stimmt nicht?“; kommt sie doch noch, verschwindet der Hinweis
    - gezeigt wird eine App erst mit dem gemeinsamen Aussehen; fehlt es, geht es nach anderthalb Sekunden trotzdem weiter
+   - wer angemeldet ist, wartet erst auf sein Konto: Auch so lange steht das Ladebild da
    - ohne JavaScript verdeckt das Ladebild die Links nicht */
 "use strict";
 const { chromium } = require("playwright"), http = require("http"), fs = require("fs"), path = require("path");
@@ -88,6 +89,11 @@ const HELL = JSON.stringify({ theme: "light" });
         const p = await fall({ regel }); await p.addInitScript(() => { if (window === top) addEventListener("DOMContentLoaded", () => new MutationObserver(() => { const l = document.getElementById("load"), f = document.querySelector("#main iframe.on"); if (!l.classList.contains("on") && f && window.__da === undefined) window.__da = !!f.contentDocument.getElementById("hub-theme").sheet; }).observe(document.getElementById("load"), { attributes: true })); });
         await p.auf("#me/save"); ok(await p.warte(p.offen) && (!soll || await p.evaluate(() => window.__da)), was, String(await p.evaluate(() => window.__da)));
       }
+    },
+    async "angemeldet"() {   // höchstens 2,5 Sekunden (ready in hub/account.js)
+      const p = await fall({ regel: q => /^\/api\/acct/.test(q) ? 1800 : 0, ls: { "hfh:acct": '{"uid":"d1"}' } });
+      await p.addInitScript(() => { if (window !== top) return; window.__probe = [0, 0]; setInterval(() => { const l = document.getElementById("load"); if (!l || !window.HFHShell) return; window.__probe[0]++; if (!l.classList.contains("on") && !document.querySelector("#main iframe.on") && !document.querySelector("#area").childElementCount) window.__probe[1]++; }, 40); });
+      await p.auf("#wiki/home"); ok(await p.warte(p.offen), "angemeldet: die Seite öffnet sich"); const [n, leer] = await p.evaluate(() => window.__probe); ok(n > 25 && !leer, "angemeldet: solange der Hub auf das Konto wartet, steht das Ladebild da", JSON.stringify([n, leer]));
     },
     async "ohne JavaScript"() { const p = await fall({ js: false }); await p.auf(""); await p.waitForLoadState("load"); ok(await p.locator("noscript a, #main a").first().isVisible() && !await p.locator("#load").isVisible(), "ohne JavaScript verdeckt nichts die Links"); }
   };

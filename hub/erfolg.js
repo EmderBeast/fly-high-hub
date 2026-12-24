@@ -19,10 +19,11 @@
   const alt = () => { try { return JSON.parse(localStorage.getItem(WIN) || "{}") || {}; } catch (e) { return {}; } };
   let ort = null, box = null, wache = null, blick = null, stand = "q", antwort = 0, kurz = false;
 
-  // Zeichnet die Zeile: Satz, Knöpfe [Zeichen, Text (leer: nur das Zeichen), was dann, Zählername, Vorlesetext] und das ✕
+  // Zeichnet die Zeile: Satz, Knöpfe [Zeichen, Text (leer: nur das Zeichen), was dann, Zählername, Vorlesetext] und das ✕. Der Text steht in einem eigenen <span>: Dort sagt
+  // hub/wrong-knopf.js „Keine Verbindung“, wenn das Fenster nicht lädt
   function mal(satz, knoepfe) {
     const d = box.ownerDocument, drin = box.contains(d.activeElement), knopf = ([z, text, tu, stat, lies]) => {
-      const b = d.createElement("button"); b.type = "button"; b.textContent = text ? z + " " + text : z; if (stat) b.dataset.stat = stat; if (lies) { b.title = lies; b.setAttribute("aria-label", lies); } b.addEventListener("click", () => tu(b)); return b;
+      const b = d.createElement("button"); b.type = "button"; b.append(text ? z + " " : z); if (text) { const w = d.createElement("span"); w.textContent = text; b.append(w); } if (stat) b.dataset.stat = stat; if (lies) { b.title = lies; b.setAttribute("aria-label", lies); } b.addEventListener("click", () => tu(b)); return b;
     }, s = d.createElement("span"); s.textContent = satz;
     box.replaceChildren(...(satz ? [s] : []), ...knoepfe.map(knopf)); if (!kurz) { const x = knopf(["✕", "", zu, "", T().zu]); x.className = "x"; box.append(x); }
     if (drin) box.querySelector("button").focus({ preventScroll: true });
