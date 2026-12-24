@@ -87,8 +87,10 @@ LOADER = r"""// cc-schlank (tools/cc-schlank.py): parts that are not needed at t
 // ('still': also if there is no answer for 20 seconds). HFH.need.close(own): the note over the page that was opened with this last argument is not
 // wanted any more, it goes away without again() and off(). HFH.lazy(key, low, true) starts a hanging download anew.
 HFH.lazy = (function () { const files = {%(files)s}, jobs = {};
-  // the file is gone (404): since this page was opened a newer one went online, with new file names (e.old: load the page again)
-  const get = (k, o) => fetch(files[k], o).then(r => { if (r.ok) return r.text(); const e = new Error('load ' + k); e.old = r.status === 404; throw e; });
+  // the file is not there (404): for about a minute after an update the servers answer from the old and the new version in turn, so ask twice more.
+  // Still not there: since this page was opened a newer one went online, with new file names (e.old: load the page again)
+  const get = (k, o, more = 2) => fetch(files[k], o).then(r => { if (r.ok) return r.text(); const e = new Error('load ' + k); e.old = r.status === 404;
+    if (!e.old || !more) throw e; return new Promise(f => setTimeout(f, 1500)).then(() => get(k, o, more - 1)); });
   // a script: fetched first (that says why it fails and can be stopped), then run from the browser's cache
   const js = k => new Promise((ok, no) => { const s = document.createElement('script'); s.src = files[k]; s.onload = ok; s.onerror = () => { s.remove(); no(new Error('load ' + k)); }; document.head.appendChild(s); });
   // code of ui.js and the rest of the style sheet: text that belongs to exactly this page

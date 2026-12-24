@@ -4,16 +4,17 @@
 // peak/index.html, alles bis zur ersten Zeichnung oder alles danach über der GRENZE, oder Dateien für andere Ansichten (3D, spielbares Match,
 // Team Coach, Änderungsprotokoll, Sammelbilder …) vor der ersten Berührung.
 // Dazu: gleich die richtige Ansicht und nur einmal gezeichnet; ein Teil, der noch fehlt, zeigt sofort einen Lade-Zustand und nach einem
-// Fehler „Noch einmal versuchen“; hängt das Netz, sagt er es und fragt auf Wunsch neu; gibt es die Datei nicht mehr, lädt er die neue
-// Fassung der Seite; ein ungeduldiger Doppeltipp schließt das Fenster nicht, das gerade lädt; im Leerlauf kommt alles nach (für offline), beim Datensparen nichts; der Team-Link öffnet die
-// Aufstellung; die ausgelagerten Dateien (tools/peak-schlank.py) passen zu ihren Quellen.
+// Fehler „Noch einmal versuchen“; hängt das Netz, sagt die Seite es und fragt auf Wunsch neu; gibt es die Datei nicht mehr, bietet sie die neue
+// Fassung an; ein ungeduldiger zweiter Tipp daneben bricht nichts ab, „Zurück“ schon; im Leerlauf kommt alles nach (für offline), beim
+// Datensparen nichts; der Team-Link öffnet die Aufstellung; die ausgelagerten Dateien (tools/peak-schlank.py) passen zu ihren Quellen.
 const { chromium } = require('playwright'), http = require('http'), fs = require('fs'), path = require('path'), zlib = require('zlib'), { execFileSync } = require('child_process');
 const ROOT = path.resolve(process.argv[2] || path.join(__dirname, '..', '..'));
 // KB, gepackt wie bei Cloudflare (brotli): die Seite allein; je Ansicht alles, was die Peak-Seite bis zur ersten Zeichnung holt, dann alles ohne Bilder
 // und die Bilder. Wächst der erste Blick mit Absicht (neue Karten, Motor), hier anheben; sonst gehört das Neue in einen Teil (TEILE in
 // tools/peak-schlank.py). Die Hülle des Hubs hat ihre eigene Grenze: was dort dazukommt, bremst jede App; besser erst nach der App laden.
-// Stand 23.12.2026: Seite 330, lineup 537 / 631 / 594, meta 623 / 694 / 150, Hülle 129 (auf main am selben Abend schon 163)
-const GRENZE = { seite: 345, huelle: 220, lineup: [560, 655, 620], meta: [645, 720, 180] };
+// Stand 24.12.2026: Seite 344, lineup 564 / 658 / 552, meta 652 / 761 / 159, Hülle 185 (dazu seit dem 23.: Match auf Global und Japan, „Bald in
+// Global“, Block-Anführer, „Im Spiel getestet?“ mit der Testliste)
+const GRENZE = { seite: 360, huelle: 220, lineup: [590, 685, 620], meta: [680, 790, 180] };
 const HUELLE = /^\/(index\.html$|hub\/|chat\/|guide\/|search\/|discord\/|api\/|favicon|manifest|img\/app\/)/;
 const ANSICHT = { lineup: '#court .bslot', meta: '#view .pk-list .pk-row' };
 const NIE = {
@@ -79,8 +80,9 @@ const kb = (n) => Math.round(n / 1024);
   const einmal = (l = holte) => [...new Map(l.map((x) => [x[0], x])).values()];   // jede Datei einmal, wie mit Browser-Cache
 
   const neuSeit = (da, was = /./) => einmal().map(([u]) => u).filter((u) => !da.has(u) && was.test(u)).join(', ');
-  // alle Teams der Meta-Seite aufklappen: was sie dabei noch holt, fehlt ohne Netz
-  const metaGanz = async (p, f, was) => {
+  // alle Teams der Meta-Seite aufklappen: was sie dabei noch holt, fehlt ohne Netz. Erlaubt ist nur der Stand von „Im Spiel getestet?“
+  // (hub/teamtested.js): er kommt vom Dienst, ohne Netz sagt die Zeile das
+  const metaGanz = async (p, f, was = /^(?!\/client\/tests\/list\.json|\/api\/client\/tests|\/wiki\/lib\/(herkunft-checks|subs)\.js)/) => {
     const da = new Set(holte.map(([u]) => u)); await p.evaluate(() => { location.hash = 'peak/meta'; }); await f.locator(ANSICHT.meta).first().waitFor({ timeout: 15000 });
     for (const s of ['atk', 'def']) { await f.locator(`[data-pkside="${s}"]`).click(); await f.evaluate(() => { for (const b of document.querySelectorAll('.pk-cf[aria-expanded="false"]')) if (b.getClientRects().length) b.click(); }); for (const z of await f.locator('.pk-row:visible').all()) { await z.scrollIntoViewIfNeeded(); await warte(80); } }
     await warte(1000); const fehlt = neuSeit(da, was); pruef(!fehlt, 'danach geht die Meta-Seite ohne Netz, mit jedem aufgeklappten Team', fehlt);
@@ -115,7 +117,7 @@ const kb = (n) => Math.round(n / 1024);
   // früher wurde zuerst immer die Meta-Seite gezeichnet: ohne Netz ging sie auch, wenn man nur eine andere Unterseite geöffnet hatte (ohne die Karten)
   await teil('#peak/rules, erster Besuch', async () => {
     const p = await auf('/#peak/rules'), f = await p.bereit('#view .panel'); for (let n = -1; n !== holte.length;) { n = holte.length; await warte(2500); }
-    await metaGanz(p, f, /^(?!.*\/half\/)/); pruef(!p.fehler.length, 'keine Skriptfehler', p.fehler.join(' | '));
+    await metaGanz(p, f, /^(?!.*\/half\/|\/client\/tests\/list\.json|\/api\/client\/tests|\/wiki\/lib\/(herkunft-checks|subs)\.js)/); pruef(!p.fehler.length, 'keine Skriptfehler', p.fehler.join(' | '));
   });
 
   await teil('Von einer anderen Hub-Seite aus', async () => {
@@ -147,9 +149,19 @@ const kb = (n) => Math.round(n / 1024);
     bremse = null; p = await auf('/#peak/lineup', { sparen: true }); f = await p.bereit(ANSICHT.lineup); let neu = 0; bremse = (u) => (/\/peak\/data\/buff\./.test(u) ? -2 : 0);
     await f.locator('#sbPlay').click(); await f.locator(LADEN + ':has-text("newer version") button').waitFor({ timeout: 10000 }); bremse = null; p.on('framenavigated', (x) => { if (x === f) neu++; }); await f.locator(NOCHMAL).click(); await warte(1500); pruef(neu === 1, 'eine Datei gibt es nicht mehr: sie sagt es und lädt die neue Fassung der Seite', neu + 'mal neu geladen'); await p.zu();
 
+    // direkt nach dem Hochladen antwortet Cloudflare rund eine Minute lang mal aus dem alten, mal aus dem neuen Stand (gemessen am 24.12.2026)
+    p = await auf('/#peak/lineup', { sparen: true }); f = await p.bereit(ANSICHT.lineup); let k = 0; bremse = (u) => (/\/peak\/data\/buff\./.test(u) && k++ < 2 ? -2 : 0);
+    await f.evaluate(() => { window.__neu = false; new MutationObserver(() => { if (/newer version/.test(document.body.textContent)) window.__neu = true; }).observe(document.body, { childList: true, subtree: true }); });
+    await f.locator('#sbPlay').click(); await f.locator('#play').waitFor({ state: 'attached', timeout: 12000 }).catch(() => {}); pruef(await f.locator('#play').count() === 1 && !await f.evaluate(() => window.__neu), 'eine Datei fehlt nur kurz (Hochladen läuft noch): die Seite fragt von selbst nach', k + ' Anfragen'); await p.zu();
+    k = 0; bremse = (u) => (/\/peak\/data\/raw\./.test(u) && k++ < 1 ? -2 : 0); p = await auf('/#peak/lineup', { sparen: true }); f = await p.bereit(ANSICHT.lineup, 15000); pruef(k === 2 && await f.locator(LADEN).count() === 0, 'fehlen die Spieldaten nur kurz, lädt sie sich einmal selbst neu und zeigt die Aufstellung', k + ' Anfragen'); await p.zu();
+
     const z = tor(); p = await auf('/#peak/lineup', { sparen: true }); f = await p.bereit(ANSICHT.lineup); bremse = (u) => (/\/peak-play\.js$/.test(u) ? z : 0);
     await f.locator('#sbPlay').click(); await f.locator(LADEN).waitFor({ timeout: 2000 }); await f.locator('.gw-back').click({ position: { x: 5, y: 5 } }); const steht = await f.locator(LADEN).count(); z.auf(); await f.locator('#play').waitFor({ state: 'attached', timeout: 20000 }).catch(() => {});
-    pruef(steht === 1 && await f.locator('#play').count() === 1, 'ungeduldig daneben getippt: das Match kommt trotzdem', steht + ' ' + await f.locator('#play').count()); pruef(!p.fehler.length, 'keine Skriptfehler', p.fehler.join(' | '));
+    pruef(steht === 1 && await f.locator('#play').count() === 1, 'ungeduldig daneben getippt: das Match kommt trotzdem', steht + ' ' + await f.locator('#play').count()); pruef(!p.fehler.length, 'keine Skriptfehler', p.fehler.join(' | ')); await p.zu();
+
+    const y = tor(); p = await auf('/#peak/lineup', { sparen: true }); f = await p.bereit(ANSICHT.lineup); bremse = (u) => (/\/peak-play\.js$/.test(u) ? y : 0);
+    await f.locator('#sbPlay').click(); await f.locator(LADEN).waitFor({ timeout: 2000 }); await p.goBack({ waitUntil: 'commit' }).catch(() => {}); await warte(400); const weg = await f.locator(LADEN).count(), wo = p.url(); y.auf(); await warte(2500);
+    pruef(weg === 0 && /#peak\/lineup$/.test(wo) && await f.locator('#play').count() === 0, '„Zurück“ beim Laden schließt nur das Fenster, das Match geht danach nicht von selbst auf', `${weg} ${wo} ${await f.locator('#play').count()}`);
   });
   await teil('Spielbares Match', async () => {
     let p = await auf('/#peak/lineup', { sparen: true }), f = await p.bereit(ANSICHT.lineup), t = tor(); bremse = (u) => (/\/peak-play\.js$/.test(u) ? t : 0);
