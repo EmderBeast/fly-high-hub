@@ -31,10 +31,14 @@ import { cookies } from "../../../chat-api/cookie.js";
 import { discordBase } from "../../../chat-api/bot.js";
 import { take, anon } from "../../../chat-api/limit.js";
 import { cleanName } from "../../../chat-api/people.js";
+import { readJson, badBody } from "../../../chat-api/body.js";
+import { once, addColumns } from "../../../chat-api/once.js";
+import { isFull } from "../../../chat-api/quota.js";
 const COOKIE = "hfh_s", STATE_COOKIE = "hfh_os";
 const SESSION_DAYS = 180;
 const MAX_KEY = 160, MAX_VALUE = 1_000_000, MAX_TOTAL = 10_000_000, MAX_ITEMS = 200, MAX_BACKUPS = 10, MAX_KEPT = 20_000_000, MAX_AUTO = 5, MAX_AUTO_KEPT = 5_000_000, ROWS_PER_STMT = 32;
 const MAX_ROW = 1_900_000;   // D1 nimmt höchstens 2 MB je Zeile
+const BODY = [MAX_TOTAL + 200_000, 3 * MAX_TOTAL];   // so viele Zeichen und Bytes hat eine Sendung höchstens
 
 const SCHEMA = [
   `CREATE TABLE IF NOT EXISTS users (id TEXT PRIMARY KEY, name TEXT, avatar TEXT, created INTEGER, seen INTEGER, rev INTEGER NOT NULL DEFAULT 0)`,
@@ -45,17 +49,12 @@ const SCHEMA = [
   `CREATE TABLE IF NOT EXISTS backups (id INTEGER PRIMARY KEY AUTOINCREMENT, uid TEXT NOT NULL, t INTEGER, label TEXT, size INTEGER, data TEXT)`,
   `CREATE INDEX IF NOT EXISTS backups_uid ON backups(uid)`
 ];
-// Spalten, die nach dem ersten Anlegen dazukamen (users.sync: siehe „Abgleich“)
-const LATER = [`ALTER TABLE users ADD COLUMN sync TEXT`];
-let schemaOk = null;
-function ensureSchema(db) {
-  const all = async () => {
-    await db.batch(SCHEMA.map(s => db.prepare(s)));
-    for (const s of LATER) await db.prepare(s).run().catch(e => { if (!/duplicate column/i.test(String(e && e.message))) throw e; });   // gibt es schon
-  };
-  if (!schemaOk) schemaOk = all().catch(e => { schemaOk = null; throw e; });
-  return schemaOk;
-}
+const ensureSchema = once(async db => {
+  await db.batch(SCHEMA.map(s => db.prepare(s)));
+  await addColumns(db, { users: { sync: "TEXT" } });   // kam später dazu, siehe „Abgleich“
+});
+// Am Tageslimit der Datenbank geht es ohne das, was nur nebenbei geschrieben wird
+const unlessFull = e => { if (!isFull(e)) throw e; };
 
 const json = (data, status = 200, headers = {}) => new Response(JSON.stringify(data), {
   status, headers: Object.assign({ "content-type": "application/json; charset=utf-8", "cache-control": "no-store" }, headers)
@@ -93,7 +92,7 @@ async function currentUser(req, env) {
     await env.ACCOUNTS_DB.batch([
       env.ACCOUNTS_DB.prepare(`UPDATE sessions SET expires = ? WHERE th = ?`).bind(now + SESSION_DAYS * 864e5, th),
       env.ACCOUNTS_DB.prepare(`UPDATE users SET seen = ? WHERE id = ?`).bind(now, row.id)
-    ]);
+    ]).catch(unlessFull);
   }
   row.th = th;
   return row;
@@ -104,13 +103,6 @@ const publicUser = u => ({ id: u.id, name: u.name, avatar: u.avatar, created: u.
 function sameOrigin(req, url) {
   const o = req.headers.get("origin");
   return o === url.origin;
-}
-async function readJson(req, max) {
-  const len = +(req.headers.get("content-length") || 0);
-  if (len > max) throw new Error("too_big");
-  const t = await req.text();
-  if (t.length > max) throw new Error("too_big");
-  return JSON.parse(t || "{}");
 }
 
 // ---------- Login mit Discord ----------
@@ -164,9 +156,14 @@ async function callback(req, env, url) {
   h.append("set-cookie", setCookie(STATE_COOKIE, "", 0, isSecure(url)));
   return new Response(null, { status: 302, headers: h });
 }
-async function logout(req, env, url, user) {
-  if (user) await env.ACCOUNTS_DB.prepare(`DELETE FROM sessions WHERE th = ?`).bind(user.th).run();
-  return json({ ok: true }, 200, { "set-cookie": setCookie(COOKIE, "", 0, isSecure(url)) });
+// Am Tageslimit gibt wenigstens dieser Browser seine Anmeldung ab: An einem fremden Rechner soll niemand bis zum nächsten Tag angemeldet bleiben müssen.
+// Er behält nur "-" und die Prüfsumme. Damit kommt niemand hinein, aber beim nächsten Besuch (me) endet die Sitzung auch in der Datenbank.
+// Eine echte Anmeldung kann auch mit "-" beginnen, ist aber kürzer
+const leftover = req => (/^-([0-9a-f]{64})$/.exec(cookies(req)[COOKIE]) || [])[1];
+async function logout(req, env, url) {
+  const tok = cookies(req)[COOKIE], th = leftover(req) || (tok && await sha256(tok)); let done = true;
+  if (th) await env.ACCOUNTS_DB.prepare(`DELETE FROM sessions WHERE th = ?`).bind(th).run().catch(e => { unlessFull(e); done = false; });
+  return json({ ok: true }, 200, { "set-cookie": done ? setCookie(COOKIE, "", 0, isSecure(url)) : setCookie(COOKIE, "-" + th, SESSION_DAYS * 86400, isSecure(url)) });
 }
 
 // ---------- Abgleich ----------
@@ -187,7 +184,7 @@ async function logout(req, env, url, user) {
 //   o {Schlüssel: [Stände]}  diese Stände des Eintrags hat ein Gerät ohne since überschrieben, bevor es sie geholt hatte (old). Wer einen davon hat,
 //     arbeitet ihn wieder ein und nennt ihn in done
 const DEV = /^[a-z0-9]{6,16}$/i, MANY = 20, INSIST = 10e3;
-const parse = s => { try { return JSON.parse(s) || {}; } catch (e) { return {}; } };
+const parse = s => { try { return JSON.parse(s) || {}; } catch (e) { return {}; } }, pick = (o, k) => o && Object.hasOwn(o, k) ? o[k] : null;   // k kommt vom Gerät, und „constructor“ hat jedes Objekt
 const list = x => JSON.stringify((Array.isArray(x) ? x : []).filter(k => typeof k === "string" && k && k.length <= MAX_KEY).slice(0, MAX_ITEMS));
 // Von Geräten, die lange nicht da waren, reicht es, die letzten zu kennen: null nimmt json_patch() heraus
 const older = o => Object.fromEntries(Object.keys(o || {}).slice(0, -MANY).map(k => [k, null]));
@@ -196,7 +193,7 @@ const NEWER = `SELECT k, v, rev, t FROM items WHERE uid = ?1 AND (rev > ?2 OR k 
 const STATE = `SELECT rev, sync FROM users WHERE id = ?`;
 const answer = (since, now, dev, state, items, more) => {
   const s = parse(state.sync);
-  const [got = 0, at = 0] = (s.d || {})[dev] || [];
+  const [got = 0, at = 0] = pick(s.d, dev) || [];
   return Object.assign({ rev: state.rev, since, now, items }, dev && { got, at }, dev && s.o && Object.keys(s.o).length && { old: s.o }, more);
 };
 
@@ -218,8 +215,8 @@ async function pull(env, user, url) {
 }
 
 async function push(req, env, user) {
-  let body; try { body = await readJson(req, MAX_TOTAL + 200_000); } catch (e) { return err(e.message === "too_big" ? "too_big" : "bad_json", e.message === "too_big" ? 413 : 400); }
-  const items = body && Array.isArray(body.items) ? body.items : null;
+  let body; try { body = await readJson(req, ...BODY); } catch (e) { return badBody(e); }
+  const items = Array.isArray(body.items) ? body.items : null;
   if (!items || items.length > MAX_ITEMS) return err("bad_items");
   for (const it of items) {
     if (!it || typeof it.k !== "string" || !it.k || it.k.length > MAX_KEY) return err("bad_key");
@@ -240,7 +237,7 @@ async function push(req, env, user) {
   if (fresh) {
     const done = body.done && typeof body.done === "object" ? parse(list(Object.keys(body.done))) : [], o = {};   // das hat das Gerät wieder eingearbeitet
     const tied = Array.isArray(body.with) ? parse(list(body.with)) : [];   // gehört zu einem der Einträge: Gibt es davon Neueres, passt die Sendung nicht
-    for (const k of done) { const rest = (note.o && note.o[k] || []).filter(r => r !== body.done[k]); o[k] = rest.length ? rest : null; }
+    for (const k of done) { const rest = (pick(note.o, k) || []).filter(r => r !== body.done[k]); o[k] = rest.length ? rest : null; }
     const patch = { m: mark, d: older(note.d), o }, me = user.th.slice(0, 12); if (note.s && note.s[me]) patch.s = { [me]: null };
     stmts.push(db.prepare(`UPDATE users SET rev = rev + 1, seen = ?1, sync = json_set(json_patch(COALESCE(sync, '{}'), ?2), ?5, json_array(CAST(?6 AS INTEGER), rev + 1))
       WHERE id = ?3 AND rev >= ?4 AND COALESCE(json_extract(sync, ?5 || '[0]'), 0) < ?6
@@ -301,8 +298,8 @@ async function listBackups(env, user) {
   return json({ backups: bs.results || [] });
 }
 async function addBackup(req, env, user) {
-  let body; try { body = await readJson(req, MAX_TOTAL + 100_000); } catch (e) { return err("too_big", 413); }
-  const data = body && body.data;
+  let body; try { body = await readJson(req, ...BODY); } catch (e) { return badBody(e); }
+  const data = body.data;
   if (!data || typeof data !== "object" || Array.isArray(data)) return err("bad_data");
   const no = elsewhere(user, body.uid); if (no) return no;
   for (const k in data) if (typeof data[k] !== "string" || k.length > MAX_KEY) return err("bad_data");
@@ -352,8 +349,8 @@ async function wipeElsewhere(db, uid) {
   for (const [q, n] of WIPE) await db.prepare(q).bind(...Array(n).fill(uid)).run().catch(() => null);
 }
 async function deleteAccount(req, env, url, user) {
-  let body; try { body = await readJson(req, 1000); } catch (e) { return err("bad_json"); }
-  if (!body || body.confirm !== "DELETE") return err("confirm");
+  let body; try { body = await readJson(req, 1000); } catch (e) { return badBody(e); }
+  if (body.confirm !== "DELETE") return err("confirm");
   const no = elsewhere(user, body.uid); if (no) return no;
   const db = env.ACCOUNTS_DB;
   // Meldungen zum Profil hängen an der laufenden Nummer des Kontos: vor dem Löschen der Zeile
@@ -380,9 +377,10 @@ async function route(ctx) {
   if (path === "login" && m === "GET") return login(req, env, url);
   if (path === "callback" && m === "GET") return callback(req, env, url);
   if (m !== "GET" && m !== "HEAD" && !sameOrigin(req, url)) return err("origin", 403);
+  if (path === "logout" && m === "POST") return logout(req, env, url);
+  if (path === "me" && m === "GET" && leftover(req)) { const { headers } = await logout(req, env, url); return json({ on: true, user: null }, 200, { "set-cookie": headers.get("set-cookie") }); }
   const user = await currentUser(req, env);
   if (path === "me" && m === "GET") return json({ on: true, user: user ? Object.assign(publicUser(user), { rev: user.rev }) : null });
-  if (path === "logout" && m === "POST") return logout(req, env, url, user);
   if (!user) return err("login", 401);
   const no = elsewhere(user, url.searchParams.get("uid")); if (no) return no;
   if (path === "sync" && m === "GET") return pull(env, user, url);
@@ -396,7 +394,9 @@ async function route(ctx) {
 }
 // Klappt irgendwo etwas nicht, ist auch das eine Antwort: Die Seite sieht 500 und versucht es später noch einmal. Beim Anmelden steht ein Mensch
 // davor, der soll kein JSON sehen: Er kommt zurück in den Hub. Für die Statusseite ist auch das ein Fehler (data.failed, siehe _middleware.js).
-export const onRequest = ctx => route(ctx).catch(() => {
+// Am Tageslimit der Datenbank ist es keiner, und das Fenster sagt, ab wann es wieder geht.
+export const onRequest = ctx => route(ctx).catch(e => {
   const url = new URL(ctx.request.url); if (!["login", "callback"].includes(pathOf(url))) return err("server", 500);
+  if (isFull(e)) return toHub(url, "limit");
   if (ctx.data) ctx.data.failed = true; return toHub(url, "db");
 });

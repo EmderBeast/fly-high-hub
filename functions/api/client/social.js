@@ -5,7 +5,7 @@
 // Mit Token (Header  Authorization: Bearer <Client-Token>):
 //   GET  /api/client/social                     → {me:{code,name,avatar}, friends:[…], incoming:[…], outgoing:[…], invites:[…], duels:[…]}
 //   POST /api/client/social {op:"presence", state, mode, server, detail, badge}   eigener Status (der Client schickt ihn
-//                                                 bei jeder Änderung und sonst etwa jede Minute; online = in den letzten 150 s).
+//                                                 bei jeder Änderung und sonst etwa jede Minute; online = in den letzten 200 s).
 //                                                 Mit demselben Konto auf zwei PCs zählt der, auf dem gerade ein Match läuft
 //   POST /api/client/social {op:"add", code}    Anfrage an einen Freundescode; hat der andere schon angefragt → befreundet
 //   POST /api/client/social {op:"accept"|"decline"|"remove", code}

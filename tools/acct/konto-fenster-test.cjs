@@ -1,10 +1,11 @@
 // Das Konto-Fenster im echten Browser (24.12.2026): Die Frage „Welcher Stand soll gelten?“ bleibt stehen, bis sie beantwortet ist, und wenn der Dienst
-// nicht antwortet, sagt das Fenster das, statt den Knopf zu verstecken. Eine große Sicherung kommt mit einem Klick zurück, und hat sich in einem anderen
+// nicht antwortet, sagt das Fenster das, statt den Knopf zu verstecken. Am Tageslimit der Datenbank nennt es die Uhrzeit, ab der es wieder geht. Eine große Sicherung kommt mit einem Klick zurück, und hat sich in einem anderen
 // Tab jemand anders angemeldet, trifft kein Knopf das falsche Konto.
 // Aufruf: flock /tmp/browser.lock node tools/acct/konto-fenster-test.cjs [Hub-Ordner] [Ordner für Screenshots]
 const fs = require("fs"), path = require("path"), { chromium } = require("playwright"), { serve, UID, UID2 } = require("./server.cjs");
 const HUB = path.resolve(process.argv[2] || path.join(__dirname, "../..")), SHOTS = process.argv[3] || "", NOTE = "hfh:notiz";
 const sleep = ms => new Promise(r => setTimeout(r, ms));
+const EMPTY = `DELETE FROM items; DELETE FROM backups; UPDATE users SET rev = 0, sync = NULL`;   // ein Konto wie am ersten Tag
 let bad = 0; const ok = (c, msg, more) => { console.log((c ? "ok   " : "FAIL ") + msg + (c || more === undefined ? "" : "\n       " + JSON.stringify(more))); if (!c) bad++; };
 
 (async () => {
@@ -13,7 +14,7 @@ let bad = 0; const ok = (c, msg, more) => { console.log((c ? "ok   " : "FAIL ") 
   const until = async (f, ms = 6000) => { for (const end = Date.now() + ms; Date.now() < end; await sleep(50)) if (await f()) return true; return false; };
   // Eine Seite in einem eigenen Browser. user: angemeldet, data: das liegt schon im Speicher
   async function open({ user = false, data = {}, lang = "de", hash = "#wiki/events", size = [1280, 800] } = {}) {
-    const c = await browser.newContext({ viewport: { width: size[0], height: size[1] }, locale: "de-DE", serviceWorkers: "block", deviceScaleFactor: SHOTS ? 2 : 1 }); c.setDefaultTimeout(8000);
+    const c = await browser.newContext({ viewport: { width: size[0], height: size[1] }, locale: "de-DE", timezoneId: "Europe/Berlin", serviceWorkers: "block", deviceScaleFactor: SHOTS ? 2 : 1 }); c.setDefaultTimeout(8000);
     const login = async uid => { const tok = ("g" + ++nr).padEnd(40, "x"); await S.session(tok, uid); await c.addCookies([{ name: "hfh_s", value: tok, url: S.origin }]); }; if (user) await login(UID);
     await c.route(u => u.origin !== S.origin, r => r.abort());
     await c.addInitScript(d => { try { if (!localStorage.getItem("hfh:lang")) for (const k in d) localStorage.setItem(k, d[k]); } catch (e) {} }, { "hfh:lang": lang, ...data });
@@ -63,8 +64,27 @@ let bad = 0; const ok = (c, msg, more) => { console.log((c ? "ok   " : "FAIL ") 
     ok(await d.says(/Abmelden hat nicht geklappt, du bist noch angemeldet/) && /Angemeldet als Test/.test(await d.text()), "Abmelden kommt nicht an: Das Fenster sagt es, man bleibt angemeldet", (await d.text()).slice(0, 200)); await d.shot("abmelden");
     S.down = false; await out(); ok(await d.says(/Melde dich an/) && await d.p.evaluate(async () => (await (await fetch("/api/acct/me")).json()).user === null), "der nächste Versuch klappt", (await d.text()).slice(0, 80)); await d.c.close(); }
 
+  // ---------- Das Tageslimit der Datenbank ist erreicht: bis Mitternacht UTC, in Berlin ist das 1 oder 2 Uhr ----------
+  { S.raw.exec(EMPTY); const LIMIT = /hat der Hub sein Tageslimit erreicht\. Ab 0?[12]:00 Uhr geht es wieder\./, KEEP = /Was du hier änderst, bleibt in diesem Browser/, d = await open({ user: true }), panel = async () => { await d.p.evaluate(() => { HFHAccount.close(); HFHAccount.open(); }); return d.text(); };
+    await until(async () => /"t":[1-9]/.test(await d.p.evaluate(() => localStorage.getItem("hfh:acct") || ""))); S.full = "read"; await d.p.reload(); await d.p.waitForFunction(() => window.HFHAccount && HFHAccount.on === false);
+    await panel(); const closed = await d.says(LIMIT), t = await d.text(); ok(closed && KEEP.test(t) && !CUT.test(t) && LIMIT.test(await d.p.evaluate(() => HFHAccount.card())), "Gerät mit Konto am Tageslimit: Das Fenster und die Übersicht „Ich“ sagen, ab wann es wieder geht", t.slice(0, 300)); await d.shot("limit");
+    S.full = ""; await d.p.click('#acct [data-a="retry"]').catch(() => {}); ok(await d.says(/Angemeldet als Test/) && !LIMIT.test(await d.text()), "ein neuer Tag: ein Klick, und man ist angemeldet", (await d.text()).slice(0, 120));
+    // Nur das Schreiben ist zu: Man bleibt angemeldet und kann alles ansehen. Dass nichts mehr hochgeht, muss man trotzdem erfahren
+    S.full = "write"; await d.p.evaluate(() => localStorage.setItem("hfh:pins", '[{"id":"spät"}]')); await d.p.evaluate(() => HFHAccount.sync()); await panel();
+    ok(await d.says(LIMIT) && KEEP.test(await d.text()) && /Angemeldet als Test/.test(await d.text()) && await d.says(/Noch keine Sicherungen/), "etwas ändern, wenn nichts mehr gespeichert wird: Das Fenster sagt, dass es noch hier liegt und ab wann es hochgeht", (await d.text()).slice(0, 400)); await d.shot("limit-angemeldet");
+    await d.p.click('#acct [data-a="sync"]'); ok(await until(async () => LIMIT.test(await d.p.$eval("#acct .st", e => e.textContent).catch(() => "")), 3000) && !/fehlgeschlagen/.test(await d.text()), "„Jetzt abgleichen“ nennt denselben Grund", (await d.text()).slice(0, 300));
+    S.full = ""; await d.p.evaluate(() => HFHAccount.sync()); ok(/spät/.test(account("hfh:pins") || "") && !LIMIT.test(await d.text()), "danach ist die Änderung im Konto und der Hinweis weg", [account("hfh:pins"), (await d.text()).slice(0, 200)]);
+    // Die Liste der Sicherungen kommt nicht: Dann darf da nicht stehen, dass es keine gibt
+    await d.p.route("**/api/acct/backups?**", r => r.fulfill({ status: 500, contentType: "application/json", body: '{"error":"server"}' })); await panel();
+    ok(await d.says(/Sicherungen lassen sich gerade nicht laden/) && !/Noch keine Sicherungen/.test(await d.text()), "Sicherungen nicht erreichbar: Das Fenster sagt es und behauptet nicht, es gäbe keine", (await d.text()).slice(0, 500)); await d.p.unroute("**/api/acct/backups?**");
+    S.full = "read"; await panel(); await d.p.click('#acct [data-a="logout"]'); ok(await d.says(/Melde dich an/) && !(await d.c.cookies()).some(c => c.name === "hfh_s" && !/^-[0-9a-f]{64}$/.test(c.value)), "abmelden geht auch am Tageslimit", (await d.text()).slice(0, 120)); S.full = ""; await d.c.close();
+    // Beim ersten Anmelden auf einem Gerät
+    const e = await open({ data: { [NOTE]: '"neu"' } }); await e.login(UID); S.full = "read"; await e.p.reload(); await e.p.waitForFunction(() => window.HFHAccount); S.full = "write"; await e.p.evaluate(() => dispatchEvent(new Event("online")));
+    ok(await until(async () => LIMIT.test(await e.p.$eval("#acctToast.on", x => x.textContent).catch(() => ""))), "erste Anmeldung auf einem Gerät: Der Hinweis unten nennt den Grund", await e.p.$eval("#acctToast", x => x.textContent).catch(() => "")); S.full = ""; await e.c.close();
+    for (const [lang, re] of [["de", LIMIT], ["en", /The Hub has reached its daily limit\. It works again from 0?[12]:00/]]) { const g = await open({ lang, hash: "#account?login=limit" }); ok(await g.says(re) && !!await g.p.$("#acct .dbtn"), `Anmelden am Tageslimit (${lang}): Das Fenster nennt die Uhrzeit`, (await g.text()).slice(0, 200)); await g.c.close(); } }
+
   // ---------- Sicherungen und zwei Konten im selben Browser ----------
-  { S.raw.exec(`DELETE FROM items; DELETE FROM backups; UPDATE users SET rev = 0, sync = NULL`); const synced = d => until(async () => /"t":[1-9]/.test(await d.p.evaluate(() => localStorage.getItem("hfh:acct") || "")));
+  { S.raw.exec(EMPTY); const synced = d => until(async () => /"t":[1-9]/.test(await d.p.evaluate(() => localStorage.getItem("hfh:acct") || "")));
     const big = Object.fromEntries([1, 2, 3].map(i => ["hfh:gross" + i, JSON.stringify(String(i).repeat(900000))])), d = await open({ user: true, data: { ...big, [NOTE]: '"früher"' } }); await synced(d);
     const id = await d.p.evaluate(async data => (await (await fetch("/api/acct/backups", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ label: "Groß", data }) })).json()).id, { ...big, [NOTE]: '"früher"' }), rows = S.raw.prepare(`SELECT COUNT(*) AS n FROM backups`).get().n;
     await d.p.evaluate(k => { for (const i of [1, 2, 3]) localStorage.removeItem("hfh:gross" + i); localStorage.setItem(k, '"jetzt"'); }, NOTE); await d.p.evaluate(() => HFHAccount.sync()); await d.p.click("#acctBtn"); await d.says(/Groß/); const list = await d.p.$$eval("#acct .bk li", L => L.map(e => e.textContent)); await d.shot("sicherungen");

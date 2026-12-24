@@ -5,10 +5,12 @@
 // Anfrage, die sie gestartet hat: bricht die ab, wird ihr Versprechen nie fertig, und jede andere Anfrage derselben Instanz, die darauf
 // wartet, hinge mit (developers.cloudflare.com/workers/observability/errors/). Kommen beim Start mehrere zugleich, bereitet darum jede
 // selbst vor. Das vertragen die Anweisungen (IF NOT EXISTS), und nach einem Fehler versucht es einfach der nächste Aufruf.
+// Am Tageslimit fürs Schreiben (quota.js) lässt sich nichts anlegen. Die Tabellen gibt es aber längst, und Lesen geht noch: darum weiter.
 // Test: tools/client/once-test.mjs
+import { isFull } from "./quota.js";
 export function once(work) {
   let done = false;
-  return async (...args) => { if (!done) { await work(...args); done = true; } };
+  return async (...args) => { if (!done) try { await work(...args); done = true; } catch (e) { if (!isFull(e)) throw e; } };
 }
 /** Tabellen und Indexe eines Dienstes, alle in einer Abfrage. */
 export const tables = list => once(db => db.batch(list.map(s => db.prepare(s))));

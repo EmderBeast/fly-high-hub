@@ -25,6 +25,7 @@ function answer(change = {}, rest = {}) {
 }
 const PAST = [{ part: 'bot', state: 'down', code: 'silent', from: NOW - 2 * D - 40 * M, to: NOW - 2 * D - 3 * M }, { part: 'db', state: 'down', code: 'no_answer', from: NOW - 5 * D, to: NOW - 5 * D + 4 * M },
   { part: 'sim', state: 'warn', code: 'differs', from: NOW - 6 * D, to: NOW - 6 * D + 14.4 * H }];
+const FRESH = Date.UTC(2026, 11, 24);   // ab dann hat die Datenbank ein neues Tageslimit: 1 Uhr in Berlin
 const GONE = NOW - 37 * M, NONE = { state: 'unknown', code: 'none', since: null, at: NOW }, NODB = { state: 'unknown', code: 'no_db', since: null, at: NOW };
 const A = {
   gut: answer(),
@@ -33,9 +34,12 @@ const A = {
   neu: answer({ bot: NONE, srv_gl: NONE, srv_jp: NONE, sim: { v: { core: V, cc: V, peak: V, bot: null } } }, { log: [], first: NOW - 2 * M }),
   hinweis: answer({ db: { state: 'warn', code: 'full', pct: 83, since: NOW - 5 * H }, sim: { state: 'warn', code: 'differs', since: NOW - 26 * H, v: { core: V, cc: V, peak: '4.63.293', bot: '4.63.320' } } }, { log: [{ part: 'db', state: 'warn', code: 'full', from: NOW - 5 * H, to: null }] }),
   beides: answer({ bot: { state: 'down', code: 'silent', at: GONE, since: GONE }, chat: { state: 'warn', code: 'off', since: NOW - H } }),
-  datenbank: answer({ db: { state: 'down', code: 'no_answer', since: null, ms: null, pct: null }, chat: { state: 'down', code: 'db', since: null }, bot: NODB, srv_gl: NODB, srv_jp: NODB, err: { ...NODB, n: null } }, { log: null, first: null })
+  datenbank: answer({ db: { state: 'down', code: 'no_answer', since: null, ms: null, pct: null }, chat: { state: 'down', code: 'db', since: null }, bot: NODB, srv_gl: NODB, srv_jp: NODB, err: { ...NODB, n: null } }, { log: null, first: null }),
+  limit: answer({ db: { state: 'down', code: 'limit', since: null, ms: null, pct: null, until: FRESH }, chat: { state: 'down', code: 'db', since: null }, bot: NODB, srv_gl: NODB, srv_jp: NODB, err: { ...NODB, n: null } }, { log: null, first: null }),
+  nah: answer({ db: { state: 'warn', code: 'near', since: NOW - 40 * M, until: FRESH } })
 };
 const MORE = { names: { srv_gl: 'Server Global', srv_jp: 'Server Japan' }, bot: { v: '2026.12.23-2', sim: V, start: NOW - 5 * H, at: NOW - 3 * M, jobs: { 'match guess': NOW - 12 * M, wissen: NOW - 3 * H, videos: NOW - 26 * H, bestenliste: 0 }, servers: { gl: true, jp: true } }, db: { size: 151e6, max: 440e6 },
+  use: { max: { r: 5e6, w: 1e5 }, today: { r: 1234567, w: 8120, pct: 24 }, before: { r: 4100000, w: 52000, pct: 82 }, top: [{ tab: 'st_scans', r: 912345, w: 310 }, { tab: 'client_people', r: 200100, w: 7100 }], until: FRESH },
   err: [{ grp: 'client/tests', n: 1, at: NOW - 2 * H }, { grp: 'chat', n: 1, at: NOW - 9 * H }], ver: Object.fromEntries(['core', 'cc', 'peak', 'bot'].map(k => [k, { v: V, at: NOW - 30 * H }])) };
 
 // Für lange Zeiträume eine leere Seite mit nur dem Hinweis: im ganzen Hub laufen sonst Hunderte Zeitgeber mit
@@ -99,7 +103,7 @@ function texts() {
   const same = langs.slice(1).flatMap(l => flat(T[l]).filter(([k, v]) => k.startsWith('x.') && v === Object.fromEntries(de)[k]).map(([k]) => l + ':' + k)); ok(!same.length, 'kein deutscher Satz in einer anderen Sprache', same);
   // die Codes stehen im Dienst als ["Zustand", "Code"]
   const src = fs.readFileSync(path.join(ROOT, 'chat-api/status.js'), 'utf8').split('function judge')[1].split('\nexport ')[0];
-  const codes = [...new Set([...src.matchAll(/"(?:ok|warn|down|unknown)", "(\w+)"/g)].map(m => m[1]).concat('no_answer', 'readonly', 'closed', 'closed_old'))], have = new Set(Object.keys(T.de.x).map(k => k.split('/').pop()));
+  const codes = [...new Set([...src.matchAll(/"(?:ok|warn|down|unknown)", "(\w+)"/g)].map(m => m[1]).concat('no_answer', 'readonly', 'limit', 'limit_w', 'closed', 'closed_old'))], have = new Set(Object.keys(T.de.x).map(k => k.split('/').pop()));
   const none = codes.filter(c => !have.has(c)); ok(codes.length >= 16 && !none.length, `alle ${codes.length} Codes des Dienstes haben einen Satz`, none);
   return T;
 }
@@ -140,6 +144,13 @@ async function pages(b, base) {
   ok(open_.h === 'Soweit bekannt, läuft alles' && open_.parts[3].say === 'Hat sich noch nicht gemeldet.' && !open_.parts[3].when && open_.nolog === 'Bisher kein Ausfall. Der Hub schreibt seit dem 23. Dezember 2026 mit.', 'noch nie gemeldet: unklar statt Ausfall', [open_.h, open_.parts[3], open_.nolog]);
   api.is = A.datenbank; await p.click('#again'); await settled(p); s = await look(p);
   ok(s.h === 'Die Datenbank und der Web-Chat antworten gerade nicht' && s.parts[1].when === 'geprüft 16:42' && s.parts[3].say === 'Unklar, solange die Datenbank nicht antwortet.' && !s.parts[3].when && s.nolog === 'Der Verlauf lässt sich gerade nicht laden.', 'Datenbank weg', [s.h, s.parts[1], s.parts[3], s.nolog]);
+  api.is = A.limit; await p.click('#again'); await settled(p); s = await look(p);
+  ok(s.h === 'Die Datenbank und der Web-Chat antworten gerade nicht' && s.sub.startsWith('Das Tageslimit der Datenbank ist erreicht. Anmelden, Speichern und Community gehen ab 1:00 Uhr wieder. Wiki und Rechner gehen schon jetzt. Noch unklar: ') && !/Alles andere/.test(s.sub) && s.parts[1].say.startsWith('Das Tageslimit der Datenbank ist erreicht.'), 'Tageslimit erreicht: oben steht, ab wann es wieder geht', [s.h, s.sub]);
+  api.is = answer({ db: { state: 'down', code: 'limit_w', since: null, until: FRESH } }); await p.click('#again'); await settled(p); s = await look(p); ok(s.h === 'Die Datenbank antwortet gerade nicht' && s.sub === 'Das Tageslimit fürs Speichern ist erreicht. Speichern geht ab 1:00 Uhr wieder, Lesen schon jetzt.', 'nur das Speichern ist am Limit', [s.h, s.sub]);
+  api.is = A.nah; await p.click('#again'); await settled(p); s = await look(p); ok(s.h === 'Alles läuft, mit einem Hinweis' && s.sub === 'Datenbank: Läuft, ist aber nah am Tageslimit. Wird es erreicht, gehen Anmelden, Speichern und Community bis 1:00 Uhr nicht.' && !/7\d ?%/.test(s.all), 'nah am Tageslimit: Hinweis mit Uhrzeit, ohne Zahl', [s.h, s.sub]);
+  for (const [l, until, want] of [['en', FRESH, /work again from 1:00\sAM\. Wiki/], ['es', FRESH, /vuelven a partir de la 1:00\. El wiki/], ['es', FRESH - 4 * H, /vuelven a partir de las 21:00\. El wiki/], ['fr', FRESH, /remarcheront à partir de 1:00\. Le wiki/], ['pt', FRESH, /voltam a partir das 1:00\. O wiki/]]) {
+    const q = await open(b, base, { api: { is: answer({ db: { ...A.limit.parts[1], until } }) }, lang: l }); await settled(q); const x = await look(q); ok(want.test(x.sub), `ebenso auf ${l}, Uhrzeit wie dort üblich`, x.sub); await q.context().close();
+  }
   api.is = answer({ hub: { state: 'down', code: 'page' }, chat: { state: 'down', code: 'no_key' }, bot: { state: 'down', code: 'silent' }, sim: { state: 'down', code: 'no_answer' } }); await p.click('#again'); await settled(p); s = await look(p);
   ok(s.h === '4 Teile antworten gerade nicht', 'viele Ausfälle: Anzahl statt langer Liste', s.h);
 
@@ -167,6 +178,9 @@ async function pages(b, base) {
   ok(!(await p.evaluate(() => window.__boese || document.querySelector('#more img'))) && s.more.includes(evil), 'Text vom Dienst bleibt Text');
   api.is = { ...A.gut, more: MORE }; await p.click('#again'); await settled(p); s = await look(p);
   ok(/Stand 2026\.12\.23-2/.test(s.more) && /match guessvor 1[23] Minuten/.test(s.more) && /bestenlistenoch nie/.test(s.more) && /client\/tests1, zuletzt 14/.test(s.more) && /151 MB von 440 MB/.test(s.more), 'Einzelheiten für die Verwaltung: Stand, Läufe, Fehler, Größe', s.more);
+  ok(/Tageslimit24 % verbrauchtHeute 1,2 Mio\. gelesen, 8\.120 geschrieben\. Gestern 4,1 Mio\. gelesen, 52\.000 geschrieben \(82 %\)\. Erlaubt sind 5 Mio\. gelesen, 100\.000 geschrieben\. Ab 70 % kommt ein Hinweis und ein Alarm, um 1:00 Uhr beginnt es neu\.Heute je Tabellegelesengeschriebenst_scans912\.345310client_people/.test(s.more), 'und was die Datenbank heute verbraucht hat', s.more);
+  api.is = { ...A.gut, more: { ...MORE, use: { ...MORE.use, max: null, top: [] } } }; await p.click('#again'); await settled(p); s = await look(p); ok(/TageslimitKein LimitHeute 1,2 Mio\. gelesen, 8\.120 geschrieben\. Gestern 4,1 Mio\. gelesen, 52\.000 geschrieben\.(?! Erlaubt)/.test(s.more), 'im bezahlten Tarif ohne Limit', s.more);
+  api.is = { ...A.gut, more: { ...MORE, use: null } }; await p.click('#again'); await settled(p); s = await look(p); ok(s.more && !/Tageslimit/.test(s.more), 'hat die Datenbank dazu nichts gesagt, fehlt die Karte', s.more);
   ok(s.parts.length === 8 && s.parts[4].name === 'Server Global' && s.parts[5].name === 'Server Japan' && s.parts[5].word === 'Läuft' && s.parts[5].say && s.parts[5].when === 'letztes Zeichen vor 3 Minuten', 'nur Emder sieht seine Server, mit Namen vom Dienst', s.parts.slice(4, 6));
   api.is = { ...A.weg, more: MORE }; await p.click('#again'); await settled(p); s = await look(p);
   ok(s.h === 'Der Discord-Bot und Server Japan antworten gerade nicht' && s.sub === 'Noch unklar: Server Global. Alles andere läuft.' && s.parts[4].word === 'Unklar' && s.parts[5].word === 'Ausfall', 'Bot und Server Japan weg: bei Emder stehen beide im Satz', [s.h, s.sub]);
@@ -181,8 +195,8 @@ async function pages(b, base) {
 
 /** Alle Sprachen, Breiten und Codes: nichts bleibt leer, nichts ragt hinaus */
 async function wide(b, base, T) {
-  const every = Object.keys(T.de.x).flatMap(k => { const [a, c] = k.split('/'), id = a === 'srv' ? 'srv_gl' : a, code = c || 'no_db'; if (/^(0|1|ok0)$/.test(code) || !c) return []; const state = Object.entries({ ok: ['ok', 'bot_soon'], warn: ['full', 'slow', 'off', 'differs', 'many'], unknown: ['none', 'no_bot'] }).find(([, l]) => l.includes(code)); return [[id, { state: state ? state[0] : 'down', code }]]; });
-  const rows = []; while (every.length) { const o = {}; for (let i = 0; i < every.length;) { const [id, x] = every[i]; if (o[id]) i++; else { o[id] = { ...x, since: NOW - 26 * H, ...(x.code === 'differs' ? { v: { core: V, cc: V, peak: '4.63.293', bot: '4.63.320' } } : {}), ...(x.code === 'many' ? { n: 1234, min: true } : {}) }; every.splice(i, 1); } } rows.push(o); }
+  const every = Object.keys(T.de.x).flatMap(k => { const [a, c] = k.split('/'), id = a === 'srv' ? 'srv_gl' : a, code = c || 'no_db'; if (/^(0|1|ok0)$/.test(code) || !c) return []; const state = Object.entries({ ok: ['ok', 'bot_soon'], warn: ['full', 'near', 'slow', 'off', 'differs', 'many'], unknown: ['none', 'no_bot'] }).find(([, l]) => l.includes(code)); return [[id, { state: state ? state[0] : 'down', code }]]; });
+  const rows = []; while (every.length) { const o = {}; for (let i = 0; i < every.length;) { const [id, x] = every[i]; if (o[id]) i++; else { o[id] = { ...x, since: NOW - 26 * H, ...(x.code === 'differs' ? { v: { core: V, cc: V, peak: '4.63.293', bot: '4.63.320' } } : {}), ...(x.code === 'many' ? { n: 1234, min: true } : {}), ...(/^(near|limit)/.test(x.code) ? { until: FRESH } : {}) }; every.splice(i, 1); } } rows.push(o); }
   const api = { is: A.gut }, out = [], holes = []; let shown = 0;
   for (const l of Object.keys(T)) {
     const p = await open(b, base, { api, lang: l, w: 390, h: 844 }); await settled(p);
@@ -249,6 +263,7 @@ async function hint(b, base) {
   const next = async (is, ms) => { api.is = is; const n = api.n; await p.clock.fastForward(ms); for (let i = 0; i < 80 && api.n === n; i++) await p.waitForTimeout(25); await p.waitForTimeout(150); const x = await seen(p); return x && x.t; }, shut = () => p.click('#stHint button');
   const full = answer({ db: { state: 'warn', code: 'full', pct: 83, since: NOW - D } });
   let t = await next(full, 6 * M); ok(t === 'Hinweis: Datenbank', 'Datenbank fast voll: Hinweis', t); await shut(); t = await next(full, 9 * H); ok(!t, 'weggeklickt: seit wann, ist bekannt, darum bleibt er auch nach neun Stunden weg', t);
+  t = await next(A.nah, 6 * M); ok(t === 'Hinweis: Datenbank', 'dann nah am Tageslimit: das ist ein neuer Hinweis', t); await shut();
   t = await next(A.datenbank, 6 * M); ok(t === 'Ausfall: Datenbank, Web-Chat', 'Hinweis weggeklickt, dann fällt sie aus: das steht wieder da', t); await shut();
   t = await next(A.datenbank, 5 * H); ok(!t, 'weggeklickt: fünf Stunden später noch Ruhe', t); t = await next(A.datenbank, 2 * H); ok(t === 'Ausfall: Datenbank, Web-Chat', 'nach sieben Stunden meldet es sich wieder', t);
   await next('kaputt', 6 * M); t = await next('kaputt', 2 * M); ok(t === 'Der Status-Dienst antwortet nicht.', 'Status-Dienst weg', t); await shut();

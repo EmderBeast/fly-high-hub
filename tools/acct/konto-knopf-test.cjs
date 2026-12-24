@@ -90,7 +90,7 @@ const until = async (f, ms = 6000) => { for (const end = Date.now() + ms; Date.n
       ok(await until(async () => await f.btn() === "Zweit") && f.asked === 1, "fragt er selbst noch, wer angemeldet ist, fragt er nicht ein zweites Mal", [await f.btn(), f.asked]); await f.c.close();
       for (const [who, want, text] of [[UID2, 1, "speichert ein anderer Tab desselben Kontos, wird er trotzdem gesichert"], [UID, 0, "gehört das Gerät jetzt einem anderen Konto, verfällt er"]]) {
         const h = await visit({ user: UID2, app: true, no: /hub/, data: { "hfh:acct": JSON.stringify({ uid: UID2, rev: 0, h: {}, t: 5 }), ["hfh:acct:android:" + UID2]: "on" } }); await h.failed(); await h.p.evaluate(c => HFHAccount.android.offer(c), CAP);
-        await h.other(meta, who); await sleep(300); h.no = null; await h.p.evaluate(() => dispatchEvent(new Event("online"))); await until(async () => await h.btn() === "Zweit"); if (want) await until(() => h.sent.length); else await sleep(500);
+        await h.other(meta, who); await sleep(300); h.no = null; await until(async () => { await h.p.evaluate(() => dispatchEvent(new Event("online"))); return await h.btn() === "Zweit"; }); if (want) await until(() => h.sent.length); else await sleep(500);
         ok(h.sent.length === want, "ein Spielkonto aus der App wartet noch: " + text, [h.sent.length, await h.btn()]); await h.c.close();
       }
     },

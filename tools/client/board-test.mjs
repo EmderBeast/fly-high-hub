@@ -162,12 +162,12 @@ forget(); const l1 = await ask(), before = count.n, l2 = await ask({ "if-none-ma
   for (const x of all) { for (const k of ["peak", "mg"]) i1.run(k, x.g, "d" + A, x.value, x.at); i2.run(x.g, "d" + A, x.name); i3.run(x.g, "d" + A, x.value, x.at); } raw.exec("COMMIT");
   const cmp = (a, b) => a < b ? -1 : a > b ? 1 : 0, rank = [...all].sort((a, b) => b.value - a.value || a.at - b.at || cmp(a.g, b.g)); rank.forEach((x, i) => { x.rank = i + 1; });
   const want = { rank, low: [...rank].sort((a, b) => a.value - b.value || a.rank - b.rank), name: [...rank].sort((a, b) => cmp(a.name.toLowerCase(), b.name.toLowerCase()) || a.rank - b.rank) };
-  const seen = []; env.ACCOUNTS_DB = { prepare: sql => { const s = db.prepare(sql), bind = s.bind.bind(s); s.bind = (...a) => { seen.push([sql, a]); return bind(...a); }; return s; }, batch: l => db.batch(l) };
+  const seen = []; count.on = (sql, a) => { seen.push([sql, a]); };
   const whole = () => seen.splice(0).filter(([sql, a]) => /ROW_NUMBER/.test(sql) || (/OFFSET/.test(sql) && a.some(x => typeof x === "number" && x >= 1000))).length;
   const page = async q => read(await board({ env, request: new Request("https://x/api/client/board" + q) })), line = l => l.map(x => `${x.rank}:${x.name}:${x.value}`).join();
   for (const [q, title] of [["?kind=peak&region=jp", "Gesamt"], ["?kind=cc&region=jp&week=2026-11-30", "Woche"]]) { forget(); whole(); const bad = [];
     for (const sort of ["rank", "low", "name"]) for (const at of [0, 100, 150, 900, 950, 999, 1000, 1050, 1999, 2300, 2349, 2350, 2400, 19999, 20000, 1e9, ...Array.from({ length: 20 }, (_, i) => 1001 + i)]) {
       const r = await page(`${q}&sort=${sort}&offset=${at}`), w = want[sort].slice(at, at + 100); if (r.s !== 200 || line(r.j.rows) !== line(w) || r.j.hasMore !== at + 100 < N) bad.push(`${sort} ab ${at}: ${r.s}, ${(r.j.rows || []).length} statt ${w.length}, mehr: ${r.j.hasMore}`); }
     const n = whole(); ok(!bad.length, `${title}: jede Stelle der langen Liste stimmt${bad.length ? "  → " + bad.slice(0, 4).join(" | ") : ""}`); ok(n <= 3, `${title}: 108 Abrufe an 36 Stellen lesen die ganze Liste je Sortierung einmal (${n})`); }
-  env.ACCOUNTS_DB = db; }
+  count.on = null; }
 console.log(fails ? fails + " FEHLER" : "alles ok"); process.exit(fails ? 1 : 0);

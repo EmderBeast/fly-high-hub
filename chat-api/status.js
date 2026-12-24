@@ -8,11 +8,13 @@
 // Gespeichert wird nichts über Personen: Zustände, Versionen, Uhrzeiten und Fehlerzahlen je Dienst.
 import { dbSize, dbMax } from "./room.js";
 import { anon, take } from "./limit.js";
+import { LIMIT, SCHEMA as USE, isFull, midnight, percent, today } from "./quota.js";
 
 const MIN = 60e3, HOUR = 36e5, DAY = 864e5;
 export const SILENT = 12 * MIN;           // der Bot meldet sich alle 5 Minuten, erst nach 12 ohne Zeichen gilt er als weg
 const BOT_LAG = DAY;                      // so lange darf der Bot nach einem neuen Simulator die alte Version haben (eigener Schritt)
 const FULL = 80, SLOW = 2000;             // Prozent belegt, Millisekunden für die einfachste Abfrage
+const NEAR = 70;                          // Prozent vom Tageslimit der Datenbank (quota.js). Ist es erreicht, geht bis 0 Uhr UTC nichts mehr
 // Geduld in ms: Lesen, Versionen, Speichern, noch einmal Lesen. Zusammen weniger als die 15 Sekunden, die Seite und Alarm warten
 const WAIT = 4500, WAIT_VER = 2500, WAIT_SAVE = 3000, WAIT_AGAIN = 2000;
 const ERR_WARN = 20, ERR_MAX = 200;       // Fehler in 24 Stunden bis zum Hinweis; mehr zählt der Hub je Stunde und Dienst nicht
@@ -30,7 +32,8 @@ export const SCHEMA = [
   // Eintragens: einen Ausfall der Datenbank kann erst jemand eintragen, wenn sie wieder geht
   `CREATE TABLE IF NOT EXISTS status_log (id INTEGER PRIMARY KEY, part TEXT NOT NULL, state TEXT NOT NULL, code TEXT NOT NULL, at INTEGER NOT NULL)`,
   `CREATE INDEX IF NOT EXISTS status_log_part ON status_log(part, at, id)`,
-  `CREATE TABLE IF NOT EXISTS status_err (hour INTEGER NOT NULL, grp TEXT NOT NULL, n INTEGER NOT NULL, PRIMARY KEY (hour, grp)) WITHOUT ROWID`
+  `CREATE TABLE IF NOT EXISTS status_err (hour INTEGER NOT NULL, grp TEXT NOT NULL, n INTEGER NOT NULL, PRIMARY KEY (hour, grp)) WITHOUT ROWID`,
+  ...USE
 ];
 /** Die Vorschau eines Branches (<Name>.<Projekt>.pages.dev) kann dieselbe Datenbank haben. Sie zeigt ihren Zustand und den Verlauf, schreibt
  *  aber nichts hinein und zählt keine Fehler: sonst stünde auf der echten Seite, was nur ein unfertiger Stand hat. */
@@ -40,7 +43,7 @@ export const isPreview = url => /^[^.]+\.[^.]+\.pages\.dev$/.test(new URL(url).h
 let ready = 0;
 async function ensure(db) {
   const now = Date.now(), day = Math.floor(now / DAY); if (ready === day) return;
-  await db.batch([...SCHEMA.map(s => db.prepare(s)), db.prepare(`DELETE FROM status_err WHERE hour < ?`).bind(Math.floor(now / HOUR) - 48)]);
+  await db.batch([...SCHEMA.map(s => db.prepare(s)), db.prepare(`DELETE FROM status_err WHERE hour < ?`).bind(Math.floor(now / HOUR) - 48), db.prepare(`DELETE FROM status_use WHERE day < ?`).bind(today(now) - 14)]);
   ready = day;
 }
 /** Wartet höchstens ms, danach ein Fehler: eine Datenbank kann auch hängen, ohne etwas zu melden. */
@@ -55,11 +58,13 @@ async function steady(f, until = Date.now() + WAIT) {
 }
 
 // ---------- Verlauf ----------
-/** Ein Eintrag, aber nur, wenn weder der davor noch der danach schon denselben Zustand hat. Prüfen und Schreiben sind eine Anweisung: so gibt es
+/** Was als Wechsel zählt: der Zustand. Nur zur Datenbank gibt es zwei verschiedene Hinweise (fast voll, nah am Tageslimit), dort auch der Grund. */
+const kind = (part, state, code) => part === "db" && state === "warn" ? code : state, KIND = `CASE WHEN part = 'db' AND state = 'warn' THEN code ELSE state END`;
+/** Ein Eintrag, aber nur, wenn der davor und der danach etwas anderes sagen. Prüfen und Schreiben sind eine Anweisung: so gibt es
  *  auch bei gleichzeitigen Aufrufen genau einen Eintrag je Wechsel, egal in welcher Reihenfolge sie schreiben. */
 const change = (db, part, state, code, at) => db.prepare(`INSERT INTO status_log (part, state, code, at) SELECT ?1, ?2, ?3, ?4
-  WHERE ?2 IS NOT (SELECT state FROM status_log WHERE part = ?1 AND at <= ?4 ORDER BY at DESC, id DESC LIMIT 1)
-    AND ?2 IS NOT (SELECT state FROM status_log WHERE part = ?1 AND at > ?4 ORDER BY at, id LIMIT 1)`).bind(part, state, code, at);
+  WHERE ?5 IS NOT (SELECT ${KIND} FROM status_log WHERE part = ?1 AND at <= ?4 ORDER BY at DESC, id DESC LIMIT 1)
+    AND ?5 IS NOT (SELECT ${KIND} FROM status_log WHERE part = ?1 AND at > ?4 ORDER BY at, id LIMIT 1)`).bind(part, state, code, at, kind(part, state, code));
 // je Teil begrenzt: ein Server, der ständig an- und ausgeht, verdrängt die Ausfälle der anderen nicht
 const trim = (db, part) => db.prepare(`DELETE FROM status_log WHERE part = ?1 AND at <= (SELECT at FROM status_log WHERE part = ?1 ORDER BY at DESC, id DESC LIMIT 1 OFFSET ?2)`).bind(part, KEEP);
 /** changes = [Teil, Zustand, Code, Zeit], dazu weitere Anweisungen, alles in einem Zug. Gibt die Antworten der weiteren zurück. */
@@ -192,31 +197,42 @@ async function versions(env, base, tags, notes, now) {
 // ---------- Zustand aller Teile ----------
 /** Was die Datenbank weiß. broken = Code, wenn etwas mit ihr nicht stimmt; blind = sie hat gar nichts gesagt. */
 async function read(env, now) {
-  const db = env.ACCOUNTS_DB, d = { broken: "no_answer", blind: true, ms: null, size: 0, notes: {}, errs: [] }, until = Date.now() + WAIT;
+  const db = env.ACCOUNTS_DB, d = { broken: "no_answer", blind: true, ms: null, size: 0, notes: {}, errs: [], use: [] }, until = Date.now() + WAIT;
   try {
     const t = Date.now(); d.size = await steady(() => dbSize(db), until); d.ms = Date.now() - t;
     const rows = () => db.batch([
       db.prepare(`SELECT k, v, tag, at FROM status_note`),
-      db.prepare(`SELECT grp, SUM(n) AS n, MAX(n) AS top, MAX(hour) AS hour FROM status_err WHERE hour > ? GROUP BY grp ORDER BY n DESC`).bind(Math.floor(now / HOUR) - 24)
+      db.prepare(`SELECT grp, SUM(n) AS n, MAX(n) AS top, MAX(hour) AS hour FROM status_err WHERE hour > ? GROUP BY grp ORDER BY n DESC`).bind(Math.floor(now / HOUR) - 24),
+      db.prepare(`SELECT day, tab, r, w FROM status_use WHERE day >= ?`).bind(today(now) - 1)
     ]);
     // Tabellen legt das Lesen nur an, wenn sie fehlen: hängt das Schreiben, soll es trotzdem gehen
-    const [notes, errs] = await steady(() => rows().catch(e => { if (!/no such table/i.test(e && e.message)) throw e; return ensure(db).then(rows); }), until);
-    d.notes = Object.fromEntries(notes.results.map(x => [x.k, x])); d.errs = errs.results;
+    const [notes, errs, use] = await steady(() => rows().catch(e => { if (!/no such table/i.test(e && e.message)) throw e; return ensure(db).then(rows); }), until);
+    d.notes = Object.fromEntries(notes.results.map(x => [x.k, x])); d.errs = errs.results; d.use = use.results;
     d.blind = false; d.broken = "";
-  } catch (e) { console.log("[status] Lesen: " + (e && e.message)); }
+  } catch (e) { console.log("[status] Lesen: " + (e && e.message)); if (isFull(e)) d.broken = "limit"; }
   return d;
 }
 function lastBeat(note) { try { return { jobs: {}, servers: {}, ...JSON.parse(note.v), at: note.at }; } catch (e) { return null; } }   // null = noch nie
 
 const worst = parts => ["down", "warn", "unknown", "ok"].find(s => parts.some(p => p.state === s));   // der schlechteste Zustand von allen
 
+/** Ein Tageslimit gibt es nur im Gratis-Tarif, und der hört bei 500 MB auf (room.js). */
+const daily = (env, d) => dbMax(env, d.size) <= 500e6, onDay = (d, day) => d.use.filter(x => x.day === day);
+/** Was die Dienste heute und gestern verbraucht haben, und welche Tabellen heute am meisten. Die genauen Zahlen bekommt nur Emder. */
+function usage(env, d, now) {
+  if (d.blind) return null;
+  const cur = onDay(d, today(now)), was = onDay(d, today(now) - 1), all = rows => ({ r: rows.reduce((a, x) => a + x.r, 0), w: rows.reduce((a, x) => a + x.w, 0), pct: percent(rows) }), share = x => Math.max(x.r / LIMIT.r, x.w / LIMIT.w);
+  return { max: daily(env, d) ? LIMIT : null, today: all(cur), before: all(was), top: cur.sort((a, b) => share(b) - share(a)).slice(0, 6).map(({ tab, r, w }) => ({ tab, r, w })), until: midnight(now) };
+}
+
 /** Aus dem, was bekannt ist, den Zustand jedes Teils machen. Fragt und speichert nichts. */
 function judge(env, now, d, pagesOk, sim) {
   const out = [], add = (id, [state, code], more) => out.push({ id, state, code, at: now, since: null, ...more }), OK = ["ok", "ok"];
   add("hub", pagesOk ? OK : ["down", "page"]);
 
-  const pct = d.size ? Math.floor(d.size / dbMax(env, d.size) * 100) : null;
-  add("db", d.broken ? ["down", d.broken] : pct >= FULL ? ["warn", "full"] : d.ms >= SLOW ? ["warn", "slow"] : OK, { ms: d.ms, pct });
+  const pct = d.size ? Math.floor(d.size / dbMax(env, d.size) * 100) : null, near = daily(env, d) && percent(onDay(d, today(now))) >= NEAR;
+  const base = d.broken ? ["down", d.broken] : near ? ["warn", "near"] : pct >= FULL ? ["warn", "full"] : d.ms >= SLOW ? ["warn", "slow"] : OK;
+  add("db", base, { ms: d.ms, pct, ...(near || /^limit/.test(d.broken) ? { until: midnight(now) } : {}) });
 
   // Ob die KI wirklich antwortet, fragt hier niemand (jede Frage kostet Geld). Ihre Fehler stehen im Zähler ganz unten
   add("chat", env.CHAT_OFF === "1" ? ["warn", "off"] : !env.ANTHROPIC_API_KEY || !env.ACCOUNTS_DB ? ["down", "no_key"] : d.broken ? ["down", "db"] : OK);
@@ -275,22 +291,22 @@ export async function check(env, base, now = Date.now()) {
       seen = await steady(() => record(db, changes, [...reads(), ...(own ? [PING(db, now)] : []), ...(own && v.core && v.bot && lag !== (d.notes.lag || { v: "" }).v ? [LAG(db, lag, now)] : []), ...news.map(k => VERSION(db, k, sim[k], pages.tags[k], now))]), Date.now() + WAIT_SAVE);
     } catch (e) {
       console.log("[status] Speichern: " + (e && e.message));
-      d.broken = e && e.message === "timeout" ? "no_answer" : "readonly"; parts = judge(env, now, d, pages.ok, sim);
+      d.broken = isFull(e) ? "limit_w" : e && e.message === "timeout" ? "no_answer" : "readonly"; parts = judge(env, now, d, pages.ok, sim);
     }
   }
   if (d.broken && !d.blind) seen = await steady(() => db.batch(reads()), Date.now() + WAIT_AGAIN).catch(() => []);
 
-  const [last, outages, first] = seen.map(r => r.results), was = Object.fromEntries((last || []).map(r => [r.part, r]));
+  const [last, outages, first] = seen.map(r => r.results), was = Object.fromEntries((last || []).map(r => [r.part, r])), same = p => was[p.id] && kind(p.id, was[p.id].state, was[p.id].code) === kind(p.id, p.state, p.code);
   // Seit wann die Datenbank weg ist, weiß hier niemand. Schweigt der Bot, begann es mit seinem letzten Zeichen, und sein Ausfall läuft noch
   const mute = parts.find(p => p.id === "bot" && p.state === "down"), log = (outages || []).map(o => ({ part: o.part, state: o.state, code: o.code, from: o.at, to: o.till }));
   if (mute) log.unshift({ part: "bot", state: mute.state, code: mute.code, from: mute.at, to: null });
-  for (const p of parts) p.since = p === mute ? p.at : was[p.id] && was[p.id].state === p.state ? was[p.id].at : null;
+  for (const p of parts) p.since = p === mute ? p.at : same(p) ? was[p.id].at : null;
   return {
     at: now, state: worst(parts), parts,
     log: outages ? log : null,   // null = Verlauf gerade nicht lesbar
     first: first && first.length ? first[0].at : null,
     more: {
-      names: NAMES, bot: lastBeat(d.notes.bot), db: { size: d.size, max: dbMax(env, d.size) }, err: d.errs.map(e => ({ grp: e.grp, n: e.n, at: e.hour * HOUR })),
+      names: NAMES, bot: lastBeat(d.notes.bot), db: { size: d.size, max: dbMax(env, d.size) }, use: usage(env, d, now), err: d.errs.map(e => ({ grp: e.grp, n: e.n, at: e.hour * HOUR })),
       ver: Object.fromEntries(Object.entries(d.notes).filter(([k]) => k.startsWith("ver:")).map(([k, x]) => [k.slice(4), { v: x.v, at: x.at }]))
     }
   };
