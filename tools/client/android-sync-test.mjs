@@ -255,6 +255,14 @@ assert.equal(accounts.list.length,3,"no duplicate profile after login");
   assert.equal(count(), 1, "the next one is a new question");
   hub.action("android-on"); await tick();
   assert.deepEqual([posts.length, posts.at(-1).account], [sent + 1, "c"]);
+  // answered: the window that is closed afterwards (or the three seconds) must not touch what is being sent
+  later(31); user = {id:"g"}; hub = await page(); await login(hub); sent = posts.length;
+  hub.action("android-on"); close(); await tick(); later();
+  assert.deepEqual([posts.length, session.getItem("hfh:acct:android:pending")], [sent + 1, null], "answered and closed at once: sent once");
+  user = null; hub = await page(); await login(hub); later(); count(); user = {id:"g"}; hub = await page(); assert.equal(count(), 1);
+  sent = posts.length; const next = login(hub); close(); later(); await next;
+  assert.deepEqual([posts.length, session.getItem("hfh:acct:android:pending")], [sent + 1, null], "the next login in the game while the question is open: sent once");
+  hub.action("android-off"); user = {id:"c"}; hub = await page(); hub.action("android-on"); await tick(); count(); sent = posts.length - 1;
   user = null; hub = await page(); count(); later(8);
   assert.equal(await login(hub), 1, "it has run out once more: said again");
   user = {id:"d"}; hub = await page();

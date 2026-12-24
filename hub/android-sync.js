@@ -87,7 +87,7 @@
       if (!off && window.HFHAccount?.on === false) return render();   // the Hub does not answer: nobody can sign in now
       if (Math.abs(Date.now() - last) < (off ? 7 : 30) * 864e5) return render();
       unwatch(); open();
-      const who = id(), panel = document.getElementById("acct"), closed = new MutationObserver(look);
+      const which = item, who = id(), panel = document.getElementById("acct"), closed = new MutationObserver(look);
       let timer = 0;
       unwatch = () => { clearTimeout(timer); closed.disconnect(); document.removeEventListener("visibilitychange", look); };
       function look() {
@@ -97,7 +97,7 @@
       }
       function seen() {
         unwatch();
-        if (!item || id() !== who) return;   // answered, or the Hub account is gone
+        if (item !== which || id() !== who) return;   // answered (and on its way to the Hub), or the Hub account is gone
         if (enabled()) remember({...item, asked:Date.now()}); else write(k, String(Date.now()));
       }
       closed.observe(panel, {attributes:true, attributeFilter:["class"]});
