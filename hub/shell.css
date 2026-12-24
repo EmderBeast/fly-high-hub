@@ -3,7 +3,7 @@
 :root { color-scheme: dark; --accent:#63d4e2; --acc:var(--accent); --hot:var(--h-main); --hov:#112a37;
   /* gemeinsame Werte aus hub/tokens.json (theme.css), auch für die helle Hülle */
   --bg:var(--h-bg); --bar:var(--h-bar); --bar2:var(--h-card-hi); --line:var(--h-line); --fg:var(--h-text); --dim:var(--h-dim); --faint:var(--h-faint); --on:var(--h-on); --card:var(--h-card);
-  --f-ui:"Libre Franklin","Franklin Gothic Medium",-apple-system,"Segoe UI",Roboto,Arial,sans-serif; --side:224px; --head:48px; --barh:0px; --top:calc(var(--head) + var(--barh)); --bot:0px; --accent-soft:rgba(99,212,226,.16); }
+  --f-ui:"Libre Franklin","Franklin Gothic Medium",-apple-system,"Segoe UI",Roboto,Arial,sans-serif; --side:224px; --head:48px; --barh:0px; --top:calc(var(--head) + var(--barh)); --bot:0px; --ragt:0px; --accent-soft:rgba(99,212,226,.16); }
 body { --top:calc(var(--head) + var(--barh)); }
 /* Einheitlicher Look (13.12.2026): gleiche Farben, Schrift und Überschriften wie Wiki, CC-Simulator und Peak (Fly-High-Türkis auf Nachtblau) */
 html[data-hub-theme="light"] { color-scheme: light; --hov:#edf4f7; }
@@ -247,7 +247,7 @@ html[data-hub-theme="plain"] #area, html[data-hub-theme="light"] #area { backgro
 #bottom { display:none; }
 #shade { display:none; }
 @media (max-width:899px) {
-  :root { --side:0px; --bot:58px; --head:50px; }
+  :root { --side:0px; --bot:58px; --ragt:22px; --head:50px; }   /* --ragt: so weit steht der runde Knopf der Leiste über, Hinweise unten bleiben darüber */
   body.m-top #topopts { display:none; }
   body.m-top { --barh:0px; } body.m-top #bar { display:none; } body.m-top #side .opts { display:flex; }
   #top .prefbtn, #prefs .pmenu { display:none; }
@@ -364,7 +364,7 @@ html[data-hub-theme="light"] #area .card:hover { box-shadow:0 10px 24px rgba(11,
 
 /* „Ich“: Konto oben, Einstellungen unten */
 #area button.card, #area label.card { font:inherit; color:inherit; text-align:left; cursor:pointer; }
-#area .ichk { margin:14px 0 0; } #area .ichk .cico { overflow:hidden; border-radius:50%; } #area .ichk img { width:100%; height:100%; object-fit:cover; }
+#area .ichk { margin:14px 0 0; } #area .cards.ichk .card .cd { -webkit-line-clamp:2; } #area .ichk .cico { overflow:hidden; border-radius:50%; } #area .ichk img { width:100%; height:100%; object-fit:cover; }
 #area label.card { padding-right:12px; } #area label.card .langSel { grid-column:2; justify-self:start; min-height:var(--h-c-s); padding:2px 8px; border:1px solid var(--line); border-radius:8px; background:var(--bg); color:var(--on); font:inherit; font-size:14px; }
 
 /* Leerer Zustand: sagt, was passiert ist, und bietet den nächsten Schritt */
@@ -386,7 +386,7 @@ html[data-hub-theme="light"] #area .card:hover { box-shadow:0 10px 24px rgba(11,
 #crumbs .cpy { flex:none; display:inline-grid; place-items:center; width:28px; height:28px; margin-left:2px; border:0; border-radius:7px; background:transparent; color:var(--dim); cursor:pointer; }
 #crumbs .cpy:hover { background:var(--bar2); color:var(--on); }
 #crumbs .cpy svg { width:16px; height:16px; fill:none; stroke:currentColor; stroke-width:2; stroke-linecap:round; }
-#toast { position:fixed; left:50%; bottom:calc(var(--bot) + 18px); z-index:90; transform:translate(-50%, 16px); opacity:0; pointer-events:none;
+#toast { position:fixed; left:50%; bottom:calc(var(--bot) + var(--ragt) + 18px); width:max-content; max-width:calc(100vw - 24px); z-index:90; transform:translate(-50%, 16px); opacity:0; pointer-events:none;
   padding:9px 16px; border-radius:999px; background:var(--bar2); border:1px solid color-mix(in srgb, var(--accent) 45%, var(--line)); color:var(--on); font-weight:600;
   box-shadow:0 10px 30px rgba(0,0,0,.45); transition:opacity .15s ease-in, transform .15s ease-in; }
 #toast.on { opacity:1; transform:translate(-50%, 0); transition:opacity .2s ease-out, transform .25s cubic-bezier(.2,.8,.2,1); }
@@ -450,7 +450,7 @@ body.has-how #crumbs .tvid { display:none; }   /* dann steht „So geht's“ im 
 #top .combtn { background:#f5c542; color:#1a1300; font-weight:800; margin-left:8px; padding:5px 10px; text-decoration:none; }
 #top .combtn[hidden] { display:none; }
 #top .combtn:hover { background:#ffd65e; color:#1a1300; }
-.comnote { position:fixed; z-index:90; left:50%; bottom:76px; transform:translateX(-50%); max-width:calc(100vw - 24px); display:flex; gap:8px; align-items:center; flex-wrap:wrap; background:#1a1300; color:#fff; border:1px solid #f5c542; border-radius:999px; padding:9px 16px; box-shadow:0 8px 30px rgba(0,0,0,.45); font-size:14px; }
+.comnote { position:fixed; z-index:90; left:50%; bottom:max(76px, calc(var(--bot) + var(--ragt) + 12px)); transform:translateX(-50%); width:max-content; max-width:calc(100vw - 24px); display:flex; gap:8px; align-items:center; flex-wrap:wrap; background:#1a1300; color:#fff; border:1px solid #f5c542; border-radius:999px; padding:9px 16px; box-shadow:0 8px 30px rgba(0,0,0,.45); font-size:14px; }
 .comnote a { color:#f5c542; font-weight:800; margin-left:4px; }
 
 /* ---------- Bereich Teams in Spalten (17.12.2026): links Club Contest, rechts Peak, darunter kleiner der Rest ---------- */
@@ -514,7 +514,7 @@ body.has-how #crumbs .tvid { display:none; }   /* dann steht „So geht's“ im 
 /* 23.12.2026: Match im CC-Simulator auf dem Handy quer: die Leisten der Hülle weichen, solange das Match läuft (cc/index.html setzt data-spielt am Rahmen).
    Vorher blieben vom 390 px hohen Bildschirm 282 px, das Feld war 149×63 px groß; jetzt 403×171 px. */
 @media (orientation: landscape) and (max-height: 500px) {
-  :root:has(main#main iframe.on[data-spielt]) { --head:0px; --bot:0px; --barh:0px; }
+  :root:has(main#main iframe.on[data-spielt]) { --head:0px; --bot:0px; --ragt:0px; --barh:0px; }
   :root:has(main#main iframe.on[data-spielt]) :is(#top, #bar, #bottom) { display:none; }
 }
 
