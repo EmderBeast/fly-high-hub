@@ -7,7 +7,7 @@
   const ls = (k, v) => { try { return v === undefined ? localStorage.getItem(k) : localStorage.setItem(k, v); } catch (e) { return null; } };
   if (!ls("status:hint")) return;
   const NAME = { hub: "Hub-Seite", db: "Datenbank", chat: "Web-Chat", bot: "Discord-Bot", sim: "Simulator-Version", err: "Fehler der Dienste" };
-  const WARN = { full: 1, differs: 1, many: 1 };   // dieselben Hinweise, die auch der Alarm auf GitHub meldet (tools/status/check.mjs)
+  const WARN = { full: 1, near: 1, differs: 1, many: 1 };   // dieselben Hinweise, die auch der Alarm auf GitHub meldet (tools/status/check.mjs)
   const FIRST = 4e3, AGAIN = 60e3, EVERY = 5 * 60e3, SHUT = 6 * 36e5;
   let box = null, last = 0, wait = 0, misses = 0;
 

@@ -93,7 +93,7 @@ const asks = async f => { log = []; await f(); return log.filter(q => !/^\s*CREA
   // Server erst später benannt: noch einmal vorlegen
   await queue(); const b = seed(20); raw.exec(`UPDATE client_simdata SET srv = '' WHERE id >= ${b}`); raw.exec(`INSERT INTO st_scans (sid, t, srv, kind, keys, err) SELECT id, 1, '', kind, '[]', '' FROM client_simdata WHERE id >= ${b}`);
   ok(await ids() === "", "Matches ohne Server liegen nicht dauernd in der Liste"); raw.exec(`UPDATE client_simdata SET srv = 'na' WHERE id >= ${b}`);
-  log = []; for (let i = 0; i < 9; i++) { shift += MIN; await queue(); } ok(!log.some(q => /srv = ''/.test(q)), "  nachgesehen wird danach nur alle zehn Minuten"); shift += MIN + 1e3;
+  log = []; for (let i = 0; i < 9; i++) { shift += MIN; await queue(); } ok(!log.some(q => /FROM st_scans x CROSS/.test(q)), "  nachgesehen wird danach nur alle zehn Minuten"); shift += MIN + 1e3;
   const l = await queue(); ok(l.length === 15 && l.every(x => x.again === 1 && x.id >= b), "benannt: sie kommen noch einmal dran");
   const c = upload(); ok((await queue()).map(x => x.id + ":" + (x.again || 0)).join().startsWith(`${c.id}:0,${b}:1,`), "  auch wenn ein neues Match davor hängen bleibt");
   await scan(c, []); await scan({ id: b }, []); ok((await queue())[0].id === b + 1, "  bis sie gezählt sind");
@@ -104,7 +104,8 @@ const asks = async f => { log = []; await f(); return log.filter(q => !/^\s*CREA
   log = []; for (const p of ["bot/tests?op=queue", "bot/tests?op=pending&limit=5"]) await call(bot, p, BOT); later(); await says(zwei); shift += 31 * MIN; await says(zwei);
   const values = q => { let max = 0; for (const m of q.replace(/'(?:[^']|'')*'/g, "").matchAll(/\?(\d*)/g)) max = m[1] ? Math.max(max, +m[1]) : max + 1; return max; };
   const plans = [...new Set(log)].filter(q => /^\s*(SELECT|WITH)/.test(q)).map(q => [q, raw.prepare("EXPLAIN QUERY PLAN " + q).all(...Array(values(q)).fill(1)).map(x => x.detail).join(" | ")]);
-  const all = plans.filter(([q, p]) => /SCAN (?!c VIRTUAL|x USING (COVERING )?INDEX st_scans_open)/.test(p) && !/FROM st_items$|FROM st_ledger WHERE pts > 0$|SELECT MAX\(id\)/.test(q));
+  // in st_tries (y) steht nur, was der Bot liegen lässt
+  const all = plans.filter(([q, p]) => /SCAN (?!c VIRTUAL|y \||x USING (COVERING )?INDEX st_scans_open)/.test(p) && !/FROM st_items$|FROM st_ledger WHERE pts > 0$|SELECT MAX\(id\)/.test(q));
   ok(plans.length > 9 && !all.length, `${plans.length} Abfragen: keine sieht Matches oder Belege ganz durch`); for (const [q, p] of all) console.log(q + "\n   " + p);
 }
 console.log(fails ? `${fails} von ${n} FEHLER` : `alle ${n} ok`); process.exit(fails ? 1 : 0);
