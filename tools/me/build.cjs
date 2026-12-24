@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Baut me/data.js für die Seiten "For you", Banner-Rechner und JP-Vorschau (15.12.2026).
+// Baut me/data.js für die Seiten "For you", Banner-Rechner und JP-Vorschau (15.12.2026) und me/karten.js für „Zwei Karten vergleichen“ (23.12.2026).
 // Quelle: cc/index.html (Tierliste v2 = eigenes Bestteam je Karte, Bestteams, Kartenliste), peak/ (Peak-Meta + Ergebnisse),
 // wiki/lib/release.js (Banner Global/JP), reso/data.js (Resonanz-Stufen). Nach jedem neuen CC-/Peak-Stand, Release-Plan oder
 // Resonanz-Lauf neu laufen lassen:   node tools/me/build.cjs
@@ -20,10 +20,14 @@ const cards = {};
 const TAG = { Power: 'p', Quick: 'q', Block: 'b', Receive: 'r' };
 for (const c of C.chars) cards[c.id] = [short(c.name), c.rarity, c.pos, c.school || '', (c.spec || []).map(t => TAG[t] || '').join('')];
 
-// ---- CC: je Karte ihr eigenes Bestteam (Tierliste v2). [id, Rang, Team %, Beitrag %, beste Specialty, Start, Ende, Libero, Hauptangreifer, {opp: Team %}]
+// ---- CC: je Karte ihr eigenes Bestteam (Tierliste v2). [id, Rang, Team %, Beitrag %, beste Specialty, Start, Ende, Libero, Hauptangreifer, {opp: Team %}, Bank]
+// Bank = wer zum Team gehört, aber weder im Start noch am Ende steht: hilft nur von draußen (Sugawara AS, Kunimi SpF) oder kommt für einen Ballwechsel
+// rein und geht wieder (Tanaka in JP). Letztere kennt nur das gemessene Bestteam mit denselben sechs Startern (C.best, mit Wechseln)
 function tierList(list) {
+  const extra = t => { const M = Object.values(C.best || {}).find(b => b.s.join() === t.s.join() && b.li === t.li), e = t.e || t.s;
+    return [...new Set((t.bench || []).concat(M ? (M.subs || []).map(x => x.in).filter(id => !t.s.includes(id) && !e.includes(id)) : []))]; };
   return (list || []).filter(x => x.team && x.team.s).map(x => [x.id, x.t, r1(x.v), r1(x.b), x.best || '', x.team.s, x.team.e || x.team.s, x.team.li || null, x.team.main || null,
-    Object.fromEntries(OPP.filter(o => x.per && x.per[o]).map(o => [o[0], r1(x.per[o][0])]))]);
+    Object.fromEntries(OPP.filter(o => x.per && x.per[o]).map(o => [o[0], r1(x.per[o][0])])), extra(x.team)]);
 }
 const T2 = C.tier2 || {};
 // jpTop: Punkte des stärksten JP-Teams geteilt durch die des stärksten Global-Teams, je Gegner (HFH.BEST_AVG). Beide Listen zählen in
@@ -113,3 +117,18 @@ const js = '// erzeugt von tools/me/build.cjs – nicht von Hand ändern\nwindow
 fs.mkdirSync(path.join(ROOT, 'me'), { recursive: true });
 fs.writeFileSync(path.join(ROOT, 'me', 'data.js'), js);
 console.log('me/data.js', (js.length / 1024).toFixed(0) + ' KB', '| CC gl', ccOut.gl.length, 'jp', ccOut.jp.length, '| Peak atk', peakOut.atk.length, 'def', peakOut.def.length, '| Banner gl', relOut.gl.length, 'jp', relOut.jp.length);
+
+// ---- „Zwei Karten vergleichen“ (#me/compare): eigene kleine Datei, die nur diese Seite nachlädt (rund 5 KB gepackt; wiki/lib/hfh-data.js hätte 117 KB)
+// c = {id: [Name, Version, Specialties, Grundwerte auf Level 80 in der Reihenfolge von st, Bond-ids, Specialties in JP (nur wenn dort mehr)]}, b = {id: [Name, Karten]}
+{
+  const H = L.wikiVar(rd('wiki/lib/hfh-data.js'), 'HFH_RAW'), jpc = (L.wikiVar(rd('wiki/lib/wiki.js'), 'HFH_JPCHG') || {}).chars || {}, st = ['Serve', 'Block', 'Set', 'Quick Attack', 'Power Attack', 'Save', 'Receive'];
+  if (H) {
+    const low = s => s.replace(/\b([A-Z][A-Z'’-]+)\b/g, w => w[0] + w.slice(1).toLowerCase()), c = {}, b = {};
+    for (const x of H.characters) { const m = /^(.*?)\s*\(([^()]+)\)\s*$/.exec(x.name); c[x.id] = [low(m ? m[1] : x.name), m ? low(m[2]) : '', x.specialty || [], st.map(k => (x.lv80 || {})[k] || 0), x.bonds || []];
+      const jp = ((jpc[x.id] || {}).spec || []).filter(q => !c[x.id][2].includes(q)); if (jp.length) c[x.id].push(c[x.id][2].concat(jp)); }
+    for (const x of H.bonds) b[x.id] = [low(x.name), x.chars || []];
+    const k = '// erzeugt von tools/me/build.cjs – nicht von Hand ändern\nwindow.HFHKARTEN = ' + JSON.stringify({ st, c, b }) + ';\n';
+    fs.writeFileSync(path.join(ROOT, 'me', 'karten.js'), k);
+    console.log('me/karten.js', (k.length / 1024).toFixed(0) + ' KB', '| Karten', Object.keys(c).length, 'Bonds', Object.keys(b).length);
+  }
+}
