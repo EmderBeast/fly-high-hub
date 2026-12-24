@@ -57,7 +57,7 @@ const never = new Promise(() => {}), STUCK = { prepare: () => ({ bind() { return
   const big = "y".repeat(70000), told = await w.beat({ x: big }, { h: { authorization: "Bearer " + KEY, "content-length": "70000" } }); ok((await w.beat({ x: big })).s === 413 && told.s === 413 && told.j.error === "too_big", "Lebenszeichen: riesige Eingabe abgelehnt, mit und ohne Längenangabe");
   ok((await w.get()).p.bot.code === "none", "abgelehnte Zeichen zählen nicht als Lebenszeichen");
   w.fail.on = /./; const e = await w.beat({}); w.fail.on = null; ok(e.s === 503 && e.j.error === "db", "Lebenszeichen: Datenbank fällt aus, der Bot erfährt es", e);
-  w.fail.on = /json_each|SELECT at FROM/; const x = await w.beat({}); w.fail.on = null; ok(x.s === 500 && x.j.error === "server", "Lebenszeichen: Fehler im Dienst, aber speichern geht: 500, das ist kein Ausfall der Datenbank", x);
+  w.fail.on = /SELECT v, at FROM/; const x = await w.beat({}); w.fail.on = null; ok(x.s === 500 && x.j.error === "server", "Lebenszeichen: Fehler im Dienst, aber speichern geht: 500, das ist kein Ausfall der Datenbank", x);
   await many(2, async i => { const t0 = Date.now(), who = ["Bearer " + KEY, "Bot " + "t".repeat(60)][i], ask = alive({ env: { ...w.env, DISCORD_CLIENT_ID: "1", ACCOUNTS_DB: STUCK }, request: new Request("https://x/api/bot/alive", { method: "POST", headers: { authorization: who }, body: '{"v":"1"}' }) });
     const r = await Promise.race([ask, new Promise(r => setTimeout(r, 13e3, { status: "keine" }))]); ok(r.status === 503 && Date.now() - t0 < 11e3, `Lebenszeichen (${who.split(" ")[0]}): die Datenbank hängt, der Bot bekommt trotzdem eine Antwort`, [r.status, Date.now() - t0]); });
   ok((await alive({ env: {}, request: new Request("https://x/api/bot/alive", { method: "POST" }) })).status === 503, "Lebenszeichen: ohne Datenbank abgeschaltet");
@@ -66,7 +66,7 @@ const never = new Promise(() => {}), STUCK = { prepare: () => ({ bind() { return
     const call = tok => alive({ env: { ...w.env, DISCORD_CLIENT_ID: "1", DISCORD_API_BASE: "http://127.0.0.1:" + dc.address().port }, request: new Request("https://x/api/bot/alive", { method: "POST", headers: { authorization: "Bot " + tok }, body: '{"v":"1"}' }) }), t0 = Date.now(), r = await call(tok);
     ok(r.status === 200 && Date.now() - t0 < 4000, `Lebenszeichen: Discord antwortet nicht, das Zeichen zählt trotzdem (${Date.now() - t0} ms)`, r.status);
     const t1 = Date.now(), no = await call("u".repeat(60)), ms = Date.now() - t1; slow = 4300; const yes = await call("v".repeat(60)); dc.closeAllConnections(); dc.close();
-    ok(no.status === 401 && ms < 6500 && yes.status === 200, "ein neuer Token: antwortet Discord langsam, wartet der Hub darauf, antwortet es gar nicht, ist das kein Fehler des Hubs", [no.status, ms, yes.status]); w.raw.exec("DELETE FROM status_note WHERE k = 'bot'"); }
+    ok(no.status === 504 && ms < 6500 && yes.status === 200, "ein neuer Token: antwortet Discord langsam, wartet der Hub darauf, antwortet es gar nicht, sagt er genau das und nicht, dass der Token falsch ist", [no.status, ms, yes.status]); w.raw.exec("DELETE FROM status_note WHERE k = 'bot'"); }
   const r = await w.beat({}); ok(r.s === 200 && JSON.stringify(r.j) === '{"ok":true}', "Lebenszeichen nur mit v: angenommen, Antwort {ok:true}", r);
   const s = await w.get(); ok(st(s.p.bot) === "ok/ok" && st(s.p.srv_gl) === "unknown/none" && st(s.p.srv_jp) === "unknown/none", "ohne servers: Bot da, Test server unbekannt", s.j);
 }
@@ -107,8 +107,9 @@ const never = new Promise(() => {}), STUCK = { prepare: () => ({ bind() { return
   w.later(13 * MIN); const t0 = w.log("srv_jp").at(-1).at; s = await w.get();
   ok(st(s.p.srv_jp) === "down/closed_old" && s.p.srv_jp.since === t0 && st(s.p.srv_gl) === "unknown/no_bot", "Bot weg: Japan bleibt auf dem letzten Stand (geht nicht), Global ist unbekannt", s.j);
   ok(w.log("srv_jp").length === 2, "dabei kein neuer Eintrag für den Server", w.log("srv_jp"));
-  await w.beat({ ...FULL, servers: [{ id: "gl", up: true }] }); s = await w.get();
-  ok(st(s.p.srv_jp) === "unknown/none" && s.j.log.some(l => l.part === "srv_jp" && l.to === null), "meldet der Bot einen Server nicht mehr mit, ist er unbekannt", s.j);
+  await w.beat({ ...FULL, servers: [{ id: "gl", up: true }] }); await w.beat({ ...FULL, servers: [{ id: "gl", up: true }] }); s = await w.get();
+  ok(st(s.p.srv_jp) === "unknown/none" && s.j.log.filter(l => l.part === "srv_jp").length === 1 && s.j.log.find(l => l.part === "srv_jp").to && w.log("srv_jp").map(x => x.state).join() === "ok,down,unknown", "meldet der Bot einen Server nicht mehr mit, ist er unbekannt, und sein Ausfall läuft nicht für immer weiter", [s.j, w.log("srv_jp")]);
+  await w.beat(FULL); s = await w.get(); ok(st(s.p.srv_jp) === "ok/ok" && s.j.log.filter(l => l.part === "srv_jp").length === 1, "meldet er ihn wieder mit, gilt das ab dann", s.j.log);
 }
 { // Datenbank: Füllstand
   const w = world(); await w.beat(FULL);
@@ -181,6 +182,11 @@ const lost = (from, to, code, every = 5 * MIN) => { const l = [], now = Date.now
 { // Datenbank eben wieder da, der Bot hat sich noch nicht gemeldet: bis dahin fehlt sein Zeichen, aber es kommt kein Ausfall des Bots in den Verlauf
   const w = world(); await w.beat(FULL); await w.get(); w.later(5 * HOUR); let s = await w.get(); ok(st(s.p.bot) === "down/silent" && s.p.bot.since === s.p.bot.at && s.j.log.length === 1 && s.j.log[0].part === "bot" && s.j.log[0].to === null, "gleich nach einem Ausfall der Datenbank: kein Lebenszeichen, seit dem letzten", s.j);
   await w.beat({ ...FULL, lost: lost(5 * HOUR - 5 * MIN, 0, 503) }); s = await w.get(); ok(s.j.state === "ok" && s.j.log.length === 1 && s.j.log[0].part === "db" && w.log("bot").length === 1, "mit seinem nächsten Zeichen ist klar, dass es die Datenbank war", [s.j.log, w.log("bot")]);
+}
+{ // Alles auf einmal langsam: Lesen, Seiten, und das Speichern hängt. Seite und Alarm warten 15 Sekunden, dann hielten sie den Status-Dienst für tot
+  const w = world(), slow = ms => new Promise(r => setTimeout(r, ms)), { fetch } = w.env.ASSETS; await w.beat(FULL); const neu = await import("../../chat-api/status.js?langsam"), write = q => /^\s*(INSERT|UPDATE|DELETE|CREATE)/i.test(q.sql), t0 = Date.now();
+  const x = await neu.check({ ...w.env, ASSETS: { fetch: async r => { await slow(r.method === "HEAD" ? 0 : 6000); return fetch(r); } }, ACCOUNTS_DB: { prepare: w.db.prepare, batch: async l => { if (l.some(write)) return never; await slow(4000); return w.db.batch(l); } } }, "https://x"), ms = Date.now() - t0;
+  ok(ms < 12500 && st(x.parts.find(p => p.id === "db")) === "down/no_answer" && st(x.parts.find(p => p.id === "bot")) === "ok/ok", `Lesen dauert vier Sekunden, Seiten sechs, Speichern hängt: Antwort nach ${(ms / 1000).toFixed(1)} s, und die Datenbank ist der Grund`, [ms, x.parts]);
 }
 { // Web-Chat
   const w = world(); let s = await w.get({ e: { ...w.env, CHAT_OFF: "1" } }); ok(st(s.p.chat) === "warn/off", "Web-Chat abgeschaltet: Hinweis, kein Ausfall", s.p.chat);
@@ -272,7 +278,7 @@ const lost = (from, to, code, every = 5 * MIN) => { const l = [], now = Date.now
   for (let i = 0; i < 130; i++) await w.beat({ ...FULL, servers: [{ id: "gl", up: true }, { id: "jp", up: i % 2 === 1 }] });
   const n = w.raw.prepare(`SELECT COUNT(*) AS n FROM status_log`).get().n, s = await w.get();
   ok(w.log("srv_jp").length <= 41 && n < 60 && w.log("bot").length === 3, "Verlauf bleibt klein (" + n + " Einträge), Einträge der anderen Teile bleiben", n);
-  ok(s.j.log.length <= 20 && s.j.log.some(l => l.part === "bot"), "die Liste zeigt höchstens 20, und jeder Teil kommt darin vor", s.j.log.map(l => l.part));
+  ok(s.j.log.filter(l => l.part === "srv_jp").length === 20 && s.j.log.some(l => l.part === "bot") && s.t.length < 9000, "die Liste nennt je Teil höchstens 20 Ausfälle, und jeder Teil kommt darin vor", [s.j.log.length, s.t.length]);
 }
 
 // ---------- Vorschau eines Branches: sie kann dieselbe Datenbank haben, gehört aber nicht in den Verlauf des Hubs ----------

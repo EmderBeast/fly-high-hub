@@ -12,9 +12,10 @@ const MIN = 60e3, HOUR = 36e5, DAY = 864e5;
 export const SILENT = 12 * MIN;           // der Bot meldet sich alle 5 Minuten, erst nach 12 ohne Zeichen gilt er als weg
 const BOT_LAG = DAY;                      // so lange darf der Bot nach einem neuen Simulator die alte Version haben (eigener Schritt)
 const FULL = 80, SLOW = 2000;             // Prozent belegt, Millisekunden für die einfachste Abfrage
-const WAIT = 4500;                        // Geduld mit Datenbank und Seiten, je Schritt (Lesen, Speichern)
+// Geduld in ms: Lesen, Versionen, Speichern, noch einmal Lesen. Zusammen weniger als die 15 Sekunden, die Seite und Alarm warten
+const WAIT = 4500, WAIT_VER = 2500, WAIT_SAVE = 3000, WAIT_AGAIN = 2000;
 const ERR_WARN = 20, ERR_MAX = 200;       // Fehler in 24 Stunden bis zum Hinweis; mehr zählt der Hub je Stunde und Dienst nicht
-const KEEP = 40, SHOW = 5;                // Einträge je Teil im Verlauf und davon in der Liste
+const KEEP = 40, SHOW = 20;               // Einträge je Teil im Verlauf und davon in der Liste. Der Alarm sucht darin das Ende eines Ausfalls
 const SERVERS = ["gl", "jp"];
 const PARTS = ["hub", "db", "chat", "bot", ...SERVERS.map(s => "srv_" + s), "sim", "err"];
 
@@ -67,7 +68,7 @@ async function record(db, changes, more = []) {
 }
 const LAST = db => db.prepare(`SELECT part, state, code, at FROM status_log WHERE id IN (SELECT (SELECT id FROM status_log WHERE part = p.value ORDER BY at DESC, id DESC LIMIT 1) FROM json_each(?) p)`).bind(JSON.stringify(PARTS));
 const OUTAGES = db => db.prepare(`SELECT l.part, l.state, l.code, l.at, (SELECT n.at FROM status_log n WHERE n.part = l.part AND (n.at, n.id) > (l.at, l.id) ORDER BY n.at, n.id LIMIT 1) AS till
-  FROM json_each(?1) p JOIN status_log l ON l.id IN (SELECT id FROM status_log WHERE part = p.value AND state <> 'ok' ORDER BY at DESC, id DESC LIMIT ?2) ORDER BY l.at DESC, l.id DESC LIMIT 20`).bind(JSON.stringify(PARTS), SHOW);
+  FROM json_each(?1) p JOIN status_log l ON l.id IN (SELECT id FROM status_log WHERE part = p.value AND state IN ('down', 'warn') ORDER BY at DESC, id DESC LIMIT ?2) ORDER BY l.at DESC, l.id DESC`).bind(JSON.stringify(PARTS), SHOW);
 const FIRST = db => db.prepare(`SELECT at FROM status_log ORDER BY id LIMIT 1`);
 const VERSION = (db, place, v, tag, at) => db.prepare(`INSERT INTO status_note (k, v, tag, at) VALUES (?1, ?2, ?3, ?4)
   ON CONFLICT(k) DO UPDATE SET v = ?2, tag = ?3, at = CASE WHEN v = ?2 THEN at ELSE ?4 END WHERE v <> ?2 OR tag <> ?3`).bind("ver:" + place, v, tag, at);
@@ -115,10 +116,13 @@ function past(old, lost, now) {
 }
 export async function saveBeat(db, { lost, ...s }, now = Date.now()) {
   await ensure(db);
-  const last = await db.prepare(`SELECT at FROM status_note WHERE k = 'bot'`).first();
+  const last = lastBeat(await db.prepare(`SELECT v, at FROM status_note WHERE k = 'bot'`).first());
+  // Meldet er einen Server nicht mehr mit, weiß ab jetzt niemand etwas über ihn: ein Ausfall läuft dann nicht für immer weiter
+  const dropped = Object.keys(last ? last.servers : {}).filter(id => !(id in s.servers));
   await record(db, [
     ...past(last ? last.at : 0, lost, now), ["bot", "ok", "ok", now],
-    ...Object.entries(s.servers).map(([id, up]) => ["srv_" + id, up ? "ok" : "down", up ? "ok" : "closed", now])
+    ...Object.entries(s.servers).map(([id, up]) => ["srv_" + id, up ? "ok" : "down", up ? "ok" : "closed", now]),
+    ...dropped.map(id => ["srv_" + id, "unknown", "none", now])
   ], [
     db.prepare(`INSERT INTO status_note (k, v, at) VALUES ('bot', ?1, ?2) ON CONFLICT(k) DO UPDATE SET v = ?1, at = ?2 WHERE at <= ?2`).bind(JSON.stringify(s), now),
     ...(s.sim ? [VERSION(db, "bot", s.sim, "", now)] : [])
@@ -171,7 +175,7 @@ async function versions(env, base, tags, notes, now) {
     if (!tag) return;
     if (tag !== "-" && note && note.tag === tag) out[n] = note.v;
     else if (mem && mem.tag === tag && (tag !== "-" || now - mem.at < 10 * MIN)) out[n] = mem.v;
-    else { out[n] = await late(readVersion(env, base + path, re), WAIT).catch(() => null); if (out[n] !== null) known.set(n, { tag, v: out[n], at: now }); }
+    else { out[n] = await late(readVersion(env, base + path, re), WAIT_VER).catch(() => null); if (out[n] !== null) known.set(n, { tag, v: out[n], at: now }); }
   }));
   return out;
 }
@@ -193,7 +197,7 @@ async function read(env, now) {
   } catch (e) { console.log("[status] Lesen: " + (e && e.message)); }
   return d;
 }
-const lastBeat = note => { try { return { jobs: {}, servers: {}, ...JSON.parse(note.v), at: note.at }; } catch (e) { return null; } };   // null = noch nie
+function lastBeat(note) { try { return { jobs: {}, servers: {}, ...JSON.parse(note.v), at: note.at }; } catch (e) { return null; } }   // null = noch nie
 
 /** Aus dem, was bekannt ist, den Zustand jedes Teils machen. Fragt und speichert nichts. */
 function judge(env, now, d, pagesOk, sim) {
@@ -248,13 +252,13 @@ export async function check(env, base, now = Date.now()) {
     const { v } = parts.find(p => p.id === "sim"), lag = v.bot === v.core ? "" : v.bot;
     const news = Object.keys(sim).filter(k => { const n = d.notes["ver:" + k]; return own && sim[k] !== null && pages.tags[k] !== "-" && !(n && n.v === sim[k] && n.tag === pages.tags[k]); });
     try {
-      seen = await steady(() => record(db, changes, [...reads(), ...(own ? [PING(db, now)] : []), ...(own && v.core && v.bot && lag !== (d.notes.lag || { v: "" }).v ? [LAG(db, lag, now)] : []), ...news.map(k => VERSION(db, k, sim[k], pages.tags[k], now))]));
+      seen = await steady(() => record(db, changes, [...reads(), ...(own ? [PING(db, now)] : []), ...(own && v.core && v.bot && lag !== (d.notes.lag || { v: "" }).v ? [LAG(db, lag, now)] : []), ...news.map(k => VERSION(db, k, sim[k], pages.tags[k], now))]), Date.now() + WAIT_SAVE);
     } catch (e) {
       console.log("[status] Speichern: " + (e && e.message));
       d.broken = e && e.message === "timeout" ? "no_answer" : "readonly"; parts = judge(env, now, d, pages.ok, sim);
     }
   }
-  if (d.broken && !d.blind) seen = await steady(() => db.batch(reads())).catch(() => []);
+  if (d.broken && !d.blind) seen = await steady(() => db.batch(reads()), Date.now() + WAIT_AGAIN).catch(() => []);
 
   const [last, outages, first] = seen.map(r => r.results), was = Object.fromEntries((last || []).map(r => [r.part, r]));
   // Seit wann die Datenbank weg ist, weiß hier niemand. Schweigt der Bot, begann es mit seinem letzten Zeichen, und sein Ausfall läuft noch
@@ -263,7 +267,7 @@ export async function check(env, base, now = Date.now()) {
   for (const p of parts) p.since = p === mute ? p.at : was[p.id] && was[p.id].state === p.state ? was[p.id].at : null;
   return {
     at: now, state: ["down", "warn", "unknown", "ok"].find(s => parts.some(p => p.state === s)), parts,
-    log: outages ? log.slice(0, 20) : null,   // null = Verlauf gerade nicht lesbar
+    log: outages ? log : null,   // null = Verlauf gerade nicht lesbar
     first: first && first.length ? first[0].at : null,
     more: {
       bot: lastBeat(d.notes.bot), db: { size: d.size, max: dbMax(env, d.size) }, err: d.errs.map(e => ({ grp: e.grp, n: e.n, at: e.hour * HOUR })),

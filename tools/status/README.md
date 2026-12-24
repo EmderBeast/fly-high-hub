@@ -19,12 +19,12 @@ Uhrzeiten und Fehlerzahlen, nichts über Personen und keine Adressen.
 | Teil | Ausfall (rot) | Hinweis (gelb) |
 |---|---|---|
 | Hub-Seite | Startseite, CC oder Peak lädt nicht | |
-| Datenbank | keine Antwort in 4,5 Sekunden (mit einer Wiederholung), oder Speichern geht nicht (Probe alle 10 Minuten) | ab 80 % voll, oder langsamer als 2 Sekunden |
+| Datenbank | keine Antwort in 4,5 Sekunden (mit einer Wiederholung), oder Speichern geht nicht (Probe alle 10 Minuten, 3 Sekunden Geduld) | ab 80 % voll, oder langsamer als 2 Sekunden |
 | Web-Chat | kein Schlüssel da, oder Datenbank weg. Ob die KI antwortet, prüft hier niemand, denn jede Frage kostet Geld | abgeschaltet |
 | Discord-Bot | 12 Minuten ohne Lebenszeichen | |
 | Test server | der Bot meldet, dass der Server keine Verbindungen annimmt | |
 | Simulator | | CC-Seite, Peak-Seite oder Bot haben eine andere Version als der Kern. Der Bot darf einen Tag hinterher sein. Fehlt eine Version, zählt ihr letzter Stand |
-| Fehler der Dienste | | ab 20 in 24 Stunden. Gezählt werden Antworten ab 500, außer 503 (abgeschaltet, gerade viel los) und 507 (Speicher voll) |
+| Fehler der Dienste | | ab 20 in 24 Stunden. Gezählt werden Antworten ab 500, außer 503 (abgeschaltet, gerade viel los), 504 (Discord antwortet nicht) und 507 (Speicher voll) |
 
 Schweigt der Bot, weiß der Hub nichts Neues über die Test server. Dann steht dort „Unklar“, außer der Server war schon vorher weg.
 Jeder Wechsel steht genau einmal im Verlauf, höchstens 40 Einträge je Teil. Fehlerzahlen, die älter als zwei Tage sind, räumt der Dienst weg.
@@ -45,7 +45,8 @@ Die Vorschau eines Branches (`<Name>.fly-high-hub.pages.dev`) kann dieselbe Date
 ```
 
 Nur `v` ist Pflicht. `jobs` nennt je Lauf die Zeit des letzten Erfolgs (0 oder `null` = noch nie), höchstens 20. `up` heißt: nimmt Verbindungen an.
-Alles andere wird ignoriert und nicht gespeichert. Antwort: `{"ok": true}`. 503 heißt: die Datenbank geht gerade nicht. 500 ist ein Fehler im Dienst selbst.
+Alles andere wird ignoriert und nicht gespeichert. Antwort: `{"ok": true}`. Bei 503 geht die Datenbank gerade nicht, bei 504 hat
+Discord den Token gerade nicht bestätigt, 500 ist ein Fehler im Dienst selbst. In allen drei Fällen versucht es der Bot beim nächsten Mal wieder.
 
 `lost` nennt jeden vergeblichen Versuch seit dem letzten, der ankam: Zeit und HTTP-Status (0 = keine Verbindung), höchstens 2000. Gab es keinen, ist es `[]`.
 Daraus trägt der Hub nach, was in der Zwischenzeit war:

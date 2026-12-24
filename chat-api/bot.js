@@ -28,8 +28,10 @@ async function lastGood(db) {
   return db.prepare(`SELECT th, t FROM bot_token WHERE id = 1`).first();
 }
 
-/** wait = Geduld mit Discord in ms, wenn der Token noch nicht bestätigt ist */
-export async function isBot(req, env, wait = 10000) {
+export const isBot = async (req, env) => await askBot(req, env) === true;
+/** true, false oder null = gerade nicht zu klären, weil Discord nicht antwortet: dann später noch einmal fragen.
+ *  wait = Geduld mit Discord in ms, wenn der Token noch nicht bestätigt ist */
+export async function askBot(req, env, wait = 10000) {
   const h = req.headers.get("authorization") || "", key = /^Bearer\s+(\S{24,200})$/.exec(h);
   if (key) return !!env.HFH_BOT_KEY && same(key[1], String(env.HFH_BOT_KEY));
   const m = /^Bot\s+([\w.\-]{30,120})$/.exec(h), db = env.ACCOUNTS_DB;
@@ -38,7 +40,7 @@ export async function isBot(req, env, wait = 10000) {
   if (had && had.until > now) return had.ok;
   const last = await lastGood(db), age = last && last.th === th ? now - last.t : Infinity;
   if (age < FRESH) return note(th, true, Math.min(TEN_MIN, FRESH - age));
-  if (age > STALE && !(await take(db, await anon(req, db, "isbot"), "isbot", 60, TEN_MIN) && await take(db, "all", "isbot", 600, TEN_MIN))) return false;
+  if (age > STALE && !(await take(db, await anon(req, db, "isbot"), "isbot", 60, TEN_MIN) && await take(db, "all", "isbot", 600, TEN_MIN))) return null;
   let me = null, no = false;
   try {
     const r = await fetch(discordBase(env) + "/api/users/@me", { headers: { authorization: "Bot " + m[1] }, signal: AbortSignal.timeout(age <= STALE ? 2500 : wait) });
@@ -49,7 +51,6 @@ export async function isBot(req, env, wait = 10000) {
     return note(th, true, TEN_MIN);
   }
   if (no && age <= STALE) await db.prepare(`DELETE FROM bot_token WHERE th = ?`).bind(th).run();   // Token getauscht: der alte gilt nirgends mehr
-  if (!me && !no && age > STALE) return note(th, false, 20e3);   // keine Antwort ist keine Ablehnung: bald wieder fragen, aber nicht bei jedem Aufruf
-  if (!me && !no) return note(th, true, 60e3);
+  if (!me && !no) return age <= STALE ? note(th, true, 60e3) : note(th, null, 20e3);   // bald wieder fragen, aber nicht bei jedem Aufruf
   return note(th, false, 60e3);
 }

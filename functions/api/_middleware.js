@@ -17,10 +17,10 @@ export async function onRequest({ request, env, next, waitUntil }) {
 }
 
 /** Fehler zählen für /status/ (chat-api/status.js), je Stunde und Dienst. Läuft nebenher: niemand wartet darauf, und die Antwort bleibt, wie
- *  sie ist. 503 (abgeschaltet, gerade viel los) und 507 (Speicher voll) sind gewollte Antworten und zählen nicht. */
+ *  sie ist. 503 (abgeschaltet, gerade viel los), 504 (Discord antwortet nicht) und 507 (Speicher voll) sind gewollte Antworten und zählen nicht. */
 function countError({ request, env, waitUntil }, status) {
   try {
-    if (status < 500 || status === 503 || status === 507 || !env.ACCOUNTS_DB || isPreview(request.url)) return;
+    if (status < 500 || [503, 504, 507].includes(status) || !env.ACCOUNTS_DB || isPreview(request.url)) return;
     waitUntil(addError(env.ACCOUNTS_DB, new URL(request.url).pathname));
   } catch (e) { /* zählen darf nie stören */ }
 }
