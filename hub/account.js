@@ -429,14 +429,19 @@
         const f = fuse(base(was), a, b, first); if (f.other) keep(f.other); if (f.ids) { if (raw) note(f.ids); else rename(me, f.ids); } return f.out;
       };
       const cur = {}; for (const k of keys) cur[k] = ls.get(k); const now = raw ? to(cur) : cur, later = keys.some(k => cur[k] !== z.own[k] && cur[k] !== z.put[k]);
-      const aware = (o, was, is) => gone(o) || gone(is) ? same(o, is) : same(fuse(base(was), o, is, true).out, o);   // enthält o, was sich von was zu is geändert hat?
-      // Kannte der andere schon unser voriges Schreiben nicht, fehlt es bei ihm, ohne dass er es gelöscht hat: Gemeinsam ist dann ein früherer Stand
-      const add = (z, put) => { let knew = to(z.knew); for (const o of z.past) { const was = to(o); if (aware(put, was, knew)) break; knew = was; } return join(knew, to(z.own), put, true); };
+      // Was dem anderen fehlt, hat er gelöscht oder noch nicht gekannt. Woraus sein Stand entstanden ist, weiß hub/login.js (WAY). Gemeinsam ist der jüngste
+      // von unseren, der darin vorkommt. Weiß es niemand (frühere Fassung, Seite ohne Hülle), sagt es der Inhalt: aware = o enthält, was sich von was zu is geändert hat
+      const aware = (o, was, is) => gone(o) || gone(is) ? same(o, is) : same(fuse(base(was), o, is, true).out, o), all = z => [z.knew].concat(z.past), from = way(z.put);
+      const knows = (w, z, o, ago) => w.has(seal(z.own)) || !all(z).some(x => w.has(seal(x))) && (ago > 1000 || aware(o, to(z.knew), to(z.own)));
+      const add = (z, put) => {
+        const i = all(z).findIndex(o => from.has(seal(o))); let knew = to(all(z)[Math.max(i, 0)]); if (i < 0) for (const o of z.past) { const was = to(o); if (aware(put, was, knew)) break; knew = was; }
+        return join(knew, to(z.own), put, true);
+      };
       // Hat danach noch jemand geschrieben, ohne unseren Stand zu kennen, fällt es ihm selbst auf, und er holt ihn nach. Sonst kommt nur dazu, was er nicht kennt
-      if (raw && later && !aware(now, to(z.knew), to(z.own))) continue;
-      let put = raw ? to(z.put) : z.put; if (last && !same(put, last.own) && !aware(put, last.knew, last.own)) put = add(last, put);
+      if (raw && later && !knows(way(cur), z, now, 0)) continue;
+      let put = raw ? to(z.put) : z.put; if (last && !same(put, last.own) && !knows(from, last, put, Date.now() - last.t)) put = add(last, put);
       let out = raw ? add(z, put) : join(to(z.knew), to(z.own), put, true); if (later) out = join(to(z.own), out, now, false);
-      if (z.done = write(out)) continue;
+      if (z.done = write(out, [z.knew, z.put, z.own].concat(last ? last.own : []))) continue;
       const knew = to(z.knew); for (const k of keys) { meta.miss[k] = 1; if (knew[k] === null) delete meta.h[k]; else meta.h[k] = mark(k, knew[k]); } saveMeta();   // passt nicht hinein: noch einmal aus dem Konto holen
     }
   }
@@ -451,9 +456,9 @@
     for (const f of ["rev", "n", "t"]) meta[f] = Math.max(meta[f], put[f]); if (!put.old) delete meta.old; saveMeta();
   }
   // Alle Einträge oder keiner. Zuerst, was kürzer wird: Das macht Platz für den Rest
-  function write(out) {
+  function write(out, also) {   // also: Stände, die außer dem jetzigen noch darin stecken
     const was = {}, more = k => (out[k] || "").length - (was[k] || "").length, keys = Object.keys(out).filter(k => (was[k] = ls.get(k)) !== out[k]).sort((p, q) => more(p) - more(q));
-    const done = keys.every(k => { const undo = announce(k, out[k]), ok = ls.set(k, out[k]); if (!ok) undo(); return ok; }); if (!done) for (const k of keys.reverse()) { announce(k, was[k]); ls.set(k, was[k]); } else if (PAIR.some(k => keys.includes(k))) stamp(); return done;
+    const done = keys.every(k => { const undo = announce(k, out[k], also), ok = ls.set(k, out[k]); if (!ok) undo(); return ok; }); if (!done) for (const k of keys.reverse()) { announce(k, was[k]); ls.set(k, was[k]); } else if (PAIR.some(k => keys.includes(k))) stamp(also); return done;
   }
   // Bekommt ein Spielkonto hier eine neue Kennung (ccPair), schreibt eine App, die ihren Stand davor gelesen hat, noch unter der alten. Unter IDS steht darum
   // für alle Tabs, was sich wann geändert hat: [[laufende Nummer, {alt: neu}], …]. me.ids = von der Kennung, die diese App kennt, zu der jetzigen.
@@ -469,8 +474,8 @@
   }
   // Jeder Tab hat meist seinen eigenen Prozess. Was ein anderer in einem Zug schreibt, kommt hier einzeln an. Ob beide Einträge des Simulators zusammengehören,
   // zeigt ihre gemeinsame Prüfsumme (hub/login.js, stamp). Passt sie nach einer halben Sekunde immer noch nicht, hat sie jemand geschrieben, der sie nicht kennt.
-  const whole = lite.whole || (() => true), stamp = lite.stamp || (() => {}), announce = lite.announce || (() => () => {}), pending = lite.pending || (() => false), sleep = ms => new Promise(r => setTimeout(r, ms));
-  async function settled() { for (let i = 0; i < 10 && (!whole() || pending()); i++) await sleep(50); if (!whole()) stamp(); }
+  const whole = lite.whole || (() => true), stamp = lite.stamp || (() => {}), announce = lite.announce || (() => () => {}), pending = lite.pending || (() => false), seal = lite.sum || (() => ""), way = lite.way || (() => new Set()), sleep = ms => new Promise(r => setTimeout(r, ms));
+  async function settled() { for (let i = 0; i < 10 && (!whole() || pending()); i++) await sleep(50); if (!whole()) stamp([], null); }
   // Ein Tab nach dem anderen: Arbeiten zwei dieselbe Antwort zugleich ein, schreibt am Ende jeder eine Hälfte. Die Sperre gilt nur für das, was gleich nach
   // turn() in einem Zug läuft, und kurz danach, bis es die anderen gehört haben. Hält der Browser den Tab dabei an, wartet niemand länger als zwei Sekunden
   const turn = () => Promise.race([sleep(2000), new Promise(go => { const f = async () => { await settled(); go(); await sleep(30); }; if (navigator.locks) navigator.locks.request("hfh:acct", f).catch(go); else f(); })]);

@@ -70,33 +70,45 @@
   const get = k => { try { return localStorage.getItem(k); } catch (e) { return null; } };
   const set = (k, v) => { try { v === null ? localStorage.removeItem(k) : localStorage.setItem(k, v); } catch (e) {} };
   const view = keys => { const o = {}; for (const k of keys) o[k] = get(k); return o; };
-  // Prüfsumme über beide Einträge des Simulators: Ein anderer Tab bekommt sie nacheinander und erkennt daran, ob er schon beide hat. good = zuletzt beide
+  // Prüfsumme über einen Stand. Ein anderer Tab bekommt die beiden Einträge des Simulators nacheinander und erkennt an SUM, ob er schon beide hat.
+  // good = zuletzt beide
   let good = null, memo = [];
   const sum = (o = view(PAIR)) => {
-    const [p, a] = PAIR.map(k => o[k] || ""); if (memo[0] === p && memo[1] === a) return memo[2];
-    let h = 0; for (const v of [p, a]) { h = Math.imul(h, 31) + v.length | 0; for (let i = 0; i < v.length; i++) h = Math.imul(h, 31) + v.charCodeAt(i) | 0; }
-    memo = [p, a, String(h)]; return memo[2];
+    const keys = keysOf(Object.keys(o)[0]), L = keys.map(k => o[k] ?? "\0"), two = L.length > 1; if (two && memo[0] === L[0] && memo[1] === L[1]) return memo[2];
+    let h = 0; for (const v of [keys[0]].concat(L)) { h = Math.imul(h, 31) + v.length | 0; for (let i = 0; i < v.length; i++) h = Math.imul(h, 31) + v.charCodeAt(i) | 0; }
+    if (two) memo = L.concat(String(h)); return String(h);
   };
-  const stamp = () => { good = view(PAIR); set(SUM, sum(good)); }, whole = () => { const t = get(SUM); return t === null || t === sum(); };
+  // Fehlt beim anderen Tab etwas von hier, hat er es gelöscht oder nur noch nicht gekannt. Darum steht unter WAY zu jedem Stand, woraus er entstanden ist:
+  // [[Prüfsumme, Prüfsummen davor …], …], die letzten 60 aus allen Tabs. way(o) = o und alles, woraus es entstanden ist
+  const WAY = "hfh:acct:way", from = new Map(), link = (c, p) => from.set(c, [...new Set((from.get(c) || []).concat(p))].slice(-8));
+  const learnt = t => { try { for (const [c, ...p] of JSON.parse(t || "[]")) link(c, p); } catch (e) {} };
+  function trace(o, before) {
+    const c = sum(o), p = before.map(sum).filter(x => x !== c); if (!p.length) return; learnt(get(WAY)); link(c, p); if (from.size > 999) from.delete(from.keys().next().value);
+    set(WAY, JSON.stringify([...from].slice(-60).map(([c, p]) => [c].concat(p))));
+  }
+  const way = o => { learnt(get(WAY)); const all = new Set([sum(o)]); for (const c of all) for (const p of from.get(c) || []) all.add(p); return all; };
+  const stamp = (more = [], was = good) => { good = view(PAIR); trace(good, (was ? [was] : []).concat(more)); set(SUM, sum(good)); }, whole = () => { const t = get(SUM); return t === null || t === sum(); };
   // Schreiben zwei Tabs im selben Augenblick, kennt keiner den Stand des anderen: Jeder hat meist seinen eigenen Prozess mit einer Abschrift des Speichers.
   // Der Browser meldet aber jedes Schreiben der Reihe nach, mit dem, was dort vorher wirklich stand. L = was er noch nicht gemeldet hat, knew = unser Stand
   // davor, own = danach, theirs = was ohne uns dort stünde. Haben wir etwas überschrieben, das wir nicht kannten (put), kommt es nach lost. raw: knew und own
   // standen so im Speicher. half: Eine App hat geschrieben, als vom anderen Tab erst einer der beiden Einträge da war. Dann gilt, was sie kennt.
-  // past: frühere Stände, latest: was dieser Tab zuletzt geschrieben hat. Damit erkennt mend, was der andere nur noch nicht kannte und nicht gelöscht hat
+  // past: frühere Stände, latest: was dieser Tab zuletzt geschrieben hat
   const past = {}, latest = {};
   let first = 0, hears = false; const deaf = () => !hears && first && Date.now() - first > 3000;   // deaf: Dieser Browser meldet nichts. Dann wartet auch niemand darauf
-  function announce(k, v) {   // vor jedem Schreiben. → zurücknehmen, falls es nicht ging
+  // Vor jedem Schreiben. Der neue Stand entsteht aus dem, was dasteht (eine App: aus was, das sie kennt), und aus more. → zurücknehmen, falls es nicht ging
+  function announce(k, v, more = [], was) {
     const keys = keysOf(k), here = view(keys), now = Date.now(), e = [k, v, here[k]]; if (here[k] === v || !following) return () => {}; if (deaf()) { sent = {}; return () => {}; }
+    if (keys.length > 1) { if (whole()) good = here; } else if (!/^hfh:acct/.test(k)) trace({ [k]: v }, [was || here].concat(more));
     let z = sent[keys[0]]; first = first || now;
     if (!z || now - z.t > 60000 && !z.put && !z.half) {
-      if (keys.length > 1 && whole()) good = here; const knew = keys.length > 1 && good || here, P = past[keys[0]] || [];
+      const knew = keys.length > 1 && good || here, P = past[keys[0]] || [];
       z = sent[keys[0]] = { keys, knew, past: P, theirs: Object.assign({}, here), L: [], log: get(IDS) }; past[keys[0]] = [knew].concat(P).slice(0, (knew[keys[0]] || "").length > 2e5 ? 3 : 12);
     }
     if (here[k] === z.theirs[k]) z.late = false;
     latest[keys[0]] = z; z.L.push(e); z.own = Object.assign({}, here, { [k]: v }); z.t = now; return () => { z.L = z.L.filter(x => x !== e); z.own = here; };
   }
   function hear(e) {
-    hears = true; const z = e.key && sent[keysOf(e.key)[0]], own = x => x[0] === e.key && x[1] === e.newValue; if (!z) return;
+    hears = true; if (e.key === WAY) return learnt(e.newValue); const z = e.key && sent[keysOf(e.key)[0]], own = x => x[0] === e.key && x[1] === e.newValue; if (!z) return;
     let i = z.L.findIndex(x => own(x) && x[2] === e.oldValue); if (i < 0) i = z.L.findIndex(own);   // hin und zurück gewechselt steht derselbe Text zweimal da
     if (i < 0) { z.theirs[e.key] = e.newValue; z.late = z.keys.length < 2; return; }   // das war ein anderer
     if (e.oldValue !== z.L[i][2]) { z.theirs[e.key] = e.oldValue; z.put = Object.assign({}, z.theirs); }
@@ -137,8 +149,8 @@
       if (!mine(this, k)) return f.apply(this, arguments);
       const text = name === "setItem" ? String(v) : null, z = PAIR.includes(k) ? pair() : { did: {} }, l = latest[k], put = get(k);
       // Alles andere kommt schon zusammengeführt in den Speicher. Stünde der Stand dieser App auch nur kurz allein da, hielte ihn ein anderer Tab für vollständig
-      if (!z.keys && put !== known(k) && tell({ keys: [k], me, knew: { [k]: known(k) }, own: { [k]: text }, put: { [k]: put }, last: l && Date.now() - l.t < 1000 ? Object.assign({}, l) : null })) return void learn(k, text);
-      const undo = announce(k, text); try { f.apply(this, arguments); learn(k, text); z.did[k] = 1; } catch (e) { undo(); z.full = true; throw e; }
+      if (!z.keys && put !== known(k) && tell({ keys: [k], me, knew: { [k]: known(k) }, own: { [k]: text }, put: { [k]: put }, last: l && Object.assign({}, l) })) return void learn(k, text);
+      const undo = announce(k, text, [], z.keys ? null : { [k]: known(k) }); try { f.apply(this, arguments); learn(k, text); z.did[k] = 1; } catch (e) { undo(); z.full = true; throw e; }
     }; }
   }
   function shows(me, was) { const o = {}; for (const k in was) o[k] = me.knows.has(k) ? me.knows.get(k) : was[k]; return o; }
@@ -148,7 +160,7 @@
     if (s && (s.half || !same && z.sum !== null && z.sum !== sum(put))) {
       const first = !s.half; if (first) { s.half = me; s.half0 = knew; s.saw = {}; } for (const k in z.did) if (!(k in s.saw)) s.saw[k] = put[k]; if (first) rest(s, 4); return;
     }
-    stamp(); if (!same) { lost.push({ keys, me, knew, own: shows(me, knew), put }); if (self.mend) self.mend(); }
+    stamp([], knew); if (!same) { lost.push({ keys, me, knew, own: shows(me, knew), put }); if (self.mend) self.mend(); }
   }
   // Meist fehlte nur noch wenig: Passt der andere Eintrag gleich darauf zur Prüfsumme, ist klar, was dort stand. Sonst weiß es erst clash
   function rest(s, ms) {
@@ -177,7 +189,7 @@
     ready: Promise.resolve(), me: null, user: null, get on() { return on; }, tile, card: () => on ? tile(T()[0], T()[3]) : "", close() {}, open: msg => go(a => a.open(msg)), sync: () => go(a => a.sync()),
     checkHash() { const h = location.hash; if (!/^#account/.test(h)) return false; go(a => a.checkHash(h)); return true; },
     android: { offer(c) { caps.push(c); start(); }, profileKey: () => null },
-    apps, alive, lost, mend: null, follow, stamp, whole, announce, pending
+    apps, alive, lost, mend: null, follow, stamp, whole, announce, pending, sum, way
   };
   // In einem anderen Tab hat sich jemand angemeldet: dann hier auch. Sonst speichern die Apps hier ihren alten Stand über den aus dem Konto.
   // Ein Mitschnitt, der noch wartet, gehört dann vielleicht jemand anderem. Bleibt es dasselbe Konto (jeder Abgleich speichert den Schlüssel neu), wartet er weiter
