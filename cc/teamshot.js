@@ -101,7 +101,7 @@
   const CSS = `.ts-box{position:fixed;left:-30000px;top:0;width:1280px;padding:18px;box-sizing:border-box;background:#0d1622;color:#fff;font-family:"Libre Franklin",Arial,sans-serif;line-height:1.25}
 .ts-box *{box-sizing:border-box}.ts-head{display:flex;justify-content:space-between;align-items:baseline;gap:12px;margin:0 4px 12px}.ts-head b{font-size:30px;font-weight:800;min-width:0;overflow-wrap:anywhere}.ts-head span{flex:none;font-size:15px;font-weight:600;color:#7fd8e6}
 .ts-new{margin:-5px 4px 12px;font-size:16px;font-weight:600;color:#cfe3ee}.ts-new b{color:#ffd166}
-.ts-court{display:block;width:100%;border-radius:14px}.ts-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px;margin-top:14px}.ts-grid.one{grid-template-columns:minmax(0,1fr)}.ts-col{display:flex;flex-direction:column;gap:14px;min-width:0}.ts-grow{flex:1 0 auto;display:flex;flex-direction:column;justify-content:space-between}
+.ts-court{display:block;width:100%;border-radius:14px}.ts-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px;margin-top:14px}.ts-grid.one{grid-template-columns:minmax(0,1fr)}.ts-col{display:flex;flex-direction:column;gap:14px;min-width:0}.ts-grow{flex:1 0 auto;display:flex;flex-direction:column;justify-content:space-between}.ts-grow.ts-top{justify-content:flex-start}
 .ts-card{background:#152232;border:1px solid rgba(127,216,230,.18);border-radius:14px;padding:14px 16px}.ts-card h3{margin:0 0 10px;font-size:15px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:#7fd8e6}
 .ts-muted{color:#9fb3c8;font-size:17px}.ts-cap{color:#9fb3c8;font-size:13px;font-weight:700;margin:10px 0 6px;text-transform:uppercase;letter-spacing:.05em}
 .ts-row{display:flex;justify-content:space-between;gap:10px;padding:4px 0;font-size:17px;color:#cfe3ee}.ts-row b{color:#fff;text-align:right}
@@ -416,7 +416,8 @@ ${R} .bdot{position:absolute;width:${HEAD}px;height:${HEAD}px;margin:0;zoom:1;--
     if (!b.children.length) b.appendChild(all[all.length - 1]);
     if (!a.children.length) a.appendChild(all[0]);
     const s = [a, b].map(c => [...c.children].reduce((v, x) => v + x.offsetHeight + 14, 0)), low = s[0] < s[1] ? a : b;
-    low.lastElementChild.classList.add('ts-grow');
+    const last = low.lastElementChild, luft = Math.abs(s[0] - s[1]);
+    last.classList.add('ts-grow'); if (luft > 16 * last.children.length) last.classList.add('ts-top');   // nur zwei Wechsel: oben anfangen statt weit auseinanderziehen
   }
   async function build(o) {
     if (!o.noScore) await fresh();

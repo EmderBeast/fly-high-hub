@@ -15,6 +15,8 @@
 (function () {
   'use strict';
   const P = window.POTP, PK = window.PEAK_POT || null;
+  // „JP“ und „nur Global“ nach dem Release-Plan von heute: Der Merker in data.js ist vom Tag der Berechnung, neue Global-Karten standen dort noch Wochen als JP (24.12.2026)
+  P.chars.forEach(c => { const g = window.hfhInGlobal ? window.hfhInGlobal(c.id) : null; if (g != null) c.gl = g; });
   const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
   const ls = { get(k, d) { try { const v = localStorage.getItem(k); return v == null ? d : v; } catch (e) { return d; } }, set(k, v) { try { localStorage.setItem(k, v); } catch (e) {} } };
   const lang = () => ls.get('hfh:lang', 'en') === 'de' ? 'de' : 'en';   // Englisch ist Standard (13.12.2026), ES/FR/PT -> Englisch
@@ -363,6 +365,9 @@
   const memOf = c => MD && MD[M === 'peak' ? 'p' : 'c'][c.id] || null;
   const mInfo = id => (MD && MD.m[id]) || null;
   const memImg = id => '/wiki/img/mem/' + id + '.webp';
+  // Eine Memory kommt mit der Karte, nach der sie heißt: „JP“, solange es die in Global nicht gibt (24.12.2026)
+  const memJp = id => { const m = mInfo(id), w = m && m[1] && P.chars.find(c => (c.n + (c.v ? ' (' + c.v + ')' : '')).toUpperCase() === m[1].toUpperCase()); return !!(w && !w.gl); };
+  const jpTag = id => memJp(id) ? ' <span class="jp">JP</span>' : '';
   const POSN = { WS: 'WS', MB: 'MB', S: 'S', OP: 'OP', Li: 'Li' };
   // "Receive Boost: HARUKI KOMI (School Festival)" -> Haruki Komi (School Festival); generic memories ("Attack Boost: Li") -> Attack Boost (Li)
   const memWho = id => { const m = mInfo(id); if (!m) return String(id); return m[1] && !POSN[m[1]] ? tc(m[1]) : m[0] + (m[1] ? ' (' + m[1] + ')' : ''); };
@@ -403,6 +408,8 @@
   const ccMem = c => { if (M !== 'peak' || !MD) return null; const p = MD.p[c.id], q = MD.c[c.id]; if (!q || (p && memMatters(p))) return null; return asCC(() => memMatters(q)) ? { p, q } : null; };
   const ccCard = c => CH.find(x => x.id === c.id) || c;
   const asCCif = (q, fn) => M === 'peak' && MD && Object.values(MD.c).includes(q) ? asCC(fn) : fn();
+  // die beste gibt es in Global noch nicht: dort die nächste aus der Messung
+  const glMem = (c, d) => { const x = c.gl && memMatters(d) && memJp(d.t5[0][0]) && d.t5.find(y => !memJp(y[0])); return x ? `<p class="note">${T(`In Global gibt es sie noch nicht. Dort ist <b>${esc(memWho(x[0]))}</b> die beste (${memDl(x[1])}).`, `Global does not have it yet. There <b>${esc(memWho(x[0]))}</b> is the best (${memDl(x[1])}).`)}</p>` : ''; };
   function memHtml(c) {
     const cm = ccMem(c);
     if (cm) { const pk = cm.p && cm.p.n5 ? num(Math.abs(cm.p.n5[0]), 2) : '0';
@@ -411,14 +418,14 @@
     const b = d.t5[0], mi = mInfo(b[0]) || ['', '', '', '', '', ''], alts = memAlts(d), t1 = memT1(d), worn = id => (d.w && d.w[id] || []).map(x => tc(x)).join(', ');
     const kind = M === 'peak' ? (d.k === 'meta' ? T('Getestet im besten Peak-Meta-Team, das ihn spielt (Angriff und/oder Abwehr).', 'Tested in the best Peak meta team that plays him (attack and/or defense).') : T('Kein Meta-Team spielt ihn, deshalb auf dem Platz seiner Position im besten Team getestet.', 'No meta team plays him, so he was tested on his position’s spot in the best team.'))
       : d.k === 'own' ? T('Getestet in seinem eigenen Bestteam (gegen Receive, Power, Quick und Block).', 'Tested in his own best team (against Receive, Power, Quick and Block).') : T('In seinem eigenen Bestteam spielt er kaum selbst den Ball, deshalb in einer festen Test-Rolle getestet.', 'In his own best team he hardly plays the ball himself, so he was tested in a fixed test role.');
-    const row = (x, i) => `<tr${i && !memTie(x) && x[1] < -MEM_ALT() ? ' class="meh"' : ''}><td><img src="${memImg(x[0])}" alt="" loading="lazy" decoding="async" onerror="this.remove()"></td><td><b>${esc(memWho(x[0]))}</b> <span class="rb">${esc((mInfo(x[0]) || [])[2] || '')}</span><small class="blk">${esc((mInfo(x[0]) || [''])[0])}${d.w && d.w[x[0]] ? ' · ' + T('trägt im Team schon: ', 'already worn in the team by: ') + esc(worn(x[0])) : ''}</small></td><td class="dl">${i ? (memTie(x) ? '≈ ' + memDl(x[1]) : memDl(x[1])) : T('beste', 'best')}</td></tr>`;
+    const row = (x, i) => `<tr${i && !memTie(x) && x[1] < -MEM_ALT() ? ' class="meh"' : ''}><td><img src="${memImg(x[0])}" alt="" loading="lazy" decoding="async" onerror="this.remove()"></td><td><b>${esc(memWho(x[0]))}</b>${jpTag(x[0])} <span class="rb">${esc((mInfo(x[0]) || [])[2] || '')}</span><small class="blk">${esc((mInfo(x[0]) || [''])[0])}${d.w && d.w[x[0]] ? ' · ' + T('trägt im Team schon: ', 'already worn in the team by: ') + esc(worn(x[0])) : ''}</small></td><td class="dl">${i ? (memTie(x) ? '≈ ' + memDl(x[1]) : memDl(x[1])) : T('beste', 'best')}</td></tr>`;
     const tbl = list => `<table class="t mt">${list.map(row).join('')}</table>`;
     const noMem = d.n5 ? `<p class="small muted">${T('Ohne Memory', 'No memory')}: ${memDl(d.n5[0])} ${T('gegenüber der besten', 'vs. the best')}.</p>` : '';
     return `<section class="box wide mem"><h3>${T('3. Memory', '3. Memory')}</h3>
       <div class="mbest"><img src="${memImg(b[0])}" alt="" loading="lazy" decoding="async" onerror="this.remove()">
-        <div><p class="mn">${memMatters(d) ? '' : T('<small>Egal, z. B.</small> ', '<small>Any works, e.g.</small> ')}<b>${esc(memWho(b[0]))}</b> <span class="rb">${esc(mi[2])}</span> <small>${esc(mi[0])} · Tier 5</small></p>
+        <div><p class="mn">${memMatters(d) ? '' : T('<small>Egal, z. B.</small> ', '<small>Any works, e.g.</small> ')}<b>${esc(memWho(b[0]))}</b>${jpTag(b[0])} <span class="rb">${esc(mi[2])}</span> <small>${esc(mi[0])} · Tier 5</small></p>
         <p class="small">${esc(mi[4])}</p>
-        <p><b>${T('Warum?', 'Why?')}</b> ${memWhy(c, d)}</p></div></div>
+        <p><b>${T('Warum?', 'Why?')}</b> ${memWhy(c, d)}</p>${glMem(c, d)}</div></div>
       ${alts.length && memMatters(d) ? `<h4>${T('Auch gut, falls du sie schon hast', 'Also good if you already have it')}</h4>${tbl([b, ...alts])}<p class="small muted">${T('„≈“ = im Rahmen der Messgenauigkeit gleich gut. Dafür lohnt sich keine neue Memory.', '“≈” = equally good within the measuring accuracy. Not worth getting a new memory for.')}</p>` : ''}
       ${t1 ? `<p class="note">${T(`<b>Bei Tier 1</b> ist ${esc(memWho(t1[0]))} besser, ${esc(memWho(b[0]))} lohnt sich erst hochgestuft.`, `<b>At Tier 1</b> ${esc(memWho(t1[0]))} is better, ${esc(memWho(b[0]))} only pays off once upgraded.`)}</p>` : memMatters(d) && d.t1 && d.t1.length ? `<p class="small">${T(`<b>Bei Tier 1</b> ist ${esc(memWho(b[0]))} auch die beste.`, `<b>At Tier 1</b> ${esc(memWho(b[0]))} is the best too.`)}</p>` : ''}
       ${noMem}<p class="small muted">${kind} ${T('Nur seine Memory wurde getauscht, alles andere blieb gleich (gleiche Seeds).', 'Only his memory was swapped, everything else stayed the same (same seeds).')}</p>

@@ -159,7 +159,7 @@
       out.push({ id, s: b[0], e: b[1], first: gameDay(ms(b[0]), reg), last: gameDay(ms(b[1]), reg), live: ms(b[0]) <= t, rr: first[id] < ms(b[0]), name: b[3] || {}, est: false });
     }
     if (reg === 'gl') for (const [id, d] of (D.rel.est || [])) {
-      if (seen.has(id) || raus(id)) continue; seen.add(id);
+      if (seen.has(id) || raus(id) || (D.cards[id] || [])[1] !== 'SP') continue; seen.add(id);   // nur SP: das UR-Banner von Nakashima kostet anders
       const von = Math.max(gameDay(ms(d), reg), today);
       out.push({ id, s: iso(von), e: iso(von + 14) + 'T05:59', first: von, last: von + 13, live: false, rr: false, name: {}, est: true });
     }

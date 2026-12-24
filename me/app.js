@@ -401,7 +401,7 @@
       const jpd = (c && c[2]) || (jpB && jpB[0].slice(0, 10)) || '';
       let gd = '', how = '';
       if (b) { gd = b[0]; how = 'plan'; } else if (D.rel.glPlan && D.rel.glPlan[id]) { gd = D.rel.glPlan[id]; how = 'plan'; } else if (c && c[1]) { gd = c[1]; how = 'plan'; }
-      else if (jpd) { gd = new Date(new Date(jpd).getTime() + lag * 864e5).toISOString().slice(0, 10); how = 'est'; }
+      else if (jpd) { gd = (((D.rel.est || []).find(e => e[0] === id) || [])[1]) || new Date(new Date(jpd).getTime() + lag * 864e5).toISOString().slice(0, 10); how = 'est'; }   // rel.est: dieselbe Schätzung wie überall
       out.push({ x, id, jpd, gd, how });
     });
     return { out: out.sort((a, b) => (a.gd || '9') < (b.gd || '9') ? -1 : (a.gd || '9') > (b.gd || '9') ? 1 : b.x[3] - a.x[3]), lag };
@@ -414,8 +414,8 @@
       <div class="row"><span class="seg"><button type="button" data-jps="date" class="${jpSort === 'date' ? 'on' : ''}">${T('Nach Termin', 'By date')}</button><button type="button" data-jps="tier" class="${jpSort === 'tier' ? 'on' : ''}">${T('Nach Stärke', 'By strength')}</button></span><span class="sp"></span><button type="button" class="btn sm" data-go="#wiki/release-plan">🗓️ ${T('Release-Plan', 'Release plan')}</button></div>`;
     if (!L.length) h += `<div class="empty">${T('Gerade keine JP-only-Karten.', 'No JP-only cards right now.')}</div>`;
     h += '<div class="list" style="margin-top:10px">' + L.map((o, i) => {
-      const x = o.x, c = card(o.id), d = o.gd ? days(o.gd) : null;
-      const when = o.gd ? `<span class="pill ${o.how === 'est' ? 'est' : 'soon'}">${o.how === 'est' ? T('geschätzt', 'estimated') : T('geplant', 'planned')}</span> ${fmtDate(o.gd)}${d != null && d > 0 ? ' · ' + inDays(d) : ''}` : `<span class="muted">${T('unbekannt', 'unknown')}</span>`;
+      const x = o.x, c = card(o.id), d = o.gd ? days(o.gd) : null, von = o.how === 'est' && o.gd ? new Date(new Date(o.gd).getTime() - lag * 864e5).toISOString().slice(0, 10) : o.jpd;
+      const when = o.gd ? `<span class="pill ${o.how === 'est' ? 'est' : 'soon'}">${o.how === 'est' ? T('geschätzt', 'estimated') : T('geplant', 'planned')}</span> ${fmtDate(o.gd)}${d != null && d > 0 ? ' · ' + inDays(d) : ''}${von !== o.jpd ? T(' · ab dem Banner in Japan vom ', ' · from the Japanese banner of ') + fmtDate(von) : ''}` : `<span class="muted">${T('unbekannt', 'unknown')}</span>`;
       return `<details class="box" style="margin:0"><summary style="list-style:none;cursor:pointer"><div class="li r-${esc(c[1])}" style="border:0;padding:0;background:none"><span class="hd"><img src="${head(o.id)}" alt="" loading="lazy"></span>
         <span class="t"><b><span class="tier t-${esc(x[1])}">${esc(x[1])}</span>${esc(c[0])}</b><small>${esc(c[1])} · ${esc(c[2])} · ${esc(c[3])}${o.jpd ? ' · JP ' + fmtDate(o.jpd) : ''}</small><small style="display:block">Global: ${when}</small></span>
         <span class="v">+${pc(x[3])}<small>${T('Beitrag', 'contribution')} · ${T('Team', 'team')} ${pc(x[2])}</small></span></div></summary>

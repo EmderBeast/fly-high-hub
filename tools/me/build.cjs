@@ -92,6 +92,10 @@ const CORE = require('../../wiki/lib/diacore.js'), heute = CORE.dn(iso(now));
   // Hier steht der geschätzte Tag selbst, auch wenn er vorbei ist: Wer zu spät dran ist, rückt erst in me/sparen.js auf heute (sonst wäre die Datei jeden Tag neu)
   const lag = relOut.lag = CORE.lag(REL.chars), von = c => c.gl || CORE.iso(CORE.dn(c.jp) + lag);
   relOut.est = CORE.banners(REL, null, heute).filter(b => b.est && b.t === 'sp').map(b => [b.c, von(REL.chars.find(c => c.id === b.c))]);
+  // Karten ohne SP, die es in Global noch nicht gibt (Nakashima, UR), für „Für dich“ und den Vergleich; „Worauf sparen?“ lässt sie aus. Der Release-Plan
+  // nennt für sie keinen Tag: Es zählt ihr erstes normales UR-Banner in Japan, wie im Banner-Zeitplan (wiki/lib/bantimeline.js) und beim Bot (tools/wissen/wiki.cjs)
+  const hat = new Set(relOut.est.map(e => e[0])), erstes = id => (REL.jp || []).filter(b => b.kind === 'UR' && (b.c || []).includes(id)).map(b => b.s.slice(0, 10)).sort()[0];
+  for (const c of relOut.chars) if (!c[1] && c[2] && !relOut.glPlan[c[0]] && !hat.has(c[0])) relOut.est.push([c[0], CORE.iso(CORE.dn(erstes(c[0]) || c[2]) + lag)]);
 }
 // Was ein aktiver Spieler je Spieltag bekommt (Diamanten, SP-Tickets), mit allen Events und Prognosen: das Guthaben im Diamanten-Rechner ohne eigene
 // Angaben. from = erster Tag als Zahl; er rückt nur einmal im Monat weiter, damit die Datei nicht jeden Tag neu ist

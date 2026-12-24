@@ -22,7 +22,7 @@
 'use strict';
 const fs = require('fs'), os = require('os'), path = require('path'), vm = require('vm'), {Worker, isMainThread, parentPort, workerData} = require('worker_threads'), {spawnSync} = require('child_process');
 const ROOT = path.resolve(__dirname, '..', '..'), ALLE = ['b_jp_r', 'b_jp_p', 'b_jp_q', 'b_jp_b', 'b_g_r', 'b_g_p', 'b_g_q', 'b_g_b'];
-const MODES = {perfect: ['perfect', 'perfect'], avg: ['avg', 'perfect'], perfectC: ['perfect', 'avg'], avgC: ['avg', 'avg']}, BLOCK = 25, JP_ONLY = [8]; // Takeda ist nicht in Global
+const MODES = {perfect: ['perfect', 'perfect'], avg: ['avg', 'perfect'], perfectC: ['perfect', 'avg'], avgC: ['avg', 'avg']}, BLOCK = 25;
 const args = process.argv.slice(2), opt = (n, d) => { const i = args.indexOf(n); return i < 0 ? d : args[i + 1]; }, has = n => args.includes(n);
 const PAGE = path.resolve(opt('--seite', path.join(ROOT, 'cc/index.html'))), KEYS = has('--nur') ? opt('--nur', '').split(',') : ALLE, COACH = !has('--ohne-coach'); if (KEYS.some(k => !ALLE.includes(k))) throw new Error('--nur kennt: ' + ALLE.join(', '));
 
@@ -80,7 +80,7 @@ async function teams() {
       const cc = JSON.parse(JSON.stringify(Object.assign(A.verCC(Object.assign({}, A.S.cc)), {region: jp ? 'jp' : 'gl', jpUS: false, oppSpecialty: A.FIXED[k].opp})));
       res[k] = {cc, v: A.FIXED[k].v, opp: A.FIXED[k].opp, modes: Object.fromEntries(Object.entries(modes).map(([m, [pm, cm]]) => [m, JSON.parse(JSON.stringify(A.simTeamOf(A.fixedTeam(k, pm, cm))))]))};
     }
-    return {res, coaches: A.D().coaches.map(x => x.id)};
+    return {res, coaches: A.D().coaches.map(x => x.id), nurJp: Object.keys(HFH.GL_MISSING_COACH || {}).map(Number)};   // Kurosu und Takeda gibt es in Global nicht
   }, [KEYS, MODES]);
   await b.close(); srv.close(); return out;
 }
@@ -92,7 +92,7 @@ function jobsOf(T, HFH) {
   for (const k of KEYS) {
     const x = T.res[k], add = (id, team) => jobs.push({id: k + '|' + id, team: JSON.stringify(team), cc: x.cc});
     if (!COACH) add('perfect|' + x.modes.perfect.coach.id, x.modes.perfect); // nur das Team selbst, zum Vergleich mit den Substats
-    else for (const m of Object.keys(MODES)) for (const co of T.coaches) { if (!k.startsWith('b_jp') && JP_ONLY.includes(co)) continue; const t = JSON.parse(JSON.stringify(x.modes[m])); t.coach.id = co; add(m + '|' + co, t); }
+    else for (const m of Object.keys(MODES)) for (const co of T.coaches) { if (!k.startsWith('b_jp') && T.nurJp.includes(co)) continue; const t = JSON.parse(JSON.stringify(x.modes[m])); t.coach.id = co; add(m + '|' + co, t); }
     // the substats, in the team as it was searched
     const t0 = x.modes.perfect, rolls = {}, rOf = p => { const r = {}; for (const s of p.pot && p.pot.slots || []) for (const [q, n] of Object.entries(s && s.subs || {})) r[q] = (r[q] || 0) + (+n || 0); return r; };
     for (const p of members(t0)) for (const [q, n] of Object.entries(rOf(p))) rolls[q] = (rolls[q] || 0) + n;
