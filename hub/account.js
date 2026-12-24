@@ -414,7 +414,8 @@
   const APPS = [["cc", /^hfh-cc-/], ["peak", /^peak\./], ["wiki", /^(hfhtools:|hfh-tools-|hfh-pullplan|hfh-packs)/]], held = {}, echo = {}, wrote = {}, heard = {}, calm = {};
   const appOf = k => { const a = still(k) ? null : APPS.find(z => z[1].test(k)); return a ? a[0] : ""; };
   const docOf = k => { const a = appOf(k), f = a && document.getElementById("panel-" + a); try { return f && f.contentDocument || null; } catch (e) { return null; } };
-  function write(k, v) { if (!ls.set(k, v)) return false; if (docOf(k)) { (echo[k] = echo[k] || []).push([v, Date.now()]); heard[k] = v; } return true; }
+  let beat = 0;   // zählt nur, während der Tab läuft: Ist er weggelegt, kommen auch seine Meldungen erst später
+  function write(k, v) { const same = ls.get(k) === v; if (!ls.set(k, v)) return false; if (docOf(k)) { if (!same) (echo[k] = echo[k] || []).push([v, beat]); heard[k] = v; } return true; }
   function put(k, v) {
     const before = ls.get(k), doc = docOf(k), h = held[k]; if (!write(k, v)) return false;
     if (doc) held[k] = { doc, knows: h && h.doc === doc ? h.knows : before, put: v }; else delete held[k]; return true;
@@ -422,17 +423,17 @@
   // Ein anderer Tab oder eine andere App hat geschrieben. Der Browser meldet das der Reihe nach jedem Rahmen, der es nicht selbst war, auch das von hier (echo).
   function foreign(app, e) {
     const k = e.key, doc = k && appOf(k) === app && docOf(k); if (!doc) return;
-    const own = echo[k] = (echo[k] || []).filter(z => Math.abs(Date.now() - z[1]) < 5000), i = own.findIndex(z => z[0] === e.newValue), h = held[k] && held[k].doc === doc ? held[k] : null;
+    const own = echo[k] = (echo[k] || []).filter(z => beat - z[1] < 6), i = own.findIndex(z => z[0] === e.newValue), h = held[k] && held[k].doc === doc ? held[k] : null;
     if (i >= 0) return void own.splice(0, i + 1);
     if (own.length) { if (h && h.knows === e.newValue) h.knows = e.oldValue; return; }   // älter als das von hier, das es schon kannte
     if (!h) held[k] = { doc, knows: e.oldValue, put: e.newValue };
-    else { if (e.oldValue !== h.put) h.gap = h.gap || { mine: e.oldValue, put: h.put }; h.put = e.newValue; }   // gap: dazwischen hat die App hier geschrieben, das ist noch nicht eingearbeitet
+    else { if (e.oldValue !== h.put) { const t = PAIR.find(z => z !== k); h.gap = h.gap || { mine: e.oldValue, put: h.put, twin: held[t] && held[t].doc === doc ? held[t].put : calm[t] }; } h.put = e.newValue; }   // gap: dazwischen hat die App hier geschrieben, das ist noch nicht eingearbeitet. twin: was da im anderen der beiden Einträge galt
   }
   const stale = () => Object.keys(held).filter(k => held[k].doc === docOf(k) && held[k].knows !== held[k].put);
-  const clear = (k, v) => v === heard[k] || v === (held[k] ? held[k].put : calm[k]);
+  const unmerged = k => !!held[k].gap || ls.get(k) !== held[k].put, clear = (k, v) => v === heard[k] || v === (held[k] ? held[k].put : calm[k]);
   function settle(force) {   // → false: Es fehlen noch Meldungen
     const ours = known(), open = new Set(), late = new Set();
-    if (ours) for (const k in held) { const h = held[k], differs = h.gap || ls.get(k) !== h.put; if (h.doc !== docOf(k) && !(differs && wrote[k] === h.doc)) delete held[k]; else if (differs) open.add(unitOf(k)); }   // neu geladen: kennt alles
+    if (ours) for (const k in held) { const h = held[k], differs = unmerged(k); if (h.doc !== docOf(k) && !(differs && wrote[k] === h.doc)) delete held[k]; else if (differs) open.add(unitOf(k)); }   // neu geladen: kennt alles
     for (const u of open) {
       const keys = keysOf(u), main = keys[0], of = f => { const o = {}; for (const k of keys) o[k] = f(k, held[k] || {}); return o; }, now = of(k => ls.get(k));
       if (!force && !keys.every(k => clear(k, now[k]))) { late.add(u); continue; }
@@ -441,8 +442,8 @@
         if (mine[main] === null) return put; if (put[main] === null) return keys.every(k => mine[k] === knows[k]) ? put : mine;   // geändert schlägt gelöscht
         const f = fuse(of(k => knows[k] === null ? null : mark(k, knows[k])[2]), mine, put, true); if (f.other) keep(f.other); return f.out;
       };
-      const gap = keys.some(k => held[k] && held[k].gap), rest = k => gap || !has(calm, k) ? now[k] : calm[k], K = of((k, h) => h.doc ? h.knows : rest(k)), A = of((k, h) => h.doc ? h.put : rest(k)), G = of((k, h) => h.gap ? h.gap.mine : K[k]);
-      const was = gap ? join(G, join(K, G, of((k, h) => h.gap ? h.gap.put : A[k])), A) : A, out = keys.every(k => now[k] === A[k]) ? was : join(G, now, was);
+      const gap = keys.some(k => held[k] && held[k].gap), then = gap && u === PAIR ? held[keys.find(k => held[k] && held[k].gap)].gap.twin : undefined, rest = k => gap || !has(calm, k) ? now[k] : calm[k], K = of((k, h) => h.doc ? h.knows : rest(k)), A = of((k, h) => h.doc ? h.put : rest(k)), G = of((k, h) => h.gap ? h.gap.mine : K[k]);
+      const was = gap ? join(G, join(K, G, of((k, h) => h.gap ? h.gap.put : then !== undefined ? then : A[k])), A) : A, out = keys.every(k => now[k] === A[k]) ? was : join(G, now, was);
       const ok = keys.map(k => { delete held[k]; const doc = docOf(k); if (out[k] === now[k]) return true; if (!write(k, out[k])) return false; if (doc) held[k] = { doc, knows: now[k], put: out[k] }; return true; }).every(Boolean);
       if (!ok) { for (const k of keys) { meta.miss[k] = 1; if (K[k] === null) delete meta.h[k]; else meta.h[k] = mark(k, K[k]); } saveMeta(); }   // passt nicht hinein: noch einmal aus dem Konto holen
     }
@@ -936,7 +937,7 @@
   document.addEventListener("load", e => {
     const f = e.target, app = f && /^panel-(\w+)$/.exec(f.id || ""); if (!app) return;
     for (const k in echo) if (appOf(k) === app[1]) delete echo[k];
-    for (const k of PAIR) if (appOf(k) === app[1]) calm[k] = ls.get(k);
+    if (appOf(PROFILES) === app[1] && !PAIR.some(k => held[k] && unmerged(k))) for (const k of PAIR) calm[k] = ls.get(k);   // sonst fehlt noch, was die App vor dem Neuladen schrieb
     try { f.contentWindow.addEventListener("storage", x => foreign(app[1], x)); } catch (x) {}
   }, true);
   if (lite.heard) { for (const z of lite.heard) foreign(...z); lite.hear = foreign; }   // Apps, die schon vorher offen waren
@@ -951,7 +952,7 @@
   addEventListener("pagehide", leave);
   addEventListener("online", () => { again(); if (user) sync(false); else if (cut) restart(); });
   let lastLang = null;
-  setInterval(() => { const l = lang(); if (l !== lastLang) { lastLang = l; if (on !== null) paintBtn(); if (panel.classList.contains("on")) renderPanel(); } }, 1000);
+  setInterval(() => { beat++; const l = lang(); if (l !== lastLang) { lastLang = l; if (on !== null) paintBtn(); if (panel.classList.contains("on")) renderPanel(); } }, 1000);
 
   window.HFHAccount = { android, ready, open, close, checkHash, sync: () => { again(); return sync(false); }, get user() { return user; }, get on() { return on; }, _tracked: tracked, _hash: hash, _still: still,
     _fuse: (was, here, acct, newer) => fuse(Object.fromEntries(Object.keys(here).map(k => [k, was ? was[k] ? mark(k, was[k])[2] : null : undefined])), here, acct, newer) };
