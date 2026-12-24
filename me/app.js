@@ -78,7 +78,8 @@
   function toCC(r, label, opt = {}) {
     const one = (r, name) => { const slots = {}, subs = r.s.map((id, i) => id && r.e && r.e[i] && r.e[i] !== id ? { r: 1, out: id, in: r.e[i] } : null).filter(Boolean); r.s.forEach((id, i) => { slots[i + 1] = id || null; });
       return { name, pt: r.id, sp: r.best, from: r.jp ? 'jp' : undefined, team: { slots, libero: r.li || null, bench: [...new Set((r.e || []).concat(r.bank || r.bench || []).filter(id => id && id !== r.li && !r.s.includes(id)))].slice(0, 6), subs, coach: null } }; };
-    ls.set('hfh:scan:handoff', Object.assign({ v: 2, t: Date.now(), src: 'me', reg: opt.reg || P.reg, run: true, est: 0, vals: {} }, one(r, label || 'For you'), opt.duel ? { duel: 1, back: opt.back } : {}, opt.more ? { more: [one(opt.more.r, opt.more.name)] } : {}));
+    // sessionStorage: nur für den Simulator in diesem Tab. Aus dem localStorage nahm es ein anderer Tab, in dem er schon offen war (24.12.2026)
+    try { sessionStorage.setItem('hfh:scan:handoff', JSON.stringify(Object.assign({ v: 2, t: Date.now(), src: 'me', reg: opt.reg || P.reg, run: true, est: 0, vals: {} }, one(r, label || 'For you'), opt.duel ? { duel: 1, back: opt.back } : {}, opt.more ? { more: [one(opt.more.r, opt.more.name)] } : {}))); } catch (e) {}
     toast(opt.more ? T('Teams gehen an den CC-Simulator …', 'Sending the teams to the CC simulator …') : T('Team geht an den CC-Simulator …', 'Sending the team to the CC simulator …'));
     setTimeout(() => go('#cc/lineup'), 300);
   }

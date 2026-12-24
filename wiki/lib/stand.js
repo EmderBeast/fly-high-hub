@@ -22,13 +22,14 @@
         sets.concat(one).forEach((g) => {
           if (g.every((k) => d[k] === disk[k])) return;
           const mine = g.some((k) => m[k] !== own[k]);
-          g.forEach((k) => { if (!mine) { if (k in n) o[k] = n[k]; else delete o[k]; if (m[k] !== d[k]) neu = true; } own[k] = disk[k] = d[k]; });
+          // Nur ersetzen, was wirklich anders ist: Sonst hängt die Seite noch an der alten Liste, und was dort jemand ändert, ginge verloren
+          g.forEach((k) => { if (!mine && m[k] !== d[k]) { if (k in n) o[k] = n[k]; else delete o[k]; neu = true; } own[k] = disk[k] = d[k]; });
         });
         return neu;
       },
-      // Sichert, was hier geändert wurde. true = dabei kam auch etwas von woanders dazu
-      save(o) {
-        const neu = me.take(o), m = js(o); if (keys(m, own).every((k) => m[k] === own[k])) return neu;
+      // Sichert, was hier geändert wurde (mit alles auch das, was sich von selbst ergab). true = dabei kam auch etwas von woanders dazu
+      save(o, alles) {
+        const neu = me.take(o), m = js(o); if (!alles && keys(m, own).every((k) => m[k] === own[k])) return neu;
         try { root.localStorage.setItem(key, JSON.stringify(o)); disk = m; own = Object.assign({}, m); } catch (e) { /* voll oder gesperrt: gilt, solange die Seite offen ist */ }
         return neu;
       },

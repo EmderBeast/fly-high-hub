@@ -70,13 +70,13 @@ let bad = 0; const ok = (c, t, mehr = "") => { if (!c) bad++; console.log((c ? "
   ok(await warte(start), "„Main page“ im Rahmen führt auf die gespeicherte Startseite, obwohl zuletzt die andere App offen war", p.url());
   await p.evaluate(() => { location.hash = "#peak/lineup"; window.__da = 1; }); await warte(erklaert);
   await p.evaluate(() => { const i = document.createElement("input"); i.id = "schreibt"; document.body.append(i); i.focus();
-    localStorage.setItem("hfh:com:open", window.__alt = "abcd2345|" + (Date.now() - 864e5)); window.__skelett = 0; new MutationObserver(() => { if (document.getElementById("load").classList.contains("on")) window.__skelett++; }).observe(document.getElementById("load"), { attributes: true }); });
+    sessionStorage.setItem("hfh:com:open", window.__alt = "abcd2345|" + (Date.now() - 864e5)); window.__skelett = 0; new MutationObserver(() => { if (document.getElementById("load").classList.contains("on")) window.__skelett++; }).observe(document.getElementById("load"), { attributes: true }); });
   await c.setOffline(false);
   const reiter = () => p.evaluate(() => { const b = document.querySelector("#main iframe.on").contentDocument.querySelector("[data-nav][aria-current=page]"); return b && b.dataset.nav; });
   ok(await warte(async () => !/not saved/.test(await rahmen()) && await reiter() === "match", 15000) && /#peak\/lineup/.test(p.url()), "Netz wieder da: die App lädt von selbst und zeigt die gewünschte Seite", p.url());
   ok(await p.evaluate(() => window.__da === 1 && document.activeElement.id === "schreibt"), "die Hülle und die anderen Apps bleiben dabei stehen (offener Chat, laufendes Match), der Cursor auch");
   ok(await p.evaluate(() => window.__skelett > 0), "bis die App bereit ist, liegt das Lade-Skelett davor, nicht die halb geladene Seite");
-  ok(await p.evaluate(() => localStorage.getItem("hfh:com:open") === window.__alt), "der alte Merker einer anderen App bleibt alt");
+  ok(await p.evaluate(() => sessionStorage.getItem("hfh:com:open") === window.__alt), "der alte Merker einer anderen App bleibt alt");
   // wer inzwischen woanders ist, bleibt dort, auch wenn der Rahmen im Hintergrund lädt
   await c.setOffline(true); await p.goto(BASE + "/#scan/team").catch(() => {}); await warte(erklaert); await p.evaluate(() => { location.hash = "#wiki/home"; }); await warte(start);
   await c.setOffline(false); await p.waitForTimeout(1500); ok(/#wiki\/home|#home|\/$/.test(p.url()) && await start(), "wer inzwischen eine andere Seite gewählt hat, bleibt dort", p.url());

@@ -52,7 +52,7 @@ const WEGE = [
     p.errs = []; p.got = []; p.on('pageerror', e => p.errs.push(String(e.message || e))); p.on('request', r => { if (/\/cc\/data\//.test(r.url())) p.got.push(r.url().replace(/.*\/data\//, '')); });
     await p.addInitScript(([save, real]) => { if (save) Object.defineProperty(navigator, 'connection', {value: {saveData: true}}); if (real) Object.defineProperty(Navigator.prototype, 'webdriver', {get: () => false}); }, [!!save, !!real]);
     if (kurz) await p.addInitScript(() => { const st = window.setTimeout; window.setTimeout = (f, ms, ...a) => st(f, ms === 20000 ? 700 : ms, ...a); });
-    if (ls) await p.addInitScript(o => { if (!sessionStorage.once) { sessionStorage.once = 1; for (const k in o) localStorage.setItem(k, o[k]); } }, ls);
+    if (ls) await p.addInitScript(o => { if (!sessionStorage.once) { sessionStorage.once = 1; for (const k in o) (k === 'hfh:scan:handoff' ? sessionStorage : localStorage).setItem(k, o[k]); } }, ls);
     if (teil) await p.route('**/cc/data/**', async r => { if (teil[0].test(r.request().url())) await new Promise(z => setTimeout(z, teil[1])); r.continue().catch(() => {}); });
     await p.goto(BASE + '/cc/', {waitUntil: 'load'}); await p.waitForFunction(() => window.HFH && HFH.ccApi && document.querySelector('.teamtabs'), null, {timeout: 60000});
     if (prof) {
@@ -140,14 +140,14 @@ const WEGE = [
         const da = await wait(p, win('#tut'), 6000), s = await p.evaluate(() => [((document.querySelector('#tut .tut-card') || {}).innerText || '').split('\n')[0], !!document.querySelector('.hfh-lz')]); ok('mit Netz kommt erst die Seite, dann der Rundgang mit allen Schritten', da && !s[1] && !/1 (of|von) 1\b/.test(s[0]), JSON.stringify(s)); await p.context().close(); },
       async () => { const p = await open({save: true}), team = row('gl', 5501), ids = [...Object.values(team.team.slots), team.team.libero]; await p.route('**/cc/data/tierlisten.*', r => r.abort()); // die gemessene Ausrüstung kommt nicht
         const gib = async eigene => { await p.evaluate(([t, ids, eigene]) => { const A = HFH.ccApi(); document.querySelectorAll('.toast').forEach(x => x.remove()); if (eigene) for (const id of ids) A.S.profiles.mine.roster[id] = Object.assign(A.PL(id), {lv: 70});
-          localStorage.setItem('hfh:scan:handoff', JSON.stringify(Object.assign({v: 2, t: Date.now(), src: 'me', reg: 'gl', run: false, est: 0, vals: {}}, t))); dispatchEvent(new Event('focus')); }, [team, ids, eigene]);
-          await wait(p, "!localStorage.getItem('hfh:scan:handoff') && !!document.querySelector('.toast')", 8000); return p.evaluate(() => [...document.querySelectorAll('.toast')].map(x => x.innerText).join(' ')); };
+          sessionStorage.setItem('hfh:scan:handoff', JSON.stringify(Object.assign({v: 2, t: Date.now(), src: 'me', reg: 'gl', run: false, est: 0, vals: {}}, t))); dispatchEvent(new Event('focus')); }, [team, ids, eigene]);
+          await wait(p, "!sessionStorage.getItem('hfh:scan:handoff') && !!document.querySelector('.toast')", 8000); return p.evaluate(() => [...document.querySelectorAll('.toast')].map(x => x.innerText).join(' ')); };
         const ohne = await gib(false), mit = await gib(true); ok('fehlt die gemessene Ausrüstung, sagt sie es, aber nur bei Karten ohne eigene Werte', /standard values/.test(ohne) && /Team added/.test(mit) && !/standard values/.test(mit), JSON.stringify([ohne, mit])); await p.context().close(); },
     ];
     for (const src of ['scan', 'me']) for (const [was, re, ms] of [['die Ansicht kommt später', /\/soon\./, 1800], ['ihre Fenster kommen später', /\/ui\./, 3500], ['die Teams kommen später', /tierlisten/, 1800], ['alles kommt gleich', /^$/, 0]]) FAELLE.push(async () => {
       const team = row('gl', 5501), h = Object.assign({v: 2, t: Date.now(), src: src === 'me' ? 'me' : undefined, reg: 'gl', run: false, est: 0, vals: {}}, team, {name: 'Probe'});
       const p = await open({save: true, ls: {'hfhcc.soon': 'true', 'hfh:scan:handoff': JSON.stringify(h)}, teil: [re, ms]});
-      const sagt = src === 'scan' || !/Teams/.test(was) || await wait(p, "/on its way/.test(document.body.innerText)", 6000), weg = await wait(p, "!localStorage.getItem('hfh:scan:handoff')", 15000); await wait(p, 'HFH.X_SOON', 8000); await warte(700);
+      const sagt = src === 'scan' || !/Teams/.test(was) || await wait(p, "/on its way/.test(document.body.innerText)", 6000), weg = await wait(p, "!sessionStorage.getItem('hfh:scan:handoff')", 15000); await wait(p, 'HFH.X_SOON', 8000); await warte(700);
       const s = await p.evaluate(() => { const S = HFH.ccApi().S; return {name: S.teamName, soon: !!(HFH.soonCur && HFH.soonCur()) || !!document.querySelector('.pf-soon.on, .pf-soon[aria-pressed="true"]'), slot: (S.team.slots[1] || {}).id, note: !!document.querySelector('.hfh-lz')}; });
       ok(`„Bald in Global“ war an, Team aus ${src === 'me' ? '„Für dich“' : 'dem Scanner'} (${was}): das Team ist offen`, sagt && weg && !s.soon && !s.note && /^Probe/.test(s.name) && s.slot === team.team.slots[1], JSON.stringify([sagt, weg, s])); await p.context().close(); });
     const eins = async () => { for (let f; (f = FAELLE.shift());) await f().catch(e => ok('Ablauf', false, String(e.message).split('\n')[0])); }; await Promise.all([eins(), eins(), eins()]);
