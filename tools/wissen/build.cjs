@@ -142,6 +142,9 @@ for (const [kind, mode, test] of [["cc-soon", "CC", (n) => `${n} CC tier test`],
 chunks.push(...require("./ueberblick.cjs")({ hub: HUB, chunks, cards, release: wiki.release, made: wiki.relMade, cc: cc.tierData, peak: extra.tierData, best: ccBest, memName: memory.memName }));
 // Einsteigerfragen: Resonance Swap, wie viele Karten es gibt
 chunks.push(...require("./grundfragen.cjs")({ hub: HUB, raw, release: wiki.release, made: wiki.relMade, nm: extra.nm }));
+// „Ich habe Korai nicht, wen nehme ich stattdessen?“: Ersatz je Karte der Bestteams
+const keyOf = (mode, reg, who) => require("./teamkey.cjs")(mode === "cc" ? cc.best(reg === "gl" ? "g" : "jp", who[0]) : require("./peak-text.cjs").best[reg][who]);
+chunks.push(...require("./ersatz.cjs")({ hub: HUB, raw, why: cc.why, keyOf, nm: extra.nm, memName: memory.memName }));
 const SITE = "https://fly-high-hub.pages.dev/";
 for (const c of chunks) {
   c.text = String(c.text || "").replace(/https:\/\/claude\.ai\/artifact\/Hzk2J5V4nWn73TZ7fp58Mx/g, SITE);
@@ -173,6 +176,9 @@ write("chat-api/daten.js", `// Erzeugt mit tools/wissen/build.cjs. Nicht von Han
 const wissen = Object.entries({ "00-ueber-emder.md": fest("00-ueber-emder.md"), ...files }).map(([f, t]) => `<datei name="${f}">\n${t}\n</datei>`).join("\n\n");
 const prompt = read("tools", "wissen", "web-regeln.md").trim().replace("{{WISSEN}}", () => wissen);
 // Über 100.000 Tokens kostet jede Anfrage an Haiku das Fünffache. Gemessen: etwa 2,1 Zeichen je Token.
+// Der Discord-Bot nimmt höchstens 110.000 Zeichen an (src/wissen.js, MAX_TEXT). Darüber lehnt er den ganzen Stand ab und antwortet still mit dem alten weiter
+const botText = Object.values(files).reduce((n, t) => n + t.length, 0);
+if (botText > 108000) throw new Error(`Texte für den Discord-Bot zu lang: ${botText} Zeichen, höchstens 108000. Neue Regeln mit "prompt": false in fest/funde.json stehen nur in der Suche`);
 if (prompt.length > 170000) throw new Error(`Prompt des Web-Chats zu lang: ${prompt.length} Zeichen, höchstens 170000 (Preisstufe ab 100.000 Tokens)`);
 write("chat-api/prompt.js", `// Erzeugt mit tools/wissen/build.cjs. Nicht von Hand ändern.\nexport const SYSTEM = ${JSON.stringify(prompt)};\n`);
 

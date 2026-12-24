@@ -99,7 +99,7 @@
   function servers() {
     $('#servers').innerHTML = L.servers.map(s => { const x = sum && sum.servers.find(y => y.id === s.id);
       return `<button data-srv="${s.id}" aria-pressed="${s.id === srv}">${s.flag} ${esc(s.name)}<small>${x ? x.done + ' of ' + x.total + ' confirmed' : '&nbsp;'}</small><div class="meter"><i style="width:${x && x.total ? Math.round(100 * x.done / x.total) : 0}%"></i></div></button>`; }).join('');
-    $('#capnote').textContent = CAP[server().cap] || '';
+    $('#capnote').textContent = srv === 'jp' ? 'New: the HFH Client can record Japan too (choose “Japan (official)” on its start page). Not tried with a real Japan login yet, tell us on Discord how it goes.' : CAP[server().cap] || '';
   }
   // Club Contest: Global has none on the Tuesday game day (daily reset 06:00 UTC), other servers are not known.
   const ccClosed = (now = Date.now()) => { if (srv !== 'gl') return 0; const h = 6 * 3600e3, day = Math.floor((now - h) / 86400e3);
