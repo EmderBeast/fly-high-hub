@@ -2,7 +2,8 @@
 // zwischen Freunden. Nur mit Client-Token (Hub-Konto). Text kommt immer als reiner Text zurück, der Client zeigt ihn auch so.
 //
 //   GET  /api/client/chat?room=main|help|friends|<Freundescode>[&after=<nr>|&before=<nr>]
-//                       → {msgs:[{id, name, avatar, at, body, mine, hidden?}], last, me:{admin, wait}}   höchstens 50, älteste zuerst
+//                       → {msgs:[{id, who, team?, name, avatar, at, body, mine, hidden?}], last, me:{admin, wait}}   höchstens 50, älteste zuerst
+//                       who = gleiche Nummer, gleicher Absender (zufällig vergeben). team = gehört wirklich zum Hub. avatar = Nummer für people?img=
 //   GET  /api/client/chat?sum=1&main=<nr>&help=<nr>&friends=<nr>   → {main, help, friends, dm:[{code, name, last, new}]}
 //                       Zahl neuer Nachrichten seit der zuletzt gesehenen Nummer (dm: seit dem letzten Öffnen, höchstens 99)
 //   POST {op:"send", room, body, key}      key = eigene Kennung der Nachricht: derselbe key zweimal gesendet steht nur einmal da
@@ -11,7 +12,7 @@
 //   POST {op:"seen", room:<Freundescode>, id}
 // Regeln: 10 Nachrichten in der Minute, 500 Zeichen, Links in den ersten 3 Tagen nach der Anmeldung im Hub gesperrt, blockierte
 // Nutzer sehen einander nicht. Gelöscht wird nach 30 Tagen (main, help) und 90 Tagen (friends, privat).
-import { json, err, userOf, ensurePeople, schema, readJson, rate, clean, hasLink, isNew, areFriends, blocked, uidOfCode, report } from "../../../chat-api/people.js";
+import { json, err, userOf, ensurePeople, schema, readJson, rate, clean, hasLink, isNew, areFriends, blocked, uidOfCode, report, ADMIN_H, sha256, faces } from "../../../chat-api/people.js";
 
 const MAX = 500, PAGE = 50, PER_MIN = 10, DAYS = { open: 30, own: 90 };
 const ensureChat = schema([
@@ -39,8 +40,10 @@ async function list(db, u, q) {
   const rs = await db.prepare(`SELECT c.id, c.uid, c.at, c.body, c.hidden, us.name, us.avatar FROM client_chat c JOIN users us ON us.id = c.uid
     WHERE ${R.where} AND ?2 != '' AND c.id ${before ? "<" : ">"} ?3 AND ${NOT_BLOCKED} AND (c.hidden = 0 OR c.uid = ?1 OR ?4 = 1) ORDER BY c.id ${after && !before ? "ASC" : "DESC"} LIMIT ${PAGE}`)
     .bind(u.id, R.room, before || after, u.admin ? 1 : 0).all();
-  const rows = rs.results || []; if (!(after && !before)) rows.reverse();
-  return json({ msgs: rows.map(r => ({ id: r.id, name: r.name || "?", avatar: r.avatar || "", at: r.at, body: r.body, mine: r.uid === u.id, ...(r.hidden ? { hidden: true } : {}) })),
+  const rows = await faces(db, rs.results || []); if (!(after && !before)) rows.reverse();
+  const team = new Set();   // wer wirklich zum HFH gehört, sagt der Hub, nicht der Name
+  for (const id of new Set(rows.map(r => r.uid))) if (ADMIN_H.includes(await sha256(id))) team.add(id);
+  return json({ msgs: rows.map(r => ({ id: r.id, ...(r.face ? { who: r.face } : {}), ...(team.has(r.uid) ? { team: true } : {}), name: r.name, avatar: r.avatar || "", at: r.at, body: r.body, mine: r.uid === u.id, ...(r.hidden ? { hidden: true } : {}) })),
     last: rows.length ? rows[rows.length - 1].id : after, me: { admin: u.admin, ban: u.ban, links: !isNew(u) } });
 }
 async function send(db, u, b) {
@@ -73,7 +76,7 @@ async function sum(db, u, q) {
   const at = k => Math.floor(+q.get(k) || 0);
   const [main, help, friends] = [await n(`c.room = 'main'`, at("main")), await n(`c.room = 'help'`, at("help")), await n(`c.room IN (SELECT 'f:' || b FROM client_friends WHERE a = ?1 AND state = 'ok')`, at("friends"))];
   const fr = await db.prepare(`SELECT s.uid, s.code, us.name, us.avatar FROM client_social s JOIN users us ON us.id = s.uid WHERE s.uid IN ${FRIENDS}`).bind(u.id).all(), dm = [];
-  const rooms = new Map((fr.results || []).map(f => [dmRoom(u.id, f.uid), f]));
+  const rooms = new Map((await faces(db, fr.results || [])).map(f => [dmRoom(u.id, f.uid), f]));
   if (rooms.size) {
     // je Freund die letzte Nummer und was seit dem letzten Öffnen neu ist, in einer Abfrage
     const names = [...rooms.keys()];

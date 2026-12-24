@@ -38,11 +38,30 @@ const err = (m, s = 400) => json({ error: m }, s);
 async function sha256(s) { const d = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(s)); return [...new Uint8Array(d)].map(x => x.toString(16).padStart(2, "0")).join(""); }
 const str = (v, n) => typeof v === "string" ? v.replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f]/g, " ").trim().slice(0, n) : "";
 // keine privaten Daten in der Liste: E-Mail-Adressen und lange Ziffernfolgen (Telefon, Konto) werden unkenntlich gemacht. Lesbar bleiben ein
-// Datum und Links zu YouTube und Discord, denn sie sind oft der Beleg
-const LINK = /(?<![\w./-])((?:https?:\/\/)?(?:(?:www|m|ptb|canary|cdn|media)\.)?(?:youtube\.com|youtu\.be|discord\.com|discord\.gg|discordapp\.(?:com|net))\/[^\s<>"']*)/i;
-const MD = "(?:0?[1-9]|[12]\\d|3[01])", DATE = new RegExp(`(?<!\\d)(?:20\\d\\d[-/]${MD}[-/]${MD}|${MD}[-/]${MD}[-/]20\\d\\d)(?!\\d)`, "g");
-const digits = m => { const rest = m.replace(DATE, " "); return rest !== m && rest.replace(/\D/g, "").length < 5 ? m : "[number]"; };   // Datum, höchstens noch mit Uhrzeit
-const scrub = t => t.replace(/[\w.+-]+@[\w-]+\.[\w.-]+/g, "[email]").split(LINK).map((x, i) => i % 2 ? x : x.replace(/\+?\d[\d \-/]{8,}\d/g, digits)).join("");
+// Datum, Spielstände, Punkte mit Trennzeichen (924.000.000) und Links zu YouTube und Discord, denn sie sind oft der Beleg
+// >>> Nummern schwärzen: dieselben Zeilen in functions/api/client/feedback.js und hub/wrong.js (tools/hub/stimmt-nicht-test.cjs vergleicht sie).
+// Ohne „(?<!“, denn daran scheitert ein ganzes Skript in Safari vor 16.4
+const MAIL = /[\w.+-]+@[\w-]+\.[\w.-]+/g;
+const LINK = /(^|[^\w./-])(?:https?:\/\/)?(?:(?:www|m|ptb|canary|cdn|media)\.)?(?:youtube\.com|youtu\.be|discord\.com|discord\.gg|discordapp\.(?:com|net))\/[^\s<>"']*/gi;
+const D2 = "(?:0?[1-9]|[12]\\d|3[01])", DATE = new RegExp(`(^|\\D)(?:20\\d\\d[-/]${D2}[-/]${D2}|${D2}[-/]${D2}[-/]20\\d\\d)(?!\\d)`, "g"), MONTH = /(^|\D)(?:0?[1-9]|1[0-2])[-/]20[23]\d(?!\d)/g, SINCE = /(^|\D)(?:0?[1-9]|1[0-2])\/202[4-9](?= )/g;
+// Spielstände wie „3-1 25-20 27-25 12-10“: bis 30 Punkte, darüber geht es nur noch mit höchstens zwei Punkten Abstand weiter
+const isSet = x => { const [a, b] = x.split("-").map(Number), hi = Math.max(a, b); return !/^0\d|-0\d/.test(x) && hi <= 50 && (hi <= 30 || Math.abs(a - b) <= 2); };
+const digits = m => {
+  if (/^\d\d?-\d\d?(?: +\d\d?-\d\d?)+$/.test(m) && m.split(/ +/).every(isSet)) return m;
+  // Datum, höchstens noch mit Uhrzeit. Nach Monat und Jahr darf nur mit Schrägstrich und Abstand noch etwas stehen („seit 12/2026 25 Züge“), denn „02-2012-3456“ ist eine Telefonnummer
+  const left = t => t.replace(/\D/g, "").length, rest = m.replace(DATE, "$1 "), since = rest.replace(SINCE, "$1 ");
+  if ((rest !== m && left(rest) < 5) || !left(rest.replace(MONTH, "$1 ")) || (since !== rest && left(since) < 4)) return m;
+  // Neun Ziffern sind ein Punktestand oder eine Nummer, die jemandem gehört (Telefon, Konto, Spieler). Ansehen kann man es ihnen nicht, darum bleiben
+  // die ersten drei stehen: Sie sagen, wie viele Millionen Punkte es sind, aber nicht, wem die Nummer gehört
+  return left(m) === 9 && m[0] !== "+" ? m.replace(/\D/g, "").slice(0, 3) + "xxxxxx" : "[number]";
+};
+const scrub = s => {
+  s = String(s || "").replace(MAIL, "[email]"); let out = "", at = 0;
+  const part = t => t.replace(/\+?\d[\d \-/]{8,}\d|\b\d{9}\b/g, digits);
+  s.replace(LINK, (m, a, i) => { out += part(s.slice(at, i + a.length)) + m.slice(a.length); at = i + m.length; });
+  return out + part(s.slice(at));
+};
+// <<<
 
 async function sessionUid(req, db) {
   const tok = cookie(req, "hfh_s"); if (!tok || tok.length > 100) return null;
