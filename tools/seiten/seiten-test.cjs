@@ -47,7 +47,8 @@ console.log('Vollständig');
   leer(`was in Japan geändert ist, steht dabei (${art3.map(([k]) => Object.keys(J[k]).length).join(' + ')})`, art3.flatMap(([k, kind]) => Object.keys(J[k]).filter(id => !/<b>(Changed in )?Japan( since [^<]*)?:<\/b>/.test(html(url({ kind, id: +id })))).map(id => `${kind} ${id}`)));
   // Safari liest „2026-12-09Z“ nicht: jeder Zeitpunkt braucht Tag, Uhrzeit und Zone
   leer('jeder Zeitpunkt für die Marken „in 3 Tagen“ ist vollständig', pages.flatMap(p => [...html(p.path).matchAll(/ data-[se]="([^"]*)"/g)].map(m => m[1]).filter(s => s && !/^\d{4}-\d\d-\d\dT\d\d:\d\d(Z|\+09:00)$/.test(s)).slice(0, 1).map(s => `${p.path}: ${s}`)));
-  leer('kein Satz behauptet, dass etwas schon läuft (der Bau kennt den Tag nicht, an dem jemand liest)', pages.filter(p => /Global since|\bcurrently\b|right now/i.test(text(html(p.path)))).map(p => `${p.path}: ${text(html(p.path)).match(/.{30}(Global since|currently|right now).{20}/i)}`));
+  const satz = p => text(html(p.path).replace(/<\/(h\d|p|li|td|th|div)>/g, '$& · '));   // Überschrift und Absatz sind zwei Sätze
+  leer('kein Satz behauptet, dass etwas schon läuft (der Bau kennt den Tag nicht, an dem jemand liest)', pages.filter(p => /Global since|\bcurrently\b|right now/i.test(satz(p))).map(p => `${p.path}: ${satz(p).match(/.{0,30}(Global since|currently|right now).{0,20}/i)}`));
   leer('kein Satz mit einer Lücke (zwei Punkte, leere Klammer, „with .“)', pages.flatMap(p => { const h = html(p.path); return [h.match(/<meta name="description" content="([^"]*)">/)[1], ...[...h.matchAll(/<p[^>]*class="(?:h-lead|h-cp)"[^>]*>([\s\S]*?)<\/p>/g)].map(m => m[1])].map(t => X.plain(t.replace(/<[^>]+>/g, '')).trim()).filter(t => /(^|[^.])\.\.($|[^.])|\(\s*\)|[?:,;]\s*[.,;]|\s[.,;:](\s|$)|\b(with|by|for|and|of|to)\s*(\.|$)|  /.test(t)).slice(0, 1).map(t => `${p.path}: ${t}`); }));
   leer('kein japanischer Text auf den englischen Seiten', pages.filter(p => /[\u3040-\u30ff\u3400-\u9fff]/.test(text(html(p.path)))).map(p => `${p.path}: ${text(html(p.path)).match(/.{0,30}[\u3040-\u30ff\u3400-\u9fff].{0,20}/)}`));
 }
@@ -75,6 +76,14 @@ console.log('Gleiche Antwort wie der Bot');
     for (const [, s, st, v] of t[3].matchAll(/(attack|defense) ([SABCDEF]) ([+-][\d.]+)/g)) { k++; const z = (+v > 0 ? '+' : +v < 0 ? '−' : '±') + Math.abs(+v); if (!h.includes(`<span class="pg-rank t${st}">${st}</span><span><b>${s === 'attack' ? 'Attack' : 'Defense'}</b> ${z} points`)) fp.push(`${p.name}: ${s} ${st} ${v}`); }
   }
   leer(`Peak Challenge: ${k} Stufen und Punkte`, k > 200 ? fp : [`nur ${k} Werte gelesen`, ...fp]);
+  // Neue Bestteams seit der Rechnung der Liste: dieselben Angaben wie Bot und CC-Seite, sonst passt „100,4 % des besten Teams“ nicht zu /best-teams/
+  const seit = cc.since || {}, ohne = [], glatt = f => html(f).replace(/<[^>]+>/g, '').replace(/\u00a0/g, ' ');
+  for (const [reg, name] of [['gl', 'Global'], ['jp', 'Japan']]) {
+    const N = seit[reg], lang = `new best teams on ${name === 'Japan' ? 'the Japanese server' : name}`, kurz = `${name}: compared with the best teams before`;
+    for (const f of ['tier-list/club-contest/', ...(reg === 'gl' ? ['tier-list/'] : [])]) if (glatt(f).includes(lang) !== !!N || (N && !glatt(f).includes(`${N.from} to ${N.to} % stronger`))) ohne.push(`${f}: Hinweis zu ${name} ${N ? 'fehlt' : 'zu viel'}`);
+    for (const p of X.players) { const soll = !!(N && p.cc[reg]); if (glatt(url(p)).includes(kurz) !== soll) ohne.push(`${url(p)}: Hinweis zu ${name} ${soll ? 'fehlt' : 'zu viel'}`); }
+  }
+  leer(`Neuere Bestteams als die Tierliste (${Object.keys(seit).join(', ') || 'keine'}): Hinweis an jeder Prozentzahl`, ohne);
   const bt = html('best-teams/'), reihe = id => { const s = bt.slice(bt.indexOf(`<section class="pg-sec" id="${id}">`)); return s.slice(0, s.indexOf('<section class="pg-sec"', 9) > 0 ? s.indexOf('<section class="pg-sec"', 9) : undefined).split('Defense teams').map(x => [...x.matchAll(/<h4>No\. (\d+)<\/h4>/g)].map(m => +m[1]).join()); };
   leer('Beste Peak-Teams: je Region und Seite die Plätze 1, 2 und 3', ['peak-global', 'peak-japan'].flatMap(id => reihe(id).filter(r => r !== '1,2,3').map(r => `${id}: ${r}`)));
   const jpTop = W.filter(c => c.kind === 'peak-team').flatMap(c => [...c.text.matchAll(/JP (attack|defense) team #([123])\b/g)].map(() => c)).length; ok(jpTop >= 6, 'der Bot kennt dieselben sechs Japan-Teams');

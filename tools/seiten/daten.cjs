@@ -175,7 +175,7 @@ module.exports = (HUB) => {
   const gachaText = require("../wissen/ziehen.cjs")(HUB).chunks.find((c) => c.kind === "gacha").text, ccText = cc.chunks.find((c) => c.kind === "cc" && /how it works/.test(c.title)).text;
 
   return { D, REL, POS, RARS, SPEC, ROLE, RESO, made: wiki.relMade, version: cc.version, lag: wiki.lag, tierDates: { cc: cc.tierData.date, ccVer: cc.tierData.ver, peak: pt.date, peakVer: pt.ver }, ccCut: Object.fromEntries(cc.tierData.cut), peakCut: pt.cut, tierOf,
-    players, P, memories, M, bonds, schools, coaches, collections, collLevels: D.collLevels, banners, bans, KIND, art, idx, codes: w.HFH_CODES, contest, teamsCC, teamsPeak: Object.values(extra.peakTeams), inBest, teamsWith, together, pageOf, coachName: extra.coachNm, exercising, gachaText, ccText, memDate: MD.date, ccOrder: wiki.ccOrder, ccSpec: wiki.ccSpec, ccCounter: wiki.ccCounter, tierCC: cc.tierData, best: cc.best, soon: extra.chunks.filter((c) => c.kind === "cc-soon" || c.kind === "peak-soon"),
+    players, P, memories, M, bonds, schools, coaches, collections, collLevels: D.collLevels, banners, bans, KIND, art, idx, codes: w.HFH_CODES, contest, since: cc.since, teamsCC, teamsPeak: Object.values(extra.peakTeams), inBest, teamsWith, together, pageOf, coachName: extra.coachNm, exercising, gachaText, ccText, memDate: MD.date, ccOrder: wiki.ccOrder, ccSpec: wiki.ccSpec, ccCounter: wiki.ccCounter, tierCC: cc.tierData, best: cc.best, soon: extra.chunks.filter((c) => c.kind === "cc-soon" || c.kind === "peak-soon"),
     esc, slug, nice, name, skillName, plain, text };
 };
 module.exports.slug = slug;

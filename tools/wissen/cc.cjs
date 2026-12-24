@@ -90,10 +90,11 @@ Not in this knowledge: how many attempts the club has and which rewards it gets.
     const neu = Object.keys(BASE[reg]).filter((k) => fassung(k) !== BASE[reg][k]), N = NEU[reg]; if (!neu.length) continue;
     if (!N || neu.some((k) => fassung(k) !== N.v[k])) throw new Error(`cc/index.html: ${neu.join(", ")} ist neuer als die Tierliste, TL3_NEW.${reg} ${N ? "gehört zu anderen Fassungen" : "fehlt"} (seit wann, wie viel stärker, für welche Fassungen)`);
     const rated = new Set(T[reg].map((x) => +x.id)), named = new Set(neu.flatMap((k) => BEST_WHY[k].rows.map((r) => r.n))), opp = neu.map((k) => BEST_WHY[k].opp);
-    const miss = [...byId.values()].filter((x) => ["SP", "UR", "SSR", "SR"].includes(x.rarity) && named.has(nm(x.id)) && !rated.has(x.id)).map((x) => nm(x.id));
+    const miss = [...byId.values()].filter((x) => ["SP", "UR", "SSR", "SR"].includes(x.rarity) && named.has(nm(x.id)) && !rated.has(x.id)).map((x) => x.id), names = miss.map(nm);
     since[reg] = {
-      de: `Seit dem ${N.date} gibt es für ${reg === "jp" ? "JP" : "Global"} neue Bestteams gegen ${join(opp, "und")}, ${N.from} bis ${N.to} % stärker als die davor. Die Prozente dieser Liste vergleichen noch mit den Bestteams davor. Gegen die neuen wären sie niedriger, die Reihenfolge der Karten bleibt ein guter Anhaltspunkt.${miss.length ? ` In den neuen Teams, aber noch nicht in der Liste: ${join(miss, "und")}.` : ""}`,
-      en: `New ${reg === "jp" ? "JP" : "Global"} best teams against ${join(opp, "and")} since ${N.date}, ${N.from} to ${N.to} % stronger than the ones before. The percentages of the tier list still compare with the best teams before that. Against the new ones they would be lower, the order of the cards remains a good guide.${miss.length ? ` In the new teams, but not in the list yet: ${join(miss, "and")}.` : ""}`,
+      date: N.date, from: N.from, to: N.to, opp, miss,
+      de: `Seit dem ${N.date} gibt es für ${reg === "jp" ? "JP" : "Global"} neue Bestteams gegen ${join(opp, "und")}, ${N.from} bis ${N.to} % stärker als die davor. Die Prozente dieser Liste vergleichen noch mit den Bestteams davor. Gegen die neuen wären sie niedriger, die Reihenfolge der Karten bleibt ein guter Anhaltspunkt.${miss.length ? ` In den neuen Teams, aber noch nicht in der Liste: ${join(names, "und")}.` : ""}`,
+      en: `New ${reg === "jp" ? "JP" : "Global"} best teams against ${join(opp, "and")} since ${N.date}, ${N.from} to ${N.to} % stronger than the ones before. The percentages of the tier list still compare with the best teams before that. Against the new ones they would be lower, the order of the cards remains a good guide.${miss.length ? ` In the new teams, but not in the list yet: ${join(names, "and")}.` : ""}`,
       kurz: `The ${reg === "jp" ? "JP" : "Global"} percentages compare with the best teams before ${N.date}, today's are ${N.from} to ${N.to} % stronger.`,
     };
   }
@@ -205,6 +206,6 @@ Not in this knowledge: how many attempts the club has and which rewards it gets.
     Object.entries(worn).sort((a, b) => b[1].teams.size - a[1].teams.size)
       .map(([id, w]) => `- ${mem.get(+id).name.replace(/[^:]*$/, title)} (${mem.get(+id).pos}): in ${w.teams.size} von ${teamCount} Teams, auf ${[...w.by].join(", ")}`).join("\n");
   const jpRank = (id) => { const x = (per[id] || []).find((q) => q.reg === "jp"); return x ? `${x.x.t === "L" ? "Libero" : x.x.t}${x.x.t === "L" ? ` Platz ${x.rk}` : ""} (${D(x.x.v)})` : ""; };
-  return { version, teams, tier, chunks, best, why: BEST_WHY, lower, jpRank, tierData: T, dates: { tier: T.date, pot: P.date } };
+  return { version, teams, tier, chunks, best, why: BEST_WHY, lower, jpRank, tierData: T, since, dates: { tier: T.date, pot: P.date } };
 };
 module.exports.grab = grab;
