@@ -11,10 +11,11 @@ let bad = 0; const ok = (c, msg, more) => { console.log((c ? "ok   " : "FAIL ") 
 (async () => {
   const S = await serve(HUB), browser = await chromium.launch(), errors = [], t0 = Date.now(); let nr = 0;
   const account = k => { const r = S.raw.prepare(`SELECT v FROM items WHERE uid = ? AND k = ?`).get(UID, k); return r ? r.v : undefined; }, backups = () => S.raw.prepare(`SELECT label FROM backups ORDER BY id`).all().map(b => b.label);
-  const until = async (f, ms = 6000) => { for (const end = Date.now() + ms; Date.now() < end; await sleep(50)) if (await f()) return true; return false; };
+  // So lange darf etwas dauern, das kommen soll. Auf GitHub laufen mehrere Browser zugleich, da braucht eine Seite auch mal 10 Sekunden statt einer halben
+  const until = async (f, ms = 20000) => { for (const end = Date.now() + ms; Date.now() < end; await sleep(50)) if (await f()) return true; return false; };
   // Eine Seite in einem eigenen Browser. user: angemeldet, data: das liegt schon im Speicher
   async function open({ user = false, data = {}, lang = "de", hash = "#wiki/events", size = [1280, 800] } = {}) {
-    const c = await browser.newContext({ viewport: { width: size[0], height: size[1] }, locale: "de-DE", timezoneId: "Europe/Berlin", serviceWorkers: "block", deviceScaleFactor: SHOTS ? 2 : 1 }); c.setDefaultTimeout(8000);
+    const c = await browser.newContext({ viewport: { width: size[0], height: size[1] }, locale: "de-DE", timezoneId: "Europe/Berlin", serviceWorkers: "block", deviceScaleFactor: SHOTS ? 2 : 1 }); c.setDefaultTimeout(30000);
     const login = async uid => { const tok = ("g" + ++nr).padEnd(40, "x"); await S.session(tok, uid); await c.addCookies([{ name: "hfh_s", value: tok, url: S.origin }]); }; if (user) await login(UID);
     await c.route(u => u.origin !== S.origin, r => r.abort());
     await c.addInitScript(d => { try { if (!localStorage.getItem("hfh:lang")) for (const k in d) localStorage.setItem(k, d[k]); } catch (e) {} }, { "hfh:lang": lang, ...data });
@@ -45,14 +46,14 @@ let bad = 0; const ok = (c, msg, more) => { console.log((c ? "ok   " : "FAIL ") 
     ok(!!label && !/anmelden/i.test(label), `Gerät mit Konto, Dienst antwortet nicht: Der Konto-Knopf bleibt da (${label || "weg"})`);
     await d.p.evaluate(() => { localStorage.setItem("hfh:pins", '[{"id":"unterwegs"}]'); HFHAccount.android.again = () => { window.__again = (window.__again || 0) + 1; }; HFHAccount.open(); }); const t = await d.text();
     ok(CUT.test(t) && /bleibt in diesem Browser/.test(t) && !NOT_YET.test(t) && await d.p.$$eval('#acct a[href="/status/"]', L => L.length) === 1 && !await d.p.$("#acct .dbtn"), "das Fenster sagt, was los ist, und führt zur Statusseite", t.slice(0, 400)); await d.shot("konto-nicht-erreichbar");
-    await d.p.click('#acct [data-a="retry"]').catch(() => {}); ok(await until(async () => CUT.test(await d.text()) && !await d.p.$('#acct [data-a="retry"][disabled]'), 3000), "„Noch einmal versuchen“ ohne Erfolg: es bleibt dabei");
+    await d.p.click('#acct [data-a="retry"]').catch(() => {}); ok(await until(async () => CUT.test(await d.text()) && !await d.p.$('#acct [data-a="retry"][disabled]')), "„Noch einmal versuchen“ ohne Erfolg: es bleibt dabei");
     S.down = false; await d.p.click('#acct [data-a="retry"]').catch(() => {});
     ok(await d.says(/Angemeldet als Test/) && !CUT.test(await d.text()) && await d.btn() !== label, "der Dienst ist wieder da: ein Klick, und man ist angemeldet", [await d.btn(), (await d.text()).slice(0, 100)]);
     ok(await until(() => /unterwegs/.test(account("hfh:pins") || "")), "was in der Zwischenzeit geändert wurde, ist im Konto", account("hfh:pins")); ok(await until(async () => await d.p.evaluate(() => window.__again) === 1), "die Android-App erfährt davon, genau einmal", await d.p.evaluate(() => window.__again)); await d.c.close(); }
   for (const lang of ["de", "en"]) {
     S.down = true; const d = await open({ lang }); await d.p.waitForFunction(() => window.HFHAccount && HFHAccount.on === false); ok(/Mit Discord anmelden|Log in with Discord/.test(await d.btn()), `Besucher ohne Konto (${lang}): Der Knopf zum Anmelden bleibt da`, await d.btn());
     await d.p.click("#acctBtn", { timeout: 1500 }).catch(() => {}); await d.says(/Anmeldung geht gerade nicht|Logging in is not/); const t = await d.text(); ok((lang === "de" ? /Anmeldung geht gerade nicht/ : /Logging in is not possible right now/).test(t) && !/eingeschaltet|switched on/.test(t) && !await d.p.$("#acct .dbtn"), "das Fenster sagt es, statt nach Discord zu schicken", t.slice(0, 300)); await d.shot("anmelden-nicht-moeglich-" + lang);
-    S.down = false; await d.p.evaluate(() => dispatchEvent(new Event("online"))); ok(!!await d.p.waitForSelector("#acct .dbtn", { timeout: 4000 }).catch(() => null), "geht es wieder, steht der Knopf zu Discord von selbst da"); await d.c.close();
+    S.down = false; await d.p.evaluate(() => dispatchEvent(new Event("online"))); ok(!!await d.p.waitForSelector("#acct .dbtn", { timeout: 20000 }).catch(() => null), "geht es wieder, steht der Knopf zu Discord von selbst da"); await d.c.close();
   }
   { S.down = false; const d = await open({ hash: "#account?login=db" }); ok(await d.says(/Die Anmeldung geht gerade nicht/) && !!await d.p.$("#acct .dbtn"), "Anmelden hat nicht geklappt: Das Fenster nennt den Grund und bietet es noch einmal an", (await d.text()).slice(0, 200)); await d.c.close(); }
   // Offline geöffnet (installierte App): keine Statusseite, die ginge ja auch nicht
@@ -72,7 +73,7 @@ let bad = 0; const ok = (c, msg, more) => { console.log((c ? "ok   " : "FAIL ") 
     // Nur das Schreiben ist zu: Man bleibt angemeldet und kann alles ansehen. Dass nichts mehr hochgeht, muss man trotzdem erfahren
     S.full = "write"; await d.p.evaluate(() => localStorage.setItem("hfh:pins", '[{"id":"spät"}]')); await d.p.evaluate(() => HFHAccount.sync()); await panel();
     ok(await d.says(LIMIT) && KEEP.test(await d.text()) && /Angemeldet als Test/.test(await d.text()) && await d.says(/Noch keine Sicherungen/), "etwas ändern, wenn nichts mehr gespeichert wird: Das Fenster sagt, dass es noch hier liegt und ab wann es hochgeht", (await d.text()).slice(0, 400)); await d.shot("limit-angemeldet");
-    await d.p.click('#acct [data-a="sync"]'); ok(await until(async () => LIMIT.test(await d.p.$eval("#acct .st", e => e.textContent).catch(() => "")), 3000) && !/fehlgeschlagen/.test(await d.text()), "„Jetzt abgleichen“ nennt denselben Grund", (await d.text()).slice(0, 300));
+    await d.p.click('#acct [data-a="sync"]'); ok(await until(async () => LIMIT.test(await d.p.$eval("#acct .st", e => e.textContent).catch(() => ""))) && !/fehlgeschlagen/.test(await d.text()), "„Jetzt abgleichen“ nennt denselben Grund", (await d.text()).slice(0, 300));
     S.full = ""; await d.p.evaluate(() => HFHAccount.sync()); ok(/spät/.test(account("hfh:pins") || "") && !LIMIT.test(await d.text()), "danach ist die Änderung im Konto und der Hinweis weg", [account("hfh:pins"), (await d.text()).slice(0, 200)]);
     // Die Liste der Sicherungen kommt nicht: Dann darf da nicht stehen, dass es keine gibt
     await d.p.route("**/api/acct/backups?**", r => r.fulfill({ status: 500, contentType: "application/json", body: '{"error":"server"}' })); await panel();
