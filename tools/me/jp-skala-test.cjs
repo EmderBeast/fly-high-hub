@@ -15,7 +15,9 @@
    - „Für dich“ und „Banner-Wert“ nennen für jede Karte denselben Gewinn wie der Plan, auch wenn sie ein Team aus der JP-Liste vollständig macht
    - und die Karte, die laut „Für dich“ am meisten bringt, steht auch bei „Worauf sparen?“: im Plan oder unter „falls sie wiederkommen“
    - der Kurztext passt in eine Discord-Nachricht
-   - Resonanztausch: Karten, die nur in der JP-Liste stehen, haben dort auch ihre Messung */
+   - Resonanztausch: Karten, die nur in der JP-Liste stehen, haben dort auch ihre Messung
+   - Teams mit Ersatz (24.12.2026, tools/me/teams.json): 100 % ist das Bestteam von heute, nicht das der Tierliste. Vorher standen mit allen Karten 100,4 % da, mit drei
+     Vierteln der SP- und UR-Karten 75 %, mit der Hälfte 0 %, und Yaku (Fireworks Festival) kam nirgends vor, obwohl sie in allen vier Bestteams spielt */
 'use strict';
 const fs = require('fs'), path = require('path'), vm = require('vm');
 const ROOT = path.resolve(process.argv[2] || path.join(__dirname, '..', '..')), rd = p => fs.readFileSync(path.join(ROOT, p), 'utf8');
@@ -103,11 +105,13 @@ const rechne = jpTop => { const r = S.plan(klein(jpTop), konto(OWN)); return { r
   ok(z.cc.plan.pick.join() === '2' && f1(z.cc.plan.v) === '99.0' && f1(z.cands.find(c => c.id === 2).cc) === '19.0', `Karte aus beiden Listen: Plan ${z.cc.plan.pick.map(id => 'K' + id).join(' + ') || 'leer'}, allein +${f1(z.cands.find(c => c.id === 2).cc)}`);
 }
 
-// ---------------------------------------------------------------- 4. Bestteams als Konto, dazu die Karten, die zu einem JP-Team noch fehlen: Kein Plan verspricht mehr, als geht
+// ---------------------------------------------------------------- 4. Bestteams als Konto, dazu die Karten, die zu einem JP-Team noch fehlen: Kein Plan verspricht mehr, als geht. Hier zählen
+// nur die Listen (wie mit einer alten Datendatei), die Teams mit Ersatz kommen danach
 {
+  const alleDaten = D, { teams, ers, skala, ...ccListen } = alleDaten.cc, { teams: pt, ers: pe, ...pkListen } = alleDaten.peak; { const D = Object.assign({}, alleDaten, { cc: ccListen, peak: pkListen });
   const mean = a => a.reduce((x, y) => x + y, 0) / a.length, inGl = x => mean(['r', 'p', 'q', 'b'].map(o => x[9][o] * top[o]));
   const hier = new Set([...D.cc.gl.filter(x => x[1] !== 'L').flatMap(x => [...x[5], ...x[6], x[7]]), ...[...D.peak.def, ...D.peak.atk].filter(t => t.g === 1).flatMap(t => [...t.s, ...(t.e || []), ...(t.bench || []), t.li])]);   // Karten, die in den Global-Listen stehen
-  const best = has => Math.max(0, ...D.cc.gl.filter(x => x[1] !== 'L' && x[5].every(id => !id || has(id))).map(x => x[2]), ...D.cc.jp.filter(x => x[1] !== 'L' && [...x[5], ...x[6], hier.has(x[7]) ? 0 : x[7]].every(id => !id || has(id))).map(inGl));
+  const best = has => Math.max(0, ...D.cc.gl.filter(x => x[1] !== 'L' && x[5].every(id => !id || has(id))).map(x => Math.min(100, x[2])), ...D.cc.jp.filter(x => x[1] !== 'L' && [...x[5], ...x[6], hier.has(x[7]) ? 0 : x[7]].every(id => !id || has(id))).map(inGl));
   const neu = new Set(S.upcoming(D, 'gl', NOW).map(c => c.id)), viel = [], heute = [], satz = [], unnuetz = [], laenge = []; let n = 0, mitJp = 0, ganz = 0;
   const cards = x => [...x[5], ...x[6], x[7]].filter(Boolean);
   // jede Rechnung dauert etwa 0,1 s: darum jedes 9. Bestteam mit jedem 9. JP-Team, das eine kommende Karte braucht
@@ -128,12 +132,14 @@ const rechne = jpTop => { const r = S.plan(klein(jpTop), konto(OWN)); return { r
       || von(/(?:holds|wins) ([\d.]+)%/g).some(z => z > 100) || /undefined|NaN/.test(t)) satz.push(wer);
   }
   // „Für dich“ und „Banner-Wert“: Bestteams aus Japan, denen genau eine Karte fehlt, die es hier gibt, dazu ein Team aus Global
-  const anders = [], plan = [], stumm = []; let faelle = 0, ausJp = 0; const holbar = [...hier].filter(id => id && D.cards[id]);
+  // Vorschlagen darf Global nur Karten, die es hier gibt oder deren Banner feststeht. Nakashima steht auch in Global in alten Teams der Peak-Meta, hatte hier aber nie ein Banner
+  const tag = new Map(D.rel.chars.map(x => [x[0], x[1]])), t0 = NOW.toISOString().slice(0, 16), kommt = new Set(D.rel.gl.filter(b => b[1] >= t0).flatMap(b => b[4])), darf = id => !tag.has(id) || !!tag.get(id) && tag.get(id) <= t0 || kommt.has(id);
+  const anders = [], plan = [], stumm = []; let faelle = 0, ausJp = 0; const holbar = [...hier].filter(id => id && D.cards[id] && darf(id));
   for (const [i, J] of D.cc.jp.filter(x => x[1] !== 'L').entries()) { if (i % 3) continue;
     const weg = J[5].filter(id => hier.has(id))[i % 5], T = G[i % G.length]; if (!weg) continue;
     const O = new Set([...cards(T), ...cards(J)]); O.delete(weg); const u = S.overview(D, 'gl', O, NOW).cc, r = S.plan(D, konto(O, NOW)), ist = best(id => O.has(id)), wer = `${J[0]} ohne ${weg}`; faelle++;
     if (Math.abs(u.base - ist) > 0.11 || Math.abs(u.base - r.cc.now.v) > 0.001) anders.push(`${wer}: heute ${f1(u.base)} statt ${f1(ist)}`);
-    const g = new Map(u.gains.map(x => [x.id, x])); if (u.gains.some(x => x.r.jp)) ausJp++;
+    const g = new Map(u.gains.map(x => [x.id, x])); if (u.gains.some(x => x.r.jp)) ausJp++; for (const x of u.gains) if (!darf(x.id)) anders.push(`${wer}: rät zu ${D.cards[x.id][0]}, den es hier nicht gibt`);
     for (const id of holbar) { if (O.has(id)) continue; const d = best(x => x === id || O.has(x)) - ist, x = g.get(id); if (x ? Math.abs(x.d - d) > 0.21 : d > 1.11) anders.push(`${wer}: ${D.cards[id][0]} ${x ? f1(x.d) : 'nichts'} statt ${f1(d)}`); }
     for (const c of r.cands) { const x = g.get(c.id); if (x ? Math.abs(x.d - c.cc) > 0.001 : c.cc >= 1 && !(c.est && c.ccJp)) plan.push(`${wer}: ${D.cards[c.id][0]} ${x ? f1(x.d) : 'nichts'}, im Plan ${f1(c.cc)}`); }
     const erste = u.gains.find(x => D.cards[x.id][1] === 'SP'); if (erste && ![...r.cands, ...r.wish].some(c => c.id === erste.id)) stumm.push(`${wer}: ${D.cards[erste.id][0]} +${f1(erste.d)}`);
@@ -152,5 +158,61 @@ const rechne = jpTop => { const r = S.plan(klein(jpTop), konto(OWN)); return { r
   ok(!heute.length, `der Gewinn zählt immer vom besten Team von heute, egal aus welcher Liste${liste(heute)}`);
   ok(!laenge.length && ganz > 2000, `jeder Text passt in eine Discord-Nachricht (höchstens 1.900 Zeichen, ungekürzt bis ${ganz}) und nennt Stand und Plan für CC und Peak${liste(laenge)}`);
   ok(!satz.length, `in jedem Text steht überall derselbe Stand von heute${liste(satz)}`);
+} }
+
+// ---------------------------------------------------------------- 5. Teams mit Ersatz
+if ((D.cc.teams || []).length) {
+  const GT = D.cc.teams, OP = ['r', 'p', 'q', 'b'], heute = C.bestAvg.tabs, name = id => id ? D.cards[id][0] : 'leer', figur = new Map(C.chars.map(c => [c.id, c.name.replace(/\s*\(.*\)\s*$/, '').trim()])), liste = a => a.length ? ` (${a.length}: ${a.slice(0, 3).join('; ')})` : '';
+  const alle = t => [...new Set([...t.s, ...t.b, t.li, ...(t.u || []).map(u => u[2])].filter(Boolean))], ers = (t, id) => { const a = t.al[id] || [], l = []; for (let i = 0; i < a.length; i += 2) l.push([a[i], a[i + 1]]); return l; }, feld = (t, id) => t.a && (t.s.includes(id) || id === t.li), basis = id => /^(R|N)$/.test(D.cards[id][1]);
+  for (const [reg, g] of [['gl', 'g'], ['jp', 'jp']]) {
+    const l = OP.filter(o => { const t = GT.find(t => t.q === `b_${g}_${o}`), B = D.cc.best[`b_${g}_${o}`]; return t && t.o === o && t[reg === 'jp' ? 'j' : 'v'] === 100 && t.s.join() === B.s.join() && t.li === B.li && (t.u || []).map(u => u[2]).sort().join() === (B.subs || []).map(u => u.in).sort().join(); });
+    ok(l.length === 4, `${reg === 'jp' ? 'Japan' : 'Global'}: die vier Bestteams stehen so da wie auf der CC-Seite und sind 100 %${l.length < 4 ? ' – nur ' + l.join(', ') : ''}`);
+    ok(OP.every(o => Math.abs(D.cc.skala[reg][o] - avg[`b_${g}_${o}`] / heute[`b_${g}_${o}`].avg) < 1e-3), `${reg === 'jp' ? 'Japan' : 'Global'}: Die Tierliste zählt am Bestteam von heute (${JSON.stringify(D.cc.skala[reg])})`);
+  }
+  // Die Seite erkennt am ersten Wort des Kurznamens, ob zwei Karten dieselbe Person sind
+  const wort = new Map(), krumm = []; for (const id of Object.keys(D.cards).map(Number)) { if (!figur.has(id)) continue; const w = name(id).split(' ')[0]; if (wort.has(w) && wort.get(w) !== figur.get(id)) krumm.push(`${w}: ${wort.get(w)} und ${figur.get(id)}`); wort.set(w, figur.get(id)); }
+  { const f = new Map(); wort.forEach((p, w) => { if (f.has(p)) krumm.push(`${p}: ${f.get(p)} und ${w}`); f.set(p, w); }); } ok(!krumm.length, `jede Person hat genau einen Rufnamen (${wort.size})${liste(krumm)}`);
+  // Je Platz eine Liste, der beste zuerst, niemand steht schon im Team, und am Ende einer, den jeder hat, oder der leere Platz auf der Bank
+  const schief = GT.flatMap(t => { const im = alle(t), nr = GT.indexOf(t); return im.flatMap(id => { const l = ers(t, id), f = !l.length ? 'kein Ersatz' : l.some((x, i) => i && x[1] > l[i - 1][1]) ? 'nicht sortiert' : l.some(([w]) => w && im.some(y => y !== id && figur.get(y) === figur.get(w))) ? 'schon im Team' : !l.some(([w]) => !w || basis(w)) ? 'keiner, den jeder hat' : ''; return f ? [`Team ${nr} ${name(id)}: ${f}`] : []; }); });
+  ok(!schief.length, `${GT.length} Teams, ${GT.reduce((a, t) => a + alle(t).length, 0)} Plätze: überall gemessener Ersatz, der beste zuerst, darunter einer, den jeder hat${liste(schief)}`);
+
+  // Noch einmal gerechnet, ohne die Abkürzungen aus me/sparen.js: je Boss jedes Team mit jeder Verteilung des Ersatzes, die Verluste malgenommen (bei n Fehlenden hoch ers[n-1])
+  const hoch = D.cc.ers || [1], sk = D.cc.skala.gl, listen = [...D.cc.gl.map(x => [x, 1]), ...D.cc.jp.map(x => [x, 0])].filter(x => x[0][1] !== 'L').map(([x, hier]) => ({ ids: [...new Set([...x[5], ...x[6], x[7], ...(x[10] || [])].filter(Boolean))], hier, v: o => hier ? Math.min(100, (x[9][o] || 0) * sk[o]) : (x[9][o] || 0) * sk[o] * top[o] }));
+  const inHier = new Set(listen.filter(l => l.hier).flatMap(l => l.ids).concat(D.peak.def.concat(D.peak.atk).filter(t => t.g === 1).flatMap(t => [...t.s, ...(t.e || []), ...(t.bench || []), t.li])));
+  // Teams mit kommenden Karten (n = wie viel jede davon ausmacht) sind hochgerechnet (v), gemessen ist weniger (r). Der Aufschlag gehört anteilig den neuen Karten, die man hat. Ohne eine
+  // einzige neue zählt das Team nicht
+  const wertVon = (t, weg) => { if (!t.n) return t.v; const g = f => Object.entries(t.n).reduce((a, [id, x]) => a + (f(+id) ? x : 0), 0), teil = g(id => weg.includes(id)) / g(() => true), v = Math.pow(t.v, 1 - teil) * Math.pow(t.r, teil); return teil === 1 ? 0 : v; };
+  // Das Einsteiger-Team je Boss-Typ (a) nimmt auf dem Feld und als Libero jeden, der nicht schon darin steht: vier Fünftel vom letzten gemessenen
+  const JEDEN = new Map(), jeden = (t, id) => { if (!feld(t, id)) return ers(t, id); const k = GT.indexOf(t) + ':' + id; if (!JEDEN.has(k)) { const l = ers(t, id), im = new Set(alle(t).map(x => figur.get(x))), d = 100 * (0.8 * (1 + Math.min(...l.map(x => Math.min(0, x[1]))) / 100) - 1); JEDEN.set(k, l.concat(Object.keys(D.cards).map(Number).filter(c => !l.some(x => x[0] === c) && !im.has(figur.get(c)) && (D.cards[c][2] === 'Li') === (id === t.li)).map(c => [c, d]))); } return JEDEN.get(k); };
+  const boss = (o, has) => { let best = 0;
+    for (const l of listen) if (l.v(o) > best && l.ids.every(has)) best = l.v(o);
+    for (const t of GT) { if (t.o !== o || !(t.v > best)) continue; const weg = alle(t).filter(id => !has(id)), h = hoch[Math.min(Math.max(1, weg.length), hoch.length) - 1], ganz = wertVon(t, weg); let top1 = 0;
+      // wer in Frage kommt, der beste zuerst. Von niemandem gibt es mehr als fünf Fassungen, bei n freien Plätzen reichen darum die 5n besten
+      const kann = weg.map(id => jeden(t, id).filter(x => !x[0] || has(x[0])).sort((a, b) => b[1] - a[1]).slice(0, 5 * weg.length)), rest = kann.map((l, i) => kann.slice(i).reduce((a, x) => a * (x.length ? 1 + Math.min(0, x[0][1]) / 100 : 0), 1)).concat(1);
+      const geh = (i, f, da) => { if (i === weg.length) { top1 = Math.max(top1, f); return; } if (f * rest[i] <= top1) return; for (const [w, d] of kann[i]) if (!w || !da.includes(figur.get(w))) geh(i + 1, f * (1 + Math.min(0, d) / 100), w ? [...da, figur.get(w)] : da); };
+      geh(0, 1, []); best = Math.max(best, ganz * Math.pow(top1, h)); }
+    return best; }, soll = O => OP.reduce((a, o) => a + boss(o, id => O.has(id)) / 4, 0);
+  const tag = new Map(D.rel.chars.map(x => [x[0], x[1]])), hier = Object.keys(D.cards).map(Number).filter(id => !tag.has(id) || tag.get(id) && tag.get(id) <= NOW.toISOString()), dazu = hier.filter(id => !basis(id));
+  for (const reg of ['gl', 'jp']) {
+    const da = reg === 'jp' ? Object.keys(D.cards).map(Number) : hier, u = O => S.overview(D, reg, O, NOW).cc, ganz = u(new Set(da)).base, N = da.filter(basis), ohne = [];
+    // Ganz neue Konten: nur N- und R-Karten, und davon jede fünfte (ohne die Regel für das Einsteiger-Team hatte die Hälfte solcher Konten gegen manchen Boss gar kein Team)
+    let z = 11; const zuf = n => (z = (z * 48271) % 2147483647) % n; for (let i = 0; i < 20; i++) { const O = new Set(i ? N.filter(() => zuf(5) < 4) : N), b = u(O).best; if (!b || Object.keys(b.boss).length < 4 || !(b.v > 0.2)) ohne.push(`${O.size} Karten: ${b ? Object.keys(b.boss).join('') + ' ' + f1(b.v) : 'nichts'}`); }
+    ok(Math.abs(ganz - 100) < 0.05, `${reg}, alle Karten im Konto: ${f1(ganz)} % vom stärksten Team`); ok(N.length > 30 && !ohne.length, `${reg}, nur N- und R-Karten (${N.length}, auch wenn jede fünfte fehlt): gegen jeden Boss ein Team${liste(ohne)}`);
+  }
+  let w = 7; const zuf = n => (w = (w * 48271) % 2147483647) % n, falsch = [], runter = [], doppelt = [], fremd = [], uneins = [], texte = [], werte = [], leer = [];
+  const voll = S.overview(D, 'gl', new Set(hier), NOW).cc; ok(!voll.gains.some(g => tag.has(g.id) && tag.get(g.id) <= NOW.toISOString()), `wer alle ${hier.length} Karten hat, die es in Global gibt, dem bringt keine davon noch etwas`);
+  for (let i = 0; i < 48; i++) {   // Konten mit 95, 85, … 5 % der Karten ab SR
+    const teil = 95 - 10 * (i % 10), O = new Set(hier.filter(id => basis(id) || zuf(100) < teil)), u = S.overview(D, 'gl', O, NOW), ist = u.cc.base, s0 = soll(O); if (i % 10 === 4 || i % 10 === 9) werte.push(f1(ist));
+    if (Math.abs(ist - s0) > 0.05) falsch.push(`${teil} %: ${f1(ist)} statt ${f1(s0)}`);
+    if (!u.cc.best || Object.keys(u.cc.best.boss).length < 4) leer.push(`${teil} %`);
+    const T = Object.values((u.cc.best || { boss: {} }).boss); for (const t of T) { const wer = [...t.s, ...t.e.filter(id => !t.s.includes(id)), ...t.bank.filter(id => !t.s.includes(id) && !t.e.includes(id)), t.li].filter(Boolean); if (new Set(wer.map(id => figur.get(id))).size !== wer.length) doppelt.push(`${teil} %: ${wer.map(name).join(', ')}`); if (wer.some(id => !O.has(id))) fremd.push(`${teil} %: ${wer.filter(id => !O.has(id)).map(name).join(', ')}`); }
+    const neu = dazu.filter(id => !O.has(id)); if (neu.length) { const id = neu[zuf(neu.length)], mehr = S.overview(D, 'gl', new Set([...O, id]), NOW).cc.base, g = u.cc.gains.find(x => x.id === id); if (mehr < ist - 1e-6) runter.push(`${name(id)}: ${f1(ist)} auf ${f1(mehr)}`); if (Math.abs((g ? g.d : 0) - (mehr - ist)) > (g ? 0.01 : 1)) uneins.push(`${name(id)}: Gewinn ${g ? f1(g.d) : 'keiner'}, wirklich ${f1(mehr - ist)}`); }
+    if (i % 4 === 0) { const r = S.plan(D, konto(O, NOW)), G = new Map(u.cc.gains.map(x => [x.id, x.d])); if (Math.abs(r.cc.now.v - ist) > 1e-6) uneins.push(`Plan: heute ${f1(r.cc.now.v)} statt ${f1(ist)}`); r.cands.forEach(c => { if (G.has(c.id) ? Math.abs(c.cc - G.get(c.id)) > 1e-6 : c.cc > 1 && !c.est) uneins.push(`${name(c.id)}: im Plan ${f1(c.cc)}, „Für dich“ ${f1(G.get(c.id) || 0)}`); });
+      for (const l of ['de', 'en']) { const t = S.text(D, r, l); if (t.length > 1900 || /undefined|NaN|null/.test(t)) texte.push(`${teil} % ${l}: ${t.length}`); } } }
+  ok(!falsch.length, `48 Konten nachgerechnet: überall derselbe Wert (halbes Konto und 5 % der Karten: ${werte.join(', ')} %)${liste(falsch)}`); ok(!runter.length, `eine Karte mehr macht nie schlechter${liste(runter)}`); ok(!leer.length, `gegen jeden Boss geht ein Team, auch mit 5 % der Karten${liste(leer)}`); ok(!uneins.length, `„Für dich“, „Banner-Wert“ und „Worauf sparen?“ nennen denselben Gewinn${liste(uneins)}`);
+  ok(!doppelt.length && !fremd.length, `in keinem gezeigten Team steht jemand doppelt oder eine Karte, die fehlt${liste(doppelt.concat(fremd))}`); ok(!texte.length, `der Kurztext passt auch hier in eine Discord-Nachricht${liste(texte)}`);
+  // Der Anlass: Wem nur Yaku (Fireworks Festival) fehlt, dem nennt die Seite sie, mit dem Verlust aus der Messung
+  const im = [...new Set(GT.filter(t => t.v === 100).flatMap(alle))], stumm = []; for (const id of im) { const u = S.overview(D, 'gl', new Set(hier.filter(x => x !== id)), NOW).cc, d = 100 - u.base, g = u.gains.find(x => x.id === id); if (d >= 1 ? !g || Math.abs(g.d - d) > 0.05 : g && g.d >= 1.05) stumm.push(`${name(id)}: ${g ? f1(g.d) : 'nichts'} statt ${f1(d)}`); }
+  ok(!stumm.length, `fehlt von den ${im.length} Karten der vier Bestteams eine einzige, nennt die Seite sie mit ihrem Wert${liste(stumm)}`);
 }
 console.log(bad ? `\n${bad} Fehler` : '\nAlles ok'); process.exit(bad ? 1 : 0);

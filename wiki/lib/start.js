@@ -46,17 +46,19 @@
   const heute = () => window.HFH_START.sig + new Date().toISOString().slice(0, 10);   // Banner und Erscheinen hängen am Tag
   const skript = (src) => new Promise((ok, no) => { const s = document.createElement("script"); s.src = src; s.onload = ok; s.onerror = () => { s.remove(); no(new Error(src)); }; document.head.append(s); });
   let da = null;
-  const dateien = () => da || (da = Promise.all(["/me/data.js?v=6", "/me/sparen.js?v=5"].map(skript)).catch((e) => { da = null; throw e; }));
-  // Eine Seite der Rechnung (cc, atk, def) als kleine Zahlen: v = dein Team heute (null = noch keins komplett), w = Karten, mit denen es am meisten mehr wird, n = ihre Namen, x = der Wert damit
+  const dateien = () => da || (da = Promise.all(["/me/data.js?v=8", "/me/sparen.js?v=7"].map(skript)).catch((e) => { da = null; throw e; }));
+  // Eine Seite der Rechnung (cc, atk, def) als kleine Zahlen: v = dein Team heute (null = noch keins komplett), w = Karten, mit denen es am meisten mehr wird, n = ihre Namen, x = der Wert damit.
+  // wert = null: Gegen diesen Gegner geht mit den Karten noch kein Team, gegen einen anderen schon
   function seite(s, wert, name) {
-    const v = s.best ? wert(s.best) : null, mehr = (r) => wert(r) > v * 1.01;
-    const g = v != null && s.gains.find((x) => mehr(x.r)), r = v == null ? s.close[0] : g ? g.r : s.near.find(mehr), w = !r ? [] : g ? [g.id] : r.miss;
+    const v = s.best ? wert(s.best) : null, mehr = (r) => wert(r) > (v || 0) * 1.01;
+    const g = s.best && s.gains.find((x) => mehr(x.r)), r = !s.best ? s.close[0] : g ? g.r : s.near.find(mehr), w = !r ? [] : g ? [g.id] : r.miss;
     return { v, w, n: w.map(name), x: r ? wert(r) : null };
   }
   // P = HFHSave.overview() mit deinen Karten. Je Gegner (r, p, q, b) und je Seite in Peak (atk, def) dein Team und der nächste Schritt
   function team(D, Z, P) {
     const name = (id) => (D.cards[id] || [String(id)])[0], aus = {};
-    for (const b in Z.cc) aus[b] = seite(P.cc, (r) => (r.per && r.per[b] != null ? r.per[b] : r.v) * Z.cc[b].m, name);
+    // Solange noch kein Team geht, steht bei jedem Gegner das, dem am wenigsten fehlt (closeBy)
+    const je = P.cc.closeBy || {}; for (const b in Z.cc) aus[b] = seite(Object.assign({}, P.cc, { close: je[b] ? [je[b]] : liste(P.cc.close).filter((r) => !r.nur) }), (r) => (r.boss && !r.boss[b] ? null : (r.per && r.per[b] != null ? r.per[b] : r.v) * Z.cc[b].m), name);
     for (const k in Z.pk) aus[k] = seite(P[k], (r) => r.sc, name);
     return aus;
   }
