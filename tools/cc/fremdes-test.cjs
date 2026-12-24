@@ -47,7 +47,7 @@ const LS = o => { for (const [k, v] of Object.entries(o)) localStorage.setItem(k
     await p.evaluate(() => { const a = document.createElement('a'); a.dataset.pinopen = 'ccteam:alt'; a.href = '#'; document.getElementById('bar').appendChild(a); a.click(); });
     await f.waitForFunction(() => HFH.ccApi().S.teamName === 'Alt', null, { timeout: 15000 });
     ok(await f.evaluate(id => HFH.ccApi().S.roster[id].lv === 80 && HFH.ccApi().S.team.slots[2].lv === 80, ids[1]), 'Pin in den offenen leeren Reiter: der Charakter behält Level 80');
-    const voll = await f.evaluate(() => { const A = HFH.ccApi(), S = A.S, v = S.teams.map(t => JSON.stringify(t.team.slots)); localStorage.setItem('hfh:scan:handoff', JSON.stringify({ v: 1, t: Date.now(), name: 'Vom Foto', team: { slots: { 1: +S.team.slots[3].id }, bench: [] } })); return v; });
+    const voll = await f.evaluate(() => { const A = HFH.ccApi(), S = A.S, v = S.teams.map(t => JSON.stringify(t.team.slots)); sessionStorage.setItem('hfh:scan:handoff', JSON.stringify({ v: 1, t: Date.now(), name: 'Vom Foto', team: { slots: { 1: +S.team.slots[3].id }, bench: [] } })); return v; });
     await f.evaluate(() => location.reload()); await p.waitForTimeout(500); await ready(f); await p.waitForTimeout(900);
     ok(await f.evaluate(v => HFH.ccApi().S.teams.filter((t, i) => JSON.stringify(t.team.slots) !== v[i]).length === 0, voll), 'Scan mit zwölf vollen Reitern: kein Team überschrieben');
     await c.close();

@@ -68,7 +68,7 @@ require('./uebergabe.cjs')(require('playwright').chromium, ({ open, ready, row, 
     ok(r.fertig && !r.sim && !r.suche && r.top > -40 && r.top < 480, 'zwei Übergaben kurz hintereinander: Simulation und Suche fürs erste Team starten nicht mehr ' + JSON.stringify(r)); await c.close(); }
 
   // 10b) Ein Team aus dem Scanner kommt, während der Kasten vom letzten Vergleich noch steht
-  { const { c, p } = await open(); await ready(p); await give(p, 5501, 5902); await taken(p); await done(p); await p.evaluate(o => { localStorage.setItem('hfh:scan:handoff', JSON.stringify(o)); dispatchEvent(new Event('focus')); }, { v: 1, t: Date.now(), name: 'Vom Bild', team: row('gl', 5601).team, vals: {}, run: false }); await taken(p); await p.waitForTimeout(300);
+  { const { c, p } = await open(); await ready(p); await give(p, 5501, 5902); await taken(p); await done(p); await p.evaluate(o => { sessionStorage.setItem('hfh:scan:handoff', JSON.stringify(o)); dispatchEvent(new Event('focus')); }, { v: 1, t: Date.now(), name: 'Vom Bild', team: row('gl', 5601).team, vals: {}, run: false }); await taken(p); await p.waitForTimeout(300);
     const r = await p.evaluate(() => ({ kasten: !!document.querySelector('#duel .panel'), stand: !!HFH.duellState(), offen: HFH.ccApi().S.teamName })); ok(!r.kasten && !r.stand && r.offen === 'Vom Bild', 'Team aus dem Scanner: der Kasten vom letzten Vergleich ist weg ' + JSON.stringify(r)); await c.close(); }
   }
 ]);
