@@ -28,7 +28,7 @@ global.window = {}; eval(fs.readFileSync(path.join(ROOT, 'me', 'data.js'), 'utf8
   };
 
   // Banner-Zeiten: der Wechsel am 25.12. um 12:00 in Tokio (03:00 UTC). Erwartung aus den Daten, damit der Test ein späteres Banner nicht braucht
-  const alt = D.rel.jp.find(x => x[0] === '2026-12-11T12:00'), neu = D.rel.jp.find(x => x[0] === '2026-12-25T12:00');
+  const alt = D.rel.jp.find(x => x[0] === '2026-12-11T03:00'), neu = D.rel.jp.find(x => x[0] === '2026-12-25T03:00');
   if (!alt || !neu) ok(false, 'Test-Banner fehlen in me/data.js (rel.jp, Start 11.12. und 25.12.2026)');
   else for (const [now, tz, live, was] of [
     ['2026-12-25T04:00:00Z', 'Europe/Berlin', neu, 'eine Stunde nach dem Start in Japan läuft das neue Banner'], ['2026-12-25T02:00:00Z', 'Asia/Tokyo', null, 'eine Stunde davor läuft keins'],

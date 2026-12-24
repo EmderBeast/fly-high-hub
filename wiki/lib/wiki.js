@@ -275,6 +275,7 @@ window.HFH_JPCHG.params = {
   /* Release-Plan (lib/release.js): Banner Global + Japan, erstes Banner je Charakter, Schätzung für Global */
   const REL = window.HFH_REL || null;
   const dOf = (s) => new Date(s.length <= 10 ? s + "T12:00" : s);
+  const EVOFF = { gl: "Z", jp: "+09:00" };   // die Zeiten der Spieltabellen: Global in UTC, Japan in japanischer Zeit
   const addDays = (s, n) => { const d = new Date(s + "T12:00"); d.setDate(d.getDate() + n); return d.toISOString().slice(0, 10); };
   const daysBetween = (a, b) => Math.round((dOf(b) - dOf(a)) / 864e5);
   let LAG = 180;
@@ -285,7 +286,7 @@ window.HFH_JPCHG.params = {
     es: { SP: "Banner SP", UR: "Banner UR", "UR-Auswahl": "Selección UR", "SP-Auswahl": "Selección SP", "UR-Wunsch": "Deseo UR" }, fr: { SP: "Bannière SP", UR: "Bannière UR", "UR-Auswahl": "Sélection UR", "SP-Auswahl": "Sélection SP", "UR-Wunsch": "Souhait UR" },
     pt: { SP: "Banner SP", UR: "Banner UR", "UR-Auswahl": "Seleção UR", "SP-Auswahl": "Seleção SP", "UR-Wunsch": "Desejo UR" } };
   const kindN = (k) => (KINDN[L()] || KINDN.en)[k] || k;
-  const relBanners = (reg) => REL[reg].map((b) => ({ i: b.id, s: dOf(b.s), e: b.e ? dOf(b.e) : dOf(b.s), type: kindN(b.kind), title: (b.name[L()] || b.name.en || b.name.ja || ""), raw: true,
+  const relBanners = (reg) => REL[reg].map((b) => ({ i: b.id, s: new Date(b.s + EVOFF[reg]), e: b.e ? new Date(b.e + EVOFF[reg]) : null, type: kindN(b.kind), title: (b.name[L()] || b.name.en || b.name.ja || ""), raw: true,
     ch: b.c.map((id) => ({ id, name: relName({ id, n: (RELC[id] || {}).n }) })) })).sort((x, y) => y.s - x.s);
 
   // Banner aus lib/banner.js (Namen → Spieler-IDs) – nur, wenn kein Release-Plan geladen ist
@@ -303,11 +304,12 @@ window.HFH_JPCHG.params = {
     return BAN;
   }
   const bansOf = (id) => banners("gl").filter((b) => b.ch.some((x) => x.id === id));
+  const banOn = (b, now) => b.s <= now && (!b.e || now <= b.e);   // e = null: Banner ohne Ende (Anfänger-Banner und „Ultra Select Recruit“ in Japan)
   const banRow = (b, now, max) => {   // max = höchstens so viele Köpfe (Startseite): „Supreme Select Recruit“ hat 35 Spieler und zog die Startseite 2.000 Pixel in die Länge
     const cut = max && b.ch.length > max + 1 ? b.ch.length - max : 0;
-    const on = b.s <= now && now <= b.e;
+    const on = banOn(b, now);
     const fut = b.s > now;
-    return `<tr class="${on ? "on" : fut ? "fut" : ""}"><td class="nw">${fmtD(b.s)} – ${fmtD(b.e)}${on ? ` <span class="wk-live">${w().running}</span>` : fut ? ` <span class="wk-live fut">${w().future}</span>` : ""}</td>
+    return `<tr class="${on ? "on" : fut ? "fut" : ""}"><td class="nw">${fmtD(b.s)} – ${b.e ? fmtD(b.e) : "…"}${on ? ` <span class="wk-live">${w().running}</span>` : fut ? ` <span class="wk-live fut">${w().future}</span>` : ""}</td>
       <td><b>${esc(b.raw ? b.title : _N(_T(b.title)))}</b><div class="hint2" style="margin:0">${esc(b.raw ? b.type : _T(b.type))}</div></td>
       <td><div class="wk-bch">${(cut ? b.ch.slice(0, max) : b.ch).map((x) => { const c = x.id && charBy(x.id); return c ? max ? `<a class="wk-bc" href="#player-${c.id}" title="${esc(cName(c))}"><img src="${img.head(c.id)}" alt="${esc(cName(c))}"></a>` : `<a class="wk-bc" href="#player-${c.id}"><img src="${img.head(c.id)}" alt="">${esc(cName(c))}</a>` : `<span>${esc(b.raw ? x.name : _N(x.name))}</span>`; }).join("")}${cut ? a("banners", hx().more(cut)) : ""}</div></td></tr>`;
   };
@@ -925,7 +927,7 @@ window.HFH_JPCHG.params = {
     const t = w(), p = bpT(), now = new Date(), all = banners(breg), years = [...new Set(all.map((b) => b.s.getFullYear()))];
     const ls = all.filter((b) => !byear || b.s.getFullYear() === +byear);
     // 22.12.2026: die laufenden Banner stehen oben, sonst liegen sie unter allen angekündigten
-    const run = byear ? [] : ls.filter((b) => b.s <= now && now <= b.e).sort((a, b) => a.e - b.e);
+    const run = byear ? [] : ls.filter((b) => banOn(b, now)).sort((a, b) => (a.e || Infinity) - (b.e || Infinity));
     const sw = REL && breg === "gl" ? `<button type="button" class="ev-predsw${bpred ? " on" : ""}" data-bpred title="${esc(p.tip(LAG))}" aria-pressed="${bpred}"><span class="sw"></span>${p.pred}</button>` : "";
     let pred = "";
     if (REL && bpred && breg === "gl") {
@@ -1250,7 +1252,7 @@ window.HFH_JPCHG.params = {
   const evItem = (id) => { const it = EVD && EVD.items[id]; return it ? (it.n[L()] || it.n.en || it.n.ja || String(id)) : String(id); };
   const evD = (s) => new Date(s);
   /* Zeiten in den Tabellen: Global = UTC, Japan = japanische Zeit (UTC+9). Umrechnen in die Zeitzone des Besuchers (Frage Emder 10.12.). */
-  const EVOFF = { gl: "Z", jp: "+09:00" }, p2 = (n) => String(n).padStart(2, "0");
+  const p2 = (n) => String(n).padStart(2, "0");
   const evLoc = (s, reg) => { if (!s || s.length < 16 || s >= "2040") return s; const d = new Date(s.slice(0, 16) + ":00" + (EVOFF[reg] || "Z")); return isNaN(d) ? s : `${d.getFullYear()}-${p2(d.getMonth() + 1)}-${p2(d.getDate())}T${p2(d.getHours())}:${p2(d.getMinutes())}`; };
   const evHM = (hm, day, reg) => evLoc(day + "T" + hm.slice(0, 5), reg).slice(11, 16);
   const evTz = () => { let z = ""; try { z = Intl.DateTimeFormat().resolvedOptions().timeZone || ""; } catch (x) {} const o = -new Date().getTimezoneOffset(); return (z ? z.replace(/_/g, " ") + ", " : "") + "UTC" + (o < 0 ? "−" : "+") + Math.floor(Math.abs(o) / 60) + (o % 60 ? ":" + p2(Math.abs(o) % 60) : ""); };
