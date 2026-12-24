@@ -468,7 +468,8 @@ function _chart(id, paint){
   function look(){
     const k = Q.read(RES) || {}, r = k.res || {}, P = Q.read(Q.PKEY) || {v:2}, tix = window.HFHDia.tix(); loginT = k.res ? +k.t||0 : 0;
     // Ein neuerer Login ersetzt, was hier vorher eingetragen wurde, wie in den beiden anderen Rechnern
-    if(loginT > (+G.kontoT||0)){ for(const a in FROM) for(const b in FROM[a]) if(typeof r[FROM[a][b]]==='number') G[a][b] = null; if(typeof r.diamonds==='number') G.dia = null; G.kontoT = loginT; }
+    const neu = f=>typeof r[f]==='number' || +((k.vor||{})[f]||[])[1] > (+G.kontoT||0);   // auch, was ein Login davor gebracht hat und dem letzten fehlt: vor[f] = [Zahl, Zeit]
+    if(loginT > (+G.kontoT||0)){ for(const a in FROM) for(const b in FROM[a]) if(neu(FROM[a][b])) G[a][b] = null; if(neu('diamonds')) G.dia = null; G.kontoT = loginT; }
     const of = f=>typeof r[f]==='number' ? r[f] : ((k.vor||{})[f]||[])[0];   // fehlt dem Login eine Zahl, gilt die aus dem Login davor
     Q.pity(P); known = {pt:{sp:P.pity, ur:P.pityU}, tk:{sp:tix.sp, ur:tix.ur, ssr:of('recruitTickets')}, milk:{sp:of('coffeeMilk'), ur:of('bananaMilk')}, vouch:{sp:P.vc, ur:P.vb}};
   }

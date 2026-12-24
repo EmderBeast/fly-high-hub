@@ -1002,7 +1002,7 @@ window.HFH_JPCHG.params = {
       k: { update: "Update", sp: "SP-Event", guess: "Match Guess", luck: "Lucky Gacha", chain: "Chain Pack", streak: "Match Streak", bp: "Themensaison", fest: "Fest", treasure: "Schatzsuche", pre: "Vorbesteller-Paket", freedom: "Meisterschaft", reserve: "Reserve-Match", common: "Event", mem: "Neue Memory", canteen: "Training", running: "Minispiel", mini: "Minispiel", national: "Turnier", banner: "Banner", expire: "Verfall", aceduel: "Battle of Aces", bbq: "BBQ Showdown", scrim: "Scrimmage", fate: "Schicksalsduell", infinite: "Infinite Challenge", ptheme: "Spieler-Thema", rogue: "Final Stage", diy: "DIY-Gacha", resswap: "Resonanz-Tausch", periodic: "Upgrade-Event" },
       sec: { signFree: "Check-in (gratis)", signPay: "Check-in (Premium)", stars: "Sterne-Belohnungen", rank: "Rang-Belohnungen", prizes: "Gewinne", chain: "Pakete (der Reihe nach)", stages: "Erste Siege aller Stufen", bp: "Pass", signFest: "Check-in", capsule: "Rückzahlungs-Box", luckybag: "Glückstüte", pool: "Mögliche Funde", pre: "Bonus je Phase", points: "Punkte-Belohnungen", tasks: "Alle Aufgaben zusammen", national: "Turnier-Belohnungen" },
       day: (n) => `Tag ${n}`, starsN: (n) => `${n} Sterne`, rank: (a, b) => a === b ? `Platz ${a}` : b >= 99999 ? `ab Platz ${a}` : `Platz ${a}–${b}`, rankRest: "Teilnahme", prize: (r, n) => `${["Hauptpreis", "2. Preis", "Trostpreis"][r - 1] || `Preis ${r}`}${n ? ` (${n} Gewinner)` : " (alle anderen)"}`,
-      chain: (p, n) => p ? `${n} ${p === 109 ? "Sternjuwelen" : "Diamanten"}` : "gratis", stagesN: (n) => `${n} Stufen`, pts: "Punkte", total: "Summe", bpFree: "Gratis-Pass", bpAdv: "Premium-Pass extra", bpPreview: "Höhepunkte", capsule: (n) => n ? `Einzahlen (bis ${n}×)` : "Einzahlen",
+      chain: (p, n) => typeof p === "string" ? `${{ JPY: "¥", USD: "$" }[p] || p + " "}${n.toLocaleString("de-DE")}` : p ? `${n} ${p === 109 ? "Sternjuwelen" : "Diamanten"}` : "gratis", stagesN: (n) => `${n} Stufen`, pts: "Punkte", total: "Summe", bpFree: "Gratis-Pass", bpAdv: "Premium-Pass extra", bpPreview: "Höhepunkte", capsule: (n) => n ? `Einzahlen (bis ${n}×)` : "Einzahlen",
       capDays: (n) => `Nach ${n} Tagen bekommst du mehr zurück, als du einzahlst.`, bag: "Inhalt", chance: (p, n) => `${String(p).replace(".", ",")} %${n ? ` · ${n}×` : ""}`, phase: (a, b) => `${a} – ${b}`, tasksN: (n) => `${n} Aufgaben`, round: (a, b) => `Runde ${a}, Stufe ${b}`,
       guessH: "Paarungen", guessTimes: (a, b) => `Tippen ${a.replace(",", " bis ")} Uhr, Match um ${b.slice(0, 5)} Uhr. Ergebnisse stehen nicht in den Dateien: Tagesform und Buffs werden erst beim Match ausgewürfelt.`,
       guessOrder: "Die Spieldatei hat 14 Paarungen, eine pro Tag. Global hat am 09.12. mit Nr. 9 (Date Kogyo vs Shiratorizawa) angefangen. Die Tage oben gelten, wenn es danach der Reihe nach weitergeht; das ist eine Annahme.", guessOrderJp: "Die Spieldatei hat 14 Paarungen, eine pro Tag. Mit welcher Japan anfängt, steht nicht in den Dateien.",
@@ -1014,7 +1014,7 @@ window.HFH_JPCHG.params = {
       k: { update: "Update", sp: "SP event", guess: "Match Guess", luck: "Lucky Gacha", chain: "Chain Pack", streak: "Match Streak", bp: "Themed Season", fest: "Festival", treasure: "Treasure hunt", pre: "Pre-order pack", freedom: "Championship", reserve: "Reserve Match", common: "Event", mem: "New memory", canteen: "Training", running: "Mini game", mini: "Mini game", national: "Tournament", banner: "Banner", expire: "Expiry", aceduel: "Battle of Aces", bbq: "BBQ Showdown", scrim: "Scrimmage", fate: "Destined Rivalry", infinite: "Infinite Challenge", ptheme: "Player theme", rogue: "Final Stage", diy: "DIY gacha", resswap: "Resonance swap", periodic: "Upgrade event" },
       sec: { signFree: "Check-in (free)", signPay: "Check-in (premium)", stars: "Star rewards", rank: "Rank rewards", prizes: "Prizes", chain: "Packs (in order)", stages: "First clears of all stages", bp: "Pass", signFest: "Check-in", capsule: "Rebate box", luckybag: "Lucky bag", pool: "Possible finds", pre: "Bonus per phase", points: "Points rewards", tasks: "All missions together", national: "Tournament rewards" },
       day: (n) => `Day ${n}`, starsN: (n) => `${n} stars`, rank: (a, b) => a === b ? `Rank ${a}` : b >= 99999 ? `Rank ${a}+` : `Rank ${a}–${b}`, rankRest: "Participation", prize: (r, n) => `${["Grand prize", "2nd prize", "Consolation prize"][r - 1] || `Prize ${r}`}${n ? ` (${n} winners)` : " (everyone else)"}`,
-      chain: (p, n) => p ? `${n} ${p === 109 ? "Star Gems" : "Diamonds"}` : "free", stagesN: (n) => `${n} stages`, pts: "points", total: "Total", bpFree: "Free pass", bpAdv: "Premium pass extra", bpPreview: "Highlights", capsule: (n) => n ? `Deposit (up to ${n}×)` : "Deposit",
+      chain: (p, n) => typeof p === "string" ? `${{ JPY: "¥", USD: "$" }[p] || p + " "}${n.toLocaleString("en-US")}` : p ? `${n} ${p === 109 ? "Star Gems" : "Diamonds"}` : "free", stagesN: (n) => `${n} stages`, pts: "points", total: "Total", bpFree: "Free pass", bpAdv: "Premium pass extra", bpPreview: "Highlights", capsule: (n) => n ? `Deposit (up to ${n}×)` : "Deposit",
       capDays: (n) => `After ${n} days you get back more than you put in.`, bag: "Contents", chance: (p, n) => `${p}%${n ? ` · ${n}×` : ""}`, phase: (a, b) => `${a} – ${b}`, tasksN: (n) => `${n} missions`, round: (a, b) => `Round ${a}, tier ${b}`,
       guessH: "Pairings", guessTimes: (a, b) => `Guess ${a.replace(",", " to ")}, match at ${b.slice(0, 5)}. Results are not in the files: form and buffs are only rolled at the match.`,
       guessOrder: "The game file has 14 pairings, one per day. Global started on 9 Dec with no. 9 (Date Kogyo vs Shiratorizawa). The days above assume it continues in order; that is an assumption.", guessOrderJp: "The game file has 14 pairings, one per day. Which one Japan starts with is not in the files.",
@@ -1093,7 +1093,7 @@ window.HFH_JPCHG.params = {
   const bereit = () => !window.HFHLade || HFHLade.fertig();   // Dateien der offenen Seite sind da (Lader in index.html)
   const vfRoot = () => $("#tab-videos #vidList, #tab-ccvideos #vidList, #tab-peakvideos #vidList");
   document.addEventListener("change", (e) => { const t = e.target; if (!t.closest || !t.closest(".vf-bar")) return;
-    if (t.matches("[data-vfmode]")) { const m = t.value; location.hash = "#" + (m ? m + "videos" : "videos"); return; }
+    if (t.matches("[data-vfmode]")) { HFHLade.geh(t.value + "videos"); return; }
     if (t.dataset.vf && t.dataset.vf !== "q") { vidF[t.dataset.vf] = t.value; renderVideos(); } });
   let vfT = null;
   document.addEventListener("input", (e) => { const t = e.target; if (!t.matches || !t.matches('.vf-bar [data-vf="q"]')) return; vidF.q = t.value.slice(0, 60);
@@ -1325,7 +1325,8 @@ window.HFH_JPCHG.params = {
     let h = "";
     sx.rows.forEach(([l, r], i) => {
       const [row, col] = pos(i), p = l[1], n = l[2];
-      const btn = p ? `<span class="evc-btn" title="${esc(evLabel(l))}"><img src="img/ev/chain/gem.webp" alt="">${nf(n)}</span>` : `<span class="evc-btn free${i === 0 ? " on" : ""}">Free</span>`;
+      // Preis mit Sternjuwelen- oder Diamanten-Bild, bei echtem Geld (p = Währung) nur der Betrag
+      const btn = p ? `<span class="evc-btn" title="${esc(evLabel(l))}">${typeof p === "string" ? esc(evLabel(l)) : `<img src="img/ev/chain/gem.webp" alt="">${nf(n)}`}</span>` : `<span class="evc-btn free${i === 0 ? " on" : ""}">Free</span>`;
       h += `<div class="evc-pk" style="grid-row:${row * 2 + 1};grid-column:${col * 2 + 1}"><div class="evc-in"><span class="evg-its">${r.map(evTile).join("")}</span></div>${btn}</div>`;
       if (i + 1 < sx.rows.length) {
         const [r2, c2] = pos(i + 1);
@@ -1852,7 +1853,7 @@ window.HFH_JPCHG.params = {
 
   document.addEventListener("click", (e) => {
     if (!e.target.closest(".wk")) return;
-    const go = e.target.closest("[data-go]"); if (go) { location.hash = go.dataset.go; return; }
+    const go = e.target.closest("[data-go]"); if (go) { HFHLade.geh(go.dataset.go); return; }
     const toc = e.target.closest("[data-toc]"); if (toc) { const el = document.getElementById("wk-" + toc.dataset.toc); if (el) el.scrollIntoView({ behavior: "smooth", block: "start" }); return; }
     const lv = e.target.closest("[data-wlv]"); if (lv) { const [k, i] = lv.dataset.wlv.split(":"); if (k === "B") st.blv = +i; else st[k] = +i; rerenderArt(); return; }
     const rg = e.target.closest("[data-wreg]"); if (rg) { jpReg = rg.dataset.wreg === "jp"; try { localStorage.setItem("hfhwiki:reg", jpReg ? "jp" : "gl"); } catch (e2) {} rerenderArt(); return; }
@@ -1861,7 +1862,7 @@ window.HFH_JPCHG.params = {
     const bk = e.target.closest("[data-bk]"); if (bk) { bkind = bk.dataset.bk; renderBonds(); return; }
     const br = e.target.closest("[data-breg]"); if (br) { breg = br.dataset.breg; byear = ""; renderBanners(); return; }
     const rr = e.target.closest("[data-rreg]"); if (rr) { rreg = rr.dataset.rreg; renderReleases(); return; }
-    if (e.target.closest("[data-random]")) { const pool = [...CHARS.map((c) => "player-" + c.id), ...MEMS.map((m) => "memory-" + m.id), ...D.coaches.map((c) => "coach-" + c.id), ...SCHOOLS.map((s) => "school-" + slug(s)), ...D.bonds.map((b) => "bond-" + b.id)]; location.hash = pool[Math.floor(Math.random() * pool.length)]; return; }
+    if (e.target.closest("[data-random]")) { const pool = [...CHARS.map((c) => "player-" + c.id), ...MEMS.map((m) => "memory-" + m.id), ...D.coaches.map((c) => "coach-" + c.id), ...SCHOOLS.map((s) => "school-" + slug(s)), ...D.bonds.map((b) => "bond-" + b.id)]; HFHLade.geh(pool[Math.floor(Math.random() * pool.length)]); return; }
   });
   document.addEventListener("input", (e) => {
     if (!e.target.closest(".wk")) return;

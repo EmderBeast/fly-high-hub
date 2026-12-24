@@ -209,7 +209,7 @@ const warte = ms => new Promise(f => setTimeout(f, ms));
   };
   const peakKreuz = async () => {   // das ✕ in Peak geht selbst zurück: die Berührung davor zählt weiter
     const p = await auf("wiki/players"); await p.geh("peak/lineup"); const k = p.app("peak"); await k.waitForFunction(() => document.getElementById("pmodal") && document.querySelector("#view *"), null, { timeout: 10000 }); await warte(300);
-    const inhalt = h => k.evaluate(h => { document.getElementById("pmodal").innerHTML = h; }, h); await p.tipp(); await inhalt("<div>Fenster</div>"); await warte(300); const auf1 = await k.evaluate(() => !!(history.state || {}).pkWin); await inhalt(""); await warte(500);
+    const inhalt = h => k.evaluate(h => { document.getElementById("pmodal").innerHTML = h; }, h); await p.tipp(); await inhalt("<div>Fenster</div>"); await warte(300); const auf1 = await k.evaluate(() => !!(history.state || {}).hfhWin); await inhalt(""); await warte(500);
     await p.evaluate(() => HFHCal.open("gl")); await warte(500); const s = await p.evaluate(() => (history.state.fenster || {}).k || 0), r = await wege(p, ["zurueck", "zurueck"]);
     ok(auf1 && s === 1 && r === "peak/lineup > wiki/players", "Fenster in Peak mit ✕ zu, danach öffnet sich der Kalender: Zurück schließt nur ihn", [auf1, s, r].join(" | ")); await p.zu();
   };
@@ -302,7 +302,7 @@ const warte = ms => new Promise(f => setTimeout(f, ms));
   };
   const APP = 'document.querySelector("#main iframe.on").contentWindow', RENNEN = [["wiki/players", 'location.hash = "wiki/banners"; location.hash = "wiki/memories"', "wiki/memories", "zwei Seiten kurz hintereinander, die zweite gilt"],
     ["wiki/players", 'setTimeout(() => { location.hash = "cc/lineup"; }, 300)', "cc/lineup", "der Schritt kommt erst nach zwei Sekunden an", "wiki/players", 2000], ["wiki/players", APP + '.location.hash = "player-5701"', "wiki/player-5701", "Karte in der Liste angetippt"],
-    ["peak/lineup", APP + ".document.querySelector('.pk-bnav button[data-k=\"3\"]').click()", "peak/improve", "Reiter in Peak angetippt (kein eigener Schritt)", "wiki/home"], ["peak/meta", APP + ".document.querySelector('[data-mine]').click()", "peak/lineup", "Peak wechselt selbst die Seite"]];
+    ["peak/lineup", APP + ".document.querySelector('.pk-bnav button[data-k=\"3\"]').click()", "peak/improve", "Reiter in Peak angetippt"], ["peak/meta", APP + ".document.querySelector('[data-mine]').click()", "peak/lineup", "Peak wechselt selbst die Seite"]];
   const sofort = async ([wo, code, hin, was, danach = wo, spaet = 0]) => {
     const p = await wettlauf(), karte = /player-/.test(hin), hoehe = () => p.app("wiki").evaluate(() => Math.round(scrollY));
     if (karte) { await p.geh(wo); await p.geh(hin); await p.app("wiki").waitForFunction(() => { scrollTo(0, 900); return scrollY === 900; }); await p.zurueck(); }   // die Seite war schon offen: trotzdem beginnt sie oben

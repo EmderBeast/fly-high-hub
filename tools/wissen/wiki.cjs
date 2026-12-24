@@ -93,6 +93,13 @@ add("banner", "Memory banners (Supreme Memory) in Global: running and coming", `
   "\nThe Memory banner of a new SP player starts on the same day as the banner of the player and runs as long. Later ones are not in the game data yet. Odds, pity and cost of a Memory banner: entry \"Banner odds, pity, cost and milestone rewards\".",
   "memory memories banner banners supreme recruit next upcoming coming running current when schedule dates memory-banner nächstes kommendes läuft gerade wann welche termine");
 chunks[chunks.length - 1].need = ["\\bmem(s|or(y|ies))?\\b|erinnerung"];   // "current banner", "banner schedule" ohne Memory fragt nach den Spielern
+// Welche Banner in Japan laufen und kommen (24.12.2026). Vorher kam auf "next banner in japan" irgendeine Karte, die Termine stehen sonst nur auf der Banner-Seite
+const JPNEW = banners.jp.filter((b) => !b.e || day(b.e) >= addDays(REL.made, -30));
+add("banner-jp", "Banners in Japan: running, coming and the last ones", `Banners of the Japanese server with their dates (Japan time), from the game files. Compare with today: a banner is running if today is between its two dates.\n` +
+  JPNEW.map((b) => `- ${day(b.s)} – ${b.e ? day(b.e) : "no end date"}: ${b.c.length > 3 ? `${b.name}, you choose one of ${b.c.length} players: ` : `${b.kind} `}${b.c.map(cname).join(", ")}`).join("\n") +
+  "\nLater ones are not in the game data yet. Memory banners of Japan are not in this list. Odds, pity and cost in Japan: entry \"Banner odds, pity, cost and milestone rewards in Japan\". What comes to Global: entry \"Upcoming SP cards in Global\".",
+  "banner banners japan jp japanese server sp ur select running current now next upcoming coming new card cards player when schedule dates last nächstes nächste kommendes kommt läuft gerade jetzt neue karte wann welche termine");
+chunks[chunks.length - 1].need = ["\\b(jp|japan\\w*)\\b"];
 for (const m of D.memories) add("memory", `${m.name} (memory)`, `Memory ${m.name} – ${m.rarity} ${m.pos || ""}: ${fill(m.desc, m.params)} (values per star level separated by /)${spiel.memory(m.id)}${jpChange(JPC.mems[m.id])}${notGl([m.id % 10000])}${mbOf(m.id)}`, "memory memories");
 for (const c of D.coaches) add("coach", `${c.name} (coach)`, `Coach ${c.name}, ${c.school}: ${fill(c.desc, c.params)} (values per level separated by /)${ctx.HFH_COACH_JP[c.id] ? `\nOnly in Japan so far${c.jp ? ` (since ${c.jp})` : ""}, not on Global yet.` : ""}`, "coach coaches " + c.school);
 // Bonds, die im Spiel anders heißen als in den Daten der Seite: Beide Namen müssen gefunden werden

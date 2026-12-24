@@ -1,5 +1,6 @@
 #!/usr/bin/env node
 // Die Übersichten für Fragen ohne Kartennamen: „Auto oder von Hand?“ und „Wie baue ich ein Team?“ (aufbau.cjs), „Was ist gerade die Meta?“ (meta.cjs), das Wörterbuch (glossar.cjs)
+// und die Wechselpläne (wechselplan.cjs)
 //   node tools/wissen/uebersicht-test.mjs          (nach tools/wissen/build.cjs)
 // Anlässe (24.12.2026, vor dem ersten Einsatz gefunden): Bei Verteidigungen im Peak standen Wechsel, die es dort nicht gibt. Und eine Messung zählt nur, solange ihr Team noch auf der
 // Seite steht. Beides prüft dieser Test an erfundenen Teams, damit er nicht rot wird, wenn auf der Seite einmal andere Teams stehen.
@@ -8,7 +9,7 @@ import fs from "node:fs";
 import { createRequire } from "node:module";
 
 const require = createRequire(import.meta.url), read = (f) => fs.readFileSync(new URL(`../../${f}`, import.meta.url), "utf8");
-const teamKey = require("./teamkey.cjs"), aufbau = require("./aufbau.cjs"), meta = require("./meta.cjs"), glossar = require("./glossar.cjs");
+const teamKey = require("./teamkey.cjs"), aufbau = require("./aufbau.cjs"), meta = require("./meta.cjs"), glossar = require("./glossar.cjs"), wechselplan = require("./wechselplan.cjs");
 const quiet = (f) => { const log = console.log, said = []; console.log = (...a) => said.push(a.join(" ")); try { return [f(), said.join("\n")]; } finally { console.log = log; } };
 const clean = (c) => assert.doesNotMatch(c.text, /undefined|NaN|Infinity|\bnull\b|\[object|\(\)| {2}|, ,|: \./, c.title);
 
@@ -72,4 +73,15 @@ const wissen = JSON.parse(read("discord/wissen.json"));
   assert.match(glossar({ chars: [...chars, neu({ name: "Neu (Mondfest)" })] })[0].text, /Without a short name: [^.]*Mondfest/); assert.throws(() => glossar({ chars: [...chars, neu({ skills: {} })] }), /nicht jede Karte hat eine Ultimate: SR/);
   assert.throws(() => glossar({ chars: chars.filter((c) => !/Winter Sports/i.test(c.name)) }), /Fassung ohne Karte: winter sports/);
 }
-console.log("ok: Übersichten (Auto oder von Hand, Team bauen, Meta) mit erfundenen Teams, Verteidigungen ohne Wechsel, Wörterbuch");
+
+// 5) Wechselplan: wer wann kommt und geht, je Karte und als Übersicht. In Japan geht hier Karte 3 gegen jeden Gegner einen Ballwechsel später, Karte 8 bleibt danach
+{
+  const J = Object.fromEntries(VS.map((v, i) => [v, team(10 + i, [{ afterRally: 1 + i, out: 3, in: 8 }])])), [all, ...one] = wechselplan({ ccTeam: (reg, vs) => (reg === "jp" ? J : T.gl)[vs], peakTeams, cards, rallies: "11" });
+  for (const c of [all, ...one]) clean(c); const of = (n) => one.find((c) => c.title.startsWith(`When to substitute Karte ${n} (`)).text; assert.deepEqual(one.map((c) => c.id).sort((a, b) => a - b), [1, 2, 3, 4, 5, 6, 7, 8, 9]); // 10 spielt nie
+  assert.match(of(1), /- Global: starts and goes out after rally 1 against all four \(in comes Karte 8 \(SP\)\)\.\n- Japan: starts and plays the whole match against all four\./); assert.match(of(1), /strongest teams:\n- Global: starts and goes out after rally 1 in team #1 and #2 \(in comes Karte 8/);
+  assert.match(of(3), /- Japan: starts and goes out after rally 1 vs Receive \(in comes Karte 8 \(SP\)\), after rally 2 vs Power[^\n]*after rally 4 vs Block/); assert.match(of(2), /never taken out/); assert.doesNotMatch(of(2), /goes out|comes in/);
+  assert.match(of(8), /- Global: starts on the bench and comes in after rally 1 against all four \(for Karte 1 \(SR\)\); goes out again after rally 2 against all four \(in comes Karte 9 \(UR\)\)\./); assert.match(of(8), /- Japan: [^\n]*\(for Karte 3 \(SP\)\), then stays until the end\./);
+  assert.match(of(9), /- Japan: not in the best teams\./); assert.match(of(7), /libero for the whole match against all four/); assert.match(all.text, /go out after rally 1 to 4 of about 11\./);
+  assert.match(all.text, /Global, best teams[^\n]*\n- Goes out: Karte 1 \(SR\) after 1, Karte 8 \(SP\) after 2\.\n- Comes in: Karte 8 \(SP\) after 1, Karte 9 \(UR\) after 2\.\n- Whole match: Karte 2/); assert.match(all.text, /- Goes out: Karte 3 \(SP\) after 1 to 4\./);
+}
+console.log("ok: Übersichten (Auto oder von Hand, Team bauen, Meta, Wechselplan) mit erfundenen Teams, Verteidigungen ohne Wechsel, Wörterbuch");
