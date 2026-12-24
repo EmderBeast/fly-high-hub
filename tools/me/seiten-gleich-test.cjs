@@ -17,7 +17,10 @@ const mime = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css
 const bald = new Set(S.upcoming(D, 'gl', NOW).filter(c => !c.est).map(c => c.id)), ohne = (ids, team) => { const weg = team.find(id => bald.has(id)); return [...ids, ...team].filter(id => id !== weg); };
 const GL = D.cc.gl.filter(x => x[1] !== 'L'), schwach = GL[Math.floor(GL.length * 0.6)], KONTEN = [], best = (a, wert) => a.sort((x, y) => wert(y) - wert(x))[0];
 const J = best(D.cc.jp.filter(x => x[1] !== 'L' && x[5].some(id => bald.has(id))), x => x[2]); if (J) KONTEN.push(['eine Karte fehlt zu einem Team aus Japan', ohne(cc(schwach), J[5].concat(cc(J)))]);
-const halb = (() => { for (const d of D.peak.def.filter(t => t.g === 1)) for (const a of D.peak.atk.filter(t => t.s.some(id => bald.has(id)))) { const O = ohne(pk(d), a.s.concat(pk(a))), u = S.overview(D, 'gl', new Set(O), NOW); if (u.def.best && !u.atk.best && u.atk.gains.length) return O; } return null; })();
+// Für jeden Platz ist ein Ersatz gemessen. Ohne Team steht eine Seite darum nur noch da, wenn auf einem Platz wirklich niemand spielen kann: Hier hat das Konto nur ein Abwehr-Team, und
+// eine Karte, deren Banner feststeht, macht den Angriff erst möglich
+const halb = D.peak.def.filter(t => t.g === 1).flatMap(t => [pk(t), t.s.concat(t.li)]).map(ids => ids.filter(id => !bald.has(id)))
+  .find(O => { const u = S.overview(D, 'gl', new Set(O), NOW); return u.def.best && !u.atk.best && u.atk.gains.some(x => bald.has(x.id)); });
 if (halb) KONTEN.push(['Abwehr da, für den Angriff fehlt noch jedes Team', halb]);
 const da = new Map(D.rel.chars.map(x => [x[0], x[1]])), T0 = NOW.toISOString(); KONTEN.push(['alle Karten, die es in Global gibt', Object.keys(D.cards).map(Number).filter(id => !da.has(id) || da.get(id) && da.get(id) <= T0)]);
 KONTEN.push(['nur ein Team aus Global', cc(GL[0])], ['noch kein Team', cc(GL[0]).slice(0, 4)]);

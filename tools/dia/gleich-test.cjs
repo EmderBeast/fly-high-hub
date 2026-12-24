@@ -75,13 +75,17 @@ for (const [reg, land] of REGS) { const falsch = [], K = C.of(reg), cands = S.up
 
 // ---------------------------------------------------------------- 6. Die Suche findet den besten bezahlbaren Plan
 { const gl = D.cc.gl.filter(x => x[1] !== 'L'), jp = D.cc.jp.filter(x => x[1] !== 'L'), team = r => [...new Set([...r[5], ...r[6], r[7]].filter(Boolean))], pk = t => [...new Set([...t.s, ...(t.e || []), ...(t.bench || []), t.li].filter(Boolean))], falsch = [], anders = [];
-  let voll = 0, leer = 0, werte = 0;
+  const now = new Date(HEUTE), up = S.upcoming(D, 'gl', now), neu = new Set(up.map(c => c.id)), hier0 = S.zaehlt(D, 'gl', new Set(Object.keys(D.cards).map(Number)), now);
+  // Karten, ohne die man genauso stark ist: Fehlen nur sie, lohnt sich kein Banner. Seit für jeden Platz ein Ersatz gemessen ist, kommt das sonst nicht mehr vor
+  const egal = up.filter(c => { const ohne = S.strongest(D, 'gl', id => id !== c.id && hier0.has(id)).heute, mit = S.strongest(D, 'gl', id => id === c.id || hier0.has(id)).heute; return ['cc', 'def', 'atk'].every(k => mit[k].v < ohne[k].v + 1e-9); }).map(c => c.id);
+  let voll = 0, leer = 0, knapp = 0, werte = 0;
   for (let x = 0; x < 80; x++) {
-    const now = new Date(HEUTE), up = S.upcoming(D, 'gl', now), neu = new Set(up.map(c => c.id));
+    const satt = x % 10 === 9, arm = x % 10 === 8;   // satt: es fehlen nur solche Karten. arm: kein Guthaben und keine Einnahmen
     // Die eine Hälfte hat fast alles aus vier Teams, die andere ist ein Konto von winzig bis groß: R und N fast alle, von den anderen nur einen Teil
-    const teil = aus([0.02, 0.05, 0.15, 0.35, 0.6]), alle = x % 2 ? Object.keys(D.cards).map(Number).filter(id => rnd() < (/^(R|N)$/.test(D.cards[id][1]) ? 0.8 : teil)) : [...team(aus(gl)), ...team(aus(jp)), ...pk(aus(D.peak.def)), ...pk(aus(D.peak.atk))].filter(() => rnd() < 0.97);
-    const O = new Set(alle.filter(id => !neu.has(id))), offen = new Set(up.map(c => c.id).sort(() => x % 2 ? rnd() - 0.5 : 0).slice(0, 9)); up.forEach(c => { if (!offen.has(c.id)) O.add(c.id); });   // nur neun offene Karten, sonst dauert das Durchprobieren zu lange
-    const i = konto(), o = { reg: 'gl', O, sk: new Map(), res: { diamonds: i.have.dia, spTickets: i.have.sp, pity: i.pity.sp }, stock: weg(i), now }, R = S.plan(D, o), m = S.purse(D, o), cands = up.filter(c => !O.has(c.id)), hier = S.zaehlt(D, 'gl', O, now), W = S.strongest(D, 'gl', id => hier.has(id));   // was es in Global noch nicht gibt, zählt nicht mit
+    const teil = aus([0.02, 0.05, 0.15, 0.35, 0.6]), alle = satt ? Object.keys(D.cards).map(Number) : x % 2 ? Object.keys(D.cards).map(Number).filter(id => rnd() < (/^(R|N)$/.test(D.cards[id][1]) ? 0.8 : teil)) : [...team(aus(gl)), ...team(aus(jp)), ...pk(aus(D.peak.def)), ...pk(aus(D.peak.atk))].filter(() => rnd() < 0.97);
+    const O = new Set(alle.filter(id => !neu.has(id))), offen = new Set(satt ? egal.slice(0, 9) : up.map(c => c.id).sort(() => x % 2 ? rnd() - 0.5 : 0).slice(0, 9)); up.forEach(c => { if (!offen.has(c.id)) O.add(c.id); });   // nur neun offene Karten, sonst dauert das Durchprobieren zu lange
+    const i = konto(); if (arm) Object.assign(i, { have: { dia: 0, sp: 0 }, sources: [], plan: null });
+    const o = { reg: 'gl', O, sk: new Map(), res: { diamonds: i.have.dia, spTickets: i.have.sp, pity: i.pity.sp }, stock: weg(i), now }, R = S.plan(D, o), m = S.purse(D, o), cands = up.filter(c => !O.has(c.id)), hier = S.zaehlt(D, 'gl', O, now), W = S.strongest(D, 'gl', id => hier.has(id));   // was es in Global noch nicht gibt, zählt nicht mit
     if (R.both.pick.length ? !S.simulate(cands, new Set(R.both.pick), m, 'p90').ok : R.cc.plan.pick.length || R.peak.plan.pick.length) falsch.push(['gemeinsamer Plan', R.both.pick, R.cc.plan.pick, R.peak.plan.pick]);
     const wert = { cc: p => W.zahl('cc', p), peak: p => (W.zahl('def', p) + W.zahl('atk', p)) / 2 }, bits = { cc: W.schnell('cc', cands), peak: ['def', 'atk'].flatMap(k => W.schnell(k, cands).map(f => Object.assign(f, { w: f.w / 2 }))) }, Z = Math.max(m.today, ...cands.map(c => c.last)) + 180;
     for (const k of ['cc', 'peak']) {
@@ -91,7 +95,7 @@ for (const [reg, land] of REGS) { const falsch = [], K = C.of(reg), cands = S.up
       const mind = k === 'cc' ? 1 - 1e-9 : 0.5 + 1e-9, rest = p => { let s = 0, v = grund, t = m.today; const da = []; for (const c of cands.filter(c => p.has(c.id)).sort((a, b) => a.last - b.last || a.first - b.first || a.est - b.est || a.id - b.id)) { s += (v - grund - da.length * mind) * (c.last - t); t = c.last; da.push(c.id); v = je(da); }
         return (s + (v - grund - da.length * mind) * (Z - t)) / (Z - m.today); };
       for (let b = 1; b < 1 << cands.length; b++) { const ids = cands.filter((c, j) => b >> j & 1).map(c => c.id), p = new Set(ids), v = je(ids), q = bits[k].reduce((a, f) => a + f.w * f.v(b, 0), 0), r = rest(p); werte++; if (Math.abs(v - q) > 1e-9) anders.push([k, ids, v, q]); frei = Math.max(frei, r); if (r > 0 && S.simulate(cands, p, m, 'p90').ok) plaene.push({ p, n: p.size, r }); }
-      const P = R[k].plan, best = plaene.reduce((a, x) => Math.max(a, x.r), 0); if (P.pick.length) voll++; else leer++;
+      const P = R[k].plan, best = plaene.reduce((a, x) => Math.max(a, x.r), 0); if (P.pick.length) voll++; else if (P.short) knapp++; else leer++;
       if (Math.abs(P.v - je(P.pick)) > 1e-9) falsch.push([k, 'Wert', P.v]);
       // Steht in der Liste eine Karte mit Gewinn, sagt der Plan nicht „nichts dabei“, und ist sie bezahlbar, auch nicht „Guthaben reicht nicht“
       const lohnt = R.cands.filter(c => k === 'cc' ? c.cc >= 1 : c.pDef + c.pAtk > 1 + 1e-6); if (!P.pick.length && lohnt.length && (!P.short || lohnt.some(c => S.simulate(cands, new Set([c.id]), m, 'p90').ok))) falsch.push([k, 'leer trotz', lohnt.map(c => c.id), P.short]);
@@ -102,7 +106,7 @@ for (const [reg, land] of REGS) { const falsch = [], K = C.of(reg), cands = S.up
       const kleiner = fast.find(x => x.n < ist.n); if (kleiner) falsch.push([k, 'eine Karte zu viel', P.pick, [...kleiner.p], kleiner.r, best]);
     }
   }
-  ok(!falsch.length && voll > 40 && leer, `80 zufällige Konten von winzig bis groß, je alle 512 Kombinationen durchprobiert: Die Suche findet immer den besten bezahlbaren Plan, ohne überflüssige Karte (${voll} mit, ${leer} ohne Plan)`, falsch.slice(0, 3));
+  ok(!falsch.length && voll > 40 && leer && knapp, `80 zufällige Konten von winzig bis groß, je alle 512 Kombinationen durchprobiert: Die Suche findet immer den besten bezahlbaren Plan, ohne überflüssige Karte (${voll} mit Plan, bei ${knapp} reicht das Guthaben nicht, bei ${leer} lohnt sich nichts)`, falsch.slice(0, 3));
   ok(!anders.length && werte > 2e4, `dabei rechnet sie genauso wie „Für dich“ und „Banner-Wert“ (${werte} Auswahlen verglichen)`, anders.slice(0, 3)); }
 
 console.log(bad ? `\n${bad} Fehler` : '\nAlles ok'); process.exit(bad ? 1 : 0);

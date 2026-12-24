@@ -7,7 +7,7 @@ const c={console};c.window=c;c.globalThis=c;c.navigator={};vm.createContext(c);
 for(const f of JSON.parse(fs.readFileSync(W+'/files.json')))vm.runInContext(fs.readFileSync(path.join(W,f),'utf8'),c,{filename:f});
 const H=c.HFH,M=c.PEAK_META,D=H.loadData(c.HFH_RAW);const clone=o=>JSON.parse(JSON.stringify(o));
 const [,,side,region,topN,N,part,parts]=process.argv;const n=+N;
-function ranked(side,region){const okA=i=>region==='jp'||M.atk[i].global,okD=i=>region==='jp'||M.def[i].global;const sc={};
+function ranked(side,region){const okA=i=>!M.atk[i].hist&&(region==='jp'||M.atk[i].global),okD=i=>!M.def[i].hist&&(region==='jp'||M.def[i].global);const sc={};
  for(const [a,d,w] of M.res||[]){if(!M.atk[a]||!M.def[d]||!okA(a)||!okD(d))continue;const k=side==='attack'?a:d,v=side==='attack'?w:1-w;(sc[k]=sc[k]||[]).push(v);}
  return Object.entries(sc).map(([i,v])=>[+i,v.reduce((x,y)=>x+y,0)/v.length]).filter(([i])=>region==='jp'?!(side==='attack'?M.atk[i]:M.def[i]).global:(side==='attack'?M.atk[i]:M.def[i]).global).sort((x,y)=>y[1]-x[1]);}
 function wr(T,opps,seed){let w=0,k=0;for(const o of opps){const r=side==='attack'?H.pvpSeries(D,T,o,n,M.rules,seed):H.pvpSeries(D,o,T,n,M.rules,seed);w+=side==='attack'?r.wins:r.n-r.wins;k+=r.n;}return w/k;}
