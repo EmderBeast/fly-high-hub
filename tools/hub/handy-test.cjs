@@ -153,11 +153,13 @@ const warte = ms => new Promise(f => setTimeout(f, ms));
     for (let i = 0; i < 60 && !adr.length; i++) await warte(100); await warte(300); await q.evaluate(() => document.getElementById("reload").click()); for (let i = 0; i < 30 && adr.length < 2; i++) await warte(100); ok(adr.join() === "?team=jprobe,?team=jprobe", "auch ein geteiltes Peak-Team geht dabei nicht verloren", adr.join()); await q.zu();
   };
   const langsam = async () => {   // volles, langsames Handy: jeder Schritt im Verlauf kommt erst nach 600 ms an
-    const p = await auf("wiki/players"), w = p.app("wiki"); await p.geh("wiki/memories"); await p.evaluate(() => { const go = History.prototype.go; window.gos = 0; History.prototype.go = function (n) { gos++; setTimeout(() => go.call(this, n), 600); }; });
+    const p = await auf("wiki/players"), w = p.app("wiki"); await p.geh("wiki/memories"); await p.evaluate(() => { const go = History.prototype.go; window.gos = window.dazu = 0; History.prototype.go = function (n) { gos++; setTimeout(() => go.call(this, n + dazu), 600); }; });
     const menue = async () => { await p.locator("#menuBtn").tap(); await warte(400); await p.touchscreen.tap(380, 500); await warte(200); };
-    await menue(); await p.locator(".chatbtn").tap(); await warte(1200); const da = await fenster(p); await p.locator("#hfhchat textarea").pressSequentially("a"); await warte(300);
+    await menue(); await p.locator(".chatbtn").tap(); await warte(1200); const da = await fenster(p);
     const r = await wege(p, ["zurueck"]); ok(da === "hfhchat" && r === "wiki/memories", "langsam: Menü zu und gleich den Chat auf, er bleibt offen, und Zurück schließt nur ihn", da + " | " + r);
-    await p.evaluate(() => { gos = 0; }); await menue(); await w.evaluate(() => dispatchEvent(new HashChangeEvent("hashchange"))); await warte(1500); const n = await p.evaluate(() => gos), wo = await p.wo();
+    await menue(); await p.evaluate(() => { dazu = -1; }); await p.locator(".chatbtn").tap(); await warte(1300); const f2 = await fenster(p), wo2 = await p.wo();   // der Browser fasst sein „Zurück“ mit unserem zusammen
+    ok(!f2 && wo2 === "wiki/players", "langsam: Menü zu, Chat auf und sofort Zurück, der Chat bleibt nicht über der Seite davor stehen", f2 + " | " + wo2);
+    await p.evaluate(() => { dazu = 0; }); await p.geh("wiki/memories"); await p.evaluate(() => { gos = 0; }); await menue(); await w.evaluate(() => dispatchEvent(new HashChangeEvent("hashchange"))); await warte(1500); const n = await p.evaluate(() => gos), wo = await p.wo();
     ok(n === 1 && wo === "wiki/memories", "langsam: das Wiki lädt inzwischen nach, trotzdem geht es nur einen Schritt zurück", n + " " + wo); await p.zu();
   };
   const zweiFenster = async () => {   // eins ging von selbst auf, das zweite hat jemand angetippt: Zurück schließt sie einzeln
@@ -173,6 +175,11 @@ const warte = ms => new Promise(f => setTimeout(f, ms));
     const p = await auf("wiki/players"), w = p.app("wiki"); await w.locator("#tab-players [data-char]").first().tap(); await w.waitForFunction(() => /^#player-/.test(location.hash)); await warte(1200); await p.zurueck(); await p.steht("wiki/players"); const n = await p.evaluate(() => history.length);
     await w.evaluate(() => { const d = document.createElement("dialog"); d.textContent = "Fenster"; document.body.append(d); d.showModal(); }); await warte(400); const r = await p.evaluate(() => [history.length, !!(history.state || {}).fenster].join());
     ok(r === n + ",false", "nach „Zurück“ in der App geht ein Fenster von selbst auf: kein eigener Schritt", n + " | " + r); await p.zu();
+    // Umgekehrt: ein Link führt in eine App, die erst laden muss, und ihr Fenster geht erst nach Sekunden von selbst auf: es zählt noch zum Tipp
+    const q = await auf("me/pick"); await q.route(u => u.pathname === "/wiki/", async r => { await warte(1500); await r.continue(); }); await q.tipp(); await q.evaluate(() => { location.hash = "wiki/diamond-calculator"; });
+    for (let i = 0; i < 80 && !(q.app("wiki") && await q.app("wiki").evaluate(() => [...document.querySelectorAll('[role="dialog"]')].some(e => e.getClientRects().length)).catch(() => 0)); i++) await warte(100);
+    await warte(500); const s = await q.evaluate(() => (history.state.fenster || {}).k), r2 = await wege(q, ["zurueck"]), weg = await q.app("wiki").evaluate(() => ![...document.querySelectorAll('[role="dialog"]')].some(e => e.getClientRects().length)), r3 = await wege(q, ["zurueck"]);
+    ok(s === 1 && r2 === "wiki/diamond-calculator" && weg && r3 === "me/pick", "langsam geladen, die Einführung im Rechner geht von selbst auf: Zurück schließt nur sie", [s, r2, weg, r3].join(" | ")); await q.zu();
   };
 
   // ---------- Dieselbe Stelle ----------
