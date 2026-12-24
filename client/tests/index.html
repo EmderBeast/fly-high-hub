@@ -7,7 +7,7 @@
 <meta name="description" content="Open tests per game server: play a match with the HFH Client, prove a skill, resonance, bond or memory and earn roles on the Fly High Hub Discord.">
 <link rel="icon" href="/favicon.ico" sizes="any">
 <style>
-  :root { --bg: #0b1220; --card: #111b2e; --line: #22304a; --ink: #e7ecf5; --mute: #8b97ad; --soft: #a9b4c8; --acc: #46e0dc; --ok: #4ade80; --hot: #fbbf24; }
+  :root { --bg: #0d0d11; --card: #14141c; --line: #24243c; --ink: #ebebf2; --mute: #9595a7; --soft: #b2b2c2; --acc: #46e0dc; --ok: #4ade80; --hot: #fbbf24; }
   * { box-sizing: border-box; }
   body { margin: 0; font: 15px/1.5 system-ui, sans-serif; background: var(--bg); color: var(--ink); }
   main { max-width: 1000px; margin: 0 auto; padding: 24px 16px 60px; }
@@ -15,18 +15,18 @@
   p { color: var(--soft); margin: 0 0 12px; } a { color: var(--acc); } b.w { color: var(--ink); }
   .box { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 14px 16px; margin: 14px 0; }
   .bar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 10px 0; }
-  button, select, input { background: #1a2740; color: var(--ink); border: 1px solid #2c3d5e; border-radius: 9px; padding: 6px 11px; font: inherit; }
+  button, select, input { background: #1e1e2e; color: var(--ink); border: 1px solid #2d2d48; border-radius: 9px; padding: 6px 11px; font: inherit; }
   button { cursor: pointer; } input { min-width: 180px; flex: 1; }
   button[aria-pressed="true"] { background: var(--acc); color: #0b1d1d; border-color: var(--acc); font-weight: 700; }
   .srv { display: grid; grid-template-columns: repeat(auto-fill, minmax(165px, 1fr)); gap: 8px; }
   .srv button { text-align: left; padding: 9px 11px; }
   .srv small { display: block; color: var(--mute); font-size: 12px; } .srv button[aria-pressed="true"] small { color: #0b3b3a; }
-  .meter { height: 6px; border-radius: 3px; background: #22304a; margin-top: 6px; overflow: hidden; } .meter i { display: block; height: 100%; background: var(--ok); }
+  .meter { height: 6px; border-radius: 3px; background: #24243c; margin-top: 6px; overflow: hidden; } .meter i { display: block; height: 100%; background: var(--ok); }
   table { width: 100%; border-collapse: collapse; } th { text-align: left; color: var(--mute); font-size: 12px; font-weight: 600; padding: 6px 8px; }
   td { padding: 7px 8px; border-top: 1px solid var(--line); vertical-align: top; } td.n { white-space: nowrap; text-align: right; }
   tr.locked td { opacity: .5; }
-  .tag { font-size: 12px; border-radius: 6px; padding: 0 6px; background: #2c3d5e; white-space: nowrap; }
-  .tag.n { background: #5b3a0c; } .tag.u { background: #6b4a12; } .tag.l { background: #14505c; } .tag.w { background: #5a1f2a; } .tag.r { background: #27375e; } .tag.b { background: #1d4d3c; } .tag.m { background: #432a5e; }
+  .tag { font-size: 12px; border-radius: 6px; padding: 0 6px; background: #2d2d48; white-space: nowrap; }
+  .tag.n { background: #5b3a0c; } .tag.u { background: #6b4a12; } .tag.l { background: #33334e; } .tag.w { background: #5a1f2a; } .tag.r { background: #27375e; } .tag.b { background: #1d4d3c; } .tag.m { background: #432a5e; }
   .dots { letter-spacing: 2px; color: var(--mute); } .dots b { color: var(--ok); } .done { color: var(--ok); font-weight: 700; }
   .hint { color: #f5b942; font-size: 13px; }
   .hint.imp { color: #ff8a80; font-weight: 600; }

@@ -82,6 +82,6 @@ for (const [n, konto, cc, pk, beide] of [
 // ---------------------------------------------------------------- 6. Teilen
 // „Link kopieren“ und der Bot schreiben /p/me/pick. Ohne Eintrag in discord/tabs.json zeigt Discord dafür nur die Startseite
 const tab = JSON.parse(fs.readFileSync(path.join(ROOT, 'discord/tabs.json'), 'utf8')).tabs['me/pick'];
-ok(tab && tab.en && tab.de && tab.den && tab.dde && tab.img && fs.existsSync(path.join(ROOT, tab.img)), `Teilen-Link /p/me/pick: Name, Text und Bild sind da (${tab ? tab.img : 'fehlt'})`);
+ok(tab && tab.en && tab.de && tab.den && tab.dde && tab.img && fs.existsSync(path.join(ROOT, tab.img.split('?')[0])), `Teilen-Link /p/me/pick: Name, Text und Bild sind da (${tab ? tab.img : 'fehlt'})`);
 
 console.log(bad ? `\n${bad} Fehler` : '\nAlles ok'); process.exit(bad ? 1 : 0);

@@ -7,21 +7,21 @@
 <title>Prüfen: Bilder, Meldungen, Nutzer – Fly High Hub</title>
 <link rel="icon" href="/favicon.ico" sizes="any">
 <style>
-  :root { --bg: #0b1220; --card: #111b2e; --line: #22304a; --ink: #e7ecf5; --mute: #8b97ad; --soft: #a9b4c8; --acc: #46e0dc; }
+  :root { --bg: #0d0d11; --card: #14141c; --line: #24243c; --ink: #ebebf2; --mute: #9595a7; --soft: #b2b2c2; --acc: #46e0dc; }
   * { box-sizing: border-box; }
   body { margin: 0; font: 15px/1.5 system-ui, sans-serif; background: var(--bg); color: var(--ink); }
   main { max-width: 960px; margin: 0 auto; padding: 24px 16px 60px; }
   h1 { margin: 0 0 2px; font-size: 26px; } p { color: var(--soft); margin: 0 0 14px; } a { color: var(--acc); }
-  button { background: #1a2740; color: var(--ink); border: 1px solid #2c3d5e; border-radius: 9px; padding: 6px 11px; font: inherit; cursor: pointer; }
-  .msg { padding: 12px 14px; border-radius: 10px; background: #13213a; border: 1px solid #2c3d5e; }
+  button { background: #1e1e2e; color: var(--ink); border: 1px solid #2d2d48; border-radius: 9px; padding: 6px 11px; font: inherit; cursor: pointer; }
+  .msg { padding: 12px 14px; border-radius: 10px; background: #1a1a25; border: 1px solid #2d2d48; }
   .fb { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 12px 14px; margin-bottom: 10px; }
   .fb.bad { border-color: #a5404f; }
   .meta { color: var(--mute); font-size: 13px; display: flex; flex-wrap: wrap; gap: 10px; }
   .q { margin: 6px 0; font-weight: 600; white-space: pre-wrap; overflow-wrap: anywhere; }
   .find { margin: 6px 0; padding-left: 18px; color: #f3c969; font-size: 14px; }
   .ans { white-space: pre-wrap; color: var(--soft); font-size: 14px; margin: 6px 0; overflow-wrap: anywhere; }
-  details { margin-top: 6px; } pre { white-space: pre-wrap; overflow-wrap: anywhere; font-size: 12px; background: #0d1628; padding: 10px; border-radius: 8px; max-height: 420px; overflow: auto; }
-  .tag { border-radius: 6px; padding: 0 6px; font-size: 12px; font-weight: 700; background: #2c3d5e; } .tag.bot { background: #3b2a6b; }
+  details { margin-top: 6px; } pre { white-space: pre-wrap; overflow-wrap: anywhere; font-size: 12px; background: #101016; padding: 10px; border-radius: 8px; max-height: 420px; overflow: auto; }
+  .tag { border-radius: 6px; padding: 0 6px; font-size: 12px; font-weight: 700; background: #2d2d48; } .tag.bot { background: #3b2a6b; }
   h2 { margin: 28px 0 8px; font-size: 19px; }
   .sum { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; margin: 14px 0; }
   .sum div { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 10px 14px; color: var(--mute); font-size: 13px; }
@@ -30,12 +30,12 @@
   button.go { background: #14533f; border-color: #1f7a5d; } button.no { background: #54222b; border-color: #a5404f; }
   button:disabled { opacity: .5; cursor: default; }
   .pics { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 8px; }
-  .pics img { max-width: 100%; max-height: 220px; border-radius: 10px; border: 1px solid var(--line); background: #0d1628; }
+  .pics img { max-width: 100%; max-height: 220px; border-radius: 10px; border: 1px solid var(--line); background: #101016; }
   .waits { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 10px; }
-  .waits img { display: block; width: 100%; height: 200px; object-fit: contain; border-radius: 8px; background: #0d1628; margin-bottom: 8px; }
-  input { background: #0d1628; color: var(--ink); border: 1px solid #2c3d5e; border-radius: 9px; padding: 7px 11px; font: inherit; width: 100%; max-width: 320px; }
+  .waits img { display: block; width: 100%; height: 200px; object-fit: contain; border-radius: 8px; background: #101016; margin-bottom: 8px; }
+  input { background: #101016; color: var(--ink); border: 1px solid #2d2d48; border-radius: 9px; padding: 7px 11px; font: inherit; width: 100%; max-width: 320px; }
   .usr { display: flex; align-items: center; gap: 12px; padding: 9px 0; border-bottom: 1px solid var(--line); }
-  .usr img, .usr .no-av { width: 34px; height: 34px; border-radius: 50%; background: #22304a; flex: none; }
+  .usr img, .usr .no-av { width: 34px; height: 34px; border-radius: 50%; background: #24243c; flex: none; }
   .usr .who { flex: 1; min-width: 0; overflow-wrap: anywhere; } .usr small { display: block; color: var(--mute); }
   .tag { color: var(--ink); white-space: nowrap; } .tag.red { background: #7d2a37; }
 </style>
