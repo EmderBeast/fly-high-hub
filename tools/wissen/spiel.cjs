@@ -8,7 +8,7 @@ module.exports = (HUB) => {
   const S = w.HFH_SRC;
   // S.open = noch nicht bestätigt (Spielerbeobachtung oder nur in der Tabelle gefunden): das darf den Skilltext nicht schlagen
   // Überschrift nach der Herkunft der Aussage (S.basis): „In the game“ nur mit Mitschnitt oder Spielern, sonst klar: nur Spieldaten
-  const head = (n) => (S.open.includes(n) ? "Not confirmed" : ["data", "partly"].includes((S.basis || {})[n]) ? "Game data, not match-tested (beats the text)" : "In the game (this beats the text)");
+  const head = (n) => (S.open.includes(n) ? "Not confirmed" : ["data", "partly"].includes((S.basis || {})[n]) ? "Game data, not match-tested (this beats the text)" : "In the game (this beats the text)");
   const note = (rec) => (rec && rec[5] && !S.auto.includes(rec[5]) ? ` → ${head(rec[5])}: ${S.en[rec[5]].split(" Simulator ")[0]}` : "");
   // all = alle Hinweise zu Karten, für die Listen (listen.cjs)
   const all = () => Object.entries(S.c).flatMap(([id, p]) => Object.entries(p).filter(([, r]) => r[5] && !S.auto.includes(r[5])).map(([part, r]) => ({ id: +id, part, open: S.open.includes(r[5]), text: S.en[r[5]].split(" Simulator ")[0] })));
