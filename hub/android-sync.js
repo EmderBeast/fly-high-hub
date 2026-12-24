@@ -83,7 +83,8 @@
     let unwatch = () => {};
     function ask() {
       const off = paused(), k = prefix + (id() || off) + ":asked";
-      if (window.HFHAccount?.on === false) return render();   // the Hub does not answer: nobody can sign in now
+      // The Hub did not answer when this page was opened: nobody can sign in now. Asked with the next page.
+      if (window.HFHAccount?.on === false) return render();
       if (enabled() ? item.asked === id() : Math.abs(Date.now() - read(k)) < (off ? 7 : 30) * 864e5) return render();
       unwatch(); open();
       const which = item, who = id(), panel = document.getElementById("acct"), closed = new MutationObserver(look);
@@ -96,7 +97,8 @@
       }
       function seen() {
         unwatch();
-        if (item !== which || id() !== who) return;   // answered (and on its way to the Hub), or the Hub account is gone
+        // answered (and on its way to the Hub), the Hub account is gone, or another question took its place (askConflict)
+        if (item !== which || id() !== who || panel.querySelector("[data-c]")) return;
         if (enabled()) remember({...item, asked:who}); else write(k, String(Date.now()));
       }
       closed.observe(panel, {attributes:true, attributeFilter:["class"]});

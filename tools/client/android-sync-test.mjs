@@ -14,7 +14,7 @@ const fetch = async (path, req) => {
   posts.push(JSON.parse(req.body));
   return {ok:!fail,status:fail?503:200,json:async()=>({ok:true,id:1})};
 };
-const panel = {classList:{contains:()=>true}}, document = {visibilityState:"visible",getElementById:()=>panel,addEventListener(){},removeEventListener(){}};
+const panel = {classList:{contains:()=>true}, querySelector:()=>null}, document = {visibilityState:"visible",getElementById:()=>panel,addEventListener(){},removeEventListener(){}};
 class MutationObserver { observe() {} disconnect() {} }
 vm.runInNewContext(readFileSync(new URL("../../hub/android-sync.js",import.meta.url),"utf8"),
   {window,document,MutationObserver,localStorage,sessionStorage,crypto,fetch,setTimeout(){},clearTimeout(){}});
@@ -142,8 +142,8 @@ assert.equal(accounts.list.length,3,"no duplicate profile after login");
 // It asks by itself once in 30 days per Hub account (or guest); in between the line only stands in the account window.
 {
   const local = storage(), session = storage(), heard = {}, win = {addEventListener:(e,f)=>heard[e] = f};
-  let now = 1000 * 864e5, user = null, opened = 0, timers = new Map(), nr = 0, watchers = new Set(), looks = new Set(), isOpen = false;
-  const doc = {visibilityState:"visible", getElementById:id=>id === "acct" ? {classList:{contains:c=>c === "on" && isOpen}} : null,
+  let now = 1000 * 864e5, user = null, opened = 0, timers = new Map(), nr = 0, watchers = new Set(), looks = new Set(), isOpen = false, conflict = null;
+  const doc = {visibilityState:"visible", getElementById:id=>id === "acct" ? {classList:{contains:c=>c === "on" && isOpen}, querySelector:q=>q === "[data-c]" && conflict} : null,
     addEventListener:(e,f)=>e === "visibilitychange" && looks.add(f), removeEventListener:(e,f)=>looks.delete(f)};
   const changed = set => [...set].forEach(f=>f());
   const close = () => { isOpen = false; changed(watchers); };                                 // the player closes the window
@@ -211,6 +211,13 @@ assert.equal(accounts.list.length,3,"no duplicate profile after login");
   later();
   hub = await page();
   assert.equal(count(), 0);
+  // the question which of two versions to keep took its place in the same window: this one was not seen
+  later(40); see(false); assert.equal(await login(hub), 1);
+  conflict = {}; see(true); later(0, 1); close(); hub = await page();
+  assert.equal(count(), 1, "... whether it was answered");
+  later(); conflict = null; hub = await page();
+  assert.equal(count(), 1, "... or stood there");
+  later();
   // ... but whoever closes the window has seen it, however fast, and goes straight back to the game
   later(40);
   assert.equal(await login(hub), 1);
