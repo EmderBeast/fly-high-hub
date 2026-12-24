@@ -60,8 +60,10 @@
   const tagsOf = (D, id) => ((D.cards[id] || [])[4] || '');
 
   // ---------------------------------------------------------------- Teams
+  // bank = wer nur auf der Bank sitzt. Heißt mit Absicht nicht bench: Die Bank von fast jedem JP-Team gibt es in Global noch nicht (Yamaguchi
+  // Hw), und need in strongest() würde dann kein JP-Team mehr gelten lassen, obwohl ohne sie nur wenige Prozent fehlen
   function ccRows(D, reg) {
-    return (D.cc[reg] || []).filter(x => x[1] !== 'L').map(x => ({ id: x[0], t: x[1], v: x[2], s: x[5], e: x[6], li: x[7], main: x[8], per: x[9] || {} }));
+    return (D.cc[reg] || []).filter(x => x[1] !== 'L').map(x => ({ id: x[0], t: x[1], v: x[2], best: x[4], s: x[5], e: x[6], li: x[7], main: x[8], per: x[9] || {}, bank: x[10] || [] }));
   }
   // Die JP-Liste zählt in Prozent vom stärksten Team in Japan, und das macht heute etwa 1,65-mal so viele Punkte wie das stärkste in
   // Global (top = D.cc.jpTop, je Gegner). Umgerechnet auf Global, sonst stünde ein Team, das so gut ist wie das beste hier, mit 60 % da.
