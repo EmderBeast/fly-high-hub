@@ -33,7 +33,7 @@ Alles nur im Hub (`cc/index.html`, dazu `cc/scantake.js` und `cc/i18n/pt.js`), n
 - **Sammlungs-Bonds:** Welche Karten zählen, sagt nur `collWho()` (Team, Inventar, Haken im Team Coach; dort Abgewähltes steht in `own.off`, gesetzt über `aiMark`). `sammlungsbonds-test.cjs`
 - **Matches im Hintergrund** (Fähigkeiten, Coach-Vergleich, Team Coach) teilen sich dieselben Worker. Neue Rechnungen nur über `spRun` starten, nie `onmessage` eines Workers selbst setzen, sonst mischen sich die Ergebnisse. `matchpool-test.cjs`
 - **Team Coach, mehrere Wechsel zusammen** (Phase L in `aiStart`): ab „Mittel“ werden drei Aufstellungen weiterverfolgt, bei „Niedrig“ eine.
-- **„?“ bei den fertigen Teams:** Zahlen darin erscheinen nur, solange sie zum Stand des Teams gehören, und verschwinden sonst still. Nach jedem neuen Team `node tools/cc/warum-daten.cjs --pruefen`; ohne `--pruefen` rechnet es Coach-Vergleich und Substats neu.
+- **„?“ bei den fertigen Teams:** Zahlen darin erscheinen nur, solange sie zum Stand des Teams gehören, und verschwinden sonst still. Nach jedem neuen Team `node tools/cc/warum-daten.cjs --pruefen`; ohne `--pruefen` rechnet es Coach-Vergleich und Substats neu (`--nur b_g_r,b_g_q` nur diese Reiter, `--ohne-coach` nur die Substats). `warum-test.cjs` schlägt an, wenn eins davon fehlt.
 
 ## Wiki: was wann lädt (23.12.2026)
 Die Startseite ist für die meisten Besucher die erste Seite, darum holt sie nur, was sie zeigt. Alles andere kommt mit seiner Seite nach (dort steht so lange „Lädt …“, nach einem Fehler ein Knopf).

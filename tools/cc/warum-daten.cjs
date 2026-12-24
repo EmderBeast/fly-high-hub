@@ -9,6 +9,8 @@
 //   node tools/cc/warum-daten.cjs [--n 1000] [--threads 2]       rechnet (gleiche Matches für alle, die Seeds der Seite) und trägt ein
 //        --stand <datei>   Zwischenstand; ein neuer Lauf macht dort weiter (Standard: warum-daten.json im Temp-Ordner)
 //        --nur-rechnen     nichts in cc/index.html eintragen          --eintragen   nur eintragen, was im Zwischenstand steht
+//        --nur b_g_r,b_g_p nur diese Reiter, die anderen bleiben, wie sie sind (jeder Reiter merkt sich seine Zahl der Matches)
+//        --ohne-coach      nur die Substats (ein Zehntel der Zeit), „Coach im Vergleich“ bleibt, wie es ist
 //   node tools/cc/warum-daten.cjs --ersatz <Ordner>              trägt je Spieler die Liste „Guter Ersatz“ ein (BEST_WHY[..].rows[].al) aus den
 //        why_<jp|gl>_<specialty>.json des Simulator-Repos (dort: ONLY=alts node tools/teamsearch/mkwhy.js <key> <plan.json>)
 //
@@ -18,9 +20,10 @@
 // allen Spielern aus allen Teilen, mit perfekten Potentials und perfektem Coach.
 'use strict';
 const fs = require('fs'), os = require('os'), path = require('path'), vm = require('vm'), {Worker, isMainThread, parentPort, workerData} = require('worker_threads');
-const ROOT = path.resolve(__dirname, '..', '..'), PAGE = path.join(ROOT, 'cc/index.html'), KEYS = ['b_jp_r', 'b_jp_p', 'b_jp_q', 'b_jp_b', 'b_g_r', 'b_g_p', 'b_g_q', 'b_g_b'];
+const ROOT = path.resolve(__dirname, '..', '..'), PAGE = path.join(ROOT, 'cc/index.html'), ALLE = ['b_jp_r', 'b_jp_p', 'b_jp_q', 'b_jp_b', 'b_g_r', 'b_g_p', 'b_g_q', 'b_g_b'];
 const MODES = {perfect: ['perfect', 'perfect'], avg: ['avg', 'perfect'], perfectC: ['perfect', 'avg'], avgC: ['avg', 'avg']}, BLOCK = 25, JP_ONLY = [8]; // Takeda ist nicht in Global
 const args = process.argv.slice(2), opt = (n, d) => { const i = args.indexOf(n); return i < 0 ? d : args[i + 1]; }, has = n => args.includes(n);
+const KEYS = has('--nur') ? opt('--nur', '').split(',') : ALLE, COACH = !has('--ohne-coach'); if (KEYS.some(k => !ALLE.includes(k))) throw new Error('--nur kennt: ' + ALLE.join(', '));
 
 // ---------------------------------------------------------------- der Motor der Seite, ohne Browser
 function core(html) {
@@ -79,7 +82,8 @@ function jobsOf(T, HFH) {
   const jobs = [];
   for (const k of KEYS) {
     const x = T.res[k], add = (id, team) => jobs.push({id: k + '|' + id, team: JSON.stringify(team), cc: x.cc});
-    for (const m of Object.keys(MODES)) for (const co of T.coaches) { if (!k.startsWith('b_jp') && JP_ONLY.includes(co)) continue; const t = JSON.parse(JSON.stringify(x.modes[m])); t.coach.id = co; add(m + '|' + co, t); }
+    if (!COACH) add('perfect|' + x.modes.perfect.coach.id, x.modes.perfect); // nur das Team selbst, zum Vergleich mit den Substats
+    else for (const m of Object.keys(MODES)) for (const co of T.coaches) { if (!k.startsWith('b_jp') && JP_ONLY.includes(co)) continue; const t = JSON.parse(JSON.stringify(x.modes[m])); t.coach.id = co; add(m + '|' + co, t); }
     // the substats, in the team as it was searched
     const t0 = x.modes.perfect, rolls = {}, rOf = p => { const r = {}; for (const s of p.pot && p.pot.slots || []) for (const [q, n] of Object.entries(s && s.subs || {})) r[q] = (r[q] || 0) + (+n || 0); return r; };
     for (const p of members(t0)) for (const [q, n] of Object.entries(rOf(p))) rolls[q] = (rolls[q] || 0) + n;
@@ -92,7 +96,7 @@ function jobsOf(T, HFH) {
   return jobs;
 }
 async function run(N, TH, file) {
-  const html = fs.readFileSync(PAGE, 'utf8'), T = await teams(), jobs = jobsOf(T, core(html).HFH), sig = version(html) + ' ' + KEYS.map(k => T.res[k].v).join('.');
+  const html = fs.readFileSync(PAGE, 'utf8'), T = await teams(), jobs = jobsOf(T, core(html).HFH), sig = version(html) + ' ' + KEYS.map(k => T.res[k].v).join('.') + (has('--nur') ? ' ' + KEYS.join(',') : '') + (COACH ? '' : ' ohne Coach');
   let st = {}; try { st = JSON.parse(fs.readFileSync(file, 'utf8')); } catch (e) { /* neu */ }
   if (st.sig !== sig) st = {sig, ver: version(html), n: 0, sums: {}};
   st.meta = Object.fromEntries(KEYS.map(k => [k, {v: T.res[k].v, opp: T.res[k].opp, own: T.res[k].modes.perfect.coach.id}]));
@@ -115,12 +119,15 @@ function put(st) {
   const {line, W} = whyOf(h), avg = id => st.sums[id] / st.n, tabs = {};
   for (const k of KEYS) {
     const modes = {}; for (const [id, s] of Object.entries(st.sums)) { const [q, m, c] = id.split('|'); if (q === k && m !== 'sub') (modes[m] = modes[m] || {})[c] = Math.round(s / st.n); }
-    const own = avg(`${k}|perfect|${st.meta[k].own}`); tabs[k] = Object.assign({}, st.meta[k], {modes});
+    const own = avg(`${k}|perfect|${st.meta[k].own}`); tabs[k] = Object.assign({}, st.meta[k], {n: st.n, modes});
     const subv = Object.keys(st.sums).filter(id => id.startsWith(k + '|sub|')).map(id => { const [, , q, n] = id.split('|'); return [q, +n, Math.round((avg(id) / own - 1) * 1000) / 10]; }).filter(x => x[2] <= -0.1).sort((a, b) => a[2] - b[2]).slice(0, 8);
     W[k].subv = subv; W[k].subV = st.meta[k].v;
     console.log(k.padEnd(7), (own / 1e6).toFixed(1), 'Mio. ·', Object.entries(modes.perfect).sort((a, b) => b[1] - a[1]).slice(0, 4).map(([c, v]) => `Coach ${c}${+c === st.meta[k].own ? '*' : ''} ${(Math.round((v / own - 1) * 1000) / 10 || 0).toFixed(1)} %`).join(', '), '·', subv.slice(0, 4).map(x => x[0] + ' ' + x[2]).join(', '));
   }
+  if (!COACH) { fs.writeFileSync(PAGE, h.replace(line, () => 'const BEST_WHY = ' + JSON.stringify(W) + ';')); console.log('Substats eingetragen in', path.relative(process.cwd(), PAGE)); return; }
   const old = block(h, 'coachcmp_data.js'), a = old.indexOf('(function (root) { root.HFH.COACH_CMP = '), z = old.indexOf('; })(typeof window', a); if (a < 0 || z < 0) throw new Error('Abschnitt coachcmp_data.js sieht anders aus');
+  // die anderen Reiter behalten ihre Zahlen, auch die Zahl ihrer Matches
+  const vorher = JSON.parse(old.slice(a + '(function (root) { root.HFH.COACH_CMP = '.length, z)); for (const [k, t] of Object.entries(vorher.tabs)) if (!tabs[k]) tabs[k] = Object.assign({}, t, {n: t.n || vorher.N});
   const d = new Date(), out = {date: `${d.getDate()}.${d.getMonth() + 1}.${d.getFullYear()}`, ver: st.ver, N: st.n, tabs};
   h = h.replace(old, () => (old.slice(0, a) + '(function (root) { root.HFH.COACH_CMP = ' + JSON.stringify(out) + old.slice(z)).replace(/tools\/bestavg\/coachcmp\.js/, 'tools/cc/warum-daten.cjs').replace(/Ø score per coach id, \d+ matches/, `Ø score per coach id, ${st.n} matches`));
   h = h.replace(line, () => 'const BEST_WHY = ' + JSON.stringify(W) + ';'); fs.writeFileSync(PAGE, h); console.log('eingetragen in', path.relative(process.cwd(), PAGE));

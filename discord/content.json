@@ -959,7 +959,7 @@
         {
          "title": "3 · Libero switch: never take out a key player",
          "color": 16347926,
-         "description": "The libero always replaces one position. If that position is a spiker or blocker your team needs, you lose his skills every time the libero comes in.\n\n• Test (12.12.2026, a community Korai team): libero for **MB** took Lev out and cost about **−30 %**. The same libero on **OP** gave **+43 %**.\n• Many best teams turn the libero switch **off** completely: the libero only counts for rating, specialty and bonds.\n• Rule of thumb: put the libero on the spot whose player adds the least in the back row.",
+         "description": "The libero always replaces one position. If that position is a spiker or blocker your team needs, you lose his skills every time the libero comes in.\n\n• Test (12.12.2026, a community Korai team): libero for **MB** took Lev out and cost about **−30 %**. The same libero on **OP** gave **+43 %**.\n• The best Global teams set it like this: for **MB** vs Power and Block, for **OP** vs Receive and Quick.\n• The wrong spot is expensive there: for MB instead of OP **−29 %** (vs Receive), for OP instead of MB **−13 %** (vs Power). Measured on 24.12.2026, 1,000 matches each.\n• Rule of thumb: put the libero on the spot whose player adds the least in the back row.",
          "footer": {
           "text": "Fly High Hub · CC simulator 4.63.323 · auto-updated"
          }
@@ -967,7 +967,7 @@
        ]
       }
      ],
-     "hash": "5aebe2d2a6ce"
+     "hash": "2dd10b30b6fa"
     },
     {
      "key": "tip-diagonal",
@@ -1004,7 +1004,7 @@
         {
          "title": "5 · Subs and the bench",
          "color": 16347926,
-         "description": "You have 4 subs. Most best teams use all of them right **after rally 1**: the starters give their start-of-match buffs, bonds and specialty tags, then the real lineup comes in.\n\n• Set the subs before the match and keep **Auto switch off**, so the game doesn't change your plan.\n• Bench players still matter: bench skills, bonds and the team rating. Example: Konoha (School Festival) gives +150 % Reflex/Spirit from the bench (game tables; the simulator counts it once).\n• Buffs that last “while on court” end when the player goes out. Read the skill before you sub him out.",
+         "description": "You have 4 subs. The starters give their start-of-match buffs, bonds and specialty tags, then the real lineup comes in. 7 of the 8 best teams use all four, and none of them changes everybody at once: the subs come **after rally 1 to 4**.\n\n• Too early costs points: all four right after rally 1 means **−7 to −11 %** for the best Global teams (24.12.2026, 1,000 matches each). Copy the rally of every sub from the #top-teams post.\n• Set the subs before the match and keep **Auto switch off**, so the game doesn't change your plan.\n• Bench players still matter: bench skills, bonds and the team rating. Example: Konoha (School Festival) gives +150 % Reflex/Spirit from the bench (game tables; the simulator counts it once).\n• Buffs that last “while on court” end when the player goes out. Read the skill before you sub him out.",
          "footer": {
           "text": "Fly High Hub · CC simulator 4.63.323 · auto-updated"
          }
@@ -1012,7 +1012,7 @@
        ]
       }
      ],
-     "hash": "eb9d4340a8e4"
+     "hash": "0617f1fa1d3a"
     },
     {
      "key": "tip-rally1",
@@ -1026,7 +1026,7 @@
         {
          "title": "6 · Sometimes: let the first rally go",
          "color": 16347926,
-         "description": "Several best teams **concede the first point on purpose**. After the side-out the team has rotated, and the player from pos 2 serves for the rest of the match. That can put your main spiker in a better spot and gives your subs a clean start.\n\n• Only do it when the team is built for it (the #top-teams post says “Let rally 1 go”).",
+         "description": "Several best teams **concede the first point on purpose**. After the side-out the team has rotated, and the player from pos 2 serves for the rest of the match. That can put your main spiker in a better spot and gives your subs a clean start.\n\n• Now: Global vs Power, Quick and Block. Only do it when the team is built for it (the #top-teams post says “Let rally 1 go”).\n• It cuts both ways: without it the Global teams vs Power, Quick and Block lose 22 to 25 %, the one vs Receive would lose 28 % with it (24.12.2026, 1,000 matches each).",
          "footer": {
           "text": "Fly High Hub · CC simulator 4.63.323 · auto-updated"
          }
@@ -1034,7 +1034,7 @@
        ]
       }
      ],
-     "hash": "95d671da27c3"
+     "hash": "c41015cd71e4"
     },
     {
      "key": "tip-cheers",
@@ -1071,7 +1071,7 @@
         {
          "title": "8 · Memories: small, but they add up",
          "color": 16347926,
-         "description": "A memory usually moves the score by 0–3 %, the main spiker's own memory much more (Korai's own memory is worth about **20 %** in the Global Power team).\n\n• Give the main spiker his best memory first.\n• Test (12.12.2026, JP Bokuto teams, 2000 matches): Akaashi's memory beat Shirabu's by +1.0 % (Receive) and +1.4 % (Quick); in Power both are equal.\n• The [simulator](https://fly-high-hub.pages.dev/p/cc/best-team?ref=discord) shows for every player what his memory is worth.",
+         "description": "A memory usually moves the score by 0–3 %, the main spiker's own memory much more (Korai Hoshiumi (Winter Sports)'s memory is worth **25 %** in the Global Power team).\n\n• Give the main spiker his best memory first.\n• Test (12.12.2026, JP Bokuto teams, 2000 matches): Akaashi's memory beat Shirabu's by +1.0 % (Receive) and +1.4 % (Quick); in Power both are equal.\n• The [simulator](https://fly-high-hub.pages.dev/p/cc/best-team?ref=discord) shows for every player what his memory is worth.",
          "footer": {
           "text": "Fly High Hub · CC simulator 4.63.323 · auto-updated"
          }
@@ -1079,7 +1079,7 @@
        ]
       }
      ],
-     "hash": "a27f2180c9c0"
+     "hash": "f04570ccf524"
     },
     {
      "key": "tip-potentials",
