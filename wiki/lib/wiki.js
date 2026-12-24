@@ -1792,7 +1792,7 @@ window.HFH_JPCHG.params = {
       return;
     }
     const D = saData, near = S.near, E = D.summe.eroeffnung, F = D.summe.frei, all = D.zeilen.length;
-    const col = (x) => (Math.abs(x) <= 5 ? "#5ad18a" : Math.abs(x) <= near ? "#f5c451" : "#f07a6a");
+    const col = (x) => (Math.abs(x) <= 5 ? "var(--h-good)" : Math.abs(x) <= near ? "var(--h-warn)" : "var(--h-bad)");
     const gap = (x) => `<span style="color:${col(x)};font-weight:700">${pct(x)}</span>`;
     const li = (x, o) => `<li>${esc(fill(x, o || {}))}</li>`;
     const counted = D.zeilen.filter((r) => r.gewertet), med = (a) => { const s = a.slice().sort((x, y) => x - y), n = s.length; return !n ? 0 : n % 2 ? s[(n - 1) / 2] : (s[n / 2 - 1] + s[n / 2]) / 2; };
@@ -1820,8 +1820,8 @@ window.HFH_JPCHG.params = {
     // Match für Match in der Reihenfolge der Datei, nicht gewertete grau mit Grund
     const rows = D.zeilen.map((r) => {
       const e = r.eroeffnung, f = r.frei, off = !r.gewertet, why = off ? ((t.reasonShort && t.reasonShort[r.grund]) || r.grund || "") : "";
-      return `<tr${off ? ' style="opacity:.55"' : ""}><td class="nw">${esc(fill(t.team, { t: r.team }))}${off ? `<br><span class="hint2">${esc(why)}</span>` : ""}</td><td class="r nw">${nf(r.echt, 1)} ${esc(t.unit)}</td><td class="r nw">${nf(e.sim, 1)} ${esc(t.unit)}</td>
-        <td class="r nw">${nf(e.lo, 1)}–${nf(e.hi, 1)} · <span style="color:${e.drin ? "#5ad18a" : "#f07a6a"}">${esc(e.drin ? t.inside : t.outside)}</span></td><td class="r nw">${gap(e.luecke)}</td><td class="r nw">${gap(f.luecke)}</td><td class="r nw">${gap(e.lueckeGleicheBw)}</td><td class="r nw">${r.bw} / ${nf(e.bw, 1)}</td></tr>`;
+      return `<tr${off ? ' style="color:var(--h-dim)"' : ""}><td class="nw">${esc(fill(t.team, { t: r.team }))}${off ? `<br><span class="hint2">${esc(why)}</span>` : ""}</td><td class="r nw">${nf(r.echt, 1)} ${esc(t.unit)}</td><td class="r nw">${nf(e.sim, 1)} ${esc(t.unit)}</td>
+        <td class="r nw">${nf(e.lo, 1)}–${nf(e.hi, 1)} · <span style="color:${e.drin ? "var(--h-good)" : "var(--h-bad)"}">${esc(e.drin ? t.inside : t.outside)}</span></td><td class="r nw">${gap(e.luecke)}</td><td class="r nw">${gap(f.luecke)}</td><td class="r nw">${gap(e.lueckeGleicheBw)}</td><td class="r nw">${r.bw} / ${nf(e.bw, 1)}</td></tr>`;
     }).join("");
     const ng = D.nichtGewertet || {}, ngN = Object.keys(ng).reduce((s, k) => s + ng[k], 0);
     const vars = { all, n: counted.length, teams: teamIds.length, runs, x: ngN, spread, near, bwSim: nf(E.bwSim, 1), bwReal: nf(E.bwEcht, 1), last: teamIds[teamIds.length - 1] || "", stand: D.stand ? new Date(D.stand + "T12:00:00").toLocaleDateString(de ? "de-DE" : "en-US", { day: "numeric", month: "long", year: "numeric" }) : "" };

@@ -42,7 +42,7 @@
 .pk-vs { display: grid; grid-template-columns: minmax(0, 1fr); gap: 6px; }
 .pk-vs-t { display: grid; gap: 4px; justify-items: start; text-align: left; padding: 10px 12px; border-radius: 10px; border: 1px solid rgba(255, 255, 255, .1); background: rgba(255, 255, 255, .04); color: inherit; font: inherit; cursor: pointer; }
 .pk-vs-t.on { border-color: var(--accent); background: color-mix(in srgb, var(--accent) 12%, transparent); }
-.pk-vs-l { font: 700 11px var(--f-display); letter-spacing: .08em; text-transform: uppercase; color: var(--ink-3); }
+.pk-vs-l { font: 700 11px var(--f-display); letter-spacing: .08em; text-transform: uppercase; color: var(--ink-2); }
 .pk-vs-n { font-size: 14px; line-height: 1.25; }
 .pk-vs-f { display: flex; padding-left: 4px; }
 .pk-vs-f .ls-hd { width: 28px; height: 28px; margin-left: -4px; box-shadow: 0 0 0 1.5px #10161d; }
