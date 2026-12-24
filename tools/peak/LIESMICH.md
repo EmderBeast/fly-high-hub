@@ -7,13 +7,31 @@ Potential-Guide-Dateien (`out*.json` aus `hfh-sim-repo/tools/potguide`) gehören
 
 | Skript | Wozu |
 |---|---|
-| `metares11.js` | Jede Meta-Paarung neu (96 Matches, Seeds ab 1000) → `out/metares11.json` |
+| `metares12.js` | Jede Meta-Paarung neu (96 Matches, Seeds ab 1000), in Blöcken und jederzeit abbrechbar, dazu die Teams mit festem „Choose Spiker“ einmal auf Auto; `write` trägt `M.res` und `M.resAuto` gleich in `peak-meta-cal.js` ein. Ersetzt `metares11.js` |
+| `global.cjs` | Welche Meta-Teams in Global gehen (nach jedem neuen Global-Stand, `HFH.GLOBAL_LAST`) |
+| `bald.cjs` | „Bald in Global“, Liste „Die Nächsten“: jede kommende Karte im eigenen Team und als Tausch in die besten Global-Teams |
+| `rang-genau.cjs` | Wie genau Rangliste und Tierliste sind („Ehrliche Zahlen“, Grenzen in `peak/peak-genau.js`) |
 | `mkmetacal10.js` | Schreibt `M.res` in `peak-meta-cal.js` (Dateiname der Ergebnisse im Skript anpassen) |
 | `rank10.js` | Rangliste vorher/nachher |
 | `tier10.js` | Tier-Liste (`tier_new.json`) wie am 22.11., nur mit der aktuellen Engine und den Cheers der Seite |
 | `gsearch4.js` | Teamsuche (siehe unten) |
 | `speccmp.js` | Ein Meta-Team mit jeder möglichen Lineup Specialty gegen ein Gegnerfeld |
 | `qw.js` | Wie oft der Quick Win (Rating ≥ 115 %) in der Meta greift |
+
+**Nach einer neuen Meta** (neue Teams, neuer Kern, neuer Global-Stand) in dieser Reihenfolge:
+
+```
+WORKERS=4 node tools/peak/metares12.js run meta.jsonl && node tools/peak/metares12.js write meta.jsonl   # rund 30 Minuten
+node tools/peak/global.cjs
+WORKERS=4 node tools/peak/bald.cjs run bald.jsonl && node tools/peak/bald.cjs write bald.jsonl            # rund 20 Minuten
+node tools/me/build.cjs && node tools/wissen/build.cjs
+node tools/peak/meta-test.cjs && node tools/peak/bald-test.cjs                                            # Tabelle und Seite passen zusammen
+```
+
+**Tests** laufen ohne Browser über `seite.cjs` (lädt Kern, Match-Skript, Daten und Meta wie die Seite): `region-test` (ein Match, ein Server), `meta-test` (gespeicherte
+Paarungen nachgespielt), `bald-test`, `choice-test` („Choose Spiker“, Block-Anführer), `coach-test` (Team Coach), `genau-test` (Genauigkeit), `block-regel-test`, `cal2212-test`,
+`oppcd-test`, `pvpg-test`. Dazu einer im Browser: `klick-test` klickt sich durch die Seite, allein und im Hub (Adresse, „Zurück“, Fenster, Knöpfe nach dem Team Coach).
+Alle zusammen mit dem Rest des Hubs: `node tools/smoke/alle.cjs`.
 
 ## Teamsuche (`gsearch4.js`)
 

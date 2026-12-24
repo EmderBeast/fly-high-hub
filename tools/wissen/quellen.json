@@ -14,6 +14,7 @@
     "search/seiten.json": "Namen und Adressen der festen Seiten (tools/seiten), aus denselben Daten gebaut",
     "hub/tokens.json": "Farben und Abstände",
     "cc/i18n/*.js": "Übersetzung der Seite, das Wissen ist englisch",
+    "cc/data/i18n_*.js": "Übersetzung der Seite, das Wissen ist englisch",
     "wiki/lib/tr-game.js": "Übersetzung der Spieltexte, das Wissen ist englisch",
     "wiki/lib/tr-kern-*.js": "Auszug aus tr-game.js für die Startseite",
     "wiki/lib/hfh-kern.js": "Auszug aus hfh-data.js und events.js für die Startseite, gebaut von tools/wiki/leicht.cjs",

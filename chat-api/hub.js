@@ -346,7 +346,8 @@ export function searchWiki(DATA, query, max = 5, now = new Date()) {
   if (team && BUDGETQ.test(q) && (rival || vsSpec) && !(modePeak && !modeCC)) want(`Hub video: Best CC teams vs every boss + budget swaps (${/\b(jp|japan)\b/.test(q) ? "Japan" : "Global"})`, 50); // das Bestteam gegen den Gegner bleibt vorn
   if (team && BUDGETQ.test(q) && !schools.length && !vsSpec) { want(`Hub video: Best CC teams vs every boss + budget swaps (${/\b(jp|japan)\b/.test(q) ? "Japan" : "Global"})`, modePeak && !modeCC ? 10 : 66); want("Hub video: Beginner start guide", /beginner|anfanger|starter/.test(q) ? 64 : 10); want("Hub video: Complete F2P guide", /f2p|free to play|budget|cheap|gunstig/.test(q) ? 40 : 10); }
   if (teamQ || (team && (rival || vsSpec))) {
-    const reg = /\b(jp|japan)\b/.test(q) ? "jp" : "global", side = /\b(defen[sc]e|abwehr|verteidigung)/.test(q) ? "defense" : "attack";
+    // Nennt die Frage beide Listen ("Global attack team #8 and JP attack team #23"), gilt die Region vor der ersten Nummer
+    const at = q.match(/\b(global|jp|japan) (?:attack|defen[sc]e) teams? +\d/), reg = at ? (at[1] === "global" ? "global" : "jp") : /\b(jp|japan)\b/.test(q) ? "jp" : "global", side = /\b(defen[sc]e|abwehr|verteidigung)/.test(q) ? "defense" : "attack";
     // Gegen wen: die genannte Specialty oder Schule, sonst der Gegner der Woche. "best Karasuno team" kann beides heißen, "with Karasuno players" und "best Karasuno team for the boss" nicht
     const week = norm(spec[ccSchool(H, now, NEXTW.test(q) ? 1 : 0)]), both = as("weak", "open")[0];
     const to = vsSpec ? [vsSpec] : rival ? [...new Set(rivals.map((x) => norm(spec[x])))].filter(Boolean) : [beats || (!(boss && as("weak").length) && norm(spec[both])) || week], pts = !teamQ ? 20 : vsSpec || rival || as("open").length ? 60 : 34;
@@ -354,7 +355,8 @@ export function searchWiki(DATA, query, max = 5, now = new Date()) {
       const t = c.kind === "cc-team" || c.kind === "peak-team" ? norm(c.title) : "";
       if (c.kind === "cc-team" && (modeCC || !modePeak) && to.some((x) => t.startsWith(`best cc team ${reg} vs ${x}`))) best.set(i, / why /.test(t) ? Math.min(26, pts - 8) : pts);
       const n = teamQ && c.kind === "peak-team" && (modePeak || (!modeCC && !vs)) && t.match(new RegExp(`${reg} ${side} team +(\\d+)`));
-      if (n) best.set(i, n[1] === nr ? 60 : Math.max(8, 32 - 2 * n[1]));
+      // (eine Schule ohne Modus, "best Nekoma team": Das Bestteam im CC bleibt vor dem Peak-Team mit ihren Spielern, wie weit oben das auch steht)
+      if (n) best.set(i, n[1] === nr ? 60 : Math.max(8, 32 - 2 * n[1]) - (mates.length && !modeCC && !modePeak ? 6 : 0));
       // Zu Teams mancher Schulen gibt es ein eigenes Video ("Peak team: Nekoma with …"): sein erster Teil vor dem allgemeinen Bestteam
       if (teamQ && !rival && c.kind === "video" && (modePeak || !modeCC) && /peak team/i.test(c.title) && mates.some((m) => c.title.includes(m))) best.set(i, 24);
     });

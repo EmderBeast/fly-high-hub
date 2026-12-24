@@ -205,8 +205,11 @@ for (const c of soon) {
   const team = neu && c.text.match(/^New best team from his release on.*$/m)[0];
   if (neu) assert.deepEqual(row.match(/neues Team ([^%]+) %/)[1].split(" / ").map((x) => x !== "–"), ["Receive", "Power", "Quick", "Block"].map((o) => team.includes(`vs ${o} `)), `${name}: Striche in „neues Team“ stimmen nicht`);
   // Peak: Liste und Eintrag müssen dasselbe Urteil haben
-  const pk = DATA.chunks.find((x) => x.kind === "peak-soon" && x.id === c.id), said = row.match(/Peak (nicht gemessen|kein Platz|echtes Upgrade|kleines Upgrade|bringt fast nichts)/)[1];
-  assert.equal(pk ? pk.text.match(/Verdict: (no upgrade|a real upgrade|a small upgrade|brings the best Global teams almost nothing)/)[1] : "", { "nicht gemessen": "", "kein Platz": "no upgrade", "echtes Upgrade": "a real upgrade", "kleines Upgrade": "a small upgrade", "bringt fast nichts": "brings the best Global teams almost nothing" }[said], `${name}: Peak-Urteil in Liste und Eintrag verschieden`);
+  const pk = DATA.chunks.find((x) => x.kind === "peak-soon" && x.id === c.id), said = row.match(/Peak (nicht gemessen|neues bestes Team|echtes Upgrade|kleines Upgrade|kein Upgrade)/)[1];
+  assert.equal(pk ? pk.text.match(/Verdict: (no upgrade|a small upgrade|a real upgrade|a new best team)/)[1] : "", { "nicht gemessen": "", "kein Upgrade": "no upgrade", "kleines Upgrade": "a small upgrade", "echtes Upgrade": "a real upgrade", "neues bestes Team": "a new best team" }[said], `${name}: Peak-Urteil in Liste und Eintrag verschieden`);
+  // „geht erst ab“ nennt die Karte, die dem Team auf der Seite noch fehlt, auf der er vorn ist, nicht die eines schwächeren Teams der anderen Seite
+  const ab = row.match(/neues bestes Team \(geht erst ab (.*?\))\)/);
+  if (ab) assert.ok(new RegExp(`^- Best calculated (${pk.text.match(/every other Global (.*?) team possible/)[1].split(" and ").join("|")}) team .*possible from ${ab[1].replace(/[()]/g, "\\$&")}\\.`, "m").test(pk.text), `${name}: „geht erst ab“ passt nicht zum Team`);
 }
 const neuesTeam = JSON.parse(read("cc/index.html").match(/HFH\.SOON = (\{.*\});?\s*$/m)[1]).tl, spOrder = JSON.parse(read("cc/index.html").match(/HFH\.SP_ORDER = (\[[\d,\s]*\])/)[1]);
 for (const o of Object.keys(neuesTeam)) for (const g of neuesTeam[o]) { const c = soon.find((x) => x.id === spOrder[g.a]); if (c && g.nd === g.a) assert.ok(c.text.includes(`${g.sc} M instead of`), `${c.title}: neues Bestteam gegen ${o} fehlt`); }

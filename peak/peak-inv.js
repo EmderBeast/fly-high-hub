@@ -364,7 +364,8 @@ function bindChars(root) {
     root.querySelectorAll('[data-aig]').forEach(x => { const on = x.dataset.aig === 'conly' ? IV.conly : x.dataset.aig === 'cpos' ? IV.cpos === x.dataset.aiv : IV.crar.has(x.dataset.aiv); x.classList.toggle('on', on); x.setAttribute('aria-pressed', String(on)); });
     draw();
   }));
-  root.querySelector('#aiCnone').addEventListener('click', () => { INVD.own = []; save(); api.changed(); redraw('#aiCnone'); });
+  root.querySelector('#aiCnone').addEventListener('click', () => { const old = INVD.own.slice(); if (!old.length) return; INVD.own = []; save(); api.changed(); redraw('#aiCnone');
+    toast(tr('Markierungen entfernt'), String(old.length), [tr('Rückgängig'), () => { INVD.own = old; save(); api.changed(); redraw('#aiCnone'); }]); });
   const ct = root.querySelector('#aiCteam'); if (ct) ct.addEventListener('click', () => { const ids = teamUnmarked(); ids.forEach(id => { if (!owns(id)) INVD.own.push(id); }); save(); api.changed(); redraw('#aiCnone'); toast(tr('Markiert'), String(ids.length)); });
   draw();
 }
