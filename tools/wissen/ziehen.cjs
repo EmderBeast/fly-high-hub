@@ -1,6 +1,6 @@
 // "Wie viele Züge bis zur sicheren SP?", "Was gibt es bei Zug 200?", "Wie viele Punkte bringt ein Sieg im Peak?" für Bot und Web-Chat (23.12.2026).
-// Gelesen aus dem Gacha-Rechner (wiki/lib/rechner.js), dem Pull-Planer (wiki/lib/pullplan.js) und der Regelseite des Peak-Tabs (peak/index.html,
-// peak/peak-points.js), damit Bot und Seite dieselben Zahlen nennen. Vorher standen Pity und Peak-Regeln nur in Videos, die Zug-Belohnungen nirgends.
+// Gelesen aus dem Gacha-Rechner (wiki/lib/rechner.js), dem Rechenkern der Diamanten- und Pull-Rechner (wiki/lib/diacore.js) und der Regelseite des
+// Peak-Tabs (peak/index.html, peak/peak-points.js), damit Bot, Seite und HFH Client dieselben Zahlen nennen. Vorher standen Pity und Peak-Regeln nur in Videos, die Zug-Belohnungen nirgends.
 "use strict";
 const fs = require("fs"), path = require("path"), vm = require("vm");
 module.exports = (ROOT) => {
@@ -13,23 +13,23 @@ module.exports = (ROOT) => {
 
   // Züge bis zur n-ten Kopie, genau gerechnet: Verteilung bis zum ersten Treffer, für weitere Kopien gefaltet
   const M = vm.runInNewContext(`(${read("wiki/lib/rechner.js").match(/const MODELS = (\{[\s\S]*?\n  \});/)[1]})`), COST = +read("wiki/lib/rechner.js").match(/const PULL_COST = (\d+);/)[1];
-  const { REW, HZ } = page("wiki/lib/pullplan.js").HFHPullSim;
+  const C = require(path.join(ROOT, "wiki/lib/diacore.js")), REW = { SP: C.REW.sp, UR: C.REW.ur }, kurve = (k) => ({ base: C.CURVE[k].base, start: C.CURVE[k].from, add: C.CURVE[k].add, cap: C.CURVE[k].cap });
   const first = (m) => { const out = [0]; let left = 1; for (let k = 1; k <= m.cap; k++) { const h = k >= m.cap ? 1 : Math.min(1, m.base + (k > m.start ? m.add * (k - m.start) : 0)); out.push(left * h); left *= 1 - h; } return out; };
   const fold = (a, b) => { const r = new Array(a.length + b.length - 1).fill(0); a.forEach((x, i) => x && b.forEach((y, j) => { r[i + j] += x * y; })); return r; };
   const mix = (parts) => { const r = new Array(Math.max(...parts.map(([, d]) => d.length))).fill(0); for (const [w, d] of parts) d.forEach((v, i) => { r[i] += w * v; }); return r; };
   const at = (d, q) => { let s = 0; for (let i = 0; i < d.length; i++) { s += d[i]; if (s >= q - 1e-9) return i; } return d.length - 1; };
   const copies = (one) => { const l = [one]; while (l.length < 5) l.push(fold(l[l.length - 1], one)); return l; };
-  const feat = first(M.feat), s = first(M.ssr), s2 = fold(s, s), ssr = mix([[0.5, s], [0.25, s2], [0.25, fold(s2, s)]]);
-  if (Math.abs(HZ[100] - (M.feat.base + M.feat.add * 10)) > 1e-9 || HZ[M.feat.cap] !== 1) throw new Error("Gacha-Rechner und Pull-Planer rechnen mit verschiedenen Chancen");
+  const mem = kurve("mem"), feat = first(M.feat), s = first(M.ssr), s2 = fold(s, s), ssr = mix([[0.5, s], [0.25, s2], [0.25, fold(s2, s)]]);
+  if (["sp", "ur"].some((k) => C.COST[k] !== COST || Object.entries(kurve(k)).some(([f, v]) => M.feat[f] !== v))) throw new Error("Gacha-Rechner und Pull-Planer rechnen mit verschiedenen Chancen");
   // Kopien auf EINEM Banner: Treffer plus die Gratis-Kopien der Zug-Belohnungen (SP Zug 200, UR Zug 200 und 400), so zählt auch der Pull-Planer.
   // Ergebnis wie oben: Verteilung der Zugzahl, bei der die n-te Kopie da ist
   const sums = (d) => { let s = 0; return d.map((x) => (s += x)); };
-  const onBanner = (kind) => { const free = REW[kind].filter(([, it]) => it === "free"), hit = copies(feat).map(sums);
+  const onBanner = (kind) => { const free = REW[kind].filter(([, it]) => it === "copy"), hit = copies(feat).map(sums);
     return hit.map((h, i) => { const out = [0]; let was = 0; for (let k = 1; was < 1; k++) { const need = i + 1 - free.reduce((x, [z, , q]) => x + (z <= k ? q : 0), 0), p = need <= 0 ? 1 : hit[need - 1][k] ?? 1, now = p > 1 - 1e-9 ? 1 : p; out.push(now - was); was = now; } return out; }); };
-  const row = (d, i) => `${i + 1} ${i ? "copies" : "copy"}: ${at(d, 0.5)} pulls for half of all players, ${at(d, 0.9)} to be 90 % sure (${n(at(d, 0.9) * COST)} diamonds), ${d.length - 1} at the very worst (${n((d.length - 1) * COST)})`;
-  const IT = { tix: "tickets of this banner", free: "a free copy of the banner player", mem: "Memory Tickets", ssr: "SSR selection pack", cv: "coffee milk vouchers", bv: "banana milk vouchers", mb: "memory boost selection pack", pb: "player boost selection pack" };
+  const row = (d, i, cost = COST) => `${i + 1} ${i ? "copies" : "copy"}: ${at(d, 0.5)} pulls for half of all players, ${at(d, 0.9)} to be 90 % sure (${n(at(d, 0.9) * cost)} diamonds), ${d.length - 1} at the very worst (${n((d.length - 1) * cost)})`;
+  const IT = { t: "tickets of this banner", copy: "a free copy of the banner player", mem: "Memory Tickets", ssr: "SSR selection pack", cv: "coffee milk vouchers", vb: "banana milk vouchers", mb: "memory boost selection pack", pb: "player boost selection pack" };
   for (const l of Object.values(REW)) for (const [, it] of l) if (!IT[it]) throw new Error(`ziehen.cjs kennt die Banner-Belohnung „${it}“ nicht`);
-  const ladder = (k) => REW[k].map(([z, it, q]) => `pull ${z}: ${it === "free" ? IT.free : `${q}× ${IT[it]}`}`).join(", ");
+  const ladder = (k) => REW[k].map(([z, it, q]) => `pull ${z}: ${it === "copy" ? IT.copy : `${q}× ${IT[it]}`}`).join(", ");
   const pct = (v) => `${+(v * 100).toFixed(2)} %`;
 
   // Peak Challenge: Regeln und Ränge von der Regelseite, auf Englisch so, wie die Seite sie übersetzt; dazu die Punkte je Sieg
@@ -52,6 +52,8 @@ module.exports = (ROOT) => {
         `Rewards for the number of pulls on one banner (counted anew on every banner, so copies spread over two banners miss the free one; the free copy does not reset pity):`,
         `- SP banner: ${ladder("SP")}.`, `- UR banner: ${ladder("UR")}.`,
         `20 coffee milk vouchers = 1 Healthy Coffee Milk = as good as one more copy of an SP player of your choice: +1 skill level, and two skill levels are one resonance step. 20 banana milk vouchers = 1 Healthy Banana Milk = the same for a UR player.`,
+        `Memory banner (Supreme Memory): ${pct(mem.base)} per pull, from pull ${mem.start + 1} on ${pct(mem.add)} more with every pull, pull ${mem.cap} is guaranteed. One pull costs ${C.COST.mem} diamonds or one Memory Recruit Ticket. Pity is shared by all Memory banners; there are no rewards for the number of pulls.`,
+        ...copies(first(mem)).slice(0, 2).map((d, i) => `- Memory, ${row(d, i, C.COST.mem)}`),
         `SSR wish banner: ${pct(M.ssr.base)} per pull, from pull ${M.ssr.start + 1} on ${pct(M.ssr.add)} more with every pull, an SSR for sure at pull ${M.ssr.cap}. Half of the SSR are the player you wished for; after two others in a row the next one is.`,
         ...copies(ssr).slice(0, 2).map((d, i) => `- ${row(d, i)}`)].join("\n") },
     { kind: "peak-rules", title: "Peak Challenge rules: points for a win or loss, season ranks, attempts, resets", max: 4000, solo: "rule rules regel regeln",

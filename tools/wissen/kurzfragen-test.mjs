@@ -48,6 +48,8 @@ const CASES = [
   // ziehen ohne weiteres Wort, ein Banner, aber nicht "wie viele"
   [["should I pull", "soll ich ziehen", "soll ich jetzt ziehen", "best SP to pull", "which banner should I save for", "which banner should I pull", "should I pull on this banner", "für welches Banner soll ich sparen"], { 1: [SOON] }],
   [["how many pulls should I save for SP", "how many diamonds should I save for an SP"], { 1: ["Banner odds"], 2: ["Hub video: Gacha math"] }, [SOON]], [["200 pulls sp", "sp at 200 pulls"], { 1: [R("Which SP should I pick")] }],
+  [["next memory banner", "which memory banner comes next", "welches Memory-Banner kommt als nächstes", "wann läuft das Memory-Banner", "memory banner schedule"], { 1: ["Memory banners"] }],
+  [["memory banner pity", "how many pulls for a memory", "wie viele Züge brauche ich für eine Memory"], { 1: ["Banner odds"] }],
   [["next banner", "which next banner is best", "what is next banner", "best banner for peak", "cc banner"], { 1: [SOON], 2: ["Hub video: Global roadmap"] }],
   [["best SP to pull jp", "which SP should I pull in japan"], { 1: [R("Which SP should I pick")] }, [SOON]], [["should I buy diamonds", "soll ich Diamanten kaufen"], { 2: ["Real-money packs"] }, [SOON]],
   [["how many copies should I pull", "how many copies of SP should I pull"], { 1: [R("How many copies")] }], [["how to level up fast"], { 1: [R("My memory is at level")] }],
