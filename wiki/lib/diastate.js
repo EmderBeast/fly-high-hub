@@ -6,6 +6,9 @@
                                       Login alle Zahlen hat
      S.own                            jemand hat Diamanten, Tag oder Tickets eingetragen. Ohne own und ohne Login (leer) wird nichts hochgerechnet
      S.sources                        die Zeilen der Einnahmen, S.ev = Events und Prognosen (lib/diaev.js), S.kontoT = der letzte übernommene Login
+     S.ev.reg                         der Server, "gl" oder "jp". Bis zum 24.12.2026 galt er nur für die Events, jetzt für alles: Einnahmen, Preis und Chancen
+                                      eines Zugs und Banner (core). S.sources sind immer die Zeilen von Global, S.jp die von Japan. Der Stand selbst
+                                      (Diamanten, Tickets, Pity) ist einer, die meisten spielen auf einem Server
    Die Pity gehört dem Pull-Planer (PKEY, lib/pullplan.js); pity nimmt sie aus dem neuesten Login.
    heal bringt jeden alten oder kaputten Stand in diese Form, input macht daraus die Eingaben für den Kern (lib/diacore.js), heute rechnet ihn bis
    heute hoch. Prüfung: tools/dia/seite-test.cjs und tools/dia/gleich-test.cjs */
@@ -22,12 +25,39 @@
   const read = (k) => { try { const o = JSON.parse(root.localStorage.getItem(k)); return o && typeof o === "object" ? o : null; } catch (e) { return null; } };
 
   // ---------------------------------------------------------------- Einnahmen
-  // Übliche Quellen: eine Liste im Rechenkern (SOURCES), mit Tickets und nachgeprüften Beträgen. v: hängt stark vom Spieler ab
-  const ROW = {}; C.SOURCES.forEach((s) => { ROW[s.n] = s; });
+  const reg = (S) => (S && S.ev && S.ev.reg === "jp" ? "jp" : "gl"), core = (S) => C.of(reg(S));
+  // Übliche Quellen: je Server eine Liste im Rechenkern (SOURCES), mit Tickets und nachgeprüften Beträgen. v: hängt stark vom Spieler ab
+  const ROW = {}; for (const k of ["gl", "jp"]) { ROW[k] = Object.create(null); C.of(k).SOURCES.forEach((s) => { ROW[k][s.n] = s; }); }
   const mkRow = (s) => ({ name: s.n, amount: s.dia || 0, freq: s.f, day: s.day || 1, date: s.a || heuteIso(), on: true, v: !!s.v, ...(s.ev ? { ev: s.ev } : {}) });
-  const preset = () => C.SOURCES.map(mkRow);
+  const preset = (r) => C.of(r).SOURCES.map(mkRow);
+  // Die beiden Monatspässe stehen nicht unter den üblichen Quellen, ihr Betrag schon im Kern: [Zeile, Nummer in PASS]
+  const PASSES = [["Monthly Pass", 104011], ["Premium Monthly Pass", 104021]];
+  /* Japans Zeilen aus denen von Global, solange dort noch niemand etwas geändert hat. Was genau so in der üblichen Liste steht, bekommt Japans Werte (der Haken
+     bleibt) oder fällt weg, wenn es die Quelle dort nicht gibt. Eigene Zeilen und geänderte Beträge bleiben, wie sie sind. */
+  function nachJapan(list) {
+    const P = C.of("gl").PASS, N = C.of("jp").PASS, da = new Set(list.map((s) => s.name)); let wie = 0;
+    const out = list.map((s) => {
+      const k = ROW.gl[s.name], n = ROW.jp[s.name], p = PASSES.find((x) => x[0] === s.name), o = copy(s);
+      if (p) { if (+s.amount === P[p[1]]) o.amount = N[p[1]]; return o; }
+      if (!k || +s.amount !== (k.dia || 0) || s.freq !== k.f) return o;
+      wie++; return n ? Object.assign(o, { amount: n.dia || 0 }, n.a ? { date: n.a } : {}) : null;
+    }).filter(Boolean);
+    // Quellen, die es nur dort gibt: nur dazu, wenn jemand die Liste überhaupt benutzt
+    return wie < 11 ? out : out.concat(C.of("jp").SOURCES.filter((k) => !ROW.gl[k.n] && !da.has(k.n)).map(mkRow));
+  }
+  const rows = (S, r) => ((r || reg(S)) === "jp" ? S.jp || nachJapan(S.sources) : S.sources);
+  const setRows = (S, list) => { S[reg(S) === "jp" ? "jp" : "sources"] = list; };
+  // Den Server wechseln. true = es war bisher der andere. Wer als Kosten pro Zug den Preis des einen Servers eingetragen hat, bekommt den des anderen
+  function server(S, r) {
+    const alt = core(S), neu = C.of(r), c = read(ROLL); if (alt === neu) return false;
+    // Hat heute() den eingetragenen Stand nur weitergerechnet, gilt wieder der eingetragene: Auch die Tage seitdem bringen, was es auf dem neuen Server gibt.
+    // Mit OK bestätigt (rolled ist dann null) bleibt die Zahl stehen
+    if (S.rolled !== null && c && c.base && JSON.stringify(c.now) === JSON.stringify(teil(S))) { Object.assign(S, JSON.parse(c.base)); delete S.rolled; }
+    S.ev.reg = neu.server; if (+S.pull === alt.COST.sp) S.pull = neu.COST.sp;
+    if (neu.server === "jp" && !S.jp) S.jp = nachJapan(S.sources); return true;
+  }
   // Zeilen der Tabelle für den Kern; Tickets der bekannten Quellen kommen über den Namen dazu
-  const sources = (S) => S.sources.filter((s) => s && s.on).map((s) => { const k = ROW[s.name] || {}; return { n: s.name, f: s.freq, day: s.day, a: s.date || heuteIso(), dia: num(s.amount, 1), sp: k.sp || 0, ur: k.ur || 0, mem: k.mem || 0, ev: s.ev || k.ev }; });
+  const sources = (S, r) => rows(S, r).filter((s) => s && s.on).map((s) => { const k = ROW[r || reg(S)][s.name] || {}; return { n: s.name, f: s.freq, day: s.day, a: s.date || heuteIso(), dia: num(s.amount, 1), sp: k.sp || 0, ur: k.ur || 0, mem: k.mem || 0, ev: s.ev || k.ev }; });
 
   // ---------------------------------------------------------------- Stand öffnen
   const DAY = /^\d{4}-\d\d-\d\d$/, FREQ = ["daily", "20h", "weekly", "biweekly", "monthly", "once"];
@@ -35,14 +65,15 @@
   const EVSRC = { "Match Streak 2v2": "streak2", "Match Streak 3v3": "streak3", "Character Event": "sp" };
   const KRES = { sp: "spTickets", ur: "ultraTickets", mem: "memoryTickets" }, KINDS = Object.keys(KRES);
   const plus = (n) => { const d = new Date(); d.setDate(d.getDate() + n); return iso(d); };
-  const defaults = () => ({ cur: 0, startDate: heuteIso(), todayDone: true, mode: "goal", goal: 5000, pull: "", target: plus(30), sources: preset(), v: 3 });
+  const defaults = () => ({ cur: 0, startDate: heuteIso(), todayDone: true, mode: "goal", goal: 5000, pull: "", target: plus(30), sources: preset("gl"), v: 3 });
   // Was ohne Zutun passiert, beim Öffnen und wenn woanders gespeichert wurde: Unsinn heilen, alte Fassungen umstellen, neuester Login
   function heal(S) {
     const D = defaults(), today = heuteIso();
     for (const k in D) if (k !== "v" && S[k] === undefined) S[k] = D[k];
-    if (!Array.isArray(S.sources)) S.sources = preset();
-    if (S.sources.some((s) => !s || typeof s !== "object")) S.sources = S.sources.filter((s) => s && typeof s === "object");
-    S.sources.forEach((s) => { s.name = String(s.name == null ? "" : s.name).slice(0, 80); if (s.amount !== "") s.amount = num(s.amount, 1); if (s.date && !DAY.test(s.date)) s.date = ""; if (!FREQ.includes(s.freq)) s.freq = "daily"; });
+    if (!Array.isArray(S.sources)) S.sources = preset("gl");
+    if (S.jp !== undefined && !Array.isArray(S.jp)) delete S.jp;
+    for (const k of ["sources", "jp"]) if (S[k] && S[k].some((s) => !s || typeof s !== "object")) S[k] = S[k].filter((s) => s && typeof s === "object");
+    S.sources.concat(S.jp || []).forEach((s) => { s.name = String(s.name == null ? "" : s.name).slice(0, 80); if (s.amount !== "") s.amount = num(s.amount, 1); if (s.date && !DAY.test(s.date)) s.date = ""; if (!FREQ.includes(s.freq)) s.freq = "daily"; });
     // Früher blieb beim Tippen eines Datums manchmal ein Tag wie im Jahr 0002 stehen
     if (!(Math.abs(days(String(S.startDate), today)) <= 3660)) S.startDate = today;
     if (!DAY.test(S.target) || S.target < today) S.target = D.target;
@@ -55,6 +86,7 @@
     S.sources.forEach((s) => { if (s.ev === undefined && EVSRC[s.name]) s.ev = EVSRC[s.name]; });
     if (!(S.v >= 3) && !vorgabe(S)) S.own = 1; // vor lift: gerechnet wird mit den Beträgen von damals
     lift(S);
+    if (reg(S) === "jp" && !S.jp) S.jp = nachJapan(S.sources);
     if (leer(S)) { S.cur = 0; S.startDate = today; S.todayDone = true; delete S.rolled; }
     login(S, tickets(S));
     // Weiter nichts: Dann gelten die Zahlen, die „Worauf sparen?“ bis zum 24.12.2026 für sich behielt, sonst 0. Beide haben keinen Tag, sind also immer von heute
@@ -67,14 +99,14 @@
   function vorgabe(S) {
     const r = S.rolled, zahl = r ? r.old : S.cur, bis = r ? r.from : S.startDate, von = S.sources.map((s) => (s.freq === "daily" && s.date) || "9").sort()[0];
     if (S.kontoT || typeof S.cur === "string") return false;
-    return zahl === 1000 || (DAY.test(von) && von < bis && C.walk({ start: C.dn(von), done: true, have: { dia: 1000 }, sources: sources(S) }, C.dn(bis) - 1).dia === zahl);
+    return zahl === 1000 || (DAY.test(von) && von < bis && C.walk({ start: C.dn(von), done: true, have: { dia: 1000 }, sources: sources(S, "gl") }, C.dn(bis) - 1).dia === zahl);
   }
   // Alte Stände (bis 23.12.2026) auf die neue Liste heben: nur Zeilen, die noch genau die alte Vorgabe haben. Eigene Zeilen und geänderte Beträge bleiben.
   function lift(S) {
     if (S.v >= 2) { S.v = 3; return; }
     const OLD = { "Daily Mission": 60, "Training Program": 85, "Peak Daily Rankings": 30, "Peak Daily Challenge": 15, "Daily Comfort Pack": 10, "Quiz": 10, "Specialty Trial": 520, "Casual Games": 150, "Weekend Bonus": 120, "Weekly Mission": 100, "Instagram": 88, "Triple Clash": 60, "Club Bonus": 50, "Garden Order Goals": 50, "Match Streak 2v2": 960, "Match Streak 3v3": 720, "Character Event": 775, "Check-in Bonus": 50, "Peak Season Rank": 350, "Maintenance": 300, "Triple Clash Rank Up": 280, "Triple Clash Final Rank": 100 };
     let same = 0;
-    S.sources.forEach((s) => { const k = s && ROW[s.name]; if (!k || !(s.name in OLD)) return; same++;
+    S.sources.forEach((s) => { const k = s && ROW.gl[s.name]; if (!k || !(s.name in OLD)) return; same++;
       if (Number(s.amount) === OLD[s.name]) s.amount = k.dia || 0;
       if (s.freq === "biweekly" && k.a && s.date && C.dow(C.dn(s.date)) === 3) s.date = k.a; });
     // Quellen, die es in der alten Liste nicht gab (Läden, Exercising ...): nur dazu, wenn jemand die Liste überhaupt benutzt
@@ -106,6 +138,7 @@
   function login(S, had) {
     const k = read("hfh:konto:res"), seit = +S.kontoT || 0; if (!k || !k.res || !(+k.t > seit)) return;
     const nimm = (f, g) => { const x = ausLogin(k, f); if (x && +x[1] > seit) g(x[0], iso(new Date(+x[1]))); }; S.kontoT = +k.t;
+    const wo = /^(gl|na|jp):/.exec(k.acc); if (wo) server(S, wo[1] === "jp" ? "jp" : "gl"); // Der Login weiß, auf welchem Server das Konto spielt
     nimm("diamonds", (n, d) => { S.cur = num(n); S.startDate = d; S.todayDone = false; delete S.rolled; });
     if (!had) KINDS.forEach((n) => nimm(KRES[n], (z, d) => { S.tix[n] = [cnt(z), d]; }));
   }
@@ -131,26 +164,26 @@
     return r;
   }
   const tixFrom = (S) => Math.min(...KINDS.map((k) => C.dn(S.tix[k][1])));
-  // Eingaben für den Kern. list = Events und Prognosen der gewählten Fassung in Tabellenzeit; ohne sie zählen nur die Zeilen
-  function input(S, list, pity) {
-    const c = S.ev, start = C.dn(S.startDate), done = !!S.todayDone, src = sources(S);
-    const plan = c.on !== false && list ? C.plan(list, Math.min(start, tixFrom(S)), { rank: c.rank, off: c.off, pred: !!c.pred }) : null;
+  // Eingaben für den Kern. list = Events und Prognosen des Servers in Tabellenzeit; ohne sie zählen nur die Zeilen. r = ein anderer Server als der im Stand
+  function input(S, list, pity, r) {
+    const c = S.ev, start = C.dn(S.startDate), done = !!S.todayDone, src = sources(S, r);
+    const plan = c.on !== false && list ? C.of(r || reg(S)).plan(list, Math.min(start, tixFrom(S)), { rank: c.rank, off: c.off, pred: !!c.pred }) : null;
     return { start, done, have: Object.assign({ dia: num(S.cur) }, tixAt(S, done ? start + 1 : start, { sources: src, plan })), sources: src, plan, pity: pity || {} };
   }
   /* Bis heute hochrechnen, inp() = die Eingaben zum Stand in S. Weitergerechnet wird jedes Mal von dem Tag, bis zu dem es schon gemacht ist (ROLL, nur auf
-     diesem Gerät, läuft nicht mit dem Konto mit): Was vergangen ist, ändert sich nicht mehr, wenn alte Events aus den Daten fallen. */
-  const ROLL = "dia-stand-heute";
+     diesem Gerät, läuft nicht mit dem Konto mit, gilt für einen Server): Was vergangen ist, ändert sich nicht mehr, wenn alte Events aus den Daten fallen. */
+  const ROLL = "dia-stand-heute", teil = (S) => ({ cur: S.cur, startDate: S.startDate, todayDone: S.todayDone, tix: S.tix });
   function heute(S, inp) {
-    const today = heuteIso(), now = () => ({ cur: S.cur, startDate: S.startDate, todayDone: S.todayDone, tix: S.tix }), base = JSON.stringify(now()), from = S.startDate, old = num(S.cur), c = read(ROLL), b = C.dn(today);
-    if (c && c.base === base && c.now && c.now.startDate <= today) Object.assign(S, copy(c.now));
+    const today = heuteIso(), now = () => teil(S), base = JSON.stringify(now()), from = S.startDate, old = num(S.cur), c = read(ROLL), b = C.dn(today);
+    if (c && c.base === base && (c.reg || "gl") === reg(S) && c.now && c.now.startDate <= today) Object.assign(S, copy(c.now));
     const i = inp(), h = tixAt(S, b, i);
     KINDS.forEach((k) => { if (C.dn(S.tix[k][1]) < b) S.tix[k] = [cnt(h[k]), today]; });
     if (S.startDate < today) { S.cur = C.stock(i, b - 1).dia; S.startDate = today; S.todayDone = false; }
     if (from < today) S.rolled = { from, old };
-    if (JSON.stringify(now()) !== base) try { root.localStorage.setItem(ROLL, JSON.stringify({ base, now: now() })); } catch (e) { /* voll oder gesperrt */ }
+    if (JSON.stringify(now()) !== base) try { root.localStorage.setItem(ROLL, JSON.stringify({ base, reg: reg(S), now: now() })); } catch (e) { /* voll oder gesperrt */ }
   }
 
-  const api = { KEY, SETS, PKEY, PSETS, KINDS, ROW, mkRow, preset, defaults, copy, read, num, cnt, sources, leer, heal, pity, firstDay, tixAt, tixFrom, input, heute };
+  const api = { KEY, SETS, PKEY, PSETS, KINDS, PASSES, reg, core, server, rows, setRows, row: (S, n) => ROW[reg(S)][n], mkRow, preset, defaults, copy, read, num, cnt, sources, leer, heal, pity, firstDay, tixAt, tixFrom, input, heute };
   if (typeof module !== "undefined" && module.exports) module.exports = api;
   root.HFHDiaState = api;
 })(typeof window !== "undefined" ? window : globalThis);

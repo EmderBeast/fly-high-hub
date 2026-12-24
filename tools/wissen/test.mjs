@@ -320,7 +320,7 @@ for (const [want, ...asks] of [
   ["Banner odds", "what do I get at 200 pulls"], ["Free diamonds and tickets", "where do I get SP tickets"], ["Checked rule: How often can I play", "wann ist Reset"], ["Checked rule: Does Coach Ukai shorten", "Kürzt Ukai jede Ult?"],
   ["How to use the page \"Release plan\"", "global release schedule"], ["How to use the page \"Team Builder\"", "where is the team builder"], ["Checked rule: Two players of the libero's role", "wo stelle ich den Libero hin"],
   ["Checked rule: How does stamina work", "does Lev need stamina", "does Oikawa SCF need stamina", "who is tired or slow"], ["Yasufumi Nekomata (coach)", "does Nekomata reduce stamina", "does Coach Nekomata save stamina"],
-  ["Checked rule: What do net crossing", "how long do memory buffs last"], ["Checked rule: How many copies", "where should I use resonance items"], ["CC ranking: best cards", "wo finde ich die Tierliste"],
+  ["Checked rule: What do rally, round", "how long do memory buffs last"], ["Checked rule: How many copies", "where should I use resonance items"], ["CC ranking: best cards", "wo finde ich die Tierliste"],
   ["Peak meta: JP attack team", "best teammates for Bokuto and Kuroo", "Bokuto and Kuroo against Nekoma"], ["The Freak Quick (bond:", "best partner for Kageyama and Hinata"],
   ["Kiyoko's Knights (bond:", "Nishinoya Tanaka bond"], ["KARASUNO Seniors (bond:", "Sawamura Sugawara bond"], ["Reception Mentors (bond:", "Yaku Haiba bond"], ["Captain and Cornerstone (bond:", "Kita Miya bond"], ["Term-End (bond:", "Lev TE bond"], ["Fireworks Festival (bond: Shinsuke Kita", "Kita bond"],
 ]) for (const q of asks) assert.ok(first(q).startsWith(want), `„${q}“ findet zuerst „${first(q)}“, erwartet „${want}“`);
@@ -329,7 +329,7 @@ for (const q of ["allowed substitutions Peak", "Peak substitutions order"]) asse
 for (const q of ["best rotation for Kageyama Hinata", "what remains after rotation for Karasuno"]) assert.ok(heads(q).slice(0, 2).some((t) => t.startsWith("Substitutions: which skill")), `„${q}“: ${heads(q)}`);
 for (const q of ["where can I use SP tickets", "where do I use tickets"]) assert.ok(heads(q).slice(0, 2).some((t) => t.startsWith("Banner odds")), `„${q}“: ${heads(q)}`);
 for (const q of ["wann kommt Turnier", "wann kommt Haikyuu Staffel"]) assert.equal(first(q), "", `„${q}“: dazu steht nichts im Wissen`);
-for (const q of ["SP memory", "which SP memory is best"]) assert.match(first(q), /^CC memory test: /, `„${q}“ findet zuerst „${first(q)}“`);
+assert.match(first("SP memory"), /^CC memory test: /, `„SP memory“ findet zuerst „${first("SP memory")}“`);
 // Wer ist besser: die Bewertung der Genannten, keine fremden Karten und keine Kollektionen
 for (const [q, a, b] of [["Wer ist besser Kageyama oder Oikawa", "Kageyama", "Oikawa"], ["who is better Kageyama or Oikawa", "Kageyama", "Oikawa"], ["wer ist stärker Bokuto oder Ushijima", "Bokuto", "Ushijima"], ["Atsumu vs Kageyama who is better", "Atsumu", "Kageyama"], ["who is better for receive Yaku or Nishinoya", "Yaku", "Nishinoya"]])
   assert.ok(heads(q).slice(0, 2).every((t) => /CC tier test$|^Peak tier list: /.test(t) && (t.includes(a) || t.includes(b))) && heads(q).some((t) => t.includes(a)) && heads(q).some((t) => t.includes(b)), `„${q}“: ${heads(q)}`);

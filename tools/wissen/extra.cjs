@@ -196,6 +196,13 @@ const fitText = (side, t) => {
   return ent(h).split("\n").map((l) => l.replace(/\s+/g, " ").trimEnd()).filter((l) => l.trim()).join("\n");
 };
 const LIX = (() => { const m = rd("peak/peak-meta-li.js").match(/const LI = (\{.*?\});/); return m ? JSON.parse(m[1]) : {}; })();
+// Welchen Libero die Seite zeigt: Wo er kaum zählt, tauscht peak-meta-li.js ihn dort gegen den N-Libero. Es zählt der fertige Stand, den die Seite lädt, nicht der Schlüssel des Teams:
+// Der Tausch läuft vor peak-sub-fix.js, das danach Wechsel ändert (24.12.2026: Bei Team #4 stand deshalb hier ein Libero, den die Seite nicht zeigt)
+const SHOWN = (() => { const p = {}, { datei } = require("../peak-seite.cjs"); p.window = p; vm.runInNewContext(rd("peak/" + datei(rd("peak/index.html"), "meta")), p); return p.PEAK_META; })();
+for (const T of Object.values(TEAMS)) {
+  const x = SHOWN[T.side][M[T.side].indexOf(T.t)]; if (!x || Object.values(x.end).join() !== Object.values(T.t.end).join()) throw new Error(`Peak: ${T.label.slice(0, 40)} steht im fertigen Stand der Seite woanders (python3 tools/peak-schlank.py)`);
+  T.libero = +x.li || 0; T.swapped = !!x.liOrig;
+}
 // Begründung wie auf der Seite; Zahlen gibt es nur für Teams, die dort nachgemessen sind (sonst stünde ein Fragezeichen da)
 const benchLine = (side, t, id) => String(H.peakBenchWhy(t, id) || "no reason known").replace(/: \? points per set/, "");
 const paText = (x) => { const p = H.paById(x.t); if (!p) throw new Error("Coach-PA unbekannt: " + x.t); return `${x.pos} (${H.PA_TIER[p.t] || p.t}): ${String(p.txt).replace(/\{(\d+)\}/g, (m, i) => (x.v && x.v[+i] != null ? x.v[+i] : m))}`; };
@@ -230,7 +237,7 @@ for (const [key, T] of Object.entries(TEAMS)) {
       `Coach: ${tm.coach && tm.coach.id ? coachNm(tm.coach.id) + (tm.coach.target ? ", bonus on " + (tm.coach.target === "random" ? "a random player" : nm(+tm.coach.target)) : "") : "?"}.${pasOf(tm.coach)}${tm.blockLead ? " Block leader " + nm(+tm.blockLead) + "." : ""}${(tm.opening || []).length ? " Opening spikes " + [...new Set(tm.opening.map((x) => nm(+x)))].join(", ") + "." : ""}`,
       T.t.global ? notYet(tm) : "",
       bench.length ? `Bench players who never play: ${bench.join(" | ")}.` : "",
-      li ? (li.s ? `Libero check: without its libero (N libero ${nm(3212)} instead) the team loses only ${Math.abs(li.dd).toFixed(2)} points per set and ${(Math.abs(li.dw) * 100).toFixed(1)} % win rate (${li.n} matches), so the libero hardly matters here and the page shows the N libero.` : `Libero check: the libero matters here (with an N libero instead the team loses ${Math.abs(li.dd).toFixed(2)} points per set and ${(Math.abs(li.dw) * 100).toFixed(1)} % win rate).`) : "",
+      li ? (li.s ? `Libero check: without its libero (N libero ${nm(3212)} instead) the team loses only ${Math.abs(li.dd).toFixed(2)} points per set and ${(Math.abs(li.dw) * 100).toFixed(1)} % win rate (${li.n} matches), so the libero hardly matters here${T.swapped ? " and the page shows the N libero" : ""}.` : `Libero check: the libero matters here (with an N libero instead the team loses ${Math.abs(li.dd).toFixed(2)} points per set and ${(Math.abs(li.dw) * 100).toFixed(1)} % win rate).`) : "",
       solo ? `Value of each player = what the team loses with the best N/R card instead of him (${fit.n} matches): ${solo}.` : "",
       pairs ? `Pairs: ${pairs}.` : "",
       fx ? `The page's "?" for this team (why the players fit each other: bonds, what each player gives whom, from whom he gets something):\n${fx}` : "",

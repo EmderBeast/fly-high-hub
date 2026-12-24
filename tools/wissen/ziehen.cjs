@@ -61,9 +61,11 @@ module.exports = (ROOT) => {
         ...rows(C),
         `Rewards for the number of pulls on one banner (counted anew on every banner, so copies spread over two banners miss the free one; the free copy does not reset pity):`,
         `- SP banner: ${ladder("SP")}.`, `- UR banner: ${ladder("UR")}.`,
-        `20 coffee milk vouchers = 1 Healthy Coffee Milk = as good as one more copy of an SP player of your choice: +1 skill level, and two skill levels are one resonance step. 20 banana milk vouchers = 1 Healthy Banana Milk = the same for a UR player.`,
-        `Memory banner (Supreme Memory): ${pct(mem.base)} per pull, from pull ${mem.start + 1} on ${pct(mem.add)} more with every pull, pull ${mem.cap} is guaranteed. One pull costs ${C.COST.mem} diamonds or one Memory Recruit Ticket. Pity is shared by all Memory banners; there are no rewards for the number of pulls.`,
+        `20 coffee milk vouchers = 1 Healthy Coffee Milk = +1 skill level for an SP player you already have, as good as one more copy of him, and two skill levels are one resonance step. It does not get you a new player. 20 banana milk vouchers = 1 Healthy Banana Milk = the same for a UR player.`,
+        `Memory banner (Supreme Memory): ${pct(mem.base)} per pull, from pull ${mem.start + 1} on ${pct(mem.add)} more with every pull, pull ${mem.cap} is guaranteed. One pull costs ${C.COST.mem} diamonds or one Memory Recruit Ticket. Pity is shared by all Supreme Memory banners; there are no rewards for the number of pulls.`,
         ...copies(first(mem)).slice(0, 2).map((d, i) => `- Memory, ${row(d, i, C.COST.mem)}`),
+        // recallgachaconf 27 in den Spieltabellen, der Hub hat dafür keinen Rechner
+        "Permanent memory banner (Memory Recruit, no end date, same price): SSR, SR and R memories only. An SSR memory has 0.6 % per pull, from pull 56 on 4 % more with every pull, and comes for sure at pull 70, about 51 pulls on average.",
         `SSR wish banner: ${pct(M.ssr.base)} per pull, from pull ${M.ssr.start + 1} on ${pct(M.ssr.add)} more with every pull, an SSR for sure at pull ${M.ssr.cap}. Half of the SSR are the player you wished for; after two others in a row the next one is.`,
         ...copies(ssr).slice(0, 2).map((d, i) => `- ${row(d, i)}`)].join("\n") },
     { kind: "gacha-jp", title: "Banner odds, pity, cost and milestone rewards in Japan (SP, UR and SSR wish banner)", max: 5000, weak: WEAK, keys: `${KEYS} japan jp japanese server japanisch japanischer`, need: ["\\b(jp|japan\\w*)\\b"],

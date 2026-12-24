@@ -3,6 +3,7 @@
    - Geschrieben wird nur, was hier jemand ändert. Schriebe schon das Ansehen (neuer Tag, neuer Login, alte Fassung umgestellt), gälte dieses Gerät beim
      Abgleich als das neuere und überschriebe, was auf einem anderen eingetragen wurde.
    - Jedes Feld zählt für sich. Was woanders geändert wurde, gilt hier sofort; was hier geändert wurde, bleibt. sets nennt Felder, die nur zusammen stimmen.
+     Wer speichert, sichert auch, was sich bei ihm von selbst ergab. Also gilt danach überall sein ganzer Stand, bis auf das, was hier jemand geändert hat.
    const st = HFHStand("schlüssel", [["cur", "startDate"]]), S = st.open({ Anfangsstand }); */
 (function (root) {
   "use strict";
@@ -15,12 +16,12 @@
       open(start) { const n = read(), o = n || start; disk = js(n || {}); own = js(o); return o; },
       // fn ändert o, ohne dass jemand etwas eingegeben hat
       auto(o, fn) { const a = js(o); fn(); const b = js(o); keys(a, b).forEach((k) => { if (a[k] !== b[k] && a[k] === own[k]) own[k] = b[k]; }); },
-      // Holt, was seit dem letzten Mal woanders gespeichert wurde. true = o ist jetzt anders
+      // Holt, was seit dem letzten Mal woanders gespeichert wurde. true = o ist jetzt anders. Was sich hier von selbst ergab, macht danach auto() neu
       take(o) {
-        const n = read(); if (!n) return false; const d = js(n), m = js(o), all = keys(d, disk); let neu = false;
+        const n = read(); if (!n) return false; const d = js(n), m = js(o), all = keys(d, Object.assign({}, disk, own)); let neu = false;
+        if (keys(d, disk).every((k) => d[k] === disk[k])) return false;
         const one = all.filter((k) => !sets.some((g) => g.includes(k))).map((k) => [k]);
         sets.concat(one).forEach((g) => {
-          if (g.every((k) => d[k] === disk[k])) return;
           const mine = g.some((k) => m[k] !== own[k]);
           // Nur ersetzen, was wirklich anders ist: Sonst hängt die Seite noch an der alten Liste, und was dort jemand ändert, ginge verloren
           g.forEach((k) => { if (!mine && m[k] !== d[k]) { if (k in n) o[k] = n[k]; else delete o[k]; neu = true; } own[k] = disk[k] = d[k]; });

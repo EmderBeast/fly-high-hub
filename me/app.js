@@ -36,7 +36,8 @@
 
   // ---------------------------------------------------------------- Einstellungen
   const P = Object.assign({ reg: 'gl', nr: true }, ls.get('hfhme:prefs', {}));
-  const saveP = () => ls.set('hfhme:prefs', P);
+  const saveP = () => ls.set('hfhme:prefs', P), vomLogin = () => window.HFHSave?.server?.(P, ls.get('hfh:konto:res', null));
+  vomLogin();
 
   // ---------------------------------------------------------------- Deine Karten (Meine Karten, CC "Mein Account", Konto-Import)
   function ownedSources() {
@@ -281,9 +282,10 @@
     if (!list.length) h += `<div class="empty">${T('Keine Banner im Plan.', 'No banners in the plan.')}</div>`;
     // Wer in den gemessenen Teams dieser Region steht, auch nur als Ersatz, ist hier gemessen, selbst wenn die Tierliste ihn noch nicht kennt
     const imTeam = new Set((D.cc.teams || []).filter(t => t[reg === 'jp' ? 'j' : 'v']).flatMap(t => [...t.s, ...t.b, t.li, ...Object.values(t.al).flatMap(a => a.filter((x, i) => !(i % 2)))]));
+    const art = k => T(k, k.replace('-Auswahl', ' Select'));   // SP, UR, SP-Auswahl, UR-Auswahl
     list.forEach(b => {
       const run = b[0] <= now, nm = (b[3] && (de ? b[3].de : b[3].en)) || b[2];
-      h += `<div class="ban${run ? ' now' : ''}"><h3><span class="pill ${run ? 'now' : 'soon'}">${run ? T('läuft', 'live') : inDays(days(b[0]))}</span>${esc(nm)}<span class="small muted">${esc(b[2])} · ${fmtDate(b[0])} – ${fmtDate(b[1])}</span></h3>${b[2] === 'SP-Auswahl' ? `<p><button type="button" class="btn" data-go="#me/pick">☝️ ${T(`Welche der ${b[4].length} SP soll ich nehmen?`, `Which of the ${b[4].length} SPs should I pick?`)}</button></p>` : ''}<div class="list">`;
+      h += `<div class="ban${run ? ' now' : ''}"><h3><span class="pill ${run ? 'now' : 'soon'}">${run ? T('läuft', 'live') : inDays(days(b[0]))}</span>${esc(nm)}<span class="small muted">${esc(art(b[2]))} · ${fmtDate(b[0])} – ${fmtDate(b[1])}</span></h3>${b[2] === 'SP-Auswahl' ? `<p><button type="button" class="btn" data-go="#me/pick">☝️ ${T(`Welche der ${b[4].length} SP soll ich nehmen?`, `Which of the ${b[4].length} SPs should I pick?`)}</button></p>` : ''}<div class="list">`;
       b[4].forEach(id => {
         const c = card(id), g = gmap.cc.get(id), has = O.has(id), tl0 = (D.cc[reg] || []).find(x => x[0] === id);
         const tj = !tl0 && reg === 'gl' ? (D.cc.jp || []).find(x => x[0] === id) : null, tl = tl0 || tj;
@@ -307,7 +309,7 @@
   // Emder: aus Karten/Teams des Spielers und den kommenden Bannern vorschlagen, was man als Nächstes holt oder worauf man spart,
   // getrennt für CC und Peak; dazu Resonance Swap (Quelle = Karte ohne Nutzen, Ziel = Spieler des besten Teams).
   let kontoCap = null;   // letzter Konto-Mitschnitt vom HFH Client (für Aufstellungen und Skill-Stufen)
-  function saveInputs() {
+  function saveInputs(srv = P.reg) {   // srv: „Welche SP?“ fragt immer nach Global, das Auswahl-Banner gibt es nur dort
     const { O, n } = owned();
     // Skill-Stufen (Resonanz): aus dem Konto-Mitschnitt, sonst aus "Mein Account" im CC-Simulator
     const pr = ls.get('hfh-cc-sim-v1:profiles', null), sk = HFHSave.rosterSk(pr && pr.mine && pr.mine.roster);
@@ -325,7 +327,7 @@
       peakF = x.peakF; ccF = x.ccF;
     }
     // Diamanten, Tickets, Pity und Einnahmen: derselbe Stand wie im Diamanten-Rechner (me/geld.js). Nur eine eigene Zahl am Tag gehört dieser Seite
-    const reg = P.reg === 'jp' ? 'jp' : 'gl', G = HFHGeld.hole(reg, P), eigen = P.perDay != null && P.perDay !== '';
+    const reg = srv === 'jp' ? 'jp' : 'gl', G = HFHGeld.hole(reg, P), eigen = P.perDay != null && P.perDay !== '';
     // Kopien, die jemand auf „Welche SP?“ eingetragen hat, gelten dort und beim Hinweis zum Auswahl-Banner, bis das Konto etwas Neues meldet
     const kopien = new Map(sk); for (const id in P.cop || {}) if (P.cop[id][1] === (sk.get(+id) || 0)) kopien.set(+id, P.cop[id][0]);
     // Gegner-Specialties aus Peak-Mitschnitten (HFH Client legt {p,q,b,r} ab), sonst null = Peak-Meta
@@ -349,7 +351,7 @@
     const m = R.money, nf = v => Math.round(v).toLocaleString(de ? 'de-DE' : 'en-US');
     const pp = v => (v >= 0 ? '+' : '') + num(v) + T(' Pp.', ' pts');
     // ---- Geld
-    const v = I.vom, tag = t => new Date(+t).toLocaleDateString(de ? 'de-DE' : 'en-GB'), hoch = v.hoch ? T(', seitdem hochgerechnet', ', projected since then') : '', dist = HFHSave.dist(m.pity), rechner = t => `<a href="#" data-go="#wiki/diamond-calculator">${t}</a>`;
+    const v = I.vom, tag = t => new Date(+t).toLocaleDateString(de ? 'de-DE' : 'en-GB'), hoch = v.hoch ? T(', seitdem hochgerechnet', ', projected since then') : '', dist = HFHSave.dist(m.pity, m.srv), rechner = t => `<a href="#" data-go="#wiki/diamond-calculator">${t}</a>`;
     const woher = I.kaputt ? T('Der Diamanten-Rechner konnte nicht geladen werden, die Einnahmen sind geschätzt', 'The diamond calculator could not be loaded, the income is estimated') : v.fehlt ? T('Im Login vom ', 'The login of ') + tag(v.fehlt) + T(' fehlten die Diamanten, trag sie hier ein', ' came without your diamonds, enter them here') : v.spiel ? T('aus dem Spiel vom ', 'from the game, ') + tag(v.t) + hoch : v.hand ? T('eingetragen am ', 'entered on ') + tag(v.t) + hoch : T('nicht aus dem Spiel – trag es hier ein oder lies dein Konto mit App/Client', 'not from the game – enter it here or read your account with the app/client');
     const amTag = `${nf(m.perDay)} ${T('Diamanten', 'diamonds')}${m.tixDay > 0 ? T(' und ', ' and ') + num(m.tixDay) + ' ' + T('SP-Tickets', 'SP tickets') : ''}`;
     h += `<div class="box"><div class="row"><b>💎 ${T('Dein Geld', 'Your money')}</b><span class="sp"></span><span class="small muted">${woher}</span></div>
@@ -358,7 +360,8 @@
       <div><span>${T('Ziel je Banner', 'Target per banner')}</span><select class="num" data-sv="goal">${Object.entries(GOAL()).map(([k, v]) => `<option value="${k}"${I.goal === k ? ' selected' : ''}>${v}</option>`).join('')}</select></div></div>
       <p class="small muted" style="margin:0">${T(`= ${R.pullsNow} Züge jetzt. Nächstes SP ab Pity ${m.pity}: im Schnitt ${dist.mean} Züge, 90 % sicher nach ${dist.p90}, sicher nach ${dist.cap}.`, `= ${R.pullsNow} pulls now. Next SP from pity ${m.pity}: ${dist.mean} pulls on average, 90% sure after ${dist.p90}, guaranteed after ${dist.cap}.`)} ${I.eigen
     ? T(`Am Tag zählen deine eigenen ${amTag}.`, `Your own ${amTag} count per day.`) + ` <button type="button" class="btn sm" data-svneu>${T('Wieder aus dem Diamanten-Rechner', 'Take it from the diamond calculator again')}</button>`
-    : T(`Am Tag kommen im Schnitt ${amTag} dazu, Tag für Tag gerechnet mit Events und Prognosen wie im ${rechner('Diamanten-Rechner')}.`, `On average ${amTag} come in per day, worked out day by day with events and predictions like in the ${rechner('diamond calculator')}.`)}</p></div>`;
+    : T(`Am Tag kommen im Schnitt ${amTag} dazu, Tag für Tag gerechnet mit Events und Prognosen wie im ${rechner('Diamanten-Rechner')}.`, `On average ${amTag} come in per day, worked out day by day with events and predictions like in the ${rechner('diamond calculator')}.`)}${m.srv === 'jp'
+    ? ' ' + T(`In Japan kostet ein Zug ${m.pull} Diamanten. Preis, Chancen und Einnahmen stehen so in den Spieldateien, an einem Japan-Konto geprüft sind sie nicht.`, `In Japan one pull costs ${m.pull} diamonds. Price, rates and income come from the game files and have not been checked on a Japanese account.`) : ''}</p></div>`;
     // ---- Auswahl-Banner: läuft neben den Plänen, eine Karte frei wählen
     const W = R.sel;
     if (W) {
@@ -747,7 +750,7 @@
     const m = mod(); if (m && m.click && m.click(A, e)) return;
     if (e.target.closest('[data-club-region]') && !lbWeek) lbWeek = 'now';
     const g = e.target.closest('[data-go]'); if (g) { e.preventDefault(); go(g.dataset.go); return; }
-    const rg = e.target.closest('[data-reg]'); if (rg) { P.reg = rg.dataset.reg; saveP(); PAGES[cur](); return; }
+    const rg = e.target.closest('[data-reg]'); if (rg) { P.reg = rg.dataset.reg; P.regT = Date.now(); saveP(); PAGES[cur](); return; }
     const cc = e.target.closest('[data-cc]'); if (cc) { const pl = $('#pg-for-you')._plan; if (!pl) return; const k = cc.dataset.cc;
       if (k === 'boss') { const o = bossWahl(pl.best); toCC(pl.best.boss[o], T('Für dich', 'For you'), { opp: pl.best.boss[o].best }); return; }
       const r = /^alt/.test(k) ? pl.alt[+k.slice(3)] : pl.close[+k.slice(5)]; if (r) toCC(r, T('Für dich', 'For you') + ' · ' + name(r.id), r.nur ? { opp: r.best } : {}); return; }
@@ -790,7 +793,11 @@
       if (cur === 'save') renderSave();
     });
   });
-  addEventListener('storage', e => { if (e.key === 'hfh:lang') applyLang(); else if (/^hfh:own$|^hfh-cc-sim-v1:profiles$|^hfh:konto:res$|^hfh-tools-diamanten-v1$|^hfh-pullplan-v1$/.test(e.key || '') && cur && cur !== 'meta' && cur !== 'leaderboard') PAGES[cur](); });
+  addEventListener('storage', e => {
+    const reg = P.reg; if (e.key === 'hfh:konto:res') vomLogin();
+    if (e.key === 'hfh:lang') applyLang();
+    else if (cur && (P.reg !== reg || (/^hfh:own$|^hfh-cc-sim-v1:profiles$|^hfh:konto:res$|^hfh-tools-diamanten-v1$|^hfh-pullplan-v1$/.test(e.key || '') && cur !== 'meta' && cur !== 'leaderboard'))) PAGES[cur]();
+  });
   addEventListener('hashchange', () => { const h = location.hash.slice(1); if (h && h !== cur && PAGES[h]) showPage(h); });
 
   applyLang();

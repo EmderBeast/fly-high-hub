@@ -28,7 +28,7 @@ ok(!hits.length, 'keine Stelle setzt eine Kopie mit einer Resonanz-Stufe gleich'
 function planner(lang) {
   const box = { innerHTML: '' }, mem = {}, NOW = Date.parse('2026-12-23T12:00:00Z');
   class D extends Date { constructor(...a) { if (a.length) super(...a); else super(NOW); } static now() { return NOW; } }
-  const w = { Date: D, Intl, console, Math, JSON, setTimeout, clearTimeout, addEventListener() {}, HFHDia: { balanceOn: () => 90000 },
+  const w = { Date: D, Intl, console, Math, JSON, setTimeout, clearTimeout, addEventListener() {}, HFHDia: { balanceOn: () => 90000, state: () => ({}) }, // leerer Stand im Diamanten-Rechner = Global
     localStorage: { getItem: k => (k in mem ? mem[k] : null), setItem: (k, v) => { mem[k] = String(v); } },
     document: { documentElement: { lang }, activeElement: null, head: { appendChild() {} }, addEventListener() {}, querySelector: () => null, getElementById: id => (id === 'ppPanel' ? box : null), createElement: () => ({}) } };
   w.window = w; vm.createContext(w); vm.runInContext(rd('wiki/lib/release.js'), w); vm.runInContext(rd('wiki/lib/diacore.js'), w); vm.runInContext(rd('wiki/lib/stand.js'), w); vm.runInContext(rd('wiki/lib/diastate.js'), w); // der Planer rechnet mit dem gemeinsamen Kern
