@@ -82,7 +82,7 @@
     mount(); new MutationObserver(mount).observe(v, { childList: true, subtree: true });
     take();
   }
-  addEventListener('storage', e => { if (C() && e.key === C().WANT && e.newValue) take(); });
+  addEventListener('storage', e => { if (C() && e.key === C().WANT && e.newValue && e.storageArea === sessionStorage) take(); });
   window.HFHComTakePeak = { take, com };
   if (document.readyState === 'complete') setTimeout(start, 350); else addEventListener('load', () => setTimeout(start, 350));
 })();
