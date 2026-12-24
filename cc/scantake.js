@@ -274,8 +274,8 @@
   function mische(A, pr, ids, off) {
     const ok = l => nums(l).filter(id => A.ch(id)), da = ok(ids), weg = ok(off).filter(id => !da.includes(id)), R = pr.roster = pr.roster || {}, vor = pr.own || {}, hat = ok(vor.chars || Object.keys(R));
     const neu = da.filter(id => !hat.includes(id)), chars = hat.filter(id => !weg.includes(id)).concat(neu), aus = nums([...nums(vor.off), ...weg.filter(id => hat.includes(id) || R[id])]).filter(id => !da.includes(id));
-    pr.own = Object.assign({mems: {}}, vor, {chars, off: aus}); inRoster(A, pr, neu);
-    return {neu: neu.length, anders: neu.length > 0 || chars.length < hat.length || aus.join() !== nums(vor.off).join()};
+    const leer = da.filter(id => !R[id]); pr.own = Object.assign({mems: {}}, vor, {chars, off: aus}); inRoster(A, pr, leer);
+    return {neu: neu.length, anders: neu.length + leer.length > 0 || chars.length < hat.length || aus.join() !== nums(vor.off).join()};
   }
   // Karten ohne Eintrag kommen mit Standardwerten in den Kader
   const inRoster = (A, pr, ids) => { for (const id of ids) if (!pr.roster[id]) { const pl = A.PL(id); A.fixRes(pl); pr.roster[id] = pl; } };
