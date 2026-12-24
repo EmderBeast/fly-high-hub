@@ -118,13 +118,15 @@
     // Eigene Werte gehen vor. Noch keine eingetragen (Level 80, alle Skills voll, keine Memory, keine Potentials, so legt „Meine Karten“ sie an): gemessene Ausrüstung
     const bare = r => { const d = A.PL(r.id).skill || {}; return !r.memory && !pots(r) && (+r.lv || 80) === 80 && ['S1', 'S2', 'S3', 'S4'].every(k => (+(r.skill || {})[k] || 0) === (+d[k] || 0)); };
     const own = q => { const r = q && !duel && mine[q.id]; if (!r || bare(r)) return q; const pl = A.clone(r); delete pl.fresh; A.fixRes(pl); return pl; };
-    // Wer für eine fehlende Karte einspringt, bringt Potentials und Memory aus seinem eigenen gemessenen Team mit, sonst die Potentials aus dem Guide
+    // Wer für eine fehlende Karte einspringt, bringt Potentials und Memory aus seinem eigenen gemessenen Team mit. Hat er keins, gelten die Potentials aus dem Guide und die
+    // Memory der fehlenden Karte, wenn sie zu seiner Position passt. So ist der Verlust auf der Seite davor gemessen (tools/me/ersatz.cjs). neu = 0: Der Platz auf der Bank bleibt leer
     const leute = T => [...Object.values(T.slots), T.libero, ...(T.bench || [])].filter(Boolean), einsetzen = (T, statt, sp) => Object.entries(statt || {}).forEach(([weg, neu]) => {
-      weg = +weg; neu = +neu; if (!A.ch(neu)) return; const Q = A.ptTeam(reg, neu, sp), gp = A.guidePresets(neu)[0];
-      const p = Q && leute(Q).find(x => x.id === neu) || Object.assign(A.PL(neu), gp ? {pot: A.clone(gp.pot)} : {}), da = x => x && x.id === weg ? A.clone(p) : x;
+      weg = +weg; neu = +neu; const alt = leute(T).find(x => x.id === weg), c = neu ? A.ch(neu) : null; if (!alt || neu && !c) return;
+      const Q = c && A.ptTeam(reg, neu, sp), gp = c && A.guidePresets(neu)[0], M = alt.memory && A.D().memById[alt.memory.id];
+      const p = c && (Q && leute(Q).find(x => x.id === neu) || Object.assign(A.PL(neu), gp ? {pot: A.clone(gp.pot)} : {}, M && M.pos === c.pos ? {memory: A.clone(alt.memory)} : {})), da = x => x && x.id === weg ? p && A.clone(p) : x;
       NR.forEach(k => { T.slots[k] = da(T.slots[k]); }); T.libero = da(T.libero); T.bench = (T.bench || []).map(da);
-      (T.subs || []).forEach(u => { if (+u.out === weg) u.out = neu; if (+u.in === weg) u.in = neu; });
-      if (+T.blockLead === weg) T.blockLead = A.ch(neu).pos === 'MB' ? neu : null; if (+T.finisher === weg) { delete T.finisher; delete T.finishPoint; }   // Punktmacher ist er wegen seiner eigenen R4
+      T.subs = (T.subs || []).filter(u => neu || +u.out !== weg && +u.in !== weg); T.subs.forEach(u => { if (+u.out === weg) u.out = neu; if (+u.in === weg) u.in = neu; });
+      if (+T.blockLead === weg) T.blockLead = c && c.pos === 'MB' ? neu : null; if (+T.finisher === weg) { delete T.finisher; delete T.finishPoint; }   // Punktmacher ist er wegen seiner eigenen R4
     });
     const build = t => {
       // tab = eins der „Besten Teams“ dieser Seite, das die Tierliste (und damit PTEAM) noch nicht kennt

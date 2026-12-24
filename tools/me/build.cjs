@@ -6,7 +6,7 @@
 // Resonanz-Lauf neu laufen lassen:   node tools/me/build.cjs
 'use strict';
 const fs = require('fs'), path = require('path');
-const L = require('./lib.cjs');
+const L = require('./lib.cjs'), ERSATZ = require('./ersatz.cjs');
 const ROOT = path.resolve(__dirname, '..', '..');
 const rd = p => fs.readFileSync(path.join(ROOT, p), 'utf8');
 
@@ -41,15 +41,19 @@ const neu = Object.fromEntries(Object.keys(C.tl3.base).map(reg => [reg, L.listNe
 // sparen?“ weiter „100 % des stärksten Teams“, obwohl es 13 bis 18 % stärkere gab, und Yaku FF und Shirabu BB, die in allen vieren stehen, kamen dort nicht vor.
 //   m     Punkte des neuen Teams in % des Teams, das in der Tierliste 100 % ist, je Boss: daran misst sich ab jetzt „das stärkste Team“
 //   main  Hauptangreifer aller vier Teams
-//   tabs  je Boss das Team: k = Reiter auf der CC-Seite, s, e, li, bank wie in der Tierliste, trick = gibt den ersten Punkt absichtlich ab, ohne = {Karte: [so viel Prozent fehlen ohne sie, der beste
-//         andere auf ihrem Platz]} (BEST_WHY der CC-Seite)
+//   tabs  je Boss das Team: k = Reiter auf der CC-Seite, s, e, li, bank wie in der Tierliste, trick = gibt den ersten Punkt absichtlich ab, ohne = {Karte: [[wer einspringt,
+//         so viel Prozent fehlen dann], …]}, der beste zuerst. Ihn kennt BEST_WHY der CC-Seite, die anderen misst tools/me/ersatz.cjs. Wer 0 heißt: Der Bankplatz bleibt leer
 function neueTeams(reg, { date, from, to, avg }) {
   const out = { date, from, to }, pre = reg === 'gl' ? 'b_g_' : 'b_jp_', K = Object.keys(avg).filter(k => C.best[k] && k.startsWith(pre)), T = (C.bestAvg || {}).tabs || {}, alt = L.listAvg(C);
   if (K.length < 4) return out;   // erst wenn alle vier neu sind, ist auch das Mittel über alle Bosse neu
   const byName = new Map(C.chars.map(c => [c.name.toLowerCase(), c.id])), nr = (k, n) => { const id = byName.get(String(n).toLowerCase()); if (!id) throw new Error(`BEST_WHY ${k}: „${n}“ steht nicht in der Kartenliste`); return id; }, tabs = {}, summe = {};
+  const messung = fs.existsSync(ERSATZ.ZIEL) ? JSON.parse(fs.readFileSync(ERSATZ.ZIEL, 'utf8')) : {};
   for (const k of K) {
-    const B = C.best[k], e = B.s.slice(), ohne = {}; for (const u of B.subs.slice().sort((a, b) => a.r - b.r)) { const i = e.indexOf(u.out); if (i >= 0) e[i] = u.in; }
-    for (const r of (C.why[k] || {}).rows || []) { const id = nr(k, r.n), v = r1(-Math.min(0, r.c || 0)); ohne[id] = [v, nr(k, r.a)]; summe[id] = (summe[id] || 0) + v; }
+    const B = C.best[k], e = B.s.slice(), ohne = {}, passt = messung[k] && messung[k].team === ERSATZ.kennung(B), Mk = passt ? messung[k] : { ohne: {} };
+    if (!passt) console.warn(`tools/me/ersatz.json passt nicht zu ${k}: Dort zählt nur der beste Ersatz. Neu messen: node tools/me/ersatz.cjs ${k}`);
+    for (const u of B.subs.slice().sort((a, b) => a.r - b.r)) { const i = e.indexOf(u.out); if (i >= 0) e[i] = u.in; }
+    for (const r of (C.why[k] || {}).rows || []) { const id = nr(k, r.n), v = r1(-Math.min(0, r.c || 0)), wer = nr(k, r.a); summe[id] = (summe[id] || 0) + v;
+      ohne[id] = [[wer, v], ...(Mk.ohne[id] || []).filter(x => x[0] !== wer).map(([i, w]) => [i, Math.max(v, r1(w))])].sort((a, b) => a[1] - b[1]); }
     for (const id of new Set(B.s.concat(B.li, B.bench).filter(Boolean))) if (!ohne[id]) throw new Error(`BEST_WHY ${k}: ${id} fehlt, die Zahlen gehören zu einem anderen Team`);
     tabs[k.slice(-1)] = { k, s: B.s, e, li: B.li, bank: B.bench.filter(id => id && !B.s.includes(id) && !e.includes(id)), trick: B.trick, ohne };
   }

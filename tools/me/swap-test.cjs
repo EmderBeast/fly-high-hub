@@ -116,4 +116,14 @@ const swapOf = (data, reg, o, id) => { const r = S.plan(data, Object.assign({ re
   const std = { id: 5701, lv: 80, R: 6, skill: { S1: 3, S2: 3, S3: 3, S4: 5 }, memory: null, pot: null }, m = S.rosterSk ? S.rosterSk({ 5701: std, 5702: Object.assign({}, std, { id: 5702, memory: { id: 215702, lv: 5 } }), 5801: { id: 5801, lv: 80, skill: { S1: 1, S2: 1, S3: 0, S4: 2 }, memory: null, pot: null }, 1101: Object.assign({}, std, { id: 1101, pot: { set4: 'Status EnH.' } }) }) : new Map([[5701, 14]]);
   ok(!m.has(5701) && m.get(5702) === 14 && m.get(5801) === 4 && m.get(1101) === 14, 'Standardwerte des Simulators zählen nicht als „voll ausgebaut“, eingestellte Spieler schon');
 }
+// ---------------------------------------------------------------- 7. Das neue Bestteam hat vier Aufstellungen mit 18 Karten: Kopien abgeben darf, wen dort eine andere deiner Karten so gut wie ersetzt
+if ((D.cc.neu || {}).gl) {
+  const tag = NOW.toISOString(), da = new Map(D.rel.chars.map(x => [x[0], x[1]])), alle = Object.keys(D.cards).map(Number).filter(id => !da.has(id) || da.get(id) && da.get(id) <= tag), T = Object.values(D.cc.neu.gl.tabs), nm = id => D.cards[id][0];
+  const im = [...new Set(T.flatMap(t => [...t.s, ...t.e, t.li, ...t.bank]))], kostet = id => T.reduce((a, t) => a + (t.ohne[id] || [[0, 0]])[0][1] / T.length, 0), peak = new Set(D.peak.def.concat(D.peak.atk).flatMap(t => [...t.s, ...(t.e || []), ...(t.bench || []), t.li]));
+  // sources zeigt nur die acht am weitesten ausgebauten Karten: die geprüften sind hier voll ausgebaut, die übrigen nicht ganz
+  const plan = voll => S.plan(D, { reg: 'gl', O: new Set(alle), sk: new Map(alle.map(id => [id, id === KORAI ? 4 : voll.includes(id) ? 14 : 8])), res: { diamonds: 0, spTickets: 0, pity: 0 }, perDay: 0, now: NOW }), quelle = r => r.swap.sources.map(x => x.id || x);
+  const fest = im.filter(id => kostet(id) >= S.MIN_GAIN), frei = im.filter(id => kostet(id) < S.MIN_GAIN && !peak.has(id)), r = plan(fest), Q = quelle(r), F = quelle(plan(frei));
+  ok(r.cc.now.r.neu && fest.length > 8 && !Q.some(id => fest.includes(id)) && !r.swap.cc.some(x => fest.includes(x.from)), `alle Karten im Konto: keine der ${fest.length} Karten, ohne die das neue Bestteam mindestens 1 % verliert, soll Kopien abgeben${Q.some(id => fest.includes(id)) ? ' – ' + Q.filter(id => fest.includes(id)).map(nm) : ''}`);
+  ok(frei.length > 0 && frei.length <= 8 && frei.every(id => F.includes(id) || !D.swap[D.cards[id][1]] || !D.swap[D.cards[id][1]].includes(id)), `wen eine andere Karte dort so gut wie ersetzt, der darf (${frei.map(nm).join(', ')})`);
+}
 console.log(bad ? `\n${bad} Fehler` : '\nAlles ok'); process.exit(bad ? 1 : 0);
