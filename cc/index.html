@@ -16377,6 +16377,8 @@ HFH.ccApi = () => ({S, PL, emptyTeam, migrateTeam, hasCards, normalTeams, isStal
   ccWeekBoss,
   // cc/scantake.js: a measured team (HFH.PTEAM) with its gear, on its region and opponent, for "For you" and "Compare two cards" (23.12.2026)
   ptTeam, setVer, setMode, setOpp, deleteTeam, VER: () => VER,
+  // … and one of the "Best teams" of this page (b_g_r …), for best teams the tier list does not know yet (24.12.2026)
+  fixedTeam: k => FIXED[k] ? FIXED[k].team() : null,
   // true when nothing calculates any more; the search for improvements (a hand-over starts it by itself) is told to stop
   settled: () => { if (IMP.run) IMP.run.stop = true; return !(foreign || S.running || AI.run || aiAll || IMP.run); }});
 // after every change: the active team's characters go into the roster, and from there into the other teams of the profile
@@ -28818,5 +28820,5 @@ label.field.rng > span > .qh-btn { margin-right: auto; }
 #play.flat #plExit { background: url(img/m2d/btn_stop.webp) center / 100% no-repeat; border-radius: 50%; }
 #play.flat.m3d .m2-pts { display: none; }
 </style>
-<script src="../peak/memwhy.js"></script><script src="../peak/teamwhy.js"></script><script src="teamshot.js?v=4"></script><script src="duell.js?v=1" defer></script><script src="scantake.js?v=5" defer></script><script src="konten.js?v=10" defer></script><script src="../com/lib.js?v=2" defer></script><script src="comtake.js?v=3" defer></script><script src="kontotake.js?v=11" defer></script><script src="sharetake.js?v=4" defer></script><script src="potplan.js?v=2" defer></script><script src="teamgear.js?v=3" defer></script><link rel="stylesheet" href="teamgear.css?v=2">
+<script src="../peak/memwhy.js"></script><script src="../peak/teamwhy.js"></script><script src="teamshot.js?v=4"></script><script src="duell.js?v=1" defer></script><script src="scantake.js?v=6" defer></script><script src="konten.js?v=10" defer></script><script src="../com/lib.js?v=2" defer></script><script src="comtake.js?v=3" defer></script><script src="kontotake.js?v=11" defer></script><script src="sharetake.js?v=4" defer></script><script src="potplan.js?v=2" defer></script><script src="teamgear.js?v=3" defer></script><link rel="stylesheet" href="teamgear.css?v=2">
 </body></html>

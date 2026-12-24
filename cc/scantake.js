@@ -119,8 +119,7 @@
     const own = q => { const r = q && !duel && mine[q.id]; if (!r || bare(r)) return q; const pl = A.clone(r); delete pl.fresh; A.fixRes(pl); return pl; };
     const build = t => {
       // tab = eins der „Besten Teams“ dieser Seite, das die Tierliste (und damit PTEAM) noch nicht kennt
-      const best = !duel && t.tab && typeof FIXED !== 'undefined' && FIXED[t.tab];
-      let T = best ? best.team() : A.ptTeam(t.from === 'jp' ? 'jp' : reg, +t.pt, spec || t.sp); const seen = plain(A, t.team, id => A.ch(+id) ? A.PL(+id) : null);
+      let T = !duel && t.tab && A.fixedTeam ? A.fixedTeam(t.tab) : A.ptTeam(t.from === 'jp' ? 'jp' : reg, +t.pt, spec || t.sp); const seen = plain(A, t.team, id => A.ch(+id) ? A.PL(+id) : null);
       if (!T || (!duel && lineup(T) !== lineup(seen))) T = seen;   // andere Aufstellung als auf der Seite davor: dann gilt die Seite
       NR.forEach(p => { T.slots[p] = own(T.slots[p]); }); T.libero = own(T.libero); T.bench = (T.bench || []).map(own);
       if (T.coach) delete T.coach.uid;   // ohne uid gehört der Coach nur zu diesem Team

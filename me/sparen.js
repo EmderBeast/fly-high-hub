@@ -74,13 +74,13 @@
     const N = neuIn(D, reg), rows = (D.cc[reg] || []).filter(x => x[1] !== 'L').map(zeile);
     return N ? neueRows(N).concat(rows.map(r => anMarke(r, N.m))) : rows;
   }
-  // Die neuen Bestteams als Einträge: einmal komplett, dazu mit je einer fehlenden Karte und ohne die, die nur wenig bringen (N.ohne = so viel Prozent
-  // kostet es, wenn dort der beste andere steht). need = was man dafür braucht, tab = Reiter auf der CC-Seite. Zwei fehlende wichtige Karten schätzt hier
-  // niemand, dann zählen wieder die gemessenen Teams der Tierliste
+  // Die neuen Bestteams als Einträge: einmal komplett, dazu mit bis zu zwei fehlenden wichtigen Karten und ohne die, die nur wenig bringen (N.ohne = so viel
+  // Prozent kostet es, wenn dort der beste andere steht; einzeln gemessen, mehrere werden malgenommen). need = was man dafür braucht, tab = Reiter auf der
+  // CC-Seite. Fehlt mehr, wäre das nur noch geraten, dann zählen die gemessenen Teams der Tierliste
   function neueRows(N) {
     const r = zeile(N.row), ids = Object.keys(N.ohne).map(Number), klein = ids.filter(id => N.ohne[id] < 3), gross = ids.filter(id => N.ohne[id] >= 3 && N.ohne[id] < 20), out = [];
-    for (const g of [0, ...gross]) for (let b = 0; b < 1 << klein.length; b++) {
-      const aus = klein.filter((id, i) => b >> i & 1).concat(g || []), f = aus.reduce((a, id) => a * (1 - N.ohne[id] / 100), 1);
+    for (const g of [[], ...gross.map(id => [id]), ...gross.flatMap((id, i) => gross.slice(i + 1).map(x => [id, x]))]) for (let b = 0; b < 1 << klein.length; b++) {
+      const aus = klein.filter((id, i) => b >> i & 1).concat(g), f = aus.reduce((a, id) => a * (1 - N.ohne[id] / 100), 1);
       out.push(Object.assign({}, r, { v: r.v * f, per: Object.fromEntries(Object.entries(r.per).map(([o, v]) => [o, v * f])), need: ids.filter(id => !aus.includes(id)), neu: true, tab: N.row[11] }));
     }
     return out;

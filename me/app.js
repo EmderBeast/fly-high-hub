@@ -326,18 +326,18 @@
       if (!pl) rec = `<p class="warn">${T('Kein Banner ist mit deinen Diamanten bezahlbar.', 'No banner is affordable with your diamonds.')}</p>`;
       else if (!pl.pick.length) rec = `<p><b>${T('Spar lieber.', 'Better save.')}</b> ${pl.short ? T('Für die Karten, die dir helfen, reicht dein Guthaben noch nicht.', 'Your savings are not enough yet for the cards that help you.') : T('Keine kommende Karte macht dein bestes Team spürbar stärker (ab 1 %).', 'No upcoming card makes your best team noticeably stronger (1% or more).')}</p>`;
       else rec = `<p><b>${T('Empfehlung', 'Recommendation')}:</b> ${pl.pick.map(id => `<b>${esc(name(id))}</b>`).join(' + ')} → ${isCC ? `<b class="good">${pc(pl.v)}</b> (${pl.d >= 0 ? '+' : ''}${pc(pl.d)})` : ['def', 'atk'].map(seite).filter(Boolean).join(' · ')}</p><ol class="small">${steps(pl)}</ol>`;
-      const val = c => isCC ? c.cc : (c.pDef + c.pAtk) / 2;
+      const val = c => isCC ? c.cc : (c.pDef + c.pAtk) / 2, leer = x => `<span class="muted">${x}</span>`;   // Grün heißt Gewinn, „±0“ und „nicht gemessen“ sind keiner
       const rows = R.cands.slice().sort((a, b) => val(b) - val(a)).map(c => {
         const inPlan = pl && pl.pick.includes(c.id);
         let v, why = '';
         if (isCC) {
-          v = c.cc >= 1 ? (heute.v > 0 ? '+' + pc(c.cc) : T('macht komplett: ', 'completes: ') + pc(c.ccRow.v)) : (c.ccMeasured ? '±0' : T('nicht gemessen', 'not measured'));
+          v = c.cc >= 1 ? (heute.v > 0 ? '+' + pc(c.cc) : T('macht komplett: ', 'completes: ') + pc(c.ccRow.v)) : leer(c.ccMeasured ? '±0' : T('nicht gemessen', 'not measured'));
           if (c.ccJp && c.ccMeasured) v += `<small>${T('gemessen mit JP-Teams', 'measured with JP teams')}</small>`;
           if (c.ccRow && c.cc >= 1) why = T(`Bestteam von ${esc(name(c.ccRow.id))}`, `${esc(name(c.ccRow.id))}’s best team`) + (c.ccRow.main ? T(`, Hauptangreifer ${esc(name(c.ccRow.main))}`, `, main scorer ${esc(name(c.ccRow.main))}`) : '') + ' · ' + perHtml(c.ccRow.per);
           const bt = bestTxt(c.id, reg); if (bt) why += (why ? ' · ' : '') + bt;
           if (c.pair) why += (why ? ' · ' : '') + T(`mit ${esc(name(c.pair.y))} dazu: ${pc(c.pair.r.v)}`, `plus ${esc(name(c.pair.y))}: ${pc(c.pair.r.v)}`);
         } else {
-          v = c.pDef >= 1 || c.pAtk >= 1 ? `${T('Abw.', 'Def')} ${pp(c.pDef)}<small>${T('Angr.', 'Atk')} ${pp(c.pAtk)}</small>` : (c.peakMeasured ? '±0' : T('in keinem Peak-Team gemessen', 'in no measured Peak team'));
+          v = c.pDef >= 1 || c.pAtk >= 1 ? `${T('Abw.', 'Def')} ${pp(c.pDef)}<small>${T('Angr.', 'Atk')} ${pp(c.pAtk)}</small>` : leer(c.peakMeasured ? '±0' : T('in keinem Peak-Team gemessen', 'in no measured Peak team'));
           const r = c.pDefRow || c.pAtkRow; if (r && r.spec) why = 'Specialty ' + esc(r.spec); if (c.pkJp && c.peakMeasured) why += (why ? ' · ' : '') + T('gemessen mit JP-Teams', 'measured with JP teams');
         }
         // Kosten gegen Nutzen: Preis bis 90 % + der Wert im anderen Modus

@@ -109,8 +109,8 @@ const rechne = jpTop => { const r = S.plan(klein(jpTop), konto(OWN)); return { r
 {
   const mean = a => a.reduce((x, y) => x + y, 0) / a.length, N = (D.cc.neu || {}).gl && D.cc.neu.gl.m ? D.cc.neu.gl : null, je = (x, f) => mean(['r', 'p', 'q', 'b'].map(o => x[9][o] * f(o) / (N ? N.m[o] / 100 : 1)));
   const inGl = x => je(x, o => top[o]), hierGl = x => N ? je(x, () => 1) : x[2];
-  // die neuen Bestteams: nichts fehlt, oder eine wichtige Karte (3 bis 20 %) und beliebige, die wenig bringen
-  const neueT = has => { if (!N) return 0; const f = Object.keys(N.ohne).filter(id => !has(+id)), g = f.filter(id => N.ohne[id] >= 3); return g.length > 1 || g.some(id => N.ohne[id] >= 20) ? 0 : 100 * f.reduce((a, id) => a * (1 - N.ohne[id] / 100), 1); };
+  // die neuen Bestteams: nichts fehlt, oder bis zu zwei wichtige Karten (3 bis 20 %) und beliebige, die wenig bringen
+  const neueT = has => { if (!N) return 0; const f = Object.keys(N.ohne).filter(id => !has(+id)), g = f.filter(id => N.ohne[id] >= 3); return g.length > 2 || g.some(id => N.ohne[id] >= 20) ? 0 : 100 * f.reduce((a, id) => a * (1 - N.ohne[id] / 100), 1); };
   const hier = new Set([...D.cc.gl.filter(x => x[1] !== 'L').flatMap(x => [...x[5], ...x[6], x[7]]), ...[...D.peak.def, ...D.peak.atk].filter(t => t.g === 1).flatMap(t => [...t.s, ...(t.e || []), ...(t.bench || []), t.li])]);   // Karten, die in den Global-Listen stehen
   const best = has => Math.max(0, neueT(has), ...D.cc.gl.filter(x => x[1] !== 'L' && x[5].every(id => !id || has(id))).map(hierGl), ...D.cc.jp.filter(x => x[1] !== 'L' && [...x[5], ...x[6], hier.has(x[7]) ? 0 : x[7]].every(id => !id || has(id))).map(inGl));
   const neu = new Set(S.upcoming(D, 'gl', NOW).map(c => c.id)), viel = [], heute = [], satz = [], unnuetz = [], laenge = []; let n = 0, mitJp = 0, ganz = 0;

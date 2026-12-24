@@ -4,7 +4,9 @@
    - Japan-Banner laufen nach japanischer Zeit (12:00 in Tokio = 03:00 UTC), egal in welcher Zeitzone der Spieler sitzt; vorher standen sie 9 Stunden zu spät
    - „Diese Karte bringt dir am meisten": die Bank des Teams steht dabei, nicht nur die sechs Starter
    - „Im CC-Simulator öffnen": das Team kommt so an, wie es gemessen wurde (Potentials, Memory, Coach, Wechsel) und wird gleich gespielt
-   - ein Team zu öffnen, dessen Karten man nicht hat, trägt sie nirgends als vorhanden ein, obwohl es in „Mein Account" steht */
+   - ein Team zu öffnen, dessen Karten man nicht hat, trägt sie nirgends als vorhanden ein, obwohl es in „Mein Account" steht
+   - gibt es stärkere Bestteams als die der Tierliste (D.cc.neu): Wer alle Karten hat, bekommt das neue mit 100 %, und es öffnet sich genau so, wie es auf der
+     CC-Seite unter „Beste Teams" steht (Potentials, Memory, Coach, Wechsel, Libero) */
 'use strict';
 const { chromium } = require('playwright'), http = require('http'), fs = require('fs'), path = require('path');
 const ROOT = path.resolve(process.argv[2] || path.join(__dirname, '..', '..'));
@@ -54,6 +56,14 @@ global.window = {}; eval(fs.readFileSync(path.join(ROOT, 'me', 'data.js'), 'utf8
   const nach = await f2.evaluate(() => { const m = (JSON.parse(localStorage.getItem('hfh-cc-sim-v1:profiles') || '{}') || {}).mine || {}; return { own: JSON.parse(localStorage.getItem('hfh:own')).chars, konto: ((m.own || {}).chars || []).concat(Object.keys(m.roster || {}).map(Number)), text: document.querySelector('#nrChk').closest('.row').innerText }; });
   ok(nach.own.join() === vor.own.join() && !nach.konto.includes(miss) && nach.text === vor.text, `danach gilt ${D.cards[miss][0]} weiter als fehlend, die Zahl der Karten bleibt (${nach.text.replace(/\s+/g, ' ').slice(0, 90)})`);
   ok(!err.length, 'keine JavaScript-Fehler ' + err.join(' | '));
+
+  const N = (D.cc.neu || {}).gl; if (N && N.row) {
+    const [, , , , , s, e, li, , , bank, tab] = N.row, { c, p, err } = await open({ hash: 'me/for-you', ls: { 'hfh:own': { v: 1, t: 1, chars: [...new Set([...s, ...e, li, ...bank])] } } }), f = await frame(p, /\/me\//);
+    await f.waitForSelector('#pg-for-you [data-cc=best]'); const text = await f.locator('#pg-for-you').innerText(); ok(/\b100\s?%\s+of the strongest team/.test(text.replace(/\s+/g, ' ')) && text.includes(`Since ${N.date}`), 'nur die Karten des neuen Bestteams: 100 %, und der Satz dazu steht da'); await f.click('#pg-for-you [data-cc=best]');
+    const cc = await frame(p, /\/cc\//); await cc.waitForFunction(() => { try { const S = HFH.ccApi().S; return !localStorage.getItem('hfh:scan:handoff') && S.teams[S.cur].hub; } catch (e) { return false; } }, null, { timeout: 60000 }).catch(() => {});
+    const [ist, soll] = await cc.evaluate(k => { const A = HFH.ccApi(), t = q => q && [q.id, q.skill, q.memory, q.pot && [q.pot.set4, q.pot.set2, q.pot.buff]], alles = T => JSON.stringify([[1, 2, 3, 4, 5, 6].map(i => t(T.slots[i])), t(T.libero), T.liberoFor, T.subs, T.coach && [T.coach.id, T.coach.level], T.serveSub, T.concedeFirst, T.finisher, T.finishPoint]), F = A.fixedTeam(k); A.migrateTeam(F); A.fixMems(F); return [alles(A.S.team), alles(F)]; }, tab);
+    ok(ist === soll && ist.length > 900, `es öffnet sich so, wie es auf der CC-Seite steht (${tab})` + (ist === soll ? '' : `\n   ist  ${ist}\n   soll ${soll}`)); ok(!err.length, 'keine JavaScript-Fehler ' + err.join(' | ')); await c.close();
+  }
 
   await b.close(); server.close(); console.log(bad ? `${bad} Fehler` : 'Alles ok'); process.exit(bad ? 1 : 0);
 })().catch(e => { console.error('ABBRUCH', e); process.exit(1); });
