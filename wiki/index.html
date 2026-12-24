@@ -68,7 +68,7 @@ window.HFHLade = (() => {
     exercising: EX, "exercising-bot": EX, "exercising-karten": EX, artikel: ["staerke-daten", "staerke", ...HK] };
   const VOLL = S.lang === "en" ? ["hfh-data", "events"] : ["hfh-data", "events", "tr-game"], KERN = S.lang === "en" ? ["hfh-kern"] : ["hfh-kern", "tr-kern-" + S.lang];
   for (const h in PLAN) if (h !== "wiki") PLAN[h] = [...VOLL, ...PLAN[h]];
-  const ADR = { staerke: "lib/staerke.js?v=1", diacore: "lib/diacore.js?v=2", diaev: "lib/diaev.js?v=3", "packs-data": "lib/packs-data.js?v=1", packs: "lib/packs.js?v=1", pullplan: "lib/pullplan.js?v=11", diastand: "lib/diastand.js?v=2", charplan: "lib/charplan.js?v=2", vidcom: "lib/vidcom.js?v=3", com: "../com/lib.js?v=2" };
+  const ADR = { staerke: "lib/staerke.js?v=1", diacore: "lib/diacore.js?v=3", diaev: "lib/diaev.js?v=4", "packs-data": "lib/packs-data.js?v=2", packs: "lib/packs.js?v=2", pullplan: "lib/pullplan.js?v=12", diastand: "lib/diastand.js?v=3", charplan: "lib/charplan.js?v=3", vidcom: "lib/vidcom.js?v=3", com: "../com/lib.js?v=2" };
   // Namen aus dem Hub und ältere Namen -> Name im Wiki (wiki/#players, wiki/#diamond-calculator …)
   const ALIAS = { "home": "wiki", "startseite": "wiki", "team-builder": "teambuilder", "cc-videos": "ccvideos", "peak-videos": "peakvideos", "spieler": "players", "schulen": "schools", "banner": "banners", "release-plan": "releases",
     "kommende-events": "events", "club-contest": "clubcontest", "formel": "formula", "herkunft": "sources", "auswechslung": "substitutions", "sim-accuracy": "simacc", "sim-genauigkeit": "simacc", "tier-list": "tierlist", "diamond-calculator": "diamanten", "diamanten-rechner": "diamanten",
@@ -960,7 +960,7 @@ img.gp-ava{border:0;background:none;border-radius:0;object-fit:contain;width:44p
 
   <section id="tab-diamanten" class="oldtool" role="tabpanel" hidden>
     <div class="dia-top"><p class="intro">Trag ein, wie viele Diamanten du hast und was du regelmäßig bekommst. Der Rechner zeigt dir, wann du dein Ziel erreichst – oder wie viele Diamanten du an einem bestimmten Tag hast.</p><div class="tutbar"><button class="btn" id="tutBtn" type="button"></button></div></div>
-    <div class="h-seg dia-nav" id="diaNav" role="group"><!-- Diamanten | Pull-Planer | Charakter-Planer (lib/diastand.js) --></div>
+    <div class="dia-bar"><div class="h-seg dia-nav" id="diaNav" role="group"><!-- Diamanten | Pull-Planer | Charakter-Planer (lib/diastand.js) --></div><div data-diareg><!-- Global | Japan (lib/diastand.js) --></div></div>
 
     <div class="grid" id="diaGrid" data-view="dia">
       <section class="panel full" id="standPanel">
@@ -1044,6 +1044,8 @@ img.gp-ava{border:0;background:none;border-radius:0;object-fit:contain;width:44p
   <section id="tab-gacha" class="oldtool" role="tabpanel" hidden>
     <p class="intro">Wähl den Charakter, den du willst. Der Rechner zeigt dir, wie viele Züge und Diamanten du im Schnitt, mit Pech und im schlimmsten Fall brauchst – und wann du das mit deinen Einnahmen zusammen hast.</p>
 
+    <div data-diareg><!-- Global | Japan (lib/diastand.js) --></div>
+
     <div class="grid">
       <section class="panel">
         <h2>Charakter</h2>
@@ -1071,7 +1073,7 @@ img.gp-ava{border:0;background:none;border-radius:0;object-fit:contain;width:44p
           <label class="field"><span id="gMilkLbl"></span><input id="gMilk" type="number" min="0" step="1"></label>
           <label class="field"><span id="gVouchLbl"></span><input id="gVouch" type="number" min="0" step="1"></label>
         </div>
-        <p class="note" style="margin-top:0">Jede Milch zählt als eine Kopie (20 Gutscheine = 1 Milch), die erste Kopie musst du aber ziehen. Tickets zählen je 150 Diamanten, gelten aber nur für ihr eigenes Banner.</p>
+        <p class="note" id="gMilkNote" style="margin-top:0">Jede Milch zählt als eine Kopie (20 Gutscheine = 1 Milch), die erste Kopie musst du aber ziehen. Tickets zählen je 150 Diamanten, gelten aber nur für ihr eigenes Banner.</p>
         <label class="check" id="gLostWrap"><input type="checkbox" id="gLost"> Letzte 50/50 verloren (nächstes SSR ist sicher dein Wunsch… siehe unten)</label>
         <p class="note" id="gDiaNote"></p>
       </section>

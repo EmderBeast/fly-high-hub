@@ -70,7 +70,8 @@ window.HFHStaerke = (() => {
   // ---------------------------------------------------------------- Was über die Karte bekannt ist
   const ccOf = (id, g) => { const r = X().c[g][id]; return r ? { tier: r[0], v: r[1], job: JOB[r[2]], share: r[3], add: r[4], n: r[5], of: r[6], need: r[7], steps: r[8], s: r[9], li: r[10], later: r[11] } : null; };
   const pkOf = (id, g) => { const r = X().p[g][id]; return r ? { def: r[0], atk: r[1], nDef: r[2], nAtk: r[3], need: r[4], steps: r[5], brief: r[6] } : null; };
-  const pref = () => ((lies("hfhme:prefs") || {}).reg === "jp" ? "jp" : "gl");
+  // Der Server von „Für dich“. Dieselbe Regel wie server() in me/sparen.js: Der letzte Login gilt, bis danach jemand den anderen wählt
+  const pref = () => { const p = lies("hfhme:prefs") || {}, k = lies("hfh:konto:res") || {}, wo = /^(gl|na|jp):/.exec(k.acc); return (wo && +k.t > (+p.regT || (p.reg === "jp" ? Infinity : 0)) ? wo[1] : p.reg) === "jp" ? "jp" : "gl"; };
   // Welche Region steht da? Wer noch nicht in Global ist, zeigt die Werte aus Japan, mit einem Satz dazu
   function lage(id, g) {
     const soll = g || reg || pref(), s = X().soon[id], da = (g) => !!(X().c[g][id] || X().p[g][id]), kommt = s && s[0] > new Date().toISOString().slice(0, 10);
@@ -167,7 +168,7 @@ window.HFHStaerke = (() => {
   document.addEventListener("toggle", (e) => { if (e.target.matches && e.target.matches(".wk-st .st-team")) offen = e.target.open; }, true);
   // Nur, wenn gerade eine Spielerseite offen ist: Der alte Artikel bleibt unsichtbar stehen, und neu gezeichnet wird immer die offene Seite. Sonst
   // bricht ein laufendes Video ab, weil in einem anderen Tab eine Karte dazukam
-  addEventListener("storage", (e) => { if (W && ["hfh:own", "hfh-cc-sim-v1:profiles", "hfhme:prefs"].includes(e.key) && /^#player-\d+$/.test(location.hash) && document.querySelector(".wk-st")) W.again(); });
+  addEventListener("storage", (e) => { if (W && ["hfh:own", "hfh-cc-sim-v1:profiles", "hfhme:prefs", "hfh:konto:res"].includes(e.key) && /^#player-\d+$/.test(location.hash) && document.querySelector(".wk-st")) W.again(); });
 
   return { mit: (w) => { W = w; }, box, zeilen, TXT, sprache: (l) => { fest = l; } };   // TXT und sprache nur für tools/me/staerke-test.cjs
 })();

@@ -3,7 +3,7 @@
 // list:   { gl: [[von, bis, Name, 1 = kommt alle zwei Wochen wieder]], jp: … } für den <today>-Block (chat-api/hub.js, eventLines).
 //         Zeiten wie in den Spieltabellen: Global = UTC, Japan = japanische Zeit.
 "use strict";
-const fs = require("fs"), path = require("path"), vm = require("vm");
+const fs = require("fs"), path = require("path"), vm = require("vm"), C = require("../../wiki/lib/diacore.js");
 
 module.exports = (dir) => {
   const rd = (f) => fs.readFileSync(path.join(dir, f), "utf8").replace(/\r/g, "");
@@ -30,6 +30,21 @@ module.exports = (dir) => {
   const label = ([k, a, b]) => (LABEL[k] ? LABEL[k](a, b) : T[k] || k);
   const section = (s) => `${s.name ? (s.name.en || s.name.ja) + " – " : ""}${T.sec[s.t] || s.t}: ` + s.rows.map(([l, r]) => `${label(l)}: ${loot(r)}`).join("; ") +
     `${s.total ? `; ${T.total}: ${loot(s.total)}` : ""}.${s.days ? " " + T.capDays(s.days) : ""}`;
+  // "Is the Chain Pack worth it?" (24.12.2026): Die Pakete gehen nur der Reihe nach auf, "nur die gratis nehmen" geht also nicht. Was bis zu jeder Kaufstufe bezahlt ist und was
+  // seitdem in Tickets und Diamanten zurückkam. Pakete für Echtgeld lassen sich so nicht vergleichen, dort steht nichts
+  const PAY = { 108: "Diamonds", 109: "Star Gems" }, BIG = /^Healthy (Banana|Coffee) Milk|Ascension Orb|Fragment\b|^player /, COPY = { "Healthy Banana Milk": " (+1 skill level for a UR you own)", "Healthy Coffee Milk": " (+1 skill level for an SP you own)", "Healthy Coffee Milk Voucher": " (20 make +1 skill level for an SP you own)" };
+  const worth = (s, K) => {
+    const paid = s.rows.filter(([[, p]]) => p), unit = PAY[(paid[0] || [[]])[0][1]]; if (s.t !== "chain" || paid.length < 2 || !unit || paid.some(([[, p]]) => PAY[p] !== unit)) return "";
+    const VAL = { 108: 1, 109: 1, 318: K.COST.sp, 240: K.COST.ur, 327: K.COST.ur, 9901: K.COST.mem }, steps = [], first = s.rows.findIndex(([[, p]]) => p); let sum = 0, back = 0; const big = new Map();
+    s.rows.forEach(([[, p, n], items], i) => {
+      if (i < first) return; if (p) sum += n;
+      for (const [id, k] of items) { if (VAL[id]) back += VAL[id] * k; else if (BIG.test(item(id))) big.set(item(id), (big.get(item(id)) || 0) + k); }
+      const next = s.rows[i + 1]; if (!next || next[0][1]) { steps.push([sum, back, [...big].map(([n2, k]) => `${k > 1 ? `${num(k)}× ` : ""}${n2}${COPY[n2] || ""}`)]); }
+    });
+    const even = steps.filter(([a, b]) => b >= a).pop();
+    return `Is it worth it? The packs open in order, a later free pack needs every paid one before it${first ? ` (only the first ${first > 1 ? `${first} are` : "is"} free for everyone)` : ""}. ${unit} paid so far -> what came back for them in tickets and diamonds (SP ticket ${K.COST.sp}, Memory ticket ${K.COST.mem}): ` +
+      `${steps.map(([a, b, l]) => `${num(a)} -> ${num(b)}${l.length ? ` plus ${l.join(" and ")}` : ""}`).join("; ")}. ${even ? `Up to ${num(even[0])} the packs pay for themselves${even === steps.at(-1) ? "" : ", after that they are only for those who want the extras"}.` : "In tickets alone they do not pay for themselves, they are only for those who want the extras."}`;
+  };
   // Memorys, die es nur in Japan gibt, heißen in den Events japanisch: der englische Name steht bei den Memorys, gefunden über die Karte,
   // deren SP-Event am selben Tag beginnt
   const memName = (e, evs) => {
@@ -51,7 +66,7 @@ module.exports = (dir) => {
     for (const e of evs) {
       const body = [T.kd[e.k] || "", ...(e.parts && e.parts.length > 1 ? [`${T.parts}: ${e.parts.map((p) => p.en || p.ja).join(", ")}.`] : []),
         ...(e.draw ? [T.draw(e.draw.replace("T", " ")) + "."] : []), ...(e.to ? [`What is left turns into ${loot([e.to])}.`] : []),
-        ...(e.sec || []).map(section)].filter(Boolean).join("\n");
+        ...(e.sec || []).map(section), ...(e.sec || []).map((s) => worth(s, C.of(reg)))].filter(Boolean).join("\n");
       const key = name(e, evs) + "\n" + body;
       if (!groups.has(key)) groups.set(key, { name: name(e, evs), kind: T.k[e.k] || "Event", body, when: [] });
       groups.get(key).when.push(e.s === e.e ? e.s.replace("T", " ") : `${e.s.replace("T", " ")} – ${e.e.replace("T", " ")}`);

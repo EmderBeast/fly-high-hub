@@ -18,7 +18,7 @@ const konto = (passes, mehr) => Object.assign({ hfhcap: 1, src: 'client', t: LOG
   '0407': b64(sub(1, [...z(1, 108), ...z(2, 5000)])), '0801': b64(sub(1, [...z(1, 1), ...z(2, 318), ...z(3, 12)])), '0F01': b64(sub(2, [...z(1, 90), ...z(7, 30)])),
 }, passes ? { 2001: b64(passes.flatMap(p => pass(...p))) } : {}) }, mehr);
 const DIR = fs.mkdtempSync(path.join(os.tmpdir(), 'hfh-cli-')), CLI = path.join(ROOT, 'tools/me/sparen-cli.cjs'); let nr = 0;
-const lauf = (k, args = [], node = []) => { const f = path.join(DIR, `konto${nr++}.json`); fs.writeFileSync(f, JSON.stringify(k)); const r = spawnSync(process.execPath, [...node.map(x => x.replace('KONTO', f)), CLI, f, '--json', '--lang', 'en', '--reg', 'gl', ...args], { encoding: 'utf8' });
+const lauf = (k, args = [], node = [], reg = ['--reg', 'gl']) => { const f = path.join(DIR, `konto${nr++}.json`); fs.writeFileSync(f, JSON.stringify(k)); const r = spawnSync(process.execPath, [...node.map(x => x.replace('KONTO', f)), CLI, f, '--json', '--lang', 'en', ...reg, ...args], { encoding: 'utf8' });
   if (r.status) throw new Error(String(r.stderr).slice(-600)); return JSON.parse(r.stdout); };
 const heute = S.day(new Date(JETZT).toISOString().slice(0, 19), 'gl'), geld = r => r.plan.money;
 
@@ -51,4 +51,15 @@ if (+process.versions.node.split('.')[0] >= 22) {
   const eng = lauf(konto(), [], ['--permission', '--allow-fs-read=' + ROOT, '--allow-fs-read=KONTO']);
   ok(eng.text === leer.text, 'läuft auch, wenn das Programm nur seinen Ordner und die Kontodatei lesen darf');
 }
+
+// ---------------------------------------------------------------- 6. Japan: Pity, Ultra-Tickets und gekaufte Diamanten stehen dort unter anderen Nummern, ein Zug kostet 300 und jeder Pass bringt 160 am Tag
+{ const geben = (nr, n) => sub(1, [...z(1, nr), ...z(2, n)]), ding = (inst, nr, n) => sub(1, [...z(1, inst), ...z(2, nr), ...z(3, n)]), zaehler = (g, n) => sub(2, [...z(1, g), ...z(7, n)]);
+  const jp = (passes, mehr) => { const k = konto(passes, Object.assign({ meta: { region: 'jp' } }, mehr)); Object.assign(k.msgs, { '0407': b64([...geben(108, 5000), ...geben(109, 1000)]), '0801': b64([...ding(1, 318, 12), ...ding(2, 327, 7), ...ding(3, 240, 99)]), '0F01': b64([...zaehler(90, 88), ...zaehler(95, 30), ...zaehler(26, 77), ...zaehler(42, 17)]) }); return k; };
+  const K = require(path.join(ROOT, 'scan/konto.js')), map = JSON.parse(fs.readFileSync(path.join(ROOT, 'scan/data/capmap.json'), 'utf8')), res = c => K.toScan(c, map).scan.res, a = res(jp()), b = res(Object.assign(jp(), { meta: { region: 'gl' } })), c = res(Object.assign(jp(), { meta: undefined, region: 'jp' }));
+  ok(a.diamonds === 6000 && !('starGems' in a) && a.spTickets === 12 && a.ultraTickets === 7 && a.pity === 30 && a.ultraPity === 17 && JSON.stringify(c) === JSON.stringify(a), 'Login aus Japan: gratis und gekaufte Diamanten zusammen, eigene Nummern für Ultra-Tickets und Pity', [a, c]);
+  ok(b.diamonds === 5000 && b.starGems === 1000 && b.ultraTickets === 99 && b.pity === 88 && b.ultraPity === 77, 'derselbe Login in Global: wie bisher', b);
+  const r = lauf(jp(), [], [], []), p = lauf(jp([[104011, JETZT - TAG, 200], [104021, JETZT - TAG, 200]]), [], [], []), alt = lauf(jp(), ['--perday', '700'], [], []), m = S.purse(D, { reg: 'jp', res: { diamonds: 6000, spTickets: 12, pity: 30 }, at: LOGIN });
+  ok(geld(r).srv === 'jp' && geld(r).pull === 300 && geld(r).dia === m.dia && geld(r).perDay === m.perDay && r.plan.pullsNow === S.most(m.dia, m.tix, 'jp') && r.text.includes('have not been checked on a Japanese account'), `ohne --reg zählt die Region des Logins: ein Zug kostet 300, am Tag kommen etwa ${geld(r).perDay} Diamanten dazu`, geld(r));
+  ok(Math.abs(geld(p).perDay - geld(r).perDay - 320) <= 1, 'beide Monatspässe bringen in Japan zusammen 320 am Tag', [geld(p).perDay, geld(r).perDay]);
+  ok(geld(alt).pull === 150 && geld(alt).perDay === 700, 'alte Clients mit --perday rechnen wie bisher', geld(alt)); }
 console.log(bad ? `\n${bad} Fehler` : '\nAlles ok'); process.exit(bad ? 1 : 0);

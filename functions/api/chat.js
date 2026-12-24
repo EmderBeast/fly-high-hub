@@ -14,7 +14,7 @@
 import { SYSTEM } from "../../chat-api/prompt.js";
 import DATA from "../../chat-api/daten.js";
 import { searchWiki, bannerOverview, prepare } from "../../chat-api/hub.js";
-import { diamonds, gacha } from "../../chat-api/calc.js";
+import { diamonds, gacha, PASS } from "../../chat-api/calc.js";
 import { readText } from "../../chat-api/body.js";
 import { take, spend, anon } from "../../chat-api/limit.js";
 import { claude } from "../../chat-api/claude.js";
@@ -59,8 +59,8 @@ const TOOLS = [
         today_done: { type: "boolean", description: "Today's rewards already collected (default true)." },
         extra_daily: { type: "number", description: "Extra diamonds per day on top (e.g. the user's own estimate)." },
         use_defaults: { type: "boolean", description: "false = only the given sources." },
-        monthly_pass: { type: "number", description: "Paid Monthly Pass: diamonds per day (0 or missing = no pass)." },
-        premium_pass: { type: "number", description: "Paid Premium Monthly Pass: diamonds per day (0 or missing = no pass)." },
+        monthly_pass: { type: "number", description: `Paid Monthly Pass: diamonds per day (${PASS.month}; 0 or missing = no pass).` },
+        premium_pass: { type: "number", description: `Paid Premium Monthly Pass: diamonds per day (${PASS.premium}; 0 or missing = no pass).` },
         dailies: { type: "string", enum: ["all", "none"], description: "none = does not do the dailies (Daily Mission, Training Program, Peak Daily Challenge, Daily Comfort Pack, Quiz)." },
         ranks: { type: "string", enum: ["good", "none"], description: "Rank rewards (Peak, Triple Clash, Match Streaks, Specialty Trial): good = example values, none = gets none. For other values pass them in sources." },
         extras: { type: "string", enum: ["all", "none"], description: "none = no club and no events (Club Bonus, Instagram, Character Event, Casual Games, Triple Clash, Garden Order Goals, all event rewards). If only one is missing use off." },
@@ -82,6 +82,7 @@ const TOOLS = [
         copies: { type: "number", description: "Copies wanted (default 1)." },
         pity: { type: "number", description: "Pulls already done on this banner type without a hit." },
         tickets: { type: "number", description: "Recruit tickets for this banner type." },
+        pulls: { type: "number", description: "A fixed number of pulls (\"chance in 100 pulls\"): returns the chance and what they cost. Never turn pulls into diamonds yourself." },
         diamonds: { type: "number", description: "Diamonds the user has or will have: returns the chance." },
         lost_5050: { type: "boolean", description: "SSR wish banner: the last 50/50 was lost." },
         region: { type: "string", enum: ["gl", "jp"], description: "The user's server, default gl. jp = Japan server with its own prices and odds." },

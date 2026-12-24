@@ -83,5 +83,18 @@ const wissen = JSON.parse(read("discord/wissen.json"));
   assert.match(of(8), /- Global: starts on the bench and comes in after rally 1 against all four \(for Karte 1 \(SR\)\); goes out again after rally 2 against all four \(in comes Karte 9 \(UR\)\)\./); assert.match(of(8), /- Japan: [^\n]*\(for Karte 3 \(SP\)\), then stays until the end\./);
   assert.match(of(9), /- Japan: not in the best teams\./); assert.match(of(7), /libero for the whole match against all four/); assert.match(all.text, /go out after rally 1 to 4 of about 11\./);
   assert.match(all.text, /Global, best teams[^\n]*\n- Goes out: Karte 1 \(SR\) after 1, Karte 8 \(SP\) after 2\.\n- Comes in: Karte 8 \(SP\) after 1, Karte 9 \(UR\) after 2\.\n- Whole match: Karte 2/); assert.match(all.text, /- Goes out: Karte 3 \(SP\) after 1 to 4\./);
+  // Der Libero in Peak ist der, den die Seite zeigt (T.libero), nicht der aus den Meta-Daten: Wo er kaum zählt, steht dort der N-Libero
+  const other = Object.fromEntries(Object.entries(peakTeams).map(([k, T]) => [k, { ...T, libero: 10 }])), ten = wechselplan({ ccTeam: (reg, vs) => T.gl[vs], peakTeams: other, cards, rallies: "11" }).find((c) => c.id === 10);
+  assert.match(ten.text, /strongest teams:\n- Global: is the libero for the whole match in team #1 and #2\./);
+  // Und an den echten Teams: die fünf besten Angriffe, gereiht wie auf der Seite
+  const { M } = require("../peak/seite.cjs")([], { li: true }), cell = new Map(M.res.map((r) => [r[0] + ":" + r[1], r[2]])), chunks = JSON.parse(read("discord/wissen.json")).hub.chunks, name = (id) => M.atk.concat(M.def).find((t) => +t.li === id).liName;
+  for (const reg of ["gl", "jp"]) {
+    const ok = (t) => !t.hist && (reg === "jp" || t.global), defs = M.def.map((t, j) => j).filter((j) => ok(M.def[j])), seen = new Set(), win = (i) => defs.reduce((x, j) => x + (cell.get(i + ":" + j) || 0), 0);
+    const best = M.atk.map((t, i) => i).filter((i) => ok(M.atk[i])).sort((a, b) => win(b) - win(a)).filter((i) => { const t = M.atk[i], k = Object.values(t.end).sort() + "|" + (t.liOrig || t.li) + "|" + (t.subs || 0); return !seen.has(k) && seen.add(k); }).slice(0, 5);
+    best.forEach((i, k) => {
+      const li = +M.atk[i].li, plan = chunks.find((c) => c.kind === "subplan" && c.id === li), line = plan && plan.text.split("Peak attack")[1].split("\n").find((l) => l.startsWith(reg === "gl" ? "- Global:" : "- Japan:"));
+      assert.ok(line && /is the libero/.test(line) && (line.includes(`#${k + 1}`) || /in all 5/.test(line)), `${reg} #${k + 1}: Libero ${name(li)} wie auf der Seite`);
+    });
+  }
 }
 console.log("ok: Übersichten (Auto oder von Hand, Team bauen, Meta, Wechselplan) mit erfundenen Teams, Verteidigungen ohne Wechsel, Wörterbuch");

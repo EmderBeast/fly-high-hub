@@ -38,9 +38,10 @@
   // REW = Belohnungen eines Banners: [Zug, was, wie viele]. t = Tickets dieses Banners, mem = Memory-Tickets, copy = die Karte gratis,
   // ssr = SSR-Auswahlpaket, cv = Kaffeemilch-Gutscheine, vb = Bananenmilch-Gutscheine, mb / pb = Boost-Auswahlpakete,
   // nur in Japan: ct = begrenzte Cheer-Tickets, ml = Auswahlbox für eine legendäre Memory
+  // PASS = Diamanten am Tag aus den beiden Monatspässen: Monthly Pass (Kaufgruppe 104011) und Premium (104021), EveryDayItemReward in mallrecharge
   const RULES = {
     gl: {
-      ITEM: { 108: "dia", 318: "sp", 240: "ur", 9901: "mem" }, COST: { sp: 150, ur: 150, mem: 100 }, CURVE: { sp: feat(90, 0.0032), ur: feat(90, 0.0032), mem: MEM },
+      ITEM: { 108: "dia", 318: "sp", 240: "ur", 9901: "mem" }, COST: { sp: 150, ur: 150, mem: 100 }, PASS: { 104011: 90, 104021: 100 }, CURVE: { sp: feat(90, 0.0032), ur: feat(90, 0.0032), mem: MEM },
       REW: {
         sp: [[10, "t", 2], [20, "mem", 5], [50, "t", 5], [80, "mem", 10], [120, "ssr", 1], [160, "cv", 5], [200, "copy", 1], [240, "cv", 2], [280, "cv", 3], [320, "cv", 5], [360, "cv", 5], [420, "mem", 20], [480, "mb", 1], [600, "pb", 1]],
         ur: [[10, "t", 2], [20, "mem", 5], [50, "t", 5], [80, "mem", 5], [120, "ssr", 1], [160, "vb", 5], [200, "copy", 1], [210, "t", 2], [220, "mem", 5], [250, "t", 5], [280, "mem", 5], [320, "ssr", 1], [360, "vb", 5], [400, "copy", 1]],
@@ -49,7 +50,7 @@
     },
     // Diamanten sind in Japan zwei Währungen (108 geschenkt, 109 gekauft), das Spiel zeigt die Summe. In Global ist 109 etwas anderes: Star Gems
     jp: {
-      ITEM: { 108: "dia", 109: "dia", 318: "sp", 327: "ur", 9901: "mem" }, COST: { sp: 300, ur: 300, mem: 200 }, CURVE: { sp: feat(80, 0.0022), ur: feat(80, 0.0022), mem: MEM },
+      ITEM: { 108: "dia", 109: "dia", 318: "sp", 327: "ur", 9901: "mem" }, COST: { sp: 300, ur: 300, mem: 200 }, PASS: { 104011: 160, 104021: 160 }, CURVE: { sp: feat(80, 0.0022), ur: feat(80, 0.0022), mem: MEM },
       REW: {
         sp: [[10, "t", 2], [20, "ct", 5], [50, "t", 5], [80, "mem", 10], [120, "ssr", 1], [160, "cv", 5], [200, "copy", 1], [240, "cv", 2], [280, "cv", 3], [320, "cv", 5], [360, "cv", 5], [420, "ml", 1], [480, "ct", 40], [600, "ct", 60]],
         // Das Dauer-Auswahlbanner (seit 20.11.2026) gibt dieselben sieben Belohnungen alle 200 Züge wieder, ohne Ende (IsCirculate in lotterytimerewardconfig). Hier fünf Runden
@@ -118,7 +119,7 @@
 
   // ---------------------------------------------------------------- Der Kern für einen Server
   function kern(server) {
-    const { ITEM, COST, CURVE, REW, SOURCES } = RULES[server];
+    const { ITEM, COST, PASS, CURVE, REW, SOURCES } = RULES[server];
     // Einnahmen nach eingeschalteten Gruppen, dazu ein eigener Betrag am Tag
     function sources(opt) {
       const o = opt || {}, out = SOURCES.filter((s) => o[s.g] !== false).map((s) => Object.assign({}, s));
@@ -359,7 +360,7 @@
       return moved;
     }
 
-    return { server, of, dn, iso: isoOf, gameDay: (ms, reg) => gameDay(ms, reg || server), lastDay, dow, CUR, COST, CURVE, REW, PULL_MAX, ITEM, SOURCES, GROUPS, SELECT: new Set(Object.keys(SEL).map(Number)), sources, times, perDay, credits, rankRow, srcKey, evKey, plan, covers, walk, stock,
+    return { server, of, dn, iso: isoOf, gameDay: (ms, reg) => gameDay(ms, reg || server), lastDay, dow, CUR, COST, PASS, CURVE, REW, PULL_MAX, ITEM, SOURCES, GROUPS, SELECT: new Set(Object.keys(SEL).map(Number)), sources, times, perDay, credits, rankRow, srcKey, evKey, plan, covers, walk, stock,
       chance, pityDist, odds, need, copies, pull, pullPlan, lag, banners, movePlan };
   }
   const CORE = {};

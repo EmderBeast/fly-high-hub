@@ -50,7 +50,7 @@ assert.ok(entries(all).some((c) => /^- Peak Global/m.test(c.text)) && !said.leng
 const l = build({ keyOf: other("peak", "gl", "a") });
 assert.ok(said.length === 1 && /\(Peak Global attack team\)/.test(said[0]), `Meldung des Baus: ${said}`);
 assert.ok(!entries(l).some((c) => /best attack team/.test((c.text.match(/^- Peak Global.*$/m) || [""])[0])), "Zahlen des alten Angriffsteams stehen noch da");
-assert.ok(!entries(l).some((c) => /none of the four strongest Peak teams/.test(c.text)) && !/do not need it/.test(over(l)) && /may be missing here: Peak Global attack team\./.test(over(l)), "Ohne Messung darf niemand behaupten, die Karte stehe in keinem Peak-Team");
+assert.ok(!entries(l).some((c) => /none of the four strongest teams/.test(c.text)) && !/do not need it/.test(over(l)) && /may be missing here: Peak Global attack team\./.test(over(l)), "Ohne Messung darf niemand behaupten, die Karte stehe in keinem Peak-Team");
 const low = (x) => entries(x).flatMap((c) => (c.text.match(/^- CC Global.*$/m) || [""])[0].match(/against Power: [^;]*SSR or lower/g) || []).length;
 said.length = 0; assert.ok(low(all) > 0 && low(build({ keyOf: other("cc", "gl", "power") })) === 0 && /CC Global against Power/.test(said.join()), "CC: Der günstige Ersatz des alten Teams steht noch da");
 assert.match(over(build({ keyOf: () => "neu" })), /^- Peak Japan, .*: the best teams are new, not measured yet\.$/m);

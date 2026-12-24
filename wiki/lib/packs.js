@@ -73,7 +73,7 @@
       g: { pass: "Pässe (laufen weiter)", wsp: "Jede Woche: SP-Tickets", wur: "Jede Woche: UR-Tickets", wmem: "Jede Woche: Memory-Tickets", two: "Alle 14 Tage neu im Shop", banner: "Zu jedem SP-Banner", urw: "Zu jeder UR-Woche (Rerun)", event: "Feiertage", day: "Jeden Tag", once: "Kaffeemilch", gems: "Sternjuwelen direkt aufladen" },
       per: { wsp: "je Woche", wur: "je Woche", wmem: "je Woche", two: "je 14 Tage", banner: "je gewähltem SP-Banner", urw: "je gewähltem UR-Banner", day: "am Tag", once: "einmal", event: "einmal", gems: "einmal" },
       pn: { pass: "läuft immer weiter", season: "alle 28 Tage neu" }, pack: "Pack", inh: "Inhalt", price: "Preis", val: "Wert", buy: "Kaufe ich", unknown: "kein belegter Preis", enter: "Preis eintragen", own: "dein Preis",
-      r: ["top", "gut", "ok", "schwach"], it: { sp: "SP-Tickets", ur: "UR-Tickets", ch: "Tickets SP oder UR", mem: "Memory-Tickets", dia: "Diamanten", gem: "Sternjuwelen", daily: "Diamanten am Tag", milk: "Kaffeemilch" },
+      r: ["top", "gut", "ok", "schwach"], it: { sp: "SP-Tickets", ur: "UR-Tickets", ch: "Tickets SP oder UR", mem: "Memory-Tickets", dia: "Diamanten", gem: "Sternjuwelen", daily: "Diamanten am Tag", milk: "Kaffeemilch", ssrm: "SSR-Memory nach Wahl" },
       m30: "In 30 Tagen", till: (d) => `Bis ${d}`, gets: "Dafür bekommst du", missing: (n, s) => `+ ${n} Käufe ohne belegten Preis (US-Stufen ${s}), nicht in der Summe`, nothing: "Noch nichts ausgewählt.",
       noban: "Packs „je Banner“ zählen erst, wenn du unten bei „Will ich“ ein Banner gewählt hast.", dbl: "Monatspass steht schon als Einnahme im Diamanten-Rechner: seine Tages-Diamanten werden hier nicht noch einmal gezählt.",
       note: (d, pd) => `Inhalte aus den Spieldateien (Stand ${d}). ≈ = Inhalt steht nicht in den Spieldateien (kommt vom Server), Angabe nach valkren.app. Preise: In-App-Käufe von HAIKYU!! FLY HIGH im Apple App Store des Landes, abgelesen am ${pd}, nicht nach Kurs umgerechnet; Google Play kann abweichen. Der Store zeigt je Land nur 10 Käufe: fehlt eine Preisstufe, kannst du deinen Preis selbst eintragen. Wert = Diamanten-Gegenwert je Geld im Vergleich zum direkten Aufladen (980 Sternjuwelen = ×1): Ticket 150, Memory-Ticket 100, Sternjuwel 1 Diamant. Kaffeemilch ist nicht bewertet.`,
@@ -83,7 +83,7 @@
       g: { pass: "Passes (renewing)", wsp: "Weekly: SP tickets", wur: "Weekly: UR tickets", wmem: "Weekly: memory tickets", two: "New in the shop every 14 days", banner: "With every SP banner", urw: "With every UR week (rerun)", event: "Holidays", day: "Daily", once: "Coffee milk", gems: "Top up Star Gems" },
       per: { wsp: "per week", wur: "per week", wmem: "per week", two: "per 14 days", banner: "per picked SP banner", urw: "per picked UR banner", day: "per day", once: "once", event: "once", gems: "once" },
       pn: { pass: "keeps renewing", season: "new every 28 days" }, pack: "Pack", inh: "Contents", price: "Price", val: "Value", buy: "I buy", unknown: "no confirmed price", enter: "enter price", own: "your price",
-      r: ["great", "good", "ok", "weak"], it: { sp: "SP tickets", ur: "UR tickets", ch: "tickets SP or UR", mem: "memory tickets", dia: "diamonds", gem: "Star Gems", daily: "diamonds a day", milk: "coffee milk" },
+      r: ["great", "good", "ok", "weak"], it: { sp: "SP tickets", ur: "UR tickets", ch: "tickets SP or UR", mem: "memory tickets", dia: "diamonds", gem: "Star Gems", daily: "diamonds a day", milk: "coffee milk", ssrm: "SSR memory of your choice" },
       m30: "In 30 days", till: (d) => `Until ${d}`, gets: "You get", missing: (n, s) => `+ ${n} purchases without a confirmed price (US tiers ${s}), not in the total`, nothing: "Nothing picked yet.",
       noban: "“Per banner” packs only count once you pick a banner under “Want” below.", dbl: "The monthly pass is already an income in the diamond calculator: its daily diamonds are not counted twice.",
       note: (d, pd) => `Contents from the game files (as of ${d}). ≈ = contents are not in the game files (sent by the server), taken from valkren.app. Prices: HAIKYU!! FLY HIGH in-app purchases in that country's Apple App Store, read on ${pd}, not converted by exchange rate; Google Play may differ. The store only lists 10 purchases per country: if a price tier is missing you can enter yours. Value = diamond equivalent per money compared with topping up directly (980 Star Gems = ×1): ticket 150, memory ticket 100, Star Gem 1 diamond. Coffee milk is not rated.`,
@@ -93,7 +93,7 @@
       g: { pass: "Pases (se renuevan)", wsp: "Cada semana: tickets SP", wur: "Cada semana: tickets UR", wmem: "Cada semana: tickets de memoria", two: "Nuevo en la tienda cada 14 días", banner: "Con cada banner SP", urw: "Con cada semana UR (rerun)", event: "Fiestas", day: "Cada día", once: "Leche con café", gems: "Recargar gemas estelares" },
       per: { wsp: "por semana", wur: "por semana", wmem: "por semana", two: "cada 14 días", banner: "por banner SP elegido", urw: "por banner UR elegido", day: "al día", once: "una vez", event: "una vez", gems: "una vez" },
       pn: { pass: "se renueva", season: "nuevo cada 28 días" }, pack: "Pack", inh: "Contenido", price: "Precio", val: "Valor", buy: "Compro", unknown: "sin precio confirmado", enter: "poner precio", own: "tu precio",
-      r: ["excelente", "bueno", "ok", "flojo"], it: { sp: "tickets SP", ur: "tickets UR", ch: "tickets SP o UR", mem: "tickets de memoria", dia: "diamantes", gem: "gemas estelares", daily: "diamantes al día", milk: "leche con café" },
+      r: ["excelente", "bueno", "ok", "flojo"], it: { sp: "tickets SP", ur: "tickets UR", ch: "tickets SP o UR", mem: "tickets de memoria", dia: "diamantes", gem: "gemas estelares", daily: "diamantes al día", milk: "leche con café", ssrm: "recuerdo SSR a elegir" },
       m30: "En 30 días", till: (d) => `Hasta ${d}`, gets: "Recibes", missing: (n, s) => `+ ${n} compras sin precio confirmado (niveles US ${s}), fuera del total`, nothing: "Aún nada elegido.",
       noban: "Los packs „por banner“ solo cuentan si eliges un banner en „Lo quiero“ abajo.", dbl: "El pase mensual ya está como ingreso en la calculadora: sus diamantes diarios no se cuentan dos veces.",
       note: (d, pd) => `Contenido de los archivos del juego (${d}). ≈ = no está en los archivos (lo envía el servidor), según valkren.app. Precios: compras de HAIKYU!! FLY HIGH en el App Store de Apple del país, leídos el ${pd}, sin convertir por cambio; Google Play puede variar. La tienda solo muestra 10 compras por país: si falta un nivel, puedes poner tu precio. Valor = equivalente en diamantes por dinero frente a recargar (980 gemas = ×1): ticket 150, ticket de memoria 100, gema 1 diamante. La leche con café no se valora.`,
@@ -103,7 +103,7 @@
       g: { pass: "Passes (renouvelés)", wsp: "Chaque semaine : tickets SP", wur: "Chaque semaine : tickets UR", wmem: "Chaque semaine : tickets mémoire", two: "Nouveau en boutique tous les 14 jours", banner: "Avec chaque bannière SP", urw: "Avec chaque semaine UR (rerun)", event: "Fêtes", day: "Chaque jour", once: "Lait au café", gems: "Recharger des gemmes d'étoile" },
       per: { wsp: "par semaine", wur: "par semaine", wmem: "par semaine", two: "par 14 jours", banner: "par bannière SP choisie", urw: "par bannière UR choisie", day: "par jour", once: "une fois", event: "une fois", gems: "une fois" },
       pn: { pass: "se renouvelle", season: "nouveau tous les 28 jours" }, pack: "Pack", inh: "Contenu", price: "Prix", val: "Valeur", buy: "J'achète", unknown: "prix non confirmé", enter: "saisir le prix", own: "ton prix",
-      r: ["excellent", "bon", "ok", "faible"], it: { sp: "tickets SP", ur: "tickets UR", ch: "tickets SP ou UR", mem: "tickets mémoire", dia: "diamants", gem: "gemmes d'étoile", daily: "diamants par jour", milk: "lait au café" },
+      r: ["excellent", "bon", "ok", "faible"], it: { sp: "tickets SP", ur: "tickets UR", ch: "tickets SP ou UR", mem: "tickets mémoire", dia: "diamants", gem: "gemmes d'étoile", daily: "diamants par jour", milk: "lait au café", ssrm: "souvenir SSR au choix" },
       m30: "En 30 jours", till: (d) => `Jusqu'au ${d}`, gets: "Tu reçois", missing: (n, s) => `+ ${n} achats sans prix confirmé (paliers US ${s}), hors total`, nothing: "Rien de choisi.",
       noban: "Les packs « par bannière » ne comptent que si tu choisis une bannière sous « Je veux ».", dbl: "Le passe mensuel est déjà un revenu dans le calculateur : ses diamants quotidiens ne sont pas comptés deux fois.",
       note: (d, pd) => `Contenu des fichiers du jeu (${d}). ≈ = absent des fichiers (envoyé par le serveur), selon valkren.app. Prix : achats de HAIKYU!! FLY HIGH dans l'App Store Apple du pays, relevés le ${pd}, sans conversion ; Google Play peut différer. La boutique n'affiche que 10 achats par pays : s'il manque un palier, saisis ton prix. Valeur = équivalent diamants par argent comparé à la recharge directe (980 gemmes = ×1) : ticket 150, ticket mémoire 100, gemme 1 diamant. Le lait au café n'est pas noté.`,
@@ -113,7 +113,7 @@
       g: { pass: "Passes (renovam)", wsp: "Toda semana: tickets SP", wur: "Toda semana: tickets UR", wmem: "Toda semana: tickets de memória", two: "Novo na loja a cada 14 dias", banner: "Com cada banner SP", urw: "Com cada semana UR (rerun)", event: "Festas", day: "Todo dia", once: "Leite com café", gems: "Recarregar gemas estelares" },
       per: { wsp: "por semana", wur: "por semana", wmem: "por semana", two: "a cada 14 dias", banner: "por banner SP escolhido", urw: "por banner UR escolhido", day: "por dia", once: "uma vez", event: "uma vez", gems: "uma vez" },
       pn: { pass: "renova sempre", season: "novo a cada 28 dias" }, pack: "Pacote", inh: "Conteúdo", price: "Preço", val: "Valor", buy: "Compro", unknown: "sem preço confirmado", enter: "inserir preço", own: "seu preço",
-      r: ["ótimo", "bom", "ok", "fraco"], it: { sp: "tickets SP", ur: "tickets UR", ch: "tickets SP ou UR", mem: "tickets de memória", dia: "diamantes", gem: "gemas estelares", daily: "diamantes por dia", milk: "leite com café" },
+      r: ["ótimo", "bom", "ok", "fraco"], it: { sp: "tickets SP", ur: "tickets UR", ch: "tickets SP ou UR", mem: "tickets de memória", dia: "diamantes", gem: "gemas estelares", daily: "diamantes por dia", milk: "leite com café", ssrm: "memória SSR à escolha" },
       m30: "Em 30 dias", till: (d) => `Até ${d}`, gets: "Você recebe", missing: (n, s) => `+ ${n} compras sem preço confirmado (níveis US ${s}), fora do total`, nothing: "Nada escolhido ainda.",
       noban: "Pacotes „por banner“ só contam se você escolher um banner em „Quero“ abaixo.", dbl: "O passe mensal já está como renda na calculadora: os diamantes diários não contam duas vezes.",
       note: (d, pd) => `Conteúdo dos arquivos do jogo (${d}). ≈ = não está nos arquivos (vem do servidor), segundo valkren.app. Preços: compras de HAIKYU!! FLY HIGH na App Store da Apple do país, lidos em ${pd}, sem conversão por câmbio; o Google Play pode diferir. A loja só mostra 10 compras por país: se faltar um nível, insira o seu preço. Valor = equivalente em diamantes por dinheiro comparado à recarga direta (980 gemas = ×1): ticket 150, ticket de memória 100, gema 1 diamante. Leite com café não é avaliado.`,
@@ -151,9 +151,12 @@
   }
 
   const ICON = { sp: "img/ev/it/icon_item_318.webp", ur: "img/ev/it/icon_item_23.webp", mem: "img/ev/it/icon_wupin_zhuiyizhaomuquan.webp" };
-  const EMO = { ch: "🎟️", dia: "💎", daily: "💎", gem: "⭐", milk: "🥛" };
+  const EMO = { ch: "🎟️", dia: "💎", daily: "💎", gem: "⭐", milk: "🥛", ssrm: "🖼️" };
   const chip = (k, v) => `<span class="pk-chip" title="${esc(x().it[k])}">${ICON[k] ? `<img src="${ICON[k]}" alt="${esc(x().it[k])}" loading="lazy">` : EMO[k]} ${num(v)}${k === "daily" ? "/" + x().per.day : ""}</span>`;
-  const contents = (p) => ["sp", "ur", "ch", "mem", "daily", "dia", "gem", "milk"].filter((k) => p[k]).map((k) => chip(k, p[k])).join("");
+  const KINDS = ["sp", "ur", "ch", "mem", "ssrm", "daily", "dia", "gem", "milk"];
+  const contents = (p) => KINDS.filter((k) => p[k]).map((k) => chip(k, p[k])).join("");
+  // Was die Zeichen heißen: am Handy gibt es keinen Hinweis beim Drüberfahren
+  const legend = () => `<div class="hint pk-chips pk-leg">${KINDS.filter((k) => k !== "daily" && DATA.packs.some((p) => p[k])).map((k) => `<span class="pk-chip">${ICON[k] ? `<img src="${ICON[k]}" alt="" loading="lazy">` : EMO[k]} ${esc(x().it[k])}</span>`).join("")}</div>`;
   function rating(p) {
     const f = factor(p); if (f === null) return "–";
     const i = f >= 3 ? 0 : f >= 2 ? 1 : f >= 1.3 ? 2 : 3;
@@ -186,6 +189,8 @@
   }
   function render(list, want) {
     const box = document.getElementById("pkPanel"); if (!box) return;
+    // Preise und Inhalte gibt es hier nur für Global: Ist im Diamanten-Rechner Japan gewählt, fehlt der Kasten
+    const jp = !!root.HFHDia && root.HFHDia.server() === "jp"; (box.closest("details") || box).hidden = jp; if (jp) return;
     render.last = [list, want];
     const t = x(), today = todayIso(), groups = [...new Set(DATA.packs.map((p) => p.g))];
     const countries = Object.keys(DATA.prices).map((c) => [c, ccName(c)]).sort((a, b) => a[1].localeCompare(b[1], lang()));
@@ -201,7 +206,7 @@
     box.innerHTML = `<h2>${t.h}</h2><p class="hint" style="margin-top:0">${t.intro}</p>
       <div class="cp-grid"><label class="field"><span>${t.cc}</span><select data-pkcc>${countries.map(([c, n]) => `<option value="${c}"${c === S.cc ? " selected" : ""}>${esc(n)} (${DATA.prices[c][0]})</option>`).join("")}</select></label>
       <label class="field"><span>${t.choice}</span><select data-pkch><option value="sp"${S.ch === "sp" ? " selected" : ""}>SP</option><option value="ur"${S.ch === "ur" ? " selected" : ""}>UR</option></select></label></div>
-      ${summary(list, want)}${body}<p><button class="btn" type="button" data-pknone>${t.none}</button></p><p class="note">${t.note(fmtDay(DATA.stand), fmtDay(DATA.pricesAt))}</p>`;
+      ${summary(list, want)}${legend()}${body}<p><button class="btn" type="button" data-pknone>${t.none}</button></p><p class="note">${t.note(fmtDay(DATA.stand), fmtDay(DATA.pricesAt))}</p>`;
   }
   function changed() {
     save();
@@ -232,7 +237,7 @@
   const st = document.createElement("style");
   st.textContent = "#pkPanel .pk-g{margin:8px 0;border:1px solid rgba(255,255,255,.12);border-radius:10px;padding:8px 10px}#pkPanel .pk-g summary{cursor:pointer;font-weight:700}" +
     "#pkPanel .pk-tbl td{vertical-align:middle}#pkPanel .pk-tbl input[type=checkbox]{width:20px;height:20px}#pkPanel .pk-tbl select{min-width:64px}#pkPanel tr.pk-on{background:rgba(70,224,220,.09)}" +
-    "#pkPanel .pk-chips{display:flex;flex-wrap:wrap;gap:4px 10px}#pkPanel .pk-chip,#ppPanel .pk-chip{display:inline-flex;align-items:center;gap:3px;white-space:nowrap}#pkPanel .pk-chip img,#ppPanel .pk-chip img{width:18px;height:18px;object-fit:contain}" +
+    "#pkPanel .pk-chips{display:flex;flex-wrap:wrap;gap:4px 10px}#pkPanel .pk-leg{margin:10px 0}#pkPanel .pk-chip,#ppPanel .pk-chip{display:inline-flex;align-items:center;gap:3px;white-space:nowrap}#pkPanel .pk-chip img,#ppPanel .pk-chip img{width:18px;height:18px;object-fit:contain}" +
     "#pkPanel .pk-val{white-space:nowrap;font-weight:700}#pkPanel .pk-v0{color:#5fe3a1}#pkPanel .pk-v1{color:#46c8ff}#pkPanel .pk-v2{color:#f5a524}#pkPanel .pk-v3{color:#ff6b6b}#pkPanel .pk-own{width:110px}" +
     "#pkPanel .pk-sums{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:8px;margin:10px 0}#pkPanel .pk-sum{display:flex;flex-wrap:wrap;gap:6px 18px;padding:10px 12px;border-radius:10px;border:1px solid #46e0dc;background:rgba(70,224,220,.07)}" +
     "#pkPanel .pk-sum .hint{display:block}#pkPanel .pk-total{font-size:1.4em}#pkPanel .pk-miss{flex-basis:100%;margin:0;color:#f5a524;font-size:.85em}" +

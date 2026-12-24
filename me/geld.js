@@ -4,11 +4,11 @@
    - Solange nirgends etwas eingetragen ist und dem letzten Login keine Diamanten fehlen, genügt er. Die Einnahmen eines aktiven Spielers stehen in
      me/data.js (D.inc). Das sind die Zahlen, die der Rechner ohne eigene Angaben zeigt, und es braucht keine weiteren Dateien.
    - Sonst kommt alles aus dem gespeicherten Stand des Rechners (wiki/lib/diastate.js) mit seinen Zeilen, Events und Prognosen. Den Rechenkern und die Events
-     holt lade() erst dann.
+     holt lade() erst dann. Die Zeilen gibt es je Server: Wählt jemand hier Japan, zählen seine Einnahmen für Japan, auch wenn der Rechner auf Global steht.
    Gespeichert wird nur, was jemand tippt (wiki/lib/stand.js). Prüfung: tools/me/geld-test.cjs */
 window.HFHGeld = (() => {
   'use strict';
-  const RK = 'hfh-tools-diamanten-v1', PK = 'hfh-pullplan-v1', KK = 'hfh:konto:res', FILES = ['diacore.js?v=2', 'stand.js', 'diastate.js', 'events.js', 'evpred.js'];
+  const RK = 'hfh-tools-diamanten-v1', PK = 'hfh-pullplan-v1', KK = 'hfh:konto:res', FILES = ['diacore.js?v=3', 'stand.js', 'diastate.js', 'events.js', 'evpred.js'];
   const lies = k => { try { const o = JSON.parse(localStorage.getItem(k)); return o && typeof o === 'object' && !Array.isArray(o) ? o : null; } catch (e) { return null; } };
   const zahl = v => typeof v === 'number' && v === v, tagVon = t => { const d = new Date(+t); return Date.UTC(d.getFullYear(), d.getMonth(), d.getDate(), 12); };   // Mittag des Tages hier: für den Rechner zählt der Tag auf der Uhr des Spielers
   const iso = t => new Date(tagVon(t)).toISOString().slice(0, 10);
@@ -20,7 +20,7 @@ window.HFHGeld = (() => {
   // Stand des Rechners, auf heute gerechnet. Er gehört zu einem Konto: Bis heute zählen die Events der Fassung, die im Rechner steht (S.ev.reg), erst ab heute
   // die auf dieser Seite gewählte
   function stand() {
-    const Q = window.HFHDiaState, st = window.HFHStand(Q.KEY, Q.SETS), S = st.open(Q.defaults()), inp = reg => Q.input(S, (window.HFH_EVENTS[reg] || []).concat(window.HFH_EVPRED[reg] || []));
+    const Q = window.HFHDiaState, st = window.HFHStand(Q.KEY, Q.SETS), S = st.open(Q.defaults()), inp = reg => Q.input(S, (window.HFH_EVENTS[reg] || []).concat(window.HFH_EVPRED[reg] || []), undefined, reg);
     st.auto(S, () => { Q.heal(S); Q.heute(S, () => inp(S.ev.reg)); });
     return { Q, st, S, inp };
   }
