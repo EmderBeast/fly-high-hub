@@ -1,6 +1,7 @@
 // Alle Prüfungen des Hubs mit einem Befehl, mehrere gleichzeitig (23.12.2026).
 //   node tools/smoke/alle.cjs                 alles, zum Schluss der Seitentest (smoke.cjs)
-//   node tools/smoke/alle.cjs --ohne-seiten   alles außer smoke.cjs (so läuft es in .github/workflows/smoke.yml, dort folgt smoke.cjs als eigener Schritt)
+//   node tools/smoke/alle.cjs --ohne-seiten   alles außer smoke.cjs (so läuft es in .github/workflows/smoke.yml, dort hat smoke.cjs einen eigenen Rechner)
+//   node tools/smoke/alle.cjs --teil 1/2      jede zweite Prüfung: die Action teilt sie auf zwei Rechner auf (24.12.2026, vorher bis zu 15 Minuten)
 //   node tools/smoke/alle.cjs --schnell       nur Prüfungen ohne Browser, die zu den geänderten Dateien passen (so ruft es der Test-Hook vor jedem Commit)
 //   node tools/smoke/alle.cjs reso wissen     nur Prüfungen mit diesen Wörtern im Pfad
 //   node tools/smoke/alle.cjs --liste         zeigt nur, was laufen würde
@@ -9,15 +10,19 @@
 'use strict';
 const { spawn, execFileSync } = require('child_process'), fs = require('fs'), os = require('os'), path = require('path');
 const ROOT = path.resolve(__dirname, '..', '..'), ARGS = process.argv.slice(2), has = a => ARGS.includes(a);
-const WORDS = ARGS.filter(a => !a.startsWith('--')), FAST = has('--schnell');
+const TEIL = (/^([1-9])\/([1-9])$/.exec(ARGS[ARGS.indexOf('--teil') + 1] || '') || []).slice(1).map(Number);   // [1, 2] = der erste von zwei
+if (has('--teil') && !(TEIL[0] <= TEIL[1])) { console.log('--teil braucht zum Beispiel 1/2'); process.exit(1); }
+const WORDS = ARGS.filter((a, i) => !a.startsWith('--') && ARGS[i - 1] !== '--teil'), FAST = has('--schnell');
 const JOBS = Math.max(1, +(process.env.JOBS || Math.min(4, os.cpus().length)));
 
 // Prüfungen, die nicht …-test heißen, mit ihren Angaben
 // Der Test-Hook (--schnell) prüft nur die Dateien: ein Commit mit dem Namen in der Nachricht darf nicht seine eigene Korrektur blockieren
 const EXTRA = [['tools/smoke/name-check.cjs', '.', ...(FAST ? ['--files'] : [])], ['tools/sim/sync.cjs', '--check']];
-const LONG = ['cc/uebergabe', 'me/vergleich', 'peak/oppcd', 'com/e2e', 'hub/teamfit-page', 'peak/cal2212', 'cc/konten', 'cc/punktmacher'];   // dauern am längsten, fangen darum zuerst an
+// dauern am längsten (Stand 24.12.2026, längste vorn), fangen darum zuerst an und verteilen sich mit --teil gleichmäßig
+const LONG = ['hub/cc-laden', 'me/vergleich', 'hub/handy-test', 'hub/leicht-wiki', 'cc/uebergabe', 'dia/seite', 'hub/vorlesen', 'cc/coach', 'matchguess/mg-auto', 'cc/fremdes', 'hub/handy-safari',
+  'peak/oppcd', 'hub/schnellklick', 'cc/rueckgaengig', 'hub/stimmt-nicht', 'hub/offline', 'peak/pvpg', 'kalender/fenster', 'com/e2e', 'kalender/rechner-banner', 'hub/teamfit-page', 'cc/konten'];
 const PAGES = ['tools/smoke/smoke.cjs', '.'];                       // der Seitentest öffnet selbst vier Fenster, darum läuft er zum Schluss allein
-const LIMIT = { 'tools/smoke/smoke.cjs': 900 };                     // Sekunden, sonst 240
+const LIMIT = { 'tools/smoke/smoke.cjs': 900, 'tools/hub/cc-laden-test.cjs': 420 };   // Sekunden, sonst 240. cc-laden: sonst 170, auf einem langsamen Rechner der Action über 240
 // Mit --schnell nur bei Änderungen in diesen Ordnern: beide spielen Tausende Peak-Matches und brauchen 15 bis 45 Sekunden
 const ONLY_IF = { 'tools/peak/cal2212-test.cjs': /^(sim|peak|tools\/(sim|peak))\//, 'tools/peak/oppcd-test.cjs': /^(sim|peak|tools\/(sim|peak))\// };
 
@@ -42,6 +47,9 @@ function choose() {
     const files = changed();
     list = list.filter(([f]) => !browser(f) && (!ONLY_IF[f] || files.some(x => ONLY_IF[f].test(x))));
   } else if (!has('--ohne-seiten')) list.push(PAGES);
+  const rank = ([f]) => { const i = LONG.findIndex(w => f.includes(w)); return i < 0 ? LONG.length : i; };
+  list.sort((a, b) => rank(a) - rank(b));
+  if (TEIL.length) list = list.filter((x, i) => i % TEIL[1] === TEIL[0] - 1);
   if (list.some(([f]) => browser(f)) && !havePlaywright()) {
     skipped = list.filter(([f]) => browser(f)).map(([f]) => f);
     list = list.filter(([f]) => !browser(f));
@@ -69,8 +77,7 @@ const run = ([f, ...args]) => new Promise(done => {
     const lines = r.out.split('\n'), bad = lines.filter(l => /FAIL|BAD|FEHLER|Error|error/.test(l)).slice(0, 12), tail = lines.filter(l => l.trim()).slice(-12);
     console.log([...new Set([...bad, ...tail])].map(l => '       ' + l.slice(0, 300)).join('\n'));
   };
-  const rank = ([f]) => { const i = LONG.findIndex(w => f.includes(w)); return i < 0 ? LONG.length : i; };
-  const queue = list.filter(x => x !== PAGES).sort((a, b) => rank(a) - rank(b));
+  const queue = list.filter(x => x !== PAGES);
   await Promise.all(Array.from({ length: Math.min(JOBS, queue.length) }, async () => { while (queue.length) show(await run(queue.shift())); }));
   if (list.includes(PAGES)) show(await run(PAGES));
   if (skipped.length) console.log(`übersprungen (playwright fehlt): ${skipped.length} Browser-Tests, sie laufen in der GitHub Action: ${skipped.join(', ')}`);
