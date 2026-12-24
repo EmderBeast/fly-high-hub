@@ -98,7 +98,12 @@ H.teilVon = tab => { const n = ANSICHT[tab]; return n && !da[n] ? n : null; };
 H.lazy = (u, neu) => gestartet[u] || hole(u, false, neu).then(() => gelesen).then(() => starte(u));
 // Das Inventar gehört zum ersten Blick, wenn eines eingetragen ist oder ein Konto zum Einlesen bereitliegt (CC-Seite, Konten): dann läuft peak-inv.js wie früher an seinem Platz
 const mitInventar = !!(merker(praefix + 'inv') || merker('hfh:konto:cap:peak'));
-H.mit = u => { if (mitInventar) { gestartet[u] = Promise.resolve(); D.write('<script src="' + u + '"></' + 'script>'); } };
+H.mit = u => {
+  if (!mitInventar) return;
+  gestartet[u] = new Promise((ok, no) => { H.mitDa = gut => { if (gut) return ok(); delete gestartet[u]; delete paket[u]; schlug[u] = true; no(new Error(u)); }; });
+  gestartet[u].catch(() => { /* kam nicht an: der Teil „gleich“ oder die Ansicht holt es noch einmal */ });
+  D.write('<script src="' + u + '" onload="HFH.mitDa(1)" onerror="HFH.mitDa()"></' + 'script>');
+};
 if (mitInventar) hole(TEILE.inv[0]).catch(() => {});
 H.warteAuf = (el, lang, hol, fertig) => {
   const t = TXT[lang] || TXT.en;
@@ -117,18 +122,20 @@ H.warteAuf = (el, lang, hol, fertig) => {
 
 // ---- Welche Unterseite wird verlangt? Die Hülle klickt sie erst nach dem Laden an; hier steht sie schon vorher, damit gleich die richtige kommt:
 // window.hfhZiel der Hülle (index.html), beim ersten Rahmen sonst die Adresse, mit der der Hub geöffnet wurde. Mit Team-Link immer die Aufstellung.
+// Der Merker gilt, bis die Seite steht. Danach klickt die Hülle selbst: lädt sich der Rahmen später neu, zählt wieder, wo man in Peak zuletzt war
 const SEITE = {meta: 'meta', lineup: 'match', inventory: 'inv', improve: 'better', 'ai-coach': 'coach', tierlist: 'tier', potentials: 'pot', 'hfh-bot': 'bot', rules: 'rules',
   aufstellung: 'match', inventar: 'inv', verbessern: 'better', regeln: 'rules'};
 H.ziel = (() => {
   if (/[?&]team=/.test(location.search)) return 'match';
   try {
     const p = parent; if (p === W) return null;
-    let h = p.hfhZiel || ''; p.hfhZiel = '';
+    let h = p.hfhZiel || '';
     if (!h && !p.__pkZiel) h = p.performance.getEntriesByType('navigation')[0].name.split('#')[1] || '';
     p.__pkZiel = 1;
     const m = /^#?\/?peak\/([\w-]+)/.exec(h); return (m && SEITE[m[1]]) || null;
   } catch (e) { return null; }
 })();
+const zielWeg = () => { try { if (parent !== W) parent.hfhZiel = ''; } catch (e) { /* nicht in der Hülle */ } };
 // den Teil der ersten Ansicht sofort mitholen
 let erste = H.ziel; if (!erste) try { erste = JSON.parse(merker(praefix + 'tab')); } catch (e) { /* nichts gemerkt */ }
 if (ANSICHT[erste || 'meta']) H.teil(ANSICHT[erste || 'meta']).catch(() => { /* die Ansicht zeigt den Fehler */ });
@@ -139,6 +146,7 @@ H.start = fn => { zeichne = fn; if (D.readyState === 'complete') beginne(); };
 function beginne() {
   if (angefangen) return; angefangen = true;
   if (!zeichne) return kaputt();
+  zielWeg(); W.addEventListener('pagehide', zielWeg);
   grund('body'); zeichne(); vorrat();
   // das Bild hinter „Match-Einstellungen“ und dem Inventar (104 KB): sofort nur, wenn das Feld zu sehen ist, sonst mit der ersten Bewegung oder im Leerlauf
   const feld = D.getElementById('side'); if (feld && feld.getBoundingClientRect().top < innerHeight) grund('#side');
@@ -152,7 +160,7 @@ gelesen.then(() => warte(3000)).then(() => { if (zeichne) beginne(); });     // 
 // die Seite sich einmal von selbst neu, höchstens alle zwei Minuten; sonst Meldung mit Knopf
 function kaputt() {
   const v = D.getElementById('view'); if (!v) return;
-  let wann = Date.now(); try { wann = +sessionStorage.getItem('peak:neu') || 0; sessionStorage.setItem('peak:neu', Date.now()); } catch (e) { /* ohne Speicher könnte es sich im Kreis drehen: gleich die Meldung */ }
+  let wann; try { wann = +sessionStorage.getItem('peak:neu') || 0; sessionStorage.setItem('peak:neu', Date.now()); } catch (e) { wann = Date.now(); }   // ohne Speicher könnte es sich im Kreis drehen: gleich die Meldung
   if (Date.now() - wann > 120000 && navigator.onLine !== false) { setTimeout(() => location.reload(), 1500); return; }
   let l = null; try { l = JSON.parse(merker('peak.lang')) || (/de/.test(merker('hfh:lang')) ? 'de' : null); } catch (e) { /* nichts gemerkt */ }
   let erst = true; H.warteAuf(v, l, () => { if (erst) { erst = false; return Promise.reject(new Error('start')); } location.reload(); return new Promise(() => {}); }, () => {});

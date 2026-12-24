@@ -46,6 +46,7 @@ jedem neuen Peak-Stand vom PC einmal laufen lassen:
    spielbaren Matches. peak/peak-rest.css: Regeln aus dem CC-Simulator, deren Klassen auf der Peak-Seite nirgends vorkommen (auch nicht
    zusammengesetzt wie `r-${…}`), sie treffen also nichts. Beide sind normale Dateien, in denen man weiter ändern darf. Neue Regeln dieser
    Art, die in der Seite stehen, räumt das Skript nach; benutzt ein Skript später eine Klasse aus peak-rest.css, holt es ihre Regeln zurück.
+   Kommt ein ungeteilter Stand vom PC, hält das Skript an und nennt die Regeln, die nur in diesen beiden Dateien stehen; --css-neu verwirft sie.
 
 Der 3D-Zeichner peak-3d.js holt Modelle, Halle und Bewegungen aus /3d/, gemeinsam mit der CC-Seite (tools/gemeinsam.py).
 
@@ -94,10 +95,10 @@ LADER_Z = '<!-- /peak-lader -->\n'
 LADER_VOR = '</head><body>\n<!doctype html>'       # Ende des ersten Kopfs
 TEILE = {
     'gleich': ['../com/lib.js', 'comtake.js', 'peak-inv.js'],      # sofort nach der ersten Zeichnung
-    'meta': ['peak-matchups.css', 'peak-why.css', 'peak-up-v3.css', 'peak-bench-why.js', 'peak-tier-data-v2.js', 'peak-pot-data.js', 'peak-hb.js', 'peak-why.js',
+    'meta': ['peak-matchups.css', 'peak-why.css', 'peak-up-v3.css', 'peak-bench-why.js', 'peak-hb.js', 'peak-why.js',
              'peak-fit-data.js', 'peak-fit.js', 'peak-up-v3.js', 'memcond-data.js', 'memwhy.js', 'teamwhy.js'],
-    'tier': ['peak-tier.css', 'peak-tier-look.css', 'peak-tier-data-v2.js', 'peak-pot-data.js', 'memcond-data.js', 'memwhy.js', 'teamwhy.js'],
-    'pot': ['peak-pot.css', 'peak-pot-data.js', 'peak-pot.js'],
+    'tier': ['peak-tier.css', 'peak-tier-look.css', 'memcond-data.js', 'memwhy.js', 'teamwhy.js'],
+    'pot': ['peak-pot.css', 'peak-pot.js'],
     'inv': ['peak-inv.js', 'peak-potread-data.js', 'peak-potread.js'],
     'coach': ['peak-coach.css', 'peak-inv.js', 'peak-coach-run.js', 'peak-coach.js'],
     'bot': ['peak-bot.js'],
@@ -175,11 +176,13 @@ SEITE = [(VIEW_ALT, VIEW_NEU),
      "  'To the inventory': ['Vers l’inventaire', 'Al inventario', 'Para o inventário'], 'nothing': ['rien', 'nada', 'nada'],\n"
      f"  '{D3_EN}': ['La 3D n’a pas pu être chargée. Vérifie ta connexion et réessaie.', 'No se pudo cargar el 3D. Revisa tu conexión e inténtalo de nuevo.', 'Não foi possível carregar o 3D. Verifique sua conexão e tente de novo.'],\n")]
 # peak-play.js: 3D kommt erst, wenn es eingeschaltet ist; der Knopf zeigt „…“, solange die Datei lädt
-PLAY = [("const saveSettings = () => store.set('settings', settings);\n", "const saveSettings = () => store.set('settings', settings);\nPLAY.d3 = () => !!settings.d3;   // peak-schlank: die Seite holt peak-3d.js nur, wenn 3D an ist\n"),
+PLAY = [("const saveSettings = () => store.set('settings', settings);\n", "const saveSettings = () => store.set('settings', settings);\nPLAY.d3 = () => !!settings.d3;   // peak-schlank: die Seite holt peak-3d.js nur, wenn 3D an ist\nlet d3neu = false;\n"),
     ("  sh.querySelector('#shD3').addEventListener('click', () => { set3D(!settings.d3); sync3(); });\n",
      "  sh.querySelector('#shD3').addEventListener('click', async e => {\n"
      "    const b = e.currentTarget, on = !settings.d3, m = M; if (b.disabled) return;\n"
-     "    if (on && !HFH.P3D && HFH.lazy) { b.disabled = true; b.textContent = '…'; try { await HFH.lazy('peak-3d.js'); } catch (x) { /* Meldung unten */ } b.disabled = false;\n"
+     "    if (on && !HFH.P3D && HFH.lazy) { b.disabled = true; b.textContent = '…';\n"
+     "      // antwortet das Netz nicht, gibt der Knopf nach 20 Sekunden auf; der nächste Versuch fragt neu an\n"
+     "      try { await Promise.race([HFH.lazy('peak-3d.js', d3neu), new Promise((ok, no) => setTimeout(no, 20000))]); } catch (x) { /* Meldung unten */ } b.disabled = false; d3neu = !HFH.P3D;\n"
      f"      if (!HFH.P3D) {{ sync3(); const t = '{D3_TEXT}'; toastP(HFH.tr ? HFH.tr(t) : t); return; }}\n"
      "      if (M !== m) return; }\n"
      "    set3D(on); sync3();\n"
@@ -560,7 +563,25 @@ def stil(s):
     return neu
 
 
+def nur_hier(s):
+    """Regeln aus peak-play.css und peak-rest.css, die ein ungeteilter Stand vom PC nicht mitbringt: hier von Hand geschrieben oder dort geändert.
+    Ohne Leerraum und Kommentare verglichen, Bilder nicht (im neuen Stand sind sie noch eingebettet)."""
+    a = s.find(STIL_A)
+    z = s.find('</style>\n', a)
+    if a < 0 or z < 0 or f'href="{STIL_PLAY}"' in s:
+        return []
+    glatt = lambda t: re.sub(r'url\([^)]*\)', 'url()', re.sub(r'/\*.*?\*/|\s+', '', t, flags=re.S))
+    neu = {glatt(x) for x, _ in bloecke(s[a + len('<style>'):z])[0]}
+    return [f'{f}: {" ".join(x.split())}' for f in STIL_KOPF if os.path.exists(os.path.join(ROOT, f))
+            for x, _ in bloecke(re.sub(r'/\*.*?\*/', '', lies(os.path.join(ROOT, f)), flags=re.S))[0] if glatt(x) and glatt(x) not in neu]
+
+
 def main():
+    eigene = [] if '--css-neu' in sys.argv else nur_hier(lies(HTML))
+    if eigene:
+        print('Nichts geschrieben: peak/index.html ist ein ungeteilter Stand, und diese Regeln stehen nur hier (von Hand geschrieben oder im neuen Stand geändert).\n  '
+              + '\n  '.join(eigene) + '\nIns große <style> der neuen Seite übernehmen, was bleiben soll; danach mit --css-neu laufen lassen, das verwirft den Rest.')
+        return 1
     umzug()
     for name in FILES:
         path = os.path.join(ROOT, name)
