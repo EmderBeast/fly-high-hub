@@ -73,6 +73,9 @@
       <div class="card"><h2>Knöpfe und Aktionen</h2><p class="hint">Wie oft etwas angeklickt wurde.</p><div id="ev"></div></div>
       <div class="card"><h2>Beliebteste Seiten</h2><p class="hint">Seitenaufrufe je Seite.</p><div id="pg"></div></div>
       <div class="card"><h2>Einstiegsseiten</h2><p class="hint">Auf welcher Seite ein Besuch beginnt (zeigt, welche Links wirken).</p><div id="land"></div></div>
+      <div class="card"><h2>Wo Leute abspringen</h2><p class="hint">Wie weit ein Besuch kommt (gezählt ab dem 25.12.2026).</p><div id="deep"></div></div>
+      <div class="card"><h2>Nach einer Seite wieder weg</h2><p class="hint">Je Einstiegsseite: wie viele keine zweite Seite öffnen. Oben steht, wo die meisten verloren gehen.</p><div id="stay"></div></div>
+      <div class="card wide"><h2>Fehler im Hub</h2><p class="hint">Was bei Besuchern kaputtging: Fehler, Datei mit Zeile, Seite und Art des Browsers. Ohne Eingaben und ohne Namen. „old“ = Browser von vor 2023. Den Text einfach an Claude schicken.</p><div id="err"></div></div>
       <div class="card"><h2>Länder</h2><div id="ctry"></div></div>
       <div class="card"><h2>Gerät und Sprache</h2><div id="dev"></div><div id="lang" style="margin-top:12px"></div></div>
       <div class="card wide"><h2>HFH Client: wie weit neue Spieler kommen</h2><p class="hint">Neue Installationen im gewählten Zeitraum (ab Fassung 1.2.66), jeder Schritt einmal. Prozent = Anteil dieser Installationen.</p><div id="client"></div></div>
@@ -157,7 +160,7 @@
       tile(fmt(g('ev:quick_share') + g('ev:cc_team_search') + g('ev:cc_team_search_all4')), 'Team-Aktionen', 'Quick share + Teamsuche');
     chart(byDay);
     list('src', 'src:', visits, s => s);
-    firstSteps(tot);
+    firstSteps(tot); jumpOff(); errors();
     list('ev', 'ev:', 0, s => EV[s] || (s.startsWith('out_') ? 'Link nach ' + s.slice(4) : s));
     list('pg', 'pg:', pv, s => s);
     list('land', 'land:', visits, s => s);
@@ -170,6 +173,24 @@
       const max = rows[0][1], sum = base || rows.reduce((s, r) => s + r[1], 0);
       $(id).innerHTML = '<table>' + rows.map(([k, n]) => `<tr><td><span class="lbl" title="${esc(k)}">${esc(name(k))}</span><div class="m" style="width:${Math.max(1, n / max * 100)}%"></div></td><td class="n">${fmt(n)}</td><td class="p">${Math.round(n / sum * 100)} %</td></tr>`).join('') + '</table>';
     }
+  }
+  const table = rows => '<table>' + rows.map(([name, n, part, bar, title]) => `<tr><td><span class="lbl" title="${esc(title || name)}">${esc(name)}</span><div class="m" style="width:${n ? Math.max(1, bar) : 0}%"></div></td><td class="n">${fmt(n)}</td><td class="p">${part}</td></tr>`).join('') + '</table>';
+  // Wie weit ein Besuch kommt (hub/stats.js zählt die zweite, dritte und fünfte Seite) und welche Einstiegsseiten niemanden halten. Nur ganze Tage, seit es gezählt wird
+  function jumpOff() {
+    const tot = {}; for (const {day, k, n} of data.rows) if (day >= '2026-12-25') tot[k] = (tot[k] || 0) + n;
+    const all = tot.visit || 0, none = '<p class="empty">Noch keine Daten.</p>', pct = (n, of) => Math.min(100, Math.round(n / of * 100));
+    $('deep').innerHTML = all ? table([['Besuch begonnen', 'visit'], ['Zweite Seite geöffnet', 'deep:2'], ['Dritte Seite', 'deep:3'], ['Fünfte Seite', 'deep:5']].map(([name, k]) => { const n = tot[k] || 0; return [name, n, pct(n, all) + ' %', pct(n, all)]; })) : none;
+    const rows = Object.keys(tot).filter(k => k.startsWith('land:')).map(k => { const p = k.slice(5), of = tot[k]; return {p, of, n: Math.max(0, of - (tot['stay:' + p] || 0))}; }).filter(r => r.of > 4 && r.n).sort((a, b) => b.n - a.n).slice(0, 10);
+    $('stay').innerHTML = rows.length ? table(rows.map(r => [r.p, r.n, `${pct(r.n, r.of)} % von ${fmt(r.of)}`, r.n / rows[0].n * 100])) : none;
+  }
+  // Fehler: derselbe an derselben Stelle ist eine Zeile, egal auf welcher Seite und in welchem Browser. Der Text kommt von fremden Geräten, darum nur über esc()
+  function errors() {
+    const by = {};
+    for (const {day, k, n} of data.rows) { if (!k.startsWith('err:')) continue; const [page, br, kind, file, text] = k.slice(4).split('|'), id = [kind, file, text].join('|'), e = by[id] = by[id] || {kind, file, text, n: 0, pages: new Set(), br: new Set(), last: day}; e.n += n; e.pages.add(page); e.br.add(br); if (day > e.last) e.last = day; }
+    const rows = Object.values(by).sort((a, b) => b.n - a.n || (a.last < b.last ? 1 : -1)), some = s => [...s].slice(0, 4).join(', ') + (s.size > 4 ? ` und ${s.size - 4} weitere` : '');
+    const name = e => e.kind === 'Start' ? 'Eine App kam nicht hoch' : /^File\d+$/.test(e.kind) ? `Datei fehlt (${e.kind.slice(4)})` : e.kind + (e.text ? ': ' + e.text : '');
+    $('err').innerHTML = rows.length ? '<table>' + rows.slice(0, 20).map(e => `<tr><td><b>${esc(name(e))}</b><br><span class="hint">${esc(`${e.file} · Seite ${some(e.pages)} · ${some(e.br)} · zuletzt ${e.last.slice(8)}.${e.last.slice(5, 7)}.`)}</span></td><td class="n">${fmt(e.n)}</td></tr>`).join('') + '</table>'
+      + (rows.length > 20 ? `<p class="hint">Dazu ${fmt(rows.length - 20)} seltenere.</p>` : '') : '<p class="empty">Keine Fehler gemeldet.</p>';
   }
   // Wo hören neue Spieler auf? Jeder Schritt trägt den Tag der Installation ("ev:client-login.20261224"): So zählt er zu seiner Gruppe, auch wenn
   // er Tage später kommt. „An einem anderen Tag“ und „nach einer Woche“ gelten nur für Installationen, die schon alt genug sind

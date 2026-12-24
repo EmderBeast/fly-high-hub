@@ -6,6 +6,8 @@
 import C from "../wiki/lib/diacore.js";
 
 export const PULL_COST = C.COST.sp;
+// "Ich habe den Monatspass" ohne Zahl: Der Chat kennt so den Betrag am Tag je Server
+export const PASS = { month: `Global ${C.PASS[104011]}, Japan ${C.of("jp").PASS[104011]}`, premium: `Global ${C.PASS[104021]}, Japan ${C.of("jp").PASS[104021]}` };
 // SSR-Wunschbanner: 1 % je Zug, ab Zug 61 je +3,7 %, Zug 80 sicher; die Hälfte ist die Wunschkarte, nach zwei anderen die nächste (wie wiki/lib/rechner.js, MODELS). In Japan genauso
 const SSR = { base: 0.01, start: 60, add: 0.037, cap: 80 };
 const KIND = { SP: "sp", UR: "ur", MEMORY: "mem" }, TIX = { sp: "SP tickets", ur: "UR tickets", mem: "Memory tickets" };
@@ -59,15 +61,18 @@ export function findPlayer(root, name) {
   return hits.sort((x, y) => exact(x) - exact(y) || up(x) - up(y) || (x.base ? 1 : 0) - (y.base ? 1 : 0) || x.name.length - y.name.length);
 }
 // Wann kommt der Spieler (nächster Banner ab heute)? Global: echter Banner, sonst geschätzt (JP + lag). from und last = erster und letzter Spieltag. Zeiten wie in den Tabellen: Global = UTC, Japan = japanische Zeit
+// Ohne Ende (last = null): Japans UR-Auswahlbanner steht offen, bis das Spiel es schließt. Hat die Karte daneben ein Banner mit Termin, zählt dieses, und also = Name des offenen.
+// Das Banner für neue Konten zählt nicht, dort zieht kaum einer, der fragt
 export function nextBanner(root, c, region = "gl", now = new Date()) {
   const H = hub(root), jp = region === "jp", t = new Date(now.getTime() + (jp ? 9 * 36e5 : 0)).toISOString().slice(0, 16);
-  const b = (H.banners[region] || []).filter((x) => x.c.includes(c.id) && x.e >= t).sort((x, y) => (x.s < y.s ? -1 : 1))[0];
-  if (b) return { date: b.s.slice(0, 10), end: b.e.slice(0, 10), from: C.dn(b.s), last: C.lastDay(b.e), running: b.s <= t, name: b.name, kind: b.kind };
+  const first = (is) => (H.banners[region] || []).filter((x) => x.c.includes(c.id) && is(x)).sort((x, y) => (x.s < y.s ? -1 : 1))[0], dated = first((x) => x.e && x.e >= t), open = first((x) => !x.e && !/^Beginner/.test(x.name)), b = dated || open;
+  if (b) return { date: b.s.slice(0, 10), end: b.e.slice(0, 10), from: C.dn(b.s), last: b.e ? C.lastDay(b.e) : null, running: b.s <= t, name: b.name, kind: b.kind, also: dated && open && open.s <= t ? open.name : null };
   // passed: Der geschätzte Tag ist vorbei, ohne dass die Karte kam
   if (!jp && !c.gl && c.glEst) { const from = C.dn(c.glEst); return { date: c.glEst, from, last: from + 13, estimated: true, passed: from < C.gameDay(now.getTime(), region) }; }
   return null;
 }
 
+const ALSO = (b) => (b.also ? ` He can also be picked in "${b.also}" right now, no end date.` : "");
 const PASSED = (b) => `The estimated Global date ${b.date} has passed without a banner, and no date is known yet.`;
 
 // ---------- Züge ----------
@@ -157,7 +162,8 @@ export function diamonds(root, input = {}, now = new Date()) {
       return `${l} = ${fmt(n)} ${word}${cdf ? `, ${pct(chanceIn(cdf, n))} chance for ${copies > 1 ? `all ${copies} copies` : "him"}${pity ? ` from pity ${pity}` : ""}` : ""}.`;
     };
     lines.push(show(target, card ? `, ${ban.wish ? "SSR players can be wished for at any time" : ban.running ? "his banner is running now" : ban.estimated ? `ESTIMATED Global date of ${card.name}` : `the first day of the ${ban.kind || ""} banner "${ban.name || ""}" with ${card.name}`}` : ""));
-    if (card && ban.last > target) lines.push(show(ban.last, `, ${ban.estimated ? "about its last day" : "its last day (he can still pull then)"}`));
+    if (card && ban.last != null && ban.last > target) lines.push(show(ban.last, `, ${ban.estimated ? "about its last day" : "its last day (he can still pull then)"}`));
+    if (card && ban.also) lines.push(ALSO(ban).trim());
     if (cdf) lines.push(`${copies > 1 ? `${copies} copies` : "One copy"} on one banner${pity ? ` from pity ${pity}` : ""}: ${at(cdf, 0.5)} pulls in half of all cases, ${at(cdf, 0.9)} to be 90 % sure, ${cdf.length - 1} for certain.${kind ? ` The tickets the banner gives back at pull ${list(pullsOf(K, kind, "t").filter((z) => z < 200))} and its free copy at pull 200 are included.` : ""}`);
   }
   if (num(input.goal)) {
@@ -172,7 +178,7 @@ export function diamonds(root, input = {}, now = new Date()) {
 }
 
 // ---------- Gacha ----------
-// input: { player? | rarity?, copies?, pity?, tickets?, diamonds?, lost_5050?, region? }
+// input: { player? | rarity?, copies?, pity?, tickets?, pulls?, diamonds?, lost_5050?, region? }
 export function gacha(root, input = {}, now = new Date()) {
   let rarity = String(input.rarity || "").toUpperCase(), card = null;
   if (input.player) {
@@ -189,13 +195,18 @@ export function gacha(root, input = {}, now = new Date()) {
   out.push(`${card ? `${card.name} (${rarity === "MEMORY" ? "his memory" : rarity})` : rarity} banner, ${copies} cop${copies > 1 ? "ies" : "y"}, pity ${pity}${tickets ? `, ${tickets} tickets` : ""}. Rates: ${kind ? `${pct(c.base)} per pull, rising ${+(c.add * 100).toFixed(2)} % per pull from pull ${c.from + 1}, guaranteed at pull ${c.cap}` : "1 % SSR per pull, rising 3.7 % per pull from pull 61, an SSR for sure at pull 80, half of the SSR are the wished player, after two others the next one is"}. 1 pull = ${cost} diamonds or 1 ticket.`);
   out.push(`Average ${fmt(mean)} pulls = ${fmt(meanDia)} diamonds; lucky half (50 %) ${show(med)}; 90 % sure ${show(p90)}; worst case (guarantee) ${show(worst)}.`);
   if (back.length || free.length) out.push(`All on one banner. Counted in: ${[back.length && `the tickets the banner gives back (${back.map(([z, , n]) => `${n} at pull ${z}`).join(", ")})`, free.length && `its free cop${free.length > 1 ? "ies" : "y"} at pull ${free.map(([z]) => z).join(" and ")}`].filter(Boolean).join(" and ")}. Without the tickets every pull costs ${cost}: ${fmt(worst * cost)} diamonds for the guarantee.`);
+  // "Chance in 100 pulls": Ohne eigene Eingabe rechnete das Modell die Züge in Diamanten um, und mit den zurückgegebenen Tickets wurden daraus 107
+  if (input.pulls != null) {
+    const n = Math.min(K.PULL_MAX, Math.floor(num(input.pulls)));
+    out.push(`In exactly ${fmt(n)} pull${n === 1 ? "" : "s"}: ${pct(chanceIn(cdf, n))} chance to get ${copies > 1 ? `all ${copies} copies` : "it"}. They cost ${fmt(dia(n))} diamonds${tickets ? ` plus ${fmt(Math.min(tickets, n))} tickets` : ""}${kind && K.REW[kind].some(([z, w]) => w === "t" && z < n) ? ": the tickets the banner gives back are among these pulls" : ""}.`);
+  }
   if (input.diamonds != null) {
     const n = pullsWith(K, kind, tickets, num(input.diamonds));
     out.push(`With ${fmt(num(input.diamonds))} diamonds${tickets ? ` + ${tickets} tickets` : ""} = ${fmt(n)} pulls${back.length ? " (returned tickets included)" : ""}: ${pct(chanceIn(cdf, n))} chance to get ${copies > 1 ? `all ${copies} copies` : "it"}.`);
   }
   if (card) {
     const b = nextBanner(root, card, input.region === "jp" ? "jp" : "gl", now);
-    if (b && b.passed) out.push(PASSED(b)); else if (b) out.push(`Next ${input.region === "jp" ? "JP" : "Global"} banner: ${b.running ? `running now until ${b.end}` : b.date + (b.estimated ? " (estimated)" : "")}.`);
+    if (b && b.passed) out.push(PASSED(b)); else if (b) out.push(`Next ${input.region === "jp" ? "JP" : "Global"} banner: ${b.running ? (b.end ? `running now until ${b.end}` : `"${b.name}" is running now, no end date`) : b.date + (b.estimated ? " (estimated)" : "")}.${ALSO(b)}`);
   }
   return out.join("\n");
 }

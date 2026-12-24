@@ -1,5 +1,6 @@
 // Besucherzählung und ihre Übersicht /stats/: Schritte neuer Spieler aus dem HFH Client (ev:client-…) werden gezählt und stehen in einer eigenen Karte.
-//   node tools/hub/stats-test.cjs [bild.png]
+// Dazu zwei Karten dafür, wo Leute abspringen, und die Fehler aus hub/fehler.js.
+//   node tools/hub/stats-test.cjs [bild.png [bild2.png]]
 'use strict';
 const http = require('http'), fs = require('fs'), path = require('path');
 const ROOT = path.resolve(__dirname, '..', '..');
@@ -46,6 +47,18 @@ async function page() {
   data = rows({ pv: 3, ...steps(0, { new: 2 }) }); await p.click('[data-d="7"]'); await p.waitForFunction(() => /zu wenige/.test(document.querySelector('#client').innerText));
   ok((await get()).rows[6] === 'Nach einer Woche noch da – noch zu früh', 'eine frische Installation kann noch keine Woche alt sein');
   data = rows({ pv: 3 }); await p.click('[data-d="90"]'); await p.waitForFunction(() => /Noch keine Daten/.test(document.querySelector('#client').innerText));
+  // Wo Leute abspringen und was kaputtging. Der erste Tag der Zählung (24.12.2026) ist nur ein halber und zählt nicht mit; ein Fehlertext kommt von fremden Geräten und bleibt Text
+  const at = (day, o) => Object.entries(o).map(([k, n]) => ({ day, k, n })), boese = 'err:wiki/home|chrome-m|TypeError|wiki/lib/wiki.js:7:9|<img src=x onerror=document.title=1>';
+  data = [...at('2026-12-24', { visit: 1000, 'land:wiki/home': 1000, 'err:cc/lineup|chrome-m|TypeError|cc/index.html:9:3|x is not a function': 2 }),
+    ...at('2026-12-25', { visit: 200, 'deep:2': 120, 'deep:3': 80, 'deep:5': 30, 'land:wiki/home': 100, 'stay:wiki/home': 70, 'land:page/players': 90, 'stay:page/players': 45, 'land:me/pick': 4, 'land:cc/lineup': 6, 'stay:cc/lineup': 6,
+      'err:cc/lineup|webview-m|TypeError|cc/index.html:9:3|x is not a function': 5, 'err:cc/meta|chrome|TypeError|cc/index.html:9:3|x is not a function': 1, 'err:peak/meta|safari-m-old|Start|peak/index.html|': 1, 'err:pot/perfect|edge|File404|pot/app.js|': 3, [boese]: 1 })];
+  await p.click('[data-d="30"]'); await p.waitForFunction(() => /nicht hoch/.test(document.querySelector('#err').innerText));
+  const n = await p.evaluate(() => { const z = s => [...document.querySelectorAll(s + ' tr')].map(r => r.innerText.replace(/\s+/g, ' ').trim()); return { deep: z('#deep'), stay: z('#stay'), err: z('#err'), bild: document.querySelectorAll('#err img').length, titel: document.title }; });
+  ok(n.deep.join('|') === 'Besuch begonnen 200 100 %|Zweite Seite geöffnet 120 60 %|Dritte Seite 80 40 %|Fünfte Seite 30 15 %', 'wie weit ein Besuch kommt, ab dem ersten ganzen Tag', n.deep);
+  ok(n.stay.join('|') === 'page/players 45 50 % von 90|wiki/home 30 30 % von 100', 'Einstiegsseiten, die niemanden halten: die meisten Verlorenen zuerst, zu wenige Besuche bleiben weg', n.stay);
+  ok(n.err.length === 4 && /^TypeError: x is not a function cc\/index.html:9:3 · Seite cc\/lineup, cc\/meta · chrome-m, webview-m, chrome · zuletzt 25\.12\. 8$/.test(n.err[0]) && /^Datei fehlt \(404\) pot\/app.js .* 3$/.test(n.err[1]) && n.err.some(x => /^Eine App kam nicht hoch peak\/index.html .*safari-m-old/.test(x)), 'derselbe Fehler steht einmal da, mit allen Seiten und Browsern', n.err);
+  ok(!n.bild && n.titel !== '1' && n.err.some(x => x.includes('<img src=x')), 'ein fremder Fehlertext bleibt Text', n);
+  if (process.argv[3]) await (await p.$('.grid')).screenshot({ path: process.argv[3] });
   ok(!errors.length, 'kein Fehler auf der Seite, auch mit wenigen oder keinen Zahlen', errors);
   await b.close(); srv.close();
 }

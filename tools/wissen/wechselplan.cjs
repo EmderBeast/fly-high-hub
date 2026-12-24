@@ -27,7 +27,7 @@ module.exports = ({ ccTeam, peakTeams, cards, rallies }) => {
   const read = (mode, reg, at, nr, t) => { for (const [id, s] of [...shifts(t), ...(t.libero ? [[+t.libero.id, { from: 0, to: null, libero: true }]] : [])]) rows.push({ mode, reg, at, nr, id, ...s }); };
   for (const reg of ["gl", "jp"]) {
     vs.forEach((v, i) => read("cc", reg, VS[v], i, ccTeam(reg, v)));
-    for (const T of Object.values(peakTeams).filter((x) => x.side === "atk")) { const rank = reg === "gl" ? (T.win.gl ? T.rank : 0) : T.jpRank; if (rank && rank <= TOP) read("peak", reg, `#${rank}`, rank, T.t.team); }
+    for (const T of Object.values(peakTeams).filter((x) => x.side === "atk")) { const rank = reg === "gl" ? (T.win.gl ? T.rank : 0) : T.jpRank; if (rank && rank <= TOP) read("peak", reg, `#${rank}`, rank, { ...T.t.team, libero: T.libero ? { id: T.libero } : T.t.team.libero }); } // Libero wie auf der Seite
   }
   const byNr = (a, b) => a.nr - b.nr, goes = (r) => r.to != null, comes = (r) => r.from > 0, whole = (r) => !comes(r) && !goes(r) && !r.libero, free = (r) => r.libero;
   // „vs Power and Block“, „in team #1 and #3“, bei allen „against all four“ und „in all 5“

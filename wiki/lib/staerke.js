@@ -160,7 +160,7 @@ window.HFHStaerke = (() => {
   document.addEventListener("toggle", (e) => { if (e.target.matches && e.target.matches(".wk-st .st-team")) offen = e.target.open; }, true);
   // Nur, wenn gerade eine Spielerseite offen ist: Der alte Artikel bleibt unsichtbar stehen, und neu gezeichnet wird immer die offene Seite. Sonst
   // bricht ein laufendes Video ab, weil in einem anderen Tab eine Karte dazukam
-  addEventListener("storage", (e) => { if (W && ["hfh:own", "hfh-cc-sim-v1:profiles", "hfh-cc-sim-v1:accounts", "hfh-cc-sim-v1:gameVer", "hfhme:prefs"].includes(e.key) && /^#player-\d+$/.test(location.hash) && document.querySelector(".wk-st")) W.again(); });
+  addEventListener("storage", (e) => { if (W && ["hfh:own", "hfh-cc-sim-v1:profiles", "hfh-cc-sim-v1:accounts", "hfh-cc-sim-v1:gameVer", "hfhme:prefs", "hfh:konto:res"].includes(e.key) && /^#player-\d+$/.test(location.hash) && document.querySelector(".wk-st")) W.again(); });
 
   return { mit: (w) => { W = w; }, box, zeilen, TXT, sprache: (l) => { fest = l; } };   // TXT und sprache nur für tools/me/staerke-test.cjs
 })();

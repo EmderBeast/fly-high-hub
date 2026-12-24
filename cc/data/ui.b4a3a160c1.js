@@ -3436,7 +3436,7 @@ function ioHtml() {
     <section class="scard"><h3>Besitzer-Daten</h3>${ownerBoxHtml()}</section>
     <section class="scard danger">
     <h3>Alles zurücksetzen</h3>
-    <p class="hint basic">Löscht alle in diesem Browser gespeicherten Teams, Charaktere, Cheers, Coaches und Einstellungen. Die Seite startet danach wie beim ersten Besuch.</p>
+    <p class="hint basic">Löscht alle in diesem Browser gespeicherten Teams, Charaktere, Cheers, Coaches und Einstellungen. Die Seite startet danach wie beim ersten Besuch.</p><p class="hint basic" data-noi18n>${esc(gt('hub'))}</p>
     ${ioAsk === 'reset' ? '<div class="row ioask"><button class="btn small warnb" id="ioresetY">Ja, alles zurücksetzen</button><button class="btn small ghost" id="ioresetN">Abbrechen</button></div>' : `<div class="row"><button class="btn small" id="ioreset" style="border-color:var(--bad);color:var(--bad)">Alles zurücksetzen</button></div>`}
     </section>
   </div>`;
@@ -3546,21 +3546,286 @@ function whyToggle$x(id) {
   if (st.open && !st.done && !st.fail && !WHY.queue.includes(c)) { WHY.queue.push(c); whyRun(); }
 }
 //~X_UI.70
+
+// ---------------------------------------------------------------- Team Coach (05.11.2026)
+// A tab of its own, also in basic mode, step by step with a "Weiter" arrow: the team with its bench, the subs and the
+// libero, then everything you own (characters, memories with their tier, potential pieces, coaches, collection bond
+// levels). At the end the simulator tries every change that only uses what you own and shows what to change in the CC
+// strategy, each with its gain and one click to apply, and the best combination of them.
+// What you own is saved per profile: own.chars (character ids), own.mems ({memory id: tier}) and pots.list (the potential
+// inventory). Team members and the memories they wear always count as owned. "Mein Account" starts with the scan of
+// 03.11.2026; pieces in a player's potential circle (own values, not a preset) show up in the inventory on their own,
+// and the Rating-Rechner uses the same pieces.
+// The panel is written in the page's language directly (AI_T), like the improvement search (IMP_T).
+const AI_T = { // German, English, French, Spanish
+  stepOf: ['Schritt {0} von {1}', 'Step {0} of {1}', 'Étape {0} sur {1}', 'Paso {0} de {1}'],
+  n0: ['Team', 'Team', 'Équipe', 'Equipo'], n1: ['Wechsel', 'Subs', 'Remplacements', 'Cambios'], n2: ['Spieler', 'Players', 'Joueurs', 'Jugadores'],
+  n3: ['Memories', 'Memories', 'Memories', 'Memories'], n4: ['Potentials', 'Potentials', 'Potentiels', 'Potenciales'], n5: ['Coaches', 'Coaches', 'Coachs', 'Entrenadores'],
+  n6: ['Bonds', 'Bonds', 'Bonds', 'Bonds'], n7: ['Auswertung', 'Analysis', 'Analyse', 'Análisis'], nA: ['Angriff', 'Attack', 'Attaque', 'Ataque'],
+  tA: ['Wer angreift und wer blockt', 'Who attacks and who blocks', 'Qui attaque et qui contre', 'Quién ataca y quién bloquea'],
+  t0: ['Dein Team mit Bank', 'Your team and bench', 'Ton équipe et le banc', 'Tu equipo y el banquillo'],
+  t1: ['Wechsel und Libero', 'Subs and libero', 'Remplacements et libéro', 'Cambios y líbero'],
+  t2: ['Spieler, die du hast', 'Players you own', 'Joueurs que tu as', 'Jugadores que tienes'],
+  t3: ['Memories, die du hast', 'Memories you own', 'Memories que tu as', 'Memories que tienes'],
+  t4: ['Potentials, die du hast', 'Potentials you own', 'Potentiels que tu as', 'Potenciales que tienes'],
+  t5: ['Coaches, die du hast', 'Coaches you own', 'Coachs que tu as', 'Entrenadores que tienes'],
+  t6: ['Bonds und ihre Stufen', 'Bonds and their levels', 'Les bonds et leurs niveaux', 'Los bonds y sus niveles'],
+  t7: ['Was du an deiner CC-Strategie ändern solltest', 'What to change in your CC strategy', 'Ce qu’il faut changer dans ta stratégie de CC', 'Qué cambiar en tu estrategia de CC'],
+  back: ['Zurück', 'Back', 'Retour', 'Atrás'], next: ['Weiter', 'Next', 'Suivant', 'Siguiente'], toEval: ['Zur Auswertung', 'To the analysis', 'Vers l’analyse', 'Al análisis'],
+  all: ['Alle', 'All', 'Tous', 'Todos'], yes: ['Ja', 'Yes', 'Oui', 'Sí'], no: ['Nein', 'No', 'Non', 'No'], del: ['Löschen', 'Delete', 'Supprimer', 'Eliminar'],
+  delAsk: ['Wirklich löschen?', 'Delete it?', 'Supprimer ?', '¿Eliminar?'], cancel: ['Abbrechen', 'Cancel', 'Annuler', 'Cancelar'],
+  // 1 team
+  teamIntro: ['Stell dein CC-Team auf: sechs Starter, Libero und Bank. Tipp auf einen Platz, um einen Spieler zu wählen oder einzustellen.',
+    'Set up your CC team: six starters, libero and bench. Tap a spot to pick a player or set him up.',
+    'Compose ton équipe de CC : six titulaires, libéro et banc. Touche une place pour choisir un joueur ou le régler.',
+    'Prepara tu equipo de CC: seis titulares, líbero y banquillo. Toca un puesto para elegir un jugador o ajustarlo.'],
+  team: ['Team', 'Team', 'Équipe', 'Equipo'], starters: ['Startaufstellung', 'Starting lineup', 'Titulaires', 'Titulares'], libero: ['Libero', 'Libero', 'Libéro', 'Líbero'],
+  bench: ['Bank', 'Bench', 'Banc', 'Banquillo'], empty: ['Leer', 'Empty', 'Vide', 'Vacío'], addBench: ['Bankspieler hinzufügen', 'Add a bench player', 'Ajouter un remplaçant', 'Añadir un suplente'],
+  r1: ['hinten rechts, schlägt auf', 'back right, serves', 'arrière droit, sert', 'atrás derecha, saca'], r2: ['vorne rechts', 'front right', 'avant droit', 'delante derecha'],
+  r3: ['vorne Mitte', 'front middle', 'avant centre', 'delante centro'], r4: ['vorne links', 'front left', 'avant gauche', 'delante izquierda'],
+  r5: ['hinten links', 'back left', 'arrière gauche', 'atrás izquierda'], r6: ['hinten Mitte', 'back middle', 'arrière centre', 'atrás centro'],
+  rLi: ['kommt für einen Spieler hinten rein', 'comes in for a back-row player', 'entre pour un joueur arrière', 'entra por un jugador de atrás'],
+  teamStat: ['{0} von 6 Startern · Libero {1} · {2} auf der Bank', '{0} of 6 starters · libero {1} · {2} on the bench', '{0} titulaires sur 6 · libéro {1} · {2} sur le banc', '{0} de 6 titulares · líbero {1} · {2} en el banquillo'],
+  need6: ['Für die Auswertung braucht dein Team sechs Starter (Schritt 1).', 'The analysis needs six starters in your team (step 1).', 'L’analyse a besoin de six titulaires (étape 1).', 'El análisis necesita seis titulares en tu equipo (paso 1).'],
+  // 2 subs
+  subsIntro: ['Wer kommt wann rein? Bis zu vier Wechsel, dazu für wen der Libero spielt.', 'Who comes in when? Up to four subs, and whom the libero plays for.', 'Qui entre et quand ? Jusqu’à quatre remplacements, et pour qui joue le libéro.', '¿Quién entra y cuándo? Hasta cuatro cambios y por quién juega el líbero.'],
+  liFor: ['Libero ersetzt', 'Libero replaces', 'Le libéro remplace', 'El líbero sustituye a'],
+  noLibero: ['Kein Libero im Team. Du kannst ihn in Schritt 1 einsetzen.', 'No libero in the team. You can add one in step 1.', 'Pas de libéro dans l’équipe. Tu peux en ajouter un à l’étape 1.', 'No hay líbero en el equipo. Puedes añadirlo en el paso 1.'],
+  liInfo: ['Er kommt nur für einen passenden Spieler auf Position 5 oder 6 rein. „Aus“: Er wird nie eingewechselt.', 'He only comes in for a matching player on position 5 or 6. “Off”: he is never subbed in.', 'Il n’entre que pour un joueur du bon poste en position 5 ou 6. « Désactivé » : il n’entre jamais.', 'Solo entra por un jugador del puesto correcto en la posición 5 o 6. «Desactivado»: nunca entra.'],
+  subsT: ['Wechsel ({0} von 4)', 'Subs ({0} of 4)', 'Remplacements ({0} sur 4)', 'Cambios ({0} de 4)'], addSub: ['+ Wechsel', '+ Sub', '+ Remplacement', '+ Cambio'],
+  afterRally: ['Nach Rallye', 'After rally', 'Après l’échange', 'Tras el rally'], out: ['Raus', 'Out', 'Sort', 'Sale'], in: ['Rein', 'In', 'Entre', 'Entra'],
+  delSub: ['Wechsel entfernen', 'Remove sub', 'Retirer le remplacement', 'Quitar cambio'],
+  noSubs: ['Keine Wechsel geplant.', 'No subs planned.', 'Aucun remplacement prévu.', 'No hay cambios previstos.'],
+  // 4 characters
+  charsIntro: ['Markier alle Charaktere, die du im Spiel hast. Der Team Coach probiert sie in deinem Team aus. Mit dem Regler-Knopf stellst du Level, Skills, Memory und Potentials ein; ohne das rechnet er mit einer neuen Karte (Level 80, Skills auf 1, Skill 3 gesperrt, ohne Memory und Potentials).',
+    'Mark every character you own in the game. The Team Coach tries them in your team. The slider button sets level, skills, memory and potentials; without that he counts a new card (level 80, skills on 1, skill 3 locked, no memory and no potentials).',
+    'Coche tous les personnages que tu as dans le jeu. Le Team Coach les essaie dans ton équipe. Le bouton à curseurs règle niveau, skills, memory et potentiels ; sinon il compte une nouvelle carte (niveau 80, skills au 1, skill 3 verrouillé, sans memory ni potentiels).',
+    'Marca todos los personajes que tienes en el juego. El Team Coach los prueba en tu equipo. El botón de controles ajusta nivel, skills, memory y potenciales; sin eso cuenta una carta nueva (nivel 80, skills en 1, skill 3 bloqueado, sin memory ni potenciales).'],
+  charSum: ['<b>{0}</b> markiert, davon <b>{1}</b> eingestellt', '<b>{0}</b> marked, <b>{1}</b> of them set up', '<b>{0}</b> cochés, dont <b>{1}</b> réglés', '<b>{0}</b> marcados, <b>{1}</b> de ellos ajustados'],
+  allRoster: ['Alle aus dem Kader markieren', 'Mark everyone from the roster', 'Cocher tout l’effectif', 'Marcar toda la plantilla'],
+  clearAll: ['Alle Markierungen entfernen', 'Clear all marks', 'Tout décocher', 'Quitar todas las marcas'],
+  onlyMine: ['Nur markierte', 'Marked only', 'Cochés seulement', 'Solo marcados'],
+  searchChar: ['Suche: Korai, Jazz, Receive …', 'Search: Korai, Jazz, Receive …', 'Recherche : Korai, Jazz, Receive …', 'Buscar: Korai, Jazz, Receive …'],
+  nChars: ['{0} Charaktere', '{0} characters', '{0} personnages', '{0} personajes'], one: ['1 Treffer', '1 result', '1 résultat', '1 resultado'],
+  noHits: ['Keine Treffer.', 'No results.', 'Aucun résultat.', 'Sin resultados.'],
+  inTeam: ['im Team', 'in team', 'dans l’équipe', 'en el equipo'], setUp: ['{0} einstellen', 'Set up {0}', 'Régler {0}', 'Ajustar {0}'],
+  setUpDone: ['{0} ist eingestellt: ändern', '{0} is set up: change', '{0} est réglé : modifier', '{0} está ajustado: cambiar'],
+  teamOwn: ['{0} steht im Team und zählt immer als deiner.', '{0} is in the team and always counts as yours.', '{0} est dans l’équipe et compte toujours comme le tien.', '{0} está en el equipo y siempre cuenta como tuyo.'],
+  // 5 memories
+  memsIntro: ['Markier die Memories, die du hast, und stell ihre Stufe ein (★ wie im Spiel). Memories, die deine Teamspieler tragen, zählen immer.', 'Mark the memories you own and set their tier (★ as in the game). Memories your team players wear always count.', 'Coche les memories que tu as et règle leur rang (★ comme dans le jeu). Les memories que portent tes joueurs comptent toujours.', 'Marca las memories que tienes y ajusta su rango (★ como en el juego). Las memories que llevan tus jugadores siempre cuentan.'],
+  memSum: ['<b>{0}</b> markiert', '<b>{0}</b> marked', '<b>{0}</b> cochées', '<b>{0}</b> marcadas'],
+  searchMem: ['Suche: Jazz, Korai, Block …', 'Search: Jazz, Korai, Block …', 'Recherche : Jazz, Korai, Block …', 'Buscar: Jazz, Korai, Block …'],
+  nMems: ['{0} Memories', '{0} memories', '{0} memories', '{0} memories'], tier: ['Stufe', 'Tier', 'Rang', 'Rango'],
+  wornBy: ['an {0}', 'on {0}', 'sur {0}', 'en {0}'],
+  memWorn: ['{0} trägt diese Memory im Team. Sie zählt immer als deine.', '{0} wears this memory in the team. It always counts as yours.', '{0} porte cette memory dans l’équipe. Elle compte toujours comme la tienne.', '{0} lleva esta memory en el equipo. Siempre cuenta como tuya.'],
+  // 6 potentials
+  potsIntro: ['Alle deine Legendary-Potentials an einem Ort: der Scan vom {0}, die Teile aus den Potential-Kreisen deiner Spieler und neue Teile von hier. Was du hier änderst, bleibt gespeichert und gilt auch im Potential-Rechner. Hast du schon alles eingetragen, geh einfach weiter.',
+    'All your Legendary potentials in one place: the scan of {0}, the pieces in your players’ potential circles and new pieces from here. What you change here stays saved and also counts in the potential calculator. If everything is in already, just go on.',
+    'Tous tes potentiels Légendaires au même endroit : le scan du {0}, les pièces des cercles de potentiels de tes joueurs et les nouvelles pièces d’ici. Ce que tu changes ici reste enregistré et compte aussi dans le calculateur de potentiels. Si tout est déjà saisi, continue simplement.',
+    'Todos tus potenciales Legendarios en un sitio: el escaneo del {0}, las piezas de los círculos de potenciales de tus jugadores y las piezas nuevas de aquí. Lo que cambies aquí queda guardado y también cuenta en la calculadora de potenciales. Si ya está todo, sigue sin más.'],
+  potsIntroNew: ['Trag hier deine Legendary-Teile ein. Sie bleiben in deinem Browser gespeichert und gelten auch im Potential-Rechner. Teile, die du im Potential-Kreis deiner Spieler einträgst, erscheinen hier von selbst. Hast du schon alles eingetragen, geh einfach weiter.',
+    'Enter your Legendary pieces here. They stay saved in your browser and also count in the potential calculator. Pieces you enter in your players’ potential circles show up here on their own. If everything is in already, just go on.',
+    'Saisis ici tes pièces Légendaires. Elles restent enregistrées dans ton navigateur et comptent aussi dans le calculateur de potentiels. Les pièces saisies dans les cercles de potentiels de tes joueurs apparaissent ici d’elles-mêmes. Si tout est déjà saisi, continue simplement.',
+    'Introduce aquí tus piezas Legendarias. Se quedan guardadas en tu navegador y también cuentan en la calculadora de potenciales. Las piezas que pongas en los círculos de potenciales de tus jugadores aparecen aquí solas. Si ya está todo, sigue sin más.'],
+  potsEmpty: ['Noch keine Teile. Füg deine Teile mit „+ Teil hinzufügen“ hinzu.', 'No pieces yet. Add yours with “+ Add a piece”.', 'Pas encore de pièce. Ajoute les tiennes avec « + Ajouter une pièce ».', 'Aún no hay piezas. Añade las tuyas con «+ Añadir una pieza».'],
+  ownerQ: ['Bist du der Besitzer dieser Seite?', 'Do you own this page?', 'Cette page est à toi ?', '¿Eres el dueño de esta página?'],
+  potSum1: ['<b>1</b> Teil', '<b>1</b> piece', '<b>1</b> pièce', '<b>1</b> pieza'], potSumN: ['<b>{0}</b> Teile', '<b>{0}</b> pieces', '<b>{0}</b> pièces', '<b>{0}</b> piezas'],
+  addPiece: ['+ Teil hinzufügen', '+ Add a piece', '+ Ajouter une pièce', '+ Añadir una pieza'], newPiece: ['Neues Teil', 'New piece', 'Nouvelle pièce', 'Pieza nueva'],
+  savePiece: ['Teil speichern', 'Save piece', 'Enregistrer la pièce', 'Guardar pieza'], pieceSaved: ['Teil gespeichert', 'Piece saved', 'Pièce enregistrée', 'Pieza guardada'],
+  slot: ['Platz', 'Slot', 'Emplacement', 'Ranura'], main: ['Hauptwert', 'Main stat', 'Stat principale', 'Estadística principal'], level: ['Stufe', 'Level', 'Niveau', 'Nivel'],
+  subs: ['Nebenwerte', 'Substats', 'Stats secondaires', 'Secundarias'], rolls: ['{0} von {1} Würfen', '{0} of {1} rolls', '{0} tirages sur {1}', '{0} de {1} tiradas'],
+  addSubstat: ['+ Nebenwert', '+ Substat', '+ Stat secondaire', '+ Secundaria'], subKey: ['Nebenwert', 'Substat', 'Stat secondaire', 'Secundaria'],
+  rollLess: ['Ein Wurf weniger', 'One roll less', 'Un tirage de moins', 'Una tirada menos'], rollMore: ['Ein Wurf mehr', 'One roll more', 'Un tirage de plus', 'Una tirada más'],
+  fixedMain: ['fest auf diesem Platz', 'fixed on this slot', 'fixe sur cet emplacement', 'fija en esta ranura'], fromSet: ['kommt vom Set', 'comes from the set', 'vient du set', 'viene del set'],
+  pickSet: ['Wähl ein Set.', 'Pick a set.', 'Choisis un set.', 'Elige un set.'],
+  // pieces from screenshots (05.11.2026)
+  dzTitle: ['Teile aus Screenshots', 'Pieces from screenshots', 'Pièces depuis des captures', 'Piezas desde capturas'],
+  dzDrop: ['Screenshots hier ablegen oder einfügen', 'Drop or paste screenshots here', 'Dépose ou colle des captures ici', 'Suelta o pega capturas aquí'],
+  dzPick: ['Bilder auswählen', 'Choose pictures', 'Choisir des images', 'Elegir imágenes'],
+  dzHint: ['Ein Screenshot pro Teil, mit dem Teil-Fenster aus dem Spiel (Name, +Stufe, Main Stats, Sub Stats). Mehrere auf einmal gehen. Die Bilder bleiben in deinem Browser.', 'One screenshot per piece, with the piece window from the game (name, +level, Main Stats, Sub Stats). Several at once work. The pictures stay in your browser.', 'Une capture par pièce, avec la fenêtre de la pièce dans le jeu (nom, +niveau, Main Stats, Sub Stats). Plusieurs à la fois, c’est possible. Les images restent dans ton navigateur.', 'Una captura por pieza, con la ventana de la pieza del juego (nombre, +nivel, Main Stats, Sub Stats). Puedes subir varias a la vez. Las imágenes se quedan en tu navegador.'],
+  dzReading: ['Lese Bild {0} von {1} …', 'Reading picture {0} of {1} …', 'Lecture de l’image {0} sur {1} …', 'Leyendo la imagen {0} de {1} …'],
+  dzOk: ['Erkannt', 'Read', 'Reconnue', 'Reconocida'], dzCheck: ['Bitte prüfen', 'Please check', 'À vérifier', 'Revísala'],
+  dzNone: ['Kein Teil-Fenster gefunden', 'No piece window found', 'Aucune fenêtre de pièce trouvée', 'No se encontró la ventana de la pieza'],
+  dzDup: ['schon im Inventar', 'already in the inventory', 'déjà dans l’inventaire', 'ya en el inventario'],
+  dzAdd: ['Hinzufügen', 'Add', 'Ajouter', 'Añadir'], dzEdit: ['Bearbeiten', 'Edit', 'Modifier', 'Editar'], dzDiscard: ['Verwerfen', 'Discard', 'Écarter', 'Descartar'],
+  dzAddAll: ['Alle erkannten hinzufügen ({0})', 'Add all read pieces ({0})', 'Ajouter toutes les pièces reconnues ({0})', 'Añadir todas las reconocidas ({0})'],
+  dzClear: ['Liste leeren', 'Clear the list', 'Vider la liste', 'Vaciar la lista'],
+  dzAdded: ['{0} Teile hinzugefügt', '{0} pieces added', '{0} pièces ajoutées', '{0} piezas añadidas'], dzAdded1: ['1 Teil hinzugefügt', '1 piece added', '1 pièce ajoutée', '1 pieza añadida'],
+  dzIssLv: ['Stufe', 'level', 'niveau', 'nivel'], dzIssSet: ['Set', 'set', 'set', 'set'], dzIssSlot: ['Platz', 'slot', 'emplacement', 'ranura'],
+  dzIssMain: ['Hauptwert', 'main stat', 'stat principale', 'principal'], dzIssSub: ['Nebenwert', 'substat', 'stat secondaire', 'secundaria'],
+  dzIssRolls: ['Würfe passen nicht zur Stufe', 'rolls do not fit the level', 'les tirages ne collent pas au niveau', 'las tiradas no encajan con el nivel'],
+  rollRule: ['Ein Teil startet mit 3 oder 4 Nebenwerten und bekommt auf +3, +6, +9 und +12 je einen Wurf dazu, höchstens 5 auf einem.', 'A piece starts with 3 or 4 substats and gets one more roll at +3, +6, +9 and +12, at most 5 on one.', 'Une pièce commence avec 3 ou 4 stats secondaires et gagne un tirage à +3, +6, +9 et +12, 5 au plus sur une.', 'Una pieza empieza con 3 o 4 secundarias y gana una tirada en +3, +6, +9 y +12, como mucho 5 en una.'],
+  subMax: ['Bis zu {0} Nebenwerte, wie auf einem Teil ({1} gewählt).', 'Up to {0} substats, as many as a piece has ({1} chosen).', 'Jusqu’à {0} stats secondaires, autant qu’une pièce ({1} choisies).', 'Hasta {0} secundarias, tantas como una pieza ({1} elegidas).'],
+  anyMain: ['jeder Hauptwert', 'any main stat', 'toute stat principale', 'cualquier principal'],
+  where: ['Ort', 'Where', 'Où', 'Dónde'], whereInv: ['Im Inventar', 'In the inventory', 'Dans l’inventaire', 'En el inventario'], whereEq: ['An Spielern', 'On players', 'Sur des joueurs', 'En jugadores'],
+  who: ['Spieler', 'Player', 'Joueur', 'Jugador'], anyone: ['jeder', 'anyone', 'tous', 'todos'],
+  sort: ['Sortierung', 'Sort', 'Tri', 'Orden'], sortLv: ['Stufe', 'Level', 'Niveau', 'Nivel'], sortSet: ['Set', 'Set', 'Set', 'Set'], sortNew: ['Neueste zuerst', 'Newest first', 'Plus récentes', 'Más nuevas'],
+  resetF: ['Filter zurücksetzen', 'Reset filters', 'Réinitialiser les filtres', 'Quitar filtros'],
+  shown: ['{0} von {1} Teilen', '{0} of {1} pieces', '{0} pièces sur {1}', '{0} de {1} piezas'], more: ['{0} weitere zeigen', 'Show {0} more', 'Afficher {0} de plus', 'Mostrar {0} más'],
+  inv: ['Inventar', 'Inventory', 'Inventaire', 'Inventario'], locked: ['Inventar · gesperrt', 'Inventory · locked', 'Inventaire · verrouillée', 'Inventario · bloqueada'], onChar: ['an {0}', 'on {0}', 'sur {0}', 'en {0}'],
+  delPiece: ['Teil löschen', 'Delete piece', 'Supprimer la pièce', 'Eliminar pieza'], pieceDel: ['Teil gelöscht', 'Piece deleted', 'Pièce supprimée', 'Pieza eliminada'],
+  pieceDelOn: ['auch aus dem Kreis von {0} genommen', 'also taken out of {0}’s circle', 'retirée aussi du cercle de {0}', 'quitada también del círculo de {0}'],
+  noPieces: ['Keine Teile mit diesen Filtern.', 'No pieces with these filters.', 'Aucune pièce avec ces filtres.', 'Ninguna pieza con estos filtros.'],
+  // 7 coaches
+  coachTeam: ['Coach im Team', 'Coach in the team', 'Coach de l’équipe', 'Entrenador del equipo'],
+  noCoachT: ['Kein Coach', 'No coach', 'Aucun', 'Ninguno'],
+  psTitle: ['Potentials aus deinem Inventar', 'Potentials from your inventory', 'Potentiels de ton inventaire', 'Potenciales de tu inventario'],
+  psNone: ['{0} hat keine Potentials, und im Inventar fehlen passende Teile für alle 6 Plätze.', '{0} has no potentials, and your inventory lacks fitting pieces for all 6 slots.', '{0} n’a pas de potentiels, et ton inventaire n’a pas de pièces adaptées pour les 6 emplacements.', '{0} no tiene potenciales y en tu inventario faltan piezas adecuadas para los 6 huecos.'],
+  psEquip: ['{0} hat keine Potentials. {1} aus deinem Inventar anziehen?', '{0} has no potentials. Equip {1} from your inventory?', '{0} n’a pas de potentiels. Équiper {1} de ton inventaire ?', '{0} no tiene potenciales. ¿Equipar {1} de tu inventario?'],
+  psSwap: ['{0}: bessere Teile im Inventar für Platz {1}. Tauschen?', '{0}: better pieces in your inventory for slot {1}. Swap?', '{0} : de meilleures pièces dans ton inventaire pour l’emplacement {1}. Échanger ?', '{0}: piezas mejores en tu inventario para el hueco {1}. ¿Cambiar?'],
+  psEquipB: ['Anziehen', 'Equip', 'Équiper', 'Equipar'], psSwapB: ['Tauschen', 'Swap', 'Échanger', 'Cambiar'],
+  psAll: ['Alle übernehmen', 'Apply all', 'Tout appliquer', 'Aplicar todo'], psDone: ['Potentials übernommen', 'Potentials applied', 'Potentiels appliqués', 'Potenciales aplicados'],
+  coachIntro: ['Deine Coaches mit Seltenheit und Level wie im Spiel. Ein Team hat einen Coach; die Auswertung probiert alle aus.', 'Your coaches with rarity and level as in the game. A team has one coach; the analysis tries all of them.', 'Tes coachs avec rareté et niveau comme dans le jeu. Une équipe a un coach ; l’analyse les essaie tous.', 'Tus entrenadores con rareza y nivel como en el juego. Un equipo tiene un entrenador; el análisis los prueba todos.'],
+  rarity: ['Seltenheit', 'Rarity', 'Rareté', 'Rareza'], clevel: ['Coach-Level', 'Coach level', 'Niveau du coach', 'Nivel del entrenador'],
+  inTeamC: ['im Team', 'in team', 'dans l’équipe', 'en el equipo'], useC: ['Ins Team', 'Use in team', 'Mettre dans l’équipe', 'Usar en el equipo'],
+  paBtn: ['Positional Advantages', 'Positional Advantages', 'Positional Advantages', 'Positional Advantages'],
+  addC: ['Coach hinzufügen', 'Add a coach', 'Ajouter un coach', 'Añadir un entrenador'], addCo: ['{0} hinzufügen', 'Add {0}', 'Ajouter {0}', 'Añadir {0}'],
+  noCoach: ['Noch keine Coaches. Füg unten die hinzu, die du hast.', 'No coaches yet. Add the ones you own below.', 'Pas encore de coach. Ajoute ci-dessous ceux que tu as.', 'Aún no hay entrenadores. Añade abajo los que tienes.'],
+  coachAdded: ['Coach hinzugefügt', 'Coach added', 'Coach ajouté', 'Entrenador añadido'], coachDel: ['Coach gelöscht', 'Coach deleted', 'Coach supprimé', 'Entrenador eliminado'],
+  // 8 collection bonds
+  bkTeam: ['Team-Bonds', 'Team bonds', 'Bonds d’équipe', 'Bonds de equipo'], bkColl: ['Sammlungs-Bonds', 'Collection bonds', 'Bonds de collection', 'Bonds de colección'],
+  tbIntro: ['Team-Bonds wirken, solange alle Partner auf dem Feld stehen. Jeder Bond hat seine eigenen Sterne (1 bis 5) wie im Spiel; tipp auf die Zahl. Die Sterne gelten in allen Teams.', 'Team bonds work while all partners stand on the court. Every bond has its own stars (1 to 5) like in the game; tap the number. The stars count in every team.', 'Les bonds d’équipe agissent tant que tous les partenaires sont sur le terrain. Chaque bond a ses propres étoiles (1 à 5) comme dans le jeu ; touche le chiffre. Les étoiles valent pour toutes les équipes.', 'Los bonds de equipo funcionan mientras todos los compañeros están en la pista. Cada bond tiene sus propias estrellas (1 a 5), como en el juego; toca el número. Las estrellas cuentan en todos los equipos.'],
+  tbSum: ['<b>{0}</b> Team-Bonds · {1} mit eigenen Sternen', '<b>{0}</b> team bonds · {1} with their own stars', '<b>{0}</b> bonds d’équipe · {1} avec leurs propres étoiles', '<b>{0}</b> bonds de equipo · {1} con sus propias estrellas'],
+  tbNone: ['Keine Team-Bonds mit diesen Filtern.', 'No team bonds with these filters.', 'Aucun bond d’équipe avec ces filtres.', 'Ningún bond de equipo con estos filtros.'],
+  tbActive: ['Aktive Bonds', 'Active bonds', 'Bonds actifs', 'Bonds activos'],
+  tbActiveInfo: ['Wie unter dem Feld in der Aufstellung: Bonds, deren Partner alle in der Startaufstellung stehen. Tipp auf die Sterne; alle Bonds deiner Spieler stellst du in Schritt {0} ein.', 'Like under the court on the Lineup page: bonds whose partners all stand in the starting lineup. Tap the stars; you set all bonds of your players in step {0}.', 'Comme sous le terrain dans Composition : les bonds dont tous les partenaires sont titulaires. Touche les étoiles ; tous les bonds de tes joueurs se règlent à l’étape {0}.', 'Como debajo de la pista en Alineación: bonds cuyos compañeros están todos en la alineación titular. Toca las estrellas; todos los bonds de tus jugadores se ajustan en el paso {0}.'],
+  tbNoActive: ['Keine Bonds aktiv. Bonds zählen, wenn alle Partner in der Startaufstellung stehen.', 'No bonds active. Bonds count when all partners stand in the starting lineup.', 'Aucun bond actif. Les bonds comptent quand tous les partenaires sont titulaires.', 'Ningún bond activo. Los bonds cuentan cuando todos los compañeros están en la alineación titular.'],
+  collIntro: ['Sammlungs-Bonds (Bonds → Collection) gehören zum Konto und geben ihren Mitgliedern Werte, auch ohne die Partner im Team.', 'Collection bonds (Bonds → Collection) belong to the account and give their members stats, even without the partners in the team.', 'Les bonds de collection (Bonds → Collection) appartiennent au compte et donnent des stats à leurs membres, même sans les partenaires dans l’équipe.', 'Los bonds de colección (Bonds → Collection) pertenecen a la cuenta y dan estadísticas a sus miembros, incluso sin los compañeros en el equipo.'],
+  collSet: ['Stell ihre Stufen so ein wie im Spiel.', 'Set their levels as in the game.', 'Règle leurs niveaux comme dans le jeu.', 'Ajusta sus niveles como en el juego.'],
+  collReadInfo: ['Die Stufen sind aus dem Spiel gelesen. Steigt danach der niedrigste Rang (Sterne) unter den Mitgliedern, steigt die Stufe hier mit.', 'The levels were read from the game. When the lowest rank (stars) among the members rises afterwards, the level here rises with it.', 'Les niveaux ont été lus dans le jeu. Si le rang (étoiles) le plus bas parmi les membres monte ensuite, le niveau monte ici aussi.', 'Los niveles se leyeron del juego. Si después sube el rango (estrellas) más bajo entre los miembros, el nivel sube aquí también.'],
+  collAutoInfo: ['Die Stufen kommen von selbst aus deinen Spielern, wie die Resonance: Ein Bond zählt, wenn dir alle Mitglieder gehören, und seine Stufe ist der niedrigste Rang (Sterne) unter ihnen: 2 Sterne Lv 1, 3 Lv 2, 4 Lv 3, 5 Lv 4, 6 Lv 5. Die Sterne liest der HFH-Bot beim Spieler-Scan; fehlen sie, schätzt die Seite sie aus dem Level. Wen du nur angehakt hast, der zählt als Level 80.', 'The levels come from your players by themselves, like the resonance: a bond counts when you own all its members, and its level is the lowest rank (stars) among them: 2 stars Lv 1, 3 Lv 2, 4 Lv 3, 5 Lv 4, 6 Lv 5. The HFH-Bot reads the stars in the player scan; without them the page estimates them from the level. Players you only ticked count as level 80.', 'Les niveaux viennent tout seuls de tes joueurs, comme la résonance : un bond compte quand tu possèdes tous ses membres, et son niveau est le rang (étoiles) le plus bas parmi eux : 2 étoiles Lv 1, 3 Lv 2, 4 Lv 3, 5 Lv 4, 6 Lv 5. Le HFH-Bot lit les étoiles lors du scan des joueurs ; sans elles, la page les estime d’après le niveau. Les joueurs seulement cochés comptent comme niveau 80.', 'Los niveles salen solos de tus jugadores, como la resonancia: un bond cuenta cuando tienes a todos sus miembros, y su nivel es el rango (estrellas) más bajo entre ellos: 2 estrellas Lv 1, 3 Lv 2, 4 Lv 3, 5 Lv 4, 6 Lv 5. El HFH-Bot lee las estrellas en el escaneo de jugadores; sin ellas, la página las estima por el nivel. Los jugadores solo marcados cuentan como nivel 80.'],
+  bondAutoT: ['aus deinen Spielern berechnet (niedrigste Sterne)', 'computed from your players (lowest stars)', 'calculé d’après tes joueurs (étoiles les plus basses)', 'calculado de tus jugadores (estrellas más bajas)'],
+  bondMissing: ['aus (fehlt dir ein Mitglied)', 'off (you lack a member)', 'désactivé (il te manque un membre)', 'desactivado (te falta un miembro)'],
+  bondLack: ['fehlt dir', 'you lack this one', 'il te manque', 'te falta'], bondReadT: ['im Spiel gelesen (dir fehlt heute ein Mitglied)', 'read in the game (you lack a member today)', 'lu dans le jeu (il te manque un membre aujourd’hui)', 'leído en el juego (hoy te falta un miembro)'],
+  bondReset: ['Eigene Stufen zurücksetzen', 'Reset own levels', 'Réinitialiser les niveaux choisis', 'Restablecer niveles propios'],
+  collDef: ['Stufe aller Bonds, die du nicht eigens einstellst', 'Level of every bond you do not set on its own', 'Niveau des bonds que tu ne règles pas un par un', 'Nivel de los bonds que no ajustas uno a uno'],
+  off: ['aus', 'off', 'désactivé', 'desactivado'], std: ['wie oben ({0})', 'as above ({0})', 'comme au-dessus ({0})', 'como arriba ({0})'],
+  showTeam: ['Mit deinem Team', 'With your team', 'Avec ton équipe', 'Con tu equipo'], showMine: ['Mit deinen Spielern', 'With your players', 'Avec tes joueurs', 'Con tus jugadores'],
+  searchBond: ['Suche: Bond oder Spieler', 'Search: bond or player', 'Recherche : bond ou joueur', 'Buscar: bond o jugador'],
+  bondSumG: ['<b>{0}</b> Bonds · aus dem Spiel gelesen', '<b>{0}</b> bonds · read from the game', '<b>{0}</b> bonds · lus dans le jeu', '<b>{0}</b> bonds · leídos del juego'],
+  bondSum: ['<b>{0}</b> Bonds · {1} eigens eingestellt', '<b>{0}</b> bonds · {1} set on their own', '<b>{0}</b> bonds · {1} réglés un par un', '<b>{0}</b> bonds · {1} ajustados uno a uno'],
+  noBonds: ['Keine Bonds mit diesen Filtern.', 'No bonds with these filters.', 'Aucun bond avec ces filtres.', 'Ningún bond con estos filtros.'],
+  bondLv: ['{0}: Stufe', '{0}: level', '{0} : niveau', '{0}: nivel'],
+  // 9 analysis
+  evalIntro: ['Der Simulator probiert alles aus, was du mit deinen Sachen ändern kannst: Aufstellung, Wechsel, Libero, deine Spieler bis zu einem ganz neuen Lineup aus deinem Inventar, Memories für alle, die spielen, Potentials fürs ganze Team und Coaches, dazu Upgrades, die sich im Spiel lohnen. Jede Änderung spielt dieselben Matches mit denselben Zufallszahlen wie dein Team jetzt.',
+    'The simulator tries everything you can change with what you own: lineup, subs, libero, your players up to a whole new lineup from your inventory, memories for everybody who plays, potentials for the whole team and coaches, plus upgrades worth doing in the game. Every change plays the same matches with the same random numbers as your team now.',
+    'Le simulateur essaie tout ce que tu peux changer avec ce que tu as : composition, remplacements, libéro, tes joueurs jusqu’à une toute nouvelle composition de ton inventaire, memories pour tous ceux qui jouent, potentiels pour toute l’équipe et coachs, plus les améliorations qui valent le coup en jeu. Chaque changement joue les mêmes matchs avec les mêmes nombres aléatoires que ton équipe actuelle.',
+    'El simulador prueba todo lo que puedes cambiar con lo que tienes: alineación, cambios, líbero, tus jugadores hasta una alineación nueva con tu inventario, memories para todos los que juegan, potenciales para todo el equipo y entrenadores, además de mejoras que valen la pena en el juego. Cada cambio juega los mismos partidos con los mismos números aleatorios que tu equipo ahora.'],
+  sumTeamT: ['Team:', 'Team:', 'Équipe :', 'Equipo:'], sumOwnT: ['Dein Besitz:', 'You own:', 'Tu as :', 'Tienes:'],
+  sumTeam: ['{0} von 6 Startern, Libero {1}, {2} auf der Bank, {3} Wechsel', '{0} of 6 starters, libero {1}, {2} on the bench, {3} subs', '{0} titulaires sur 6, libéro {1}, {2} sur le banc, {3} remplacements', '{0} de 6 titulares, líbero {1}, {2} en el banquillo, {3} cambios'],
+  sumOwnA: ['{0} Spieler · {1} Memories · {2} Potential-Teile · {3} Coaches · {4} Sammlungs-Bonds', '{0} players · {1} memories · {2} potential pieces · {3} coaches · {4} collection bonds', '{0} joueurs · {1} memories · {2} pièces de potentiel · {3} coachs · {4} bonds de collection', '{0} jugadores · {1} memories · {2} piezas de potencial · {3} entrenadores · {4} bonds de colección'],
+  sumOwn: ['{0} Spieler · {1} Memories · {2} Potential-Teile · {3} Coaches · Sammlungs-Bonds Stufe {4} ({5} eigens)', '{0} players · {1} memories · {2} potential pieces · {3} coaches · collection bonds level {4} ({5} on their own)', '{0} joueurs · {1} memories · {2} pièces de potentiel · {3} coachs · bonds de collection niveau {4} ({5} un par un)', '{0} jugadores · {1} memories · {2} piezas de potencial · {3} entrenadores · bonds de colección nivel {4} ({5} uno a uno)'],
+  cPlan: ['Aufstellung, Wechsel und Libero', 'Lineup, subs and libero', 'Composition, remplacements et libéro', 'Alineación, cambios y líbero'],
+  cChars: ['Deine Spieler', 'Your players', 'Tes joueurs', 'Tus jugadores'], cMem: ['Deine Memories', 'Your memories', 'Tes memories', 'Tus memories'],
+  cPot: ['Deine Potentials', 'Your potentials', 'Tes potentiels', 'Tus potenciales'], cCoach: ['Deine Coaches', 'Your coaches', 'Tes coachs', 'Tus entrenadores'],
+  start: ['Auswertung starten', 'Start the analysis', 'Lancer l’analyse', 'Iniciar el análisis'], again: ['Neu berechnen', 'Calculate again', 'Recalculer', 'Volver a calcular'],
+  time: ['Dauert je nach Gerät 1 bis 3 Minuten.', 'Takes 1 to 3 minutes depending on the device.', 'Prend 1 à 3 minutes selon l’appareil.', 'Tarda de 1 a 3 minutos según el dispositivo.'],
+  ph0: ['Dein Team wird gemessen …', 'Measuring your team …', 'Mesure de ton équipe …', 'Midiendo tu equipo …'],
+  ph1: ['{0} Änderungen im Kurztest …', '{0} changes in a quick test …', '{0} changements en test rapide …', '{0} cambios en prueba rápida …'],
+  ph2: ['Die besten {0} genauer …', 'The best {0} in more detail …', 'Les {0} meilleurs plus en détail …', 'Los {0} mejores con más detalle …'],
+  ph3: ['Beste Kombination …', 'Best combination …', 'Meilleure combinaison …', 'Mejor combinación …'],
+  running: ['{0} von {1} Matches', '{0} of {1} matches', '{0} matchs sur {1}', '{0} de {1} partidos'],
+  cores: [' · parallel auf {0} Kernen', ' · in parallel on {0} cores', ' · en parallèle sur {0} cœurs', ' · en paralelo en {0} núcleos'],
+  your: ['Dein Team jetzt', 'Your team now', 'Ton équipe actuelle', 'Tu equipo ahora'], avgN: ['Ø Score in {0} Matches', 'average score in {0} matches', 'score moyen sur {0} matchs', 'puntuación media en {0} partidos'],
+  comboT: ['Alles zusammen', 'Everything together', 'Tout ensemble', 'Todo junto'],
+  comboD: ['Diese {0} Änderungen zusammen: Ø {1}', 'These {0} changes together: avg {1}', 'Ces {0} changements ensemble : moy. {1}', 'Estos {0} cambios juntos: media {1}'],
+  applyAll: ['Alle übernehmen', 'Apply all', 'Tout appliquer', 'Aplicar todo'], single: ['Einzeln', 'One by one', 'Un par un', 'Uno a uno'],
+  apply: ['Übernehmen', 'Apply', 'Appliquer', 'Aplicar'], applied: ['Übernommen', 'Applied', 'Appliqué', 'Aplicado'],
+  alt: ['Weitere Varianten dieses Vorschlags: {0} (bis +{1})', 'More variants of this suggestion: {0} (up to +{1})', 'Autres variantes de cette suggestion : {0} (jusqu’à +{1})', 'Más variantes de esta sugerencia: {0} (hasta +{1})'],
+  applyNote: ['„Übernehmen“ ändert nur das Team hier im Simulator, nichts im Spiel. Im Spiel stellst du es von Hand um, oder der Team Coach im HFH Client macht es für dich.', '“Apply” only changes the team here in the simulator, nothing in your game. In the game you change it by hand, or the Team Coach in the HFH Client does it for you.', '« Appliquer » ne change que l’équipe ici dans le simulateur, rien dans ton jeu. Dans le jeu, tu le fais à la main, ou le Team Coach du HFH Client le fait pour toi.', '“Aplicar” solo cambia el equipo aquí en el simulador, nada en tu juego. En el juego lo cambias a mano, o el Team Coach del HFH Client lo hace por ti.'],
+  applyTip: ['Ändert nur den Simulator, nichts im Spiel', 'Only changes the simulator, nothing in your game', 'Ne change que le simulateur, rien dans ton jeu', 'Solo cambia el simulador, nada en tu juego'],
+  simNow: ['Team simulieren', 'Simulate the team', 'Simuler l’équipe', 'Simular el equipo'],
+  appliedT: ['Übernommen. Simulier neu für die genaue Zahl.', 'Applied. Simulate again for the exact number.', 'Appliqué. Relance la simulation pour le chiffre exact.', 'Aplicado. Vuelve a simular para el número exacto.'],
+  none: ['Mit dem, was du hast, bringt keine Änderung mehr als 0,3 %. Dein Team ist schon gut aufgestellt.', 'With what you own, no change gains more than 0.3%. Your team is already set up well.', 'Avec ce que tu as, aucun changement n’apporte plus de 0,3 %. Ton équipe est déjà bien réglée.', 'Con lo que tienes, ningún cambio aporta más del 0,3 %. Tu equipo ya está bien montado.'],
+  nothing: ['Mit dieser Auswahl gibt es nichts zu testen.', 'There is nothing to test with this selection.', 'Rien à tester avec cette sélection.', 'No hay nada que probar con esta selección.'],
+  noGain: ['Ohne Gewinn über 0,3 %: {0}.', 'Nothing above 0.3%: {0}.', 'Rien au-dessus de 0,3 % : {0}.', 'Nada por encima del 0,3 %: {0}.'],
+  tested: ['{0} Änderungen getestet in {2} s. Alles, was hier steht, hat danach noch einmal {1} neue Matches gespielt. Daher kommen die Zahlen, und was dabei nichts gebracht hat, fehlt.', '{0} changes tested in {2} s. Everything shown here then played {1} new matches. That is where the numbers come from, and what gained nothing in them is left out.', '{0} changements testés en {2} s. Tout ce qui est affiché a ensuite joué {1} nouveaux matchs. Les chiffres viennent de là, et ce qui n’y a rien apporté est écarté.', '{0} cambios probados en {2} s. Todo lo que ves aquí jugó después {1} partidos nuevos. De ahí salen los números, y lo que no aportó nada queda fuera.'],
+  stale: ['Das Team hat sich seit der Auswertung geändert. Rechne neu, bevor du weitere Vorschläge übernimmst.', 'The team changed since the analysis. Calculate again before you apply more suggestions.', 'L’équipe a changé depuis l’analyse. Recalcule avant d’appliquer d’autres suggestions.', 'El equipo cambió desde el análisis. Vuelve a calcular antes de aplicar más sugerencias.'],
+  missing: ['Ein Teil davon hast du nicht mehr. Rechne neu.', 'You no longer have one of these pieces. Calculate again.', 'Tu n’as plus une de ces pièces. Recalcule.', 'Ya no tienes una de estas piezas. Vuelve a calcular.'],
+  clash: ['Passt nicht mehr zu einem übernommenen Vorschlag.', 'No longer fits a suggestion you applied.', 'Ne va plus avec une suggestion appliquée.', 'Ya no encaja con una sugerencia aplicada.'],
+  pieces: ['Teile ansehen', 'Show the pieces', 'Voir les pièces', 'Ver las piezas'], notMine: ['Hab ich nicht mehr', 'I don’t have it', 'Je ne l’ai plus', 'Ya no la tengo'],
+  fromInv: ['aus dem Inventar', 'from the inventory', 'de l’inventaire', 'del inventario'], fromChar: ['von {0}', 'from {0}', 'de {0}', 'de {0}'], hasIt: ['trägt er schon', 'already his', 'déjà à lui', 'ya la lleva'],
+  presetWarn: ['Mit Vorlage-Potentials (perfekt +12) statt deiner echten Teile: {0}. Vorschläge aus deinen Teilen zählen bei ihnen nur, wenn sie besser sind als die Vorlage.', 'With preset potentials (perfect +12) instead of your real pieces: {0}. For them, builds from your pieces only show up when they beat the preset.', 'Avec des potentiels de modèle (parfaits +12) au lieu de tes vraies pièces : {0}. Pour eux, les montages avec tes pièces n’apparaissent que s’ils battent le modèle.', 'Con potenciales de plantilla (perfectos +12) en lugar de tus piezas reales: {0}. Para ellos, las combinaciones con tus piezas solo aparecen si superan la plantilla.'],
+  kplan: ['Plan', 'Plan', 'Plan', 'Plan'], kchars: ['Spieler', 'Player', 'Joueur', 'Jugador'], kmem: ['Memory', 'Memory', 'Memory', 'Memory'], kpot: ['Potentials', 'Potentials', 'Potentiels', 'Potenciales'], kcoach: ['Coach', 'Coach', 'Coach', 'Entrenador'],
+  dPot: ['{0}: Potentials aus deinen Teilen, {1} ({2} von 6 neu)', '{0}: potentials from your pieces, {1} ({2} of 6 new)', '{0} : potentiels avec tes pièces, {1} ({2} sur 6 nouvelles)', '{0}: potenciales con tus piezas, {1} ({2} de 6 nuevas)'],
+  dMemT: ['{0}: {1} (Stufe {2}) statt {3}', '{0}: {1} (tier {2}) instead of {3}', '{0} : {1} (rang {2}) au lieu de {3}', '{0}: {1} (rango {2}) en lugar de {3}'],
+  dMemT0: ['{0}: {1} (Stufe {2}), bisher keine Memory', '{0}: {1} (tier {2}), no memory so far', '{0} : {1} (rang {2}), aucune memory jusqu’ici', '{0}: {1} (rango {2}), sin memory hasta ahora'],
+  dMemUp: ['{0}: {1} auf Stufe {2}, so wie du sie hast', '{0}: {1} on tier {2}, as you own it', '{0} : {1} au rang {2}, comme tu l’as', '{0}: {1} en rango {2}, como la tienes'],
+  dCoach: ['Coach {0} ({1}, Lv {2}) statt {3} ({4}, Lv {5})', 'Coach {0} ({1}, Lv {2}) instead of {3} ({4}, Lv {5})', 'Coach {0} ({1}, Niv. {2}) au lieu de {3} ({4}, Niv. {5})', 'Entrenador {0} ({1}, Nv. {2}) en lugar de {3} ({4}, Nv. {5})'],
+  dCoachTeam: ['Dein Coach {0} ({1}, Lv {2}) statt {3}, der mit diesem Team kam', 'Your coach {0} ({1}, Lv {2}) instead of {3}, who came with this team', 'Ton coach {0} ({1}, Niv. {2}) au lieu de {3}, fourni avec cette équipe', 'Tu entrenador {0} ({1}, Nv. {2}) en lugar de {3}, que venía con este equipo'],
+  dCoachTeamSame: ['Deinen eigenen {0} einsetzen ({1}, Lv {2}): Der {0}, der mit diesem Team kam, hat andere Positional Advantages', 'Use your own {0} ({1}, Lv {2}): the {0} who came with this team has other Positional Advantages', 'Prendre ton propre {0} ({1}, Niv. {2}) : le {0} fourni avec cette équipe a d’autres Positional Advantages', 'Usar tu propio {0} ({1}, Nv. {2}): el {0} que venía con este equipo tiene otras Positional Advantages'],
+  dCoachSame: ['Andere Kopie von Coach {0}: {1}, Lv {2}, Rating {3} statt {4}, Lv {5}, Rating {6}', 'Another copy of coach {0}: {1}, Lv {2}, rating {3} instead of {4}, Lv {5}, rating {6}', 'Autre exemplaire du coach {0} : {1}, Niv. {2}, rating {3} au lieu de {4}, Niv. {5}, rating {6}', 'Otra copia del entrenador {0}: {1}, Nv. {2}, rating {3} en lugar de {4}, Nv. {5}, rating {6}'],
+  dCoach0: ['Coach {0} ({1}, Lv {2}) einsetzen', 'Use coach {0} ({1}, Lv {2})', 'Prendre le coach {0} ({1}, Niv. {2})', 'Usar al entrenador {0} ({1}, Nv. {2})'],
+  dCoachU: ['Coach {0} ({1}, Lv {2}), Bonus immer auf {3} (neu starten, bis er dort liegt)', 'Coach {0} ({1}, Lv {2}), bonus always on {3} (restart until it lands on him)', 'Coach {0} ({1}, Niv. {2}), bonus toujours sur {3} (relancer jusqu’à ce qu’il tombe sur lui)', 'Entrenador {0} ({1}, Nv. {2}), bono siempre en {3} (reiniciar hasta que caiga en él)'],
+  dUkai: ['Ukai-Bonus immer auf {0} (neu starten, bis er dort liegt)', 'Ukai bonus always on {0} (restart until it lands on him)', 'Bonus d’Ukai toujours sur {0} (relancer jusqu’à ce qu’il tombe sur lui)', 'Bono de Ukai siempre en {0} (reiniciar hasta que caiga en él)'],
+  dUkaiR: ['Ukai-Bonus zufällig lassen', 'Leave the Ukai bonus random', 'Laisser le bonus d’Ukai au hasard', 'Dejar el bono de Ukai al azar'],
+  dLfor: ['Libero ersetzt {0} statt {1}', 'Libero replaces {0} instead of {1}', 'Le libéro remplace {0} au lieu de {1}', 'El líbero sustituye a {0} en lugar de {1}'],
+  dLforOff: ['Libero nie einwechseln (statt für {0})', 'Never sub the libero in (instead of for {0})', 'Ne jamais faire entrer le libéro (au lieu de pour {0})', 'No meter nunca al líbero (en lugar de por {0})'],
+  dDefault: [' (neue Karte: Skills auf 1, S3 gesperrt)', ' (new card: skills on 1, S3 locked)', ' (nouvelle carte : skills au 1, S3 verrouillé)', ' (carta nueva: skills en 1, S3 bloqueado)'],
+  // 06.11.2026: team potentials, a better lineup, upgrades for later, the best team for comparison
+  dWithPot: [', mit Potentials aus deinen Teilen ({0})', ', with potentials from your pieces ({0})', ', avec des potentiels de tes pièces ({0})', ', con potenciales de tus piezas ({0})'],
+  dWithMemX: [', mit der Memory {0} (Stufe {1})', ', with the memory {0} (tier {1})', ', avec la memory {0} (rang {1})', ', con la memory {0} (rango {1})'],
+  dWithMem: [', mit seiner Memory {0} (Stufe {1})', ', with his memory {0} (tier {1})', ', avec sa memory {0} (rang {1})', ', con su memory {0} (rango {1})'],
+  dPotTeam: ['Potentials für {0} Spieler aus deinen Teilen, im Team getestet, jedes Teil nur einmal ({1})', 'Potentials for {0} players from your pieces, tested in your team, each piece only once ({1})', 'Potentiels pour {0} joueurs avec tes pièces, testés dans ton équipe, chaque pièce une seule fois ({1})', 'Potenciales para {0} jugadores con tus piezas, probados en tu equipo, cada pieza una sola vez ({1})'],
+  dLineup: ['Besseres Lineup aus deinem Inventar, {0} Wechsel: {1}', 'Better lineup from your inventory, {0} changes: {1}', 'Meilleure composition avec ton inventaire, {0} changements : {1}', 'Mejor alineación con tu inventario, {0} cambios: {1}'],
+  dFor: ['{0} für {1}', '{0} for {1}', '{0} pour {1}', '{0} por {1}'],
+  dSkill: ['{0}: {1} auf Stufe {2} (jetzt {3})', '{0}: {1} to level {2} (now {3})', '{0} : {1} au niveau {2} (actuellement {3})', '{0}: {1} a nivel {2} (ahora {3})'],
+  dSkillU: ['{0}: S3 freischalten und auf Stufe {1}', '{0}: unlock S3 and raise it to level {1}', '{0} : débloquer S3 et le monter au niveau {1}', '{0}: desbloquear S3 y subirla a nivel {1}'],
+  dSkillAll: ['{0}: alle Skills aufs Maximum ({1})', '{0}: every skill to the maximum ({1})', '{0} : tous les skills au maximum ({1})', '{0}: todas las skills al máximo ({1})'],
+  dMemLv: ['{0}: Memory {1} auf Stufe 5 (jetzt {2})', '{0}: memory {1} to tier 5 (now {2})', '{0} : memory {1} au rang 5 (actuellement {2})', '{0}: memory {1} a rango 5 (ahora {2})'],
+  dLv: ['{0}: Level 80 (jetzt {1})', '{0}: level 80 (now {1})', '{0} : niveau 80 (actuellement {1})', '{0}: nivel 80 (ahora {1})'],
+  dPcLv: ['{0}: Potential-Teile auf +12 ({1} darunter; gerechnet mit den Würfen, die ein Level-up im Schnitt gibt)', '{0}: potential pieces to +12 ({1} below; counted with the rolls a level-up gives on average)', '{0} : pièces de potentiel à +12 ({1} en dessous ; calculé avec les jets moyens d’une montée de niveau)', '{0}: piezas de potencial a +12 ({1} por debajo; calculado con las tiradas medias de una subida de nivel)'],
+  dMemNew: ['{0}: Memory {1} holen (Stufe 5, hast du noch nicht)', '{0}: get the memory {1} (tier 5, you don’t have it yet)', '{0} : obtenir la memory {1} (rang 5, tu ne l’as pas encore)', '{0}: conseguir la memory {1} (rango 5, aún no la tienes)'],
+  cUpg: ['Upgrades fürs Spiel', 'Upgrades for the game', 'Améliorations en jeu', 'Mejoras en el juego'],
+  kupg: ['Upgrade', 'Upgrade', 'Amélioration', 'Mejora'], kline: ['Lineup', 'Lineup', 'Composition', 'Alineación'],
+  gChars: ['Lineup und Spieler', 'Lineup and players', 'Composition et joueurs', 'Alineación y jugadores'], gPot: ['Potentials', 'Potentials', 'Potentiels', 'Potenciales'],
+  gMem: ['Memories', 'Memories', 'Memories', 'Memories'], gPlan: ['Plan', 'Plan', 'Plan', 'Plan'], gCoach: ['Coach', 'Coach', 'Coach', 'Entrenador'],
+  upgT: ['Upgrades, die sich lohnen', 'Upgrades worth it', 'Améliorations rentables', 'Mejoras que valen la pena'],
+  upgD: ['Für später: Sie kosten im Spiel Material. Hast du eins gemacht, tipp auf „Im Spiel gemacht“.', 'For later: they cost materials in the game. Once you did one, tap “Done in the game”.', 'Pour plus tard : elles coûtent des matériaux en jeu. Une fois faite, touche « Fait en jeu ».', 'Para más adelante: cuestan materiales en el juego. Cuando hagas una, toca «Hecho en el juego».'],
+  upgNone: ['Kein Upgrade bringt mehr als 0,3 %.', 'No upgrade gains more than 0.3%.', 'Aucune amélioration n’apporte plus de 0,3 %.', 'Ninguna mejora aporta más del 0,3 %.'],
+  upgApply: ['Im Spiel gemacht', 'Done in the game', 'Fait en jeu', 'Hecho en el juego'],
+  phP: ['Potentials im Team: {0} …', 'Potentials in your team: {0} …', 'Potentiels dans ton équipe : {0} …', 'Potenciales en tu equipo: {0} …'],
+  phD: ['Tiefe Suche: {0} Paare von Änderungen …', 'Deep search: {0} pairs of changes …', 'Recherche approfondie : {0} paires de changements …', 'Búsqueda profunda: {0} pares de cambios …'],
+  phL: ['Besseres Lineup, Runde {0} …', 'Better lineup, round {0} …', 'Meilleure composition, tour {0} …', 'Mejor alineación, ronda {0} …'],
+  // „Automatisch verbessern“ (23.12.2026)
+  autoB: ['Automatisch verbessern', 'Improve automatically', 'Améliorer automatiquement', 'Mejorar automáticamente'],
+  autoH: ['Automatisch: übernimmt den besten Vorschlag und sucht mit dem neuen Team weiter, bis nichts mehr hilft (höchstens {0} Runden). Danach siehst du jede Änderung und kannst alles mit einem Klick rückgängig machen.', 'Automatically: applies the best suggestion and keeps searching with the new team until nothing helps any more (at most {0} rounds). Then you see every change and can undo everything with one click.', 'Automatiquement : applique la meilleure suggestion et continue avec la nouvelle équipe jusqu’à ce que plus rien n’aide ({0} tours au maximum). Ensuite, tu vois chaque changement et tu peux tout annuler d’un clic.', 'Automáticamente: aplica la mejor sugerencia y sigue buscando con el equipo nuevo hasta que ya nada ayuda (como mucho {0} rondas). Después ves cada cambio y puedes deshacerlo todo con un clic.'],
+  autoRun: ['Automatisch verbessern: Runde {0} von höchstens {1}', 'Improving automatically: round {0} of at most {1}', 'Amélioration automatique : tour {0} sur {1} au maximum', 'Mejora automática: ronda {0} de {1} como mucho'],
+  autoCmp: ['Automatisch verbessern: Vergleich von vorher und jetzt …', 'Improving automatically: comparing before and now …', 'Amélioration automatique : comparaison avant et maintenant …', 'Mejora automática: comparando antes y ahora …'],
+  autoSoFar: ['Bisher übernommen', 'Applied so far', 'Appliqué jusqu’ici', 'Aplicado hasta ahora'],
+  autoT: ['Automatisch verbessert', 'Improved automatically', 'Amélioré automatiquement', 'Mejorado automáticamente'],
+  autoFT: ['Ø Score vorher {0}, jetzt {1}', 'Average score before {0}, now {1}', 'Score moyen avant {0}, maintenant {1}', 'Puntuación media antes {0}, ahora {1}'],
+  autoSteps: ['{0} Änderungen in {1} Runden, {2} Min.', '{0} changes in {1} rounds, {2} min', '{0} changements en {1} tours, {2} min', '{0} cambios en {1} rondas, {2} min'],
+  autoStop: ['Du hast abgebrochen. Was bis dahin geholfen hat, ist übernommen.', 'You stopped it. What helped until then is applied.', 'Tu as arrêté. Ce qui aidait jusque-là est appliqué.', 'Lo has parado. Lo que ayudaba hasta ahí está aplicado.'],
+  autoNone: ['Dein Team ist mit dem, was du hast, schon so gut, wie der Coach es bauen kann. Nichts wurde geändert.', 'With what you own, your team is already as good as the coach can build it. Nothing was changed.', 'Avec ce que tu as, ton équipe est déjà aussi bonne que le coach peut la faire. Rien n’a été changé.', 'Con lo que tienes, tu equipo ya es tan bueno como el coach puede hacerlo. No se cambió nada.'],
+  autoUndo: ['Rückgängig', 'Undo', 'Annuler', 'Deshacer'],
+  autoUndone: ['Dein Team steht wieder wie vorher.', 'Your team is as it was before.', 'Ton équipe est de nouveau comme avant.', 'Tu equipo vuelve a estar como antes.'],
+  phN: ['Gegenprobe mit neuen Matches …', 'Cross-check with new matches …', 'Contre-épreuve sur de nouveaux matchs …', 'Comprobación con partidos nuevos …'],
+  phRef: ['Vergleich mit dem besten Team …', 'Comparing with the best team …', 'Comparaison avec la meilleure équipe …', 'Comparando con el mejor equipo …'],
+  refT: ['Zum Vergleich, das beste Team mit allen Charakteren (Bestes JP-Team, alles gebaut, Sammlungs-Bonds Lv 5) mit deinen Cheers', 'For comparison, the best team with every character (Best JP team, fully built, collection bonds Lv 5) with your cheers', 'Pour comparer, la meilleure équipe avec tous les personnages (Meilleure équipe JP, tout monté, bonds de collection Lv 5) avec tes cheers', 'Para comparar, el mejor equipo con todos los personajes (Mejor equipo JP, todo mejorado, bonds de colección Lv 5) con tus cheers'],
+  refUp: ['{0} mehr als dein Team', '{0} more than your team', '{0} de plus que ton équipe', '{0} más que tu equipo'],
+  psTested: ['Im Team getestet: Zuerst wählen die Spieler, die bis zum Schluss auf dem Feld stehen, die mit den meisten Punkten vorn, dann die übrigen; jedes Teil nur einmal. Die Zahl ist, was es in deinem Team bringt.', 'Tested in your team: the players who stay on the court to the end choose first, the biggest scorers ahead, then the rest; each piece only once. The number is what it brings in your team.', 'Testé dans ton équipe : les joueurs qui restent sur le terrain jusqu’à la fin choisissent d’abord, les meilleurs marqueurs en tête, puis les autres ; chaque pièce une seule fois. Le chiffre est ce que ça apporte dans ton équipe.', 'Probado en tu equipo: eligen primero los jugadores que siguen en la pista hasta el final, los que más anotan delante, después el resto; cada pieza una sola vez. El número es lo que aporta en tu equipo.'],
+  psGuide: ['Nach dem Potential-Guide, noch ohne Simulation: Wem Potentials am meisten bringen (Punkte, oder Werte, die er an andere weitergibt), wählt zuerst; jedes Teil nur einmal. Die Auswertung testet das in deinem Team.', 'From the potential guide, no simulation yet: whoever gains most from potentials (points, or stats he passes on to others) chooses first; each piece only once. The analysis tests it in your team.', 'D’après le guide des potentiels, encore sans simulation : celui à qui les potentiels apportent le plus (points, ou stats qu’il transmet aux autres) choisit d’abord ; chaque pièce une seule fois. L’analyse le teste dans ton équipe.', 'Según la guía de potenciales, aún sin simulación: quien más gana con los potenciales (puntos, o estadísticas que pasa a los demás) elige primero; cada pieza una sola vez. El análisis lo prueba en tu equipo.'],
+  psNoGain: ['Mit deinen Teilen bringt kein anderer Build mehr als 0,3 %.', 'With your pieces no other build gains more than 0.3%.', 'Avec tes pièces, aucun autre montage n’apporte plus de 0,3 %.', 'Con tus piezas ningún otro montaje aporta más del 0,3 %.']
+};
+const aiL = () => { const i = {de: 0, en: 1, fr: 2, es: 3}[HFH.LANG]; return i == null ? 1 : i; };
+const at = (k, ...a) => { const r = AI_T[k]; let s = r ? HFH.ptS(r[aiL()] != null ? r[aiL()] : r[1]) : k; a.forEach((v, i) => { s = s.split('{' + i + '}').join(String(v)); }); return s; };
+//~X_UI.71
 // the text keys of each step: t<k> title, n<k> name
 const AI_TK = {team: 0, subs: 1, atk: 'A', chars: 2, mems: 3, pots: 4, coaches: 5, coll: 6, eval: 7};
 const aiTk = i => AI_TK[AI_ORDER[i]];
-//~X_UI.71
+//~X_UI.72
 // effort of the Team Coach (08.11.2026): 0 Niedrig, 1 Mittel (recommended, standard), 2 Hoch, 3 Extra hoch, 4 Maximal
 const aiDeep = () => { const v = +store.get('aiEffort', 1); return [0, 1, 2, 3, 4].includes(v) ? v : 1; };
 const AI_PAIRS_N = [0, 20, 60, 120, Infinity];
-//~X_UI.72
+//~X_UI.73
 const AI_GEAR = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2.2"/><circle cx="9" cy="17" r="2.2"/></svg>';
 const AI_X = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 7l10 10M17 7 7 17"/></svg>';
-//~X_UI.73
+//~X_UI.74
 // "Übernehmen" in the Team Coach moves no pieces when the team is not the inventory's (the test lab with the account's
 // inventory, or the fixed "Bestes JP-Team"): its players get copies, the inventory stays as it is
 const invNoMove = () => invAway() || alone(S.teams[S.cur]);
-//~X_UI.74
+//~X_UI.75
 // marks on or off. A mark taken off is kept in own.off, so a player who is set up does not count any more. On "Mein Account" it counts on every page of the Hub (ownList)
 function aiMark(ids, on) {
   const L = invProf() === S.profiles.mine && ownList(), o = aiOwn(), own = new Set(o.chars.map(Number)), off = new Set((o.off || []).map(Number));
@@ -3568,17 +3833,17 @@ function aiMark(ids, on) {
   o.chars = [...own]; o.off = [...off]; AI.undo = null;
   if (L) OWNL.sage(on ? ids : [], on ? [] : ids);
 }
-//~X_UI.75
+//~X_UI.76
 // who wears which memory: in the team the Team Coach works on, and (for the lists of what you own) in the counted team
 const aiMemWearers = () => { const m = new Map(); teamMembers(S.team).forEach(p => { if (p.memory && p.memory.id) m.set(p.memory.id, p.id); }); return m; };
 const invWearers = () => { const m = new Map(); if (invTeamCounts()) teamMembers(invTeam()).forEach(p => { if (p.memory && p.memory.id) m.set(p.memory.id, p.id); }); return m; };
-//~X_UI.76
+//~X_UI.77
 function labInvSet(on) {
   const lab = S.profiles.lab; if (!lab || !!lab.ownInv === !!on) return;
   if (on && !lab.ownInvInit) labInvCopy();
   lab.ownInv = !!on; save();
 }
-//~X_UI.77
+//~X_UI.78
 // the owner enters his password once: his scan goes into the inventory of "Mein Account" (pieces already there stay), the
 // characters of the scan count as his, and an empty cheer state gets his cheers
 function ownerUnlock(pw) {
@@ -3612,7 +3877,7 @@ function bindOwnerBox(root, after) {
   });
   const off = root.querySelector('#ownOff'); if (off) off.addEventListener('click', () => { ownerLock(); renderAll(); toast('Besitzer-Modus beendet', 'Deine gespeicherten Daten bleiben'); if (after) after(); });
 }
-//~X_UI.78
+//~X_UI.79
 // change a character of the profile: his copy in the active team when he is in it (save() carries it into the roster and
 // the other teams), else his roster entry
 function aiEditChar(id, fn) {
@@ -3637,11 +3902,11 @@ function aiCircleDrop(pl, piece) {
   sl[j] = null; potCommit(pl, sl); if (pl.pot) pl.pot.own = true;
 }
 const aiStored = p => ({uid: /^c/.test(p.uid) ? aiUid() : p.uid, slot: p.slot, set: p.set, lv: p.lv, main: p.main, rolls: Object.assign({}, p.rolls), char: null, lock: !!p.lock});
-//~X_UI.79
+//~X_UI.80
 // a piece into the stored list; a stored copy with the same uid (the scan's entry of a player who now has his own
 // circle, hidden while he has it) goes, so the piece is never there twice
 const aiPutStored = q => { const st = aiPotStore(); st.list = st.list.filter(x => x.uid !== q.uid); st.list.unshift(q); return q; };
-//~X_UI.80
+//~X_UI.81
 // a piece out of every circle the inventory reads with potentials per tab: the open team, every tab of the profile, the roster
 function aiDropAll(uid) {
   const pr = invProf(), seen = new Set();
@@ -3711,7 +3976,7 @@ function aiNewOwned(id) {
   if (on.length) pl.pot = aiPotOf(on);
   return pl;
 }
-//~X_UI.81
+//~X_UI.82
 // every skill a member really has: S1 to S4 from level 1, R2 and R4 from their Resonance (the libero only when he plays)
 // 17.11.2026 (the user: "außerdem soll er sagen, warum jeder Spieler da ist, wie beim Best Team mit dem ?"): the "?" of an own tab
 // (also the Team Coach's tabs). Computed in the browser with the match pool: one base run (who makes how much of the score), then
@@ -3757,7 +4022,7 @@ function myWhyOpen$x() {
 // bring at least 1 % alone without their skills (at most 10 of them), 40 matches each with the same seeds. The texts show at once,
 // the numbers follow; the result is kept for the same team and rules.
 const FIT = {key: null, res: null, run: null};
-//~X_UI.82
+//~X_UI.83
 function fitOpen$x(from) {
   const de = HFH.LANG === 'de', Tm = S.team, team = simTeamOf(Tm), cc = JSON.parse(JSON.stringify(S.cc)), key = JSON.stringify([team, cc]), N = 40;
   const el = document.createElement('div'); el.className = 'why-bg cf-bg'; el.setAttribute('data-noi18n', '');
@@ -3836,7 +4101,7 @@ function myWhyHtml(R, T) {
     <div class="why-tbl"><table><thead><tr><th>${de ? 'Spieler' : 'Player'}</th><th>${de ? 'Rolle' : 'Role'}</th><th class="num">${de ? 'Anteil' : 'Share'}</th><th class="num">${de ? 'ohne seine Fähigkeiten' : 'without his skills'}</th></tr></thead><tbody>${rows}</tbody></table></div>
     <p class="why-foot">${de ? 'Je 40 Matches mit denselben Würfen wie das ganze Team. „Anteil“ ist sein Teil der Punkte. „Ohne seine Fähigkeiten“: so viel Score fehlt, wenn alle seine Skills und Resonanzen aus sind (seine Werte bleiben). Darunter seine wichtigsten Fähigkeiten einzeln. Gelb heißt: zu knapp, das kann Zufall sein.' : '40 matches each with the same dice as the whole team. "Share" is his part of the points. "Without his skills": how much score is missing with all his skills and resonances off (his stats stay). Below, his most important skills on their own. Yellow means: too close, it may be luck.'}</p>`;
 }
-//~X_UI.83
+//~X_UI.84
 // two changes that cannot go together: the same thing changed twice, or a player taken out whom the other one changes
 const aiClash = (a, b) => a.keys.some(k => b.keys.includes(k)) || a.drops.some(d => b.needs.includes(d) || b.drops.includes(d)) || b.drops.some(d => a.needs.includes(d));
 // the pieces a player wears in a team, as inventory uids (a circle piece without a uid of its own is c<id>.<slot>), and taking
@@ -4063,7 +4328,7 @@ async function aiPotTeam(T0, cc, share, stays, baseS, n, R, stopped) {
   }
   return {acc, none, scores: uS, avg: uAvg};
 }
-//~X_UI.84
+//~X_UI.85
 function aiStart$x() {
   if (AI.run || S.running) return;
   if (validate().length) { toast(at('need6')); return; }
@@ -4319,7 +4584,7 @@ function bindAi(root) {
   bindLabInv(root, sel => aiRedraw(sel));
   ({team: bindAiTeam, subs: bindAiSubs, atk: bindAiAtk, chars: bindAiChars, mems: bindAiMems, pots: bindAiPots, coaches: bindAiCoaches, coll: bindAiColl, eval: bindAiEval})[AI_ORDER[AI.step]](root);
 }
-//~X_UI.85
+//~X_UI.86
 // after a change that the court shows too (team, plan, coach, bonds)
 function aiUp(focusSel) { save(); renderCourt(); renderResults(); aiRedraw(focusSel); }
 const aiChip = (g, v, l, on) => `<button type="button" class="chip ${on ? 'on' : ''}" data-aig="${g}" data-aiv="${esc(v)}" aria-pressed="${on}">${esc(l)}</button>`;
@@ -4544,7 +4809,7 @@ function aiPieceFormHtml(d) {
     <div class="ai-qb"><button type="button" class="btn primary" id="aiFsave" ${d.set ? '' : 'disabled'}>${esc(at('savePiece'))}</button></div>
   </section>`;
 }
-//~X_UI.86
+//~X_UI.87
 let aiDzBusy = false;
 const aiDzSame = (a, b) => a.slot === b.slot && a.set === b.set && +a.lv === +b.lv && a.main === b.main && JSON.stringify(Object.entries(a.rolls || {}).sort()) === JSON.stringify(Object.entries(b.rolls || {}).sort());
 const AI_DZ_ISS = {level: 'dzIssLv', set: 'dzIssSet', setUnsure: 'dzIssSet', slot: 'dzIssSlot', main: 'dzIssMain', slotMain: 'dzIssMain', setMain: 'dzIssMain', sub: 'dzIssSub', subValue: 'dzIssSub', rolls: 'dzIssRolls'};
@@ -4757,7 +5022,34 @@ function bindAiForm(root, d, re, onSave, onCancel) {
   const fa = root.querySelector('#aiFadd'); if (fa) fa.addEventListener('click', () => { const k = POT_SUBKEYS.find(o => d.subs[o] == null && o !== (d.set ? potMainKey(d.slot, potMainOf(d.slot, d)) : '')); if (k && potUsed(d) < potMaxRolls(d.lv) && Object.keys(d.subs).length < 4) d.subs[k] = 1; re(`[data-aifk="${k}"]`); });
   root.querySelector('#aiFsave').addEventListener('click', () => { if (d.set) onSave(d); });
 }
-//~X_UI.87
+
+// ---------------------------------------------------------------- inventory (05.11.2026)
+// Players, memories and potentials you own in one place, like the game's inventories. The three tabs write the same
+// data as the Team Coach (aiOwn().chars, aiOwn().mems and aiPotStore()), so a change here counts for the Team Coach right
+// away, and the other way round. The potentials look like the game's Potential Inventory (looked at in the game on
+// 05.11.2026): the players with the potential wheel of the chosen one, slot tabs I to VI, tiles with +level and lock,
+// sorting, the filter window (set, main stats on positions II, IV and VI, substats with "contains at least N of them",
+// locked or not) with saved filters, and the piece window next to the piece the chosen player wears on that slot.
+// the test lab's switch "Eigenes Inventar" on the inventory page and in the Team Coach (only while the test lab is open)
+Object.assign(AI_T, {
+  labT: ['Testlabor', 'Test lab', 'Labo d’essai', 'Laboratorio'],
+  labOwn: ['Eigenes Inventar', 'Own inventory', 'Inventaire propre', 'Inventario propio'],
+  labOff: ['Inventar und Team Coach nutzen deinen Account. Teams im Testlabor zählen nicht dazu, auch nicht „Bestes JP-Team“. Was du hier änderst, gilt für deinen Account.',
+    'Inventory and Team Coach use your account. Teams in the test lab do not count, not even “Best JP team”. What you change here applies to your account.',
+    'L’inventaire et le Team Coach utilisent ton compte. Les équipes du labo d’essai ne comptent pas, même pas « Meilleure équipe JP ». Ce que tu changes ici s’applique à ton compte.',
+    'El inventario y el Team Coach usan tu cuenta. Los equipos del laboratorio no cuentan, tampoco «Mejor equipo JP». Lo que cambies aquí se aplica a tu cuenta.'],
+  labOn: ['Das Testlabor hat ein eigenes Inventar: Wähle hier aus, was im Testlabor zählt. Teams im Testlabor zählen nicht von selbst dazu, dein Account bleibt unverändert.',
+    'The test lab has its own inventory: pick here what counts in the test lab. Teams in the test lab do not count by themselves, your account stays as it is.',
+    'Le labo d’essai a son propre inventaire : choisis ici ce qui compte dans le labo. Ses équipes ne comptent pas d’elles-mêmes, ton compte ne change pas.',
+    'El laboratorio tiene su propio inventario: elige aquí lo que cuenta en él. Sus equipos no cuentan por sí solos y tu cuenta no cambia.'],
+  labCopy: ['Vom Account übernehmen', 'Copy from account', 'Copier depuis le compte', 'Copiar de la cuenta'],
+  labCopyQ: ['Das eigene Inventar des Testlabors wird durch das deines Accounts ersetzt.', 'The test lab’s own inventory is replaced by your account’s.', 'L’inventaire propre du labo est remplacé par celui de ton compte.', 'El inventario propio del laboratorio se sustituye por el de tu cuenta.'],
+  labCopyY: ['Ja, übernehmen', 'Yes, copy', 'Oui, copier', 'Sí, copiar'],
+  labCopied: ['Inventar vom Account übernommen', 'Inventory copied from the account', 'Inventaire copié depuis le compte', 'Inventario copiado de la cuenta'],
+  labOnT: ['Eigenes Inventar fürs Testlabor', 'Own inventory for the test lab', 'Inventaire propre pour le labo', 'Inventario propio para el laboratorio'],
+  labOnS: ['Start: eine Kopie deines Account-Inventars', 'Start: a copy of your account’s inventory', 'Départ : une copie de l’inventaire de ton compte', 'Inicio: una copia del inventario de tu cuenta'],
+  labOffT: ['Testlabor nutzt dein Account-Inventar', 'The test lab uses your account’s inventory', 'Le labo utilise l’inventaire de ton compte', 'El laboratorio usa el inventario de tu cuenta']
+});
 let labAsk = false; // the page (S.tab) where "Vom Account übernehmen" asks right now
 function labInvHtml() {
   if (S.prof !== 'lab') return '';
@@ -4782,7 +5074,78 @@ function bindLabInv(root, redraw) {
   const y = root.querySelector('#labInvY'); if (y) y.addEventListener('click', () => { labAsk = false; labInvCopy(); AI.res = null; save(); redraw('#labInvCopy'); toast(at('labCopied')); });
   const n = root.querySelector('#labInvN'); if (n) n.addEventListener('click', () => { labAsk = false; redraw('#labInvCopy'); });
 }
-//~X_UI.88
+// Screenshots of the game's piece window can be dropped anywhere on the page, pasted or picked (src/potread.js):
+// pieces read cleanly are saved right away, the rest waits in a list to check.
+Object.assign(AI_T, {
+  ivIntro: ['Alles, was du hier einträgst, gilt auch für den Team Coach, und umgekehrt.', 'Everything you enter here also counts for the Team Coach, and the other way round.', 'Tout ce que tu saisis ici compte aussi pour le Team Coach, et inversement.', 'Todo lo que introduces aquí cuenta también para el Team Coach, y al revés.'],
+  ivPrev: ['Vorheriger Spieler', 'Previous player', 'Joueur précédent', 'Jugador anterior'], ivNext: ['Nächster Spieler', 'Next player', 'Joueur suivant', 'Jugador siguiente'],
+  ivTChars: ['Spieler', 'Players', 'Joueurs', 'Jugadores'], ivTMems: ['Memories', 'Memories', 'Memories', 'Memories'], ivTPots: ['Potentials', 'Potentials', 'Potentiels', 'Potenciales'],
+  ivFind: ['Spieler suchen', 'Find a player', 'Chercher un joueur', 'Buscar jugador'],
+  ivNoPl: ['Noch keine Spieler. Stell ein Team auf oder markier im Tab „Spieler“, wen du hast.', 'No players yet. Set up a team or mark in the “Players” tab whom you own.', 'Pas encore de joueurs. Compose une équipe ou coche dans l’onglet « Joueurs » ceux que tu as.', 'Aún no hay jugadores. Arma un equipo o marca en la pestaña «Jugadores» los que tienes.'],
+  ivWheel: ['Potential-Kreis von {0}', 'Potential circle of {0}', 'Cercle de potentiels de {0}', 'Círculo de potenciales de {0}'],
+  ivSlotN: ['Platz {0}', 'Slot {0}', 'Emplacement {0}', 'Ranura {0}'],
+  ivTplNote: ['{0} rechnet mit einer Vorlage aus dem Spielerfenster, nicht mit Teilen aus dem Inventar (blass im Kreis).', '{0} uses a template from the player window, not pieces from the inventory (pale in the circle).', '{0} utilise un modèle de la fenêtre du joueur, pas des pièces de l’inventaire (pâles dans le cercle).', '{0} usa una plantilla de la ventana del jugador, no piezas del inventario (pálidas en el círculo).'],
+  ivNoPot: ['{0} trägt noch keine Teile. Tipp auf ein Teil und rüste es aus.', '{0} wears no pieces yet. Tap a piece and equip it.', '{0} ne porte encore aucune pièce. Touche une pièce et équipe-la.', '{0} aún no lleva piezas. Toca una pieza y equípala.'],
+  ivTotals: ['Summe wie „Stat Buff“ im Spiel', 'Totals like “Stat Buff” in the game', 'Totaux comme « Stat Buff » dans le jeu', 'Totales como «Stat Buff» en el juego'],
+  ivOwned: ['Besitz', 'Owned', 'Possédées', 'En posesión'],
+  ivAddPics: ['Bilder hinzufügen', 'Add pictures', 'Ajouter des images', 'Añadir imágenes'],
+  ivSortLvD: ['Stufe: hoch → niedrig', 'Level: high → low', 'Niveau : haut → bas', 'Nivel: alto → bajo'], ivSortLvA: ['Stufe: niedrig → hoch', 'Level: low → high', 'Niveau : bas → haut', 'Nivel: bajo → alto'],
+  ivFilter: ['Filter', 'Filter', 'Filtre', 'Filtro'], ivFilterN: ['Filter ({0})', 'Filter ({0})', 'Filtre ({0})', 'Filtro ({0})'],
+  ivDrop: ['Bilder hier loslassen', 'Drop the pictures here', 'Dépose les images ici', 'Suelta las imágenes aquí'],
+  ivDropSub: ['Jeder Screenshot eines Teil-Fensters wird gelesen und als Potential gespeichert.', 'Every screenshot of a piece window is read and saved as a potential.', 'Chaque capture d’une fenêtre de pièce est lue et enregistrée comme potentiel.', 'Cada captura de una ventana de pieza se lee y se guarda como potencial.'],
+  ivDropHint: ['Screenshots des Teil-Fensters aus dem Spiel einfach auf die Seite ziehen oder mit Strg+V einfügen. Sauber gelesene Teile werden sofort gespeichert.', 'Just drag screenshots of the game’s piece window onto the page or paste them with Ctrl+V. Pieces read cleanly are saved right away.', 'Fais glisser des captures de la fenêtre de pièce du jeu sur la page ou colle-les avec Ctrl+V. Les pièces bien lues sont enregistrées tout de suite.', 'Arrastra capturas de la ventana de pieza del juego a la página o pégalas con Ctrl+V. Las piezas bien leídas se guardan al momento.'],
+  ivEmpty: ['Noch keine Teile. Zieh Screenshots der Teil-Fenster aus dem Spiel hierher oder trag ein Teil von Hand ein.', 'No pieces yet. Drag screenshots of the game’s piece windows here or enter a piece by hand.', 'Pas encore de pièces. Fais glisser ici des captures des fenêtres de pièce du jeu ou saisis une pièce à la main.', 'Aún no hay piezas. Arrastra aquí capturas de las ventanas de pieza del juego o introduce una pieza a mano.'],
+  ivEq: ['Ausgerüstet', 'Equipped', 'Équipée', 'Equipada'], ivWears: ['{0} trägt jetzt', '{0} wears now', '{0} porte maintenant', '{0} lleva ahora'],
+  ivWearsTpl: ['{0} trägt jetzt (Vorlage)', '{0} wears now (template)', '{0} porte maintenant (modèle)', '{0} lleva ahora (plantilla)'],
+  ivOnP: ['An {0}', 'On {0}', 'Sur {0}', 'En {0}'], ivInInv: ['Im Inventar', 'In the inventory', 'Dans l’inventaire', 'En el inventario'],
+  ivSetEff: ['Set-Effekt', 'Set effect', 'Effet de set', 'Efecto de set'], iv2p: ['2 Teile', '2 pieces', '2 pièces', '2 piezas'], iv4p: ['4 Teile', '4 pieces', '4 pièces', '4 piezas'],
+  ivWith: ['{0} hätte damit {1}× {2}.', 'With it {0} would have {1}× {2}.', 'Avec elle, {0} aurait {1}× {2}.', 'Con ella {0} tendría {1}× {2}.'],
+  ivHas: ['{0} hat {1}× {2}.', '{0} has {1}× {2}.', '{0} a {1}× {2}.', '{0} tiene {1}× {2}.'],
+  ivEquip: ['An {0} ausrüsten', 'Equip on {0}', 'Équiper sur {0}', 'Equipar en {0}'],
+  ivEquipNo: ['Wähl in der Spielerliste einen Spieler, um das Teil auszurüsten.', 'Pick a player in the player list to equip the piece.', 'Choisis un joueur dans la liste pour équiper la pièce.', 'Elige un jugador en la lista para equipar la pieza.'],
+  ivUnequip: ['Ablegen', 'Unequip', 'Retirer', 'Quitar'], ivLock: ['Sperren', 'Lock', 'Verrouiller', 'Bloquear'], ivUnlock: ['Entsperren', 'Unlock', 'Déverrouiller', 'Desbloquear'],
+  ivLockedTag: ['Gesperrt', 'Locked', 'Verrouillée', 'Bloqueada'], ivDel: ['Löschen', 'Delete', 'Supprimer', 'Eliminar'],
+  ivNoDel: ['Gesperrte Teile lassen sich nicht löschen.', 'Locked pieces cannot be deleted.', 'Les pièces verrouillées ne peuvent pas être supprimées.', 'Las piezas bloqueadas no se pueden eliminar.'],
+  ivClose: ['Schließen', 'Close', 'Fermer', 'Cerrar'],
+  ivTplAsk: ['{0} rechnet zurzeit mit einer Vorlage. Sollen die anderen Plätze aus der Vorlage bleiben?', '{0} currently uses a template. Should the other slots keep the template’s pieces?', '{0} utilise pour l’instant un modèle. Les autres emplacements gardent-ils les pièces du modèle ?', '{0} usa ahora una plantilla. ¿Mantienen las otras ranuras las piezas de la plantilla?'],
+  ivKeep: ['Ja, Rest behalten', 'Yes, keep the rest', 'Oui, garder le reste', 'Sí, mantener el resto'], ivOnly: ['Nein, nur echte Teile', 'No, real pieces only', 'Non, seulement les vraies pièces', 'No, solo piezas reales'],
+  ivDoneEq: ['{0} an {1} ausgerüstet', '{0} equipped on {1}', '{0} équipée sur {1}', '{0} equipada en {1}'],
+  ivBack1: ['{0} ist zurück im Inventar', '{0} is back in the inventory', '{0} est de retour dans l’inventaire', '{0} vuelve al inventario'],
+  ivFrom: ['von {0} genommen', 'taken from {0}', 'prise à {0}', 'quitada a {0}'],
+  ivDoneOff: ['{0} abgelegt', '{0} unequipped', '{0} retirée', '{0} quitada'],
+  ivDoneLock: ['Teil gesperrt', 'Piece locked', 'Pièce verrouillée', 'Pieza bloqueada'], ivDoneUnlock: ['Teil entsperrt', 'Piece unlocked', 'Pièce déverrouillée', 'Pieza desbloqueada'],
+  ivEditT: ['Teil bearbeiten', 'Edit piece', 'Modifier la pièce', 'Editar pieza'],
+  ivMoved: ['Anderer Platz: Das Teil liegt jetzt im Inventar.', 'Other slot: the piece is in the inventory now.', 'Autre emplacement : la pièce est maintenant dans l’inventaire.', 'Otra ranura: la pieza está ahora en el inventario.'],
+  ivFSet: ['Set', 'Set', 'Set', 'Set'], ivFMain: ['Hauptwerte', 'Main stats', 'Stats principales', 'Estadísticas principales'],
+  ivFStatus: ['Status', 'Status', 'Statut', 'Estado'], ivFWho: ['Träger', 'Wearer', 'Porteur', 'Portador'],
+  ivPick: ['+ Auswählen', '+ Select', '+ Choisir', '+ Elegir'], ivRemove: ['{0} entfernen', 'Remove {0}', 'Retirer {0}', 'Quitar {0}'],
+  ivAtLeast: ['Enthält mindestens', 'Contains at least', 'Contient au moins', 'Contiene al menos'], ivOfThem: ['davon', 'of them', 'd’entre elles', 'de ellas'],
+  ivLess: ['Eins weniger', 'One less', 'Un de moins', 'Uno menos'], ivMoreN: ['Eins mehr', 'One more', 'Un de plus', 'Uno más'],
+  ivSubHead: ['Enthält mindestens {0} der folgenden', 'Contains at least {0} of the following', 'Contient au moins {0} des suivantes', 'Contiene al menos {0} de las siguientes'],
+  ivStLocked: ['Gesperrt', 'Locked', 'Verrouillées', 'Bloqueadas'], ivStFree: ['Nicht gesperrt', 'Unlocked', 'Non verrouillées', 'Sin bloquear'],
+  ivReset: ['Zurücksetzen', 'Reset', 'Réinitialiser', 'Restablecer'], ivPresets: ['Gespeicherte Filter', 'Saved filters', 'Filtres enregistrés', 'Filtros guardados'],
+  ivSaveF: ['Speichern', 'Save', 'Enregistrer', 'Guardar'], ivOk: ['OK', 'OK', 'OK', 'Aceptar'], ivBack: ['Zurück', 'Back', 'Retour', 'Volver'],
+  ivPos: ['Position {0}', 'Position {0}', 'Position {0}', 'Posición {0}'], ivSel: ['Ausgewählt: {0}', 'Selected: {0}', 'Sélection : {0}', 'Seleccionados: {0}'],
+  ivFixed: ['Die Plätze I, III und V haben feste Hauptwerte (I vom Set, III Serve, V Receive).', 'Slots I, III and V have fixed main stats (I from the set, III Serve, V Receive).', 'Les emplacements I, III et V ont des stats principales fixes (I selon le set, III Serve, V Receive).', 'Las ranuras I, III y V tienen estadísticas principales fijas (I según el set, III Serve, V Receive).'],
+  ivPName: ['Name des Filters', 'Filter name', 'Nom du filtre', 'Nombre del filtro'],
+  ivPNone: ['Noch keine gespeicherten Filter. Stell einen Filter ein und tipp auf „Speichern“.', 'No saved filters yet. Set up a filter and tap “Save”.', 'Pas encore de filtre enregistré. Règle un filtre et appuie sur « Enregistrer ».', 'Aún no hay filtros guardados. Configura un filtro y pulsa «Guardar».'],
+  ivApply: ['Anwenden', 'Apply', 'Appliquer', 'Aplicar'],
+  ivPSaved: ['Filter „{0}“ gespeichert', 'Filter “{0}” saved', 'Filtre « {0} » enregistré', 'Filtro «{0}» guardado'], ivPDel: ['Filter „{0}“ gelöscht', 'Filter “{0}” deleted', 'Filtre « {0} » supprimé', 'Filtro «{0}» eliminado'],
+  ivPDef: ['Filter {0}', 'Filter {0}', 'Filtre {0}', 'Filtro {0}'], ivNoF: ['kein Filter', 'no filter', 'aucun filtre', 'ningún filtro'],
+  ivImp: ['Aus Screenshots', 'From screenshots', 'Depuis des captures', 'Desde capturas'], ivSaved: ['Gespeichert', 'Saved', 'Enregistrée', 'Guardada'],
+  ivShow: ['Ansehen', 'View', 'Voir', 'Ver'], ivAnyway: ['Trotzdem speichern', 'Save anyway', 'Enregistrer quand même', 'Guardar igualmente'],
+  ivCheckIt: ['Prüfen und speichern', 'Check and save', 'Vérifier et enregistrer', 'Revisar y guardar'], ivByHand: ['Selbst eintragen', 'Enter by hand', 'Saisir à la main', 'Introducir a mano'],
+  ivToCheck: ['{0} zum Prüfen', '{0} to check', '{0} à vérifier', '{0} por revisar'],
+  ivNoImg: ['Das sind keine Bilder.', 'Those are not pictures.', 'Ce ne sont pas des images.', 'Eso no son imágenes.'],
+  ivNewB: ['Neu', 'New', 'Nouv.', 'Nueva'],
+  ivOpen: ['Im Potential-Inventar öffnen', 'Open in the Potential Inventory', 'Ouvrir dans l’inventaire de potentiels', 'Abrir en el inventario de potenciales'],
+  // everything off at once (invClearHtml)
+  clrAll: ['Alle Potentials des Teams ablegen', 'Unequip the whole team’s potentials', 'Retirer tous les potentiels de l’équipe', 'Quitar todos los potenciales del equipo'],
+  clrAsk: ['{0} von {1} ablegen?', 'Unequip {0} from {1}?', 'Retirer {0} à {1} ?', '¿Quitar {0} a {1}?'],
+  clrDone: ['Abgelegt: {0}', 'Unequipped: {0}', 'Retiré : {0}', 'Quitado: {0}'], clrUndo: ['Rückgängig', 'Undo', 'Annuler', 'Deshacer'],
+  clrP1: ['1 Teil', '1 piece', '1 pièce', '1 pieza'], clrPn: ['{0} Teile', '{0} pieces', '{0} pièces', '{0} piezas'],
+  clrC1: ['1 Spieler', '1 player', '1 joueur', '1 jugador'], clrCn: ['{0} Spielern', '{0} players', '{0} joueurs', '{0} jugadores']
+});
 const IV_SETS = ['Assist Receive', 'Supreme Receive', 'Forceful Guard', 'Precise Serve', 'Precise Set', 'Power Vibe', 'Power Rise', 'Rapid Quick Attack', 'Sharp Sense', 'Precise Block', 'Block Movement', 'Morale Surge', 'Awareness EnH.', 'Setter Dump', 'Status EnH.'];
 const IV_SET_NAME = {'Status EnH.': 'Status Enhancement', 'Awareness EnH.': 'Awareness Enhancement'};
 const ivSetName = s => IV_SET_NAME[s] || s;
@@ -4799,9 +5162,9 @@ const IV_UNLOCK = '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="10
 const IV_PIC = '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="9" cy="10" r="1.8"/><path d="m4 17 5-4.5 3.5 3 3-2.5L20 17"/></svg>';
 const IV_FILT = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M7 12h10M10 18h4"/></svg>';
 const IV_SORT = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14M5 16l3 3 3-3M16 19V5M13 8l3-3 3 3"/></svg>';
-//~X_UI.89
+//~X_UI.88
 const IV_SORTS = () => [['lvD', at('ivSortLvD')], ['lvA', at('ivSortLvA')], ['set', at('sortSet')], ['new', at('sortNew')]];
-//~X_UI.90
+//~X_UI.89
 // the potential pictures once as CSS classes, so a page of tiles does not repeat the image data
 let ivCssEl = null;
 function invCss() {
@@ -5390,7 +5753,31 @@ async function invRead(files) {
   } finally { ivBusy = false; }
   if (saved || check) toast(saved ? (saved === 1 ? at('dzAdded1') : at('dzAdded', saved)) : at('ivToCheck', check), saved && check ? at('ivToCheck', check) : '');
 }
-//~X_UI.91
+
+// the potential guide's note: when and with which rules it was calculated (from potguide.js)
+Object.assign(AI_T, {
+  pgCalc: ['Berechnet am {0} mit den Regeln {1}: jede Karte in ihrem eigenen Bestteam (wie in der Tierliste), je 50 Matches gegen Receive, Power, Quick und Block, alle Teile auf +12.', 'Calculated on {0} with the rules {1}: every card in its own best team (as in the tier list), 50 matches each against Receive, Power, Quick and Block, all pieces at +12.', 'Calculé le {0} avec les règles {1} : chaque carte dans sa propre meilleure équipe (comme dans la tier list), 50 matchs contre Receive, Power, Quick et Block, toutes les pièces à +12.', 'Calculado el {0} con las reglas {1}: cada carta en su propio mejor equipo (como en la tier list), 50 partidos contra Receive, Power, Quick y Block, todas las piezas a +12.']
+});
+
+// ------- potentials from screenshots right in the player window (06.11.2026): pasted (Ctrl+V), dropped on the window or picked.
+// Every piece that is read cleanly goes straight to its slot on this player, like equipping it in the game: the piece that was
+// there goes back into the inventory, the same piece in the inventory or on another player moves here. A player who used a
+// template or the list starts his own circle with these pieces (the other slots stay empty until their pieces come). Pictures
+// that are not clear wait in the inventory (Potentials) to be checked.
+Object.assign(AI_T, {
+  pmPics: ['Bilder einfügen', 'Add pictures', 'Ajouter des images', 'Añadir imágenes'],
+  pmPicsHint: ['Screenshots der Teil-Fenster aus dem Spiel mit Strg+V einfügen, aufs Fenster ziehen oder auswählen: jedes Teil kommt gleich auf seinen Platz.', 'Paste screenshots of the game’s piece windows with Ctrl+V, drag them onto this window or pick them: every piece goes straight to its slot.', 'Colle des captures des fenêtres de pièce du jeu avec Ctrl+V, fais-les glisser sur cette fenêtre ou choisis-les : chaque pièce va directement à son emplacement.', 'Pega capturas de las ventanas de pieza del juego con Ctrl+V, arrástralas a esta ventana o elígelas: cada pieza va directamente a su ranura.'],
+  pmReading: ['Lese Bild {0} von {1} …', 'Reading picture {0} of {1} …', 'Lecture de l’image {0} sur {1} …', 'Leyendo imagen {0} de {1} …'],
+  pmOn1: ['1 Teil an {0} ausgerüstet', '1 piece equipped on {0}', '1 pièce équipée sur {0}', '1 pieza equipada en {0}'],
+  pmOnN: ['{1} Teile an {0} ausgerüstet', '{1} pieces equipped on {0}', '{1} pièces équipées sur {0}', '{1} piezas equipadas en {0}'],
+  pmSlots: ['Plätze {0}', 'Slots {0}', 'Emplacements {0}', 'Ranuras {0}'],
+  pmBack1: ['das alte Teil ist zurück im Inventar', 'the old piece is back in the inventory', 'l’ancienne pièce est de retour dans l’inventaire', 'la pieza anterior vuelve al inventario'],
+  pmBackN: ['{0} alte Teile sind zurück im Inventar', '{0} old pieces are back in the inventory', '{0} anciennes pièces sont de retour dans l’inventaire', '{0} piezas anteriores vuelven al inventario'],
+  pmFresh: ['Die anderen Plätze bleiben leer, bis du ihre Teile einfügst.', 'The other slots stay empty until you add their pieces.', 'Les autres emplacements restent vides jusqu’à ce que tu ajoutes leurs pièces.', 'Las demás ranuras quedan vacías hasta que añadas sus piezas.'],
+  pmCheck: ['{0} unklar: im Inventar unter Potentials zum Prüfen', '{0} unclear: in the inventory under Potentials to check', '{0} pas clair(s) : dans l’inventaire sous Potentiels, à vérifier', '{0} poco claro(s): en el inventario, en Potenciales, para revisar'],
+  pmNone: ['Kein Teil erkannt', 'No piece found', 'Aucune pièce reconnue', 'Ninguna pieza reconocida'],
+  pmDropSub: ['Jedes Teil aus den Screenshots kommt gleich an {0}.', 'Every piece from the screenshots goes straight onto {0}.', 'Chaque pièce des captures va directement sur {0}.', 'Cada pieza de las capturas va directamente a {0}.']
+});
 const pmPicsOn = () => !!(S.modal && modalView === 'edit' && document.querySelector('#pmPics'));
 function pmPicsHtml(p) {
   return `<div class="pmpics" id="pmPics"><button type="button" class="iv-b" id="pmPicsBtn">${IV_PIC}<span>${esc(at('pmPics'))}</span></button><input type="file" id="pmPicsIn" accept="image/*" multiple hidden>
@@ -5696,7 +6083,7 @@ function aiPhase(R) { return R.phase === 'D' ? at('phD', fmt(R.n)) : R.phase ===
 const AI_ALL = [['receive', /^(receive|annahme)$/i, 'Receive', 'quick'], ['power', /^power( ?attack)?$/i, 'Power Attack', 'receive'],
   ['quick', /^quick( ?attack)?$/i, 'Quick Attack', 'block'], ['block', /^block$/i, 'Block', 'power']];
 const SPEC_NEED = k => k === 'receive' ? 5 : 4;
-//~X_UI.92
+//~X_UI.90
 // what changed between two teams on the court and the libero ("Pos 3: A → B"), for the steps of "Alle 4 Specialties"
 function aiDiffTxt(A, B) {
   const nm = p => p ? impName(p.id) : '–', out = [];
@@ -5770,7 +6157,7 @@ async function aiForceSchool(sc, k, cc) {
 }
 // schools you could field: at least 4 owned players (libero included), the engine's exception Kamomedai left out
 function aiSchools() { const c = {}; for (const p of aiChars().values()) { const x = ch(p.id); if (x && x.school && x.school !== 'Kamomedai') c[x.school] = (c[x.school] || 0) + 1; } return Object.keys(c).filter(k => c[k] >= 4); }
-//~X_UI.93
+//~X_UI.91
 const QT_SEC = 18, QT_MIN = 1200, QT_MAX = 5500;   // how long it searches, and how many matches that is at least and at most
 // starts = matches / div, how many teams are improved side by side and for how many rounds, cards per place, matches of the first and the second look, how many get the second
 const QT_PAR = {div: 36, beam: 2, narrow: 1, per: 5, n1: 8, n2: 40, top: 10};
@@ -5914,7 +6301,53 @@ async function qtRound(X, c, play, P) {
     if (!fit.length || (await play(fit, P.n2))[0].a <= b.a * 1.003) break; b = fit[0]; }
   return b;
 }
-//~X_UI.94
+const QT_T = { // German, English, French, Spanish
+  title: ['Bestes Team aus deinen Karten', 'Best team from your cards', 'Meilleure équipe avec tes cartes', 'Mejor equipo con tus cartas'],
+  intro: ['Die Seite stellt aus deinen {0} Karten das stärkste Team zusammen, das sie in Sekunden findet. Gegner: {1}.', 'The page puts together the strongest team it can find in seconds from your {0} cards. Opponent: {1}.', 'La page compose, avec tes {0} cartes, l’équipe la plus forte qu’elle trouve en quelques secondes. Adversaire : {1}.', 'La página forma con tus {0} cartas el equipo más fuerte que encuentra en segundos. Rival: {1}.'],
+  week: ['{0} ({1}), der Boss dieser Woche', '{0} ({1}), this week’s boss', '{0} ({1}), le boss de la semaine', '{0} ({1}), el jefe de esta semana'],
+  nr: ['N- und R-Karten zählen als vorhanden', 'Count N and R cards as owned', 'Compter les cartes N et R comme possédées', 'Contar las cartas N y R como propias'],
+  bare: ['Karten, an denen du noch nichts eingestellt hast, zählen als voll ausgebaut (Level 80, Memory auf Stufe V, Potentials), wie bei allen Teams im Hub.', 'Cards you have not set up yet count as fully built (level 80, memory on tier V, potentials), like in every team of the Hub.', 'Les cartes que tu n’as pas encore réglées comptent comme entièrement développées (niveau 80, memory au rang V, potentiels), comme dans toutes les équipes du Hub.', 'Las cartas que aún no has ajustado cuentan como totalmente desarrolladas (nivel 80, memory en rango V, potentials), como en todos los equipos del Hub.'],
+  coach: ['Du hast noch keinen Coach eingetragen, darum hilft einer auf Stufe 15.', 'You have not added a coach yet, so one on level 15 helps out.', 'Tu n’as pas encore ajouté de coach, un coach de niveau 15 aide donc.', 'Aún no has añadido ningún entrenador, así que ayuda uno de nivel 15.'],
+  go: ['Team suchen', 'Find my team', 'Chercher mon équipe', 'Buscar mi equipo'],
+  dur: ['Dauert etwa 20 Sekunden.', 'Takes about 20 seconds.', 'Prend environ 20 secondes.', 'Tarda unos 20 segundos.'],
+  prep: ['Stellt die ersten Teams auf …', 'Putting together the first teams …', 'Compose les premières équipes …', 'Formando los primeros equipos …'],
+  run: ['Sucht … {0} Matches gespielt', 'Searching … {0} matches played', 'Recherche … {0} matchs joués', 'Buscando … {0} partidos jugados'],
+  proof: ['Prüft das Ergebnis mit neuen Matches …', 'Checking the result with new matches …', 'Vérifie le résultat avec de nouveaux matchs …', 'Comprobando el resultado con partidos nuevos …'],
+  sofar: ['Bisher bestes Team', 'Best team so far', 'Meilleure équipe pour l’instant', 'Mejor equipo hasta ahora'],
+  pts: ['{0} Punkte', '{0} points', '{0} points', '{0} puntos'],
+  avg: ['Ø aus {0} Matches gegen {1}', 'average of {0} matches against {1}', 'moyenne de {0} matchs contre {1}', 'media de {0} partidos contra {1}'],
+  full: ['voll ausgebaut', 'fully built', 'entièrement développée', 'totalmente desarrollado'],
+  part: ['Karten ohne eigene Werte voll ausgebaut', 'cards without values of yours fully built', 'cartes sans tes valeurs entièrement développées', 'cartas sin tus valores totalmente desarrolladas'],
+  vsN: ['{0}-mal so viele wie ein Team aus deinen seltensten Karten, eine je Platz ({1}).', '{0} times as many as a team of your rarest cards, one for each place ({1}).', '{0} fois plus qu’une équipe de tes cartes les plus rares, une par poste ({1}).', '{0} veces más que un equipo con tus cartas más raras, una por puesto ({1}).'],
+  vsT: ['{0} gegenüber deinem Team „{1}“ ({2}).', '{0} compared with your team “{1}” ({2}).', '{0} par rapport à ton équipe « {1} » ({2}).', '{0} respecto a tu equipo «{1}» ({2}).'],
+  vsL: ['{0} gegenüber deinem Team „{1}“, genauso voll ausgebaut ({2}).', '{0} compared with your team “{1}”, fully built in the same way ({2}).', '{0} par rapport à ton équipe « {1} », développée de la même façon ({2}).', '{0} respecto a tu equipo «{1}», igual de desarrollado ({2}).'],
+  same: ['Dein Team „{0}“ ist schon das beste, das die Seite aus deinen Karten gefunden hat.', 'Your team “{0}” is already the best one the page found from your cards.', 'Ton équipe « {0} » est déjà la meilleure que la page ait trouvée avec tes cartes.', 'Tu equipo «{0}» ya es el mejor que la página ha encontrado con tus cartas.'],
+  first: ['Zuerst ausbauen: {0}.', 'Build first: {0}.', 'À développer d’abord : {0}.', 'Desarrolla primero: {0}.'],
+  share: ['{0} ({1} der Punkte)', '{0} ({1} of the points)', '{0} ({1} des points)', '{0} ({1} de los puntos)'],
+  nothing: ['Nichts Besseres gefunden. Das Team bleibt.', 'Nothing better found. The team stays.', 'Rien de mieux trouvé. L’équipe reste.', 'No se encontró nada mejor. El equipo se queda.'],
+  take: ['Dieses Team nehmen', 'Take this team', 'Prendre cette équipe', 'Usar este equipo'],
+  more: ['Weiter suchen', 'Keep searching', 'Chercher encore', 'Seguir buscando'],
+  cancel: ['Abbrechen', 'Cancel', 'Annuler', 'Cancelar'], close: ['Schließen', 'Close', 'Fermer', 'Cerrar'],
+  few: ['Die Seite weiß noch nicht genug: Für ein Team braucht sie Karten von mindestens sechs verschiedenen Spielern, Liberos nicht mitgezählt. Bisher kennt sie {0}.', 'The page does not know enough yet: a team needs cards of at least six different players, not counting liberos. So far it knows {0}.', 'La page n’en sait pas encore assez : une équipe demande des cartes d’au moins six joueurs différents, sans compter les libéros. Pour l’instant, elle en connaît {0}.', 'La página aún no sabe lo suficiente: un equipo necesita cartas de al menos seis jugadores distintos, sin contar líberos. Por ahora conoce {0}.'],
+  none: ['Aus diesen Karten lässt sich kein Team aufstellen.', 'No team can be made from these cards.', 'Impossible de composer une équipe avec ces cartes.', 'Con estas cartas no se puede formar un equipo.'],
+  last: ['Letztes Ergebnis zeigen ({0})', 'Show the last result ({0})', 'Afficher le dernier résultat ({0})', 'Mostrar el último resultado ({0})'],
+  room: ['Schließ das Fenster, lösch ein Team und öffne es dann wieder. Das Ergebnis ist noch da.', 'Close this window, delete a team and open it again. The result will still be here.', 'Ferme cette fenêtre, supprime une équipe et rouvre-la. Le résultat sera toujours là.', 'Cierra esta ventana, borra un equipo y vuelve a abrirla. El resultado seguirá aquí.'],
+  mark: ['Meine Karten eintragen', 'Add my cards', 'Ajouter mes cartes', 'Añadir mis cartas'],
+  long: ['Gründliche Suche (ab {0} Minuten)', 'Thorough search (from {0} minutes)', 'Recherche approfondie (dès {0} minutes)', 'Búsqueda a fondo (desde {0} minutos)'],
+  soon: ['Das Team kommt gleich', 'The team is on its way', 'L’équipe arrive', 'El equipo llega enseguida'], busy: ['Erst wird die laufende Berechnung fertig.', 'The running calculation finishes first.', 'Le calcul en cours se termine d’abord.', 'Primero termina el cálculo en curso.'],
+  tab: ['Startteam', 'Start team', 'Équipe de départ', 'Equipo inicial'],
+  took: ['Team übernommen', 'Team added', 'Équipe ajoutée', 'Equipo añadido'],
+  quick: ['In Sekunden: ein Team', 'In seconds: one team', 'En quelques secondes : une équipe', 'En segundos: un equipo'],
+  quiet: ['Stellt zuerst ein Team aus deinen Karten zusammen, etwa 20 Sekunden …', 'First puts together a team from your cards, about 20 seconds …', 'Compose d’abord une équipe avec tes cartes, environ 20 secondes …', 'Primero forma un equipo con tus cartas, unos 20 segundos …'],
+  noTeam: ['Noch kein Team? Die Seite stellt dir in Sekunden das beste aus deinen Karten zusammen.', 'No team yet? The page puts together the best one from your cards in seconds.', 'Pas encore d’équipe ? La page compose en quelques secondes la meilleure avec tes cartes.', '¿Aún no tienes equipo? La página forma en segundos el mejor con tus cartas.'],
+  broke: ['Die Suche ist mit einem Fehler abgebrochen', 'The search stopped with an error', 'La recherche s’est arrêtée sur une erreur', 'La búsqueda se detuvo por un error'],
+  net: ['Netz', 'Net', 'Filet', 'Red'], whole: ['Ganzes Match', 'Whole match', 'Match entier', 'Todo el partido'], start: ['Start', 'Start', 'Départ', 'Inicio'], end: ['Nach den Wechseln', 'After the subs', 'Après les remplacements', 'Tras los cambios'],
+  bench: ['Bank', 'Bench', 'Banc', 'Banquillo'], subs: ['Wechsel', 'Substitutions', 'Remplacements', 'Cambios'], sub: ['{0} für {1} nach Ballwechsel {2}', '{0} for {1} after rally {2}', '{0} pour {1} après l’échange {2}', '{0} por {1} tras el rally {2}'],
+  main: ['Hauptangreifer', 'Main scorer', 'Attaquant principal', 'Atacante principal'], lfor: ['Libero für', 'Libero for', 'Libéro pour', 'Líbero por'], nobody: ['niemanden', 'nobody', 'personne', 'nadie'],
+  trainer: ['Coach', 'Coach', 'Coach', 'Entrenador'], boosts: ['stärkt {0}', 'boosts {0}', 'renforce {0}', 'refuerza a {0}'],
+  lead: ['Block-Leader', 'Block leader', 'Leader du bloc', 'Líder del bloqueo'], trick: ['Aufschlag-Trick: an', 'Serve trick: on', 'Astuce de service : activée', 'Truco de saque: activado'], fin: ['Punktmacher', 'Point maker', 'Marqueur', 'Anotador']
+};
+const qtIn = (l, k, ...a) => { const r = QT_T[k]; let s = r ? HFH.ptS(r[l] || r[1]) : k; a.forEach((v, i) => { s = s.split('{' + i + '}').join(String(v)); }); return s; }, qt = (k, ...a) => qtIn(impL(), k, ...a);
 // a team as small courts (start, after the substitutions) with everything that has to be set. main = the main scorer, me = the card it is about, l = language.
 // For the best team of a card (lineupDlg) and the quick search (qtDlg)
 function luTeam(t, main, me, l = impL()) {
@@ -5962,7 +6395,21 @@ async function qtInto() {
   if (i < 0) { save(); S.teams.push({name: freeTeamName(S.teams), team: T}); switchTeam(S.teams.length - 1); return true; }
   if (i !== S.cur) switchTeam(i); S.team = T; S.teams[S.cur].team = T; save(); renderAll(); return true;
 }
-//~X_UI.95
+//~X_UI.92
+// Does everybody in the team play exactly as set up in your roster? Then it is a team of yours like any other. If not (gear the search assumed, a memory
+// it moved because two players had the same one) it stands for itself (tab.solo), and nothing you have set up changes
+const qtMine = T => { const R = invRoster(), w = p => JSON.stringify([p.lv, ['S1', 'S2', 'S3', 'S4'].map(k => +(p.skill || {})[k] || 0), p.memory && p.memory.id ? [p.memory.id, p.memory.lv, p.memory.level || 0] : 0, p.pot || 0]);
+  return teamMembers(T).every(p => { const r = R[p.id] && clone(R[p.id]); if (!r || cardBare(r)) return false; fixRes(r); return w(p) === w(r); }); };
+// a found team goes into a tab of its own on "Mein Account". It waits until nothing calculates any more, and for the answer when another window has saved in the
+// meantime (foreign). When that answer loads the page anew, the team is still noted in this browser tab, and cc/scantake.js asks for it after the start (o missing)
+const qtNote = v => { try { if (v) sessionStorage.setItem('hfh:quick:team', JSON.stringify(v)); else if (v === null) sessionStorage.removeItem('hfh:quick:team'); else return JSON.parse(sessionStorage.getItem('hfh:quick:team')); } catch (e) { /* private window */ } return null; };
+function qtPut$x(o) {
+  const x = o || qtNote(); if (!x || !x.team || Date.now() - x.t > 9e5) { qtNote(null); return; }
+  let n = 0; QT.wait = true; qtNote(x);
+  const put = () => { if (!settled()) { if (++n === 8 && !foreign) toast(qt('soon'), qt('busy'), true); return setTimeout(put, 200); }
+    QT.wait = false; qtNote(null); if (HFH.hubTab(() => Object.assign({name: x.name, team: x.team, opp: x.opp, kept: 1}, x.solo || !qtMine(x.team) ? {solo: 1} : {}), x.reg)) { QT.last = null; toast(qt('took'), x.name, true); runSim(); } };
+  put();
+}
 // the window: what it does, then the search with the best team so far, then the result. o.start: goes off right away, o.opp: against this specialty instead of the
 // opponent that is set
 function qtDlg(o = {}) {
@@ -6083,7 +6530,7 @@ function bestDlg$x(o) {
 // exactly what the run changed itself: this team, the players, pieces and coaches it touched. It is offered as long as all of these still are
 // as the run left them, so nothing the user did afterwards (other tabs, new players, an import) gets lost.
 const AI_AUTO_N = 6;
-//~X_UI.96
+//~X_UI.93
 // everything a run can change outside the team, by its own number
 const aiAutoState = () => ({roster: S.roster, piece: Object.fromEntries(aiPotStore().list.map(q => [q.uid, q])), coach: Object.fromEntries((S.coaches || []).map(c => [c.uid, c]))});
 const aiAutoDiff = (was, now) => Object.keys(was).flatMap(g => [...new Set([...Object.keys(was[g]), ...Object.keys(now[g])])].filter(k => !aiSame(was[g][k], now[g][k])).map(k => ({g, k, was: clone(was[g][k] || null), now: clone(now[g][k] || null)})));
@@ -6240,7 +6687,7 @@ function aiProgress() {
   if (lab) lab.textContent = at('running', fmt(R.done), fmt(R.total)) + (R.nw ? at('cores', R.nw) : '');
   if (ph) ph.textContent = aiPhase(R);
 }
-//~X_UI.97
+//~X_UI.94
 const aiGood = res => res.list.filter(x => x.pct >= 0.003 && x.c.cat !== 'upg');
 const aiUpgs = res => res.list.filter(x => x.pct >= 0.003 && x.c.cat === 'upg');
 function aiResHtml(res) {
@@ -6336,4 +6783,4 @@ function bindAiEval(root) {
   }));
 }
 //~X_UI.0
-({openWhy: openWhy$x, myWhyOpen: myWhyOpen$x, fitOpen: fitOpen$x, whyToggle: whyToggle$x, bestDlg: bestDlg$x, openCoach: openCoach$x, renderCoach: renderCoach$x, openModal: openModal$x, renderModal: renderModal$x, openGW: openGW$x, renderGW: renderGW$x, openPlan: openPlan$x, renderPlanWin: renderPlanWin$x, openQs: openQs$x, renderQs: renderQs$x, aiStart: aiStart$x, invHtml, bindInv, aiHtml, bindAi, potGuideHtml, bindPotGuide, rcHtml, bindRc, tierHtml, bindTier, tier2Html, tier3Html, bindTier2, pteamHtml, bindPteam, rulesHtml, bindRules, ioHtml, bindIO, newsHtml, BEST_WHY});
+({openWhy: openWhy$x, myWhyOpen: myWhyOpen$x, fitOpen: fitOpen$x, whyToggle: whyToggle$x, bestDlg: bestDlg$x, openCoach: openCoach$x, renderCoach: renderCoach$x, openModal: openModal$x, renderModal: renderModal$x, openGW: openGW$x, renderGW: renderGW$x, openPlan: openPlan$x, renderPlanWin: renderPlanWin$x, openQs: openQs$x, renderQs: renderQs$x, aiStart: aiStart$x, qtPut: qtPut$x, invHtml, bindInv, aiHtml, bindAi, potGuideHtml, bindPotGuide, rcHtml, bindRc, tierHtml, bindTier, tier2Html, tier3Html, bindTier2, pteamHtml, bindPteam, rulesHtml, bindRules, ioHtml, bindIO, newsHtml, BEST_WHY});

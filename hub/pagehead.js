@@ -61,6 +61,7 @@
       const bar = doc.querySelector("header.hbar"), host = bar || [...doc.querySelectorAll(".hero")].find(h => h.offsetParent !== null);
       if (bar) heading(doc, bar, p);
       if (host) help = tools(doc, host, p); else if (window.HFHWrong) HFHWrong.place(doc, null, p.id);
+      if (help === "guide" && guide().isOpen(p.id) && guide().place) guide().place();   // offene Anleitung: nach dem Neuzeichnen der Seite gleich wieder da
       // Diese Apps bauen ihren Kopf beim Zeichnen neu auf: sofort wieder einsetzen statt erst beim nächsten Takt
       if (!bar && !doc.__hubHead) { doc.__hubHead = 1; new MutationObserver(soon).observe(doc.body, { childList: true, subtree: true }); }
     }

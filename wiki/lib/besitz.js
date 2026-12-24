@@ -106,7 +106,11 @@ window.HFHBesitz = (() => {
   const nimm = (a, pr) => { const x = konten(a).offen; if (x) von(x, pr(x)); };
   const stempel = (id) => { const o = lies(OWN); if (Array.isArray(o.chars) && o.acc !== id) gib(menge(o.chars), menge(o.off), id); };
 
-  // Global oder Japan: was jemand auf „Für dich“ gewählt hat (regOk), sonst wie im CC-Simulator. Bis dahin merkte sich „Für dich“ mit jeder anderen Einstellung auch „Global“
-  const region = () => { const p = lies("hfhme:prefs"); return p.reg === "jp" || p.regOk ? (p.reg === "jp" ? "jp" : "gl") : roh("hfh-cc-sim-v1:gameVer") === '"jp"' ? "jp" : "gl"; };
+  // Global oder Japan: Der letzte Login weiß, wo jemand spielt, und gilt, bis danach jemand auf „Für dich“ den anderen Server wählt (regT = wann, dieselbe Regel wie server() in
+  // me/sparen.js). Ohne beides gilt die Einstellung im CC-Simulator. Bis zum 24.12.2026 stand kein Tag dabei: „jp“ hat dann jemand gewählt, „gl“ war nur die Vorgabe
+  function region() {
+    const p = lies("hfhme:prefs"), k = lies("hfh:konto:res"), wo = /^(gl|na|jp):/.exec(k.acc), t = +p.regT || (p.reg === "jp" ? Infinity : 0);
+    return (wo && +k.t > t ? wo[1] === "jp" : t ? p.reg === "jp" : roh("hfh-cc-sim-v1:gameVer") === '"jp"') ? "jp" : "gl";
+  }
   return { liste, setze, merke, zurueck, konto, stufen, wessen, gehoert, region, zaehlt, fuer, wem, sage, backe, wechsel, nimm, stempel, gib, setz: (r) => zurueck({ roh: r }), roh: () => roh(OWN), selbst: () => selbst };
 })();

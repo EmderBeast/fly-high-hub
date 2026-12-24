@@ -17,6 +17,7 @@
 //   - Peak-Wert = dasselbe mit den Teams der Peak-Meta (Abwehr: wie oft es hält, Angriff: Siegquote), in Prozentpunkten.
 //   - Kosten wie der Pull-Planer im Wiki (Spieldateien): 150 Diamanten oder 1 SP-Ticket je Zug, 0,1 % je Zug, ab Zug 91 +0,32 % je
 //     Zug, Zug 140 sicher; die Pity zählt über alle SP-Banner weiter und beginnt nach jedem SP bei 0. Bei Zug 10 und 50 kommen Tickets zurück.
+//     Japan (24.12.2026, Spieltabellen vom 12.12., an keinem Japan-Konto nachgeprüft): 300 Diamanten je Zug, ab Zug 81 +0,22 % je Zug, sonst gleich.
 //   - Plan = die bezahlbaren Banner, mit denen seine Teams im Schnitt der nächsten Monate am stärksten sind; jedes muss mindestens 1 % bringen. Was zuerst endet, wird zuerst bezahlt, mit dem Guthaben am
 //     letzten Tag des Banners (heute + Einnahmen bis dahin − schon geplante Züge). Banner, Termine, Kosten und Guthaben sind dieselben wie im
 //     Diamanten-Rechner und im Pull-Planer (wiki/lib/diacore.js); das prüft tools/dia/gleich-test.cjs, auch dass die Suche keinen besseren Plan übersieht.
@@ -26,7 +27,9 @@
 //     R1..R6 einzeln gemessen, zwischen zwei Stufen zählt die untere). Nicht linear: Korai (Winter Sports) springt erst auf R4.
 (function (root) {
   'use strict';
-  const PULL = 150, CAP = 140, MAXSK = 14, MINSK = 4, MIN_GAIN = 1, MIN_PEAK = 1;
+  // Preis eines Zugs und ab wann die Chance je Zug um wie viel steigt, je Server. Ohne Angabe gilt Global
+  const RULES = { gl: { pull: 150, from: 90, add: 0.0032 }, jp: { pull: 300, from: 80, add: 0.0022 } }, rule = srv => RULES[srv] || RULES.gl;
+  const PULL = RULES.gl.pull, CAP = 140, MAXSK = 14, MINSK = 4, MIN_GAIN = 1, MIN_PEAK = 1;
   const OPPN = { r: 'Receive', p: 'Power', q: 'Quick', b: 'Block' };
   // Peak-Konter wie die Engine (HFH.COUNTERS): Receive schlägt Quick, Quick schlägt Block, Block schlägt Power, Power schlägt Receive
   const COUNTER_OF = { q: 'r', b: 'q', p: 'b', r: 'p' };   // gegen Gegner-Specialty X hilft COUNTER_OF[X]
@@ -37,24 +40,24 @@
   const BENCH = { 5506: ['S3 +150 % Reflex/Spirit', 'S3 +150% reflex/spirit'], 5401: ['S1/R2 Heilung von der Bank', 'S1/R2 heal from the bench'], 5102: ['ATK/DEF-Tech von der Bank', 'ATK/DEF tech from the bench'], 1109: ['S3-Stapel von der Bank', 'S3 stacks from the bench'], 5901: ['S3 [Yearning] nur auf der Bank', 'S3 [Yearning] only on the bench'], 5501: ['S3 wirkt auf die Bank', 'S3 works on the bench'] };
 
   // Züge bis zum SP, wenn die Pity schon bei p steht (wie wiki/lib/pullplan.js)
-  const DIST = {};
-  function dist(p) {
+  const DIST = {}, hit = (n, Z) => n >= CAP ? 1 : 0.001 + (n > Z.from ? Z.add * (n - Z.from) : 0);
+  function dist(p, srv) {
     p = Math.max(0, Math.min(CAP - 1, p | 0));
-    if (DIST[p]) return DIST[p];
+    const Z = rule(srv), key = Z.pull + '|' + p; if (DIST[key]) return DIST[key];
     let surv = 1, mean = 0, acc = 0, p90 = CAP - p, p50 = CAP - p;
     for (let n = p + 1; n <= CAP; n++) {
-      const h = n >= CAP ? 1 : Math.min(1, 0.001 + (n > 90 ? 0.0032 * (n - 90) : 0)), q = surv * h, k = n - p;
+      const h = hit(n, Z), q = surv * h, k = n - p;
       mean += q * k; acc += q;
       if (acc >= 0.5 && p50 === CAP - p) p50 = k;
       if (acc >= 0.9 && p90 === CAP - p) p90 = k;
       surv *= 1 - h;
     }
-    return (DIST[p] = { mean: Math.round(mean), p50, p90, cap: CAP - p });
+    return (DIST[key] = { mean: Math.round(mean), p50, p90, cap: CAP - p });
   }
   // Chance, mit n Zügen (ab Pity p) das SP zu bekommen
-  function chance(p, n) {
-    let surv = 1;
-    for (let k = p + 1; k <= Math.min(CAP, p + n); k++) { const h = k >= CAP ? 1 : 0.001 + (k > 90 ? 0.0032 * (k - 90) : 0); surv *= 1 - h; }
+  function chance(p, n, srv) {
+    let surv = 1; const Z = rule(srv);
+    for (let k = p + 1; k <= Math.min(CAP, p + n); k++) surv *= 1 - hit(k, Z);
     return 1 - surv;
   }
 
@@ -300,29 +303,32 @@
                  schon stecken. Mit o.mitTix sind es nur die Diamanten, dann kommen Tickets im Verhältnis dazu, höchstens so viele wie bei einem aktiven Spieler
        D.inc     was ein aktiver Spieler bekommt, Tag für Tag mit Events und Prognosen (tools/me/build.cjs)
      o.at = wann o.res im Spiel stand: Was seitdem dazukam, zählt mit. o.passes = [{per, to}], laufende Pässe bis zum Tag to.
-     Zurück kommen auch dia und tix von heute, perDay und tixDay (Schnitt der nächsten zwölf Wochen) und since, wenn das Guthaben hochgerechnet ist. */
+     Zurück kommen auch dia und tix von heute, perDay und tixDay (Schnitt der nächsten zwölf Wochen) und since, wenn das Guthaben hochgerechnet ist. Dazu srv =
+     wessen Preis und Chancen gelten, und pull = Diamanten je Zug. In einer Zahl der alten Clients (perDay ohne mitTix) sind die Tickets mit 150 Diamanten
+     verrechnet: Zu ihr gehört auch in Japan der Preis von Global, sonst wäre die eine Hälfte der Rechnung neu und die andere alt. */
   function purse(D, o) {
     const reg = o.reg === 'jp' ? 'jp' : 'gl', res = o.res || {}, today = gameDay(+(o.now || new Date()), reg), start = o.at ? Math.min(gameDay(+o.at, reg), today) : today;
     const st = o.stock || {}, I = (D.inc || {})[reg], fest = o.perDay != null && o.perDay !== '' ? +o.perDay || 0 : null, schnitt = a => a.reduce((x, y) => x + y, 0) / a.length;
     const tag = k => { const a = I && I[k], m = a ? schnitt(a) : k === 'dia' ? 593 : 0; return d => a && a[d - I.from] != null ? a[d - I.from] : m; }, dia = tag('dia'), sp = tag('sp');
     const teil = fest == null ? 1 : !o.mitTix || !I ? 0 : Math.max(0, Math.min(1, fest / schnitt(I.dia))), pass = d => (o.passes || []).reduce((a, p) => a + (d <= p.to ? +p.per || 0 : 0), 0);
+    const srv = reg === 'jp' && fest != null && !o.mitTix && !(st.dia && st.dia.length) ? 'gl' : reg;
     // Vor dem Verlauf gilt sein erster Wert, danach geht es im Durchschnitt weiter. Ohne Zeitangabe ist der heutige Tag schon abgeholt
     const lauf = (von, a) => d => { const i = d - von, n = a.length - 1; return i <= 0 ? a[0] : i <= n ? a[i] : a[n] + (a[n] - a[0]) / (n || 1) * (i - n); };
     const summe = (have, plus) => { const a = []; let v = Math.max(0, +have || 0); for (let d = start; d <= today + 400; d++) { if (d > start || o.at) v += plus(d); a.push(v); } return lauf(start, a); };
     const D1 = st.dia && st.dia.length ? lauf(st.start, st.dia) : summe(res.diamonds, d => (fest == null ? dia(d) : fest) + pass(d)), T1 = st.sp && st.sp.length ? lauf(st.start, st.sp) : summe(res.spTickets, d => teil * sp(d));
     const at = d => ({ dia: Math.floor(D1(d)), tix: Math.floor(T1(d) + 1e-9) }), hoch = start < today, da = hoch ? at(today - 1) : { dia: Math.max(0, +res.diamonds || 0), tix: Math.max(0, +res.spTickets || 0) };
-    return { dia: da.dia, tix: da.tix, pity: Math.max(0, Math.min(CAP - 1, +res.pity || 0)), perDay: Math.round((D1(today + 84) - D1(today)) / 84), tixDay: Math.round((T1(today + 84) - T1(today)) / 8.4) / 10, known: res.diamonds != null, since: hoch ? iso(start) : null, today, at };
+    return { dia: da.dia, tix: da.tix, pity: Math.max(0, Math.min(CAP - 1, +res.pity || 0)), perDay: Math.round((D1(today + 84) - D1(today)) / 84), tixDay: Math.round((T1(today + 84) - T1(today)) / 8.4) / 10, known: res.diamonds != null, since: hoch ? iso(start) : null, today, at, srv, pull: rule(srv).pull };
   }
   // n Züge auf einem Banner: zuerst Tickets, dann Diamanten. Bei Zug 10 kommen 2 Tickets zurück und bei Zug 50 noch 5, beide sind sofort nutzbar
   const BACK = [[10, 2], [50, 5], [Infinity, 0]];
-  function draw(n, tix) {
+  function draw(n, tix, srv) {
     let left = tix, made = 0, dia = 0;
     for (const [bis, mehr] of BACK) { const k = Math.min(n, bis) - made, t = Math.min(left, k); left -= t; dia += k - t; made += k; if (made < bis) break; left += mehr; }
-    return { tix: n - dia, dia: dia * PULL, left };
+    return { tix: n - dia, dia: dia * rule(srv).pull, left };
   }
   // Wie viele Züge gehen auf einem Banner mit diesem Guthaben?
-  function most(dia, tix) {
-    let left = tix, geld = Math.floor(dia / PULL), made = 0;
+  function most(dia, tix, srv) {
+    let left = tix, geld = Math.floor(dia / rule(srv).pull), made = 0;
     for (const [bis, mehr] of BACK) { const k = Math.min(bis - made, left + geld), t = Math.min(left, k); left -= t; geld -= k - t; made += k; if (made < bis) break; left += mehr; }
     return made;
   }
@@ -332,7 +338,7 @@
   const reihe = (a, b) => a.last - b.last || a.first - b.first || a.est - b.est || a.id - b.id;
   // ein Banner mehr: k = {pity, spent, tix}, tix = was die Banner davor an Tickets verbraucht (−) oder zurückgegeben haben (+)
   function zahle(k, c, money, goal) {
-    const da = money.at(c.last), pulls = dist(k.pity)[goal] || dist(k.pity).p90, t = Math.max(0, da.tix + k.tix), d = draw(pulls, t), have = Math.max(0, da.dia - k.spent), after = have - d.dia;
+    const da = money.at(c.last), z = dist(k.pity, money.srv), pulls = z[goal] || z.p90, t = Math.max(0, da.tix + k.tix), d = draw(pulls, t, money.srv), have = Math.max(0, da.dia - k.spent), after = have - d.dia;
     return { pity: 0, spent: k.spent + d.dia, tix: k.tix + d.left - t, step: { id: c.id, last: c.last, pulls, tix: d.tix, cost: d.dia, have, after, ok: after >= 0 } };
   }
   function simulate(cands, pick, money, goal) {
@@ -430,7 +436,7 @@
     };
     const info = cands.map(c => {
       const g = gains(c.id);
-      return Object.assign({}, c, g, { ccMeasured: inCC.has(c.id) || jpCC.has(c.id), peakMeasured: inPeak.has(c.id) || jpPeak.has(c.id), cost: dist(money.pity), pair: pairOf(c.id) });
+      return Object.assign({}, c, g, { ccMeasured: inCC.has(c.id) || jpCC.has(c.id), peakMeasured: inPeak.has(c.id) || jpPeak.has(c.id), cost: dist(money.pity, money.srv), pair: pairOf(c.id) });
     });
     const ccValue = pick => SV.zahl('cc', pick), pkValue = pick => (SV.zahl('def', pick) + SV.zahl('atk', pick)) / 2, halb = k => schnell(k, cands).map(f => Object.assign(f, { w: f.w / 2 }));
     const ccSets = schnell('cc', cands), pkSets = halb('def').concat(halb('atk')), suche = (sets, mindest) => optimize(sets, cands, money, goal, mindest);
@@ -461,9 +467,9 @@
     }
     (o.wish || []).forEach(id => { if (!wish.some(w => w.id === +id) && !o.O.has(+id)) wish.push(Object.assign({ id: +id }, gains(+id), { asked: true, sel: waehlbar.has(+id) })); });
     R.wish = wish.sort((a, b) => Math.max(b.cc, (b.pDef + b.pAtk) / 2) - Math.max(a.cc, (a.pDef + a.pAtk) / 2)).slice(0, 8);
-    R.pullsNow = most(money.dia, money.tix);
+    R.pullsNow = most(money.dia, money.tix, money.srv);
     // eine volle Garantie (140 Züge ab Pity 0) – in wie vielen Tagen hat er sie zusammen? null = nicht im nächsten Jahr
-    R.guarDays = null; for (let d = 0; d <= 365 && R.guarDays == null; d++) { const x = d ? money.at(money.today + d) : money; if (x.dia >= draw(CAP, x.tix).dia) R.guarDays = d; }
+    R.guarDays = null; for (let d = 0; d <= 365 && R.guarDays == null; d++) { const x = d ? money.at(money.today + d) : money; if (x.dia >= draw(CAP, x.tix, money.srv).dia) R.guarDays = d; }
 
     // ---- Resonance Swap
     // (1) Zukunft nach dem Plan: wer steht nach den geplanten Bannern im besten Team? (CC und Peak)
@@ -474,7 +480,7 @@
     R.cover = coverage(D, o, reg, has, cands, pBase);
     // (5) Kosten gegen Nutzen: Züge ab der jetzigen Pity, wenn er nur diese Karte holt, mit den Tickets, die er am letzten Tag des Banners hat. Δ je 100 Züge
     for (const c of R.cands) {
-      const pulls = dist(money.pity)[goal] || dist(money.pity).p90, d = draw(pulls, Math.max(0, money.at(c.last).tix));
+      const pulls = c.cost[goal] || c.cost.p90, d = draw(pulls, Math.max(0, money.at(c.last).tix), money.srv);
       c.price = { pulls, tix: d.tix, dia: d.dia, ccPer100: c.cc / pulls * 100, pkPer100: (c.pDef + c.pAtk) / 2 / pulls * 100 };
     }
     return R;
@@ -645,7 +651,8 @@
     const pay = (tix, dia) => and([tix ? num(tix, t('SP-Ticket', 'SP ticket'), t('SP-Tickets', 'SP tickets')) : '', dia ? num(dia, t('Diamant', 'diamond'), t('Diamanten', 'diamonds')) : ''].filter(Boolean));
     const seit = m.since ? [` (hochgerechnet seit deinem Login am ${dt(m.since)})`, ` (estimated from your login on ${dt(m.since)})`] : ['', ''], tix = m.tixDay > 0;
     L.push(t(`Dein Guthaben: ${nf(m.dia)} Diamanten und ${num(m.tix, 'SP-Ticket', 'SP-Tickets')}${seit[0]}. Das reicht jetzt für ${num(R.pullsNow, 'Zug', 'Züge')}. Deine Pity steht bei ${m.pity} von ${CAP}. Im Schnitt kommen am Tag etwa ${nf(m.perDay)} Diamanten${tix ? ` und ${n1(m.tixDay)} SP-Tickets` : ''} dazu.`,
-      `Your savings: ${nf(m.dia)} diamonds and ${num(m.tix, 'SP ticket', 'SP tickets')}${seit[1]}. That is enough for ${num(R.pullsNow, 'pull', 'pulls')} now. Your pity is at ${m.pity} of ${CAP}. On average about ${nf(m.perDay)} diamonds${tix ? ` and ${n1(m.tixDay)} SP tickets` : ''} come in per day.`));
+      `Your savings: ${nf(m.dia)} diamonds and ${num(m.tix, 'SP ticket', 'SP tickets')}${seit[1]}. That is enough for ${num(R.pullsNow, 'pull', 'pulls')} now. Your pity is at ${m.pity} of ${CAP}. On average about ${nf(m.perDay)} diamonds${tix ? ` and ${n1(m.tixDay)} SP tickets` : ''} come in per day.`)
+      + (m.srv === 'jp' ? ' ' + t('Preise, Chancen und Einnahmen für Japan stehen so in den Spieldateien, an einem Japan-Konto geprüft sind sie nicht.', 'Prices, rates and income for Japan come from the game files and have not been checked on a Japanese account.') : ''));
     const around = r => t(`das Team rund um ${nm(r.id)}`, `the team around ${nm(r.id)}`);
     // Mit Grundteams steht hinter der CC-Zahl je Boss-Typ ein eigenes Team: wer dort angreift, „Korai WS, gegen Block Lev TE“
     const voll = !!(c.now.r && c.now.r.boss), ANG = voll ? angreifer(c.now.r) : [], werGreiftAn = a => a.map(([id, o], i) => (i ? t('gegen ', 'against ') + and(o.map(spec)) + ' ' : '') + nm(id)).join(', ');
@@ -660,9 +667,9 @@
     const pkTxt = x => {
       const a = [], d = x.pDef >= 0.05, k = x.pAtk >= 0.05, d0 = pkNow('def'), k0 = pkNow('atk');
       if (d) a.push(d0 > 0 ? t(`hält deine Abwehr ${pc(d0 + x.pDef)} statt ${pc(d0)}`, `your defense then holds ${pc(d0 + x.pDef)} instead of ${pc(d0)}`)
-        : t(`ist damit dein erstes Abwehrteam vollständig, es hält ${pc(x.pDef)}`, `that completes your first defense team, which holds ${pc(x.pDef)}`));
+        : t(`ist damit dein erstes Abwehrteam vollständig, es hält ${pc(x.pDef)}${k ? ',' : ''}`, `that completes your first defense team, which holds ${pc(x.pDef)}${k ? ',' : ''}`));
       if (k) a.push(k0 > 0 ? t(`${d ? 'dein Angriff gewinnt' : 'gewinnt dein Angriff'} ${pc(k0 + x.pAtk)} statt ${pc(k0)}`, `your attack ${d ? '' : 'then '}wins ${pc(k0 + x.pAtk)} instead of ${pc(k0)}`)
-        : t(`${d ? 'dein erstes Angriffsteam ist vollständig' : 'ist damit dein erstes Angriffsteam vollständig'}, es gewinnt ${pc(x.pAtk)}`, `${d ? 'your first attack team is complete, which' : 'that completes your first attack team, which'} wins ${pc(x.pAtk)}`));
+        : t(`${!d ? 'ist damit dein erstes Angriffsteam vollständig' : d0 > 0 ? 'dein erstes Angriffsteam ist vollständig' : 'dein erstes Angriffsteam auch'}, es gewinnt ${pc(x.pAtk)}`, `${!d ? 'that completes your first attack team, which' : d0 > 0 ? 'your first attack team is complete and' : 'your first attack team, which'} wins ${pc(x.pAtk)}`));
       return a.length ? 'In Peak ' + a.join(t(' und ', ' and ')) + jp(x.pkJp) + '.' : '';
     };
     const price = x => {
@@ -761,7 +768,16 @@
     return L.join('\n');
   }
 
-  const api = { plan, overview, zaehlt, text, angreifer, dist, chance, draw, most, purse, day: (s, reg) => gameDay(ms(s), reg || 'gl'), simulate, strongest, uebergabe, fromAccount, rosterSk, peakUse, upcoming, PULL, CAP, MIN_GAIN, MIN_PEAK };
+  // Für welchen Server jemand die Seiten sieht (p = Einstellungen von „Für dich“): Der Login weiß, wo er spielt, und gilt, bis danach jemand den anderen wählt
+  // (p.regT = wann). Im Diamanten-Rechner genauso (login() in wiki/lib/diastate.js), auf allen anderen Seiten auch (region() in wiki/lib/besitz.js).
+  // Bis zum 24.12.2026 stand kein Tag dabei: „jp“ hat dann jemand gewählt, „gl“ war nur die Vorgabe
+  function server(p, login) {
+    const wo = /^(gl|na|jp):/.exec((login || {}).acc);
+    if (wo && +login.t > (+p.regT || (p.reg === 'jp' ? Infinity : 0))) { p.reg = wo[1] === 'jp' ? 'jp' : 'gl'; p.regT = +login.t; }
+    return p.reg === 'jp' ? 'jp' : 'gl';
+  }
+
+  const api = { plan, overview, zaehlt, server, text, angreifer, dist, chance, draw, most, purse, day: (s, reg) => gameDay(ms(s), reg || 'gl'), simulate, strongest, uebergabe, fromAccount, rosterSk, peakUse, upcoming, PULL, CAP, MIN_GAIN, MIN_PEAK };
   if (typeof module === 'object' && module.exports) module.exports = api;
   else root.HFHSave = api;
 })(typeof self !== 'undefined' ? self : this);

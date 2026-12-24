@@ -86,7 +86,7 @@ module.exports = ({ hub, raw, why, keyOf, nm, memName, M = load(hub, "ersatz.jso
     return {
       kind: "ersatz", title: `Replacement for ${nm(id)}: who to use if you do not have the card`,
       keys: `replacement replace instead alternative substitute ${nm(id)} club contest cc peak team global japan ersatz ersetzen statt stattdessen alternative`.toLowerCase(),
-      text: [`Short answer: ${[...cc.map((r) => verdict(id, r, c.cc[r])), ...(cc.length ? [] : ["In CC you do not need this card, it is in none of the eight best teams."]), ...peaks.map((r) => inPeak(r, c.peak[r])), ...(peaks.length || stale.some((x) => /^Peak/.test(x)) ? [] : ["It is in none of the four strongest Peak teams."])].join(" ")}`,
+      text: [`Short answer: ${[...cc.map((r) => verdict(id, r, c.cc[r])), ...(cc.length ? [] : ["In CC you do not need this card, it is in none of the eight best teams."]), ...peaks.map((r) => inPeak(r, c.peak[r])), ...(peaks.length || stale.some((x) => /^Peak/.test(x)) ? [] : ["In Peak you do not need this card, it is in none of the four strongest teams (Global and Japan, attack and defense)."])].join(" ")}`,
         `Measured in the simulator ${M.ver} (${M.date}): only this card is swapped in the best team, the rest of the team, the subs and the coach stay. All cards are fully built.`,
         ...cc.map((r) => `- CC ${REG[r]}, score lost: ${c.cc[r].map((x) => line("cc", r, x)).join("; ")}.`),
         ...peaks.map((r) => `- Peak ${REG[r]}, points of the win rate lost (±3): ${c.peak[r].map((x) => line("peak", r, x)).join("; ")}.`),

@@ -18,6 +18,12 @@ for (const region of ["gl", "jp"]) for (const t of ["sp", "ur", "mem"]) for (con
   ok(JPNOTE.test(out) === (region === "jp"), `Hinweis auf Japan, Gacha ${region}`, out);
   for (const x of soll) ok(out.includes(x), `Gacha ${NAME[t]}, ${region}, Pity ${pity}, ${copies} Kopien, ${tickets} Tickets`, `es fehlt „${x}“ in „${out.replace(/\n/g, " ")}“`);
 }
+// „Chance in 100 Zügen“: Die feste Zugzahl rechnet das Werkzeug. Bis 24.12.2026 machte das Modell selbst Diamanten daraus, und mit den Tickets, die das Banner zurückgibt, wurden es 107
+for (const region of ["gl", "jp"]) for (const t of ["sp", "ur", "mem"]) for (const pity of [0, 77]) for (const copies of [1, 2]) for (const tickets of [0, 12]) for (const z of [1, 9, 100, 200]) {
+  const K = C.of(region), p = K.odds(t, K.pityDist(t, pity), z).p[copies], line = gacha(DATA, { rarity: NAME[t], pity, copies, tickets, pulls: z, region }).split("\n").find((l) => l.startsWith("In exactly")) || "";
+  ok(line.startsWith(`In exactly ${z} pull${z > 1 ? "s" : ""}: ${p > 1 - 1e-9 ? "100" : Math.min(99.9, p * 100).toFixed(1)} % chance`) && line.includes(`They cost ${fmt(K.pull(t, z, tickets, null).fromDia * K.COST[t])} diamonds${tickets ? ` plus ${Math.min(tickets, z)} tickets` : ""}`), `${z} Züge ${NAME[t]}, ${region}, Pity ${pity}, ${copies} Kopien, ${tickets} Tickets`, `„${line}“, soll ${p}`);
+}
+ok(!/In exactly/.test(gacha(DATA, { rarity: "SP" })), "Ohne feste Zugzahl keine Zeile dafür");
 // SSR-Wunschbanner: dieselben Chancen wie im Gacha-Rechner
 { const M = vm.runInNewContext(`(${fs.readFileSync(path.join(LIB, "rechner.js"), "utf8").match(/const MODELS = (\{[\s\S]*?\n  \});/)[1]})`).ssr, S = vm.runInNewContext(`(${fs.readFileSync(path.join(HUB, "chat-api/calc.js"), "utf8").match(/const SSR = (\{[^}]*\})/)[1]})`);
   ok(JSON.stringify(M) === JSON.stringify(S), "SSR-Wunschbanner wie im Gacha-Rechner", JSON.stringify([M, S])); }
@@ -58,6 +64,19 @@ for (const region of ["gl", "jp"]) for (const x of DATA.banners[region].filter((
   ok(findPlayer(DATA, `${card.name} ${card.r}`)[0].id === card.id && nx.from === C.dn(b.s) && nx.last === bis, `Banner ${card.name} ${region}`, JSON.stringify(nx));
   ok(zeile.startsWith(`On ${C.iso(bis)}`) && zeile.includes(`= ${fmt(z)} ${card.r} pulls, ${p > 1 - 1e-9 ? "100" : Math.min(99.9, p * 100).toFixed(1)} % chance`), `Letzter Tag ${card.name} ${region}`, `„${zeile}“, soll ${z} Züge, ${p}`);
 }
+// Japans Auswahl-Banner hat kein Ende: Es läuft ab seinem ersten Tag und hat keinen letzten. Das Banner für neue Konten nennt der Chat nicht
+{ const c = DATA.release.find((x) => x.r === "UR"), now = new Date("2026-12-24T12:00:00Z"), wer = { player: `${c.name} UR`, region: "jp" }, D = (name, s = "2026-11-20T12:00") => ({ ...DATA, banners: { gl: [], jp: [{ s, e: "", kind: "UR-Auswahl", name, c: [c.id] }] } });
+  const offen = D("Ultra Select Recruit"), b = nextBanner(offen, c, "jp", now), d = diamonds(offen, { current: 20000, ...wer }, now);
+  ok(b && b.running && b.last === null && b.from === C.dn("2026-11-20"), "Banner ohne Ende läuft", JSON.stringify(b));
+  ok(/"Ultra Select Recruit" is running now, no end date\./.test(gacha(offen, wer, now)), "Banner ohne Ende im Gacha-Rechner", gacha(offen, wer, now));
+  ok(/his banner is running now/.test(d) && !/its last day|undefined|NaN|1970/.test(d), "Banner ohne Ende im Diamanten-Rechner", d);
+  ok(nextBanner(D("Beginner Recruit (ビギナーガチャ)"), c, "jp", now) === null, "Banner für neue Konten zählt nicht");
+  ok(/on 2027-02-01/i.test(diamonds(D("Ultra Select Recruit", "2027-02-01T12:00"), { current: 20000, ...wer }, now)), "Banner ohne Ende, das erst kommt");
+  // Kommt daneben ein Banner mit Termin, zählt der. Dass die Karte schon jetzt wählbar ist, steht dabei
+  const beide = { ...offen, banners: { gl: [], jp: [...offen.banners.jp, { s: "2027-01-15T12:00", e: "2027-01-28T23:59", kind: "UR", name: "Eigenes", c: [c.id] }] } }, x = nextBanner(beide, c, "jp", now), dx = diamonds(beide, { current: 20000, ...wer }, now), gx = gacha(beide, wer, now);
+  ok(x.from === C.dn("2027-01-15") && x.last === C.of("jp").lastDay("2027-01-28T23:59") && x.also === "Ultra Select Recruit", "Banner mit Termin geht vor", JSON.stringify(x));
+  ok(/On 2027-01-15, the first day of/.test(dx) && /On 2027-01-28, its last day/.test(dx) && /can also be picked in "Ultra Select Recruit" right now/.test(dx), "beide Banner im Diamanten-Rechner", dx);
+  ok(/Next JP banner: 2027-01-15\. .*can also be picked in "Ultra Select Recruit" right now, no end date\./.test(gx), "beide Banner im Gacha-Rechner", gx); }
 // Kam eine Karte bis zu ihrem geschätzten Tag nicht nach Global, ist kein Tag bekannt. Heute ist dann nicht „ihr“ Tag
 for (const c of DATA.release.filter((x) => !x.gl && x.glEst).slice(0, 3)) {
   const an = (tage) => new Date((C.dn(c.glEst) + tage) * 864e5 + 12 * 36e5), wer = `${c.name} ${c.r}`, frage = (tage) => diamonds(DATA, { current: 5000, player: wer }, an(tage)), g = (tage) => gacha(DATA, { player: wer }, an(tage));

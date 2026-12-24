@@ -50,7 +50,7 @@
   const skript = src => new Promise((ja, nein) => { const s = document.createElement('script'); s.src = src; s.onload = ja; s.onerror = nein; document.head.appendChild(s); });
   let daten = null;
   if (window.HFH) HFH.hubStarts = (reg, spec, ids) => {
-    daten = daten || Promise.all(['../me/data.js?v=8', '../me/sparen.js?v=9'].map(skript)).catch(e => { daten = null; throw e; });
+    daten = daten || Promise.all(['../me/data.js?v=9', '../me/sparen.js?v=10'].map(skript)).catch(e => { daten = null; throw e; });
     const O = new Set(ids), da = daten.then(() => ids.length ? HFHSave.strongest(HFHME, reg, id => O.has(id)).liste('cc', spec[0], 3).filter(r => r.tak).map(r => bauer(api(), reg, spec, false, q => q)(HFHSave.uebergabe(r, ''))) : []);
     return Promise.race([da, new Promise(ja => setTimeout(ja, 6000, []))]).catch(e => { console.warn('scantake starts', e); return []; });
   };
@@ -284,5 +284,5 @@
   // Der Hub zeigt diesen Rahmen gerade wieder: gleich mit der neuen Liste, nicht erst, wenn schon jemand klickt
   let sicht = 0; addEventListener('resize', () => { try { zeig(); } catch (e) { console.warn('scantake own', e); } clearTimeout(sicht); sicht = setTimeout(check, 100); });
   // nach dem Start der Seite (Profil geladen)
-  let n = 0; const t = setInterval(() => { if (api() || ++n > 60) { clearInterval(t); check(); const A = api(); if (A && A.qtPut) A.qtPut(); } }, 250);   // qtPut: ein Team, das vor dem Neuladen gefunden wurde
+  let n = 0; const t = setInterval(() => { if (api() || ++n > 60) { clearInterval(t); check(); const A = api(); if (A && A.qtPut && get('hfh:quick:team', sessionStorage)) A.qtPut(); } }, 250);   // ein Team, das vor dem Neuladen gefunden wurde
 })();
