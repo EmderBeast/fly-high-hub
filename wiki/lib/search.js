@@ -1,6 +1,7 @@
 /* HFH Tools – globale Wiki-Suche oben in der Kopfleiste.
    Durchsucht Spieler (inkl. Skills), Memories, Coaches, Bonds/Kollektionen, Banner, Exercising-Fragen und die Seiten selbst.
-   Daten: window.HFH_RAW (lib/hfh-data.js), DATA (Exercising), #bannerData. Öffnen über window.HFHB (lib/builder.js). */
+   Daten: window.HFH_RAW (lib/hfh-data.js), DATA (lib/exercising.js), HFHW.banners (lib/wiki.js); was davon noch fehlt, lädt beim ersten Antippen.
+   Das Feld selbst (.wsearch) steht in index.html, dieses Skript kommt erst nach dem Laden der Seite dazu. Öffnen über window.HFHB (lib/builder.js). */
 (function () {
   "use strict";
   const $ = (s, r) => (r || document).querySelector(s);
@@ -10,11 +11,11 @@
   const nm = (s) => (typeof _n === "function" ? _n(s) : s);
 
   const TX = {
-    de: { ph: "Wiki durchsuchen: Spieler, Skills, Memories, Fragen …", none: "Nichts gefunden für", pl: "Spieler", sk: "Skills", mem: "Memories", co: "Coaches", col: "Bonds & Kollektionen", ban: "Banner", ex: "Exercising-Fragen", page: "Seiten", hint: "↑↓ wählen · Enter öffnen · Esc schließen", more: "weitere" },
-    en: { ph: "Search the wiki: players, skills, memories, questions …", none: "Nothing found for", pl: "Players", sk: "Skills", mem: "Memories", co: "Coaches", col: "Bonds & collections", ban: "Banners", ex: "Exercising questions", page: "Pages", hint: "↑↓ select · Enter open · Esc close", more: "more" },
-    es: { ph: "Buscar en la wiki: jugadores, habilidades, recuerdos, preguntas …", none: "No se encontró nada para", pl: "Jugadores", sk: "Habilidades", mem: "Recuerdos", co: "Entrenadores", col: "Vínculos y colecciones", ban: "Banners", ex: "Preguntas de ejercicio", page: "Páginas", hint: "↑↓ elegir · Enter abrir · Esc cerrar", more: "más" },
-    fr: { ph: "Rechercher dans le wiki : joueurs, compétences, souvenirs, questions …", none: "Aucun résultat pour", pl: "Joueurs", sk: "Compétences", mem: "Souvenirs", co: "Entraîneurs", col: "Liens et collections", ban: "Bannières", ex: "Questions d'exercice", page: "Pages", hint: "↑↓ choisir · Entrée ouvrir · Échap fermer", more: "de plus" },
-    pt: { ph: "Buscar na wiki: jogadores, habilidades, memórias, perguntas …", none: "Nada encontrado para", pl: "Jogadores", sk: "Habilidades", mem: "Memórias", co: "Treinadores", col: "Vínculos e coleções", ban: "Banners", ex: "Perguntas de exercício", page: "Páginas", hint: "↑↓ escolher · Enter abrir · Esc fechar", more: "mais" }
+    de: { none: "Nichts gefunden für", pl: "Spieler", sk: "Skills", mem: "Memories", co: "Coaches", col: "Bonds & Kollektionen", ban: "Banner", ex: "Exercising-Fragen", page: "Seiten", hint: "↑↓ wählen · Enter öffnen · Esc schließen", more: "weitere", live: "läuft gerade" },
+    en: { none: "Nothing found for", pl: "Players", sk: "Skills", mem: "Memories", co: "Coaches", col: "Bonds & collections", ban: "Banners", ex: "Exercising questions", page: "Pages", hint: "↑↓ select · Enter open · Esc close", more: "more", live: "live now" },
+    es: { none: "No se encontró nada para", pl: "Jugadores", sk: "Habilidades", mem: "Recuerdos", co: "Entrenadores", col: "Vínculos y colecciones", ban: "Banners", ex: "Preguntas de ejercicio", page: "Páginas", hint: "↑↓ elegir · Enter abrir · Esc cerrar", more: "más", live: "activo ahora" },
+    fr: { none: "Aucun résultat pour", pl: "Joueurs", sk: "Compétences", mem: "Souvenirs", co: "Entraîneurs", col: "Liens et collections", ban: "Bannières", ex: "Questions d'exercice", page: "Pages", hint: "↑↓ choisir · Entrée ouvrir · Échap fermer", more: "de plus", live: "en cours" },
+    pt: { none: "Nada encontrado para", pl: "Jogadores", sk: "Habilidades", mem: "Memórias", co: "Treinadores", col: "Vínculos e coleções", ban: "Banners", ex: "Perguntas de exercício", page: "Páginas", hint: "↑↓ escolher · Enter abrir · Esc fechar", more: "mais", live: "ativo agora" }
   };
   const tx = () => TX[lang()] || TX.de;
 
@@ -64,11 +65,13 @@
       out.push({ g: "page", id: "sc" + sc, title: sc, sub: "", img: "", key: norm(sc), extra: "", go: () => goTab("school-" + sc.toLowerCase().replace(/[^a-z0-9]+/g, "-")) });
     }
     try {
-      const bd = JSON.parse(($("#bannerData") || {}).textContent || "{}");
-      for (const b of bd.b || []) {
-        const ch = (b[4] || []).map((x) => x[0]);
-        out.push({ g: "ban", id: b[0] + b[3], title: b[3] + " (" + b[2] + ")", sub: ch.join(", ") + " · " + b[0].slice(0, 10) + " – " + b[1].slice(0, 10), img: "",
-          key: norm(b[3] + " " + b[2]), extra: norm(ch.join(" ")), go: () => openGacha(ch[0]) });
+      // laufende Banner zuerst, dann die nächsten, dann die vergangenen. Gefunden werden sie unter ihrem Namen und dem ihrer Karten in jeder Sprache
+      const day = (d) => d.toLocaleDateString(LOCALE[lang()], { day: "2-digit", month: "2-digit", year: "numeric" }), now = Date.now(), rank = (b) => (b.s > now ? 1 : !b.e || b.e >= now ? 0 : 2);
+      const REL = window.HFH_REL, all = (l, id) => Object.values((l.find((x) => x.id === id) || {})[l === REL.gl ? "name" : "n"] || {});
+      for (const b of HFHW.banners("gl").sort((x, y) => rank(x) - rank(y) || (rank(x) === 1 ? x.s - y.s : y.s - x.s))) {
+        const ch = b.ch.map((x) => x.name), live = rank(b) ? "" : tx().live + " · ";
+        out.push({ g: "ban", id: "ban" + b.i, title: b.title + " (" + b.type + ")", sub: live + day(b.s) + (b.e ? " – " + day(b.e) : "") + " · " + (ch.length > 5 ? ch.slice(0, 4).join(", ") + " +" + (ch.length - 4) : ch.join(", ")),
+          img: "img/head/" + b.ch[0].id + ".webp", key: norm(b.title + " " + b.type), extra: norm([...all(REL.gl, b.i), ...ch, ...b.ch.flatMap((x) => all(REL.chars, x.id))].join(" ")), go: () => (ch.length > 1 ? goTab("banners") : openGacha(b.ch[0].id)) });
       }
     } catch (e) {}
     try {
@@ -93,17 +96,15 @@
   function openCoach(id) { goTab("coach-" + id); }
   function openExercise(text) {
     goTab("exercising");
-    setTimeout(() => { const q = $("#q"); if (q) { q.value = text.slice(0, 40); q.dispatchEvent(new Event("input", { bubbles: true })); q.scrollIntoView({ block: "center" }); } }, 60);
+    HFHLade.dann(() => { const q = $("#q"); if (q) { q.value = text.slice(0, 40); q.dispatchEvent(new Event("input", { bubbles: true })); q.scrollIntoView({ block: "center" }); } });
   }
-  function openGacha(name) {
+  function openGacha(id) {
     goTab("gacha");
-    setTimeout(() => {
+    HFHLade.dann(() => {
       const s = $("#gSearch"), sel = $("#gCard"); if (!sel) return;
       if (s && s.value) { s.value = ""; s.dispatchEvent(new Event("input", { bubbles: true })); }
-      const want = norm(name || "");
-      const o = [...sel.options].find((x) => norm(x.textContent).startsWith(want));
-      if (o) { sel.value = o.value; sel.dispatchEvent(new Event("change")); }
-    }, 80);
+      if ([...sel.options].some((x) => +x.value === id)) { sel.value = id; sel.dispatchEvent(new Event("change")); }
+    });
   }
 
   // ---------- Suche ----------
@@ -125,36 +126,8 @@
   }
 
   // ---------- Oberfläche ----------
-  const css = `
-.wsearch{position:relative;width:min(560px,100%);margin-left:auto}
-.wsearch input{width:100%;padding:9px 12px 9px 36px;border-radius:10px;border:1px solid var(--line);background:var(--surface-2);color:var(--ink);font:inherit;font-size:14.5px}
-.wsearch input:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-soft)}
-.wsearch .ws-ico{position:absolute;left:11px;top:50%;width:16px;height:16px;transform:translateY(-50%);stroke:var(--ink-3);fill:none;stroke-width:2.2;pointer-events:none}
-.wsearch kbd{position:absolute;right:9px;top:50%;transform:translateY(-50%);font:600 11px var(--f-body,inherit);color:var(--ink-3);border:1px solid var(--line);border-radius:5px;padding:1px 6px;pointer-events:none}
-.wsearch input:focus ~ kbd,.wsearch input:not(:placeholder-shown) ~ kbd{display:none}
-.ws-panel{position:absolute;z-index:95;top:calc(100% + 6px);left:0;right:0;max-height:min(70vh,560px);overflow-y:auto;background:var(--surface);border:1px solid var(--line);border-radius:12px;box-shadow:0 16px 40px rgba(0,0,0,.6);padding:4px}
-.ws-grp{position:sticky;top:-4px;background:var(--surface);padding:8px 10px 4px;font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-3);z-index:1}
-.ws-it{display:flex;align-items:center;gap:10px;width:100%;padding:6px 10px;border:0;background:none;color:var(--ink);text-align:left;border-radius:8px;cursor:pointer;font:inherit}
-.ws-it[aria-selected="true"],.ws-it:hover{background:var(--accent-soft)}
-.ws-it img,.ws-it .ws-dot{flex:none;width:34px;height:34px;object-fit:contain;border-radius:6px}
-.ws-it .ws-dot{display:grid;place-items:center;background:var(--surface-2);color:var(--accent);font-weight:800;font-size:13px}
-.ws-t{min-width:0;flex:1}
-.ws-t b{display:block;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.ws-t small{display:block;color:var(--ink-3);font-size:12px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.ws-t mark{background:none;color:var(--accent);font-weight:700}
-.ws-foot{padding:8px 10px 6px;font-size:11.5px;color:var(--ink-3);border-top:1px solid var(--line);margin-top:4px}
-.ws-none{padding:14px 10px;color:var(--ink-3)}
-@media (max-width:860px){.hbar-r .wsearch{width:100%}.wsearch kbd{display:none}}`;
-  const st = document.createElement("style"); st.textContent = css; document.head.appendChild(st);
-
-  const host = $(".hbar-r") || $(".hbar");
-  if (!host) return;
-  const box = document.createElement("div"); box.className = "wsearch"; box.setAttribute("role", "search");
-  box.innerHTML = `<svg class="ws-ico" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
-    <input id="wikiSearch" type="search" autocomplete="off" spellcheck="false" aria-autocomplete="list" aria-controls="wsPanel" placeholder=" "><kbd>/</kbd>
-    <div class="ws-panel" id="wsPanel" role="listbox" hidden></div>`;
-  host.appendChild(box);
   const inp = $("#wikiSearch"), panel = $("#wsPanel");
+  if (!inp) return;
   let items = [], sel = 0;
 
   function hl(text, q) {
@@ -165,7 +138,13 @@
     }
     return h;
   }
-  function render() {
+  // Fähigkeiten und Exercising-Fragen gehören zu anderen Seiten: beim ersten Antippen nachladen, danach den Index neu bauen (Namen findet er vorher schon)
+  let nach = 0;   // 0 fehlt, 1 unterwegs, 2 da
+  function teile() {
+    if (nach) return; nach = 1;
+    HFHLade.holeAlle([...HFHLade.VOLL, "exercising"]).then(() => { nach = 2; }, () => { nach = 0; }).then(relang);
+  }
+  function render(halte) {   // halte: dieser Treffer steht auf jeden Fall da
     const q = inp.value.trim();
     if (!q) { panel.hidden = true; return; }
     const res = search(q), T = tx(), groups = {};
@@ -174,7 +153,8 @@
     items = []; let h = "";
     for (const g of order) {
       const list = groups[g]; if (!list) continue;
-      const lim = g === "pl" ? 8 : 5;
+      const lim = g === "pl" ? 8 : 5, w = halte && halte.g === g ? list.findIndex((x) => x.id === halte.id) : -1;
+      if (w >= lim) list.splice(lim - 1, 0, list.splice(w, 1)[0]);
       h += `<div class="ws-grp">${T[g]}${list.length > lim ? ` · +${list.length - lim} ${T.more}` : ""}</div>`;
       for (const r of list.slice(0, lim)) {
         const i = items.push(r) - 1;
@@ -182,8 +162,9 @@
         h += `<button type="button" class="ws-it" role="option" data-i="${i}" aria-selected="${i === sel}">${pic}<span class="ws-t"><b>${hl(r.title, q)}</b>${r.sub ? `<small>${hl(r.sub, q)}</small>` : ""}</span></button>`;
       }
     }
-    if (!items.length) h = `<div class="ws-none">${esc(T.none)} „${esc(q)}“</div>`;
-    else h += `<div class="ws-foot">${esc(T.hint)}</div>`;
+    const lade = nach === 1 ? KURZ[lang()].lade[0] : "";
+    if (!items.length) h = `<div class="ws-none">${lade || `${esc(T.none)} „${esc(q)}“`}</div>`;
+    else h += `<div class="ws-foot">${lade || esc(T.hint)}</div>`;
     panel.innerHTML = h; panel.hidden = false;
   }
   function choose(i) { const r = items[i]; if (!r) return; panel.hidden = true; inp.blur(); r.go(); }
@@ -192,8 +173,8 @@
     panel.querySelectorAll(".ws-it").forEach((b) => b.setAttribute("aria-selected", String(+b.dataset.i === sel)));
     const cur = panel.querySelector(`.ws-it[data-i="${sel}"]`); if (cur) cur.scrollIntoView({ block: "nearest" });
   }
-  inp.addEventListener("input", () => { sel = 0; render(); });
-  inp.addEventListener("focus", () => { if (inp.value.trim()) render(); });
+  inp.addEventListener("input", () => { sel = 0; teile(); render(); });
+  inp.addEventListener("focus", () => { teile(); if (inp.value.trim()) render(); });
   inp.addEventListener("keydown", (e) => {
     if (e.key === "ArrowDown") { e.preventDefault(); move(1); }
     else if (e.key === "ArrowUp") { e.preventDefault(); move(-1); }
@@ -205,8 +186,12 @@
   document.addEventListener("keydown", (e) => {
     if ((e.key === "/" && !/^(INPUT|TEXTAREA|SELECT)$/.test((document.activeElement || {}).tagName)) || ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k")) { e.preventDefault(); inp.focus(); inp.select(); }
   });
-  function relang() { inp.placeholder = tx().ph; inp.setAttribute("aria-label", tx().ph); IDX = null; if (!panel.hidden) render(); }
-  relang();
+  // Index neu, etwa weil Daten dazukamen. Wer mit den Pfeiltasten schon etwas gewählt hat, behält es, auch wenn es in der Liste rutscht
+  function relang() {
+    const w = sel && items[sel]; IDX = null; if (panel.hidden) return;
+    render(w); if (w) { sel = Math.max(0, items.findIndex((x) => x.g === w.g && x.id === w.id)); move(0); }
+  }
+  if (document.activeElement === inp) { teile(); render(); }   // schon angetippt, bevor dieses Skript da war
   document.addEventListener("click", (e) => { if (e.target.closest("[data-lang]")) setTimeout(relang, 50); });
   window.HFHSearch = { relang, search };
 })();

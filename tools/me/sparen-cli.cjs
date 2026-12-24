@@ -28,7 +28,7 @@ const { scan } = K.toScan(cap, map);
 const acc = { players: scan.players, formations: K.formations(cap), res: scan.res || {} };
 const inp = S.fromAccount(acc);
 // Pässe (0x2001): Monthly Pass 90, Premium Monthly Pass 100 Diamanten pro Tag, solange sie laufen (wie der Discord-Bot)
-let perDay = opt('perday') != null ? +opt('perday') : 586;
+let perDay = opt('perday') != null ? +opt('perday') : 593;
 try {
   const msgs = {}; for (const [k, v] of Object.entries(cap.msgs || {})) msgs[k.replace(/^0x/i, '').toUpperCase().padStart(4, '0')] = v;
   if (msgs['2001']) {

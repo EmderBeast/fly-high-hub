@@ -1,3 +1,7 @@
+/* 24.12.2026: the accuracy line above the lists and the "Choose Spiker" line of a team (index.html: PG.rank, spikerLine) */
+p.pk-gen { margin: 2px 0 10px; font-size: 12.5px; line-height: 1.5; }
+p.pk-cs { margin: 8px 12px 0; font-size: 13px; line-height: 1.4; font-weight: 600; color: var(--ink-2, #c9c9d6); }
+.pk-row.pk-t > .pk-cs + .pk-mu { margin-top: 8px; }
 /* Peak Challenge – "Stark gegen / Probleme gegen" under every meta team card (22.12.2026), see muBox in index.html. */
 .pk-row.pk-t > .pk-mu { margin: 0 12px 10px; }
 .pk-mu { display: grid; gap: 6px; padding: 8px 10px; border: 1px solid rgba(255, 255, 255, .08); border-radius: 10px; background: rgba(255, 255, 255, .03); font-size: 13px; line-height: 1.35; }

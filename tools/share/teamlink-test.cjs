@@ -55,7 +55,7 @@ const trip = p => p.evaluate(() => { const c = (HFH.ccApi ? HFH.ccApi().ch : id 
     ok(before.tabs.every((n, i) => s.tabs[i] === n), "CC: die eigenen Tabs sind unverändert");
     const n = s.tabs.length;   // jetzt eine andere Karte auf Position 1: für eine schon bekannte gelten die Werte aus dem eigenen Kader
     s = await follow({ id: "abcdefg", app: "cc", name: 'A <b>"B"</b> & C', team: team(RAW, 5604) });
-    ok(s.tabs.length === n + 1 && s.name === "A bB/b & C" && s.team.slots[1].lv === PLAIN && s.court.includes(PLAIN), "CC: Name und Werte sind schlichter Text: " + s.name + " · " + s.team.slots[1].lv);
+    ok(s.tabs.length === n + 1 && s.name === "A bB/b & C" && s.team.slots[1].lv === 80 && !s.court.includes("title="), "CC: der Name ist schlichter Text, ein Level ohne Zahl wird 80: " + s.name + " · " + s.team.slots[1].lv);
     s = await follow(null); ok(s.tabs.length === n + 1, "CC: ein Link, den es nicht gibt, ändert nichts");
     s = await follow({ id: "abcdefg", app: "cc", name: "Leer", team: { a: 1 } }); ok(s.tabs.length === n + 1, "CC: ein Link ohne Karten ändert nichts");
     // Lücken und Karten, die es nicht gibt: der Rest des Teams ist da, auch nach dem Neuladen
@@ -97,7 +97,7 @@ const trip = p => p.evaluate(() => { const c = (HFH.ccApi ? HFH.ccApi().ch : id 
     await store((m, v) => { m.teams[m.cur].team.slots[1].lv = v; for (const r of Object.values(m.roster)) r.lv = v; m.pots = { list: [{ uid: "t1", slot: "II", set: "Status EnH.", lv: 12, main: "Power", rolls: { Strength: v } }] }; m.presets = { 5902: [{ name: v, at: 1, p: { id: 5902, lv: v, R: 4, skill: { S1: 3, S2: 3, S3: 3, S4: 5 } } }] }; });
     await p.reload({ waitUntil: "load" }); await ready(); s = await state();
     const own = await p.evaluate(() => { const m = HFH.ccApi().S.profiles.mine, x = m.presets[5902][0]; return { piece: m.pots.list[0].rolls.Strength, lv: x.p.lv, name: x.name }; });
-    ok(s.team.slots[1].lv === PLAIN && own.piece === PLAIN && own.lv === PLAIN, "CC: Gespeichertes ebenso: " + s.team.slots[1].lv + " · Teil " + own.piece);
+    ok(s.team.slots[1].lv === 80 && own.piece === PLAIN && own.lv === PLAIN, "CC: Gespeichertes ebenso: " + s.team.slots[1].lv + " · Teil " + own.piece);
     ok(own.name === RAW, "CC: selbst getippte Namen bleiben, wie sie sind: " + own.name);
     await store(m => { m.teams[m.cur].team = { slots: { 1: { id: 999999 } }, bench: {}, subs: [null], coach: { id: 1, pas: "x" } }; });
     await p.reload({ waitUntil: "load" }); await ready(); s = await state();
@@ -111,10 +111,10 @@ const trip = p => p.evaluate(() => { const c = (HFH.ccApi ? HFH.ccApi().ch : id 
     ok(s.nav === "Lineup" && s.saved.n === "Freunde Team (Link)", "Peak: der Link öffnet die Aufstellung (" + s.nav + ", " + s.saved.n + ")");
     ok(IDS.every((id, i) => s.saved.t.slots[i + 1].id === id) && s.lv.some(x => x.startsWith("Lv 73")), "Peak: Karten und Level stimmen: " + s.lv.join(", "));
     await p.goto(link('A <b>"B"</b>', team(RAW)), { waitUntil: "load" }); await seen(); s = await state();
-    ok(s.saved.n === "A bB/b (Link)" && s.saved.t.slots[1].lv === PLAIN && s.lv.some(x => x.includes(PLAIN)), "Peak: Name und Werte sind schlichter Text: " + s.saved.n + " · " + s.lv.find(x => x.includes("80i")));
-    await p.evaluate(v => { const o = JSON.parse(localStorage.getItem("peak.mine")); o.t.slots[1].lv = v; localStorage.setItem("peak.mine", JSON.stringify(o)); }, RAW);
+    ok(s.saved.n === "A bB/b (Link)" && s.saved.t.slots[1].lv === 80 && s.lv.length >= 6 && s.lv.every(x => /^Lv \d+ /.test(x)), "Peak: der Name ist schlichter Text, ein Level ohne Zahl wird 80: " + s.saved.n + " · " + s.lv.join(", "));
+    await p.evaluate(v => { const o = JSON.parse(localStorage.getItem("peak.mine")); o.t.slots[1].lv = v; o.n = v; localStorage.setItem("peak.mine", JSON.stringify(o)); }, RAW);
     await p.reload({ waitUntil: "load" }); await seen(); s = await state();
-    ok(s.lv.some(x => x.includes(PLAIN)), "Peak: Gespeichertes ebenso");
+    ok(s.lv.length >= 6 && s.lv.every(x => /^Lv \d+ /.test(x)) && !(await p.evaluate(() => document.querySelector("#view").innerHTML.includes('title="x"'))), "Peak: Gespeichertes ebenso: " + s.lv.join(", "));
     const T = team(80); T.slots[2] = ODD; T.slots[3] = NOCARD; T.bench = [NOCARD2, pl(5601)]; T.liberoFor = "constructor"; const four = () => p.waitForFunction(() => document.querySelectorAll("#view .pl .lv").length >= 4, null, { timeout: 8e3 }).catch(() => {});
     await p.goto(link("Seltsam", T), { waitUntil: "load" }); await four(); s = await state(); ok(s.saved.n === "Seltsam (Link)" && s.lv.length >= 4, "Peak: seltsame Werte: der Rest des Teams ist da (" + s.lv.length + " Karten)");
     await p.goto(BASE + "/peak/", { waitUntil: "load" }); await four(); s = await state(); ok(s.saved.n === "Seltsam (Link)" && s.lv.length >= 4, "Peak: auch beim nächsten Besuch");

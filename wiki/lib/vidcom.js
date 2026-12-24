@@ -7,7 +7,8 @@
   function add(ch) {
     const id = String(ch.dataset.vch || "").toLowerCase(); if (!OK.test(id) || !C() || C().on === false) return;
     const next = ch.nextElementSibling; if (next && next.classList.contains("vidCom")) { if (next.dataset.vcom === id) return; next.remove(); }
-    const main = !!(ch.previousElementSibling && ch.previousElementSibling.id === "vidMain");
+    let vd = ch.previousElementSibling; if (vd && vd.className === "vd-wait") vd = vd.previousElementSibling;   // Hinweis „Video lädt …“ (vidWait in wiki.js)
+    const main = !!vd && vd.id === "vidMain";
     const d = document.createElement("details"); d.className = "vidCom"; d.dataset.vcom = id; d.setAttribute("data-noi18n", "");
     d.style.cssText = "max-width:" + (ch.style.maxWidth || "960px") + ";margin-top:10px";
     d.innerHTML = `<summary style="cursor:pointer;font-weight:700;color:var(--accent,#63d4e2)">💬 ${C().tx("Kommentare", "Comments")} <span class="vidComN"></span></summary><div class="vidComB" style="margin-top:10px"></div>`;

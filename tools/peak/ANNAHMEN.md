@@ -1,4 +1,4 @@
-# Peak: Was ist aus den Spieldateien belegt, was nicht (Stand 08.12.2026)
+# Peak: Was ist aus den Spieldateien belegt, was nicht (Stand 24.12.2026)
 
 Geprüft gegen die entpackten Tabellen aus `cfg.ab` (`game-capture-setup/gamedata/cfg/*.json`, Namen der Konstanten aus
 `decoded/analysis/rules_tables.txt`) und gegen die Notizen zum Client-Code (`decoded/analysis/client_logic.md`).
@@ -25,6 +25,8 @@ rechnet allein Garenas Server. Diese Teile lassen sich nur aus Aufnahmen messen 
 |---|---|---|
 | Specialty der Verteidigung | Mit „auto“ wählte die Verteidigung einen Konter, und zwar gegen die Standard-Specialty des Angreifers | Die Verteidigung behält ihre Standard-Specialty, denn sie ist eine gespeicherte Aufstellung und kennt den Angreifer nicht. Nur der Angreifer darf vor dem Anpfiff wechseln (Spielbildschirme 30.10.2026). Konter werden gegen seine echte Wahl gewertet. |
 | Simulationen „2000“ | wurden still auf 1000 gekappt | laufen mit 2000 |
+| Server eines Matches (24.12.2026) | Jede Seite rechnete für sich mit den Werten von Global oder Japan. In einem Match konnten beide gemischt sein, und Shirabu (Blazing Beach) hatte in Global Japans Zahlen | Beide Seiten spielen auf demselben Server: Japan, sobald eine der beiden eine Karte hat, die Global noch nicht hat, oder wenn oben „Japan“ gewählt ist, sonst Global (`HFH.PVP.region`) |
+| Gespeicherte Verteidigung (24.12.2026) | „Choose Spiker“ und Block-Anführer aus der Aufstellung galten auch für die Verteidigung | Sie gelten nur für den Angreifer. Er wählt während des Matches, für eine gespeicherte Verteidigung tut das niemand |
 
 ## Weiter nur Annahme oder gemessen (nicht aus Tabellen lesbar)
 

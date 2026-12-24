@@ -11,6 +11,9 @@ for (const [u, n] of [["a", "Fragender"], ["b", "Helfer"], ["c", "Dritter"], ["d
   raw.prepare(`INSERT INTO users VALUES (?, ?, '')`).run("d" + u, n);
   raw.prepare(`INSERT INTO sessions VALUES (?, ?, 0, ?)`).run(await sha(TOK[u]), "d" + u, Date.now() + 1e6);
 }
+// b hat ein Bild bei Discord, dessen Adresse die Discord-ID enthält, und c einen Namen mit unsichtbaren Zeichen
+const DID = "111222333444555666", PIC = DID + "/" + "ab".repeat(16);
+raw.prepare(`UPDATE users SET avatar = ? WHERE id = 'db'`).run(PIC); raw.prepare(`UPDATE users SET name = ? WHERE id = 'dc'`).run("Drit\u200bter\u202e");
 let fails = 0; const ok = (c, m) => { console.log((c ? "ok   " : "FAIL ") + m); if (!c) fails++; };
 const call = async (who, method, path, body, origin = "https://x") => {
   const seg = path.split("?")[0].split("/").filter(Boolean);
@@ -67,6 +70,26 @@ ok((await call("c", "POST", "comments", { target: "v:../x", body: "hallo" })).s 
 ok((await call("c", "POST", "comments", { target: "v:cc-inarizaki", body: "Gutes Video" })).s === 200, "Kommentar unter einem Video");
 ok((await call(null, "GET", "comments?target=v:cc-inarizaki")).j.comments[0].name === "Dritter", "Video-Kommentare lesbar");
 ok((await call(null, "GET", "counts?targets=v:cc-inarizaki,v:leer")).j.counts["v:cc-inarizaki"] === 1, "Zähler je Video");
+// Bild und Name der Verfasser: lesen darf hier jeder, darum steht statt der Adresse bei Discord nur eine Nummer in der Antwort
+{ const all = [await call(null, "GET", "posts"), await call("d", "GET", "posts/" + P.id), await call(null, "GET", "sugs/" + SG.id), await call(null, "GET", "comments?target=v:cc-inarizaki")].map(x => x.j), nr = all[0].posts[0].avatar;
+  ok(/^[a-z2-9]{16}$/.test(nr) && all[1].comments[0].avatar === nr && all[1].sugs[0].avatar === nr && all[2].sug.avatar === nr && all[1].post.avatar === "" && !JSON.stringify(all).includes(DID), "Bilder nur als Nummer, überall dieselbe, ohne Discord-ID");
+  const nr2 = (await call("c", "POST", "posts/" + P.id + "/comments", { body: "Hallo\u202e\u200b du\n \n \n \nda" })).j.comment.id, body = (await call("d", "GET", "posts/" + P.id)).j.comments.find(x => x.id === nr2).body; await call("c", "DELETE", "comments/" + nr2);
+  ok(body === "Hallo du\n\nda" && all[3].comments[0].name === "Dritter" && !/[\u200b\u202e]/.test(JSON.stringify(all)), "Namen und Texte ohne unsichtbare Zeichen");
+  const real = globalThis.fetch, got = []; let da = true; globalThis.fetch = async u => (got.push(String(u)), new Response(da ? new Uint8Array([137, 80, 78, 71]) : "", { status: da ? 200 : 404 }));
+  const pic = n => onRequest({ env: { ACCOUNTS_DB: db }, params: { path: ["face", n] }, request: new Request("https://x/api/com/face/" + n) }), r = await pic(nr);
+  ok(r.status === 200 && r.headers.get("content-type") === "image/png" && got.join() === `https://cdn.discordapp.com/avatars/${PIC}.png?size=64`, "das Bild dazu holt der Hub, auch ohne Anmeldung");
+  const none = await Promise.all(["aaaaaaaaaaaaaaaa", "../" + nr, PIC, ""].map(pic)); ok(none.every(x => x.status === 404) && got.length === 1, "andere Nummern und Adressen geben nichts");
+  // Wer nur im Chat ist, hat auch eine Nummer. Sein Bild gibt es hier ohne Anmeldung nicht, und wessen Beiträge alle ausgeblendet sind, auch nicht
+  raw.prepare(`INSERT INTO users VALUES ('df', 'Nur im Chat', ?)`).run("999888777666555444/" + "cd".repeat(16)); raw.prepare(`INSERT INTO client_faces (id, uid) VALUES (?, 'df')`).run("chatnurchatnurch");
+  const hide = by => { for (const t of ["posts", "sugs", "comments"]) raw.exec(`UPDATE com_${t} SET hidden = hidden + ${by} WHERE uid = 'db'`); }, chat = (await pic("chatnurchatnurch")).status; hide(2); const weg = (await pic(nr)).status; hide(-2);
+  ok(chat === 404 && weg === 404 && got.length === 1 && (await pic(nr)).status === 200, `Bilder ohne Anmeldung nur von Leuten, von denen hier etwas zu sehen ist (${chat}, ${weg})`);
+  // Nur ein Kommentar unter einem fremden Beitrag: Ist der Beitrag ausgeblendet, sieht den Kommentar niemand mehr, also auch das Bild nicht
+  const K = "nurkommentarnurk"; raw.prepare(`INSERT INTO users VALUES ('dg', 'Kommentar', ?)`).run("777666555444333222/" + "ef".repeat(16)); raw.prepare(`INSERT INTO client_faces (id, uid) VALUES (?, 'dg')`).run(K); raw.prepare(`INSERT INTO com_comments (target, uid, uname, created, body) VALUES (?, 'dg', 'Kommentar', 1, 'Gut so')`).run("p:" + P.id);
+  const auf = (await pic(K)).status; raw.exec(`UPDATE com_posts SET hidden = 2 WHERE id = '${P.id}'`); const zu = (await pic(K)).status; raw.exec(`UPDATE com_posts SET hidden = 0 WHERE id = '${P.id}'; DELETE FROM com_comments WHERE uid = 'dg'`); ok(auf === 200 && zu === 404, `Kommentar unter einem ausgeblendeten Beitrag: kein Bild (${auf}, ${zu})`);
+  // Konto gelöscht, ein Beitrag von ihm steht noch da: Beim Ansehen entsteht keine neue Nummer mit seiner Konto-ID
+  raw.exec(`CREATE TEMP TABLE merk AS SELECT * FROM users WHERE id = 'db'; DELETE FROM users WHERE id = 'db'; DELETE FROM client_faces WHERE uid = 'db'`); const ohne = JSON.stringify([(await call(null, "GET", "posts")).j, (await call("d", "GET", "posts/" + P.id)).j]), neu = raw.prepare(`SELECT COUNT(*) AS n FROM client_faces WHERE uid = 'db'`).get().n;
+  raw.exec(`INSERT INTO users SELECT * FROM merk; DROP TABLE merk`); raw.prepare(`INSERT INTO client_faces (id, uid) VALUES (?, 'db')`).run(nr); ok(neu === 0 && ohne.includes("Helfer") && !ohne.includes(DID), "gelöschtes Konto: der Beitrag bleibt lesbar, eine neue Nummer entsteht nicht");
+  da = false; ok((await pic(nr)).status === 404, "Bild bei Discord weg: 404"); globalThis.fetch = real; }
 // Melden und Löschen
 for (const w of ["a", "c"]) await call(w, "POST", "report", { target: "c:" + C1.id });
 ok((await call(null, "GET", "posts/" + P.id)).j.comments.length === 1, "zwei Meldungen: noch sichtbar");

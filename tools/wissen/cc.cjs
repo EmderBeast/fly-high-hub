@@ -54,17 +54,56 @@ Genaue Aufstellung, Wechsel-Zeitpunkte, Potentials und Coach stehen im Simulator
     }
   }
 
+  // ---------- So funktioniert Club Contest (23.12.2026) ----------
+  // "How is the CC score calculated?", "How can I raise my CC score?" und "Regeln im Club Contest" fanden vorher nur einzelne Regeln. Spielzeit, Abbruch, Wechsel
+  // und Konter kommen aus den Einstellungen des Simulators, Anteile und Punkte aus den Bestteams: So veraltet hier nichts
+  const rules = page.slice(page.indexOf("HFH.defaultCC = ")), set = (k) => { const m = rules.match(new RegExp(`\\n  ${k}: (\\[[\\d, ]+\\]|\\d+),`)); if (!m) throw new Error(`cc/index.html: ${k} fehlt in HFH.defaultCC`); return JSON.parse(m[1]); };
+  const gl = ["b_g_r", "b_g_p", "b_g_q", "b_g_b"].map((k) => BEST_WHY[k]), share = gl.map((t) => Math.max(...t.rows.map((r) => r.s || 0))), span = (l) => `${Math.round(Math.min(...l))} to ${Math.round(Math.max(...l))}`, [p4, p5, p6] = set("counterPct");
+  // weak: Wörter, die für sich allein nicht nach dem Club Contest fragen ("how to level up fast", "exercising stages"). solo: Damit ist er gemeint, wenn sonst nichts
+  // genannt ist ("how many subs are allowed", "damage formula")
+  chunks.push({ kind: "cc", max: 4000, weak: "how it works rules rule explained explanation guide count counts counted counting improve improving higher more high highest boost maximum max level levels match end ends early strong allowed many attempts tries regeln regel ablauf erklärung erklärt zählt zählen gezählt verbessern mehr höher höchster stufe stufen erlaubt versuche funktioniert geht points point stage stages stufe stufen boost rewards reward belohnung belohnungen damage", solo: "substitutions subs sub swaps swap order reihenfolge wechsel allowed erlaubt damage formula formel calculate calculated calculation berechnet berechnung",
+    title: "Club Contest: how it works, how the score is counted and how to raise it",
+    keys: "club contest cc how it works rules rule explained explanation guide score scores scoring points point count counts counted counting calculate calculated calculation formula raise increase improve improving higher more high highest boost maximum max damage boss stage stages level levels match end ends early strong opponent funktioniert geht substitutions subs sub swaps swap order reihenfolge allowed how many rewards reward attempts tries regeln regel ablauf erklärung erklärt punkte punktzahl zählt zählen gezählt berechnet berechnung formel erhöhen steigern verbessern mehr höher höchster stufe stufen wechsel erlaubt belohnung belohnungen versuche",
+    text: `Club Contest (CC): your team plays one match against the boss team of a school. Every Monday another school is up (entry "Club Contest opponent school of the week"). The boss gets stronger from stage 1 to 10.
+How the score is counted: every ball contact of your own players adds its value, that is serve, receive, set, spike, block and save (when several players block together, only the one who leads the block counts). Winning a point adds only ${set("pointBonus")}, next to nothing. So the score comes from strong contacts, above all from critical spikes.
+Value of one contact = (base stat × skill % + extra power) × (1.5 + Strength in attack or Spirit in defence, only if it is critical) × (1 + Technique) × 2 × specialty counter. Checked with recorded matches. The formula with colours: https://fly-high-hub.pages.dev/#wiki/formula
+Length: ${set("duration") / 60} minutes, about 11 rallies. A rally that has started is played to the end. If the opponent leads by ${set("earlyFinish")} points, the match ends at once and the score so far counts. You have ${set("maxSubs")} substitutions, the libero swap is free.
+How to raise the score:
+- Counter the specialty of the boss: +${p4}/${p5}/${p6} % on every contact with 4/5/6 matching starters (Receive needs 5/6/7). Power beats Receive, Receive beats Quick, Quick beats Block, Block beats Power. It is counted at the kick-off and stays for the whole match, so a cheap starter with the right specialty can leave after rally 1.
+- Build the team around one main attacker who gets nearly all sets. In the four best Global teams of the site he makes ${span(share)} % of the score. The others feed him: strong sets, Team Morale, shorter cooldowns, buffs.
+- Use a fast device: a slow one plays fewer rallies in the same ${set("duration") / 60} minutes.
+- What helps your own team most: the Team Coach (https://fly-high-hub.pages.dev/#cc/ai-coach). The best team from your own cards: CC simulator, "★ Best teams from my inventory" (https://fly-high-hub.pages.dev/#cc/lineup).
+How high can it go: fully built, the four best Global teams average ${span(gl.map((t) => t.score))} million in the simulator (${version}), one per opponent specialty. Real matches vary.
+Not in this knowledge: how many attempts the club has and which rewards it gets. Say so and point to the Club Contest page in the game.` });
+
   // ---------- 11-tierliste.md und Tierlisten-Test (v3: jede Karte nur mit ihrem eigenen Bestteam) ----------
   const T = grab(page, "HFH.TIER2"); if (T.m !== 3) throw new Error("HFH.TIER2 ist nicht die Tierliste v3");
   const pc = (v) => (Math.round(v * 10) / 10).toFixed(1) + " %", SP = { receive: "Receive", power: "Power", quick: "Quick", block: "Block" };
   const ROLE = { m: "main scorer", s: "plays the whole match", w: "substitute", l: "libero" };
   const RANK = { S: "97 % or more", A: "93–97 %", B: "88–93 %", C: "82–88 %", D: "75–82 %", E: "65–75 %", F: "below 65 %", L: "liberos stand apart" };
+  // Hat die Seite seit der Rechnung der Liste neue Bestteams, vergleichen die Prozente noch mit den alten. Die Seite sagt das über der Liste (tl3Since: TL3_BASE =
+  // Fassung der Bestteams beim Rechnen, TL3_NEW = seit wann und wie viel stärker die neuen sind, v = für welche Fassungen das gilt), Bot und Web-Chat sagen es mit denselben Angaben.
+  const BASE = grab(page, "const TL3_BASE"), NEU = grab(page, "const TL3_NEW"), join = (l, w) => (l.length > 1 ? `${l.slice(0, -1).join(", ")} ${w} ${l[l.length - 1]}` : l[0]);
+  const fassung = (k) => { const m = page.match(new RegExp(`\\b${k}: \\{name: "[^"]*", v: (\\d+)`)); if (!m) throw new Error(`cc/index.html: Fassung von ${k} fehlt in FIXED`); return +m[1]; };
+  const since = {};
+  for (const reg of ["gl", "jp"]) {
+    const neu = Object.keys(BASE[reg]).filter((k) => fassung(k) !== BASE[reg][k]), N = NEU[reg]; if (!neu.length) continue;
+    if (!N || neu.some((k) => fassung(k) !== N.v[k])) throw new Error(`cc/index.html: ${neu.join(", ")} ist neuer als die Tierliste, TL3_NEW.${reg} ${N ? "gehört zu anderen Fassungen" : "fehlt"} (seit wann, wie viel stärker, für welche Fassungen)`);
+    const rated = new Set(T[reg].map((x) => +x.id)), named = new Set(neu.flatMap((k) => BEST_WHY[k].rows.map((r) => r.n))), opp = neu.map((k) => BEST_WHY[k].opp);
+    const miss = [...byId.values()].filter((x) => ["SP", "UR", "SSR", "SR"].includes(x.rarity) && named.has(nm(x.id)) && !rated.has(x.id)).map((x) => x.id), names = miss.map(nm);
+    since[reg] = {
+      date: N.date, from: N.from, to: N.to, opp, miss,
+      de: `Seit dem ${N.date} gibt es für ${reg === "jp" ? "JP" : "Global"} neue Bestteams gegen ${join(opp, "und")}, ${N.from} bis ${N.to} % stärker als die davor. Die Prozente dieser Liste vergleichen noch mit den Bestteams davor. Gegen die neuen wären sie niedriger, die Reihenfolge der Karten bleibt ein guter Anhaltspunkt.${miss.length ? ` In den neuen Teams, aber noch nicht in der Liste: ${join(names, "und")}.` : ""}`,
+      en: `New ${reg === "jp" ? "JP" : "Global"} best teams against ${join(opp, "and")} since ${N.date}, ${N.from} to ${N.to} % stronger than the ones before. The percentages of the tier list still compare with the best teams before that. Against the new ones they would be lower, the order of the cards remains a good guide.${miss.length ? ` In the new teams, but not in the list yet: ${join(names, "and")}.` : ""}`,
+      kurz: `The ${reg === "jp" ? "JP" : "Global"} percentages compare with the best teams before ${N.date}, today's are ${N.from} to ${N.to} % stronger.`,
+    };
+  }
   const per = {}; // id -> [{reg, x, rank}]
   for (const reg of ["gl", "jp"]) { const L = T[reg] || []; for (const t of "SABCDEFL") L.filter((x) => x.t === t).forEach((x, i) => (per[x.id] = per[x.id] || []).push({ reg, x, rk: i + 1 })); }
   for (const [id, list] of Object.entries(per)) {
     const c = byId.get(+id); if (!c) continue;
     const L = [`CC tier list (v3, ${T.date}, simulator ${T.ver}) of ${nm(id)} (${c.rarity} ${c.pos}): ` + list.map(({ reg, x, rk }) => `${reg === "jp" ? "JP" : "Global"} rank ${x.t === "L" ? "Li" : x.t} #${rk}, own best team ${pc(x.v)} of the best team`).join("; ") + ".",
-      "How he is rated: per opponent the team search built a whole team AROUND him (he plays the whole match; the other slots may take any strong card, his school mates and bond partners, with subs, libero, bench, serve trick). His value = that team's score in % of the site's best team (1000 paired matches), averaged over the four opponents. He is NEVER rated by being swapped into a best team ('only put in' below is shown only to see what the own team adds)."];
+      "How he is rated: per opponent the team search built a whole team AROUND him (he plays the whole match; the other slots may take any strong card, his school mates and bond partners, with subs, libero, bench, serve trick). His value = that team's score in % of the site's best team (1000 paired matches), averaged over the four opponents. He is NEVER rated by being swapped into a best team ('only put in' below is shown only to see what the own team adds)." + list.map(({ reg }) => (since[reg] ? " " + since[reg].kurz : "")).join("")];
     for (const { reg, x } of list) {
       const R = reg === "jp" ? "JP" : "Global";
       L.push(`${R} per opponent: ` + Object.entries(x.per).map(([k, p]) => `vs ${SP[k]} ${pc(p[0])} (${ROLE[p[1]]}${p[2] != null && p[1] !== "l" ? `, adds ${pc(p[2])} over an N card on his slot` : ""}, ${pc(p[3])} of the score; only put into the best team: ${p[4] != null ? pc(p[4]) : "–"})`).join("; ") + ".");
@@ -78,7 +117,7 @@ Genaue Aufstellung, Wechsel-Zeitpunkte, Potentials und Coach stehen im Simulator
     chunks.push({ kind: "tiertest", title: `${nm(id)} CC tier test`, keys: `${nm(id)} cc tier list test rank why ranked ranking warum own best team ${c.pos}`.toLowerCase(), text: L.join("\n") });
   }
   chunks.push({ kind: "tiertest", title: "How the CC tier list rates cards (own best team)", keys: "cc tier list how rated method own best team swap tier test ranking why",
-    text: `The CC tier list (v3, ${T.date}) rates every card from SR up ONLY by his own best team: the team search builds a team around him per opponent (Receive, Power, Quick, Block), he plays the whole match, and his value is that team's score in % of the best team (average of the four, 1000 paired matches per value). Ranks: S ${RANK.S}, A ${RANK.A}, B ${RANK.B}, C ${RANK.C}, D ${RANK.D}, E ${RANK.E}, F ${RANK.F}. Liberos have their own row (the libero hardly changes the CC score). A card is never rated by being swapped into one of the site's best teams.` });
+    text: `The CC tier list (v3, ${T.date}) rates every card from SR up ONLY by his own best team: the team search builds a team around him per opponent (Receive, Power, Quick, Block), he plays the whole match, and his value is that team's score in % of the best team (average of the four, 1000 paired matches per value). Ranks: S ${RANK.S}, A ${RANK.A}, B ${RANK.B}, C ${RANK.C}, D ${RANK.D}, E ${RANK.E}, F ${RANK.F}. Liberos have their own row (the libero hardly changes the CC score). A card is never rated by being swapped into one of the site's best teams.${Object.values(since).map((x) => " " + x.en).join("")}` });
   const D = (v) => (Math.round(v * 10) / 10).toFixed(1).replace(".", ",") + " %";
   const ROLLE = { m: "H", s: "M", w: "W", l: "Li" };
   const GER = { receive: "Receive", power: "Power", quick: "Quick", block: "Block" };
@@ -87,7 +126,7 @@ Genaue Aufstellung, Wechsel-Zeitpunkte, Potentials und Coach stehen im Simulator
     "Quelle: Tab \"Tierlist\" im CC-Simulator (https://fly-high-hub.pages.dev/#cc). Jeder Charakter ab SR wird NUR mit seinem EIGENEN Bestteam bewertet: Die Teamsuche baut gegen jeden der vier Gegner (Receive, Power, Quick, Block) ein ganzes Team um ihn herum (er spielt das ganze Match). Wert = Score dieses Teams in % des besten Teams der Seite, Mittel der vier Gegner (je 1000 gepaarte Matches).",
     "NIE einen Charakter bewerten, indem man ihn nur in ein Meta-Bestteam tauscht. Für Details, Zahlen je Gegner und die Aufstellung seines eigenen Teams: search_wiki \"<Name> cc tier test\" bzw. own_team_of.",
     "Jeder Spieler darf nur einmal ins Team: Zwei Karten derselben Person (z. B. Korai UR und Korai Winter Sports) können nicht zusammen spielen, deshalb liegen schwächere Zweitkarten von Hauptangreifern weit unten.",
-    "Ränge (eigenes Bestteam in % des besten Teams): " + cut.map((c, i) => `${c[0]} ab ${c[1]} %` + (i ? ` (unter ${cut[i - 1][1]} %)` : "")).join(", ") + ", F darunter. Liberos stehen in einer eigenen Reihe (der Libero ändert den CC-Score kaum).", "");
+    "Ränge (eigenes Bestteam in % des besten Teams): " + cut.map((c, i) => `${c[0]} ab ${c[1]} %` + (i ? ` (unter ${cut[i - 1][1]} %)` : "")).join(", ") + ", F darunter. Liberos stehen in einer eigenen Reihe (der Libero ändert den CC-Score kaum).", ...Object.values(since).map((x) => x.de), "");
   md.push("Zeilen: Name (Seltenheit Position) Wert · Rolle im eigenen Team · stärkster Gegner. Rollen: H Hauptangreifer, M spielt das ganze Match, W Wechselspieler, Li Libero.", "");
   for (const reg of ["gl", "jp"]) {
     md.push(`## ${reg === "jp" ? "JP (alle Charaktere)" : "Global"}`);
@@ -167,5 +206,6 @@ Genaue Aufstellung, Wechsel-Zeitpunkte, Potentials und Coach stehen im Simulator
     Object.entries(worn).sort((a, b) => b[1].teams.size - a[1].teams.size)
       .map(([id, w]) => `- ${mem.get(+id).name.replace(/[^:]*$/, title)} (${mem.get(+id).pos}): in ${w.teams.size} von ${teamCount} Teams, auf ${[...w.by].join(", ")}`).join("\n");
   const jpRank = (id) => { const x = (per[id] || []).find((q) => q.reg === "jp"); return x ? `${x.x.t === "L" ? "Libero" : x.x.t}${x.x.t === "L" ? ` Platz ${x.rk}` : ""} (${D(x.x.v)})` : ""; };
-  return { version, teams, tier, chunks, best, lower, jpRank, dates: { tier: T.date, pot: P.date } };
+  return { version, teams, tier, chunks, best, why: BEST_WHY, lower, jpRank, tierData: T, since, dates: { tier: T.date, pot: P.date } };
 };
+module.exports.grab = grab;

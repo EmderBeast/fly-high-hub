@@ -58,6 +58,7 @@
       <tr><th>Seite aufrufen</th><td>Die Seite liegt bei Cloudflare. Cloudflare verarbeitet dabei technisch deine IP-Adresse, um die Seite auszuliefern und Angriffe abzuwehren. Wir selbst speichern keine IP-Adressen.</td></tr>
       <tr><th>Besucherzählung</th><td>Wir zählen nur Tagessummen (z. B. „Seite Events: 37 Aufrufe, 12 vom Handy, Land DE“). Keine Cookies, keine IP, keine Kennung pro Person. Wenn dein Browser „Do Not Track“ oder „Global Privacy Control“ sendet, zählen wir gar nicht. Zusätzlich nutzen wir Cloudflare Web Analytics, das ebenfalls ohne Cookies arbeitet.</td></tr>
       <tr><th>Meldungen des Browsers</th><td>Lädt eine Seite etwas, das nicht vorgesehen ist, meldet dein Browser das an uns. Wir speichern daraus nur Tageszahlen (z. B. „Seite CC: 3 Mal ein Bild von example.com“) und löschen sie nach 30 Tagen. Keine IP, keine Kennung pro Person, kein Browsername. Für die Obergrenze am Tag nur eine Tageskennung wie beim Web-Chat.</td></tr>
+      <tr><th>Fehler der Dienste</th><td>Antwortet einer unserer Dienste mit einem Fehler, zählen wir ihn für die <a href="/status/">Statusseite</a> (z. B. „Konten: 3 Fehler um 14 Uhr“). Damit ein einzelner Anschluss die Zahl nicht hochtreiben kann, dazu eine Tageskennung wie beim Web-Chat. Die Zahlen löschen wir nach zwei Tagen.</td></tr>
       <tr><th>Einstellungen</th><td>Sprache, Teams, Meine Karten usw. liegen im Speicher deines Browsers (localStorage) auf deinem Gerät. Sie verlassen dein Gerät nur, wenn du dich anmeldest.</td></tr>
       <tr><th>Schriften</th><td>Liefern wir selbst aus. Es werden keine Google-Fonts-Server angefragt.</td></tr>
       <tr><th>Frag den Bot (Web-Chat)</th><td>Deine Frage geht zur Beantwortung an Anthropic (USA), den Anbieter des KI-Modells. Schreib dort keine persönlichen Daten hinein. Für das Tageslimit speichern wir höchstens 2 Tage einen Zähler unter einer Tageskennung. Sie entsteht aus deiner IP-Adresse und einem Zufallswert, den wir am nächsten Tag löschen. Ohne den Zufallswert lässt sich die IP-Adresse nicht mehr daraus berechnen.</td></tr>
@@ -75,7 +76,9 @@
     <h3>HFH Client (Windows) und App „Fly High Hub“ (Android)</h3>
     <ul>
       <li>Der Client liest den Datenverkehr des Spiels auf deinem PC mit, um HUD, Coach und Statistiken zu zeigen. Das meiste bleibt auf deinem PC.</li>
-      <li>Hochgeladen wird nur, wenn du den Client mit deinem Hub-Konto verbindest: dein Spielkonto-Stand (Spieler-ID, Name, Karten, Aufstellungen), Team-Coach-Ergebnisse, Bestenlisten-Werte, Profil-Kosmetik, Freundesliste und Status sowie Vorschläge, die du im Client schreibst. Du kannst den Client jederzeit wieder vom Hub-Konto trennen. Einzelne Uploads wie der Team Coach haben eigene Schalter.</li>
+      <li>Unter deinem Namen hochgeladen wird nur, wenn du den Client mit deinem Hub-Konto verbindest: dein Spielkonto-Stand (Spieler-ID, Name, Karten, Aufstellungen), Team-Coach-Ergebnisse, Bestenlisten-Werte, Profil-Kosmetik, Freundesliste und Status sowie Vorschläge und Berichte aus „Woran liegt's?“, die du im Client abschickst. Du kannst den Client jederzeit wieder vom Hub-Konto trennen. Einzelne Uploads wie der Team Coach haben eigene Schalter.</li>
+      <li>Auch ohne Hub-Konto schickt der Client Daten, aber ohne Namen und Spieler-ID: Matches für den Simulator, „Teams der anderen“ und die Zählung bei neuen Installationen. Dazu kommt, was du selbst abschickst: Vorschläge, Fehlerberichte und „Woran liegt's?“.</li>
+      <li>Simulator verbessern: Nach einem Match schickt der Client Aufstellungen, Karten, Ballwechsel und Ergebnis. Namen, IDs und Club entfernt er vorher auf deinem PC. Das ist ab Werk an, beginnt aber erst, nachdem der Client es dir gezeigt hat. Abschalten kannst du es in den Einstellungen bei „Simulator verbessern helfen“. Sammelst du mit deinem Hub-Konto Punkte dafür, merkt sich der Hub, welche Matches von dir sind.</li>
       <li>„Teams der anderen“: Teams fremder Spieler aus Match Guess, Peak und Triple Clash schickt der Client ohne Namen, Spieler-ID und Club. Statt der ID kommt nur ein kurzer Hash, aus dem sich niemand zurückrechnen lässt.</li>
       <li>Android-Kontoarchiv: Mit „Automatisch sichern“ werden deine importierten Spieler, Teams, Ausrüstung und Ressourcen in deinem Hub-Konto gespeichert. Das Archiv enthält die letzten zehn Stände pro Region und Spieler-ID. Ohne Spieler-ID verwendet die App eine zufällige Kennung pro Gerät und Hub-Konto. Die Sicherung lässt sich im Konto ausschalten. Gespeicherte Stände kannst du unter „Alle Mitschnitte“ löschen.</li>
       <li>Match-Mitschnitte aus der App werden nur nach deiner ausdrücklichen Zustimmung hochgeladen, enthalten nur Match-Pakete (keine Login- oder Kontodaten) und sind nur für Emder sichtbar.</li>
@@ -83,6 +86,9 @@
       <li>Chat im Client: Nachrichten in „main“ und „help“ können alle mit verbundenem Client lesen, „friends“ nur deine bestätigten Freunde, private Nachrichten nur ihr beide. Öffentliche und Freunde-Nachrichten werden nach 30 Tagen gelöscht, private nach 90 Tagen. Eigene Nachrichten kannst du jederzeit löschen. Private Nachrichten sind nicht Ende-zu-Ende-verschlüsselt. Meldet jemand eine Nachricht, kann Emder diese Nachricht lesen.</li>
       <li>1v1 im Client: Lädst du einen Freund ein oder nimmst du an, sieht er den Spielstand und das Ergebnis deines Freundschaftsspiels. Gelöscht wird das nach 60 Tagen.</li>
       <li>Club Wars: Trittst du an, speichern wir für den Monat deine Club-Nummer. In der öffentlichen Rangliste stehen nur Clubname, Platz und Punkte. Deinen Spielernamen und deine Wochenwerte sehen die, die für dieselbe Club-Nummer antreten. Siegt dein Club, bekommst du ein Abzeichen im Profil und auf unserem Discord eine Rolle. Es gibt keine Preise mit Geldwert.</li>
+      <li>Neue Installationen: Damit wir sehen, wo neue Spieler hängen bleiben, zählt der Client einmal je Schritt mit (z. B. „heute 12 Mal zum ersten Mal gestartet, 7 Mal ein Team-Ergebnis“). Wir speichern nur diese Zahlen, je Tag und Tag der Installation: keine Kennung, keinen Namen, keine IP. Abschalten kannst du es in den Einstellungen bei „Simulator verbessern helfen“.</li>
+      <li>Fehlerberichte: Nach einem Fehler oder Absturz bietet der Client einen Bericht an. Er geht nur raus, wenn du ihn abschickst, und du liest ihn vorher. Darin stehen die Art des Fehlers, die Stelle im Programm, Fassung, Windows-Version und Sprache, keine Namen oder IDs. Ab Werk geht er ohne deinen Hub-Namen.</li>
+      <li>„Woran liegt's?“: Erst wenn du den Knopf drückst, geht ein Bericht über den Zustand des Clients an unseren Dienst und von dort an die KI von Anthropic (USA). Namen, Spieler-IDs und Schlüssel werden vorher entfernt. Vor dem ersten Mal siehst du den ganzen Bericht. Wir speichern Frage, Bericht und Antwort 30 Tage, Emder kann sie lesen. Ist der Client mit deinem Hub-Konto verbunden, gehören sie zu deinem Konto, und nach <code>/link</code> kennt der Discord-Bot deinen letzten Bericht.</li>
       <li>Videos auf der Startseite: Die Vorschaubilder lädt der Client direkt von YouTube (Google, Server i.ytimg.com). Dabei sieht Google deine IP-Adresse, ein Hub-Konto wird nicht übertragen. Ein Video öffnet sich erst, wenn du darauf klickst.</li>
       <li>Emder kann eine Liste der Hub-Konten mit Name, Avatar, Beitrittsdatum und letzter Client-Nutzung sehen, um Meldungen zu bearbeiten und Missbrauch zu sperren.</li>
       <li>Login-Daten für Garena oder dein Spielkonto speichern und senden wir nie.</li>
@@ -106,8 +112,9 @@
     <h3>Rechtsgrundlagen und Dauer</h3>
     <ul>
       <li>Login, Konto, Uploads aus Client und App, Bot mit <code>/link</code>: deine Einwilligung bzw. die Nutzung der Funktion, die du selbst startest (Art. 6 Abs. 1 lit. a und b DSGVO).</li>
-      <li>Auslieferung, Sicherheit, Tageslimits und anonyme Zählung: berechtigtes Interesse an einer funktionierenden, sicheren Seite (Art. 6 Abs. 1 lit. f DSGVO).</li>
-      <li>Gespeichert wird, bis du es löschst oder dein Konto löschst. Limit-Zähler verfallen nach höchstens 2 Tagen, Login-Sitzungen laufen von selbst ab.</li>
+      <li>Auslieferung, Sicherheit, Tageslimits, anonyme Zählung und anonyme Matches aus dem Client: berechtigtes Interesse an einer funktionierenden, sicheren Seite und einem genauen Simulator (Art. 6 Abs. 1 lit. f DSGVO).</li>
+      <li>Gespeichert wird, bis du es löschst oder dein Konto löschst. Limit-Zähler verfallen nach höchstens 2 Tagen, Berichte aus „Woran liegt's?“ nach 30 Tagen, Login-Sitzungen laufen von selbst ab.</li>
+      <li>Anonyme Matches, „Teams der anderen“ und Tageszahlen gehören zu keiner Person. Wir können sie darum nicht einzeln heraussuchen und behalten sie, solange wir sie brauchen.</li>
       <li>Für Notfälle bewahrt Cloudflare frühere Stände der Datenbank bis zu 30 Tage auf. So lange steckt auch Gelöschtes noch darin. Wir würden sie nur nutzen, um nach einer Panne Daten wiederherzustellen.</li>
     </ul>
 
@@ -180,6 +187,7 @@
       <tr><th>Visiting the site</th><td>The site is hosted by Cloudflare. Cloudflare technically processes your IP address to deliver the site and block attacks. We do not store IP addresses ourselves.</td></tr>
       <tr><th>Visitor count</th><td>We only count daily totals (e.g. “Events page: 37 views, 12 on mobile, country DE”). No cookies, no IP, no per-person ID. If your browser sends “Do Not Track” or “Global Privacy Control”, we don't count at all. We also use Cloudflare Web Analytics, which works without cookies too.</td></tr>
       <tr><th>Browser reports</th><td>If a page loads something that isn't planned, your browser reports it to us. We only store daily numbers from this (e.g. “CC page: 3 times an image from example.com”) and delete them after 30 days. No IP, no per-person ID, no browser name. For the daily limit only a daily ID, as in the web chat.</td></tr>
+      <tr><th>Service errors</th><td>If one of our services answers with an error, we count it for the <a href="/status/">status page</a> (e.g. “Accounts: 3 errors at 2 pm”). So that a single connection can't drive the number up, we also use a daily ID, as in the web chat. We delete the numbers after two days.</td></tr>
       <tr><th>Settings</th><td>Language, teams, My cards and so on are kept in your browser's storage (localStorage) on your device. They only leave your device when you log in.</td></tr>
       <tr><th>Fonts</th><td>Served by us. No requests go to Google Fonts.</td></tr>
       <tr><th>Ask the bot (web chat)</th><td>Your question is sent to Anthropic (USA), the provider of the AI model, to answer it. Don't write personal data into it. For the daily limit we keep a counter for at most 2 days under a daily ID. It is made from your IP address and a random value that we delete the next day. Without the random value, the IP address can no longer be worked out from it.</td></tr>
@@ -197,7 +205,9 @@
     <h3>HFH Client (Windows) and the “Fly High Hub” app (Android)</h3>
     <ul>
       <li>The client reads the game's network traffic on your PC to show the HUD, coach and statistics. Most of it stays on your PC.</li>
-      <li>Uploads only happen when you connect the client to your Hub account: your game account state (player ID, name, cards, lineups), Team Coach results, leaderboard values, profile cosmetics, friends list and status, and feedback you write in the client. You can disconnect the client from your Hub account at any time. Some uploads, like the Team Coach, have their own switch.</li>
+      <li>Uploads under your name only happen when you connect the client to your Hub account: your game account state (player ID, name, cards, lineups), Team Coach results, leaderboard values, profile cosmetics, friends list and status, and feedback and “What's wrong?” reports you send in the client. You can disconnect the client from your Hub account at any time. Some uploads, like the Team Coach, have their own switch.</li>
+      <li>Without a Hub account the client sends data too, but without names and player IDs: matches for the simulator, “Other players' teams” and the count for new installs. In addition there is what you send yourself: feedback, error reports and “What's wrong?”.</li>
+      <li>Help improve the simulator: after a match the client sends lineups, cards, rallies and the result. Names, IDs and club are removed on your PC first. This is on by default, but it only starts after the client has shown it to you. You can switch it off in the settings at “Help improve the simulator”. If you collect points for it with your Hub account, the Hub remembers which matches are yours.</li>
       <li>“Other players' teams”: teams of other players from Match Guess, Peak and Triple Clash are sent without names, player IDs or club. Instead of the ID only a short hash is sent that cannot be traced back to anyone.</li>
       <li>Android account archive: When you select “Save automatically”, the Hub saves your imported players, teams, equipment and resources to your account. The archive keeps the last ten captures per region and player ID. If the ID is missing, the app uses a random identifier per device and Hub account. You can turn this off in your account and delete saved entries under “All captures”.</li>
       <li>Match recordings from the app are only uploaded after your explicit consent, contain only match packets (no login or account data) and are only visible to Emder.</li>
@@ -205,6 +215,9 @@
       <li>Client chat: messages in “main” and “help” can be read by everyone with a connected client, “friends” only by your confirmed friends, private messages only by the two of you. Public and friends messages are deleted after 30 days, private messages after 90 days. You can delete your own messages at any time. Private messages are not end-to-end encrypted. If someone reports a message, Emder can read that message.</li>
       <li>Client 1v1: when you invite a friend or accept, that friend sees the score and result of your friend match. This is deleted after 60 days.</li>
       <li>Club Wars: if you take part, we store your club number for that month. The public ranking only shows club name, place and points. Your player name and weekly scores are visible to those who take part for the same club number. If your club wins, you get a badge in your profile and a role on our Discord. There are no prizes with a money value.</li>
+      <li>New installs: to see where new players get stuck, the client counts each first step once (e.g. “today 12 first starts, 7 team results”). We only store these numbers, per day and day of the install: no ID, no name, no IP. You can switch it off in the settings at “Help improve the simulator”.</li>
+      <li>Error reports: after an error or a crash the client offers a report. It only goes out if you send it, and you read it first. It holds the kind of error, the place in the program, version, Windows version and language, no names or IDs. By default it goes without your Hub name.</li>
+      <li>“What's wrong?”: only when you press the button, a report about the state of the client goes to our service and from there to the AI of Anthropic (USA). Names, player IDs and keys are removed first. Before the first time you see the whole report. We keep the question, report and answer for 30 days, and Emder can read them. If the client is connected to your Hub account, they belong to your account, and after <code>/link</code> the Discord bot knows your latest report.</li>
       <li>Videos on the start page: the client loads the preview pictures directly from YouTube (Google, server i.ytimg.com). Google sees your IP address when this happens, no Hub account is sent. A video only opens when you click it.</li>
       <li>Emder can see a list of Hub accounts with name, avatar, date of joining and last client use, to handle reports and block abuse.</li>
       <li>We never store or send login data for Garena or your game account.</li>
@@ -228,8 +241,9 @@
     <h3>Legal bases and retention</h3>
     <ul>
       <li>Login, account, uploads from client and app, bot with <code>/link</code>: your consent or the use of a feature you start yourself (Art. 6(1)(a) and (b) GDPR).</li>
-      <li>Delivery, security, daily limits and anonymous counting: legitimate interest in a working, secure site (Art. 6(1)(f) GDPR).</li>
-      <li>Data is kept until you delete it or your account. Limit counters expire after at most 2 days, login sessions expire on their own.</li>
+      <li>Delivery, security, daily limits, anonymous counting and anonymous matches from the client: legitimate interest in a working, secure site and an exact simulator (Art. 6(1)(f) GDPR).</li>
+      <li>Data is kept until you delete it or your account. Limit counters expire after at most 2 days, “What's wrong?” reports after 30 days, login sessions expire on their own.</li>
+      <li>Anonymous matches, “Other players' teams” and daily numbers belong to no person. That is why we cannot look them up one by one. We keep them for as long as we need them.</li>
       <li>For emergencies, Cloudflare keeps earlier states of the database for up to 30 days. Deleted data is still in there for that long. We would only use them to restore data after a failure.</li>
     </ul>
 
@@ -289,7 +303,7 @@
 </main>
 <script>
 (function () {
-  var UPD = '2026-12-23';
+  var UPD = '2026-12-24';
   var get = function () { try { return localStorage.getItem('hfh:lang'); } catch (e) { return null; } };
   function show(l) {
     var de = l === 'de';

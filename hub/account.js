@@ -657,7 +657,7 @@
 
   // ---------- Oberfläche ----------
   const btn = document.createElement("button");
-  btn.type = "button"; btn.id = "acctBtn"; btn.className = "ibtn acctbtn"; btn.hidden = true;
+  btn.type = "button"; btn.id = "acctBtn"; btn.className = "ibtn acctbtn"; btn.hidden = true; btn.setAttribute("aria-label", T().login);
   const panel = document.createElement("div"); panel.id = "acct";
   const toastEl = document.createElement("div"); toastEl.id = "acctToast"; toastEl.setAttribute("role", "status");
   function mount() {

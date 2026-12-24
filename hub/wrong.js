@@ -25,12 +25,32 @@
   // hält „12 345 678 90“ nicht für eine Telefonnummer. Geschützte Leerzeichen (1 200 000 auf Französisch) bleiben, wie sie sind
   const line = s => String(s || "").replace(/(\d)[^\S\u00a0\u202f]*[\t\r\n]\s*(?=[+-]?\d)/g, "$1 | ").replace(/[^\S\u00a0\u202f]+/g, " ").trim();
   const short = (s, n) => s.length > n ? s.slice(0, n - 1).replace(/[\uD800-\uDBFF]$/, "").trimEnd() + "…" : s;
-  // Der Dienst macht lange Nummern unkenntlich (Telefon, Konto). Ein Datum und Links zu YouTube und Discord bleiben lesbar. Das soll man vor dem
-  // Abschicken wissen: dieselbe Regel wie scrub dort, nur ohne „(?<!“, denn daran scheitert das ganze Skript in Safari vor 16.4
-  const MD = "(?:0?[1-9]|[12]\\d|3[01])", DATE = new RegExp(`(^|\\D)(?:20\\d\\d[-/]${MD}[-/]${MD}|${MD}[-/]${MD}[-/]20\\d\\d)(?!\\d)`, "g");
+  // Der Dienst macht E-Mail-Adressen und lange Nummern unkenntlich (Telefon, Konto). Lesbar bleiben ein Datum, Spielstände und Links zu YouTube und
+  // Discord, denn sie sind oft der Beleg. Das soll man vor dem Abschicken wissen, darum rechnet das Fenster hier dasselbe wie der Dienst
+  // >>> Nummern schwärzen: dieselben Zeilen in functions/api/client/feedback.js und hub/wrong.js (tools/hub/stimmt-nicht-test.cjs vergleicht sie).
+  // Ohne „(?<!“, denn daran scheitert ein ganzes Skript in Safari vor 16.4
+  const MAIL = /[\w.+-]+@[\w-]+\.[\w.-]+/g;
   const LINK = /(^|[^\w./-])(?:https?:\/\/)?(?:(?:www|m|ptb|canary|cdn|media)\.)?(?:youtube\.com|youtu\.be|discord\.com|discord\.gg|discordapp\.(?:com|net))\/[^\s<>"']*/gi;
-  const long = m => { const rest = m.replace(DATE, "$1 "); return rest === m || rest.replace(/\D/g, "").length > 4; };
-  const blacked = s => (s = String(s || ""), /[\w.+-]+@[\w-]+\.[\w.-]+/.test(s) ? "mail" : (s.replace(LINK, "$1~").match(/\+?\d[\d \-/]{8,}\d/g) || []).some(long) ? "number" : "");
+  const D2 = "(?:0?[1-9]|[12]\\d|3[01])", DATE = new RegExp(`(^|\\D)(?:20\\d\\d[-/]${D2}[-/]${D2}|${D2}[-/]${D2}[-/]20\\d\\d)(?!\\d)`, "g"), MONTH = /(^|\D)(?:0?[1-9]|1[0-2])[-/]20[23]\d(?!\d)/g, SINCE = /(^|\D)(?:0?[1-9]|1[0-2])\/202[4-9](?= )/g;
+  // Spielstände wie „3-1 25-20 27-25 12-10“: bis 30 Punkte, darüber geht es nur noch mit höchstens zwei Punkten Abstand weiter
+  const isSet = x => { const [a, b] = x.split("-").map(Number), hi = Math.max(a, b); return !/^0\d|-0\d/.test(x) && hi <= 50 && (hi <= 30 || Math.abs(a - b) <= 2); };
+  const digits = m => {
+    if (/^\d\d?-\d\d?(?: +\d\d?-\d\d?)+$/.test(m) && m.split(/ +/).every(isSet)) return m;
+    // Datum, höchstens noch mit Uhrzeit. Nach Monat und Jahr darf nur mit Schrägstrich und Abstand noch etwas stehen („seit 12/2026 25 Züge“), denn „02-2012-3456“ ist eine Telefonnummer
+    const left = t => t.replace(/\D/g, "").length, rest = m.replace(DATE, "$1 "), since = rest.replace(SINCE, "$1 ");
+    if ((rest !== m && left(rest) < 5) || !left(rest.replace(MONTH, "$1 ")) || (since !== rest && left(since) < 4)) return m;
+    // Neun Ziffern sind ein Punktestand oder eine Nummer, die jemandem gehört (Telefon, Konto, Spieler). Ansehen kann man es ihnen nicht, darum bleiben
+    // die ersten drei stehen: Sie sagen, wie viele Millionen Punkte es sind, aber nicht, wem die Nummer gehört
+    return left(m) === 9 && m[0] !== "+" ? m.replace(/\D/g, "").slice(0, 3) + "xxxxxx" : "[number]";
+  };
+  const scrub = s => {
+    s = String(s || "").replace(MAIL, "[email]"); let out = "", at = 0;
+    const part = t => t.replace(/\+?\d[\d \-/]{8,}\d|\b\d{9}\b/g, digits);
+    s.replace(LINK, (m, a, i) => { out += part(s.slice(at, i + a.length)) + m.slice(a.length); at = i + m.length; });
+    return out + part(s.slice(at));
+  };
+  // <<<
+  const blacked = s => (s = String(s || ""), s.search(MAIL) >= 0 ? "mail" : scrub(s) !== s ? "number" : "");
   const enough = s => String(s || "").replace(/\s/g, "").length >= MIN;
   function payload(r) {
     const [kind, why] = WHY[r.reason] || ["other", ""], addr = "hub:" + r.addr, q = short(line(r.quote), QUOTE);
@@ -38,6 +58,9 @@
       + `\n\nSeite: ${short(line(r.name), 80) || r.addr}${addr.length > 40 ? ` (${short(r.addr, 120)})` : ""} · Bildschirm ${r.screen}`;
     return { kind, text: text.slice(0, SERVER), page: addr.slice(0, 40), version: String(r.ver || "").slice(0, 30), lang: r.lang };
   }
+
+  // Was der Dienst an dieser Meldung schwärzt: gerechnet am fertigen Text, so wie er ankommt. Die Zeile mit der Seite kann niemand ändern, sie zählt nicht
+  const warns = r => blacked(payload(Object.assign({}, r, { name: "", addr: "", screen: "" })).text);
 
   // ---------- Texte ----------
   // why = die vier Gründe, ask = Frage über dem Feld, ph = Beispiel im Feld, ok = Satz nach dem Senden; je [Zahl/Text, geht nicht, Idee]
@@ -47,7 +70,7 @@
       page: "Seite", what: "Was stimmt nicht?", why: ["Zahl oder Ergebnis falsch", "Text falsch oder unklar", "Funktioniert nicht", "Idee"],
       ask: ["Was wäre richtig? Woher weißt du es?", "Was hast du angetippt? Was ist passiert?", "Was ist deine Idee?"],
       ph: ["Beispiel: Der Skill gibt 12 %, nicht 10 %. Das steht so im Spiel.", "Beispiel: Ich tippe auf „Simulieren“ und nichts passiert.", "Beispiel: Zeigt hier auch mein nächstes Banner."],
-      hint: "Ein Link zu einem Screenshot oder Video hilft. Bitte keine persönlichen Daten.", cut: "Lange Nummern werden geschwärzt. Links zu YouTube und Discord bleiben lesbar.",
+      hint: "Ein Link zu einem Screenshot oder Video hilft. Bitte keine persönlichen Daten.", cut: "Lange Nummern werden geschwärzt. Lesbar bleiben Links zu YouTube und Discord und Punkte wie 924.000.000.",
       min: "Bitte schreib mindestens 5 Zeichen, damit wir es prüfen können.", left: n => `Noch ${n} Zeichen`, quote: "Von dir markiert", unquote: "Zitat entfernen",
       more: "Was wird mitgeschickt?", rows: ["Seite", "Sprache", "Stand", "Bildschirm"], none: "Kein Name, kein Konto, kein Team.",
       send: "Abschicken", busy: "Wird gesendet …", thx: "Danke!", ok: ["Wir prüfen es an Spieltabelle oder Match, genau wie beim Bot.", "Wir probieren es selbst aus und reparieren es.", "Wir lesen jede Idee."], done: "Fertig",
@@ -61,7 +84,7 @@
       page: "Page", what: "What is wrong?", why: ["Number or result wrong", "Text wrong or unclear", "Does not work", "Idea"],
       ask: ["What would be right? How do you know?", "What did you tap? What happened?", "What is your idea?"],
       ph: ["Example: The skill gives 12 %, not 10 %. The game says so.", "Example: I tap “Simulate” and nothing happens.", "Example: Show my next banner here too."],
-      hint: "A link to a screenshot or video helps. Please no personal data.", cut: "Long numbers get blacked out. Links to YouTube and Discord stay readable.",
+      hint: "A link to a screenshot or video helps. Please no personal data.", cut: "Long numbers get blacked out. Links to YouTube and Discord and points like 924,000,000 stay readable.",
       min: "Please write at least 5 characters so we can check it.", left: n => `${n} characters left`, quote: "You marked this", unquote: "Remove quote",
       more: "What is sent along?", rows: ["Page", "Language", "Version", "Screen"], none: "No name, no account, no team.",
       send: "Send", busy: "Sending …", thx: "Thank you!", ok: ["We check it against the game table or a match, just like with the bot.", "We try it ourselves and fix it.", "We read every idea."], done: "Done",
@@ -75,7 +98,7 @@
       page: "Página", what: "¿Qué está mal?", why: ["Número o resultado incorrecto", "Texto incorrecto o poco claro", "No funciona", "Idea"],
       ask: ["¿Qué sería lo correcto? ¿Cómo lo sabes?", "¿Qué tocaste? ¿Qué pasó?", "¿Cuál es tu idea?"],
       ph: ["Ejemplo: La habilidad da 12 %, no 10 %. Lo pone en el juego.", "Ejemplo: Toco «Simular» y no pasa nada.", "Ejemplo: Mostrad aquí también mi próximo banner."],
-      hint: "Un enlace a una captura o a un vídeo ayuda. Por favor, sin datos personales.", cut: "Los números largos se tapan. Los enlaces de YouTube y Discord se pueden leer.",
+      hint: "Un enlace a una captura o a un vídeo ayuda. Por favor, sin datos personales.", cut: "Los números largos se tapan. Se pueden leer los enlaces de YouTube y Discord y puntos como 924.000.000.",
       min: "Escribe al menos 5 caracteres para que podamos comprobarlo.", left: n => `Quedan ${n} caracteres`, quote: "Has marcado esto", unquote: "Quitar la cita",
       more: "¿Qué se envía además?", rows: ["Página", "Idioma", "Versión", "Pantalla"], none: "Sin nombre, sin cuenta, sin equipo.",
       send: "Enviar", busy: "Enviando …", thx: "¡Gracias!", ok: ["Lo comprobamos con la tabla del juego o con un partido, igual que con el bot.", "Lo probamos nosotros y lo arreglamos.", "Leemos todas las ideas."], done: "Listo",
@@ -89,7 +112,7 @@
       page: "Page", what: "Qu'est-ce qui ne va pas ?", why: ["Chiffre ou résultat faux", "Texte faux ou pas clair", "Ça ne marche pas", "Idée"],
       ask: ["Qu'est-ce qui serait juste ? Comment le sais-tu ?", "Sur quoi as-tu appuyé ? Que s'est-il passé ?", "Quelle est ton idée ?"],
       ph: ["Exemple : la compétence donne 12 %, pas 10 %. C'est écrit dans le jeu.", "Exemple : j'appuie sur « Simuler » et rien ne se passe.", "Exemple : montrer aussi ma prochaine bannière ici."],
-      hint: "Un lien vers une capture ou une vidéo aide. Pas de données personnelles, s'il te plaît.", cut: "Les longs numéros sont masqués. Les liens YouTube et Discord restent lisibles.",
+      hint: "Un lien vers une capture ou une vidéo aide. Pas de données personnelles, s'il te plaît.", cut: "Les longs numéros sont masqués. Les liens YouTube et Discord et des points comme 924.000.000 restent lisibles.",
       min: "Écris au moins 5 caractères pour que nous puissions vérifier.", left: n => `Encore ${n} caractères`, quote: "Tu as sélectionné", unquote: "Retirer la citation",
       more: "Qu'est-ce qui est envoyé avec ?", rows: ["Page", "Langue", "Version", "Écran"], none: "Pas de nom, pas de compte, pas d'équipe.",
       send: "Envoyer", busy: "Envoi …", thx: "Merci !", ok: ["Nous vérifions avec la table du jeu ou un match, comme pour le bot.", "Nous essayons nous-mêmes et nous réparons.", "Nous lisons chaque idée."], done: "Terminé",
@@ -103,7 +126,7 @@
       page: "Página", what: "O que está errado?", why: ["Número ou resultado errado", "Texto errado ou confuso", "Não funciona", "Ideia"],
       ask: ["O que seria o certo? Como você sabe?", "Onde você tocou? O que aconteceu?", "Qual é a sua ideia?"],
       ph: ["Exemplo: a habilidade dá 12 %, não 10 %. Está escrito no jogo.", "Exemplo: toco em “Simular” e nada acontece.", "Exemplo: mostrar aqui também o meu próximo banner."],
-      hint: "Um link para uma captura ou um vídeo ajuda. Por favor, sem dados pessoais.", cut: "Números longos são cobertos. Links do YouTube e do Discord continuam legíveis.",
+      hint: "Um link para uma captura ou um vídeo ajuda. Por favor, sem dados pessoais.", cut: "Números longos são cobertos. Links do YouTube e do Discord e pontos como 924.000.000 continuam legíveis.",
       min: "Escreva pelo menos 5 caracteres para podermos conferir.", left: n => `Restam ${n} caracteres`, quote: "Você marcou isto", unquote: "Tirar a citação",
       more: "O que é enviado junto?", rows: ["Página", "Idioma", "Versão", "Tela"], none: "Sem nome, sem conta, sem time.",
       send: "Enviar", busy: "Enviando …", thx: "Obrigado!", ok: ["Vamos conferir na tabela do jogo ou em uma partida, como no bot.", "Vamos testar e consertar.", "Lemos todas as ideias."], done: "Pronto",
@@ -114,7 +137,7 @@
     }
   };
   const NAME = { de: "Deutsch", en: "English", es: "Español", fr: "Français", pt: "Português" };
-  const core = { payload, blacked, enough, TX, WHY, MAX };
+  const core = { payload, blacked, warns, enough, TX, WHY, MAX };
   if (typeof document === "undefined") return core;
 
   // ---------- Knopf und Zeile ----------
@@ -259,7 +282,7 @@
     const busy = S.state === "busy", msg = { limit: t.limit, fail: t.fail, off: t.off }[S.state], n = MAX - S.text.length;
     $(".wa").textContent = t.ask[kind()]; f.placeholder = t.ph[kind()]; f.readOnly = busy; f.setAttribute("aria-invalid", String(!!S.min));
     dlg.querySelectorAll(".wy label").forEach(l => { const i = l.firstElementChild; l.classList.toggle("on", i.value === S.reason); i.disabled = busy; });
-    const h = $(".wh"), cut = S.min ? "" : blacked(S.text) || blacked(S.quote), text = S.min ? t.min : cut === "number" ? t.cut : !cut && n < 200 ? t.left(n) : t.hint;   // bei einer E-Mail gilt der Satz „keine persönlichen Daten“
+    const h = $(".wh"), cut = S.min ? "" : warns(S), text = S.min ? t.min : cut === "number" ? t.cut : !cut && n < 200 ? t.left(n) : t.hint;   // bei einer E-Mail gilt der Satz „keine persönlichen Daten“
     h.classList.toggle("bad", !!S.min); h.classList.toggle("warn", !!cut); if (h.textContent !== text) h.textContent = text;
     const m = $(".wm"); m.hidden = !msg; if (msg) { m.firstElementChild.textContent = msg[0]; m.lastElementChild.textContent = msg[1]; }
     $(".wn").classList.toggle("more", !!msg); $(".wn .h-btn[data-do=copy]").hidden = !msg || S.state === "limit"; $(".wn a").hidden = !msg;

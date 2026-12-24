@@ -42,7 +42,9 @@ let bad = 0; const T0 = Date.now(), ok = (c, t) => { console.log((c ? 'ok   ' : 
   const rows = () => { try { return raw.prepare(`SELECT rule, page, what, n FROM csp_reports ORDER BY page`).all().map(x => ({ ...x })); } catch { return []; } };
 
   // ---------- jede Seite einzeln ----------
-  const pages = execFileSync('git', ['ls-files', '-z', '--', '*.html'], { cwd: ROOT, encoding: 'utf8' }).split('\0').filter(f => f && !f.startsWith('tools/') && f !== 'index.html').map(f => '/' + f.replace(/(^|\/)index\.html$/, '$1'));
+  // Von den festen Seiten (tools/seiten) reichen je Art die Übersicht und zwei Beispiele: alle kommen aus einer Vorlage, jede einzelne prüft tools/seiten/seiten-test.cjs
+  const many = {}, probe = u => { const m = u.match(/^\/(players|memories|bonds|schools|banners)\/[^/]+\/$/); return !m || (many[m[1]] = (many[m[1]] || 0) + 1) <= 2; };
+  const pages = execFileSync('git', ['ls-files', '-z', '--', '*.html'], { cwd: ROOT, encoding: 'utf8' }).split('\0').filter(f => f && !f.startsWith('tools/') && f !== 'index.html').map(f => '/' + f.replace(/(^|\/)index\.html$/, '$1')).filter(probe);
   const c1 = await open(); await c1.route(u => u.pathname === '/' || u.pathname === '/index.html', r => r.fulfill({ contentType: 'text/html', body: '<title>Hub</title>' }));   // Weiterleitungen auf die Hülle: nur bis dorthin
   let direct = 0; const broken = [];
   await pool([...pages, '/gibt/es/nicht'], async u => { const p = await c1.newPage(); p.on('pageerror', e => broken.push(u + ' ' + e.message.split('\n')[0]));
@@ -61,7 +63,9 @@ let bad = 0; const T0 = Date.now(), ok = (c, t) => { console.log((c ? 'ok   ' : 
 
   // ---------- Videos ----------
   { const c = await open(), p = await c.newPage(); await p.goto(BASE + '/#wiki/home', { waitUntil: 'load' }); let got = '';
-    try { const f = await (await p.waitForSelector('main iframe.on[src*="wiki/"]', { timeout: 30000 })).contentFrame(); await f.waitForFunction(() => [...document.querySelectorAll('video')].some(v => v._hls), null, { timeout: 20000 });
+    try { const f = await (await p.waitForSelector('main iframe.on[src*="wiki/"]', { timeout: 30000 })).contentFrame(); await f.waitForSelector('video', { state: 'attached', timeout: 20000 });
+      await f.evaluate(() => { document.querySelector('video').play().catch(() => {}); });   // der Abspieler lädt erst beim Start (tools/hub/leicht-wiki-test.cjs)
+      await f.waitForFunction(() => [...document.querySelectorAll('video')].some(v => v._hls), null, { timeout: 20000 });
       await f.waitForFunction(() => [...document.querySelectorAll('video')].find(v => v._hls)._hls.levels.length > 0, null, { timeout: 15000 });
       got = await f.evaluate(async () => { const v = [...document.querySelectorAll('video')].find(x => x._hls); v._hls.startLoad(); v.play().catch(() => {});
         const m = document.createElement('video'); m.src = '/wiki/vid/x.mp4'; m.preload = 'auto'; document.body.append(m); await new Promise(r => setTimeout(r, 1500)); return v.src.split(':')[0]; }); } catch (e) { got = e.message.split('\n')[0]; }

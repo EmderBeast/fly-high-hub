@@ -32,7 +32,12 @@ const inGame = (txt) => { let id = 0; return txt.split("\n").map((l) => {
   return part && id ? l + spiel.player(id, part[1][0] + part[2]) : l;
 }).join("\n"); };
 const OPP = { r: "Receive", p: "Power", q: "Quick", b: "Block" }, OWN = { r: "Power", p: "Block", q: "Receive", b: "Quick" };
-const teamChunks = [], coachLines = [];
+const teamChunks = [], coachLines = [], ccBest = [];
+// Test-Stand je Bestteam (teams/tested.json): was im echten Spiel bestätigt ist und was nicht, steht an jedem Bestteam dabei
+const stand = require("./teststand.cjs")(HUB), standDe = [], standChunks = [];
+// TESTED = die Wörter, die nach diesen Einträgen fragen; TESTW = Wörter, die dazu passen, allein aber etwas anderes meinen (Wechsel-Regeln, Help the Sim).
+// Alles außer TESTED steht auch in weak: Ohne ein Wort aus TESTED kommt der Eintrag nicht, die Aufstellung des Teams bleibt vorn.
+const TESTED = "tested untested confirmed unconfirmed proven verified getestet ungetestet bestätigt unbestätigt belegt", TESTW = "test state real game still counts after substitution subbed out bench libero";
 for (const post of JSON.parse(read("discord", "content.json")).forums["top-teams"].posts) {
   const m = post.key.match(/^cc-(g|jp)-([rpqb])$/); if (!m) continue;
   const reg = m[1] === "g" ? "Global" : "JP", opp = OPP[m[2]], name = `best CC team ${reg} vs ${opp}`;
@@ -40,13 +45,23 @@ for (const post of JSON.parse(read("discord", "content.json")).forums["top-teams
   const why = parts.filter(([t]) => /Why this team works/.test(t)), rest = parts.filter(([t]) => !/Why this team works|Common mistakes/.test(t));
   if (rest.length < 3 || !why.length) throw new Error("Discord-Beitrag unvollständig: " + post.key);
   const B = cc.best(m[1], m[2]), co = B.coach, coach = `${extra.coachNm(co.id)}${co.target ? `, bonus on ${extra.nm(+co.target)}` : ""}`;
-  coachLines.push(`- ${reg} gegen ${opp}: ${coach}`);
+  coachLines.push(`- ${reg} gegen ${opp}: ${coach}`); ccBest.push({ reg, opp, coach });
   const keys = `best cc team club contest ${reg} ${reg === "JP" ? "japan" : ""} vs against ${opp} ${OWN[m[2]]} team lineup subs coach memories potentials settings replacement`.toLowerCase();
   const join = (list) => list.map(([t, d]) => `${t.replace(/^\P{L}+/u, "")}:\n${d}`).join("\n");
   teamChunks.push({ kind: "cc-team", max: 9000, title: `Best CC team ${reg} vs ${opp} (own specialty ${OWN[m[2]]}): lineup and settings`, keys,
     text: `The ${name} of the CC simulator ${cc.version}, everything fully built. Page: https://fly-high-hub.pages.dev/#cc/meta\n${join(rest)}\nCoach: ${coach}.${extra.pasOf(co)}` });
   teamChunks.push({ kind: "cc-team", max: 7000, title: `Best CC team ${reg} vs ${opp}: why it works`, keys: `${keys} why works reason skills`,
     text: `Why the ${name} works (CC simulator ${cc.version}):\n${inGame(join(why))}` });
+  const ts = stand.cc(m[1], m[2]);
+  if (ts) {
+    // Der Eintrag mit der Aufstellung selbst bleibt, wie er ist: Die Suche gibt zusammen höchstens etwa 16 000 Zeichen zurück, und neben einer
+    // langen Liste passt er schon ohne Zusatz nur knapp hinein (tools/wissen/schulen-test.mjs, bei Global vs Block bleiben 47 Zeichen).
+    // Der Stand steht in 10-beste-teams.md (immer dabei) und ausführlich im eigenen Eintrag.
+    standDe.push(`- ${reg} gegen ${opp}: ${stand.brief(ts)}`);
+    // weak: Nach dem Team allein fragt niemand diesen Eintrag ab; er kommt erst, wenn die Frage auch nach getestet/bestätigt fragt. So bleibt auf
+    // "best CC team Global vs Receive" die Aufstellung vorn.
+    standChunks.push({ kind: "team-tested", max: 7000, title: `Tested in the game: best CC team ${reg} vs ${opp}`, keys: `${keys} ${TESTW} ${TESTED}`, weak: `${keys} ${TESTW}`, text: stand.detail(ts, name, "https://fly-high-hub.pages.dev/#cc/meta") });
+  }
 }
 if (teamChunks.length !== 16) throw new Error("Es fehlen Bestteams in discord/content.json");
 
@@ -55,15 +70,35 @@ const coaches = ["# Coaches", "",
   ...wiki.chunks.filter((c) => c.kind === "coach").map((c) => "- " + c.text.replace(/^Coach /, "").replace(/ \(values per level separated by \/\)$/, "")),
   "", "## Coach der besten CC-Teams", ...coachLines].join("\n");
 
-const peak = require("./peak-text.cjs")(path.join(HUB, "peak"), wiki.release).trim();
+const STAND_HEAD = (was) => `## Im Spiel getestet? ${was}\n\nStand Help the Sim, geprüfte Mitschnitte bis ${stand.checks}. Bestätigt = ein geprüfter Mitschnitt zeigt die Wirkung; teilweise = mindestens eine Wirkung gezeigt; nicht getestet = nur aus Spieltabelle oder Skilltext. Nennst du eines dieser Teams, sag in einem Satz dazu, wie viel bestätigt ist und was Wichtiges noch nicht. Jeder Effekt und Wechsel einzeln: Suche „tested in the game“ + Team.\n`;
+const STAND_CC = standDe.length ? `\n\n${STAND_HEAD("Beste CC-Teams")}${standDe.join("\n")}` : "";
+// Peak: die besten Teams je Seite und Region aus derselben Datei. Zugeordnet wird über den Inhalt des Teams (Feld id des Eintrags aus extra.cjs),
+// nicht über den Rang: Die Rangfolge der Datei ist die der Seite, die des Wissens weicht davon ab. Der Rang im Text kommt aus dem Eintrag selbst.
+// Zwei Teams der Seite können denselben Schlüssel haben (gleiche Sechs nach den Wechseln, andere Starter): Es zählt nur das, das der Eintrag
+// beschreibt (gleiche Startaufstellung). Führt das Wissen das Team in dieser Region nicht, bleibt es hier weg.
+const standPeak = [];
+for (const { t: ts, reg, side, key, start, names, li } of stand.peak()) {
+  const regName = reg === "gl" ? "Global" : "JP", kind = side === "atk" ? "attack" : "defense";
+  const T = extra.peakTeams[key], own = T && JSON.stringify(T.t.start || {}) === start ? extra.chunks.filter((c) => c.kind === "peak-team" && c.id === key) : [];
+  const rank = own.length === 1 && (own[0].title.match(new RegExp(`\\b${regName} ${kind} team #(\\d+)`)) || [])[1];
+  if (!rank) continue;
+  const title = `Peak meta: ${regName} ${kind} team #${rank}`, team = `peak meta team ${regName.toLowerCase()} ${reg === "jp" ? "japan" : ""} ${kind} #${rank} ${names.join(" ")}`.replace(/\s+/g, " ");
+  standPeak.push([reg, side, +rank, `- ${regName} ${side === "atk" ? "Angriff" : "Abwehr"} #${rank}: ${stand.brief(ts)}`]);
+  standChunks.push({ kind: "team-tested", max: 7000, title: `Tested in the game: ${title.replace("Peak meta: ", "Peak ")}`, keys: `${team} ${TESTW} ${TESTED}`, weak: `${team} ${TESTW}`,
+    text: stand.detail(ts, `Peak ${regName} ${kind} team #${rank} of the meta (${names.join(", ")}${li ? ", libero " + li : ""}, as the Peak page shows it)`, "https://fly-high-hub.pages.dev/peak/") });
+}
+// Die Einträge der Peak-Teams selbst bleiben, wie sie sind: Zwei davon füllen die 16 000 Zeichen der Suche schon bis auf 30 Zeichen
+// (tools/wissen/suche-test.mjs), eine Zeile mehr und der zweite fiele heraus. Der Stand steht für sie in 12-peak.md (immer dabei) und im eigenen Eintrag.
+standPeak.sort((a, b) => (a[0] < b[0] ? -1 : a[0] > b[0] ? 1 : a[1] < b[1] ? -1 : a[1] > b[1] ? 1 : a[2] - b[2]));
+const peak = require("./peak-text.cjs")(path.join(HUB, "peak"), wiki.release).trim() + (standPeak.length ? `\n\n${STAND_HEAD("Beste Peak-Teams")}${standPeak.map((x) => x[3]).join("\n")}` : "");
 const files = {
-  "10-beste-teams.md": `${cc.teams.trim()}\n\n${extra.soonText(cc.jpRank)}`, "11-tierliste.md": cc.tier.trim(), "12-peak.md": peak, "14-coaches.md": coaches,
+  "10-beste-teams.md": `${cc.teams.trim()}${STAND_CC}\n\n${extra.soonText(cc.jpRank)}`, "11-tierliste.md": cc.tier.trim(), "12-peak.md": peak, "14-coaches.md": coaches,
   "15-hub-seite.md": fest("15-hub-seite.md").replace("{{SEITEN}}", require("./seiten.cjs")(HUB)),
   "16-ssr-cc.md": fest("16-ssr-cc.md").replace("{{TEAMS}}", () => cc.lower), "17-formel.md": `${fest("17-formel.md")}\n\n${funde.short}`, "18-videos.md": fest("18-videos.md"),
 };
 
 // gemessene Memory-Vergleiche, Auswechsel-Wissen, Videos, Simulator gegen echte Matches
-const more = ["memory", "auswechslung", "videos", "genau"].flatMap((f) => require(`./${f}.cjs`)(HUB).chunks);
+const memory = require("./memory.cjs")(HUB), more = [...memory.chunks, ...["auswechslung", "videos", "genau"].flatMap((f) => require(`./${f}.cjs`)(HUB).chunks)];
 // Sätze in Videos, die nicht stimmen: im Wissen steht das Richtige, das Video selbst bleibt, bis es neu gemacht wird
 const VIDFIX = [
   ["When your players with Scoring Ace touch the ball, each PERFECT touch by your team this round increases its power by 20 percent of the corresponding stats, up to 300 percent maximum, lasting 2 net crossings.",
@@ -84,16 +119,43 @@ const news = JSON.parse(read("discord", "update.json")).posts.slice(-3).map((p) 
 const reso = require("./reso.cjs")(HUB).chunks;
 // laufende und kommende Events mit Belohnungen; die kurze Liste (hub.events) kommt in den <today>-Block
 const events = require("./events.cjs")(HUB);
-const chunks = [...wiki.chunks, ...funde.chunks, ...teamChunks, ...cc.chunks, ...extra.chunks, ...reso, ...more, ...news, ...events.chunks];
+// Packs und Pässe, Rating, Anleitungen zu den Seiten: Fragen, zu denen bis 23.12.2026 nichts im Wissen stand
+const money = require("./einnahmen.cjs")(HUB);
+const help = [...money.chunks, ...["packs", "rating", "ziehen", "programme", "hilfe"].flatMap((f) => require(`./${f}.cjs`)(HUB).chunks), ...require("./wiederkehr.cjs")(wiki).chunks];
+// Ranglisten nach Position, aus den beiden Tierlisten
+const cards = new Map(raw.characters.map((c) => [c.id, { name: extra.nm(c.id), rarity: c.rarity, pos: c.pos }]));
+const ranks = require("./rang.cjs").rankings({ cards, release: wiki.release, made: wiki.relMade, cc: cc.tierData, peak: extra.tierData,
+  verdict: (id) => ((extra.chunks.find((c) => c.kind === "cc-soon" && c.id === id) || { text: "" }).text.match(/^Verdict: (.*)$/m) || [])[1] });
+const chunks = [...wiki.chunks, ...funde.chunks, ...teamChunks, ...standChunks, ...ranks, ...cc.chunks, ...extra.chunks, ...reso, ...more, ...help, ...news, ...events.chunks];
+// Neue und kommende Karten: Das Urteil für Global steht auch in ihren Tierlisten-Einträgen, gleich in der zweiten Zeile. Anlass: Auf „Lohnt sich Shirabu
+// (Blazing Beach)?“ las der Bot nur seinen Test aus den Japan-Teams, sah das Urteil nicht und rechnete stattdessen fast zwei Minuten selbst.
+for (const [kind, mode, test] of [["cc-soon", "CC", (n) => `${n} CC tier test`], ["peak-soon", "Peak", (n) => `Peak tier list: ${n}`]]) {
+  let n = 0;
+  for (const s of chunks.filter((c) => c.kind === kind)) {
+    const v = (s.text.match(/^Verdict: (.*)$/m) || [])[1], t = chunks.find((c) => c.title === test(s.title.replace(/^.*?: /, "")));
+    if (!v) throw new Error(`${s.title}: Zeile „Verdict: …“ fehlt`);
+    if (t) { t.text = t.text.replace(/\n|$/, `\nFor Global (${mode}): ${v} Numbers: search "${s.title}".\n`).trim(); n++; }
+  }
+  if (!n) throw new Error(`kein Tierlisten-Eintrag zu ${kind}`);
+}
+// Überblicke zu Memories, Potentials, Coaches und kommenden Karten: für Fragen ohne Kartennamen, aus den Einträgen von oben
+chunks.push(...require("./ueberblick.cjs")({ hub: HUB, chunks, cards, release: wiki.release, made: wiki.relMade, cc: cc.tierData, peak: extra.tierData, best: ccBest, memName: memory.memName }));
+// Einsteigerfragen: Resonance Swap, wie viele Karten es gibt
+chunks.push(...require("./grundfragen.cjs")({ hub: HUB, raw, release: wiki.release, made: wiki.relMade, nm: extra.nm }));
 const SITE = "https://fly-high-hub.pages.dev/";
-for (const c of chunks) c.text = String(c.text || "").replace(/https:\/\/claude\.ai\/artifact\/Hzk2J5V4nWn73TZ7fp58Mx/g, SITE);
+for (const c of chunks) {
+  c.text = String(c.text || "").replace(/https:\/\/claude\.ai\/artifact\/Hzk2J5V4nWn73TZ7fp58Mx/g, SITE);
+  // Punkt hinter einem Text, der schon mit einem endet ("Awareness EnH.."); Videos bleiben wörtlich
+  if (!/^video/.test(c.kind)) c.text = c.text.replace(/([^.])\.\.(?=\s|$)/g, "$1.");
+}
 // Die Suche (chat-api/hub.js und der Bot) zeigt je Eintrag höchstens max Zeichen, ohne Angabe 3000 (Spieler 5000). Längeres war bisher still
 // abgeschnitten: bei 101 Karten fehlte das Ende des Tierlisten-Tests.
 for (const c of chunks) if (c.text.length > (c.max || (c.kind === "player" ? 5000 : 3000))) {
   if (c.text.length > 9000) throw new Error(`Eintrag zu lang: ${c.title} (${c.text.length} Zeichen)`);
   c.max = c.text.length;
 }
-const hub = { ...wiki, events: events.list, chunks };
+// income: Gratis-Belohnungen der Events je Tag für die Rechner im Chat (chat-api/calc.js). Die Memory-Banner (mem) braucht nur dieser Bau
+const { mem: _, ...data } = wiki, hub = { ...data, events: events.list, income: money.income, chunks };
 
 const NAME = new RegExp("\\bE" + "mre\\b");
 const write = (f, txt) => {

@@ -1,0 +1,62 @@
+name: Best teams test state
+# Baut teams/tested.json neu (Test-Stand der Bestteams für Videos, Bot und Berichte), sobald sich ein Bestteam, die Testliste, der
+# Prüfer-Stand oder die Zuordnung ändert. Die Seiten CC und Peak rechnen denselben Stand selbst und immer frisch
+# (hub/teamtested.js); diese Datei ist ein Abzug davon. Siehe tools/teams/tested.cjs.
+on:
+  push:
+    branches: [main]
+    paths: [cc/index.html, peak/index.html, "peak/peak-meta-*.js", peak/peak-sub-fix.js, client/tests/list.json, wiki/lib/herkunft-checks.js, wiki/lib/subs.js, hub/teamtested.js, "tools/teams/**"]
+  # die Testliste speichert eine Action; ihr Push löst keine weitere Action aus, deshalb hier nach ihrem Lauf
+  workflow_run:
+    workflows: [Sim test list]
+    types: [completed]
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: write
+  actions: write   # stößt nach einem neuen Stand den Workflow „Discord content“ an (Wissen von Bot und Web-Chat)
+concurrency: { group: teams-tested, cancel-in-progress: false }
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          # ohne wiki/vid (4,5 GB Videos): Checkout in Sekunden statt ca. 4 Minuten
+          sparse-checkout: |
+            /*
+            !/wiki/vid/
+          sparse-checkout-cone-mode: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Tests
+        run: node tools/teams/tested-test.cjs
+      - name: Datei bauen
+        # mit dem frischen Stand des Hub-Dienstes; ist er nicht erreichbar, mit dem Stand im Repo
+        run: node tools/teams/tested.cjs --live --print || node tools/teams/tested.cjs --print
+      - name: Speichern
+        id: save
+        run: |
+          git add teams/tested.json
+          if git diff --cached --quiet; then echo "nichts geändert"; exit 0; fi
+          git -c user.name="github-actions[bot]" -c user.email="41898099+github-actions[bot]@users.noreply.github.com" commit -q -m "Test-Stand der Bestteams neu gebaut"
+          for i in 1 2 3; do
+            git push && { echo "neu=1" >> "$GITHUB_OUTPUT"; exit 0; }
+            git fetch -q origin main && git reset -q --hard origin/main
+            node tools/teams/tested.cjs --live || node tools/teams/tested.cjs
+            git add teams/tested.json
+            if git diff --cached --quiet; then echo "nichts mehr zu tun"; exit 0; fi
+            git -c user.name="github-actions[bot]" -c user.email="41898099+github-actions[bot]@users.noreply.github.com" commit -q -m "Test-Stand der Bestteams neu gebaut"
+            sleep 5
+          done; exit 1
+      # Bot und Web-Chat nennen den Stand bei jedem Bestteam (tools/wissen/teststand.cjs). Der Push oben kommt vom Action-Token und startet
+      # selbst keinen Workflow, deshalb das Wissen ausdrücklich neu bauen lassen (wie in meta-report.yml).
+      - name: Wissen von Bot und Web-Chat neu bauen lassen
+        if: steps.save.outputs.neu == '1'
+        continue-on-error: true
+        run: gh workflow run discord.yml --repo "$GITHUB_REPOSITORY"
+        env:
+          GH_TOKEN: ${{ github.token }}

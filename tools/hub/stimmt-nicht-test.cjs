@@ -20,10 +20,7 @@ const LIMIT = 2000;
 
 // ---------- Der echte Dienst mit einer Datenbank im Arbeitsspeicher (wie tools/client/feedback-test.mjs) ----------
 async function dienst() {
-  const { DatabaseSync } = require("node:sqlite"), raw = new DatabaseSync(":memory:");
-  const stmt = (sql, args = []) => ({ bind: (...a) => stmt(sql, a), first: async () => raw.prepare(sql).get(...args) ?? null, all: async () => ({ results: raw.prepare(sql).all(...args) }),
-    run: async () => { const r = raw.prepare(sql).run(...args); return { meta: { changes: r.changes, last_row_id: Number(r.lastInsertRowid) } }; } });
-  const db = { prepare: sql => stmt(sql), batch: async l => { const out = []; for (const s of l) out.push(await s.run()); return out; } };
+  const { fakeD1 } = await import(pathToFileURL(path.join(ROOT, "tools/client/d1.mjs"))), { db, raw } = fakeD1({ slow: false });
   raw.exec("CREATE TABLE users (id TEXT PRIMARY KEY, name TEXT, avatar TEXT); CREATE TABLE client_tokens (id INTEGER PRIMARY KEY, th TEXT, uid TEXT, seen INTEGER); CREATE TABLE sessions (th TEXT PRIMARY KEY, uid TEXT, expires INTEGER)");
   const { onRequest } = await import(pathToFileURL(path.join(ROOT, "functions/api/client/feedback.js")));
   return { post: (body, ip, head = { "content-type": "application/json" }) => onRequest({ env: { ACCOUNTS_DB: db }, request: new Request("http://x/api/client/feedback", { method: "POST", headers: { "cf-connecting-ip": ip, ...head }, body }) }),
@@ -58,13 +55,28 @@ async function kern() {
   ok(x.ok && row.page === a.page && row.version === a.version && row.kind === "bug" && !row.uid && !row.name, "der echte Dienst nimmt sie an, ohne Konto und Name");
   ok(!/\[(number|email)\]/.test(row.text), "Datumsangaben kommen heil an: " + JSON.stringify(row.text.split("\n")[1]));
   // Das Fenster warnt genau dann, wenn der echte Dienst etwas schwärzt. Bausteine in allen Paaren: der eine Nachbar darf den anderen nicht verdecken
-  const teile = ["https://discord.com/channels/123456789012345678/1", "https://youtu.be/12345678901", "12/16/2026", "2026-12-23", "2026-12-23 12:00", "12 34 56 78 90 12", "+49 170 1234567", "x.org/a/1234567890123", "me@example.org", "120 500 98 200", "12 %", "discord.gg/1234567890123", "(www.youtube.com/watch?v=1234567890123)"];
+  const teile = ["https://discord.com/channels/123456789012345678/1", "https://youtu.be/12345678901", "12/16/2026", "2026-12-23", "2026-12-23 12:00", "12 34 56 78 90 12", "+49 170 1234567", "x.org/a/1234567890123", "me@example.org", "120 500 98 200", "12 %", "discord.gg/1234567890123", "(www.youtube.com/watch?v=1234567890123)",
+    "02-2012-3456", "12/2026 - 01/2027", "25-20 27-25 15-13", "924000000", "UID", "téléphone", "Score", "Match 3-1 25-20 25-18", "seit 12/2026 25"];
+  const zeilen = f => { const t = fs.readFileSync(path.join(ROOT, f), "utf8"), a = t.indexOf("// >>> Nummern schwärzen"), z = t.indexOf("// <<<", a); return a > 0 && z > a ? t.slice(a, z).split("\n").map(s => s.trim()).join("\n") : f; };
+  ok(zeilen("functions/api/client/feedback.js") === zeilen("hub/wrong.js"), "Fenster und Dienst schwärzen mit denselben Zeilen");
   let nr = 0; const falsch = [];
   for (const a of teile) for (const z of teile) for (const mitte of [" ", "-", ", "]) {
     const text = a + mitte + z; await D.post(JSON.stringify({ text }), `10.3.${nr >> 8}.${nr++ & 255}`); const da = D.liste().pop().text;
-    if ((W.blacked(text) || "") !== (da.includes("[email]") ? "mail" : da.includes("[number]") ? "number" : "")) falsch.push(text + " → " + da);
+    if ((W.blacked(text) || "") !== (da.includes("[email]") ? "mail" : /\[number\]|\dx{6}/.test(da) ? "number" : "")) falsch.push(text + " → " + da);
   }
   ok(!falsch.length && W.blacked(teile[5]) === "number" && !W.blacked(teile[0]) && !W.blacked(r.text), `was der Dienst schwärzt, weiß das Fenster vorher (${nr} Texte) ${falsch.slice(0, 3).join(" | ")}`);
+  // Was lesbar bleibt (der Beleg), wovon nur die Millionen bleiben (neun Ziffern: Punkte oder Telefon, das sieht man nicht) und was ganz geschwärzt wird
+  const lesbar = ["Match 3-1 25-20 25-18 22-25 25-23", "25-20 25-18 12-10", "5-3 5-4 5-2", "30-28 21-23 16-16", "seit 12/2026 25 Pulls", "seit 12/2026 120 Pulls", "12/2026 10 Uhr", "924.000.000 und 924,000,000", "924M", "Score: https://youtu.be/abc 12.345.678"],
+    halb = { "Score 924000000": "Score 924xxxxxx", "Score: https://youtu.be/abc 924000000": "Score: https://youtu.be/abc 924xxxxxx", "Pontuação 924 000 000": "Pontuação 924xxxxxx", "Meine Punkte fehlen, schreib mir: 151234567": "Meine Punkte fehlen, schreib mir: 151xxxxxx", "sim, 912345678": "sim, 912xxxxxx", "ID: 123456789 score 50": "ID: 123xxxxxx score 50", "912 345 678": "912xxxxxx", "02/2034 567": "022xxxxxx" },
+    schwarz = ["02-2012-3456", "02-2026-3456", "02/2026 345678", "12-34 56-78 90-12", "+49 170 1234567", "+49 170 123", "06 12 34 56 78", "1234567890"], anders = [];
+  for (const [text, soll] of [...lesbar.map(x => [x, x]), ...Object.entries(halb), ...schwarz.map(x => [x, "[number]"])]) {
+    await D.post(JSON.stringify({ text: text + " ." }), `10.4.0.${nr++ & 255}`); const da = D.liste().pop().text; if (da !== soll + " ." || (W.blacked(text) === "number") !== (soll !== text)) anders.push(text + " → " + da);
+  }
+  ok(!anders.length, `Spielstände, Monate und Punkte mit Trennzeichen bleiben lesbar, Nummern von Leuten nicht (${nr}) ${anders.join(" | ")}`);
+  // Das Fenster rechnet am fertigen Text: Name der Seite, Text und Zitat stehen dort zusammen, färben aber nicht aufeinander ab
+  const an = []; for (const [mehr, soll] of [[{ text: "Score 924.000.000", quote: "" }, false], [{ text: "Meine Punkte", quote: "924000000" }, true], [{ text: "Score 924000000", quote: "" }, true], [{ text: "falsch", quote: "25-20 27-25" }, false], [{ name: "Konto 123 456 789 0", text: "Score stimmt nicht", quote: "" }, false]]) {
+    const m = { ...r, ...mehr }; await D.post(JSON.stringify(W.payload(m)), `10.5.0.${nr++ & 255}`); const da = D.liste().pop().text.split("\nSeite: ")[0]; if ((W.warns(m) === "number") !== soll || /\[number\]|\dx{6}/.test(da) !== soll) an.push(JSON.stringify(mehr) + " → " + da); }
+  ok(!an.length, "Warnung im Fenster = was der Dienst an Text und Zitat schwärzt " + an.join(" | "));
   // Markierte Tabellenzeilen: die Zellen kommen mit Tabulator, die Zeilen mit Umbruch. Ohne Trenner sähe „12 345 678 90“ wie eine Telefonnummer aus
   const tab = W.payload({ ...r, quote: "KENMA\t120500\t98200\t4300\nOIKAWA\t118000\t97000\n12\n345\n678\n90" }); await D.post(JSON.stringify(tab), "10.0.0.3");
   ok(!/\[number\]/.test(D.liste().pop().text) && tab.text.includes("120500 | 98200 | 4300") && tab.text.includes("12 | 345 | 678 | 90"), "markierte Tabellenzeile kommt mit allen Zahlen an: " + (/„(.*)“/.exec(tab.text) || [])[1]);

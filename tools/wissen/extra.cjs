@@ -1,10 +1,11 @@
 // Einträge je Charakter aus den Teilen des Hubs, die nicht im Wiki stehen (für search_wiki): Peak-Tierliste mit Begründung,
-// Peak-Potentials, Rolle in den Meta-Teams, „Bald in Global“ (CC und Peak), Resonance-Ziel und Memory, ganze Peak-Meta-Teams,
+// Peak-Potentials, Rolle in den Meta-Teams, „Bald in Global“ (CC und Peak), ganze Peak-Meta-Teams,
 // CC-Zeitleiste, Änderungsprotokolle. (bis 22.12.2026 tools/hub-extra.cjs im Bot-Ordner, dort von Hand gestartet)
 "use strict";
 const fs = require("fs");
 const path = require("path");
 const vm = require("vm");
+const konst = require("./cc.cjs").grab; // Objekt hinter "const NAME = " aus der CC-Seite
 
 
 module.exports = (dir, release = []) => {
@@ -23,12 +24,11 @@ const rd = (f) => fs.readFileSync(path.join(dir, f), "utf8");
 // nur die Daten-Zeilen der Seiten-Dateien (der Rest braucht die Seite)
 const dataLines = (f, re) => rd(f).split("\n").filter((l) => re.test(l)).join("\n");
 vm.runInContext(dataLines("peak/peak-why.js", /^window\.PEAK_WHY = /), c);
-vm.runInContext(dataLines("peak/peak-up-v3.js", /^window\.PEAK_UP = /), c);
+vm.runInContext(dataLines("peak/peak-up-v3.js", /^window\.PEAK_UP(_[A-Z]+)? = /), c);
 vm.runInContext(rd("peak/peak-pot-data.js"), c);
 vm.runInContext(rd("peak/peak-fit-data.js"), c);
-vm.runInContext(dataLines("cc/guide/rm.js", /^HFH\.RM_GUIDE = /), c);
 
-const H = c.HFH, RAW = c.HFH_RAW, M = c.PEAK_META, TIER = H.PEAK_TIER, WHY = c.PEAK_WHY || {}, UP = c.PEAK_UP || {}, POT = c.PEAK_POT, FIT = (c.PEAK_FIT && c.PEAK_FIT.teams) || {}, RM = H.RM_GUIDE;
+const H = c.HFH, RAW = c.HFH_RAW, M = c.PEAK_META, TIER = H.PEAK_TIER, WHY = c.PEAK_WHY || {}, UP = c.PEAK_UP || {}, OWN = c.PEAK_UP_OWN || {}, UPI = c.PEAK_UP_INFO, POT = c.PEAK_POT, FIT = (c.PEAK_FIT && c.PEAK_FIT.teams) || {};
 const CH = {}; for (const x of RAW.characters) CH[x.id] = x;
 const MEM = {}; for (const x of RAW.memories || []) MEM[x.id] = x;
 const title = (s) => String(s || "").toLowerCase().replace(/(^|[\s(\-])([a-zà-ÿ])/g, (m, a, b) => a + b.toUpperCase());
@@ -67,7 +67,7 @@ for (const side of ["atk", "def"]) for (const reg of ["jp", "gl"]) {
     const t = M[side][i]; if (reg === "gl" && !t.global) return;
     // ein Global-Team steht auch in der JP-Liste: beide Ränge nennen (sonst fehlt z. B. "JP defense team #1")
     const kind = side === "atk" ? "attack" : "defense", jp = reg === "gl" && TEAMS[sig(side, t)];
-    TEAMS[sig(side, t)] = { side, t, rank: k + 1, jpRank: jp ? jp.rank : reg === "jp" ? k + 1 : 0, label: `${reg === "gl" ? "Global" : "JP"} ${kind} team #${k + 1}${jp ? ` and JP ${kind} team #${jp.rank}` : ""} of the meta (${subbed(t) ? "on court after the substitutions: " : ""}${t.names.join(", ")}${t.liName ? ", libero " + t.liName : ""}; ${side === "atk" ? `${(w * 100).toFixed(0)} % average win rate against all meta defenses, ${(all * 100).toFixed(0)} % against the top 5 defenses` : `holds ${(w * 100).toFixed(0)} % of all meta attacks`})` };
+    TEAMS[sig(side, t)] = { side, t, rank: k + 1, jpRank: jp ? jp.rank : reg === "jp" ? k + 1 : 0, win: { ...(jp && jp.win), [reg]: [w, all] }, label: `${reg === "gl" ? "Global" : "JP"} ${kind} team #${k + 1}${jp ? ` and JP ${kind} team #${jp.rank}` : ""} of the meta (${subbed(t) ? "on court after the substitutions: " : ""}${t.names.join(", ")}${t.liName ? ", libero " + t.liName : ""}; ${side === "atk" ? `${(w * 100).toFixed(0)} % average win rate against all meta defenses, ${(all * 100).toFixed(0)} % against the top 5 defenses` : `holds ${(w * 100).toFixed(0)} % of all meta attacks`})` };
   });
 }
 const tierOf = (v) => { const cut = TIER.cut; for (const k of ["S", "A", "B", "C", "D", "E"]) if (v >= cut[k]) return k; return "F"; };
@@ -137,32 +137,31 @@ for (const [id, list] of Object.entries(inTeams)) {
 // ---------- "Bald in Global": was ein kommender Charakter bringt ----------
 const soon = {}; // je Karte die Zugewinne in CC und Peak, für die kurze Liste im Prompt (soonText)
 const zahl = (x) => (x > 0 ? "+" : x < 0 ? "−" : "") + String(Math.abs(x)).replace(".", ",");
+const ganz = (x) => Math.round(100 * x) + " %", seiten = [["atk", "Angriff", "attack", "wins"], ["def", "Abwehr", "defense", "holds"]];
+const teamOf = {}; for (const side of ["atk", "def"]) for (const t of M[side]) teamOf[sig(side, t)] = teamOf[sig(side, t)] || t;
 for (const [id, teams] of Object.entries(UP)) {
-  const rows = Object.entries(teams).map(([key, u]) => ({ T: TEAMS[key], u })).filter((x) => x.T).sort((a, b) => b.u.dd - a.u.dd);
-  if (!rows.length) continue;
-  // Das Urteil kommt aus den Punkten pro Satz des besten Tauschs. Die höchste Siegquote aller Teams ist bei je 200 Matches (±4 %) meist nur Glück.
-  const best = rows[0], out = [...new Set(rows.map(({ u }) => nm(u.out)))], n = best.u.dd <= -0.5 ? 0 : best.u.dd >= 0.5 ? 1 : best.u.dd > 0.15 ? 2 : 3;
-  soon[id] = { peak: `${[`kein Platz in den besten Teams (passt nur statt ${out.join(" oder ")})`, "echtes Upgrade", "kleines Upgrade", "bringt fast nichts"][n]}, ${zahl(Math.round(best.u.dw * 1000) / 10)} % Siegquote` };
+  const rows = Object.entries(teams).map(([key, u]) => ({ T: TEAMS[key], u })).filter((x) => x.T).sort((a, b) => b.u.dd - a.u.dd), own = OWN[id] || {}, best = UPI.best;
+  // „hilft“ wie auf der Seite (helps in peak-up-v3.js): mehr, als der Zufall bei so vielen Matches ausmacht, und mindestens drei Punkte Siegquote oder ein halber Punkt pro Satz
+  const hilft = rows.filter(({ u }) => u.dd > 1.96 * u.se && u.dw > 1.96 * u.sw && (u.dw >= 0.03 || u.dd >= 0.5));
+  // Urteil wie das Schild auf der Seite: neues bestes Team (sein eigenes schlägt das beste ohne ihn, das zur selben Zeit geht, um mindestens vier Punkte), sonst
+  // echtes Upgrade (ein Tausch schlägt das beste Team von heute um mindestens vier Punkte), sonst kleines (er hilft nur einem schwächeren Team), sonst keins
+  const stark = hilft.find(({ T, u }) => u.w + u.dw - best[T.side].w >= 0.04), top = stark || hilft[0], wo = top && `${top.T.side === "atk" ? "Angriff" : "Abwehr"} ${ganz(top.u.w)} → ${ganz(top.u.w + top.u.dw)}`;
+  const ziel = seiten.filter(([k]) => own[k]), mehr = ziel.filter(([k]) => own[k].w - own[k].no >= 0.04);
+  // ab wann: nur die Seiten zählen, auf denen er vorn ist (ein schwächeres Team der anderen Seite kann später dran sein)
+  const ab = mehr.map(([k]) => own[k].need).sort((a, b) => H.SP_ORDER.indexOf(b) - H.SP_ORDER.indexOf(a))[0], spaeter = mehr.length && +ab !== +id;
+  const eigen = (l) => l.map(([k, de]) => `${de} ${ganz(own[k].w)}, bestes ohne ihn ${ganz(own[k].no)}`).join("; ");
+  soon[id] = { peak: mehr.length ? `neues bestes Team${spaeter ? ` (geht erst ab ${nm(ab)})` : ""}: ${eigen(mehr)}` : stark ? `echtes Upgrade: getauscht ${wo}` : top ? `kleines Upgrade: hilft nur einem schwächeren Team, getauscht ${wo}` : `kein Upgrade${ziel.length ? ` (eigenes Team ${eigen(ziel)})` : ""}` };
   add("peak-soon", +id, `Peak value for Global: ${nm(+id)}`, [
-    `${glDay(id)} "Soon in Global" of the Peak page for ${nm(+id)}: put on his position into the top 3 Global attack and defense teams, against the top 5 of the other side in Global, 200 matches each, same seeds; the best swap per team (opponents getting him too is not counted).`,
-    ...rows.map(({ T, u }) => `- ${T.label}: in place of ${nm(u.out)} ${pts(u.dd)} points per set, ${pct(u.dw)} win rate (team before: ${(u.w * 100).toFixed(0)} %).`),
-    [`Verdict: no upgrade for the best Global teams. The only place he could take there is the one of ${out.join(" or ")}, and every team gets clearly worse.`, `Verdict: a real upgrade for Global Peak (best: ${best.T.label.split(" (")[0]}).`,
-      "Verdict: a small upgrade for the best Global teams.", "Verdict: brings the best Global teams almost nothing."][n] + " Measuring error about ±4 % win rate per team.",
-  ].join("\n"), "peak soon coming to global upgrade pull worth");
-}
-
-// ---------- CC: Resonance-Ziel und beste Memory ----------
-if (RM) for (const [id, r] of Object.entries(RM.chars || {})) {
-  if (!CH[id]) continue;
-  const g = (r.g || []).map((x, i) => `R${i + 2} ${x >= 0 ? "+" : ""}${x} %`).join(", ");
-  const m = r.m || {};
-  const alt = (m.alt || []).map(([mid, d]) => `${memNm(mid)} (${d} %)`).join(", ");
-  add("cc-res-mem", +id, `CC resonance and memory: ${nm(+id)}`, [
-    `CC potential guide of the Fly High Hub (${RM.date}, simulator ${RM.ver}), resonance and memory for ${nm(+id)} in Club Contest.`,
-    `Resonance: aim for at least R${r.rec}${r.max ? " (of R" + r.max + ")" : ""}. Gain per tier against the tier before (in % of the team score at R1): ${g || "-"}; R1 → max together ${r.tot} %.${r.r6 ? " R6 (all skills max) gives nothing more." : ""}${r.neg ? " Careful: R" + r.neg + " costs score in the test." : ""}`,
-    m.b ? `Best memory: ${memNm(m.b)}.${alt ? " Others: " + alt + "." : ""}${m.gl && m.gl[0] && m.gl[0] !== m.b ? " Best one already on Global: " + memNm(m.gl[0]) + " (" + m.gl[1] + " %)." : ""}${m.none != null ? " Without memory: " + m.none + " %." : ""}${m.rt ? " For the player rating every " + m.rt[1] + " memory of his position gives the same (+" + m.rt[0] + " rating)." : ""}` : "",
-    `Test: he plays his role in the team "JP · Receive", coach Ukai, all cheers max, guide potentials +12; every SP/UR/SSR memory of his position, the best again with 120 matches; resonance tiers with the best memory, 120 matches per tier, same seeds. Differences under 1 % count as equal.`,
-  ].filter(Boolean).join("\n"), "cc club contest resonance memory guide");
+    `${glDay(id)} "Soon in Global" of the Peak page for ${nm(+id)}, measured ${UPI.date} with simulator ${UPI.ver}: every value from ${UPI.n} matches against the ${UPI.opp} best Global teams of the other side (about ±3 points of win rate; opponents getting him too is not counted).`,
+    ...ziel.map(([k, , en, does]) => { const t = teamOf[own[k].sig], miss = t && [...new Set([...Object.values(t.end), t.li].map(Number))].filter((x) => !H.isGlobal(x) && x !== +id).map(nm);
+      return `- Best calculated ${en} team with him: ${does} ${ganz(own[k].w)} (best one without him at that time: ${ganz(own[k].no)}; best Global ${en} team today: ${ganz(best[k].w)}).${t ? ` Players: ${t.names.join(", ")}${t.liName ? ", libero " + t.liName : ""}.` : ""}${miss && miss.length ? ` Also needs ${miss.join(", ")}, not on Global yet; possible from ${nm(own[k].need)}.` : ""}`; }),
+    ziel.length ? "" : "- No team built around him has been calculated yet.",
+    `Swapped into one of the ${UPI.top} best Global attack and defense teams of today, on his best spot:`,
+    ...rows.map(({ T, u }) => `- ${T.label}: in place of ${nm(u.out)}${u.sp ? " and always as Choose Spiker" : ""} ${pts(u.dd)} points per set, win rate ${ganz(u.w)} -> ${ganz(u.w + u.dw)}.`),
+    rows.length ? "" : "- No spot of his position in these teams.",
+    mehr.length ? `Verdict: a new best team: a team built around him beats every other Global ${mehr.map((x) => x[2]).join(" and ")} team possible at that time${spaeter ? `, but only once ${nm(ab)} is out` : ""}.${top ? "" : " Only swapped into today's teams he adds nothing."}`
+      : stark ? `Verdict: a real upgrade for today's best Global teams (best: ${top.T.label.split(" (")[0]}).` : top ? `Verdict: a small upgrade: he only helps a weaker Global team (best: ${top.T.label.split(" (")[0]}).` : "Verdict: no upgrade for Global Peak.",
+  ].filter(Boolean).join("\n"), "peak soon coming to global upgrade pull worth own team");
 }
 
 // ---------- Peak-Meta-Teams: ganze Aufstellung, Wechsel, Coach, Bank mit Begründung, N-Libero, Wert jedes Spielers ----------
@@ -231,7 +230,20 @@ const ccFile = path.join(dir, "cc", "index.html");
   const grab = (k) => { const tag = "HFH." + k + " = ", i = h.indexOf(tag); if (i < 0) return null; let j = i + tag.length, d = 0; const s = j; for (; j < h.length; j++) { const ch = h[j]; if (ch === "{" || ch === "[") d++; else if (ch === "}" || ch === "]") { d--; if (!d) { j++; break; } } } return JSON.parse(h.slice(s, j)); };
   const S = grab("SOON"), SW = grab("SOON_WHY") || {}, ORDER = grab("SP_ORDER") || [], LAST = +((h.match(/HFH\.GLOBAL_LAST = (\d+)/) || [])[1] || 0), VER = (h.match(/HFH\.VERSION = '([^']+)'/) || [])[1] || "";
   const gi = ORDER.indexOf(LAST);
-  Object.defineProperty(soon, "last", { value: nm(LAST), enumerable: false });
+  // Die vier Global-Bestteams aus „Beste Teams“: wer drin ist, was der beste Ersatz auf seinem Platz kostet (c, Name a), ihr Score. Steht ein Team nicht in der Zeitachse und ist es stärker als ihr heutiger
+  // Abschnitt, sind Zeitachse und Tausch-Werte noch mit dem Team davor gerechnet. Die Seite sagt das (newerHtml in „Bald in Global“), Bot und Web-Chat sagen es hier.
+  const warum = konst(h, "const BEST_WHY"), key = (l) => [...new Set([...l].filter(Boolean).map(Number))].sort((a, b) => a - b).join();
+  const GT = Object.fromEntries([["receive", "R"], ["power", "P"], ["quick", "Q"], ["block", "B"]].map(([o, k]) => {
+    const t = konst(h, `const BEST_B_G_${k}`), w = warum[`b_g_${k.toLowerCase()}`];
+    return [o, { ids: new Set([...Object.values(t.slots || {}), t.libero, ...(t.bench || [])].filter((x) => x && x.id).map((x) => +x.id).concat((t.subs || []).filter((x) => x && x.in).map((x) => +x.in))), sc: w.score, rows: w.rows }];
+  }));
+  const heute = (o) => ((S && S.tl && S.tl[o]) || []).find((g) => g.a <= gi && gi <= g.b);
+  const neuer = Object.keys(GT).filter((o) => heute(o) && GT[o].sc > heute(o).sc * 1.01 && !S.tl[o].some((g) => key([...g.s, ...g.e, g.li, ...(g.x || [])]) === key(GT[o].ids)));
+  const drin = (id) => Object.keys(GT).filter((o) => GT[o].ids.has(id)).map((o) => { const r = GT[o].rows.find((x) => x.n === nm(id)); return { o, c: r && r.c != null ? r.c : null, a: r && r.a }; });
+  // bis zu welcher Karte die Teams reichen: mindestens die letzte SP-Karte, die eins davon braucht
+  const last = ORDER[Math.max(gi, ...Object.values(GT).flatMap((t) => [...t.ids].map((id) => ORDER.indexOf(id))))];
+  Object.defineProperty(soon, "last", { value: nm(last), enumerable: false });
+  Object.defineProperty(soon, "neuer", { value: neuer.map((o) => ({ o, sc: GT[o].sc })), enumerable: false });
   const OPP = { receive: "Receive", power: "Power", quick: "Quick", block: "Block" };
   const HOW = { end: "on the court at the end (after the subs)", start: "as a starter", bench: "on the bench", li: "as libero" };
   // SOON.up der Seite rechnet kommende Karten mit den Japan-Werten. Zwei Karten sind in Global schwächer (HFH.GL_VALUES im Rechenkern): Shirabu
@@ -249,13 +261,16 @@ const ccFile = path.join(dir, "cc", "index.html");
     if (gl && Object.keys(all).some((o) => !gl[o] || gl[o][1] !== (all[o].d || 0))) throw new Error(`HFH.SOON.up hat neue Werte für ${nm(+id)} (${id}): Rechnet die Seite jetzt mit seinen Global-Werten (HFH.GL_VALUES), dann seinen Eintrag in GL_UP (tools/wissen/extra.cjs) löschen. Sonst mit den Global-Werten nachmessen und GL_UP anpassen.`);
     const per = !gl ? all : Object.fromEntries(Object.entries(all).map(([o, u]) => [o, { ...u, d: gl[o][0], ...(o === "receive" && +id === 5304 ? { out: null, how: "bench" } : {}) }]));
     const rows = Object.entries(per).map(([o, u]) => `- vs ${OPP[o] || o}: ${u.d ? (u.d > 0 ? "+" : "") + u.d + " % score" : "no gain"}${u.out ? ", " + (HOW[u.how] || u.how) + " in place of " + nm(u.out) : u.how === "bench" ? " (would only sit on the bench)" : ""} (team now ${u.base} M).`);
-    const best = Math.max(...Object.values(per).map((u) => u.d || 0)); soon[id] = { ...soon[id], cc: Object.fromEntries(Object.entries(per).map(([o, u]) => [o, u.d || 0])), neu: Object.fromEntries(Object.entries(neu).map(([o, x]) => [o, x[2]])), jpOnly: !!gl };
+    const best = Math.max(...Object.values(per).map((u) => u.d || 0)); soon[id] = { ...soon[id], cc: Object.fromEntries(Object.entries(per).map(([o, u]) => [o, u.d || 0])), neu: Object.fromEntries(Object.entries(neu).map(([o, x]) => [o, x[2]])), jpOnly: !!gl, drin: drin(+id) };
+    const inTeams = drin(+id), teuer = Math.max(0, ...inTeams.map((x) => -(x.c || 0)));
     add("cc-soon", +id, `CC value for Global: ${nm(+id)}`, [
       `${glDay(id)} "Soon in Global" of the CC simulator (${VER}) for ${nm(+id)}: what he adds to the four best Global Club Contest teams (best swap per team, score of the team search).`,
       gl ? `The numbers below use his Global values (measured on 23 December 2026, accuracy about ±1 %). In Japan he is stronger, with the Japan values the same swaps give ${Object.entries(gl).map(([o, v]) => `${v[1] > 0 ? "+" : ""}${v[1]} % vs ${OPP[o]}`).join(", ")}.` : "",
       ...rows, neuBest ? `New best team from his release on (the whole team searched again with all cards out by then, he is the last card it needs): ${Object.entries(neu).map(([o, x]) => `vs ${OPP[o]} ${x[1]} M instead of ${x[0]} M (+${x[2]} %)`).join(", ")}. The teams: "CC meta over time vs …".` : "",
-      neuBest >= 5 && best < neuBest ? `Verdict: a ${neuBest >= 15 ? "very big" : "real"} upgrade for Global CC with a new team that has him, up to +${neuBest} %. ${best > 0.5 ? "Only swapped into today's teams he adds less." : "Only swapped into today's teams he adds nothing, so never judge him by that."}` : best >= 5 ? "Verdict: a big upgrade for Global CC." : best >= 2 ? "Verdict: a real upgrade for some Global CC teams." : best > 0.5 ? "Verdict: a small upgrade for Global CC." : "Verdict: brings the best Global CC teams almost nothing.",
-      `The four teams were searched with the cards up to ${nm(LAST)}; cards that came to Global later are not in them.`,
+      inTeams.length ? `He plays in ${inTeams.length === 4 ? "all four" : `${inTeams.length} of the four`} best Global teams of today: ${inTeams.map((x) => `vs ${OPP[x.o]}${x.c == null ? "" : ` (with the best replacement on his spot, ${x.a}: ${x.c} %)`}`).join(", ")}.` : "",
+      inTeams.length ? (inTeams.every((x) => x.c == null) ? "Verdict: part of today's best Global CC teams, what a replacement costs is not measured." : teuer >= 8 ? `Verdict: a key card of today's best Global CC teams, hard to replace (up to -${teuer} %).` : teuer >= 3 ? `Verdict: part of today's best Global CC teams, a replacement costs up to ${teuer} %.` : `Verdict: he is in today's best Global CC teams, but easy to replace there (${teuer} % at most), so no must-pull for the Club Contest.`) : neuBest >= 5 && best < neuBest ? `Verdict: a ${neuBest >= 15 ? "very big" : "real"} upgrade for Global CC with a new team that has him, up to +${neuBest} %. ${best > 0.5 ? "Only swapped into today's teams he adds less." : "Only swapped into today's teams he adds nothing, so never judge him by that."}` : best >= 5 ? "Verdict: a big upgrade for Global CC." : best >= 2 ? "Verdict: a real upgrade for some Global CC teams." : best > 0.5 ? "Verdict: a small upgrade for Global CC." : "Verdict: brings the best Global CC teams almost nothing.",
+      neuer.length ? `Careful: ${neuer.length === 4 ? "all four" : neuer.map((o) => OPP[o]).join(", ")} best Global teams were replaced by stronger ones after these swaps were measured (now ${neuer.map((o) => `vs ${OPP[o]} ${GT[o].sc} M`).join(", ")}). The swap numbers and the "New best team" line still compare with the teams before them, so in the new teams a card may add less.`
+        : `The four teams were searched with the cards up to ${nm(last)}; cards that came to Global later are not in them.`,
     ].filter(Boolean).join("\n"), "cc club contest soon coming to global upgrade pull worth");
   }
   if (S && S.tl) for (const [o, segs] of Object.entries(S.tl)) {
@@ -270,11 +285,13 @@ const ccFile = path.join(dir, "cc", "index.html");
       return `- ${from}${g.b !== g.a ? "–" + to : ""}${mark}: ${g.sc} M; ${names}${g.li ? ", Li " + sh(g.li) : ""}.${why}`;
     });
     chunks.push({ kind: "cc-time", id: o, max: 5500, title: `CC meta over time vs ${OPP[o] || o}`, keys: `cc club contest meta over time timeline soon global future best team ${o} ${OPP[o] || o}`,
-      text: [`"Meta over time" of the CC simulator (${VER}): the best Club Contest team against opponent specialty ${OPP[o] || o} at each point of the SP release order (all non-SP cards plus the SP cards out by then). Global is in the last row whose date has passed. Score in millions, fully built.`, ...lines].join("\n") });
+      text: [`"Meta over time" of the CC simulator (${VER}): the best Club Contest team against opponent specialty ${OPP[o] || o} at each point of the SP release order (all non-SP cards plus the SP cards out by then). Global is in the last row whose date has passed. Score in millions, fully built.`,
+        ...(neuer.includes(o) ? [`Careful: today's best Global team vs ${OPP[o]} is newer than this timeline and stronger: ${GT[o].sc} M. Its line-up is in "Best CC team Global vs ${OPP[o]}".`] : []), ...lines].join("\n") });
   }
 }
 
-// ---------- Änderungsprotokolle der CC- und der Peak-Seite (HFH.CHANGELOG, neueste zuerst) ----------
+// ---------- Änderungsprotokoll des Simulators (HFH.CHANGELOG, neueste zuerst); Peak hat seit 23.12.2026 keine eigene Kopie mehr ----------
+// CC und Peak rechnen mit demselben Kern. Wer nach Peak fragt, bekommt deshalb eigene Einträge, aber nur mit den Punkten, die Peak nennen.
 // Erklären, wie jede Funktion der Seiten arbeitet. Ein Eintrag je Version; neuere Einträge gelten vor älteren.
 const readLog = (file) => {
   if (!file || !fs.existsSync(file)) return null;
@@ -291,29 +308,36 @@ const clean = (t) => String(t).replace(/<[^>]+>/g, "").replace(/\bE[m]re\w*/g, "
 // Spätere Fassungen haben diesen Wert berichtigt. Das Protokoll selbst bleibt, wie es war (Teil des Simulator-Kerns), der Bot soll ihn aber nicht mehr nennen.
 const FIXED = { "4.63.236": ["loses the +500 Basic Stats", "loses the +1000 Basic Stats (this entry first said +500, corrected in 4.63.246)"] };
 const fixed = (v, items) => { const f = FIXED[v]; if (!f) return items; if (!items.some((x) => x.includes(f[0]))) throw new Error(`Protokoll ${v}: Stelle zum Berichtigen fehlt`); return items.map((x) => x.replace(f[0], f[1])); };
-const seenLog = new Set(); // die Peak-Seite bringt das Protokoll der gemeinsamen Engine mit: doppelte nur einmal
-for (const [page, file] of [["CC simulator", path.join(dir, "cc", "data", fs.readdirSync(path.join(dir, "cc", "data")).find((f) => /^changelog\./.test(f)) || "changelog.js")], ["Peak simulator", path.join(dir, "peak", "index.html")]]) {
+const seenLog = new Set(); // gleiche Einträge nur einmal
+for (const [page, file] of [["CC simulator", path.join(dir, "cc", "data", fs.readdirSync(path.join(dir, "cc", "data")).find((f) => /^changelog\./.test(f)) || "changelog.js")]]) {
   const log = readLog(file);
   if (!log) throw new Error("kein Änderungsprotokoll: " + page);
   for (const e of log) {
-    const items = fixed(e.v, (e.en || e.de || []).map(clean).filter(Boolean));
+    // Der Bot soll nichts über private Server sagen (web-regeln.md), darum steht das Wort auch nicht im Wissen
+    const items = fixed(e.v, (e.en || e.de || []).map((x) => clean(x).replace(/private server/gi, "test server")).filter(Boolean));
     const sig = items.join(" | ");
     if (!items.length || seenLog.has(sig)) continue;
     seenLog.add(sig);
     chunks.push({ kind: "changelog", id: page + " " + e.v, max: 2500, title: `${page} update ${e.v} (${e.date})`,
-      keys: `${page.toLowerCase()} update changelog new feature how does it work ${e.v}`,
+      // "latest changes" meint immer die neueste Version, auch wenn das Wort in ihrem Text nicht vorkommt
+      keys: `${page.toLowerCase()} update changelog new feature how does it work ${e.v}${e === log[0] ? " latest changes letzte Änderungen" : ""}`,
       text: `Update log of the ${page} page of the Fly High Hub, version ${e.v} (${e.date}). Newer versions override older ones.\n` + items.map((x) => "- " + x).join("\n") });
+    const pk = items.filter((x) => /\bPeak\b/.test(x));
+    if (pk.length) chunks.push({ kind: "changelog", id: "Peak simulator " + e.v, max: 2500, title: `Peak simulator update ${e.v} (${e.date})`,
+      keys: `peak simulator update changelog new feature how does it work ${e.v}`,
+      text: `What version ${e.v} (${e.date}) changed for the Peak simulator of the Fly High Hub. CC and Peak share one engine, so the rule changes in the CC simulator updates apply to Peak too unless they say otherwise. Newer versions override older ones.\n` + pk.map((x) => "- " + x).join("\n") });
   }
 }
 
 // Kurze Liste für den Prompt: neue und kommende Karten mit Global-Tag, was sie den besten Global-Teams in CC und in Peak bringen
 const VIER = ["receive", "power", "quick", "block"], vier = (x) => VIER.map((o) => (x[o] == null ? "–" : zahl(x[o]))).join(" / ") + " %";
 const soonText = (rank) => [`## Neu und bald in Global: Was bringt die Karte?`,
-  `Reihenfolge nach Global-Datum. Rang = CC-Tierliste in Japan mit dem eigenen Bestteam der Karte, das ist ihre Bewertung. Getauscht = Score der vier heutigen Global-Bestteams mit der Karte auf dem besten Platz, gegen Receive / Power / Quick / Block. Neues Team = so viel stärker wird das beste Global-Team ab dem Tag, an dem sie dazukommt (– = kein neues Team gegen diesen Gegner). In CC ist unter etwa ±1 % kein Unterschied. Peak = Urteil aus dem besten Tausch in die besten Global-Teams, die Siegquote dazu ist auf etwa ±4 % genau.`,
+  `Reihenfolge nach Global-Datum. Rang = CC-Tierliste in Japan mit dem eigenen Bestteam der Karte, das ist ihre Bewertung. Getauscht = Score der vier heutigen Global-Bestteams mit der Karte auf dem besten Platz, gegen Receive / Power / Quick / Block. Neues Team = so viel stärker wird das beste Global-Team ab dem Tag, an dem sie dazukommt (– = kein neues Team gegen diesen Gegner). In CC ist unter etwa ±1 % kein Unterschied. Peak = Siegquote gegen die fünf besten Global-Teams der anderen Seite, auf etwa ±3 Punkte genau: im besten gerechneten Team mit der Karte und getauscht in eins der drei besten Teams von heute.`,
   `Steht bei einem Gegner ein neues Team, gilt dieser Wert, sonst der Tausch. Die heutigen Global-Teams wurden mit den Karten bis ${soon.last} gesucht, spätere Karten stehen deshalb noch in keinem davon.`,
+  ...(soon.neuer.length ? [`ACHTUNG: Die Global-Bestteams wurden danach durch stärkere ersetzt (jetzt ${soon.neuer.map((x) => `gegen ${x.o[0].toUpperCase() + x.o.slice(1)} ${String(x.sc).replace(".", ",")} Mio.`).join(", ")}). „Getauscht“ und „Neues Team“ vergleichen noch mit den Teams davor: Den neuen Teams bringt eine kommende Karte eher weniger. „Im Bestteam“ gilt dagegen für die neuen Teams.`] : []),
   ...Object.keys(soon).filter((id) => CH[id] && soon[id].cc).sort((a, b) => { const d = (id) => { const r = REL.get(+id) || {}; return r.gl || r.glEst || "9999"; }; return d(a) < d(b) ? -1 : d(a) > d(b) ? 1 : a - b; }).map((id) => {
     const r = REL.get(+id) || {}, { cc, neu, peak, jpOnly } = soon[id], day = r.gl ? `in Global ab ${r.gl}` : r.glEst ? `in Global etwa ab ${r.glEst}` : "Global-Datum offen";
-    return `- ${nm(+id)} (${CH[id].rarity} ${CH[id].pos}), ${day}: CC-Rang ${rank(+id) || "offen"}${jpOnly ? " mit den Japan-Werten, in Global ist er schwächer" : ""}, getauscht ${vier(cc)}${Object.keys(neu).length ? `, neues Team ${vier(neu)}` : ""}; Peak ${peak || "nicht gemessen"}`;
+    return `- ${nm(+id)} (${CH[id].rarity} ${CH[id].pos}), ${day}: CC-Rang ${rank(+id) || "offen"}${jpOnly ? " mit den Japan-Werten, in Global ist er schwächer" : ""}, getauscht ${vier(cc)}${Object.keys(neu).length ? `, neues Team ${vier(neu)}` : ""}${soon[id].drin.length ? `, im Bestteam gegen ${soon[id].drin.map((x) => x.o[0].toUpperCase() + x.o.slice(1) + (x.c == null ? "" : ` (mit dem besten Ersatz ${zahl(x.c)} %)`)).join(", ")}` : ""}; Peak ${peak || "nicht gemessen"}`;
   })].join("\n");
-return { chunks, nm, coachNm, pasOf, soonText, sources: { tier: TIER.date, pot: POT && POT.date, rm: RM && RM.date, meta: M.date } };
+return { chunks, nm, coachNm, pasOf, soonText, peakTeams: TEAMS, tierData: TIER, sources: { tier: TIER.date, pot: POT && POT.date, meta: M.date } };
 };

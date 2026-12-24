@@ -7,11 +7,11 @@
 // Der Bot meldet alle paar Minuten, auch wenn sich nichts ändert. Bleibt er länger als LIVE_TTL stumm, zeigt der Hub
 // niemanden mehr als live an, statt einen beendeten Stream stehen zu lassen. Die Videos bleiben.
 import { isBot } from "../../../chat-api/bot.js";
+import { tables } from "../../../chat-api/once.js";
+import { readJson, badBody } from "../../../chat-api/body.js";
 
 const LIVE_TTL = 15 * 60e3, MAX_VIDEOS = 40, MAX_LIVE = 20, MAX_BODY = 60_000;
-const SCHEMA = `CREATE TABLE IF NOT EXISTS client_youtube (id INTEGER PRIMARY KEY CHECK (id = 1), data TEXT NOT NULL, t INTEGER NOT NULL)`;
-let schemaOk = null;
-const ensure = db => schemaOk || (schemaOk = db.prepare(SCHEMA).run().catch(e => { schemaOk = null; throw e; }));
+const ensure = tables([`CREATE TABLE IF NOT EXISTS client_youtube (id INTEGER PRIMARY KEY CHECK (id = 1), data TEXT NOT NULL, t INTEGER NOT NULL)`]);
 const json = (d, s = 200, cache = "no-store") => new Response(JSON.stringify(d), { status: s, headers: { "content-type": "application/json; charset=utf-8", "cache-control": cache } });
 const err = (m, s = 400) => json({ error: m }, s);
 const str = (v, n) => typeof v === "string" ? v.replace(/[\u0000-\u001f\u007f]/g, " ").trim().slice(0, n) : "";
@@ -42,13 +42,12 @@ export async function onRequest({ request: req, env }) {
     }
     if (req.method !== "PUT") return err("method", 405);
     if (!(await isBot(req, env))) return err("bot_only", 401);
-    const text = await req.text(); if (text.length > MAX_BODY) return err("too_big", 413);
-    let b; try { b = JSON.parse(text); } catch (e) { return err("bad_json"); }
-    if (!b || !Array.isArray(b.videos) || !Array.isArray(b.live)) return err("bad_body");
+    let b; try { b = await readJson(req, MAX_BODY, 3 * MAX_BODY); } catch (e) { return badBody(e); }
+    if (!Array.isArray(b.videos) || !Array.isArray(b.live)) return err("bad_body");
     const d = { videos: clean(b.videos, MAX_VIDEOS, now), live: clean(b.live, MAX_LIVE, now) };
     await ensure(db);
     await db.prepare(`INSERT INTO client_youtube (id, data, t) VALUES (1, ?, ?) ON CONFLICT(id) DO UPDATE SET data = excluded.data, t = excluded.t`)
       .bind(JSON.stringify(d), now).run();
     return json({ ok: true, videos: d.videos.length, live: d.live.length });
-  } catch (e) { console.error("youtube", e); return err("server", 500); }
+  } catch (e) { console.log("youtube:", String(e && e.message || e).slice(0, 200)); return err("server", 500); }
 }

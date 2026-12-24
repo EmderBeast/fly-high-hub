@@ -84,7 +84,8 @@ K[5005] = k => {
   const ir = k.sk('S2'); if (ir) ir.before = a => { a.bonus.push({ref: 'Receive', pct: P('S2', 2) * grit()}); if (grit() >= P('S2', 3)) a.forceCrit = true; };
   k.on('preAction', a => {
     if (a.actor !== p) return;
-    if ((isSpike(a) || a.type === 'receive') && nextCrit) { a.forceCrit = true; if (isSpike(a)) nextCrit = false; }
+    // 4.63.323: in Global the sure critical receive only comes when he receives an attack (buff 50053311, action 7), not a serve
+    if ((isSpike(a) || (a.type === 'receive' && !(a.serveReceive && sim.cc.glYamS3 && !sim.debJp))) && nextCrit) { a.forceCrit = true; if (isSpike(a)) nextCrit = false; }
     if (isSpike(a)) {
       const g = grit();
       if (g >= P('S3', 3)) sim.oppDebuff('all', 'yaS3', P('S3', 5));

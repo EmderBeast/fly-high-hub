@@ -15,7 +15,7 @@ const JOBS = Math.max(1, +(process.env.JOBS || Math.min(4, os.cpus().length)));
 // Prüfungen, die nicht …-test heißen, mit ihren Angaben
 // Der Test-Hook (--schnell) prüft nur die Dateien: ein Commit mit dem Namen in der Nachricht darf nicht seine eigene Korrektur blockieren
 const EXTRA = [['tools/smoke/name-check.cjs', '.', ...(FAST ? ['--files'] : [])], ['tools/sim/sync.cjs', '--check']];
-const LONG = ['peak/oppcd', 'com/e2e', 'hub/teamfit-page', 'peak/cal2212', 'cc/konten', 'cc/punktmacher'];   // dauern am längsten, fangen darum zuerst an
+const LONG = ['cc/uebergabe', 'me/vergleich', 'peak/oppcd', 'com/e2e', 'hub/teamfit-page', 'peak/cal2212', 'cc/konten', 'cc/punktmacher'];   // dauern am längsten, fangen darum zuerst an
 const PAGES = ['tools/smoke/smoke.cjs', '.'];                       // der Seitentest öffnet selbst vier Fenster, darum läuft er zum Schluss allein
 const LIMIT = { 'tools/smoke/smoke.cjs': 900 };                     // Sekunden, sonst 240
 // Mit --schnell nur bei Änderungen in diesen Ordnern: beide spielen Tausende Peak-Matches und brauchen 15 bis 45 Sekunden
@@ -66,7 +66,7 @@ const run = ([f, ...args]) => new Promise(done => {
     console.log(`${r.ok ? 'ok  ' : 'FAIL'} ${r.f.padEnd(38)} ${r.sec.toFixed(1)} s`);
     if (r.ok) return;
     red.push(r.f);
-    const lines = r.out.split('\n'), bad = lines.filter(l => /FAIL|BAD|Error|error/.test(l)).slice(0, 12), tail = lines.filter(l => l.trim()).slice(-12);
+    const lines = r.out.split('\n'), bad = lines.filter(l => /FAIL|BAD|FEHLER|Error|error/.test(l)).slice(0, 12), tail = lines.filter(l => l.trim()).slice(-12);
     console.log([...new Set([...bad, ...tail])].map(l => '       ' + l.slice(0, 300)).join('\n'));
   };
   const rank = ([f]) => { const i = LONG.findIndex(w => f.includes(w)); return i < 0 ? LONG.length : i; };

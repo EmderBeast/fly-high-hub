@@ -12,9 +12,15 @@ Wiki, CC-Simulator und Peak Challenge für Haikyu!! Fly High auf einer Seite, vo
 - Läuft als statische Seite auf Cloudflare Pages (kein Build-Schritt, Ausgabeordner `/`).
 - Jeder Push auf `main` ist nach etwa einer Minute live.
 
-Hinweis: `wiki/_pack/img0.js` ist hier leer, die Wiki-Bilder liegen als echte Dateien in `wiki/img/`.
+Hinweis: `wiki/_pack/img0.js` ist hier leer und wird nicht mehr geladen, die Wiki-Bilder liegen als echte Dateien in `wiki/img/`.
 
 Nach jedem neuen CC-Stand einmal `python3 tools/cc-schlank.py` laufen lassen: holt die eingebetteten Bilder aus `cc/index.html` nach `cc/img/x/` und drei große Teile nach `cc/data/`, die erst bei Bedarf laden: den Potential-Guide-Text (beim Öffnen des Guides), die Liste „Was ist neu“ (beim Öffnen der Seite oder wenn das Neuigkeiten-Fenster etwas zeigt) und die 3D-Ansicht des Matches (beim Einschalten von 3D). Das Skript sagt, was es gefunden hat; steht dort „Code-Stellen nicht gefunden“, bleibt der Teil eingebettet und das Skript muss an den neuen Stand angepasst werden. Achtung: Kleine Korrekturen, die direkt in `cc/index.html` gemacht wurden (z. B. Handy-Layout, Übersetzungen), gehen bei einem neuen Stand vom PC verloren, wenn sie dort nicht auch eingebaut sind. Spart gut die Hälfte der Ladezeit, ändert keine Werte. Für Peak entsprechend `tools/peak-schlank.py`.
+
+## Was CC und Peak beide brauchen, liegt nur einmal da (24.12.2026)
+Gleiche Adresse = der Browser lädt eine Datei einmal, auch wenn jemand von CC zu Peak wechselt.
+- **3D-Modelle, Halle und Bewegungen** des spielbaren Matches: `3d/models/`, `3d/hall/`, `3d/anim/` (vorher je 45 MB in `cc/` und `peak/`). Der 3D-Zeichner aus dem Simulator-Repo sucht sie neben der Seite; `tools/cc-schlank.py` und `tools/peak-schlank.py` stellen die drei Adressen um (gemeinsamer Teil: `tools/gemeinsam.py`). Wird ein Modell ersetzt: Nummer in `HFH.M3D_GLB.rev` hochzählen (`?r=…`), sonst zeigen Browser 7 Tage und die installierte Web-App bis zum nächsten `VERSION`-Wechsel in `sw.js` das alte.
+- **Alte Adressen** stehen in `_redirects` (Aufbau und Grenzen im Kopf der Datei). Eine Weiterleitung gewinnt bei Cloudflare immer gegen eine Datei unter derselben Adresse. Für die Dateien in `cc/data/` (Prüfsumme im Namen) gibt es keine: `_headers` gälte auch für die Weiterleitung, der Browser würde sie sich ein Jahr lang merken.
+- Prüfung bei jedem PR: `node tools/hub/gemeinsam-test.cjs` (nichts doppelt, jede Adresse und jedes Ziel gibt es, Modelle kommen beim zweiten Mal aus dem Cache).
 
 ## Ein Simulator für alle Stellen (22.12.2026)
 Der Rechenkern (Motor, Kits, Memories, Bonds, Cheers, Spieldaten) hat eine Quelle: das Simulator-Repo. Der Hub trägt einen unveränderten Abzug in `sim/core/`, und `node tools/sim/sync.cjs --from <Simulator-Repo>` trägt ihn in `cc/index.html` und `peak/index.html` ein. **Den Motor nie von Hand in den Seiten ändern:** `node tools/sim/sync.cjs --check` (läuft bei jedem PR) wird sonst rot. `node tools/sim/stand-test.cjs` prüft, dass CC und Peak noch dieselben Ergebnisse liefern wie festgehalten. Weg einer Korrektur, Peak-Regeln und was noch angehalten ist: `tools/sim/LIESMICH.md`.
@@ -25,6 +31,22 @@ Wiki und Match Guess umgestellt (22.12.2026, Emder: „Beide umstellen“): `wik
 
 ## Nur-Hub-Stellen aus der Prüfung von außen (22.12.2026)
 In `cc/index.html` nach einem neuen CC-Stand erhalten: kein Zähler am Knopf „Best teams“ (`pf()`), Team Coach ohne sechs Starter ohne „Weiter“ (`noTeam` in `aiHtml`). In `peak/index.html`: Reiter „Beispielteam“ beim ersten Besuch (`isExample`).
+
+## Cheers ziehen, Potential-Rechner, Sammlungs-Bonds, Teamsuche (23.12.2026)
+Alles nur im Hub (`cc/index.html`, dazu `cc/scantake.js` und `cc/i18n/pt.js`), nicht aus dem Simulator-Repo. Tests in `tools/cc/`, Playwright wie die anderen dort.
+- **Fenster „Team Cheer“:** ziehen mit Maus und Finger (`cwDown` … `cwUp`), Antippen wie vorher. `cheer-dnd-test.cjs`
+- **Potential-Rechner:** Reihenfolge nach dem Spiel aus 30 Matches (`rcPlay`, `rcFacts`), Schnellwahl zum Weglassen (`rcLessHtml`), „Nur Inventar | Mit ausgerüsteten Teilen“ mit den Trägern je Reiter (`rcGearHtml`, `rcEquip`), „Alle Potentials ablegen“ mit Rückgängig (`invUnequipTeam`). `potrechner-test.cjs`
+- **Sammlungs-Bonds:** Welche Karten zählen, sagt nur `collWho()` (Team, Inventar, Haken im Team Coach; dort Abgewähltes steht in `own.off`, gesetzt über `aiMark`). `sammlungsbonds-test.cjs`
+- **Matches im Hintergrund** (Fähigkeiten, Coach-Vergleich, Team Coach) teilen sich dieselben Worker. Neue Rechnungen nur über `spRun` starten, nie `onmessage` eines Workers selbst setzen, sonst mischen sich die Ergebnisse. `matchpool-test.cjs`
+- **Team Coach, mehrere Wechsel zusammen** (Phase L in `aiStart`): ab „Mittel“ werden drei Aufstellungen weiterverfolgt, bei „Niedrig“ eine.
+- **„?“ bei den fertigen Teams:** Zahlen darin erscheinen nur, solange sie zum Stand des Teams gehören, und verschwinden sonst still. Nach jedem neuen Team `node tools/cc/warum-daten.cjs --pruefen`; ohne `--pruefen` rechnet es Coach-Vergleich und Substats neu (`--nur b_g_r,b_g_q` nur diese Reiter, `--ohne-coach` nur die Substats). `warum-test.cjs` schlägt an, wenn eins davon fehlt.
+
+## Wiki: was wann lädt (23.12.2026)
+Die Startseite ist für die meisten Besucher die erste Seite, darum holt sie nur, was sie zeigt. Alles andere kommt mit seiner Seite nach (dort steht so lange „Lädt …“, nach einem Fehler ein Knopf).
+- Lader `HFHLade` oben in `wiki/index.html`: Liste `PLAN` (Unterseite → ihre Dateien). **Eine neue Datei, die nur einzelne Seiten brauchen, dort eintragen, nicht als `<script>`.** Der Motor `wiki/lib/engine.js` lädt erst für die Team-Wertung (`motor()` in `wiki/lib/builder.js`), der Video-Abspieler beim ersten Start eines Videos.
+- `node tools/wiki/leicht.cjs` baut Auszüge: `wiki/lib/werte.js` (kleine Rechnungen aus dem Motor), `wiki/lib/hfh-kern.js` (was die Startseite aus `hfh-data.js` und `events.js` zeigt) und `wiki/lib/tr-kern-*.js` (dieselben Texte aus `tr-game.js` und `events.js`, je Sprache eine Datei). Nach neuen Spieldaten oder einem neuen Motor neu bauen, läuft auch in `discord.yml` mit. Zeigt die Startseite einmal mehr Spieldaten, das Feld dort in `KERN` eintragen; bis dahin lädt sie von selbst die vollen Daten.
+- Neue Bilder auf der Startseite brauchen nichts Besonderes: `bilderSpaeter()` in `wiki/lib/wiki.js` lädt, was weit unter dem Fenster liegt, erst beim Blättern. Das große Bild oben bekommt `fetchpriority="high"`.
+- `node tools/hub/leicht-wiki-test.cjs` (läuft bei allen Prüfungen mit) wird rot, wenn die Startseite wieder schwer wird, und prüft Lade-Zustände, Ausfälle, ohne Netz und die Auszüge.
 
 ## Chat "Frag den Bot"
 
@@ -64,13 +86,19 @@ Bei jedem Push auf `main` und bei jedem PR öffnet die GitHub Action „Hub smok
 
 ## Installierbare Web-App (PWA, 13.12.2026)
 - `manifest.webmanifest` (Name, Farben, Symbole in `img/app/`, Kurzbefehle CC/Peak/Team-Builder/Scan), eingebunden in `index.html`.
-- `sw.js` (Service Worker, Bereich `/`): Seiten/JS/CSS/Daten immer zuerst aus dem Netz, Cache nur als Ersatz ohne Internet; Bilder/Modelle erst aus dem Cache (max. 1500). Vorab nur die kleine Hülle, Wiki/CC/Peak erst nach dem ersten Besuch. **Nie** über den Service Worker: `/api/*` (Discord-Login, Konto-Sync, Chat), `/chat-api/*`, `/tools/*`, `/wiki/vid/*`, Range-Anfragen, fremde Seiten. Neue Fassung: `VERSION` in `sw.js` hochzählen (räumt alte Caches). Abschalten zum Testen: `?nosw` an die Adresse.
+- `sw.js` (Service Worker, Bereich `/`): Seiten/JS/CSS/Daten immer zuerst aus dem Netz, Cache nur als Ersatz ohne Internet; Bilder und 3D-Modelle (`/3d/models/`) erst aus dem Cache (max. 1500). Vorab nur die kleine Hülle, Wiki/CC/Peak erst nach dem ersten Besuch. **Nie** über den Service Worker: `/api/*` (Discord-Login, Konto-Sync, Chat), `/chat-api/*`, `/tools/*`, `/wiki/vid/*`, Range-Anfragen, fremde Seiten. Neue Fassung: `VERSION` in `sw.js` hochzählen (räumt alte Caches). Abschalten zum Testen: `?nosw` an die Adresse.
 - `hub/pwa.js`: meldet `sw.js` an; Knopf „📲 App installieren“ oben (PC, nur wenn der Browser die Installation anbietet), am Handy eine Leiste über der unteren Navigation („Später“ = 14 Tage Ruhe, Merker `pwa:later`), am iPhone eine Anleitung (Teilen → Zum Home-Bildschirm, „Nicht mehr zeigen“ = `pwa:hide`). Die Merker beginnen nicht mit `hfh`, laufen also nicht übers Konto mit.
 - Ein Bild unter gleichem Namen ersetzt: kommt bei Installierten erst nach `VERSION`-Wechsel an, deshalb wie bisher neuen Dateinamen nehmen.
 
 ## Liste für „Heute“ in der Android-App (23.12.2026)
 - `app/today.json` (Banner mit Ende und Kopie-Ziel, endende Events, aktuelle Geschenkcodes, nur Global) baut `node tools/app/today.cjs` aus `wiki/lib/release.js`, `events.js` und `codes.js` (Kartennamen aus `hfh-data.js` und `tr-game.js`). Nach einer Änderung dort baut die Action `discord.yml` sie von selbst neu, von Hand ist nichts zu tun.
 - Die App (ab 2.7.0) holt sie höchstens alle 8 Stunden und prüft jeden Eintrag. Neue Banner und Codes kommen so ohne App-Update an. Ändert sich das Format, `v` erhöhen: ältere Apps lassen die Datei dann liegen und nehmen ihren eingebauten Stand. Test: `tools/app/today-test.cjs`.
+
+## Ein Rechenkern für Diamanten und Pulls (23.12.2026)
+- `wiki/lib/diacore.js` rechnet Einnahmen, Pity, Chancen und den Pull-Plan. `hfh_client_money.py` im HFH Client ist dieselbe Datei in Python. Beide rechnen dieselben 157 Beispiele nach (`tools/dia/fixture.json`, hier `node tools/dia/test.cjs`, dort `server/test_client_money.py`, exakt gleich). Regel geändert: `node tools/dia/test.cjs --write`, Datei in den Client kopieren, dort nachziehen.
+- Daten: `wiki/lib/membanner.js` (Memory-Banner Global und Karte → Memory, `tools/dia/membanner.py`) und `wiki/lib/evpred.js` (Prognosen mit Gratis-Diamanten oder Tickets, `node tools/dia/evpred.cjs`). Beide laufen am Ende von `tools/hfh_events.py` mit; `evpred.js` baut dazu `discord.yml` nach jedem Push neu.
+- Events für die Rechner immer als `HFH_EVENTS.gl` + `HFH_EVPRED.gl` nehmen (im Wiki macht das `HFHW.evList`): das ist die Liste der Events-Seite. Selbst gerechnet ohne `events-old.js` fehlen Prognosen (54 statt 67), der Takt eines Events braucht drei vergangene Termine.
+- `wiki/lib/evlist.js` baut die Event-Liste samt Prognosen in Tabellenzeit (auch in Node), `wiki.js` rechnet nur noch in die Zeitzone des Besuchers um. Test: `tools/dia/evpred-test.cjs`.
 
 ## „For you“, Banner-Wert, JP-Vorschau, Meta-Bericht, Bestenlisten, Team-Kurzlinks (15.12.2026)
 Emder: „Was wären gute Ideen, damit Leute nicht HFH Builder oder valkren, sondern meine Seite benutzen?“ → alles gebaut.
@@ -82,6 +110,12 @@ Emder: „Was wären gute Ideen, damit Leute nicht HFH Builder oder valkren, son
 - Bestenlisten: `functions/api/client/board.js` (`GET /api/client/board?kind=cc|peak|mg&region=gl`, `PUT` mit Client-Token; nur Spieler-IDs mit Client-Profil; cc behält den besten Wert). Der HFH Client muss die Werte schicken.
 - Ein-Klick-Import nutzt den Konto-Dienst des HFH Clients (`GET /api/client/konten`, `GET /api/client/konto?id=N`, `hfh:konto:active`), keine eigene Speicherung.
 - Teilen-Seiten `me/<seite>/index.html` + Bilder `img/share/me-*.jpg`.
+
+## Zwei Karten vergleichen (23.12.2026)
+- Seite `#me/compare` (kurz `#compare`, `#vergleich`, `#vs`), Knopf „⚖️ Vergleichen“ auf jeder Spielerseite im Wiki. Adressen: `#vs/5501-5902` (beide Karten), `#vs/5501-5902-jp` (JP-Ansicht), `#vs/5501` (eine Karte, die zweite schlägt die Seite vor), zum Teilen `/me/compare/?a=5501&b=5902` (`&r=jp`).
+- Was behauptet wird, steht in `me/vergleich-kern.js` (`HFHCompare.verdict(a, b, daten)`, läuft auch in node), die Regeln dazu im Kopf der Datei: Club Contest = eigenes Bestteam je Karte, Peak = bestes gemessenes Team, in dem die Karte wirklich spielt. Unter 1 % bzw. 1 Punkt heißt es „gleich gut“, verschiedene Rollen werden nicht gegeneinander gewertet, nicht Gemessenes wird gesagt statt geraten. Anzeige: `me/vergleich.js`.
+- Daten: `me/data.js`, `reso/data.js` (Stärke je Resonanz-Stufe) und `me/karten.js` (volle Namen, Specialties, Grundwerte, Bonds; baut `tools/me/build.cjs` mit). Kurznamen und Skill-Texte teilt sich die Seite mit der Resonanz-Seite (`reso/lib.js`).
+- Test: `node tools/me/vergleich-test.cjs` (`--kern` = nur der Rechenkern). Die 16 echten Paare rechnen auf einem festen Stand (`tools/me/vergleich-stand.json`), neue Messungen machen ihn also nicht rot.
 
 ## Anpinnen 📌 (15.12.2026)
 - Emder: „auf der Seite auch Sachen anpinnen können“. Ein Speicher für alles: localStorage `hfh:pins` (Liste `{id, h, k, t, img, d}`), läuft übers Hub-Konto mit (`KIND` in `hub/account.js` führt die Listen mehrerer Geräte zusammen). Die alten ★-Seiten aus `hfh:ui.pins` werden beim ersten Start übernommen.

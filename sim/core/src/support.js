@@ -56,7 +56,8 @@ HFH.applyMemory = function (p, sim) {
     if (/\bwhen|\bif\b|while|for every|each time|after|during|chance|until|lasting|stack|opponent|your side|your players|teammate/i.test(c)) continue;
     const mm = c.match(/increases? (?:the )?equipper'?s? ([A-Za-z\/ &]+?)(?: stat| stats)?(?: on sets)? by \{(\d+)\}%/i);
     if (!mm) continue;
-    for (const w of mm[1].split(/ and |\/|, | & /)) { const st = HFH.statWord(w); if (st) sim.addBuff(p, 'mem:' + st, st, P(+mm[2])); }
+    // 4.63.323: Global gives Reflex where the text of memory 240003 says Defense Technique (rule glNoyaMem)
+    for (const w of mm[1].split(/ and |\/|, | & /)) { let st = HFH.statWord(w); if (st === 'DefTech' && m.id === 240003 && sim.cc.glNoyaMem && !sim.debJp) st = 'Reflex'; if (st) sim.addBuff(p, 'mem:' + st, st, P(+mm[2])); }
   }
 };
 
@@ -200,7 +201,8 @@ HFH.applyBonds = function (sim) {
     sim.activeBonds.push({id: b.id, name: b.name, kind: fn ? 'full' : 'text', late: !!late});
     if (!fn) return;
     const ends = sim.cc.bondsEndOnExit !== false && !sim.cc.benchBonds;
-    const live = () => !ends || meets(b, id => sim.players.some(q => q.id === id && q.onCourt));
+    const mem = b.chars.map(id => sim.players.filter(q => q.id === id)), onc = l => { for (const q of l) if (q.onCourt) return true; return false; };
+    const live = b.id === 1183 ? () => !ends || meets(b, id => sim.players.some(q => q.id === id && q.onCourt)) : () => { if (!ends) return true; for (const l of mem) if (!onc(l)) return false; return true; };
     const statics = [], before = new Map(sim.players.map(q => [q, q.skills.length]));
     let inAct = true;
     const w = new Proxy(sim, {get(t, k) {
@@ -352,10 +354,18 @@ HFH.collAutoFrom = memberOf => {
   return o;
 };
 HFH.collBonus = (L, base) => { const t = HFH.DATA.collLevels; return L && t ? t.flat[L] + base * t.pct[L] / 100 : 0; };
+// Which of them can be active (rule collOut, 4.63.323): a bond works once the account holds all its members. So in a Global match a bond
+// with a member Global does not have yet stays off, and the bonds only Japan's gallery has (b.jp) count with Japan's newest cards only. A
+// level computed from the cards you own counts everywhere. false: every bond of the common list, as up to 4.63.322
+HFH.collOut = (b, sim) => {
+  if (sim.cc && sim.cc.collOut === false) return !b.jp;
+  if (sim.debJp || (sim.team && sim.team.collAuto && +sim.team.collAuto[b.id] > 0)) return true;
+  return !b.jp && (!!(sim.D && sim.D.glf) || Object.keys(b.chars).every(id => HFH.isGlobal(+id)));
+};
 HFH.applyCollection = function (p, sim) {
   const t = HFH.DATA.collLevels; if (!t) return;
   for (const {b, stat} of HFH.collOf(p.id)) {
-    const L = HFH.collLevel(sim.team, b.id); if (!L) continue;
+    const L = HFH.collOut(b, sim) ? HFH.collLevel(sim.team, b.id) : 0; if (!L) continue;
     sim.addBuff(p, 'coll:' + b.id, stat, t.flat[L], {mode: 'flat'});
     sim.addBuff(p, 'collp:' + b.id, stat, t.pct[L], {mode: 'base'});
   }
@@ -637,7 +647,7 @@ HFH.staticStats = function (cfg, ctx) {
   ctx = ctx || {};
   const lv = cfg.lv || 80, R = HFH.resFromSkills(ch, cfg.skill);
   const p = {cfg, id: ch.id, role: ch.pos, rarity: ch.rarity, R, level: lv, base: HFH.baseStats(ch.id, lv, true, HFH.cfgStar(cfg)), secBase: HFH.baseSec(ch.id), buffs: [], skills: [], st: {}, stamina: 100};
-  const fake = {team: {collLv: ctx.collLv, collLvs: ctx.collLvs, collAuto: ctx.collAuto, collScan: ctx.collScan}, players: [p], auras: [], cc: {training: ctx.training !== false, gallery: ctx.gallery}, on() {}, aura() {}, addMorale() {}, heal() {}, isAwakened: () => false, frontRow: () => [], court: () => [], addPB() {}};
+  const fake = {team: {collLv: ctx.collLv, collLvs: ctx.collLvs, collAuto: ctx.collAuto, collScan: ctx.collScan}, players: [p], auras: [], cc: {training: ctx.training !== false, gallery: ctx.gallery, collOut: ctx.collOut}, debJp: ctx.jp != null ? !!ctx.jp : !HFH.isGlobal(ch.id), on() {}, aura() {}, addMorale() {}, heal() {}, isAwakened: () => false, frontRow: () => [], court: () => [], addPB() {}};
   fake.addBuff = HFH.Sim.prototype.addBuff; fake.modsFor = HFH.Sim.prototype.modsFor;
   // memory base stats on its level; the exclusive effect is not part of Stats Info
   const mc = cfg.memory, m = mc && mc.id ? D.memById[mc.id] : null;

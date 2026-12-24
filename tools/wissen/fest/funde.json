@@ -6,10 +6,11 @@
       "title": "How many Basic Stats does Scoring Ace of Lev (Term-End) give: 500 or 1000?",
       "answer": "+1000 on each of the 7 Basic Stats. The skill text says +500, but the game gives 1000. The +15 % of his Resonance II and the bonus of his third skill come on top.",
       "sure": "proven",
-      "proof": "Global game table, and 169 of 169 grants in 53 recorded matches.",
+      "proof": "Global game table, and 125 of 125 recorded matches (6,300 value changes, each exactly 1000).",
       "more": [
         "It is one buff and does not stack.",
-        "It moves with the Scoring Ace: the old ace loses it and the new one gets it."
+        "It moves with the Scoring Ace: the old ace loses it and the new one gets it.",
+        "When Lev is subbed out, the +1000 ends at once, but the +15 % of his Resonance II stays on the last ace (3 of 3 recorded cases)."
       ],
       "keys": "haiba term end te scoring ace basic stats text wrong 500 1000 buff bonus werte basiswerte stimmt das give gives much how really says gibt wirklich wie viel bringt wieviel",
       "ask": [
@@ -25,9 +26,9 @@
       "id": "lev-te-r4",
       "date": "2026-12-23",
       "title": "What does Resonance IV of Lev (Term-End) really give: the +300 % power and +50 % Strength and Spirit?",
-      "answer": "+20 % power per PERFECT touch of your team, for all 6 on court, counted anew each rally. +300 % needs 15 PERFECTs and was never reached. In real matches an attack had about +44 % while a bonus was up, at most +160 %. Strength and Spirit get +5 % per point you win, up to +50 % at 10 points, without Kenma.",
+      "answer": "+20 % power per PERFECT touch of your team, for all 6 on court, counted anew each rally. +300 % needs 15 PERFECTs and was never reached. In real matches an attack had about +45 % while a bonus was up, at most +160 %. Strength and Spirit get +5 % per point you win, up to +50 % at 10 points, without Kenma.",
       "sure": "proven",
-      "proof": "111 recorded matches with Lev Resonance IV, 465 rallies; Strength and Spirit fit in 236 of 236 cases.",
+      "proof": "60 recorded Peak matches with Lev Resonance IV on the court, 279 rallies; Strength and Spirit fit in 207 of 207 cases.",
       "more": [
         "Counting attacks without a bonus too, the average is about +27 %.",
         "The power bonus depends on the PERFECT touches of the rally, not on the score."
@@ -40,7 +41,7 @@
         "Lev resonance 4 perfect bonus",
         "Wie viel bringt Lev R4 wirklich?"
       ],
-      "must": "20 ?%|160 ?%|\\+?44 ?%"
+      "must": "20 ?%|160 ?%|\\+?4[45] ?%"
     },
     {
       "id": "awakening-opponent-ball",
@@ -77,6 +78,15 @@
         "A libero swap is not a substitution: it does not use one of the 4 subs."
       ],
       "keys": "swap switch replaces replaced substitute substitution sub middle blocker blockers mb back row slot spot position weaker lower receive goes out stays on court mittelblocker hinterfeld ersetzt ersetzen wechselt platz",
+      "phrases": [
+        "libero sub",
+        "libero subs",
+        "does the libero work",
+        "libero replace",
+        "libero replaces",
+        "libero ersetzt",
+        "ersetzt der libero"
+      ],
       "ask": [
         "if a libero is set to substitute for a back row middle blocker, and you have two middle blockers on the back row in slots 5 and 6, how does the game determine which middle blocked to sub for the libero?",
         "libero substitution back row middle blocker which",
@@ -91,9 +101,9 @@
     },
     {
       "id": "auto-who-plays",
-      "date": "2026-12-22",
+      "date": "2026-12-23",
       "title": "On auto: who receives, blocks, sets and spikes?",
-      "answer": "Always in this order: 1. a player with a ready Ultimate for this action, 2. a player with another ready skill for it, 3. the highest current value for it (Receive, Block, Set or attack). If two players are ready, the higher value decides. No coin flip.",
+      "answer": "Receive, block and spike always go in this order: 1. a player with a ready Ultimate for this action, 2. a player with another ready skill for it, 3. the highest current value for it. If two players are ready, the higher value decides. No coin flip. Only with two setters on the court it is a tendency: the one with the higher Set stat sets in 71 % of the cases.",
       "sure": "proven",
       "proof": "Game code and recorded Club Contest matches with auto on: 142 of 142 spikes, 138 of 138 receives and 175 of 175 blocks fit.",
       "more": [
@@ -102,7 +112,15 @@
         "A libero only sets if he has a set skill.",
         "In Peak the opponent's serve can go to any spot, so a weak receiver can be hit there too (see the entry about the serve in Peak)."
       ],
-      "keys": "automatic auto mode order choose chooses chosen picks pick selects decides receiver blocker spiker setter highest receive block value ready ultimate skill first priority who annahme annehmen blockt greift an zuspiel reihenfolge automatik wer",
+      "keys": "automatic auto mode order choose chooses chosen picks pick selects decides receiver blocker spiker setter highest receive block value ready ultimate skill first priority who annahme annehmen nimmt annimmt blockt greift an angreift zuspiel stellt reihenfolge automatik wer",
+      "phrases": [
+        "can the libero set",
+        "can a libero set",
+        "can liberos set",
+        "libero set the ball",
+        "kann der libero stellen",
+        "kann der libero zuspielen"
+      ],
       "ask": [
         "who receives on auto",
         "how does auto choose the spiker",
@@ -172,6 +190,14 @@
         "Skills, resonances, memories and bonds can add Team Morale or change the awakening (longer, stronger, lasting): see the card."
       ],
       "keys": "team morale awakening begin begins full bar 120 points per touch point won lost how many touches contacts duration bonus basic stats morale gain teammoral teammoralschub schub start dauer beginnt",
+      "phrases": [
+        "morale carry",
+        "morale bar",
+        "morale gauge",
+        "morale meter",
+        "morale points",
+        "morale reset"
+      ],
       "ask": [
         "how does Team Morale Awakening work",
         "when does the awakening start",
@@ -237,6 +263,34 @@
         "Skills that speak of a multi-player block still work, for example those that help everybody who takes part in it."
       ],
       "keys": "multi block double triple block blockers together leader lead value added sum who counts mehrfachblock doppelblock zählt mitspringer second third helper matter useless",
+      "phrases": [
+        "block together",
+        "blocks together",
+        "blocking together",
+        "multi block",
+        "multiblock",
+        "double block",
+        "triple block",
+        "two blockers",
+        "2 blockers",
+        "three blockers",
+        "3 blockers",
+        "two players block",
+        "2 players block",
+        "three players block",
+        "3 players block",
+        "zwei blocker",
+        "2 blocker",
+        "drei blocker",
+        "doppelblock",
+        "dreierblock",
+        "mehrfachblock",
+        "whose block counts",
+        "block add up",
+        "blocks add up",
+        "wessen block",
+        "whose block"
+      ],
       "ask": [
         "multi block whose block counts",
         "triple block value added together",
@@ -254,7 +308,7 @@
       "sure": "proven",
       "proof": "Read in the game (31 October and 5 November 2026), and the player rating of the simulator matches the game with it.",
       "more": [
-        "S1 to S3 go up to level 3, S4 up to level 5. For the resonance it does not matter which skill you raise.",
+        "S1 to S3 go up to level 3, S4 up to level 5. The game picks at random which skill goes up; for the resonance only the sum counts.",
         "Players also write \"SR2\" or \"SR4\". That means resonance 2 or 4, not the rarity SR.",
         "At R6 all skills are at their maximum: the gain is only the skill levels themselves.",
         "N and R cards only have three steps, at a sum of 5, 7 and 9."
@@ -323,7 +377,28 @@
         "More rallies mean more score. A slow device plays fewer of them in the same 5 minutes.",
         "The match ends at once if the opponent leads by 3 points."
       ],
-      "keys": "how many rallies points long duration length time clock 5 minutes match cc club contest seconds per rally wie viele ballwechsel dauer länge minuten",
+      "keys": "how many rallies points long duration length time clock 5 minutes match cc club contest seconds per rally wie viele ballwechsel dauer länge minuten limit zeitlimit",
+      "phrases": [
+        "rounds in cc",
+        "rounds in club contest",
+        "rounds does cc",
+        "rounds per match",
+        "many rounds cc",
+        "runden im cc",
+        "runden hat",
+        "how long is cc",
+        "how long is club contest",
+        "lange dauert cc",
+        "lange dauert club contest",
+        "lange geht cc",
+        "long cc match",
+        "how long is a cc match",
+        "how long does cc take",
+        "how long does cc last",
+        "how long does a cc match",
+        "how long does club contest take",
+        "how long does club contest last"
+      ],
       "ask": [
         "how many rallies club contest match",
         "how long is a CC match",
@@ -428,6 +503,25 @@
         "The Peak simulator still gives most serves to the best receiver. Teams with a single strong receiver look too good there."
       ],
       "keys": "peak challenge serve receive receiver target who receives serves aimed spot position libero best receiver pvp aufschlag annahme wer nimmt an",
+      "phrases": [
+        "receives the serve",
+        "receive the serve",
+        "receiving the serve",
+        "takes the serve",
+        "take the serve",
+        "gets the serve",
+        "get the serve",
+        "serve reception",
+        "serve to",
+        "serves to",
+        "aufschlag an",
+        "nimmt den aufschlag",
+        "bekommt den aufschlag",
+        "targeted by the serve",
+        "serve target",
+        "gets served",
+        "who gets served"
+      ],
       "ask": [
         "who receives the serve in Peak",
         "peak serve target receiver",
@@ -447,7 +541,36 @@
       "more": [
         "The simulators count it the same way when they read your account from the game."
       ],
-      "keys": "memory level cap breakthrough break through limit 20 40 60 70 80 values stats count upgrade memory level durchbruch erinnerung stufe grenze",
+      "keys": "memory level cap breakthrough break through limit 20 40 60 70 80 values stats count upgrade memory level durchbruch erinnerung stufe grenze max maximum",
+      "phrases": [
+        "memory level",
+        "memory levels",
+        "level memory",
+        "level memories",
+        "level a memory",
+        "level my memory",
+        "level up memory",
+        "level up memories",
+        "upgrade memory",
+        "upgrade memories",
+        "upgrade a memory",
+        "upgrading memories",
+        "memory upgrade",
+        "tier up memory",
+        "tier up memories",
+        "tier up a memory",
+        "memory stufe",
+        "memory stufen",
+        "memory tier level",
+        "memory maximales level",
+        "memory max level",
+        "maximales memory level",
+        "memory won t level",
+        "level should my memory",
+        "max memory",
+        "memory nicht leveln",
+        "level up fast"
+      ],
       "ask": [
         "memory level cap breakthrough",
         "does a memory at level 60 need breakthrough",
@@ -469,6 +592,21 @@
         "We know of no effect of the rating on Club Contest points."
       ],
       "keys": "peak challenge team rating quick win 115 15 percent instant skip potentials level 6 12 memory ssr sp rarity matter does rating count teamstärke wertung sofortsieg zählt",
+      "phrases": [
+        "quick win",
+        "quick wins",
+        "schneller sieg",
+        "win without playing",
+        "skip a match",
+        "skip the match",
+        "teamwertung im peak",
+        "team rating in peak",
+        "rating in peak",
+        "rating im peak",
+        "rating matter in peak",
+        "rating for peak",
+        "teamwertung in peak"
+      ],
       "ask": [
         "does team rating matter in Peak",
         "what is the quick win rule",
@@ -481,24 +619,40 @@
     {
       "id": "copies-per-resonance",
       "date": "2026-12-23",
-      "title": "How many copies of a card do I need for R2, R4 or max?",
-      "answer": "One more copy gives one skill level, not a whole resonance step. Two more copies are one step. Copies in total: R1 = 1, R2 = 3, R3 = 5, R4 = 7, R5 = 9, everything max = 11. One coffee milk (20 vouchers, for an SP) or banana milk (20 vouchers, for a UR) counts as one copy.",
+      "title": "How many copies of a card do I need for R2, R4 or max, and which skill goes up?",
+      "answer": "One more copy gives one skill level, not a whole resonance step. Two more copies are one step. Copies in total: R1 = 1, R2 = 3, R3 = 5, R4 = 7, R5 = 9, everything max = 11. The game picks the skill at random, you cannot choose it. One coffee milk (20 vouchers, for an SP) or banana milk (20 vouchers, for a UR) counts as one copy.",
       "sure": "proven",
-      "proof": "The first copy starts with all four skills on level 1 (sum 4), all skills max is a sum of 14. That is ten levels, one per further copy, so 11 copies. The copy counter of the diamond and pull calculators uses the same number.",
+      "proof": "The first copy starts with all four skills on level 1 (sum 4), all skills max is a sum of 14. That is ten levels, one per further copy, so 11 copies. The rule text in the game says: \"The upgraded skills are random and cannot be specified.\" Gold and chances are from the Global game tables of 18 December 2026.",
       "more": [
         "With an even skill sum (4, 6, 8 …) one more copy stays inside the same resonance step, the next one reaches the new step. With an odd sum (5, 7, 9 …) one more copy already reaches it.",
-        "You choose which skill gets the level. For the resonance step only the sum counts.",
+        "Which skill goes up: every skill that is not at its maximum has the same chance, 25 % each while all four are open. For the resonance step it does not matter which one it is, only the sum counts. So there is no \"which skill first\".",
+        "After reaching the sum the game asks you to tap \"Activate Resonance\" on the card. It costs nothing, but without it the new step does not work.",
+        "SSR cards and below use Healthy Milk instead of a copy, UR cards Healthy Banana Milk, SP cards Healthy Coffee Milk. 20 vouchers make one milk.",
+        "Each copy or milk also costs gold: 80,000 for SP, UR and SSR, 60,000 for SR, 40,000 for R, 20,000 for N.",
         "SP, UR, SSR and SR cards have these six steps, N and R cards have fewer.",
         "Whether a card needs R4 at all is measured per card: https://fly-high-hub.pages.dev/#cc/resonance and https://fly-high-hub.pages.dev/#peak/resonance"
       ],
-      "keys": "copies copy duplicate duplicates dupe dupes total needed resonance r1 r2 r3 r4 r5 r6 sr2 sr4 max maxed full skill level milk coffee banana healthy voucher vouchers kaffeemilch bananenmilch kopie kopien doppelte dublette milch gutschein gutscheine resonanz stufe wie viele brauche ich insgesamt was bringt",
+      "keys": "copies copy duplicate duplicates dupe dupes many need needed resonance r1 r2 r3 r4 r5 r6 sr2 sr4 max maxed full skill level milk coffee banana healthy voucher vouchers kaffeemilch bananenmilch kopie kopien doppelte dublette milch gutschein gutscheine resonanz wie viel viele brauche brauchen zufällig aussuchen steigt first zuerst",
+      "phrases": [
+        "dupes needed",
+        "copies needed",
+        "how many dupes",
+        "how many copies",
+        "many dupes",
+        "many copies",
+        "wie viele kopien",
+        "wie viele dupes"
+      ],
       "ask": [
         "how many copies for R4",
         "how many dupes do I need to max an SP",
         "does one extra copy give a full resonance",
         "what does one coffee milk give",
         "Wie viele Kopien brauche ich für R2?",
-        "Wie viel Resonanz gibt eine Kaffeemilch?"
+        "Wie viel Resonanz gibt eine Kaffeemilch?",
+        "can I choose which skill a copy levels up",
+        "which skill should I level first",
+        "Kann ich aussuchen, welcher Skill steigt?"
       ],
       "must": "\\b(3|5|7|9|11)\\b|skill level|skill-stufe",
       "never": "(one|1|every|each) (more |extra |further )?cop(y|ies) (is|=|gives|raises) (\\+ ?1|one|a|its) resonance"
@@ -517,7 +671,19 @@
         "Peak, points of win rate, average of attack and defense: without any SP Kenma (Term-End) and Kuroo (Fireworks Festival) give about +23 each and Iwaizumi (School Festival) about +14. In a full team Kuroo gives about +14, Kenma +13 and Hirugami (Winter Sports) +12.",
         "The box comes at pull 200 of the banner (30,000 diamonds or SP tickets). The banner runs until January 20, 2027."
       ],
-      "keys": "selector selection auswahlbanner auswahlbox wahlbox auswahl wunsch choose choice chosen take free any 27 cards 200 pulls pull zug züge 30000 diamonds best good first beste beide both modes club contest cc peak korai hoshiumi hirugami kenma oikawa kuroo tetsuro sachiro empfehlung recommendation welche nehmen soll wählen",
+      "keys": "selector selection auswahlbanner auswahlbox wahlbox auswahl korai hoshiumi hirugami kenma oikawa kuroo tetsuro sachiro sp select choose choice pick recommend recommendation nehmen wählen soll wunsch empfehlung lohnt worth first one 200 pulls pull free",
+      "weak": "200 pulls pull free sp one korai hoshiumi hirugami kenma oikawa kuroo tetsuro sachiro lohnt worth first soll banner",
+      "phrases": [
+        "free sp",
+        "gratis sp",
+        "kostenlose sp",
+        "kostenlosen sp",
+        "select banner",
+        "sp select",
+        "sp selector",
+        "select box",
+        "free sps"
+      ],
       "ask": [
         "which SP should I pick from the select banner",
         "what should I choose at 200 pulls on Supreme Select Recruit",
@@ -530,6 +696,7 @@
     {
       "id": "hirugami-cd-after-sub",
       "date": "2026-12-23",
+      "prompt": false,
       "title": "Hirugami (Winter Sports) shortens Korai's Ultimate cooldown: does that stay after Hirugami is subbed out?",
       "answer": "Yes. After Hirugami Winter Sports had been on the court for the first rally and was then substituted, Korai's (Winter Sports) spike Ultimate kept the cooldown of 4 net crossings. When the libero replaces Hirugami already at the kick-off, the reduction never happens and the cooldown is 8.",
       "sure": "strong",
@@ -548,6 +715,537 @@
       ],
       "must": "(stays|stay|keeps|kept|keep|remains|bleibt|behält)[^.]{0,80}(4|cooldown|reduc|abkling)|(cooldown|abkling)[^.]{0,60}(stays|stay|keeps|kept|remains|bleibt)|^\\s*(yes|ja)\\b",
       "never": "(don.t|doesn.t|do not|does not) (say|know|cover)|weiß ich nicht|steht nicht in"
+    },
+    {
+      "id": "skills-ready-at-start",
+      "date": "2026-12-23",
+      "title": "Are skills and Ultimates ready at the start of a match?",
+      "answer": "Yes, all of them, Ultimates too. A skill comes at the first ball contact where it fits, so even a block Ultimate with cooldown 12 can come in rally 1. The only exception: after a serve with skill 2 of Aone (Blazing Beach) the Set skills of the other side start on 4 net crossings.",
+      "sure": "proven",
+      "proof": "775 recorded matches (745 Global, 30 Japan): 4,472 of 4,492 times the skill was ready at its first chance, and Aone's serve explains 19 of the 20 others. The game tables have no cooldown at the start.",
+      "more": [
+        "An Ultimate that comes late in your matches was not on cooldown: its player had no matching ball contact before."
+      ],
+      "keys": "skill skills ult ults ultimate ultimates ready start begin beginning kick-off first rally rally 1 cooldown loaded charged initial on cooldown bereit anpfiff start beginn aufgeladen sofort anfang abklingzeit",
+      "ask": [
+        "are ults ready at the start of the match",
+        "can an ultimate come in rally 1",
+        "do skills start on cooldown",
+        "is my block ultimate ready in the first rally",
+        "Sind Ults beim Start schon bereit?"
+      ],
+      "must": "yes|ready|ja\\b|bereit",
+      "never": "start(s)? on cooldown\\.|need to charge|müssen erst"
+    },
+    {
+      "id": "libero-swap-leaves-court",
+      "date": "2026-12-23",
+      "title": "Does the libero swap count as leaving the court?",
+      "answer": "Yes. Effects that say \"when he leaves the court\" also trigger when the libero takes his place, just like at a normal substitution. His \"while he is on the court\" effects pause until he comes back. But the swap is free: it does not use up one of your 4 substitutions.",
+      "sure": "strong",
+      "proof": "In recorded matches the effect came in 52 of 52 libero swaps and in 44 of 44 substitutions. Few of these matches were Club Contest matches.",
+      "more": [
+        "Example: the team bonus from skill 2 of Takanobu Aone (Blazing Beach) for leaving the court also came when the libero replaced him (12 of 12).",
+        "Behind the libero his \"while he is on the court\" effects never worked (0 of 5,776 rally starts).",
+        "Coming back for the libero seems to count as entering the court (seen once). Standing in the starting lineup does not (0 of 13).",
+        "By the game tables Resonance IV of Satori Tendo (Winter Break) works the same way; that was not seen in a match yet."
+      ],
+      "keys": "libero swap swapped replace replaces replaced leaves leave leaving enter entering court out off trigger triggers count counts substitution substitutions sub subs subbed aone tendo effect buff auswechslung auswechseln wechsel tausch verlässt feld zählt effekt",
+      "ask": [
+        "does the libero swap count as leaving the court",
+        "do leave the court effects trigger when the libero comes in",
+        "does Aone blazing beach give his buff when the libero replaces him",
+        "is the libero swap one of my 4 substitutions",
+        "Zählt der Libero-Wechsel als Auswechslung?"
+      ],
+      "must": "yes|ja\\b|trigger|count|zählt|löst"
+    },
+    {
+      "id": "block-ult-start-spot",
+      "date": "2026-12-23",
+      "title": "On which spot must a middle blocker start so that his block Ultimate comes early?",
+      "answer": "On spot 3 or 4. There the block Ultimate came in 96 to 97 % of the matches, mostly in rally 1 or 2. On spot 2 it was 61 %, on 1, 5 and 6 only 1 to 11 %. The level of the card made no difference. Measured in friendly matches, not in the Club Contest or in Peak.",
+      "sure": "proven",
+      "proof": "363 recorded friendly matches. They only go to 5 points and have about 3 blocks each.",
+      "more": [
+        "Only the front row (2, 3 and 4) blocks. In longer matches he rotates to the net anyway, there the starting spot only decides how early it comes."
+      ],
+      "keys": "middle blocker mb start starting spot position slot place block ultimate ult early never comes trigger first rally front row 3 4 mittelblocker startplatz platz aufstellen früh kommt nie block-ult",
+      "ask": [
+        "where should my middle blocker start for his block ult",
+        "best starting position to get the block ultimate early",
+        "my block ultimate never comes, which spot",
+        "which spot for block ult in friendly matches",
+        "Auf welchem Platz muss mein Mittelblocker starten, damit die Block-Ult früh kommt?"
+      ],
+      "must": "\\b3\\b.*\\b4\\b"
+    },
+    {
+      "id": "two-setters",
+      "date": "2026-12-23",
+      "title": "Two setters are on the court: who sets the ball?",
+      "answer": "There is no fixed rule, only a tendency. The one with the higher Set stat did it in 71 % of the cases, and a ready set Ultimate clearly raises a setter's chance. So with two setters you can never be sure that the better one gets the ball.",
+      "sure": "proven",
+      "proof": "657 sets with two setters on the court in recorded matches, 465 of them by the one with the higher Set stat.",
+      "more": [
+        "If it must be a certain setter, take the other one off the court or let him play only behind the libero."
+      ],
+      "keys": "two 2 setters setter both sets set higher stat chance random zwei zuspieler wer spielt zu stellt set-wert beide gleichzeitig",
+      "ask": [
+        "two setters on the court who sets",
+        "I have 2 setters, which one sets the ball",
+        "can I run two setters",
+        "does the setter with the higher set stat always set",
+        "Zwei Zuspieler auf dem Feld, wer stellt?"
+      ],
+      "must": "71|no fixed|tendency|keine feste|higher|höher"
+    },
+    {
+      "id": "potentials-222",
+      "date": "2026-12-23",
+      "title": "Three 2-piece sets (2+2+2) or a 4-piece plus a 2-piece set: which potentials are better?",
+      "answer": "Keep the 4-piece set. On Korai (Winter Sports) 2+2+2 cost 0.6 to 0.8 % of the Club Contest score and made no difference in Peak. On Ushijima (Blazing Beach) it cost up to 4.3 %. Other cards were not tested. Six pieces of one set give the 2-piece bonus only once.",
+      "sure": "sim",
+      "proof": "Korai: 500 paired Club Contest matches per opponent and 1,000 Peak matches; Ushijima: 1,000 paired matches per opponent in his own best teams.",
+      "more": [
+        "Korai: the third 2-piece set brings 2.8 to 3.0 %, the lost 4-piece effect costs 3.5 to 3.7 %.",
+        "The four sets with Power Attack +15 % (Status Enhancement, Morale Surge, Power Vibe, Power Rise) are equal as a 2-piece set.",
+        "A 4-piece set also counts about 340 more in the player rating."
+      ],
+      "keys": "potential potentials set sets 2+2+2 222 2-2-2 4+2 three two piece pieces 4-piece 2-piece 4er 2er bonus stack power 45 30 drei 2er-sets 4er-set besser statt kombinieren",
+      "ask": [
+        "is 2+2+2 potentials better than 4+2",
+        "three 2 piece sets instead of a 4 piece set",
+        "can I run 2-2-2 power sets on Korai",
+        "does the same 2 piece set stack three times",
+        "Sind drei 2er-Sets besser als ein 4er-Set?"
+      ],
+      "must": "4"
+    },
+    {
+      "id": "crit-no-cap",
+      "date": "2026-12-23",
+      "title": "Is the critical chance capped at 80 %?",
+      "answer": "No, there is no cap at 80 %. From 100 % critical chance on practically every touch was critical (2,158 of 2,166 in recorded matches). More than 100 % only helps against opponents who lower it.",
+      "sure": "proven",
+      "proof": "2,166 touches with 100 % or more in recorded matches.",
+      "more": [
+        "How Awareness and Reflex turn into the critical chance is in the formula entry of the hub (17-formel.md, \"how damage works\")."
+      ],
+      "keys": "crit critical chance rate cap capped maximum max limit 80 100 awareness over overcap hard cap kritisch kritische chance grenze obergrenze deckel höchstens begrenzt above percent more than useless wasted waste",
+      "ask": [
+        "is there a crit cap at 80%",
+        "what is the max crit rate",
+        "does awareness above 100 percent crit do anything",
+        "is critical chance capped",
+        "Gibt es eine Obergrenze für die Krit-Chance?"
+      ],
+      "must": "no\\b|nein|kein",
+      "never": "capped at 80|cap of 80|maximum of 80"
+    },
+    {
+      "id": "what-counts-as-debuff",
+      "date": "2026-12-23",
+      "title": "What counts as a debuff for skills that ask whether an opponent has a debuff?",
+      "answer": "Every lowered stat (Block, Receive, attack, Awareness, Strength) and stacks like [Enrage], [Tranquil] or [MISREAD]. In Global lost stamina or Team Morale can count too, but not blocked skills or longer cooldowns; in Japan it is the other way round. [Tense], [Pressure] and [Lock Down] alone do not count. All exceptions are in the list \"who gives the opponent debuffs\".",
+      "sure": "proven",
+      "proof": "The game tables mark each effect as a debuff or not. In recorded Global matches the conditions followed that mark every time; Japan is from the tables only.",
+      "more": [
+        "For the memory of Ryunosuke Tanaka (Sakura) the debuff had to be there before the set (3 of 3); one that came with the set was too late (0 of 2).",
+        "The Block reduction of Toru Oikawa (School Festival) skill 4 counts."
+      ],
+      "keys": "debuff debuffs count counts counted as condition has opponent stamina drain morale cooldown silence tense pressure lock down enrage tranquil tanaka memory was zählt als zählen gegner schwächung bedingung",
+      "ask": [
+        "what counts as a debuff",
+        "does stamina drain count as a debuff",
+        "does Tense count as a debuff",
+        "which effects count as debuff for Tanaka's memory",
+        "Was zählt im Spiel als Debuff?"
+      ],
+      "must": "stat|Wert|Enrage|stamina|Ausdauer"
+    },
+    {
+      "id": "unlock-levels",
+      "date": "2026-12-23",
+      "title": "At which account level does each mode open?",
+      "answer": "Practice 9, Friends 10, Memories 18, Peak Challenge 24, Potentials 25, Coach 28, Triple Clash 32.",
+      "sure": "table",
+      "proof": "Table of the game with the unlock levels (Global).",
+      "more": [
+        "EXP you need in total: level 10 1,850, level 18 13,150, level 24 36,725, level 25 45,262, level 28 84,096, level 30 123,039.",
+        "Training Camp gives 10 EXP per energy point. One point comes back every 5 minutes, up to 180."
+      ],
+      "keys": "account player level unlock unlocks unlocked open opens available when mode modes feature peak challenge potentials coach memory practice friends triple clash exp experience beginner freischalten freigeschaltet ab welchem level stufe spielerlevel konto anfänger",
+      "weak": "beginner anfänger account konto player",
+      "ask": [
+        "at what level do you unlock peak",
+        "when do potentials unlock",
+        "which level for coach",
+        "how much exp to level 24",
+        "Ab welchem Level gibt es Potentials?"
+      ],
+      "must": "24|25|28|36[.,]?725"
+    },
+    {
+      "id": "daily-limits",
+      "date": "2026-12-23",
+      "title": "How often can I play each mode per day, and when does it reset?",
+      "answer": "Exercising: up to 2 runs wait for you, a used one comes back after 20 hours. Peak Challenge: 5 free attempts a day, 5 more for diamonds. Triple Clash: 3 free a day. Extreme Training: full after 24 hours. Energy: 1 every 5 minutes, up to 180. Daily reset: 06:00 UTC. Match Guess (Global): vote from 06:00 to 19:59 UTC, result at 20:00 UTC.",
+      "sure": "proven",
+      "proof": "Game tables, checked in recorded sessions of three Global accounts (6 to 16 December 2026).",
+      "more": [
+        "Exercising: with 2 of 2 runs waiting the clock stands still, so use one before it is full. One run gives about 45 diamonds.",
+        "Triple Clash also has weekly chests for 3, 9 and 15 matches.",
+        "Club Contest: the opponent school changes every Monday at 06:00 UTC.",
+        "On the North America server Match Guess has its own pairings and closes at another time.",
+        "The HFH Client can remind you of all of this (page Reminders)."
+      ],
+      "keys": "daily limit limits per day times often attempts tries runs reset refresh refreshes come back exercising exercise treasure peak challenge triple clash extreme training energy stamina refill full match guess vote voting close closes deadline until when missions täglich limit pro tag wie oft versuche zurücksetzen tageswechsel uhrzeit wann ausdauer energie voll abstimmen tippen tippschluss",
+      "weak": "stamina ausdauer energy energie peak challenge zurücksetzen back come",
+      "ask": [
+        "how often can I do exercising",
+        "how long until exercising refreshes",
+        "how many triple clash attempts per day",
+        "when is the daily reset",
+        "until when can I vote in match guess",
+        "Wann ist der tägliche Reset?",
+        "Wie oft kann ich am Tag Triple Clash spielen?"
+      ],
+      "must": "20|2 "
+    },
+    {
+      "id": "rating-site-vs-game",
+      "date": "2026-12-23",
+      "title": "Why does the site show another rating than the game?",
+      "answer": "Because of the presets. If you enter a team by hand, the site takes Gallery 10,000, collection bonds at step 5 and memories at level 80, and cheers have to be entered. Set your real values, or link your account so that it takes them over. With real values 59 of 60 player cards matched the game exactly.",
+      "sure": "proven",
+      "proof": "60 player cards compared one by one with the game (simulator 4.63.317, 22 December 2026).",
+      "more": [
+        "A memory that waits at a level cap (20, 40, 60 or 70) still has the values from before the cap.",
+        "A difference in the rating changes nothing in the simulated score as long as cards, potentials and memories are right."
+      ],
+      "keys": "rating ratings power team player different difference wrong lower higher than ingame site hub gallery cheer cheers collection preset account unterschied abweichung stimmt nicht anders als im spiel wertung zu hoch zu niedrig",
+      "ask": [
+        "why is my rating different from the game",
+        "site team rating is higher than ingame",
+        "hub shows wrong rating for my team",
+        "rating does not match the game",
+        "Warum zeigt die Seite ein anderes Rating als das Spiel?"
+      ],
+      "must": "gallery|cheer|collection|preset|Galerie"
+    },
+    {
+      "id": "libero-for-libero",
+      "date": "2026-12-23",
+      "title": "Can I swap my libero for another libero during the match?",
+      "answer": "Yes, a second libero on the bench can take his place. That counts as one of the 4 substitutions, unlike the libero's own free swaps with the back row.",
+      "sure": "strong",
+      "proof": "Seen in one recorded match, and the game client counts it like a substitution.",
+      "more": [],
+      "keys": "libero liberos second two change replace swap sub bench substitution limit 4 zweiter tauschen wechseln auswechseln bank ersetzen cost costs",
+      "phrases": [
+        "sub the libero",
+        "sub my libero",
+        "sub a libero",
+        "sub libero",
+        "swap my libero",
+        "swap the libero",
+        "libero auswechseln",
+        "libero tauschen",
+        "libero wechseln",
+        "sub out libero",
+        "sub out the libero",
+        "sub out my libero"
+      ],
+      "ask": [
+        "can I sub my libero for another libero",
+        "swap libero during the match with a bench libero",
+        "does replacing my libero with a bench libero cost a substitution",
+        "two liberos in one team",
+        "Kann ich den Libero gegen einen anderen Libero auswechseln?"
+      ],
+      "must": "yes|ja\\b|can|kann"
+    },
+    {
+      "id": "kita-ssr-sugawara-ws",
+      "date": "2026-12-23",
+      "prompt": false,
+      "title": "Why is Resonance IV of Kita (SSR) bad next to Sugawara (Winter Sports)?",
+      "answer": "Kita's Resonance IV gives every teammate 10 stamina after his Ultimate. Sugawara's +150 % power only goes to a spiker below 40 stamina, and Kita heals them above it. With R4 instead of R2 the team scores 4.6 % less against Receive and 2.1 % less against Quick. Without Sugawara R4 makes no difference in the Club Contest.",
+      "sure": "sim",
+      "proof": "300 paired simulated matches (4.63.322). That the heal is exactly 10 was seen in 249 of 256 cases in 11 recorded Global matches.",
+      "more": [
+        "With R4 the spiker was below 40 stamina in 1.6 % of the sets, without it in 71 %."
+      ],
+      "keys": "kita shinsuke ssr r4 resonance iv resonance 4 sugawara winter sports ws stamina heal 40 loses points worse less score kostet punkte warum schlechter resonanz ausdauer",
+      "ask": [
+        "why does Kita SSR R4 lose points with Sugawara winter sports",
+        "should I raise Kita SSR to R4",
+        "Kita SSR R2 or R4",
+        "does Kita R4 hurt Sugawara WS",
+        "Warum ist Kita SSR mit R4 schlechter als mit R2?"
+      ],
+      "must": "stamina|Ausdauer"
+    },
+    {
+      "id": "konoha-scf-r4",
+      "date": "2026-12-23",
+      "prompt": false,
+      "title": "Can Resonance IV of Konoha (School Festival) cost points?",
+      "answer": "Against Quick yes: −12.7 % in his best team. With R4 he starts with 4 [Spirited], and the team bonus of his third skill needs fewer than 4. Against the other three opponents R4 changes nothing. If Konoha is the first to spike and Yamiji is the coach, R4 is about 1.8 % ahead.",
+      "sure": "sim",
+      "proof": "300 paired simulated matches per opponent (4.63.322); the 1.8 % are ±1.2.",
+      "more": [],
+      "keys": "konoha akinori school festival scf r4 resonance iv resonance 4 spirited stacks third skill team bonus loses points worse quick yamiji kostet punkte schlechter resonanz",
+      "ask": [
+        "why is Konoha school festival R4 worse",
+        "Konoha SCF R2 or R4",
+        "does Konoha R4 lose score against quick",
+        "Konoha resonance 4 spirited stacks",
+        "Kostet R4 bei Konoha School Festival Punkte?"
+      ],
+      "must": "Quick"
+    },
+    {
+      "id": "akaashi-shirabu-ssr-memory",
+      "date": "2026-12-23",
+      "prompt": false,
+      "title": "Akaashi (SSR) memory or Shirabu (SSR) memory in a Bokuto (School Festival) team?",
+      "answer": "Akaashi's memory is slightly better: +1.0 % against Receive, +1.4 % against Quick, +0.3 % against Block and equal against Power. Both work at almost every set. Bokuto already has much Attack Technique and even more Strength, so 16 % more Technique brings more than 32 % more Strength.",
+      "sure": "sim",
+      "proof": "The four best Japan teams, 2,000 paired simulated matches each, only the memory swapped (4.63.298).",
+      "more": [],
+      "keys": "akaashi keiji shirabu kenjiro ssr memory memories bokuto school festival setter attack technique strength which better vs welche memory besser zuspieler",
+      "ask": [
+        "Akaashi or Shirabu SSR memory for Bokuto teams",
+        "is the Akaashi memory better than Shirabu memory",
+        "which setter memory with Bokuto school festival",
+        "Shirabu SSR memory vs Akaashi SSR memory",
+        "Akaashi- oder Shirabu-Memory im Bokuto-Team?"
+      ],
+      "must": "Akaashi"
+    },
+    {
+      "id": "aran-ws-main-attacker",
+      "date": "2026-12-23",
+      "prompt": false,
+      "title": "Can Aran (Winter Sports) be the main attacker instead of Bokuto (School Festival)?",
+      "answer": "No, not for a top score. In the Club Contest teams built around him scored 32 to 45 % less than the Bokuto teams (−45 % against Receive, −40 % Power, −32 % Quick, −38 % Block). Bokuto gets about 18 Ultimates per match, Aran about 6.",
+      "sure": "sim",
+      "proof": "2,000 paired simulated matches per opponent with average potentials, Japan cards (4.63.301).",
+      "more": [
+        "If you play him as the main attacker anyway, spamming him helps a lot (307 M instead of 202 M against Receive)."
+      ],
+      "keys": "aran ojiro winter sports ws main attacker scorer carry instead of bokuto hauptangreifer statt punktemacher spam",
+      "ask": [
+        "can Aran winter sports be the main attacker",
+        "Aran WS as main scorer instead of Bokuto",
+        "is Aran WS a carry",
+        "Aran winter sports vs Bokuto school festival main attacker",
+        "Kann Aran Winter Sports der Hauptangreifer sein?"
+      ],
+      "must": "no\\b|nein|less|weniger"
+    },
+    {
+      "id": "tanaka-ssr-r4",
+      "date": "2026-12-23",
+      "prompt": false,
+      "title": "When does Resonance IV of Tanaka (SSR) give the team +40 % Power Attack?",
+      "answer": "When Tanaka scores with a spike after he has used SUPER INNER CROSS in this set. The text sounds as if the Ultimate itself had to score, but a normal spike later in the set counts too. The bonus comes once per set.",
+      "sure": "strong",
+      "proof": "Recorded matches: 10 of 10 points with the Ultimate, 4 of 4 with a normal spike after it, 0 of 3 without the Ultimate before.",
+      "more": [],
+      "keys": "tanaka ryunosuke ssr r4 resonance iv resonance 4 super inner cross power attack 40 team bonus when trigger triggers score scores normal spike wann bekommt punkt resonanz",
+      "ask": [
+        "when does Tanaka SSR R4 trigger",
+        "Tanaka SSR resonance 4 power attack 40%",
+        "does Tanaka have to score with super inner cross for R4",
+        "Tanaka R4 bonus normal spike",
+        "Wann gibt Tanaka SSR R4 die 40 % Power Attack?"
+      ],
+      "must": "SUPER INNER CROSS|Ultimate|Ult"
+    },
+    {
+      "id": "shirabu-bb-with-bokuto-scf",
+      "date": "2026-12-23",
+      "prompt": false,
+      "title": "Should Shirabu (Blazing Beach) stay on the court with Bokuto (School Festival)?",
+      "answer": "Not in the Club Contest: let him start and take him out after rally 1, as the best teams do. When he casts FOCUSED SET, his third skill ends the Team Morale Awakening that Bokuto lives on. If he stays and sets, the team scores 40 to 60 % less, if he hardly sets 10 to 20 % less. In Peak he can stay.",
+      "sure": "sim",
+      "proof": "Simulator 4.63.321, the best Japan teams with both cards.",
+      "more": [
+        "What he leaves behind when he goes out is described at his skills (Strength and Spirit +40 % after skill 3 ended an Awakening)."
+      ],
+      "keys": "shirabu kenjiro blazing beach bb bokuto school festival scf together combine combo awakening ends exits focused set stay sub out bleiben auswechseln zusammen",
+      "ask": [
+        "Shirabu blazing beach with Bokuto school festival",
+        "does Shirabu BB end Bokuto's awakening",
+        "when to sub out Shirabu blazing beach",
+        "Shirabu BB and Bokuto SCF together",
+        "Soll Shirabu Blazing Beach neben Bokuto auf dem Feld bleiben?"
+      ],
+      "must": "rally 1|out|raus|Awakening"
+    },
+    {
+      "id": "blazing-beach-bond-morale",
+      "date": "2026-12-24",
+      "title": "How much Team Morale does the bond Blazing Beach give per round: +3 or +9?",
+      "answer": "A flat +3 at the end of each rally, no matter how many Blazing Beach players are on the court. The text reads like +3 per player, up to 18. But the game counts a team mark that these players set, and this mark does not stack. By the table Ushijima (Blazing Beach) has to be on the court.",
+      "sure": "strong",
+      "proof": "Game table, the same in Global and Japan. In recorded matches with two or three Blazing Beach players on the court the mark stayed at 1 in 226 of 226 cases, while similar marks that may stack count up. The line \"Bond +3\" itself is only known from a player's screenshot: no recorded match had all three bond players yet.",
+      "more": [
+        "The bond needs Ushijima, Shirabu and Hanamaki, all three as (Blazing Beach).",
+        "The simulator still adds 3 per bond player on the court, so up to +9. In test teams with all three that changes the Club Contest score by −1.1 to +0.2 % and the Peak win rate by at most 0.8 points, so it decides nothing.",
+        "It looks like an oversight of the game and can change with an update.",
+        "A recorded match with all three in the starting lineup would prove it: https://fly-high-hub.pages.dev/client/tests/"
+      ],
+      "keys": "beach morale moral team bond +3 +9 +18 up to 18 rally end round end trio ushijima shirabu hanamaki only gives stack stacks per player bindung gibt",
+      "weak": "team bond gives per player stack stacks gibt only ushijima shirabu hanamaki",
+      "need": [
+        "beach|hanamaki|shirabu|ushijima|\\bbb\\b",
+        "moral|\\b(3|9|18)\\b",
+        "bond|bindung|trio|\\b(3|9|18)\\b"
+      ],
+      "ask": [
+        "does the blazing beach bond give +3 or +9 morale?",
+        "why do I only get bond +3 with four blazing beach players?",
+        "blazing beach bond morale per round",
+        "how much morale does the blazing beach bond give",
+        "Hanamaki Ushijima Shirabu bond only +3 morale",
+        "Ushijima BB bond morale",
+        "Shirabu bond +3 or +9 morale",
+        "Wie viel Moral gibt der Bond Blazing Beach?"
+      ],
+      "must": "(flat|only|always|fixed|just|immer|fest|nur)[^.]{0,30}\\+?\\b3\\b|\\+3\\b[^.]{0,60}(no matter|regardless|egal|flat|fixed)"
+    },
+    {
+      "id": "tsukishima-practice-r4",
+      "date": "2026-12-24",
+      "prompt": false,
+      "title": "Resonance IV of Tsukishima (Practice): how often does \"block at least NORMAL\" work, and what does it do?",
+      "answer": "At every DELAYED BLOCK against a Power Attack, not only once per match as the text says, and never against a Quick Attack. The block touches the ball and your own side receives it. It does not stop the ball and does not send it back.",
+      "sure": "proven",
+      "proof": "8 recorded friendly matches of 23 December 2026 with Tsukishima (Practice) at Resonance IV: 7 of 7 blocks against Power Attacks, 0 of 4 against Quick Attacks, twice in one match.",
+      "more": [
+        "The debuff [Enrage] (−10 % Power and Quick Attack) on the spiker lasts 8 net crossings; every serve and every attack counts as one.",
+        "A block that would stop the ball anyway still stops it.",
+        "Resonance IV of Aone (SSR) has the same block values in the game table. He only gets it against a spiker below 30 % stamina, and there is no recording of him at Resonance IV yet."
+      ],
+      "keys": "block at least normal guaranteed touch delayed block r4 resonance iv tsukishima practice enrage once per match times mindestens berührt wie oft",
+      "weak": "block r4 resonance iv normal guaranteed touch times",
+      "phrases": [
+        "block at least normal",
+        "block result at least normal"
+      ],
+      "ask": [
+        "Tsukishima Practice R4 block at least normal",
+        "does the R4 of Tsukishima (Practice) work only once per match?",
+        "what does Tsukishima Practice Resonance IV do against power spikes?",
+        "Wie oft wirkt R4 von Tsukishima (Practice) im Match?"
+      ],
+      "must": "every|each|jede"
+    },
+    {
+      "id": "yamaguchi-halloween-serve-or-bench",
+      "date": "2026-12-24",
+      "prompt": false,
+      "title": "Yamaguchi (Halloween): bench buffer or server on the court?",
+      "answer": "Depends on his resonance. At Resonance II keep him on the bench (+3.3 to +3.9 % score). From Resonance IV a team built around his serve beats the bench team in the Club Contest: +10 % against Receive, +5 % Power, +1 % Quick, −2 % Block in the simulator, more in the game, since the simulator counts too few [Effort] stacks. He serves 6 times for 76 to 118M. Peak: bench, or start, serve once and leave.",
+      "sure": "sim",
+      "proof": "Simulator 4.63.325, Japan cards and values, max skills. Team search with several starting teams per specialty, once for him as server and once for him on the bench, then 600 fresh paired matches per team (spread ±0.8 %). Resonance steps: 400 matches per step. Global card pool at his release (without Sugawara, Ojiro, Sakusa and Komori of the later banners): 500 matches per team, shorter search. The [Effort] rules come from the game table and three recorded Japan matches; they are not in the simulator yet. An earlier version of this entry said \"bench\" because it only moved him onto position 1 of the bench team.",
+      "more": [
+        "Japan cards, team score in the simulator as it is, bench team → server team: Receive 614M → 677M, Power 534M → 561M, Quick 566M → 574M, Block 511M → 503M. Without him at all: 594M, 515M, 545M, 494M.",
+        "How the Receive team works: Bokuto (School Festival) moves to position 3, Konoha (School Festival) starts on position 1, and Yamaguchi comes in for Konoha after rally 5. Bokuto only loses about 9M (538M → 529M), Yamaguchi adds about 76M with 6 serves, and Konoha keeps buffing from the bench. Against Block he only comes in after rally 8 and serves 3 times, so there is no gain.",
+        "Only swapping him onto position 1 of the bench team is worse than the bench (Bokuto loses 58 to 100M there). The gain needs a team built for it.",
+        "Proven from the game table and three recorded Japan matches, but not in the simulator yet: with fewer than 5 [Effort] stacks at the end of a round the stacks are counted but stay, and count again next round (in one match 3 stacks became 15 counted). With that rule the server team is +14 % (Receive), +10 % (Power), +7 % (Quick), −1 % (Block) against the bench team, serves 97M.",
+        "Also proven there: on the bench he gains [Effort] from opponent Ults too (10 of 28 stacks came from the opponent). How often the Club Contest boss uses Ults is an estimate; with every second opponent touch: +17 % (Receive), +14 % (Power), +11 % (Quick), +1 % (Block), serves 118M.",
+        "Resonance, server team against bench team, range from the simulator as it is to the proven rules. Resonance II: Receive +1 to +8 %, Power −6 to +3 %, Quick −8 to −2 %, Block −8 to −4 %. Resonance IV: Receive +8 to +17 %, Power +1 to +12 %, Quick 0 to +11 %, Block −5 to +1 %.",
+        "On the bench Resonance I gives nothing, and Resonance III and higher add nothing to Resonance II. The higher steps only count while he is on the court.",
+        "Global card pool at his release, Global values, max skills: server team against bench team +10 % (Receive), +12 % (Power), +16 % (Quick), +3 % (Block); with opponent Ults counted +14, +16, +20, +6 %. The bench teams of this card pool were searched less thoroughly, so the Power and Quick gaps may shrink.",
+        "A Specialty Trial video shows six serves from 7.6M to 18.6M, 75M in total, in a weak team. The simulator matches the first serve (7.0M) but not the growth after it, which fits the missing stack rule.",
+        "Tsukishima (Halloween) gives no direct serve buff. On the court his block Ult has no cooldown in rounds with an own serve skill, so Yamaguchi collects more [Effort]: serves +33 % in a Karasuno team. That Karasuno team still scores far less (about 170M) than the Bokuto teams above.",
+        "Peak, Japan meta, 1,200 matches per row: the best attack team wins 70.9 % with him on the bench and 66.3 % without, the best defense 70.7 % and 68.7 %; Resonance II is enough there. Starting on position 1, serving the first rally and leaving: 67.3 %, against 63.4 % with him only on the bench of that team. Staying as server for the whole match: 56.1 %.",
+        "Limits: the server teams were searched with max skills, so at Resonance II another server team could do a little better. Daichi (School Flag) Resonance IV gives one used [Effort] stack back according to the table; that is not built and not seen in a recording."
+      ],
+      "keys": "yamaguchi halloween tadashi sp bench buffer server serve signature weapon key server bench ace effort stacks r2 r4 resonance aufschlag aufschläger aufschlagen bank bankspieler club contest cc peak worth court",
+      "weak": "bench buffer server serve r2 r4 resonance cc peak worth court sp bank aufschlag",
+      "need": [
+        "yamaguchi"
+      ],
+      "ask": [
+        "Yamaguchi Halloween bench buffer or server?",
+        "Is the serve of Yamaguchi (Halloween) worth a place on the court in the Club Contest?",
+        "Should Yamaguchi Halloween serve or stay on the bench?",
+        "Yamaguchi Halloween: Bank oder Aufschläger?",
+        "Does Yamaguchi Halloween need R4 to be worth it as a server?",
+        "What is the best CC team with Yamaguchi Halloween serving?"
+      ],
+      "must": "Resonance IV|R4"
+    },
+    {
+      "id": "hanamaki-bb-spam",
+      "date": "2026-12-24",
+      "prompt": false,
+      "title": "Can Hanamaki (Blazing Beach) spam his Ultimate receive, also at Resonance I?",
+      "answer": "Yes, almost. Already at R1 he uses ADAPTIVE DEFENSE about 8 to 9 times in a whole Club Contest match, on nearly every ball he receives. R4 only adds about half an Ultimate per match.",
+      "sure": "sim",
+      "proof": "300 simulated matches per value (4.63.322), Global cards, he stays on the court for the whole match.",
+      "more": [
+        "Why: for every 20 Team Morale your side gains, the maximum cooldown of his Ultimate (8) drops by 1, also with his third skill on level 1. After 160 gained Morale it is ready every time.",
+        "Against Power: R1 8.9 per match (5 to 11), R4 9.5 (6 to 12), with about 11 receives. Against Receive: R1 8.3 (5 to 11), R4 8.8 (6 to 11), there every receive of his is the Ultimate.",
+        "R4 is worth 5.6 % more team score against Power and 3.8 % against Receive.",
+        "He is in none of the best Global teams. Measured in the best Global team that has him as the receiver."
+      ],
+      "keys": "takahiro hanamaki bb spam ult ulti adaptive defense receives every time cooldown morale r1 r4 how often per match annahme abklingzeit jedes mal spammen",
+      "weak": "ult ultimate ulti receive receives every time cooldown morale r1 r4 resonance how often per match annahme abklingzeit jedes mal",
+      "ask": [
+        "Can Hanamaki (Blazing Beach) spam his ult receive?",
+        "Can Hanamaki BB spam his ultimate at R1?",
+        "how often does Hanamaki Blazing Beach use his ult per match?",
+        "Kann Hanamaki Blazing Beach mit R1 seine Ult spammen?"
+      ],
+      "must": "yes|ja|almost|8"
+    },
+    {
+      "id": "card-reset",
+      "date": "2026-12-24",
+      "title": "Can I reset a card and get its levels, gold or copies back?",
+      "answer": "No, the game has no function that resets a card, so think before you level. The closest thing is Dismantle Players: it destroys the card for good and returns 60 % of its EXP, a part of the star gold and vouchers for the Dismantle Store. Nothing comes back for copies and skill levels. Moving levels to another card only works in the event Resonance Swap.",
+      "sure": "table",
+      "proof": "Global tables of 23 December 2026 (resVersion 167577: reslove, recycle) and rule text 17. All 123 game texts with \"reset\" next to \"player\" or \"level\" are about skills, pity, lineups or the weekly reset, and the Chinese originals have no word for it either.",
+      "more": [
+        "Vouchers depend only on the rarity, stars change nothing: N 1, R 5, SR 20 Basic Vouchers; SSR 5, UR 20, SP 20 Deluxe Vouchers. Gold depends on the stars: 3 stars 50,000, 4 stars 100,000, 5 stars 150,000, 6 stars 200,000. So leveling a card before you dismantle it only costs you.",
+        "One Healthy Milk (one skill level for a card up to SSR) costs 20 Deluxe Vouchers, once per month: 4 SSR cards or 1 UR or SP.",
+        "Dismantling opens at account level 19. A card in your defense lineup, in the Triple Clash or Champion's Trial team, at work in the Base or shown on your profile cannot be dismantled.",
+        "Resonance Swap trades the Resonance and Skill Levels of two cards of the same rarity. Global has not had this event yet: search \"resonance swap event\"."
+      ],
+      "keys": "reset resets resetting refund refunded undo revert return back dismantle dismantling dismantled store voucher vouchers recycle scrap sell delete level levels leveled gold exp materials material copies copy lose lost wasted unwanted zurücksetzen zurückbekommen rückgängig zerlegen auflösen verkaufen löschen",
+      "weak": "back return level levels gold exp copies copy lose lost store materials material sell delete",
+      "phrases": [
+        "reset a card",
+        "reset my card",
+        "reset a player",
+        "reset a character",
+        "dismantle players",
+        "dismantle store",
+        "karte zurücksetzen",
+        "spieler zurücksetzen",
+        "karten zerlegen"
+      ],
+      "need": [
+        "\\b(cards?|karten?|players?|spieler\\w*|characters?|charakter\\w*|level\\w*|dismantl\\w*|zerleg\\w*|auflos\\w*|refund\\w*|gold|exp|material\\w*|unwanted)\\b"
+      ],
+      "ask": [
+        "can I reset a card",
+        "do I lose materials when I reset a card",
+        "can I get my gold back after leveling the wrong card",
+        "what does dismantle do",
+        "what do I get for dismantling a player",
+        "Kann ich eine Karte zurücksetzen?",
+        "Bekomme ich das Gold zurück, wenn ich eine Karte zurücksetze?"
+      ],
+      "must": "\\bno\\b|nein|cannot|can.t|not possible|nicht|kein|dismantl|zerleg",
+      "never": "yes, you can reset"
     }
   ]
 }

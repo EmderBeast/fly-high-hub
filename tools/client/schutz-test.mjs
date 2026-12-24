@@ -70,6 +70,10 @@ const who = (auth, ip = "9.9.9.9") => new Request("https://x/api/bot/x", { heade
   ok(await isBot(who(REAL), env) === true, "Discord antwortet nicht: unser Bot gilt weiter");
   isBot = await instance(); ok(await isBot(who("Bot " + "neu".padEnd(50, "x"), "7.7.7.7"), env) === false, "ein unbekannter Token gilt dann nicht");
   isBot = await instance(); later(40 * 3600e3); ok(await isBot(who(REAL, "8.8.8.8"), env) === false, "nach mehr als einem Tag ohne Antwort ist Schluss");
+  asked = []; await seq(50, () => isBot(who(REAL, "8.8.8.8"), env)); const none = asked.length; discord = works; later(40 * 3600e3 + 21e3);
+  ok(none === 0 && await isBot(who(REAL, "8.8.8.8"), env) === true, "keine Antwort ist keine Ablehnung: nach 20 Sekunden fragt er wieder, aber nicht bei jedem Aufruf", none); later(80 * 3600e3); isBot = await instance();
+  { let wait = 0; const real = AbortSignal.timeout; AbortSignal.timeout = ms => { wait = ms; return real.call(AbortSignal, ms); }; await isBot(who(REAL, "8.8.8.8"), env); const long = wait; later(82 * 3600e3); isBot = await instance(); await isBot(who(REAL, "8.8.8.8"), env); AbortSignal.timeout = real; ok(long === 10000 && wait === 2500, "auf Discord wartet er kurz, wenn der Token bekannt ist, sonst länger", [long, wait]); }
+  later(5 * 3600e3); raw.exec("DELETE FROM bot_token"); discord = works; isBot = await instance(); later(0); await isBot(who(REAL, "8.8.8.9"), env);
   isBot = await instance(); later(3 * 3600e3); discord = () => ({ s: 401 }); ok(await isBot(who(REAL), env) === false, "Discord sagt nein (Token getauscht): sofort nein");
   isBot = await instance(); discord = () => ({ down: true }); ok(await isBot(who(REAL), env) === false && raw.prepare(`SELECT COUNT(*) AS n FROM bot_token`).get().n === 0, "und dabei bleibt es, auch wenn Discord danach nicht antwortet");
   Date.now = now0; const K = "k".repeat(40), e = { ...env, HFH_BOT_KEY: K }; asked = []; isBot = await instance();
@@ -117,7 +121,11 @@ const who = (auth, ip = "9.9.9.9") => new Request("https://x/api/bot/x", { heade
   const L = (await go("3.3.3.4")).j, k = new URL(L.url).searchParams.get("k");
   ok((await call(client, "/api/client/link/approve", { h: cook("B"), body: { code: L.code, k } })).s === 200, "der neue Code lässt sich bestätigen");
   const p = await call(client, "/api/client/link/poll", { body: { code: L.code, secret: L.secret } });
-  ok(p.j.status === "ok" && (await call(client, "/api/client/me", { method: "GET", h: { authorization: "Bearer " + p.j.token } })).j.user.id === "dB", "und der Client ist verbunden"); }
+  ok(p.j.status === "ok" && (await call(client, "/api/client/me", { method: "GET", h: { authorization: "Bearer " + p.j.token } })).j.user.id === "dB", "und der Client ist verbunden");
+  // am selben Tag immer wieder, je zehn Minuten später (ab Mittag, damit nie ein Tageswechsel dazwischen liegt)
+  const real = Date.now, noon = Math.floor(real() / 864e5) * 864e5 + 432e5; let day = 0;
+  for (let i = 0; i < 8; i++) { Date.now = () => noon + i * 600e3; day += (await seq(45, () => go("3.3.3.5"))).filter(r => r.s === 200).length; }
+  Date.now = real; ok(day === 200, `Verbinden: 200-mal am Tag je Anschluss (${day})`); }
 
 // ---------- Platz in der Datenbank ----------
 const sim = (lines, i = 0) => call(simdata, "/api/client/simdata", { ip: "2.2.2." + (i >> 5), body: new Uint8Array(gzipSync(lines.join("\n"))), h: { "content-type": "application/gzip", "x-hfh-kind": "cc", "x-hfh-match": i.toString(16).padStart(64, "0") } });
@@ -170,7 +178,12 @@ const konto = (u, len = 100, uid = "555") => call(client, "/api/client/konto", {
   await seq(20, i => hit({ e: "erfunden" + i, p: "wiki/home" })); await hit({ p: "wiki/home" });
   ok(n(`SELECT COUNT(*) AS n FROM stat_days`) === rows && get("pv") === 3, "Tagesgrenze erreicht: keine neuen Schlüssel mehr, bekannte zählen weiter");
   const all = await call(stats, "/api/stats/sum?days=1", { method: "GET", h: cook("BOSS") }); ok(all.s === 200 && !JSON.stringify(all.j).includes("#n") && all.j.rows.length === rows - 1, "die Übersicht zeigt nur echte Schlüssel");
-  await seq(80, i => hit({ p: "cc" }, "2001:db8:1:2::" + i.toString(16))); ok(get("pg:cc") === 0 && get("pv") === 63, `ein IPv6-Anschluss zählt zusammen (${get("pv")})`); }
+  await seq(80, i => hit({ p: "cc" }, "2001:db8:1:2::" + i.toString(16))); ok(get("pg:cc") === 0 && get("pv") === 63, `ein IPv6-Anschluss zählt zusammen (${get("pv")})`);
+  // ein Anschluss, der eine Stunde lang jede Minute 60 neue Besuche meldet: geschriebene Zeilen sind am Tag knapp
+  raw.exec(`DELETE FROM stat_days`); const real = Date.now, t0 = Math.floor(real() / 36e5) * 36e5 + 1000, sum = () => n(`SELECT COALESCE(SUM(n), 0) AS n FROM stat_days WHERE k != '#n'`);
+  for (let m = 0; m < 59; m++) { Date.now = () => t0 + m * 6e4; await seq(60, () => hit({ p: "wiki/home", v: 1, s: "discord", l: "de", d: 1, n: 1, a: 1 }, "1.1.1.9")); }
+  const one = sum(); await hit({ p: "wiki/home" }, "1.1.1.8"); const other = sum() - one; Date.now = () => t0 + 36e5; await hit({ p: "wiki/home" }, "1.1.1.9"); const later1 = sum() - one - other; Date.now = real;
+  ok(one <= 1500 && one > 1000 && other === 2 && later1 === 2, `je Anschluss höchstens 1500 Zeilen in der Stunde (${one}), andere zählen weiter (${other}), in der nächsten Stunde geht es weiter (${later1})`); }
 
 // ---------- Meldungen in der Community ----------
 { fresh(); const C = (u, m, p, b) => call(com, "/api/com/" + p, { method: m, h: u ? cook(u) : {}, body: b });

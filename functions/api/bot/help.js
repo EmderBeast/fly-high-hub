@@ -8,13 +8,13 @@ import { isBot } from "../../../chat-api/bot.js";
 import { ensure, json, err, askHelp, stableVersion, store, limits } from "../client/help.js";
 import { checkReport, scrubText, summarize } from "../../../chat-api/clienthelp.js";
 import { spend } from "../../../chat-api/limit.js";
+import { readJson, badBody } from "../../../chat-api/body.js";
+import { noTable } from "../../../chat-api/token.js";
 
 const validDiscord = s => typeof s === "string" && /^\d{15,21}$/.test(s);
 
 async function linked(db, uid) {
-  const t = await db.prepare(`SELECT name FROM sqlite_master WHERE type = 'table' AND name = 'bot_links'`).first();
-  if (!t) return false;
-  const r = await db.prepare(`SELECT linked FROM bot_links WHERE uid = ?`).bind(uid).first();
+  const r = await db.prepare(`SELECT linked FROM bot_links WHERE uid = ?`).bind(uid).first().catch(noTable());
   return !!(r && r.linked);
 }
 async function latest(db, uid) {
@@ -31,9 +31,8 @@ export async function onRequest({ request: req, env }) {
     let did, question = "";
     if (req.method === "GET") did = url.searchParams.get("discord") || "";
     else if (req.method === "POST") {
-      const t = await req.text(); if (t.length > 4000) return err("too_big", 413);
-      let b; try { b = JSON.parse(t || "{}"); } catch (e) { return err("bad_json"); }
-      did = String((b && b.discord) || ""); question = scrubText(String((b && b.question) || "").slice(0, 500), "question").trim();
+      let b; try { b = await readJson(req, 4000, 12000); } catch (e) { return badBody(e); }
+      did = String(b.discord || ""); question = scrubText(String(b.question || "").slice(0, 500), "question").trim();
     } else return err("method", 405);
     if (!validDiscord(did)) return err("bad_discord");
     const uid = "d" + did;

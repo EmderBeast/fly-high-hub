@@ -40,7 +40,7 @@ const TARGETS = [
       'data_index.js': 'Peak hält den Global-Stand fest (HFH.GLOBAL_LAST); der Kern rückt ihn nach dem Release-Plan vor. Angleichen = eigene Entscheidung, ändert den Global-Pool in Peak.',
       'cheers.js': 'Peak rechnet ohne Konto-Cheers (alle Cheers nicht im Besitz, beide Teams mit cheerMax).'
     },
-    data: {kind: 'hfh-raw'}},
+    data: {kind: 'hfh-raw'}, version: true, line: true},         // Peak zeigt „Was ist neu“ nicht: vom Abschnitt changelog.js bleibt nur die Versionszeile
   {key: 'wiki', name: 'Wiki (Team Builder)', file: 'wiki/lib/engine.js', mark: 'slash', files: CORE,
     drop: ['changelog.js']}                                      // das Wiki braucht nur die Team-Wertung, nicht die Liste "Was ist neu"
   // Match Guess (tools/matchguess/mg.cjs) hat seit 22.12.2026 keine eigene Kopie mehr: es liest bei jedem Lauf die Peak-Seite.
@@ -54,7 +54,7 @@ const sha = s => crypto.createHash('sha256').update(s).digest('hex');
 const lf = s => s.replace(/\r\n/g, '\n');
 const esc = s => s.replace(/<\/script/gi, '<\\/script');          // wie live/build.js: "</script" darf im Seitentext nicht stehen
 const unesc = s => s.replace(/<\\\/script/gi, '</script');
-const read = f => fs.readFileSync(path.join(ROOT, f), 'utf8');
+const read = f => lf(fs.readFileSync(path.join(ROOT, f), 'utf8'));           // Windows holt die Dateien mit \r\n ab, der Kern-Abzug und die Prüfsummen kennen nur \n
 
 // ---------------------------------------------------------------- Kern lesen / holen
 function loadCore() {
@@ -62,10 +62,10 @@ function loadCore() {
   if (!fs.existsSync(mf)) throw new Error('sim/core/manifest.json fehlt: erst --from <Simulator-Repo> laufen lassen');
   const m = JSON.parse(fs.readFileSync(mf, 'utf8')), src = {};
   for (const f of m.order) {
-    src[f] = fs.readFileSync(path.join(CDIR, 'src', f), 'utf8');
+    src[f] = lf(fs.readFileSync(path.join(CDIR, 'src', f), 'utf8'));
     if (sha(src[f]) !== m.files[f].sha256) throw new Error(`sim/core/src/${f} passt nicht zu manifest.json (von Hand geändert?). Kern nur über --from ändern.`);
   }
-  const data = fs.readFileSync(path.join(CDIR, 'data', 'hfh_data.json'), 'utf8');
+  const data = lf(fs.readFileSync(path.join(CDIR, 'data', 'hfh_data.json'), 'utf8'));
   if (sha(data) !== m.data.sha256) throw new Error('sim/core/data/hfh_data.json passt nicht zu manifest.json');
   return {m, src, data};
 }
@@ -164,6 +164,14 @@ function newsState(t, text, secs, core) {
     }};
 }
 
+// Peak braucht aus changelog.js nur die Versionsnummer (23.12.2026: vorher lag dort die ganze Liste, 0,45 MB, und die Nummer blieb auf 4.63.293 stehen)
+function lineState(t, text, secs, core) {
+  if (!t.line) return null;
+  const sec = secs.find(x => x.name === NEWS), want = `(typeof window !== 'undefined' ? window : globalThis).HFH.VERSION = '${core.m.version}';\n`;
+  if (!sec) throw new Error(`${t.file}: Abschnitt ${NEWS} fehlt`);
+  return {ok: text.slice(sec.from, sec.to).trim() === want.trim(), why: 'Version', write: s => { const x = sections(s, t.mark).find(y => y.name === NEWS); return s.slice(0, x.from) + want + '\n' + s.slice(x.to); }};
+}
+
 // ---------------------------------------------------------------- prüfen / schreiben
 function run(mode) {
   const core = loadCore(), write = mode === 'write';
@@ -179,7 +187,7 @@ function run(mode) {
     }
     const mine = diff.filter(f => !local[f]), ds = t.pin ? null : dataState(t, text, core);
     const drop = t.pin ? [] : secs.filter(x => (t.drop || []).includes(x.name)).map(x => x.name);
-    const ns = t.pin ? null : newsState(t, text, secs, core);
+    const ns = t.pin ? null : newsState(t, text, secs, core) || lineState(t, text, secs, core);
     if (t.pin) {
       console.log(`- ${t.name} (${t.file}): ANGEHALTEN auf altem Stand, ${diff.length} von ${t.files.length} Dateien weichen ab. ${t.pin}`);
       continue;
@@ -192,9 +200,9 @@ function run(mode) {
       for (const s of secs.filter(x => mine.includes(x.name) || drop.includes(x.name)).sort((a, b) => b.from - a.from))
         text = drop.includes(s.name) ? text.slice(0, s.at) + text.slice(s.to) : text.slice(0, s.from) + body(core.src[s.name]) + text.slice(s.to);
       if (ds && !ds.ok) text = dataState(t, text, core).write(text);
-      if (ns && !ns.ok) { text = newsState(t, text, sections(text, t.mark), core).write(text); newVersion = true; }
+      if (ns && !ns.ok) { text = ns.write(text); newVersion = true; }
       fs.writeFileSync(path.join(ROOT, t.file), text);
-      console.log(`- ${t.name} (${t.file}): geschrieben (${mine.join(', ') || 'keine Datei'}${ds && !ds.ok ? ', Spieldaten' : ''}${ns && !ns.ok ? ', Was ist neu' : ''}${drop.length ? ', entfernt: ' + drop.join(', ') : ''})`);
+      console.log(`- ${t.name} (${t.file}): geschrieben (${mine.join(', ') || 'keine Datei'}${ds && !ds.ok ? ', Spieldaten' : ''}${ns && !ns.ok ? ', ' + (t.line ? 'Version' : 'Was ist neu') : ''}${drop.length ? ', entfernt: ' + drop.join(', ') : ''})`);
     } else if (mine.length || drop.length || (ds && !ds.ok) || (ns && !ns.ok) || !ver) {
       bad++;
       console.log(`- ${t.name} (${t.file}): WEICHT AB: ${[...mine, ...drop.map(f => f + ' (gehört hier nicht hin)'), ...(ds && !ds.ok ? ['Spieldaten'] : []), ...(ns && !ns.ok ? [ns.why] : []), ...(ver ? [] : ['Version'])].join(', ')}`);
@@ -208,6 +216,11 @@ function run(mode) {
       try { execFileSync(process.execPath, [path.join(ROOT, f)], {cwd: ROOT, stdio: 'ignore'}); console.log(`  neu gebaut: node ${f}`); }
       catch (e) { console.log(`  ACHTUNG: node ${f} schlug fehl, bitte von Hand laufen lassen (${String(e.message).split('\n')[0]})`); }
     }
+  }
+  // wiki/lib/werte.js ist ein kleiner Auszug aus wiki/lib/engine.js und geht mit dem Kern mit
+  if (write && fs.existsSync(path.join(ROOT, 'tools/wiki/leicht.cjs'))) {
+    try { console.log('  ' + execFileSync(process.execPath, [path.join(ROOT, 'tools/wiki/leicht.cjs')], {cwd: ROOT, encoding: 'utf8'}).trim().replace(/\n/g, '\n  ')); }
+    catch (e) { console.log(`  ACHTUNG: node tools/wiki/leicht.cjs schlug fehl, bitte von Hand laufen lassen (${String(e.message).split('\n')[0]})`); }
   }
   if (mode === 'check' && bad) {
     console.log(`\n${bad} Stelle(n) weichen vom Kern ab. Nicht von Hand angleichen: Kern im Simulator-Repo ändern, dann\n  node tools/sim/sync.cjs --from <Simulator-Repo>\nWurde nur eine Stelle von Hand geändert: Änderung ins Simulator-Repo bringen oder mit --write zurücksetzen.`);

@@ -15,6 +15,7 @@ import { SYSTEM } from "../../chat-api/prompt.js";
 import DATA from "../../chat-api/daten.js";
 import { searchWiki, bannerOverview, prepare } from "../../chat-api/hub.js";
 import { diamonds, gacha } from "../../chat-api/calc.js";
+import { readText } from "../../chat-api/body.js";
 import { take, spend, anon } from "../../chat-api/limit.js";
 import { claude } from "../../chat-api/claude.js";
 
@@ -41,11 +42,16 @@ const TOOLS = [
   },
   {
     name: "calc_diamonds",
-    description: "The site's Diamond calculator. Diamonds on a date or when a player's next banner starts (Global by default; estimated date for JP-only players), and/or the date a diamond goal is reached. Uses the site's example income of an active player unless the user gives his own sources.",
+    description: "The site's Diamond calculator and pull planner. Diamonds, tickets and pulls on a date, or on the first and last day of a player's next banner with the chance to get him (Global by default; estimated date for JP-only players), and/or the date a diamond goal is reached. Uses the site's example income of an active player and the free rewards of running and coming events unless the user gives his own sources.",
     input_schema: {
       type: "object",
       properties: {
         current: { type: "number", description: "Diamonds the user has now." },
+        sp_tickets: { type: "number", description: "Supreme Recruit Tickets he has now." },
+        ur_tickets: { type: "number", description: "Ultra Recruit Tickets he has now." },
+        memory_tickets: { type: "number", description: "Memory Recruit Tickets he has now." },
+        pity: { type: "number", description: "Pulls since the last hit on this banner type (with player)." },
+        copies: { type: "number", description: "Copies wanted of the player (default 1)." },
         player: { type: "string", description: "Player whose next banner is the target date, e.g. \"Oikawa School Festival\"." },
         region: { type: "string", enum: ["gl", "jp"], description: "Banner region for player, default gl." },
         date: { type: "string", description: "Target date YYYY-MM-DD (instead of player)." },
@@ -57,7 +63,8 @@ const TOOLS = [
         premium_pass: { type: "number", description: "Paid Premium Monthly Pass: diamonds per day (0 or missing = no pass)." },
         dailies: { type: "string", enum: ["all", "none"], description: "none = does not do the dailies (Daily Mission, Training Program, Peak Daily Challenge, Daily Comfort Pack, Quiz)." },
         ranks: { type: "string", enum: ["good", "none"], description: "Rank rewards (Peak, Triple Clash, Match Streaks, Specialty Trial): good = example values, none = gets none. For other values pass them in sources." },
-        extras: { type: "string", enum: ["all", "none"], description: "Club Bonus, Instagram, Character Event, Casual Games, Triple Clash, Garden Order Goals." },
+        extras: { type: "string", enum: ["all", "none"], description: "none = no club and no events (Club Bonus, Instagram, Character Event, Casual Games, Triple Clash, Garden Order Goals, all event rewards). If only one is missing use off." },
+        shops: { type: "string", enum: ["all", "none"], description: "none = does not buy the tickets in the Triple Clash, Match Streak and Bonus Training shops." },
         off: { type: "array", items: { type: "string" }, description: "Single sources the user does not get, by name." },
         sources: { type: "array", description: "The user's own income sources; same name replaces an example source.", items: { type: "object", properties: { name: { type: "string" }, amount: { type: "number" }, freq: { type: "string", enum: ["daily", "weekly", "biweekly", "monthly", "once"] }, date: { type: "string" } }, required: ["amount", "freq"] } },
       },
@@ -66,12 +73,12 @@ const TOOLS = [
   },
   {
     name: "gacha_odds",
-    description: "The site's Gacha calculator: pulls and diamonds needed for a player (average, 50 %, 90 %, guarantee) with pity, tickets and copies, and the chance with a given number of diamonds. 1 pull = 150 diamonds.",
+    description: "The site's Gacha calculator: pulls and diamonds needed for a player or a memory (average, 50 %, 90 %, guarantee) with pity, tickets and copies, and the chance with a given number of diamonds. Counts the tickets a banner gives back and its free copy at pull 200. 1 pull = 150 diamonds, on memory banners 100.",
     input_schema: {
       type: "object",
       properties: {
         player: { type: "string", description: "Player (sets the rarity and shows the next banner)." },
-        rarity: { type: "string", enum: ["SP", "UR", "SSR"], description: "If no player is given." },
+        rarity: { type: "string", enum: ["SP", "UR", "SSR", "MEMORY"], description: "If no player is given. MEMORY = memory banner (Supreme Memory)." },
         copies: { type: "number", description: "Copies wanted (default 1)." },
         pity: { type: "number", description: "Pulls already done on this banner type without a hit." },
         tickets: { type: "number", description: "Recruit tickets for this banner type." },
@@ -118,24 +125,19 @@ export async function onRequestPost({ request, env }) {
 
   if (!env.ACCOUNTS_DB) return reply(request, 503, { error: "not_configured" });
 
-  let body;
+  let question, history, image = null;
   try {
-    if (Number(request.headers.get("Content-Length")) > MAX_BODY) return reply(request, 413, { error: "bad_image" });
-    const text = await request.text();
-    if (text.length > MAX_BODY) return reply(request, 413, { error: "bad_image" });
-    body = JSON.parse(text);
-  } catch { return reply(request, 400, { error: "bad_request" }); }
-  if (!body || typeof body !== "object") return reply(request, 400, { error: "bad_request" });
-  const question = String(body.question || "").trim();
+    const body = JSON.parse(await readText(request, MAX_BODY)), pic = body.image;
+    question = String(body.question || "").trim();
+    if (pic && typeof pic.data === "string") {
+      if (!/^image\/(jpeg|png|webp)$/.test(pic.media_type) || pic.data.length > 1_500_000) return reply(request, 400, { error: "bad_image" });
+      image = { media_type: String(pic.media_type), data: pic.data };
+    }
+    history = (Array.isArray(body.history) ? body.history : []).slice(-8)
+      .map((m) => `${m && m.role === "assistant" ? "Assistant" : "Visitor"}: ${String((m && m.text) || "").slice(0, 1200)}`).join("\n");
+  } catch (e) { return e.message === "too_big" ? reply(request, 413, { error: "bad_image" }) : reply(request, 400, { error: "bad_request" }); }
   if (!question) return reply(request, 400, { error: "empty" });
   if (question.length > QUESTION_MAX) return reply(request, 400, { error: "too_long", max: QUESTION_MAX });
-  let image = null;
-  if (body.image && typeof body.image.data === "string") {
-    if (!/^image\/(jpeg|png|webp)$/.test(body.image.media_type) || body.image.data.length > 1_500_000) return reply(request, 400, { error: "bad_image" });
-    image = { media_type: body.image.media_type, data: body.image.data };
-  }
-  const history = (Array.isArray(body.history) ? body.history : []).slice(-8)
-    .map((m) => `${m && m.role === "assistant" ? "Assistant" : "Visitor"}: ${String((m && m.text) || "").slice(0, 1200)}`).join("\n");
 
   // Erst zählen, dann die KI fragen: so kommen auch viele Anfragen zur selben Zeit nicht über die Grenzen
   const perVisitor = Number(env.CHAT_PER_VISITOR) || 15, perDay = Number(env.CHAT_PER_DAY) || 300, db = env.ACCOUNTS_DB;

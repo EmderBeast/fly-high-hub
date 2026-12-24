@@ -35,8 +35,8 @@ const TX = {
     toastManual: 'Manuell: du entscheidest selbst', toastAuto: v => `Auto-Spiel x${v}`,
     v: {serve: 'schlägt auf', receive: 'nimmt an', set: 'spielt zu', spike: 'greift an', dump: 'spielt einen Setter Dump', block: 'führt den Block an', save: 'rettet den Ball'},
     fol: a => `${a} springt mit`, fols: a => `${a} springen mit`, and: ' und ',
-    o: {serve: 'Gegner schlägt auf', receive: 'Gegner nimmt an', set: 'Gegner spielt zu', spike: 'Gegner greift an', free: 'Gegner spielt einen freien Ball'},
-    res: {kill: 'Blockpunkt!', touch: 'Block berührt, wir nehmen an', back: 'Übers Netz zurück, der Gegner greift wieder an', miss: 'Am Block vorbei', recBad: 'Annahme misslungen'},
+    o: {serve: 'Gegner schlägt auf', receive: 'Gegner nimmt an', set: 'Gegner spielt zu', spike: 'Gegner greift an', free: 'Gegner spielt einen freien Ball', block: 'Gegner blockt', save: 'Gegner rettet den Ball', dump: 'Gegner spielt einen Setter Dump'},
+    res: {kill: 'Blockpunkt!', touch: 'Block berührt, wir nehmen an', thru: 'Durch den Block, der Ball ist unten', back: 'Geblockt, der Gegner rettet den Ball: wir greifen an', miss: 'Am Block vorbei', recBad: 'Annahme misslungen'},
     pt: (a, b) => `Punkt für dich · ${a}:${b}`, ptx: (a, b) => `Punkt für den Gegner · ${a}:${b}`, sub: (a, b) => `Wechsel: ${a} kommt für ${b}`, awaken: 'Team Morale Awakening!',
     awTeam: p => `Alle Teamwerte +${p} %`, crit: 'kritisch', noSkill: 'ohne Skill', banWin: 'PUNKT!', banLose: 'Punkt für den Gegner', banAwake: 'TEAM MORALE AWAKENING',
     ask: {serve: 'Aufschlag', attack: 'Angreifer wählen', block: 'Blocker wählen'}, exp: 'erwartet',
@@ -54,8 +54,8 @@ const TX = {
     toastManual: 'Manual: you decide', toastAuto: v => `Auto play x${v}`,
     v: {serve: 'serves', receive: 'receives', set: 'sets', spike: 'spikes', dump: 'plays a setter dump', block: 'leads the block', save: 'saves the ball'},
     fol: a => `${a} jumps along`, fols: a => `${a} jump along`, and: ' and ',
-    o: {serve: 'Opponent serves', receive: 'Opponent receives', set: 'Opponent sets', spike: 'Opponent spikes', free: 'Opponent plays a free ball'},
-    res: {kill: 'Block point!', touch: 'Block touch, we receive', back: 'Back over the net, the opponent attacks again', miss: 'Past the block', recBad: 'Receive failed'},
+    o: {serve: 'Opponent serves', receive: 'Opponent receives', set: 'Opponent sets', spike: 'Opponent spikes', free: 'Opponent plays a free ball', block: 'Opponent blocks', save: 'Opponent saves the ball', dump: 'Opponent plays a setter dump'},
+    res: {kill: 'Block point!', touch: 'Block touch, we receive', thru: 'Through the block, the ball is down', back: 'Blocked, the opponent saves the ball: we attack', miss: 'Past the block', recBad: 'Receive failed'},
     pt: (a, b) => `Your point · ${a}:${b}`, ptx: (a, b) => `Opponent's point · ${a}:${b}`, sub: (a, b) => `Sub: ${a} comes in for ${b}`, awaken: 'Team Morale Awakening!',
     awTeam: p => `All Team Stat +${p}%`, crit: 'critical', noSkill: 'no skill', banWin: 'POINT!', banLose: 'Opponent scores', banAwake: 'TEAM MORALE AWAKENING',
     ask: {serve: 'Serve', attack: 'Choose spiker', block: 'Choose blocker'}, exp: 'expected',
@@ -73,8 +73,8 @@ const TX = {
     toastManual: 'Manuel : tu décides', toastAuto: v => `Jeu auto x${v}`,
     v: {serve: 'sert', receive: 'réceptionne', set: 'fait la passe', spike: 'attaque', dump: 'fait un setter dump', block: 'mène le contre', save: 'sauve le ballon'},
     fol: a => `${a} saute avec`, fols: a => `${a} sautent avec`, and: ' et ',
-    o: {serve: 'L’adversaire sert', receive: 'L’adversaire réceptionne', set: 'L’adversaire fait la passe', spike: 'L’adversaire attaque', free: 'L’adversaire renvoie une balle facile'},
-    res: {kill: 'Point de contre !', touch: 'Contre touché, on réceptionne', back: 'Retour par-dessus le filet, l’adversaire attaque encore', miss: 'Le contre est passé', recBad: 'Réception ratée'},
+    o: {serve: 'L’adversaire sert', receive: 'L’adversaire réceptionne', set: 'L’adversaire fait la passe', spike: 'L’adversaire attaque', free: 'L’adversaire renvoie une balle facile', block: 'L’adversaire contre', save: 'L’adversaire sauve le ballon', dump: 'L’adversaire fait un setter dump'},
+    res: {kill: 'Point de contre !', touch: 'Contre touché, on réceptionne', thru: 'À travers le contre, le ballon est au sol', back: 'Contré, l’adversaire sauve le ballon : à nous d’attaquer', miss: 'Le contre est passé', recBad: 'Réception ratée'},
     pt: (a, b) => `Point pour toi · ${a}:${b}`, ptx: (a, b) => `Point pour l’adversaire · ${a}:${b}`, sub: (a, b) => `Remplacement : ${a} entre pour ${b}`, awaken: 'Team Morale Awakening !',
     awTeam: p => `Toutes les stats de l’équipe +${p} %`, crit: 'critique', noSkill: 'sans compétence', banWin: 'POINT !', banLose: 'Point pour l’adversaire', banAwake: 'TEAM MORALE AWAKENING',
     ask: {serve: 'Service', attack: 'Choisis l’attaquant', block: 'Choisis le contre'}, exp: 'attendu',
@@ -92,8 +92,8 @@ const TX = {
     toastManual: 'Manual: decides tú', toastAuto: v => `Juego auto x${v}`,
     v: {serve: 'saca', receive: 'recibe', set: 'coloca', spike: 'remata', dump: 'hace un setter dump', block: 'dirige el bloqueo', save: 'salva el balón'},
     fol: a => `${a} salta también`, fols: a => `${a} saltan también`, and: ' y ',
-    o: {serve: 'El rival saca', receive: 'El rival recibe', set: 'El rival coloca', spike: 'El rival remata', free: 'El rival devuelve un balón fácil'},
-    res: {kill: '¡Punto de bloqueo!', touch: 'Bloqueo tocado, recibimos', back: 'Vuelve por encima de la red, el rival ataca de nuevo', miss: 'Pasó el bloqueo', recBad: 'Recepción fallida'},
+    o: {serve: 'El rival saca', receive: 'El rival recibe', set: 'El rival coloca', spike: 'El rival remata', free: 'El rival devuelve un balón fácil', block: 'El rival bloquea', save: 'El rival salva el balón', dump: 'El rival hace un setter dump'},
+    res: {kill: '¡Punto de bloqueo!', touch: 'Bloqueo tocado, recibimos', thru: 'Atraviesa el bloqueo, el balón cae', back: 'Bloqueado, el rival salva el balón: atacamos nosotros', miss: 'Pasó el bloqueo', recBad: 'Recepción fallida'},
     pt: (a, b) => `Punto para ti · ${a}:${b}`, ptx: (a, b) => `Punto del rival · ${a}:${b}`, sub: (a, b) => `Cambio: entra ${a} por ${b}`, awaken: '¡Team Morale Awakening!',
     awTeam: p => `Todas las stats del equipo +${p} %`, crit: 'crítico', noSkill: 'sin habilidad', banWin: '¡PUNTO!', banLose: 'Punto del rival', banAwake: 'TEAM MORALE AWAKENING',
     ask: {serve: 'Saque', attack: 'Elige rematador', block: 'Elige bloqueador'}, exp: 'esperado',
@@ -111,8 +111,8 @@ const TX = {
     toastManual: 'Manual: você decide', toastAuto: v => `Jogo auto x${v}`,
     v: {serve: 'saca', receive: 'recebe', set: 'levanta', spike: 'ataca', dump: 'faz um setter dump', block: 'comanda o bloqueio', save: 'salva a bola'},
     fol: a => `${a} salta junto`, fols: a => `${a} saltam junto`, and: ' e ',
-    o: {serve: 'O adversário saca', receive: 'O adversário recebe', set: 'O adversário levanta', spike: 'O adversário ataca', free: 'O adversário devolve uma bola fácil'},
-    res: {kill: 'Ponto de bloqueio!', touch: 'Bloqueio tocou, nós recebemos', back: 'Volta por cima da rede, o adversário ataca de novo', miss: 'Passou pelo bloqueio', recBad: 'Recepção falhou'},
+    o: {serve: 'O adversário saca', receive: 'O adversário recebe', set: 'O adversário levanta', spike: 'O adversário ataca', free: 'O adversário devolve uma bola fácil', block: 'O adversário bloqueia', save: 'O adversário salva a bola', dump: 'O adversário faz um setter dump'},
+    res: {kill: 'Ponto de bloqueio!', touch: 'Bloqueio tocou, nós recebemos', thru: 'Atravessou o bloqueio, a bola caiu', back: 'Bloqueado, o adversário salva a bola: nós atacamos', miss: 'Passou pelo bloqueio', recBad: 'Recepção falhou'},
     pt: (a, b) => `Ponto para você · ${a}:${b}`, ptx: (a, b) => `Ponto do adversário · ${a}:${b}`, sub: (a, b) => `Substituição: entra ${a} no lugar de ${b}`, awaken: 'Team Morale Awakening!',
     awTeam: p => `Todos os atributos do time +${p} %`, crit: 'crítico', noSkill: 'sem habilidade', banWin: 'PONTO!', banLose: 'Ponto do adversário', banAwake: 'TEAM MORALE AWAKENING',
     ask: {serve: 'Saque', attack: 'Escolha o atacante', block: 'Escolha o bloqueador'}, exp: 'esperado',
@@ -257,7 +257,8 @@ function newSim() {
   sim.on('oppFreeBall', () => push('opp', {kind: 'free'}));
   sim.on('receiveEnd', e => { if (e.a && e.a.playEv) e.a.playEv.q = e.quality; if (e.quality === 'BAD') push('note', {text: 'recBad', id: e.a.actor.id, bad: true}); });
   sim.on('spikeResult', e => push('spikeRes', {scored: e.scored}));
-  sim.on('score', e => push('point', {mine: true, by: e.scorer ? e.scorer.id : null, how: e.action ? e.action.type : null}));
+  // a block point of ours comes without an action: then our last touch was the block (the ball drops close to the net)
+  sim.on('score', e => push('point', {mine: true, by: e.scorer ? e.scorer.id : null, how: e.action ? e.action.type : M.lastTouch && M.lastTouch.us && M.lastTouch.kind === 'block' ? 'block' : null}));
   // the opponent's point: after our own spike or dump they blocked it, otherwise their spike went through
   sim.on('concede', () => push('point', {mine: false, how: M.lastTouch && M.lastTouch.us && (M.lastTouch.kind === 'spike' || M.lastTouch.kind === 'dump') ? 'block' : 'spike'}));
   sim.on('lineup', () => push('lineup', {lineup: lineupOf(sim)}));
@@ -775,7 +776,7 @@ function oppTouchPt(kind) {
   const r = (a, b) => a + Math.random() * (b - a);
   if (kind === 'serve') return hp(SERVE_OPP[0], SERVE_OPP[1], 2.2);
   if (kind === 'receive' && M && M.serveDst) { const d = M.serveDst; M.serveDst = null; return d; } // where the serve came down (3D)
-  if (kind === 'receive') return hp(r(1.2, 7.8), r(2, 4), 1);
+  if (kind === 'receive' || kind === 'save') return hp(r(1.2, 7.8), r(2, 4), 1);
   if (kind === 'set') return hp(r(5, 6.5), 7.6, 2.6);
   if (kind === 'free') return hp(r(2, 7), r(3, 5.5), 1.2);
   return hp(r(1.5, 7.5), 7.9, 3.1);
@@ -888,7 +889,7 @@ async function animate(ev) {
     }
     case 'blockEnd': {
       const T = tx();
-      if (ev.res === 'miss') M.spikeDown = {from: 'opp'};
+      if (ev.res === 'miss' || ev.res === 'thru') M.spikeDown = {from: 'opp'};
       if (ev.res === 'kill') showFloat(T.res.kill, 'good');
       say({kind: 'res', res: ev.res}); await vsleep(dur(M.r3 ? 60 : 150)); break;
     }
@@ -1836,7 +1837,8 @@ function openSubs() {
   const draw = () => {
     const court = sim.court().filter(p => !p.isLibero), rep = sim.players.find(p => p.replaced);
     const outs = court.concat(rep ? [rep] : []);
-    const bench = sim.players.filter(p => !p.onCourt && !p.replaced && !p.isLibero && !M.subQueue.some(q => q.in === p.id));
+    // no libero (he only comes on for a libero) and no starter who is being served for (he comes back by himself)
+    const bench = sim.players.filter(p => !p.onCourt && !p.replaced && !p.isLibero && p.role !== 'Li' && !p.pinchOut && !M.subQueue.some(q => q.in === p.id));
     openSheet(`<div class="sh-head"><b>Wechsel</b><span>noch ${Math.max(0, left)} von ${sim.cc.maxSubs}</span><button class="pbtn ghost" id="shX">Schließen</button></div>
       <p class="hint">Wer raus soll, dann wer reinkommt. Der Wechsel passiert nach der laufenden Rallye.</p>
       ${rep && sim.cc.subBehindLibero !== false ? `<p class="hint">${esc(rep.short)} wird vom Libero vertreten. Wer für ihn reinkommt, bleibt hinter dem Libero, bis der auf Position 4 oder 1 muss.</p>` : ''}

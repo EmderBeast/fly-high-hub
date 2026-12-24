@@ -194,7 +194,9 @@ if (!isMainThread) {
       for (let c = 1; c <= 7; c++) if (c !== t.coach.id) { const q = clone(t); q.coach.id = c; out.push({key: `coach ${c}`, team: q}); }
       for (const id of [...endIds, 'random']) if (String(t.coach.target) !== String(id)) { const q = clone(t); q.coach.target = id; out.push({key: `coach target ${nm(+id) || id}`, team: q}); }
       for (const id of [...endIds, null]) if ((t.blockLead || null) !== id) { const q = clone(t); q.blockLead = id; out.push({key: `block leader ${nm(id)}`, team: q}); }
-      for (const s of ['auto', 1, 2, 3, 4, 5, 6]) if (String(t.setterSlot) !== String(s)) { const q = clone(t); q.setterSlot = s; out.push({key: `setter slot ${s}`, team: q}); }
+      // 23.12.2026: no step for the setter's place any more. The game always picks the setter itself (rule of 05.11.2026), so a team with a fixed
+      // place cannot be built: ten meta teams found that way were up to 20 points too good or too bad
+      if (t.setterSlot && t.setterSlot !== 'auto') { const q = clone(t); q.setterSlot = 'auto'; out.push({key: 'setter as in the game', team: q}); }
       for (const pol of ['smart', 'best']) if (t.attackPolicy !== pol) { const q = clone(t); q.attackPolicy = pol; out.push({key: `attack policy ${pol}`, team: q}); }
       if (side === 'a') { for (const id of [...endIds, null]) { const q = clone(t); q.opening = id ? [id, id, id, id] : []; if (JSON.stringify(q.opening) !== JSON.stringify(t.opening || [])) out.push({key: `opening ${nm(id)}`, team: q}); } }
       return out; },

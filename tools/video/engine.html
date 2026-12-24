@@ -233,6 +233,35 @@ const MAKERS = {
     if (d.awakeAt != null) r.upd = (lt) => { c.querySelector(".aw").style.opacity = 0.55 * clamp((lt - d.awakeAt) / 0.5); };
     return r;
   },
+  // Aufstellung mit geplanten Wechseln in EINEM Bild (Emder 14.12.2026): Feld oben (6 Plätze + Libero), Bank darunter, je Wechsel
+  // ein Pfeil Bank -> Feldplatz mit Ballwechsel. {x, y, tokens:[{pos,id,name,hl}], libero:{id,name}, subs:[{id,name,pos,label,cue|atF}]}
+  // Kettenwechsel (B für A, später C für B) haben denselben pos: ihre Pfeile enden nebeneinander, die Marke nennt den Ballwechsel.
+  subs: (sc, d) => {
+    const W = 1680, H = 800, CH = 420, P = { 4: [0, 0], 3: [0, 1], 2: [0, 2], 5: [1, 0], 6: [1, 1], 1: [1, 2] };
+    const xy = (p) => { const [back, col] = P[p]; return [330 + col * 420, back ? 300 : 110]; };
+    const r = add(sc, { anim: "pop", ...d }, "", "subs"); const c = r.el; c.style.width = W + "px"; c.style.height = H + "px";
+    const bg = document.createElement("div"); bg.style.cssText = `position:absolute;left:80px;top:0;width:${W - 160}px;height:${CH}px;background:var(--court,#e8b98e);border:8px solid var(--cline,#fbf6ee);border-top:14px solid var(--ink);box-shadow:10px 10px 0 rgba(25,23,20,.12)`; c.appendChild(bg);
+    const note = (t, x, y) => { const e = document.createElement("div"); e.textContent = t; e.style.cssText = `position:absolute;left:${x}px;top:${y}px;font-size:24px;font-weight:700;letter-spacing:2px`; c.appendChild(e); };
+    note("NET", W / 2 - 24, -42); note("BENCH", 0, 560);
+    const mk = (t, x, y, dim) => { const e = document.createElement("div"); e.className = "tok" + (t.hl ? " hl" : ""); e.style.left = x + "px"; e.style.top = y + "px"; e.style.opacity = dim || 1;
+      e.style.backgroundImage = `url(a/head/${t.id}.webp), url(a/ui/circle_${rarOf(t.id)}.webp)`; e.innerHTML = `<b>${esc(t.name)}</b>`; c.appendChild(e); return e; };
+    (d.tokens || []).forEach((t) => mk(t, ...xy(t.pos)));
+    if (d.libero) { mk(d.libero, 1590, 300); note("LIBERO", 1540, 210); }
+    const n = (d.subs || []).length, bx = (i) => 190 + i * ((W - 340) / Math.max(1, n - 1 || 1));
+    const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg"); svg.setAttribute("width", W); svg.setAttribute("height", H); svg.style.cssText = "position:absolute;left:0;top:0;overflow:visible"; c.appendChild(svg);
+    const seen = {}, arrows = (d.subs || []).map((q, i) => {
+      const [tx, ty] = xy(q.pos), k = seen[q.pos] = (seen[q.pos] || 0) + 1, x0 = bx(i), y0 = 610, x1 = tx + (k > 1 ? 80 : 46) * (x0 < tx ? -1 : 1), y1 = ty + (k > 1 ? 42 : 18);
+      const e = mk(q, x0, 660);
+      const path = document.createElementNS(svg.namespaceURI, "path"), my = (y0 + y1) / 2;
+      path.setAttribute("d", `M${x0} ${y0} C ${x0} ${my}, ${x1} ${my + 40}, ${x1} ${y1}`); path.setAttribute("fill", "none"); path.setAttribute("stroke", "#1d8a4c"); path.setAttribute("stroke-width", 9); svg.appendChild(path);
+      const head = document.createElementNS(svg.namespaceURI, "circle"); head.setAttribute("cx", x1); head.setAttribute("cy", y1); head.setAttribute("r", 14); head.setAttribute("fill", "#1d8a4c"); svg.appendChild(head);
+      const lab = document.createElement("div"); lab.textContent = q.label; lab.style.cssText = `position:absolute;left:${x0 - 92}px;top:${525 - (i % 2) * 46}px;width:184px;text-align:center;background:#1d8a4c;color:#fff;font-size:22px;font-weight:700;padding:5px 0`; c.appendChild(lab);
+      return { q, e, path, head, lab, len: null };
+    });
+    r.upd = (lt) => arrows.forEach((a) => { const at = atOf(sc, a.q), f = ease((lt - at) / 0.7); if (a.len == null) a.len = a.path.getTotalLength();
+      a.path.style.strokeDasharray = a.len; a.path.style.strokeDashoffset = a.len * (1 - f); a.path.style.opacity = f > 0 ? 1 : 0; a.head.style.opacity = f >= 1 ? 1 : 0; a.lab.style.opacity = f; a.e.style.opacity = 0.45 + 0.55 * f; });
+    return r;
+  },
   // Resonanz-Skala: {x, y, w, h?, id, name, steps: [{r: "R1", lines: ["D +5.2", "A +4.8"], level: "must"|"good"|"wait"}], big?}
   // must = Pflicht (grün), good = lohnt sich (orange), wait = kann warten (grau). Stufen erscheinen nacheinander.
   scale: (sc, d) => {
