@@ -10396,47 +10396,56 @@ HFH.POT_GUIDE = {date: '18.12.2026', ver: '4.63.308', tieN: 0, groups: {"Power":
 // "Soon in Global") with that view, the X_ parts with their pages and windows (tools/cc_kapitel.py) or ahead of time while the page is idle.
 // HFH.lazy(key) -> Promise; a failed download can be tried again. HFH.part(key): is there such a file? HFH.need(keys, again, box, head, off): true when
 // all of them are there; else it loads them, shows a note (in box, below head; without box over the page; head 'still': no note) and then calls again();
-// off() if the note was closed or, with 'still' and 'soft' (it works without them too, the note goes away by itself), if a download failed.
+// off() if the note was closed or, with 'still' and 'soft' (it works without them too, the note goes away by itself), if a download failed
+// ('still': also if there is no answer for 20 seconds). HFH.lazy(key, low, true) starts a hanging download anew.
 HFH.lazy = (function () { const files = {POT_WHY: 'data/potguide_why.2bd3780fff.js', CHANGELOG: 'data/changelog.e4861d77a5.js', P3D: 'data/play3d.bee74717c6.js', SOON_X: 'data/soon_extra.64e8fc24be.js', X_UI: 'data/ui.d0ceeddda3.js', X_CSS: 'data/style.a665fbe488.css', X_PLAY: 'data/play.b0da8ebec0.js', X_WHY: 'data/why.a1e623277a.js', X_TIER: 'data/tierlisten.346029de55.js', X_GUIDE: 'data/guide.277c057663.js', X_FIT: 'data/fit.f1c3b50652.js', X_READ: 'data/potread.6d2740ffba.js', X_SOON: 'data/soon.42b59a4ae4.js'}, jobs = {};
   // the file is gone (404): since this page was opened a newer one went online, with new file names (e.old: load the page again)
-  const fail = (k, status) => { const e = new Error('load ' + k); e.old = status === 404; throw e; };
-  const js = (k, low) => new Promise((ok, no) => { const s = document.createElement('script'); if (low) s.fetchPriority = 'low'; s.src = files[k]; s.onload = ok;
-    s.onerror = () => { s.remove(); fetch(files[k], {method: 'HEAD', cache: 'no-store'}).then(r => r.status, () => 0).then(n => fail(k, n)).catch(no); }; document.head.appendChild(s); });
+  const get = (k, o) => fetch(files[k], o).then(r => { if (r.ok) return r.text(); const e = new Error('load ' + k); e.old = r.status === 404; throw e; });
+  // a script: fetched first (that says why it fails and can be stopped), then run from the browser's cache
+  const js = k => new Promise((ok, no) => { const s = document.createElement('script'); s.src = files[k]; s.onload = ok; s.onerror = () => { s.remove(); no(new Error('load ' + k)); }; document.head.appendChild(s); });
   // code of ui.js and the rest of the style sheet: text that belongs to exactly this page
-  const text = (k, low) => fetch(files[k], low ? {priority: 'low'} : {}).then(r => r.ok ? r.text() : fail(k, r.status)).then(t => { put[k](t); HFH[k] = 1; });
   const put = {X_UI: t => HFH.uiLoad(t + '//# sourceURL=' + files.X_UI), X_CSS: t => { const x = t.split(/\/\*~X_CSS\.(\d+)~\*\//), o = {}, st = [...document.querySelectorAll('style')].find(e => e.textContent.includes('/*~X_' + 'CSS.1~'));
     for (let i = 1; i < x.length; i += 2) o[x[i]] = x[i + 1]; if (st) st.textContent = st.textContent.replace(/\/\*~X_CSS\.(\d+)~\*\//g, (m, n) => o[n]); }}; // the full text again, in the old order
   HFH.part = k => !!files[k];
-  return (k, low) => HFH[k] ? Promise.resolve(HFH[k]) : jobs[k] || (jobs[k] = (put[k] ? text : js)(k, low).then(() => { if (!HFH[k]) throw new Error('load ' + k); return HFH[k]; }).catch(e => { delete jobs[k]; throw e; })); })();
+  return (k, low, anew) => { // anew: the network hangs, stop the running download and start another one; whoever waits for the old one gets the new one
+    const old = jobs[k]; if (HFH[k]) return Promise.resolve(HFH[k]); if (old && !(anew && old.stop)) return old.p;
+    const c = new AbortController(), j = jobs[k] = {stop: () => c.abort()}; if (old) old.stop();
+    return j.p = get(k, Object.assign({signal: c.signal}, low ? {priority: 'low'} : {})).then(t => { j.stop = null; if (put[k]) { put[k](t); HFH[k] = 1; } else return js(k); })
+      .then(() => { if (!HFH[k]) throw new Error('load ' + k); return HFH[k]; }).catch(e => { if (jobs[k] !== j) return jobs[k].p; delete jobs[k]; throw e; }); }; })();
 HFH.need = (function () {
-  const T = {en: ['Loading …', 'That did not load. Check your connection.', 'Try again', 'Close', 'A newer version of this page is online.', 'Reload the page'],
-    de: ['Lädt …', 'Das hat nicht geklappt. Prüf deine Verbindung.', 'Nochmal versuchen', 'Schließen', 'Von dieser Seite gibt es eine neue Fassung.', 'Seite neu laden'],
-    es: ['Cargando …', 'No se pudo cargar. Revisa tu conexión.', 'Intentar de nuevo', 'Cerrar', 'Hay una versión nueva de esta página.', 'Recargar la página'],
-    fr: ['Chargement …', 'Le chargement a échoué. Vérifie ta connexion.', 'Réessayer', 'Fermer', 'Une nouvelle version de cette page est en ligne.', 'Recharger la page'],
-    pt: ['Carregando …', 'Não foi possível carregar. Verifique sua conexão.', 'Tentar de novo', 'Fechar', 'Há uma nova versão desta página.', 'Recarregar a página']};
+  const T = {en: ['Loading …', 'That did not load. Check your connection.', 'Try again', 'Close', 'A newer version of this page is online.', 'Reload the page', 'This is taking a while …'],
+    de: ['Lädt …', 'Das hat nicht geklappt. Prüf deine Verbindung.', 'Nochmal versuchen', 'Schließen', 'Von dieser Seite gibt es eine neue Fassung.', 'Seite neu laden', 'Das dauert gerade lange …'],
+    es: ['Cargando …', 'No se pudo cargar. Revisa tu conexión.', 'Intentar de nuevo', 'Cerrar', 'Hay una versión nueva de esta página.', 'Recargar la página', 'Está tardando un poco …'],
+    fr: ['Chargement …', 'Le chargement a échoué. Vérifie ta connexion.', 'Réessayer', 'Fermer', 'Une nouvelle version de cette page est en ligne.', 'Recharger la page', 'Cela prend un peu de temps …'],
+    pt: ['Carregando …', 'Não foi possível carregar. Verifique sua conexão.', 'Tentar de novo', 'Fechar', 'Há uma nova versão desta página.', 'Recarregar a página', 'Está demorando um pouco …']};
   const CSS = '.hfh-lz{display:grid;place-content:center;justify-items:center;gap:12px;min-height:60vh;padding:24px;text-align:center;color:var(--ink-2,#c9c9d4);font-size:15px}.hfh-lz p{margin:0}'
     + '.hfh-lz i{width:28px;height:28px;border-radius:50%;border:3px solid rgba(255,255,255,.18);border-top-color:var(--accent,#63d4e2);animation:hfh-lz .8s linear infinite}@keyframes hfh-lz{to{transform:rotate(1turn)}}'
     + '.hfh-lzw{position:fixed;inset:0;z-index:90;display:grid;place-items:center;background:rgba(6,12,20,.55);outline:none;animation:hfh-lzw .15s .12s both}@keyframes hfh-lzw{from{opacity:0}}'
     + '.hfh-lzw .hfh-lz{position:relative;min-height:0;min-width:220px;max-width:min(340px,86vw);padding:26px 40px;border-radius:14px;border:1px solid var(--line,#34343f);background:var(--surface,#1b1b21)}'
     + '.hfh-lzw .hfh-lzx{position:absolute;top:4px;right:4px;width:40px;height:40px;border:0;background:none;color:inherit;font-size:22px;cursor:pointer}@media (prefers-reduced-motion:reduce){.hfh-lz i{animation-duration:2.4s}.hfh-lzw{animation:none}}';
+  const SLOW = 20000; // after so many milliseconds without an answer the note says so and offers another try
   let shut = null; // closes the note over the page: there is one at a time, the last wish counts
   return (keys, again, box, head, off) => {
     const miss = keys.filter(k => HFH.part(k) && !HFH[k]); if (!miss.length) return true;
     // wait for all of them before saying that one failed, so that "Try again" starts every download anew
-    const load = () => Promise.allSettled(miss.map(k => HFH.lazy(k))).then(l => { const e = l.filter(x => x.reason).map(x => x.reason); if (e.length) throw e.find(x => x.old) || e[0]; });
-    if (head === 'still') { load().then(again, off || (() => {})); return false; }
+    const load = anew => Promise.allSettled(miss.map(k => HFH.lazy(k, false, anew))).then(l => { const e = l.filter(x => x.reason).map(x => x.reason); if (e.length) throw e.find(x => x.old) || e[0]; });
+    if (head === 'still') { let open = true; const end = f => { if (open) { open = false; clearTimeout(z); if (f) f(); } }, z = off && setTimeout(() => end(off), SLOW); load().then(() => end(again), () => end(off)); return false; }
     if (!document.getElementById('hfh-lz')) { const s = document.createElement('style'); s.id = 'hfh-lz'; s.textContent = CSS; document.head.appendChild(s); }
-    const t = T[HFH.LANG] || T.en, el = document.createElement('div'); el.className = 'hfh-lz'; el.setAttribute('role', 'status'); el.setAttribute('data-noi18n', '');
-    let done = again;
-    const say = (html, f) => { el.innerHTML = html; const b = el.querySelector('.btn'); if (b) b.addEventListener('click', f);
+    const t = T[HFH.LANG] || T.en, el = document.createElement('div'), spin = '<i aria-hidden="true"></i>'; el.className = 'hfh-lz'; el.setAttribute('role', 'status'); el.setAttribute('data-noi18n', '');
+    let done = again, run = 0, failed = false;
+    const say = (html, btn, f) => { el.innerHTML = html + (btn ? `<button type="button" class="btn">${btn}</button>` : ''); const b = el.querySelector('.btn'); if (b) b.addEventListener('click', f);
       if (!box) { const x = document.createElement('button'); x.type = 'button'; x.className = 'hfh-lzx'; x.setAttribute('aria-label', t[3]); x.textContent = '×'; x.addEventListener('click', () => shut(true)); el.appendChild(x); if (b) b.focus(); } };
-    const go = () => { say(`<i aria-hidden="true"></i><p>${t[0]}</p>`); load().then(() => { if (el.isConnected) done(); }, e => { if (!el.isConnected) return; if (head === 'soft') shut(true); else if (e.old) say(`<p>${t[4]}</p><button type="button" class="btn">${t[5]}</button>`, () => location.reload()); else say(`<p>${t[1]}</p><button type="button" class="btn">${t[2]}</button>`, go); }); };
+    const go = anew => { const n = ++run, here = f => e => { clearTimeout(z); if (n === run && el.isConnected) f(e); }; failed = false; say(`${spin}<p>${t[0]}</p>`); // here: only the newest try counts, and only while the note is there
+      const z = setTimeout(here(() => say(`${spin}<p>${t[6]}</p>`, t[2], () => go(true))), SLOW);
+      load(anew).then(here(() => done()), here(e => { if (head === 'soft') { shut(true); return; } failed = true; if (e.old) say(`<p>${t[4]}</p>`, t[5], () => location.reload()); else say(`<p>${t[1]}</p>`, t[2], () => go()); })); };
     if (box) { box.innerHTML = head || ''; box.appendChild(el); go(); return false; }
     if (shut) shut();
-    const w = document.createElement('div'), prev = document.activeElement; w.className = 'hfh-lzw'; w.tabIndex = -1; w.appendChild(el);
+    const w = document.createElement('div'), prev = document.activeElement; w.className = 'hfh-lzw'; w.tabIndex = -1; w.dataset.k = miss[0]; w.appendChild(el);
+    w.setAttribute('role', 'dialog'); w.setAttribute('aria-modal', 'true'); w.setAttribute('aria-label', t[0]); // a window like the others: the Back key closes it, Tab stays inside
     shut = user => { shut = null; w.remove(); if (prev && prev.isConnected) prev.focus({preventScroll: true}); if (user && off) off(); };
     done = () => { shut(); again(); };
-    w.addEventListener('click', e => { if (e.target === w) shut(true); }); w.addEventListener('keydown', e => { if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); shut(true); } });
+    // a tap beside the note closes it only once it says that loading failed: before that it is the second tap of someone in a hurry
+    w.addEventListener('click', e => { if (e.target === w && failed) shut(true); }); w.addEventListener('keydown', e => { if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); shut(true); } });
     document.body.appendChild(w); w.focus({preventScroll: true}); go(); return false;
   }; })();
 HFH.playOpen = o => { if (HFH.need(['X_CSS', 'X_PLAY'], () => HFH.PLAY.open(o))) HFH.PLAY.open(o); }; // the match starts
@@ -12120,7 +12129,7 @@ HFH.loadLang = l => new Promise((ok, no) => { if (fillLang(l)) return ok(); cons
   s.onload = () => fillLang(l) ? ok() : no(new Error('language ' + l)); s.onerror = () => { s.remove(); no(new Error('language ' + l)); }; document.head.appendChild(s); });
 // a text made of several sentences the page writes in English (e.g. two hints in one line): every sentence or group of sentences from PTD
 const ptJoin = k => {
-  const s = k.split(/(?<=[.!?…])\s+/); if (s.length < 2 || s.length > 12) return null;
+  const s = k.replace(/([.!?…])\s+/g, '$1\0').split('\0'); if (s.length < 2 || s.length > 12) return null; // no lookbehind: Safari before 16.4 does not start the whole page with it
   const best = [''];
   for (let i = 1; i <= s.length; i++) for (let j = 0; j < i; j++) if (best[j] != null) { const g = s.slice(j, i).join(' '); if (ptHas(g)) { best[i] = (best[j] ? best[j] + ' ' : '') + PTD[g]; break; } }
   return best[s.length] != null ? best[s.length] : null;
@@ -12295,7 +12304,7 @@ const TEILE = {openWhy: ['X_UI', 'X_CSS', 'X_SOON', 'X_WHY'],
   bestDlg: ['X_UI', 'X_CSS'],
   openCoach: ['X_UI', 'X_CSS'],
   renderCoach: ['X_UI', 'X_CSS'],
-  openModal: ['X_UI', 'X_CSS'],
+  openModal: ['X_UI', 'X_CSS', 'X_READ'],
   renderModal: ['X_UI', 'X_CSS', 'X_READ'],
   openGW: ['X_UI', 'X_CSS'],
   renderGW: ['X_UI', 'X_CSS'],
@@ -12335,6 +12344,7 @@ const seiteDa = (side, back) => {
   const sb = $('#sBack'); if (sb) sb.addEventListener('click', () => setNav('lineup')); return false;
 };
 const tutDa = tab => HFH.need(TEILE[tab] || [], () => tutAuto(tab), null, 'still');
+const tutKnopf = () => { const tab = S.tab; if (HFH.need(TEILE[tab] || [], () => { if (S.tab === tab) tutOpen(); }, null, 'still')) tutOpen(); }; // while a page loads there is nothing to show yet
 function invHtml(...a) { return UIX.invHtml(...a); }
 function bindInv(...a) { return UIX.bindInv(...a); }
 function aiHtml(...a) { return UIX.aiHtml(...a); }
@@ -13786,7 +13796,7 @@ function renderNav() {
     + (HFH.VERSION ? `<div class="snav-ver" data-noi18n>${VER_WORD()} ${esc(HFH.VERSION)}</div>` : '');
   $('#snav').querySelectorAll('[data-nav]').forEach(b => b.addEventListener('click', () => { closeNav(); setNav(b.dataset.nav, true); }));
   $('#advSw').addEventListener('click', () => setAdv(!S.adv));
-  $('#tutBtn').addEventListener('click', () => { closeNav(); tutOpen(); });
+  $('#tutBtn').addEventListener('click', () => { closeNav(); tutKnopf(); });
   bindLangDD($('#snav'));
 }
 function setNav(k, scroll) {
@@ -16155,13 +16165,14 @@ let langWant = null; // cc-schlank: the language that is being loaded, and what 
 const LANG_ERR = {de: 'Konnte nicht geladen werden. Prüf deine Verbindung und versuch es noch einmal.', en: 'Could not be loaded. Check your connection and try again.', fr: 'Chargement impossible. Vérifie ta connexion et réessaie.', es: 'No se pudo cargar. Revisa tu conexión e inténtalo de nuevo.', pt: 'Não foi possível carregar. Verifique sua conexão e tente de novo.'};
 function pickLang(l, focusId) {
   // cc-schlank: Français, Español and Português load on demand. The menu shows the choice at once (the hub looks at aria-selected), the texts follow
-  langWant = l;
+  const back = langWant && langWant !== HFH.LANG && l === HFH.LANG; langWant = l; // back: another language is still loading, and this one stays after all
   if (l !== HFH.LANG && HFH.hasLang && !HFH.hasLang(l)) {
     document.querySelectorAll('.langdd').forEach(x => { x.querySelectorAll('[data-lang]').forEach(o => o.setAttribute('aria-selected', o.dataset.lang === l ? 'true' : 'false'));
       const b = x.querySelector('.ld-btn'); x.querySelector('.ld-list').hidden = true; b.setAttribute('aria-expanded', 'false'); b.setAttribute('aria-busy', 'true'); b.querySelector('span').textContent = langName(l) + ' …'; });
     HFH.loadLang(l).then(() => { if (langWant === l) pickLang(l, focusId); }, () => { if (langWant === l) { renderNav(); mountLang(); toast(langName(l), LANG_ERR[HFH.LANG] || LANG_ERR.en, true); } });
     return;
   }
+  if (back) { renderNav(); mountLang(); }
   if (l !== HFH.LANG) { HFH.setLang(l); renderAll(); mountLang(); if (HFH.PLAY && HFH.PLAY.relang) HFH.PLAY.relang(); }
   else document.querySelectorAll('.langdd .ld-list').forEach(x => { x.hidden = true; x.parentElement.querySelector('.ld-btn').setAttribute('aria-expanded', 'false'); });
   const f = focusId && document.getElementById(focusId); if (f) f.focus();
@@ -16222,6 +16233,8 @@ setTimeout(() => { if (!TUT && !S.modal && !document.getElementById('play')) new
     b.addEventListener('click', () => { set('true'); window.scrollTo(0, 0); open(); });
   };
   const mo = new MutationObserver(draw);
+  // a team handed over by the hub (cc/scantake.js) ends the view before it is there; its own soonOff follows with data/soon.*.js
+  H.soonOff = () => { set('false'); const x = document.querySelector('.hfh-lzw[data-k="X_SOON"] .hfh-lzx'); if (x) x.click(); };
   H.soonDa = () => { mo.disconnect(); court.querySelectorAll('.pf-soon').forEach(x => x.remove()); }; // data/soon.*.js calls this first, then draws its own
   mo.observe(court, {childList: true}); draw();
   try { if (JSON.parse(localStorage.getItem('hfhcc.soon'))) open(); } catch (e) { /* no storage */ }

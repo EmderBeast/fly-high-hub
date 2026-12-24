@@ -1,6 +1,6 @@
 // Die CC-Seite lädt Sprachen, Seiten und Fenster einzeln (tools/cc-schlank.py, Dateien in cc/data/). Aufruf:
 //   node tools/hub/cc-teile-test.cjs [Hub-Ordner]      (braucht python3, ohne npm-Pakete, ohne Browser, rund 20 Sekunden)
-// 1. Seite und Teile passen zusammen: tools/cc-schlank.py noch einmal laufen lassen ändert nichts
+// 1. Seite und Teile passen zusammen: tools/cc-schlank.py noch einmal laufen lassen ändert nichts. Bricht es mittendrin ab, geht die alte Seite weiter
 // 2. jede Datei, die die Seite nachlädt, gibt es, und in cc/data/ liegt nichts, was niemand lädt
 // 3. alle Skripte der Seite und alle nachgeladenen Dateien sind gültiges JavaScript
 // 4. Sprachen: jeder Text hat Französisch und Spanisch (in der Seite oder in der Sprachdatei), keiner ist übrig
@@ -22,10 +22,10 @@ const GRENZE = 650; // KB brotli für cc/index.html; bis 22.12.2026 waren es 1.1
     const js = [...page.matchAll(/<script src="([\w./-]+)/g)].map(m => path.join(m[1][0] === '/' ? '.' : 'cc', m[1])).filter(f => fs.existsSync(path.join(ROOT, f)));
     for (const f of ['cc/index.html', ...js, ...data.map(x => 'cc/data/' + x), ...fs.readdirSync(path.join(ROOT, 'tools')).filter(x => /\.py$/.test(x)).map(x => 'tools/' + x)]) {
       fs.mkdirSync(path.dirname(path.join(tmp, f)), {recursive: true}); fs.copyFileSync(path.join(ROOT, f), path.join(tmp, f)); }
-    let r, fehlt;
-    for (const exe of ['python3', 'python']) {
-      r = spawnSync(exe, [path.join(tmp, 'tools/cc-schlank.py')], {encoding: 'utf8', maxBuffer: 1 << 26, env: {...process.env, PYTHONIOENCODING: 'utf-8'}});
-      fehlt = r.error || r.status === 9009; if (!fehlt) break;   // 9009: der Platzhalter von Windows, wenn Python fehlt
+    let r, fehlt, exe;
+    const lauf = () => spawnSync(exe, [path.join(tmp, 'tools/cc-schlank.py')], {encoding: 'utf8', maxBuffer: 1 << 26, env: {...process.env, PYTHONIOENCODING: 'utf-8'}});
+    for (exe of ['python3', 'python']) {
+      r = lauf(); fehlt = r.error || r.status === 9009; if (!fehlt) break;   // 9009: der Platzhalter von Windows, wenn Python fehlt
     }
     const out = (r.stdout || '') + (r.stderr || '');
     const diff = fehlt ? (process.env.CI ? ['Python fehlt'] : []) : r.status !== 0 ? [`python3 tools/cc-schlank.py endet mit ${r.status}: ${out.trim().split('\n').slice(-3).join(' / ')}`]
@@ -34,6 +34,11 @@ const GRENZE = 650; // KB brotli für cc/index.html; bis 22.12.2026 waren es 1.1
     ok('Seite und Teile passen zusammen' + (fehlt ? ' (Python fehlt, nicht geprüft)' : diff.length ? ' (python3 tools/cc-schlank.py laufen lassen und alles einchecken)' : ''), diff);
     // was nicht geteilt werden konnte, macht die Seite nur größer, nicht kaputt: ein Hinweis, die Grenze unten entscheidet
     for (const x of out.split('\n').filter(x => /nicht gefunden|nicht lesbar|eingebettet/.test(x))) console.log('Hinweis  ' + x);
+    if (!fehlt && !diff.length) {   // eine Änderung in ui.js, dann scheitert der Schritt danach (CSS)
+      const ui = path.join(tmp, 'cc/data', data.find(x => /^ui\./.test(x))); fs.writeFileSync(ui, fs.readFileSync(ui, 'utf8').replace(/\nfunction newsHtml\(\) \{\r?\n/, m => m + '  // Probe\n'));
+      fs.appendFileSync(path.join(tmp, 'tools/cc_css.py'), "\n\ndef teile(*a):\n    raise SystemExit('Probe')\n"); const s = lauf(), neu = list('cc/data');
+      ok('bricht das Teilen mittendrin ab, sind die Dateien der alten Seite noch da', [!/Probe/.test(s.stderr) && 'die Probe ist nicht abgebrochen', neu.length <= data.length && 'die Probe hat nichts geändert', ...data.filter(f => !neu.includes(f)).map(f => f + ' ist weg')]);
+    }
   } finally { fs.rmSync(tmp, {recursive: true, force: true}); }
 }
 

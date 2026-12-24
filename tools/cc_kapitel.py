@@ -42,6 +42,8 @@ SEITE = ("  const back = '<button type=\"button\" class=\"sback\" id=\"sBack\">�
          "  if (!seiteDa(side, back)) return; // cc-schlank: the other pages load on demand\n", 1)
 WARUM = ("(BEST_WHY[t.fixed] || (SOONV && SOONV.why[t.fixed]))", "(WHY_TEAMS[t.fixed] || (SOONV && SOONV.why[t.fixed]))", 1)
 GETESTET = ("why: BEST_WHY[S.teams[S.cur].fixed], cls", "why: whyVon(S.teams[S.cur].fixed), cls", 1)   # Kasten „Im Spiel getestet?“ (hub/teamtested.js) wartet auf why()
+RUNDKNOPF = ("$('#tutBtn').addEventListener('click', () => { closeNav(); tutOpen(); });",
+             "$('#tutBtn').addEventListener('click', () => { closeNav(); tutKnopf(); });", 1)
 RUNDGANG = ("setTimeout(() => { if (!S.modal && S.tab === tab && !TUT_SEEN_NOW.has(tab)) tutOpen(tab); }, 450);",
             "setTimeout(() => { if (!S.modal && S.tab === tab && !TUT_SEEN_NOW.has(tab) && tutDa(tab)) tutOpen(tab); }, 450);", 1)
 
@@ -62,6 +64,7 @@ STELL = (ST_A + "What the lineup page does not need at the start (the other page
          "  const sb = $('#sBack'); if (sb) sb.addEventListener('click', () => setNav('lineup')); return false;\n"
          "};\n"
          "const tutDa = tab => HFH.need(TEILE[tab] || [], () => tutAuto(tab), null, 'still');\n"
+         "const tutKnopf = () => { const tab = S.tab; if (HFH.need(TEILE[tab] || [], () => { if (S.tab === tab) tutOpen(); }, null, 'still')) tutOpen(); }; // while a page loads there is nothing to show yet\n"
          "%(seiten)s" + ST_Z)
 X = '$x'                                                       # die echte Funktion heißt in der Datei <name>$x, damit auch sie über den Stellvertreter geht
 
@@ -84,7 +87,7 @@ def ganz(s, lies):
     a = s.find(ST_A)
     if a >= 0:
         s = s[:a] + s[s.index(ST_Z, a) + len(ST_Z):]
-        for old, new, _ in (SEITE, WARUM, GETESTET, RUNDGANG):
+        for old, new, _ in (SEITE, WARUM, GETESTET, RUNDGANG, RUNDKNOPF):
             s = s.replace(new, old)
     s = re.sub(r'(//~X_\w+\.\d+)(?: [^\n]*)?\n(?:// cc-schlank: stand-in .*?// cc-schlank: end of the stand-in\n)?', r'\1\n', s, flags=re.S)
     return cc_css.ganz(re.sub(r'//~(X_[A-Z]+)\.(\d+)\n', stueck, s), lambda: lies(files[cc_css.KEY]))
@@ -125,7 +128,7 @@ def teile(s, brauche, css):
     if not a or z < a:
         return s, None, {}, [], ['ui.js nicht gefunden']
     u, note = s[a:z], []
-    for name, (old, new, n) in (('Seiten (renderSide)', SEITE), ('„?“ der Teams (teamTabsHtml)', WARUM), ('Test-Stand (bestPotBarHtml)', GETESTET), ('Rundgang (tutAuto)', RUNDGANG)):
+    for name, (old, new, n) in (('Seiten (renderSide)', SEITE), ('„?“ der Teams (teamTabsHtml)', WARUM), ('Test-Stand (bestPotBarHtml)', GETESTET), ('Rundgang (tutAuto)', RUNDGANG), ('Rundgang (Knopf)', RUNDKNOPF)):
         if u.count(old) == n and new not in u:
             u = u.replace(old, new)
         elif u.count(new) != n:
@@ -190,7 +193,7 @@ def teile(s, brauche, css):
     for n in rest:
         st[n]['props'] = props(u, t, st[n]['a'], st[n]['z'])
 
-    def dateien(todo):
+    def dateien(todo, halt):
         seen, need = set(), set()
         while todo:
             n = todo.pop()
@@ -198,11 +201,13 @@ def teile(s, brauche, css):
                 continue
             seen.add(n)
             need |= {k for x in st[n]['props'] if x in brauche for k in brauche[x]}
-            todo += [wo[i] for i in st[n]['ids'] if i in wo and i not in zu] + anhang.get(n, [])
+            todo += [wo[i] for i in st[n]['ids'] if i in wo and i not in halt] + anhang.get(n, [])
         return [KEY] + css + sorted(need)
-    tor = {f: dateien([wo[f]]) for f in fenster}
-    tor.update({k: dateien([wo[f] for f in l if f in seiten]) for k, l in SEITEN.items() if any(f in seiten for f in l)})
-    fit = dateien([n for n, x in enumerate(st) if x['art'] == 'später' and w(x['a'] + 2) == 'openFit'])
+    # Ein Fenster braucht auch, was die Fenster brauchen, die es selbst gleich öffnet (openModal → renderModal): sonst fragt das zweite Tor erst, wenn
+    # das erste schon S.modal gesetzt hat. Eine Seite öffnet Fenster nur auf einen Klick, dort hat jedes sein eigenes Tor
+    tor = {f: dateien([wo[f]], set(seiten)) for f in fenster}
+    tor.update({k: dateien([wo[f] for f in l if f in seiten], zu) for k, l in SEITEN.items() if any(f in seiten for f in l)})
+    fit = dateien([n for n, x in enumerate(st) if x['art'] == 'später' and w(x['a'] + 2) == 'openFit'], zu)
 
     # zusammensetzen: Kern mit Marken, Datei mit denselben Marken
     out, x, nr, last = [u[:rumpf], None], [], 0, None

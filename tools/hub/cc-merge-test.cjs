@@ -25,7 +25,8 @@ const commit = m => { git('add', '-A'); git('commit', '-q', '-m', m); };
   for (const f of ['cc/index.html', ...js.filter(f => fs.existsSync(path.join(ROOT, f))), ...fs.readdirSync(path.join(ROOT, 'cc/data')).map(x => 'cc/data/' + x),
     ...fs.readdirSync(path.join(ROOT, 'tools')).filter(x => /\.py$/.test(x)).map(x => 'tools/' + x)]) {
     fs.mkdirSync(path.dirname(at(f)), {recursive: true}); fs.writeFileSync(at(f), /\.(js|css|html|py)$/.test(f) ? fs.readFileSync(path.join(ROOT, f), 'utf8').replace(/\r\n/g, '\n') : fs.readFileSync(path.join(ROOT, f))); }
-  git('init', '-q'); commit('Vorgänger'); git('branch', 'b'); git('branch', 'c'); git('checkout', '-q', '-b', 'a');
+  git('init', '-q'); git('config', 'user.name', 'Test'); git('config', 'user.email', 'test@example.com');   // tools/cc_merge.py ruft git selbst auf, auf GitHub gibt es keinen Namen
+  commit('Vorgänger'); git('branch', 'b'); git('branch', 'c'); git('checkout', '-q', '-b', 'a');
   // zwei Texte weit auseinander, vor die a und b ihre neuen setzen
   const texte = [...page.matchAll(/\n  '([\wäöüÄÖÜß ]{8,40})': \['[^'\\\n]+'\],(?=\r?\n)/g)].map(m => m[1]).filter(k => page.split(`\n  '${k}': [`).length === 2 && ['fr', 'es'].every(c => read('cc/data/' + fs.readdirSync(at('cc/data')).find(x => x.startsWith(`i18n_${c}.`))).split(`\n"${k}": `).length === 2));
 
