@@ -3,7 +3,7 @@
 // Jede Funktion bekommt den Dateiinhalt als Text, damit der Meta-Bericht dieselben Auszüge auch aus älteren
 // Git-Ständen (git show <rev>:<pfad>) holen kann.
 'use strict';
-const vm = require('vm');
+const fs = require('fs'), path = require('path'), vm = require('vm');
 
 // JSON-Objekt/Array, das direkt nach `marker` beginnt
 function jsonAfter(s, marker) {
@@ -64,10 +64,43 @@ function listNew(C, reg) {
     throw new Error(`cc/index.html: „Beste Teams“ ${k} (Fassung ${T[k].v}) ist neuer als die Tierliste (Fassung ${B[k]}), TL3_NEW.${reg} fehlt oder gehört zu anderen Fassungen`);
   return N;
 }
-// Punkte der Bestteams (durchschnittliche Potentials), die in der Tierliste 100 % sind, je Reiter
-function listAvg(C) {
+/* Neue Regeln im Simulator ändern Punkte: 4.63.327 nahm allen Global-Teams rund ein Zehntel. Vergleichen lassen sich darum nur Punkte aus derselben Fassung des Simulators.
+   gemessen = was je Reiter bekannt ist: [Fassung davor, Fassung danach, wie viel vom neueren Team das ältere schafft], beide mit denselben Regeln gespielt. Das steht in TL3_NEW, wenn ver dort
+   dieselbe Simulator-Fassung nennt wie bei „Beste Teams“, und gemerkt in tools/me/teams.json (davor)
+   anteil = wie viel vom Bestteam von heute die ältere Fassung von schafft, notfalls über andere Fassungen, neben denen beide gemessen sind. null = das weiß niemand */
+function gemessen(C, k, davor) {
+  const t = C.bestAvg.tabs[k], N = C.tl3.neu[/^b_jp/.test(k) ? 'jp' : 'gl'] || {}, a = N.ver && N.ver === C.bestAvg.ver && (N.v || {})[k] === t.v && (N.avg || {})[k], alt = (davor || {})[k] || [];
+  return a ? [[a[0], t.v, Math.round(1e6 * a[1] / t.avg) / 1e6], ...alt.filter(p => p[0] !== a[0] || p[1] !== t.v)] : alt;
+}
+function anteil(C, k, von, davor) {
+  const P = gemessen(C, k, davor), M = new Map([[von, 1]]);   // M = wie viel von dieser Fassung die Fassung von schafft. Die kürzeste Kette zählt
+  for (const x of M.keys()) for (const [a, b, q] of P) { if (a === x && !M.has(b)) M.set(b, M.get(x) * q); if (b === x && !M.has(a)) M.set(a, M.get(x) / q); }
+  const x = M.get(C.bestAvg.tabs[k].v); return x === undefined ? null : x;
+}
+// Punkte der Bestteams (durchschnittliche Potentials), die in der Tierliste 100 % sind, je Reiter, mit den Regeln von heute
+function listAvg(C, davor = GRUND().davor) {
   const T = (C.bestAvg && C.bestAvg.tabs) || {}, out = Object.fromEntries(Object.entries(T).map(([k, t]) => [k, t.avg]));
-  for (const [reg, B] of Object.entries(C.tl3.base)) { const N = listNew(C, reg); if (N) for (const k in B) if (T[k] && T[k].v !== B[k]) out[k] = N.avg[k][1]; }
+  for (const [reg, B] of Object.entries(C.tl3.base)) if (listNew(C, reg)) for (const k in B) if (T[k]) { const x = anteil(C, k, B[k], davor);
+    if (x === null) throw new Error(`cc/index.html: TL3_NEW.${reg}: ver fehlt oder passt nicht. Die Punkte der Teams davor (${k}) zählen nur, wenn sie mit derselben Fassung des Simulators gemessen sind wie „Beste Teams“. Dann gehört ver: '${C.bestAvg.ver}' dazu`);
+    out[k] = T[k].avg * x; }
+  return out;
+}
+const GRUND = () => { const p = path.join(__dirname, 'teams.json'); return fs.existsSync(p) ? JSON.parse(fs.readFileSync(p, 'utf8')) : {}; };
+// davor für tools/me/teams.json, solange „Beste Teams“ neuer ist als die Tierliste oder die Grundteams. Einmal gemerkt, gilt es auch noch, wenn der Simulator neue Regeln bekommt
+function davorHeute(C, TM) {
+  const T = (C.bestAvg && C.bestAvg.tabs) || {}, basis = Object.assign({}, ...Object.values(C.tl3.base)), out = {}; listAvg(C, TM.davor || {});
+  for (const k in T) { const P = gemessen(C, k, TM.davor); if (P.length && (basis[k] !== T[k].v || (TM.stand || {})[k] !== T[k].v)) out[k] = P; }
+  return out;
+}
+/* Die Grundteams (TM = tools/me/teams.json) stehen in Prozent des Bestteams, neben dem sie gemessen sind: stand = seine Fassung, avg = seine Punkte. Seitdem kann zweierlei anders sein:
+     teil   „Beste Teams“ zeigt ein anderes Team (neu = diese Reiter). Die Grundteams rutschen um seinen Vorsprung nach unten, nie nach oben. offen = die zwei Teams hat niemand mit denselben
+            Regeln gemessen, dann zählt der Abstand der Punkte, wie sie dastehen
+     regel  Dasselbe Team macht andere Punkte, weil der Simulator neue Regeln hat. 100 % bleiben 100 % */
+function rutsch(C, TM) {
+  const T = (C.bestAvg && C.bestAvg.tabs) || {}, out = { teil: {}, regel: {}, neu: [], offen: [] };
+  for (const k in T) { const damals = (TM.avg || {})[k], von = (TM.stand || {})[k]; if (!damals || !T[k].avg) continue;
+    const x = anteil(C, k, von, TM.davor); if (x === null) out.offen.push(k); if (von !== T[k].v) out.neu.push(k); else out.regel[k] = T[k].avg / damals;
+    out.teil[k] = Math.min(1, x === null ? damals / T[k].avg : x); }
   return out;
 }
 function shortNamer(vcode, given) {
@@ -99,4 +132,4 @@ function wikiVar(src, name) {
 
 // Woran erkennt man ein Team der Peak-Meta wieder, auch wenn die Liste neu sortiert ist? Seite (atk, def), Startaufstellung, Libero, Bank (tools/me/teams.json)
 const peakSig = (seite, s, li, bank) => [seite, s.map(id => id || 0).join(','), li || 0, bank.join(',')].join('|');
-module.exports = { jsonAfter, jsAfter, cc, shortNamer, peak, PEAK_FILES, wikiVar, listNew, listAvg, peakSig };
+module.exports = { jsonAfter, jsAfter, cc, shortNamer, peak, PEAK_FILES, wikiVar, listNew, listAvg, anteil, davorHeute, rutsch, peakSig };
