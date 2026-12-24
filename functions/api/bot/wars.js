@@ -5,8 +5,10 @@ import { json, err, ensurePeople } from "../../../chat-api/people.js";
 import { ensureWars, settle, champions } from "../client/wars.js";
 export async function onRequest({ request: req, env }) {
   const db = env.ACCOUNTS_DB; if (!db) return err("off", 503);
-  if (!(await isBot(req, env))) return err("bot_only", 401);
-  if (req.method !== "GET") return err("method", 405);
-  try { await ensurePeople(db); await ensureWars(db); await settle(db); return json(await champions(db)); }
+  try {
+    if (!(await isBot(req, env))) return err("bot_only", 401);
+    if (req.method !== "GET") return err("method", 405);
+    await ensurePeople(db); await ensureWars(db); await settle(db); return json(await champions(db));
+  }
   catch (e) { console.log("bot wars:", String(e && e.message || e).slice(0, 200)); return err("server", 500); }
 }

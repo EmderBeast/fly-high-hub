@@ -2,22 +2,30 @@
 // Betrieb: gleichzeitige Anfragen überholen sich. Damit fällt auf, wenn ein Dienst erst liest und dann schreibt.
 //   const { db, raw, count, fail } = fakeD1();   db = Bindung ACCOUNTS_DB, raw = node:sqlite, count.n = Abfragen (batch zählt als eine)
 //   fail.on = /INSERT INTO x/                    solange gesetzt, scheitern passende Abfragen
+//   fail.hang = /CREATE TABLE x/                 solange gesetzt, werden passende Abfragen nie fertig (Anfrage abgebrochen)
+//   fail.at = 3                                  die dritte Abfrage ab jetzt scheitert; mit fail.late = true wirkt sie noch, nur die Antwort fehlt
 //   fail.size = 450e6                            so groß meldet sich die Datenbank (meta.size_after)
+//   slow(false)                                  ohne Pausen (schneller), slow(true) wieder mit
 import { DatabaseSync } from "node:sqlite";
 
 export function fakeD1({ slow = true } = {}) {
-  const raw = new DatabaseSync(":memory:"), count = { n: 0 }, fail = { on: null, size: 0 };
+  const raw = new DatabaseSync(":memory:"), count = { n: 0 }, fail = { on: null, hang: null, at: 0, late: false, size: 0 };
   const pause = () => slow ? new Promise(r => setTimeout(r, Math.random() * 3)) : null;
+  // Grenzen von D1: 2.000.000 Bytes je Wert und je Zeile (hier: alles, was eine einzelne eingefügte Zeile bekommt)
+  const bytes = x => typeof x === "string" ? Buffer.byteLength(x) : x && x.byteLength || 0;
+  const small = (sql, args) => { const n = args.map(bytes); if (Math.max(0, ...n) > 2e6 || (/^\s*INSERT/i.test(sql) && !/json_each/i.test(sql) && n.reduce((a, b) => a + b, 0) > 2e6)) throw new Error("D1_ERROR: string or blob too big: SQLITE_TOOBIG"); };
   const meta = r => ({ changes: Number(r.changes), last_row_id: Number(r.lastInsertRowid), size_after: fail.size });
   // so viele Werte erwartet die Abfrage: "?" zählt weiter, "?5" nennt die Nummer selbst (Texte und Kommentare zählen nicht)
   const wants = sql => { let max = 0; for (const m of sql.replace(/'(?:[^']|'')*'|--.*|\/\*[^]*?\*\//g, "").matchAll(/\?(\d*)/g)) max = m[1] ? Math.max(max, +m[1]) : max + 1; return max; };
-  const fits = (sql, args) => { if (args.length !== wants(sql)) throw new Error("D1_ERROR: Wrong number of parameter bindings for SQL query."); return args; };
+  const fits = (sql, args) => { if (args.length !== wants(sql)) throw new Error("D1_ERROR: Wrong number of parameter bindings for SQL query."); small(sql, args); return args; };
   const reads = sql => /^\s*(SELECT|WITH|PRAGMA)\b|\bRETURNING\b/i.test(sql);
   const now = (sql, args) => reads(sql) ? { success: true, results: raw.prepare(sql).all(...fits(sql, args)), meta: { size_after: fail.size } } : { success: true, results: [], meta: meta(raw.prepare(sql).run(...fits(sql, args))) };
   const once = async (f, ...sql) => {
     count.n++; await pause();
-    if (fail.on && sql.some(s => fail.on.test(s))) throw new Error("D1_ERROR: Test");
-    const r = f(); await pause(); return r;
+    const hit = fail.at > 0 && --fail.at === 0;
+    if (fail.hang && sql.some(s => fail.hang.test(s))) return new Promise(() => {});
+    if ((hit && !fail.late) || (fail.on && sql.some(s => fail.on.test(s)))) throw new Error("D1_ERROR: Test");
+    const r = f(); await pause(); if (hit) throw new Error("D1_ERROR: Test"); return r;
   };
   const stmt = (sql, args = []) => ({
     sql, args,
@@ -37,6 +45,6 @@ export function fakeD1({ slow = true } = {}) {
       try { const out = list.map(s => now(s.sql, s.args)); raw.exec("COMMIT"); return out; } catch (e) { raw.exec("ROLLBACK"); throw e; }
     }, ...list.map(s => s.sql))
   };
-  return { db, raw, count, fail };
+  return { db, raw, count, fail, slow: on => { slow = on; } };
 }
 export const sha256 = async s => [...new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(s)))].map(x => x.toString(16).padStart(2, "0")).join("");
