@@ -47,9 +47,11 @@ const laden = (...dateien) => { const c = { console, URL, URLSearchParams }; c.w
 
   await new Promise((ok) => server.listen(0, '127.0.0.1', ok)); const BASE = `http://127.0.0.1:${server.address().port}`;
   const b = await chromium.launch();
+  let uhr = 0;   // steht die Uhr der Seite auf einem anderen Tag?
   const auf = async (adresse, handy = true, lang = 'en', merk = {}) => {
     const c = await b.newContext({ viewport: handy ? { width: 390, height: 844 } : { width: 1280, height: 900 }, isMobile: handy, hasTouch: handy, serviceWorkers: 'block' });
     await c.addInitScript((o) => { try { for (const k in o) localStorage.setItem(k, o[k]); } catch (e) {} }, { 'hfh:lang': lang, 'hfhtools:lang': lang, ...merk });
+    if (uhr) await c.clock.setFixedTime(new Date(uhr));
     const p = await c.newPage(); p.fehler = []; p.on('pageerror', (e) => p.fehler.push(e.message)); holte = [];
     await p.goto(BASE + adresse); p.wiki = async () => { for (let i = 0; i < 100; i++) { const f = p.frames().find((x) => /\/wiki\//.test(x.url())); if (f) return f; await warte(50); } throw new Error('kein Wiki-Rahmen'); };
     p.zu = () => c.close(); return p;
@@ -117,14 +119,16 @@ const laden = (...dateien) => { const c = { console, URL, URLSearchParams }; c.w
   console.log('Sprachen');
   const TR = laden('tr-game.js').HFH_GTR, held = '#tab-wiki .wk-feat .skh b', zeigt = (soll) => w.waitForFunction(([s, x]) => document.querySelector(s).textContent === x, [held, soll], { timeout: 15000 }).then(() => true, () => false);
   const kam = (d) => holte.some(([u]) => u === '/wiki/lib/' + d + '.js'), um = (l) => w.evaluate((l) => document.querySelector('#ldList [data-lang="' + l + '"]').click(), l);
-  p = await auf('/#wiki/home'); w = await p.wiki(); await w.locator('.wk-hero').waitFor({ timeout: 30000 }); const en = await w.locator(held).first().textContent(), heisst = (l) => TR[en][l]; await um('de');
+  // Der Spieler des Tages wechselt, und nicht jeder Skill ist in jede Sprache übersetzt (dann steht dort Englisch): den nächsten Tag nehmen, an dem es geht
+  let en; for (uhr = Date.now(); ; uhr += 864e5) { p = await auf('/#wiki/home'); w = await p.wiki(); await w.locator('.wk-hero').waitFor({ timeout: 30000 }); en = await w.locator(held).first().textContent(); if (TR[en] && TR[en].de && TR[en].fr) break; await p.zu(); }
+  const heisst = (l) => TR[en][l]; await um('de');
   pruef(await zeigt(heisst('de')) && heisst('de') !== en && kam('tr-game') && !p.fehler.length, `Umschalten auf Deutsch holt die Spieltexte nach („${en}“ → „${heisst('de')}“)`, p.fehler.join(' | ')); await p.zu();
   p = await auf('/#wiki/home', true, 'de'); w = await p.wiki(); await w.locator('.wk-hero').waitFor({ timeout: 30000 }); await warte(1500);
   pruef(await zeigt(heisst('de')) && kam('tr-kern-de') && !kam('tr-game') && !kam('hfh-data'), 'deutsche Startseite kommt mit dem Auszug der Spieltexte aus'); await um('fr');
   pruef(await zeigt(heisst('fr')) && kam('tr-game'), 'von dort auf Französisch: ganze Spieltexte'); await um('de'); await zeigt(heisst('de')); await p.evaluate(() => { location.hash = '#wiki/player-5104'; }); await w.locator('h1.wk-h1').waitFor({ timeout: 15000 });
   const n5104 = roh.characters.find((c) => c.id === 5104).name.split(/ \(|\)/); pruef((await w.locator('h1.wk-h1').textContent()).includes(TR[n5104[1]].de) && !p.fehler.length, `Spielerseite auf Deutsch („${TR[n5104[1]].de}“)`, await w.locator('h1.wk-h1').textContent() + ' ' + p.fehler.join(' | ')); await p.zu();
   dazu = (u) => (u === '/wiki/lib/tr-kern-de.js' ? 'delete HFH_GTR[' + JSON.stringify(en) + '];' : '');
-  p = await auf('/#wiki/home', true, 'de'); w = await p.wiki(); pruef(await w.locator(held).first().waitFor({ timeout: 30000 }).then(() => zeigt(heisst('de'))) && kam('tr-game') && !p.fehler.length, 'fehlt doch ein Text, holt sie die ganzen nach', p.fehler.join(' | ')); await p.zu(); dazu = null;
+  p = await auf('/#wiki/home', true, 'de'); w = await p.wiki(); pruef(await w.locator(held).first().waitFor({ timeout: 30000 }).then(() => zeigt(heisst('de'))) && kam('tr-game') && !p.fehler.length, 'fehlt doch ein Text, holt sie die ganzen nach', p.fehler.join(' | ')); await p.zu(); dazu = null; uhr = 0;
 
   // ---------- Unterseiten, deren Dateien erst mit ihnen kommen
   console.log('Unterseiten');
