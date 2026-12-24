@@ -164,7 +164,11 @@ const warte = ms => new Promise(f => setTimeout(f, ms));
       ok(!f && wo === ziel && !k, `langsam: Menü zu, Chat auf und sofort Zurück (${n}), der Chat schließt sich und es bleibt kein Schritt liegen`, [f, wo, k].join(" | ")); await p.evaluate(() => { stumm = false; });
     }
     await p.geh("wiki/memories"); await p.evaluate(() => { gos = 0; }); await menue(); await w.evaluate(() => dispatchEvent(new HashChangeEvent("hashchange"))); await warte(1500); const n = await p.evaluate(() => gos), wo = await p.wo();
-    ok(n === 1 && wo === "wiki/memories", "langsam: das Wiki lädt inzwischen nach, trotzdem geht es nur einen Schritt zurück", n + " " + wo); await p.zu();
+    ok(n === 1 && wo === "wiki/memories", "langsam: das Wiki lädt inzwischen nach, trotzdem geht es nur einen Schritt zurück", n + " " + wo);
+    // Im Fenster gewählt (neue Adresse, der Schritt des Fensters soll weg), aber schon tippt jemand auf einen Link: der Link gewinnt
+    await p.evaluate(() => { location.hash = "me/compare"; }); while (!/compare\/\d/.test(await p.wo())) await warte(100); await p.evaluate(() => { gos = 0; stumm = true; });
+    await (await auswahl(p)).locator("dialog [data-id]:not([aria-current])").nth(3).tap(); for (let i = 0; i < 30 && !await p.evaluate(() => gos); i++) await warte(50); const vorher = await p.evaluate(() => gos); await p.evaluate(() => { location.hash = "wiki/players"; }); await warte(700);
+    ok(vorher === 1 && await p.wo() === "wiki/players" && await p.rahmen() === "wiki#players", "langsam: Karte gewählt und gleich auf einen Link getippt, der Link öffnet sich", [vorher, await p.wo(), await p.rahmen()].join(" | ")); await p.zu();
   };
   const zweiFenster = async () => {   // eins ging von selbst auf, das zweite hat jemand angetippt: Zurück schließt sie einzeln
     const p = await auf("wiki/players"), w = p.app("wiki"); await p.geh("wiki/memories"); await w.evaluate(() => { const d = document.createElement("dialog"); d.id = "probe"; d.textContent = "Fenster"; document.body.append(d); d.showModal(); }); await warte(300);

@@ -42,15 +42,16 @@
   const fremd = () => { try { const s = rahmen().history.state; return !!(s && (s.hfhWin || s.pkWin)); } catch (e) { return false; } };   // obenauf liegt der Schritt eines Fensters von CC oder Peak
   // getippt: hat jemand die Seite seit dem letzten „Zurück“ oder „Vor“ berührt? Ohne Berührung legt pruefe() keinen Schritt an: die Zurück-Taste von Chrome
   // überspringt dann alle Einträge der Seite und führt aus dem Hub hinaus (chromium/docs/history_manipulation_intervention.md, nachgemessen am 24.12.2026).
-  // Geht die Seite selbst zurück (geh, das ✕ in Peak), gilt die Berührung davor weiter. taste: das letzte „Zurück“ oder „Vor“ kam vom Browser. Das sagt
-  // window.navigation (Chrome ab 102, Safari ab 26.2, Firefox ab 147), ohne es gilt jeder erwartete Schritt als eigener
-  let getippt = false, taste = false, lauf = 0, uhr = 0, ruhe = 0, wartet = false, mit = "";
+  // Geht die Seite selbst zurück (geh, das ✕ in Peak), gilt die Berührung davor weiter. taste: das letzte „Zurück“ oder „Vor“ kam vom Browser, so sagt es
+  // window.navigation in Chrome. Safari sagt dort auch bei der eigenen Taste „nein“, überspringt aber ohnehin nur den einen Eintrag ohne Berührung
+  let getippt = false, taste = false, lauf = 0, uhr = 0, ruhe = 0, ziel = 0, mit = "";
+  const nummer = () => (history.state || {}).hub;
   const bald = () => { if (!uhr) uhr = setTimeout(() => { uhr = 0; pruefe(); }, 80); };
-  const geh = n => { ruhe = Date.now() + 3000; wartet = true; history.go(n); };   // bis der Browser dort ist, sieht pruefe() noch den alten Eintrag
-  const da = () => { ruhe = 0; wartet = false; bald(); };
+  const geh = n => { ruhe = Date.now() + 3000; ziel = nummer() + n; history.go(n); };   // bis der Browser dort ist, sieht pruefe() noch den alten Eintrag
+  const da = () => { ruhe = ziel = 0; bald(); };
   function pruefe() {
     if (Date.now() < ruhe) return bald();
-    if (wartet) { wartet = false; const s = Object.assign({}, history.state); delete s.fenster; history.replaceState(s, ""); }   // dorthin geht es nicht: nicht immer wieder versuchen
+    if (ziel) { ziel = 0; const s = Object.assign({}, history.state); delete s.fenster; history.replaceState(s, ""); }   // dorthin geht es nicht: nicht immer wieder versuchen
     const f = schild(), k = soll(), w = offene().length, vor = lauf > 0; lauf = 0;   // die Richtung gilt nur für die Prüfung direkt nach dem Schritt
     if (w > k && getippt) try {
       S.schritt(); history.replaceState(Object.assign({ fenster: { ort: hier(), k: k + 1, n: history.length, innen: fremd() } }, history.state), "");
@@ -62,7 +63,7 @@
     else if (ende && history.length === f.n && seite(f.ort) === seite(hier())) { mit = location.hash; geh(-f.k); }   // im Fenster gewählt, dieselbe Seite: neue Adresse mitnehmen
   }
   addEventListener("popstate", () => {
-    const selbst = wartet && !taste; lauf = S.lauf().richtung;   // selbst: geh() räumt nur auf, inzwischen kann schon das nächste Fenster offen sein, das bleibt
+    const selbst = !taste && nummer() === ziel; lauf = S.lauf().richtung;   // selbst: geh() räumt nur auf, inzwischen kann schon das nächste Fenster offen sein, das bleibt
     if (lauf && !selbst) getippt = false;
     if (selbst && mit) history.replaceState(history.state, "", mit);
     mit = "";
