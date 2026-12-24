@@ -278,7 +278,7 @@
     const kopien = new Map(sk); for (const id in P.cop || {}) if (P.cop[id][1] === (sk.get(+id) || 0)) kopien.set(+id, P.cop[id][0]);
     // Gegner-Specialties aus Peak-Mitschnitten (HFH Client legt {p,q,b,r} ab), sonst null = Peak-Meta
     let oppMeta = null; try { oppMeta = JSON.parse(localStorage.getItem('hfh:peak:opp') || 'null'); } catch (e) {}
-    return { reg, O, n, sk, kopien, res: G.res, at: G.at, stock: eigen ? null : G.stock, perDay: eigen ? +P.perDay || 0 : null, eigen, vom: G.vom, warte: G.warte, kaputt: G.kaputt, peakF, ccF, oppMeta, goal: P.goal || 'p90', wish: P.wish || [] };
+    return { reg, O, n, sk, kopien, res: G.res, at: G.at, stock: eigen ? null : G.stock, perDay: eigen ? +P.perDay || 0 : null, mitTix: true, eigen, vom: G.vom, warte: G.warte, kaputt: G.kaputt, peakF, ccF, oppMeta, goal: P.goal || 'p90', wish: P.wish || [] };
   }
   // Fehlen noch Dateien für den Stand aus dem Rechner (I.warte), kommen sie jetzt, und dieselbe Seite rechnet danach gleich noch einmal
   const nachladen = () => { const p = cur; HFHGeld.lade().then(() => { if (cur === p) PAGES[p](); }); };

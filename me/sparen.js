@@ -169,7 +169,8 @@
   // ---------------------------------------------------------------- Geld
   /* Diamanten und SP-Tickets an jedem Spieltag: at(Tag) = {dia, tix} am Ende dieses Tages. Woher die Einnahmen kommen, das Erste gilt:
        o.stock   {start, dia: [...], sp: [...]}: fertiger Verlauf aus dem Diamanten-Rechner (me/geld.js, HFH Client); ein Teil darf fehlen
-       o.perDay  feste Zahl Diamanten am Tag. SP-Tickets im selben Verhältnis wie bei einem aktiven Spieler, höchstens so viele wie er
+       o.perDay  feste Zahl Diamanten am Tag und sonst nichts: Der HFH Client bis 1.2.66 holt diese Datei vom Hub und nennt eine Zahl, in der die SP-Tickets
+                 schon stecken. Mit o.mitTix sind es nur die Diamanten, dann kommen Tickets im Verhältnis dazu, höchstens so viele wie bei einem aktiven Spieler
        D.inc     was ein aktiver Spieler bekommt, Tag für Tag mit Events und Prognosen (tools/me/build.cjs)
      o.at = wann o.res im Spiel stand: Was seitdem dazukam, zählt mit. o.passes = [{per, to}], laufende Pässe bis zum Tag to.
      Zurück kommen auch dia und tix von heute, perDay und tixDay (Schnitt der nächsten zwölf Wochen) und since, wenn das Guthaben hochgerechnet ist. */
@@ -177,7 +178,7 @@
     const reg = o.reg === 'jp' ? 'jp' : 'gl', res = o.res || {}, today = gameDay(+(o.now || new Date()), reg), start = o.at ? Math.min(gameDay(+o.at, reg), today) : today;
     const st = o.stock || {}, I = (D.inc || {})[reg], fest = o.perDay != null && o.perDay !== '' ? +o.perDay || 0 : null, schnitt = a => a.reduce((x, y) => x + y, 0) / a.length;
     const tag = k => { const a = I && I[k], m = a ? schnitt(a) : k === 'dia' ? 593 : 0; return d => a && a[d - I.from] != null ? a[d - I.from] : m; }, dia = tag('dia'), sp = tag('sp');
-    const teil = fest == null || !I ? 1 : Math.max(0, Math.min(1, fest / schnitt(I.dia))), pass = d => (o.passes || []).reduce((a, p) => a + (d <= p.to ? +p.per || 0 : 0), 0);
+    const teil = fest == null ? 1 : !o.mitTix || !I ? 0 : Math.max(0, Math.min(1, fest / schnitt(I.dia))), pass = d => (o.passes || []).reduce((a, p) => a + (d <= p.to ? +p.per || 0 : 0), 0);
     // Vor dem Verlauf gilt sein erster Wert, danach geht es im Durchschnitt weiter. Ohne Zeitangabe ist der heutige Tag schon abgeholt
     const lauf = (von, a) => d => { const i = d - von, n = a.length - 1; return i <= 0 ? a[0] : i <= n ? a[i] : a[n] + (a[n] - a[0]) / (n || 1) * (i - n); };
     const summe = (have, plus) => { const a = []; let v = Math.max(0, +have || 0); for (let d = start; d <= today + 400; d++) { if (d > start || o.at) v += plus(d); a.push(v); } return lauf(start, a); };

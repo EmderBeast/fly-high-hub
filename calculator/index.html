@@ -129,9 +129,9 @@
   const loadScript = (src) => new Promise((ok) => { const s = document.createElement("script"); s.src = src; s.onload = () => ok(true); s.onerror = () => ok(false); document.head.appendChild(s); });
   async function loadData() {
     today = C.todayLocal();
-    const v = C.iso(today), G = { ev: "HFH_EVENTS", rel: "HFH_REL", mem: "HFH_MEMB", pred: "HFH_EVPRED" }, F = { ev: "events", rel: "release", mem: "membanner", pred: "evpred" };
+    const v = C.iso(today), G = { ev: "HFH_EVENTS", rel: "HFH_REL", mem: "HFH_MEMB", pred: "HFH_EVPRED" }, F = { ev: "events.js", rel: "release.js", mem: "membanner.js", pred: "evpred.js" };
     for (const k in G) window[G[k]] = undefined;
-    await Promise.all(Object.keys(F).map((k) => loadScript(`../wiki/lib/${F[k]}.js?d=${v}`)));
+    await Promise.all(Object.keys(F).map((k) => loadScript(`../wiki/lib/${F[k]}?d=${v}`)));
     D = { spec: window.HFH_CALC_SPEC || [], name: nameOf }; for (const k in G) D[k] = window[G[k]] || null;
     names = new Map(((D.rel && D.rel.chars) || []).map((c) => [String(c.id), (c.n && (c.n.en || c.n.ja)) || ""]));
     rebuildData();
