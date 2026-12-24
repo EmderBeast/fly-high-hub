@@ -29,7 +29,7 @@ export const TEXT = {
   wiki: ["Wiki antwortet nicht", "Das Wiki antwortet wieder."], data: ["Datendateien laden nicht", "Die Datendateien laden wieder."], video: ["Videos laden nicht", "Die Videos laden wieder."],
   api: ["Dienste des Hubs antworten nicht", "Die Dienste des Hubs antworten wieder."], login: ["Anmeldung antwortet nicht", "Die Anmeldung antwortet wieder."], client: ["Download des Clients antwortet nicht", "Der Download des Clients antwortet wieder."],
   db: ["Datenbank antwortet nicht", "Die Datenbank antwortet wieder."], chat: ["Web-Chat antwortet nicht", "Der Web-Chat antwortet wieder."], bot: ["Discord-Bot antwortet nicht", "Der Discord-Bot antwortet wieder."],
-  own: ["Etwas, das nur Emder sieht, antwortet nicht", "Alles, was nur Emder sieht, antwortet wieder."],   // der Hub sagt hier nicht, was es ist: /status/, angemeldet
+  ...Object.fromEntries([1, 2].map(n => ["own_" + n, [`Etwas, das nur Emder sieht (Nr. ${n}), antwortet nicht`, `Was nur Emder sieht (Nr. ${n}), antwortet wieder.`]])),   // was es ist, sagt der Hub hier nicht: /status/, angemeldet
   full: ["Datenbank ist fast voll", "Die Datenbank hat wieder Platz."], sim: ["Simulator-Version ist nicht überall gleich", "Die Simulator-Version ist wieder überall gleich."], err: ["Dienste melden viele Fehler", "Die Dienste melden kaum noch Fehler."],
   probe: ["Probealarm", "Probe beendet."]
 };
@@ -75,9 +75,9 @@ async function look(s, now) {
     (async () => { const a = await ask(s, s.hub + "/api/acct/me", 1e5), j = readJson(a); if (j && j.on === false && j.off === true) out.login = OFF; else set("login", a.no || (j && j.on === true ? "" : "unerwarteter Inhalt")); })(),
     (async () => {
       const a = await ask(s, s.hub + "/api/status", 1e6), j = readJson(a); if (a.no || !j || !Array.isArray(j.parts) || !j.parts.length) return set("api", a.no || "unerwarteter Inhalt");
-      set("api", ""); const own = j.own && typeof j.own === "object" ? j.own : {}, list = x => Array.isArray(x) ? x : [];
-      for (const p of [...j.parts, { ...own, id: "own" }]) if (p && typeof p === "object") judge(p, out, now);
-      out.log = [...list(j.log), ...list(own.log).map(o => ({ ...o, part: "own", state: "down" }))];
+      const list = x => (Array.isArray(x) ? x : []).filter(o => o && typeof o === "object"), own = list(j.own).map((p, i) => ({ ...p, id: "own_" + (i + 1) }));
+      set("api", ""); for (const p of [...list(j.parts), ...own]) judge(p, out, now);
+      out.log = [...list(j.log), ...own.flatMap(p => list(p.log).map(o => ({ ...o, part: p.id, state: "down" })))];
     })()
   ]);
 
@@ -85,7 +85,7 @@ async function look(s, now) {
   const gone = [...names, "data"].filter(n => seen[n]), all = seen.start || gone.length >= 3, blind = (...ids) => { for (const id of ids) out[id] = { state: "unknown", why: "" }; };
   if (all) { blind(...IDS); const NAME = n => (PAGES[n] || [0, 0, "Datendateien"])[2]; set("hub", gone.map(n => `${NAME(n)}: ${seen[n]}`).join(", ")); return out; }
   set("hub", ""); for (const n of ["cc", "peak", "wiki", "data"]) set(n, seen[n]);
-  if (out.api.state === "down") blind("login", "db", "chat", "bot", "own", "full", "sim", "err");
+  if (out.api.state === "down") blind("login", "db", "chat", "bot", "own_1", "own_2", "full", "sim", "err");
   if (out.db.state === "down") blind("login");
   return out;
 }
@@ -101,7 +101,9 @@ function judge(p, out, now) {
   }
   if (p.id === "chat") { if (p.code === "off") out.chat = OFF; else if (p.code === "ok" || p.code === "no_key") set("chat", p.code === "ok" ? "" : "nimmt keine Fragen an"); }   // ohne Datenbank ist es eine Folge
   if (p.id === "bot" && (p.code === "ok" || p.code === "silent")) set("bot", p.code === "ok" ? "" : "kein Lebenszeichen seit mindestens 12 Minuten");
-  if (p.id === "own") { if (p.state === "none") out.own = OFF; else if (p.state === "ok") set("own", ""); else if (p.state === "down" && from !== null && now - from >= OWN_MIN) set("own", "Näheres steht auf der Statusseite, wenn du angemeldet bist"); }
+  if (p.id === "own_1" || p.id === "own_2") {
+    if (p.state === "none") out[p.id] = OFF; else if (p.state === "ok") set(p.id, ""); else if (p.state === "down" && from !== null && now - from >= OWN_MIN) set(p.id, "Näheres steht auf der Statusseite, wenn du angemeldet bist");
+  }
   if (p.id === "sim" && p.state !== "unknown") set("sim", p.code === "differs" ? "Kern, CC-Seite, Peak-Seite und Bot haben nicht dieselbe Version" : "");
   if (p.id === "err") { if (p.code === "many") set("err", Number.isFinite(p.n) ? `${Math.round(p.n)} in den letzten 24 Stunden` : "mehr als sonst in den letzten 24 Stunden"); else if (Number.isFinite(p.n) && p.n < 10) set("err", ""); }
 }

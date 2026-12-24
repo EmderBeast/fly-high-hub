@@ -4,7 +4,7 @@
 //        log     letzte Ausfälle und Hinweise, to = null: dauert noch an; null = Verlauf gerade nicht lesbar
 //        more    nur für Emder (angemeldet, wie /api/client/review): Stand und Läufe des Bots, Größe der Datenbank, Fehler je Dienst.
 //                Nur dann stehen auch seine Server unter parts und log
-//        own     für alle anderen: ob bei etwas, das nur Emder sieht, ein Ausfall läuft, ohne zu sagen, was. Braucht der Alarm auf GitHub
+//        own     für alle anderen: [{state, since, log}] je Teil, den nur Emder sieht, ohne zu sagen, was es ist. Braucht der Alarm auf GitHub
 //        who     "unknown", wenn jemand angemeldet sein könnte, die Datenbank aber nicht sagen konnte, wer es ist. Sonst fehlt es
 // Antwortet auch dann mit 200, wenn die Datenbank ausfällt: Der Ausfall steht im Inhalt.
 import { check, forAll, late } from "../../chat-api/status.js";

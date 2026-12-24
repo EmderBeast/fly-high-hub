@@ -95,7 +95,7 @@ const T = {
   de: {
     name: 'Deutsch', title: 'Status', lead: 'Hier siehst du, was im Hub gerade läuft und was nicht.', lang: 'Sprache', wait: 'Wird geprüft …', again: 'Jetzt prüfen',
     all: 'Alles läuft', hint: ['Alles läuft, mit einem Hinweis', 'Alles läuft, mit {n} Hinweisen'], known: 'Soweit bekannt, läuft alles',
-    out: ['{x} antwortet gerade nicht', '{x} antworten gerade nicht', '{n} Teile antworten gerade nicht'], rest: 'Alles andere läuft.', open: 'Noch unklar: {x}.',
+    out: ['{x} antwortet gerade nicht', '{x} antworten gerade nicht', '{n} Teile antworten gerade nicht'], rest: 'Alles andere läuft.', open: 'Noch unklar: {x}.', mine: 'was nur du siehst',
     asof: 'Stand {t}. Die Seite prüft jede Minute von selbst.', stale: 'Letzter bekannter Stand: {t}.',
     gone: ['Der Status-Dienst antwortet nicht', 'Diese Seite ist da, aber der Dienst dahinter antwortet nicht. Meist gehen dann auch Anmelden, Speichern und die Community nicht. Wiki, CC und Peak laufen in deinem Browser weiter.'],
     off: ['Du bist offline', 'Dein Gerät hat gerade kein Internet. Sobald es wieder da ist, prüft die Seite von selbst.'],
@@ -118,7 +118,7 @@ const T = {
   en: {
     name: 'English', title: 'Status', lead: 'What is running in the Hub right now, and what is not.', lang: 'Language', wait: 'Checking …', again: 'Check now',
     all: 'Everything is running', hint: ['Everything is running, with one notice', 'Everything is running, with {n} notices'], known: 'As far as we know, everything is running',
-    out: ['{x} is not responding right now', '{x} are not responding right now', '{n} parts are not responding right now'], rest: 'Everything else is running.', open: 'Not known yet: {x}.',
+    out: ['{x} is not responding right now', '{x} are not responding right now', '{n} parts are not responding right now'], rest: 'Everything else is running.', open: 'Not known yet: {x}.', mine: 'what only you can see',
     asof: 'As of {t}. This page checks again every minute.', stale: 'Last known state: {t}.',
     gone: ['The status service is not responding', 'This page loaded, but the service behind it did not answer. Signing in, saving and the community usually don’t work then either. Wiki, CC and Peak keep running in your browser.'],
     off: ['You are offline', 'Your device has no internet right now. The page checks again as soon as it is back.'],
@@ -141,7 +141,7 @@ const T = {
   es: {
     name: 'Español', title: 'Estado', lead: 'Aquí ves qué funciona ahora mismo en el Hub y qué no.', lang: 'Idioma', wait: 'Comprobando …', again: 'Comprobar ahora',
     all: 'Todo funciona', hint: ['Todo funciona, con un aviso', 'Todo funciona, con {n} avisos'], known: 'Por lo que sabemos, todo funciona',
-    out: ['{x} no responde en este momento', '{x} no responden en este momento', '{n} partes no responden en este momento'], rest: 'Todo lo demás funciona.', open: 'Sin información todavía: {x}.',
+    out: ['{x} no responde en este momento', '{x} no responden en este momento', '{n} partes no responden en este momento'], rest: 'Todo lo demás funciona.', open: 'Sin información todavía: {x}.', mine: 'lo que solo ves tú',
     asof: 'Datos de las {t}. La página vuelve a comprobar cada minuto.', stale: 'Último estado conocido: {t}.',
     gone: ['El servicio de estado no responde', 'La página ha cargado, pero el servicio que hay detrás no contesta. En ese caso tampoco suelen funcionar el inicio de sesión, el guardado ni la comunidad. El wiki, CC y Peak siguen funcionando en tu navegador.'],
     off: ['Estás sin conexión', 'Tu dispositivo no tiene internet ahora mismo. La página volverá a comprobar en cuanto vuelva.'],
@@ -164,7 +164,7 @@ const T = {
   fr: {
     name: 'Français', title: 'État', lead: 'Ici, tu vois ce qui fonctionne en ce moment dans le Hub et ce qui ne fonctionne pas.', lang: 'Langue', wait: 'Vérification …', again: 'Vérifier maintenant',
     all: 'Tout fonctionne', hint: ['Tout fonctionne, avec une remarque', 'Tout fonctionne, avec {n} remarques'], known: 'À notre connaissance, tout fonctionne',
-    out: ['{x} ne répond pas pour le moment', '{x} ne répondent pas pour le moment', '{n} éléments ne répondent pas pour le moment'], rest: 'Tout le reste fonctionne.', open: 'Pas encore d’information : {x}.',
+    out: ['{x} ne répond pas pour le moment', '{x} ne répondent pas pour le moment', '{n} éléments ne répondent pas pour le moment'], rest: 'Tout le reste fonctionne.', open: 'Pas encore d’information : {x}.', mine: 'ce qui n’est visible que pour toi',
     asof: 'État à {t}. La page vérifie à nouveau chaque minute.', stale: 'Dernier état connu : {t}.',
     gone: ['Le service d’état ne répond pas', 'La page s’est chargée, mais le service derrière ne répond pas. En général, la connexion, l’enregistrement et la communauté ne marchent pas non plus dans ce cas. Le wiki, CC et Peak continuent de tourner dans ton navigateur.'],
     off: ['Tu es hors ligne', 'Ton appareil n’a pas internet pour le moment. La page vérifiera dès que la connexion sera de retour.'],
@@ -187,7 +187,7 @@ const T = {
   pt: {
     name: 'Português', title: 'Status', lead: 'Aqui você vê o que está funcionando agora no Hub e o que não está.', lang: 'Idioma', wait: 'Verificando …', again: 'Verificar agora',
     all: 'Está tudo funcionando', hint: ['Está tudo funcionando, com um aviso', 'Está tudo funcionando, com {n} avisos'], known: 'Até onde sabemos, está tudo funcionando',
-    out: ['{x} não responde no momento', '{x} não respondem no momento', '{n} partes não respondem no momento'], rest: 'Todo o resto está funcionando.', open: 'Ainda sem informação: {x}.',
+    out: ['{x} não responde no momento', '{x} não respondem no momento', '{n} partes não respondem no momento'], rest: 'Todo o resto está funcionando.', open: 'Ainda sem informação: {x}.', mine: 'o que só você vê',
     asof: 'Dados de {t}. A página verifica de novo a cada minuto.', stale: 'Último estado conhecido: {t}.',
     gone: ['O serviço de status não responde', 'A página carregou, mas o serviço por trás dela não respondeu. Nesse caso, entrar, salvar e a comunidade também costumam não funcionar. O wiki, CC e Peak continuam funcionando no seu navegador.'],
     off: ['Você está offline', 'Seu aparelho está sem internet agora. A página verifica de novo assim que ela voltar.'],
@@ -276,7 +276,9 @@ const byState = s => (data ? data.parts : []).filter(p => p.state === s && name(
 function verdict() {   // → [Zustand, Satz, Zusatz]
   if (bad) return [bad === 'off' ? 'unknown' : 'down', ...t[bad]];
   if (!data) return ['unknown', t.wait, ''];
-  const down = byState('down'), warn = byState('warn'), hints = warn.map(p => name(p.id) + ': ' + say(p)).join(' '), open = byState('unknown'), unclear = open.length ? put(t.open, { x: open.map(p => name(p.id)).join(', ') }) : '';
+  const down = byState('down'), warn = byState('warn'), hints = warn.map(p => name(p.id) + ': ' + say(p)).join(' '), open = byState('unknown').map(p => name(p.id));
+  if (data.who === 'unknown' && store('status:hint')) open.push(t.mine);   // Emders Gerät, aber der Dienst konnte nicht nachsehen, wer fragt: sein Teil fehlt in dieser Antwort
+  const unclear = open.length ? put(t.open, { x: open.join(', ') }) : '';
   if (down.length) {
     const s = down.length > 3 ? put(t.out[2], { n: down.length }) : put(t.out[down.length > 1 ? 1 : 0], { x: list(down.map(p => t.the[p.id] || name(p.id))) });
     return ['down', big(s), [unclear, hints || t.rest].join(' ').trim()];

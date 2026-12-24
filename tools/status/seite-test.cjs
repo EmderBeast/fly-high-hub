@@ -172,6 +172,7 @@ async function pages(b, base) {
   ok(s.h === 'Der Discord-Bot und Server Japan antworten gerade nicht' && s.sub === 'Noch unklar: Server Global. Alles andere läuft.' && s.parts[4].word === 'Unklar' && s.parts[5].word === 'Ausfall', 'Bot und Server Japan weg: bei Emder stehen beide im Satz', [s.h, s.sub]);
   ok(s.log.length === 5 && s.log[1].name === 'Server Japan' && s.log[1].when === 'seit 15:44, dauert noch an', 'und im Verlauf', s.log.slice(0, 2));
   api.is = A.gut; await p.click('#again'); await settled(p); s = await look(p); ok(s.parts.length === 6 && s.more === null, 'abgemeldet: beides ist wieder weg', s.parts.length);
+  api.is = { ...A.gut, who: 'unknown' }; await p.click('#again'); await settled(p); s = await look(p); ok(s.h === 'Alles läuft' && !s.sub, 'wer hier nichts verwaltet, erfährt auch dann nichts davon', [s.h, s.sub]);
   ok(!p.errs.length, 'auch damit keine Fehler', p.errs); await p.context().close();
 }
 
@@ -223,8 +224,12 @@ async function hint(b, base) {
   await p.goto(base + '/leer.html', { waitUntil: 'load' }); n0 = api.n; await p.go(5e3); await p.waitForSelector('#stHint');
   await p.go(4 * M); ok(api.n === n0 + 1, 'danach höchstens alle fünf Minuten eine Anfrage', api.n - n0);
   await p.click('#stHint button'); ok(!(await seen(p)), 'wegklicken geht'); await p.go(5 * M); ok(!(await seen(p)) && api.n === n0 + 2, 'derselbe Ausfall kommt nicht wieder', api.n - n0);
+  // Ließ sich nicht nachsehen, wer fragt, fehlen in der Antwort Emders Teile. Das heißt nicht, dass sie wieder da sind
+  const anon = async is => { const n = api.n, was = api.is; api.is = { ...is, who: 'unknown' }; await p.go(5 * M); const r = [api.n - n, await seen(p), await p.evaluate(() => (localStorage.getItem('status:shut') || '').split('|')[0].split(' ').length)]; api.is = was; await p.go(5 * M); return JSON.stringify([...r, await seen(p)]); };
+  { const a = await anon(A.weg), b = await anon(A.gut); ok(a === '[1,null,2,null]' && b === a, 'weiß der Dienst kurz nicht, wer fragt: der weggeklickte Ausfall bleibt weg', [a, b]); }
   await p.reload({ waitUntil: 'load' }); const n1 = api.n; await p.go(5e3); await p.waitForFunction(() => true); for (let i = 0; i < 40 && api.n === n1; i++) await p.waitForTimeout(50); await p.waitForTimeout(150); ok(api.n === n1 + 1 && !(await seen(p)), 'auch nicht nach dem Neuladen');
   api.is = answer({ srv_gl: { state: 'down', code: 'closed', since: NOW - M } }, { more: MORE }); await p.go(6 * M); await p.waitForSelector('#stHint'); s = await seen(p); ok(s && s.t === 'Ausfall: Server Global', 'ein neuer Ausfall meldet sich wieder', s);
+  api.is = { ...A.gut, who: 'unknown' }; await p.go(6 * M); s = await seen(p); ok(s && s.t === 'Ausfall: Server Global', 'und bleibt stehen, solange der Dienst nicht weiß, wer fragt', s);
   api.is = A.gut; await p.go(6 * M); await p.waitForFunction(() => { const e = document.getElementById('stHint'); return !e || !e.getClientRects().length; }); ok(true, 'alles läuft: Hinweis geht von selbst');
   api.is = answer({ chat: { state: 'warn', code: 'off' }, db: { state: 'warn', code: 'slow', ms: 2400 } }); await p.go(6 * M); await p.waitForTimeout(150); ok(!(await seen(p)), 'abgeschalteter Chat und langsame Datenbank stören nicht');
   api.is = 'kaputt'; const n2 = api.n; for (let i = 0; i < 30 && api.n === n2; i++) { await p.go(15e3); await p.waitForTimeout(60); } ok(api.n === n2 + 1 && !(await seen(p)), 'ein einzelner Aussetzer des Dienstes bleibt still', api.n - n2);
@@ -233,7 +238,8 @@ async function hint(b, base) {
   api.is = 'stumm'; await p.goto(base + '/leer.html', { waitUntil: 'load' }); for (let i = 0; i < 9; i++) { await p.go(15e3); await p.waitForTimeout(60); } s = await seen(p); ok(s && s.t === 'Der Status-Dienst antwortet nicht.', 'hängt der Dienst, steht es nach gut zwei Minuten da', s);
   api.is = A.gut; await p.goto(base + '/status/'); await settled(p); ok(await p.evaluate(() => localStorage.getItem('status:hint')) === null, 'abgemeldet: der Merker verschwindet wieder');
   for (const [is, why] of [[A.datenbank, 'Datenbank weg'], [A.gut, 'Datenbank hakt gerade beim Nachsehen, der Rest sagt noch „in Ordnung“']]) {
-    await p.evaluate(() => localStorage.setItem('status:hint', '1')); api.is = { ...is, who: 'unknown' }; await p.reload(); await settled(p); ok(await p.evaluate(() => localStorage.getItem('status:hint')) === '1', why + ': der Server weiß nicht, wer fragt, der Merker bleibt');
+    await p.evaluate(() => localStorage.setItem('status:hint', '1')); api.is = { ...is, who: 'unknown' }; await p.reload(); await settled(p); s = await look(p); ok(await p.evaluate(() => localStorage.getItem('status:hint')) === '1', why + ': der Server weiß nicht, wer fragt, der Merker bleibt');
+    ok(is === A.gut ? s.h === 'Soweit bekannt, läuft alles' && s.sub === 'Noch unklar: was nur du siehst.' : / was nur du siehst\./.test(s.sub), 'und die Seite sagt, dass Emders Teil fehlt', [s.h, s.sub]);
   }
   // Ist die Datenbank oder der Status-Dienst weg, ist der Beginn unbekannt. Weggeklickt gilt darum nur sechs Stunden, sonst bliebe der nächste Ausfall verborgen
   await p.goto(base + '/leer.html', { waitUntil: 'load' }); await p.go(5e3);

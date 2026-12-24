@@ -13,8 +13,8 @@
 
   // Woran man denselben Ausfall wiedererkennt: Teil und Beginn. Ist die Datenbank weg, ist der Beginn unbekannt, dann zählt die Art.
   const sig = hit => hit.map(p => p.id + ":" + (p.since || p.code)).join(" ");
-  // Weggeklickt bleibt weg, bis sich etwas ändert. Ohne bekannten Beginn nur sechs Stunden: der nächste Ausfall sähe sonst genauso aus
-  const shut = key => { const [was, at] = (ls("status:shut") || "").split("|"); return was === key && (!/^gone$|:[a-z]/.test(key) || Date.now() - at < SHUT); };
+  // Weggeklickt bleibt weg, bis etwas Neues dazukommt. Ohne bekannten Beginn nur sechs Stunden: der nächste Ausfall sähe sonst genauso aus
+  const shut = key => { const [was, at] = (ls("status:shut") || "").split("|"), old = was.split(" "); return key.split(" ").every(k => old.includes(k)) && (!/^gone$|:[a-z]/.test(key) || Date.now() - at < SHUT); };
   function show(kind, text, key) {
     if (shut(key)) return hide();
     if (!box) {
@@ -44,7 +44,7 @@
     }
     misses = 0;
     const name = p => NAME[p.id] || j.more && j.more.names[p.id], down = j.parts.filter(p => p.state === "down" && name(p)), warn = j.parts.filter(p => p.state === "warn" && WARN[p.code] && name(p)), hit = down.length ? down : warn;
-    if (!hit.length) { ls("status:shut", ""); return hide(); }
+    if (!hit.length) { if (j.who === "unknown") return; ls("status:shut", ""); return hide(); }   // unknown: wer fragt, ließ sich nicht nachsehen, dann fehlt in der Antwort, was nur Emder sieht
     show(down.length ? "down" : "warn", (down.length ? "Ausfall: " : "Hinweis: ") + hit.map(name).join(", "), sig(hit));
   }
   const due = () => { if (!document.hidden && Date.now() - last >= wait) check(); };

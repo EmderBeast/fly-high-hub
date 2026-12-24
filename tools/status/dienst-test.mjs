@@ -107,7 +107,7 @@ const never = new Promise(() => {}), STUCK = { prepare: () => ({ bind() { return
   await w.beat({ ...FULL, servers: [{ id: "gl", up: true }, { id: "jp", up: false }] }); s = await w.get();
   ok(st(s.all.p.srv_jp) === "down/closed" && st(s.all.p.srv_gl) === "ok/ok" && s.all.j.state === "down", "der Server Japan nimmt keine Verbindungen an", s.j);
   // Das geht nur Emder etwas an: Besucher und der Alarm auf GitHub (öffentlich) erfahren höchstens, dass etwas fehlt, aber nie, was
-  ok(!/srv|server|japan|closed/i.test(s.t) && s.j.state === "ok" && s.j.own.state === "down" && s.j.own.since === s.all.p.srv_jp.since && s.j.own.log.length === 1 && s.j.own.log[0].to === null, "Besucher: kein Server in der Antwort, der Zustand oben bleibt gut", s.t);
+  ok(!/srv|server|japan|closed/i.test(s.t) && s.j.state === "ok" && s.j.own.map(x => x.state).join() === "ok,down" && s.j.own[1].since === s.all.p.srv_jp.since && s.j.own[1].log.length === 1 && s.j.own[1].log[0].to === null, "Besucher: kein Server in der Antwort, der Zustand oben bleibt gut", s.t);
   w.later(13 * MIN); const t0 = w.log("srv_jp").at(-1).at; s = await w.get();
   ok(st(s.all.p.srv_jp) === "down/closed_old" && s.all.p.srv_jp.since === t0 && st(s.all.p.srv_gl) === "unknown/no_bot", "Bot weg: Japan bleibt auf dem letzten Stand (geht nicht), Global ist unbekannt", s.j);
   ok(w.log("srv_jp").length === 2, "dabei kein neuer Eintrag für den Server", w.log("srv_jp"));
@@ -129,7 +129,7 @@ const never = new Promise(() => {}), STUCK = { prepare: () => ({ bind() { return
   const w = world(); await w.beat(FULL); const f = await fresh(); await w.get({ f });
   w.fail.on = /./; let s = await w.get();
   ok(s.s === 200 && st(s.p.db) === "down/no_answer" && s.j.state === "down", "Datenbank antwortet nicht: der Status antwortet trotzdem", s.j);
-  ok(st(s.p.hub) === "ok/ok" && st(s.p.chat) === "down/db" && st(s.p.sim) === "unknown/old" && s.p.sim.v.cc === V && ["bot", "srv_gl", "srv_jp", "err"].every(k => st(s.all.p[k]) === "unknown/no_db") && s.j.own.state === "unknown", "Hub-Seite und Versionen bleiben sichtbar, der Rest ist unbekannt, Web-Chat braucht die Datenbank", s.j);
+  ok(st(s.p.hub) === "ok/ok" && st(s.p.chat) === "down/db" && st(s.p.sim) === "unknown/old" && s.p.sim.v.cc === V && ["bot", "srv_gl", "srv_jp", "err"].every(k => st(s.all.p[k]) === "unknown/no_db") && s.j.own.every(x => x.state === "unknown"), "Hub-Seite und Versionen bleiben sichtbar, der Rest ist unbekannt, Web-Chat braucht die Datenbank", s.j);
   w.fail.on = /INSERT|UPDATE|DELETE|CREATE/i; s = await w.get();
   ok(st(s.p.db) === "down/readonly" && st(s.p.bot) === "ok/ok", "Lesen geht, Speichern nicht: Datenbank gilt als gestört", s.j);
   w.later(20 * MIN); s = await w.get(); ok(st(s.p.bot) === "unknown/no_db", "kann der Hub nichts speichern, sagt ein altes Lebenszeichen nichts über den Bot", s.j);
@@ -291,12 +291,10 @@ const lost = (from, to, code, every = 5 * MIN) => { const l = [], now = Date.now
 
 // ---------- own: was der Alarm ohne Anmeldung über die Server erfährt ----------
 { const srv = (id, state, since = null, code = state) => ({ id: "srv_" + id, state, code, since }), out = (parts, log = []) => forAll({ at: 9, state: "?", parts: [{ id: "hub", state: "ok" }, ...parts], log, more: { bot: 1 } }), o = (id, from, to) => ({ part: "srv_" + id, state: "down", code: "closed", from, to });
-  let x = out([srv("gl", "down", 40), srv("jp", "ok")], [o("gl", 40, null), o("jp", 15, 30), o("gl", 10, 20), { part: "bot", state: "down", from: 1, to: 2 }]);
-  ok(JSON.stringify(x.own) === '{"state":"down","since":40,"log":[{"from":10,"to":30},{"from":40,"to":null}]}' && x.log.length === 1 && x.parts.length === 1 && x.state === "ok" && !x.more, "was sich überschneidet, ist ein Ausfall", x);
-  x = out([srv("gl", "down", 40), srv("jp", "down", 25)], [o("jp", 25, null), o("gl", 40, null)]); ok(x.own.since === 25 && x.own.log.length === 1, "beide weg: ein Ausfall, seit dem ersten", x.own);
-  x = out([srv("gl", "down", 40), srv("jp", "ok")], [o("jp", 25, 45), o("gl", 40, null)]); ok(x.own.since === 25 && x.own.log.length === 1 && x.own.log[0].to === null, "der zweite fiel aus, bevor der erste wieder da war: derselbe Ausfall", x.own);
-  ok(out([srv("gl", "unknown", null, "none"), srv("jp", "unknown", null, "none")]).own.state === "none" && out([srv("gl", "ok"), srv("jp", "unknown", null, "none")]).own.state === "ok" && out([srv("gl", "ok"), srv("jp", "unknown", null, "no_bot")]).own.state === "unknown" && out([]).own.state === "none", "niemand meldet einen: none, einer ist unklar: unknown");
-  x = out([srv("gl", "down", 40)], null); ok(x.log === null && x.own.since === 40 && !x.own.log.length, "Verlauf nicht lesbar: der Beginn steht trotzdem da", x);
+  let x = out([srv("gl", "down", 40, "closed"), srv("jp", "ok")], [o("gl", 40, null), o("jp", 15, 30), o("gl", 10, 20), { part: "bot", state: "down", from: 1, to: 2 }]);
+  ok(JSON.stringify(x.own) === '[{"state":"down","since":40,"log":[{"from":40,"to":null},{"from":10,"to":20}]},{"state":"ok","since":null,"log":[{"from":15,"to":30}]}]' && x.log.length === 1 && x.parts.length === 1 && x.state === "ok" && !x.more, "je Server ein Eintrag in fester Reihenfolge, ohne Namen und ohne Grund", x);
+  ok(out([srv("gl", "unknown", null, "none"), srv("jp", "unknown", null, "no_bot")]).own.map(x => x.state).join() === "none,unknown" && !out([]).own.length, "niemand meldet ihn: none, der Bot schweigt: unknown");
+  x = out([srv("gl", "down", 40)], null); ok(x.log === null && x.own[0].since === 40 && !x.own[0].log.length, "Verlauf nicht lesbar: der Beginn steht trotzdem da", x);
 }
 
 // ---------- Vorschau eines Branches: sie kann dieselbe Datenbank haben, gehört aber nicht in den Verlauf des Hubs ----------

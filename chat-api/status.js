@@ -253,15 +253,11 @@ function judge(env, now, d, pagesOk, sim) {
 
 const isOwn = x => (x.id || x.part).startsWith("srv_");
 /** Was jeder sehen darf. Die Server gehen nur Emder etwas an: für alle anderen fehlen sie ganz, auch im Zustand oben. Der Alarm auf GitHub fragt
- *  ohne Anmeldung und erfährt in own, ob dort etwas fehlt und von wann bis wann, aber nicht was. */
+ *  ohne Anmeldung: own sagt ihm je Server, ob und seit wann etwas fehlt, in fester Reihenfolge und ohne Namen. */
 export function forAll({ more, ...out }) {
-  const parts = out.parts.filter(p => !isOwn(p)), own = out.parts.filter(p => isOwn(p) && p.code !== "none"), log = [];
-  for (const { from, to } of (out.log || []).filter(isOwn).sort((a, b) => a.from - b.from)) {   // was sich überschneidet, ist ein Ausfall
-    const last = log.at(-1); if (last && (last.to === null || from <= last.to)) last.to = last.to === null || to === null ? null : Math.max(last.to, to); else log.push({ from, to });
-  }
-  const open = log.at(-1), since = own.filter(p => p.state === "down" && p.since).map(p => p.since);
-  return { ...out, state: worst(parts), parts, log: out.log && out.log.filter(o => !isOwn(o)),
-    own: { state: worst(own) || "none", since: !since.length ? null : open && open.to === null ? open.from : Math.min(...since), log } };
+  const parts = out.parts.filter(p => !isOwn(p)), log = out.log || [];
+  return { ...out, state: worst(parts), parts, log: out.log && log.filter(o => !isOwn(o)),
+    own: out.parts.filter(isOwn).map(p => ({ state: p.code === "none" ? "none" : p.state, since: p.since, log: log.filter(o => o.part === p.id).map(({ from, to }) => ({ from, to })) })) };
 }
 
 /** → {at, state, parts, log, first, more}, alles für Emder. Für die anderen: forAll. Wirft nicht: gerade wenn etwas ausfällt, muss eine Antwort kommen. */

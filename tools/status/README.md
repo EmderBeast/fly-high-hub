@@ -28,7 +28,7 @@ Uhrzeiten und Fehlerzahlen, nichts über Personen und keine Adressen.
 
 Schweigt der Bot, weiß der Hub nichts Neues über die Server. Dann steht dort „Unklar“, außer der Server war schon vorher weg.
 **Die Server sieht nur Emder**, wenn er angemeldet ist. Für alle anderen fehlen sie auf der Seite, im Satz oben, im Verlauf und in der Antwort des Dienstes (`forAll` in
-`chat-api/status.js`). Auch ihre Namen stehen in keiner Datei, die der Hub ausliefert. Der Alarm fragt ohne Anmeldung und erfährt nur, dass etwas fehlt (`own`).
+`chat-api/status.js`). Auch ihre Namen stehen in keiner Datei, die der Hub ausliefert. Der Alarm fragt ohne Anmeldung und erfährt nur, dass etwas fehlt (`own`, je Server ein Eintrag).
 Jeder Wechsel steht genau einmal im Verlauf, höchstens 40 Einträge je Teil. Fehlerzahlen, die älter als zwei Tage sind, räumt der Dienst weg.
 Ausfälle des Bots und der Datenbank kommen erst mit dem nächsten Lebenszeichen in den Verlauf. Ist die Datenbank weg, kann sie nämlich niemand eintragen, und wer
 später nachsieht, kann nicht unterscheiden, ob der Bot schwieg oder ob seine Zeichen nicht ankamen. Der Bot weiß es (`lost`, siehe unten).
@@ -73,7 +73,7 @@ Wiki, eine Datendatei, ein Video, die Anmeldung, der Status-Dienst und der Downl
 - **War es zwischendurch wieder da:** Steht das Ende im Verlauf des Hubs, schließt sich das alte Issue mit der richtigen Dauer, und der neue Ausfall bekommt ein eigenes.
   Bei Seiten, Videos, Anmeldung und Download gibt es keinen Verlauf, und solange die Datenbank weg ist, für sie auch nicht. Dort zählt es als derselbe Ausfall,
   bis eine Prüfung sieht, dass es wieder geht.
-- **Die Server** nennt das Issue nicht, denn es ist öffentlich: „Etwas, das nur Emder sieht, antwortet nicht“. Was es ist, steht auf `/status/`, angemeldet.
+- **Die Server** nennt das Issue nicht, denn es ist öffentlich: „Etwas, das nur Emder sieht (Nr. 1), antwortet nicht“. Was es ist, steht auf `/status/`, angemeldet.
 - **Hinweise** melden sich nur, wenn jemand etwas tun muss: Datenbank ab 80 % voll, Simulator-Version nicht überall gleich, viele Fehler.
 - **Gedächtnis:** nur die Issues selbst. Eine unsichtbare Zeile im Text sagt, wozu sie gehören. Es zählen nur Issues von `github-actions[bot]`, denn schreiben kann hier jeder.
 - **Grenze:** Was zwischen zwei Prüfungen anfängt und wieder endet, meldet niemand. Es steht nur im Verlauf auf `/status/`.
