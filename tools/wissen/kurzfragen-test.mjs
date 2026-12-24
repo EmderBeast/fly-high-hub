@@ -10,7 +10,7 @@ const R = (x) => `Checked rule: ${x}`, CC = "Club Contest: how it works", PEAK =
 const MEM = "Best memories", POT = "Best potentials", COACH = "Best coaches", SOON = "Upcoming SP cards in Global", PICK = R("Which SP should I pick"), F2P = "Hub video: Complete F2P guide", BEGIN = "Hub video: Beginner start guide";
 const RANK = "CC ranking: best cards of all positions", PRANK = "Peak ranking: best cards of all positions", BLOCK = R("How often does our block touch"), MULTI = R("Two or three players block together"), SERVE = R("Who has to receive the serve in Peak");
 const QUICK = R("What does the team rating do in a Peak match"), LEVEL = R("My memory is at level 20"), STAM = R("How does stamina work"), SPEC = R("How much does the lineup specialty bring"), CRIT = R("Is a PERFECT the same as a critical hit"), MORALE = R("How does Team Morale Awakening start"), FULL = R("When does a full morale bar switch on");
-const SUBS = "Substitutions: which skill", CODES = "Gift codes (Global)", BONDS = "How bonds work", COUNT = R("How are R1 to R6 counted"), COPIES = R("How many copies"), CLEAN = "List: Debuff cleansers";
+const TESTED = "Tested in the game", SUBS = "Substitutions: which skill", CODES = "Gift codes (Global)", BONDS = "How bonds work", COUNT = R("How are R1 to R6 counted"), COPIES = R("How many copies"), CLEAN = "List: Debuff cleansers";
 
 // [Fragen, { n: was unter den ersten n stehen muss }, was nicht unter den ersten drei stehen darf]
 const CASES = [
@@ -77,6 +77,10 @@ const CASES = [
   [["best cc team block", "bestes CC Team Block", "best block cc team"], { 2: [vs("Power")] }], [["best cc team receive"], { 2: [vs("Quick")] }],
   // allgemeine Einträge bleiben vor den Regeln, in denen das Wort nur vorkommt
   [["Was bringt am meisten Rating?", "what gives rating"], { 1: ["What gives how much rating"] }], [["how many liberos are in the game", "all liberos"], { 1: ["List: all liberos"] }], [["how many diamonds are 200 pulls"], { 1: ["Banner odds"] }],
+  // Test-Stand der Bestteams ("Tested in the game: ..."): kommt erst, wenn die Frage nach getestet/bestätigt fragt, und nie vor der Aufstellung.
+  // (Die Einträge gibt es nur, solange teams/tested.json zum Team der Seite passt; tools/wissen/teststand-test.mjs prüft sie einzeln.)
+  [["best cc team global vs power", "best cc team jp vs receive", "best peak defense team global", "help the sim", "substitutions", "what still counts after a substitution in the best cc team"], {}, [TESTED]],
+  ...(DATA.chunks.some((c) => c.title === `${TESTED}: best CC team Global vs Power`) ? [[["best cc team global vs power tested in the game", "tested in the game best CC team Global vs Power"], { 1: [vs("Power")], 2: [`${TESTED}: best CC team Global vs Power`] }]] : []),
 ];
 const bad = [];
 let n = 0;
