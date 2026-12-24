@@ -113,13 +113,14 @@
     const {S} = A, reg = h.reg === 'jp' ? 'jp' : 'gl', all = [h].concat(h.more || []).filter(t => t && t.team), duel = !!h.duel, prof = duel ? 'lab' : 'mine';
     A.setMode('cc'); A.switchProfile(prof); if (A.VER().v !== reg) A.setVer(reg, A.VER().us);
     // Ein Vergleich braucht für beide denselben Boss: in Global den dieser Woche, in JP (Reihenfolge nicht bekannt) den, gegen den die erste Karte am besten ist
-    const spec = !duel ? '' : reg === 'gl' ? A.ccWeekBoss().spec : h.sp, mine = S.profiles.mine.roster || {};
-    // Eigene Werte gehen vor. Noch keine eingetragen (Level 80, alle Skills voll, keine Memory, keine Potentials, so legt „Meine Karten“ sie an): gemessene Ausrüstung
+    // Die Teamsuche (me/finder.js) schickt das fertige Team mit (full) und den Boss, gegen den sie gesucht hat (opp)
+    const spec = !duel ? h.opp || '' : reg === 'gl' ? A.ccWeekBoss().spec : h.sp, mine = S.profiles.mine.roster || {};
+    // Eigene Werte gehen vor (außer die Suche hat ausdrücklich ohne sie gerechnet: fest). Noch keine eingetragen (Level 80, alle Skills voll, keine Memory, keine Potentials, so legt „Meine Karten“ sie an): gemessene Ausrüstung
     const bare = r => { const d = A.PL(r.id).skill || {}; return !r.memory && !pots(r) && (+r.lv || 80) === 80 && ['S1', 'S2', 'S3', 'S4'].every(k => (+(r.skill || {})[k] || 0) === (+d[k] || 0)); };
-    const own = q => { const r = q && !duel && mine[q.id]; if (!r || bare(r)) return q; const pl = A.clone(r); delete pl.fresh; A.fixRes(pl); return pl; };
+    const own = q => { const r = q && !duel && !h.fest && mine[q.id]; if (!r || bare(r)) return q; const pl = A.clone(r); delete pl.fresh; A.fixRes(pl); return pl; };
     const build = t => {
-      let T = A.ptTeam(t.from === 'jp' ? 'jp' : reg, +t.pt, spec || t.sp); const seen = plain(A, t.team, id => A.ch(+id) ? A.PL(+id) : null);
-      if (!T || (!duel && lineup(T) !== lineup(seen))) T = seen;   // andere Aufstellung als auf der Seite davor: dann gilt die Seite
+      let T = t.full ? A.clone(t.full) : A.ptTeam(t.from === 'jp' ? 'jp' : reg, +t.pt, spec || t.sp); const seen = plain(A, t.team, id => A.ch(+id) ? A.PL(+id) : null);
+      if (!T || (!duel && !t.full && lineup(T) !== lineup(seen))) T = seen;   // andere Aufstellung als auf der Seite davor: dann gilt die Seite
       NR.forEach(p => { T.slots[p] = own(T.slots[p]); }); T.libero = own(T.libero); T.bench = (T.bench || []).map(own);
       if (T.coach) delete T.coach.uid;   // ohne uid gehört der Coach nur zu diesem Team
       A.migrateTeam(T); A.fixMems(T); return T;

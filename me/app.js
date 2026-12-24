@@ -76,11 +76,12 @@
   const shirabu = (s, e) => s.includes(5505) && s.includes(5205) && (e || []).length && !e.includes(5205) ? `<p class="small"><b>${T('Warum geht Shirabu auf die Bank?', 'Why does Shirabu go to the bench?')}</b> ${T('Er startet nur wegen seines Strength-Bonus, der auch draußen bleibt. Bliebe er stehen und spielte zu, würde sein Focused Set Bokutos Awakening beenden, und die darin aufgebauten Boni wären weg.', 'He only starts for his Strength bonus, which stays after he leaves. If he stayed and set, his Focused Set would end Bokuto’s awakening and everything Bokuto built up in it.')}</p>` : '';
   const perHtml = per => Object.keys(OPP).filter(k => per[k] != null).map(k => `${OPP[k]} ${pc(per[k])}`).join(' · ');
   // Team an den CC-Simulator geben (dieselbe Übergabe wie der Team-Scanner, cc/scantake.js). Mit id und best nimmt er das gemessene Team samt Potentials,
-  // Memories, Wechseln und Coach; die Aufstellung daneben ist die Rückfallebene. opt.duel = Teams gegeneinander stellen, opt.more = das zweite, opt.reg = Region, opt.back = Adresse für „Zurück“
+  // Memories, Wechseln und Coach; die Aufstellung daneben ist die Rückfallebene. opt.duel = Teams gegeneinander stellen, opt.more = das zweite, opt.reg = Region, opt.back = Adresse für „Zurück“,
+  // opt.full = fertiges Team aus der Teamsuche gegen opt.opp, opt.fest = eigene Werte nicht einsetzen (die Suche hat „alles voll“ gerechnet)
   function toCC(r, label, opt = {}) {
     const one = (r, name) => { const slots = {}, subs = r.s.map((id, i) => id && r.e && r.e[i] && r.e[i] !== id ? { r: 1, out: id, in: r.e[i] } : null).filter(Boolean); r.s.forEach((id, i) => { slots[i + 1] = id || null; });
       return { name, pt: r.id, sp: r.best, from: r.jp ? 'jp' : undefined, team: { slots, libero: r.li || null, bench: [...new Set((r.e || []).concat(r.bank || r.bench || []).filter(id => id && id !== r.li && !r.s.includes(id)))].slice(0, 6), subs, coach: null } }; };
-    ls.set('hfh:scan:handoff', Object.assign({ v: 2, t: Date.now(), src: 'me', reg: opt.reg || P.reg, run: true, est: 0, vals: {} }, one(r, label || 'For you'), opt.duel ? { duel: 1, back: opt.back } : {}, opt.full ? { full: opt.full, opp: opt.opp } : {}, opt.more ? { more: [one(opt.more.r, opt.more.name)] } : {}));
+    ls.set('hfh:scan:handoff', Object.assign({ v: 2, t: Date.now(), src: 'me', reg: opt.reg || P.reg, run: true, est: 0, vals: {} }, one(r, label || 'For you'), opt.duel ? { duel: 1, back: opt.back } : {}, opt.full ? { full: opt.full, opp: opt.opp, fest: opt.fest } : {}, opt.more ? { more: [one(opt.more.r, opt.more.name)] } : {}));
     toast(opt.more ? T('Teams gehen an den CC-Simulator …', 'Sending the teams to the CC simulator …') : T('Team geht an den CC-Simulator …', 'Sending the team to the CC simulator …'));
     setTimeout(() => go('#cc/lineup'), 300);
   }
@@ -110,21 +111,23 @@
       const erst = v => T('erstes Team', 'first team') + ', ' + pc(v);
       const was = (pl, isCC) => isCC ? (R.cc.now.v > 0 ? '+' + pc(pl.d) : erst(pl.v)) : ['def', 'atk'].map(k => peakSeite(pl, R.peak.now, k)).filter(x => x.besser).map(x => x.neu ? `${x.lab}: ${erst(x.v)}` : `${x.lab} +${num(x.d)}${T(' Pp.', ' pts')}`).join(' · ');
       const say = (pl, isCC) => !pl ? T('nichts bezahlbar', 'nothing affordable') : !pl.pick.length ? T('sparen', 'save') : pl.pick.map(name).map(esc).join(' + ') + ` (${was(pl, isCC)})`;
-      tz = `<div class="box hi row"><span>🐷 <b>${T('Worauf sparen?', 'What to save for?')}</b> CC: <b>${say(R.cc.plan, 1)}</b> · Peak: <b>${say(R.peak.plan, 0)}</b></span><span class="sp"></span><button type="button" class="btn sm pri" data-go="#me/save">${T('Ganzer Plan', 'Full plan')}</button></div>`;
+      tz = `<div class="box hi row"><span>🐷 <b>${T('Worauf sparen?', 'What to save for?')}</b> CC: <b>${say(R.cc.plan, 1)}</b> · Peak: <b>${say(R.peak.plan, 0)}</b></span><span class="sp"></span><button type="button" class="btn sm" data-go="#me/save">${T('Ganzer Plan', 'Full plan')}</button></div>`;
     } catch (e) { console.warn('save', e); }
     let h = head1 + imp + tz + `<div class="row" style="margin:4px 0 8px">${regSeg()}<label class="chk"><input type="checkbox" id="nrChk"${P.nr ? ' checked' : ''}> ${T('N- und R-Karten zählen als vorhanden', 'Count N and R cards as owned')}</label><span class="sp"></span><span class="small muted">${n} ${T('Karten', 'cards')}${srcTxt ? ' · ' + srcTxt : ''} · <a href="#" data-go="#scan/account">${T('ändern', 'edit')}</a></span></div>`;
     // CC
     h += `<h2>🏐 ${T('Dein bestes Club-Contest-Team', 'Your best Club Contest team')}</h2><div id="finder"></div>`;
+    // Darunter die gemessenen Bestteams aus der Liste (Mittel aller vier Gegner): offen, wenn eins davon ganz geht, sonst zugeklappt
     if (cp.best) {
       const r = cp.best;
-      h += `<div class="box hi"><div class="row"><div><div class="big">${pc(r.v)}</div><div class="small muted">${T('des stärksten Teams im Spiel', 'of the strongest team in the game')} (${reg === 'gl' ? 'Global' : 'JP'}, ${T('Mittel der 4 Boss-Specialties', 'average of the 4 boss specialties')})${jpNote(r) && ' · ' + jpNote(r)}</div></div><span class="sp"></span>
-        <button type="button" class="btn pri" data-cc="best">▶ ${T('Im CC-Simulator öffnen', 'Open in CC simulator')}</button></div>
+      h += `<h3 class="liste">${T('Aus der Liste der Bestteams: das kannst du ganz stellen', 'From the list of best teams: you can field this one')}</h3>
+        <div class="box"><div class="row"><div><div class="big">${pc(r.v)}</div><div class="small muted">${T('des stärksten Teams im Spiel', 'of the strongest team in the game')} (${reg === 'gl' ? 'Global' : 'JP'}, ${T('Mittel der 4 Boss-Specialties', 'average of the 4 boss specialties')})${jpNote(r) && ' · ' + jpNote(r)}</div></div><span class="sp"></span>
+        <button type="button" class="btn" data-cc="best">▶ ${T('Im CC-Simulator öffnen', 'Open in CC simulator')}</button></div>
         <div class="bar" style="margin:10px 0 4px"><i style="width:${Math.max(3, Math.min(100, r.v))}%"></i></div>
         ${teamHtml(r.s, r.e, r.li, O, { bench: r.bank, note: T(`Das eigene Bestteam von <b>${esc(name(r.id))}</b> (Hauptangreifer ${esc(name(r.main))}). Je Boss: ${perHtml(r.per)}.`, `<b>${esc(name(r.id))}</b>’s own best team (main scorer ${esc(name(r.main))}). Per boss: ${perHtml(r.per)}.`) + (r.missB.length ? ' ' + T(`Für die Wechsel fehlen dir ${r.missB.map(name).join(', ')} – ohne sie etwas weniger.`, `You’re missing ${r.missB.map(name).join(', ')} for the subs – a bit less without them.`) : '') })}
         <p class="small muted">${T('Der Simulator rechnet mit vollen Werten (Level 80, Potentials nach Guide). Mit deinen echten Werten im CC-Simulator prüfen.', 'The simulator assumes full builds (level 80, potentials from the guide). Check it with your real values in the CC simulator.')}</p></div>`;
       if (cp.alt.length) h += `<details class="more"><summary>${T('Andere Teams, die du schon stellen kannst', 'Other teams you can already field')}</summary>${cp.alt.map((r, i) => `<div class="box"><div class="row"><b>${pc(r.v)}</b><span class="muted small">${T('Bestteam von', 'best team of')} ${esc(name(r.id))}${jpNote(r) && ' · ' + jpNote(r)}</span><span class="sp"></span><button type="button" class="btn sm" data-cc="alt${i}">▶ CC</button></div>${teamHtml(r.s, r.e, r.li, O, { bench: r.bank })}</div>`).join('')}</details>`;
     } else {
-      h += `<div class="box"><p>${T('Mit deinen Karten geht noch keins der gemessenen Bestteams ganz auf. Am nächsten dran:', 'None of the measured best teams is complete with your cards yet. Closest:')}</p>${cp.close.map((r, i) => `<div class="box"><div class="row"><b>${pc(r.v)}</b><span class="warn small">${T('fehlt', 'missing')}: ${r.miss.map(name).join(', ')}</span>${jpNote(r) && `<span class="muted small">${jpNote(r)}</span>`}<span class="sp"></span><button type="button" class="btn sm" data-cc="close${i}">▶ CC</button></div>${teamHtml(r.s, r.e, r.li, O, { bench: r.bank })}</div>`).join('')}</div>`;
+      h += `<details class="more"><summary>${T('Bestteams aus der Liste, die dir am nächsten sind', 'Best teams from the list you are closest to')}</summary><p class="small muted">${T('Ganz geht mit deinen Karten noch keins davon.', 'None of them is complete with your cards yet.')}</p>${cp.close.map((r, i) => `<div class="box"><div class="row"><b>${pc(r.v)}</b><span class="warn small">${T('fehlt', 'missing')}: ${r.miss.map(name).join(', ')}</span>${jpNote(r) && `<span class="muted small">${jpNote(r)}</span>`}<span class="sp"></span><button type="button" class="btn sm" data-cc="close${i}">▶ CC</button></div>${teamHtml(r.s, r.e, r.li, O, { bench: r.bank })}</div>`).join('')}</details>`;
     }
     // Karte mit dem größten Gewinn
     h += `<h2>💎 ${T('Diese Karte bringt dir am meisten: Club Contest', 'This card helps you most: Club Contest')}</h2>`;
@@ -142,7 +145,7 @@
     h += `<p class="small muted" style="margin-top:22px">${T('Stand', 'Data')}: CC ${esc(D.cc.date || '')} (Sim ${esc(D.cc.ver || '')}) · Peak ${esc(D.peak.date || '')}.</p>`;
     el.innerHTML = h;
     el._plan = cp;
-    HFHMeFinder.zeig($('#finder'), A, { reg, O, sk: saveInputs().sk });
+    HFHMeFinder.zeig($('#finder'), A, { reg, O, sicher: new Set([...src.mine, ...src.cc]), sk: saveInputs().sk, voll: [cp.best, ...cp.alt].filter(r => r && r.li && !r.missB.length) });
   }
   const gewinn = (g, p) => `<span class="v">${p.best ? '+' + pc(g.d) : T('erstes Team', 'first team')}<small>${p.best ? pc(p.base) + ' → ' : ''}${pc(g.r.v)}</small></span>`;
   function gainRow(g, p) {

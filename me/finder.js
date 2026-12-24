@@ -3,67 +3,74 @@
 (function () {
   'use strict';
   const V = '?v=1', KEY = 'hfhme:finder', BOSS = ['receive', 'power', 'quick', 'block'], MATCHES = 5000, HOECHSTENS = 60000;
-  const VOLL = 14;   // Summe aller Skill-Stufen, wenn alles voll ist
-  let A = null, ort = null, K = null;   // K = {reg, O, sk}: Region, eigene Karten, bekannte Skill-Stufen
+  const KONTER = { receive: 'power', power: 'block', quick: 'receive', block: 'quick' }, AB = { receive: 5, power: 4, quick: 4, block: 4 };   // womit man den Boss kontert, ab wie vielen Karten
+  let A = null, ort = null, K = null;   // K = {reg, O, sicher, sk, voll}, siehe zeig() unten
   let gegner = null, lauf = null, fehler = '';
-  const T = (d, e) => A.T(d, e), esc = s => A.esc(s), name = id => esc(A.name(id));
+  const T = (d, e) => A.T(d, e), esc = s => A.esc(s), name = id => esc(A.name(id)), Gross = b => b[0].toUpperCase() + b.slice(1);
   const mio = v => A.num(v / 1e6, v < 1e8 ? 1 : 0) + ' ' + T('Mio.', 'M');
 
   // ---------------------------------------------------------------- Einstellungen und gemerkte Ergebnisse
   const mem = () => { const m = A.ls.get(KEY, null); return m && m.v === 1 ? m : { v: 1 }; };
   const merken = f => { const m = mem(); f(m); A.ls.set(KEY, m); };
-  // Wie weit sind die Skills? konto = aus dem eingelesenen Konto, kopie = SP und UR mit einer Kopie, voll = alles voll
-  const art = () => { const a = mem().art; return a === 'voll' || a === 'kopie' ? a : K.sk && K.sk.size ? 'konto' : 'kopie'; };
-  const typisch = id => { const r = A.card(id)[1]; return r === 'SP' || r === 'UR' ? 4 : r === 'SSR' ? 8 : VOLL; };
-  function stand() { const a = art(), o = {}; for (const id of K.O) o[id] = a === 'voll' ? VOLL : a === 'konto' && K.sk.get(id) || typisch(id); return o; }
-  const klasse = summe => Math.max(0, Math.min(5, Math.round((summe - 4) / 2)));
+  const mein = () => { const p = A.ls.get('hfh-cc-sim-v1:profiles', null); return p && p.mine || {}; };   // „Mein Account“ im CC-Simulator
+  // Womit wird gerechnet? konto = eigene Werte, wo welche bekannt sind, kopie = SP und UR mit einer Kopie, voll = alles voll ausgebaut
+  const art = () => { const a = mem().art; return a === 'voll' || a === 'kopie' ? a : K.sk.size ? 'konto' : 'kopie'; };
+  const typisch = id => { const r = A.card(id)[1]; return r === 'SP' || r === 'UR' ? 4 : r === 'SSR' ? 8 : 14; };   // alle Skill-Stufen zusammen: 4 = eine Kopie, 14 = voll
+  // Je Karte die Summe der Skill-Stufen oder der ganze Spieler mit seiner Ausrüstung
+  function stand() {
+    const a = art(), ro = mein().roster || {}, o = {};
+    for (const id of K.O) o[id] = a === 'voll' ? 14 : a === 'konto' && K.sk.has(id) ? (ro[id] && ro[id].skill ? Object.assign({}, ro[id], { id: +id }) : K.sk.get(id)) : typisch(id);
+    return o;
+  }
+  const summe = s => typeof s === 'number' ? s : ['S1', 'S2', 'S3', 'S4'].reduce((a, k) => a + (+s.skill[k] || 0), 0), klasse = s => Math.max(0, Math.min(5, Math.round((summe(s) - 4) / 2)));
   // Passt ein altes Ergebnis noch zu den Karten von heute?
   const zeichen = s => { let h = 5381; for (const id of Object.keys(s).sort((a, b) => a - b)) h = Math.imul(h, 33) ^ (+id * 8 + klasse(s[id])); return (h >>> 0).toString(36); };
-  const woche = () => { const w = K.reg === 'gl' ? A.week() : null; return w && BOSS.find(b => b[0] === w.opp) ? { b: BOSS.find(b => b[0] === w.opp), schule: w.school } : null; };
+  const woche = () => { const w = K.reg === 'gl' ? A.week() : null, b = w && BOSS.find(b => b[0] === w.opp); return b ? { b, schule: w.school } : null; };
   const wahl = () => gegner || (woche() || { b: 'receive' }).b;
-  const Gross = b => b[0].toUpperCase() + b.slice(1);
 
   // ---------------------------------------------------------------- Worker
   // Wie im CC-Simulator: höchstens ein Viertel der Rechenkerne, zwei bis vier. Sonst ruckelt das Spiel, das nebenan läuft
   const anzahl = () => Math.max(2, Math.min(4, Math.floor((navigator.hardwareConcurrency || 2) / 4)));
   function pool(n, daten) {
     const w = [], frei = [], offen = new Map(), reihe = []; let id = 0, tot = null;
-    const weiter = () => { while (frei.length && reihe.length) { const k = frei.pop(), j = reihe.shift(); k.job = j.id; k.postMessage(j); } };
+    const weiter = () => { while (frei.length && reihe.length) frei.pop().postMessage(reihe.shift()); };
     const kaputt = e => { if (tot) return; tot = e; w.forEach(k => k.terminate()); offen.forEach(f => f.nein(e)); offen.clear(); };
-    const gib = (t, d, k) => new Promise((ja, nein) => { if (tot) return nein(tot); const j = { id: ++id, t, d }; offen.set(j.id, { ja, nein }); if (k) { k.job = j.id; k.postMessage(j); } else { reihe.push(j); weiter(); } });
+    const gib = (t, d, k) => new Promise((ja, nein) => { if (tot) return nein(tot); const j = { id: ++id, t, d }; offen.set(j.id, { ja, nein }); if (k) k.postMessage(j); else { reihe.push(j); weiter(); } });
     const start = Array.from({ length: n }, () => {
       const k = new Worker('finder-worker.js' + V); w.push(k);
       k.onmessage = e => { const m = e.data, f = offen.get(m.id); offen.delete(m.id); frei.push(k); if (m.fehler) kaputt(new Error(m.fehler)); else if (f) f.ja(m.o); weiter(); };
       k.onerror = e => { if (e.preventDefault) e.preventDefault(); kaputt(new Error(e.message || 'Worker')); };
       return gib('start', daten, k);
     });
-    return { bereit: Promise.all(start), gib, ende: () => kaputt(new Error('ende')), n };
+    return { bereit: Promise.all(start), gib, ende: () => kaputt(new Error('ende')) };
   }
   const helfer = p => ({
     klettern: L => Promise.all(L.map(d => p.gib('klettern', d))),
     umfeld: (x, n) => p.gib('umfeld', { x, n }),
-    spielen: L => Promise.all(L.map(j => { const t = []; for (let i = 0; i < j.n; i += 8) t.push(p.gib('spielen', { x: j.x, team: j.team, von: j.von + i, n: Math.min(8, j.n - i) })); return Promise.all(t).then(r => r.flat()); }))
+    spielen: L => Promise.all(L.map(j => { const t = []; for (let i = 0; i < j.n; i += 8) t.push(p.gib('spielen', { x: j.x, von: j.von + i, n: Math.min(8, j.n - i) })); return Promise.all(t).then(r => r.flat()); }))
   });
   const skript = src => new Promise((ja, nein) => { if (document.querySelector(`script[data-f="${src}"]`)) return ja(); const s = document.createElement('script'); s.src = src + V; s.dataset.f = src; s.onload = ja; s.onerror = () => { s.remove(); nein(new Error(src)); }; document.head.append(s); });
   const laden = () => Promise.all([skript('finder-kern.js'), skript('finder-modell.js')]);
 
   // ---------------------------------------------------------------- Suche
-  const daten = (reg, b, st) => ({ reg, b: BOSS.indexOf(b), karten: A.D.cards, eigene: Object.keys(st).map(Number), stand: st, klasse: Object.fromEntries(Object.keys(st).map(id => [id, klasse(st[id])])) });
+  const daten = (reg, b, st) => { const m = mein(); return { reg, b: BOSS.indexOf(b), karten: A.D.cards, eigene: Object.keys(st).map(Number), stand: st, klasse: Object.fromEntries(Object.keys(st).map(id => [id, klasse(st[id])])), konto: { cheer: m.cheer, coll: m.coll, bstar: m.bstar, karten: [...K.sicher] } }; };
   // Platznummern <-> Karten-Nummern: gemerkt wird mit Karten-Nummern, die ändern sich nie
   const inIds = (x, ids) => ({ b: BOSS[x.b], m: ids[x.m], s: x.s.map(i => ids[i]), e: x.e.map(i => ids[i]), r: x.r, li: ids[x.li], lf: x.lf, x: x.x.map(i => ids[i]), g: x.g || 0 });
   const inNr = (x, ix) => ({ b: BOSS.indexOf(x.b), m: ix(x.m), s: x.s.map(ix), e: x.e.map(ix), r: x.r, li: ix(x.li), lf: x.lf, x: x.x.map(ix), g: x.g || 0 });
   async function suchen() {
     if (lauf) return;
-    const reg = K.reg, b = wahl(), st = stand(), sig = zeichen(st), l = lauf = { reg, b, anteil: 0, von: Date.now(), x: null, punkte: 0, schluss: false }; fehler = ''; malen();
+    const reg = K.reg, b = wahl(), st = stand(), sig = zeichen(st), l = lauf = { reg, b, anteil: 0, x: null, punkte: 0, schluss: false }, a = art(), voll = K.voll; fehler = ''; malen();
     let p = null;
     try {
-      await laden(); const F = window.HFHFinder, M = window.HFHFinderModell, tab = F.tabelle(A.D.cards, M.ids), O = F.plan(M.ids.length);
-      p = l.pool = pool(anzahl(), daten(reg, b, st)); await p.bereit; const h = helfer(p), t0 = Date.now();
-      const nr = L => L.map(id => tab.ix.get(id)).filter(i => i != null), lv = new Uint8Array(M.ids.length); M.ids.forEach((id, i) => { lv[i] = st[id] == null ? 5 : klasse(st[id]); });
-      const R = await F.rennen({ K: tab, O, W: F.gewichte(M, reg), lv, A: F.kader(tab, nr([...K.O]), nr(M.bank)), b: BOSS.indexOf(b), helfer: h, matches: MATCHES, seed: 7,
-        ende: () => l.schluss || Date.now() - t0 > HOECHSTENS * .8,
+      await laden(); const F = window.HFHFinder, M = window.HFHFinderModell, tab = F.tabelle(A.D.cards, M.ids), O = F.plan(M.ids.length), ix = id => tab.ix.get(id), nr = L => L.map(ix).filter(i => i != null);
+      p = l.pool = pool(anzahl(), daten(reg, b, st)); await p.bereit; const t0 = Date.now(), lv = new Uint8Array(M.ids.length); M.ids.forEach((id, i) => { lv[i] = st[id] == null ? 5 : klasse(st[id]); });
+      const kader = F.kader(tab, nr([...K.O]), nr(M.bank));
+      // Die gemessenen Bestteams, für die alles da ist, spielen von Anfang an mit
+      const dazu = voll.map(r => inNr({ b, m: r.main, s: r.s, e: r.e, r: [1, 1, 1, 1, 1, 1], li: r.li, lf: 0, x: (r.bank || []).filter(id => M.bank.includes(id)) }, ix)).filter(x => [x.m, x.li, ...x.s, ...x.e].every(i => i != null) && x.e.includes(x.m));
+      const R = await F.rennen({ K: tab, O, W: F.gewichte(M, reg), lv, A: kader, b: BOSS.indexOf(b), helfer: helfer(p), matches: (window.HFHMeFinder.probe || {}).matches || MATCHES, seed: 7, dazu, ende: () => l.schluss || Date.now() - t0 > HOECHSTENS * .8,
         melde: f => { l.anteil = Math.max(f.anteil, Math.min(1, (Date.now() - t0) / HOECHSTENS)); l.x = inIds(f.x, M.ids); l.punkte = f.punkte; l.gespielt = f.gespielt; l.teams = f.teams; fortschritt(); } });
-      merken(m => { (m[reg] = m[reg] || {})[b[0]] = { sig, art: art(), t: Date.now(), x: inIds(R.x, M.ids), punkte: Math.round(R.punkte), n: R.n, gespielt: R.gespielt, teams: R.teams }; });
+      const fertig = await p.gib('team', { x: R.x });
+      merken(m => { (m[reg] = m[reg] || {})[b[0]] = { sig, art: a, t: Date.now(), x: inIds(R.x, M.ids), punkte: Math.round(R.punkte), n: R.n, gespielt: R.gespielt, teams: R.teams, ohne: R.ohne.map(o => [M.ids[o.i], +(Math.exp(o.d) - 1).toFixed(3)]), zeug: fertig.zeug }; });
     } catch (e) { if (!l.weg) { console.warn('Teamsuche', e); fehler = String(e && e.message || e); } }
     if (p) p.ende();
     if (lauf === l) lauf = null;
@@ -71,64 +78,85 @@
   }
 
   // ---------------------------------------------------------------- Anzeige
-  // Das Feld wie im Spiel: vorne 4-3-2, hinten 5-6-1. Wird ein Platz gewechselt, steht der Neue direkt darunter
-  function feld(x, klein) {
-    const platz = k => {
-      const a = x.s[k], e = x.e[k], h = e === x.m ? ' haupt' : '';
-      return a === e ? `<div class="fz${h}">${A.pl(a)}</div>` : `<div class="fz geht${h}">${A.pl(a)}<span class="pfeil" aria-hidden="true">→</span>${A.pl(e)}<span class="wann">${T(`Wechsel nach Ballwechsel ${x.r[k]}`, `sub after rally ${x.r[k]}`)}</span></div>`;
-    };
-    if (klein) return `<div class="fmini">${[3, 2, 1, 4, 5, 0].map(k => A.pl(x.e[k])).join('')}</div>`;
-    return `<div class="ffeld">${[3, 2, 1, 4, 5, 0].map(platz).join('')}</div>`;
+  // Das Feld wie im Spiel: vorne 4-3-2, hinten 5-6-1. Bei einem Wechsel steht links, wer startet, und rechts, wer kommt
+  const REIHE = [3, 2, 1, 4, 5, 0];
+  const platz = (x, k) => {
+    const a = x.s[k], e = x.e[k], h = e === x.m ? ' haupt' : '';
+    return a === e ? `<div class="fz${h}">${A.pl(a)}</div>` : `<div class="fz geht${h}"><div class="raus">${A.pl(a)}</div><span class="pfeil" aria-hidden="true">→</span>${A.pl(e)}<span class="wann"><span class="fuer">${T('für', 'for')} ${name(a)}<br></span><span class="gross">${T('Wechsel nach', 'sub after')}</span><span class="fuer">${T('nach', 'after')}</span> ${T('Ballwechsel', 'rally')} ${x.r[k]}</span></div>`;
+  };
+  const neben = (t, ids) => `<div><small>${t}</small><div class="row">${ids.map(id => A.pl(id)).join('')}</div></div>`;
+  const feld = x => `<div class="ffeld">${REIHE.map(k => platz(x, k)).join('')}</div>`, mini = x => `<div class="fmini">${REIHE.map(k => A.pl(x.e[k])).join('')}</div>`;
+  const seg = (b, w) => `<div class="seg fseg" role="group" aria-label="${T('Gegner', 'Opponent')}">${BOSS.map(o => `<button type="button" data-fgeg="${o}" class="${o === b ? 'on' : ''}" aria-pressed="${o === b}"${lauf ? ' disabled' : ''}>${Gross(o)}${w && w.b === o ? ' •' : ''}</button>`).join('')}</div>`;
+  // Warum dieses Team? Nur, was sich an den Karten ablesen lässt oder in der Suche gemessen wurde
+  function gruende(e) {
+    const x = e.x, b = x.b, spec = KONTER[b], hat = id => (A.card(id)[4] || '').includes(spec[0]), vorn = [...x.s, x.li].filter(hat), geht = x.s.filter((id, k) => id !== x.e[k] && hat(id)), L = [];
+    if (vorn.length >= AB[b]) L.push(T(`${vorn.length} Karten mit ${Gross(spec)} in der Startaufstellung kontern den Gegner (ab ${AB[b]} gibt es den Bonus).`, `${vorn.length} cards with ${Gross(spec)} in the starting lineup counter the opponent (the bonus starts at ${AB[b]}).`)
+      + (geht.length ? ' ' + T(`${geht.map(name).join(', ')} ${geht.length > 1 ? 'starten' : 'startet'} dafür und ${geht.length > 1 ? 'machen' : 'macht'} dann Platz: Der Bonus bleibt das ganze Match.`, `${geht.map(name).join(', ')} ${geht.length > 1 ? 'start' : 'starts'} for that and then ${geht.length > 1 ? 'make' : 'makes'} room: the bonus stays for the whole match.`) : ''));
+    const schule = {}; for (const id of [...x.s, x.li]) { const s = A.card(id)[3]; schule[s] = (schule[s] || 0) + 1; } const gross = Object.keys(schule).find(s => schule[s] >= 4); if (gross) L.push(T(`Vier Karten von ${esc(gross)}: Schul-Bonus.`, `Four cards from ${esc(gross)}: school bonus.`));
+    if (x.x.length) L.push(T(`${x.x.map(name).join(', ')} ${x.x.length > 1 ? 'helfen' : 'hilft'} schon von der Bank aus.`, `${x.x.map(name).join(', ')} ${x.x.length > 1 ? 'help' : 'helps'} from the bench.`));
+    const w = (e.ohne || []).filter(o => o[1] < -.02 && o[0] !== x.m).slice(0, 4);
+    if (w.length) L.push(T('Das würde fehlen: ', 'What you would lose: ') + w.map(o => `${name(o[0])} −${A.pc(-o[1] * 100)}`).join(', ') + ' ' + T('(bestes gemessenes Team ohne diese Karte).', '(best measured team without that card).'));
+    return L.length ? `<ul class="fgrund">${L.map(t => `<li>${t}</li>`).join('')}</ul>` : '';
   }
-  const seg = (b, w) => `<div class="seg fseg" role="group" aria-label="${T('Gegner', 'Opponent')}">${BOSS.map(o => `<button type="button" data-fgeg="${o}" class="${o === b ? 'on' : ''}" aria-pressed="${o === b}">${Gross(o)}${w && w.b === o ? ' •' : ''}</button>`).join('')}</div>`;
+  const zeug = e => !(e.zeug || []).length ? '' : `<details class="more fzeug"><summary>${T('Potentials und Memorys', 'Potentials and memories')}</summary><p class="small muted">${T('Eigene Werte stehen drin, wo dein Konto bekannt ist. Bei allen anderen steht, womit die Karte in starken Teams am besten spielt.', 'Your own values where your account is known. For all others: what the card plays best with in strong teams.')}</p>
+    <div class="ftab">${e.zeug.map(z => `<div><b>${name(z.id)}</b><span>${esc(z.sets || '–')}</span><span>${esc(z.mem || T('ohne Memory', 'no memory'))}</span></div>`).join('')}</div></details>`;
   function malen() {
     if (!ort || !ort.isConnected) return;
-    const w = woche(), b = wahl(), e = ((mem()[K.reg] || {})[b[0]]) || null, neu = e && e.sig !== zeichen(stand());
-    const kopf = `<div class="row fkopf"><div><b>${w && w.b === b ? T(`Diese Woche: ${esc(w.schule)}`, `This week: ${esc(w.schule)}`) + ` <span class="muted">(${Gross(b)})</span>` : T(`Gegen ${Gross(b)}`, `Against ${Gross(b)}`)}</b></div><span class="sp"></span>${seg(b, w)}</div>`;
+    const w = woche(), b = wahl(), e = ((mem()[K.reg] || {})[b[0]]) || null, neu = e && e.sig !== zeichen(stand()), felder = [...K.O].filter(id => A.card(id)[2] !== 'Li').length, li = K.O.size - felder;
+    const kopf = `<div class="row fkopf"><b>${w && w.b === b ? T(`Diese Woche: ${esc(w.schule)}`, `This week: ${esc(w.schule)}`) + ` <span class="muted">(${Gross(b)})</span>` : T(`Gegen ${Gross(b)}`, `Against ${Gross(b)}`)}</b><span class="sp"></span>${seg(b, w)}</div>`;
     let h = '';
     if (lauf) {
-      h = `<div class="fbar"><i></i></div><p class="small muted" data-ftext>${T('Lädt den Simulator …', 'Loading the simulator …')}</p><div data-fteam></div>
+      h = `<div class="fbar" role="progressbar" aria-label="${T('Fortschritt', 'Progress')}"><i></i></div><p class="small muted" data-ftext aria-live="polite">${T('Lädt den Simulator …', 'Loading the simulator …')}</p><div data-fteam></div>
         <div class="row"><button type="button" class="btn sm" data-fstop="1">${T('Reicht mir, nimm das beste bisher', 'Good enough, take the best so far')}</button><button type="button" class="btn sm" data-fstop="2">${T('Abbrechen', 'Cancel')}</button></div>`;
-    } else if (e) {
-      const x = e.x, wx = x.s.filter((id, k) => id !== x.e[k]).length;
+    } else if (felder < 7 || !li) h = `<p>${T('Für ein ganzes Team braucht die Suche mindestens sieben Spieler und einen Libero. Trag auch deine SR- und R-Karten ein, sie zählen für den Konter-Bonus.', 'For a full team the search needs at least seven players and a libero. Add your SR and R cards too, they count for the counter bonus.')}</p><div class="row"><button type="button" class="btn pri" data-go="#scan/my-cards">${T('Karten eintragen', 'Add cards')}</button></div>`;
+    else if (e) {
+      const x = e.x;
       h = `<div class="row"><div><div class="big">${mio(e.punkte)}</div><div class="small muted">${T(`Punkte im Schnitt aus ${e.n} Matches`, `points on average over ${e.n} matches`)}</div></div><span class="sp"></span><button type="button" class="btn pri" data-fcc="1">▶ ${T('Im CC-Simulator öffnen', 'Open in CC simulator')}</button></div>
         ${neu ? `<p class="small warn">${T('Deine Karten haben sich seitdem geändert.', 'Your cards have changed since then.')}</p>` : ''}
-        ${feld(x)}
-        <div class="row small fzeile"><span>${T('Hauptangreifer', 'Main scorer')}: <b>${name(x.m)}</b></span><span>Libero: <b>${name(x.li)}</b></span>${x.x.length ? `<span>${T('Hilft von der Bank', 'Helps from the bench')}: <b>${x.x.map(name).join(', ')}</b></span>` : ''}<span>${wx ? T(`${wx} Wechsel`, `${wx} subs`) : T('ohne Wechsel', 'no subs')}</span></div>
-        <div class="row"><button type="button" class="btn sm" data-fgo="1">🔄 ${T('Neu suchen', 'Search again')}</button><span class="small muted">${T(`${e.teams} Teams verglichen, ${A.num(e.gespielt, 0)} Matches gespielt`, `${e.teams} teams compared, ${A.num(e.gespielt, 0)} matches played`)}</span></div>`;
+        <div class="fteam">${feld(x)}<div class="fdaten"><div class="fneben">${neben(T('Hauptangreifer', 'Main scorer'), [x.m])}${neben('Libero', [x.li])}${x.x.length ? neben(T('Hilft von der Bank', 'Helps from the bench'), x.x) : ''}</div>${gruende(e)}${zeug(e)}</div></div>
+        <div class="row"><button type="button" class="btn sm" data-fgo="1">🔄 ${T('Neu suchen', 'Search again')}</button><span class="small muted">${T(`${A.num(e.teams, 0)} Teams verglichen, ${A.num(e.gespielt, 0)} Matches gespielt`, `${A.num(e.teams, 0)} teams compared, ${A.num(e.gespielt, 0)} matches played`)}</span></div>`;
     } else h = `<p>${T(`Die Suche stellt aus deinen ${K.O.size} Karten viele Teams auf, lässt sie im Simulator spielen und behält das beste.`, `The search builds many teams from your ${K.O.size} cards, plays them in the simulator and keeps the best one.`)}</p>
         <div class="row"><button type="button" class="btn pri" data-fgo="1">🔍 ${T('Bestes Team aus meinen Karten suchen', 'Find the best team from my cards')}</button><span class="small muted">${T('Rechnet auf deinem Gerät, etwa eine halbe Minute.', 'Runs on your device, about half a minute.')}</span></div>`;
     if (fehler) h = `<p class="warn small">${T('Die Suche ist abgebrochen', 'The search stopped')}: ${esc(fehler)}</p>` + h;
     const a = art(), opt = (v, t) => `<option value="${v}"${a === v ? ' selected' : ''}>${t}</option>`;
-    const fuss = lauf ? '' : `<label class="small muted ffuss">${T('Skills', 'Skills')}: <select data-fart>${K.sk && K.sk.size ? opt('konto', T('aus deinem Konto', 'from your account')) : ''}${opt('kopie', T('SP und UR mit einer Kopie', 'SP and UR with one copy'))}${opt('voll', T('alles voll ausgebaut', 'everything maxed'))}</select></label>`;
+    const fuss = lauf ? '' : `<label class="small muted ffuss">${T('Gerechnet mit', 'Based on')} <select data-fart>${K.sk.size ? opt('konto', T('meinen Werten aus dem Konto', 'my account’s values')) : ''}${opt('kopie', T('einer Kopie je SP und UR', 'one copy per SP and UR'))}${opt('voll', T('voll ausgebauten Karten', 'fully built cards'))}</select></label>`;
     ort.innerHTML = `<div class="box hi finder">${kopf}${h}${fuss}</div>`;
     if (lauf) fortschritt();
   }
   function fortschritt() {
     const l = lauf, t = ort && ort.querySelector('[data-ftext]'); if (!l || !t) return;
     ort.querySelector('.fbar i').style.width = Math.round(100 * l.anteil) + '%'; if (!l.x) return;
-    t.innerHTML = T(`${A.num(l.gespielt, 0)} Matches gespielt, ${l.teams} Teams im Rennen. Vorne liegt gerade eins mit rund <b>${mio(l.punkte)}</b> Punkten:`, `${A.num(l.gespielt, 0)} matches played, ${l.teams} teams in the race. In the lead: one with about <b>${mio(l.punkte)}</b> points:`);
-    ort.querySelector('[data-fteam]').innerHTML = feld(l.x, true);
+    t.innerHTML = T(`${A.num(l.gespielt, 0)} Matches gespielt, ${A.num(l.teams, 0)} Teams im Rennen. Vorne liegt gerade dieses mit rund <b>${mio(l.punkte)}</b> Punkten:`, `${A.num(l.gespielt, 0)} matches played, ${A.num(l.teams, 0)} teams in the race. In the lead with about <b>${mio(l.punkte)}</b> points:`);
+    ort.querySelector('[data-fteam]').innerHTML = mini(l.x);
   }
-  // Der Simulator bekommt das ganze Team mit Potentials, Memories und Coach. Gebaut wird es im Worker, dort liegt der Kern
+  // Der Simulator bekommt das ganze Team mit Potentials, Memorys und Coach. Gebaut wird es im Worker, dort liegt der Kern
   async function oeffnen(knopf) {
-    const b = wahl(), e = (mem()[K.reg] || {})[b[0]]; if (!e) return; knopf.disabled = true;
+    const b = wahl(), e = (mem()[K.reg] || {})[b[0]]; if (!e) return; knopf.disabled = true; let p = null;
     try {
-      await laden(); const F = window.HFHFinder, M = window.HFHFinderModell, tab = F.tabelle(A.D.cards, M.ids), p = pool(1, daten(K.reg, b, stand())); await p.bereit;
-      const team = await p.gib('team', { x: inNr(e.x, id => tab.ix.get(id)) }); p.ende();
-      A.toCC({ s: e.x.s, e: e.x.e, li: e.x.li, id: e.x.m, best: b, bank: e.x.x }, T('Dein bestes Team', 'Your best team'), { full: team, opp: b });
+      await laden(); const F = window.HFHFinder, M = window.HFHFinderModell, tab = F.tabelle(A.D.cards, M.ids);
+      p = pool(1, daten(K.reg, b, stand())); await p.bereit; const f = await p.gib('team', { x: inNr(e.x, id => tab.ix.get(id)) });
+      A.toCC({ s: e.x.s, e: e.x.e, li: e.x.li, id: e.x.m, best: b, bank: e.x.x }, T('Dein bestes Team', 'Your best team'), { full: f.team, opp: b, fest: art() !== 'konto' });
     } catch (f) { console.warn('Teamsuche', f); fehler = String(f && f.message || f); malen(); }
+    if (p) p.ende();
     knopf.disabled = false;
   }
   function klick(e) {
-    const k = e.target.closest('[data-fgo],[data-fstop],[data-fcc],[data-fgeg]'); if (!k) return false;
+    const k = e.target.closest('[data-fgo],[data-fstop],[data-fcc],[data-fgeg]'); if (!k) return;
     if (k.dataset.fgo) suchen();
-    else if (k.dataset.fstop && lauf) { if (k.dataset.fstop === '2') { lauf.weg = true; if (lauf.pool) lauf.pool.ende(); lauf = null; malen(); } else lauf.schluss = true; }
+    else if (k.dataset.fstop && lauf) { if (k.dataset.fstop === '2') abbrechen(); else { lauf.schluss = true; k.disabled = true; } }
     else if (k.dataset.fcc) oeffnen(k);
     else if (k.dataset.fgeg && !lauf) { gegner = k.dataset.fgeg; malen(); }
-    return true;
   }
+  function abbrechen() { const l = lauf; lauf = null; l.weg = true; if (l.pool) l.pool.ende(); malen(); }
   window.HFHMeFinder = {
-    zeig(el, app, konto) { A = app; ort = el; if (K && K.reg !== konto.reg) gegner = null; K = konto; if (!el._f) { el._f = 1; el.addEventListener('click', klick); el.addEventListener('change', x => { if (x.target.matches('[data-fart]')) { merken(m => { m.art = x.target.value; }); malen(); } }); } malen(); }
+    probe: null,   // {matches} für die Prüfung (tools/me/finder-test.cjs)
+    // konto = {reg, O (Set der eigenen Karten), sicher (nur die eingetragenen, ohne „N- und R-Karten zählen als vorhanden“: so zählt der Simulator die
+    // Sammlungs-Bonds), sk (Map Karte -> Summe der Skill-Stufen), voll (gemessene Bestteams, für die alles da ist)}
+    zeig(el, app, konto) {
+      A = app; ort = el; const alt = K; K = konto; if (alt && alt.reg !== K.reg) { gegner = null; if (lauf) abbrechen(); }
+      if (!el) return;
+      el.addEventListener('click', klick); el.addEventListener('change', x => { if (x.target.matches('[data-fart]')) { merken(m => { m.art = x.target.value; }); malen(); } });
+      malen();
+    }
   };
 })();

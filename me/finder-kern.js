@@ -29,11 +29,12 @@
 
   // ---------------------------------------------------------------- Schätzmodell: Summe aus Gewichten, log(Punkte + 1 Mio.)
   // Merkmale: Boss, Konter-Tags, Schule, Hauptangreifer (Stufe, Platz, Boss), jede Karte (Stufe, Platz, Boss; r = eingewechselt), wer rausgeht und wann,
-  // Libero, Bank, und alle Paare: Hauptangreifer × Karte (xe, xs), zusammen auf dem Feld (p), Starter × Feld danach (q), Bank × Feld (xb)
+  // Libero, Bank, und alle Paare: Hauptangreifer × Karte (xe, xs), zusammen auf dem Feld (p), Starter × Feld danach (q), Bank × Feld (xb). g ist nicht
+  // gelernt, sondern gemessen: was Potentials, Memory und Coach des Hauptangreifers gegen diesen Boss bringen (die besten drei Fassungen)
   function plan(n) {
     const o = { n, arten: [] }, add = (k, v) => { o[k] = z; o.arten.push([z, z += v]); }; let z = 0;
     [['b', 4], ['cn', 16], ['sc', 16], ['m', n], ['ml', n * 6], ['ms', 6], ['mb', n * 4], ['c', 2 * n], ['l', 12 * n], ['pe', n * 6], ['cb', n * 4], ['cs', n], ['ls', n * 6],
-      ['ps', n * 6], ['csr', n * 4], ['sr', 4], ['k', 5], ['li', n], ['ll', n * 6], ['lb', n * 4], ['lf', 25], ['bx', n], ['xe', n * n], ['xs', n * n], ['p', n * n], ['q', n * n], ['xb', n * n]].forEach(a => add(...a));
+      ['ps', n * 6], ['csr', n * 4], ['sr', 4], ['k', 5], ['li', n], ['ll', n * 6], ['lb', n * 4], ['lf', 25], ['bx', n], ['xe', n * n], ['xs', n * n], ['p', n * n], ['q', n * n], ['xb', n * n], ['g', n * 12]].forEach(a => add(...a));
     return Object.assign(o, { size: z });
   }
   const FELD = new Int32Array(12), SCHULE = new Int32Array(64), ROLLE = new Int32Array(5), PLATZ = new Int32Array(400), LIB = [2, 3, 0, 1];
@@ -54,7 +55,7 @@
     const li = x.li; if (K.tags[li] & tag) cnt++;
     if (++SCHULE[K.schule[li]] === 4) schule = K.schule[li];
     out[z++] = O.cn + b * 4 + Math.max(0, Math.min(3, cnt - AB[KONTER[b]] + 1)); if (schule >= 0) out[z++] = O.sc + schule;
-    out[z++] = O.m + m; out[z++] = O.ml + m * 6 + lv[m]; out[z++] = O.ms + ms; out[z++] = O.mb + m * 4 + b; out[z++] = O.k + subs;
+    out[z++] = O.g + (m * 4 + b) * 3 + (x.g || 0); out[z++] = O.m + m; out[z++] = O.ml + m * 6 + lv[m]; out[z++] = O.ms + ms; out[z++] = O.mb + m * 4 + b; out[z++] = O.k + subs;
     out[z++] = O.li + li; out[z++] = O.ll + li * 6 + lv[li]; out[z++] = O.lb + li * 4 + b; out[z++] = O.xe + m * n + li; out[z++] = O.lf + x.lf * 5 + (x.lf < 4 ? Math.min(4, ROLLE[LIB[x.lf]]) : 0);
     E[ne++] = li; const nx = x.x.length;
     for (let j = 0; j < nx; j++) { out[z++] = O.bx + x.x[j]; out[z++] = O.xb + m * n + x.x[j]; }
@@ -94,6 +95,7 @@
     }
     for (const l of A.L) if (l !== x.li) { y.li = l; f(y); } y.li = x.li;
     for (let l = 0; l < 5; l++) if (l !== x.lf) { y.lf = l; f(y); } y.lf = x.lf;
+    for (let g = 0; g < 3; g++) if (g !== (x.g || 0)) { y.g = g; f(y); } y.g = x.g;
     for (const c of A.X) {
       if (drin.has(c)) { if (x.x.includes(c)) { y.x = x.x.filter(v => v !== c); f(y); } continue; }
       if (x.x.length + subs < 6) { y.x = x.x.concat(c); f(y); } else for (let j = 0; j < x.x.length; j++) { y.x = x.x.slice(); y.x[j] = c; f(y); }
@@ -143,26 +145,31 @@
       await spiele([...dran].map(([c, n]) => ({ c, n })));
       const f = vorne(1)[0]; melde({ x: f.x, punkte: f.sum / f.n, n: f.n, gespielt, teams: T.size, anteil: Math.min(1, gespielt / matches) });
     }
-    // Schluss: die besten fünf spielen es aus, danach die besten zwei. Angezeigt werden nur diese frischen Matches
-    const fuenf = vorne(5), vorher = new Map(fuenf.map(c => [c, [c.sum, c.n]])), rest = Math.max(300, matches - gespielt);
+    // Schluss: die besten fünf spielen es aus, danach die besten zwei. Angezeigt werden nur diese frischen Matches. Endet die Suche früher (Zeit um, „Reicht mir“),
+    // ist auch der Schluss kürzer
+    const fuenf = vorne(5), vorher = new Map(fuenf.map(c => [c, [c.sum, c.n]])), rest = Math.max(300, Math.min(matches - gespielt, gespielt / 4));
     await spiele(fuenf.map(c => ({ c, n: Math.ceil(rest / 2 / fuenf.length) })));
     const zwei = fuenf.sort((p, q) => rate(q) - rate(p)).slice(0, 2); await spiele(zwei.map(c => ({ c, n: Math.ceil(rest / 4) })));
     const w = zwei.sort((p, q) => rate(q) - rate(p))[0], [s0, n0] = vorher.get(w);
-    return { x: w.x, punkte: (w.sum - s0) / (w.n - n0), n: w.n - n0, gespielt, teams: T.size };
+    // Was jede Karte bringt: Abstand zum besten Team ohne sie, das mindestens acht Matches hinter sich hat (d in log, negativ = so viel fehlt dann)
+    const viel = [...T.values()].filter(c => c.n >= 8), hat = (x, i) => x.li === i || x.s.includes(i) || x.e.includes(i) || x.x.includes(i), top = rate(w);
+    const ohne = [...new Set([...w.x.s, ...w.x.e, w.x.li, ...w.x.x])].map(i => { const v = Math.max(...viel.filter(c => !hat(c.x, i)).map(rate)); return { i, d: v - top }; }).filter(o => isFinite(o.d)).sort((p, q) => p.d - q.d);
+    return { x: w.x, punkte: (w.sum - s0) / (w.n - n0), n: w.n - n0, gespielt, teams: T.size, ohne };
   }
 
   // ---------------------------------------------------------------- Aus Platznummern wird ein vollständiges Team für den Simulator
   // Skill-Stufen zu einer Summe: erst S4 (Bond-Skill), dann S1, S2, S3, wie es fast alle hochziehen
   const VERTEILT = { 4: [1, 1, 1, 1], 5: [1, 1, 1, 2], 6: [1, 1, 1, 3], 7: [1, 1, 1, 4], 8: [1, 1, 1, 5], 9: [2, 1, 1, 5], 10: [3, 1, 1, 5], 11: [3, 2, 1, 5], 12: [3, 3, 1, 5], 13: [3, 3, 2, 5], 14: [3, 3, 3, 5] };
-  // E = {HFH, D} (Simulator), M = Modellpaket: pots, aus[reg][Platz][Aufgabe] = [Potentials, Memory], haupt[reg][id] = [[Potentials, Memory, Coach] …], pas, cheer
+  // E = {HFH, D} (Simulator), M = Modellpaket: pots, aus[reg][Platz][Aufgabe] = [Potentials, Memory], haupt[reg][id][Boss] = [[Potentials, Memory, Coach] …], pas, cheer
   // Aufgaben: B bleibt auf dem Feld, S startet und geht, I kommt rein, X nur Bank, L Libero
   function bauer(E, M) {
     const { HFH, D } = E, ch = id => D.charById[id], klon = o => JSON.parse(JSON.stringify(o));
     const skills = (id, summe) => { const c = ch(id), max = HFH.skillMaxOf(c), v = VERTEILT[summe] || VERTEILT[14], o = {}; ['S1', 'S2', 'S3', 'S4'].forEach((k, i) => { if (c.skills[k]) o[k] = Math.min(max[k], v[i]); }); return o; };
-    // stand(Platz) = eigene Skill-Stufen {S1..S4} oder ihre Summe
-    function team(reg, x, stand) {
+    // stand(Platz) = Summe der Skill-Stufen, {S1..S4} oder ein ganzer Spieler mit eigener Ausrüstung (id, lv, skill, memory, pot). werte = kontoWerte()
+    function team(reg, x, stand, werte) {
       const id = i => M.ids[i], spieler = (i, art) => {
-        const a = M.aus[reg][i][art] || M.aus[reg][i].B, s = stand(i), p = { id: id(i), lv: 80, skill: s && typeof s === 'object' ? klon(s) : skills(id(i), s), pot: klon(M.pots[a[0]]) };
+        const a = M.aus[reg][i][art] || M.aus[reg][i].B, s = stand(i); if (s && s.id) return klon(s);
+        const p = { id: id(i), lv: 80, skill: s && typeof s === 'object' ? klon(s) : skills(id(i), s), pot: klon(M.pots[a[0]]) };
         if (a[1]) p.memory = { id: a[1], lv: 5 };
         return p;
       };
@@ -172,17 +179,23 @@
         if (!bleibt) { t.subs.push({ afterRally: x.r[k] || 1, out: id(c), in: id(x.e[k]) }); t.bench.push(spieler(x.e[k], 'I')); }
       });
       x.x.forEach(c => t.bench.push(spieler(c, 'X'))); t.libero = spieler(x.li, 'L'); t.liberoFor = LF[x.lf] || 'MB';
-      const h = (M.haupt[reg][m] || [])[x.g || 0] || M.haupt[reg][m][0], H = [...Object.values(t.slots), ...t.bench].find(p => p.id === m);
-      H.pot = klon(M.pots[h[0]]); H.memory = h[1] ? { id: h[1], lv: 5 } : null;
+      const g = M.haupt[reg][m][x.b], h = g[x.g || 0] || g[0], H = [...Object.values(t.slots), ...t.bench].find(p => p.id === m);
+      if (!(stand(x.m) || {}).id) { H.pot = klon(M.pots[h[0]]); H.memory = h[1] ? { id: h[1], lv: 5 } : null; }
       const pos = ch(m).pos; t.coach = { id: h[2], lv: 3, level: 15, basic: 210, rating: 0, pas: M.pas[h[2] === 1 ? 'quick' : 'sonst'].map(q => ({ pos: q[0] || pos, t: q[1], v: q[2].slice() })), target: m };
       t.opening = [m, m, m, m]; t.attackRest = m; const f = [4, 3, 2].find(k => ch(t.slots[k].id).pos === 'MB'); t.blockLead = f ? t.slots[f].id : null;
-      return t;
+      return Object.assign(t, werte ? klon(werte) : {});
+    }
+    // Was im Konto für jedes Team gilt: Cheers, Sammlungs-Bonds, Sterne der Team-Bonds. Genauso rechnet der CC-Simulator (simTeamOf in cc/index.html), damit dort
+    // dieselbe Zahl steht. k = {cheer, coll, bstar} aus dem Profil „Mein Account“, wer(id) = eigener Spieler oder null
+    function kontoWerte(k, wer) {
+      const c = k.coll || {}, stern = {}; for (const [b, v] of Object.entries(k.bstar || {})) if (D.bondById[b] && +v) stern[b] = +v;
+      return { cheer: HFH.cheerTeam(k.cheer || HFH.cheerDefault()), collLv: c.def || 0, collLvs: c.lv || {}, collAuto: HFH.collAutoFrom(wer), collScan: !!c.scan, bondStars: stern };
     }
     const seedOf = i => 1000 + i * 7919;   // dieselben Startwerte wie auf der CC-Seite
     const punkte = (reg, t, b, i) => new HFH.Sim(D, t, Object.assign(HFH.defaultCC(), { oppSpecialty: BOSS[b], region: reg }), seedOf(i), {}).run().score;
     // n Matches ab dem i-ten Startwert. Der Simulator verändert das Team beim Spielen, darum jedes Mal eine frische Kopie
     const spielen = (reg, t, b, von, n) => { const s = JSON.stringify(t), o = []; for (let i = 0; i < n; i++) o.push(punkte(reg, JSON.parse(s), b, von + i)); return o; };
-    return { team, spielen, skills };
+    return { team, spielen, skills, kontoWerte };
   }
 
   // mulberry32: gleicher Startwert, gleiche Folge
