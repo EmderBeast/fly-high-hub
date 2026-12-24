@@ -25,7 +25,7 @@ const PAGES = ['tools/smoke/smoke.cjs', '.'];                       // der Seite
 // Sekunden, sonst 240. bald, cc-laden, leicht-peak und handy: hier 160, 170, 100 und 115, auf einem langsamen Rechner der Action doppelt so lang
 const LIMIT = { 'tools/smoke/smoke.cjs': 900, 'tools/hub/cc-laden-test.cjs': 420, 'tools/hub/handy-test.cjs': 420, 'tools/hub/handy-safari-test.cjs': 420, 'tools/cc/bald-test.cjs': 600, 'tools/hub/leicht-peak-test.cjs': 480 };
 // Mit --schnell nur bei Änderungen in diesen Ordnern: beide spielen Tausende Peak-Matches und brauchen 15 bis 45 Sekunden
-const ONLY_IF = { 'tools/peak/cal2212-test.cjs': /^(sim|peak|tools\/(sim|peak))\//, 'tools/peak/oppcd-test.cjs': /^(sim|peak|tools\/(sim|peak))\// };
+const ONLY_IF = { 'tools/peak/cal2212-test.cjs': /^(sim|peak|tools\/(sim|peak))\//, 'tools/peak/oppcd-test.cjs': /^(sim|peak|tools\/(sim|peak))\//, 'tools/cc/teambild-plan-test.cjs': /^(cc\/teamshot\.js|tools\/cc\/teambild)/ };
 
 function find(dir, out = []) {
   for (const e of fs.readdirSync(path.join(ROOT, dir), { withFileTypes: true })) {
