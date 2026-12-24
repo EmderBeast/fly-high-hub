@@ -1,5 +1,5 @@
 {
- "made": "2026-12-23",
+ "made": "2026-12-24",
  "limit": 9961472,
  "videos": {
   "beginner-2026-12-13": {
@@ -1955,6 +1955,838 @@
     {
      "s": 1565,
      "t": "All lineups on Fly High Hub"
+    }
+   ]
+  },
+  "cc-team-jp-4.63.322": {
+   "t": "Best CC teams Japan in full detail – roles, subs, bonds, resonance scale, memories, potentials, what is tested in game",
+   "voice": "f",
+   "sig": "st2:f:hls:234:180751848",
+   "d": 1902,
+   "parts": [
+    {
+     "u": "wiki/vid/dc/cc-team-jp-4.63.322/1.mp4",
+     "b": 7942849,
+     "s": 0,
+     "e": 108
+    },
+    {
+     "u": "wiki/vid/dc/cc-team-jp-4.63.322/2.mp4",
+     "b": 8110463,
+     "s": 108,
+     "e": 200
+    },
+    {
+     "u": "wiki/vid/dc/cc-team-jp-4.63.322/3.mp4",
+     "b": 8202690,
+     "s": 200,
+     "e": 294
+    },
+    {
+     "u": "wiki/vid/dc/cc-team-jp-4.63.322/4.mp4",
+     "b": 8435125,
+     "s": 294,
+     "e": 392
+    },
+    {
+     "u": "wiki/vid/dc/cc-team-jp-4.63.322/5.mp4",
+     "b": 8258592,
+     "s": 392,
+     "e": 485
+    },
+    {
+     "u": "wiki/vid/dc/cc-team-jp-4.63.322/6.mp4",
+     "b": 8305594,
+     "s": 485,
+     "e": 579
+    },
+    {
+     "u": "wiki/vid/dc/cc-team-jp-4.63.322/7.mp4",
+     "b": 8344234,
+     "s": 579,
+     "e": 699
+    },
+    {
+     "u": "wiki/vid/dc/cc-team-jp-4.63.322/8.mp4",
+     "b": 8006717,
+     "s": 699,
+     "e": 788
+    },
+    {
+     "u": "wiki/vid/dc/cc-team-jp-4.63.322/9.mp4",
+     "b": 8628470,
+     "s": 788,
+     "e": 880
+    },
+    {
+     "u": "wiki/vid/dc/cc-team-jp-4.63.322/10.mp4",
+     "b": 8555041,
+     "s": 880,
+     "e": 981
+    },
+    {
+     "u": "wiki/vid/dc/cc-team-jp-4.63.322/11.mp4",
+     "b": 8011109,
+     "s": 981,
+     "e": 1073
+    },
+    {
+     "u": "wiki/vid/dc/cc-team-jp-4.63.322/12.mp4",
+     "b": 8165370,
+     "s": 1073,
+     "e": 1174
+    },
+    {
+     "u": "wiki/vid/dc/cc-team-jp-4.63.322/13.mp4",
+     "b": 8277634,
+     "s": 1174,
+     "e": 1274
+    },
+    {
+     "u": "wiki/vid/dc/cc-team-jp-4.63.322/14.mp4",
+     "b": 8410856,
+     "s": 1274,
+     "e": 1367
+    },
+    {
+     "u": "wiki/vid/dc/cc-team-jp-4.63.322/15.mp4",
+     "b": 8514081,
+     "s": 1367,
+     "e": 1459
+    },
+    {
+     "u": "wiki/vid/dc/cc-team-jp-4.63.322/16.mp4",
+     "b": 8147301,
+     "s": 1459,
+     "e": 1565
+    },
+    {
+     "u": "wiki/vid/dc/cc-team-jp-4.63.322/17.mp4",
+     "b": 8242121,
+     "s": 1565,
+     "e": 1657
+    },
+    {
+     "u": "wiki/vid/dc/cc-team-jp-4.63.322/18.mp4",
+     "b": 8226592,
+     "s": 1657,
+     "e": 1765
+    },
+    {
+     "u": "wiki/vid/dc/cc-team-jp-4.63.322/19.mp4",
+     "b": 8732810,
+     "s": 1765,
+     "e": 1858
+    },
+    {
+     "u": "wiki/vid/dc/cc-team-jp-4.63.322/20.mp4",
+     "b": 3809084,
+     "s": 1858,
+     "e": 1902
+    }
+   ],
+   "full": {
+    "u": "wiki/vid/dc/cc-team-jp-4.63.322/full.mp4",
+    "b": 24704387,
+    "w": 854,
+    "h": 480
+   },
+   "ch": [
+    {
+     "s": 0,
+     "t": "Best teams Japan in full detail"
+    },
+    {
+     "s": 21,
+     "t": "How to read it"
+    },
+    {
+     "s": 47,
+     "t": "Who really sets?"
+    },
+    {
+     "s": 79,
+     "t": "Oikawa: the diagonal boost"
+    },
+    {
+     "s": 107,
+     "t": "Core player · Bokuto ScF"
+    },
+    {
+     "s": 117,
+     "t": "Bokuto ScF · budget option"
+    },
+    {
+     "s": 125,
+     "t": "Bokuto ScF · Resonance 4"
+    },
+    {
+     "s": 138,
+     "t": "Bokuto ScF · Resonance 2"
+    },
+    {
+     "s": 151,
+     "t": "Bokuto ScF · Ace's Spirit"
+    },
+    {
+     "s": 164,
+     "t": "Bokuto ScF · resonance"
+    },
+    {
+     "s": 182,
+     "t": "Bokuto ScF · memory top 3"
+    },
+    {
+     "s": 215,
+     "t": "Bokuto ScF · potentials"
+    },
+    {
+     "s": 225,
+     "t": "Core player · Sugawara WS"
+    },
+    {
+     "s": 227,
+     "t": "Sugawara WS · budget option"
+    },
+    {
+     "s": 234,
+     "t": "Sugawara WS · Strong-Willed"
+    },
+    {
+     "s": 251,
+     "t": "Sugawara WS · Court Awareness"
+    },
+    {
+     "s": 266,
+     "t": "Sugawara WS · Careful Set"
+    },
+    {
+     "s": 282,
+     "t": "Sugawara WS · resonance"
+    },
+    {
+     "s": 298,
+     "t": "Sugawara WS · memory top 3"
+    },
+    {
+     "s": 341,
+     "t": "Sugawara WS · potentials"
+    },
+    {
+     "s": 342,
+     "t": "Core player · Komi ScF"
+    },
+    {
+     "s": 343,
+     "t": "Komi ScF · budget option"
+    },
+    {
+     "s": 371,
+     "t": "Komi ScF · Resonance 4"
+    },
+    {
+     "s": 372,
+     "t": "Komi ScF · Defensive Specialist"
+    },
+    {
+     "s": 375,
+     "t": "Komi ScF · Hyped Up"
+    },
+    {
+     "s": 387,
+     "t": "Komi ScF · resonance"
+    },
+    {
+     "s": 402,
+     "t": "Komi ScF · memory top 3"
+    },
+    {
+     "s": 438,
+     "t": "Komi ScF · potentials"
+    },
+    {
+     "s": 449,
+     "t": "Core player · Hirugami WS"
+    },
+    {
+     "s": 450,
+     "t": "Hirugami WS · budget option"
+    },
+    {
+     "s": 451,
+     "t": "Hirugami WS · Unwavering Block"
+    },
+    {
+     "s": 462,
+     "t": "Hirugami WS · Resonance 4"
+    },
+    {
+     "s": 474,
+     "t": "Hirugami WS · resonance"
+    },
+    {
+     "s": 491,
+     "t": "Hirugami WS · memory"
+    },
+    {
+     "s": 517,
+     "t": "Hirugami WS · potentials"
+    },
+    {
+     "s": 518,
+     "t": "Core player · Oikawa ScF"
+    },
+    {
+     "s": 519,
+     "t": "Oikawa ScF · budget option"
+    },
+    {
+     "s": 520,
+     "t": "Oikawa ScF · Resonance 4"
+    },
+    {
+     "s": 529,
+     "t": "Oikawa ScF · 100% Performance"
+    },
+    {
+     "s": 545,
+     "t": "Oikawa ScF · Victorious Control Tower"
+    },
+    {
+     "s": 557,
+     "t": "Oikawa ScF · resonance"
+    },
+    {
+     "s": 572,
+     "t": "Oikawa ScF · memory"
+    },
+    {
+     "s": 602,
+     "t": "Oikawa ScF · potentials"
+    },
+    {
+     "s": 603,
+     "t": "Japan · vs Receive boss"
+    },
+    {
+     "s": 618,
+     "t": "vs Receive · bond School Festival"
+    },
+    {
+     "s": 649,
+     "t": "vs Receive · bond Winter Sports"
+    },
+    {
+     "s": 670,
+     "t": "vs Receive · bond stars"
+    },
+    {
+     "s": 677,
+     "t": "vs Receive · Konoha ScF"
+    },
+    {
+     "s": 683,
+     "t": "Konoha ScF · budget option"
+    },
+    {
+     "s": 691,
+     "t": "Konoha ScF · resonance"
+    },
+    {
+     "s": 699,
+     "t": "Konoha ScF · memory top 3"
+    },
+    {
+     "s": 717,
+     "t": "Konoha ScF · potentials"
+    },
+    {
+     "s": 722,
+     "t": "vs Receive · Shirabu BB"
+    },
+    {
+     "s": 730,
+     "t": "Shirabu BB · budget option"
+    },
+    {
+     "s": 738,
+     "t": "Shirabu BB · High-Level Coordination"
+    },
+    {
+     "s": 759,
+     "t": "Shirabu BB · resonance"
+    },
+    {
+     "s": 766,
+     "t": "Shirabu BB · memory"
+    },
+    {
+     "s": 773,
+     "t": "Shirabu BB · potentials"
+    },
+    {
+     "s": 779,
+     "t": "vs Receive · Aran WS"
+    },
+    {
+     "s": 785,
+     "t": "Aran WS · budget option"
+    },
+    {
+     "s": 793,
+     "t": "Aran WS · resonance"
+    },
+    {
+     "s": 800,
+     "t": "Aran WS · memory"
+    },
+    {
+     "s": 807,
+     "t": "Aran WS · potentials"
+    },
+    {
+     "s": 812,
+     "t": "vs Receive · Akaashi (SSR)"
+    },
+    {
+     "s": 817,
+     "t": "Akaashi (SSR) · budget option"
+    },
+    {
+     "s": 822,
+     "t": "Akaashi (SSR) · resonance"
+    },
+    {
+     "s": 830,
+     "t": "Akaashi (SSR) · memory"
+    },
+    {
+     "s": 837,
+     "t": "Akaashi (SSR) · potentials"
+    },
+    {
+     "s": 842,
+     "t": "vs Receive · Kuroo FF"
+    },
+    {
+     "s": 849,
+     "t": "Kuroo FF · budget option"
+    },
+    {
+     "s": 855,
+     "t": "Kuroo FF · Resonance 2"
+    },
+    {
+     "s": 865,
+     "t": "Kuroo FF · Flawless Player"
+    },
+    {
+     "s": 878,
+     "t": "Kuroo FF · resonance"
+    },
+    {
+     "s": 893,
+     "t": "Kuroo FF · memory"
+    },
+    {
+     "s": 900,
+     "t": "Kuroo FF · potentials"
+    },
+    {
+     "s": 905,
+     "t": "vs Receive · Tanaka (SSR)"
+    },
+    {
+     "s": 913,
+     "t": "Tanaka (SSR) · budget option"
+    },
+    {
+     "s": 920,
+     "t": "Tanaka (SSR) · Super Inner Cross"
+    },
+    {
+     "s": 944,
+     "t": "Tanaka (SSR) · Resonance 4"
+    },
+    {
+     "s": 966,
+     "t": "Tanaka (SSR) · resonance"
+    },
+    {
+     "s": 980,
+     "t": "Tanaka (SSR) · memory"
+    },
+    {
+     "s": 987,
+     "t": "Tanaka (SSR) · potentials"
+    },
+    {
+     "s": 992,
+     "t": "vs Receive · Kunimi SpF"
+    },
+    {
+     "s": 998,
+     "t": "Kunimi SpF · budget option"
+    },
+    {
+     "s": 1006,
+     "t": "Kunimi SpF · from the bench"
+    },
+    {
+     "s": 1022,
+     "t": "Kunimi SpF · Resonance 2"
+    },
+    {
+     "s": 1032,
+     "t": "Kunimi SpF · resonance"
+    },
+    {
+     "s": 1046,
+     "t": "Kunimi SpF · memory"
+    },
+    {
+     "s": 1053,
+     "t": "Kunimi SpF · potentials"
+    },
+    {
+     "s": 1058,
+     "t": "vs Receive · Yamaguchi Hw"
+    },
+    {
+     "s": 1064,
+     "t": "Yamaguchi Hw · budget option"
+    },
+    {
+     "s": 1072,
+     "t": "Yamaguchi Hw · from the bench"
+    },
+    {
+     "s": 1084,
+     "t": "Yamaguchi Hw · Resonance 2"
+    },
+    {
+     "s": 1095,
+     "t": "Yamaguchi Hw · resonance"
+    },
+    {
+     "s": 1125,
+     "t": "Yamaguchi Hw · memory"
+    },
+    {
+     "s": 1126,
+     "t": "Yamaguchi Hw · potentials"
+    },
+    {
+     "s": 1127,
+     "t": "Japan · vs Power boss"
+    },
+    {
+     "s": 1151,
+     "t": "vs Power · bond stars"
+    },
+    {
+     "s": 1155,
+     "t": "vs Power · Tendo WB"
+    },
+    {
+     "s": 1162,
+     "t": "Tendo WB · budget option"
+    },
+    {
+     "s": 1170,
+     "t": "Tendo WB · Resonance 4"
+    },
+    {
+     "s": 1194,
+     "t": "Tendo WB · Unorthodox Style"
+    },
+    {
+     "s": 1214,
+     "t": "Tendo WB · resonance"
+    },
+    {
+     "s": 1229,
+     "t": "Tendo WB · memory top 3"
+    },
+    {
+     "s": 1253,
+     "t": "Tendo WB · potentials"
+    },
+    {
+     "s": 1258,
+     "t": "vs Power · Kuroo Flag"
+    },
+    {
+     "s": 1266,
+     "t": "Kuroo Flag · budget option"
+    },
+    {
+     "s": 1274,
+     "t": "Kuroo Flag · Resonance 4"
+    },
+    {
+     "s": 1299,
+     "t": "Kuroo Flag · resonance"
+    },
+    {
+     "s": 1314,
+     "t": "Kuroo Flag · memory"
+    },
+    {
+     "s": 1321,
+     "t": "Kuroo Flag · potentials"
+    },
+    {
+     "s": 1331,
+     "t": "vs Power · Obara (SR)"
+    },
+    {
+     "s": 1337,
+     "t": "Obara (SR) · budget option"
+    },
+    {
+     "s": 1345,
+     "t": "Obara (SR) · resonance"
+    },
+    {
+     "s": 1352,
+     "t": "Obara (SR) · memory"
+    },
+    {
+     "s": 1359,
+     "t": "Obara (SR) · potentials"
+    },
+    {
+     "s": 1364,
+     "t": "vs Power · Koganegawa Practice"
+    },
+    {
+     "s": 1369,
+     "t": "Koganegawa Practice · budget option"
+    },
+    {
+     "s": 1375,
+     "t": "Koganegawa Practice · resonance"
+    },
+    {
+     "s": 1383,
+     "t": "Koganegawa Practice · memory"
+    },
+    {
+     "s": 1390,
+     "t": "Koganegawa Practice · potentials"
+    },
+    {
+     "s": 1395,
+     "t": "vs Power · Shirabu BB"
+    },
+    {
+     "s": 1401,
+     "t": "vs Power · Lev TE"
+    },
+    {
+     "s": 1407,
+     "t": "Lev TE · budget option"
+    },
+    {
+     "s": 1415,
+     "t": "Lev TE · Resonance 4"
+    },
+    {
+     "s": 1427,
+     "t": "Lev TE · resonance"
+    },
+    {
+     "s": 1462,
+     "t": "Lev TE · memory"
+    },
+    {
+     "s": 1463,
+     "t": "Lev TE · potentials"
+    },
+    {
+     "s": 1464,
+     "t": "vs Power · Kunimi SpF"
+    },
+    {
+     "s": 1465,
+     "t": "vs Power · Yamaguchi Hw"
+    },
+    {
+     "s": 1466,
+     "t": "Japan · vs Quick boss"
+    },
+    {
+     "s": 1493,
+     "t": "vs Quick · bond School Festival"
+    },
+    {
+     "s": 1523,
+     "t": "vs Quick · bond stars"
+    },
+    {
+     "s": 1527,
+     "t": "vs Quick · Kuroo Flag"
+    },
+    {
+     "s": 1532,
+     "t": "vs Quick · Konoha ScF"
+    },
+    {
+     "s": 1542,
+     "t": "vs Quick · Hanamaki BB"
+    },
+    {
+     "s": 1549,
+     "t": "Hanamaki BB · budget option"
+    },
+    {
+     "s": 1578,
+     "t": "Hanamaki BB · Resonance 4"
+    },
+    {
+     "s": 1579,
+     "t": "Hanamaki BB · resonance"
+    },
+    {
+     "s": 1585,
+     "t": "Hanamaki BB · memory"
+    },
+    {
+     "s": 1593,
+     "t": "Hanamaki BB · potentials"
+    },
+    {
+     "s": 1598,
+     "t": "vs Quick · Kita FF"
+    },
+    {
+     "s": 1629,
+     "t": "Kita FF · budget option"
+    },
+    {
+     "s": 1630,
+     "t": "Kita FF · Emergency Rescue"
+    },
+    {
+     "s": 1632,
+     "t": "Kita FF · Resonance 4"
+    },
+    {
+     "s": 1657,
+     "t": "Kita FF · resonance"
+    },
+    {
+     "s": 1695,
+     "t": "Kita FF · memory"
+    },
+    {
+     "s": 1696,
+     "t": "Kita FF · potentials"
+    },
+    {
+     "s": 1697,
+     "t": "vs Quick · Kunimi SpF"
+    },
+    {
+     "s": 1698,
+     "t": "vs Quick · Lev TE"
+    },
+    {
+     "s": 1699,
+     "t": "vs Quick · Yamaguchi Hw"
+    },
+    {
+     "s": 1700,
+     "t": "Japan · vs Block boss"
+    },
+    {
+     "s": 1725,
+     "t": "vs Block · bond Winter Break"
+    },
+    {
+     "s": 1746,
+     "t": "vs Block · bond stars"
+    },
+    {
+     "s": 1750,
+     "t": "vs Block · Tendo WB"
+    },
+    {
+     "s": 1755,
+     "t": "vs Block · Osamu WB"
+    },
+    {
+     "s": 1763,
+     "t": "Osamu WB · budget option"
+    },
+    {
+     "s": 1771,
+     "t": "Osamu WB · resonance"
+    },
+    {
+     "s": 1778,
+     "t": "Osamu WB · memory"
+    },
+    {
+     "s": 1785,
+     "t": "Osamu WB · potentials"
+    },
+    {
+     "s": 1790,
+     "t": "vs Block · Atsumu WB"
+    },
+    {
+     "s": 1798,
+     "t": "Atsumu WB · budget option"
+    },
+    {
+     "s": 1806,
+     "t": "Atsumu WB · resonance"
+    },
+    {
+     "s": 1813,
+     "t": "Atsumu WB · memory"
+    },
+    {
+     "s": 1820,
+     "t": "Atsumu WB · potentials"
+    },
+    {
+     "s": 1825,
+     "t": "vs Block · Korai WS"
+    },
+    {
+     "s": 1831,
+     "t": "Korai WS · budget option"
+    },
+    {
+     "s": 1864,
+     "t": "Korai WS · resonance"
+    },
+    {
+     "s": 1865,
+     "t": "Korai WS · memory"
+    },
+    {
+     "s": 1866,
+     "t": "Korai WS · potentials"
+    },
+    {
+     "s": 1882,
+     "t": "vs Block · Kuroo FF"
+    },
+    {
+     "s": 1883,
+     "t": "vs Block · Kunimi SpF"
+    },
+    {
+     "s": 1884,
+     "t": "vs Block · Yamaguchi Hw"
+    },
+    {
+     "s": 1885,
+     "t": "Upgrade order"
     }
    ]
   },
