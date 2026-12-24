@@ -115,15 +115,15 @@ const ui = {S:{accounts,prof:"mine",profiles:{mine:{}}},saveAccounts(){},locked:
   accCur:()=>accounts.list.find(x=>x.id===accounts.cur),
   switchAccount(id){ accounts.cur=id; sim.kontenSwitched(); return true; }};
 const sim = {ccApi:()=>ui};
-const parent = {addEventListener:(k,fn)=>events[k]=fn,HFHAccount:{android:{profileKey:()=>phone.game.key}}};
-const cc = {parent,HFH:sim,HFHKontoTake:{take:async()=>{}}};
+const parent = {addEventListener:(k,fn)=>events[k]=fn};
+const cc = {parent,HFH:sim,HFHKontoTake:{take:async()=>{},scan:async()=>({players:[]})}};
 const latest = {region:"gl",game_uid:"android-0123456789ab",instance:"Android",id:10,t:500};
 const script = readFileSync(new URL("../../cc/konten.js",import.meta.url),"utf8");
-vm.runInNewContext(script,{window:cc,HFH:sim,HFHKontoTake:cc.HFHKontoTake,localStorage,
+vm.runInNewContext(script,{window:cc,HFH:sim,HFHKontoTake:cc.HFHKontoTake,HFHKonto:{cardIds:()=>[]},localStorage,
   document:{addEventListener(){},createElement:()=>({}),head:{appendChild(){}},querySelector:()=>null},
   setInterval(){},setTimeout(){},addEventListener(){},fetch:async url=>({ok:true,
     json:async()=>url.endsWith("konten")?{caps:[{...latest}]}:{src:"client"}})});
-cc.HFHKonten.beginAndroid(cap);
+cc.HFHKonten.beginAndroid(cap, {players: []});
 assert.equal(accounts.cur,"phone");
 cc.HFHKonten.finishAndroid(true);
 assert.equal(win.game.capId,8);
@@ -136,7 +136,7 @@ latest.id=11;
 await cc.HFHKonten.refresh(true);
 assert.equal(phone.game.capId,11,"refresh loads newer captures after Android upload");
 // A local-only import must survive switching profiles even with an older archive.
-cc.HFHKonten.beginAndroid({...cap,t:600});
+cc.HFHKonten.beginAndroid({...cap,t:600}, {players: []});
 cc.HFHKonten.finishAndroid(true);
 ui.switchAccount("pc"); ui.switchAccount("phone");
 await cc.HFHKonten.refresh(true);
