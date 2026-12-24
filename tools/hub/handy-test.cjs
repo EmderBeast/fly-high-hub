@@ -42,6 +42,7 @@ const warte = ms => new Promise(f => setTimeout(f, ms));
     p.tipp = () => p.touchscreen.tap(225, 24);   // ein echter Tipp auf eine freie Stelle der Kopfleiste: ohne ihn legt die Wache keinen Schritt an
     p.vor = async () => { await p.goForward({ waitUntil: "commit", timeout: 4000 }).catch(() => {}); await warte(450); };
     p.app = id => p.frames().find(f => f.url().includes(`/${id}/`));
+    p.da = async h => { for (let i = 0; i < 50 && (await p.wo()) !== h; i++) await warte(100); return p.wo(); };
     p.rahmen = () => p.evaluate(() => { const f = document.querySelector("#main iframe.on"); return f ? f.id.slice(6) + f.contentWindow.location.hash : "-"; });
     await p.goto(BASE + "/" + (adr ? "#" + adr : "")); await p.steht(adr || "wiki/home"); return p;
   };
@@ -173,12 +174,17 @@ const warte = ms => new Promise(f => setTimeout(f, ms));
     // Menü zu, gleich wieder auf und dort ein Link: der Schritt des ersten Menüs räumt sich noch weg
     await menue(); await p.locator("#menuBtn").tap(); await warte(150); await p.locator('#side a[href="#wiki/players"]:visible').first().tap({ timeout: 4000 }); await warte(1500); const ba = await p.wo(), za = await wege(p, ["zurueck"]);
     ok(ba === "wiki/players" && za === "wiki/memories", "langsam: Menü zu, gleich wieder auf und dort weiter, ein Zurück führt zur Seite davor", ba + " | " + za);
+    const q = await auf("wiki/players"); await q.geh("wiki/memories"); await q.evaluate(() => { const go = History.prototype.go; History.prototype.go = function (n) { setTimeout(() => go.call(this, n), 600); }; });
+    await q.locator("#menuBtn").tap(); await warte(400); await q.touchscreen.tap(380, 500); await warte(200); await q.locator("#menuBtn").tap(); await warte(150);
+    await q.evaluate(() => { const a = document.createElement("a"); a.href = "/status/"; a.id = "fort"; a.textContent = "Status"; document.getElementById("side").prepend(a); }); await q.locator("#fort").tap(); await q.waitForURL("**/status/", { timeout: 8000 }).catch(() => {}); const st = new URL(q.url()).pathname;
+    await q.goBack({ waitUntil: "load" }); await q.steht("wiki/memories"); const m = await q.wo() + " " + await fenster(q); ok(st === "/status/" && m === "wiki/memories ", "langsam: Menü zu, gleich wieder auf und dort zu einer eigenen Seite, Zurück führt genau hierher", st + " | " + m); await q.zu();
     // Im Fenster gewählt (neue Adresse, der Schritt des Fensters soll weg), aber schon tippt jemand auf einen Link: beides bleibt, der Link öffnet sich. Kommt der Schritt nie an, wartet er höchstens drei Sekunden
     for (const nie of [false, true]) {
       await p.evaluate(() => { location.hash = "me/compare"; }); while (!/compare\/\d/.test(await p.wo())) await warte(100); await p.evaluate(nie => { gos = 0; stumm = nie; }, nie);
-      await (await auswahl(p)).locator("dialog [data-id]:not([aria-current])").nth(3).tap(); for (let i = 0; i < 30 && !await p.evaluate(() => gos); i++) await warte(50); const vorher = await p.evaluate(() => gos), paar = await p.wo(); await p.evaluate(() => { location.hash = "wiki/players"; }); await warte(nie ? 3400 : 1100);
-      const wo = await p.wo(), r = await p.rahmen(); await p.evaluate(() => { stumm = false; }); const z = await wege(p, ["zurueck"]);
-      ok(vorher === 1 && wo === "wiki/players" && r === "wiki#players" && /compare\/\d/.test(paar) && z === paar, "langsam: Karte gewählt und gleich auf einen Link getippt, der Link öffnet sich" + (nie ? ", auch wenn der Schritt nie ankommt" : ""), [vorher, wo, r, paar, z].join(" | "));
+      await (await auswahl(p)).locator("dialog [data-id]:not([aria-current])").nth(3).tap(); for (let i = 0; i < 30 && !await p.evaluate(() => gos); i++) await warte(50); const vorher = await p.evaluate(() => gos), paar = await p.wo(); let hin = "wiki/players";
+      if (nie) { await p.locator("#menuBtn").tap(); const l = p.locator('#side a[href^="#wiki/"]:visible').first(); hin = (await l.getAttribute("href")).slice(1); await l.tap({ timeout: 4000 }); } else await p.evaluate(h => { location.hash = h; }, hin);
+      await p.da(hin); await warte(400); const wo = await p.wo(), r = nie ? "wiki#players" : await p.rahmen(), k = await p.evaluate(() => !!history.state.fenster); await p.evaluate(() => { stumm = false; }); const z = await wege(p, ["zurueck"]);
+      ok(vorher === 1 && wo === hin && !k && r === "wiki#players" && /compare\/\d/.test(paar) && z === paar, "langsam: Karte gewählt und gleich auf einen Link getippt, der Link öffnet sich" + (nie ? ", auch im Menü und wenn der Schritt nie ankommt" : ""), [vorher, wo, r, k, paar, z].join(" | "));
     }
     await p.zu();
   };
@@ -281,7 +287,7 @@ const warte = ms => new Promise(f => setTimeout(f, ms));
   const wettlauf = async adr => {
     const p = await auf(adr); await p.evaluate(() => { const go = History.prototype.go; History.prototype.go = function (n) { __spaet ? setTimeout(() => go.call(this, n), __spaet) : go.call(this, n); const los = __neu, d = __in; __neu = null; if (los) d < 0 ? los() : setTimeout(los, d); }; window.__spaet = 0; window.__neu = null; });
     p.neu = (code, d = -1, spaet = 0) => p.evaluate(([code, d, spaet]) => { __in = d; __spaet = spaet; __neu = new Function(code); }, [code, d, spaet]);   // läuft d ms nach dem Schritt (-1 = sofort), spaet: so lange braucht der Schritt selbst
-    p.da = async h => { for (let i = 0; i < 50 && (await p.wo()) !== h; i++) await warte(100); return await p.wo() + await p.evaluate(() => __neu ? " (kein eigener Schritt)" : ""); }; return p;
+    const da = p.da; p.da = async h => await da(h) + await p.evaluate(() => __neu ? " (kein eigener Schritt)" : ""); return p;
   };
   const rennen = async () => {
     const p = await wettlauf("me/compare/5501-5902"), f = p.app("me"), r = [];

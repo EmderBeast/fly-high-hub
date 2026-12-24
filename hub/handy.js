@@ -55,7 +55,7 @@
   const weiter = ja => { const seite = wartet; wartet = null; if (seite && ja) seite(); };
   function pruefe() {
     if (Date.now() < ruhe) return bald();
-    if (ziel) { ziel = 0; const s = Object.assign({}, history.state); delete s.fenster; history.replaceState(s, ""); weiter(true); }   // dorthin geht es nicht: nicht immer wieder versuchen
+    if (ziel) { ziel = 0; const s = Object.assign({}, history.state); delete s.fenster; history.replaceState(s, ""); if (wartet) { weiter(true); return bald(); } }   // dorthin geht es nicht: nicht immer wieder versuchen
     const f = schild(), k = soll(), w = offene().length, vor = lauf > 0; lauf = 0;   // die Richtung gilt nur für die Prüfung direkt nach dem Schritt
     if (w > k && getippt) try {
       S.schritt(); history.replaceState(Object.assign({ fenster: { ort: hier(), k: k + 1, n: history.length, innen: fremd() } }, history.state), "");
@@ -75,13 +75,13 @@
     da(); weiter(selbst);
   });
   addEventListener("pageshow", e => { if (e.persisted) getippt = false; da(); });   // persisted: von einer anderen Seite zurück, der Hub war nur angehalten
-  // Ein Link im Fenster ersetzt dessen Schritt: ein „Zurück“ führt zur Seite davor, ein „Vor“ wieder her. Räumt geh() den Schritt gerade weg, reicht halte()
+  // Ein Link im Fenster ersetzt dessen Schritt: ein „Zurück“ führt zur Seite davor, ein „Vor“ wieder her. Räumt geh() ihn schon weg, wartet der Link so lange
   document.addEventListener("click", e => {
     const a = e.target.closest && e.target.closest("a[href]"), f = schild();
-    if (!a || !f || ziel || e.defaultPrevented || e.button || e.ctrlKey || e.metaKey || e.shiftKey || e.altKey || a.target && a.target !== "_self" || a.hasAttribute("download") || !a.closest(FENSTER + ", #side")) return;
+    if (!a || !f || e.defaultPrevented || e.button || e.ctrlKey || e.metaKey || e.shiftKey || e.altKey || a.target && a.target !== "_self" || a.hasAttribute("download") || !a.closest(FENSTER + ", #side")) return;
     if (a.origin !== location.origin || a.href === location.href || f.ort !== hier() || f.n !== history.length) return;
-    e.preventDefault(); if (a.pathname !== location.pathname) ruhe = Date.now() + 5000;
-    location.replace(a.href);
+    e.preventDefault(); const auf = wie => { if (a.pathname !== location.pathname) ruhe = Date.now() + 5000; location[wie](a.href); };
+    if (!halte(() => auf("assign"))) auf("replace");
   });
   function hoere(win) {
     const d = win.document, eigen = EIGEN.test(win.location.pathname), nav = win.navigation;
