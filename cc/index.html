@@ -13141,6 +13141,10 @@ let teamEdit = false, teamDelAsk = false;
 const PEN = '<svg class="pen" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10.2"/><path d="M8 16.2l.7-2.9 6-6a1.4 1.4 0 0 1 2 2l-6 6z"/></svg>';
 const normalTeams = () => S.teams.filter(t => !isFixedTab(t)).length;
 const LOCK = '<svg class="lock" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="10.5" width="14" height="10" rx="2"/><path d="M8.5 10.5V7.8a3.5 3.5 0 0 1 7 0v2.7"/></svg>';
+// Hub only (24.12.2026): wer noch keine sechs Karten hat, lief mit „Beste Teams aus meinem Inventar“ in eine Sackgasse (ein Fenster mit „48 bis 60 Minuten“, danach fehlt
+// ein Team). Bis dahin steht hier das Beispielteam (HFH.beispiel in cc/scantake.js), und ist es offen, der Weg zu den eigenen Karten
+const neuHier = () => S.prof === 'mine' && new Set([...Object.keys(S.roster).map(Number), ...((S.profiles.mine.own || {}).chars || []).map(Number)]).size < 6;
+const beispielBtn = () => { const da = (S.teams[S.cur] || {}).solo; return `<button type="button" class="tt calc" id="ttEx" data-ttex="${da ? 'inv' : 'team'}" data-noi18n ${aiAll || AI.run || S.running ? 'disabled' : ''}>${gt(da ? 'exInv' : 'ex')}</button>`; };
 function teamTabsHtml() {
   const tabs = S.teams.map((t, i) => tabHidden(t) ? '' : (isFixedTab(t)
     // the fixed team: a tap on the open tab asks to bring back the original
@@ -13155,13 +13159,15 @@ function teamTabsHtml() {
   const add = S.prof !== 'best' ? `<button type="button" class="tt add${normalTeams() < TEAM_MAX ? '' : ' full'}" id="ttAdd" aria-label="Neues Team" title="Neues Team">+</button>` : '';
   // 17.11.2026 (the user: "einen Knopf, wo dann die bestmöglichen Teams in My Account berechnet werden mit den Sachen aus dem Inventar"):
   // starts the Team Coach's "All 4 specialties" (one tab each for Receive, Power, Quick and Block, built from the inventory)
-  const best = S.prof === 'mine' ? `<button type="button" class="tt calc" id="ttBest" data-ttbest data-noi18n ${aiAll || AI.run || S.running ? 'disabled' : ''} title="${HFH.LANG === 'de' ? 'Baut mit deinem Inventar das beste Team gegen jede Gegner-Specialty (je ein Tab), mit Potentials und Memories' : 'Builds the best team against each opponent specialty from your inventory (one tab each), with potentials and memories'}">${aiAll ? (HFH.LANG === 'de' ? `Berechne … ${aiAll.i}/${aiAll.n || 4}` : `Computing … ${aiAll.i}/${aiAll.n || 4}`) : (HFH.LANG === 'de' ? '★ Beste Teams aus meinem Inventar' : '★ Best teams from my inventory')}</button>` : '';
+  const best = S.prof !== 'mine' ? '' : neuHier() ? beispielBtn() : `<button type="button" class="tt calc" id="ttBest" data-ttbest data-noi18n ${aiAll || AI.run || S.running ? 'disabled' : ''} title="${HFH.LANG === 'de' ? 'Baut mit deinem Inventar das beste Team gegen jede Gegner-Specialty (je ein Tab), mit Potentials und Memories' : 'Builds the best team against each opponent specialty from your inventory (one tab each), with potentials and memories'}">${aiAll ? (HFH.LANG === 'de' ? `Berechne … ${aiAll.i}/${aiAll.n || 4}` : `Computing … ${aiAll.i}/${aiAll.n || 4}`) : (HFH.LANG === 'de' ? '★ Beste Teams aus meinem Inventar' : '★ Best teams from my inventory')}</button>`;
   const pf = (k, icon, name, sub) => `<button type="button" class="pf pf-${k} ${S.prof === k ? 'on' : ''}${k === 'lab' ? advCls(S.prof === 'lab') : ''}" data-prof="${k}" aria-pressed="${S.prof === k}">${icon}<span><b>${name}</b><small>${sub}</small></span>${k === 'best' ? '' : `<i>${Object.keys(S.profiles[k].roster).length}</i>`}</button>`;
   return `<div class="profbar" role="group" aria-label="Profil"><div class="pf-wrap">${pf('mine', PF_ICON.mine, accCur().name ? `<span data-noi18n>${esc(accCur().name)}</span>` : 'Mein Account', S.accounts.list.length > 1 ? `Account ${S.accounts.list.indexOf(accCur()) + 1} ${HFH.LANG === 'de' ? 'von' : HFH.LANG === 'fr' ? 'sur' : HFH.LANG === 'es' || HFH.LANG === 'pt' ? 'de' : 'of'} ${S.accounts.list.length}` : 'Charaktere wie im Spiel')}<button type="button" class="pf-acc" id="accBtn" aria-haspopup="menu" aria-expanded="${accOpen}" aria-label="Accounts" title="Accounts wechseln, umbenennen, anlegen"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button>${accMenuHtml()}</div>${pf('lab', PF_ICON.lab, 'Testlabor', 'frei ausprobieren')}${pf('best', PF_ICON.best, 'Beste Teams', `<span data-noi18n>${VER.v === 'jp' ? 'JP' : 'Global'} · v7</span>`)}</div>
-  <nav class="teamtabs" aria-label="Teams">${tabs}${add}${best}</nav>${best ? `<div class="tt-calc-m">${best.replace('id="ttBest"', 'data-ttbest')}</div>` : ''}${S.prof === 'best' && !SOONV ? bestPotBarHtml() : ''}${guestBarHtml()}`;
+  <nav class="teamtabs" aria-label="Teams">${tabs}${add}${best}</nav>${best ? `<div class="tt-calc-m">${best.replace(/id="tt(Best|Ex)"/, '')}</div>` : ''}${S.prof === 'best' && !SOONV ? bestPotBarHtml() : ''}${guestBarHtml()}`;
 }
 // 23.12.2026: Gast-Team im eigenen Account, und in „Beste Teams“ der Weg dorthin
-const GUEST_T = {undo: ['Rückgängig', 'Undo', 'Annuler', 'Deshacer'], info: ['Dieses Team hat eigene Werte. Deine Charaktere bleiben, wie sie sind.', 'This team has its own builds. Your characters stay as they are.', 'Cette équipe a ses propres builds. Tes personnages restent inchangés.', 'Este equipo tiene sus propios builds. Tus personajes no cambian.'],
+const GUEST_T = {ex: ['▶ Beispielteam ansehen', '▶ Try an example team', '▶ Voir une équipe d’exemple', '▶ Ver un equipo de ejemplo'], exInv: ['Jetzt mit deinen Karten', 'Now with your cards', 'Maintenant avec tes cartes', 'Ahora con tus cartas'],
+  exBar: ['Beispiel: das beste Team gegen {1}, voll ausgebaut. Es zählt nicht zu deinen Karten.', 'Example: the best team against {1}, fully built. It does not count as your cards.', 'Exemple : la meilleure équipe contre {1}, entièrement développée. Elle ne compte pas parmi tes cartes.', 'Ejemplo: el mejor equipo contra {1}, al máximo. No cuenta como tus cartas.'],
+  undo: ['Rückgängig', 'Undo', 'Annuler', 'Deshacer'], info: ['Dieses Team hat eigene Werte. Deine Charaktere bleiben, wie sie sind.', 'This team has its own builds. Your characters stay as they are.', 'Cette équipe a ses propres builds. Tes personnages restent inchangés.', 'Este equipo tiene sus propios builds. Tus personajes no cambian.'],
   reset: ['Nur in diesem Team zurücksetzen?', 'Reset only in this team?', 'Réinitialiser seulement dans cette équipe ?', '¿Restablecer solo en este equipo?'],
   take: ['Werte in meinen Account übernehmen', 'Use these builds in my account', 'Reprendre ces builds dans mon compte', 'Usar estos builds en mi cuenta'], taken: ['Werte übernommen', 'Builds taken over', 'Builds repris', 'Builds copiados'],
   copy: ['In meinen Account kopieren', 'Copy to my account', 'Copier dans mon compte', 'Copiar a mi cuenta'], copied: ['Als eigener Reiter kopiert', 'Copied as a tab of its own', 'Copiée dans un nouvel onglet', 'Copiado en su propia pestaña'],
@@ -13192,7 +13198,7 @@ function guestBarHtml() {
   if (S.prof === 'best') return `<div class="guestbar" data-noi18n>${bestChanged() ? `<span>✎ ${esc(gt('chg'))}</span><button type="button" class="btn small ghost" id="bestOrig">${esc(gt('orig'))}</button>` : ''}<button type="button" class="btn small" id="bestCopy">${esc(gt('copy'))}</button></div>`;
   const h = S.team && S.team.shared;
   return S.team && S.team.guest ? `<div class="guestbar" data-noi18n><span>🔗 ${esc(gt('info'))}${h ? ' ' + esc(gt('from').replace('{1}', fmtM(h.avg)).replace('{2}', SPEC_DE[h.opp]).replace('{3}', h.ch)) : ''}</span><button type="button" class="btn small ghost" id="guestTake">${esc(gt('take'))}</button></div>`
-    : S.prof === 'mine' && (S.teams[S.cur] || {}).solo ? `<div class="guestbar" data-noi18n><span>🔗 ${esc(gt('info'))}</span></div>`
+    : S.prof === 'mine' && (S.teams[S.cur] || {}).solo ? `<div class="guestbar" data-noi18n><span>${S.teams[S.cur].ex ? esc(gt('exBar').replace('{1}', S.teams[S.cur].ex)) : '🔗 ' + esc(gt('info'))}</span></div>`
     : guestCan() ? `<div class="guestbar" data-noi18n><span>✓ ${esc(gt('taken'))}</span><button type="button" class="btn small ghost" id="guestBack">${esc(gt('undo'))}</button></div>` : '';
 }
 function bindGuestBar() {
@@ -13426,6 +13432,7 @@ function bindTeamTabs(root) {
   if (bar && on && (on.offsetLeft < bar.scrollLeft || on.offsetLeft + on.offsetWidth > bar.scrollLeft + bar.clientWidth)) bar.scrollLeft = on.offsetLeft - 8;
   root.querySelectorAll('[data-team]').forEach(b => b.addEventListener('click', () => { const i = +b.dataset.team; if (i === S.cur) { teamEdit = true; renderCourt(); const n = $('#ttName'); if (n) { n.focus(); n.select(); } } else switchTeam(i); }));
   document.querySelectorAll('#court [data-ttbest]').forEach(b => b.addEventListener('click', bestDlg));
+  document.querySelectorAll('#court [data-ttex]').forEach(b => b.addEventListener('click', () => { if (HFH.beispiel) HFH.beispiel(b.dataset.ttex === 'inv'); }));
   const add = $('#ttAdd'); if (add) add.addEventListener('click', () => { if (searchLock()) return; if (normalTeams() >= TEAM_MAX) { toast(gt('full', TEAM_MAX), gt('fullS'), true); return; } save(); S.teams.push({name: freeTeamName(S.teams, S.prof === 'lab'), team: emptyTeam()}); switchTeam(S.teams.length - 1); toast('Neues Team angelegt'); });
   const ry = $('#ttResY'), rn = $('#ttResN');
   if (ry) {
@@ -15670,7 +15677,7 @@ function simLineHtml() {
 function renderSimLine() { const el = $('#simLine'); if (!el) return; el.innerHTML = simLineHtml(); const g = $('#simGo'); if (g) g.addEventListener('click', () => { const r = $('#results'); r.scrollIntoView({block: 'start', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth'}); }); }
 function renderRunbar() {
   renderSimLine();
-  document.querySelectorAll('[data-ttbest]').forEach(b => { b.disabled = !!(aiAll || AI.run || S.running); });   // blieb sonst gesperrt, wenn das Feld mitten im Lauf neu gezeichnet wurde
+  document.querySelectorAll('[data-ttbest], [data-ttex]').forEach(b => { b.disabled = !!(aiAll || AI.run || S.running); });   // blieb sonst gesperrt, wenn das Feld mitten im Lauf neu gezeichnet wurde
   $('#runbar').innerHTML = `<div class="row ${S.running ? 'running' : ''}" style="gap:10px">
     <div class="progress" id="prog" style="align-self:center" aria-hidden="true"><i style="width:${S.running ? 0 : S.result ? 100 : 0}%"></i></div>
   </div>`;
@@ -16464,5 +16471,5 @@ label.field.rng > span > .qh-btn { margin-right: auto; }
 #play.flat #plExit { background: url(img/m2d/btn_stop.webp) center / 100% no-repeat; border-radius: 50%; }
 #play.flat.m3d .m2-pts { display: none; }
 </style>
-<script src="../peak/memwhy.js"></script><script src="../peak/teamwhy.js"></script><script src="teamshot.js?v=5"></script><script src="duell.js?v=1" defer></script><script src="scantake.js?v=6" defer></script><script src="konten.js?v=11" defer></script><script src="../com/lib.js?v=2" defer></script><script src="comtake.js?v=3" defer></script><script src="kontotake.js?v=12" defer></script><script src="sharetake.js?v=4" defer></script><script src="potplan.js?v=3" defer></script><script src="teamgear.js?v=4" defer></script><link rel="stylesheet" href="teamgear.css?v=2">
+<script src="../peak/memwhy.js"></script><script src="../peak/teamwhy.js"></script><script src="teamshot.js?v=5"></script><script src="duell.js?v=1" defer></script><script src="scantake.js?v=7" defer></script><script src="konten.js?v=11" defer></script><script src="../com/lib.js?v=2" defer></script><script src="comtake.js?v=3" defer></script><script src="kontotake.js?v=12" defer></script><script src="sharetake.js?v=4" defer></script><script src="potplan.js?v=3" defer></script><script src="teamgear.js?v=4" defer></script><link rel="stylesheet" href="teamgear.css?v=2">
 </body></html>

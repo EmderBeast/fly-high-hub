@@ -167,6 +167,23 @@
     else simAndImprove(A, () => fehltNote((h.fehlt || []).map(id => A.ch(+id)).filter(Boolean).map(c => c.name.replace(/[A-Z]{2,}/g, w => w[0] + w.slice(1).toLowerCase()))));   // in den Spieldaten steht KOSHI SUGAWARA (After-School)
     return true;
   }
+  // ---- Beispielteam für alle, die noch keine Karten eingetragen haben (24.12.2026, Knopf in teamTabsHtml) ----
+  // Das beste Team gegen den Gegner dieser Woche (in JP: gegen den eingestellten), gleich gerechnet: So sieht man nach zehn Sekunden, was der Simulator kann.
+  // Der Reiter steht für sich wie jedes Team aus dem Hub, seine Karten zählen nie als eigene
+  HFH.beispiel = weiter => {
+    const A = api(); if (!A) return;
+    // Zweiter Schritt: die eigenen Karten. „Für dich“ zeigt die drei Wege, der schnellste steht oben. Ohne den Hub drumherum ist es das Inventar
+    if (weiter) { let hub = null; try { hub = window.parent !== window && window.parent.HFHShell && window.parent.location; } catch (e) {} if (hub) hub.hash = '#me/for-you'; else document.querySelector('#snav [data-nav="inv"]').click(); return; }
+    if (!A.settled()) return;
+    const {S} = A, jp = A.VER().v === 'jp', wk = A.ccWeekBoss(); A.setMode('cc');
+    const sp = jp ? (SPEC[S.cc.oppSpecialty] ? S.cc.oppSpecialty : 'quick') : wk.spec, T = A.fixedTeam(`b_${jp ? 'jp' : 'g'}_${sp[0]}`); if (!T) return;
+    A.migrateTeam(T); A.fixMems(T); if (T.coach) delete T.coach.uid;
+    const n = {name: de() ? 'Beispiel' : 'Example', team: T, solo: 'full', opp: sp, ex: jp ? SPEC[sp] : wk.school}; n.hub = print(n);
+    // Das Beispiel von letzter Woche macht dem neuen Platz, solange niemand etwas daran geändert hat
+    A.save(); const alt = S.teams.findIndex(t => t.ex && t.hub === print(t)); if (alt >= 0) { S.teams[alt] = n; if (alt === S.cur) { S.team = n.team; S.teamName = n.name; } }
+    const at = alt >= 0 ? [alt] : place(A, [n]); if (!at) return; const me = ++turn; go(A, at[0]);
+    setTimeout(() => { if (me === turn) A.runSim(); }, 400);
+  };
   // Werte aus dem Scanner auf einen Spieler legen: Level, R (über die Skill-Stufen), Memory, Potentials
   function applyVals(A, pl, v) {
     const c = A.ch(pl.id);
