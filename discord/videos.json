@@ -4514,6 +4514,406 @@
     }
    ]
   },
+  "peak-team-global-4.63.325": {
+   "t": "Best Peak defense team Global in full detail – specialty, roles, resonance scale, memories, potentials, budget, what is tested in game",
+   "voice": "f",
+   "sig": "st2:f:hls:117:89996916",
+   "d": 931,
+   "parts": [
+    {
+     "u": "wiki/vid/dc/peak-team-global-4.63.325/1.mp4",
+     "b": 8017442,
+     "s": 0,
+     "e": 114
+    },
+    {
+     "u": "wiki/vid/dc/peak-team-global-4.63.325/2.mp4",
+     "b": 8730168,
+     "s": 114,
+     "e": 213
+    },
+    {
+     "u": "wiki/vid/dc/peak-team-global-4.63.325/3.mp4",
+     "b": 8458093,
+     "s": 213,
+     "e": 308
+    },
+    {
+     "u": "wiki/vid/dc/peak-team-global-4.63.325/4.mp4",
+     "b": 8261356,
+     "s": 308,
+     "e": 400
+    },
+    {
+     "u": "wiki/vid/dc/peak-team-global-4.63.325/5.mp4",
+     "b": 8003285,
+     "s": 400,
+     "e": 489
+    },
+    {
+     "u": "wiki/vid/dc/peak-team-global-4.63.325/6.mp4",
+     "b": 8034067,
+     "s": 489,
+     "e": 576
+    },
+    {
+     "u": "wiki/vid/dc/peak-team-global-4.63.325/7.mp4",
+     "b": 8293271,
+     "s": 576,
+     "e": 667
+    },
+    {
+     "u": "wiki/vid/dc/peak-team-global-4.63.325/8.mp4",
+     "b": 8535302,
+     "s": 667,
+     "e": 765
+    },
+    {
+     "u": "wiki/vid/dc/peak-team-global-4.63.325/9.mp4",
+     "b": 8334160,
+     "s": 765,
+     "e": 857
+    },
+    {
+     "u": "wiki/vid/dc/peak-team-global-4.63.325/10.mp4",
+     "b": 5853161,
+     "s": 857,
+     "e": 931
+    }
+   ],
+   "full": {
+    "u": "wiki/vid/dc/peak-team-global-4.63.325/full.mp4",
+    "b": 24911349,
+    "w": 854,
+    "h": 480
+   },
+   "ch": [
+    {
+     "s": 0,
+     "t": "Best Peak defense Global"
+    },
+    {
+     "s": 22,
+     "t": "How to read it"
+    },
+    {
+     "s": 49,
+     "t": "Global · defense lineup"
+    },
+    {
+     "s": 92,
+     "t": "Lineup specialty"
+    },
+    {
+     "s": 93,
+     "t": "Matchups"
+    },
+    {
+     "s": 113,
+     "t": "Who does what"
+    },
+    {
+     "s": 114,
+     "t": "Atsumu WB"
+    },
+    {
+     "s": 117,
+     "t": "Atsumu WB · Resonance 2"
+    },
+    {
+     "s": 130,
+     "t": "Atsumu WB · Unrestrained"
+    },
+    {
+     "s": 141,
+     "t": "Atsumu WB · Precisely Guided Set"
+    },
+    {
+     "s": 152,
+     "t": "Atsumu WB · resonance"
+    },
+    {
+     "s": 195,
+     "t": "Atsumu WB · memory top 3"
+    },
+    {
+     "s": 196,
+     "t": "Atsumu WB · potentials"
+    },
+    {
+     "s": 216,
+     "t": "Atsumu WB · budget option"
+    },
+    {
+     "s": 217,
+     "t": "Lev TE"
+    },
+    {
+     "s": 219,
+     "t": "Lev TE · Ace Reserve"
+    },
+    {
+     "s": 233,
+     "t": "Lev TE · Resonance 4"
+    },
+    {
+     "s": 249,
+     "t": "Lev TE · Explosive Offense"
+    },
+    {
+     "s": 261,
+     "t": "Lev TE · resonance"
+    },
+    {
+     "s": 276,
+     "t": "Lev TE · memory"
+    },
+    {
+     "s": 306,
+     "t": "Lev TE · potentials"
+    },
+    {
+     "s": 307,
+     "t": "Lev TE · budget option"
+    },
+    {
+     "s": 308,
+     "t": "Kuroo FF"
+    },
+    {
+     "s": 313,
+     "t": "Kuroo FF · Flawless Player"
+    },
+    {
+     "s": 327,
+     "t": "Kuroo FF · Disgusting Block"
+    },
+    {
+     "s": 338,
+     "t": "Kuroo FF · resonance"
+    },
+    {
+     "s": 372,
+     "t": "Kuroo FF · memory"
+    },
+    {
+     "s": 373,
+     "t": "Kuroo FF · potentials"
+    },
+    {
+     "s": 374,
+     "t": "Kuroo FF · budget option"
+    },
+    {
+     "s": 392,
+     "t": "Kenma TE"
+    },
+    {
+     "s": 393,
+     "t": "Kenma TE · Fill The Gaps"
+    },
+    {
+     "s": 394,
+     "t": "Kenma TE · Effective Technique"
+    },
+    {
+     "s": 400,
+     "t": "Kenma TE · Team Core"
+    },
+    {
+     "s": 412,
+     "t": "Kenma TE · resonance"
+    },
+    {
+     "s": 427,
+     "t": "Kenma TE · memory top 3"
+    },
+    {
+     "s": 457,
+     "t": "Kenma TE · potentials"
+    },
+    {
+     "s": 469,
+     "t": "Kenma TE · budget option"
+    },
+    {
+     "s": 470,
+     "t": "Hinata Sakura"
+    },
+    {
+     "s": 471,
+     "t": "Hinata Sakura · Soaring Strike"
+    },
+    {
+     "s": 483,
+     "t": "Hinata Sakura · Resonance 2"
+    },
+    {
+     "s": 494,
+     "t": "Hinata Sakura · Defense Into Flight"
+    },
+    {
+     "s": 507,
+     "t": "Hinata Sakura · resonance"
+    },
+    {
+     "s": 523,
+     "t": "Hinata Sakura · memory top 3"
+    },
+    {
+     "s": 550,
+     "t": "Hinata Sakura · potentials"
+    },
+    {
+     "s": 572,
+     "t": "Hinata Sakura · budget option"
+    },
+    {
+     "s": 573,
+     "t": "Hirugami WS"
+    },
+    {
+     "s": 593,
+     "t": "Hirugami WS · Unassailable Wall"
+    },
+    {
+     "s": 594,
+     "t": "Hirugami WS · Unwavering Block"
+    },
+    {
+     "s": 602,
+     "t": "Hirugami WS · Resonance 4"
+    },
+    {
+     "s": 614,
+     "t": "Hirugami WS · resonance"
+    },
+    {
+     "s": 654,
+     "t": "Hirugami WS · memory"
+    },
+    {
+     "s": 655,
+     "t": "Hirugami WS · potentials"
+    },
+    {
+     "s": 656,
+     "t": "Hirugami WS · budget option"
+    },
+    {
+     "s": 657,
+     "t": "Nishinoya Jazz"
+    },
+    {
+     "s": 658,
+     "t": "Nishinoya Jazz · Divine Assistance"
+    },
+    {
+     "s": 667,
+     "t": "Nishinoya Jazz · Resonance 4"
+    },
+    {
+     "s": 681,
+     "t": "Nishinoya Jazz · Walk The Talk"
+    },
+    {
+     "s": 693,
+     "t": "Nishinoya Jazz · resonance"
+    },
+    {
+     "s": 708,
+     "t": "Nishinoya Jazz · memory top 3"
+    },
+    {
+     "s": 757,
+     "t": "Nishinoya Jazz · potentials"
+    },
+    {
+     "s": 764,
+     "t": "Nishinoya Jazz · budget option"
+    },
+    {
+     "s": 765,
+     "t": "Kunimi SpF"
+    },
+    {
+     "s": 766,
+     "t": "Kunimi SpF · from the bench"
+    },
+    {
+     "s": 774,
+     "t": "Kunimi SpF · Resonance 2"
+    },
+    {
+     "s": 785,
+     "t": "Kunimi SpF · resonance"
+    },
+    {
+     "s": 819,
+     "t": "Kunimi SpF · memory"
+    },
+    {
+     "s": 820,
+     "t": "Kunimi SpF · potentials"
+    },
+    {
+     "s": 821,
+     "t": "Sugawara AS"
+    },
+    {
+     "s": 822,
+     "t": "Sugawara AS · from the bench"
+    },
+    {
+     "s": 851,
+     "t": "Sugawara AS · resonance"
+    },
+    {
+     "s": 852,
+     "t": "Sugawara AS · memory"
+    },
+    {
+     "s": 853,
+     "t": "Sugawara AS · potentials"
+    },
+    {
+     "s": 854,
+     "t": "Aone BB"
+    },
+    {
+     "s": 855,
+     "t": "Aone BB · from the bench"
+    },
+    {
+     "s": 884,
+     "t": "Aone BB · resonance"
+    },
+    {
+     "s": 892,
+     "t": "Aone BB · memory"
+    },
+    {
+     "s": 903,
+     "t": "Aone BB · potentials"
+    },
+    {
+     "s": 904,
+     "t": "Libero swap"
+    },
+    {
+     "s": 918,
+     "t": "Bond · Term-End"
+    },
+    {
+     "s": 919,
+     "t": "Bond stars"
+    },
+    {
+     "s": 920,
+     "t": "Upgrade order"
+    }
+   ]
+  },
   "peak-team-inarizaki-2026-12-17": {
    "t": "Peak team check Inarizaki + Itachiyama (SP Sakusa, SP Komori) – lineup, rotation, memories tier 1/5, resonance, potentials, budget, counters, upgrade order",
    "voice": "f",
@@ -4695,6 +5095,388 @@
     {
      "s": 1056,
      "t": "Inarizaki in Peak"
+    }
+   ]
+  },
+  "peak-team-jp-4.63.325": {
+   "t": "Best Peak defense team Japan in full detail – specialty, roles, resonance scale, memories, potentials, budget, what is tested in game",
+   "voice": "f",
+   "sig": "st2:f:hls:109:82295496",
+   "d": 865,
+   "parts": [
+    {
+     "u": "wiki/vid/dc/peak-team-jp-4.63.325/1.mp4",
+     "b": 8442271,
+     "s": 0,
+     "e": 120
+    },
+    {
+     "u": "wiki/vid/dc/peak-team-jp-4.63.325/2.mp4",
+     "b": 8607494,
+     "s": 120,
+     "e": 220
+    },
+    {
+     "u": "wiki/vid/dc/peak-team-jp-4.63.325/3.mp4",
+     "b": 8385098,
+     "s": 220,
+     "e": 314
+    },
+    {
+     "u": "wiki/vid/dc/peak-team-jp-4.63.325/4.mp4",
+     "b": 8418346,
+     "s": 314,
+     "e": 408
+    },
+    {
+     "u": "wiki/vid/dc/peak-team-jp-4.63.325/5.mp4",
+     "b": 8645622,
+     "s": 408,
+     "e": 503
+    },
+    {
+     "u": "wiki/vid/dc/peak-team-jp-4.63.325/6.mp4",
+     "b": 8038824,
+     "s": 503,
+     "e": 590
+    },
+    {
+     "u": "wiki/vid/dc/peak-team-jp-4.63.325/7.mp4",
+     "b": 8702650,
+     "s": 590,
+     "e": 689
+    },
+    {
+     "u": "wiki/vid/dc/peak-team-jp-4.63.325/8.mp4",
+     "b": 8265707,
+     "s": 689,
+     "e": 782
+    },
+    {
+     "u": "wiki/vid/dc/peak-team-jp-4.63.325/9.mp4",
+     "b": 5908029,
+     "s": 782,
+     "e": 865
+    }
+   ],
+   "full": {
+    "u": "wiki/vid/dc/peak-team-jp-4.63.325/full.mp4",
+    "b": 24812898,
+    "w": 960,
+    "h": 540
+   },
+   "ch": [
+    {
+     "s": 0,
+     "t": "Best Peak defense Japan"
+    },
+    {
+     "s": 22,
+     "t": "How to read it"
+    },
+    {
+     "s": 49,
+     "t": "Japan · defense lineup"
+    },
+    {
+     "s": 69,
+     "t": "Lineup specialty"
+    },
+    {
+     "s": 95,
+     "t": "Matchups"
+    },
+    {
+     "s": 111,
+     "t": "Who does what"
+    },
+    {
+     "s": 112,
+     "t": "Bokuto ScF"
+    },
+    {
+     "s": 113,
+     "t": "Bokuto ScF · High Spirits Spike"
+    },
+    {
+     "s": 124,
+     "t": "Bokuto ScF · Resonance 2"
+    },
+    {
+     "s": 158,
+     "t": "Bokuto ScF · Fired Up"
+    },
+    {
+     "s": 159,
+     "t": "Bokuto ScF · resonance"
+    },
+    {
+     "s": 168,
+     "t": "Bokuto ScF · memory top 3"
+    },
+    {
+     "s": 192,
+     "t": "Bokuto ScF · potentials"
+    },
+    {
+     "s": 224,
+     "t": "Bokuto ScF · budget option"
+    },
+    {
+     "s": 225,
+     "t": "Tendo WB"
+    },
+    {
+     "s": 226,
+     "t": "Tendo WB · Resonance 4"
+    },
+    {
+     "s": 237,
+     "t": "Tendo WB · Unorthodox Style"
+    },
+    {
+     "s": 254,
+     "t": "Tendo WB · resonance"
+    },
+    {
+     "s": 268,
+     "t": "Tendo WB · memory"
+    },
+    {
+     "s": 295,
+     "t": "Tendo WB · potentials"
+    },
+    {
+     "s": 296,
+     "t": "Tendo WB · budget option"
+    },
+    {
+     "s": 297,
+     "t": "Hirugami WS"
+    },
+    {
+     "s": 298,
+     "t": "Hirugami WS · Unwavering Block"
+    },
+    {
+     "s": 319,
+     "t": "Hirugami WS · Resonance 4"
+    },
+    {
+     "s": 322,
+     "t": "Hirugami WS · resonance"
+    },
+    {
+     "s": 336,
+     "t": "Hirugami WS · memory"
+    },
+    {
+     "s": 363,
+     "t": "Hirugami WS · potentials"
+    },
+    {
+     "s": 364,
+     "t": "Hirugami WS · budget option"
+    },
+    {
+     "s": 365,
+     "t": "Konoha ScF"
+    },
+    {
+     "s": 366,
+     "t": "Konoha ScF · Adaptive Spike"
+    },
+    {
+     "s": 374,
+     "t": "Konoha ScF · Time To Shine"
+    },
+    {
+     "s": 387,
+     "t": "Konoha ScF · Resonance 2"
+    },
+    {
+     "s": 400,
+     "t": "Konoha ScF · resonance"
+    },
+    {
+     "s": 415,
+     "t": "Konoha ScF · memory"
+    },
+    {
+     "s": 445,
+     "t": "Konoha ScF · potentials"
+    },
+    {
+     "s": 446,
+     "t": "Konoha ScF · budget option"
+    },
+    {
+     "s": 447,
+     "t": "Kenma TE"
+    },
+    {
+     "s": 448,
+     "t": "Kenma TE · Fill The Gaps"
+    },
+    {
+     "s": 454,
+     "t": "Kenma TE · Team Core"
+    },
+    {
+     "s": 466,
+     "t": "Kenma TE · resonance"
+    },
+    {
+     "s": 473,
+     "t": "Kenma TE · memory"
+    },
+    {
+     "s": 499,
+     "t": "Kenma TE · potentials"
+    },
+    {
+     "s": 500,
+     "t": "Kenma TE · budget option"
+    },
+    {
+     "s": 501,
+     "t": "Kuroo Flag"
+    },
+    {
+     "s": 502,
+     "t": "Kuroo Flag · Resonance 4"
+    },
+    {
+     "s": 516,
+     "t": "Kuroo Flag · resonance"
+    },
+    {
+     "s": 553,
+     "t": "Kuroo Flag · memory"
+    },
+    {
+     "s": 554,
+     "t": "Kuroo Flag · potentials"
+    },
+    {
+     "s": 555,
+     "t": "Kuroo Flag · budget option"
+    },
+    {
+     "s": 556,
+     "t": "Komi ScF"
+    },
+    {
+     "s": 557,
+     "t": "Komi ScF · Defensive Specialist"
+    },
+    {
+     "s": 568,
+     "t": "Komi ScF · Resonance 4"
+    },
+    {
+     "s": 581,
+     "t": "Komi ScF · Smooth Operator"
+    },
+    {
+     "s": 595,
+     "t": "Komi ScF · resonance"
+    },
+    {
+     "s": 611,
+     "t": "Komi ScF · memory top 3"
+    },
+    {
+     "s": 647,
+     "t": "Komi ScF · potentials"
+    },
+    {
+     "s": 668,
+     "t": "Komi ScF · budget option"
+    },
+    {
+     "s": 669,
+     "t": "Sugawara AS"
+    },
+    {
+     "s": 670,
+     "t": "Sugawara AS · from the bench"
+    },
+    {
+     "s": 700,
+     "t": "Sugawara AS · resonance"
+    },
+    {
+     "s": 701,
+     "t": "Sugawara AS · memory"
+    },
+    {
+     "s": 702,
+     "t": "Sugawara AS · potentials"
+    },
+    {
+     "s": 703,
+     "t": "Kunimi SpF"
+    },
+    {
+     "s": 704,
+     "t": "Kunimi SpF · from the bench"
+    },
+    {
+     "s": 716,
+     "t": "Kunimi SpF · Resonance 2"
+    },
+    {
+     "s": 726,
+     "t": "Kunimi SpF · resonance"
+    },
+    {
+     "s": 751,
+     "t": "Kunimi SpF · memory"
+    },
+    {
+     "s": 752,
+     "t": "Kunimi SpF · potentials"
+    },
+    {
+     "s": 753,
+     "t": "Yamaguchi Hw"
+    },
+    {
+     "s": 758,
+     "t": "Yamaguchi Hw · from the bench"
+    },
+    {
+     "s": 768,
+     "t": "Yamaguchi Hw · Resonance 2"
+    },
+    {
+     "s": 800,
+     "t": "Yamaguchi Hw · resonance"
+    },
+    {
+     "s": 801,
+     "t": "Yamaguchi Hw · memory"
+    },
+    {
+     "s": 802,
+     "t": "Yamaguchi Hw · potentials"
+    },
+    {
+     "s": 804,
+     "t": "Libero swap"
+    },
+    {
+     "s": 837,
+     "t": "Bond · School Festival"
+    },
+    {
+     "s": 852,
+     "t": "Bond stars"
+    },
+    {
+     "s": 853,
+     "t": "Upgrade order"
     }
    ]
   },

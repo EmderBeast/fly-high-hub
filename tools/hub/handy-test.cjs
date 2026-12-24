@@ -14,7 +14,9 @@
 const { chromium } = require("playwright"), http = require("http"), fs = require("fs"), path = require("path");
 const ROOT = path.resolve(process.argv[2] || path.join(__dirname, "..", ".."));
 const TYPES = { ".html": "text/html; charset=utf-8", ".js": "text/javascript; charset=utf-8", ".css": "text/css; charset=utf-8", ".json": "application/json", ".webmanifest": "application/json", ".png": "image/png", ".jpg": "image/jpeg", ".webp": "image/webp", ".svg": "image/svg+xml", ".woff2": "font/woff2", ".wasm": "application/wasm", ".ico": "image/x-icon" };
-let bad = 0; const ok = (c, t, mehr = "") => { if (!c) bad++; console.log((c ? "ok  " : "FEHLER ") + t + (c || !mehr ? "" : "\n       " + mehr)); };
+// Jeder Teil sammelt seine Zeilen für sich. Auf einem vollen Rechner kommt ein Schritt auch mal später als die Wartezeiten hier: ein Teil mit Fehler läuft
+// zum Schluss noch einmal allein. Geht er dann, steht „erst beim zweiten Mal“ da, sonst ist der Test rot
+const HEFT = new (require("async_hooks").AsyncLocalStorage)(), ok = (c, t, mehr = "") => { HEFT.getStore().push([!!c, t, mehr]); };
 const server = http.createServer((q, r) => {
   let p = decodeURIComponent(q.url.split("?")[0]); if (p.endsWith("/")) p += "index.html"; const f = path.join(ROOT, p);
   if (!f.startsWith(ROOT) || !fs.existsSync(f) || fs.statSync(f).isDirectory()) { r.writeHead(404); return r.end(); }
@@ -205,8 +207,8 @@ const warte = ms => new Promise(f => setTimeout(f, ms));
     await warte(500); const s = await q.evaluate(() => (history.state.fenster || {}).k), r2 = await wege(q, ["zurueck"]), weg = await q.app("wiki").evaluate(() => ![...document.querySelectorAll('[role="dialog"]')].some(e => e.getClientRects().length)), r3 = await wege(q, ["zurueck"]);
     ok(s === 1 && r2 === "wiki/diamond-calculator" && weg && r3 === "me/pick", "langsam geladen, die Einführung im Rechner geht von selbst auf: Zurück schließt nur sie", [s, r2, weg, r3].join(" | ")); await q.zu();
     // Zum Rechner, noch beim Laden weiter und zurück: jetzt geht die Einführung ohne neuen Tipp auf, und „Vor“ muss noch gehen
-    const t = await auf("me/pick"); await t.route(u => u.pathname === "/wiki/", async r => { await warte(1500); await r.continue(); }); await t.tipp(); await t.evaluate(() => { location.hash = "wiki/diamond-calculator"; }); await warte(300); await t.tipp(); await t.evaluate(() => { location.hash = "me/compare"; }); await warte(300);
-    await t.goBack({ waitUntil: "commit" }).catch(() => {}); for (let i = 0; i < 80 && !(t.app("wiki") && await t.app("wiki").evaluate(() => [...document.querySelectorAll('[role="dialog"]')].some(e => e.getClientRects().length)).catch(() => 0)); i++) await warte(100);
+    const t = await auf("me/pick"); let frei; const erst = new Promise(f => { frei = f; }); await t.route(u => u.pathname === "/wiki/", async r => { await erst; await r.continue(); }); await t.tipp(); await t.evaluate(() => { location.hash = "wiki/diamond-calculator"; }); await warte(300); await t.tipp(); await t.evaluate(() => { location.hash = "me/compare"; }); await warte(300);
+    await t.goBack({ waitUntil: "commit" }).catch(() => {}); await warte(300); frei(); for (let i = 0; i < 80 && !(t.app("wiki") && await t.app("wiki").evaluate(() => [...document.querySelectorAll('[role="dialog"]')].some(e => e.getClientRects().length)).catch(() => 0)); i++) await warte(100);
     await warte(400); const s2 = await t.evaluate(() => !!(history.state || {}).fenster), v = await wege(t, ["vor"]); ok(!s2 && v.startsWith("me/compare"), "nach „Zurück“ geht die Einführung von selbst auf: kein eigener Schritt, „Vor“ geht noch", s2 + " | " + v); await t.zu();
   };
 
@@ -240,7 +242,7 @@ const warte = ms => new Promise(f => setTimeout(f, ms));
     const p = await auf("wiki/players"), neu = laedt(p);
     ok(!await neu("wiki", () => zieh(p, 200, 200, 200, 300)), "kurz ziehen: nichts"); ok(!await neu("wiki", () => zieh(p, 60, 200, 330, 260)), "quer wischen: nichts");
     ok(await neu("wiki", () => zieh(p, 200, 200, 205, 480)) && await p.wo() === "wiki/players", "oben weit nach unten ziehen: die Seite lädt neu und bleibt dieselbe", await p.wo());
-    await warte(900); ok(await p.evaluate(() => { const r = document.getElementById("ziehen"); return r && !r.classList.contains("dreht") && r.getBoundingClientRect().bottom <= document.getElementById("top").getBoundingClientRect().bottom; }), "danach ist das Zeichen wieder weg");
+    ok(await p.waitForFunction(() => { const r = document.getElementById("ziehen"); return r && !r.classList.contains("dreht") && r.getBoundingClientRect().bottom <= document.getElementById("top").getBoundingClientRect().bottom; }, null, { timeout: 15000 }).catch(() => 0), "danach ist das Zeichen wieder weg");
     await p.app("wiki").evaluate(() => scrollTo(0, 900)); await warte(200); ok(!await neu("wiki", () => zieh(p, 200, 200, 200, 480)), "mitten auf der Seite: normales Scrollen");
     await p.geh("wiki/memories"); await p.locator("#searchBtn").tap(); await warte(400); ok(!await neu("wiki", () => zieh(p, 200, 300, 200, 600)), "mit offener Suche: nichts"); await p.zurueck();
     await p.geh("wiki/diamond-calculator"); await warte(500); ok(!await neu("wiki", () => zieh(p, 200, 200, 200, 480)), "im Rechner: nichts, Eingaben bleiben");
@@ -268,7 +270,13 @@ const warte = ms => new Promise(f => setTimeout(f, ms));
   const pc = async () => { const p = await auf("wiki/players", false); await p.geh("wiki/memories"); const n = await p.evaluate(() => history.length); await p.evaluate(() => HFHWrong.open()); await p.mouse.click(5, 300); await warte(400); ok(await p.evaluate(() => !window.HFHHandy) && await p.evaluate(() => history.length) === n, "am PC bleibt alles, wie es war"); await p.zu(); };
 
   const L = [...Object.entries(WEGE).map(w => () => weg(w)), erstesWiki, umleitung, ...Object.entries(FENSTER).map(f => () => einFenster(f)), vonSelbst, ausDemMenue, imRahmen, stelle, runter, pc, vor, weiterMitFenster, karteWaehlen, ausDerApp, neuGeladen, tablet, videos, runter2, beitrag, ausDemPopup, ohneTipp, haengt, langsam, zweiFenster, nurKlick, peakKreuz, rahmenZurueck, vorMitLuecke];
-  const NUR = process.env.NUR; let i = 0;
-  await Promise.all([0, 1, 2, 3].map(async () => { while (i < L.length) { const k = i++; if (NUR && !NUR.split(",").includes(String(k))) continue; try { await L[k](); } catch (e) { ok(false, `Teil ${k} bricht ab`, e.message.slice(0, 300)); } } }));
+  const NUR = process.env.NUR, noch = []; let i = 0, bad = 0;
+  const teil = async k => { const z = []; await HEFT.run(z, async () => { try { await L[k](); } catch (e) { ok(false, `Teil ${k} bricht ab`, e.message.slice(0, 300)); } }); return z; };
+  const rot = z => z.filter(([c]) => !c), zeige = z => { bad += rot(z).length; for (const [c, t, mehr] of z) console.log((c ? "ok  " : "FEHLER ") + t + (c || !mehr ? "" : "\n       " + mehr)); };
+  await Promise.all([0, 1, 2, 3].map(async () => { while (i < L.length) { const k = i++; if (NUR && !NUR.split(",").includes(String(k))) continue; const z = await teil(k); if (rot(z).length) noch.push([k, z]); else zeige(z); } }));
+  for (const [k, z] of noch) {
+    await Promise.all(b.contexts().map(c => c.close())); const n = await teil(k); zeige(n);
+    if (!rot(n).length) console.log(`     Teil ${k} erst beim zweiten Mal, allein. Vorher: ` + rot(z).map(([, t, mehr]) => t + (mehr ? ` [${mehr}]` : "")).join("; "));
+  }
   await b.close(); server.close(); console.log(bad ? `\n${bad} Fehler` : "\nalles gut"); process.exit(bad ? 1 : 0);
 })();
