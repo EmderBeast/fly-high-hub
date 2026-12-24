@@ -294,22 +294,23 @@ assert.equal(accounts.list.length,3,"no duplicate profile after login");
   assert.deepEqual([posts.length, count()], [sent, 1]);
 
   // the Hub did not answer when the page started (no internet for a moment)
-  hub.reset(); user = null; hub = await page(); count(); later(60); win.HFHAccount = {on:false};
+  hub.reset(); user = null; win.HFHAccount = {on:false}; hub = await page(); count(); later(60);
   assert.equal(await login(hub), 0, "a guest cannot sign in now: no window");
   user = {id:"d"}; delete win.HFHAccount; hub = await page(); hub.action("android-on"); await tick(); count();
-  user = null; hub = await page(); win.HFHAccount = {on:false};
-  assert.equal(await login(hub), 1, "saving was on: said that it does not work now");
-  assert.match(hub.html(), /or the Hub does not answer/);
-  later();
-  for (let i = 0; i < 3; i++) {   // the network comes and goes: once a week, not after every short failure
+  user = null; win.HFHAccount = {on:false}; hub = await page();
+  assert.equal(await login(hub), 0, "saving was on: no window either, there is nothing to do about it now");
+  assert.match(hub.html(), /or the Hub does not answer/, "... the account window says it");
+  for (let i = 0; i < 3; i++) {   // the network comes and goes
     sent = posts.length;
     user = {id:"d"}; delete win.HFHAccount; hub = await page();
     assert.deepEqual([posts.length, count()], [sent, 1], "the Hub is back: asked for what was loaded meanwhile");
     assert.match(hub.html(), /loaded while you were not signed in/); later();
-    user = null; hub = await page(); win.HFHAccount = {on:false}; later(1);
+    user = null; win.HFHAccount = {on:false}; hub = await page(); later(1);
     assert.equal(await login(hub), 0);
   }
-  delete win.HFHAccount;
+  user = {id:"d"}; delete win.HFHAccount; hub = await page(); hub.action("android-skip"); count();
+  user = null; hub = await page();
+  assert.equal(await login(hub), 1, "then the session has really run out: said at once");
   // loaded while signed in, the upload failed and then the session ran out: sent when the same account is back
   user = {id:"d"}; hub = await page(); fail = true; await login(hub); fail = false;
   user = null; hub = await page(); later(); count(); sent = posts.length;
@@ -318,13 +319,12 @@ assert.equal(accounts.list.length,3,"no duplicate profile after login");
   // whoever has closed the question is not asked again after every failure
   user = {id:"x"}; hub = await page(); count(); assert.equal(await login(hub), 1); later();
   for (let i = 0; i < 3; i++) {
-    user = null; hub = await page(); win.HFHAccount = {on:false}; await login(hub); later(1); count();
+    user = null; win.HFHAccount = {on:false}; hub = await page(); await login(hub); later(1); count();
     user = {id:"x"}; delete win.HFHAccount; hub = await page();
     assert.equal(count(), 0);
   }
-  user = {id:"d"}; hub = await page(); user = null; hub = await page(); win.HFHAccount = {on:false}; count();
-  later(4); assert.equal(await login(hub), 1);
-  delete win.HFHAccount;
+  user = {id:"d"}; hub = await page(); user = null; hub = await page(); count();
+  later(8); assert.equal(await login(hub), 1);
   // nobody wants to be reminded of an account they no longer use: it can be turned off without signing in
   assert.match(hub.html(), /data-a="android-off">Turn off/);
   hub.action("android-off");
