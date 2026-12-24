@@ -10,6 +10,7 @@ Ohne Login ändert sich nichts: alles bleibt wie bisher nur im Browser.
 | `functions/api/acct/[[path]].js` | Cloudflare Pages Function unter `/api/acct/…`: Login, Sitzung, Speichern, Export, Sicherungen, Löschen. Legt die Tabellen in D1 selbst an. |
 | `hub/account.js` | Browser: Konto-Knopf oben, Konto-Fenster (`#account`), Abgleich des localStorage. |
 | `tools/acct/abgleich-…-test`, `erst-test.mjs` | Tests des Abgleichs: `dienst` nur der Dienst, `vereinigen` was beim Zusammenführen herauskommt, `geraete` mehrere Geräte mit Zufallsläufen, `fenster` zwei echte Browserfenster, `erst-test.mjs` der erste Login. |
+| `tools/acct/konto-fenster-test.cjs`, `anmeldung-test.mjs` | Tests des Konto-Fensters (die Frage beim ersten Login, Dienst nicht erreichbar, offline) und des Anmeldens (Rücksprung, was jemand sieht, wenn es nicht klappt). `server.cjs` ist der Hub dafür. |
 | `hub/account.css` | Aussehen (wie das Fenster „Anpassen“). |
 | `hub/shell.js` | wartet beim Start kurz auf den ersten Abgleich (nur wenn das Gerät angemeldet war) und lädt die Apps neu, wenn Daten von einem anderen Gerät kommen. |
 | `tools/acct/e2e.cjs`, `mock-discord.cjs` | Test mit zwei „Geräten“ und einem Test-Discord. |
@@ -17,6 +18,8 @@ Ohne Login ändert sich nichts: alles bleibt wie bisher nur im Browser.
 **Was mitläuft:** alle localStorage-Schlüssel, die mit `hfh`, `peak.` oder `pk-pts-` anfangen (Meine Karten, CC-Simulator mit Teams/Profilen/Konten/Inventar, Peak, Team Builder, Rechner, Pull-Planer, Codes, Anpassen, Sprache, Profi-Ansicht). Nicht: `hfh:acct…` (Abgleich-Zustand des Geräts), `hfh:scan:handoff` (Übergabe Scanner→CC), `hfh3in1:*` (zuletzt offener Tab), `hfhchat:*`. Neue Daten einer App laufen automatisch mit, wenn ihr Schlüssel so anfängt.
 
 **Erster Login auf einem Gerät:** Nur auf einer Seite vorhanden → wird übernommen. Gleich → nichts. Unterschiedlich: Karten, Teams, Häkchen und Listen werden vereinigt. Einstellungen (Sprache, Anpassen, Profi-Ansicht …) nimmt das Konto. Nur bei einem Widerspruch (z. B. dasselbe CC-Team mit anderer Aufstellung) fragt ein Fenster: Konto-Stand oder Stand dieses Geräts. Vorher legt der Hub immer eine Sicherung des Geräte-Stands im Konto an (bei Wahl „Gerät“ zusätzlich eine des Konto-Stands). Sicherungen lassen sich im Konto-Fenster zurückholen (höchstens 10, die älteste fällt weg). Klappt dabei etwas nicht (Netz weg, Dienst gestört), lädt das Gerät nichts hoch und holt die erste Anmeldung später nach. War vorher ein anderes Konto angemeldet, fragt der Hub, mit welchen Daten es weitergeht. Noch nicht hochgeladene Änderungen des anderen Kontos warten im Browser auf dessen nächste Anmeldung.
+
+**Wenn etwas nicht geht:** Antwortet der Dienst beim Öffnen nicht, bleibt der Konto-Knopf da, und das Fenster sagt es (mit Verweis auf `/status/`). Der Hub versucht es von selbst wieder: alle 90 Sekunden, beim Zurückkehren in den Tab und sobald das Netz wieder da ist. Klappt das Anmelden nicht, kommt man zurück in den Hub, `#account?login=…` nennt den Grund (Texte unter `err` in `hub/account.js`).
 
 **Danach:** Änderungen gehen nach wenigen Sekunden hoch, beim Weglegen und Schließen sofort. Andere Geräte holen sie beim Öffnen, beim Zurückkehren in den Tab und alle 90 s. Keine Änderung verschwindet still:
 

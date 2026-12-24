@@ -1,34 +1,13 @@
 // Der Abgleich im echten Browser: PC und Handy mit demselben Konto, dazu ein zweiter Tab am PC. Echte Seite, echte Apps (Team Builder, CC-Simulator),
 // echter Konto-Dienst; nur die Datenbank ist nachgebaut. Viele Abläufe mit nachgebauter Uhr stehen in abgleich-geraete-test.mjs.
 // Aufruf: flock /tmp/browser.lock node tools/acct/abgleich-fenster-test.cjs [Hub-Ordner] [Ordner für Screenshots]
-const http = require("http"), fs = require("fs"), path = require("path"), { pathToFileURL } = require("url"), { chromium } = require("playwright");
-const HUB = path.resolve(process.argv[2] || path.join(__dirname, "../..")), SHOTS = process.argv[3] || "", UID = "d123456789012345678", TEAMS = "hfhtools:teams";
-const TYPES = { ".html": "text/html; charset=utf-8", ".js": "text/javascript; charset=utf-8", ".css": "text/css", ".json": "application/json", ".webp": "image/webp", ".png": "image/png", ".jpg": "image/jpeg", ".svg": "image/svg+xml", ".woff2": "font/woff2" };
-const sleep = ms => new Promise(r => setTimeout(r, ms)), load = p => import(pathToFileURL(path.join(HUB, p)).href);
+const fs = require("fs"), path = require("path"), { chromium } = require("playwright"), { serve, UID } = require("./server.cjs");
+const HUB = path.resolve(process.argv[2] || path.join(__dirname, "../..")), SHOTS = process.argv[3] || "", TEAMS = "hfhtools:teams";
+const sleep = ms => new Promise(r => setTimeout(r, ms));
 let bad = 0; const ok = (c, msg, more) => { console.log((c ? "ok   " : "FAIL ") + msg + (c || more === undefined ? "" : "\n       " + JSON.stringify(more))); if (!c) bad++; };
 
-async function serve() {
-  const { fakeD1, sha256 } = await import(pathToFileURL(path.join(__dirname, "../client/d1.mjs")).href), { onRequest } = await load("functions/api/acct/[[path]].js");
-  const { db, raw } = fakeD1({ slow: true }), env = { ACCOUNTS_DB: db, DISCORD_CLIENT_ID: "42", DISCORD_CLIENT_SECRET: "x" };
-  const srv = http.createServer(async (q, s) => {
-    const u = new URL(q.url, origin);
-    if (u.pathname.startsWith("/api/acct/")) {
-      const L = []; for await (const c of q) L.push(c);
-      const h = { ...q.headers }; for (const k of ["connection", "host", "content-length"]) delete h[k];
-      const r = await onRequest({ env, params: {}, request: new Request(u, { method: q.method, headers: h, body: L.length ? Buffer.concat(L) : undefined }) });
-      return s.writeHead(r.status, Object.fromEntries(r.headers)).end(Buffer.from(await r.arrayBuffer()));
-    }
-    let f = path.join(HUB, decodeURIComponent(u.pathname)); if (f.endsWith("/")) f += "index.html";
-    if (u.pathname.startsWith("/api/") || !f.startsWith(HUB) || !fs.existsSync(f) || fs.statSync(f).isDirectory()) return s.writeHead(404).end();
-    s.writeHead(200, { "content-type": TYPES[path.extname(f)] || "application/octet-stream" }).end(fs.readFileSync(f));
-  });
-  await new Promise(r => srv.listen(0, r)); const origin = "http://localhost:" + srv.address().port; await fetch(origin + "/api/acct/me");
-  raw.prepare(`INSERT INTO users (id, name, avatar, created, seen) VALUES (?, 'Test', '', 1, 1)`).run(UID);
-  return { origin, raw, close: () => srv.close(), session: async tok => raw.prepare(`INSERT INTO sessions (th, uid, created, expires) VALUES (?, ?, 1, ?)`).run(await sha256(tok), UID, Date.now() + 1e9) };
-}
-
 (async () => {
-  const S = await serve(), browser = await chromium.launch(), errors = [], t0 = Date.now();
+  const S = await serve(HUB), browser = await chromium.launch(), errors = [], t0 = Date.now();
   const konto = () => { const r = S.raw.prepare(`SELECT v FROM items WHERE uid = ? AND k = ?`).get(UID, TEAMS); return r && r.v ? JSON.parse(r.v).list : []; };
   const inAccount = async (...names) => { for (let i = 0; i < 80; i++) { const n = konto().map(t => t.name); if (names.every(x => n.includes(x))) return true; await sleep(100); } return false; };
   const backups = () => S.raw.prepare(`SELECT label FROM backups WHERE uid = ? ORDER BY id`).all(UID).map(b => b.label);

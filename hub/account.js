@@ -286,6 +286,8 @@
       privacy: "Gespeichert werden nur deine Discord-ID, dein Anzeigename, dein Avatar und deine Hub-Daten. Kein Passwort, keine E-Mail. Du kannst alles jederzeit exportieren oder löschen. <a href=\"/legal/#privacy\" target=\"_blank\" rel=\"noopener\">Datenschutz</a>",
       without: "Ohne Login bleibt alles wie bisher nur in diesem Browser.",
       off: "Konten sind auf dieser Seite noch nicht eingeschaltet.", other: "Login gibt es auf der Hauptadresse:",
+      cut: "Dein Konto ist gerade nicht erreichbar.", cutOffline: "Du bist gerade offline.", cutKeep: "Was du hier änderst, bleibt in diesem Browser und wird abgeglichen, sobald es wieder geht.",
+      cutLogin: "Zum Anmelden brauchst du eine Verbindung.", retry: "Noch einmal versuchen", state: "Status der Dienste",
       hi: n => `Angemeldet als <b>${n}</b>`, synced: t => `Zuletzt abgeglichen: ${t}`, never: "Noch nicht abgeglichen", items: (n, kb) => `${n} gespeicherte Einträge (${kb} KB)`,
       syncNow: "Jetzt abgleichen", syncing: "Gleiche ab …", ok: "Alles abgeglichen.", fail: "Abgleich fehlgeschlagen. Versuche es später noch einmal.",
       export: "Daten exportieren (JSON)", import: "Aus Datei laden", importOk: n => `${n} Einträge aus der Datei übernommen.`, importBad: "Diese Datei ist kein Fly-High-Hub-Export.",
@@ -301,7 +303,7 @@
       otherAcc: "Mit den Daten meines Kontos", otherDev: "Daten aus diesem Browser übernehmen",
       otherNote: "Die Daten des anderen Kontos bleiben dort gespeichert. Was davon noch nicht hochgeladen war, wartet hier auf die nächste Anmeldung mit diesem Konto.",
       bkDev: "Dieses Gerät vor dem ersten Login", bkAcc: "Konto-Stand vor dem Zusammenführen", bkRestore: "Vor dem Zurückholen", bkImport: "Vor dem Laden aus Datei",
-      err: { cancel: "Login abgebrochen.", state: "Login abgelaufen, bitte noch einmal versuchen.", token: "Discord hat den Login nicht bestätigt. Bitte noch einmal versuchen.", busy: "Zu viele Anmeldungen hintereinander. Bitte in 10 Minuten noch einmal versuchen.", user: "Discord-Profil konnte nicht gelesen werden.", off: "Konten sind auf dieser Seite noch nicht eingeschaltet." },
+      err: { cancel: "Login abgebrochen.", state: "Login abgelaufen, bitte noch einmal versuchen.", token: "Discord hat den Login nicht bestätigt. Bitte noch einmal versuchen.", busy: "Zu viele Anmeldungen hintereinander. Bitte in 10 Minuten noch einmal versuchen.", user: "Discord-Profil konnte nicht gelesen werden.", off: "Konten sind auf dieser Seite noch nicht eingeschaltet.", db: "Die Anmeldung geht gerade nicht. Bitte versuche es in ein paar Minuten noch einmal." },
       full: "Dein Konto ist voll (10 MB). Einige Daten bleiben nur in diesem Browser.",
       nextH: "Nächster Schritt: dein Spielkonto in den Hub holen", nextD: "Nutze am PC den HFH Client oder auf Android „Konto lesen“ und aktiviere die automatische Sicherung. Danach rechnen Simulator und Team Coach mit deinem echten Konto. Sichern oder Laden aus Datei brauchst du dafür nicht.",
       nextB: "HFH Client herunterladen", nextApp: "Android-App", gameH: n => n === 1 ? "1 Spielkonto im Hub" : `${n} Spielkonten im Hub`, gameB: "Im Simulator öffnen", gameAll: "Alle Mitschnitte"
@@ -312,6 +314,8 @@
       privacy: "We only store your Discord ID, display name, avatar and your Hub data. No password, no email. You can export or delete everything at any time. <a href=\"/legal/#privacy\" target=\"_blank\" rel=\"noopener\">Privacy</a>",
       without: "Without logging in everything stays in this browser only, like before.",
       off: "Accounts are not switched on for this site yet.", other: "Login is available on the main address:",
+      cut: "Your account can't be reached right now.", cutOffline: "You are offline right now.", cutKeep: "What you change here stays in this browser and syncs as soon as it works again.",
+      cutLogin: "You need a connection to log in.", retry: "Try again", state: "Service status",
       hi: n => `Logged in as <b>${n}</b>`, synced: t => `Last synced: ${t}`, never: "Not synced yet", items: (n, kb) => `${n} saved entries (${kb} KB)`,
       syncNow: "Sync now", syncing: "Syncing …", ok: "Everything is synced.", fail: "Sync failed. Please try again later.",
       export: "Export data (JSON)", import: "Load from file", importOk: n => `${n} entries loaded from the file.`, importBad: "This file is not a Fly High Hub export.",
@@ -327,7 +331,7 @@
       otherAcc: "My account's data", otherDev: "Use the data from this browser",
       otherNote: "The other account's data stays saved there. Anything that was not uploaded yet waits here for the next login with that account.",
       bkDev: "This device before first login", bkAcc: "Account before merging", bkRestore: "Before restoring", bkImport: "Before loading from file",
-      err: { cancel: "Login cancelled.", state: "Login expired, please try again.", token: "Discord did not confirm the login. Please try again.", busy: "Too many logins in a row. Please try again in 10 minutes.", user: "Could not read your Discord profile.", off: "Accounts are not switched on for this site yet." },
+      err: { cancel: "Login cancelled.", state: "Login expired, please try again.", token: "Discord did not confirm the login. Please try again.", busy: "Too many logins in a row. Please try again in 10 minutes.", user: "Could not read your Discord profile.", off: "Accounts are not switched on for this site yet.", db: "Logging in is not possible right now. Please try again in a few minutes." },
       full: "Your account is full (10 MB). Some data stays in this browser only.",
       nextH: "Next step: bring your game account into the Hub", nextD: "Use the HFH Client on PC or Read account on Android and enable automatic saving. After that the simulator and the Team Coach work with your real account. You do not need Export or Load from file for this.",
       nextB: "Download the HFH Client", nextApp: "Android app", gameH: n => n === 1 ? "1 game account in the Hub" : `${n} game accounts in the Hub`, gameB: "Open in the simulator", gameAll: "All captures"
@@ -562,7 +566,7 @@
     else if (told.room === 1) { told.room = 2; toast(t.room); } else if (told.full === 1) { told.full = 2; toast(t.full); }
     else if (big.length) { big.forEach(k => { told[k] = 1; }); toast(t.big([...new Set(big.map(keyName))].join(", "))); }
     else if (!auto && keys.some(k => !still(k))) toast(t.newData, t.reload, () => window.HFHShell && window.HFHShell.reloadFrames());
-    if (panel.classList.contains("on") && !panel.querySelector("[data-c]")) renderPanel();
+    if (panel.classList.contains("on")) renderPanel();
   }
   function sync(auto) {
     if (user && !joined()) return firstSync();
@@ -588,14 +592,16 @@
     if (saved[label] !== h) await api("backups", { label: label + " · " + new Date().toLocaleString(lang()), data });
     saved[label] = h;
   }
+  // Was cc/kontotake.js aus dem Spielkonto liest, gehört zusammen und ist mehr als eine Einstellung: Es gilt, was zuletzt eingelesen wurde
+  const GAME = /^hfh:konto:(last|active|res|pots)$/, gameRead = o => { const v = P(o["hfh:konto:last"] || "null"); return isObj(v) && +v.t || 0; };
   // Was ändert sich hier (set), worüber entscheidet der Nutzer (open)? other: Die Daten hier gehören noch einem anderen Konto
   function compare(local, remote, other) {
-    const set = {}, open = []; let differs = false;
+    const set = {}, open = [], fresh = !other && gameRead(local) > gameRead(remote); let differs = false;
     for (const u of new Set(Object.keys(remote).concat(Object.keys(local)).map(unitOf))) {
       const keys = keysOf(u).filter(k => has(remote, k) || has(local, k)), main = keys[0], pick = o => { const v = {}; for (const k of keys) v[k] = has(o, k) ? o[k] : null; return v; }, here = keys.some(k => has(local, k));
       if (keys.every(k => remote[k] === local[k])) continue;
       if (here && keys.some(k => has(remote, k))) differs = true;
-      if (still(main)) { if (has(remote, main)) set[main] = remote[main]; continue; }
+      if (still(main)) { if (has(remote, main) && !(here && fresh && GAME.test(main))) set[main] = remote[main]; continue; }
       if (!here) { Object.assign(set, pick(remote)); continue; }
       if (other) { open.push(...keys); continue; }
       if (!has(remote, main) || keys.some(k => tooBig(local[k]))) continue;   // nur hier: geht danach hoch (über 1 MB bleibt es hier)
@@ -671,16 +677,16 @@
   function paintBtn() {
     mount();
     const t = T();
-    if (on === null) { btn.hidden = true; return; }
-    if (on === false && isMain()) { btn.hidden = true; return; }
+    if (on === null || on === false && isMain() && !cut) { btn.hidden = true; return; }
     btn.hidden = false; btn.classList.toggle("login", !user);
     if (user) {
       const a = avatarUrl(user);
       btn.innerHTML = (a ? `<img src="${a}" alt="" referrerpolicy="no-referrer">` : `<span class="ini">${esc((user.name || "?")[0].toUpperCase())}</span>`) + `<span class="lg">${esc(user.name)}</span>`;
       btn.title = t.title; btn.setAttribute("aria-label", t.title + ": " + user.name);
     } else {
-      btn.innerHTML = `<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8.5" r="3.8"/><path d="M4.5 20c1.2-3.6 4-5.4 7.5-5.4s6.3 1.8 7.5 5.4"/></svg><span class="lg">${t.login}</span>`;
-      btn.title = t.login; btn.setAttribute("aria-label", t.login);
+      const name = cut && meta.uid ? t.title : t.login;
+      btn.innerHTML = `<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8.5" r="3.8"/><path d="M4.5 20c1.2-3.6 4-5.4 7.5-5.4s6.3 1.8 7.5 5.4"/></svg><span class="lg">${name}</span>`;
+      btn.title = name; btn.setAttribute("aria-label", name);
     }
   }
   btn.addEventListener("click", () => open());
@@ -705,16 +711,20 @@
   function close() { if (panel.querySelector("[data-c]")) return; panel.classList.remove("on"); }   // Konfliktfrage nur per Knopf beantworten
   async function loadBackups() { try { backups = (await api("backups")).backups; } catch (e) { backups = []; } if (panel.classList.contains("on")) renderPanel(); }
   function renderPanel() {
+    if (panel.querySelector("[data-c]")) return;   // die Frage (askConflict) bleibt, bis sie beantwortet ist: Auf die Antwort wartet der Abgleich
     const t = T(), loc = lang();
     let h = `<div class="pbox" role="dialog" aria-modal="true" aria-labelledby="acctT"><div class="phead"><h2 id="acctT">👤 ${t.title}</h2><button type="button" class="ibtn pclose" aria-label="${t.close}">✕</button></div>`;
     if (info) h += `<p class="pwarn">${esc(info)}</p>`;
     if (!user) {
+      const mine = cut && !!meta.uid, off = navigator.onLine === false;
       h += android?.html() || "";
-      h += `<p class="lead">${t.why}</p>`;
-      if (on) h += `<p><a class="dbtn" href="${API}login?back=${encodeURIComponent(backHash())}"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M19.3 5.3A16.6 16.6 0 0 0 15.2 4l-.5 1a15.4 15.4 0 0 0-5.4 0l-.5-1a16.6 16.6 0 0 0-4.1 1.3C2.1 9.2 1.4 13 1.7 16.7a16.7 16.7 0 0 0 5 2.5l1.1-1.7a10.8 10.8 0 0 1-1.7-.8l.4-.3a11.9 11.9 0 0 0 11 0l.4.3c-.5.3-1.1.6-1.7.8l1.1 1.7a16.6 16.6 0 0 0 5-2.5c.4-4.3-.7-8-3-11.4zM8.7 14.5c-1 0-1.8-.9-1.8-2s.8-2 1.8-2 1.8.9 1.8 2-.8 2-1.8 2zm6.6 0c-1 0-1.8-.9-1.8-2s.8-2 1.8-2 1.8.9 1.8 2-.8 2-1.8 2z"/></svg>${t.login}</a></p>`;
+      if (!mine) h += `<p class="lead">${t.why}</p>`;
+      if (cut) h += `<p class="pwarn" role="status">${off ? t.cutOffline + " " + (mine ? t.cutKeep : t.cutLogin) : mine ? t.cut + " " + t.cutKeep : t.err.db}</p><div class="pbtns"><button type="button" class="ibtn" data-a="retry">⟳ ${t.retry}</button>${off ? "" : `<a class="ibtn" href="/status/">${t.state}</a>`}</div>`;
+      else if (on === null) h += `<p class="pnote">…</p>`;
+      else if (on) h += `<p><a class="dbtn" href="${API}login?back=${encodeURIComponent(backHash())}"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M19.3 5.3A16.6 16.6 0 0 0 15.2 4l-.5 1a15.4 15.4 0 0 0-5.4 0l-.5-1a16.6 16.6 0 0 0-4.1 1.3C2.1 9.2 1.4 13 1.7 16.7a16.7 16.7 0 0 0 5 2.5l1.1-1.7a10.8 10.8 0 0 1-1.7-.8l.4-.3a11.9 11.9 0 0 0 11 0l.4.3c-.5.3-1.1.6-1.7.8l1.1 1.7a16.6 16.6 0 0 0 5-2.5c.4-4.3-.7-8-3-11.4zM8.7 14.5c-1 0-1.8-.9-1.8-2s.8-2 1.8-2 1.8.9 1.8 2-.8 2-1.8 2zm6.6 0c-1 0-1.8-.9-1.8-2s.8-2 1.8-2 1.8.9 1.8 2-.8 2-1.8 2z"/></svg>${t.login}</a></p>`;
       else if (!isMain()) h += `<p class="pwarn">${t.other} <a href="${MAIN_SITE}#account">fly-high-hub.pages.dev</a></p>`;
       else h += `<p class="pwarn">${t.off}</p>`;
-      h += `<p class="pnote">${t.what}</p><p class="pnote">${t.privacy}</p><p class="pnote">${t.without}</p>`;
+      h += `<p class="pnote">${t.what}</p><p class="pnote">${t.privacy}</p>${mine ? "" : `<p class="pnote">${t.without}</p>`}`;
     } else {
       const a = avatarUrl(user), snap = snapshot(), n = Object.keys(snap).length, kb = Math.round(Object.values(snap).reduce((s, v) => s + v.length, 0) / 1024);
       h += `<div class="who">${a ? `<img src="${a}" alt="" referrerpolicy="no-referrer">` : `<span class="ini">${esc((user.name || "?")[0].toUpperCase())}</span>`}<div><div>${t.hi(esc(user.name))}</div><small>${meta.t ? t.synced(new Date(meta.t).toLocaleString(loc)) : t.never} · ${t.items(n, kb)}</small></div></div>`;
@@ -747,7 +757,8 @@
     const t = T();
     if (a.startsWith("android-")) return android?.action(a);
     if (a === "go") { close(); return; }   // Link im Fenster (Simulator, App-Seite): Fenster zu, die Hülle wechselt die Seite
-    if (a === "sync") { status = t.syncing; renderPanel(); again(); await sync(false); status = lastErr ? t.fail : t.ok; renderPanel(); loadBackups(); }
+    if (a === "retry") { el.disabled = true; await restart(); renderPanel(); }
+    else if (a === "sync") { status = t.syncing; renderPanel(); again(); await sync(false); status = lastErr ? t.fail : t.ok; renderPanel(); loadBackups(); }
     else if (a === "logout") {
       if (joined()) await Promise.race([queue(() => run(false, true)), new Promise(r => setTimeout(r, 4000))]);   // was noch fehlt, geht vorher hoch
       try { await api("logout", {}); } catch (e) {}
@@ -797,7 +808,7 @@
         <p>${other ? t.otherD : t.confD(keys.length)}</p><ul class="cf">${names.map(n => `<li>${esc(n)}</li>`).join("")}</ul><p class="pnote">${other ? t.otherNote : t.confNote}</p>
         <div class="pbtns"><button type="button" class="ibtn pdone" data-c="acc">${other ? t.otherAcc : t.keepAcc}</button><button type="button" class="ibtn" data-c="dev">${other ? t.otherDev : t.keepDev}</button></div></div>`;
       panel.classList.add("on");
-      panel.querySelectorAll("[data-c]").forEach(b => b.addEventListener("click", () => { panel.classList.remove("on"); res(b.dataset.c); }));
+      panel.querySelectorAll("[data-c]").forEach(b => b.addEventListener("click", () => { panel.classList.remove("on"); panel.innerHTML = ""; res(b.dataset.c); }));
     });
   }
 
@@ -807,15 +818,18 @@
       const r = await api("me", undefined, { method: "GET" });
       on = !!r.on; user = r.user || null; cut = false;
     } catch (e) { on = false; user = null; cut = !e.status || e.status >= 500; }
-    seen = undefined; paintBtn();
+    seen = undefined; paintBtn(); if (panel.classList.contains("on")) renderPanel();
     if (!user) return;
     await sync(true);
   }
+  // Kam beim Start keine Antwort (cut), wird er wiederholt. Klappt es dann, erfährt es auch die Android-App: Vielleicht wartet dort etwas aufs Konto.
+  let starting = null;
+  const restart = () => starting || (starting = boot().then(() => { if (!cut) android?.again?.(); }).finally(() => { starting = null; }));
   const startedLoggedIn = !!meta.uid;
   const booted = boot();
   const android = window.createAndroidSync?.({
     user: () => user, ready: booted, open, de: () => lang() === "de",
-    render: () => { if (panel.classList.contains("on") && !panel.querySelector("[data-c]")) renderPanel(); },
+    render: () => { if (panel.classList.contains("on")) renderPanel(); },
     saved: (active, sourceTime) => {
       try { localStorage.setItem("hfh:konto:active", JSON.stringify({...active, sourceTime})); } catch {}
       toast(lang() === "de" ? "Android-Mitschnitt im Hub gespeichert" : "Android capture saved to the Hub");
@@ -850,16 +864,16 @@
     try { f.contentWindow.addEventListener("storage", x => foreign(app[1], x)); } catch (x) {}
   }, true);
   setInterval(() => { if (may() && (waiting().length || changes().length)) queue(() => run(false, false)); }, 5000);
-  setInterval(() => { if (!visible()) return; if (!user) return void (cut && boot()); if (!joined() || Date.now() >= pause) sync(false); }, 90000);
+  setInterval(() => { if (!visible()) return; if (!user) return void (cut && restart()); if (!joined() || Date.now() >= pause) sync(false); }, 90000);
   document.addEventListener("visibilitychange", () => {
     if (!visible()) return leave();
     again(); if (known()) { settle(); emit(stale(), true); }   // die Apps zeigen noch einen früheren Stand
-    if (user) sync(true); else if (cut) boot();
+    if (user) sync(true); else if (cut) restart();
   });
   addEventListener("pagehide", leave);
-  addEventListener("online", () => { again(); if (user) sync(false); else if (cut) boot(); });
+  addEventListener("online", () => { again(); if (user) sync(false); else if (cut) restart(); });
   let lastLang = null;
-  setInterval(() => { const l = lang(); if (l !== lastLang) { lastLang = l; if (on !== null) paintBtn(); if (panel.classList.contains("on") && !panel.querySelector("[data-c]")) renderPanel(); } }, 1000);
+  setInterval(() => { const l = lang(); if (l !== lastLang) { lastLang = l; if (on !== null) paintBtn(); if (panel.classList.contains("on")) renderPanel(); } }, 1000);
 
   window.HFHAccount = { android, ready, open, close, checkHash, sync: () => { again(); return sync(false); }, get user() { return user; }, get on() { return on; }, _tracked: tracked, _hash: hash, _still: still,
     _fuse: (was, here, acct, newer) => fuse(Object.fromEntries(Object.keys(here).map(k => [k, was ? was[k] ? mark(k, was[k])[2] : null : undefined])), here, acct, newer) };

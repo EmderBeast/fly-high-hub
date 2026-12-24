@@ -73,9 +73,10 @@ async function sha256(s) {
   const d = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(s));
   return [...new Uint8Array(d)].map(x => x.toString(16).padStart(2, "0")).join("");
 }
-// Rücksprung nach dem Login: nur eine Adresse auf dieser Seite (#… oder /…), nie fremde Seiten
-// Ausnahmen: Seiten des HFH Client (/client/link/?code=XXXX-XXXX, /client/accounts/) und die Besucher-Übersicht /stats/
-const safeBack = b => (typeof b === "string" && (/^#[\w\/\-.]{0,120}$/.test(b) || /^\/client\/link\/\?code=[A-Z0-9]{4}-[A-Z0-9]{4}$/.test(b) || b === "/client/accounts/" || b === "/client/mod/" || b === "/stats/")) ? b : "";   // /stats/: Besucher-Übersicht (nur Emder)
+// Rücksprung nach dem Login: nur eine Adresse auf dieser Seite, nie eine fremde. Das sind die Ansichten des Hubs (#…), die Seiten unter /client/
+// (/client/link/ mit seinem Code XXXX-XXXX), /stats/ und /status/. tools/acct/anmeldung-test.mjs prüft jeden Verweis, den es im Hub gibt.
+const BACK = /^(#[\w\/\-.]{0,120}|\/client\/link\/\?code=[A-Z0-9]{4}-[A-Z0-9]{4}|\/client\/[a-z]{1,20}\/|\/(stats|status)\/)$/;
+const safeBack = b => typeof b === "string" && BACK.test(b) ? b : "";
 
 async function currentUser(req, env) {
   const tok = cookies(req)[COOKIE]; if (!tok || tok.length > 100) return null;
@@ -110,6 +111,8 @@ async function readJson(req, max) {
 }
 
 // ---------- Login mit Discord ----------
+// Hat es nicht geklappt, geht es zurück in den Hub. Dort nennt das Konto-Fenster den Grund (err in hub/account.js).
+const toHub = (url, why) => new Response(null, { status: 302, headers: { location: url.origin + "/#account?login=" + why, "set-cookie": setCookie(STATE_COOKIE, "", 0, isSecure(url)), "cache-control": "no-store" } });
 async function login(req, env, url) {
   const state = randomToken(18), back = safeBack(url.searchParams.get("back"));
   const redirect = url.origin + "/api/acct/callback";
@@ -123,7 +126,7 @@ async function login(req, env, url) {
 async function callback(req, env, url) {
   const c = cookies(req)[STATE_COOKIE] || "", [state, back = ""] = c.split("|");
   const sb = safeBack(back), home = sb.startsWith("/") ? url.origin + sb : url.origin + "/" + (sb || "#account");
-  const fail = why => new Response(null, { status: 302, headers: { location: url.origin + "/#account?login=" + why, "set-cookie": setCookie(STATE_COOKIE, "", 0, isSecure(url)), "cache-control": "no-store" } });
+  const fail = why => toHub(url, why);
   if (url.searchParams.get("error")) return fail("cancel");
   const code = url.searchParams.get("code");
   if (!code || !state || url.searchParams.get("state") !== state) return fail("state");
@@ -362,35 +365,34 @@ async function deleteAccount(req, env, url, user) {
   return json({ ok: true }, 200, { "set-cookie": setCookie(COOKIE, "", 0, isSecure(url)) });
 }
 
+const pathOf = url => url.pathname.replace(/^\/api\/acct\/?/, "").replace(/\/+$/, "");
 async function route(ctx) {
-  const { request: req, env } = ctx, url = new URL(req.url);
-  const path = url.pathname.replace(/^\/api\/acct\/?/, "").replace(/\/+$/, "");
-  const m = req.method;
+  const { request: req, env } = ctx, url = new URL(req.url), path = pathOf(url), m = req.method;
   if (!enabled(env)) {
     if (path === "me") return json({ on: false, user: null, ...(env.ACCT_OFF === "1" ? { off: true } : {}) });   // off = mit Absicht: dann schlägt der Alarm nicht an
-    if (path === "login" || path === "callback") return new Response(null, { status: 302, headers: { location: url.origin + "/#account?login=off" } });
+    if (path === "login" || path === "callback") return toHub(url, "off");
     return err("off", 503);
   }
-  try {
-    await ensureSchema(env.ACCOUNTS_DB);
-    if (path === "login" && m === "GET") return login(req, env, url);
-    if (path === "callback" && m === "GET") return callback(req, env, url);
-    if (m !== "GET" && m !== "HEAD" && !sameOrigin(req, url)) return err("origin", 403);
-    const user = await currentUser(req, env);
-    if (path === "me" && m === "GET") return json({ on: true, user: user ? Object.assign(publicUser(user), { rev: user.rev }) : null });
-    if (path === "logout" && m === "POST") return logout(req, env, url, user);
-    if (!user) return err("login", 401);
-    if (path === "sync" && m === "GET") return pull(env, user, url);
-    if (path === "sync" && m === "POST") return push(req, env, user);
-    if (path === "export" && m === "GET") return exportAll(env, user);
-    if (path === "backups" && m === "GET") return listBackups(env, user);
-    if (path === "backups" && m === "POST") return addBackup(req, env, user);
-    if (path === "backup" && m === "GET") return getBackup(env, user, url);
-    if (path === "delete" && m === "POST") return deleteAccount(req, env, url, user);
-    return err("not_found", 404);
-  } catch (e) {
-    return err("server", 500);
-  }
+  await ensureSchema(env.ACCOUNTS_DB);
+  if (path === "login" && m === "GET") return login(req, env, url);
+  if (path === "callback" && m === "GET") return callback(req, env, url);
+  if (m !== "GET" && m !== "HEAD" && !sameOrigin(req, url)) return err("origin", 403);
+  const user = await currentUser(req, env);
+  if (path === "me" && m === "GET") return json({ on: true, user: user ? Object.assign(publicUser(user), { rev: user.rev }) : null });
+  if (path === "logout" && m === "POST") return logout(req, env, url, user);
+  if (!user) return err("login", 401);
+  if (path === "sync" && m === "GET") return pull(env, user, url);
+  if (path === "sync" && m === "POST") return push(req, env, user);
+  if (path === "export" && m === "GET") return exportAll(env, user);
+  if (path === "backups" && m === "GET") return listBackups(env, user);
+  if (path === "backups" && m === "POST") return addBackup(req, env, user);
+  if (path === "backup" && m === "GET") return getBackup(env, user, url);
+  if (path === "delete" && m === "POST") return deleteAccount(req, env, url, user);
+  return err("not_found", 404);
 }
-// Klappt irgendwo etwas nicht, ist auch das eine Antwort: Die Seite sieht 500 und versucht es später noch einmal
-export const onRequest = ctx => route(ctx).catch(() => err("server", 500));
+// Klappt irgendwo etwas nicht, ist auch das eine Antwort: Die Seite sieht 500 und versucht es später noch einmal. Beim Anmelden steht ein Mensch
+// davor, der soll kein JSON sehen: Er kommt zurück in den Hub. Für die Statusseite ist auch das ein Fehler (data.failed, siehe _middleware.js).
+export const onRequest = ctx => route(ctx).catch(() => {
+  const url = new URL(ctx.request.url); if (!["login", "callback"].includes(pathOf(url))) return err("server", 500);
+  if (ctx.data) ctx.data.failed = true; return toHub(url, "db");
+});

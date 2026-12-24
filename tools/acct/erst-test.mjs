@@ -62,4 +62,13 @@ for (const [name, down] of [["die Sicherung", /POST .*backups$/], ["das Lesen de
 { reset(); const d = await device(HERE, "dev"); await d.start(/POST .*backups$/); await d.wait(30); d.down = null; await d.api().sync(); await d.wait(1);
   ok(account(TEAM) === "Geräte-Team" && d.asked === 1 && backups().length === 2 && JSON.parse(backups()[1].data)[TEAM] === "Konto-Team", "Stand des Geräts gewählt, „Jetzt abgleichen“ holt es nach: beide alten Stände sind gesichert"); }
 
+// Das Spielkonto ist auf beiden Seiten eingelesen: Diamanten, Pity und Potentials gelten von dort, wo es zuletzt geschah
+{ const L = "hfh:konto:last", R = "hfh:konto:res", A = "hfh:konto:active", P = "hfh:konto:pots", J = JSON.stringify, game = (t, n) => ({ [L]: J({ t, capT: t }), [R]: J({ t, res: { diamonds: n } }), [A]: J({ id: n }), [P]: J({ t, list: [n] }) });
+  for (const [name, here, acct, want] of [["hier später", 200, 100, 1], ["im Konto später", 100, 200, 2]]) {
+    reset(); for (const [k, v] of Object.entries(game(acct, 2))) raw.prepare(`INSERT INTO items (uid, k, v, rev, t) VALUES ('d1', ?, ?, 1, 1)`).run(k, v);
+    const d = await device({ ...HERE, ...game(here, 1) }, "acc"); await d.start(null); await d.wait(10);
+    const all = Object.keys(game(0, 0)), soll = game(want === 1 ? here : acct, want); ok(all.every(k => d.M.get(k) === soll[k] && account(k) === soll[k]) && d.M.get(LANG) === "de", `Spielkonto auf beiden Seiten eingelesen, ${name}: Gerät und Konto haben danach den neueren Stand`); }
+  reset(); for (const [k, v] of Object.entries(game(100, 2))) if (k !== P) raw.prepare(`INSERT INTO items (uid, k, v, rev, t) VALUES ('d1', ?, ?, 1, 1)`).run(k, v);
+  const d = await device({ ...HERE, ...game(200, 1) }, "acc"); await d.start(null); await d.wait(10); ok(account(P) === game(200, 1)[P] && account(R) === game(200, 1)[R], "auch wenn im Konto nur ein Teil davon liegt"); }
+
 console.log(bad ? `\n${bad} Fehler` : "\nalles ok"); process.exitCode = bad ? 1 : 0;
