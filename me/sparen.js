@@ -565,7 +565,8 @@
   // Gegner-Anteile: o.oppMeta {p,q,b,r: Anzahl} aus den Lobby-/Match-Mitschnitten des Clients, sonst die Abwehr-Teams der Peak-Meta.
   function coverage(D, o, reg, has, cands, pBase) {
     const f = o.peakF, pool = new Set();
-    if (f) [...f.court, f.libero, ...(f.bench || [])].forEach(id => id && has(id) && pool.add(id));
+    // Die Aufstellung kommt aus dem Spiel und zählt ganz, auch wenn es eine Karte davon bisher nur in Japan gibt: Der Text nennt, wie viele darin stehen
+    if (f) [...f.court, f.libero, ...(f.bench || [])].forEach(id => id && o.O.has(id) && pool.add(id));
     else for (const id in D.cards) { const r = D.cards[id][1]; if (has(+id) && (r === 'SP' || r === 'UR' || r === 'SSR')) pool.add(+id); }
     const cnt = { p: 0, q: 0, b: 0, r: 0 }, who = { p: [], q: [], b: [], r: [] };
     const lib = f && f.libero;
