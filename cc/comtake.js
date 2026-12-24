@@ -54,6 +54,7 @@
       A.prepProfile(pr);
       const S = A.S, acc = S.accounts, id = 'c' + post.id + (sug ? 's' + sug.id : '');
       const com = { post: post.id, sug: sug ? sug.id : 0, title: post.title, from: post.name, by: sug ? sug.name : '', own: !!post.mine, kind: post.kind, full: !!snap, t: Date.now(), prev: (comOf(A) && comOf(A).prev) || acc.cur };
+      if (HFH.soonOff) HFH.soonOff();   // „Bald in Global“ holt beim Schließen das Profil von vorher zurück, dann wäre der Beitrag weg
       A.save();
       let a = acc.list.find(x => x.id === id);
       if (a && acc.cur === id) { S.profiles.mine = pr; S.prof = 'mine'; a.com = com; A.loadProfile(); S.result = null; S.resultKey = null; A.save(); A.saveAccounts(); A.renderAll(); }
