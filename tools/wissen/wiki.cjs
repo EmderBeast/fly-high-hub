@@ -11,7 +11,7 @@ module.exports = (dir) => {
 const rd = (f) => fs.readFileSync(path.join(dir, f), "utf8");
 const ctx = {}; ctx.window = ctx; vm.createContext(ctx);
 // aus wiki.js kommt nur die Liste HFH_JPCHG am Anfang, der Rest der Datei hört ohne die Seite von selbst auf
-for (const f of ["wiki/lib/hfh-data.js", "wiki/lib/release.js", "wiki/lib/codes.js", "wiki/lib/wiki.js"]) vm.runInContext(rd(f), ctx);
+for (const f of ["wiki/lib/hfh-data.js", "wiki/lib/release.js", "wiki/lib/relorder.js", "wiki/lib/codes.js", "wiki/lib/wiki.js"]) vm.runInContext(rd(f), ctx);
 const D = ctx.HFH_RAW, REL = ctx.HFH_REL, CODES = ctx.HFH_CODES, JPC = ctx.HFH_JPCHG, spiel = require("./spiel.cjs")(dir);
 const html = rd("wiki/index.html");
 
@@ -25,15 +25,33 @@ const card = (id) => (byId[id] ? `${title(byId[id].name)} [${byId[id].rarity} ca
 const relC = {}; (REL.chars || []).forEach((c) => { relC[c.id] = c; });
 
 // Banner beider Regionen: [von, bis, Art, Titel (en), [Spieler-IDs]]
-const ban = (reg) => (REL[reg] || []).map((b) => ({ s: b.s, e: b.e, kind: b.kind, name: (b.name && (b.name.en || b.name.ja)) || "", c: b.c || [] }))
+// Banner, die nur einen japanischen (oder gar keinen) Namen haben: englische Übersetzung davor, sonst fragt niemand danach und der Bot kann ihn nicht nennen
+const JA = { "ミラクルエース": "Miracle Ace", "優勝候補校のトップスパイカー": "Top Spiker of a Title Contender", "体育館掃除": "Gym Cleanup", "ビギナーガチャ": "Beginner Recruit", "はためく！学校旗": "School Flag",
+  "テクニックで空中戦を制す": "Rule the Air with Technique", "トリックオアトリート！ハロウィン": "Trick or Treat! Halloween", "食欲全開！冬休み": "Winter Break", "集まれ！冬のスポーツ": "Winter Sports" };
+const banName = (b) => { const n = b.name || {}; return n.en || (n.ja ? (JA[n.ja] ? `${JA[n.ja]} (${n.ja})` : n.ja) : `${b.kind} banner`); };
+const ban = (reg) => (REL[reg] || []).map((b) => ({ s: b.s, e: b.e, kind: b.kind, name: banName(b), c: b.c || [] }))
   .sort((x, y) => (x.s < y.s ? -1 : 1));
 const banners = { gl: ban("gl"), jp: ban("jp") };
 // geschätztes Global-Datum der JP-Spieler: Median-Abstand der letzten 6 Spieler mit beiden Daten (wie der Release-Plan im Wiki)
 const dd = (a, b) => Math.round((new Date(b) - new Date(a)) / 864e5);
 const lags = REL.chars.filter((c) => c.gl && c.jp).sort((x, y) => (x.jp < y.jp ? -1 : 1)).slice(-6).map((c) => dd(c.jp, c.gl)).sort((x, y) => x - y);
 const LAG = lags.length ? lags[Math.floor(lags.length / 2)] : 180;
-const addDays = (d, n) => { const x = new Date(d); x.setDate(x.getDate() + n); return x.toISOString().slice(0, 10); };
-const release = REL.chars.map((c) => ({ id: c.id, name: title(c.n.en) || cname(c.id), r: c.r, gl: c.gl || null, jp: c.jp || null, glEst: !c.gl && c.jp ? addDays(c.jp, LAG) : null }));
+const addDays = (d, n) => { const x = new Date(d); x.setUTCDate(x.getUTCDate() + n); return x.toISOString().slice(0, 10); };
+// Takeru Nakashima (UR) hat im Release-Plan kein Datum: in Japan schon auf Bannern, in Global noch nie. Dann zählt sein erstes Banner; solange es in Global keines gibt, sein erstes normales
+// UR-Banner in Japan plus Abstand, wie im Banner-Zeitplan der Seite (wiki/lib/bantimeline.js)
+const ban1 = (reg, id, kind) => banners[reg].filter((b) => b.c.includes(id) && (!kind || b.kind === kind)).map((b) => b.s.slice(0, 10)).sort()[0] || null;
+const release = REL.chars.map((c) => {
+  const gl = c.gl || ban1("gl", c.id), jp = c.jp || ban1("jp", c.id), from = c.jp || ban1("jp", c.id, "UR") || jp;
+  return { id: c.id, name: title(c.n.en) || cname(c.id), r: c.r, gl, jp, glEst: !gl && from ? addDays(from, LAG) : null };
+});
+const relOf = new Map(release.map((r) => [r.id, r]));
+
+// Memorys und Bonds von Karten, die erst nach dem Stand der Daten oder noch gar nicht in Global sind. Die Nummer einer SP-Memory endet mit der Nummer ihrer Karte.
+// Immer mit Datum: Der Bau kennt den heutigen Tag nicht, Bot und Web-Chat schon. "Noch nicht in Global" wäre ab dem Tag des Banners falsch.
+const notGl = (ids) => {
+  const l = ids.map((id) => release.find((c) => c.id === id)).filter((c) => c && c.jp && !(c.gl && c.gl <= REL.made)).sort((x, y) => ((x.gl || x.glEst) < (y.gl || y.glEst) ? 1 : -1))[0];
+  return !l ? "" : l.gl ? ` In Global from ${l.gl} on (with ${l.name}), before that day only in Japan.` : ` Only in Japan so far: it belongs to ${l.name}, Global ≈ ${l.glEst} (estimate).`;
+};
 
 // Änderungen nur für Japan, Zeilen [Slot, deutsch, englisch]
 const jpChange = (rows) => (rows && rows.length ? `\nJapan since ${JPC.date} (Global does not have this yet unless noted): ${rows.map((r) => (r[0] ? r[0] + ": " : "") + r[2]).join(" ")}` : "");
@@ -48,9 +66,9 @@ const collOf = (id) => COLLS.filter((b) => b.chars && Object.prototype.hasOwnPro
 for (const c of D.characters) {
   const n = title(c.name), r = relC[c.id], L = [];
   L.push(`${n} – ${c.rarity} ${c.pos}, school ${c.school}, specialty ${(c.specialty || []).join(", ")}`);
-  if (r) L.push(`Release: Japan ${r.jp || "unknown"}, Global ${r.gl || (r.jp ? "not yet (estimated ≈ " + addDays(r.jp, LAG) + ")" : "unknown")}`);
-  const gb = banners.gl.filter((b) => b.c.includes(c.id)).map((b) => `${b.name} (${day(b.s)} – ${day(b.e)})`);
-  const jb = banners.jp.filter((b) => b.c.includes(c.id)).map((b) => `${b.name} (${day(b.s)} – ${day(b.e)})`);
+  const rl = relOf.get(c.id); if (rl) L.push(`Release: Japan ${rl.jp ? (r.jp ? rl.jp : `${rl.jp} or earlier (first banner)`) : "unknown"}, Global ${rl.gl || (rl.glEst ? `not yet${r.jp ? "" : ", never on a banner there"} (estimated ≈ ${rl.glEst})` : "unknown")}`);
+  const span = (b) => `${b.name} (${b.e ? `${day(b.s)} – ${day(b.e)}` : `since ${day(b.s)}, no end date`})`;
+  const gb = banners.gl.filter((b) => b.c.includes(c.id)).map(span), jb = banners.jp.filter((b) => b.c.includes(c.id)).map(span);
   if (gb.length) L.push(`Global banners: ${gb.join("; ")}`);
   if (jb.length) L.push(`JP banners: ${jb.join("; ")}`);
   if (c.lv80) L.push(`Stats at Lv 80: ${Object.entries(c.lv80).map(([k, v]) => k + " " + v).join(", ")}`);
@@ -67,35 +85,28 @@ for (const c of D.characters) {
   const variant = (c.name.match(/\(([^)]+)\)/) || [])[1] || "";
   add("player", n, L.join("\n"), `${c.pos} ${c.rarity} ${c.school} ${variant} ${(r && r.n && r.n.ja) || ""}`);
 }
-for (const m of D.memories) add("memory", `${m.name} (memory)`, `Memory ${m.name} – ${m.rarity} ${m.pos || ""}: ${fill(m.desc, m.params)} (values per star level separated by /)${spiel.memory(m.id)}${jpChange(JPC.mems[m.id])}`, "memory memories");
-for (const c of D.coaches) add("coach", `${c.name} (coach)`, `Coach ${c.name}, ${c.school}: ${fill(c.desc, c.params)} (values per level separated by /)`, "coach coaches " + c.school);
-for (const b of D.bonds) add("bond", `${b.name} (bond: ${b.chars.map(cname).join(" + ")})`, `Deployment bond ${b.name} – exactly these cards: ${b.chars.map(card).join(" + ")}. Other versions of the same characters do NOT activate it. Works only while all of them are on the court (not from the bench). Effect: ${fill(b.desc, b.params)} (values per bond star 1–5 separated by /)${spiel.bond(b.id)}${jpChange(JPC.bonds[b.id])}`, "bond bonds " + b.chars.map(cname).join(" "));
+for (const m of D.memories) add("memory", `${m.name} (memory)`, `Memory ${m.name} – ${m.rarity} ${m.pos || ""}: ${fill(m.desc, m.params)} (values per star level separated by /)${spiel.memory(m.id)}${jpChange(JPC.mems[m.id])}${notGl([m.id % 10000])}`, "memory memories");
+for (const c of D.coaches) add("coach", `${c.name} (coach)`, `Coach ${c.name}, ${c.school}: ${fill(c.desc, c.params)} (values per level separated by /)${ctx.HFH_COACH_JP[c.id] ? `\nOnly in Japan so far${c.jp ? ` (since ${c.jp})` : ""}, not on Global yet.` : ""}`, "coach coaches " + c.school);
+// Bonds, die im Spiel anders heißen als in den Daten der Seite: Beide Namen müssen gefunden werden
+const INGAME = { 1007: "KARASUNO Senior Year", 1024: "SEIJOH's Senior Year Pillars" }, ingame = (b) => (INGAME[b.id] ? ` (in the game: "${INGAME[b.id]}")` : "");
+for (const b of D.bonds) add("bond", `${b.name} (bond: ${b.chars.map(cname).join(" + ")})`, `Deployment bond ${b.name}${ingame(b)} – exactly these cards: ${b.chars.map(card).join(" + ")}. Other versions of the same characters do NOT activate it. Works only while all of them are on the court (not from the bench). Effect: ${fill(b.desc, b.params)} (values per bond star 1–5 separated by /)${spiel.bond(b.id)}${jpChange(JPC.bonds[b.id])}${notGl(b.chars)}`, "bond bonds " + ingame(b) + " " + b.chars.map(cname).join(" "));
 for (const b of COLLS) {
   const nm = (b.name && (b.name.en || Object.values(b.name)[0])) || String(b.id);
   add("collection", `${nm} (collection: ${Object.keys(b.chars || {}).map((id) => cname(+id)).join(" + ")})`, `Collection bond ${nm}${collJp(b)}: cards ${Object.entries(b.chars || {}).map(([id, st]) => card(+id) + (st ? " (" + st + ")" : "")).join(", ")}. Account-wide, the cards do not have to play together. Bonus per collection level (flat ${D.collLevels.flat.join("/")}, percent ${D.collLevels.pct.join("/")} %) on the listed stat.`, "collection collections collection bond bonds " + Object.keys(b.chars || {}).map((id) => cname(+id)).join(" "));
 }
-for (const [s, txt] of Object.entries(D.schools || {})) add("school", `${s} (school)`, `School bonus of ${s}: ${txt}. Players of ${s}: ${D.characters.filter((c) => c.school === s).map((c) => title(c.name)).join(", ")}`, "school schools school bonus schulbonus schule team bonus " + s);
+// Club Contest: Wochen-Reihenfolge der Gegner-Schulen (wie im Wiki-Tab Club Contest)
+const CC_ORDER = ["Karasuno", "Aoba Johsai", "Nekoma", "Date Kogyo", "Shiratorizawa", "Fukurodani", "Johzenji", "Inarizaki"];
+// Specialty je Schule = die, die die meisten der sechs Starter haben (Simulator 4.63.303, test.mjs vergleicht mit der Auswahl „Gegner“ in cc/index.html)
+const CC_SPEC = { Karasuno: "Quick", "Aoba Johsai": "Power", Nekoma: "Receive", "Date Kogyo": "Block", Shiratorizawa: "Power", Fukurodani: "Power", Johzenji: "Power", Inarizaki: "Quick" };
+const COUNTER = { Quick: "Receive", Power: "Block", Receive: "Power", Block: "Quick" };
+// Nur diese Schulen haben einen Bonus; die Spieler der anderen (Kamomedai, Itachiyama …) stehen trotzdem in einem Eintrag, denn auch nach ihnen wird gefragt
+const members = (s) => `Players of ${s}: ${D.characters.filter((c) => c.school === s).map((c) => title(c.name)).join(", ")}.`, BONUS = Object.entries(D.schools || {});
+for (const [s, txt] of BONUS) add("school", `${s} (school)`, `School bonus of ${s}: ${txt}. ${members(s)}${CC_SPEC[s] ? ` When ${s} is the opponent school in the Club Contest (specialty ${CC_SPEC[s]}): bring a ${COUNTER[CC_SPEC[s]]} team, entry "Best CC team Global vs ${CC_SPEC[s]}".` : ""}`, "school schools school bonus schulbonus schule team bonus " + s);
+for (const s of new Set(D.characters.map((c) => c.school))) if (s && !BONUS.some(([x]) => x === s)) add("school", `${s} (school)`, `${members(s)} ${s} gives no bonus for playing several of them together and is never the opponent school in the Club Contest.`, "school schools schule " + s);
+add("school", "All school bonuses at a glance", `Each needs at least 4 players of the school on the team. The players: search "<school> (school)".\n${BONUS.map(([s, txt]) => `- ${s}: ${txt}`).join("\n")}\nAll other schools (Kamomedai, Itachiyama …) give no bonus.`, "all school bonuses school bonus schools bonus list which school what bonus alle schulbonus schulboni schulen welche schule vergleich compare best school");
 
-// Übersicht „wer entfernt Debuffs“ (22.12.2026, „Wrong?“-Meldung: der Bot fand mit der Suche nur einen Teil und nannte das die Liste).
-// Aus den Skilltexten: je Karte die Sätze, in denen Debuffs entfernt werden.
-{
-  const CLEAR = /(remov\w*|clear\w*|dispel\w*)[^.;]{0,90}debuff|debuff[^.;]{0,60}(are|is) (removed|cleared)/i;
-  const lines = [];
-  const scan = (who, label, txt) => {
-    let head = label;
-    for (const part of String(txt).split(/(?=\bR[24]: )/)) {
-      const r = /^(R[24]): /.exec(part); if (r) head = r[1];
-      const hit = part.replace(/^R[24]: /, "").split(/(?<=\.)\s+/).filter((x) => CLEAR.test(x));
-      if (hit.length) lines.push(`- ${who}, ${head}: ${hit.join(" ").replace(/^\[L[Vv][^\]]*\]: /, "").slice(0, 300)}`);
-    }
-  };
-  for (const c of D.characters) for (const [k, sk] of Object.entries(c.skills || {})) if (sk) scan(`${title(c.name)} (${c.rarity})`, /^S\d$/.test(k) ? `Skill ${k.slice(1)}` : k, fill(sk.desc, sk.params));
-  for (const b of D.bonds) scan(`Bond ${b.name} (${b.chars.map(card).join(" + ")})`, "bond", fill(b.desc, b.params));
-  add("mechanic", "Debuff cleansers: every card and bond that removes debuffs",
-    `Complete list from the skill texts of all cards (Japan-only cards included, see each card for release). Read each line: some remove debuffs from teammates, some only from the card itself. When someone asks for all cleansers, name every card here.\n${lines.join("\n")}`,
-    "debuff debuffs cleanse cleanser cleansers remove removes removal clear clears all list who");
-  chunks[chunks.length - 1].max = 7000;
-}
+// Vollständige Listen nach Wirkung (wer schwächt, heilt, stärkt, wirkt von der Bank …), nach Art der Skills und nach Position
+chunks.push(...require("./listen.cjs")({ D, title, fill, card, note: spiel, release: relOf, made: REL.made, order: ctx.hfhRelOrder, notGl }));
 
 // Allgemein: wie Bonds funktionieren (aus den Daten und den Texten der Hub-Seite)
 {
@@ -127,15 +138,10 @@ try {
   for (const m of X.maps) add("exercising", `Exercising route ${m.en}`, `Exercising route ${m.en}: from level ${m.lvl}, ${m.ap} AP, finish reward ${m.fin.map(([id, n]) => n + "× " + item(id)).join(", ")}`, "exercising route map");
 } catch (e) { console.warn("Exercising-Daten nicht gefunden:", e.message); }
 
-// Club Contest: Wochen-Reihenfolge der Gegner-Schulen (wie im Wiki-Tab Club Contest)
-const CC_ORDER = ["Karasuno", "Aoba Johsai", "Nekoma", "Date Kogyo", "Shiratorizawa", "Fukurodani", "Johzenji", "Inarizaki"];
-// Specialty je Schule = die, die die meisten der sechs Starter haben (Simulator 4.63.303, test.mjs vergleicht mit der Auswahl „Gegner“ in cc/index.html)
-const CC_SPEC = { Karasuno: "Quick", "Aoba Johsai": "Power", Nekoma: "Receive", "Date Kogyo": "Block", Shiratorizawa: "Power", Fukurodani: "Power", Johzenji: "Power", Inarizaki: "Quick" };
-const COUNTER = { Quick: "Receive", Power: "Block", Receive: "Power", Block: "Quick" };
 add("cc", "Club Contest opponent school of the week", `Club Contest (CC): the opponent school changes every Monday in this order: ${CC_ORDER.join(" → ")} (then again from the start). Confirmed: week from Mon 2026-11-02 Aoba Johsai, from Mon 2026-11-09 Nekoma. The current week is in the banner overview of the prompt.
 Specialty of each school (the one most of its six starters have) and the team that counters it:
 ${Object.entries(COUNTER).map(([sp, own]) => `- ${sp}: ${CC_ORDER.filter((x) => CC_SPEC[x] === sp).join(", ")}. Bring your ${own} team (entry "Best CC team Global vs ${sp}").`).join("\n")}
-In the game you see it before the match under "Opponent Specialty". If it shows something else on your stage, go by the game.`, "cc club contest boss school schools week opponent specialty weakness counter which team to bring");
+In the game you see it before the match under "Opponent Specialty". If it shows something else on your stage, go by the game.`, "cc club contest boss school schools week opponent specialty weakness counter which team to bring gegner schule schulen woche reihenfolge dran");
 
 const codes = CODES ? { date: CODES.date, active: CODES.new, old: CODES.old, expired: CODES.exp } : null;
 if (codes) add("codes", "Gift codes (Global)", `Gift codes Global (as of ${codes.date}), [code, reward kind, amount, date]. Newest: ${codes.active.map((x) => `${x[0]} (${x[2]} ${x[1]}, ${x[3]})`).join("; ")}. Older (may still work): ${codes.old.map((x) => x[0]).join(", ")}. Expired: ${codes.expired.map((x) => x[0]).join(", ")}. Reward kinds: mem = Memory Recruit Tickets, sp = SP tickets, dia = diamonds, ur/ssr = recruit tickets, rad = radiance.`, "code codes gift redeem");
