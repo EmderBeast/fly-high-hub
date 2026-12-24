@@ -333,18 +333,27 @@ window.HFH_JPCHG.params = {
   const srcNote = (r) => { const n = (r && r[5]) || ""; return L() === "de" ? n : (SRC.en || {})[n] || n; };
   // Direkt unter dem Skilltext: was im Spiel anders ist als im Text, ohne den Satz zum Simulator. SRC.auto = Hinweise ohne Aussage zum Spiel
   // SRC.open = noch unbestätigt (Spielerbeobachtung oder nur in der Tabelle gefunden): andere Beschriftung und Farbe
-  // Nennt der Hinweis nur die Spieltabelle (kein Mitschnitt, keine Beobachtung im Spiel), steht das auch davor: sonst liest man es als im Match gesehen
-  const srcTabOnly = (r) => { const e = String((SRC.en || {})[r[5]] || r[5]).split(" Simulator ")[0]; return /\btable\b/i.test(e) && !/capture|in the game|confirmed|\bmatches\b|\bseen\b|observ/i.test(e); };
-  const srcFact = (r) => { const f = r && r[5] && !(SRC.auto || []).includes(r[5]) ? srcNote(r).split(" Simulator ")[0] : "", o = f && (SRC.open || []).includes(r[5]); return f ? `<p class="src-fact${o ? " open" : ""}"><b>${esc(o ? srT().open : srcTabOnly(r) ? srT().tabFact : srT().fact)}</b> ${esc(f)}</p>` : ""; };
+  // Die Überschrift sagt, woher die Aussage stammt (SRC.basis, aus tools/herkunft/build.py): „Im Spiel“ nur, wenn ein Mitschnitt genau sie
+  // belegt, mit Server. Alles andere heißt Spieldaten und „noch nicht getestet“. Die Tabellennummern stehen nur noch im i (Tooltip)
+  const srcHead = (r) => { const t = srT(), x = (SRC.basis || {})[r[5]] || "data";
+    return x === "gl" || x === "jp" ? t.inGame(t[x]) : x === "gljp" ? t.inGame(`${t.gl} + ${t.jp}`) : t[{ match: "inMatch", players: "players", partly: "dataPartly" }[x] || "data"]; };
+  const srcPlain = (f) => f.replace(/\(([^()]*)\)/g, (all, x) => { if (!/^(table|Tabelle|laut Tabelle)\b/.test(x)) return all;
+    const rest = x.replace(/^(table|Tabelle|laut Tabelle)( [\d\/-]+)*( has no on-court check| ohne Feld-Prüfung| with the values of \w+| mit den Werten von \w+)?[,;]? */, ""); return rest ? `(${rest})` : ""; })
+    .replace(/(Japan (?:since|seit)[^:]*):/, (m, x) => ((SRC.basis || {})[f] === "data" ? m : `${x} (${srT().fromData}):`)).replace(/ +([.,;:])/g, "$1");
+  const srcFact = (r) => { if (!r || !r[5] || (SRC.auto || []).includes(r[5])) return ""; const full = srcNote(r).split(" Simulator ")[0], o = (SRC.open || []).includes(r[5]);
+    let f = srcPlain(full); if (/^Global[: ]/.test(full) && /Japan (since|seit)/.test(full)) f = full.replace(/\((table|Tabelle)[,;] */g, "(").replace(/ \((table|Tabelle)( [\d\/-]+)*\)/g, "").replace(/(Japan (?:since|seit)[^:]*):/, `$1 (${srT().fromData}):`);
+    if ((SRC.basis || {})[r[5]] === "gl") f = f.replace(/^Global: /, "");   // steht schon in der Überschrift
+    return `<p class="src-fact${o ? " open" : ""}"><b>${esc(o ? srT().open : srcHead(r))}</b> ${esc(f)}${f !== full ? ` <span class="src-i" title="${esc(full)}">ⓘ</span>` : ""}</p>`; };
   // r[6] = [JP, Global] Matches, in denen der Teil wirkte, während die Karte nur auf der Bank saß (Prüfer client/tests/scan.cjs)
   const srcBench = (r) => { const t = srT(), b = (r && r[6]) || [0, 0]; return b[0] || b[1] ? `${t.bench}: ${[b[0] ? `${t.jp} ${t.m(b[0])}` : "", b[1] ? `${t.gl} ${t.m(b[1])}` : ""].filter(Boolean).join(" · ")}` : ""; };
   // Japan und Global stehen immer getrennt (die Server spielen nicht gleich). Je Server zählt, was mehr ist: die Zahl aus herkunft.js
   // (eigene Mitschnitte) oder die Belege der geprüften Tests (CHK, auch die von anderen Spielern). k wie in CHK: c1101:S1, b1001, m221110
-  const srcSrv = (r, k) => [["jp", r[1]], ["gl", r[2]]].map(([srv, own]) => { const c = k && CHK && CHK[srv] && CHK[srv].k[k];
+  const srcSrv = (r, k) => [["gl", r[2]], ["jp", r[1]]].map(([srv, own]) => { const c = k && CHK && CHK[srv] && CHK[srv].k[k];
     return { srv, n: Math.max(own || 0, c ? c[1] : 0), seen: c ? c[3] : 0, of: c ? c[4] : 0, out: !!k && !chkOut(srv, k.split(":")[0]) }; });
   const srcCounts = (r, k) => { const t = srT(); return srcSrv(r, k).filter((x) => x.n).map((x) => `${t[x.srv]} ${t.m(x.n)}`); };
   const srcTip = (r, k) => { const t = srT(), x = t.cls[r[0]]; const bits = [x[1]];
     const n = srcCounts(r, k); if (n.length) bits.push(n.join(", "));
+    srcSrv(r, k).forEach((c) => { if (c.n && c.of && c.seen < c.of) bits.push(`${t[c.srv]}: ${t.eff(c.seen, c.of)}`); });
     if (r[3]) bits.push(`${t.tbl}: ${[r[3] & 1 ? t.tGL : "", r[3] & 2 ? t.tJP : ""].filter(Boolean).join(" + ")}`);
     if (r[4]) bits.push(t.pairs(r[4]));
     if (r[6]) bits.push(srcBench(r));
@@ -354,7 +363,7 @@ window.HFH_JPCHG.params = {
   const srcB = (r, k) => { if (!r) return ""; const t = srT(), srv = srcSrv(r, k), mark = `${r[6] ? " 🪑" : ""}${r[5] ? " ⓘ" : ""}`, tip = esc(srcTip(r, k));
     const b = (cls, text) => `<span class="src-b ${cls}" title="${tip}">${esc(text)}</span>`;
     if (!srv.some((x) => x.n)) return b("src-" + r[0], (r[0] === "cap" ? `${t.cls.cap[0]} ${[r[1] ? t.jp : "", r[2] ? t.gl : ""].filter(Boolean).join(" + ")}` : t.cls[r[0]][0]) + mark);
-    const list = srv.filter((x) => x.n || !x.out).map((x) => x.n ? ["src-cap", `${t.cls.cap[0]} ${t[x.srv]}${x.of && x.seen < x.of ? ` · ${t.partly(x.seen, x.of)}` : ""}`] : ["src-none", t.unseen(t[x.srv])]);
+    const list = srv.filter((x) => x.n || !x.out).map((x) => x.n ? ["src-cap", `${t.cls.cap[0]} ${t[x.srv]}${x.of && x.seen < x.of ? ` (${t.partly})` : ""}`] : ["src-none", t.unseen(t[x.srv])]);
     if (r[0] !== "cap") list.unshift(["src-" + r[0], t.cls[r[0]][0]]);
     list[list.length - 1][1] += mark;
     return `<span class="src-set">${list.map(([c, x]) => b(c, x)).join(" ")}</span>`; };

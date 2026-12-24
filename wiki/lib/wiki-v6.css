@@ -552,6 +552,7 @@ body.sta-seite { background: var(--h-bg); }
 .wk .src-fact.open { border-left-color: #d3a6ff; background: rgba(140,80,200,.14); } .wk .src-fact.open b { color: #d3a6ff; }
 .wk .src-leg > div { margin: 4px 0; }
 .wk .src-wrap { overflow-x: auto; }
+.wk .src-i { cursor: help; opacity: .8; }
 .wk .src-b + .src-b { margin-top: 4px; }
 .wk .src-none { color: #aab2c2; border-color: rgba(180,188,203,.5); border-style: dashed; }
 .wk .src-set { display: inline-flex; flex-wrap: wrap; gap: 4px; vertical-align: middle; } .wk .src-set .src-b + .src-b { margin-top: 0; }
