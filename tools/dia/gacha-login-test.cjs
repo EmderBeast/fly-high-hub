@@ -3,7 +3,8 @@
    node tools/dia/gacha-login-test.cjs [hub-root]   (braucht playwright, rund 15 s)
    Vorher stand dort Pity 0 und 0 Tickets, während der Pull-Planer auf derselben Seite Pity 56 und 36 Tickets aus dem Login zeigte: 14.850 statt 2.130 Diamanten für dieselbe
    Karte. Geprüft wird: Beide Rechner zeigen dieselben Zahlen; eigene Eingaben gelten bis zum nächsten Login; ein leer gemachtes Feld bekommt beim Verlassen wieder die
-   bekannte Zahl und lässt sich vorher in Ruhe ausfüllen; die Züge bis zum Ende stimmen mit dem gemeinsamen Kern überein; alles in fünf Sprachen und am Handy */
+   bekannte Zahl und lässt sich vorher in Ruhe ausfüllen; die Züge bis zum Ende stimmen mit dem gemeinsamen Kern überein; alles in fünf Sprachen und am Handy.
+   Dazu die beiden Diagramme: Am Handy war ihre Schrift 5 Pixel hoch, weil sie immer 1.000 breit gezeichnet und dann verkleinert wurden */
 'use strict';
 const { chromium } = require('playwright'), http = require('http'), fs = require('fs'), path = require('path'), vm = require('vm');
 const ROOT = path.resolve(process.argv[2] || path.join(__dirname, '..', '..')), KERN = require(path.join(ROOT, 'wiki/lib/diacore.js')), w = {}; w.window = w; vm.runInNewContext(fs.readFileSync(path.join(ROOT, 'wiki/lib/release.js'), 'utf8'), w);
@@ -28,6 +29,9 @@ const RES = { diamonds: 8200, spTickets: 31, ultraTickets: 4, recruitTickets: 17
   const felder = p => p.evaluate(() => Object.fromEntries(['gPity', 'gTickets', 'gDia', 'gMilk', 'gVouch'].map(i => [i, document.getElementById(i).value])));
   const text = (p, id) => p.evaluate(i => document.getElementById(i).innerText.replace(/\s+/g, ' ').trim(), id), zu = p => p.context().close();
   const js = JSON.stringify, tests = [];
+  // Höhe der kleinsten Schrift im Diagramm (Zeilenhöhe) und ob alles hineinpasst
+  const diagramm = (p, id) => p.evaluate(i => { const e = document.getElementById(i), k = e.getBoundingClientRect(), t = [...e.querySelectorAll('text')].map(x => x.getBoundingClientRect()); return { breite: Math.round(k.width), schrift: Math.round(Math.min(...t.map(r => r.height))), raus: t.filter(r => r.left < k.left - 1 || r.right > k.right + 1).length }; }, id);
+  const lesbar = m => m.schrift >= 11 && !m.raus;
 
   tests.push(async () => { // ohne Login: Nullen wie bisher, die Diamanten aus dem Diamanten-Rechner, und nur Ansehen speichert nichts
     const p = await open(), f = await felder(p), d = await p.evaluate(() => HFHDia.state().cur);
@@ -78,7 +82,11 @@ const RES = { diamonds: 8200, spTickets: 31, ultraTickets: 4, recruitTickets: 17
     const wort = { de: /Bis zum Ende.*Was du nicht/, en: /By the end of the banner.*pulls.*Anything you don't enter/, es: /Hasta el final del banner.*tiradas.*Lo que no indiques/, fr: /D'ici la fin de la bannière.*tirages.*Ce que tu n'indiques pas/, pt: /Até o fim do banner.*giros.*O que você não preencher/ };
     for (const lang of Object.keys(wort)) { const p = await open({ 'hfh:konto:res': { t: LOGIN.t, res: { ...RES, diamonds: 900, spTickets: 2, pity: 12 } } }, { lang, handy: true }); await karte(p, LAEUFT.id); const t = await text(p, 'gWhen') + ' ' + await text(p, 'gDiaNote');
       const m = await p.evaluate(() => { const l = document.querySelector('#gInfo td:last-child b').getBoundingClientRect(), k = document.querySelector('#gInfo .tablewrap').getBoundingClientRect(); return { breit: document.documentElement.scrollWidth, frei: Math.round(k.right - l.right) }; });
-      ok(wort[lang].test(t) && (lang === 'de' || !/Züge|Einnahmen|Banners \(/.test(t)) && !p.errs.length, `${lang}: beide Texte in dieser Sprache`, p.errs[0] || t); ok(m.breit <= 390 && m.frei >= 0, `${lang}: Handy, nichts zu breit und der Zustand des Banners ganz zu sehen`, m); await zu(p); } });
+      ok(wort[lang].test(t) && (lang === 'de' || !/Züge|Einnahmen|Banners \(/.test(t)) && !p.errs.length, `${lang}: beide Texte in dieser Sprache`, p.errs[0] || t); ok(m.breit <= 390 && m.frei >= 0, `${lang}: Handy, nichts zu breit und der Zustand des Banners ganz zu sehen`, m);
+      const d = await diagramm(p, 'gChart'); ok(lesbar(d), `${lang}: Diagramm am Handy lesbar (${d.schrift} px)`, d); if (lang !== 'de') { await zu(p); continue; }
+      // der Diamanten-Rechner ebenso, sein Diagramm ist am Handy zugeklappt; gedreht wird neu gezeichnet
+      await p.evaluate(() => { location.hash = '#diamanten'; }); await p.waitForFunction(() => document.querySelector('#chart svg')); await p.evaluate(() => { const x = document.getElementById('chart').closest('details'); if (x) x.open = true; }); await p.waitForTimeout(200);
+      const hoch = await diagramm(p, 'chart'); await p.setViewportSize({ width: 844, height: 390 }); await p.waitForTimeout(300); const quer = await diagramm(p, 'chart'); ok(lesbar(hoch) && lesbar(quer) && quer.breite > hoch.breite && quer.schrift === hoch.schrift, 'Verlauf im Diamanten-Rechner: am Handy lesbar, hochkant und quer', [hoch, quer]); await zu(p); } });
 
   await Promise.all(tests.map(f => f().catch(e => ok(false, String(e.message || e).split('\n')[0])))); await b.close(); srv.close(); console.log(bad ? `${bad} Fehler` : 'Gacha-Rechner und Login: alles ok'); process.exitCode = bad ? 1 : 0;
 })();

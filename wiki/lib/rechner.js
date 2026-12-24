@@ -63,6 +63,14 @@ const _tillEnd = _in({
   es: (d, n, p) => `Hasta el final del banner (${d}), con tus ingresos tendrás unas <b>${n} tiradas</b>. ${p === null ? "Es suficiente seguro." : `Es suficiente en el <b>${p} %</b> de los casos.`}`,
   fr: (d, n, p) => `D'ici la fin de la bannière (${d}), tes revenus te donnent environ <b>${n} tirages</b>. ${p === null ? "C'est assez à coup sûr." : `C'est assez dans <b>${p} %</b> des cas.`}`,
   pt: (d, n, p) => `Até o fim do banner (${d}), com seus ganhos você terá cerca de <b>${n} giros</b>. ${p === null ? "É o bastante com certeza." : `É o bastante em <b>${p} %</b> dos casos.`}` });
+// Diagramme so breit zeichnen, wie sie zu sehen sind: Fest auf 1.000 gezeichnet war die Schrift am Handy 3 Pixel hoch (24.12.2026). paint(Breite, ...Werte) liefert
+// das SVG. Ändert sich die Breite (Handy gedreht, Reiter geöffnet), kommt es mit denselben Werten neu. Ohne Werte ist das Diagramm leer.
+function _chart(id, paint){
+  const el = document.getElementById(id); let v = null, w = 0;
+  const go = ()=>{ w = el.clientWidth; el.innerHTML = v ? paint(Math.max(280, Math.min(1000, w || 1000)), ...v) : ''; };
+  if(window.ResizeObserver) new ResizeObserver(()=>{ if(v && el.clientWidth && el.clientWidth!==w) go(); }).observe(el);
+  return (...x)=>{ v = x.length ? x : null; go(); };
+}
 (function(){
   // Der Stand selbst (Form, alte Fassungen, Login aus dem Spiel, Tickets je Tag, hochrechnen) steht in lib/diastate.js: „Worauf sparen?“ rechnet mit demselben
   const C = window.HFHDiaCore, Q = window.HFHDiaState, {KEY, KINDS, ROW, mkRow, preset, num, cnt} = Q;
@@ -175,8 +183,8 @@ const _tillEnd = _in({
   }
 
   // ---------- Chart ----------
-  function drawChart(series, goal, markDate){
-    const W = 1000, H = 280, pl = 56, pr = 16, pt = 16, pb = 30;
+  const drawChart = _chart('chart', (W, series, goal, markDate)=>{
+    const H = W<600 ? 220 : 280, pl = 56, pr = 16, pt = 16, pb = 30;
     const n = series.length-1;
     const vals = series.map(p=>p.bal);
     let min = Math.min(0, ...vals), max = Math.max(...vals, goal||0);
@@ -184,14 +192,14 @@ const _tillEnd = _in({
     max *= 1.06;
     const x = i => pl + (n? i/n : 0)*(W-pl-pr);
     const y = v => pt + (1-(v-min)/(max-min))*(H-pt-pb);
-    let svg = '<svg viewBox="0 0 '+W+' '+H+'" width="100%" role="img" aria-label="Verlauf der Diamanten">';
+    let svg = '<svg viewBox="0 0 '+W+' '+H+'" width="100%" role="img" aria-label="'+_t('Verlauf')+'">';
     // grid
     for(let k=0;k<=4;k++){
       const v = min + (max-min)*k/4, yy = y(v);
       svg += '<line x1="'+pl+'" x2="'+(W-pr)+'" y1="'+yy+'" y2="'+yy+'" stroke="#34343f"/>';
       svg += '<text x="'+(pl-8)+'" y="'+(yy+4)+'" text-anchor="end">'+nf.format(Math.round(v))+'</text>';
     }
-    const ticks = Math.min(6,n);
+    const ticks = Math.min(W<600 ? 4 : 6, n);
     for(let k=0;k<=ticks;k++){
       const i = Math.round(n*k/(ticks||1));
       svg += '<text x="'+x(i)+'" y="'+(H-8)+'" text-anchor="middle">'+dfShort.format(series[i].d)+'</text>';
@@ -209,9 +217,8 @@ const _tillEnd = _in({
       const i = markDate;
       svg += '<circle cx="'+x(i)+'" cy="'+y(series[i].bal)+'" r="6" fill="#6a3df0" stroke="#121214" stroke-width="2"/>';
     }
-    svg += '</svg>';
-    $('chart').innerHTML = svg;
-  }
+    return svg + '</svg>';
+  });
 
   // ---------- Update ----------
   function daysBetween(a,b){ return Math.round((parse(b)-parse(a))/86400000); }
@@ -296,7 +303,7 @@ const _tillEnd = _in({
       const n = daysBetween(S.startDate||today, S.target||today);
       if(!(n>=0)){
         out.innerHTML = _t('<div class="result bad">Datum liegt vor deinem Stand</div><div class="hint">Wähl ein Datum ab dem ')+df.format(parse(S.startDate||today))+'.</div>';
-        $('chart').innerHTML=''; $('msCard').hidden = true; return;
+        drawChart(); $('msCard').hidden = true; return;
       }
       const series = simulate(Math.min(n,MAX));
       const end = series[series.length-1];
@@ -609,21 +616,20 @@ const _tillEnd = _in({
   }
 
   // ---------- Diagramm ----------
-  function drawChart(cdf, freePulls, diaFor){
-    const W=1000,H=270,pl=56,pr=16,pt=14,pb=48;
+  const drawChart = _chart('gChart', (W, cdf, freePulls, diaFor)=>{
+    const K=W<600?4:6,H=W<600?230:270,pl=56,pr=16,pt=14,pb=48;
     const maxN = cdf.length-1, minN = Math.min(freePulls, maxN);
     const xs = n => pl + (n/maxN)*(W-pl-pr), ys = v => pt + (1-v)*(H-pt-pb);
-    let svg = '<svg viewBox="0 0 '+W+' '+H+'" width="100%" role="img" aria-label="Chance nach Diamanten">';
+    let svg = '<svg viewBox="0 0 '+W+' '+H+'" width="100%" role="img" aria-label="'+_t('Chance nach Diamanten')+'">';
     for(const v of [0,.25,.5,.75,1]){ svg += '<line x1="'+pl+'" x2="'+(W-pr)+'" y1="'+ys(v)+'" y2="'+ys(v)+_t('" stroke="#34343f"/><text x="')+(pl-8)+'" y="'+(ys(v)+4)+'" text-anchor="end">'+(v*100)+' %</text>'; }
-    for(let k=0;k<=6;k++){ const n=Math.round(maxN*k/6), dia=diaFor(n); svg += '<text x="'+xs(n)+'" y="'+(H-pb+18)+'" text-anchor="'+(k===0?'start':k===6?'end':'middle')+'">'+nf.format(dia)+'</text>'; }
+    for(let k=0;k<=K;k++){ const n=Math.round(maxN*k/K), dia=diaFor(n); svg += '<text x="'+xs(n)+'" y="'+(H-pb+18)+'" text-anchor="'+(k===0?'start':k===K?'end':'middle')+'">'+nf.format(dia)+'</text>'; }
     svg += '<text x="'+((W+pl)/2)+'" y="'+(H-4)+_t('" text-anchor="middle">ausgegebene Diamanten</text>');
     if(freePulls>0) svg += '<rect x="'+pl+'" y="'+pt+'" width="'+(xs(minN)-pl)+'" height="'+(H-pt-pb)+_t('" fill="rgba(106,61,240,.14)"/><text x="')+(pl+6)+'" y="'+(pt+14)+_t('" style="fill:#b9a6ff">mit Tickets/Diamanten, die du schon hast</text>');
     let d='M'+xs(0)+' '+ys(cdf[0]);
     for(let n=1;n<=maxN;n++) d+=' L'+xs(n)+' '+ys(cdf[n]);
     svg += '<path d="'+d+' L'+xs(maxN)+' '+ys(0)+' L'+xs(0)+' '+ys(0)+_t(' Z" fill="rgba(70,224,220,.10)"/><path d="')+d+'" fill="none" stroke="#46e0dc" stroke-width="2.5"/>';
-    svg += '</svg>';
-    $('gChart').innerHTML = svg;
-  }
+    return svg + '</svg>';
+  });
 
   // ---------- Ausgabe ----------
   let typing = null;   // das Feld, in dem gerade jemand schreibt
@@ -659,7 +665,7 @@ const _tillEnd = _in({
 
     if(pullCopies===0){
       $('gOut').innerHTML = _t('<div class="result">Nichts zu ziehen 🎉</div><div class="hint">Deine Kopien und deine Milch reichen schon.</div>');
-      $('gStats').innerHTML = ''; $('gWhen').innerHTML = ''; $('gChart').innerHTML = '';
+      $('gStats').innerHTML = ''; $('gWhen').innerHTML = ''; drawChart();
       return;
     }
     $('gOut').innerHTML = _t('<div class="hint">Im Schnitt brauchst du für ')+c[1]+kop+'</div>'+
