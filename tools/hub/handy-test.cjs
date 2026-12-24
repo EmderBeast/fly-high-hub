@@ -39,7 +39,9 @@ const warte = ms => new Promise(f => setTimeout(f, ms));
     p.steht = async (h, ms = 15000) => { const t = Date.now(); let n = ""; while (Date.now() - t < ms) { n = await p.wo(); if (n.replace("Übersicht ", "") === h && !(await p.evaluate(() => document.getElementById("load").classList.contains("on")))) { await warte(250); return true; } await warte(60); } return false; };
     p.geh = async h => { await p.evaluate(x => { const a = document.createElement("a"); a.href = "#" + x; document.body.append(a); a.click(); a.remove(); }, h); return p.steht(h); };
     p.zurueck = async () => { await p.goBack({ waitUntil: "commit", timeout: 4000 }).catch(() => {}); await warte(450); };
-    p.tipp = () => p.touchscreen.tap(225, 24);   // ein echter Tipp auf eine freie Stelle der Kopfleiste: ohne ihn legt die Wache keinen Schritt an
+    // Ein echter Tipp, der nichts öffnet: ohne ihn legt die Wache keinen Schritt an. Die Kopfleiste hat dafür keinen sicheren Platz (📌 und 🎬 kommen nachträglich, ihre
+    // Tippfläche reicht bis an den Rand), darum ein eigener leerer Fleck
+    p.tipp = async () => { await p.evaluate(() => { if (document.getElementById("fleck")) return; const e = document.createElement("i"); e.id = "fleck"; e.style.cssText = "position:fixed;left:calc(50% - 6px);top:0;width:12px;height:12px;z-index:9999"; document.body.append(e); }); await p.touchscreen.tap(p.viewportSize().width / 2, 6); };
     p.vor = async () => { await p.goForward({ waitUntil: "commit", timeout: 4000 }).catch(() => {}); await warte(450); };
     p.app = id => p.frames().find(f => f.url().includes(`/${id}/`));
     p.da = async h => { for (let i = 0; i < 50 && (await p.wo()) !== h; i++) await warte(100); return p.wo(); };

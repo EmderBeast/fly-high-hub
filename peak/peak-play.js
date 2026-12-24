@@ -203,10 +203,13 @@ if (!SPEEDS.includes(+settings.speed)) settings.speed = 1;
 const speedLabel = v => v >= 99 ? 'Sofort' : num1(v) + '×'; // numbers are not translated by i18n
 const xLabel = v => v >= 99 ? 'x∞' : v === 0 ? tx().step : 'x' + num1(v); // like the game's "x1" and "x1,2" under the auto button
 
+// Der Hub macht Platz, solange hier ein Match läuft (hub/shell.css, iframe[data-spielt]), wie beim Match im CC-Simulator: am Handy quer weichen seine Leisten
+function frameFlag(on) { try { const fe = window.frameElement; if (fe) { if (on) fe.dataset.spielt = '1'; else delete fe.dataset.spielt; } } catch (e) { /* eigenes Fenster */ } }
+
 PLAY.open = function (opts) {
   if (M) PLAY.close();
   const root = document.createElement('div'); root.id = 'play'; root.setAttribute('role', 'dialog'); root.setAttribute('aria-label', 'Club-Contest-Match');
-  document.body.appendChild(root); document.body.classList.add('playing');
+  document.body.appendChild(root); document.body.classList.add('playing'); frameFlag(true);
   M = {opts, root, queue: [], pending: null, done: false, animating: false, paused: false, tokens: {}, cards: {}, order: [], log: [], promptAt: 0, subQueue: [],
     ball: {x: 0, y: 0, fx: 0, fy: 0}, lineup: null, seed: opts.seed || (Date.now() % 1e9), hinted: {}, toastAt: 0, toastSeen: {}};
   buildDom();
@@ -219,7 +222,7 @@ PLAY.close = function () {
   M.closed = true; if (M.serveTimer) cancelAnimationFrame(M.serveTimer); if (M.ro) M.ro.disconnect(); else window.removeEventListener('resize', fitStage);
   if (M.r3) { M.r3.destroy(); M.r3 = null; camProj = null; }
   document.removeEventListener('keydown', onKey);
-  M.root.remove(); document.body.classList.remove('playing');
+  M.root.remove(); document.body.classList.remove('playing'); frameFlag(false);
   const cb = M.opts.onClose; M = null; if (cb) cb();
 };
 // the page's language changed during a match

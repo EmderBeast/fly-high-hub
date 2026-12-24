@@ -187,7 +187,7 @@
     return { dia: da.dia, tix: da.tix, pity: Math.max(0, Math.min(CAP - 1, +res.pity || 0)), perDay: Math.round((D1(today + 84) - D1(today)) / 84), tixDay: Math.round((T1(today + 84) - T1(today)) / 8.4) / 10, known: res.diamonds != null, since: hoch ? iso(start) : null, today, at };
   }
   // n Züge auf einem Banner: zuerst Tickets, dann Diamanten. Bei Zug 10 kommen 2 Tickets zurück und bei Zug 50 noch 5, beide sind sofort nutzbar
-  const BACK = [[10, 2], [50, 5], [9999, 0]];
+  const BACK = [[10, 2], [50, 5], [Infinity, 0]];
   function draw(n, tix) {
     let left = tix, made = 0, dia = 0;
     for (const [bis, mehr] of BACK) { const k = Math.min(n, bis) - made, t = Math.min(left, k); left -= t; dia += k - t; made += k; if (made < bis) break; left += mehr; }

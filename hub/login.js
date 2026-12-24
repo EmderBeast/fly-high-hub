@@ -5,8 +5,8 @@
   "use strict";
   const FILES = ["hub/android-sync.js", "hub/account.js"];   // zugleich geholt, ausgeführt der Reihe nach
   const TX = {
-    de: ["Mit Discord anmelden", "Dein Konto", "Das lädt gerade nicht. Prüf deine Verbindung und versuch es gleich noch einmal."],
-    en: ["Log in with Discord", "Your account", "This can't load right now. Check your connection and try again in a moment."]
+    de: ["Mit Discord anmelden", "Dein Konto", "Das lädt gerade nicht. Prüf deine Verbindung und versuch es gleich noch einmal.", "Freiwillig: dann sind deine Karten und Teams auf jedem Gerät da."],
+    en: ["Log in with Discord", "Your account", "This can't load right now. Check your connection and try again in a moment.", "Optional: your cards and teams are then there on every device."]
   };
   const T = () => TX[window.hfhHubLang && window.hfhHubLang() === "de" ? "de" : "en"];
   const read = (store, k) => { try { return window[store].getItem(k) || ""; } catch (e) { return ""; } };
@@ -45,8 +45,10 @@
     // Ohne Dienst (on = false) steht der Knopf nur auf der zweiten Adresse, dort nennt das Fenster die richtige
     btn.hidden = !missed && !on && (on === null || !/\.workers\.dev$/.test(location.hostname));
     btn.innerHTML = `<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8.5" r="3.8"/><path d="M4.5 20c1.2-3.6 4-5.4 7.5-5.4s6.3 1.8 7.5 5.4"/></svg><span class="lg">${name}</span>`;
-    btn.title = name; btn.setAttribute("aria-label", name);
+    btn.title = name; btn.setAttribute("aria-label", name); dispatchEvent(new Event("hfh:acct"));
   }
+  // Die Karte in der Übersicht „Ich“ (hub/shell.js), auch für hub/account.js. "" = hier gibt es keine Konten (Vorschau, offline)
+  const tile = (name, text, pic) => `<div class="cards rows ichk" aria-live="off"><button type="button" class="card" data-acct><span class="ch"><i class="cico" aria-hidden="true">${pic || "👤"}</i><b>${name}</b></span><span class="cd">${text}</span><s aria-hidden="true">→</s></button></div>`;
   function say(text) {
     let d = document.getElementById("acctToast"); if (!d) { d = document.createElement("div"); d.id = "acctToast"; d.setAttribute("role", "status"); document.body.append(d); }
     d.textContent = text; d.classList.add("on"); clearTimeout(say.t); say.t = setTimeout(() => d.classList.remove("on"), 6000);
@@ -59,7 +61,7 @@
 
   const was = known();
   const self = window.HFHAccount = {
-    ready: Promise.resolve(), me: null, user: null, get on() { return on; }, close() {}, open: msg => go(a => a.open(msg)), sync: () => go(a => a.sync()),
+    ready: Promise.resolve(), me: null, user: null, get on() { return on; }, tile, card: () => on ? tile(T()[0], T()[3]) : "", close() {}, open: msg => go(a => a.open(msg)), sync: () => go(a => a.sync()),
     checkHash() { const h = location.hash; if (!/^#account/.test(h)) return false; go(a => a.checkHash(h)); return true; },
     android: { offer(c) { caps.push(c); start(); }, profileKey: () => null },
     heard: [], hear(app, e) {   // je App und Schlüssel höchstens zwei Einträge: von wo bis wo, und nach einem eigenen Speichern der App noch einmal

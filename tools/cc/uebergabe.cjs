@@ -28,9 +28,9 @@ module.exports = async (chromium, bau) => { try {
   const kurz = f => f.evaluate(() => { HFH.ccApi().S.cc.duration = 40; });
   const row = (reg, id) => { const x = D.cc[reg].find(r => r[0] === id); return { name: D.cards[id][0], pt: id, sp: x[4], team: { slots: Object.fromEntries(x[5].map((q, i) => [i + 1, q])), libero: x[7], bench: [], subs: [], coach: null } }; };
   // Übergabe wie me/app.js toCC: ein Team (a) oder zwei gegeneinander (a, b)
-  const give = (f, a, b2, reg = 'gl', extra = {}) => f.evaluate(o => { localStorage.setItem('hfh:scan:handoff', JSON.stringify(Object.assign({ v: 2, t: Date.now(), src: 'me', run: true, est: 0, vals: {} }, o))); dispatchEvent(new Event('focus')); },
+  const give = (f, a, b2, reg = 'gl', extra = {}) => f.evaluate(o => { sessionStorage.setItem('hfh:scan:handoff', JSON.stringify(Object.assign({ v: 2, t: Date.now(), src: 'me', run: true, est: 0, vals: {} }, o))); dispatchEvent(new Event('focus')); },
     Object.assign({ reg }, row(reg, a), b2 ? { duel: 1, more: [row(reg, b2)] } : {}, extra));
-  const taken = f => f.waitForFunction(() => !localStorage.getItem('hfh:scan:handoff'), null, { timeout: 60000 }).then(() => 1).catch(() => 0);
+  const taken = f => f.waitForFunction(() => !sessionStorage.getItem('hfh:scan:handoff'), null, { timeout: 60000 }).then(() => 1).catch(() => 0);
   const done = f => f.waitForFunction(() => { const d = HFH.duellState(); return d && d.done; }, null, { timeout: 60000 }).then(() => 1).catch(() => 0);
   const hub = f => f.evaluate(() => HFH.ccApi().S.teams.filter(t => t.hub).map(t => t.name));
   await Promise.all(bau({ open, ready, kurz, row, give, taken, done, hub, ok, D }).map(f => f()));
