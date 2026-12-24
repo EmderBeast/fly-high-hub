@@ -242,10 +242,11 @@ const MAKERS = {
     const r = add(sc, { anim: "pop", ...d }, "", "subs"); const c = r.el; c.style.width = W + "px"; c.style.height = H + "px";
     const bg = document.createElement("div"); bg.style.cssText = `position:absolute;left:80px;top:0;width:${W - 160}px;height:${CH}px;background:var(--court,#e8b98e);border:8px solid var(--cline,#fbf6ee);border-top:14px solid var(--ink);box-shadow:10px 10px 0 rgba(25,23,20,.12)`; c.appendChild(bg);
     const note = (t, x, y) => { const e = document.createElement("div"); e.textContent = t; e.style.cssText = `position:absolute;left:${x}px;top:${y}px;font-size:24px;font-weight:700;letter-spacing:2px`; c.appendChild(e); };
-    note("NET", W / 2 - 24, -42); note("BENCH", 0, 560);
+    note("NET", W / 2 - 24, -42); if ((d.subs || []).length || (d.bench || []).length) note("BENCH", 0, 560);
     const mk = (t, x, y, dim) => { const e = document.createElement("div"); e.className = "tok" + (t.hl ? " hl" : ""); e.style.left = x + "px"; e.style.top = y + "px"; e.style.opacity = dim || 1;
       e.style.backgroundImage = `url(a/head/${t.id}.webp), url(a/ui/circle_${rarOf(t.id)}.webp)`; e.innerHTML = `<b>${esc(t.name)}</b>`; c.appendChild(e); return e; };
     (d.tokens || []).forEach((t) => mk(t, ...xy(t.pos)));
+    (d.bench || []).forEach((t, i) => mk(t, 330 + i * 420, 660));   // Bank ohne geplante Wechsel (Peak)
     if (d.libero) { mk(d.libero, 1590, 300); note("LIBERO", 1540, 210); }
     const n = (d.subs || []).length, bx = (i) => 190 + i * ((W - 340) / Math.max(1, n - 1 || 1));
     const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg"); svg.setAttribute("width", W); svg.setAttribute("height", H); svg.style.cssText = "position:absolute;left:0;top:0;overflow:visible"; c.appendChild(svg);
