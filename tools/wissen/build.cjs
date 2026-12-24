@@ -93,7 +93,7 @@ standPeak.sort((a, b) => (a[0] < b[0] ? -1 : a[0] > b[0] ? 1 : a[1] < b[1] ? -1 
 const peak = require("./peak-text.cjs")(path.join(HUB, "peak"), wiki.release, { made: wiki.relMade }).trim() + (standPeak.length ? `\n\n${STAND_HEAD("Beste Peak-Teams")}${standPeak.map((x) => x[3]).join("\n")}` : "");
 const files = {
   "10-beste-teams.md": `${cc.teams.trim()}${STAND_CC}\n\n${extra.soonText(cc.jpRank)}`, "11-tierliste.md": cc.tier.trim(), "12-peak.md": peak, "14-coaches.md": coaches,
-  "15-hub-seite.md": fest("15-hub-seite.md").replace("{{SEITEN}}", require("./seiten.cjs")(HUB)),
+  "15-hub-seite.md": fest("15-hub-seite.md").replace("{{SEITEN}}", require("./seiten.cjs")(HUB)).replace("{{HANDY}}", require("./seiten.cjs").handy(HUB)),
   "16-ssr-cc.md": fest("16-ssr-cc.md").replace("{{TEAMS}}", () => cc.lower), "17-formel.md": `${fest("17-formel.md")}\n\n${funde.short}`, "18-videos.md": fest("18-videos.md"),
 };
 

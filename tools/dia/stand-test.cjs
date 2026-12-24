@@ -40,6 +40,14 @@ ok('was woanders gleich geblieben ist, bleibt hier dasselbe Objekt: Eine Zeile, 
   assert.strictEqual(a.st.take(a.S), true); assert.strictEqual(a.S.goal, 6); assert.strictEqual(a.S.list[0], zeile); zeile.on = false; a.st.save(a.S); assert.strictEqual(on().list[0].on, false);
   put(s({ list: [{ n: 'a', on: false }] })); const c = window2(), z = c.S.list[0]; c.st.auto(c.S, () => { z.on = true; }); put(s()); assert.strictEqual(c.st.take(c.S), false, 'hier steht schon dasselbe'); assert.strictEqual(c.S.list[0], z); z.on = false; c.st.save(c.S); assert.strictEqual(on().list[0].on, false);
 });
+ok('Login vom anderen Server, beide Fenster stellen von selbst um, dann schaltet jemand in einem zurück: Das gilt auch im anderen', () => {
+  put({ dia: 100, day: 1, reg: 'gl' }); const a = window2(), b = window2(), login = x => x.st.auto(x.S, () => Object.assign(x.S, { dia: 900, t: 7, reg: 'jp' })); login(a); login(b);
+  a.S.reg = 'gl'; a.st.save(a.S); assert.strictEqual(b.st.take(b.S), true); assert.deepStrictEqual(b.S, { dia: 900, day: 1, reg: 'gl', t: 7 }); writes = 0; b.st.save(b.S); assert.strictEqual(writes, 0);
+});
+ok('hat das andere Fenster den Login noch nicht gesehen, ist er hier wieder neu; was hier jemand geändert hat, bleibt', () => {
+  put({ dia: 100, day: 1, reg: 'gl', goal: 5 }); const a = window2(), b = window2(); b.st.auto(b.S, () => Object.assign(b.S, { dia: 900, t: 7, reg: 'jp' })); b.S.list = [3]; a.S.goal = 9; a.st.save(a.S);
+  assert.strictEqual(b.st.take(b.S), true); assert.deepStrictEqual(b.S, { dia: 100, day: 1, reg: 'gl', goal: 9, list: [3] }); b.st.save(b.S); assert.deepStrictEqual(on().list, [3]);
+});
 ok('mit alles sichert save auch, was sich von selbst ergab', () => {
   put({ dia: 100, day: 1 }); const a = window2(); writes = 0; a.st.auto(a.S, () => { a.S.pity = 55; }); a.st.save(a.S); assert.strictEqual(writes, 0); a.st.save(a.S, true); assert.deepStrictEqual(on(), { dia: 100, day: 1, pity: 55 });
 });

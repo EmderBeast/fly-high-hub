@@ -49,8 +49,9 @@ def monthly(pid, rid, name):
                 "gem": r["TokenValue"], "daily": d[d.index(108) + 2]})
 monthly("month", 11040111, "Monthly Pass")
 monthly("premium", 11040121, "Premium Monthly Pass")
-# Saisonpass 28 Tage: 680 Sternjuwelen beim Kauf (Mall), 6 Auswahlboxen über die Stufen (battlepassreward)
-add("season", "pass", 122001, name="Premium Pass (Volleyball Pass)", extra={"days": 28, "ch": 6})
+# Saisonpass 28 Tage: Preis aus der Mall (1990101, dort ohne ItemReward), 680 Sternjuwelen beim Kauf (battletheme, BaseBattlePassReward), über die Stufen
+# (battlepassreward) 6 Auswahlboxen und auf Stufe 25 eine SSR-Memory nach Wahl (ssrm, zählt nicht im Wert). DX (1990201) und das Upgrade (1990301) nennt der Wissens-Eintrag
+add("season", "pass", 1990101, name="Premium Pass (Volleyball Pass)", extra={"gem": 680, "days": 28, "ch": 6, "ssrm": 1})
 
 # Wöchentliche Ticket-Packs
 ROM = ["I", "II", "III", "IV", "V", "VI"]
