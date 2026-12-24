@@ -499,6 +499,9 @@ const SZENEN = {
       ok(!rot.length, `zwei Fenster nebeneinander speichern zugleich: ${t}` + kurz(rot)); }
     { const W = await welt(), B = buch(), pc = await W.geraet("PC", { prozesse: true, schutz: true }), h = await W.geraet("Handy", { schutz: true }), t1 = pc.tab; await W.warte(5 * S); const t2 = await pc.auf(); await W.warte(5 * S); pc.netz = false; await auf.cc(t1, B, 0); await W.warte(S); await auf.konto(h.tab, true, "Main"); await auf.cc(h.tab, B, 1); await W.warte(10 * S);
       pc.netz = true; await Promise.all([t1, t2].map(t => t.melde("online"))); await W.warte(MIN); await ausklingen(W); gut(W, B, "das Netz ist wieder da, beide Tabs gleichen in derselben Sekunde ab"); }
+    // Danach steht wieder derselbe Text da wie vor dem ersten Wechsel, und die Meldung zum ersten kommt erst jetzt: Das war kein anderer Tab
+    { const rot = []; for (const n of [6, 12]) { const W = await welt(), B = buch(), pc = await W.geraet("PC", { prozesse: true, schutz: true, traege: 3000 }), T = pc.tab; await W.warte(5 * S); await auf.cc(T, B, 0); await W.warte(MIN); await auf.konto(T, true, "Zweit"); await W.warte(n * S); await auf.konto(T); await ausklingen(W); if (fehlt(W, B).length || verirrt(W, B).length) rot.push(n + " s"); }
+      ok(!rot.length, "ein sehr langsames Gerät, ein neues Spielkonto angelegt und gleich wieder zurück" + kurz(rot)); }
   },
   "Zwei Tabs, ein weggelegtes Gerät": async () => {
     // Die Seite lädt eine App neu oder der Browser hält sie an, während noch Meldungen unterwegs sind

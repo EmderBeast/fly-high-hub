@@ -77,12 +77,13 @@
   // put = was wir so überschrieben haben. Das kommt nach lost, sobald alles gemeldet ist. Hat danach schon wieder ein anderer geschrieben, merkt es dessen Tab
   function announce(k, v, app) {   // ohne app schreibt der Hub selbst
     const keys = keysOf(k), before = get(k), now = Date.now(); let z = sent[keys[0]]; if (before === v) return;
-    if (!z || now - z.t > 5000) { z = sent[keys[0]] = { keys, was: {}, own: {}, put: {}, L: [] }; for (const q of keys) z.was[q] = z.own[q] = get(q); }
+    if (!z || now - z.t > 60000) { z = sent[keys[0]] = { keys, was: {}, own: {}, put: {}, L: [] }; for (const q of keys) z.was[q] = z.own[q] = get(q); }
     z.L.push([k, v, before, app]); z.own[k] = v; z.t = now;
   }
   // Ein Fenster hört nur, was andere schreiben: der Hub alles von den Apps, und eine von ihnen das vom Hub
   function hear(e, app) {
-    const z = e.key && sent[keysOf(e.key)[0]], of = x => x[0] === e.key && !x[3] === !!app, i = z ? z.L.findIndex(x => of(x) && x[1] === e.newValue) : -1; if (i < 0) return;
+    const z = e.key && sent[keysOf(e.key)[0]], of = x => x[0] === e.key && !x[3] === !!app, own = x => of(x) && x[1] === e.newValue; if (!z) return;
+    let i = z.L.findIndex(x => own(x) && x[2] === e.oldValue); if (i < 0) i = z.L.findIndex(own); if (i < 0) return;   // hin und zurück gewechselt steht derselbe Text zweimal da
     if (e.oldValue !== z.L[i][2]) z.put[e.key] = e.oldValue; z.L = z.L.filter((x, j) => j > i || !of(x));
     if (!z.L.length) setTimeout(() => {
       if (z.L.length || sent[z.keys[0]] !== z) return; delete sent[z.keys[0]]; if (!Object.keys(z.put).length || Object.keys(z.put).some(k => get(k) !== z.own[k])) return;
