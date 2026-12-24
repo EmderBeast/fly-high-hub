@@ -3,7 +3,7 @@
    node tools/hub/handy-safari-test.cjs [hub-root]   (rund 30 s) */
 "use strict";
 const { spawnSync } = require("child_process"), path = require("path");
-const TEILE = { stumm: "0,5,6,14,18,20,21,33,35,36", ohne: "0,5,6,14,18,20" };
+const TEILE = { stumm: "0,5,6,14,18,20,21,33,35,36,38,39", ohne: "0,5,6,14,18,20" };
 let bad = 0;
 for (const WIE in TEILE) {
   console.log("== " + (WIE === "stumm" ? "wie Safari und Firefox" : "ohne window.navigation"));

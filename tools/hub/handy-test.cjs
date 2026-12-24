@@ -271,18 +271,31 @@ const warte = ms => new Promise(f => setTimeout(f, ms));
   const pc = async () => { const p = await auf("wiki/players", false); await p.geh("wiki/memories"); const n = await p.evaluate(() => history.length); await p.evaluate(() => HFHWrong.open()); await p.mouse.click(5, 300); await warte(400); ok(await p.evaluate(() => !window.HFHHandy) && await p.evaluate(() => history.length) === n, "am PC bleibt alles, wie es war"); await p.zu(); };
 
   // Fenster zu und im selben Augenblick eine andere Seite gewählt: unser eigener Schritt ist noch unterwegs und führte danach auf die alte Seite zurück
+  const wettlauf = async adr => {
+    const p = await auf(adr); await p.evaluate(() => { const go = History.prototype.go; History.prototype.go = function (n) { __spaet ? setTimeout(() => go.call(this, n), __spaet) : go.call(this, n); const los = __neu, d = __in; __neu = null; if (los) d < 0 ? los() : setTimeout(los, d); }; window.__spaet = 0; window.__neu = null; });
+    p.neu = (code, d = -1, spaet = 0) => p.evaluate(([code, d, spaet]) => { __in = d; __spaet = spaet; __neu = new Function(code); }, [code, d, spaet]);   // läuft d ms nach dem Schritt (-1 = sofort), spaet: so lange braucht der Schritt selbst
+    p.da = async h => { for (let i = 0; i < 50 && (await p.wo()) !== h; i++) await warte(100); return await p.wo() + await p.evaluate(() => __neu ? " (kein eigener Schritt)" : ""); }; return p;
+  };
   const rennen = async () => {
-    const p = await auf("me/compare/5501-5902"), f = p.app("me"), r = [];
-    await p.evaluate(() => { const go = History.prototype.go; History.prototype.go = function (n) { go.call(this, n); const h = window.__neu, d = window.__in; window.__neu = ""; if (h) d < 0 ? (location.hash = h) : setTimeout(() => { location.hash = h; }, d); }; });
+    const p = await wettlauf("me/compare/5501-5902"), f = p.app("me"), r = [];
     for (const d of [-1, 0, 1]) {
       await f.waitForSelector('#pg-compare[data-ready="1"][data-pair="5501-5902"]'); await f.locator("[data-pick=b]").tap(); await f.waitForSelector("dialog.vs-dlg[open]"); await p.waitForFunction(() => (history.state || {}).fenster);
-      await p.evaluate(d => { window.__in = d; window.__neu = "me/compare/5304-5701"; }, d); await f.locator(".vs-dlg [data-close]").first().tap(); await warte(900); r.push(await p.evaluate(() => location.hash.slice(1) + (window.__neu ? " (kein eigener Schritt)" : "")));
+      await p.neu('location.hash = "me/compare/5304-5701"', d); await f.locator(".vs-dlg [data-close]").first().tap(); await warte(900); r.push(await p.da("me/compare/5304-5701"));
       await p.tipp(); await p.evaluate(() => { location.hash = "me/compare/5501-5902"; });
     }
     ok(r.every(x => x === "me/compare/5304-5701"), "Fenster zu und sofort weiter: die neue Seite bleibt, auch wenn das Aufräumen noch läuft", r.join(" | ")); await p.zu();
   };
+  const APP = 'document.querySelector("#main iframe.on").contentWindow', RENNEN = [["wiki/players", 'location.hash = "wiki/banners"; location.hash = "wiki/memories"', "wiki/memories", "zwei Seiten kurz hintereinander, die zweite gilt"],
+    ["wiki/players", 'setTimeout(() => { location.hash = "cc/lineup"; }, 300)', "cc/lineup", "der Schritt kommt erst nach zwei Sekunden an", "wiki/players", 2000], ["wiki/players", APP + '.location.hash = "player-5701"', "wiki/player-5701", "Karte in der Liste angetippt"],
+    ["peak/lineup", APP + ".document.querySelector('.pk-bnav button[data-k=\"3\"]').click()", "peak/improve", "Reiter in Peak angetippt (kein eigener Schritt)", "wiki/home"], ["peak/meta", APP + ".document.querySelector('[data-mine]').click()", "peak/lineup", "Peak wechselt selbst die Seite"]];
+  const sofort = async ([wo, code, hin, was, danach = wo, spaet = 0]) => {
+    const p = await wettlauf(); await p.geh(wo); if (wo === "peak/meta") await p.app("peak").waitForSelector("[data-mine]", { state: "attached" });
+    await p.tipp(); await p.neu(code, -1, spaet); await p.locator("#menuBtn").tap(); await p.waitForFunction(() => (history.state || {}).fenster); await p.touchscreen.tap(380, 500); const da = await p.da(hin); await warte(spaet ? 2300 : 500);
+    const bleibt = await p.da(hin); await p.evaluate(() => { __spaet = 0; }); await p.zurueck(); const r = await p.da(danach);
+    ok(da === hin && bleibt === hin && r === danach && !p.fehler.length, "Menü zu und sofort weiter: " + was + ", dann führt Zurück zur Seite davor", [da, bleibt, r, ...p.fehler].join(" | ")); await p.zu();
+  };
 
-  const L = [...Object.entries(WEGE).map(w => () => weg(w)), erstesWiki, umleitung, ...Object.entries(FENSTER).map(f => () => einFenster(f)), vonSelbst, ausDemMenue, imRahmen, stelle, runter, pc, vor, weiterMitFenster, karteWaehlen, ausDerApp, neuGeladen, tablet, videos, runter2, beitrag, ausDemPopup, ohneTipp, haengt, langsam, zweiFenster, nurKlick, peakKreuz, rahmenZurueck, vorMitLuecke, rennen];
+  const L = [...Object.entries(WEGE).map(w => () => weg(w)), erstesWiki, umleitung, ...Object.entries(FENSTER).map(f => () => einFenster(f)), vonSelbst, ausDemMenue, imRahmen, stelle, runter, pc, vor, weiterMitFenster, karteWaehlen, ausDerApp, neuGeladen, tablet, videos, runter2, beitrag, ausDemPopup, ohneTipp, haengt, langsam, zweiFenster, nurKlick, peakKreuz, rahmenZurueck, vorMitLuecke, rennen, ...RENNEN.map(w => () => sofort(w))];
   const NUR = process.env.NUR, noch = []; let i = 0, bad = 0;
   const teil = async k => { const z = []; await HEFT.run(z, async () => { try { await L[k](); } catch (e) { ok(false, `Teil ${k} bricht ab`, e.message.slice(0, 300)); } }); return z; };
   const rot = z => z.filter(([c]) => !c), zeige = z => { bad += rot(z).length; for (const [c, t, mehr] of z) console.log((c ? "ok  " : "FEHLER ") + t + (c || !mehr ? "" : "\n       " + mehr)); };
