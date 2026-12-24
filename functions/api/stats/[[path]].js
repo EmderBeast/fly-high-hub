@@ -24,7 +24,7 @@ import { sessionUid, isAdmin } from "../../../chat-api/token.js";
 import { readText } from "../../../chat-api/body.js";
 import { netOf } from "../../../chat-api/limit.js";
 import { tables } from "../../../chat-api/once.js";
-const AREAS = new Set(["wiki", "cc", "peak", "scan", "pot", "me", "teams", "cards", "events", "tools", "pro", "video", "t", "account", "search"]);
+const AREAS = new Set(["wiki", "cc", "peak", "scan", "pot", "me", "teams", "cards", "events", "tools", "pro", "video", "t", "account", "search", "page"]);   // page = feste Seiten (tools/seiten)
 const BOTS = /bot|crawl|spider|slurp|preview|headless|lighthouse|facebookexternalhit|embedly|whatsapp|telegrambot|discordbot|curl|wget|python|node-fetch|axios/i;
 const ORIGINS = /^https:\/\/([\w-]+\.)?fly-high-hub\.pages\.dev$|^https:\/\/fly-high-hub\.emder\.workers\.dev$|^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/;
 const SCHEMA = [

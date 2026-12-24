@@ -205,6 +205,6 @@ Not in this knowledge: how many attempts the club has and which rewards it gets.
     Object.entries(worn).sort((a, b) => b[1].teams.size - a[1].teams.size)
       .map(([id, w]) => `- ${mem.get(+id).name.replace(/[^:]*$/, title)} (${mem.get(+id).pos}): in ${w.teams.size} von ${teamCount} Teams, auf ${[...w.by].join(", ")}`).join("\n");
   const jpRank = (id) => { const x = (per[id] || []).find((q) => q.reg === "jp"); return x ? `${x.x.t === "L" ? "Libero" : x.x.t}${x.x.t === "L" ? ` Platz ${x.rk}` : ""} (${D(x.x.v)})` : ""; };
-  return { version, teams, tier, chunks, best, lower, jpRank, tierData: T, dates: { tier: T.date, pot: P.date } };
+  return { version, teams, tier, chunks, best, why: BEST_WHY, lower, jpRank, tierData: T, dates: { tier: T.date, pot: P.date } };
 };
 module.exports.grab = grab;
