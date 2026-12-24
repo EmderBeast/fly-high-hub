@@ -170,6 +170,14 @@ const warte = ms => new Promise(f => setTimeout(f, ms));
     await (await auswahl(p)).locator("dialog [data-id]:not([aria-current])").nth(3).tap(); for (let i = 0; i < 30 && !await p.evaluate(() => gos); i++) await warte(50); const vorher = await p.evaluate(() => gos); await p.evaluate(() => { location.hash = "wiki/players"; }); await warte(700);
     ok(vorher === 1 && await p.wo() === "wiki/players" && await p.rahmen() === "wiki#players", "langsam: Karte gewählt und gleich auf einen Link getippt, der Link öffnet sich", [vorher, await p.wo(), await p.rahmen()].join(" | ")); await p.zu();
   };
+  const vorMitLuecke = async () => {   // Tablet: aus Chat und Menü heraus weiter, zurück, wieder vor, und noch während der Hub den alten Schritt überspringt, geht die Suche auf
+    const p = await auf("wiki/players", { width: 820, height: 1180 }); await p.geh("wiki/memories"); await p.locator(".chatbtn").tap(); await warte(400); await p.locator("#menuBtn").tap(); await warte(400);
+    await p.locator('#side a[href="#wiki/home"]').first().tap(); await p.steht("wiki/home"); await p.evaluate(() => { const x = document.querySelector("#hfhchat .x, #hfhchat [data-close], #hfhchat .pclose"); if (x) x.click(); }); await warte(500);
+    for (let i = 0; i < 3 && (await p.wo() !== "wiki/memories" || await p.evaluate(() => (history.state.fenster || {}).k)); i++) { await p.zurueck(); await warte(300); } const start = await p.wo() + " " + await p.evaluate(() => history.state.hub);
+    await p.evaluate(() => { const go = History.prototype.go; History.prototype.go = function (n) { setTimeout(() => go.call(this, n), 700); }; }); await p.goForward({ waitUntil: "commit" }).catch(() => {}); await warte(300); await p.locator("#searchBtn").tap(); await warte(1300);
+    const da = await fenster(p), wo = await p.wo(), k = await p.evaluate(() => (history.state.fenster || {}).k || 0), r = await wege(p, ["zurueck"]);
+    ok(da && wo === "wiki/home" && k === 1 && r === "wiki/home", "Tablet, langsam: Vor über einen alten Schritt, inzwischen Suche auf, Zurück schließt nur die Suche", [start, da, wo, k, r].join(" | ")); await p.zu();
+  };
   const zweiFenster = async () => {   // eins ging von selbst auf, das zweite hat jemand angetippt: Zurück schließt sie einzeln
     const p = await auf("wiki/players"), w = p.app("wiki"); await p.geh("wiki/memories"); await w.evaluate(() => { const d = document.createElement("dialog"); d.id = "probe"; d.textContent = "Fenster"; document.body.append(d); d.showModal(); }); await warte(300);
     await p.locator("#menuBtn").tap(); await warte(500); const zwei = await probeOffen(p) && await fenster(p); await p.zurueck(); const eins = await probeOffen(p) && !(await fenster(p)); await p.zurueck(); const keins = !(await probeOffen(p)) && await p.wo() === "wiki/memories"; await p.zurueck();
@@ -253,7 +261,7 @@ const warte = ms => new Promise(f => setTimeout(f, ms));
   };
   const pc = async () => { const p = await auf("wiki/players", false); await p.geh("wiki/memories"); const n = await p.evaluate(() => history.length); await p.evaluate(() => HFHWrong.open()); await p.mouse.click(5, 300); await warte(400); ok(await p.evaluate(() => !window.HFHHandy) && await p.evaluate(() => history.length) === n, "am PC bleibt alles, wie es war"); await p.zu(); };
 
-  const L = [...Object.entries(WEGE).map(w => () => weg(w)), erstesWiki, umleitung, ...Object.entries(FENSTER).map(f => () => einFenster(f)), vonSelbst, ausDemMenue, imRahmen, stelle, runter, pc, vor, weiterMitFenster, karteWaehlen, ausDerApp, neuGeladen, tablet, videos, runter2, beitrag, ausDemPopup, ohneTipp, haengt, langsam, zweiFenster, nurKlick, peakKreuz, rahmenZurueck];
+  const L = [...Object.entries(WEGE).map(w => () => weg(w)), erstesWiki, umleitung, ...Object.entries(FENSTER).map(f => () => einFenster(f)), vonSelbst, ausDemMenue, imRahmen, stelle, runter, pc, vor, weiterMitFenster, karteWaehlen, ausDerApp, neuGeladen, tablet, videos, runter2, beitrag, ausDemPopup, ohneTipp, haengt, langsam, zweiFenster, nurKlick, peakKreuz, rahmenZurueck, vorMitLuecke];
   const NUR = process.env.NUR; let i = 0;
   await Promise.all([0, 1, 2, 3].map(async () => { while (i < L.length) { const k = i++; if (NUR && !NUR.split(",").includes(String(k))) continue; try { await L[k](); } catch (e) { ok(false, `Teil ${k} bricht ab`, e.message.slice(0, 300)); } } }));
   await b.close(); server.close(); console.log(bad ? `\n${bad} Fehler` : "\nalles gut"); process.exit(bad ? 1 : 0);

@@ -64,7 +64,7 @@
   }
   addEventListener("popstate", () => {
     const selbst = !taste && nummer() === ziel; lauf = S.lauf().richtung;   // selbst: geh() räumt nur auf, inzwischen kann schon das nächste Fenster offen sein, das bleibt
-    if (lauf && !selbst) getippt = false;
+    if (lauf && !selbst && !window.navigation) getippt = false;   // sonst weiß es „navigate“ genauer
     if (selbst && mit) history.replaceState(history.state, "", mit);
     mit = "";
     if (lauf < 0 && !selbst) offene().slice(soll()).reverse().forEach(zu);
