@@ -57,6 +57,7 @@ window.HFH_HEADS = {"1101":"img/head/1101.webp","1102":"img/head/1102.webp","110
   if(!S.tix || typeof S.tix!=='object'){
     const get = k => { try { return JSON.parse(localStorage.getItem(k)) || {}; } catch(e){ return {}; } }, n = v => Math.min(99999, Math.max(0, Math.floor(Number(v)) || 0)), p = get('hfh-pullplan-v1');
     S.tix = {sp:n(p.tix)||n((S.cp||{}).tix), ur:n(p.tixU), mem:n(p.tixM===undefined ? (get('hfh:konto:res').res||{}).memoryTickets : p.tixM)};
+    S.kontoT = Math.max(+S.kontoT||0, +p.kontoT||0); // Logins, aus denen der Pull-Planer die Tickets schon hat
   }
   // Pauschalen, die die Events (lib/diaev.js) bis zum letzten bekannten Event ersetzen (18.12.2026)
   const EVSRC = {'Match Streak 2v2':'streak2','Match Streak 3v3':'streak3','Character Event':'sp'};
@@ -74,7 +75,8 @@ window.HFH_HEADS = {"1101":"img/head/1101.webp","1102":"img/head/1102.webp","110
     S.v = 2; try{ localStorage.setItem(KEY, JSON.stringify(S)); }catch(e){}
   })();
   const EVX = ()=> window.HFHDiaEv || null;
-  function save(){ try{ localStorage.setItem(KEY, JSON.stringify(S)); }catch(e){} }
+  let fremd = false; // true, solange ein Stand aus einem anderen Tab nur angezeigt wird: dann nichts speichern, dort wird vielleicht gerade getippt
+  function save(){ if(fremd) return; try{ localStorage.setItem(KEY, JSON.stringify(S)); }catch(e){} }
 
   const $ = id => document.getElementById(id);
   // Eingaben begrenzen: leer oder Unsinn = 0, nichts unter 0 (nur Einnahmen dürfen negativ sein), höchstens 1 Mrd. – sonst sprengen die Zahlen die Kästen
@@ -82,20 +84,29 @@ window.HFH_HEADS = {"1101":"img/head/1101.webp","1102":"img/head/1102.webp","110
   // Konto aus dem Spiel (App "Fly High Hub" / PC-Mitschnitt, 13.12.2026): Diamanten-Stand vom Login übernehmen.
   // cc/kontotake.js legt {t: Login-Zeit, res: {diamonds, spTickets, pity, ...}} in "hfh:konto:res"; neuer als der letzte Stand = übernehmen.
   // Startdatum = Tag des Logins (die Simulation rechnet von dort weiter), heutige Belohnungen gelten als noch nicht abgeholt.
-  // Fehlt im Mitschnitt ein Teil (etwa die Diamanten), läuft der alte Wert bis zum Login-Tag weiter. Das geht erst, wenn die Events da sind (ready).
-  const KRES = {sp:'spTickets', ur:'ultraTickets', mem:'memoryTickets'};
+  // Fehlt im Mitschnitt ein Paket, kennt der Login nur einen Teil: Der Rest bleibt vom alten Stand, und der ältere von beiden wird bis zum Tag des
+  // jüngeren weitergerechnet. Das geht erst, wenn die Events da sind (ready).
+  const BAL = ['dia','sp','ur','mem'], KRES = {dia:'diamonds', sp:'spTickets', ur:'ultraTickets', mem:'memoryTickets'};
+  const stand = ()=>({dia:num(S.cur), sp:num(S.tix.sp), ur:num(S.tix.ur), mem:num(S.tix.mem)});
   function kontoRes(ready){
     let k = null; try { k = JSON.parse(localStorage.getItem('hfh:konto:res')); } catch(e){}
-    const r = (k && k.res) || {}, has = n => typeof r[n] === 'number', tk = Object.keys(KRES), all = has('diamonds') && tk.every(n=>has(KRES[n]));
-    if(!(k && +k.t > (+S.kontoT || 0)) || !(has('diamonds') || tk.some(n=>has(KRES[n]))) || !(all || ready)) return false;
-    const day = iso(new Date(+k.t)); if(!all) roll(day);
-    if(has('diamonds')){ S.cur = num(r.diamonds); delete S.rolled; }
-    tk.forEach(n=>{ if(has(KRES[n])) S.tix[n] = num(r[KRES[n]]); });
-    if(all){ S.startDate = day; S.todayDone = false; }
-    S.kontoT = +k.t; save(); return true;
+    const r = (k && k.res) || {}, kennt = BAL.filter(n=>typeof r[KRES[n]]==='number'), ganz = kennt.length===BAL.length;
+    if(!(k && +k.t > (+S.kontoT || 0)) || !kennt.length || !(ganz || ready)) return false;
+    const day = iso(new Date(+k.t)), old = S.startDate||today, was = stand(), login = {}; BAL.forEach(n=>{ login[n] = num(r[KRES[n]]); });
+    const a = ganz ? login : grow(was, old, day, S.todayDone), b = ganz ? login : grow(login, day, old), neu = {}; BAL.forEach(n=>{ neu[n] = kennt.includes(n) ? b[n] : a[n]; });
+    if(kennt.includes('dia')){ S.rolled = b===login ? null : {from:day, old:login.dia}; S.todayDone = false; }
+    else if(day > old){ S.rolled = {from:old, old:was.dia}; S.todayDone = false; }
+    setStand(neu); S.startDate = ganz || day > old ? day : old; S.kontoT = +k.t; save(); return true;
   }
   kontoRes();
-  addEventListener('storage', e => { if(e.key === 'hfh:konto:res' && kontoRes(rollDone) && window.HFHDiaRe) window.HFHDiaRe(); });
+  addEventListener('storage', e => {
+    if(e.key === 'hfh:konto:res'){ if(kontoRes(rollDone) && window.HFHDiaRe){ fill(); window.HFHDiaRe(); } return; }
+    // Ein zweiter Tab (oder der Abgleich mit dem Hub-Konto) hat den Stand geändert: übernehmen, sonst schreibt dieser hier beim nächsten Tippen den alten zurück
+    if(e.key !== KEY) return; let n = null; try { n = JSON.parse(e.newValue); } catch(err){}
+    if(!n || !Array.isArray(n.sources)) return;
+    if(!n.tix || typeof n.tix!=='object') n.tix = S.tix;
+    S = n; fill(); if(!rollDone) return; fremd = true; try { window.HFHDiaRe(); } finally { fremd = false; }
+  });
 
   // ---------- Simulation ----------
   // Zeilen der Tabelle für den Kern; Tickets der bekannten Quellen kommen über den Namen dazu
@@ -107,12 +118,16 @@ window.HFH_HEADS = {"1101":"img/head/1101.webp","1102":"img/head/1102.webp","110
     C.walk(i, i.start+Math.max(0,days), (d,st)=>{ out.push({d:addDays(start,d-i.start), bal:st.dia, sp:st.sp-(h.sp||0), ur:st.ur-(h.ur||0), mem:st.mem-(h.mem||0)}); });
     return out;
   }
-  // „Dein Stand“ auf den Morgen eines späteren Tages bringen: Diamanten und Tickets zusammen
+  function setStand(o){ S.cur = o.dia; S.tix = {sp:o.sp, ur:o.ur, mem:o.mem}; }
+  // Was aus einem Stand vom Tag a bis zum Morgen des Tages b wird (done = die Belohnungen von Tag a sind schon drin)
+  function grow(have, a, b, done){
+    if(!(a < b)) return have;
+    const was = S.startDate; S.startDate = a; const i = coreInp(); S.startDate = was;
+    return C.stock(Object.assign({}, i, {have, done:!!done}), C.dn(b)-1);
+  }
   function roll(to){
-    const n = daysBetween(S.startDate||today, to); if(!(n > 0)) return;
-    const e = simulate(n-1)[n-1]; S.rolled = {from: S.startDate||today, old: num(S.cur)};
-    S.cur = e.bal; ['sp','ur','mem'].forEach(k=>{ S.tix[k] = num(S.tix[k]) + e[k]; });
-    S.startDate = to; S.todayDone = false;
+    const from = S.startDate||today; if(!(from < to)) return;
+    S.rolled = {from, old:num(S.cur)}; setStand(grow(stand(), from, to, S.todayDone)); S.startDate = to; S.todayDone = false;
   }
   function recurringPerDay(){ return C.perDay(coreSources(), 'dia'); }
 
@@ -155,9 +170,12 @@ window.HFH_HEADS = {"1101":"img/head/1101.webp","1102":"img/head/1102.webp","110
   $('add').onclick = ()=>{ S.sources.push({name:_t('Neue Einnahme'),amount:0,freq:'daily',day:1,date:today,on:true}); renderSources(); update(); };
 
   // ---------- Inputs ----------
-  function bindInputs(){
+  function fill(){
     $('cur').value = S.cur; $('startDate').value = S.startDate; $('todayDone').checked = !!S.todayDone;
     $('goal').value = S.goal; $('pull').value = S.pull; $('pull2').value = S.pull; $('target').value = S.target;
+  }
+  function bindInputs(){
+    fill();
     ['cur','goal'].forEach(k=>$(k).addEventListener('input',()=>{ S[k]=$(k).value; update(); }));
     // Beim Tippen eines Datums meldet der Browser auch Zwischenstände wie das Jahr 0002. Gerechnet wird nur mit Tagen, die sein können;
     // verlässt man das Feld, steht dort wieder der Tag, der zählt.
@@ -399,7 +417,7 @@ window.HFH_HEADS = {"1101":"img/head/1101.webp","1102":"img/head/1102.webp","110
   function tutAuto(){ if(location.hash!=='#diamanten'){ if(!tut.hidden){ tut.hidden = true; tutApply(); } return; } /* andere Unterseite: Tutorial nicht darüber stehen lassen */ let seen = '1'; try{ seen = localStorage.getItem(KEY+'-tut'); }catch(e){} if(!seen && tut.hidden) tutOpen(); }
   addEventListener('hashchange', tutAuto); setTimeout(tutAuto, 300);
 
-  window.HFHDiaRe = ()=>{ if(!rollDone && EVX() && window.HFHW){ rollForward(); $('cur').value = S.cur; $('startDate').value = S.startDate; $('todayDone').checked = !!S.todayDone; save(); } if(diaHidden()){ lazyRe = true; return; } lazyRe = false; renderSources(); update(); showRoll(); tutLabels(); if(!tut.hidden) tutDraw(); };
+  window.HFHDiaRe = ()=>{ if(!rollDone && EVX() && window.HFHW){ rollForward(); fill(); save(); } if(diaHidden()){ lazyRe = true; return; } lazyRe = false; renderSources(); update(); showRoll(); tutLabels(); if(!tut.hidden) tutDraw(); };
   $('cur').addEventListener('input', ()=>{ if(S.rolled){ S.rolled=null; save(); showRoll(); } });
   $('startDate').addEventListener('input', ()=>{ if(S.rolled){ S.rolled=null; save(); showRoll(); } });
 })();

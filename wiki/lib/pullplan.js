@@ -132,7 +132,12 @@
     P.kontoT = +k.t; save(); return true;
   }
   kontoRes();
-  addEventListener("storage", (e) => { if (e.key === "hfh:konto:res" && kontoRes()) try { render(); } catch (err) {} });
+  addEventListener("storage", (e) => {
+    let neu = e.key === "hfh:konto:res" && kontoRes();
+    // Ein zweiter Tab (oder der Abgleich mit dem Hub-Konto) hat den Plan geändert: übernehmen, sonst schreibt dieser hier beim nächsten Tippen den alten zurück
+    if (e.key === KEY) { let n = null; try { n = JSON.parse(e.newValue); } catch (err) {} if (n && n.want && typeof n.want === "object") { P = n; if (!P.sel || typeof P.sel !== "object") P.sel = {}; migrate(); neu = true; } }
+    if (neu && !(tab && tab.hidden)) try { render(); } catch (err) { console.warn("pullplan", err); }
+  });
 
   // ---------------------------------------------------------------- Eingaben für den Kern
   // Die Tickets stehen beim Diamanten-Stand (lib/rechner.js, HFHDia.tix), denn beides gilt für denselben Tag
