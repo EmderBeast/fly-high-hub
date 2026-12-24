@@ -89,11 +89,11 @@
     if (neu) {
       // alt = der Login, den die alte Fassung zuletzt übernommen hat (tixT: Der neue Pull-Planer hat schon gespeichert, kontoT gehört dann ihm).
       // Ihre Tickets können seitdem von Hand geändert sein und gelten weiter, bis ein neuerer Login kommt.
-      const p = read(PKEY) || {}, k = read("hfh:konto:res") || {}, r = k.res || {}, t = +k.t || 0, alt = +(p.v === 2 || p.tixT !== undefined ? p.tixT : p.kontoT) || 0, old = { sp: p.tix, ur: p.tixU };
+      const p = read(PKEY) || {}, k = read("hfh:konto:res") || {}, alt = +(p.v === 2 || p.tixT !== undefined ? p.tixT : p.kontoT) || 0, old = { sp: p.tix, ur: p.tixU };
       S.tix = {};
       KINDS.forEach((n) => {
-        const g = t && typeof r[KRES[n]] === "number" ? cnt(r[KRES[n]]) : null, c = g !== null && (t > alt || old[n] === undefined) ? g : cnt(old[n] || (g === null && n === "sp" ? S.cp.tix : 0));
-        S.tix[n] = [c, c === g && (t >= alt || old[n] === undefined) ? iso(new Date(t)) : firstDay(S)];
+        const [z, t] = (k.res && ausLogin(k, KRES[n])) || [], g = +t > 0 ? cnt(z) : null, c = g !== null && (t > alt || old[n] === undefined) ? g : cnt(old[n] || (g === null && n === "sp" ? S.cp.tix : 0));
+        S.tix[n] = [c, c === g && (t >= alt || old[n] === undefined) ? iso(new Date(+t)) : firstDay(S)];
       });
     }
     KINDS.forEach((n) => { const [c, d] = Array.isArray(S.tix[n]) ? S.tix[n] : []; S.tix[n] = [cnt(c), Math.abs(days(String(d), today)) <= 3660 ? d : firstDay(S)]; });

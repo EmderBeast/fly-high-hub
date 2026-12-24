@@ -55,6 +55,8 @@ ok('ein Login geht vor, und fehlt ihm eine Zahl, gilt die aus dem Login davor mi
   put('hfh:konto:res', { t: T1, res: { spTickets: 41, memoryTickets: 5, pity: 12 }, vor: { diamonds: [9000, T0], ultraPity: [77, T0] } }); let S = auf(Object.assign(vorgabe('2026-12-01'), { cur: '1500' }));
   assert.ok(S.cur > 9000 && S.kontoT === T1); assert.deepStrictEqual(S.rolled, { from: '2026-12-21', old: 9000 }); assert.deepStrictEqual([S.tix.sp, S.tix.mem[0]], [[41, '2026-12-24'], 5]); const P = { v: 2 }; Q.pity(P); assert.deepStrictEqual([P.pity, P.pityU], [12, 77]);
   S = auf(Object.assign(Q.defaults(), { cur: 1500, own: 1, startDate: '2026-12-24', tix: KEINE, kontoT: T0 })); assert.strictEqual(S.cur, 1500, 'nach dem ersten Login eingetragen: bleibt');
+  put('hfh:konto:res', { t: T1, res: { diamonds: 9100 }, vor: { spTickets: [50, T0], ultraTickets: [3, T0 - 864e5] } }); S = Q.defaults(); Q.heal(S); // der Rechner war noch nie offen
+  assert.deepStrictEqual([S.cur, S.tix.sp, S.tix.ur, S.tix.mem[0]], [9100, [50, '2026-12-21'], [3, '2026-12-20'], 0]);
   put('hfh:konto:res', { t: T1, res: { spTickets: 41 }, vor: { diamonds: ['x'], pity: 'x' } }); assert.strictEqual(auf(Q.defaults()).cur, 0, 'kaputte Angaben schaden nicht');
 });
 // cc/kontotake.js schreibt den Login: Was ihm fehlt, bleibt aus dem davor stehen, aber nur, wenn es hier ein einziges Spielkonto gibt
