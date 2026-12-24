@@ -19,7 +19,7 @@
   const T = (d, e) => de ? d : e;
   const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const num = (v, d = 1) => { const r = Math.round(v * 10 ** d) / 10 ** d; return (Number.isInteger(r) ? String(r) : r.toFixed(d)).replace('.', de ? ',' : '.'); };
-  const pc = v => num(v) + (de ? ' %' : '%');
+  const pc = v => num(v) + (de ? ' %' : '%'), quote = v => v > 0 && v < 0.95 ? T('unter 1 %', 'under 1%') : pc(v);   // quote = Siegquote in Peak: Ein kleines Konto gewinnt selten, aber nicht nie
   const md = s => esc(s).replace(/\*\*(.+?)\*\*/g, '<b>$1</b>');
   const card = id => D.cards[id] || [String(id), '', '', ''];
   const name = id => card(id)[0];
@@ -131,7 +131,7 @@
     let tz = '';
     try {
       const I = saveInputs(), R = I.warte ? nachladen() : HFHSave.plan(D, I);
-      const erst = v => T('erstes Team', 'first team') + ', ' + pc(v);
+      const erst = v => T('erstes Team', 'first team') + ', ' + quote(v);
       const was = (pl, isCC) => isCC ? (R.cc.now.v > 0 ? '+' + pc(pl.d) : erst(pl.v)) : ['def', 'atk'].map(k => peakSeite(pl, R.peak.now, k)).filter(x => x.besser).map(x => x.neu ? `${x.lab}: ${erst(x.v)}` : `${x.lab} +${num(x.d)}${T(' Pp.', ' pts')}`).join(' · ');
       const say = (pl, isCC) => !pl.pick.length ? T('sparen', 'save') : pl.pick.map(name).map(esc).join(' + ') + ` (${was(pl, isCC)})`;
       tz = `<div class="box hi row"><span>🐷 <b>${T('Worauf sparen?', 'What to save for?')}</b> ${R ? `CC: <b>${say(R.cc.plan, 1)}</b> · Peak: <b>${say(R.peak.plan, 0)}</b>` : T('rechnet …', 'working it out …')}</span><span class="sp"></span><button type="button" class="btn sm pri" data-go="#me/save">${T('Ganzer Plan', 'Full plan')}</button></div>`;
@@ -209,7 +209,7 @@
     const t = p.best || p.close[0]; if (!t) return `<div class="box"><b>${k === 'def' ? T('Abwehr', 'Defense') : T('Angriff', 'Attack')}</b><p class="muted small">${T('Keine Daten', 'No data')}</p></div>`;
     const lab = k === 'def' ? T('Abwehr (Defense)', 'Defense') : T('Angriff (Attack)', 'Attack');
     const val = k === 'def' ? T('hält', 'holds') : T('gewinnt', 'wins'), dazu = [t.spec && 'Specialty: ' + esc(t.spec), p.top && p.top.sc > t.sc && T('bestes Team der Meta', 'best meta team') + ': ' + pc(p.top.sc)].filter(Boolean);
-    return `<div class="box${p.best ? ' hi' : ''}" style="padding:12px"><div class="row"><b>${lab}</b><span class="sp"></span><span class="good"><b>${pc(t.sc)}</b> ${val}</span></div>${t.jp ? `<p class="small muted">${jpNote(t)}</p>` : ''}
+    return `<div class="box${p.best ? ' hi' : ''}" style="padding:12px"><div class="row"><b>${lab}</b><span class="sp"></span><span class="good"><b>${quote(t.sc)}</b> ${val}</span></div>${t.jp ? `<p class="small muted">${jpNote(t)}</p>` : ''}
       ${p.best ? '' : `<p class="small warn">${T('Fehlt dir noch', 'Still missing')}: ${t.miss.map(name).join(', ')}</p>`}
       ${teamHtml(t.s, t.e, t.li, O, mitErsatz(t))}${(t.ers || []).length ? `<p class="small">${ersatzTxt(t.ers)}</p>` : ''}${dazu.length ? `<p class="small muted">${dazu.join(' · ')}</p>` : ''}</div>`;
   }
@@ -372,7 +372,7 @@
     // ---- Plan je Modus
     // Hinter jedem Banner steht, wie stark die Teams danach sind. Manche Karte hilft erst zusammen mit einer späteren: Das steht dann da, statt zweimal derselbe Wert
     const steps = (pl, isCC, v0) => pl.steps.map((st, i) => {
-      const vor = i ? pl.steps[i - 1] : v0, m = k => st[k] - vor[k] >= 0.05, z = isCC ? m('v') ? pc(st.v) : '' : [m('def') ? `${T('Abwehr', 'defense')} ${pc(st.def)}` : '', m('atk') ? `${T('Angriff', 'attack')} ${pc(st.atk)}` : ''].filter(Boolean).join(', ');
+      const vor = i ? pl.steps[i - 1] : v0, m = k => st[k] - vor[k] >= 0.05, z = isCC ? m('v') ? pc(st.v) : '' : [m('def') ? `${T('Abwehr', 'defense')} ${quote(st.def)}` : '', m('atk') ? `${T('Angriff', 'attack')} ${quote(st.atk)}` : ''].filter(Boolean).join(', ');
       return `<li><b>${esc(name(st.id))}</b> – ${st.pulls} ${T('Züge', 'pulls')}${st.tix ? ` (${st.tix} ${T('Tickets', 'tickets')})` : ''}, ${nf(st.cost)} 💎 · ${T('übrig', 'left')} ${nf(st.after)} 💎 · ${z ? `${T('dann', 'then')} <b class="good">${z}</b>` : `<span class="muted">${T('hilft erst mit einer späteren Karte', 'only helps with a later card')}</span>`}</li>`; }).join('');
     const cand = id => R.cands.find(c => c.id === id);
     const when = c => c.live ? T(`läuft bis ${fmtDate(c.e)}`, `live until ${fmtDate(c.e)}`) : (c.est ? '≈ ' : '') + `${fmtDate(c.s)} (${inDays(days(c.s))})` + (c.est ? T(' · geschätzt aus JP', ' · estimated from JP') : '');
@@ -380,10 +380,10 @@
       const isCC = mode === 'cc', X = isCC ? R.cc : R.peak, pl = X.plan, heute = X.now, inKl = x => x.jp ? ` (${jpNote(x)})` : '';
       const ttl = isCC ? `🏐 Club Contest` : `⛰️ Peak`;
       const now = isCC ? (heute.v > 0 ? T(`Heute: <b>${pc(heute.v)}</b> im Mittel der vier Boss-Typen (${perHtml(heute.r.per)}`, `Now: <b>${pc(heute.v)}</b> as the average of the four boss types (${perHtml(heute.r.per)}`) + (heute.jp ? ', ' + jpNote(heute) : '') + ')' : T('Heute: mit deinen Karten ist noch kein gemessenes Team komplett. Am nächsten: ', 'Now: none of the measured teams is complete with your cards yet. Closest: ') + R.cc.close.map(x => `${esc(name(x.r.id))} ${pc(x.r.v)}${x.r.nur ? T(' gegen ', ' vs ') + OPP[x.r.nur] : ''} (${T('fehlt', 'missing')} ${x.miss.map(name).map(esc).join(', ')}${jpNote(x.r) && ', ' + jpNote(x.r)})`).join('; '))
-        : heute.def.v > 0 || heute.atk.v > 0 ? T('Heute: ', 'Now: ') + [heute.def.v > 0 ? T(`Abwehr hält <b>${pc(heute.def.v)}</b>`, `defense holds <b>${pc(heute.def.v)}</b>`) + inKl(heute.def) : T('für die Abwehr noch kein Team komplett', 'no defense team complete yet'),
-          heute.atk.v > 0 ? T(`Angriff gewinnt <b>${pc(heute.atk.v)}</b>`, `attack wins <b>${pc(heute.atk.v)}</b>`) + inKl(heute.atk) : T('für den Angriff noch kein Team komplett', 'no attack team complete yet')].join(', ')
+        : heute.def.v > 0 || heute.atk.v > 0 ? T('Heute: ', 'Now: ') + [heute.def.v > 0 ? T(`Abwehr hält <b>${quote(heute.def.v)}</b>`, `defense holds <b>${quote(heute.def.v)}</b>`) + inKl(heute.def) : T('für die Abwehr noch kein Team komplett', 'no defense team complete yet'),
+          heute.atk.v > 0 ? T(`Angriff gewinnt <b>${quote(heute.atk.v)}</b>`, `attack wins <b>${quote(heute.atk.v)}</b>`) + inKl(heute.atk) : T('für den Angriff noch kein Team komplett', 'no attack team complete yet')].join(', ')
           : T('Heute: mit deinen Karten ist noch kein Peak-Team komplett.', 'Now: your cards do not complete any Peak team yet.');
-      const seite = k => { const x = peakSeite(pl, heute, k); return x.v > 0 ? `${x.lab} <b${x.besser ? ' class="good"' : ''}>${pc(x.v)}</b>${x.besser ? ` (${x.neu ? T('erstes Team', 'first team') : pp(x.d)})` : ''}` : ''; };
+      const seite = k => { const x = peakSeite(pl, heute, k); return x.v > 0 ? `${x.lab} <b${x.besser ? ' class="good"' : ''}>${quote(x.v)}</b>${x.besser ? ` (${x.neu ? T('erstes Team', 'first team') : pp(x.d)})` : ''}` : ''; };
       let rec;
       if (!pl.pick.length) rec = `<p><b>${T('Spar lieber.', 'Better save.')}</b> ${pl.short ? T('Für die Karten, die dir helfen, reicht dein Guthaben noch nicht.', 'Your savings are not enough yet for the cards that help you.') : T('Keine kommende Karte macht deine Teams spürbar stärker (ab 1 %).', 'No upcoming card makes your teams noticeably stronger (1% or more).')}</p>`;
       else rec = `<p><b>${T('Empfehlung', 'Recommendation')}:</b> ${pl.pick.map(id => `<b>${esc(name(id))}</b>`).join(' + ')} → ${isCC ? `<b class="good">${pc(pl.v)}</b> (${pl.d >= 0 ? '+' : ''}${pc(pl.d)})` : ['def', 'atk'].map(seite).filter(Boolean).join(' · ')}</p><ol class="small">${steps(pl, isCC, isCC ? { v: heute.v } : { def: heute.def.v, atk: heute.atk.v })}</ol>`;

@@ -48,13 +48,14 @@ const ccOut = { date: T2.date, ver: T2.ver, sim: C.version, gl: tierList(T2.gl, 
 // ---- Grundteams (24.12.2026): Teams, die im Hub stehen, vom Einsteiger ohne SP bis zu den kommenden Karten, je Platz mit dem gemessenen Ersatz (tools/me/teams.json,
 // gemessen mit tools/me/grundteams.cjs). Daraus rechnet me/sparen.js das stärkste Team, das jemand mit seinen Karten stellen kann. 100 % ist dort das Bestteam von heute:
 //   skala = Bestteam, mit dem die Tierliste gerechnet ist, geteilt durch das von heute (je Region und Boss-Typ; 1, solange die Tierliste zum heutigen gehört)
-//   Kommt ein neues Bestteam dazu, bevor die Grundteams neu gemessen sind, rutschen sie um denselben Anteil nach unten, statt weiter als 100 % dazustehen
+//   Kommt ein neues Bestteam dazu, bevor die Grundteams neu gemessen sind, rutschen sie um denselben Anteil nach unten, statt weiter als 100 % dazustehen (rutsch in lib.cjs)
 const TM = (() => { try { return JSON.parse(rd('tools/me/teams.json')); } catch (e) { return null; } })();
 if (TM) {
   const heute = Object.fromEntries(Object.entries((C.bestAvg && C.bestAvg.tabs) || {}).map(([k, t]) => [k, t.avg])), key = (reg, o) => `b_${reg === 'jp' ? 'jp' : 'g'}_${o}`, teil = (a, b) => a && b ? a / b : 1, je = f => Object.fromEntries(OPP.map(o => o[0]).map(o => [o, f(o)]));
   ccOut.skala = Object.fromEntries(['gl', 'jp'].map(reg => [reg, je(o => Math.round(1e4 * teil(AVG[key(reg, o)], heute[key(reg, o)])) / 1e4)]));
-  const rutsch = Object.fromEntries(['gl', 'jp'].map(reg => [reg, je(o => teil((TM.avg || {})[key(reg, o)], heute[key(reg, o)]))])), alt = Object.entries(rutsch).flatMap(([reg, x]) => Object.keys(x).filter(o => Math.abs(x[o] - 1) > 0.005).map(o => reg + ' ' + o));
-  if (alt.length) console.log(`Hinweis: „Beste Teams“ ist neuer als die Grundteams (${alt.join(', ')}). Neu messen: node tools/me/grundteams.cjs`);
+  const RU = L.rutsch(C, TM), rutsch = Object.fromEntries(['gl', 'jp'].map(reg => [reg, je(o => RU.teil[key(reg, o)] || 1)])), pz = (x, l) => l.map(k => `${k} ${Math.round(100 * (x[k] - 1))} %`).join(', '), regel = Object.keys(RU.regel).filter(k => Math.abs(RU.regel[k] - 1) > 0.02);
+  if (RU.neu.length) console.log(`Hinweis: „Beste Teams“ ist neuer als die Grundteams (${pz(RU.teil, RU.neu)}). Neu messen: node tools/me/grundteams.cjs${RU.offen.length ? `. Bei ${RU.offen.join(', ')} hat niemand beide Teams mit denselben Regeln gemessen, die Zahl kann falsch sein` : ''}`);
+  if (regel.length) console.log(`Hinweis: Dieselben Bestteams machen andere Punkte als bei der Messung der Grundteams (${pz(RU.regel, regel)}), der Simulator hat neue Regeln. Was ein Ersatz kostet, neu messen: node tools/me/grundteams.cjs`);
   ccOut.teams = TM.cc.map(({ k, ...t }) => Object.assign(t, t.v ? { v: r1(t.v * rutsch.gl[t.o]) } : {}, t.r ? { r: r1(t.r * rutsch.gl[t.o]) } : {}, t.j ? { j: r1(t.j * rutsch.jp[t.o]) } : {}));
   ccOut.ers = TM.ers; ccOut.team = { date: TM.date, ver: TM.ver };
 }
@@ -193,7 +194,7 @@ fs.writeFileSync(path.join(ZIEL, 'me', 'data.js'), js);
 { const S = require('./staerke.cjs'), t = S.datei(S.staerke(out, RESO, now.getTime())); fs.writeFileSync(path.join(ZIEL, 'wiki', 'lib', 'staerke-daten.js'), t); console.log('wiki/lib/staerke-daten.js', (t.length / 1024).toFixed(0) + ' KB'); }
 // ---- Startseite: die Balken der großen Karte (24.12.2026)
 { const S = require('./start.cjs'), week = JSON.parse(/const CC_WEEK = (\[\[[\s\S]*?\]\]);/.exec(rd('cc/index.html'))[1].replace(/'/g, '"'));
-  const t = S.datei(S.start({ D: out, C, avg: AVG, ohne: opt('tools/wissen/fest/ohne.json'), stand: require('../wissen/teststand.cjs')(ROOT), week })); fs.writeFileSync(path.join(ZIEL, 'wiki', 'lib', 'start-daten.js'), t); console.log('wiki/lib/start-daten.js', (t.length / 1024).toFixed(1) + ' KB'); }
+  const t = S.datei(S.start({ D: out, C, avg: AVG, stand: require('../wissen/teststand.cjs')(ROOT), week })); fs.writeFileSync(path.join(ZIEL, 'wiki', 'lib', 'start-daten.js'), t); console.log('wiki/lib/start-daten.js', (t.length / 1024).toFixed(1) + ' KB'); }
 console.log('me/data.js', (js.length / 1024).toFixed(0) + ' KB', '| CC gl', ccOut.gl.length, 'jp', ccOut.jp.length, '| Peak atk', peakOut.atk.length, 'def', peakOut.def.length, '| Banner gl', relOut.gl.length, 'jp', relOut.jp.length);
 
 // ---- „Zwei Karten vergleichen“ (#me/compare): eigene kleine Datei, die nur diese Seite nachlädt (rund 5 KB gepackt; wiki/lib/hfh-data.js hätte 117 KB)
