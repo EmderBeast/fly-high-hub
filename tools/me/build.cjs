@@ -41,7 +41,7 @@ const ccOut = { date: T2.date, ver: T2.ver, sim: C.version, gl: tierList(T2.gl),
 
 // ---- Peak: Angriffs- und Abwehr-Teams der Meta mit einfachem Wert (Siegquote gegen die Teams derselben Region)
 const pf = {}; for (const f of L.PEAK_FILES) { try { pf[f] = rd('peak/' + f); } catch (e) {} }
-const P = L.peak(rd('peak/index.html'), pf);
+const P = L.peak(require('../peak-seite.cjs')(path.join(ROOT, 'peak')), pf);
 const peakOut = { date: P.meta.timeDate || P.meta.date, atk: [], def: [] };
 {
   const M = P.meta, ids = o => [1, 2, 3, 4, 5, 6].map(k => o && o[k] ? +o[k] : null);

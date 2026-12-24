@@ -776,6 +776,16 @@
 /bonds/1265/ /bonds/winter-sports-ojiro-sugawara/ 301
 # --- Ende Feste Seiten ---
 
+# --- Kartenbilder, die auch in peak/img/ lagen: seit 24.12.2026 nur in cc/img/ ---
+/peak/img/215604-BtjfO8db.jpg /cc/img/215604-BtjfO8db.jpg 302
+/peak/img/215703-B7QSLRLg.jpg /cc/img/215703-B7QSLRLg.jpg 302
+/peak/img/235704-ACNII2Wd.jpg /cc/img/235704-ACNII2Wd.jpg 302
+/peak/img/245605-CL2YZtUM.jpg /cc/img/245605-CL2YZtUM.jpg 302
+/peak/img/5604-Djb97XZQ.png /cc/img/5604-Djb97XZQ.png 302
+/peak/img/5605-Bbpc39GH.png /cc/img/5605-Bbpc39GH.png 302
+/peak/img/5703-DqYVHtX_.png /cc/img/5703-DqYVHtX_.png 302
+/peak/img/5704-BEFwY0eQ.png /cc/img/5704-BEFwY0eQ.png 302
+
 # ==== 2. Regeln mit Platzhalter ====
 
 # --- 3D-Dateien: seit 24.12.2026 einmal für CC und Peak in /3d/ (302: eine 301 behält der Browser, auch wenn die Dateien je zurückziehen) ---
@@ -785,6 +795,9 @@
 /peak/models/* /3d/models/:splat 302
 /peak/hall/* /3d/hall/:splat 302
 /peak/anim/* /3d/anim/:splat 302
+
+# --- Ausgelagerte Bilder von Peak: seit 24.12.2026 mit denen der CC-Seite in cc/img/x/ (Name = Prüfsumme) ---
+/peak/img/x/* /cc/img/x/:splat 302
 
 # --- Feste Seiten mit Platzhalter (trägt tools/seiten/build.cjs ein, nicht von Hand ändern) ---
 /characters/* /players/:splat 301
