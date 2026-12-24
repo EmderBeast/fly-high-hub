@@ -56,6 +56,10 @@
   // ---------------------------------------------------------------- Rechnung: bestes Team + Karte mit dem größten Gewinn, für CC und Peak
   // (HFHSave.overview in me/sparen.js: auf allen Seiten dieselbe Rechnung wie bei „Worauf sparen?“)
   const plaene = (reg, O) => HFHSave.overview(D, reg, O);
+  // Wer Karten eingetragen hat, die es bisher nur in Japan gibt, liest, dass sie für Global nicht zählen. Spielt er auf Japan, ist es ein Klick (data-reg wie im Umschalter)
+  const nurJapan = (reg, s) => { const da = new Set([...s.mine, ...s.cc]), hier = HFHSave.zaehlt(D, reg, da), zu = [...da].filter(id => D.cards[id] && !hier.has(id)); if (!zu.length) return '';
+    const wer = zu.slice(0, 3).map(name).join(', ') + (zu.length > 3 ? T(` und ${zu.length - 3} weitere`, ` and ${zu.length - 3} more`) : '');
+    return `<div class="box row jpnur"><span>${zu.length > 1 ? T(`<b>${zu.length} deiner Karten gibt es bisher nur in Japan:</b> ${esc(wer)}. Für Global zählen sie noch nicht mit.`, `<b>${zu.length} of your cards are only out in Japan so far:</b> ${esc(wer)}. They don’t count for Global yet.`) : T(`<b>${esc(wer)} gibt es bisher nur in Japan.</b> Für Global zählt die Karte noch nicht mit.`, `<b>${esc(wer)} is only out in Japan so far.</b> The card doesn’t count for Global yet.`)}</span><span class="sp"></span><button type="button" class="btn sm" data-reg="jp">${T('Ich spiele auf Japan', 'I play on Japan')}</button></div>`; };
   const jpNote = r => r.jp ? T('gemessen mit JP-Teams', 'measured with JP teams') : '';
   // Ersatz gibt es nur, wo er gemessen ist (tools/me/teams.json): cc = Club Contest, peak = Peak
   const ersatzSatz = () => (D.peak.teams || []).length ? T('Fehlt dir darin jemand, spielt der beste Ersatz, den du hast.', 'Where you lack a card, the best stand-in you own plays.')
@@ -132,6 +136,7 @@
       tz = `<div class="box hi row"><span>🐷 <b>${T('Worauf sparen?', 'What to save for?')}</b> ${R ? `CC: <b>${say(R.cc.plan, 1)}</b> · Peak: <b>${say(R.peak.plan, 0)}</b>` : T('rechnet …', 'working it out …')}</span><span class="sp"></span><button type="button" class="btn sm pri" data-go="#me/save">${T('Ganzer Plan', 'Full plan')}</button></div>`;
     } catch (e) { console.warn('save', e); }
     let h = head1 + imp + tz + `<div class="row" style="margin:4px 0 8px">${regSeg()}<label class="chk"><input type="checkbox" id="nrChk"${P.nr ? ' checked' : ''}> ${T('N- und R-Karten zählen als vorhanden', 'Count N and R cards as owned')}</label><span class="sp"></span><span class="small muted">${n} ${T('Karten', 'cards')}${srcTxt ? ' · ' + srcTxt : ''} · <a href="#" data-go="#scan/account">${T('ändern', 'edit')}</a></span></div>`;
+    h += nurJapan(reg, src);
     // CC
     h += `<h2>🏐 ${T('Deine besten Club-Contest-Teams', 'Your best Club Contest teams')}</h2>`;
     if (cp.best) {
@@ -261,7 +266,7 @@
   // Ohne Karten: ein Satz, was fehlt, und der eine Knopf dorthin
   const needCards = txt => `<div class="box hi need"><p>${txt}</p><button type="button" class="btn pri" data-go="#scan/account">🗂️ ${T('Karten eintragen', 'Add my cards')}</button></div>`;
   function renderBanners() {
-    const el = $('#pg-banners'), { O, n } = owned(), reg = P.reg === 'jp' ? 'jp' : 'gl';
+    const el = $('#pg-banners'), { O, n, src } = owned(), reg = P.reg === 'jp' ? 'jp' : 'gl';
     const pk = n ? plaene(reg, O) : null, gmap = Object.fromEntries(['cc', 'def', 'atk'].map(k => [k, new Map(pk ? pk[k].gains.map(g => [g.id, g]) : [])]));
     const peakTxt = id => ['def', 'atk'].filter(k => gmap[k].has(id)).map(k => { const g = gmap[k].get(id); return `${k === 'def' ? T('Peak-Abwehr', 'Peak defense') : T('Peak-Angriff', 'Peak attack')} ${pk[k].best ? '+' + pc(g.d) : pc(g.r.sc) + ' (' + T('erstes Team', 'first team') + ')'}${g.r.jp ? ' (' + jpNote(g.r) + ')' : ''}`; }).join(' · ');
     const res = ls.get('hfh:konto:res', null), r = res && res.res;
@@ -269,6 +274,7 @@
     const list = (D.rel[reg] || []).filter(b => b[1] >= now).sort((a, b) => a[0] < b[0] ? -1 : 1).slice(0, 12);
     let h = `<header class="hero"><h1>${T('Banner-Wert', 'Banner worth')}</h1><p>${T('Laufende und kommende Banner: Lohnt sich die Karte für <b>dein</b> Konto? Die Zahl ist, um wie viel deine besten Club-Contest-Teams mit ihr stärker werden, im Mittel der vier Boss-Typen. Darunter steht der Gewinn je Boss-Typ und ob sie dein Peak-Team (Abwehr/Angriff) stärker macht.', 'Current and upcoming banners: is the card worth it for <b>your</b> account? The number is how much stronger your best Club Contest teams get with it, as the average of the four boss types. Below it you see the gain per boss type, and whether the card makes your Peak team (defense/attack) stronger.')}</p></header>
       <div class="row">${regSeg()}<span class="sp"></span><button type="button" class="btn sm" data-go="#wiki/diamond-calculator">💎 ${T('Diamanten-Rechner & Pull-Planer', 'Diamond calculator & pull planner')}</button></div>`;
+    h += nurJapan(reg, src);
     if (r) h += `<div class="stat">${r.diamonds != null ? `<div><span>${T('Diamanten', 'Diamonds')}</span><b>${(+r.diamonds).toLocaleString(de ? 'de-DE' : 'en-US')}</b></div>` : ''}${r.spTickets != null ? `<div><span>${T('SP-Tickets', 'SP tickets')}</span><b>${r.spTickets}</b></div>` : ''}${r.pity != null ? `<div><span>SP pity</span><b>${r.pity} / 140</b></div>` : ''}<div><span>${T('Stand', 'As of')}</span><b style="font-size:15px">${new Date(+res.t).toLocaleDateString(de ? 'de-DE' : 'en-GB')}</b></div></div>`;
     else h += `<p class="small muted">${T('Tipp: Mit der App oder dem HFH Client stehen hier auch deine Diamanten, SP-Tickets und deine Pity.', 'Tip: with the app or the HFH Client your diamonds, SP tickets and pity show up here too.')}</p>`;
     if (!n) h += needCards(T('Trag erst deine Karten ein, dann steht bei jeder Karte, was sie dir bringt.', 'Add your cards first, then every card shows what it gives you.'));
@@ -336,6 +342,7 @@
     let h = `<header class="hero"><h1>${T('Worauf sparen?', 'What to save for?')}</h1><p>${T('Aus deinen Karten und den kommenden Bannern: was du als Nächstes holen solltest, getrennt für Club Contest und Peak, ob deine Diamanten reichen und was ein Resonance Swap bringt. Jede Karte zählt mit den besten Teams, in denen sie steht, und mit deinen übrigen Karten.', 'From your cards and the upcoming banners: what to get next, separately for Club Contest and Peak, whether your diamonds last, and what a Resonance Swap gives. Every card counts with the best teams it plays in and with your other cards.')} ${ersatzSatz()}</p></header>`;
     h += `<div class="row" style="margin:4px 0 8px">${regSeg()}<span class="sp"></span><span class="small muted">${I.n} ${T('Karten', 'cards')} · <a href="#" data-go="#scan/account">${T('ändern', 'edit')}</a></span></div>`;
     if (!I.n) { el.innerHTML = h + needCards(T('Trag erst deine Karten ein (HFH Client, App oder „Meine Karten“), dann rechnet die Seite deinen Plan.', 'Add your cards first (HFH Client, app or “My cards”), then the page works out your plan.')); return; }
+    h += nurJapan(reg === 'jp' ? 'jp' : 'gl', owned().src);
     if (I.warte) { el.innerHTML = h + `<div class="box"><p class="muted" style="margin:0">${T('Dein Stand aus dem Diamanten-Rechner wird geladen …', 'Loading your balance from the diamond calculator …')}</p></div>`; nachladen(); return; }
     const R = HFHSave.plan(D, I);
     el._save = R;

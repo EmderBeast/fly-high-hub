@@ -16,6 +16,7 @@
    - und die Karte, die laut „Für dich“ am meisten bringt, steht auch bei „Worauf sparen?“: im Plan oder unter „falls sie wiederkommen“
    - der Kurztext passt in eine Discord-Nachricht
    - Resonanztausch: Karten, die nur in der JP-Liste stehen, haben dort auch ihre Messung
+   - In Global zählt nur, was es dort schon gibt (24.12.2026): Mit allen Karten, auch denen nur aus Japan, standen „Für dich“ und die Startseite bei 707 statt 393 Mio
    - Teams mit Ersatz (24.12.2026, tools/me/teams.json): 100 % ist das Bestteam von heute, nicht das der Tierliste. Vorher standen mit allen Karten 100,4 % da, mit drei
      Vierteln der SP- und UR-Karten 75 %, mit der Hälfte 0 %, und Yaku (Fireworks Festival) kam nirgends vor, obwohl sie in allen vier Bestteams spielt */
 'use strict';
@@ -114,12 +115,14 @@ const rechne = jpTop => { const r = S.plan(klein(jpTop), konto(OWN)); return { r
   const best = has => Math.max(0, ...D.cc.gl.filter(x => x[1] !== 'L' && x[5].every(id => !id || has(id))).map(x => Math.min(100, x[2])), ...D.cc.jp.filter(x => x[1] !== 'L' && [...x[5], ...x[6], hier.has(x[7]) ? 0 : x[7]].every(id => !id || has(id))).map(inGl));
   const neu = new Set(S.upcoming(D, 'gl', NOW).map(c => c.id)), viel = [], heute = [], satz = [], unnuetz = [], laenge = []; let n = 0, mitJp = 0, ganz = 0;
   const cards = x => [...x[5], ...x[6], x[7]].filter(Boolean);
+  // Was es in Global noch nicht gibt, zählt dort nicht mit (Teil 6). Hier geht es um die Umrechnung, darum gilt alles, was das Konto hat, als erschienen
+  const alsDa = O => Object.assign({}, D, { rel: Object.assign({}, D.rel, { chars: D.rel.chars.map(x => (O.has(x[0]) ? [x[0], '2026-01-01', x[2], x[3]] : x)) }) });
   // jede Rechnung dauert etwa 0,1 s: darum jedes 9. Bestteam mit jedem 9. JP-Team, das eine kommende Karte braucht
   const G = D.cc.gl.filter(x => x[1] !== 'L').filter((x, i) => i % 9 === 0), JN = D.cc.jp.filter(x => x[1] !== 'L' && x[5].some(id => neu.has(id)));
   for (const [i, T] of G.entries()) for (const J of [null, ...JN.filter((x, k) => k % 9 === i % 9)]) {
-    const O = new Set([...cards(T), ...(J ? cards(J).filter(id => !neu.has(id)) : [])]), wer = `${T[0]}+${J && J[0]}`;
+    const O = new Set([...cards(T), ...(J ? cards(J).filter(id => !neu.has(id)) : [])]), wer = `${T[0]}+${J && J[0]}`, E = alsDa(O);
     // mit Skill-Stufen, damit auch der Resonanztausch im Text steht
-    const sk = new Map([...O].map((id, k) => [id, 4 + (k * 5 + n) % 11])), r = S.plan(D, Object.assign(konto(O, NOW), { sk })), pl = r.cc.plan; n++;
+    const sk = new Map([...O].map((id, k) => [id, 4 + (k * 5 + n) % 11])), r = S.plan(E, Object.assign(konto(O, NOW), { sk })), pl = r.cc.plan; n++;
     const kann = best(id => O.has(id) || pl && pl.pick.includes(id)), ist = best(id => O.has(id));
     if (Math.abs(r.cc.now.v - ist) > 0.11 || pl && Math.abs(pl.v - pl.d - ist) > 0.11) heute.push(`${wer}: ${f1(r.cc.now.v)} statt ${f1(ist)}`);
     if (pl && pl.v > kann + 0.11) viel.push(`${wer}: ${f1(pl.v)} statt ${f1(kann)}`);
@@ -137,7 +140,7 @@ const rechne = jpTop => { const r = S.plan(klein(jpTop), konto(OWN)); return { r
   const anders = [], plan = [], stumm = []; let faelle = 0, ausJp = 0; const holbar = [...hier].filter(id => id && D.cards[id] && darf(id));
   for (const [i, J] of D.cc.jp.filter(x => x[1] !== 'L').entries()) { if (i % 3) continue;
     const weg = J[5].filter(id => hier.has(id))[i % 5], T = G[i % G.length]; if (!weg) continue;
-    const O = new Set([...cards(T), ...cards(J)]); O.delete(weg); const u = S.overview(D, 'gl', O, NOW).cc, r = S.plan(D, konto(O, NOW)), ist = best(id => O.has(id)), wer = `${J[0]} ohne ${weg}`; faelle++;
+    const O = new Set([...cards(T), ...cards(J)]); O.delete(weg); const E = alsDa(O), u = S.overview(E, 'gl', O, NOW).cc, r = S.plan(E, konto(O, NOW)), ist = best(id => O.has(id)), wer = `${J[0]} ohne ${weg}`; faelle++;
     if (Math.abs(u.base - ist) > 0.11 || Math.abs(u.base - r.cc.now.v) > 0.001) anders.push(`${wer}: heute ${f1(u.base)} statt ${f1(ist)}`);
     const g = new Map(u.gains.map(x => [x.id, x])); if (u.gains.some(x => x.r.jp)) ausJp++; for (const x of u.gains) if (!darf(x.id)) anders.push(`${wer}: rät zu ${D.cards[x.id][0]}, den es hier nicht gibt`);
     for (const id of holbar) { if (O.has(id)) continue; const d = best(x => x === id || O.has(x)) - ist, x = g.get(id); if (x ? Math.abs(x.d - d) > 0.21 : d > 1.11) anders.push(`${wer}: ${D.cards[id][0]} ${x ? f1(x.d) : 'nichts'} statt ${f1(d)}`); }
@@ -149,7 +152,7 @@ const rechne = jpTop => { const r = S.plan(klein(jpTop), konto(OWN)); return { r
   ok(!stumm.length, `die SP-Karte, die am meisten bringt, kennt auch „Worauf sparen?“${liste(stumm)}`);
   // Resonanztausch: jede Karte, die nur die JP-Liste misst, in ihrem eigenen Bestteam
   const pool = new Set(D.swap.SP), nurJp = D.cc.jp.filter(x => pool.has(x[0]) && D.steps.cc.jp[x[0]] && !D.steps.cc.gl[x[0]] && x[5].includes(x[0])), leer = [];
-  for (const x of nurJp) { const O = cards(x), frei = D.swap.SP.filter(id => !O.includes(id)).slice(0, 3), r = S.plan(D, Object.assign(konto([...O, ...frei], NOW), { sk: new Map([[x[0], 4], ...frei.map(id => [id, 14])]) })), a = D.steps.cc.jp[x[0]];
+  for (const x of nurJp) { const O = cards(x), frei = D.swap.SP.filter(id => !O.includes(id)).slice(0, 3), r = S.plan(alsDa(new Set([...O, ...frei])), Object.assign(konto([...O, ...frei], NOW), { sk: new Map([[x[0], 4], ...frei.map(id => [id, 14])]) })), a = D.steps.cc.jp[x[0]];
     if (Math.max(...a) - a[0] >= 0.1 && !(r.swap.cc || []).some(t => t.to === x[0] && t.d > 0)) leer.push(D.cards[x[0]][0]); }
   ok(nurJp.length > 0 && !leer.length, `Resonanztausch: ${nurJp.length} Karten, die nur die JP-Liste kennt, mit Messwert${liste(leer)}`);
   ok(!plan.length, `und sie nennen für jede Karte denselben Gewinn wie „Worauf sparen?“${liste(plan)}`);
@@ -215,4 +218,18 @@ if ((D.cc.teams || []).length) {
   const im = [...new Set(GT.filter(t => t.v === 100).flatMap(alle))], stumm = []; for (const id of im) { const u = S.overview(D, 'gl', new Set(hier.filter(x => x !== id)), NOW).cc, d = 100 - u.base, g = u.gains.find(x => x.id === id); if (d >= 1 ? !g || Math.abs(g.d - d) > 0.05 : g && g.d >= 1.05) stumm.push(`${name(id)}: ${g ? f1(g.d) : 'nichts'} statt ${f1(d)}`); }
   ok(!stumm.length, `fehlt von den ${im.length} Karten der vier Bestteams eine einzige, nennt die Seite sie mit ihrem Wert${liste(stumm)}`);
 }
+
+// ---------------------------------------------------------------- 6. Karten, die es nur in Japan gibt
+// In Global zählen sie nicht mit, auch nicht auf dem Weg über ein Team aus Japan, und der Rat nennt nie eine Karte, die schon eingetragen ist. In Japan zählt alles. An beiden Tagen, damit auch ein
+// Konto dabei ist, dessen Karte schon einen Global-Termin hat
+{ const alle = Object.keys(D.cards).map(Number), tag = new Map(D.rel.chars.map(x => [x[0], x[1]])), liste = a => a.length ? ` (${a.length}: ${a.slice(0, 3).join('; ')})` : '', anders = [], doppelt = [], japan = [], zahl = [];
+  let z = 3, mitTermin = 0, nurJp = 0; const zuf = n => (z = (z * 48271) % 2147483647) % n, wert = P => ['cc', 'def', 'atk'].map(k => { const b = P[k].best; return b ? (b.v == null ? b.sc : b.v).toFixed(6) : '-'; }).join(' ');
+  for (let i = 0; i < 40; i++) { const jetzt = i % 2 ? NOW : TAG, da = id => !tag.has(id) || !!tag.get(id) && tag.get(id) <= jetzt.toISOString(), O = new Set(i < 2 ? alle : alle.filter(() => zuf(100) < 20 + i % 8 * 10)), hier = new Set([...O].filter(da)), kommt = new Set(D.rel.gl.filter(b => b[1] >= jetzt.toISOString().slice(0, 16)).flatMap(b => b[4]));
+    const P = S.overview(D, 'gl', O, jetzt), H = S.overview(D, 'gl', hier, jetzt), wer = `Konto ${i} (${O.size})`; nurJp += O.size - hier.size; mitTermin += [...O].filter(id => !da(id) && kommt.has(id)).length;
+    if (wert(P) !== wert(H)) anders.push(`${wer}: ${wert(P)} statt ${wert(H)}`); if (i < 2) zahl.push(f1(P.cc.base));
+    const rat = ['cc', 'def', 'atk'].flatMap(k => [...P[k].gains.map(g => [g.id]), ...P[k].near.map(r => r.miss), ...P[k].close.map(r => r.miss), ...Object.values(P[k].closeBy || {}).map(r => r.miss)]).flat().filter(id => O.has(id)); if (rat.length) doppelt.push(`${wer}: ${[...new Set(rat)].map(id => D.cards[id][0]).join(', ')}`);
+    if (i % 5 === 0) { const r = S.plan(D, konto(O, jetzt)), h = S.plan(D, konto(hier, jetzt)); if (Math.abs(r.cc.now.v - h.cc.now.v) > 1e-6 || Math.abs(r.cc.now.v - P.cc.base) > 1e-6) anders.push(`${wer}: im Plan ${f1(r.cc.now.v)}`); const k = [...r.cands.map(c => c.id), ...r.wish.map(c => c.id)].filter(id => O.has(id)); if (k.length) doppelt.push(`${wer}: im Plan ${k.map(id => D.cards[id][0]).join(', ')}`); }
+    if (i % 5 === 1 && S.zaehlt(D, 'jp', O, jetzt).size !== O.size) japan.push(wer); }
+  ok(!anders.length && nurJp > 100, `Global: 40 Konten mit ${nurJp} Karten nur aus Japan, das eigene Team ist dasselbe wie ohne sie (alle Karten: ${zahl.join(' und ')} %)${liste(anders)}`);
+  ok(!doppelt.length && mitTermin > 10, `der Rat nennt nie eine Karte, die schon eingetragen ist, auch keine mit Termin in Global (${mitTermin})${liste(doppelt)}`); ok(!japan.length, `in Japan zählen alle mit${liste(japan)}`); }
 console.log(bad ? `\n${bad} Fehler` : '\nAlles ok'); process.exit(bad ? 1 : 0);
