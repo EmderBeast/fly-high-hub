@@ -197,6 +197,8 @@ const stepMode = () => +settings.speed === 0;
 const speedName = v => v >= 99 ? tx().instant : v === 0 ? tx().step : speedLabel(v);
 const settings = Object.assign({speed: 1, auto: false, clock: true, log: false, d3: false, manual: {serve: true, attack: true, block: true, receive: false}}, store.get('settings', {}));
 const saveSettings = () => store.set('settings', settings);
+PLAY.d3 = () => !!settings.d3;   // peak-schlank: die Seite holt peak-3d.js nur, wenn 3D an ist
+let d3neu = false;
 if (!SPEEDS.includes(+settings.speed)) settings.speed = 1;
 const speedLabel = v => v >= 99 ? 'Sofort' : num1(v) + '×'; // numbers are not translated by i18n
 const xLabel = v => v >= 99 ? 'x∞' : v === 0 ? tx().step : 'x' + num1(v); // like the game's "x1" and "x1,2" under the auto button
@@ -1890,8 +1892,17 @@ function openSettings() {
   sh.querySelector('#shSpeed').addEventListener('change', e => setSpeed(e.target.value));
   sh.querySelector('#shFx').addEventListener('change', e => { settings.fx = e.target.checked; saveSettings(); });
   // 3D mode: one button; what belongs to it (the game's camera, the new models) sits under it and is only live with 3D on
-  const sync3 = () => { const b = sh.querySelector('#shD3'), on = !!settings.d3; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on ? 'true' : 'false'); b.textContent = HFH.tr ? HFH.tr(on ? 'An' : 'Aus') : (on ? 'An' : 'Aus'); sh.querySelector('#shSub3').classList.toggle('off', !on); for (const i of sh.querySelectorAll('#shSub3 input')) i.disabled = !on; };
-  sh.querySelector('#shD3').addEventListener('click', () => { set3D(!settings.d3); sync3(); });
+  const sync3 = () => { const b = sh.querySelector('#shD3'), on = !!settings.d3; if (!b) return; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on ? 'true' : 'false'); b.textContent = HFH.tr ? HFH.tr(on ? 'An' : 'Aus') : (on ? 'An' : 'Aus'); sh.querySelector('#shSub3').classList.toggle('off', !on); for (const i of sh.querySelectorAll('#shSub3 input')) i.disabled = !on; };
+  sh.querySelector('#shD3').addEventListener('click', async e => {
+    const b = e.currentTarget, on = !settings.d3, m = M; if (b.disabled) return;
+    if (on && !HFH.P3D && HFH.lazy) { b.disabled = true; b.textContent = '…';
+      // nach 20 Sekunden ohne Antwort ist der Knopf wieder frei und fragt beim nächsten Druck neu an; kommt die Datei doch noch, geht 3D von selbst an
+      const uhr = setTimeout(() => { d3neu = true; b.disabled = false; sync3(); toastP(HFH.dauertText(HFH.LANG)); }, 20000);
+      try { await HFH.lazy('peak-3d.js', d3neu); } catch (x) { /* Meldung unten */ } clearTimeout(uhr); b.disabled = d3neu = false;
+      if (!HFH.P3D) { sync3(); const t = '3D konnte nicht geladen werden. Prüf deine Verbindung und versuch es noch einmal.'; toastP(HFH.tr ? HFH.tr(t) : t); return; }
+      if (M !== m) return; }
+    set3D(on); sync3();
+  });
   sync3();
   sh.querySelector('#shOpp').addEventListener('change', e => { settings.oppSchool = e.target.value; saveSettings(); renderStatic(); if (M && M.r3) { set3D(false, true); set3D(true, true); } });
   sh.querySelector('#shCam').addEventListener('change', e => { settings.gcam = e.target.checked; saveSettings(); });
