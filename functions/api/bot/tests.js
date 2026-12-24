@@ -13,6 +13,8 @@
 //   GET  /api/bot/tests?op=pending[&limit=N][&all=1]  → {items:[{id, t, kind, srv, keys}]}  Matches mit Belegen, die der Prüfer noch
 //                                                       nicht gesehen hat (all=1: auch die unklaren; every=1&since=N: alle, seitenweise)
 //   (decide mit by "recheck": ein "passt" gilt auch für Belege, die der Prüfer früher abgelehnt hat, nie für Emders Ablehnungen)
+//   GET  /api/bot/tests?op=scans&since=N              → {items:[{id, srv}]}  alle gelesenen Uploads, seitenweise (zum Neulesen)
+//   POST /api/bot/tests {op:"rescan", id, scan}       → fehlende Belege eines alten Uploads nachtragen (../client/tests.js rescan)
 //   POST /api/bot/tests {op:"checks", data}           → Gesamtstand je Test für die Herkunft-Seite (wie HFH_CHK)
 //   GET  /api/bot/tests?op=user&discord=ID            → Stand einer Person (Punkte, Rang, Client-Status, letzte Matches mit Grund)
 //   GET  /api/bot/tests?op=board[&since=ms][&limit=N] → {rows:[{discord, pts, n, firsts}]}
@@ -23,7 +25,7 @@ import { isBot } from "../../../chat-api/bot.js";
 import { isAdmin, noTable } from "../../../chat-api/token.js";
 import { memo } from "../../../chat-api/memo.js";
 import { readJson, badBody } from "../../../chat-api/body.js";
-import { ensure, json, err, loadList, applyScan, decide, diag, topList, change, verifyOn, revoke } from "../client/tests.js";
+import { ensure, json, err, loadList, applyScan, decide, diag, topList, change, verifyOn, revoke, rescan } from "../client/tests.js";
 
 const validDiscord = s => typeof s === "string" && /^\d{15,21}$/.test(s);
 const discordOf = uid => (/^d\d{15,21}$/.test(uid || "") ? uid.slice(1) : null);
@@ -84,6 +86,10 @@ export async function onRequest({ request: req, env }) {
           WHERE p.st = 'p' ${q.get("all") ? "" : "AND p.by IS NULL"} GROUP BY p.sid ORDER BY p.sid LIMIT ?`).bind(Math.max(1, Math.min(200, Math.floor(+q.get("limit")) || 50))).all();
         return json({ items: (rs.results || []).map(r => ({ ...r, keys: JSON.parse(r.keys) })) });
       }
+      if (op === "scans") {
+        const rs = await db.prepare(`SELECT sid AS id, srv FROM st_scans WHERE sid > ? AND srv != '' AND err = '' ORDER BY sid LIMIT 200`).bind(Math.max(0, Math.floor(+q.get("since") || 0))).all();
+        return json({ items: rs.results || [] });
+      }
       if (op === "notes") {
         const rs = await db.prepare(`SELECT id, text, users FROM st_notes WHERE posted IS NULL ORDER BY id LIMIT 5`).all();
         return json({ items: (rs.results || []).map(r => ({ id: r.id, text: r.text, users: JSON.parse(r.users || "[]") })) });
@@ -110,6 +116,11 @@ export async function onRequest({ request: req, env }) {
         const r = await applyScan(db, L, Math.floor(+b.id || 0), b.scan, verifyOn(env));
         if (r.error) return err(r.error, 404);
         return json({ ok: true, dup: !!r.dup, srv: r.srv || "", discord: discordOf(r.uid), valid: r.valid || 0, held: r.held || 0, why: r.why || "", credited: (r.credited || []).map(named) });
+      }
+      if (b.op === "rescan") {
+        const r = await rescan(db, L, Math.floor(+b.id || 0), b.scan);
+        if (r.error) return err(r.error, 404);
+        return json(r);
       }
       if (b.op === "decide") {
         const rows = (Array.isArray(b.rows) ? b.rows : []).filter(r => r && L.by.has(r.k) && (r.st === "y" || r.st === "n" || r.st === "u")).slice(0, 400);
