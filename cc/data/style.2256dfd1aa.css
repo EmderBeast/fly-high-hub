@@ -2390,7 +2390,7 @@ html[lang="pt"] .pgl-de, html[lang="pt"] .pgl-en, html[lang="pt"] .pgl-es, html[
 .btn.warnb { border-image-source: url(img/x/265022617f9e.webp); color: #fff; }/*~X_CSS.193~*/
 
 /* windows: a teal head, the game's round close button */
-.pm-box { background: linear-gradient(180deg, #1e1e2e 0, #111118 70px, #09090d 100%); border-color: rgba(150,150,205,.3); }
+.pm-box { background: var(--h-bar, #13131b); border-color: rgba(150,150,205,.3); }
 .pm-head { background: var(--h-card-hi, #23233a); border-bottom: 1px solid rgba(150,150,205,.2); padding-bottom: 12px; }
 .pm-head h2 { font-style: italic; font-weight: 800; color: #fff; text-shadow: var(--g-edge); }
 .pm-x { width: 42px; height: 39px; border: 0; border-radius: 0; background: url(img/x/3c640e1c3d34.webp) center / contain no-repeat; }

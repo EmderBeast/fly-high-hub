@@ -1,6 +1,6 @@
 /* Peak Challenge – the tab "Tierlist" in the look of the CC-Simulator's (12.11.2026): head panel with "?", round head pictures
  * on the rarity colour, bigger cards with rank badge and name strip, big tier letters. Loaded after peak-tier.css. */
-.tl .tl-head { background: rgba(16, 20, 28, .82); border: 1px solid rgba(255, 255, 255, .1); border-radius: 14px; backdrop-filter: blur(6px); }
+.tl .tl-head { background: rgba(19, 19, 27, .82); border: 1px solid rgba(255, 255, 255, .1); border-radius: 14px; backdrop-filter: blur(6px); }
 .tl .tl-h { display: flex; align-items: center; gap: 10px; }
 .tl .tl-h h2 { margin: 0; font: italic 800 22px var(--f-display, inherit); letter-spacing: .01em; }
 .tl .tl-q { width: 24px; height: 24px; flex: none; border-radius: 50%; border: 1.5px solid rgba(255, 255, 255, .55); background: rgba(255, 255, 255, .08); color: #fff; font: 800 13px/1 var(--f-display, inherit); cursor: pointer; display: grid; place-items: center; padding: 0; }
@@ -20,8 +20,8 @@
 .tl .tl-c .tl-i { height: 78px; overflow: hidden; }
 .tl .tl-c .tl-i .hd { position: static; width: 100%; height: 100%; object-fit: cover; object-position: 50% 10%; }
 .tl .tl-c .posi { --pi: 20px; right: 3px; top: 3px; }
-.tl .tl-c .tl-k { left: 3px; top: 3px; min-width: 18px; height: 18px; padding: 0 4px; border-radius: 9px; background: rgba(255, 255, 255, .95); color: #1a1f27; border: 1.5px solid #2b3240; font: 800 11px/15px var(--f-display, inherit); text-align: center; box-sizing: border-box; }
-.tl .tl-c .tl-n { height: 18px; line-height: 18px; font-size: 10.5px; font-weight: 700; background: linear-gradient(180deg, rgba(14, 16, 22, .78), rgba(10, 12, 16, .94)); }
+.tl .tl-c .tl-k { left: 3px; top: 3px; min-width: 18px; height: 18px; padding: 0 4px; border-radius: 9px; background: rgba(255, 255, 255, .95); color: #1a1f27; border: 1.5px solid #2c2c40; font: 800 11px/15px var(--f-display, inherit); text-align: center; box-sizing: border-box; }
+.tl .tl-c .tl-n { height: 18px; line-height: 18px; font-size: 10.5px; font-weight: 700; background: linear-gradient(180deg, rgba(13, 13, 18, .78), rgba(8, 8, 12, .94)); }
 .tl .tl-det .tl-c:hover { transform: none; }
 .tl .tl-why > summary { font-weight: 600; }
 @media (max-width: 640px) {

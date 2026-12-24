@@ -33,7 +33,7 @@ figure img{position:absolute;left:50%;top:14px;height:100%;transform:translateX(
 .heads{display:grid;grid-template-columns:repeat(6,94px);gap:12px;flex:none}.heads img{width:94px;height:94px;border:4px solid var(--rc);border-radius:50%;object-fit:cover;object-position:top;background:#23233a}.school{flex-direction:row}
 footer{display:flex;gap:18px;align-items:center;height:62px;padding:0 48px;border-top:1px solid #2c2c40;background:#08080b;font-size:21px}footer b{color:var(--h-sel);font-style:italic;font-weight:800;font-size:24px;letter-spacing:.03em}`;
 const SETS = { memories: "memories", bonds: "bonds", schools: "schools", banners: "banners" };
-const pruef = (html) => crypto.createHash("sha256").update(html).digest("hex").slice(0, 10);
+const pruef = (html) => crypto.createHash("sha256").update(STIL + html).digest("hex").slice(0, 10);   // STIL gehört dazu: Ein neues Aussehen malt alle Bilder neu und gibt ihnen eine neue Adresse, sonst behält Discord die alten
 // Was steht in img/og/index.json? Die neue Prüfsumme nur bei Bildern, die wirklich gemalt wurden, sonst die alte. Was es nicht mehr gibt, fällt weg
 const merken = (alt, neu, gemalt) => Object.fromEntries(Object.keys(neu).map((id) => [id, gemalt.has(id) ? neu[id] : alt[id]]).filter(([, h]) => h));
 

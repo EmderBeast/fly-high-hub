@@ -44,7 +44,7 @@ h2 { font-size: 19px; margin: 0 0 8px; }
 .slot.is-unsure { border-left-color: var(--warn); }
 .slot.is-empty { border-left-color: #707085; opacity: .8; }
 .slot .sp { font-weight: 800; font-size: 13px; color: var(--ink-2); }
-.slot .crop, .slot .th { width: 46px; height: 64px; object-fit: cover; object-position: top; border-radius: 7px; background: #0f1418; }
+.slot .crop, .slot .th { width: 46px; height: 64px; object-fit: cover; object-position: top; border-radius: 7px; background: #0d0d12; }
 .slot .th { border: 2px solid var(--rc, #555); background: linear-gradient(180deg, #2a2440, #3b3159); }
 .slot .th.none { display: grid; place-items: center; color: var(--ink-3); }
 .slot .arr { color: var(--ink-3); }

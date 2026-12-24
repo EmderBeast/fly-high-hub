@@ -14,7 +14,7 @@
 .hb .pcard2 { position: relative; display: flex; flex-direction: column; border: 0; padding: 0; border-radius: 10px; overflow: hidden; cursor: pointer; text-align: center;
   background: var(--rbg, linear-gradient(160deg, #3a3156, #241d3a)); box-shadow: 0 4px 12px rgba(0,0,0,.35); transition: transform .12s, box-shadow .12s; color: #fff; }
 .hb .pcard2:hover { transform: translateY(-2px); box-shadow: 0 8px 18px rgba(0,0,0,.45); }
-.hb .pcard2 img { display: block; width: 100%; aspect-ratio: 200 / 290; object-fit: cover; background: #1a2430; }
+.hb .pcard2 img { display: block; width: 100%; aspect-ratio: 200 / 290; object-fit: cover; background: #1b1b26; }
 .hb .pcard2 .nm { background: #f4f4f6; color: #15151b; font: 700 11px/1.15 var(--f-display); text-transform: uppercase; padding: 4px 4px 1px; }
 .hb .pcard2 .va { background: #f4f4f6; color: #555566; font: 500 10.5px/1.2 var(--f-display); padding: 0 4px 4px; min-height: 16px; }
 .hb .rb { position: absolute; top: 5px; left: 5px; font: 800 11px/1 var(--f-display); padding: 3px 5px; border-radius: 5px; color: #111; background: var(--rc, #aaa); box-shadow: 0 1px 3px rgba(0,0,0,.4); }
@@ -96,7 +96,7 @@
 .hb .slot:hover { background: rgba(255,255,255,.3); }
 .hb .slot.sel { box-shadow: 0 0 0 4px #ffd166; }
 .hb .slot.drop { box-shadow: 0 0 0 4px var(--accent); }
-.hb .slot .pn { position: absolute; top: 5px; left: 7px; font: 800 13px var(--f-display); color: #fff; background: #1d2730; border-radius: 99px; min-width: 22px; height: 22px; display: grid; place-items: center; }
+.hb .slot .pn { position: absolute; top: 5px; left: 7px; font: 800 13px var(--f-display); color: #fff; background: #1b1b26; border-radius: 99px; min-width: 22px; height: 22px; display: grid; place-items: center; }
 .hb .slot .plus { font: 300 34px/1 var(--f-display); color: #fff; text-shadow: 0 1px 2px rgba(0,0,0,.4); }
 .hb .slot.full { border-style: solid; border-color: var(--rc, #fff); background: linear-gradient(180deg, rgba(20,16,40,.88), rgba(38,30,66,.92)); color: #fff; }
 .hb .slot.full .head { width: 58px; height: 58px; }
