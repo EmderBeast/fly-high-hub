@@ -80,7 +80,7 @@
     // account (or guest), once a week when saving has stopped; in between the line only stands in the account window.
     function ask() {
       const off = paused(), k = (off ? saver : key()) + ":asked", last = Number(read(k)) || 0;
-      if (!off && window.HFHAccount?.on === false) return render();   // the Hub does not answer: nobody can sign in now
+      if (window.HFHAccount?.on === false) return render();   // the Hub does not answer: nobody can sign in now
       if (Math.abs(Date.now() - last) < (off ? 7 : 30) * 864e5) return render();
       show(k);
     }

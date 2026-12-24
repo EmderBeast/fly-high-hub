@@ -270,8 +270,8 @@ assert.equal(accounts.list.length,3,"no duplicate profile after login");
   assert.equal(await login(hub), 0, "a guest cannot sign in now: no window");
   user = {id:"d"}; delete win.HFHAccount; hub = await page(); hub.action("android-on"); await tick(); count();
   user = null; hub = await page(); win.HFHAccount = {on:false};
-  assert.equal(await login(hub), 1, "saving was on: said that it does not work now");
-  assert.match(hub.html(), /or the Hub does not answer/);
+  assert.equal(await login(hub), 0, "saving was on: the next visit can be fine again, no window for every short failure");
+  assert.match(hub.html(), /or the Hub does not answer/, "the account window says it");
   delete win.HFHAccount;
   // nobody wants to be reminded of an account they no longer use: it can be turned off without signing in
   assert.match(hub.html(), /data-a="android-off">Turn off/);
