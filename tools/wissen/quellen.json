@@ -30,6 +30,7 @@
     "wiki/lib/matchguess.js": "Aufstellungen und Chancen der laufenden Match-Guess-Runde; Regeln und Tipps stehen in den Videos, die Tagesergebnisse postet der Bot",
     "wiki/lib/herkunft-checks.js": "Prüfliste; die Hinweise selbst kommen aus herkunft.js",
     "me/data.js": "aus Tierlisten und Bannern gerechnet, die der Bau selbst liest",
+    "me/karten.js": "Werte und Skills je Karte für „Zwei Karten vergleichen“, aus denselben Spieldaten, die der Bau selbst liest",
     "me/reports/*.json": "ältere Wochenberichte, gelesen wird nur der neueste",
     "search/index.json": "Suchindex der Seite aus denselben Daten",
     "discord/wissen.json": "das Ergebnis dieses Baus",

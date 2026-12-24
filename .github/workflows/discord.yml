@@ -3,7 +3,7 @@ name: Discord content
 # - discord/content.json (Top-Teams, CC-Tipps, YouTube-Liste) und die Teambilder; der Bot bearbeitet damit seine Forum-Beiträge
 # - calendar/*.ics (Banner und Events als Kalender-Abo), tools/kalender/build.cjs
 # - discord/wissen.json (Wissen des Bots) und chat-api/{daten,prompt}.js (Web-Chat), tools/wissen/build.cjs
-# - me/data.js ("Für dich") und search/index.json (Suche oben)
+# - me/data.js und me/karten.js ("Für dich", „Zwei Karten vergleichen“) und search/index.json (Suche oben)
 # - app/today.json (Banner, endende Events und Geschenkcodes für die Seite „Heute“ der Android-App)
 # - wiki/lib/{werte,hfh-kern,tr-kern-de,…}.js (kleine Auszüge aus Motor, Spieldaten und Übersetzungen für den Start des Wikis), tools/wiki/leicht.cjs
 on:
@@ -96,7 +96,7 @@ jobs:
           git config user.email "41898099+github-actions[bot]@users.noreply.github.com"
           # Kam inzwischen ein anderer Commit auf main, vom neuen Stand aus noch einmal bauen (wie tests-list.yml)
           for i in 1 2 3 4 5; do
-            git add discord chat-api search/index.json me/data.js app/today.json
+            git add discord chat-api search/index.json me/data.js me/karten.js app/today.json
             git add wiki/lib/werte.js wiki/lib/hfh-kern.js wiki/lib/tr-kern-*.js
             if git diff --cached --quiet; then echo "nichts geändert"; exit 0; fi
             git commit -q -m "Abgeleitete Daten neu gebaut (Discord-Inhalt, Wissen, Suche, Für dich, Kalender)"
