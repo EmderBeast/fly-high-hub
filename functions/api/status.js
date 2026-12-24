@@ -5,7 +5,7 @@
 //        more    nur für Emder (angemeldet, wie /api/client/review): Stand und Läufe des Bots, Größe der Datenbank, Fehler je Dienst
 //        who     "unknown", wenn jemand angemeldet sein könnte, die Datenbank aber nicht sagen konnte, wer es ist. Sonst fehlt es
 // Antwortet auch dann mit 200, wenn die Datenbank ausfällt: Der Ausfall steht im Inhalt.
-import { check, late, memory } from "../../chat-api/status.js";
+import { check, late } from "../../chat-api/status.js";
 import { cookie } from "../../chat-api/cookie.js";
 import { userOf } from "../../chat-api/people.js";
 import { isAdmin } from "./client/review.js";
@@ -13,7 +13,7 @@ import { isAdmin } from "./client/review.js";
 const KEEP_MS = 20e3, OLD_MS = 60e3;
 // Gemerkt wird nur ein fertiges Ergebnis, nie ein laufendes: niemand wartet auf einen fremden, abgebrochenen Aufruf. Rechnet gerade
 // jemand neu (busy), bekommen die anderen solange den letzten Stand, wenn er noch keine Minute alt ist.
-export const mem = { ...memory(), out: null, busy: 0 };
+export const mem = { bad: 0, out: null, busy: 0 };
 
 const json = (d, status, cache) => new Response(JSON.stringify(d), { status, headers: { "content-type": "application/json; charset=utf-8", "cache-control": cache } });
 

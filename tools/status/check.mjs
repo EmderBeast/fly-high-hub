@@ -90,7 +90,7 @@ function judge(p, out, now) {
   const past = t => Number.isFinite(t) && t > now - 400 * 24 * HOUR ? Math.min(t, now) : null;   // die Uhren gehen nicht ganz gleich, und Unsinn darf den Alarm nicht aufhalten
   const from = past(p.since), since = from ?? past(p.at) ?? now, set = (id, why, at = since) => { out[id] = { state: why ? "down" : "ok", why, since: why ? at : undefined }; };
   if (p.id === "db") {
-    if (p.state === "down") { set("db", p.code === "readonly" ? "Lesen geht, Speichern nicht" : "Anmelden, Speichern und Community gehen nicht"); out.db.fine = past(p.fine) || 0; } else if (p.state !== "unknown") set("db", "");
+    if (p.state === "down") set("db", p.code === "readonly" ? "Lesen geht, Speichern nicht" : "Anmelden, Speichern und Community gehen nicht"); else if (p.state !== "unknown") set("db", "");
     // Schwankt der Wert um die Grenze, soll nicht jedes Mal ein Issue auf- und zugehen: beendet ist es erst mit etwas Abstand
     if (p.code === "full") set("full", Number.isFinite(p.pct) ? `zu ${Math.round(p.pct)} Prozent belegt` : "mindestens 80 Prozent belegt"); else if (Number.isFinite(p.pct) && p.pct < 78) set("full", "");
   }
@@ -103,17 +103,14 @@ function judge(p, out, now) {
   if (p.id === "err") { if (p.code === "many") set("err", Number.isFinite(p.n) ? `${Math.round(p.n)} in den letzten 24 Stunden` : "mehr als sonst in den letzten 24 Stunden"); else if (Number.isFinite(p.n) && p.n < 10) set("err", ""); }
 }
 
-/** Wann der gemeldete Ausfall x laut Verlauf des Hubs endete, spätestens `until`. 0 = steht dort nicht. */
+/** Wann der gemeldete Ausfall x laut Verlauf des Hubs endete, spätestens `until`. 0 = steht dort nicht. Danach kann es weitere gegeben haben, darum
+ *  das früheste Ende. Nur die Fehlerzahl schwankt um ihre Grenze: das zählt als ein Ausfall, dort ist es das letzte. */
 function ended(x, log, until) {
-  const ends = (log || []).filter(o => o && o.part === x.id && Number.isFinite(o.to) && o.to > x.since && o.to <= until).map(o => o.to);
-  return ends.length ? Math.min(...ends) : 0;
+  const state = x.id === "sim" || x.id === "err" ? "warn" : "down", ends = (log || []).filter(o => o && o.part === x.id && o.state === state && Number.isFinite(o.to) && o.to > x.since && o.to <= until).map(o => o.to);
+  return !ends.length ? 0 : x.id === "err" ? Math.max(...ends) : Math.min(...ends);
 }
-/** Fehlt x noch immer, oder ist das ein neuer Ausfall? → Ende des alten, 0 = derselbe (oder unbekannt: von außen sieht man das nicht).
- *  Solange die Datenbank weg ist, gibt es keinen Verlauf. Dort zählt, ob der antwortende Rechner sie seit dem gemeldeten Beginn noch erreicht hat. */
-function over(x, look) {
-  const p = look[x.id]; if (!p || p.state !== "down" || x.id === "err") return 0;   // die Fehlerzahl schwankt um ihre Grenze, das ist kein neuer Ausfall
-  return x.id === "db" ? (p.fine > x.since + MIN ? p.fine : 0) : ended(x, look.log, p.since);
-}
+/** Ist das, was jetzt fehlt, schon ein neuer Ausfall? → Ende des gemeldeten. 0 = derselbe, oder niemand weiß es (kein Verlauf) */
+const over = (x, look) => { const p = look[x.id]; return p && p.state === "down" && x.id !== "err" ? ended(x, look.log, p.since) : 0; };
 
 // ---------- GitHub ----------
 const MARK = /<!-- hub-status:(\w+) seit=(\d+)( ende=\d+)? -->/;

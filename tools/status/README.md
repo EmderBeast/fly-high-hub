@@ -9,7 +9,7 @@ Emder soll Ausfälle vor den Spielern merken. Dafür gibt es drei Dinge:
 | Issue mit Mail, wenn etwas ausgefallen ist | `.github/workflows/status.yml`, `tools/status/check.mjs` | nur Emder |
 
 Den Hinweis im Hub zeigt ein Gerät, sobald Emder dort angemeldet einmal `/status/` geöffnet hat. Alle anderen Besucher fragen den Dienst nie von sich aus.
-Weggeklickt bleibt er weg, bis sich etwas ändert. Bei Datenbank und Status-Dienst gilt das nur sechs Stunden, denn deren Ausfälle sehen alle gleich aus.
+Weggeklickt bleibt er weg, bis sich etwas ändert. Ist die Datenbank oder der Status-Dienst weg, gilt das nur sechs Stunden, denn deren Beginn kennt niemand.
 
 Die Daten kommen aus `GET /api/status` (`functions/api/status.js`, Regeln in `chat-api/status.js`). Gespeichert werden Zustände, Versionen,
 Uhrzeiten und Fehlerzahlen, nichts über Personen und keine Adressen.
@@ -28,8 +28,9 @@ Uhrzeiten und Fehlerzahlen, nichts über Personen und keine Adressen.
 
 Schweigt der Bot, weiß der Hub nichts Neues über die Test server. Dann steht dort „Unklar“, außer der Server war schon vorher weg.
 Jeder Wechsel steht genau einmal im Verlauf, höchstens 40 Einträge je Teil. Fehlerzahlen, die älter als zwei Tage sind, räumt der Dienst weg.
-Ist die Datenbank weg, kann der Hub das nicht speichern. Er trägt es nach, wenn derselbe Rechner bei Cloudflare den Ausfall bis zum Ende gesehen hat, höchstens
-12 Minuten zwischen zwei Blicken. Sonst trägt es der Bot nach (`lost`, siehe unten). Lieber fehlt ein Eintrag, als dass aus einer halben Minute Stunden werden.
+Ausfälle des Bots und der Datenbank kommen erst mit dem nächsten Lebenszeichen in den Verlauf. Ist die Datenbank weg, kann sie nämlich niemand eintragen, und wer
+später nachsieht, kann nicht unterscheiden, ob der Bot schwieg oder ob seine Zeichen nicht ankamen. Der Bot weiß es (`lost`, siehe unten).
+Direkt nach einem Ausfall der Datenbank und kurz nach 0 Uhr UTC (dann endet ihre Tagesgrenze) hat der Bot 12 Minuten Zeit, sich zu melden, bevor er als weg gilt.
 Die Vorschau eines Branches (`<Name>.fly-high-hub.pages.dev`) kann dieselbe Datenbank haben. Sie zeigt den Verlauf an, schreibt aber nichts hinein und zählt keine Fehler.
 
 ## Lebenszeichen des Bots
@@ -42,8 +43,9 @@ Die Vorschau eines Branches (`<Name>.fly-high-hub.pages.dev`) kann dieselbe Date
 ```
 
 Nur `v` ist Pflicht. `jobs` nennt je Lauf die Zeit des letzten Erfolgs (0 oder `null` = noch nie), höchstens 20. `up` heißt: nimmt Verbindungen an.
-Kamen die letzten Zeichen nicht an, steht im nächsten zusätzlich `"lost": {"at": 1766500000000, "n": 3, "code": 500}`: Zeit des ersten vergeblichen Versuchs,
-wie viele es hintereinander waren, HTTP-Status des letzten (0 = keine Verbindung). Daran sieht der Hub, dass der Bot lief und es an der Datenbank lag.
+Kamen Zeichen nicht an, schickt der Bot im nächsten zusätzlich `"lost": [[1766500000000, 503], [1766500300000, 503]]`: jeden vergeblichen Versuch seit dem letzten,
+der ankam, mit Zeit und HTTP-Status (0 = keine Verbindung), höchstens 400. Der Hub antwortet mit 503, wenn die Datenbank nicht geht, und mit 500 bei einem Fehler im
+Dienst selbst. Zweimal hintereinander 503 steht als Ausfall der Datenbank im Verlauf. Für den Bot zählt nur die Zeit vor seinem ersten Versuch als Ausfall.
 Alles andere wird ignoriert und nicht gespeichert. Antwort: `{"ok": true}`.
 
 ## Der Alarm
@@ -56,7 +58,8 @@ Wiki, eine Datendatei, ein Video, die Anmeldung, der Status-Dienst und der Downl
 - **Ende:** Antwortet es zweimal hintereinander, schließt sich das Issue, und ein Kommentar nennt die Dauer.
 - **Von Hand geschlossen:** Für diesen Ausfall kommt kein neues Issue, für den nächsten schon.
 - **War es zwischendurch wieder da:** Steht das Ende im Verlauf des Hubs, schließt sich das alte Issue mit der richtigen Dauer, und der neue Ausfall bekommt ein eigenes.
-  Bei Seiten, Videos, Anmeldung und Download gibt es keinen Verlauf. Dort zählt es als derselbe Ausfall, bis eine Prüfung sieht, dass es wieder geht.
+  Bei Seiten, Videos, Anmeldung und Download gibt es keinen Verlauf, und solange die Datenbank weg ist, für sie auch nicht. Dort zählt es als derselbe Ausfall,
+  bis eine Prüfung sieht, dass es wieder geht.
 - **Hinweise** melden sich nur, wenn jemand etwas tun muss: Datenbank ab 80 % voll, Simulator-Version nicht überall gleich, viele Fehler.
 - **Gedächtnis:** nur die Issues selbst. Eine unsichtbare Zeile im Text sagt, wozu sie gehören. Es zählen nur Issues von `github-actions[bot]`, denn schreiben kann hier jeder.
 - **Grenze:** Was zwischen zwei Prüfungen anfängt und wieder endet, meldet niemand. Es steht nur im Verlauf auf `/status/`.

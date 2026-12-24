@@ -11,10 +11,10 @@
   const FIRST = 4e3, AGAIN = 60e3, EVERY = 5 * 60e3, SHUT = 6 * 36e5;
   let box = null, last = 0, wait = 0, misses = 0;
 
-  // Woran man denselben Ausfall wiedererkennt: Teil und Beginn. Der Datenbank und dem Status-Dienst selbst fehlt ein fester Beginn, dort zählt die Art.
-  const sig = hit => hit.map(p => p.id + ":" + (p.id === "db" ? p.code : p.since || p.code)).join(" ");
-  // Weggeklickt bleibt weg, bis sich etwas ändert. Ohne festen Beginn nur sechs Stunden: der nächste Ausfall sähe sonst genauso aus
-  const shut = key => { const [was, at] = (ls("status:shut") || "").split("|"); return was === key && (!/^gone$|\bdb:/.test(key) || Date.now() - at < SHUT); };
+  // Woran man denselben Ausfall wiedererkennt: Teil und Beginn. Ist die Datenbank weg, ist der Beginn unbekannt, dann zählt die Art.
+  const sig = hit => hit.map(p => p.id + ":" + (p.since || p.code)).join(" ");
+  // Weggeklickt bleibt weg, bis sich etwas ändert. Ohne bekannten Beginn nur sechs Stunden: der nächste Ausfall sähe sonst genauso aus
+  const shut = key => { const [was, at] = (ls("status:shut") || "").split("|"); return was === key && (!/^gone$|:[a-z]/.test(key) || Date.now() - at < SHUT); };
   function show(kind, text, key) {
     if (shut(key)) return hide();
     if (!box) {

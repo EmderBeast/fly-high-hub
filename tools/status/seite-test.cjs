@@ -32,7 +32,7 @@ const A = {
     { log: [{ part: 'bot', state: 'down', code: 'silent', from: GONE, to: null }, { part: 'srv_jp', state: 'down', code: 'closed', from: GONE - 21 * M, to: null }, ...PAST] }),
   neu: answer({ bot: NONE, srv_gl: NONE, srv_jp: NONE, sim: { v: { core: V, cc: V, peak: V, bot: null } } }, { log: [], first: NOW - 2 * M }),
   hinweis: answer({ db: { state: 'warn', code: 'full', pct: 83, since: NOW - 5 * H }, sim: { state: 'warn', code: 'differs', since: NOW - 26 * H, v: { core: V, cc: V, peak: '4.63.293', bot: '4.63.320' } } }, { log: [{ part: 'db', state: 'warn', code: 'full', from: NOW - 5 * H, to: null }] }),
-  datenbank: answer({ db: { state: 'down', code: 'no_answer', since: NOW - 4 * M, ms: null, pct: null }, chat: { state: 'down', code: 'db', since: null }, bot: NODB, srv_gl: NODB, srv_jp: NODB, err: { ...NODB, n: null } }, { log: null, first: null })
+  datenbank: answer({ db: { state: 'down', code: 'no_answer', since: null, ms: null, pct: null }, chat: { state: 'down', code: 'db', since: null }, bot: NODB, srv_gl: NODB, srv_jp: NODB, err: { ...NODB, n: null } }, { log: null, first: null })
 };
 const MORE = { bot: { v: '2026.12.23-2', sim: V, start: NOW - 5 * H, at: NOW - 3 * M, jobs: { 'match guess': NOW - 12 * M, wissen: NOW - 3 * H, videos: NOW - 26 * H, bestenliste: 0 }, servers: { gl: true, jp: true } }, db: { size: 151e6, max: 440e6 },
   err: [{ grp: 'client/tests', n: 1, at: NOW - 2 * H }, { grp: 'chat', n: 1, at: NOW - 9 * H }], ver: Object.fromEntries(['core', 'cc', 'peak', 'bot'].map(k => [k, { v: V, at: NOW - 30 * H }])) };
@@ -124,7 +124,7 @@ async function pages(b, base) {
   ok(warn.h === 'Alles läuft, mit 2 Hinweisen' && warn.sub.includes('Datenbank: Läuft, ist aber schon zu 83 % voll.') && warn.sub.includes('Anders: Peak 4.63.293, Discord-Bot 4.63.320.') && warn.title.startsWith('! '), 'Hinweise stehen mit Grund oben', [warn.h, warn.sub]);
   ok(open_.h === 'Soweit bekannt, läuft alles' && open_.parts[3].say === 'Hat sich noch nicht gemeldet.' && !open_.parts[3].when && open_.nolog === 'Bisher kein Ausfall. Der Hub schreibt seit dem 23. Dezember 2026 mit.', 'noch nie gemeldet: unklar statt Ausfall', [open_.h, open_.parts[3], open_.nolog]);
   api.is = A.datenbank; await p.click('#again'); await settled(p); s = await look(p);
-  ok(s.h === 'Die Datenbank und der Web-Chat antworten gerade nicht' && s.parts[1].when === 'seit 16:38' && s.parts[3].say === 'Unklar, solange die Datenbank nicht antwortet.' && !s.parts[3].when && s.nolog === 'Der Verlauf lässt sich gerade nicht laden.', 'Datenbank weg', [s.h, s.parts[1], s.parts[3], s.nolog]);
+  ok(s.h === 'Die Datenbank und der Web-Chat antworten gerade nicht' && s.parts[1].when === 'geprüft 16:42' && s.parts[3].say === 'Unklar, solange die Datenbank nicht antwortet.' && !s.parts[3].when && s.nolog === 'Der Verlauf lässt sich gerade nicht laden.', 'Datenbank weg', [s.h, s.parts[1], s.parts[3], s.nolog]);
   const X = { state: 'down', code: 'closed' }; api.is = answer({ hub: { state: 'down', code: 'page' }, chat: { state: 'down', code: 'no_key' }, srv_gl: X, srv_jp: X }); await p.click('#again'); await settled(p); s = await look(p);
   ok(s.h === '4 Teile antworten gerade nicht', 'viele Ausfälle: Anzahl statt langer Liste', s.h);
 
@@ -213,10 +213,11 @@ async function hint(b, base) {
   for (const [is, why] of [[A.datenbank, 'Datenbank weg'], [A.gut, 'Datenbank hakt gerade beim Nachsehen, der Rest sagt noch „in Ordnung“']]) {
     await p.evaluate(() => localStorage.setItem('status:hint', '1')); api.is = { ...is, who: 'unknown' }; await p.reload(); await settled(p); ok(await p.evaluate(() => localStorage.getItem('status:hint')) === '1', why + ': der Server weiß nicht, wer fragt, der Merker bleibt');
   }
-  // Datenbank und Status-Dienst haben keinen festen Beginn. Weggeklickt gilt darum nur für dieselbe Art und nur sechs Stunden, sonst bliebe der nächste Ausfall verborgen
+  // Ist die Datenbank oder der Status-Dienst weg, ist der Beginn unbekannt. Weggeklickt gilt darum nur sechs Stunden, sonst bliebe der nächste Ausfall verborgen
   await p.goto(base + '/leer.html', { waitUntil: 'load' }); await p.clock.runFor(5e3);
   const next = async (is, ms) => { api.is = is; const n = api.n; await p.clock.fastForward(ms); for (let i = 0; i < 80 && api.n === n; i++) await p.waitForTimeout(25); await p.waitForTimeout(150); const x = await seen(p); return x && x.t; }, shut = () => p.click('#stHint button');
-  let t = await next(answer({ db: { state: 'warn', code: 'full', pct: 83 } }), 6 * M); ok(t === 'Hinweis: Datenbank', 'Datenbank fast voll: Hinweis', t); await shut();
+  const full = answer({ db: { state: 'warn', code: 'full', pct: 83, since: NOW - D } });
+  let t = await next(full, 6 * M); ok(t === 'Hinweis: Datenbank', 'Datenbank fast voll: Hinweis', t); await shut(); t = await next(full, 9 * H); ok(!t, 'weggeklickt: seit wann, ist bekannt, darum bleibt er auch nach neun Stunden weg', t);
   t = await next(A.datenbank, 6 * M); ok(t === 'Ausfall: Datenbank, Web-Chat', 'Hinweis weggeklickt, dann fällt sie aus: das steht wieder da', t); await shut();
   t = await next(A.datenbank, 5 * H); ok(!t, 'weggeklickt: fünf Stunden später noch Ruhe', t); t = await next(A.datenbank, 2 * H); ok(t === 'Ausfall: Datenbank, Web-Chat', 'nach sieben Stunden meldet es sich wieder', t);
   await next('kaputt', 6 * M); t = await next('kaputt', 2 * M); ok(t === 'Der Status-Dienst antwortet nicht.', 'Status-Dienst weg', t); await shut();

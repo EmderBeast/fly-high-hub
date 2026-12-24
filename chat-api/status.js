@@ -64,13 +64,13 @@ async function record(db, changes, more = []) {
 const LAST = db => db.prepare(`SELECT part, state, code, at FROM status_log WHERE id IN (SELECT (SELECT MAX(id) FROM status_log WHERE part = p.value) FROM json_each(?) p)`).bind(JSON.stringify(PARTS));
 const OUTAGES = db => db.prepare(`SELECT l.part, l.state, l.code, l.at, (SELECT n.at FROM status_log n WHERE n.part = l.part AND n.id > l.id ORDER BY n.id LIMIT 1) AS till
   FROM json_each(?1) p JOIN status_log l ON l.id IN (SELECT id FROM status_log WHERE part = p.value AND state <> 'ok' ORDER BY id DESC LIMIT ?2) ORDER BY l.at DESC, l.id DESC LIMIT 20`).bind(JSON.stringify(PARTS), SHOW);
-// seit wann die Datenbank nach ihrem letzten Ausfall wieder geht. Davor konnte sich der Bot nicht melden: das ist kein Ausfall des Bots
-const BACK = db => db.prepare(`SELECT at FROM status_log WHERE part = 'db' AND id > (SELECT MAX(id) FROM status_log WHERE part = 'db' AND state = 'down') ORDER BY id LIMIT 1`);
 const FIRST = db => db.prepare(`SELECT at FROM status_log ORDER BY id LIMIT 1`);
 const VERSION = (db, place, v, tag, at) => db.prepare(`INSERT INTO status_note (k, v, tag, at) VALUES (?1, ?2, ?3, ?4)
   ON CONFLICT(k) DO UPDATE SET v = ?2, tag = ?3, at = CASE WHEN v = ?2 THEN at ELSE ?4 END WHERE v <> ?2 OR tag <> ?3`).bind("ver:" + place, v, tag, at);
 // höchstens alle 10 Minuten wirklich etwas schreiben: Lesen kann gehen, während Speichern an einer Grenze hängt
-const PING = (db, now) => db.prepare(`INSERT INTO status_note (k, v, at) VALUES ('ping', '', ?1) ON CONFLICT(k) DO UPDATE SET at = ?1 WHERE at < ?1 - 600000`).bind(now);
+const PING = (db, now, every = 600000) => db.prepare(`INSERT INTO status_note (k, v, at) VALUES ('ping', '', ?1) ON CONFLICT(k) DO UPDATE SET at = ?1 WHERE at <= ?1 - ?2`).bind(now, every);
+/** Lässt sich gerade etwas speichern? Wirft nie. */
+export const canWrite = db => late((async () => { await PING(db, Date.now(), 0).run(); })(), 3000).then(() => true, () => false);
 
 // ---------- Lebenszeichen des Bots ----------
 const text = (s, n, drop) => (typeof s === "string" || typeof s === "number" ? String(s) : "").normalize("NFKC").replace(drop, "").replace(/\s+/g, " ").trim().slice(0, n);
@@ -87,20 +87,22 @@ export function readBeat(b, now = Date.now()) {
     if (n && (t === null || typeof t === "number") && Object.keys(s.jobs).length < 20) s.jobs[n] = when(t, now);   // 0 = noch nie geglückt
   }
   for (const x of Array.isArray(b.servers) ? b.servers : []) if (x && SERVERS.includes(x.id) && typeof x.up === "boolean") s.servers[x.id] = x.up;
-  const l = b.lost, at = l && typeof l === "object" ? when(l.at, now) : 0; if (at) s.lost = { at, n: Number.isInteger(l.n) ? l.n : 1, code: Number.isInteger(l.code) ? l.code : 0 };
+  if (Array.isArray(b.lost)) s.lost = b.lost.filter(x => Array.isArray(x) && when(x[0], now)).map(([t, code]) => ({ at: when(t, now), noDb: code === 503 })).sort((x, y) => x.at - y.at);
   return s;
 }
-export async function saveBeat(db, { lost, ...s }, now = Date.now()) {
+/** Trägt ein, was seit dem letzten Zeichen war. Nur hier kommen Ausfälle des Bots und der Datenbank in den Verlauf: Ist die Datenbank weg, kann
+ *  sie niemand eintragen, und wer später nachsieht, kann nicht unterscheiden, ob der Bot schwieg oder ob seine Zeichen nicht ankamen. Der Bot weiß es. */
+export async function saveBeat(db, { lost = [], ...s }, now = Date.now()) {
   await ensure(db);
-  const [old, back] = (await db.batch([db.prepare(`SELECT at FROM status_note WHERE k = 'bot'`), BACK(db)])).map(r => r.results.length ? r.results[0].at : 0);
-  // lost: seine Zeichen kamen seit `awake` nicht an. So lange lief er also wieder. Hat der Hub selbst abgelehnt (500, 503) und das mehrmals
-  // hintereinander, war so lange die Datenbank weg. Bei „keine Verbindung“ weiß niemand, an wem es lag
-  const awake = lost && lost.at > old ? lost.at : now, noDb = awake < now && lost.n > 1 && (lost.code === 500 || lost.code === 503);
+  const last = await db.prepare(`SELECT at FROM status_note WHERE k = 'bot'`).first(), old = last ? last.at : 0;
+  const awake = lost.length ? Math.max(lost[0].at, old) : now;   // ab dem ersten vergeblichen Versuch lief er wieder
+  // Zweimal hintereinander „Datenbank geht nicht“: ein Ausfall vom ersten bis zum nächsten anderen Versuch. Einmal ist ein Aussetzer
+  const gone = []; let run = [];
+  for (const t of [...lost, { at: now }]) if (t.noDb) run.push(t.at); else { if (run.length > 1) gone.push(["db", "down", "no_answer", run[0]], ["db", "ok", "ok", t.at]); run = []; }
   await record(db, [
-    // war er länger still und niemand hat nachgesehen, kommt der Ausfall jetzt noch in den Verlauf
-    ...(old && awake - Math.max(old, back) >= SILENT ? [["bot", "down", "silent", old]] : []),
+    ...(old && awake - old >= SILENT ? [["bot", "down", "silent", old]] : []),
     ["bot", "ok", "ok", awake],
-    ...(noDb ? [["db", "down", "no_answer", awake], ["db", "ok", "ok", now]] : []),
+    ...gone,
     ...Object.entries(s.servers).map(([id, up]) => ["srv_" + id, up ? "ok" : "down", up ? "ok" : "closed", now])
   ], [
     db.prepare(`INSERT INTO status_note (k, v, at) VALUES ('bot', ?1, ?2) ON CONFLICT(k) DO UPDATE SET v = ?1, at = ?2 WHERE at <= ?2`).bind(JSON.stringify(s), now),
@@ -162,24 +164,23 @@ async function versions(env, base, tags, notes, now) {
 // ---------- Zustand aller Teile ----------
 /** Was die Datenbank weiß. broken = Code, wenn etwas mit ihr nicht stimmt; blind = sie hat gar nichts gesagt. */
 async function read(env, now) {
-  const db = env.ACCOUNTS_DB, d = { broken: "no_answer", blind: true, ms: null, size: 0, notes: {}, errs: [], back: 0 }, until = Date.now() + WAIT;
+  const db = env.ACCOUNTS_DB, d = { broken: "no_answer", blind: true, ms: null, size: 0, notes: {}, errs: [] }, until = Date.now() + WAIT;
   try {
     const t = Date.now(); d.size = await steady(() => dbSize(db), until); d.ms = Date.now() - t;
     const made = await steady(() => ensure(db), until).then(() => true, () => false);
-    const [notes, errs, back] = await steady(() => db.batch([
+    const [notes, errs] = await steady(() => db.batch([
       db.prepare(`SELECT k, v, tag, at FROM status_note`),
-      db.prepare(`SELECT grp, SUM(n) AS n, MAX(n) AS top, MAX(hour) AS hour FROM status_err WHERE hour > ? GROUP BY grp ORDER BY n DESC`).bind(Math.floor(now / HOUR) - 24),
-      BACK(db)
+      db.prepare(`SELECT grp, SUM(n) AS n, MAX(n) AS top, MAX(hour) AS hour FROM status_err WHERE hour > ? GROUP BY grp ORDER BY n DESC`).bind(Math.floor(now / HOUR) - 24)
     ]), until);
-    d.notes = Object.fromEntries(notes.results.map(x => [x.k, x])); d.errs = errs.results; d.back = back.results.length ? back.results[0].at : 0;
+    d.notes = Object.fromEntries(notes.results.map(x => [x.k, x])); d.errs = errs.results;
     d.blind = false; d.broken = made ? "" : "readonly";
   } catch (e) { console.log("[status] Lesen: " + (e && e.message)); }
   return d;
 }
 const lastBeat = note => { try { return { jobs: {}, servers: {}, ...JSON.parse(note.v), at: note.at }; } catch (e) { return null; } };   // null = noch nie
 
-/** Aus dem, was bekannt ist, den Zustand jedes Teils machen. Fragt und speichert nichts. */
-function judge(env, now, d, pagesOk, sim) {
+/** Aus dem, was bekannt ist, den Zustand jedes Teils machen. Fragt und speichert nichts. bad = wann die Datenbank zuletzt nicht ging */
+function judge(env, now, d, pagesOk, sim, bad) {
   const out = [], add = (id, [state, code], more) => out.push({ id, state, code, at: now, since: null, ...more }), OK = ["ok", "ok"];
   add("hub", pagesOk ? OK : ["down", "page"]);
 
@@ -190,10 +191,12 @@ function judge(env, now, d, pagesOk, sim) {
   add("chat", env.CHAT_OFF === "1" ? ["warn", "off"] : !env.ANTHROPIC_API_KEY || !env.ACCOUNTS_DB ? ["down", "no_key"] : d.broken ? ["down", "db"] : OK);
 
   const beat = d.blind ? null : lastBeat(d.notes.bot), heard = beat ? { at: beat.at } : {};
+  // Ging die Datenbank eben noch nicht, hatte der Bot vielleicht noch keine Gelegenheit. Um 0 Uhr UTC endet ihre Tagesgrenze: da ist es genauso
+  const chance = Math.max(bad, Math.floor(now / DAY) * DAY);
   let bot = OK;
   if (d.blind) bot = ["unknown", "no_db"];
   else if (!beat) bot = ["unknown", "none"];
-  else if (now - beat.at >= SILENT) bot = d.broken ? ["unknown", "no_db"] : now - d.back < SILENT ? ["unknown", "none"] : ["down", "silent"];
+  else if (now - beat.at >= SILENT) bot = d.broken ? ["unknown", "no_db"] : now - chance < SILENT ? ["unknown", "none"] : ["down", "silent"];
   add("bot", bot, heard);
 
   for (const id of SERVERS) {
@@ -216,44 +219,37 @@ function judge(env, now, d, pagesOk, sim) {
   return out;
 }
 
-/** Gedächtnis je Instanz: seit wann die Datenbank nicht geht (gone), wann das zuletzt so war (last) und wann sie zuletzt ging (fine).
- *  Sie selbst kann das dann nicht festhalten. */
-export const memory = () => ({ gone: 0, last: 0, code: "", fine: 0 });
-/** → {at, state, parts, log, first, more}. more ist nur für Emder. Wirft nicht: gerade wenn etwas ausfällt, muss eine Antwort kommen. */
+/** → {at, state, parts, log, first, more}. more ist nur für Emder. Wirft nicht: gerade wenn etwas ausfällt, muss eine Antwort kommen.
+ *  mem = Gedächtnis dieser Instanz: {bad: wann die Datenbank hier zuletzt nicht ging} */
 export async function check(env, base, mem, now = Date.now()) {
   const db = env.ACCOUNTS_DB, own = !isPreview(base), [pages, d] = await Promise.all([look(env, base), read(env, now)]), sim = await versions(env, base, pages.tags, d.notes, now);
-  if (!d.broken && mem.last > (d.notes.bot ? d.notes.bot.at : 0)) d.back = now;   // sie ging nach dem letzten Zeichen des Bots nicht: seine Frist beginnt neu
-  let parts = judge(env, now, d, pages.ok, sim), seen = [];
+  let parts = judge(env, now, d, pages.ok, sim, mem.bad), seen = [];
   const reads = () => [LAST(db), OUTAGES(db), FIRST(db)];
 
   if (!d.broken) {
-    // Die Server und die Rückkehr des Bots trägt das Lebenszeichen selbst ein (saveBeat). Langsam ist kein Ausfall
-    const changes = parts.filter(p => own && p.state !== "unknown" && !p.id.startsWith("srv_") && (p.id !== "bot" || p.state === "down"))
-      .map(p => p.code === "slow" ? [p.id, "ok", "ok", now] : [p.id, p.state, p.code, p.id === "bot" ? p.at : now]);
-    // Kürzer als 10 Sekunden = Aussetzer. Hat hier lange niemand nachgesehen, ist unbekannt, wann sie wieder ging: dann steht nichts im Verlauf,
-    // statt eines Ausfalls von Stunden. Was wirklich lange dauerte, trägt der Bot nach (lost)
-    if (own && now - mem.last < SILENT && mem.last - mem.gone >= 10e3) changes.unshift(["db", "down", mem.code, mem.gone]);
+    // Bot und Server trägt das Lebenszeichen ein (saveBeat). Langsam ist kein Ausfall
+    const changes = parts.filter(p => own && p.state !== "unknown" && p.id !== "bot" && !p.id.startsWith("srv_")).map(p => p.code === "slow" ? [p.id, "ok", "ok", now] : [p.id, p.state, p.code, now]);
     const news = Object.keys(sim).filter(k => { const n = d.notes["ver:" + k]; return own && sim[k] !== null && pages.tags[k] !== "-" && !(n && n.v === sim[k] && n.tag === pages.tags[k]); });
     try {
       seen = await steady(() => record(db, changes, [...reads(), ...(own ? [PING(db, now)] : []), ...news.map(k => VERSION(db, k, sim[k], pages.tags[k], now))]));
-      Object.assign(mem, memory(), { fine: now });
     } catch (e) {
       console.log("[status] Speichern: " + (e && e.message));
-      d.broken = e && e.message === "timeout" ? "no_answer" : "readonly"; parts = judge(env, now, d, pages.ok, sim);
+      d.broken = e && e.message === "timeout" ? "no_answer" : "readonly"; parts = judge(env, now, d, pages.ok, sim, now);
     }
   }
   if (d.broken) {
-    if (!mem.gone || now - mem.last >= SILENT) { mem.gone = now; mem.code = d.broken; }   // dazwischen sah lange niemand nach: das hier zählt als neuer Ausfall
-    mem.last = now;
+    mem.bad = now;
     if (!d.blind) seen = await steady(() => db.batch(reads())).catch(() => []);
   }
 
   const [last, outages, first] = seen.map(r => r.results), was = Object.fromEntries((last || []).map(r => [r.part, r]));
-  for (const p of parts) p.since = was[p.id] && was[p.id].state === p.state ? was[p.id].at : null;
-  if (d.broken) Object.assign(parts.find(p => p.id === "db"), { since: mem.fine ? mem.gone : null, fine: mem.fine || null });   // wer sie nie erreicht hat, kennt den Beginn nicht
+  // Seit wann die Datenbank weg ist, weiß hier niemand. Schweigt der Bot, begann es mit seinem letzten Zeichen, und sein Ausfall läuft noch
+  const mute = parts.find(p => p.id === "bot" && p.state === "down"), log = (outages || []).map(o => ({ part: o.part, state: o.state, code: o.code, from: o.at, to: o.till }));
+  if (mute) log.unshift({ part: "bot", state: mute.state, code: mute.code, from: mute.at, to: null });
+  for (const p of parts) p.since = p === mute ? p.at : was[p.id] && was[p.id].state === p.state ? was[p.id].at : null;
   return {
     at: now, state: ["down", "warn", "unknown", "ok"].find(s => parts.some(p => p.state === s)), parts,
-    log: outages ? outages.map(o => ({ part: o.part, state: o.state, code: o.code, from: o.at, to: o.till })) : null,   // null = Verlauf gerade nicht lesbar
+    log: outages ? log.slice(0, 20) : null,   // null = Verlauf gerade nicht lesbar
     first: first && first.length ? first[0].at : null,
     more: {
       bot: lastBeat(d.notes.bot), db: { size: d.size, max: dbMax(env, d.size) }, err: d.errs.map(e => ({ grp: e.grp, n: e.n, at: e.hour * HOUR })),

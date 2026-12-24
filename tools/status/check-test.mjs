@@ -10,6 +10,7 @@ import { run, duration, downloadLink, PAGES, TEXT } from "./check.mjs";
 
 const ROOT = new URL("../../", import.meta.url), file = p => readFileSync(new URL(p, ROOT), "utf8"), SHOW = process.argv.includes("--protokoll");
 let fails = 0; const ok = (c, m, more) => { console.log((c ? "ok   " : "FAIL ") + m + (c || more === undefined ? "" : "\n     " + JSON.stringify(more).slice(0, 1200))); if (!c) fails++; };
+{ const real = Date.now, off = 12 * 36e5 - real() % 864e5; Date.now = () => real() + off; }   // immer mittags: kurz nach 0 Uhr UTC gilt für den Bot eine Schonfrist
 const MIN = 60e3, HOUR = 36e5, V = "4.63.322", SECRET = "/geheimer-pfad/HFH-Client-latest.zip";
 const listen = h => new Promise(done => { const s = createServer(h).listen(0, "127.0.0.1", () => done({ url: "http://127.0.0.1:" + s.address().port, close: () => { s.closeAllConnections(); s.close(); } })); });
 
@@ -144,11 +145,17 @@ for (const hand of [false, true]) {
 }
 { reset(); const t = Date.now(); hub.parts.bot = { state: "down", code: "silent", since: t - 4 * HOUR }; await go(); hub.parts = {}; hub.log = [{ part: "bot", state: "down", code: "silent", from: t - 2 * HOUR, to: t - HOUR }, { part: "bot", state: "down", code: "silent", from: t - 4 * HOUR, to: t - 3 * HOUR }]; await go();
   ok(!gh.open().length && /Dauer: etwa 1 Stunde \(/.test(gh.comments[0].body), "zwei Ausfälle vorbei, bevor jemand nachsah: die Dauer ist die des gemeldeten", gh.comments); }
-for (const hand of [false, true]) {   // Ist die Datenbank weg, gibt es keinen Verlauf. fine = wann der antwortende Rechner sie zuletzt erreicht hat
-  reset(); const t = Date.now(), db = (since, fine) => { hub.parts.db = { state: "down", code: "no_answer", at: Date.now(), since, fine, ms: null, pct: null }; hub.log = null; }; db(t - 5 * HOUR, t - 5 * HOUR - MIN); await go(); if (hand) gh.issues[0].state = "closed"; const n = hand ? "von Hand geschlossen" : "Issue offen";
-  db(null, null); await go(); db(t - 10 * MIN, t - 5 * HOUR - 3 * MIN); await go(); ok(gh.issues.length === 1, `Datenbank noch immer weg (${n}): andere Rechner nennen einen späteren Beginn, das ist kein neuer Ausfall`, titles());
-  db(t - 10 * MIN, t - 11 * MIN); await go(); ok(gh.issues.length === 2 && gh.open().length === 1 && gh.issues[0].body.includes(` ende=${t - 11 * MIN} -->`), `sie ging dazwischen wieder (${n}): neues Issue`, [titles(), gh.issues.map(i => i.body.slice(-120))]);
+{ // Datenbank: ist sie ganz weg, gibt es keinen Verlauf, dann bleibt es bei dem einen Issue. Geht noch Lesen, steht dort, dass sie dazwischen wieder da war
+  reset(); const t = Date.now(), db = (code, log) => { hub.parts.db = { state: "down", code, at: Date.now(), since: null, ms: null, pct: null }; hub.log = log; }; db("no_answer", null); await go(); gh.issues[0].body = gh.issues[0].body.replace(/seit=\d+/, "seit=" + (t - 5 * HOUR));
+  await go(); ok(gh.issues.length === 1 && !gh.comments.length, "Datenbank noch immer weg: ein Issue", titles());
+  db("readonly", [{ part: "db", state: "down", code: "no_answer", from: t - 5 * HOUR - MIN, to: t - 2 * HOUR }]); await go(); ok(gh.issues.length === 2 && gh.open().length === 1 && gh.issues[0].body.includes(` ende=${t - 2 * HOUR} -->`), "sie ging dazwischen wieder: neues Issue, das alte endet mit der richtigen Zeit", titles());
 }
+{ // Ende im Verlauf: nur Einträge, die zum Issue passen. Vor dem Ausfall war die Datenbank gelb (fast voll), dieser Hinweis endete, als sie ausfiel
+  reset(); const t = Date.now(); hub.parts.db = { state: "down", code: "no_answer", at: t, since: null }; hub.log = null; await go(); const from = t - 5 * HOUR; gh.issues[0].body = gh.issues[0].body.replace(/seit=\d+/, "seit=" + from);
+  hub.parts = {}; hub.log = [{ part: "db", state: "down", code: "no_answer", from: from + 3 * MIN, to: t - HOUR }, { part: "db", state: "warn", code: "full", from: t - 90 * HOUR, to: from + 3 * MIN }]; await go(); ok(!gh.open().length && /Dauer: etwa 4 Stunden \(/.test(gh.comments[0].body), "die Dauer ist die des Ausfalls, nicht die bis zum Ende des Hinweises davor", gh.comments); }
+{ // Fehlerzahl: schwankt sie um die Grenze, ist das ein Ausfall. Beendet ist er mit dem letzten Ende
+  reset(); const t = Date.now(); hub.parts.err = { state: "warn", code: "many", n: 31, since: t - 13 * HOUR }; await go(); hub.parts = {}; hub.log = [{ part: "err", state: "warn", code: "many", from: t - 11 * HOUR, to: t - HOUR }, { part: "err", state: "warn", code: "many", from: t - 13 * HOUR, to: t - 12 * HOUR }]; await go();
+  ok(!gh.open().length && /Dauer: etwa 12 Stunden \(/.test(gh.comments[0].body), "viele Fehler mit einer Stunde Pause: die Dauer geht bis zum letzten Ende", gh.comments); }
 { reset(); const t = Date.now(); hub.parts = { db: { state: "warn", code: "full", pct: 81, since: t - 4 * HOUR }, err: { state: "warn", code: "many", n: 25, since: t - 4 * HOUR } }; await go(); hub.parts = { db: { state: "warn", code: "full", pct: 81, since: t - HOUR }, err: { state: "warn", code: "many", n: 25, since: t - HOUR } };
   hub.log = ["db", "err"].flatMap(part => [{ part, state: "warn", code: "x", from: t - HOUR, to: null }, { part, state: "warn", code: "x", from: t - 4 * HOUR, to: t - 3 * HOUR }]); await go(); ok(gh.issues.length === 2 && gh.open().length === 2, "Hinweise schwanken um ihre Grenze: kein zweites Issue", titles()); }
 
