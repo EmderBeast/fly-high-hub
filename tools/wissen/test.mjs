@@ -190,7 +190,7 @@ assert.doesNotMatch(searchWiki(DATA, "Rintaro Numajiri"), /NOTE: no variant/, "d
   assert.ok(n >= 5, `nur ${n} Einträge mit „nur in Japan“ gefunden, hat sich der Satz geändert?`);
 }
 // Neue und kommende Karten in Global: Liste im Prompt und Einträge der Suche. Anlass: Zu Bokuto (School Festival) stand im Wissen „bringt den besten
-// Global-Teams fast nichts“, weil nur der Tausch in die heutigen Teams zählte. Das neue Bestteam mit ihm ist bis zu 48 % stärker.
+// Global-Teams fast nichts“, weil nur der Tausch in die heutigen Teams zählte. Das neue Bestteam mit ihm ist bis zu 29 % stärker.
 const SOON = (bot.files["10-beste-teams.md"].split("## Neu und bald in Global")[1] || "").split("\n"), soon = DATA.chunks.filter((c) => c.kind === "cc-soon");
 assert.ok(soon.length > 10, "keine kommenden Karten im Wissen");
 for (const c of soon) {
@@ -209,8 +209,13 @@ for (const c of soon) {
   const ab = row.match(/neues bestes Team \(geht erst ab (.*?\))\)/);
   if (ab) assert.ok(new RegExp(`^- Best calculated (${pk.text.match(/every other Global (.*?) team possible/)[1].split(" and ").join("|")}) team .*possible from ${ab[1].replace(/[()]/g, "\\$&")}\\.`, "m").test(pk.text), `${name}: „geht erst ab“ passt nicht zum Team`);
 }
-const neuesTeam = JSON.parse(read("cc/index.html").match(/HFH\.SOON = (\{.*\});?\s*$/m)[1]).tl, spOrder = JSON.parse(read("cc/index.html").match(/HFH\.SP_ORDER = (\[[\d,\s]*\])/)[1]);
-for (const o of Object.keys(neuesTeam)) for (const g of neuesTeam[o]) { const c = soon.find((x) => x.id === spOrder[g.a]); if (c && g.nd === g.a) assert.ok(c.text.includes(`${g.sc} M instead of`), `${c.title}: neues Bestteam gegen ${o} fehlt`); }
+const SD = JSON.parse(read("cc/index.html").match(/HFH\.SOON = (\{.*\});?\s*$/m)[1]), neuesTeam = SD.tl, spOrder = JSON.parse(read("cc/index.html").match(/HFH\.SP_ORDER = (\[[\d,\s]*\])/)[1]);
+for (const o of Object.keys(neuesTeam)) for (const g of neuesTeam[o]) { const c = soon.find((x) => x.id === spOrder[g.a]); if (c && g.nd === g.a && g.a > (SD.now || 0)) assert.ok(c.text.includes(`${g.sc} M instead of`), `${c.title}: neues Bestteam gegen ${o} fehlt`); }
+// Die heutigen Global-Teams sind viel gründlicher gesucht als die Teams späterer Zeitpunkte. Aus dem bloßen Abstand der Scores wurden bei Bokuto (School Festival) +5 bis +10 % statt
+// +14 bis +29 % (SOON.fair, zwei Teams derselben Suche). Er muss gegen alle vier Gegner ein neues Team mit deutlichem Zugewinn haben
+if (SD.fair && SD.now < spOrder.indexOf(5505)) { const row = SOON.find((l) => l.startsWith("- Kotaro Bokuto (School Festival) (")), v = ((row || "").match(/neues Team ([^%]+) %/) || ["", ""])[1].split(" / ").map(Number); assert.ok(v.length === 4 && v.every((x) => x >= 10), `Bokuto (School Festival): Zugewinn mit neuem Team steht mit ${v.join(" / ")} % da`); }
+// Wer schon im heutigen Team steht, hat dort keinen Tausch: ein Strich, nicht „0 %“ (das läse sich wie „bringt nichts“)
+for (const c of soon) { const t = SOON.find((l) => l.startsWith(`- ${c.title.replace("CC value for Global: ", "")} (`)).match(/getauscht ([^%]+) %/)[1].split(" / "); ["receive", "power", "quick", "block"].forEach((o, i) => { const g = SD.tl[o].find((x) => x.a === SD.now); assert.equal(t[i] === "–", !!g && [...g.s, ...g.e, g.li, ...(g.x || [])].includes(c.id), `${c.title}: „getauscht“ gegen ${o}`); }); }
 // Peak-Tierliste: Karten, die nur in den JP-Teams gemessen sind, tragen ihren Global-Tag. „nur JP“ stand auch bei Karten, die längst in Global sind
 for (const l of bot.files["12-peak.md"].split("\n").filter((l) => /nur in den JP-Teams gemessen/.test(l))) assert.match(l, /in Global (etwa )?ab \d{4}-\d\d-\d\d/, `Global-Tag fehlt: ${l}`);
 assert.ok(!/nur JP ·|JP only so far/.test(JSON.stringify(bot)), "„nur JP“ ohne Datum im Wissen");
