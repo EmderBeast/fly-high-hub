@@ -32,8 +32,8 @@ SEITEN = {'inv': ['invHtml', 'bindInv'], 'coach': ['aiHtml', 'bindAi'], 'pots': 
           'tier': ['tierHtml', 'bindTier', 'tier2Html', 'tier3Html', 'bindTier2'], 'pteam': ['pteamHtml', 'bindPteam'],
           'rules': ['rulesHtml', 'bindRules'], 'io': ['ioHtml', 'bindIO'], 'news': ['newsHtml']}
 # Anweisungen, die zwar beim Laden laufen, aber nur auf den anderen Seiten etwas tun: Bilder ablegen und einfügen (jede fragt zuerst,
-# ob ihre Seite offen ist) und was nur „Bald in Global“ aufruft (ein Fenster, die Global-Teams)
-SPAETER = re.compile(r"(?:document|window)\.addEventListener\('(?:paste|dragenter|dragover|dragleave|drop)'|HFH\.(?:openFit|BEST_GL) = ")
+# ob ihre Seite offen ist), was nur „Bald in Global“ aufruft (ein Fenster, die Global-Teams) und was nur ein Test braucht (coachSteps)
+SPAETER = re.compile(r"(?:document|window)\.addEventListener\('(?:paste|dragenter|dragover|dragleave|drop)'|HFH\.(?:openFit|BEST_GL|coachSteps) = ")
 START = "'use strict';\n"
 
 # --- Stellen im Code (Stand 4.63.310): (alt, neu, wie oft)

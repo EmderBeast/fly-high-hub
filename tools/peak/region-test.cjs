@@ -13,6 +13,11 @@ const ga = A.find(x => gl(x.t)), gb = B.find(x => gl(x.t)), ja = A.find(x => !gl
 ok(srv(match(ga.t, gb.t)) === 'gl/gl', 'zwei Teams aus Global-Karten: beide mit Global-Werten');
 ok(srv(match(ja.t, gb.t)) === 'jp/jp' && srv(match(ga.t, jb.t)) === 'jp/jp', 'eine Karte, die es nur in Japan gibt, egal auf welcher Seite: beide mit Japan-Werten');
 ok(srv(match(ga.t, gb.t, 'jp')) === 'jp/jp', 'Japan über der Aufstellung gewählt: beide mit Japan-Werten, auch wenn alle Karten in Global sind');
+// Der Client sagt den Server seines Kontos je Seite an (opts.ccA.region, sein tools/ccopt/peakeval.cjs): Bis zum 24.12. ging das verloren, und ein Japan-Konto, das nur Karten
+// aus Global hat, rechnete mit Global-Werten
+{ const cc = (a, b, rules) => srv(new HFH.PvP(D, T(clone(ga.t)), T(clone(gb.t)), Object.assign({}, M.rules, rules), 1, {ccA: {region: a}, ccB: {region: b}}));
+  ok(cc('jp', 'jp') === 'jp/jp' && cc('jp') === 'jp/jp' && cc(undefined, 'jp') === 'jp/jp' && cc('auto', 'jp') === 'jp/jp', 'das Konto spielt in Japan (ccA oder ccB): beide mit Japan-Werten');
+  ok(cc('gl', 'gl') === 'gl/gl' && cc('auto', 'auto') === 'gl/gl' && cc('auto', 'auto', {region: 'jp'}) === 'jp/jp', 'sonst entscheiden wie bisher die Regeln des Matches und die Karten'); }
 ok(A.every(a => B.every(b => HFH.PVP.region(null, a.t, b.t) === (gl(a.t) && gl(b.t) ? 'gl' : 'jp'))), `dasselbe für alle ${A.length * B.length} Paarungen der Meta`);
 
 // Kommt der Server auch bei den Karten an? Shirabu (Blazing Beach) zählt im S1 je Server anders (HFH.GL_VALUES)
