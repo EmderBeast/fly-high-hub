@@ -14,8 +14,10 @@ const fetch = async (path, req) => {
   posts.push(JSON.parse(req.body));
   return {ok:!fail,status:fail?503:200,json:async()=>({ok:true,id:1})};
 };
+const panel = {classList:{contains:()=>true}}, document = {visibilityState:"visible",getElementById:()=>panel,addEventListener(){},removeEventListener(){}};
+class MutationObserver { observe() {} disconnect() {} }
 vm.runInNewContext(readFileSync(new URL("../../hub/android-sync.js",import.meta.url),"utf8"),
-  {window,document:{visibilityState:"visible"},localStorage,sessionStorage,crypto,fetch,setTimeout(){}});
+  {window,document,MutationObserver,localStorage,sessionStorage,crypto,fetch,setTimeout(){},clearTimeout(){}});
 const start = id => window.createAndroidSync({
   user:()=>id?{id}:null,ready:Promise.resolve(),open:()=>prompts++,render(){},saved:()=>saved++,de:()=>false
 });
@@ -139,21 +141,29 @@ assert.equal(accounts.list.length,3,"no duplicate profile after login");
 // 24.12.2026, found with the app on an emulator: the account window came after every login in the game although nobody had signed in.
 // It asks by itself once in 30 days per Hub account (or guest); in between the line only stands in the account window.
 {
-  const local = storage(), session = storage(), win = {addEventListener() {}}, doc = {visibilityState:"visible"};
-  let now = 1000 * 864e5, user = null, opened = 0, timers = [];
+  const local = storage(), session = storage(), win = {addEventListener() {}};
+  let now = 1000 * 864e5, user = null, opened = 0, timers = new Map(), nr = 0, watchers = new Set(), looks = new Set(), isOpen = false;
+  const doc = {visibilityState:"visible", getElementById:id=>id === "acct" ? {classList:{contains:c=>c === "on" && isOpen}} : null,
+    addEventListener:(e,f)=>e === "visibilitychange" && looks.add(f), removeEventListener:(e,f)=>looks.delete(f)};
+  const changed = set => [...set].forEach(f=>f());
+  const close = () => { isOpen = false; changed(watchers); };                                 // the player closes the window
+  const see = visible => { doc.visibilityState = visible ? "visible" : "hidden"; changed(looks); };   // ... goes to the game and comes back
+  class Watch { constructor(f) { this.f = f; } observe() { watchers.add(this.f); } disconnect() { watchers.delete(this.f); } }
   class Clock extends Date { static now() { return now; } }
   vm.runInNewContext(readFileSync(new URL("../../hub/android-sync.js",import.meta.url),"utf8"),
-    {window:win, document:doc, localStorage:local, sessionStorage:session, crypto, fetch, Date:Clock, setTimeout:f=>timers.push(f)});
-  const page = async (de = false) => {   // the page is loaded (again): its timers are gone
-    timers = [];
-    const s = win.createAndroidSync({user:()=>user, ready:Promise.resolve(), open:()=>opened++, render(){}, saved(){}, de:()=>de});
+    {window:win, document:doc, MutationObserver:Watch, localStorage:local, sessionStorage:session, crypto, fetch, Date:Clock,
+      setTimeout:(f,ms)=>{ timers.set(++nr, {f, at:now + ms}); return nr; }, clearTimeout:n=>timers.delete(n)});
+  const page = async (de = false) => {   // the page is loaded (again): its window, timers and listeners are gone
+    timers.clear(); watchers.clear(); looks.clear(); isOpen = false;
+    const s = win.createAndroidSync({user:()=>user, ready:Promise.resolve(), open:()=>{ opened++; isOpen = true; changed(watchers); }, render(){}, saved(){}, de:()=>de});
     await tick();
     return s;
   };
   const count = () => { const n = opened; opened = 0; return n; };
   const later = (days = 0, seconds = 4) => {   // some seconds (and days) go by
-    for (let i = 0; i < seconds; i++) { const run = timers; timers = []; run.forEach(f=>f()); }
-    now += days * 864e5;
+    const end = now + seconds * 1000;
+    for (const [n, t] of [...timers]) if (t.at <= end && timers.delete(n)) { now = t.at; t.f(); }
+    now = end + days * 864e5;
   };
   let t = 100; const login = async hub => { hub.offer({...cap,t:t++}); await tick(); return count(); };         // a login in the game
   fail = false;
@@ -190,17 +200,29 @@ assert.equal(accounts.list.length,3,"no duplicate profile after login");
   assert.equal(count(), 0, "but not with every visit");
 
   // the app hands over while the Hub is in the background: a window nobody has seen does not count
-  later(40); doc.visibilityState = "hidden";
+  later(40); see(false);
   assert.equal(await login(hub), 1);
   later();
   hub = await page();
   assert.equal(count(), 1, "nobody has seen the question: it comes back");
-  later(); doc.visibilityState = "visible"; later(0, 1);
+  later(); see(true); later(0, 1);
   hub = await page();
   assert.equal(count(), 1, "... also when the player was back for a second only");
+  later(0, 2); see(false); later(); see(true); later(0, 2);
+  hub = await page();
+  assert.equal(count(), 1, "... or twice for two seconds");
   later();
   hub = await page();
   assert.equal(count(), 0);
+  // ... but whoever closes the window has seen it, however fast, and goes straight back to the game
+  later(40);
+  assert.equal(await login(hub), 1);
+  later(0, 1); assert.equal(await login(hub), 1); later(0, 1); close(); see(false);   // two logins in the game in a row
+  hub = await page(); see(true);
+  assert.equal(await login(hub), 0);
+  later(29); assert.equal(await login(hub), 0);
+  later(2); assert.equal(await login(hub), 1); later(0, 1); assert.equal(await login(hub), 1); close();
+  assert.deepEqual([timers.size, watchers.size, looks.size], [0, 0, 0], "nothing is left waiting");
 
   // saving was on and the session has run out: the window says that nothing is saved any more
   later(31); assert.equal(await login(hub), 1);
@@ -271,15 +293,27 @@ assert.equal(accounts.list.length,3,"no duplicate profile after login");
   assert.equal(count(), 0, "... also when the account was loaded as a guest");
 
   // the session ends while the question waits in the background: nobody was asked
-  user = {id:"f"}; hub = await page(); doc.visibilityState = "hidden"; count();
+  user = {id:"f"}; hub = await page(); see(false); count();
   assert.equal(await login(hub), 1);
-  later(); user = null; doc.visibilityState = "visible"; later();
+  later(); user = null; see(true); later();
   assert.equal(local.getItem("hfh:acct:android:f:asked"), null);
 
-  // storage that refuses to write must not stop the hand-over
+  // storage that is full must not stop the hand-over, and the answers count until the page is closed
+  const works = local.setItem;
   user = null; later(60); local.setItem = () => { throw new Error("full"); };
-  assert.equal(await login(await page()), 1);
+  hub = await page();
+  assert.equal(await login(hub), 1);
   assert.doesNotThrow(() => later());
+  assert.equal(await login(hub), 0);
+  user = {id:"i"}; hub = await page(); count(); sent = posts.length;
+  hub.action("android-on"); await tick(); await login(hub);
+  assert.equal(posts.length, sent + 2);
+  assert.equal(posts.at(-1).game_uid, posts.at(-2).game_uid, "the device keeps its number: one game account, not a new one each time");
+  assert.equal(hub.profileKey(cap), "gl:" + posts.at(-1).game_uid);
+  hub.action("android-off");
+  assert.equal(await login(hub), 0, "no thanks counts, too");
+  local.setItem = works; hub.action("android-on"); await tick(); await login(hub);
+  assert.equal(posts.length, sent + 3, "there is room again");
 
   // a browser that blocks the storage: the account window asks for html() before it opens
   local.getItem = local.setItem = local.removeItem = () => { throw new Error("blocked"); };
@@ -292,6 +326,8 @@ assert.equal(accounts.list.length,3,"no duplicate profile after login");
     assert.doesNotThrow(() => hub.reset(removed));
     assert.equal(session.getItem("hfh:acct:android:pending"), null);
   }
-  for (const a of ["on", "off"]) assert.doesNotThrow(() => hub.action("android-" + a));
+  user = null; hub = await page(); count();
+  assert.equal(await login(hub), 1); close();
+  assert.equal(await login(hub), 0, "asked once while the page is open");
 }
 console.log("Android sync OK: opt-in, inventory filter, retry, opt-out, guest login, account changes, one question a month");

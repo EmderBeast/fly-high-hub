@@ -18,9 +18,14 @@
     const tr = (a,b) => de() ? a : b;
     const id = () => user()?.id || "";
     const key = () => prefix + id();
-    // a browser can block the storage: nothing here may stop the account window or the logout
-    const read = k => { try { return localStorage.getItem(k); } catch { return null; } };
-    const write = (k, v) => { try { if (v == null) localStorage.removeItem(k); else localStorage.setItem(k, v); } catch {} };
+    // The storage can be blocked or full. That must not stop the account window or the logout, and what could not be
+    // written counts until the page is closed.
+    const unwritten = new Map();
+    const read = k => { if (unwritten.has(k)) return unwritten.get(k); try { return localStorage.getItem(k); } catch { return null; } };
+    const write = (k, v = null) => {
+      unwritten.delete(k);
+      try { if (v === null) localStorage.removeItem(k); else localStorage.setItem(k, v); } catch { unwritten.set(k, v); }
+    };
     const setting = () => id() && read(key());
     const enabled = () => setting() === "on";
     let item = null, sending = false, error = "";
@@ -74,26 +79,35 @@
       write(saver, enabled() ? id() : null);
     }
     // The app hands an account over after every login in the game. The window comes by itself at most once in 30 days per Hub
-    // account (or guest), once a week when saving has stopped; in between the line only stands in the account window. It counts
-    // as asked when it stood on a visible page for three seconds: the app may hand over while the Hub is in the background.
+    // account (or guest), once a week when saving has stopped; in between the line only stands in the account window.
     function ask() {
       const off = paused(), k = (off ? saver : key()) + ":asked", last = Number(read(k)) || 0;
       if (!off && window.HFHAccount?.on === false) return render();   // the Hub does not answer: nobody can sign in now
       if (Math.abs(Date.now() - last) < (off ? 7 : 30) * 864e5) return render();
       show(k);
     }
+    // It counts as asked when the player has closed it or it stood on a visible page for three seconds: the app may hand
+    // over while the Hub is in the background.
+    let unwatch = () => {};
     function show(k) {
-      open();
-      const who = id();
-      let left = 3;
-      const seen = () => {
+      unwatch(); open();
+      const who = id(), panel = document.getElementById("acct"), closed = new MutationObserver(look);
+      let timer = 0;
+      unwatch = () => { clearTimeout(timer); closed.disconnect(); document.removeEventListener("visibilitychange", look); };
+      function look() {
+        clearTimeout(timer);
+        if (!panel.classList.contains("on")) seen();
+        else if (document.visibilityState !== "hidden") timer = setTimeout(seen, 3000);
+      }
+      function seen() {
+        unwatch();
         if (!item || id() !== who) return;   // answered, or the Hub account is gone
-        left = document.visibilityState === "hidden" ? 3 : left - 1;
-        if (left) return setTimeout(seen, 1000);
         write(k, String(Date.now()));
         if (id() && !item.owner) remember({...item, asked:id()});
-      };
-      setTimeout(seen, 1000);
+      }
+      closed.observe(panel, {attributes:true, attributeFilter:["class"]});
+      document.addEventListener("visibilitychange", look);
+      look();
     }
     function offer(source) {
       const data = inventory(source);
