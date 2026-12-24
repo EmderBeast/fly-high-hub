@@ -15,6 +15,8 @@
 //   keys    weitere Suchwörter, auch deutsche. Die Testfragen NICHT hierher kopieren, sonst prüft der Test nichts.
 //   weak    Wörter aus keys, die für sich allein nicht nach der Regel fragen ("200 pulls": "How many diamonds are 200 pulls?")
 //   phrases Ausdrücke, die für sich allein schon genau diese Regel meinen ("quick win", "memory level"): Stehen sie in der Frage, steht die Regel vorn
+//   need    Muster (Regex, klein geschrieben), die alle in der Frage stehen müssen, sonst kommt die Regel gar nicht: für Regeln zu einem einzelnen Bond oder Coach, deren Wörter
+//           (Moral, Bond, Runde) auch in vielen anderen Fragen stehen
 //   ask     mindestens vier echte Fragen, die den Eintrag finden müssen, eine davon auf Deutsch
 //   must    Regex, das in der Antwort des Bots auf ask[0] stehen muss, never = Regex, das nicht darin stehen darf (Test im Bot mit dem Modell)
 // Die Datei ist öffentlich: keine Namen von Spielern oder Konten, keine Schwachstellen.
@@ -42,11 +44,12 @@ module.exports = (dir) => {
     if (!Array.isArray(f.ask) || f.ask.length < 4 || new Set(f.ask).size !== f.ask.length) bad("mindestens vier verschiedene Testfragen (ask)");
     if (!f.must) bad("must fehlt");
     if (f.phrases && (!Array.isArray(f.phrases) || f.phrases.some((x) => x.length < 7 || !/^[a-zäöüß0-9]+( [a-zäöüß0-9]+)*$/.test(x)))) bad("phrases: klein geschriebene Ausdrücke ohne Satzzeichen, mindestens 7 Zeichen");
-    for (const k of ["must", "never"]) if (f[k]) new RegExp(f[k], "i");
+    for (const x of f.need || []) if (x !== x.toLowerCase()) bad("need: klein schreiben, die Frage ist es auch");
+    for (const x of [f.must, f.never, ...(f.need || [])]) if (x) new RegExp(x, "i");
   }
   return {
     chunks: list.map((f) => ({
-      kind: "finding", id: f.id, ...(f.prompt === false ? { card: true } : {}), title: `Checked rule: ${f.title}`, keys: `rule ${f.title} ${f.keys}`.toLowerCase(), ...(f.weak ? { weak: `rule ${f.weak}` } : {}), ...(f.phrases ? { phrases: f.phrases } : {}),
+      kind: "finding", id: f.id, ...(f.prompt === false ? { card: true } : {}), title: `Checked rule: ${f.title}`, keys: `rule ${f.title} ${f.keys}`.toLowerCase(), ...(f.weak ? { weak: `rule ${f.weak}` } : {}), ...(f.phrases ? { phrases: f.phrases } : {}), ...(f.need ? { need: f.need } : {}),
       text: [`Short answer: ${f.answer}`, `How sure: ${SURE[f.sure][0]} ${f.proof}`, f.more.length ? `Details:\n${f.more.map((x) => `- ${x}`).join("\n")}` : "", `Checked on ${day(f.date)}.`].filter(Boolean).join("\n"),
     })),
     short: ["# Geprüfte Regeln des Spiels, Kurzfassung", "",
