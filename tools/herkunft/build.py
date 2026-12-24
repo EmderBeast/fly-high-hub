@@ -365,8 +365,8 @@ BCUR = {
         'Global: only Korai and Hirugami (Winter Sports) get the extra +20 % Basic Stats; in Japan since 26 Nov 2026 also Aran and Sugawara (Winter Sports) (table, captures). Simulator gives it to all four in both versions (reported)'),
     1225: ('tab', 'Global: Die +250/400/550/700/850 gehen nur an Power Attack, nicht an Receive. Japan seit 26.11.2026: beides, wie im Text (Tabelle). Simulator rechnet auch Global wie der Text (gemeldet)',
         'Global: the +250/400/550/700/850 only go to Power Attack, not to Receive. Japan since 26 Nov 2026: both, as in the text (table). Simulator plays Global like the text too (reported)'),
-    1241: ('tab', 'Die Techniken halten 3 Ballwechsel, der Ballwechsel des Awakenings zählt schon mit (Tabelle 112411121-25). Simulator wie Tabelle (bbBondTurns, 4.63.301)',
-        'The Techniques last 3 rallies, the rally of the Awakening already counts (table 112411121-25). Simulator as the table (bbBondTurns, 4.63.301)'),
+    1241: ('tab', 'Die Moral am Ende des Ballwechsels ist im Spiel fest +3, egal wie viele Blazing-Beach-Spieler auf dem Feld stehen: Gezählt wird eine Team-Marke, die sich nur einmal stapelt (Tabelle 112411111/112411131, von Spielern im Spiel beobachtet, noch kein Mitschnitt). Die Techniken halten 3 Ballwechsel, der Ballwechsel des Awakenings zählt schon mit (Tabelle 112411121-25). Simulator rechnet die Moral noch mit 3 je Bond-Karte auf dem Feld (gemeldet), die Techniken wie Tabelle (bbBondTurns, 4.63.301)',
+        'The Morale at the end of a rally is a flat +3 in the game, no matter how many Blazing Beach players are on the court: it counts a team mark that stacks only once (table 112411111/112411131, seen in the game by players, no capture yet). The Techniques last 3 rallies, the rally of the Awakening already counts (table 112411121-25). Simulator still plays the Morale as 3 per bond card on the court (reported), the Techniques as the table (bbBondTurns, 4.63.301)'),
 }
 MCUR = {
     210002: ('cap', 'Der Receive-Bonus der hinteren Reihe hält 3 Netzüberquerungen, nicht 2 (Tabelle 210002121-25, JP-Mitschnitte). Simulator wie Tabelle (ennoMem, 4.63.301)',
