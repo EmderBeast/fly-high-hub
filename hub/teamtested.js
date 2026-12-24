@@ -173,6 +173,7 @@ const TXT = {
     lib: (r) => r.bond ? `${r.title} (${r.who}) while the libero ${r.libWho} stands in for ${r.libFor}` : `${r.who}: ${r.title} while the libero ${r.libWho} stands in for him`,
     bench: (r) => `${r.who}: ${r.title} from the bench (never on the court)`, bond: (r) => `Bond ${r.title} (${r.who})`,
     sim: {bond_stays: 'Simulator: the bond keeps working after the substitution (Peak rule: all partners in the starting seven).', bond_rests: 'Simulator: the bond rests while a partner is off the court; buffs it already gave stay.'},
+    bondNoTest: 'There is no test for this bond after a substitution: by the game table it gives nothing that lasts beyond the moment, so nothing is recorded as staying or ending.', imp: (n) => `no. ${n} of the most important open tests`,
     afterHe: (r) => `after ${r.bond ? r.sub.outWho : 'he'} has left (rally ${r.sub.after})`, evOut: (n, a, b) => `After rally ${n}: ${a} leaves${b ? ', ' + b + ' comes on' : ''}.`, evLib: (l, w) => `While libero ${l} stands in for ${w}.`, evBench: (w) => `${w} sits on the bench the whole match.`, evN: (a, b) => `${a} of ${b} tested`,
     afterOk: 'Each chip is a part that could stay, end or start with the change. Tested means: a recording shows what the game really does then.', known: 'Known so far', diffH: 'Where the simulator differs from the game', allH: 'Every effect, player by player',
     role: {start: 'starts', libero: 'libero', in: (r) => `comes on after rally ${r.enter.after} for ${r.enter.forWho}`, bench: 'bench the whole match', bond: 'Bonds'},
@@ -191,6 +192,7 @@ const TXT = {
     lib: (r) => r.bond ? `${r.title} (${r.who}), während Libero ${r.libWho} für ${r.libFor} steht` : `${r.who}: ${r.title}, während Libero ${r.libWho} für ihn steht`,
     bench: (r) => `${r.who}: ${r.title} von der Bank (nie auf dem Feld)`, bond: (r) => `Bond ${r.title} (${r.who})`,
     sim: {bond_stays: 'Simulator: Der Bond wirkt nach dem Wechsel weiter (Peak-Regel: alle Partner in der Start-Sieben).', bond_rests: 'Simulator: Der Bond ruht, solange ein Partner nicht auf dem Feld steht; schon gegebene Buffs bleiben.'},
+    bondNoTest: 'Für diesen Bond gibt es keinen Test nach dem Wechsel: Laut Spieltabelle gibt er nichts, was über den Moment hinaus bleibt, also ist auch nichts als „bleibt“ oder „endet“ belegt.', imp: (n) => `Nr. ${n} der wichtigsten offenen Tests`,
     afterHe: (r) => `nachdem ${r.bond ? r.sub.outWho : 'er'} gegangen ist (Ballwechsel ${r.sub.after})`, evOut: (n, a, b) => `Nach Ballwechsel ${n}: ${a} geht${b ? ', ' + b + ' kommt' : ''}.`, evLib: (l, w) => `Solange Libero ${l} für ${w} auf dem Feld steht.`, evBench: (w) => `${w} sitzt das ganze Match auf der Bank.`, evN: (a, b) => `${a} von ${b} getestet`,
     afterOk: 'Jedes Feld ist ein Teil, der beim Wechsel bleiben, enden oder starten kann. Getestet heißt: Ein Mitschnitt zeigt, was das Spiel dann wirklich macht.', known: 'Bisher bekannt', diffH: 'Wo der Simulator vom Spiel abweicht', allH: 'Alle Effekte, Spieler für Spieler',
     role: {start: 'startet', libero: 'Libero', in: (r) => `kommt nach Ballwechsel ${r.enter.after} für ${r.enter.forWho}`, bench: 'ganzes Match auf der Bank', bond: 'Bonds'},
@@ -212,6 +214,7 @@ function facts(r, t, lang) {
   if (r.other) a.push(t.other(t.srv[r.other.srv], r.other.st));
   if (r.unreleased) a.push(t.unrel);
   if (r.loss) a.push(t.loss(r.loss));
+  if (r.imp && r.imp.n && r.st !== 'ok' && r.st !== 'diff') a.push(t.imp(r.imp.n));
   return a;
 }
 function chip(r, t) { return `<span class="ttd-st ttd-${cls(r.st)}" title="${esc(t.stLong[r.st])}">${ICON[r.st]} ${esc(t.st[r.st])}</span>`; }
@@ -241,7 +244,7 @@ function body(rep, o) {
     for (const r of after.filter(r => r.kind === 'bench')) add('b' + r.card, t.evBench(r.who), r);
     const mini2 = r => `<span class="ttd-m ttd-${cls(r.st)}" title="${esc([t.st[r.st], t.stLong[r.st], ...facts(Object.assign({}, r, {loss: 0}), t, lang)].join(' · '))}">${ICON[r.st]} ${esc(r.bond ? 'Bond ' + r.title : r.part[0] === 'R' ? t.reso + ' ' + r.part.slice(1) : r.title)}</span>`;
     H.push(`<p class="ttd-p">${esc(t.subIntro)}</p><ul class="ttd-l">${[...G.values()].map(g => { const notes = [];
-      for (const r of g.rows) { if (r.sim && !notes.includes(t.sim[r.sim])) notes.push(t.sim[r.sim]); if (r.note) notes.push(`${r.part[0] === 'R' ? t.reso + ' ' + r.part.slice(1) : r.title}: ${r.note[lang] || r.note.en}`); }
+      for (const r of g.rows) { if (r.sim && !notes.includes(t.sim[r.sim])) notes.push(t.sim[r.sim]); if (r.bond && r.st === 'none' && !notes.includes(t.bondNoTest)) notes.push(t.bondNoTest); if (r.note) notes.push(`${r.part[0] === 'R' ? t.reso + ' ' + r.part.slice(1) : r.title}: ${r.note[lang] || r.note.en}`); }
       const okN = g.rows.filter(r => r.st === 'ok').length;
       return `<li class="ttd-ev"><div><b>${esc(g.head)}</b> <span class="ttd-f">${esc(t.evN(okN, g.rows.length))}</span></div><div class="ttd-chips">${g.rows.map(mini2).join(' ')}</div>${notes.map(x => `<div class="ttd-n">${esc(x)}</div>`).join('')}</li>`; }).join('')}</ul><p class="ttd-n">${esc(t.afterOk)}</p>`);
   } else H.push(`<p class="ttd-p">${esc(t.subNone)}</p>`);
