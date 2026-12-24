@@ -43,7 +43,7 @@
     return { ids: [...S].sort((x, y) => x - y), nr: (lies("hfhme:prefs") || {}).nr !== false };
   }
   const kenn = (K) => { let h = 5381; for (const c of K.ids.join() + K.nr) h = (h * 33 + c.charCodeAt(0)) >>> 0; return h.toString(36); };
-  const heute = () => window.HFH_START.sig + new Date().toISOString().slice(0, 10);   // Banner und Erscheinen hängen am Tag
+  const heute = () => "2." + window.HFH_START.sig + new Date().toISOString().slice(0, 10);   // Banner und Erscheinen hängen am Tag. 2: Stand der Rechnung unten; ändert sie sich, zählt ein gemerktes Ergebnis nicht mehr
   const skript = (src) => new Promise((ok, no) => { const s = document.createElement("script"); s.src = src; s.onload = ok; s.onerror = () => { s.remove(); no(new Error(src)); }; document.head.append(s); });
   let da = null;
   const dateien = () => da || (da = Promise.all(["/me/data.js?v=8", "/me/sparen.js?v=7"].map(skript)).catch((e) => { da = null; throw e; }));
@@ -65,6 +65,8 @@
   async function rechne(K) {
     await dateien();
     const D = window.HFHME, O = new Set(K.ids); if (K.nr) for (const id in D.cards) if (/^[NR]$/.test(D.cards[id][1])) O.add(+id);
+    // Verglichen wird mit Global-Teams: Karten, die es nur in Japan gibt, zählen hier nicht mit, sonst stünde das eigene Team mit 700 Mio über dem besten mit 390
+    const jetzt = new Date().toISOString(); for (const [id, gl] of D.rel.chars) if (!gl || gl > jetzt) O.delete(id);
     return team(D, window.HFH_START, window.HFHSave.overview(D, "gl", O));
   }
 
@@ -78,7 +80,7 @@
     const zahl = (v) => `${Math.round(v)} <small>${einh}</small>`, karte = (id) => "#player-" + id;
     const Z3 = [{ v: S.v, t: t.best, h: pk ? "/#peak/meta" : "/#cc/meta", top: 1, c: "ziel" }];
     // Mitte: der nächste Schritt. Mit eigenen Karten die eine (oder die zwei), die am meisten bringt; sonst das beste bekannte Team ohne die wichtigste Karte
-    if (e && e.w.length) Z3.push({ v: e.x, t: e.w.length > 2 ? t.mehr(e.w.length) : t.mit(e.n.join(" + ")), h: e.w.length > 2 ? "/#me/for-you" : karte(e.w[0]), top: e.w.length > 2 });
+    if (e && e.w.length) { const k = e.w.length; Z3.push({ v: e.x, t: k > 2 ? t.mehr(k) : t.mit(e.n.join(" + ")), kurz: k === 2 && t.mehr(k), h: k > 1 ? "/#me/for-you" : karte(e.w[0]), top: k > 1 }); }
     else if (S.o) Z3.push({ v: S.o[2], t: t.ohne(S.o[1]), h: karte(S.o[0]) });
     if (e && e.v != null) Z3.push({ v: e.v, t: t.du, h: "/#me/for-you", top: 1, c: "ich" });
     Z3.sort((x, y) => y.v - x.v);
@@ -86,7 +88,7 @@
     // Noch kein Team komplett: gestrichelt, und dazu, was dem nächsten fehlt
     if (!(e && e.v != null)) Z3.push({ t: t.du, h: "/#me/for-you", top: 1, c: "ich leer", s: !ich ? "?" : !e ? `<span class="sta-warte" title="${t.rech}">…</span>` : e.w.length ? t.fehlt(e.w.length) : "?" });
     const balken = Z3.map((z, i) => { const l = z.v == null ? 42 : Math.max(4, 100 * z.v / max), innen = !i || l > 74;
-      return `<a class="sta-bk${z.c ? " " + z.c : ""}${innen ? " innen" : ""}" href="${z.h}"${z.top ? ' target="_top"' : ""} style="--l:${l.toFixed(1)};--v:${(Z3.length - 1 - i) * 17}px"><i class="b"></i><b class="t">${A.esc(z.t)}</b><em${z.s && z.s.length > 1 && e ? ' class="fehlt"' : ""}>${z.v != null ? zahl(z.v) : z.s}</em>${i ? "" : '<i class="ball"></i>'}</a>`; }).join("");
+      return `<a class="sta-bk${z.c ? " " + z.c : ""}${innen ? " innen" : ""}" href="${z.h}"${z.top ? ' target="_top"' : ""} style="--l:${l.toFixed(1)};--v:${(Z3.length - 1 - i) * 17}px"><i class="b"></i><b class="t"${z.kurz ? ` data-kurz="${A.esc(z.kurz)}"` : ""}>${A.esc(z.t)}</b><em${z.s && z.s.length > 1 && e ? ' class="fehlt"' : ""}>${z.v != null ? zahl(z.v) : z.s}</em>${i ? "" : '<i class="ball"></i>'}</a>`; }).join("");
     const rechts = pk ? `<span class="sta-seg klein" role="group" aria-label="${t.seite}">${["atk", "def"].map((x) => knopf("stpk", x, x === k, t[x][0])).join("")}</span>`
       : `<a class="sta-uhr" href="#clubcontest"><span>${t.next} ${A.esc(A.danach)}</span> ${t.inZ} <b data-ck="${A.wechsel}">${A.uhr(A.wechsel - Date.now())}</b></a>`;
     return `<div class="sta-hinten">${zeichen}</div><div class="sta-glas">
@@ -97,12 +99,14 @@
       <a class="h-btn main l sta-los" href="/#me/for-you" target="_top">${ich ? t.see : t.go}</a>
       <a class="sta-kader" href="${pk ? "/#peak/meta" : "/#cc/meta"}" target="_top"><span>${S.t.map((id) => A.kopf(id)).join("")}</span><b>${t.top} ›</b></a></div>`;
   }
-  // Passt die Schrift nicht in ihren Balken, steht sie daneben. In den langen Balken steht auch die Zahl: dort bricht die Schrift in zwei Zeilen um
+  // Passt die Schrift nicht in ihren Balken, steht sie daneben. In den langen Balken steht auch die Zahl: dort bricht die Schrift in zwei Zeilen um.
+  // Zwei lange Namen brauchen am Handy drei Zeilen, dafür ist kein Platz: dann steht dort „Mit 2 Karten mehr“
   function passt() {
     if (A) A.el.querySelectorAll(".sta-bk").forEach((z) => {
       const t = z.querySelector(".t"), b = z.querySelector(".b"), innen = z.classList.contains("innen"); z.classList.remove("raus", "eng"); t.style.maxWidth = "";
       const platz = b.offsetWidth - (innen ? z.querySelector("em").offsetWidth + 43 : 34), zu = t.offsetWidth > platz;   // 34 und 43: die Schrägen und etwas Luft
       if (zu && innen) t.style.maxWidth = platz + "px"; z.classList.toggle(innen ? "eng" : "raus", zu);
+      if (t.dataset.kurz && t.offsetHeight > b.offsetHeight) { t.textContent = t.dataset.kurz; delete t.dataset.kurz; }
     });
   }
   const breite = window.ResizeObserver ? new ResizeObserver(() => passt()) : null;
