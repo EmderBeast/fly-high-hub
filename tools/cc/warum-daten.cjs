@@ -129,7 +129,7 @@ function put(st) {
   // die anderen Reiter behalten ihre Zahlen, auch die Zahl ihrer Matches
   const vorher = JSON.parse(old.slice(a + '(function (root) { root.HFH.COACH_CMP = '.length, z)); for (const [k, t] of Object.entries(vorher.tabs)) if (!tabs[k]) tabs[k] = Object.assign({}, t, {n: t.n || vorher.N});
   const d = new Date(), out = {date: `${d.getDate()}.${d.getMonth() + 1}.${d.getFullYear()}`, ver: st.ver, N: st.n, tabs};
-  h = h.replace(old, () => (old.slice(0, a) + '(function (root) { root.HFH.COACH_CMP = ' + JSON.stringify(out) + old.slice(z)).replace(/tools\/bestavg\/coachcmp\.js/, 'tools/cc/warum-daten.cjs').replace(/Ø score per coach id, \d+ matches/, `Ø score per coach id, ${st.n} matches`));
+  h = h.replace(old, () => (old.slice(0, a) + '(function (root) { root.HFH.COACH_CMP = ' + JSON.stringify(out) + old.slice(z)).replace(/tools\/bestavg\/coachcmp\.js/, 'tools/cc/warum-daten.cjs'));
   h = h.replace(line, () => 'const BEST_WHY = ' + JSON.stringify(W) + ';'); fs.writeFileSync(PAGE, h); console.log('eingetragen in', path.relative(process.cwd(), PAGE));
 }
 

@@ -90,6 +90,8 @@ h2 { font-size: 19px; margin: 0 0 8px; }
 .tile { display: flex; flex-direction: column; gap: 4px; padding: 14px 16px; background: var(--surface); border: 1px solid var(--line); border-radius: 14px; color: var(--ink); text-decoration: none; }
 .tile:hover { border-color: var(--accent); }
 .tile span { color: var(--ink-3); font-size: 13px; }
+.miss2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr)); gap: 18px; align-items: start; }
+.miss2 h3 { margin: 6px 0 2px; }
 .miss { display: flex; flex-direction: column; gap: 8px; }
 .mrow { display: grid; grid-template-columns: 46px 30px minmax(0, 1fr); gap: 10px; align-items: center; background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 6px 10px; }
 .mrow img { width: 46px; height: 60px; object-fit: cover; object-position: top; border-radius: 7px; border: 2px solid var(--rc, #555); background: linear-gradient(180deg, #2a2440, #3b3159); }

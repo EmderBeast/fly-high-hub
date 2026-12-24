@@ -48,10 +48,22 @@ function cc(html) {
     given: jsAfter(html, 'HFH.GIVEN =') || [],
     tier2: jsonAfter(html, 'HFH.TIER2 =') || null,
     bestAvg: jsonAfter(html, 'HFH.BEST_AVG =') || null,
+    // mit welchen Bestteams die Tierliste gerechnet ist (Fassungen der Reiter), ihre Punkte und um wie viel die neueren besser sind
+    tl3: { base: jsAfter(html, 'const TL3_BASE =') || {}, avg: jsAfter(html, 'const TL3_AVG =') || {}, neu: jsAfter(html, 'const TL3_NEW =') || {} },
     glRelease: jsAfter(html, 'HFH.GL_RELEASE =') || {},
     chars: (data.characters || []).map(c => ({ id: c.id, name: c.name, pos: c.pos, rarity: c.rarity, school: c.school, spec: c.specialty || [] })),
     best
   };
+}
+// Hat ein Reiter von „Beste Teams“ heute ein neueres Team als das, mit dem die Tierliste gerechnet ist?
+const newer = (C, k) => { const t = C.bestAvg && C.bestAvg.tabs[k], b = Object.assign({}, ...Object.values(C.tl3.base))[k]; return !!(t && b && t.v !== b); };
+// Punkte der Bestteams (durchschnittliche Potentials), die in der Tierliste 100 % sind, je Reiter
+function listAvg(C) {
+  return Object.fromEntries(Object.entries((C.bestAvg && C.bestAvg.tabs) || {}).map(([k, t]) => {
+    if (!newer(C, k)) return [k, t.avg];
+    if (!C.tl3.avg[k]) throw new Error(`cc/index.html: „Beste Teams“ ${k} hat ein neueres Team als die Tierliste, in TL3_AVG fehlen die Punkte des Teams davor`);
+    return [k, C.tl3.avg[k]];
+  }));
 }
 function shortNamer(vcode, given) {
   const cap = s => s.split('-').map(w => w.charAt(0) + w.slice(1).toLowerCase()).join('-');
@@ -80,4 +92,4 @@ function wikiVar(src, name) {
   return win[name] || null;
 }
 
-module.exports = { jsonAfter, jsAfter, cc, shortNamer, peak, PEAK_FILES, wikiVar };
+module.exports = { jsonAfter, jsAfter, cc, shortNamer, peak, PEAK_FILES, wikiVar, newer, listAvg };

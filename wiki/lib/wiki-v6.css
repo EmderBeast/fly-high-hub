@@ -133,6 +133,7 @@
 .wk .wk-ib-t { font: italic 800 16px var(--f-display); text-align: center; padding: 10px 12px; color: #fff; text-shadow: var(--g-edge); background: linear-gradient(90deg, rgba(54,179,198,.55), rgba(243,154,43,.35)); }
 .wk .wk-ib-pic { padding: 12px; display: flex; justify-content: center; }
 .wk .wk-ib-pic .pcard3 { width: 190px; cursor: default; }
+.wk .wk-ib-go { display: flex; justify-content: center; padding: 0 12px 12px; }
 .wk .wk-ib-pic .pcard3:hover { transform: none; }
 .wk .wk-ib-img { width: 100%; border-radius: 10px; display: block; aspect-ratio: 16 / 9; object-fit: cover; }
 .wk .wk-ib-img.tall { aspect-ratio: auto; max-height: 300px; object-fit: contain; }
