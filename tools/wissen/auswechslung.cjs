@@ -25,7 +25,7 @@ L.push(`\nSources: ${Object.entries(t.src).map(([k, v]) => `${v[0]} = ${v[1]}`).
 const chunk = {
   kind: "mechanic-subs", max: 9000,
   title: "Substitutions: which skill, resonance, bond and memory effects stay after a player is subbed off",
-  keys: "substitution substitutions subbed off subbed out sub out sub off sub in subbed in leaves the court leave court enters the court bench on the bench what stays remain remains keep keeps working still work after sub buffs debuffs resonance skill bond memory memories while on the court until he leaves libero swap auswechseln auswechslung einwechslung bank",
+  keys: "substitution substitutions subbed off subbed out sub out sub off sub in subbed in leaves the court leave court enters the court bench on the bench what stays remain remains keep keeps working still work after sub buffs debuffs resonance skill bond memory memories while on the court until he leaves libero swap auswechseln auswechslung auswechslungen einwechslung einwechseln wechsel wechseln ausgewechselt eingewechselt verlässt das feld bank",
   text: L.join("\n"),
 };
 return { chunks: [chunk] };

@@ -48,12 +48,14 @@ const pool = (t) => (t.global ? "g" : "jp");
 const COACH = { 1: "Ukai", 2: "Irihata", 3: "Nekomata", 4: "Oiwake", 5: "Washijo", 6: "Yamiji", 7: "Kurosu", 8: "Takeda" };
 for (const c of (ctx.HFH_RAW && ctx.HFH_RAW.coaches) || []) COACH[c.id] = String(c.name).split(" ").pop();
 
+// mit Seltenheit hinter jedem Namen: Ohne sie nannte der Bot eine SP-Karte schon mal SSR
+const rar = (id) => (cards.has(+id) ? ` (${cards.get(+id).rarity})` : "");
 function teamLine(t) {
-  const start = (t.startNames || t.names || []).join(", ");
-  const end = (t.names || []).join(", ");
+  const list = (names, ids) => names.map((n, i) => n + rar(Object.values(ids)[i])).join(", ");
+  const start = list(t.startNames || t.names, t.start || t.end), end = list(t.names, t.end);
   const subs = start !== end ? ` → nach den Wechseln: ${end}` : "";
   const coach = COACH[t.coach] || (t.coach ? `Coach ${t.coach}` : "");
-  return `Start: ${start}${subs} · Libero ${t.liName || nm(t.li)}${t.liberoFor ? ` (für ${t.liberoFor})` : ""}${coach ? ` · Coach ${coach}` : ""}`;
+  return `Start: ${start}${subs} · Libero ${t.liName || nm(t.li)}${rar(t.li)}${t.liberoFor ? ` (für ${t.liberoFor})` : ""}${coach ? ` · Coach ${coach}` : ""}`;
 }
 
 let txt = `# Peak Challenge – Meta und Tierliste (live auf der Seite, Engine ${M.resEngine || "?"}, Tierliste vom ${T ? T.date : "?"})
