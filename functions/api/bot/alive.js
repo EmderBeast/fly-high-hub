@@ -20,7 +20,7 @@ const MAX = 60000;   // Zeichen
 export async function onRequest({ request: req, env }) {
   const db = env.ACCOUNTS_DB; if (!db) return err("off", 503);
   try {
-    if (!(await late(isBot(req, env), 4000))) return err("bot_only", 401);
+    if (!(await late(isBot(req, env, 5000), 7000))) return err("bot_only", 401);
     if (req.method !== "POST") return err("method", 405);
     let b; try { b = await readJson(req, MAX); } catch (e) { const big = e.message === "too_big"; return err(big ? "too_big" : "bad_json", big ? 413 : 400); }
     const s = readBeat(b); if (!s) return err("bad_v");
