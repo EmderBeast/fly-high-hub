@@ -44,7 +44,7 @@
   // überspringt dann alle Einträge der Seite und führt aus dem Hub hinaus (chromium/docs/history_manipulation_intervention.md, nachgemessen am 24.12.2026).
   // Geht die Seite selbst zurück (geh, das ✕ in Peak), gilt die Berührung davor weiter. taste: das letzte „Zurück“ oder „Vor“ kam vom Browser, so sagt es
   // window.navigation in Chrome. Safari und Firefox sagen dort auch bei der eigenen Taste „nein“: für sie zählt, ob wir gerade auf einen eigenen Schritt warten
-  let getippt = false, taste = false, lauf = 0, uhr = 0, ruhe = 0, ziel = 0, mit = "";
+  let getippt = false, taste = false, lauf = 0, uhr = 0, ruhe = 0, ziel = 0, mit = "", vorbei = null;
   const nummer = () => (history.state || {}).hub;
   const bald = () => { if (!uhr) uhr = setTimeout(() => { uhr = 0; pruefe(); }, 80); };
   const geh = n => { ruhe = Date.now() + 3000; ziel = nummer() + n; history.go(n); };   // bis der Browser dort ist, sieht pruefe() noch den alten Eintrag
@@ -64,6 +64,9 @@
   }
   addEventListener("popstate", () => {
     const selbst = !taste && nummer() === ziel; lauf = S.lauf().richtung;   // selbst: geh() räumt nur auf, inzwischen kann schon das nächste Fenster offen sein, das bleibt
+    // Fenster zu und sofort eine andere Seite gewählt, während geh() noch unterwegs ist: der Browser landet danach trotzdem bei der alten. Dann noch einmal zur neuen
+    if (ziel && !selbst && !lauf) vorbei = [ziel, location.hash, Date.now() + 1500];
+    else if (vorbei) { const [nr, neu, bis] = vorbei; vorbei = null; if (!taste && nummer() === nr && Date.now() < bis) { da(); location.hash = neu; return; } }
     if (lauf && !ziel) getippt = false;   // kommt die Taste unserem eigenen Schritt zuvor, weiß es nur „navigate“
     if (selbst && mit) history.replaceState(history.state, "", mit);
     mit = "";
