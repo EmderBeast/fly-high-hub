@@ -24,7 +24,8 @@
     const read = k => { if (unwritten.has(k)) return unwritten.get(k); try { return localStorage.getItem(k); } catch { return null; } };
     const write = (k, v = null) => {
       unwritten.delete(k);
-      try { localStorage.removeItem(k); if (v !== null) localStorage.setItem(k, v); } catch { unwritten.set(k, v); }
+      try { if (v === null) localStorage.removeItem(k); else localStorage.setItem(k, v); }
+      catch { unwritten.set(k, v); try { localStorage.removeItem(k); } catch {} }
     };
     const setting = () => id() && read(key());
     const enabled = () => setting() === "on";
@@ -73,11 +74,8 @@
     }
     // The Hub account this device saves to by itself. The note stays when the session runs out, not after a logout.
     const saver = prefix + "on", paused = () => !id() && read(saver) || "";
-    function noted() {
-      if (!id()) return;
-      write(saver + ":asked");
-      write(saver, enabled() ? id() : null);
-    }
+    function note(who = null) { write(saver + ":asked"); write(saver, who); }
+    function noted() { if (id()) note(enabled() ? id() : null); }
     // The app hands an account over after every login in the game. The window comes by itself at most once in 30 days per Hub
     // account (or guest), once a week when saving has stopped; in between the line only stands in the account window.
     function ask() {
@@ -124,13 +122,14 @@
     // logged out on purpose, or (removeDevice) the Hub account was deleted
     function leave(removeDevice = false) {
       if (removeDevice && id()) for (const k of ["", ":slot", ":asked"]) write(key() + k);
-      for (const k of ["", ":asked"]) write(saver + k);
-      reset();
+      note(); reset();
     }
     function action(a) {
       if (a === "android-off") {
-        if (id()) write(key(), "off");
-        noted(); reset(); render();
+        const who = id() || paused();
+        if (who) write(prefix + who, "off");
+        write(key() + ":asked", String(Date.now()));   // asked and answered, also for a guest
+        note(); reset(); render();
       } else if (a === "android-on" && id() && (!item?.owner || item.owner === id())) {
         write(key(), "on");
         noted();
@@ -146,6 +145,7 @@
         note = paused()
           ? tr("Es ist auf diesem Gerät geladen. In deinem Hub-Konto wird es gerade nicht gesichert: Du bist nicht angemeldet, oder der Hub antwortet nicht.", "It is loaded on this device. It is not being saved to your Hub account right now: you are signed out, or the Hub does not answer.")
           : tr("Es ist auf diesem Gerät geladen, auch ohne Anmeldung.", "It is loaded on this device, no login needed.");
+        if (paused()) buttons = button("off", tr("Ausschalten", "Turn off"));
       } else if (sending) {
         note = tr("Wird im Hub gespeichert …", "Saving to the Hub…");
       } else if (item && (!item.owner || !enabled())) {
