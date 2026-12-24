@@ -389,7 +389,7 @@ SOON_STELL = r"""// cc-schlank: stand-in for the button of "Soon in Global" unti
     b.addEventListener('click', () => { set('true'); window.scrollTo(0, 0); open(); });
   };
   const mo = new MutationObserver(draw);
-  H.soonOff = () => set('false'); // a team handed over by the hub (cc/scantake.js) ends the view before it is there; its own soonOff comes with data/soon.*.js
+  H.soonOff = () => { H.need.close('soon'); set('false'); }; // a team handed over by the hub (cc/scantake.js) ends the view before it is there; its own soonOff comes with data/soon.*.js
   H.soonDa = () => { mo.disconnect(); court.querySelectorAll('.pf-soon').forEach(x => x.remove()); }; // data/soon.*.js calls this first, then draws its own
   mo.observe(court, {childList: true}); draw();
   try { if (JSON.parse(localStorage.getItem('hfhcc.soon'))) open(); } catch (e) { /* no storage */ }
@@ -444,6 +444,8 @@ def teile(s, files):
         t, _ = cc_js.lies(x, 0, len(x))
         nennt[k] = cc_kapitel.props(x, t, 0, len(t))
         gibt.update({n: k for n in re.findall(r'(?:HFH|H)\.(\w+)\s*=(?!=)', x)})
+    for n in re.findall(r'\bH\.(\w+) = ', SOON_STELL):         # soonOff: dafür steht von Anfang an ein Ersatz in der Seite, wer es aufruft, hält den Teil nicht fest
+        gibt.pop(n, None)
     # Namen, die andere Abschnitte der Seite beim Laden oder später benutzen: solche Teile bleiben drin
     drin = [(a, b) for a, b in where.values()] + [bereich(s, 'ui.js', 'ui.js')]
     halten = {} if knopf(text.get('X_SOON', '')) else {'X_SOON': 'der Knopf in soon.js sieht anders aus'}
