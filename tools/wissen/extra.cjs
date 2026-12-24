@@ -259,7 +259,8 @@ const ccFile = path.join(dir, "cc", "index.html");
   }
 }
 
-// ---------- Änderungsprotokolle der CC- und der Peak-Seite (HFH.CHANGELOG, neueste zuerst) ----------
+// ---------- Änderungsprotokoll des Simulators (HFH.CHANGELOG, neueste zuerst); Peak hat seit 23.12.2026 keine eigene Kopie mehr ----------
+// CC und Peak rechnen mit demselben Kern. Wer nach Peak fragt, bekommt deshalb eigene Einträge, aber nur mit den Punkten, die Peak nennen.
 // Erklären, wie jede Funktion der Seiten arbeitet. Ein Eintrag je Version; neuere Einträge gelten vor älteren.
 const readLog = (file) => {
   if (!file || !fs.existsSync(file)) return null;
@@ -276,8 +277,8 @@ const clean = (t) => String(t).replace(/<[^>]+>/g, "").replace(/\bE[m]re\w*/g, "
 // Spätere Fassungen haben diesen Wert berichtigt. Das Protokoll selbst bleibt, wie es war (Teil des Simulator-Kerns), der Bot soll ihn aber nicht mehr nennen.
 const FIXED = { "4.63.236": ["loses the +500 Basic Stats", "loses the +1000 Basic Stats (this entry first said +500, corrected in 4.63.246)"] };
 const fixed = (v, items) => { const f = FIXED[v]; if (!f) return items; if (!items.some((x) => x.includes(f[0]))) throw new Error(`Protokoll ${v}: Stelle zum Berichtigen fehlt`); return items.map((x) => x.replace(f[0], f[1])); };
-const seenLog = new Set(); // die Peak-Seite bringt das Protokoll der gemeinsamen Engine mit: doppelte nur einmal
-for (const [page, file] of [["CC simulator", path.join(dir, "cc", "data", fs.readdirSync(path.join(dir, "cc", "data")).find((f) => /^changelog\./.test(f)) || "changelog.js")], ["Peak simulator", path.join(dir, "peak", "index.html")]]) {
+const seenLog = new Set(); // gleiche Einträge nur einmal
+for (const [page, file] of [["CC simulator", path.join(dir, "cc", "data", fs.readdirSync(path.join(dir, "cc", "data")).find((f) => /^changelog\./.test(f)) || "changelog.js")]]) {
   const log = readLog(file);
   if (!log) throw new Error("kein Änderungsprotokoll: " + page);
   for (const e of log) {
@@ -289,6 +290,10 @@ for (const [page, file] of [["CC simulator", path.join(dir, "cc", "data", fs.rea
     chunks.push({ kind: "changelog", id: page + " " + e.v, max: 2500, title: `${page} update ${e.v} (${e.date})`,
       keys: `${page.toLowerCase()} update changelog new feature how does it work ${e.v}`,
       text: `Update log of the ${page} page of the Fly High Hub, version ${e.v} (${e.date}). Newer versions override older ones.\n` + items.map((x) => "- " + x).join("\n") });
+    const pk = items.filter((x) => /\bPeak\b/.test(x));
+    if (pk.length) chunks.push({ kind: "changelog", id: "Peak simulator " + e.v, max: 2500, title: `Peak simulator update ${e.v} (${e.date})`,
+      keys: `peak simulator update changelog new feature how does it work ${e.v}`,
+      text: `What version ${e.v} (${e.date}) changed for the Peak simulator of the Fly High Hub. CC and Peak share one engine, so the rule changes in the CC simulator updates apply to Peak too unless they say otherwise. Newer versions override older ones.\n` + pk.map((x) => "- " + x).join("\n") });
   }
 }
 

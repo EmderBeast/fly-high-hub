@@ -25,12 +25,17 @@
       later = !r || r.status >= 500 || (r.ok && !j); if (!j || !j.team || j.app !== 'cc') throw new Error('bad');
       const {safe} = HFHCom, T = safe(j.team); A.migrateTeam(T); A.fixMems(T);
       if (!A.hasCards(T)) throw new Error('bad');   // keine einzige bekannte Karte: kein Team
+      T.guest = true;   // eigene Werte, der Kader bleibt unberührt (siehe GUEST_T in index.html)
       const {S} = A, name = safe(String(j.name || '')).slice(0, 40) || 'Team';
+      if (S.prof === 'best') A.switchProfile('mine');   // „Beste Teams“ hat nur feste Reiter
+      // voll: in den ersten leeren Reiter, nie über ein fertiges Team
+      const leer = t => !A.isFixedTab(t) && !A.teamMembers(t.team).length, voll = A.normalTeams() >= A.TEAM_MAX;
+      const i = voll ? S.teams.findIndex(leer) : S.teams.length;
+      if (i < 0) { A.toast(de() ? 'Kein Platz für das geteilte Team' : 'No room for the shared team', de() ? 'Du hast schon ' + A.TEAM_MAX + ' Teams. Lösch eins und öffne den Link noch einmal.' : 'You already have ' + A.TEAM_MAX + ' teams. Delete one and open the link again.'); return; }
       A.save(); const old = A.clone(S.profiles[S.prof]);
       try {
-        let i = S.teams.length;
-        if (i >= A.TEAM_MAX) { i = S.cur; S.teams[i] = {name, team: T}; S.team = T; S.teamName = name; A.save(); A.renderAll(); }
-        else { S.teams.push({name, team: T}); A.switchTeam(i); }
+        S.teams[i] = Object.assign({name, team: T}, T.shared ? {opp: T.shared.opp} : {});   // derselbe Gegner wie beim Absender
+        if (i === S.cur) { S.team = T; S.teamName = name; A.oppForTab(); A.save(); A.renderAll(); } else A.switchTeam(i);
       } catch (e) { S.profiles[S.prof] = old; A.loadProfile(); A.save(); A.renderAll(); throw e; }   // lässt es sich nicht zeichnen, bleibt alles, wie es war
       A.toast(de() ? 'Geteiltes Team geöffnet' : 'Shared team opened', name);
     } catch (e) {

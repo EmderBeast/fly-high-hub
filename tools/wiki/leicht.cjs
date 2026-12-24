@@ -27,15 +27,25 @@ function werte() {
   const text = (v) => typeof v === 'function' ? v.toString() : Array.isArray(v) ? '[' + v.map(text).join(',') + ']'
     : v && typeof v === 'object' ? '{' + Object.entries(v).map(([k, x]) => (/^([A-Za-z_]\w*|\d+)$/.test(k) ? k : JSON.stringify(k)) + ':' + text(x)).join(',') + '}' : JSON.stringify(v);
   const teile = [];
+  // Was ein Teil ohne „HFH.“ benutzt und engine.js am Zeilenanfang festlegt, kommt mit: Konstanten in Großbuchstaben (BASE_MEMO) und Funktionen (baseStatsOf)
+  const motor = lies('engine.js'), feste = new Map([['STATS', JSON.stringify(HFH.C.STATS)]]);
+  const ausbauen = (t) => {
+    for (const m of t.matchAll(/\bHFH\.([A-Za-z_]\w*)/g)) offen.push(m[1]);
+    for (const [, n, auf] of t.matchAll(/(?<![\w$.'"`])([A-Za-z_]\w*)(?![\w'"`])(\s*\()?/g)) {
+      if (n === 'HFH' || feste.has(n) || !(auf || /^[A-Z][A-Z0-9_]{2,}$/.test(n))) continue;
+      const z = [...new Set([...motor.matchAll(new RegExp(`^(?:const ${n} = (.+?);\\s*(?://.*)?|const ${n} = ([^\\n]*\\{\\n[\\s\\S]*?\\n\\});|(function ${n}\\([\\s\\S]*?\\n\\}))$`, 'gm'))].map((m) => m[1] || m[2] || m[3]))];
+      if (z.length > 1) throw new Error(`${n} gibt es in wiki/lib/engine.js mehrmals, bitte in tools/wiki/leicht.cjs festlegen`);
+      if (z.length) { feste.set(n, z[0]); ausbauen(z[0]); }
+    }
+  };
   while (offen.length) {
     const n = offen.shift(); if (namen.has(n) || NUR_MOTOR.has(n)) continue; namen.add(n);
     if (!(n in HFH)) throw new Error('H.' + n + ' gibt es in wiki/lib/engine.js nicht');
-    const t = text(HFH[n]); teile.push([n, t]);
-    for (const m of t.matchAll(/\bHFH\.([A-Za-z_]\w*)/g)) offen.push(m[1]);
+    const t = text(HFH[n]); teile.push([n, t]); ausbauen(t);
   }
   const aus = '/* Erzeugt von tools/wiki/leicht.cjs aus lib/engine.js, nicht von Hand ändern: die kleinen Rechnungen des Wikis.\n'
     + '   Der Motor selbst lädt erst, wenn die Team-Wertung gebraucht wird (motor() in lib/builder.js). */\n'
-    + '(function (root) {\n"use strict";\nconst HFH = root.HFH = root.HFH || {}, STATS = ' + JSON.stringify(HFH.C.STATS) + ';\n'
+    + '(function (root) {\n"use strict";\nconst HFH = root.HFH = root.HFH || {}' + [...feste].map(([n, w]) => `, ${n} = ${w}`).join('') + ';\n'
     + teile.sort((a, b) => (a[0] < b[0] ? -1 : 1)).map(([n, t]) => `HFH.${n} = ${t};\n`).join('') + '})(window);\n';
   if (aus.length > 40000) throw new Error(`werte.js wird ${aus.length} Zeichen groß: ein H.name in builder.js/wiki.js zieht den halben Motor nach. Solche Stellen über motor() laden und in NUR_MOTOR eintragen.`);
   return aus;

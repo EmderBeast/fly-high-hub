@@ -15,7 +15,7 @@
 
   function headsOf(A, T, name) {
     const S = A.S, D = A.D(); let score = '';
-    try { const R = S.result; if (R && R.avg && (!R.teamName || R.teamName === S.teamName)) score = 'Avg. score ' + (R.avg >= 1e6 ? (R.avg / 1e6).toFixed(2) + 'M' : Math.round(R.avg)); } catch (e) {}
+    try { const R = S.result; if (R && R.avg && !(A.isStale && A.isStale()) && (!R.teamName || R.teamName === S.teamName)) score = 'Avg. score ' + (R.avg >= 1e6 ? (R.avg / 1e6).toFixed(2) + 'M' : Math.round(R.avg)); } catch (e) {}
     return C().headsOf(T, name, id => A.ch(id), id => (D.coaches || []).find(x => x.id === id), score);
   }
   const verNow = () => { const b = document.querySelector('[data-ver].on'); return b && /^j/i.test(b.dataset.ver || '') ? 'jp' : 'gl'; };
@@ -33,9 +33,12 @@
 
   // ---- 2) + 3) Beitrag oder Vorschlag als eigener Account öffnen
   const comOf = A => { const a = A.accCur(); return a && a.com ? a.com : null; };
-  let taking = false;
+  let taking = false, told = false;
   async function take() {
     if (taking || !C()) return; const A = api(); if (!A) { setTimeout(take, 400); return; }
+    // 23.12.2026: solange eine Suche rechnet oder die Frage nach dem anderen Fenster offen ist, wartet der Beitrag und öffnet sich danach
+    if (A.locked()) { if (localStorage.getItem(C().WANT)) { if (!told) { told = true; A.switchLock(); } setTimeout(take, 2000); } return; }
+    told = false;
     const w = C().takeWant('cc'); if (!w) return;
     taking = true;
     try {
@@ -59,7 +62,7 @@
         acc.data[id] = pr;
         const old = acc.list.filter(x => x.com && x.id !== id && x.id !== acc.cur).sort((x, y) => (x.com.t || 0) - (y.com.t || 0));
         while (acc.list.filter(x => x.com).length > MAX_COM && old.length) { const o = old.shift(); acc.list = acc.list.filter(x => x !== o); delete acc.data[o.id]; }
-        A.saveAccounts(); A.switchAccount(id);
+        A.saveAccounts(); if (!A.switchAccount(id)) return;
       }
       A.toast(sug ? tx('Vorschlag geöffnet', 'Suggestion opened') : tx('Team aus der Community geöffnet', 'Team from the community opened'), sug ? sug.name : post.name + ': ' + post.title);
       bar();
@@ -72,7 +75,7 @@
     const S = A.S, acc = S.accounts, a = A.accCur(); if (!a || !a.com) return;
     const back = acc.list.find(x => x.id === a.com.prev && !x.com) || acc.list.find(x => !x.com);
     if (!back) { delete a.com; a.name = a.name.replace(/^(🤝|💡)\s*/, ''); A.saveAccounts(); A.renderAll(); bar(); return; }   // kein eigener Account mehr: dieser wird einer
-    A.switchAccount(back.id);
+    if (!A.switchAccount(back.id)) return;   // läuft noch eine Suche, bleibt alles, wie es ist
     acc.list = acc.list.filter(x => x.id !== a.id); delete acc.data[a.id]; A.saveAccounts(); A.renderAll(); bar();
   }
   function suggest() {
@@ -82,7 +85,7 @@
   }
   // Vorschlag als Team-Tab in den eigenen Account kopieren
   function copyHome() {
-    const A = api(), com = A && comOf(A); if (!com) return;
+    const A = api(), com = A && comOf(A); if (!com || A.switchLock()) return;
     const S = A.S, acc = S.accounts, home = acc.list.find(x => x.id === com.prev && !x.com) || acc.list.find(x => !x.com); if (!home) return;
     A.save(); const team = A.clone(S.team), name = ('💡 ' + (com.by || com.from)).slice(0, 24);
     const pr = acc.data[home.id]; if (!pr) return;
