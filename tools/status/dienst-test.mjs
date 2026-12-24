@@ -347,6 +347,9 @@ const lost = (from, to, code, every = 5 * MIN) => { const l = [], now = Date.now
   const m = await import("../../functions/api/status.js?m"), see = () => w.get({ f: m.onRequest }); await see(); m.mem.out.at -= 25e3; const before = m.mem.out.at; w.count.n = 0;
   const rs = await many(30, see); ok(w.count.n <= 3 && rs.every(r => r.s === 200) && m.mem.out.at > before, "30 Aufrufe zugleich, Stand gerade abgelaufen: nur einer rechnet neu (" + w.count.n + " Abfragen)", w.count.n);
   m.mem.out.at -= 10 * MIN; const old = await many(5, see); ok(old.every(r => r.j.at > Date.now() - 5000), "ein alter Stand geht an niemanden mehr raus", old.map(r => r.j.at));
+  { // Der erste braucht lange (Datenbank hängt), der zweite beginnt später und ist vorher fertig
+    const x = await import("../../functions/api/status.js?spaet"), get = e => w.get({ f: x.onRequest, e }), a = get({ ...w.env, ACCOUNTS_DB: STUCK }); await new Promise(r => setTimeout(r, 50)); x.mem.busy = 0; const b = await get(), c = await a, d = await get();
+    ok(st(b.p.db) === "ok/ok" && st(d.p.db) === "ok/ok" && d.j.at === b.j.at && st(c.p.db) === "ok/ok", "ein langsamer Aufruf überschreibt keinen neueren Stand", [b.p.db, c.p.db, d.p.db]); }
   w.count.n = 0; await w.get(); ok(w.count.n <= 4, "ein frischer Aufruf: höchstens 4 Abfragen (" + w.count.n + ")", w.count.n);
   ok((await w.get({ method: "POST" })).s === 405, "nur lesen");
 }

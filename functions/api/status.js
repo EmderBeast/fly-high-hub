@@ -22,7 +22,8 @@ export async function onRequest({ request: req, env }) {
   const now = Date.now(), age = mem.out ? now - mem.out.at : Infinity;
   if (age < 0 || age >= (now - mem.busy < 10e3 ? OLD_MS : KEEP_MS)) {
     mem.busy = now;
-    try { mem.out = await check(env, new URL(req.url).origin); } finally { mem.busy = 0; }
+    try { const out = await check(env, new URL(req.url).origin); if (!mem.out || out.at >= mem.out.at) mem.out = out; }   // wer lange brauchte, überschreibt nichts Neueres
+    finally { if (mem.busy === now) mem.busy = 0; }
   }
   const { more, ...open } = mem.out, broken = open.parts.some(p => p.id === "db" && p.state === "down");
   let me = null;
