@@ -8,5 +8,5 @@ const yml = fs.readFileSync(path.join(ROOT, '.github', 'workflows', 'smoke.yml')
 const alle = liste(), je = teile.map(t => liste('--teil', t));
 ok(teile.length > 1 && /alle\.cjs --ohne-seiten --teil \$\{\{ matrix\.part \}\}/.test(yml), `die Action startet ${teile.length} Teile: ${teile.join(', ')}`);
 ok(je.flat().sort().join() === alle.join() && alle.length > 100, `zusammen genau alle ${alle.length} Prüfungen, keine doppelt: ${je.map(x => x.length).join(' + ')}`);
-ok(/^ {2}checks:\n {4}needs: half\n/m.test(yml) && /test "\$\{\{ needs\.half\.result \}\}" = success/.test(yml), '„checks“ ist nur grün, wenn beide Teile grün sind');
+ok(/^ {2}checks:\n {4}needs: half\n {4}if: \$\{\{ always\(\) \}\}/m.test(yml) && /test "\$\{\{ needs\.half\.result \}\}" = success/.test(yml), '„checks“ ist nur grün, wenn beide Teile grün sind, auch nach einem Abbruch');
 process.exitCode = bad ? 1 : 0;
