@@ -102,9 +102,10 @@
       return;
     }
     const pk = plaene(reg, O), cp = pk.cc;
-    let tz = '';
+    let tz = '', spar = null;
     try {
       const I = saveInputs(), R = HFHSave.plan(D, { reg, O: I.O, sk: I.sk, res: I.res, perDay: I.perDay, goal: I.goal, peakF: I.peakF, ccF: I.ccF });
+      spar = R.cc.plan;
       const erst = v => T('erstes Team', 'first team') + ', ' + pc(v);
       const was = (pl, isCC) => isCC ? (R.cc.now.v > 0 ? '+' + pc(pl.d) : erst(pl.v)) : ['def', 'atk'].map(k => peakSeite(pl, R.peak.now, k)).filter(x => x.besser).map(x => x.neu ? `${x.lab}: ${erst(x.v)}` : `${x.lab} +${num(x.d)}${T(' Pp.', ' pts')}`).join(' · ');
       const say = (pl, isCC) => !pl ? T('nichts bezahlbar', 'nothing affordable') : !pl.pick.length ? T('sparen', 'save') : pl.pick.map(name).map(esc).join(' + ') + ` (${was(pl, isCC)})`;
@@ -142,7 +143,7 @@
     h += `<p class="small muted" style="margin-top:22px">${T('Stand', 'Data')}: CC ${esc(D.cc.date || '')} (Sim ${esc(D.cc.ver || '')}) · Peak ${esc(D.peak.date || '')}.</p>`;
     el.innerHTML = h;
     el._plan = cp;
-    HFHMeFinder.zeig($('#finder'), A, { reg, O, sicher: new Set([...src.mine, ...src.cc]), sk: saveInputs().sk });
+    HFHMeFinder.zeig($('#finder'), A, { reg, O, sicher: new Set([...src.mine, ...src.cc]), sk: saveInputs().sk, spar });
   }
   const gewinn = (g, p) => `<span class="v">${p.best ? '+' + pc(g.d) : T('erstes Team', 'first team')}<small>${p.best ? pc(p.base) + ' → ' : ''}${pc(g.r.v)}</small></span>`;
   function gainRow(g, p) {
