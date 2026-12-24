@@ -337,11 +337,11 @@ window.HFH_JPCHG.params = {
   // belegt, mit Server. Alles andere heißt Spieldaten und „noch nicht getestet“. Die Tabellennummern stehen nur noch im i (Tooltip)
   const srcHead = (r) => { const t = srT(), x = (SRC.basis || {})[r[5]] || "data";
     return x === "gl" || x === "jp" ? t.inGame(t[x]) : x === "gljp" ? t.inGame(`${t.gl} + ${t.jp}`) : t[{ match: "inMatch", players: "players", partly: "dataPartly" }[x] || "data"]; };
-  const srcPlain = (f) => f.replace(/\(([^()]*)\)/g, (all, x) => { if (!/^(table|Tabelle|laut Tabelle)\b/.test(x)) return all;
+  const srcPlain = (f, r) => f.replace(/\(([^()]*)\)/g, (all, x) => { if (!/^(table|Tabelle|laut Tabelle)\b/.test(x)) return all;
     const rest = x.replace(/^(table|Tabelle|laut Tabelle)( [\d\/-]+)*( has no on-court check| ohne Feld-Prüfung| with the values of \w+| mit den Werten von \w+)?[,;]? */, ""); return rest ? `(${rest})` : ""; })
-    .replace(/(Japan (?:since|seit)[^:]*):/, (m, x) => ((SRC.basis || {})[f] === "data" ? m : `${x} (${srT().fromData}):`)).replace(/ +([.,;:])/g, "$1");
+    .replace(/(Japan (?:since|seit)[^:]*):/, (m, x) => ((SRC.basis || {})[r[5]] === "data" ? m : `${x} (${srT().fromData}):`)).replace(/ +([.,;:])/g, "$1");
   const srcFact = (r) => { if (!r || !r[5] || (SRC.auto || []).includes(r[5])) return ""; const full = srcNote(r).split(" Simulator ")[0], o = (SRC.open || []).includes(r[5]);
-    let f = srcPlain(full); if (/^Global[: ]/.test(full) && /Japan (since|seit)/.test(full)) f = full.replace(/\((table|Tabelle)[,;] */g, "(").replace(/ \((table|Tabelle)( [\d\/-]+)*\)/g, "").replace(/(Japan (?:since|seit)[^:]*):/, `$1 (${srT().fromData}):`);
+    let f = srcPlain(full, r); if (/^Global[: ]/.test(full) && /Japan (since|seit)/.test(full)) f = full.replace(/\((table|Tabelle)[,;] */g, "(").replace(/ \((table|Tabelle)( [\d\/-]+)*\)/g, "").replace(/(Japan (?:since|seit)[^:]*):/, `$1 (${srT().fromData}):`);
     if ((SRC.basis || {})[r[5]] === "gl") f = f.replace(/^Global: /, "");   // steht schon in der Überschrift
     return `<p class="src-fact${o ? " open" : ""}"><b>${esc(o ? srT().open : srcHead(r))}</b> ${esc(f)}${f !== full ? ` <span class="src-i" title="${esc(full)}">ⓘ</span>` : ""}</p>`; };
   // r[6] = [JP, Global] Matches, in denen der Teil wirkte, während die Karte nur auf der Bank saß (Prüfer client/tests/scan.cjs)
@@ -353,19 +353,19 @@ window.HFH_JPCHG.params = {
   const srcCounts = (r, k) => { const t = srT(); return srcSrv(r, k).filter((x) => x.n).map((x) => `${t[x.srv]} ${t.m(x.n)}`); };
   const srcTip = (r, k) => { const t = srT(), x = t.cls[r[0]]; const bits = [x[1]];
     const n = srcCounts(r, k); if (n.length) bits.push(n.join(", "));
-    srcSrv(r, k).forEach((c) => { if (c.n && c.of && c.seen < c.of) bits.push(`${t[c.srv]}: ${t.eff(c.seen, c.of)}`); });
+    srcSrv(r, k).forEach((c) => { if (c.n && c.of && c.seen && c.seen < c.of) bits.push(`${t[c.srv]}: ${t.eff(c.seen, c.of)}`); });
     if (r[3]) bits.push(`${t.tbl}: ${[r[3] & 1 ? t.tGL : "", r[3] & 2 ? t.tJP : ""].filter(Boolean).join(" + ")}`);
     if (r[4]) bits.push(t.pairs(r[4]));
     if (r[6]) bits.push(srcBench(r));
     if (r[5]) bits.push(`${t.note}: ${srcNote(r)}`);
     return bits.join("\n"); };
   // Abzeichen: ohne Mitschnitt nur die Grundlage (Tabelle, Text). Sonst je Server eines, für einen erschienenen Server ohne Beleg ein blasses
-  const srcB = (r, k) => { if (!r) return ""; const t = srT(), srv = srcSrv(r, k), mark = `${r[6] ? " 🪑" : ""}${r[5] ? " ⓘ" : ""}`, tip = esc(srcTip(r, k));
+  const srcB = (r, k) => { if (!r) return ""; const t = srT(), srv = srcSrv(r, k), mark = `${r[6] ? " 🪑" : ""}${r[5] ? " ⓘ" : ""}`, bank = (srv) => ((r[6] || [])[srv === "jp" ? 0 : 1] > 0 ? " 🪑" : ""), tip = esc(srcTip(r, k));
     const b = (cls, text) => `<span class="src-b ${cls}" title="${tip}">${esc(text)}</span>`;
     if (!srv.some((x) => x.n)) return b("src-" + r[0], (r[0] === "cap" ? `${t.cls.cap[0]} ${[r[1] ? t.jp : "", r[2] ? t.gl : ""].filter(Boolean).join(" + ")}` : t.cls[r[0]][0]) + mark);
-    const list = srv.filter((x) => x.n || !x.out).map((x) => x.n ? ["src-cap", `${t.cls.cap[0]} ${t[x.srv]}${x.of && x.seen < x.of ? ` (${t.partly})` : ""}`] : ["src-none", t.unseen(t[x.srv])]);
+    const list = srv.filter((x) => x.n || !x.out).map((x) => x.n ? ["src-cap", `${t.cls.cap[0]} ${t[x.srv]}${x.of && x.seen < x.of ? ` (${x.seen ? t.partly : t.unchecked})` : ""}${bank(x.srv)}`] : ["src-none", t.unseen(t[x.srv])]);
     if (r[0] !== "cap") list.unshift(["src-" + r[0], t.cls[r[0]][0]]);
-    list[list.length - 1][1] += mark;
+    if (r[5]) list[list.length - 1][1] += " ⓘ";
     return `<span class="src-set">${list.map(([c, x]) => b(c, x)).join(" ")}</span>`; };
   const srcNoted = (r, k) => (r ? srcB(r, k) + (r[5] ? `<p class="hint2">${esc(srcNote(r))}</p>` : "") : "");
   const srcLegend = () => { const t = srT(); return `<div class="src-leg">${SRC_ORDER.map((k) => `<div><span class="src-b src-${k}">${esc(t.cls[k][0])}</span> <span class="hint2">${esc(t.cls[k][1])}</span></div>`).join("")}</div>`; };
