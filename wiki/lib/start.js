@@ -46,7 +46,7 @@
   const heute = () => "2." + window.HFH_START.sig + new Date().toISOString().slice(0, 10);   // Banner und Erscheinen hängen am Tag. 2: Stand der Rechnung unten; ändert sie sich, zählt ein gemerktes Ergebnis nicht mehr
   const skript = (src) => new Promise((ok, no) => { const s = document.createElement("script"); s.src = src; s.onload = ok; s.onerror = () => { s.remove(); no(new Error(src)); }; document.head.append(s); });
   let da = null;
-  const dateien = () => da || (da = Promise.all(["/me/data.js?v=9", "/me/sparen.js?v=9"].map(skript)).catch((e) => { da = null; throw e; }));
+  const dateien = () => da || (da = Promise.all(["/me/data.js?v=10", "/me/sparen.js?v=10"].map(skript)).catch((e) => { da = null; throw e; }));
   // Eine Seite der Rechnung (cc, atk, def) als kleine Zahlen: v = dein Team heute (null = noch keins komplett), w = Karten, mit denen es am meisten mehr wird, n = ihre Namen, x = der Wert damit.
   // wert = null: Gegen diesen Gegner geht mit den Karten noch kein Team, gegen einen anderen schon
   function seite(s, wert, name) {
@@ -72,8 +72,8 @@
   let A = null, E = null, stand = "", läuft = "";   // A = Kasten und Angaben der Seite, E = dein Team (alle Seiten), stand = Kennung dazu
   const peak = () => wort(MODUS) === "peak", side = () => (wort(SEITE) === "def" ? "def" : "atk");
   const T = () => TX[A.lang] || TX.en;
-  // Der nächste Schritt: die Beschriftung, dahinter mit | immer kürzere für schmale Handys (passt). k = wie viele Karten, n = ihre Namen
-  const texte = (k, n) => { const t = T(); return [...(k === 1 ? [t.mit(n[0]), "+ " + n[0], n[0]] : [...(k === 2 ? [t.mit(n.join(" + "))] : []), t.mehr(k)]), t.plus(k)].join("|"); };
+  // Der mittlere Balken: seine Beschriftung, dahinter mit | immer kürzere für schmale Handys (passt). k = wie viele Karten dazukommen (0 = dem besten Team fehlt eine), n = ihre Namen
+  const texte = (k, n) => { const t = T(); return (!k ? [t.ohne(n[0]), "− " + n[0], t.plus(1).replace("+", "−")] : [...(k === 1 ? [t.mit(n[0]), "+ " + n[0], n[0]] : [...(k === 2 ? [t.mit(n.join(" + "))] : []), t.mehr(k)]), t.plus(k)]).join("|"); };
   const knopf = (k, v, an, text) => `<button type="button" data-${k}="${v}" aria-pressed="${an}">${text}</button>`;
   function inhalt() {
     const Z = window.HFH_START, t = T(), pk = peak(), k = pk ? side() : Z.opp[A.woche], S = pk ? Z.pk[k] : Z.cc[k], K = karten(), ich = K.ids.length > 0, e = ich && E ? E[k] : null, einh = pk ? "%" : t.mio;
@@ -81,7 +81,7 @@
     const Z3 = [{ v: S.v, t: t.best, h: pk ? "/#peak/meta" : "/#cc/meta", top: 1, c: "ziel" }];
     // Mitte: der nächste Schritt. Mit eigenen Karten die eine (oder die zwei), die am meisten bringt; sonst das beste bekannte Team ohne die wichtigste Karte
     if (e && e.w.length) { const k = e.w.length; Z3.push({ v: e.x, t: texte(k, e.n), h: k > 1 ? "/#me/for-you" : karte(e.w[0]), top: k > 1 }); }
-    else if (S.o) Z3.push({ v: S.o[2], t: t.ohne(S.o[1]), h: karte(S.o[0]) });
+    else if (S.o) Z3.push({ v: S.o[2], t: texte(0, [S.o[1]]), h: karte(S.o[0]) });
     if (e && e.v != null) Z3.push({ v: e.v, t: t.du, h: "/#me/for-you", top: 1, c: "ich" });
     Z3.sort((x, y) => y.v - x.v);
     const max = Z3[0].v;
@@ -99,16 +99,14 @@
       <a class="h-btn main l sta-los" href="/#me/for-you" target="_top">${ich ? t.see : t.go}</a>
       <a class="sta-kader" href="${pk ? "/#peak/meta" : "/#cc/meta"}" target="_top"><span>${S.t.map((id) => A.kopf(id)).join("")}</span><b>${t.top} ›</b></a></div>`;
   }
-  // Passt die Schrift nicht in ihren Balken, steht sie daneben. In den langen Balken steht auch die Zahl: dort bricht die Schrift in zwei Zeilen um.
-  // Braucht sie am Handy drei Zeilen (zwei lange Namen) oder ist ein Wort breiter als der Platz, kommt die nächste kürzere Beschriftung: „Mit 2 Karten mehr“, zuletzt „+ 2 Karten“
+  // Passt die Schrift nicht in ihren Balken, steht sie daneben. In den langen Balken steht auch die Zahl: dort bricht die Schrift in zwei Zeilen um, ebenso im kürzeren Balken, wenn daneben drei nötig wären.
+  // Braucht sie am Handy trotzdem drei Zeilen (zwei lange Namen) oder ist ein Wort breiter als der Platz, kommt die nächste kürzere Beschriftung: „Mit 2 Karten mehr“, zuletzt „+ 2 Karten“
   function passt() {
     if (A) A.el.querySelectorAll(".sta-bk").forEach((z) => {
       const t = z.querySelector(".t"), b = z.querySelector(".b"), innen = z.classList.contains("innen"), platz = () => b.offsetWidth - (innen ? z.querySelector("em").offsetWidth + 43 : 34);   // 34 und 43: die Schrägen und etwas Luft
-      for (const n of t.dataset.n.split("|")) {
-        z.classList.remove("raus", "eng"); t.style.maxWidth = ""; t.textContent = n; const zu = t.offsetWidth > platz();
-        z.classList.toggle(innen ? "eng" : "raus", zu); if (zu && innen) t.style.maxWidth = platz() + "px";   // erst die Klasse: Auf sehr schmalen Handys fällt damit „Mio“ weg, und die Zahl wird kürzer
-        if (t.offsetHeight <= b.offsetHeight && t.scrollWidth <= t.clientWidth + 1) break;
-      }
+      const weg = () => { z.classList.remove("raus", "eng"); t.style.maxWidth = ""; }, geht = (wo) => { weg(); z.classList.add(wo); if (wo === "eng") t.style.maxWidth = platz() + "px";   // erst die Klasse: Auf sehr schmalen Handys fällt damit „Mio“ weg, und die Zahl wird kürzer
+        return t.offsetHeight <= b.offsetHeight && t.scrollWidth <= t.clientWidth + 1; };
+      for (const n of t.dataset.n.split("|")) { weg(); t.textContent = n; if (t.offsetWidth <= platz() || (innen ? ["eng"] : ["raus", "eng"]).some(geht)) break; }
     });
   }
   const breite = window.ResizeObserver ? new ResizeObserver(() => passt()) : null;

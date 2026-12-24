@@ -59,34 +59,39 @@ if (TM) {
   ccOut.ers = TM.ers; ccOut.team = { date: TM.date, ver: TM.ver };
 }
 
-// ---- Peak: Angriffs- und Abwehr-Teams der Meta mit einfachem Wert (Siegquote gegen die Teams derselben Region)
+// ---- Peak: Angriffs- und Abwehr-Teams der Meta mit einfachem Wert: Siegquote gegen die Teams von heute, für Global die in Global, wie auf der Peak-Seite. Bis 24.12.2026 zählten auch die Teams
+// früherer Zeiten als Gegner (hist, „Meta im Zeitverlauf“): Die beste Abwehr in Global stand hier mit 79 %, auf der Peak-Seite mit 69 %
 const pf = {}; for (const f of L.PEAK_FILES) { try { pf[f] = rd('peak/' + f); } catch (e) {} }
 const P = L.peak(require('../peak-seite.cjs')(path.join(ROOT, 'peak')), pf);
-const peakOut = { date: P.meta.timeDate || P.meta.date, atk: [], def: [] };
+// date = Stand der Zahlen: der jüngere Tag, bis 24.12.2026 stand da noch „Peak 13. Nov.“, obwohl alles neu gerechnet war. such = als die Teams dazu gesucht wurden: Wer danach kam, kann
+// unterschätzt sein (me/vergleich-kern.js)
+const peakOut = { date: [P.meta.date, P.meta.timeDate].filter(Boolean).sort().pop(), such: P.meta.timeDate || P.meta.date, atk: [], def: [] };
 {
   const M = P.meta, ids = o => [1, 2, 3, 4, 5, 6].map(k => o && o[k] ? +o[k] : null);
   const win = {}; (M.res || []).forEach(r => { win[r[0] + ':' + r[1]] = r[2]; });
   const reg = t => t.global ? 'g' : 'jp';
-  const team = (t, k, i) => ({ k, i, g: t.global ? 1 : 0, s: ids(t.start), e: ids(t.end), li: t.li ? +t.li : null,
+  const team = (t, k, i) => ({ k, i, g: t.global ? 1 : 0, ...(t.hist ? { h: 1 } : {}), s: ids(t.start), e: ids(t.end), li: t.li ? +t.li : null,
     bench: ((t.team && t.team.bench) || []).map(b => b && +b.id).filter(Boolean),
     subs: ((t.team && t.team.subs) || []).filter(x => x && x.in).map(x => ({ r: x.afterRally, out: +x.out, in: +x.in })),
     spec: (t.team && t.team.specialty) || '', coach: t.coach || null });
   M.atk.forEach((t, i) => {
-    const ws = M.def.map((d, j) => reg(d) === reg(t) || !t.global ? win[i + ':' + j] : undefined).filter(v => v != null);
+    const ws = M.def.map((d, j) => !d.hist && (reg(d) === reg(t) || !t.global) ? win[i + ':' + j] : undefined).filter(v => v != null);
     if (!ws.length) return; const x = team(t, 'atk', i); x.sc = r1(100 * ws.reduce((a, b) => a + b, 0) / ws.length); peakOut.atk.push(x);
   });
   M.def.forEach((d, j) => {
-    const ws = M.atk.map((t, i) => reg(d) === reg(t) || !d.global ? win[i + ':' + j] : undefined).filter(v => v != null);
+    const ws = M.atk.map((t, i) => !t.hist && (reg(d) === reg(t) || !d.global) ? win[i + ':' + j] : undefined).filter(v => v != null);
     if (!ws.length) return; const x = team(d, 'def', j); x.sc = r1(100 * (1 - ws.reduce((a, b) => a + b, 0) / ws.length)); peakOut.def.push(x);
   });
   peakOut.atk.sort((a, b) => b.sc - a.sc); peakOut.def.sort((a, b) => b.sc - a.sc);
   // Teams mit Ersatz auch hier (tools/me/teams.json): Die Siegquote in der eigenen Region ist die aus der Liste, sobald das Team dort steht, die in der anderen ist gemessen.
-  // gs = was ein Team aus Japan gegen die Teams schafft, die in Global gespielt werden
+  // gs = was ein Team aus Japan gegen die Teams schafft, die in Global gespielt werden. z = was mehrere Fehlende zusammen mehr oder weniger kosten (me/sparen.js, zusammen). Steht extra unter
+  // ersatz und nicht wie in CC unter teams: Bot und Client laden me/sparen.js und me/data.js getrennt, und die Fassung davor rechnete Verluste unter teams in Prozent der Siegquote
   if (TM && TM.peak && TM.peak.length) {
     const sc = new Map(), wer = o => [1, 2, 3, 4, 5, 6].map(k => o[k] ? +o[k].id : null), sig = (k, T) => L.peakSig(k, wer(T.slots), T.libero && T.libero.id, (T.bench || []).filter(Boolean).map(b => +b.id));
-    for (const k of ['atk', 'def']) for (const x of peakOut[k]) { const id = sig(k, M[k][x.i].team), gs = (TM.pkgl || {})[id]; sc.set(id, [x.g ? 'v' : 'j', x.sc]); if (!x.g && gs != null) x.gs = gs; }
-    peakOut.teams = TM.peak.map(({ k, ...t }) => { const x = sc.get(L.peakSig(t.o, t.s, t.li, t.b)); if (!x) console.log(`Hinweis: ${k} steht nicht mehr in der Peak-Meta. Neu messen: node tools/me/grundteams.cjs`); return x ? Object.assign(t, { [x[0]]: x[1] }) : t; });
-    peakOut.ers = TM.ersPeak;
+    // Dieselbe Aufstellung kann zweimal in der Meta stehen (anderer Coach): Es zählt die stärkere, sie steht zuerst
+    for (const k of ['atk', 'def']) for (const x of peakOut[k]) { const id = sig(k, M[k][x.i].team), gs = (TM.pkgl || {})[id]; if (!sc.has(id)) sc.set(id, [x.g ? 'v' : 'j', x.sc]); if (!x.g && gs != null) x.gs = gs; }
+    const teams = TM.peak.map(t => { const x = sc.get(L.peakSig(t.o, t.s, t.li, t.b)); if (!x) console.log(`Hinweis: ${t.k} steht nicht mehr in der Peak-Meta. Neu messen: node tools/me/grundteams.cjs`); return x ? { ...t, [x[0]]: x[1] } : t; });
+    peakOut.ersatz = { teams };
   }
   // Kurznamen aus der Peak-Meta für Karten ohne Eintrag
   M.atk.concat(M.def).forEach(t => { const s = t.start || {}; (t.startNames || []).forEach((n, k) => { const id = s[k + 1]; if (id && !cards[id]) cards[id] = [n, '', '', '']; }); });
@@ -138,6 +143,27 @@ const inc = Object.fromEntries(['gl', 'jp'].map(reg => {
 // ---- Kartenlisten stehen überall in der Reihenfolge des Global-Release-Plans (wiki/lib/relorder.js). Fertig sortiert, damit me/ die
 // großen Release-Daten nicht laden muss.
 global.HFH_REL = REL;
+// Peak-Teams mit Ersatz für Global. Ein Team aus Japan zählt dort erst, wenn eine seiner neuen Karten da ist (n, wie in CC bei „Bald in Global“): Sind sie alle ersetzt, ist es nur eine Schätzung
+// neben den gründlich gesuchten Teams von heute und stand trotzdem manchmal über dem besten von ihnen. Neu ist eine Karte, solange kein Global-Team der Meta sie kennt, nicht nur bis zu ihrem
+// Banner: Bis die Meta neu gesucht ist, zeigt nur das Team aus Japan, was sie bringt. Gegen die Teams in Global kostet dieselbe Karte manchmal mehr oder weniger (d, tools/me/grundteams.cjs):
+// Jedes Team aus Japan steht darum zweimal da, einmal für jede Region.
+// In manchen Teams spielt Nakashima (UR), den es in Global nie gab und für den kein Banner feststeht. Für Global steht an seinem Platz der beste gemessene Ersatz, den es dort gibt, und was die
+// anderen für diesen Platz bringen, zählt von ihm aus. Auf keinem anderen Platz darf er dann noch einspringen, auch nicht in einer anderen Fassung. Für Japan bleibt das Team, wie es ist.
+// Verluste zählen an e^Punktabstand, und ein Ersatz höchstens als voller Ersatz, wie in me/sparen.js. Weil Nakashima in Global immer fehlt, ist dort jeder andere „ein weiterer Fehlender“: Was er
+// mit ihm zusammen mehr kostet (z), gehört dann schon zu seinem Verlust
+if (peakOut.ersatz) {
+  const { abstand, siegquote } = require('../../me/sparen.js'), tag = new Map(relOut.chars.map(c => [c[0], c[1]])), da = id => !tag.has(id) || !!tag.get(id) && tag.get(id) <= iso(now), kennt = new Set([...peakOut.def, ...peakOut.atk].filter(t => t.g).flatMap(t => [...t.s, ...t.e, ...t.bench, t.li])), bleibt = x => 1 + Math.min(0, x) / 100, wer = id => id && cards[id][0].split(' ')[0];
+  peakOut.ersatz.teams = peakOut.ersatz.teams.flatMap(({ k, d, ...team }) => {
+    const t = d ? { ...team, al: Object.fromEntries(Object.entries(team.al).map(([id, a]) => [id, a.map((x, n) => n % 2 ? r1((100 + x) * Math.exp((d[id] || 0) / 100) - 100) : x)])) } : team;
+    const alle = [...new Set([...t.s, ...t.b, t.li])].filter(Boolean), weg = alle.find(id => tag.has(id) && !tag.get(id) && cards[id][1] !== 'SP'), neu = /_jp_/.test(k) ? alle.filter(id => tag.has(id) && !kennt.has(id) && id !== weg) : [], n = neu.length ? { n: Object.fromEntries(neu.map(id => [id, 1])) } : {};
+    const { v, j, al: { [weg]: alt, ...al }, ...rest } = t, jp = j ? [{ ...rest, j, al: team.al }] : []; if (/_jp_/.test(k) && !neu.length) return jp;
+    const a = weg && v ? t.al[weg] : [], i = a.findIndex((x, n) => !(n % 2) && x && da(x)); if (i < 0) return d ? [{ ...rest, ...n, v, al: t.al }, ...jp] : [{ ...t, ...n }];
+    const ers = a[i], f = bleibt(a[i + 1]), z = t.z || {}, mehr = id => Math.exp(((z.n || 0) + (z[[+id, weg].sort((x, y) => x - y)] || 0)) / 100), statt = id => id === weg ? ers : id;
+    for (const id in al) al[id] = al[id].filter((x, n, l) => wer(l[n - n % 2]) !== wer(ers)).map((x, n) => n % 2 ? r1(100 * bleibt(x) * mehr(id) - 100) : x);
+    al[ers] = a.map((x, n) => n % 2 ? r1(bleibt(x) / f * 100 - 100) : x).filter((x, n) => n >> 1 !== i >> 1);
+    return [{ ...rest, ...n, v: r1(siegquote(abstand(v) + Math.log(f))), ...(t.z ? { z: Object.fromEntries(Object.entries(z).filter(([x]) => x !== 'n' && !x.split(',').includes(String(weg)))) } : {}), m: statt(t.m), s: t.s.map(statt), li: statt(t.li), b: t.b.map(statt), u: t.u.map(([r, raus, rein]) => [r, statt(raus), statt(rein)]), al }, ...jp];
+  });
+}
 relOut.order = require('../../wiki/lib/relorder.js').hfhRelOrder().filter(id => cards[id] && ['SP', 'UR', 'SSR'].includes(cards[id][1]));
 
 // ---- Sparplan (15.12.2026): Resonance-Swap-Listen aus den Spieltabellen (tools/me/resswap.json = resonancereplacementconf.json)
