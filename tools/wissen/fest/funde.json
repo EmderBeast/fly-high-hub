@@ -41,7 +41,10 @@
         "Lev resonance 4 perfect bonus",
         "Wie viel bringt Lev R4 wirklich?"
       ],
-      "must": "20 ?%|160 ?%|\\+?4[45] ?%"
+      "must": "20 ?%|160 ?%|\\+?4[45] ?%",
+      "need": [
+        "\\blev\\b|haiba|scoring ace|\\b300\\b|\\b50\\b.*(strength|spirit)"
+      ]
     },
     {
       "id": "awakening-opponent-ball",
@@ -208,6 +211,36 @@
       "must": "120"
     },
     {
+      "id": "awakening-stay",
+      "date": "2026-12-24",
+      "title": "How do I stay in Team Morale Awakening as long as possible, or the whole match?",
+      "answer": "Only Kotaro Bokuto (School Festival) keeps it on: once it has started, it lasts until he leaves the court, already at Resonance I. In his best Japan teams 94 to 100 % of the own ball contacts are in it, from rally 1 on. Every other team gets 8 own contacts, then the bar fills again from 0: the best Global teams reach about 3 awakenings per Club Contest match, 35 to 42 % of their contacts.",
+      "sure": "sim",
+      "proof": "The rule is his Skill 1 and showed in 16 recorded Japan matches. The shares are from the Hub simulator: the best Club Contest team of each boss, 60 matches each.",
+      "more": [
+        "Keep him on the court: a planned sub or the libero in his place ends it.",
+        "Shirabu (Blazing Beach) also ends it with his third skill when he casts FOCUSED SET. The best teams take him out after rally 1.",
+        "Resonance II does not make it longer, but adds +40 % basic stats while it runs, his skills have no cooldown, and if it ended, the next rally starts with +120 Morale. Resonance IV makes his spikes in it stronger (+100 % Power Attack each, up to 1,000 %).",
+        "Without him: 120 Team Morale start it. An own contact gives 6, a point won 10, a point lost 30. Players, bonds, cheers and memories that give more: search \"who gives Team Morale\"."
+      ],
+      "keys": "team morale moral awakening stay keep always permanent permanently whole match long longer active bokuto v2 school festival spirit dauerhaft dauernd immer bleiben halten so lange wie möglich ganze zeit",
+      "ask": [
+        "am i always in team morale with bokuto v2 skill resonance 4",
+        "what do i need to do to stay with bokuto v2 in team morale?",
+        "how to keep team morale awakening active",
+        "can I stay in team morale awakening the whole match",
+        "was muss ich machen um die ganze zeit in team morale zu sein oder so lange wie es geht",
+        "Wie bleibe ich dauerhaft in der Team Morale?"
+      ],
+      "must": "Bokuto",
+      "prompt": false,
+      "card": false,
+      "need": [
+        "moral|awaken",
+        "\\b(stay|always|keep|permanent|whole|entire|all the time|long|longer|forever|nonstop|active|immer|dauer|bleib|halt|ganze|durchgehend|lange)"
+      ]
+    },
+    {
       "id": "perfect-vs-critical",
       "date": "2026-12-17",
       "title": "Is a PERFECT the same as a critical hit?",
@@ -343,7 +376,10 @@
         "Ukai cooldown all ults",
         "Kürzt Ukai jede Ult?"
       ],
-      "must": "every|all|yes|ja|jede"
+      "must": "every|all|yes|ja|jede",
+      "need": [
+        "ukai|coach|trainer|cooldown|\\bcd\\b|abkling|net cross|versatile|ultimate|\\bults?\\b"
+      ]
     },
     {
       "id": "kurosu-debuff",

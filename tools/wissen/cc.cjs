@@ -160,7 +160,8 @@ How often and what for: play as often as you like. Your best score of the day op
     if ((p.x || []).includes("aw")) L.push("- Awareness brings him nothing.");
     if ((p.x || []).includes("rf")) L.push("- Reflex brings him nothing.");
     for (const [lv, lab] of [["all", ""], ["r4", "from R4: "], ["r2", "R2 to R3: "], ["r0", "below R2: "]]) if (p.tip && p.tip[lv]) L.push(`- Tip ${lab}${p.tip[lv][1]}`);
-    chunks.push({ kind: "cc-pot", id: p.id, title: `CC potentials: ${nm(p.id)}`,
+    const g = p.b.r4, two = (P.groups[g.two] || []).find((x) => x !== g.s4) || g.s4;
+    chunks.push({ kind: "cc-pot", id: p.id, title: `CC potentials: ${nm(p.id)}`, build: { s4: g.s4, s2: two, I: g.I, II: g.II, IV: g.IV, VI: g.VI, subs: (g.subs || []).filter((x) => x[1] > 0.01).map((x) => x[0]) },
       keys: `${nm(p.id)} cc club contest potential potentials potential guide best build set main stat substats 4-set 2-set`.toLowerCase(), text: L.join("\n") });
   }
   if (chunks.filter((x) => x.kind === "cc-pot").length < 160) throw new Error("zu wenige CC-Potentials");

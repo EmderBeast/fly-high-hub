@@ -66,7 +66,7 @@ const collOf = (id) => COLLS.filter((b) => b.chars && Object.prototype.hasOwnPro
 for (const c of D.characters) {
   const n = title(c.name), r = relC[c.id], L = [];
   L.push(`${n} – ${c.rarity} ${c.pos}, school ${c.school}, specialty ${(c.specialty || []).join(", ")}`);
-  const rl = relOf.get(c.id); if (rl) L.push(`Release: Japan ${rl.jp ? (r.jp ? rl.jp : `${rl.jp} or earlier (first banner)`) : "unknown"}, Global ${rl.gl || (rl.glEst ? `not yet${r.jp ? "" : ", never on a banner there"} (estimated ≈ ${rl.glEst})` : "unknown")}`);
+  const rl = relOf.get(c.id); if (rl) L.push(`Release: Japan ${rl.jp ? (r.jp ? `${rl.jp}${rl.jp > REL.made ? " (before that day on no server at all)" : ""}` : `${rl.jp} or earlier (first banner)`) : "unknown"}, Global ${rl.gl || (rl.glEst ? `not yet${r.jp ? "" : ", never on a banner there"} (estimated ≈ ${rl.glEst})` : "unknown")}`);
   const span = (b) => `${b.name} (${b.e ? `${day(b.s)} – ${day(b.e)}` : `since ${day(b.s)}, no end date`})`;
   const gb = banners.gl.filter((b) => b.c.includes(c.id)).map(span), jb = banners.jp.filter((b) => b.c.includes(c.id)).map(span);
   if (gb.length) L.push(`Global banners: ${gb.join("; ")}`);
