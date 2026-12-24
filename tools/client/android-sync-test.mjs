@@ -193,11 +193,8 @@ assert.equal(accounts.list.length,3,"no duplicate profile after login");
   later();
   user = null; hub = await page(); await login(hub); later(); count();
   user = {id:"c"}; hub = await page();
-  assert.equal(count(), 1, "signed in with an account that was loaded as a guest: always asked, however long the last time is ago");
-  hub = await page();
-  assert.equal(count(), 1, "... and again when the page was gone before anybody could read it");
-  later(); hub = await page();
-  assert.equal(count(), 0, "but not with every visit");
+  assert.equal(count(), 0, "closed the question a moment ago: signing in shows the account window anyway");
+  assert.match(hub.html(), /Save automatically/, "... and there it stands");
 
   // the app hands over while the Hub is in the background: a window nobody has seen does not count
   later(40); see(false);
@@ -247,7 +244,7 @@ assert.equal(accounts.list.length,3,"no duplicate profile after login");
   assert.ok(events.includes("hfh:acct:android:c") && !events.includes("-hfh:acct:android:c"));
   user = null; hub = await page(); await login(hub); later(); count();
   user = {id:"c"}; hub = await page();
-  assert.deepEqual([posts.length, count()], [sent, 1], "signed in again: loaded while nobody was signed in, so it may be somebody else's: asked, not sent");
+  assert.deepEqual([posts.length, count()], [sent, 0], "signed in again: loaded while nobody was signed in, so it may be somebody else's: not sent");
   assert.match(hub.html(), /loaded while you were not signed in.*Save this one, too.*Not this one/, "saving is on: only this one is in question");
   hub.action("android-skip");
   assert.match(hub.html(), /Saved to your Hub account automatically.*Turn off/, "... and saving stays on");
@@ -278,32 +275,22 @@ assert.equal(accounts.list.length,3,"no duplicate profile after login");
   assert.equal(await login(hub), 1, "saving was on: said that it does not work now");
   assert.match(hub.html(), /or the Hub does not answer/);
   later();
-  for (let i = 0; i < 3; i++) {   // the network comes and goes: once a week, not for every short failure, and nothing is lost
+  for (let i = 0; i < 3; i++) {   // the network comes and goes: once a week, not after every short failure
     sent = posts.length;
     user = {id:"d"}; delete win.HFHAccount; hub = await page();
-    assert.deepEqual([posts.length, posts.at(-1).account, count()], [sent + 1, "d", 0], "the Hub is back: saved without asking");
+    assert.deepEqual([posts.length, count()], [sent, 0]);
+    assert.match(hub.html(), /loaded while you were not signed in/, "the Hub is back: the account window offers to save it");
     user = null; hub = await page(); win.HFHAccount = {on:false}; later(1);
     assert.equal(await login(hub), 0);
   }
-  sent = posts.length; user = {id:"x"}; delete win.HFHAccount; hub = await page();
-  assert.equal(posts.length, sent, "somebody else: not sent");
-  // the Hub is back and says that nobody is signed in: then it was a guess, and it is asked like any other
-  user = {id:"d"}; hub = await page(); user = null; hub = await page(); win.HFHAccount = {on:false}; await login(hub); later();
-  delete win.HFHAccount; hub = await page(); later(); count(); sent = posts.length;
-  user = {id:"d"}; hub = await page();
-  assert.deepEqual([posts.length, count()], [sent, 1]);
-  assert.match(hub.html(), /loaded while you were not signed in/);
-  hub.action("android-skip"); user = null; win.HFHAccount = {on:false}; hub = await page(); await login(hub); hub = await page(); later();
-  delete win.HFHAccount; count(); sent = posts.length; user = {id:"d"}; hub = await page();
-  assert.deepEqual([posts.length, count()], [sent + 1, 0], "two failures in a row: still a guess that can be right");
-  // no guess: loaded while signed in, the upload failed and then the session ran out. Sent when the same account is back
-  fail = true; await login(hub); fail = false;
+  delete win.HFHAccount;
+  // loaded while signed in, the upload failed and then the session ran out: sent when the same account is back
+  user = {id:"d"}; hub = await page(); fail = true; await login(hub); fail = false;
   user = null; hub = await page(); later(); count(); sent = posts.length;
   user = {id:"d"}; hub = await page();
   assert.deepEqual([posts.length, count()], [sent + 1, 0]);
-  user = {id:"x"}; hub = await page(); count();
-  // ... and whoever has closed the question is not asked again after every failure
-  assert.equal(await login(hub), 1); later();
+  // whoever has closed the question is not asked again after every failure
+  user = {id:"x"}; hub = await page(); count(); assert.equal(await login(hub), 1); later();
   for (let i = 0; i < 3; i++) {
     user = null; hub = await page(); win.HFHAccount = {on:false}; await login(hub); later(1); count();
     user = {id:"x"}; delete win.HFHAccount; hub = await page();
@@ -348,6 +335,7 @@ assert.equal(accounts.list.length,3,"no duplicate profile after login");
   user = null; hub = await page(); await login(hub); count();
   user = {id:"e"}; hub = await page();
   assert.equal(count(), 0, "... also when the account was loaded as a guest");
+  assert.match(hub.html(), /Not saved to your Hub account automatically/);
 
   // the session ends while the question waits in the background: nobody was asked
   user = {id:"f"}; hub = await page(); see(false); count();

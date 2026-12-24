@@ -76,19 +76,15 @@
     const saver = prefix + "on", paused = () => !id() && read(saver) || "";
     function noted() { if (id()) write(saver, enabled() ? id() : null); }
     function forget() { for (const k of ["", ":asked"]) write(saver + k); }
-    const silent = () => window.HFHAccount?.on === false;   // the Hub does not answer
     // The app hands an account over after every login in the game. The window comes by itself at most once in 30 days per Hub
-    // account (or guest), once a week when saving has stopped; in between the line only stands in the account window.
+    // account (or guest), once a week when saving has stopped; in between the line only stands in the account window. It counts
+    // as asked when the player has closed it or it stood on a visible page for three seconds: the app may hand over while the
+    // Hub is in the background.
+    let unwatch = () => {};
     function ask() {
       const off = paused(), k = (off ? saver : key()) + ":asked", last = Number(read(k)) || 0;
-      if (!off && silent()) return render();   // nobody can sign in now
+      if (!off && window.HFHAccount?.on === false) return render();   // the Hub does not answer: nobody can sign in now
       if (Math.abs(Date.now() - last) < (off ? 7 : 30) * 864e5) return render();
-      show(k);
-    }
-    // It counts as asked when the player has closed it or it stood on a visible page for three seconds: the app may hand
-    // over while the Hub is in the background.
-    let unwatch = () => {};
-    function show(k) {
       unwatch(); open();
       const who = id(), panel = document.getElementById("acct"), closed = new MutationObserver(look);
       let timer = 0;
@@ -100,9 +96,7 @@
       }
       function seen() {
         unwatch();
-        if (!item || id() !== who) return;   // answered, or the Hub account is gone
-        write(k, String(Date.now()));
-        if (id() && !item.owner) remember({...item, asked:id()});
+        if (item && id() === who) write(k, String(Date.now()));   // else answered, or the Hub account is gone
       }
       closed.observe(panel, {attributes:true, attributeFilter:["class"]});
       document.addEventListener("visibilitychange", look);
@@ -114,8 +108,7 @@
       ready.then(() => {
         if (setting() === "off") return;
         error = "";
-        // No answer from the Hub: whoever saves here is most likely still signed in, it is sent when the Hub is back
-        remember({owner:id() || (silent() ? paused() : ""), outage:silent(), data});
+        remember({owner:id(), data});
         if (enabled()) send();
         else ask();
       });
@@ -133,6 +126,7 @@
         write(key() + ":asked", String(Date.now()));   // asked and answered, also for a guest
         forget(); reset(); render();
       } else if (a === "android-on" && id() && (!item?.owner || item.owner === id())) {
+        write(key() + ":asked", String(Date.now()));
         write(key(), "on");
         noted();
         if (item) { remember({...item, owner:id()}); send(); }
@@ -169,12 +163,10 @@
     ready.then(() => {
       noted();
       if (!item) return;
-      if (item.owner && item.outage && !id() && !silent()) remember({data:item.data});   // it was a guess: nobody is signed in
       // A failed session lookup is not evidence that the account changed.
       if (item.owner && !id()) return;
       if (id() && setting() === "off" || item.owner && item.owner !== id()) return reset();
       if (item.owner && enabled()) send();
-      else if (id() && !item.owner && !item.outage && item.asked !== id()) show(key() + ":asked");   // just signed in
       else ask();
     });
     window.addEventListener("storage", e => {
