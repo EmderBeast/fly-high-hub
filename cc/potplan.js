@@ -223,7 +223,7 @@
   }
   function bind(A, R, P, sec) {
     const bot = sec.querySelector('#ppBot'); if (bot) bot.addEventListener('click', () => {
-      try { HFHApp.potUmbau(JSON.stringify(botPlan(A, P))); } catch (e) { A.toast(T('App-Umbau ging nicht', 'App rebuild failed'), e.message); }
+      try { HFHApp.potUmbau(JSON.stringify(botPlan(A, P))); } catch (e) { A.toast(T('App-Umbau ging nicht', 'App rebuild failed'), HFHKlar(e)); }
     });
     const cp = sec.querySelector('#ppCopy'); if (cp) cp.addEventListener('click', () => {
       const txt = planText(A, P);
@@ -234,7 +234,7 @@
       sec.querySelectorAll('[data-ppn]').forEach(x => { x.disabled = true; }); b.textContent = T('Rechnet …', 'Calculating …');
       const bar = sec.querySelector('.pp-prog i');
       runCheck(A, R, snap.pieces, n, f => { if (bar) bar.style.width = Math.round(f * 100) + '%'; })
-        .then(x => { simRes = x; }, e => { console.warn('potplan', e); A.toast(T('Prüfung ging nicht', 'Check failed'), e.message); })
+        .then(x => { simRes = x; }, e => { console.warn('potplan', e); A.toast(T('Prüfung ging nicht', 'Check failed'), HFHKlar(e)); })
         .finally(() => { simBusy = false; draw(true); const o = document.getElementById('ppSim'); if (o) o.scrollIntoView({behavior: 'smooth', block: 'nearest'}); });
     }));
   }

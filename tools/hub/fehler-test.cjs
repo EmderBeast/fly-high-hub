@@ -66,7 +66,7 @@ async function browser() {
     await p.addInitScript(o => { delete Navigator.prototype.sendBeacon; for (const k in o) if (localStorage.getItem(k) === null) localStorage.setItem(k, o[k]); }, { "st:test": "1", ...ls });
     await p.route("**/api/stats/hit", r => { m.push(JSON.parse(r.request().postData())); return r.fulfill({ status: 204 }); });
     for (const [was, tu] of wege || []) await p.route(was, tu); await p.goto(BASE + hash); return { p, m, geladen, zu: () => c.close() }; };
-  const an = (text) => r => r.fetch().then(async x => r.fulfill({ response: x, body: await x.text() + "\n" + text })), warte = p => p.waitForFunction(() => window.HFHStat && HFHStat.seite() && !document.getElementById("load").classList.contains("on"), null, { timeout: 30000 }), kurz = (p, n = 900) => p.waitForTimeout(n);
+  const an = (text) => r => r.fetch().then(async x => r.fulfill({ response: x, body: await x.text() + "\n" + text })), warte = p => p.waitForFunction(() => { const l = document.getElementById("load"); return window.HFHStat && HFHStat.seite() && (!l.classList.contains("on") || l.dataset.aus); }, null, { timeout: 30000 }), kurz = (p, n = 900) => p.waitForTimeout(n);
   const F = m => m.filter(x => x.x);
 
   const eingaben = async () => {

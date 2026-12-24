@@ -123,7 +123,7 @@
     laeuft = true; rad.classList.add("los", "dreht"); zeige(WEIT);
     document.getElementById("reload").click();   // derselbe Weg wie der Knopf: nur die offene App, auf Übersichten die ganze Seite
     const t0 = Date.now(), l = document.getElementById("load"), t = setInterval(() => {   // bis die Seite wieder da ist
-      if (Date.now() - t0 < 600 || l.classList.contains("on") && Date.now() - t0 < 15000) return;
+      if (Date.now() - t0 < 600 || l.classList.contains("on") && !l.dataset.aus && Date.now() - t0 < 15000) return;
       clearInterval(t); laeuft = false; rad.classList.remove("dreht"); zeige(0);
     }, 100);
   }

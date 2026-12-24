@@ -1,6 +1,6 @@
 // Besucherzählung und ihre Übersicht /stats/: Schritte neuer Spieler aus dem HFH Client (ev:client-…) werden gezählt und stehen in einer eigenen Karte.
 // Dazu zwei Karten dafür, wo Leute abspringen, und die Fehler aus hub/fehler.js.
-//   node tools/hub/stats-test.cjs [bild.png [bild2.png]]
+//   node tools/hub/stats-test.cjs [bild.png [bild2.png [bild3.png]]]
 'use strict';
 const http = require('http'), fs = require('fs'), path = require('path');
 const ROOT = path.resolve(__dirname, '..', '..');
@@ -59,6 +59,19 @@ async function page() {
   ok(n.err.length === 4 && /^TypeError: x is not a function cc\/index.html:9:3 · Seite cc\/lineup, cc\/meta · chrome-m, webview-m, chrome · zuletzt 25\.12\. 8$/.test(n.err[0]) && /^Datei fehlt \(404\) pot\/app.js .* 3$/.test(n.err[1]) && n.err.some(x => /^Eine App kam nicht hoch peak\/index.html .*safari-m-old/.test(x)), 'derselbe Fehler steht einmal da, mit allen Seiten und Browsern', n.err);
   ok(!n.bild && n.titel !== '1' && n.err.some(x => x.includes('<img src=x')), 'ein fremder Fehlertext bleibt Text', n);
   if (process.argv[3]) await (await p.$('.grid')).screenshot({ path: process.argv[3] });
+  // Das erste Ergebnis und „Hat dir das geholfen?“: je eine Karte, nicht noch einmal zwischen den Knöpfen; der 24.12. zählt auch hier nicht mit
+  const leer = await p.evaluate(() => [document.querySelector('#win').innerText, document.querySelector('#help').innerText]);
+  ok(leer[0] === 'Noch keine Daten.' && leer[1] === 'Noch keine Antworten.', 'ohne Ergebnisse und Antworten steht das da', leer);
+  data = [...at('2026-12-24', { visit: 50, 'ev:win_cc': 30, 'ev:help_yes': 9 }),
+    ...at('2026-12-25', { visit: 200, 'ev:win_cc': 40, 'ev:win_cc_example': 20, 'ev:win_me_for-you': 10, 'ev:win_neu': 1, 'ev:help_yes': 9, 'ev:help_no': 3, 'ev:help_share': 2, 'ev:login': 4,
+      'evp:help_yes|cc/lineup': 8, 'evp:help_yes|peak/lineup': 1, 'evp:help_no|cc/lineup': 1, 'evp:help_no|peak/lineup': 2, 'evp:win_cc|cc/lineup': 40 })];
+  await p.click('[data-d="90"]'); await p.waitForFunction(() => /👍/.test(document.querySelector('#help').innerText));
+  const w = await p.evaluate(() => { const z = s => [...document.querySelectorAll(s + ' tr')].map(r => r.innerText.replace(/\s+/g, ' ').trim()); return { win: z('#win'), help: z('#help'), je: document.querySelector('#help .hint').innerText, ev: document.querySelector('#ev').innerText }; });
+  ok(w.win.join('|') === 'CC-Simulator, eigenes Team 40 20 %|CC-Simulator, Beispielteam 20 10 %|Für dich, mit Karten 10 5 %|neu 1 1 %', 'je Werkzeug, wie viele ein Ergebnis bekamen, ein neues Werkzeug mit seinem Namen', w.win);
+  ok(await p.evaluate(() => [...document.querySelectorAll('.grid table')].every(t => t.scrollWidth <= t.closest('.card').clientWidth)), 'keine Tabelle läuft aus ihrer Karte');
+  ok(w.help.join('|') === '👍 Ja 9 75 %|👎 Nein 3 25 %' && w.je === 'cc/lineup: 8 Ja, 1 Nein · peak/lineup: 1 Ja, 2 Nein', 'die Antworten, auch je Seite', w);
+  ok(!/win_|help_yes|help_no/.test(w.ev) && w.ev.includes('Link geteilt nach „Hat geholfen“'), 'Ergebnisse und Antworten stehen nicht noch einmal zwischen den Knöpfen', w.ev);
+  if (process.argv[4]) await (await p.$('#win')).evaluateHandle(e => e.closest('.grid')).then(h => h.asElement().screenshot({ path: process.argv[4] }));
   ok(!errors.length, 'kein Fehler auf der Seite, auch mit wenigen oder keinen Zahlen', errors);
   await b.close(); srv.close();
 }

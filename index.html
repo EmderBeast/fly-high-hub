@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-hub="" data-hub-app="shell">
 <head>
 <link rel="icon" href="/favicon.ico" sizes="any"><link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png"><link rel="apple-touch-icon" href="/apple-touch-icon.png"><script>(function(w){var o=w,f;try{if(w.parent.hfhF)o=w.parent}catch(e){}f=o.hfhF=o.hfhF||[];function g(e){if(!/^(IMG|VIDEO|SOURCE)$/.test(e.target&&e.target.nodeName))f.push([e,w])}w.addEventListener("error",g,true);w.addEventListener("unhandledrejection",g)})(window)</script>
 <meta charset="utf-8">
@@ -19,10 +19,11 @@
 <meta name="theme-color" content="#13131b">
 <link rel="manifest" href="/manifest.webmanifest">
 <meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black"><meta name="apple-mobile-web-app-title" content="Fly High Hub">
-<script>if (/\bLeiste\/\d/.test(navigator.userAgent)) document.documentElement.setAttribute("data-leiste", "app");</script><!-- Android-App ab 2.7: Leiste unten kommt von der App -->
+<script>if (/\bLeiste\/\d/.test(navigator.userAgent)) document.documentElement.setAttribute("data-leiste", "app");   // Android-App ab 2.7: Leiste unten kommt von der App
+try { (function (u, h) { if (u.theme === "light") h.setAttribute("data-hub-theme", "light"); if (u.acc && u.acc !== "teal") h.setAttribute("data-hub-acc", u.acc); })(JSON.parse(localStorage.getItem("hfh:ui") || "{}"), document.documentElement); } catch (e) {}   // gewähltes Aussehen schon beim ersten Bild, sonst kommt es erst mit hub/shell.js (themeDoc)</script>
 <link rel="stylesheet" href="/fonts/fonts.css">
 <link rel="stylesheet" href="hub/theme.css">
-<link rel="stylesheet" href="hub/shell.css">
+<link rel="stylesheet" href="hub/shell.css"><noscript><style>#load.on { display:none; }</style></noscript>
 <link rel="stylesheet" href="chat/chat.css">
 <link rel="stylesheet" href="hub/account.css">
 <link rel="preload" href="search/search.css" as="style">
@@ -43,7 +44,7 @@
 <aside id="side" aria-label="Menu"></aside>
 <div id="prefs"></div>
 <div id="shade"></div>
-<main id="main"><h1 id="pgH1" class="vh">Fly High Hub: wiki, team simulators and tier lists for Haikyu!! Fly High</h1><div id="load"><div class="sk" aria-hidden="true"><b class="sk-h"></b><b class="sk-l"></b><span class="sk-row"><b></b><b></b><b></b><b></b></span><b class="sk-big"></b></div><div class="sk-txt"><i></i><span id="loadTxt"></span></div></div><section id="area" aria-live="polite"></section><noscript><div style="max-width:720px;margin:0 auto;padding:24px 16px;line-height:1.7"><p>The simulators need JavaScript. These pages work without it:</p><p><a href="/tier-list/">Tier lists</a> · <a href="/best-teams/">Best teams</a> · <a href="/players/">Players</a> · <a href="/memories/">Memories</a> · <a href="/bonds/">Bonds</a> · <a href="/schools/">Schools</a> · <a href="/coaches/">Coaches</a> · <a href="/collections/">Collections</a> · <a href="/banners/">Banners</a> · <a href="/release-plan/">Release plan</a> · <a href="/codes/">Gift codes</a> · <a href="/club-contest/">Club Contest schedule</a> · <a href="/exercising/">Exercising answers</a></p></div></noscript></main>
+<main id="main"><h1 id="pgH1" class="vh">Fly High Hub: wiki, team simulators and tier lists for Haikyu!! Fly High</h1><div id="load" class="on"><div class="sk" aria-hidden="true"><b class="sk-h"></b><b class="sk-l"></b><span class="sk-row"><b></b><b></b><b></b><b></b></span><b class="sk-big"></b></div><div class="sk-txt"><p><i></i><span data-en="Loading …" data-de="Lädt …">Loading …</span></p><p class="sk-6" data-en="The first visit takes longest." data-de="Beim ersten Besuch dauert es am längsten.">The first visit takes longest.</p><p class="sk-20"><button type="button" class="h-btn" id="loadNeu" onclick="location.reload()" data-en="Reload" data-de="Neu laden">Reload</button></p></div></div><script>try { if (localStorage.getItem("hfh:lang") === "de") document.querySelectorAll("#load [data-de]").forEach(function (e) { e.textContent = e.dataset.de; }); } catch (e) {}</script><section id="area" aria-live="polite"></section><noscript><div style="max-width:720px;margin:0 auto;padding:24px 16px;line-height:1.7"><p>The simulators need JavaScript. These pages work without it:</p><p><a href="/tier-list/">Tier lists</a> · <a href="/best-teams/">Best teams</a> · <a href="/players/">Players</a> · <a href="/memories/">Memories</a> · <a href="/bonds/">Bonds</a> · <a href="/schools/">Schools</a> · <a href="/coaches/">Coaches</a> · <a href="/collections/">Collections</a> · <a href="/banners/">Banners</a> · <a href="/release-plan/">Release plan</a> · <a href="/codes/">Gift codes</a> · <a href="/club-contest/">Club Contest schedule</a> · <a href="/exercising/">Exercising answers</a></p></div></noscript></main>
 <nav id="bottom" aria-label="Sections"></nav>
 <script>
 // Adressen bleiben wie bisher "#<app>/<seite>" (wiki, cc, peak): Bot, Discord-Links, Teilen-Seiten und guide.js hängen daran.

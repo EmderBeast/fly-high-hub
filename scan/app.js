@@ -32,7 +32,7 @@
     missCCd: (d) => `CC tier list, ${d}. Contribution = how much weaker the card's own best team would be with an N card in its place.`, missPeakd: (d) => `Peak tier list, ${d}. Points = win rate above the best N or R card on the same spot.`, contrib: 'contribution', atk: 'attack', def: 'defense', jpTeams: 'measured in Japan teams', main: 'main attacker',
     missNone: 'You own all of the strong ones.', missNew: 'New on Global and not in the Global tier list yet. Rank and contribution are from the Japan list, so do not compare them with the ones above:', missMore: 'What helps your own team most: For you › What to save for',
     ownSaved: n => `${n} cards saved.`, ccLoaded: n => `${n} cards loaded from the CC simulator ("My account").`, ccNone: 'The CC simulator has no account data in this browser yet.', toCC: n => `${n} cards are now "owned" in the CC simulator profile "My account".`,
-    bulkAll: 'select all shown', bulkNone: 'unselect all shown', noRes: 'No card found.', scanAdd: n => `${n} cards from the screenshot added.`, err: 'Something went wrong: ',
+    bulkAll: 'select all shown', bulkNone: 'unselect all shown', noRes: 'No card found.', scanAdd: n => `${n} cards from the screenshot added.`,
     benchT: 'Bench', benchHint: 'The round heads on the right of the picture. Tap to change, "+" for another player.', coachT: 'Coach', noCoach: '– no coach –',
     coachFound: 'Recognised in the picture.', coachUnsure: 'Recognised in the picture (unsure, please check).', coachNone: 'Not found in the picture, pick it here.',
     valsT: '2. Your players\' values', valsHint: 'Without level, memory and potentials the simulator uses standard values, so the percentages are only a guess. Set what your cards really have. What you already set up in the CC simulator is filled in.',
@@ -86,7 +86,7 @@
     missCCd: (d) => `CC-Tierlist vom ${d}. Beitrag = so viel schwächer wäre das eigene Bestteam der Karte mit einer N-Karte auf ihrem Platz.`, missPeakd: (d) => `Peak-Tierlist vom ${d}. Punkte = Siegquote über der besten N- oder R-Karte auf demselben Platz.`, contrib: 'Beitrag', atk: 'Angriff', def: 'Abwehr', jpTeams: 'in Japan-Teams gemessen', main: 'Hauptangreifer',
     missNone: 'Die starken hast du alle.', missNew: 'Neu in Global und noch nicht in der Global-Tierlist. Rang und Beitrag stammen aus der Japan-Liste, also nicht mit denen oben vergleichen:', missMore: 'Was deinem eigenen Team am meisten hilft: Für dich › Worauf sparen?',
     ownSaved: n => `${n} Karten gespeichert.`, ccLoaded: n => `${n} Karten aus dem CC-Simulator („Mein Account“) geladen.`, ccNone: 'Der CC-Simulator hat in diesem Browser noch keine Konto-Daten.', toCC: n => `${n} Karten zählen jetzt im CC-Simulator-Profil „Mein Account“ als deine.`,
-    bulkAll: 'alle gezeigten wählen', bulkNone: 'alle gezeigten abwählen', noRes: 'Keine Karte gefunden.', scanAdd: n => `${n} Karten aus dem Screenshot hinzugefügt.`, err: 'Etwas ist schiefgelaufen: ', search: 'Name suchen …',
+    bulkAll: 'alle gezeigten wählen', bulkNone: 'alle gezeigten abwählen', noRes: 'Keine Karte gefunden.', scanAdd: n => `${n} Karten aus dem Screenshot hinzugefügt.`, search: 'Name suchen …',
     noCoach: '– kein Coach –', coachFound: 'Im Bild erkannt.', coachUnsure: 'Im Bild erkannt (unsicher, bitte prüfen).', coachNone: 'Im Bild nicht gefunden, hier auswählen.',
     lv: 'Level', rk: 'R', mem: 'Memory', mlv: 'Mem.-Lv', pot: 'Potentials', memNone: '– keine –', potNone: 'keine', potHalf: 'halb (Guide-Sets, +6)', potGuide: 'voll wie im Guide (+12)', potCC: 'wie im CC-Simulator',
     srcCC: 'aus dem CC-Simulator', srcUser: 'von dir eingestellt', srcDef: 'Standardwerte', srcOcr: 'aus dem Screenshot gelesen', benchSlot: 'Bank',
@@ -179,7 +179,9 @@
   // ---------------------------------------------------------------- Scannen
   const prog = (f, lab) => { $('#prog').hidden = false; $('#progBar').style.width = Math.round(f * 100) + '%'; $('#progLab').textContent = lab || ''; };
   const say = (t, bad, el) => { const m = el || $('#msg'); m.hidden = !t; m.className = 'msg' + (bad ? ' bad' : ''); m.textContent = t || ''; };
-  async function handleFile(blob, purpose) {
+  // Ein Ergebnis steht da: Die Hülle zählt es und fragt beim ersten Mal, ob es geholfen hat (hub/shell.js). Beispielbilder zählen für sich
+  const fertig = (name, wo) => { try { if (parent !== window && parent.HFHWin) parent.HFHWin(name, wo); } catch (e) {} };
+  async function handleFile(blob, purpose, bsp) {
     if (!blob || !/^image\//.test(blob.type || 'image/')) return;
     say(''); $('#result').hidden = purpose !== 'acc' ? true : $('#result').hidden;
     try {
@@ -196,7 +198,7 @@
         let n = 0; const add = id => { if (id && !S.own.has(id)) { S.own.add(id); n++; } };
         res.slots.forEach(s => { if (!s.empty && s.cands[0] && s.cands[0].e < 55) add(s.cands[0].id); });
         (res.bench || []).forEach(b => add(b.cands[0].id));
-        saveOwn(); renderAcc(); say(tx('scanAdd')(n), false, $('#accMsg')); return;
+        saveOwn(); renderAcc(); say(tx('scanAdd')(n), false, $('#accMsg')); fertig('scan_cards'); return;
       }
       S.img = px; S.res = res;
       res.slots.forEach(s => { s.id = s.empty ? null : s.cands[0].id; });
@@ -204,8 +206,8 @@
       res.coachId = res.coach ? res.coach.cands[0].id : null;
       S.vals = {}; prefill();
       renderResult();
-      $('#result').hidden = false; $('#result').scrollIntoView({behavior: 'smooth', block: 'start'});
-    } catch (e) { $('#prog').hidden = true; say(tx('err') + (e && e.message || e), true); }
+      $('#result').hidden = false; $('#result').scrollIntoView({behavior: 'smooth', block: 'start'}); fertig(bsp ? 'scan_example' : 'scan', bsp ? '' : '#slots');
+    } catch (e) { $('#prog').hidden = true; say(HFHKlar(e), true, purpose === 'acc' ? $('#accMsg') : null); }
   }
   const drop = $('#drop'), file = $('#file');
   drop.addEventListener('click', () => { file.dataset.purpose = 'team'; file.click(); });
@@ -218,7 +220,7 @@
     const it = [...((e.clipboardData && e.clipboardData.items) || [])].find(i => /^image\//.test(i.type)); if (!it) return;
     e.preventDefault(); const onAcc = !$('#pg-account').hidden; handleFile(it.getAsFile(), onAcc ? 'acc' : 'team');
   });
-  $$('[data-ex]').forEach(b => b.addEventListener('click', async () => { try { const r = await fetch('ex/' + b.dataset.ex + '.webp'); handleFile(await r.blob(), 'team'); } catch (e) { say(tx('err') + e.message, true); } }));
+  $$('[data-ex]').forEach(b => b.addEventListener('click', async () => { try { const r = await fetch('ex/' + b.dataset.ex + '.webp'); handleFile(await r.blob(), 'team', true); } catch (e) { say(HFHKlar(e), true); } }));
   $('#again').addEventListener('click', () => { $('#result').hidden = true; S.res = null; drop.scrollIntoView({behavior: 'smooth'}); drop.focus(); });
 
   // Ergebnis: Bild mit Rahmen + Liste der 7 Plätze
@@ -332,7 +334,7 @@
     const log = $('#ocrLog'); log.hidden = false; log.innerHTML = '';
     const add = (t, bad) => { const li = document.createElement('li'); li.textContent = t; if (bad) li.className = 'bad'; log.appendChild(li); return li; };
     const st = add(tx('ocrLoad'));
-    try { await HFHOcr.ready(); } catch (e) { st.textContent = String(e.message || e); st.className = 'bad'; return; }
+    try { await HFHOcr.ready(); } catch (e) { st.textContent = HFHKlar(e); st.className = 'bad'; return; }
     const cards = teamIds().map(id => S.byId[id]).filter(Boolean), mems = (S.extra && S.extra.mems) || [];
     let last = null, n = 0;
     for (let i = 0; i < files.length; i++) {
@@ -350,7 +352,7 @@
         if (f.pot) { v.pot = f.pot; got.push('Potentials ' + (f.pot === 'none' ? '–' : (f.sets || []).join(', ') || f.pot)); }
         if (got.length) { v.src = 'ocr'; n++; add(`${nice(c.name)}: ${got.join(' · ')}`); }
         else add(`${nice(c.name)}: ${tx('ocrNothing')}`, !/bond|manage/.test(r.kind || ''));
-      } catch (e) { add(files[i].name + ': ' + (e.message || e), true); }
+      } catch (e) { add(files[i].name + ': ' + HFHKlar(e), true); }
     }
     st.textContent = tx('ocrDone')(n);
     renderVals();
