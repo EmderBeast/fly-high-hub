@@ -513,7 +513,7 @@
     if (R.cover && knapp < 4) {
       L.push('');
       L.push(t(`Konter in Peak: In Klammern steht, wie oft du auf diese Specialty triffst (${R.cover.src === 'capture' ? 'aus den Gegnern in deinen Peak-Lobbys' : 'geschätzt aus der Peak-Meta'}).`, `Counters in Peak: The number in brackets is how often you meet this specialty (${R.cover.src === 'capture' ? 'from the opponents in your Peak lobbies' : 'estimated from the Peak meta'}).`));
-      const names = a => a.slice(0, knapp ? 3 : 6).map(nm).join(', ') + (knapp && a.length > 3 ? ' …' : ''), opp = r => `${spec(r.opp)} (${Math.round(r.share * 100)}${t(' %', '%')})`;
+      const hoechst = knapp ? 3 : 6, names = a => a.slice(0, hoechst).map(nm).join(', ') + (a.length > hoechst ? ' …' : ''), opp = r => `${spec(r.opp)} (${Math.round(r.share * 100)}${t(' %', '%')})`;
       R.cover.rows.filter(r => !r.ok).sort((a, b) => b.share - a.share).slice(0, viele).forEach(r => {
         const k = spec(r.k), team = R.cover.team;
         let s = t(`Gegen ${opp(r)} hilft ${k}. Dafür brauchst du ${r.need} Starter mit ${k}, ${team ? 'in deiner Peak-Aufstellung' : 'unter deinen Karten'} ${r.n === 1 ? 'ist nur 1' : r.n ? `sind nur ${r.n}` : 'ist keiner'}.`,
