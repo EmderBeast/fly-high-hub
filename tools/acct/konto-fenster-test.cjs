@@ -58,6 +58,10 @@ let bad = 0; const ok = (c, msg, more) => { console.log((c ? "ok   " : "FAIL ") 
   { const d = await open({ user: true, size: [390, 800] }); await until(async () => /"t":[1-9]/.test(await d.p.evaluate(() => localStorage.getItem("hfh:acct") || ""))); await d.p.route("**/api/**", r => r.abort());
     await d.p.addInitScript(() => Object.defineProperty(navigator, "onLine", { get: () => false })); await d.p.reload(); await d.p.waitForFunction(() => window.HFHAccount && HFHAccount.on === false); await d.p.evaluate(() => HFHAccount.open()); await d.says(/offline/);
     const t = await d.text(); ok(/Du bist gerade offline/.test(t) && !await d.p.$('#acct a[href="/status/"]'), "offline: Das Fenster sagt, dass die Verbindung fehlt", t.slice(0, 200)); await d.shot("offline-handy"); await d.c.close(); }
+  // Abmelden ohne Dienst: An einem fremden Rechner bliebe das Konto offen, also darf das Fenster nicht so tun, als wäre es geschehen
+  { const d = await open({ user: true }), out = () => d.p.click('#acct [data-a="logout"]'); await until(async () => /"t":[1-9]/.test(await d.p.evaluate(() => localStorage.getItem("hfh:acct") || ""))); await d.p.click("#acctBtn"); await d.says(/Angemeldet als Test/); S.down = true; await out();
+    ok(await d.says(/Abmelden hat nicht geklappt, du bist noch angemeldet/) && /Angemeldet als Test/.test(await d.text()), "Abmelden kommt nicht an: Das Fenster sagt es, man bleibt angemeldet", (await d.text()).slice(0, 200)); await d.shot("abmelden");
+    S.down = false; await out(); ok(await d.says(/Melde dich an/) && await d.p.evaluate(async () => (await (await fetch("/api/acct/me")).json()).user === null), "der nächste Versuch klappt", (await d.text()).slice(0, 80)); await d.c.close(); }
 
   // ---------- Sicherungen und zwei Konten im selben Browser ----------
   { S.raw.exec(`DELETE FROM items; DELETE FROM backups; UPDATE users SET rev = 0, sync = NULL`); const synced = d => until(async () => /"t":[1-9]/.test(await d.p.evaluate(() => localStorage.getItem("hfh:acct") || "")));

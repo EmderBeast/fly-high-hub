@@ -17,7 +17,7 @@ const fetch = async (path, req) => {
 const panel = {classList:{contains:()=>true}, querySelector:()=>null}, document = {visibilityState:"visible",getElementById:()=>panel,addEventListener(){},removeEventListener(){}};
 class MutationObserver { observe() {} disconnect() {} }
 vm.runInNewContext(readFileSync(new URL("../../hub/android-sync.js",import.meta.url),"utf8"),
-  {window,document,MutationObserver,localStorage,sessionStorage,crypto,fetch,performance,setTimeout(){},clearTimeout(){}});
+  {window,document,MutationObserver,localStorage,sessionStorage,crypto,fetch,setTimeout(){},clearTimeout(){}});
 const start = id => window.createAndroidSync({
   user:()=>id?{id}:null,ready:Promise.resolve(),open:()=>prompts++,render(){},saved:()=>saved++,de:()=>false
 });
@@ -67,17 +67,29 @@ sync.offer({...cap,t:16}); await tick();
 sync=start("a"); await tick();
 assert.equal(posts.length,7);
 assert.doesNotMatch(sync.html(),/Retry/);
-// hub/login.js parks a capture until this file is loaded. From this page it comes through offer(), from an earlier one it asks first.
-const PENDING = "hfh:acct:android:pending", parked = page => sessionStorage.setItem(PENDING, JSON.stringify({owner:"", source:{...cap,t:20}, page}));
-fail=false; localStorage.setItem("hfh:acct:android:c","on"); parked(1); prompts=0;
-sync=start("c"); await tick();
-assert.equal(posts.length,7,"a capture from before the reload is never sent without asking"); assert.equal(prompts,1);
-sync.action("android-on"); await tick();
-assert.equal(posts.length,8); assert.equal(posts[7].account,"c"); assert.ok(!JSON.stringify(posts[7]).includes("omit"));
-parked(performance.timeOrigin); sync=start("c"); await tick();
-assert.equal(posts.length,8); assert.equal(prompts,1); assert.ok(sessionStorage.getItem(PENDING),"stays until offer() has taken over");
-sync.offer({...cap,t:20}); await tick();
-assert.equal(posts.length,9); assert.equal(prompts,1); assert.equal(sessionStorage.getItem(PENDING),null);
+// The Hub's accounts did not answer when the page was opened, and do later (account.js calls again()): as if the page was opened then.
+{
+  let who = "b", n = posts.length;
+  const late = () => window.createAndroidSync({user:()=>who?{id:who}:null,ready:Promise.resolve(),open:()=>prompts++,render(){},saved:()=>saved++,de:()=>false});
+  sync = late(); await tick();                                  // b saves automatically, this one does not get through
+  sync.offer({...cap,t:17}); await tick();
+  assert.equal(posts.length,++n);
+  fail = false; who = null;
+  sync = late(); await tick();
+  assert.equal(posts.length,n,"nobody is known yet: nothing is sent");
+  sync.again(); await tick();
+  assert.equal(posts.length,n,"still nobody known: nothing is sent, nothing is lost");
+  who = "b"; sync.again(); await tick();
+  assert.equal(posts.length,++n,"the account is known now: what was waiting is sent");
+  assert.equal(posts[n-1].cap.t,17);
+  sync.again(); await tick();
+  assert.equal(posts.length,n,"and only once");
+  fail = true; sync.offer({...cap,t:18}); await tick(); n++;
+  fail = false; who = null; sync = late(); await tick();
+  who = "c"; sync.again(); await tick();
+  assert.equal(posts.length,n,"somebody else signed in meanwhile: never into that account");
+  assert.doesNotMatch(sync.html(),/Retry/);
+}
 // Exercise the actual handoff after both a rejected and a successful local import.
 let accepted = false, offered = 0;
 const api = {accountImport(){}, scanImport:()=>accepted, S:{prof:"mine"},toast(){}, locked:()=>false, switchLock:()=>false};

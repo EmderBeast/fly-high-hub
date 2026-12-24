@@ -323,7 +323,7 @@
       cut: "Dein Konto ist gerade nicht erreichbar.", cutOffline: "Du bist gerade offline.", cutKeep: "Was du hier änderst, bleibt in diesem Browser und wird abgeglichen, sobald es wieder geht.",
       cutLogin: "Zum Anmelden brauchst du eine Verbindung.", retry: "Noch einmal versuchen", state: "Status der Dienste",
       hi: n => `Angemeldet als <b>${n}</b>`, synced: t => `Zuletzt abgeglichen: ${t}`, never: "Noch nicht abgeglichen", items: (n, kb) => `${n} gespeicherte Einträge (${kb} KB)`,
-      syncNow: "Jetzt abgleichen", syncing: "Gleiche ab …", ok: "Alles abgeglichen.", fail: "Abgleich fehlgeschlagen. Versuche es später noch einmal.",
+      syncNow: "Jetzt abgleichen", syncing: "Gleiche ab …", ok: "Alles abgeglichen.", fail: "Abgleich fehlgeschlagen. Versuche es später noch einmal.", stay: "Abmelden hat nicht geklappt, du bist noch angemeldet. Prüf deine Verbindung und versuch es noch einmal.",
       export: "Daten exportieren (JSON)", import: "Aus Datei laden", importOk: n => `${n} Einträge aus der Datei übernommen.`, importBad: "Diese Datei ist kein Fly-High-Hub-Export.",
       backups: "Sicherungen", noBackups: "Noch keine Sicherungen. Beim ersten Login auf einem Gerät legt der Hub automatisch eine an.", restore: "Zurückholen", restoreAsk: "Wirklich zurückholen? Der jetzige Stand wird vorher gesichert.", restored: "Sicherung zurückgeholt.",
       logout: "Abmelden", logoutD: "Deine Daten bleiben in diesem Browser und im Konto.", del: "Konto löschen", delAsk: "Wirklich löschen? Konto, alle gespeicherten Daten und Sicherungen werden endgültig gelöscht. In diesem Browser bleibt alles erhalten.", delYes: "Ja, endgültig löschen", cancel: "Abbrechen", deleted: "Konto gelöscht.",
@@ -351,7 +351,7 @@
       cut: "Your account can't be reached right now.", cutOffline: "You are offline right now.", cutKeep: "What you change here stays in this browser and syncs as soon as it works again.",
       cutLogin: "You need a connection to log in.", retry: "Try again", state: "Service status",
       hi: n => `Logged in as <b>${n}</b>`, synced: t => `Last synced: ${t}`, never: "Not synced yet", items: (n, kb) => `${n} saved entries (${kb} KB)`,
-      syncNow: "Sync now", syncing: "Syncing …", ok: "Everything is synced.", fail: "Sync failed. Please try again later.",
+      syncNow: "Sync now", syncing: "Syncing …", ok: "Everything is synced.", fail: "Sync failed. Please try again later.", stay: "Logging out didn't work, you are still signed in. Check your connection and try again.",
       export: "Export data (JSON)", import: "Load from file", importOk: n => `${n} entries loaded from the file.`, importBad: "This file is not a Fly High Hub export.",
       backups: "Backups", noBackups: "No backups yet. The Hub makes one automatically the first time you log in on a device.", restore: "Restore", restoreAsk: "Restore this backup? The current state is backed up first.", restored: "Backup restored.",
       logout: "Log out", logoutD: "Your data stays in this browser and in your account.", del: "Delete account", delAsk: "Really delete? Your account, all saved data and backups are deleted for good. Everything in this browser stays.", delYes: "Yes, delete for good", cancel: "Cancel", deleted: "Account deleted.",
@@ -808,8 +808,8 @@
     else if (a === "sync") { status = t.syncing; renderPanel(); again(); await sync(false); status = lastErr ? t.fail : t.ok; renderPanel(); loadBackups(); }
     else if (a === "logout") {
       if (joined()) await Promise.race([queue(() => run(false, true)), new Promise(r => setTimeout(r, 4000))]);   // was noch fehlt, geht vorher hoch
-      try { await api("logout", {}); } catch (e) {}
-      if (android) android.reset(); else try { sessionStorage.removeItem("hfh:acct:android:pending"); } catch (e) {}   // von hub/login.js
+      try { await api("logout", {}); } catch (e) { status = t.stay; renderPanel(); return; }
+      android?.reset();
       user = null; status = ""; games = null; paintBtn(); renderPanel();
     }
     else if (a === "del") { delAsk = true; renderPanel(); }
@@ -872,10 +872,10 @@
     await sync(true); if (user && panel.classList.contains("on")) loadBackups();   // beim ersten Mal legt er selbst eine an
   }
   // Kam beim Start keine Antwort (cut), wird er wiederholt. Klappt es dann, erfährt es auch die Android-App: Vielleicht wartet dort etwas aufs Konto.
-  let starting = null;
+  let starting;
   const restart = () => starting || (starting = boot().then(() => { if (!cut) android?.again?.(); }).finally(() => { starting = null; }));
   const startedLoggedIn = !!meta.uid;
-  const booted = boot();
+  const booted = starting = boot().finally(() => { starting = null; });
   const android = window.createAndroidSync?.({
     user: () => user, ready: booted, open, de: () => lang() === "de",
     render: () => { if (panel.classList.contains("on")) renderPanel(); },
@@ -902,7 +902,7 @@
   const soon = ms => { clearTimeout(pushT); pushT = setTimeout(() => { if (may()) queue(() => run(false, false)); }, ms); };
   let settleT = 0;
   addEventListener("storage", e => {
-    if (e.key === META && !user) return void restart();   // in einem anderen Tab hat sich jemand angemeldet
+    if (e.key === META && !user) return void booted.then(() => user || restart());   // in einem anderen Tab hat sich jemand angemeldet
     if (!e.key || !tracked(e.key)) return;
     const doc = docOf(e.key); if (doc) wrote[e.key] = doc;
     touched[e.key] = Date.now(); soon(1500);
