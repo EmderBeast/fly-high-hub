@@ -22,7 +22,8 @@ const EXTRA = [['tools/smoke/name-check.cjs', '.', ...(FAST ? ['--files'] : [])]
 const LONG = ['hub/cc-laden', 'me/vergleich', 'hub/handy-test', 'hub/leicht-wiki', 'cc/uebergabe', 'dia/seite', 'hub/vorlesen', 'cc/coach', 'matchguess/mg-auto', 'cc/fremdes', 'hub/handy-safari',
   'peak/oppcd', 'hub/schnellklick', 'cc/rueckgaengig', 'hub/stimmt-nicht', 'hub/offline', 'peak/pvpg', 'kalender/fenster', 'com/e2e', 'kalender/rechner-banner', 'hub/teamfit-page', 'cc/konten'];
 const PAGES = ['tools/smoke/smoke.cjs', '.'];                       // der Seitentest öffnet selbst vier Fenster, darum läuft er zum Schluss allein
-const LIMIT = { 'tools/smoke/smoke.cjs': 900, 'tools/hub/cc-laden-test.cjs': 420 };   // Sekunden, sonst 240. cc-laden: sonst 170, auf einem langsamen Rechner der Action über 240
+// Sekunden, sonst 240. cc-laden und handy: sonst 170 und 115, auf einem langsamen Rechner der Action doppelt so lang
+const LIMIT = { 'tools/smoke/smoke.cjs': 900, 'tools/hub/cc-laden-test.cjs': 420, 'tools/hub/handy-test.cjs': 420, 'tools/hub/handy-safari-test.cjs': 420 };
 // Mit --schnell nur bei Änderungen in diesen Ordnern: beide spielen Tausende Peak-Matches und brauchen 15 bis 45 Sekunden
 const ONLY_IF = { 'tools/peak/cal2212-test.cjs': /^(sim|peak|tools\/(sim|peak))\//, 'tools/peak/oppcd-test.cjs': /^(sim|peak|tools\/(sim|peak))\// };
 
@@ -72,7 +73,10 @@ const run = ([f, ...args]) => new Promise(done => {
   if (!list.length && !skipped.length) { console.log('Keine Prüfung passt zu: ' + WORDS.join(' ')); process.exitCode = 1; return; }
   const show = r => {
     console.log(`${r.ok ? 'ok  ' : 'FAIL'} ${r.f.padEnd(38)} ${r.sec.toFixed(1)} s`);
-    if (r.ok) return;
+    if (r.ok) {   // grün, aber erst im zweiten Anlauf: das soll jemand sehen, es kann ein seltener echter Fehler sein
+      for (const l of r.out.split('\n').filter(x => x.includes('erst beim zweiten Mal'))) console.log((process.env.GITHUB_ACTIONS ? '::warning::' + r.f + ': ' : '       ') + l.trim().slice(0, 500));
+      return;
+    }
     red.push(r.f);
     const lines = r.out.split('\n'), bad = lines.filter(l => /FAIL|BAD|FEHLER|Error|error/.test(l)).slice(0, 12), tail = lines.filter(l => l.trim()).slice(-12);
     console.log([...new Set([...bad, ...tail])].map(l => '       ' + l.slice(0, 300)).join('\n'));

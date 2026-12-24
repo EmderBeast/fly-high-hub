@@ -14,8 +14,9 @@
 const { chromium } = require("playwright"), http = require("http"), fs = require("fs"), path = require("path");
 const ROOT = path.resolve(process.argv[2] || path.join(__dirname, "..", ".."));
 const TYPES = { ".html": "text/html; charset=utf-8", ".js": "text/javascript; charset=utf-8", ".css": "text/css; charset=utf-8", ".json": "application/json", ".webmanifest": "application/json", ".png": "image/png", ".jpg": "image/jpeg", ".webp": "image/webp", ".svg": "image/svg+xml", ".woff2": "font/woff2", ".wasm": "application/wasm", ".ico": "image/x-icon" };
-// Jeder Teil sammelt seine Zeilen für sich. Auf einem vollen Rechner kommt ein Schritt auch mal später als die Wartezeiten hier: ein Teil mit Fehler läuft
-// zum Schluss noch einmal allein. Geht er dann, steht „erst beim zweiten Mal“ da, sonst ist der Test rot
+// Jeder Teil sammelt seine Zeilen für sich. Auf einem vollen Rechner kommt ein Schritt auch mal später als die Wartezeiten hier: bis zu drei Teile mit Fehler
+// laufen zum Schluss noch einmal allein. Geht einer dann, steht „erst beim zweiten Mal“ da (alle.cjs zeigt das als Warnung), sonst ist der Test rot.
+// Sind es mehr, liegt es nicht am Rechner: dann stehen die Fehler sofort da
 const HEFT = new (require("async_hooks").AsyncLocalStorage)(), ok = (c, t, mehr = "") => { HEFT.getStore().push([!!c, t, mehr]); };
 const server = http.createServer((q, r) => {
   let p = decodeURIComponent(q.url.split("?")[0]); if (p.endsWith("/")) p += "index.html"; const f = path.join(ROOT, p);
@@ -275,6 +276,7 @@ const warte = ms => new Promise(f => setTimeout(f, ms));
   const rot = z => z.filter(([c]) => !c), zeige = z => { bad += rot(z).length; for (const [c, t, mehr] of z) console.log((c ? "ok  " : "FEHLER ") + t + (c || !mehr ? "" : "\n       " + mehr)); };
   await Promise.all([0, 1, 2, 3].map(async () => { while (i < L.length) { const k = i++; if (NUR && !NUR.split(",").includes(String(k))) continue; const z = await teil(k); if (rot(z).length) noch.push([k, z]); else zeige(z); } }));
   for (const [k, z] of noch) {
+    if (noch.length > 3) { zeige(z); continue; }
     await Promise.all(b.contexts().map(c => c.close())); const n = await teil(k); zeige(n);
     if (!rot(n).length) console.log(`     Teil ${k} erst beim zweiten Mal, allein. Vorher: ` + rot(z).map(([, t, mehr]) => t + (mehr ? ` [${mehr}]` : "")).join("; "));
   }

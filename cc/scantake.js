@@ -75,7 +75,7 @@
       return false;
     }
     waits = 0; turn++; del('hfh:scan:handoff'); if (HFH.duell) HFH.duell([]);   // der Kasten vom letzten Vergleich gehört nicht zu diesem Team
-    if (HFH.soonOff) HFH.soonOff(); if (HFH.need && HFH.need.close) HFH.need.close('soon');   // „Bald in Global“ (oder „Lädt …“ dafür) läge sonst über dem Team, und nichts würde gespeichert
+    if (HFH.soonOff) HFH.soonOff();   // „Bald in Global“ (oder „Lädt …“ dafür) läge sonst über dem Team, und nichts würde gespeichert
     if (h.src === 'me') return takeHub(A, h);
     const {S} = A, vals = h.vals || {}, mk = id => {
       id = +id; if (!id || !A.ch(id)) return null;
@@ -194,6 +194,7 @@
     const done = +get('hfh:own:done') || 0; if ((+p.t || 0) <= done) return false;
     const A = api(); if (!A) return false;
     const {S} = A, mine = S.profiles && S.profiles.mine; if (!mine) return false;
+    if (HFH.soonOff) HFH.soonOff();   // solange „Bald in Global“ offen ist, wird nichts gespeichert
     if (S.prof === 'mine') A.syncRoster();
     const ids = o.chars.map(Number).filter(id => A.ch(id));
     mine.own = Object.assign({chars: [], mems: {}}, mine.own || {});
