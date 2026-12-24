@@ -75,7 +75,7 @@
       return false;
     }
     waits = 0; turn++; del('hfh:scan:handoff'); if (HFH.duell) HFH.duell([]);   // der Kasten vom letzten Vergleich gehört nicht zu diesem Team
-    if (HFH.soonOff) HFH.soonOff(); if (HFH.need && HFH.need.close) HFH.need.close('soon');   // „Bald in Global“ (oder „Lädt …“ dafür) läge sonst über dem Team, und nichts würde gespeichert
+    if (HFH.soonOff) HFH.soonOff();   // „Bald in Global“ (oder „Lädt …“ dafür) läge sonst über dem Team, und nichts würde gespeichert
     if (h.src === 'me') return takeHub(A, h);
     const {S} = A, vals = h.vals || {}, mk = id => {
       id = +id; if (!id || !A.ch(id)) return null;

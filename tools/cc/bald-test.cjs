@@ -10,6 +10,7 @@
 //      Ein Team steht oft für mehrere Zeitpunkte: Die Bonds folgen dem gewählten, nicht dem ersten des Abschnitts
 //   7. Ein kopiertes oder eingelesenes Team landet gespeichert in „Mein Account“, und Inventar und Potential-Rechner zeigen immer das eigene Konto. Beides ging verloren, solange die Ansicht offen war
 //   8. Ebenso alles, was von außen ins eigene Konto schreibt, während sie offen ist: Konto aus dem Client, „Meine Karten“, Wechsel des Accounts, Beitrag aus der Community
+//   9. Laden ihre Teile langsam, kommt sie nicht über ein geteiltes Team, das inzwischen da ist, und „Lädt …“ verschwindet mit ihr
 // Run: node tools/cc/bald-test.cjs [hub-root]   (braucht playwright). Ohne private Daten.
 const { chromium } = require('playwright'); const http = require('http'); const fs = require('fs'); const path = require('path');
 const ROOT = path.resolve(process.argv[2] || path.join(__dirname, '..', '..'));
@@ -138,6 +139,17 @@ const OPPS = ['receive', 'power', 'quick', 'block'];
     await q.evaluate(() => { const a = HFH.ccApi(), S = a.S; if (HFH.soonOff) HFH.soonOff(); if (S.prof !== 'mine') a.switchProfile('mine'); S.teams[S.cur].name = S.teamName = 'Haupt'; a.save(); S.accounts.list.push({ id: 'zwei', name: 'Zwei' }); const pr = a.newAccountProfile(); pr.teams[0].name = 'Zweites'; S.accounts.data.zwei = pr; a.saveAccounts(); });
     const vor = await acc(); await auf(); const ging = await q.evaluate(() => HFH.ccApi().switchAccount('zwei')); await neu(); const nach = await acc();
     ok(ging && JSON.stringify(vor) === JSON.stringify(nach), `Account gewechselt bei offener Ansicht: jeder behält seine Teams (${nach.map(x => x.join(' ')).join(' | ')}${JSON.stringify(vor) === JSON.stringify(nach) ? '' : ', vorher ' + vor.map(x => x.join(' ')).join(' | ')})`);
+    ok(!q.errs.length, `keine Skriptfehler dabei${q.errs.length ? ': ' + q.errs[0] : ''}`); await q.context().close(); }
+  { // die Ansicht war beim letzten Mal an, ihre Teile laden langsam: Ein geteiltes Team bleibt vorn, und „Lädt …“ geht mit der Ansicht weg
+    const q = await open('de'); await q.route('**/cc/data/{soon,why,fit}*', async r => { await new Promise(k => setTimeout(k, 1500)); await r.continue(); });
+    const team = await q.evaluate(() => { const a = HFH.ccApi(), t = a.clone(a.S.profiles.best.teams[0].team); return JSON.stringify({ app: 'cc', name: 'Vom Freund', team: t }); });
+    await q.route('**/api/share/abcdefg', r => r.fulfill({ contentType: 'application/json', body: team }));
+    const neu = async wunsch => { await q.evaluate(w => { localStorage.setItem('hfhcc.soon', 'true'); if (w) localStorage.setItem('hfh:share:want', 'abcdefg|' + Date.now()); }, wunsch); await q.reload({ waitUntil: 'domcontentloaded' }); await q.waitForFunction(() => window.HFH && HFH.ccApi && HFH.ccApi() && document.querySelector('.pf-soon')); };
+    const st = () => q.evaluate(() => { const S = HFH.ccApi().S; return { prof: S.prof, name: S.teamName, offen: !!document.querySelector('.cs-up-intro'), laedt: !!document.querySelector('.hfh-lzw') }; });
+    await neu(true); await q.waitForFunction(() => HFH.ccApi().S.teams.some(t => t.name === 'Vom Freund'), null, { timeout: 15000 }); await q.waitForFunction(() => HFH.SOON && HFH.SOON_WHY || performance.now() > 9000); await q.waitForTimeout(700); const teilt = await st();
+    ok(teilt.prof === 'mine' && teilt.name === 'Vom Freund' && !teilt.offen && !teilt.laedt, `geteiltes Team, während die Ansicht noch lädt: „${teilt.name}“ bleibt vorn (${teilt.prof}${teilt.laedt ? ', „Lädt …“ liegt noch darüber' : ''})`);
+    await neu(false); await q.waitForSelector('.hfh-lzw', { timeout: 8000 }); await q.evaluate(() => HFH.ccApi().setNav('inv')); await q.waitForTimeout(150); const inv = await st(); await q.waitForFunction(() => HFH.SOON && HFH.SOON_WHY || performance.now() > 9000); await q.waitForTimeout(500); const danach = await st();
+    ok(!inv.laedt && !danach.laedt && inv.prof === 'mine' && !danach.offen, `beim Wechsel zum Inventar geht „Lädt …“ sofort weg${inv.laedt ? ' (es liegt noch darüber)' : ''}`);
     ok(!q.errs.length, `keine Skriptfehler dabei${q.errs.length ? ': ' + q.errs[0] : ''}`); await q.context().close(); }
   // Global rückt weiter: auf Kuroo (School Flag), dann auf Bokuto (School Festival). Beides darf nichts Unsinniges ergeben, „mindestens“ gilt nur gegen das gründlich gesuchte Team
   for (const id of [6001, 5505]) {

@@ -506,8 +506,8 @@ function upHtml(part) {
 }
 
 let on = !!store.get('soon', false);
-// ends the view, the page has its own teams back; also for a team handed over by the Hub (cc/scantake.js), which would open underneath it otherwise
-H.soonOff = () => { if (!on) return; on = false; store.set('soon', false); if (real && H.soonView) { real = false; H.soonView(null); } later(); };
+// ends the view (and its "Loading …"), the page has its own teams back; also for a team handed over by the Hub (cc/scantake.js), which would open underneath it otherwise
+H.soonOff = () => { if (H.need && H.need.close) H.need.close('soon'); if (!on) return; on = false; store.set('soon', false); if (real && H.soonView) { real = false; H.soonView(null); } later(); };
 const ICON = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>';
 function bindBox(box) {
   box.addEventListener('click', e => {
