@@ -61,6 +61,7 @@ h2 { font-size: 18px; margin: 22px 0 8px; } h3 { font-size: 15px; margin: 0 0 6p
 .tier { display: inline-grid; place-items: center; min-width: 24px; height: 22px; border-radius: 6px; font-weight: 800; font-size: 12px; padding: 0 5px; background: #2a3c47; margin-right: 6px; }
 .t-S { background: #ff6b7a; color: #1a0006; } .t-A { background: #f3b33d; color: #1a0d00; } .t-B { background: #4bd37b; color: #001a08; } .t-C { background: #63a4ff; color: #00101f; } .t-L { background: #8aa0aa; color: #071016; }
 details.more { margin-top: 6px; } details.more summary { cursor: pointer; color: var(--accent); font-size: 13px; font-weight: 700; }
+#pg-save details.more summary { padding: 12px 0; } #pg-save details.more[open] summary { margin-bottom: 4px; }
 .ban { background: var(--surface); border: 1px solid var(--line); border-radius: 16px; padding: 12px 14px; margin: 10px 0; }
 .ban.now { border-color: var(--good); } .ban h3 { display: flex; gap: 8px; align-items: baseline; flex-wrap: wrap; }
 .pill { font-size: 11px; font-weight: 800; text-transform: uppercase; letter-spacing: .05em; padding: 2px 8px; border-radius: 99px; background: var(--surface-2); color: var(--ink-2); }

@@ -83,16 +83,24 @@ const relOut = {
   glPlan: C.glRelease
 };
 
-// JP-only-Karten ohne Global-Termin: geschätzter Global-Start = JP-Start + üblicher Abstand. Üblich = Median der letzten sechs Karten mit beiden
-// Terminen, wie im Release-Plan des Wikis (LAG in wiki/lib/wiki.js) und im Wissen des Bots. Bis 24.12.2026 zählten hier alle Karten seit dem Start
-// (208 statt 180 Tage): „Für dich“, JP-Vorschau und Vergleich nannten dieselbe Karte vier Wochen später als das Wiki. Nachgerechnet an den letzten
-// 25 Karten lag der alte Weg im Mittel 32 Tage daneben, dieser 9
+// ---- Termine und Einnahmen aus dem Rechenkern (wiki/lib/diacore.js), damit „Worauf sparen?“ (me/sparen.js) dieselben kommenden Banner und dasselbe
+// Guthaben kennt wie der Diamanten-Rechner und der Pull-Planer. Der Bot und der HFH Client laden nur me/data.js, nicht den Kern. Prüfung: tools/dia/gleich-test.cjs
+const CORE = require('../../wiki/lib/diacore.js'), heute = CORE.dn(iso(now));
 {
-  const lags = REL.chars.filter(c => c.gl && c.jp).sort((x, y) => x.jp < y.jp ? -1 : 1).slice(-6).map(c => Math.round((new Date(c.gl) - new Date(c.jp)) / 864e5)).sort((a, b) => a - b);
-  const lag = lags.length ? lags[Math.floor(lags.length / 2)] : 180;
-  relOut.est = relOut.chars.filter(c => !c[3] && !c[1] && c[2] && !relOut.glPlan[c[0]]).map(c => [c[0], new Date(new Date(c[2]).getTime() + lag * 864e5).toISOString().slice(0, 10)]);
-  relOut.lag = lag;
+  // SP-Karten ohne festen Global-Banner: geschätzter Start = JP-Start + üblicher Abstand (Median der letzten sechs Karten mit beiden Terminen). Bis
+  // 24.12.2026 fehlten hier Karten, die schon in den Global-Dateien liegen: „Worauf sparen?“ kannte neun kommende SP nicht, die im Pull-Planer stehen.
+  // Hier steht der geschätzte Tag selbst, auch wenn er vorbei ist: Wer zu spät dran ist, rückt erst in me/sparen.js auf heute (sonst wäre die Datei jeden Tag neu)
+  const lag = relOut.lag = CORE.lag(REL.chars), von = c => c.gl || CORE.iso(CORE.dn(c.jp) + lag);
+  relOut.est = CORE.banners(REL, null, heute).filter(b => b.est && b.t === 'sp').map(b => [b.c, von(REL.chars.find(c => c.id === b.c))]);
 }
+// Was ein aktiver Spieler je Spieltag bekommt (Diamanten, SP-Tickets), mit allen Events und Prognosen: das Guthaben im Diamanten-Rechner ohne eigene
+// Angaben. from = erster Tag als Zahl; er rückt nur einmal im Monat weiter, damit die Datei nicht jeden Tag neu ist
+const EVENTS = L.wikiVar(rd('wiki/lib/events.js'), 'HFH_EVENTS') || {}, PROGNOSE = L.wikiVar(rd('wiki/lib/evpred.js'), 'HFH_EVPRED') || {};
+const inc = Object.fromEntries(['gl', 'jp'].map(reg => {
+  const from = CORE.dn(iso(new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth() - 1, 1)))), dia = [], sp = []; let v = { dia: 0, sp: 0 };
+  CORE.walk({ start: from, sources: CORE.SOURCES, plan: CORE.plan((EVENTS[reg] || []).concat(PROGNOSE[reg] || []), from, {}) }, from + 299, (d, s) => { dia.push(s.dia - v.dia); sp.push(s.sp - v.sp); v = { dia: s.dia, sp: s.sp }; });
+  return [reg, { from, dia, sp }];
+}));
 
 // ---- Kartenlisten stehen überall in der Reihenfolge des Global-Release-Plans (wiki/lib/relorder.js). Fertig sortiert, damit me/ die
 // großen Release-Daten nicht laden muss.
@@ -118,7 +126,7 @@ const steps = {
 // ---- "Welche SP soll ich nehmen?" (23.12.2026): was EINE Kopie bringt, je nach Größe des Kontos (tools/me/wahl-messen.cjs)
 const pick = opt('tools/me/wahl.json');
 
-const out = { made: iso(now).slice(0, 10), cards, cc: ccOut, peak: peakOut, peakTier, rel: relOut, swap, steps, pick };
+const out = { made: iso(now).slice(0, 10), cards, cc: ccOut, peak: peakOut, peakTier, rel: relOut, inc, swap, steps, pick };
 const js = '// erzeugt von tools/me/build.cjs – nicht von Hand ändern\nwindow.HFHME = ' + JSON.stringify(out) + ';\n';
 fs.mkdirSync(path.join(ROOT, 'me'), { recursive: true });
 fs.writeFileSync(path.join(ROOT, 'me', 'data.js'), js);

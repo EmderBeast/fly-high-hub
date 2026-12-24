@@ -29,6 +29,7 @@
   const toast = t => { const el = $('#toast'); el.textContent = t; el.hidden = false; clearTimeout(toast.t); toast.t = setTimeout(() => { el.hidden = true; }, 3800); };
   const OPP = { r: 'Receive', p: 'Power', q: 'Quick', b: 'Block' };
   const fmtDate = s => { if (!s) return ''; const d = new Date(s.length <= 10 ? s + 'T06:00Z' : s + 'Z'); return d.toLocaleDateString(de ? 'de-DE' : 'en-GB', { day: 'numeric', month: 'short', year: 'numeric' }); };
+  const stand = s => fmtDate(String(s || '').replace(/^(\d\d)\.(\d\d)\.(\d{4})$/, '$3-$2-$1'));   // Tag der Daten: steht je nach Quelle als 22.12.2026 oder 2026-12-22 da
   const days = s => Math.ceil((new Date(s.length <= 10 ? s + 'T06:00Z' : s + 'Z') - Date.now()) / 864e5);
   const inDays = n => n <= 0 ? T('heute', 'today') : n === 1 ? T('morgen', 'tomorrow') : T(`in ${n} Tagen`, `in ${n} days`);
 
@@ -103,11 +104,11 @@
     const pk = plaene(reg, O), cp = pk.cc;
     let tz = '';
     try {
-      const I = saveInputs(), R = HFHSave.plan(D, { reg, O: I.O, sk: I.sk, res: I.res, perDay: I.perDay, goal: I.goal, peakF: I.peakF, ccF: I.ccF });
+      const I = saveInputs(), R = I.warte ? nachladen() : HFHSave.plan(D, I);
       const erst = v => T('erstes Team', 'first team') + ', ' + pc(v);
       const was = (pl, isCC) => isCC ? (R.cc.now.v > 0 ? '+' + pc(pl.d) : erst(pl.v)) : ['def', 'atk'].map(k => peakSeite(pl, R.peak.now, k)).filter(x => x.besser).map(x => x.neu ? `${x.lab}: ${erst(x.v)}` : `${x.lab} +${num(x.d)}${T(' Pp.', ' pts')}`).join(' · ');
-      const say = (pl, isCC) => !pl ? T('nichts bezahlbar', 'nothing affordable') : !pl.pick.length ? T('sparen', 'save') : pl.pick.map(name).map(esc).join(' + ') + ` (${was(pl, isCC)})`;
-      tz = `<div class="box hi row"><span>🐷 <b>${T('Worauf sparen?', 'What to save for?')}</b> CC: <b>${say(R.cc.plan, 1)}</b> · Peak: <b>${say(R.peak.plan, 0)}</b></span><span class="sp"></span><button type="button" class="btn sm pri" data-go="#me/save">${T('Ganzer Plan', 'Full plan')}</button></div>`;
+      const say = (pl, isCC) => !pl.pick.length ? T('sparen', 'save') : pl.pick.map(name).map(esc).join(' + ') + ` (${was(pl, isCC)})`;
+      tz = `<div class="box hi row"><span>🐷 <b>${T('Worauf sparen?', 'What to save for?')}</b> ${R ? `CC: <b>${say(R.cc.plan, 1)}</b> · Peak: <b>${say(R.peak.plan, 0)}</b>` : T('rechnet …', 'working it out …')}</span><span class="sp"></span><button type="button" class="btn sm pri" data-go="#me/save">${T('Ganzer Plan', 'Full plan')}</button></div>`;
     } catch (e) { console.warn('save', e); }
     let h = head1 + imp + tz + `<div class="row" style="margin:4px 0 8px">${regSeg()}<label class="chk"><input type="checkbox" id="nrChk"${P.nr ? ' checked' : ''}> ${T('N- und R-Karten zählen als vorhanden', 'Count N and R cards as owned')}</label><span class="sp"></span><span class="small muted">${n} ${T('Karten', 'cards')}${srcTxt ? ' · ' + srcTxt : ''} · <a href="#" data-go="#scan/account">${T('ändern', 'edit')}</a></span></div>`;
     // CC
@@ -136,7 +137,7 @@
     h += `<h2>⛰️ ${T('Dein bestes Peak-Team', 'Your best Peak team')}</h2><div class="cols" style="grid-template-columns:repeat(auto-fit,minmax(min(280px,100%),1fr))">${['def', 'atk'].map(k => peakBox(k, pk[k], O)).join('')}</div>
       <p class="small muted">${T('Aus der Peak-Meta des Simulators: Abwehr = wie oft das Team gegen die Angriffs-Teams hält, Angriff = Siegquote gegen die Abwehr-Teams derselben Region.', 'From the simulator’s Peak meta: defense = how often the team holds against the attack teams, attack = win rate against the defenses of the same region.')} <a href="#" data-go="#peak/meta">${T('Zur Peak-Meta', 'Open Peak meta')}</a></p>`;
     h += `<h2>💎 ${T('Diese Karte bringt dir am meisten: Peak', 'This card helps you most: Peak')}</h2><div class="cols" style="grid-template-columns:repeat(auto-fit,minmax(min(280px,100%),1fr))">${['def', 'atk'].map(k => peakGainBox(k, pk[k], O)).join('')}</div>`;
-    h += `<p class="small muted" style="margin-top:22px">${T('Stand', 'Data')}: CC ${esc(D.cc.date || '')} (Sim ${esc(D.cc.ver || '')}) · Peak ${esc(D.peak.date || '')}.</p>`;
+    h += `<p class="small muted" style="margin-top:22px">${T('Stand', 'Data')}: CC ${stand(D.cc.date)} (Sim ${esc(D.cc.ver || '')}) · Peak ${stand(D.peak.date)}.</p>`;
     el.innerHTML = h;
     el._plan = cp;
   }
@@ -246,7 +247,7 @@
       });
       h += `</div></div>`;
     });
-    h += `<p class="small muted">${T('Release-Plan aus den Spieltabellen', 'Release plan from the game tables')} (${esc(D.rel.made || '')}). <a href="#" data-go="#wiki/banners">${T('Alle Banner', 'All banners')}</a></p>`;
+    h += `<p class="small muted">${T('Release-Plan aus den Spieltabellen', 'Release plan from the game tables')} (${stand(D.rel.made)}). <a href="#" data-go="#wiki/banners">${T('Alle Banner', 'All banners')}</a></p>`;
     el.innerHTML = h;
   }
 
@@ -271,19 +272,16 @@
       const x = HFHSave.fromAccount({ players: [], formations: list.filter(f => f && [f.court, f.bench, f.uses].every(Array.isArray)) });
       peakF = x.peakF; ccF = x.ccF;
     }
-    const kr = ls.get('hfh:konto:res', null), res = Object.assign({}, (kr && kr.res) || {});
-    if (P.dia != null && P.dia !== '') res.diamonds = +P.dia;
-    if (P.tix != null && P.tix !== '') res.spTickets = +P.tix;
-    if (P.pity != null && P.pity !== '') res.pity = +P.pity;
-    // Diamanten pro Tag: aus dem Diamanten-Rechner im Wiki (gleiche Seite, gleicher Speicher), sonst Richtwert eines aktiven Spielers
-    let perDay = 593;
-    const dc = ls.get('hfh-tools-diamanten-v1', null);
-    if (dc && Array.isArray(dc.sources)) { const f = { daily: 1, '20h': 1.2, weekly: 1 / 7, biweekly: 1 / 14, monthly: 12 / 365 }; perDay = Math.round(dc.sources.filter(x => x.on !== false).reduce((a, x) => a + (+x.amount || 0) * (f[x.freq] || 0), 0)); }
-    if (P.perDay != null && P.perDay !== '') perDay = +P.perDay;
+    // Diamanten, Tickets, Pity und Einnahmen: derselbe Stand wie im Diamanten-Rechner (me/geld.js). Nur eine eigene Zahl am Tag gehört dieser Seite
+    const reg = P.reg === 'jp' ? 'jp' : 'gl', G = HFHGeld.hole(reg, P), eigen = P.perDay != null && P.perDay !== '';
+    // Kopien, die jemand auf „Welche SP?“ eingetragen hat, gelten dort und beim Hinweis zum Auswahl-Banner, bis das Konto etwas Neues meldet
+    const kopien = new Map(sk); for (const id in P.cop || {}) if (P.cop[id][1] === (sk.get(+id) || 0)) kopien.set(+id, P.cop[id][0]);
     // Gegner-Specialties aus Peak-Mitschnitten (HFH Client legt {p,q,b,r} ab), sonst null = Peak-Meta
     let oppMeta = null; try { oppMeta = JSON.parse(localStorage.getItem('hfh:peak:opp') || 'null'); } catch (e) {}
-    return { O, n, sk, res, resT: kr && kr.t, perDay, peakF, ccF, oppMeta, goal: P.goal || 'p90' };
+    return { reg, O, n, sk, kopien, res: G.res, at: G.at, stock: eigen ? null : G.stock, perDay: eigen ? +P.perDay || 0 : null, eigen, vom: G.vom, warte: G.warte, kaputt: G.kaputt, peakF, ccF, oppMeta, goal: P.goal || 'p90', wish: P.wish || [] };
   }
+  // Fehlen noch Dateien für den Stand aus dem Rechner (I.warte), kommen sie jetzt, und dieselbe Seite rechnet danach gleich noch einmal
+  const nachladen = () => { const p = cur; HFHGeld.lade().then(() => { if (cur === p) PAGES[p](); }); };
   const GOAL = () => ({ mean: T('Durchschnitt', 'Average'), p90: T('90 % sicher', '90% sure'), cap: T('Garantie (140)', 'Guarantee (140)') });
   function renderSave() {
     const el = $('#pg-save');
@@ -292,16 +290,29 @@
     let h = `<header class="hero"><h1>${T('Worauf sparen?', 'What to save for?')}</h1><p>${T('Aus deinen Karten und den kommenden Bannern: was du als Nächstes holen solltest, getrennt für Club Contest und Peak, ob deine Diamanten reichen und was ein Resonance Swap bringt. Jede Karte wird mit ihrem eigenen Bestteam gemessen (mit deinen übrigen Karten), nie per Tausch ins Meta-Team.', 'From your cards and the upcoming banners: what to get next, separately for Club Contest and Peak, whether your diamonds last, and what a Resonance Swap gives. Every card is measured with its own best team (with your other cards), never by swapping it into a meta team.')}</p></header>`;
     h += `<div class="row" style="margin:4px 0 8px">${regSeg()}<span class="sp"></span><span class="small muted">${I.n} ${T('Karten', 'cards')} · <a href="#" data-go="#scan/account">${T('ändern', 'edit')}</a></span></div>`;
     if (!I.n) { el.innerHTML = h + needCards(T('Trag erst deine Karten ein (HFH Client, App oder „Meine Karten“), dann rechnet die Seite deinen Plan.', 'Add your cards first (HFH Client, app or “My cards”), then the page works out your plan.')); return; }
-    const R = HFHSave.plan(D, { reg, O: I.O, sk: I.sk, res: I.res, perDay: I.perDay, goal: I.goal, peakF: I.peakF, ccF: I.ccF, oppMeta: I.oppMeta, wish: P.wish || [] });
+    if (I.warte) { el.innerHTML = h + `<div class="box"><p class="muted" style="margin:0">${T('Dein Stand aus dem Diamanten-Rechner wird geladen …', 'Loading your balance from the diamond calculator …')}</p></div>`; nachladen(); return; }
+    const R = HFHSave.plan(D, I);
     el._save = R;
     const m = R.money, nf = v => Math.round(v).toLocaleString(de ? 'de-DE' : 'en-US');
     const pp = v => (v >= 0 ? '+' : '') + num(v) + T(' Pp.', ' pts');
     // ---- Geld
-    h += `<div class="box"><div class="row"><b>💎 ${T('Dein Geld', 'Your money')}</b><span class="sp"></span><span class="small muted">${I.resT ? T('aus dem Spiel vom ', 'from the game, ') + new Date(+I.resT).toLocaleDateString(de ? 'de-DE' : 'en-GB') : T('nicht aus dem Spiel – trag es hier ein oder lies dein Konto mit App/Client', 'not from the game – enter it here or read your account with the app/client')}</span></div>
+    const v = I.vom, tag = t => new Date(+t).toLocaleDateString(de ? 'de-DE' : 'en-GB'), hoch = v.hoch ? T(', seitdem hochgerechnet', ', projected since then') : '', dist = HFHSave.dist(m.pity), rechner = t => `<a href="#" data-go="#wiki/diamond-calculator">${t}</a>`;
+    const woher = I.kaputt ? T('Der Diamanten-Rechner konnte nicht geladen werden, die Einnahmen sind geschätzt', 'The diamond calculator could not be loaded, the income is estimated') : v.spiel ? T('aus dem Spiel vom ', 'from the game, ') + tag(v.t) + hoch : v.hand ? T('eingetragen am ', 'entered on ') + tag(v.t) + hoch : T('nicht aus dem Spiel – trag es hier ein oder lies dein Konto mit App/Client', 'not from the game – enter it here or read your account with the app/client');
+    const amTag = `${nf(m.perDay)} ${T('Diamanten', 'diamonds')}${m.tixDay > 0 ? T(' und ', ' and ') + num(m.tixDay) + ' ' + T('SP-Tickets', 'SP tickets') : ''}`;
+    h += `<div class="box"><div class="row"><b>💎 ${T('Dein Geld', 'Your money')}</b><span class="sp"></span><span class="small muted">${woher}</span></div>
       <div class="stat"><div><span>${T('Diamanten', 'Diamonds')}</span><input class="num" type="number" min="0" data-sv="dia" value="${m.dia}"></div><div><span>${T('SP-Tickets', 'SP tickets')}</span><input class="num" type="number" min="0" data-sv="tix" value="${m.tix}"></div>
       <div><span>SP pity</span><input class="num" type="number" min="0" max="139" data-sv="pity" value="${m.pity}"></div><div><span>${T('Diamanten pro Tag', 'Diamonds per day')}</span><input class="num" type="number" min="0" data-sv="perDay" value="${m.perDay}"></div>
       <div><span>${T('Ziel je Banner', 'Target per banner')}</span><select class="num" data-sv="goal">${Object.entries(GOAL()).map(([k, v]) => `<option value="${k}"${I.goal === k ? ' selected' : ''}>${v}</option>`).join('')}</select></div></div>
-      <p class="small muted" style="margin:0">${T(`= ${R.pullsNow} Züge jetzt. Nächstes SP ab Pity ${m.pity}: im Schnitt ${HFHSave.dist(m.pity).mean} Züge, 90 % sicher nach ${HFHSave.dist(m.pity).p90}, sicher nach ${HFHSave.dist(m.pity).cap}. Pro Tag aus dem <a href="#" data-go="#wiki/diamond-calculator">Diamanten-Rechner</a>.`, `= ${R.pullsNow} pulls now. Next SP from pity ${m.pity}: ${HFHSave.dist(m.pity).mean} pulls on average, 90% sure after ${HFHSave.dist(m.pity).p90}, guaranteed after ${HFHSave.dist(m.pity).cap}. Per day from the <a href="#" data-go="#wiki/diamond-calculator">diamond calculator</a>.`)}</p></div>`;
+      <p class="small muted" style="margin:0">${T(`= ${R.pullsNow} Züge jetzt. Nächstes SP ab Pity ${m.pity}: im Schnitt ${dist.mean} Züge, 90 % sicher nach ${dist.p90}, sicher nach ${dist.cap}.`, `= ${R.pullsNow} pulls now. Next SP from pity ${m.pity}: ${dist.mean} pulls on average, 90% sure after ${dist.p90}, guaranteed after ${dist.cap}.`)} ${I.eigen
+    ? T(`Am Tag zählen deine eigenen ${amTag}.`, `Your own ${amTag} count per day.`) + ` <button type="button" class="btn sm" data-svneu>${T('Wieder aus dem Diamanten-Rechner', 'Take it from the diamond calculator again')}</button>`
+    : T(`Am Tag kommen im Schnitt ${amTag} dazu, Tag für Tag gerechnet mit Events und Prognosen wie im ${rechner('Diamanten-Rechner')}.`, `On average ${amTag} come in per day, worked out day by day with events and predictions like in the ${rechner('diamond calculator')}.`)}</p></div>`;
+    // ---- Auswahl-Banner: läuft neben den Plänen, eine Karte frei wählen
+    const W = R.sel;
+    if (W) {
+      const wen = [['cc', 'CC'], ['pk', 'Peak']].filter(([k]) => W[k]).map(([k, t]) => `${t}: <b>${esc(name(W[k]))}</b>`).join(' · '), ohne = [['cc', R.cc.plan, 'CC'], ['pk', R.peak.plan, 'Peak']].filter(([k, pl]) => pl.pick.length && !W.mit[k]).map(x => x[2]), pr = W.price;
+      h += `<div class="box row"><span>☝️ <b>${T('Auswahl-Banner', 'Select banner')}</b> ${T('„', '“')}${esc((de ? W.name.de : W.name.en) || W.name.en || '')}${T('“', '”')} ${W.live ? T(`läuft bis ${fmtDate(W.e)}`, `is live until ${fmtDate(W.e)}`) : T(`startet am ${fmtDate(W.s)}`, `starts on ${fmtDate(W.s)}`)}: ${T(`eine von ${W.ids.length} SP-Karten, die du selbst wählst.`, `one of ${W.ids.length} SP cards of your choice.`)} ${wen ? T('Mit einer einzelnen Kopie bringt dir am meisten: ', 'With a single copy, the best for you: ') + wen + '.' : T('Für dich ist keine dabei, die messbar etwas bringt.', 'None of them helps you measurably.')}
+        ${wen ? `<br><small class="muted">${GOAL()[I.goal]}: ${pr.pulls} ${T('Züge', 'pulls')} (${[pr.tix ? `${pr.tix} ${T('Tickets', 'tickets')}` : '', pr.dia ? nf(pr.dia) + ' 💎' : ''].filter(Boolean).join(' + ')}). ${!W.geht ? T('Das reicht bis zum letzten Tag nicht.', 'That is more than you have by the last day.') : ohne.length ? T(`Das reicht, aber nicht zusammen mit deinem Plan für ${ohne.join(' oder ')}.`, `You can afford that, but not together with your plan for ${ohne.join(' or ')}.`) : T('Das reicht bis zum letzten Tag.', 'You can afford that by the last day.')}</small>` : ''}</span><span class="sp"></span><button type="button" class="btn sm" data-go="#me/pick">${T('Welche SP?', 'Which SP?')}</button></div>`;
+    }
     // ---- Plan je Modus
     const steps = pl => pl.steps.map(st => `<li><b>${esc(name(st.id))}</b> – ${st.pulls} ${T('Züge', 'pulls')}${st.tix ? ` (${st.tix} ${T('Tickets', 'tickets')})` : ''}, ${nf(st.cost)} 💎 · ${T('danach', 'left')} ${nf(st.after)} 💎</li>`).join('');
     const cand = id => R.cands.find(c => c.id === id);
@@ -315,12 +326,11 @@
           : T('Heute: mit deinen Karten ist noch kein Peak-Team komplett.', 'Now: your cards do not complete any Peak team yet.');
       const seite = k => { const x = peakSeite(pl, heute, k); return x.v > 0 ? `${x.lab} <b${x.besser ? ' class="good"' : ''}>${pc(x.v)}</b>${x.besser ? ` (${x.neu ? T('erstes Team', 'first team') : pp(x.d)})` : ''}` : ''; };
       let rec;
-      if (!pl) rec = `<p class="warn">${T('Kein Banner ist mit deinen Diamanten bezahlbar.', 'No banner is affordable with your diamonds.')}</p>`;
-      else if (!pl.pick.length) rec = `<p><b>${T('Spar lieber.', 'Better save.')}</b> ${pl.short ? T('Für die Karten, die dir helfen, reicht dein Guthaben noch nicht.', 'Your savings are not enough yet for the cards that help you.') : T('Keine kommende Karte macht dein bestes Team spürbar stärker (ab 1 %).', 'No upcoming card makes your best team noticeably stronger (1% or more).')}</p>`;
+      if (!pl.pick.length) rec = `<p><b>${T('Spar lieber.', 'Better save.')}</b> ${pl.short ? T('Für die Karten, die dir helfen, reicht dein Guthaben noch nicht.', 'Your savings are not enough yet for the cards that help you.') : T('Keine kommende Karte macht dein bestes Team spürbar stärker (ab 1 %).', 'No upcoming card makes your best team noticeably stronger (1% or more).')}</p>`;
       else rec = `<p><b>${T('Empfehlung', 'Recommendation')}:</b> ${pl.pick.map(id => `<b>${esc(name(id))}</b>`).join(' + ')} → ${isCC ? `<b class="good">${pc(pl.v)}</b> (${pl.d >= 0 ? '+' : ''}${pc(pl.d)})` : ['def', 'atk'].map(seite).filter(Boolean).join(' · ')}</p><ol class="small">${steps(pl)}</ol>`;
       const val = c => isCC ? c.cc : (c.pDef + c.pAtk) / 2;
-      const rows = R.cands.slice().sort((a, b) => val(b) - val(a)).map(c => {
-        const inPlan = pl && pl.pick.includes(c.id);
+      const zeile = c => {
+        const inPlan = pl.pick.includes(c.id);
         let v, why = '';
         if (isCC) {
           v = c.cc >= 1 ? (heute.v > 0 ? '+' + pc(c.cc) : T('macht komplett: ', 'completes: ') + pc(c.ccRow.v)) : (c.ccMeasured ? '±0' : T('nicht gemessen', 'not measured'));
@@ -331,17 +341,21 @@
           v = c.pDef >= 1 || c.pAtk >= 1 ? `${T('Abw.', 'Def')} ${pp(c.pDef)}<small>${T('Angr.', 'Atk')} ${pp(c.pAtk)}</small>` : (c.peakMeasured ? '±0' : T('in keinem Peak-Team gemessen', 'in no measured Peak team'));
           const r = c.pDefRow || c.pAtkRow; if (r && r.spec) why = 'Specialty ' + esc(r.spec); if (c.pkJp && c.peakMeasured) why += (why ? ' · ' : '') + T('gemessen mit JP-Teams', 'measured with JP teams');
         }
-        // Kosten gegen Nutzen: Preis bis 90 % + der Wert im anderen Modus
+        const allein = isCC ? c.cc >= 1 : c.pDef >= 1 || c.pAtk >= 1; if (inPlan && !allein) v = T('erst zusammen', 'only together');   // bringt nur mit den anderen aus dem Plan etwas
+        // Kosten gegen Nutzen: Preis bis 90 % + der Wert im anderen Modus. Im Plan steht der Preis schon oben, der Reihe nach bezahlt
         const oth = isCC ? `Peak ${pp(c.pDef)} / ${pp(c.pAtk)}` : `CC ${c.cc >= 1 ? '+' + pc(c.cc) : '±0'}`;
-        if (c.price) why += (why ? ' · ' : '') + oth + ' · ' + T(`Preis ≤${c.price.pulls} Züge`, `cost ≤${c.price.pulls} pulls`) + (c.price.tix ? ` (${c.price.tix} ${T('Tickets', 'tickets')}${c.price.dia ? ' + ' + nf(c.price.dia) + ' 💎' : ''})` : ` (${nf(c.price.dia)} 💎)`);
+        if (inPlan || !c.price) why += (why ? ' · ' : '') + oth; else why += (why ? ' · ' : '') + oth + ' · ' + T(`Preis ≤${c.price.pulls} Züge`, `cost ≤${c.price.pulls} pulls`) + (c.price.tix ? ` (${c.price.tix} ${T('Tickets', 'tickets')}${c.price.dia ? ' + ' + nf(c.price.dia) + ' 💎' : ''})` : ` (${nf(c.price.dia)} 💎)`);
         return `<div class="li r-${esc(card(c.id)[1])}${inPlan ? ' hi' : ''}"><span class="hd"><img src="${head(c.id)}" alt="" loading="lazy"></span><span class="t"><b>${inPlan ? '✅ ' : ''}${esc(name(c.id))}${c.rr ? ' <span class="tier">RERUN</span>' : ''}</b><small>${when(c)}${why ? ' · ' + why : ''}</small></span><span class="v">${v}</span></div>`;
-      }).join('');
-      return `<div class="box${pl && pl.pick.length ? ' hi' : ''}"><h2 style="margin-top:0">${ttl}</h2><p class="small">${now}</p>${rec}<div class="list">${rows || `<p class="muted small">${T('Keine kommenden SP-Banner, die dir fehlen.', 'No upcoming SP banners you are missing.')}</p>`}</div></div>`;
+      };
+      // Was etwas bringt, steht offen da, das Stärkste zuerst. Der Rest nach Termin: Bringt gar nichts etwas, stehen die nächsten drei Karten da, alles andere ist eingeklappt
+      const gut = R.cands.filter(c => pl.pick.includes(c.id) || (isCC ? c.cc >= 1 : c.pDef >= 1 || c.pAtk >= 1)).sort((a, b) => val(b) - val(a)), rest = R.cands.filter(c => !gut.includes(c)), offen = rest.length < (gut.length ? 3 : 6) ? rest.length : gut.length ? 0 : 3, zu = rest.slice(offen);
+      const rows = gut.concat(rest.slice(0, offen)).map(zeile).join(''), mehr = zu.length ? `<details class="more"><summary>${T(`Noch ${zu.length} kommende Karten ohne messbaren Gewinn für dein Team`, `${zu.length} more upcoming cards without a measurable gain for your team`)}</summary><div class="list">${zu.map(zeile).join('')}</div></details>` : '';
+      return `<div class="box${pl.pick.length ? ' hi' : ''}"><h2 style="margin-top:0">${ttl}</h2><p class="small">${now}</p>${rec}<div class="list">${rows || `<p class="muted small">${T('Keine kommenden SP-Banner, die dir fehlen.', 'No upcoming SP banners you are missing.')}</p>`}</div>${mehr}</div>`;
     };
     h += `<div class="cols">${planBox('cc')}${planBox('pk')}</div>`;
-    if (R.cc.plan && R.peak.plan && R.cc.plan.pick.join() !== R.peak.plan.pick.join() && R.both) h += `<p class="small">${T('Spielst du beides? Bester gemeinsamer Plan:', 'Playing both? Best shared plan:')} <b>${R.both.pick.length ? R.both.pick.map(name).map(esc).join(' + ') : T('sparen', 'save')}</b>.</p>`;
+    if (R.cc.plan.pick.join() !== R.peak.plan.pick.join()) h += `<p class="small">${T('Spielst du beides? Bester gemeinsamer Plan:', 'Playing both? Best shared plan:')} <b>${R.both.pick.length ? R.both.pick.map(name).map(esc).join(' + ') : T('sparen', 'save')}</b>.</p>`;
     // ---- Rerun / Wunschliste
-    if (R.wish.length) h += `<h2>🔁 ${T('Lohnt sich, falls sie wiederkommen (Rerun)', 'Worth it if they come back (rerun)')}</h2><div class="list">${R.wish.map(w => `<div class="li r-${esc(card(w.id)[1])}"><span class="hd"><img src="${head(w.id)}" alt="" loading="lazy"></span><span class="t"><b>${esc(name(w.id))}</b><small>${w.ccRow ? T(`CC: Bestteam von ${esc(name(w.ccRow.id))}`, `CC: ${esc(name(w.ccRow.id))}’s best team`) : T('CC: kein Gewinn', 'CC: no gain')} · ${T('noch kein Termin', 'no date yet')}</small></span><span class="v">CC ${w.cc >= 1 ? (R.cc.now.v > 0 ? '+' + pc(w.cc) : pc(w.ccRow.v)) : '±0'}<small>Peak ${pp(w.pDef)} / ${pp(w.pAtk)}</small></span></div>`).join('')}</div>`;
+    if (R.wish.length) h += `<h2>🔁 ${R.wish.some(w => w.sel) ? T('Lohnt sich auch (Auswahl-Banner oder Rerun)', 'Also worth it (select banner or rerun)') : T('Lohnt sich, falls sie wiederkommen (Rerun)', 'Worth it if they come back (rerun)')}</h2>${R.wish.some(w => w.sel) ? `<p class="small muted">${T('Hier zählt die Karte ausgebaut im ganzen Bestteam. Im Auswahl-Banner bekommst du eine einzelne Kopie, dafür gilt die Empfehlung oben.', 'This counts the card fully built in a complete best team. The select banner gives you a single copy, so the pick above applies there.')}</p>` : ''}<div class="list">${R.wish.map(w => `<div class="li r-${esc(card(w.id)[1])}"><span class="hd"><img src="${head(w.id)}" alt="" loading="lazy"></span><span class="t"><b>${esc(name(w.id))}</b><small>${w.ccRow ? T(`CC: Bestteam von ${esc(name(w.ccRow.id))}`, `CC: ${esc(name(w.ccRow.id))}’s best team`) : T('CC: kein Gewinn', 'CC: no gain')} · ${w.sel ? T('jetzt im Auswahl-Banner', 'in the select banner now') : T('noch kein Termin', 'no date yet')}</small></span><span class="v">CC ${w.cc >= 1 ? (R.cc.now.v > 0 ? '+' + pc(w.cc) : pc(w.ccRow.v)) : '±0'}<small>Peak ${pp(w.pDef)} / ${pp(w.pAtk)}</small></span></div>`).join('')}</div>`;
     // ---- Peak-Konter-Abdeckung (gegen welche Gegner-Specialty kann er kontern?)
     if (R.cover) {
       const SN = { p: 'Power', q: 'Quick', b: 'Block', r: 'Receive' };
@@ -367,7 +381,7 @@
       if (S.sources.length) h += `<p class="small muted">${T('Freie Karten mit viel Resonanz', 'Free cards with high resonance')}: ${S.sources.map(x => `${esc(name(x.id))} (${x.sk})`).join(', ')}.</p>`;
       h += `</div>`;
     }
-    h += `<p class="small muted" style="margin-top:18px">${T('So wird gerechnet: CC-Zahl = Score des besten Bestteams (Tierliste, eigenes Bestteam jeder Karte), das du mit deinen Karten + der neuen stellen kannst, in % des heute stärksten Teams (Mittel der 4 Bosse, je Karte 1.000 gepaarte Spiele). Karten, die es in Global noch nicht gibt, sind mit Teams aus Japan gemessen und nach Punkten auf Global umgerechnet. Peak = Teams der Peak-Meta: Abwehr = wie oft sie hält, Angriff = Siegquote, in Prozentpunkten. Plan = alle Kombinationen der kommenden Banner, die mit deinen Diamanten (heute + pro Tag bis zum letzten Banner-Tag), Tickets und Pity aufgehen; die mit dem stärksten Team gewinnt. Resonance Swap = wie viel stärker das eigene Bestteam des Spielers mit der neuen Resonanz ist als mit der alten (jede Stufe R1 bis R6 einzeln gemessen, CC in % Score, Peak in Punkten Siegquote). „Nicht gemessen“ steht dort, wo es für die Karte keine Messung gibt oder sie in deinem Team eine andere Rolle hat.', 'How it works: CC number = score of the best best-team (tier list, every card’s own best team) you can field with your cards + the new one, in % of today’s strongest team (average of the 4 bosses, 1,000 paired games per card). Cards that Global does not have yet are measured with teams from Japan and converted to Global’s points. Peak = teams of the Peak meta: defense = how often it holds, attack = win rate, in percentage points. Plan = every combination of upcoming banners that works with your diamonds (today + per day until the banner’s last day), tickets and pity; the one with the strongest team wins. Resonance Swap = how much stronger the player’s own best team is with the new resonance than with the old one (every step R1 to R6 measured on its own, CC in % score, Peak in win-rate points). “Not measured” means there is no measurement for the card, or it has another role in your team.')} ${T('Stand', 'Data')}: CC ${esc(D.cc.date || '')} · Peak ${esc(D.peak.date || '')} · ${T('Banner', 'banners')} ${esc(D.rel.made || '')}.</p>`;
+    h += `<p class="small muted" style="margin-top:18px">${T('So wird gerechnet: CC-Zahl = Score des besten Bestteams (Tierliste, eigenes Bestteam jeder Karte), das du mit deinen Karten + der neuen stellen kannst, in % des heute stärksten Teams (Mittel der 4 Bosse, je Karte 1.000 gepaarte Spiele). Karten, die es in Global noch nicht gibt, sind mit Teams aus Japan gemessen und nach Punkten auf Global umgerechnet. Peak = Teams der Peak-Meta: Abwehr = wie oft sie hält, Angriff = Siegquote, in Prozentpunkten. Plan = die Banner, mit denen dein Team am stärksten wird und die mit Diamanten, Tickets und Pity aufgehen. Gerechnet wird wie im Pull-Planer: Was zuerst endet, wird zuerst bezahlt, mit dem Guthaben an seinem letzten Tag, und bei Zug 10 und 50 bekommst du 2 und 5 SP-Tickets zurück. Resonance Swap = wie viel stärker das eigene Bestteam des Spielers mit der neuen Resonanz ist als mit der alten (jede Stufe R1 bis R6 einzeln gemessen, CC in % Score, Peak in Punkten Siegquote). „Nicht gemessen“ steht dort, wo es für die Karte keine Messung gibt oder sie in deinem Team eine andere Rolle hat.', 'How it works: CC number = score of the best best-team (tier list, every card’s own best team) you can field with your cards + the new one, in % of today’s strongest team (average of the 4 bosses, 1,000 paired games per card). Cards that Global does not have yet are measured with teams from Japan and converted to Global’s points. Peak = teams of the Peak meta: defense = how often it holds, attack = win rate, in percentage points. Plan = the banners that make your team strongest and that your diamonds, tickets and pity can pay for. It works like the pull planner: what ends first is paid first, with your balance on its last day, and pulls 10 and 50 give 2 and 5 SP tickets back. Resonance Swap = how much stronger the player’s own best team is with the new resonance than with the old one (every step R1 to R6 measured on its own, CC in % score, Peak in win-rate points). “Not measured” means there is no measurement for the card, or it has another role in your team.')} ${T('Stand', 'Data')}: CC ${stand(D.cc.date)} · Peak ${stand(D.peak.date)} · ${T('Banner', 'banners')} ${stand(D.rel.made)}.</p>`;
     el.innerHTML = h;
   }
 
@@ -640,7 +654,7 @@
   //   (window.HFHMEPAGES = window.HFHMEPAGES || []).push({ id: 'pick', nav: ['Welche SP?', 'Which SP?'], render(A, el) {…}, click(A, e) {…}, change(A, e) {…} })
   // A = Werkzeuge dieser App (Daten, eigene Karten, Texte, Bausteine). click/change geben true zurück, wenn sie den Klick behandelt haben.
   const MODS = window.HFHMEPAGES || [];
-  const A = { D, P, saveP, ls, T, esc, num, pc, md, card, name, head, pl, teamHtml, perHtml, regSeg, needCards, importBox, bannerHint, nextBanner, fmtDate, days, inDays, owned, ownedSources, plaene, saveInputs, toCC, go, toast, $,
+  const A = { D, P, saveP, ls, T, esc, num, pc, md, card, name, head, pl, teamHtml, perHtml, regSeg, needCards, importBox, bannerHint, nextBanner, fmtDate, days, inDays, owned, ownedSources, plaene, saveInputs, nachladen, toCC, go, toast, $,
     // Boss dieser Club-Contest-Woche in Global: { school, opp: 'r'|'p'|'q'|'b' }. Das weiß die Hülle (hub/shell.js); für JP ist die Reihenfolge nicht bekannt
     week() { try { return parent.HFHShell.week(); } catch (e) { return null; } },
     get de() { return de; }, get cur() { return cur; }, show: showPage, again: () => { if (cur) PAGES[cur](); } };
@@ -694,6 +708,7 @@
     if (e.target.closest('[data-lb-more]')) return renderLb(true);
     if (e.target.closest('[data-lb-retry]')) return renderLb();
     const lb = e.target.closest('[data-lb]'); if (lb) { lbKind = lb.dataset.lb; renderLb(); return; }
+    if (e.target.closest('[data-svneu]')) { delete P.perDay; saveP(); renderSave(); return; }
     if (e.target.closest('#kontoTake')) takeKonto(e.target.closest('#kontoTake'));
   });
   document.addEventListener('change', e => {
@@ -705,9 +720,17 @@
     if (e.target.id === 'lbSort') { lbSort = e.target.value; renderLb(); return; }
     if (e.target.id === 'lbWeek') { lbWeek = e.target.value; renderLb(); return; }
     if (e.target.id === 'nrChk') { P.nr = e.target.checked; saveP(); renderMe(); return; }
-    const sv = e.target.closest('[data-sv]'); if (sv) { P[sv.dataset.sv] = sv.value; saveP(); renderSave(); }
+    const sv = e.target.closest('[data-sv]'), k = sv && sv.dataset.sv; if (!sv) return;
+    if (k === 'goal' || k === 'perDay') { P[k] = sv.value; saveP(); renderSave(); return; }
+    // Diamanten, Tickets und Pity gehören dem Diamanten-Rechner und dem Pull-Planer. Geleert = nichts geändert
+    if (sv.value === '') { renderSave(); return; }
+    HFHGeld.setze(P.reg === 'jp' ? 'jp' : 'gl', k, sv.value, { dia: P.dia, tix: P.tix, pity: P.pity }).then(ok => {
+      if (ok && ['dia', 'tix', 'pity'].some(x => x in P)) { ['dia', 'tix', 'pity'].forEach(x => delete P[x]); saveP(); }
+      if (!ok) toast(T('Das ließ sich gerade nicht speichern. Bitte versuch es noch einmal.', 'That could not be saved right now. Please try again.'));
+      if (cur === 'save') renderSave();
+    });
   });
-  addEventListener('storage', e => { if (e.key === 'hfh:lang') applyLang(); else if (/^hfh:own$|^hfh-cc-sim-v1:profiles$|^hfh:konto:res$|^hfh-tools-diamanten-v1$/.test(e.key || '') && cur && cur !== 'meta' && cur !== 'leaderboard') PAGES[cur](); });
+  addEventListener('storage', e => { if (e.key === 'hfh:lang') applyLang(); else if (/^hfh:own$|^hfh-cc-sim-v1:profiles$|^hfh:konto:res$|^hfh-tools-diamanten-v1$|^hfh-pullplan-v1$/.test(e.key || '') && cur && cur !== 'meta' && cur !== 'leaderboard') PAGES[cur](); });
   addEventListener('hashchange', () => { const h = location.hash.slice(1); if (h && h !== cur && PAGES[h]) showPage(h); });
 
   applyLang();

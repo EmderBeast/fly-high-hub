@@ -6,7 +6,8 @@
 // Läuft im Browser (me/, window.HFHSave) und in Node (Discord-Bot, HFH Client: require). Keine Abhängigkeiten.
 // Daten: me/data.js (window.HFHME, tools/me/build.cjs). Eingaben je Spieler:
 //   O      Set der Karten-IDs, die er hat          sk   Map id -> Summe der Skill-Stufen (Resonanz, 4 = R1 … 14 = R6)
-//   res    {diamonds, spTickets, pity}             perDay Diamanten pro Tag (Diamanten-Rechner, Standard 593)
+//   res    {diamonds, spTickets, pity}             at     wann das stand (Zeit des Logins), sonst jetzt
+//   stock / perDay / passes = was dazukommt, siehe purse(); ohne Angabe die Einnahmen eines aktiven Spielers aus dem Diamanten-Rechner
 //   peakF  seine Peak-Aufstellung {court:[6], libero, bench:[]} aus dem Konto-Mitschnitt (0x0B01, Modus Peak), sonst null
 //   ccF    seine CC-Aufstellung (gleiches Format) oder null
 // Regeln:
@@ -15,9 +16,10 @@
 //     stärksten Teams im Spiel (Mittel der 4 Boss-Specialties).
 //   - Peak-Wert = dasselbe mit den Teams der Peak-Meta (Abwehr: wie oft es hält, Angriff: Siegquote), in Prozentpunkten.
 //   - Kosten wie der Pull-Planer im Wiki (Spieldateien): 150 Diamanten oder 1 SP-Ticket je Zug, 0,1 % je Zug, ab Zug 91 +0,32 % je
-//     Zug, Zug 140 sicher; die Pity zählt über alle SP-Banner weiter und beginnt nach jedem SP bei 0.
-//   - Plan = die Auswahl kommender Banner, die das beste Team ergibt und bezahlbar ist (Diamanten am letzten Banner-Tag =
-//     heute + Einnahmen bis dahin − schon geplante Züge). Alle Teilmengen werden geprüft (höchstens 12 Banner).
+//     Zug, Zug 140 sicher; die Pity zählt über alle SP-Banner weiter und beginnt nach jedem SP bei 0. Bei Zug 10 und 50 kommen Tickets zurück.
+//   - Plan = die Auswahl kommender Banner, die das beste Team ergibt und bezahlbar ist: Was zuerst endet, wird zuerst bezahlt, mit dem Guthaben am
+//     letzten Tag des Banners (heute + Einnahmen bis dahin − schon geplante Züge). Banner, Termine, Kosten und Guthaben sind dieselben wie im
+//     Diamanten-Rechner und im Pull-Planer (wiki/lib/diacore.js); das prüft tools/dia/gleich-test.cjs, auch dass die Suche keinen besseren Plan übersieht.
 //   - Resonance Swap tauscht die Resonanz (Skill-Stufen) zweier Karten derselben Seltenheit aus der Event-Liste. Quelle = Karte mit
 //     viel Resonanz, die er in keinem Modus braucht; Ziel = Spieler seines besten Teams mit wenig Resonanz. Wert = wie viel
 //     stärker das eigene Bestteam des Ziels mit der neuen Stufe ist als mit der alten (Resonanz-Seite, tools/reso: jede Stufe
@@ -102,7 +104,17 @@
       const a = own(k, x), b = J && best(J.rows[k], k, x), va = a ? val(k)(a) : 0, vb = b ? val(k)(b) : 0;
       return vb > va ? { v: vb, r: b, jp: true } : { v: va, r: a, jp: false };
     };
-    return { cr, pr, J, inCC, inPeak, own, after, heute: Object.fromEntries(SIDES.map(k => [k, after(k)])) };
+    const heute = Object.fromEntries(SIDES.map(k => [k, after(k)]));
+    // Welche Sätze dieser Karten machen deine Seite k stärker als heute? [[Bits der Karten in cands, Wert]], Bits 0 = heute (für optimize)
+    const saetze = (k, cands) => {
+      const bit = new Map(cands.slice(0, 31).map((c, i) => [c.id, 1 << i])), M = new Map([[0, heute[k].v]]);
+      for (const r of (k === 'cc' ? cr : pr[k]).concat(J ? J.rows[k] : [])) {
+        const v = val(k)(r), miss = (r.need || r.s).filter(id => id && !has(id)); if (v <= heute[k].v || !miss.every(id => bit.has(id))) continue;
+        const m = miss.reduce((a, id) => a | bit.get(id), 0); if (!(M.get(m) >= v)) M.set(m, v);
+      }
+      return [...M];
+    };
+    return { cr, pr, J, inCC, inPeak, own, after, heute, saetze };
   }
   // Gab es die Karte in Global schon? Es zählt ihr Tag in der Release-Liste (das letzte Feld dort heißt nur „steht in den Spieldateien“).
   // Karten ohne Eintrag sind alte Karten, die es von Anfang an gibt
@@ -136,60 +148,91 @@
   }
 
   // ---------------------------------------------------------------- Banner (kommende SP-Karten)
+  // Tage sind Spieltage als Zahl, wie im Rechenkern: Der Tag wechselt in Global um 06:00 UTC, in Japan um 05:00 Uhr dort (alle Zeiten in me/data.js sind UTC)
+  const RESET = { gl: 6, jp: -4 }, gameDay = (t, reg) => Math.floor((t - RESET[reg] * 36e5) / 864e5), iso = d => new Date(d * 864e5).toISOString().slice(0, 10);
+  // first und last = erster und letzter Spieltag. est = ohne festen Termin, geschätzt aus dem Start in Japan (schon vorbei = könnte jeden Tag kommen)
   function upcoming(D, reg, now) {
-    const t = now.getTime(), out = [], seen = new Set();
-    const list = (D.rel[reg] || []).filter(b => b[2] === 'SP' && ms(b[1]) > t).sort((a, b) => ms(a[0]) - ms(b[0]));
-    const first = {};
+    const t = now.getTime(), today = gameDay(t, reg), out = [], seen = new Set(), raus = erschienen(D, now), first = {};
     (D.rel[reg] || []).forEach(b => b[4].forEach(id => { const x = ms(b[0]); if (!(first[id] <= x)) first[id] = x; }));
-    for (const b of list) for (const id of b[4]) {
+    for (const b of (D.rel[reg] || []).filter(b => b[2] === 'SP' && ms(b[1]) > t).sort((a, b) => ms(a[0]) - ms(b[0]))) for (const id of b[4]) {
       if (seen.has(id)) continue; seen.add(id);
-      out.push({ id, s: b[0], e: b[1], live: ms(b[0]) <= t, rr: first[id] < ms(b[0]), name: b[3] || {}, est: false });
+      out.push({ id, s: b[0], e: b[1], first: gameDay(ms(b[0]), reg), last: gameDay(ms(b[1]), reg), live: ms(b[0]) <= t, rr: first[id] < ms(b[0]), name: b[3] || {}, est: false });
     }
     if (reg === 'gl') for (const [id, d] of (D.rel.est || [])) {
-      if (seen.has(id) || ms(d) < t - 864e5) continue; seen.add(id);
-      out.push({ id, s: d, e: new Date(ms(d) + 14 * 864e5 - 6e4).toISOString().slice(0, 16), live: false, rr: false, name: {}, est: true });
+      if (seen.has(id) || raus(id)) continue; seen.add(id);
+      const von = Math.max(gameDay(ms(d), reg), today);
+      out.push({ id, s: iso(von), e: iso(von + 14) + 'T05:59', first: von, last: von + 13, live: false, rr: false, name: {}, est: true });
     }
-    return out.sort((a, b) => ms(a.s) - ms(b.s)).slice(0, 12);
+    return out.sort((a, b) => ms(a.s) - ms(b.s));
   }
 
-  // ---------------------------------------------------------------- Kosten / Plan
-  // Reihenfolge der Banner, Ziel je Banner (mean/p90/cap). Liefert je Banner Züge, Kosten, Stand danach; ok = alles bezahlbar
-  function simulate(cands, pick, money, goal, now) {
-    let tix = money.tix, pity = money.pity, spent = 0, ok = true;
+  // ---------------------------------------------------------------- Geld
+  /* Diamanten und SP-Tickets an jedem Spieltag: at(Tag) = {dia, tix} am Ende dieses Tages. Woher die Einnahmen kommen, das Erste gilt:
+       o.stock   {start, dia: [...], sp: [...]}: fertiger Verlauf aus dem Diamanten-Rechner (me/geld.js, HFH Client); ein Teil darf fehlen
+       o.perDay  feste Zahl Diamanten am Tag. SP-Tickets im selben Verhältnis wie bei einem aktiven Spieler, höchstens so viele wie er
+       D.inc     was ein aktiver Spieler bekommt, Tag für Tag mit Events und Prognosen (tools/me/build.cjs)
+     o.at = wann o.res im Spiel stand: Was seitdem dazukam, zählt mit. o.passes = [{per, to}], laufende Pässe bis zum Tag to.
+     Zurück kommen auch dia und tix von heute, perDay und tixDay (Schnitt der nächsten zwölf Wochen) und since, wenn das Guthaben hochgerechnet ist. */
+  function purse(D, o) {
+    const reg = o.reg === 'jp' ? 'jp' : 'gl', res = o.res || {}, today = gameDay(+(o.now || new Date()), reg), start = o.at ? Math.min(gameDay(+o.at, reg), today) : today;
+    const st = o.stock || {}, I = (D.inc || {})[reg], fest = o.perDay != null && o.perDay !== '' ? +o.perDay || 0 : null, schnitt = a => a.reduce((x, y) => x + y, 0) / a.length;
+    const tag = k => { const a = I && I[k], m = a ? schnitt(a) : k === 'dia' ? 593 : 0; return d => a && a[d - I.from] != null ? a[d - I.from] : m; }, dia = tag('dia'), sp = tag('sp');
+    const teil = fest == null || !I ? 1 : Math.max(0, Math.min(1, fest / schnitt(I.dia))), pass = d => (o.passes || []).reduce((a, p) => a + (d <= p.to ? +p.per || 0 : 0), 0);
+    // Vor dem Verlauf gilt sein erster Wert, danach geht es im Durchschnitt weiter. Ohne Zeitangabe ist der heutige Tag schon abgeholt
+    const lauf = (von, a) => d => { const i = d - von, n = a.length - 1; return i <= 0 ? a[0] : i <= n ? a[i] : a[n] + (a[n] - a[0]) / (n || 1) * (i - n); };
+    const summe = (have, plus) => { const a = []; let v = Math.max(0, +have || 0); for (let d = start; d <= today + 400; d++) { if (d > start || o.at) v += plus(d); a.push(v); } return lauf(start, a); };
+    const D1 = st.dia && st.dia.length ? lauf(st.start, st.dia) : summe(res.diamonds, d => (fest == null ? dia(d) : fest) + pass(d)), T1 = st.sp && st.sp.length ? lauf(st.start, st.sp) : summe(res.spTickets, d => teil * sp(d));
+    const at = d => ({ dia: Math.floor(D1(d)), tix: Math.floor(T1(d) + 1e-9) }), hoch = start < today, da = hoch ? at(today - 1) : { dia: Math.max(0, +res.diamonds || 0), tix: Math.max(0, +res.spTickets || 0) };
+    return { dia: da.dia, tix: da.tix, pity: Math.max(0, Math.min(CAP - 1, +res.pity || 0)), perDay: Math.round((D1(today + 84) - D1(today)) / 84), tixDay: Math.round((T1(today + 84) - T1(today)) / 8.4) / 10, known: res.diamonds != null, since: hoch ? iso(start) : null, today, at };
+  }
+  // n Züge auf einem Banner: zuerst Tickets, dann Diamanten. Bei Zug 10 kommen 2 Tickets zurück und bei Zug 50 noch 5, beide sind sofort nutzbar
+  const BACK = [[10, 2], [50, 5], [9999, 0]];
+  function draw(n, tix) {
+    let left = tix, made = 0, dia = 0;
+    for (const [bis, mehr] of BACK) { const k = Math.min(n, bis) - made, t = Math.min(left, k); left -= t; dia += k - t; made += k; if (made < bis) break; left += mehr; }
+    return { tix: n - dia, dia: dia * PULL, left };
+  }
+  // Wie viele Züge gehen auf einem Banner mit diesem Guthaben?
+  function most(dia, tix) {
+    let left = tix, geld = Math.floor(dia / PULL), made = 0;
+    for (const [bis, mehr] of BACK) { const k = Math.min(bis - made, left + geld), t = Math.min(left, k); left -= t; geld -= k - t; made += k; if (made < bis) break; left += mehr; }
+    return made;
+  }
+
+  // ---------------------------------------------------------------- Plan
+  // Die Banner aus pick der Reihe nach bezahlt, Ziel je Banner (mean/p90/cap): Züge, Kosten, was danach übrig ist; ok = alles bezahlbar
+  function simulate(cands, pick, money, goal) {
+    let pity = money.pity, spent = 0, tix = 0, ok = true;   // tix = was die Banner davor an Tickets verbraucht (−) oder zurückgegeben haben (+)
     const steps = [];
-    for (const c of cands) {
-      if (!pick.has(c.id)) continue;
-      const pulls = dist(pity)[goal] || dist(pity).p90, useT = Math.min(tix, pulls), cost = (pulls - useT) * PULL;
-      const days = Math.max(0, (ms(c.e) - now.getTime()) / 864e5);
-      const have = money.dia + Math.floor(days) * money.perDay - spent;   // am letzten Banner-Tag
-      tix -= useT; spent += cost; pity = 0;
-      const after = have - cost;
-      if (after < 0) ok = false;
-      steps.push({ id: c.id, pulls, tix: useT, cost, have, after, ok: after >= 0 });
+    for (const c of cands.filter(c => pick.has(c.id)).sort((a, b) => a.last - b.last || a.first - b.first || a.est - b.est || a.id - b.id)) {
+      const da = money.at(c.last), pulls = dist(pity)[goal] || dist(pity).p90, t = Math.max(0, da.tix + tix), d = draw(pulls, t), have = Math.max(0, da.dia - spent), after = have - d.dia;
+      tix += d.left - t; spent += d.dia; pity = 0; if (after < 0) ok = false;
+      steps.push({ id: c.id, last: c.last, pulls, tix: d.tix, cost: d.dia, have, after, ok: after >= 0 });
     }
-    return { ok, steps, spent, tixLeft: tix };
+    return { ok, steps, spent };
   }
-  function optimize(cands, money, goal, now, value) {
-    const n = Math.min(cands.length, 12);
-    const pulls = sim => sim.steps.reduce((a, x) => a + x.pulls, 0);
-    let best = null;
-    for (let m = 0; m < 1 << n; m++) {
-      const pick = new Set(); for (let i = 0; i < n; i++) if (m & (1 << i)) pick.add(cands[i].id);
-      const sim = simulate(cands, pick, money, goal, now); if (!sim.ok) continue;
-      const v = value(pick);
-      // mehr Wert gewinnt; bei gleichem Wert (unter 0,1) weniger Züge (Tickets und Diamanten sparen)
-      if (!best || v > best.v + 0.1 || (Math.abs(v - best.v) <= 0.1 && pulls(sim) < pulls(best.sim))) best = { v, pick, sim };
-    }
-    // keine Karte im Plan, die nichts beiträgt (ohne sie gleicher Wert)
-    if (best) for (let again = true; again;) {
-      again = false;
-      for (const id of [...best.pick]) {
-        const p2 = new Set(best.pick); p2.delete(id);
-        if (value(p2) >= best.v - MIN_GAIN / 2) { const sim = simulate(cands, p2, money, goal, now); if (sim.ok) { best = { v: value(p2), pick: p2, sim }; again = true; break; } }
-      }
-    }
-    return best;
+  /* Der beste bezahlbare Plan. Ein Team zählt erst, wenn alle seine Karten da sind. Darum genügen statt aller Kombinationen die Sätze fehlender Karten der
+     gemessenen Teams, je Seite einer, zusammen vereinigt. sets = [[Bits der Karten in cands, Wert]], Bits 0 = ohne neue Karte; lohnt = genügt dieser Gewinn?
+     Bringt eine Karte weniger als MIN_GAIN / 2, ist sie ihr Geld nicht wert: so wenige Karten wie möglich, dann das stärkste Team, dann das frühere Ende */
+  function optimize(sets, cands, money, goal, lohnt) {
+    const heute = Math.max(...sets.filter(([m]) => !m).map(x => x[1])), ende = p => p.sim.steps[p.sim.steps.length - 1].last;
+    const alle = sets.filter(([m, v]) => m && lohnt(v - heute)).map(([m, v]) => { const pick = new Set(cands.filter((c, i) => m >> i & 1).map(c => c.id)); return { v, pick, sim: simulate(cands, pick, money, goal) }; }), geht = alle.filter(p => p.sim.ok);
+    if (!geht.length) return { v: heute, pick: new Set(), sim: simulate(cands, new Set(), money, goal), short: alle.length > 0 };
+    const top = Math.max(...geht.map(p => p.v)), nah = geht.filter(p => p.v >= top - MIN_GAIN / 2), n = Math.min(...nah.map(p => p.pick.size)), kurz = nah.filter(p => p.pick.size === n), v = Math.max(...kurz.map(p => p.v));
+    return Object.assign({ short: false }, kurz.filter(p => p.v >= v - 0.1).sort((a, b) => ende(a) - ende(b) || a.sim.spent - b.sim.spent || b.v - a.v)[0]);
   }
+  /* Läuft oder kommt ein Auswahl-Banner (eine SP frei wählen)? Welche Karte dort am meisten bringt, misst me/pick.js an einer einzelnen Kopie, wie auf der
+     Seite „Welche SP?“. Darum steht das Banner neben dem Plan und nicht darin: Der kennt nur ganze Teams. geht = reicht das Guthaben dafür, mit = auch
+     zusammen mit dem Plan. o.kopien = Skill-Summen samt den Kopien, die er auf „Welche SP?“ eingetragen hat (sonst o.sk). Im Browser ist me/pick.js daneben geladen, im Bot liegt es neben dieser Datei. Ohne die Datei fällt nur dieser Hinweis weg */
+  let PICK;
+  function auswahl(D, o, now, money, goal, cands, plaene) {
+    if (!PICK && (PICK = root.HFHPick) === undefined && typeof require === 'function') try { PICK = require('./pick.js'); } catch (e) { PICK = null; }
+    const B = PICK && D.pick && D.pick.cc ? PICK.banner(D, now) : null; if (!B || !B.start) return null;
+    const c = { id: 0, first: gameDay(ms(B.start), 'gl'), last: gameDay(ms(B.ende), 'gl'), est: false }, mit = pick => simulate(cands.concat(c), new Set([...pick, 0]), money, goal), s = mit([]).steps[0];
+    const r = PICK.rate(D, { ids: B.ids, O: o.O, sk: o.kopien || o.sk }), erste = L => (L.find(x => x.s > 0 && !x.braucht) || { id: null }).id;
+    return { s: B.start, e: B.ende, live: B.live, name: B.name || {}, ids: B.ids, cc: erste(r.cc), pk: erste(r.pk), price: { pulls: s.pulls, tix: s.tix, dia: s.cost }, geht: s.ok, mit: { cc: mit(plaene.cc).ok, pk: mit(plaene.pk).ok } };
+  }
+  const vereint = (a, b) => { const M = new Map(); for (const [m, v] of a) for (const [n, w] of b) if (!(M.get(m | n) >= v + w)) M.set(m | n, v + w); return [...M]; };
 
   // ---------------------------------------------------------------- Peak: wer steht nur für die Konter-Specialty am Anfang?
   // Specialty aus den 7 Startern (Libero zählt nur für Receive), Schwelle 4 (Receive 5), wie die Engine.
@@ -220,13 +263,11 @@
   // ---------------------------------------------------------------- Hauptrechnung
   function plan(D, o) {
     const now = o.now || new Date(), reg = o.reg === 'jp' ? 'jp' : 'gl', O = o.O, has = id => O.has(id);
-    const goal = o.goal || 'p90';
-    const res = o.res || {};
-    const money = { dia: Math.max(0, +res.diamonds || 0), tix: Math.max(0, +res.spTickets || 0), pity: Math.max(0, Math.min(CAP - 1, +res.pity || 0)), perDay: o.perDay != null ? +o.perDay : 593, known: res.diamonds != null };
-    const R = { reg, now: now.toISOString(), goal, money, cc: null, peak: null, swap: null, wish: null };
+    const goal = o.goal || 'p90', money = purse(D, Object.assign({}, o, { now }));
+    const R = { reg, now: now.toISOString(), goal, money, cc: null, peak: null, swap: null, wish: null, sel: null };
 
     const cands = upcoming(D, reg, now).filter(c => !has(c.id));
-    const SV = strongest(D, reg, has), { cr, pr, J, inCC, inPeak, own, after, heute } = SV;   // Peak: Abwehr und Angriff getrennt, Wert für den Plan = Mittel
+    const SV = strongest(D, reg, has), { cr, pr, J, inCC, inPeak, own, after, heute, saetze } = SV;   // Peak: Abwehr und Angriff getrennt, Wert für den Plan = Mittel
     const base = own('cc'), baseV = base ? base.v : 0, pBase = { def: own('def'), atk: own('atk') }, pBaseV = { def: pBase.def ? pBase.def.sc : 0, atk: pBase.atk ? pBase.atk.sc : 0 };
 
     // zwei Karten entfernt: X + eine weitere fehlende Karte Y ergeben ein noch besseres Team (z. B. Trio-Banner, Rerun)
@@ -251,48 +292,49 @@
       return Object.assign({}, c, g, { ccMeasured: inCC.has(c.id) || !!(J && J.inC.has(c.id)), peakMeasured: inPeak.has(c.id) || !!(J && J.inP.has(c.id)),
         cost: dist(money.pity), pair: pairOf(c.id, heute.cc.v + g.cc) });
     });
-    const ccValue = pick => after('cc', pick).v, pkValue = pick => (after('def', pick).v + after('atk', pick).v) / 2;
-    const ccPlan = optimize(cands, money, goal, now, ccValue), pkPlan = optimize(cands, money, goal, now, pkValue);
-    const both = optimize(cands, money, goal, now, pick => ccValue(pick) + pkValue(pick));
-    // short: Es gäbe einen lohnenden Plan, nur das Guthaben reicht nicht (dieselbe Suche noch einmal ohne Grenze)
-    const desc = (p, value) => p ? { pick: [...p.pick], v: value(p.pick), d: value(p.pick) - value(new Set()), steps: p.sim.steps, spent: p.sim.spent,
-      short: !p.pick.size && optimize(cands, Object.assign({}, money, { dia: 1e12 }), goal, now, value).pick.size > 0 } : null;
+    const ccValue = pick => after('cc', pick).v, pkValue = pick => (after('def', pick).v + after('atk', pick).v) / 2, halb = k => saetze(k, cands).map(([m, v]) => [m, v / 2]);
+    const ccSets = saetze('cc', cands), pkSets = vereint(halb('def'), halb('atk')), suche = (sets, lohnt) => optimize(sets, cands, money, goal, lohnt);
+    // CC ab 1 %. Peak ist das Mittel aus Abwehr und Angriff: Ein Punkt auf nur einer Seite (0,5) ist noch kein Grund zu ziehen
+    const mehr = d => d > MIN_PEAK / 2 + 1e-9, ccPlan = suche(ccSets, d => d >= MIN_GAIN - 1e-9), pkPlan = suche(pkSets, mehr), both = suche(vereint(ccSets, pkSets), mehr);
+    // short: Es gäbe einen lohnenden Plan, nur das Guthaben reicht nicht
+    const desc = (p, value) => ({ pick: [...p.pick], v: value(p.pick), d: value(p.pick) - value(new Set()), steps: p.sim.steps, spent: p.sim.spent, short: p.short });
     R.cands = info;
     const close = overview(D, reg, O, now, SV).cc.close.map(r => ({ r, miss: r.miss }));
     R.cc = { base, baseV, complete: !!base, close, now: heute.cc, jpBase: heute.cc.jp ? heute.cc.v : null, plan: desc(ccPlan, ccValue), best: ccValue(new Set(cands.map(c => c.id))) };
     R.peak = { base: pBase, baseV: pBaseV, complete: { def: !!pBase.def, atk: !!pBase.atk }, now: { def: heute.def, atk: heute.atk }, plan: desc(pkPlan, pkValue) };
     // Abwehr und Angriff nach dem Plan einzeln: Fehlt eine Seite noch ganz, sagt das Mittel nichts
-    if (R.peak.plan) ['def', 'atk'].forEach(k => { R.peak.plan[k] = after(k, pkPlan.pick).v; });
-    R.both = both ? { pick: [...both.pick], steps: both.sim.steps, spent: both.sim.spent } : null;
+    ['def', 'atk'].forEach(k => { R.peak.plan[k] = after(k, pkPlan.pick).v; });
+    R.both = { pick: [...both.pick], steps: both.sim.steps, spent: both.sim.spent };
 
-    // ---- Wunschliste: SP-Karten, die er nicht hat und die nicht im Plan-Zeitraum kommen (z. B. Rerun Bokuto ScF)
-    const candIds = new Set(cands.map(c => c.id)), wish = [];
+    // ---- Auswahl-Banner und Wunschliste: SP-Karten, die er nicht hat und die kein Banner im Plan-Zeitraum haben (z. B. Rerun Bokuto ScF).
+    // sel = liegt im Auswahl-Banner. Die Liste rechnet mit ausgebauten Karten im ganzen Bestteam, die Empfehlung in R.sel mit der einen Kopie, die es dort gibt
+    R.sel = reg === 'gl' ? auswahl(D, o, now, money, goal, cands, { cc: ccPlan.pick, pk: pkPlan.pick }) : null;
+    const candIds = new Set(cands.map(c => c.id)), waehlbar = new Set(R.sel ? R.sel.ids : []), wish = [];
     const all = new Set(), raus = erschienen(D, now);
     for (const t of cr.concat(pr.def, pr.atk, J ? J.rows.cc.concat(J.rows.def, J.rows.atk) : [])) t.s.concat(t.e || []).forEach(id => id && all.add(id));
     for (const id of all) {
       const c = D.cards[id]; if (!c || c[1] !== 'SP' || has(id) || candIds.has(id)) continue;
       if (reg === 'gl' && !raus(id)) continue;
       const g = gains(id);
-      if (g.cc >= MIN_GAIN || g.pDef >= MIN_PEAK || g.pAtk >= MIN_PEAK) wish.push(Object.assign({ id }, g));
+      if (g.cc >= MIN_GAIN || g.pDef >= MIN_PEAK || g.pAtk >= MIN_PEAK) wish.push(Object.assign({ id, sel: waehlbar.has(id) }, g));
     }
-    (o.wish || []).forEach(id => { if (!wish.some(w => w.id === +id) && !has(+id)) wish.push(Object.assign({ id: +id }, gains(+id), { asked: true })); });
+    (o.wish || []).forEach(id => { if (!wish.some(w => w.id === +id) && !has(+id)) wish.push(Object.assign({ id: +id }, gains(+id), { asked: true, sel: waehlbar.has(+id) })); });
     R.wish = wish.sort((a, b) => Math.max(b.cc, (b.pDef + b.pAtk) / 2) - Math.max(a.cc, (a.pDef + a.pAtk) / 2)).slice(0, 8);
-    // eine volle Garantie (140 Züge ab Pity 0) – wann hat er sie zusammen?
-    const fullCost = Math.max(0, (dist(0).cap - money.tix) * PULL);
-    R.guarDays = money.perDay > 0 ? Math.max(0, Math.ceil((fullCost - money.dia) / money.perDay)) : null;
-    R.pullsNow = Math.floor(money.dia / PULL) + money.tix;
+    R.pullsNow = most(money.dia, money.tix);
+    // eine volle Garantie (140 Züge ab Pity 0) – in wie vielen Tagen hat er sie zusammen? null = nicht im nächsten Jahr
+    R.guarDays = null; for (let d = 0; d <= 365 && R.guarDays == null; d++) { const x = d ? money.at(money.today + d) : money; if (x.dia >= draw(CAP, x.tix).dia) R.guarDays = d; }
 
     // ---- Resonance Swap
     // (1) Zukunft nach dem Plan: wer steht nach den geplanten Bannern im besten Team? (CC und Peak)
-    const fut = { cc: R.cc.plan ? after('cc', new Set(R.cc.plan.pick)).r : heute.cc.r, pk: {} };
-    ['def', 'atk'].forEach(k => { fut.pk[k] = R.peak.plan ? after(k, new Set(R.peak.plan.pick)).r : heute[k].r; });
+    const fut = { cc: after('cc', ccPlan.pick).r, pk: {} };
+    ['def', 'atk'].forEach(k => { fut.pk[k] = after(k, pkPlan.pick).r; });
     R.swap = swapPlan(D, o, reg, heute.cc.r, { def: heute.def.r, atk: heute.atk.r }, has, fut, R);
     // (2)+(4) Peak-Konter-Abdeckung je Gegner-Specialty, gewichtet mit der Gegner-Meta (aus Mitschnitten, sonst Peak-Meta)
     R.cover = coverage(D, o, reg, has, cands, pBase);
-    // (5) Kosten gegen Nutzen: Züge (90 % ab jetziger Pity), Diamanten nach Tickets, Δ je 100 Züge
+    // (5) Kosten gegen Nutzen: Züge ab der jetzigen Pity, wenn er nur diese Karte holt, mit den Tickets, die er am letzten Tag des Banners hat. Δ je 100 Züge
     for (const c of R.cands) {
-      const pulls = dist(money.pity)[goal] || dist(money.pity).p90, useT = Math.min(money.tix, pulls);
-      c.price = { pulls, tix: useT, dia: (pulls - useT) * PULL, ccPer100: c.cc / pulls * 100, pkPer100: (c.pDef + c.pAtk) / 2 / pulls * 100 };
+      const pulls = dist(money.pity)[goal] || dist(money.pity).p90, d = draw(pulls, Math.max(0, money.at(c.last).tix));
+      c.price = { pulls, tix: d.tix, dia: d.dia, ccPer100: c.cc / pulls * 100, pkPer100: (c.pDef + c.pAtk) / 2 / pulls * 100 };
     }
     return R;
   }
@@ -453,8 +495,9 @@
     const JPT = t('gemessen mit Teams aus Japan', 'measured with teams from Japan'), jp = x => x ? ` (${JPT})` : '';
     const when = x => x.live ? t('Banner läuft bis ', 'banner until ') + dt(x.e) : t('Banner ab ', 'banner from ') + (x.est ? '≈' : '') + dt(x.s);
     const pay = (tix, dia) => and([tix ? num(tix, t('SP-Ticket', 'SP ticket'), t('SP-Tickets', 'SP tickets')) : '', dia ? num(dia, t('Diamant', 'diamond'), t('Diamanten', 'diamonds')) : ''].filter(Boolean));
-    L.push(t(`Dein Guthaben: ${nf(m.dia)} Diamanten und ${num(m.tix, 'SP-Ticket', 'SP-Tickets')}. Das reicht jetzt für ${num(R.pullsNow, 'Zug', 'Züge')}. Deine Pity steht bei ${m.pity} von ${CAP}. Pro Tag kommen etwa ${nf(m.perDay)} Diamanten dazu.`,
-      `Your savings: ${nf(m.dia)} diamonds and ${num(m.tix, 'SP ticket', 'SP tickets')}. That is enough for ${num(R.pullsNow, 'pull', 'pulls')} now. Your pity is at ${m.pity} of ${CAP}. About ${nf(m.perDay)} diamonds a day come in.`));
+    const seit = m.since ? [` (hochgerechnet seit deinem Login am ${dt(m.since)})`, ` (estimated from your login on ${dt(m.since)})`] : ['', ''], tix = m.tixDay > 0;
+    L.push(t(`Dein Guthaben: ${nf(m.dia)} Diamanten und ${num(m.tix, 'SP-Ticket', 'SP-Tickets')}${seit[0]}. Das reicht jetzt für ${num(R.pullsNow, 'Zug', 'Züge')}. Deine Pity steht bei ${m.pity} von ${CAP}. Im Schnitt kommen am Tag etwa ${nf(m.perDay)} Diamanten${tix ? ` und ${n1(m.tixDay)} SP-Tickets` : ''} dazu.`,
+      `Your savings: ${nf(m.dia)} diamonds and ${num(m.tix, 'SP ticket', 'SP tickets')}${seit[1]}. That is enough for ${num(R.pullsNow, 'pull', 'pulls')} now. Your pity is at ${m.pity} of ${CAP}. On average about ${nf(m.perDay)} diamonds${tix ? ` and ${n1(m.tixDay)} SP tickets` : ''} come in per day.`));
     const around = r => t(`das Team rund um ${nm(r.id)}`, `the team around ${nm(r.id)}`);
     // was eine Karte ändert, als ganzer Satz mit vorher und nachher; '' = nichts
     const ccTxt = x => {
@@ -509,10 +552,22 @@
           : t('Mit deinen Karten ist noch keins der gemessenen Peak-Teams vollständig.', 'Your cards do not complete any of the measured Peak teams yet.')));
     R.cands.filter(x => x.pDef >= MIN_PEAK || x.pAtk >= MIN_PEAK).sort((a, b) => (b.pDef + b.pAtk) - (a.pDef + a.pAtk)).slice(0, viele).forEach(x => L.push('  • ' + line(x, pkTxt, ccTxt)));
     L.push('  Plan: ' + planTxt(p.plan, 'pk'));
+    const W = R.sel;
+    if (W && knapp < 5) {
+      const bn = (de ? W.name.de : W.name.en) || W.name.en || '', fuer = (id, was) => nm(id) + t(' für ', ' for ') + was, wer = W.cc && W.cc === W.pk ? [fuer(W.cc, t('CC und Peak', 'CC and Peak'))] : [W.cc && fuer(W.cc, 'CC'), W.pk && fuer(W.pk, 'Peak')].filter(Boolean), z = num(W.price.pulls, t('Zug', 'pull'), t('Zügen', 'pulls')), g = R.goal;
+      const ohne = [c.plan.pick.length && !W.mit.cc && 'CC', p.plan.pick.length && !W.mit.pk && 'Peak'].filter(Boolean), kost = `(${pay(W.price.tix, W.price.dia)})`, cap = CAP - m.pity;
+      L.push('');
+      L.push(t(`Auswahl-Banner: „${bn}“ ${W.live ? 'läuft bis' : 'startet am'} ${dt(W.live ? W.e : W.s)} und lässt dich eine von ${W.ids.length} SP-Karten wählen. `, `Select banner: “${bn}” ${W.live ? 'runs until' : 'starts on'} ${dt(W.live ? W.e : W.s)} and lets you choose one of ${W.ids.length} SP cards. `)
+        + (!wer.length ? t('Für dich ist keine dabei, die messbar etwas bringt.', 'None of them helps you measurably.') : [t(`Eine einzelne Kopie bringt dir dort am meisten von ${and(wer)}.`, `With a single copy, the best ${wer.length > 1 ? 'picks for you are' : 'pick for you is'} ${and(wer)}.`),
+          t(`Laut Spieltabellen kommt deine Wahl ${g === 'mean' ? 'im Schnitt' : g === 'cap' ? 'sicher' : 'zu 90 %'} in ${z} ${kost}${g === 'cap' ? '' : `, spätestens in ${cap}`}.`, `By the game tables your pick comes ${g === 'mean' ? 'on average' : g === 'cap' ? 'for sure' : 'with a 90% chance'} within ${z} ${kost}${g === 'cap' ? '' : `, at the latest after ${cap}`}.`),
+          !W.geht ? t('So viel hast du bis zum letzten Tag nicht.', 'You will not have that much by the last day.')
+            : ohne.length ? t(`Das reicht bis zum letzten Tag, aber nicht zusammen mit deinem ${ohne.length > 1 ? 'CC- oder Peak-Plan' : ohne[0] + '-Plan'}.`, `You can afford that by the last day, but not together with your ${ohne.join(' or ')} plan.`)
+              : t('Das reicht bis zum letzten Tag.', 'You can afford that by the last day.')].join(' ')));
+    }
     if (R.wish.length && knapp < 4) {
       L.push('');
-      L.push(t('Lohnt sich, falls der Banner wiederkommt:', 'Worth pulling if the banner comes back:'));
-      R.wish.slice(0, viele).forEach(w => L.push(`  • ${nm(w.id)}: ${[ccTxt(w), pkTxt(w)].filter(Boolean).join(' ') || t('Bringt deinen Teams nichts.', 'It does not help your teams.')}`));
+      L.push(R.wish.some(w => w.sel) ? t('Lohnt sich auch, voll ausgebaut im ganzen Bestteam gerechnet:', 'Also worth it, measured fully built in a complete best team:') : t('Lohnt sich, falls der Banner wiederkommt:', 'Worth pulling if the banner comes back:'));
+      R.wish.slice(0, viele).forEach(w => L.push(`  • ${nm(w.id)}${w.sel ? t(' (jetzt im Auswahl-Banner)', ' (in the select banner now)') : ''}: ${[ccTxt(w), pkTxt(w)].filter(Boolean).join(' ') || t('Bringt deinen Teams nichts.', 'It does not help your teams.')}`));
     }
     if (R.cover && knapp < 4) {
       L.push('');
@@ -548,7 +603,7 @@
     return L.join('\n');
   }
 
-  const api = { plan, overview, text, dist, chance, fromAccount, rosterSk, peakUse, upcoming, PULL, CAP, MIN_GAIN, MIN_PEAK };
+  const api = { plan, overview, text, dist, chance, draw, most, purse, day: (s, reg) => gameDay(ms(s), reg || 'gl'), simulate, strongest, fromAccount, rosterSk, peakUse, upcoming, PULL, CAP, MIN_GAIN, MIN_PEAK };
   if (typeof module === 'object' && module.exports) module.exports = api;
   else root.HFHSave = api;
 })(typeof self !== 'undefined' ? self : this);

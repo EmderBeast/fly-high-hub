@@ -101,8 +101,8 @@
 
   // ---------------------------------------------------------------- Gespeicherter Stand
   // Gespeichert wird nur, was jemand hier ändert, und zwei Fenster überschreiben sich nicht (lib/stand.js)
-  const store = window.HFHStand(KEY, [["kontoT", "pity", "pityU", "pityM", "vc", "vb"]]), P = store.open({ v: 2 });
-  const heal = () => store.auto(P, () => { for (const k of ["want", "sel"]) if (!P[k] || typeof P[k] !== "object") P[k] = {}; migrate(); login(); });
+  const Q = window.HFHDiaState, store = window.HFHStand(KEY, Q.PSETS), P = store.open({ v: 2 });
+  const heal = () => store.auto(P, () => { for (const k of ["want", "sel"]) if (!P[k] || typeof P[k] !== "object") P[k] = {}; migrate(); Q.pity(P); });
   const save = () => { if (store.save(P)) { heal(); later(0); } };
   // Alte Fassung (bis 23.12.2026): want {"<Banner-ID>-<Karte>": "1".."5" Kopien | "200".."600" bis zu diesem Zug}. Jetzt zählt überall die Zahl der Züge:
   // Kopien werden zu den Zügen, mit denen es in 9 von 10 Fällen klappt. Der alte Plan bleibt in P.old liegen.
@@ -120,17 +120,9 @@
     }
     hits.sort((a, b) => a.e - b.e).forEach((h) => { const n = h.w >= 10 ? h.w : C.need(h.ty, dist[h.ty], Math.min(5, h.w)).p90; if (!(neu[h.key] > 0)) neu[h.key] = n; dist[h.ty] = C.odds(h.ty, dist[h.ty], n).dist; });
     if (Object.keys(old).length) P.old = Object.assign({}, P.old, old);
-    // Bis zu welchem Login die alte Fassung die Tickets kannte, braucht lib/rechner.js auch noch, wenn hier schon neu gespeichert ist
-    if (P.v !== 2) P.tixT = +P.kontoT || 0;
+    // Bis zu welchem Login die alte Fassung die Tickets kannte, braucht lib/diastate.js auch noch, wenn hier schon neu gespeichert ist
+    if (P.v !== 2 && P.tixT === undefined) P.tixT = +P.kontoT || 0;
     P.want = neu; P.v = 2;
-  }
-  // Pity und Gutscheine aus dem Spiel (App "Fly High Hub" / PC-Mitschnitt, cc/kontotake.js -> "hfh:konto:res"). Diamanten und Tickets nimmt lib/rechner.js
-  function login() {
-    let k = null; try { k = JSON.parse(localStorage.getItem("hfh:konto:res")); } catch (e) {}
-    if (!k || !k.res || !(+k.t > (+P.kontoT || 0))) return; const r = k.res, N = (x) => typeof x === "number";
-    if (N(r.pity)) P.pity = Math.min(r.pity, 139); if (N(r.ultraPity)) P.pityU = Math.min(r.ultraPity, 139); if (N(r.memoryPity)) P.pityM = Math.min(r.memoryPity, 99);
-    if (N(r.coffeeVouchers)) P.vc = r.coffeeVouchers; if (N(r.bananaVouchers)) P.vb = r.bananaVouchers;
-    P.kontoT = +k.t;
   }
   heal();
   // Ein Feld, in dem gerade jemand schreibt, zeigt Neues von woanders erst, wenn er es verlässt. Im anderen Fenster zählt es nicht mehr als belegt

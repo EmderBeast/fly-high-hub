@@ -31,7 +31,7 @@ function planner(lang) {
   const w = { Date: D, Intl, console, Math, JSON, setTimeout, clearTimeout, addEventListener() {}, HFHDia: { balanceOn: () => 90000 },
     localStorage: { getItem: k => (k in mem ? mem[k] : null), setItem: (k, v) => { mem[k] = String(v); } },
     document: { documentElement: { lang }, activeElement: null, head: { appendChild() {} }, addEventListener() {}, querySelector: () => null, getElementById: id => (id === 'ppPanel' ? box : null), createElement: () => ({}) } };
-  w.window = w; vm.createContext(w); vm.runInContext(rd('wiki/lib/release.js'), w); vm.runInContext(rd('wiki/lib/diacore.js'), w); vm.runInContext(rd('wiki/lib/stand.js'), w); // der Planer rechnet mit dem gemeinsamen Kern
+  w.window = w; vm.createContext(w); vm.runInContext(rd('wiki/lib/release.js'), w); vm.runInContext(rd('wiki/lib/diacore.js'), w); vm.runInContext(rd('wiki/lib/stand.js'), w); vm.runInContext(rd('wiki/lib/diastate.js'), w); // der Planer rechnet mit dem gemeinsamen Kern
   // ein laufendes SP-Banner und (als Muster) ein UR-Banner, je bis zur letzten Belohnung gewünscht
   const sp = w.HFH_REL.gl.filter(b => b.kind === 'SP' && Date.parse(b.e + 'Z') > NOW)[0];
   w.HFH_REL.gl.push({ id: 'test-ur', t: 9, kind: 'UR', s: '2026-12-30T06:00', e: '2027-01-13T05:59', name: { de: 'Test', en: 'Test' }, c: [1601] });

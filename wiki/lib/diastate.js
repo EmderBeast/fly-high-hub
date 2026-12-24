@@ -5,6 +5,7 @@
      S.tix {sp, ur, mem}              je [Zahl, Tag], Tag = der erste, dessen Einnahmen noch dazukommen. Er kann je Art ein anderer sein, weil nicht jeder
                                       Login alle Zahlen hat
      S.sources                        die Zeilen der Einnahmen, S.ev = Events und Prognosen (lib/diaev.js), S.kontoT = der letzte übernommene Login
+   Die Pity gehört dem Pull-Planer (PKEY, lib/pullplan.js); pity nimmt sie aus dem neuesten Login.
    heal bringt jeden alten oder kaputten Stand in diese Form, input macht daraus die Eingaben für den Kern (lib/diacore.js), heute rechnet ihn bis
    heute hoch. Prüfung: tools/dia/seite-test.cjs und tools/dia/gleich-test.cjs */
 (function (root) {
@@ -74,7 +75,7 @@
     if (neu) {
       // alt = der Login, den die alte Fassung zuletzt übernommen hat (tixT: Der neue Pull-Planer hat schon gespeichert, kontoT gehört dann ihm).
       // Ihre Tickets können seitdem von Hand geändert sein und gelten weiter, bis ein neuerer Login kommt.
-      const p = read("hfh-pullplan-v1") || {}, k = read("hfh:konto:res") || {}, r = k.res || {}, t = +k.t || 0, alt = +(p.v === 2 ? p.tixT : p.kontoT) || 0, old = { sp: p.tix, ur: p.tixU };
+      const p = read(PKEY) || {}, k = read("hfh:konto:res") || {}, r = k.res || {}, t = +k.t || 0, alt = +(p.v === 2 || p.tixT !== undefined ? p.tixT : p.kontoT) || 0, old = { sp: p.tix, ur: p.tixU };
       S.tix = {};
       KINDS.forEach((n) => {
         const g = t && typeof r[KRES[n]] === "number" ? cnt(r[KRES[n]]) : null, c = g !== null && (t > alt || old[n] === undefined) ? g : cnt(old[n] || (g === null && n === "sp" ? S.cp.tix : 0));
@@ -91,6 +92,16 @@
     const d = iso(new Date(t)); S.kontoT = t;
     if (typeof r.diamonds === "number") { S.cur = num(r.diamonds); S.startDate = d; S.todayDone = false; delete S.rolled; }
     if (!had) KINDS.forEach((n) => { if (typeof r[KRES[n]] === "number") S.tix[n] = [cnt(r[KRES[n]]), d]; });
+  }
+  // Pull-Planer: Pity und Gutscheine aus dem neuesten Login. Tickets und Diamanten stehen oben. Bis zu welchem Login ein alter Plan (vor dem 23.12.2026) die
+  // Tickets kannte, braucht tickets() auch danach noch, darum bleibt dieser Tag in tixT stehen
+  const PKEY = "hfh-pullplan-v1", PSETS = [["kontoT", "pity", "pityU", "pityM", "vc", "vb"]];
+  function pity(P) {
+    if (P.v !== 2 && P.tixT === undefined) P.tixT = +P.kontoT || 0;
+    const k = read("hfh:konto:res"), r = k && k.res; if (!r || !(+k.t > (+P.kontoT || 0))) return;
+    const take = (von, nach, max) => { if (typeof r[von] === "number") P[nach] = Math.min(r[von], max); };
+    take("pity", "pity", 139); take("ultraPity", "pityU", 139); take("memoryPity", "pityM", 99); take("coffeeVouchers", "vc", Infinity); take("bananaVouchers", "vb", Infinity);
+    P.kontoT = +k.t;
   }
 
   // ---------------------------------------------------------------- Rechnen
@@ -121,7 +132,7 @@
     if (JSON.stringify(now()) !== base) try { root.localStorage.setItem(ROLL, JSON.stringify({ base, now: now() })); } catch (e) { /* voll oder gesperrt */ }
   }
 
-  const api = { KEY, SETS, KINDS, ROW, mkRow, preset, defaults, copy, read, num, cnt, sources, heal, firstDay, tixAt, tixFrom, input, heute };
+  const api = { KEY, SETS, PKEY, PSETS, KINDS, ROW, mkRow, preset, defaults, copy, read, num, cnt, sources, heal, pity, firstDay, tixAt, tixFrom, input, heute };
   if (typeof module !== "undefined" && module.exports) module.exports = api;
   root.HFHDiaState = api;
 })(typeof window !== "undefined" ? window : globalThis);
