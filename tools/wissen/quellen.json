@@ -17,7 +17,7 @@
     "wiki/lib/tr-game.js": "Übersetzung der Spieltexte, das Wissen ist englisch",
     "wiki/lib/tr-kern-*.js": "Auszug aus tr-game.js für die Startseite",
     "wiki/lib/hfh-kern.js": "Auszug aus hfh-data.js und events.js für die Startseite, gebaut von tools/wiki/leicht.cjs",
-    "wiki/lib/banner.js": "alte Bannerliste des Gacha-Rechners bis 11.11.2026; das Wissen nimmt die Banner aus lib/release.js",
+    "wiki/lib/banner.js": "alte Bannerliste bis 11.11.2026, seit 24.12.2026 liest sie keine Seite mehr; Banner stehen in lib/release.js",
     "wiki/lib/formel.js": "Texte der Seite Formel; die Formel selbst steht in tools/wissen/cc.cjs und 17-formel.md",
     "wiki/lib/herkunft-texte.js": "Beschriftung der Seite Herkunft; die Hinweise selbst kommen aus herkunft.js",
     "peak/peak-inv-i18n.js": "Übersetzung der Seite",

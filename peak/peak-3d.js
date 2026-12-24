@@ -14,7 +14,7 @@ HFH.M3D_DATA = {"1101":{"p":["2d271c","f5c99b","24253b","393a53","ea904e",0.25],
  * Make-It-Animatable and tools/rig/heat_rig.py, packed by tools/models3d/glb_pack.py into models/mNN.json next to the page:
  * the character versions that have one (at: the file of each). fit: share of a standing height (none since the rigs). */
 (function (root) { 'use strict'; const HFH = root.HFH = root.HFH || {};
-HFH.M3D_GLB = {base: 'models/', rev: {'m12.json': 4}, files: ["m00.json", "m01.json", "m02.json", "m03.json", "m04.json", "m05.json", "m06.json", "m07.json", "m08.json", "m09.json", "m10.json", "m11.json", "m12.json", "m13.json", "m14.json", "m15.json", "m16.json", "m17.json", "m18.json", "m19.json", "m20.json", "m21.json", "m22.json", "m23.json", "m24.json"],
+HFH.M3D_GLB = {base: '/3d/models/', rev: {'m12.json': 4}, files: ["m00.json", "m01.json", "m02.json", "m03.json", "m04.json", "m05.json", "m06.json", "m07.json", "m08.json", "m09.json", "m10.json", "m11.json", "m12.json", "m13.json", "m14.json", "m15.json", "m16.json", "m17.json", "m18.json", "m19.json", "m20.json", "m21.json", "m22.json", "m23.json", "m24.json"],
   ids: [1101, 1102, 1103, 1104, 1105, 1106, 1107, 1108, 1109, 1110, 1111, 1112, 1131, 1133, 1134, 1135, 1136, 1139, 1140, 1141, 1142, 1201, 1202, 1203, 1204, 1206, 1207, 1212, 1213, 1216, 1231, 1234, 1246, 1301, 1302, 1303, 1304, 1305, 1306, 1307, 1309, 1311, 1312, 1331, 1333, 1335, 1341, 1401, 1403, 1404, 1405, 1409, 1410, 1412, 1501, 1502, 1503, 1506, 1507, 1508, 1511, 1512, 1513, 1527, 1533, 1536, 1537, 1557, 1601, 1603, 1604, 1605, 1608, 1610, 1612, 1614, 1702, 1703, 1704, 1705, 1707, 1711, 1712, 2001, 2021, 2201, 2202, 2203, 2204, 2205, 2207, 2211, 2301, 2510, 2513, 2605, 2606, 2701, 2702, 2704, 2705, 2707, 2710, 2711, 2713, 2714, 2715, 3101, 3102, 3103, 3104, 3105, 3106, 3201, 3202, 3203, 3205, 3206, 3210, 3212, 5001, 5003, 5004, 5005, 5101, 5102, 5103, 5104, 5201, 5202, 5203, 5204, 5205, 5206, 5301, 5302, 5303, 5304, 5305, 5306, 5401, 5402, 5501, 5502, 5503, 5504, 5505, 5506, 5507, 5601, 5602, 5603, 5701, 5702, 5801, 5802, 5901, 5902, 5903, 6001, 6002, 6101, 6102, 9000],
   at: [0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 1, 1, 1, 1, 1, 2, 2, 2, 2, 2, 2, 2, 2, 3, 3, 3, 3, 3, 3, 3, 3, 4, 4, 4, 4, 4, 4, 4, 4, 5, 5, 5, 5, 5, 5, 5, 5, 6, 6, 6, 6, 6, 6, 6, 7, 7, 7, 7, 7, 7, 7, 7, 8, 8, 8, 8, 8, 8, 8, 9, 9, 9, 9, 9, 9, 10, 10, 10, 10, 10, 10, 11, 11, 11, 11, 11, 11, 11, 12, 12, 12, 12, 12, 12, 12, 13, 13, 13, 13, 13, 13, 13, 14, 14, 14, 14, 14, 14, 14, 15, 15, 15, 15, 15, 15, 15, 15, 16, 16, 16, 16, 16, 16, 17, 17, 17, 17, 17, 17, 17, 18, 18, 18, 18, 18, 19, 19, 19, 19, 19, 20, 20, 20, 20, 20, 21, 21, 21, 21, 21, 21, 22, 22, 22, 22, 22, 22, 22, 23, 23, 23, 23, 24],
   fit: {}};
@@ -596,7 +596,7 @@ const ANIM = {};
 let AX = null, axTry = false;
 function loadAX() {
   if (axTry || typeof fetch !== 'function') return; axTry = true;
-  try { fetch('anim/clips.json').then(r => r.ok ? r.json() : null).then(j => { if (j) { AX = j; for (const k of Object.keys(ANIM)) delete ANIM[k]; } }).catch(() => {}); } catch (e) { /* no file */ }
+  try { fetch('/3d/anim/clips.json').then(r => r.ok ? r.json() : null).then(j => { if (j) { AX = j; for (const k of Object.keys(ANIM)) delete ANIM[k]; } }).catch(() => {}); } catch (e) { /* no file */ }
 }
 function animClips(kind) {
   const A = HFH.M3D_ANIM; loadAX();
@@ -781,7 +781,7 @@ function loadGLB(id) {
 // per group [material, lightmap 0/1, points, indices]; in z (deflated) the UVs (float), normals (8 bit), points (16 bit in the box b),
 // lightmap UVs (16 bit) of all points, then the 16-bit triangles per group; the textures JPEG/PNG in tex, the lightmap one of them.
 // The game's file stays out of the repo, like the models (GAME_ASSETS.md). Loaded once per page; without it the built gym stays.
-const HALL = {base: 'hall/', id: 1001, gallery: [-6.57, 4.0], refZ: 1.07, xm: 4.5}; // xm: the court's long middle line (the mirror for the near half) // gallery of the far side: its back x and floor height; refZ: top of the stand
+const HALL = {base: '/3d/hall/', id: 1001, gallery: [-6.57, 4.0], refZ: 1.07, xm: 4.5}; // xm: the court's long middle line (the mirror for the near half) // gallery of the far side: its back x and floor height; refZ: top of the stand
 let hallJob = null;
 function loadHall() {
   if (hallJob) return hallJob;

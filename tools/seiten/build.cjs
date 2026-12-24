@@ -66,8 +66,15 @@ function bau() {
   const gone = Object.entries(slugs).flatMap(([k, m]) => { const now = new Set(ITEMS[k].map(schluessel)); return Object.entries(m).filter(([key]) => !now.has(key)).flatMap(([key, s]) => beide(`${DIR[k]}/${s}`, statt(k, key), 302)); });
   const alias = [["tierlist", "tier-list/"], ["tier", "tier-list/"], ["tiers", "tier-list/"], ["tier-list/cc", "tier-list/club-contest/"], ["tierlist/cc", "tier-list/club-contest/"], ["tierlist/peak", "tier-list/peak/"], ["characters", "players/"], ["character", "players/"], ["player", "players/"], ["memory", "memories/"], ["bond", "bonds/"], ["school", "schools/"], ["banner", "banners/"], ["code", "codes/"], ["gift-codes", "codes/"], ["release", "release-plan/"], ["releases", "release-plan/"], ["best-team", "best-teams/"], ["exercise", "exercising/"], ["clubcontest", "club-contest/"], ["coach", "coaches/"], ["collection", "collections/"]];
   const spots = [["characters", "players"], ["character", "players"], ["player", "players"], ["memory", "memories"], ["bond", "bonds"], ["school", "schools"], ["banner", "banners"]];
-  // Reihenfolge zählt: Cloudflare rechnet alles nach der ersten Regel mit * oder :name zu den 100 beweglichen und lässt den Rest weg
-  put("_redirects", `# Weiterleitungen von Cloudflare Pages. Erzeugt von tools/seiten/build.cjs, nicht von Hand ändern\n# Adressen, die man rät oder abkürzt\n${alias.flatMap(([a, b]) => beide(a, `/${b}`)).join("\n")}\n# Nummer aus dem Spiel → Seite (so können Bot, Client und App ohne Namensliste verlinken)\n${nums.join("\n")}\n${gone.length ? `# Seiten, die es nicht mehr gibt\n${gone.join("\n")}\n` : ""}# Mit *, immer zuletzt: davor stehen die festen, sonst zählen sie zu den höchstens 100 beweglichen\n${spots.map(([a, b]) => `/${a}/* /${b}/:splat 301`).join("\n")}\n`);
+  // Die Datei gehört mehreren Werkzeugen: hier entstehen nur die zwei eigenen Abschnitte. Reihenfolge und Grenzen stehen im Kopf von _redirects
+  const abschnitt = (s, name, zeilen) => {
+    const a = s.indexOf(`# --- ${name} (`), b = s.indexOf("\n", a) + 1, z = s.indexOf(`# --- Ende ${name} ---`, b);
+    if (a < 0 || z < 0) throw new Error(`_redirects: Abschnitt „${name}“ fehlt`);
+    return s.slice(0, b) + zeilen.map((x) => x + "\n").join("") + s.slice(z);
+  };
+  put("_redirects", abschnitt(abschnitt(rd("_redirects"), "Feste Seiten", ["# Adressen, die man rät oder abkürzt", ...alias.flatMap(([a, b]) => beide(a, `/${b}`)),
+    "# Nummer aus dem Spiel → Seite (so können Bot, Client und App ohne Namensliste verlinken)", ...nums, ...(gone.length ? ["# Seiten, die es nicht mehr gibt", ...gone] : [])]),
+  "Feste Seiten mit Platzhalter", spots.map(([a, b]) => `/${a}/* /${b}/:splat 301`)));
 
   // ---------- Sitemap: das Datum ändert sich nur, wenn sich der Inhalt einer Seite ändert (stand.json) ----------
   const STAND = JSON.parse(rd("tools/seiten/stand.json")), stand = {};
