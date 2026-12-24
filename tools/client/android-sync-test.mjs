@@ -248,6 +248,10 @@ assert.equal(accounts.list.length,3,"no duplicate profile after login");
   const saver = "hfh:acct:android:on";
   user = {id:"d"}; local.removeItem(saver); hub = await page(); count();
   assert.equal(local.getItem(saver), "d");
+  // another Hub account that never turned it on: nothing has stopped when its session runs out
+  user = {id:"h"}; hub = await page(); count();
+  user = null; hub = await page(); await login(hub); count();
+  assert.match(hub.html(), /no login needed/);
 
   // the Hub account is deleted: nothing of it stays on the device, and the same Discord account is asked again
   const kept = u => local.keys().filter(k => k.startsWith("hfh:acct:android:" + u) || k.startsWith("hfh:acct:android:on"));
@@ -278,8 +282,16 @@ assert.equal(accounts.list.length,3,"no duplicate profile after login");
   assert.doesNotThrow(() => later());
 
   // a browser that blocks the storage: the account window asks for html() before it opens
-  local.getItem = () => { throw new Error("blocked"); };
+  local.getItem = local.setItem = local.removeItem = () => { throw new Error("blocked"); };
   user = null; session.removeItem("hfh:acct:android:pending"); hub = await page();
   assert.equal(hub.html(), "");
+  // ... and logging out or deleting the account goes on after reset(), the account is gone from the page
+  for (const removed of [false, true]) {
+    user = {id:"g"}; hub = await page(); await login(hub);
+    assert.ok(session.getItem("hfh:acct:android:pending"));
+    assert.doesNotThrow(() => hub.reset(removed));
+    assert.equal(session.getItem("hfh:acct:android:pending"), null);
+  }
+  for (const a of ["on", "off"]) assert.doesNotThrow(() => hub.action("android-" + a));
 }
 console.log("Android sync OK: opt-in, inventory filter, retry, opt-out, guest login, account changes, one question a month");

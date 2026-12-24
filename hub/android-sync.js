@@ -18,7 +18,9 @@
     const tr = (a,b) => de() ? a : b;
     const id = () => user()?.id || "";
     const key = () => prefix + id();
-    const read = k => { try { return localStorage.getItem(k); } catch { return null; } };   // a browser can block the storage
+    // a browser can block the storage: nothing here may stop the account window or the logout
+    const read = k => { try { return localStorage.getItem(k); } catch { return null; } };
+    const write = (k, v) => { try { if (v == null) localStorage.removeItem(k); else localStorage.setItem(k, v); } catch {} };
     const setting = () => id() && read(key());
     const enabled = () => setting() === "on";
     let item = null, sending = false, error = "";
@@ -32,10 +34,10 @@
     }
     function slot() {
       const k = key() + ":slot";
-      let s = localStorage.getItem(k);
+      let s = read(k);
       if (!s) {
         s = "android-" + Array.from(crypto.getRandomValues(new Uint8Array(6)), x => x.toString(16).padStart(2,"0")).join("");
-        localStorage.setItem(k, s);
+        write(k, s);
       }
       return s;
     }
@@ -68,10 +70,8 @@
     const saver = prefix + "on", paused = () => !id() && read(saver) || "";
     function noted() {
       if (!id()) return;
-      try {
-        localStorage.removeItem(saver + ":asked");
-        if (enabled()) localStorage.setItem(saver, id()); else localStorage.removeItem(saver);
-      } catch {}
+      write(saver + ":asked");
+      write(saver, enabled() ? id() : null);
     }
     // The app hands an account over after every login in the game. The window comes by itself at most once in 30 days per Hub
     // account (or guest), once a week when saving has stopped; in between the line only stands in the account window. It counts
@@ -90,7 +90,7 @@
         if (!item || id() !== who) return;   // answered, or the Hub account is gone
         left = document.visibilityState === "hidden" ? 3 : left - 1;
         if (left) return setTimeout(seen, 1000);
-        try { localStorage.setItem(k, String(Date.now())); } catch {}
+        write(k, String(Date.now()));
         if (id() && !item.owner) remember({...item, asked:id()});
       };
       setTimeout(seen, 1000);
@@ -109,16 +109,16 @@
     function reset() { remember(null); error = ""; }
     // logged out on purpose, or (removeDevice) the Hub account was deleted
     function leave(removeDevice = false) {
-      if (removeDevice && id()) for (const k of ["", ":slot", ":asked"]) localStorage.removeItem(key() + k);
-      for (const k of ["", ":asked"]) localStorage.removeItem(saver + k);
+      if (removeDevice && id()) for (const k of ["", ":slot", ":asked"]) write(key() + k);
+      for (const k of ["", ":asked"]) write(saver + k);
       reset();
     }
     function action(a) {
       if (a === "android-off") {
-        if (id()) localStorage.setItem(key(), "off");
+        if (id()) write(key(), "off");
         noted(); reset(); render();
       } else if (a === "android-on" && id() && (!item?.owner || item.owner === id())) {
-        localStorage.setItem(key(), "on");
+        write(key(), "on");
         noted();
         if (item) { remember({...item, owner:id()}); send(); }
         render();
