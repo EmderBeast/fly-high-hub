@@ -529,6 +529,18 @@ const SZENEN = {
     { const W = await welt(), B = buch(), pc = await W.geraet("PC", { taub: true }), h = await W.geraet("Handy"); await W.warte(5 * S); await auf.cc(pc.tab, B, 0); await W.warte(4 * S); let n = 0; for (let i = 0; i < 12; i++) { await auf.tbNeu(pc.tab, B); await W.warte(2 * S); if (!fehlt(W, B).length) n++; }
       ok(n > 5, `der Browser meldet dem Fenster daneben nichts, und man baut ein Team nach dem anderen: Sie kommen trotzdem laufend ins Konto (${n} von 12-mal war nach zwei Sekunden alles da)`); await auf.cc(h.tab, B, 1); await ausklingen(W); gut(W, B, "und am Ende steht überall alles"); }
   },
+  "Zwei Fenster auf einem ausgelasteten Computer": async () => {
+    // Die Fenster hören voneinander erst nach Sekunden. Fehlt beim anderen etwas, hat er es gelöscht oder nur noch nicht gekannt. Das steht dabei (WAY in hub/login.js)
+    const zwei = async traege => { const W = await welt(), B = buch(), pc = await W.geraet("PC", { prozesse: true, traege }), t1 = pc.tab; await W.warte(5 * S); const t2 = await pc.auf(); await W.warte(5 * S); return { W, B, t1, t2 }; };
+    const rest = (W, B) => kurz(fehlt(W, B)) + (zurück(W, B).length ? " wieder da:" + kurz(zurück(W, B)) : "") + kurz(ungleich(W));
+    { const rot = []; for (const traege of [0, 8, 60, 400]) for (const prozesse of [false, true]) { const W = await welt(), B = buch(), pc = await W.geraet("PC", { prozesse, traege }), t1 = pc.tab; await W.warte(5 * S); await auf.tbNeu(t1, B); const m = await auf.tbNeu(t1, B); await W.warte(300); await t1.weg(); const t2 = await pc.auf(); await W.warte(30);
+        const i = t2.app("wiki").app[TB].list.findIndex(t => t.slots[1]?.id === m); if (i >= 0) await auf.tbWeg(t2, B, i); await W.warte(30); await auf.tbNeu(t2, B); await t2.weg(); await t1.da(); await W.warte(30); await auf.tbNeu(t1, B); await W.warte(MIN); await ausklingen(W); if (i < 0 || rest(W, B)) rot.push(traege + " ms" + (prozesse ? " eigene Prozesse" : "") + (i < 0 ? " · die Szene passt nicht mehr" : "") + rest(W, B)); }
+      ok(!rot.length, "hier eben angelegt, im neuen Fenster gleich gelöscht, dann hier weitergebaut: Das Gelöschte bleibt weg" + kurz(rot)); }
+    { const rot = []; for (const p of [50, 500, 1200, 2500]) { const { W, B, t1, t2 } = await zwei(1500); await auf.tbNeu(t1, B); await auf.tbNeu(t2, B); await W.warte(p); await auf.tbNeu(t1, B); await W.warte(20); await auf.tbNeu(t2, B); await W.warte(p); await auf.tbNeu(t1, B); await W.warte(MIN); await ausklingen(W); if (rest(W, B)) rot.push(p + " ms" + rest(W, B)); }
+      ok(!rot.length, "beide speichern zugleich, dann eins noch einmal, bevor das andere etwas davon hört" + kurz(rot)); }
+    { const rot = []; for (const n of [3, 8, 25]) for (const um of [false, true]) { const { W, B, t1, t2 } = await zwei(400); for (let r = 0; r < 2; r++) { const los = [() => auf.tbNeu(t1, B), () => auf.tbNeu(t2, B)]; if (um) los.reverse(); for (const f of los) await f(); for (let i = 0; i < n; i++) { await W.warte(40); await auf.tbNeu(t2, B); } } await W.warte(MIN); await ausklingen(W); if (rest(W, B)) rot.push(n + (um ? " umgekehrt" : "") + rest(W, B)); }
+      ok(!rot.length, "eins speichert ohne Pause, das andere zweimal dazwischen" + kurz(rot)); }
+  },
   "Zwei Tabs, ein weggelegtes Gerät": async () => {
     // Die Seite lädt eine App neu oder der Browser hält sie an, während noch Meldungen unterwegs sind
     const gut = (W, B, t) => ok(!fehlt(W, B).length && !verirrt(W, B).length && !ungleich(W).length && !W.auto().length, t + kurz(fehlt(W, B)) + kurz(verirrt(W, B)) + kurz(ungleich(W)));

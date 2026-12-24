@@ -80,10 +80,11 @@
   };
   // Fehlt beim anderen Tab etwas von hier, hat er es gelöscht oder nur noch nicht gekannt. Darum steht unter WAY zu jedem Stand, woraus er entstanden ist:
   // [[Prüfsumme, Prüfsummen davor …], …], die letzten 60 aus allen Tabs. way(o) = o und alles, woraus es entstanden ist
-  const WAY = "hfh:acct:way", from = new Map(), link = (c, p) => from.set(c, [...new Set((from.get(c) || []).concat(p))].slice(-8));
+  const WAY = "hfh:acct:way", from = new Map(), traced = o => from.has(sum(o));
+  const link = (c, p) => { from.set(c, [...new Set((from.get(c) || []).concat(p))].slice(-8)); if (from.size > 999) from.delete(from.keys().next().value); };
   const learnt = t => { try { for (const [c, ...p] of JSON.parse(t || "[]")) link(c, p); } catch (e) {} };
   function trace(o, before) {
-    const c = sum(o), p = before.map(sum).filter(x => x !== c); if (!p.length) return; learnt(get(WAY)); link(c, p); if (from.size > 999) from.delete(from.keys().next().value);
+    const c = sum(o), p = before.map(sum).filter(x => x !== c); if (!p.length) return; learnt(get(WAY)); link(c, p);
     set(WAY, JSON.stringify([...from].slice(-60).map(([c, p]) => [c].concat(p))));
   }
   const way = o => { learnt(get(WAY)); const all = new Set([sum(o)]); for (const c of all) for (const p of from.get(c) || []) all.add(p); return all; };
@@ -92,7 +93,8 @@
   // Der Browser meldet aber jedes Schreiben der Reihe nach, mit dem, was dort vorher wirklich stand. L = was er noch nicht gemeldet hat, knew = unser Stand
   // davor, own = danach, theirs = was ohne uns dort stünde. Haben wir etwas überschrieben, das wir nicht kannten (put), kommt es nach lost. raw: knew und own
   // standen so im Speicher. half: Eine App hat geschrieben, als vom anderen Tab erst einer der beiden Einträge da war. Dann gilt, was sie kennt.
-  // past: unsere Stände vor own, der jüngste zuerst. seen: was wir seitdem vom anderen gehört haben. latest: was dieser Tab zuletzt geschrieben hat
+  // past: unsere Stände vor own, der jüngste zuerst. latest: was dieser Tab zuletzt geschrieben hat. seen: was wir seitdem vom anderen gehört haben, ohne das,
+  // woraus ein späterer Stand von ihm entstanden ist (nur bei einzelnen Einträgen)
   const past = {}, latest = {};
   let first = 0, hears = false; const deaf = () => !hears && first && Date.now() - first > 3000;   // deaf: Dieser Browser meldet nichts. Dann wartet auch niemand darauf
   // Vor jedem Schreiben. Der neue Stand entsteht aus dem, was dasteht (eine App: aus was, das sie kennt), und aus more. → zurücknehmen, falls es nicht ging
@@ -107,7 +109,7 @@
   }
   function hear(e) {
     hears = true; if (e.key === WAY) return learnt(e.newValue); const z = e.key && sent[keysOf(e.key)[0]], own = x => x[0] === e.key && x[1] === e.newValue; if (!z) return;
-    const one = z.keys.length < 2, theirs = v => { z.theirs[e.key] = v; if (one) z.seen.push({ [e.key]: v }); };
+    const one = z.keys.length < 2, theirs = v => { const o = { [e.key]: v }, w = way(o); z.theirs[e.key] = v; if (one && traced(o)) z.seen = z.seen.filter(x => !w.has(sum(x))).concat(o); };
     let i = z.L.findIndex(x => own(x) && x[2] === e.oldValue); if (i < 0) i = z.L.findIndex(own);   // hin und zurück gewechselt steht derselbe Text zweimal da
     if (i < 0) { theirs(e.newValue); z.late = one; return; }   // das war ein anderer
     if (e.oldValue !== z.L[i][2]) { theirs(e.oldValue); z.put = Object.assign({}, z.theirs); }
@@ -118,9 +120,8 @@
     // late: Firefox nennt nicht, was wirklich dort stand. Steht am Ende unseres da, ist weg, was wir seit unserem letzten Schreiben vom anderen gehört haben
     const own = half ? shows(half, z.half0) : z.own, now = view(keys), put = z.put || (half || z.late && keys.every(k => now[k] === own[k])) && z.theirs, other = put && keys.some(k => now[k] !== own[k] && now[k] !== put[k]);
     if (other && keys.length > 1 && !whole() && more) return void setTimeout(() => clash(z, more - 1), 100);
-    // Bei einzelnen Einträgen weiß es way genau: Es fehlt alles vom anderen, woraus der jetzige Stand und Späteres vom anderen nicht entstanden ist
-    delete sent[keys[0]]; const known = o => from.has(sum(o)), within = (o, x) => way(x).has(sum(o)), S = z.seen.filter(known), L = S.filter((o, i) => !within(o, now) && !S.slice(i + 1).some(x => within(o, x)));
-    if (!L.length && put && !(keys.length < 2 && known(put))) L.push(put); if (Date.now() - z.t > 60000 && other) return;
+    delete sent[keys[0]]; if (other && Date.now() - z.t > 60000) return;
+    const w = way(now), L = z.seen.filter(o => !w.has(sum(o))); if (!L.length && put && !(keys.length < 2 && traced(put))) L.push(put);   // bei einzelnen Einträgen weiß way genau, was fehlt
     for (const put of L) lost.push({ keys, me: half || apps.cc, raw: !half, knew: half ? z.half0 : z.knew, past: z.past, own, put, log: z.log }); if (L.length && self.mend) self.mend();
   }
   // Ist zu diesem Eintrag (ohne Angabe: zu irgendeinem) noch etwas offen? sure: Nur, wenn schon feststeht, dass etwas fehlt
