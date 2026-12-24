@@ -13,8 +13,8 @@
 
   // Woran man denselben Ausfall wiedererkennt: Teil und Beginn. Ist die Datenbank weg, ist der Beginn unbekannt, dann zählt die Art.
   const sig = hit => hit.map(p => p.id + ":" + (p.since || p.code)).join(" ");
-  // Weggeklickt bleibt weg, bis etwas Neues dazukommt. Ohne bekannten Beginn nur sechs Stunden: der nächste Ausfall sähe sonst genauso aus
-  const shut = key => { const [was, at] = (ls("status:shut") || "").split("|"), old = was.split(" "); return key.split(" ").every(k => old.includes(k)) && (!/^gone$|:[a-z]/.test(key) || Date.now() - at < SHUT); };
+  // Weggeklickt bleibt weg, bis sich etwas ändert. Ohne bekannten Beginn nur sechs Stunden: der nächste Ausfall sähe sonst genauso aus
+  const shut = key => { const [was, at] = (ls("status:shut") || "").split("|"); return was === key && (!/^gone$|:[a-z]/.test(key) || Date.now() - at < SHUT); };
   function show(kind, text, key) {
     if (shut(key)) return hide();
     if (!box) {
@@ -33,6 +33,10 @@
   }
   function hide() { if (box) { box.hidden = true; box.style.display = "none"; } }
 
+  // Was nur Emder sieht, nennt der Dienst nur beim Namen, wenn er weiß, dass Emder fragt. Sonst (abgemeldet, oder die Datenbank hakt gerade) sagt own
+  // in derselben Reihenfolge, ob dort etwas fehlt. Beides hat hier dieselbe Kennung, sonst käme ein weggeklickter Hinweis wieder
+  const mine = j => (j.more ? j.parts.filter(p => j.more.names[p.id]) : j.own || []).map((p, i) => ({ id: "own_" + (i + 1), state: p.state, code: p.state, since: p.since, name: j.more ? j.more.names[p.id] : "etwas, das nur du siehst" }));
+
   async function check() {
     last = Date.now(); wait = EVERY; let j = null; const stop = new AbortController(), timer = setTimeout(() => stop.abort(), 15e3);   // nie länger warten als die Seite /status/
     try { const r = await fetch("/api/status", { credentials: "same-origin", signal: stop.signal }); j = await r.json(); if (!Array.isArray(j.parts)) j = null; } catch (e) { j = null; }
@@ -43,13 +47,9 @@
       return;
     }
     misses = 0;
-    const name = p => NAME[p.id] || j.more && j.more.names[p.id], down = j.parts.filter(p => p.state === "down" && name(p)), warn = j.parts.filter(p => p.state === "warn" && WARN[p.code] && name(p)), hit = down.length ? down : warn;
-    if (!hit.length) {
-      if (j.who !== "unknown") ls("status:shut", "");   // unknown: wer fragt, ließ sich nicht nachsehen. Dann fehlt in der Antwort, was nur Emder sieht, und ein Hinweis darauf bleibt
-      else if (box && box.dataset.key.split(" ").some(k => k !== "gone" && !j.parts.some(p => k.startsWith(p.id + ":")))) return;
-      return hide();
-    }
-    show(down.length ? "down" : "warn", (down.length ? "Ausfall: " : "Hinweis: ") + hit.map(name).join(", "), sig(hit));
+    const all = [...j.parts.filter(p => NAME[p.id]).map(p => ({ ...p, name: NAME[p.id] })), ...mine(j)], down = all.filter(p => p.state === "down"), warn = all.filter(p => p.state === "warn" && WARN[p.code]), hit = down.length ? down : warn;
+    if (!hit.length) { ls("status:shut", ""); return hide(); }
+    show(down.length ? "down" : "warn", (down.length ? "Ausfall: " : "Hinweis: ") + [...new Set(hit.map(p => p.name))].join(", "), sig(hit));
   }
   const due = () => { if (!document.hidden && Date.now() - last >= wait) check(); };
   setTimeout(() => { due(); setInterval(due, 15e3); addEventListener("visibilitychange", due); }, FIRST);

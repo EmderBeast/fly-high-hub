@@ -95,22 +95,22 @@ const T = {
   de: {
     name: 'Deutsch', title: 'Status', lead: 'Hier siehst du, was im Hub gerade läuft und was nicht.', lang: 'Sprache', wait: 'Wird geprüft …', again: 'Jetzt prüfen',
     all: 'Alles läuft', hint: ['Alles läuft, mit einem Hinweis', 'Alles läuft, mit {n} Hinweisen'], known: 'Soweit bekannt, läuft alles',
-    out: ['{x} antwortet gerade nicht', '{x} antworten gerade nicht', '{n} Teile antworten gerade nicht'], rest: 'Alles andere läuft.', open: 'Noch unklar: {x}.', mine: 'was nur du siehst',
+    out: ['{x} antwortet gerade nicht', '{x} antworten gerade nicht', '{n} Teile antworten gerade nicht'], rest: 'Alles andere läuft.', open: 'Noch unklar: {x}.',
     asof: 'Stand {t}. Die Seite prüft jede Minute von selbst.', stale: 'Letzter bekannter Stand: {t}.',
     gone: ['Der Status-Dienst antwortet nicht', 'Diese Seite ist da, aber der Dienst dahinter antwortet nicht. Meist gehen dann auch Anmelden, Speichern und die Community nicht. Wiki, CC und Peak laufen in deinem Browser weiter.'],
     off: ['Du bist offline', 'Dein Gerät hat gerade kein Internet. Sobald es wieder da ist, prüft die Seite von selbst.'],
     parts: 'Die Teile im Einzelnen', log: 'Letzte Ausfälle', nolog: 'Bisher kein Ausfall. Der Hub schreibt seit dem {d} mit.', nolog0: 'Bisher kein Ausfall.', badlog: 'Der Verlauf lässt sich gerade nicht laden.', going: 'seit {t}, dauert noch an',
     tell: 'Geht etwas nicht, das hier nicht steht? Schreib uns auf {x}.', checked: 'geprüft {t}', heard: 'letztes Zeichen {t}', since: 'seit {t}', now: 'gerade eben', least: 'mindestens {n}',
     st: { ok: 'Läuft', warn: 'Hinweis', down: 'Ausfall', unknown: 'Unklar' }, calm: 'Normal',
-    n: { hub: 'Hub-Seite', db: 'Datenbank', chat: 'Web-Chat', bot: 'Discord-Bot', sim: 'Simulator', err: 'Fehler der Dienste' },
-    the: { hub: 'die Hub-Seite', db: 'die Datenbank', chat: 'der Web-Chat', bot: 'der Discord-Bot' },
+    n: { hub: 'Hub-Seite', db: 'Datenbank', chat: 'Web-Chat', bot: 'Discord-Bot', sim: 'Simulator', err: 'Fehler der Dienste', own: 'Nur für dich' },
+    the: { hub: 'die Hub-Seite', db: 'die Datenbank', chat: 'der Web-Chat', bot: 'der Discord-Bot', own: 'etwas, das nur du siehst,' },
     x: {
       'hub/ok': 'Startseite, CC, Peak und Dienste antworten.', 'hub/page': 'Eine der Hauptseiten lädt gerade nicht.',
       'db/ok': 'Antwortet in {ms} ms und ist zu {pct} % voll.', 'db/ok0': 'Antwortet in {ms} ms.', 'db/full': 'Läuft, ist aber schon zu {pct} % voll.', 'db/slow': 'Antwortet langsam, erst nach {ms} ms.',
       'db/no_answer': 'Anmelden, Speichern und Community gehen gerade nicht. Wiki und Rechner schon.', 'db/readonly': 'Lesen geht, Speichern gerade nicht.',
       'chat/ok': 'Nimmt Fragen an.', 'chat/off': 'Ist zurzeit abgeschaltet.', 'chat/no_key': 'Kann gerade nicht antworten.', 'chat/db': 'Wartet auf die Datenbank.',
       'bot/ok': 'Ist verbunden.', 'bot/silent': 'Meldet sich gerade nicht. Antworten und Beiträge auf Discord können so lange ausfallen.', 'bot/none': 'Hat sich noch nicht gemeldet.',
-      'srv/ok': 'Nimmt Verbindungen an.', 'srv/closed': 'Nimmt gerade keine Verbindungen an.', 'srv/closed_old': 'Nahm zuletzt keine Verbindungen an. Neues erfährt der Hub erst, wenn sich der Discord-Bot meldet.', 'srv/no_bot': 'Unklar, solange sich der Discord-Bot nicht meldet.', 'srv/none': 'Noch keine Meldung.',
+      'srv/ok': 'Nimmt Verbindungen an.', 'srv/closed': 'Nimmt gerade keine Verbindungen an.', 'srv/closed_old': 'Nahm zuletzt keine Verbindungen an. Neues erfährt der Hub erst, wenn sich der Discord-Bot meldet.', 'srv/no_bot': 'Unklar, solange sich der Discord-Bot nicht meldet.', 'srv/none': 'Noch keine Meldung.', 'own/down': 'Melde dich an, dann steht hier, was es ist.',
       'sim/ok': 'Überall Version {v}.', 'sim/bot_soon': 'Version {v}. Der Discord-Bot bekommt sie noch.', 'sim/differs': 'Die neueste Version ist {v}. Anders: {x}.', 'sim/none': 'Die Version lässt sich gerade nicht lesen.', 'sim/old': 'Version {v}. Ob sie schon überall gleich ist, lässt sich gerade nicht prüfen.',
       'err/0': 'Keine in den letzten 24 Stunden.', 'err/1': 'Einer in den letzten 24 Stunden.', 'err/ok': '{n} in den letzten 24 Stunden.', 'err/many': '{n} in den letzten 24 Stunden. Das sind mehr als sonst.', no_db: 'Unklar, solange die Datenbank nicht antwortet.'
     }
@@ -118,22 +118,22 @@ const T = {
   en: {
     name: 'English', title: 'Status', lead: 'What is running in the Hub right now, and what is not.', lang: 'Language', wait: 'Checking …', again: 'Check now',
     all: 'Everything is running', hint: ['Everything is running, with one notice', 'Everything is running, with {n} notices'], known: 'As far as we know, everything is running',
-    out: ['{x} is not responding right now', '{x} are not responding right now', '{n} parts are not responding right now'], rest: 'Everything else is running.', open: 'Not known yet: {x}.', mine: 'what only you can see',
+    out: ['{x} is not responding right now', '{x} are not responding right now', '{n} parts are not responding right now'], rest: 'Everything else is running.', open: 'Not known yet: {x}.',
     asof: 'As of {t}. This page checks again every minute.', stale: 'Last known state: {t}.',
     gone: ['The status service is not responding', 'This page loaded, but the service behind it did not answer. Signing in, saving and the community usually don’t work then either. Wiki, CC and Peak keep running in your browser.'],
     off: ['You are offline', 'Your device has no internet right now. The page checks again as soon as it is back.'],
     parts: 'Part by part', log: 'Recent outages', nolog: 'No outage so far. The Hub has been keeping track since {d}.', nolog0: 'No outage so far.', badlog: 'The history can’t be loaded right now.', going: 'since {t}, still ongoing',
     tell: 'Is something broken that you don’t see here? Tell us on {x}.', checked: 'checked {t}', heard: 'last sign {t}', since: 'since {t}', now: 'just now', least: 'at least {n}',
     st: { ok: 'Running', warn: 'Notice', down: 'Down', unknown: 'Unknown' }, calm: 'Normal',
-    n: { hub: 'Hub website', db: 'Database', chat: 'Web chat', bot: 'Discord bot', sim: 'Simulator', err: 'Service errors' },
-    the: { hub: 'the Hub website', db: 'the database', chat: 'the web chat', bot: 'the Discord bot' },
+    n: { hub: 'Hub website', db: 'Database', chat: 'Web chat', bot: 'Discord bot', sim: 'Simulator', err: 'Service errors', own: 'Only for you' },
+    the: { hub: 'the Hub website', db: 'the database', chat: 'the web chat', bot: 'the Discord bot', own: 'something only you can see' },
     x: {
       'hub/ok': 'Home page, CC, Peak and services respond.', 'hub/page': 'One of the main pages is not loading.',
       'db/ok': 'Responds in {ms} ms and is {pct}% full.', 'db/ok0': 'Responds in {ms} ms.', 'db/full': 'Running, but already {pct}% full.', 'db/slow': 'Responding slowly, after {ms} ms.',
       'db/no_answer': 'Signing in, saving and the community don’t work right now. Wiki and calculators do.', 'db/readonly': 'Reading works, saving doesn’t right now.',
       'chat/ok': 'Taking questions.', 'chat/off': 'Switched off at the moment.', 'chat/no_key': 'Can’t answer right now.', 'chat/db': 'Waiting for the database.',
       'bot/ok': 'Connected.', 'bot/silent': 'Not reporting in right now. Replies and posts on Discord may be paused until it is back.', 'bot/none': 'Hasn’t reported in yet.',
-      'srv/ok': 'Accepting connections.', 'srv/closed': 'Not accepting connections right now.', 'srv/closed_old': 'Was not accepting connections when last checked. The Hub learns more once the Discord bot reports in.', 'srv/no_bot': 'Unknown until the Discord bot reports in again.', 'srv/none': 'No report yet.',
+      'srv/ok': 'Accepting connections.', 'srv/closed': 'Not accepting connections right now.', 'srv/closed_old': 'Was not accepting connections when last checked. The Hub learns more once the Discord bot reports in.', 'srv/no_bot': 'Unknown until the Discord bot reports in again.', 'srv/none': 'No report yet.', 'own/down': 'Sign in and this page shows what it is.',
       'sim/ok': 'Version {v} everywhere.', 'sim/bot_soon': 'Version {v}. The Discord bot gets it soon.', 'sim/differs': 'The latest version is {v}. Different: {x}.', 'sim/none': 'The version can’t be read right now.', 'sim/old': 'Version {v}. Whether it is the same everywhere can’t be checked right now.',
       'err/0': 'None in the last 24 hours.', 'err/1': 'One in the last 24 hours.', 'err/ok': '{n} in the last 24 hours.', 'err/many': '{n} in the last 24 hours. That is more than usual.', no_db: 'Unknown until the database responds again.'
     }
@@ -141,22 +141,22 @@ const T = {
   es: {
     name: 'Español', title: 'Estado', lead: 'Aquí ves qué funciona ahora mismo en el Hub y qué no.', lang: 'Idioma', wait: 'Comprobando …', again: 'Comprobar ahora',
     all: 'Todo funciona', hint: ['Todo funciona, con un aviso', 'Todo funciona, con {n} avisos'], known: 'Por lo que sabemos, todo funciona',
-    out: ['{x} no responde en este momento', '{x} no responden en este momento', '{n} partes no responden en este momento'], rest: 'Todo lo demás funciona.', open: 'Sin información todavía: {x}.', mine: 'lo que solo ves tú',
+    out: ['{x} no responde en este momento', '{x} no responden en este momento', '{n} partes no responden en este momento'], rest: 'Todo lo demás funciona.', open: 'Sin información todavía: {x}.',
     asof: 'Datos de las {t}. La página vuelve a comprobar cada minuto.', stale: 'Último estado conocido: {t}.',
     gone: ['El servicio de estado no responde', 'La página ha cargado, pero el servicio que hay detrás no contesta. En ese caso tampoco suelen funcionar el inicio de sesión, el guardado ni la comunidad. El wiki, CC y Peak siguen funcionando en tu navegador.'],
     off: ['Estás sin conexión', 'Tu dispositivo no tiene internet ahora mismo. La página volverá a comprobar en cuanto vuelva.'],
     parts: 'Parte por parte', log: 'Últimas caídas', nolog: 'Ninguna caída hasta ahora. El Hub lleva el registro desde el {d}.', nolog0: 'Ninguna caída hasta ahora.', badlog: 'El historial no se puede cargar ahora mismo.', going: 'desde {t}, sigue así',
     tell: '¿Algo no funciona y no aparece aquí? Cuéntanoslo en {x}.', checked: 'comprobado {t}', heard: 'última señal {t}', since: 'desde {t}', now: 'ahora mismo', least: 'al menos {n}',
     st: { ok: 'Funciona', warn: 'Aviso', down: 'Caído', unknown: 'Sin datos' }, calm: 'Normal',
-    n: { hub: 'Web del Hub', db: 'Base de datos', chat: 'Chat web', bot: 'Bot de Discord', sim: 'Simulador', err: 'Errores de los servicios' },
-    the: { hub: 'la web del Hub', db: 'la base de datos', chat: 'el chat web', bot: 'el bot de Discord' },
+    n: { hub: 'Web del Hub', db: 'Base de datos', chat: 'Chat web', bot: 'Bot de Discord', sim: 'Simulador', err: 'Errores de los servicios', own: 'Solo para ti' },
+    the: { hub: 'la web del Hub', db: 'la base de datos', chat: 'el chat web', bot: 'el bot de Discord', own: 'algo que solo ves tú' },
     x: {
       'hub/ok': 'La portada, CC, Peak y los servicios responden.', 'hub/page': 'Una de las páginas principales no carga.',
       'db/ok': 'Responde en {ms} ms y está llena al {pct} %.', 'db/ok0': 'Responde en {ms} ms.', 'db/full': 'Funciona, pero ya está llena al {pct} %.', 'db/slow': 'Responde despacio, en {ms} ms.',
       'db/no_answer': 'Ahora no se puede iniciar sesión, guardar ni usar la comunidad. El wiki y las calculadoras sí funcionan.', 'db/readonly': 'Se puede leer, pero no guardar.',
       'chat/ok': 'Acepta preguntas.', 'chat/off': 'Está desactivado por ahora.', 'chat/no_key': 'No puede responder ahora mismo.', 'chat/db': 'Espera a la base de datos.',
       'bot/ok': 'Está conectado.', 'bot/silent': 'Ahora mismo no da señales. Las respuestas y publicaciones en Discord pueden quedar en pausa hasta que vuelva.', 'bot/none': 'Todavía no ha dado señales.',
-      'srv/ok': 'Acepta conexiones.', 'srv/closed': 'No acepta conexiones ahora mismo.', 'srv/closed_old': 'La última vez no aceptaba conexiones. El Hub sabrá más cuando el bot de Discord dé señales.', 'srv/no_bot': 'No se sabe hasta que el bot de Discord vuelva a dar señales.', 'srv/none': 'Todavía sin información.',
+      'srv/ok': 'Acepta conexiones.', 'srv/closed': 'No acepta conexiones ahora mismo.', 'srv/closed_old': 'La última vez no aceptaba conexiones. El Hub sabrá más cuando el bot de Discord dé señales.', 'srv/no_bot': 'No se sabe hasta que el bot de Discord vuelva a dar señales.', 'srv/none': 'Todavía sin información.', 'own/down': 'Inicia sesión y aquí verás qué es.',
       'sim/ok': 'Versión {v} en todas partes.', 'sim/bot_soon': 'Versión {v}. El bot de Discord la recibirá pronto.', 'sim/differs': 'La última versión es {v}. Distinta: {x}.', 'sim/none': 'La versión no se puede leer ahora mismo.', 'sim/old': 'Versión {v}. Ahora mismo no se puede comprobar si ya es la misma en todas partes.',
       'err/0': 'Ninguno en las últimas 24 horas.', 'err/1': 'Uno en las últimas 24 horas.', 'err/ok': '{n} en las últimas 24 horas.', 'err/many': '{n} en las últimas 24 horas. Son más de lo normal.', no_db: 'No se sabe hasta que la base de datos vuelva a responder.'
     }
@@ -164,22 +164,22 @@ const T = {
   fr: {
     name: 'Français', title: 'État', lead: 'Ici, tu vois ce qui fonctionne en ce moment dans le Hub et ce qui ne fonctionne pas.', lang: 'Langue', wait: 'Vérification …', again: 'Vérifier maintenant',
     all: 'Tout fonctionne', hint: ['Tout fonctionne, avec une remarque', 'Tout fonctionne, avec {n} remarques'], known: 'À notre connaissance, tout fonctionne',
-    out: ['{x} ne répond pas pour le moment', '{x} ne répondent pas pour le moment', '{n} éléments ne répondent pas pour le moment'], rest: 'Tout le reste fonctionne.', open: 'Pas encore d’information : {x}.', mine: 'ce qui n’est visible que pour toi',
+    out: ['{x} ne répond pas pour le moment', '{x} ne répondent pas pour le moment', '{n} éléments ne répondent pas pour le moment'], rest: 'Tout le reste fonctionne.', open: 'Pas encore d’information : {x}.',
     asof: 'État à {t}. La page vérifie à nouveau chaque minute.', stale: 'Dernier état connu : {t}.',
     gone: ['Le service d’état ne répond pas', 'La page s’est chargée, mais le service derrière ne répond pas. En général, la connexion, l’enregistrement et la communauté ne marchent pas non plus dans ce cas. Le wiki, CC et Peak continuent de tourner dans ton navigateur.'],
     off: ['Tu es hors ligne', 'Ton appareil n’a pas internet pour le moment. La page vérifiera dès que la connexion sera de retour.'],
     parts: 'Élément par élément', log: 'Dernières pannes', nolog: 'Aucune panne jusqu’ici. Le Hub tient le registre depuis le {d}.', nolog0: 'Aucune panne jusqu’ici.', badlog: 'L’historique ne peut pas être chargé pour le moment.', going: 'depuis {t}, toujours en cours',
     tell: 'Quelque chose ne marche pas et tu ne le vois pas ici ? Dis-le-nous sur {x}.', checked: 'vérifié à {t}', heard: 'dernier signe {t}', since: 'depuis {t}', now: 'à l’instant', least: 'au moins {n}',
     st: { ok: 'Fonctionne', warn: 'Remarque', down: 'En panne', unknown: 'Inconnu' }, calm: 'Normal',
-    n: { hub: 'Site du Hub', db: 'Base de données', chat: 'Chat web', bot: 'Bot Discord', sim: 'Simulateur', err: 'Erreurs des services' },
-    the: { hub: 'le site du Hub', db: 'la base de données', chat: 'le chat web', bot: 'le bot Discord' },
+    n: { hub: 'Site du Hub', db: 'Base de données', chat: 'Chat web', bot: 'Bot Discord', sim: 'Simulateur', err: 'Erreurs des services', own: 'Réservé à toi' },
+    the: { hub: 'le site du Hub', db: 'la base de données', chat: 'le chat web', bot: 'le bot Discord', own: 'un élément visible seulement par toi' },
     x: {
       'hub/ok': 'L’accueil, CC, Peak et les services répondent.', 'hub/page': 'Une des pages principales ne se charge pas.',
       'db/ok': 'Répond en {ms} ms et est pleine à {pct} %.', 'db/ok0': 'Répond en {ms} ms.', 'db/full': 'Fonctionne, mais est déjà pleine à {pct} %.', 'db/slow': 'Répond lentement, en {ms} ms.',
       'db/no_answer': 'La connexion, l’enregistrement et la communauté ne marchent pas pour le moment. Le wiki et les calculateurs, si.', 'db/readonly': 'La lecture marche, l’enregistrement non.',
       'chat/ok': 'Prend les questions.', 'chat/off': 'Désactivé pour le moment.', 'chat/no_key': 'Ne peut pas répondre pour le moment.', 'chat/db': 'Attend la base de données.',
       'bot/ok': 'Connecté.', 'bot/silent': 'Ne donne pas signe de vie pour le moment. Les réponses et les messages sur Discord peuvent être en pause jusqu’à son retour.', 'bot/none': 'N’a pas encore donné signe de vie.',
-      'srv/ok': 'Accepte les connexions.', 'srv/closed': 'N’accepte pas de connexions pour le moment.', 'srv/closed_old': 'N’acceptait pas de connexions la dernière fois. Le Hub en saura plus quand le bot Discord donnera signe de vie.', 'srv/no_bot': 'Inconnu tant que le bot Discord ne donne pas signe de vie.', 'srv/none': 'Pas encore d’information.',
+      'srv/ok': 'Accepte les connexions.', 'srv/closed': 'N’accepte pas de connexions pour le moment.', 'srv/closed_old': 'N’acceptait pas de connexions la dernière fois. Le Hub en saura plus quand le bot Discord donnera signe de vie.', 'srv/no_bot': 'Inconnu tant que le bot Discord ne donne pas signe de vie.', 'srv/none': 'Pas encore d’information.', 'own/down': 'Connecte-toi et tu verras ici ce que c’est.',
       'sim/ok': 'Version {v} partout.', 'sim/bot_soon': 'Version {v}. Le bot Discord la reçoit bientôt.', 'sim/differs': 'La dernière version est {v}. Différente : {x}.', 'sim/none': 'La version ne peut pas être lue pour le moment.', 'sim/old': 'Version {v}. Impossible de vérifier pour le moment si elle est déjà la même partout.',
       'err/0': 'Aucune ces dernières 24 heures.', 'err/1': 'Une ces dernières 24 heures.', 'err/ok': '{n} ces dernières 24 heures.', 'err/many': '{n} ces dernières 24 heures. C’est plus que d’habitude.', no_db: 'Inconnu tant que la base de données ne répond pas.'
     }
@@ -187,22 +187,22 @@ const T = {
   pt: {
     name: 'Português', title: 'Status', lead: 'Aqui você vê o que está funcionando agora no Hub e o que não está.', lang: 'Idioma', wait: 'Verificando …', again: 'Verificar agora',
     all: 'Está tudo funcionando', hint: ['Está tudo funcionando, com um aviso', 'Está tudo funcionando, com {n} avisos'], known: 'Até onde sabemos, está tudo funcionando',
-    out: ['{x} não responde no momento', '{x} não respondem no momento', '{n} partes não respondem no momento'], rest: 'Todo o resto está funcionando.', open: 'Ainda sem informação: {x}.', mine: 'o que só você vê',
+    out: ['{x} não responde no momento', '{x} não respondem no momento', '{n} partes não respondem no momento'], rest: 'Todo o resto está funcionando.', open: 'Ainda sem informação: {x}.',
     asof: 'Dados de {t}. A página verifica de novo a cada minuto.', stale: 'Último estado conhecido: {t}.',
     gone: ['O serviço de status não responde', 'A página carregou, mas o serviço por trás dela não respondeu. Nesse caso, entrar, salvar e a comunidade também costumam não funcionar. O wiki, CC e Peak continuam funcionando no seu navegador.'],
     off: ['Você está offline', 'Seu aparelho está sem internet agora. A página verifica de novo assim que ela voltar.'],
     parts: 'Parte por parte', log: 'Últimas quedas', nolog: 'Nenhuma queda até agora. O Hub registra desde {d}.', nolog0: 'Nenhuma queda até agora.', badlog: 'O histórico não pode ser carregado agora.', going: 'desde {t}, ainda continua',
     tell: 'Algo não funciona e não aparece aqui? Conte para a gente no {x}.', checked: 'verificado {t}', heard: 'último sinal {t}', since: 'desde {t}', now: 'agora mesmo', least: 'pelo menos {n}',
     st: { ok: 'Funcionando', warn: 'Aviso', down: 'Fora do ar', unknown: 'Sem dados' }, calm: 'Normal',
-    n: { hub: 'Site do Hub', db: 'Banco de dados', chat: 'Chat web', bot: 'Bot do Discord', sim: 'Simulador', err: 'Erros dos serviços' },
-    the: { hub: 'o site do Hub', db: 'o banco de dados', chat: 'o chat web', bot: 'o bot do Discord' },
+    n: { hub: 'Site do Hub', db: 'Banco de dados', chat: 'Chat web', bot: 'Bot do Discord', sim: 'Simulador', err: 'Erros dos serviços', own: 'Só para você' },
+    the: { hub: 'o site do Hub', db: 'o banco de dados', chat: 'o chat web', bot: 'o bot do Discord', own: 'algo que só você vê' },
     x: {
       'hub/ok': 'A página inicial, CC, Peak e os serviços respondem.', 'hub/page': 'Uma das páginas principais não está carregando.',
       'db/ok': 'Responde em {ms} ms e está {pct}% cheio.', 'db/ok0': 'Responde em {ms} ms.', 'db/full': 'Funciona, mas já está {pct}% cheio.', 'db/slow': 'Responde devagar, em {ms} ms.',
       'db/no_answer': 'Entrar, salvar e a comunidade não funcionam agora. O wiki e as calculadoras, sim.', 'db/readonly': 'Dá para ler, mas não para salvar.',
       'chat/ok': 'Aceita perguntas.', 'chat/off': 'Está desligado no momento.', 'chat/no_key': 'Não consegue responder agora.', 'chat/db': 'Espera o banco de dados.',
       'bot/ok': 'Está conectado.', 'bot/silent': 'Não está dando sinal agora. Respostas e publicações no Discord podem ficar em pausa até ele voltar.', 'bot/none': 'Ainda não deu sinal.',
-      'srv/ok': 'Aceita conexões.', 'srv/closed': 'Não aceita conexões no momento.', 'srv/closed_old': 'Da última vez não aceitava conexões. O Hub saberá mais quando o bot do Discord der sinal.', 'srv/no_bot': 'Sem informação até o bot do Discord dar sinal de novo.', 'srv/none': 'Ainda sem informação.',
+      'srv/ok': 'Aceita conexões.', 'srv/closed': 'Não aceita conexões no momento.', 'srv/closed_old': 'Da última vez não aceitava conexões. O Hub saberá mais quando o bot do Discord der sinal.', 'srv/no_bot': 'Sem informação até o bot do Discord dar sinal de novo.', 'srv/none': 'Ainda sem informação.', 'own/down': 'Entre na sua conta e aqui aparece o que é.',
       'sim/ok': 'Versão {v} em todo lugar.', 'sim/bot_soon': 'Versão {v}. O bot do Discord recebe em breve.', 'sim/differs': 'A versão mais recente é {v}. Diferente: {x}.', 'sim/none': 'Não dá para ler a versão agora.', 'sim/old': 'Versão {v}. Agora não dá para verificar se já é a mesma em todo lugar.',
       'err/0': 'Nenhum nas últimas 24 horas.', 'err/1': 'Um nas últimas 24 horas.', 'err/ok': '{n} nas últimas 24 horas.', 'err/many': '{n} nas últimas 24 horas. É mais do que o normal.', no_db: 'Sem informação até o banco de dados responder de novo.'
     }
@@ -247,7 +247,11 @@ function sign(state) { const s = document.createElementNS('http://www.w3.org/200
 let data = null, bad = '', busy = false, tried = 0, skew = 0;   // bad: '' | 'gone' | 'off'
 // Nur wer den Hub verwaltet, bekommt Einzelheiten. Das merkt sich dieses Gerät, damit der Hinweis im Hub (status/hint.js) hier fragt und sonst nirgends.
 // Konnte der Server nicht nachsehen, wer fragt (who), bleibt der Merker, wie er ist: gerade dann wird der Hinweis gebraucht.
-function remember(j) { try { if (j.more) localStorage.setItem('status:hint', '1'); else if (j.who !== 'unknown') localStorage.removeItem('status:hint'); } catch (e) {} }
+// Dasselbe gilt, solange etwas ausgefallen ist, das nur Emder sieht (own). Beim Namen nennt es der Server erst nach dem Anmelden, bis dahin steht hier „Nur für dich“.
+function remember(j) {
+  const own = !j.more && store('status:hint') && (j.own || []).find(p => p.state === 'down'); if (own) j.parts.push({ id: 'own', state: 'down', code: 'down', at: j.at, since: own.since });
+  try { if (j.more) localStorage.setItem('status:hint', '1'); else if (j.who !== 'unknown' && !own) localStorage.removeItem('status:hint'); } catch (e) {}
+}
 const now = () => Date.now() + skew;                             // geht die Uhr des Geräts falsch, zählt die des Servers
 const API = /\.workers\.dev$/.test(location.hostname) ? 'https://fly-high-hub.pages.dev/api/status' : '/api/status';   // die zweite Adresse hat keine Dienste
 async function load() {
@@ -276,9 +280,7 @@ const byState = s => (data ? data.parts : []).filter(p => p.state === s && name(
 function verdict() {   // → [Zustand, Satz, Zusatz]
   if (bad) return [bad === 'off' ? 'unknown' : 'down', ...t[bad]];
   if (!data) return ['unknown', t.wait, ''];
-  const down = byState('down'), warn = byState('warn'), hints = warn.map(p => name(p.id) + ': ' + say(p)).join(' '), open = byState('unknown').map(p => name(p.id));
-  if (data.who === 'unknown' && store('status:hint')) open.push(t.mine);   // Emders Gerät, aber der Dienst konnte nicht nachsehen, wer fragt: sein Teil fehlt in dieser Antwort
-  const unclear = open.length ? put(t.open, { x: open.join(', ') }) : '';
+  const down = byState('down'), warn = byState('warn'), hints = warn.map(p => name(p.id) + ': ' + say(p)).join(' '), open = byState('unknown'), unclear = open.length ? put(t.open, { x: open.map(p => name(p.id)).join(', ') }) : '';
   if (down.length) {
     const s = down.length > 3 ? put(t.out[2], { n: down.length }) : put(t.out[down.length > 1 ? 1 : 0], { x: list(down.map(p => t.the[p.id] || name(p.id))) });
     return ['down', big(s), [unclear, hints || t.rest].join(' ').trim()];

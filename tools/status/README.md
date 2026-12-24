@@ -29,6 +29,7 @@ Uhrzeiten und Fehlerzahlen, nichts über Personen und keine Adressen.
 Schweigt der Bot, weiß der Hub nichts Neues über die Server. Dann steht dort „Unklar“, außer der Server war schon vorher weg.
 **Die Server sieht nur Emder**, wenn er angemeldet ist. Für alle anderen fehlen sie auf der Seite, im Satz oben, im Verlauf und in der Antwort des Dienstes (`forAll` in
 `chat-api/status.js`). Auch ihre Namen stehen in keiner Datei, die der Hub ausliefert. Der Alarm fragt ohne Anmeldung und erfährt nur, dass etwas fehlt (`own`, je Server ein Eintrag).
+Dasselbe sieht Emder auf seinem Gerät, wenn seine Anmeldung abgelaufen ist oder die Datenbank hakt: eine Karte „Nur für dich“, und im Hub den Hinweis ohne Namen.
 Jeder Wechsel steht genau einmal im Verlauf, höchstens 40 Einträge je Teil. Fehlerzahlen, die älter als zwei Tage sind, räumt der Dienst weg.
 Ausfälle des Bots und der Datenbank kommen erst mit dem nächsten Lebenszeichen in den Verlauf. Ist die Datenbank weg, kann sie nämlich niemand eintragen, und wer
 später nachsieht, kann nicht unterscheiden, ob der Bot schwieg oder ob seine Zeichen nicht ankamen. Der Bot weiß es (`lost`, siehe unten).
