@@ -10411,7 +10411,7 @@ HFH.lazy = (function () { const files = {POT_WHY: 'data/potguide_why.2bd3780fff.
     const old = jobs[k]; if (HFH[k]) return Promise.resolve(HFH[k]); if (old && !(anew && old.stop)) return old.p;
     const c = new AbortController(), j = jobs[k] = {stop: () => c.abort()}; if (old) old.stop();
     return j.p = get(k, Object.assign({signal: c.signal}, low ? {priority: 'low'} : {})).then(t => { j.stop = null; if (put[k]) { put[k](t); HFH[k] = 1; } else return js(k); })
-      .then(() => { if (!HFH[k]) throw new Error('load ' + k); return HFH[k]; }).catch(e => { if (jobs[k] !== j) return jobs[k].p; delete jobs[k]; throw e; }); }; })();
+      .then(() => { if (!HFH[k]) throw new Error('load ' + k); return HFH[k]; }).catch(e => { const now = jobs[k]; if (now && now !== j) return now.p; delete jobs[k]; throw e; }); }; })();
 HFH.need = (function () {
   const T = {en: ['Loading …', 'That did not load. Check your connection.', 'Try again', 'Close', 'A newer version of this page is online.', 'Reload the page', 'This is taking a while …'],
     de: ['Lädt …', 'Das hat nicht geklappt. Prüf deine Verbindung.', 'Nochmal versuchen', 'Schließen', 'Von dieser Seite gibt es eine neue Fassung.', 'Seite neu laden', 'Das dauert gerade lange …'],
