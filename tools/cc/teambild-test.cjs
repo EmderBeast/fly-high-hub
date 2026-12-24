@@ -2,7 +2,8 @@
 //   1. Spielfeld: Jeder Bankspieler zeigt seine Resonanz, jeder Spieler auf Feld und Bank seine Memory mit der Stufe (wer keine trägt, nichts), und sie verdeckt nichts. Karten, Nummern, Köpfe und Schilder stehen genau dort, wo der Plan sie erwartet, am PC wie am Handy. Die Karten stehen nicht weiter auseinander als in der Aufstellung der Seite
 //   2. Pfeile und Schilder ändern an den Karten und Nummern kein Pixel, die Namen in den Schildern sind ganz zu lesen
 //   3. Durchschnitt, höchster und niedrigster Score stehen immer im Bild, mit Zahl der Matches und dem Gegner, gegen den gerechnet wurde (auch wenn ein Skript den Gegner wechselt, ohne die Seite neu zu zeichnen)
-//   4. Kästen: Specialty über den Wechseln links, Libero-Wechsel über dem Angriff rechts, beide Spalten enden auf gleicher Höhe, mit 0 bis 4 Wechseln und jeder Auswahl
+//   4. Unter dem Namen steht, was es in der Region noch nicht gibt (Karten und Memories, mit Datum aus dem Release-Plan), sonst nichts. „Beste Teams“ nennen, ob mit perfekten oder durchschnittlichen Potentials gerechnet ist
+//   5. Kästen: Specialty über den Wechseln links, Libero-Wechsel über dem Angriff rechts, beide Spalten enden auf gleicher Höhe, mit 0 bis 4 Wechseln und jeder Auswahl
 // Run: node tools/cc/teambild-test.cjs [hub-root]   (braucht playwright). Ohne private Daten.
 const { chromium } = require('playwright'); const http = require('http'); const fs = require('fs'); const path = require('path');
 const ROOT = path.resolve(process.argv[2] || path.join(__dirname, '..', '..'));
@@ -27,7 +28,7 @@ let fail = 0; const ok = (c, m) => { console.log((c ? 'ok   ' : 'FAIL ') + m); i
       window.withSubs = n => { T.subs = SUBS.slice(0, n); a.renderAll(); };
       window.htmlToImage = { toPng: async el => { window.MEMS = [...el.querySelectorAll('.tsc-m')].map(m => { const i = m.querySelector('img'); return !!i && i.complete && i.naturalWidth > 100; }); return 'data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7'; }, toBlob: async el => {
         const x = (q, r) => [...(r || el).querySelectorAll(q)], t = e => e ? e.textContent.replace(/\s+/g, ' ').trim() : '', cols = x('.ts-grid > .ts-col').filter(c => c.children.length);
-        window.SHOT = { score: x('.ts-s b').map(t), head: t(el.querySelector('.ts-sch span')), cols: cols.map(c => [...c.children].map(e => e.dataset.c)), ends: cols.map(c => c.lastElementChild.getBoundingClientRect().bottom), wide: el.scrollWidth, spec: x('.ts-spec b').map(t), grow: x('.ts-grow').map(e => e.getBoundingClientRect().height), title: t(el.querySelector('.ts-head b')) };
+        window.SHOT = { score: x('.ts-s b').map(t), head: t(el.querySelector('.ts-sch span')), cols: cols.map(c => [...c.children].map(e => e.dataset.c)), ends: cols.map(c => c.lastElementChild.getBoundingClientRect().bottom), wide: el.scrollWidth, spec: x('.ts-spec b').map(t), grow: x('.ts-grow').map(e => e.getBoundingClientRect().height), title: t(el.querySelector('.ts-head b')), later: t(el.querySelector('.ts-new')) };
         return new Blob(['x'], { type: 'image/png' }); } };
     });
     return p;
@@ -102,7 +103,21 @@ let fail = 0; const ok = (c, m) => { console.log((c ? 'ok   ' : 'FAIL ') + m); i
     ok(s.busy, `${who}: wird die Aufstellung während einer laufenden Simulation geändert, zeigt das Bild trotzdem den Score der neuen`);
     ok(s.opp.every(Boolean), `${who}: im Bild steht der Gegner der Simulation, auch nach einem Wechsel per Skript (${s.opp})`);
     ok(s.open && s.quiet, `${who}: unvollständiges Team ohne Fehler, ohne Score wird nicht gerechnet`);
-    // 4: Kästen
+    // 4: noch nicht erschienen, Potentials
+    const z = await p.evaluate(async () => {
+      const a = HFH.ccApi(), S = a.S, T = S.team, k = HFH_TEAMSHOT, o = { ...k.quick }, plan = HFH_REL.chars, reg = S.cc.region, gl = HFH.isGlobal, nm = id => HFH.shortName(HFH.DATA.charById[id].name), year = new Date().getFullYear() + 1, out = {}, m = T.slots[2], all = [...Object.values(T.slots), T.libero, ...T.bench].filter(Boolean), worn = all.map(q => q.memory); all.forEach(q => { q.memory = null; });   // die Memories hat Teil 1 gewürfelt
+      const [A, B] = [T.slots[1].id, T.bench.find(Boolean).id], keep = plan.slice(), M = Object.values(HFH.DATA.memById).find(x => HFH.DATA.charById[x.id % 10000] && !all.some(q => q.id === x.id % 10000)), C = M.id % 10000;
+      const put = (id, jp, glob) => { const i = plan.findIndex(c => c.id === id), c = { ...(plan[i] || { id }), jp, gl: glob }; if (i < 0) plan.push(c); else plan[i] = c; }, shot = async r => { S.cc.region = r; S.result = null; S.resultKey = null; a.renderAll(); await k.build(o); return SHOT.later; };
+      out.heute = [await shot('gl'), all.some(q => !gl(q.id))]; out.gear = SHOT.head;
+      put(A, year + '-01-08', null); put(B, '2025-01-01', null); put(C, year + '-02-05', year + '-06-03'); m.memory = { id: M.id, lv: 5 }; out.jp = await shot('jp'); HFH.isGlobal = id => ![A, C].includes(id) && gl(id); out.gl = await shot('gl'); HFH.isGlobal = gl;
+      plan.splice(0, plan.length, ...keep); all.forEach((q, i) => { q.memory = worn[i]; }); S.cc.region = reg; S.result = null; a.renderAll(); return { ...out, A: nm(A), C: nm(C), year };
+    });
+    const de = lang === 'de', day = (d, m) => new Date(z.year, m, d).toLocaleDateString(de ? 'de-DE' : 'en-US', { day: 'numeric', month: 'short', year: 'numeric' }), mem = de ? 'Memory' : 'memory', has = x => z.jp.includes(x);
+    ok(z.heute[1] ? z.heute[0] : !z.heute[0], `${who}: ${z.heute[1] ? 'was es in Global noch nicht gibt, steht da' : 'gibt es alle Karten schon, steht nichts da'}`);
+    ok(z.jp.startsWith(de ? 'Noch nicht in Japan:' : 'Not out yet in Japan:') && has(`${z.A} (${day(8, 0)})`) && has(`${z.C} (${mem}, ${day(5, 1)})`) && z.jp.split('(').length === 3, `${who}: „${z.jp}“`);
+    ok(z.gl.startsWith(de ? 'Noch nicht in Global:' : 'Not out yet in Global:') && z.gl.includes(z.A) && !z.gl.includes(z.A + ' (') && z.gl.includes(`${z.C} (${mem}, ${day(3, 5)})`), `${who}: ohne Termin nur der Name („${z.gl}“)`);
+    ok(z.gear.includes(de ? 'durchschnittliche Potentials, durchschnittlicher Coach' : 'average potentials, average coach'), `${who}: „${z.gear}“`);
+    // 5: Kästen
     const g = await p.evaluate(async () => {
       const T = HFH_TEAMSHOT, all = ['spec', 'subs', 'libero', 'attack', 'serve', 'coach', 'cheer', 'bonds'], bad = []; let n = 0, four = null;
       for (let k = 0; k <= 4; k++) { withSubs(k); for (const set of [all, ['spec', 'subs', 'libero', 'attack'], ['subs', 'libero', 'coach'], ['spec', 'subs'], ['attack'], ['libero', 'attack'], ['spec', 'subs', 'libero', 'attack', 'coach', 'cheer'], ['serve', 'bonds'], ['subs', 'attack', 'bonds']]) {

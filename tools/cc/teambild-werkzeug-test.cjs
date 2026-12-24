@@ -1,0 +1,31 @@
+// tools/cc/teambild.cjs: ein Team hinein, ein PNG heraus (24.12.2026). Die Bilder selbst prüft tools/cc/teambild-test.cjs, hier geht es um das Werkzeug:
+//   1. Ein Team aus einer Datei („Speichern“ im CC-Sim) wird gegen den Gegner und in der Region daraus gerechnet, mit vollen Cheers und Bonds wie „Beste Teams“
+//   2. Die genannten Werte sind die im Bild, und was es in der Region noch nicht gibt, wird genannt
+//   3. Falsche Angaben enden mit einer klaren Meldung statt mit einem Bild
+// Run: node tools/cc/teambild-werkzeug-test.cjs   (braucht playwright). Ohne private Daten.
+'use strict';
+const fs = require('fs'), os = require('os'), path = require('path'), { spawn } = require('child_process');
+const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'teambild-')), f = n => path.join(dir, n); let fail = 0; const ok = (c, m) => { console.log((c ? 'ok   ' : 'FAIL ') + m); if (!c) fail++; };
+const lauf = (...a) => new Promise(k => { const p = spawn(process.execPath, [path.join(__dirname, 'teambild.cjs'), ...a], { stdio: ['ignore', 'pipe', 'pipe'] }); let t = ''; p.stdout.on('data', d => { t += d; }); p.stderr.on('data', d => { t += d; }); p.on('close', code => k({ code, t })); });
+const size = n => { if (!fs.existsSync(f(n))) return [0, 0]; const b = fs.readFileSync(f(n)); return b.toString('latin1', 1, 4) === 'PNG' ? [b.readUInt32BE(16), b.readUInt32BE(20)] : [0, 0]; };
+const num = t => (/Durchschnitt ([\d.,]+) Mio\., höchster ([\d.,]+), niedrigster ([\d.,]+)/.exec(t) || []).slice(1).map(x => parseFloat(x.replace(/\./g, '').replace(',', '.')));
+
+(async () => {
+  try {
+    // ein kleines Team, wie „Speichern“ es schreibt, mit der neuesten Karte aus Japan (die gibt es in Global sicher noch nicht)
+    const neu = JSON.parse(/HFH\.SP_ORDER = (\[[\d, ]+\]);/.exec(fs.readFileSync(path.join(__dirname, '../../cc/index.html'), 'utf8'))[1]).pop(), p = id => ({ id, lv: 80, skill: { S1: 3, S2: 3, S3: 3, S4: 5 }, R: 6, pot: null, memory: null });
+    fs.writeFileSync(f('team.json'), JSON.stringify({ x: { y: { name: 'Mein Team', cc: { oppSpecialty: 'block', region: 'gl' }, team: { slots: { 1: p(5802), 2: p(neu), 3: p(5701), 4: p(5101), 5: p(5201), 6: p(5801) }, libero: p(5303), bench: [p(5501)], subs: [{ afterRally: 2, out: 5802, in: 5501 }] } } } }));
+    const [a, b, ...bad] = await Promise.all([
+      lauf('--team', f('team.json'), '--pfad', 'x.y', '--matches', '12', '--aus', f('a.png')),
+      lauf('--best', 'b_g_q', '--matches', '12', '--sprache', 'de', '--titel', 'Bestes Team', '--aus', f('b.png')),
+      ...[['--team', f('fehlt.json'), '--boss', 'quick', '--region', 'gl'], ['--team', f('team.json'), '--boss', 'quick', '--region', 'gl'], ['--best', 'b_x_q'], ['--best', 'b_g_q', '--boss', 'serve'], ['--best', 'b_g_q', '--matches', 'viele'], ['--best', 'b_g_q', '--titel'], []].map(x => lauf(...x, ...(x.length ? ['--aus', f('z.png')] : [])))]);
+    const [ax, ay] = size('a.png'), [bx, by] = size('b.png'), na = num(a.t), nb = num(b.t);
+    ok(a.code === 0 && ax === 2560 && ay > 2400 && /„Mein Team“ gegen block, Region gl, 12 Matches/.test(a.t), `Team aus der Datei: ${ax}×${ay}, ${a.t.split('\n')[1] || a.t}`);
+    ok(na.length === 3 && na[1] >= na[0] && na[0] >= na[2] && na[2] > 0, `nennt Durchschnitt, höchsten und niedrigsten Score (${na.join(' / ')} Mio.)`);
+    ok(/\nNoch nicht erschienen: [A-Z]/.test(a.t) && !/Noch nicht erschienen/.test(b.t), `nennt, was es in Global noch nicht gibt (${(/Noch nicht erschienen: .*/.exec(a.t) || ['nichts'])[0]})`);
+    ok(/Ohne Memory: /.test(a.t), 'nennt, wer keine Memory trägt');
+    ok(b.code === 0 && bx === 2560 && by > 2400 && /„Bestes Team“ gegen quick, Region gl, 12 Matches.*perfect\/perfect/.test(b.t) && nb[0] > na[0], `fertiges Bestteam mit perfekten Potentials: ${bx}×${by}, ${nb[0]} Mio.`);
+    ok(bad.every(x => x.code === 1 && /^Fehler: /.test(x.t) && !/\n\s+at /.test(x.t)) && !fs.existsSync(f('z.png')), `falsche Angaben: ${bad.map(x => x.t.split('\n')[0].replace('Fehler: ', '').replace(dir + path.sep, '')).join(' | ')}`);
+  } finally { fs.rmSync(dir, { recursive: true, force: true }); }
+  console.log(fail ? `${fail} Fehler` : 'alles in Ordnung'); process.exit(fail ? 1 : 0);
+})();

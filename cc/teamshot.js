@@ -2,7 +2,8 @@
 // Ein Fenster mit Häkchen wählt die Teile (gemerkt in localStorage): Aufstellung (Spielfeld der Seite mit Team-Rating,
 // Level/R, Rating je Karte und Bank), Lineup/Opponent Specialty, Wechsel, Libero-Wechsel + Auto-Wechsel, Angriff (Spikes 1.–5.,
 // Danach greift an, Block, Punktmacher, Aufschlag-Trick), Aufschlag-Voreinstellung, Coach (Level, Expert Guidance, Positional
-// Advantages), Cheers und Bonds. Durchschnitt, höchster und niedrigster Score stehen immer im Bild (Emder 24.12.2026).
+// Advantages), Cheers und Bonds. Durchschnitt, höchster und niedrigster Score stehen immer im Bild (Emder 24.12.2026), unter dem Namen
+// auch, was es in der gerechneten Region noch nicht gibt. Aus der Kommandozeile: tools/cc/teambild.cjs.
 // Eigenständiges Zusatzskript (Script-Tag am Ende von cc/index.html). Liest das Team über HFH.ccApi / HFH.ccState,
 // sonst aus localStorage. Spielfeld und Bonds werden direkt aus der Seite abfotografiert. Bild per html-to-image (MIT).
 (function () {
@@ -20,7 +21,8 @@
       quick: 'Quick share', copy: 'Bild kopieren', copyOk: 'Bild kopiert ✓ – mit Strg+V einfügen', copyNo: 'Kopieren geht in diesem Browser nicht – Bild wurde heruntergeladen', quickBtn: 'Quick share', quickTip: 'Aufstellung mit Wechsel-Pfeilen, Wechsel-Ablauf, Score, Libero und Coach kopieren (zum Einfügen in Discord)',
       parts: {court: 'Aufstellung (Rating, Level/R, Bank)', arrows: 'Wechsel-Pfeile auf der Aufstellung', score: 'Mehr zum Score (Median, 80-%-Bereich, Rallyes)', spec: 'Lineup / Opponent Specialty', subs: 'Wechsel-Liste', libero: 'Libero-Wechsel + Auto-Wechsel', attack: 'Angriff (Spikes, Block, Punktmacher)', serve: 'Aufschlag-Voreinstellung', coach: 'Coach', cheer: 'Cheers', bonds: 'Bonds'},
       score: 'Score', avg: 'Durchschnitt', hi: 'Höchster Score', lo: 'Niedrigster Score', median: 'Median', range: '80 % der Matches', games: n => `${fmt(n)} simulierte Matches`, points: 'Rallyes pro Match', noScore: 'Noch nicht simuliert',
-      vs: 'gegen', vsX: {none: 'gegen einen Boss ohne Specialty', always: 'gegen einen Gegner, den wir kontern'}, reg: {gl: 'Global', jp: 'Japan', glf: 'bald in Global'},
+      vs: 'gegen', vsX: {none: 'gegen einen Boss ohne Specialty', always: 'gegen einen Gegner, den wir kontern'}, reg: {gl: 'Global', jp: 'Japan', glf: 'bald in Global'}, later: {gl: 'Noch nicht in Global', jp: 'Noch nicht in Japan'}, mem: 'Memory',
+      gear: (p, c) => `${p ? 'perfekte' : 'durchschnittliche'} Potentials, ${c ? 'perfekter' : 'durchschnittlicher'} Coach`,
       spec: 'Specialty', lineup: 'Lineup Specialty', opp: 'Gegner-Specialty', none0: 'keine', oppAlways: 'immer Konter', cnt: (a, b, p) => `${a} kontert ${b}: +${p} % auf alle Aktionen`, cntAll: p => `Konter angenommen: +${p} % auf alle Aktionen`,
       cntBad: a => `Der Gegner kontert deine ${a}-Specialty`, cntNo: 'Kein Konter', cntNone: 'Ohne Specialty kontert dich jeder Gegner mit Specialty',
       subs: 'Wechsel', noSubs: 'Keine Wechsel geplant', after: n => `nach Rallye ${n}`, forX: (a, b) => `${a} für ${b}`, forW: 'für', inTxt: 'kommt rein', pos: s => s === 'L' ? 'Libero' : `Pos ${s}`,
@@ -36,7 +38,8 @@
       quick: 'Quick share', copy: 'Copy image', copyOk: 'Image copied ✓ – paste with Ctrl+V', copyNo: 'This browser cannot copy images – the image was downloaded', quickBtn: 'Quick share', quickTip: 'Copy lineup with sub arrows, sub timeline, score, libero and coach (to paste into Discord)',
       parts: {court: 'Lineup (rating, level/R, bench)', arrows: 'Sub arrows on the lineup', score: 'More about the score (median, 80% range, rallies)', spec: 'Lineup / opponent specialty', subs: 'Sub list', libero: 'Libero switch + auto switch', attack: 'Attack (spikes, block, point maker)', serve: 'Server pre-setting', coach: 'Coach', cheer: 'Cheers', bonds: 'Bonds'},
       score: 'Score', avg: 'Average', hi: 'Highest score', lo: 'Lowest score', median: 'Median', range: '80% of matches', games: n => `${fmt(n)} simulated matches`, points: 'Rallies per match', noScore: 'Not simulated yet',
-      vs: 'vs', vsX: {none: 'vs a boss without specialty', always: 'vs an opponent we counter'}, reg: {gl: 'Global', jp: 'Japan', glf: 'coming to Global'},
+      vs: 'vs', vsX: {none: 'vs a boss without specialty', always: 'vs an opponent we counter'}, reg: {gl: 'Global', jp: 'Japan', glf: 'coming to Global'}, later: {gl: 'Not out yet in Global', jp: 'Not out yet in Japan'}, mem: 'memory',
+      gear: (p, c) => `${p ? 'perfect' : 'average'} potentials, ${c ? 'perfect' : 'average'} coach`,
       spec: 'Specialty', lineup: 'Lineup Specialty', opp: 'Opponent Specialty', none0: 'none', oppAlways: 'always countered', cnt: (a, b, p) => `${a} counters ${b}: +${p}% on all actions`, cntAll: p => `Counter assumed: +${p}% on all actions`,
       cntBad: a => `The opponent counters your ${a} specialty`, cntNo: 'No counter', cntNone: 'Without a specialty, every opponent with a specialty counters you',
       subs: 'Subs', noSubs: 'No subs planned', after: n => `after rally ${n}`, forX: (a, b) => `${a} for ${b}`, forW: 'for', inTxt: 'comes in', pos: s => s === 'L' ? 'libero' : `pos ${s}`,
@@ -56,7 +59,7 @@
 
   // ---- Daten der Seite
   function state() {
-    try { const a = H().ccApi && H().ccApi(); if (a && a.S && a.S.team) return {team: a.S.team, name: a.S.teamName || 'Team', result: a.isStale && a.isStale() ? null : a.S.result, cc: a.S.cc, cheer: a.S.cheer}; } catch (e) {}
+    try { const a = H().ccApi && H().ccApi(); if (a && a.S && a.S.team) { const t = (a.S.teams || [])[a.S.cur]; return {team: a.S.team, name: a.S.teamName || 'Team', result: a.isStale && a.isStale() ? null : a.S.result, cc: a.S.cc, cheer: a.S.cheer, fix: t && t.fixed && t.pm && t.team === a.S.team ? t : null}; } } catch (e) {}
     try { const x = H().ccState && H().ccState(); if (x && x.team) return {team: x.team, name: x.teamName || 'Team'}; } catch (e) {}
     const pr = get('profiles', null), pk = get('prof', 'mine'), p = pr && pr[pk], t = p && p.teams && p.teams[p.cur];
     if (t && t.team) return {team: t.team, name: t.name || 'Team', cheer: p.cheer, cc: get('cc', null)};
@@ -91,6 +94,7 @@
   const cap = t => `<div class="ts-cap">${esc(t)}</div>`;
   const CSS = `.ts-box{position:fixed;left:-30000px;top:0;width:1280px;padding:18px;box-sizing:border-box;background:#0d1622;color:#fff;font-family:"Libre Franklin",Arial,sans-serif;line-height:1.25}
 .ts-box *{box-sizing:border-box}.ts-head{display:flex;justify-content:space-between;align-items:baseline;gap:12px;margin:0 4px 12px}.ts-head b{font-size:30px;font-weight:800;min-width:0;overflow-wrap:anywhere}.ts-head span{flex:none;font-size:15px;font-weight:600;color:#7fd8e6}
+.ts-new{margin:-5px 4px 12px;font-size:16px;font-weight:600;color:#cfe3ee}.ts-new b{color:#ffd166}
 .ts-court{display:block;width:100%;border-radius:14px}.ts-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px;margin-top:14px}.ts-grid.one{grid-template-columns:minmax(0,1fr)}.ts-col{display:flex;flex-direction:column;gap:14px;min-width:0}.ts-grow{flex:1 0 auto;display:flex;flex-direction:column;justify-content:space-between}
 .ts-card{background:#152232;border:1px solid rgba(127,216,230,.18);border-radius:14px;padding:14px 16px}.ts-card h3{margin:0 0 10px;font-size:15px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:#7fd8e6}
 .ts-muted{color:#9fb3c8;font-size:17px}.ts-cap{color:#9fb3c8;font-size:13px;font-weight:700;margin:10px 0 6px;text-transform:uppercase;letter-spacing:.05em}
@@ -112,13 +116,30 @@
 .ts-bonds{display:block;width:100%;border-radius:10px}.ts-on{color:#7ee787 !important}.ts-offc{color:#9fb3c8 !important}`;
 
   // ---- die Teile
+  // Was es in der gerechneten Region noch nicht gibt (24.12.2026): Karten, und Memories, denn sie kommen mit ihrer Karte. Der Termin steht dabei, sobald
+  // der Release-Plan (wiki/lib/release.js) ihn kennt. In Japan fehlt nur, was dort einen späteren Termin hat, für Global weiß es HFH.isGlobal.
+  function notOut(st) {
+    const T = st.team, k = {jp: 'jp', gl: 'gl', glf: 'gl'}[st.cc && st.cc.region], plan = (window.HFH_REL || {}).chars || [], today = new Date().toISOString().slice(0, 10), out = [];
+    const add = (id, mem) => {
+      const d = (plan.find(c => +c.id === id) || {})[k] || '';
+      if (chr(id) && (k === 'jp' ? d > today : !H().isGlobal(id)) && !out.some(x => x.id === id)) out.push({id, mem, d});
+    };
+    const all = k ? Object.values(T.slots || {}).concat(T.libero, T.bench || []).filter(p => p && p.id) : [];
+    all.forEach(p => add(+p.id, false)); all.forEach(p => { if (p.memory) add(p.memory.id % 10000, true); });
+    const at = x => (H().SP_ORDER.indexOf(x.id) + 1) || 999; return {k, list: out.sort((a, b) => at(a) - at(b))};   // in der Reihenfolge, in der sie erscheinen
+  }
+  function partNew(st, l) {
+    const {k, list} = notOut(st), day = d => { const t = new Date(d + 'T12:00'); return t.toLocaleDateString(LOC(), Object.assign({day: 'numeric', month: 'short'}, t.getFullYear() !== new Date().getFullYear() ? {year: 'numeric'} : {})); };
+    return list.length ? `<div class="ts-new"><b>${esc(l.later[k])}:</b> ${list.map(x => { const t = [x.mem && l.mem, x.d && day(x.d)].filter(Boolean).join(', '); return esc(nm(x.id) + (t ? ` (${t})` : '')); }).join(', ')}</div>` : '';
+  }
   // Durchschnitt, höchster und niedrigster Score stehen immer im Bild, dazu wie viele Matches gegen welchen Gegner; more = Zeile mit Median, 80-%-Bereich und Rallyes
   function partScore(st, l, more) {
     const R = st.result, box = (sub, body) => `<section class="ts-sc"><div class="ts-sch"><h3>${esc(l.score)}</h3><span>${sub}</span></div>${body}</section>`;
     if (!R) return box(esc(l.noScore), '');
     const I = specOf(st), IM = H().SPEC_IMG || {}, vs = SPN[I.opp] ? `${esc(l.vs)} ${IM[I.opp] ? `<img src="${IM[I.opp]}" alt="">` : ''}${SPN[I.opp]}` : esc(l.vsX[I.opp] || '');
     const t = (c, k, v) => `<div class="ts-s" style="--c:${c}"><span>${esc(k)}</span><b>${fmtM(v)}</b></div>`, kv = (k, v) => `<span>${esc(k)} <b>${esc(v)}</b></span>`;
-    return box([esc(l.games(R.N)), vs, esc(l.reg[st.cc && st.cc.region] || '')].filter(Boolean).join('<span>·</span>'),
+    // „Beste Teams“ gibt es mit perfekten und mit durchschnittlichen Potentials (und Coach): dasselbe Team, aber gut 15 % Unterschied
+    return box([esc(l.games(R.N)), vs, esc(l.reg[st.cc && st.cc.region] || ''), st.fix ? esc(l.gear(st.fix.pm === 'perfect', st.fix.cm === 'perfect')) : ''].filter(Boolean).join('<span>·</span>'),
       `<div class="ts-s3">${t('#ffd166', l.avg, R.avg)}${t('#7ee787', l.hi, R.max)}${t('#ff9a7a', l.lo, R.min)}</div>`
       + (more ? `<div class="ts-kv">${kv(l.median, fmtM(R.median))}${kv(l.range, fmtM(R.p10) + ' – ' + fmtM(R.p90))}${R.rallies ? kv(l.points, (+R.rallies).toLocaleString(LOC(), {maximumFractionDigits: 1})) : ''}</div>` : ''));
   }
@@ -400,7 +421,7 @@ ${R} .bdot{position:absolute;width:${HEAD}px;height:${HEAD}px;margin:0;zoom:1;--
     const cards = [['spec', o.spec && partSpec(st, l)], ['subs', o.subs && partSubs(T, l)], ['libero', o.libero && partLibero(T, l)], ['attack', o.attack && partAttack(T, l)], ['serve', o.serve && partServe(T, l)],
       ['coach', o.coach && partCoach(T, l)], ['cheer', o.cheer && partCheer(st, l)], ['bonds', bondsCard]].filter(c => c[1]);
     const box = document.createElement('div'); box.className = 'ts-box'; box.setAttribute('data-noi18n', '');
-    box.innerHTML = `<style>${CSS}</style><div class="ts-head"><b>${esc(st.name)}</b><span>fly-high-hub.pages.dev · ${esc(l.site)}</span></div>
+    box.innerHTML = `<style>${CSS}</style><div class="ts-head"><b>${esc(st.name)}</b><span>fly-high-hub.pages.dev · ${esc(l.site)}</span></div>${partNew(st, l)}
       ${court ? `<img class="ts-court" src="${court}" alt="">` : ''}${o.noScore ? '' : partScore(st, l, o.score)}
       ${cards.length ? `<div class="ts-grid"><div class="ts-col">${cards.map(c => c[1]).join('')}</div><div class="ts-col"></div></div>` : ''}`;
     document.body.appendChild(box);
@@ -516,6 +537,6 @@ ${R} .bdot{position:absolute;width:${HEAD}px;height:${HEAD}px;margin:0;zoom:1;--
   // shoot(): Bild sofort als Download, für tools/discord/shots.cjs (Kanal #top-teams, GitHub-Workflow „Discord content“).
   // Standard = Quick share ohne Score (in der Action wird nicht simuliert, noScore): Aufstellung, Wechsel-Pfeile, Wechsel-Ablauf, Libero, Coach.
   const shoot = o => share(Object.assign({}, QUICK, {score: false, noScore: true}, o || {}), 'dl');
-  // plan/stage/arrange: für tools/cc/teambild-test.cjs
-  window.HFH_TEAMSHOT = {plan: courtPlan, stage: (o = {}) => { const st = state(); return courtStage(o.team || st.team, st, o.arrows !== false); }, build: o => build(Object.assign({}, opts(), o || {})), parts: PARTS, quick: QUICK, shoot, share: (o, mode) => share(Object.assign({}, opts(), o || {}), mode)};
+  // plan/stage: für tools/cc/teambild-test.cjs, build/later: für tools/cc/teambild.cjs
+  window.HFH_TEAMSHOT = {plan: courtPlan, later: () => notOut(state()), stage: (o = {}) => { const st = state(); return courtStage(o.team || st.team, st, o.arrows !== false); }, build: o => build(Object.assign({}, opts(), o || {})), parts: PARTS, quick: QUICK, shoot, share: (o, mode) => share(Object.assign({}, opts(), o || {}), mode)};
 })();
