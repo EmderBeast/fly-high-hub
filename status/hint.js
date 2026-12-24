@@ -8,13 +8,15 @@
   if (!ls("status:hint")) return;
   const NAME = { hub: "Hub-Seite", db: "Datenbank", chat: "Web-Chat", bot: "Discord-Bot", srv_gl: "Test server Global", srv_jp: "Test server Japan", sim: "Simulator-Version", err: "Fehler der Dienste" };
   const WARN = { full: 1, differs: 1, many: 1 };   // dieselben Hinweise, die auch der Alarm auf GitHub meldet (tools/status/check.mjs)
-  const FIRST = 4e3, AGAIN = 60e3, EVERY = 5 * 60e3;
+  const FIRST = 4e3, AGAIN = 60e3, EVERY = 5 * 60e3, SHUT = 6 * 36e5;
   let box = null, last = 0, wait = 0, misses = 0;
 
-  // Woran man denselben Ausfall wiedererkennt: Teil und Beginn. Fällt die Datenbank aus, kennt den Beginn nur der gerade antwortende Rechner, darum ohne ihn.
-  const sig = hit => hit.map(p => p.id + (p.id === "db" ? "" : ":" + (p.since || ""))).join(" ");
+  // Woran man denselben Ausfall wiedererkennt: Teil und Beginn. Der Datenbank und dem Status-Dienst selbst fehlt ein fester Beginn, dort zählt die Art.
+  const sig = hit => hit.map(p => p.id + ":" + (p.id === "db" ? p.code : p.since || p.code)).join(" ");
+  // Weggeklickt bleibt weg, bis sich etwas ändert. Ohne festen Beginn nur sechs Stunden: der nächste Ausfall sähe sonst genauso aus
+  const shut = key => { const [was, at] = (ls("status:shut") || "").split("|"); return was === key && (!/^gone$|\bdb:/.test(key) || Date.now() - at < SHUT); };
   function show(kind, text, key) {
-    if (ls("status:shut") === key) return hide();   // weggeklickt bleibt weg, bis sich etwas ändert
+    if (shut(key)) return hide();
     if (!box) {
       const css = document.createElement("style");
       css.textContent = `#stHint{position:fixed;left:50%;bottom:calc(var(--bot,0px) + 12px);z-index:36;transform:translateX(-50%);display:flex;align-items:center;gap:12px;width:max-content;max-width:calc(100vw - 16px);padding:8px 8px 8px 14px;border:1px solid var(--c);border-radius:14px;background:var(--h-card,#0f2430);color:var(--h-on,#fff);box-shadow:0 8px 30px rgba(0,0,0,.45);font:600 14px/1.35 var(--h-f-ui,system-ui)}
@@ -23,7 +25,7 @@
       box = document.createElement("div"); box.id = "stHint"; box.lang = "de"; box.setAttribute("role", "status");
       const sign = document.createElement("i"), say = document.createElement("span"), a = document.createElement("a"), x = document.createElement("button");
       sign.setAttribute("aria-hidden", "true"); a.href = "/status/"; a.textContent = "Ansehen"; x.type = "button"; x.textContent = "✕"; x.setAttribute("aria-label", "Hinweis schließen");
-      x.addEventListener("click", () => { ls("status:shut", box.dataset.key); hide(); });
+      x.addEventListener("click", () => { ls("status:shut", box.dataset.key + "|" + Date.now()); hide(); });
       box.append(sign, say, a, x); document.head.append(css); document.body.append(box);
     }
     box.className = kind; box.dataset.key = key; box.hidden = false; box.style.display = "";

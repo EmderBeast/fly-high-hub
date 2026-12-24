@@ -210,7 +210,17 @@ async function hint(b, base) {
   api.is = 'kaputt'; const n2 = api.n; for (let i = 0; i < 30 && api.n === n2; i++) { await p.clock.runFor(15e3); await p.waitForTimeout(60); } ok(api.n === n2 + 1 && !(await seen(p)), 'ein einzelner Aussetzer des Dienstes bleibt still', api.n - n2);
   await p.clock.runFor(75e3); await p.waitForSelector('#stHint'); s = await seen(p); ok(s && s.t === 'Der Status-Dienst antwortet nicht.', 'bleibt er weg, steht es da', s);
   api.is = A.gut; await p.goto(base + '/status/'); await settled(p); ok(await p.evaluate(() => localStorage.getItem('status:hint')) === null, 'abgemeldet: der Merker verschwindet wieder');
-  await p.evaluate(() => localStorage.setItem('status:hint', '1')); api.is = A.datenbank; await p.reload(); await settled(p); ok(await p.evaluate(() => localStorage.getItem('status:hint')) === '1', 'Datenbank weg: der Server kennt niemanden, der Merker bleibt');
+  for (const [is, why] of [[A.datenbank, 'Datenbank weg'], [A.gut, 'Datenbank hakt gerade beim Nachsehen, der Rest sagt noch „in Ordnung“']]) {
+    await p.evaluate(() => localStorage.setItem('status:hint', '1')); api.is = { ...is, who: 'unknown' }; await p.reload(); await settled(p); ok(await p.evaluate(() => localStorage.getItem('status:hint')) === '1', why + ': der Server weiß nicht, wer fragt, der Merker bleibt');
+  }
+  // Datenbank und Status-Dienst haben keinen festen Beginn. Weggeklickt gilt darum nur für dieselbe Art und nur sechs Stunden, sonst bliebe der nächste Ausfall verborgen
+  await p.goto(base + '/leer.html', { waitUntil: 'load' }); await p.clock.runFor(5e3);
+  const next = async (is, ms) => { api.is = is; const n = api.n; await p.clock.fastForward(ms); for (let i = 0; i < 80 && api.n === n; i++) await p.waitForTimeout(25); await p.waitForTimeout(150); const x = await seen(p); return x && x.t; }, shut = () => p.click('#stHint button');
+  let t = await next(answer({ db: { state: 'warn', code: 'full', pct: 83 } }), 6 * M); ok(t === 'Hinweis: Datenbank', 'Datenbank fast voll: Hinweis', t); await shut();
+  t = await next(A.datenbank, 6 * M); ok(t === 'Ausfall: Datenbank, Web-Chat', 'Hinweis weggeklickt, dann fällt sie aus: das steht wieder da', t); await shut();
+  t = await next(A.datenbank, 5 * H); ok(!t, 'weggeklickt: fünf Stunden später noch Ruhe', t); t = await next(A.datenbank, 2 * H); ok(t === 'Ausfall: Datenbank, Web-Chat', 'nach sieben Stunden meldet es sich wieder', t);
+  await next('kaputt', 6 * M); t = await next('kaputt', 2 * M); ok(t === 'Der Status-Dienst antwortet nicht.', 'Status-Dienst weg', t); await shut();
+  t = await next('kaputt', 5 * H); ok(!t, 'ebenso: fünf Stunden Ruhe', t); t = await next('kaputt', 2 * H); ok(t === 'Der Status-Dienst antwortet nicht.', 'danach wieder', t);
   ok(!p.errs.length, 'auch danach keine Fehler', p.errs); await p.context().close();
 }
 

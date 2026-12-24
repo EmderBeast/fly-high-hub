@@ -3,6 +3,7 @@
 //        state   ok | warn | down | unknown, oben der schlechteste von allen; code = kurzes Wort für den Text auf der Seite
 //        log     letzte Ausfälle und Hinweise, to = null: dauert noch an; null = Verlauf gerade nicht lesbar
 //        more    nur für Emder (angemeldet, wie /api/client/review): Stand und Läufe des Bots, Größe der Datenbank, Fehler je Dienst
+//        who     "unknown", wenn jemand angemeldet sein könnte, die Datenbank aber nicht sagen konnte, wer es ist. Sonst fehlt es
 // Antwortet auch dann mit 200, wenn die Datenbank ausfällt: Der Ausfall steht im Inhalt.
 import { check, late, memory } from "../../chat-api/status.js";
 import { cookie } from "../../chat-api/cookie.js";
@@ -24,7 +25,8 @@ export async function onRequest({ request: req, env }) {
     try { mem.out = await check(env, new URL(req.url).origin, mem); } finally { mem.busy = 0; }
   }
   const { more, ...open } = mem.out, broken = open.parts.some(p => p.id === "db" && p.state === "down");
-  const me = cookie(req, "hfh_s") && !broken ? await late(userOf(req, env), 3000).catch(() => null) : null;
+  let me = null;
+  if (cookie(req, "hfh_s")) try { if (broken) throw new Error("no_db"); me = await late(userOf(req, env), 3000); } catch (e) { return json({ ...open, who: "unknown" }, 200, "private, no-store"); }
   if (await isAdmin(me && me.id, env)) return json({ ...open, more }, 200, "private, no-store");
   return json(open, 200, "public, max-age=15");
 }

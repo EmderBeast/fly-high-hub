@@ -246,8 +246,8 @@ function sign(state) { const s = document.createElementNS('http://www.w3.org/200
 // ---------- Daten ----------
 let data = null, bad = '', busy = false, tried = 0, skew = 0;   // bad: '' | 'gone' | 'off'
 // Nur wer den Hub verwaltet, bekommt Einzelheiten. Das merkt sich dieses Gerät, damit der Hinweis im Hub (status/hint.js) hier fragt und sonst nirgends.
-// Ohne Datenbank kennt der Server niemanden: dann bleibt der Merker, wie er ist.
-function remember(j) { const db = j.parts.find(p => p.id === 'db'); try { if (j.more) localStorage.setItem('status:hint', '1'); else if (db && db.state !== 'down') localStorage.removeItem('status:hint'); } catch (e) {} }
+// Konnte der Server nicht nachsehen, wer fragt (who), bleibt der Merker, wie er ist: gerade dann wird der Hinweis gebraucht.
+function remember(j) { try { if (j.more) localStorage.setItem('status:hint', '1'); else if (j.who !== 'unknown') localStorage.removeItem('status:hint'); } catch (e) {} }
 const now = () => Date.now() + skew;                             // geht die Uhr des Geräts falsch, zählt die des Servers
 async function load() {
   if (busy) return; busy = true; tried = Date.now(); $('again').setAttribute('aria-busy', 'true');

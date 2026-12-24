@@ -135,6 +135,32 @@ const never = new Promise(() => {}), STUCK = { prepare: () => ({ bind() { return
   const l = w.log("db"); ok(l.map(x => x.state).join() === "ok,down,ok" && Math.abs(l[1].at - (t - 20e3)) < 500 && l[2].at > l[1].at && l[1].code === "no_answer", "zwei Instanzen haben den Ausfall 20 Sekunden lang gesehen: genau ein Eintrag, mit richtigem Beginn", l);
   ok(s.j.log[0].part === "db" && s.j.log[0].to > s.j.log[0].from, "und er steht mit Dauer in der Liste", s.j.log);
 }
+{ // Zwischen zwei Blicken eines Rechners können Stunden liegen. Was er dazwischen nicht gesehen hat, steht nicht als Ausfall da
+  const w = world(), a = await import("../../functions/api/status.js?lang"), see = () => { a.mem.out = null; return w.get({ f: a.onRequest }); }, back = ms => { for (const k of ["gone", "last", "fine"]) if (a.mem[k]) a.mem[k] -= ms; };
+  const pass = async ms => { w.later(ms); back(ms); await w.beat(FULL); };   // die Zeit vergeht, der Bot meldet sich weiter
+  await w.beat(FULL); await see(); await pass(HOUR); w.fail.on = /./; await see(); a.mem.gone -= 30e3; await see(); w.fail.on = null; await pass(4 * HOUR); let s = await see();
+  ok(w.log("db").length === 1 && st(s.p.db) === "ok/ok", "eine halbe Minute weg, vier Stunden später wieder gefragt: kein Ausfall von vier Stunden", w.log("db"));
+  w.fail.on = /./; await see(); w.fail.on = null; await pass(4 * HOUR); w.fail.on = /./; await see(); w.fail.on = null; s = await see();
+  ok(w.log("db").length === 1 && st(s.p.db) === "ok/ok", "zwei Aussetzer mit vier Stunden Abstand auch nicht", w.log("db"));
+  await pass(HOUR); w.fail.on = /./; for (let i = 0; i < 5; i++) { await see(); w.later(5 * MIN); back(5 * MIN); } w.fail.on = null; s = await see(); const l = w.log("db");
+  ok(l.map(x => x.state).join() === "ok,down,ok" && Math.abs(l[2].at - l[1].at - 25 * MIN) < 5000 && st(s.p.bot) === "unknown/none", "alle fünf Minuten nachgesehen und immer weg: ein Ausfall mit der ganzen Dauer, und der Bot kann nichts dafür", [l, s.p.bot]);
+  await w.beat(FULL); await see(); w.fail.on = /./; await see(); w.fail.on = null; await pass(HOUR); w.later(13 * MIN); back(13 * MIN); s = await see();
+  ok(st(s.p.bot) === "down/silent", "der Bot meldete sich nach dem Aussetzer noch und schweigt seit 13 Minuten: das liegt an ihm", s.p.bot);
+}
+{ // Seit wann sie weg ist, weiß nur ein Rechner, der sie vorher noch erreicht hat. fine = wann das zuletzt war
+  const w = world(), a = await import("../../functions/api/status.js?fine"), see = () => { a.mem.out = null; return w.get({ f: a.onRequest }); }; await w.beat(FULL); await see(); const t = Date.now(); w.fail.on = /./; let s = await see();
+  ok(s.p.db.since >= t && s.p.db.fine > 0 && s.p.db.fine <= t, "Datenbank eben noch erreicht: Beginn bekannt", s.p.db);
+  s = await w.get(); ok(st(s.p.db) === "down/no_answer" && s.p.db.since === null && s.p.db.fine === null, "ein frischer Rechner kennt den Beginn nicht und behauptet auch keinen", s.p.db);
+}
+{ // Der Bot sagt selbst, wenn seine Zeichen nicht ankamen (lost). So steht der richtige Teil im Verlauf, auch wenn niemand hingesehen hat
+  const w = world(), lost = (ms, code, n = 9) => ({ ...FULL, lost: { at: Date.now() - ms, n, code } }); await w.beat(FULL); await w.get(); w.later(6 * HOUR); await w.beat(lost(6 * HOUR - 4 * MIN, 500)); let s = await w.get(), l = w.log("db");
+  ok(w.log("bot").length === 1 && l.map(x => x.state).join() === "ok,down,ok" && l[2].at - l[1].at > 5.9 * HOUR && l[2].at - l[1].at < 6 * HOUR && s.j.state === "ok", "sechs Stunden konnte der Hub nichts speichern: Ausfall der Datenbank, nicht des Bots", [w.log("bot"), l]);
+  w.later(HOUR); await w.beat(lost(HOUR - 4 * MIN, 0)); ok(w.log("bot").length === 1 && w.log("db").length === 3, "keine Verbindung zum Hub: wessen Schuld das war, weiß niemand, also kein Eintrag", [w.log("bot"), w.log("db")]);
+  w.later(9 * MIN); await w.beat(lost(4 * MIN, 500, 1)); ok(w.log("bot").length === 1 && w.log("db").length === 3, "ein einziger vergeblicher Versuch: Aussetzer, kein Ausfall", w.log("db"));
+  w.later(3 * HOUR); await w.beat(lost(HOUR, 503)); l = w.log("bot"); ok(l.map(x => x.state).join() === "ok,down,ok" && Math.abs(l[2].at - l[1].at - 2 * HOUR) < 5000, "erst zwei Stunden still, dann eine Stunde lang vergeblich gesendet: zwei Stunden Ausfall des Bots", l);
+  for (const x of [null, 5, "x", {}, { at: "gestern" }, { at: Date.now() + HOUR, n: 5, code: 500 }, { at: Date.now() - 1000, n: "<b>", code: "<b>" }, { at: -5, n: 5, code: 500 }]) await w.beat({ ...FULL, lost: x });
+  ok(w.log("bot").length === 3 && w.log("db").length === 5 && !/lost|<b>/.test(w.dump()), "Unsinn in lost ändert nichts und wird nicht gespeichert", w.dump());
+}
 for (const first of ["Aufruf", "Lebenszeichen"]) { // Datenbank war eine Stunde weg: der Bot konnte sich nicht melden, ausgefallen ist er deshalb nicht
   const w = world(), a = await import("../../functions/api/status.js?c" + first), see = () => { a.mem.out = null; return w.get({ f: a.onRequest }); }; await w.beat(FULL); await see();
   w.fail.on = /INSERT|UPDATE/; await see(); w.later(HOUR); a.mem.gone -= HOUR; await see(); w.fail.on = null;
@@ -172,6 +198,14 @@ for (const first of ["Aufruf", "Lebenszeichen"]) { // Datenbank war eine Stunde 
   const w = world(), one = await import("../../chat-api/status.js?eins"), two = await import("../../chat-api/status.js?zwei"), reads = () => w.hits.filter(h => h.startsWith("GET")).length;
   await one.check(w.env, "https://x", one.memory()); const n = reads(), s = await two.check(w.env, "https://x", two.memory());
   ok(n === 3 && reads() === 3 && s.parts.find(p => p.id === "sim").v.peak === V, "eine neue Instanz nimmt die Versionen aus der Datenbank, statt die Seiten zu lesen", w.hits);
+}
+{ // Eine Seite antwortet beim Lesen einmal mit einem Fehler. Das darf nicht als „hat keine Version“ hängen bleiben, sonst wäre der Vergleich bis zum nächsten Live-Stellen aus
+  for (const [path, k] of [["/sim/core/manifest.json", "core"], ["/peak/", "peak"]]) {
+    const w = world(), { fetch } = w.env.ASSETS; let broken = true; await w.beat(FULL);
+    w.env.ASSETS = { fetch: async r => broken && r.method === "GET" && new URL(r.url).pathname === path ? new Response("kaputt", { status: 500 }) : fetch(r) };
+    const f = await import("../../functions/api/status.js?r" + k), see = () => { f.mem.out = null; return w.get({ f: f.onRequest }); }; let s = await see(); const first = s.p.sim.v[k]; broken = false; s = await see(); const t = await w.get();
+    ok(first === null && s.p.sim.v[k] === V && t.p.sim.v[k] === V, `${path} lässt sich einmal nicht lesen: beim nächsten Mal steht die Version wieder da`, [first, s.p.sim, t.p.sim]);
+  }
 }
 { // die Seite kommt in vielen kleinen Stücken an
   const bits = new TextEncoder().encode("ä".repeat(500) + `HFH.VERSION = '${V}';` + "x".repeat(500)), w = world();
@@ -263,6 +297,9 @@ for (const first of ["Aufruf", "Lebenszeichen"]) { // Datenbank war eine Stunde 
   s = await w.get({ f }); ok(!s.j.more && !/match guess/.test(s.t), "der nächste Besucher bekommt wieder nur das Öffentliche", s.t);
   const t0 = Date.now(); s = await Promise.race([w.get({ f, h: { cookie: "hfh_s=admin-sitzung" }, e: { ...w.env, ACCOUNTS_DB: STUCK } }), new Promise(r => setTimeout(r, 6000, { t: "keine Antwort" }))]);
   ok(s.s === 200 && !s.j.more && Date.now() - t0 < 5000, "die Datenbank hängt genau beim Nachsehen, wer da fragt: Antwort ohne Einzelheiten statt nie", s.t);
+  ok(s.j.who === "unknown" && /no-store/.test(s.h.get("cache-control")), "und sie sagt, dass sie nicht nachsehen konnte, wer da fragt", [s.j.who, s.h.get("cache-control")]);
+  for (const [c, who] of [[undefined, undefined], ["hfh_s=spieler-sitzung", undefined], ["hfh_s=erfunden", undefined], ["hfh_s=admin-sitzung", undefined]]) { s = await w.get({ f, h: c ? { cookie: c } : {} }); ok(s.j.who === who, `${c || "ohne Anmeldung"}: nachgesehen, kein Vermerk`, s.j.who); }
+  { const x = await import("../../functions/api/status.js?who"); w.fail.on = /./; s = await w.get({ f: x.onRequest, h: { cookie: "hfh_s=admin-sitzung" } }); const no = await w.get({ f: x.onRequest }); w.fail.on = null; ok(s.j.who === "unknown" && !no.j.who, "Datenbank weg: dasselbe, aber nur für jemanden mit Anmeldung", [s.j.who, no.j.who]); }
   const g = await fresh(); await w.get({ f: g }); w.count.n = 0; await many(20, () => w.get({ f: g })); ok(w.count.n === 0, "20 weitere Aufrufe kurz danach: keine Abfrage", w.count.n);
   const m = await import("../../functions/api/status.js?m"), see = () => w.get({ f: m.onRequest }); await see(); m.mem.out.at -= 25e3; const before = m.mem.out.at; w.count.n = 0;
   const rs = await many(30, see); ok(w.count.n <= 3 && rs.every(r => r.s === 200) && m.mem.out.at > before, "30 Aufrufe zugleich, Stand gerade abgelaufen: nur einer rechnet neu (" + w.count.n + " Abfragen)", w.count.n);

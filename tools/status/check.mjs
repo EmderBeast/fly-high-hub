@@ -4,6 +4,7 @@
 //   node tools/status/check.mjs --nur-sehen   prüfen und zeigen, auf GitHub nichts lesen und nichts ändern
 //   PROBE=true                                vorher ein Probealarm: ein Issue anlegen und gleich wieder schließen
 // Regeln: ein Issue je Ausfall. Gemeldet wird erst nach drei Blicken mit Pause dazwischen, geschlossen nach zweien. Was unklar ist, ändert nichts.
+// War etwas zwischen zwei Läufen wieder da und ist jetzt erneut weg, steht das im Verlauf des Hubs: das alte Issue endet, ein neues entsteht.
 // Das Gedächtnis sind die Issues selbst: eine unsichtbare Zeile im Text sagt, wozu sie gehören. Es zählen nur Issues, die GitHub Actions angelegt hat.
 // Ende-Code 0 = geprüft (auch wenn etwas ausgefallen ist, dafür gibt es das Issue), 1 = Prüfen oder Melden ging nicht.
 // Das Protokoll ist öffentlich: hier stehen nur eigene Wörter, nie die Meldung eines Fehlers und nie die Adresse des Downloads.
@@ -89,7 +90,7 @@ function judge(p, out, now) {
   const past = t => Number.isFinite(t) && t > now - 400 * 24 * HOUR ? Math.min(t, now) : null;   // die Uhren gehen nicht ganz gleich, und Unsinn darf den Alarm nicht aufhalten
   const from = past(p.since), since = from ?? past(p.at) ?? now, set = (id, why, at = since) => { out[id] = { state: why ? "down" : "ok", why, since: why ? at : undefined }; };
   if (p.id === "db") {
-    if (p.state === "down") set("db", p.code === "readonly" ? "Lesen geht, Speichern nicht" : "Anmelden, Speichern und Community gehen nicht"); else if (p.state !== "unknown") set("db", "");
+    if (p.state === "down") { set("db", p.code === "readonly" ? "Lesen geht, Speichern nicht" : "Anmelden, Speichern und Community gehen nicht"); out.db.fine = past(p.fine) || 0; } else if (p.state !== "unknown") set("db", "");
     // Schwankt der Wert um die Grenze, soll nicht jedes Mal ein Issue auf- und zugehen: beendet ist es erst mit etwas Abstand
     if (p.code === "full") set("full", Number.isFinite(p.pct) ? `zu ${Math.round(p.pct)} Prozent belegt` : "mindestens 80 Prozent belegt"); else if (Number.isFinite(p.pct) && p.pct < 78) set("full", "");
   }
@@ -100,6 +101,18 @@ function judge(p, out, now) {
   }
   if (p.id === "sim" && p.state !== "unknown") set("sim", p.code === "differs" ? "Kern, CC-Seite, Peak-Seite und Bot haben nicht dieselbe Version" : "");
   if (p.id === "err") { if (p.code === "many") set("err", Number.isFinite(p.n) ? `${Math.round(p.n)} in den letzten 24 Stunden` : "mehr als sonst in den letzten 24 Stunden"); else if (Number.isFinite(p.n) && p.n < 10) set("err", ""); }
+}
+
+/** Wann der gemeldete Ausfall x laut Verlauf des Hubs endete, spätestens `until`. 0 = steht dort nicht. */
+function ended(x, log, until) {
+  const ends = (log || []).filter(o => o && o.part === x.id && Number.isFinite(o.to) && o.to > x.since && o.to <= until).map(o => o.to);
+  return ends.length ? Math.min(...ends) : 0;
+}
+/** Fehlt x noch immer, oder ist das ein neuer Ausfall? → Ende des alten, 0 = derselbe (oder unbekannt: von außen sieht man das nicht).
+ *  Solange die Datenbank weg ist, gibt es keinen Verlauf. Dort zählt, ob der antwortende Rechner sie seit dem gemeldeten Beginn noch erreicht hat. */
+function over(x, look) {
+  const p = look[x.id]; if (!p || p.state !== "down" || x.id === "err") return 0;   // die Fehlerzahl schwankt um ihre Grenze, das ist kein neuer Ausfall
+  return x.id === "db" ? (p.fine > x.since + MIN ? p.fine : 0) : ended(x, look.log, p.since);
 }
 
 // ---------- GitHub ----------
@@ -178,7 +191,7 @@ export async function run(env = process.env, { log = console.log, now = Date.now
     }
 
     // Hinsehen, bis alles entschieden ist: Neues dreimal, Beendetes zweimal, schon Gemeldetes und Gesundes genügt einmal
-    const seen = [], all = (id, state) => seen.every(x => x[id].state === state), has = id => known.some(x => x.id === id);
+    const seen = [], all = (id, state) => seen.every(x => x[id].state === state), has = id => known.some(x => x.id === id && !over(x, seen[seen.length - 1]));
     for (;;) {
       seen.push(await look(s, now()));
       const open = IDS.filter(id => has(id) ? all(id, "ok") && seen.length < SURE : all(id, "down") && seen.length < LOOKS);
@@ -190,15 +203,15 @@ export async function run(env = process.env, { log = console.log, now = Date.now
     if (unsure.length) say("Unklar, darum unverändert: " + [...new Set(unsure.map(id => TEXT[id][0].replace(/ (antworte[nt]|laden|ist|melden) .*/, "")))].join(", ") + ".");
     if (only) return 0;
 
+    const close = async (x, end, more = "") => { const took = await gh.finish(x, now(), end);
+      say((x.open ? `Issue #${x.n} geschlossen: ${TEXT[x.id][1]}${x.id === "probe" ? "" : " Dauer: etwa " + took + "."}` : `Issue #${x.n} war schon von Hand geschlossen: ${TEXT[x.id][1]}`) + more); };
+    for (const x of known) if (fresh.includes(x.id)) await close(x, over(x, last), " Was jetzt fehlt, ist ein neuer Ausfall.");
     let made = 0;
     for (const id of fresh) {
       if (++made > NEW_MAX) { say("Weitere Ausfälle meldet der nächste Lauf."); break; }
       const x = await gh.create(id, last[id], now()); known.push(x); say(`Issue #${x.n} angelegt: ${TEXT[id][0]}${x.mail ? "" : " (ohne Zuweisung, nur mit Nennung)"}.`);
     }
-    for (const x of known) if (x.id === "probe" || seen.length >= SURE && all(x.id, "ok")) {
-      const o = (last.log || []).find(o => o && o.part === x.id && Number.isFinite(o.to) && o.to > x.since && o.to <= now()), took = await gh.finish(x, now(), o && x.open ? o.to : now());   // wann es wirklich vorbei war, weiß der Verlauf des Hubs genauer
-      say(x.open ? `Issue #${x.n} geschlossen: ${TEXT[x.id][1]}${x.id === "probe" ? "" : " Dauer: etwa " + took + "."}` : `Issue #${x.n} war schon von Hand geschlossen: ${TEXT[x.id][1]}`);
-    }
+    for (const x of known) if (x.id === "probe" || seen.length >= SURE && all(x.id, "ok")) await close(x, ended(x, last.log, now()) || now());   // wann es wirklich vorbei war, weiß der Verlauf des Hubs genauer
     return code;
   } catch (e) {
     say(e && e.own ? e.message : "Abbruch: " + ((e && e.name) || "Fehler") + ((/check\.mjs:\d+/.exec((e && e.stack) || "") || [""])[0] && " in " + /check\.mjs:\d+/.exec(e.stack)[0])); return 1;

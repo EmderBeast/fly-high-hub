@@ -1,11 +1,13 @@
 // Lebenszeichen des Discord-Bots (23.12.2026): alle 5 Minuten und einmal nach dem Start. Daraus macht /api/status den Zustand von Bot
 // und Test-Servern. Nur der Bot (wie /api/bot: Authorization: Bot <Discord-Bot-Token> oder Bearer <HFH_BOT_KEY>).
-//   POST /api/bot/alive {v, sim?, start?, jobs?, servers?} → {ok:true}
+//   POST /api/bot/alive {v, sim?, start?, jobs?, servers?, lost?} → {ok:true}
 //        v        Stand des Bots, Pflicht
 //        sim      Version des Simulator-Kerns, z. B. "4.63.322"
 //        start    seit wann er läuft (ms)
 //        jobs     {"<Name>": <Zeit des letzten geglückten Laufs in ms>}, höchstens 20; 0 oder null = noch nie
 //        servers  [{id: "gl"|"jp", up: true|false}]   up = nimmt Verbindungen an
+//        lost     nur beim ersten Zeichen nach Fehlschlägen: {at: <Zeit des ersten vergeblichen Versuchs in ms>, n: <wie viele hintereinander>,
+//                 code: <HTTP-Status des letzten, 0 = keine Verbindung>}. So steht der richtige Teil im Verlauf und nicht der Bot
 // Alles andere wird ignoriert und nicht gespeichert, vor allem keine Adressen.
 import { isBot } from "../../../chat-api/bot.js";
 import { json, err, readJson } from "../../../chat-api/people.js";
