@@ -27,22 +27,27 @@ function konto(rnd, reg) {
 }
 const voll = reg => ({ own: da(reg), lv: new Uint8Array(n).fill(5) });
 
-// ---------------------------------------------------------------- Die bekannten Bestteams (HFH.PTEAM) als Team x mit Platznummern, je Boss und Hauptangreifer nur verschiedene
+// ---------------------------------------------------------------- Die bekannten Bestteams als Team x mit Platznummern: das eigene Bestteam je Karte und Boss (HFH.PTEAM)
+// und die acht festen Reiter der CC-Seite (BEST_B_…). Je Boss und Hauptangreifer nur verschiedene
+function alsX(t, sp) {
+  if (!t || !t.libero || [1, 2, 3, 4, 5, 6].some(k => !t.slots[k])) return null;
+  const s = [1, 2, 3, 4, 5, 6].map(k => t.slots[k].id), e = s.slice(), r = [1, 1, 1, 1, 1, 1]; let z = [];
+  for (const u of (t.subs || []).slice().sort((a, b) => a.afterRally - b.afterRally)) {
+    const k = e.indexOf(u.out), b = Math.max(1, Math.min(4, u.afterRally)); if (k < 0) return null;
+    if (e[k] === s[k]) { e[k] = u.in; r[k] = b; } else if (!z.length && b > r[k]) { z = [k, nr(e[k]), b]; e[k] = u.in; } else return null;
+  }
+  const m = t.attackRest || (t.priority || [])[0] || (t.opening || [])[0], f = t.finisher && K.macher.includes(nr(t.finisher)) ? Math.min(2, +t.finishPoint || 1) : 0;
+  const x = { b: F.BOSS.indexOf(sp), m: nr(m), s: s.map(nr), e: e.map(nr), r, li: nr(t.libero.id), lf: Math.max(0, F.LF.indexOf(t.liberoFor || 'off')), x: [], g: 0, z, f, a: t.concedeFirst ? 1 : 0 };
+  x.x = bank().filter(i => (t.bench || []).some(p => p && p.id === ids[i]) && !x.e.includes(i) && x.z[1] !== i);
+  return e.includes(m) && ![x.m, x.li, ...x.s, ...x.e].some(i => i < 0) && new Set(x.s).size === 6 && new Set(x.e).size === 6 ? x : null;
+}
+let fest = null;
+const reiter = reg => { if (!fest) fest = [...fs.readFileSync(path.join(ROOT, 'cc/index.html'), 'utf8').matchAll(/^const BEST_B_(G|JP)_([RPQB]) = (\{.*\});\s*$/gm)].map(q => ({ reg: q[1] === 'G' ? 'gl' : 'jp', sp: F.BOSS.find(b => b[0].toUpperCase() === q[2]), t: JSON.parse(q[3]) })); return fest.filter(q => q.reg === reg); };
 function bekannte(reg) {
   const C = motor(), P = C.PTEAM[reg].T, out = [], schon = new Set(); let weg = 0;
-  for (const id of Object.keys(P)) for (const sp of Object.keys(P[id])) {
-    const t = R.ptTeam(C, reg, +id, sp); if (!t || !t.libero) { weg++; continue; }
-    const s = [1, 2, 3, 4, 5, 6].map(k => t.slots[k] ? t.slots[k].id : 0), e = s.slice(), r = [1, 1, 1, 1, 1, 1]; let z = [], geht = true;
-    for (const u of (t.subs || []).slice().sort((a, b) => a.afterRally - b.afterRally)) {
-      const k = e.indexOf(u.out), b = Math.max(1, Math.min(4, u.afterRally)); if (k < 0) { geht = false; break; }
-      if (e[k] === s[k]) { e[k] = u.in; r[k] = b; } else if (!z.length && b > r[k]) { z = [k, nr(e[k]), b]; e[k] = u.in; } else { geht = false; break; }
-    }
-    const m = t.attackRest || (t.priority || [])[0] || (t.opening || [])[0], f = t.finisher && K.macher.includes(nr(t.finisher)) ? Math.min(2, +t.finishPoint || 1) : 0;
-    const x = { b: F.BOSS.indexOf(sp), m: nr(m), s: s.map(nr), e: e.map(nr), r, li: nr(t.libero.id), lf: Math.max(0, F.LF.indexOf(t.liberoFor || 'off')), x: [], g: 0, z, f, a: t.concedeFirst ? 1 : 0 };
-    x.x = bank().filter(i => (t.bench || []).some(p => p.id === ids[i]) && !x.e.includes(i) && x.z[1] !== i);
-    if (!geht || !e.includes(m) || [x.m, x.li, ...x.s, ...x.e].some(i => i < 0) || new Set(x.s).size < 6 || new Set(x.e).size < 6) { weg++; continue; }
-    const k = F.schluessel(x); if (!schon.has(k)) { schon.add(k); out.push({ x, id: +id }); }
-  }
+  const rein = (id, t, sp) => { const x = alsX(t, sp); if (!x) { weg++; return; } const k = F.schluessel(x); if (!schon.has(k)) { schon.add(k); out.push({ x, id }); } };
+  for (const q of reiter(reg)) rein(q.t.attackRest || 0, q.t, q.sp);
+  for (const id of Object.keys(P)) for (const sp of Object.keys(P[id])) rein(+id, R.ptTeam(C, reg, +id, sp), sp);
   return Object.assign(out, { weg });
 }
 // Diese Karten helfen allein von der Bank aus (gemessen: gleiche Startwerte mit und ohne sie, tools/me/finder/LIESMICH.md)
