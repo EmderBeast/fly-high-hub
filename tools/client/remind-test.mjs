@@ -86,6 +86,16 @@ raw.prepare(`INSERT INTO client_remind (uid, region, game_uid, k, at, title, tex
 raw.prepare(`UPDATE client_remind SET sent = -1 WHERE uid = ? AND sent = 0 AND k != 'gone:1'`).run(UID.b);
 raw.prepare(`DELETE FROM client_tokens WHERE uid = ?`).run(UID.b);
 ok((await botCall({ op: "claim" })).j.items.length === 0 && raw.prepare(`SELECT sent FROM client_remind WHERE k = 'gone:1'`).get().sent === -1, "ohne verbundenen Client: nichts mehr verschickt");
+// Geschriebene Zeilen sind am Tag knapp: gezählt werden geänderte Einträge, nicht die Aufrufe
+{ const all = (i, n = LIST_MAX) => plan(Array.from({ length: n }, (_, j) => E("lim:" + j, now + 600 + i * 100 + j)), { game_uid: "50000" });
+  const writes = () => raw.prepare(`SELECT total_changes() AS n`).get().n, stored = () => raw.prepare(`SELECT MIN(at) AS n FROM client_remind WHERE uid = ? AND game_uid = '50000'`).get(UID.a).n;
+  const was = writes(); let last = -1, no = null;
+  for (let i = 0; i < 100 && !no; i++) { const r = await call("a", "PUT", all(i)); if (r.s === 200) last = i; else no = r; }
+  ok(no && no.s === 429 && no.j.error === "limit" && last >= 40 && writes() - was < 2500, `am Tag ist nach ${(last + 1) * LIST_MAX} geänderten Einträgen Schluss (${writes() - was} Zeilen geschrieben)`);
+  ok(stored() === now + 600 + last * 100 && (await call("a")).s === 200, "der letzte Plan bleibt stehen");
+  const same = await call("a", "PUT", all(last)); ok(same.s === 200 && same.j.planned === LIST_MAX, "derselbe Plan noch einmal geht weiter und zählt nicht");
+  ok((await call("a", "PUT", all(last, 30))).j.planned === 30 && (await call("a", "PUT", all(last + 1))).s === 429, "weglassen geht weiter, Neues erst morgen wieder");
+}
 // Schalter aus löscht alles
 ok((await call("a", "DELETE")).s === 200 && (await call("a")).j.on === false && raw.prepare(`SELECT COUNT(*) AS n FROM client_remind WHERE uid = ?`).get(UID.a).n === 0, "Schalter aus: alles gelöscht");
 ok(raw.prepare(`SELECT COUNT(*) AS n FROM client_remind WHERE uid = ?`).get(UID.b).n > 0, "andere Konten unberührt");
