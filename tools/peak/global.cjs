@@ -10,7 +10,7 @@
 const fs = require("fs"), path = require("path"), vm = require("vm");
 const { jsonAfter } = require("../me/lib.cjs");
 const PEAK = path.join(__dirname, "../../peak"), FILE = path.join(PEAK, "peak-meta-cal.js"), CHECK = process.argv.includes("--check");
-const page = fs.readFileSync(path.join(PEAK, "index.html"), "utf8");
+const page = require("../peak-seite.cjs")(PEAK);
 const line = (start) => { const i = page.indexOf("\n" + start); if (i < 0) throw new Error("peak/index.html: " + start + " fehlt"); return page.slice(i + 1, page.indexOf("\n", i + 1)); };
 const ctx = vm.createContext({ HFH: {} });
 vm.runInContext([line("HFH.SP_ORDER = "), line("HFH.GLOBAL_LAST = "), line("HFH.isGlobal = ")].join("\n"), ctx);
@@ -30,9 +30,9 @@ const text = fs.readFileSync(FILE, "utf8").split("\n").map((l) => {
   return m[1] + JSON.stringify(list) + m[4];
 }).join("\n");
 if (n !== (text.match(/"src":/g) || []).length) throw new Error("nicht alle Teams in peak-meta-cal.js gefunden");
-// ältere Teams stehen direkt in peak/index.html: nur melden
+// ältere Teams stehen im Grundstand peak/peak-meta-base.js: nur melden
 const M = jsonAfter(page, "window.PEAK_META = ");
-for (const side of ["atk", "def"]) for (const c of M[side]) { if (c.hist || !c.team || !c.team.slots) continue; const g = zaehlt(c); if (g === !!c.global) continue; say(c, side, g); console.log("  steht in peak/index.html (window.PEAK_META), dort von Hand ändern"); other++; }
+for (const side of ["atk", "def"]) for (const c of M[side]) { if (c.hist || !c.team || !c.team.slots) continue; const g = zaehlt(c); if (g === !!c.global) continue; say(c, side, g); console.log("  steht in peak/peak-meta-base.js (window.PEAK_META), dort von Hand ändern"); other++; }
 if (CHECK) { console.log(changed + other ? `${changed + other} Teams falsch einsortiert: node tools/peak/global.cjs` : "alle Teams richtig einsortiert"); process.exit(changed + other ? 1 : 0); }
 if (changed) fs.writeFileSync(FILE, text);
 console.log(`${changed} von ${n} Teams in peak-meta-cal.js geändert`); process.exit(other ? 1 : 0);

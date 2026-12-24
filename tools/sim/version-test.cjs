@@ -15,7 +15,7 @@ try {
   for (const f of ['cc/index.html', 'peak/index.html']) ok((fs.readFileSync(path.join(ROOT, f), 'utf8').match(RE) || [])[1] === core, `${f} zeigt die Version des Kerns (${core})`);
 
   for (const d of ['sim/core', 'wiki/lib', 'cc/data']) fs.mkdirSync(file(d), {recursive: true});
-  fs.mkdirSync(file('peak')); fs.cpSync(path.join(ROOT, 'sim/core'), file('sim/core'), {recursive: true});
+  fs.cpSync(path.join(ROOT, 'peak/data'), file('peak/data'), {recursive: true}); fs.cpSync(path.join(ROOT, 'sim/core'), file('sim/core'), {recursive: true});
   for (const f of ['cc/index.html', 'peak/index.html', 'wiki/lib/engine.js', ...fs.readdirSync(path.join(ROOT, 'cc/data')).filter(f => f.startsWith('changelog.')).map(f => 'cc/data/' + f)]) fs.copyFileSync(path.join(ROOT, f), file(f));
   const old = "HFH.VERSION = '4.0.1'";
   fs.writeFileSync(file('peak/index.html'), read('peak/index.html').replace(RE, old));
