@@ -44,6 +44,8 @@ const SCHEMA = [
   `CREATE TABLE IF NOT EXISTS com_reports (target TEXT NOT NULL, uid TEXT NOT NULL, created INTEGER, PRIMARY KEY (target, uid))`,
   `CREATE TABLE IF NOT EXISTS com_seen (uid TEXT PRIMARY KEY, t INTEGER)`
 ];
+// Bilder gibt es hier ohne Anmeldung nur von Leuten, von denen gerade etwas zu sehen ist. Wer nur im Chat ist, den zeigt client/people mit Anmeldung
+const SEEN_HERE = `SELECT 1 AS x FROM client_faces f WHERE f.id = ? AND (${["posts", "sugs", "comments"].map(t => `EXISTS (SELECT 1 FROM com_${t} WHERE uid = f.uid AND hidden = 0)`).join(" OR ")})`;
 // Spalten, die nach dem ersten Anlegen dazukamen, einzeln: gibt es sie schon, meldet ALTER "duplicate column", das ist in Ordnung.
 // com_reports.done: 0 = offen, 1 = entschieden, 2 = entschieden und danach von derselben Person noch einmal gemeldet
 const LATER = [`ALTER TABLE com_reports ADD COLUMN reason TEXT`, `ALTER TABLE com_reports ADD COLUMN note TEXT`, `ALTER TABLE com_reports ADD COLUMN done INTEGER NOT NULL DEFAULT 0`];
@@ -321,7 +323,7 @@ export async function onRequest({ request: req, env, params }) {
     if (a === "comments" && !b) return m === "GET" ? listComments(env, url, u) : m === "POST" ? addComment(req, env, u, null) : err("method", 405);
     if (a === "comments" && /^\d{1,12}$/.test(b || "") && m === "DELETE") return del(env, u, "comments", b);
     if (a === "counts" && m === "GET") return counts(env, url);
-    if (a === "face" && m === "GET") return /^[a-z2-9]{16}$/.test(b || "") && await faceOf(env.ACCOUNTS_DB, b) || err("not_found", 404);
+    if (a === "face" && m === "GET") return /^[a-z2-9]{16}$/.test(b || "") && await env.ACCOUNTS_DB.prepare(SEEN_HERE).bind(b).first().catch(() => null) && await faceOf(env.ACCOUNTS_DB, b) || err("not_found", 404);
     if (a === "report" && m === "POST") return report(req, env, u);
     if (a === "reports" && m === "GET") return u && u.admin ? reportList(env) : err("forbidden", 403);
     if (a === "hide" && m === "POST") {

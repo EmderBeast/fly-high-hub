@@ -35,9 +35,11 @@ const MARK = /\p{M}/u, ACCENT = /\p{Script=Inherited}/u, MARKS = 8, ACCENTS = 3;
 const PIC = /\p{Extended_Pictographic}/u, TINT = /[\p{Emoji_Modifier}\ufe0f]/u, KEY = /[0-9#*]/;
 const JOINS = new RegExp(`[${"Arabic Syriac Devanagari Bengali Gurmukhi Gujarati Oriya Tamil Telugu Kannada Malayalam Sinhala Khmer".split(" ").map(x => `\\p{Script=${x}}`).join("")}]`, "u");
 const FLAG = /^\u{1f3f4}\u{e0067}\u{e0062}(?:\u{e0065}\u{e006e}\u{e0067}|\u{e0073}\u{e0063}\u{e0074}|\u{e0077}\u{e006c}\u{e0073})\u{e007f}/u;
+// So viel vom Eingeschickten wird überhaupt angesehen: Ein Text von 2 MB kostete sonst fast eine Sekunde, auch wenn am Ende 200 Zeichen übrig bleiben
+const most = (s, n) => String(s == null ? "" : s).slice(0, n > 0 ? n * 8 : 4000);
 export function clean(s, n) {
   // jeder Zeilenumbruch ist derselbe, ein Tabulator ist ein Leerzeichen
-  const a = [...String(s == null ? "" : s).replace(/\r\n?|[\v\f\u0085\u2028\u2029]/g, "\n").replace(/\t/g, " ")], out = []; let base = "", marks = 0, accents = 0;   // base = letztes Zeichen, das kein Akzent ist
+  const a = [...most(s, n).replace(/\r\n?|[\v\f\u0085\u2028\u2029]/g, "\n").replace(/\t/g, " ")], out = []; let base = "", marks = 0, accents = 0;   // base = letztes Zeichen, das kein Akzent ist
   for (let i = 0; i < a.length; i++) {
     const c = a[i], was = out[out.length - 1] || "", next = a[i + 1] || "";
     if (c === "\u{1f3f4}" && FLAG.test(a.slice(i, i + 7).join(""))) { out.push(...a.slice(i, i + 7)); i += 6; base = c; marks = accents = 0; continue; }
@@ -57,7 +59,7 @@ const cut = (t, n) => { t = [...t].slice(0, n).join("").replace(/(?:\u{1f3f4}[\u
 /** Ein Name: eine Zeile, höchstens 64 Zeichen, unsichtbar verbunden sind nur Emojis. "" = kein Name. */
 export const cleanName = s => cut(clean(s).replace(/\u200c|(?<![\p{Extended_Pictographic}\p{Emoji_Modifier}\ufe0f])\u200d/gu, "").replace(/\s+/g, " "), 64);
 /** Ein kurzer Text in einer Zeile. */
-export const cleanLine = (s, n) => typeof s === "string" ? cut(clean(s).replace(/\s+/g, " "), n) : "";
+export const cleanLine = (s, n) => typeof s === "string" ? cut(clean(most(s, n)).replace(/\s+/g, " "), n) : "";
 export const hasLink = s => /(https?:\/\/|www\.|discord\.gg|\b[a-z0-9-]{2,}\.(?:com|net|org|gg|io|me|ru|xyz|info|de|co|link|app|dev|site|online|top|shop)\b)/i.test(String(s).normalize("NFKC"));
 export const normCode = c => { const s = String(c || "").toUpperCase().replace(/[^A-Z0-9]/g, ""); return s.length === 8 ? s.slice(0, 4) + "-" + s.slice(4) : null; };
 
@@ -106,7 +108,8 @@ export async function report(db, u, target, reason, note) {
 export const newId = () => { const A = "abcdefghijkmnpqrstuvwxyz23456789", b = crypto.getRandomValues(new Uint8Array(16)); return [...b].map(x => A[x % 32]).join(""); };
 const ensureFaces = schema([`CREATE TABLE IF NOT EXISTS client_faces (id TEXT PRIMARY KEY, uid TEXT UNIQUE NOT NULL)`]);
 /** So sehen andere jemanden: der Name geputzt, `face` = zufällige Nummer der Person (zeigt nichts über ihr Konto), statt `avatar` dieselbe Nummer.
-    Das Bild dazu liefert GET /api/client/people?img= (mit Anmeldung) und /api/com/face/<Nummer>. Braucht `uid` oder `avatar`. */
+    Das Bild dazu liefert GET /api/client/people?img= (mit Anmeldung) und /api/com/face/<Nummer> (wer in der Community zu sehen ist). Braucht `uid`
+    oder `avatar`. Eine Nummer bekommt nur, wer ein Konto hat: Ist es gelöscht, entsteht keine neue. */
 export async function faces(db, rows) {
   const uid = r => r.uid || (r.avatar ? "d" + r.avatar.split("/")[0] : ""), all = [...new Set(rows.map(uid).filter(Boolean))], ids = new Map();
   const get = async part => {
@@ -118,7 +121,7 @@ export async function faces(db, rows) {
     for (let i = 0; i < all.length; i += 80) {
       const part = all.slice(i, i + 80); await get(part);
       const none = part.filter(x => !ids.has(x));
-      if (none.length) { await db.batch(none.map(x => db.prepare(`INSERT OR IGNORE INTO client_faces (id, uid) VALUES (?, ?)`).bind(newId(), x))); await get(none); }
+      if (none.length) { await db.batch(none.map(x => db.prepare(`INSERT OR IGNORE INTO client_faces (id, uid) SELECT ?, id FROM users WHERE id = ?`).bind(newId(), x))); await get(none); }
     }
   } catch (e) { console.log("[faces] " + (e && e.message)); }   // lieber ohne Bild als gar keine Antwort
   for (const r of rows) { r.name = cleanName(r.name) || "?"; r.face = ids.get(uid(r)) || ""; if (r.avatar) r.avatar = r.face; }

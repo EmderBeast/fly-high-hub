@@ -79,6 +79,13 @@ ok((await call(null, "GET", "counts?targets=v:cc-inarizaki,v:leer")).j.counts["v
   const pic = n => onRequest({ env: { ACCOUNTS_DB: db }, params: { path: ["face", n] }, request: new Request("https://x/api/com/face/" + n) }), r = await pic(nr);
   ok(r.status === 200 && r.headers.get("content-type") === "image/png" && got.join() === `https://cdn.discordapp.com/avatars/${PIC}.png?size=64`, "das Bild dazu holt der Hub, auch ohne Anmeldung");
   const none = await Promise.all(["aaaaaaaaaaaaaaaa", "../" + nr, PIC, ""].map(pic)); ok(none.every(x => x.status === 404) && got.length === 1, "andere Nummern und Adressen geben nichts");
+  // Wer nur im Chat ist, hat auch eine Nummer. Sein Bild gibt es hier ohne Anmeldung nicht, und wessen Beiträge alle ausgeblendet sind, auch nicht
+  raw.prepare(`INSERT INTO users VALUES ('df', 'Nur im Chat', ?)`).run("999888777666555444/" + "cd".repeat(16)); raw.prepare(`INSERT INTO client_faces (id, uid) VALUES (?, 'df')`).run("chatnurchatnurch");
+  const hide = by => { for (const t of ["posts", "sugs", "comments"]) raw.exec(`UPDATE com_${t} SET hidden = hidden + ${by} WHERE uid = 'db'`); }, chat = (await pic("chatnurchatnurch")).status; hide(2); const weg = (await pic(nr)).status; hide(-2);
+  ok(chat === 404 && weg === 404 && got.length === 1 && (await pic(nr)).status === 200, `Bilder ohne Anmeldung nur von Leuten, von denen hier etwas zu sehen ist (${chat}, ${weg})`);
+  // Konto gelöscht, ein Beitrag von ihm steht noch da: Beim Ansehen entsteht keine neue Nummer mit seiner Konto-ID
+  raw.exec(`CREATE TEMP TABLE merk AS SELECT * FROM users WHERE id = 'db'; DELETE FROM users WHERE id = 'db'; DELETE FROM client_faces WHERE uid = 'db'`); const ohne = JSON.stringify([(await call(null, "GET", "posts")).j, (await call("d", "GET", "posts/" + P.id)).j]), neu = raw.prepare(`SELECT COUNT(*) AS n FROM client_faces WHERE uid = 'db'`).get().n;
+  raw.exec(`INSERT INTO users SELECT * FROM merk; DROP TABLE merk`); raw.prepare(`INSERT INTO client_faces (id, uid) VALUES (?, 'db')`).run(nr); ok(neu === 0 && ohne.includes("Helfer") && !ohne.includes(DID), "gelöschtes Konto: der Beitrag bleibt lesbar, eine neue Nummer entsteht nicht");
   da = false; ok((await pic(nr)).status === 404, "Bild bei Discord weg: 404"); globalThis.fetch = real; }
 // Melden und Löschen
 for (const w of ["a", "c"]) await call(w, "POST", "report", { target: "c:" + C1.id });

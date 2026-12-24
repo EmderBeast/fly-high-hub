@@ -59,7 +59,7 @@ async function kern() {
   ok(!/\[(number|email)\]/.test(row.text), "Datumsangaben kommen heil an: " + JSON.stringify(row.text.split("\n")[1]));
   // Das Fenster warnt genau dann, wenn der echte Dienst etwas schwärzt. Bausteine in allen Paaren: der eine Nachbar darf den anderen nicht verdecken
   const teile = ["https://discord.com/channels/123456789012345678/1", "https://youtu.be/12345678901", "12/16/2026", "2026-12-23", "2026-12-23 12:00", "12 34 56 78 90 12", "+49 170 1234567", "x.org/a/1234567890123", "me@example.org", "120 500 98 200", "12 %", "discord.gg/1234567890123", "(www.youtube.com/watch?v=1234567890123)",
-    "02-2012-3456", "12/2026 - 01/2027", "25-20 27-25 15-13", "924000000", "UID", "téléphone"];
+    "02-2012-3456", "12/2026 - 01/2027", "25-20 27-25 15-13", "924000000", "UID", "téléphone", "Score", "Match 3-1 25-20 25-18", "seit 12/2026 25"];
   const zeilen = f => { const t = fs.readFileSync(path.join(ROOT, f), "utf8"), a = t.indexOf("// >>> Nummern schwärzen"), z = t.indexOf("// <<<", a); return a > 0 && z > a ? t.slice(a, z).split("\n").map(s => s.trim()).join("\n") : f; };
   ok(zeilen("functions/api/client/feedback.js") === zeilen("hub/wrong.js"), "Fenster und Dienst schwärzen mit denselben Zeilen");
   let nr = 0; const falsch = [];
@@ -68,6 +68,15 @@ async function kern() {
     if ((W.blacked(text) || "") !== (da.includes("[email]") ? "mail" : da.includes("[number]") ? "number" : "")) falsch.push(text + " → " + da);
   }
   ok(!falsch.length && W.blacked(teile[5]) === "number" && !W.blacked(teile[0]) && !W.blacked(r.text), `was der Dienst schwärzt, weiß das Fenster vorher (${nr} Texte) ${falsch.slice(0, 3).join(" | ")}`);
+  // Was lesbar bleibt (der Beleg) und was nicht (Telefon, Konto, Spielernummer), beim echten Dienst
+  const lesbar = ["Score 924000000", "924000000 Punkte im CC", "Ergebnis 924000000 statt 261000000", "mi puntuación: 924000000 puntos", "Player score 924000000", "924000000 mit SP Bokuto", "im CC 924000000", "Match 3-1 25-20 25-18 22-25 25-23", "25-20 25-18 12-10", "5-3 5-4 5-2", "30-28 21-23 16-16", "seit 12/2026 25 Pulls", "12/2026 10 Uhr", "924.000.000 und 924,000,000"],
+    schwarz = ["Kontonummer 123456789", "Handynummer 123456789", "móvil 999000111", "celular 999000111", "ruf mich an 151234567", "Team Bokuto, ruf an 151234567", "Team Karasuno sucht noch wen: 151234567", "123456789", "My id 123456789, score 50", "Score von Konto 123456789", "02-2012-3456", "02-2026-3456", "02/2026 345678", "12-34 56-78 90-12", "+49 170 1234567", "06 12 34 56 78", "Score\n123456789"], anders = [];
+  for (const [texte, soll] of [[lesbar, false], [schwarz, true]]) for (const text of texte) { await D.post(JSON.stringify({ text: text + " ." }), `10.4.0.${nr++ & 255}`); if (/\[number\]/.test(D.liste().pop().text) !== soll || (W.blacked(text) === "number") !== soll) anders.push(text + " → " + D.liste().pop().text); }
+  ok(!anders.length, `Punkte, Sätze und Monate bleiben lesbar, Nummern von Leuten nicht (${lesbar.length + schwarz.length}) ${anders.join(" | ")}`);
+  // Das Fenster rechnet am fertigen Text: Name der Seite, Text und Zitat stehen dort zusammen, färben aber nicht aufeinander ab
+  const an = []; for (const [mehr, soll] of [[{ name: "Konto", text: "Score 924000000", quote: "" }, false], [{ text: "Falsch in meinem Account", quote: "924000000" }, true], [{ text: "Meine Punkte", quote: "924000000" }, true], [{ text: "falsch", quote: "Score 924000000" }, false], [{ name: "Konto 123 456 789 0", text: "Score stimmt nicht", quote: "" }, false]]) {
+    const m = { ...r, ...mehr }; await D.post(JSON.stringify(W.payload(m)), `10.5.0.${nr++ & 255}`); const da = D.liste().pop().text.split("\nSeite: ")[0]; if ((W.warns(m) === "number") !== soll || da.includes("[number]") !== soll) an.push(JSON.stringify(mehr) + " → " + da); }
+  ok(!an.length, "Warnung im Fenster = was der Dienst an Text und Zitat schwärzt " + an.join(" | "));
   // Markierte Tabellenzeilen: die Zellen kommen mit Tabulator, die Zeilen mit Umbruch. Ohne Trenner sähe „12 345 678 90“ wie eine Telefonnummer aus
   const tab = W.payload({ ...r, quote: "KENMA\t120500\t98200\t4300\nOIKAWA\t118000\t97000\n12\n345\n678\n90" }); await D.post(JSON.stringify(tab), "10.0.0.3");
   ok(!/\[number\]/.test(D.liste().pop().text) && tab.text.includes("120500 | 98200 | 4300") && tab.text.includes("12 | 345 | 678 | 90"), "markierte Tabellenzeile kommt mit allen Zahlen an: " + (/„(.*)“/.exec(tab.text) || [])[1]);
