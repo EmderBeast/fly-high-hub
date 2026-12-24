@@ -4038,7 +4038,7 @@ body {
 .qs-row .apf-l { align-self: end; }
 .qs-row .sbp { width: 100%; max-width: 86px; }
 </style>
-<script src="../wiki/lib/release.js"></script><script src="../wiki/lib/relorder.js"></script><link rel="stylesheet" href="/hub/portrait.css?v=2"><script src="/hub/portrait.js?v=2"></script><!-- 17.12.2026: round portraits like the game -->
+<script src="../wiki/lib/release.js"></script><script src="../wiki/lib/relorder.js"></script><link rel="stylesheet" href="/hub/portrait.css?v=2"><script src="/hub/portrait.js?v=2"></script><script src="/hub/teamtested.js?v=1"></script><!-- 17.12.2026: round portraits like the game -->
 <div class="app" id="app" data-tab="pk-meta">
   <nav class="snav" id="snav" aria-label="Bereiche"></nav>
   <div class="navshade" id="navShade" hidden></div>
@@ -13645,7 +13645,7 @@ function teamRow(c, w, k, label, btn) {
   const cf = `<button type="button" class="pk-cf" aria-expanded="false" title="Spielfeld zeigen"><span class="pk-cfh">${ids.map(id => headOf(subIn[id] || id)).join('')}${c.li ? `<span class="pk-cfl">${headOf(c.li)}</span>` : ''}</span>${tags}<span class="pk-cfa" aria-hidden="true">▾</span></button>`;
   return `<div class="pk-row pk-t${k === 0 ? ' top' : ''}" data-mukey="${muKey(c)}"><div class="pk-th"><span class="pk-rk">${k + 1}</span>
       <div class="pk-wr"><b>${pct(w)}</b><small>${label}</small><span class="pk-bar"><i style="width:${Math.round(w * 100)}%"></i></span></div>${btn}</div>
-    ${cf}<div class="pk-ln">${line}${tags}</div>${muBox(c)}${whyBox(c)}</div>`;
+    ${cf}<div class="pk-ln">${line}${tags}</div>${muBox(c)}${whyBox(c)}${HFH.teamTestedHtml ? HFH.teamTestedHtml(c.team, {lang: S.lang, mode: 'peak', srv: S.pool === 'japan' ? 'jp' : 'gl', cls: 'ttd-pk'}) : ''}</div>`;
 }
 // 08.12.2026 (the owner: "eine gute Beschreibung zu den Meta-Teams: warum sie gut sind, welche Spieler gute Chemie haben, warum die
 // Rotation so ist"): a box under every meta team, written from the team's data: game plan (specialty, counters), chemistry (bonds,
