@@ -417,7 +417,8 @@
   let beat = 0;   // zählt nur, während der Tab läuft: Ist er weggelegt, kommen auch seine Meldungen erst später
   function write(k, v) { const same = ls.get(k) === v; if (!ls.set(k, v)) return false; if (docOf(k)) { if (!same) (echo[k] = echo[k] || []).push([v, beat]); heard[k] = v; } return true; }
   function put(k, v) {
-    const before = ls.get(k), doc = docOf(k), h = held[k]; if (!write(k, v)) return false;
+    const before = ls.get(k), doc = docOf(k), h = held[k], both = PAIR.map(ls.get); if (!write(k, v)) return false;
+    if (PAIR.includes(k) && !PAIR.some(z => held[z] && held[z].doc === doc)) PAIR.forEach((z, i) => { calm[z] = both[i]; });   // so kennt die App beide
     if (doc) held[k] = { doc, knows: h && h.doc === doc ? h.knows : before, put: v }; else delete held[k]; return true;
   }
   // Ein anderer Tab oder eine andere App hat geschrieben. Der Browser meldet das der Reihe nach jedem Rahmen, der es nicht selbst war, auch das von hier (echo).
@@ -448,8 +449,8 @@
       if (!ok) { for (const k of keys) { meta.miss[k] = 1; if (K[k] === null) delete meta.h[k]; else meta.h[k] = mark(k, K[k]); } saveMeta(); }   // passt nicht hinein: noch einmal aus dem Konto holen
     }
     if (ours) for (const k in wrote) if (!late.has(unitOf(k))) delete wrote[k];
-    if (docOf(PROFILES)) { const v = PAIR.map(ls.get); if (PAIR.every((k, i) => clear(k, v[i]))) PAIR.forEach((k, i) => { calm[k] = v[i]; }); }
-    return !late.size;
+    const v = PAIR.map(ls.get), quiet = !docOf(PROFILES) || PAIR.every((k, i) => clear(k, v[i])); if (quiet) PAIR.forEach((k, i) => { calm[k] = v[i]; });
+    return force || quiet && !late.size;
   }
   // Eingearbeitet, sobald alle Meldungen da sind. Fehlt nach etwa einer Sekunde noch eine, kommt sie nicht mehr: Dann war es die App hier
   let settling = null;
