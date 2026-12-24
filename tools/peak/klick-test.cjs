@@ -25,7 +25,7 @@ let bad = 0; const ok = (x, t) => { if (!x) bad++; console.log((x ? 'ok   ' : 'F
     await c.addInitScript(ls => { try { if (!sessionStorage.i) { sessionStorage.i = 1; for (const k in ls) localStorage.setItem(k, ls[k]); } } catch (e) { /* leere Seite */ } }, {'hfh:lang': 'de', 'peak.runs': '20', ...ls});
     await p.goto(BASE + url, {waitUntil: 'load'}); return p;
   };
-  const seite = async (size, ls) => { const p = await open(size, '/peak/index.html', ls); await p.waitForFunction(() => window.HFH && HFH.peakGearApi && document.querySelector('#view').children.length); return p; };
+  const seite = async (size, ls) => { const p = await open(size, '/peak/index.html', ls); await p.waitForFunction(() => window.HFH && HFH.peakGearApi && document.querySelector('#view').children.length && !document.querySelector('#view .pk-laden')); return p; };   // .pk-laden: der Teil der Seite lädt noch
   const S = (p, f, a) => p.evaluate(([f, a]) => (0, eval)(f)(HFH.peakGearApi.S, a), [String(f), a]);
   const clean = (p, t) => ok(!p.errs.length, t + ': kein Fehler auf der Seite' + (p.errs.length ? ': ' + p.errs.slice(0, 2).join(' · ') : ''));
 
