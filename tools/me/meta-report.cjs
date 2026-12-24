@@ -65,8 +65,9 @@ const it = (s, de, en) => s.items.push({ de, en });
     if (inn.length || out.length) neu.add(/^b_jp/.test(k) ? 'jp' : 'gl');
     if (inn.length || out.length) it(s, `${TAB[k]}: neu **${inn.map(nm).join(', ')}** für ${out.map(nm).join(', ')}${Math.abs(d) >= 0.5 ? ` (Score ${sign(d, 1)} %)` : ''}.`, `${TAB[k]}: **${inn.map(nm).join(', ')}** in for ${out.map(nm).join(', ')}${Math.abs(d) >= 0.5 ? ` (score ${sign(d)}%)` : ''}.`);
   }
-  // Wie viel stärker sie sind, steht auf der CC-Seite (TL3_NEW), gemessen mit denselben Regeln. Einmal, wenn die Teams kommen: Sind später nur ihre Punkte nachgemessen, ist das nichts Neues
-  for (const [reg, N] of Object.entries(C1.tl3.neu)) if (neu.has(reg) && JSON.stringify(((C0.tl3.neu || {})[reg] || {}).v) !== JSON.stringify(N.v)) it(s, `${reg === 'gl' ? 'Global' : 'Japan'}: Die neuen Teams machen **${N.from} bis ${N.to} %** mehr Punkte als die davor.`, `${reg === 'gl' ? 'Global' : 'Japan'}: the new teams score **${N.from} to ${N.to}%** more than the ones before.`);
+  // Wie viel stärker sie sind, steht auf der CC-Seite (TL3_NEW), gemessen mit denselben Regeln: mehr als die Teams, mit denen die Tierliste gerechnet ist. Waren vor einer Woche schon neuere da,
+  // passt die Spanne nicht zu diesem Bericht
+  for (const [reg, N] of Object.entries(C1.tl3.neu)) if (neu.has(reg) && Object.entries(N.avg || {}).every(([k, [v]]) => A0[k] && A0[k].v <= v)) it(s, `${reg === 'gl' ? 'Global' : 'Japan'}: Die neuen Teams machen **${N.from} bis ${N.to} %** mehr Punkte als die davor.`, `${reg === 'gl' ? 'Global' : 'Japan'}: the new teams score **${N.from} to ${N.to}%** more than the ones before.`);
   if (!s.items.length) it(s, 'Alle acht Bestteams unverändert.', 'All eight best teams unchanged.');
 }
 // ---- Peak-Tierliste

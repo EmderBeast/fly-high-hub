@@ -19,7 +19,9 @@
    - In Global zählt nur, was es dort schon gibt (24.12.2026): Mit allen Karten, auch denen nur aus Japan, standen „Für dich“ und die Startseite bei 707 statt 393 Mio
    - Teams mit Ersatz (24.12.2026, tools/me/teams.json): 100 % ist das Bestteam von heute, nicht das der Tierliste. Vorher standen mit allen Karten 100,4 % da, mit drei
      Vierteln der SP- und UR-Karten 75 %, mit der Hälfte 0 %, und Yaku (Fireworks Festival) kam nirgends vor, obwohl sie in allen vier Bestteams spielt. Peak genauso, dort zählt ein
-     Verlust am Punktabstand, und in Global steht in keinem Team jemand, den es dort nicht gibt (Nakashima) */
+     Verlust am Punktabstand, und in Global steht in keinem Team jemand, den es dort nicht gibt (Nakashima)
+   - Neue Regeln im Simulator (24.12.2026) ändern die Punkte aller Teams, aber keinen Prozentwert. Ein neues Bestteam schiebt die gemessenen Teams genau um seinen Vorsprung nach unten, auch wenn
+     beides zugleich kommt. Eine Probe mit den Punkten der nächsten Fassung hatte das beste Team mit 109 bis 113 % gezeigt */
 'use strict';
 const fs = require('fs'), path = require('path'), vm = require('vm');
 const ROOT = path.resolve(process.argv[2] || path.join(__dirname, '..', '..')), rd = p => fs.readFileSync(path.join(ROOT, p), 'utf8');
@@ -34,7 +36,7 @@ const f1 = v => v.toFixed(1);
 const L = require('./lib.cjs'), C = L.cc(require('../cc-seite.cjs')(rd)), avg = L.listAvg(C), top = D.cc.jpTop || {}, neu = Object.keys(C.tl3.base).filter(g => L.listNew(C, g));
 ok(['r', 'p', 'q', 'b'].every(o => Math.abs(top[o] - avg['b_jp_' + o] / avg['b_g_' + o]) < 0.001), `Punkte JP : Global je Gegner ${JSON.stringify(top)}, mit den Bestteams der Tierliste`);
 ok(neu.every(g => D.cc.neu && D.cc.neu[g] && D.cc.neu[g].to > 0) && Object.keys(D.cc.neu || {}).every(g => neu.includes(g)), neu.length ? `neuere Bestteams seit der Tierliste: ${JSON.stringify(D.cc.neu)}` : 'Tierliste und Bestteams gehören zusammen');
-const kopie = f => { const X = JSON.parse(JSON.stringify(C)); f(X); return X; }, gleich = (a, b) => Object.keys(b).every(k => Math.abs(a[k] / b[k] - 1) < 1e-5);
+const kopie = (f, von = C) => { const X = JSON.parse(JSON.stringify(von)); f(X); return X; }, gleich = (a, b) => Object.keys(b).every(k => Math.abs(a[k] / b[k] - 1) < 1e-5);
 // ein neues Global-Bestteam darf die JP-Karten nicht abwerten: Die Global-Liste zählt weiter in Prozent des Teams davor
 { const B = C.tl3.base.gl, mach = (neuV, avgV, ver = C.bestAvg.ver) => kopie(X => { X.tl3.neu.gl = { ver, date: '1.1.2027', from: 5, to: 9, v: {}, avg: {} };
     for (const k in B) { X.bestAvg.tabs[k].v = B[k] + 2; X.bestAvg.tabs[k].avg = avg[k] * 1.5; X.tl3.neu.gl.v[k] = B[k] + neuV; X.tl3.neu.gl.avg[k] = [B[k] + avgV, avg[k]]; } });
@@ -44,7 +46,7 @@ const kopie = f => { const X = JSON.parse(JSON.stringify(C)); f(X); return X; },
   ok(wirft(mach(2, 0, '')) && wirft(mach(2, 0, '1.0.0')) && !wirft(mach(2, 0, '1.0.0'), L.davorHeute(mach(2, 0), {})), 'genauso, wenn die Teams davor mit anderen Regeln gemessen sind als die neuen und der Anteil nicht gemerkt ist'); }
 // Neue Regeln im Simulator (24.12.2026, 4.63.327 nahm den Global-Teams rund ein Zehntel): Dieselben Teams machen andere Punkte, kein Prozentwert darf sich dadurch bewegen
 { const TM = JSON.parse(rd('tools/me/teams.json')), T = C.bestAvg.tabs, KS = Object.keys(T), BASIS = Object.assign({}, ...Object.values(C.tl3.base)), aelter = KS.filter(k => BASIS[k] && BASIS[k] !== T[k].v), je = f => Object.fromEntries(KS.map((k, i) => [k, f(k, i)]));
-  const regeln = (f, ver = '9.9.9') => kopie(X => { X.bestAvg.ver = ver; KS.forEach((k, i) => { X.bestAvg.tabs[k].avg *= f(k, i); }); }), anteil = (X, davor = TM.davor) => { const a = L.listAvg(X, davor); return je(k => a[k] / X.bestAvg.tabs[k].avg); }, tief = regeln((k, i) => 0.88 + 0.02 * i), R0 = L.rutsch(C, TM), R1 = L.rutsch(tief, TM);
+  const regeln = (f, ver = '9.9.9', von = C) => kopie(X => { X.bestAvg.ver = ver; KS.forEach((k, i) => { X.bestAvg.tabs[k].avg *= f(k, i); }); }, von), anteil = (X, davor = TM.davor) => { const a = L.listAvg(X, davor); return je(k => a[k] / X.bestAvg.tabs[k].avg); }, tief = regeln((k, i) => 0.88 + 0.02 * i), R0 = L.rutsch(C, TM), R1 = L.rutsch(tief, TM);
   const falsch = TM.cc.filter(t => T[t.q] && (TM.stand || {})[t.q] === T[t.q].v).filter(t => { const b = C.best[t.q]; return JSON.stringify([b.s, b.li, b.bench, b.subs.map(u => [u.r, u.out, u.in])]) !== JSON.stringify([t.s, t.li, t.b, t.u]); });
   ok(KS.every(k => TM.stand[k] > 0 && TM.avg[k] > 0) && !falsch.length, `die Grundteams wissen, neben welchem Bestteam sie gemessen sind${R0.neu.length ? ` (${R0.neu.join(', ')} ist inzwischen neuer)` : ''}${falsch.length ? ' FALSCH: ' + falsch.map(t => t.k) : ''}`);
   ok(aelter.every(k => ((TM.davor || {})[k] || []).some(d => d[0] === BASIS[k] && d[1] === T[k].v && d[2] > 0 && d[2] <= 1)), `gemerkt ist, wie viel die Teams davor neben den neuen schaffen (${aelter.join(', ') || 'keins ist neuer als die Tierliste'}; sonst: node tools/me/grundteams.cjs davor)`);
@@ -58,6 +60,9 @@ const kopie = f => { const X = JSON.parse(JSON.stringify(C)); f(X); return X; },
   const X = neues(1.25, 0.9), a = L.rutsch(X, TM), b = L.rutsch(neues(0.8, 1), TM), c = L.rutsch(neues(1.25, 0.9, ''), TM), d = L.rutsch(neues(1.25, 0.7, '1.0.0'), Object.assign({}, TM, { davor: L.davorHeute(X, TM) }));
   ok(gleich(a.teil, je(() => 0.8)) && !a.offen.length && a.neu.length === KS.length, 'ein neues Bestteam, das 25 % stärker ist, macht aus 100 % 80, auch wenn neue Regeln zugleich allen ein Zehntel nehmen');
   ok(gleich(d.teil, a.teil) && !d.offen.length, 'gemerkt gilt das auch noch, wenn danach wieder neue Regeln kommen');
+  // Danach rechnet die Tierliste mit diesem Team, und es kommt noch eins, 10 % stärker: Von den Grundteams bis dahin sind es zwei Schritte
+  const Y = kopie(Y => { for (const [reg, N] of Object.entries(Y.tl3.neu)) for (const k in N.v) { const t = Y.bestAvg.tabs[k]; Y.tl3.base[reg][k] = t.v; N.avg[k] = [t.v, t.avg]; N.v[k] = ++t.v; t.avg *= 1.1; } }, X), M1 = Object.assign({}, TM, { davor: L.davorHeute(X, TM) }), e = L.rutsch(Y, M1), f = L.rutsch(regeln(() => 0.9, '9.9.10', Y), Object.assign({}, M1, { davor: L.davorHeute(Y, M1) }));
+  ok(gleich(e.teil, je(() => 0.8 / 1.1)) && gleich(f.teil, e.teil) && !e.offen.length && !f.offen.length, 'zwei neue Bestteams nacheinander, dazwischen eine neue Tierliste: Beide Schritte zählen');
   ok(KS.every(k => b.teil[k] === 1) && c.offen.length === KS.length && gleich(c.teil, je(() => 1 / 1.125)), 'nie mehr als 100 %, und hat niemand beide Teams mit denselben Regeln gemessen, sagt der Bau es'); }
 
 // ---------------------------------------------------------------- 2. Kleinstes Beispiel: 1 = Karte, die es in Global noch nicht gibt

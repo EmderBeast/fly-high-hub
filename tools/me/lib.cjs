@@ -67,15 +67,15 @@ function listNew(C, reg) {
 /* Neue Regeln im Simulator ändern Punkte: 4.63.327 nahm allen Global-Teams rund ein Zehntel. Vergleichen lassen sich darum nur Punkte aus derselben Fassung des Simulators.
    gemessen = was je Reiter bekannt ist: [Fassung davor, Fassung danach, wie viel vom neueren Team das ältere schafft], beide mit denselben Regeln gespielt. Das steht in TL3_NEW, wenn ver dort
    dieselbe Simulator-Fassung nennt wie bei „Beste Teams“, und gemerkt in tools/me/teams.json (davor)
-   anteil = wie viel vom Bestteam von heute die ältere Fassung von schafft. null = hat niemand gemessen */
+   anteil = wie viel vom Bestteam von heute die ältere Fassung von schafft, notfalls über andere Fassungen, neben denen beide gemessen sind. null = das weiß niemand */
 function gemessen(C, k, davor) {
   const t = C.bestAvg.tabs[k], N = C.tl3.neu[/^b_jp/.test(k) ? 'jp' : 'gl'] || {}, a = N.ver && N.ver === C.bestAvg.ver && (N.v || {})[k] === t.v && (N.avg || {})[k], alt = (davor || {})[k] || [];
   return a ? [[a[0], t.v, Math.round(1e6 * a[1] / t.avg) / 1e6], ...alt.filter(p => p[0] !== a[0] || p[1] !== t.v)] : alt;
 }
 function anteil(C, k, von, davor) {
-  const heute = C.bestAvg.tabs[k].v, P = gemessen(C, k, davor), q = a => (P.find(p => p[0] === a && p[1] === heute) || [])[2];
-  if (von === heute) return 1; if (q(von)) return q(von);
-  const p = P.find(p => p[1] === von && q(p[0])); return p ? q(p[0]) / p[2] : null;   // von kam dazwischen: Es und das von heute sind neben demselben Team gemessen
+  const P = gemessen(C, k, davor), M = new Map([[von, 1]]);   // M = wie viel von dieser Fassung die Fassung von schafft. Die kürzeste Kette zählt
+  for (const x of M.keys()) for (const [a, b, q] of P) { if (a === x && !M.has(b)) M.set(b, M.get(x) * q); if (b === x && !M.has(a)) M.set(a, M.get(x) / q); }
+  const x = M.get(C.bestAvg.tabs[k].v); return x === undefined ? null : x;
 }
 // Punkte der Bestteams (durchschnittliche Potentials), die in der Tierliste 100 % sind, je Reiter, mit den Regeln von heute
 function listAvg(C, davor = GRUND().davor) {
@@ -89,7 +89,7 @@ const GRUND = () => { const p = path.join(__dirname, 'teams.json'); return fs.ex
 // davor für tools/me/teams.json, solange „Beste Teams“ neuer ist als die Tierliste oder die Grundteams. Einmal gemerkt, gilt es auch noch, wenn der Simulator neue Regeln bekommt
 function davorHeute(C, TM) {
   const T = (C.bestAvg && C.bestAvg.tabs) || {}, basis = Object.assign({}, ...Object.values(C.tl3.base)), out = {}; listAvg(C, TM.davor || {});
-  for (const k in T) { const heute = T[k].v, stand = (TM.stand || {})[k], P = gemessen(C, k, TM.davor).filter(p => p[1] === heute || p[1] === stand); if (P.length && (basis[k] !== heute || stand !== heute)) out[k] = P; }
+  for (const k in T) { const P = gemessen(C, k, TM.davor); if (P.length && (basis[k] !== T[k].v || (TM.stand || {})[k] !== T[k].v)) out[k] = P; }
   return out;
 }
 /* Die Grundteams (TM = tools/me/teams.json) stehen in Prozent des Bestteams, neben dem sie gemessen sind: stand = seine Fassung, avg = seine Punkte. Seitdem kann zweierlei anders sein:

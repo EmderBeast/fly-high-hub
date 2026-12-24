@@ -219,7 +219,9 @@ if (!isMainThread) {
     // Ein neues Bestteam ist die neuen 100 %. Teams, die nicht mit gemessen sind, zählten am alten und rutschen um seinen Vorsprung nach unten
     const RU = LIB.rutsch(CC, alt), avg = Object.assign({}, alt.avg), stand = Object.assign({}, alt.stand), nun = Object.keys(tabs).filter(k => { const g = T.find(x => x.q === k); return g && neu.includes(g.k); });
     for (const k of nun) { avg[k] = tabs[k].avg; stand[k] = tabs[k].v; }
-    for (const t of cc) if (!neu.includes(t.k)) for (const [f, reg] of [['v', 'g'], ['r', 'g'], ['j', 'jp']]) { const k = `b_${reg}_${t.o}`; if (t[f] && nun.includes(k)) t[f] = r1(t[f] * (RU.teil[k] || 1)); }
+    const altes = t => neu.includes(t.k) ? [] : [['v', 'g'], ['r', 'g'], ['j', 'jp']].map(([f, reg]) => [f, `b_${reg}_${t.o}`]).filter(([f, k]) => t[f] && nun.includes(k)), offen = cc.filter(t => altes(t).some(([, k]) => RU.offen.includes(k)));
+    if (offen.length) { console.error(`Nichts geschrieben: Wie viel das Bestteam davor neben dem neuen schafft, hat niemand mit denselben Regeln gemessen. Diese Teams darum mit messen: ${offen.map(t => t.k).join(', ')}\nOder die beiden Bestteams mit derselben Fassung messen und in TL3_NEW mit ver eintragen (siehe README.md)`); process.exit(1); }
+    for (const t of cc) for (const [f, k] of altes(t)) t[f] = r1(t[f] * (RU.teil[k] || 1));
     schreib(alt, Object.assign(neu.some(k => /^(gl|jp)_/.test(k)) ? { ver, date: new Date().toISOString().slice(0, 10) } : {}, { davor: LIB.davorHeute(CC, { davor: alt.davor, stand }), stand, avg, cc, peak, pkgl })); console.log(`${ZIEL}: ${neu.length} Teams neu, ${cc.length + peak.length - neu.length} wie vorher`);
   } else { console.error('node tools/me/grundteams.cjs <messen|sammeln|zusammen|davor|liste> … (siehe Kopf der Datei)'); process.exit(2); }
 }
