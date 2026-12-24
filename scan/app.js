@@ -421,10 +421,13 @@
   const loadTiers = () => S.tiers || (S.tiers = new Promise(res => { const s = document.createElement('script'); s.src = '../me/data.js'; s.onload = () => res(window.HFHME || null); s.onerror = () => { S.tiers = null; res(null); }; document.head.append(s); }));
   // Je Modus die acht stärksten Karten, die es schon gibt und die nicht in „Meine Karten“ stehen. CC: nach Rang, darin nach Beitrag; Peak: die bessere Seite zählt
   function missing(D) {
-    const day = new Date().toISOString().slice(0, 10), rel = new Map(D.rel.chars.map(c => [c[0], c])), RANG = 'SABCDEF';
-    // SP und UR erst ab ihrem ersten Banner, alle anderen gibt es immer. Nakashima (UR) steht in den Spieldaten, hatte aber noch keins
-    const want = id => { const c = rel.get(id); return S.byId[id] && !S.own.has(id) && (!c || [c[1], missJP && c[2]].some(d => d && d <= day)); };
-    const cc = D.cc[missJP ? 'jp' : 'gl'].filter(x => 'SAB'.includes(x[1]) && want(x[0])).sort((a, b) => RANG.indexOf(a[1]) - RANG.indexOf(b[1]) || b[3] - a[3]).slice(0, 8).map(x => ({id: x[0], t: x[1], b: x[3], main: x[8] === x[0]}));
+    const now = new Date().toISOString().slice(0, 16), rel = new Map(D.rel.chars.map(c => [c[0], c])), RANG = 'SABCDEF';
+    // SP und UR erst ab ihrem ersten Banner, alle anderen gibt es immer. Nakashima (UR) hat keinen Tag im Release-Plan, in Japan stand er aber schon auf Bannern
+    const out = (id, reg) => { const d = rel.get(id)[reg === 'gl' ? 1 : 2]; return (d && d <= now) || D.rel[reg].some(b => b[4].includes(id) && b[0] <= now); };
+    const want = id => S.byId[id] && !S.own.has(id) && (!rel.has(id) || out(id, 'gl') || (missJP && out(id, 'jp')));
+    // Neue Karten in Global haben oft erst einen Wert aus Japan, bis die Tierliste neu gerechnet ist
+    const gl = new Set(D.cc.gl.map(x => x[0])), list = missJP ? D.cc.jp : D.cc.gl.concat(D.cc.jp.filter(x => !gl.has(x[0])));
+    const cc = list.filter(x => 'SAB'.includes(x[1]) && want(x[0])).sort((a, b) => RANG.indexOf(a[1]) - RANG.indexOf(b[1]) || b[3] - a[3]).slice(0, 8).map(x => ({id: x[0], t: x[1], b: x[3], main: x[8] === x[0], jp: !missJP && !gl.has(x[0])}));
     const P = D.peakTier, cut = P ? Object.entries(P.cut).sort((a, b) => b[1] - a[1]) : [], tier = v => (cut.find(c => v >= c[1]) || ['F'])[0], top = e => Math.max(e[2] == null ? -99 : e[2], e[3] == null ? -99 : e[3]);
     const peak = P ? P.list.filter(e => 'SAB'.includes(tier(top(e))) && want(e[0])).sort((a, b) => top(b) - top(a)).slice(0, 8).map(e => ({id: e[0], t: tier(top(e)), jp: !e[1], a: e[2], d: e[3], ta: e[2] == null ? '' : tier(e[2]), td: e[3] == null ? '' : tier(e[3])})) : [];
     return {cc, peak};
@@ -436,7 +439,7 @@
     const row = (x, line) => { const c = S.byId[x.id]; return `<div class="mrow" data-card="${x.id}"><img src="${imgUrl(c.id)}" alt="" loading="lazy" style="--rc:${RCOL[c.rarity]}"><span class="tt t-${x.t}">${x.t}</span><span class="mn"><b>${esc(nice(c.name))}</b><small>${c.rarity} · ${esc(c.pos)}</small><span class="small">${esc(line)}</span></span></div>`; };
     const col = (m, title, hint, rows) => `<div data-miss="${m}"><h3>${esc(title)}</h3><p class="small muted">${esc(hint)}</p><div class="miss">${rows.join('') || `<p class="muted">${esc(tx('missNone'))}</p>`}</div></div>`;
     box.innerHTML = `<h2>${esc(tx('missing'))}</h2><p class="small muted">${esc(tx('missingHint'))} <label class="opt"><input type="checkbox" id="missJP"${missJP ? ' checked' : ''}> ${esc(tx('missingJP'))}</label></p>
-      <div class="miss2">${col('cc', tx('missCC'), tx('missCCd')(D.cc.date), M.cc.map(x => row(x, `${tx('contrib')} ${num(x.b).replace('+', '')} %${x.main ? ' · ' + tx('main') : ''}`)))}${D.peakTier ? col('peak', tx('missPeak'), tx('missPeakd')(D.peakTier.date), M.peak.map(x => row(x, [x.ta && `${tx('atk')} ${x.ta} ${num(x.a)}`, x.td && `${tx('def')} ${x.td} ${num(x.d)}`, x.jp && tx('jpTeams')].filter(Boolean).join(' · ')))) : ''}</div>
+      <div class="miss2">${col('cc', tx('missCC'), tx('missCCd')(D.cc.date), M.cc.map(x => row(x, `${tx('contrib')} ${num(x.b).replace('+', '')} %${x.main ? ' · ' + tx('main') : ''}${x.jp ? ' · ' + tx('jpTeams') : ''}`)))}${D.peakTier ? col('peak', tx('missPeak'), tx('missPeakd')(D.peakTier.date), M.peak.map(x => row(x, [x.ta && `${tx('atk')} ${x.ta} ${num(x.a)}`, x.td && `${tx('def')} ${x.td} ${num(x.d)}`, x.jp && tx('jpTeams')].filter(Boolean).join(' · ')))) : ''}</div>
       <p><a href="../#me/save" target="_top">${esc(tx('missMore'))}</a></p>`;
     box.hidden = false;
     $('#missJP').addEventListener('change', e => { missJP = e.target.checked; renderMissing(); });

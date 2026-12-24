@@ -1099,8 +1099,9 @@
       "keys": "beach morale moral team bond +3 +9 +18 up to 18 rally end round end trio ushijima shirabu hanamaki only gives stack stacks per player bindung gibt",
       "weak": "team bond gives per player stack stacks gibt only ushijima shirabu hanamaki",
       "need": [
-        "beach|hanamaki",
-        "moral|\\b(3|9|18)\\b"
+        "beach|hanamaki|shirabu|ushijima|\\bbb\\b",
+        "moral|\\b(3|9|18)\\b",
+        "bond|bindung|trio|\\b(3|9|18)\\b"
       ],
       "ask": [
         "does the blazing beach bond give +3 or +9 morale?",
@@ -1108,6 +1109,8 @@
         "blazing beach bond morale per round",
         "how much morale does the blazing beach bond give",
         "Hanamaki Ushijima Shirabu bond only +3 morale",
+        "Ushijima BB bond morale",
+        "Shirabu bond +3 or +9 morale",
         "Wie viel Moral gibt der Bond Blazing Beach?"
       ],
       "must": "(flat|only|always|fixed|just|immer|fest|nur)[^.]{0,30}\\+?\\b3\\b|\\+3\\b[^.]{0,60}(no matter|regardless|egal|flat|fixed)"
@@ -1125,7 +1128,7 @@
         "A block that would stop the ball anyway still stops it.",
         "Resonance IV of Aone (SSR) has the same block values in the game table. He only gets it against a spiker below 30 % stamina, and there is no recording of him at Resonance IV yet."
       ],
-      "keys": "block at least normal guaranteed touch delayed block r4 resonance iv tsukishima practice enrage once per match limited times mindestens berührt wie oft",
+      "keys": "block at least normal guaranteed touch delayed block r4 resonance iv tsukishima practice enrage once per match times mindestens berührt wie oft",
       "weak": "block r4 resonance iv normal guaranteed touch times",
       "phrases": [
         "block at least normal",

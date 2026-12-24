@@ -19,10 +19,11 @@ let bad = 0; const ok = (c, t) => { if (!c) bad++; console.log((c ? 'ok     ' : 
 const T2 = L.cc(rd('cc/index.html')).tier2, pf = {}; for (const f of L.PEAK_FILES) try { pf[f] = rd('peak/' + f); } catch (e) {}
 const PT = L.peak(rd('peak/index.html'), pf).tier, RANG = 'SABCDEF', cut = Object.entries(PT.cut).sort((a, b) => b[1] - a[1]), rang = v => (cut.find(c => v >= c[1]) || ['F'])[0];
 const best = e => Math.max(e.a ? e.a.v : -99, e.d ? e.d.v : -99);
-// Es gibt sie schon (Release-Plan): Nakashima (UR) steht zwar in den Spieldaten, hatte aber noch nie ein Banner. Karten ohne Eintrag (SSR und darunter) gibt es immer
-const HEUTE = '2026-12-24', REL = new Map(L.wikiVar(rd('wiki/lib/release.js'), 'HFH_REL').chars.map(c => [c.id, c])), gibt = (id, jp) => { const c = REL.get(id); return !c || [c.gl, jp && c.jp].some(d => d && d <= HEUTE); };
+// Es gibt sie schon: Tag im Release-Plan oder ein Banner, das schon lief. Nakashima (UR) hat keinen Tag, stand in Japan aber auf Bannern, in Global noch nie. Karten ohne Eintrag (SSR und darunter) gibt es immer
+const HEUTE = '2026-12-24', PLAN = L.wikiVar(rd('wiki/lib/release.js'), 'HFH_REL'), REL = new Map(PLAN.chars.map(c => [c.id, c])), lief = (id, reg) => { const d = REL.get(id)[reg]; return (d && d <= HEUTE) || PLAN[reg].some(b => b.c.includes(id) && b.s.slice(0, 10) <= HEUTE); }, gibt = (id, jp) => !REL.has(id) || lief(id, 'gl') || (jp && lief(id, 'jp'));
 // soll: Nummer und Rang in der Reihenfolge der Seite
-const ccSoll = (own, jp) => T2[jp ? 'jp' : 'gl'].filter(x => x.team && gibt(x.id, jp) && !own.includes(x.id) && 'SAB'.includes(x.t)).sort((a, b) => RANG.indexOf(a.t) - RANG.indexOf(b.t) || b.b - a.b).slice(0, 8).map(x => x.id + x.t);
+// Karten in Global, die die Global-Liste noch nicht kennt, stehen mit ihrem Wert aus Japan da
+const NEU = T2.jp.filter(x => x.team && !T2.gl.some(y => y.team && y.id === x.id)), ccSoll = (own, jp) => (jp ? T2.jp : T2.gl.concat(NEU)).filter(x => x.team && gibt(x.id, jp) && !own.includes(x.id) && 'SAB'.includes(x.t)).sort((a, b) => RANG.indexOf(a.t) - RANG.indexOf(b.t) || b.b - a.b).slice(0, 8).map(x => x.id + x.t);
 const pkSoll = (own, jp) => PT.list.filter(e => gibt(e.id, jp) && !own.includes(e.id) && 'SAB'.includes(rang(best(e)))).sort((a, b) => best(b) - best(a)).slice(0, 8).map(e => e.id + rang(best(e)));
 
 (async () => {
@@ -43,6 +44,11 @@ const pkSoll = (own, jp) => PT.list.filter(e => gibt(e.id, jp) && !own.includes(
     ok((await lies(p, 'cc')).join() === ccSoll(own).join() && (await lies(p, 'peak')).join() === pkSoll(own).join(), 'angetippte Karten fallen aus beiden Listen heraus');
     await p.check('#missJP'); ok((await lies(p, 'cc')).join() === ccSoll(own, 1).join() && (await lies(p, 'peak')).join() === pkSoll(own, 1).join(), 'mit Haken: Tierliste für Japan mit allen Karten'); ok(await p.isChecked('#missJP'), 'der Haken bleibt gesetzt');
     ok(!p.errs.length, 'keine JavaScript-Fehler' + (p.errs.length ? ': ' + p.errs[0] : '')); await c.close(); }
+  // Wer alle starken Karten der Global-Liste hat, sieht zuerst die neuen, die erst einen Wert aus Japan haben (am 24.12.2026 Shirabu und Hanamaki, Blazing Beach), mit Hinweis. Nakashima steht nur mit Haken da
+  { const neu = NEU.filter(x => gibt(x.id) && 'SAB'.includes(x.t)).map(x => x.id), NAKA = 2301, own = T2.gl.filter(x => 'SA'.includes(x.t)).map(x => x.id).concat(PT.list.filter(e => best(e) > best(PT.list.find(x => x.id === NAKA))).map(e => e.id)).filter(id => !neu.includes(id));
+    const { p, c } = await open({ own }), hin = m => p.evaluate(m => [...document.querySelectorAll(`#missing [data-miss="${m}"] .mrow`)].filter(e => /in Japan-Teams gemessen/.test(e.textContent)).map(e => +e.dataset.card), m); await da(p);
+    ok((await lies(p, 'cc')).join() === ccSoll(own).join() && (await hin('cc')).sort().join() === neu.sort().join(), `Club Contest: neue Karten in Global mit Wert und Hinweis aus Japan (${neu.join(' ') || 'zurzeit keine'})`);
+    const vorher = (await lies(p, 'peak')).some(x => parseInt(x) === NAKA); await p.check('#missJP'); ok(!vorher && (await lies(p, 'peak')).some(x => parseInt(x) === NAKA) && !(await hin('cc')).length, 'Nakashima: in Global noch nie auf einem Banner, in Japan schon'); await c.close(); }
   { const { p, c } = await open({ w: 390, h: 844, handy: 1, lang: 'en', own: T2.gl.slice(0, 3).map(x => x.id) }); await da(p); const t = await text(p);
     ok(/Strongest cards you are missing/.test(t) && /attack/i.test(t) && !/Angriff|Abwehr|undefined/.test(t), 'Englisch');
     ok(await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth && [...document.querySelectorAll('#missing *')].every(e => e.getBoundingClientRect().right <= innerWidth + 1)), 'Handy: nichts ist breiter als der Bildschirm');
