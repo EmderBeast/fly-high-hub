@@ -82,7 +82,7 @@ Die Startseite ist für die meisten Besucher die erste Seite, darum holt sie nur
 - **Tageslimits aller Dienste** (Web-Chat, KI-Hilfe, Teilen, Community, Uploads …) zählt nur `chat-api/limit.js` in D1, in einem einzigen Schritt: `take(db, wer, dienst, grenze)`. Keine eigenen Zähler bauen. Neuer Dienst mit Limit: in `tools/client/limit-test.mjs` mit vielen gleichzeitigen Anfragen prüfen.
 
 ## Konten (Login per Discord, 13.12.2026)
-- Knopf „Log in“ oben öffnet `#account`. Nach dem Login laufen alle Hub-Daten aus dem localStorage (Schlüssel `hfh…`, `peak.…`, `pk-pts-…`) über die Pages Function `functions/api/acct/[[path]].js` in eine D1-Datenbank und auf alle Geräte. Browser-Teil: `hub/account.js` + `hub/account.css`.
+- Knopf „Log in“ oben öffnet `#account`. Nach dem Login laufen alle Hub-Daten aus dem localStorage (Schlüssel `hfh…`, `peak.…`, `pk-pts-…`) über die Pages Function `functions/api/acct/[[path]].js` in eine D1-Datenbank und auf alle Geräte. Browser-Teil: `hub/login.js` (nur der Knopf, lädt für jeden) und `hub/account.js` + `hub/account.css` (Fenster und Abgleich, lädt erst, wenn das Gerät schon angemeldet war oder jemand auf den Knopf tippt).
 - Mehrere Geräte: Keine Änderung verschwindet still, verschiedene Änderungen werden je Team, Karte oder Feld zusammengeführt. Neuer Schlüssel mit Teams oder einer Liste: seine Art in `KIND` in `hub/account.js` eintragen, reine Ansichten in `QUIET`.
 - Ohne die Einstellungen in Cloudflare (`ACCOUNTS_DB`, `DISCORD_CLIENT_ID`, `DISCORD_CLIENT_SECRET`) bleibt der Knopf unsichtbar und alles läuft wie bisher.
 - Einrichtung Schritt für Schritt, Regeln beim Zusammenführen und lokaler Test: `tools/acct/README.md`.

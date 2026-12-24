@@ -8,9 +8,10 @@ Ohne Login ändert sich nichts: alles bleibt wie bisher nur im Browser.
 | Datei | Aufgabe |
 |---|---|
 | `functions/api/acct/[[path]].js` | Cloudflare Pages Function unter `/api/acct/…`: Login, Sitzung, Speichern, Export, Sicherungen, Löschen. Legt die Tabellen in D1 selbst an. |
-| `hub/account.js` | Browser: Konto-Knopf oben, Konto-Fenster (`#account`), Abgleich des localStorage. |
+| `hub/login.js` | Browser: der Konto-Knopf oben. Das lädt jeder Besucher, darum bleibt es klein. Es holt `hub/account.js` und `hub/android-sync.js`, sobald sie jemand braucht: sofort, wenn das Gerät schon angemeldet war, sonst beim Tippen auf den Knopf, bei `#account` und wenn die Android-App einen Mitschnitt übergibt. |
+| `hub/account.js` | Browser: Konto-Fenster (`#account`), Abgleich des localStorage. |
 | `tools/acct/abgleich-…-test`, `erst-test.mjs` | Tests des Abgleichs: `dienst` nur der Dienst, `vereinigen` was beim Zusammenführen herauskommt, `geraete` mehrere Geräte mit Zufallsläufen, `fenster` zwei echte Browserfenster, `erst-test.mjs` der erste Login. |
-| `tools/acct/konto-fenster-test.cjs`, `anmeldung-test.mjs` | Tests des Konto-Fensters (die Frage beim ersten Login, Dienst nicht erreichbar, offline) und des Anmeldens (Rücksprung, was jemand sieht, wenn es nicht klappt). `server.cjs` ist der Hub dafür. |
+| `tools/acct/konto-knopf-test.cjs`, `konto-fenster-test.cjs`, `anmeldung-test.mjs` | Tests des Knopfs (wann der Rest lädt), des Konto-Fensters (die Frage beim ersten Login, Dienst nicht erreichbar, offline) und des Anmeldens (Rücksprung, was jemand sieht, wenn es nicht klappt). `server.cjs` ist der Hub dafür. |
 | `hub/account.css` | Aussehen (wie das Fenster „Anpassen“). |
 | `hub/shell.js` | wartet beim Start kurz auf den ersten Abgleich (nur wenn das Gerät angemeldet war) und lädt die Apps neu, wenn Daten von einem anderen Gerät kommen. |
 | `tools/acct/e2e.cjs`, `mock-discord.cjs` | Test mit zwei „Geräten“ und einem Test-Discord. |

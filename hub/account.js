@@ -1,5 +1,6 @@
 // Fly High Hub – Konten (13.12.2026): Login per Discord und Daten auf allen Geräten gleich.
 // Server: functions/api/acct/[[path]].js. Ohne Login läuft alles wie bisher nur im Browser (localStorage).
+// Diese Datei holt hub/login.js, sobald sie gebraucht wird: War das Gerät noch nie angemeldet, erst beim Tippen auf den Konto-Knopf (24.12.2026).
 //
 // So funktioniert der Abgleich (seit 23.12.2026, der Dienst dazu steht dort unter „Abgleich“):
 // - Alle Hub-Daten im localStorage (Schlüssel hfh…, peak.…, pk-pts-…) laufen mit, außer Übergaben/Gerätezuständen (EXCL).
@@ -701,10 +702,10 @@
   }
 
   // ---------- Oberfläche ----------
-  const btn = document.createElement("button");
-  btn.type = "button"; btn.id = "acctBtn"; btn.className = "ibtn acctbtn"; btn.hidden = true; btn.setAttribute("aria-label", T().login);
+  let btn = document.getElementById("acctBtn");   // den hat hub/login.js schon hingestellt
+  if (!btn) { btn = document.createElement("button"); btn.type = "button"; btn.id = "acctBtn"; btn.className = "ibtn acctbtn"; btn.hidden = true; btn.setAttribute("aria-label", T().login); }
   const panel = document.createElement("div"); panel.id = "acct";
-  const toastEl = document.createElement("div"); toastEl.id = "acctToast"; toastEl.setAttribute("role", "status");
+  const toastEl = document.getElementById("acctToast") || document.createElement("div"); toastEl.id = "acctToast"; toastEl.setAttribute("role", "status");
   function mount() {
     const top = document.getElementById("top");
     // 17.12.2026: ganz rechts (übliche Stelle für die Anmeldung) und weg vom Knopf „Join Discord“ (Server-Einladung), mit dem sie verwechselt wurde
@@ -728,7 +729,7 @@
       btn.title = name; btn.setAttribute("aria-label", name);
     }
   }
-  btn.addEventListener("click", () => open());
+  btn.onclick = () => open();
   let toastT = 0;
   function toast(msg, action, fn) {
     mount();
@@ -858,9 +859,10 @@
   }
 
   // ---------- Start ----------
+  let me = window.HFHAccount && window.HFHAccount.me;   // hub/login.js hat gerade eben schon gefragt
   async function boot() {
     try {
-      const r = await api("me", undefined, { method: "GET" });
+      const r = me || await api("me", undefined, { method: "GET" }); me = null;
       on = !!r.on; user = r.user || null; cut = false;
     } catch (e) { on = false; user = null; cut = !e.status || e.status >= 500; }
     if (user && asked.id !== user.id) asked = { id: user.id, answer: "", saved: {} };
@@ -887,8 +889,8 @@
   const ready = startedLoggedIn ? Promise.race([booted, new Promise(r => setTimeout(r, 2500))]) : Promise.resolve();
 
   // Login-Rückmeldung (#account?login=…) und #account öffnen das Fenster
-  function checkHash() {
-    const m = /^#account(?:\?login=(\w+))?/.exec(location.hash); if (!m) return false;
+  function checkHash(h) {
+    const m = /^#account(?:\?login=(\w+))?/.exec(h || location.hash); if (!m) return false;
     booted.then(() => { const e = m[1] && T().err[m[1]]; open(e || ""); });
     return true;
   }
