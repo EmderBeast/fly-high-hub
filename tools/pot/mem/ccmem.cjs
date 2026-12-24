@@ -46,7 +46,8 @@ const key = v => v ? v.id + ':' + v.lv : 'none';
   let next = 0, done = 0; const t0 = Date.now();
   async function worker(w) {
     const page = await b.newPage(); page.on('pageerror', e => console.error('pageerror', w, e.message)); page.on('dialog', d => d.dismiss());
-    await page.goto(base + '/cc/index.html'); await page.waitForFunction(() => window.HFH && HFH.PTEAM && HFH.Sim, null, {timeout: 60000});
+    await page.goto(base + '/cc/index.html'); await page.waitForFunction(() => window.HFH && HFH.Sim && HFH.ccApi, null, {timeout: 60000});
+    await page.evaluate(() => HFH.part && HFH.part('X_TIER') ? HFH.lazy('X_TIER') : 0); await page.waitForFunction(() => HFH.PTEAM); // lädt die Seite sonst erst mit den Tierlisten
     await page.addScriptTag({path: path.join(__dirname, 'ccmem-page.js')});
     const info0 = await page.evaluate(s => MEMT.init(s), SPECTR); if (w === 0) console.log('CC', JSON.stringify(info0));
     while (next < cards.length) {

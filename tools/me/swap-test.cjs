@@ -112,6 +112,9 @@ const swapOf = (data, reg, o, id) => { const r = S.plan(data, Object.assign({ re
   // Global hatte das Event noch nie (Platzhalter 2055 in den Tabellen). Bis 24.12.2026 stand dort Japans Termin
   const jp = S.plan(D, Object.assign({ reg: 'jp' }, konto(team('jp', KORAI), null, [[FREI, 14]]))), ohne = S.plan(D, Object.assign({ reg: 'gl' }, o, { sk: null })).swap;
   ok(!r.swap.last && !ohne.last && ohne.jp && r.swap.jp && jp.swap.last && jp.swap.last[0] === r.swap.jp[0], 'Termin: Global hatte noch keinen, Japans letzter steht dabei');
+  // Zeiten in me/data.js sind UTC, in der Spieltabelle steht japanische Zeit (Ende 22.10. um 23:59 dort). Bis 24.12.2026 stand sie unverändert da, die Seite nannte den 23. Oktober
+  const tag = (x, z) => new Date(x + ':00Z').toLocaleDateString('sv-SE', { timeZone: z }), ende = D.swap.last.jp.map(x => ['Asia/Tokyo', 'Europe/Berlin', 'America/New_York'].map(z => tag(x, z)));
+  ok(ende[1].every(x => x === '2026-10-22') && ende[0][0] === '2026-09-25' && ende[0][1] === '2026-09-25', `letzter Termin in Japan: Beginn ${ende[0].join(', ')}, Ende ${ende[1].join(', ')} (Japan, Berlin, New York)`);
   ok(/in Global gab es das noch nicht/i.test(S.text(D, r, 'de')) && /Global has not had it yet/.test(S.text(D, r, 'en')) && !/has not had it yet/.test(S.text(D, jp, 'en')), 'Kurztext sagt es für Global, für Japan nicht');
   ok(S.plan(D, Object.assign({ reg: 'gl' }, o, { sk: null })).swap.err === 'noskills' && S.plan(Object.assign({}, D, { swap: null }), Object.assign({ reg: 'gl' }, o)).swap.err === 'nodata', 'ohne Skill-Stufen oder Event-Daten: dieselben Fehler-Kennungen');
 }

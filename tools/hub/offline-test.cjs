@@ -4,7 +4,8 @@
    - antwortet der Hub wieder, lädt sie von selbst, auch wenn es beim ersten Mal noch nicht klappt
    - im Rahmen der Hülle liegt kein Lade-Skelett davor, die Leiste bleibt bedienbar, danach lädt nur dieser Rahmen und zeigt, was gemeint war
      (Team-Link, angepinntes Team, Karte, CC-Meta)
-   - ohne Netz gilt, was zuletzt aus dem Netz kam, nicht der Stand vom Einrichten */
+   - ohne Netz gilt, was zuletzt aus dem Netz kam, nicht der Stand vom Einrichten
+   - von den Teilen in cc/data/ und peak/data/ bleibt nur die neueste Fassung im Speicher */
 "use strict";
 const { chromium } = require("playwright"), http = require("http"), fs = require("fs"), path = require("path");
 const ROOT = path.resolve(process.argv[2] || path.join(__dirname, "..", ".."));
@@ -111,5 +112,9 @@ let bad = 0; const ok = (c, t, mehr = "") => { if (!c) bad++; console.log((c ? "
   ok(await zurueck("/#video/hub-tour-2026-12-15", async () => { await p.evaluate(() => { sessionStorage["hfh:vidOpen"] = "hub-tour-2026-12-15|1000"; }); await geh("#tiers"); await warte(erklaert); }) && await p.evaluate(() => /\|1000$/.test(sessionStorage["hfh:vidOpen"] || "|1000")), "ein Video, das man nicht mehr wollte, geht später nicht von selbst auf", p.url());
   ok(await zurueck("/#wiki/peak-videos?o=new&s=Nekoma", () => p.evaluate(() => { const [q, t] = sessionStorage["hfh:vidQ"].split("|"); sessionStorage["hfh:vidQ"] = q + "|" + (t - 120000); })) && await warte(() => imRahmen("[...d.querySelectorAll('select')].some(e => e.value === 'Nekoma')"), 2000), "der Filter der Videoseite gilt auch nach zwei Minuten ohne Netz", p.url());
   ok(await zurueck("/#cc/potentials/5501", () => p.evaluate(() => { const [id, t] = sessionStorage["hfhpot:open"].split("|"); sessionStorage["hfhpot:open"] = id + "|" + (t - 120000); })) && await warte(() => imRahmen("!!d.querySelector('.card.open[data-id=\"5501\"]')")), "ein Link auf eine Karte öffnet sie auch nach zwei Minuten ohne Netz", p.url());
+  // Teile mit dem Stand im Namen: die vorige Fassung räumt der Service Worker weg, sonst wächst der Speicher mit jedem Update
+  const teile = await p.evaluate(async l => { for (const u of l) { await (await fetch(u)).text(); await new Promise(z => setTimeout(z, 150)); } const out = []; for (const k of await caches.keys()) if (/pages/.test(k)) for (const r of await (await caches.open(k)).keys()) if (/probe/.test(r.url)) out.push(new URL(r.url).pathname); return out; },
+    ["/cc/data/probe.aaaaaaaaaa.js", "/cc/data/probe.aaaaaaaaaa.css", "/cc/data/probe_x.aaaaaaaaaa.js", "/peak/data/probe.aaaaaaaaaa.js", "/cc/data/probe.bbbbbbbbbb.js"].map(u => { neuer.set(u, "1"); return u; }));
+  ok(teile.length === 4 && !teile.includes("/cc/data/probe.aaaaaaaaaa.js"), "von einem Teil der CC-Seite bleibt nur die neueste Fassung gespeichert", teile.join(" "));
   await b.close(); server.close(); console.log(bad ? `\n${bad} Prüfung(en) rot` : "\nalles ok"); process.exit(bad ? 1 : 0);
 })().catch(e => { console.error(e); process.exit(1); });

@@ -8,7 +8,7 @@
 const fs = require('fs'), path = require('path');
 const HUB = path.resolve(__dirname, '../../..'), reg = process.argv[2] || 'jp', DIR = process.argv[3];
 const R = reg === 'g' ? 'G' : 'JP', regName = reg === 'g' ? 'Global' : 'Japan';
-const html = fs.readFileSync(path.join(HUB, 'cc/index.html'), 'utf8');
+const html = require('../../cc-seite.cjs')();
 const VER = (html.match(/HFH\.VERSION = '([\d.]+)'/) || [])[1];
 const team = k => JSON.parse(html.match(new RegExp('^const ' + k + ' = (\\{.*\\});\\s*$', 'm'))[1]);
 const D = JSON.parse(html.match(/<script type="application\/json" id="hfh-data">([\s\S]*?)<\/script>/)[1].replace(/<\\\//g, '</'));

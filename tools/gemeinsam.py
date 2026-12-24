@@ -11,6 +11,12 @@ D3 = [("HFH.M3D_GLB = {base: 'models/',", "HFH.M3D_GLB = {base: '/3d/models/',")
       ("const HALL = {base: 'hall/',", "const HALL = {base: '/3d/hall/',")]
 
 
+def lesen(fp):
+    """Text einer Datei mit \\n am Zeilenende (unter Windows macht Git daraus \\r\\n)."""
+    with open(fp, encoding='utf8', newline='') as f:
+        return f.read().replace('\r\n', '\n')
+
+
 def drei_d(s):
     """Text des 3D-Zeichners → (Text mit den Adressen in /3d/, Stellen, die es nicht mehr gibt)."""
     missing = []

@@ -8,8 +8,10 @@ import { fileURLToPath } from "node:url";
 import { searchWiki, bannerOverview, prepare } from "../../chat-api/hub.js";
 import DATA from "../../chat-api/daten.js";
 import { SYSTEM } from "../../chat-api/prompt.js";
+import seite from "../cc-seite.cjs";
 
-const root = new URL("../../", import.meta.url), read = (f) => fs.readFileSync(new URL(f, root), "utf8");
+// cc/index.html: die ganze Seite, auch was sie erst bei Bedarf lädt
+const root = new URL("../../", import.meta.url), read = (f) => (f === "cc/index.html" ? seite() : fs.readFileSync(new URL(f, root), "utf8"));
 const bot = JSON.parse(read("discord/wissen.json")), ver = read("cc/index.html").match(/HFH\.VERSION = '([\d.]+)'/)[1];
 assert.equal(bot.version, ver, "wissen.json passt nicht zum Simulator");
 assert.ok(bot.files["10-beste-teams.md"].includes(ver));
@@ -244,7 +246,8 @@ for (const t of ["0.1 % per pull", "pull 140 is guaranteed", "1 copy: 109 pulls 
 { const t = one("gacha", "Limited memories and reruns"), gl = JSON.parse(read("wiki/lib/membanner.js").match(/const D = (\{[\s\S]*?\});\n/)[1]).gl, n = {};
   for (const b of gl) if (!b.sel) n[b.m[0]] = (n[b.m[0]] || 0) + 1; else assert.ok(t.includes(`${b.s.slice(0, 10)} to ${b.e.slice(0, 10)} (${b.m.length} memories)`), `Memory-Auswahl-Banner ab ${b.s} fehlt`);
   assert.ok(t.includes(`${Object.values(n).filter((x) => x > 1).length} of ${Object.keys(n).length} SP memories`), "Memorys mit zweitem Banner"); }
-for (const w of ["Banner odds, pity, cost", "Checked rule: How many copies of a card do I need"]) assert.ok(heads("how do coffee milk vouchers work").slice(0, 2).some((t) => t.startsWith(w)), `Kaffeemilch: ${heads("how do coffee milk vouchers work")}`);
+assert.match(heads("how do coffee milk vouchers work")[0], /^Checked rule: What are Healthy Milk, Banana Milk and Coffee Milk/);
+for (const w of ["Banner odds, pity, cost", "Checked rule: How many copies of a card do I need"]) assert.ok(heads("how do coffee milk vouchers work").slice(0, 3).some((t) => t.startsWith(w)), `Kaffeemilch: ${heads("how do coffee milk vouchers work")}`);
 // Fragen aus dem Bot-Log und aus der Prüfung am 23.12.2026: Region und Modus sagen nichts über die Liste, "apply debuff" sucht keine Entferner, fremde Regeln bleiben hinten
 for (const [q, want] of [
   ["global debuff cards", "List: who gives the opponent debuffs"], ["apply debuff", "List: who gives the opponent debuffs"], ["debuff opponent blockers global", "List: who lowers the opponent's block"], ["remove debuffs jp", "List: Debuff cleansers"], ["highest Receive JP", "List: highest stats"],
@@ -257,7 +260,7 @@ for (const [q, want] of [
   ["Which cards give a debuff that is actually labelled as a debuff", "List: who gives the opponent debuffs"], ["is Kurosu bad for my awareness", "Checked rule: Is the −30 % Awareness of Coach Kurosu"],
   ["Welche SP soll ich nehmen", "Checked rule: Which SP should I pick"], ["Welchen SP soll ich wählen", "Checked rule: Which SP should I pick"], ["SP Empfehlung", "Checked rule: Which SP should I pick"], ["which SP do you recommend", "Checked rule: Which SP should I pick"], ["Wunsch SP", "Checked rule: Which SP should I pick"],
   ["wer ist der nächste Gegner", "Club Contest opponent school"], ["cc rotation", "Club Contest opponent school"], ["order of opponents cc", "Club Contest opponent school"], ["school rotation", "Club Contest opponent school"], ["opponent order", "Club Contest opponent school"], ["cc boss order", "Club Contest opponent school"],
-  ["stamina rules", "Checked rule: How does stamina work"], ["rules for stamina", "Checked rule: How does stamina work"], ["who gives longer cooldown reduction", "List: who shortens the team's cooldowns"], ["was zuerst kaufen", "Real-money packs and passes"],
+  ["stamina rules", "Checked rule: How does stamina work"], ["rules for stamina", "Checked rule: How does stamina work"], ["who gives longer cooldown reduction", "List: who shortens the team's cooldowns"], ["was zuerst kaufen", "Checked rule: Which shops are there"], ["welches Paket zuerst kaufen", "Real-money packs and passes"],
   ["best memory for Akaashi in cc", "CC memory test: Keiji Akaashi"], ["Shirabu BB potential set crit", "CC potentials: Kenjiro Shirabu (Blazing Beach)"],
   ["Regel für Auswechslungen", "Substitutions: which skill"], ["who gives strength to the whole team", "List: team buffs: who raises Strength"], ["who gives awareness to the team", "List: team buffs: who raises Awareness"],
 ]) assert.ok(first(q).startsWith(want), `„${q}“ findet zuerst „${first(q)}“, erwartet „${want}“`);
@@ -275,7 +278,8 @@ for (const [want, ...asks] of [
   ["List: Debuff cleansers", "who cures debuffs", "debuff protection", "who can delete debuffs", "debuffs loswerden", "wer nimmt Debuffs weg", "which one removes debuffs", "which one cleanses debuffs"], ["List: stamina", "who removes stamina", "which one heals stamina"],
   ["List: team buffs: who raises Strength", "which one gives strength to the team"], ["List: who shortens the team's cooldowns", "which one shortens cooldown"], ["List: who lowers the opponent's block", "which one lowers the opponent's block"],
   ["List: team buffs: who raises Attack", "who gives the team attack"], ["List: team buffs: who raises Receive", "which cards give the team receive", "who raises block or receive"], ["List: team buffs: who raises Block", "who gives team skill block", "team block"], ["List: who gives Team Morale", "who gives morale and strength"],
-  ["Club Contest: how it works", "how is CC score calculated", "highest cc score", "how to increase my cc score", "CC Score verbessern", "wie funktioniert Club Contest", "club contest rewards", "how many subs are allowed", "cc strong opponent points", "Reihenfolge der Wechsel im CC", "in which order do I sub in cc"],
+  ["Checked rule: Which rewards does the Club Contest give", "club contest rewards"],
+  ["Club Contest: how it works", "how is CC score calculated", "highest cc score", "how to increase my cc score", "CC Score verbessern", "wie funktioniert Club Contest", "how many subs are allowed", "cc strong opponent points", "Reihenfolge der Wechsel im CC", "in which order do I sub in cc"],
   ["Checked rule: How many rallies does a Club Contest match have?", "club contest time limit"], ["Substitutions: which skill", "how does rotation work in cc"],
   ["Club Contest opponent school", "cc boss order global", "cc boss order jp", "opponent order in club contest global", "CC boss schedule for january", "opponent after Karasuno", "who comes after Nekoma", "what skills does the Nekoma boss use", "how strong is the Shiratorizawa boss", "how good is Nekoma boss", "does Nekoma boss have good receive"],
   ["Checked rule: How much does the lineup specialty bring?", "was ist eine Specialty", "what does specialty do", "Quick gegen Receive", "does block work against quick"],
@@ -298,7 +302,7 @@ for (const [q, a, b] of [["Wer ist besser Kageyama oder Oikawa", "Kageyama", "Oi
 // Ein Team mit mehreren genannten Spielern: nur Teams, in denen alle stehen
 for (const [q, ...who] of [["team Bokuto Kuroo", "Bokuto", "Kuroo"], ["team with Bokuto SCF and Kenma TE", "Bokuto (School Festival)", "Kenma Kozume (Term-End)"], ["best team with Bokuto and Hoshiumi", "Bokuto", "Hoshiumi"], ["Bokuto Hoshiumi Oikawa team", "Bokuto", "Hoshiumi", "Oikawa"], ["passt Kenma zu Bokuto", "Kenma", "Bokuto"], ["Atsumu Osamu team", "Atsumu", "Osamu"]])
   assert.ok(/^(Peak meta: .* team|Best CC team)/.test(first(q)) && who.every((w) => searchWiki(DATA, q).split(/^### /m)[1].includes(w)), `„${q}“ findet zuerst „${first(q)}“`);
-{ const t = one("cc", "Club Contest: how it works"); for (const w of ["Length: 5 minutes", "leads by 3 points", "4 substitutions", "+15/20/25 %", "adds only 100", "Not in this knowledge: how many attempts"]) assert.ok(t.includes(w), `So funktioniert Club Contest: „${w}“ fehlt`); }
+{ const t = one("cc", "Club Contest: how it works"); for (const w of ["Length: 5 minutes", "leads by 3 points", "4 substitutions", "+15/20/25 %", "adds only 100", "play as often as you like"]) assert.ok(t.includes(w), `So funktioniert Club Contest: „${w}“ fehlt`); }
 // Was sich beim Verbessern der Suche einmal verschlechtert hat und nicht wiederkommen soll: [darf nicht vorn stehen, Fragen]
 for (const [not, ...asks] of [
   [/^Peak Challenge rules/, "bond rules", "Regeln für Bonds", "Regel Libero", "Setter Regel", "Regeln Simulator", "Regeln Potentiale", "Regeln Memory", "Regeln Banner", "rules for substitution"],
