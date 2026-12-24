@@ -60,7 +60,7 @@ module.exports = (X, url) => {
   };
 
   const skills = (p) => p.skills.map((s) => `<div class="h-card pg-skill${/^R/.test(s.k) ? " res" : ""}"><h3><span class="h-over">${s.label}</span>${s.name ? esc(s.name) : /^R/.test(s.k) ? `Effect from ${s.k} on` : ""}</h3>
-${s.tags.length || s.cd ? `<p class="pg-tags">${s.tags.map((t) => `<span class="h-tag">${esc(t)}</span>`).join("")}${s.cd ? `<span class="h-tag">Cooldown ${s.cd} net crossings</span>` : ""}</p>` : ""}${s.text.map((t) => `<p>${t}</p>`).join("")}${s.levels > 1 ? `<p class="h-cp">Values for level ${Array.from({ length: s.levels }, (_, i) => i + 1).join("/")}.</p>` : ""}${s.note ? `<p class="pg-note"><b>${s.note.open ? "Not confirmed:" : "In the game it works differently:"}</b> ${esc(s.note.text)}</p>` : ""}${s.jp.map((t) => `<p class="pg-note jp"><b>Japan since ${day(p.jpDate)}:</b> ${esc(t)}</p>`).join("")}</div>`).join("")
+${s.tags.length || s.cd ? `<p class="pg-tags">${s.tags.map((t) => `<span class="h-tag">${esc(t)}</span>`).join("")}${s.cd ? `<span class="h-tag">Cooldown ${s.cd} net crossings</span>` : ""}</p>` : ""}${s.text.map((t) => `<p>${t}</p>`).join("")}${s.levels > 1 ? `<p class="h-cp">Values for level ${Array.from({ length: s.levels }, (_, i) => i + 1).join("/")}.</p>` : ""}${s.note ? `<p class="pg-note"><b>${s.note.head}</b> ${esc(s.note.text)}</p>` : ""}${s.jp.map((t) => `<p class="pg-note jp"><b>Japan since ${day(p.jpDate)}:</b> ${esc(t)}</p>`).join("")}</div>`).join("")
     + p.jpAll.map((t) => `<p class="pg-note jp"><b>Japan since ${day(p.jpDate)}:</b> ${esc(t)}</p>`).join("");
 
   const team = (p) => {

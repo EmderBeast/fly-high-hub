@@ -93,7 +93,8 @@ Die Startseite ist für die meisten Besucher die erste Seite, darum holt sie nur
 - **Tageslimits aller Dienste** (Web-Chat, KI-Hilfe, Teilen, Community, Uploads …) zählt nur `chat-api/limit.js` in D1, in einem einzigen Schritt: `take(db, wer, dienst, grenze)`. Keine eigenen Zähler bauen. Neuer Dienst mit Limit: in `tools/client/limit-test.mjs` mit vielen gleichzeitigen Anfragen prüfen.
 
 ## Konten (Login per Discord, 13.12.2026)
-- Knopf „Log in“ oben öffnet `#account`. Nach dem Login laufen alle Hub-Daten aus dem localStorage (Schlüssel `hfh…`, `peak.…`, `pk-pts-…`) über die Pages Function `functions/api/acct/[[path]].js` in eine D1-Datenbank und auf alle Geräte. Browser-Teil: `hub/account.js` + `hub/account.css`.
+- Knopf „Log in“ oben öffnet `#account`. Nach dem Login laufen alle Hub-Daten aus dem localStorage (Schlüssel `hfh…`, `peak.…`, `pk-pts-…`) über die Pages Function `functions/api/acct/[[path]].js` in eine D1-Datenbank und auf alle Geräte. Browser-Teil: `hub/login.js` (nur der Knopf, lädt für jeden) und `hub/account.js` + `hub/account.css` (Fenster und Abgleich, lädt erst, wenn das Gerät schon angemeldet war oder jemand auf den Knopf tippt).
+- Mehrere Geräte: Keine Änderung verschwindet still, verschiedene Änderungen werden je Team, Karte oder Feld zusammengeführt. Neuer Schlüssel mit Teams oder einer Liste: seine Art in `KIND` in `hub/account.js` eintragen, reine Ansichten in `QUIET`.
 - Ohne die Einstellungen in Cloudflare (`ACCOUNTS_DB`, `DISCORD_CLIENT_ID`, `DISCORD_CLIENT_SECRET`) bleibt der Knopf unsichtbar und alles läuft wie bisher.
 - Einrichtung Schritt für Schritt, Regeln beim Zusammenführen und lokaler Test: `tools/acct/README.md`.
 - Neue App-Daten laufen automatisch mit, wenn ihr localStorage-Schlüssel mit `hfh`, `peak.` oder `pk-pts-` anfängt. Gerätezustände, die nicht mitlaufen sollen, in `EXCL` in `hub/account.js` eintragen.
@@ -154,7 +155,7 @@ Emder: „Was wären gute Ideen, damit Leute nicht HFH Builder oder valkren, son
 - Test: `node tools/me/vergleich-test.cjs` (`--kern` = nur der Rechenkern). Die 16 echten Paare rechnen auf einem festen Stand (`tools/me/vergleich-stand.json`), neue Messungen machen ihn also nicht rot.
 
 ## Anpinnen 📌 (15.12.2026)
-- Emder: „auf der Seite auch Sachen anpinnen können“. Ein Speicher für alles: localStorage `hfh:pins` (Liste `{id, h, k, t, img, d}`), läuft übers Hub-Konto mit (`MERGE` in `hub/account.js` vereinigt beim ersten Login). Die alten ★-Seiten aus `hfh:ui.pins` werden beim ersten Start übernommen.
+- Emder: „auf der Seite auch Sachen anpinnen können“. Ein Speicher für alles: localStorage `hfh:pins` (Liste `{id, h, k, t, img, d}`), läuft übers Hub-Konto mit (`KIND` in `hub/account.js` führt die Listen mehrerer Geräte zusammen). Die alten ★-Seiten aus `hfh:ui.pins` werden beim ersten Start übernommen.
 - Arten: `page` (★ unter ⚙️ Anpassen), `art` (Wiki-Artikel), `video`, `pot` (Karte in Perfekte Potentials), `ccteam`/`peakteam` (Kopie des Teams; öffnet als Team-Tab im CC-Simulator über `HFH.ccApi()` bzw. per Team-Link `?team=j…` im Peak-Simulator).
 - Knöpfe: 📌 „Anpinnen“ neben „Link kopieren“ oben (pinnt Artikel, aktuelles CC-/Peak-Team oder die Seite), dazu 📌 direkt am Inhalt (Artikel-Überschrift, Video-Kacheln, Karten in Perfekte Potentials). Die Hülle setzt sie selbst ein (`decorate` in `hub/shell.js`, MutationObserver), die Apps bleiben unverändert. Aussehen in `hub/theme.css`.
 - Anzeige: Kasten „📌 Angepinnt“ auf der Wiki-Startseite und bei „Für dich“ (↕ Bearbeiten: ▲ ▼ ✕), die ersten 3 in der Leiste oben, Rest unter „📌 +n“, alles unter ⚙️ Anpassen (Ziehen, Lösen). Höchstens 60 Pins.

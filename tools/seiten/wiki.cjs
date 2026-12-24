@@ -10,7 +10,7 @@ module.exports = (X, url) => {
   const LEER = { url: "/img/share/wiki-home.jpg", w: 1200, h: 630 };
   const cardsOf = (b) => { const n = b.c.length + b.neu; return n > 4 ? `${n} cards to choose from` : list([...b.c.map((id) => link(X.P.get(id))), soon(b.neu)].filter(Boolean)) || "not known yet"; };
   const paras = (t) => t.map((x) => `<p>${x}</p>`).join("");
-  const note = (n) => (n ? `<p class="pg-note"><b>${n.open ? "Not confirmed:" : "In the game it works differently:"}</b> ${esc(n.text)}</p>` : "");
+  const note = (n) => (n ? `<p class="pg-note"><b>${n.head}</b> ${esc(n.text)}</p>` : "");
   const relTxt = (r) => (!r ? "" : r.gl ? `Global ${day(r.gl)}${r.jp ? `, Japan ${day(r.jp)}` : ""}` : `${r.jp ? `Japan ${day(r.jp)}, ` : ""}${r.glEst ? `Global about ${day(r.glEst)} (estimate)` : "no Global date yet"}`);
 
   // ---------- Memory ----------
