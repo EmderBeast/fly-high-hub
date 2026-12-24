@@ -184,6 +184,7 @@
   }
   function follow() {
     if (following) return; following = true; ear(); const main = document.getElementById("main"), open = main.querySelectorAll("iframe"); open.forEach(f => join(f));
+    if (get(SUM) === null) set(SUM, sum());   // ohne sie hielte ein anderer Tab beim allerersten Schreiben schon den ersten der beiden Einträge für alles
     new MutationObserver(L => { for (const m of L) m.addedNodes.forEach(f => join(f)); }).observe(main, { childList: true });
     if (open.length) window.HFHShell.reloadFrames();   // was sie bis jetzt gelesen haben, weiß hier niemand
   }
