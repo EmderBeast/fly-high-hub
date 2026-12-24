@@ -246,14 +246,16 @@ async function matchGuess(db) {
       COALESCE(n, (SELECT COUNT(*) FROM client_seen_rep r WHERE r.ls = m.ls AND r.term = m.term AND r.day = m.day AND r.fix = m.fix)) AS n
     FROM client_seen_mg m WHERE ${OK} AND t > ? ORDER BY n DESC, t DESC LIMIT 3000`).bind(Date.now() - 400 * DAY).all();
   // je Gruppe die Runden (nach Beginn) mit ihren Tagen und deren Ständen. Mehrere Logik-Server einer Gruppe melden denselben Stand
-  for (const r of (rs.results || []).sort((a, b) => start(a) - start(b))) {
-    const g = groups[map[r.ls] || r.ls] ||= []; let s = g.find(x => x.term === r.term && start(r) < x.start + ROUND * DAY + LATE);
-    if (!s) g.push(s = { term: r.term, start: start(r), n: 0, days: {} });
+  const over = r => r.day >= ROUND;   // ein Tag nach dem üblichen Ende macht keine Runde auf. Er zählt nur, wenn die Runde dafür schon lange genug läuft
+  for (const r of (rs.results || []).sort((a, b) => over(a) - over(b) || start(a) - start(b))) {
+    const g = groups[map[r.ls] || r.ls] ||= []; let s = g.find(x => x.term === r.term && start(r) >= x.start - DAY && start(r) < x.start + ROUND * DAY + LATE);
+    if (!s && over(r)) continue; if (!s) g.push(s = { term: r.term, start: start(r), n: 0, days: {} });
     const d = s.days[r.day] ||= {}, f = d[r.fix] ||= { ...r, sup: [0, 0] };
     s.n = Math.max(s.n, r.n); f.n = Math.max(f.n, r.n); f.t = Math.max(f.t, r.t); if (r.sup1 + r.sup2 >= f.sup[0] + f.sup[1]) f.sup = [r.sup1, r.sup2];
   }
   const end = f => f.sc1 + f.sc2 > 0, picks = [];
   for (const [key, g] of Object.entries(groups)) {
+    if (!g.length) continue;
     // Die jüngste Runde. Solange eine läuft, ersetzt sie nur eine, die mehr Anschlüsse melden
     const s = g.reduce((a, b) => (b.start >= a.start + (ROUND - 1) * DAY || b.n > a.n ? b : a)); servers[key] = { term: s.term, captured: 0, reports: 0, records: [] };
     // je Tag: fertig (mit Ergebnis) vor offen, dann der Stand, den die meisten gemeldet haben
