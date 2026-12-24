@@ -206,16 +206,16 @@
   } };
 
   // Felder, die nur zusammen stimmen, kommen alle von einer Seite. "=" ist ihr gemeinsamer Prüfwert. Haben beide etwas daran geändert, gilt der neuere
-  // Login aus dem Spiel (kontoT), sonst entscheidet who. "ev.reg" = das Feld reg in ev. Ein Feld aus along kommt mit, ist für sich aber keine Änderung.
+  // Login aus dem Spiel (kontoT), sonst entscheidet who. "ev.reg" = das Feld reg in ev. more(o, w): was von der Seite w, deren Felder gelten, sonst noch kommt.
   // Was fehlt oder ab Werk gilt (der Server "gl"), steht nicht im Prüfwert: Trägt eine neue Fassung ein Feld nach, hat niemand etwas geändert.
-  const at = (v, f) => { const [k, n] = f.split("."), e = n ? isObj(v[k]) ? v[k][n] : null : v[k]; return e === undefined ? null : e; };
-  const unit = (kind, fields, who, along = []) => {
-    const sum = v => tiny(fields.map(f => [f, at(v, f)]).filter(e => e[1] !== null && e[1] !== "gl")), login = v => +v.kontoT || 0;
-    return { ok: isObj, d: v => Object.assign(kind.d(v), { "=": sum(v) }), m(b, x, y, c) {
+  const at = (v, f) => { const [k, n] = f.split("."), e = n ? isObj(v[k]) ? v[k][n] : null : v[k]; return e === undefined ? null : e; }, login = v => +v.kontoT || 0;
+  const unit = (kind, fields, who, more = () => {}) => {
+    const sum = v => tiny(fields.map(f => [f, at(v, f)]).filter(e => e[1] !== null && e[1] !== "gl"));
+    return { ok: isObj, sum, d: v => Object.assign(kind.d(v), { "=": sum(v) }), m(b, x, y, c) {
       const o = kind.m(b, x, y, c), sx = sum(x), sy = sum(y); if (sx === sy) return o;
       const w = b && b["="] === sy ? x : b && b["="] === sx || login(x) < login(y) ? y : login(x) > login(y) ? x : who(b, x, y, c, o);
-      for (const f of fields.concat(along)) { const [k, n] = f.split("."); if (n) { if (isObj(o[k])) o[k] = Object.assign({}, o[k], { [n]: at(w, f) || "gl" }); } else if (has(w, k)) o[k] = w[k]; else delete o[k]; }
-      return o;
+      for (const f of fields) { const [k, n] = f.split("."); if (n) { if (isObj(o[k])) o[k] = Object.assign({}, o[k], { [n]: at(w, f) || "gl" }); } else if (has(w, k)) o[k] = w[k]; else delete o[k]; }
+      more(o, w); return o;
     } };
   };
   const quietly = fields => Object.fromEntries(fields.map(f => [f, quiet]));
@@ -243,12 +243,16 @@
     const idle = v => +v.v >= 3 ? !v.own && !v.kontoT : !b && v.cur === 1000 && !v.rolled && !v.kontoT && !Object.values(v.tix || {}).some(t => t && t[0] > 0);   // niemand hat etwas eingetragen
     const auto = v => b !== null && typeof v.cur === "number" && !!v.rolled, day = () => x.startDate >= y.startDate ? x : y;
     if (idle(x) || idle(y)) return !idle(x) ? x : !idle(y) ? y : Object.assign({}, day(), { ev: o.ev });   // ohne Diamanten zählt die Wahl des Servers für sich
-    if (!x.tix !== !y.tix && STAND.every(f => f === "tix" || like(at(x, f), at(y, f)))) return x.tix ? x : y;   // die Tickets stehen erst seit dem 24.12.2026 hier
     if (auto(x) !== auto(y)) return auto(x) ? y : x;
     if (auto(x)) return day(); c.hit(); return x;
-  }, ["own"]);
-  // Ein Zug kostet nicht auf jedem Server gleich viel: Haben die Seiten verschiedene, kommt der eingetragene Preis von der, deren Server gilt
-  const diamonds = Object.assign({}, stock, { m(b, x, y, c) { const o = stock.m(b, x, y, c), reg = v => at(v, "ev.reg") || "gl", w = reg(o) === reg(x) ? x : y; if (reg(x) !== reg(y) && has(w, "pull")) o.pull = w.pull; return o; } });
+  }, (o, w) => { if (w.own) o.own = w.own; else delete o.own; if (!(+w.v >= 3) && o.v > 2) o.v = 2; });   // von früher (vor v = 3): Ob jemand diesen Stand eingetragen hat, sieht der Rechner beim Öffnen selbst nach (heal)
+  // Ein Zug kostet nicht auf jedem Server gleich viel: Haben die Seiten verschiedene, kommt der eingetragene Preis von der, deren Server gilt.
+  // Die Tickets stehen erst seit dem 24.12.2026 hier. Kennt eine Seite sie noch nicht, sind sie keine Änderung und bleiben, außer sie hat den neueren Login
+  const diamonds = Object.assign({}, stock, { m(b, x, y, c) {
+    const L = !x.tix === !y.tix ? null : x.tix ? x : y, tix = L && !(b && b["="] === stock.sum(L)), bare = v => { if (!tix || v !== L) return v; const o = Object.assign({}, v); delete o.tix; return o; };
+    const o = stock.m(b, bare(x), bare(y), c), reg = v => at(v, "ev.reg") || "gl", w = reg(o) === reg(x) ? x : y; if (reg(x) !== reg(y) && has(w, "pull")) o.pull = w.pull;
+    if (tix && login(o) <= login(L)) o.tix = L.tix; return o;
+  } });
   // Pull-Planer (wiki/lib/pullplan.js): je Banner die Züge und die gewählte Karte. Pity, Gutscheine und (bis zum 23.12.2026) Tickets sind ein Satz.
   const PLAN = ["kontoT", "pity", "pityU", "pityM", "vc", "vb", "tix", "tixU", "tixM", "tixT"];
   const plans = unit(rec(Object.assign(quietly(PLAN.concat("undo")), { want: rec({}), sel: rec({}), old: rec({}, quiet), v: high })), PLAN, (b, x, y, c) => {
@@ -314,7 +318,7 @@
   const fill = m => { const d = { line: 0, uid: "", made: 0, rev: 0, h: {}, c: {}, dev: "", n: 0, out: [], miss: {}, done: {}, t: 0 }; for (const k in d) if (m[k] === undefined || m[k] === null) m[k] = d[k]; if (!m.dev) m.dev = Math.random().toString(36).slice(2, 12).padEnd(8, "0"); return m; };
   function readMeta() {
     const s = P(ls.get(STATE) || "null"), o = P(ls.get(META) || "null"), old = isObj(o) ? o : {};
-    if (isObj(s) && (!isObj(o) || (has(o, "line") ? !(o.line > s.line) : (s.uid || "") === (o.uid || "")))) return fill(s);
+    const ahead = has(old, "line") && isObj(s) ? old.line - (s.line || 0) : 0; if (isObj(s) && (!isObj(o) || ahead < 0 || !ahead && (s.uid || "") === (o.uid || ""))) return fill(s);
     const h = {}; for (const k in old.h || {}) h[k] = [old.h[k]];   // META ist von einer früheren Fassung (ohne line), oder STATE passte nicht mehr in den Speicher
     return fill({ line: has(old, "line") ? old.line : line(), uid: old.uid, rev: old.rev, h, t: old.t, old: !!old.uid, dev: s && s.dev, n: s && s.n });
   }
@@ -323,8 +327,9 @@
   function load() { const t = ls.get(STATE); if (t !== seen) { const m = readMeta(); if (!valid(m) && valid(meta)) return saveMeta(); seen = t; meta = m; } }
   const neu = () => dispatchEvent(new Event("hfh:acct"));   // an- oder abgemeldet, frisch abgeglichen: die Übersicht „Ich“ zeichnet sich neu (hub/shell.js)
   function saveMeta() {
-    fill(meta); if (!valid(meta)) return; const h = {}, t = J(meta); for (const k in meta.h) h[k] = meta.h[k][0];
-    ls.set(META, J({ line: meta.line, uid: meta.uid, rev: meta.rev, h, t: meta.t })); const undo = announce(STATE, t); if (ls.set(STATE, t)) seen = t; else undo(); neu();
+    fill(meta); if (!valid(meta)) return; const h = {}, t = J(meta); for (const k in meta.h) h[k] = meta.h[k][0]; const short = J({ line: meta.line, uid: meta.uid, rev: meta.rev, h, t: meta.t });
+    if (!ls.set(META, short)) { ls.set(STATE, seen = null); ls.set(META, short); }   // kein Platz: Der alte lange weicht dem kurzen, sonst wüsste nach dem nächsten Öffnen niemand mehr, wem die Daten hier gehören
+    const undo = announce(STATE, t); if (ls.set(STATE, t)) seen = t; else undo(); neu();
   }
   function everything() { const o = {}; ls.keys().filter(tracked).forEach(k => { const v = ls.get(k); if (v !== null) o[k] = v; }); return o; }
   const lang = () => (window.hfhHubLang && window.hfhHubLang() === "de") ? "de" : "en";
@@ -719,8 +724,10 @@
     for (const k of gone) if (!ls.set(k, local[k])) { delete meta.h[k]; meta.rev = 0; }   // dann holt es die nächste Anmeldung wieder aus dem Konto
     saveMeta(); throw new Error("room");
   }
+  let first = null;   // die gerade läuft: Solange sie wartet (auf eine Antwort, auf das Netz), stellt sich für dasselbe Konto keine zweite an
   function firstSync() {
-    return queue(async () => {
+    if (first && first.id === user.id) return first.run; const z = first = { id: user.id };
+    return z.run = queue(async () => {
       if (!user || joined()) return;
       const me = user, q = asked, r = await ask(0), remote = {}, news = new Set(), others = () => !valid(meta) || !!meta.uid && meta.uid !== me.id, late = () => { load(); return user !== me || joined(); };
       r.items.forEach(it => { if (it.v !== null && tracked(it.k)) remote[it.k] = it.v; });
@@ -757,16 +764,13 @@
           take(Object.assign({}, r, { got: 0 }), 0, news, keys);
         }
       }
-      saveMeta(); if (swap) { emit([...news], true); news.clear(); }   // die offenen Apps zeigen noch das vorige Konto und dürfen nichts mehr schreiben
+      saveMeta(); if (other) { emit([...news], true); news.clear(); }   // die offenen Apps haben ihren Stand noch aus dem vorigen Konto und dürfen nichts mehr schreiben, bis sie neu geladen haben
       try { await step(false, news); } finally { emit([...news], true); }
       if (clash.length || told.room === 1 || told.full === 1) tell([], true); else toast(T().welcome(user.name));
-    }).then(() => { lastErr = ""; }, e => {
+    }).then(() => { lastErr = ""; pause = gap = 0; }, e => {
       if (!lastErr) toast(e.message === "account_full" ? T().full : e.message === "room" ? T().room : T().fail);
-      lastErr = e.message;
-      if (e.status === 401) { user = null; paintBtn(); }
-      if (e.message === "other_account") setTimeout(boot, 0);
-      if (panel.classList.contains("on")) renderPanel();
-    });
+      trouble(e); if (panel.classList.contains("on")) renderPanel();
+    }).finally(() => { if (first === z) first = null; });
   }
 
   // ---------- Oberfläche ----------
@@ -979,7 +983,7 @@
   });
   lite.mend = mend; mend();
   setInterval(() => {
-    if (may()) { if (waiting().length || changes().length) queue(() => run(false, false)); } else if (visible() && user && !valid(meta)) sync(true);   // ein Wechsel, der mittendrin abgebrochen ist
+    if (may()) { if (waiting().length || changes().length) queue(() => run(false, false)); } else if (visible() && user && !valid(meta) && Date.now() >= pause) sync(true);   // ein Wechsel, der mittendrin abgebrochen ist
   }, 5000);
   setInterval(() => { if (!visible()) return; if (!user) return void (cut && restart()); if (!joined() || Date.now() >= pause) sync(false); }, 90000);
   document.addEventListener("visibilitychange", () => {

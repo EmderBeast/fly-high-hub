@@ -4,6 +4,7 @@
 import vm from "node:vm";
 import fs from "node:fs";
 import path from "node:path";
+import { createRequire } from "node:module";
 import { fileURLToPath } from "node:url";
 const HUB = path.resolve(process.argv[2] || fileURLToPath(new URL("../..", import.meta.url)));
 let bad = 0; const ok = (c, t) => { console.log((c ? "ok   " : "FAIL ") + t); if (!c) bad++; }, J = JSON.stringify, klon = v => JSON.parse(J(v));
@@ -110,6 +111,20 @@ for (const v of [2, 3]) { const alt = dia("4000", "16", { ev: { on: true, pred: 
   const BJ = st("4000", "01", { own: 1, ...jp, jp: J1 }), a = { ...BJ, jp: zeile(J1, "Quiz", 99) }, b = { ...BJ, jp: zeile(J1, "Daily Mission", 77) }, ab = { ...BJ, jp: zeile(a.jp, "Daily Mission", 77) };
   beide("Einnahmen in Japan: hier eine Zeile geändert, dort eine andere", BJ, a, b, ab); fall("Diamanten: Einnahmen in Japan: auf beiden dieselbe Zeile geändert", DI, BJ, a, { ...BJ, jp: zeile(J1, "Quiz", 55) }, a, { ...alles, konflikt: { ...BJ, jp: zeile(J1, "Quiz", 55) } });
   beide("Einnahmen in Japan hier, in Global dort", BJ, a, { ...BJ, sources: zeile(Q, "Quiz", 55) }, { ...a, sources: zeile(Q, "Quiz", 55) }); beide("die Liste für Japan gibt es erst hier", B, { ...B, ...jp, jp: a.jp }, { ...B, sources: zeile(Q, "Quiz", 55) }, { ...B, ...jp, jp: a.jp, sources: zeile(Q, "Quiz", 55) }); }
+// Einen Stand von vor dem 24.12.2026 stellt der Rechner beim Öffnen um (heal in wiki/lib/diastate.js): Hat jemand etwas eingetragen, steht danach own da, sonst
+// 0 Diamanten. Dazu kommen die Tickets (tix). Hier zählt, was nach dem Zusammenführen im Rechner steht: Er selbst läuft mit.
+{ Object.defineProperty(globalThis, "localStorage", { value: { getItem: () => null, setItem() {} }, configurable: true });
+  const { heal } = createRequire(import.meta.url)("../../wiki/lib/diastate.js"), offen = { form: v => { const s = heal(v); return [s.cur, s.own || 0, s.goal, s.kontoT || 0, ["sp", "ur", "mem"].map(k => s.tix[k][0])]; } };
+  const beide = (t, was, a, b, soll, mehr) => { for (const [x, y] of [[a, b], [b, a]]) fall("Diamanten: " + t, DI, was, x, y, soll, { ...offen, ...mehr }); }, um = (S, m) => ({ ...heal(klon(S)), ...m }), tix = n => ({ sp: [n, "2026-12-17"], ur: [0, "2026-12-17"], mem: [0, "2026-12-17"] });
+  for (const [f, v] of [["", {}], [", Fassung 2", { v: 2 }]]) { const alt = (cur, tag, m) => dia(cur, tag, { ...v, ...m }, VOR("16")), was = alt("4000", "16"), werk = alt(1000, "16"), neu = alt("6000", "17");
+    beide("hier umgestellt und das Ziel gewählt, dort im Rechner von früher Diamanten eingetragen: Beides gilt" + f, was, um(was, { goal: "9000" }), neu, um(neu, { goal: "9000" }));
+    beide("und dabei hier Tickets eingetragen: Sie bleiben auch" + f, was, um(was, { tix: tix(7) }), neu, um(neu, { tix: tix(7) }));
+    beide("hier nie etwas eingetragen, nur das Ziel gewählt, dort im Rechner von früher Diamanten" + f, werk, um(werk, { goal: "9000" }), neu, um(neu, { goal: "9000" }));
+    beide("dasselbe beim ersten Login" + f, null, um(werk, { goal: "9000" }), neu, um(neu, { goal: "9000" }));
+    beide("und hat auch dort niemand etwas eingetragen, bleibt es bei 0" + f, werk, um(werk, { goal: "9000" }), alt(1435, "18", { todayDone: false, rolled: { from: "2026-12-16", old: 1000 } }), um(werk, { goal: "9000" }));
+    beide("dort im Rechner von früher ein neuerer Login: Mit ihm kommen auch die Tickets" + f, was, um(was, { tix: tix(7), goal: "9000" }), alt(900, "17", { kontoT: 99, todayDone: false }), { ...um(alt(900, "17", { kontoT: 99, todayDone: false })), goal: "9000" });
+    beide("dort eine alte Sicherung zurückgeholt, hier nur das Ziel gewählt: kein Widerspruch" + f, um(was), um(was, { goal: "9000" }), neu, um(neu, { goal: "9000" }));
+    for (const [x, y] of [[um(was), neu], [neu, um(was)]]) fall("Diamanten beim ersten Login: auf beiden eingetragen, nur eine Seite umgestellt: Die spätere gilt, die andere ist vollständig dabei" + f, DI, null, x, y, x, { ...offen, konflikt: y }); } }
 const PP = "hfh-pullplan-v1", pp = (kontoT, pity, vc, want, m) => ({ v: 2, kontoT, pity, pityU: pity + 1, pityM: pity + 2, vc, vb: vc + 1, want, sel: {}, ...m }), satzP = { form: v => [v.kontoT, v.pity, v.pityU, v.pityM, v.vc, v.vb, v.tix ?? 0, Object.entries(v.want).sort(), Object.entries(v.sel || {}).sort()] };
 for (const [x, y] of [[0, 1], [1, 0]].map(i => i.map(j => [pp(99, 3, 20, { a: 10 }), pp(10, 44, 9, { a: 10, b: 5 }, { sel: { s: 1 } })][j]))) fall("Pull-Planer: neuer Login hier, Pity und Plan dort geändert: Pity und Gutscheine kommen ganz vom neueren Login", PP, pp(10, 40, 8, { a: 10 }), x, y, pp(99, 3, 20, { a: 10, b: 5 }, { sel: { s: 1 } }), satzP);
 fall("Pull-Planer: Pity auf beiden von Hand geändert", PP, pp(10, 40, 8, {}), pp(10, 41, 8, {}), pp(10, 42, 8, {}), pp(10, 41, 8, {}), { ...satzP, konflikt: pp(10, 42, 8, {}) });
