@@ -556,9 +556,6 @@
         "upgrade a memory",
         "upgrading memories",
         "memory upgrade",
-        "tier up memory",
-        "tier up memories",
-        "tier up a memory",
         "memory stufe",
         "memory stufen",
         "memory tier level",
@@ -649,7 +646,10 @@
         "cost of a skill",
         "kostet eine skill",
         "skill level up cost",
-        "gold for a skill"
+        "gold for a skill",
+        "full skill",
+        "skills full",
+        "voller skill"
       ],
       "ask": [
         "how many copies for R4",
@@ -1386,10 +1386,20 @@
       "phrases": [
         "potential essence",
         "cost to level a potential",
-        "kostet ein potential"
+        "kostet ein potential",
+        "dismantle potential",
+        "dismantle potentials",
+        "dismantle a potential",
+        "dismantle my potentials",
+        "dismantling potentials",
+        "potential zerlegen",
+        "potentials zerlegen",
+        "potentiale zerlegen"
       ],
       "ask": [
         "how much does it cost to level a potential",
+        "potential level cost",
+        "should I dismantle potentials",
         "potential essence cost",
         "do I get potential essence back",
         "how to get potential essence",
@@ -1454,7 +1464,7 @@
         "Triple Clash has no shop of its own. The Match Guess Store is only open during that event."
       ],
       "keys": "shop shops store stores buy buying first sell sells sold offer offers currency token tokens badge badges sticker stickers voucher vouchers points spend challenge club match streak dismantle bonus training cheer recruitment daily specials triple clash peak laden läden kaufen kaufe einkaufen zuerst ausgeben münzen marken",
-      "weak": "first challenge club match streak bonus training daily triple clash peak points zuerst spend sell offer offers currency",
+      "weak": "first challenge club match streak bonus training daily triple clash peak points zuerst spend sell offer offers currency dismantle",
       "phrases": [
         "challenge store",
         "club store",
@@ -2558,6 +2568,8 @@
       ],
       "ask": [
         "how much does it cost to level a memory to 80",
+        "memory level cost",
+        "how much gold to level memories",
         "memory exp cost",
         "what are memory manuals for",
         "where do I get memory manuals",
@@ -2584,6 +2596,11 @@
       "weak": "memory memories tier tiers raise increase upgrade duplicate duplicates stufe erhöhen doppelte",
       "phrases": [
         "memory tier up",
+        "tier up memory",
+        "tier up memories",
+        "tier up a memory",
+        "tier up my memory",
+        "memory tier cost",
         "increase memory tier",
         "raise the tier",
         "raise memory tier",
@@ -2602,6 +2619,9 @@
       ],
       "ask": [
         "how to increase memory tier",
+        "how to tier up a memory",
+        "how much does it cost to upgrade my memory tier",
+        "how many copies for memory tier 5",
         "what are mini volleyballs for",
         "what is a memory ascension orb",
         "what do I do with duplicate memories",

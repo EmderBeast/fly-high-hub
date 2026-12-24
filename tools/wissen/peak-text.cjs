@@ -85,6 +85,9 @@ for (const p of ["g", "jp"]) {
   }
   A0.sort((a, b) => b.w - a.w);
   const A = uniq(A0), D = uniq(D0);
+  // Karten des stärksten Teams je Seite: ersatz.cjs prüft damit, ob seine Messung noch zu diesem Team gehört
+  const ids = (t) => [...Object.values(t.team.slots), t.team.libero, ...(t.team.bench || [])].filter(Boolean).map((x) => x.id);
+  module.exports.best[p === "g" ? "gl" : "jp"] = { a: ids(A[0].t), d: ids(D[0].t) };
   const label = p === "g" ? "Global" : "JP";
   txt += `\n## ${label}: beste Angriffsteams (Rang wie auf der Seite: Ø Siegquote gegen alle Meta-Verteidigungen; dazu Siegquote und Punkte pro Satz gegen die Top 5 Verteidigungen)\n`;
   A.slice(0, 6).forEach((a, k) => {
@@ -116,3 +119,4 @@ if (T) {
 
 return txt;
 };
+module.exports.best = {};

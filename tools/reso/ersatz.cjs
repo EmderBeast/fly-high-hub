@@ -47,26 +47,29 @@ function race(team, from, cands, play, base, groups, rounds) {
 const uniq = l => l.filter((x, i) => l.findIndex(y => y.id === x.id) === i);
 const lines = f => (fs.existsSync(f) ? fs.readFileSync(f, 'utf8').split('\n').filter(Boolean).map(l => JSON.parse(l)) : []);
 
+// Das beste Team einer Seite (Peak) oder gegen einen Gegner (CC), wie es heute auf der Seite steht. ready = Plätze, für die schon die Seite einen Ersatz bis SSR nennt
+function best(mode, reg, who) {
+  if (mode === 'cc') {
+    const C = L.loadCC(), html = fs.readFileSync(path.join(L.ROOT, 'cc/index.html'), 'utf8'), key = `BEST_B_${reg === 'jp' ? 'JP' : 'G'}_${who[0].toUpperCase()}`, HFH = C.HFH, chars = Object.values(C.D.characters);
+    const team = Object.assign(JSON.parse(html.match(new RegExp(`^const ${key} = (\\{.*\\});\\s*$`, 'm'))[1]), { cheer: HFH.cheerTeam(HFH.cheerMax()) });
+    const builds = new Map(); for (const p of C.PTEAM[reg].P) if (!builds.has(p.id)) builds.set(p.id, p);
+    const i = html.indexOf('const BEST_WHY = ') + 17, rows = JSON.parse(html.slice(i, html.indexOf('\n', i)).replace(/;\s*$/, ''))[`b_${reg === 'jp' ? 'jp' : 'g'}_${who[0]}`].rows, rar = new Map(chars.map(c => [c.id, c.rarity]));
+    const ready = new Set(rows.filter(r => r.c === 0 || BUDGET.includes(rar.get(r.ai)) || BUDGET.includes(rar.get(r.id))).map(r => r.id));
+    const play = (t, a, b) => { const o = []; for (let i = a; i < b; i++) { const x = L.play(C, t, reg, who, i).score; o.push([x, x]); } return o; };
+    return { HFH, chars, team, builds, ready, play, meta: {}, ids: rows.map(r => r.id) };
+  }
+  process.env.LIVE = process.env.LIVE || '../../peak'; const gl = reg === 'gl';
+  const { HFH, D, M, CHEER } = require('../peak/harness9.js')(true), RULES = { ...M.rules, region: gl ? null : 'jp' }, cell = new Map(M.res.map(r => [r[0] + ':' + r[1], r[2]])), ids = l => l.map((x, i) => i).filter(i => !l[i].hist && (!gl || l[i].global)), A = ids(M.atk), B = ids(M.def);
+  const va = i => mean(B.map(j => cell.get(i + ':' + j) || 0)), vd = j => 1 - mean(A.map(i => cell.get(i + ':' + j) || 0)), atk = who === 'a', wc = t => ({ ...t, cheer: CHEER });
+  A.sort((x, y) => va(y) - va(x)); B.sort((x, y) => vd(y) - vd(x));
+  const team = (atk ? M.atk[A[0]] : M.def[B[0]]).team, foes = (atk ? B.map(j => M.def[j]) : A.map(i => M.atk[i])).slice(0, 8).map(o => wc(o.team));
+  const play = (t, a, b) => { const T = wc(t), o = []; for (let i = a; i < b; i++) { const f = foes[i % 8], s = 1000 + (i >> 3) * 7919, r = atk ? new HFH.PvP(D, T, f, RULES, s).run() : new HFH.PvP(D, f, T, RULES, s).run(), m = (r.score[0] - r.score[1]) * (atk ? 1 : -1); o.push([m > 0 ? 100 : 0, m]); } return o; };
+  return { HFH, chars: Object.values(D.characters), team, builds: new Map(Object.entries(M.builds).map(([id, b]) => [+id, { id: +id, ...b }])), ready: new Set(), play, meta: { meta: M.date }, ids: membersOf(team).map(p => p.id) };
+}
+
 if (mode === 'cc' || mode === 'peak') {
   fs.mkdirSync(dir, { recursive: true });
-  const cc = mode === 'cc', opp = cc ? OPPS[+who] : who, file = path.join(dir, `${mode}_${reg}_${opp}.jsonl`), done = new Set(lines(file).map(x => x.id));
-  let HFH, chars, team, builds, play, meta = {};
-  if (cc) {
-    const C = L.loadCC(), html = fs.readFileSync(path.join(L.ROOT, 'cc/index.html'), 'utf8'), key = `BEST_B_${reg === 'jp' ? 'JP' : 'G'}_${opp[0].toUpperCase()}`;
-    HFH = C.HFH; chars = Object.values(C.D.characters); team = Object.assign(JSON.parse(html.match(new RegExp(`^const ${key} = (\\{.*\\});\\s*$`, 'm'))[1]), { cheer: HFH.cheerTeam(HFH.cheerMax()) });
-    builds = new Map(); for (const p of C.PTEAM[reg].P) if (!builds.has(p.id)) builds.set(p.id, p);
-    const i = html.indexOf('const BEST_WHY = ') + 17, rows = JSON.parse(html.slice(i, html.indexOf('\n', i)).replace(/;\s*$/, ''))[`b_${reg === 'jp' ? 'jp' : 'g'}_${opp[0]}`].rows, rar = new Map(chars.map(c => [c.id, c.rarity]));
-    for (const r of rows) if (r.c === 0 || BUDGET.includes(rar.get(r.ai)) || BUDGET.includes(rar.get(r.id))) done.add(r.id);   // steht schon auf der Seite
-    play = (t, a, b) => { const o = []; for (let i = a; i < b; i++) { const x = L.play(C, t, reg, opp, i).score; o.push([x, x]); } return o; };
-  } else {
-    process.env.LIVE = process.env.LIVE || '../../peak'; const gl0 = reg === 'gl';
-    const { HFH: H, D, M, CHEER } = require('../peak/harness9.js')(true), RULES = { ...M.rules, region: gl0 ? null : 'jp' }, gl = gl0, cell = new Map(M.res.map(r => [r[0] + ':' + r[1], r[2]])), ids = l => l.map((x, i) => i).filter(i => !l[i].hist && (!gl || l[i].global)), A = ids(M.atk), B = ids(M.def);
-    const va = i => mean(B.map(j => cell.get(i + ':' + j) || 0)), vd = j => 1 - mean(A.map(i => cell.get(i + ':' + j) || 0)), atk = who === 'a', wc = t => ({ ...t, cheer: CHEER });
-    A.sort((x, y) => va(y) - va(x)); B.sort((x, y) => vd(y) - vd(x));
-    const x = atk ? M.atk[A[0]] : M.def[B[0]], foes = (atk ? B.map(j => M.def[j]) : A.map(i => M.atk[i])).slice(0, 8).map(o => wc(o.team));
-    HFH = H; chars = Object.values(D.characters); team = x.team; builds = new Map(Object.entries(M.builds).map(([id, b]) => [+id, { id: +id, ...b }])); meta = { meta: M.date };
-    play = (t, a, b) => { const T = wc(t), o = []; for (let i = a; i < b; i++) { const f = foes[i % 8], s = 1000 + (i >> 3) * 7919, r = atk ? new H.PvP(D, T, f, RULES, s).run() : new H.PvP(D, f, T, RULES, s).run(), m = (r.score[0] - r.score[1]) * (atk ? 1 : -1); o.push([m > 0 ? 100 : 0, m]); } return o; };
-  }
+  const cc = mode === 'cc', opp = cc ? OPPS[+who] : who, file = path.join(dir, `${mode}_${reg}_${opp}.jsonl`), { HFH, chars, team, builds, ready, play, meta } = best(mode, reg, opp), done = new Set([...lines(file).map(x => x.id), ...ready]);
   const byId = new Map(chars.map(c => [c.id, c])), all = released(chars), max = c => { const m = HFH.skillMaxOf(c), o = {}; for (const k of L.SK) if (c.skills[k]) o[k] = m[k]; return o; }, B = [], base = n => { if (B.length < n) B.push(...play(team, B.length, n)); return B; };
   for (const p of membersOf(team)) {
     if (done.has(p.id)) continue;
@@ -79,9 +82,14 @@ if (mode === 'cc' || mode === 'peak') {
     row.sec = Math.round((Date.now() - t0) / 1000); fs.appendFileSync(file, JSON.stringify(row) + '\n'); console.log(path.basename(file), me.name, JSON.stringify(row.any || ''), JSON.stringify(row.cheap), row.sec + ' s');
   }
 } else if (mode === 'sammeln' && fs.existsSync(reg)) {
+  // team = die Karten, mit denen gemessen wurde: Steht auf der Seite ein anderes Bestteam, nimmt der Bau die alten Zahlen nicht mehr. idle = steht nie auf dem Feld (nur Bank)
   const d = { date: new Date().toISOString().slice(0, 10), ver: null, cc: { gl: {}, jp: {} }, peak: { gl: {}, jp: {} } }, ver = new Set();
-  for (const f of fs.readdirSync(reg).filter(f => /^(cc|peak)_(gl|jp)_\w+\.jsonl$/.test(f)).sort()) { const [m, r, o] = f.replace('.jsonl', '').split('_'), l = lines(path.join(reg, f)); l.forEach(x => ver.add(x.ver));
-    d[m][r][o] = m === 'cc' ? { full: l[0].full, n: l[0].n, rows: l.map(x => ({ id: x.id, cheap: x.cheap })) } : { full: l[0].full, n: l[0].n, meta: l[0].meta, rows: l.map(x => ({ id: x.id, any: x.any, cheap: x.cheap })) }; }
+  for (const m of ['cc', 'peak']) for (const r of ['gl', 'jp']) for (const o of m === 'cc' ? OPPS : ['a', 'd']) {
+    const l = lines(path.join(reg, `${m}_${r}_${o}.jsonl`)), { team, ready, ids } = best(m, r, o), miss = ids.filter(id => !ready.has(id) && !l.some(x => x.id === id)), old = l.filter(x => !ids.includes(x.id));
+    if (miss.length || old.length) throw new Error(`${m} ${r} ${o}: ${miss.length ? `${miss.join(', ')} noch nicht gemessen` : ''}${old.length ? ` ${old.map(x => x.id).join(', ')} nicht mehr im Team` : ''}`);
+    l.forEach(x => ver.add(x.ver)); const court = new Set([...Object.values(team.slots).map(p => p.id), ...(team.subs || []).map(x => x.in), team.libero && team.liberoFor !== 'off' ? team.libero.id : 0]);
+    d[m][r][o] = { team: ids, ...(l.length ? { full: l[0].full, n: l[0].n } : {}), rows: l.map(x => ({ id: x.id, ...(court.has(x.id) ? {} : { idle: 1 }), ...(m === 'cc' ? {} : { any: x.any }), cheap: x.cheap })) };
+  }
   if (ver.size !== 1) throw new Error('verschiedene Simulator-Fassungen: ' + [...ver].join(', '));
   d.ver = [...ver][0]; fs.writeFileSync(OUT, JSON.stringify(d) + '\n'); console.log(OUT, JSON.stringify(d).length + ' Zeichen');
 } else { console.error('node tools/reso/ersatz.cjs <cc|peak|sammeln> … (siehe Kopf der Datei)'); process.exit(2); }

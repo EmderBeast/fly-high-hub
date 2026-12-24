@@ -143,7 +143,7 @@ chunks.push(...require("./ueberblick.cjs")({ hub: HUB, chunks, cards, release: w
 // Einsteigerfragen: Resonance Swap, wie viele Karten es gibt
 chunks.push(...require("./grundfragen.cjs")({ hub: HUB, raw, release: wiki.release, made: wiki.relMade, nm: extra.nm }));
 // „Ich habe Korai nicht, wen nehme ich stattdessen?“: Ersatz je Karte der Bestteams
-chunks.push(...require("./ersatz.cjs")({ hub: HUB, raw, why: cc.why, nm: extra.nm, memName: memory.memName }));
+chunks.push(...require("./ersatz.cjs")({ hub: HUB, raw, why: cc.why, peak: require("./peak-text.cjs").best, nm: extra.nm, memName: memory.memName }));
 const SITE = "https://fly-high-hub.pages.dev/";
 for (const c of chunks) {
   c.text = String(c.text || "").replace(/https:\/\/claude\.ai\/artifact\/Hzk2J5V4nWn73TZ7fp58Mx/g, SITE);
