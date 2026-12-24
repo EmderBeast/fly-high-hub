@@ -19,24 +19,27 @@ const who = (p, url, extra, attr = "", t = "") => `<a class="pg-c r-${p.rarity}"
 
 const NAV = [["tier-list", "Tier lists"], ["best-teams", "Best teams"], ["players", "Players"], ["memories", "Memories"], ["bonds", "Bonds"], ["banners", "Banners"], ["release-plan", "Release plan"], ["codes", "Codes"], ["club-contest", "Club Contest"], ["exercising", "Exercising answers"], ["schools", "Schools"], ["coaches", "Coaches"]];
 
+// Titel und Beschreibung passen immer in die Vorschau. Kürzt nur, was eine neue Karte oder ein langer Name sonst über die Grenze schiebt
+const kurz = (s, n) => (s.length <= n ? s : `${s.slice(0, n - 2).replace(/\s+\S*$/, "").replace(/[\s,;:(|–-]+$/, "")} …`);
+
 // o: { path, title, desc, image: { url, w, h, alt }, crumbs: [[path, name]…], body, updated } und für Discord, wenn es anders heißen soll: ogTitle, ogDesc
 function page(o) {
   const url = `${SITE}/${o.path}`, top = o.path.split("/")[0], im = o.image || { url: "/img/share/wiki-home.jpg", w: 1200, h: 630, alt: "Fly High Hub" }, abs = im.url.startsWith("http") ? im.url : SITE + im.url;
-  const crumbs = [["", "Hub"], ...o.crumbs], title = o.title.length > 80 ? o.title.replace(/ \| Haikyu Fly High$/, "") : o.title;   // Google zeigt rund 60 Zeichen, lange Namen gehen vor
+  const crumbs = [["", "Hub"], ...o.crumbs], title = kurz(o.title.length > 80 ? o.title.replace(/ \| Haikyu Fly High$/, "") : o.title, 110), desc = kurz(o.desc.replace(/\s+/g, " ").trim(), 230);   // Google zeigt rund 60 und 160 Zeichen, lange Namen gehen vor
   const ld = [{ "@context": "https://schema.org", "@type": "BreadcrumbList", itemListElement: crumbs.map(([p, n], i) => ({ "@type": "ListItem", position: i + 1, name: n, item: `${SITE}/${p}` })) },
-    { "@context": "https://schema.org", "@type": "WebPage", name: title, description: o.desc, url, inLanguage: "en", image: abs, isPartOf: { "@type": "WebSite", name: "Fly High Hub", url: SITE + "/" } }];
+    { "@context": "https://schema.org", "@type": "WebPage", name: title, description: desc, url, inLanguage: "en", image: abs, isPartOf: { "@type": "WebSite", name: "Fly High Hub", url: SITE + "/" } }];
   return `<!DOCTYPE html>
 <html lang="en" data-hub-app="shell">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>${esc(title)}</title>
-<meta name="description" content="${esc(o.desc)}">
+<meta name="description" content="${esc(desc)}">
 <link rel="canonical" href="${url}">
 <meta property="og:site_name" content="Fly High Hub">
 <meta property="og:type" content="website">
-<meta property="og:title" content="${esc(o.ogTitle || title)}">
-<meta property="og:description" content="${esc(o.ogDesc || o.desc)}">
+<meta property="og:title" content="${esc(kurz(o.ogTitle || title, 110))}">
+<meta property="og:description" content="${esc(o.ogDesc || desc)}">
 <meta property="og:url" content="${url}">
 <meta property="og:image" content="${esc(abs)}">
 <meta property="og:image:width" content="${im.w}"><meta property="og:image:height" content="${im.h}"><meta property="og:image:alt" content="${esc(im.alt)}">

@@ -102,10 +102,10 @@ module.exports = (HUB) => {
   // ---------- Bonds, Schulen, Coaches, Kollektionen ----------
   const INGAME = { 1007: "KARASUNO Senior Year", 1024: "SEIJOH's Senior Year Pillars" };
   const bonds = D.bonds.map((b) => {
-    const ps = b.chars.map((id) => P.get(id)).filter(Boolean), day = (k) => (ps.every((p) => !p.rel || p.rel[k]) ? ps.map((p) => (p.rel && p.rel[k]) || "").sort().pop() : null);
+    const chars = b.chars.filter((id) => P.has(id)), ps = chars.map((id) => P.get(id)), day = (k) => (ps.length === b.chars.length && ps.every((p) => !p.rel || p.rel[k]) ? ps.map((p) => (p.rel && p.rel[k]) || "").sort().pop() : null);
     // in Global nutzbar, sobald die letzte der Karten da ist
     const est = ps.map((p) => (p.rel ? p.rel.gl || p.rel.glEst : "") || "").sort().pop();
-    return { id: b.id, kind: "bond", name: b.name === b.name.toUpperCase() ? skillName(b.name) : nice(b.name), also: INGAME[b.id] ? nice(INGAME[b.id]) : "", chars: b.chars, text: text(b.desc, b.params), note: inGame(spiel.bond(b.id)), jpc: (JPC.bonds[b.id] || []).map((r) => nice(r[2])), gl: day("gl"), glEst: day("gl") ? null : est, jp: day("jp") };
+    return { id: b.id, kind: "bond", name: b.name === b.name.toUpperCase() ? skillName(b.name) : nice(b.name), also: INGAME[b.id] ? nice(INGAME[b.id]) : "", chars, neu: b.chars.length - chars.length, text: text(b.desc, b.params), note: inGame(spiel.bond(b.id)), jpc: (JPC.bonds[b.id] || []).map((r) => nice(r[2])), gl: day("gl"), glEst: day("gl") ? null : est, jp: day("jp") };
   });
   const schools = [...new Set(D.characters.map((c) => c.school).filter(Boolean))].map((s) => ({ id: slug(s), kind: "school", name: s, bonus: D.schools[s] ? nice(D.schools[s]) : "", players: players.filter((p) => p.school === s).map((p) => p.id), spec: wiki.ccSpec[s] || "", counter: wiki.ccSpec[s] ? wiki.ccCounter[wiki.ccSpec[s]] : "" }))
     .sort((a, b) => (b.bonus ? 1 : 0) - (a.bonus ? 1 : 0) || b.players.length - a.players.length || (a.name < b.name ? -1 : 1));
@@ -119,17 +119,20 @@ module.exports = (HUB) => {
   const KIND = { SP: "SP banner", UR: "UR banner", SSR: "SSR banner", "SP-Auswahl": "SP select banner", "UR-Auswahl": "UR select banner", "UR-Wunsch": "UR wish event" };
   const art = new Set(fs.readdirSync(path.join(HUB, "wiki", "img", "ev", "ban", "en")).map((f) => f.replace(/\.webp$/, "")));
   const enOf = {}, cardOf = {};
-  for (const reg of ["gl", "jp"]) for (const b of REL[reg]) if (b.name && b.name.en) { if (b.name.ja) enOf[b.name.ja] = b.name.en; if (b.c.length === 1) cardOf[`${b.kind}|${b.c}`] = b.name.en; }
-  const known = (b) => { const n = b.name || {}, tr = (wiki.banners.jp.find((x) => x.s === b.s && x.c.join() === b.c.join()) || {}).name || ""; return n.en || enOf[n.ja] || cardOf[`${b.kind}|${b.c}`] || (n.ja ? tr.replace(/\s*\([^()]*\)$/, "") : ""); };
-  // Kennt noch niemand einen englischen Namen (neues Banner in Japan), heißt es nach seinen Karten. Die Adresse daraus bleibt, der Name wechselt, sobald es einen gibt
-  const bannerName = (b) => { const n = known(b), ps = (b.c || []).map((id) => P.get(id)).filter(Boolean); return n && !/[\u3040-\u30ff\u3400-\u9fff]/.test(n) ? nice(n) : ps.length && ps.length < 4 ? `${KIND[b.kind] || b.kind} with ${ps.map((p) => p.name).join(" and ")}` : `${KIND[b.kind] || b.kind} from ${b.s.slice(0, 10)}`; };
-  const bans = {}; for (const reg of ["gl", "jp"]) bans[reg] = REL[reg].map((b) => ({ id: b.id, s: b.s, e: b.e, kind: b.kind, type: KIND[b.kind] || b.kind, name: bannerName(b), ja: (b.name && b.name.ja) || "", c: b.c || [] })).sort((x, y) => (x.s < y.s ? -1 : x.s > y.s ? 1 : 0));
-  const sets = new Map();
+  for (const reg of ["gl", "jp"]) for (const b of REL[reg]) if (b.name && b.name.en) { if (b.name.ja) enOf[b.name.ja] = b.name.en; if ((b.c || []).length === 1) cardOf[`${b.kind}|${b.c}`] = b.name.en; }
+  const known = (b) => { const n = b.name || {}, tr = (wiki.banners.jp.find((x) => x.s === b.s && x.c.join() === (b.c || []).join()) || {}).name || ""; return n.en || enOf[n.ja] || cardOf[`${b.kind}|${b.c}`] || (n.ja ? tr.replace(/\s*\([^()]*\)$/, "") : ""); };
+  // Kennt noch niemand einen englischen Namen (neues Banner in Japan), heißt es nach seiner ersten Karte. Die Adresse daraus bleibt, der Name wechselt, sobald es einen gibt
+  const kind = (b) => KIND[b.kind] || `${b.kind} banner`;
+  const bannerName = (b) => { const n = known(b), ps = (b.c || []).map((id) => P.get(id)).filter(Boolean); return n && !/[\u3040-\u30ff\u3400-\u9fff]/.test(n) ? nice(n) : ps.length ? `${kind(b)} with ${ps[0].name}${ps.length > 1 ? ` and ${ps.length - 1} more` : ""}` : `${kind(b)} from ${new Date(b.s.slice(0, 10)).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" })}`; };
+  // c = Karten, die es in den Spieldaten gibt. Der Release-Plan kennt eine neue Karte oft ein paar Tage früher: neu = so viele fehlen noch
+  const bans = {}; for (const reg of ["gl", "jp"]) bans[reg] = REL[reg].map((b) => ({ id: b.id, s: b.s, e: b.e, kind: b.kind, type: kind(b), name: bannerName(b), ja: (b.name && b.name.ja) || "", c: (b.c || []).filter((id) => P.has(id)), neu: (b.c || []).filter((id) => !P.has(id)).length })).sort((x, y) => (x.s < y.s ? -1 : x.s > y.s ? 1 : 0));
+  const sets = new Map();   // „Undisputed Ace“ und „UNDISPUTED ACE!“ sind dasselbe Banner: verglichen wird wie in der Adresse
   for (const reg of ["gl", "jp"]) for (const b of bans[reg]) {
-    if (!sets.has(b.name)) sets.set(b.name, { kind: "banner", id: slug(b.name), name: b.name, types: new Set(), runs: { gl: [], jp: [] }, cards: new Set() });
-    const s = sets.get(b.name); s.types.add(b.type); s.runs[reg].push(b); b.c.forEach((id) => s.cards.add(id));
+    const k = slug(b.name);
+    if (!sets.has(k)) sets.set(k, { kind: "banner", id: k, name: b.name, types: new Set(), runs: { gl: [], jp: [] }, cards: new Set() });
+    const s = sets.get(k); s.types.add(b.type); s.runs[reg].push(b); b.c.forEach((id) => s.cards.add(id));
   }
-  const banners = [...sets.values()].map((s) => ({ ...s, types: [...s.types], cards: [...s.cards].sort((a, b) => idx.get(a) - idx.get(b)), select: [...s.types].some((t) => /select|wish/.test(t)) }));
+  const banners = [...sets.values()].map((s) => ({ ...s, types: [...s.types], cards: [...s.cards].sort((a, b) => idx.get(a) - idx.get(b)), neu: Math.max(...[...s.runs.gl, ...s.runs.jp].map((r) => r.neu)), select: [...s.types].some((t) => /select|wish/.test(t)) }));
   for (const p of players) for (const reg of ["gl", "jp"]) p[reg] = bans[reg].filter((b) => b.c.includes(p.id));
 
   // ---------- Club Contest: Reihenfolge der Gegner-Schulen und ihre Aufstellungen (wiki/lib/wiki.js) ----------

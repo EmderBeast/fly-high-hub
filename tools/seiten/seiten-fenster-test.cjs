@@ -8,11 +8,11 @@ const { bau } = require('./build.cjs'), B = bau(), { X, out, url } = B, HUB = pa
 let rot = 0;
 const T0 = Date.now(), ok = (c, was, mehr = []) => { console.log((c ? '  ok   ' : '  ROT  ') + was + (process.env.ZEIT ? ` [${((Date.now() - T0) / 1000).toFixed(1)} s]` : '') + (c ? '' : [mehr].flat().slice(0, 8).map(x => '\n         ' + String(x).slice(0, 300)).join(''))); if (!c) rot++; };
 const TYP = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css', '.json': 'application/json', '.png': 'image/png', '.jpg': 'image/jpeg', '.webp': 'image/webp', '.svg': 'image/svg+xml', '.ico': 'image/x-icon', '.woff2': 'font/woff2', '.webmanifest': 'application/manifest+json' };
-const RED = out.get('_redirects').split('\n').filter(l => l && !l.startsWith('#')).map(l => l.split(' '));
+const CF = require('./cloudflare.cjs')(out.get('_redirects'));
 // Wie Cloudflare Pages: erst _redirects, dann Dateien, Ordner ohne Schrägstrich bekommen ihn, der Rest ist 404.html
 const server = http.createServer((q, r) => {
   const u = new URL(q.url, 'http://x'), p = decodeURIComponent(u.pathname);
-  for (const [a, z, c] of RED) { const m = p.match(new RegExp('^' + a.replace(/:(\w+)/g, '(?<$1>[^/]+)') + '/?$')); if (m && (a.includes(':') || p === a)) { r.writeHead(+c, { location: z.replace(/:(\w+)/g, (_, k) => m.groups[k]) + u.search }); return r.end(); } }
+  const w = CF.ziel(p); if (w) { r.writeHead(w[1], { location: w[0] + u.search }); return r.end(); }
   if (p.startsWith('/api/')) { r.writeHead(404, { 'content-type': 'application/json' }); return r.end('{}'); }
   const key = (p.endsWith('/') ? p + 'index.html' : p).slice(1), f = path.join(HUB, key);
   if (out.has(key)) { r.writeHead(200, { 'content-type': TYP[path.extname(key)] || 'text/plain' }); return r.end(out.get(key)); }

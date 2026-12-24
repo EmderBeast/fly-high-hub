@@ -35,6 +35,9 @@ Von Hand ändert man nie die fertigen Seiten, `hub/pages.css`, `search/seiten.js
 - Texte ohne „heute“, „aktuell“ oder „läuft gerade“: Der Bau kennt den Tag nicht, an dem jemand liest. Das ergänzt `hub/pages.js` aus `data-s` und `data-e`.
 - Kein Skript und kein `style=` in der Seite (Content-Security-Policy). Ohne JavaScript muss der Inhalt vollständig dastehen.
 - Karten sachlich nennen („the best team built around this card“), CC und Peak immer getrennt, Reihenfolge nach `wiki/lib/relorder.js`.
-- Cloudflare Pages: höchstens 20.000 Dateien je Upload, 2.000 feste Weiterleitungen und 100 mit Platzhalter.
+- Cloudflare Pages: höchstens 20.000 Dateien je Upload, 2.000 feste Weiterleitungen und 100 mit `*` oder `:name`. Feste stehen immer zuerst: Was hinter der ersten beweglichen
+  steht, zählt zu den 100, und der Rest der Datei fällt ohne Fehler weg. `/players/5001` und `/players/5001/` sind für Cloudflare zwei Adressen, deshalb gibt es jede zweimal.
+- Neue Daten dürfen den Bau nie anhalten: Karten, die nur der Release-Plan kennt, Banner ohne Namen, lange Namen und viele Codes. `morgen.cjs` spielt das durch, neue Fälle kommen dort dazu.
 
-Tests: `seiten-test.cjs` (Vollständigkeit, Zahlen gegen Spieltabelle und Bot, Links, Weiterleitungen, Automatik) und `seiten-fenster-test.cjs` (im Browser, Handy und PC).
+Tests: `seiten-test.cjs` (Vollständigkeit, Zahlen gegen Spieltabelle und Bot, Links, Weiterleitungen, Automatik, danach alles noch einmal mit den Daten aus `morgen.cjs`) und
+`seiten-fenster-test.cjs` (im Browser, Handy und PC). `cloudflare.cjs` liest `_redirects` so wie Cloudflare Pages.

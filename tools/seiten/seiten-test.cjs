@@ -9,6 +9,12 @@ let rot = 0;
 const T0 = Date.now(), ok = (c, was, mehr = []) => { console.log((c ? '  ok   ' : '  ROT  ') + was + (c ? '' : [mehr].flat().slice(0, 8).map(x => '\n         ' + String(x).slice(0, 260)).join(''))); if (!c) rot++; };
 const leer = (was, a) => ok(!a.length, was + (a.length ? ` (${a.length} falsch)` : ''), a);
 
+// Zweiter und dritter Lauf mit den Daten von morgen (morgen.cjs), gestartet am Ende dieser Datei: Die Zusätze hängen beim Lesen an der echten Datei
+const MORGEN = process.env.SEITEN_MORGEN ? require('./morgen.cjs')[process.env.SEITEN_MORGEN] : null;
+if (MORGEN) {
+  const lies = fs.readFileSync, gibt = fs.existsSync, rel = f => path.relative(HUB, path.resolve(String(f))).split(path.sep).join('/'); process.env.SEITEN_HEUTE = MORGEN.heute;
+  fs.readFileSync = function (f) { const r = lies.apply(this, arguments), plus = MORGEN.dateien[rel(f)]; return plus ? r + plus : r; }; fs.existsSync = f => MORGEN.bilder.includes(rel(f)) || gibt(f);
+}
 // Welche Dateien liest der Bau? Vor dem Laden mitschreiben, damit auch die Bausteine aus tools/wissen zählen
 const gelesen = new Set(), echt = {};
 for (const k of ['readFileSync', 'readdirSync']) { echt[k] = fs[k]; fs[k] = function (f) { const r = path.relative(HUB, path.resolve(String(f))); if (r && !r.startsWith('..')) gelesen.add(r.split(path.sep).join('/')); return echt[k].apply(this, arguments); }; }
@@ -42,6 +48,7 @@ console.log('Vollständig');
   // Safari liest „2026-12-09Z“ nicht: jeder Zeitpunkt braucht Tag, Uhrzeit und Zone
   leer('jeder Zeitpunkt für die Marken „in 3 Tagen“ ist vollständig', pages.flatMap(p => [...html(p.path).matchAll(/ data-[se]="([^"]*)"/g)].map(m => m[1]).filter(s => s && !/^\d{4}-\d\d-\d\dT\d\d:\d\d(Z|\+09:00)$/.test(s)).slice(0, 1).map(s => `${p.path}: ${s}`)));
   leer('kein Satz behauptet, dass etwas schon läuft (der Bau kennt den Tag nicht, an dem jemand liest)', pages.filter(p => /Global since|\bcurrently\b|right now/i.test(text(html(p.path)))).map(p => `${p.path}: ${text(html(p.path)).match(/.{30}(Global since|currently|right now).{20}/i)}`));
+  leer('kein Satz mit einer Lücke (zwei Punkte, leere Klammer, „with .“)', pages.flatMap(p => { const h = html(p.path); return [h.match(/<meta name="description" content="([^"]*)">/)[1], ...[...h.matchAll(/<p[^>]*class="(?:h-lead|h-cp)"[^>]*>([\s\S]*?)<\/p>/g)].map(m => m[1])].map(t => X.plain(t.replace(/<[^>]+>/g, '')).trim()).filter(t => /(^|[^.])\.\.($|[^.])|\(\s*\)|[?:,;]\s*[.,;]|\s[.,;:](\s|$)|\b(with|by|for|and|of|to)\s*\.|  /.test(t)).slice(0, 1).map(t => `${p.path}: ${t}`); }));
   leer('kein japanischer Text auf den englischen Seiten', pages.filter(p => /[\u3040-\u30ff\u3400-\u9fff]/.test(text(html(p.path)))).map(p => `${p.path}: ${text(html(p.path)).match(/.{0,30}[\u3040-\u30ff\u3400-\u9fff].{0,20}/)}`));
 }
 
@@ -98,18 +105,22 @@ console.log('Für Google und Discord');
   const am = t => { const heute = process.env.SEITEN_HEUTE; process.env.SEITEN_HEUTE = t; const r = bau().out; if (heute == null) delete process.env.SEITEN_HEUTE; else process.env.SEITEN_HEUTE = heute; return r; }, neu = am('2099-01-01'), noch0 = () => Object.keys(JSON.parse(rd('tools/seiten/stand.json'))).length < 400;
   const alt = JSON.parse(rd('tools/seiten/stand.json')), dann = JSON.parse(neu.get('tools/seiten/stand.json')), gleich = pages.filter(p => alt[p.path] && dann[p.path][0] === alt[p.path][0]);
   ok(gleich.length > 400 || noch0(), `das Datum in der Sitemap ändert sich nur mit dem Inhalt (${gleich.length} Seiten bleiben gleich)`); leer('… und bleibt bei allen anderen stehen', gleich.filter(p => neu.get('sitemap.xml').includes(`${SITE}/${p.path}</loc><lastmod>2099`)).map(p => p.path));
-  // Der Release-Plan nennt als Nächstes nur Karten, die am Bautag noch fehlen
-  const kommt = X.players.filter(p => p.rel && (p.rel.gl || p.rel.glEst)).map(p => [(p.rel.gl || p.rel.glEst).slice(0, 10), p.name]).sort(), tage = [...new Set(kommt.map(k => k[0]))].slice(-8), daneben = [];
-  for (const t of tage.slice(0, 3)) { const h = am(t).get('release-plan/index.html'), d = h.match(/<meta name="description" content="([^"]*)">/)[1], neu3 = h.slice(h.indexOf('id="pg-next"'), h.indexOf('id="pg-out"')); for (const [s, n] of kommt) if (s <= t && (d.includes(X.esc(n) + ': ') || neu3.includes(`>${X.esc(n)}<`))) daneben.push(`am ${t} steht ${n} (${s}) noch als „kommt“`); }
-  leer(`der Release-Plan nennt nur Karten, die noch kommen (geprüft für ${tage.slice(0, 3).join(', ')})`, daneben);
+  // Release-Plan: „kommt“ und „schon da“ am Bautag. Als erschienen zählt nur ein Termin aus den Spieldaten, eine Schätzung ist auch nach ihrem Tag noch keine Karte
+  const plan = X.players.filter(p => p.rel && (p.rel.gl || p.rel.glEst)), nachTag = (s, n) => new Date(Date.parse(s.slice(0, 10)) + n * 864e5).toISOString().slice(0, 10), spaet = [...new Set(plan.filter(p => p.rel.gl).map(p => p.rel.gl.slice(0, 10)))].sort().slice(-3), schaetz = plan.filter(p => !p.rel.gl).map(p => p.rel.glEst).sort()[0], daneben = [];
+  const tage = [...new Set([...spaet, ...(schaetz ? [nachTag(schaetz, 1)] : []), '2099-01-01'])];
+  for (const t of tage) {
+    const h = am(t).get('release-plan/index.html'), d = h.match(/<meta name="description" content="([^"]*)">/)[1], k = h.indexOf('id="out"'), kommt = h.slice(0, k), da = h.slice(k), in_ = (x, p) => x.includes(`<a href="${url(p)}">`);
+    for (const p of plan) { const raus = !!p.rel.gl && p.rel.gl.slice(0, 10) <= t; if (in_(kommt, p) === raus || in_(da, p) !== raus) daneben.push(`am ${t} steht ${p.name} (${p.rel.gl || 'geschätzt ' + p.rel.glEst}) auf der falschen Seite`); if ((raus || (p.rel.gl || p.rel.glEst).slice(0, 10) <= t) && d.includes(X.esc(p.name) + ': ')) daneben.push(`am ${t} nennt die Beschreibung ${p.name} noch als Nächstes`); }
+  }
+  leer(`der Release-Plan trennt richtig, was kommt und was da ist (geprüft für ${tage.join(', ')})`, daneben);
 }
 
 // ---------- Links und alte Adressen ----------
 console.log('Links und alte Adressen');
 {
   const src = rd('index.html'), PAGES = vm.runInNewContext('(' + src.match(/const PAGES = (\{[\s\S]*?\n\});/)[1] + ')'), tote = [], hubs = [], kinder = new Map();
-  const RED = out.get('_redirects').split('\n').filter(l => l && !l.startsWith('#')).map(l => l.split(' ')), fest = new Map(RED.filter(r => !r[0].includes(':')).map(r => [r[0], r[1]]));
-  const da = p => out.has(p.slice(1) + 'index.html') || (p.endsWith('/') ? has(p.slice(1) + 'index.html') : has(p.slice(1)) && fs.statSync(path.join(HUB, p)).isFile());
+  const CF = require('./cloudflare.cjs')(out.get('_redirects')), fest = CF.fest;
+  const da = p => out.has(p.slice(1) + 'index.html') || (p.endsWith('/') ? has(p.slice(1) + 'index.html') : has(p.slice(1)) && ((MORGEN && MORGEN.bilder.includes(p.slice(1))) || fs.statSync(path.join(HUB, p)).isFile()));
   const anker = (p, a) => (out.get(p.slice(1) + 'index.html') || (has(p.slice(1) + 'index.html') ? rd(p.slice(1) + 'index.html') : '')).includes(` id="${a}"`);
   const nrs = { player: new Set(X.players.map(p => String(p.id))), memory: new Set(X.memories.map(p => String(p.id))), bond: new Set(X.bonds.map(p => String(p.id))) }, gut = new Set();
   const zumHub = h => {   // Ziel in der Hülle: #wiki/player-1101, #cc/potentials/1101, #me/compare/1101, #cc/lineup …
@@ -134,17 +145,13 @@ console.log('Links und alte Adressen');
   const start = [...src.slice(src.indexOf('<noscript>')).matchAll(/href="(\/[a-z-]+\/)"/g)].map(m => m[1]), fuss = JSON.parse(rd('wiki/lib/wiki.js').match(/const FEST = (\[[^\]]*\])/)[1]).map(p => `/${p}/`);
   leer('Fußzeile der Startseite und die Links ohne Skript führen auf feste Seiten', [...start, ...fuss].filter(p => !out.has(p.slice(1) + 'index.html')));
   for (const [wer, von] of [['Startseite', start], ['Fußzeile', fuss]]) { const seen = new Set(von), q = [...von]; while (q.length) for (const n of kinder.get(q.pop()) || []) if (!seen.has(n) && kinder.has(n)) { seen.add(n); q.push(n); } leer(`über die ${wer} erreicht man alle Seiten`, pages.filter(p => !seen.has('/' + p.path)).map(p => p.path)); }
-  // Weiterleitungen: Cloudflare Pages liest 2.000 feste und 100 mit Platzhalter, feste vor Platzhaltern, und nimmt sie auch dann, wenn dort eine Datei läge
-  const falsch = RED.filter(r => r.length !== 3 || !/^30[12]$/.test(r[2]) || !/^\/[^\s]*$/.test(r[0]) || !r[1].startsWith('/')).map(r => r.join(' ')), wild = RED.filter(r => r[0].includes(':') || r[0].includes('*')), erste = RED.findIndex(r => r[0].includes(':'));
-  // So liest Cloudflare die Datei (wrangler, parseRedirects): Nach der ersten Regel mit Platzhalter zählt jede weitere zu den 100 beweglichen, ab der 101. fällt der Rest der Datei weg
-  let bewegt = 0, vorbei = false; const weg = RED.filter(([a], i) => { if (/\*|:[A-Za-z]/.test(a)) vorbei = true; return vorbei ? ++bewegt > 100 : i >= 2000; });
-  leer('Cloudflare nimmt jede Weiterleitung an: feste zuerst, Platzhalter am Ende', weg.map(r => r.join(' ')).concat(vorbei && bewegt !== wild.length ? [`${bewegt - wild.length} feste Regeln stehen hinter einem Platzhalter`] : []));
-  ok(!falsch.length && RED.length - wild.length < 1900 && wild.length < 90, `Weiterleitungen: ${RED.length - wild.length} feste, ${wild.length} mit Platzhalter, unter den Grenzen von Cloudflare`, falsch);
-  const fn = fs.readdirSync(path.join(HUB, 'functions')).filter(d => !d.startsWith('_'));
-  leer('keine verdeckt eine Seite, einen Dienst oder eine andere Weiterleitung, jedes Ziel ist da', RED.flatMap(([a, z]) => { const r = [], o = a.split('/')[1]; if (!a.includes(':') && (da(a) || da(a.replace(/\/?$/, '/')))) r.push(`${a}: dort liegt eine Seite`); if (a.includes(':') && (has(o) || out.has(o + '/index.html'))) r.push(`${a}: verdeckt den Ordner ${o}`); if (fn.includes(o)) r.push(`${a}: gehört zu functions/`);
-    if (!a.includes(':') && !da(z)) r.push(`${a} → ${z}: Ziel fehlt`); if (fest.has(z) || fest.has(z.replace(/\/$/, ''))) r.push(`${a} → ${z}: zwei Sprünge`); return r; }));
-  ok(new Set(RED.map(r => r[0])).size === RED.length && erste > 0, 'keine Adresse steht doppelt');
-  leer('jede Nummer aus dem Spiel führt auf ihre Seite (/players/5001)', ['player', 'memory', 'bond'].flatMap(k => ITEMS[k].filter(x => fest.get(`/${{ player: 'players', memory: 'memories', bond: 'bonds' }[k]}/${x.id}`) !== url(x)).map(x => `${k} ${x.id}`)));
+  // Weiterleitungen, gelesen wie von Cloudflare (cloudflare.cjs). Sie gelten auch dann, wenn dort eine Datei läge
+  leer('Cloudflare nimmt jede Weiterleitung an', CF.weg); ok(fest.size < 1900 && CF.beweglich.length < 90, `Weiterleitungen: ${fest.size} feste, ${CF.beweglich.length} mit Platzhalter, mit Abstand zu den Grenzen`);
+  const fn = fs.readdirSync(path.join(HUB, 'functions')).filter(d => !d.startsWith('_')), wild = [...out.get('_redirects').matchAll(/^\/([^\s/]+)\/\* /gm)].map(m => m[1]);
+  leer('keine verdeckt eine Seite oder einen Dienst, jedes Ziel ist da', [...[...fest].flatMap(([a, [z, c]]) => [da(a) || da(a.replace(/\/?$/, '/')) ? `${a}: dort liegt eine Seite` : '', !da(z) ? `${a} → ${z}: Ziel fehlt` : '', c !== 301 && c !== 302 ? `${a}: ${c}` : '', fn.includes(a.split('/')[1]) ? `${a}: gehört zu functions/` : '']), ...wild.map(o => (has(o) || out.has(o + '/index.html') || fn.includes(o) ? `/${o}/*: verdeckt einen Ordner` : ''))].filter(Boolean));
+  const weit = p => { let n = 0; for (let z; n < 4 && (z = CF.ziel(p)); n++) p = z[0]; return [p, n]; }, arten = { player: 'players', memory: 'memories', bond: 'bonds' };
+  leer('was man rät oder abkürzt, kommt an, mit und ohne Schrägstrich am Ende', [...fest.keys(), ...wild.flatMap(o => [`/${o}/`, ...(o === 'character' || o === 'characters' || o === 'player' ? [url(X.players[0]).replace('/players/', `/${o}/`), `/${o}/${X.players[0].id}`] : [])])].flatMap(a => [a.replace(/\/$/, ''), a.replace(/\/?$/, '/')]).map(a => [a, ...weit(a)]).filter(([, z, n]) => !n || n > 2 || !(da(z) || da(z + '/'))).map(x => x.join(' → ')));
+  leer('jede Nummer aus dem Spiel führt auf ihre Seite (/players/5001)', Object.entries(arten).flatMap(([k, d]) => ITEMS[k].filter(x => [`/${d}/${x.id}`, `/${d}/${x.id}/`].some(a => (CF.ziel(a) || [])[0] !== url(x))).map(x => `${k} ${x.id}`)));
   // Adressen bleiben: Was einmal in slugs.json auf main stand, darf nicht verschwinden oder anders heißen
   const stand = JSON.parse(rd('tools/seiten/slugs.json')); leer('keine vergebene Adresse hat sich geändert', Object.entries(stand).flatMap(([k, m]) => Object.entries(m).filter(([id, s]) => slugs[k][id] !== s).map(([id, s]) => `${k} ${id}: ${s} → ${slugs[k][id]}`)));
   const nurJp = { kind: 'SP', s: '2099-01-01T12:00', c: [5001, 5903], name: { ja: '新しい祭り' } }, nm = X.bannerName ? X.bannerName(nurJp) : nurJp.name.ja, probe = require('./adressen.cjs')({ ...X, banners: [...X.banners, { kind: 'banner', id: '', name: '新しい祭り', runs: { gl: [], jp: [{ id: 9999, s: nurJp.s }] } }] }, slugs);
@@ -165,5 +172,10 @@ console.log('Automatik');
   ok(/node tools\/seiten\/build\.cjs\n[\s\S]*--bilder[\s\S]*node tools\/seiten\/bilder\.cjs[\s\S]*node tools\/seiten\/build\.cjs\n[\s\S]*seiten-test\.cjs[\s\S]*git add \$\(node tools\/seiten\/build\.cjs --liste\)/.test(bauen), 'der Neubau malt fehlende Bilder, prüft das Ergebnis und speichert alles, was entsteht');
   ok(/if bash \/tmp\/seiten\.sh; then/.test(bauen) && /if: always\(\)[\s\S]{0,200}seiten-rot/.test(yml), 'ein Fehler in den festen Seiten hält Bot, Suche und Kalender nicht auf, wird aber gemeldet');
   const noch = [...out].filter(([f, s]) => !has(f) || rd(f) !== s).length; if (noch) console.log(`  Hinweis: ${noch} Dateien auf der Platte sind älter als die Daten: node tools/seiten/build.cjs (nach dem Merge macht es discord.yml)`);
+}
+// ---------- Die Daten von morgen: noch einmal alles, mit Bannern ohne Karte, vielen Codes, langen Namen (viel) und ohne Codes und Termine (leer) ----------
+if (!MORGEN) {
+  console.log('Mit den Daten von morgen (morgen.cjs)');
+  for (const wie of ['viel', 'leer']) { const r = require('child_process').spawnSync(process.execPath, [__filename], { env: { ...process.env, SEITEN_MORGEN: wie }, encoding: 'utf8' }), aus = `${r.stdout}\n${r.stderr}`.split('\n'), i = aus.findIndex(l => /ROT|Error:/.test(l)); ok(r.status === 0, `der Neubau hält nicht an und alle Prüfungen bleiben grün: ${wie}`, i < 0 ? aus.slice(-8) : aus.slice(i, i + 12).map(l => l.trim())); }
 }
 console.log(rot ? `\n${rot} rot` : `\nalles ok (${((Date.now() - T0) / 1000).toFixed(1)} s)`); process.exitCode = rot ? 1 : 0;

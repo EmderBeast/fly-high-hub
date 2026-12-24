@@ -23,9 +23,9 @@ module.exports = (X, alt) => {
       used.add(s); slugs[k][key] = s;
     }
   }
-  // o = ein Eintrag aus daten.cjs oder { kind, id }, bei Schulen und Bannern steht in id der Name
-  const find = (o) => ITEMS[o.kind].find((x) => x === o || x.id === o.id || x.name === o.id);
-  const url = (o) => { const x = find(o); if (!x) throw new Error(`keine Seite für ${o.kind} ${o.id}`); return `/${DIR[o.kind]}/${slugs[o.kind][schluessel(x)]}/`; };
+  // o = ein Eintrag aus daten.cjs oder { kind, id }, bei Schulen und Bannern steht in id der Name (auch in anderer Schreibung)
+  const find = (o) => (ITEMS[o.kind].includes(o) ? o : ITEMS[o.kind].find((x) => x.id === o.id) || (/school|banner/.test(o.kind) && ITEMS[o.kind].find((x) => x.id === slug(o.id))));
+  const url = (o) => { const x = o && find(o); if (!x) throw new Error(`keine Seite für ${o ? `${o.kind} ${o.id}` : "eine Karte, die nicht in den Spieldaten steht"}`); return `/${DIR[o.kind]}/${slugs[o.kind][schluessel(x)]}/`; };
   return { ITEMS, slugs, url };
 };
 Object.assign(module.exports, { DIR, schluessel });

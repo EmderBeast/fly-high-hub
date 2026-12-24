@@ -4,7 +4,7 @@ const { esc, day, time, stamp, list, tag, pct, sign, rank, who, sec } = require(
 const { dot } = require("./spieler.cjs");
 
 module.exports = (X, url, W) => {
-  const { link, runs, data } = W;
+  const { link, cardsOf, soon, data } = W;
   const li = (t) => (t === "L" ? "Li" : t), share = (n, alt) => ({ url: `/img/share/${n}.jpg`, w: 1200, h: 630, alt }), RR = X.RARS.filter((r) => X.players.some((p) => p.rarity === r));
   const btn = (h, t, main) => `<a class="h-btn${main ? " main" : ""}" href="${h.startsWith("/") ? h : `/#${h}`}">${t}</a>`;
   const head = (h1, lead, btns = "") => `<header><h1 class="h-title">${h1}</h1><p class="h-lead">${lead}</p>${btns ? `<p class="h-btns">${btns}</p>` : ""}</header>`;
@@ -32,7 +32,7 @@ ${X.RARS.filter((r) => X.memories.some((m) => m.rarity === r)).map((r) => `<sect
     path: "bonds/", title: `All ${X.bonds.length} bonds: cards and effects | Haikyu Fly High`, desc: `Every bond in Haikyu!! Fly High: which cards you need on the court and what each bond star gives.`, image: share("wiki-bonds", "Bonds"), crumbs: [["bonds/", "Bonds"]], updated: data,
     body: `${head("Bonds", `All ${X.bonds.length} bonds. A bond only works with exactly these cards and only while all of them are on the court. The values stand for bond star 1 to 5.`, btn("wiki/bonds", "Open in the hub", true) + btn("/collections/", "Collections"))}
 ${filter("bonds")}
-<div class="pg-list">${X.bonds.map((b) => `<article class="h-card pg-bond" data-k="${esc([b.name, b.also, ...b.chars.map((id) => X.P.get(id).name)].join(" ").toLowerCase())}">${faces(b.chars)}<h2 class="h-ct"><a href="${url(b)}">${esc(b.name)}</a></h2><p class="h-cp">${esc(list(b.chars.map((id) => X.P.get(id).name)))}</p>${b.text.map((t) => `<p>${t}</p>`).join("")}</article>`).join("")}</div>` });
+<div class="pg-list">${X.bonds.map((b) => `<article class="h-card pg-bond" data-k="${esc([b.name, b.also, ...b.chars.map((id) => X.P.get(id).name)].join(" ").toLowerCase())}">${faces(b.chars)}<h2 class="h-ct"><a href="${url(b)}">${esc(b.name)}</a></h2><p class="h-cp">${esc(list([...b.chars.map((id) => X.P.get(id).name), soon(b.neu)].filter(Boolean)))}</p>${b.text.map((t) => `<p>${t}</p>`).join("")}</article>`).join("")}</div>` });
 
   const schools = () => ({
     path: "schools/", title: "All schools, school bonuses and players | Haikyu Fly High", desc: `School bonuses in Haikyu!! Fly High and all players of ${list(X.schools.slice(0, 5).map((s) => s.name))} and more.`, image: share("wiki-schools", "Schools"), crumbs: [["schools/", "Schools"]], updated: data,
@@ -40,7 +40,7 @@ ${filter("bonds")}
 <div class="pg-list">${X.schools.map((s) => `<article class="h-card pg-bond"><h2 class="h-ct"><a href="${url(s)}">${esc(s.name)}</a></h2>${s.bonus ? `<p>${esc(s.bonus)}</p>` : `<p class="h-cp">No school bonus.</p>`}${faces(s.players.slice(0, 12))}<p class="h-cp">${s.players.length} player${s.players.length > 1 ? "s" : ""}</p></article>`).join("")}</div>` });
 
   // ---------- Banner und Release-Plan ----------
-  const table = (reg) => `<div class="pg-scroll"><table class="pg-tbl pg-ban"><thead><tr><th scope="col">Banner</th><th scope="col">Cards</th><th scope="col">Dates</th></tr></thead><tbody>${X.bans[reg].slice().reverse().map((b) => `<tr data-s="${stamp(b.s, reg)}" data-e="${stamp(b.e, reg)}"><td><a href="${url({ kind: "banner", id: b.name })}">${esc(b.name)}</a><small>${b.type}</small></td><td>${b.c.length > 4 ? `${b.c.length} cards to choose from` : list(b.c.map((id) => link(X.P.get(id))))}</td><td>${time(b.s)}<small>${b.e ? `until ${time(b.e)}` : "no end date"}</small></td></tr>`).join("")}</tbody></table></div>`;
+  const table = (reg) => `<div class="pg-scroll"><table class="pg-tbl pg-ban"><thead><tr><th scope="col">Banner</th><th scope="col">Cards</th><th scope="col">Dates</th></tr></thead><tbody>${X.bans[reg].slice().reverse().map((b) => `<tr data-s="${stamp(b.s, reg)}" data-e="${stamp(b.e, reg)}"><td><a href="${url({ kind: "banner", id: b.name })}">${esc(b.name)}</a><small>${b.type}</small></td><td>${cardsOf(b)}</td><td>${time(b.s)}<small>${b.e ? `until ${time(b.e)}` : "no end date"}</small></td></tr>`).join("")}</tbody></table></div>`;
   const banners = () => ({
     path: "banners/", title: "Banner schedule: Global and Japan dates | Haikyu Fly High", desc: "All SP and UR banners in Haikyu!! Fly High with start and end dates on Global and in Japan, plus odds, pity and pull rewards.", image: share("wiki-banners", "Banners"), crumbs: [["banners/", "Banners"]], updated: `${data} Global times are UTC, Japan times are Japanese time.`,
     body: `${head("Banner schedule", "Every banner so far and the next ones that are already announced. On Global a banner starts at 06:00 UTC and ends at 05:59 UTC.", btn("wiki/banners", "Open in the hub", true) + btn("wiki/gacha-calculator", "Calculate your chance") + btn("/release-plan/", "Release plan"))}
@@ -50,11 +50,13 @@ ${sec("japan", "Japan", table("jp"))}
 ${sec("odds", "Odds, pity and rewards", X.gacha(["SP banner", "UR banner"]))}` });
 
   const plan = () => {
-    const R = X.players.filter((p) => p.rel), at = (p) => p.rel.gl || p.rel.glEst || "", cut = X.today, next = R.filter((p) => at(p) > cut).sort((a, b) => (at(a) < at(b) ? -1 : 1)), out = R.filter((p) => at(p) && at(p) <= cut).sort((a, b) => (at(a) < at(b) ? 1 : -1));
-    const row = (p) => `<tr data-s="${stamp(at(p), "gl")}"${p.rel.gl ? "" : ' data-est="1"'}><td>${link(p)}<small>${p.rarity} ${p.pos}</small></td><td>${p.rel.gl ? time(p.rel.gl) : `about ${time(p.rel.glEst)}`}</td><td>${p.rel.jp ? time(p.rel.jp) : "–"}</td></tr>`, tab = (id, a) => `<div class="pg-scroll"><table class="pg-tbl" id="${id}"><thead><tr><th scope="col">Card</th><th scope="col">Global</th><th scope="col">Japan</th></tr></thead><tbody>${a.map(row).join("")}</tbody></table></div>`;
-    return { path: "release-plan/", title: "Global release plan: upcoming SP players and dates | Haikyu Fly High", desc: `Who comes to Global next in Haikyu!! Fly High? ${next.slice(0, 2).map((p) => `${p.name}: ${p.rel.gl ? "" : "about "}${day(at(p))}`).join(", ")}. All dates and estimates (Japan date plus ${X.lag} days).`, image: share("wiki-release-plan", "Release plan"), crumbs: [["release-plan/", "Release plan"]], updated: data,
+    // Erschienen ist eine Karte erst mit einem Termin aus den Spieldaten. Eine Schätzung, deren Tag vorbei ist, bleibt oben stehen, bis er feststeht
+    const at = (p) => p.rel.gl || p.rel.glEst, cut = X.today, da = (p) => p.rel.gl && p.rel.gl <= cut, R = X.players.filter((p) => p.rel && at(p)), next = R.filter((p) => !da(p)).sort((a, b) => (at(a) < at(b) ? -1 : 1)), out = R.filter(da).sort((a, b) => (at(a) < at(b) ? 1 : -1));
+    const wer = next.filter((p) => at(p) > cut).slice(0, 2).map((p) => `${p.name}: ${p.rel.gl ? "" : "about "}${day(at(p))}`).join(", ");
+    const row = (p) => `<tr data-s="${stamp(at(p), "gl")}"${p.rel.gl ? "" : ' data-est="1"'}><td>${link(p)}<small>${p.rarity} ${p.pos}</small></td><td>${p.rel.gl ? time(p.rel.gl) : `about ${time(p.rel.glEst)}${p.rel.glEst <= cut ? "<small>not confirmed yet</small>" : ""}`}</td><td>${p.rel.jp ? time(p.rel.jp) : "–"}</td></tr>`, tab = (id, a) => `<div class="pg-scroll"><table class="pg-tbl" id="${id}"><thead><tr><th scope="col">Card</th><th scope="col">Global</th><th scope="col">Japan</th></tr></thead><tbody>${a.map(row).join("")}</tbody></table></div>`;
+    return { path: "release-plan/", title: "Global release plan: upcoming SP players and dates | Haikyu Fly High", desc: `${wer ? `Who comes to Global next in Haikyu!! Fly High? ${wer}.` : "When did each card come to Global in Haikyu!! Fly High?"} All dates and estimates (Japan date plus ${X.lag} days).`, image: share("wiki-release-plan", "Release plan"), crumbs: [["release-plan/", "Release plan"]], updated: data,
       body: `${head("Global release plan", `Which player comes to Global next? Dates without “about” come from the game files. “About” is an estimate: the Japan date plus ${X.lag} days.`, btn("wiki/release-plan", "Open in the hub", true) + btn("me/save", "Who should I save for?") + btn("/banners/", "Banner schedule"))}
-${sec("next", "Next on Global", tab("pg-next", next))}
+${sec("next", "Next on Global", next.length ? tab("pg-next", next) : `<p>Every card with a known date is already out.</p>`)}
 ${sec("out", "Already on Global", tab("pg-out", out))}` };
   };
 
@@ -99,10 +101,11 @@ ${sec("how", "How the lists are made", ccNote + pkNote)}` };
   // ---------- Codes ----------
   const KIND = { mem: "Memory Tickets", sp: "SP Tickets", ur: "UR Tickets", dia: "Diamonds", rec: "Recruit Tickets", ssr: "SSR Tickets", rad: "Radiant Tickets", free: "Rewards" };
   const codes = () => {
-    const C = X.codes, what = ([, k, n]) => (k ? `${n ? n.toLocaleString("en-US") + "× " : ""}${KIND[k]}` : "Reward unknown"), rows = (a, copy) => `<div class="pg-codes">${a.map((c) => `<div class="h-card pg-code"><code>${esc(c[0])}</code><span>${what(c)}${c[3] ? `<small>${copy === "exp" ? "ended" : "since"} ${time(c[3])}</small>` : ""}</span>${copy === true ? `<button type="button" class="h-btn s" data-copy="${esc(c[0])}" hidden>Copy</button>` : ""}</div>`).join("")}</div>`;
-    return { path: "codes/", title: `Gift codes: ${C.new.length} current codes (${day(C.date).replace(/^\d+ /, "")}) | Haikyu Fly High`, desc: `Working gift codes for Haikyu!! Fly High: ${C.new.map((c) => `${c[0]} (${what(c)})`).join(", ")}. How to redeem them, plus older codes to try.`, image: share("wiki-codes", "Gift codes"), crumbs: [["codes/", "Gift codes"]], updated: `Codes last checked on ${day(C.date)}.`,
+    const C = X.codes, what = ([, k, n]) => (KIND[k] ? `${n ? n.toLocaleString("en-US") + "× " : ""}${KIND[k]}` : "Reward unknown"), mal = C.new.slice(0, 4).map((c) => `${c[0]} (${what(c)})`), mehr = C.new.length - mal.length;
+    const rows = (a, copy) => `<div class="pg-codes">${a.map((c) => `<div class="h-card pg-code"><code>${esc(c[0])}</code><span>${what(c)}${c[3] ? `<small>${copy === "exp" ? "ended" : "since"} ${time(c[3])}</small>` : ""}</span>${copy === true ? `<button type="button" class="h-btn s" data-copy="${esc(c[0])}" hidden>Copy</button>` : ""}</div>`).join("")}</div>`;
+    return { path: "codes/", title: `Gift codes: ${C.new.length ? `${C.new.length} current code${C.new.length > 1 ? "s" : ""}` : "list and how to redeem"} (${day(C.date).replace(/^\d+ /, "")}) | Haikyu Fly High`, desc: `${mal.length ? `Working gift codes for Haikyu!! Fly High: ${mal.join(", ")}${mehr ? ` and ${mehr} more` : ""}.` : "Gift codes for Haikyu!! Fly High. No new code is known."} How to redeem them, plus older codes to try.`, image: share("wiki-codes", "Gift codes"), crumbs: [["codes/", "Gift codes"]], updated: `Codes last checked on ${day(C.date)}.`,
       body: `${head("Gift codes", `Free tickets and diamonds. Last checked on ${time(C.date)}. A code can end at any time, so use it as soon as you can.`, btn("wiki/codes", "Open in the hub", true))}
-${sec("current", "Current codes", rows(C.new, true))}
+${sec("current", "Current codes", C.new.length ? rows(C.new, true) : `<p>No new code is known. New ones show up here and in the Discord of the hub.</p>`)}
 ${sec("redeem", "How to redeem a code", `<ol class="pg-steps"><li>Finish the tutorial of the game.</li><li>Tap the gear at the top left to open the settings.</li><li>Tap the yellow “Gift Code” button at the bottom.</li><li>Paste the code and confirm. Capital letters matter.</li><li>The reward is in your in-game mailbox.</li></ol>`)}
 ${sec("older", "Older codes: probably expired, just try them", rows(C.old, true))}
 ${sec("expired", "Expired codes", rows(C.exp, "exp"))}` };

@@ -7,6 +7,9 @@ module.exports = (X, url) => {
   const link = (p) => `<a href="${url(p)}">${esc(p.name)}</a>`;
   const people = (ids, extra, badge) => `<div class="pg-cs">${ids.map((id) => X.P.get(id)).filter(Boolean).map((p) => who(p, url(p), extra ? extra(p) : null, "", badge && p.cc.gl ? p.cc.gl.t : "")).join("")}</div>`;
   const data = `Data: game files of ${day(X.made)}.`;
+  // Eine neue Karte steht manchmal schon im Release-Plan oder in einem Bond, aber noch nicht in den Spieldaten (neu = wie viele)
+  const soon = (n) => (n ? `${n === 1 ? "a card that is" : `${n} cards that are`} not in the game data yet` : ""), LEER = { url: "/img/share/wiki-home.jpg", w: 1200, h: 630 };
+  const cardsOf = (b) => { const n = b.c.length + b.neu; return n > 4 ? `${n} cards to choose from` : list([...b.c.map((id) => link(X.P.get(id))), soon(b.neu)].filter(Boolean)) || "not known yet"; };
   const paras = (t) => t.map((x) => `<p>${x}</p>`).join("");
   const note = (n) => (n ? `<p class="pg-note"><b>${n.open ? "Not confirmed:" : "In the game it works differently:"}</b> ${esc(n.text)}</p>` : "");
   const relTxt = (r) => (!r ? "" : r.gl ? `Global ${day(r.gl)}${r.jp ? `, Japan ${day(r.jp)}` : ""}` : `${r.jp ? `Japan ${day(r.jp)}, ` : ""}${r.glEst ? `Global about ${day(r.glEst)} (estimate)` : "no Global date yet"}`);
@@ -38,17 +41,17 @@ ${sec("players", "Who should use it?", uses ? `<p>Measured by the hub: every ${m
 
   // ---------- Bond ----------
   const bond = (b) => {
-    const ps = b.chars.map((id) => X.P.get(id)), names = ps.map((p) => p.name), short = X.plain(b.text.join(" "));
+    const ps = b.chars.map((id) => X.P.get(id)), names = [...ps.map((p) => p.name), soon(b.neu)].filter(Boolean), short = X.plain(b.text.join(" "));
     const when = b.gl != null && b.gl !== "" ? `It works on Global from ${day(b.gl)} on, the day the last of its cards arrives.` : b.glEst ? `It works on Global from about ${day(b.glEst)} on (estimate), when the last of its cards arrives.` : "";
     const dates = ps.filter((p) => p.rel);
-    const together = X.teamsWith(b.chars);
+    const together = b.neu ? [] : X.teamsWith(b.chars);
     return {
-      path: url(b).slice(1), title: `${b.name} bond: ${ps.map((p) => p.short.split(" ").pop() + (p.variant ? ` (${p.variant})` : "")).join(" + ")} | Haikyu Fly High`, ogTitle: `Bond: ${b.name}`, desc: `Bond ${b.name} with ${list(names)}. ${cut(short, 100)}`, ogDesc: `${names.join(" + ")}\n${short}`,
-      image: X.og("bonds", b, { url: ps[0].photo, w: 200, h: 290 }), crumbs: [["bonds/", "Bonds"], [url(b).slice(1), b.name]], updated: data,
+      path: url(b).slice(1), title: `${b.name} bond${ps.length ? ": " : ""}${ps.map((p) => p.short.split(" ").pop() + (p.variant ? ` (${p.variant})` : "")).join(" + ")} | Haikyu Fly High`, ogTitle: `Bond: ${b.name}`, desc: `Bond ${b.name} with ${list(names)}. ${cut(short, 100)}`, ogDesc: `${names.join(" + ")}\n${short}`,
+      image: X.og("bonds", b, ps.length ? { url: ps[0].photo, w: 200, h: 290 } : LEER), crumbs: [["bonds/", "Bonds"], [url(b).slice(1), b.name]], updated: data,
       body: `<article>
 <header><h1 class="h-title">${esc(b.name)}</h1><p class="h-lead">Bond between ${esc(list(names))}.${b.also ? ` In the game it is called “${esc(b.also)}”.` : ""} It only works with exactly these cards and only while all of them are on the court, not from the bench.</p>
 <p class="h-btns"><a class="h-btn main" href="/#wiki/bond-${b.id}">Open in the hub</a><a class="h-btn" href="/#wiki/team-builder">Try it in the Team Builder</a></p></header>
-${sec("cards", "The cards", people(b.chars, (p) => `${p.variant ? `${esc(p.variant)} · ` : ""}${p.rarity} ${p.pos}`))}
+${sec("cards", "The cards", ps.length && people(b.chars, (p) => `${p.variant ? `${esc(p.variant)} · ` : ""}${p.rarity} ${p.pos}`))}
 ${sec("effect", "Effect", `<div class="h-card"><p class="h-cp">The values stand for bond star 1 to 5.</p>${paras(b.text)}${note(b.note)}${b.jpc.map((t) => `<p class="pg-note jp"><b>Changed in Japan:</b> ${esc(t)}</p>`).join("")}</div>`)}
 ${dates.length ? sec("release", "When can you use it?", `<p>${when}</p><div class="pg-scroll"><table class="pg-tbl"><thead><tr><th scope="col">Card</th><th scope="col">Global</th><th scope="col">Japan</th></tr></thead><tbody>${dates.map((p) => `<tr><td>${link(p)}</td><td>${p.rel.gl ? time(p.rel.gl) : p.rel.glEst ? `about ${day(p.rel.glEst)}` : "no date yet"}</td><td>${p.rel.jp ? time(p.rel.jp) : "–"}</td></tr>`).join("")}</tbody></table></div>`) : ""}
 ${together.length ? sec("teams", "Teams that use it", `<p>All cards of the bond are part of these best Club Contest teams: ${together.map((t) => `<a href="/best-teams/#${t.id}">${t.reg} against ${t.opp}</a>`).join(", ")}.</p>`) : ""}
@@ -79,22 +82,22 @@ ${rars.map((r) => sec(`r-${r.toLowerCase()}`, `${r} players`, people(list0.filte
 <div class="pg-scroll"><table class="pg-tbl"><thead><tr><th scope="col">Collection</th><th scope="col">Cards and stat</th></tr></thead><tbody>${X.collections.map((c) => `<tr id="c${c.id}"><td><b>${esc(c.name)}</b>${c.jp ? "<br>only in Japan so far" : ""}</td><td>${c.chars.filter(([id]) => X.P.has(id)).map(([id, st]) => link(X.P.get(id)) + (st ? ` (${esc(st)})` : "")).join(", ")}</td></tr>`).join("")}</tbody></table></div>` });
 
   // ---------- Banner ----------
-  const runs = (b, titel, reg) => (b.length ? `<div class="pg-scroll"><table class="pg-tbl"><caption>${titel}</caption><thead><tr><th scope="col">Card</th><th scope="col">From</th><th scope="col">Until</th></tr></thead><tbody>${b.slice().reverse().map((x) => `<tr data-s="${stamp(x.s, reg)}" data-e="${stamp(x.e, reg)}"><td>${x.c.length > 4 ? `${x.c.length} cards to choose from` : list(x.c.map((id) => link(X.P.get(id))))}</td><td>${time(x.s)}</td><td>${x.e ? time(x.e) : "no end date"}</td></tr>`).join("")}</tbody></table></div>` : "");
+  const runs = (b, titel, reg) => (b.length ? `<div class="pg-scroll"><table class="pg-tbl"><caption>${titel}</caption><thead><tr><th scope="col">Card</th><th scope="col">From</th><th scope="col">Until</th></tr></thead><tbody>${b.slice().reverse().map((x) => `<tr data-s="${stamp(x.s, reg)}" data-e="${stamp(x.e, reg)}"><td>${cardsOf(x)}</td><td>${time(x.s)}</td><td>${x.e ? time(x.e) : "no end date"}</td></tr>`).join("")}</tbody></table></div>` : "");
   const banner = (b) => {
-    const ps = b.cards.map((id) => X.P.get(id)), first = b.runs.gl[0], pics = ps.filter((p) => X.art.has(String(p.id))).slice(0, 6), ty = list([...new Set(b.types)]);
+    const ps = b.cards.map((id) => X.P.get(id)), first = b.runs.gl[0], pics = ps.filter((p) => X.art.has(String(p.id))).slice(0, 6), ty = list([...new Set(b.types)]), n = ps.length + b.neu, names = [...ps.map((p) => p.name), soon(b.neu)].filter(Boolean), odds = X.gacha(b.types), auto = b.name.startsWith(b.types[0]);   // auto: noch ohne Namen, heißt „SP banner with …“
     const est = b.runs.gl.length ? [] : ps.filter((p) => p.rel && !p.rel.gl && p.rel.glEst);
     return {
-      path: url(b).slice(1), title: `${b.name} banner: dates, cards and odds | Haikyu Fly High`, ogTitle: `${b.name} | Fly High Hub`,
-      desc: `${b.name} (${ty}) with ${ps.length > 3 ? `${ps.length} cards, among them ${ps[0].name}` : list(ps.map((p) => p.name))}. ${b.runs.gl.length ? `Global dates: ${b.runs.gl.slice(-2).map((x) => `${day(x.s)}${x.e ? ` to ${day(x.e)}` : ""}`).join(", ")}.` : est.length ? `Global about ${day(est[0].rel.glEst)} (estimate).` : ""} Odds, pity and rewards.`,
-      image: X.og("banners", b, pics[0] ? { url: `/wiki/img/ev/ban/en/${pics[0].id}.webp`, w: 1024, h: 453 } : { url: ps[0].photo, w: 200, h: 290 }), crumbs: [["banners/", "Banners"], [url(b).slice(1), b.name]], updated: `${data} Global times are UTC, Japan times are Japanese time.`,
+      path: url(b).slice(1), title: `${b.name}${auto ? "" : " banner"}: dates${odds ? ", cards and odds" : " and cards"} | Haikyu Fly High`, ogTitle: `${b.name} | Fly High Hub`,
+      desc: `${auto ? b.name : `${b.name} (${ty})`}${auto ? "" : n > 3 ? ` with ${n} cards${ps.length ? `, among them ${ps[0].name}` : ""}` : n ? ` with ${list(names)}` : ""}. ${b.runs.gl.length ? `Global dates: ${b.runs.gl.slice(-2).map((x) => `${day(x.s)}${x.e ? ` to ${day(x.e)}` : ""}`).join(", ")}.` : est.length ? `Global about ${day(est[0].rel.glEst)} (estimate).` : "Only in Japan so far."}${odds ? " Odds, pity and rewards." : " All dates and cards."}`,
+      image: X.og("banners", b, pics[0] ? { url: `/wiki/img/ev/ban/en/${pics[0].id}.webp`, w: 1024, h: 453 } : ps.length ? { url: ps[0].photo, w: 200, h: 290 } : LEER), crumbs: [["banners/", "Banners"], [url(b).slice(1), b.name]], updated: `${data} Global times are UTC, Japan times are Japanese time.`,
       body: `<article>
-<header><h1 class="h-title">${esc(b.name)}</h1><p class="h-lead">${esc(ty[0].toUpperCase() + ty.slice(1))} with ${ps.length > 4 ? `${ps.length} cards` : esc(list(ps.map((p) => p.name)))}.${first ? ` First on Global on ${day(first.s)}.` : est.length ? ` Not on Global yet, estimated for about ${day(est[0].rel.glEst)}.` : b.runs.jp.length ? " Only in Japan so far." : ""}</p>
+<header><h1 class="h-title">${esc(b.name)}</h1><p class="h-lead">${esc(ty[0].toUpperCase() + ty.slice(1))}${n ? ` with ${n > 4 ? `${n} cards` : esc(list(names))}` : ""}.${first ? ` First on Global on ${day(first.s)}.` : est.length ? ` Not on Global yet, estimated for about ${day(est[0].rel.glEst)}.` : b.runs.jp.length ? " Only in Japan so far." : ""}</p>
 <p class="h-btns"><a class="h-btn main" href="/#wiki/banners">All banners in the hub</a><a class="h-btn" href="/#wiki/gacha-calculator">Calculate your chance</a></p></header>
 ${pics.length ? `<div class="pg-art">${pics.map((p, i) => `<a href="${url(p)}"><img src="/wiki/img/ev/ban/en/${p.id}.webp" width="1024" height="453" alt="Banner art of ${esc(p.name)}"${i ? ' loading="lazy"' : ' fetchpriority="high"'} decoding="async"></a>`).join("")}</div>` : ""}
 ${sec("dates", "Dates", runs(b.runs.gl, "Global (starts 06:00 UTC, ends 05:59 UTC)", "gl") + runs(b.runs.jp, "Japan (Japanese time)", "jp"))}
-${sec("cards", b.select ? "Cards you can choose from" : "Cards", people(b.cards, null, true))}
-${sec("odds", "Odds, pity and rewards", X.gacha(b.types))}
+${sec("cards", b.select ? "Cards you can choose from" : "Cards", ps.length && people(b.cards, null, true))}
+${sec("odds", "Odds, pity and rewards", odds)}
 </article>` };
   };
-  return { memory, bond, school, coaches, collections, banner, runs, people, link, cut, relTxt, data };
+  return { memory, bond, school, coaches, collections, banner, cardsOf, people, link, soon, data };
 };
