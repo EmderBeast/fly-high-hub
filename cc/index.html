@@ -17062,7 +17062,8 @@ function bindAccMenu(root) {
 const switchLock = () => { if (foreign) { if (!takeForeign()) foreignBar(); return true; } return searchLock(); };
 const searchLock = () => { if (!aiAll) return false; toast('Die Suche läuft noch', 'Sie baut gerade in diesem Reiter. Warte, bis sie fertig ist, oder tipp im Team Coach auf „Abbrechen“.'); return true; };
 function switchProfile(k) {
-  if (k === S.prof || !S.profiles[k] || searchLock()) return;
+  if ((k === S.prof && !SOONV) || !S.profiles[k] || searchLock()) return;
+  if (SOONV) { HFH.soonOff(); if (k === S.prof) return; }   // "Bald in Global" lies over the own profile: left open, nothing was saved any more (a copied or imported team was gone after a reload)
   save(); S.prof = k; loadProfile(); oppForTab();
   S.sel = {kind: 'slot', idx: 1}; S.picking = false; S.result = null; S.resultKey = null; S.lastAvg = 0; S.runTok = (S.runTok || 0) + 1; teamEdit = false;
   AI.res = null; // the Team Coach's suggestions were made for the other profile's team and inventory
@@ -17526,11 +17527,12 @@ function renderNav() {
 }
 function setNav(k, scroll) {
   if (k !== 'lineup' && PS.open) { PS.open = false; PS.menu = false; PS.target = null; }
+  // 24.12.2026: inventory and potential calculator are about your own account. In "Beste Teams" and "Bald in Global" they were empty, and a piece added there was gone after a reload
+  if ((k === 'inv' || k === 'rcalc') && S.prof === 'best') switchProfile('mine');
   S.tab = k; rlistAsk = 0; ioAsk = null; subPick = null; apick = null; renderNav(); renderSide();
   // every page but the lineup stands alone (no court next to it), so it starts at the top like the lineup
   if (PHONE() || k !== 'lineup' || scroll) window.scrollTo(0, 0);
   tutAuto(k);
-  if (k === 'rcalc' && S.prof === 'best') toast('Potential-Rechner gesperrt', 'Du bist in „Beste Teams“. Wechsle oben zu „Mein Account“.');
 }
 function openNav() {
   document.body.classList.add('navopen'); $('#navShade').hidden = false; $('#navBtn').setAttribute('aria-expanded', 'true');
@@ -26318,7 +26320,10 @@ const fairAt = (o, k) => Object.entries((SD.fair || {})[o] || {}).reduce((v, [i,
 const fair = (o, k, j) => (fairAt(o, k) / fairAt(o, j) - 1) * 100;
 function gains(o, g) {
   const p = segAt(o, g.a - 1), n = segAt(o, NOW), to = y => y ? (g.sc / y.sc - 1) * 100 : 0;
-  return {d1: g.d1 != null ? g.d1 : to(p), d0: g.d0 != null && n && n.a === SD.now ? g.d0 : to(n), least1: !!(g.q && p && !p.q), least0: !!(g.q && n && !n.q), f1: fair(o, g.a, g.a - 1), f0: fair(o, g.a, NOW)};
+  const d1 = g.d1 != null ? g.d1 : to(p), d0 = g.d0 != null && n && n.a === SD.now ? g.d0 : to(n), f1 = fair(o, g.a, g.a - 1), f0 = fair(o, g.a, NOW);
+  // not only for q: from Yamaguchi (Halloween) on the Power team is today's team with him swapped in, +10 % to today, and two teams of the same search are +20 % apart
+  const low = (y, d, f) => !!y && y !== g && (!!(g.q && !y.q) || f >= Math.max(1, d + 1));
+  return {d1, d0, least1: low(p, d1, f1), least0: low(n, d0, f0), f1, f0};
 }
 // 24.12.2026: the best Global team of the week when none of the points here is that team (HFH.BEST_GL of ui.js) and it scores more than Global's point: the
 // timeline, "Die Nächsten" and "Neue Teams für Global" were then computed with the team before it. Goes away by itself with new data
@@ -26338,7 +26343,12 @@ const fitBtn = (o, g) => fitOf(o, g) && H.openFit ? `<button type="button" class
 const whyBtn = (o, g) => whyOf(o, g) ? `<button type="button" class="tt-why cs-why" data-swhy="${o}_${g.a}" aria-label="${esc(L.whyT)}" title="${esc(L.whyT)}">?</button>` : '';
 let step = (() => { const v = store.get('soonStep', null); return Number.isInteger(v) && v >= 0 && v < ORDER.length ? v : NOW; })();
 // the "?" of a team (16.11.2026): HFH.SOON_WHY[opp_a] (src/soon_why.js, tools/teamsearch/soonwhy.js), shown with the dialog of "Beste Teams"
-const whyOf = (o, g) => { const w = o && H.SOON_WHY ? H.SOON_WHY[`${o}_${g.a}`] : null; return w ? Object.assign({}, w, {score: g.sc}) : null; };   // 23.12.2026: derselbe Score wie im Zeitverlauf
+// Score and span come from the segment itself: a team found later cuts an older segment short, and the sentence in the data file kept the old end (24.12.2026)
+const SPAN = [(a, b, n) => n > 1 ? `Gilt von ${a} bis ${b} (${n} Zeitpunkte).` : `Gilt am Zeitpunkt ${a}.`, (a, b, n) => n > 1 ? `Holds from ${a} to ${b} (${n} points).` : `Holds at the point ${a}.`];
+const fullName = id => CH[id] ? CH[id].name.replace(/^[^(]+/, x => x.toLowerCase().replace(/(^|[ -])\p{L}/gu, y => y.toUpperCase())) : String(id);   // the data write „KORAI HOSHIUMI (Winter Sports)“
+const spanOf = (g, i) => SPAN[i](fullName(ORDER[g.a]), fullName(ORDER[g.b]), g.b - g.a + 1);
+const whyOf = (o, g) => { const w = o && H.SOON_WHY ? H.SOON_WHY[`${o}_${g.a}`] : null;
+  return w ? Object.assign({}, w, {score: g.sc, intro: (w.intro || []).map((l, i) => SPAN[i] ? l.map(t => t.replace(/^(Gilt von|Holds from) [^.]*\./, () => spanOf(g, i))) : l)}) : null; };
 // 17.11.2026: lineup specialty of the starters and the opponent as icons (ours › theirs), see HFH.specVs in ui.js
 const svs = (g, o) => o && H.specVs && H.specOfIds ? (sp => `<span class="cs-svs">${H.wheelSvg ? `<span class="cs-wh" aria-hidden="true">${H.wheelSvg(sp.k ? [sp.k] : [], o)}</span>` : ''}${H.specVs(sp.k, sp.lv, o)}</span>`)(H.specOfIds(g.s, g.li, o)) + ' ' : '';
 function teamRow(g, id, label, right, o, bare) {
@@ -26465,7 +26475,7 @@ function bindBox(box) {
     const fb = e.target.closest('[data-sfit]');
     if (fb) { const k = fb.dataset.sfit, F = fitOf(k.split('_')[0], (SD.tl[k.split('_')[0]] || []).find(x => x.a === +k.split('_')[1])); if (F && H.openFit) H.openFit(F.t, F.M, {oppSpecialty: k.split('_')[0]}, fb); return; }
     const q = e.target.closest('[data-swhy]');
-    if (q) { const k = q.dataset.swhy, o = k.split('_')[0], a = +k.split('_')[1], w = H.SOON_WHY && H.SOON_WHY[k]; if (w && H.openWhy) { const g = (SD.tl[o] || []).find(x => x.a === a), oc = H.OPT_CMP && H.OPT_CMP.soon && H.OPT_CMP.soon[k]; H.openWhy(Object.assign({}, w, {opt: g && oc && oc.seg === JSON.stringify([g.s, g.e, g.li || null, g.x || []]) ? oc : null}), whyTitle(o, a), q); } return; }
+    if (q) { const k = q.dataset.swhy, o = k.split('_')[0], a = +k.split('_')[1], g = (SD.tl[o] || []).find(x => x.a === a), w = g && whyOf(o, g); if (w && H.openWhy) { const oc = H.OPT_CMP && H.OPT_CMP.soon && H.OPT_CMP.soon[k]; H.openWhy(Object.assign({}, w, {opt: g && oc && oc.seg === JSON.stringify([g.s, g.e, g.li || null, g.x || []]) ? oc : null}), whyTitle(o, a), q); } return; }
     const b = e.target.closest('[data-step]'); if (b && !b.disabled) setStep(+b.dataset.step, box); });
   box.addEventListener('keydown', e => { if (e.target.closest('input, select, textarea')) return; if (e.key === 'ArrowLeft') { e.preventDefault(); setStep(step - 1, box); } else if (e.key === 'ArrowRight') { e.preventDefault(); setStep(step + 1, box); } });
 }

@@ -254,8 +254,9 @@ const ccFile = path.join(dir, "cc", "index.html");
   // (S.search[1]) als die Teams späterer Zeitpunkte (q, S.search[0]). Der Abstand der Scores ist dann nur das Mindeste (Bokuto +5 statt +24 %), S.fair vergleicht zwei Teams derselben Suche.
   const fairAt = (o, k) => Object.entries((S.fair || {})[o] || {}).reduce((v, [i, x]) => (+i <= k ? x : v), 1), fresh = {};
   if (S && S.tl) for (const [o, segs] of Object.entries(S.tl)) for (let k = Math.max(gi, S.now || 0) + 1; k < ORDER.length; k++) {
-    const g = segs.find((x) => x.a === k && x.nd === k), vor = segs.find((x) => x.a < k && k - 1 <= x.b), etwa = !!S.fair && (!g || !!g.q);
-    const pct = etwa ? Math.round((fairAt(o, k) / fairAt(o, k - 1) - 1) * 100) : g ? Math.round((g.d1 ?? (g.sc / vor.sc - 1) * 100) * 10) / 10 : 0;
+    const g = segs.find((x) => x.a === k && x.nd === k), vor = segs.find((x) => x.a < k && k - 1 <= x.b), gleich = (fairAt(o, k) / fairAt(o, k - 1) - 1) * 100, d1 = g ? g.d1 ?? (g.sc / vor.sc - 1) * 100 : 0;
+    // wie gains() in cc/index.html: auch dann „about“, wenn zwei gleich gründliche Suchen klar mehr zeigen (gegen Power ab Yamaguchi (Halloween) steht das heutige Team mit ihm statt eines neuen)
+    const etwa = !!S.fair && (!g || !!g.q || gleich >= Math.max(1, d1 + 1)), pct = etwa ? Math.round(gleich) : Math.round(d1 * 10) / 10;
     if (g || pct >= 1) (fresh[ORDER[k]] = fresh[ORDER[k]] || {})[o] = { pct, etwa, text: g ? `vs ${OPP[o]} ${g.sc} M instead of ${vor.sc} M (${etwa ? "about " : ""}+${pct} %)` : `vs ${OPP[o]} about +${pct} % (a finished team with him is not found yet)` };
   }
   if (S && S.up) for (const [id, all] of Object.entries(S.up)) {
