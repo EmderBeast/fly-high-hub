@@ -5,7 +5,7 @@
    - solange so ein Team offen ist, läuft alles, was dir gehört, mit deinem letzten eigenen Team weiter: Inventar, Karten bearbeiten, Potentials aus Bildern,
      Vorlagen, „Beste Teams aus meinem Inventar", „Zurücksetzen", und Vorschläge nehmen keinem Spieler seine Memory */
 'use strict';
-require('./uebergabe.cjs')(require('playwright').chromium, ({ open, ready, row, give, taken, ok }) => [
+require('./uebergabe.cjs')(require('playwright').chromium, ({ open, ready, kurz, row, give, taken, ok }) => [
   async () => {
   // 9) „Für dich" in „Mein Account": Das Team ist gemessen, nicht dein Besitz. Einmal mit einer eigenen Karte, einmal ganz ohne
   for (const eigene of [[5501], null]) { const { c, p } = await open(eigene ? { 'hfh:own': { v: 1, t: 1, chars: eigene }, 'hfh:own:push': { t: 1 } } : {}); await ready(p); await p.waitForTimeout(600); const vor = await p.evaluate(() => JSON.stringify(HFH.ccApi().S.profiles.mine.roster)); await give(p, 5501); await taken(p); await p.waitForTimeout(300);
@@ -66,8 +66,8 @@ require('./uebergabe.cjs')(require('playwright').chromium, ({ open, ready, row, 
     const lv = () => p.evaluate(() => { const S = HFH.ccApi().S; return [S.roster[5501].lv, S.teams[0].team.bench[0].lv]; }), vor = await lv(); await klick(p, '#guestTake'); await p.waitForTimeout(150); const mit = await lv();
     await p.evaluate(() => { const A = HFH.ccApi(), S = A.S; A.deleteTeam(S.teams.findIndex(t => t.name === 'Zweites')); A.renderAll(); }); await klick(p, '#guestBack'); await p.waitForTimeout(150); const nach = await lv(); ok(vor.join() === '71,71' && mit.join() === '22,22' && nach.join() === '71,71', 'Werte übernommen, anderen Reiter gelöscht, „Rückgängig“: deine Karte ist wieder wie vorher ' + JSON.stringify([vor, mit, nach])); await c.close(); }
 
-  // 9e) Ein gemessenes Team trägt oft dieselbe Memory zweimal. Ein übernommener Vorschlag nimmt keinem Spieler seine Memory weg (nur Wechsel-Plan, rund 10 s)
-  { const { c, p } = await open({ 'hfh-cc-sim-v1:impCats': { pot: false, mem: false, skill: false, roster: false, fresh: false, plan: true } }); await ready(p); const mems = () => p.evaluate(() => { const A = HFH.ccApi(), l = A.teamMembers(A.S.team).map(q => q.memory && q.memory.id).filter(Boolean); return [l.length, l.length - new Set(l).size]; });
+  // 9e) Ein gemessenes Team trägt oft dieselbe Memory zweimal. Ein übernommener Vorschlag nimmt keinem Spieler seine Memory weg (nur Wechsel-Plan, kurze Matches)
+  { const { c, p } = await open({ 'hfh-cc-sim-v1:impCats': { pot: false, mem: false, skill: false, roster: false, fresh: false, plan: true } }); await ready(p); await kurz(p); const mems = () => p.evaluate(() => { const A = HFH.ccApi(), l = A.teamMembers(A.S.team).map(q => q.memory && q.memory.id).filter(Boolean); return [l.length, l.length - new Set(l).size]; });
     await give(p, 5501); await taken(p); await p.waitForSelector('#impStop', { state: 'attached', timeout: 60000 }); await klick(p, '#impStop'); await p.waitForTimeout(400); await p.evaluate(() => { const A = HFH.ccApi(); A.S.team.subs = []; A.save(); A.renderAll(); A.impStart(); }); const vor = await mems();
     const da = await p.waitForSelector('[data-impapply]', { state: 'attached', timeout: 90000 }).then(() => 1).catch(() => 0); if (da) await klick(p, '[data-impapply]'); await p.waitForTimeout(200); const nach = await mems(); ok(da && vor[1] > 0 && nach.join() === vor.join(), 'Vorschlag übernommen: jeder behält seine Memory ' + JSON.stringify([vor, nach])); await c.close(); }
   },

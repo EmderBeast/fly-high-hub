@@ -1,12 +1,14 @@
 /* HFH Tools – Team-Bereiche: Spieler, Memories, Coaches, Team Builder, Tier List.
    Funktionen nach dem Vorbild des HFH-Builders (hfh-builder.pages.dev), Look von HFH Tools.
-   Daten und Team-Wertung: Engine und Daten des HFH CC-Simulators (lib/engine.js, lib/hfh-data.js).
-   Spieltexte in 5 Sprachen: lib/tr-game.js (aus language.json der Spieldateien). */
+   Daten: lib/hfh-data.js; beim Start der Startseite erst nur lib/hfh-kern.js, siehe voll(). Kleine Rechnungen (Werte, Memories, Coaches): lib/werte.js, aus dem Motor geholt (tools/wiki/leicht.cjs).
+   Team-Wertung: der Motor des HFH CC-Simulators (lib/engine.js), lädt erst im erweiterten Modus, siehe motor().
+   Spieltexte in 5 Sprachen: lib/tr-game.js (aus language.json der Spieldateien), beim Start der Startseite nur der Auszug lib/tr-kern-de.js usw. */
 (function () {
   "use strict";
   const H = window.HFH;
   H.loadData(window.HFH_RAW);
-  const D = H.DATA; let GTR = window.HFH_GTR || {}; // bei Englisch wird lib/tr-game.js erst beim Sprachwechsel geladen (siehe HFHB.gtr)
+  const D = H.DATA; let ganz = !window.HFH_KERN;   // ganz: die vollen Daten sind da
+  let GTR = window.HFH_GTR || {}; // bei Englisch wird lib/tr-game.js erst beim Sprachwechsel geladen (siehe HFHLade.sprache in index.html)
   const L = () => { try { return S.lang || "de"; } catch (e) { return "de"; } };
   let bondMissOpen = false;   // Team Builder: „fehlt noch“-Bonds aufgeklappt? (bleibt über das Neuzeichnen)
   document.addEventListener("toggle", (e) => { if (e.target && e.target.classList && e.target.classList.contains("bondmiss")) bondMissOpen = e.target.open; }, true);
@@ -141,10 +143,11 @@
   const SCHOOLS = [...new Set(D.characters.map((c) => c.school))];
 
   // Spieltext übersetzen (Englisch ist die Grundlage)
-  const gt = (s) => { if (s == null) return ""; if (L() === "en") return s; const e = GTR[s]; return (e && e[L()]) || s; };
+  const tr = (s) => { const e = GTR[s]; if (e === undefined && GTR === window.HFH_GTR_KERN) HFH_KERN.fehlt = HFH_KERN.fehlt || "Text: " + s; return e && e[L()]; };   // nicht im Auszug: HFHLade holt die ganze Datei
+  const gt = (s) => { if (s == null) return ""; if (L() === "en") return s; return tr(s) || s; };
   function cName(c) {
-    const n = c.name, t = GTR[n] && GTR[n][L()];
-    if (L() !== "en" && t) return t;
+    const n = c.name, t = L() !== "en" && tr(n);
+    if (t) return t;
     const m = /^(.*) \(([^()]+)\)$/.exec(n);
     if (!m) return gt(n);
     return gt(m[1]) + " (" + gt(m[2]) + ")";
@@ -263,8 +266,10 @@
   // Grundliste hfh-builder; Charaktere mit Banner-Datum neu nach Erscheinen (erst Global, dann nur-JP), siehe lib/relorder.js
   const BORDER = ((l) => (window.hfhRelOrder ? window.hfhRelOrder(l) : l))([5001,5003,5101,5102,5201,5202,5203,5301,5302,5401,5402,5501,5502,5503,5504,5601,5602,5603,5701,5702,5801,5802,5004,5005,5901,5902,5903,5103,5104,5204,5205,5206,5303,5304,5305,5306,6001,6002,5505,5506,5507,6101,6102,5604,5605,5703,5704,2301,1601,1301,1201,1704,2707,2711,2605,2606,2510,2513,1109,1110,1139,1101,1103,1104,1105,1111,1605,1608,1610,1603,1604,1614,1231,1204,1216,1305,1331,1303,1311,1507,1506,1527,1503,1705,1707,1711,1702,2201,2701,2710,2704,2715,2705,1140,1131,1102,1133,1134,1135,1141,1112,1106,1234,1202,1203,1206,1207,1212,1213,1246,1335,1333,1341,1304,1302,1306,1307,1309,1537,1536,1557,1501,1502,1533,1512,1612,1703,2203,2204,2702,3202,1142,1136,1107,1108,1312,1513,1508,1511,1712,2202,2207,2205,2211,2713,2714,1404,1401,1403,1405,1409,1410,1412,2001,2021,3101,3205,3206,3106,3105,3103,3104,3102,3201,3210,3203,3212]);
   const bIdx = (id) => { const i = BORDER.indexOf(id); return i < 0 ? 9999 : i; };
-  const CHARS = D.characters.slice().sort((a, b) => bIdx(a.id) - bIdx(b.id) || order(a, b));
-  const TAGS = [...new Set(D.characters.flatMap((c) => Object.values(c.skills).flatMap((s) => s.tags || [])))].filter((t) => !["Passive", "Active", "Ultimate"].includes(t)).sort();
+  const charSort = () => D.characters.slice().sort((a, b) => bIdx(a.id) - bIdx(b.id) || order(a, b));
+  const CHARS = charSort();
+  const alleTags = () => [...new Set(D.characters.flatMap((c) => Object.values(c.skills).flatMap((s) => s.tags || [])))].filter((t) => !["Passive", "Active", "Ultimate"].includes(t)).sort();
+  let TAGS = ganz ? alleTags() : [];
 
   /* ================================================================ Spieler */
   const FP = store.get("fPlayers", { pos: [], rar: [], spec: [], school: [], tag: "", q: "" });
@@ -273,8 +278,8 @@
     const t = u(), list = CHARS.filter((c) => matchChar(c, FP));
     root.innerHTML = `<div class="panel filters">` +
       chipRow(t.pos, "pos", POS, FP.pos, posN) + chipRow(t.rar, "rar", RAR, FP.rar) + chipRow(t.spec, "spec", SPEC, FP.spec, specN) + chipRow(t.school, "school", SCHOOLS, FP.school) +
-      `<div class="frow"><span class="lbl">${t.tag}</span><select class="fselect" data-f="tag"><option value="">${t.allTags}</option>${TAGS.map((g) => `<option${FP.tag === g ? " selected" : ""} value="${esc(g)}">${esc(gt(g))}</option>`).join("")}</select>
-        <input class="fsearch" type="search" data-f="q" value="${esc(FP.q)}" placeholder="${({ de: "Name oder Text aus einer Fähigkeit …", en: "Name or text from a skill …", es: "Nombre o texto de una habilidad …", fr: "Nom ou texte d\u2019une compétence …", pt: "Nome ou texto de uma habilidade …" })[L()] || t.search}"><button type="button" class="btn small" data-reset>${t.reset}</button><span class="count">${t.shown(list.length, CHARS.length)}</span></div></div>
+      `<div class="frow"><span class="lbl">${t.tag}</span><select class="fselect" data-f="tag" aria-label="${t.tag}"><option value="">${t.allTags}</option>${TAGS.map((g) => `<option${FP.tag === g ? " selected" : ""} value="${esc(g)}">${esc(gt(g))}</option>`).join("")}</select>
+        <input class="fsearch" type="search" data-f="q" value="${esc(FP.q)}" aria-label="${t.search}" placeholder="${({ de: "Name oder Text aus einer Fähigkeit …", en: "Name or text from a skill …", es: "Nombre o texto de una habilidad …", fr: "Nom ou texte d\u2019une compétence …", pt: "Nome ou texto de uma habilidade …" })[L()] || t.search}"><button type="button" class="btn small" data-reset>${t.reset}</button><span class="count">${t.shown(list.length, CHARS.length)}</span></div></div>
       <div class="grid-cards">${list.map((c) => { const [n, v] = nameParts(c); const nameHit = !FP.q || c.name.toLowerCase().includes(FP.q.toLowerCase()) || cName(c).toLowerCase().includes(FP.q.toLowerCase()), hit = nameHit ? null : skillHit(c, FP.q);
         return `<button type="button" class="pcard3${hit ? " has-hit" : ""}" data-char="${c.id}"${hit ? ` data-jump="${hit[0]}" title="${esc(hit[1])}"` : ""}>${hit ? `<span class="pc-hit">${esc(hit[1])}</span>` : ""}
         <img class="pc-bg" src="${ui("card_" + c.rarity)}" alt="" draggable="false"><img class="pc-img" src="${img.photo(c.id)}" alt="" loading="lazy" draggable="false">
@@ -364,7 +369,8 @@
   };
   const MT = () => MTX[L()] || MTX.en;
   // Reihenfolge wie im HFH-Builder: nach Seltenheit, dann nach dem Charakter der Memory (Erscheinungsreihenfolge)
-  const MEMS = D.memories.slice().sort((a, b) => RAR.indexOf(a.rarity) - RAR.indexOf(b.rarity) || bIdx(a.id % 10000) - bIdx(b.id % 10000) || a.id - b.id);
+  const memSort = () => D.memories.slice().sort((a, b) => RAR.indexOf(a.rarity) - RAR.indexOf(b.rarity) || bIdx(a.id % 10000) - bIdx(b.id % 10000) || a.id - b.id);
+  const MEMS = memSort();
   const FM = store.get("fMem", { pos: [], rar: [], q: "" });
   const matchMem = (m, f) => (!f.pos.length || f.pos.includes(m.pos)) && (!f.rar.length || f.rar.includes(m.rarity)) && (!f.q || (m.name + " " + gt(m.name)).toLowerCase().includes(f.q.toLowerCase()));
   // Memory-Karte wie im HFH-Builder: Rahmen in der Farbe der Seltenheit, Positions-Symbol und Name unten im Balken
@@ -373,7 +379,7 @@
     const root = $("#tab-memories"); if (!root) return; if (later(root, renderMemories)) return;
     const t = u(), list = MEMS.filter((m) => matchMem(m, FM));
     root.innerHTML = `<div class="panel filters">${chipRow(t.pos, "pos", POS, FM.pos, posN)}${chipRow(t.rar, "rar", ["SP", "UR", "SSR", "SR", "R"], FM.rar)}
-      <div class="frow"><input class="fsearch" type="search" data-f="q" value="${esc(FM.q)}" placeholder="${t.search}"><button type="button" class="btn small" data-reset>${t.reset}</button><span class="count">${t.shown(list.length, MEMS.length)}</span></div></div>
+      <div class="frow"><input class="fsearch" type="search" data-f="q" value="${esc(FM.q)}" placeholder="${t.search}" aria-label="${t.search}"><button type="button" class="btn small" data-reset>${t.reset}</button><span class="count">${t.shown(list.length, MEMS.length)}</span></div></div>
       <div class="grid-mem">${list.map((m) => memCard(m, `data-mem="${m.id}"`)).join("")}</div>`;
   }
   function memModal(id) {
@@ -440,6 +446,21 @@
   const deployed = (tm) => [...SLOTS, "L", ...BENCH].map((k) => getP(tm, k)).filter(Boolean);
   const onCourt = (tm) => [...SLOTS, "L"].map((k) => getP(tm, k)).filter(Boolean);
   const ctx = () => ({ collLv: +ACC.collLv, training: ACC.training !== false, gallery: +ACC.gallery });
+  // Der Motor (174 KB) lädt erst, wenn die Team-Wertung zu sehen ist (23.12.2026). Bis dahin stehen dort Platzhalter, das Feld geht sofort.
+  const MOT = { de: ["lädt …", "ließ sich nicht laden", "Nochmal versuchen"], en: ["loading …", "could not be loaded", "Try again"], es: ["cargando …", "no se pudo cargar", "Reintentar"], fr: ["chargement …", "n’a pas pu être chargé", "Réessayer"], pt: ["carregando …", "não foi possível carregar", "Tentar de novo"] };
+  let motP = null, motBad = false, zieht = false, knipst = false;
+  function motor() {
+    if (H.rating || motP) return; motBad = false;
+    motP = new Promise((ok, no) => { const s = document.createElement("script"); s.src = "lib/engine.js"; s.onload = ok; s.onerror = () => { s.remove(); no(); }; document.head.appendChild(s); })
+      .then(() => { H.loadData(D); }, () => { motBad = true; }).then(() => { motP = null; nachtrag(0); });
+  }
+  // Wertungen nachtragen, aber nicht, während jemand tippt, auswählt oder zieht (Neuzeichnen nähme ihm das Feld weg) oder das Team-Bild entsteht (teamShot)
+  function nachtrag(n) {
+    const f = document.activeElement, box = $("#tab-teambuilder"), dlg = !modal.hidden && modalRender && modalRender.wert;
+    if (!adv() || (!dlg && !$("[data-mot]", box))) return;
+    if (knipst || (n < 200 && (zieht || (f && f.matches("input,select") && (box.contains(f) || modal.contains(f)))))) { setTimeout(nachtrag, 300, n + 1); return; }
+    renderTB(); if (dlg) modalRender($(".mb", modal));
+  }
   function pRating(p) { try { const r = H.rating(Object.assign({ lv: 80 }, p), ctx()); return r; } catch (e) { return null; } }
   function teamRating(tm) {
     const per = [...SLOTS, "L"].map((k) => [k, getP(tm, k)]).filter((x) => x[1]).map(([k, p]) => ({ k, p, r: pRating(p) }));
@@ -479,19 +500,20 @@
     const schoolOn = Object.entries(schoolCnt).filter(([s, n]) => n >= 4 && D.schools[s]);
     const relBonds = D.bonds.filter((b) => b.chars.some((i) => depIds.has(i)));
     relBonds.sort((a, b) => (b.chars.every((i) => depIds.has(i)) - a.chars.every((i) => depIds.has(i))));
-    const R = adv() ? teamRating(tm) : null;
+    const R = adv() ? teamRating(tm) : null, wart = R && !H.rating, nw = (x) => wart ? "…" : nf(x), mt0 = MOT[L()] || MOT.en;
+    if (wart && !motBad) motor();
     const coach = tm.coach && tm.coach.id ? D.coaches.find((x) => x.id === tm.coach.id) : null;
     const ORDER_DOM = ["L", "2", "3", "4", "1", "6", "5"];   // wie im Builder: unten Libero 2 3 4, oben 1 6 5
     root.innerHTML = `<div class="tb2"><div class="tb2-main">
-      <div class="tb-top"><span class="lbl">${t.teams}</span><select data-tsel>${TB.list.map((x, i) => `<option value="${i}"${i === TB.cur ? " selected" : ""}>${esc(x.name)}</option>`).join("")}</select>
+      <div class="tb-top"><span class="lbl">${t.teams}</span><select data-tsel aria-label="${t.teams}">${TB.list.map((x, i) => `<option value="${i}"${i === TB.cur ? " selected" : ""}>${esc(x.name)}</option>`).join("")}</select>
         <button type="button" class="btn small" data-tnew>${t.newTeam}</button><button type="button" class="btn small" data-tren>${t.rename}</button><button type="button" class="btn small" data-tclr>${t.clear}</button><button type="button" class="btn small" data-tdel>${t.del}</button><button type="button" class="btn small primary" data-tshot>${t.shot}</button><button type="button" class="btn small" data-tcopy title="${t.shotCopyTip}">${t.shotCopy}</button><span class="msg" data-shotmsg></span></div>
-      ${R ? `<div class="panel adv-only blk" style="margin-bottom:12px"><h3 class="sec" style="margin-top:0">${t.rating}</h3><div class="rating-box">
-          <div class="rt-tile hero"><div class="k">${t.sum}</div><div class="v">${nf(R.total)}</div></div>
-          <div class="rt-tile"><div class="k">${t.starters}</div><div class="v">${nf(R.sp)}</div></div>
+      ${R ? `<div class="panel adv-only blk" style="margin-bottom:12px"><h3 class="sec" style="margin-top:0">${t.rating}${wart ? ` <small data-mot role="status">${motBad ? `${mt0[1]} <button type="button" class="btn small" data-motor>${mt0[2]}</button>` : mt0[0]}</small>` : ""}</h3><div class="rating-box">
+          <div class="rt-tile hero"><div class="k">${t.sum}</div><div class="v">${nw(R.total)}</div></div>
+          <div class="rt-tile"><div class="k">${t.starters}</div><div class="v">${nw(R.sp)}</div></div>
           <div class="rt-tile"><div class="k">${t.coachR}${R.coEst ? " (" + t.est + ")" : ""}</div><div class="v">${nf(R.co)}</div></div>
           <div class="rt-tile"><div class="k">${t.cheer}</div><div class="v">${nf(R.cheer)}</div></div></div>
           <table class="rt"><tr><th>${t.player}</th>${Object.values(t.parts).map((x) => `<th>${esc(x)}</th>`).join("")}<th>${t.sum}</th></tr>
-          ${R.per.map(({ p, r }) => { const c = charBy(p.id); return `<tr><td>${esc(nameParts(c)[0])}</td>${r ? [r.hex, r.parts.bonus, r.parts.skills, r.parts.set4, r.parts.mem, r.parts.train].map((x) => `<td>${nf(x)}</td>`).join("") + `<td><b>${nf(r.total)}</b></td>` : "<td colspan=7>–</td>"}</tr>`; }).join("")}</table>
+          ${R.per.map(({ p, r }) => { const c = charBy(p.id); return `<tr><td>${esc(nameParts(c)[0])}</td>${r ? [r.hex, r.parts.bonus, r.parts.skills, r.parts.set4, r.parts.mem, r.parts.train].map((x) => `<td>${nf(x)}</td>`).join("") + `<td><b>${nf(r.total)}</b></td>` : wart ? "<td>…</td>".repeat(7) : "<td colspan=7>–</td>"}</tr>`; }).join("")}</table>
           <p class="hint2" style="margin-top:8px">${t.ratingNote}</p></div>` : ""}
       <div class="court2"><img class="court2-bg" src="${ui("court")}" alt="" draggable="false">
         <div class="spc">${["power", "block", "quick", "receive"].map((k) => { const sp = k[0].toUpperCase() + k.slice(1), n = cnt(sp), mx = k === "receive" ? 7 : 6, on = k === "receive" ? n > 4 : n > 3; return `<div class="spc-row" title="${esc(specN(sp))}"><img src="${ui("ic_" + k)}" alt=""><span class="${on ? "on" : ""}">${n}/${mx}</span></div>`; }).join("")}</div>
@@ -503,7 +525,7 @@
       </div>
       <p class="hint2" style="margin-top:8px">${t.tapHint}</p>
       <div class="info-grid">
-        <div class="panel"><h3 class="sec" style="margin-top:0">${t.depBonds}</h3>${schoolOn.map(([s, n]) => `<div class="bondline"><span><b>${esc(s)} (${n})</b><small>${esc(gt(D.schools[s]))}</small></span></div>`).join("")}
+        <div class="panel"><h3 class="sec" aria-level="2" style="margin-top:0">${t.depBonds}</h3>${schoolOn.map(([s, n]) => `<div class="bondline"><span><b>${esc(s)} (${n})</b><small>${esc(gt(D.schools[s]))}</small></span></div>`).join("")}
           ${(() => {
             // 17.12.2026 (Emder): Bonds, für die noch Spieler fehlen, stehen eingeklappt hinter einem Pfeil
             const line = (b, on) => `<div class="bondline${on ? "" : " off"}"><span class="heads">${b.chars.map((i) => charBy(i)).filter(Boolean).map((x) => `<img class="head r-${x.rarity}" src="${img.head(x.id)}" alt="" title="${esc(cName(x))}" style="${depIds.has(x.id) ? "" : "filter:grayscale(1);opacity:.5"}">`).join("")}</span><span><b>${esc(gt(b.name))}</b><small>${on ? t.active : t.inactive}</small></span></div>`;
@@ -518,11 +540,11 @@
           <label>${t.gallery}<input type="number" min="0" max="10000" step="100" data-acc="gallery" value="${ACC.gallery}"></label>
           <label>${t.cheerRb}<input type="number" min="0" step="10" data-acc="cheerRb" value="${ACC.cheerRb}"></label>
           <label>${t.training}<select data-acc="training"><option value="1"${ACC.training !== false ? " selected" : ""}>✓</option><option value="0"${ACC.training === false ? " selected" : ""}>✗</option></select></label></div></div>
-        <div class="panel"><h3 class="sec" style="margin-top:0">${t.share}</h3><div class="codebox2"><input readonly data-code value="${esc(encodeTeam(tm))}"><button type="button" class="btn small primary" data-copy>${t.copyCode}</button></div>
-          <div class="codebox2"><input data-codein placeholder="HFHT1:…"><button type="button" class="btn small" data-load>${t.loadCode}</button></div><div class="msg" data-msg></div></div>
+        <div class="panel"><h3 class="sec" aria-level="2" style="margin-top:0">${t.share}</h3><div class="codebox2"><input readonly data-code aria-label="${t.share}" value="${esc(encodeTeam(tm))}"><button type="button" class="btn small primary" data-copy>${t.copyCode}</button></div>
+          <div class="codebox2"><input data-codein placeholder="HFHT1:…" aria-label="${t.loadCode}"><button type="button" class="btn small" data-load>${t.loadCode}</button></div><div class="msg" data-msg></div></div>
       </div></div>
-      <div class="bank2"><h3 class="b2-h">${t.bank}</h3><div class="filters">${chipRow(t.pos, "pos", POS, FB.pos, (p) => p)}${chipRow(t.rar, "rar", RAR, FB.rar)}${chipRow(t.spec, "spec", SPEC, FB.spec, specN)}${chipRow(t.school, "school", SCHOOLS, FB.school)}
-        <div class="frow"><input class="fsearch" type="search" data-f="q" value="${esc(FB.q)}" placeholder="${t.search}"><button type="button" class="btn small" data-reset>${t.reset}</button></div></div>
+      <div class="bank2"><h3 class="b2-h" aria-level="2">${t.bank}</h3><div class="filters">${chipRow(t.pos, "pos", POS, FB.pos, (p) => p)}${chipRow(t.rar, "rar", RAR, FB.rar)}${chipRow(t.spec, "spec", SPEC, FB.spec, specN)}${chipRow(t.school, "school", SCHOOLS, FB.school)}
+        <div class="frow"><input class="fsearch" type="search" data-f="q" value="${esc(FB.q)}" placeholder="${t.search}" aria-label="${t.search}"><button type="button" class="btn small" data-reset>${t.reset}</button></div></div>
         <div class="heads2">${list.map((c) => { const r = adv() ? pRating({ id: c.id }) : null; return headCard(c, `data-pick="${c.id}" draggable="true"`, r ? `<span class="hc-rt adv-only">${nf(r.total)}</span>` : "").replace('class="hc2"', 'class="hc2' + (used.has(c.id) ? " used" : "") + '"'); }).join("")}</div></div>
     </div>`;
   }
@@ -594,6 +616,7 @@
         if (e.target.closest("[data-pickmem]")) memPicker(c, (mid) => { setMem(key, mid); saveTB(); renderTB(); cfgModal(key); }, key);
       };
     });
+    if (modalRender) modalRender.wert = true;   // zeigt die Wertung, siehe nachtrag()
   }
   // Auswahlfenster wie im Spiel: Reiter Alle/WS/MB/S/OP/L (Start = Position des Spielers), Suche, Anzahl, Kein Memory / Schließen.
   // key = Platz im Team: aktuelles Memory ist markiert, Memories anderer Spieler zeigen deren Kopf (Wählen nimmt es dort weg, wie im Spiel).
@@ -666,7 +689,7 @@
     openModal(function draw(mb) {
       const t = u(), used = usedIds(team()), list = CHARS.filter((c) => matchChar(c, F));
       mb.innerHTML = `<h2>${t.bank}</h2><div class="filters">${chipRow(t.pos, "pos", POS, F.pos, (p) => p)}${chipRow(t.rar, "rar", RAR, F.rar)}
-        <div class="frow"><input class="fsearch" type="search" data-f="q" value="${esc(F.q)}" placeholder="${t.search}" style="border:1px solid #24485a;background:#0d2632;color:var(--ink);border-radius:99px;padding:7px 14px;flex:1"></div></div>
+        <div class="frow"><input class="fsearch" type="search" data-f="q" value="${esc(F.q)}" placeholder="${t.search}" aria-label="${t.search}" style="border:1px solid #24485a;background:#0d2632;color:var(--ink);border-radius:99px;padding:7px 14px;flex:1"></div></div>
         <div class="hb"><div class="heads2">${list.map((c) => headCard(c, `data-bp="${c.id}"`).replace('class="hc2"', 'class="hc2' + (used.has(c.id) ? " used" : "") + '"')).join("")}</div></div>`;
       mb.onclick = (e) => {
         const f = e.target.closest("[data-f][data-v]"); if (f) { toggleIn(F[f.dataset.f], f.dataset.v); draw(mb); return; }
@@ -681,6 +704,7 @@
     root.addEventListener("click", (e) => {
       const t = u();
       if (e.target.closest("[data-rot]")) { rotate(); return; }
+      if (e.target.closest("[data-motor]")) { motor(); renderTB(); return; }
       if (e.target.closest(".bank2 [data-f][data-v]")) { const ch = e.target.closest("[data-f][data-v]"); toggleIn(FB[ch.dataset.f], ch.dataset.v); store.set("fBank", FB); renderTB(); return; }
       if (e.target.closest(".bank2 [data-reset]")) { for (const k of Object.keys(FB)) FB[k] = Array.isArray(FB[k]) ? [] : ""; store.set("fBank", FB); renderTB(); return; }
       const rm = e.target.closest("[data-rm]"); if (rm) { setP(team(), rm.dataset.rm, null); saveTB(); renderTB(); return; }
@@ -721,18 +745,19 @@
       const pk = e.target.closest("[data-pick]"), sl = e.target.closest("[data-slot]");
       dropped = false;
       if (pk) { dragId = +pk.dataset.pick; dragFrom = null; } else if (sl) { const p = getP(team(), sl.dataset.slot); if (!p) return; dragId = p.id; dragFrom = sl.dataset.slot; root.classList.add("tb-dragout"); } else return;
+      zieht = true;
       try { e.dataTransfer.setData("text/plain", String(dragId)); e.dataTransfer.effectAllowed = "move"; } catch (er) {}
     });
     root.addEventListener("dragover", (e) => { const sl = e.target.closest("[data-slot]"); if (sl && dragId) { e.preventDefault(); $$("[data-slot].drop", root).forEach((x) => x !== sl && x.classList.remove("drop")); sl.classList.add("drop"); } });
     root.addEventListener("dragleave", (e) => { const sl = e.target.closest("[data-slot]"); if (sl && !sl.contains(e.relatedTarget)) sl.classList.remove("drop"); });
     // 19.12.2026 (Emder): Ziehen auf einen besetzten Platz tauscht. Vorher lief das Drop-Ereignis nach dem Neuzeichnen weiter bis zum
     // document-Handler "rausziehen = entfernen" (Ziel hing nicht mehr im Baum) und löschte den getauschten Spieler.
-    root.addEventListener("drop", (e) => { const sl = e.target.closest("[data-slot]"); if (sl && dragId) { e.preventDefault(); e.stopPropagation(); dropped = true; const id = dragId; dragId = null; dragFrom = null; place(id, sl.dataset.slot); } dragId = null; });
+    root.addEventListener("drop", (e) => { zieht = false; const sl = e.target.closest("[data-slot]"); if (sl && dragId) { e.preventDefault(); e.stopPropagation(); dropped = true; const id = dragId; dragId = null; dragFrom = null; place(id, sl.dataset.slot); } dragId = null; });
     // Spieler aus dem Feld/der Bank herausziehen = aus dem Team entfernen
     const outOver = (e) => { if (dragFrom && !e.target.closest("#tab-teambuilder [data-slot]")) { e.preventDefault(); try { e.dataTransfer.dropEffect = "move"; } catch (er) {} } };
-    const outDrop = (e) => { if (dragFrom && e.target.isConnected && !e.target.closest("#tab-teambuilder [data-slot]")) { e.preventDefault(); dropped = true; const k = dragFrom; dragFrom = null; dragId = null; if (selSlot === k) selSlot = null; setP(team(), k, null); saveTB(); renderTB(); } };
+    const outDrop = (e) => { zieht = false; if (dragFrom && e.target.isConnected && !e.target.closest("#tab-teambuilder [data-slot]")) { e.preventDefault(); dropped = true; const k = dragFrom; dragFrom = null; dragId = null; if (selSlot === k) selSlot = null; setP(team(), k, null); saveTB(); renderTB(); } };
     document.addEventListener("dragover", outOver); document.addEventListener("drop", outDrop);
-    root.addEventListener("dragend", (e) => {
+    root.addEventListener("dragend", (e) => { zieht = false;
       // außerhalb des Fensters losgelassen → ebenfalls entfernen
       if (dragFrom && !dropped && e.dataTransfer && e.dataTransfer.dropEffect === "none" && getP(team(), dragFrom)) { if (selSlot === dragFrom) selSlot = null; setP(team(), dragFrom, null); saveTB(); renderTB(); }
       dragId = null; dragFrom = null; dropped = false; root.classList.remove("tb-dragout"); $$("[data-slot].drop", root).forEach((x) => x.classList.remove("drop")); });
@@ -754,7 +779,7 @@
         <div class="tl-ctl"><button type="button" data-tedit="${r.id}" aria-label="${t.edit}">⚙</button><button type="button" data-tup="${i}" aria-label="${t.up}">▲</button><button type="button" data-tdown="${i}" aria-label="${t.down}">▼</button></div>
         ${tlEdit === r.id ? `<div class="tl-edit"><label>${t.tlName} <input type="text" data-tname="${r.id}" value="${esc(r.name)}"></label><label>${t.tlColor} <input type="color" data-tcol="${r.id}" value="${esc(r.color)}"></label><button type="button" class="btn small" data-tdelrow="${r.id}">${t.del}</button><button type="button" class="btn small primary" data-tok>${t.ok}</button></div>` : ""}</div>`).join("")}</div>
       <p style="display:flex;gap:8px;flex-wrap:wrap;margin:10px 0"><button type="button" class="btn small" data-taddrow>${t.addTier}</button><button type="button" class="btn small" data-timg>${t.tlImg}</button><button type="button" class="btn small" data-treset>${t.tlReset}</button><span class="msg" data-tmsg></span></p>
-      <div class="panel"><h3 class="sec" style="margin-top:0">${t.tlPool} (${pool.length})</h3><div class="filters">${chipRow(t.pos, "pos", POS, FT.pos, (p) => p)}${chipRow(t.rar, "rar", RAR, FT.rar)}</div>
+      <div class="panel"><h3 class="sec" aria-level="2" style="margin-top:0">${t.tlPool} (${pool.length})</h3><div class="filters">${chipRow(t.pos, "pos", POS, FT.pos, (p) => p)}${chipRow(t.rar, "rar", RAR, FT.rar)}</div>
         <div class="tl-pool" data-drop="pool">${pool.map(tlCard).join("")}</div></div>`;
   }
   function tlMove(id, to) {
@@ -826,12 +851,12 @@
     const C = navigator.clipboard, canCopy = mode === "copy" && C && C.write && typeof window.ClipboardItem === "function" && window.isSecureContext;
     const copyP = canCopy ? C.write([new window.ClipboardItem({ "image/png": blobP })]).then(() => true, (e) => { console.warn("teamShot copy", e); return false; }) : Promise.resolve(false);
     try {
-      const blob = await blobP;
+      knipst = true; const blob = await blobP;
       if (await copyP) { if (msg) msg.textContent = t.shotCopied; return; }
       const ok = await saveBlob(blob, shotName(tm));
       if (msg) msg.textContent = ok ? (mode === "copy" ? t.shotNoCopy : t.shotOk) : ok === null ? "" : t.shotBad;
     } catch (e) { console.warn("teamShot", e); if (msg) msg.textContent = t.shotBad; }
-    finally { box.remove(); btns.forEach((b) => { b.disabled = false; }); }
+    finally { knipst = false; box.remove(); btns.forEach((b) => { b.disabled = false; }); }
   }
   async function tlImage() {
     const t = u(), msg = $("[data-tmsg]"), S2 = 64, G = 4, LW = 110, W = 1100, perRow = Math.floor((W - LW - G) / (S2 + G));
@@ -868,9 +893,22 @@
     set("secTeam", t.team); set("tabTB", t.tb); set("tabPl", t.pl); set("tabMem", t.mem); set("tabCo", t.co); set("tabTL", t.tl); set("advLbl", t.adv);
     const sel = document.querySelector('.tab[aria-selected="true"]'); if (sel) { set("pageTitle", sel.textContent); document.title = sel.textContent + " · HFH Wiki"; }
   }
-  // Unterseiten, die gerade nicht zu sehen sind, werden erst beim Öffnen aufgebaut (spart beim Start Zeit und Bilder).
+  // Unterseiten, die gerade nicht zu sehen sind, werden erst beim Öffnen aufgebaut (spart beim Start Zeit und Bilder), und erst mit den vollen Daten.
   const laterQ = new Map();
-  function later(root, fn) { if (root.hidden) { laterQ.set(root, fn); return true; } laterQ.delete(root); return false; }
+  function later(root, fn) { if (root.hidden || !ganz) { laterQ.set(root, fn); return true; } laterQ.delete(root); return false; }
+  // Die Startseite kommt mit lib/hfh-kern.js aus. Ist lib/hfh-data.js da, füllt voll() dieselben Objekte auf: D, CHARS, MEMS … zeigen weiter
+  // darauf. Nach id statt nach Stelle, falls zwischen beiden Dateien ein Update lag. Ruft HFHLade (index.html) auf.
+  function voll() {
+    GTR = window.HFH_GTR || {};
+    const R = window.HFH_RAW; if (ganz || R === D) return; ganz = true; Object.setPrototypeOf(D, Object.prototype);
+    for (const k of Object.keys(R)) {
+      if (!Array.isArray(D[k])) { D[k] = R[k]; continue; }
+      const m = new Map(D[k].map((x) => [x.id, x]));
+      D[k].splice(0, D[k].length, ...R[k].map((x) => (m.has(x.id) ? Object.assign(Object.setPrototypeOf(m.get(x.id), Object.prototype), x) : x)));
+    }
+    H.loadData(D); window.HFH_RAW = D; TAGS = alleTags();
+    CHARS.splice(0, CHARS.length, ...charSort()); MEMS.splice(0, MEMS.length, ...memSort());
+  }
   addEventListener("hashchange", () => { for (const [root, fn] of [...laterQ]) if (!root.hidden) fn(); });
   function renderAll() { labels(); renderPlayers(); renderMemories(); renderCoaches(); renderTB(); renderTL(); if (modalRender && !modal.hidden) modalRender($(".mb", modal)); if (window.HFHW) window.HFHW.render(); }
   // Erweiterter Modus
@@ -906,7 +944,7 @@
 
   // Wiki: Einträge öffnen als eigene Artikelseite (#player-ID usw.), Hilfsfunktionen für lib/wiki.js
   const goArt = (k, id) => { location.hash = k + "-" + id; };
-  window.HFHB = { relang: renderAll, gtr: () => { GTR = window.HFH_GTR || {}; renderAll(); }, openPlayer: (id) => goArt("player", id), openMem: (id) => goArt("memory", id), openCoach: (id) => goArt("coach", id),
+  window.HFHB = { relang: renderAll, voll, gtr: () => { GTR = window.HFH_GTR || {}; renderAll(); }, openPlayer: (id) => goArt("player", id), openMem: (id) => goArt("memory", id), openCoach: (id) => goArt("coach", id),
     playerModal, memModal, coachModal,
     _: { H, D, L, LOC, nf, esc, u, gt, cName, nameParts, fill, maxLv, img, ui, orb, posIc, specIc, headCard, posN, stN, specN, charBy, CHARS, MEMS, radar, paText, POS, RAR, SPEC, SCHOOLS, store } };
 })();

@@ -5,7 +5,7 @@
    - auf anderen Seiten des Simulators steht er nicht
    - die Vorschlagsliste kommt ins Bild, wenn sie fertig ist; wer selbst scrollt oder abbricht, bleibt, wo er ist */
 'use strict';
-require('./uebergabe.cjs')(require('playwright').chromium, ({ open, ready, give, taken, done, ok }) => [
+require('./uebergabe.cjs')(require('playwright').chromium, ({ open, ready, kurz, give, taken, done, ok }) => [
   async () => {
   // 8) In der Hülle: Simulator schon geladen, dann Vergleich
   for (const [w, h] of [[1280, 720], [390, 844]]) { const { c, p } = await open({}, '/index.html#cc/lineup'); await p.setViewportSize({ width: w, height: h }); const fr = async re => { for (let i = 0; i < 200; i++) { const f = p.frames().find(f => re.test(f.url())); if (f) return f; await p.waitForTimeout(50); } };
@@ -24,8 +24,8 @@ require('./uebergabe.cjs')(require('playwright').chromium, ({ open, ready, give,
   },
 
   async () => {
-  // 11) Scrollen zur Vorschlagsliste: nur, wenn sie fertig ist und niemand selbst gescrollt hat. Die Seite fragt alle 500 ms nach, hier schneller; nur Vorschläge zum Wechsel-Plan (rund 10 s)
-  { const { c, p } = await open({ 'hfh-cc-sim-v1:impCats': { pot: false, mem: false, skill: false, roster: false, fresh: false, plan: true } }, '/cc/index.html', () => { const si = window.setInterval.bind(window); window.setInterval = (f, ms, ...a) => si(f, ms === 500 ? 10 : ms, ...a); }); await ready(p);
+  // 11) Scrollen zur Vorschlagsliste: nur, wenn sie fertig ist und niemand selbst gescrollt hat. Die Seite fragt alle 500 ms nach, hier schneller; nur Vorschläge zum Wechsel-Plan, kurze Matches
+  { const { c, p } = await open({ 'hfh-cc-sim-v1:impCats': { pot: false, mem: false, skill: false, roster: false, fresh: false, plan: true } }, '/cc/index.html', () => { const si = window.setInterval.bind(window); window.setInterval = (f, ms, ...a) => si(f, ms === 500 ? 10 : ms, ...a); }); await ready(p); await kurz(p);
     const sucht = () => p.waitForSelector('#impStop', { state: 'attached', timeout: 60000 }).then(() => p.waitForTimeout(900)), oben = () => p.evaluate(() => window.scrollTo(0, 0)), y = () => p.evaluate(() => Math.round(scrollY)), listeOben = () => p.evaluate(() => Math.round(document.getElementById('imp').getBoundingClientRect().top)), fertig = () => p.waitForFunction(() => !document.getElementById('impStop'), null, { timeout: 120000 }).then(() => p.waitForTimeout(900));
     await give(p, 5501); await sucht(); await p.evaluate(() => document.getElementById('impStop').click()); await oben(); await p.waitForTimeout(3600); ok(await y() === 0, 'Suche abgebrochen: die Seite bleibt oben stehen ' + await y());
     await give(p, 5902); await taken(p); await sucht(); await oben(); await fertig(); const t1 = await listeOben(); ok(await y() > 0 && t1 > -60 && t1 < 640, 'Suche fertig: die Liste ist im Bild ' + JSON.stringify([await y(), t1]));

@@ -8,6 +8,7 @@ on:
   workflow_dispatch:
 permissions:
   contents: write
+  actions: write   # stößt nach einer neuen Liste den Workflow „Discord content“ an
 concurrency: { group: tests-list, cancel-in-progress: false }
 jobs:
   build:
@@ -41,3 +42,10 @@ jobs:
             git -c user.name="github-actions[bot]" -c user.email="41898099+github-actions[bot]@users.noreply.github.com" commit -q -m "Testliste neu gebaut"
             sleep 5
           done; exit 1
+      # Bot und Web-Chat nennen Regeln, Punkte und Discord-Rollen dieser Liste. Ein Push mit dem Token dieser Action startet keinen anderen Workflow,
+      # darum den Bau des Wissens ausdrücklich anstoßen (wie in meta-report.yml; ändert sich nichts, gibt es keinen Commit).
+      - name: Wissen von Bot und Web-Chat neu bauen lassen
+        continue-on-error: true
+        run: gh workflow run discord.yml --repo "$GITHUB_REPOSITORY"
+        env:
+          GH_TOKEN: ${{ github.token }}
