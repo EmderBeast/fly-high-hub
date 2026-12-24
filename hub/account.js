@@ -12,7 +12,7 @@
 //   Die andere Fassung liegt dann unter „Sicherungen“ (Name beginnt mit ⇄), und ein Hinweis sagt es. Einstellungen gehen still.
 // - Bleibt die Antwort auf eine Sendung aus, gilt sie nicht als angekommen: Sie bleibt notiert, bis der Dienst sagt, ob er sie hat.
 // - Eine offene App hält ihren Stand im Speicher und schreibt ihn bei der nächsten Änderung ganz zurück. Kam inzwischen etwas von einem anderen
-//   Gerät oder Tab, wird das wieder eingearbeitet (held).
+//   Gerät oder Tab, wird das gleich danach wieder eingearbeitet (mend). Was jede App kennt, merkt sich hub/login.js.
 // - Erster Login auf einem Gerät: Konto und Gerät werden zusammengeführt. Nur auf einer Seite → übernehmen, Listen werden vereinigt, Einstellungen
 //   (Sprache, Anpassen …) nimmt das Konto. Echte Konflikte (z. B. dasselbe CC-Team): Nutzer wählt Konto oder Gerät; der Stand des Geräts wird vorher
 //   immer als Sicherung im Konto abgelegt (bei Wahl "Gerät" zusätzlich der Konto-Stand), nichts geht verloren.
@@ -23,7 +23,7 @@
 (function () {
   "use strict";
   if (window.HFHAccount && !window.createAndroidSync) return;   // hub/android-sync.js kam nicht an: hub/login.js holt gleich beide noch einmal
-  const API = "/api/acct/", META = "hfh:acct", STATE = "hfh:acct:2", LOST = "hfh:acct:lost", PARK = "hfh:acct:park", MAIN_SITE = "https://fly-high-hub.pages.dev/";
+  const API = "/api/acct/", META = "hfh:acct", STATE = "hfh:acct:2", LOST = "hfh:acct:lost", PARK = "hfh:acct:park", IDS = "hfh:acct:ids", MAIN_SITE = "https://fly-high-hub.pages.dev/";
   const MAX_VALUE = 1000000, CHUNK_ITEMS = 200, KEEPALIVE = 60000;
   let chunk = 4000000;   // Zeichen je Sendung, wird kleiner, wenn der Dienst sie zu groß findet (er zählt Bytes)
   const EXCL = [/^hfh:acct/, /^hfh:scan:handoff$/, /^hfh:konto:cap/, /^hfh3in1:/, /^hfhchat:/];
@@ -171,18 +171,18 @@
   const book = (p, a, ids) => { a = isObj(a) && Array.isArray(a.list) && a.list.length ? a : ids || solo; const o = Object.assign({}, p, { accs: Object.assign({}, a.data, { [a.cur]: p.mine }), list: a.list, cur: a.cur }); delete o.mine; return o; };
   const ccPair = { m(b, x, y, c) {
     let X = book(x[PROFILES], x[ACCOUNTS]), Y = book(y[PROFILES], y[ACCOUNTS]);
-    let B = !b || b[PROFILES] === undefined || b[ACCOUNTS] === undefined ? undefined : isObj(b[PROFILES]) ? book(b[PROFILES], b[ACCOUNTS], { cur: "a1", list: [], data: {} }) : null;
+    const B = !b || b[PROFILES] === undefined || b[ACCOUNTS] === undefined ? undefined : isObj(b[PROFILES]) ? book(b[PROFILES], b[ACCOUNTS], { cur: "a1", list: [], data: {} }) : null;
     // Kennungen vergibt jedes Gerät selbst (cc/konten.js). Im Konto (A) behält jeder Account seine, dort kennen ihn auch die anderen Geräte. Hier (H) richtet
     // sich danach: Dasselbe Spielkonto (game.key) heißt wie dort. Trägt dort ein anderer Account dieselbe Kennung, bekommt der von hier eine neue.
     const H = c.mine ? X : Y, A = c.mine ? Y : X, entry = (o, id) => o.list.find(e => e.id === id) || {}, key = (o, id) => (entry(o, id).game || {}).key, sum = (o, id) => digest(profile, o.accs[id]);
-    const to = {}, moved = {}, used = id => Object.values(to).includes(id), old = id => !!B && has(B.accs, id), now = id => to[id] || id;
-    // Wer sein Spielkonto nicht kennt: Neu auf beiden Seiten ist es nur derselbe Account, wenn Name und Inhalt gleich sind. Ohne gemeinsamen Stand genügt eins davon.
-    const twins = id => { const named = nameOf(entry(H, id)) === nameOf(entry(A, id)), equal = () => like(sum(H, id), sum(A, id)); return B === undefined ? named || equal() : named && equal(); };
+    const to = c.ids = {}, used = id => Object.values(to).includes(id), old = id => !!B && has(B.accs, id), now = id => to[id] || id;
+    // Wer sein Spielkonto nicht kennt: Neu auf beiden Seiten ist es nur derselbe Account, wenn Name und Inhalt gleich sind. Fehlt der gemeinsame Stand, kann
+    // er inzwischen hier umbenannt und dort geändert sein: Dann genügt der Name, ein gemeinsames Team oder dass einer leer ist.
+    const built = (o, id) => (sum(o, id).teams || []).map(z => z[1]).filter(Boolean), twins = id => {
+      if (nameOf(entry(H, id)) === nameOf(entry(A, id))) return B === undefined || like(sum(H, id), sum(A, id));
+      const h = built(H, id), a = built(A, id); return B === undefined && (!h.length || !a.length || h.some(t => a.includes(t)));
+    };
     for (const { id } of H.list) { const k = key(H, id), twin = k && k !== key(A, id) && A.list.find(e => key(A, e.id) === k && key(H, e.id) !== k && !used(e.id)); if (twin) to[id] = twin.id; }
-    for (const { id } of H.list) {   // hat hier inzwischen eine neue Kennung bekommen, die App im Rahmen schreibt noch unter der alten
-      const w = to[id] || id === "a1" || !old(id) ? null : B.list.find(z => z[0] === id), is = e => !!A.accs[e.id] && tiny(e.name) === w[1].name && like(sum(A, e.id), B.accs[id]); if (!w || is(entry(A, id))) continue;
-      const n = A.list.find(e => !old(e.id) && !H.accs[e.id] && !used(e.id) && is(e)); if (n) to[id] = moved[id] = n.id;
-    }
     for (const { id } of H.list) {
       if (to[id]) continue; const kh = key(H, id), ka = key(A, id);
       if (!used(id) && (!H.accs[id] || !A.accs[id] || (kh && ka ? kh === ka : id === "a1" || old(id) || twins(id)))) continue;
@@ -190,7 +190,6 @@
     }
     const keyed = (accs, f) => { const o = {}; for (const id in accs) o[f(id)] = accs[id]; return o; }, h = Object.assign({}, H, { accs: keyed(H.accs, now), cur: now(H.cur), list: H.list.map(e => to[e.id] ? Object.assign({}, e, { id: to[e.id] }) : e) });
     if (c.mine) X = h; else Y = h;
-    if (Object.keys(moved).length) B = Object.assign({}, B, { accs: keyed(B.accs, id => moved[id] || id), list: B.list.map(z => moved[z[0]] ? [moved[z[0]], Object.assign({}, z[1], { id: tiny(moved[z[0]]) })] : z) });
     const o = mix(ccBook, B, X, Y, c), ids = new Set(o.list.map(e => e.id)), accs = {}, list = o.list.slice();
     for (const id of Object.keys(o.accs)) if (!ids.has(id)) list.push(X.list.concat(Y.list).find(e => e.id === id) || { id, name: "" });
     for (const e of list) { const v = o.accs[e.id] || X.accs[e.id] || Y.accs[e.id]; if (v) accs[e.id] = v; }
@@ -263,7 +262,8 @@
   // Prüfwerte eines Schlüssels: [ganzer Text, Stand im Konto, Bausteine]. Unteilbares hat keine Bausteine.
   function mark(k, t) { const kind = kindOf(k); return kind.ok ? [hashOf(k, t), 0, digest(kind, value(t))] : [hashOf(k, t), 0]; }
   // here/acct: {Schlüssel: Text}, base: {Schlüssel: Prüfwerte|null|undefined}, newer: die Änderung hier ist die spätere.
-  // → out {Schlüssel: Text}, other: dasselbe mit Vorrang für die andere Seite, wenn beide denselben Baustein geändert haben (für die Sicherung)
+  // → out {Schlüssel: Text}, other: dasselbe mit Vorrang für die andere Seite, wenn beide denselben Baustein geändert haben (für die Sicherung),
+  // ids {alt: neu}: Spielkonten von hier, die eine neue Kennung bekommen haben
   function fuse(base, here, acct, newer) {
     const keys = Object.keys(here), pair = has(here, PROFILES), kind = pair ? null : kindOf(keys[0]), H = {}, A = {}; for (const k of keys) { H[k] = value(here[k]); A[k] = value(acct[k]); }
     const good = v => isObj(v[PROFILES]) && isObj(v[PROFILES].mine), run = first => {
@@ -271,9 +271,9 @@
       if (pair) out = good(x) && good(y) ? ccPair.m(base, x, y, c) : (c.hit(), good(x) ? x : y);
       else out = { [keys[0]]: mix(kind, base ? base[keys[0]] : undefined, x[keys[0]], y[keys[0]], c) };
       const text = {}; for (const k of keys) { const v = out[k], same = o => o !== null && (v === o || like(digest(kindOf(k), v), digest(kindOf(k), o))); text[k] = v === null || v === undefined ? null : same(A[k]) ? acct[k] : same(H[k]) ? here[k] : J(v); }
-      return { text, hits };
+      return { text, hits, ids: c.ids };
     };
-    const a = run(newer); return { out: a.text, other: a.hits ? run(!newer).text : null };
+    const a = run(newer); return { out: a.text, other: a.hits ? run(!newer).text : null, ids: a.ids && Object.keys(a.ids).length ? a.ids : null };
   }
 
   // ---------- Hilfen ----------
@@ -407,64 +407,52 @@
   const touched = {}, stuck = {}, told = {}, clash = []; let looked = new Map(), lookedAt = 0, only = [], room = true;   // room: Neueres (miss) passt vielleicht hinein
 
   // ---------- Offene Apps ----------
-  // Die App im Rahmen (doc) kennt von einem Schlüssel noch den Stand knows, inzwischen gilt put. Schreibt sie, hat sie von knows aus geändert: Das wird
-  // hier wieder mit put zusammengeführt. Was die Apps jedes Mal frisch lesen (Meine Karten, Angepinntes), braucht das nicht.
-  // Der Speicher ist den Meldungen voraus: Schreibt ein anderer Tab mehrmals kurz hintereinander (ein Wechsel des Spielkontos), steht hier schon alles, wenn
-  // die erste ankommt. Wer etwas geschrieben hat, ist darum erst klar, wenn die Hülle genau davon gehört hat (heard). calm = der letzte Stand der beiden
-  // Einträge des Simulators, zu dem alles gehört war: von dort aus ändert die App auch den, zu dem es kein held gibt.
-  const APPS = [["cc", /^hfh-cc-/], ["peak", /^peak\./], ["wiki", /^(hfhtools:|hfh-tools-|hfh-pullplan|hfh-packs)/]], held = {}, echo = {}, wrote = {}, heard = {}, calm = {};
-  const appOf = k => { const a = still(k) ? null : APPS.find(z => z[1].test(k)); return a ? a[0] : ""; };
-  const docOf = k => { const a = appOf(k), f = a && document.getElementById("panel-" + a); try { return f && f.contentDocument || null; } catch (e) { return null; } };
-  let beat = 0;   // zählt nur, während der Tab läuft: Ist er weggelegt, kommen auch seine Meldungen erst später
-  function write(k, v) { const same = ls.get(k) === v; if (!ls.set(k, v)) return false; if (docOf(k)) { if (!same) (echo[k] = echo[k] || []).push([v, beat]); heard[k] = v; } return true; }
-  function put(k, v) {
-    const before = ls.get(k), doc = docOf(k), h = held[k], both = PAIR.map(ls.get); if (!write(k, v)) return false;
-    if (PAIR.includes(k) && !PAIR.some(z => held[z] && held[z].doc === doc)) PAIR.forEach((z, i) => { calm[z] = both[i]; });   // so kennt die App beide
-    if (doc) held[k] = { doc, knows: h && h.doc === doc ? h.knows : before, put: v }; else delete held[k]; return true;
-  }
-  // Ein anderer Tab oder eine andere App hat geschrieben. Der Browser meldet das der Reihe nach jedem Rahmen, der es nicht selbst war, auch das von hier (echo).
-  function foreign(app, e) {
-    const k = e.key, doc = k && appOf(k) === app && docOf(k); if (!doc) return;
-    const own = echo[k] = (echo[k] || []).filter(z => beat - z[1] < 6), i = own.findIndex(z => z[0] === e.newValue), h = held[k] && held[k].doc === doc ? held[k] : null;
-    if (i >= 0) return void own.splice(0, i + 1);
-    if (own.length) { if (h && h.knows === e.newValue) h.knows = e.oldValue; return; }   // älter als das von hier, das es schon kannte
-    if (!h) held[k] = { doc, knows: e.oldValue, put: e.newValue };
-    else { if (e.oldValue !== h.put) { const t = PAIR.find(z => z !== k); h.gap = h.gap || { mine: e.oldValue, put: h.put, twin: held[t] && held[t].doc === doc ? held[t].put : calm[t] }; } h.put = e.newValue; }   // gap: dazwischen hat die App hier geschrieben, das ist noch nicht eingearbeitet. twin: was da im anderen der beiden Einträge galt
-  }
-  const stale = () => Object.keys(held).filter(k => held[k].doc === docOf(k) && held[k].knows !== held[k].put);
-  const unmerged = k => !!held[k].gap || ls.get(k) !== held[k].put, clear = (k, v) => v === heard[k] || v === (held[k] ? held[k].put : calm[k]);
-  function settle(force) {   // → false: Es fehlen noch Meldungen
-    const ours = known(), open = new Set(), late = new Set();
-    if (ours) for (const k in held) { const h = held[k], differs = unmerged(k); if (h.doc !== docOf(k) && !(differs && wrote[k] === h.doc)) delete held[k]; else if (differs) open.add(unitOf(k)); }   // neu geladen: kennt alles
-    for (const u of open) {
-      const keys = keysOf(u), main = keys[0], of = f => { const o = {}; for (const k of keys) o[k] = f(k, held[k] || {}); return o; }, now = of(k => ls.get(k));
-      if (!force && !keys.every(k => clear(k, now[k]))) { late.add(u); continue; }
-      const join = (knows, mine, put) => {   // die App kannte knows und schrieb mine, da galt schon put
-        if (keys.every(k => knows[k] === put[k])) return mine;
-        if (mine[main] === null) return put; if (put[main] === null) return keys.every(k => mine[k] === knows[k]) ? put : mine;   // geändert schlägt gelöscht
-        const f = fuse(of(k => knows[k] === null ? null : mark(k, knows[k])[2]), mine, put, true); if (f.other) keep(f.other); return f.out;
-      };
-      const gap = keys.some(k => held[k] && held[k].gap), then = gap && u === PAIR ? held[keys.find(k => held[k] && held[k].gap)].gap.twin : undefined, rest = k => gap || !has(calm, k) ? now[k] : calm[k], K = of((k, h) => h.doc ? h.knows : rest(k)), A = of((k, h) => h.doc ? h.put : rest(k)), G = of((k, h) => h.gap ? h.gap.mine : K[k]);
-      const was = gap ? join(G, join(K, G, of((k, h) => h.gap ? h.gap.put : then !== undefined ? then : A[k])), A) : A, out = keys.every(k => now[k] === A[k]) ? was : join(G, now, was);
-      const ok = keys.map(k => { delete held[k]; const doc = docOf(k); if (out[k] === now[k]) return true; if (!write(k, out[k])) return false; if (doc) held[k] = { doc, knows: now[k], put: out[k] }; return true; }).every(Boolean);
-      if (!ok) { for (const k of keys) { meta.miss[k] = 1; if (K[k] === null) delete meta.h[k]; else meta.h[k] = mark(k, K[k]); } saveMeta(); }   // passt nicht hinein: noch einmal aus dem Konto holen
+  // hub/login.js merkt sich je App, was sie zuletzt gelesen oder geschrieben hat (knows), und legt in lost ab, worüber eine geschrieben hat, ohne es zu
+  // kennen: knew = was sie kannte, put = was dort stand. Das kommt hier wieder dazu. Die App zeigt es erst, wenn sie neu lädt (stale).
+  const lite = window.HFHAccount || {}, apps = lite.apps || {}, lost = lite.lost || [];
+  const stale = () => Object.values(apps).filter(lite.alive).flatMap(a => [...a.knows].filter(([k, v]) => !still(k) && v !== ls.get(k)).map(z => z[0]));
+  function mend() {
+    if (lost.length) load();
+    for (let z; z = lost.shift();) {
+      const { keys, me, put, own } = z, main = keys[0], of = f => { const o = {}; for (const k of keys) o[k] = f(k); return o; }; if (still(main) || keys.every(k => own[k] === put[k])) continue;
+      const ids = main === PROFILES && me ? names(me) : {}, knew = renamed(z.knew, ids), mine = renamed(own, ids); let out = mine;
+      if (mine[main] === null) out = put;   // geändert schlägt gelöscht
+      else if (put[main] === null) { if (keys.every(k => mine[k] === knew[k])) out = put; }
+      else { const f = fuse(of(k => knew[k] === null ? null : digest(kindOf(k), value(knew[k]))), mine, put, true); out = f.out; if (f.other) keep(f.other); if (f.ids && me) rename(me, f.ids); }
+      if (write(out)) continue;
+      for (const k of keys) { meta.miss[k] = 1; if (knew[k] === null) delete meta.h[k]; else meta.h[k] = mark(k, knew[k]); } saveMeta();   // passt nicht hinein: noch einmal aus dem Konto holen
     }
-    if (ours) for (const k in wrote) if (!late.has(unitOf(k))) delete wrote[k];
-    const v = PAIR.map(ls.get), quiet = !docOf(PROFILES) || PAIR.every((k, i) => clear(k, v[i])); if (quiet) PAIR.forEach((k, i) => { calm[k] = v[i]; });
-    return force || quiet && !late.size;
   }
-  // Eingearbeitet, sobald alle Meldungen da sind. Fehlt nach etwa einer Sekunde noch eine, kommt sie nicht mehr: Dann war es die App hier
-  let settling = null;
-  async function settled() {
-    if (!settle()) await (settling = settling || (async () => { try { for (let n = 1; !settle(n > 20); n++) await new Promise(r => setTimeout(r, 50)); } finally { settling = null; } })());
+  // Alle Einträge oder keiner. Zuerst, was kürzer wird: Das macht Platz für den Rest
+  function write(out) {
+    const was = {}, more = k => (out[k] || "").length - (was[k] || "").length, keys = Object.keys(out).filter(k => (was[k] = ls.get(k)) !== out[k]).sort((p, q) => more(p) - more(q));
+    const done = keys.every(k => { announce(k, out[k]); return ls.set(k, out[k]); }); if (!done) for (const k of keys.reverse()) ls.set(k, was[k]); else if (PAIR.some(k => keys.includes(k))) stamp(); return done;
   }
+  // Bekommt ein Spielkonto hier eine neue Kennung (ccPair), schreibt eine App, die ihren Stand davor gelesen hat, noch unter der alten. Unter IDS steht darum
+  // für alle Tabs, was sich wann geändert hat: [[laufende Nummer, {alt: neu}], …]. me.ids = von der Kennung, die diese App kennt, zu der jetzigen.
+  const past = t => { const a = P(t || "null"); return Array.isArray(a) ? a : []; }, latest = L => L.length ? L[L.length - 1][0] : 0;
+  function note(to) { const L = past(ls.get(IDS)).slice(-19); L.push([Math.max(latest(L) + 1, Date.now()), to]); if (!ls.set(IDS, J(L)) && apps.cc) rename(apps.cc, to); }
+  function rename(me, to) { for (const id of new Set(Object.keys(me.ids).concat(Object.keys(to)))) { const now = has(me.ids, id) ? me.ids[id] : id; me.ids[id] = has(to, now) ? to[now] : now; } }
+  function names(me) { const t = ls.get(IDS), n = latest(past(me.log)); if (t !== me.log) for (const [i, to] of past(t)) if (i > n) rename(me, to); me.log = t; return me.ids; }
+  function renamed(o, ids) {
+    const a = value(o[ACCOUNTS] === undefined ? null : o[ACCOUNTS]), id = q => has(ids, q) ? ids[q] : q; if (!Object.keys(ids).length || !isObj(a) || !Array.isArray(a.list)) return o;
+    const data = {}; for (const q in a.data) data[id(q)] = a.data[q];
+    return Object.assign({}, o, { [ACCOUNTS]: J(Object.assign({}, a, { cur: id(a.cur), list: a.list.map(e => e && has(ids, e.id) ? Object.assign({}, e, { id: ids[e.id] }) : e), data })) });
+  }
+  // Jeder Tab hat meist seinen eigenen Prozess. Was ein anderer in einem Zug schreibt, kommt hier einzeln an. Ob beide Einträge des Simulators zusammengehören,
+  // zeigt ihre gemeinsame Prüfsumme (hub/login.js, stamp). Passt sie nach einer halben Sekunde immer noch nicht, hat sie jemand geschrieben, der sie nicht kennt.
+  const whole = lite.whole || (() => true), stamp = lite.stamp || (() => {}), announce = lite.announce || (() => {}), sleep = ms => new Promise(r => setTimeout(r, ms));
+  async function settled() { for (let i = 0; i < 10 && !whole(); i++) await sleep(50); if (!whole()) stamp(); }
+  // Ein Tab nach dem anderen: Arbeiten zwei dieselbe Antwort zugleich ein, schreibt am Ende jeder eine Hälfte. Die Sperre gilt nur für das, was gleich nach
+  // turn() in einem Zug läuft, und kurz danach, bis es die anderen gehört haben. Hält der Browser den Tab dabei an, wartet niemand länger als zwei Sekunden
+  const turn = () => Promise.race([sleep(2000), new Promise(go => { const f = async () => { await settled(); go(); await sleep(30); }; if (navigator.locks) navigator.locks.request("hfh:acct", f).catch(go); else f(); })]);
 
   // ---------- Sicherung der anderen Fassung ----------
   // Haben zwei Geräte dasselbe geändert, wartet die andere Fassung hier, bis sie als Sicherung im Konto liegt
   let spare = []; const handled = new Set();   // spare: nur wenn der Speicher voll ist. handled: abgelegt oder vom Dienst abgelehnt (dann bleibt sie hier bis zum nächsten Öffnen)
   const lostList = () => { const a = P(ls.get(LOST) || "null"); return Array.isArray(a) ? a : []; }, waiting = () => lostList().concat(spare).filter(e => e && e.uid === meta.uid && !handled.has(e.id));
   function keep(texts) {
-    const data = {}; for (const k in texts) if (texts[k] !== null) data[k] = texts[k];
+    if (!meta.uid) return; const data = {}; for (const k in texts) if (texts[k] !== null) data[k] = texts[k];
     if (data[PROFILES]) {   // vollständig zurückholbar, aber ohne „Beste Teams“ (groß, der Simulator legt sie selbst neu an)
       const v = P(data[PROFILES]); if (isObj(v)) { delete v.best; data[PROFILES] = J(v); } if (!data[ACCOUNTS]) data[ACCOUNTS] = J(solo);
     }
@@ -510,8 +498,9 @@
   }
   const bytes = s => { let n = s.length; for (let i = 0; i < s.length && n < KEEPALIVE; i++) { const c = s.charCodeAt(i); if (c > 127) n += c > 2047 ? 2 : 1; } return n; };
   // Eine Sendung steht in meta.out, bis klar ist, ob sie ankam. quick = die Seite wird verlassen (keepalive geht nur bis 64 KB)
+  // Ihre Nummer ist die Uhrzeit: Zwei Tabs, die kurz nacheinander senden, zählten sonst vielleicht beide auf dieselbe
   function send(items, quick) {
-    const n = ++meta.n, at = Date.now(), b = {}, list = items.map(({ k, v }) => { b[k] = v === null ? null : mark(k, v); return { k, v, age: age(at, meta.c[k] || at) }; });
+    const at = Date.now(), n = meta.n = Math.max(meta.n + 1, at), b = {}, list = items.map(({ k, v }) => { b[k] = v === null ? null : mark(k, v); return { k, v, age: age(at, meta.c[k] || at) }; });
     const done = {}; for (const k in meta.done) if (has(b, k) || num(meta.h[k]) === hash(ls.get(k))) done[k] = meta.done[k];
     meta.out.push({ n, at, b, d: done }); while (meta.out.length > 3 && (meta.out.length > 12 || J(meta.out).length > 2e5)) meta.out.shift(); saveMeta();   // sehr langsames Netz: Fehlt hier die, die ankam, käme Gelöschtes zurück
     // with: Von Profilen und Konten hat sich nur eins geändert, das andere muss im Konto noch so sein, wie wir es kennen. Zwischen zwei leeren Spielkonten zu
@@ -554,7 +543,7 @@
     // Spielkonto, stimmen nur die Konten überein, und die Teams des vorigen Spielkontos gälten als gemeinsamer Stand des neuen
     for (const k in own) if (keysOf(unitOf(k)).every(q => !at[q] || has(own, q))) land(k, own[k], at[k].rev);
     for (const u of new Set(Object.keys(at).map(unitOf))) {
-      const keys = keysOf(u), main = keys[0], H = {}, A = {}, B = {}, p = { keys, H, done: {} }, partner = []; let mine = 0, theirs = 0, blind = false;
+      const keys = keysOf(u), main = keys[0], H = {}, A = {}, B = {}, p = { keys, done: {} }, partner = []; let mine = 0, theirs = 0, blind = false;
       for (const k of keys) {
         const it = at[k], v = H[k] = ls.get(k), was = meta.h[k], same = (v === null ? "" : hashOf(k, v)) === num(was); B[k] = was ? was[2] : null;
         A[k] = it ? it.v : same ? v : null; if (!it && !same && was && asked !== true && !asked.includes(k)) partner.push(k);
@@ -569,14 +558,13 @@
       else if (A[main] === null) p.out = H; else if (H[main] === null) p.out = A;   // geändert schlägt gelöscht
       else {
         const am = mine ? age(now, mine) : Infinity, there = age(r.now, theirs), f = fuse(blind ? {} : B, H, A, am < there);
-        p.out = f.out; p.other = f.other; p.when = now - Math.min(am, there);
+        p.out = f.out; p.other = f.other; p.ids = f.ids; p.when = now - Math.min(am, there);
       }
     }
     if (need.length) return { need };
-    for (const { keys, H, out, other, when, done } of plans) {
-      const wrote = []; let ok = true;
-      for (const k of keys) if (out[k] !== H[k]) { if (put(k, out[k])) wrote.push(k); else { ok = false; break; } }
-      if (!ok) { for (const k of wrote) put(k, H[k]); for (const k of keys) if (at[k]) meta.miss[k] = 1; told.room = told.room || 1; room = false; continue; }   // Speicher voll: das Neuere bleibt im Konto, bis es hineinpasst
+    for (const { keys, out, other, ids, when, done } of plans) {
+      const wrote = keys.filter(k => ls.get(k) !== out[k]); if (!write(out)) { for (const k of keys) if (at[k]) meta.miss[k] = 1; told.room = told.room || 1; room = false; continue; }   // Speicher voll: das Neuere bleibt im Konto, bis es hineinpasst
+      if (ids) note(ids);
       for (const k of wrote) { news.add(k); looked.set(k, out[k] === null ? "" : hashOf(k, out[k])); if (when) meta.c[k] = when; }
       for (const k of keys) if (at[k]) { delete meta.miss[k]; land(k, at[k].v === null ? null : mark(k, at[k].v), at[k].rev); }
       Object.assign(meta.done, done);
@@ -591,20 +579,20 @@
   async function step(look, news) {
     let also = [], no = 0; look = look || !!meta.old || meta.out.some(e => !underway(e));   // ohne Antwort geblieben: nachfragen, ob die Sendung ankam
     for (let i = 0; i < 90 && no < 6; i++) {
-      do { await settled(); if (!joined()) return; if (!waiting().length) break; await deliver(); } while (true);   // die andere Fassung liegt sicher, bevor sie im Konto ersetzt wird
+      do { await turn(); if (!joined()) return; if (!waiting().length) break; await deliver(); } while (true);   // die andere Fassung liegt sicher, bevor sie im Konto ersetzt wird
       meta.made = user.created || 0; let t;
       if (look || also.length) {
         const more = also.concat(look && room ? Object.keys(meta.miss) : []).slice(0, 60); saveMeta();
-        const r = await ask(meta.rev, more); await settled(); if (!joined()) return;
+        const r = await ask(meta.rev, more); await turn(); if (!joined()) return;
         t = take(r, 0, news, more);
         if (meta.old && !t.need && !t.again) {   // Umstieg von einer früheren Fassung: einmal auch nachsehen, was sie verpasst hat
-          saveMeta(); const all = await ask(0); await settled(); if (!joined()) return; t = take(all, 0, news, true);
+          saveMeta(); const all = await ask(0); await turn(); if (!joined()) return; t = take(all, 0, news, true);
           if (!t.need && !t.again) { const there = new Set(all.items.map(z => z.k)); for (const k in meta.h) if (!there.has(k)) delete meta.h[k]; meta.old = false; }
         }
       } else {
         const items = part(changes()); if (!items.length) break;
         let s; try { s = await send(items); } catch (e) { if (!joined() || !squeeze(e, items)) throw e; continue; }
-        await settled(); if (!joined()) return; t = take(s.r, s.n, news, []); if (!s.r.ok) no++;
+        await turn(); if (!joined()) return; t = take(s.r, s.n, news, []); if (!s.r.ok) no++;
       }
       saveMeta(); look = !!t.again; also = t.need || [];
     }
@@ -638,11 +626,11 @@
   }
   // Die Seite wird verlassen: letzte Änderungen schnell noch hochladen. Das Handy friert sie danach vielleicht ein, die Antwort kommt dann später.
   function leave() {
-    settle(true); if (!joined()) return;   // zum Warten ist keine Zeit, und geändert hat hier zuletzt der Mensch vor diesem Tab
-    const items = part(changes()); if (!items.length) return;
+    if (!joined()) return;
+    const items = part(changes().filter(i => !PAIR.includes(i.k) || whole())); if (!items.length) return;   // das schickt der Tab, der es eben gespeichert hat
     if (waiting().length) return void queue(() => run(false, true));
     send(items, true).then(async ({ r, n }) => {
-      await settled(); if (!joined()) return;
+      await turn(); if (!joined()) return;
       const news = new Set(), t = take(r, n, news, []); saveMeta(); tell([...news], true);
       if (!r.ok || t.need || t.again) queue(() => run(!!(t.need || t.again), true));
     }, () => {});
@@ -657,7 +645,7 @@
   const GAME = /^hfh:konto:(last|active|res|pots)$/, gameRead = o => { const v = P(o["hfh:konto:last"] || "null"); return isObj(v) && +v.t || 0; };
   // Was ändert sich hier (set), worüber entscheidet der Nutzer (open)? other: Die Daten hier gehören noch einem anderen Konto
   function compare(local, remote, other) {
-    const set = {}, open = [], fresh = !other && gameRead(local) > gameRead(remote); let differs = false;
+    const set = {}, open = [], ids = {}, fresh = !other && gameRead(local) > gameRead(remote); let differs = false;
     for (const u of new Set(Object.keys(remote).concat(Object.keys(local)).map(unitOf))) {
       const keys = keysOf(u).filter(k => has(remote, k) || has(local, k)), main = keys[0], pick = o => { const v = {}; for (const k of keys) v[k] = has(o, k) ? o[k] : null; return v; }, here = keys.some(k => has(local, k));
       if (keys.every(k => remote[k] === local[k])) continue;
@@ -668,9 +656,9 @@
       if (!has(remote, main)) continue;   // nur hier: geht danach hoch (über 1 MB bleibt es hier)
       if (!has(local, main)) { Object.assign(set, pick(remote)); continue; }
       const base = {}; for (const k of keys) base[k] = null;
-      const f = fuse(base, pick(local), pick(remote), false); if (f.other) open.push(...keys); else Object.assign(set, f.out);
+      const f = fuse(base, pick(local), pick(remote), false); if (f.other) open.push(...keys); else { Object.assign(set, f.out); Object.assign(ids, f.ids); }
     }
-    return { set, open, differs };
+    return { set, open, ids, differs };
   }
   // Noch nicht hochgeladene Daten des vorigen Kontos warten hier auf dessen nächste Anmeldung
   function park(local, news) {
@@ -680,8 +668,8 @@
     all[meta.uid] = z; const t = J(all); if (ls.set(PARK, t)) return;
     // Kein Platz: Zuerst weicht, was auch im anderen Konto liegt, dann das Verpackte selbst. Reicht es immer noch nicht, steht danach alles wieder da.
     const mine = Object.keys(local).filter(k => !LOOK.test(k)), gone = [];
-    for (const keys of [mine.filter(k => !has(z.v, k)), mine.filter(k => has(z.v, k))]) { for (const k of keys) { put(k, null); gone.push(k); } if (ls.set(PARK, t)) { for (const k of gone) news.add(k); return; } }
-    for (const k of gone) if (!put(k, local[k])) { delete meta.h[k]; meta.rev = 0; }   // dann holt es die nächste Anmeldung wieder aus dem Konto
+    for (const keys of [mine.filter(k => !has(z.v, k)), mine.filter(k => has(z.v, k))]) { for (const k of keys) { ls.set(k, null); gone.push(k); } if (ls.set(PARK, t)) { for (const k of gone) news.add(k); return; } }
+    for (const k of gone) if (!ls.set(k, local[k])) { delete meta.h[k]; meta.rev = 0; }   // dann holt es die nächste Anmeldung wieder aus dem Konto
     saveMeta(); throw new Error("room");
   }
   function firstSync() {
@@ -703,9 +691,13 @@
       const to = Object.assign({}, plan.set), miss = {}, h = {}, swap = other && !dev;
       if (!dev) plan.open.forEach(k => { to[k] = has(remote, k) ? remote[k] : null; });
       if (swap) { for (const k in local) if (!LOOK.test(k)) to[k] = null; Object.assign(to, remote); park(local, news); }   // hier steht danach genau, was im neuen Konto liegt
-      for (const k of Object.keys(to).sort((a, b) => (to[a] !== null) - (to[b] !== null))) if (ls.get(k) !== to[k]) {
-        if (put(k, to[k])) news.add(k); else { miss[k] = 1; told.room = told.room || 1; if (swap) { put(k, null); news.add(k); } }   // sonst hielte es den Wert des alten Kontos für eine Änderung am neuen
+      const units = [...new Set(Object.keys(to).map(unitOf))].map(u => keysOf(u).filter(k => has(to, k) && ls.get(k) !== to[k])), gone = keys => keys.every(k => to[k] === null);
+      for (const keys of units.filter(gone).concat(units.filter(u => !gone(u)))) {
+        const out = {}; for (const k of keys) out[k] = to[k]; const fits = write(out);
+        for (const k of keys) if (fits || swap) news.add(k); if (fits) continue; told.room = told.room || 1;
+        for (const k of keys) { miss[k] = 1; if (swap) ls.set(k, null); }   // sonst hielte es den Wert des alten Kontos für eine Änderung am neuen
       }
+      if (!swap && !keysOf(PAIR).some(k => miss[k]) && Object.keys(plan.ids).length) note(plan.ids);
       for (const { k, v, rev } of r.items) if (has(remote, k) && !miss[k]) { h[k] = mark(k, v); h[k][1] = rev; }
       meta = fill({ uid: me.id, made: me.created || 0, rev: r.rev, h, miss, dev: meta.dev, n: Math.max(meta.n, r.got || 0) }); looked = new Map(); asked = { id: me.id, answer: "", saved: {} };
       saveMeta();   // ab hier gehört das Gerät zu diesem Konto, auch wenn danach etwas schiefgeht
@@ -713,7 +705,7 @@
       if (z) {   // hier wartet noch etwas von diesem Konto. Erst weg damit: Das macht genau den Platz frei, den es gleich braucht
         delete all[me.id]; ls.set(PARK, Object.keys(all).length ? J(all) : null);
         if (!z.made || z.made === meta.made) {
-          const keys = Object.keys(z.v).filter(k => put(k, z.v[k])); for (const k of keys) { news.add(k); meta.c[k] = z.c[k]; looked.set(k, z.v[k] === null ? "" : hashOf(k, z.v[k])); if (has(remote, k) && z.h[k]) meta.h[k] = z.h[k]; else delete meta.h[k]; }
+          const keys = Object.keys(z.v).filter(k => ls.set(k, z.v[k])); for (const k of keys) { news.add(k); meta.c[k] = z.c[k]; looked.set(k, z.v[k] === null ? "" : hashOf(k, z.v[k])); if (has(remote, k) && z.h[k]) meta.h[k] = z.h[k]; else delete meta.h[k]; }
           take(Object.assign({}, r, { got: 0 }), 0, news, keys);
         }
       }
@@ -868,7 +860,7 @@
   // Datenstand einspielen (Sicherung zurückholen / Datei laden): jetzigen Stand vorher sichern (nur mit Konto), dann abgleichen
   async function applyData(data, label) {
     if (user) await backup(label, everything(), user.id);
-    const keys = Object.keys(data).filter(k => tracked(k) && ls.get(k) !== data[k] && put(k, data[k])); for (const k of keys) touched[k] = Date.now();
+    const keys = Object.keys(data).filter(k => tracked(k) && ls.get(k) !== data[k] && ls.set(k, data[k])); for (const k of keys) touched[k] = Date.now();
     if (user) { again(); await sync(true); }
     emit(keys, true);
   }
@@ -887,13 +879,14 @@
   }
 
   // ---------- Start ----------
-  const lite = window.HFHAccount || {}, tile = lite.tile || (() => ""); let me = lite.me;   // hub/login.js hat gerade eben schon gefragt
+  const tile = lite.tile || (() => ""); let me = lite.me;   // hub/login.js hat gerade eben schon gefragt
   async function boot() {
     try {
       const r = me || await api("me", undefined, { method: "GET" }); me = null;
       on = !!r.on; user = r.user || null; cut = false;
     } catch (e) { on = false; user = null; cut = !e.status || e.status >= 500; }
     if (user && asked.id !== user.id) asked = { id: user.id, answer: "", saved: {} };
+    if (user) lite.follow?.();   // gerade erst angemeldet: ab jetzt zählt auch hier, was die Apps kennen
     seen = undefined; paintBtn(); if (panel.classList.contains("on")) { renderPanel(); more(); }
     if (!user) return;
     await sync(true); if (user && panel.classList.contains("on")) loadBackups();   // beim ersten Mal legt er selbst eine an
@@ -931,19 +924,8 @@
     if (e.key === META && !user) return void booted.then(() => user || restart());   // in einem anderen Tab hat sich jemand angemeldet
     if (!e.key || !tracked(e.key)) return;
     touched[e.key] = Date.now(); soon(1500);
-    const doc = docOf(e.key), id = {}; if (!doc) return;
-    if (!held[e.key] || wrote[e.key] !== held[e.key].doc) wrote[e.key] = doc;   // was die App vor dem Neuladen schrieb, ist noch nicht eingearbeitet
-    heard[e.key] = id;
-    setTimeout(() => { if (heard[e.key] === id) heard[e.key] = e.newValue; settled(); }, 0);   // erst sollen die Rahmen die Meldung haben (foreign)
   });
-  document.addEventListener("load", e => {
-    const f = e.target, app = f && /^panel-(\w+)$/.exec(f.id || ""); if (!app) return;
-    for (const k in echo) if (appOf(k) === app[1]) delete echo[k];
-    if (appOf(PROFILES) === app[1] && !PAIR.some(k => held[k] && unmerged(k))) for (const k of PAIR) calm[k] = ls.get(k);   // sonst fehlt noch, was die App vor dem Neuladen schrieb
-    try { f.contentWindow.addEventListener("storage", x => foreign(app[1], x)); } catch (x) {}
-  }, true);
-  if (lite.heard) { for (const z of lite.heard) foreign(...z); lite.hear = foreign; }   // Apps, die schon vorher offen waren
-  for (const k of PAIR) calm[k] = ls.get(k); for (const k in held) heard[k] = ls.get(k);
+  lite.mend = mend; mend();
   setInterval(() => { if (may() && (waiting().length || changes().length)) queue(() => run(false, false)); }, 5000);
   setInterval(() => { if (!visible()) return; if (!user) return void (cut && restart()); if (!joined() || Date.now() >= pause) sync(false); }, 90000);
   document.addEventListener("visibilitychange", () => {
@@ -951,10 +933,10 @@
     again(); settled().then(() => { if (known()) emit(stale(), true); });   // die Apps zeigen noch einen früheren Stand
     if (user) sync(true); else if (cut) restart();
   });
-  addEventListener("pagehide", leave);
+  addEventListener("pagehide", () => { if (visible()) leave(); });   // ein Tab im Hintergrund weiß vielleicht noch nicht, was der vordere eben gespeichert hat
   addEventListener("online", () => { again(); if (user) sync(false); else if (cut) restart(); });
   let lastLang = null;
-  setInterval(() => { beat++; const l = lang(); if (l !== lastLang) { lastLang = l; if (on !== null) paintBtn(); if (panel.classList.contains("on")) renderPanel(); } }, 1000);
+  setInterval(() => { const l = lang(); if (l !== lastLang) { lastLang = l; if (on !== null) paintBtn(); if (panel.classList.contains("on")) renderPanel(); } }, 1000);
 
   // Für die Übersicht „Ich“ (hub/shell.js): wer angemeldet ist, sonst was die Anmeldung bringt. "" = hier gibt es keine Konten (Vorschau)
   function card() {
