@@ -471,4 +471,18 @@ ok(d.s === 429, "höchstens 60 Meldungen am Tag je Konto");
 // Test-Matches (pm/fr) haben ein eigenes Kontingent: nach 60 CC-Meldungen geht ein Freundschaftsspiel noch
 const uf = upload("gl"); raw.prepare(`UPDATE client_simdata SET kind = 'fr' WHERE id = ?`).run(uf.id);
 ok((await call(client, U, { headers: asUser(A), body: { op: "claim", mh: uf.mh, kind: "fr", srv: "gl" } })).s === 200, "Freundschaftsspiel-Meldungen zählen getrennt (200 am Tag)");
+{ // 24.12.2026: alte Uploads neu lesen (Bond-Nummern waren falsch zugeordnet): nur fehlende Belege, nichts doppelt
+  resetMemo(); resetList();
+  const txt = F.match({ home: [5801, 5802, 5005, 5004], away, bonds: [121501], rallies: [[{ court: PLAY, hits: PLAY, cast: [111215111] }]] }), w = upload("gl", txt), sc = S.scanText(txt);
+  await claimIt(C, w);
+  await call(bot, UB, { headers: BOT, body: { op: "result", id: w.id, scan: { ok: true, keys: ["b1121"], own: ["b1121"] } } });   // so las der alte Prüfer
+  const scans = (await call(bot, UB + "?op=scans&since=" + (w.id - 1), { headers: BOT })).j.items;
+  ok(scans.length === 1 && scans[0].id === w.id && scans[0].srv === "gl", "Neulesen: alle gelesenen Uploads, seitenweise");
+  const again = () => call(bot, UB, { headers: BOT, body: { op: "rescan", id: w.id, scan: { ok: true, keys: sc.keys, own: sc.own } } });
+  const added = (await again()).j.added, p = (await call(bot, UB + "?op=pending", { headers: BOT })).j.items.find((x) => x.id === w.id);
+  ok(sc.keys.includes("b1215") && added >= 1 && p && p.keys.includes("b1215") && p.keys.every((k) => /^b1215/.test(k) || k === "b1121"), "Neulesen: der fehlende Beleg wartet auf den Prüfer: " + added);
+  const got = await decideIt(w.id, [{ k: "b1215", st: "y", why: "value fits" }]);
+  ok(got.credited.some((c) => c.k === "b1215") && (await again()).j.added === 0, "Neulesen: gibt die Punkte, ein zweites Mal ändert nichts");
+  ok((await call(bot, UB, { body: { op: "rescan", id: w.id, scan: sc } })).s === 401, "Neulesen nur für den Bot");
+}
 console.log(fails ? `${fails} FEHLER` : "alles ok"); process.exit(fails ? 1 : 0);
