@@ -1,14 +1,16 @@
 // Rechner des Fly High Hub als Werkzeuge für Web-Chat und Discord-Bot (src/calc.js dort ist dieselbe Datei): Diamanten und Tickets an einem Tag, Züge und Chancen.
 // Rechnet mit dem gemeinsamen Kern von Diamanten-Rechner, Pull-Planer und HFH Client (wiki/lib/diacore.js): Einnahmen, Events samt Prognosen, Pity, Gratis-Kopien und die
 // Tickets, die ein Banner zurückgibt. Bis 24.12.2026 stand hier eine eigene Liste ohne Tickets und mit 775 statt 125 Diamanten je Character Event: rund ein Viertel der Züge fehlte.
+// region "jp" rechnet mit Japans Regeln (C.of("jp")): Ein Zug kostet dort 300 statt 150 Diamanten, die Chance steigt früher, die Einnahmen sind andere.
 // Prüfung: tools/dia/chat-test.mjs
 import C from "../wiki/lib/diacore.js";
 
 export const PULL_COST = C.COST.sp;
-// SSR-Wunschbanner: 1 % je Zug, ab Zug 61 je +3,7 %, Zug 80 sicher; die Hälfte ist die Wunschkarte, nach zwei anderen die nächste (wie wiki/lib/rechner.js, MODELS)
+// SSR-Wunschbanner: 1 % je Zug, ab Zug 61 je +3,7 %, Zug 80 sicher; die Hälfte ist die Wunschkarte, nach zwei anderen die nächste (wie wiki/lib/rechner.js, MODELS). In Japan genauso
 const SSR = { base: 0.01, start: 60, add: 0.037, cap: 80 };
 const KIND = { SP: "sp", UR: "ur", MEMORY: "mem" }, TIX = { sp: "SP tickets", ur: "UR tickets", mem: "Memory tickets" };
 
+const NOTJP = "Japan server: amounts and odds from its game tables, not checked on a Japan account yet.";
 const DAY = /^\d{4}-\d{2}-\d{2}/, num = (v) => Math.max(0, Number(v) || 0);
 const fmt = (n) => Math.round(n).toLocaleString("en-US"), pct = (p) => (p > 1 - 1e-9 ? "100 %" : `${Math.min(99.9, p * 100).toFixed(1)} %`);
 
@@ -60,7 +62,7 @@ export function findPlayer(root, name) {
 export function nextBanner(root, c, region = "gl", now = new Date()) {
   const H = hub(root), jp = region === "jp", t = new Date(now.getTime() + (jp ? 9 * 36e5 : 0)).toISOString().slice(0, 16);
   const b = (H.banners[region] || []).filter((x) => x.c.includes(c.id) && x.e >= t).sort((x, y) => (x.s < y.s ? -1 : 1))[0];
-  if (b) return { date: b.s.slice(0, 10), end: b.e.slice(0, 10), from: C.dn(b.s), last: C.lastDay(b.e, region), running: b.s <= t, name: b.name, kind: b.kind };
+  if (b) return { date: b.s.slice(0, 10), end: b.e.slice(0, 10), from: C.dn(b.s), last: C.lastDay(b.e), running: b.s <= t, name: b.name, kind: b.kind };
   // passed: Der geschätzte Tag ist vorbei, ohne dass die Karte kam
   if (!jp && !c.gl && c.glEst) { const from = C.dn(c.glEst); return { date: c.glEst, from, last: from + 13, estimated: true, passed: from < C.gameDay(now.getTime(), region) }; }
   return null;
@@ -81,11 +83,11 @@ function mix(parts) { const len = Math.max(...parts.map((p) => p[1].length)); co
 const sums = (d) => { let s = 0; return d.map((p) => (s += p)); };
 
 // cdf[n] = Chance, nach n Zügen auf EINEM Banner alle copies zu haben; der letzte Eintrag ist der Zug, bei dem es sicher ist. SP und UR: Die Gratis-Kopien der Zug-Belohnungen zählen mit (SP Zug 200, UR 200 und 400)
-function curve(kind, copies, pity, lost) {
+function curve(K, kind, copies, pity, lost) {
   if (kind) {
-    const c = C.CURVE[kind], m = { base: c.base, start: c.from, add: c.add, cap: c.cap }, B = pmf(m, 0), hits = [], cdf = [0]; let h = pmf(m, pity);
+    const c = K.CURVE[kind], m = { base: c.base, start: c.from, add: c.add, cap: c.cap }, B = pmf(m, 0), hits = [], cdf = [0]; let h = pmf(m, pity);
     for (let i = 0; i < copies; i++) { if (i) h = conv(h, B); hits.push(sums(h)); }
-    for (let n = 1; ; n++) { const need = copies - C.copies(kind, n), d = need > 0 && hits[need - 1]; if (!d || n >= d.length - 1) { cdf.push(1); return cdf; } cdf.push(d[n]); }
+    for (let n = 1; ; n++) { const need = copies - K.copies(kind, n), d = need > 0 && hits[need - 1]; if (!d || n >= d.length - 1) { cdf.push(1); return cdf; } cdf.push(d[n]); }
   }
   const A = pmf(SSR, pity), B = pmf(SSR, 0), B2 = conv(B, B), next = mix([[0.5, B], [0.25, B2], [0.25, conv(B2, B)]]);
   let d = lost ? mix([[0.5, A], [0.5, conv(A, B)]]) : mix([[0.5, A], [0.25, conv(A, B)], [0.25, conv(A, B2)]]);
@@ -94,8 +96,9 @@ function curve(kind, copies, pity, lost) {
 }
 const at = (cdf, q) => cdf.findIndex((v) => v >= q - 1e-9), chanceIn = (cdf, n) => (n >= cdf.length ? 1 : cdf[Math.max(0, n)]);
 // Diamanten für n Züge und Züge, die mit Tickets und Diamanten gehen; die Tickets, die das Banner bei Zug 10, 50 … zurückgibt, sind dabei
-const costOf = (kind, n, tickets) => (kind ? C.pull(kind, n, tickets, null).fromDia * C.COST[kind] : Math.max(0, n - tickets) * PULL_COST);
-const pullsWith = (kind, tickets, dia) => (kind ? C.pull(kind, C.PULL_MAX, tickets, dia).made : tickets + Math.floor(dia / PULL_COST));
+const costOf = (K, kind, n, tickets) => (kind ? K.pull(kind, n, tickets, null).fromDia * K.COST[kind] : Math.max(0, n - tickets) * K.COST.sp);
+const pullsWith = (K, kind, tickets, dia) => (kind ? K.pull(kind, K.PULL_MAX, tickets, dia).made : tickets + Math.floor(dia / K.COST.sp));
+const list = (a) => (a.length > 1 ? `${a.slice(0, -1).join(", ")} and ${a[a.length - 1]}` : `${a[0]}`), pullsOf = (K, kind, what) => K.REW[kind].filter(([, w]) => w === what).map(([z]) => z);
 
 // ---------- Diamanten ----------
 // Gratis-Belohnungen der Events und Prognosen Tag für Tag (tools/wissen/einnahmen.cjs) in der Form, die der Kern erwartet. skip: Event-Arten, die nicht aus dem Kalender zählen
@@ -111,8 +114,8 @@ const FREQ = { daily: "daily", weekly: "weekly", biweekly: "every 2 weeks", mont
 
 // input: { current, sp_tickets?, ur_tickets?, memory_tickets?, pity?, copies?, date?, goal?, player?, region?, today_done?, use_defaults?, dailies?, ranks?, extras?, shops?, off?, sources?, extra_daily?, monthly_pass?, premium_pass? }
 export function diamonds(root, input = {}, now = new Date()) {
-  const H = hub(root), region = input.region === "jp" ? "jp" : "gl", start = C.gameDay(now.getTime(), region), lines = [], none = (k) => input[k] === "none";
-  let sources = input.use_defaults === false ? [] : C.sources({ dailies: !none("dailies"), ranks: !none("ranks"), extras: !none("extras"), shops: !none("shops") });
+  const H = hub(root), region = input.region === "jp" ? "jp" : "gl", K = C.of(region), start = K.gameDay(now.getTime()), lines = [], none = (k) => input[k] === "none";
+  let sources = input.use_defaults === false ? [] : K.sources({ dailies: !none("dailies"), ranks: !none("ranks"), extras: !none("extras"), shops: !none("shops") });
   // eigene Quellen mit gleichem Namen ersetzen Betrag und Takt der Startwerte (ihre Tickets bleiben), neue kommen dazu. Ohne Datum: alle zwei Wochen ab dem nächsten Mittwoch, einmalig ab morgen
   const own = (Array.isArray(input.sources) ? input.sources : []).filter((s) => s && FREQ[s.freq] && Number.isFinite(Number(s.amount)));
   const skip = new Set(none("ranks") ? ["streak2", "streak3"] : []); // Events, die er nicht bekommt oder für die er eigene Zahlen nennt
@@ -141,20 +144,21 @@ export function diamonds(root, input = {}, now = new Date()) {
     if (ban.passed) { lines.push(`${card.name}: ${PASSED(ban)}`); card = ban = null; } else target = Math.max(start, ban.from);
   }
   const next30 = C.stock({ ...inp, done: true, have: {} }, start + 30), each = C.perDay(inp.sources, "dia");
-  lines.push(`Income with ${input.use_defaults === false ? "the given sources" : `the site's example of an active player${own.length ? ", the user's own numbers included" : ""}`}: about ${fmt(each)} diamonds a day, ${fmt(each * 7)} a week. In the next 30 days ${fmt(next30.dia)} diamonds${tix(next30) ? ` and ${tix(next30)}` : ""}${events ? " (free rewards of running and forecast events included)" : ""}.`);
+  if (region === "jp") lines.push(NOTJP);
+  lines.push(`Income with ${input.use_defaults === false ? "the given sources" : `the site's example of an active player${region === "jp" ? " in Japan" : ""}${own.length ? ", the user's own numbers included" : ""}`}: about ${fmt(each)} diamonds a day, ${fmt(each * 7)} a week. In the next 30 days ${fmt(next30.dia)} diamonds${tix(next30) ? ` and ${tix(next30)}` : ""}${events ? " (free rewards of running and forecast events included)" : ""}.`);
   if (target != null) {
     lines.push(`Start: ${fmt(have.dia)} diamonds${tix(have) ? `, ${tix(have)}` : ""} on ${C.iso(start)}${inp.done ? " (today's rewards already collected)" : ""}.`);
-    const kind = card && KIND[card.r], word = card ? `${card.r === "SSR" ? "pulls on the SSR wish banner" : `${card.r} pulls`}` : "", pity = num(input.pity), copies = Math.max(1, Math.min(11, Math.floor(num(input.copies)) || 1)), cdf = card && (kind || card.r === "SSR") ? curve(kind, copies, pity, false) : null;
+    const kind = card && KIND[card.r], word = card ? `${card.r === "SSR" ? "pulls on the SSR wish banner" : `${card.r} pulls`}` : "", pity = num(input.pity), copies = Math.max(1, Math.min(11, Math.floor(num(input.copies)) || 1)), cdf = card && (kind || card.r === "SSR") ? curve(K, kind, copies, pity, false) : null;
     const show = (d, what) => {
       const st = C.stock(inp, d), t = C.CUR.slice(1).map((c) => [c, Math.floor(st[c])]);
       let l = `On ${C.iso(d)}${what}: about ${fmt(st.dia)} diamonds${t.some((x) => x[1]) ? `, ${t.filter((x) => x[1]).map(([c, k]) => `${fmt(k)} ${TIX[c]}`).join(", ")}` : ""}${d > start ? ` (in ${d - start} days)` : ""}`;
-      if (!card) return `${l} = ${fmt(pullsWith("sp", t[0][1], st.dia))} SP pulls, or ${fmt(pullsWith("ur", t[1][1], st.dia))} UR pulls, or ${fmt(pullsWith("mem", t[2][1], st.dia))} Memory pulls (each with all diamonds and its own tickets).`;
-      const n = pullsWith(kind, kind ? Math.floor(st[kind]) : 0, st.dia);
+      if (!card) return `${l} = ${fmt(pullsWith(K, "sp", t[0][1], st.dia))} SP pulls, or ${fmt(pullsWith(K, "ur", t[1][1], st.dia))} UR pulls, or ${fmt(pullsWith(K, "mem", t[2][1], st.dia))} Memory pulls (each with all diamonds and its own tickets).`;
+      const n = pullsWith(K, kind, kind ? Math.floor(st[kind]) : 0, st.dia);
       return `${l} = ${fmt(n)} ${word}${cdf ? `, ${pct(chanceIn(cdf, n))} chance for ${copies > 1 ? `all ${copies} copies` : "him"}${pity ? ` from pity ${pity}` : ""}` : ""}.`;
     };
     lines.push(show(target, card ? `, ${ban.wish ? "SSR players can be wished for at any time" : ban.running ? "his banner is running now" : ban.estimated ? `ESTIMATED Global date of ${card.name}` : `the first day of the ${ban.kind || ""} banner "${ban.name || ""}" with ${card.name}`}` : ""));
     if (card && ban.last > target) lines.push(show(ban.last, `, ${ban.estimated ? "about its last day" : "its last day (he can still pull then)"}`));
-    if (cdf) lines.push(`${copies > 1 ? `${copies} copies` : "One copy"} on one banner${pity ? ` from pity ${pity}` : ""}: ${at(cdf, 0.5)} pulls in half of all cases, ${at(cdf, 0.9)} to be 90 % sure, ${cdf.length - 1} for certain.${kind ? " The tickets the banner gives back at pull 10 and 50 and its free copy at pull 200 are included." : ""}`);
+    if (cdf) lines.push(`${copies > 1 ? `${copies} copies` : "One copy"} on one banner${pity ? ` from pity ${pity}` : ""}: ${at(cdf, 0.5)} pulls in half of all cases, ${at(cdf, 0.9)} to be 90 % sure, ${cdf.length - 1} for certain.${kind ? ` The tickets the banner gives back at pull ${list(pullsOf(K, kind, "t").filter((z) => z < 200))} and its free copy at pull 200 are included.` : ""}`);
   }
   if (num(input.goal)) {
     const g = num(input.goal); let hit = have.dia >= g ? start : null;
@@ -177,16 +181,16 @@ export function gacha(root, input = {}, now = new Date()) {
     if (card && rarity !== "MEMORY") rarity = card.r;
   }
   if (rarity !== "SSR" && !KIND[rarity]) return "Rarity must be SP, UR, SSR or MEMORY (R/N cards are not on these banners).";
-  const kind = KIND[rarity], cost = kind ? C.COST[kind] : PULL_COST, copies = Math.max(1, Math.min(11, Math.floor(num(input.copies)) || 1)), pity = Math.floor(num(input.pity)), tickets = Math.floor(num(input.tickets));
-  const cdf = curve(kind, copies, pity, !!input.lost_5050), worst = cdf.length - 1, dia = (n) => costOf(kind, n, tickets), step = (n) => cdf[n] - (n ? cdf[n - 1] : 0);
+  const K = C.of(input.region), kind = KIND[rarity], cost = K.COST[kind || "sp"], copies = Math.max(1, Math.min(11, Math.floor(num(input.copies)) || 1)), pity = Math.floor(num(input.pity)), tickets = Math.floor(num(input.tickets));
+  const cdf = curve(K, kind, copies, pity, !!input.lost_5050), worst = cdf.length - 1, dia = (n) => costOf(K, kind, n, tickets), step = (n) => cdf[n] - (n ? cdf[n - 1] : 0);
   let mean = 0, meanDia = 0; for (let n = 1; n <= worst; n++) { const p = step(n); if (p) { mean += n * p; meanDia += p * dia(n); } }
-  const med = at(cdf, 0.5), p90 = at(cdf, 0.9), show = (n) => `${n} pulls = ${fmt(dia(n))} diamonds`, c = kind && C.CURVE[kind], out = [];
-  const back = kind ? C.REW[kind].filter(([z, w]) => w === "t" && z < worst) : [], free = kind ? C.REW[kind].filter(([z, w]) => w === "copy" && z <= worst) : [];
+  const med = at(cdf, 0.5), p90 = at(cdf, 0.9), show = (n) => `${n} pulls = ${fmt(dia(n))} diamonds`, c = kind && K.CURVE[kind], out = input.region === "jp" ? [NOTJP] : [];
+  const back = kind ? K.REW[kind].filter(([z, w]) => w === "t" && z < worst) : [], free = kind ? K.REW[kind].filter(([z, w]) => w === "copy" && z <= worst) : [];
   out.push(`${card ? `${card.name} (${rarity === "MEMORY" ? "his memory" : rarity})` : rarity} banner, ${copies} cop${copies > 1 ? "ies" : "y"}, pity ${pity}${tickets ? `, ${tickets} tickets` : ""}. Rates: ${kind ? `${pct(c.base)} per pull, rising ${+(c.add * 100).toFixed(2)} % per pull from pull ${c.from + 1}, guaranteed at pull ${c.cap}` : "1 % SSR per pull, rising 3.7 % per pull from pull 61, an SSR for sure at pull 80, half of the SSR are the wished player, after two others the next one is"}. 1 pull = ${cost} diamonds or 1 ticket.`);
   out.push(`Average ${fmt(mean)} pulls = ${fmt(meanDia)} diamonds; lucky half (50 %) ${show(med)}; 90 % sure ${show(p90)}; worst case (guarantee) ${show(worst)}.`);
   if (back.length || free.length) out.push(`All on one banner. Counted in: ${[back.length && `the tickets the banner gives back (${back.map(([z, , n]) => `${n} at pull ${z}`).join(", ")})`, free.length && `its free cop${free.length > 1 ? "ies" : "y"} at pull ${free.map(([z]) => z).join(" and ")}`].filter(Boolean).join(" and ")}. Without the tickets every pull costs ${cost}: ${fmt(worst * cost)} diamonds for the guarantee.`);
   if (input.diamonds != null) {
-    const n = pullsWith(kind, tickets, num(input.diamonds));
+    const n = pullsWith(K, kind, tickets, num(input.diamonds));
     out.push(`With ${fmt(num(input.diamonds))} diamonds${tickets ? ` + ${tickets} tickets` : ""} = ${fmt(n)} pulls${back.length ? " (returned tickets included)" : ""}: ${pct(chanceIn(cdf, n))} chance to get ${copies > 1 ? `all ${copies} copies` : "it"}.`);
   }
   if (card) {

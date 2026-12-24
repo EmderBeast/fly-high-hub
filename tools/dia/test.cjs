@@ -7,24 +7,25 @@
 const fs = require("fs"), path = require("path"), assert = require("assert");
 const HUB = path.join(__dirname, "..", ".."), FILE = path.join(__dirname, "fixture.json"), LIB = path.join(HUB, "wiki", "lib");
 global.window = global;
-const D = require(path.join(LIB, "diacore.js")), WRITE = process.argv.includes("--write") || process.argv.includes("--fresh");
+const D = require(path.join(LIB, "diacore.js")), GL = D, JP = D.of("jp"), WRITE = process.argv.includes("--write") || process.argv.includes("--fresh");
 
 // ---------------------------------------------------------------- Eingaben
 function inputs() {
   const NOW = "2026-12-23";
   require(path.join(LIB, "release.js")); require(path.join(LIB, "events.js"));
-  const R = global.HFH_REL, M = require(path.join(LIB, "membanner.js")), E = global.HFH_EVENTS, ITEMS = new Set([108, 318, 240, 9901]);
+  const R = global.HFH_REL, M = require(path.join(LIB, "membanner.js")), E = global.HFH_EVENTS, ITEMS = new Set([108, 318, 240, 9901]), ITEMJ = new Set(Object.keys(JP.ITEM).map(Number));
   const ban = (b) => ({ id: b.id, t: b.t, s: b.s, e: b.e, c: b.c });
   // Belohnungen ohne die Items, die der Rechner nicht zählt (eins je Zeile bleibt, damit das Überspringen mit geprüft wird)
-  const slim = (e) => ({ k: e.k, sub: e.sub, s: e.s, e: e.e, n: e.n && { en: e.n.en }, char: e.char,
-    sec: e.sec && e.sec.map((x) => ({ t: x.t, rows: (x.rows || []).map(([l, it]) => [l, (it || []).filter((y, i) => ITEMS.has(y[0]) || i === 0)]) })) });
-  const ev = E.gl.filter((e) => (e.e || e.s) >= "2026-12-20" && (e.sec || e.k === "expire")).map(slim);
+  const slim = (items) => (e) => ({ k: e.k, sub: e.sub, s: e.s, e: e.e, n: e.n && { en: e.n.en }, char: e.char,
+    sec: e.sec && e.sec.map((x) => ({ t: x.t, rows: (x.rows || []).map(([l, it]) => [l, (it || []).filter((y, i) => items.has(y[0]) || i === 0)]) })) });
+  const now = (items) => (e) => (e.e || e.s) >= "2026-12-20" && (e.sec || e.k === "expire") ? [slim(items)(e)] : [];
+  const ev = E.gl.flatMap(now(ITEMS));
   // Dazu Prognosen: dieselben Events vier Wochen später, einmal in Ortszeit mit der Tabellenzeit daneben (so liefert sie die Events-Seite)
   const plus = (s, n) => D.iso(D.dn(s) + n) + s.slice(10);
   const pred = ev.filter((e) => ["sp", "streak", "chain"].includes(e.k)).slice(0, 4).map((e, i) => Object.assign({}, e, i % 2 ? { s: plus(e.s, 28), e: plus(e.e, 28) }
     : { s: D.iso(D.dn(e.s) + 27) + "T23:00", e: plus(e.e, 28).replace("T05:59", "T22:59"), s0: plus(e.s, 28), e0: plus(e.e, 28) }, { pred: true }));
   return { now: D.dn(NOW), rel: { gl: R.gl.filter((b) => b.e >= "2026-09" || D.SELECT.has(b.t)).map(ban), jp: R.jp.slice(-6).map(ban), chars: R.chars.map((c) => ({ id: c.id, r: c.r, gl: c.gl, jp: c.jp })) },
-    mem: { gl: M.gl.filter((b) => b.e >= "2026-11"), of: M.of }, ev: ev.concat(pred) };
+    mem: { gl: M.gl.filter((b) => b.e >= "2026-11"), of: M.of }, ev: ev.concat(pred), evjp: E.jp.flatMap(now(ITEMJ)) };
 }
 
 // ---------------------------------------------------------------- Fälle
@@ -75,16 +76,38 @@ function cases(I) {
   // UR-Banner (gerade läuft keines in Global): zwei erfundene
   const U = [{ k: "u1", t: "ur", s: N, e: N + 13, c: 1 }, { k: "u2", t: "ur", s: N + 7, e: N + 20, c: 2 }, { k: "s1", t: "sp", s: N, e: N + 13, c: 3 }, { k: "m1", t: "mem", s: N, e: N + 13, m: 4 }];
   add("pullPlan", { bans: U, inp: inp({ have: { dia: 60000, sp: 12, ur: 45, mem: 9 }, pity: { ur: 100, sp: 5 } }), want: { u1: 210, u2: 60, s1: 40, m1: 30 } });
+  return out.concat(casesJp(I, U));
+}
+/* Dieselben Rechnungen mit Japans Regeln (HFHDiaCore.of("jp")), im Fall steht dann srv: "jp". Seit 24.12.2026, hinter den Global-Fällen: Die sind Zeichen für Zeichen geblieben */
+function casesJp(I, U) {
+  const out = [], add = (f, a) => out.push(Object.assign({ f, srv: "jp" }, a)), N = I.now, S = (o) => JP.sources(o);
+  add("banners", { now: N }); add("banners", { now: N + 20 });
+  add("plan", { from: N, opt: {} }); add("plan", { from: N, opt: { rank: 1, noShop: 1 } });
+  add("lastDay", { e: "2027-01-07T23:59" }); add("gameDay", { ms: Date.parse("2026-12-22T20:59:59Z") }); add("gameDay", { ms: Date.parse("2026-12-22T21:00:00Z") });
+  for (const n of JP.SOURCES) add("times", { s: n, from: N, to: N + 31 });
+  for (const c of JP.CUR) add("perDay", { sources: S({}), cur: c });
+  add("sources", { opt: { ranks: false, shops: false, extra_daily: "55.9" } });
+  const inp = (o) => Object.assign({ start: N, done: true, have: { dia: 24690, sp: 17, ur: 4, mem: 33 }, sources: S({}), plan: { rank: 0 }, passes: [] }, o), pass = [{ per: 90, from: N, to: N + 21 }];
+  add("walk", { inp: inp({ done: false }), until: N + 35 }); add("walk", { inp: inp({ passes: pass, plan: null }), until: N + 16 });
+  add("stock", { inp: inp({}), until: N + 120 }); add("stock", { inp: inp({ sources: S({ dailies: false, extras: false }), plan: null }), until: N + 60 });
+  for (const [t, p] of [["sp", 0], ["sp", 79], ["ur", 139], ["mem", 81]]) for (const n of [1, 60, 100, 200, 420]) add("odds", { t, p, n });
+  for (const t of ["sp", "ur", "mem"]) for (const p of [0, 64, 98]) for (const k of [1, 3]) add("need", { t, p, k });
+  add("chain", { t: "sp", p: 20, n: [75, 80, 200] });
+  for (const [t, n, tix, dia] of [["sp", 12, 9, 299], ["sp", 12, 9, 300], ["ur", 620, 0, null], ["mem", 7, 2, 999], ["sp", 600, 30, null]]) add("pull", { t, n, tix, dia });
+  const sp = JP.banners(I.rel, I.mem, N).filter((b) => b.t === "sp" && !b.sel).map((b) => b.k), P = (o, want) => add("pullPlan", { inp: inp(o), want });
+  P({}, {}); P({ have: { dia: 90000, sp: 40, ur: 0, mem: 60 }, pity: { sp: 139 } }, { [sp[0]]: 1, [sp[1]]: 200 });
+  P({ have: { dia: 9000, sp: 5, ur: 5, mem: 5 }, passes: pass, pity: { sp: 71 } }, { [sp[0]]: 69, [sp[1]]: 120 });
+  add("pullPlan", { bans: U, inp: inp({ have: { dia: 120000, sp: 12, ur: 45, mem: 9 }, pity: { ur: 100, sp: 5 } }), want: { u1: 420, u2: 60, s1: 40, m1: 30 } });
   return out;
 }
 const bans = {};
 function run(I, c) {
-  const inp = c.inp && Object.assign({}, c.inp, { plan: c.inp.plan ? D.plan(I.ev, c.inp.start, c.inp.plan) : null });
+  const D = c.srv === "jp" ? JP : GL, evs = c.srv === "jp" ? I.evjp : I.ev, inp = c.inp && Object.assign({}, c.inp, { plan: c.inp.plan ? D.plan(evs, c.inp.start, c.inp.plan) : null });
   switch (c.f) {
     case "banners": return D.banners(I.rel, I.mem, c.now, c.opt);
     case "movePlan": { const w = Object.assign({}, c.want), s = Object.assign({}, c.sel), l = D.banners(Object.assign({}, I.rel, { gl: I.rel.gl.concat(c.more.gl || []) }), Object.assign({}, I.mem, { gl: I.mem.gl.concat(c.more.mem || []) }), c.now);
       return { moved: D.movePlan(l, w, s), want: w, sel: s, again: D.movePlan(l, w, s), est: l.filter((b) => b.est).map((b) => b.k) }; }
-    case "plan": { const p = D.plan(I.ev, c.from, c.opt); return { day: p.day, iv: p.iv, until: p.until, predUntil: p.predUntil, rows: p.rows.map((r) => [r.key, r.k, r.a, r.b, r.cr, r.sum, r.on]) }; }
+    case "plan": { const p = D.plan(evs, c.from, c.opt); return { day: p.day, iv: p.iv, until: p.until, predUntil: p.predUntil, rows: p.rows.map((r) => [r.key, r.k, r.a, r.b, r.cr, r.sum, r.on]) }; }
     case "lastDay": return D.lastDay(c.e, c.reg);
     case "gameDay": return D.gameDay(c.ms, c.reg);
     case "times": { const r = []; for (let d = c.from; d <= c.to; d++) r.push(D.times(c.s, d)); return r; }
@@ -95,12 +118,13 @@ function run(I, c) {
     case "odds": { const o = D.odds(c.t, D.pityDist(c.t, c.p), c.n); return Object.assign({}, o, { dist: o.dist.map((x, i) => [i, x]).filter(([, x]) => x > 0).slice(0, 12) }); }
     case "need": return D.need(c.t, D.pityDist(c.t, c.p), c.k);
     case "chain": { let d = D.pityDist(c.t, c.p); return c.n.map((n) => { const o = D.odds(c.t, d, n), k = D.need(c.t, d, 2); d = o.dist; return [o.any, o.p, o.exp, o.sure, o.low, k]; }); }
-    case "pullPlan": { const b = c.bans || (bans.x = bans.x || D.banners(I.rel, I.mem, I.now)), p = D.pullPlan(inp, b, c.want);
+    case "pull": return D.pull(c.t, c.n, c.tix, c.dia);
+    case "pullPlan": { const b = c.bans || (bans[D.server] = bans[D.server] || D.banners(I.rel, I.mem, I.now)), p = D.pullPlan(inp, b, c.want);
       return { rows: p.rows.filter((r) => r.want || c.bans).map((r) => Object.assign({}, r, { dist: undefined })), max: p.rows.map((r) => r.max), total: p.total, end: p.end, ev: p.ev, pass: p.pass }; }
   }
   throw new Error("unbekannter Fall " + c.f);
 }
-const CONST = () => ({ SOURCES: D.SOURCES, GROUPS: D.GROUPS, REW: D.REW, CURVE: D.CURVE, COST: D.COST, PULL_MAX: D.PULL_MAX, CUR: D.CUR });
+const CONST = () => ({ SOURCES: D.SOURCES, GROUPS: D.GROUPS, REW: D.REW, CURVE: D.CURVE, COST: D.COST, PULL_MAX: D.PULL_MAX, CUR: D.CUR, jp: { SOURCES: JP.SOURCES, REW: JP.REW, CURVE: JP.CURVE, COST: JP.COST, ITEM: JP.ITEM } });
 const plain = (x) => JSON.parse(JSON.stringify(x === undefined ? null : x));
 
 let n = 0; const ok = (what) => { n++; if (process.argv.includes("-v")) console.log("ok   " + what); };
@@ -115,6 +139,11 @@ near(D.chance("sp", 90), 0.001); near(D.chance("sp", 91), 0.0042); near(D.chance
   assert(Math.abs(b.dist.reduce((x, y) => x + y, 0) - 1) < 1e-9); assert(b.dist[60] > 0, "die Gratis-Kopie setzt die Pity nicht zurück"); ok("Zug 200: eine Kopie gratis, der Zähler läuft weiter"); }
 { const r = D.pull("sp", 12, 9, 150); assert.deepStrictEqual([r.made, r.fromTix, r.fromDia, r.tix], [12, 11, 1, 0]); ok("Tickets vor Diamanten, die zwei Tickets von Zug 10 gelten sofort"); }
 { const a = D.pull("sp", 5, 0, 749), b = D.pull("ur", 5, 0, 750), c = D.pull("mem", 5, 0, 500), d = D.pull("mem", 5, 0, 499); assert.deepStrictEqual([a.made, b.made, c.made, d.made], [4, 5, 5, 4]); ok("150 Diamanten je SP- und UR-Zug, 100 je Memory-Zug"); }
+{ assert.deepStrictEqual([JP.need("sp", JP.pityDist("sp", 0), 1).sure, JP.need("ur", JP.pityDist("ur", 0), 1).sure, JP.need("mem", JP.pityDist("mem", 0), 1).sure], [140, 140, 100]);
+  near(JP.chance("sp", 80), 0.001); near(JP.chance("sp", 81), 0.0032); near(JP.chance("ur", 139), 0.1308); near(JP.chance("mem", 81), 0.03);
+  assert.deepStrictEqual([JP.pull("sp", 5, 0, 1499).made, JP.pull("ur", 5, 0, 1500).made, JP.pull("mem", 5, 0, 1000).made, JP.pull("mem", 5, 0, 999).made], [4, 5, 5, 4]);
+  assert.deepStrictEqual([200, 400, 600].map((z) => JP.copies("ur", z)), [1, 2, 3]); assert.strictEqual(JP.copies("sp", 600), 1);
+  assert(D.of("na") === D && D.of() === D && D.of("gl") === D && JP.of("gl") === D, "alles außer jp ist Global"); ok("Japan: 300 Diamanten je Zug, 200 je Memory, ab Zug 81 bessere Chancen, Gratis-Kopie der UR alle 200 Züge"); }
 { const o = D.odds("sp", D.pityDist("sp", 70), 70); assert.strictEqual(o.any, 1); assert.strictEqual(D.odds("sp", D.pityDist("sp", 70), 69).sure, 0); ok("Pity 70 + 70 Züge = sicher"); }
 { const inp = { start: D.dn("2026-12-24"), done: true, have: {}, sources: D.SOURCES, plan: null }, a = D.stock(inp, D.dn("2027-12-23"));   // ein Jahr ohne Events
   near(a.dia / 365, D.perDay(D.SOURCES), 6); near(a.mem / 365, D.perDay(D.SOURCES, "mem"), 0.1); ok("Tag für Tag gerechnet kommt dieselbe Einnahme heraus wie im Schnitt"); }
@@ -128,7 +157,7 @@ near(D.chance("sp", 90), 0.001); near(D.chance("sp", 91), 0.0042); near(D.chance
 
 // ---------------------------------------------------------------- Datei
 if (WRITE) {
-  const old = fs.existsSync(FILE) && !process.argv.includes("--fresh") ? JSON.parse(fs.readFileSync(FILE, "utf8")) : null, I = old ? old.in : plain(inputs());
+  const old = fs.existsSync(FILE) && !process.argv.includes("--fresh") ? JSON.parse(fs.readFileSync(FILE, "utf8")) : null, I = old ? Object.assign({ evjp: plain(inputs()).evjp }, old.in) : plain(inputs());
   const list = cases(I).map(plain).map((c) => Object.assign(c, { r: plain(run(I, c)) }));
   const line = (x) => JSON.stringify(x);
   fs.writeFileSync(FILE, `{"about":"Beispiele für wiki/lib/diacore.js (Hub) und hfh_client_money.py (HFH Client), erzeugt mit node tools/dia/test.cjs --write",\n"in":${line(I)},\n"const":${line(CONST())},\n"cases":[\n${list.map(line).join(",\n")}\n]}\n`);
