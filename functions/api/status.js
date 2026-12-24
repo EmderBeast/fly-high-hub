@@ -13,7 +13,7 @@ import { isAdmin } from "./client/review.js";
 const KEEP_MS = 20e3, OLD_MS = 60e3;
 // Gemerkt wird nur ein fertiges Ergebnis, nie ein laufendes: niemand wartet auf einen fremden, abgebrochenen Aufruf. Rechnet gerade
 // jemand neu (busy), bekommen die anderen solange den letzten Stand, wenn er noch keine Minute alt ist.
-export const mem = { bad: 0, out: null, busy: 0 };
+export const mem = { out: null, busy: 0 };
 
 const json = (d, status, cache) => new Response(JSON.stringify(d), { status, headers: { "content-type": "application/json; charset=utf-8", "cache-control": cache } });
 
@@ -22,7 +22,7 @@ export async function onRequest({ request: req, env }) {
   const now = Date.now(), age = mem.out ? now - mem.out.at : Infinity;
   if (age < 0 || age >= (now - mem.busy < 10e3 ? OLD_MS : KEEP_MS)) {
     mem.busy = now;
-    try { mem.out = await check(env, new URL(req.url).origin, mem); } finally { mem.busy = 0; }
+    try { mem.out = await check(env, new URL(req.url).origin); } finally { mem.busy = 0; }
   }
   const { more, ...open } = mem.out, broken = open.parts.some(p => p.id === "db" && p.state === "down");
   let me = null;

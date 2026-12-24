@@ -6,20 +6,21 @@
 //        start    seit wann er läuft (ms)
 //        jobs     {"<Name>": <Zeit des letzten geglückten Laufs in ms>}, höchstens 20; 0 oder null = noch nie
 //        servers  [{id: "gl"|"jp", up: true|false}]   up = nimmt Verbindungen an
-//        lost     vergebliche Versuche seit dem letzten, der ankam: [[<Zeit in ms>, <HTTP-Status, 0 = keine Verbindung>], …], höchstens 400.
-//                 Daran sieht der Hub, dass der Bot lief, und bei 503, dass so lange die Datenbank weg war
+//        lost     vergebliche Versuche seit dem letzten, der ankam: [[<Zeit in ms>, <HTTP-Status, 0 = keine Verbindung>], …], höchstens 2000,
+//                 [] = keiner. Daran sieht der Hub, dass der Bot lief, und bei 503, dass so lange die Datenbank weg war. Die Liste muss einen
+//                 Neustart des Bots überstehen. Kann er das nicht versprechen, lässt er lost weg: dann bleibt die Zeit davor ohne Eintrag
 // 503 "db" = die Datenbank geht gerade nicht, später noch einmal versuchen. 500 = Fehler im Dienst selbst.
 // Alles andere wird ignoriert und nicht gespeichert, vor allem keine Adressen.
 import { isBot } from "../../../chat-api/bot.js";
 import { json, err, readJson } from "../../../chat-api/people.js";
 import { canWrite, late, readBeat, saveBeat } from "../../../chat-api/status.js";
 
-const MAX = 20000;   // Zeichen
+const MAX = 60000;   // Zeichen
 
 export async function onRequest({ request: req, env }) {
   const db = env.ACCOUNTS_DB; if (!db) return err("off", 503);
   try {
-    if (!(await isBot(req, env))) return err("bot_only", 401);
+    if (!(await late(isBot(req, env), 4000))) return err("bot_only", 401);
     if (req.method !== "POST") return err("method", 405);
     let b; try { b = await readJson(req, MAX); } catch (e) { const big = e.message === "too_big"; return err(big ? "too_big" : "bad_json", big ? 413 : 400); }
     const s = readBeat(b); if (!s) return err("bad_v");

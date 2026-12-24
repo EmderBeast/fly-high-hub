@@ -21,9 +21,10 @@ const PARTS = ["hub", "db", "chat", "bot", ...SERVERS.map(s => "srv_" + s), "sim
 export const SCHEMA = [
   // bot = letztes Lebenszeichen, ver:<Ort> = Simulator-Version (tag = ETag der Seite, at = seit wann), ping = letzte Schreibprobe
   `CREATE TABLE IF NOT EXISTS status_note (k TEXT PRIMARY KEY, v TEXT NOT NULL, tag TEXT NOT NULL DEFAULT '', at INTEGER NOT NULL) WITHOUT ROWID`,
-  // ein Eintrag je Wechsel; ein Ausfall dauert bis zum nächsten Eintrag desselben Teils
+  // ein Eintrag je Wechsel; ein Ausfall dauert bis zum nächsten Eintrag desselben Teils. Es zählt die Uhrzeit (at), nicht die Reihenfolge des
+  // Eintragens: einen Ausfall der Datenbank kann erst jemand eintragen, wenn sie wieder geht
   `CREATE TABLE IF NOT EXISTS status_log (id INTEGER PRIMARY KEY, part TEXT NOT NULL, state TEXT NOT NULL, code TEXT NOT NULL, at INTEGER NOT NULL)`,
-  `CREATE INDEX IF NOT EXISTS status_log_part ON status_log(part, id)`,
+  `CREATE INDEX IF NOT EXISTS status_log_part ON status_log(part, at, id)`,
   `CREATE TABLE IF NOT EXISTS status_err (hour INTEGER NOT NULL, grp TEXT NOT NULL, n INTEGER NOT NULL, PRIMARY KEY (hour, grp)) WITHOUT ROWID`
 ];
 /** Die Vorschau eines Branches (<Name>.<Projekt>.pages.dev) kann dieselbe Datenbank haben. Sie zeigt ihren Zustand und den Verlauf, schreibt
@@ -48,12 +49,12 @@ async function steady(f, until = Date.now() + WAIT) {
 }
 
 // ---------- Verlauf ----------
-/** Ein Eintrag, aber nur, wenn der letzte dieses Teils einen anderen Zustand hat und nicht jünger ist. Prüfen und Schreiben sind eine
- *  Anweisung: so gibt es auch bei gleichzeitigen Aufrufen genau einen Eintrag je Wechsel. */
+/** Ein Eintrag, aber nur, wenn zu dieser Uhrzeit nicht schon derselbe Zustand galt. Prüfen und Schreiben sind eine Anweisung: so gibt es auch
+ *  bei gleichzeitigen Aufrufen genau einen Eintrag je Wechsel. */
 const change = (db, part, state, code, at) => db.prepare(`INSERT INTO status_log (part, state, code, at) SELECT ?1, ?2, ?3, ?4
-  WHERE NOT EXISTS (SELECT 1 FROM status_log WHERE id = (SELECT MAX(id) FROM status_log WHERE part = ?1) AND (state = ?2 OR at > ?4))`).bind(part, state, code, at);
+  WHERE ?2 IS NOT (SELECT state FROM status_log WHERE part = ?1 AND at <= ?4 ORDER BY at DESC, id DESC LIMIT 1)`).bind(part, state, code, at);
 // je Teil begrenzt: ein Server, der ständig an- und ausgeht, verdrängt die Ausfälle der anderen nicht
-const trim = (db, part) => db.prepare(`DELETE FROM status_log WHERE part = ?1 AND id <= (SELECT id FROM status_log WHERE part = ?1 ORDER BY id DESC LIMIT 1 OFFSET ?2)`).bind(part, KEEP);
+const trim = (db, part) => db.prepare(`DELETE FROM status_log WHERE part = ?1 AND at <= (SELECT at FROM status_log WHERE part = ?1 ORDER BY at DESC, id DESC LIMIT 1 OFFSET ?2)`).bind(part, KEEP);
 /** changes = [Teil, Zustand, Code, Zeit], dazu weitere Anweisungen, alles in einem Zug. Gibt die Antworten der weiteren zurück. */
 async function record(db, changes, more = []) {
   const res = await db.batch([...changes.map(c => change(db, ...c)), ...more]);
@@ -61,9 +62,9 @@ async function record(db, changes, more = []) {
   if (grown.length) await db.batch([...new Set(grown)].map(p => trim(db, p))).catch(() => null);   // sonst beim nächsten Wechsel
   return res.slice(changes.length);
 }
-const LAST = db => db.prepare(`SELECT part, state, code, at FROM status_log WHERE id IN (SELECT (SELECT MAX(id) FROM status_log WHERE part = p.value) FROM json_each(?) p)`).bind(JSON.stringify(PARTS));
-const OUTAGES = db => db.prepare(`SELECT l.part, l.state, l.code, l.at, (SELECT n.at FROM status_log n WHERE n.part = l.part AND n.id > l.id ORDER BY n.id LIMIT 1) AS till
-  FROM json_each(?1) p JOIN status_log l ON l.id IN (SELECT id FROM status_log WHERE part = p.value AND state <> 'ok' ORDER BY id DESC LIMIT ?2) ORDER BY l.at DESC, l.id DESC LIMIT 20`).bind(JSON.stringify(PARTS), SHOW);
+const LAST = db => db.prepare(`SELECT part, state, code, at FROM status_log WHERE id IN (SELECT (SELECT id FROM status_log WHERE part = p.value ORDER BY at DESC, id DESC LIMIT 1) FROM json_each(?) p)`).bind(JSON.stringify(PARTS));
+const OUTAGES = db => db.prepare(`SELECT l.part, l.state, l.code, l.at, (SELECT n.at FROM status_log n WHERE n.part = l.part AND (n.at, n.id) > (l.at, l.id) ORDER BY n.at, n.id LIMIT 1) AS till
+  FROM json_each(?1) p JOIN status_log l ON l.id IN (SELECT id FROM status_log WHERE part = p.value AND state <> 'ok' ORDER BY at DESC, id DESC LIMIT ?2) ORDER BY l.at DESC, l.id DESC LIMIT 20`).bind(JSON.stringify(PARTS), SHOW);
 const FIRST = db => db.prepare(`SELECT at FROM status_log ORDER BY id LIMIT 1`);
 const VERSION = (db, place, v, tag, at) => db.prepare(`INSERT INTO status_note (k, v, tag, at) VALUES (?1, ?2, ?3, ?4)
   ON CONFLICT(k) DO UPDATE SET v = ?2, tag = ?3, at = CASE WHEN v = ?2 THEN at ELSE ?4 END WHERE v <> ?2 OR tag <> ?3`).bind("ver:" + place, v, tag, at);
@@ -90,19 +91,29 @@ export function readBeat(b, now = Date.now()) {
   if (Array.isArray(b.lost)) s.lost = b.lost.filter(x => Array.isArray(x) && when(x[0], now)).map(([t, code]) => ({ at: when(t, now), noDb: code === 503 })).sort((x, y) => x.at - y.at);
   return s;
 }
-/** Trägt ein, was seit dem letzten Zeichen war. Nur hier kommen Ausfälle des Bots und der Datenbank in den Verlauf: Ist die Datenbank weg, kann
- *  sie niemand eintragen, und wer später nachsieht, kann nicht unterscheiden, ob der Bot schwieg oder ob seine Zeichen nicht ankamen. Der Bot weiß es. */
-export async function saveBeat(db, { lost = [], ...s }, now = Date.now()) {
+/** Was war seit dem letzten Zeichen (old)? → Einträge für den Verlauf. lost = vergebliche Versuche des Bots, undefined = er sagt nichts dazu.
+ *  Nur hier kommen Ausfälle des Bots und der Datenbank in den Verlauf: Ist die Datenbank weg, kann sie niemand eintragen, und wer später
+ *  nachsieht, kann nicht unterscheiden, ob der Bot schwieg oder ob seine Zeichen nicht ankamen. Der Bot weiß es. */
+function past(old, lost, now) {
+  if (!old || !lost) return [];
+  const t = [{ at: old }, ...lost.filter(x => x.at > old), { at: now }], bot = [], base = [];
+  // Länger kein einziger Versuch: da lief der Bot nicht
+  for (let i = 1; i < t.length; i++) if (t[i].at - t[i - 1].at >= SILENT) bot.push(["bot", "down", "silent", t[i - 1].at], ["bot", "ok", "ok", t[i].at]);
+  // „Datenbank geht nicht“ mindestens zweimal, dazwischen höchstens Versuche ohne Auskunft: ein Ausfall, vom ersten bis zum Versuch nach dem letzten.
+  // Einmal ist ein Aussetzer. Kam danach länger kein Versuch, endet er mit dem letzten: mehr weiß niemand
+  const no = t.map((x, i) => x.noDb ? i : 0).filter(Boolean);
+  for (let from = 0, i = 1; i <= no.length; i++) {
+    const last = no[i - 1]; if (i < no.length && t[no[i]].at - t[last].at < SILENT) continue;
+    if (i - from > 1) base.push(["db", "down", "no_answer", t[no[from]].at], ["db", "ok", "ok", t[t[last + 1].at - t[last].at < SILENT ? last + 1 : last].at]);
+    from = i;
+  }
+  return [...bot.slice(-KEEP), ...base.slice(-KEEP)];
+}
+export async function saveBeat(db, { lost, ...s }, now = Date.now()) {
   await ensure(db);
-  const last = await db.prepare(`SELECT at FROM status_note WHERE k = 'bot'`).first(), old = last ? last.at : 0;
-  const awake = lost.length ? Math.max(lost[0].at, old) : now;   // ab dem ersten vergeblichen Versuch lief er wieder
-  // Zweimal hintereinander „Datenbank geht nicht“: ein Ausfall vom ersten bis zum nächsten anderen Versuch. Einmal ist ein Aussetzer
-  const gone = []; let run = [];
-  for (const t of [...lost, { at: now }]) if (t.noDb) run.push(t.at); else { if (run.length > 1) gone.push(["db", "down", "no_answer", run[0]], ["db", "ok", "ok", t.at]); run = []; }
+  const last = await db.prepare(`SELECT at FROM status_note WHERE k = 'bot'`).first();
   await record(db, [
-    ...(old && awake - old >= SILENT ? [["bot", "down", "silent", old]] : []),
-    ["bot", "ok", "ok", awake],
-    ...gone,
+    ...past(last ? last.at : 0, lost, now), ["bot", "ok", "ok", now],
     ...Object.entries(s.servers).map(([id, up]) => ["srv_" + id, up ? "ok" : "down", up ? "ok" : "closed", now])
   ], [
     db.prepare(`INSERT INTO status_note (k, v, at) VALUES ('bot', ?1, ?2) ON CONFLICT(k) DO UPDATE SET v = ?1, at = ?2 WHERE at <= ?2`).bind(JSON.stringify(s), now),
@@ -179,8 +190,8 @@ async function read(env, now) {
 }
 const lastBeat = note => { try { return { jobs: {}, servers: {}, ...JSON.parse(note.v), at: note.at }; } catch (e) { return null; } };   // null = noch nie
 
-/** Aus dem, was bekannt ist, den Zustand jedes Teils machen. Fragt und speichert nichts. bad = wann die Datenbank zuletzt nicht ging */
-function judge(env, now, d, pagesOk, sim, bad) {
+/** Aus dem, was bekannt ist, den Zustand jedes Teils machen. Fragt und speichert nichts. */
+function judge(env, now, d, pagesOk, sim) {
   const out = [], add = (id, [state, code], more) => out.push({ id, state, code, at: now, since: null, ...more }), OK = ["ok", "ok"];
   add("hub", pagesOk ? OK : ["down", "page"]);
 
@@ -191,12 +202,12 @@ function judge(env, now, d, pagesOk, sim, bad) {
   add("chat", env.CHAT_OFF === "1" ? ["warn", "off"] : !env.ANTHROPIC_API_KEY || !env.ACCOUNTS_DB ? ["down", "no_key"] : d.broken ? ["down", "db"] : OK);
 
   const beat = d.blind ? null : lastBeat(d.notes.bot), heard = beat ? { at: beat.at } : {};
-  // Ging die Datenbank eben noch nicht, hatte der Bot vielleicht noch keine Gelegenheit. Um 0 Uhr UTC endet ihre Tagesgrenze: da ist es genauso
-  const chance = Math.max(bad, Math.floor(now / DAY) * DAY);
+  // Geht die Datenbank nach einem Ausfall wieder, fehlt das Zeichen des Bots noch, bis er es das nächste Mal versucht (höchstens 5 Minuten). Die Seite
+  // sagt so lange, dass er sich nicht meldet. In den Verlauf kommt das nicht, und der Alarm wartet es ab (tools/status/check.mjs)
   let bot = OK;
   if (d.blind) bot = ["unknown", "no_db"];
   else if (!beat) bot = ["unknown", "none"];
-  else if (now - beat.at >= SILENT) bot = d.broken ? ["unknown", "no_db"] : now - chance < SILENT ? ["unknown", "none"] : ["down", "silent"];
+  else if (now - beat.at >= SILENT) bot = d.broken ? ["unknown", "no_db"] : ["down", "silent"];
   add("bot", bot, heard);
 
   for (const id of SERVERS) {
@@ -219,11 +230,10 @@ function judge(env, now, d, pagesOk, sim, bad) {
   return out;
 }
 
-/** → {at, state, parts, log, first, more}. more ist nur für Emder. Wirft nicht: gerade wenn etwas ausfällt, muss eine Antwort kommen.
- *  mem = Gedächtnis dieser Instanz: {bad: wann die Datenbank hier zuletzt nicht ging} */
-export async function check(env, base, mem, now = Date.now()) {
+/** → {at, state, parts, log, first, more}. more ist nur für Emder. Wirft nicht: gerade wenn etwas ausfällt, muss eine Antwort kommen. */
+export async function check(env, base, now = Date.now()) {
   const db = env.ACCOUNTS_DB, own = !isPreview(base), [pages, d] = await Promise.all([look(env, base), read(env, now)]), sim = await versions(env, base, pages.tags, d.notes, now);
-  let parts = judge(env, now, d, pages.ok, sim, mem.bad), seen = [];
+  let parts = judge(env, now, d, pages.ok, sim), seen = [];
   const reads = () => [LAST(db), OUTAGES(db), FIRST(db)];
 
   if (!d.broken) {
@@ -234,13 +244,10 @@ export async function check(env, base, mem, now = Date.now()) {
       seen = await steady(() => record(db, changes, [...reads(), ...(own ? [PING(db, now)] : []), ...news.map(k => VERSION(db, k, sim[k], pages.tags[k], now))]));
     } catch (e) {
       console.log("[status] Speichern: " + (e && e.message));
-      d.broken = e && e.message === "timeout" ? "no_answer" : "readonly"; parts = judge(env, now, d, pages.ok, sim, now);
+      d.broken = e && e.message === "timeout" ? "no_answer" : "readonly"; parts = judge(env, now, d, pages.ok, sim);
     }
   }
-  if (d.broken) {
-    mem.bad = now;
-    if (!d.blind) seen = await steady(() => db.batch(reads())).catch(() => []);
-  }
+  if (d.broken && !d.blind) seen = await steady(() => db.batch(reads())).catch(() => []);
 
   const [last, outages, first] = seen.map(r => r.results), was = Object.fromEntries((last || []).map(r => [r.part, r]));
   // Seit wann die Datenbank weg ist, weiß hier niemand. Schweigt der Bot, begann es mit seinem letzten Zeichen, und sein Ausfall läuft noch

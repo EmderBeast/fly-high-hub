@@ -10,7 +10,6 @@ import { run, duration, downloadLink, PAGES, TEXT } from "./check.mjs";
 
 const ROOT = new URL("../../", import.meta.url), file = p => readFileSync(new URL(p, ROOT), "utf8"), SHOW = process.argv.includes("--protokoll");
 let fails = 0; const ok = (c, m, more) => { console.log((c ? "ok   " : "FAIL ") + m + (c || more === undefined ? "" : "\n     " + JSON.stringify(more).slice(0, 1200))); if (!c) fails++; };
-{ const real = Date.now, off = 12 * 36e5 - real() % 864e5; Date.now = () => real() + off; }   // immer mittags: kurz nach 0 Uhr UTC gilt für den Bot eine Schonfrist
 const MIN = 60e3, HOUR = 36e5, V = "4.63.322", SECRET = "/geheimer-pfad/HFH-Client-latest.zip";
 const listen = h => new Promise(done => { const s = createServer(h).listen(0, "127.0.0.1", () => done({ url: "http://127.0.0.1:" + s.address().port, close: () => { s.closeAllConnections(); s.close(); } })); });
 
@@ -85,7 +84,7 @@ const titles = () => gh.issues.map(i => i.title.replace("Status: ", "") + (i.sta
   ok(r.code === 0 && gh.issues.length === 1 && i.title === "Status: Discord-Bot antwortet nicht" && i.state === "open", "Bot weg: genau ein Issue", [r, titles()]);
   ok((i.assignees[0] || {}).login === "EmderBeast" && i.body.includes("\n@EmderBeast\n") && gh.mails.length === 1, "zugewiesen an EmderBeast, eine Mail", [i, gh.mails]);
   ok(/Grund: kein Lebenszeichen seit mindestens 12 Minuten\./.test(i.body) && i.body.includes("- Seit: " + new Intl.DateTimeFormat("de-DE", { timeZone: "Europe/Berlin", day: "2-digit", month: "2-digit", year: "numeric" }).format(since)) && i.body.includes("/status/") && i.body.includes(`<!-- hub-status:bot seit=${since} -->`), "Text: Grund, Beginn, Link zur Statusseite", i.body);
-  ok(hub.hits.filter(h => h === "GET /api/status").length === 3, "erst nach drei Blicken gemeldet");
+  ok(hub.hits.filter(h => h === "GET /api/status").length === 13, "erst nach 13 Blicken gemeldet, also nach gut sechs Minuten");
   hub.hits = []; for (let n = 0; n < 4; n++) await go(); ok(gh.issues.length === 1 && gh.mails.length === 1 && !gh.comments.length && hub.hits.filter(h => h === "GET /api/status").length === 4, "vier weitere Läufe: kein zweites Issue, keine Mail, je nur ein Blick", [titles(), gh.mails]);
   hub.parts = {}; hub.log = [{ part: "bot", state: "down", code: "silent", from: since, to: since + 35 * MIN }]; r = await go();
   ok(i.state === "closed" && i.state_reason === "completed" && gh.comments.length === 1 && /^Der Discord-Bot antwortet wieder\. Dauer: etwa 35 Minuten \(.* bis \d\d:\d\d Uhr\)\.$/.test(gh.comments[0].body), "Bot wieder da: Kommentar mit der Dauer aus dem Verlauf des Hubs, Issue geschlossen", [i.state, gh.comments]);
@@ -138,11 +137,17 @@ for (const hand of [false, true]) {
   reset(); const t = Date.now(), was = [t - 4 * HOUR, t - 3 * HOUR], now2 = t - HOUR; hub.parts.bot = { state: "down", code: "silent", at: was[0], since: was[0] }; await go(); if (hand) gh.issues[0].state = "closed"; const m = gh.mails.length;
   hub.parts.bot = { state: "down", code: "silent", at: now2, since: now2 }; hub.log = [{ part: "bot", state: "down", code: "silent", from: now2, to: null }, { part: "db", state: "warn", code: "full", from: was[0], to: t - 2 * HOUR }, { part: "bot", state: "down", code: "silent", from: was[0], to: was[1] }];
   hub.hits = []; const r = await go(), [a, b] = gh.issues, n = hand ? "von Hand geschlossen" : "Issue noch offen", looks = hub.hits.filter(h => h === "GET /api/status").length;
-  ok(r.code === 0 && gh.issues.length === 2 && a.state === "closed" && a.body.includes(` ende=${was[1]} -->`) && b.state === "open" && b.body.includes(`seit=${now2} -->`) && looks === 3, `Bot war dazwischen wieder da (${n}): der alte Ausfall endet, der neue bekommt ein eigenes Issue`, [titles(), looks, gh.issues.map(i => i.body.slice(-120))]);
+  ok(r.code === 0 && gh.issues.length === 2 && a.state === "closed" && a.body.includes(` ende=${was[1]} -->`) && b.state === "open" && b.body.includes(`seit=${now2} -->`) && looks === 13, `Bot war dazwischen wieder da (${n}): der alte Ausfall endet, der neue bekommt ein eigenes Issue`, [titles(), looks, gh.issues.map(i => i.body.slice(-120))]);
   ok(hand ? gh.mails.length === m + 1 && !gh.comments.length : gh.comments.length === 1 && /Dauer: etwa 1 Stunde \(/.test(gh.comments[0].body), hand ? "die einzige Mail ist die zum neuen" : "mit der richtigen Dauer", [gh.mails, gh.comments]);
   await go(); await go(); ok(gh.issues.length === 2 && gh.open().length === 1, "danach bleibt es dabei", titles());
   hub.parts = {}; hub.log = [{ part: "bot", state: "down", code: "silent", from: now2, to: t - 30 * MIN }, { part: "bot", state: "down", code: "silent", from: was[0], to: was[1] }]; await go(); ok(!gh.open().length && b.body.includes(` ende=${t - 30 * MIN} -->`), "und das zweite schließt sich mit seinem eigenen Ende", titles());
 }
+{ // Bot: ein späteres letztes Zeichen beweist, dass er dazwischen da war, auch wenn im Verlauf nichts steht (er sagt nichts über seine Versuche)
+  reset(); const t = Date.now(); hub.parts.bot = { state: "down", code: "silent", at: t - 4 * HOUR, since: t - 4 * HOUR }; await go(); hub.parts.bot = { state: "down", code: "silent", at: t - HOUR, since: t - HOUR }; hub.log = [{ part: "bot", state: "down", code: "silent", from: t - HOUR, to: null }]; await go(); await go();
+  ok(titles().join() === "Discord-Bot antwortet nicht (zu),Discord-Bot antwortet nicht" && gh.comments.length === 1 && /Dauer: etwa 3 Stunden \(/.test(gh.comments[0].body), "Bot war dazwischen da, im Verlauf steht davon nichts: trotzdem ein neues Issue", [titles(), gh.comments]); }
+{ // Gleich nach einem Ausfall der Datenbank fehlt das Zeichen des Bots, bis er es wieder versucht: höchstens 5 Minuten
+  reset(); let n = 0; const t = Date.now(); hub.parts = { get bot() { return n++ < 10 ? { state: "down", code: "silent", at: t - 5 * HOUR, since: t - 5 * HOUR } : {}; } }; hub.fail["/wiki/"] = 500; const r = await go();
+  ok(r.code === 0 && titles().join() === "Wiki antwortet nicht" && n === 11, "Datenbank wieder da, der Bot meldet sich nach fünf Minuten: kein Alarm für ihn, alles andere wird trotzdem gemeldet", [titles(), n]); }
 { reset(); const t = Date.now(); hub.parts.bot = { state: "down", code: "silent", since: t - 4 * HOUR }; await go(); hub.parts = {}; hub.log = [{ part: "bot", state: "down", code: "silent", from: t - 2 * HOUR, to: t - HOUR }, { part: "bot", state: "down", code: "silent", from: t - 4 * HOUR, to: t - 3 * HOUR }]; await go();
   ok(!gh.open().length && /Dauer: etwa 1 Stunde \(/.test(gh.comments[0].body), "zwei Ausfälle vorbei, bevor jemand nachsah: die Dauer ist die des gemeldeten", gh.comments); }
 { // Datenbank: ist sie ganz weg, gibt es keinen Verlauf, dann bleibt es bei dem einen Issue. Geht noch Lesen, steht dort, dass sie dazwischen wieder da war

@@ -30,7 +30,8 @@ Schweigt der Bot, weiß der Hub nichts Neues über die Test server. Dann steht d
 Jeder Wechsel steht genau einmal im Verlauf, höchstens 40 Einträge je Teil. Fehlerzahlen, die älter als zwei Tage sind, räumt der Dienst weg.
 Ausfälle des Bots und der Datenbank kommen erst mit dem nächsten Lebenszeichen in den Verlauf. Ist die Datenbank weg, kann sie nämlich niemand eintragen, und wer
 später nachsieht, kann nicht unterscheiden, ob der Bot schwieg oder ob seine Zeichen nicht ankamen. Der Bot weiß es (`lost`, siehe unten).
-Direkt nach einem Ausfall der Datenbank und kurz nach 0 Uhr UTC (dann endet ihre Tagesgrenze) hat der Bot 12 Minuten Zeit, sich zu melden, bevor er als weg gilt.
+Geht die Datenbank nach einem Ausfall wieder, fehlt das Zeichen des Bots noch, bis er es das nächste Mal versucht, höchstens 5 Minuten. So lange steht er auf der Seite
+als „meldet sich nicht“. In den Verlauf kommt das nicht, und der Alarm wartet es ab.
 Die Vorschau eines Branches (`<Name>.fly-high-hub.pages.dev`) kann dieselbe Datenbank haben. Sie zeigt den Verlauf an, schreibt aber nichts hinein und zählt keine Fehler.
 
 ## Lebenszeichen des Bots
@@ -39,21 +40,29 @@ Die Vorschau eines Branches (`<Name>.fly-high-hub.pages.dev`) kann dieselbe Date
 
 ```json
 {"v": "Stand des Bots", "sim": "4.63.322", "start": 1766500000000,
- "jobs": {"match guess": 1766500000000}, "servers": [{"id": "gl", "up": true}, {"id": "jp", "up": true}]}
+ "jobs": {"match guess": 1766500000000}, "servers": [{"id": "gl", "up": true}, {"id": "jp", "up": true}],
+ "lost": [[1766499400000, 503], [1766499700000, 503]]}
 ```
 
 Nur `v` ist Pflicht. `jobs` nennt je Lauf die Zeit des letzten Erfolgs (0 oder `null` = noch nie), höchstens 20. `up` heißt: nimmt Verbindungen an.
-Kamen Zeichen nicht an, schickt der Bot im nächsten zusätzlich `"lost": [[1766500000000, 503], [1766500300000, 503]]`: jeden vergeblichen Versuch seit dem letzten,
-der ankam, mit Zeit und HTTP-Status (0 = keine Verbindung), höchstens 400. Der Hub antwortet mit 503, wenn die Datenbank nicht geht, und mit 500 bei einem Fehler im
-Dienst selbst. Zweimal hintereinander 503 steht als Ausfall der Datenbank im Verlauf. Für den Bot zählt nur die Zeit vor seinem ersten Versuch als Ausfall.
-Alles andere wird ignoriert und nicht gespeichert. Antwort: `{"ok": true}`.
+Alles andere wird ignoriert und nicht gespeichert. Antwort: `{"ok": true}`. 503 heißt: die Datenbank geht gerade nicht. 500 ist ein Fehler im Dienst selbst.
+
+`lost` nennt jeden vergeblichen Versuch seit dem letzten, der ankam: Zeit und HTTP-Status (0 = keine Verbindung), höchstens 2000. Gab es keinen, ist es `[]`.
+Daraus trägt der Hub nach, was in der Zwischenzeit war:
+
+- 12 Minuten oder länger kein Versuch: Da lief der Bot nicht.
+- Mindestens zweimal 503, weniger als 12 Minuten auseinander: Die Datenbank war weg, vom ersten bis zum Versuch nach dem letzten. Andere Fehler dazwischen ändern nichts.
+- Andere Fehler allein, zum Beispiel keine Verbindung: Wessen Schuld das war, weiß niemand, also steht dort nichts.
+
+Die Liste muss einen Neustart des Bots überstehen. Kann er das nicht versprechen, lässt er `lost` weg, dann bleibt die Zeit davor ohne Eintrag.
 
 ## Der Alarm
 
 Nach Zeitplan und nach jedem „Hub smoke test“ sieht `check.mjs` von außen nach, auch nach dem, was der Hub selbst nicht merken kann: Startseite, CC, Peak,
 Wiki, eine Datendatei, ein Video, die Anmeldung, der Status-Dienst und der Download des Clients. Dazu kommt, was `/api/status` meldet.
 
-- **Kein Fehlalarm:** Etwas muss dreimal hintereinander fehlen, mit 30 Sekunden Pause dazwischen. Ein Test server muss mindestens 6 Minuten weg sein.
+- **Kein Fehlalarm:** Etwas muss dreimal hintereinander fehlen, mit 30 Sekunden Pause dazwischen, der Bot 13-mal, also gut 6 Minuten lang. Ein Test server muss mindestens
+  6 Minuten weg sein.
 - **Eine Meldung je Ausfall:** ein Issue „Status: … antwortet nicht“ für EmderBeast. Ist der ganze Hub weg, gibt es ein Issue und nicht zehn.
 - **Ende:** Antwortet es zweimal hintereinander, schließt sich das Issue, und ein Kommentar nennt die Dauer.
 - **Von Hand geschlossen:** Für diesen Ausfall kommt kein neues Issue, für den nächsten schon.
