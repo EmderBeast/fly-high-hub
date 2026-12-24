@@ -9,7 +9,7 @@
    - von der Spielerseite zurück steht die Liste an derselben Stelle, auch in der Videoliste mit Filter
    - Runterziehen lädt neu: nur ganz oben, nur weit genug, nur auf Seiten zum Lesen, nie quer, nie in einem Fenster, nie an der Kopfleiste, nie vergrößert und
      nie, solange ein halb geschriebener Text dasteht. Am PC gibt es nichts davon
-   Nur einzelne Teile: NUR=3,17 node tools/hub/handy-test.cjs */
+   Nur einzelne Teile: NUR=3,17 node tools/hub/handy-test.cjs, so wie Safari und Firefox: tools/hub/handy-safari-test.cjs */
 "use strict";
 const { chromium } = require("playwright"), http = require("http"), fs = require("fs"), path = require("path");
 const ROOT = path.resolve(process.argv[2] || path.join(__dirname, "..", ".."));
@@ -24,9 +24,11 @@ const warte = ms => new Promise(f => setTimeout(f, ms));
 
 (async () => {
   await new Promise(f => server.listen(0, "127.0.0.1", f)); const BASE = `http://127.0.0.1:${server.address().port}`, b = await chromium.launch();
-  const auf = async (adr = "", handy = true, api = null) => {   // handy: true, false = PC, sonst die Größe eines Tablets
+  // wie: "stumm" = window.navigation sagt nicht, dass die Taste des Browsers es war (Safari, Firefox), "ohne" = es gibt window.navigation nicht (ältere Browser)
+  const auf = async (adr = "", handy = true, api = null, wie = process.env.WIE) => {   // handy: true, false = PC, sonst die Größe eines Tablets
     const c = await b.newContext(handy ? { viewport: handy === true ? { width: 390, height: 844 } : handy, isMobile: true, hasTouch: true, serviceWorkers: "block" } : { viewport: { width: 1280, height: 720 }, serviceWorkers: "block" });
     await c.route(u => u.hostname !== "127.0.0.1" && /^https?:/.test(u.protocol), r => r.abort());
+    if (wie) await c.addInitScript(wie => { if (wie === "ohne") delete window.navigation; else Object.defineProperty(NavigateEvent.prototype, "userInitiated", { get: () => false }); }, wie);
     if (api) await c.route(u => u.pathname.startsWith("/api/"), r => { const p = new URL(r.request().url()).pathname, k = Object.keys(api).find(k => p.endsWith(k)); return k ? r.fulfill({ json: api[k] }) : r.fulfill({ status: 404, body: "" }); });
     const p = await c.newPage(); p.fehler = []; p.on("pageerror", e => p.fehler.push(e.message)); p.zu = () => c.close(); p.cdp = await c.newCDPSession(p);
     p.wo = () => p.evaluate(() => (document.querySelector("#area.on") ? "Übersicht " : "") + location.hash.replace(/^#/, ""));
@@ -202,6 +204,10 @@ const warte = ms => new Promise(f => setTimeout(f, ms));
     for (let i = 0; i < 80 && !(q.app("wiki") && await q.app("wiki").evaluate(() => [...document.querySelectorAll('[role="dialog"]')].some(e => e.getClientRects().length)).catch(() => 0)); i++) await warte(100);
     await warte(500); const s = await q.evaluate(() => (history.state.fenster || {}).k), r2 = await wege(q, ["zurueck"]), weg = await q.app("wiki").evaluate(() => ![...document.querySelectorAll('[role="dialog"]')].some(e => e.getClientRects().length)), r3 = await wege(q, ["zurueck"]);
     ok(s === 1 && r2 === "wiki/diamond-calculator" && weg && r3 === "me/pick", "langsam geladen, die Einführung im Rechner geht von selbst auf: Zurück schließt nur sie", [s, r2, weg, r3].join(" | ")); await q.zu();
+    // Zum Rechner, noch beim Laden weiter und zurück: jetzt geht die Einführung ohne neuen Tipp auf, und „Vor“ muss noch gehen
+    const t = await auf("me/pick"); await t.route(u => u.pathname === "/wiki/", async r => { await warte(1500); await r.continue(); }); await t.tipp(); await t.evaluate(() => { location.hash = "wiki/diamond-calculator"; }); await warte(300); await t.tipp(); await t.evaluate(() => { location.hash = "me/compare"; }); await warte(300);
+    await t.goBack({ waitUntil: "commit" }).catch(() => {}); for (let i = 0; i < 80 && !(t.app("wiki") && await t.app("wiki").evaluate(() => [...document.querySelectorAll('[role="dialog"]')].some(e => e.getClientRects().length)).catch(() => 0)); i++) await warte(100);
+    await warte(400); const s2 = await t.evaluate(() => !!(history.state || {}).fenster), v = await wege(t, ["vor"]); ok(!s2 && v.startsWith("me/compare"), "nach „Zurück“ geht die Einführung von selbst auf: kein eigener Schritt, „Vor“ geht noch", s2 + " | " + v); await t.zu();
   };
 
   // ---------- Dieselbe Stelle ----------

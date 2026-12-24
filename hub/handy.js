@@ -43,7 +43,7 @@
   // getippt: hat jemand die Seite seit dem letzten „Zurück“ oder „Vor“ berührt? Ohne Berührung legt pruefe() keinen Schritt an: die Zurück-Taste von Chrome
   // überspringt dann alle Einträge der Seite und führt aus dem Hub hinaus (chromium/docs/history_manipulation_intervention.md, nachgemessen am 24.12.2026).
   // Geht die Seite selbst zurück (geh, das ✕ in Peak), gilt die Berührung davor weiter. taste: das letzte „Zurück“ oder „Vor“ kam vom Browser, so sagt es
-  // window.navigation in Chrome. Safari sagt dort auch bei der eigenen Taste „nein“, überspringt aber ohnehin nur den einen Eintrag ohne Berührung
+  // window.navigation in Chrome. Safari und Firefox sagen dort auch bei der eigenen Taste „nein“: für sie zählt, ob wir gerade auf einen eigenen Schritt warten
   let getippt = false, taste = false, lauf = 0, uhr = 0, ruhe = 0, ziel = 0, mit = "";
   const nummer = () => (history.state || {}).hub;
   const bald = () => { if (!uhr) uhr = setTimeout(() => { uhr = 0; pruefe(); }, 80); };
@@ -64,7 +64,7 @@
   }
   addEventListener("popstate", () => {
     const selbst = !taste && nummer() === ziel; lauf = S.lauf().richtung;   // selbst: geh() räumt nur auf, inzwischen kann schon das nächste Fenster offen sein, das bleibt
-    if (lauf && !selbst && !window.navigation) getippt = false;   // sonst weiß es „navigate“ genauer
+    if (lauf && !ziel) getippt = false;   // kommt die Taste unserem eigenen Schritt zuvor, weiß es nur „navigate“
     if (selbst && mit) history.replaceState(history.state, "", mit);
     mit = "";
     if (lauf < 0 && !selbst) offene().slice(soll()).reverse().forEach(zu);
@@ -85,7 +85,7 @@
     for (const t of ["click", "keyup", "close"]) d.addEventListener(t, bald, true);   // close: <dialog>, das jemand mit Esc schließt
     if (nav) nav.addEventListener("navigate", e => { if (e.navigationType === "traverse") { taste = e.userInitiated; if (taste) getippt = false; } });   // kommt vor „popstate“
     // Ein Schritt, der nur im Rahmen liegt, meldet sich nur dort. Das Wiki schickt „hashchange“ auch selbst (nachgeladen), das ist kein Schritt
-    if (win !== window && nav) nav.addEventListener("currententrychange", e => e.navigationType === "traverse" ? da() : bald());
+    if (win !== window && nav) nav.addEventListener("currententrychange", e => { if (e.navigationType !== "traverse") return bald(); if (!eigen && !ziel) getippt = false; da(); });   // eigen: das ✕ geht dort selbst zurück
     else if (win !== window) for (const t of ["hashchange", "popstate"]) win.addEventListener(t, e => e.isTrusted ? da() : bald());
     if (eigen) return;
     const M = new win.MutationObserver(bald);   // Fenster, die ohne Tippen auf- oder zugehen
