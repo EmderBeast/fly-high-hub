@@ -102,6 +102,7 @@
   // Vor jedem Schreiben. Der neue Stand entsteht aus dem, was dasteht (eine App: aus was, das sie kennt), und aus more. → zurücknehmen, falls es nicht ging
   function announce(k, v, more = [], was) {
     const keys = keysOf(k), m = keys[0], here = view(keys), now = Date.now(), e = [k, v, here[k]], two = keys.length > 1, one = !two && !/^hfh:acct/.test(k); if (here[k] === v || !following) return () => {}; if (deaf()) { sent = {}; return () => {}; }
+    if (two && get(SUM) === null) set(SUM, sum(here));   // das allererste Mal: Ohne sie hielte ein anderer Tab schon den ersten der beiden Einträge für alles
     if (one) trace({ [k]: v }, [was || here].concat(more)); else if (two && whole()) good = here;
     if (!waits) wait(); let z = sent[m]; const anew = !z || now - z.t > 60000 && !z.put && !z.half, knew = two && good || here;
     if (anew) z = sent[m] = { keys, knew, theirs: Object.assign({}, here), seen: [], L: [], log: get(IDS) };
@@ -184,7 +185,6 @@
   }
   function follow() {
     if (following) return; following = true; ear(); const main = document.getElementById("main"), open = main.querySelectorAll("iframe"); open.forEach(f => join(f));
-    if (get(SUM) === null) set(SUM, sum());   // ohne sie hielte ein anderer Tab beim allerersten Schreiben schon den ersten der beiden Einträge für alles
     new MutationObserver(L => { for (const m of L) m.addedNodes.forEach(f => join(f)); }).observe(main, { childList: true });
     if (open.length) window.HFHShell.reloadFrames();   // was sie bis jetzt gelesen haben, weiß hier niemand
   }
