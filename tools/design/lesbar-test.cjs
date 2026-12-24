@@ -7,7 +7,8 @@
    Im Hellen kommt dazu: Kein Bild steht verkehrt herum da. Der Browser kehrt die ganze Seite um, Bilder müssen genau einmal zurück (hub/theme.css, --h-echt).
 
    Richtwert ist 4,5 zu 1 für normale und 3 zu 1 für große Schrift (WCAG AA). Gemessen kommt bei dünner Schrift etwas weniger heraus, weil der Browser
-   Kanten glättet: Darum schlägt die Prüfung erst bei 3,7 und 2,6 an. Ausgenommen: Gesperrtes, die Positions-Münzen und Namen auf Memorys mit schwarzem Umriss */
+   Kanten glättet: Darum schlägt die Prüfung erst bei 3,7 und 2,6 an. Ausgenommen: Gesperrtes, die Positions-Münzen, Namen auf Memorys mit schwarzem Umriss
+   und kurze Hinweise unten (.toast), die zwischen beiden Fotos verschwinden können */
 "use strict";
 const { chromium } = require("playwright"), http = require("http"), fs = require("fs"), path = require("path");
 const ROOT = path.resolve(process.argv[2] || path.join(__dirname, "..", ".."));
@@ -28,7 +29,7 @@ const TEXTE = () => {
   const aus = [], name = e => { const c = typeof e.className === "string" ? e.className : ""; return e.tagName.toLowerCase() + (e.id ? "#" + e.id : "") + c.trim().split(/\s+/).filter(Boolean).slice(0, 2).map(x => "." + x).join(""); };
   for (const e of document.querySelectorAll("body *")) {
     if (/^(SCRIPT|STYLE|IFRAME|NOSCRIPT)$/.test(e.tagName) || !e.checkVisibility({ opacityProperty: true, visibilityProperty: true })) continue;
-    if (e.disabled || e.closest("[disabled], [aria-disabled=true], .posi, .mc-name")) continue;
+    if (e.disabled || e.closest("[disabled], [aria-disabled=true], .posi, .mc-name, .toast")) continue;
     const stuecke = [...e.childNodes].filter(n => n.nodeType === 3 && /[\p{L}\p{N}]/u.test(n.data)), feld = /^(INPUT|TEXTAREA|SELECT)$/.test(e.tagName) && !/^(checkbox|radio|range|color|file|hidden)$/.test(e.type) && (e.value || e.placeholder);
     if (!stuecke.length && !feld) continue; const s = getComputedStyle(e), px = parseFloat(s.fontSize), r = e.getBoundingClientRect(); if (px < 6) continue;
     const plaetze = feld ? [{ x: r.x + 3, y: r.y + 3, width: r.width - 6, height: r.height - 6 }] : stuecke.flatMap(n => { const g = document.createRange(); g.selectNodeContents(n); return [...g.getClientRects()].slice(0, 1); });
