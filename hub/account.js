@@ -417,7 +417,7 @@
   // hub/login.js merkt sich je App, was sie zuletzt gelesen oder geschrieben hat (knows), und legt in lost ab, worüber eine geschrieben hat, ohne es zu
   // kennen: knew = was sie kannte, put = was dort stand. Das kommt hier wieder dazu. Die App zeigt es erst, wenn sie neu lädt (stale).
   const lite = window.HFHAccount || {}, apps = lite.apps || {}, lost = lite.lost || [];
-  const stale = () => Object.values(apps).filter(lite.alive).flatMap(a => [...a.knows].filter(([k, v]) => !still(k) && v !== ls.get(k)).map(z => z[0]));
+  const stale = () => Object.values(apps).filter(lite.alive || (() => false)).flatMap(a => [...a.knows].filter(([k, v]) => !still(k) && v !== ls.get(k)).map(z => z[0]));
   function mend() {
     if (lost.length) load();
     for (let z; z = lost.shift();) {

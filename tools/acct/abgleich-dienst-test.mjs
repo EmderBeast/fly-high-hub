@@ -57,6 +57,10 @@ const it = (k, v, age = 0) => ({ k, v, age });
   ok(r.ok && p.items.length === 1 && p.items[0].v === null, "Löschen kommt als Eintrag ohne Wert an");
   r = await b("sync?since=6&dev=geraetb&uid=" + U1 + "&also=" + encodeURIComponent(JSON.stringify(["hfh:own", "hfh:gibtsnicht"])));
   ok(r.items.length === 1 && r.items[0].v === "O1", "auf Wunsch kommt ein bestimmter Schlüssel mit, auch wenn er nicht neu ist");
+  // Die echten Nummern haben 16 Stellen (Uhrzeit und Tab, send in hub/account.js). D1 bindet Zahlen als Kommazahl, und die schriebe es als Text auf 15 Stellen gerundet
+  // (1.76653440012304e+15). Das Gerät fände seine Sendung dann nicht wieder. Die Datenbank hier rundet nicht, darum zählt, was im Text steht
+  const lang = 1766534400123037; r = await b("sync", von("geraetb", lang, D.rev(), [it("hfh:pins", "P3")])); const text = D.raw.prepare(`SELECT sync FROM users WHERE id = ?`).get(U1).sync, r3 = await b("sync?since=0&dev=geraetb&uid=" + U1);
+  ok(r.ok && r3.got === lang && new RegExp(`"geraetb":\\[${lang},\\d+\\]`).test(text), "auch eine Nummer mit 16 Stellen steht genau da");
 }
 { // Zwei Einträge, die nur zusammen stimmen (Profile und Konten des Simulators): Schickt ein Gerät nur einen davon, nennt es den anderen dazu
   const D = await dienst(), a = await D.neu("a"), b = await D.neu("b"), P = "hfh-cc-sim-v1:profiles", KO = "hfh-cc-sim-v1:accounts", von = (dev, n, since, items, mehr) => ({ dev, n, since, uid: U1, items, ...mehr });

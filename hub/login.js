@@ -97,12 +97,13 @@
   // past: unsere Stände vor own, der jüngste zuerst. latest: was dieser Tab zuletzt geschrieben hat. seen: was wir seitdem vom anderen gehört haben, ohne das,
   // woraus ein späterer Stand von ihm entstanden ist (nur bei einzelnen Einträgen)
   const past = {}, latest = {};
-  let first = 0, hears = false; const deaf = () => !hears && first && Date.now() - first > 3000;   // deaf: Dieser Browser meldet nichts. Dann wartet auch niemand darauf
+  // deaf: Dieser Browser meldet nichts. Dann wartet auch niemand darauf. Gezählt werden Pausen, nicht Sekunden: Lädt gerade eine App, kommt so lange auch keine Meldung an
+  let hears = false, waits = 0; const deaf = () => !hears && waits > 9, wait = () => { if (!hears && ++waits < 10) setTimeout(wait, 300); };
   // Vor jedem Schreiben. Der neue Stand entsteht aus dem, was dasteht (eine App: aus was, das sie kennt), und aus more. → zurücknehmen, falls es nicht ging
   function announce(k, v, more = [], was) {
     const keys = keysOf(k), m = keys[0], here = view(keys), now = Date.now(), e = [k, v, here[k]], two = keys.length > 1, one = !two && !/^hfh:acct/.test(k); if (here[k] === v || !following) return () => {}; if (deaf()) { sent = {}; return () => {}; }
     if (one) trace({ [k]: v }, [was || here].concat(more)); else if (two && whole()) good = here;
-    let z = sent[m]; first = first || now; const anew = !z || now - z.t > 60000 && !z.put && !z.half, knew = two && good || here;
+    if (!waits) wait(); let z = sent[m]; const anew = !z || now - z.t > 60000 && !z.put && !z.half, knew = two && good || here;
     if (anew) z = sent[m] = { keys, knew, theirs: Object.assign({}, here), seen: [], L: [], log: get(IDS) };
     let size = 0; if (one || two && anew) z.past = past[m] = [knew].concat(past[m] || []).filter((o, i) => { for (const q of keys) size += (o[q] || "").length; return i < 3 || i < 60 && size < 4e6; });
     if (here[k] === z.theirs[k]) z.late = false;

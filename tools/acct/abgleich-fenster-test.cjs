@@ -31,7 +31,8 @@ let bad = 0; const ok = (c, msg, more) => { console.log((c ? "ok   " : "FAIL ") 
       shown: async () => (await app()).$$eval("[data-tsel] option", L => L.map(o => o.textContent)), stored: () => p.evaluate(k => (JSON.parse(localStorage.getItem(k) || "null") || { list: [] }).list, TEAMS),
       toast: () => p.$eval("#acctToast", e => e.classList.contains("on") ? e.querySelector("span").textContent : ""),
       add: async team => { const f = await app(); await f.click("[data-tnew]"); await self.rename(team); },
-      rename: async team => { const f = await app(); await f.click("[data-tren]"); await f.fill(".tb-top input", team); await f.press(".tb-top input", "Enter"); await f.waitForSelector("[data-tsel]"); },
+      // Lädt die App genau dazwischen neu (eben kam etwas aus dem Konto), ist das Eingabefeld weg. Dann tippt man noch einmal darauf
+      rename: async team => { for (let i = 0; ; i++) try { const f = await app(), o = { timeout: i < 3 ? 3000 : 12000 }; await f.click("[data-tren]", o); await f.fill(".tb-top input", team, o); await f.press(".tb-top input", "Enter", o); return void await f.waitForSelector("[data-tsel]"); } catch (e) { if (i > 2) throw e; } },
       select: async team => { const f = await app(); await f.selectOption("[data-tsel]", { label: team }); },
       pick: async n => { const f = await app(); await f.locator("[data-pick]").nth(n).click(); },   // nächster freier Platz
       sees: async (...names) => { for (let i = 0; i < 60; i++) { const L = await self.shown().catch(() => []); if (names.every(x => L.includes(x))) return true; await sleep(100); } return false; },

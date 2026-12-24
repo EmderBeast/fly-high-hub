@@ -242,7 +242,7 @@ async function push(req, env, user) {
     const tied = Array.isArray(body.with) ? parse(list(body.with)) : [];   // gehört zu einem der Einträge: Gibt es davon Neueres, passt die Sendung nicht
     for (const k of done) { const rest = (note.o && note.o[k] || []).filter(r => r !== body.done[k]); o[k] = rest.length ? rest : null; }
     const patch = { m: mark, d: older(note.d), o }, me = user.th.slice(0, 12); if (note.s && note.s[me]) patch.s = { [me]: null };
-    stmts.push(db.prepare(`UPDATE users SET rev = rev + 1, seen = ?1, sync = json_set(json_patch(COALESCE(sync, '{}'), ?2), ?5, json_array(?6, rev + 1))
+    stmts.push(db.prepare(`UPDATE users SET rev = rev + 1, seen = ?1, sync = json_set(json_patch(COALESCE(sync, '{}'), ?2), ?5, json_array(CAST(?6 AS INTEGER), rev + 1))
       WHERE id = ?3 AND rev >= ?4 AND COALESCE(json_extract(sync, ?5 || '[0]'), 0) < ?6
         AND NOT EXISTS (SELECT 1 FROM items WHERE uid = ?3 AND rev > ?4 AND k IN (SELECT value FROM json_each(?7)))`).bind(now, JSON.stringify(patch), uid, since, `$.d."${body.dev}"`, body.n, JSON.stringify(items.map(i => i.k).concat(done, tied))));
   } else {

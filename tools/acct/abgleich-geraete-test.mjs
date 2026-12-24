@@ -540,6 +540,10 @@ const SZENEN = {
       ok(!rot.length, "beide speichern zugleich, dann eins noch einmal, bevor das andere etwas davon hört" + kurz(rot)); }
     { const rot = []; for (const n of [3, 8, 25]) for (const um of [false, true]) { const { W, B, t1, t2 } = await zwei(400); for (let r = 0; r < 2; r++) { const los = [() => auf.tbNeu(t1, B), () => auf.tbNeu(t2, B)]; if (um) los.reverse(); for (const f of los) await f(); for (let i = 0; i < n; i++) { await W.warte(40); await auf.tbNeu(t2, B); } } await W.warte(MIN); await ausklingen(W); if (rest(W, B)) rot.push(n + (um ? " umgekehrt" : "") + rest(W, B)); }
       ok(!rot.length, "eins speichert ohne Pause, das andere zweimal dazwischen" + kurz(rot)); }
+    // Lädt oder rechnet ein Fenster lange ohne Pause, hört es so lange nichts. Das heißt nicht, dass dieser Browser nichts meldet (deaf in hub/login.js)
+    { const rot = []; for (const s of [2, 4, 8]) for (const um of [false, true]) { const W = await welt(), B = buch(), pc = await W.geraet("PC", { prozesse: true, traege: 1 }), t2 = pc.tab; await W.warte(5 * S); const t1 = await pc.auf(); t1.frei = uhr + (s + 1) * S;
+        const los = [() => auf.tbNeu(t2, B), () => auf.tbNeu(t1, B)]; if (um) los.reverse(); for (const f of los) await f(); await W.warte(s * S); await auf.tbNeu(t1, B); await W.warte(MIN); await ausklingen(W); if (rest(W, B)) rot.push(s + " s" + (um ? " umgekehrt" : "") + rest(W, B)); }
+      ok(!rot.length, "beide speichern zugleich, eins ist dabei noch beim Laden und hört erst Sekunden später davon" + kurz(rot)); }
   },
   "Zwei Tabs, ein weggelegtes Gerät": async () => {
     // Die Seite lädt eine App neu oder der Browser hält sie an, während noch Meldungen unterwegs sind
