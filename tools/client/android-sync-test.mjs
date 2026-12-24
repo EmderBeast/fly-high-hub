@@ -293,8 +293,11 @@ assert.equal(accounts.list.length,3,"no duplicate profile after login");
   user = {id:"d"}; hub = await page();
   assert.deepEqual([posts.length, count()], [sent, 1]);
   assert.match(hub.html(), /loaded while you were not signed in/);
+  hub.action("android-skip"); user = null; win.HFHAccount = {on:false}; hub = await page(); await login(hub); hub = await page(); later();
+  delete win.HFHAccount; count(); sent = posts.length; user = {id:"d"}; hub = await page();
+  assert.deepEqual([posts.length, count()], [sent + 1, 0], "two failures in a row: still a guess that can be right");
   // no guess: loaded while signed in, the upload failed and then the session ran out. Sent when the same account is back
-  hub.action("android-skip"); fail = true; await login(hub); fail = false;
+  fail = true; await login(hub); fail = false;
   user = null; hub = await page(); later(); count(); sent = posts.length;
   user = {id:"d"}; hub = await page();
   assert.deepEqual([posts.length, count()], [sent + 1, 0]);
