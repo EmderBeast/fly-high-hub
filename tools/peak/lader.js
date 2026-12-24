@@ -99,7 +99,7 @@ H.teilVon = tab => { const n = ANSICHT[tab]; return n && !da[n] ? n : null; };
 H.lazy = (u, neu) => gestartet[u] || hole(u, false, neu).then(() => gelesen).then(() => starte(u));
 // Diese Dateien laufen wie früher an ihrem Platz in der Seite: die empfohlenen Potentials immer (ein neu gewählter Spieler bekommt sie gleich), das
 // Inventar, wenn eines eingetragen ist oder ein Konto zum Einlesen bereitliegt (CC-Seite, Konten). Kommt eine nicht an, startet die Seite ohne sie,
-// und der Teil „gleich“ oder die Ansicht holt sie noch einmal
+// und nach der ersten Zeichnung (vorrat) oder mit der Ansicht kommt sie noch einmal
 const mitInventar = !!(merker(praefix + 'inv') || merker('hfh:konto:cap:peak')), amPlatz = u => u !== 'peak-inv.js' || mitInventar, melde = {};
 H.mit = u => {
   if (!amPlatz(u)) return;
@@ -183,6 +183,7 @@ const holeSpaeter = async () => { for (const u of spaeter) { spaeter.delete(u); 
 H.lazyIdle = u => { if (gestartet[u] || spart()) return; spaeter.add(u); if (ausgeruht) holeSpaeter(); };
 async function vorrat() {
   H.teil('gleich').catch(() => { /* beim nächsten Besuch oder mit der Ansicht */ });
+  for (const u of MIT) if (amPlatz(u)) H.lazy(u).catch(() => {});                       // kam beim Öffnen nicht an? Jede für sich, damit eine die anderen nicht aufhält
   await still(); if (spart()) return;
   grund('#side'); if (D.fonts) D.fonts.load('1em "JetBrains Mono"').catch(() => { /* ohne sie die Schrift des Geräts */ });   // Zahlen: nicht jede Ansicht zeigt welche
   for (const n of LEERLAUF) { await frei(); await H.teil(n, true).catch(() => { /* kommt mit der Ansicht */ }); }

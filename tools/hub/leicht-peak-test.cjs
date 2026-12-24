@@ -194,7 +194,9 @@ const kb = (n) => Math.round(n / 1024);
     let p = await auf('/#peak/lineup', { sparen: true }), f = await p.bereit(ANSICHT.lineup);
     pruef(...((x) => [x[0], 'ein neuer Spieler steht gleich mit seinen empfohlenen Potentials im Team', x[1]])(await neuer(f))); await p.zu();
     let n = 0; bremse = (u) => (/\/peak-pot-data\.js$/.test(u) && n++ < 2 ? -1 : 0); p = await auf('/#peak/lineup', { sparen: true }); f = await p.bereit(ANSICHT.lineup); await f.waitForFunction(() => window.PEAK_POT, null, { timeout: 5000 }).catch(() => {});
-    pruef(...((x) => [x[0] && n === 3, 'auch wenn die Datei dafür beim Öffnen nicht ankam: die Seite holt sie gleich noch einmal', n + ' Anfragen ' + x[1]])(await neuer(f))); await p.zu(); bremse = null;
+    pruef(...((x) => [x[0] && n === 3, 'auch wenn die Datei dafür beim Öffnen nicht ankam: die Seite holt sie gleich noch einmal', n + ' Anfragen ' + x[1]])(await neuer(f))); await p.zu();
+    bremse = (u) => (/\/peak-pot-data\.js$/.test(u) ? -1 : 0); p = await auf('/#peak/lineup', { sparen: true }); f = await p.bereit(ANSICHT.lineup); await f.locator('#court .bstage .com-b').waitFor({ timeout: 8000 }).catch(() => {});
+    pruef(await f.locator('#court .bstage .com-b').count() === 1 && await f.evaluate(() => !!HFH.peakInv && !window.PEAK_POT), 'kommt sie gar nicht an, gehen „Share & get help“ und das Inventar trotzdem'); pruef(!p.fehler.length, 'keine Skriptfehler', p.fehler.join(' | ')); await p.zu(); bremse = null;
 
     // Karten, die es seit der Berechnung der Tierliste auch in Global gibt
     p = await auf('/#peak/tierlist', { sparen: true }); f = await p.bereit('#view .tl-tile, #view [data-tl], #view .panel'); await f.waitForFunction(() => window.HFH && HFH.PEAK_TIER, null, { timeout: 15000 });

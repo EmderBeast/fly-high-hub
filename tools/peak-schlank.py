@@ -94,7 +94,7 @@ LADER_A = '<!-- peak-lader: von tools/peak-schlank.py aus tools/peak/lader.js ei
 LADER_Z = '<!-- /peak-lader -->\n'
 LADER_VOR = '</head><body>\n<!doctype html>'       # Ende des ersten Kopfs
 TEILE = {
-    'gleich': ['../com/lib.js', 'comtake.js', 'peak-inv.js', 'peak-pot-data.js'],      # sofort nach der ersten Zeichnung
+    'gleich': ['../com/lib.js', 'comtake.js', 'peak-inv.js'],      # sofort nach der ersten Zeichnung
     'meta': ['peak-matchups.css', 'peak-why.css', 'peak-up-v3.css', 'peak-bench-why.js', 'peak-tier-data-v2.js', 'peak-pot-data.js', 'peak-hb.js', 'peak-why.js',
              'peak-fit-data.js', 'peak-fit.js', 'peak-up-v3.js', 'memcond-data.js', 'memwhy.js', 'teamwhy.js'],
     'tier': ['peak-tier.css', 'peak-tier-look.css', 'peak-tier-data-v2.js', 'peak-pot-data.js', 'memcond-data.js', 'memwhy.js', 'teamwhy.js'],

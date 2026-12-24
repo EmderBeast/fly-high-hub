@@ -104,7 +104,7 @@ function controller() {
     hasInv: () => { const v = invData(); return v.pots.length > 0 || Object.keys(v.mems).length > 0; },
     invHint: () => T('Für „aus deinem Inventar“ trag unter „Inventar“ deine Teile und Memories ein (oder hol dein Konto aus dem HFH Client). Ohne sie rechnet die Seite nur „allgemein“.', 'For “from your inventory” enter your pieces and memories under “Inventory” (or take your account from the HFH Client). Without them the page only calculates “in general”.'),
     // peak-inv.js kommt nach dem ersten Blick und ist beim ersten Antippen vielleicht noch nicht da, peak-pot-data.js nur nach einem Fehler (tools/peak/lader.js)
-    load: () => Promise.all([load('/pot/data.js'), load('/pot/mem-data.js'), window.PEAK_POT || !HFH.lazy ? null : HFH.lazy('peak-pot-data.js'), INVM.potOf || !HFH.lazy ? null : HFH.lazy('peak-inv.js').then(HFH.invDa)]),
+    load: () => Promise.all([load('/pot/data.js'), load('/pot/mem-data.js'), window.PEAK_POT || !HFH.lazy ? null : HFH.lazy('peak-pot-data.js').catch(() => null), INVM.potOf || !HFH.lazy ? null : HFH.lazy('peak-inv.js').then(HFH.invDa)]),
     makeEnv: async side => makeEnv(side),
     name: id => short(id), memName: id => (D.memById[id] || {}).name || String(id),
     head: id => { try { return headOf(id); } catch (e) { return ''; } },
