@@ -12,7 +12,8 @@
       ev: "Kostenlose Belohnungen aus Events mitzählen", evT: "Check-in, Sterne, Stufen, Rang, kostenlose Schritte im Chain Pack und die 5 SP-Tickets aus jedem SP-Event-Shop.",
       pred: "🔮 Prognosen", predT: "Geschätzte Banner und vorhergesagte Events mitrechnen",
       sum: (a, w) => `Etwa <b>${a}</b> Diamanten am Tag. Das sind ${w} pro Woche.`, sumP: (a, g, p, w) => `Etwa <b>${a}</b> Diamanten am Tag (${g} aus dem Spiel und ${p} aus Pässen). Das sind ${w} pro Woche.`,
-      edit: "Einzelne Beträge ändern", pulls: (n) => `reicht für ${n} SP-Züge` },
+      edit: "Einzelne Beträge ändern", pulls: (n) => `reicht für ${n} SP-Züge`,
+      n: { "Maintenance": "Wartung", "Chain Pack (free steps)": "Chain Pack (kostenlose Schritte)", "Other events": "Andere Events", "Triple Clash shop": "Triple-Clash-Shop", "Match Streak shop": "Match-Streak-Shop", "Bonus Training shop": "Bonus-Training-Shop" } },
     en: { nav: { dia: "Diamonds", pull: "Pull planner", char: "Character planner" }, navL: "View", h: "Where your diamonds come from", intro: "Typical values of an active player. Turn off what you don't collect.",
       g: { dailies: "Daily missions and training", ranks: "Rank rewards", extras: "Club, events and extras", base: "Weekly mission, weekend, maintenance", shops: "Tickets from the monthly shops", own: "Your own income" },
       pd: (n) => `${n} diamonds a day`, pm: (l) => `tickets a month: ${l}`, off: "off", mem: "Memory", passH: "Monthly passes (real money)", pass: ["Monthly pass", "Premium monthly pass"], day: (n) => `+${n} a day`,
@@ -26,21 +27,24 @@
       ev: "Contar recompensas gratis de eventos", evT: "Check-in, estrellas, fases, ranking, pasos gratis del Chain Pack y los 5 tickets SP de cada tienda de evento SP.",
       pred: "🔮 Predicciones", predT: "Contar banners estimados y eventos previstos",
       sum: (a, w) => `Unos <b>${a}</b> diamantes al día. Son ${w} por semana.`, sumP: (a, g, p, w) => `Unos <b>${a}</b> diamantes al día (${g} del juego y ${p} de pases). Son ${w} por semana.`,
-      edit: "Cambiar cantidades sueltas", pulls: (n) => `alcanza para ${n} tiradas SP` },
+      edit: "Cambiar cantidades sueltas", pulls: (n) => `alcanza para ${n} tiradas SP`,
+      n: { "Maintenance": "Mantenimiento", "Chain Pack (free steps)": "Chain Pack (pasos gratis)", "Other events": "Otros eventos", "Triple Clash shop": "Tienda de Triple Clash", "Match Streak shop": "Tienda de Match Streak", "Bonus Training shop": "Tienda de Bonus Training" } },
     fr: { nav: { dia: "Diamants", pull: "Plan de tirages", char: "Plan de personnage" }, navL: "Vue", h: "D'où viennent tes diamants", intro: "Valeurs habituelles d'un joueur actif. Désactive ce que tu ne récupères pas.",
       g: { dailies: "Missions quotidiennes et entraînement", ranks: "Récompenses de rang", extras: "Club, événements et extras", base: "Mission hebdo, week-end, maintenance", shops: "Tickets des boutiques mensuelles", own: "Tes propres revenus" },
       pd: (n) => `${n} diamants par jour`, pm: (l) => `tickets par mois : ${l}`, off: "désactivé", mem: "mémoire", passH: "Passes mensuels (argent réel)", pass: ["Passe mensuel", "Passe mensuel premium"], day: (n) => `+${n} par jour`,
       ev: "Compter les récompenses gratuites des événements", evT: "Check-in, étoiles, étapes, classement, étapes gratuites du Chain Pack et les 5 tickets SP de chaque boutique d'événement SP.",
       pred: "🔮 Prévisions", predT: "Compter les bannières estimées et les événements prévus",
       sum: (a, w) => `Environ <b>${a}</b> diamants par jour. Cela fait ${w} par semaine.`, sumP: (a, g, p, w) => `Environ <b>${a}</b> diamants par jour (${g} du jeu et ${p} des passes). Cela fait ${w} par semaine.`,
-      edit: "Modifier les montants un par un", pulls: (n) => `assez pour ${n} tirages SP` },
+      edit: "Modifier les montants un par un", pulls: (n) => `assez pour ${n} tirages SP`,
+      n: { "Chain Pack (free steps)": "Chain Pack (étapes gratuites)", "Other events": "Autres événements", "Triple Clash shop": "Boutique Triple Clash", "Match Streak shop": "Boutique Match Streak", "Bonus Training shop": "Boutique Bonus Training" } },
     pt: { nav: { dia: "Diamantes", pull: "Plano de giros", char: "Plano de personagem" }, navL: "Visão", h: "De onde vêm seus diamantes", intro: "Valores comuns de um jogador ativo. Desligue o que você não coleta.",
       g: { dailies: "Missões diárias e treino", ranks: "Recompensas de ranking", extras: "Clube, eventos e extras", base: "Missão semanal, fim de semana, manutenção", shops: "Tickets das lojas mensais", own: "Suas próprias rendas" },
       pd: (n) => `${n} diamantes por dia`, pm: (l) => `tickets por mês: ${l}`, off: "desligado", mem: "memória", passH: "Passes mensais (dinheiro real)", pass: ["Passe mensal", "Passe mensal premium"], day: (n) => `+${n} por dia`,
       ev: "Contar recompensas grátis de eventos", evT: "Check-in, estrelas, fases, ranking, passos grátis do Chain Pack e os 5 tickets SP de cada loja de evento SP.",
       pred: "🔮 Previsões", predT: "Contar banners estimados e eventos previstos",
       sum: (a, w) => `Cerca de <b>${a}</b> diamantes por dia. São ${w} por semana.`, sumP: (a, g, p, w) => `Cerca de <b>${a}</b> diamantes por dia (${g} do jogo e ${p} de passes). São ${w} por semana.`,
-      edit: "Mudar valores um a um", pulls: (n) => `dá para ${n} giros SP` } };
+      edit: "Mudar valores um a um", pulls: (n) => `dá para ${n} giros SP`,
+      n: { "Maintenance": "Manutenção", "Chain Pack (free steps)": "Chain Pack (passos grátis)", "Other events": "Outros eventos", "Triple Clash shop": "Loja da Triple Clash", "Match Streak shop": "Loja da Match Streak", "Bonus Training shop": "Loja da Bonus Training" } } };
   const L = () => { const l = (document.documentElement.lang || "en").slice(0, 2); return T[l] ? l : "en"; };
   const esc = (s) => String(s == null ? "" : s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
   const num = (v, d) => new Intl.NumberFormat(L(), { maximumFractionDigits: d || 0 }).format(v);
@@ -62,7 +66,7 @@
   }
   function rowHtml(g, d, x) {
     const l = d.by[g] || [], act = l.filter((s) => s.on).length; if (g === "own" && !l.length) return "";
-    const list = l.map((s) => `<span class="${s.on ? "" : "off"}">${esc(s.name)}${+s.amount ? " " + num(+s.amount) : ""}</span>`).join(" · ");
+    const list = l.map((s) => `<span class="${s.on ? "" : "off"}">${esc((x.n || {})[s.name] || s.name)}${+s.amount ? " " + num(+s.amount) : ""}</span>`).join(" · ");
     return `<div class="ds-g"><label class="ds-l"><input type="checkbox" data-dsg="${g}"${act ? " checked" : ""}${act && act < l.length ? ' data-part="1"' : ""}><b>${x.g[g]}</b></label><span class="ds-v">${act ? gives(d.rows(g), x) || "0" : x.off}</span><small>${list}</small></div>`;
   }
   /* Drei Ansichten wie die Seiten „Diamanten“ und „Pull-Planer“ im Client, „Dein Stand“ steht über allen. Die letzte Ansicht bleibt gemerkt. */
