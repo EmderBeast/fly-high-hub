@@ -44,14 +44,18 @@
   // überspringt dann alle Einträge der Seite und führt aus dem Hub hinaus (chromium/docs/history_manipulation_intervention.md, nachgemessen am 24.12.2026).
   // Geht die Seite selbst zurück (geh, das ✕ in Peak), gilt die Berührung davor weiter. taste: das letzte „Zurück“ oder „Vor“ kam vom Browser, so sagt es
   // window.navigation in Chrome. Safari und Firefox sagen dort auch bei der eigenen Taste „nein“: für sie zählt, ob wir gerade auf einen eigenen Schritt warten
-  let getippt = false, taste = false, lauf = 0, uhr = 0, ruhe = 0, ziel = 0, mit = "", vorbei = null;
+  // wartet: Fenster zu und sofort die nächste Seite gewählt, während geh() noch unterwegs ist. Der Browser landet danach trotzdem auf der alten Seite. Darum hält
+  // halte() die neue an, bis der Schritt angekommen ist (Browser ohne window.navigation können das nicht)
+  let getippt = false, taste = false, lauf = 0, uhr = 0, ruhe = 0, ziel = 0, mit = "", wartet = null;
   const nummer = () => (history.state || {}).hub;
   const bald = () => { if (!uhr) uhr = setTimeout(() => { uhr = 0; pruefe(); }, 80); };
   const geh = n => { ruhe = Date.now() + 3000; ziel = nummer() + n; history.go(n); };   // bis der Browser dort ist, sieht pruefe() noch den alten Eintrag
   const da = () => { ruhe = ziel = 0; bald(); };
+  const halte = seite => { if (ziel) wartet = seite; return !!ziel; };
+  const weiter = ja => { const seite = wartet; wartet = null; if (seite && ja) seite(); };
   function pruefe() {
     if (Date.now() < ruhe) return bald();
-    if (ziel) { ziel = 0; const s = Object.assign({}, history.state); delete s.fenster; history.replaceState(s, ""); }   // dorthin geht es nicht: nicht immer wieder versuchen
+    if (ziel) { ziel = 0; const s = Object.assign({}, history.state); delete s.fenster; history.replaceState(s, ""); if (wartet) { weiter(true); return bald(); } }   // dorthin geht es nicht: nicht immer wieder versuchen
     const f = schild(), k = soll(), w = offene().length, vor = lauf > 0; lauf = 0;   // die Richtung gilt nur für die Prüfung direkt nach dem Schritt
     if (w > k && getippt) try {
       S.schritt(); history.replaceState(Object.assign({ fenster: { ort: hier(), k: k + 1, n: history.length, innen: fremd() } }, history.state), "");
@@ -64,29 +68,29 @@
   }
   addEventListener("popstate", () => {
     const selbst = !taste && nummer() === ziel; lauf = S.lauf().richtung;   // selbst: geh() räumt nur auf, inzwischen kann schon das nächste Fenster offen sein, das bleibt
-    // Fenster zu und sofort eine andere Seite gewählt, während geh() noch unterwegs ist: der Browser landet danach trotzdem bei der alten. Dann noch einmal zur neuen
-    if (ziel && !selbst && !lauf) vorbei = [ziel, location.hash, Date.now() + 1500];
-    else if (vorbei) { const [nr, neu, bis] = vorbei; vorbei = null; if (!taste && nummer() === nr && Date.now() < bis) { da(); location.hash = neu; return; } }
     if (lauf && !ziel) getippt = false;   // kommt die Taste unserem eigenen Schritt zuvor, weiß es nur „navigate“
     if (selbst && mit) history.replaceState(history.state, "", mit);
     mit = "";
     if (lauf < 0 && !selbst) offene().slice(soll()).reverse().forEach(zu);
-    da();
+    da(); weiter(selbst);
   });
   addEventListener("pageshow", e => { if (e.persisted) getippt = false; da(); });   // persisted: von einer anderen Seite zurück, der Hub war nur angehalten
-  // Ein Link im Fenster ersetzt dessen Schritt: ein „Zurück“ führt zur Seite davor, ein „Vor“ wieder her
+  // Ein Link im Fenster ersetzt dessen Schritt: ein „Zurück“ führt zur Seite davor, ein „Vor“ wieder her. Räumt geh() ihn schon weg, wartet der Link so lange
   document.addEventListener("click", e => {
     const a = e.target.closest && e.target.closest("a[href]"), f = schild();
     if (!a || !f || e.defaultPrevented || e.button || e.ctrlKey || e.metaKey || e.shiftKey || e.altKey || a.target && a.target !== "_self" || a.hasAttribute("download") || !a.closest(FENSTER + ", #side")) return;
     if (a.origin !== location.origin || a.href === location.href || f.ort !== hier() || f.n !== history.length) return;
-    e.preventDefault(); if (a.pathname !== location.pathname) ruhe = Date.now() + 5000;
-    location.replace(a.href);
+    e.preventDefault(); const auf = wie => { if (a.pathname !== location.pathname) ruhe = Date.now() + 5000; location[wie](a.href); };
+    if (!halte(() => auf("assign"))) auf("replace");
   });
   function hoere(win) {
     const d = win.document, eigen = EIGEN.test(win.location.pathname), nav = win.navigation;
     for (const t of ["pointerup", "keydown", "click"]) d.addEventListener(t, e => { if (e.isTrusted && e.key !== "Escape") getippt = true; }, true);   // die Sprachausgabe schickt nur „click“
     for (const t of ["click", "keyup", "close"]) d.addEventListener(t, bald, true);   // close: <dialog>, das jemand mit Esc schließt
-    if (nav) nav.addEventListener("navigate", e => { if (e.navigationType === "traverse") { taste = e.userInitiated; if (taste) getippt = false; } });   // kommt vor „popstate“
+    if (nav) nav.addEventListener("navigate", e => {   // kommt vor „popstate“
+      if (e.navigationType === "traverse") { taste = e.userInitiated; if (taste) getippt = false; }
+      else if (e.navigationType === "push" && e.hashChange && halte(() => { S.neu(); win.location.hash = new URL(e.destination.url).hash; })) e.preventDefault();
+    });
     // Ein Schritt, der nur im Rahmen liegt, meldet sich nur dort. Das Wiki schickt „hashchange“ auch selbst (nachgeladen), das ist kein Schritt
     if (win !== window && nav) nav.addEventListener("currententrychange", e => { if (e.navigationType !== "traverse") return bald(); if (!eigen && !ziel) getippt = false; da(); });   // eigen: das ✕ geht dort selbst zurück
     else if (win !== window) for (const t of ["hashchange", "popstate"]) win.addEventListener(t, e => e.isTrusted ? da() : bald());
@@ -146,6 +150,6 @@
   function app(win) {   // eine frisch geladene App im Rahmen
     try { if (win.__handy) return; win.__handy = true; hoere(win); ziehen(win); bald(); } catch (e) {}
   }
-  window.HFHHandy = { app };
+  window.HFHHandy = { app, halte };
   hoere(window); ziehen(window); bald();
 })();

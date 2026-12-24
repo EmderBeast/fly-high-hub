@@ -437,7 +437,7 @@
           zurueckBis = 0;   // was jetzt kommt, ist eine neue Seite
           const b = e.target.closest && e.target.closest("button"); if (!b) return;
           const i = navButtons(id).indexOf(b); if (i < 0 || !PAGES[id][i]) return;
-          sub[id] = PAGES[id][i]; if (cur === id && !curArea) setHash();
+          sub[id] = PAGES[id][i]; if (cur === id && !curArea && !(window.HFHHandy && HFHHandy.halte(setHash))) setHash();
         }, true); } catch (e) {}
         if (id === "peak") try {   // Peak wechselt die Seite auch selbst ("Als mein Team" …): Adresse, Menü und Hilfe ziehen nach, "Zurück" führt zur Seite davor
           const nav = frames.peak.contentDocument.querySelector(".snav");
@@ -445,7 +445,8 @@
             const i = navButtons("peak").findIndex(b => b.hasAttribute("aria-current")), p = i >= 0 && PAGES.peak[i];
             if (!p || p === sub.peak) return;
             sub.peak = p; if (cur !== "peak" || curArea) return;
-            schritt(null, "#" + pretty("peak/" + p)); hashAt = location.hash; setHash();   // pushState löst kein hashchange aus, hashAt zieht sonst nicht nach
+            const neu = () => { schritt(null, "#" + pretty("peak/" + p)); hashAt = location.hash; setHash(); };   // pushState löst kein hashchange aus, hashAt zieht sonst nicht nach
+            if (!(window.HFHHandy && HFHHandy.halte(neu))) neu();
           }).observe(nav, { subtree: true, childList: true, attributes: true, attributeFilter: ["aria-current"] });
         } catch (e) {}
         if (id === "cc") { try { ["click", "keyup"].forEach(ev => frames.cc.contentDocument.addEventListener(ev, () => setTimeout(ccMetaSync, 60, false, true), true)); } catch (e) {} ccMetaSync(); }
@@ -1258,7 +1259,7 @@
 
   // Öffnen: Teams werden eingespielt, alles andere ist eine Adresse
   function pinOpen(id) {
-    const p = pinRaw().find(x => x.id === id); if (!p) return;
+    const p = pinRaw().find(x => x.id === id); if (!p || window.HFHHandy && HFHHandy.halte(() => pinOpen(id))) return;
     if (p.k === "ccteam") return openCcTeam(p);
     if (p.k === "peakteam") return openPeakTeam(p);
     if (location.hash.slice(1) === p.h) route(p.h); else location.hash = p.h;
@@ -1467,7 +1468,7 @@
     const r = currentRoute(), art = !curArea && cur === "wiki" && ART.test(sub.wiki || "") ? artTitle() : "";
     return { app: curArea ? "" : cur, id: curArea || curId(), addr: bare(location.hash).slice(1) || "wiki/home", name: curArea ? (AREAS[curArea].l || AREAS[curArea])[L()] : art || (r ? nm(r) : ""), ver: verText() };
   }
-  window.HFHShell = { reloadFrames, nochmal, page: pageInfo, where, back: () => Date.now() < zurueckBis, schritt, lauf: () => ({ richtung, vorn: stelle >= letzte }), video: tabVideo, fit: fitTop, week: () => ({ school: ccSchool(), opp: CC_OPP[ccI()] }) };
+  window.HFHShell = { reloadFrames, nochmal, page: pageInfo, where, back: () => Date.now() < zurueckBis, neu: () => { zurueckBis = 0; }, schritt, lauf: () => ({ richtung, vorn: stelle >= letzte }), video: tabVideo, fit: fitTop, week: () => ({ school: ccSchool(), opp: CC_OPP[ccI()] }) };
   addEventListener("hfh:acct-applied", e => {
     prefs = loadPrefs(); applyPrefs(); side.__h = bar.__h = null; paint(); pinChanged();
     if (e.detail && e.detail.auto) reloadFrames();

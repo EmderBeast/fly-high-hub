@@ -19,11 +19,11 @@ const JOBS = Math.max(1, +(process.env.JOBS || Math.min(4, os.cpus().length)));
 // Der Test-Hook (--schnell) prüft nur die Dateien: ein Commit mit dem Namen in der Nachricht darf nicht seine eigene Korrektur blockieren
 const EXTRA = [['tools/smoke/name-check.cjs', '.', ...(FAST ? ['--files'] : [])], ['tools/sim/sync.cjs', '--check']];
 // dauern am längsten (Stand 24.12.2026, längste vorn), fangen darum zuerst an und verteilen sich mit --teil gleichmäßig
-const LONG = ['hub/cc-laden', 'me/vergleich', 'hub/handy-test', 'hub/leicht-wiki', 'cc/uebergabe', 'dia/seite', 'hub/vorlesen', 'cc/coach', 'matchguess/mg-auto', 'cc/fremdes', 'hub/handy-safari',
+const LONG = ['cc/bald', 'hub/cc-laden', 'hub/leicht-peak', 'me/vergleich', 'hub/handy-test', 'hub/leicht-wiki', 'cc/uebergabe', 'dia/seite', 'hub/vorlesen', 'cc/coach', 'matchguess/mg-auto', 'cc/fremdes', 'hub/handy-safari',
   'peak/oppcd', 'hub/schnellklick', 'cc/rueckgaengig', 'hub/stimmt-nicht', 'hub/offline', 'peak/pvpg', 'kalender/fenster', 'com/e2e', 'kalender/rechner-banner', 'hub/teamfit-page', 'cc/konten'];
 const PAGES = ['tools/smoke/smoke.cjs', '.'];                       // der Seitentest öffnet selbst vier Fenster, darum läuft er zum Schluss allein
-// Sekunden, sonst 240. cc-laden und handy: sonst 170 und 115, auf einem langsamen Rechner der Action doppelt so lang
-const LIMIT = { 'tools/smoke/smoke.cjs': 900, 'tools/hub/cc-laden-test.cjs': 420, 'tools/hub/handy-test.cjs': 420, 'tools/hub/handy-safari-test.cjs': 420 };
+// Sekunden, sonst 240. bald, cc-laden, leicht-peak und handy: hier 160, 170, 100 und 115, auf einem langsamen Rechner der Action doppelt so lang
+const LIMIT = { 'tools/smoke/smoke.cjs': 900, 'tools/hub/cc-laden-test.cjs': 420, 'tools/hub/handy-test.cjs': 420, 'tools/hub/handy-safari-test.cjs': 420, 'tools/cc/bald-test.cjs': 600, 'tools/hub/leicht-peak-test.cjs': 480 };
 // Mit --schnell nur bei Änderungen in diesen Ordnern: beide spielen Tausende Peak-Matches und brauchen 15 bis 45 Sekunden
 const ONLY_IF = { 'tools/peak/cal2212-test.cjs': /^(sim|peak|tools\/(sim|peak))\//, 'tools/peak/oppcd-test.cjs': /^(sim|peak|tools\/(sim|peak))\// };
 

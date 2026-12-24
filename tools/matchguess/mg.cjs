@@ -9,7 +9,7 @@ if (process.env.MG_SIM) {
   const W = process.env.MG_SIM;
   for (const f of JSON.parse(fs.readFileSync(path.join(W, 'files.json'), 'utf8'))) vm.runInContext(fs.readFileSync(path.join(W, f), 'utf8'), c, {filename: f});
 } else {
-  const P = path.join(__dirname, '..', '..', 'peak'), page = fs.readFileSync(path.join(P, 'index.html'), 'utf8');
+  const P = path.join(__dirname, '..', '..', 'peak'), page = require('../peak-seite.cjs')(P);
   const script = mark => { const i = page.indexOf(mark); if (i < 0) throw new Error('peak/index.html: script not found: ' + mark); return page.slice(page.lastIndexOf('>', i) + 1, page.indexOf('</script>', i)); };
   for (const [f, mark] of [['bundle', 'window.HFH = window.HFH || {};'], ['pvp', '/* HFH Peak Challenge – PvP match'], ['data', 'window.HFH_RAW = ']]) vm.runInContext(script(mark), c, {filename: 'peak/index.html#' + f});
   for (const f of ['peak-meta-time.js', 'peak-sub-fix.js', 'peak-meta-res.js', 'peak-meta-cal.js', 'peak-tier-data-v2.js']) vm.runInContext(fs.readFileSync(path.join(P, f), 'utf8'), c, {filename: f});
