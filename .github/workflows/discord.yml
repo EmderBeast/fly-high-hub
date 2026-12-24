@@ -17,6 +17,7 @@ on:
       - cc/teamshot.js
       - cc/data/**
       - cc/guide/**
+      - tools/cc-seite.cjs
       - peak/*.js
       - peak/index.html
       - pot/data.js
@@ -94,11 +95,11 @@ jobs:
           node tools/wissen/build.cjs
           node tools/wissen/test.mjs
           node tools/search/build-index.cjs
+          node tools/dia/evpred.cjs   # vor „Für dich“: „Worauf sparen?“ rechnet mit den Prognosen
+          git add wiki/lib/evpred.js
           node tools/me/build.cjs
           node tools/kalender/build.cjs
           git add calendar   # gleich hier vormerken, der Schritt „Speichern“ nimmt es mit
-          node tools/dia/evpred.cjs
-          git add wiki/lib/evpred.js
           node tools/app/today.cjs
           node tools/discord/nur-datum.cjs discord/content.json discord/mg.json me/data.js app/today.json
           # Feste Seiten zuletzt und für sich: Geht dabei etwas schief, bleiben die alten Seiten stehen, alles andere wird trotzdem gespeichert, und der Lauf endet rot

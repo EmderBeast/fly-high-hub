@@ -9,7 +9,7 @@
    - von der Spielerseite zurück steht die Liste an derselben Stelle, auch in der Videoliste mit Filter
    - Runterziehen lädt neu: nur ganz oben, nur weit genug, nur auf Seiten zum Lesen, nie quer, nie in einem Fenster, nie an der Kopfleiste, nie vergrößert und
      nie, solange ein halb geschriebener Text dasteht. Am PC gibt es nichts davon
-   Nur einzelne Teile: NUR=3,17 node tools/hub/handy-test.cjs */
+   Nur einzelne Teile: NUR=3,17 node tools/hub/handy-test.cjs, so wie Safari und Firefox: tools/hub/handy-safari-test.cjs */
 "use strict";
 const { chromium } = require("playwright"), http = require("http"), fs = require("fs"), path = require("path");
 const ROOT = path.resolve(process.argv[2] || path.join(__dirname, "..", ".."));
@@ -24,9 +24,11 @@ const warte = ms => new Promise(f => setTimeout(f, ms));
 
 (async () => {
   await new Promise(f => server.listen(0, "127.0.0.1", f)); const BASE = `http://127.0.0.1:${server.address().port}`, b = await chromium.launch();
-  const auf = async (adr = "", handy = true, api = null) => {   // handy: true, false = PC, sonst die Größe eines Tablets
+  // wie: "stumm" = window.navigation sagt nicht, dass die Taste des Browsers es war (Safari, Firefox), "ohne" = es gibt window.navigation nicht (ältere Browser)
+  const auf = async (adr = "", handy = true, api = null, wie = process.env.WIE) => {   // handy: true, false = PC, sonst die Größe eines Tablets
     const c = await b.newContext(handy ? { viewport: handy === true ? { width: 390, height: 844 } : handy, isMobile: true, hasTouch: true, serviceWorkers: "block" } : { viewport: { width: 1280, height: 720 }, serviceWorkers: "block" });
     await c.route(u => u.hostname !== "127.0.0.1" && /^https?:/.test(u.protocol), r => r.abort());
+    if (wie) await c.addInitScript(wie => { if (wie === "ohne") delete window.navigation; else Object.defineProperty(NavigateEvent.prototype, "userInitiated", { get: () => false }); }, wie);
     if (api) await c.route(u => u.pathname.startsWith("/api/"), r => { const p = new URL(r.request().url()).pathname, k = Object.keys(api).find(k => p.endsWith(k)); return k ? r.fulfill({ json: api[k] }) : r.fulfill({ status: 404, body: "" }); });
     const p = await c.newPage(); p.fehler = []; p.on("pageerror", e => p.fehler.push(e.message)); p.zu = () => c.close(); p.cdp = await c.newCDPSession(p);
     p.wo = () => p.evaluate(() => (document.querySelector("#area.on") ? "Übersicht " : "") + location.hash.replace(/^#/, ""));
@@ -149,6 +151,63 @@ const warte = ms => new Promise(f => setTimeout(f, ms));
   const haengt = async () => {   // die allererste Anfrage einer App bleibt hängen: ↻ fragt neu
     const p = await auf("wiki/players"); let n = 0; await p.route(u => u.pathname === "/me/", r => { if (n++) r.continue(); }); await p.evaluate(() => { location.hash = "me/pick"; }); await warte(800); const vor = n; await p.evaluate(() => document.getElementById("reload").click());
     ok(vor === 1 && await p.steht("me/pick") && n === 2, "App hängt beim ersten Laden: „Neu laden“ fragt noch einmal", [vor, n, await p.wo()].join(" ")); await p.zu();
+    const q = await auf("wiki/players"), adr = []; await q.route(u => u.pathname === "/peak/", r => { adr.push(new URL(r.request().url()).search); if (adr.length > 1) r.continue(); }); await q.goto(BASE + "/?team=jprobe#peak/lineup", { waitUntil: "commit" });
+    for (let i = 0; i < 60 && !adr.length; i++) await warte(100); await warte(300); await q.evaluate(() => document.getElementById("reload").click()); for (let i = 0; i < 30 && adr.length < 2; i++) await warte(100); ok(adr.join() === "?team=jprobe,?team=jprobe", "auch ein geteiltes Peak-Team geht dabei nicht verloren", adr.join()); await q.zu();
+  };
+  const langsam = async () => {   // volles, langsames Handy: jeder Schritt im Verlauf kommt erst nach 600 ms an
+    const p = await auf("wiki/players"), w = p.app("wiki"); await p.geh("wiki/memories"); await p.evaluate(() => { const go = History.prototype.go; window.gos = 0; window.stumm = false; History.prototype.go = function (n) { gos++; if (!stumm) setTimeout(() => go.call(this, n), 600); }; });
+    const menue = async () => { await p.locator("#menuBtn").tap(); await warte(400); await p.touchscreen.tap(380, 500); await warte(200); };
+    await menue(); await p.locator(".chatbtn").tap(); await warte(1200); const da = await fenster(p);
+    const r = await wege(p, ["zurueck"]); ok(da === "hfhchat" && r === "wiki/memories", "langsam: Menü zu und gleich den Chat auf, er bleibt offen, und Zurück schließt nur ihn", da + " | " + r);
+    // Die Zurück-Taste kommt unserem Schritt zuvor: einmal landet sie dort, wo wir auch hinwollten, einmal fasst der Browser beide zusammen
+    const c = await p.context().newCDPSession(p), taste = async n => { const h = await c.send("Page.getNavigationHistory"); await c.send("Page.navigateToHistoryEntry", { entryId: h.entries[h.currentIndex - n].id }); await warte(900); };
+    for (const [n, ziel] of [[1, "wiki/memories"], [2, "wiki/players"]]) {
+      await p.evaluate(() => { stumm = true; }); await menue(); await p.locator(".chatbtn").tap(); await warte(150); await taste(n); const f = await fenster(p), wo = await p.wo(), k = await p.evaluate(() => (history.state.fenster || {}).k || 0);
+      ok(!f && wo === ziel && !k, `langsam: Menü zu, Chat auf und sofort Zurück (${n}), der Chat schließt sich und es bleibt kein Schritt liegen`, [f, wo, k].join(" | ")); await p.evaluate(() => { stumm = false; });
+    }
+    await p.geh("wiki/memories"); await p.evaluate(() => { gos = 0; }); await menue(); await w.evaluate(() => dispatchEvent(new HashChangeEvent("hashchange"))); await warte(1500); const n = await p.evaluate(() => gos), wo = await p.wo();
+    ok(n === 1 && wo === "wiki/memories", "langsam: das Wiki lädt inzwischen nach, trotzdem geht es nur einen Schritt zurück", n + " " + wo);
+    // Im Fenster gewählt (neue Adresse, der Schritt des Fensters soll weg), aber schon tippt jemand auf einen Link: der Link gewinnt
+    await p.evaluate(() => { location.hash = "me/compare"; }); while (!/compare\/\d/.test(await p.wo())) await warte(100); await p.evaluate(() => { gos = 0; stumm = true; });
+    await (await auswahl(p)).locator("dialog [data-id]:not([aria-current])").nth(3).tap(); for (let i = 0; i < 30 && !await p.evaluate(() => gos); i++) await warte(50); const vorher = await p.evaluate(() => gos); await p.evaluate(() => { location.hash = "wiki/players"; }); await warte(700);
+    ok(vorher === 1 && await p.wo() === "wiki/players" && await p.rahmen() === "wiki#players", "langsam: Karte gewählt und gleich auf einen Link getippt, der Link öffnet sich", [vorher, await p.wo(), await p.rahmen()].join(" | ")); await p.zu();
+  };
+  const vorMitLuecke = async () => {   // Tablet: aus Chat und Menü heraus weiter, zurück, wieder vor, und noch während der Hub den alten Schritt überspringt, geht die Suche auf
+    const p = await auf("wiki/players", { width: 820, height: 1180 }); await p.geh("wiki/memories"); await p.locator(".chatbtn").tap(); await warte(400); await p.locator("#menuBtn").tap(); await warte(400);
+    await p.locator('#side a[href="#wiki/home"]').first().tap(); await p.steht("wiki/home"); await p.evaluate(() => { const x = document.querySelector("#hfhchat .x, #hfhchat [data-close], #hfhchat .pclose"); if (x) x.click(); }); await warte(500);
+    for (let i = 0; i < 3 && (await p.wo() !== "wiki/memories" || await p.evaluate(() => (history.state.fenster || {}).k)); i++) { await p.zurueck(); await warte(300); } const start = await p.wo() + " " + await p.evaluate(() => history.state.hub);
+    await p.evaluate(() => { const go = History.prototype.go; History.prototype.go = function (n) { setTimeout(() => go.call(this, n), 700); }; }); await p.goForward({ waitUntil: "commit" }).catch(() => {}); await warte(300); await p.locator("#searchBtn").tap(); await warte(1300);
+    const da = await fenster(p), wo = await p.wo(), k = await p.evaluate(() => (history.state.fenster || {}).k || 0), r = await wege(p, ["zurueck"]);
+    ok(da && wo === "wiki/home" && k === 1 && r === "wiki/home", "Tablet, langsam: Vor über einen alten Schritt, inzwischen Suche auf, Zurück schließt nur die Suche", [start, da, wo, k, r].join(" | ")); await p.zu();
+  };
+  const zweiFenster = async () => {   // eins ging von selbst auf, das zweite hat jemand angetippt: Zurück schließt sie einzeln
+    const p = await auf("wiki/players"), w = p.app("wiki"); await p.geh("wiki/memories"); await w.evaluate(() => { const d = document.createElement("dialog"); d.id = "probe"; d.textContent = "Fenster"; document.body.append(d); d.showModal(); }); await warte(300);
+    await p.locator("#menuBtn").tap(); await warte(500); const zwei = await probeOffen(p) && await fenster(p); await p.zurueck(); const eins = await probeOffen(p) && !(await fenster(p)); await p.zurueck(); const keins = !(await probeOffen(p)) && await p.wo() === "wiki/memories"; await p.zurueck();
+    ok(zwei === "Menü" && eins && keins && await p.steht("wiki/players", 3000), "zwei Fenster offen: jedes Zurück schließt eins, dann kommt die Seite davor", [zwei, eins, keins, await p.wo()].join(" | ")); await p.zu();
+  };
+  const nurKlick = async () => {   // die Sprachausgabe (TalkBack) löst nur „click“ aus
+    const p = await auf("wiki/players"); await p.geh("wiki/memories"); await p.evaluate(() => { for (const t of ["pointerup", "pointerdown", "keydown"]) addEventListener(t, e => e.stopImmediatePropagation(), true); });
+    await p.locator("#menuBtn").tap(); await warte(500); const da = await fenster(p), r = await wege(p, ["zurueck", "zurueck"]); ok(da === "Menü" && r === "wiki/memories > wiki/players", "mit der Sprachausgabe geöffnet: Zurück schließt nur das Menü", da + " | " + r); await p.zu();
+  };
+  const peakKreuz = async () => {   // das ✕ in Peak geht selbst zurück: die Berührung davor zählt weiter
+    const p = await auf("wiki/players"); await p.geh("peak/lineup"); const k = p.app("peak"); await k.waitForFunction(() => document.getElementById("pmodal") && document.querySelector("#view *"), null, { timeout: 10000 }); await warte(300);
+    const inhalt = h => k.evaluate(h => { document.getElementById("pmodal").innerHTML = h; }, h); await p.tipp(); await inhalt("<div>Fenster</div>"); await warte(300); const auf1 = await k.evaluate(() => !!(history.state || {}).pkWin); await inhalt(""); await warte(500);
+    await p.evaluate(() => HFHCal.open("gl")); await warte(500); const s = await p.evaluate(() => (history.state.fenster || {}).k || 0), r = await wege(p, ["zurueck", "zurueck"]);
+    ok(auf1 && s === 1 && r === "peak/lineup > wiki/players", "Fenster in Peak mit ✕ zu, danach öffnet sich der Kalender: Zurück schließt nur ihn", [auf1, s, r].join(" | ")); await p.zu();
+  };
+  const rahmenZurueck = async () => {   // Zurück, das nur im Rahmen liegt, danach geht ein Fenster von selbst auf: kein eigener Schritt (niemand hat getippt)
+    const p = await auf("wiki/players"), w = p.app("wiki"); await w.locator("#tab-players [data-char]").first().tap(); await w.waitForFunction(() => /^#player-/.test(location.hash)); await warte(1200); await p.zurueck(); await p.steht("wiki/players"); const n = await p.evaluate(() => history.length);
+    await w.evaluate(() => { const d = document.createElement("dialog"); d.textContent = "Fenster"; document.body.append(d); d.showModal(); }); await warte(400); const r = await p.evaluate(() => [history.length, !!(history.state || {}).fenster].join());
+    ok(r === n + ",false", "nach „Zurück“ in der App geht ein Fenster von selbst auf: kein eigener Schritt", n + " | " + r); await p.zu();
+    // Umgekehrt: ein Link führt in eine App, die erst laden muss, und ihr Fenster geht erst nach Sekunden von selbst auf: es zählt noch zum Tipp
+    const q = await auf("me/pick"); await q.route(u => u.pathname === "/wiki/", async r => { await warte(1500); await r.continue(); }); await q.tipp(); await q.evaluate(() => { location.hash = "wiki/diamond-calculator"; });
+    for (let i = 0; i < 80 && !(q.app("wiki") && await q.app("wiki").evaluate(() => [...document.querySelectorAll('[role="dialog"]')].some(e => e.getClientRects().length)).catch(() => 0)); i++) await warte(100);
+    await warte(500); const s = await q.evaluate(() => (history.state.fenster || {}).k), r2 = await wege(q, ["zurueck"]), weg = await q.app("wiki").evaluate(() => ![...document.querySelectorAll('[role="dialog"]')].some(e => e.getClientRects().length)), r3 = await wege(q, ["zurueck"]);
+    ok(s === 1 && r2 === "wiki/diamond-calculator" && weg && r3 === "me/pick", "langsam geladen, die Einführung im Rechner geht von selbst auf: Zurück schließt nur sie", [s, r2, weg, r3].join(" | ")); await q.zu();
+    // Zum Rechner, noch beim Laden weiter und zurück: jetzt geht die Einführung ohne neuen Tipp auf, und „Vor“ muss noch gehen
+    const t = await auf("me/pick"); await t.route(u => u.pathname === "/wiki/", async r => { await warte(1500); await r.continue(); }); await t.tipp(); await t.evaluate(() => { location.hash = "wiki/diamond-calculator"; }); await warte(300); await t.tipp(); await t.evaluate(() => { location.hash = "me/compare"; }); await warte(300);
+    await t.goBack({ waitUntil: "commit" }).catch(() => {}); for (let i = 0; i < 80 && !(t.app("wiki") && await t.app("wiki").evaluate(() => [...document.querySelectorAll('[role="dialog"]')].some(e => e.getClientRects().length)).catch(() => 0)); i++) await warte(100);
+    await warte(400); const s2 = await t.evaluate(() => !!(history.state || {}).fenster), v = await wege(t, ["vor"]); ok(!s2 && v.startsWith("me/compare"), "nach „Zurück“ geht die Einführung von selbst auf: kein eigener Schritt, „Vor“ geht noch", s2 + " | " + v); await t.zu();
   };
 
   // ---------- Dieselbe Stelle ----------
@@ -208,7 +267,7 @@ const warte = ms => new Promise(f => setTimeout(f, ms));
   };
   const pc = async () => { const p = await auf("wiki/players", false); await p.geh("wiki/memories"); const n = await p.evaluate(() => history.length); await p.evaluate(() => HFHWrong.open()); await p.mouse.click(5, 300); await warte(400); ok(await p.evaluate(() => !window.HFHHandy) && await p.evaluate(() => history.length) === n, "am PC bleibt alles, wie es war"); await p.zu(); };
 
-  const L = [...Object.entries(WEGE).map(w => () => weg(w)), erstesWiki, umleitung, ...Object.entries(FENSTER).map(f => () => einFenster(f)), vonSelbst, ausDemMenue, imRahmen, stelle, runter, pc, vor, weiterMitFenster, karteWaehlen, ausDerApp, neuGeladen, tablet, videos, runter2, beitrag, ausDemPopup, ohneTipp, haengt];
+  const L = [...Object.entries(WEGE).map(w => () => weg(w)), erstesWiki, umleitung, ...Object.entries(FENSTER).map(f => () => einFenster(f)), vonSelbst, ausDemMenue, imRahmen, stelle, runter, pc, vor, weiterMitFenster, karteWaehlen, ausDerApp, neuGeladen, tablet, videos, runter2, beitrag, ausDemPopup, ohneTipp, haengt, langsam, zweiFenster, nurKlick, peakKreuz, rahmenZurueck, vorMitLuecke];
   const NUR = process.env.NUR; let i = 0;
   await Promise.all([0, 1, 2, 3].map(async () => { while (i < L.length) { const k = i++; if (NUR && !NUR.split(",").includes(String(k))) continue; try { await L[k](); } catch (e) { ok(false, `Teil ${k} bricht ab`, e.message.slice(0, 300)); } } }));
   await b.close(); server.close(); console.log(bad ? `\n${bad} Fehler` : "\nalles gut"); process.exit(bad ? 1 : 0);

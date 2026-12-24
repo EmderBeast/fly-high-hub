@@ -61,5 +61,33 @@ for kind in 'sb':
         if ':R' in p and all(':S' in x for x in own): stats['R number given by a skill, kept'] += 1; continue   # Resonanz-Buff, den ein Skill verteilt: bleibt Resonanz
         if len(own) > 1: out[kind][str(i)] = ''; stats['several parts, no proof'] += 1; continue          # mehrere Teile verteilen ihn: kein eindeutiger Beleg
         out[kind][str(i)] = own[0].split(':')[1]; stats[kind + ' mapped'] += 1
+# Bonds (24.12.2026): die Bond-Nummer steckt nicht immer in den Stellen 2 bis 5 (111215111 gehört zu Bond 1215, nicht
+# 1121; 124511111 zu 1259). out['bond'] nennt laut Spieltabellen jede 9-stellige Nummer, bei der das Muster nicht stimmt.
+def bond_closure(sids):
+    sk, bf = closure(sids)
+    while True:                                   # ein Buff kann einen weiteren Skill tragen (Type 7: Args = [Skill, …])
+        more = [a for b in bf for a in skills._flat(skills.BUFFS.get(b, {}).get('Args')) if a >= 100000000 and a in skills.SKILLS and a not in sk]
+        if not more: return sk, bf
+        s2, b2 = closure(more)
+        sk |= s2; bf |= b2
+def nine(i): return 100000000 <= i < 200000000
+bonds = {r['ID'] for r in skills.TRAMMEL.values()}
+owners = collections.defaultdict(set)
+for b in bonds:
+    sids = [x for k, r in skills.SKILLLIST.items() if k // 100 == b for x in L(r.get('Skillid'))]
+    sk, bf = bond_closure(sids)
+    for i in sk | bf:
+        if nine(i): owners[i].add(b)
+# Geschwister-Nummern (Stufen 1-5 eines Buffs), die keine Tabelle einzeln nennt: gleiche ersten 6 Stellen, ein Besitzer
+family = collections.defaultdict(set)
+for i, bs in owners.items(): family[str(i)[:6]] |= bs
+for i in list(skills.SKILLS) + list(skills.BUFFS):
+    if nine(i) and i not in owners and len(family.get(str(i)[:6], ())) == 1: owners[i] |= family[str(i)[:6]]
+out['bond'] = {}
+for i, bs in sorted(owners.items()):
+    own = int(str(i)[1:5])
+    if own in bs: continue                        # Muster stimmt
+    if len(bs) != 1: stats['bond number of several bonds, kept'] += 1; continue
+    out['bond'][str(i)] = str(min(bs)); stats['bond mapped'] += 1
 json.dump(out, open(sys.argv[1], 'w'), separators=(',', ':'))
 print(len(cards), 'cards', len(lab['s']), 'skills', len(lab['b']), 'buffs', dict(stats))

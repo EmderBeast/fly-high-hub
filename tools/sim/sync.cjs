@@ -175,7 +175,7 @@ function lineState(t, text, secs, core) {
 // ---------------------------------------------------------------- prüfen / schreiben
 function run(mode) {
   const core = loadCore(), write = mode === 'write';
-  let bad = 0, newVersion = false;
+  let bad = 0, newVersion = false, ccNew = false;
   console.log(`Kern: Simulator ${core.m.version} (CALIB ${core.m.calib}), Commit ${(core.m.source.commit || '?').slice(0, 7)}${core.m.source.dirty ? ' (nicht eingecheckt!)' : ''}`);
   for (const t of TARGETS) {
     let text = read(t.file);
@@ -201,13 +201,19 @@ function run(mode) {
         text = drop.includes(s.name) ? text.slice(0, s.at) + text.slice(s.to) : text.slice(0, s.from) + body(core.src[s.name]) + text.slice(s.to);
       if (ds && !ds.ok) text = dataState(t, text, core).write(text);
       if (ns && !ns.ok) { text = ns.write(text); newVersion = true; }
-      fs.writeFileSync(path.join(ROOT, t.file), text);
+      fs.writeFileSync(path.join(ROOT, t.file), text); if (t.file === 'cc/index.html') ccNew = true;
       console.log(`- ${t.name} (${t.file}): geschrieben (${mine.join(', ') || 'keine Datei'}${ds && !ds.ok ? ', Spieldaten' : ''}${ns && !ns.ok ? ', ' + (t.line ? 'Version' : 'Was ist neu') : ''}${drop.length ? ', entfernt: ' + drop.join(', ') : ''})`);
     } else if (mine.length || drop.length || (ds && !ds.ok) || (ns && !ns.ok) || !ver) {
       bad++;
       console.log(`- ${t.name} (${t.file}): WEICHT AB: ${[...mine, ...drop.map(f => f + ' (gehört hier nicht hin)'), ...(ds && !ds.ok ? ['Spieldaten'] : []), ...(ns && !ns.ok ? [ns.why] : []), ...(ver ? [] : ['Version'])].join(', ')}`);
     } else console.log(`- ${t.name} (${t.file}): gleich dem Kern (${t.files.length - Object.keys(local).length} Dateien${ds ? ' + Spieldaten' : ''})`);
     for (const f of Object.keys(local)) console.log(`    eigene Fassung ${f}${diff.includes(f) ? '' : ' (zurzeit gleich dem Kern, Ausnahme kann weg)'}: ${local[f]}`);
+  }
+  if (ccNew) {
+    // Was von der CC-Seite erst bei Bedarf lädt, hängt auch an den Namen im Kern (tools/cc_css.py): neu teilen, sonst ist tools/hub/cc-teile-test.cjs rot
+    const PY = process.env.PYTHON || (process.platform === 'win32' ? 'python' : 'python3');   // Windows: python3 ist nur der Store-Platzhalter
+    try { execFileSync(PY, [path.join(ROOT, 'tools', 'cc-schlank.py')], {cwd: ROOT, stdio: 'ignore'}); console.log('  neu geteilt: python3 tools/cc-schlank.py'); }
+    catch (e) { console.log(`  ACHTUNG: python3 tools/cc-schlank.py schlug fehl, bitte von Hand laufen lassen (${String(e.message).split('\n')[0]})`); }
   }
   if (write && newVersion) {
     // Die Versionsnummer steht auch in abgeleiteten Dateien (Fußzeile der Discord-Beiträge, Wissen von Bot und Web-Chat);

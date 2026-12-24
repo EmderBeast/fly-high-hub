@@ -22,7 +22,7 @@ const r1 = v => Math.round(v * 10) / 10, f1 = (v, de) => String(r1(v)).replace('
 const sign = (v, de) => (v > 0 ? '+' : '') + f1(v, de);
 
 // ---- Stände laden
-const C1 = L.cc(now('cc/index.html') || ''), oldCC = old('cc/index.html'), C0 = oldCC ? L.cc(oldCC) : null;
+const seite = require('../cc-seite.cjs'), C1 = L.cc(seite(now) || ''), oldCC = seite(old), C0 = oldCC ? L.cc(oldCC) : null;
 const short = L.shortNamer(C1.vcode, C1.given), NM = {}; C1.chars.forEach(c => { NM[c.id] = short(c.name); });
 const nm = id => NM[id] || String(id);
 const peakFiles = get => { const f = {}; L.PEAK_FILES.forEach(x => { const t = get('peak/' + x); if (t) f[x] = t; }); return f; };

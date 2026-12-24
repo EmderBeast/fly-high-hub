@@ -8,7 +8,7 @@ const clone = o => JSON.parse(JSON.stringify(o));
 const SK = ['S1', 'S2', 'S3', 'S4'], OPPS = ['receive', 'power', 'quick', 'block'];
 function ctx() { const c = {console}; c.window = c; c.self = c; c.globalThis = c; c.navigator = {}; return vm.createContext(c); }
 function loadCC() {
-  const h = fs.readFileSync(path.join(ROOT, 'cc/index.html'), 'utf8'), a = h.indexOf('// ---- engine.js'), z = h.indexOf('// ---- art.js');
+  const h = require('../cc-seite.cjs')(p => fs.readFileSync(path.join(ROOT, p), 'utf8')), a = h.indexOf('// ---- engine.js'), z = h.indexOf('// ---- art.js');
   const m = h.match(/<script type="application\/json" id="hfh-data">([\s\S]*?)<\/script>/);
   if (a < 0 || z < 0 || !m) throw new Error('cc/index.html: Motor oder Daten nicht gefunden');
   const c = ctx(); c.HFH = {}; vm.runInContext(h.slice(a, z), c, {filename: 'cc-core.js'});

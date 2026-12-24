@@ -43,6 +43,12 @@ function storable(r) {
   const n = +r.headers.get("content-length"); return !(n > BIG);
 }
 function put(name, req, res) { return caches.open(name).then(c => c.put(req, res)).catch(() => {}); }
+// Teile von CC und Peak tragen ihren Stand im Namen (/cc/data/ui.<10 Zeichen>.js): Die vorige Fassung fragt danach niemand mehr ab, sie bliebe für immer liegen
+const TEIL = /^(.*\/(?:cc|peak)\/data\/[\w-]+\.)[0-9a-f]{10}(\.(?:js|css))$/;
+function ohneAlte(url) {
+  const m = TEIL.exec(url); if (!m) return;
+  return caches.open(PAGES).then(c => c.keys().then(ks => Promise.all(ks.filter(k => { const n = k.url !== url && TEIL.exec(k.url); return n && n[1] === m[1] && n[2] === m[2]; }).map(k => c.delete(k))))).catch(() => {});
+}
 let trimming = false;
 function trim() {
   if (trimming) return; trimming = true;
@@ -95,7 +101,7 @@ async function networkFirst(e, req, nav) {
   // Seiten liegen unter ihrer Adresse ohne ?…: sonst fände „/“ den Stand vom Einrichten, obwohl „/?app=1“ längst neuer da ist.
   // Nur /b/, /p/, /t/ und /v/ baut eine Function aus der ganzen Adresse (?t= = Sprung zu einem Kapitel)
   const key = nav && !/^\/[bptv]\//.test(new URL(req.url).pathname) ? req.url.replace(/[?#].*$/, "") : req;
-  const net = fetch(req).then(r => { if (storable(r)) e.waitUntil(put(PAGES, key, r.clone())); return r; });
+  const net = fetch(req).then(r => { if (storable(r)) e.waitUntil(put(PAGES, key, r.clone()).then(() => ohneAlte(req.url))); return r; });
   try {
     const old = nav && await cached(key);
     if (old) {

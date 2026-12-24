@@ -3,7 +3,7 @@
 "use strict";
 const fs = require("fs"), path = require("path"), vm = require("vm");
 module.exports = (ROOT) => {
-  const h = fs.readFileSync(path.join(ROOT, "cc", "index.html"), "utf8"), c = { console: { log() {}, warn() {}, error() {} } }; c.window = c; c.globalThis = c; c.HFH = {}; vm.createContext(c);
+  const h = require("../cc-seite.cjs")((p) => fs.readFileSync(path.join(ROOT, p), "utf8")), c = { console: { log() {}, warn() {}, error() {} } }; c.window = c; c.globalThis = c; c.HFH = {}; vm.createContext(c);
   vm.runInContext(h.slice(h.indexOf("// ---- engine.js"), h.indexOf("// ---- art.js")), c, { filename: "cc-core.js" });
   const H = c.HFH, D = H.loadData(JSON.parse(h.match(/<script type="application\/json" id="hfh-data">([\s\S]*?)<\/script>/)[1].replace(/<\\\//g, "</")));
   const best = JSON.parse(h.match(/^const BEST_B_G_R = (\{.*\});\s*$/m)[1]);

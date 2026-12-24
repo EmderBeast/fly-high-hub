@@ -2,7 +2,7 @@
 // Quellen: wiki/lib/release.js (HFH_REL: inGl=false, JP-Datum, LAG Median), gen/sp-text.json (Skill-Kurztexte), cc/index.html (BEST_B_JP_* inkl. Wechsel).
 const fs = require("fs"), path = require("path"); const HUB = path.resolve(__dirname, "../../..");
 global.window = global; require(path.join(HUB, "wiki/lib/hfh-data.js")); require(path.join(HUB, "wiki/lib/release.js"));
-const T = require("./sp-text.json"), html = fs.readFileSync(path.join(HUB, "cc/index.html"), "utf8");
+const T = require("./sp-text.json"), html = require("../../cc-seite.cjs")();
 const grab = (k) => { const i = html.indexOf(k + " = ") + k.length + 3; let d = 0, j = i, str = false, esc = false;
   for (; j < html.length; j++) { const c = html[j]; if (str) { if (esc) esc = false; else if (c === "\\") esc = true; else if (c === '"') str = false; continue; }
     if (c === '"') str = true; else if (c === "{") d++; else if (c === "}") { d--; if (!d) break; } } return JSON.parse(html.slice(i, j + 1)); };

@@ -117,7 +117,11 @@ for (const c of D.characters) {
     }
   }
 }
+// Nicht nachweisbar (24.12.2026): diese Bonds haben laut Spieltabellen weder Skill noch Buff, sie geben nur feste Werte.
+// Kein Mitschnitt kann sie je zeigen (b1177: in 23 Spielen mit beiden Karten auf dem Feld keine einzige Nummer).
+const NO_PROOF = new Set([1177, 1264, 1265]);
 for (const b of D.bonds) {
+  if (NO_PROOF.has(b.id)) continue;
   const cards = (b.chars || []).filter((id) => CH.has(id));
   if (!cards.some((id) => KEEP.has(CH.get(id).rarity))) continue;   // nur Bonds mit mindestens einer SSR/UR/SP-Karte
   const rec = (H.b || {})[b.id], it = { k: "b" + b.id, t: "b", c: cards[0] || 0, cs: cards, nm: cards.map((id) => nice(CH.get(id).name)).join(" + "), ti: nice(b.name).replace(/"/g, ""),

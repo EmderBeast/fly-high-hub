@@ -4,7 +4,7 @@
 const fs = require("fs"), path = require("path");
 module.exports = ({ SITE, VER }) => {
   const HUB = path.resolve(__dirname, "../..");
-  const html = fs.readFileSync(path.join(HUB, "cc/index.html"), "utf8");
+  const html = require("../cc-seite.cjs")();
   const grabWhy = () => { const k = "BEST_WHY = ", i = html.indexOf(k) + k.length; let d = 0, j = i, q = false, e = false;
     for (; j < html.length; j++) { const c = html[j]; if (q) { if (e) e = false; else if (c === "\\") e = true; else if (c === '"') q = false; continue; } if (c === '"') q = true; else if (c === "{") d++; else if (c === "}") { d--; if (!d) break; } }
     return JSON.parse(html.slice(i, j + 1)); };

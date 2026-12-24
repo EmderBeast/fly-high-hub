@@ -7,7 +7,7 @@ const { abbr } = require("./names.cjs");
 const CH = Object.values(HFH_RAW.characters), byId = (id) => CH.find((c) => c.id == id), byName = (n) => CH.find((c) => c.name.toLowerCase() === n.toLowerCase());
 const wk = fs.readFileSync(path.join(HUB, "wiki/lib/wiki.js"), "utf8");
 const ORDER = JSON.parse(wk.match(/const CC_ORDER = (\[[^\]]*\])/)[1]), BOSS = JSON.parse(wk.match(/const CC_BOSS = (\[.*?\]);\n/)[1]);
-const html = fs.readFileSync(path.join(HUB, "cc/index.html"), "utf8");
+const html = require("../../cc-seite.cjs")();
 const grab = (k) => { const i = html.indexOf(k + " = ") + k.length + 3; let d = 0, j = i, str = false, esc = false;
   for (; j < html.length; j++) { const c = html[j]; if (str) { if (esc) esc = false; else if (c === "\\") esc = true; else if (c === '"') str = false; continue; }
     if (c === '"') str = true; else if (c === "{") d++; else if (c === "}") { d--; if (!d) break; } } return JSON.parse(html.slice(i, j + 1)); };
