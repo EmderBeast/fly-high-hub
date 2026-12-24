@@ -99,10 +99,14 @@
   const localDay = (ms) => { const d = ms ? new Date(ms) : new Date(); return Math.round(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) / 864e5); };
 
   // ---------------------------------------------------------------- Gespeicherter Stand
-  let P; try { P = JSON.parse(localStorage.getItem(KEY)) || null; } catch (e) { P = null; }
-  if (!P || typeof P !== "object") P = {};
-  if (!P.want || typeof P.want !== "object") P.want = {};
-  if (!P.sel || typeof P.sel !== "object") P.sel = {};
+  let P;
+  function load() {
+    try { P = JSON.parse(localStorage.getItem(KEY)) || null; } catch (e) { P = null; }
+    if (!P || typeof P !== "object") P = { v: 2, pred: 2 };   // neu hier: nichts umzustellen, und vom bloßen Ansehen wird nichts gespeichert
+    if (!P.want || typeof P.want !== "object") P.want = {};
+    if (!P.sel || typeof P.sel !== "object") P.sel = {};
+    migrate(); if (kontoRes()) save();
+  }
   const save = () => { try { localStorage.setItem(KEY, JSON.stringify(P)); } catch (e) {} };
   // Alte Fassung (bis 23.12.2026): want {"<Banner-ID>-<Karte>": "1".."5" Kopien | "200".."600" bis zu diesem Zug}. Jetzt zählt überall die Zahl der Züge:
   // Kopien werden zu den Zügen, mit denen es in 9 von 10 Fällen klappt. Der alte Plan bleibt in P.old liegen.
@@ -122,7 +126,6 @@
     if (Object.keys(old).length) P.old = Object.assign({}, P.old, old);
     P.want = neu; P.v = 2; if (P.pred === undefined) P.pred = 1; save();
   }
-  migrate();
   // Pity und Gutscheine aus dem Spiel (App "Fly High Hub" / PC-Mitschnitt, cc/kontotake.js -> "hfh:konto:res"). Diamanten und Tickets nimmt lib/rechner.js
   function kontoRes() {
     let k = null; try { k = JSON.parse(localStorage.getItem("hfh:konto:res")); } catch (e) {}
@@ -131,8 +134,9 @@
     if (N(r.coffeeVouchers)) P.vc = r.coffeeVouchers; if (N(r.bananaVouchers)) P.vb = r.bananaVouchers;
     P.kontoT = +k.t; return true;
   }
-  if (kontoRes()) save();
-  addEventListener("storage", (e) => { if (e.key === "hfh:konto:res" && kontoRes()) { save(); later(0); } });
+  load();
+  // Ein zweiter Tab, der Abgleich mit dem Konto oder ein Login aus dem Spiel hat gespeichert: damit weiterrechnen, statt es beim nächsten Klick zu überschreiben
+  addEventListener("storage", (e) => { if (e.key === KEY || e.key === "hfh:konto:res") { load(); later(0); } });
 
   // ---------------------------------------------------------------- Eingaben für den Kern
   // Die Tickets hat lib/rechner.js (HFHDia.tix), jede Art mit dem Tag, für den sie gilt
@@ -210,7 +214,7 @@
   }
   function sumHtml(c, x) {
     const o = c.R.total, h = c.i.have, E = c.E.end, want = c.list.some((b) => P.want[b.k] > 0);
-    if (!want) return `<b class="pp-main">${x.none}</b><p>${x.have(num(Math.max(0, h.sp)), num(h.dia), num(C.pull("sp", C.PULL_MAX, h.sp, h.dia).made))}</p>`;
+    if (!want) return `<b class="pp-main">${x.none}</b><p>${x.have(num(Math.max(0, h.sp)), num(h.dia), num(C.pull("sp", C.PULL_MAX, Math.max(0, h.sp), h.dia).made))}</p>`;
     const ev = c.E.ev, evT = ev ? ["dia", "sp", "ur", "mem"].filter((k) => ev[k]).map((k) => `${num(ev[k])} ${k === "dia" ? "💎" : x.tk[k]}`).join(", ") : "";
     return `<b class="pp-main">${x.plan(num(o.pulls), num(o.fromTix), num(o.fromDia), num(o.dia))}</b><p class="${o.missPulls ? "pp-bad" : "pp-ok"}">${o.missPulls ? x.bad(num(o.missPulls), num(o.missDia)) : x.good}</p>
       <p>${x.end} (${day(Math.max(c.le, c.i.start))}): <b>${num(Math.max(0, E.dia + c.ends))}</b> 💎 · <b>${num(E.sp)}</b> ${x.tk.sp} · <b>${num(E.ur)}</b> ${x.tk.ur} · <b>${num(E.mem)}</b> ${x.tk.mem}${evT ? ` <span class="hint">(${x.ev}: ${evT})</span>` : ""}</p>${c.pk && window.HFHPacks ? `<p class="hint">${window.HFHPacks.fromPacks(["sp", "ur", "dia"].filter((k) => c.pk[k]).map((k) => window.HFHPacks.chip(k, c.pk[k])).join(" "))}</p>` : ""}`;

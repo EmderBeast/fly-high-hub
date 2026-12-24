@@ -116,7 +116,7 @@
   // Einstellungen liegen im Zustand des Rechners (S.ev), damit sie mit "Dein Stand" zusammen gespeichert werden
   function cfg() {
     const D = root.HFHDia, S = D && D.state(); if (!S) return null;
-    if (!S.ev || typeof S.ev !== "object") { let p = false; try { p = localStorage.getItem("hfh:evPred") === "1"; } catch (x) {} S.ev = { on: true, pred: p, reg: "gl", rank: "", off: {} }; }
+    if (!S.ev || typeof S.ev !== "object") S.ev = { on: true, pred: true, reg: "gl", rank: "", off: {} };
     if (!S.ev.off) S.ev.off = {};
     if (S.ev.reg !== "jp") S.ev.reg = "gl";
     return S.ev;

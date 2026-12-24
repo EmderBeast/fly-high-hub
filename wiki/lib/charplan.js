@@ -58,7 +58,7 @@
     const d = c.date ? C.dn(c.date) : null, ok = d != null && d >= inp.start, st = ok ? C.stock(inp, d) : null, tix = Math.max(0, st ? st[ty] : inp.have[ty]), dist = C.pityDist(ty, inp.pity[ty]);
     const cost = [1, 2, 3, 4, 5].map((n) => { const o = C.need(ty, dist, n); return ["mean", "p90", "cap"].map((g) => { const z = Math.ceil(o[GOAL[g]] - 1e-9); return { g, z, dia: C.pull(ty, z, tix, null).fromDia * 150 }; }); });
     const sel = cost[c.n - 1].find((o) => o.g === c.goal), z = sel.z;
-    let hit = null; C.walk(inp, inp.start + 3650, (dd, s) => { if (hit == null && s.dia >= C.pull(ty, z, s[ty], null).fromDia * 150) hit = dd; });
+    let hit = null; C.walk(inp, inp.start + 3650, (dd, s) => { if (hit == null && s.dia >= C.pull(ty, z, Math.max(0, s[ty]), null).fromDia * 150) hit = dd; });
     const diff = st ? st.dia - sel.dia : 0;
     return `<div class="cp-head">${face(k.c.id, ty === "ur", "big")}<div><h3>${esc(name(k.c))}</h3><p>${tag(k.c.r)} <b class="cp-when">${when(x, k, NOW(), k.c.gl ? x.since(day(C.dn(k.c.gl))) : "")}</b></p>${b ? "" : `<p class="hint">${x.no}</p>`}
         <label class="field"><span>${x.till}</span><input type="date" id="cpDate" value="${esc(c.date || "")}"></label></div>
