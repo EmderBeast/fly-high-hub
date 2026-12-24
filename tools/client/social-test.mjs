@@ -57,7 +57,10 @@ const say = (who, state, detail = "") => call(who, { op: "presence", state, deta
   // der PC mit dem Match meldet sich jede Minute, gespeichert wird davon nur jede zweite: dazwischen darf der andere ihn nicht verdrängen
   now += 1e6; const saw = []; for (let i = 0; i < 12; i++) { await say("a", "match", "9:9"); now += 20e3; await say("a2", "menu"); saw.push(await seenBy()); await off("a2"); saw.push(await seenBy()); now += 42e3; saw.push(await seenBy()); }
   ok(saw.every(x => x === "online match 9:9"), `zwölf Minuten Match neben einem offenen Client: immer das Match (${[...new Set(saw)].join(" | ")})`);
-  await say("a", "match", "20:20"); now += 145e3; await say("a2", "menu"); ok(await seenBy() === "online menu", "meldet sich der PC mit dem Match nicht mehr, gilt der andere");
+  const gap = []; for (let first = 0; first < 60e3; first += 5e3) {   // der PC mit dem Match geht aus, der andere meldet sich weiter jede Minute
+    now += 1e6; await say("a", "match", "20:20"); const t0 = now; for (let t = 5e3; t <= 240e3; t += 5e3) { now = t0 + t; if (t % 60e3 === first) await say("a2", "menu"); const s = await seenBy(); if (!s.startsWith("online")) gap.push(`${first / 1e3}/${t / 1e3}`); }
+    if (await seenBy() !== "online menu") gap.push(`${first / 1e3}/Ende`); }
+  ok(!gap.length, "meldet sich der PC mit dem Match nicht mehr, gilt der andere, ohne Lücke" + (gap.length ? ": " + gap.slice(0, 6).join(" ") : ""));
   await say("a", "menu"); await off("a2"); const s7 = await seenBy(); await off("a"); const s8 = await seenBy(); ok(s7 === "online menu" && s8 === "offline", `ein Client geht zu, der andere ist noch offen: online (${s7}), beide zu: ${s8}`);
   ok(!/"pc"/.test(JSON.stringify((await call("c")).j)), "welcher PC es war, geht niemanden etwas an"); }
 

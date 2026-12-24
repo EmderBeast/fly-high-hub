@@ -60,7 +60,7 @@ await teil("Runden", async () => {
   s = await show(); ok(s.term === 8 && s.records.length === 2 && day(s, 0).team1.buff === 7, "beginnt sie wirklich, zählen Tage von früher unter derselben Nummer nicht dazu");
 });
 const GANZ = round(14), hour = 36e5;   // alle 14 Tage mit Ergebnis
-for (const gap of [9, 16, 20, 40]) await teil(`Ende erst ${gap} Tage später gemeldet`, async () => {   // kleiner Server: lange ist niemand online, der es bestätigt
+for (const gap of [9, 16, 21, 22, 23, 40]) await teil(`Ende erst ${gap} Tage später gemeldet`, async () => {   // kleiner Server: lange ist niemand online, der es bestätigt
   const start = Date.now() - 5.25 * DAY, passt = s => Math.floor((Date.parse(s.captured) - start) / DAY) === Math.max(...s.records.map(r => r.day));
   for (const ip of [A, B]) await send(ip, round(5)); shift += gap * DAY; await send(A, GANZ); let s = await show(); ok(s.records.length === 6, "von einem Anschluss: weiter die sechs Tage");
   await send(B, GANZ); s = await show(); ok(s.records.length === 14 && s.records.every((r, i) => r.day === i && r.team1.score === 5), `von zweien: alle 14 Tage mit Ergebnis (${s.records.map(r => r.day).join(" ")})`);
@@ -68,9 +68,29 @@ for (const gap of [9, 16, 20, 40]) await teil(`Ende erst ${gap} Tage später gem
   const before = w.n(`SELECT total_changes()`); shift += hour; await send(A, GANZ); await send(B, GANZ); ok(w.n(`SELECT total_changes()`) - before <= 8, `noch einmal gemeldet: fast nichts geschrieben (${w.n(`SELECT total_changes()`) - before})`);
   shift += 60 * DAY; for (const ip of [A, B]) await send(ip, round(1), { term: 7 }); s = await show(); ok(s.term === 7 && s.records.length === 2, "danach zeigt der Hub die nächste Runde");
 });
-await teil("Ende auf einem anderen Logik-Server gemeldet", async () => {
-  w.raw.exec(`INSERT INTO client_seen_srv (ls, code, t, auto) VALUES ('garena:3020', 'gl', 1, 0)`);
-  for (const ip of [A, B]) await send(ip, round(5)); shift += 30 * DAY; for (const ip of [A, B]) await send(ip, GANZ, { ls: "garena:3020" }); const s = await show(); ok(s.records.length === 14, `alle Tage einer Gruppe bleiben zusammen (${s.records.map(r => r.day).join(" ")})`);
+const vorher = 5.25 * DAY, imLetzten = (s, start) => Math.floor((Date.parse(s.captured) - start) / DAY) === 13;   // GANZ ist spät gemeldet: captured gehört trotzdem in den letzten Tag
+for (const [name, named] of [["auf einem anderen Logik-Server", true], ["auf einem Logik-Server, der noch keinen Namen hat", false]]) await teil("Ende " + name, async () => {
+  const start = Date.now() - vorher; if (named) w.raw.exec(`INSERT INTO client_seen_srv (ls, code, t, auto) VALUES ('garena:3020', 'gl', 1, 0)`);
+  for (const ip of [A, B]) await send(ip, round(5)); shift += 30 * DAY; for (const ip of [A, B]) await send(ip, GANZ, { ls: "garena:3020" });
+  const s = await show(); ok(s.records.length === 14 && imLetzten(s, start), `alle Tage einer Gruppe bleiben zusammen (${s.records.map(r => r.day).join(" ")}, ${s.captured})`);
+});
+await teil("Ende spät, vorher nur der erste Tag", async () => {   // offen gemeldet, mit Ergebnis ist es ein anderer Stand
+  const start = Date.now() - 0.25 * DAY; for (const ip of [A, B]) await send(ip, round(0)); shift += 30 * DAY; for (const ip of [A, B]) await send(ip, GANZ);
+  const s = await show(); ok(s.records.length === 14 && imLetzten(s, start), `alle 14 Tage, ${s.captured}`);
+});
+await teil("Ende spät, vorher Tage mit Ergebnis", async () => {   // beim ersten Mal war gerade kein Tag offen: vom Ende her fehlen die ersten Tage dann ganz
+  const start = Date.now() - 5.25 * DAY; for (const ip of [A, B]) await send(ip, GANZ.slice(0, 6)); shift += 30 * DAY; for (const ip of [A, B]) await send(ip, GANZ);
+  const s = await show(); ok(s.records.length === 14 && imLetzten(s, start), `alle 14 Tage, ${s.captured}`);
+});
+await teil("erfundener Tag", async () => {   // zwei Anschlüsse können sich etwas bestätigen, aber nicht den Beginn der echten Runde verschieben
+  const start = Date.now() - vorher, F = [X, "98.8.8.8"], fake = n => [...round(n), { day: 27, team1: side(1, 1, 0, { buff: 9 }), team2: side(2, 1, 0, { buff: 9 }) }], passt = (s, n) => s.records.length === n + 1 && Math.floor((Date.parse(s.captured) - start) / DAY) === n;
+  for (const ip of [A, B, C]) await send(ip, round(5)); for (const ip of F) await send(ip, fake(5)); let s = await show(); ok(passt(s, 5), `laufende Runde: weiter sechs Tage (${s.records.map(r => r.day).join(" ")}, ${s.captured})`);
+  shift += DAY; for (const ip of F) await send(ip, fake(6)); for (const ip of [A, B, C]) await send(ip, round(6)); s = await show(); ok(passt(s, 6), `auch wenn sie den nächsten Tag zuerst melden (${s.records.map(r => r.day).join(" ")}, ${s.captured})`);
+});
+await teil("erfundener Tag von einem einzelnen Anschluss", async () => {
+  const start = Date.now() - vorher, done = GANZ.slice(0, 6), late = { day: 13, team1: side(1, 1, 0, { buff: 9 }), team2: side(2, 1, 0, { buff: 9 }) };
+  await send(X, [...done, late]); for (const ip of [A, B]) await send(ip, done); const s = await show();
+  ok(s.records.length === 6 && Math.floor((Date.parse(s.captured) - start) / DAY) === 5, `er meldet jeden Tag als Erster: der Zeitpunkt stimmt trotzdem (${s.records.map(r => r.day).join(" ")}, ${s.captured})`);
 });
 await teil("Grenzen", async () => {
   const cap = JSON.parse(readFileSync(new URL("../matchguess/capture/term6.json", import.meta.url), "utf8"));
