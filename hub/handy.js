@@ -42,15 +42,15 @@
   const fremd = () => { try { const s = rahmen().history.state; return !!(s && (s.hfhWin || s.pkWin)); } catch (e) { return false; } };   // obenauf liegt der Schritt eines Fensters von CC oder Peak
   // getippt: hat jemand die Seite seit dem letzten „Zurück“ oder „Vor“ berührt? Ohne Berührung legt pruefe() keinen Schritt an: die Zurück-Taste von Chrome
   // überspringt dann alle Einträge der Seite und führt aus dem Hub hinaus (chromium/docs/history_manipulation_intervention.md, nachgemessen am 24.12.2026).
-  // Geht die Seite selbst zurück (geh), gilt die Berührung davor weiter
-  let getippt = false, lauf = 0, uhr = 0, ruhe = 0, ziel = 0, mit = "";
-  const nummer = () => (history.state || {}).hub;
+  // Geht die Seite selbst zurück (geh, das ✕ in Peak), gilt die Berührung davor weiter. taste: das letzte „Zurück“ oder „Vor“ kam vom Browser. Das sagt
+  // window.navigation (Chrome ab 102, Safari ab 26.2, Firefox ab 147), ohne es gilt jeder erwartete Schritt als eigener
+  let getippt = false, taste = false, lauf = 0, uhr = 0, ruhe = 0, wartet = false, mit = "";
   const bald = () => { if (!uhr) uhr = setTimeout(() => { uhr = 0; pruefe(); }, 80); };
-  const geh = n => { ruhe = Date.now() + 3000; ziel = nummer() + n; history.go(n); };   // bis der Browser dort ist, sieht pruefe() noch den alten Eintrag
-  const da = () => { ruhe = ziel = 0; bald(); };
+  const geh = n => { ruhe = Date.now() + 3000; wartet = true; history.go(n); };   // bis der Browser dort ist, sieht pruefe() noch den alten Eintrag
+  const da = () => { ruhe = 0; wartet = false; bald(); };
   function pruefe() {
     if (Date.now() < ruhe) return bald();
-    if (ziel) { ziel = 0; const s = Object.assign({}, history.state); delete s.fenster; history.replaceState(s, ""); }   // dorthin geht es nicht: nicht immer wieder versuchen
+    if (wartet) { wartet = false; const s = Object.assign({}, history.state); delete s.fenster; history.replaceState(s, ""); }   // dorthin geht es nicht: nicht immer wieder versuchen
     const f = schild(), k = soll(), w = offene().length, vor = lauf > 0; lauf = 0;   // die Richtung gilt nur für die Prüfung direkt nach dem Schritt
     if (w > k && getippt) try {
       S.schritt(); history.replaceState(Object.assign({ fenster: { ort: hier(), k: k + 1, n: history.length, innen: fremd() } }, history.state), "");
@@ -62,14 +62,14 @@
     else if (ende && history.length === f.n && seite(f.ort) === seite(hier())) { mit = location.hash; geh(-f.k); }   // im Fenster gewählt, dieselbe Seite: neue Adresse mitnehmen
   }
   addEventListener("popstate", () => {
-    const selbst = !!ziel && nummer() === ziel; lauf = S.lauf().richtung;   // selbst: geh() räumt nur auf. Kam jemand mit „Zurück“ dazwischen, landet es woanders
+    const selbst = wartet && !taste; lauf = S.lauf().richtung;   // selbst: geh() räumt nur auf, inzwischen kann schon das nächste Fenster offen sein, das bleibt
     if (lauf && !selbst) getippt = false;
     if (selbst && mit) history.replaceState(history.state, "", mit);
     mit = "";
-    if (lauf < 0 && !selbst) offene().slice(soll()).reverse().forEach(zu);   // bei „selbst“ kann schon das nächste Fenster offen sein, das bleibt
+    if (lauf < 0 && !selbst) offene().slice(soll()).reverse().forEach(zu);
     da();
   });
-  addEventListener("pageshow", da);
+  addEventListener("pageshow", e => { if (e.persisted) getippt = false; da(); });   // persisted: von einer anderen Seite zurück, der Hub war nur angehalten
   // Ein Link im Fenster ersetzt dessen Schritt: ein „Zurück“ führt zur Seite davor, ein „Vor“ wieder her
   document.addEventListener("click", e => {
     const a = e.target.closest && e.target.closest("a[href]"), f = schild();
@@ -79,12 +79,12 @@
     location.replace(a.href);
   });
   function hoere(win) {
-    const d = win.document, eigen = EIGEN.test(win.location.pathname);
+    const d = win.document, eigen = EIGEN.test(win.location.pathname), nav = win.navigation;
     for (const t of ["pointerup", "keydown", "click"]) d.addEventListener(t, e => { if (e.isTrusted && e.key !== "Escape") getippt = true; }, true);   // die Sprachausgabe schickt nur „click“
     for (const t of ["click", "keyup", "close"]) d.addEventListener(t, bald, true);   // close: <dialog>, das jemand mit Esc schließt
-    // Ein Schritt, der nur im Rahmen liegt, meldet sich nur dort. currententrychange sagt dazu, ob es „Zurück“ oder „Vor“ war (traverse) oder ein Link. Ältere
-    // Browser kennen es nicht. Das Wiki schickt „hashchange“ auch selbst (nachgeladen), das ist kein Schritt
-    if (win !== window && win.navigation) win.navigation.addEventListener("currententrychange", e => { if (e.navigationType !== "traverse") return bald(); if (!ziel) getippt = false; da(); });
+    if (nav) nav.addEventListener("navigate", e => { if (e.navigationType === "traverse") { taste = e.userInitiated; if (taste) getippt = false; } });   // kommt vor „popstate“
+    // Ein Schritt, der nur im Rahmen liegt, meldet sich nur dort. Das Wiki schickt „hashchange“ auch selbst (nachgeladen), das ist kein Schritt
+    if (win !== window && nav) nav.addEventListener("currententrychange", e => e.navigationType === "traverse" ? da() : bald());
     else if (win !== window) for (const t of ["hashchange", "popstate"]) win.addEventListener(t, e => e.isTrusted ? da() : bald());
     if (eigen) return;
     const M = new win.MutationObserver(bald);   // Fenster, die ohne Tippen auf- oder zugehen

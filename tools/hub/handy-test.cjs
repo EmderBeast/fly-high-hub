@@ -153,13 +153,17 @@ const warte = ms => new Promise(f => setTimeout(f, ms));
     for (let i = 0; i < 60 && !adr.length; i++) await warte(100); await warte(300); await q.evaluate(() => document.getElementById("reload").click()); for (let i = 0; i < 30 && adr.length < 2; i++) await warte(100); ok(adr.join() === "?team=jprobe,?team=jprobe", "auch ein geteiltes Peak-Team geht dabei nicht verloren", adr.join()); await q.zu();
   };
   const langsam = async () => {   // volles, langsames Handy: jeder Schritt im Verlauf kommt erst nach 600 ms an
-    const p = await auf("wiki/players"), w = p.app("wiki"); await p.geh("wiki/memories"); await p.evaluate(() => { const go = History.prototype.go; window.gos = window.dazu = 0; History.prototype.go = function (n) { gos++; setTimeout(() => go.call(this, n + dazu), 600); }; });
+    const p = await auf("wiki/players"), w = p.app("wiki"); await p.geh("wiki/memories"); await p.evaluate(() => { const go = History.prototype.go; window.gos = 0; window.stumm = false; History.prototype.go = function (n) { gos++; if (!stumm) setTimeout(() => go.call(this, n), 600); }; });
     const menue = async () => { await p.locator("#menuBtn").tap(); await warte(400); await p.touchscreen.tap(380, 500); await warte(200); };
     await menue(); await p.locator(".chatbtn").tap(); await warte(1200); const da = await fenster(p);
     const r = await wege(p, ["zurueck"]); ok(da === "hfhchat" && r === "wiki/memories", "langsam: Menü zu und gleich den Chat auf, er bleibt offen, und Zurück schließt nur ihn", da + " | " + r);
-    await menue(); await p.evaluate(() => { dazu = -1; }); await p.locator(".chatbtn").tap(); await warte(1300); const f2 = await fenster(p), wo2 = await p.wo();   // der Browser fasst sein „Zurück“ mit unserem zusammen
-    ok(!f2 && wo2 === "wiki/players", "langsam: Menü zu, Chat auf und sofort Zurück, der Chat bleibt nicht über der Seite davor stehen", f2 + " | " + wo2);
-    await p.evaluate(() => { dazu = 0; }); await p.geh("wiki/memories"); await p.evaluate(() => { gos = 0; }); await menue(); await w.evaluate(() => dispatchEvent(new HashChangeEvent("hashchange"))); await warte(1500); const n = await p.evaluate(() => gos), wo = await p.wo();
+    // Die Zurück-Taste kommt unserem Schritt zuvor: einmal landet sie dort, wo wir auch hinwollten, einmal fasst der Browser beide zusammen
+    const c = await p.context().newCDPSession(p), taste = async n => { const h = await c.send("Page.getNavigationHistory"); await c.send("Page.navigateToHistoryEntry", { entryId: h.entries[h.currentIndex - n].id }); await warte(900); };
+    for (const [n, ziel] of [[1, "wiki/memories"], [2, "wiki/players"]]) {
+      await p.evaluate(() => { stumm = true; }); await menue(); await p.locator(".chatbtn").tap(); await warte(150); await taste(n); const f = await fenster(p), wo = await p.wo(), k = await p.evaluate(() => (history.state.fenster || {}).k || 0);
+      ok(!f && wo === ziel && !k, `langsam: Menü zu, Chat auf und sofort Zurück (${n}), der Chat schließt sich und es bleibt kein Schritt liegen`, [f, wo, k].join(" | ")); await p.evaluate(() => { stumm = false; });
+    }
+    await p.geh("wiki/memories"); await p.evaluate(() => { gos = 0; }); await menue(); await w.evaluate(() => dispatchEvent(new HashChangeEvent("hashchange"))); await warte(1500); const n = await p.evaluate(() => gos), wo = await p.wo();
     ok(n === 1 && wo === "wiki/memories", "langsam: das Wiki lädt inzwischen nach, trotzdem geht es nur einen Schritt zurück", n + " " + wo); await p.zu();
   };
   const zweiFenster = async () => {   // eins ging von selbst auf, das zweite hat jemand angetippt: Zurück schließt sie einzeln
@@ -170,6 +174,12 @@ const warte = ms => new Promise(f => setTimeout(f, ms));
   const nurKlick = async () => {   // die Sprachausgabe (TalkBack) löst nur „click“ aus
     const p = await auf("wiki/players"); await p.geh("wiki/memories"); await p.evaluate(() => { for (const t of ["pointerup", "pointerdown", "keydown"]) addEventListener(t, e => e.stopImmediatePropagation(), true); });
     await p.locator("#menuBtn").tap(); await warte(500); const da = await fenster(p), r = await wege(p, ["zurueck", "zurueck"]); ok(da === "Menü" && r === "wiki/memories > wiki/players", "mit der Sprachausgabe geöffnet: Zurück schließt nur das Menü", da + " | " + r); await p.zu();
+  };
+  const peakKreuz = async () => {   // das ✕ in Peak geht selbst zurück: die Berührung davor zählt weiter
+    const p = await auf("wiki/players"); await p.geh("peak/lineup"); const k = p.app("peak"); await k.waitForFunction(() => document.getElementById("pmodal") && document.querySelector("#view *"), null, { timeout: 10000 }); await warte(300);
+    const inhalt = h => k.evaluate(h => { document.getElementById("pmodal").innerHTML = h; }, h); await p.tipp(); await inhalt("<div>Fenster</div>"); await warte(300); const auf1 = await k.evaluate(() => !!(history.state || {}).pkWin); await inhalt(""); await warte(500);
+    await p.evaluate(() => HFHCal.open("gl")); await warte(500); const s = await p.evaluate(() => (history.state.fenster || {}).k || 0), r = await wege(p, ["zurueck", "zurueck"]);
+    ok(auf1 && s === 1 && r === "peak/lineup > wiki/players", "Fenster in Peak mit ✕ zu, danach öffnet sich der Kalender: Zurück schließt nur ihn", [auf1, s, r].join(" | ")); await p.zu();
   };
   const rahmenZurueck = async () => {   // Zurück, das nur im Rahmen liegt, danach geht ein Fenster von selbst auf: kein eigener Schritt (niemand hat getippt)
     const p = await auf("wiki/players"), w = p.app("wiki"); await w.locator("#tab-players [data-char]").first().tap(); await w.waitForFunction(() => /^#player-/.test(location.hash)); await warte(1200); await p.zurueck(); await p.steht("wiki/players"); const n = await p.evaluate(() => history.length);
@@ -239,7 +249,7 @@ const warte = ms => new Promise(f => setTimeout(f, ms));
   };
   const pc = async () => { const p = await auf("wiki/players", false); await p.geh("wiki/memories"); const n = await p.evaluate(() => history.length); await p.evaluate(() => HFHWrong.open()); await p.mouse.click(5, 300); await warte(400); ok(await p.evaluate(() => !window.HFHHandy) && await p.evaluate(() => history.length) === n, "am PC bleibt alles, wie es war"); await p.zu(); };
 
-  const L = [...Object.entries(WEGE).map(w => () => weg(w)), erstesWiki, umleitung, ...Object.entries(FENSTER).map(f => () => einFenster(f)), vonSelbst, ausDemMenue, imRahmen, stelle, runter, pc, vor, weiterMitFenster, karteWaehlen, ausDerApp, neuGeladen, tablet, videos, runter2, beitrag, ausDemPopup, ohneTipp, haengt, langsam, zweiFenster, nurKlick, rahmenZurueck];
+  const L = [...Object.entries(WEGE).map(w => () => weg(w)), erstesWiki, umleitung, ...Object.entries(FENSTER).map(f => () => einFenster(f)), vonSelbst, ausDemMenue, imRahmen, stelle, runter, pc, vor, weiterMitFenster, karteWaehlen, ausDerApp, neuGeladen, tablet, videos, runter2, beitrag, ausDemPopup, ohneTipp, haengt, langsam, zweiFenster, nurKlick, peakKreuz, rahmenZurueck];
   const NUR = process.env.NUR; let i = 0;
   await Promise.all([0, 1, 2, 3].map(async () => { while (i < L.length) { const k = i++; if (NUR && !NUR.split(",").includes(String(k))) continue; try { await L[k](); } catch (e) { ok(false, `Teil ${k} bricht ab`, e.message.slice(0, 300)); } } }));
   await b.close(); server.close(); console.log(bad ? `\n${bad} Fehler` : "\nalles gut"); process.exit(bad ? 1 : 0);
