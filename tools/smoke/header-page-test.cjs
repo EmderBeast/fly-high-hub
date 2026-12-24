@@ -42,7 +42,9 @@ let bad = 0; const T0 = Date.now(), ok = (c, t) => { console.log((c ? 'ok   ' : 
   const rows = () => { try { return raw.prepare(`SELECT rule, page, what, n FROM csp_reports ORDER BY page`).all().map(x => ({ ...x })); } catch { return []; } };
 
   // ---------- jede Seite einzeln ----------
-  const pages = execFileSync('git', ['ls-files', '-z', '--', '*.html'], { cwd: ROOT, encoding: 'utf8' }).split('\0').filter(f => f && !f.startsWith('tools/') && f !== 'index.html').map(f => '/' + f.replace(/(^|\/)index\.html$/, '$1'));
+  // Von den festen Seiten (tools/seiten) reichen je Art die Übersicht und zwei Beispiele: alle kommen aus einer Vorlage, jede einzelne prüft tools/seiten/seiten-test.cjs
+  const many = {}, probe = u => { const m = u.match(/^\/(players|memories|bonds|schools|banners)\/[^/]+\/$/); return !m || (many[m[1]] = (many[m[1]] || 0) + 1) <= 2; };
+  const pages = execFileSync('git', ['ls-files', '-z', '--', '*.html'], { cwd: ROOT, encoding: 'utf8' }).split('\0').filter(f => f && !f.startsWith('tools/') && f !== 'index.html').map(f => '/' + f.replace(/(^|\/)index\.html$/, '$1')).filter(probe);
   const c1 = await open(); await c1.route(u => u.pathname === '/' || u.pathname === '/index.html', r => r.fulfill({ contentType: 'text/html', body: '<title>Hub</title>' }));   // Weiterleitungen auf die Hülle: nur bis dorthin
   let direct = 0; const broken = [];
   await pool([...pages, '/gibt/es/nicht'], async u => { const p = await c1.newPage(); p.on('pageerror', e => broken.push(u + ' ' + e.message.split('\n')[0]));

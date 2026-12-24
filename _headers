@@ -37,6 +37,10 @@
 /img/game/*
   Cache-Control: public, max-age=604800, stale-while-revalidate=2592000
 
+# Vorschaubilder der festen Seiten (tools/seiten/bilder.cjs): die Seiten hängen eine Prüfsumme an die Adresse (?v=…)
+/img/og/*
+  Cache-Control: public, max-age=604800, stale-while-revalidate=2592000
+
 /cc/models/*
   Cache-Control: public, max-age=604800, stale-while-revalidate=2592000
 
