@@ -56,6 +56,9 @@ async function open(browser, base, { api, w = 1280, h = 720, lang = 'de', ui = {
     if (!sessionStorage.getItem('da')) { sessionStorage.setItem('da', '1'); for (const k in o) localStorage.setItem(k, o[k]); }
     let v = 'visible'; Object.defineProperty(document, 'visibilityState', { get: () => v }); Object.defineProperty(document, 'hidden', { get: () => v !== 'visible' });
     window.__sicht = s => { v = s; document.dispatchEvent(new Event('visibilitychange', { bubbles: true })); };
+    const ask = window.fetch; window.__offen = 0;
+    window.fetch = async (...x) => { if (!String(x[0]).endsWith('/api/status')) return ask(...x); window.__offen++; const end = () => window.__offen--;
+      try { const r = await ask(...x), json = r.json.bind(r); r.json = () => json().finally(end); return r; } catch (e) { end(); throw e; } };
   }, { 'hfh:lang': lang === 'de' ? 'de' : 'en', 'hfhtools:lang': lang, 'hfh:ui': JSON.stringify(ui), ...store });
   await p.route('**/api/**', r => {
     if (new URL(r.request().url()).pathname !== '/api/status') return r.fulfill({ json: { on: true, user: null, items: [], n: 0 } });
@@ -64,6 +67,8 @@ async function open(browser, base, { api, w = 1280, h = 720, lang = 'de', ui = {
     if (api.is === 'offline') return r.abort('internetdisconnected');
     return api.is === 'kaputt' ? r.fulfill({ status: 502, contentType: 'text/html', body: '<h1>Bad gateway</h1>' }) : r.fulfill({ json: api.is });
   });
+  // Die Uhr in kleinen Schritten vorstellen und jede Antwort erst ankommen lassen: sonst sind für die Seite 15 Sekunden vorbei, bevor sie da sein kann
+  p.go = async ms => { for (let t = 0; t < ms; t += 15e3) { await p.clock.runFor(Math.min(15e3, ms - t)); if (api.is !== 'stumm') for (let i = 0; i < 500 && await p.evaluate(() => window.__offen); i++) await p.waitForTimeout(10); } };
   await p.goto(base + at, { waitUntil: 'load' });
   return p;
 }
@@ -108,13 +113,13 @@ async function pages(b, base) {
   const good = s;
 
   // Selbst nachsehen: jede Minute, verdeckt gar nicht, beim Zurückkommen gleich
-  const n0 = api.n; await p.clock.runFor(50e3); ok(api.n === n0, 'vor Ablauf einer Minute keine neue Anfrage', api.n - n0);
-  api.is = A.weg; await p.clock.runFor(20e3); await p.waitForFunction(() => document.querySelector('#hero').dataset.state === 'down'); ok(api.n === n0 + 1, 'nach einer Minute genau eine', api.n - n0);
+  const n0 = api.n; await p.go(50e3); ok(api.n === n0, 'vor Ablauf einer Minute keine neue Anfrage', api.n - n0);
+  api.is = A.weg; await p.go(20e3); await p.waitForFunction(() => document.querySelector('#hero').dataset.state === 'down'); ok(api.n === n0 + 1, 'nach einer Minute genau eine', api.n - n0);
   s = await look(p);
   ok(s.h === 'Der Discord-Bot und der Test server Japan antworten gerade nicht' && s.sub === 'Noch unklar: Test server Global. Alles andere läuft.' && s.title.startsWith('✕ '), 'Bot und Server Japan weg: beide stehen im Satz', [s.h, s.sub]);
   ok(s.parts[3].state === 'down' && s.parts[3].word === 'Ausfall' && /vor 3[78] Minuten/.test(s.parts[3].when) && s.parts[4].word === 'Unklar' && s.parts[5].word === 'Ausfall', 'Ausfall und Unklar je Teil mit letztem Zeichen', s.parts.slice(3, 6));
   ok(s.log[0].when === 'seit 16:05, dauert noch an' && s.log[1].when === 'seit 15:44, dauert noch an' && s.log.length === 5, 'laufende Ausfälle stehen oben', s.log.slice(0, 2));
-  await p.evaluate(() => window.__sicht('hidden')); const n1 = api.n; await p.clock.runFor(10 * M); ok(api.n === n1, 'verdeckt fragt die Seite nichts', api.n - n1);
+  await p.evaluate(() => window.__sicht('hidden')); const n1 = api.n; await p.go(10 * M); ok(api.n === n1, 'verdeckt fragt die Seite nichts', api.n - n1);
   api.is = A.gut; await p.evaluate(() => window.__sicht('visible')); await p.waitForFunction(() => document.querySelector('#hero').dataset.state === 'ok'); ok(api.n === n1 + 1, 'wieder sichtbar: sofort eine neue Anfrage', api.n - n1);
   await p.click('#again'); await settled(p); ok(api.n === n1 + 2, '„Jetzt prüfen“ fragt sofort', api.n - n1);
 
@@ -137,7 +142,7 @@ async function pages(b, base) {
   // Dienst antwortet nicht mehr: letzter Stand bleibt blass stehen, danach erholt sich die Seite
   api.is = 'kaputt'; await p.click('#again'); await settled(p); s = await look(p);
   ok(s.h === 'Der Status-Dienst antwortet nicht' && s.hero === 'down' && s.asof === 'Letzter bekannter Stand: 16:42.' && s.old && s.parts.length === 8, 'Dienst weg: steht da, letzter Stand bleibt blass', [s.h, s.asof, s.old]);
-  api.is = A.gut; await p.clock.runFor(70e3); await p.waitForFunction(() => document.querySelector('#hero').dataset.state === 'ok'); s = await look(p); ok(s.h === 'Alles läuft' && !s.old, 'Dienst wieder da: von selbst zurück', s.h);
+  api.is = A.gut; await p.go(70e3); await p.waitForFunction(() => document.querySelector('#hero').dataset.state === 'ok'); s = await look(p); ok(s.h === 'Alles läuft' && !s.old, 'Dienst wieder da: von selbst zurück', s.h);
   api.is = 'offline'; await p.context().setOffline(true); await p.click('#again'); await settled(p); s = await look(p); ok(s.h === 'Du bist offline' && s.hero === 'unknown', 'ohne Internet: kein Ausfall des Hubs', s.h);
   api.is = A.gut; const n2 = api.n; await p.context().setOffline(false); await p.waitForFunction(() => document.querySelector('#hero').dataset.state === 'ok'); ok(api.n > n2, 'Internet wieder da: fragt sofort');
   ok(!p.errs.length, 'keine Fehler in der Seite', p.errs); await p.context().close();
@@ -145,7 +150,7 @@ async function pages(b, base) {
   // Dienst war nie da: nur der Satz, keine leeren Kästen. Und eine Anfrage, die hängt, endet nach 15 Sekunden
   api.is = 'kaputt'; p = await open(b, base, { api }); await settled(p); s = await look(p); ok(s.h === 'Der Status-Dienst antwortet nicht' && /Wiki, CC und Peak/.test(s.sub) && !s.facts && /Discord/.test(s.tell), 'nie eine Antwort: Satz statt leerer Kästen', [s.h, s.sub, s.facts]); await p.context().close();
   api.is = 'stumm'; p = await open(b, base, { api }); s = await look(p); ok(s.h === 'Wird geprüft …' && s.hero === 'unknown', 'solange nichts da ist: Wird geprüft', s.h);
-  await p.clock.runFor(16e3); await settled(p); s = await look(p); ok(s.h === 'Der Status-Dienst antwortet nicht', 'eine hängende Anfrage endet', s.h); await p.context().close();
+  await p.go(16e3); await settled(p); s = await look(p); ok(s.h === 'Der Status-Dienst antwortet nicht', 'eine hängende Anfrage endet', s.h); await p.context().close();
 
   // Uhr des Geräts geht drei Stunden vor
   api.is = A.gut; p = await open(b, base, { api, time: NOW + 3 * H }); await settled(p); s = await look(p); ok(s.parts[3].when === 'letztes Zeichen vor 3 Minuten', 'falsche Uhr am Gerät: Zeiten stimmen trotzdem', s.parts[3].when); await p.context().close();
@@ -202,27 +207,27 @@ async function contrast(b, base) {
 /** Hinweis im Hub (status/hint.js), eingebunden in /index.html */
 async function hint(b, base) {
   const api = { is: { ...A.weg, more: MORE }, n: 0 }, seen = p => p.evaluate(() => { const e = document.getElementById('stHint'); return e && e.getClientRects().length ? { t: e.children[1].textContent, cls: e.className, link: e.querySelector('a').getAttribute('href'), in: (r => r.left >= 0 && r.right <= innerWidth && r.bottom <= innerHeight)(e.getBoundingClientRect()) } : null; });
-  let p = await open(b, base, { api, at: '/leer.html', w: 390, h: 844 }); await p.clock.runFor(20 * M); ok(api.n === 0 && !(await seen(p)), 'ohne Merker: keine Anfrage, kein Hinweis', api.n);
+  let p = await open(b, base, { api, at: '/leer.html', w: 390, h: 844 }); await p.go(20 * M); ok(api.n === 0 && !(await seen(p)), 'ohne Merker: keine Anfrage, kein Hinweis', api.n);
   await p.goto(base + '/status/'); await settled(p); ok(await p.evaluate(() => localStorage.getItem('status:hint')) === '1', 'die Statusseite merkt sich auf dem Gerät, dass hier verwaltet wird');
-  await p.goto(base + '/index.html#more', { waitUntil: 'load' }); let n0 = api.n; await p.clock.runFor(5e3); await p.waitForSelector('#stHint'); let s = await seen(p);
+  await p.goto(base + '/index.html#more', { waitUntil: 'load' }); let n0 = api.n; await p.go(5e3); await p.waitForSelector('#stHint'); let s = await seen(p);
   ok(s && s.t === 'Ausfall: Discord-Bot, Test server Japan' && s.cls === 'down' && s.link === '/status/' && s.in && api.n === n0 + 1, 'mit Merker: Hinweis im Hub mit Namen und Link', s); ok(!p.errs.length, 'keine Fehler im Hub', p.errs);
-  await p.goto(base + '/leer.html', { waitUntil: 'load' }); n0 = api.n; await p.clock.runFor(5e3); await p.waitForSelector('#stHint');
-  await p.clock.runFor(4 * M); ok(api.n === n0 + 1, 'danach höchstens alle fünf Minuten eine Anfrage', api.n - n0);
-  await p.click('#stHint button'); ok(!(await seen(p)), 'wegklicken geht'); await p.clock.runFor(5 * M); ok(!(await seen(p)) && api.n === n0 + 2, 'derselbe Ausfall kommt nicht wieder', api.n - n0);
-  await p.reload({ waitUntil: 'load' }); const n1 = api.n; await p.clock.runFor(5e3); await p.waitForFunction(() => true); for (let i = 0; i < 40 && api.n === n1; i++) await p.waitForTimeout(50); await p.waitForTimeout(150); ok(api.n === n1 + 1 && !(await seen(p)), 'auch nicht nach dem Neuladen');
-  api.is = answer({ srv_gl: { state: 'down', code: 'closed', since: NOW - M } }); await p.clock.runFor(6 * M); await p.waitForSelector('#stHint'); s = await seen(p); ok(s && s.t === 'Ausfall: Test server Global', 'ein neuer Ausfall meldet sich wieder', s);
-  api.is = A.gut; await p.clock.runFor(6 * M); await p.waitForFunction(() => { const e = document.getElementById('stHint'); return !e || !e.getClientRects().length; }); ok(true, 'alles läuft: Hinweis geht von selbst');
-  api.is = answer({ chat: { state: 'warn', code: 'off' }, db: { state: 'warn', code: 'slow', ms: 2400 } }); await p.clock.runFor(6 * M); await p.waitForTimeout(150); ok(!(await seen(p)), 'abgeschalteter Chat und langsame Datenbank stören nicht');
-  api.is = 'kaputt'; const n2 = api.n; for (let i = 0; i < 30 && api.n === n2; i++) { await p.clock.runFor(15e3); await p.waitForTimeout(60); } ok(api.n === n2 + 1 && !(await seen(p)), 'ein einzelner Aussetzer des Dienstes bleibt still', api.n - n2);
-  await p.clock.runFor(75e3); await p.waitForSelector('#stHint'); s = await seen(p); ok(s && s.t === 'Der Status-Dienst antwortet nicht.', 'bleibt er weg, steht es da', s);
+  await p.goto(base + '/leer.html', { waitUntil: 'load' }); n0 = api.n; await p.go(5e3); await p.waitForSelector('#stHint');
+  await p.go(4 * M); ok(api.n === n0 + 1, 'danach höchstens alle fünf Minuten eine Anfrage', api.n - n0);
+  await p.click('#stHint button'); ok(!(await seen(p)), 'wegklicken geht'); await p.go(5 * M); ok(!(await seen(p)) && api.n === n0 + 2, 'derselbe Ausfall kommt nicht wieder', api.n - n0);
+  await p.reload({ waitUntil: 'load' }); const n1 = api.n; await p.go(5e3); await p.waitForFunction(() => true); for (let i = 0; i < 40 && api.n === n1; i++) await p.waitForTimeout(50); await p.waitForTimeout(150); ok(api.n === n1 + 1 && !(await seen(p)), 'auch nicht nach dem Neuladen');
+  api.is = answer({ srv_gl: { state: 'down', code: 'closed', since: NOW - M } }); await p.go(6 * M); await p.waitForSelector('#stHint'); s = await seen(p); ok(s && s.t === 'Ausfall: Test server Global', 'ein neuer Ausfall meldet sich wieder', s);
+  api.is = A.gut; await p.go(6 * M); await p.waitForFunction(() => { const e = document.getElementById('stHint'); return !e || !e.getClientRects().length; }); ok(true, 'alles läuft: Hinweis geht von selbst');
+  api.is = answer({ chat: { state: 'warn', code: 'off' }, db: { state: 'warn', code: 'slow', ms: 2400 } }); await p.go(6 * M); await p.waitForTimeout(150); ok(!(await seen(p)), 'abgeschalteter Chat und langsame Datenbank stören nicht');
+  api.is = 'kaputt'; const n2 = api.n; for (let i = 0; i < 30 && api.n === n2; i++) { await p.go(15e3); await p.waitForTimeout(60); } ok(api.n === n2 + 1 && !(await seen(p)), 'ein einzelner Aussetzer des Dienstes bleibt still', api.n - n2);
+  await p.go(75e3); await p.waitForSelector('#stHint'); s = await seen(p); ok(s && s.t === 'Der Status-Dienst antwortet nicht.', 'bleibt er weg, steht es da', s);
   // Er nimmt die Anfrage an und antwortet nie: der Browser selbst wartet darauf minutenlang
-  api.is = 'stumm'; await p.goto(base + '/leer.html', { waitUntil: 'load' }); for (let i = 0; i < 9; i++) { await p.clock.runFor(15e3); await p.waitForTimeout(60); } s = await seen(p); ok(s && s.t === 'Der Status-Dienst antwortet nicht.', 'hängt der Dienst, steht es nach gut zwei Minuten da', s);
+  api.is = 'stumm'; await p.goto(base + '/leer.html', { waitUntil: 'load' }); for (let i = 0; i < 9; i++) { await p.go(15e3); await p.waitForTimeout(60); } s = await seen(p); ok(s && s.t === 'Der Status-Dienst antwortet nicht.', 'hängt der Dienst, steht es nach gut zwei Minuten da', s);
   api.is = A.gut; await p.goto(base + '/status/'); await settled(p); ok(await p.evaluate(() => localStorage.getItem('status:hint')) === null, 'abgemeldet: der Merker verschwindet wieder');
   for (const [is, why] of [[A.datenbank, 'Datenbank weg'], [A.gut, 'Datenbank hakt gerade beim Nachsehen, der Rest sagt noch „in Ordnung“']]) {
     await p.evaluate(() => localStorage.setItem('status:hint', '1')); api.is = { ...is, who: 'unknown' }; await p.reload(); await settled(p); ok(await p.evaluate(() => localStorage.getItem('status:hint')) === '1', why + ': der Server weiß nicht, wer fragt, der Merker bleibt');
   }
   // Ist die Datenbank oder der Status-Dienst weg, ist der Beginn unbekannt. Weggeklickt gilt darum nur sechs Stunden, sonst bliebe der nächste Ausfall verborgen
-  await p.goto(base + '/leer.html', { waitUntil: 'load' }); await p.clock.runFor(5e3);
+  await p.goto(base + '/leer.html', { waitUntil: 'load' }); await p.go(5e3);
   const next = async (is, ms) => { api.is = is; const n = api.n; await p.clock.fastForward(ms); for (let i = 0; i < 80 && api.n === n; i++) await p.waitForTimeout(25); await p.waitForTimeout(150); const x = await seen(p); return x && x.t; }, shut = () => p.click('#stHint button');
   const full = answer({ db: { state: 'warn', code: 'full', pct: 83, since: NOW - D } });
   let t = await next(full, 6 * M); ok(t === 'Hinweis: Datenbank', 'Datenbank fast voll: Hinweis', t); await shut(); t = await next(full, 9 * H); ok(!t, 'weggeklickt: seit wann, ist bekannt, darum bleibt er auch nach neun Stunden weg', t);
@@ -243,7 +248,7 @@ async function photos(b, base) {
     const f = path.join(FOTOS, `${name.replace('-ganz', '')}-${w}x${h}${name.endsWith('-ganz') ? '-ganze-seite' : ''}.png`); await p.screenshot({ path: f, fullPage: name.endsWith('-ganz') }); console.log(f); await p.context().close();
   }
   for (const [w, h] of [[1280, 720], [390, 844]]) {   // der Hinweis im Hub selbst
-    const p = await open(b, base, { api: { is: A.weg }, w, h, scale: 2, at: '/index.html', store: { 'status:hint': '1' } }); await p.waitForTimeout(2500); await p.clock.runFor(5e3); await p.waitForSelector('#stHint'); await p.waitForTimeout(500);
+    const p = await open(b, base, { api: { is: A.weg }, w, h, scale: 2, at: '/index.html', store: { 'status:hint': '1' } }); await p.waitForTimeout(2500); await p.go(5e3); await p.waitForSelector('#stHint'); await p.waitForTimeout(500);
     const f = path.join(FOTOS, `hinweis-im-hub-${w}x${h}.png`); await p.screenshot({ path: f }); console.log(f); await p.context().close();
   }
 }
