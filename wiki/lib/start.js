@@ -92,8 +92,14 @@
       <a class="h-btn main l sta-los" href="/#me/for-you" target="_top">${ich ? t.see : t.go}</a>
       <a class="sta-kader" href="${pk ? "/#peak/meta" : "/#cc/meta"}" target="_top"><span>${S.t.map((id) => A.kopf(id)).join("")}</span><b>${t.top} ›</b></a></div>`;
   }
-  // Passt die Schrift nicht in ihren Balken, steht sie daneben
-  function passt() { if (A) A.el.querySelectorAll(".sta-bk").forEach((z) => { z.classList.remove("raus"); const t = z.querySelector(".t"), b = z.querySelector(".b"); z.classList.toggle("raus", !z.classList.contains("innen") && t.offsetWidth + 34 > b.offsetWidth); }); }
+  // Passt die Schrift nicht in ihren Balken, steht sie daneben. In den langen Balken steht auch die Zahl: dort bricht die Schrift in zwei Zeilen um
+  function passt() {
+    if (A) A.el.querySelectorAll(".sta-bk").forEach((z) => {
+      const t = z.querySelector(".t"), b = z.querySelector(".b"), innen = z.classList.contains("innen"); z.classList.remove("raus", "eng"); t.style.maxWidth = "";
+      const platz = b.offsetWidth - (innen ? z.querySelector("em").offsetWidth + 43 : 34), zu = t.offsetWidth > platz;   // 34 und 43: die Schrägen und etwas Luft
+      if (zu && innen) t.style.maxWidth = platz + "px"; z.classList.toggle(innen ? "eng" : "raus", zu);
+    });
+  }
   const breite = window.ResizeObserver ? new ResizeObserver(() => passt()) : null;
   function male() { if (!A || !A.el.isConnected) return; A.el.innerHTML = inhalt(); passt(); }
 

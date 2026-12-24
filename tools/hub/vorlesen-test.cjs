@@ -18,7 +18,7 @@ const server = http.createServer(async (q, r) => {
   r.writeHead(200, { "content-type": TYPES[path.extname(f).toLowerCase()] || "application/octet-stream" }); fs.createReadStream(f).pipe(r);
 });
 // [Adresse, etwas, das erst auf der fertigen Seite steht (im Rahmen; null: Übersicht der Hülle)]
-const SEITEN = [["wiki/home", ".wk-hero"], ["cc-home", null], ["more", null], ["wiki/team-builder", ".court2"], ["wiki/players", ".pcard3"], ["wiki/player-5104", "[data-wslv]"], ["wiki/memories", ".mcard, .pcard3, .wk-mem, .fsearch"], ["wiki/banners", "[data-by]"],
+const SEITEN = [["wiki/home", ".sta-gross"], ["cc-home", null], ["more", null], ["wiki/team-builder", ".court2"], ["wiki/players", ".pcard3"], ["wiki/player-5104", "[data-wslv]"], ["wiki/memories", ".mcard, .pcard3, .wk-mem, .fsearch"], ["wiki/banners", "[data-by]"],
   ["wiki/events", "[data-evk]"], ["wiki/tier-list", "#tab-tierlist h3"], ["wiki/diamond-calculator", "#srcBody tr"], ["wiki/gacha-calculator", "#gInfo tr"], ["wiki/exercising-questions", "#rows tr"], ["wiki/exercising-cards", "#kSim tr"],
   ["cc/lineup", "#court"], ["peak/lineup", ".bslot"], ["scan/team", "#file"], ["scan/account", "h1"], ["pot/perfect", "h1"], ["reso/cc", "h1"], ["me/for-you", "h1"], ["me/save", "h1"], ["com/feed", "h1"]];
 let rot = 0; const ok = (gut, was, mehr) => { if (!gut) rot++; console.log((gut ? "ok     " : "FEHLER ") + was + (gut || !mehr ? "" : ": " + mehr)); };

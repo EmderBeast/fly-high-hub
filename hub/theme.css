@@ -326,6 +326,7 @@ html[data-hub][data-hub-app] .hub-end { display:flex; flex-wrap:wrap; align-item
 html[data-hub][data-hub-app] .hub-end .hub-wrong { border-color:var(--h-line); color:var(--h-text); }
 html[data-hub][data-hub-app] .hub-end .hub-wrong:hover { border-color:var(--h-sel); color:var(--h-on); }
 html[data-hub][data-hub-app="wiki"] .hub-end { margin-bottom:26px; }   /* rechts unten schwebt dort der Knopf „nach oben“ */
+html[data-hub][data-hub-app="wiki"] body.sta-seite .hub-end { max-width:1240px; margin-inline:auto; }   /* so breit wie die Startseite darüber */
 @media (min-width:861px) { html[data-hub][data-hub-app] .hub-end:not(.far) { display:none; } }
 @media (max-width:860px) {
   html[data-hub][data-hub-app] :is(.hub-tools, #area) > .hub-wrong { display:none; }

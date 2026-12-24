@@ -54,6 +54,7 @@
   const soon = () => { cancelAnimationFrame(raf); raf = requestAnimationFrame(draw); };
   function draw() {
     const S = window.HFHShell, p = S && S.page && S.page();
+    if (p && p.id !== "wiki/home" && window.hfhHilfe) hfhHilfe();   // auf der Startseite begonnen: die Kurzhilfe ist noch nicht da (index.html)
     let doc = null; try { doc = p && p.frame && p.frame.contentDocument; } catch (e) {}
     let help = "";
     if (doc && doc.body) {

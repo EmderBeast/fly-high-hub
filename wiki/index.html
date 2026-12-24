@@ -141,8 +141,8 @@ window.HFHLade = (() => {
     if (!kennt(location.hash.slice(1))) history.replaceState(null, "", "#wiki");
     if (h && location.hash !== "#" + h) location.replace(location.href.split("#")[0] + "#" + h); else dispatchEvent(new HashChangeEvent("hashchange"));
   }
-  // Erste Berührung (auch das Menü des Hubs): laden, aber noch nicht ausführen, was fast jede nächste Seite braucht
-  const vorholen = () => { if (start && !(navigator.connection || {}).saveData) PLAN.artikel.forEach(vorab); };
+  // Erste Berührung (auch das Menü des Hubs): laden, aber noch nicht ausführen, was fast jede nächste Seite braucht. Dazu die Kurzhilfe des Hubs
+  const vorholen = () => { if (start && !(navigator.connection || {}).saveData) PLAN.artikel.forEach(vorab); if (imHub) try { parent.hfhHilfe(); } catch (e) {} };
   for (const z of new Set([window, parent])) try { for (const e of ["pointerdown", "keydown", "scroll", "wheel"]) z.addEventListener(e, vorholen, { capture: true, passive: true, once: true }); } catch (e) {}
 
   // Ohne Netz sollen weiter alle Seiten gehen: Hat der Service Worker (sw.js) die Seite schon im Griff (ab dem zweiten Besuch), kommen die übrigen

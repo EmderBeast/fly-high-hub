@@ -93,7 +93,6 @@ window.HFH_JPCHG.params = {
   const W = {
     de: {
       wiki: "Wiki", home: "Startseite", players: "Spieler", memories: "Memories", coaches: "Coaches", schools: "Schulen", bonds: "Bonds", banners: "Banner",
-      welcome: "Willkommen im Fly High Hub", intro: "Das inoffizielle Nachschlagewerk zu HAIKYU!! FLY HIGH – Spieler, Skills, Memories, Coaches, Schulen, Bonds und Banner, direkt aus den Spieldaten.",
       searchHint: "Durchsuchen", articles: (n) => `${nf(n)} Artikel`, cats: "Kategorien", latest: "Neueste Spieler", recentBan: "Letzte Banner", allBan: "Alle Banner",
       featured: "Spieler des Tages", readMore: "Zum Artikel", random: "Zufälliger Artikel", tools: "Werkzeuge", toolsTxt: "Team Builder, Tier List, Diamanten- und Gacha-Rechner sowie Exercising-Hilfen.",
       contents: "Inhalt", rarity: "Seltenheit", position: "Position", school: "Schule", specialty: "Spezialität", variant: "Version", id: "ID", firstBan: "Erstes Banner",
@@ -124,7 +123,6 @@ window.HFH_JPCHG.params = {
     },
     en: {
       wiki: "Wiki", home: "Main page", players: "Players", memories: "Memories", coaches: "Coaches", schools: "Schools", bonds: "Bonds", banners: "Banners",
-      welcome: "Welcome to Fly High Hub", intro: "The unofficial reference for HAIKYU!! FLY HIGH – players, skills, memories, coaches, schools, bonds and banners, straight from the game data.",
       searchHint: "Search", articles: (n) => `${nf(n)} articles`, cats: "Categories", latest: "Newest players", recentBan: "Recent banners", allBan: "All banners",
       featured: "Player of the day", readMore: "Read article", random: "Random article", tools: "Tools", toolsTxt: "Team Builder, Tier List, diamond and gacha calculators plus Exercising helpers.",
       contents: "Contents", rarity: "Rarity", position: "Position", school: "School", specialty: "Specialty", variant: "Version", id: "ID", firstBan: "First banner",
@@ -155,7 +153,6 @@ window.HFH_JPCHG.params = {
     },
     es: {
       wiki: "Wiki", home: "Portada", players: "Jugadores", memories: "Recuerdos", coaches: "Entrenadores", schools: "Escuelas", bonds: "Vínculos", banners: "Banners",
-      welcome: "Bienvenido a Fly High Hub", intro: "La referencia no oficial de HAIKYU!! FLY HIGH: jugadores, habilidades, recuerdos, entrenadores, escuelas, vínculos y banners, directo de los datos del juego.",
       searchHint: "Buscar", articles: (n) => `${nf(n)} artículos`, cats: "Categorías", latest: "Jugadores más nuevos", recentBan: "Banners recientes", allBan: "Todos los banners",
       featured: "Jugador del día", readMore: "Leer artículo", random: "Artículo aleatorio", tools: "Herramientas", toolsTxt: "Creador de equipos, tier list, calculadoras de diamantes y gacha y ayudas de Exercising.",
       contents: "Contenido", rarity: "Rareza", position: "Posición", school: "Escuela", specialty: "Especialidad", variant: "Versión", id: "ID", firstBan: "Primer banner",
@@ -186,7 +183,6 @@ window.HFH_JPCHG.params = {
     },
     fr: {
       wiki: "Wiki", home: "Accueil", players: "Joueurs", memories: "Souvenirs", coaches: "Entraîneurs", schools: "Écoles", bonds: "Liaisons", banners: "Bannières",
-      welcome: "Bienvenue sur Fly High Hub", intro: "La référence non officielle de HAIKYU!! FLY HIGH : joueurs, compétences, souvenirs, entraîneurs, écoles, liaisons et bannières, tirés des données du jeu.",
       searchHint: "Rechercher", articles: (n) => `${nf(n)} articles`, cats: "Catégories", latest: "Nouveaux joueurs", recentBan: "Bannières récentes", allBan: "Toutes les bannières",
       featured: "Joueur du jour", readMore: "Lire l'article", random: "Article au hasard", tools: "Outils", toolsTxt: "Créateur d'équipe, tier list, calculateurs de diamants et de gacha et aides Exercising.",
       contents: "Sommaire", rarity: "Rareté", position: "Poste", school: "École", specialty: "Spécialité", variant: "Version", id: "ID", firstBan: "Première bannière",
@@ -217,7 +213,6 @@ window.HFH_JPCHG.params = {
     },
     pt: {
       wiki: "Wiki", home: "Página inicial", players: "Jogadores", memories: "Memórias", coaches: "Treinadores", schools: "Colégios", bonds: "Vínculos", banners: "Banners",
-      welcome: "Bem-vindo ao Fly High Hub", intro: "A referência não oficial de HAIKYU!! FLY HIGH: jogadores, habilidades, memórias, treinadores, colégios, vínculos e banners, direto dos dados do jogo.",
       searchHint: "Buscar", articles: (n) => `${nf(n)} artigos`, cats: "Categorias", latest: "Jogadores mais novos", recentBan: "Banners recentes", allBan: "Todos os banners",
       featured: "Jogador do dia", readMore: "Ler artigo", random: "Artigo aleatório", tools: "Ferramentas", toolsTxt: "Montador de time, tier list, calculadoras de diamantes e gacha e ajudas de Exercising.",
       contents: "Conteúdo", rarity: "Raridade", position: "Posição", school: "Colégio", specialty: "Especialidade", variant: "Versão", id: "ID", firstBan: "Primeiro banner",
@@ -533,15 +528,15 @@ window.HFH_JPCHG.params = {
      vorher 5.856 Pixel hoch. */
   const HX = {
     de: { lead: "Teams, Banner und Wiki für Haikyu!! Fly High", codes: "Codes einlösen", alle: "Alle", mehr: "Mehr im Hub", inZ: "in", all: (n) => `Alle ${n} zeigen`, less: "Weniger zeigen", more: (n) => `+ ${n} weitere`,
-      ev: (a, b) => `${a} in Global, ${b} in Japan`, app: ["App und Client", "Fly High Hub für Android, HFH Client für Windows"], vid: "Rundgang und Guide für Einsteiger", com: ["Community", "Teams teilen, Hilfe holen, Discord", "Teams ansehen und Hilfe holen"] },
+      ev: (a, b) => `${a} in Global, ${b} in Japan`, app: ["App und Client", "Für Android-Handys und Windows-PCs"], vid: "Rundgang und Guide für Einsteiger", com: ["Community", "Teams teilen, Hilfe holen, Discord", "Teams ansehen und Hilfe holen"] },
     en: { lead: "Teams, banners and wiki for Haikyu!! Fly High", codes: "Redeem codes", alle: "All", mehr: "More in the Hub", inZ: "in", all: (n) => `Show all ${n}`, less: "Show fewer", more: (n) => `+ ${n} more`,
-      ev: (a, b) => `${a} on Global, ${b} in Japan`, app: ["App and Client", "Fly High Hub for Android, HFH Client for Windows"], vid: "Tour and beginner guide", com: ["Community", "Share teams, get help, Discord", "See teams and get help"] },
+      ev: (a, b) => `${a} on Global, ${b} in Japan`, app: ["App and Client", "For Android phones and Windows PCs"], vid: "Tour and beginner guide", com: ["Community", "Share teams, get help, Discord", "See teams and get help"] },
     es: { lead: "Equipos, banners y wiki para Haikyu!! Fly High", codes: "Canjear códigos", alle: "Todos", mehr: "Más en el Hub", inZ: "en", all: (n) => `Ver los ${n}`, less: "Ver menos", more: (n) => `+ ${n} más`,
-      ev: (a, b) => `${a} en Global, ${b} en Japón`, app: ["App y Client", "Fly High Hub para Android, HFH Client para Windows"], vid: "Recorrido y guía para principiantes", com: ["Comunidad", "Comparte equipos, pide ayuda, Discord", "Ver equipos y pedir ayuda"] },
+      ev: (a, b) => `${a} en Global, ${b} en Japón`, app: ["App y Client", "Para móviles Android y PC con Windows"], vid: "Recorrido y guía para principiantes", com: ["Comunidad", "Comparte equipos, pide ayuda, Discord", "Ver equipos y pedir ayuda"] },
     fr: { lead: "Équipes, bannières et wiki pour Haikyu!! Fly High", codes: "Utiliser un code", alle: "Toutes", mehr: "Plus dans le Hub", inZ: "dans", all: (n) => `Voir les ${n}`, less: "Voir moins", more: (n) => `+ ${n} autres`,
-      ev: (a, b) => `${a} sur Global, ${b} au Japon`, app: ["App et Client", "Fly High Hub pour Android, HFH Client pour Windows"], vid: "Visite guidée et guide pour débuter", com: ["Communauté", "Partage d'équipes, aide, Discord", "Voir les équipes et demander de l'aide"] },
+      ev: (a, b) => `${a} sur Global, ${b} au Japon`, app: ["App et Client", "Pour mobiles Android et PC Windows"], vid: "Visite guidée et guide pour débuter", com: ["Communauté", "Partage d'équipes, aide, Discord", "Voir les équipes et demander de l'aide"] },
     pt: { lead: "Times, banners e wiki para Haikyu!! Fly High", codes: "Resgatar códigos", alle: "Todos", mehr: "Mais no Hub", inZ: "em", all: (n) => `Ver todos os ${n}`, less: "Ver menos", more: (n) => `+ ${n} outros`,
-      ev: (a, b) => `${a} no Global, ${b} no Japão`, app: ["App e Client", "Fly High Hub para Android, HFH Client para Windows"], vid: "Tour e guia para iniciantes", com: ["Comunidade", "Compartilhe times, peça ajuda, Discord", "Ver times e pedir ajuda"] } };
+      ev: (a, b) => `${a} no Global, ${b} no Japão`, app: ["App e Client", "Para celulares Android e PCs Windows"], vid: "Tour e guia para iniciantes", com: ["Comunidade", "Compartilhe times, peça ajuda, Discord", "Ver times e pedir ajuda"] } };
   const hx = () => HX[L()] || HX.en;
   // Neu im Hub: neueste zuerst, höchstens 5 werden gezeigt (Text de/en, andere Sprachen nehmen en)
   const HUBNEWS = [
@@ -707,7 +702,7 @@ window.HFH_JPCHG.params = {
     const h = hm(), k = h.tk, nx = soonList()[0];   // [Symbol, Adresse, [Frage, ein Satz für den Hinweis]]
     const fragen = [["📷", `/#scan/team" target="_top`, k.scan], ["💎", "#diamanten", k.dia], nx && ["⭐", "#player-" + nx.id, [k.sp[0], k.sp[1](relName(nx))]], ["📅", "#events", k.soon],
       ["🧩", "#teambuilder", k.tb], ["🤖", `#" data-askbot="`, k.bot], ["📝", "#exercising", k.ex], ["🎁", "#codes", [hx().codes, ""]]].filter(Boolean);
-    return `<section class="sta-fragen"><h2>${h.tasksH}</h2><div>${fragen.map(([e, href, [q, s]]) => `<a href="${href}"${s ? ` title="${esc(s)}"` : ""}><i class="sta-e">${e}</i>${esc(q)}</a>`).join("")}</div></section>`;
+    return `<section class="sta-fragen"><h2>${h.tasksH}</h2><div>${fragen.map(([e, href, [q, s]]) => `<a href="${href}"${s ? ` title="${esc(s)}"` : ""}><i class="sta-e">${e}</i>${esc(q).replace(/ \?/, "&nbsp;?")}</a>`).join("")}</div></section>`;
   }
   document.addEventListener("click", (e) => { const b = e.target.closest && e.target.closest("[data-askbot]"); if (!b) return; e.preventDefault();
     try { const c = parent.document.querySelector(".chatbtn"); if (c) c.click(); } catch (x) {} });
@@ -770,7 +765,7 @@ window.HFH_JPCHG.params = {
       if (!root.offsetParent) return;
       let done = false; const tn = Date.now();
       root.querySelectorAll("[data-ck]").forEach((el) => { const ms = +el.dataset.ck - tn, t = uhr(ms); if (ms <= 0) done = true; if (el.textContent !== t) el.textContent = t; });
-      if (done) { clearInterval(homeTick); setTimeout(renderHome, 1500); }
+      if (done) { clearInterval(homeTick); setTimeout(() => { renderHome(); HFHLade.ganz(); }, 1500); }
     }, 1000);
   }
 

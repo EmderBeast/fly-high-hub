@@ -70,13 +70,13 @@ const OLD = {
 };
 </script>
 <script>
-// Die Kurzhilfe steht nur auf Unterseiten. Wer auf der Startseite beginnt, holt sie erst nach dem Wiki, sonst teilen sich beide die Leitung.
+// Die Kurzhilfe steht nur auf Unterseiten. Wer auf der Startseite beginnt, holt sie erst mit der ersten Berührung (wiki/index.html, vorholen) oder der ersten Unterseite (hub/pagehead.js).
 (function () {
   let da = false, tab = null;
   const hol = () => { if (da) return; da = true; const s = document.createElement("script"); s.src = "guide/guide.js"; s.onload = () => { if (window.HFHHead) HFHHead.draw(); }; document.head.appendChild(s); };
   try { tab = localStorage.getItem("hfh3in1:tab"); } catch (e) {}   // ohne Adresse öffnet der Hub die zuletzt benutzte App
   if (location.hash.length > 1 ? !/^#(wiki|(wiki\/)?(home|startseite))$/.test(location.hash) : tab && tab !== "wiki") return hol();
-  addEventListener("load", hol); addEventListener("hashchange", hol);
+  window.hfhHilfe = hol;
 })();
 </script>
 <script src="hub/stats.js"></script>
