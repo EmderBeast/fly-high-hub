@@ -111,10 +111,10 @@ const trip = p => p.evaluate(() => { const c = (HFH.ccApi ? HFH.ccApi().ch : id 
     ok(s.nav === "Lineup" && s.saved.n === "Freunde Team (Link)", "Peak: der Link öffnet die Aufstellung (" + s.nav + ", " + s.saved.n + ")");
     ok(IDS.every((id, i) => s.saved.t.slots[i + 1].id === id) && s.lv.some(x => x.startsWith("Lv 73")), "Peak: Karten und Level stimmen: " + s.lv.join(", "));
     await p.goto(link('A <b>"B"</b>', team(RAW)), { waitUntil: "load" }); await seen(); s = await state();
-    ok(s.saved.n === "A bB/b (Link)" && s.saved.t.slots[1].lv === PLAIN && s.lv.some(x => x.includes(PLAIN)), "Peak: Name und Werte sind schlichter Text: " + s.saved.n + " · " + s.lv.find(x => x.includes("80i")));
-    await p.evaluate(v => { const o = JSON.parse(localStorage.getItem("peak.mine")); o.t.slots[1].lv = v; localStorage.setItem("peak.mine", JSON.stringify(o)); }, RAW);
+    ok(s.saved.n === "A bB/b (Link)" && s.saved.t.slots[1].lv === 80 && s.lv.length >= 6 && s.lv.every(x => /^Lv \d+ /.test(x)), "Peak: der Name ist schlichter Text, ein Level ohne Zahl wird 80: " + s.saved.n + " · " + s.lv.join(", "));
+    await p.evaluate(v => { const o = JSON.parse(localStorage.getItem("peak.mine")); o.t.slots[1].lv = v; o.n = v; localStorage.setItem("peak.mine", JSON.stringify(o)); }, RAW);
     await p.reload({ waitUntil: "load" }); await seen(); s = await state();
-    ok(s.lv.some(x => x.includes(PLAIN)), "Peak: Gespeichertes ebenso");
+    ok(s.lv.length >= 6 && s.lv.every(x => /^Lv \d+ /.test(x)) && !(await p.evaluate(() => document.querySelector("#view").innerHTML.includes('title="x"'))), "Peak: Gespeichertes ebenso: " + s.lv.join(", "));
     const T = team(80); T.slots[2] = ODD; T.slots[3] = NOCARD; T.bench = [NOCARD2, pl(5601)]; T.liberoFor = "constructor"; const four = () => p.waitForFunction(() => document.querySelectorAll("#view .pl .lv").length >= 4, null, { timeout: 8e3 }).catch(() => {});
     await p.goto(link("Seltsam", T), { waitUntil: "load" }); await four(); s = await state(); ok(s.saved.n === "Seltsam (Link)" && s.lv.length >= 4, "Peak: seltsame Werte: der Rest des Teams ist da (" + s.lv.length + " Karten)");
     await p.goto(BASE + "/peak/", { waitUntil: "load" }); await four(); s = await state(); ok(s.saved.n === "Seltsam (Link)" && s.lv.length >= 4, "Peak: auch beim nächsten Besuch");

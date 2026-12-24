@@ -34,7 +34,7 @@
       active: "aktiv", inactive: "fehlt noch", teams: "Team", newTeam: "Neu", rename: "Umbenennen", del: "Löschen", teamName: (n) => `Team ${n}`,
       share: "Teilen", copyCode: "Code kopieren", loadCode: "Code laden", copied: "Kopiert ✓", loaded: "Team geladen ✓", bad: "Code nicht lesbar", clear: "Leeren", shot: "📷 Team herunterladen", shotWait: "Bild wird erstellt …", shotOk: "Bild gespeichert ✓", shotBad: "Bild konnte nicht erstellt werden.", shotCopy: "📋 Bild kopieren", shotCopyTip: "Bild in die Zwischenablage kopieren und z. B. in Discord mit Strg+V einfügen", shotCopied: "Bild kopiert ✓ – mit Strg+V einfügen", shotNoCopy: "Kopieren geht in diesem Browser nicht – Bild wurde heruntergeladen",
       rating: "Team-Wertung", ratingOn: "Team-Wertung anzeigen", starters: "Spieler (Feld + Libero)", coachR: "Coach", cheer: "Cheer-Bonus", sum: "Gesamt",
-      ratingNote: "Wie im CC-Simulator: Startspieler + Libero + Coach + Cheer-Bonus. Bank, Einsatz-Bonds und Schul-Bonus zählen nicht.",
+      bondsR: "Bonds", ratingNote: "Wie im Spiel: Startspieler, Libero, Coach, Einsatz-Bonds, Schul-Bond und Cheer-Bonus. Die Bank zählt nicht. Der Peak-Simulator rechnet dazu alle Cheers mit 6 Sternen.",
       acc: "Account-Werte", collLv: "Sammlungs-Bonds (Stufe 0–5)", gallery: "Galerie-Wert (0–10000)", training: "Training zählt", cheerRb: "Cheer-Bonus (Wertung)",
       edit: "Bearbeiten", cfgOf: (n) => `Einstellungen: ${n}`, lv: "Level", st: "Sterne (auto)", s: (k) => "Skill " + k, memory: "Memory", noMem: "Kein Memory", memTier: "Memory-Stufe (I–V)", memLv: "Memory-Level",
       memFit: "Memory-Effekt zählt nur auf seiner Position", pot: "Potentiale", set4: "4er-Set", set2: "2er-Set", none: "–", addRow: "+ Wert", stat: "Wert", flat: "fest", pct: "%",
@@ -53,7 +53,7 @@
       active: "active", inactive: "missing", teams: "Team", newTeam: "New", rename: "Rename", del: "Delete", teamName: (n) => `Team ${n}`,
       share: "Share", copyCode: "Copy code", loadCode: "Load code", copied: "Copied ✓", loaded: "Team loaded ✓", bad: "Code not readable", clear: "Clear", shot: "📷 Download team", shotWait: "Making image …", shotOk: "Image saved ✓", shotBad: "Could not make the image.", shotCopy: "📋 Copy image", shotCopyTip: "Copy the image to the clipboard and paste it e.g. into Discord with Ctrl+V", shotCopied: "Image copied ✓ – paste with Ctrl+V", shotNoCopy: "This browser cannot copy images – the image was downloaded",
       rating: "Team rating", ratingOn: "Show team rating", starters: "Players (court + libero)", coachR: "Coach", cheer: "Cheer bonus", sum: "Total",
-      ratingNote: "As in the CC Simulator: starters + libero + coach + cheer bonus. Bench, deployment bonds and school bonus don't count.",
+      bondsR: "Bonds", ratingNote: "Like the game: starters, libero, coach, deployment bonds, school bond and cheer bonus. The bench doesn't count. The Peak simulator adds all cheers at 6 stars.",
       acc: "Account values", collLv: "Collection bonds (level 0–5)", gallery: "Gallery value (0–10000)", training: "Training counts", cheerRb: "Cheer bonus (rating)",
       edit: "Edit", cfgOf: (n) => `Settings: ${n}`, lv: "Level", st: "Stars (auto)", s: (k) => "Skill " + k, memory: "Memory", noMem: "No memory", memTier: "Memory tier (I–V)", memLv: "Memory level",
       memFit: "The memory effect only counts on its own position", pot: "Potentials", set4: "4-set", set2: "2-set", none: "–", addRow: "+ Stat", stat: "Stat", flat: "flat", pct: "%",
@@ -72,7 +72,7 @@
       active: "activo", inactive: "falta", teams: "Equipo", newTeam: "Nuevo", rename: "Renombrar", del: "Borrar", teamName: (n) => `Equipo ${n}`,
       share: "Compartir", copyCode: "Copiar código", loadCode: "Cargar código", copied: "Copiado ✓", loaded: "Equipo cargado ✓", bad: "Código no válido", clear: "Vaciar", shot: "📷 Descargar equipo", shotWait: "Creando imagen …", shotOk: "Imagen guardada ✓", shotBad: "No se pudo crear la imagen.", shotCopy: "📋 Copiar imagen", shotCopyTip: "Copiar la imagen al portapapeles y pegarla p. ej. en Discord con Ctrl+V", shotCopied: "Imagen copiada ✓ – pega con Ctrl+V", shotNoCopy: "Este navegador no puede copiar imágenes – se descargó la imagen",
       rating: "Clasificación del equipo", ratingOn: "Mostrar clasificación", starters: "Jugadores (cancha + líbero)", coachR: "Entrenador", cheer: "Bonus de hinchas", sum: "Total",
-      ratingNote: "Como en el CC Simulator: titulares + líbero + entrenador + bonus de hinchas. El banco, los vínculos de alineación y el bonus de escuela no cuentan.",
+      bondsR: "Vínculos", ratingNote: "Como en el juego: titulares, líbero, entrenador, vínculos de alineación, vínculo de escuela y bonus de hinchas. El banco no cuenta. El simulador de Peak suma además todos los hinchas con 6 estrellas.",
       acc: "Valores de cuenta", collLv: "Vínculos de colección (nivel 0–5)", gallery: "Valor de galería (0–10000)", training: "Contar entrenamiento", cheerRb: "Bonus de hinchas (clasif.)",
       edit: "Editar", cfgOf: (n) => `Ajustes: ${n}`, lv: "Nivel", st: "Estrellas (auto)", s: (k) => "Habilidad " + k, memory: "Recuerdo", noMem: "Sin recuerdo", memTier: "Grado del recuerdo (I–V)", memLv: "Nivel del recuerdo",
       memFit: "El efecto del recuerdo solo cuenta en su posición", pot: "Potenciales", set4: "Set de 4", set2: "Set de 2", none: "–", addRow: "+ Atributo", stat: "Atributo", flat: "fijo", pct: "%",
@@ -91,7 +91,7 @@
       active: "actif", inactive: "manquant", teams: "Équipe", newTeam: "Nouvelle", rename: "Renommer", del: "Supprimer", teamName: (n) => `Équipe ${n}`,
       share: "Partager", copyCode: "Copier le code", loadCode: "Charger un code", copied: "Copié ✓", loaded: "Équipe chargée ✓", bad: "Code illisible", clear: "Vider", shot: "📷 Télécharger l'équipe", shotWait: "Création de l'image …", shotOk: "Image enregistrée ✓", shotBad: "Impossible de créer l'image.", shotCopy: "📋 Copier l'image", shotCopyTip: "Copier l'image dans le presse-papiers et la coller p. ex. dans Discord avec Ctrl+V", shotCopied: "Image copiée ✓ – coller avec Ctrl+V", shotNoCopy: "Ce navigateur ne peut pas copier d'images – l'image a été téléchargée",
       rating: "Note d'équipe", ratingOn: "Afficher la note", starters: "Joueurs (terrain + libéro)", coachR: "Entraîneur", cheer: "Bonus de supporters", sum: "Total",
-      ratingNote: "Comme dans le CC Simulator : titulaires + libéro + entraîneur + bonus de supporters. Le banc, les liaisons de composition et le bonus d'école ne comptent pas.",
+      bondsR: "Liaisons", ratingNote: "Comme dans le jeu : titulaires, libéro, entraîneur, liaisons de composition, liaison d'école et bonus de supporters. Le banc ne compte pas. Le simulateur Peak ajoute tous les supporters à 6 étoiles.",
       acc: "Valeurs du compte", collLv: "Liaisons de collection (niveau 0–5)", gallery: "Valeur de galerie (0–10000)", training: "Compter l'entraînement", cheerRb: "Bonus de supporters (note)",
       edit: "Modifier", cfgOf: (n) => `Réglages : ${n}`, lv: "Niveau", st: "Étoiles (auto)", s: (k) => "Compétence " + k, memory: "Souvenir", noMem: "Aucun souvenir", memTier: "Rang du souvenir (I–V)", memLv: "Niveau du souvenir",
       memFit: "L'effet du souvenir ne compte qu'à son poste", pot: "Potentiels", set4: "Set de 4", set2: "Set de 2", none: "–", addRow: "+ Stat", stat: "Stat", flat: "fixe", pct: "%",
@@ -110,7 +110,7 @@
       active: "ativo", inactive: "falta", teams: "Time", newTeam: "Novo", rename: "Renomear", del: "Excluir", teamName: (n) => `Time ${n}`,
       share: "Compartilhar", copyCode: "Copiar código", loadCode: "Carregar código", copied: "Copiado ✓", loaded: "Time carregado ✓", bad: "Código ilegível", clear: "Limpar", shot: "📷 Baixar time", shotWait: "Criando imagem …", shotOk: "Imagem salva ✓", shotBad: "Não foi possível criar a imagem.", shotCopy: "📋 Copiar imagem", shotCopyTip: "Copiar a imagem para a área de transferência e colar p. ex. no Discord com Ctrl+V", shotCopied: "Imagem copiada ✓ – cole com Ctrl+V", shotNoCopy: "Este navegador não pode copiar imagens – a imagem foi baixada",
       rating: "Avaliação do time", ratingOn: "Mostrar avaliação", starters: "Jogadores (quadra + líbero)", coachR: "Treinador", cheer: "Bônus de torcida", sum: "Total",
-      ratingNote: "Como no CC Simulator: titulares + líbero + treinador + bônus de torcida. Banco, vínculos de escalação e bônus de colégio não contam.",
+      bondsR: "Vínculos", ratingNote: "Como no jogo: titulares, líbero, treinador, vínculos de escalação, vínculo de colégio e bônus de torcida. O banco não conta. O simulador de Peak soma ainda todas as torcidas com 6 estrelas.",
       acc: "Valores da conta", collLv: "Vínculos de coleção (nível 0–5)", gallery: "Valor da galeria (0–10000)", training: "Contar treino", cheerRb: "Bônus de torcida (avaliação)",
       edit: "Editar", cfgOf: (n) => `Ajustes: ${n}`, lv: "Nível", st: "Estrelas (auto)", s: (k) => "Habilidade " + k, memory: "Memória", noMem: "Sem memória", memTier: "Grau da memória (I–V)", memLv: "Nível da memória",
       memFit: "O efeito da memória só conta na posição dela", pot: "Potenciais", set4: "Set de 4", set2: "Set de 2", none: "–", addRow: "+ Atributo", stat: "Atributo", flat: "fixo", pct: "%",
@@ -466,7 +466,8 @@
     const per = [...SLOTS, "L"].map((k) => [k, getP(tm, k)]).filter((x) => x[1]).map(([k, p]) => ({ k, p, r: pRating(p) }));
     const sp = per.reduce((a, x) => a + (x.r ? x.r.total : 0), 0);
     const co = tm.coach && tm.coach.id ? H.coachRating(tm.coach) : 0, cheer = +ACC.cheerRb || 0;
-    return { per, sp, co, coEst: !!co && !(+tm.coach.rating > 0), cheer, total: sp + co + cheer };
+    const L7 = { slots: tm.slots, libero: tm.libero, bench: Object.values(tm.bench || {}).filter(Boolean), bondStar: 5 }, bo = H.bondRating && H.schoolRating ? H.bondRating(L7).total + H.schoolRating(L7).total : 0;   // wie im Spiel (Einsatz-Bonds, Schul-Bond)
+    return { per, sp, co, coEst: !!co && !(+tm.coach.rating > 0), cheer, bo, total: sp + co + cheer + bo };
   }
   // Platz auf dem Spielfeld wie im HFH-Builder: Sechseck mit Seltenheits-Hintergrund und Spielfeld-Bild
   function slotHtml(k, label) {
@@ -511,6 +512,7 @@
           <div class="rt-tile hero"><div class="k">${t.sum}</div><div class="v">${nw(R.total)}</div></div>
           <div class="rt-tile"><div class="k">${t.starters}</div><div class="v">${nw(R.sp)}</div></div>
           <div class="rt-tile"><div class="k">${t.coachR}${R.coEst ? " (" + t.est + ")" : ""}</div><div class="v">${nf(R.co)}</div></div>
+          <div class="rt-tile"><div class="k">${t.bondsR}</div><div class="v">${nf(R.bo)}</div></div>
           <div class="rt-tile"><div class="k">${t.cheer}</div><div class="v">${nf(R.cheer)}</div></div></div>
           <table class="rt"><tr><th>${t.player}</th>${Object.values(t.parts).map((x) => `<th>${esc(x)}</th>`).join("")}<th>${t.sum}</th></tr>
           ${R.per.map(({ p, r }) => { const c = charBy(p.id); return `<tr><td>${esc(nameParts(c)[0])}</td>${r ? [r.hex, r.parts.bonus, r.parts.skills, r.parts.set4, r.parts.mem, r.parts.train].map((x) => `<td>${nf(x)}</td>`).join("") + `<td><b>${nf(r.total)}</b></td>` : wart ? "<td>…</td>".repeat(7) : "<td colspan=7>–</td>"}</tr>`; }).join("")}</table>

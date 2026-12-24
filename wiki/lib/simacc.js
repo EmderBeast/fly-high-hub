@@ -50,7 +50,7 @@ window.HFH_SIMACC = {
       "With uploaded recordings we cannot see whether the clock ran longer than 5 minutes. Such matches can be among the counted ones without us noticing.",
       "The simulator plays {bwSim} rallies per match on average, the real matches had {bwReal}.",
       "Your own decisions in the match (who attacks, when you sub, which blocker you choose) are only in the calculation if you set them in the simulator.",
-      "Peak: there is no such comparison for Peak yet. The Peak simulator is not checked this way so far.",
+      "Peak: the simulator predicts the winner of 327 of 365 real matches (90 %), and of 116 of 147 between similarly strong teams (79 %), tested on matches it did not know (22 Dec 2026). Almost all were friendly matches, only 3 from the Peak Challenge. The weaker side still scores a little too often.",
       "{teams} teams are few. More recordings make this page more reliable."
     ],
     howH: "How we compare",
@@ -104,7 +104,7 @@ window.HFH_SIMACC = {
       "Bei hochgeladenen Mitschnitten sehen wir nicht, ob die Uhr länger als 5 Minuten lief. Solche Matches können unerkannt in der Wertung sein.",
       "Der Simulator spielt im Schnitt {bwSim} Ballwechsel je Match, die echten Matches hatten {bwReal}.",
       "Deine eigenen Entscheidungen im Match (wer angreift, wann du wechselst, welchen Blocker du wählst) stecken nur in der Rechnung, wenn du sie im Simulator einstellst.",
-      "Peak: Für Peak gibt es noch keinen solchen Vergleich. Der Peak-Simulator ist so noch nicht geprüft.",
+      "Peak: Der Simulator sagt in 327 von 365 echten Matches den Sieger richtig voraus (90 %), bei ähnlich starken Teams in 116 von 147 (79 %), geprüft an Matches, die er nicht kannte (22.12.2026). Fast alle waren Freundschaftsspiele, nur 3 aus der Peak Challenge. Die schwächere Seite punktet noch etwas zu oft.",
       "{teams} Teams sind wenig. Mehr Mitschnitte machen diese Seite verlässlicher."
     ],
     howH: "So vergleichen wir",
