@@ -160,7 +160,10 @@ const CASES = [
   [["Ich habe Kenma und Korai nicht", "Ich habe weder Korai noch Kenma", "I don't have Korai or Kenma"], { 2: [KORAI, KENMA] }], [["I don't have Kenma, can Shirabu replace him?"], { 1: [KENMA] }, [SHIRA]],
   [["I don't have Yu Nishinoya"], { 1: [REPL("Yu Nishinoya (Jazz)")] }], [["I don't have Sakura Kenma", "I don't have Rintaro Suna"], { 1: [SUBST] }],
   [["What if you don't have all the cards of the best team?", "I still don't have all the cards of the best team", "Was, wenn ich nicht alle Karten des besten Teams habe?"], { 1: [SUBST] }],
-  [["I need Korai build", "I can't get Korai's ult to work", "Korai doesn't have Kenma's speed"], {}, [KORAI, NOKORAI, SUBST]],
+  [["I need Korai build", "I can't get Korai's ult to work", "Korai doesn't have Kenma's speed", "Ich kriege Korai nicht geblockt", "Ich bekomme Korai nicht zum Laufen", "Ich habe Korai nicht gelevelt", "I can't get Korai to work", "I have all cards but Korai is weak",
+    "Everyone but Korai scores", "Why is there no Korai build", "I don't have a Korai build yet", "Ich habe keinen Korai Build", "I missed Korai, when does he return"], {}, [KORAI, NOKORAI, SUBST]],
+  [["I have Korai, I don't have Kenma", "What to do against Korai, I don't have Kenma"], { 1: [KENMA] }, [KORAI]], [["I don't have Term-End Lev", "team without Term-End Lev"], { 1: [LEV] }], [["Ich habe Kenma Term-End nicht"], { 1: [KENMA] }],
+  [["returning player, replacement for Korai", "replacement for Korai to return the serve", "Ich bin zurück im Spiel und habe Korai nicht"], { 1: [KORAI] }], [["cards you can't get", "Welche Karten kann man nicht bekommen"], {}, [SUBST]],
   // Die Teams ohne Korai gelten für Global und CC: im Peak (auch "pvp", "arena") und für Japan steht der Ersatz allein vorn
   [["pvp team without Korai", "arena team without Korai", "jp cc team without Korai", "best team without Korai vs Block japan"], { 1: [KORAI] }, [NOKORAI]], [["best cc team without Korai, global or japan", "best team without Korai vs Block"], { 2: [KORAI, NOKORAI] }],
   // Hier geht es um etwas anderes: Wechsel im Match, Memory, Set, Coach, Züge, Kopien, Resonanz, ein Vergleich oder die eigene Liste
@@ -175,11 +178,12 @@ const CASES = [
   [["full skill explained", "what does full skill mean"], { 2: [R(FUNDE.get("copies-per-resonance"))] }],
   // Ein "pass" ist im Volleyball auch die Annahme
   [["which pass is best", "Welcher Pass ist der beste?", "what is the best pass to get", "which pass should I get first", "best battle pass"], { 1: ["Real-money packs"] }],
-  [["who has the best pass", "which player has the best pass"], {}, ["Real-money packs"]], [["is the pass worth it", "is the battle pass worth it", "best pack to buy", "which pack should I buy first", "lohnt sich der Pass"], { 1: ["Real-money packs"] }],
+  [["who has the best pass", "which player has the best pass", "best first pass"], {}, ["Real-money packs"]], [["is the pass worth it", "is the battle pass worth it", "is the volleyball pass worth it", "best pack to buy", "which pack should I buy first", "lohnt sich der Pass"], { 1: ["Real-money packs"] }],
   // Zerlegen und Hochziehen: Potentials, Memorys und Karten haben je einen eigenen Eintrag
   [["dismantle potentials", "should I dismantle potentials", "Potentials zerlegen", "potential level cost", "upgrade potentials cost", "how much essence to max a potential"], { 1: [R(FUNDE.get("potential-costs"))] }], [["dismantle memories"], { 1: [R(FUNDE.get("card-reset"))] }],
   [["memory level cost", "level up memory cost", "cost to level memory", "how much gold to level memories", "memory leveln kosten", "is it expensive to max a memory", "Wie viel Gold kostet es, Memorys zu leveln?"], { 1: [R(FUNDE.get("memory-costs"))] }],
-  [["memory tier cost", "how to tier up memory", "how many copies for memory tier 5", "how much does it cost to upgrade my memory tier", "Was kostet Memory Stufe 5", "Kosten Memory auf Stufe 5 aufwerten"], { 1: [R(FUNDE.get("memory-tier"))] }], [["Do I need S tier memories?", "are S tier memories needed"], {}, [R(FUNDE.get("memory-tier"))]], [["dismantle store"], { 1: [R(FUNDE.get("shops"))] }],
+  [["memory tier cost", "how to tier up memory", "how many copies for memory tier 5", "how much does it cost to upgrade my memory tier", "Was kostet Memory Stufe 5", "Kosten Memory auf Stufe 5 aufwerten", "How many copies to raise a memory to a tier 5", "cost to upgrade a memory a tier", "Was kostet Memory Stufe 1 auf 5"], { 1: [R(FUNDE.get("memory-tier"))] }], [["Do I need S tier memories?", "are S tier memories needed", "Do I need A tier memories?"], {}, [R(FUNDE.get("memory-tier"))]],
+  [["Wie viel Gold kostet Memory Stufe 1 auf 20", "Wie viel kostet Memory Stufe 5 auf 10"], { 1: [R(FUNDE.get("memory-costs"))] }], [["Was kostet Potential Stufe 5", "Potential Stufe 3 Kosten"], { 1: [R(FUNDE.get("potential-costs"))] }], [["dismantle store"], { 1: [R(FUNDE.get("shops"))] }],
   // Fragen von Einsteigern zu den Einträgen aus den Spieltabellen
   ...JSON.parse(readFileSync(new URL("./einsteiger-fragen.json", import.meta.url), "utf8")).map((x) => [x.fragen, { 2: { any: x.funde.map((id) => R(FUNDE.get(id))) } }]),
 ];

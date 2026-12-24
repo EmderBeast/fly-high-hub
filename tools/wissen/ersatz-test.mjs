@@ -61,4 +61,9 @@ for (const [vs, second] of [["power", 5], ["quick", 1]]) tie.cc.gl[vs].rows = [.
 const short = entries(build({ M: tie })).find((c) => c.title.startsWith(`Replacement for ${nm(5702)}:`)).text.split("\n")[0];
 assert.match(short, new RegExp(`${A} or ${B} against Power \\(`)); assert.match(short, new RegExp(`, ${A} against Quick \\(`));
 
+// 5) Der Schlüssel eines Teams: Aufstellung, Wechsel, Eröffnung und Coach zählen, eine andere Memory nicht
+const teamKey = require("./teamkey.cjs"), T = { slots: { 1: { id: 1, skill: {}, memory: { id: 9 } } }, libero: null, bench: [null], subs: [{ afterRally: 1, out: 1, in: 2 }], opening: [1, 1], coach: { id: 1, target: 1 }, cheer: { x: 1 } }, change = (f) => { const t = structuredClone(T); f(t); return teamKey(t) === teamKey(T); };
+for (const f of [(t) => { t.slots[1].id = 2; }, (t) => { t.subs[0].afterRally = 2; }, (t) => { t.opening = [2, 1]; }, (t) => { t.coach.target = 2; }, (t) => { t.liberoFor = "MB"; }]) assert.ok(!change(f), `Schlüssel bleibt gleich: ${f}`);
+for (const f of [(t) => { t.slots[1].memory.id = 8; }, (t) => { t.cheer.x = 2; }]) assert.ok(change(f), `Schlüssel ändert sich: ${f}`);
+
 console.log(`Ersatz ok: ${entries(all).length} Karten, ${checked} Angaben geprüft`);
