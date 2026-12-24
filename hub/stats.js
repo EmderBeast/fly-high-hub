@@ -4,7 +4,7 @@
 //   st:day  Datum des letzten Besuchs (für "Besucher heute" einmal am Tag zählen)
 //   st:seen schon einmal hier gewesen (für "neue Besucher")
 //   st:off  "1" = dieses Gerät nicht zählen (Schalter auf /stats/, z. B. für Emders eigene Besuche)
-// und bis zum Schließen des Tabs: st:v (wie viele Seiten dieser Besuch hat, mit welcher er anfing und welche die letzte war), st:x (schon gemeldete Fehler)
+// und bis zum Schließen des Tabs: st:v (wie viele Seiten dieser Besuch hat, mit welcher er anfing und welche die letzte war), st:x (schon gemeldete Fehler), st:w (welche Ergebnisse schon gezählt sind)
 // Absichtlich ohne "hfh"-Präfix, damit nichts davon über das Hub-Konto synchronisiert wird.
 // Wer "Do Not Track" oder "Global Privacy Control" an hat, wird gar nicht gezählt.
 // Zwei weitere Merker auf dem Gerät gehören nicht hierher: hfh3in1:win (erstes eigenes Ergebnis, schon gefragt, ob es geholfen hat) und pwa:first (erster Besuch, für den Hinweis auf die App)

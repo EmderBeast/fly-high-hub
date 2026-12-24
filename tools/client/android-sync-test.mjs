@@ -99,7 +99,7 @@ const frame = {HFH, HFHKonto,parent:{HFHAccount:{android:{offer:()=>offered++}}}
 vm.runInNewContext(readFileSync(new URL("../../cc/kontotake.js",import.meta.url),"utf8"), {
   window:frame, HFH, HFHKonto, document:{documentElement:{lang:"de"},addEventListener(){}},
   location:{href:"https://test.invalid/cc/"},localStorage, URL, fetch:async()=>({ok:true,json:async()=>({})}),
-  addEventListener(){},setTimeout(){},setInterval(){}, console:{warn(){}}
+  addEventListener(){},setTimeout(){},setInterval(){}, console:{warn(){}}, HFHKlar:e=>e.message
 });
 for (accepted of [false,true]) {
   localStorage.setItem("hfh:konto:cap",JSON.stringify(cap));

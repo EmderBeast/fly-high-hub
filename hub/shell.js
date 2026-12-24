@@ -398,25 +398,29 @@
   // ---------- Das erste Ergebnis (24.12.2026) ----------
   // Simulatoren und Scanner melden selbst, wenn ein Ergebnis dasteht: parent.HFHWin("cc", "#simLine", 1). Seiten, die ihres gleich beim Öffnen zeigen (LESEN), zählen, wenn jemand
   // acht Sekunden dort bleibt. Gezählt wird je Besuch und Name einmal (win_…). Beim ersten eigenen Ergebnis auf diesem Gerät fragt hub/erfolg.js gleich daneben, ob es geholfen hat.
-  // wo = Auswahl in der App (innen: in der Zeile, sonst darunter). Ohne „wo“ wird nur gezählt: Das Beispielteam ist noch kein eigenes Ergebnis
-  const LESEN = { "me/for-you": "#ccBest", "me/save": "#pg-save .cols", "me/pick": ".pk-top", "me/compare": ".vs-v2" }, WIN = "hfh3in1:win", won = new Set(); let lese = 0, gelesen = [], frageJs = null;
+  // name = App und was, "cc_example" oder "me/pick". wo = Auswahl in der App (innen: in der Zeile, sonst darunter). Ohne „wo“ wird nur gezählt: Das Beispielteam ist noch kein eigenes Ergebnis
+  const LESEN = { "me/for-you": "#ccBest", "me/save": "#pg-save .cols", "me/pick": ".pk-top", "me/compare": ".vs-v2" }, WIN = "hfh3in1:win", offen = {}; let lese = 0, gelesen = [], frageJs = null;
+  // Was dieser Besuch (dieser Tab, auch nach dem Neuladen) schon hatte: gezählte Namen und „?“ = gefragt
+  const hatte = new Set((() => { try { return sessionStorage.getItem("st:w") || ""; } catch (e) { return ""; } })().split("|")), neuBeim = was => { if (hatte.has(was)) return false; hatte.add(was); try { sessionStorage.setItem("st:w", [...hatte].join("|")); } catch (e) {} return true; };
   const gewonnen = o => { try { const w = JSON.parse(localStorage.getItem(WIN) || "{}") || {}; if (o) localStorage.setItem(WIN, JSON.stringify(Object.assign(w, o))); return w; } catch (e) { return { a: 1 }; } };
   const seite = id => { try { return frames[id].contentDocument; } catch (e) { return null; } };
   // Die acht Sekunden beginnen mit einer neuen Seite oder einem neu geladenen Rahmen, nicht mit jedem setHash(): Das läuft auch auf derselben Seite jede Sekunde (syncSub)
   function lesen(raw) {
-    const wo = !curArea && LESEN[raw], d = wo ? seite(cur) : null; if (raw === gelesen[0] && d === gelesen[1]) return;
+    if (!curArea && offen[cur]) { const o = offen[cur]; delete offen[cur]; frag(cur, ...o); }
+    const wo = !curArea && LESEN[raw], d = wo && ready[cur] ? seite(cur) : null; if (raw === gelesen[0] && d === gelesen[1]) return;
     gelesen = [raw, d]; clearTimeout(lese); if (!d) return;
     const schau = () => { if (!document.hidden && d.querySelector(wo)) HFHWin(raw, wo); else lese = setTimeout(schau, 8000); };   // vielleicht hakt gerade jemand seine Karten an
-    frag(wo); lese = setTimeout(schau, 8000);
+    frag(cur, wo); lese = setTimeout(schau, 8000);
   }
-  function frag(wo, innen) {
-    const w = gewonnen(), id = cur; if (w.a || !window.HFHFrage && w.n > 1) return;
+  function frag(id, wo, innen) {
+    if (curArea || cur !== id) { offen[id] = [wo, innen]; return; }   // die Rechnung wurde fertig, während man woanders war: Gefragt wird, wenn man zurückkommt
+    const w = gewonnen(); if (w.a || w.n > 1 && !hatte.has("?")) return;
     if (!frageJs) frageJs = new Promise((ja, nein) => { const s = document.createElement("script"); s.src = "hub/erfolg.js"; s.onload = ja; s.onerror = () => { frageJs = null; s.remove(); nein(); }; document.head.append(s); });
-    frageJs.then(() => { const d = cur === id && !curArea && seite(id); if (d) HFHFrage.hier(d, wo, innen); }, () => {});   // eine Datei für alle Aufrufe: zwei Fassungen stritten sich um den Platz
+    frageJs.then(() => { const d = cur === id && !curArea && seite(id); if (d && d.body) HFHFrage.hier(d, wo, innen); }, () => {});   // eine Datei für alle Aufrufe: zwei Fassungen stritten sich um den Platz
   }
   window.HFHWin = (name, wo, innen) => {
-    if (window.HFHStat && !won.has(name)) { won.add(name); HFHStat.event("win_" + name.replace("/", "_")); }
-    if (wo) { if (!gewonnen().t) gewonnen({ t: Date.now() }); frag(wo, innen); }
+    if (window.HFHStat && neuBeim(name)) HFHStat.event("win_" + name.replace("/", "_"));
+    if (wo) { if (!gewonnen().t) gewonnen({ t: Date.now() }); frag(name.split(/[/_]/)[0], wo, innen); }
   };
   function syncSub(id) {
     try {
@@ -1553,7 +1557,7 @@
     const r = currentRoute(), art = !curArea && cur === "wiki" && ART.test(sub.wiki || "") ? artTitle() : "";
     return { app: curArea ? "" : cur, id: curArea || curId(), addr: bare(location.hash).slice(1) || "wiki/home", name: curArea ? (AREAS[curArea].l || AREAS[curArea])[L()] : art || (r ? nm(r) : ""), ver: verText() };
   }
-  window.HFHShell = { reloadFrames, nochmal, page: pageInfo, where, back: () => Date.now() < zurueckBis, neu: () => { zurueckBis = 0; }, schritt, geh, lauf: () => ({ richtung, vorn: stelle >= letzte }), video: tabVideo, teilen, fit: fitTop, week: () => ({ school: ccSchool(), opp: CC_OPP[ccI()] }) };
+  window.HFHShell = { reloadFrames, nochmal, page: pageInfo, where, back: () => Date.now() < zurueckBis, neu: () => { zurueckBis = 0; }, schritt, geh, lauf: () => ({ richtung, vorn: stelle >= letzte }), video: tabVideo, teilen, neuBeim, fit: fitTop, week: () => ({ school: ccSchool(), opp: CC_OPP[ccI()] }) };
   addEventListener("hfh:acct-applied", e => {
     prefs = loadPrefs(); applyPrefs(); side.__h = bar.__h = null; paint(); pinChanged();
     if (e.detail && e.detail.auto) reloadFrames();

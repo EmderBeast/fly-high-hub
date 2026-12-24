@@ -13205,7 +13205,7 @@ function guestBarHtml() {
   if (S.prof === 'best') return `<div class="guestbar" data-noi18n>${bestChanged() ? `<span>✎ ${esc(gt('chg'))}</span><button type="button" class="btn small ghost" id="bestOrig">${esc(gt('orig'))}</button>` : ''}<button type="button" class="btn small" id="bestCopy">${esc(gt('copy'))}</button></div>`;
   const h = S.team && S.team.shared;
   return S.team && S.team.guest ? `<div class="guestbar" data-noi18n><span>🔗 ${esc(gt('info'))}${h ? ' ' + esc(gt('from').replace('{1}', fmtM(h.avg)).replace('{2}', SPEC_DE[h.opp]).replace('{3}', h.ch)) : ''}</span><button type="button" class="btn small ghost" id="guestTake">${esc(gt('take'))}</button></div>`
-    : S.prof === 'mine' && (S.teams[S.cur] || {}).solo ? `<div class="guestbar" data-noi18n><span>${S.teams[S.cur].ex ? esc(gt('exBar').replace('{1}', S.teams[S.cur].ex)) : '🔗 ' + esc(gt('info'))}</span></div>`
+    : S.prof === 'mine' && (S.teams[S.cur] || {}).solo ? `<div class="guestbar" data-noi18n><span>${HFH.istBeispiel && HFH.istBeispiel(S.teams[S.cur]) ? esc(gt('exBar').replace('{1}', S.teams[S.cur].ex)) : '🔗 ' + esc(gt('info'))}</span></div>`
     : guestCan() ? `<div class="guestbar" data-noi18n><span>✓ ${esc(gt('taken'))}</span><button type="button" class="btn small ghost" id="guestBack">${esc(gt('undo'))}</button></div>` : '';
 }
 function bindGuestBar() {
@@ -14830,7 +14830,7 @@ function finish(acc, N) {
   S.resultKey = acc.key;
   renderRunbar(); renderResults(); aiEvalDraw();   // 23.12.2026: der Startknopf des Team Coach blieb sonst gesperrt
   if (acc.asked) { const l = $('#simLine'), b = $('#sbSim'), a = document.activeElement; if (l) l.scrollIntoView({block: 'nearest'}); if (b && (!a || a === document.body)) b.focus({preventScroll: true});
-    if (window.parent !== window) try { const w = window.parent.HFHWin, ex = (acc.tab || {}).ex; if (w) w(ex ? 'cc_example' : 'cc', ex ? '' : '#simLine', 1); } catch (e) { /* not in the Hub */ } }   // der Knopf war beim Rechnen gesperrt, dabei ging der Fokus verloren
+    if (window.parent !== window) try { const w = window.parent.HFHWin, ex = HFH.istBeispiel(acc.tab); if (w) w(ex ? 'cc_example' : 'cc', ex ? '' : '#simLine', 1); } catch (e) { /* not in the Hub */ } }   // der Knopf war beim Rechnen gesperrt, dabei ging der Fokus verloren
 }
 // ---------------------------------------------------------------- improvement suggestions (test, 02.11.2026)
 // "Verbesserungen finden" under the result: the page tries changes to the team and ranks them by the gain in the average

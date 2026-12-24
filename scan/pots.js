@@ -15,13 +15,13 @@
       q: 'Spieler suchen …', more: n => `${n} weitere zeigen`, none: 'Keine Potentials gefunden.', sum: (n, w) => `${n} Potentials, ${w} davon angelegt`,
       from: t => `Stand: Login vom ${t}`, empty: 'Noch kein Konto gelesen. Mit der App „Fly High Hub“ (Konto jetzt lesen) oder einer Mitschnitt-Datei vom PC kommen hier alle deine Potentials rein, jede Seltenheit.',
       appLink: 'Zur App', file: 'Mitschnitt-Datei laden', sort: 'Sortierung', sorts: {rare: 'Seltenheit, Stufe', lv: 'Stufe', rolls: 'meiste Rolls', who: 'Spieler'},
-      note: 'Werte wie im Spiel je Seltenheit. Der CC-Simulator und Peak rechnen weiter nur mit legendären Potentials.', rolls: n => n + '×', lock: 'gesperrt', bad: 'Keine Mitschnitt-Datei'},
+      note: 'Werte wie im Spiel je Seltenheit. Der CC-Simulator und Peak rechnen weiter nur mit legendären Potentials.', rolls: n => n + '×', lock: 'gesperrt'},
     en: {rare: {4: 'Legendary', 3: 'Epic', 2: 'Rare', 1: 'Common'}, all: 'all', slot: 'Slot', set: 'Set', main: 'Main stat', subs: 'Substats', who: 'Player',
       free: 'free', worn: 'equipped', allSlots: 'all slots', allSets: 'all sets', allMain: 'any main stat', onlyFree: 'only free', onlyWorn: 'only equipped',
       q: 'Search player …', more: n => `Show ${n} more`, none: 'No potentials found.', sum: (n, w) => `${n} potentials, ${w} of them equipped`,
       from: t => `As of the login on ${t}`, empty: 'No account read yet. With the "Fly High Hub" app (Read account now) or a capture file from the PC, all your potentials of every rarity show up here.',
       appLink: 'To the app', file: 'Load capture file', sort: 'Sort', sorts: {rare: 'rarity, level', lv: 'level', rolls: 'most rolls', who: 'player'},
-      note: 'Values as in the game for each rarity. The CC simulator and Peak still only use legendary potentials.', rolls: n => n + '×', lock: 'locked', bad: 'Not a capture file'}
+      note: 'Values as in the game for each rarity. The CC simulator and Peak still only use legendary potentials.', rolls: n => n + '×', lock: 'locked'}
   };
   const tx = () => T[de() ? 'de' : 'en'];
   const RC = {4: '#f5a524', 3: '#b46cf0', 2: '#4ea1ff', 1: '#9aa3b2'};
@@ -95,10 +95,9 @@
 
   // capture file from the PC (konto_export.py) or the app: convert here, without the CC simulator
   async function loadFile(f) {
-    const L = tx();
     try {
       const o = HFHKlar.lies(await f.text());
-      if (!o || !o.hfhcap) throw new Error(L.bad);
+      if (!o || !o.hfhcap) throw new Error('Kein Mitschnitt');   // hub/klar.js macht daraus, welche Datei es sein muss
       if (!window.HFHKonto) await new Promise((ok, no) => { const s = document.createElement('script'); s.src = 'konto.js?v=4'; s.onload = ok; s.onerror = no; document.head.appendChild(s); });
       const map = await fetch('data/capmap.json?v=2').then(r => r.json());
       const {scan} = HFHKonto.toScan(o, map);

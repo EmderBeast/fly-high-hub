@@ -47,12 +47,12 @@
     if (antwort || ort && ort.doc === doc && ort.wo === wo) return; los(); if (box) box.remove();
     ort = { doc, wo, innen }; box = doc.createElement("div"); box.className = "hub-hilf" + (innen ? "" : " frei"); box.setAttribute("role", "group"); box.setAttribute("aria-label", T().q); box.setAttribute("data-noi18n", "");
     zeig(); setz();
-    const W = doc.defaultView; let warte = 0;
-    wache = new W.MutationObserver(() => { if (!warte) warte = W.requestAnimationFrame(() => { warte = 0; if (box) setz(); }); }); wache.observe(doc.body, { childList: true, subtree: true });
+    // sofort, noch vor dem nächsten Bild: Ein Bild später wäre die Zeile kurz weg, und die Seite spränge
+    wache = new doc.defaultView.MutationObserver(() => { if (box) setz(); }); wache.observe(doc.body, { childList: true, subtree: true });
     // Als gefragt gilt, wer die ganze Zeile auf dem Bildschirm hatte
-    blick = new IntersectionObserver(l => { if (l.some(e => e.intersectionRatio > .95)) { blick.disconnect(); if (!hier.da) { hier.da = 1; merk({ n: (alt().n || 0) + 1 }); } } }, { threshold: 1 }); blick.observe(box);
+    blick = new IntersectionObserver(l => { if (l.some(e => e.intersectionRatio > .95)) { blick.disconnect(); if (HFHShell.neuBeim("?")) merk({ n: (alt().n || 0) + 1 }); } }, { threshold: 1 }); blick.observe(box);
   }
   document.addEventListener("change", e => { if (e.target && e.target.classList && e.target.classList.contains("langSel")) setTimeout(() => { if (box) zeig(); }, 0); });
   addEventListener("resize", () => { if (box) zeig(); });
-  window.HFHFrage = { hier, TX };
+  window.HFHFrage = { hier, TX, gleich: () => { if (box) setz(); } };   // gleich: eine Seite hat neu gezeichnet und misst selbst weiter (me/pick.js)
 })();

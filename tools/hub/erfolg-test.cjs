@@ -29,8 +29,9 @@ const TAG = 864e5, KARTEN = [5501, 5601, 5401, 5301, 5302, 5303, 5304];
       const st = window.setTimeout; window.setTimeout = (f, ms, ...x) => st(f, ms === 8000 ? 1600 : ms, ...x); },
       Object.assign({ 'hfh:lang': lang, 'st:test': '1', 'hfh-cc-sim-v1:tutOff': 'true' }, ls));
     const p = await c.newPage(); p.hits = hits; p.on('pageerror', e => fehler.push(e.message)); await p.goto(BASE + '/index.html' + hash);
-    const fr = async app => { await p.waitForFunction(a => { const f = document.getElementById('panel-' + a); return f && f.contentDocument && f.classList.contains('on') && !document.querySelector('#load.on'); }, app, { timeout: 30000 }); return p.frames().find(f => new RegExp('/' + app + '/').test(f.url())); };
-    return { c, p, fr };
+    const rahmen = p => async app => { await p.waitForFunction(a => { const f = document.getElementById('panel-' + a); return f && f.contentDocument && f.classList.contains('on') && !document.querySelector('#load.on'); }, app, { timeout: 30000 }); return p.frames().find(f => new RegExp('/' + app + '/').test(f.url())); };
+    const tab = async h => { const q = await c.newPage(); q.on('pageerror', e => fehler.push(e.message)); await q.goto(BASE + '/index.html' + h); return { p: q, fr: rahmen(q) }; };   // noch ein Tab im selben Browser
+    return { c, p, fr: rahmen(p), tab };
   };
   const cc = async o => { const f = await o.fr('cc'); await f.waitForFunction(() => { try { return HFH.beispiel && HFH.ccApi().S.teams.length > 3; } catch (e) { return false; } }, null, { timeout: 30000 }); return f; };
   const ergebnis = f => f.waitForFunction(() => { const S = HFH.ccApi().S; return !S.running && S.result && S.result.asked; }, null, { timeout: 60000 });
@@ -46,6 +47,9 @@ const TAG = 864e5, KARTEN = [5501, 5601, 5401, 5301, 5302, 5303, 5304];
     async cc() {
       const o = await open('#cc/lineup', { handy: true }), { p } = o, f = await cc(o); await f.evaluate(() => HFH.beispiel()); await ergebnis(f); await p.waitForTimeout(2200);
       ok(!await f.$('.hub-hilf') && !await merk(p) && gezaehlt(p, 'win_cc_example') === 1, 'das Beispielteam zählt für sich, gefragt wird dabei nicht');
+      // am Beispiel etwas geändert: ab dann ist es das eigene Team
+      const leiste = () => f.evaluate(() => (document.querySelector('.guestbar') || {}).textContent || ''), vor = await leiste(); await f.evaluate(() => { const A = HFH.ccApi(); A.S.team.slots[1].lv = 61; A.save(); A.renderAll(); A.S.runs = 20; A.runSim(); }); await ergebnis(f); await p.waitForTimeout(400);
+      ok(/^Example/.test(vor) && !/Example/.test(await leiste()) && gezaehlt(p, 'win_cc') === 1 && gezaehlt(p, 'win_cc_example') === 1, 'ein geändertes Beispiel zählt als eigenes Team, und die Zeile darüber sagt es: ' + await leiste());
       await eigenes(f); const q = await frage(f); await bild(p, 'cc-handy-frage');
       ok(q && /Helpful/.test(q.text) && q.in === 'simLine' && q.breit && q.n === 1, 'erstes eigenes Ergebnis: Die Frage steht in der Ergebnis-Zeile ' + JSON.stringify(q)); ok(q && q.h >= 40, 'am Handy sind die Knöpfe groß genug: ' + (q && q.h));
       ok(gezaehlt(p, 'win_cc') === 1, 'gezählt: win_cc, einmal'); ok((await merk(p) || {}).n === 1, 'als gefragt gemerkt, weil die Zeile zu sehen war');
@@ -81,10 +85,17 @@ const TAG = 864e5, KARTEN = [5501, 5601, 5401, 5301, 5302, 5303, 5304];
       const o = await open('#me/pick', { ls: { 'hfh:own': { v: 1, t: 1, chars: KARTEN } } }), { p } = o, f = await o.fr('me'); await frage(f, 9000); await p.route('**/hub/wrong.js*', r => r.abort()); await f.locator('.hub-hilf button').nth(1).click(); await f.locator('.hub-hilf button').first().click();
       ok(await f.waitForFunction(() => /No connection/.test((document.querySelector('.hub-hilf') || {}).textContent), null, { timeout: 5000 }).then(() => 1, () => 0), '„Tell us“ ohne Netz sagt „No connection“'); await o.c.close();
     },
+    async nebenbei() {   // Die Rechnung wird fertig, während man eine andere Seite liest: Deren Frage bleibt stehen, und im Simulator kommt sie beim Zurückkommen
+      const o = await open('#cc/lineup', { ls: { 'hfh:own': { v: 1, t: 1, chars: KARTEN } } }), { p } = o, f = await cc(o); await p.evaluate(() => { location.hash = '#me/pick'; }); const m = await o.fr('me'), q = await frage(m, 9000); await eigenes(f); await p.waitForTimeout(700);
+      ok(q && await m.$('.hub-hilf') && !await f.$('.hub-hilf') && gezaehlt(p, 'win_cc') === 1, 'im Hintergrund fertig: gezählt, und die Frage auf der offenen Seite bleibt'); await p.evaluate(() => { location.hash = '#cc/lineup'; }); const z = await frage(f, 5000); ok(z && z.in === 'simLine' && !await m.$('.hub-hilf'), 'zurück im Simulator steht sie dort'); await o.c.close();
+    },
     async zwei() {
       const o = await open('#me/pick', { ls: { 'hfh:own': { v: 1, t: 1, chars: KARTEN } } }), { p } = o; const wie = [];
-      for (let i = 0; i < 3; i++) { if (i) await p.reload(); const f = await o.fr('me'), q = await frage(f, 5000); if (q) { await f.locator('.hub-hilf').scrollIntoViewIfNeeded(); await p.waitForTimeout(400); } wie.push(!!q); }
-      ok(wie.join() === 'true,true,false', 'ohne Antwort: bei zwei Besuchen gefragt, beim dritten nicht mehr ' + wie.join()); await o.c.close();
+      // ein Besuch = ein Tab. Neu laden ist kein neuer Besuch: Es zählt weder das Ergebnis noch die Frage doppelt
+      for (let i = 0; i < 3; i++) for (const neu of [0, 1]) { if (neu) await wie.o.p.reload(); else wie.o = i ? await o.tab('#me/pick') : o;
+        const f = await wie.o.fr('me'), q = await frage(f, i > 1 ? 3500 : 6000); if (q) { await f.locator('.hub-hilf').scrollIntoViewIfNeeded(); await wie.o.p.waitForTimeout(400); } wie.push(!!q); }
+      ok(wie.join() === 'true,true,true,true,false,false' && (await merk(p)).n === 2, 'ohne Antwort: bei zwei Besuchen gefragt, beim dritten nicht mehr, neu geladen ist kein neuer Besuch ' + wie.join());
+      await wie.o.p.waitForTimeout(1800); ok(gezaehlt(p, 'win_me_pick') === 3, 'drei Besuche, sechsmal geladen: das Ergebnis zählt dreimal ' + gezaehlt(p, 'win_me_pick')); await o.c.close();
       const z = await open('#me/pick', { ls: { 'hfh:own': { v: 1, t: 1, chars: KARTEN } } }), f = await z.fr('me'); await frage(f, 5000); await f.locator('.hub-hilf .x').click(); ok((await merk(z.p)).a === 3 && !await f.$('.hub-hilf'), 'geschlossen heißt: nicht mehr fragen'); await z.c.close();
     },
     async app() {   // Leiste „Hub als App“ am Handy

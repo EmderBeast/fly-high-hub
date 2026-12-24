@@ -170,6 +170,11 @@
   // ---- Beispielteam für alle, die noch keine Karten eingetragen haben (24.12.2026, Knopf in teamTabsHtml) ----
   // Das beste Team gegen den Gegner dieser Woche (in JP: gegen den eingestellten), gleich gerechnet: So sieht man nach zehn Sekunden, was der Simulator kann.
   // Der Reiter steht für sich wie jedes Team aus dem Hub, seine Karten zählen nie als eigene
+  // Wer am Beispiel etwas ändert, hat ein eigenes Team: Ab dann zählt es so, und die Zeile über dem Feld sagt nicht mehr „Beispiel: das beste Team …“
+  HFH.istBeispiel = t => {
+    if (!t || !t.ex) return false; const {S} = api();
+    if (t.hub === print(t === S.teams[S.cur] ? {name: S.teamName, team: S.team} : t)) return true; delete t.ex; return false;
+  };
   HFH.beispiel = weiter => {
     const A = api(); if (!A) return;
     // Zweiter Schritt: die eigenen Karten. „Für dich“ zeigt die drei Wege, der schnellste steht oben. Ohne den Hub drumherum ist es das Inventar
