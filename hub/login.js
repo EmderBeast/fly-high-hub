@@ -101,7 +101,7 @@
     if (one) trace({ [k]: v }, [was || here].concat(more)); else if (keys.length > 1 && whole()) good = here;
     let z = sent[m]; first = first || now; const anew = !z || now - z.t > 60000 && !z.put && !z.half, knew = keys.length > 1 && good || here;
     if (anew) z = sent[m] = { keys, knew, theirs: Object.assign({}, here), seen: [], L: [], log: get(IDS) };
-    if (anew || one) z.past = past[m] = [knew].concat(past[m] || []).slice(0, (knew[m] || "").length > 2e5 ? 3 : 12);
+    let size = 0; if (anew || one) z.past = past[m] = [knew].concat(past[m] || []).filter((o, i) => i < 3 || i < 60 && (size += (o[m] || "").length) < 1e6);
     if (here[k] === z.theirs[k]) z.late = false;
     latest[m] = z; z.L.push(e); z.own = Object.assign({}, here, { [k]: v }); z.t = now; return () => { z.L = z.L.filter(x => x !== e); z.own = here; };
   }
