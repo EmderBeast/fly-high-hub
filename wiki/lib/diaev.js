@@ -57,7 +57,7 @@
   // ---------------- Browser ----------------
   const T = {
     de: { resTix: (sp, ur, v) => `dazu aus Events: <b>${sp}</b> SP-Tickets${ur ? ` und <b>${ur}</b> UR-Tickets` : ""} (Wert ${v} 💎, im Pull-Planer eingerechnet)`, h: "Events einrechnen", on: "Gratis-Belohnungen aus Events einrechnen", pred: "🔮 Prognosen einrechnen (vorhergesagte Events wie auf der Events-Seite)",
-      reg: "Server", gl: "Global", jp: "Japan", rank: "Dein Rang in Event-Ranglisten (leer = unterste Stufe)", ev: "Event", when: "Zeitraum", get: "Gratis", use: "Mit",
+      rank: "Dein Rang in Event-Ranglisten (leer = unterste Stufe)", ev: "Event", when: "Zeitraum", get: "Gratis", use: "Mit",
       intro: "Der Rechner schreibt dir die Diamanten und Tickets aus kommenden Events gut, die du gratis bekommst: Check-in, Sterne, Rang, Gratis-Stufen der Chain Packs und die 5 SP-Tickets aus dem SP-Event-Shop. Diamanten gehen in den Stand oben, SP- und UR-Tickets in den Pull-Planer.",
       sum: (d, sp, ur, n) => `Bis zum letzten Event (${n} Events): <b>+${d}</b> 💎 · <b>+${sp}</b> SP-Tickets${ur ? ` · <b>+${ur}</b> UR-Tickets` : ""}`,
       repl: (a, d) => `Deine Einnahme „${a}“ wird an allen Tagen, an denen so ein Event läuft (bekannt bis ${d}), durch die Events ersetzt. Davor, danach und in Lücken zählt sie weiter als Pauschale.`,
@@ -67,7 +67,7 @@
       note: "Nicht eingerechnet: Premium-Check-in, Kaufstufen (Vorbesteller- und Chain Packs), Pässe, Rückzahlungs-Box, Zufalls-Belohnungen (Schatzsuche, Lucky Gacha) und das Gipfel-Turnier. Sterne werden über die Event-Tage verteilt, Rang-Belohnungen am letzten Tag gutgeschrieben. Prognosen sind Schätzungen (Global-Rhythmus bzw. Japan + Abstand) und können sich verschieben.",
       ppTix: (sp, ur) => `inkl. Tickets aus Events bis zum letzten Banner: +${sp} SP${ur ? `, +${ur} UR` : ""}`, cpTix: (n, k) => `inkl. ${n} ${k}-Tickets aus Events bis dahin` },
     en: { resTix: (sp, ur, v) => `plus from events: <b>${sp}</b> SP tickets${ur ? ` and <b>${ur}</b> UR tickets` : ""} (worth ${v} 💎, counted in the pull planner)`, h: "Count events", on: "Count free rewards from events", pred: "🔮 Count predictions (predicted events like on the Events page)",
-      reg: "Server", gl: "Global", jp: "Japan", rank: "Your rank in event rankings (empty = lowest tier)", ev: "Event", when: "Period", get: "Free", use: "Use",
+      rank: "Your rank in event rankings (empty = lowest tier)", ev: "Event", when: "Period", get: "Free", use: "Use",
       intro: "The calculator adds the diamonds and tickets you get for free from upcoming events: check-in, stars, rank, the free steps of Chain Packs and the 5 SP tickets from the SP event shop. Diamonds go into your balance above, SP and UR tickets into the pull planner.",
       sum: (d, sp, ur, n) => `Up to the last event (${n} events): <b>+${d}</b> 💎 · <b>+${sp}</b> SP tickets${ur ? ` · <b>+${ur}</b> UR tickets` : ""}`,
       repl: (a, d) => `Your income “${a}” is replaced by the events on every day such an event runs (known until ${d}). Before, after and in gaps it still counts as a flat rate.`,
@@ -77,7 +77,7 @@
       note: "Not counted: premium check-in, paid steps (pre-order and Chain Packs), passes, the rebate box, random rewards (Treasure Hunt, Lucky Gacha) and the Summit Tournament. Stars are spread over the event days, rank rewards are added on the last day. Predictions are estimates (Global rhythm or Japan + delay) and can shift.",
       ppTix: (sp, ur) => `incl. tickets from events up to the last banner: +${sp} SP${ur ? `, +${ur} UR` : ""}`, cpTix: (n, k) => `incl. ${n} ${k} tickets from events by then` },
     es: { resTix: (sp, ur, v) => `además de eventos: <b>${sp}</b> tickets SP${ur ? ` y <b>${ur}</b> tickets UR` : ""} (valen ${v} 💎, contados en el planificador)`, h: "Contar eventos", on: "Contar recompensas gratis de eventos", pred: "🔮 Contar predicciones (eventos previstos como en la página Eventos)",
-      reg: "Servidor", gl: "Global", jp: "Japón", rank: "Tu puesto en rankings de eventos (vacío = nivel más bajo)", ev: "Evento", when: "Periodo", get: "Gratis", use: "Usar",
+      rank: "Tu puesto en rankings de eventos (vacío = nivel más bajo)", ev: "Evento", when: "Periodo", get: "Gratis", use: "Usar",
       intro: "La calculadora suma los diamantes y tickets que recibes gratis de los próximos eventos: check-in, estrellas, ranking, los pasos gratis de los Chain Packs y los 5 tickets SP de la tienda del evento SP. Los diamantes van a tu saldo de arriba, los tickets SP y UR al planificador de tiradas.",
       sum: (d, sp, ur, n) => `Hasta el último evento (${n} eventos): <b>+${d}</b> 💎 · <b>+${sp}</b> tickets SP${ur ? ` · <b>+${ur}</b> tickets UR` : ""}`,
       repl: (a, d) => `Tu ingreso «${a}» se sustituye por los eventos los días en que hay uno de ese tipo (conocidos hasta el ${d}). Antes, después y en huecos sigue contando como cantidad fija.`,
@@ -87,7 +87,7 @@
       note: "No se cuentan: check-in premium, pasos de pago (preventa y Chain Packs), pases, la caja de reembolso, recompensas aleatorias (búsqueda del tesoro, Lucky Gacha) ni el Torneo Cumbre. Las estrellas se reparten en los días del evento y el ranking se suma el último día. Las predicciones son estimaciones y pueden moverse.",
       ppTix: (sp, ur) => `incl. tickets de eventos hasta el último banner: +${sp} SP${ur ? `, +${ur} UR` : ""}`, cpTix: (n, k) => `incl. ${n} tickets ${k} de eventos hasta entonces` },
     fr: { resTix: (sp, ur, v) => `en plus via les événements : <b>${sp}</b> tickets SP${ur ? ` et <b>${ur}</b> tickets UR` : ""} (valeur ${v} 💎, comptés dans le planificateur)`, h: "Compter les événements", on: "Compter les récompenses gratuites des événements", pred: "🔮 Compter les prévisions (événements prévus comme sur la page Événements)",
-      reg: "Serveur", gl: "Global", jp: "Japon", rank: "Ton rang dans les classements d'événements (vide = palier le plus bas)", ev: "Événement", when: "Période", get: "Gratuit", use: "Compter",
+      rank: "Ton rang dans les classements d'événements (vide = palier le plus bas)", ev: "Événement", when: "Période", get: "Gratuit", use: "Compter",
       intro: "Le calculateur ajoute les diamants et tickets que tu reçois gratuitement des prochains événements : connexion, étoiles, rang, étapes gratuites des Chain Packs et les 5 tickets SP de la boutique de l'événement SP. Les diamants vont dans ton solde ci-dessus, les tickets SP et UR dans le planificateur de tirages.",
       sum: (d, sp, ur, n) => `Jusqu'au dernier événement (${n} événements) : <b>+${d}</b> 💎 · <b>+${sp}</b> tickets SP${ur ? ` · <b>+${ur}</b> tickets UR` : ""}`,
       repl: (a, d) => `Ton revenu « ${a} » est remplacé par les événements chaque jour où un tel événement a lieu (connus jusqu'au ${d}). Avant, après et dans les trous, il compte toujours comme forfait.`,
@@ -97,7 +97,7 @@
       note: "Non comptés : connexion premium, étapes payantes (précommande et Chain Packs), passes, la boîte de remboursement, récompenses aléatoires (chasse au trésor, Lucky Gacha) et le Tournoi au sommet. Les étoiles sont réparties sur les jours de l'événement, le rang est ajouté le dernier jour. Les prévisions sont des estimations et peuvent bouger.",
       ppTix: (sp, ur) => `tickets d'événements inclus jusqu'à la dernière bannière : +${sp} SP${ur ? `, +${ur} UR` : ""}`, cpTix: (n, k) => `dont ${n} tickets ${k} d'événements d'ici là` },
     pt: { resTix: (sp, ur, v) => `mais dos eventos: <b>${sp}</b> tickets SP${ur ? ` e <b>${ur}</b> tickets UR` : ""} (valem ${v} 💎, contados no planejador)`, h: "Contar eventos", on: "Contar recompensas grátis de eventos", pred: "🔮 Contar previsões (eventos previstos como na página Eventos)",
-      reg: "Servidor", gl: "Global", jp: "Japão", rank: "Sua posição em rankings de eventos (vazio = faixa mais baixa)", ev: "Evento", when: "Período", get: "Grátis", use: "Contar",
+      rank: "Sua posição em rankings de eventos (vazio = faixa mais baixa)", ev: "Evento", when: "Período", get: "Grátis", use: "Contar",
       intro: "A calculadora soma os diamantes e tickets que você ganha de graça nos próximos eventos: check-in, estrelas, ranking, as etapas grátis dos Chain Packs e os 5 tickets SP da loja do evento SP. Os diamantes vão para o seu saldo acima, os tickets SP e UR para o planejador de giros.",
       sum: (d, sp, ur, n) => `Até o último evento (${n} eventos): <b>+${d}</b> 💎 · <b>+${sp}</b> tickets SP${ur ? ` · <b>+${ur}</b> tickets UR` : ""}`,
       repl: (a, d) => `Sua renda “${a}” é substituída pelos eventos em todos os dias em que há um evento desse tipo (conhecidos até ${d}). Antes, depois e nas lacunas ela continua contando como valor fixo.`,
@@ -128,7 +128,7 @@
     const sig = JSON.stringify([c.on, c.pred, c.reg, c.rank, c.off, L()]);
     if (M && M.sig === sig && !force) return M;
     // Gutschriften, Tage und ersetzte Pauschalen kommen aus dem gemeinsamen Kern (lib/diacore.js)
-    const C = root.HFHDiaCore, pl = C.plan(events(c), C.dn(isoOf(new Date())), { rank: c.rank, off: c.off, pred: !!c.pred }), day = {}, iv = {}, hz = {};
+    const C = root.HFHDiaCore, pl = C.of(c.reg).plan(events(c), C.dn(isoOf(new Date())), { rank: c.rank, off: c.off, pred: !!c.pred }), day = {}, iv = {}, hz = {};
     const list = pl.rows.map((q) => ({ e: q.e, key: q.key, cr: q.cr.map((y) => Object.assign({}, y, { d: C.iso(y.d) })), sum: q.sum, on: q.on }));
     if (c.on !== false) for (const d in pl.day) day[C.iso(+d)] = pl.day[d];
     for (const k in pl.iv) { iv[k] = pl.iv[k].map(([a, b]) => [C.iso(a), C.iso(b)]); hz[k] = C.iso(Math.max(...pl.iv[k].map((y) => y[1]))); }
@@ -157,7 +157,7 @@
     const N = (v) => { v = Number(v); return v === v ? Math.min(1e9, Math.max(0, v)) : 0; }, start = C.dn(S.startDate || isoOf(new Date())), sources = D.sources ? D.sources() : [], from = Math.min(start, D.tixFrom());
     const W = root.HFHW, on = c.on !== false && W && W.evList;
     const ps = JSON.stringify([c.pred, c.reg, c.rank, c.off, from]);
-    if (on && (!PL || PL.sig !== ps)) PL = { sig: ps, plan: C.plan(events(c), from, { rank: c.rank, off: c.off, pred: !!c.pred }) };
+    if (on && (!PL || PL.sig !== ps)) PL = { sig: ps, plan: C.of(c.reg).plan(events(c), from, { rank: c.rank, off: c.off, pred: !!c.pred }) };
     const plan = on ? PL.plan : null, done = !!S.todayDone;
     return { start, done, have: Object.assign({ dia: N(S.cur) }, D.tixAt(done ? start + 1 : start, { sources, plan })), sources, plan, pity: pity || {} };
   }
@@ -170,8 +170,7 @@
     const head = `<h2>${x.h}</h2><p class="hint" style="margin-top:0">${x.intro}</p>
       <div class="toolrow" style="flex-wrap:wrap;gap:8px 18px"><label class="check"><input type="checkbox" data-dev="on"${c.on !== false ? " checked" : ""}> ${x.on}</label></div>`;
     if (c.on === false) { box.innerHTML = head + `<p class="hint">${x.off}</p>`; return; }
-    const ctl = `<div class="cp-grid" style="margin:8px 0"><label class="field"><span>${x.reg}</span><select data-dev="reg"><option value="gl"${c.reg === "gl" ? " selected" : ""}>${x.gl}</option><option value="jp"${c.reg === "jp" ? " selected" : ""}>${x.jp}</option></select></label>
-      <label class="field"><span>${x.rank}</span><input type="number" min="0" step="1" data-dev="rank" value="${esc(c.rank)}" placeholder="–"></label></div>`;
+    const ctl = `<div class="cp-grid" style="margin:8px 0"><label class="field"><span>${x.rank}</span><input type="number" min="0" step="1" data-dev="rank" value="${esc(c.rank)}" placeholder="–"></label></div>`;
     if (!m || !m.list.length) { box.innerHTML = head + ctl + `<p class="hint">${x.none}</p>`; return; }
     const tot = { dia: 0, sp: 0, ur: 0, mem: 0 }; let n = 0;
     for (const it of m.list) if (it.on) { n++; for (const cr of it.cr) if (cr.d >= start && !(S.todayDone && cr.d === start)) { tot.dia += cr.dia; tot.sp += cr.sp; tot.ur += cr.ur; tot.mem += cr.mem || 0; } }
@@ -184,7 +183,7 @@
       return `<tr class="${it.on ? "" : "old"}"><td class="nw">${s <= now ? `<span class="badge run">${x.live}</span> ` : ""}${fmt(s)} – ${fmt(en)}</td>
         <td>${esc(nm(e))}${e.pred ? ` <span class="badge next" title="${esc(x.pr)}">🔮 ${esc(x.pr)}</span>` : ""}<div class="hint">${esc(why(it.cr))}</div></td>
         <td>${chips(it.sum)}</td><td><input type="checkbox" data-devk="${esc(it.key)}"${it.on ? " checked" : ""} aria-label="${esc(x.use)}"></td></tr>`; }).join("");
-    const repl = Object.keys(m.hz).filter((k) => (S.sources || []).some((s) => s.on && s.ev === k)).map((k) => { const s = S.sources.find((y) => y.ev === k); return `<li>${esc(x.repl(s.name || SRCNAME[k], fmt(m.hz[k])))}</li>`; }).join("");
+    const repl = Object.keys(m.hz).filter((k) => D.rows().some((s) => s.on && s.ev === k)).map((k) => { const s = D.rows().find((y) => y.ev === k); return `<li>${esc(x.repl(s.name || SRCNAME[k], fmt(m.hz[k])))}</li>`; }).join("");
     box.innerHTML = head + ctl + `<div class="pp-sum good" style="display:block;padding:10px 12px;border-radius:10px;border:1px solid var(--good);margin:10px 0">${x.sum(N.format(tot.dia), N.format(tot.sp), tot.ur ? N.format(tot.ur) : 0, n)}${tot.mem ? ` · <b>+${N.format(tot.mem)}</b> ${TL[L()][3]}` : ""}</div>
       ${repl ? `<ul class="hint" style="margin:0 0 8px;padding-left:18px">${repl}</ul>` : ""}
       <div class="tablewrap"><table class="bp"><thead><tr><th>${x.when}</th><th>${x.ev}</th><th>${x.get}</th><th>${x.use}</th></tr></thead><tbody>${rows}</tbody></table></div>
@@ -198,7 +197,7 @@
     if (k) { const c = cfg(); if (k.checked) delete c.off[k.dataset.devk]; else c.off[k.dataset.devk] = 1; changed(); return; }
     const f = e.target.closest && e.target.closest("[data-dev]"); if (!f) return;
     const c = cfg(), n = f.dataset.dev;
-    if (n === "on" || n === "pred") c[n] = f.checked; else if (n === "reg") c.reg = f.value === "jp" ? "jp" : "gl"; else if (n === "rank") c.rank = f.value === "" ? "" : String(Math.max(0, Math.floor(+f.value || 0)));
+    if (n === "on" || n === "pred") c[n] = f.checked; else if (n === "rank") c.rank = f.value === "" ? "" : String(Math.max(0, Math.floor(+f.value || 0)));
     changed();
   });
   root.HFHDiaEv = { credits, rankRow, srcKey, evKey, build, dia, covers, tickets, render, srcHint, t, inp, cfg, reset: () => { M = null; PL = null; }, tixLine };

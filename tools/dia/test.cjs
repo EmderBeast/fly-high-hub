@@ -126,7 +126,7 @@ function run(I, c) {
   }
   throw new Error("unbekannter Fall " + c.f);
 }
-const CONST = () => ({ SOURCES: D.SOURCES, GROUPS: D.GROUPS, REW: D.REW, CURVE: D.CURVE, COST: D.COST, PULL_MAX: D.PULL_MAX, CUR: D.CUR, jp: { SOURCES: JP.SOURCES, REW: JP.REW, CURVE: JP.CURVE, COST: JP.COST, ITEM: JP.ITEM } });
+const CONST = () => ({ SOURCES: D.SOURCES, GROUPS: D.GROUPS, REW: D.REW, CURVE: D.CURVE, COST: D.COST, PASS: D.PASS, PULL_MAX: D.PULL_MAX, CUR: D.CUR, jp: { SOURCES: JP.SOURCES, REW: JP.REW, CURVE: JP.CURVE, COST: JP.COST, PASS: JP.PASS, ITEM: JP.ITEM } });
 const plain = (x) => JSON.parse(JSON.stringify(x === undefined ? null : x));
 
 let n = 0; const ok = (what) => { n++; if (process.argv.includes("-v")) console.log("ok   " + what); };

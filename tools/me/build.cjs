@@ -130,7 +130,8 @@ const CORE = require('../../wiki/lib/diacore.js'), heute = CORE.dn(iso(now));
 const EVENTS = L.wikiVar(rd('wiki/lib/events.js'), 'HFH_EVENTS') || {}, PROGNOSE = L.wikiVar(rd('wiki/lib/evpred.js'), 'HFH_EVPRED') || {};
 const inc = Object.fromEntries(['gl', 'jp'].map(reg => {
   const from = CORE.dn(iso(new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth() - 1, 1)))), dia = [], sp = []; let v = { dia: 0, sp: 0 };
-  CORE.walk({ start: from, sources: CORE.SOURCES, plan: CORE.plan((EVENTS[reg] || []).concat(PROGNOSE[reg] || []), from, {}) }, from + 299, (d, s) => { dia.push(s.dia - v.dia); sp.push(s.sp - v.sp); v = { dia: s.dia, sp: s.sp }; });
+  const K = CORE.of(reg);   // jeder Server hat eigene Einnahmen
+  K.walk({ start: from, sources: K.SOURCES, plan: K.plan((EVENTS[reg] || []).concat(PROGNOSE[reg] || []), from, {}) }, from + 299, (d, s) => { dia.push(s.dia - v.dia); sp.push(s.sp - v.sp); v = { dia: s.dia, sp: s.sp }; });
   return [reg, { from, dia, sp }];
 }));
 

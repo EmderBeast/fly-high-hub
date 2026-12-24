@@ -97,7 +97,7 @@ if (typeof window !== 'undefined' && typeof document !== 'undefined') (function 
 
   // Stand des Spielers: eigene SP mit Skill-Summe. Hier eingetragene Kopien gelten, solange das Konto nichts Neues meldet; ohne Angabe 1 Kopie.
   function stand(A, B) {
-    const I = A.saveInputs(), cop = A.P.cop || {}, sk = new Map(), wieviel = new Set();   // wieviel = eigene Karten, deren Kopien niemand gemeldet hat
+    const I = A.saveInputs('gl'), cop = A.P.cop || {}, sk = new Map(), wieviel = new Set();   // wieviel = eigene Karten, deren Kopien niemand gemeldet hat
     for (const id of new Set([...K.alleSP(A.D), ...B.ids])) if (I.O.has(id)) { const k = I.sk.get(id) || 0, c = cop[id], hier = c && c[1] === k; sk.set(id, hier ? c[0] : k || 4); if (!hier && !k) wieviel.add(id); }
     return { O: I.O, sk, wieviel, I, offen: !sk.size && !I.n && !A.P.spNo };   // offen = wir wissen noch nichts über das Konto
   }
@@ -226,7 +226,7 @@ if (typeof window !== 'undefined' && typeof document !== 'undefined') (function 
   }
   function change(A, e) {
     const s = e.target.closest('[data-pkc]'); if (!s || !s.value) return !!s;
-    const id = +s.dataset.pkc, frage = !!s.closest('.pk-frage'); A.P.cop = Object.assign({}, A.P.cop, { [id]: [K.summe(+s.value), A.saveInputs().sk.get(id) || 0] }); A.saveP(); neu(A, frage ? `[data-pk="${id}"]` : `.pk-kop [data-pkc="${id}"]`); return true;
+    const id = +s.dataset.pkc, frage = !!s.closest('.pk-frage'); A.P.cop = Object.assign({}, A.P.cop, { [id]: [K.summe(+s.value), A.saveInputs('gl').sk.get(id) || 0] }); A.saveP(); neu(A, frage ? `[data-pk="${id}"]` : `.pk-kop [data-pkc="${id}"]`); return true;
   }
   (window.HFHMEPAGES = window.HFHMEPAGES || []).push({ id: 'pick', nav: ['Welche SP?', 'Which SP?'], render, click, change });
 })();

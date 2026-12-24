@@ -344,12 +344,14 @@ html[data-hub-app="wiki"] :is(#tab-videos, #tab-ccvideos, #tab-peakvideos) .ev-r
   html[data-hub]:not([data-hub-app="shell"]) .hub-sub { font-size:var(--h-t-s); }
   html[data-hub]:not([data-hub-app="shell"]) .hbar:has(.hub-how[data-help="guide"]) .hub-sub { display:none; }
   html[data-hub]:not([data-hub-app="shell"]) .hbar > .hub-tools { order:2; }
+  html[data-hub]:not([data-hub-app="shell"]) .hub-how { min-height:40px; }   /* groß genug zum Antippen; dafür weniger Rand, der Kopf bleibt so hoch wie vorher */
+  html[data-hub]:not([data-hub-app="shell"]) .hbar:has(.hub-how) { padding-block:7px; }
   html[data-hub]:not([data-hub-app="shell"]) .hbar > .hbar-r { order:3; }
   html[data-hub][data-hub-app="wiki"]:not([data-hub-app="shell"]) .hbar.home { flex-wrap:nowrap; }
   html[data-hub][data-hub-app="wiki"]:not([data-hub-app="shell"]) .hbar.home > .hbar-l { flex:0 0 0; }
   html[data-hub][data-hub-app="wiki"]:not([data-hub-app="shell"]) .hbar.home > .hbar-r { order:1; flex:1 1 0; min-width:0; }
   html[data-hub]:not([data-hub-app="shell"]) .hero:has(> .hub-tools) > h1:first-child { padding-right:0; }
-  html[data-hub]:not([data-hub-app="shell"]) .hero:has(.hub-how) > h1:first-child { flex-wrap:wrap; row-gap:4px; min-height:36px; padding-right:138px; }   /* Schild „Club Contest“ rutscht unter den Namen statt unter den Knopf */
+  html[data-hub]:not([data-hub-app="shell"]) .hero:has(.hub-how) > h1:first-child { flex-wrap:wrap; row-gap:4px; min-height:40px; padding-right:138px; }   /* Schild „Club Contest“ rutscht unter den Namen statt unter den Knopf */
   html[data-hub]:not([data-hub-app="shell"]) .hero > h1:first-child > .h1m { flex:none; white-space:nowrap; }
   html[data-hub]:not([data-hub-app="shell"]) .hero:has(.hub-how) > h1:first-child::after { display:none; }
 }

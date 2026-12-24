@@ -72,6 +72,9 @@ const rechne = jpTop => { const r = S.plan(klein(jpTop), konto(OWN)); return { r
   ok(hat(x, '90.0', '99.0', '71.9', '77.3') && !/noch keins der gemessenen Teams|noch keins der gemessenen Peak/.test(x.de) && !/any of the measured/.test(x.en) && /gemessen mit Teams aus Japan/.test(x.de), 'nur ein JP-Team vollständig: Der Kopf sagt nicht mehr, es gebe keins');
   x = lauf({ def: [pk(1, A, 77.3)], atk: [pk(1, [1, ...A.slice(1)], 60)] }, A);
   ok(hat(x, '77.3', '60.0') && ohne(x, '68.7', '38.7') && /erstes Angriffsteam/.test(x.de) && /first attack team/.test(x.en), 'erstes Angriffsteam: kein Mittel aus 77,3 % und 0 %');
+  // Eine Karte macht beide ersten Peak-Teams voll: zwei saubere Satzteile („which holds 38 %, and your first attack team, which wins 52.4 %“)
+  x = lauf({ def: [pk(1, mit(1), 38)], atk: [pk(1, mit(1), 52.4)] }, B);
+  ok(/erstes Abwehrteam vollständig, es hält 38.0 %, und dein erstes Angriffsteam auch, es gewinnt 52.4 %/.test(x.de) && /completes your first defense team, which holds 38.0%, and your first attack team, which wins 52.4%/.test(x.en), 'beide ersten Peak-Teams mit einer Karte: ein Satz', x.en);
   x = lauf({ def: [pk(0, B, 71.9), pk(1, mit(2), 74)] }, B, { wish: [2] });
   ok(x.r.wish.length === 1 && hat(x, '74.0', '71.9') && ohne(x, '145.9'), 'Wunschkarte ohne Termin: 74 statt 71,9 %, nicht 145,9 %');
 

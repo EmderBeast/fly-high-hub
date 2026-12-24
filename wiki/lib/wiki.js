@@ -102,7 +102,7 @@ window.HFH_JPCHG.params = {
       type: "Typ", dep: "Einsatz-Bond", coll: "Sammlungs-Bond", maxLv: "Höchststufe", perLevel: "Bonus je Sammlungsstufe", stat: "Wert", bonus: "Bonus", from: "Start", to: "Ende", title: "Titel",
       allYears: "Alle Jahre", running: "läuft", search: "Suchen …", count: (n) => `${n} Spieler`, byPos: "Spieler nach Position", notFound: "Diesen Artikel gibt es nicht.", back: "Zur Startseite",
       schoolsIntro: "Alle Schulen aus dem Spiel mit Schul-Bonus, Coach und Spielern.", bondsIntro: "Einsatz-Bonds wirken, wenn alle Mitglieder im Team sind. Sammlungs-Bonds erhöhen Werte, sobald du die Spieler besitzt.",
-      bannersIntro: "Alle bekannten SP- und UR-Banner aus den Spieldateien, neueste zuerst.", inTeam: "Im Team Builder öffnen", cd: (n) => `Abklingzeit: ${n} Netzüberquerungen`,
+      bannersIntro: "Alle bekannten SP- und UR-Banner aus den Spieldateien, neueste zuerst.", newAcc: "nur für neue Konten", inTeam: "Im Team Builder öffnen", cd: (n) => `Abklingzeit: ${n} Netzüberquerungen`,
       leadP: (n, r, p, s, sp) => `<b>${n}</b> ist ein ${r}-${p} von ${s}${sp ? ` mit der Spezialität ${sp}` : ""}.`,
       leadM: (n, r, p) => `<b>${n}</b> ist eine ${r}-Memory${p ? ` für ${p}` : ""}.`,
       leadC: (n, s) => `<b>${n}</b> ist der Coach von ${s}.`,
@@ -132,7 +132,7 @@ window.HFH_JPCHG.params = {
       type: "Type", dep: "Deployment bond", coll: "Collection bond", maxLv: "Max level", perLevel: "Bonus per collection level", stat: "Stat", bonus: "Bonus", from: "Start", to: "End", title: "Title",
       allYears: "All years", running: "running", search: "Search …", count: (n) => n === 1 ? "1 player" : `${n} players`, byPos: "Players by position", notFound: "This article does not exist.", back: "Back to main page",
       schoolsIntro: "Every school in the game with its school bonus, coach and players.", bondsIntro: "Deployment bonds trigger when all members are in your team. Collection bonds raise stats as soon as you own the players.",
-      bannersIntro: "Every known SP and UR banner from the game files, newest first.", inTeam: "Open in Team Builder", cd: (n) => `Cooldown: ${n} net crossings`,
+      bannersIntro: "Every known SP and UR banner from the game files, newest first.", newAcc: "new accounts only", inTeam: "Open in Team Builder", cd: (n) => `Cooldown: ${n} net crossings`,
       leadP: (n, r, p, s, sp) => `<b>${n}</b> is a ${r} ${p} from ${s}${sp ? ` with the specialty ${sp}` : ""}.`,
       leadM: (n, r, p) => `<b>${n}</b> is a ${r} memory${p ? ` for ${p}s` : ""}.`,
       leadC: (n, s) => `<b>${n}</b> is the coach of ${s}.`,
@@ -162,7 +162,7 @@ window.HFH_JPCHG.params = {
       type: "Tipo", dep: "Vínculo de alineación", coll: "Vínculo de colección", maxLv: "Nivel máximo", perLevel: "Bonus por nivel de colección", stat: "Atributo", bonus: "Bonus", from: "Inicio", to: "Fin", title: "Título",
       allYears: "Todos los años", running: "activo", search: "Buscar …", count: (n) => n === 1 ? "1 jugador" : `${n} jugadores`, byPos: "Jugadores por posición", notFound: "Este artículo no existe.", back: "Volver a la portada",
       schoolsIntro: "Todas las escuelas del juego con su bonus, entrenador y jugadores.", bondsIntro: "Los vínculos de alineación se activan cuando todos los miembros están en tu equipo. Los de colección suben atributos en cuanto tienes a los jugadores.",
-      bannersIntro: "Todos los banners SP y UR conocidos de los archivos del juego, los más nuevos primero.", inTeam: "Abrir en el creador de equipos", cd: (n) => `Enfriamiento: ${n} cruces de red`,
+      bannersIntro: "Todos los banners SP y UR conocidos de los archivos del juego, los más nuevos primero.", newAcc: "solo cuentas nuevas", inTeam: "Abrir en el creador de equipos", cd: (n) => `Enfriamiento: ${n} cruces de red`,
       leadP: (n, r, p, s, sp) => `<b>${n}</b> es un ${p} ${r} de ${s}${sp ? ` con la especialidad ${sp}` : ""}.`,
       leadM: (n, r, p) => `<b>${n}</b> es un recuerdo ${r}${p ? ` para ${p}` : ""}.`,
       leadC: (n, s) => `<b>${n}</b> es el entrenador de ${s}.`,
@@ -192,7 +192,7 @@ window.HFH_JPCHG.params = {
       type: "Type", dep: "Liaison de composition", coll: "Liaison de collection", maxLv: "Niveau max", perLevel: "Bonus par niveau de collection", stat: "Stat", bonus: "Bonus", from: "Début", to: "Fin", title: "Titre",
       allYears: "Toutes les années", running: "en cours", search: "Rechercher …", count: (n) => n === 1 ? "1 joueur" : `${n} joueurs`, byPos: "Joueurs par poste", notFound: "Cet article n'existe pas.", back: "Retour à l'accueil",
       schoolsIntro: "Toutes les écoles du jeu avec leur bonus, entraîneur et joueurs.", bondsIntro: "Les liaisons de composition s'activent quand tous les membres sont dans ton équipe. Les liaisons de collection augmentent les stats dès que tu possèdes les joueurs.",
-      bannersIntro: "Toutes les bannières SP et UR connues des fichiers du jeu, les plus récentes d'abord.", inTeam: "Ouvrir dans le créateur d'équipe", cd: (n) => `Recharge : ${n} passages du filet`,
+      bannersIntro: "Toutes les bannières SP et UR connues des fichiers du jeu, les plus récentes d'abord.", newAcc: "nouveaux comptes uniquement", inTeam: "Ouvrir dans le créateur d'équipe", cd: (n) => `Recharge : ${n} passages du filet`,
       leadP: (n, r, p, s, sp) => `<b>${n}</b> est un ${p} ${r} de ${s}${sp ? ` avec la spécialité ${sp}` : ""}.`,
       leadM: (n, r, p) => `<b>${n}</b> est un souvenir ${r}${p ? ` pour ${p}` : ""}.`,
       leadC: (n, s) => `<b>${n}</b> est l'entraîneur de ${s}.`,
@@ -222,7 +222,7 @@ window.HFH_JPCHG.params = {
       type: "Tipo", dep: "Vínculo de escalação", coll: "Vínculo de coleção", maxLv: "Nível máximo", perLevel: "Bônus por nível de coleção", stat: "Atributo", bonus: "Bônus", from: "Início", to: "Fim", title: "Título",
       allYears: "Todos os anos", running: "ativo", search: "Buscar …", count: (n) => n === 1 ? "1 jogador" : `${n} jogadores`, byPos: "Jogadores por posição", notFound: "Este artigo não existe.", back: "Voltar à página inicial",
       schoolsIntro: "Todos os colégios do jogo com bônus, treinador e jogadores.", bondsIntro: "Vínculos de escalação ativam quando todos os membros estão no time. Vínculos de coleção aumentam atributos assim que você tem os jogadores.",
-      bannersIntro: "Todos os banners SP e UR conhecidos dos arquivos do jogo, os mais novos primeiro.", inTeam: "Abrir no montador de time", cd: (n) => `Recarga: ${n} travessias da rede`,
+      bannersIntro: "Todos os banners SP e UR conhecidos dos arquivos do jogo, os mais novos primeiro.", newAcc: "só para contas novas", inTeam: "Abrir no montador de time", cd: (n) => `Recarga: ${n} travessias da rede`,
       leadP: (n, r, p, s, sp) => `<b>${n}</b> é um ${p} ${r} do ${s}${sp ? ` com a especialidade ${sp}` : ""}.`,
       leadM: (n, r, p) => `<b>${n}</b> é uma memória ${r}${p ? ` para ${p}` : ""}.`,
       leadC: (n, s) => `<b>${n}</b> é o treinador do ${s}.`,
@@ -286,7 +286,7 @@ window.HFH_JPCHG.params = {
     es: { SP: "Banner SP", UR: "Banner UR", "UR-Auswahl": "Selección UR", "SP-Auswahl": "Selección SP", "UR-Wunsch": "Deseo UR" }, fr: { SP: "Bannière SP", UR: "Bannière UR", "UR-Auswahl": "Sélection UR", "SP-Auswahl": "Sélection SP", "UR-Wunsch": "Souhait UR" },
     pt: { SP: "Banner SP", UR: "Banner UR", "UR-Auswahl": "Seleção UR", "SP-Auswahl": "Seleção SP", "UR-Wunsch": "Desejo UR" } };
   const kindN = (k) => (KINDN[L()] || KINDN.en)[k] || k;
-  const relBanners = (reg) => REL[reg].map((b) => ({ i: b.id, s: new Date(b.s + EVOFF[reg]), e: b.e ? new Date(b.e + EVOFF[reg]) : null, type: kindN(b.kind), title: (b.name[L()] || b.name.en || b.name.ja || ""), raw: true,
+  const relBanners = (reg) => REL[reg].map((b) => ({ i: b.id, s: new Date(b.s + EVOFF[reg]), e: b.e ? new Date(b.e + EVOFF[reg]) : null, type: kindN(b.kind), title: (b.name[L()] || b.name.en || b.name.ja || ""), raw: true, neu: !b.e && /ビギナー/.test(b.name.ja),   // neu = nur für neue Konten
     ch: b.c.map((id) => ({ id, name: relName({ id, n: (RELC[id] || {}).n }) })) })).sort((x, y) => y.s - x.s);
 
   const banners = (reg) => (REL ? relBanners(reg || "gl") : []);   // neueste zuerst; auch für Rechner (rechner.js) und Suche (search.js)
@@ -297,7 +297,7 @@ window.HFH_JPCHG.params = {
     const on = banOn(b, now);
     const fut = b.s > now;
     return `<tr class="${on ? "on" : fut ? "fut" : ""}"><td class="nw">${fmtD(b.s)} – ${b.e ? fmtD(b.e) : "…"}${on ? ` <span class="wk-live">${w().running}</span>` : fut ? ` <span class="wk-live fut">${w().future}</span>` : ""}</td>
-      <td><b>${esc(b.raw ? b.title : _N(_T(b.title)))}</b><div class="hint2" style="margin:0">${esc(b.raw ? b.type : _T(b.type))}</div></td>
+      <td><b>${esc(b.raw ? b.title : _N(_T(b.title)))}</b><div class="hint2" style="margin:0">${esc(b.raw ? b.type : _T(b.type))}${b.neu ? " · " + w().newAcc : ""}</div></td>
       <td><div class="wk-bch">${(cut ? b.ch.slice(0, max) : b.ch).map((x) => { const c = x.id && charBy(x.id); return c ? max ? `<a class="wk-bc" href="#player-${c.id}" title="${esc(cName(c))}"><img src="${img.head(c.id)}" alt="${esc(cName(c))}"></a>` : `<a class="wk-bc" href="#player-${c.id}"><img src="${img.head(c.id)}" alt="">${esc(cName(c))}</a>` : `<span>${esc(b.raw ? x.name : _N(x.name))}</span>`; }).join("")}${cut ? a("banners", hx().more(cut)) : ""}</div></td></tr>`;
   };
 
