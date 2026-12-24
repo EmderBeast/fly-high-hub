@@ -18,7 +18,7 @@ Neuer Weg (ab 17.12.2026), läuft ohne die Eingaben vom PC:
   python build.py --base tools/tests/base.json --prev wiki/lib/herkunft.js --data wiki/lib/hfh-data.js --out wiki/lib/herkunft.js --csv herkunft.csv
 Der alte Weg (--caps/--gl/--jp/--audit/--reso) geht weiter, zählt aber nur noch hfa_ch1911 und hfa_runs4 als Japan.
 """
-import argparse, json, re, csv, collections, datetime
+import argparse, json, re, csv, collections, datetime, os
 
 ap = argparse.ArgumentParser()
 for k in ('caps', 'gl', 'jp', 'audit', 'data', 'out', 'csv', 'sim', 'reso', 'base', 'prev'): ap.add_argument('--' + k)
@@ -82,6 +82,8 @@ else:
         if l in (2, 4): RESO.add((c, 'R%d' % l))
 
     # ---- Mitschnitte
+    with open(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'tests', 'idmap.json'), encoding='utf-8') as f:
+        BOND_MAP = json.load(f).get('bond', {})     # Nummern, deren Bond nicht in den Stellen 2 bis 5 steht
     caps = json.load(open(A.caps, encoding='utf-8'))
     for fname, rec in caps.items():
         reg = 'JP' if fname.startswith(JP_FILES) else 'GL'
@@ -93,7 +95,7 @@ else:
                 s = str(i)
                 if len(s) == 8 and int(s[:4]) in CH:
                     for p in part_of(i): keys.add(('c', int(s[:4]), p))
-                elif len(s) == 9 and s[0] == '1' and int(s[1:5]) in BONDS: keys.add(('b', int(s[1:5])))
+                elif len(s) == 9 and s[0] == '1' and int(BOND_MAP.get(s, s[1:5])) in BONDS: keys.add(('b', int(BOND_MAP.get(s, s[1:5]))))
                 elif len(s) == 9 and s[0] == '2' and int(s[:6]) in MEMS: keys.add(('m', int(s[:6])))
             for k in keys: seen[k][reg] += 1
 

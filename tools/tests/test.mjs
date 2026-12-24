@@ -152,6 +152,11 @@ ok(r.own.includes("c5501:S3:bench"), "Bank-Beleg der eigenen Karte gehört zum e
 const IDM = JSON.parse(fs.readFileSync(new URL("./idmap.json", import.meta.url), "utf8"));
 const inScan = JSON.parse(/\/\* IDMAP-ANFANG \*\/\s*const IDMAP = (.*);\s*\/\* IDMAP-ENDE \*\//.exec(fs.readFileSync(new URL("../../client/tests/scan.cjs", import.meta.url), "utf8"))[1]);
 ok(JSON.stringify(inScan) === JSON.stringify(IDM) && Object.keys(IDM.s).length > 30, "Zuordnung im Prüfer = tools/tests/idmap.json");
+// 24.12.2026: bei einigen Bonds steht die Bond-Nummer nicht in den Stellen 2 bis 5
+const bk = S.scanText(F.match({ home: [5801, 5802, 5005, 5004], away, rallies: [[{ court: PLAY, hits: PLAY, cast: [111215111, 111216121], buffs: [111225111, 124511131] }]] })).keys;
+ok(["b1215", "b1216", "b1225", "b1259"].every((k) => bk.includes(k)) && !["b1121", "b1122", "b2451"].some((k) => bk.includes(k)), "Bond-Nummern laut Tabelle statt Stellen 2 bis 5: " + bk);
+ok(S.keyOf(111851121, true).k === "b1185" && S.keyOf(112411131, true) === null, "Bonds mit passendem Muster bleiben, die Team-Marke zählt weiter nicht");
+ok(!LIST.items.some((x) => ["b1177", "b1264", "b1265"].includes(x.k)), "Bonds ohne Skill und Buff stehen nicht in der Testliste (nicht nachweisbar)");
 ok(S.scanText("kaputt").ok === false && S.scanGzip(Buffer.from("x")).ok === false, "kaputte Datei wird sauber abgelehnt");
 ok(S.scanGzip(F.gz(text)).keys.length === r.keys.length, "gzip-Weg");
 
