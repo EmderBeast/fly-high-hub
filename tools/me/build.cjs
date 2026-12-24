@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // Baut me/data.js für die Seiten "For you", Banner-Rechner und JP-Vorschau (15.12.2026), me/karten.js für „Zwei Karten vergleichen“ (23.12.2026)
-// und wiki/lib/staerke-daten.js für „Wie gut ist er?“ auf den Spielerseiten des Wikis (24.12.2026).
+// wiki/lib/staerke-daten.js für „Wie gut ist er?“ auf den Spielerseiten des Wikis und wiki/lib/start-daten.js für die Startseite (24.12.2026).
 // Quelle: cc/index.html (Tierliste v2 = eigenes Bestteam je Karte, Bestteams, Kartenliste), peak/ (Peak-Meta + Ergebnisse),
 // wiki/lib/release.js (Banner Global/JP), reso/data.js (Resonanz-Stufen). Nach jedem neuen CC-/Peak-Stand, Release-Plan oder
 // Resonanz-Lauf neu laufen lassen:   node tools/me/build.cjs
@@ -132,6 +132,9 @@ for (const d of ['me', 'wiki/lib']) fs.mkdirSync(path.join(ZIEL, d), { recursive
 fs.writeFileSync(path.join(ZIEL, 'me', 'data.js'), js);
 // ---- „Wie gut ist er?“ auf den Spielerseiten des Wikis: kleiner Auszug aus beidem (24.12.2026)
 { const S = require('./staerke.cjs'), t = S.datei(S.staerke(out, RESO, now.getTime())); fs.writeFileSync(path.join(ZIEL, 'wiki', 'lib', 'staerke-daten.js'), t); console.log('wiki/lib/staerke-daten.js', (t.length / 1024).toFixed(0) + ' KB'); }
+// ---- Startseite: die Balken der großen Karte (24.12.2026)
+{ const S = require('./start.cjs'), week = JSON.parse(/const CC_WEEK = (\[\[[\s\S]*?\]\]);/.exec(rd('cc/index.html'))[1].replace(/'/g, '"'));
+  const t = S.datei(S.start({ D: out, C, avg: AVG, ohne: opt('tools/wissen/fest/ohne.json'), stand: require('../wissen/teststand.cjs')(ROOT), week })); fs.writeFileSync(path.join(ZIEL, 'wiki', 'lib', 'start-daten.js'), t); console.log('wiki/lib/start-daten.js', (t.length / 1024).toFixed(1) + ' KB'); }
 console.log('me/data.js', (js.length / 1024).toFixed(0) + ' KB', '| CC gl', ccOut.gl.length, 'jp', ccOut.jp.length, '| Peak atk', peakOut.atk.length, 'def', peakOut.def.length, '| Banner gl', relOut.gl.length, 'jp', relOut.jp.length);
 
 // ---- „Zwei Karten vergleichen“ (#me/compare): eigene kleine Datei, die nur diese Seite nachlädt (rund 5 KB gepackt; wiki/lib/hfh-data.js hätte 117 KB)
