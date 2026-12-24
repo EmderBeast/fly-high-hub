@@ -691,8 +691,9 @@
       return voll ? t(`In CC kommen deine Teams damit auf ${pc(ccNow + x.cc)} statt ${pc(ccNow)}${add}.`, `In CC your teams then reach ${pc(ccNow + x.cc)} instead of ${pc(ccNow)}${add}.`) : ccNow > 0 ? t(`In CC kommt dein bestes Team damit auf ${pc(ccNow + x.cc)} statt ${pc(ccNow)}${add}.`, `In CC your best team then reaches ${pc(ccNow + x.cc)} instead of ${pc(ccNow)}${add}.`)
         : t(`Damit ist dein erstes CC-Team vollständig. Es kommt auf ${pc(x.ccRow ? x.ccRow.v : x.cc)}${add}.`, `That completes your first CC team. It reaches ${pc(x.ccRow ? x.ccRow.v : x.cc)}${add}.`);
     };
+    const mehrPk = (v0, v) => v - v0 >= 0.05 && (!(v0 > 0) || v >= 0.95);   // „unter 1 % statt unter 1 %“ sagt nichts
     const pkTxt = x => {
-      const a = [], d = x.pDef >= 0.05, k = x.pAtk >= 0.05, d0 = pkNow('def'), k0 = pkNow('atk');
+      const a = [], d0 = pkNow('def'), k0 = pkNow('atk'), d = mehrPk(d0, d0 + x.pDef), k = mehrPk(k0, k0 + x.pAtk);
       if (d) a.push(d0 > 0 ? t(`hält deine Abwehr ${pc(d0 + x.pDef)} statt ${pc(d0)}`, `your defense then holds ${pc(d0 + x.pDef)} instead of ${pc(d0)}`)
         : t(`ist damit dein erstes Abwehrteam vollständig, es hält ${pc(x.pDef)}${k ? ',' : ''}`, `that completes your first defense team, which holds ${pc(x.pDef)}${k ? ',' : ''}`));
       if (k) a.push(k0 > 0 ? t(`${d ? 'dein Angriff gewinnt' : 'gewinnt dein Angriff'} ${pc(k0 + x.pAtk)} statt ${pc(k0)}`, `your attack ${d ? '' : 'then '}wins ${pc(k0 + x.pAtk)} instead of ${pc(k0)}`)
@@ -720,9 +721,9 @@
       const v0 = pl.v - pl.d, d0 = pkNow('def'), k0 = pkNow('atk');
       const res = cc ? (voll ? t(`Deine CC-Teams kommen dann auf ${pc(pl.v)} vom heute stärksten Team, jetzt sind es ${pc(v0)}.`, `Your CC teams then reach ${pc(pl.v)} of today's strongest team. Right now it is ${pc(v0)}.`) : v0 > 0 ? t(`Dein bestes CC-Team kommt dann auf ${pc(pl.v)} vom heute stärksten Team, jetzt sind es ${pc(v0)}.`, `Your best CC team then reaches ${pc(pl.v)} of today's strongest team. Right now it is ${pc(v0)}.`)
         : t(`Dann ist dein erstes CC-Team vollständig. Es kommt auf ${pc(pl.v)} vom heute stärksten Team.`, `Then your first CC team is complete. It reaches ${pc(pl.v)} of today's strongest team.`))
-        : [pl.def - d0 < 0.05 || d0 > 0 && pl.def < 0.95 ? '' : d0 > 0 ? t(`Deine Abwehr hält dann ${pc(pl.def)} der Matches, heute sind es ${pc(d0)}.`, `Your defense then holds ${pc(pl.def)} of the matches. Today it is ${pc(d0)}.`)
+        : [!mehrPk(d0, pl.def) ? '' : d0 > 0 ? t(`Deine Abwehr hält dann ${pc(pl.def)} der Matches, heute sind es ${pc(d0)}.`, `Your defense then holds ${pc(pl.def)} of the matches. Today it is ${pc(d0)}.`)
           : t(`Dann ist dein erstes Abwehrteam vollständig. Es hält ${pc(pl.def)} der Matches.`, `Then your first defense team is complete. It holds ${pc(pl.def)} of the matches.`),
-        pl.atk - k0 < 0.05 || k0 > 0 && pl.atk < 0.95 ? '' : k0 > 0 ? t(`Dein Angriff gewinnt dann ${pc(pl.atk)} der Matches, heute sind es ${pc(k0)}.`, `Your attack then wins ${pc(pl.atk)} of the matches. Today it is ${pc(k0)}.`)
+        !mehrPk(k0, pl.atk) ? '' : k0 > 0 ? t(`Dein Angriff gewinnt dann ${pc(pl.atk)} der Matches, heute sind es ${pc(k0)}.`, `Your attack then wins ${pc(pl.atk)} of the matches. Today it is ${pc(k0)}.`)
           : t(`Dann ist dein erstes Angriffsteam vollständig. Es gewinnt ${pc(pl.atk)} der Matches.`, `Then your first attack team is complete. It wins ${pc(pl.atk)} of the matches.`)].filter(Boolean).join(' ');
       return t('Zieh ', 'Pull for ') + steps.join(t(', dann ', ', then for ')) + (rest.length ? t(', danach ', ', after that for ') + and(rest) : '') + '. ' + res;
     };

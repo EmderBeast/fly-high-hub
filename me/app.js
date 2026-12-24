@@ -372,7 +372,7 @@
     // ---- Plan je Modus
     // Hinter jedem Banner steht, wie stark die Teams danach sind. Manche Karte hilft erst zusammen mit einer späteren: Das steht dann da, statt zweimal derselbe Wert
     const steps = (pl, isCC, v0) => pl.steps.map((st, i) => {
-      const vor = i ? pl.steps[i - 1] : v0, m = k => st[k] - vor[k] >= 0.05, z = isCC ? m('v') ? pc(st.v) : '' : [m('def') ? `${T('Abwehr', 'defense')} ${quote(st.def)}` : '', m('atk') ? `${T('Angriff', 'attack')} ${quote(st.atk)}` : ''].filter(Boolean).join(', ');
+      const vor = i ? pl.steps[i - 1] : v0, m = k => st[k] - vor[k] >= 0.05 && (isCC || !(vor[k] > 0) || st[k] >= 0.95), z = isCC ? m('v') ? pc(st.v) : '' : [m('def') ? `${T('Abwehr', 'defense')} ${quote(st.def)}` : '', m('atk') ? `${T('Angriff', 'attack')} ${quote(st.atk)}` : ''].filter(Boolean).join(', ');
       return `<li><b>${esc(name(st.id))}</b> – ${st.pulls} ${T('Züge', 'pulls')}${st.tix ? ` (${st.tix} ${T('Tickets', 'tickets')})` : ''}, ${nf(st.cost)} 💎 · ${T('übrig', 'left')} ${nf(st.after)} 💎 · ${z ? `${T('dann', 'then')} <b class="good">${z}</b>` : `<span class="muted">${T('hilft erst mit einer späteren Karte', 'only helps with a later card')}</span>`}</li>`; }).join('');
     const cand = id => R.cands.find(c => c.id === id);
     const when = c => c.live ? T(`läuft bis ${fmtDate(c.e)}`, `live until ${fmtDate(c.e)}`) : (c.est ? '≈ ' : '') + `${fmtDate(c.s)} (${inDays(days(c.s))})` + (c.est ? T(' · geschätzt aus JP', ' · estimated from JP') : '');
