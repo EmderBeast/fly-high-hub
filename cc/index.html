@@ -17528,7 +17528,8 @@ function renderNav() {
 function setNav(k, scroll) {
   if (k !== 'lineup' && PS.open) { PS.open = false; PS.menu = false; PS.target = null; }
   // 24.12.2026: inventory and potential calculator are about your own account. In "Beste Teams" and "Bald in Global" they were empty, and a piece added there was gone after a reload
-  if ((k === 'inv' || k === 'rcalc') && S.prof === 'best') switchProfile('mine');
+  // The view ends first, also when it is switched on but still loads its data: it would start underneath the inventory a moment later
+  if (k === 'inv' || k === 'rcalc') { if (HFH.soonOff) HFH.soonOff(); if (S.prof === 'best') switchProfile('mine'); }
   S.tab = k; rlistAsk = 0; ioAsk = null; subPick = null; apick = null; renderNav(); renderSide();
   // every page but the lineup stands alone (no court next to it), so it starts at the top like the lineup
   if (PHONE() || k !== 'lineup' || scroll) window.scrollTo(0, 0);
@@ -25591,7 +25592,7 @@ HFH.soonView = function (tabs, opp) {
     if (!SOONV) return false;
     const st = SOONV.stash; SOONV = null; VD = null;
     for (const k of SOON_OPPS) delete FIXED['s_' + k];
-    Object.assign(S, st); renderAll(); return true;
+    Object.assign(S, st); S.runTok = (S.runTok || 0) + 1; renderAll(); return true;   // a simulation that still runs belongs to the view's team, its score must not land under the own one
   }
   const sig = JSON.stringify(tabs.map(t => [t.opp, t.key, t.at]));   // at too: the same team can stand for several points, and with each one the bonds change
   if (SOONV && SOONV.sig === sig) return false;
