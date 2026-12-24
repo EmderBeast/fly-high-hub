@@ -21,6 +21,6 @@ export async function onRequest({ request, env, next, waitUntil }) {
 function countError({ request, env, waitUntil }, status) {
   try {
     if (status < 500 || [503, 504, 507].includes(status) || !env.ACCOUNTS_DB || isPreview(request.url)) return;
-    waitUntil(addError(env.ACCOUNTS_DB, new URL(request.url).pathname));
+    waitUntil(addError(env.ACCOUNTS_DB, request));
   } catch (e) { /* zählen darf nie stören */ }
 }

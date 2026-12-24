@@ -7,6 +7,7 @@ import { fakeD1, sha256 } from "../client/d1.mjs";
 import { onRequest as alive } from "../../functions/api/bot/alive.js";
 import { onRequest as schutz } from "../../functions/api/_middleware.js";
 import { SCHEMA } from "../../chat-api/status.js";
+import { SCHEMA as LIMITS } from "../../chat-api/limit.js";
 
 let fails = 0; const ok = (c, m, more) => { console.log((c ? "ok   " : "FAIL ") + m + (c || more === undefined ? "" : "\n     " + JSON.stringify(more).slice(0, 900))); if (!c) fails++; };
 const MIN = 60e3, HOUR = 36e5, KEY = "k".repeat(32), ADMIN = "d999999999999999999", V = "4.63.322";
@@ -19,7 +20,7 @@ let inst = 0, worlds = 0; const fresh = async () => (await import("../../functio
 function world({ env = {}, files = {} } = {}) {
   const d1 = fakeD1(), hits = [], no = ++worlds;   // eigene ETags je Welt: eine Instanz merkt sich, was sie gelesen hat
   d1.fail.size = 100e6;
-  if (no > 1) SCHEMA.forEach(x => d1.raw.exec(x));   // der Dienst legt die Tabellen einmal je Instanz an, das prüft die erste Welt
+  if (no > 1) [...SCHEMA, ...LIMITS].forEach(x => d1.raw.exec(x));   // der Dienst legt die Tabellen einmal je Instanz an, das prüft die erste Welt
   const site = { "/": ["<html>", "h1"], "/cc/": [`x\nHFH.VERSION_CODE = {'a': 'b'};\nHFH.VERSION = '${V}';\n`, "c1-" + no], "/peak/": [`HFH.VERSION = '${V}';`, "p1-" + no],
     "/sim/core/manifest.json": [JSON.stringify({ about: "x", version: V, calib: 51 }), "m1-" + no], ...files };
   const ASSETS = { fetch: async req => {
@@ -39,7 +40,7 @@ function world({ env = {}, files = {} } = {}) {
       return { s: r.status, j: await r.json() };
     },
     // so tun, als wäre so viel Zeit vergangen, ohne dass jemand etwas gemacht hat: alles Gespeicherte wird älter
-    later: ms => d1.raw.exec(`UPDATE status_note SET at = at - ${ms}; UPDATE status_log SET at = at - ${ms}`),
+    later: ms => d1.raw.exec(`UPDATE status_note SET at = at - ${ms}; UPDATE status_log SET at = at - ${ms}` + ["gl", "jp"].map(id => `; UPDATE status_note SET v = json_set(v, '$.miss.${id}', json_extract(v, '$.miss.${id}') - ${ms}) WHERE k = 'bot' AND json_extract(v, '$.miss.${id}') > 0`).join("")),
     log: part => d1.raw.prepare(`SELECT part, state, code, at FROM status_log WHERE part = ? ORDER BY at, id`).all(part),
     dump: () => ["status_note", "status_log", "status_err"].map(t => JSON.stringify(d1.raw.prepare(`SELECT * FROM ${t}`).all())).join("\n") };
   return w;
@@ -107,7 +108,10 @@ const never = new Promise(() => {}), STUCK = { prepare: () => ({ bind() { return
   w.later(13 * MIN); const t0 = w.log("srv_jp").at(-1).at; s = await w.get();
   ok(st(s.p.srv_jp) === "down/closed_old" && s.p.srv_jp.since === t0 && st(s.p.srv_gl) === "unknown/no_bot", "Bot weg: Japan bleibt auf dem letzten Stand (geht nicht), Global ist unbekannt", s.j);
   ok(w.log("srv_jp").length === 2, "dabei kein neuer Eintrag für den Server", w.log("srv_jp"));
-  await w.beat({ ...FULL, servers: [{ id: "gl", up: true }] }); await w.beat({ ...FULL, servers: [{ id: "gl", up: true }] }); s = await w.get();
+  // Frisch gestartet hat der Bot die Server vielleicht noch nicht angesehen. Ein laufender Ausfall ist damit nicht vorbei, sonst gäbe es für ihn zwei Mails
+  await w.beat({ ...FULL, servers: [] }); w.later(5 * MIN); await w.beat({ ...FULL, servers: [{ id: "gl", up: true }, { id: "jp" }] }); s = await w.get();
+  ok(st(s.p.srv_jp) === "down/closed" && s.p.srv_jp.since === w.log("srv_jp").at(-1).at && w.log("srv_jp").length === 2 && st(s.p.srv_gl) === "ok/ok", "fehlt ein Server nur kurz im Zeichen, gilt sein letzter Stand weiter", [s.j, w.log("srv_jp")]);
+  for (let i = 0; i < 2; i++) { w.later(5 * MIN); await w.beat({ ...FULL, servers: [{ id: "gl", up: true }] }); } s = await w.get();
   ok(st(s.p.srv_jp) === "unknown/none" && s.j.log.filter(l => l.part === "srv_jp").length === 1 && s.j.log.find(l => l.part === "srv_jp").to && w.log("srv_jp").map(x => x.state).join() === "ok,down,unknown", "meldet der Bot einen Server nicht mehr mit, ist er unbekannt, und sein Ausfall läuft nicht für immer weiter", [s.j, w.log("srv_jp")]);
   await w.beat(FULL); s = await w.get(); ok(st(s.p.srv_jp) === "ok/ok" && s.j.log.filter(l => l.part === "srv_jp").length === 1, "meldet er ihn wieder mit, gilt das ab dann", s.j.log);
 }
@@ -173,7 +177,7 @@ const lost = (from, to, code, every = 5 * MIN) => { const l = [], now = Date.now
   }
   const w = world(); await w.beat(FULL); w.later(HOUR); await w.beat({ ...FULL, lost: undefined }); ok(w.log("bot").length === 1, "sagt der Bot nichts über seine Versuche, steht auch nichts im Verlauf: vielleicht war nur die Datenbank weg", w.log("bot"));
   w.later(30 * 24 * HOUR); const t = Date.now(); await w.beat({ ...FULL, lost: Array.from({ length: 1000 }, (_, i) => [t - (999 - i) * 13 * MIN - 1000, 0]) }); ok(w.log("bot").length <= 41 && w.log("bot").at(-1).state === "ok", "der Bot kommt immer nur kurz: der Verlauf bleibt klein", w.log("bot").length);
-  { const { batch } = w.db, most = []; w.env.ACCOUNTS_DB = { ...w.db, batch: l => { most.push(l.length); return batch(l); } }; w.later(30 * 24 * HOUR); const t = Date.now(); const r = await w.beat({ ...FULL, lost: Array.from({ length: 1500 }, (_, i) => [t - (1500 - i) * 7 * MIN, i % 6 < 3 ? 503 : i % 12 < 9 ? 0 : 500]).filter((x, i) => i % 9 > 1) }); ok(r.s === 200 && Math.max(...most) < 45, "auch nach vielen Lücken und Ausfällen höchstens 45 Anweisungen auf einmal (D1 erlaubt 50 je Aufruf)", [r, most]); w.env.ACCOUNTS_DB = w.db; }
+  { const { batch } = w.db, most = []; w.env.ACCOUNTS_DB = { ...w.db, batch: l => { most.push(l.length); return batch(l); } }; w.later(30 * 24 * HOUR); const t = Date.now(); const r = await w.beat({ ...FULL, lost: Array.from({ length: 1500 }, (_, i) => [t - (1500 - i) * 7 * MIN, i % 6 < 3 ? 503 : i % 12 < 9 ? 0 : 500]).filter((x, i) => i % 9 > 1) }); ok(r.s === 200 && Math.max(...most) <= 30, "auch nach vielen Lücken und Ausfällen höchstens 30 Anweisungen auf einmal: D1 erlaubt 50 je Aufruf, und die Prüfung des Tokens braucht auch welche", [r, most]); w.env.ACCOUNTS_DB = w.db; }
 }
 { // Bis sich der Bot nach einem Ausfall der Datenbank wieder meldet, hat schon jemand nachgesehen und einen Wechsel eingetragen
   const w = world(); await w.beat(FULL); await w.get(); w.later(5 * HOUR); w.fail.size = 352e6; await w.get(); const now = Date.now(); w.later(2 * MIN); await w.beat({ ...FULL, lost: lost(5 * HOUR, 0, 503) }); const l = w.log("db"), s = await w.get();
@@ -296,7 +300,7 @@ const lost = (from, to, code, every = 5 * MIN) => { const l = [], now = Date.now
 
 // ---------- Fehler der Dienste zählen ----------
 { const w = world(), jobs = []; await w.get(); await w.beat(FULL);
-  const call = (path, res, e = w.env) => schutz({ env: e, waitUntil: p => jobs.push(p), request: new Request("https://x" + path), next: async () => { if (res instanceof Error) throw res; return res; } });
+  let who = 0; const call = (path, res, e = w.env, ip = "2001:db8:0:" + (++who).toString(16) + "::1") => schutz({ env: e, waitUntil: p => jobs.push(p), request: new Request("https://x" + path, { headers: { "cf-connecting-ip": ip } }), next: async () => { if (res instanceof Error) throw res; return res; } });
   const same = Response.json({ error: "server" }, { status: 500 });
   ok(await call("/api/acct/me", same) === same, "die Antwort des Dienstes geht unverändert durch");
   await call("/api/client/tests?u=geheim", new Response("", { status: 502 })); await call("/api/client/cap/abc123def", new Response("", { status: 500 }));
@@ -305,6 +309,9 @@ const lost = (from, to, code, every = 5 * MIN) => { const l = [], now = Date.now
   await Promise.all(jobs); const rows = w.raw.prepare(`SELECT grp, n FROM status_err ORDER BY grp`).all().map(r => r.grp + ":" + r.n).join();
   ok(rows === "acct:1,client:1,client/tests:1,other:1,share:1", "gezählt je Gruppe: nur echte Fehler, keine Kennungen aus der Adresse", rows);
   let s = await w.get(); ok(s.p.err.n === 5 && st(s.p.err) === "ok/ok", "fünf Fehler: Zahl steht da, noch kein Hinweis", s.p.err);
+  // Kaputte Anfragen lassen manche Dienste mit 500 antworten. Ein Einzelner soll damit keinen Hinweis und keine Mail auslösen können
+  jobs.length = 0; await many(60, i => call("/api/com/list", new Response("", { status: 500 }), w.env, "2001:db8:ffff:1::" + i.toString(16))); await Promise.all(jobs); s = await w.get();
+  ok(s.p.err.n === 10 && st(s.p.err) === "ok/ok", "60 Fehler von einem Anschluss: höchstens fünf am Tag zählen", s.p.err); w.raw.exec(`DELETE FROM status_err WHERE grp = 'com'`);
   jobs.length = 0; await many(60, () => call("/api/com/list", new Response("", { status: 500 }))); await Promise.all(jobs); s = await w.get();
   ok(s.p.err.n === 65 && st(s.p.err) === "warn/many", "viele Fehler zur selben Zeit: alle gezählt, Hinweis", s.p.err);
   jobs.length = 0; await many(400, () => call("/api/com/list", new Response("", { status: 500 }))); await Promise.all(jobs);

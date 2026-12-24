@@ -14,7 +14,7 @@
 // benutzt. Abgelaufene Zähler löscht der erste Aufruf des nächsten Tages (/legal/#privacy).
 // Tests: tools/client/limit-test.mjs
 const DAY = 864e5;
-const SCHEMA = [
+export const SCHEMA = [
   `CREATE TABLE IF NOT EXISTS rate_limits (who TEXT NOT NULL, k TEXT NOT NULL, slot INTEGER NOT NULL, n INTEGER NOT NULL, ends INTEGER NOT NULL, PRIMARY KEY (who, k, slot)) WITHOUT ROWID`,
   `CREATE INDEX IF NOT EXISTS rate_limits_ends ON rate_limits(ends)`,
   `CREATE TABLE IF NOT EXISTS rate_salt (day INTEGER PRIMARY KEY, s TEXT NOT NULL)`

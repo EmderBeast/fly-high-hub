@@ -7,6 +7,7 @@
 // Zustände: ok, warn (läuft, aber jemand sollte hinsehen), down (geht nicht), unknown (keine Auskunft).
 // Gespeichert wird nichts über Personen: Zustände, Versionen, Uhrzeiten und Fehlerzahlen je Dienst.
 import { dbSize, dbMax } from "./room.js";
+import { anon, take } from "./limit.js";
 
 const MIN = 60e3, HOUR = 36e5, DAY = 864e5;
 export const SILENT = 12 * MIN;           // der Bot meldet sich alle 5 Minuten, erst nach 12 ohne Zeichen gilt er als weg
@@ -15,6 +16,7 @@ const FULL = 80, SLOW = 2000;             // Prozent belegt, Millisekunden für 
 // Geduld in ms: Lesen, Versionen, Speichern, noch einmal Lesen. Zusammen weniger als die 15 Sekunden, die Seite und Alarm warten
 const WAIT = 4500, WAIT_VER = 2500, WAIT_SAVE = 3000, WAIT_AGAIN = 2000;
 const ERR_WARN = 20, ERR_MAX = 200;       // Fehler in 24 Stunden bis zum Hinweis; mehr zählt der Hub je Stunde und Dienst nicht
+const ERR_EACH = 5;                       // … und nicht mehr am Tag von einem Anschluss: „viele Fehler“ heißt, dass es mehrere trifft
 const KEEP = 40, SHOW = 20;               // Einträge je Teil im Verlauf und davon in der Liste. Der Alarm sucht darin das Ende eines Ausfalls
 const SERVERS = ["gl", "jp"];
 const PARTS = ["hub", "db", "chat", "bot", ...SERVERS.map(s => "srv_" + s), "sim", "err"];
@@ -112,13 +114,18 @@ function past(old, lost, now) {
     if (i - from > 1) base.push(["db", "down", "no_answer", t[no[from]].at], ["db", "ok", "ok", t[t[last + 1].at - t[last].at < SILENT ? last + 1 : last].at]);
     from = i;
   }
-  return [...bot.slice(-16), ...base.slice(-16)];   // die letzten acht Ausfälle genügen: D1 erlaubt im Gratis-Tarif 50 Anweisungen je Aufruf
+  return [...bot.slice(-10), ...base.slice(-10)];   // die letzten fünf Ausfälle genügen: D1 erlaubt im Gratis-Tarif 50 Anweisungen je Aufruf
 }
 export async function saveBeat(db, { lost, ...s }, now = Date.now()) {
   await ensure(db);
   const last = lastBeat(await db.prepare(`SELECT v, at FROM status_note WHERE k = 'bot'`).first());
-  // Meldet er einen Server nicht mehr mit, weiß ab jetzt niemand etwas über ihn: ein Ausfall läuft dann nicht für immer weiter
-  const dropped = Object.keys(last ? last.servers : {}).filter(id => !(id in s.servers));
+  // Fehlt ein Server im Zeichen (frisch gestartet und noch nicht nachgesehen), gilt sein letzter Stand kurz weiter. Danach weiß niemand mehr
+  // etwas über ihn: ein Ausfall läuft dann nicht für immer weiter
+  const before = last ? last.servers : {}, miss = last && last.miss || {}, dropped = [];
+  for (const id of Object.keys(before)) if (!(id in s.servers)) {
+    const since = miss[id] || now; if (now - since >= SILENT) { dropped.push(id); continue; }
+    s.servers[id] = before[id]; (s.miss ||= {})[id] = since;
+  }
   await record(db, [
     ...past(last ? last.at : 0, lost, now), ["bot", "ok", "ok", now],
     ...Object.entries(s.servers).map(([id, up]) => ["srv_" + id, up ? "ok" : "down", up ? "ok" : "closed", now]),
@@ -137,12 +144,13 @@ const GROUPS = new Set(["acct", "bot", "bot/alive", "bot/help", "bot/remind", "b
 const groupOf = path => { const [a, b] = path.replace(/^\/api\//, "").split("/"); return GROUPS.has(a + "/" + b) ? a + "/" + b : GROUPS.has(a) ? a : "other"; };
 let pause = 0;   // nach einem Fehlschlag kurz nicht zählen: eine Datenbank, die klemmt, bekommt nicht noch mehr Arbeit
 /** Wirft nie. Der Aufrufer hängt es an waitUntil und wartet nicht darauf. */
-export async function addError(db, path, now = Date.now()) {
+export async function addError(db, req, now = Date.now()) {
   if (now < pause) return;
   try {
     await late((async () => {
+      if (!(await take(db, await anon(req, db, "err"), "err", ERR_EACH))) return;
       await ensure(db);
-      await db.prepare(`INSERT INTO status_err (hour, grp, n) VALUES (?1, ?2, 1) ON CONFLICT(hour, grp) DO UPDATE SET n = n + 1 WHERE n < ?3`).bind(Math.floor(now / HOUR), groupOf(path), ERR_MAX).run();
+      await db.prepare(`INSERT INTO status_err (hour, grp, n) VALUES (?1, ?2, 1) ON CONFLICT(hour, grp) DO UPDATE SET n = n + 1 WHERE n < ?3`).bind(Math.floor(now / HOUR), groupOf(new URL(req.url).pathname), ERR_MAX).run();
     })(), WAIT);
   } catch (e) { pause = now + 30e3; }
 }
