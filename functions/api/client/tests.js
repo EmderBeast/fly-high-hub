@@ -310,6 +310,23 @@ export async function applyScan(db, L, sid, scan, verify = false) {
   return { ok: true, sid, srv, uid: f.uid, valid: rows.length, credited: f.credited, why: rows.length ? f.why : "no_items" };
 }
 
+// Alte Uploads noch einmal lesen, nachdem scan.cjs Bond-Nummern falsch zugeordnet hatte (24.12.2026, Emders Auftrag): nur die
+// fehlenden Belege dieser Einträge kommen dazu und warten wie neue auf den Prüfer. Nichts wird gelöscht oder umgezählt.
+export const AGAIN = /^b(1215|1216|1225|1238|1239|1259|1263)(:out|:lib)?$/;
+export async function rescan(db, L, sid, scan) {
+  const up = await db.prepare(`SELECT id, mh, t FROM client_simdata WHERE id = ?`).bind(sid).first();
+  if (!up) return { error: "not_found" };
+  const old = await db.prepare(`SELECT srv, keys, err, own FROM st_scans WHERE sid = ?`).bind(sid).first();
+  if (!old || !old.srv || old.err || !scan || !scan.ok || !Array.isArray(scan.keys)) return { ok: true, added: 0 };
+  const have = new Set(parseKeys(old.keys) || []), add = [...new Set(scan.keys)].filter(k => typeof k === "string" && AGAIN.test(k) && !have.has(k));
+  if (!add.length) return { ok: true, added: 0 };
+  const own = (Array.isArray(scan.own) ? scan.own : []).filter(k => add.includes(k)), before = parseKeys(old.own);
+  const h = await hold(db, L, { sid, srv: old.srv, keys: add, own, t: up.t, cnt: 0 });
+  const mark = db.prepare(`UPDATE st_scans SET keys = ?, own = ? WHERE sid = ?`).bind(JSON.stringify([...have, ...add]), before ? JSON.stringify([...new Set([...before, ...own])]) : null, sid);
+  await change(db, [...h.cmds, mark, ...(h.n ? finish(db, L, { sid, mh: up.mh, srv: old.srv, t: up.t, rows: [], approved: true, none: "all_confirmed" }) : [])]);
+  return { ok: true, added: h.n };
+}
+
 // "dieses Match war von mir" (Client, nach dem anonymen Upload)
 async function claim(req, db, L, uid, b, verify) {
   const mh = String(b.mh || "").toLowerCase(), kind = String(b.kind || ""), srvIn = String(b.srv || "");
