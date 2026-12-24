@@ -2539,4 +2539,4 @@ html[lang="pt"] .pgl-de, html[lang="pt"] .pgl-en, html[lang="pt"] .pgl-es, html[
 .cs-tl-h { margin: 0 0 4px; font-size: 14px; }
 .cs-tl-n { align-self: center; min-width: 96px; font-size: 12px; font-weight: 700; color: var(--accent); }
 .cs-tl-note { margin-top: 10px; }
-@media (max-width: 640px) { .cs-tl-n { min-width: 100%; } }/*~X_CSS.0~*/
+@media (max-width: 640px) { .cs-tl-n { min-width: 100%; display: flex; flex-wrap: wrap; align-items: center; gap: 2px 8px; } }/*~X_CSS.0~*/
