@@ -64,10 +64,11 @@ let bad = 0; const ok = (c, t, mehr = "") => { if (!c) bad++; console.log((c ? "
   await p.frames().slice(1).reduce(async (v, f) => (await v) || (/not saved/.test(await f.evaluate(() => document.body.innerText).catch(() => "")) && (await f.click("a"), true)), Promise.resolve(false));
   ok(await warte(start), "„Main page“ im Rahmen führt auf die gespeicherte Startseite, obwohl zuletzt die andere App offen war", p.url());
   await p.evaluate(() => { location.hash = "#peak/lineup"; window.__da = 1; }); await warte(erklaert);
+  await p.evaluate(() => { const i = document.createElement("input"); i.id = "schreibt"; document.body.append(i); i.focus(); });
   await c.setOffline(false);
   const reiter = () => p.evaluate(() => { const b = document.querySelector("#main iframe.on").contentDocument.querySelector("[data-nav][aria-current=page]"); return b && b.dataset.nav; });
   ok(await warte(async () => !/not saved/.test(await rahmen()) && await reiter() === "match", 15000) && /#peak\/lineup/.test(p.url()), "Netz wieder da: die App lädt von selbst und zeigt die gewünschte Seite", p.url());
-  ok(await p.evaluate(() => window.__da === 1), "die Hülle und die anderen Apps bleiben dabei stehen (offener Chat, laufendes Match)");
+  ok(await p.evaluate(() => window.__da === 1 && document.activeElement.id === "schreibt"), "die Hülle und die anderen Apps bleiben dabei stehen (offener Chat, laufendes Match), der Cursor auch");
   // wer inzwischen woanders ist, bleibt dort, auch wenn der Rahmen im Hintergrund lädt
   await c.setOffline(true); await p.goto(BASE + "/#scan/team").catch(() => {}); await warte(erklaert); await p.evaluate(() => { location.hash = "#wiki/home"; }); await warte(start);
   await c.setOffline(false); await p.waitForTimeout(1500); ok(/#wiki\/home|#home|\/$/.test(p.url()) && await start(), "wer inzwischen eine andere Seite gewählt hat, bleibt dort", p.url());
@@ -79,6 +80,15 @@ let bad = 0; const ok = (c, t, mehr = "") => { if (!c) bad++; console.log((c ? "
   const quelle = () => p.evaluate(() => document.querySelector("#main iframe.on").src);
   ok(await zurueck("/?team=zTEST#peak/lineup", async () => { await p.evaluate(() => { const k = [...document.querySelectorAll("button")].find(e => /^Reload/.test(e.title || e.getAttribute("aria-label") || e.innerText)); if (k) k.click(); }); await warte(erklaert); }) && /\?team=zTEST/.test(await quelle()), "ein Team-Link für Peak überlebt „Neu laden“ ohne Netz", await quelle());
   ok(await zurueck("/#peak/meta", async () => { await p.evaluate(() => { localStorage.setItem("hfh:pins", "[]"); const f = document.querySelector("#panel-peak"); f.src = f.getAttribute("src") + "?team=jPIN"; }); await warte(erklaert); }) && /\?team=jPIN/.test(await quelle()), "ein angepinntes Peak-Team auch", await quelle());
+  // in der App weitergeklickt, dann „Neu laden“ ohne Netz: danach steht wieder der Artikel da, nicht die Seite, mit der alles anfing
+  await c.close(); c = await neu(); p = await c.newPage(); await p.goto(BASE + "/#wiki/players"); await p.evaluate(() => navigator.serviceWorker.ready.then(() => 1)); await warte(start);
+  await p.evaluate(() => { document.querySelector("#main iframe.on").contentWindow.location.hash = "player-1101"; }); const artikel = async () => /SAWAMURA/i.test(await rahmen()) && /#wiki\/player-1101/.test(p.url()) && !await skelett(); await warte(artikel);
+  await p.evaluate(async () => { for (const k of await caches.keys()) if (/pages/.test(k)) await caches.delete(k); }); await c.setOffline(true);
+  await p.evaluate(() => [...document.querySelectorAll("button")].find(e => /^Reload/.test(e.title || e.getAttribute("aria-label") || e.innerText)).click()); const zu = await warte(erklaert); await c.setOffline(false);
+  ok(zu && await warte(artikel, 12000), "ein Artikel im Wiki kommt nach „Neu laden“ und Netzausfall wieder", p.url());
+  // die installierte App startet mit /?app=1; „Startseite“ (/) zeigt ohne Netz denselben, neuen Stand
+  neuer.set("/index.html", fs.readFileSync(path.join(ROOT, "index.html"), "utf8").replace("<body", "<body data-neuer")); await p.goto(BASE + "/?app=1"); await p.waitForTimeout(500); neuer.clear();
+  await c.setOffline(true); await p.goto(BASE + "/").catch(() => {}); ok(await p.evaluate(() => document.body.hasAttribute("data-neuer")), "/ und /?app=1 zeigen ohne Netz denselben Stand");
   ok(await zurueck("/#cc/meta") && /#cc\/meta/.test(p.url()), "#cc/meta bleibt #cc/meta", p.url());
   ok(await zurueck("/#cc/potentials/5501", () => p.evaluate(() => { const [id, t] = sessionStorage["hfhpot:open"].split("|"); sessionStorage["hfhpot:open"] = id + "|" + (t - 120000); })) && await warte(() => imRahmen("!!d.querySelector('.card.open[data-id=\"5501\"]')")), "ein Link auf eine Karte öffnet sie auch nach zwei Minuten ohne Netz", p.url());
   await b.close(); server.close(); console.log(bad ? `\n${bad} Prüfung(en) rot` : "\nalles ok"); process.exit(bad ? 1 : 0);

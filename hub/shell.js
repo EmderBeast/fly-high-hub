@@ -372,7 +372,7 @@
       } catch (e) {}
       ccPending = false; ccMetaSync(true); return true;
     };
-    if (!go()) ccWantT = setInterval(() => { if (go() || ++n > 200) { clearInterval(ccWantT); ccPending = false; } }, 150);
+    if (!go()) ccWantT = setInterval(() => { if (go() || !keinNetz("cc") && ++n > 200) { clearInterval(ccWantT); ccPending = false; } }, 150);
   }
   function curId() { return cur ? cur + "/" + subOf(cur) : ""; }
   // Hat gerade jemand eine andere Seite gewählt und das Ereignis „hashchange“ ist noch unterwegs, darf setHash (läuft auch von selbst, wenn eine
@@ -403,8 +403,8 @@
     if (i >= 0 && PAGES[id][i]) sub[id] = PAGES[id][i];
   }
   function frameHash(id, h) { try { frames[id].contentWindow.location.hash = h; return true; } catch (e) { return false; } }
-  // Statt der App liegt die Offline-Seite im Rahmen (sw.js: diese App ist noch nicht gespeichert). Antwortet der Hub wieder, ruft sie nochmal(): das
-  // geht den letzten Weg noch einmal, so öffnet sich auch die gemeinte Karte. Liegt der Rahmen im Hintergrund, versucht es show() beim nächsten Öffnen
+  // Statt der App liegt die Offline-Seite im Rahmen (sw.js: diese App ist noch nicht gespeichert). Antwortet der Hub wieder, lädt sie sich selbst neu,
+  // hook() öffnet dann die gewünschte Seite (want). Liegt der Rahmen im Hintergrund, versucht es show() beim nächsten Öffnen
   const keinNetz = id => { try { return frames[id].contentDocument.documentElement.hasAttribute("data-offline"); } catch (e) { return false; } };
   const hookT = {};   // laufender Takt je App: reloadFrame() beendet ihn, sonst klickt er noch in die alte Seite und verbraucht den Wunsch
   function hook(id) {
@@ -518,9 +518,13 @@
     if (id === "cc" && page === "meta") return { id, page: "lineup", ccMeta: true };   // "CC meta" = Simulator im Profil "Best teams"
     return { id, page };
   }
-  let zuletzt = "";   // letzter Weg, wie er gewünscht war: setHash() kürzt die Adresse (#cc/potentials/5501 → #cc/potentials)
+  // Welche Karte, welches Video, welches Team: Merker aus resolve(), die nur ein bis fünf Minuten gelten. Die Offline-Seite ruft das vor dem neuen
+  // Versuch auf: was die App noch nicht abgeholt hat, bekommt die Uhrzeit von jetzt
+  function merkerFrisch() {
+    for (const [box, keys] of [[() => sessionStorage, ["hfh:vidOpen", "hfhpot:open", "hfhreso:open", "hfhme:compare"]], [() => localStorage, ["hfh:com:open", "hfh:share:want"]]])
+      for (const k of keys) try { const v = box().getItem(k); if (v) box().setItem(k, v.replace(/\|\d{13}(?=\||$)/, "|" + Date.now())); } catch (e) {}
+  }
   function route(raw) {
-    zuletzt = raw;
     const r = resolve(raw);
     if (r && r.ext) return location.replace(r.ext);   // eigene Seite; die Adresse "#client/download" bleibt nicht im Verlauf stehen
     if (r && r.acct) { if (window.HFHAccount) window.HFHAccount.checkHash(); const t = store("hfh3in1:tab"); return cur ? setHash() : show(TABS[t] ? t : "wiki", TABS[t] ? null : "home"); }
@@ -1219,7 +1223,7 @@
     location.hash = "cc/lineup";
     let n = 0;
     const t = setInterval(() => {
-      const A = ready.cc && ccApi(); if (!A) { if (++n > 200) clearInterval(t); return; }
+      const A = ready.cc && ccApi(); if (!A) { if (!keinNetz("cc") && ++n > 200) clearInterval(t); return; }
       clearInterval(t);
       try {
         const j = JSON.stringify(p.d.team), S = A.S, name = String(p.d.name || "Team").slice(0, 40);
@@ -1392,7 +1396,7 @@
     const r = currentRoute(), art = !curArea && cur === "wiki" && ART.test(sub.wiki || "") ? artTitle() : "";
     return { app: curArea ? "" : cur, addr: bare(location.hash).slice(1) || "wiki/home", name: curArea ? (AREAS[curArea].l || AREAS[curArea])[L()] : art || (r ? nm(r) : ""), ver: verText() };
   }
-  window.HFHShell = { reloadFrames, nochmal: () => route(zuletzt), page: pageInfo, where, video: tabVideo, fit: fitTop, week: () => ({ school: ccSchool(), opp: CC_OPP[ccI()] }) };
+  window.HFHShell = { reloadFrames, merkerFrisch, page: pageInfo, where, video: tabVideo, fit: fitTop, week: () => ({ school: ccSchool(), opp: CC_OPP[ccI()] }) };
   addEventListener("hfh:acct-applied", e => {
     prefs = loadPrefs(); applyPrefs(); side.__h = bar.__h = null; paint(); pinChanged();
     if (e.detail && e.detail.auto) reloadFrames();

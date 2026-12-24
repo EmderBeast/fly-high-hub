@@ -67,16 +67,19 @@ button{border:0;background:#ff9a2e;color:#14130f}a{border:1px solid #3b6a80;colo
   try { l = localStorage.getItem("hfh:lang") === "de" ? "de" : localStorage.getItem("hfhtools:lang") || "en"; } catch (e) {} var t = T[l] || T.en;
   document.documentElement.lang = T[l] ? l : "en"; document.title = t[0] + " · Fly High Hub"; q("h1").textContent = t[0]; q("p").textContent = t[1]; q("button").textContent = t[2]; q("a").textContent = t[3];
   var f = null, o = location; try { f = window.frameElement; if (f) o = top.location; } catch (e) {}
-  // Im Rahmen der Hülle lädt nur dieser Rahmen neu, über die Hülle (hub/shell.js), damit wieder die gemeinte Karte oder das Team aufgeht
-  function neu() { var H = f && top.HFHShell; if (H && H.nochmal) H.nochmal(); else location.reload(); }
+  // Im Rahmen der Hülle lädt nur dieser Rahmen neu: Chat, andere Apps und der Cursor bleiben, wo sie sind (hub/shell.js öffnet danach die gewünschte Seite)
+  function neu() { try { if (f) top.HFHShell.merkerFrisch(); } catch (e) {} location.reload(); }
   q("button").addEventListener("click", neu);
   if (o.pathname === "/" && (!f || /^(#wiki(\\/home)?)?$/.test(o.hash))) q("a").remove();   // die Startseite selbst fehlt: der Knopf täte nichts
   // „online“ heißt nur: es gibt ein WLAN. Neu geladen wird, sobald diese Adresse wirklich antwortet (HEAD geht am Service Worker vorbei),
   // nur für die Seite, die der Spieler gerade sieht. Der Abstand wächst von 4 auf 60 Sekunden, online und Zurückkommen fragen gleich nach
-  var w = 2500, z = 0;
+  var w = 2500, z = 0, fragt = false;
+  function sichtbar() { return !document.hidden && (!f || f.classList.contains("on")); }
   function spaeter() { clearTimeout(z); w = Math.min(w * 1.6, 60000); z = setTimeout(nach, w); }
-  function nach() { clearTimeout(z); if (document.hidden || f && !f.classList.contains("on")) return spaeter();
-    fetch(location.href, { method: "HEAD", cache: "no-store" }).then(function (r) { if (r.ok) neu(); else spaeter(); }, spaeter); }
+  function nach() { clearTimeout(z); if (fragt) return; if (!sichtbar()) return spaeter();
+    fragt = true; var a = new AbortController(), t = setTimeout(function () { a.abort(); }, 8000);
+    fetch(location.href, { method: "HEAD", cache: "no-store", signal: a.signal }).then(function (r) { return r.ok; }, function () { return false; })
+      .then(function (da) { clearTimeout(t); fragt = false; if (da && sichtbar()) neu(); else spaeter(); }); }
   function gleich() { w = 1000; nach(); }
   addEventListener("online", gleich); document.addEventListener("visibilitychange", function () { if (!document.hidden) gleich(); }); spaeter(); })();</script>`,
     { status: 503, headers: { "content-type": "text/html; charset=utf-8", "cache-control": "no-store" } });
@@ -89,9 +92,11 @@ async function cached(req) {
 
 // Netz zuerst, Cache als Ersatz
 async function networkFirst(e, req, nav) {
-  const net = fetch(req).then(r => { if (storable(r)) e.waitUntil(put(PAGES, req, r.clone())); return r; });
+  // Seiten liegen unter ihrer Adresse ohne ?…: sonst fände „/“ den Stand vom Einrichten, obwohl „/?app=1“ längst neuer da ist
+  const key = nav ? req.url.replace(/[?#].*$/, "") : req;
+  const net = fetch(req).then(r => { if (storable(r)) e.waitUntil(put(PAGES, key, r.clone())); return r; });
   try {
-    const old = nav && await cached(req);
+    const old = nav && await cached(key);
     if (old) {
       // Kein oder langsames Netz: die gespeicherte Seite zeigen; das Netz lädt im Hintergrund weiter in den Cache
       const r = await Promise.race([net.catch(() => null), new Promise(ok => setTimeout(() => ok(null), NAV_WAIT))]);
@@ -101,7 +106,7 @@ async function networkFirst(e, req, nav) {
     }
     return await net;
   } catch (x) {
-    const c = await cached(req);
+    const c = await cached(key);
     if (c) return c;
     if (nav) return offlinePage();
     throw x;
