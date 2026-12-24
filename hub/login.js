@@ -126,8 +126,9 @@
     hears = true; if (e.key === WAY) return learnt(e.newValue); if (e.key === "hfh:acct:2" && (/"line":(\d+)/.exec(e.newValue) || [])[1] >= line) moving = false; const z = e.key && sent[keysOf(e.key)[0]], own = x => x[0] === e.key && x[1] === e.newValue; if (!z) return;
     const one = z.keys.length < 2, theirs = v => { const o = { [e.key]: v }; z.theirs[e.key] = v; if (one && traced(o)) { const w = way(o); z.seen = z.seen.filter(x => !w.has(sum(x))).concat(o); } };
     let i = z.L.findIndex(x => own(x) && x[2] === e.oldValue); if (i < 0) i = z.L.findIndex(own);   // hin und zurück gewechselt steht derselbe Text zweimal da
-    if (i < 0) { theirs(e.newValue); z.late = one; return; }   // das war ein anderer
-    if (z.L[i][3]) { z.theirs[e.key] = e.newValue; z.seen = []; z.put = z.late = null; } else { if (!one) z.both = z.both.concat({ [e.key]: e.newValue }).slice(-9); if (e.oldValue !== z.L[i][2]) { theirs(e.oldValue); z.put = Object.assign({}, z.theirs); } }
+    if (i < 0) { theirs(e.newValue); z.late = one; if (!one && z.L.length) z.other = [e.key, e.newValue]; return; }   // das war ein anderer
+    const wild = z.other && z.own[z.other[0]] !== z.other[1];   // Schrieb er vor uns nur den anderen der beiden Einträge, haben wir nichts überschrieben, aber jetzt steht je einer da
+    if (z.L[i][3]) { z.theirs[e.key] = e.newValue; z.seen = []; z.put = z.late = z.other = null; } else { if (!one) z.both = z.both.concat({ [e.key]: e.newValue }).slice(-9); if (e.oldValue !== z.L[i][2]) theirs(e.oldValue); if (wild || e.oldValue !== z.L[i][2]) z.put = Object.assign({}, z.theirs); }
     z.L = z.L.filter((x, j) => j > i || x[0] !== e.key); if (!z.L.length) setTimeout(() => clash(z, 5), 100);
   }
   // Schreiben beide denselben Text (etwa ein leeres Spielkonto), gibt es dafür nur eine Meldung, und wir hielten sie für unsere (both). Ob es der des anderen war, zeigt WAY
