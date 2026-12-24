@@ -13,7 +13,7 @@
 //   POST /api/client/social {op:"invite_done", id}                    Einladung gesehen/erledigt
 // Der Freundescode ("ABCD-EFGH") wird beim ersten Aufruf angelegt. Status sehen nur bestätigte Freunde.
 import { ensureDuel, duelsQ, duelList } from "./duel.js";
-import { ensurePeople, line, nameOf, faces, FACE, ONLINE_MS } from "../../../chat-api/people.js";
+import { ensurePeople, line, nameOf, faces, ONLINE_MS } from "../../../chat-api/people.js";
 import { take } from "../../../chat-api/limit.js";
 import { tokenUser } from "../../../chat-api/token.js";
 import { tables } from "../../../chat-api/once.js";
@@ -61,14 +61,14 @@ async function byCode(db, code) {
   return r && { ...r, name: nameOf(r.name) };
 }
 const person = (r, now) => {
-  let p = null; try { p = r.presence ? JSON.parse(r.presence) : null; if (p) delete p.pc; } catch (e) {}
+  let p = null; try { p = r.presence ? JSON.parse(r.presence) : null; if (p) delete p.pc; } catch (e) {}   // welcher PC es ist, geht niemanden etwas an
   const online = !!(r.seen && now - r.seen < ONLINE_MS && p && p.state !== "offline");
-  return { code: r.code, name: nameOf(r.name), avatar: r.avatar, online, seen: r.seen || 0, presence: online ? p : null, badge: p && p.badge || "" };
+  return { code: r.code, name: r.name, avatar: r.avatar || "", online, seen: r.seen || 0, presence: online ? p : null, badge: p && p.badge || "" };
 };
 
 async function view(db, user) {
   const now = Date.now(), code = await myCode(db, user.id);
-  const cols = `f.state, f.at, s.code, s.presence, s.seen, u.id AS uid, u.name, ${FACE("u.id")}`;
+  const cols = `f.state, f.at, s.code, s.presence, s.seen, u.id AS uid, u.name, u.avatar`;
   const [out, inc, inv, duels] = await db.batch([
     db.prepare(`SELECT ${cols} FROM client_friends f JOIN client_social s ON s.uid = f.b JOIN users u ON u.id = s.uid WHERE f.a = ?`).bind(user.id),
     // Anfragen kann jeder schicken, der den Code kennt: gezeigt werden die neuesten
@@ -82,7 +82,7 @@ async function view(db, user) {
   return json({
     me: { code, name: nameOf(user.name), avatar: user.avatar }, duels: duelList(vs, user.id),
     friends: friends.map(r => person(r, now)).sort((x, y) => (y.online - x.online) || (y.seen - x.seen)),
-    incoming: incoming.map(r => ({ code: r.code, name: nameOf(r.name), avatar: r.avatar, at: r.at })),
+    incoming: incoming.map(r => ({ code: r.code, name: r.name, avatar: r.avatar || "", at: r.at })),
     outgoing: outgoing.map(r => ({ code: r.code, name: nameOf(r.name), at: r.at })),
     invites: (inv.results || []).map(r => { let d = {}; try { d = JSON.parse(r.data || "{}"); } catch (e) {} return Object.assign({ id: r.id, at: r.at, from: { code: r.code, name: nameOf(r.name) } }, d); })
   });

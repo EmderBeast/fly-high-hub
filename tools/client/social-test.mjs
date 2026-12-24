@@ -39,6 +39,15 @@ ok((await call("b", { op: "invite_done", id: inv[0].id })).s === 200 && (await c
 ok((await call("c", { op: "invite", code: A.me.code })).s === 403, "Fremder kann nicht einladen");
 for (let i = 0; i < 20; i++) await call("a", { op: "invite", code: B.me.code });
 ok((await call("a", { op: "invite", code: B.me.code })).s === 429, "Einladungen begrenzt (20 je 10 Min)");
+{ // dasselbe Konto auf zwei PCs: der zweite nimmt dem ersten sein Match nicht weg
+  TOK.b2 = "q".repeat(30); raw.prepare(`INSERT INTO client_tokens (th, uid, seen) VALUES (?, 'b', ${Date.now()})`).run(await sha(TOK.b2));
+  const state = async () => { const f = (await call("a")).j.friends[0]; return [f.online, f.presence && f.presence.state, f.presence && "pc" in f.presence].join(); };
+  await call("b2", { op: "presence", state: "menu" }); ok(await state() === "true,match,false", "zweiter PC im Menü: das Match bleibt sichtbar, welcher PC es ist, steht nirgends");
+  await call("b2", { op: "offline" }); ok(await state() === "true,match,false", "zweiter PC geschlossen: weiter online");
+  raw.prepare(`UPDATE client_social SET seen = ? WHERE uid = 'b'`).run(Date.now() - 125e3); await call("b2", { op: "presence", state: "menu" }); ok(await state() === "true,match,false", "erster PC seit gut zwei Minuten still (eine Meldung fehlt): das Match bleibt");
+  raw.prepare(`UPDATE client_social SET seen = ? WHERE uid = 'b'`).run(Date.now() - 140e3); await call("b2", { op: "presence", state: "menu" }); ok(await state() === "true,menu,false", "erster PC seit 140 Sekunden still: der zweite zählt");
+  await call("b", { op: "presence", state: "match", mode: "Club Contest" });
+}
 await call("b", { op: "offline" });
 ok((await call("a")).j.friends[0].online === false, "offline melden");
 ok((await call("a", { op: "remove", code: B.me.code })).s === 200 && (await call("b")).j.friends.length === 0, "Freundschaft beidseitig entfernt");

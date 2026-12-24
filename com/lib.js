@@ -45,7 +45,8 @@
     try { const t = window.top; if (t && t.HFHAccount && t.HFHAccount.open) { t.HFHAccount.open(); return; } } catch (e) {}
     try { window.top.location.href = '/#account'; } catch (e) { location.href = '/#account'; }
   }
-  const avatar = a => (a && /^\d{5,25}\/(a_)?[0-9a-f]{32}$/.test(a) ? `https://cdn.discordapp.com/avatars/${a}.png?size=64` : '');
+  // Bei anderen kommt eine Nummer, das Bild dazu holt der Hub. Das eigene Bild steht mit der Discord-ID im Konto
+  const avatar = a => (/^[a-z2-9]{16}$/.test(a || '') ? BASE + 'face/' + a : a && /^\d{5,25}\/(a_)?[0-9a-f]{32}$/.test(a) ? `https://cdn.discordapp.com/avatars/${a}.png?size=64` : '');
   const face = (name, a) => { const u = avatar(a); return u ? `<img class="hc-av" src="${u}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.outerHTML='<span class=&quot;hc-av&quot;></span>'">` : `<span class="hc-av" aria-hidden="true">${esc(String(name || '?').trim().charAt(0).toUpperCase())}</span>`; };
   function ago(t) {
     const s = Math.max(0, (Date.now() - t) / 1000), d = de();
@@ -220,7 +221,7 @@
 .com-err{color:#ff8f9a;font-size:13px}
 .com-b{display:inline-flex;align-items:center;gap:.5em;padding:.45em .95em;border:0;border-radius:99px;background:rgba(245,197,66,.92);color:#1a1300;font:700 max(11px,1.05cqw) sans-serif;cursor:pointer;box-shadow:0 2px 10px rgba(0,0,0,.35)}
 .com-w{position:absolute;z-index:6;bottom:1.4cqw;left:11cqw;display:flex;gap:.5em}
-@media (max-width:700px){.com-w{left:auto;right:11cqw}.com-b{padding:.5em .7em;font-size:13px}}
+@media (max-width:700px){.com-w{left:auto;right:11cqw;bottom:.3cqw}.com-b{padding:.35em .7em;font-size:12px}}
 @media (max-width:560px){.com-kind{grid-template-columns:1fr}}`;
     document.head.appendChild(s);
   }

@@ -133,8 +133,10 @@ Test: `node tools/client/youtube-test.mjs`.
 | `client/mod/` | Seite für Emder: wartende Bilder, Meldungen, Nutzer, Sperren. |
 
 **Bilder neben Namen:** Andere bekommen in `avatar` nie die Adresse bei Discord (darin steht die Konto-ID), sondern eine zufällige Nummer
-(`client_people.face`, 16 Zeichen, bleibt gleich, jeder hat eine). `GET /api/client/people?img=<Nummer>` holt das Bild bei Discord, das kann der
-Client seit der ersten Fassung mit Chat. Namen gehen immer durch `nameOf` (eine Zeile, nichts Unsichtbares). Test: `node tools/client/namen-test.mjs`.
+(Tabelle `client_faces`, 16 Zeichen, bleibt gleich). Im Chat steht sie als `who` auch bei Leuten ohne Bild: daran trennt der Client zwei mit
+demselben Namen. `GET /api/client/people?img=<Nummer>` holt das Bild bei Discord (mit Anmeldung), `GET /api/com/face/<Nummer>` zeigt es ohne
+Anmeldung nur von Leuten, von denen in der Community gerade etwas zu sehen ist. Namen gehen immer durch `nameOf` (eine Zeile, nichts Unsichtbares).
+Test: `node tools/client/namen-test.mjs`.
 
 Animierte GIFs warten immer auf Emder, weil die KI nur das erste Bild sieht. Ausschalten: `PEOPLE_OFF=1`, nur den Chat: `CHAT_ROOMS_OFF=1`. Club Wars: siehe unten. Neue Tabellen mit `uid` gehören in die Löschliste in `functions/api/acct/[[path]].js`.
 Test: `node tools/client/people-test.mjs`.

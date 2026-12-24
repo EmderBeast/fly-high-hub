@@ -419,6 +419,15 @@
           const i = navButtons(id).indexOf(b); if (i < 0 || !PAGES[id][i]) return;
           sub[id] = PAGES[id][i]; if (cur === id && !curArea) setHash();
         }, true); } catch (e) {}
+        if (id === "peak") try {   // Peak wechselt die Seite auch selbst ("Als mein Team" …): Adresse, Menü und Hilfe ziehen nach, "Zurück" führt zur Seite davor
+          const nav = frames.peak.contentDocument.querySelector(".snav");
+          new MutationObserver(() => {
+            const i = navButtons("peak").findIndex(b => b.hasAttribute("aria-current")), p = i >= 0 && PAGES.peak[i];
+            if (!p || p === sub.peak) return;
+            sub.peak = p; if (cur !== "peak" || curArea) return;
+            history.pushState(null, "", "#" + pretty("peak/" + p)); hashAt = location.hash; setHash();   // pushState löst kein hashchange aus, hashAt zieht sonst nicht nach
+          }).observe(nav, { subtree: true, childList: true, attributes: true, attributeFilter: ["aria-current"] });
+        } catch (e) {}
         if (id === "cc") { try { ["click", "keyup"].forEach(ev => frames.cc.contentDocument.addEventListener(ev, () => setTimeout(ccMetaSync, 60, false, true), true)); } catch (e) {} ccMetaSync(); }
         const w = want[id]; want[id] = null;
         if (w) { const i = PAGES[id].indexOf(w); if (i >= 0 && bs[i]) { bs[i].click(); sub[id] = w; } else sub[id] = id === "wiki" && ART.test(w) && frameHash(id, w) ? w : ""; }   // "" = shownSub fragt die App

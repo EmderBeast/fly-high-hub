@@ -11,7 +11,7 @@
 // state: invited → open → done, sonst weg (abgelehnt, abgebrochen, nach 48 Stunden verfallen).
 // Sieger: wer sein Match gewonnen hat und der andere nicht; sonst mehr Sätze Vorsprung, dann mehr Punkte Vorsprung; sonst unentschieden.
 // Die Zahlen meldet der Client selbst. Deshalb nur zum Spaß, kein Preis und keine Rangliste daran hängen.
-import { json, err, userOf, ensurePeople, uidOfCode, line, nameOf, faces, FACE } from "../../../chat-api/people.js";
+import { json, err, userOf, ensurePeople, uidOfCode, line, faces } from "../../../chat-api/people.js";
 import { readJson, badBody } from "../../../chat-api/body.js";
 import { take } from "../../../chat-api/limit.js";
 import { tables } from "../../../chat-api/once.js";
@@ -30,12 +30,12 @@ export function winner(x, y) {      // 1 = x, -1 = y, 0 = unentschieden
 }
 // Die 1v1 eines Kontos: duelsQ ist die Abfrage (social.js nimmt sie in seinen Zug auf), duelList macht aus ihren Zeilen (nach faces) die Antwort.
 // Hat einer von beiden den anderen blockiert, sieht keiner mehr etwas davon (Name, Spielstand). Gelöscht wird dabei nichts.
-export const duelsQ = (db, uid, now = Date.now()) => db.prepare(`SELECT d.*, u.id AS uid, u.name, ${FACE("u.id")}, s.code FROM client_duels d JOIN users u ON u.id = CASE WHEN d.a = ?1 THEN d.b ELSE d.a END
+export const duelsQ = (db, uid, now = Date.now()) => db.prepare(`SELECT d.*, u.id AS uid, u.name, u.avatar, s.code FROM client_duels d JOIN users u ON u.id = CASE WHEN d.a = ?1 THEN d.b ELSE d.a END
   LEFT JOIN client_social s ON s.uid = u.id WHERE (d.a = ?1 OR d.b = ?1) AND (d.state = 'done' OR d.at > ?2)
     AND NOT EXISTS (SELECT 1 FROM client_blocks x WHERE (x.a = ?1 AND x.b = u.id) OR (x.a = u.id AND x.b = ?1)) ORDER BY d.id DESC LIMIT 30`).bind(uid, now - TTL);
 export const duelList = (rows, uid) => rows.map(d => {
   const own = d.a === uid, me = parse(own ? d.ra : d.rb), opp = parse(own ? d.rb : d.ra);
-  return { id: d.id, state: d.state, mine: own, name: nameOf(d.name), avatar: d.avatar, code: d.code || "", server: d.server || "", at: d.at, me, opp,
+  return { id: d.id, state: d.state, mine: own, name: d.name, avatar: d.avatar || "", code: d.code || "", server: d.server || "", at: d.at, me, opp,
     ...(d.state === "done" ? { result: ["loss", "draw", "win"][winner(me, opp) + 1] } : {}) };
 });
 const duelsOf = async (db, uid) => duelList(await faces(db, (await duelsQ(db, uid).all()).results || []), uid);

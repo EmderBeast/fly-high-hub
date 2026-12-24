@@ -8,19 +8,20 @@
  * - Angriff: your team challenges with its subs (up to 4) against the top 5 (or 10) defenses or the chosen opponent.
  * - Verteidigung: your team as the saved defense (no sub plan; libero, serve pre-setting and auto switch) against the top 5
  *   attack teams with their subs.
- * Phases: 0 your team (also who scores how much), 1 every change with a few matches (the same seeds for all), 2 the best
- * ones and the best of every kind with more matches, 3 the best combination (one after the other on top, kept while it still
- * gains), 4 start team and combination play the same new matches (so a change that only looked good drops out).
+ * 24.12.2026: the calculation is peak-coach-run.js: the matches run on several cores (the runner of ../hub/teamfit.js), every suggestion
+ * has to win again on matches the search has not seen, every number shows its ±, what may still be luck stands in a list of its own,
+ * "Choose Spiker" is one of the changes, and "Automatisch verbessern" goes on with the better team until nothing helps any more.
  * Texts in 5 languages (AT below); the coach's area is marked data-noi18n, the page's dictionary leaves it alone.
  * HFH.peakCoach(api) returns {html, bind}. */
 (function (root) {
 'use strict';
 const HFH = root.HFH;
 HFH.peakCoach = function (api) {
-const {D, META, S, esc, clone, ch, short, baseUp, pchip, headOf, subPair, coachAv, coachOf, INVM, store, ranking, withCheer, series, rulesNow,
-  engineTeam, build, okChar, swapIds, ratingOf, liActive, liIds, toast, render, saveTeams, go} = api;
+const {D, META, S, esc, clone, ch, short, baseUp, pchip, headOf, subPair, coachAv, coachOf, INVM, store, ranking, withCheer, rulesNow,
+  engineTeam, build, okChar, swapIds, ratingOf, liActive, liIds, toast, render, saveTeams, go, busyUi} = api;
 // 08.12.2026: team rating for the Quick Win (attacker's rating >= 1.15 x the defense's wins at once) and the specialty tags
 const teamRating = api.teamRating || (() => 0), QW = (HFH.PVP && HFH.PVP.quickWinRatio) || 1.15;
+const RUN = HFH.peakCoachRun, HG = root.HFHGenau;
 
 // ---------------------------------------------------------------- texts: German, English, French, Spanish, Portuguese
 const AT = {
@@ -84,7 +85,7 @@ const AT = {
   serve: ['Aufschlag-Voreinstellung', 'Serve pre-setting', 'Pré-réglage de service', 'Preajuste de saque', 'Pré-ajuste de saque'], off: ['aus', 'off', 'désactivé', 'desactivado', 'desligado'],
   auto: ['Auto-Wechsel', 'Auto switch', 'Remplacement auto', 'Cambio automático', 'Substituição automática'], on: ['an', 'on', 'activé', 'activado', 'ligado'],
   blockLead: ['Block führt an', 'Leads the block', 'Mène le contre', 'Dirige el bloqueo', 'Lidera o bloqueio'], autoPick: ['automatisch', 'automatic', 'automatique', 'automático', 'automático'],
-  catPlanD: ['Der Coach darf Wechsel, Libero, Aufschlag-Voreinstellung, Auto-Wechsel und wer den Block anführt ändern.', 'The coach may change subs, libero, serve pre-setting, auto switch and who leads the block.', 'Le coach peut changer remplacements, libéro, pré-réglage de service, remplacement auto et qui mène le contre.', 'El coach puede cambiar cambios, líbero, preajuste de saque, cambio automático y quién dirige el bloqueo.', 'O coach pode mudar substituições, líbero, pré-ajuste de saque, substituição automática e quem lidera o bloqueio.'],
+  catPlanD: ['Der Coach darf Wechsel, Libero, Aufschlag-Voreinstellung, Auto-Wechsel, „Choose Spiker“ und wer den Block anführt ändern.', 'The coach may change subs, libero, serve pre-setting, auto switch, “Choose Spiker” and who leads the block.', 'Le coach peut changer remplacements, libéro, pré-réglage de service, remplacement auto, « Choose Spiker » et qui mène le contre.', 'El coach puede cambiar cambios, líbero, preajuste de saque, cambio automático, «Choose Spiker» y quién dirige el bloqueo.', 'O coach pode mudar substituições, líbero, pré-ajuste de saque, substituição automática, “Choose Spiker” e quem lidera o bloqueio.'],
   // 4 players
   charsIntro: ['Der Coach setzt auf jeden Platz andere Spieler derselben Position und schaut, ob das Team dadurch besser wird.', 'The coach puts other players of the same position on every spot and checks whether the team gets better.', 'Le coach met d’autres joueurs du même poste à chaque place et regarde si l’équipe s’améliore.', 'El coach pone otros jugadores de la misma posición en cada puesto y mira si el equipo mejora.', 'O coach coloca outros jogadores da mesma posição em cada vaga e vê se o time melhora.'],
   srcMeta: ['Alle (mit vollem Build wie in der Meta)', 'All (full build like the meta)', 'Tous (build complet comme la méta)', 'Todos (build completo como la meta)', 'Todos (build completo como a meta)'],
@@ -110,7 +111,11 @@ const AT = {
   catCoachD: ['Andere Coaches probieren', 'Try other coaches', 'Essayer d’autres coachs', 'Probar otros entrenadores', 'Testar outros treinadores'],
   current: ['jetzt', 'now', 'actuel', 'actual', 'atual'],
   // 8 analysis
-  evalIntro: ['Der Coach misst jede Änderung mit der Peak-Challenge-Engine (ein Satz bis 5). Gezählt werden Punkte pro Satz (deine minus die des Gegners), weil sie weniger vom Zufall abhängen als die Siegquote; die Siegquote steht daneben.', 'The coach measures every change with the Peak Challenge engine (one set to 5). He counts points per set (yours minus the opponent’s) because they depend less on chance than the win rate; the win rate stands next to it.', 'Le coach mesure chaque changement avec le moteur du Peak Challenge (un set en 5). Il compte les points par set (les tiens moins ceux de l’adversaire), moins dépendants du hasard que le taux de victoire, affiché à côté.', 'El coach mide cada cambio con el motor del Peak Challenge (un set a 5). Cuenta puntos por set (los tuyos menos los del rival) porque dependen menos del azar que la tasa de victorias, que aparece al lado.', 'O coach mede cada mudança com o motor do Peak Challenge (um set até 5). Conta pontos por set (os seus menos os do adversário) porque dependem menos da sorte que a taxa de vitória, mostrada ao lado.'],
+  evalIntro: ['Der Coach misst jede Änderung mit der Peak-Challenge-Engine (ein Satz bis 5). Gezählt werden Punkte pro Satz (deine minus die des Gegners), weil sie weniger vom Zufall abhängen als die Siegquote; die Siegquote steht daneben. Was gut aussieht, muss zum Schluss noch einmal auf neuen Matches gewinnen, erst dann empfiehlt er es.',
+    'The coach measures every change with the Peak Challenge engine (one set to 5). He counts points per set (yours minus the opponent’s) because they depend less on chance than the win rate; the win rate stands next to it. What looks good has to win again on new matches at the end, only then he suggests it.',
+    'Le coach mesure chaque changement avec le moteur du Peak Challenge (un set jusqu’à 5). Il compte les points par set (les tiens moins ceux de l’adversaire), moins liés au hasard que le taux de victoire, affiché à côté. Ce qui semble bon doit gagner encore une fois sur de nouveaux matchs à la fin, et seulement alors il le conseille.',
+    'El coach mide cada cambio con el motor del Peak Challenge (un set hasta 5). Cuenta puntos por set (los tuyos menos los del rival) porque dependen menos del azar que la tasa de victorias, que aparece al lado. Lo que parece bueno tiene que ganar otra vez en partidos nuevos al final, y solo entonces lo recomienda.',
+    'O coach mede cada mudança com o motor do Peak Challenge (um set até 5). Ele conta pontos por set (os seus menos os do adversário) porque dependem menos da sorte que a taxa de vitória, que aparece ao lado. O que parece bom precisa ganhar de novo em partidas novas no fim, e só então ele recomenda.'],
   sumT: ['Was er testet', 'What he tests', 'Ce qu’il teste', 'Qué prueba', 'O que ele testa'],
   cPlan: ['Wechsel und Einstellungen', 'Subs and settings', 'Remplacements et réglages', 'Cambios y ajustes', 'Substituições e ajustes'], cChars: ['Spieler', 'Players', 'Joueurs', 'Jugadores', 'Jogadores'],
   cMem: ['Memories', 'Memories', 'Memories', 'Memories', 'Memories'], cPot: ['Potentials', 'Potentials', 'Potentiels', 'Potenciales', 'Potenciais'],
@@ -118,7 +123,8 @@ const AT = {
   effort: ['Aufwand', 'Effort', 'Effort', 'Esfuerzo', 'Esforço'],
   eLow: ['Niedrig', 'Low', 'Faible', 'Bajo', 'Baixo'], eMid: ['Mittel (empfohlen)', 'Medium (recommended)', 'Moyen (conseillé)', 'Medio (recomendado)', 'Médio (recomendado)'],
   eHigh: ['Hoch', 'High', 'Élevé', 'Alto', 'Alto'], eXHigh: ['Extra hoch', 'Extra high', 'Très élevé', 'Muy alto', 'Muito alto'],
-  eTime: ['{0} Änderungen, etwa {1} Matches, ca. {2}', '{0} changes, about {1} matches, about {2}', '{0} changements, environ {1} matchs, env. {2}', '{0} cambios, unos {1} partidos, aprox. {2}', '{0} mudanças, cerca de {1} partidas, aprox. {2}'],
+  eTime: ['{0} Änderungen, etwa {1} Matches, {2}', '{0} changes, about {1} matches, {2}', '{0} changements, environ {1} matchs, {2}', '{0} cambios, unos {1} partidos, {2}', '{0} mudanças, cerca de {1} partidas, {2}'],
+  eMin: ['ca. {0} Min.', 'about {0} min', 'env. {0} min', 'aprox. {0} min', 'aprox. {0} min'],
   min: ['{0} Min.', '{0} min', '{0} min', '{0} min', '{0} min'], sec: ['unter 1 Min.', 'under 1 min', 'moins d’1 min', 'menos de 1 min', 'menos de 1 min'],
   start: ['Coach starten', 'Start the coach', 'Lancer le coach', 'Iniciar el coach', 'Iniciar o coach'], again: ['Noch einmal', 'Again', 'Encore', 'Otra vez', 'De novo'],
   stop: ['Abbrechen', 'Cancel', 'Annuler', 'Cancelar', 'Cancelar'], stopping: ['Wird abgebrochen …', 'Stopping …', 'Arrêt …', 'Cancelando …', 'Cancelando …'],
@@ -127,7 +133,8 @@ const AT = {
   ph1: ['Jede Änderung wird kurz getestet ({0} Stück) …', 'Every change gets a quick test ({0}) …', 'Chaque changement est testé brièvement ({0}) …', 'Cada cambio se prueba rápido ({0}) …', 'Cada mudança é testada rápido ({0}) …'],
   ph2: ['Die besten {0} werden genauer geprüft …', 'The best {0} are checked more closely …', 'Les {0} meilleurs sont vérifiés de plus près …', 'Los {0} mejores se revisan con más detalle …', 'Os {0} melhores são verificados com mais cuidado …'],
   ph3: ['Die beste Kombination wird gesucht …', 'Looking for the best combination …', 'Recherche de la meilleure combinaison …', 'Buscando la mejor combinación …', 'Procurando a melhor combinação …'],
-  ph4: ['Endprüfung mit neuen Matches …', 'Final check with new matches …', 'Contrôle final avec de nouveaux matchs …', 'Comprobación final con partidos nuevos …', 'Verificação final com novas partidas …'],
+  ph4: ['Gegenprobe mit neuen Matches …', 'Cross-check with new matches …', 'Contre-épreuve sur de nouveaux matchs …', 'Comprobación con partidos nuevos …', 'Contraprova com partidas novas …'],
+  ph9: ['Matches werden vorbereitet …', 'Getting the matches ready …', 'Préparation des matchs …', 'Preparando los partidos …', 'Preparando as partidas …'],
   your: ['Dein Team jetzt', 'Your team now', 'Ton équipe maintenant', 'Tu equipo ahora', 'Seu time agora'],
   after: ['Mit der Kombination', 'With the combination', 'Avec la combinaison', 'Con la combinación', 'Com a combinação'],
   ppS: ['{0} Punkte pro Satz', '{0} points per set', '{0} points par set', '{0} puntos por set', '{0} pontos por set'],
@@ -135,21 +142,33 @@ const AT = {
   heldR: ['gehaltene Angriffe {0}', 'attacks held {0}', 'attaques tenues {0}', 'ataques resistidos {0}', 'ataques segurados {0}'],
   nMatches: ['{0} Matches', '{0} matches', '{0} matchs', '{0} partidos', '{0} partidas'],
   comboT: ['Beste Kombination', 'Best combination', 'Meilleure combinaison', 'Mejor combinación', 'Melhor combinação'],
-  comboD: ['Diese {0} Änderungen zusammen, in der Endprüfung mit neuen Matches bestätigt.', 'These {0} changes together, confirmed in the final check with new matches.', 'Ces {0} changements ensemble, confirmés au contrôle final avec de nouveaux matchs.', 'Estos {0} cambios juntos, confirmados en la comprobación final con partidos nuevos.', 'Estas {0} mudanças juntas, confirmadas na verificação final com novas partidas.'],
-  comboNo: ['Die Kombination hat sich in der Endprüfung nicht bestätigt. Probier die Einzelvorschläge oder einen höheren Aufwand.', 'The combination was not confirmed in the final check. Try the single suggestions or a higher effort.', 'La combinaison n’a pas été confirmée au contrôle final. Essaie les suggestions seules ou un effort plus élevé.', 'La combinación no se confirmó en la comprobación final. Prueba las sugerencias sueltas o un esfuerzo mayor.', 'A combinação não se confirmou na verificação final. Tente as sugestões avulsas ou um esforço maior.'],
+  comboD: ['Diese {0} Änderungen zusammen, in der Gegenprobe mit neuen Matches bestätigt.', 'These {0} changes together, confirmed in the cross-check with new matches.', 'Ces {0} changements ensemble, confirmés par la contre-épreuve sur de nouveaux matchs.', 'Estos {0} cambios juntos, confirmados en la comprobación con partidos nuevos.', 'Estas {0} mudanças juntas, confirmadas na contraprova com partidas novas.'],
+  comboNo: ['Die beste Kombination hat die Gegenprobe nicht bestanden. Mit höherem Aufwand prüft der Coach genauer.', 'The best combination did not pass the cross-check. With a higher effort the coach checks more closely.', 'La meilleure combinaison n’a pas passé la contre-épreuve. Avec un effort plus élevé, le coach vérifie de plus près.', 'La mejor combinación no pasó la comprobación. Con más esfuerzo, el coach lo revisa con más detalle.', 'A melhor combinação não passou na contraprova. Com mais esforço, o coach verifica com mais cuidado.'],
   applyAll: ['Alles übernehmen', 'Apply all', 'Tout appliquer', 'Aplicar todo', 'Aplicar tudo'],
   single: ['Einzelne Vorschläge', 'Single suggestions', 'Suggestions une par une', 'Sugerencias sueltas', 'Sugestões avulsas'],
   apply: ['Übernehmen', 'Apply', 'Appliquer', 'Aplicar', 'Aplicar'], applied: ['übernommen', 'applied', 'appliqué', 'aplicado', 'aplicado'],
   clash: ['Geht nicht zusammen mit einer schon übernommenen Änderung.', 'Does not go with a change already applied.', 'Incompatible avec un changement déjà appliqué.', 'No es compatible con un cambio ya aplicado.', 'Não combina com uma mudança já aplicada.'],
-  nothing: ['Keine Änderung bringt sicher mehr. Dein Team ist für diese Gegner schon gut aufgestellt.', 'No change clearly gains. Your team is already well set up for these opponents.', 'Aucun changement n’apporte clairement plus. Ton équipe est déjà bien composée pour ces adversaires.', 'Ningún cambio mejora con seguridad. Tu equipo ya está bien preparado para estos rivales.', 'Nenhuma mudança ganha com certeza. Seu time já está bem montado para esses adversários.'],
+  // a defense against far stronger attack teams was shown as "0 % held, already well set up": no match had been played at all (24.12.2026)
+  nothingLow: ['Keine einzelne Änderung ist sicher besser, obwohl dein Team gegen diese Gegner öfter verliert. Weiter kommst du mit mehr Level, Skills und Resonanzen oder mit einem Team aus der Meta.', 'No single change is clearly better, although your team loses more often against these opponents. More levels, skills and resonances or a team from the meta will get you further.', 'Aucun changement isolé n’est vraiment meilleur, même si ton équipe perd plus souvent contre ces adversaires. Pour aller plus loin : plus de niveaux, de skills et de résonances, ou une équipe de la méta.', 'Ningún cambio por sí solo es mejor con seguridad, aunque tu equipo pierde más a menudo contra estos rivales. Para avanzar: más nivel, habilidades y resonancias, o un equipo de la meta.', 'Nenhuma mudança sozinha é melhor com certeza, embora seu time perca mais vezes contra esses adversários. Para avançar: mais nível, habilidades e ressonâncias, ou um time da meta.'],
+  qwDef: ['Gegen {0} der {1} Angriffsteams kommt es zu keinem Match: Quick Win, ihr Team-Rating ist mindestens 115 % von deinem. Dein Team hat {2}, ab {3} wird gegen alle gespielt.', 'There is no match against {0} of the {1} attack teams: Quick Win, their team rating is at least 115% of yours. Your team has {2}, from {3} on every match is played.', 'Contre {0} des {1} équipes d’attaque, il n’y a pas de match : Quick Win, leur Team Rating atteint au moins 115 % du tien. Ton équipe a {2}, à partir de {3} tous les matchs sont joués.', 'Contra {0} de los {1} equipos de ataque no hay partido: Quick Win, su Team Rating es al menos el 115 % del tuyo. Tu equipo tiene {2}, a partir de {3} se juegan todos los partidos.', 'Contra {0} dos {1} times de ataque não há partida: Quick Win, o Team Rating deles é pelo menos 115% do seu. Seu time tem {2}, a partir de {3} todas as partidas são jogadas.'],
+  qwAtk: ['Gegen {0} der {1} Abwehrteams gewinnst du ohne Match: Quick Win, dein Team-Rating ist mindestens 115 % von ihrem. Dort kann kein Vorschlag mehr bringen.', 'You win without a match against {0} of the {1} defenses: Quick Win, your team rating is at least 115% of theirs. No suggestion can add anything there.', 'Contre {0} des {1} défenses, tu gagnes sans match : Quick Win, ton Team Rating atteint au moins 115 % du leur. Aucune suggestion ne peut y apporter plus.', 'Contra {0} de las {1} defensas ganas sin partido: Quick Win, tu Team Rating es al menos el 115 % del suyo. Ahí ninguna sugerencia puede aportar más.', 'Contra {0} das {1} defesas você vence sem partida: Quick Win, seu Team Rating é pelo menos 115% do delas. Lá nenhuma sugestão pode ajudar mais.'],
+qwAll: ['Gegen keins der {1} Angriffsteams kommt es zu einem Match: Quick Win, ihr Team-Rating ist mindestens 115 % von deinem. Dein Team hat {2}, ab {3} wird gegen alle gespielt. Bis dahin ändert hier kein Wechsel etwas, nur mehr Team-Rating hilft: Level, Skills, Resonanzen, Memories und Potentials.', 'None of the {1} attack teams needs a match against you: Quick Win, their team rating is at least 115% of yours. Your team has {2}, from {3} on every match is played. Until then no swap changes anything here, only more team rating helps: levels, skills, resonances, memories and potentials.', 'Aucune des {1} équipes d’attaque n’a besoin de jouer contre toi : Quick Win, leur Team Rating atteint au moins 115 % du tien. Ton équipe a {2}, à partir de {3} tous les matchs sont joués. D’ici là, aucun changement n’a d’effet ici, seul un meilleur Team Rating aide : niveaux, skills, résonances, memories et potentiels.', 'Ninguno de los {1} equipos de ataque necesita jugar contra ti: Quick Win, su Team Rating es al menos el 115 % del tuyo. Tu equipo tiene {2}, a partir de {3} se juegan todos los partidos. Hasta entonces ningún cambio sirve aquí, solo ayuda más Team Rating: niveles, habilidades, resonancias, memories y potenciales.', 'Nenhum dos {1} times de ataque precisa jogar contra você: Quick Win, o Team Rating deles é pelo menos 115% do seu. Seu time tem {2}, a partir de {3} todas as partidas são jogadas. Até lá nenhuma troca muda nada aqui, só mais Team Rating ajuda: níveis, habilidades, ressonâncias, memories e potenciais.'],
+  qwOnly: ['Quick Win, ohne Match', 'Quick Win, no match', 'Quick Win, sans match', 'Quick Win, sin partido', 'Quick Win, sem partida'],
+  nothing: ['Keine Änderung ist sicher besser. Dein Team ist für diese Gegner schon gut aufgestellt.', 'No change is clearly better. Your team is already well set up for these opponents.', 'Aucun changement n’est vraiment meilleur. Ton équipe est déjà bien composée pour ces adversaires.', 'Ningún cambio es mejor con seguridad. Tu equipo ya está bien preparado para estos rivales.', 'Nenhuma mudança é melhor com certeza. Seu time já está bem montado para esses adversários.'],
+  nearT: ['Zu knapp, kann Zufall sein ({0})', 'Too close, may be luck ({0})', 'Trop serré, peut être le hasard ({0})', 'Muy justo, puede ser azar ({0})', 'Apertado demais, pode ser sorte ({0})'],
+  nearD: ['Diese Änderungen lagen auch in der Gegenprobe vorn, aber nicht weiter, als es der Zufall kann. Wenn eine dich ohnehin nichts kostet, schadet sie wahrscheinlich nicht. Mit höherem Aufwand prüft der Coach genauer.', 'These changes were ahead in the cross-check too, but not by more than luck can do. If one costs you nothing anyway, it probably does no harm. With a higher effort the coach checks more closely.', 'Ces changements étaient aussi devant à la contre-épreuve, mais pas plus que le hasard ne le permet. Si l’un ne te coûte rien, il ne fait sans doute pas de mal. Avec un effort plus élevé, le coach vérifie de plus près.', 'Estos cambios también iban por delante en la comprobación, pero no más de lo que puede hacer el azar. Si uno no te cuesta nada, seguramente no hace daño. Con más esfuerzo, el coach lo revisa con más detalle.', 'Estas mudanças também ficaram à frente na contraprova, mas não mais do que a sorte permite. Se uma não te custa nada, provavelmente não faz mal. Com mais esforço, o coach verifica com mais cuidado.'],
+  pmN: ['±{0} · zu knapp', '±{0} · too close', '±{0} · trop serré', '±{0} · muy justo', '±{0} · apertado demais'],
+  pmW: ['Beide Teams spielen {1} neue Matches gegen dieselben Gegner. In 95 von 100 Fällen liegt der wahre Unterschied höchstens {0} Punkte pro Satz daneben. Sicher ist ein Gewinn, der größer ist als dieses ±.', 'Both teams play {1} new matches against the same opponents. In 95 out of 100 cases the true difference is at most {0} points per set away. A gain is certain when it is bigger than this ±.', 'Les deux équipes jouent {1} nouveaux matchs contre les mêmes adversaires. Dans 95 cas sur 100, le vrai écart est à {0} points par set au plus. Un gain est sûr quand il dépasse ce ±.', 'Ambos equipos juegan {1} partidos nuevos contra los mismos rivales. En 95 de 100 casos la diferencia real se aleja como mucho {0} puntos por set. Una ganancia es segura cuando supera este ±.', 'Os dois times jogam {1} partidas novas contra os mesmos adversários. Em 95 de 100 casos a diferença real fica a no máximo {0} pontos por set. Um ganho é certo quando é maior que este ±.'],
   stale: ['Das Team wurde seit der Auswertung geändert. Starte den Coach noch einmal, bevor du weitere Vorschläge übernimmst.', 'The team changed since the analysis. Run the coach again before you apply more suggestions.', 'L’équipe a changé depuis l’analyse. Relance le coach avant d’appliquer d’autres suggestions.', 'El equipo cambió desde el análisis. Vuelve a iniciar el coach antes de aplicar más sugerencias.', 'O time mudou desde a análise. Rode o coach de novo antes de aplicar mais sugestões.'],
   upgD: ['Was sich lohnt, wenn du Material hast: Skills auf Maximum, Memory auf Stufe 5, Level 80, Teile auf +12 (nur der Hauptwert) und SP- und UR-Memories, die du noch nicht hast. Im Spiel umsetzen, dann die Werte ins Inventar übernehmen.', 'What pays off when you have the materials: skills to maximum, memory to tier 5, level 80, pieces to +12 (main stat only) and SP and UR memories you do not have yet. Do it in the game, then take the values into the inventory.', 'Ce qui vaut le coup si tu as le matériel : skills au maximum, memory au rang 5, niveau 80, pièces à +12 (stat principale seulement) et memories SP et UR que tu n’as pas encore. Fais-le dans le jeu, puis reprends les valeurs dans l’inventaire.', 'Lo que vale la pena si tienes materiales: skills al máximo, memory a rango 5, nivel 80, piezas a +12 (solo stat principal) y memories SP y UR que aún no tienes. Hazlo en el juego y luego pasa los valores al inventario.', 'O que vale a pena se você tiver material: skills no máximo, memory no nível 5, nível 80, peças em +12 (só o atributo principal) e memories SP e UR que ainda não tem. Faça no jogo e depois passe os valores para o inventário.'],
-  upgNone: ['Kein Upgrade bringt sicher mehr.', 'No upgrade clearly gains.', 'Aucune amélioration n’apporte clairement plus.', 'Ninguna mejora gana con seguridad.', 'Nenhuma melhoria ganha com certeza.'],
+  upgNone: ['Kein Upgrade ist sicher besser.', 'No upgrade is clearly better.', 'Aucune amélioration n’est vraiment meilleure.', 'Ninguna mejora es mejor con seguridad.', 'Nenhuma melhoria é melhor com certeza.'],
   upgApply: ['Zum Testen übernehmen', 'Apply to test', 'Appliquer pour tester', 'Aplicar para probar', 'Aplicar para testar'],
   inGame: ['Im Spiel umsetzen: Memories und Potentials zieht der Coach nur hier im Simulator an. Im Spiel musst du sie selbst ausrüsten (Potentials auch mit dem HFH-Bot).', 'Do it in the game: the coach equips memories and potentials only here in the simulator. In the game you equip them yourself (potentials also with the HFH-Bot).', 'À faire dans le jeu : le coach n’équipe memories et potentiels qu’ici dans le simulateur. Dans le jeu, équipe-les toi-même (potentiels aussi avec le HFH-Bot).', 'Hazlo en el juego: el coach equipa memories y potenciales solo aquí en el simulador. En el juego equípalos tú (potenciales también con el HFH-Bot).', 'Faça no jogo: o coach equipa memories e potenciais só aqui no simulador. No jogo, equipe você mesmo (potenciais também com o HFH-Bot).'],
   toMatchSim: ['Unter „Aufstellung“ testen', 'Test under “Lineup”', 'Tester sous « Composition »', 'Probar en «Alineación»', 'Testar em “Escalação”'],
   tested: ['{0} Änderungen getestet, {1} Matches in {2}.', '{0} changes tested, {1} matches in {2}.', '{0} changements testés, {1} matchs en {2}.', '{0} cambios probados, {1} partidos en {2}.', '{0} mudanças testadas, {1} partidas em {2}.'],
   stopped: ['Abgebrochen.', 'Cancelled.', 'Annulé.', 'Cancelado.', 'Cancelado.'],
+  awayDone: ['Der Team Coach ist fertig.', 'The Team Coach is done.', 'Le Team Coach a terminé.', 'El Team Coach ha terminado.', 'O Team Coach terminou.'], awayErr: ['Beim Team Coach gab es einen Fehler.', 'The Team Coach ran into an error.', 'Le Team Coach a rencontré une erreur.', 'El Team Coach tuvo un error.', 'O Team Coach teve um erro.'],
+  awayShow: ['Ansehen', 'Show', 'Voir', 'Ver', 'Ver'],
   err: ['Fehler: {0}', 'Error: {0}', 'Erreur : {0}', 'Error: {0}', 'Erro: {0}'],
   noTeam: ['Erst unter „Aufstellung“ ein Team aufstellen.', 'Set up a team under “Lineup” first.', 'Compose d’abord une équipe sous « Composition ».', 'Primero prepara un equipo en «Alineación».', 'Primeiro monte um time em “Escalação”.'],
   gPlan: ['Wechsel und Einstellungen', 'Subs and settings', 'Remplacements et réglages', 'Cambios y ajustes', 'Substituições e ajustes'],
@@ -166,6 +185,10 @@ const AT = {
   dAutoOn: ['Auto-Wechsel an', 'Auto switch on', 'Remplacement auto activé', 'Cambio automático activado', 'Substituição automática ligada'],
   dAutoOff: ['Auto-Wechsel aus', 'Auto switch off', 'Remplacement auto désactivé', 'Cambio automático desactivado', 'Substituição automática desligada'],
   dLead: ['{0} führt immer den Block an', '{0} always leads the block', '{0} mène toujours le contre', '{0} siempre dirige el bloqueo', '{0} sempre lidera o bloqueio'],
+  dSpiker: ['Choose Spiker: immer {0}', 'Choose Spiker: always {0}', 'Choose Spiker : toujours {0}', 'Choose Spiker: siempre {0}', 'Choose Spiker: sempre {0}'],
+  dSpikerOff: ['Choose Spiker: wieder Auto (bisher immer {0})', 'Choose Spiker: back to Auto (was always {0})', 'Choose Spiker : de nouveau Auto (avant toujours {0})', 'Choose Spiker: otra vez Auto (antes siempre {0})', 'Choose Spiker: de novo Auto (antes sempre {0})'],
+  spikerL: ['Choose Spiker', 'Choose Spiker', 'Choose Spiker', 'Choose Spiker', 'Choose Spiker'], spikerA: ['Auto', 'Auto', 'Auto', 'Auto', 'Auto'], always: ['immer', 'always', 'toujours', 'siempre', 'sempre'],
+  spikerH: ['Im Match bei jedem Angriff denselben Spieler antippen, sobald das Spiel „Choose Spiker“ zeigt. Auto muss dafür aus sein.', 'In the match tap the same player at every attack as soon as the game shows “Choose Spiker”. Auto has to be off for that.', 'Pendant le match, touche le même joueur à chaque attaque dès que le jeu affiche « Choose Spiker ». Auto doit être désactivé.', 'En el partido, toca al mismo jugador en cada ataque en cuanto el juego muestre «Choose Spiker». Auto tiene que estar desactivado.', 'Na partida, toque no mesmo jogador em cada ataque assim que o jogo mostrar “Choose Spiker”. O Auto precisa estar desligado.'],
   dSpec: ['Lineup-Specialty: {0} statt {1}', 'Lineup specialty: {0} instead of {1}', 'Spécialité de l’équipe : {0} au lieu de {1}', 'Especialidad del equipo: {0} en lugar de {1}', 'Especialidade do time: {0} em vez de {1}'],
   spAuto: ['automatisch', 'automatic', 'automatique', 'automática', 'automática'],
   dLeadAuto: ['Wer den Block anführt: automatisch', 'Who leads the block: automatic', 'Qui mène le contre : automatique', 'Quién dirige el bloqueo: automático', 'Quem lidera o bloqueio: automático'],
@@ -186,6 +209,21 @@ const AT = {
   kpot: ['Potentials', 'Potentials', 'Potentiels', 'Potenciales', 'Potenciais'], kcoach: ['Coach', 'Coach', 'Coach', 'Entrenador', 'Treinador'], kupg: ['Upgrade', 'Upgrade', 'Amélioration', 'Mejora', 'Melhoria'],
   pieces: ['Teile ansehen', 'See the pieces', 'Voir les pièces', 'Ver las piezas', 'Ver as peças'], fromInv: ['Inventar', 'inventory', 'inventaire', 'inventario', 'inventário'],
   fromChar: ['von {0}', 'from {0}', 'de {0}', 'de {0}', 'de {0}'], hasIt: ['trägt er schon', 'he wears it', 'il la porte', 'ya la lleva', 'ele já usa'],
+  autoB: ['Automatisch verbessern', 'Improve automatically', 'Améliorer automatiquement', 'Mejorar automáticamente', 'Melhorar automaticamente'],
+  autoH: ['Automatisch: übernimmt, was die Gegenprobe besteht, und sucht mit dem neuen Team weiter, bis nichts mehr hilft (höchstens {0} Runden). Danach siehst du jede Änderung und kannst alles mit einem Klick rückgängig machen.', 'Automatically: applies what passes the cross-check and keeps searching with the new team until nothing helps any more (at most {0} rounds). Then you see every change and can undo everything with one click.', 'Automatiquement : applique ce qui passe la contre-épreuve et continue avec la nouvelle équipe jusqu’à ce que plus rien n’aide ({0} tours au maximum). Ensuite, tu vois chaque changement et tu peux tout annuler d’un clic.', 'Automáticamente: aplica lo que supera la comprobación y sigue buscando con el equipo nuevo hasta que ya nada ayuda (como mucho {0} rondas). Después ves cada cambio y puedes deshacerlo todo con un clic.', 'Automaticamente: aplica o que passa na contraprova e continua buscando com o time novo até nada mais ajudar (no máximo {0} rodadas). Depois você vê cada mudança e pode desfazer tudo com um clique.'],
+  autoRun: ['Automatisch verbessern: Runde {0} von höchstens {1}', 'Improving automatically: round {0} of at most {1}', 'Amélioration automatique : tour {0} sur {1} au maximum', 'Mejora automática: ronda {0} de {1} como mucho', 'Melhoria automática: rodada {0} de no máximo {1}'],
+  autoCmp: ['Vergleich von vorher und jetzt …', 'Comparing before and now …', 'Comparaison avant et maintenant …', 'Comparando antes y ahora …', 'Comparando antes e agora …'],
+  autoSoFar: ['Bisher übernommen', 'Applied so far', 'Appliqué jusqu’ici', 'Aplicado hasta ahora', 'Aplicado até agora'],
+  autoT: ['Automatisch verbessert', 'Improved automatically', 'Amélioré automatiquement', 'Mejorado automáticamente', 'Melhorado automaticamente'],
+  autoBefore: ['Vorher', 'Before', 'Avant', 'Antes', 'Antes'], autoNow: ['Jetzt', 'Now', 'Maintenant', 'Ahora', 'Agora'],
+  autoSteps: ['{0} Änderungen in {1} Runden', '{0} changes in {1} rounds', '{0} changements en {1} tours', '{0} cambios en {1} rondas', '{0} mudanças em {1} rodadas'],
+  autoStep1: ['1 Änderung in 1 Runde', '1 change in 1 round', '1 changement en 1 tour', '1 cambio en 1 ronda', '1 mudança em 1 rodada'],
+  autoStop: ['Du hast abgebrochen. Was bis dahin geholfen hat, ist übernommen.', 'You stopped it. What helped until then is applied.', 'Tu as arrêté. Ce qui aidait jusque-là est appliqué.', 'Lo has parado. Lo que ayudaba hasta ahí está aplicado.', 'Você parou. O que ajudava até ali está aplicado.'],
+  autoFail: ['Dann kam ein Fehler. Was bis dahin geholfen hat, ist übernommen.', 'Then an error came up. What helped until then is applied.', 'Puis une erreur est survenue. Ce qui aidait jusque-là est appliqué.', 'Luego hubo un error. Lo que ayudaba hasta ahí está aplicado.', 'Depois houve um erro. O que ajudava até ali está aplicado.'],
+  autoNone: ['Der Coach hat keine Änderung gefunden, die sicher besser ist. Nichts wurde geändert.', 'The coach found no change that is clearly better. Nothing was changed.', 'Le coach n’a trouvé aucun changement vraiment meilleur. Rien n’a été changé.', 'El coach no encontró ningún cambio que sea mejor con seguridad. No se cambió nada.', 'O coach não achou nenhuma mudança que seja melhor com certeza. Nada foi mudado.'],
+  autoChanged: ['Das Team wurde währenddessen geändert, deshalb hat der Coach aufgehört.', 'The team was changed in the meantime, so the coach stopped.', 'L’équipe a été modifiée entre-temps, le coach s’est donc arrêté.', 'El equipo se cambió mientras tanto, por eso el coach paró.', 'O time foi mudado nesse meio-tempo, por isso o coach parou.'],
+  autoUndo: ['Rückgängig', 'Undo', 'Annuler', 'Deshacer', 'Desfazer'],
+  autoUndone: ['Dein Team steht wieder wie vorher.', 'Your team is as it was before.', 'Ton équipe est de nouveau comme avant.', 'Tu equipo vuelve a estar como antes.', 'Seu time está de novo como antes.'],
   teamName: ['{0} (Team Coach)', '{0} (Team Coach)', '{0} (Team Coach)', '{0} (Team Coach)', '{0} (Team Coach)']
 };
 const LI = {de: 0, en: 1, fr: 2, es: 3, pt: 4};
@@ -197,6 +235,8 @@ const fmt = v => Math.round(v).toLocaleString(LOC());
 const sgn = (v, f) => (v >= 0 ? '+' : '−') + f(Math.abs(v));
 const pct = v => Math.round(v * 100) + (S.lang === 'en' ? '%' : ' %');
 const pp = v => sgn(v * 100, n1) + (S.lang === 'de' ? ' Pp.' : ' pp');
+// "±0,15", green when the gain is bigger, yellow with "zu knapp" when not; a tap explains it (hub/genau.js)
+const pmHtml = x => { const p = n2(x.pm); return `<button type="button" class="hz ${x.sure > 0 ? 'up' : x.sure < 0 ? 'dn' : 'eq'}" data-hz="${esc(at('pmW', p, fmt(x.n)))}" aria-expanded="false">${esc(x.sure ? '±' + p : at('pmN', p))}</button>`; };
 const nm = id => short(id);
 
 // ---------------------------------------------------------------- state
@@ -206,15 +246,14 @@ const TITLES = {goal: 'tGoal', team: 'tTeam', subs: 'tSubs', chars: 'tChars', me
 const CATS = [['plan', 'cPlan'], ['chars', 'cChars'], ['mem', 'cMem'], ['pot', 'cPot'], ['coach', 'cCoach'], ['upg', 'cUpg']];
 const CATK = {plan: 'plan', chars: 'roster', mem: 'mem', pot: 'pot', coach: 'coach', upg: 'skill'};
 const GRP = [['chars', 'cChars'], ['pot', 'cPot'], ['mem', 'cMem'], ['plan', 'gPlan'], ['coach', 'cCoach']];
-// effort: q matches per change in the quick test, K how many get the closer check, c matches there, f in the final check
-const EFF = {low: {q: 24, K: 8, c: 120, f: 300, l: 'eLow'}, mid: {q: 48, K: 14, c: 240, f: 600, l: 'eMid'},
-  high: {q: 96, K: 20, c: 400, f: 1000, l: 'eHigh'}, xhigh: {q: 160, K: 30, c: 600, f: 1600, l: 'eXHigh'}};
-const MAXSUBS = 4, RALLIES = [1, 2, 3, 4], LI_ROLES = ['MB', 'WS', 'OP', 'S'], GAIN_MIN = 0.1, COMBO_MIN = 0.05;
+// the four efforts (how many matches each step plays) stand in peak-coach-run.js
+const EFFL = {low: 'eLow', mid: 'eMid', high: 'eHigh', xhigh: 'eXHigh'};
+const MAXSUBS = 4, RALLIES = [1, 2, 3, 4], LI_ROLES = ['MB', 'WS', 'OP', 'S'], ROUNDS = 6;
 const AC = {step: Math.max(0, ORDER.indexOf(store.get('pcStep', 'goal'))), mode: store.get('pcMode', 'atk'), field: store.get('pcField', 'top5'),
   side: store.get('pcSide', 'mine'), src: store.get('pcSrc', 'meta'), effort: store.get('pcEffort', 'mid'),
   cats: Object.assign({plan: true, chars: true, mem: true, pot: true, coach: true, upg: true}, store.get('pcCats', {}) || {}),
-  run: null, res: null, open: new Set(), msPerMatch: 13};
-if (!EFF[AC.effort]) AC.effort = 'mid';
+  run: null, res: null, auto: null, open: new Set(), msPerMatch: +store.get('pcMs', 0) || 6};
+if (!EFFL[AC.effort]) AC.effort = 'mid';
 
 // ---------------------------------------------------------------- the inventory (peak-inv.js keeps it in localStorage "peak.inv")
 const invOn = () => !S.prof || S.prof === 'acc';
@@ -268,32 +307,25 @@ function fieldOf() {
   if (AC.field === 'opp' && S.opp && AC.side !== 'opp') return [Object.assign(clone(S.opp), {subs: []})];
   return rk.def.slice(0, AC.field === 'top10' ? 10 : 5).map(x => withCheer(META.def[x.j].team));
 }
-// one measure: points per set from your side and the win rate (attack) or attacks held (defense), with each player's share
-async function measure(T, field, total, seed, R) {
-  const X = forEngine(T), n = Math.max(4, Math.round(total / field.length)), rules = rulesNow();
-  let v = 0, w = 0; const share = {};
-  // 08.12.2026: the Quick Win: with a team rating of 115 % of the other side the challenger wins at once (counted as a set won
-  // to 0, no match is played). Attack: your rating against each defense; defense: each attack team's rating against yours.
-  const rT = teamRating(T);
-  for (let k = 0; k < field.length; k++) {
-    if (R && R.stop) throw new Error('stop');
-    const rO = teamRating(field[k]);
-    if (rT > 0 && rO > 0 && (AC.mode === 'def' ? rO >= rT * QW : rT >= rO * QW)) {
-      const t = +rules.target || 5; v += AC.mode === 'def' ? -t : t; w += AC.mode === 'def' ? 0 : 1; if (R) { R.done += n; progressDraw(); } continue;
-    }
-    const a = AC.mode === 'def' ? await series(field[k], X, n, rules, seed + k * 997) : await series(X, field[k], n, rules, seed + k * 997);
-    const mine = AC.mode === 'def' ? a.perB : a.perA;
-    for (const [id, o] of Object.entries(mine || {})) share[id] = (share[id] || 0) + (o.power || 0);
-    v += (AC.mode === 'def' ? a.pa - a.pf : a.pf - a.pa) / a.n; w += AC.mode === 'def' ? 1 - a.wins / a.n : a.wins / a.n;
-    if (R) { R.done += n; progressDraw(); }
-  }
-  return {v: v / field.length, w: w / field.length, share, n: n * field.length};
+// against how many of the opponents no match is played, the rating of the team and the one from which on a defense gets to play against all of them
+function quickWins(T, field) {
+  const def = AC.mode === 'def', r = teamRating(T), rO = field.map(o => teamRating(o)), n = r > 0 ? rO.filter(o => o > 0 && (def ? o >= r * QW : r >= o * QW)).length : 0;
+  return {n, of: field.length, def, mine: r, need: Math.floor(Math.max(0, ...rO) / QW) + 1};
 }
+// what the runner of ../hub/teamfit.js needs: which side your team plays, the opponents, the rules, the page's engine for the workers, and against whom the
+// Quick Win counts (08.12.2026: with a team rating of 115 % of the other side the challenger wins at once, no match is played)
+function runnerEnv(field) {
+  const def = AC.mode === 'def', rules = rulesNow(), rO = field.map(o => teamRating(o)), memo = new Map();
+  const qw = T => { const k = JSON.stringify(T); if (!memo.has(k)) { const r = teamRating(T); memo.set(k, rO.map(o => r > 0 && o > 0 && (def ? o >= r * QW : r >= o * QW))); } return memo.get(k); };
+  return {mode: 'peak', HFH, D, worker: HFH.peakGear && HFH.peakGear.workerSrc, qw, job: {side: def ? 'd' : 'a', opps: field.map(o => JSON.stringify(o)), rules, target: +rules.target || 5}};
+}
+// "Choose Spiker" (peak-choice.js): who can be the fixed choice, and setting it
+const {spikers, setSpiker} = api.choice;
 
 // ---------------------------------------------------------------- the changes the coach tries
 const clashes = (a, b) => a.keys.some(k => b.keys.includes(k)) || a.drops.some(d => b.needs.includes(d) || b.drops.includes(d)) || b.drops.some(d => a.needs.includes(d));
 function candidates(T, share) {
-  const out = [], add = o => out.push(Object.assign({keys: [], needs: [], drops: []}, o)), cats = AC.cats;
+  const out = [], add = o => out.push(Object.assign({keys: [], needs: [], drops: []}, o)), cats = AC.run && AC.run.auto ? Object.assign({}, AC.cats, {upg: false}) : AC.cats;
   const play = playing(T), byShare = play.slice().sort((a, b) => (share[b] || 0) - (share[a] || 0));
   const have = new Set(members(T).map(p => baseUp(p.id)));
   // ---- plan
@@ -313,6 +345,10 @@ function candidates(T, share) {
       for (const k of ['auto', 'receive', 'power', 'quick', 'block']) if (k !== cur && (k === 'auto' || ok(k))) add({cat: 'plan', keys: ['spec'], txt: () => at('dSpec', nm2(k), nm2(cur)), mut: U => { U.specialty = k; }}); }
     if (AC.mode === 'def') add({cat: 'plan', keys: ['auto'], txt: () => at(T.autoSwitch ? 'dAutoOff' : 'dAutoOn'), mut: U => { U.autoSwitch = !U.autoSwitch; }});
     else {
+      // 24.12.2026: "Choose Spiker": always the same player, or back to Auto. For Hinata (Sakura) teams it is worth more than any single card
+      const cur = api.choice.spiker(T);
+      for (const id of spikers(T)) if (id !== cur) add({cat: 'plan', keys: ['spiker'], needs: [id], txt: () => at('dSpiker', nm(id)), hint: () => at('spikerH'), mut: U => setSpiker(U, id)});
+      if (cur) add({cat: 'plan', keys: ['spiker'], txt: () => at('dSpikerOff', nm(cur)), mut: U => setSpiker(U, null)});
       // who leads the block: the middle blockers that start at the front (2, 3 or 4)
       for (const k of ['2', '3', '4']) { const p = T.slots[k]; if (p && ch(p.id) && ch(p.id).pos === 'MB' && +T.blockLead !== p.id) add({cat: 'plan', keys: ['blead'], needs: [p.id], txt: () => at('dLead', nm(p.id)), mut: U => { U.blockLead = p.id; }}); }
       if (T.blockLead) add({cat: 'plan', keys: ['blead'], txt: () => at('dLeadAuto'), mut: U => { U.blockLead = null; }});
@@ -457,76 +493,80 @@ function potBuilds(id, pieces) {
 // ---------------------------------------------------------------- the run
 function estimate() {
   const T = team(); if (!teamOk(T)) return null;
-  const E = EFF[AC.effort], n = candidates(T, {}).length, field = fieldOf().length;
-  const per = x => Math.max(4, Math.round(x / field)) * field;
-  const total = per(E.q) * (n + 1) + per(E.c) * (E.K + 6 + 1 + 4) + per(E.f) * 2;
+  const field = fieldOf(), q = quickWins(T, field), n = candidates(T, {}).length, total = RUN.estimate(AC.effort, n, field.length) * (1 - q.n / q.of);   // a Quick Win plays no match
   return {n, total, ms: total * AC.msPerMatch};
 }
 const timeTxt = ms => ms < 60000 ? at('sec') : at('min', Math.round(ms / 60000));
-async function start() {
+// put a team on the coach's side; its name says that the coach had a hand in it
+const nameKey = side => side === 'mine' ? 'mineName' : 'oppName';
+function putTeam(side, T, name) {
+  const X = clone(T); if (S[side] && S[side].cheer) X.cheer = S[side].cheer;
+  S[side] = X; S[nameKey(side)] = name || at('teamName', String(S[nameKey(side)] || '').replace(/ \((geändert|Team Coach)\)$/, '') || 'Team');
+  S.result = null; saveTeams(); if (S.tab !== 'coach') render();   // on another page (Aufstellung …) the new team is there at once
+}
+// auto: take what passed the cross check and go on with the better team, at most ROUNDS times
+async function start(auto) {
   if (AC.run || S.busy) return;
   const T0 = team(); if (!teamOk(T0)) { toast(at('need6')); return; }
-  const E = EFF[AC.effort], field = fieldOf(), R = {stop: false, done: 0, total: 0, phase: 0, n: 0, t0: performance.now()};
-  const per = x => Math.max(4, Math.round(x / field.length)) * field.length;
-  AC.run = R; AC.res = null; AC.open.clear(); S.busy = true; draw();
+  const side = sideNow(), pool0 = S.pool, was = clone(T0), wasName = S[nameKey(side)], field = fieldOf();
+  const R = {stop: false, done: 0, total: 0, phase: 9, n: 0, drawn: 0, runner: null, auto: auto ? {round: 1, steps: []} : null};
+  AC.run = R; AC.res = null; AC.auto = null; AC.err = null; AC.stopped = false; AC.open.clear(); S.busy = true; draw('#pcStop');
+  let cur = clone(T0), key = keyOf(cur), res = null, cmp = null, changed = false, t0 = 0, now = '';
   try {
-    const T1 = clone(T0), k0 = keyOf(T0), Q = 51000, C = 91000, F = 131000;
-    // 0: your team and who scores how much
-    R.total = per(E.q); const base = await measure(T1, field, E.q, Q, R);
-    AC.msPerMatch = Math.max(4, (performance.now() - R.t0) / Math.max(1, R.done));
-    // 1: every change with q matches, the same seeds
-    const cands = candidates(T1, base.share); R.phase = 1; R.n = cands.length;
-    R.total = R.done + per(E.q) * cands.length + per(E.c) * (E.K + 8) + per(E.f) * 2;
-    const quick = [];
-    for (const c of cands) {
-      let U; try { U = clone(T1); c.mut(U); } catch (e) { continue; }
-      const m = await measure(U, field, E.q, Q, R); quick.push({c, d1: m.v - base.v});
+    if (!root.HFHTeamFit) await HFH.lazy('/hub/teamfit.js?v=3');
+    const runner = R.runner = new root.HFHTeamFit.Runner(runnerEnv(field), {onTick: n => { R.done = n; progressDraw(); }});
+    await runner.init(); if (R.stop) throw new Error('stop');
+    t0 = performance.now();
+    for (let round = 0; round < (auto ? ROUNDS : 1); round++) {
+      if (auto && round) { R.auto.round = round + 1; draw('#pcStop'); }
+      res = await RUN.run({runner, team: cur, forEngine, candidates, clashes, effort: AC.effort, round,
+        onPhase: (p, n, left) => { R.phase = p; R.n = n; R.total = R.done + left; progressDraw(true); }});
+      if (!auto) break;
+      if (S.pool !== pool0 || keyOf(S[side]) !== key) { changed = true; res = null; break; }
+      const take = res.combo.length ? res.combo : res.list.slice(0, 1); if (!take.length) break;
+      cur = clone(cur); for (const x of take) { x.c.mut(cur); R.auto.steps.push(x.c); }
+      putTeam(side, cur); key = keyOf(cur); now = JSON.stringify(S[side]); res = null;       // the numbers of this round belong to the team before
     }
-    // 2: the best K and the best of every kind with c matches
-    quick.sort((a, b) => b.d1 - a.d1);
-    const pick = new Set(quick.filter(x => x.d1 > 0).slice(0, E.K));
-    for (const [k] of CATS) { const b = quick.find(x => x.c.cat === k && x.d1 > 0); if (b) pick.add(b); }
-    R.phase = 2; R.n = pick.size;
-    const baseC = await measure(T1, field, E.c, C, R), checked = [];
-    for (const x of pick) { const U = clone(T1); x.c.mut(U); const m = await measure(U, field, E.c, C, R); checked.push(Object.assign(x, {d: m.v - baseC.v, dw: m.w - baseC.w})); }
-    checked.sort((a, b) => b.d - a.d);
-    // 3: the best combination, one after the other on top, while it still gains (upgrades stay out: they need materials)
-    R.phase = 3;
-    let cur = clone(T1), curV = baseC.v; const combo = [];
-    for (const x of checked.filter(y => y.c.cat !== 'upg' && y.d >= COMBO_MIN)) {
-      if (combo.length >= 6 || combo.some(y => clashes(y.c, x.c))) continue;
-      const U = clone(cur); x.c.mut(U); const m = await measure(U, field, E.c, C, R);
-      if (m.v >= curV + COMBO_MIN) { combo.push(x); cur = U; curV = m.v; }
+    if (auto && R.auto.steps.length && !changed) {
+      const n = 2 * RUN.EFF[AC.effort].f; R.phase = 5; R.total = R.done + 2 * n; progressDraw(true);
+      cmp = await RUN.compare(runner, forEngine(was), forEngine(cur), Math.ceil(n / field.length) * field.length);
+      Object.assign(cmp, {qwWas: quickWins(was, field), qwNow: quickWins(cur, field)});
     }
-    // 4: start team and combination with new matches
-    R.phase = 4; R.total = R.done + per(E.f) * (combo.length ? 2 : 1);
-    const fin0 = await measure(T1, field, E.f, F, R), fin1 = combo.length ? await measure(cur, field, E.f, F, R) : null;
-    AC.res = {mode: AC.mode, side: sideNow(), key: k0, base: fin0, after: fin1, combo: fin1 && fin1.v > fin0.v ? combo : [], comboNo: !!(combo.length && !(fin1.v > fin0.v)),
-      list: checked.filter(x => x.d >= GAIN_MIN), tested: cands.length, matches: R.done, secs: (performance.now() - R.t0) / 1000, n: fin0.n, applied: new Set()};
-    AC.msPerMatch = Math.max(4, AC.res.secs * 1000 / Math.max(1, R.done));
+    if (runner.err) console.error('Team Coach: ' + runner.err + ' matches failed');
   } catch (e) {
-    if (e.message !== 'stop') { AC.err = e.message; console.error(e); } else AC.err = null;
-    AC.res = null; AC.stopped = e.message === 'stop';
+    res = null; if (R.stop) AC.stopped = true; else { AC.err = e.message; console.error(e); }
   }
-  AC.run = null; S.busy = false; draw();
+  const secs = t0 ? (performance.now() - t0) / 1000 : 0; if (R.runner) R.runner.stop();
+  if (R.done > 200 && !R.stop) { AC.msPerMatch = Math.max(1, Math.min(60, secs * 1000 / R.done)); store.set('pcMs', Math.round(AC.msPerMatch * 100) / 100); }
+  if (res) AC.res = Object.assign(res, {qw: quickWins(cur, field), qwAfter: res.combo.length ? quickWins(res.combo.reduce((U, x) => { x.c.mut(U); return U; }, clone(cur)), field) : null, mode: AC.mode, side, key, matches: R.done - (R.runner ? R.runner.sure : 0), secs, upg: AC.cats.upg && !auto, applied: new Set()});
+  // (after an error too when a round had already changed the team: what was applied stays visible, with the way back)
+  // now: the team as the coach left it. If you changed it since then, even in a round that was stopped or failed, "Rückgängig" would drop your change: no button then
+  if (auto && R.auto.steps.length && JSON.stringify(S[side]) !== now) changed = true;
+  if (auto && (!AC.err || R.auto.steps.length)) AC.auto = {side, mode: AC.mode, steps: R.auto.steps, rounds: R.auto.steps.length ? Math.max(1, R.auto.round - (res || AC.err ? 1 : 0)) : 0, cmp, changed, stopped: R.stop, failed: !!AC.err, was, wasName, now};
+  AC.run = null; S.busy = false;
+  if (S.tab !== 'coach') { busyUi(); if (!AC.stopped) toast(at(AC.err ? 'awayErr' : 'awayDone'), '', [at('awayShow'), () => go('coach')]); return; }   // on another page by now: its buttons are free again
+  draw(auto ? '#pcAuto' : '#pcGo');
+  const h = document.getElementById('pcAutoT') || document.getElementById('pcResT'); if (h) h.scrollIntoView({block: 'center'});
 }
-function progressDraw() {
+const canUndo = () => !!AC.auto && !!AC.auto.was && AC.auto.steps.length > 0 && JSON.stringify(S[AC.auto.side]) === AC.auto.now;
+function undoAuto() {
+  if (!canUndo()) { draw(); return; }
+  const A = AC.auto; putTeam(A.side, A.was, A.wasName); AC.auto = {undone: true, steps: []}; AC.res = null; draw('#pcAuto'); toast(at('autoUndone'));
+}
+function progressDraw(now) {
   const R = AC.run; if (!R) return;
+  const t = performance.now(); if (!now && t - R.drawn < 120) return; R.drawn = t;
   const bar = document.getElementById('pcBar'), lab = document.getElementById('pcLab'), ph = document.getElementById('pcPh');
   if (bar) bar.style.width = Math.min(100, R.done / Math.max(1, R.total) * 100) + '%';
-  if (lab) lab.textContent = at('running', fmt(R.done), fmt(Math.max(R.done, R.total)));
-  if (ph) ph.textContent = R.phase === 0 ? at('ph0') : R.phase === 1 ? at('ph1', R.n) : R.phase === 2 ? at('ph2', R.n) : R.phase === 3 ? at('ph3') : at('ph4');
+  if (lab) lab.textContent = R.total ? at('running', fmt(R.done), fmt(Math.max(R.done, R.total))) : '';
+  if (ph) { const s = R.phase === 9 ? at('ph9') : R.phase === 5 ? at('autoCmp') : at('ph' + R.phase, R.n); if (ph.textContent !== s) ph.textContent = s; }
 }
 // apply suggestions to the team (the side the coach worked on)
 function applyItems(items) {
   const res = AC.res; if (!res) return;
-  const side = res.side, T = clone(S[side]);
+  const T = clone(S[res.side]);
   for (const x of items) { if (res.applied.has(x)) continue; x.c.mut(T); res.applied.add(x); }
-  if (S[side] && S[side].cheer) T.cheer = S[side].cheer;
-  S[side] = T; res.key = keyOf(T);
-  const k = side === 'mine' ? 'mineName' : 'oppName';
-  S[k] = at('teamName', String(S[k] || '').replace(/ \((geändert|Team Coach)\)$/, '') || (side === 'mine' ? 'Team' : 'Team'));
-  S.result = null; saveTeams(); draw();
+  putTeam(res.side, T); res.key = keyOf(T); draw();
   toast(at('applied'), items.map(x => x.c.txt()).join(' · ').slice(0, 140));
 }
 
@@ -590,7 +630,8 @@ function subsHtml() {
     <section class="scard"><h3>${esc(def ? at('nSubs') : at('subsT', subs.length))}</h3>
       ${def ? `<p class="ai-p muted">${esc(at('defNoPlan'))}</p>` : subs.length ? subs.map(s => `<p class="ai-p pk-aisub"><span>${esc(at('afterR', +s.afterRally || 1))}</span>${subPair(+s.out, +s.in)}</p>`).join('') : `<p class="ai-p muted">${esc(at('noSubs'))}</p>`}
       <p class="ai-p pk-aisub"><span>${esc(at('serve'))}:</span>${ps ? subPair(+ps.out, +ps.in) : esc(at('off'))}</p>
-      ${def ? `<p class="ai-p"><span>${esc(at('auto'))}:</span> <b>${esc(at(T.autoSwitch ? 'on' : 'off'))}</b></p>` : `<p class="ai-p"><span>${esc(at('blockLead'))}:</span> ${T.blockLead && ch(T.blockLead) ? headOf(+T.blockLead) : esc(at('autoPick'))}</p>`}
+      ${def ? `<p class="ai-p"><span>${esc(at('auto'))}:</span> <b>${esc(at(T.autoSwitch ? 'on' : 'off'))}</b></p>` : `<p class="ai-p"><span>${esc(at('spikerL'))}:</span> ${api.choice.spiker(T) ? esc(at('always')) + ' ' + headOf(api.choice.spiker(T)) + ' <b>' + esc(nm(api.choice.spiker(T))) + '</b>' : esc(at('spikerA'))}</p>
+      <p class="ai-p"><span>${esc(at('blockLead'))}:</span> ${T.blockLead && ch(T.blockLead) ? headOf(+T.blockLead) : esc(at('autoPick'))}</p>`}
       <div class="ai-qb"><button type="button" class="btn small" data-pcgo="1">${esc(at('toMatch'))}</button></div></section>
     <div class="ai-cats">${catBox('plan')}</div>`;
 }
@@ -637,42 +678,60 @@ function coachHtml() {
 // 8 analysis
 function evalHtml() {
   const T = team(), est = !AC.run && T ? estimate() : null, R = AC.run;
-  const effOpts = Object.entries(EFF).map(([k, e]) => `<option value="${k}" ${AC.effort === k ? 'selected' : ''}>${esc(at(e.l))}</option>`).join('');
+  const effOpts = Object.entries(EFFL).map(([k, l]) => `<option value="${k}" ${AC.effort === k ? 'selected' : ''}>${esc(at(l))}</option>`).join(''), no = teamOk(T) && !S.busy ? '' : 'disabled';
   const vsTxt = AC.mode === 'def' ? at(AC.field === 'top10' ? 'vsAtk10' : 'vsAtk5') : at(AC.field === 'top10' ? 'vsTop10' : AC.field === 'opp' ? 'vsOpp' : 'vsTop5');
   return `<p class="ai-p">${esc(at('evalIntro'))}</p>${profNote()}${S.prof === 'best' ? `<p class="ai-warn">${esc(at('bestNote'))}</p>` : ''}
-    <div class="ai-in"><p><b>${esc(at('sumT'))}</b> ${esc(at(AC.mode === 'def' ? 'mDef' : 'mAtk'))} · ${esc(vsTxt)} · ${esc(S.pool === 'japan' ? at('jp') : at('glob'))}</p></div>
+    <div class="ai-in"><p><b>${esc(at('sumT'))}</b> ${esc(at(AC.mode === 'def' ? 'mDef' : 'mAtk'))} · ${esc(vsTxt)} · ${esc(S.pool === 'japan' ? at('jp') : at('glob'))}</p></div>${teamOk(T) ? qwHtml(quickWins(T, fieldOf())) : ''}
     <div class="ai-cats">${CATS.map(([k, l]) => `<label class="check"><input type="checkbox" data-pccat="${k}" ${AC.cats[k] ? 'checked' : ''} ${R ? 'disabled' : ''}> ${esc(at(l))}</label>`).join('')}</div>
     <div class="row pk-airow"><label class="field"><span>${esc(at('effort'))}</span><select id="pcEff" ${R ? 'disabled' : ''}>${effOpts}</select></label>
-      ${R ? `<button type="button" class="btn" id="pcStop">${esc(R.stop ? at('stopping') : at('stop'))}</button>` : `<button type="button" class="btn primary" id="pcGo" ${teamOk(T) && !S.busy ? '' : 'disabled'}>${esc(AC.res ? at('again') : at('start'))}</button>`}</div>
-    ${est ? `<p class="ai-p muted">${esc(at('eTime', fmt(est.n), fmt(est.total), timeTxt(est.ms)))}</p>` : ''}
-    ${R ? `<div class="ai-run pk-airun" aria-live="polite"><p id="pcPh" class="ai-p"></p><div class="progress"><i id="pcBar" style="width:0%"></i></div><p id="pcLab" class="ai-p muted"></p></div>` : ''}
+      ${R ? `<button type="button" class="btn" id="pcStop">${esc(R.stop ? at('stopping') : at('stop'))}</button>` : `<button type="button" class="btn primary" id="pcGo" ${no}>${esc(AC.res ? at('again') : at('start'))}</button><button type="button" class="btn" id="pcAuto" ${no}>${esc(at('autoB'))}</button>`}</div>
+    ${est ? `<p class="ai-p muted">${esc(at('eTime', fmt(est.n), fmt(est.total), est.ms < 60000 ? at('sec') : at('eMin', Math.round(est.ms / 60000))))}</p><p class="ai-p muted">${esc(at('autoH', ROUNDS))}</p>` : ''}
+    ${R ? `<div class="ai-run pk-airun">${R.auto ? `<p class="ai-p"><b>${esc(at('autoRun', R.auto.round, ROUNDS))}</b></p>` : ''}<p id="pcPh" class="ai-p" aria-live="polite"></p><div class="progress"><i id="pcBar" style="width:0%"></i></div><p id="pcLab" class="ai-p muted"></p>${R.auto && R.auto.steps.length ? `<p class="ai-tsh">${esc(at('autoSoFar'))}</p><ol class="pk-aol">${R.auto.steps.map(c => `<li>${esc(c.txt())}</li>`).join('')}</ol>` : ''}</div>` : ''}
     ${!R && AC.err ? `<p class="ai-warn">${esc(at('err', AC.err))}</p>` : ''}
-    ${!R && AC.stopped && !AC.res ? `<p class="ai-p muted">${esc(at('stopped'))}</p>` : ''}
-    ${!R && AC.res ? resHtml(AC.res) : ''}`;
+    ${!R && AC.stopped && !AC.auto ? `<p class="ai-p muted">${esc(at('stopped'))}</p>` : ''}
+    ${!R ? autoHtml() : ''}${!R && AC.res ? resHtml(AC.res) : ''}`;
 }
-const tile = (lab, m, mode) => `<div class="tile"><div class="k">${esc(lab)}</div><div class="v">${esc(at('ppS', sgn(m.v, n2)))}</div><div class="d">${esc(at(mode === 'def' ? 'heldR' : 'winR', pct(m.w)))} · ${esc(at('nMatches', fmt(m.n)))}</div></div>`;
+// q: quick wins (quickWins); they are certain and no match is played for them, so the number of matches and the ± come from the others
+const tile = (lab, m, mode, hero, q) => { const sure = q && q.of ? m.n * q.n / q.of : 0, n = m.n - sure, r = HG.rate(m.wins - (mode === 'def' ? 0 : sure), n);
+  return `<div class="tile${hero ? ' hero' : ''}"><div class="k">${esc(lab)}</div><div class="v">${esc(at('ppS', sgn(m.v, n2)))}</div><div class="d">${esc(at(mode === 'def' ? 'heldR' : 'winR', pct(m.w)))} · ${n ? HG.html.rate({n, pm: r.pm * n / m.n}) : esc(at('qwOnly'))}</div></div>`; };
+// a gain: points per set with its ±, and the win rate beside it
+const gain = x => `<span class="imp-gain">${esc(at('ppS', sgn(x.d, n2)))}<small>${pmHtml(x)} · ${esc(pp(x.dw))}</small></span>`;
+const hintOf = cs => cs.some(c => c.hint) ? `<p class="ai-note pk-aihint">${esc(cs.find(c => c.hint).hint())}</p>` : '';
+const qwHtml = q => q.n ? `<p class="ai-warn" id="pcQw">${esc(at(!q.def ? 'qwAtk' : q.n === q.of ? 'qwAll' : 'qwDef', q.n, q.of, fmt(q.mine), fmt(q.need)))}</p>` : '';
+// what "Automatisch verbessern" did: before and now on the same new matches, every change, the way back
+function autoHtml() {
+  const A = AC.auto; if (!A) return '';
+  if (A.undone) return `<p class="ai-none" id="pcAutoT">${esc(at('autoUndone'))}</p>`;
+  const head = g => `<div class="ai-ch"><b id="pcAutoT">${esc(at('autoT'))}</b>${g ? gain(g) : ''}</div>`, n = A.steps.length;
+  if (!n) return `<div class="ai-combo">${head()}<p class="ai-p">${esc(at(A.changed ? 'autoChanged' : A.stopped ? 'stopped' : 'autoNone'))}</p></div>`;
+  return `<div class="ai-combo pk-aauto">${head(A.cmp && A.cmp.gain)}
+    ${A.cmp ? `<div class="tiles pk-aitiles">${tile(at('autoBefore'), A.cmp.before, A.mode, false, A.cmp.qwWas)}${tile(at('autoNow'), A.cmp.after, A.mode, true, A.cmp.qwNow)}</div>` : ''}
+    <p class="ai-p">${esc(n === 1 ? at('autoStep1') : at('autoSteps', n, A.rounds))}${A.changed ? '. ' + esc(at('autoChanged')) : A.stopped ? '. ' + esc(at('autoStop')) : A.failed ? '. ' + esc(at('autoFail')) : ''}</p>
+    <ol class="pk-aol">${A.steps.map(c => `<li>${esc(c.txt())}</li>`).join('')}</ol>${hintOf(A.steps)}
+    <div class="ai-qb">${canUndo() ? `<button type="button" class="btn" id="pcUndo">${esc(at('autoUndo'))}</button>` : ''}<button type="button" class="btn" data-pcsim="${A.side}">${esc(at('toMatchSim'))}</button></div></div>`;
+}
 function resHtml(res) {
   const stale = res.key !== keyOf(S[res.side]), applied = [...res.applied];
   const good = res.list.filter(x => x.c.cat !== 'upg'), upg = res.list.filter(x => x.c.cat === 'upg');
   const clash = x => applied.some(a => a !== x && clashes(a.c, x.c));
-  const gain = x => `<span class="imp-gain">${esc(at('ppS', sgn(x.d, n2)))}<small>${esc(pp(x.dw))}</small></span>`;
   const piecesHtml = (x, key) => !x.c.pieces ? '' : `<details class="ai-sgp" data-pcopen="${key}" ${AC.open.has(key) ? 'open' : ''}><summary>${esc(at('pieces'))}</summary><div class="ai-sgt">${x.c.pieces.map(p => `<div class="ai-sgr"><span class="ai-pi sm">${HFH.POTIMG && HFH.POTIMG.icon && HFH.POTIMG.icon[p.set] ? `<img src="${HFH.POTIMG.icon[p.set]}" alt="">` : ''}<b>${esc(p.slot)}</b></span><span class="ai-sgm"><b>${esc(p.set)} +${+p.lv || 0}</b> · ${esc(p.main || '')}<small>${Object.entries(p.rolls || {}).map(([k, n]) => `${esc(k)} ${n}×`).join(' · ')}</small></span><span class="ai-sgf">${esc(p.char ? (+p.char === x.c.pid ? at('hasIt') : at('fromChar', nm(+p.char))) : at('fromInv'))}</span></div>`).join('')}</div></details>`;
-  const row = (x, i, u) => { const done = res.applied.has(x), cl = !done && clash(x);
+  const row = (x, i, u) => { const done = res.applied.has(x), cl = !done && clash(x), to = {u: 'upg', n: 'near'}[u] || 'apply';   // u: u = an upgrade, n = too close
     return `<div class="ai-sg${done ? ' done' : ''}"><span class="imp-cat k-${CATK[x.c.cat]}">${esc(at('k' + x.c.cat))}</span><span class="ai-sgd">${esc(x.c.txt())}</span>${gain(x)}
-      ${done ? `<span class="ai-ok">✓ ${esc(at('applied'))}</span>` : `<button type="button" class="btn small" ${u ? `data-pcupg="${i}"` : `data-pcapply="${i}"`} ${stale || cl ? 'disabled' : ''}>${esc(at(u ? 'upgApply' : 'apply'))}</button>`}
-      ${cl ? `<p class="ai-note">${esc(at('clash'))}</p>` : ''}${piecesHtml(x, (u ? 'u' : 's') + i)}</div>`; };
+      ${done ? `<span class="ai-ok">✓ ${esc(at('applied'))}</span>` : `<button type="button" class="btn small" data-pc${to}="${i}" ${stale || cl ? 'disabled' : ''}>${esc(at(x.c.cat === 'upg' ? 'upgApply' : 'apply'))}</button>`}
+      ${cl ? `<p class="ai-note">${esc(at('clash'))}</p>` : ''}${hintOf([x.c])}${piecesHtml(x, (u || 's') + i)}</div>`; };
   const C = res.combo, comboOk = C.length && !stale && C.some(x => !res.applied.has(x)) && C.every(x => res.applied.has(x) || !clash(x));
   const groups = GRP.map(([k, l]) => [l, good.map((x, i) => [x, i]).filter(([x]) => x.c.cat === k)]).filter(([, xs]) => xs.length);
-  const hasPotMem = [...C, ...good].some(x => x.c.cat === 'mem' || x.c.cat === 'pot');
-  return `<div class="tiles pk-aitiles">${tile(at('your'), res.base, res.mode)}${res.after && C.length ? tile(at('after'), res.after, res.mode).replace('class="tile"', 'class="tile hero"') : ''}</div>
+  const hasPotMem = [...C, ...good, ...res.near].some(x => x.c.cat === 'mem' || x.c.cat === 'pot');
+  return `${AC.auto && AC.auto.cmp ? '' : `<div class="tiles pk-aitiles" id="pcResT">${tile(at('your'), res.base, res.mode, false, res.qw)}${res.after && C.length ? tile(at('after'), res.after, res.mode, true, res.qwAfter) : ''}</div>`}
     ${stale ? `<p class="ai-warn">${esc(at('stale'))}</p>` : ''}
-    ${C.length ? `<div class="ai-combo"><div class="ai-ch"><b>${esc(at('comboT'))}</b><span class="imp-gain">${esc(at('ppS', sgn(res.after.v - res.base.v, n2)))}<small>${esc(pp(res.after.w - res.base.w))}</small></span></div>
-      <p class="ai-p">${esc(at('comboD', C.length))}</p><ol>${C.map(x => `<li class="${res.applied.has(x) ? 'done' : ''}">${esc(x.c.txt())}</li>`).join('')}</ol>
-      <div class="ai-qb"><button type="button" class="btn primary" id="pcAll" ${comboOk ? '' : 'disabled'}>${esc(at('applyAll'))}</button>${res.applied.size ? `<button type="button" class="btn" id="pcSim">${esc(at('toMatchSim'))}</button>` : ''}</div></div>`
+    ${C.length ? `<div class="ai-combo"><div class="ai-ch"><b>${esc(at('comboT'))}</b>${gain(res.after.gain)}</div>
+      <p class="ai-p">${esc(at('comboD', C.length))}</p><ol>${C.map(x => `<li class="${res.applied.has(x) ? 'done' : ''}">${esc(x.c.txt())}</li>`).join('')}</ol>${hintOf(C.map(x => x.c))}
+      <div class="ai-qb"><button type="button" class="btn primary" id="pcAll" ${comboOk ? '' : 'disabled'}>${esc(at('applyAll'))}</button>${res.applied.size ? `<button type="button" class="btn" data-pcsim="${res.side}">${esc(at('toMatchSim'))}</button>` : ''}</div></div>`
       : res.comboNo ? `<p class="ai-warn">${esc(at('comboNo'))}</p>` : ''}
-    ${good.length ? `${C.length ? `<p class="ai-tsh">${esc(at('single'))}</p>` : ''}${groups.map(([l, xs]) => `<h4 class="ai-gh">${esc(at(l))}</h4><div class="ai-sgl">${xs.map(([x, i]) => row(x, i, false)).join('')}</div>`).join('')}` : `<p class="ai-none">${esc(at('nothing'))}</p>`}
+    ${good.length ? `${C.length ? `<p class="ai-tsh">${esc(at('single'))}</p>` : ''}${groups.map(([l, xs]) => `<h4 class="ai-gh">${esc(at(l))}</h4><div class="ai-sgl">${xs.map(([x, i]) => row(x, i)).join('')}</div>`).join('')}` : res.qw.def && res.qw.n === res.qw.of ? '' : `<p class="ai-none">${esc(at(res.base.v < 0 ? 'nothingLow' : 'nothing'))}</p>`}
+    ${res.near.length ? `<details class="ai-sgp pk-ainear" data-pcopen="near" ${AC.open.has('near') ? 'open' : ''}><summary>${esc(at('nearT', res.near.length))}</summary><p class="ai-p muted">${esc(at('nearD'))}</p><div class="ai-sgl">${res.near.map((x, i) => row(x, i, 'n')).join('')}</div></details>` : ''}
     ${hasPotMem ? `<p class="ai-p muted">${esc(at('inGame'))}</p>` : ''}
-    ${AC.cats.upg ? `<section class="ai-upg"><h4 class="ai-gh">${esc(at('cUpg'))}</h4><p class="ai-p muted">${esc(at('upgD'))}</p>${upg.length ? `<div class="ai-sgl">${upg.map((x, i) => row(x, i, true)).join('')}</div>` : `<p class="ai-p">${esc(at('upgNone'))}</p>`}</section>` : ''}
+    ${res.upg ? `<section class="ai-upg"><h4 class="ai-gh">${esc(at('cUpg'))}</h4><p class="ai-p muted">${esc(at('upgD'))}</p>${upg.length ? `<div class="ai-sgl">${upg.map((x, i) => row(x, i, 'u')).join('')}</div>` : `<p class="ai-p">${esc(at('upgNone'))}</p>`}</section>` : ''}
     <p class="ai-p muted">${esc(at('tested', fmt(res.tested), fmt(res.matches), timeTxt(res.secs * 1000)).replace(/\.\.$/, '.'))}</p>`;
 }
 
@@ -689,24 +748,27 @@ function bind(root) {
   $$('[data-pcstep]').forEach(b => b.addEventListener('click', () => stepTo(+b.dataset.pcstep)));
   const p = $1('#pcPrev'); if (p) p.addEventListener('click', () => stepTo(AC.step - 1));
   const n = $1('#pcNext'); if (n) n.addEventListener('click', () => stepTo(AC.step + 1));
-  $$('[data-pcmode]').forEach(b => b.addEventListener('click', () => { if (AC.run) return; AC.mode = b.dataset.pcmode; store.set('pcMode', AC.mode); if (AC.mode === 'def' && AC.field === 'opp') AC.field = 'top5'; AC.res = null; draw(`[data-pcmode="${AC.mode}"]`); }));
-  const f = $1('#pcField'); if (f) f.addEventListener('change', () => { AC.field = f.value; store.set('pcField', AC.field); AC.res = null; draw('#pcField'); });
-  $$('[data-pcg="pool"]').forEach(b => b.addEventListener('click', () => { if (AC.run) return; S.pool = b.dataset.pcv; store.set('pool', S.pool); rCache.clear(); AC.res = null; draw(`[data-pcv="${S.pool}"]`); }));
-  const sd = $1('#pcSide'); if (sd) sd.addEventListener('change', () => { AC.side = sd.value; store.set('pcSide', AC.side); AC.res = null; draw('#pcSide'); });
-  const sr = $1('#pcSrc'); if (sr) sr.addEventListener('change', () => { AC.src = sr.value; store.set('pcSrc', AC.src); rCache.clear(); AC.res = null; draw('#pcSrc'); });
+  $$('[data-pcmode]').forEach(b => b.addEventListener('click', () => { if (AC.run) return; AC.mode = b.dataset.pcmode; store.set('pcMode', AC.mode); if (AC.mode === 'def' && AC.field === 'opp') AC.field = 'top5'; AC.res = AC.auto = null; draw(`[data-pcmode="${AC.mode}"]`); }));
+  const f = $1('#pcField'); if (f) f.addEventListener('change', () => { AC.field = f.value; store.set('pcField', AC.field); AC.res = AC.auto = null; draw('#pcField'); });
+  $$('[data-pcg="pool"]').forEach(b => b.addEventListener('click', () => { if (AC.run) return; S.pool = b.dataset.pcv; store.set('pool', S.pool); rCache.clear(); AC.res = AC.auto = null; draw(`[data-pcv="${S.pool}"]`); }));
+  const sd = $1('#pcSide'); if (sd) sd.addEventListener('change', () => { AC.side = sd.value; store.set('pcSide', AC.side); AC.res = AC.auto = null; draw('#pcSide'); });
+  const sr = $1('#pcSrc'); if (sr) sr.addEventListener('change', () => { AC.src = sr.value; store.set('pcSrc', AC.src); rCache.clear(); AC.res = AC.auto = null; draw('#pcSrc'); });
   $$('[data-pcgo]').forEach(b => b.addEventListener('click', () => { S.side = sideNow(); go('match'); }));
   $$('[data-pcinv]').forEach(b => b.addEventListener('click', () => go('inv')));
   const iv = invOn() ? $1('#pcInv') : null; if (iv) iv.addEventListener('click', () => { const k = api.applyInvSide(sideNow()); AC.res = null; draw('#pcInv'); toast(at('invDone'), String(k)); });
   $$('[data-pccat]').forEach(b => b.addEventListener('change', () => { AC.cats[b.dataset.pccat] = b.checked; store.set('pcCats', AC.cats); draw(`[data-pccat="${b.dataset.pccat}"]`); }));
   const ef = $1('#pcEff'); if (ef) ef.addEventListener('change', () => { AC.effort = ef.value; store.set('pcEffort', AC.effort); draw('#pcEff'); });
   const g = $1('#pcGo'); if (g) g.addEventListener('click', () => { start(); });
-  const st = $1('#pcStop'); if (st) st.addEventListener('click', () => { if (AC.run) { AC.run.stop = true; st.textContent = at('stopping'); } });
+  const au = $1('#pcAuto'); if (au) au.addEventListener('click', () => { start(true); });
+  const un = $1('#pcUndo'); if (un) un.addEventListener('click', undoAuto);
+  $$('[data-pcsim]').forEach(b => b.addEventListener('click', () => { S.side = b.dataset.pcsim; go('match'); }));
+  const st = $1('#pcStop'); if (st) st.addEventListener('click', () => { const R = AC.run; if (!R) return; R.stop = true; st.textContent = at('stopping'); if (R.runner) R.runner.stop(); });
   const res = AC.res; if (!res) return;
   const good = res.list.filter(x => x.c.cat !== 'upg'), upg = res.list.filter(x => x.c.cat === 'upg');
   $$('[data-pcapply]').forEach(b => b.addEventListener('click', () => { const x = good[+b.dataset.pcapply]; if (x) applyItems([x]); }));
+  $$('[data-pcnear]').forEach(b => b.addEventListener('click', () => { const x = res.near[+b.dataset.pcnear]; if (x) applyItems([x]); }));
   $$('[data-pcupg]').forEach(b => b.addEventListener('click', () => { const x = upg[+b.dataset.pcupg]; if (x) applyItems([x]); }));
   const all = $1('#pcAll'); if (all) all.addEventListener('click', () => applyItems(res.combo));
-  const sim = $1('#pcSim'); if (sim) sim.addEventListener('click', () => { S.side = res.side; go('match'); });
   $$('[data-pcopen]').forEach(d => d.addEventListener('toggle', () => { if (d.open) AC.open.add(d.dataset.pcopen); else AC.open.delete(d.dataset.pcopen); }));
 }
 return {html, bind, state: AC};

@@ -8,10 +8,10 @@ let fails = 0; const say = console.log, ok = (c, m) => { say((c ? "ok   " : "FAI
 const { raw, uid } = w, FACE = /^[a-z2-9]{16}$/; console.log = () => {};
 const own = o => o.as ?? o.web, admin = o => own(o) === 5, bot = o => !!o.bot;
 
-// ---------- Konto-IDs: alle Anfragen aller Dienste (Discord-Bot und Aufsicht brauchen sie, die Community-Seite steht in /legal/)
+// ---------- Konto-IDs: alle Anfragen aller Dienste (Discord-Bot und Aufsicht brauchen sie)
 { const bad = []; let n = 0;
   for (const [name, svc, q, o] of F) {
-    if (bot(o) || admin(o) || svc.startsWith("com:") || svc === "client:link/poll") continue;   // link/poll: das eigene Konto, frisch verbunden
+    if (bot(o) || admin(o) || svc === "client:link/poll") continue;   // link/poll: das eigene Konto, frisch verbunden
     w.back(); const r = await w.call(svc, q, o), text = JSON.stringify(r.j) || ""; n++;
     const seen = uid.filter((u, i) => i !== own(o) && text.includes(u.slice(1))); if (seen.length) bad.push(`${name}: ${seen.length}`);
   }
@@ -28,9 +28,9 @@ await w.call("client/chat", "", { as: 1, body: { op: "send", room: await code(0)
 const a = await places(), all = new Set(Object.values(a)), face = a.Chat;
 ok(all.size === 1 && FACE.test(face), `dieselbe Person hat überall dieselbe Nummer${all.size === 1 ? "" : "  → " + JSON.stringify(a)}`);
 ok((await w.call("client/social", "", as(1))).j.me.avatar === w.n(`SELECT avatar FROM users WHERE id = ?`, uid[1]), "das eigene Bild kommt wie bisher");
-raw.prepare(`UPDATE users SET name = 'Spieler 1', avatar = '' WHERE id = ?`).run(uid[2]);
+let NOPIC; raw.prepare(`UPDATE users SET name = 'Spieler 1', avatar = '' WHERE id = ?`).run(uid[2]);
 await w.call("client/chat", "", { as: 2, body: { op: "send", room: "main", body: "ich heiße genauso", key: "gleich-0001" } });
-{ const l = (await w.call("client/chat", "?room=main", as(3))).j.msgs.filter(m => m.name === "Spieler 1"); ok(l.length === 2 && l[0].avatar !== l[1].avatar && FACE.test(l[1].avatar), "zwei mit demselben Namen bleiben zwei, auch ohne Bild"); }
+{ const l = (await w.call("client/chat", "?room=main", as(3))).j.msgs.filter(m => m.name === "Spieler 1"); ok(l.length === 2 && l[0].who !== l[1].who && l.every(m => FACE.test(m.who)) && l[1].avatar === "", "zwei mit demselben Namen bleiben zwei, auch ohne Bild"); NOPIC = l[1].who; }
 
 const real = globalThis.fetch, asked = []; let answer = () => new Response(new Uint8Array([0x89, 0x50, 0x4e, 0x47]), { headers: { "content-type": "image/png" } });
 globalThis.fetch = async (u, o) => String(u).startsWith("https://cdn.discordapp.com/") ? (asked.push(String(u)), answer()) : real(u, o);
@@ -40,17 +40,17 @@ const img = (id, o = as(3)) => w.call("client/people", "?img=" + id, o);
   ok((await img(face, {})).s === 401 && asked.length === 1, "ohne Anmeldung gibt es kein Bild"); }
 { const r = await img(face.replace(/^./, c => c === "a" ? "b" : "a")); ok(r.s === 404 && asked.length === 1, "unbekannte Nummer: 404, ohne Discord zu fragen"); }
 { answer = () => new Response("weg", { status: 404 }); const x = (await img(face)).s; answer = () => new Response("kaputt", { status: 503 }); const y = (await img(face)).s; answer = () => { throw new Error("kein Netz"); }; const z = (await img(face)).s;
-  ok(x === 404 && y >= 500 && z >= 500, `Discord kennt das Bild nicht mehr: 404, antwortet Discord nicht: Fehler des Servers (${x}, ${y}, ${z})`); }
-{ const l = (await w.call("client/chat", "?room=main", as(3))).j.msgs.filter(m => m.name === "Spieler 1"), n = asked.length; ok((await img(l[1].avatar)).s === 404 && asked.length === n, "wer kein Bild hat: 404, ohne Discord zu fragen"); }
+  ok(x === 404 && y === 404 && z === 404, `Discord kennt das Bild nicht mehr oder antwortet nicht: 404, nie ein kaputtes Bild (${x}, ${y}, ${z})`); }
+{ const n = asked.length; ok((await img(NOPIC)).s === 404 && asked.length === n, "wer kein Bild hat: 404, ohne Discord zu fragen"); }
 raw.prepare(`UPDATE users SET avatar = '../../x?' WHERE id = ?`).run(uid[1]); { const n = asked.length; ok((await img(face)).s === 404 && asked.length === n, "nur Bilder in der Form von Discord"); }
 globalThis.fetch = real;
 { // die Nummern der Personen entstehen beim ersten Mal, auch wenn zwei Abrufe zugleich kommen
-  w.back(); raw.exec(`UPDATE client_people SET face = NULL`); w.slow(true);
+  w.back(); raw.exec(`DELETE FROM client_faces`); w.slow(true);
   const l = await Promise.all(Array.from({ length: 6 }, (_, i) => w.call("client/chat", "?room=main", { as: 3, i: i % 2 }))); w.slow(false);
-  const f = l.map(r => JSON.stringify(r.j.msgs.map(m => m.avatar))); ok(new Set(f).size === 1 && !f[0].includes('""'), "sechs Abrufe zugleich: alle bekommen dieselbe Nummer");
-  const n = w.count.n; await w.call("client/chat", "?room=main", as(3)); const q1 = w.count.n - n; ok(q1 === 3, `danach wird dafür nichts mehr geschrieben (${q1} Abfragen)`);
-  const rows = await faces(w.env.ACCOUNTS_DB, [{ uid: "d999999999999999999" }, { uid: uid[1] }]); ok(!w.n(`SELECT COUNT(*) FROM client_people WHERE uid = 'd999999999999999999'`) && rows[0].avatar === "" && FACE.test(rows[1].avatar), "für ein eben gelöschtes Konto wird nichts mehr angelegt");
-  raw.exec(`UPDATE client_people SET face = NULL`); w.fail.on = /INSERT/; const r = await w.call("client/chat", "?room=main", as(3)); w.fail.on = null;
+  const f = l.map(r => JSON.stringify(r.j.msgs.map(m => [m.who || "", m.avatar]))); ok(new Set(f).size === 1 && !f[0].includes('""'), "sechs Abrufe zugleich: alle bekommen dieselbe Nummer");
+  const n = w.count.n; await w.call("client/chat", "?room=main", as(3)); const q1 = w.count.n - n; ok(q1 === 4, `danach wird dafür nichts mehr geschrieben (${q1} Abfragen)`);
+  const rows = await faces(w.env.ACCOUNTS_DB, [{ uid: "d999999999999999999" }, { uid: uid[1] }]); ok(!w.n(`SELECT COUNT(*) FROM client_faces WHERE uid = 'd999999999999999999'`) && rows[0].face === "" && FACE.test(rows[1].face), "für ein eben gelöschtes Konto wird nichts mehr angelegt");
+  raw.exec(`DELETE FROM client_faces`); w.fail.on = /INSERT/; const r = await w.call("client/chat", "?room=main", as(3)); w.fail.on = null;
   ok(r.s === 200 && r.j.msgs.length && r.j.msgs.every(m => m.avatar === ""), "Schreiben geht gerade nicht: der Chat bleibt lesbar, nur ohne Bilder"); }
 
 // ---------- Namen: egal was gespeichert ist

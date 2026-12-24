@@ -18,16 +18,18 @@
 //          reason = spam|abuse|copyright|personal|illegal|other (17.12.2026, Seite /legal/#report), note = Freitext bis 500 Zeichen
 //   GET    /api/com/reports                  → {items:[{target, n, last, hidden, reasons:{…}, notes:[…], preview, post}]}   nur Emder
 //   POST   /api/com/hide {target, on}                                nur Emder
+//   GET    /api/com/face/<Nummer>            → das Discord-Bild des Verfassers. `avatar` in den Antworten ist diese Nummer: Die Adresse bei Discord
+//          enthält die Discord-ID, und lesen darf hier jeder
 //   GET    /api/com/inbox                    → {n, items}  neue Vorschläge und Kommentare zu den eigenen Beiträgen
 //   POST   /api/com/inbox/seen
 // Speicher: D1 ACCOUNTS_DB (Tabellen legt die Datei selbst an). Ohne ACCOUNTS_DB: 503 {error:"off"}.
-import { sessionUser, isAdmin } from "../../../chat-api/token.js";
+import { sessionUser, isAdmin, noTable } from "../../../chat-api/token.js";
 import { take } from "../../../chat-api/limit.js";
 import { memo } from "../../../chat-api/memo.js";
 import { hasRoom } from "../../../chat-api/room.js";
 import { once, addColumns } from "../../../chat-api/once.js";
 import { readJson, badBody } from "../../../chat-api/body.js";
-import { clean, nameOf } from "../../../chat-api/people.js";
+import { clean, cleanLine, nameOf, faces, faceOf } from "../../../chat-api/people.js";
 
 const MAX = { title: 80, body: 1500, comment: 800, team: 220 * 1024, heads: 8 * 1024, snap: 1.5 * 1024 * 1024 };
 const PER_DAY = { post: 10, comment: 80, sug: 30, report: 30 };
@@ -39,8 +41,10 @@ const SCHEMA = [
   `CREATE INDEX IF NOT EXISTS com_posts_u ON com_posts (uid)`,
   `CREATE TABLE IF NOT EXISTS com_comments (id INTEGER PRIMARY KEY AUTOINCREMENT, target TEXT NOT NULL, uid TEXT NOT NULL, uname TEXT, avatar TEXT, created INTEGER, body TEXT, hidden INTEGER NOT NULL DEFAULT 0)`,
   `CREATE INDEX IF NOT EXISTS com_comments_t ON com_comments (target, id)`,
+  `CREATE INDEX IF NOT EXISTS com_comments_u ON com_comments (uid)`,
   `CREATE TABLE IF NOT EXISTS com_sugs (id INTEGER PRIMARY KEY AUTOINCREMENT, post TEXT NOT NULL, uid TEXT NOT NULL, uname TEXT, avatar TEXT, created INTEGER, body TEXT, heads TEXT, team TEXT, seen INTEGER NOT NULL DEFAULT 0, hidden INTEGER NOT NULL DEFAULT 0)`,
   `CREATE INDEX IF NOT EXISTS com_sugs_p ON com_sugs (post, id)`,
+  `CREATE INDEX IF NOT EXISTS com_sugs_u ON com_sugs (uid)`,
   `CREATE TABLE IF NOT EXISTS com_reports (target TEXT NOT NULL, uid TEXT NOT NULL, created INTEGER, PRIMARY KEY (target, uid))`,
   `CREATE TABLE IF NOT EXISTS com_seen (uid TEXT PRIMARY KEY, t INTEGER)`
 ];
@@ -49,11 +53,16 @@ const ensure = once(async db => {
   // done: 0 = offen, 1 = entschieden, 2 = entschieden und danach von derselben Person noch einmal gemeldet
   await addColumns(db, { com_reports: { reason: "TEXT", note: "TEXT", done: "INTEGER NOT NULL DEFAULT 0" } });
 });
+// Bilder gibt es hier ohne Anmeldung nur von Leuten, von denen gerade etwas zu sehen ist. Wer nur im Chat ist, den zeigt client/people mit Anmeldung
+// Unter einem ausgeblendeten Beitrag sieht auch niemand mehr Vorschläge und Kommentare
+const SEEN_HERE = `SELECT 1 AS x FROM client_faces f WHERE f.id = ? AND (EXISTS (SELECT 1 FROM com_posts WHERE uid = f.uid AND hidden = 0)
+  OR EXISTS (SELECT 1 FROM com_sugs s JOIN com_posts p ON p.id = s.post AND p.hidden = 0 WHERE s.uid = f.uid AND s.hidden = 0)
+  OR EXISTS (SELECT 1 FROM com_comments c LEFT JOIN com_posts p ON p.id = substr(c.target, 3) WHERE c.uid = f.uid AND c.hidden = 0 AND (c.target NOT LIKE 'p:%' OR p.hidden = 0)))`;
 const json = (d, s = 200, h = {}) => new Response(JSON.stringify(d), { status: s, headers: Object.assign({ "content-type": "application/json; charset=utf-8", "cache-control": "no-store" }, h) });
 const err = (m, s = 400) => json({ error: m }, s);
 function newId() { const A = "abcdefghijkmnpqrstuvwxyz23456789", b = crypto.getRandomValues(new Uint8Array(8)); return [...b].map(x => A[x % A.length]).join(""); }
 const PID = /^[a-z2-9]{8}$/, VID = /^v:[a-z0-9][a-z0-9_-]{0,60}$/;
-const line = (s, n) => clean(String(s == null ? "" : s).replace(/\s+/g, " "), n);
+const line = (s, n) => cleanLine(s == null ? "" : String(s), n);
 
 async function userOf(req, env) {
   const u = await sessionUser(req, env.ACCOUNTS_DB);
@@ -84,10 +93,12 @@ const teamOf = t => { if (!t || typeof t !== "object" || Array.isArray(t)) retur
 const parse = s => { try { return s ? JSON.parse(s) : null; } catch (e) { return null; } };
 const postRow = (r, u, full) => ({
   id: r.id, kind: r.kind, mode: r.mode, ver: r.ver, title: r.title, body: full ? r.body : String(r.body || "").slice(0, 280), heads: parse(r.heads),
-  name: nameOf(r.uname), avatar: r.avatar || "", created: r.created, comments: r.n_com, sugs: r.n_sug, snap: !!r.has_snap, solved: !!r.solved, hidden: !!r.hidden,
+  name: r.name, avatar: r.avatar || "", created: r.created, comments: r.n_com, sugs: r.n_sug, snap: !!r.has_snap, solved: !!r.solved, hidden: !!r.hidden,
   mine: !!(u && u.id === r.uid), ...(full ? { team: parse(r.team) } : {})
 });
-const comRow = (r, u, owner) => ({ id: r.id, name: nameOf(r.uname), avatar: r.avatar || "", created: r.created, body: r.body, hidden: !!r.hidden, mine: !!(u && u.id === r.uid), can: !!(u && (u.id === r.uid || u.admin || owner)) });
+const comRow = (r, u, owner) => ({ id: r.id, name: r.name, avatar: r.avatar || "", created: r.created, body: r.body, hidden: !!r.hidden, mine: !!(u && u.id === r.uid), can: !!(u && (u.id === r.uid || u.admin || owner)) });
+// Name und Bild der Verfasser, wie andere sie sehen dürfen (vor postRow und comRow)
+const shown = (env, ...lists) => faces(env.ACCOUNTS_DB, lists.flat().map(r => Object.assign(r, { name: r.uname })));
 const POST_COLS = `id, uid, uname, avatar, created, kind, mode, ver, title, body, heads, n_com, n_sug, hidden, solved, (snap IS NOT NULL) AS has_snap`;
 
 async function listPosts(env, url, u) {
@@ -98,8 +109,8 @@ async function listPosts(env, url, u) {
   else if (!(u && u.admin)) { w.push(u ? "(hidden = 0 OR uid = ?)" : "hidden = 0"); if (u) b.push(u.id); }
   const before = +q.get("before") || 0; if (before) { w.push("created < ?"); b.push(before); }
   const rs = await env.ACCOUNTS_DB.prepare(`SELECT ${POST_COLS} FROM com_posts ${w.length ? "WHERE " + w.join(" AND ") : ""} ORDER BY created DESC LIMIT ${PAGE + 1}`).bind(...b).all();
-  const rows = rs.results || [];
-  return json({ posts: rows.slice(0, PAGE).map(r => postRow(r, u, false)), more: rows.length > PAGE, me: meOf(u) });
+  const rows = rs.results || [], page = await shown(env, rows.slice(0, PAGE));
+  return json({ posts: page.map(r => postRow(r, u, false)), more: rows.length > PAGE, me: meOf(u) });
 }
 async function createPost(req, env, u) {
   // Obergrenze so, dass auch ein Team voller japanischer Zeichen mit dem Konto (hier noch Base64) in eine Zeile der Datenbank passt (2 MB)
@@ -140,11 +151,12 @@ async function getPost(env, id, u) {
     db.prepare(COMMENTS).bind("p:" + id).all(),
     db.prepare(`SELECT * FROM (SELECT id, uid, uname, avatar, created, body, heads, seen, hidden FROM com_sugs WHERE post = ? ORDER BY id DESC LIMIT 100) ORDER BY id`).bind(id).all()
   ]);
-  const vis = x => !x.hidden || adm || (u && u.id === x.uid);
+  const vis = x => !x.hidden || adm || (u && u.id === x.uid), cl = (cs.results || []).filter(vis), sl = (ss.results || []).filter(vis);
+  await shown(env, r, cl, sl);
   return json({
     post: postRow(r, u, true),
-    comments: (cs.results || []).filter(vis).map(x => comRow(x, u, owner)),
-    sugs: (ss.results || []).filter(vis).map(x => Object.assign(comRow(x, u, owner), { heads: parse(x.heads), fresh: owner && !x.seen })),
+    comments: cl.map(x => comRow(x, u, owner)),
+    sugs: sl.map(x => Object.assign(comRow(x, u, owner), { heads: parse(x.heads), fresh: owner && !x.seen })),
     me: meOf(u)
   });
 }
@@ -160,6 +172,7 @@ async function getSug(env, n, u) {
   const owner = !!(u && u.id === p.uid);
   if ((s.hidden || p.hidden) && !(u && (u.admin || owner || u.id === s.uid))) return err("not_found", 404);
   if (owner && !s.seen) await db.prepare(`UPDATE com_sugs SET seen = 1 WHERE id = ?`).bind(n).run().catch(e => console.log("com, gesehen:", String(e && e.message).slice(0, 200)));   // der Vorschlag ist gelesen, das Merken holt der nächste Aufruf nach
+  await shown(env, s, p);
   return json({ sug: Object.assign(comRow(s, u, owner), { heads: parse(s.heads), team: parse(s.team) }), post: postRow(p, u, false) });
 }
 // Zähler am Beitrag: immer neu gezählt statt eins dazu oder weg, so stimmt er auch nach zwei Aufrufen zur selben Zeit
@@ -184,7 +197,8 @@ async function listComments(env, url, u) {
   const target = String(url.searchParams.get("target") || ""); if (!VID.test(target)) return err("bad_target");
   const rs = await env.ACCOUNTS_DB.prepare(COMMENTS).bind(target).all();
   const adm = !!(u && u.admin);
-  return json({ comments: (rs.results || []).filter(x => !x.hidden || adm || (u && u.id === x.uid)).map(x => comRow(x, u, false)), me: meOf(u) });
+  const rows = await shown(env, (rs.results || []).filter(x => !x.hidden || adm || (u && u.id === x.uid)));
+  return json({ comments: rows.map(x => comRow(x, u, false)), me: meOf(u) });
 }
 // Zahl der Kommentare je Video, für alle Videos zusammen gezählt und gemerkt: so ist es gleich, wonach eine Seite fragt
 const COUNTS = memo(60e3), ofVideos = db => COUNTS.get(db, "v", async () => Object.fromEntries(((await db.prepare(`SELECT target, COUNT(*) AS n FROM com_comments WHERE target > 'v:' AND target < 'v;' AND hidden = 0 GROUP BY target`).all()).results || []).map(r => [r.target, r.n])));
@@ -312,6 +326,7 @@ export async function onRequest({ request: req, env, params }) {
     if (a === "comments" && !b) return m === "GET" ? await listComments(env, url, u) : m === "POST" ? await addComment(req, env, u, null) : err("method", 405);
     if (a === "comments" && /^\d{1,12}$/.test(b || "") && m === "DELETE") return await del(env, u, "comments", b);
     if (a === "counts" && m === "GET") return await counts(env, url);
+    if (a === "face" && m === "GET") return /^[a-z2-9]{16}$/.test(b || "") && await env.ACCOUNTS_DB.prepare(SEEN_HERE).bind(b).first().catch(noTable()) && await faceOf(env.ACCOUNTS_DB, b) || err("not_found", 404);
     if (a === "report" && m === "POST") return await report(req, env, u);
     if (a === "reports" && m === "GET") return u && u.admin ? await reportList(env) : err("forbidden", 403);
     if (a === "hide" && m === "POST") {
