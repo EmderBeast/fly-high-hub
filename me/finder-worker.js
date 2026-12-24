@@ -4,7 +4,7 @@
 self.window = self;   // so erwartet es der Kern
 let S = null;         // alles für die laufende Suche
 
-// a = {reg, b, karten: me/data.js cards, eigene: [ids], stand: {id: Skill-Summe oder ganzer Spieler}, klasse: {id: Klasse im Modell},
+// a = {reg, b, trick: Aufschlag-Trick erlaubt, karten: me/data.js cards, eigene: [ids], stand: {id: Skill-Summe oder ganzer Spieler}, klasse: {id: Klasse im Modell},
 //      konto: {cheer, coll, bstar} aus dem CC-Simulator, karten: [ids], die für die Sammlungs-Bonds zählen}
 async function start(a) {
   const hole = async p => { const r = await fetch('../sim/core/' + p); if (!r.ok) throw new Error(p + ': ' + r.status); return r.json(); };
@@ -13,7 +13,7 @@ async function start(a) {
   const F = self.HFHFinder, M = self.HFHFinderModell, K = F.tabelle(a.karten, M.ids), O = F.plan(M.ids.length), W = F.gewichte(M, a.reg), B = F.bauer({ HFH: self.HFH, D: self.HFH.loadData(daten) }, M);
   const nr = ids => ids.map(id => K.ix.get(id)).filter(i => i != null), lv = new Uint8Array(M.ids.length); M.ids.forEach((id, i) => { lv[i] = a.klasse[id] == null ? 5 : a.klasse[id]; });
   const meine = new Set(a.konto.karten), stand = i => a.stand[M.ids[i]] || 14, werte = B.kontoWerte(a.konto, id => { const s = meine.has(id) && a.stand[id]; return s && s.id ? s : s ? { lv: 80 } : null; });
-  S = { a, F, M, K, O, W, B, lv, A: F.kader(K, nr(a.eigene), nr(M.bank), M.haupt[a.reg]), team: x => B.team(a.reg, x, stand, werte) };
+  S = { a, F, M, K, O, W, B, lv, A: F.kader(K, nr(a.eigene), nr(M.bank), M.haupt[a.reg], a.trick), team: x => B.team(a.reg, x, stand, werte) };
   return { kern: liste.version };
 }
 // Was hub/teamtested.js („Im Spiel getestet?“) über dieses Team wissen muss, ohne die ganzen Spieldaten: die Karten mit Skill-Namen, Memorys, Bonds

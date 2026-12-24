@@ -28,7 +28,6 @@ function konto(rnd, reg) {
 const voll = reg => ({ own: da(reg), lv: new Uint8Array(n).fill(5) });
 
 // ---------------------------------------------------------------- Die bekannten Bestteams (HFH.PTEAM) als Team x mit Platznummern, je Boss und Hauptangreifer nur verschiedene
-// Den Aufschlag-Trick (ersten Ball absichtlich verlieren) lässt die Suche weg: Er steht nicht im Team, sondern in der Bedienung
 function bekannte(reg) {
   const C = motor(), P = C.PTEAM[reg].T, out = [], schon = new Set(); let weg = 0;
   for (const id of Object.keys(P)) for (const sp of Object.keys(P[id])) {
@@ -39,7 +38,7 @@ function bekannte(reg) {
       if (e[k] === s[k]) { e[k] = u.in; r[k] = b; } else if (!z.length && b > r[k]) { z = [k, nr(e[k]), b]; e[k] = u.in; } else { geht = false; break; }
     }
     const m = t.attackRest || (t.priority || [])[0] || (t.opening || [])[0], f = t.finisher && K.macher.includes(nr(t.finisher)) ? Math.min(2, +t.finishPoint || 1) : 0;
-    const x = { b: F.BOSS.indexOf(sp), m: nr(m), s: s.map(nr), e: e.map(nr), r, li: nr(t.libero.id), lf: Math.max(0, F.LF.indexOf(t.liberoFor || 'off')), x: [], g: 0, z, f };
+    const x = { b: F.BOSS.indexOf(sp), m: nr(m), s: s.map(nr), e: e.map(nr), r, li: nr(t.libero.id), lf: Math.max(0, F.LF.indexOf(t.liberoFor || 'off')), x: [], g: 0, z, f, a: t.concedeFirst ? 1 : 0 };
     x.x = bank().filter(i => (t.bench || []).some(p => p.id === ids[i]) && !x.e.includes(i) && x.z[1] !== i);
     if (!geht || !e.includes(m) || [x.m, x.li, ...x.s, ...x.e].some(i => i < 0) || new Set(x.s).size < 6 || new Set(x.e).size < 6) { weg++; continue; }
     const k = F.schluessel(x); if (!schon.has(k)) { schon.add(k); out.push({ x, id: +id }); }
@@ -102,7 +101,7 @@ function uebertragen(M) {
     const [a, z] = A.arten[arten.indexOf(q)], len = z - a;
     if (len === k * k) { for (let i = 0; i < k; i++) for (let j = 0; j < k; j++) if (neu[i] >= 0 && neu[j] >= 0) w[O[q] + neu[i] * n + neu[j]] = alt[a + i * k + j]; } // Paare
     else if (q === 'c' || q === 'l') { const s = len / k / 2; for (let r = 0; r < 2; r++) for (let i = 0; i < k; i++) if (neu[i] >= 0) for (let j = 0; j < s; j++) w[O[q] + (r * n + neu[i]) * s + j] = alt[a + (r * k + i) * s + j]; }
-    else if (['m', 'ml', 'mb', 'pe', 'cb', 'cs', 'ls', 'ps', 'csr', 'li', 'll', 'lb', 'bx'].includes(q)) { const s = len / k; for (let i = 0; i < k; i++) if (neu[i] >= 0) for (let j = 0; j < s; j++) w[O[q] + neu[i] * s + j] = alt[a + i * s + j]; }
+    else if (['m', 'ml', 'mb', 'pe', 'cb', 'cs', 'ls', 'ps', 'csr', 'li', 'll', 'lb', 'bx', 'ci', 'lx', 'tm', 'te', 'ts'].includes(q)) { const s = len / k; for (let i = 0; i < k; i++) if (neu[i] >= 0) for (let j = 0; j < s; j++) w[O[q] + neu[i] * s + j] = alt[a + i * s + j]; }
     else if (q !== 'g') for (let j = 0; j < len; j++) w[O[q] + j] = alt[a + j];
   }
   return w;

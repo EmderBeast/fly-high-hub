@@ -19,7 +19,7 @@ const JP = O.size, ALT = JP + 4, MAX = ALT + N * 4;   // zusätzliche Plätze, d
 let idx = new Int32Array(1 << 26), z = 0; const ptr = [0], y = [], aus_ = [], platz = new Int32Array(500), lv = new Uint8Array(N);
 for (const [r, f] of dateien) { const jp = r[0] === 'j', alt = altR.has(r); for (const zeile of fs.readFileSync(f, 'utf8').split('\n')) {
   if (!zeile) continue; const d = JSON.parse(zeile); if (d[9] <= 0) continue; for (const [i, l] of d[8]) lv[i] = l;
-  const c = F.merkmale(K, O, { b: d[0], m: d[1], s: d[2], e: d[3], r: d[4], li: d[5], lf: d[6], x: d[7], g: d[10] || 0, z: d[11] || [], f: d[12] || 0 }, lv, platz);
+  const c = F.merkmale(K, O, { b: d[0], m: d[1], s: d[2], e: d[3], r: d[4], li: d[5], lf: d[6], x: d[7], g: d[10] || 0, z: d[11] || [], f: d[12] || 0, a: d[14] || 0 }, lv, platz);
   if (z + c + 2 > idx.length) { const a = new Int32Array(idx.length * 2); a.set(idx); idx = a; }
   for (let i = 0; i < c; i++) if (platz[i] < O.g || platz[i] >= O.ro) idx[z++] = platz[i];   // die Ausrüstung ist schon abgezogen
   if (jp) idx[z++] = JP + d[0]; if (alt) idx[z++] = ALT + d[1] * 4 + d[0];
@@ -28,7 +28,7 @@ for (const [r, f] of dateien) { const jp = r[0] === 'j', alt = altR.has(r); for 
 const n = y.length; console.log(n, 'Teams,', O.size, 'Plätze,', Math.round(z / n), 'Merkmale je Team,', sek());
 let h = 12345; const probe = new Uint8Array(n); for (let i = 0; i < n; i++) { h = Math.imul(h ^ i, 16777619) >>> 0; probe[i] = (h >>> 8) % 16 === 0 ? 1 : 0; }
 let mu = 0, c = 0; for (let i = 0; i < n; i++) if (!probe[i]) { mu += y[i]; c++; } mu /= c;
-const ZUG = { b: .1, cn: .2, sc: .5, m: .3, ml: 1, ms: .1, mb: 2, c: .6, l: 2, pe: 4, cb: 3, cs: 1, ls: 3, ps: 6, csr: 3, sr: .1, k: .1, li: .6, ll: 2, lb: 3, lf: .5, bx: .5, xe: 5, xs: 6, p: 6, q: 9, xb: 4, g: 1, ro: .3, fi: .3 };
+const ZUG = { b: .1, cn: .2, sc: .5, m: .3, ml: 1, ms: .1, mb: 2, c: .6, l: 2, pe: 4, cb: 3, cs: 1, ls: 3, ps: 6, csr: 3, sr: .1, k: .1, li: .6, ll: 2, lb: 3, lf: .5, bx: .5, xe: 5, xs: 6, p: 6, q: 9, xb: 4, g: 1, ro: .3, fi: .3, rb: .3, ci: 3, lx: 3, lo: .5, tb: .1, tm: 1, te: 2, ts: 2 };
 const pen = new Float64Array(MAX).fill(.1); { const arten = Object.keys(ZUG).sort((a, b) => O[a] - O[b]); arten.forEach((k, i) => pen.fill(ZUG[k] * bremse, O[k], i + 1 < arten.length ? O[arten[i + 1]] : O.size)); pen.fill(2 * bremse, ALT); }
 const mal = v => { const r = new Float64Array(n); for (let i = 0; i < n; i++) { if (probe[i]) continue; let s = 0; for (let j = ptr[i]; j < ptr[i + 1]; j++) s += v[idx[j]]; r[i] = s; } return r; };
 const quer = r => { const v = new Float64Array(MAX); for (let i = 0; i < n; i++) { if (probe[i]) continue; const s = r[i]; for (let j = ptr[i]; j < ptr[i + 1]; j++) v[idx[j]] += s; } return v; };

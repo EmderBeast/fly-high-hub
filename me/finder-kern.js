@@ -9,7 +9,8 @@
 //   3. Die Zahl am Ende kommt nur aus frischen Matches. Sonst stünde da das Glück der Suche.
 // Karten sind im Modell Platznummern 0..n-1. Ein Team x = {b Boss, m Hauptangreifer, s [6] Start, e [6] am Ende, r [6] Wechsel nach Ballwechsel,
 // li Libero, lf für wen er kommt (Platz in LF), x [nur Bank], g Ausrüstung des Hauptangreifers (0 = die beste),
-// z [] oder [k, c, t]: auf Platz k spielt dazwischen noch c und geht nach Ballwechsel t wieder, f Punktmacher: 0 = keiner, 1 oder 2 = er macht den wievielten Punkt}
+// z [] oder [k, c, t]: auf Platz k spielt dazwischen noch c und geht nach Ballwechsel t wieder, f Punktmacher: 0 = keiner, 1 oder 2 = er macht den wievielten Punkt,
+// a Aufschlag-Trick: 1 = der erste Ballwechsel geht absichtlich verloren. Danach dreht sich das Team, und wer auf Platz 2 stand, schlägt den Rest des Matches auf}
 (function (root, factory) {
   const api = factory();
   if (typeof module === 'object' && module.exports) module.exports = api;
@@ -32,35 +33,41 @@
   }
 
   // ---------------------------------------------------------------- Schätzmodell: Summe aus Gewichten, log(Punkte + 1 Mio.)
+  // Plätze zählen so, wie das Team den Großteil des Matches steht, beim Aufschlag-Trick also nach der Drehung.
   // Merkmale: Boss, Konter-Tags, Schule, Hauptangreifer (Stufe, Platz, Boss), jede Karte (Stufe, Platz, Boss; r = eingewechselt), wer rausgeht und wann,
   // Libero, Bank, wie viele Zuspieler und Mittelblocker am Ende auf dem Feld stehen (ro), und alle Paare: Hauptangreifer × Karte (xe, xs), zusammen auf dem Feld (p), Starter × Feld danach (q), Bank × Feld (xb). g ist nicht
-  // gelernt, sondern gemessen: was Potentials, Memory und Coach des Hauptangreifers gegen diesen Boss bringen (die besten drei Fassungen). fi: Punktmacher je Boss
+  // gelernt, sondern gemessen: was Potentials, Memory und Coach des Hauptangreifers gegen diesen Boss bringen (die besten drei Fassungen). fi: Punktmacher je Boss.
+  // rb: wann gewechselt wird, je Boss und Trick, ci: wer wann reinkommt, lx und lo: für wen der Libero kommt (je Libero, je Boss), t…: was der Trick ausmacht
+  // (je Boss, Hauptangreifer, Karte auf dem Feld, Starter, der geht)
   function plan(n) {
     const o = { n, arten: [] }, add = (k, v) => { o[k] = z; o.arten.push([z, z += v]); }; let z = 0;
     [['b', 4], ['cn', 16], ['sc', 16], ['m', n], ['ml', n * 6], ['ms', 6], ['mb', n * 4], ['c', 2 * n], ['l', 12 * n], ['pe', n * 6], ['cb', n * 4], ['cs', n], ['ls', n * 6],
-      ['ps', n * 6], ['csr', n * 4], ['sr', 4], ['k', 5], ['li', n], ['ll', n * 6], ['lb', n * 4], ['lf', 25], ['bx', n], ['xe', n * n], ['xs', n * n], ['p', n * n], ['q', n * n], ['xb', n * n], ['g', n * 12], ['ro', 100], ['fi', 16]].forEach(a => add(...a));
+      ['ps', n * 6], ['csr', n * 4], ['sr', 4], ['k', 5], ['li', n], ['ll', n * 6], ['lb', n * 4], ['lf', 25], ['bx', n], ['xe', n * n], ['xs', n * n], ['p', n * n], ['q', n * n], ['xb', n * n], ['g', n * 12], ['ro', 100], ['fi', 16],
+      ['rb', 32], ['ci', n * 4], ['lx', n * 5], ['lo', 20], ['tb', 4], ['tm', n], ['te', n], ['ts', n]].forEach(a => add(...a));
     return Object.assign(o, { size: z });
   }
+  const RUND = [5, 0, 1, 2, 3, 4], GERADE = [0, 1, 2, 3, 4, 5];   // Platz nach der Drehung: 2 wird 1, 1 wird 6
   const FELD = new Int32Array(12), SCHULE = new Int32Array(64), ROLLE = new Int32Array(5), PLATZ = new Int32Array(400), LIB = [2, 3, 0, 1];
   // schreibt die Merkmale von x nach out und gibt ihre Zahl zurück. lv = Skill-Klasse je Karte
   function merkmale(K, O, x, lv, out) {
-    const n = O.n, m = x.m, b = x.b, E = FELD, tag = 1 << KONTER[b]; let z = 0, ne = 0, subs = 0, cnt = 0, ms = 0, schule = -1;
+    const n = O.n, m = x.m, b = x.b, E = FELD, tag = 1 << KONTER[b], trick = x.a ? 1 : 0, P = trick ? RUND : GERADE, rb = O.rb + trick * 16 + b * 4; let z = 0, ne = 0, subs = 0, cnt = 0, ms = 0, schule = -1;
     SCHULE.fill(0); ROLLE.fill(0); out[z++] = O.b + b;
     for (let k = 0; k < 6; k++) {
       const e = x.e[k], a = x.s[k];
       if (K.tags[a] & tag) cnt++;
       if (++SCHULE[K.schule[a]] === 4) schule = K.schule[a];
       ROLLE[K.pos[e]]++;
-      if (e === m) { ms = k; continue; }
+      if (e === m) { ms = P[k]; continue; }
       const r = e === a ? 0 : n; E[ne++] = e;
-      out[z++] = O.c + r + e; out[z++] = O.l + (r + e) * 6 + lv[e]; out[z++] = O.xe + m * n + e; out[z++] = O.pe + e * 6 + k; out[z++] = O.cb + e * 4 + b;
-      if (r) { const t = x.r[k] - 1; subs++; out[z++] = O.cs + a; out[z++] = O.ls + a * 6 + lv[a]; out[z++] = O.xs + m * n + a; out[z++] = O.ps + a * 6 + k; out[z++] = O.csr + a * 4 + t; out[z++] = O.sr + t; }
+      out[z++] = O.c + r + e; out[z++] = O.l + (r + e) * 6 + lv[e]; out[z++] = O.xe + m * n + e; out[z++] = O.pe + e * 6 + P[k]; out[z++] = O.cb + e * 4 + b; if (trick) out[z++] = O.te + e;
+      if (r) { const t = x.r[k] - 1; subs++; out[z++] = O.cs + a; out[z++] = O.ls + a * 6 + lv[a]; out[z++] = O.xs + m * n + a; out[z++] = O.ps + a * 6 + P[k]; out[z++] = O.csr + a * 4 + t; out[z++] = O.sr + t; out[z++] = rb + t; out[z++] = O.ci + e * 4 + (x.z[0] === k ? x.z[2] - 1 : t); if (trick) out[z++] = O.ts + a; }
     }
     // Wer nur dazwischen spielt, zählt wie ein Starter, der geht
     const zc = x.z.length ? x.z[1] : -1;
-    if (zc >= 0) { const t = x.z[2] - 1; subs++; out[z++] = O.cs + zc; out[z++] = O.ls + zc * 6 + lv[zc]; out[z++] = O.xs + m * n + zc; out[z++] = O.ps + zc * 6 + x.z[0]; out[z++] = O.csr + zc * 4 + t; out[z++] = O.sr + t; }
+    if (zc >= 0) { const t = x.z[2] - 1; subs++; out[z++] = O.cs + zc; out[z++] = O.ls + zc * 6 + lv[zc]; out[z++] = O.xs + m * n + zc; out[z++] = O.ps + zc * 6 + P[x.z[0]]; out[z++] = O.csr + zc * 4 + t; out[z++] = O.sr + t; out[z++] = rb + t; if (trick) out[z++] = O.ts + zc; }
     if (x.f) { const w = macher(K, x); if (w >= 0) out[z++] = O.fi + b * 4 + (w === K.macher[0] ? 0 : 2) + x.f - 1; }
-    const li = x.li; if (K.tags[li] & tag) cnt++;
+    if (trick) { out[z++] = O.tb + b; out[z++] = O.tm + m; }
+    const li = x.li; if (K.tags[li] & tag) cnt++; out[z++] = O.lx + li * 5 + x.lf; out[z++] = O.lo + b * 5 + x.lf;
     if (++SCHULE[K.schule[li]] === 4) schule = K.schule[li];
     out[z++] = O.cn + b * 4 + Math.max(0, Math.min(3, cnt - AB[KONTER[b]] + 1)); if (schule >= 0) out[z++] = O.sc + schule;
     out[z++] = O.g + (m * 4 + b) * 3 + (x.g || 0); out[z++] = O.m + m; out[z++] = O.ml + m * 6 + lv[m]; out[z++] = O.ms + ms; out[z++] = O.mb + m * 4 + b; out[z++] = O.k + subs;
@@ -84,13 +91,16 @@
   }
 
   // ---------------------------------------------------------------- Teams verändern
-  const kopie = x => ({ b: x.b, m: x.m, s: x.s.slice(), e: x.e.slice(), r: x.r.slice(), li: x.li, lf: x.lf, x: x.x.slice(), g: x.g || 0, z: x.z || [], f: x.f || 0 });
-  const schluessel = x => [x.b, x.m, x.s, x.e, x.r.map((r, k) => x.s[k] === x.e[k] ? 0 : r).join(''), x.li, x.lf, x.x.slice().sort((a, b) => a - b), x.g || 0, x.z, x.f].join('|');
+  const kopie = x => ({ b: x.b, m: x.m, s: x.s.slice(), e: x.e.slice(), r: x.r.slice(), li: x.li, lf: x.lf, x: x.x.slice(), g: x.g || 0, z: x.z || [], f: x.f || 0, a: x.a || 0 });
+  // Dasselbe Team ohne den Aufschlag-Trick (oder mit): so umgestellt, dass jeder dort steht, wo er sonst nach der Drehung stünde
+  const drehe = x => { const y = kopie(x), d = x.a ? 5 : 1; for (let k = 0; k < 6; k++) for (const q of ['s', 'e', 'r']) y[q][(k + d) % 6] = x[q][k]; if (x.z && x.z.length) y.z = [(x.z[0] + d) % 6, x.z[1], x.z[2]]; y.a = x.a ? 0 : 1; return y; };
+  const schluessel = x => [x.b, x.m, x.s, x.e, x.r.map((r, k) => x.s[k] === x.e[k] ? 0 : r).join(''), x.li, x.lf, x.x.slice().sort((a, b) => a - b), x.g || 0, x.z, x.f, x.a || 0].join('|');
   // Wer im Team der Punktmacher wäre (Platznummer, -1 = keiner dabei)
   const macher = (K, x) => { for (const i of K.macher) if (x.s.includes(i) || x.e.includes(i) || x.z[1] === i) return i; return -1; };
   // Eigene Karten nach Aufgabe: F Feld, L Libero, M kann Hauptangreifer sein, X hilft von der Bank (bank = Liste der Karten, bei denen der Simulator das zeigt),
-  // P kann Punktmacher sein, G wie viele Ausrüstungen für diesen Hauptangreifer gegen diesen Boss gemessen sind (haupt = M.haupt[reg])
-  const kader = (K, eigene, bank, haupt) => ({ P: K.macher.filter(i => eigene.includes(i)), G: (m, b) => haupt ? ((haupt[K.ids[m]] || [])[b] || [0]).length : 3, F: eigene.filter(i => K.pos[i] !== 4), L: eigene.filter(i => K.pos[i] === 4), M: new Set(eigene.filter(i => K.pos[i] < 3)), X: bank.filter(i => eigene.includes(i)) });
+  // P kann Punktmacher sein, G wie viele Ausrüstungen für diesen Hauptangreifer gegen diesen Boss gemessen sind (haupt = M.haupt[reg]),
+  // T: darf die Suche den Aufschlag-Trick benutzen
+  const kader = (K, eigene, bank, haupt, trick) => ({ T: !!trick, P: K.macher.filter(i => eigene.includes(i)), G: (m, b) => haupt ? ((haupt[K.ids[m]] || [])[b] || [0]).length : 3, F: eigene.filter(i => K.pos[i] !== 4), L: eigene.filter(i => K.pos[i] === 4), M: new Set(eigene.filter(i => K.pos[i] < 3)), X: bank.filter(i => eigene.includes(i)) });
   // Ruft f mit jedem Team auf, das sich in einer Sache unterscheidet. f bekommt immer dasselbe Objekt, wer es behalten will, nimmt kopie()
   function nachbarn(x, A, f) {
     const y = kopie(x), [zk, zc, zt] = x.z, kette = x.z.length > 0, drin = new Set([...x.s, ...x.e, ...x.x]); let subs = kette ? 1 : 0; for (let k = 0; k < 6; k++) if (x.s[k] !== x.e[k]) subs++;
@@ -119,6 +129,7 @@
       for (let k = 0; k < 6; k++) if (k !== zk && x.s[k] !== x.e[k] && x.r[k] < 4) { y.z = [k, zc, Math.max(zt, x.r[k] + 1)]; f(y); }
       y.z = x.z;
     }
+    if (A.T) { y.a = 1 - x.a; f(y); y.a = x.a; f(drehe(x)); }
     if (A.P.some(c => drin.has(c))) for (let p = 0; p < 3; p++) if (p !== x.f) { y.f = p; f(y); } y.f = x.f;
     for (const l of A.L) if (l !== x.li) { y.li = l; f(y); } y.li = x.li;
     for (let l = 0; l < 5; l++) if (l !== x.lf) { y.lf = l; f(y); } y.lf = x.lf;
@@ -133,13 +144,13 @@
     const eins = L => L[Math.floor(rnd() * L.length)], s = [m], zu = A.F.filter(c => K.pos[c] === 3 && c !== m); if (zu.length) s.push(eins(zu));
     for (let i = 0; s.length < 6 && i < 999; i++) { const c = eins(A.F); if (!s.includes(c)) s.push(c); }
     for (let i = 5; i > 0; i--) { const j = Math.floor(rnd() * (i + 1)); [s[i], s[j]] = [s[j], s[i]]; }
-    return { b, m, s, e: s.slice(), r: [1, 1, 1, 1, 1, 1], li: eins(A.L), lf: Math.floor(rnd() * 5), x: [], g: 0, z: [], f: 0 };
+    return { b, m, s, e: s.slice(), r: [1, 1, 1, 1, 1, 1], li: eins(A.L), lf: Math.floor(rnd() * 5), x: [], g: 0, z: [], f: 0, a: A.T && rnd() < .5 ? 1 : 0 };
   }
   // Ein bekanntes Team auf ein Konto bringen: Was fehlt, ersetzt die Karte, die nach dem Modell dort am besten passt (die Aufgaben auf dem Feld bleiben: Zuspieler
   // für Zuspieler, Mittelblocker für Mittelblocker, solange es welche gibt). Wer nur dazwischen spielt, fällt weg, wenn er fehlt: Diese Rolle kann kaum jemand sonst.
   // null, wenn der Hauptangreifer oder ein Libero fehlt. rnd: eine der besten drei statt immer der besten
   function anpassen(K, O, W, x, lv, A, rnd) {
-    if (!A.M.has(x.m) || !A.L.length) return null;
+    if (!A.M.has(x.m) || !A.L.length) return null; if (x.a && !A.T) x = drehe(x);
     const y = kopie(x), da = new Set(A.F), drin = new Set(); for (const c of [...x.s, ...x.e]) if (da.has(c)) drin.add(c);
     if (y.z.length) { if (da.has(y.z[1])) drin.add(y.z[1]); else y.z = []; }
     y.x = x.x.filter(c => A.X.includes(c)); if (!A.L.includes(y.li)) y.li = A.L[0];
@@ -155,14 +166,14 @@
     if (y.li !== x.li) { let v = -1e9, b = y.li; for (const l of A.L) { y.li = l; const s = schaetze(K, O, W, y, lv); if (s > v) { v = s; b = l; } } y.li = b; }
     y.g = 0; if (macher(K, y) < 0) y.f = 0; return y;
   }
-  // Die bekannten Bestteams dieser Region gegen diesen Boss (27 Byte je Team, gebaut in tools/me/finder/packen.cjs), auf das Konto gebracht: die n, die am meisten
+  // Die bekannten Bestteams dieser Region gegen diesen Boss (27 Byte je Team, gebaut in tools/me/finder/vorlagen.cjs), auf das Konto gebracht: die n, die am meisten
   // versprechen. Wie stark jedes voll ausgebaut ist, wurde beim Packen gemessen (Byte 26). Das Modell schätzt nur noch, was die Änderungen für dieses Konto kosten:
-  // So steht auch ein Team mit ganz neuen Karten an der richtigen Stelle, die das Modell noch kaum kennt
+  // So steht auch ein Team mit ganz neuen Karten an der richtigen Stelle, die das Modell noch kaum kennt. Teams mit Aufschlag-Trick stehen zweimal drin, auch ohne ihn
   function vorlagen(K, O, W, M, reg, b, lv, A, n) {
     const roh = atob(M.vor[reg][b]), L = new Map(), z = i => roh.charCodeAt(i), sechs = i => [0, 1, 2, 3, 4, 5].map(k => z(i + k)), voll = new Uint8Array(O.n).fill(5);
     for (let o = 0; o < roh.length; o += 27) {
       const r = z(o + 13) | z(o + 14) << 8, x = { b, m: z(o), s: sechs(o + 1), e: sechs(o + 7), r: [0, 1, 2, 3, 4, 5].map(k => 1 + (r >> 2 * k & 3)), li: z(o + 15), lf: z(o + 16), x: [17, 18, 19, 20, 21].map(k => z(o + k)).filter(i => i < 255), g: 0,
-        z: z(o + 22) < 255 ? [z(o + 22), z(o + 23), z(o + 24)] : [], f: z(o + 25) }, y = anpassen(K, O, W, x, lv, A); if (!y) continue;
+        z: z(o + 22) < 255 ? [z(o + 22), z(o + 23), z(o + 24)] : [], f: z(o + 25) & 3, a: z(o + 25) >> 2 }; if (x.a && !A.T) continue; const y = anpassen(K, O, W, x, lv, A); if (!y) continue;
       const m = schaetze(K, O, W, y, lv), v = ANKER(z(o + 26)) + m - schaetze(K, O, W, x, voll), k = schluessel(y); if (!L.has(k) || L.get(k).v < v) L.set(k, { x: y, v, m });
     }
     return [...L.values()].sort((p, q) => q.v - p.v).slice(0, n);
@@ -249,6 +260,7 @@
         t.subs.push({ afterRally: x.r[k] || 1, out: id(c), in: id(z < 0 ? x.e[k] : z) }); t.bench.push(spieler(x.e[k], 'I'));
         if (z >= 0) { t.subs.push({ afterRally: x.z[2], out: id(z), in: id(x.e[k]) }); t.bench.push(spieler(z, 'S')); }
       });
+      if (x.a) t.concedeFirst = true;   // der Simulator rechnet dann mit null bis zwei eigenen Schlägen, bevor der Ball fällt
       if (x.f) { const p = MACHER.find(q => [...Object.values(t.slots), ...t.bench].some(c => c.id === q)); if (p) { t.finisher = p; t.finishPoint = x.f; } }
       x.x.forEach(c => t.bench.push(spieler(c, 'X'))); t.libero = spieler(x.li, 'L'); t.liberoFor = LF[x.lf] || 'MB';
       const g = M.haupt[reg][m][x.b], h = g[x.g || 0] || g[0], H = [...Object.values(t.slots), ...t.bench].find(p => p.id === m);
@@ -272,5 +284,5 @@
 
   // mulberry32: gleicher Startwert, gleiche Folge
   const zufall = a => () => { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
-  return { POS, LF, BOSS, KONTER, AB, ANKER, STUFEN, stufe, tabelle, plan, merkmale, schaetze, gewichte, kopie, schluessel, macher, kader, nachbarn, anfang, anpassen, vorlagen, klettern, umfeld, rennen, bauer, zufall };
+  return { POS, LF, BOSS, KONTER, AB, ANKER, STUFEN, stufe, tabelle, plan, merkmale, schaetze, gewichte, kopie, drehe, schluessel, macher, kader, nachbarn, anfang, anpassen, vorlagen, klettern, umfeld, rennen, bauer, zufall };
 });

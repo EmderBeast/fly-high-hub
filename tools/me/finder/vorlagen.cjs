@@ -2,24 +2,25 @@
    node tools/me/finder/vorlagen.cjs            misst sie neu und tauscht sie in me/finder-modell.js aus. Das reicht, wenn nur neue Bestteams dazugekommen sind
    node tools/me/finder/vorlagen.cjs --check    stehen in me/finder-modell.js die Bestteams von heute? (Rückgabewert 1 = nein)
 
-   Jedes Team spielt 24 Matches, voll ausgebaut und mit der Ausrüstung, die auch die Suche benutzt. 890 Teams dauern mit 4 Kernen rund anderthalb Minuten.
+   Jedes Team spielt 24 Matches, voll ausgebaut und mit der Ausrüstung, die auch die Suche benutzt. 1.150 Teams dauern mit 4 Kernen rund zwei Minuten.
    27 Byte je Team: Hauptangreifer, 6 Start, 6 am Ende, Wechsel (je 2 Bit), Libero, für wen, bis zu 5 nur Bank, Zwischenspieler (Platz, Karte, Ballwechsel),
-   Punktmacher, gemessene Stärke. 255 = keiner. */
+   Punktmacher + 4 × Aufschlag-Trick, gemessene Stärke. 255 = keiner. Teams mit Aufschlag-Trick stehen zweimal drin, einmal ohne ihn (dann sind die Plätze gedreht). */
 'use strict';
 const fs = require('fs'), path = require('path'), crypto = require('crypto'), { isMainThread, workerData, parentPort } = require('worker_threads');
 const L = require('./labor.cjs'), { F } = L, MATCHES = 24;
+const liste = reg => L.bekannte(reg).flatMap(t => t.x.a ? [t.x, F.drehe(t.x)] : [t.x]);
 
 // Woran man sieht, ob das Paket noch zu den Bestteams passt: Prüfsumme über die Aufstellungen, ohne die gemessene Stärke
-const kennung = () => crypto.createHash('sha1').update(JSON.stringify(L.REGIONEN.map(r => L.bekannte(r).map(t => F.schluessel(t.x))))).digest('hex').slice(0, 12);
+const kennung = () => crypto.createHash('sha1').update(JSON.stringify(L.REGIONEN.map(r => liste(r).map(F.schluessel)))).digest('hex').slice(0, 12);
 
 async function messen(M) {
-  const aufgaben = L.REGIONEN.flatMap(reg => L.bekannte(reg).map((t, i) => ({ reg, i, x: t.x }))), wert = {};
+  const aufgaben = L.REGIONEN.flatMap(reg => liste(reg).map((x, i) => ({ reg, i, x }))), wert = {};
   await L.verteile(__filename, { M }, aufgaben, { fertig: o => { wert[o.reg + o.i] = o.v; } });
   const vor = {}; for (const reg of L.REGIONEN) vor[reg] = [0, 1, 2, 3].map(b => {
-    const T = L.bekannte(reg).map((t, i) => ({ x: t.x, v: wert[reg + i] })).filter(t => t.x.b === b), B = Buffer.alloc(T.length * 27, 255);
+    const T = liste(reg).map((x, i) => ({ x, v: wert[reg + i] })).filter(t => t.x.b === b), B = Buffer.alloc(T.length * 27, 255);
     T.forEach(({ x, v }, i) => {
       const o = i * 27, leg = (von, a) => a.forEach((w, k) => { B[o + von + k] = w; }); B[o] = x.m; leg(1, x.s); leg(7, x.e); B.writeUInt16LE(x.r.reduce((a, w, k) => a | w - 1 << 2 * k, 0), o + 13);
-      B[o + 15] = x.li; B[o + 16] = x.lf; leg(17, x.x.slice(0, 5)); leg(22, x.z); B[o + 25] = x.f; B[o + 26] = Math.max(0, Math.min(255, Math.round((v - F.ANKER(0)) / (F.ANKER(1) - F.ANKER(0)))));
+      B[o + 15] = x.li; B[o + 16] = x.lf; leg(17, x.x.slice(0, 5)); leg(22, x.z); B[o + 25] = x.f + 4 * x.a; B[o + 26] = Math.max(0, Math.min(255, Math.round((v - F.ANKER(0)) / (F.ANKER(1) - F.ANKER(0)))));
     });
     return B.toString('base64');
   });
