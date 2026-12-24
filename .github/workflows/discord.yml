@@ -21,6 +21,7 @@ on:
       - peak/*.js
       - peak/index.html
       - peak/data/**
+      - tools/peak-seite.cjs
       - pot/data.js
       - pot/mem-data.js
       - wiki/index.html
