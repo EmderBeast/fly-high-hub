@@ -120,6 +120,7 @@ b { color:var(--h-on); font-weight:700; }
 .pg-top { background:var(--h-bar); border-bottom:1px solid var(--h-line); }
 .pg-top > .pg-in { display:flex; align-items:center; gap:12px; min-height:56px; }
 .pg-brand { display:inline-flex; align-items:center; gap:8px; flex:none; color:var(--h-on); font:800 17px/1 var(--h-f-ui); text-decoration:none; white-space:nowrap; }
+.pg-brand svg { flex:none; width:29px; height:23px; fill:currentColor; stroke:currentColor; stroke-width:.9; stroke-linejoin:round; } .pg-brand circle { fill:var(--h-main); stroke:none; }
 .pg-brand b { font-style:italic; font-weight:800; }
 .pg-find { position:relative; flex:1 1 200px; min-width:0; max-width:440px; margin:0 0 0 auto; }
 .pg-find .h-in { box-sizing:border-box; width:100%; }

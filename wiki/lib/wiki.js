@@ -661,11 +661,11 @@ window.HFH_JPCHG.params = {
     if (e.k === "sp" && e.bg) return `img/ev/bg/sp${e.bg}.webp`;
     return art ? `img/ev/art/${art}.webp` : e.k === "common" || e.k === "periodic" ? "img/ev/th/k-gift.webp" : `img/ev/bg/${evBg(e)}.webp`;
   }
-  const hevJetzt = (reg, tn) => (hevList[reg] = evList(reg, false).filter((e) => !["banner", "update", "expire"].includes(e.k) && e.e < "2040" && +evD(e.s) <= tn && hevEnd(e) > tn).sort((a, b) => hevEnd(a) - hevEnd(b)));
+  const hevJetzt = (reg, tn) => evList(reg, false).filter((e) => !["banner", "update", "expire"].includes(e.k) && e.e < "2040" && +evD(e.s) <= tn && hevEnd(e) > tn).sort((a, b) => hevEnd(a) - hevEnd(b));
   function homeEvents(now) {
     const h = HEV[L()] || HEV.en, t = evT(), tn = +now;
     const col = (reg) => {
-      const ls = hevJetzt(reg, tn);
+      const ls = hevList[reg] = hevJetzt(reg, tn);   // die Liste zu den Zeilen, die jetzt entstehen: der Klick darauf sucht sein Event darin
       const rows = ls.map((e, i) => {
         const c = e.char && evC(e.char), pic = hevThumb(e), end = hevEnd(e);
         const nm = e.k === "luck" && c ? evCN(c) : (evTxt(e.n) || t.k[e.k] || e.k);

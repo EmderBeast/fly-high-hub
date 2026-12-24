@@ -18,7 +18,7 @@ button { font:inherit; color:inherit; }
 /* ---------- Kopfleiste ---------- */
 nav#top { position:fixed; inset:0 0 auto 0; height:var(--head); display:flex; align-items:center; gap:8px; padding:0 10px; background:var(--bar); border-bottom:1px solid var(--line); z-index:30; }
 #top .brand { display:flex; align-items:center; gap:8px; font-weight:800; color:var(--on); white-space:nowrap; padding:6px 4px; border-radius:8px; letter-spacing:.01em; }
-/* Das Zeichen (24.12.2026): drei schräge Balken und ein Ball. Dieselbe Form trägt die große Karte der Startseite (wiki/lib/start.js), als Datei: hub/zeichen.svg */
+/* Das Zeichen (24.12.2026): drei schräge Balken und ein Ball. Dieselbe Form tragen die große Karte der Startseite (wiki/lib/start.js) und die Kopfzeile der festen Seiten (tools/seiten/html.cjs) */
 #top .brand svg { flex:none; width:29px; height:23px; fill:currentColor; stroke:currentColor; stroke-width:.9; stroke-linejoin:round; } #top .brand circle { fill:var(--h-main); stroke:none; }
 #top .brand b { font-style:italic; }
 #top .menubtn { display:none; }

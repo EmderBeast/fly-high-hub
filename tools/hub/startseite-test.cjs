@@ -2,7 +2,8 @@
    Geprüft wird, was die Seite verspricht:
    - am PC (1280 × 720) stehen große Karte, „Jetzt im Spiel“ und alle acht Fragen ohne Scrollen da, am Handy der Hauptknopf; dazu genau EIN gefüllter Hauptknopf
    - drei Balken, der längste oben mit dem Ball, alle maßstabsgetreu; Club Contest und Peak getrennt, die Wahl bleibt nach dem Neuladen
-   - „Dein Team“ ist dieselbe Zahl wie in „Für dich“ (HFHSave.overview), auch wenn die Karten erst danach eingetragen werden; ohne komplettes Team steht da, was fehlt
+   - „Dein Team“ ist dieselbe Zahl wie in „Für dich“ (HFHSave.overview), auch wenn die Karten erst danach eingetragen werden; ohne komplettes Team steht da, was fehlt.
+     Wer alle Karten des besten Teams hat, sieht dessen Wert
    - die Seite ist kurz, und trotzdem fehlt nichts: jede Reihe unter „Mehr im Hub“ geht auf und zu, bleibt beim Zurückkommen offen und bringt, was früher auf der Seite stand
    - ein Auswahl-Banner (27 SP, eine davon frei wählbar) steht als Auswahl da und nicht als Rerun seiner ersten Karte; der Klick führt auf „Welche SP soll ich nehmen?“
    - nichts ist breiter als der Bildschirm (Handy, Tablet, PC, fünf Sprachen), Namen stehen ganz da, Angepinntes ist eine Zeile, am Handy steht die App vor dem Client
@@ -99,19 +100,22 @@ const TEILE = { bald: { "Kommt bald": ".wk-up .wu-row", Reruns: ".wk-up .wn-tag.
     // Lange Event-Liste: erst fünf je Server (Handy drei), auf Klick alle
     const zeilen = () => f.evaluate(() => [...document.querySelector("#tab-wiki [data-hevall]").closest(".hev-col").querySelectorAll("[data-hev]")].filter(e => e.offsetParent !== null).length), alle = f.locator("#tab-wiki [data-hevall]").first();
     const v = await zeilen(); await alle.click(); const auf = await zeilen(); await alle.click(); ok(auf > v && await zeilen() === v, `${w}: „Alle zeigen“ klappt die Events auf und wieder zu (${v} → ${auf})`);
-    await f.click("#sta-events [data-hev]"); ok(await f.locator(".ev-modal").isVisible(), `${w}: ein Event öffnet sein Fenster`); await f.keyboard?.press?.("Escape"); await p.keyboard.press("Escape");
+    // Das Fenster gehört zur angeklickten Zeile, auch wenn inzwischen eine andere Reihe aufging und das erste Event schon vorbei ist
+    const titel = await f.evaluate(async () => { const z = [...document.querySelectorAll("#sta-events [data-hev]")].filter(e => e.offsetParent), D0 = Date.now, end = +z[0].querySelector("[data-ck]").dataset.ck; Date.now = () => end + 6e4;
+      const x = document.querySelector('[data-reihe="com"]'); x.click(); x.click(); await new Promise(r => setTimeout(r, 120)); Date.now = D0; return z.length > 1 && z[1].isConnected ? z[1].querySelector(".wn-n b").textContent : ""; });
+    await f.locator("#sta-events [data-hev]").nth(1).click(); ok(titel && (await f.locator(".ev-modal").textContent()).includes(titel), `${w}: ein Event öffnet genau sein Fenster (${titel})`); await f.keyboard?.press?.("Escape"); await p.keyboard.press("Escape");
     // Von einer anderen Seite zurück: offene Reihen sind noch offen, zugeklappte zu
-    await f.click('[data-reihe="com"]'); await f.evaluate(() => { location.hash = "#codes"; }); await f.waitForSelector("#tab-codes .wk-codes", { timeout: 15000 }); await f.evaluate(() => { location.hash = "#wiki"; }); await p.waitForTimeout(500);
-    ok(await f.locator("#sta-wiki .wk-cat").first().isVisible() && !await f.locator("#sta-com .wk-dc").count(), `${w}: beim Zurückkommen steht alles noch wie vorher`);
+    await f.click('[data-reihe="com"]'); await f.evaluate(() => { location.hash = "#codes"; }); await f.waitForSelector("#tab-codes .wk-codes", { timeout: 15000 }); await f.evaluate(() => { location.hash = "#wiki"; });
+    const auf2 = await f.locator("#sta-wiki .wk-cat").first().waitFor({ timeout: 10000 }).then(() => true, () => false), com = await f.locator("#sta-com .wk-dc").count(); ok(auf2 && !com, `${w}: beim Zurückkommen steht alles noch wie vorher${auf2 ? "" : ", die offene Reihe ist zu"}${com ? ", die geschlossene ist offen" : ""}`);
     ok(!p.errs.length, `${w}: keine JavaScript-Fehler ${p.errs.slice(0, 2).join(" | ")}`); await p.context().close(); } };
   // „Dein Team“: dieselbe Rechnung wie „Für dich“, hier in Node nachgerechnet
   const deins = async () => {
     const da = new Map(D.rel.chars.map(x => [x[0], x[1]])), global = Object.keys(D.cards).map(Number).filter(i => !da.has(i) || da.get(i) && da.get(i) <= JETZT.toISOString()), nr = Object.keys(D.cards).map(Number).filter(i => /^[NR]$/.test(D.cards[i][1]));
     const r = D.cc.gl.filter(x => x[1] !== "L" && x[2] > 25 && x[2] < 70).sort((x, y) => y[2] - x[2])[0], mittel = [...new Set([...r[5], ...r[6], r[7], ...(r[10] || [])])].filter(Boolean);
-    const plan = ids => SAVE.overview(D, "gl", new Set([...ids, ...nr]), JETZT), punkte = s => Math.round(s.best.per.q * Z.cc.q.m);
+    const B = D.cc.best.b_g_q, plan = ids => SAVE.overview(D, "gl", new Set([...ids, ...nr]), JETZT), punkte = (s, ids) => Math.round([...B.s, B.li, ...B.bench].every(i => !i || ids.includes(i) || nr.includes(i)) ? Z.cc.q.v : s.best.per.q * Z.cc.q.m);
     for (const [name, ids] of [["ein mittleres Konto", mittel], ["alle Global-Karten", global]]) {
       const soll = plan(ids), { p, f } = await open(390, 844, true, { "hfh:own": JSON.stringify({ chars: ids }) }), fertig = await ms(() => !document.querySelector(".sta-warte"), f, 20000), m = await f.evaluate(messen), ich = m.balken.find(x => x.ich);
-      ok(fertig && soll.cc.best && ich && !ich.leer && ich.v === punkte(soll.cc) && balkenGut(m), `${name}: „${ich && ich.t}“ steht mit ${ich && ich.em} da wie in „Für dich“ (${soll.cc.best && punkte(soll.cc)})`);
+      ok(fertig && soll.cc.best && ich && !ich.leer && ich.v === punkte(soll.cc, ids) && balkenGut(m), `${name}: „${ich && ich.t}“ steht mit ${ich && ich.em} da (${soll.cc.best && punkte(soll.cc, ids)})`);
       ok(m.main[0].b <= 844 - 58 - 50, `${name}: am Handy steht der Hauptknopf auf dem ersten Bildschirm (${m.main[0].t}, endet bei ${m.main[0].b + 50} von 786)`);
       await f.click('[data-stmo="peak"]'); const k = await f.evaluate(messen), pk = k.balken.find(x => x.ich); ok(soll.atk.best ? pk.v === Math.round(soll.atk.best.sc) : pk.leer, `${name}: dasselbe in Peak (${pk.em})`);
       ok(!await f.locator(".sta > h1").evaluate(e => e.getBoundingClientRect().width > 2), `${name}: wer Karten hat, sieht den Begrüßungssatz nicht mehr`); ok(!p.errs.length, `${name}: keine JavaScript-Fehler ${p.errs.slice(0, 2).join(" | ")}`); await p.context().close();
@@ -120,14 +124,14 @@ const TEILE = { bald: { "Kommt bald": ".wk-up .wu-row", Reruns: ".wk-up .wn-tag.
     const need = r[5].filter(i => !nr.includes(i)), ohne = need.slice(1), soll = plan(ohne), { p, f, m } = await open(390, 844, true); ok(m.balken[2].em === "?" && /Find/.test(m.main[0].t), "ohne Karten: Fragezeichen und „Find my best team“");
     const setze = ids => p.evaluate(x => { const s = document.createElement("iframe"); s.hidden = true; document.body.append(s); s.contentWindow.localStorage.setItem("hfh:own", x); s.remove(); }, JSON.stringify({ chars: ids }));
     await setze(ohne); await ms(() => /See/.test(document.querySelector(".sta-los").textContent) && !document.querySelector(".sta-warte"), f, 20000); const h = (await f.evaluate(messen)).balken.find(x => x.ich), n = soll.cc.close[0] ? soll.cc.close[0].miss.length : 0;
-    ok(soll.cc.best ? h.v === punkte(soll.cc) : n ? new RegExp(`^${n} cards? missing$`).test(h.em) : h.em === "?", `Karten eingetragen, noch kein Team komplett: „${h.em}“`);
-    await setze(mittel); await ms(() => !document.querySelector(".sta-bk.ich.leer"), f, 20000); const z = (await f.evaluate(messen)).balken.find(x => x.ich); ok(z.v === punkte(plan(mittel).cc), `die fehlende Karte kommt dazu: jetzt ${z.em}`); await p.context().close();
+    ok(soll.cc.best ? h.v === punkte(soll.cc, ohne) : n ? new RegExp(`^${n} cards? missing$`).test(h.em) : h.em === "?", `Karten eingetragen, noch kein Team komplett: „${h.em}“`);
+    await setze(mittel); await ms(() => !document.querySelector(".sta-bk.ich.leer"), f, 20000); const z = (await f.evaluate(messen)).balken.find(x => x.ich); ok(z.v === punkte(plan(mittel).cc, mittel), `die fehlende Karte kommt dazu: jetzt ${z.em}`); await p.context().close();
   };
   // Ohne die Kopfzeile des Wikis: „/“ führt in die Suche des Hubs, und die findet über ihre letzte Zeile auch Exercising-Fragen
   const suche = async () => { const { p, f } = await open(1280, 720); await f.click(".sta-gegen"); await p.keyboard.press("/"); await p.waitForTimeout(250); ok(await p.locator(".hfhs-in").isVisible() && await p.locator(".hfhs-in").inputValue() === "", "„/“ öffnet die Suche des Hubs");
     await p.keyboard.type("puddle"); await p.locator(".hfhs-wiki").click(); const da = await f.waitForSelector("#wsPanel .ws-it", { timeout: 15000 }).then(() => true, () => false);
     ok(da && await f.locator("#wikiSearch").inputValue() === "puddle" && await f.locator("header.hbar").isVisible(), "ihre letzte Zeile sucht mit demselben Wort im Wiki weiter"); await f.locator("#wsPanel .ws-it").first().click(); ok(await f.waitForSelector("#rows tr", { timeout: 15000 }).then(() => true, () => false), "und findet dort eine Exercising-Frage");
-    await f.evaluate(() => { location.hash = "#wiki"; }); await p.waitForTimeout(500); ok(!await f.locator("header.hbar").isVisible(), "zurück auf der Startseite ist die Zeile wieder weg");
+    await f.evaluate(() => { location.hash = "#wiki"; }); ok(await f.locator("header.hbar").waitFor({ state: "hidden", timeout: 10000 }).then(() => true, () => false), "zurück auf der Startseite ist die Zeile wieder weg");
     await p.goto(BASE + "/index.html#more"); await p.locator("#area.on").waitFor({ timeout: 20000 }); await p.keyboard.press("Control+k"); await p.keyboard.type("puddle"); await p.locator(".hfhs-wiki").click(); const g = await rahmen(p); ok(await g.waitForSelector("#wsPanel .ws-it", { timeout: 15000 }).then(() => true, () => false), "das geht auch von einer Übersicht aus, und das alte Wort steht nicht im Weg"); ok(!p.errs.length, "keine JavaScript-Fehler " + p.errs.join(" | ")); await p.context().close(); };
   // Angepinntes steht unter der großen Karte: eine Zeile; beim Bearbeiten alles auf einmal
   const pins = async () => { const PINS = [["cc/lineup", "page", "CC simulator"], ["wiki/player-5703", "art", "KIYOOMI SAKUSA (Winter Break)"], ["me/save", "page", "What to save for?"], ["peak/meta", "page", "Peak meta"], ["wiki/player-5701", "art", "KORAI HOSHIUMI (Winter Sports)"], ["wiki/codes", "page", "Codes"]];
@@ -152,7 +156,7 @@ const TEILE = { bald: { "Kommt bald": ".wk-up .wu-row", Reruns: ".wk-up .wn-tag.
     const { p, f, m } = await open(320, 640, true, { "hfh:lang": l === "de" ? "de" : "en", "hfhtools:lang": l }); await f.click('[data-stmo="peak"]'); const k = await f.evaluate(messen); ok(m.ueber <= 0 && !m.raus.length && !m.kurz.length && m.fragen === 8 && balkenGut(m) && balkenGut(k) && k.ueber <= 0 && !k.raus.length, `${l}: passt auf das schmalste Handy (320), CC und Peak ${[...m.raus, ...m.kurz, ...k.raus].join(", ")}`);
     ok(m.auswahl && /27 SP/.test(m.auswahl.t), `${l}: Auswahl-Banner „${m.auswahl ? m.auswahl.t : "fehlt"}“`); ok(!/undefined|\[object/.test(await f.evaluate(() => document.querySelector("#tab-wiki").textContent)), `${l}: kein Text fehlt`); await p.context().close(); } };
   // Das Zeichen des Hubs: in der Kopfleiste, auf der großen Karte und als Datei dieselbe Zeichnung
-  const zeichen = () => { const W = ["index.html", "wiki/lib/start.js", "hub/zeichen.svg"].map(f => (/ d="(M1\.4[^"]+)"/.exec(fs.readFileSync(path.join(ROOT, f), "utf8")) || [])[1]); ok(W[0] && W.every(x => x === W[0]), "das Zeichen ist überall dieselbe Zeichnung"); };
+  const zeichen = () => { const W = ["index.html", "wiki/lib/start.js", "tools/seiten/html.cjs"].map(f => (/ d="(M1\.4[^"]+)"/.exec(fs.readFileSync(path.join(ROOT, f), "utf8")) || [])[1]); ok(W[0] && W.every(x => x === W[0]), "das Zeichen ist überall dieselbe Zeichnung"); };
   // „Franklin Gothic Medium“ gibt es auf Windows nur in einer Stärke: steht sie vorn, verdickt der Browser alles Fette selbst
   const schrift = async () => { const p = await (await b.newContext({ viewport: { width: 1280, height: 720 }, locale: "en-US", serviceWorkers: "block" })).newPage();
     for (const [hash, app] of [["wiki/players", "wiki"], ["cc/lineup", "cc"], ["peak/lineup", "peak"], ["scan/scan", "scan"]]) {

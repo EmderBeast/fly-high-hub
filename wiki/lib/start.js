@@ -53,14 +53,23 @@
     const g = v != null && s.gains.find((x) => mehr(x.r)), r = v == null ? s.close[0] : g ? g.r : s.near.find(mehr), w = !r ? [] : g ? [g.id] : r.miss;
     return { v, w, n: w.map(name), x: r ? wert(r) : null };
   }
-  async function rechne(K) {
-    await dateien();
-    const D = window.HFHME, Z = window.HFH_START, O = new Set(K.ids), name = (id) => (D.cards[id] || [String(id)])[0];
-    if (K.nr) for (const id in D.cards) if (/^[NR]$/.test(D.cards[id][1])) O.add(+id);
-    const P = window.HFHSave.overview(D, "gl", O), aus = {};
-    for (const b in Z.cc) aus[b] = seite(P.cc, (r) => (r.per && r.per[b] != null ? r.per[b] : r.v) * Z.cc[b].m, name);
+  // Das beste Team von oben kann neuer sein als die Tierliste, aus der overview() rechnet. Hast du alle seine Karten (auch die Bank), ist es dein Team.
+  // Fehlen davon nicht mehr als zum nächsten Schritt aus der Liste, ist es selbst der nächste Schritt
+  function mitBestem(e, B, v, O, name) {
+    const w = [...new Set([...B.s, B.li, ...B.bench])].filter((id) => id && !O.has(id)); if (e.v >= v) return e;
+    return !w.length ? { v, w, n: [], x: null } : w.length <= (e.w.length || 2) ? { v: e.v, w, n: w.map(name), x: v } : e;
+  }
+  // P = HFHSave.overview() zu den Karten O; je Gegner (r, p, q, b) und je Seite in Peak (atk, def) dein Team und der nächste Schritt
+  function team(D, Z, P, O) {
+    const name = (id) => (D.cards[id] || [String(id)])[0], aus = {};
+    for (const b in Z.cc) aus[b] = mitBestem(seite(P.cc, (r) => (r.per && r.per[b] != null ? r.per[b] : r.v) * Z.cc[b].m, name), D.cc.best["b_g_" + b], Z.cc[b].v, O, name);
     for (const k in Z.pk) aus[k] = seite(P[k], (r) => r.sc, name);
     return aus;
+  }
+  async function rechne(K) {
+    await dateien();
+    const D = window.HFHME, O = new Set(K.ids); if (K.nr) for (const id in D.cards) if (/^[NR]$/.test(D.cards[id][1])) O.add(+id);
+    return team(D, window.HFH_START, window.HFHSave.overview(D, "gl", O), O);
   }
 
   // ---------- Zeichnen ----------
@@ -129,5 +138,5 @@
   addEventListener("storage", (e) => { if (!A || !A.el.isConnected) return; if (["hfh:own", "hfh-cc-sim-v1:profiles", "hfhme:prefs"].includes(e.key)) { eigenes(); male(); } else if (e.key === MODUS) male(); });
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(passt);
 
-  window.HFHStart = { zeichne, zeichen, karten };
+  window.HFHStart = { zeichne, zeichen, karten, team };
 })();
