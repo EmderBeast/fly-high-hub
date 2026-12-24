@@ -40,12 +40,13 @@ async function ensure(db) {
 }
 /** Wartet höchstens ms, danach ein Fehler: eine Datenbank kann auch hängen, ohne etwas zu melden. */
 export const late = (p, ms) => { let t; return Promise.race([p, new Promise((_, no) => { t = setTimeout(() => no(new Error("timeout")), Math.max(1, ms)); })]).finally(() => clearTimeout(t)); };
-// Ein einzelner Aussetzer ist kein Ausfall: einmal wiederholen, aber insgesamt nie länger warten als bis `until`
+/** Ein einzelner Aussetzer ist kein Ausfall: zwei Versuche bis `until`. Der zweite beginnt nach einem Fehler gleich, sonst nach der halben Zeit, und
+ *  der erste läuft dabei weiter. So zählt weder ein Hänger noch eine langsame Antwort als Ausfall. f muss zweimal laufen dürfen. */
 async function steady(f, until = Date.now() + WAIT) {
-  for (let again = false; ; again = true) {
-    try { return await late(f(), until - Date.now()); }
-    catch (e) { if (again || until - Date.now() < 500) throw e; await new Promise(r => setTimeout(r, 150)); }
-  }
+  const run = async () => f(), left = () => until - Date.now(); let go, done = false;
+  const start = new Promise(r => { go = r; }), timer = setTimeout(go, left() / 2), one = run(), two = start.then(() => done || left() < 100 ? one : run());
+  one.catch(() => setTimeout(go, 150));
+  try { return await late(Promise.any([one, two]), left()); } catch (e) { throw e.errors ? e.errors[1] : e; } finally { done = true; clearTimeout(timer); }
 }
 
 // ---------- Verlauf ----------

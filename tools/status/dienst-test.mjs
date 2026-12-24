@@ -2,6 +2,7 @@
 // Fehler in functions/api/_middleware.js. Ohne Netz: D1 als node:sqlite (tools/client/d1.mjs), Seiten als Ersatz für ASSETS.
 // Aufruf: node tools/status/dienst-test.mjs
 import { readdirSync, readFileSync } from "node:fs";
+import { createServer } from "node:http";
 import { fakeD1, sha256 } from "../client/d1.mjs";
 import { onRequest as alive } from "../../functions/api/bot/alive.js";
 import { onRequest as schutz } from "../../functions/api/_middleware.js";
@@ -60,6 +61,10 @@ const never = new Promise(() => {}), STUCK = { prepare: () => ({ bind() { return
   await many(2, async i => { const t0 = Date.now(), who = ["Bearer " + KEY, "Bot " + "t".repeat(60)][i], ask = alive({ env: { ...w.env, DISCORD_CLIENT_ID: "1", ACCOUNTS_DB: STUCK }, request: new Request("https://x/api/bot/alive", { method: "POST", headers: { authorization: who }, body: '{"v":"1"}' }) });
     const r = await Promise.race([ask, new Promise(r => setTimeout(r, 12e3, { status: "keine" }))]); ok(r.status === 503 && Date.now() - t0 < 10e3, `Lebenszeichen (${who.split(" ")[0]}): die Datenbank hängt, der Bot bekommt trotzdem eine Antwort`, [r.status, Date.now() - t0]); });
   ok((await alive({ env: {}, request: new Request("https://x/api/bot/alive", { method: "POST" }) })).status === 503, "Lebenszeichen: ohne Datenbank abgeschaltet");
+  { // Discord hängt, statt abzulehnen: Der zuletzt bestätigte Token gilt weiter, sonst stünde ein laufender Bot als weg da
+    const dc = createServer(() => {}); await new Promise(r => dc.listen(0, "127.0.0.1", r)); const tok = "t".repeat(60); w.raw.exec(`CREATE TABLE IF NOT EXISTS bot_token (id INTEGER PRIMARY KEY CHECK (id = 1), th TEXT NOT NULL, t INTEGER NOT NULL); INSERT OR REPLACE INTO bot_token VALUES (1, '${await sha256(tok)}', ${Date.now() - 2 * HOUR})`);
+    const t0 = Date.now(), r = await alive({ env: { ...w.env, DISCORD_CLIENT_ID: "1", DISCORD_API_BASE: "http://127.0.0.1:" + dc.address().port }, request: new Request("https://x/api/bot/alive", { method: "POST", headers: { authorization: "Bot " + tok }, body: '{"v":"1"}' }) }); dc.closeAllConnections(); dc.close();
+    ok(r.status === 200 && Date.now() - t0 < 4000, `Lebenszeichen: Discord antwortet nicht, das Zeichen zählt trotzdem (${Date.now() - t0} ms)`, r.status); w.raw.exec("DELETE FROM status_note WHERE k = 'bot'"); }
   const r = await w.beat({}); ok(r.s === 200 && JSON.stringify(r.j) === '{"ok":true}', "Lebenszeichen nur mit v: angenommen, Antwort {ok:true}", r);
   const s = await w.get(); ok(st(s.p.bot) === "ok/ok" && st(s.p.srv_gl) === "unknown/none" && st(s.p.srv_jp) === "unknown/none", "ohne servers: Bot da, Test server unbekannt", s.j);
 }
@@ -178,6 +183,11 @@ const lost = (from, to, code, every = 5 * MIN) => { const l = [], now = Date.now
 { // Web-Chat
   const w = world(); let s = await w.get({ e: { ...w.env, CHAT_OFF: "1" } }); ok(st(s.p.chat) === "warn/off", "Web-Chat abgeschaltet: Hinweis, kein Ausfall", s.p.chat);
   s = await w.get({ e: { ...w.env, ANTHROPIC_API_KEY: "" } }); ok(st(s.p.chat) === "down/no_key" && !/ANTHROPIC|"test"/.test(s.t), "Web-Chat ohne Schlüssel: geht nicht", s.p.chat);
+}
+{ // Ein einzelner Hänger ist kein Ausfall, und eine langsame Antwort auch nicht
+  const w = world(), { fetch } = w.env.ASSETS, slow = ms => new Promise(r => setTimeout(r, ms)); await w.beat(FULL); let n = 0, k = 0;
+  const [a, b, c] = await Promise.all([{ ASSETS: { fetch: r => new URL(r.url).pathname === "/peak/" && r.method === "HEAD" && !n++ ? never : fetch(r) } }, { ACCOUNTS_DB: { prepare: w.db.prepare, batch: l => k++ ? w.db.batch(l) : never } }, { ASSETS: { fetch: async r => { if (new URL(r.url).pathname === "/cc/") await slow(3000); return fetch(r); } } }].map(async e => w.get({ e: { ...w.env, ...e } })));
+  ok(n === 2 && st(a.p.hub) === "ok/ok" && k > 1 && st(b.p.db) !== "down/no_answer" && st(c.p.hub) === "ok/ok" && w.log("hub").length === 1, "eine Anfrage hängt einmal, oder eine Seite braucht drei Sekunden: kein Ausfall", [n, a.p.hub, k, b.p.db, c.p.hub, w.log("hub")]);
 }
 { // Hub-Seite
   const w = world({ files: { "/cc/": undefined } }); let s = await w.get(); ok(st(s.p.hub) === "down/page", "fehlt eine Hauptseite: Hub gestört", s.p.hub);

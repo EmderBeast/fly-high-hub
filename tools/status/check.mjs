@@ -71,7 +71,7 @@ async function look(s, now) {
       let f = await ask(s, url); if ([400, 403, 405, 501].includes(f.status)) f = await ask(s, url, 1, "GET", { range: "bytes=0-0" });   // manche Server lehnen HEAD ab
       set("client", f.no ? "Datei: " + f.no : "");
     })(),
-    (async () => { const a = await ask(s, s.hub + "/api/acct/me", 1e5), j = readJson(a); set("login", a.no || (j && j.on === true ? "" : "unerwarteter Inhalt")); })(),
+    (async () => { const a = await ask(s, s.hub + "/api/acct/me", 1e5), j = readJson(a); if (!(j && j.on === false && j.off === true)) set("login", a.no || (j && j.on === true ? "" : "unerwarteter Inhalt")); })(),   // abgeschaltet ist gewollt
     (async () => {
       const a = await ask(s, s.hub + "/api/status", 1e6), j = readJson(a); if (a.no || !j || !Array.isArray(j.parts) || !j.parts.length) return set("api", a.no || "unerwarteter Inhalt");
       set("api", ""); for (const p of j.parts) if (p && typeof p === "object") judge(p, out, now);
@@ -141,7 +141,8 @@ function github(s, sleep) {
   /** Eigene Issues, deren Ausfall noch nicht beendet ist. Auch von Hand geschlossene: für die kommt kein zweites. */
   async function mine() {
     const all = new Map();
-    for (const [q, pages] of [["state=open", 10], ["state=closed&sort=updated&direction=desc", 2]]) for (let page = 1; page <= pages; page++) {
+    // In der Liste stehen auch alle Pull Requests. Bei den geschlossenen fragt er darum nur nach denen, die GitHub Actions angelegt hat
+    for (const [q, pages] of [["state=open", 10], [`state=closed&creator=${encodeURIComponent(BOT)}&sort=updated&direction=desc`, 2]]) for (let page = 1; page <= pages; page++) {
       const list = await often("GET", `/issues?${q}&per_page=100&page=${page}`);
       for (const x of list) {
         const m = !x.pull_request && x.user && x.user.login === BOT && MARK.exec(x.body || "");   // den Text kann jeder nachmachen, den Absender nicht

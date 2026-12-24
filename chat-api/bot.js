@@ -40,7 +40,7 @@ export async function isBot(req, env) {
   if (age > STALE && !(await take(db, await anon(req, db, "isbot"), "isbot", 60, TEN_MIN) && await take(db, "all", "isbot", 600, TEN_MIN))) return false;
   let me = null, no = false;
   try {
-    const r = await fetch(discordBase(env) + "/api/users/@me", { headers: { authorization: "Bot " + m[1] } });
+    const r = await fetch(discordBase(env) + "/api/users/@me", { headers: { authorization: "Bot " + m[1] }, signal: AbortSignal.timeout(2500) });   // hängt es, gilt dasselbe wie bei keiner Antwort
     if (r.ok) me = await r.json(); else no = r.status === 401 || r.status === 403;
   } catch (e) { /* Discord nicht erreichbar */ }
   if (me && me.bot && String(me.id) === String(env.DISCORD_CLIENT_ID)) {
