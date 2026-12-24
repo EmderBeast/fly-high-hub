@@ -6,3 +6,6 @@ tools/peak/live
 tools/peak/out/
 tools/peak/out3/
 tools/peak/pg/
+
+# Python-Zwischendateien (tools/*.py)
+__pycache__/

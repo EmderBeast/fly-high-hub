@@ -5,7 +5,7 @@
 // Zahlen: cc/index.html BEST_WHY (Anteil, beste Alternative, Wert jedes Skills), Termine: wiki/lib/release.js (wie im Wiki: Global = Japan + LAG).
 const fs = require("fs"), path = require("path");
 const HUB = path.resolve(__dirname, "../../.."), ID = +process.argv[2], MODE = process.env.MODE || "";
-const html = fs.readFileSync(path.join(HUB, "cc/index.html"), "utf8");
+const html = require("../../cc-seite.cjs")();
 const grab = (k) => { const i = html.indexOf(k + " = ") + k.length + 3; let d = 0, j = i, str = false, esc = false;
   for (; j < html.length; j++) { const c = html[j]; if (str) { if (esc) esc = false; else if (c === "\\") esc = true; else if (c === '"') str = false; continue; }
     if (c === '"') str = true; else if (c === "{") d++; else if (c === "}") { d--; if (!d) break; } } return JSON.parse(html.slice(i, j + 1)); };

@@ -8,8 +8,10 @@ import { fileURLToPath } from "node:url";
 import { searchWiki, bannerOverview, prepare } from "../../chat-api/hub.js";
 import DATA from "../../chat-api/daten.js";
 import { SYSTEM } from "../../chat-api/prompt.js";
+import seite from "../cc-seite.cjs";
 
-const root = new URL("../../", import.meta.url), read = (f) => fs.readFileSync(new URL(f, root), "utf8");
+// cc/index.html: die ganze Seite, auch was sie erst bei Bedarf lädt
+const root = new URL("../../", import.meta.url), read = (f) => (f === "cc/index.html" ? seite() : fs.readFileSync(new URL(f, root), "utf8"));
 const bot = JSON.parse(read("discord/wissen.json")), ver = read("cc/index.html").match(/HFH\.VERSION = '([\d.]+)'/)[1];
 assert.equal(bot.version, ver, "wissen.json passt nicht zum Simulator");
 assert.ok(bot.files["10-beste-teams.md"].includes(ver));

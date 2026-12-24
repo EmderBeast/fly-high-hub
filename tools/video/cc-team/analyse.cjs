@@ -13,7 +13,7 @@ const L = require('../../reso/lib.cjs'), {SK, clone} = L;
 const [, , KEY, OUT] = process.argv;
 if (!KEY || !OUT) { console.error('node tools/video/cc-team/analyse.cjs <BEST_B_..> <ausgabe.jsonl>'); process.exit(2); }
 const C = L.loadCC(), H = C.HFH;
-const html = fs.readFileSync(path.join(L.ROOT, 'cc/index.html'), 'utf8');
+const html = require('../../cc-seite.cjs')(p => fs.readFileSync(path.join(L.ROOT, p), 'utf8'));
 const m = html.match(new RegExp('^const ' + KEY + ' = (\\{.*\\});\\s*$', 'm'));
 if (!m) throw new Error(KEY + ' nicht in cc/index.html');
 const TEAM = Object.assign(JSON.parse(m[1]), {cheer: H.cheerTeam(H.cheerMax())});
