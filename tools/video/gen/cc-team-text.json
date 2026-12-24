@@ -1,0 +1,35 @@
+{
+ "5205": {
+  "S3": "In Awakening his set: team +225 % Strength, then ends it; else more Strength",
+  "S4": "Set 310 %; in Awakening the next power spike +225 %",
+  "R4": "Team +40 % Strength and Spirit after he ends the Awakening"
+ },
+ "5302": {
+  "S3": "More Reflex and Spirit; front row +20 % ATK Technique, back row +20 % DEF",
+  "S4": "Block 360 %; perfect block: team stats +15 %",
+  "R2": "His touches add up to 1600 attack to your next spiker"
+ },
+ "5501": {
+  "S1": "Diagonal player is Inspired: +30 % stats, builds Attack Tempo",
+  "S3": "Spends Attack Tempo for stronger spikes and Leading stacks",
+  "S4": "Set 320 %; opponent receive −20 %; first use +5 Attack Tempo",
+  "R4": "His Strength +40 %; the Inspired player gets 50 % of his attack stats"
+ },
+ "5601": {
+  "S3": "Crits +65 % power, misses −85 %; Ultimates raise team Technique",
+  "S4": "Block 300 %; every Ultimate cast grows by 20 % of his Block",
+  "R4": "Ultimates raise court stats 1 % each; helps his substitute"
+ },
+ "5702": {
+  "S3": "Touches raise his Block; end of turn team ATK and DEF Technique up",
+  "R4": "In multi blocks: blockers +20 % stats, front row +2000 Block and Quick"
+ },
+ "5802": {
+  "R4": "Scoring Ace players: perfect touches add power, points add Strength"
+ },
+ "5401": {
+  "S1": "More Power Attack, more when tired; loses max stamina each round",
+  "R2": "From the bench: team recovers 8 stamina every round",
+  "R4": "In the lineup: team base stats +5 %"
+ }
+}
