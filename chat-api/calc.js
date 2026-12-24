@@ -1,33 +1,16 @@
-// Kopie von hfh-discord-bot/src/calc.js für den Web-Chat. Rechner des Fly High Hub (Wiki-Tabs "Diamanten" und "Gacha") als Werkzeuge für den Bot.
-// Gleiche Regeln wie auf der Seite (wiki/lib/rechner.js): Einnahmen-Quellen mit täglich/wöchentlich/alle 2 Wochen/monatlich/einmalig,
-// 1 Zug = 150 Diamanten, SP/UR 0,1 % mit Anstieg ab Zug 91 und Garantie bei 140, SSR-Wunschbanner 1 % mit Garantie bei 80 und 50/50.
+// Rechner des Fly High Hub als Werkzeuge für Web-Chat und Discord-Bot (src/calc.js dort ist dieselbe Datei): Diamanten und Tickets an einem Tag, Züge und Chancen.
+// Rechnet mit dem gemeinsamen Kern von Diamanten-Rechner, Pull-Planer und HFH Client (wiki/lib/diacore.js): Einnahmen, Events samt Prognosen, Pity, Gratis-Kopien und die
+// Tickets, die ein Banner zurückgibt. Bis 24.12.2026 stand hier eine eigene Liste ohne Tickets und mit 775 statt 125 Diamanten je Character Event: rund ein Viertel der Züge fehlte.
+// Prüfung: tools/dia/chat-test.mjs
+import C from "../wiki/lib/diacore.js";
 
-export const PULL_COST = 150;
-const MODELS = {
-  feat: { base: 0.001, start: 90, add: 0.0032, cap: 140 },
-  ssr: { base: 0.01, start: 60, add: 0.037, cap: 80 },
-};
+export const PULL_COST = C.COST.sp;
+// SSR-Wunschbanner: 1 % je Zug, ab Zug 61 je +3,7 %, Zug 80 sicher; die Hälfte ist die Wunschkarte, nach zwei anderen die nächste (wie wiki/lib/rechner.js, MODELS)
+const SSR = { base: 0.01, start: 60, add: 0.037, cap: 80 };
+const KIND = { SP: "sp", UR: "ur", MEMORY: "mem" }, TIX = { sp: "SP tickets", ur: "UR tickets", mem: "Memory tickets" };
 
-// Übliche Quellen eines aktiven Spielers (Startwerte der Seite, vom HFH Calculator & Planner von senzaemon_giyuu).
-// v: hängt stark vom Spieler ab. Wöchentlich = montags, alle 2 Wochen = mittwochs, monatlich = am 1.
-export const DEFAULT_SOURCES = [
-  ["Daily Mission", 60, "daily"], ["Training Program", 85, "daily"], ["Peak Daily Rankings", 30, "daily", 1], ["Peak Daily Challenge", 15, "daily"],
-  ["Daily Comfort Pack", 10, "daily"], ["Quiz", 10, "daily"],
-  ["Specialty Trial", 520, "weekly", 1], ["Casual Games", 150, "weekly", 1], ["Weekend Bonus", 120, "weekly"], ["Weekly Mission", 100, "weekly"],
-  ["Instagram", 88, "weekly", 1], ["Triple Clash", 60, "weekly", 1], ["Club Bonus", 50, "weekly", 1], ["Garden Order Goals", 50, "weekly"],
-  ["Match Streak 2v2", 960, "biweekly", 1], ["Match Streak 3v3", 720, "biweekly", 1], ["Character Event", 775, "biweekly", 1], ["Check-in Bonus", 50, "biweekly"],
-  ["Peak Season Rank", 350, "monthly", 1], ["Maintenance", 300, "monthly"], ["Triple Clash Rank Up", 280, "monthly", 1], ["Triple Clash Final Rank", 100, "monthly", 1],
-].map(([name, amount, freq, v]) => ({ name, amount, freq, v: !!v }));
-
-// wie das Tutorial des Rechners: Rang-Belohnungen (Schritt 3), Club/Events/Extras (Schritt 4), Monatspässe für Echtgeld (Schritt 2)
-export const RANKS = ["Peak Daily Rankings", "Peak Season Rank", "Triple Clash Final Rank", "Triple Clash Rank Up", "Match Streak 2v2", "Match Streak 3v3", "Specialty Trial"];
-export const EXTRAS = ["Club Bonus", "Instagram", "Character Event", "Casual Games", "Triple Clash", "Garden Order Goals"];
-export const DAILIES = ["Daily Mission", "Training Program", "Peak Daily Challenge", "Daily Comfort Pack", "Quiz"];
-
-const iso = (d) => d.toISOString().slice(0, 10);
-const parse = (s) => new Date(String(s).slice(0, 10) + "T00:00:00Z");
-const addDays = (d, n) => new Date(d.getTime() + n * 864e5);
-const fmt = (n) => Math.round(n).toLocaleString("en-US");
+const DAY = /^\d{4}-\d{2}-\d{2}/, num = (v) => Math.max(0, Number(v) || 0);
+const fmt = (n) => Math.round(n).toLocaleString("en-US"), pct = (p) => (p > 1 - 1e-9 ? "100 %" : `${Math.min(99.9, p * 100).toFixed(1)} %`);
 
 // ---------- Spieler und Banner ----------
 // Web-Fassung: "root" ist hier das fertige Datenobjekt (chat-api/daten.js).
@@ -62,7 +45,7 @@ export function findPlayer(root, name) {
   const soon = new Set((H.banners.gl || []).filter((x) => x.e.slice(0, 10) >= today && x.c.length <= 3).flatMap((x) => x.c));
   const up = (c) => (soon.has(c.id) || (!c.gl && c.glEst) ? 0 : 1);
   // Seltenheit als Wort ("Oikawa UR", "Tanaka SSR") filtert nach Seltenheit statt nach Namen
-  const RAR = new Set(["sp", "ur", "ssr", "sr", "r", "n"]), rar = toks.filter((t) => RAR.has(t)), words = toks.filter((t) => !RAR.has(t));
+  const RAR = new Set(["sp", "ur", "ssr", "sr", "r", "n"]), rar = toks.filter((t) => RAR.has(t)), words = toks.filter((t) => !RAR.has(t) && !/^(global|gl|jp|japan)$/.test(t));
   if (!words.length) return [];
   // exakt genannter Name zuerst ("Haruki Komi" = die SSR-Basiskarte, nicht Komi School Festival)
   const want = norm(name).trim(), exact = (c) => (norm(c.name).trim() === want ? 0 : 1);
@@ -73,91 +56,19 @@ export function findPlayer(root, name) {
   if (!hits.length) hits = allCards(H, root).filter((c) => rarOk(c) && words.every((t) => norm(c.name).includes(t)));
   return hits.sort((x, y) => exact(x) - exact(y) || up(x) - up(y) || (x.base ? 1 : 0) - (y.base ? 1 : 0) || x.name.length - y.name.length);
 }
-// Wann kommt der Spieler (nächster Banner ab heute)? Global: echter Banner, sonst geschätzt (JP + lag)
+// Wann kommt der Spieler (nächster Banner ab heute)? Global: echter Banner, sonst geschätzt (JP + lag). from und last = erster und letzter Spieltag. Zeiten wie in den Tabellen: Global = UTC, Japan = japanische Zeit
 export function nextBanner(root, c, region = "gl", now = new Date()) {
-  const H = hub(root); const t = now.toISOString().slice(0, 16);
-  const bs = (H.banners[region] || []).filter((b) => b.c.includes(c.id));
-  const run = bs.find((b) => b.s <= t && t <= b.e), next = bs.find((b) => b.s > t);
-  if (run) return { date: run.s.slice(0, 10), end: run.e.slice(0, 10), running: true, name: run.name, kind: run.kind };
-  if (next) return { date: next.s.slice(0, 10), end: next.e.slice(0, 10), name: next.name, kind: next.kind };
-  if (region === "gl" && !c.gl && c.glEst) return { date: c.glEst, estimated: true };
+  const H = hub(root), jp = region === "jp", t = new Date(now.getTime() + (jp ? 9 * 36e5 : 0)).toISOString().slice(0, 16);
+  const b = (H.banners[region] || []).filter((x) => x.c.includes(c.id) && x.e >= t).sort((x, y) => (x.s < y.s ? -1 : 1))[0];
+  if (b) return { date: b.s.slice(0, 10), end: b.e.slice(0, 10), from: C.dn(b.s), last: C.lastDay(b.e, region), running: b.s <= t, name: b.name, kind: b.kind };
+  // passed: Der geschätzte Tag ist vorbei, ohne dass die Karte kam
+  if (!jp && !c.gl && c.glEst) { const from = C.dn(c.glEst); return { date: c.glEst, from, last: from + 13, estimated: true, passed: from < C.gameDay(now.getTime(), region) }; }
   return null;
 }
 
-// ---------- Diamanten ----------
-function incomeOn(sources, d, start) {
-  let sum = 0;
-  const dow = d.getUTCDay(), dom = d.getUTCDate(), last = new Date(Date.UTC(d.getUTCFullYear(), d.getUTCMonth() + 1, 0)).getUTCDate();
-  for (const s of sources) {
-    const a = Number(s.amount) || 0;
-    if (s.freq === "daily") sum += a;
-    else if (s.freq === "weekly" && dow === (s.day ?? 1)) sum += a;
-    else if (s.freq === "monthly" && dom === Math.min(s.day ?? 1, last)) sum += a;
-    else if (s.freq === "once" && s.date && iso(d) === String(s.date).slice(0, 10)) sum += a;
-    else if (s.freq === "biweekly") {
-      // Anker: wie auf der Seite der nächste Mittwoch ab dem Start, wenn nichts angegeben ist
-      const anchor = s.date ? parse(s.date) : addDays(start, (3 - start.getUTCDay() + 7) % 7);
-      const df = Math.round((d - anchor) / 864e5); if (((df % 14) + 14) % 14 === 0) sum += a;
-    }
-  }
-  return sum;
-}
-const perDay = (sources) => sources.reduce((p, s) => p + (Number(s.amount) || 0) * ({ daily: 1, weekly: 1 / 7, biweekly: 1 / 14, monthly: 12 / 365 }[s.freq] || 0), 0);
+const PASSED = (b) => `The estimated Global date ${b.date} has passed without a banner, and no date is known yet.`;
 
-// input: { current, date?, goal?, player?, region?, today_done?, use_defaults?, sources?, extra_daily? }
-export function diamonds(root, input = {}, now = new Date()) {
-  const start = parse(iso(now));
-  const custom = Array.isArray(input.sources) ? input.sources.filter((s) => s && s.freq && Number.isFinite(Number(s.amount))) : [];
-  let sources = input.use_defaults === false ? [] : DEFAULT_SOURCES.slice();
-  // eigene Quellen mit gleichem Namen ersetzen die Startwerte, neue kommen dazu
-  for (const s of custom) { const i = sources.findIndex((x) => norm(x.name) === norm(s.name)); if (i >= 0) sources[i] = { ...sources[i], ...s }; else sources.push(s); }
-  if (input.extra_daily) sources.push({ name: "Extra per day", amount: Number(input.extra_daily), freq: "daily" });
-  // Antworten auf die Rückfragen: ausgeschaltete Quellen, keine Rang-Belohnungen, Monatspässe (Diamanten pro Tag laut Shop)
-  const offs = (Array.isArray(input.off) ? input.off : []).map(norm);
-  if (input.ranks === "none") offs.push(...RANKS.map(norm));
-  if (input.dailies === "none") offs.push(...DAILIES.map(norm));
-  if (input.extras === "none") offs.push(...EXTRAS.map(norm));
-  const off = sources.filter((x) => offs.some((o) => o && norm(x.name).includes(o)));
-  sources = sources.filter((x) => !off.includes(x));
-  for (const [k, n] of [["monthly_pass", "Monthly Pass"], ["premium_pass", "Premium Monthly Pass"]]) if (Number(input[k]) > 0) sources.push({ name: n, amount: Number(input[k]), freq: "daily" });
-  const cur = Number(input.current) || 0, todayDone = input.today_done !== false;
-  const lines = [];
-  let target = input.date ? parse(input.date) : null, label = input.date ? String(input.date).slice(0, 10) : "";
-  if (!target && input.player) {
-    const cs = findPlayer(root, input.player);
-    if (!cs.length) return `No player found for "${input.player}". Use the full name and variant, e.g. "Oikawa School Festival".`;
-    if (cs.length > 1 && norm(cs[0].name) !== norm(input.player)) lines.push(`(Matched "${cs[0].name}"; other matches: ${cs.slice(1, 4).map((c) => c.name).join(", ")})`);
-    const b = nextBanner(root, cs[0], input.region || "gl", now);
-    if (!b) return `${cs[0].name}: no coming ${input.region === "jp" ? "JP" : "Global"} banner known.`;
-    target = parse(b.date);
-    label = `${b.date}, ${b.running ? "banner running now" : b.estimated ? "ESTIMATED Global date of " + cs[0].name : (b.kind || "") + " banner \"" + (b.name || "") + "\" with " + cs[0].name}`;
-  }
-  const bal = (days) => { let x = cur; for (let i = 0; i <= days; i++) if (!(i === 0 && todayDone)) x += incomeOn(sources, addDays(start, i), start); return x; };
-  const pd = perDay(sources);
-  lines.push(`Income with ${input.use_defaults === false ? "the given sources" : "the wiki's example sources of an active player" + (custom.length ? " plus/overriding the given ones" : "")}: about ${fmt(pd)}/day, ${fmt(pd * 7)}/week, ${fmt(pd * 30)}/month.`);
-  if (target) {
-    const days = Math.round((target - start) / 864e5);
-    if (days < 0) return `The date ${label} is in the past.`;
-    // am Bannertag selbst zählt das Einkommen des Tages mit (Banner startet 06:00, Tagesbelohnungen gibt es ab Reset)
-    const b = bal(days);
-    lines.push(`Start: ${fmt(cur)} diamonds on ${iso(start)}${todayDone ? " (today's rewards already collected)" : ""}.`);
-    lines.push(`On ${label}: about ${fmt(b)} diamonds (in ${days} days) = ${Math.floor(b / PULL_COST)} pulls at ${PULL_COST} each.`);
-    lines.push(`An SP/UR player is guaranteed at 140 pulls = 21,000 diamonds (from pity 0). For the chance with this many diamonds use the gacha tool.`);
-  }
-  if (input.goal) {
-    const g = Number(input.goal);
-    let x = cur, d = 0;
-    for (; d <= 3650 && x < g; d++) if (!(d === 0 && todayDone)) { x += incomeOn(sources, addDays(start, d), start); if (x >= g) break; }
-    lines.push(x >= g ? `Goal ${fmt(g)} reached on ${iso(addDays(start, d))} (in ${d} days).` : `Goal ${fmt(g)} not reached within 10 years with this income.`);
-  }
-  if (off.length) lines.push("Switched off: " + off.map((x) => x.name).join(", ") + ".");
-  const passes = sources.filter((x) => /Monthly Pass/.test(x.name));
-  lines.push(passes.length ? "Paid passes counted: " + passes.map((x) => `${x.name} ${x.amount}/day`).join(", ") + "." : "No paid monthly pass counted.");
-  lines.push("Example sources (change them if the user gives his real income): " + sources.map((s) => `${s.name} ${s.amount} ${s.freq}`).join(", ") + ". Many of them depend on rank/club/participation.");
-  return lines.join("\n");
-}
-
-// ---------- Gacha ----------
+// ---------- Züge ----------
 function hazard(m, n) { if (n >= m.cap) return 1; return Math.min(1, m.base + (n > m.start ? m.add * (n - m.start) : 0)); }
 function pmf(m, p0) {
   p0 = Math.max(0, Math.min(m.cap - 1, p0 | 0));
@@ -167,42 +78,119 @@ function pmf(m, p0) {
 }
 function conv(a, b) { const r = new Array(a.length + b.length - 1).fill(0); for (let i = 0; i < a.length; i++) { if (!a[i]) continue; for (let j = 0; j < b.length; j++) r[i + j] += a[i] * b[j]; } return r; }
 function mix(parts) { const len = Math.max(...parts.map((p) => p[1].length)); const r = new Array(len).fill(0); for (const [w, d] of parts) d.forEach((v, i) => (r[i] += w * v)); return r; }
+const sums = (d) => { let s = 0; return d.map((p) => (s += p)); };
 
-// input: { player? | rarity?, copies?, pity?, tickets?, diamonds?, lost_5050? }
-export function gacha(root, input = {}, now = new Date()) {
-  let rarity = String(input.rarity || "").toUpperCase(), who = "";
-  const out = [];
-  if (input.player) {
+// cdf[n] = Chance, nach n Zügen auf EINEM Banner alle copies zu haben; der letzte Eintrag ist der Zug, bei dem es sicher ist. SP und UR: Die Gratis-Kopien der Zug-Belohnungen zählen mit (SP Zug 200, UR 200 und 400)
+function curve(kind, copies, pity, lost) {
+  if (kind) {
+    const c = C.CURVE[kind], m = { base: c.base, start: c.from, add: c.add, cap: c.cap }, B = pmf(m, 0), hits = [], cdf = [0]; let h = pmf(m, pity);
+    for (let i = 0; i < copies; i++) { if (i) h = conv(h, B); hits.push(sums(h)); }
+    for (let n = 1; ; n++) { const need = copies - C.copies(kind, n), d = need > 0 && hits[need - 1]; if (!d || n >= d.length - 1) { cdf.push(1); return cdf; } cdf.push(d[n]); }
+  }
+  const A = pmf(SSR, pity), B = pmf(SSR, 0), B2 = conv(B, B), next = mix([[0.5, B], [0.25, B2], [0.25, conv(B2, B)]]);
+  let d = lost ? mix([[0.5, A], [0.5, conv(A, B)]]) : mix([[0.5, A], [0.25, conv(A, B)], [0.25, conv(A, B2)]]);
+  for (let i = 1; i < copies; i++) d = conv(d, next);
+  return sums(d);
+}
+const at = (cdf, q) => cdf.findIndex((v) => v >= q - 1e-9), chanceIn = (cdf, n) => (n >= cdf.length ? 1 : cdf[Math.max(0, n)]);
+// Diamanten für n Züge und Züge, die mit Tickets und Diamanten gehen; die Tickets, die das Banner bei Zug 10, 50 … zurückgibt, sind dabei
+const costOf = (kind, n, tickets) => (kind ? C.pull(kind, n, tickets, null).fromDia * C.COST[kind] : Math.max(0, n - tickets) * PULL_COST);
+const pullsWith = (kind, tickets, dia) => (kind ? C.pull(kind, C.PULL_MAX, tickets, dia).made : tickets + Math.floor(dia / PULL_COST));
+
+// ---------- Diamanten ----------
+// Gratis-Belohnungen der Events und Prognosen Tag für Tag (tools/wissen/einnahmen.cjs) in der Form, die der Kern erwartet. skip: Event-Arten, die nicht aus dem Kalender zählen
+function eventPlan(H, region, skip) {
+  const I = (H.income || {})[region]; if (!I) return null;
+  const day = {}, iv = {};
+  for (const k in I.iv) if (!skip.has(k)) { iv[k] = I.iv[k]; for (const d in I.day[k]) { const t = day[d] || (day[d] = { dia: 0, sp: 0, ur: 0, mem: 0 }); C.CUR.forEach((c, i) => { t[c] += I.day[k][d][i]; }); } }
+  return { day, iv };
+}
+const DAYS = { daily: 1, "20h": 20 / 24, weekly: 7, biweekly: 14, monthly: 365.25 / 12 };
+const FREQ = { daily: "daily", weekly: "weekly", biweekly: "every 2 weeks", monthly: "monthly", once: "once", "20h": "every 20 hours" };
+
+// input: { current, sp_tickets?, ur_tickets?, memory_tickets?, pity?, copies?, date?, goal?, player?, region?, today_done?, use_defaults?, dailies?, ranks?, extras?, shops?, off?, sources?, extra_daily?, monthly_pass?, premium_pass? }
+export function diamonds(root, input = {}, now = new Date()) {
+  const H = hub(root), region = input.region === "jp" ? "jp" : "gl", start = C.gameDay(now.getTime(), region), lines = [], none = (k) => input[k] === "none";
+  let sources = input.use_defaults === false ? [] : C.sources({ dailies: !none("dailies"), ranks: !none("ranks"), extras: !none("extras"), shops: !none("shops") });
+  // eigene Quellen mit gleichem Namen ersetzen Betrag und Takt der Startwerte (ihre Tickets bleiben), neue kommen dazu. Ohne Datum: alle zwei Wochen ab dem nächsten Mittwoch, einmalig ab morgen
+  const own = (Array.isArray(input.sources) ? input.sources : []).filter((s) => s && FREQ[s.freq] && Number.isFinite(Number(s.amount)));
+  const skip = new Set(none("ranks") ? ["streak2", "streak3"] : []); // Events, die er nicht bekommt oder für die er eigene Zahlen nennt
+  for (const s of own) {
+    const i = sources.findIndex((x) => s.name && norm(x.n) === norm(s.name)), a = DAY.test(s.date) ? s.date.slice(0, 10) : C.iso(start + (s.freq === "once" ? 1 : (3 - C.dow(start) + 7) % 7)), x = { n: s.name || "Own income", f: s.freq, dia: num(s.amount), a };
+    if (i < 0) { sources.push(x); continue; }
+    // Anderer Takt: in derselben Zeit gleich viele Tickets. day ist je nach Takt der Wochentag oder der Tag im Monat, gilt also nur im alten
+    const o = sources[i], same = o.f === x.f, k = DAYS[o.f] && DAYS[x.f] ? DAYS[x.f] / DAYS[o.f] : 1;
+    sources[i] = { ...o, ...Object.fromEntries(C.CUR.slice(1).filter((c) => o[c]).map((c) => [c, o[c] * k])), f: x.f, dia: x.dia, day: same ? o.day : undefined, a: DAY.test(s.date) || !same ? a : o.a }; if (o.ev) skip.add(o.ev);
+  }
+  if (num(input.extra_daily)) sources.push({ n: "Extra per day", f: "daily", dia: num(input.extra_daily) });
+  const offs = (Array.isArray(input.off) ? input.off : []).map((o) => norm(o).trim().replace(/s$/, "")).filter(Boolean), off = sources.filter((s) => offs.some((o) => norm(s.n).includes(o)));
+  sources = sources.filter((s) => !off.includes(s)); for (const s of off) if (s.ev) skip.add(s.ev);
+  const passes = [["monthly_pass", "Monthly Pass"], ["premium_pass", "Premium Monthly Pass"]].filter(([k]) => num(input[k])).map(([k, n]) => ({ n, f: "daily", dia: num(input[k]) }));
+  const events = input.use_defaults === false || none("extras") ? null : eventPlan(H, region, skip);
+  const have = { dia: num(input.current), sp: num(input.sp_tickets), ur: num(input.ur_tickets), mem: num(input.memory_tickets) };
+  const inp = { start, done: input.today_done !== false, have, sources: [...sources, ...passes], plan: events }, tix = (st) => C.CUR.slice(1).filter((c) => Math.floor(st[c])).map((c) => `${fmt(st[c])} ${TIX[c]}`).join(", ");
+
+  let target = null, card = null, ban = null;
+  if (DAY.test(input.date)) { const label = input.date.slice(0, 10); target = C.dn(label); if (C.iso(target) !== label) return `${label} is not a date.`; if (target < start) return `The date ${label} is in the past.`; }
+  else if (input.player) {
     const cs = findPlayer(root, input.player);
-    if (cs.length) { rarity = cs[0].r; who = cs[0].name; }
-    else if (!rarity) return `No player found for "${input.player}".`;
+    if (!cs.length) return `No player found for "${input.player}". Use the full name and variant, e.g. "Oikawa School Festival".`;
+    card = cs[0]; if (cs.length > 1 && norm(card.name) !== norm(input.player)) lines.push(`(Matched "${card.name}"; other matches: ${cs.slice(1, 4).map((c) => c.name).join(", ")})`);
+    ban = card.r === "SSR" ? { from: start, last: start, wish: true } : nextBanner(root, card, region, now); if (!ban) return `${card.name}: no coming ${region === "jp" ? "JP" : "Global"} banner known.`;
+    if (ban.passed) { lines.push(`${card.name}: ${PASSED(ban)}`); card = ban = null; } else target = Math.max(start, ban.from);
   }
-  if (!["SP", "UR", "SSR"].includes(rarity)) return "Rarity must be SP, UR or SSR (R/N cards are not on these banners).";
-  const feat = rarity !== "SSR", m = feat ? MODELS.feat : MODELS.ssr;
-  const copies = Math.max(1, Math.min(10, Number(input.copies) || 1)), pity = Math.max(0, Number(input.pity) || 0), tickets = Math.max(0, Number(input.tickets) || 0);
-  const A = pmf(m, pity), B = pmf(m, 0);
-  let d;
-  if (feat) { d = A; for (let i = 1; i < copies; i++) d = conv(d, B); }
-  else {
-    const B2 = conv(B, B), B3 = conv(B2, B);
-    const first = input.lost_5050 ? mix([[0.5, A], [0.5, conv(A, B)]]) : mix([[0.5, A], [0.25, conv(A, B)], [0.25, conv(A, B2)]]);
-    const next = mix([[0.5, B], [0.25, B2], [0.25, B3]]);
-    d = first; for (let i = 1; i < copies; i++) d = conv(d, next);
+  const next30 = C.stock({ ...inp, done: true, have: {} }, start + 30), each = C.perDay(inp.sources, "dia");
+  lines.push(`Income with ${input.use_defaults === false ? "the given sources" : `the site's example of an active player${own.length ? ", the user's own numbers included" : ""}`}: about ${fmt(each)} diamonds a day, ${fmt(each * 7)} a week. In the next 30 days ${fmt(next30.dia)} diamonds${tix(next30) ? ` and ${tix(next30)}` : ""}${events ? " (free rewards of running and forecast events included)" : ""}.`);
+  if (target != null) {
+    lines.push(`Start: ${fmt(have.dia)} diamonds${tix(have) ? `, ${tix(have)}` : ""} on ${C.iso(start)}${inp.done ? " (today's rewards already collected)" : ""}.`);
+    const kind = card && KIND[card.r], word = card ? `${card.r === "SSR" ? "pulls on the SSR wish banner" : `${card.r} pulls`}` : "", pity = num(input.pity), copies = Math.max(1, Math.min(11, Math.floor(num(input.copies)) || 1)), cdf = card && (kind || card.r === "SSR") ? curve(kind, copies, pity, false) : null;
+    const show = (d, what) => {
+      const st = C.stock(inp, d), t = C.CUR.slice(1).map((c) => [c, Math.floor(st[c])]);
+      let l = `On ${C.iso(d)}${what}: about ${fmt(st.dia)} diamonds${t.some((x) => x[1]) ? `, ${t.filter((x) => x[1]).map(([c, k]) => `${fmt(k)} ${TIX[c]}`).join(", ")}` : ""}${d > start ? ` (in ${d - start} days)` : ""}`;
+      if (!card) return `${l} = ${fmt(pullsWith("sp", t[0][1], st.dia))} SP pulls, or ${fmt(pullsWith("ur", t[1][1], st.dia))} UR pulls, or ${fmt(pullsWith("mem", t[2][1], st.dia))} Memory pulls (each with all diamonds and its own tickets).`;
+      const n = pullsWith(kind, kind ? Math.floor(st[kind]) : 0, st.dia);
+      return `${l} = ${fmt(n)} ${word}${cdf ? `, ${pct(chanceIn(cdf, n))} chance for ${copies > 1 ? `all ${copies} copies` : "him"}${pity ? ` from pity ${pity}` : ""}` : ""}.`;
+    };
+    lines.push(show(target, card ? `, ${ban.wish ? "SSR players can be wished for at any time" : ban.running ? "his banner is running now" : ban.estimated ? `ESTIMATED Global date of ${card.name}` : `the first day of the ${ban.kind || ""} banner "${ban.name || ""}" with ${card.name}`}` : ""));
+    if (card && ban.last > target) lines.push(show(ban.last, `, ${ban.estimated ? "about its last day" : "its last day (he can still pull then)"}`));
+    if (cdf) lines.push(`${copies > 1 ? `${copies} copies` : "One copy"} on one banner${pity ? ` from pity ${pity}` : ""}: ${at(cdf, 0.5)} pulls in half of all cases, ${at(cdf, 0.9)} to be 90 % sure, ${cdf.length - 1} for certain.${kind ? " The tickets the banner gives back at pull 10 and 50 and its free copy at pull 200 are included." : ""}`);
   }
-  const cdf = []; let c = 0, mean = 0; d.forEach((p, i) => { c += p; cdf.push(c); mean += i * p; });
-  const q = (x) => cdf.findIndex((v) => v >= x - 1e-12);
-  const dia = (n) => Math.max(0, n - tickets) * PULL_COST;
-  const med = q(0.5), p90 = q(0.9), worst = cdf.length - 1;
-  out.push(`${who ? who + " (" + rarity + ")" : rarity} banner, ${copies} cop${copies > 1 ? "ies" : "y"}, pity ${pity}${tickets ? ", " + tickets + " tickets" : ""}. Rates: ${feat ? "0.1 % per pull, rising +0.32 % per pull from pull 91, guaranteed at pull 140" : "1 % SSR per pull, rising +3.7 % from pull 61, guaranteed at 80; 50 % the wished card, sure after 2 lost 50/50"}.`);
-  out.push(`Average ${fmt(mean)} pulls = ${fmt(dia(mean))} diamonds; lucky half (50 %) ${med} pulls = ${fmt(dia(med))}; 90 % sure ${p90} pulls = ${fmt(dia(p90))}; worst case (guarantee) ${worst} pulls = ${fmt(dia(worst))}.`);
+  if (num(input.goal)) {
+    const g = num(input.goal); let hit = have.dia >= g ? start : null;
+    if (hit == null) C.walk(inp, start + 3650, (d, st) => { if (hit == null && st.dia >= g) hit = d; });
+    lines.push(hit != null ? `Goal ${fmt(g)} diamonds reached on ${C.iso(hit)} (in ${hit - start} days).` : `Goal ${fmt(g)} not reached within 10 years with this income.`);
+  }
+  if (off.length) lines.push(`Switched off: ${off.map((s) => s.n).join(", ")}.`);
+  lines.push(passes.length ? `Paid passes counted: ${passes.map((s) => `${s.n} ${s.dia}/day`).join(", ")}.` : "No paid monthly pass counted.");
+  if (sources.length) lines.push(`Sources counted (change them if the user gives his real income): ${sources.map((s) => `${s.n} ${[s.dia || "", ...["sp", "ur", "mem"].map((c) => (s[c] ? `${Math.round(s[c] * 100) / 100} ${TIX[c]}` : ""))].filter(Boolean).join(" + ")} ${FREQ[s.f]}`).join(", ")}. Many of them depend on rank, club and participation${events ? `; while an event of the same kind runs, its real rewards count instead${own.length ? " (not of the user's own numbers)" : ""}` : ""}.`);
+  return lines.join("\n");
+}
+
+// ---------- Gacha ----------
+// input: { player? | rarity?, copies?, pity?, tickets?, diamonds?, lost_5050?, region? }
+export function gacha(root, input = {}, now = new Date()) {
+  let rarity = String(input.rarity || "").toUpperCase(), card = null;
+  if (input.player) {
+    card = findPlayer(root, input.player)[0] || null;
+    if (!card && !rarity) return `No player found for "${input.player}".`;
+    if (card && rarity !== "MEMORY") rarity = card.r;
+  }
+  if (rarity !== "SSR" && !KIND[rarity]) return "Rarity must be SP, UR, SSR or MEMORY (R/N cards are not on these banners).";
+  const kind = KIND[rarity], cost = kind ? C.COST[kind] : PULL_COST, copies = Math.max(1, Math.min(11, Math.floor(num(input.copies)) || 1)), pity = Math.floor(num(input.pity)), tickets = Math.floor(num(input.tickets));
+  const cdf = curve(kind, copies, pity, !!input.lost_5050), worst = cdf.length - 1, dia = (n) => costOf(kind, n, tickets), step = (n) => cdf[n] - (n ? cdf[n - 1] : 0);
+  let mean = 0, meanDia = 0; for (let n = 1; n <= worst; n++) { const p = step(n); if (p) { mean += n * p; meanDia += p * dia(n); } }
+  const med = at(cdf, 0.5), p90 = at(cdf, 0.9), show = (n) => `${n} pulls = ${fmt(dia(n))} diamonds`, c = kind && C.CURVE[kind], out = [];
+  const back = kind ? C.REW[kind].filter(([z, w]) => w === "t" && z < worst) : [], free = kind ? C.REW[kind].filter(([z, w]) => w === "copy" && z <= worst) : [];
+  out.push(`${card ? `${card.name} (${rarity === "MEMORY" ? "his memory" : rarity})` : rarity} banner, ${copies} cop${copies > 1 ? "ies" : "y"}, pity ${pity}${tickets ? `, ${tickets} tickets` : ""}. Rates: ${kind ? `${pct(c.base)} per pull, rising ${+(c.add * 100).toFixed(2)} % per pull from pull ${c.from + 1}, guaranteed at pull ${c.cap}` : "1 % SSR per pull, rising 3.7 % per pull from pull 61, an SSR for sure at pull 80, half of the SSR are the wished player, after two others the next one is"}. 1 pull = ${cost} diamonds or 1 ticket.`);
+  out.push(`Average ${fmt(mean)} pulls = ${fmt(meanDia)} diamonds; lucky half (50 %) ${show(med)}; 90 % sure ${show(p90)}; worst case (guarantee) ${show(worst)}.`);
+  if (back.length || free.length) out.push(`All on one banner. Counted in: ${[back.length && `the tickets the banner gives back (${back.map(([z, , n]) => `${n} at pull ${z}`).join(", ")})`, free.length && `its free cop${free.length > 1 ? "ies" : "y"} at pull ${free.map(([z]) => z).join(" and ")}`].filter(Boolean).join(" and ")}. Without the tickets every pull costs ${cost}: ${fmt(worst * cost)} diamonds for the guarantee.`);
   if (input.diamonds != null) {
-    const n = Math.floor(Number(input.diamonds) / PULL_COST) + tickets;
-    const p = n >= cdf.length ? 1 : n > 0 ? cdf[n] : 0;
-    out.push(`With ${fmt(input.diamonds)} diamonds${tickets ? " + " + tickets + " tickets" : ""} = ${n} pulls: ${(p * 100).toFixed(1)} % chance to get ${copies > 1 ? "all " + copies + " copies" : "it"}.`);
+    const n = pullsWith(kind, tickets, num(input.diamonds));
+    out.push(`With ${fmt(num(input.diamonds))} diamonds${tickets ? ` + ${tickets} tickets` : ""} = ${fmt(n)} pulls${back.length ? " (returned tickets included)" : ""}: ${pct(chanceIn(cdf, n))} chance to get ${copies > 1 ? `all ${copies} copies` : "it"}.`);
   }
-  if (who) {
-    const b = nextBanner(root, findPlayer(root, input.player)[0], input.region || "gl", now);
-    if (b) out.push(`Next ${input.region === "jp" ? "JP" : "Global"} banner: ${b.running ? "running now until " + b.end : b.date + (b.estimated ? " (estimated)" : "")}.`);
+  if (card) {
+    const b = nextBanner(root, card, input.region === "jp" ? "jp" : "gl", now);
+    if (b && b.passed) out.push(PASSED(b)); else if (b) out.push(`Next ${input.region === "jp" ? "JP" : "Global"} banner: ${b.running ? `running now until ${b.end}` : b.date + (b.estimated ? " (estimated)" : "")}.`);
   }
   return out.join("\n");
 }
