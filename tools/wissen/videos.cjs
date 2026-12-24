@@ -50,7 +50,8 @@ module.exports = (HUB) => {
     if (/matchguess/.test(v.id)) keys.push("match guess", "prediction", "who wins");
     if (/roadmap/.test(v.id)) keys.push("roadmap", "upcoming", "events", "next banners", "global schedule");
     for (const [k, w] of Object.entries(KW)) if (v.id.startsWith(k)) keys.push(...w);
-    const head = `Video "${V.title}" on Fly High Hub, ${where}: ${url} (English, female voice, by Emder's Fly High Hub${made ? `, ${made}` : ""}${v.until ? `, shown until ${v.until}` : ""}). ${old}${FIX[v.id] ? `\nCorrected on ${day(FIX[v.id].d)}, this beats the script: ${FIX[v.id].en}` : ""}`;
+    const fix = FIX[v.id] ? `\nCorrected on ${day(FIX[v.id].d)}, this beats the script: ${FIX[v.id].en}` : ""; // steht auch in jedem weiteren Teil
+    const head = `Video "${V.title}" on Fly High Hub, ${where}: ${url} (English, female voice, by Emder's Fly High Hub${made ? `, ${made}` : ""}${v.until ? `, shown until ${v.until}` : ""}). ${old}${fix}`;
     const base = { kind: "video", id: v.id, title: `Hub video: ${V.title}`, keys: keys.join(" ") };
 
     // Die Reihe "Every card's skills" liest nur die Skilltexte vor. Die stehen genauer (mit allen Stufen und Korrekturen) beim Spieler
@@ -86,7 +87,7 @@ module.exports = (HUB) => {
       const from = l[0].at, link = from ? `${url}?t=${from}` : url, tp = topics(l), name = `part ${i + 1} of ${parts.length}`;
       const text = i === 0
         ? `${head}\nThe video in ${parts.length} parts: ${parts.map((q, j) => `${j + 1}${q[0].at ? ` (from ${clock(q[0].at)})` : ""} ${short(topics(q), 110)}`).join("; ")}.\nPart 1. ${body(l)}`
-        : `Video "${V.title}", ${name}${from ? `, from ${clock(from)}` : ""}: ${link} (${made}). ${old}\n${body(l)}`;
+        : `Video "${V.title}", ${name}${from ? `, from ${clock(from)}` : ""}: ${link} (${made}). ${old}${fix}\n${body(l)}`;
       chunks.push({ ...base, kind: i ? "video-part" : "video", grp: v.id, max: 6000,
         title: `Hub video: ${V.title} · ${name}: ${short(tp, 130)}`,
         keys: i ? `video part ${V.title.toLowerCase()} ${tp.join(" ").toLowerCase()}` : `${base.keys} ${tp.join(" ").toLowerCase()}`, text });

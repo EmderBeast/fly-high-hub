@@ -11,6 +11,7 @@
    - hat die Karte in deinem Team eine andere Rolle als in der Messung (Hauptangreifer oder nicht), steht "nicht gemessen" statt einer falschen Zahl
    - Peak: nur die Seite (Angriff oder Abwehr) zählt, auf der die Karte im eigenen Team steht
    - Skill-Stufen aus dem CC-Simulator: unveränderte Standardwerte gelten nicht als bekannte Kopien
+   - wer in den vier Bestteams steht und dort fehlen würde, gibt keine Kopien ab; wen eine andere eigene Karte dort ersetzt, der darf, und dann steht dabei, dass er dort spielt
    - Schnittstelle für Discord-Bot und HFH Client unverändert; eine alte Datendatei ohne die neuen Stufen stürzt nicht ab */
 'use strict';
 const fs = require('fs'), path = require('path'), vm = require('vm');
@@ -21,14 +22,16 @@ const D = load('me/data.js', 'HFHME'), R = load('reso/data.js', 'RESO'), S = req
 const NOW = new Date('2026-12-23T12:00:00Z'), near = (a, b, e = 0.16) => a != null && Math.abs(a - b) <= e;
 const KORAI = 5701, FREI = 5201;                                          // Bokuto (Blazing Beach): steht in keinem Global-Bestteam und keinem Peak-Team
 const lv = (reg, id) => R.cc[reg].find(x => x.id === id).lv.map(l => l.p), step = t => Math.max(1, Math.min(6, Math.floor((t - 2) / 2)));
-// Konto: genau die Karten eines Bestteams (alle auf der Grundstufe) + freie Karten mit viel Resonanz
+// Konto: genau die Karten eines Bestteams samt Bank (alle auf der Grundstufe) + freie Karten mit viel Resonanz
 function konto(row, sk, extra) {
-  const O = new Set([...row[5], ...row[6], row[7]].filter(Boolean)), m = new Map([...O].map(id => [id, 4]));
+  const O = new Set([...row[5], ...row[6], row[7], ...(row[10] || [])].filter(Boolean)), m = new Map([...O].map(id => [id, 4]));
   for (const [id, t] of extra) { O.add(id); m.set(id, t); }
   for (const [id, t] of Object.entries(sk || {})) m.set(+id, t);
   return { O, sk: m, res: { diamonds: 0, spTickets: 0, pity: 0 }, perDay: 0, now: NOW };
 }
 const team = (reg, id) => D.cc[reg].find(x => x[0] === id);
+// eine SP-Karte, die neben diesem Team nichts bringt: Sie kann Kopien abgeben (Bokuto gibt neben den Karten von Hinatas Bestteam selbst ein stärkeres Team)
+const freiBei = row => { const { O } = konto(row, null, []), v = x => { const u = S.overview(D, 'gl', new Set([...O, ...x]), NOW); return ['cc', 'def', 'atk'].map(k => u[k].base.toFixed(2)).join(); }, v0 = v([]); return D.swap.SP.find(id => !O.has(id) && v([id]) === v0); };
 const swapOf = (data, reg, o, id) => { const r = S.plan(data, Object.assign({ reg }, o)); return { r, x: (r.swap.cc || []).find(x => x.to === id) }; };
 
 // ---------------------------------------------------------------- 1. Der alte Fehler
@@ -44,7 +47,7 @@ const swapOf = (data, reg, o, id) => { const r = S.plan(data, Object.assign({ re
   const z = swapOf(D, 'gl', konto(T, { [KORAI]: 8 }, [[FREI, 10]]), KORAI).x;
   ok(z && near(z.d, p[3] - p[2]) && z.d > 40, `Korai R3 → R4: der große Sprung (${z && z.d != null ? z.d.toFixed(1) : 'kein Wert'} %)`);
   // Karten aus dem Bestteam von Hinata (Sakura): hier fehlte Korai ganz, weil die alte Messung "auf R1 sogar besser" sagte
-  const h = swapOf(D, 'gl', konto(team('gl', 5001), null, [[FREI, 14]]), KORAI).x;
+  const h = swapOf(D, 'gl', konto(team('gl', 5001), null, [[freiBei(team('gl', 5001)), 14]]), KORAI).x;
   ok(h && near(h.d, p[5] - p[0]), `mit den Karten aus Hinatas (Sakura) Bestteam: ${h && h.d != null ? h.d.toFixed(1) + ' %' : 'Korai wird nicht vorgeschlagen'}`);
 }
 
@@ -53,7 +56,7 @@ const swapOf = (data, reg, o, id) => { const r = S.plan(data, Object.assign({ re
   let n = 0, unm = 0; const falsch = [];
   for (const reg of ['gl', 'jp']) for (const T of D.cc[reg]) {
     if (T[1] === 'L') continue;
-    const r = S.plan(D, Object.assign({ reg }, konto(T, null, D.swap.SP.concat(D.swap.UR, D.swap.SSR).filter(id => ![...T[5], ...T[6], T[7]].includes(id)).map(id => [id, 14]))));
+    const r = S.plan(D, Object.assign({ reg }, konto(T, null, D.swap.SP.concat(D.swap.UR, D.swap.SSR).filter(id => ![...T[5], ...T[6], T[7], ...(T[10] || [])].includes(id)).map(id => [id, 14]))));
     const base = r.cc.now.r; if (!base) continue;
     for (const x of r.swap.cc) {
       const own = team(reg, x.to), roleOk = !own || own[1] === 'L' || (own[8] === x.to) === (base.main === x.to), p = R.cc[reg].find(q => q.id === x.to);
@@ -65,8 +68,8 @@ const swapOf = (data, reg, o, id) => { const r = S.plan(data, Object.assign({ re
   }
   ok(n > 150 && !falsch.length, `${n} Vorschläge aus allen Bestteams stimmen mit der Messung überein, ${unm} ehrlich ohne Wert${falsch.slice(0, 6).map(f => '\n         ' + f).join('')}`);
   // andere Rolle: kommt heute in keinem Bestteam vor, darum mit einer geänderten Kopie der Daten (ein anderer macht dort die Punkte)
-  const D2 = JSON.parse(JSON.stringify(D)); D2.cc.gl.forEach(x => { if (x[0] !== KORAI && x[8] === KORAI) x[8] = 5702; });
-  const o = konto(team('gl', 5001), null, [[FREI, 14]]); o.sk.forEach((v, id) => { if (id !== KORAI) o.sk.set(id, 14); });   // nur Korai braucht noch Resonanz
+  const D2 = JSON.parse(JSON.stringify(D)); D2.cc.gl.forEach(x => { if (x[0] !== KORAI && x[8] === KORAI) x[8] = 5702; }); D2.cc.teams.forEach(t => { if (t.m === KORAI) t.m = 5702; delete t.a; if (t.al[t.m]) t.al[t.m] = t.al[t.m].filter((x, i, l) => l[i - i % 2] !== KORAI); });   // auch als Ersatz greift er nicht an
+  const o = konto(team('gl', 5001), null, [[freiBei(team('gl', 5001)), 14]]); o.sk.forEach((v, id) => { if (id !== KORAI) o.sk.set(id, 14); });   // nur Korai braucht noch Resonanz
   const y = swapOf(D2, 'gl', o, KORAI);
   ok(y.r.cc.base.main !== KORAI && y.x && !y.x.measured && y.x.d == null, 'greift im Team ein anderer an, steht bei Korai "nicht gemessen"');
 }
@@ -95,7 +98,8 @@ const swapOf = (data, reg, o, id) => { const r = S.plan(data, Object.assign({ re
   ok(!miss.length, 'me/data.js hat alle Stufen aus reso/data.js ("fast egal" = ein Wert)' + (miss.length ? `, es fehlen ${miss.length}: ${miss.slice(0, 6).join(', ')} (node tools/me/build.cjs)` : ''));
   ok(st.ver === R.ver && st.date === R.date, `gleicher Stand: Simulator ${st.ver}, ${st.date}`);
   ok(!D.reso, 'die alte Messung vom 15.12. ist nicht mehr dabei');
-  const kb = Buffer.byteLength(rd('me/data.js')) / 1024; ok(kb < 125, `me/data.js ist ${kb.toFixed(0)} KB groß`);
+  // Gepackt zählt, was über die Leitung geht. Die Teams mit Ersatz (D.cc.teams, D.peak.teams) sind davon etwa die Hälfte
+  const roh = Buffer.from(rd('me/data.js')), kb = require('zlib').gzipSync(roh, { level: 6 }).length / 1024; ok(kb < 50, `me/data.js ist gepackt ${kb.toFixed(0)} KB groß (${(roh.length / 1024).toFixed(0)} KB ungepackt)`);
 }
 
 // ---------------------------------------------------------------- 5. Schnittstelle: Bot und Client laden sparen.js und data.js getrennt, alt und neu müssen zusammen laufen
@@ -122,5 +126,21 @@ const swapOf = (data, reg, o, id) => { const r = S.plan(data, Object.assign({ re
 {
   const std = { id: 5701, lv: 80, R: 6, skill: { S1: 3, S2: 3, S3: 3, S4: 5 }, memory: null, pot: null }, m = S.rosterSk ? S.rosterSk({ 5701: std, 5702: Object.assign({}, std, { id: 5702, memory: { id: 215702, lv: 5 } }), 5801: { id: 5801, lv: 80, skill: { S1: 1, S2: 1, S3: 0, S4: 2 }, memory: null, pot: null }, 1101: Object.assign({}, std, { id: 1101, pot: { set4: 'Status EnH.' } }) }) : new Map([[5701, 14]]);
   ok(!m.has(5701) && m.get(5702) === 14 && m.get(5801) === 4 && m.get(1101) === 14, 'Standardwerte des Simulators zählen nicht als „voll ausgebaut“, eingestellte Spieler schon');
+}
+// ---------------------------------------------------------------- 7. In den vier Bestteams stehen zusammen bis zu 25 Karten: Kopien abgeben darf nur, wen dort eine andere deiner Karten so gut wie ersetzt
+for (const [reg, B] of [['gl', /^b_g_/], ['jp', /^b_jp_/]]) {
+  const tag = NOW.toISOString(), da = new Map(D.rel.chars.map(x => [x[0], x[1]])), alle = Object.keys(D.cards).map(Number).filter(id => reg === 'jp' || !da.has(id) || da.get(id) && da.get(id) <= tag), O = new Set(alle), nm = l => l.map(id => D.cards[id][0]).join(', ');
+  const wert = weg => S.strongest(D, reg, id => id !== weg && O.has(id)).heute.cc.v, v0 = wert(0), im = [...new Set(D.cc.teams.filter(t => B.test(t.q)).flatMap(t => [...t.s, ...t.b, t.li]))].filter(Boolean), kostet = new Map(im.map(id => [id, v0 - wert(id)]));
+  const peak = new Set(D.peak.def.concat(D.peak.atk).flatMap(t => [...t.s, ...(t.e || []), ...(t.bench || []), t.li])), tauschbar = id => (D.swap[D.cards[id][1]] || []).includes(id);
+  const fest = im.filter(id => kostet.get(id) >= S.MIN_GAIN), frei = im.filter(id => kostet.get(id) < S.MIN_GAIN && !peak.has(id) && tauschbar(id));
+  // sources zeigt nur die acht am weitesten ausgebauten Karten: Die geprüften sind hier voll ausgebaut, die übrigen nicht ganz
+  const plan = (voll, leer = [KORAI]) => S.plan(D, { reg, O, sk: new Map(alle.map(id => [id, leer.includes(id) ? 4 : voll.includes(id) ? 14 : 8])), res: { diamonds: 0, spTickets: 0, pity: 0 }, perDay: 0, now: NOW }).swap, r = plan(fest), falsch = fest.filter(id => r.sources.some(x => x.id === id) || r.cc.some(x => x.from === id));
+  ok(near(v0, 100, 0.2) && fest.length > 8 && !falsch.length, `${reg}, alle Karten im Konto: keine der ${fest.length} Karten, ohne die die vier Bestteams mindestens 1 % verlieren, soll Kopien abgeben${falsch.length ? ' – ' + nm(falsch) : ''}`);
+  // Sie steht aber in einem gezeigten Team: Bei „brauchst du weder in CC noch in Peak“ hat sie nichts zu suchen, und am Tausch steht der Hinweis
+  // Ziele sind hier Karten derselben Seltenheit, denen volle Kopien deutlich mehr bringen als halbe
+  const fehlt = [], falschDa = [], stufe = (id, n) => ((D.steps.cc[reg] || {})[id] || [])[n - 1] || 0;
+  for (const id of frei) { const ziele = fest.filter(t => D.cards[t][1] === D.cards[id][1] && tauschbar(t) && stufe(t, 6) - stufe(t, 3) > 2), q = plan([id], ziele), x = q.cc.filter(x => x.from === id);
+    if (ziele.length && (!x.length || !x.every(y => y.warn.some(w => w.k === 'srcLeicht' && w.id === id)))) fehlt.push(id); if (q.sources.some(x => x.id === id)) falschDa.push(id); if (!ziele.length) console.log(`       (${nm([id])}: kein Ziel mit derselben Seltenheit, nur die Liste geprüft)`); }
+  ok(!fehlt.length && !falschDa.length, `${reg}: wen dort eine andere Karte so gut wie ersetzt, der darf, mit Hinweis (${nm(frei) || 'niemand'})${fehlt.length ? ' – es fehlen ' + nm(fehlt) : ''}${falschDa.length ? ' – steht als ungenutzt da: ' + nm(falschDa) : ''}`);
 }
 console.log(bad ? `\n${bad} Fehler` : '\nAlles ok'); process.exit(bad ? 1 : 0);
