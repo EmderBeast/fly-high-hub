@@ -23,7 +23,7 @@ Simuliert Peak-Matches (PvP, ein Satz bis 5 Punkte): eigenes Angriffsteam mit We
 - **Punkte pro Sieg**: Formel und Beispiele in 12-peak.md. Der Faktor darin ist nicht die Siegchance, sondern der Anteil, den man bekommt: je stärker der Gegner, desto größer.
 
 ## 4. Konto in die Seite holen
-- **HFH Client** (Windows, für LDPlayer, Seite #client/download): holt Konto und Teams aus dem Spiel in den Hub, dazu Live-Anzeigen, Clips und Team Coach. Fragen und Hilfe im Discord-Kanal #client-feedback.
+- **HFH Client** (Windows, für LDPlayer 9/14 und BlueStacks 5, Seite #client/download): holt Konto und Teams aus dem Spiel in den Hub, dazu Live-Anzeigen, Clips und Team Coach. Fragen und Hilfe im Discord-Kanal #client-feedback.
 - **Android-App** (Seite #scan/app): liest das eigene Konto beim Login ein.
 - Ohne Programm: Team-Scanner (Foto der Aufstellung, #scan/team), Potential-Teile aus Screenshots im Inventar, oder alles von Hand unter „Meine Karten“ (#scan/account).
 
