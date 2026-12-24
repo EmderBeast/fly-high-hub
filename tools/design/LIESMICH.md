@@ -41,6 +41,16 @@ Stand 24.12.2026. Alle drei Produkte nehmen dieselben Werte aus **`hub/tokens.js
 8. Emojis in der Hub-Leiste, runde Porträts wie im Spiel und Memories auf den Karten bleiben.
 9. **Leisten:** Bereiche mit Zeichen und Wort, Seiten nur als Wort. Der gewählte Eintrag hat eine türkise Linie darunter, keine gefüllte Fläche. Runde Marken (`.h-chip`) sind nur Filter, die Umschalter `.h-seg` nur für zwei bis vier Ansichten derselben Seite (CC | Peak, Global | Japan).
 
+10. **Jede Schrift ist gut zu lesen:** mindestens 4,5 zu 1, große 3 zu 1, dunkel wie hell. `node tools/design/lesbar-test.cjs` misst das an den echten Pixeln. Was gesperrt, vorbei oder nicht im Besitz ist, wird über das **Bild** blasser oder über die Farbe `dim`, nie über `opacity` an einem Kasten mit Text darin.
+
+## Das helle Aussehen
+
+Die Hülle hat eigene helle Farben (`light` in `hub/tokens.json`). Die Seiten im Rahmen färbt der Browser als Ganzes um (`filter: invert(1) hue-rotate(180deg)` auf `<html>`), dafür rechnet `build.cjs` die hellen Farben einmal zurück: Aus `var(--h-…)` wird so in den Seiten genau das, was die Hülle zeigt.
+
+- Wer eine Farbe als Zahl schreibt, bekommt im Hellen ihr Gegenteil. Darum immer `var(--h-…)`.
+- Was seine echten Farben behalten soll (Spielfeld, Karten, Noten, Event-Kacheln, die orange Hauptaktion), steht in `hub/theme.css` im Abschnitt „Hell“ in einer der Listen mit `filter: var(--h-echt)`. Bilder darin brauchen `filter: none`, sonst kehren sie sich noch einmal um.
+- Halb durchsichtige Farben mischen sich dort mit Weiß statt mit Dunkel: Kästen mit eigener Farbe brauchen eine feste Farbe darunter.
+
 ## Seitenkopf im Hub (`hub/pagehead.js`)
 
 Jede Seite im Rahmen beginnt gleich: Name mit Schrägstrichen, ein Satz, rechts „Stimmt nicht?“ (`hub/wrong-knopf.js`, am Handy am Ende der Seite), „So geht's“ (Kurzhilfe aus `guide/guide.js`, sonst das Erklärvideo) und die Schalter der Seite. Name und Satz kommen aus der Seitenliste `R` in `hub/shell.js`, eine neue Seite braucht dafür nichts Eigenes. Die Kurzhilfe ist immer zu, bis jemand sie öffnet. Übersichtsseiten haben eine Hauptkachel (`LEAD` in `hub/shell.js`), CC und Peak gleich aufgebaut. Test: `node tools/hub/seitenkopf-test.cjs`.

@@ -16,7 +16,7 @@ jobs:
   half:
     name: checks ${{ matrix.part }}
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 25   # normal sind 9 bis 12. Am 24.12.2026 brach ein Lauf bei 15 ab, weil allein das Laden der Schriften für Chromium 7 Minuten hing
     strategy:
       fail-fast: false
       matrix:
