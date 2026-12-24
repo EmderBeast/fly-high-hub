@@ -9,6 +9,10 @@ module.exports = ({ SITE, VER }) => {
     for (; j < html.length; j++) { const c = html[j]; if (q) { if (e) e = false; else if (c === "\\") e = true; else if (c === '"') q = false; continue; } if (c === '"') q = true; else if (c === "{") d++; else if (c === "}") { d--; if (!d) break; } }
     return JSON.parse(html.slice(i, j + 1)); };
   const W = grabWhy(), sc = (k) => Math.round(W[k].score);
+  // die Einstellungen der acht Bestteams: Die Tipps sagen, was die Teams von heute machen (am 24.12.2026 stand hier noch der Stand vom 13.12.)
+  const { grab } = require("../wissen/cc.cjs"), OPP = { R: "Receive", P: "Power", Q: "Quick", B: "Block" }, join = (l) => (l.length > 1 ? `${l.slice(0, -1).join(", ")} and ${l[l.length - 1]}` : l[0] || "");
+  const TEAMS = ["G", "JP"].flatMap((r) => ["P", "R", "Q", "B"].map((o) => ({ r, o, t: grab(html, `const BEST_B_${r}_${o}`) })));
+  const GL = TEAMS.filter((x) => x.r === "G"), rallies = (x) => x.t.subs.map((q) => +q.afterRally);
   const top = (k) => W[k].rows.filter((r) => r.s != null).sort((a, b) => b.s - a.s)[0];
   const color = 0xf97316, foot = { text: `Fly High Hub · CC simulator ${VER} · auto-updated` };
   const post = (key, title, tags, body, extra = []) => ({ key, title, tags, messages: [{ embeds: [{ title, color, description: body.join("\n"), footer: foot }] }, ...extra] });
@@ -42,7 +46,8 @@ module.exports = ({ SITE, VER }) => {
     "The libero always replaces one position. If that position is a spiker or blocker your team needs, you lose his skills every time the libero comes in.",
     "",
     "• Test (12.12.2026, a community Korai team): libero for **MB** took Lev out and cost about **−30 %**. The same libero on **OP** gave **+43 %**.",
-    "• Many best teams turn the libero switch **off** completely: the libero only counts for rating, specialty and bonds.",
+    `• The best Global teams set it like this: ${[...new Set(GL.map((x) => x.t.liberoFor))].map((f) => `${f === "off" ? "**off**" : `for **${f}**`} vs ${join(GL.filter((x) => x.t.liberoFor === f).map((x) => OPP[x.o]))}`).join(", ")}.`,
+    "• The wrong spot is expensive there: for MB instead of OP **−29 %** (vs Receive), for OP instead of MB **−13 %** (vs Power). Measured on 24.12.2026, 1,000 matches each.",
     "• Rule of thumb: put the libero on the spot whose player adds the least in the back row.",
   ]));
   posts.push(post("tip-diagonal", "4 · Diagonal buffs: Oikawa (School Festival) and co.", ["Lineup"], [
@@ -53,8 +58,9 @@ module.exports = ({ SITE, VER }) => {
     "• [Inspired] ends when the inspired player or Oikawa leaves the court, so plan your subs around it.",
   ]));
   posts.push(post("tip-subs", "5 · Subs and the bench", ["Settings", "Lineup"], [
-    "You have 4 subs. Most best teams use all of them right **after rally 1**: the starters give their start-of-match buffs, bonds and specialty tags, then the real lineup comes in.",
+    `You have 4 subs. The starters give their start-of-match buffs, bonds and specialty tags, then the real lineup comes in. ${TEAMS.filter((x) => x.t.subs.length === 4).length} of the ${TEAMS.length} best teams use all four${TEAMS.every((x) => new Set(rallies(x)).size > 1) ? ", and none of them changes everybody at once" : ""}: the subs come **after rally ${Math.min(...TEAMS.flatMap(rallies))} to ${Math.max(...TEAMS.flatMap(rallies))}**.`,
     "",
+    "• Too early costs points: all four right after rally 1 means **−7 to −11 %** for the best Global teams (24.12.2026, 1,000 matches each). Copy the rally of every sub from the #top-teams post.",
     "• Set the subs before the match and keep **Auto switch off**, so the game doesn't change your plan.",
     "• Bench players still matter: bench skills, bonds and the team rating. Example: Konoha (School Festival) gives +150 % Reflex/Spirit from the bench (game tables; the simulator counts it once).",
     "• Buffs that last “while on court” end when the player goes out. Read the skill before you sub him out.",
@@ -62,7 +68,8 @@ module.exports = ({ SITE, VER }) => {
   posts.push(post("tip-rally1", "6 · Sometimes: let the first rally go", ["Settings"], [
     "Several best teams **concede the first point on purpose**. After the side-out the team has rotated, and the player from pos 2 serves for the rest of the match. That can put your main spiker in a better spot and gives your subs a clean start.",
     "",
-    "• Only do it when the team is built for it (the #top-teams post says “Let rally 1 go”).",
+    `• Now: ${["G", "JP"].map((r) => [r, TEAMS.filter((x) => x.r === r && x.t.concedeFirst)]).filter((x) => x[1].length).map(([r, l]) => `${r === "G" ? "Global" : "Japan"} vs ${join(l.map((x) => OPP[x.o]))}`).join(", ") || "none of the best teams"}. Only do it when the team is built for it (the #top-teams post says “Let rally 1 go”).`,
+    "• It cuts both ways: without it the Global teams vs Power, Quick and Block lose 22 to 25 %, the one vs Receive would lose 28 % with it (24.12.2026, 1,000 matches each).",
   ]));
   posts.push(post("tip-cheers", "7 · Cheers, coach and bond stars", ["Basics", "Settings"], [
     "• **Cheers:** every gold cheer at 6★ gives the same deploy bonus (+53 basic stats, +6 morale). Deploy the 3 gold ones you have at the highest stars. Collected cheers add stats even when not deployed.",
@@ -70,7 +77,7 @@ module.exports = ({ SITE, VER }) => {
     "• **Bond stars:** the simulator assumes 5★ bonds. Lower bonds mean fewer points, but the lineup usually stays the same.",
   ]));
   posts.push(post("tip-memories", "8 · Memories: small, but they add up", ["Lineup"], [
-    "A memory usually moves the score by 0–3 %, the main spiker's own memory much more (Korai's own memory is worth about **20 %** in the Global Power team).",
+    `A memory usually moves the score by 0–3 %, the main spiker's own memory much more (${kg.n}'s memory is worth **${Math.abs(kg.mv).toFixed(0)} %** in the Global Power team).`,
     "",
     "• Give the main spiker his best memory first.",
     "• Test (12.12.2026, JP Bokuto teams, 2000 matches): Akaashi's memory beat Shirabu's by +1.0 % (Receive) and +1.4 % (Quick); in Power both are equal.",

@@ -11,9 +11,6 @@
 (function () {
   'use strict';
   const D = window.HFHME || { cards: {}, cc: { gl: [], jp: [] }, peak: { atk: [], def: [] }, rel: { gl: [], jp: [], chars: [] } };
-  // Banner-Zeiten: Global steht in UTC, Japan in japanischer Zeit (wie EVOFF in wiki/lib/wiki.js). Einmal hier umrechnen, dann rechnen alle Seiten in UTC.
-  // Nicht in me/data.js: Bot und Wochenbericht lesen dieselbe Datei und rechnen selbst um
-  (D.rel.jp || []).forEach(b => { for (const i of [0, 1]) if (b[i].length > 10) b[i] = new Date(b[i] + ':00+09:00').toISOString().slice(0, 16); });
   const $ = s => document.querySelector(s);
   const ls = { get(k, d) { try { const v = localStorage.getItem(k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } },
     raw(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }, set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} } };
