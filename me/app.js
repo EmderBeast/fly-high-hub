@@ -275,9 +275,9 @@
     if (P.tix != null && P.tix !== '') res.spTickets = +P.tix;
     if (P.pity != null && P.pity !== '') res.pity = +P.pity;
     // Diamanten pro Tag: aus dem Diamanten-Rechner im Wiki (gleiche Seite, gleicher Speicher), sonst Richtwert eines aktiven Spielers
-    let perDay = 586;
+    let perDay = 593;
     const dc = ls.get('hfh-tools-diamanten-v1', null);
-    if (dc && Array.isArray(dc.sources)) { const f = { daily: 1, weekly: 1 / 7, biweekly: 1 / 14, monthly: 1 / 30 }; perDay = Math.round(dc.sources.filter(x => x.on !== false).reduce((a, x) => a + (+x.amount || 0) * (f[x.freq] || 0), 0)); }
+    if (dc && Array.isArray(dc.sources)) { const f = { daily: 1, '20h': 1.2, weekly: 1 / 7, biweekly: 1 / 14, monthly: 12 / 365 }; perDay = Math.round(dc.sources.filter(x => x.on !== false).reduce((a, x) => a + (+x.amount || 0) * (f[x.freq] || 0), 0)); }
     if (P.perDay != null && P.perDay !== '') perDay = +P.perDay;
     // Gegner-Specialties aus Peak-Mitschnitten (HFH Client legt {p,q,b,r} ab), sonst null = Peak-Meta
     let oppMeta = null; try { oppMeta = JSON.parse(localStorage.getItem('hfh:peak:opp') || 'null'); } catch (e) {}

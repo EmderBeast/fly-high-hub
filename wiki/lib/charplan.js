@@ -54,7 +54,7 @@
   const when = (x, k, now, y) => (k.b ? (k.b.est ? x.est(day(k.b.s)) : k.b.s <= now ? x.live(HP.endT(k.b)) : x.com(day(k.b.s, 0), endD(k.b))) : k.p ? x.sel(endD(k.p)) : y || "");
   const tile = (x, k, now, on) => { const n = name(k.c), d = k.b ? (k.b.est ? "≈ " + day(k.b.s, 0) : k.b.s <= now ? x.run : day(k.b.s, 0)) : k.c.gl ? new Date(C.dn(k.c.gl) * 864e5).toLocaleDateString(L(), { month: "2-digit", year: "2-digit", timeZone: "UTC" }) : "";
     return `<button type="button" class="cp-t" data-cpid="${k.c.id}" data-q="${esc((n + " " + ((k.c.n || {}).en || "") + " " + k.c.r).toLowerCase())}" aria-pressed="${on}" title="${esc(n)}">${face(k.c.id, k.c.r === "UR")}<span>${esc(n)}</span><small>${d}</small></button>`; };
-  let q = "", old = false, sig = "", added = 0;
+  let q = "", old = false, sig = "", added = 0, typed = false;
   function result(x, k, c) {
     const ty = k.c.r === "UR" ? "ur" : "sp", inp = HP.input(), b = k.b || k.p; if (c.auto !== false || !c.date) { const a = b ? C.iso(b.e) : ""; if (a || c.auto !== false) c.date = a; }
     const d = c.date ? C.dn(c.date) : null, ok = d != null && d >= inp.start, st = ok ? C.stock(inp, d) : null, tix = st ? st[ty] : inp.have[ty], dist = C.pityDist(ty, inp.pity[ty]);
@@ -78,7 +78,13 @@
       if (q) filter();
     }
     const a = document.activeElement, was = a && box.contains(a) && a.closest("#cpRes") ? (a.id ? "#" + a.id : a.dataset.cpc ? `[data-cpc="${a.dataset.cpc}"]` : a.dataset.cpadd ? "[data-cpadd]" : "") : "";
-    if (!(a && a.id === "cpDate" && render.typing)) { box.querySelector("#cpRes").innerHTML = result(x, k, c); if (was) { const n = box.querySelector(was); if (n) n.focus({ preventScroll: true }); } }
+    const res = box.querySelector("#cpRes"), html = result(x, k, c);
+    // Wer gerade das Datum tippt, behält sein Feld: ein neues fängt wieder vorn an, und die nächsten Ziffern landen an der falschen Stelle.
+    // Am Fokus allein sieht man das nicht: Springt Chrome vom Monat zum Tag, meldet er die Änderung, während kein Feld ausgewählt ist
+    if ((typed || (a && a.id === "cpDate")) && res.dataset.c === String(k.c.id)) {
+      const n = document.createElement("div"); n.innerHTML = html; res.querySelector(".cp-res").replaceWith(n.querySelector(".cp-res"));
+      [...res.children].slice(1).forEach((o) => o.remove()); res.append(...[...n.children].slice(1));
+    } else { res.innerHTML = html; res.dataset.c = k.c.id; if (was) { const n = box.querySelector(was); if (n) n.focus({ preventScroll: true }); } }
     box.querySelectorAll("[data-cpid]").forEach((b) => b.setAttribute("aria-pressed", +b.dataset.cpid === k.c.id)); plan(x, D);
   }
   function filter() {
@@ -112,7 +118,9 @@
     else if (d.bpd) { if (window.HFHDiaStand) window.HFHDiaStand.show("dia"); const s = S(); s.mode = "date"; s.target = d.bpd; s.tLabel = { d: d.bpd, text: d.bpt }; const f = document.getElementById("target"); if (f) f.value = d.bpd; go(); const o = document.getElementById("out"); if (o) o.scrollIntoView({ behavior: "smooth", block: "center" }); }
   });
   document.addEventListener("input", (e) => { if (e.target.id === "cpFind") { q = e.target.value; filter(); } });
-  document.addEventListener("change", (e) => { if (e.target.id === "cpDate") { const c = cp(); c.date = e.target.value; c.auto = !c.date; go(); } else if (e.target.id === "bpOld") { past = e.target.checked; render(); const n = document.getElementById("bpOld"); if (n) n.focus({ preventScroll: true }); } });
+  // Beim Tippen meldet der Browser auch Zwischenstände wie das Jahr 0002, die zählen nicht
+  document.addEventListener("change", (e) => { if (e.target.id === "cpDate") { const c = cp(), v = e.target.value, n = v ? C.dn(v) - NOW() : 0; if (v && !(v.length === 10 && n > -3660 && n <= 3660)) return; c.date = v; c.auto = !v; typed = true; try { go(); } finally { typed = false; } } else if (e.target.id === "bpOld") { past = e.target.checked; render(); const n = document.getElementById("bpOld"); if (n) n.focus({ preventScroll: true }); } });
+  document.addEventListener("focusout", (e) => { if (e.target.id === "cpDate") e.target.value = cp().date || ""; });
   document.addEventListener("toggle", (e) => { if (e.target.id === "cpOld" && !q) old = e.target.open; }, true);
   const prev = window.HFHcp, safe = () => { try { render(); if (window.HFHDia.folds) window.HFHDia.folds(); } catch (e) { console.warn("charplan", e); } };
   window.HFHcp = function () { if (prev) prev.apply(this, arguments); safe(); }; window.HFHCharRender = safe;

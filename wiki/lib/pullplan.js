@@ -132,7 +132,7 @@
     if (N(r.spTickets)) P.tix = r.spTickets; if (N(r.ultraTickets)) P.tixU = r.ultraTickets; if (N(r.memoryTickets)) P.tixM = r.memoryTickets;
     if (N(r.pity)) P.pity = Math.min(r.pity, 139); if (N(r.ultraPity)) P.pityU = Math.min(r.ultraPity, 139); if (N(r.memoryPity)) P.pityM = Math.min(r.memoryPity, 99);
     if (N(r.coffeeVouchers)) P.vc = r.coffeeVouchers; if (N(r.bananaVouchers)) P.vb = r.bananaVouchers;
-    P.kontoT = +k.t; P.at = localDay(+k.t); P.done = 0; save(); return true;
+    P.kontoT = +k.t; save(); return true;
   }
   kontoRes();
   addEventListener("storage", (e) => { if (e.key === "hfh:konto:res" && kontoRes()) try { render(); } catch (err) {} });
@@ -141,13 +141,11 @@
   const EV = () => window.HFHDiaEv, have = () => ({ sp: clamp(P.tix, 0, 99999), ur: clamp(P.tixU, 0, 99999), mem: clamp(P.tixM, 0, 99999) });
   const pity = () => ({ sp: clamp(P.pity, 0, 139), ur: clamp(P.pityU, 0, 139), mem: clamp(P.pityM, 0, 99) });
   function input() {
-    const E = EV(), D = window.HFHDia; let i = E && E.inp ? E.inp(have(), pity(), P.at || null) : null;
+    const E = EV(), D = window.HFHDia, q = D && D.takeTix ? D.takeTix() : null;
+    // Der Rechner schiebt „Dein Stand“ beim Öffnen auf heute (rollForward). Die Tickets aus denselben Tagen kommen hier dazu
+    if (q) { const h = have(); P.tix = clamp(h.sp + q.sp, 0, 99999); P.tixU = clamp(h.ur + q.ur, 0, 99999); P.tixM = clamp(h.mem + q.mem, 0, 99999); save(); }
+    let i = E && E.inp ? E.inp(have(), pity()) : null;
     if (!i) { const s = localDay(); let d = 0; try { d = D && D.balanceOn ? D.balanceOn(C.iso(s)) : 0; } catch (e) {} i = { start: s, done: false, have: Object.assign({ dia: d }, have()), sources: [], plan: null, pity: pity() }; }
-    // Der Rechner schiebt "Dein Stand" jeden Tag weiter; Tickets aus denselben Einnahmen gehören mit
-    if (P.at && P.at < i.start) {
-      const s = C.stock({ start: P.at, done: !!P.done, have: have(), sources: i.sources, plan: i.plan }, i.start - 1);
-      P.tix = s.sp; P.tixU = s.ur; P.tixM = s.mem; P.at = i.start; P.done = 0; save(); Object.assign(i.have, have());
-    } else if (P.at !== i.start) { P.at = i.start; P.done = i.done ? 1 : 0; save(); }
     return i;
   }
   const pred = () => { const E = EV(), c = E && E.cfg ? E.cfg() : null; if (P.pred === 1 && c) { P.pred = 2; c.pred = true; save(); } return c ? !!c.pred : true; };

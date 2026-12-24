@@ -18,7 +18,7 @@ const OLD = { 'hfh-pullplan-v1': { want: { '8027-5503': '2', 'est-5305': '200' }
 const MEM = fs.readdirSync(path.join(ROOT, 'wiki/img/mem')).filter(f => /^\d+\.webp$/.test(f)).map(f => +f.slice(0, -5)).slice(-4);
 const MEMB = { made: '2026-12-23', gl: [{ id: 1, s: '2026-12-23T06:00', e: '2027-01-06T05:59', m: [MEM[0]], c: [5206] }, { id: 2, s: '2026-12-23T06:00', e: '2027-01-20T05:59', m: MEM.slice(1), c: [], sel: 1 }], of: {} };
 (async () => {
-  await new Promise(r => srv.listen(0, '127.0.0.1', r)); const BASE = `http://127.0.0.1:${srv.address().port}`, b = await chromium.launch();
+  await new Promise(r => srv.listen(0, '127.0.0.1', r)); const BASE = `http://127.0.0.1:${srv.address().port}`, b = await chromium.launch({ args: ['--lang=en-US'] }); // Datumsfelder: Monat, Tag, Jahr
   const view = async (p, v) => { await p.click(`#diaNav [data-view=${v}]`); await p.waitForTimeout(150); };
   const open = async (lang, phone, store, v = 'pull') => { const errs = [], c = await b.newContext({ viewport: phone ? { width: 390, height: 844 } : { width: 1280, height: 800 }, isMobile: phone, hasTouch: phone, locale: lang, timezoneId: 'Europe/Berlin' }), p = await c.newPage();
     p.on('pageerror', e => errs.push(e.message)); p.on('console', m => { if (['error', 'warning'].includes(m.type()) && !/Failed to load resource|ERR_|frame-ancestors/.test(m.text())) errs.push(m.text()); });
@@ -77,6 +77,30 @@ const MEMB = { made: '2026-12-23', gl: [{ id: 1, s: '2026-12-23T06:00', e: '2027
     ok(lauf[0].length > 2 && JSON.stringify(lauf[0]) === JSON.stringify(lauf[1]), 'Banner-Plan: alle Banner, die gerade laufen, stehen da', lauf);
     await p.evaluate(() => document.querySelector('[data-fold=bannerPanel]').closest('details').open = true); await p.click('#bannerPanel [data-bpd]'); await p.waitForTimeout(300); ok(await p.evaluate(() => document.getElementById('diaGrid').dataset.view === 'dia' && document.getElementById('out').offsetParent !== null && !document.getElementById('dateBox').hidden), '„Bis dahin sparen“ im Banner-Plan zeigt das Ergebnis');
     ok(!errs.length, 'Ansichten: keine Fehler in der Konsole', errs); await c.close(); }
+  // ---------------------------------------------------------------- 3b. Funde aus der Prüfung vom 24.12.2026: Datum, Tickets über Nacht, abgewählte Prognosen
+  { const sources = require(path.join(ROOT, 'wiki/lib/diacore.js')).SOURCES.map(k => row(k.n, k.dia || 0, k.f, { day: k.day || 1, date: k.a || '2026-12-23', ev: k.ev }));
+    const tag = (startDate, todayDone, ev) => ({ 'hfh-pullplan-v1': { v: 2, want: {}, sel: {}, tix: 20, tixU: 3, tixM: 10, pred: 2 }, 'hfh-tools-diamanten-v1': { v: 2, cur: 25000, startDate, todayDone, mode: 'date', goal: 5000, pull: '', target: '2027-01-20', sources, ev } });
+    const tix = p => p.evaluate(() => { const s = HFHPull.state(); return [s.tix, s.tixU, s.tixM]; }), SP = '#startDate';
+    // „Stand vom“ von Hand ändern ist eine Korrektur, es vergeht keine Zeit: die Tickets bleiben stehen
+    { const { p, c, errs } = await open('de-DE', false, tag('2026-12-23', true), 'dia'); await p.fill(SP, '2026-12-31'); await p.waitForTimeout(300); const a = await tix(p); await p.fill(SP, '2026-12-23'); await p.waitForTimeout(300); const b2 = await tix(p);
+      ok(String(a) === '20,3,10' && String(b2) === '20,3,10', '„Stand vom“ vor und zurück: die Tickets bleiben', [a, b2]);
+      const t0 = Date.now(); await p.focus(SP); await p.keyboard.type('12312026'); await p.waitForTimeout(200); const ms = Date.now() - t0; ok(String(await tix(p)) === '20,3,10' && await p.evaluate(() => HFHDia.state().startDate) === '2026-12-31', '„Stand vom“ mit der Tastatur: Jahre wie 0002 beim Tippen zählen nicht', [await tix(p), await p.evaluate(() => HFHDia.state().startDate)]);
+      ok(ms < 2500, 'dabei rechnet nichts sekundenlang', ms);
+      await view(p, 'char'); await p.focus('#cpDate'); await p.keyboard.type('02152027'); await p.waitForTimeout(300); const d = await p.evaluate(() => [document.getElementById('cpDate').value, HFHDia.state().cp.date, document.querySelector('#cpRes .cp-res').innerText]);
+      ok(d[0] === '2027-02-15' && d[1] === '2027-02-15' && d[2].includes('15.02.2027'), 'Charakter-Planer: „Bis wann“ lässt sich tippen', d);
+      ok(!errs.length, 'Datum tippen: keine Fehler in der Konsole', errs); await c.close(); }
+    // Über Nacht rücken Diamanten und Tickets zusammen vor, genau einmal und mit demselben Haken „heute schon abgeholt“
+    for (const done of [true, false]) { const { p, c } = await open('de-DE', false, tag('2026-12-20', done), 'dia');
+      const soll = await p.evaluate(done => { const C = HFHDiaCore, S = HFHDia.state(), was = S.startDate; S.startDate = '2026-12-20'; const i = HFHDiaEv.inp(); S.startDate = was; const r = C.stock(Object.assign(i, { start: C.dn('2026-12-20'), done, have: { dia: 25000, sp: 20, ur: 3, mem: 10 } }), C.dn('2026-12-22')); return [r.sp, r.ur, r.mem, r.dia]; }, done);
+      const ist = async () => (await tix(p)).concat(await p.evaluate(() => HFHDia.state().cur)); const a = await ist(); await p.reload({ waitUntil: 'load' }); await p.waitForTimeout(500); const b2 = await ist();
+      ok(soll[2] > 10 && String(a) === String(soll) && String(b2) === String(soll), `drei Tage später${done ? ', erster Tag schon abgeholt' : ''}: Diamanten und Tickets einmal hochgerechnet`, [soll, a, b2]); await c.close(); }
+    { const { p, c } = await open('de-DE', false, tag('2026-12-28', false), 'dia'); await p.clock.setFixedTime(NOW + 5 * 864e5); await p.reload({ waitUntil: 'load' }); await p.waitForTimeout(500); // Montag, 28.12.
+      const a = await tix(p); await p.check('#todayDone'); await p.waitForTimeout(200); await p.clock.setFixedTime(NOW + 6 * 864e5); await p.reload({ waitUntil: 'load' }); await p.waitForTimeout(500); const b2 = await tix(p);
+      ok(String(a) === '20,3,10' && String(b2) === '20,3,10', 'heute schon abgeholt angehakt: am nächsten Tag zählen dieselben Tickets nicht noch einmal', [a, b2]); await c.close(); }
+    // Prognosen standen früher mit der Ortszeit im Schlüssel (Berlin 07:00 statt 06:00)
+    { const { p, c } = await open('de-DE', false, tag('2026-12-23', true, { on: true, pred: true, reg: 'gl', rank: '', off: { 'sp|2027-01-20T07:00|Fireworks Night': 1 } }), 'dia');
+      const r = await p.evaluate(() => { HFHDiaEv.inp(); return [HFHDiaEv.build(true).list.filter(x => x.e.pred && x.key === 'sp|2027-01-20T06:00|Fireworks Night').map(x => x.on), Object.keys(HFHDia.state().ev.off)]; });
+      ok(String(r[0]) === 'false' && String(r[1]) === 'sp|2027-01-20T06:00|Fireworks Night', 'früher abgewählte Prognose bleibt abgewählt', r); await c.close(); } }
   // ---------------------------------------------------------------- 4. Spanisch, Französisch, Portugiesisch laden
   for (const l of ['es-ES', 'fr-FR', 'pt-BR']) { const { p, c, errs } = await open(l, false, OLD), t = await p.evaluate(() => document.getElementById('tab-diamanten').innerText); ok(!errs.length && !/undefined|NaN|\[object/.test(t), l + ': keine Fehler, keine kaputten Werte', errs); const w = { es: 'Planificador de tiradas', fr: 'Planificateur de tirages', pt: 'Planejador de giros' }[l.slice(0, 2)]; ok(t.toLowerCase().includes(w.toLowerCase()), l + ': Texte in der eigenen Sprache'); await c.close(); }
   await b.close(); srv.close(); console.log(bad ? `\n${bad} FEHLER` : '\nAlles ok'); process.exit(bad ? 1 : 0);

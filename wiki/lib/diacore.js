@@ -88,11 +88,12 @@
     return out;
   }
   const mod = (a, b) => ((a % b) + b) % b;
-  // Wie oft zählt diese Einnahme an Tag d? (start = Tag des Standes, nur für den 20-Stunden-Takt wichtig)
-  function times(s, d, start) {
+  // Wie oft zählt diese Einnahme an Tag d? Der 20-Stunden-Takt bringt an jedem fünften Kalendertag zwei. Er hängt nicht am Tag des Standes:
+  // Der rückt mit jedem Besuch auf heute, und wer täglich vorbeischaut, bekäme den zweiten sonst nie.
+  function times(s, d) {
     switch (s.f) {
       case "daily": return 1;
-      case "20h": return d > start ? Math.floor((d - start) * 6 / 5) - Math.floor((d - start - 1) * 6 / 5) : 1;
+      case "20h": return Math.floor((d + 1) * 6 / 5) - Math.floor(d * 6 / 5);
       case "weekly": return dow(d) === (s.day == null ? 1 : +s.day) ? 1 : 0;
       case "biweekly": return mod(d - dn(s.a || A1), 14) === 0 ? 1 : 0;
       case "monthly": return dom(d) === Math.min(+s.day || 1, lastDom(d)) ? 1 : 0;
@@ -138,19 +139,18 @@
      opt: rank, off {evKey: 1} (abgewählt: bringt nichts, ersetzt die Pauschale trotzdem), pred false = ohne Prognosen (e.pred). */
   function plan(list, from, opt) {
     const o = opt || {}, off = o.off || {}, seen = new Set(), rows = [], day = {}, iv = {};
-    let until = 0, predUntil = 0, oth = null;
+    let until = 0, predUntil = 0;
     for (const e of list || []) {
       if (NOEV.has(e.k) || !e.sec || (e.pred && o.pred === false)) continue;
       const ed = String(e.e0 || e.e || e.s || ""); if (!ed || ed.slice(0, 4) >= "2040" || dn(ed) < from) continue;
       const cr = credits(e, o); if (!cr.length) continue;
       const key = evKey(e); if (seen.has(key + "|" + (e.sub || ""))) continue; seen.add(key + "|" + (e.sub || ""));
       const a = dn(e.s0 || e.s), b = dn(ed), k = srcKey(e), on = !off[key], sum = { dia: 0, sp: 0, ur: 0, mem: 0 };
-      if (k === "other") oth = oth ? [Math.min(oth[0], a), Math.max(oth[1], b)] : [a, b]; else (iv[k] = iv[k] || []).push([a, b]);
+      (iv[k] = iv[k] || []).push([a, b]);
       if (e.pred) predUntil = Math.max(predUntil, b); else until = Math.max(until, b);
       cr.forEach((c) => { CUR.forEach((x) => { sum[x] += c[x]; }); if (on) { const t = day[c.d] || (day[c.d] = { dia: 0, sp: 0, ur: 0, mem: 0 }); CUR.forEach((x) => { t[x] += c[x]; }); } });
       rows.push({ e, key, k, a, b, cr, sum, on });
     }
-    if (oth) iv.other = [oth];
     rows.sort((x, y) => x.a - y.a || x.b - y.b);
     return { rows, day, iv, until, predUntil };
   }
@@ -165,7 +165,7 @@
     CUR.forEach((c) => { st[c] = +(inp.have || {})[c] || 0; });
     for (let d = start; d <= until; d++) {
       if (d > start || !inp.done) {
-        for (const s of src) { if (pl && s.ev && covers(pl, s.ev, d)) continue; const k = times(s, d, start); if (k) CUR.forEach((c) => { if (s[c]) st[c] += k * s[c]; }); }
+        for (const s of src) { if (pl && s.ev && covers(pl, s.ev, d)) continue; const k = times(s, d); if (k) CUR.forEach((c) => { if (s[c]) st[c] += k * s[c]; }); }
         const e = pl && pl.day[d]; if (e) CUR.forEach((c) => { st[c] += e[c]; st.ev[c] += e[c]; });
       }
       for (const p of inp.passes || []) if (d >= p.from && d <= p.to) { st.dia += p.per; st.pass += p.per; }

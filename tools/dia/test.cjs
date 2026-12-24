@@ -78,7 +78,7 @@ function run(I, c) {
     case "plan": { const p = D.plan(I.ev, c.from, c.opt); return { day: p.day, iv: p.iv, until: p.until, predUntil: p.predUntil, rows: p.rows.map((r) => [r.key, r.k, r.a, r.b, r.cr, r.sum, r.on]) }; }
     case "lastDay": return D.lastDay(c.e, c.reg);
     case "gameDay": return D.gameDay(c.ms, c.reg);
-    case "times": { const r = []; for (let d = c.from; d <= c.to; d++) r.push(D.times(c.s, d, c.from)); return r; }
+    case "times": { const r = []; for (let d = c.from; d <= c.to; d++) r.push(D.times(c.s, d)); return r; }
     case "perDay": return D.perDay(c.sources, c.cur);
     case "sources": return D.sources(c.opt);
     case "walk": { const r = []; D.walk(inp, c.until, (d, st) => r.push([d, st.dia, st.sp, st.ur, st.mem, st.pass, st.ev.dia, st.ev.sp, st.ev.ur, st.ev.mem])); return r; }
@@ -109,6 +109,13 @@ near(D.chance("sp", 90), 0.001); near(D.chance("sp", 91), 0.0042); near(D.chance
 { const o = D.odds("sp", D.pityDist("sp", 70), 70); assert.strictEqual(o.any, 1); assert.strictEqual(D.odds("sp", D.pityDist("sp", 70), 69).sure, 0); ok("Pity 70 + 70 Züge = sicher"); }
 { const inp = { start: D.dn("2026-12-24"), done: true, have: {}, sources: D.SOURCES, plan: null }, a = D.stock(inp, D.dn("2027-12-23"));   // ein Jahr ohne Events
   near(a.dia / 365, D.perDay(D.SOURCES), 6); near(a.mem / 365, D.perDay(D.SOURCES, "mem"), 0.1); ok("Tag für Tag gerechnet kommt dieselbe Einnahme heraus wie im Schnitt"); }
+// Die Seite schiebt den Stand bei jedem Besuch auf heute: Wer jeden Tag vorbeischaut, muss auf dieselben Zahlen kommen wie jemand, der erst am Ende nachsieht
+{ const from = D.dn("2026-12-24"), src = D.SOURCES, all = D.stock({ start: from, have: {}, sources: src, plan: null }, from + 59); let have = {};
+  for (let d = from; d < from + 60; d++) { const s = D.stock({ start: d, have, sources: src, plan: null }, d); have = { dia: s.dia, sp: s.sp, ur: s.ur, mem: s.mem }; }
+  assert.deepStrictEqual(have, { dia: all.dia, sp: all.sp, ur: all.ur, mem: all.mem }); ok("60 Tage: täglich weitergeschoben = am Stück gerechnet"); }
+{ const ev = (s, e) => ({ k: "infinite", s: s + "T06:00", e: e + "T05:59", n: { en: "x" + s }, sec: [{ t: "stages", rows: [[["s", 1], [[9901, 8]]]] }] }), from = D.dn("2027-01-01"), src = D.SOURCES.filter((s) => s.n === "Other events");
+  const p = D.plan([ev("2027-01-02", "2027-01-30"), ev("2027-05-02", "2027-05-30")], from, {}), s = D.stock({ start: from, have: {}, sources: src, plan: p }, D.dn("2027-06-30"));
+  assert.deepStrictEqual([s.sp, s.mem], [4 * 5, 4 * 5 + 16]); ok("Pauschale „Other events“ zählt in den Monaten zwischen zwei Events weiter"); } // Februar, März, April, Juni
 
 // ---------------------------------------------------------------- Datei
 if (WRITE) {

@@ -121,13 +121,20 @@
     if (S.ev.reg !== "jp") S.ev.reg = "gl";
     return S.ev;
   }
+  /* Die Events für den Rechner. Abgewählte Prognosen standen bis 23.12.2026 mit der Ortszeit im Schlüssel, jetzt zählt überall die Zeit der
+     Tabellen: Den alten Schlüssel hier umschreiben, sonst zählt so eine Prognose wieder mit. */
+  function events(c) {
+    const C = root.HFHDiaCore, ls = root.HFHW.evList(c.reg, !!c.pred && c.reg === "gl"), off = c.off;
+    if (Object.keys(off).length) for (const e of ls) { if (!e.pred || !e.s0 || e.s === e.s0) continue; const alt = C.evKey(Object.assign({}, e, { s0: "" })); if (off[alt]) { delete off[alt]; off[C.evKey(e)] = 1; } }
+    return ls;
+  }
   let M = null; // {sig, list:[{e,key,cr,sum}], day:{iso:{dia,sp,ur}}, hz:{streak2,..}, until, predUntil}
   function build(force) {
     const c = cfg(), W = root.HFHW; if (!c || !W || !W.evList) return null;
     const sig = JSON.stringify([c.on, c.pred, c.reg, c.rank, c.off, L()]);
     if (M && M.sig === sig && !force) return M;
     // Gutschriften, Tage und ersetzte Pauschalen kommen aus dem gemeinsamen Kern (lib/diacore.js)
-    const C = root.HFHDiaCore, pl = C.plan(W.evList(c.reg, !!c.pred && c.reg === "gl"), C.dn(isoOf(new Date())), { rank: c.rank, off: c.off, pred: !!c.pred }), day = {}, iv = {}, hz = {};
+    const C = root.HFHDiaCore, pl = C.plan(events(c), C.dn(isoOf(new Date())), { rank: c.rank, off: c.off, pred: !!c.pred }), day = {}, iv = {}, hz = {};
     const list = pl.rows.map((q) => ({ e: q.e, key: q.key, cr: q.cr.map((y) => Object.assign({}, y, { d: C.iso(y.d) })), sum: q.sum, on: q.on }));
     if (c.on !== false) for (const d in pl.day) day[C.iso(+d)] = pl.day[d];
     for (const k in pl.iv) { iv[k] = pl.iv[k].map(([a, b]) => [C.iso(a), C.iso(b)]); hz[k] = C.iso(Math.max(...pl.iv[k].map((y) => y[1]))); }
@@ -151,12 +158,12 @@
   const TL = { de: ["dazu bis dahin:", "SP-Tickets", "UR-Tickets", "Memory-Tickets"], en: ["plus until then:", "SP tickets", "UR tickets", "Memory tickets"], es: ["además hasta entonces:", "tickets SP", "tickets UR", "tickets de memoria"], fr: ["en plus d'ici là :", "tickets SP", "tickets UR", "tickets mémoire"], pt: ["mais até lá:", "tickets SP", "tickets UR", "tickets de memória"] };
   function tixLine(sp, ur, mem) { const w = TL[L()]; return w[0] + " " + [[sp, w[1]], [ur, w[2]], [mem, w[3]]].filter((y) => y[0]).map((y) => `<b>${nf().format(y[0])}</b> ${y[1]}`).join(", "); }
   let PL = null; // {sig, plan}
-  function inp(have, pity, from) {
+  function inp(have, pity) {
     const C = root.HFHDiaCore, D = root.HFHDia, S = D && D.state && D.state(), c = cfg(); if (!C || !S) return null;
     const N = (v) => { v = Number(v); return v === v ? Math.min(1e9, Math.max(0, v)) : 0; }, start = C.dn(S.startDate || isoOf(new Date())), sources = D.sources ? D.sources() : [];
     const W = root.HFHW, on = c.on !== false && W && W.evList;
-    const from0 = from == null ? start : Math.min(from, start), ps = JSON.stringify([c.pred, c.reg, c.rank, c.off, from0]);
-    if (on && (!PL || PL.sig !== ps)) PL = { sig: ps, plan: C.plan(W.evList(c.reg, !!c.pred && c.reg === "gl"), from0, { rank: c.rank, off: c.off, pred: !!c.pred }) };
+    const ps = JSON.stringify([c.pred, c.reg, c.rank, c.off, start]);
+    if (on && (!PL || PL.sig !== ps)) PL = { sig: ps, plan: C.plan(events(c), start, { rank: c.rank, off: c.off, pred: !!c.pred }) };
     const plan = on ? PL.plan : null;
     return { start, done: !!S.todayDone, have: Object.assign({ dia: N(S.cur), sp: 0, ur: 0, mem: 0 }, have || {}), sources, plan, pity: pity || {} };
   }

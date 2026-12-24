@@ -30,20 +30,20 @@
 <nav id="top" aria-label="Fly High Hub">
   <button type="button" class="ibtn menubtn" id="menuBtn" aria-controls="side" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6.5h16M4 12h16M4 17.5h16"/></svg></button>
   <a class="brand" href="#wiki/home"><img src="/favicon-32.png" alt=""><span>Fly <b>High</b> Hub</span></a>
-  <div id="crumbs" aria-label="Breadcrumb"></div>
-  <button type="button" class="ibtn" id="searchBtn"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg><span class="lg" id="searchLbl">Suchen</span><kbd>Ctrl K</kbd></button>
+  <div id="crumbs" role="navigation" aria-label="Breadcrumb"></div>
+  <button type="button" class="ibtn" id="searchBtn"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg><span class="lg" id="searchLbl">Search</span><kbd aria-hidden="true">Ctrl K</kbd></button>
   <div id="topopts"></div>
   <button type="button" class="ibtn prefbtn" id="prefBtn"><span aria-hidden="true">⚙️</span><span class="lg" id="prefLbl">Customize</span></button>
   <a class="ibtn combtn" id="comBtn" href="#com/feed" hidden><span aria-hidden="true">🤝</span><b id="comN"></b></a>
   <a class="ibtn dcbtn" id="dcBtn" href="https://discord.gg/bn7TNdfJxw" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5.5h14a1.5 1.5 0 0 1 1.5 1.5v8.5A1.5 1.5 0 0 1 19 17H10l-4.5 3.5V17H5a1.5 1.5 0 0 1-1.5-1.5V7A1.5 1.5 0 0 1 5 5.5z"/><circle cx="9" cy="11.3" r="1.2" fill="currentColor" stroke="none"/><circle cx="15" cy="11.3" r="1.2" fill="currentColor" stroke="none"/></svg><span class="lg" id="dcLbl">Join Discord</span></a>
-  <button type="button" class="ibtn reload" id="reload">↻<span class="lg"> Neu laden</span></button>
+  <button type="button" class="ibtn reload" id="reload">↻<span class="lg"> Reload</span></button>
 </nav>
-<nav id="bar" aria-label="Bereiche"></nav>
-<aside id="side" aria-label="Menü"></aside>
+<nav id="bar" aria-label="Sections"></nav>
+<aside id="side" aria-label="Menu"></aside>
 <div id="prefs"></div>
 <div id="shade"></div>
-<main id="main"><div id="load"><div class="sk" aria-hidden="true"><b class="sk-h"></b><b class="sk-l"></b><span class="sk-row"><b></b><b></b><b></b><b></b></span><b class="sk-big"></b></div><div class="sk-txt"><i></i><span id="loadTxt"></span></div></div><section id="area" aria-live="polite"></section></main>
-<nav id="bottom" aria-label="Bereiche"></nav>
+<main id="main"><h1 id="pgH1" class="vh">Fly High Hub: wiki, team simulators and tier lists for Haikyu!! Fly High</h1><div id="load"><div class="sk" aria-hidden="true"><b class="sk-h"></b><b class="sk-l"></b><span class="sk-row"><b></b><b></b><b></b><b></b></span><b class="sk-big"></b></div><div class="sk-txt"><i></i><span id="loadTxt"></span></div></div><section id="area" aria-live="polite"></section></main>
+<nav id="bottom" aria-label="Sections"></nav>
 <script>
 // Adressen bleiben wie bisher "#<app>/<seite>" (wiki, cc, peak): Bot, Discord-Links, Teilen-Seiten und guide.js hängen daran.
 // Neu dazu: Bereichs-Übersichten "#cc-home", "#peak-home", "#pulls", "#cards", "#events", "#more", "#pro" und Kurzadressen wie "#players" (siehe hub/shell.js).
