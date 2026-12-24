@@ -120,7 +120,8 @@ const reso = require("./reso.cjs")(HUB).chunks;
 // laufende und kommende Events mit Belohnungen; die kurze Liste (hub.events) kommt in den <today>-Block
 const events = require("./events.cjs")(HUB);
 // Packs und Pässe, Rating, Anleitungen zu den Seiten: Fragen, zu denen bis 23.12.2026 nichts im Wissen stand
-const help = ["packs", "rating", "ziehen", "programme", "hilfe"].flatMap((f) => require(`./${f}.cjs`)(HUB).chunks);
+const money = require("./einnahmen.cjs")(HUB);
+const help = [...money.chunks, ...["packs", "rating", "ziehen", "programme", "hilfe"].flatMap((f) => require(`./${f}.cjs`)(HUB).chunks), ...require("./wiederkehr.cjs")(wiki).chunks];
 // Ranglisten nach Position, aus den beiden Tierlisten
 const cards = new Map(raw.characters.map((c) => [c.id, { name: extra.nm(c.id), rarity: c.rarity, pos: c.pos }]));
 const ranks = require("./rang.cjs").rankings({ cards, release: wiki.release, made: wiki.relMade, cc: cc.tierData, peak: extra.tierData,
@@ -139,6 +140,8 @@ for (const [kind, mode, test] of [["cc-soon", "CC", (n) => `${n} CC tier test`],
 }
 // Überblicke zu Memories, Potentials, Coaches und kommenden Karten: für Fragen ohne Kartennamen, aus den Einträgen von oben
 chunks.push(...require("./ueberblick.cjs")({ hub: HUB, chunks, cards, release: wiki.release, made: wiki.relMade, cc: cc.tierData, peak: extra.tierData, best: ccBest, memName: memory.memName }));
+// Einsteigerfragen: Resonance Swap, wie viele Karten es gibt
+chunks.push(...require("./grundfragen.cjs")({ hub: HUB, raw, release: wiki.release, made: wiki.relMade, nm: extra.nm }));
 const SITE = "https://fly-high-hub.pages.dev/";
 for (const c of chunks) {
   c.text = String(c.text || "").replace(/https:\/\/claude\.ai\/artifact\/Hzk2J5V4nWn73TZ7fp58Mx/g, SITE);
@@ -151,7 +154,8 @@ for (const c of chunks) if (c.text.length > (c.max || (c.kind === "player" ? 500
   if (c.text.length > 9000) throw new Error(`Eintrag zu lang: ${c.title} (${c.text.length} Zeichen)`);
   c.max = c.text.length;
 }
-const hub = { ...wiki, events: events.list, chunks };
+// income: Gratis-Belohnungen der Events je Tag für die Rechner im Chat (chat-api/calc.js). Die Memory-Banner (mem) braucht nur dieser Bau
+const { mem: _, ...data } = wiki, hub = { ...data, events: events.list, income: money.income, chunks };
 
 const NAME = new RegExp("\\bE" + "mre\\b");
 const write = (f, txt) => {

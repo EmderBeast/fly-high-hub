@@ -92,6 +92,7 @@ add("banner", "Memory banners (Supreme Memory) in Global: running and coming", `
   MB.filter((b) => day(b.e) >= ctx.HFH_MEMB.made).sort((x, y) => (x.s < y.s ? -1 : 1)).map((b) => `- ${mbDays(b)}: ${b.sel ? `selection banner, one of ${b.m.length} memories of your choice: ` : ""}${b.m.map(mname).join(", ")}`).join("\n") +
   "\nThe Memory banner of a new SP player starts on the same day as the banner of the player and runs as long. Later ones are not in the game data yet. Odds, pity and cost of a Memory banner: entry \"Banner odds, pity, cost and milestone rewards\".",
   "memory memories banner banners supreme recruit next upcoming coming running current when schedule dates memory-banner nächstes kommendes läuft gerade wann welche termine");
+chunks[chunks.length - 1].need = ["\\bmem(s|or(y|ies))?\\b|erinnerung"];   // "current banner", "banner schedule" ohne Memory fragt nach den Spielern
 for (const m of D.memories) add("memory", `${m.name} (memory)`, `Memory ${m.name} – ${m.rarity} ${m.pos || ""}: ${fill(m.desc, m.params)} (values per star level separated by /)${spiel.memory(m.id)}${jpChange(JPC.mems[m.id])}${notGl([m.id % 10000])}${mbOf(m.id)}`, "memory memories");
 for (const c of D.coaches) add("coach", `${c.name} (coach)`, `Coach ${c.name}, ${c.school}: ${fill(c.desc, c.params)} (values per level separated by /)${ctx.HFH_COACH_JP[c.id] ? `\nOnly in Japan so far${c.jp ? ` (since ${c.jp})` : ""}, not on Global yet.` : ""}`, "coach coaches " + c.school);
 // Bonds, die im Spiel anders heißen als in den Daten der Seite: Beide Namen müssen gefunden werden
@@ -153,5 +154,5 @@ In the game you see it before the match under "Opponent Specialty". If it shows 
 const codes = CODES ? { date: CODES.date, active: CODES.new, old: CODES.old, expired: CODES.exp } : null;
 if (codes) add("codes", "Gift codes (Global)", `Gift codes Global (as of ${codes.date}), [code, reward kind, amount, date]. Newest: ${codes.active.map((x) => `${x[0]} (${x[2]} ${x[1]}, ${x[3]})`).join("; ")}. Older (may still work): ${codes.old.map((x) => x[0]).join(", ")}. Expired: ${codes.expired.map((x) => x[0]).join(", ")}. Reward kinds: mem = Memory Recruit Tickets, sp = SP tickets, dia = diamonds, ur/ssr = recruit tickets, rad = radiance.`, "code codes gift redeem");
 
-return { hubVersion: D.version, relMade: REL.made, lag: LAG, ccOrder: CC_ORDER, ccSpec: CC_SPEC, ccCounter: COUNTER, banners, release, chunks };
+return { hubVersion: D.version, relMade: REL.made, lag: LAG, ccOrder: CC_ORDER, ccSpec: CC_SPEC, ccCounter: COUNTER, banners, release, chunks, mem: { made: ctx.HFH_MEMB.made, gl: MB, name: mname } };
 };
