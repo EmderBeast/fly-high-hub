@@ -22,6 +22,9 @@ module.exports = async (chromium, bau) => { try {
     if (init) await c.addInitScript(init); const p = await c.newPage(); p.on('pageerror', e => fehler.push(e.message)); await p.goto(BASE + url); return { c, p };
   };
   const ready = f => f.waitForFunction(() => { try { return HFH.ccApi().S.teams.length > 3; } catch (e) { return false; } }, null, { timeout: 30000 });
+  // Matches von 40 statt 300 Sekunden: für alles, wo nur zählt, dass die Verbesserungs-Suche fertig wird. Sie spielt rund 2.000 Matches, auf dem GitHub-Rechner neben
+  // drei anderen Prüfungen dauert das mit ganzen Matches über zwei Minuten
+  const kurz = f => f.evaluate(() => { HFH.ccApi().S.cc.duration = 40; });
   const row = (reg, id) => { const x = D.cc[reg].find(r => r[0] === id); return { name: D.cards[id][0], pt: id, sp: x[4], team: { slots: Object.fromEntries(x[5].map((q, i) => [i + 1, q])), libero: x[7], bench: [], subs: [], coach: null } }; };
   // Übergabe wie me/app.js toCC: ein Team (a) oder zwei gegeneinander (a, b)
   const give = (f, a, b2, reg = 'gl', extra = {}) => f.evaluate(o => { localStorage.setItem('hfh:scan:handoff', JSON.stringify(Object.assign({ v: 2, t: Date.now(), src: 'me', run: true, est: 0, vals: {} }, o))); dispatchEvent(new Event('focus')); },
@@ -29,7 +32,7 @@ module.exports = async (chromium, bau) => { try {
   const taken = f => f.waitForFunction(() => !localStorage.getItem('hfh:scan:handoff'), null, { timeout: 60000 }).then(() => 1).catch(() => 0);
   const done = f => f.waitForFunction(() => { const d = HFH.duellState(); return d && d.done; }, null, { timeout: 60000 }).then(() => 1).catch(() => 0);
   const hub = f => f.evaluate(() => HFH.ccApi().S.teams.filter(t => t.hub).map(t => t.name));
-  await Promise.all(bau({ open, ready, row, give, taken, done, hub, ok, D }).map(f => f()));
+  await Promise.all(bau({ open, ready, kurz, row, give, taken, done, hub, ok, D }).map(f => f()));
   ok(!fehler.length, 'keine JavaScript-Fehler ' + [...new Set(fehler)].join(' | '));
   await b.close(); server.close(); console.log(bad ? `${bad} Fehler` : 'Alles ok'); process.exit(bad ? 1 : 0);
 } catch (e) { console.error('ABBRUCH', e); process.exit(1); } };
