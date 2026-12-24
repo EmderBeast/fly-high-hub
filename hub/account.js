@@ -370,11 +370,11 @@
       without: "Ohne Login bleibt alles wie bisher nur in diesem Browser.", whyS: "Freiwillig: dann sind deine Karten und Teams auf jedem Gerät da.",
       off: "Konten sind auf dieser Seite noch nicht eingeschaltet.", other: "Login gibt es auf der Hauptadresse:",
       cut: "Dein Konto ist gerade nicht erreichbar.", cutOffline: "Du bist gerade offline.", cutKeep: "Was du hier änderst, bleibt in diesem Browser und wird abgeglichen, sobald es wieder geht.",
-      cutLogin: "Zum Anmelden brauchst du eine Verbindung.", retry: "Noch einmal versuchen", state: "Status der Dienste",
+      cutLogin: "Zum Anmelden brauchst du eine Verbindung.", retry: "Noch einmal versuchen", state: "Status der Dienste", limit: h => `Für heute hat der Hub sein Tageslimit erreicht. Ab ${h} Uhr geht es wieder.`,
       hi: n => `Angemeldet als <b>${n}</b>`, synced: t => `Zuletzt abgeglichen: ${t}`, never: "Noch nicht abgeglichen", items: (n, kb) => `${n} gespeicherte Einträge (${kb} KB)`,
       syncNow: "Jetzt abgleichen", syncing: "Gleiche ab …", ok: "Alles abgeglichen.", fail: "Abgleich fehlgeschlagen. Versuche es später noch einmal.", stay: "Abmelden hat nicht geklappt, du bist noch angemeldet. Prüf deine Verbindung und versuch es noch einmal.",
       export: "Daten exportieren (JSON)", import: "Aus Datei laden", importOk: n => `${n} Einträge aus der Datei übernommen.`, importBad: "Diese Datei ist kein Fly-High-Hub-Export.",
-      backups: "Sicherungen", noBackups: "Noch keine Sicherungen. Beim ersten Login auf einem Gerät legt der Hub automatisch eine an.", restore: "Zurückholen", restoreAsk: "Wirklich zurückholen? Der jetzige Stand wird vorher gesichert.", restored: "Sicherung zurückgeholt.",
+      backups: "Sicherungen", bkFail: "Deine Sicherungen lassen sich gerade nicht laden.", noBackups: "Noch keine Sicherungen. Beim ersten Login auf einem Gerät legt der Hub automatisch eine an.", restore: "Zurückholen", restoreAsk: "Wirklich zurückholen? Der jetzige Stand wird vorher gesichert.", restored: "Sicherung zurückgeholt.",
       logout: "Abmelden", logoutD: "Deine Daten bleiben in diesem Browser und im Konto.", del: "Konto löschen", delAsk: "Wirklich löschen? Konto, alle gespeicherten Daten und Sicherungen werden endgültig gelöscht. In diesem Browser bleibt alles erhalten.", delYes: "Ja, endgültig löschen", cancel: "Abbrechen", deleted: "Konto gelöscht.",
       welcome: n => `Angemeldet als ${n}. Deine Karten, Teams und Einstellungen laufen jetzt auf allen Geräten mit.`, close: "Fertig", newData: "Neue Daten von einem anderen Gerät sind da.", reload: "Neu laden",
       confT: "Welcher Stand soll gelten?", confD: n => `Dieses Gerät und dein Konto haben hier unterschiedliche Stände (${n} ${n === 1 ? "Eintrag" : "Einträge"}):`, keepAcc: "Konto-Stand nehmen", keepDev: "Stand dieses Geräts nehmen",
@@ -399,11 +399,11 @@
       without: "Without logging in everything stays in this browser only, like before.", whyS: "Optional: your cards and teams are then there on every device.",
       off: "Accounts are not switched on for this site yet.", other: "Login is available on the main address:",
       cut: "Your account can't be reached right now.", cutOffline: "You are offline right now.", cutKeep: "What you change here stays in this browser and syncs as soon as it works again.",
-      cutLogin: "You need a connection to log in.", retry: "Try again", state: "Service status",
+      cutLogin: "You need a connection to log in.", retry: "Try again", state: "Service status", limit: h => `The Hub has reached its daily limit. It works again from ${h}.`,
       hi: n => `Logged in as <b>${n}</b>`, synced: t => `Last synced: ${t}`, never: "Not synced yet", items: (n, kb) => `${n} saved entries (${kb} KB)`,
       syncNow: "Sync now", syncing: "Syncing …", ok: "Everything is synced.", fail: "Sync failed. Please try again later.", stay: "Logging out didn't work, you are still signed in. Check your connection and try again.",
       export: "Export data (JSON)", import: "Load from file", importOk: n => `${n} entries loaded from the file.`, importBad: "This file is not a Fly High Hub export.",
-      backups: "Backups", noBackups: "No backups yet. The Hub makes one automatically the first time you log in on a device.", restore: "Restore", restoreAsk: "Restore this backup? The current state is backed up first.", restored: "Backup restored.",
+      backups: "Backups", bkFail: "Your backups can't be loaded right now.", noBackups: "No backups yet. The Hub makes one automatically the first time you log in on a device.", restore: "Restore", restoreAsk: "Restore this backup? The current state is backed up first.", restored: "Backup restored.",
       logout: "Log out", logoutD: "Your data stays in this browser and in your account.", del: "Delete account", delAsk: "Really delete? Your account, all saved data and backups are deleted for good. Everything in this browser stays.", delYes: "Yes, delete for good", cancel: "Cancel", deleted: "Account deleted.",
       welcome: n => `Logged in as ${n}. Your cards, teams and settings now sync across all your devices.`, close: "Done", newData: "New data from another device has arrived.", reload: "Reload",
       confT: "Which version should be kept?", confD: n => `This device and your account have different versions here (${n} ${n === 1 ? "entry" : "entries"}):`, keepAcc: "Keep account version", keepDev: "Keep this device's version",
@@ -423,6 +423,11 @@
     }
   };
   const T = () => TX[lang()];
+  // Am Tageslimit der Datenbank (chat-api/quota.js) steht statt text da, ab wann es wieder geht: ab Mitternacht UTC, als Uhrzeit von hier
+  const limit = () => T().limit(new Date(Math.ceil(Date.now() / 864e5) * 864e5).toLocaleTimeString(lang(), { hour: "numeric", minute: "2-digit" }));
+  const why = (e, text) => e.data && e.data.limit === "db" ? limit() : text;
+  const away = e => why(e, navigator.onLine === false ? T().cutOffline : T().cut);   // warum das Konto gerade nicht da ist
+  const failed = e => e.message === "account_full" ? T().full : e.message === "room" ? T().room : !e.status || e.status >= 500 ? away(e) + " " + T().cutKeep : T().fail;   // und was das für den Abgleich heißt
   // Verständliche Namen für die Konfliktliste
   const NAMES = [
     [/^hfh-cc-sim-v1:(profiles|accounts|team|teamName|saved)/, "CC-Simulator: Teams und Profile", "CC simulator: teams and profiles"],
@@ -435,7 +440,7 @@
   const keyName = k => { const n = NAMES.find(x => x[0].test(k)); return n ? n[lang() === "de" ? 1 : 2] : k; };
 
   // ---------- Zustand ----------
-  let meta = readMeta(), user = null, on = null, busy = Promise.resolve(), lastErr = "", status = "", cut = false;   // cut: beim Start kam keine Antwort
+  let meta = readMeta(), user = null, on = null, busy = Promise.resolve(), lastErr = null, status = "", cut = null;   // Fehler: lastErr = der letzte Abgleich ging nicht, cut = beim Start kam keine Antwort
   const isMain = () => !/\.workers\.dev$/.test(location.hostname);
   function emit(keys, auto) { if (keys.length || auto && strange()) dispatchEvent(new CustomEvent("hfh:acct-applied", { detail: { keys, auto } })); }
   const queue = fn => (busy = busy.then(fn, fn));
@@ -681,14 +686,14 @@
   let pause = 0, gap = 0;   // klappt es nicht, wartet der nächste Versuch immer länger (5 Sekunden bis 5 Minuten)
   const again = () => { pause = gap = 0; room = true; for (const k in stuck) delete stuck[k]; };
   function trouble(e) {
-    lastErr = e.message; gap = Math.min(300000, gap ? gap * 2 : 5000); pause = Date.now() + gap;
+    lastErr = e; status = ""; gap = Math.min(300000, gap ? gap * 2 : 5000); pause = Date.now() + gap;
     if (e.status === 401) { user = null; paintBtn(); }
     if (e.message === "other_account") setTimeout(boot, 0);   // in einem anderen Tab hat sich jemand anders angemeldet
   }
   async function run(look, auto) {
     if (!joined()) return;
     const news = new Set();
-    try { await step(look, news); lastErr = ""; pause = gap = 0; } catch (e) { trouble(e); }
+    try { await step(look, news); lastErr = null; pause = gap = 0; } catch (e) { trouble(e); }
     tell([...news], auto);
   }
   function tell(keys, auto) {
@@ -798,8 +803,8 @@
       saveMeta(); if (other) { emit([...news], true); news.clear(); }   // die offenen Apps haben ihren Stand noch aus dem vorigen Konto und dürfen nichts mehr schreiben, bis sie neu geladen haben
       try { await step(false, news); } finally { emit([...news], true); }
       if (clash.length || told.room === 1 || told.full === 1) tell([], true); else toast(T().welcome(user.name));
-    }).then(() => { lastErr = ""; pause = gap = 0; }, e => {
-      if (!lastErr) toast(e.message === "account_full" ? T().full : e.message === "room" ? T().room : T().fail);
+    }).then(() => { lastErr = null; pause = gap = 0; }, e => {
+      if (!lastErr) toast(failed(e));
       trouble(e); if (panel.classList.contains("on")) renderPanel();
     }).finally(() => { if (first === z) first = null; });
   }
@@ -844,7 +849,7 @@
   }
 
   let delAsk = false, restoreAsk = null, backups = null, info = "", games = null;
-  function open(msg) { mount(); info = msg || ""; delAsk = false; restoreAsk = null; backups = null; renderPanel(); panel.classList.add("on"); const c = panel.querySelector(".pclose"); if (c) c.focus(); more(); }
+  function open(msg) { mount(); info = msg || ""; status = ""; delAsk = false; restoreAsk = null; backups = null; renderPanel(); panel.classList.add("on"); const c = panel.querySelector(".pclose"); if (c) c.focus(); more(); }
   function more() { if (user) { loadBackups(); loadGames(); } }
   // Spielkonten aus dem HFH Client (GET /api/client/konten): 0 = „Nächster Schritt“ zeigen (17.12.2026, nach der Anmeldung wusste ein neuer Nutzer nicht weiter
   // und hielt „Export“ für den nächsten Schritt). null = unbekannt (ohne Functions, Fehler): dann ebenfalls den nächsten Schritt zeigen.
@@ -853,7 +858,7 @@
     if (panel.classList.contains("on") && user) renderPanel();
   }
   function close() { if (panel.querySelector("[data-c]")) return; panel.classList.remove("on"); }   // Konfliktfrage nur per Knopf beantworten
-  async function loadBackups() { try { backups = (await api("backups?uid=" + user.id)).backups; } catch (e) { if (someoneElse(e)) return; backups = []; } if (panel.classList.contains("on")) renderPanel(); }
+  async function loadBackups() { try { backups = (await api("backups?uid=" + user.id)).backups; } catch (e) { if (someoneElse(e)) return; backups = e; } if (panel.classList.contains("on")) renderPanel(); }
   // In einem anderen Tab hat sich jemand anders angemeldet: Das Fenster zeigt ab jetzt dieses Konto, und nichts von dem, was gerade gewählt war, passiert
   function someoneElse(e) {
     if (e.message !== "other_account") return false;
@@ -869,7 +874,7 @@
       const mine = cut && !!meta.uid, off = navigator.onLine === false;
       h += android?.html() || "";
       if (!mine) h += `<p class="lead">${t.why}</p>`;
-      if (cut) h += `<p class="pwarn" role="status">${off ? t.cutOffline + " " + (mine ? t.cutKeep : t.cutLogin) : mine ? t.cut + " " + t.cutKeep : t.err.db}</p><div class="pbtns"><button type="button" class="ibtn" data-a="retry">⟳ ${t.retry}</button>${off ? "" : `<a class="ibtn" href="/status/">${t.state}</a>`}</div>`;
+      if (cut) h += `<p class="pwarn" role="status">${mine ? failed(cut) : off ? t.cutOffline + " " + t.cutLogin : why(cut, t.err.db)}</p><div class="pbtns"><button type="button" class="ibtn" data-a="retry">⟳ ${t.retry}</button>${off ? "" : `<a class="ibtn" href="/status/">${t.state}</a>`}</div>`;
       else if (on === null) h += `<p class="pnote">…</p>`;
       else if (on) h += `<p><a class="dbtn" href="${API}login?back=${encodeURIComponent(backHash())}"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M19.3 5.3A16.6 16.6 0 0 0 15.2 4l-.5 1a15.4 15.4 0 0 0-5.4 0l-.5-1a16.6 16.6 0 0 0-4.1 1.3C2.1 9.2 1.4 13 1.7 16.7a16.7 16.7 0 0 0 5 2.5l1.1-1.7a10.8 10.8 0 0 1-1.7-.8l.4-.3a11.9 11.9 0 0 0 11 0l.4.3c-.5.3-1.1.6-1.7.8l1.1 1.7a16.6 16.6 0 0 0 5-2.5c.4-4.3-.7-8-3-11.4zM8.7 14.5c-1 0-1.8-.9-1.8-2s.8-2 1.8-2 1.8.9 1.8 2-.8 2-1.8 2zm6.6 0c-1 0-1.8-.9-1.8-2s.8-2 1.8-2 1.8.9 1.8 2-.8 2-1.8 2z"/></svg>${t.login}</a></p>`;
       else if (!isMain()) h += `<p class="pwarn">${t.other} <a href="${MAIN_SITE}#account">fly-high-hub.pages.dev</a></p>`;
@@ -879,7 +884,7 @@
       const a = avatarUrl(user), kept = Object.values(everything()).filter(v => !tooBig(v)), n = kept.length, kb = Math.round(kept.reduce((s, v) => s + v.length, 0) / 1024);
       h += `<div class="who">${a ? `<img src="${a}" alt="" referrerpolicy="no-referrer">` : `<span class="ini">${esc((user.name || "?")[0].toUpperCase())}</span>`}<div><div>${t.hi(esc(user.name))}</div><small>${meta.t ? t.synced(new Date(meta.t).toLocaleString(loc)) : t.never} · ${t.items(n, kb)}</small></div></div>`;
       if (only.length) h += `<p class="pwarn">${esc(t.only([...new Set(only.map(keyName))].join(", ")))}</p>`;
-      if (status) h += `<p class="pnote st">${esc(status)}</p>`;
+      if (status || lastErr) h += `<p class="pnote st">${esc(status || failed(lastErr))}</p>`;
       h += android?.html() || "";
       if (games || !android?.html()) h += games ? `<div class="pnext has"><b>🎮 ${t.gameH(games)}</b><span class="pbtns"><a class="ibtn" href="#cc/inventory" data-a="go">${t.gameB}</a><a class="ibtn" href="/client/accounts/">${t.gameAll}</a></span></div>`
         : `<div class="pnext"><b>➡️ ${t.nextH}</b><span>${t.nextD}</span><span class="pbtns"><a class="ibtn hot" href="/client/download/">🖥️ ${t.nextB}</a><a class="ibtn" href="#scan/app" data-a="go">📱 ${t.nextApp}</a></span></div>`;
@@ -887,6 +892,7 @@
       h += `<p class="pnote">${t.what}</p>`;
       h += `<h3>${t.backups}</h3>`;
       if (backups === null) h += `<p class="pnote">…</p>`;
+      else if (backups instanceof Error) h += `<p class="pnote">${why(backups, t.bkFail)}</p>`;
       else if (!backups.length) h += `<p class="pnote">${t.noBackups}</p>`;
       else h += `<ul class="bk">${backups.map(b => `<li><span>${esc(b.label || "#" + b.id)}<small>${new Date(b.t).toLocaleString(loc)} · ${Math.max(1, Math.round(b.size / 1024))} KB</small></span>${restoreAsk === b.id ? `<span class="ask">${t.restoreAsk}</span><button type="button" class="ibtn hot" data-a="restore2" data-id="${b.id}">${t.restore}</button><button type="button" class="ibtn" data-a="nores">${t.cancel}</button>` : `<button type="button" class="ibtn" data-a="restore" data-id="${b.id}">${t.restore}</button>`}</li>`).join("")}</ul>`;
       h += `<p class="pnote">${t.privacy}</p>`;
@@ -908,7 +914,7 @@
     if (a.startsWith("android-")) return android?.action(a);
     if (a === "go") { close(); return; }   // Link im Fenster (Simulator, App-Seite): Fenster zu, die Hülle wechselt die Seite
     if (a === "retry") { el.disabled = true; await restart(); renderPanel(); }
-    else if (a === "sync") { status = t.syncing; renderPanel(); again(); await sync(false); status = lastErr ? t.fail : t.ok; renderPanel(); loadBackups(); }
+    else if (a === "sync") { status = t.syncing; renderPanel(); again(); await sync(false); status = lastErr ? "" : t.ok; renderPanel(); loadBackups(); }
     else if (a === "logout") {
       if (joined()) await Promise.race([queue(() => run(false, true)), new Promise(r => setTimeout(r, 4000))]);   // was noch fehlt, geht vorher hoch
       try { await api("logout", {}); } catch (e) { status = t.stay; renderPanel(); return; }
@@ -918,7 +924,7 @@
     else if (a === "del") { delAsk = true; renderPanel(); }
     else if (a === "nodel") { delAsk = false; renderPanel(); }
     else if (a === "del2") {
-      try { await api("delete", { confirm: "DELETE", uid: user.id }); android?.reset(true); user = null; meta = { line: line() }; saveMeta(); info = t.deleted; } catch (e) { if (someoneElse(e)) return; info = t.fail; }
+      try { await api("delete", { confirm: "DELETE", uid: user.id }); android?.reset(true); user = null; meta = { line: line() }; saveMeta(); info = t.deleted; } catch (e) { if (someoneElse(e)) return; info = why(e, t.fail); }
       delAsk = false; paintBtn(); renderPanel();
     }
     else if (a === "restore") { restoreAsk = +el.dataset.id; renderPanel(); }
@@ -929,7 +935,7 @@
         const b = await api(`backup?id=${+el.dataset.id}&uid=${user.id}`);
         await applyData(b.data, t.bkRestore);
         info = T().restored;
-      } catch (e) { if (someoneElse(e)) return; info = t.fail; }
+      } catch (e) { if (someoneElse(e)) return; info = why(e, t.fail); }
       renderPanel(); loadBackups();
     }
     else if (a === "import") {
@@ -937,7 +943,7 @@
       let d = null; try { d = JSON.parse(await f.text()); } catch (e) { d = null; }
       if (!d || d.format !== "fly-high-hub-account" || !d.data || typeof d.data !== "object") { info = t.importBad; renderPanel(); return; }
       const data = {}; for (const k in d.data) if (tracked(k) && typeof d.data[k] === "string") data[k] = d.data[k];
-      try { await applyData(data, t.bkImport); info = T().importOk(Object.keys(data).length); } catch (e) { if (someoneElse(e)) return; info = t.fail; }
+      try { await applyData(data, t.bkImport); info = T().importOk(Object.keys(data).length); } catch (e) { if (someoneElse(e)) return; info = why(e, t.fail); }
       renderPanel();
     }
   }
@@ -967,8 +973,8 @@
   async function boot() {
     try {
       const r = me || await api("me", undefined, { method: "GET" }); me = null;
-      on = !!r.on; user = r.user || null; cut = false;
-    } catch (e) { on = false; user = null; cut = !e.status || e.status >= 500; }
+      on = !!r.on; user = r.user || null; cut = null;
+    } catch (e) { on = false; user = null; cut = !e.status || e.status >= 500 ? e : null; }
     if (user && asked.id !== user.id) asked = { id: user.id, answer: "", saved: {} };
     if (user) lite.follow?.();   // gerade erst angemeldet: ab jetzt zählt auch hier, was die Apps kennen
     seen = undefined; paintBtn(); if (panel.classList.contains("on")) { renderPanel(); more(); }
@@ -996,7 +1002,7 @@
   // Login-Rückmeldung (#account?login=…) und #account öffnen das Fenster
   function checkHash(h) {
     const m = /^#account(?:\?login=(\w+))?/.exec(h || location.hash); if (!m) return false;
-    booted.then(() => { const e = m[1] && T().err[m[1]]; open(e || ""); });
+    booted.then(() => open(m[1] === "limit" ? limit() : m[1] && T().err[m[1]]));
     return true;
   }
 
@@ -1030,7 +1036,7 @@
   // Für die Übersicht „Ich“ (hub/shell.js): wer angemeldet ist, sonst was die Anmeldung bringt. "" = hier gibt es keine Konten (Vorschau)
   function card() {
     const t = T(), a = user && avatarUrl(user); if (!on && !cut) return "";
-    if (!user) return tile(cut && meta.uid ? t.title : t.login, cut ? t.cut : t.whyS);
+    if (!user) return tile(cut && meta.uid ? t.title : t.login, cut ? away(cut) : t.whyS);
     return tile(esc(user.name), meta.t ? t.synced(new Date(meta.t).toLocaleString(lang())) : t.never, a && `<img src="${a}" alt="" referrerpolicy="no-referrer">`);
   }
   window.HFHAccount = { android, ready, open, close, card, checkHash, sync: () => { again(); return sync(false); }, get user() { return user; }, get on() { return on; }, _tracked: tracked, _hash: hash, _still: still,

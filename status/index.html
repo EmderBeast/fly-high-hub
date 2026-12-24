@@ -108,6 +108,8 @@ const T = {
       'hub/ok': 'Startseite, CC, Peak und Dienste antworten.', 'hub/page': 'Eine der Hauptseiten lädt gerade nicht.',
       'db/ok': 'Antwortet in {ms} ms und ist zu {pct} % voll.', 'db/ok0': 'Antwortet in {ms} ms.', 'db/full': 'Läuft, ist aber schon zu {pct} % voll.', 'db/slow': 'Antwortet langsam, erst nach {ms} ms.',
       'db/no_answer': 'Anmelden, Speichern und Community gehen gerade nicht. Wiki und Rechner schon.', 'db/readonly': 'Lesen geht, Speichern gerade nicht.',
+      'db/limit': 'Das Tageslimit der Datenbank ist erreicht. Anmelden, Speichern und Community gehen ab {time} Uhr wieder. Wiki und Rechner gehen schon jetzt.', 'db/limit_w': 'Das Tageslimit fürs Speichern ist erreicht. Speichern geht ab {time} Uhr wieder, Lesen schon jetzt.',
+      'db/near': 'Läuft, ist aber nah am Tageslimit. Wird es erreicht, gehen Anmelden, Speichern und Community bis {time} Uhr nicht.',
       'chat/ok': 'Nimmt Fragen an.', 'chat/off': 'Ist zurzeit abgeschaltet.', 'chat/no_key': 'Kann gerade nicht antworten.', 'chat/db': 'Wartet auf die Datenbank.',
       'bot/ok': 'Ist verbunden.', 'bot/silent': 'Meldet sich gerade nicht. Antworten und Beiträge auf Discord können so lange ausfallen.', 'bot/none': 'Hat sich noch nicht gemeldet.',
       'srv/ok': 'Nimmt Verbindungen an.', 'srv/closed': 'Nimmt gerade keine Verbindungen an.', 'srv/closed_old': 'Nahm zuletzt keine Verbindungen an. Neues erfährt der Hub erst, wenn sich der Discord-Bot meldet.', 'srv/no_bot': 'Unklar, solange sich der Discord-Bot nicht meldet.', 'srv/none': 'Noch keine Meldung.', 'own/down': 'Melde dich an, dann steht hier, was es ist.',
@@ -131,6 +133,8 @@ const T = {
       'hub/ok': 'Home page, CC, Peak and services respond.', 'hub/page': 'One of the main pages is not loading.',
       'db/ok': 'Responds in {ms} ms and is {pct}% full.', 'db/ok0': 'Responds in {ms} ms.', 'db/full': 'Running, but already {pct}% full.', 'db/slow': 'Responding slowly, after {ms} ms.',
       'db/no_answer': 'Signing in, saving and the community don’t work right now. Wiki and calculators do.', 'db/readonly': 'Reading works, saving doesn’t right now.',
+      'db/limit': 'The database has reached its daily limit. Signing in, saving and the community work again from {time}. Wiki and calculators work now.', 'db/limit_w': 'The daily limit for saving has been reached. Saving works again from {time}, reading works now.',
+      'db/near': 'Running, but close to its daily limit. If it gets there, signing in, saving and the community won’t work until {time}.',
       'chat/ok': 'Taking questions.', 'chat/off': 'Switched off at the moment.', 'chat/no_key': 'Can’t answer right now.', 'chat/db': 'Waiting for the database.',
       'bot/ok': 'Connected.', 'bot/silent': 'Not reporting in right now. Replies and posts on Discord may be paused until it is back.', 'bot/none': 'Hasn’t reported in yet.',
       'srv/ok': 'Accepting connections.', 'srv/closed': 'Not accepting connections right now.', 'srv/closed_old': 'Was not accepting connections when last checked. The Hub learns more once the Discord bot reports in.', 'srv/no_bot': 'Unknown until the Discord bot reports in again.', 'srv/none': 'No report yet.', 'own/down': 'Sign in and this page shows what it is.',
@@ -154,6 +158,8 @@ const T = {
       'hub/ok': 'La portada, CC, Peak y los servicios responden.', 'hub/page': 'Una de las páginas principales no carga.',
       'db/ok': 'Responde en {ms} ms y está llena al {pct} %.', 'db/ok0': 'Responde en {ms} ms.', 'db/full': 'Funciona, pero ya está llena al {pct} %.', 'db/slow': 'Responde despacio, en {ms} ms.',
       'db/no_answer': 'Ahora no se puede iniciar sesión, guardar ni usar la comunidad. El wiki y las calculadoras sí funcionan.', 'db/readonly': 'Se puede leer, pero no guardar.',
+      'db/limit': 'La base de datos ha llegado a su límite diario. El inicio de sesión, el guardado y la comunidad vuelven a partir de {time}. El wiki y las calculadoras sí funcionan.', 'db/limit_w': 'Se ha alcanzado el límite diario para guardar. Se podrá guardar de nuevo a partir de {time}. Leer sí se puede.',
+      'db/near': 'Funciona, pero está cerca de su límite diario. Si lo alcanza, no se podrá iniciar sesión, guardar ni usar la comunidad hasta {time}.',
       'chat/ok': 'Acepta preguntas.', 'chat/off': 'Está desactivado por ahora.', 'chat/no_key': 'No puede responder ahora mismo.', 'chat/db': 'Espera a la base de datos.',
       'bot/ok': 'Está conectado.', 'bot/silent': 'Ahora mismo no da señales. Las respuestas y publicaciones en Discord pueden quedar en pausa hasta que vuelva.', 'bot/none': 'Todavía no ha dado señales.',
       'srv/ok': 'Acepta conexiones.', 'srv/closed': 'No acepta conexiones ahora mismo.', 'srv/closed_old': 'La última vez no aceptaba conexiones. El Hub sabrá más cuando el bot de Discord dé señales.', 'srv/no_bot': 'No se sabe hasta que el bot de Discord vuelva a dar señales.', 'srv/none': 'Todavía sin información.', 'own/down': 'Inicia sesión y aquí verás qué es.',
@@ -177,6 +183,8 @@ const T = {
       'hub/ok': 'L’accueil, CC, Peak et les services répondent.', 'hub/page': 'Une des pages principales ne se charge pas.',
       'db/ok': 'Répond en {ms} ms et est pleine à {pct} %.', 'db/ok0': 'Répond en {ms} ms.', 'db/full': 'Fonctionne, mais est déjà pleine à {pct} %.', 'db/slow': 'Répond lentement, en {ms} ms.',
       'db/no_answer': 'La connexion, l’enregistrement et la communauté ne marchent pas pour le moment. Le wiki et les calculateurs, si.', 'db/readonly': 'La lecture marche, l’enregistrement non.',
+      'db/limit': 'La base de données a atteint sa limite du jour. La connexion, l’enregistrement et la communauté remarcheront à partir de {time}. Le wiki et les calculateurs, eux, marchent.', 'db/limit_w': 'La limite du jour pour l’enregistrement est atteinte. L’enregistrement remarchera à partir de {time}, la lecture marche.',
+      'db/near': 'Fonctionne, mais approche de sa limite du jour. Si elle est atteinte, la connexion, l’enregistrement et la communauté ne marcheront pas jusqu’à {time}.',
       'chat/ok': 'Prend les questions.', 'chat/off': 'Désactivé pour le moment.', 'chat/no_key': 'Ne peut pas répondre pour le moment.', 'chat/db': 'Attend la base de données.',
       'bot/ok': 'Connecté.', 'bot/silent': 'Ne donne pas signe de vie pour le moment. Les réponses et les messages sur Discord peuvent être en pause jusqu’à son retour.', 'bot/none': 'N’a pas encore donné signe de vie.',
       'srv/ok': 'Accepte les connexions.', 'srv/closed': 'N’accepte pas de connexions pour le moment.', 'srv/closed_old': 'N’acceptait pas de connexions la dernière fois. Le Hub en saura plus quand le bot Discord donnera signe de vie.', 'srv/no_bot': 'Inconnu tant que le bot Discord ne donne pas signe de vie.', 'srv/none': 'Pas encore d’information.', 'own/down': 'Connecte-toi et tu verras ici ce que c’est.',
@@ -200,6 +208,8 @@ const T = {
       'hub/ok': 'A página inicial, CC, Peak e os serviços respondem.', 'hub/page': 'Uma das páginas principais não está carregando.',
       'db/ok': 'Responde em {ms} ms e está {pct}% cheio.', 'db/ok0': 'Responde em {ms} ms.', 'db/full': 'Funciona, mas já está {pct}% cheio.', 'db/slow': 'Responde devagar, em {ms} ms.',
       'db/no_answer': 'Entrar, salvar e a comunidade não funcionam agora. O wiki e as calculadoras, sim.', 'db/readonly': 'Dá para ler, mas não para salvar.',
+      'db/limit': 'O banco de dados chegou ao limite do dia. Entrar, salvar e a comunidade voltam a partir das {time}. O wiki e as calculadoras funcionam.', 'db/limit_w': 'O limite do dia para salvar foi atingido. Dá para salvar de novo a partir das {time}. Ler funciona.',
+      'db/near': 'Funciona, mas está perto do limite do dia. Se chegar lá, entrar, salvar e a comunidade param até as {time}.',
       'chat/ok': 'Aceita perguntas.', 'chat/off': 'Está desligado no momento.', 'chat/no_key': 'Não consegue responder agora.', 'chat/db': 'Espera o banco de dados.',
       'bot/ok': 'Está conectado.', 'bot/silent': 'Não está dando sinal agora. Respostas e publicações no Discord podem ficar em pausa até ele voltar.', 'bot/none': 'Ainda não deu sinal.',
       'srv/ok': 'Aceita conexões.', 'srv/closed': 'Não aceita conexões no momento.', 'srv/closed_old': 'Da última vez não aceitava conexões. O Hub saberá mais quando o bot do Discord der sinal.', 'srv/no_bot': 'Sem informação até o bot do Discord dar sinal de novo.', 'srv/none': 'Ainda sem informação.', 'own/down': 'Entre na sua conta e aqui aparece o que é.',
@@ -219,6 +229,7 @@ let L = hubLang(), t = T[L], loc = L;
 const fmt = (d, o) => new Intl.DateTimeFormat(loc, o).format(d), CLOCK = { hour: 'numeric', minute: '2-digit' }, DATE = { day: 'numeric', month: 'short' };
 const sameDay = (a, b) => new Date(a).toDateString() === new Date(b).toDateString();
 const time = d => fmt(d, sameDay(d, now()) ? CLOCK : { ...DATE, ...CLOCK });
+const clock = d => { const s = fmt(d, CLOCK); return L === 'es' ? (/^1\D/.test(s) ? 'la ' : 'las ') + s : s; };   // nur die Uhrzeit, für „ab …“: auf Spanisch gehört der Artikel dazu
 const big = s => s.charAt(0).toUpperCase() + s.slice(1);
 const list = names => { try { return new Intl.ListFormat(L, { type: 'conjunction' }).format(names); } catch (e) { return names.join(', '); } };
 const unit = (n, u, long) => new Intl.NumberFormat(loc, { style: 'unit', unit: u, unitDisplay: long ? 'long' : 'short' }).format(n);
@@ -270,7 +281,7 @@ async function load() {
 const kind = id => id.startsWith('srv_') ? 'srv' : id;
 const name = id => t.n[id] || data && data.more && data.more.names[id];   // was nur Emder sieht, schickt der Dienst mit Namen
 function say(p) {   // ein Satz je Teil. Kennt die Seite einen Code noch nicht, bleibt der Satz weg, Zeichen und Wort stehen trotzdem da
-  const k = kind(p.id) + '/', o = { ms: p.ms, pct: p.pct, n: p.n && p.min ? put(t.least, { n: p.n }) : p.n };
+  const k = kind(p.id) + '/', o = { ms: p.ms, pct: p.pct, n: p.n && p.min ? put(t.least, { n: p.n }) : p.n, time: p.until ? clock(p.until) : '' };
   if (p.id === 'db' && p.code === 'ok' && p.pct == null) return put(t.x['db/ok0'], o);
   if (p.id === 'err' && p.n != null && p.n < 2) return t.x['err/' + p.n];
   if (p.id === 'sim' && p.v) { o.v = p.v.core; o.x = ['cc', 'peak', 'bot'].filter(q => p.v[q] && p.v[q] !== p.v.core).map(q => ({ cc: 'CC', peak: 'Peak', bot: t.n.bot })[q] + ' ' + p.v[q]).join(', '); }
@@ -283,7 +294,8 @@ function verdict() {   // → [Zustand, Satz, Zusatz]
   const down = byState('down'), warn = byState('warn'), hints = warn.map(p => name(p.id) + ': ' + say(p)).join(' '), open = byState('unknown'), unclear = open.length ? put(t.open, { x: open.map(p => name(p.id)).join(', ') }) : '';
   if (down.length) {
     const s = down.length > 3 ? put(t.out[2], { n: down.length }) : put(t.out[down.length > 1 ? 1 : 0], { x: list(down.map(p => t.the[p.id] || name(p.id))) });
-    return ['down', big(s), [unclear, hints || t.rest].join(' ').trim()];
+    const why = down.filter(p => /^limit/.test(p.code)).map(say).join(' ');   // hier hilft zu wissen, wann es wieder geht
+    return ['down', big(s), [why, unclear, hints || (why ? '' : t.rest)].filter(Boolean).join(' ')];
   }
   if (warn.length) return ['warn', put(t.hint[warn.length > 1 ? 1 : 0], { n: warn.length }), [hints, unclear].join(' ').trim()];
   return open.length ? ['unknown', t.known, unclear] : ['ok', t.all, ''];
@@ -324,12 +336,16 @@ function details() {
   const table = rows => { const x = el('table'); for (const r of rows) { const tr = x.insertRow(); r.forEach(v => { tr.insertCell().textContent = v; }); } return x; }, p = s => el('p', 'h-cp', s);
   const mb = n => new Intl.NumberFormat('de', { maximumFractionDigits: 0 }).format(n / 1e6) + ' MB', b = m.bot, jobs = b ? Object.entries(b.jobs) : [];
   const meter = el('span', 'h-meter'), bar = el('i'); bar.style.width = Math.min(100, 100 * m.db.size / m.db.max) + '%'; meter.append(bar);
+  const num = n => new Intl.NumberFormat('de', { maximumFractionDigits: n < 1e6 ? 0 : 1 }).format(n < 1e6 ? n : n / 1e6) + (n < 1e6 ? '' : ' Mio.'), rows = x => num(x.r) + ' gelesen, ' + num(x.w) + ' geschrieben';
+  const budget = u => { const m2 = el('span', 'h-meter'), b2 = el('i'); b2.style.width = Math.min(100, u.today.pct) + '%'; m2.append(b2);
+    return card('Tageslimit', u.max ? u.today.pct + ' % verbraucht' : 'Kein Limit', ...(u.max ? [m2] : []), p('Heute ' + rows(u.today) + '. Gestern ' + rows(u.before) + (u.max ? ' (' + u.before.pct + ' %).' : '.') + (u.max ? ' Erlaubt sind ' + rows(u.max) + '. Ab 70 % kommt ein Hinweis und ein Alarm, um ' + clock(u.until) + ' Uhr beginnt es neu.' : '')), ...(u.top.length ? [table([['Heute je Tabelle', 'gelesen', 'geschrieben'], ...u.top.map(x => [x.tab, num(x.r), num(x.w)])])] : [])); };
   const alarms = p(''), a = el('a', '', 'Alarme auf GitHub ansehen'); a.href = 'https://github.com/EmderBeast/fly-high-hub/issues?q=is%3Aissue+Status+in%3Atitle'; a.target = '_blank'; a.rel = 'noopener'; alarms.append(a);
   $('cards').replaceChildren(
     card('Discord-Bot', b ? 'Stand ' + b.v : 'Noch keine Meldung', p(b ? 'Letztes Zeichen ' + time(b.at) + (b.start ? '. Läuft seit ' + time(b.start) + ' (' + duration(b.at - b.start) + ').' : '.') : 'Er meldet sich, sobald seine neue Fassung läuft.'),
       ...(jobs.length ? [table(jobs.map(([n, at]) => [n, at ? ago(at) : 'noch nie']))] : [])),
     card('Fehler der Dienste', m.err.length ? 'Letzte 24 Stunden' : 'Keine', ...(m.err.length ? [table(m.err.map(e => [e.grp, e.n + ', zuletzt ' + new Date(e.at).getHours() + ' Uhr']))] : [p('In den letzten 24 Stunden hat kein Dienst einen Fehler gemeldet.')])),
     card('Datenbank', m.db.size ? mb(m.db.size) + ' von ' + mb(m.db.max) : 'Größe unbekannt', meter, p('Ab 80 % kommt ein Hinweis und ein Alarm.')),
+    ...(m.use ? [budget(m.use)] : []),
     card('Simulator', 'Versionen', table([['core', 'Kern'], ['cc', 'CC-Seite'], ['peak', 'Peak-Seite'], ['bot', 'Discord-Bot']].map(([k, n]) => [n, m.ver[k] ? (m.ver[k].v || '?') + ', seit ' + fmt(m.ver[k].at, DATE) : 'unbekannt']))),
     card('Alarm', 'Mail bei Ausfall', p('GitHub prüft den Hub mehrmals am Tag von außen, manchmal liegen Stunden dazwischen. Fällt etwas aus, entsteht genau ein Issue, und du bekommst eine Mail.'), alarms)
   );

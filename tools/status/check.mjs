@@ -30,7 +30,7 @@ export const TEXT = {
   api: ["Dienste des Hubs antworten nicht", "Die Dienste des Hubs antworten wieder."], login: ["Anmeldung antwortet nicht", "Die Anmeldung antwortet wieder."], client: ["Download des Clients antwortet nicht", "Der Download des Clients antwortet wieder."],
   db: ["Datenbank antwortet nicht", "Die Datenbank antwortet wieder."], chat: ["Web-Chat antwortet nicht", "Der Web-Chat antwortet wieder."], bot: ["Discord-Bot antwortet nicht", "Der Discord-Bot antwortet wieder."],
   ...Object.fromEntries([1, 2].map(n => ["own_" + n, [`Etwas, das nur Emder sieht (Nr. ${n}), antwortet nicht`, `Was nur Emder sieht (Nr. ${n}), antwortet wieder.`]])),   // was es ist, sagt der Hub hier nicht: /status/, angemeldet
-  full: ["Datenbank ist fast voll", "Die Datenbank hat wieder Platz."], sim: ["Simulator-Version ist nicht überall gleich", "Die Simulator-Version ist wieder überall gleich."], err: ["Dienste melden viele Fehler", "Die Dienste melden kaum noch Fehler."],
+  full: ["Datenbank ist fast voll", "Die Datenbank hat wieder Platz."], near: ["Datenbank ist fast am Tageslimit", "Das Tageslimit der Datenbank hat neu begonnen."], sim: ["Simulator-Version ist nicht überall gleich", "Die Simulator-Version ist wieder überall gleich."], err: ["Dienste melden viele Fehler", "Die Dienste melden kaum noch Fehler."],
   probe: ["Probealarm", "Probe beendet."]
 };
 const IDS = Object.keys(TEXT).filter(id => id !== "probe");
@@ -85,7 +85,7 @@ async function look(s, now) {
   const gone = [...names, "data"].filter(n => seen[n]), all = seen.start || gone.length >= 3, blind = (...ids) => { for (const id of ids) out[id] = { state: "unknown", why: "" }; };
   if (all) { blind(...IDS); const NAME = n => (PAGES[n] || [0, 0, "Datendateien"])[2]; set("hub", gone.map(n => `${NAME(n)}: ${seen[n]}`).join(", ")); return out; }
   set("hub", ""); for (const n of ["cc", "peak", "wiki", "data"]) set(n, seen[n]);
-  if (out.api.state === "down") blind("login", "db", "chat", "bot", "own_1", "own_2", "full", "sim", "err");
+  if (out.api.state === "down") blind("login", "db", "chat", "bot", "own_1", "own_2", "full", "near", "sim", "err");
   if (out.db.state === "down") blind("login");
   return out;
 }
@@ -95,9 +95,13 @@ function judge(p, out, now) {
   const past = t => Number.isFinite(t) && t > now - 400 * 24 * HOUR ? Math.min(t, now) : null;   // die Uhren gehen nicht ganz gleich, und Unsinn darf den Alarm nicht aufhalten
   const from = past(p.since), since = from ?? past(p.at) ?? now, set = (id, why, at = since) => { out[id] = { state: why ? "down" : "ok", why, since: why ? at : undefined }; };
   if (p.id === "db") {
-    if (p.state === "down") set("db", p.code === "readonly" ? "Lesen geht, Speichern nicht" : "Anmelden, Speichern und Community gehen nicht"); else if (p.state !== "unknown") set("db", "");
+    // Das Tageslimit (chat-api/quota.js) beginnt um 0 Uhr UTC neu. Der Hub schickt die Zeit mit
+    const until = Number.isFinite(p.until) && p.until > now && p.until <= now + 25 * HOUR ? clock(p.until) : "", again = until ? ` erst ab ${until} Uhr wieder` : " heute nicht mehr";
+    const GONE = { readonly: "Lesen geht, Speichern nicht", limit: `Das Tageslimit ist erreicht, Anmelden, Speichern und Community gehen${again}`, limit_w: `Das Tageslimit fürs Speichern ist erreicht, Speichern geht${again}` };
+    if (p.state === "down") set("db", GONE[p.code] || "Anmelden, Speichern und Community gehen nicht"); else if (p.state !== "unknown") set("db", "");
     // Schwankt der Wert um die Grenze, soll nicht jedes Mal ein Issue auf- und zugehen: beendet ist es erst mit etwas Abstand
-    if (p.code === "full") set("full", Number.isFinite(p.pct) ? `zu ${Math.round(p.pct)} Prozent belegt` : "mindestens 80 Prozent belegt"); else if (Number.isFinite(p.pct) && p.pct < 78) set("full", "");
+    if (p.code === "full" || p.pct >= 80) set("full", Number.isFinite(p.pct) ? `zu ${Math.round(p.pct)} Prozent belegt` : "mindestens 80 Prozent belegt"); else if (Number.isFinite(p.pct) && p.pct < 78) set("full", "");
+    if (p.code === "near") set("near", `mindestens 70 Prozent sind verbraucht. Ist es erreicht, gehen Anmelden, Speichern und Community bis ${until ? until + " Uhr" : "zum nächsten Tag"} nicht. Was am meisten braucht, steht auf der Statusseite, wenn du angemeldet bist`); else if (p.state === "ok" || p.state === "warn") set("near", "");
   }
   if (p.id === "chat") { if (p.code === "off") out.chat = OFF; else if (p.code === "ok" || p.code === "no_key") set("chat", p.code === "ok" ? "" : "nimmt keine Fragen an"); }   // ohne Datenbank ist es eine Folge
   if (p.id === "bot" && (p.code === "ok" || p.code === "silent")) set("bot", p.code === "ok" ? "" : "kein Lebenszeichen seit mindestens 12 Minuten");
@@ -112,8 +116,8 @@ function judge(p, out, now) {
  *  das früheste Ende. Nur Fehlerzahl und Füllstand schwanken um ihre Grenze: das zählt als ein Ausfall, dort ist es das letzte. */
 const SWAYS = ["err", "full"];
 function ended(x, log, until) {
-  const part = x.id === "full" ? "db" : x.id, state = x.id === "sim" || SWAYS.includes(x.id) ? "warn" : "down";
-  const ends = (log || []).filter(o => o && o.part === part && o.state === state && Number.isFinite(o.to) && o.to > x.since && o.to <= until).map(o => o.to);
+  const hint = ["full", "near"].includes(x.id), part = hint ? "db" : x.id, state = hint || ["sim", "err"].includes(x.id) ? "warn" : "down";   // zwei verschiedene Hinweise zur Datenbank: hier zählt auch der Code
+  const ends = (log || []).filter(o => o && o.part === part && o.state === state && (!hint || o.code === x.id) && Number.isFinite(o.to) && o.to > x.since && o.to <= until).map(o => o.to);
   return !ends.length ? 0 : SWAYS.includes(x.id) ? Math.max(...ends) : Math.min(...ends);
 }
 /** Ist das, was jetzt fehlt, schon ein neuer Ausfall? → Ende des gemeldeten. 0 = derselbe, oder niemand weiß es (kein Verlauf).

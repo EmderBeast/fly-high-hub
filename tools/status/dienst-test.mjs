@@ -8,6 +8,7 @@ import { onRequest as alive } from "../../functions/api/bot/alive.js";
 import { onRequest as schutz } from "../../functions/api/_middleware.js";
 import { SCHEMA, forAll } from "../../chat-api/status.js";
 import { SCHEMA as LIMITS } from "../../chat-api/limit.js";
+import { due } from "../../chat-api/quota.js";
 
 let fails = 0; const ok = (c, m, more) => { console.log((c ? "ok   " : "FAIL ") + m + (c || more === undefined ? "" : "\n     " + JSON.stringify(more).slice(0, 900))); if (!c) fails++; };
 const MIN = 60e3, HOUR = 36e5, KEY = "k".repeat(32), ADMIN = "d999999999999999999", V = "4.63.322";
@@ -48,6 +49,14 @@ function world({ env = {}, files = {} } = {}) {
 }
 const FULL = { sim: V, start: Date.now() - 5 * HOUR, jobs: { "match guess": Date.now() - 3 * MIN }, servers: [{ id: "gl", up: true }, { id: "jp", up: true }], lost: [] };
 const st = p => p && p.state + "/" + p.code;
+/** Konten dazu: Emder und ein Spieler, angemeldet mit „admin-sitzung“ und „spieler-sitzung“. */
+async function accounts(w) {
+  w.raw.exec(`CREATE TABLE sessions (th TEXT PRIMARY KEY, uid TEXT, created INTEGER, expires INTEGER);
+    CREATE TABLE users (id TEXT PRIMARY KEY, name TEXT, avatar TEXT, created INTEGER); CREATE TABLE client_people (uid TEXT PRIMARY KEY, ban INTEGER NOT NULL DEFAULT 0);
+    INSERT INTO users VALUES ('${ADMIN}', 'Emder', '', 0), ('d1', 'Spieler', '', 0)`);
+  const put = async (tok, uid, exp) => w.raw.prepare(`INSERT INTO sessions VALUES (?, ?, 0, ?)`).run(await sha256(tok), uid, Date.now() + exp);
+  await put("admin-sitzung", ADMIN, 1e8); await put("spieler-sitzung", "d1", 1e8); await put("alte-sitzung", ADMIN, -1);
+}
 const never = new Promise(() => {}), STUCK = { prepare: () => ({ bind() { return this; }, run: () => never, first: () => never, all: () => never }), batch: () => never };   // eine Datenbank, die hängt
 
 // ---------- Anmeldung und Eingaben des Lebenszeichens ----------
@@ -124,6 +133,30 @@ const never = new Promise(() => {}), STUCK = { prepare: () => ({ bind() { return
   w.fail.size = 352e6; s = await w.get(); ok(st(s.p.db) === "warn/full" && s.p.db.pct === 80 && s.j.state === "warn", "ab 80 Prozent: Warnung", s.p.db);
   s = await w.get({ e: { ...w.env, DB_MAX_MB: "9500" } }); ok(st(s.p.db) === "ok/ok" && s.p.db.pct === 3, "Grenze kommt aus room.js (DB_MAX_MB)", s.p.db);
   w.fail.size = 0; s = await w.get(); ok(st(s.p.db) === "ok/ok" && s.p.db.pct === null, "Größe unbekannt: keine Prozentzahl, kein Fehlalarm", s.p.db);
+}
+{ // Tageslimit der Datenbank (chat-api/quota.js): nah dran, fürs Speichern erreicht, ganz erreicht
+  const w = world(), day = Math.floor(Date.now() / 864e5), until = (day + 1) * 864e5; await w.beat(FULL); await accounts(w);
+  const put = (d, tab, r, wr) => w.raw.prepare("INSERT OR REPLACE INTO status_use (day, tab, r, w) VALUES (?, ?, ?, ?)").run(day + d, tab, r, wr), emder = { h: { cookie: "hfh_s=admin-sitzung" } };
+  put(-1, "users", 4950000, 20000); put(0, "st_scans", 3000000, 0); put(0, "client_people", 499999, 20000); let s = await w.get(); ok(st(s.p.db) === "ok/ok" && s.p.db.until === undefined && s.j.state === "ok", "69 Prozent vom Tageslimit gelesen, gestern 99: in Ordnung", s.p.db);
+  put(0, "client_people", 500000, 20000); s = await w.get(); ok(st(s.p.db) === "warn/near" && s.p.db.until === until && s.j.state === "warn", "ab 70 Prozent: Hinweis mit der Zeit, zu der es neu beginnt", s.p.db);
+  ok(!s.j.more && !/3500000|3000000|4950000|st_scans|"use"|70/.test(s.t.replace(/\d{13}/g, "")), "Besucher erfahren nicht, wie viel verbraucht ist und wovon", s.t);
+  s = await w.get(emder); const u = s.j.more && s.j.more.use; ok(u && u.today.pct === 70 && u.today.r === 3500000 && u.today.w === 20000 && u.before.pct === 99 && u.top.map(x => x.tab).join() === "st_scans,client_people" && u.max.r === 5e6 && u.max.w === 1e5 && u.until === until, "Emder schon: heute, gestern, die größten Tabellen zuerst", u);
+  w.fail.size = 352e6; s = await w.get(); ok(st(s.p.db) === "warn/near" && s.p.db.pct === 80, "zugleich fast voll: der Hinweis zum Tageslimit geht vor, die Prozentzahl bleibt", s.p.db); w.fail.size = 100e6;
+  { // Fast voll ist sie seit gestern. Kommt das Tageslimit dazu, beginnt damit etwas Neues, und danach ist sie weiter fast voll
+    const v = world(), T0 = Date.now(), an = (r, wr) => v.raw.prepare("INSERT OR REPLACE INTO status_use (day, tab, r, w) VALUES (?, 'users', ?, ?)").run(day, r, wr); await v.beat(FULL); v.fail.size = 352e6; await v.get(); v.raw.prepare("UPDATE status_log SET at = ? WHERE part = 'db'").run(T0 - 864e5);
+    an(3500000, 0); const a = await v.get(), wieder = await v.get(); an(0, 0); const b = await v.get(), L = v.log("db").map(x => x.state + "/" + x.code).join();
+    ok(st(a.p.db) === "warn/near" && wieder.p.db.since >= T0 && st(b.p.db) === "warn/full" && b.p.db.since >= wieder.p.db.since && L === "warn/full,warn/near,warn/full", "vom einen Hinweis zum anderen: Der Verlauf nennt beide, jeder mit seinem Beginn", [L, a.p.db, wieder.p.db.since - T0, b.p.db]); }
+  s = await w.get({ ...emder, e: { ...w.env, DB_MAX_MB: "9500" } }); ok(st(s.p.db) === "ok/ok" && s.p.db.until === undefined && s.j.more.use.max === null && s.j.more.use.today.r === 3500000, "im bezahlten Tarif gibt es kein Tageslimit, gezählt wird trotzdem", s.p.db);
+  put(0, "st_scans", 1000, 0); put(0, "client_people", 1000, 70000); s = await w.get(); ok(st(s.p.db) === "warn/near", "ebenso ab 70 Prozent geschrieben", s.p.db);
+  put(0, "client_people", 1000, 100); s = await w.get(); ok(st(s.p.db) === "ok/ok" && w.log("db").map(x => x.state + "/" + x.code).join() === "ok/ok,warn/near,ok/ok,warn/near,ok/ok", "danach wieder in Ordnung, beides steht im Verlauf", w.log("db"));
+
+  const errs = () => w.raw.prepare("SELECT COUNT(*) AS n FROM status_err").get().n, e0 = errs(); w.fail.full = "write"; s = await w.get(emder);
+  ok(s.s === 200 && st(s.p.db) === "down/limit_w" && s.p.db.until === until && st(s.p.bot) === "ok/ok" && s.j.more && s.j.more.use.today.w === 100, "Limit fürs Speichern erreicht: Ausfall mit Uhrzeit, Lesen geht weiter", s.j);
+  w.fail.full = "read"; const n0 = w.count.n; s = await w.get(emder); const n = w.count.n - n0;
+  ok(s.s === 200 && st(s.p.db) === "down/limit" && s.p.db.until === until && st(s.p.chat) === "down/db" && ["bot", "err"].every(k => st(s.p[k]) === "unknown/no_db") && s.j.log === null, "Tageslimit erreicht: Ausfall mit Uhrzeit, der Rest ist unbekannt", s.j);
+  ok(s.j.who === "unknown" && !s.j.more && n <= 2, "wer fragt, lässt sich dann nicht nachsehen, und der Dienst versucht es auch nicht", [n, s.j.who]); ok(errs() === e0, "am Tageslimit zählt nichts als Fehler der Dienste");
+  w.fail.full = ""; s = await w.get(); ok(s.j.state === "ok", "am nächsten Tag ist alles wieder da", s.j);
+  put(-15, "alt", 5, 5); const neu = await import("../../chat-api/status.js?neuer-tag"); await neu.saveBeat(w.env.ACCOUNTS_DB, neu.readBeat({ v: "1.0", ...FULL })); ok(w.raw.prepare("SELECT COUNT(*) AS n FROM status_use WHERE tab = 'alt'").get().n === 0 && w.raw.prepare("SELECT COUNT(*) AS n FROM status_use WHERE tab = 'users'").get().n === 1, "Zahlen, die älter als zwei Wochen sind, räumt der Dienst weg");
 }
 { // Datenbank fällt aus
   const w = world(); await w.beat(FULL); const f = await fresh(); await w.get({ f });
@@ -336,6 +369,7 @@ const lost = (from, to, code, every = 5 * MIN) => { const l = [], now = Date.now
 }
 { // Zählen darf nie stören
   const bad = Response.json({ error: "server" }, { status: 500 }), req = () => new Request("https://x/api/acct/me"), jobs = [];
+  await due(world().env.ACCOUNTS_DB);   // was bisher gezählt wurde, ist damit eingetragen: sonst käme hier je nach Los noch ein Auftrag dazu
   const t0 = Date.now(); await schutz({ request: req(), env: { ACCOUNTS_DB: STUCK }, waitUntil: p => jobs.push(p), next: async () => bad });
   ok(Date.now() - t0 < 2000 && jobs.length === 1, "hängt die Datenbank, wartet niemand auf das Zählen");
   ok(await schutz({ request: req(), next: async () => bad }) === bad, "ohne Einstellungen und ohne waitUntil geht die Antwort durch");
@@ -345,11 +379,7 @@ const lost = (from, to, code, every = 5 * MIN) => { const l = [], now = Date.now
 }
 
 // ---------- Einzelheiten nur für Emder, Zwischenspeicher, Kosten ----------
-{ const w = world(); w.raw.exec(`CREATE TABLE sessions (th TEXT PRIMARY KEY, uid TEXT, created INTEGER, expires INTEGER);
-    CREATE TABLE users (id TEXT PRIMARY KEY, name TEXT, avatar TEXT, created INTEGER); CREATE TABLE client_people (uid TEXT PRIMARY KEY, ban INTEGER NOT NULL DEFAULT 0);
-    INSERT INTO users VALUES ('${ADMIN}', 'Emder', '', 0), ('d1', 'Spieler', '', 0)`);
-  const put = async (tok, uid, exp) => w.raw.prepare(`INSERT INTO sessions VALUES (?, ?, 0, ?)`).run(await sha256(tok), uid, Date.now() + exp);
-  await put("admin-sitzung", ADMIN, 1e8); await put("spieler-sitzung", "d1", 1e8); await put("alte-sitzung", ADMIN, -1);
+{ const w = world(); await accounts(w);
   await w.beat(FULL); w.raw.exec(`INSERT INTO status_err VALUES (${Math.floor(Date.now() / HOUR)}, 'acct', 3)`); const f = await fresh();
   let s = await w.get({ f }); ok(!s.j.more && /public/.test(s.h.get("cache-control")) && /max-age=\d+/.test(s.h.get("cache-control")), "Besucher: keine Einzelheiten, kurz zwischenspeicherbar", s.h.get("cache-control"));
   for (const c of ["spieler-sitzung", "alte-sitzung", "erfunden"]) { s = await w.get({ f, h: { cookie: "hfh_s=" + c } }); ok(s.s === 200 && !s.j.more, `Sitzung „${c}“: keine Einzelheiten`, s.t); }
