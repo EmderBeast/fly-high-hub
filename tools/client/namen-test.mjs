@@ -40,7 +40,7 @@ const img = (id, o = as(3)) => w.call("client/people", "?img=" + id, o);
   ok((await img(face, {})).s === 401 && asked.length === 1, "ohne Anmeldung gibt es kein Bild"); }
 { const r = await img(face.replace(/^./, c => c === "a" ? "b" : "a")); ok(r.s === 404 && asked.length === 1, "unbekannte Nummer: 404, ohne Discord zu fragen"); }
 { answer = () => new Response("weg", { status: 404 }); const x = (await img(face)).s; answer = () => new Response("kaputt", { status: 503 }); const y = (await img(face)).s; answer = () => { throw new Error("kein Netz"); }; const z = (await img(face)).s;
-  ok(x === 404 && y === 404 && z === 404, `Discord kennt das Bild nicht mehr oder antwortet nicht: 404, nie ein kaputtes Bild (${x}, ${y}, ${z})`); }
+  ok(x === 404 && y === 504 && z === 504, `Discord kennt das Bild nicht mehr: 404, antwortet Discord nicht: 504 (${x}, ${y}, ${z})`); }
 { const n = asked.length; ok((await img(NOPIC)).s === 404 && asked.length === n, "wer kein Bild hat: 404, ohne Discord zu fragen"); }
 raw.prepare(`UPDATE users SET avatar = '../../x?' WHERE id = ?`).run(uid[1]); { const n = asked.length; ok((await img(face)).s === 404 && asked.length === n, "nur Bilder in der Form von Discord"); }
 globalThis.fetch = real;

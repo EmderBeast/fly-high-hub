@@ -251,6 +251,7 @@ async function mod(db, b) {
   else return err("bad_target");
   return json({ ok: true });
 }
+// avatar ist hier die Adresse bei Discord: nur Emder sieht diese Liste
 async function users(db, q) {
   const s = clean(q.get("q"), 40), before = Math.floor(+q.get("before") || 0) || 9e15;
   const rs = await db.prepare(`SELECT u.rowid AS n, u.name, u.avatar, u.created, u.seen, s.seen AS client, p.ban, p.hidden, p.vis FROM users u LEFT JOIN client_social s ON s.uid = u.id LEFT JOIN client_people p ON p.uid = u.id

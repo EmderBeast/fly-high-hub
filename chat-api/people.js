@@ -125,8 +125,9 @@ export const PICTURE = { "x-content-type-options": "nosniff", "content-security-
 export async function faceOf(db, id) {
   await ensureFaces(db);
   const f = await db.prepare(`SELECT u.avatar FROM client_faces f JOIN users u ON u.id = f.uid WHERE f.id = ?`).bind(id).first(); if (!f) return null;
-  const r = /^\d{5,25}\/(a_)?[0-9a-f]{32}$/.test(f.avatar || "") ? await fetch(`https://cdn.discordapp.com/avatars/${f.avatar}.png?size=64`, { signal: AbortSignal.timeout(8000), cf: { cacheEverything: true, cacheTtlByStatus: { "200-299": 86400, "300-599": 0 } } }).catch(() => null) : null;
+  if (!/^\d{5,25}\/(a_)?[0-9a-f]{32}$/.test(f.avatar || "")) return err("not_found", 404);
+  const r = await fetch(`https://cdn.discordapp.com/avatars/${f.avatar}.png?size=64`, { signal: AbortSignal.timeout(8000), cf: { cacheEverything: true, cacheTtlByStatus: { "200-299": 86400, "300-599": 0 } } }).catch(() => null);
   if (r && r.ok) return new Response(r.body, { headers: { ...PICTURE, "content-type": "image/png", "cache-control": "private, max-age=86400" } });
   if (r && r.body) await r.body.cancel();
-  return err("not_found", 404);
+  return r && r.status === 404 ? err("not_found", 404) : err("discord", 504);   // antwortet Discord gerade nicht, gibt es das Bild trotzdem noch
 }
