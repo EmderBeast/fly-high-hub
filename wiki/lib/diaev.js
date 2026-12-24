@@ -160,12 +160,12 @@
   let PL = null; // {sig, plan}
   function inp(pity) {
     const C = root.HFHDiaCore, D = root.HFHDia, S = D && D.state && D.state(), c = cfg(); if (!C || !S) return null;
-    const N = (v) => { v = Number(v); return v === v ? Math.min(1e9, Math.max(0, v)) : 0; }, start = C.dn(S.startDate || isoOf(new Date())), sources = D.sources ? D.sources() : [];
+    const N = (v) => { v = Number(v); return v === v ? Math.min(1e9, Math.max(0, v)) : 0; }, start = C.dn(S.startDate || isoOf(new Date())), sources = D.sources ? D.sources() : [], from = Math.min(start, D.tixFrom());
     const W = root.HFHW, on = c.on !== false && W && W.evList;
-    const ps = JSON.stringify([c.pred, c.reg, c.rank, c.off, start]);
-    if (on && (!PL || PL.sig !== ps)) PL = { sig: ps, plan: C.plan(events(c), start, { rank: c.rank, off: c.off, pred: !!c.pred }) };
-    const plan = on ? PL.plan : null;
-    const q = S.tix || {}; return { start, done: !!S.todayDone, have: { dia: N(S.cur), sp: N(q.sp), ur: N(q.ur), mem: N(q.mem) }, sources, plan, pity: pity || {} };
+    const ps = JSON.stringify([c.pred, c.reg, c.rank, c.off, from]);
+    if (on && (!PL || PL.sig !== ps)) PL = { sig: ps, plan: C.plan(events(c), from, { rank: c.rank, off: c.off, pred: !!c.pred }) };
+    const plan = on ? PL.plan : null, done = !!S.todayDone;
+    return { start, done, have: Object.assign({ dia: N(S.cur) }, D.tixAt(done ? start + 1 : start, { sources, plan })), sources, plan, pity: pity || {} };
   }
   function render() {
     const box = document.getElementById("evPanel"); if (!box) return;

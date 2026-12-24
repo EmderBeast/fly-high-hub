@@ -53,12 +53,8 @@ window.HFH_HEADS = {"1101":"img/head/1101.webp","1102":"img/head/1102.webp","110
   let S;
   try { S = JSON.parse(localStorage.getItem(KEY)) || null; } catch(e){ S = null; }
   if(!S || !Array.isArray(S.sources)) S = JSON.parse(JSON.stringify(defaults));
-  // „Dein Stand“ = Diamanten (cur) und Tickets (tix) am selben Tag (startDate). Bis 24.12.2026 standen die Tickets beim Pull-Planer, davor beim Charakter-Planer
-  if(!S.tix || typeof S.tix!=='object'){
-    const get = k => { try { return JSON.parse(localStorage.getItem(k)) || {}; } catch(e){ return {}; } }, n = v => Math.min(99999, Math.max(0, Math.floor(Number(v)) || 0)), p = get('hfh-pullplan-v1');
-    S.tix = {sp:n(p.tix)||n((S.cp||{}).tix), ur:n(p.tixU), mem:n(p.tixM===undefined ? (get('hfh:konto:res').res||{}).memoryTickets : p.tixM)};
-    S.tixT = +p.kontoT||0; // bis zu diesem Login hat der Pull-Planer die Tickets schon übernommen
-  }
+  // Früher blieb beim Tippen eines Datums manchmal ein Tag wie im Jahr 0002 stehen
+  if(!(Math.abs(daysBetween(S.startDate||today, today)) <= 3660)) S.startDate = today;
   // Pauschalen, die die Events (lib/diaev.js) bis zum letzten bekannten Event ersetzen (18.12.2026)
   const EVSRC = {'Match Streak 2v2':'streak2','Match Streak 3v3':'streak3','Character Event':'sp'};
   S.sources.forEach(s=>{ if(s && s.ev===undefined && EVSRC[s.name]) s.ev = EVSRC[s.name]; });
@@ -75,17 +71,7 @@ window.HFH_HEADS = {"1101":"img/head/1101.webp","1102":"img/head/1102.webp","110
     S.v = 2; try{ localStorage.setItem(KEY, JSON.stringify(S)); }catch(e){}
   })();
   const EVX = ()=> window.HFHDiaEv || null;
-  // „Dein Stand“ gehört zusammen: Diamanten und Tickets an einem Tag. Hat ein zweiter Tab ihn inzwischen geändert oder schon auf heute gerechnet, gilt
-  // der von dort. Sonst schriebe dieser hier seinen alten zurück, und die Tage dazwischen zählten doppelt. Bei allem anderen gilt, wer zuletzt speichert.
-  const UNIT = ['cur','tix','startDate','todayDone','rolled','kontoT','tixT'], unit = s => JSON.stringify(UNIT.map(k=>s[k]));
-  // Darum vor jeder Änderung am Stand: fresh().
-  let seen = '', still = false; // seen: so stand er, als dieser Tab ihn zuletzt gespeichert hat. still: nur zeigen, nichts speichern
-  function fresh(){
-    if(unit(S)!==seen) return false; let n = null; try { n = JSON.parse(localStorage.getItem(KEY)); } catch(e){}
-    if(!n || !n.tix || unit(n)===seen) return false;
-    const day = S.startDate; UNIT.forEach(k=>{ S[k] = n[k]; }); roll(day); seen = unit(S); fill(document.activeElement); return true;
-  }
-  function save(){ if(still) return; fresh(); try{ localStorage.setItem(KEY, JSON.stringify(S)); }catch(e){} seen = unit(S); }
+  function save(){ try{ localStorage.setItem(KEY, JSON.stringify(S)); }catch(e){} }
 
   const $ = id => document.getElementById(id);
   // Eingaben begrenzen: leer oder Unsinn = 0, nichts unter 0 (nur Einnahmen dürfen negativ sein), höchstens 1 Mrd. – sonst sprengen die Zahlen die Kästen
@@ -93,51 +79,51 @@ window.HFH_HEADS = {"1101":"img/head/1101.webp","1102":"img/head/1102.webp","110
   // Konto aus dem Spiel (App "Fly High Hub" / PC-Mitschnitt, 13.12.2026): Diamanten-Stand vom Login übernehmen.
   // cc/kontotake.js legt {t: Login-Zeit, res: {diamonds, spTickets, pity, ...}} in "hfh:konto:res"; neuer als der letzte Stand = übernehmen.
   // Startdatum = Tag des Logins (die Simulation rechnet von dort weiter), heutige Belohnungen gelten als noch nicht abgeholt.
-  // Fehlt im Mitschnitt ein Paket, kennt der Login nur einen Teil: Der Rest bleibt vom alten Stand, und der ältere von beiden wird bis zum jüngeren
-  // weitergerechnet. Das geht erst, wenn die Events da sind (ready).
-  const BAL = ['dia','sp','ur','mem'], KRES = {dia:'diamonds', sp:'spTickets', ur:'ultraTickets', mem:'memoryTickets'};
-  const stand = ()=>({dia:num(S.cur), sp:num(S.tix.sp), ur:num(S.tix.ur), mem:num(S.tix.mem)});
-  function kontoRes(ready){
-    let k = null; try { k = JSON.parse(localStorage.getItem('hfh:konto:res')); } catch(e){}
-    const r = (k && k.res) || {}, t = k ? +k.t : 0, kennt = BAL.filter(n=>typeof r[KRES[n]]==='number' && t > Math.max(+S.kontoT||0, n==='dia' ? 0 : +S.tixT||0)), ganz = kennt.length===BAL.length;
-    if(!kennt.length || !(ganz || ready)) return false;
-    const day = iso(new Date(t)), old = S.startDate||today, was = stand(), login = {}; BAL.forEach(n=>{ login[n] = num(r[KRES[n]]); });
-    if(ganz || day > old){
-      const a = ganz ? login : grow(was, old, day, S.todayDone); S.rolled = kennt.includes('dia') ? null : {from:old, old:was.dia};
-      BAL.forEach(n=>{ if(!kennt.includes(n)) login[n] = a[n]; }); setStand(login); S.startDate = day; S.todayDone = false;
-    } else {
-      const b = grow(login, day, S.todayDone ? iso(addDays(parse(old), 1)) : old); if(kennt.includes('dia') && b!==login) S.rolled = {from:day, old:login.dia};
-      kennt.forEach(n=>{ was[n] = b[n]; }); setStand(was);
-    }
-    S.kontoT = t; return true;
+  // Tickets: {sp:[Zahl, Tag], ur:…, mem:…, t:Login}. Tag = der erste, dessen Einnahmen noch dazukommen; was seitdem dazukam, rechnet tixAt() aus.
+  // Mit eigenem Tag zählt keiner doppelt, auch wenn Diamanten und Tickets nicht vom selben Login sind. Eigener Schlüssel, immer frisch gelesen:
+  // So schreibt ein zweiter Tab nie alte Tickets zurück. Bis 24.12.2026 standen sie ohne Tag beim Pull-Planer, davor beim Charakter-Planer.
+  const TK = 'hfh-tools-diamanten-tix', KRES = {sp:'spTickets', ur:'ultraTickets', mem:'memoryTickets'}, KINDS = Object.keys(KRES);
+  const read = k => { try { const o = JSON.parse(localStorage.getItem(k)); return o && typeof o==='object' ? o : null; } catch(e){ return null; } };
+  const cnt = v => Math.min(99999, Math.max(0, Math.floor(Number(v)) || 0));
+  const firstDay = () => iso(addDays(parse(S.startDate||today), S.todayDone ? 1 : 0)); // erster Tag, dessen Einnahmen beim jetzigen Stand noch zählen
+  let tixMem = null; // nur wenn der Browser nichts speichern kann
+  function tixSet(o){ try{ localStorage.setItem(TK, JSON.stringify(o)); tixMem = null; }catch(e){ tixMem = o; } }
+  function tixGet(){
+    const o = tixMem || read(TK) || {}, r = {t:+o.t||0};
+    KINDS.forEach(k=>{ const [n, d] = Array.isArray(o[k]) ? o[k] : []; r[k] = [cnt(n), Math.abs(daysBetween(String(d), today)) <= 3660 ? d : firstDay()]; });
+    return r;
   }
-  if(kontoRes()) save();
-  // Ein Login aus einem anderen Tab wird hier nur gezeigt, nicht gespeichert: Vielleicht kommt mit ihm gerade ein ganzer Stand vom Hub-Konto
-  addEventListener('storage', e => {
-    if(e.key !== 'hfh:konto:res') return; const a = fresh(), b = kontoRes(rollDone); if(!(a || b) || !window.HFHDiaRe) return;
-    fill(); still = true; try { window.HFHDiaRe(); } finally { still = false; }
-  });
+  const loginDay = k => iso(new Date(+k.t));
+  if(!read(TK)){
+    const p = read('hfh-pullplan-v1') || {}, k = read('hfh:konto:res') || {}, r = k.res || {}, same = +k.t > 0 && +k.t === +p.kontoT, o = {t:+p.kontoT||0};
+    const old = {sp:p.tix || p.kontoT ? p.tix : (S.cp||{}).tix, ur:p.tixU, mem:same ? r.memoryTickets : 0};
+    KINDS.forEach(n=>{ o[n] = [cnt(old[n]), same && cnt(old[n]) === cnt(r[KRES[n]]) ? loginDay(k) : firstDay()]; }); tixSet(o);
+  }
+  // Tickets am Morgen des Tages b (als Nummer), mit den Einnahmen i. Gelten sie erst ab einem späteren Tag, kann das unter 0 sein: Was sie bis dahin
+  // bekommen, rechnet der Kern ja noch dazu. Angezeigt wird dann 0.
+  function tixAt(b, i){
+    const q = tixGet(), r = {};
+    KINDS.forEach(k=>{ const [n, d] = q[k], a = C.dn(d), z = a===b ? 0 : C.walk({start:Math.min(a,b), sources:i.sources, plan:i.plan}, Math.max(a,b)-1)[k]; r[k] = a<b ? n+z : n-z; });
+    return r;
+  }
+  function kontoRes(){
+    const k = read('hfh:konto:res'), r = k && k.res, t = k ? +k.t : 0, q = tixGet(); let neu = false; if(!r) return neu;
+    if(typeof r.diamonds==='number' && t > (+S.kontoT||0)){ S.cur = num(r.diamonds); S.startDate = loginDay(k); S.todayDone = false; S.kontoT = t; delete S.rolled; save(); neu = true; }
+    if(t > q.t){ KINDS.forEach(n=>{ if(typeof r[KRES[n]]==='number') q[n] = [cnt(r[KRES[n]]), loginDay(k)]; }); q.t = t; tixSet(q); neu = true; }
+    return neu;
+  }
+  kontoRes();
+  addEventListener('storage', e => { if(e.key === 'hfh:konto:res' && kontoRes() && window.HFHDiaRe){ fill(); window.HFHDiaRe(); } });
 
   // ---------- Simulation ----------
   // Zeilen der Tabelle für den Kern; Tickets der bekannten Quellen kommen über den Namen dazu
   function coreSources(){ return S.sources.filter(s=>s && s.on).map(s=>{ const k = ROW[s.name]||{}; return {n:s.name, f:s.freq, day:s.day, a:s.date||today, dia:num(s.amount,1), sp:k.sp||0, ur:k.ur||0, mem:k.mem||0, ev:s.ev||k.ev}; }); }
-  function coreInp(){ const ev = EVX(), i = ev && ev.inp ? ev.inp() : null; return i || {start:C.dn(S.startDate||today), done:!!S.todayDone, have:{dia:num(S.cur)}, sources:coreSources(), plan:null}; }
+  function coreInp(){ const ev = EVX(), i = ev && ev.inp ? ev.inp() : null; if(i) return i; const o = {start:C.dn(S.startDate||today), done:!!S.todayDone, sources:coreSources(), plan:null}; o.have = Object.assign({dia:num(S.cur)}, tixAt(C.dn(firstDay()), o)); return o; }
   // series[i] = Stand am Ende von Tag start+i, dazu die Tickets, die bis dahin dazukommen
   function simulate(days){
     const i = coreInp(), start = parse(S.startDate||today), out = [], h = i.have;
     C.walk(i, i.start+Math.max(0,days), (d,st)=>{ out.push({d:addDays(start,d-i.start), bal:st.dia, sp:st.sp-(h.sp||0), ur:st.ur-(h.ur||0), mem:st.mem-(h.mem||0)}); });
     return out;
-  }
-  function setStand(o){ S.cur = o.dia; S.tix = {sp:o.sp, ur:o.ur, mem:o.mem}; }
-  // Was aus einem Stand vom Tag a bis zum Morgen des Tages b wird (done = die Belohnungen von Tag a sind schon drin)
-  function grow(have, a, b, done){
-    if(!(a < b)) return have;
-    const was = S.startDate; S.startDate = a; const i = coreInp(); S.startDate = was;
-    return C.stock(Object.assign({}, i, {have, done:!!done}), C.dn(b)-1);
-  }
-  function roll(to){
-    const from = S.startDate||today; if(!(from < to)) return;
-    S.rolled = {from, old:num(S.cur)}; setStand(grow(stand(), from, to, S.todayDone)); S.startDate = to; S.todayDone = false;
   }
   function recurringPerDay(){ return C.perDay(coreSources(), 'dia'); }
 
@@ -180,24 +166,22 @@ window.HFH_HEADS = {"1101":"img/head/1101.webp","1102":"img/head/1102.webp","110
   $('add').onclick = ()=>{ S.sources.push({name:_t('Neue Einnahme'),amount:0,freq:'daily',day:1,date:today,on:true}); renderSources(); update(); };
 
   // ---------- Inputs ----------
-  // Felder aus S füllen, außer dem, in dem gerade getippt wird (ohne)
-  function fill(ohne){
-    [['cur',S.cur],['startDate',S.startDate],['goal',S.goal],['pull',S.pull],['pull2',S.pull],['target',S.target]].forEach(([k,v])=>{ if($(k)!==ohne) $(k).value = v; });
-    if($('todayDone')!==ohne) $('todayDone').checked = !!S.todayDone;
-  }
+  function fill(){ $('cur').value=S.cur; $('startDate').value=S.startDate; $('todayDone').checked=!!S.todayDone; $('goal').value=S.goal; $('pull').value=$('pull2').value=S.pull; $('target').value=S.target; }
+  // „Stand vom“ und der Haken sind Korrekturen, es vergeht keine Zeit: Die Tickets, die da stehen, gelten dann für den neuen Tag
+  function standOn(f){ const h = coreInp().have; f(); const q = tixGet(); KINDS.forEach(k=>{ q[k] = [cnt(h[k]), firstDay()]; }); tixSet(q); update(); }
   function bindInputs(){
     fill();
-    ['cur','goal'].forEach(k=>$(k).addEventListener('input',()=>{ fresh(); S[k]=$(k).value; update(); }));
+    ['cur','goal'].forEach(k=>$(k).addEventListener('input',()=>{ S[k]=$(k).value; update(); }));
     // Beim Tippen eines Datums meldet der Browser auch Zwischenstände wie das Jahr 0002. Gerechnet wird nur mit Tagen, die sein können;
     // verlässt man das Feld, steht dort wieder der Tag, der zählt.
     [['startDate',-366,366],['target',-366,3660]].forEach(([k,lo,hi])=>{
-      $(k).addEventListener('input',()=>{ const v = $(k).value, n = v.length===10 ? daysBetween(today, v) : NaN; if(!(n>=lo && n<=hi)) return; fresh(); S[k]=v; update(); });
+      $(k).addEventListener('input',()=>{ const v = $(k).value, n = v.length===10 ? daysBetween(today, v) : NaN; if(!(n>=lo && n<=hi)) return; if(k==='startDate') standOn(()=>{ S[k]=v; }); else { S[k]=v; update(); } });
       $(k).addEventListener('focusout',()=>{ if(S[k]) $(k).value=S[k]; });
     });
     ['pull','pull2'].forEach(id=>$(id).addEventListener('input',()=>{ S.pull=$(id).value; $(id==='pull'?'pull2':'pull').value=S.pull; update(); }));
     // nach der Eingabe steht im Feld der Wert, mit dem gerechnet wird (z. B. -500 -> 0, 1e21 -> 1 Mrd.)
     ['cur','goal','pull','pull2'].forEach(id=>$(id).addEventListener('change',()=>{ const el=$(id); if(el.value!=='' && Number(el.value)!==num(el.value)){ el.value=num(el.value); el.dispatchEvent(new Event('input')); } }));
-    $('todayDone').addEventListener('change',()=>{ const v = $('todayDone').checked; fresh(); $('todayDone').checked = S.todayDone = v; update(); });
+    $('todayDone').addEventListener('change',()=>standOn(()=>{ S.todayDone=$('todayDone').checked; }));
     document.querySelectorAll('#mode button').forEach(b=>b.onclick=()=>{ S.mode=b.dataset.m; update(); });
   }
 
@@ -342,8 +326,9 @@ window.HFH_HEADS = {"1101":"img/head/1101.webp","1102":"img/head/1102.webp","110
   window.HFHDia = {
     state: ()=>S, sources: coreSources, folds, row: n=>mkRow(ROW[n]),
     update: ()=>{ renderSources(); update(); },
-    // Tickets am Tag des Stands {sp, ur, mem}; mit Art und Zahl: ändern (Kacheln des Pull-Planers)
-    tix(k, n){ if(k){ fresh(); S.tix[k] = n; save(); } return S.tix; },
+    // Tickets am Tag des Stands {sp, ur, mem}; mit Art und Zahl: ändern (Kacheln des Pull-Planers). tixAt/tixFrom braucht lib/diaev.js
+    tix(k, n){ if(k){ const q = tixGet(); q[k] = [cnt(n), firstDay()]; tixSet(q); } const h = coreInp().have; return {sp:h.sp, ur:h.ur, mem:h.mem}; },
+    tixAt, tixFrom(){ const q = tixGet(); return Math.min(...KINDS.map(k=>C.dn(q[k][1]))); },
     // SP-/UR-Tickets aus Events vom Stand bis einschließlich isoD (für Pull-Planer und Charakter-Planer)
     ticketsOn(isoD){ const ev = EVX(); return ev ? ev.tickets(S.startDate||today, isoD, !!S.todayDone) : {sp:0, ur:0}; },
     // Stand am Ende des Tages iso (für den Pull-Planer)
@@ -357,9 +342,9 @@ window.HFH_HEADS = {"1101":"img/head/1101.webp","1102":"img/head/1102.webp","110
   function fmtD(s){ return s ? dfDay.format(parse(String(s).slice(0,10))) : '–'; }
   let rollDone = false;
   function rollForward(){
-    if(rollDone) return; rollDone = true; fresh();
-    if(!(Math.abs(daysBetween(S.startDate||today, today)) <= 3660)) S.startDate = today; // ein Tag, der nicht sein kann (früher blieb beim Tippen so einer stehen)
-    kontoRes(true); roll(today);
+    if(rollDone) return; rollDone = true;
+    const from = S.startDate||today; if(!(from < today)) return;
+    S.rolled = {from, old:num(S.cur)}; S.cur = C.stock(coreInp(), C.dn(today)-1).dia; S.startDate = today; S.todayDone = false;
   }
   if(!S.target || S.target < today) S.target = iso(addDays(new Date(),30));
   function showRoll(){
@@ -367,7 +352,7 @@ window.HFH_HEADS = {"1101":"img/head/1101.webp","1102":"img/head/1102.webp","110
     if(!S.rolled){ el.hidden = true; return; }
     el.hidden = false;
     el.innerHTML = _t('Automatisch hochgerechnet: am ')+fmtD(S.rolled.from)+_t(' hattest du ')+nf.format(S.rolled.old)+_t(' Diamanten, mit deinen Einnahmen sind es heute ca. ')+nf.format(num(S.cur))+_t('. Wenn das nicht stimmt, trag deinen echten Stand ein.<button id="rollOk" title="Hinweis ausblenden">OK</button>');
-    $('rollOk').onclick = ()=>{ fresh(); S.rolled = null; save(); showRoll(); };
+    $('rollOk').onclick = ()=>{ S.rolled = null; save(); showRoll(); };
   }
 
   // Charakter-Planer und Banner-Plan: lib/charplan.js (rechnet mit lib/diacore.js, Banner aus lib/release.js)

@@ -132,11 +132,10 @@
     P.kontoT = +k.t; return true;
   }
   if (kontoRes()) save();
-  // Ein Login aus einem anderen Tab: nur zeigen, nicht speichern (siehe rechner.js)
-  addEventListener("storage", (e) => { if (e.key === "hfh:konto:res" && kontoRes()) later(0); });
+  addEventListener("storage", (e) => { if (e.key === "hfh:konto:res" && kontoRes()) { save(); later(0); } });
 
   // ---------------------------------------------------------------- Eingaben für den Kern
-  // Die Tickets stehen beim Diamanten-Stand (lib/rechner.js, HFHDia.tix), denn beides gilt für denselben Tag
+  // Die Tickets hat lib/rechner.js (HFHDia.tix), jede Art mit dem Tag, für den sie gilt
   const EV = () => window.HFHDiaEv, have = () => { const D = window.HFHDia, q = D && D.tix ? D.tix() : {}; return { sp: clamp(q.sp, 0, 99999), ur: clamp(q.ur, 0, 99999), mem: clamp(q.mem, 0, 99999) }; };
   const pity = () => ({ sp: clamp(P.pity, 0, 139), ur: clamp(P.pityU, 0, 139), mem: clamp(P.pityM, 0, 99) });
   function input() {
@@ -211,7 +210,7 @@
   }
   function sumHtml(c, x) {
     const o = c.R.total, h = c.i.have, E = c.E.end, want = c.list.some((b) => P.want[b.k] > 0);
-    if (!want) return `<b class="pp-main">${x.none}</b><p>${x.have(num(h.sp), num(h.dia), num(C.pull("sp", C.PULL_MAX, h.sp, h.dia).made))}</p>`;
+    if (!want) return `<b class="pp-main">${x.none}</b><p>${x.have(num(Math.max(0, h.sp)), num(h.dia), num(C.pull("sp", C.PULL_MAX, h.sp, h.dia).made))}</p>`;
     const ev = c.E.ev, evT = ev ? ["dia", "sp", "ur", "mem"].filter((k) => ev[k]).map((k) => `${num(ev[k])} ${k === "dia" ? "💎" : x.tk[k]}`).join(", ") : "";
     return `<b class="pp-main">${x.plan(num(o.pulls), num(o.fromTix), num(o.fromDia), num(o.dia))}</b><p class="${o.missPulls ? "pp-bad" : "pp-ok"}">${o.missPulls ? x.bad(num(o.missPulls), num(o.missDia)) : x.good}</p>
       <p>${x.end} (${day(Math.max(c.le, c.i.start))}): <b>${num(Math.max(0, E.dia + c.ends))}</b> 💎 · <b>${num(E.sp)}</b> ${x.tk.sp} · <b>${num(E.ur)}</b> ${x.tk.ur} · <b>${num(E.mem)}</b> ${x.tk.mem}${evT ? ` <span class="hint">(${x.ev}: ${evT})</span>` : ""}</p>${c.pk && window.HFHPacks ? `<p class="hint">${window.HFHPacks.fromPacks(["sp", "ur", "dia"].filter((k) => c.pk[k]).map((k) => window.HFHPacks.chip(k, c.pk[k])).join(" "))}</p>` : ""}`;

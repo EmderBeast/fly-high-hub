@@ -55,14 +55,14 @@
   let q = "", old = false, sig = "", added = 0, typed = false;
   function result(x, k, c) {
     const ty = k.c.r === "UR" ? "ur" : "sp", inp = HP.input(), b = k.b || k.p; if (c.auto !== false || !c.date) { const a = b ? C.iso(b.e) : ""; if (a || c.auto !== false) c.date = a; }
-    const d = c.date ? C.dn(c.date) : null, ok = d != null && d >= inp.start, st = ok ? C.stock(inp, d) : null, tix = st ? st[ty] : inp.have[ty], dist = C.pityDist(ty, inp.pity[ty]);
+    const d = c.date ? C.dn(c.date) : null, ok = d != null && d >= inp.start, st = ok ? C.stock(inp, d) : null, tix = Math.max(0, st ? st[ty] : inp.have[ty]), dist = C.pityDist(ty, inp.pity[ty]);
     const cost = [1, 2, 3, 4, 5].map((n) => { const o = C.need(ty, dist, n); return ["mean", "p90", "cap"].map((g) => { const z = Math.ceil(o[GOAL[g]] - 1e-9); return { g, z, dia: C.pull(ty, z, tix, null).fromDia * 150 }; }); });
     const sel = cost[c.n - 1].find((o) => o.g === c.goal), z = sel.z;
     let hit = null; C.walk(inp, inp.start + 3650, (dd, s) => { if (hit == null && s.dia >= C.pull(ty, z, s[ty], null).fromDia * 150) hit = dd; });
     const diff = st ? st.dia - sel.dia : 0;
     return `<div class="cp-head">${face(k.c.id, ty === "ur", "big")}<div><h3>${esc(name(k.c))}</h3><p>${tag(k.c.r)} <b class="cp-when">${when(x, k, NOW(), k.c.gl ? x.since(day(C.dn(k.c.gl))) : "")}</b></p>${b ? "" : `<p class="hint">${x.no}</p>`}
         <label class="field"><span>${x.till}</span><input type="date" id="cpDate" value="${esc(c.date || "")}"></label></div>
-        <div class="cp-res ${st ? (diff >= 0 ? "good" : "bad") : ""}" aria-live="polite"><p>${x.cop}: <b>${c.n}</b> · ${x[c.goal]} · <b>${x.pul(num(z))}</b></p>${st ? `<b class="cp-big">${diff >= 0 ? x.ok(num(diff)) : x.bad(num(-diff))}</b><p>${x.by(day(d))} ${x.has(num(st.dia), num(st[ty]), ty.toUpperCase())}</p>` : d != null ? `<p>${x.past}</p>` : ""}<p>${hit == null ? x.never : hit <= inp.start ? x.now : x.from(day(hit))}</p>
+        <div class="cp-res ${st ? (diff >= 0 ? "good" : "bad") : ""}" aria-live="polite"><p>${x.cop}: <b>${c.n}</b> · ${x[c.goal]} · <b>${x.pul(num(z))}</b></p>${st ? `<b class="cp-big">${diff >= 0 ? x.ok(num(diff)) : x.bad(num(-diff))}</b><p>${x.by(day(d))} ${x.has(num(st.dia), num(tix), ty.toUpperCase())}</p>` : d != null ? `<p>${x.past}</p>` : ""}<p>${hit == null ? x.never : hit <= inp.start ? x.now : x.from(day(hit))}</p>
           ${b ? `<button type="button" class="h-btn" data-cpadd="${esc(b.k)}" data-z="${z}">${added === b.k + z ? x.added : x.add}</button>${HP.state().want[b.k] > 0 ? ` <button type="button" class="h-btn quiet" data-cpgo="${esc(b.k)}">${x.open}</button>` : ""}` : ""}<p class="hint">${x.alone}</p></div></div>
       <h4>${x.tab}</h4><p class="hint">${x.tabH}</p><div class="tablewrap"><table class="bp cp-cost"><thead><tr><th>${x.cop}</th><th>${x.mean}</th><th>${x.p90}</th><th>${x.cap}</th></tr></thead><tbody>${cost.map((r, i) => `<tr><th scope="row">${i + 1}</th>${r.map((o) => `<td><button type="button" data-cpc="${i + 1}|${o.g}" aria-pressed="${i + 1 === c.n && o.g === c.goal}"><b>${x.pul(num(o.z))}</b><small>${num(o.dia)} 💎</small></button></td>`).join("")}</tr>`).join("")}</tbody></table></div>`;
   }
