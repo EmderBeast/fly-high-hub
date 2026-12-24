@@ -75,7 +75,7 @@
       <div class="card"><h2>Einstiegsseiten</h2><p class="hint">Auf welcher Seite ein Besuch beginnt (zeigt, welche Links wirken).</p><div id="land"></div></div>
       <div class="card"><h2>Länder</h2><div id="ctry"></div></div>
       <div class="card"><h2>Gerät und Sprache</h2><div id="dev"></div><div id="lang" style="margin-top:12px"></div></div>
-      <div class="card wide"><h2>HFH Client: wie weit neue Spieler kommen</h2><p class="hint">Neue Installationen ab Fassung 1.2.65, jeder Schritt einmal. Prozent = Anteil der neuen Installationen im gewählten Zeitraum.</p><div id="client"></div></div>
+      <div class="card wide"><h2>HFH Client: wie weit neue Spieler kommen</h2><p class="hint">Neue Installationen im gewählten Zeitraum (ab Fassung 1.2.65), jeder Schritt einmal. Prozent = Anteil dieser Installationen.</p><div id="client"></div></div>
       <div class="card wide"><h2>Link-Baukasten für Werbung</h2>
         <p class="hint">Häng an jeden Link, den du irgendwo postest, ein Kennzeichen an. Dann siehst du oben unter „Woher“, welcher Ort Besucher bringt. Das Kennzeichen verschwindet nach dem Öffnen wieder aus der Adresse.</p>
         <div class="lk">
@@ -116,7 +116,7 @@
     chat_open: '„Frag den Bot“ geöffnet', login: 'Login mit Discord', share_link: 'Team-Link geteilt' };
   // Schritte neuer Spieler im HFH Client (hfh_client_steps.py zählt sie), in dieser Reihenfolge
   const FIRST = [['new', 'Client zum ersten Mal gestartet'], ['login', 'Im Spiel eingeloggt'], ['coach', 'Erstes Ergebnis vom Team Coach'], ['hub', 'Mit Discord angemeldet'],
-    ['remind', 'Erinnerung per Discord eingeschaltet'], ['day2', 'Am nächsten Tag wieder da'], ['week', 'Nach einer Woche noch da']];
+    ['remind', 'Erinnerung per Discord eingeschaltet'], ['day2', 'An einem anderen Tag wieder da', 2], ['week', 'Nach einer Woche noch da', 8]];   // Zahl: so viele Tage muss die Installation her sein
   const COUNTRY = (() => { try { return new Intl.DisplayNames(['de'], {type: 'region'}); } catch (e) { return null; } })();
   const PAGES = ['', 'wiki/home', 'cc/lineup', 'cc/best-team', 'cc/tierlist', 'cc/potential-guide', 'peak/meta', 'peak/lineup', 'wiki/events', 'wiki/banners', 'wiki/videos', 'wiki/players', 'wiki/team-builder', 'wiki/tier-list', 'pot/perfect', 'pot/perfect-peak', 'me/for-you'];
   let days = 30, data = null;
@@ -157,7 +157,7 @@
       tile(fmt(g('ev:quick_share') + g('ev:cc_team_search') + g('ev:cc_team_search_all4')), 'Team-Aktionen', 'Quick share + Teamsuche');
     chart(byDay);
     list('src', 'src:', visits, s => s);
-    firstSteps(g);
+    firstSteps(tot);
     list('ev', 'ev:', 0, s => EV[s] || (s.startsWith('out_') ? 'Link nach ' + s.slice(4) : s));
     list('pg', 'pg:', pv, s => s);
     list('land', 'land:', visits, s => s);
@@ -171,13 +171,18 @@
       $(id).innerHTML = '<table>' + rows.map(([k, n]) => `<tr><td><span class="lbl" title="${esc(k)}">${esc(name(k))}</span><div class="m" style="width:${Math.max(1, n / max * 100)}%"></div></td><td class="n">${fmt(n)}</td><td class="p">${Math.round(n / sum * 100)} %</td></tr>`).join('') + '</table>';
     }
   }
-  // Wo hören neue Spieler auf? Der größte Verlust von einem Schritt zum nächsten steht als Satz darunter
-  function firstSteps(g) {
-    const n = FIRST.map(([k]) => g('ev:client-' + k)), all = n[0], yes = g('ev:client-ccopt-yes'), no = g('ev:client-ccopt-no');
+  // Wo hören neue Spieler auf? Jeder Schritt trägt den Tag der Installation ("ev:client-login.20261224"): So zählt er zu seiner Gruppe, auch wenn
+  // er Tage später kommt. „An einem anderen Tag“ und „nach einer Woche“ gelten nur für Installationen, die schon alt genug sind
+  function firstSteps(tot) {
+    const from = data.from.replace(/-/g, ''), old = d => new Date(Date.parse(data.to) - d * 864e5).toISOString().slice(0, 10).replace(/-/g, '');
+    const sum = (step, until) => { let n = 0; for (const k in tot) { const m = /^ev:client-([a-z0-9]+)\.(\d{8})$/.exec(k); if (m && m[1] === step && m[2] >= from && m[2] <= until) n += tot[k]; } return n; };
+    const rows = FIRST.map(([k, name, age]) => ({k, name, n: sum(k, old(age || 0)), of: sum('new', old(age || 0))})), all = rows[0].n;
+    const yes = tot['ev:client-ccopt-yes'] || 0, no = tot['ev:client-ccopt-no'] || 0;
     if (!all) { $('client').innerHTML = '<p class="empty">Noch keine Daten.</p>'; return; }
-    let worst = 0; for (let i = 1; i < 5; i++) if (n[i - 1] - n[i] > (worst ? n[worst - 1] - n[worst] : 0)) worst = i;
-    $('client').innerHTML = '<table>' + FIRST.map(([k, name], i) => `<tr><td><span class="lbl" title="client-${k}">${name}</span><div class="m" style="width:${n[i] ? Math.max(1, Math.min(100, n[i] / all * 100)) : 0}%"></div></td><td class="n">${fmt(n[i])}</td><td class="p">${Math.round(n[i] / all * 100)} %</td></tr>`).join('') + '</table>'
-      + `<p class="hint" style="margin-top:10px">${all < 10 ? 'Noch zu wenige neue Spieler für eine Aussage.' : worst ? `Die meisten gehen vor „${FIRST[worst][1]}“ verloren: ${fmt(n[worst - 1] - n[worst])} von ${fmt(n[worst - 1])}.` : 'Bis zur Erinnerung geht niemand verloren.'}`
+    let worst = 0; const lost = i => rows[i - 1].n - rows[i].n; for (let i = 1; i < 5; i++) if (lost(i) > (worst ? lost(worst) : 0)) worst = i;
+    $('client').innerHTML = '<table>' + rows.map(({k, name, n, of}) => { const p = of ? Math.min(100, n / of * 100) : 0;
+      return `<tr><td><span class="lbl" title="client-${k}">${name}</span><div class="m" style="width:${n ? Math.max(1, p) : 0}%"></div></td><td class="n">${of ? fmt(n) : '–'}</td><td class="p">${of ? Math.round(p) + ' %' : 'noch zu früh'}</td></tr>`; }).join('') + '</table>'
+      + `<p class="hint" style="margin-top:10px">${all < 10 ? 'Noch zu wenige neue Spieler für eine Aussage.' : worst ? `Die meisten gehen vor „${rows[worst].name}“ verloren: ${fmt(lost(worst))} von ${fmt(rows[worst - 1].n)}.` : 'Bis zur Erinnerung geht niemand verloren.'}`
       + (yes + no ? ` Auf „Hilft dir der Team Coach?“ antworteten ${fmt(yes)} mit Ja und ${fmt(no)} mit Noch nicht.` : '') + '</p>';
   }
   function daysIn() { return Math.max(1, Math.min(days, Math.round((Date.parse(data.to) - Date.parse(data.from)) / 864e5) + 1)); }
