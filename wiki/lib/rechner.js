@@ -440,7 +440,7 @@ function _chart(id, paint){
 
   let G;
   try { G = JSON.parse(localStorage.getItem(KEY)) || null; } catch(e){ G = null; }
-  if(!G) G = { card: 0, copies: 1, tickets: 0, lost: false, dia: null, auto: true };
+  const war = !!G; if(!G) G = { card: 0, copies: 1, tickets: 0, lost: false, dia: null, auto: true };
   // Tickets, Milch und Gutscheine getrennt je Banner-Art (Tickets lassen sich nicht zurück in Diamanten tauschen)
   const ITEMS = {
     sp:  { ticket: 'Überragendes Rekrutierungsticket', milk: 'Gesunde Kaffeemilch',  vouch: 'Kaffeemilch-Gutscheine' },
@@ -461,7 +461,7 @@ function _chart(id, paint){
   const Q = window.HFHDiaState, RES = 'hfh:konto:res', ALT = 'hfh3in1:gacha-login', FROM = {pt:{sp:'pity', ur:'ultraPity'}, tk:{sp:'spTickets', ur:'ultraTickets', ssr:'recruitTickets'}, milk:{sp:'coffeeMilk', ur:'bananaMilk'}, vouch:{sp:'coffeeVouchers', ur:'bananaVouchers'}};
   if(G.v!==2){
     for(const k in FROM) for(const a in G[k]) G[k][a] = G[k][a] || null;
-    const alt = Q.read(ALT) || {t: +(Q.read(RES)||{}).t || 0}; G.kontoT = +alt.t || 0; G.v = 2; try{ localStorage.setItem(ALT, JSON.stringify(alt)); }catch(e){}
+    const alt = Q.read(ALT) || {t: +(Q.read(RES)||{}).t || 0}; G.kontoT = +alt.t || 0; G.v = 2; if(war) try{ localStorage.setItem(ALT, JSON.stringify(alt)); }catch(e){}
   }
   let known = {pt:{}, tk:{}, milk:{}, vouch:{}}, loginT = 0;
   const val = (k, kind)=>Q.cnt(G[k][kind] ?? known[k][kind]);

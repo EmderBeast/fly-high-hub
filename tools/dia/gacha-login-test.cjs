@@ -37,7 +37,7 @@ const RES = { diamonds: 8200, spTickets: 31, ultraTickets: 4, recruitTickets: 17
     const p = await open(), f = await felder(p), d = await p.evaluate(() => HFHDia.state().cur);
     ok(js([f.gPity, f.gTickets, f.gMilk, f.gVouch]) === js(['0', '0', '0', '0']) && +f.gDia === d, 'ohne Login: Pity, Tickets, Milch und Gutscheine 0, Diamanten aus dem Diamanten-Rechner', f);
     ok(/^Was du nicht selbst einträgst, .*Pull-Planer\.$/.test(await text(p, 'gDiaNote')), 'ohne Login: Der Hinweis nennt keinen Login', await text(p, 'gDiaNote'));
-    ok(await p.evaluate(() => localStorage.getItem('hfh-tools-gacha-v1')) === null, 'Ansehen allein speichert nichts'); ok(!p.errs.length, 'ohne Login: keine Fehler', p.errs[0]); await zu(p); });
+    ok(await p.evaluate(() => Object.keys(localStorage).filter(k => /gacha/.test(k)).join()) === '', 'Ansehen allein speichert nichts'); ok(!p.errs.length, 'ohne Login: keine Fehler', p.errs[0]); await zu(p); });
 
   tests.push(async () => { // mit Login: dieselben Zahlen wie im Pull-Planer
     const { recruitTickets, ...ohne } = RES, p = await open({ 'hfh:konto:res': { t: LOGIN.t, res: ohne, vor: { recruitTickets: [recruitTickets, LOGIN.t - DAY] } } }); await karte(p, LAEUFT.id); const sp = await felder(p); await karte(p, UR); const ur = await felder(p); await karte(p, SSR); const ssr = await felder(p); await karte(p, LAEUFT.id);
@@ -94,7 +94,7 @@ const RES = { diamonds: 8200, spTickets: 31, ultraTickets: 4, recruitTickets: 17
       const d = await diagramm(p, 'gChart'); ok(lesbar(d), `${lang}: Diagramm am Handy lesbar (${d.schrift} px)`, d); if (lang !== 'de') { await zu(p); continue; }
       // der Diamanten-Rechner ebenso, sein Diagramm ist am Handy zugeklappt; gedreht wird neu gezeichnet
       await p.evaluate(() => { location.hash = '#diamanten'; }); await p.waitForFunction(() => document.querySelector('#chart svg')); await p.evaluate(() => { const x = document.getElementById('chart').closest('details'); if (x) x.open = true; }); await p.waitForTimeout(200);
-      const hoch = await diagramm(p, 'chart'); await p.setViewportSize({ width: 844, height: 390 }); await p.waitForTimeout(300); const quer = await diagramm(p, 'chart'); ok(lesbar(hoch) && lesbar(quer) && quer.breite > hoch.breite && quer.schrift === hoch.schrift, 'Verlauf im Diamanten-Rechner: am Handy lesbar, hochkant und quer', [hoch, quer]); await zu(p); } });
+      const hoch = await diagramm(p, 'chart'); await p.setViewportSize({ width: 844, height: 390 }); await p.waitForFunction(() => +document.querySelector('#chart svg').getAttribute('viewBox').split(' ')[2] > 600, null, { timeout: 8000 }).catch(() => {}); const quer = await diagramm(p, 'chart'); ok(lesbar(hoch) && lesbar(quer) && quer.breite > hoch.breite && quer.schrift === hoch.schrift, 'Verlauf im Diamanten-Rechner: am Handy lesbar, hochkant und quer', [hoch, quer]); await zu(p); } });
 
   await Promise.all(tests.map(f => f().catch(e => ok(false, String(e.message || e).split('\n')[0])))); await b.close(); srv.close(); console.log(bad ? `${bad} Fehler` : 'Gacha-Rechner und Login: alles ok'); process.exitCode = bad ? 1 : 0;
 })();
