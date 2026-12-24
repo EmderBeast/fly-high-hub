@@ -9,19 +9,19 @@
 (function () {
   "use strict";
   const TX = {
-    de: { inZ: "in", vs: "Club Contest Global, diese Woche gegen", next: "Danach", best: "Bestes Team", ohne: (n) => "Ohne " + n, mit: (n) => "Mit " + n, mehr: (n) => `Mit ${n} Karten mehr`, du: "Dein Team", mio: "Mio", go: "Mein bestes Team finden", see: "Mein Team ansehen", top: "Bestes Team",
+    de: { inZ: "in", vs: "Club Contest Global, diese Woche gegen", next: "Danach", best: "Bestes Team", ohne: (n) => "Ohne " + n, mit: (n) => "Mit " + n, mehr: (n) => `Mit ${n} Karten mehr`, du: "Dein Team", fehlt: (n) => (n > 1 ? n + " Karten fehlen" : "1 Karte fehlt"), mio: "Mio", go: "Mein bestes Team finden", see: "Mein Team ansehen", top: "Bestes Team",
       atk: ["Angriff", "Gewonnen gegen die besten Global-Teams"], def: ["Abwehr", "Gehalten gegen die besten Global-Teams"], wahl: "Club Contest oder Peak", seite: "Angriff oder Abwehr", rech: "wird gerechnet",
       fuss: "Im Simulator gerechnet: Level 80, perfekte Potentials.", ok: (a, b) => `${a} von ${b} Wirkungen im Spiel geprüft.` },
-    en: { inZ: "in", vs: "Club Contest Global, this week against", next: "Next", best: "Best team", ohne: (n) => "Without " + n, mit: (n) => "With " + n, mehr: (n) => `With ${n} more cards`, du: "Your team", mio: "M", go: "Find my best team", see: "See my team", top: "Best team",
+    en: { inZ: "in", vs: "Club Contest Global, this week against", next: "Next", best: "Best team", ohne: (n) => "Without " + n, mit: (n) => "With " + n, mehr: (n) => `With ${n} more cards`, du: "Your team", fehlt: (n) => (n > 1 ? n + " cards missing" : "1 card missing"), mio: "M", go: "Find my best team", see: "See my team", top: "Best team",
       atk: ["Attack", "Won against the best Global teams"], def: ["Defense", "Held against the best Global teams"], wahl: "Club Contest or Peak", seite: "Attack or defense", rech: "working it out",
       fuss: "Worked out in the simulator: level 80, perfect potentials.", ok: (a, b) => `${a} of ${b} effects confirmed in the game.` },
-    es: { inZ: "en", vs: "Club Contest Global, esta semana contra", next: "Después", best: "Mejor equipo", ohne: (n) => "Sin " + n, mit: (n) => "Con " + n, mehr: (n) => `Con ${n} cartas más`, du: "Tu equipo", mio: "M", go: "Encontrar mi mejor equipo", see: "Ver mi equipo", top: "Mejor equipo",
+    es: { inZ: "en", vs: "Club Contest Global, esta semana contra", next: "Después", best: "Mejor equipo", ohne: (n) => "Sin " + n, mit: (n) => "Con " + n, mehr: (n) => `Con ${n} cartas más`, du: "Tu equipo", fehlt: (n) => (n > 1 ? `faltan ${n} cartas` : "falta 1 carta"), mio: "M", go: "Encontrar mi mejor equipo", see: "Ver mi equipo", top: "Mejor equipo",
       atk: ["Ataque", "Ganados contra los mejores de Global"], def: ["Defensa", "Defendidos contra los mejores de Global"], wahl: "Club Contest o Peak", seite: "Ataque o defensa", rech: "calculando",
       fuss: "Calculado en el simulador: nivel 80, potentials perfectos.", ok: (a, b) => `${a} de ${b} efectos confirmados en el juego.` },
-    fr: { inZ: "dans", vs: "Club Contest Global, cette semaine contre", next: "Ensuite", best: "Meilleure équipe", ohne: (n) => "Sans " + n, mit: (n) => "Avec " + n, mehr: (n) => `Avec ${n} cartes de plus`, du: "Ton équipe", mio: "M", go: "Trouver ma meilleure équipe", see: "Voir mon équipe", top: "Meilleure équipe",
+    fr: { inZ: "dans", vs: "Club Contest Global, cette semaine contre", next: "Ensuite", best: "Meilleure équipe", ohne: (n) => "Sans " + n, mit: (n) => "Avec " + n, mehr: (n) => `Avec ${n} cartes de plus`, du: "Ton équipe", fehlt: (n) => (n > 1 ? `il manque ${n} cartes` : "il manque 1 carte"), mio: "M", go: "Trouver ma meilleure équipe", see: "Voir mon équipe", top: "Meilleure équipe",
       atk: ["Attaque", "Gagnés contre les meilleures équipes Global"], def: ["Défense", "Tenus contre les meilleures équipes Global"], wahl: "Club Contest ou Peak", seite: "Attaque ou défense", rech: "calcul en cours",
       fuss: "Calculé dans le simulateur : niveau 80, potentials parfaits.", ok: (a, b) => `${a} effets sur ${b} confirmés en jeu.` },
-    pt: { inZ: "em", vs: "Club Contest Global, nesta semana contra", next: "Depois", best: "Melhor time", ohne: (n) => "Sem " + n, mit: (n) => "Com " + n, mehr: (n) => `Com mais ${n} cartas`, du: "Seu time", mio: "M", go: "Encontrar meu melhor time", see: "Ver meu time", top: "Melhor time",
+    pt: { inZ: "em", vs: "Club Contest Global, nesta semana contra", next: "Depois", best: "Melhor time", ohne: (n) => "Sem " + n, mit: (n) => "Com " + n, mehr: (n) => `Com mais ${n} cartas`, du: "Seu time", fehlt: (n) => (n > 1 ? `faltam ${n} cartas` : "falta 1 carta"), mio: "M", go: "Encontrar meu melhor time", see: "Ver meu time", top: "Melhor time",
       atk: ["Ataque", "Vencidas contra os melhores times do Global"], def: ["Defesa", "Seguradas contra os melhores times do Global"], wahl: "Club Contest ou Peak", seite: "Ataque ou defesa", rech: "calculando",
       fuss: "Calculado no simulador: nível 80, potentials perfeitos.", ok: (a, b) => `${a} de ${b} efeitos confirmados no jogo.` }
   };
@@ -78,9 +78,10 @@
     if (e && e.v != null) Z3.push({ v: e.v, t: t.du, h: "/#me/for-you", top: 1, c: "ich" });
     Z3.sort((x, y) => y.v - x.v);
     const max = Z3[0].v;
-    if (!(e && e.v != null)) Z3.push({ t: t.du, h: "/#me/for-you", top: 1, c: "ich leer" });
+    // Noch kein Team komplett: gestrichelt, und dazu, was dem nächsten fehlt
+    if (!(e && e.v != null)) Z3.push({ t: t.du, h: "/#me/for-you", top: 1, c: "ich leer", s: !ich ? "?" : !e ? `<span class="sta-warte" title="${t.rech}">…</span>` : e.w.length ? t.fehlt(e.w.length) : "?" });
     const balken = Z3.map((z, i) => { const l = z.v == null ? 42 : Math.max(4, 100 * z.v / max), innen = !i || l > 74;
-      return `<a class="sta-bk${z.c ? " " + z.c : ""}${innen ? " innen" : ""}" href="${z.h}"${z.top ? ' target="_top"' : ""} style="--l:${l.toFixed(1)};--v:${(Z3.length - 1 - i) * 17}px"><i class="b"></i><b class="t">${A.esc(z.t)}</b><em>${z.v != null ? zahl(z.v) : ich && !E ? `<span class="sta-warte" title="${t.rech}">…</span>` : "?"}</em>${i ? "" : '<i class="ball"></i>'}</a>`; }).join("");
+      return `<a class="sta-bk${z.c ? " " + z.c : ""}${innen ? " innen" : ""}" href="${z.h}"${z.top ? ' target="_top"' : ""} style="--l:${l.toFixed(1)};--v:${(Z3.length - 1 - i) * 17}px"><i class="b"></i><b class="t">${A.esc(z.t)}</b><em${z.s && z.s.length > 1 && e ? ' class="fehlt"' : ""}>${z.v != null ? zahl(z.v) : z.s}</em>${i ? "" : '<i class="ball"></i>'}</a>`; }).join("");
     const rechts = pk ? `<span class="sta-seg klein" role="group" aria-label="${t.seite}">${["atk", "def"].map((x) => knopf("stpk", x, x === k, t[x][0])).join("")}</span>`
       : `<a class="sta-uhr" href="#clubcontest"><span>${t.next} ${A.esc(A.danach)}</span> ${t.inZ} <b data-ck="${A.wechsel}">${A.uhr(A.wechsel - Date.now())}</b></a>`;
     return `<div class="sta-hinten">${zeichen}</div><div class="sta-glas">

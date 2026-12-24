@@ -47,7 +47,7 @@
     b.addEventListener("click", () => open(b)); return b;
   }
   function place(doc, box, id) {
-    const t = T(), home = id === "wiki/home";   // Startseite: oben gehört der Platz der Suche und der ersten Frage
+    const t = T(), home = id === "wiki/home";   // Startseite: oben gehört der Platz der großen Karte
     if (box) {
       let b = box.querySelector(".hub-wrong"); if (!b) box.prepend(b = make(doc));
       put(b, t.btn, t.tip); if (b.hidden !== home) b.hidden = home;
@@ -58,7 +58,7 @@
     if (col.lastElementChild !== end) col.append(end);
     if (end.firstElementChild.textContent !== t.end) end.firstElementChild.textContent = t.end;
     put(end.lastElementChild, t.btn, t.tip);
-    const s = doc.scrollingElement || doc.documentElement, far = s.scrollHeight - end.offsetHeight > s.clientHeight * 1.6;   // lange Seite: der Kopf ist weit weg
+    const s = doc.scrollingElement || doc.documentElement, far = home || s.scrollHeight - end.offsetHeight > s.clientHeight * 1.6;   // lange Seite: der Kopf ist weit weg. Die Startseite hat keinen
     if (end.classList.contains("far") !== far) end.classList.toggle("far", far);
     return !home;
   }

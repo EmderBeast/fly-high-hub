@@ -22,7 +22,7 @@
     if (p.app !== "wiki") set(h1, p.name);   // das Wiki setzt seine Überschrift selbst (Seite oder Artikel)
     // Startseite und Artikel tragen ihre große Überschrift selbst: oben bleiben nur Suche und Knopf
     const home = p.id === "wiki/home" || !!p.art; bar.classList.toggle("home", home);
-    const own1 = home && [...doc.querySelectorAll("h1.wk-h1, .wk-hero h1")].some(e => e.offsetParent !== null); h1.style.display = own1 ? "none" : "";   // eine Hauptüberschrift je Seite
+    const own1 = home && [...doc.querySelectorAll("h1.wk-h1, .sta > h1")].some(e => e.offsetParent !== null); h1.style.display = own1 ? "none" : "";   // eine Hauptüberschrift je Seite
     h1.classList.toggle("long", h1.textContent.trim().length > 11);   // am Handy dann ohne Schrägstriche, sonst bricht der Name um
     // Viele Wiki-Seiten beginnen selbst mit einem erklärenden Satz: dann keinen zweiten darüber
     const own = p.app === "wiki" && [...doc.querySelectorAll(".wk-intro, .oldtool .intro")].some(e => e.offsetParent !== null);

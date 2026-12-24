@@ -47,9 +47,9 @@ html[data-hub-app="shell"][data-hub-theme="light"][data-hub-acc="pink"] { --h-se
 .h-btn.main, .h-btn.go { border-color:transparent; background:none; padding:4px 22px; font-weight:800; font-style:italic; }
 .h-btn.main { color:var(--h-on-main); } .h-btn.go { color:var(--h-on-go); }
 .h-btn.main::before, .h-btn.go::before { content:""; position:absolute; z-index:-1; inset:-1px 3px; border-radius:var(--h-rad-m); transform:skewX(-10deg);
-  background:linear-gradient(180deg, var(--h-main-hi), var(--h-main) 52%, var(--h-main-lo)); box-shadow:inset 0 1px 0 rgba(255,255,255,.45), 0 4px 14px rgba(0,0,0,.32); transition:filter var(--h-m-fast); }
-.h-btn.go::before { background:linear-gradient(180deg, color-mix(in srgb, var(--h-go) 70%, #fff), var(--h-go) 52%, var(--h-go-lo)); }
-.h-btn.main:hover::before, .h-btn.go:hover::before { filter:brightness(1.08); }
+  background:var(--h-main); transition:background-color var(--h-m-fast); }   /* eine Fläche ohne Verlauf und Glanz (24.12.2026): die Farbe allein sagt „hier geht es weiter“ */
+.h-btn.go::before { background:var(--h-go); }
+.h-btn.main:hover::before { background:var(--h-main-hi); } .h-btn.go:hover::before { background:color-mix(in srgb, var(--h-go) 80%, #fff); }
 .h-btn.s { min-height:var(--h-c-s); padding-block:2px; font-size:var(--h-t-s); } .h-btn.s:not(.main):not(.go) { padding-inline:10px; }
 .h-btn.l { min-height:var(--h-c-l); padding-inline:26px; font-size:var(--h-t-l); }
 .h-btn:is([disabled], [aria-disabled="true"]) { opacity:.45; filter:saturate(.4); cursor:not-allowed; transform:none; }
@@ -159,6 +159,10 @@ html[data-hub-theme="light"]:not([data-hub-app="shell"]) :is(img, video, canvas,
 /* Die Hauptaktion bleibt auch hell orange statt braun (23.12.2026) */
 html[data-hub-theme="light"]:not([data-hub-app="shell"]) :is(.btn:is(.primary, .pri, .gold):not(.small, .sm), .h-btn.main, .h-btn.go, .tt.calc) { filter: invert(1) hue-rotate(180deg); }
 html[data-hub-theme="light"][data-hub][data-hub-app="com"] .btn:not(.sm, .gh, .bad) { filter: invert(1) hue-rotate(180deg); }
+/* Startseite: dein Balken, der Ball, die Köpfe und die Emojis behalten ihre Farbe. Der unscharfe Ball dahinter liegt in einem SVG, dort hilft nur die Gegenfarbe */
+html[data-hub-theme="light"]:not([data-hub-app="shell"]) :is(.sta-bk.ich:not(.leer) > .b, .sta-bk.ich:not(.leer, .raus) > .t, .sta-bk.ich.innen > em, .sta-bk > .ball, .sta-p, .sta-e) { filter: invert(1) hue-rotate(180deg); }
+html[data-hub-theme="light"]:not([data-hub-app="shell"]) .sta-p img { filter: none; }
+html[data-hub-theme="light"]:not([data-hub-app="shell"]) .sta-hinten circle { fill: #af4a00; }
 /* Das Spielfeld von CC und Peak bleibt ein Spielfeld: ganz in echten Farben, die Bilder darauf dann nicht noch einmal umkehren */
 html[data-hub-theme="light"]:not([data-hub-app="shell"]) :is(.bfield, .hub-pinned .hp-go i) { filter: invert(1) hue-rotate(180deg); }
 html[data-hub-theme="light"]:not([data-hub-app="shell"]) .bfield :is(img, video, canvas, picture, iframe, .btn, [style*="background-image"], [style*="url("]) { filter: none; }
@@ -180,6 +184,7 @@ html[data-hub] article.card[data-id] > .hubpin.ov { top:auto; bottom:8px; right:
 /* Eine Zeile zum Durchschieben statt einer Wand aus Kacheln: sechs Pins schoben die neun Fragen der Startseite am PC aus dem ersten
    Bildschirm und waren am Handy 460 Pixel hoch. Beim Bearbeiten (Klasse „ed“) stehen sie wie bisher als Kacheln mit Pfeilen da. */
 html[data-hub] .hub-pinned { margin:12px 0; padding:8px 12px; display:flex; align-items:center; gap:6px 12px; }
+html[data-hub] .sta > .hub-pinned { margin:0; border:0; border-radius:12px; background:var(--h-card); }
 html[data-hub] .hub-pinned .hp-head { display:contents; }
 html[data-hub] .hub-pinned h2 { flex:none; margin:0; font:800 12px/1.2 var(--h-f-ui); letter-spacing:.08em; text-transform:uppercase; }
 html[data-hub] .hub-pinned h2::before { content:none; }
@@ -233,8 +238,8 @@ html[data-hub]:not([data-hub-app="shell"]) .btn:is(.primary, .pri, .gold):is(.sm
 /* Großer wichtiger Knopf ist die eine Hauptaktion: orange und schräg wie „Start“ im Spiel. In der Community ist .btn ohne Zusatz die Hauptaktion */
 html[data-hub]:not([data-hub-app="shell"]) .btn:is(.primary, .pri, .gold):not(.small, .sm), html[data-hub][data-hub-app="com"]:not([data-hub-app="shell"]) .btn:not(.sm, .gh, .bad) { border-color:transparent; background:none; color:var(--h-on-main); font-weight:800; font-style:italic; }
 html[data-hub]:not([data-hub-app="shell"]) .btn:is(.primary, .pri, .gold):not(.small, .sm)::before, html[data-hub][data-hub-app="com"]:not([data-hub-app="shell"]) .btn:not(.sm, .gh, .bad)::before { content:""; position:absolute; z-index:-1; inset:-1px 3px; border-radius:var(--h-rad-m); transform:skewX(-10deg);
-  background:linear-gradient(180deg, var(--h-main-hi), var(--h-main) 52%, var(--h-main-lo)); box-shadow:inset 0 1px 0 rgba(255,255,255,.45), 0 4px 14px rgba(0,0,0,.32); }
-html[data-hub]:not([data-hub-app="shell"]) .btn:is(.primary, .pri, .gold):not(.small, .sm):hover::before, html[data-hub][data-hub-app="com"]:not([data-hub-app="shell"]) .btn:not(.sm, .gh, .bad):hover::before { filter:brightness(1.08); }
+  background:var(--h-main); }
+html[data-hub]:not([data-hub-app="shell"]) .btn:is(.primary, .pri, .gold):not(.small, .sm):hover::before, html[data-hub][data-hub-app="com"]:not([data-hub-app="shell"]) .btn:not(.sm, .gh, .bad):hover::before { background:var(--h-main-hi); }
 html[data-hub]:not([data-hub-app="shell"]) .btn:not(.iv-eqbtn):is(:disabled, [aria-disabled="true"]) { opacity:.45; filter:saturate(.4); cursor:not-allowed; transform:none; }
 
 /* Ausgewählt ist überall Türkis: Team-Reiter, Profile, Global | JP, Ansicht, Rechner-Reiter */
@@ -242,7 +247,7 @@ html[data-hub]:not([data-hub-app="shell"]) .teamtabs { border:1px solid var(--h-
 html[data-hub]:not([data-hub-app="shell"]) :is(.tt.on, .oldtool .tabs button.on, .tabs2 button.on, .pk-view button[aria-pressed="true"]) { background:var(--h-sel); color:var(--h-on-sel); font-weight:800; box-shadow:none; }
 html[data-hub]:not([data-hub-app="shell"]) :is(.tt.on, .oldtool .tabs button.on)::after { border-top-color:var(--h-sel); }
 html[data-hub]:not([data-hub-app="shell"]) .tt.on .pen, html[data-hub]:not([data-hub-app="shell"]) .tt.on:hover .pen { stroke:var(--h-on-sel); }
-html[data-hub]:not([data-hub-app="shell"]) .tt.calc { background:linear-gradient(180deg, var(--h-main-hi), var(--h-main) 52%, var(--h-main-lo)); color:var(--h-on-main); font-weight:800; font-style:italic; box-shadow:inset 0 1px 0 rgba(255,255,255,.45); }
+html[data-hub]:not([data-hub-app="shell"]) .tt.calc { background:var(--h-main); color:var(--h-on-main); font-weight:800; font-style:italic; box-shadow:none; }
 html[data-hub]:not([data-hub-app="shell"]) .pf { border:1px solid var(--h-line); background:color-mix(in srgb, var(--h-card) 88%, transparent); color:var(--h-dim); }
 html[data-hub]:not([data-hub-app="shell"]) .pf:hover { border-color:var(--h-line-hi); background:var(--h-card-hi); }
 html[data-hub]:not([data-hub-app="shell"]) .pf.on { border-color:var(--h-sel); background:linear-gradient(135deg, var(--h-sel-soft), transparent 70%), var(--h-card); color:var(--h-text); box-shadow:inset 0 -2px 0 var(--h-sel); }
@@ -282,7 +287,7 @@ html[data-hub]:not([data-hub-app="shell"]) .hub-how:hover, html[data-hub]:not([d
 /* Wiki: Suche schmaler, damit der Titel Platz hat */
 html[data-hub][data-hub-app="wiki"]:not([data-hub-app="shell"]) .hbar-r .wsearch { width:min(360px, 30vw); }
 /* Startseite: keine eigene Kopfzeile. Oben steht der Name des Hubs mit seiner Suche, darunter gleich die große Karte (24.12.2026) */
-html[data-hub][data-hub-app="wiki"] body.sta-seite header.hbar { display:none; }
+html[data-hub][data-hub-app="wiki"] body.sta-seite:not(.sucht) header.hbar { display:none; }
 /* Startseite und Artikel: die große Überschrift steht darunter, oben bleibt nur die Suche */
 html[data-hub][data-hub-app="wiki"]:not([data-hub-app="shell"]) .hbar.home { min-height:0; }
 html[data-hub][data-hub-app="wiki"]:not([data-hub-app="shell"]) .hbar.home .hub-pt { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); }
