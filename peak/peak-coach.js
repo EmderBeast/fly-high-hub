@@ -178,6 +178,7 @@ qwAll: ['Gegen keins der {1} Angriffsteams kommt es zu einem Match: Quick Win, i
   dSwapSub: ['{0} kommt statt {1} rein', '{0} comes in instead of {1}', '{0} entre au lieu de {1}', '{0} entra en lugar de {1}', '{0} entra no lugar de {1}'],
   dLi: ['Libero für {0} statt {1}', 'Libero for {0} instead of {1}', 'Libéro pour {0} au lieu de {1}', 'Líbero por {0} en lugar de {1}', 'Líbero para {0} no lugar de {1}'],
   dAdd: ['Neuer Wechsel nach Ballwechsel {0}: {1} für {2}', 'New sub after rally {0}: {1} for {2}', 'Nouveau remplacement après l’échange {0} : {1} pour {2}', 'Nuevo cambio tras el rally {0}: {1} por {2}', 'Nova substituição após o rally {0}: {1} por {2}'],
+  dAddFor: ['Neuer Wechsel nach Ballwechsel {0}: {1} für {2}, auf der Bank statt {3}', 'New sub after rally {0}: {1} for {2}, on the bench instead of {3}', 'Nouveau remplacement après l’échange {0} : {1} pour {2}, sur le banc à la place de {3}', 'Nuevo cambio tras el rally {0}: {1} por {2}, en el banquillo en lugar de {3}', 'Nova substituição após o rally {0}: {1} por {2}, no banco no lugar de {3}'],
   dDel: ['Wechsel streichen: {0} für {1}', 'Drop the sub: {0} for {1}', 'Supprimer le remplacement : {0} pour {1}', 'Quitar el cambio: {0} por {1}', 'Tirar a substituição: {0} por {1}'],
   dTime: ['{0} für {1} jetzt nach Ballwechsel {2} (statt {3})', '{0} for {1} now after rally {2} (instead of {3})', '{0} pour {1} maintenant après l’échange {2} (au lieu de {3})', '{0} por {1} ahora tras el rally {2} (en vez de {3})', '{0} por {1} agora após o rally {2} (em vez de {3})'],
   dServe: ['Aufschlag-Voreinstellung: {0} schlägt für {1} auf', 'Serve pre-setting: {0} serves for {1}', 'Pré-réglage de service : {0} sert pour {1}', 'Preajuste de saque: {0} saca por {1}', 'Pré-ajuste de saque: {0} saca por {1}'],
@@ -248,7 +249,7 @@ const CATK = {plan: 'plan', chars: 'roster', mem: 'mem', pot: 'pot', coach: 'coa
 const GRP = [['chars', 'cChars'], ['pot', 'cPot'], ['mem', 'cMem'], ['plan', 'gPlan'], ['coach', 'cCoach']];
 // the four efforts (how many matches each step plays) stand in peak-coach-run.js
 const EFFL = {low: 'eLow', mid: 'eMid', high: 'eHigh', xhigh: 'eXHigh'};
-const MAXSUBS = 4, RALLIES = [1, 2, 3, 4], LI_ROLES = ['MB', 'WS', 'OP', 'S'], ROUNDS = 6;
+const MAXSUBS = 4, BENCH = 6, RALLIES = [1, 2, 3, 4], LI_ROLES = ['MB', 'WS', 'OP', 'S'], ROUNDS = 6;
 const AC = {step: Math.max(0, ORDER.indexOf(store.get('pcStep', 'goal'))), mode: store.get('pcMode', 'atk'), field: store.get('pcField', 'top5'),
   side: store.get('pcSide', 'mine'), src: store.get('pcSrc', 'meta'), effort: store.get('pcEffort', 'mid'),
   cats: Object.assign({plan: true, chars: true, mem: true, pot: true, coach: true, upg: true}, store.get('pcCats', {}) || {}),
@@ -325,8 +326,18 @@ const {spikers, setSpiker} = api.choice;
 
 // ---------------------------------------------------------------- the changes the coach tries
 const clashes = (a, b) => a.keys.some(k => b.keys.includes(k)) || a.drops.some(d => b.needs.includes(d) || b.drops.includes(d)) || b.drops.some(d => a.needs.includes(d));
+// what nobody can field: more than six on the bench, a character twice (also as another card of his), more subs than the attack has, a sub or a serve pre-setting with somebody who is not there
+function faults(U) {
+  const b = (U.bench || []).filter(Boolean).map(p => +p.id), court = Object.values(U.slots || {}).filter(Boolean).map(p => +p.id), names = members(U).map(p => baseUp(p.id)), subs = (U.subs || []).filter(s => s.out && s.in), v = U.serveSub;
+  return Math.max(0, b.length - BENCH) + names.length - new Set(names).size + Math.max(0, subs.length - MAXSUBS)
+    + subs.filter(s => !b.includes(+s.in) || !(court.includes(+s.out) || subs.some(o => +o.in === +s.out))).length + (v && v.out && v.in && !(court.includes(+v.out) && b.includes(+v.in)) ? 1 : 0);
+}
+// 24.12.2026: a step does what it says or it throws (the run and "Übernehmen" then leave it out). Up to then "Neuer Wechsel" put a seventh player on a full bench,
+// he was gone after a reload, and two steps together could bring the same character twice
+const checked = mut => U => { const was = JSON.stringify(U), f = faults(U); mut(U); if (faults(U) > f || JSON.stringify(U) === was) throw new Error('not possible in this team'); };
+const fits = (T, c) => { try { c.mut(clone(T)); return true; } catch (e) { return false; } };
 function candidates(T, share) {
-  const out = [], add = o => out.push(Object.assign({keys: [], needs: [], drops: []}, o)), cats = AC.run && AC.run.auto ? Object.assign({}, AC.cats, {upg: false}) : AC.cats;
+  const out = [], add = o => out.push(Object.assign({keys: [], needs: [], drops: []}, o, {mut: checked(o.mut)})), cats = AC.run && AC.run.auto ? Object.assign({}, AC.cats, {upg: false}) : AC.cats;
   const play = playing(T), byShare = play.slice().sort((a, b) => (share[b] || 0) - (share[a] || 0));
   const have = new Set(members(T).map(p => baseUp(p.id)));
   // ---- plan
@@ -334,10 +345,10 @@ function candidates(T, share) {
     if (T.libero) { const cur = T.liberoFor || 'MB'; const roles = new Set(Object.values(T.slots).filter(Boolean).map(p => ch(p.id) && ch(p.id).pos));
       for (const r of LI_ROLES) if (r !== cur && roles.has(r)) add({cat: 'plan', keys: ['lfor'], txt: () => at('dLi', r, cur), mut: U => { U.liberoFor = r; }}); }
     const ps = T.serveSub && T.serveSub.out && T.serveSub.in ? T.serveSub : null, bench = (T.bench || []).filter(Boolean);
-    if (ps) add({cat: 'plan', keys: ['serve'], txt: () => at('dServeOff', nm(+ps.in), nm(+ps.out)), mut: U => { U.serveSub = null; }});
+    if (ps) add({cat: 'plan', keys: ['serve'], needs: [+ps.in, +ps.out], txt: () => at('dServeOff', nm(+ps.in), nm(+ps.out)), mut: U => { U.serveSub = null; }});
     for (const a of Object.values(T.slots).filter(Boolean)) for (const b of bench) {
       if (!ch(a.id) || !ch(b.id) || ch(a.id).pos !== ch(b.id).pos || (ps && +ps.out === a.id && +ps.in === b.id)) continue;
-      add({cat: 'plan', keys: ['serve'], needs: [b.id], txt: () => at('dServe', nm(b.id), nm(a.id)), mut: U => { U.serveSub = {out: a.id, in: b.id}; }});
+      add({cat: 'plan', keys: ['serve'], needs: [a.id, b.id], txt: () => at('dServe', nm(b.id), nm(a.id)), mut: U => { U.serveSub = {out: a.id, in: b.id}; }});
     }
     // 08.12.2026: the lineup specialty: every specialty the starters (and the libero) reach, and back to automatic
     { const st = [...[1, 2, 3, 4, 5, 6].map(i => T.slots[i]), T.libero].filter(Boolean), cur = T.specialty && T.specialty !== 'auto' ? T.specialty : 'auto';
@@ -349,7 +360,7 @@ function candidates(T, share) {
       // 24.12.2026: "Choose Spiker": always the same player, or back to Auto. For Hinata (Sakura) teams it is worth more than any single card
       const cur = api.choice.spiker(T);
       for (const id of spikers(T)) if (id !== cur) add({cat: 'plan', keys: ['spiker'], needs: [id], txt: () => at('dSpiker', nm(id)), hint: () => at('spikerH'), mut: U => setSpiker(U, id)});
-      if (cur) add({cat: 'plan', keys: ['spiker'], txt: () => at('dSpikerOff', nm(cur)), mut: U => setSpiker(U, null)});
+      if (cur) add({cat: 'plan', keys: ['spiker'], needs: [cur], txt: () => at('dSpikerOff', nm(cur)), mut: U => setSpiker(U, null)});
       // who leads the block: the middle blockers that start at the front (2, 3 or 4)
       for (const k of ['2', '3', '4']) { const p = T.slots[k]; if (p && ch(p.id) && ch(p.id).pos === 'MB' && +T.blockLead !== p.id) add({cat: 'plan', keys: ['blead'], needs: [p.id], txt: () => at('dLead', nm(p.id)), mut: U => { U.blockLead = p.id; }}); }
       if (T.blockLead) add({cat: 'plan', keys: ['blead'], txt: () => at('dLeadAuto'), mut: U => { U.blockLead = null; }});
@@ -357,14 +368,20 @@ function candidates(T, share) {
       const subs = (T.subs || []).filter(s => s.out && s.in), outs = new Set(subs.map(s => +s.out)), ins = new Set(subs.map(s => +s.in));
       const best = pos => pool().filter(id => ch(id).pos === pos && !have.has(baseUp(id))).sort((a, b) => rVal(b) - rVal(a)).slice(0, 3)
         .concat(bench.filter(p => ch(p.id) && ch(p.id).pos === pos && !ins.has(p.id)).map(p => p.id));
+      // somebody new needs a place on the bench. When it is full, the weakest one who does not play makes room; when all six play, only they can come in
+      const idle = bench.length < BENCH ? null : bench.filter(p => !ins.has(+p.id) && !(ps && +ps.in === +p.id)).sort((a, b) => rVal(+a.id) - rVal(+b.id))[0] || null;
       if (subs.length < MAXSUBS) for (const p of Object.values(T.slots).filter(Boolean)) {
         if (outs.has(p.id) || ins.has(p.id) || !ch(p.id)) continue;
-        for (const id of [...new Set(best(ch(p.id).pos))]) add({cat: 'plan', keys: ['sub+' + p.id, 'in:' + id], needs: [p.id], txt: () => at('dAdd', 1, nm(id), nm(p.id)),
-          mut: U => { U.subs = (U.subs || []).filter(s => s.out && s.in); if (U.subs.length >= MAXSUBS) return; U.subs.push({afterRally: 1, out: p.id, in: id}); if (!members(U).some(q => +q.id === id)) { U.bench = (U.bench || []).filter(Boolean); U.bench.push(mkP(id)); } }});
+        for (const id of [...new Set(best(ch(p.id).pos))]) {
+          const there = bench.some(q => +q.id === id), off = !there && idle ? +idle.id : 0; if (!there && bench.length >= BENCH && !off) continue;
+          add({cat: 'plan', keys: ['sub+' + p.id, there ? 'in:' + id : 'char:' + baseUp(id)], needs: there ? [p.id, id] : [p.id], drops: off ? [off] : [], txt: () => off ? at('dAddFor', 1, nm(id), nm(p.id), nm(off)) : at('dAdd', 1, nm(id), nm(p.id)),
+            mut: U => { U.subs = (U.subs || []).filter(s => s.out && s.in); U.subs.push({afterRally: 1, out: p.id, in: id}); if (there) return;
+              U.bench = (U.bench || []).filter(Boolean); const i = off ? U.bench.findIndex(q => +q.id === off) : -1; if (i < 0) U.bench.push(mkP(id)); else U.bench[i] = mkP(id); }});
+        }
       }
       subs.forEach((s, i) => {
-        add({cat: 'plan', keys: ['sub:' + i], txt: () => at('dDel', nm(+s.in), nm(+s.out)), mut: U => { U.subs = (U.subs || []).filter(x => !(+x.out === +s.out && +x.in === +s.in)); }});
-        for (const r of RALLIES) if (r !== (+s.afterRally || 1)) add({cat: 'plan', keys: ['sub:' + i], txt: () => at('dTime', nm(+s.in), nm(+s.out), r, +s.afterRally || 1),
+        add({cat: 'plan', keys: ['sub:' + i], needs: [+s.out, +s.in], txt: () => at('dDel', nm(+s.in), nm(+s.out)), mut: U => { U.subs = (U.subs || []).filter(x => !(+x.out === +s.out && +x.in === +s.in)); }});
+        for (const r of RALLIES) if (r !== (+s.afterRally || 1)) add({cat: 'plan', keys: ['sub:' + i], needs: [+s.out, +s.in], txt: () => at('dTime', nm(+s.in), nm(+s.out), r, +s.afterRally || 1),
           mut: U => { const x = (U.subs || []).find(y => +y.out === +s.out && +y.in === +s.in); if (x) x.afterRally = r; }});
       });
     }
@@ -377,8 +394,10 @@ function candidates(T, share) {
     for (const sp of spots) {
       if (seen.has(sp.id) || !ch(sp.id)) continue; seen.add(sp.id);
       const pos = ch(sp.id).pos;
-      const cands = pool().filter(id => ch(id).pos === pos && !have.has(baseUp(id))).sort((a, b) => rVal(b) - rVal(a)).slice(0, 12);
-      for (const id of cands) add({cat: 'chars', keys: ['char:' + id, 'spot:' + sp.id], needs: [], drops: [sp.id], pid: id,
+      // the best 12 who are not in the team, and the other cards of the same character (24.12.2026: Kenma Term-End for Kenma was never tried)
+      const all = pool().filter(id => ch(id).pos === pos && id !== sp.id), same = id => baseUp(id) === baseUp(sp.id);
+      const cands = [...all.filter(same), ...all.filter(id => !have.has(baseUp(id))).sort((a, b) => rVal(b) - rVal(a)).slice(0, 12)];
+      for (const id of cands) add({cat: 'chars', keys: ['char:' + baseUp(id), 'spot:' + sp.id], needs: [], drops: [sp.id], pid: id,
         txt: () => sp.k === 'li' ? at('dSwapLi', nm(id), nm(sp.id)) : sp.k === 'sub' ? at('dSwapSub', nm(id), nm(sp.id)) : at('dSwapSlot', nm(id), nm(sp.id), sp.k),
         mut: U => replaceIn(U, sp.id, mkP(id))});
     }
@@ -565,10 +584,11 @@ function progressDraw(now) {
 // apply suggestions to the team (the side the coach worked on)
 function applyItems(items) {
   const res = AC.res; if (!res) return;
-  const T = clone(S[res.side]);
-  for (const x of items) { if (res.applied.has(x)) continue; x.c.mut(T); res.applied.add(x); }
+  let T = clone(S[res.side]); const took = [];
+  for (const x of items) { if (res.applied.has(x)) continue; const U = clone(T); try { x.c.mut(U); } catch (e) { continue; } T = U; res.applied.add(x); took.push(x); }
+  if (!took.length) { draw(); toast(at('clash')); return; }
   putTeam(res.side, T); res.key = keyOf(T); draw();
-  toast(at('applied'), items.map(x => x.c.txt()).join(' · ').slice(0, 140));
+  toast(at('applied'), took.map(x => x.c.txt()).join(' · ').slice(0, 140));
 }
 
 // ---------------------------------------------------------------- drawing
@@ -714,7 +734,7 @@ function autoHtml() {
 function resHtml(res) {
   const stale = res.key !== keyOf(S[res.side]), applied = [...res.applied];
   const good = res.list.filter(x => x.c.cat !== 'upg'), upg = res.list.filter(x => x.c.cat === 'upg');
-  const clash = x => applied.some(a => a !== x && clashes(a.c, x.c));
+  const clash = x => applied.some(a => a !== x && clashes(a.c, x.c)) || (applied.length > 0 && !stale && !fits(S[res.side], x.c));
   const piecesHtml = (x, key) => !x.c.pieces ? '' : `<details class="ai-sgp" data-pcopen="${key}" ${AC.open.has(key) ? 'open' : ''}><summary>${esc(at('pieces'))}</summary><div class="ai-sgt">${x.c.pieces.map(p => `<div class="ai-sgr"><span class="ai-pi sm">${HFH.POTIMG && HFH.POTIMG.icon && HFH.POTIMG.icon[p.set] ? `<img src="${HFH.POTIMG.icon[p.set]}" alt="">` : ''}<b>${esc(p.slot)}</b></span><span class="ai-sgm"><b>${esc(p.set)} +${+p.lv || 0}</b> · ${esc(p.main || '')}<small>${Object.entries(p.rolls || {}).map(([k, n]) => `${esc(k)} ${n}×`).join(' · ')}</small></span><span class="ai-sgf">${esc(p.char ? (+p.char === x.c.pid ? at('hasIt') : at('fromChar', nm(+p.char))) : at('fromInv'))}</span></div>`).join('')}</div></details>`;
   const row = (x, i, u) => { const done = res.applied.has(x), cl = !done && clash(x), to = {u: 'upg', n: 'near'}[u] || 'apply';   // u: u = an upgrade, n = too close
     return `<div class="ai-sg${done ? ' done' : ''}"><span class="imp-cat k-${CATK[x.c.cat]}">${esc(at('k' + x.c.cat))}</span><span class="ai-sgd">${esc(x.c.txt())}</span>${gain(x)}
@@ -772,6 +792,6 @@ function bind(root) {
   const all = $1('#pcAll'); if (all) all.addEventListener('click', () => applyItems(res.combo));
   $$('[data-pcopen]').forEach(d => d.addEventListener('toggle', () => { if (d.open) AC.open.add(d.dataset.pcopen); else AC.open.delete(d.dataset.pcopen); }));
 }
-return {html, bind, state: AC};
+return {html, bind, state: AC, steps: candidates, clashes};   // steps, clashes: tools/peak/coach-schritte-test.cjs
 };
 })(typeof window !== 'undefined' ? window : globalThis);
