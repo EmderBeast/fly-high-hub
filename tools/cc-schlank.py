@@ -444,6 +444,8 @@ def teile(s, files):
         t, _ = cc_js.lies(x, 0, len(x))
         nennt[k] = cc_kapitel.props(x, t, 0, len(t))
         gibt.update({n: k for n in re.findall(r'(?:HFH|H)\.(\w+)\s*=(?!=)', x)})
+    for n in re.findall(r'\bH\.(\w+) = ', SOON_STELL):         # soonOff: dafür steht von Anfang an ein Ersatz in der Seite, wer es aufruft, hält den Teil nicht fest
+        gibt.pop(n, None)
     # Namen, die andere Abschnitte der Seite beim Laden oder später benutzen: solche Teile bleiben drin
     drin = [(a, b) for a, b in where.values()] + [bereich(s, 'ui.js', 'ui.js')]
     halten = {} if knopf(text.get('X_SOON', '')) else {'X_SOON': 'der Knopf in soon.js sieht anders aus'}

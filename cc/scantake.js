@@ -194,6 +194,7 @@
     const done = +get('hfh:own:done') || 0; if ((+p.t || 0) <= done) return false;
     const A = api(); if (!A) return false;
     const {S} = A, mine = S.profiles && S.profiles.mine; if (!mine) return false;
+    if (HFH.soonOff) HFH.soonOff();   // solange „Bald in Global“ offen ist, wird nichts gespeichert
     if (S.prof === 'mine') A.syncRoster();
     const ids = o.chars.map(Number).filter(id => A.ch(id));
     mine.own = Object.assign({chars: [], mems: {}}, mine.own || {});
