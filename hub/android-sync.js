@@ -114,7 +114,8 @@
       ready.then(() => {
         if (setting() === "off") return;
         error = "";
-        remember({owner:id() || (silent() ? paused() : ""), data});   // most likely still signed in: sent when the Hub is back
+        // No answer from the Hub: whoever saves here is most likely still signed in, it is sent when the Hub is back
+        remember({owner:id() || (silent() ? paused() : ""), outage:silent(), data});
         if (enabled()) send();
         else ask();
       });
@@ -136,7 +137,8 @@
         noted();
         if (item) { remember({...item, owner:id()}); send(); }
         render();
-      } else if (a === "android-retry") send();
+      } else if (a === "android-skip") { reset(); render(); }
+      else if (a === "android-retry") send();
     }
     function html() {
       if (!item && !setting() && !paused() && !read(key() + ":asked")) return "";
@@ -149,6 +151,9 @@
         if (paused()) buttons = button("off", tr("Ausschalten", "Turn off"));
       } else if (sending) {
         note = tr("Wird im Hub gespeichert …", "Saving to the Hub…");
+      } else if (item && !item.owner && enabled()) {
+        note = tr("Dieses Spielkonto wurde geladen, als du nicht angemeldet warst. Soll es auch in deinem Hub-Konto gesichert werden?", "This game account was loaded while you were not signed in. Save it to your Hub account, too?");
+        buttons = button("on", tr("Auch sichern", "Save this one, too")) + button("skip", tr("Dieses nicht", "Not this one"));
       } else if (item && (!item.owner || !enabled())) {
         note = tr("Soll der Hub es ab jetzt von diesem Gerät auch in deinem Hub-Konto sichern? Dann kannst du die letzten zehn Stände am PC öffnen. Dazu gehören deine Spieler-ID, Spieler, Teams, Ausrüstung und Ressourcen. Der normale Kontoabgleich läuft so oder so weiter.", "Save it from this device to your Hub account from now on? Then you can open the last ten versions on your PC. This includes your player ID, players, teams, equipment and resources. Regular account sync continues either way.");
         buttons = button("on", tr("Automatisch sichern", "Save automatically")) + button("off", tr("Nicht sichern", "Do not save"));
@@ -168,7 +173,7 @@
       if (item.owner && !id()) return;
       if (id() && setting() === "off" || item.owner && item.owner !== id()) return reset();
       if (item.owner && enabled()) send();
-      else if (id() && !item.owner && item.asked !== id()) show(key() + ":asked");   // just signed in
+      else if (id() && !item.owner && !item.outage && item.asked !== id()) show(key() + ":asked");   // just signed in
       else ask();
     });
     window.addEventListener("storage", e => {
