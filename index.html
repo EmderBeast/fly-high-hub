@@ -59,6 +59,8 @@ const PAGES = {
   me:   ["for-you","save","pick","banners","jp-preview","meta","club","leaderboard","compare"],
   com:  ["feed"]
 };
+// Zuletzt verlangte Adresse: Die Hülle klickt eine Unterseite erst nach dem Laden der App an. Mit diesem Merker zeichnet die Peak-Seite gleich die richtige (tools/peak/lader.js)
+window.hfhZiel = location.hash; addEventListener("hashchange", () => { window.hfhZiel = location.hash; });
 // Alte deutsche Adressen (bis 10.12.2026) leiten auf die englischen weiter, damit Links aus Bot und Discord weiter gehen
 const OLD = {
   wiki: { "startseite":"home", "spieler":"players", "schulen":"schools", "banner":"banners", "kommende-events":"events", "formel":"formula", "herkunft":"sources", "auswechslung":"substitutions", "sim-genauigkeit":"sim-accuracy", "diamanten-rechner":"diamond-calculator", "gacha-rechner":"gacha-calculator", "exercising-fragen":"exercising-questions", "exercising-karten":"exercising-cards" },

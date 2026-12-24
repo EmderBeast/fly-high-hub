@@ -2,7 +2,10 @@
 
 Kopien der Skripte aus `D:\2nd Brain\HFH 3 in 1\peakwork`, angepasst am 08.12.2026, damit sie ohne `D:/`-Pfade laufen.
 Alle Skripte laden die Peak-Seite in einer Sandbox (`harness9.js`). `LIVE=<Ordner>` zeigt auf einen Ordner mit
-`index.html`, `peak-meta-time.js`, `peak-sub-fix.js`, `peak-meta-res.js` und `peak-meta-cal.js` (zum Beispiel eine Kopie von `peak/`).
+`index.html`, `data/`, `peak-meta-base.js`, `peak-meta-time.js`, `peak-sub-fix.js`, `peak-meta-res.js` und `peak-meta-cal.js` (zum Beispiel eine Kopie von `peak/`).
+Spieldaten und Meta-Teams stehen nicht mehr in `index.html`; `tools/peak-seite.cjs` setzt sie für die Werkzeuge wieder ein. Die Seite selbst lädt den fertig
+zusammengerechneten Stand `peak/data/meta.<Prüfsumme>.js`: **nach jeder Änderung an `peak-meta-*.js` oder `peak-sub-fix.js` einmal
+`python3 tools/peak-schlank.py`** (der Test `tools/hub/leicht-peak-test.cjs` wird sonst rot).
 Potential-Guide-Dateien (`out*.json` aus `hfh-sim-repo/tools/potguide`) gehören in den Unterordner `pg/`.
 
 | Skript | Wozu |

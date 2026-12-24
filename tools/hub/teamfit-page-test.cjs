@@ -50,7 +50,7 @@ const TINY = {nA: 12, nB: 6, K: 1, race: [4, 8, 12], sens: 6, conf: 10, fin: 16}
   assert.deepEqual(p.errs, []); await p.close(); console.log('CC box OK');
 
   // ---- Peak page, defense side, with apply and undo
-  p = await open('/peak/', {width: 390, height: 844}); await p.waitForFunction(() => window.HFH && HFH.peakGearApi, null, {timeout: 60000});
+  p = await open('/peak/', {width: 390, height: 844}); await p.waitForFunction(() => window.HFH && HFH.peakGearApi && HFH.peakGearApi.INVM.potOf, null, {timeout: 60000});   // peak-inv.js kommt nach der ersten Zeichnung
   await p.evaluate(() => { const A = HFH.peakGearApi, S = A.S, rk = A.ranking(), t = JSON.parse(JSON.stringify(A.withCheer(A.META.def[rk.def[0].j].team)));
     const ps = [...Object.values(t.slots), t.libero, ...(t.bench || [])].filter(Boolean), n = ps.length, orig = ps.map(q => ({id: q.id, pot: q.pot})), pots = [], mems = {}; let u = 0;
     ps.forEach((q, i) => { const pot = orig[(i + 2) % n].pot; if (!pot || !pot.set4 || !pot.rolls) return; const ks = Object.keys(pot.rolls).sort((a, c) => pot.rolls[c] - pot.rolls[a]).slice(0, 4);

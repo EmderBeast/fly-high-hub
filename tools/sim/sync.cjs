@@ -123,12 +123,18 @@ function dataState(t, text, core) {
     return {ok: JSON.stringify(cur) === JSON.stringify(want), write: s => s.slice(0, a + open.length) + core.data.replace(/\s+$/, '').replace(/<\//g, '<\\/') + s.slice(b)};
   }
   if (t.data.kind === 'hfh-raw') {
-    // nur das JSON hinter "window.HFH_RAW = ", mit den Schlüsseln, die die Stelle schon hatte (wie tools/peakpatch.js)
-    const k = 'window.HFH_RAW = ', i = text.indexOf(k), j = text.indexOf('window.PEAK_META = ', i);
+    // nur das JSON hinter "window.HFH_RAW = ", mit den Schlüsseln, die die Stelle schon hatte (wie tools/peakpatch.js). Seit 23.12.2026 liegt es
+    // in peak/data/raw.<Prüfsumme>.js (tools/peak-schlank.py); in einem Stand von vorher steht es noch in der Seite.
+    const P = require('../peak-seite.cjs'), dir = path.dirname(t.file), ext = P.datei(text, 'raw'), src = ext ? P.klar(read(path.join(dir, ext))) : text;
+    const k = 'window.HFH_RAW = ', i = src.indexOf(k), j = ext ? src.length : src.indexOf('window.PEAK_META = ', i);
     if (i < 0 || j < 0) throw new Error(`${t.file}: window.HFH_RAW / window.PEAK_META nicht gefunden`);
-    const old = text.slice(i + k.length, j), tail = old.match(/;?\s*$/)[0], cur = JSON.parse(old.slice(0, old.length - tail.length).replace(/<\\\//g, '</'));
+    const old = src.slice(i + k.length, j), tail = old.match(/;?\s*$/)[0], cur = JSON.parse(old.slice(0, old.length - tail.length).replace(/<\\\//g, '</'));
     const neu = {}; for (const key of Object.keys(cur)) { if (!(key in want)) throw new Error(`${t.file}: Daten-Schlüssel ${key} fehlt im Kern`); neu[key] = want[key]; }
-    return {ok: JSON.stringify(cur) === JSON.stringify(neu), write: s => s.slice(0, i + k.length) + JSON.stringify(neu).replace(/<\//g, '<\\/') + tail + s.slice(j)};
+    const json = JSON.stringify(neu).replace(/<\//g, '<\\/') + tail;
+    return {ok: JSON.stringify(cur) === JSON.stringify(neu), write: s => {
+      if (!ext) return s.slice(0, i + k.length) + json + s.slice(j);
+      return s.split(ext).join('data/' + P.schreibRaw(path.join(ROOT, dir), k + json));
+    }};
   }
   throw new Error('unbekannte Datenart ' + t.data.kind);
 }
@@ -175,7 +181,7 @@ function lineState(t, text, secs, core) {
 // ---------------------------------------------------------------- prüfen / schreiben
 function run(mode) {
   const core = loadCore(), write = mode === 'write';
-  let bad = 0, newVersion = false, ccNew = false;
+  let bad = 0, newVersion = false; const split = new Set();
   console.log(`Kern: Simulator ${core.m.version} (CALIB ${core.m.calib}), Commit ${(core.m.source.commit || '?').slice(0, 7)}${core.m.source.dirty ? ' (nicht eingecheckt!)' : ''}`);
   for (const t of TARGETS) {
     let text = read(t.file);
@@ -201,7 +207,7 @@ function run(mode) {
         text = drop.includes(s.name) ? text.slice(0, s.at) + text.slice(s.to) : text.slice(0, s.from) + body(core.src[s.name]) + text.slice(s.to);
       if (ds && !ds.ok) text = dataState(t, text, core).write(text);
       if (ns && !ns.ok) { text = ns.write(text); newVersion = true; }
-      fs.writeFileSync(path.join(ROOT, t.file), text); if (t.file === 'cc/index.html') ccNew = true;
+      fs.writeFileSync(path.join(ROOT, t.file), text); split.add(t.file.split('/')[0]);
       console.log(`- ${t.name} (${t.file}): geschrieben (${mine.join(', ') || 'keine Datei'}${ds && !ds.ok ? ', Spieldaten' : ''}${ns && !ns.ok ? ', ' + (t.line ? 'Version' : 'Was ist neu') : ''}${drop.length ? ', entfernt: ' + drop.join(', ') : ''})`);
     } else if (mine.length || drop.length || (ds && !ds.ok) || (ns && !ns.ok) || !ver) {
       bad++;
@@ -209,11 +215,11 @@ function run(mode) {
     } else console.log(`- ${t.name} (${t.file}): gleich dem Kern (${t.files.length - Object.keys(local).length} Dateien${ds ? ' + Spieldaten' : ''})`);
     for (const f of Object.keys(local)) console.log(`    eigene Fassung ${f}${diff.includes(f) ? '' : ' (zurzeit gleich dem Kern, Ausnahme kann weg)'}: ${local[f]}`);
   }
-  if (ccNew) {
-    // Was von der CC-Seite erst bei Bedarf lädt, hängt auch an den Namen im Kern (tools/cc_css.py): neu teilen, sonst ist tools/hub/cc-teile-test.cjs rot
-    const PY = process.env.PYTHON || (process.platform === 'win32' ? 'python' : 'python3');   // Windows: python3 ist nur der Store-Platzhalter
-    try { execFileSync(PY, [path.join(ROOT, 'tools', 'cc-schlank.py')], {cwd: ROOT, stdio: 'ignore'}); console.log('  neu geteilt: python3 tools/cc-schlank.py'); }
-    catch (e) { console.log(`  ACHTUNG: python3 tools/cc-schlank.py schlug fehl, bitte von Hand laufen lassen (${String(e.message).split('\n')[0]})`); }
+  for (const app of ['cc', 'peak']) if (split.has(app)) {
+    // Was eine Seite erst bei Bedarf lädt, hängt auch an den Namen im Kern (tools/cc_css.py): neu teilen, sonst ist tools/hub/cc-teile-test.cjs oder leicht-peak-test.cjs rot
+    const PY = process.env.PYTHON || (process.platform === 'win32' ? 'python' : 'python3'), tool = app + '-schlank.py';   // Windows: python3 ist nur der Store-Platzhalter
+    try { execFileSync(PY, [path.join(ROOT, 'tools', tool)], {cwd: ROOT, stdio: 'ignore'}); console.log('  neu geteilt: python3 tools/' + tool); }
+    catch (e) { console.log(`  ACHTUNG: python3 tools/${tool} schlug fehl, bitte von Hand laufen lassen (${String(e.message).split('\n')[0]})`); }
   }
   if (write && newVersion) {
     // Die Versionsnummer steht auch in abgeleiteten Dateien (Fußzeile der Discord-Beiträge, Wissen von Bot und Web-Chat);

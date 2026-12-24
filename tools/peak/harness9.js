@@ -7,7 +7,7 @@ module.exports = fast => {
   const c = {console}; c.window = c; c.globalThis = c; c.navigator = {}; if (!fast) vm.createContext(c);
   const run = (src, filename) => { if (!fast) return vm.runInContext(src, c, {filename});
     vm.runInThisContext('(function (window, globalThis, navigator, document, HFH, HFH_RAW, PEAK_META) {' + src + '\n})', {filename}).call(c, c, c, c.navigator, undefined, c.HFH, c.HFH_RAW, c.PEAK_META); };
-  const page = fs.readFileSync(W + '/index.html', 'utf8');
+  const page = require('../peak-seite.cjs')(W);
   const script = mark => { const i = page.indexOf(mark); if (i < 0) throw new Error('no ' + mark); const a = page.lastIndexOf('>', i) + 1, b = page.indexOf('</script>', i); return page.slice(a, b); };
   run(script('window.HFH = window.HFH || {};'), 'bundle.js');
   run(script('/* HFH Peak Challenge – PvP match'), 'pvp.js');
