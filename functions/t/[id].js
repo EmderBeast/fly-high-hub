@@ -24,7 +24,7 @@ export async function onRequest(ctx) {
 <meta property="og:url" content="${esc(url.origin + "/t/" + id)}"><meta property="og:site_name" content="Fly High Hub"><meta property="og:image" content="${esc(img)}">
 <meta name="twitter:card" content="summary_large_image"><meta name="theme-color" content="#36b3c6"><meta name="robots" content="noindex">
 <meta http-equiv="refresh" content="0;url=${esc(target)}"><link rel="icon" href="/favicon.ico"></head>
-<body style="background:#07141c;color:#fff;font:16px Arial,sans-serif;text-align:center;padding:40px">
+<body style="background:#0d0d12;color:#fff;font:16px Arial,sans-serif;text-align:center;padding:40px">
 <p>Opening <b>${esc(row.name)}</b> in the Fly High Hub …</p><p><a style="color:#63d4e2" href="${esc(target)}">Continue</a></p>
 <script nonce="${n}">location.replace(${JSON.stringify(target)});</script></body></html>`);
 }

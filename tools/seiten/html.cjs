@@ -46,7 +46,7 @@ function page(o) {
 <meta property="og:image" content="${esc(abs)}">
 <meta property="og:image:width" content="${im.w}"><meta property="og:image:height" content="${im.h}"><meta property="og:image:alt" content="${esc(im.alt)}">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="theme-color" content="#0b1c27">
+<meta name="theme-color" content="#13131b">
 <link rel="icon" href="/favicon.ico" sizes="any"><link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png"><link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <link rel="manifest" href="/manifest.webmanifest">
 <link rel="preload" href="/fonts/libre-franklin-latin-1.woff2" as="font" type="font/woff2" crossorigin>

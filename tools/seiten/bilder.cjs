@@ -23,15 +23,15 @@ const inhalt = (X) => {
     banners: (b) => `<main class="bond">${cards(b.cards, 4)}<div class="t"><p class="k">${esc(b.types.join(" and "))}</p><h1>${esc(b.name)}</h1><p class="d">${b.cards.length > 4 ? `${b.cards.length} cards. ` : ""}Global and Japan dates, chance per pull, pity and the rewards for your pulls.</p></div></main>${foot("Every banner of Haikyu!! Fly High with its dates")}`,
   };
 };
-const STIL = `*{box-sizing:border-box}html,body{margin:0;width:1200px;height:630px;overflow:hidden;background:#07141c;color:#c6dbe2;font:400 25px/1.42 var(--h-f-ui)}
-body{background:radial-gradient(700px 520px at 18% 45%,color-mix(in srgb,var(--rc,#63d4e2) 26%,transparent),transparent 70%),linear-gradient(120deg,#0b1c27,#07141c 60%)}
+const STIL = `*{box-sizing:border-box}html,body{margin:0;width:1200px;height:630px;overflow:hidden;background:#0d0d12;color:#c9c9d6;font:400 25px/1.42 var(--h-f-ui)}
+body{background:radial-gradient(700px 520px at 18% 45%,color-mix(in srgb,var(--rc,#63d4e2) 26%,transparent),transparent 70%),linear-gradient(120deg,#13131b,#0d0d12 60%)}
 main{display:flex;gap:44px;align-items:center;height:568px;padding:34px 48px}.t{flex:1;min-width:0}h1{margin:8px 0 16px;color:#fff;font:italic 800 52px/1.06 var(--h-f-ui);text-transform:uppercase;text-wrap:balance;overflow-wrap:anywhere}
-.k{display:flex;gap:10px;align-items:center;margin:0;color:var(--h-main);font-weight:800;font-size:22px;letter-spacing:.06em;text-transform:uppercase}.k .h-tag{font-size:21px;padding:2px 10px;font-style:normal}.d{margin:0;color:#c6dbe2}
+.k{display:flex;gap:10px;align-items:center;margin:0;color:var(--h-main);font-weight:800;font-size:22px;letter-spacing:.06em;text-transform:uppercase}.k .h-tag{font-size:21px;padding:2px 10px;font-style:normal}.d{margin:0;color:#c9c9d6}
 .art{flex:none;width:600px;overflow:hidden;border:4px solid var(--rc);border-radius:18px;line-height:0}.art img{width:100%}
-.cards{display:flex;gap:14px;flex:none}figure{position:relative;margin:0;overflow:hidden;width:250px;height:470px;border:4px solid var(--rc);border-radius:18px;background:linear-gradient(180deg,color-mix(in srgb,var(--rc) 34%,#0f2430),#0f2430)}.cards.n1 figure{width:360px}.cards.n3 figure{width:200px}.cards.n4 figure{width:168px}
-figure img{position:absolute;left:50%;top:14px;height:100%;transform:translateX(-50%)}figcaption{position:absolute;left:0;right:0;bottom:0;padding:44px 10px 12px;background:linear-gradient(transparent,rgba(4,12,17,.94) 55%);text-align:center;font-size:18px;line-height:1.2;color:#c6dbe2}figcaption b{display:block;color:#fff;font-size:21px}
-.heads{display:grid;grid-template-columns:repeat(6,94px);gap:12px;flex:none}.heads img{width:94px;height:94px;border:4px solid var(--rc);border-radius:50%;object-fit:cover;object-position:top;background:#143140}.school{flex-direction:row}
-footer{display:flex;gap:18px;align-items:center;height:62px;padding:0 48px;border-top:1px solid #24485a;background:#050d12;font-size:21px}footer b{color:var(--h-sel);font-style:italic;font-weight:800;font-size:24px;letter-spacing:.03em}`;
+.cards{display:flex;gap:14px;flex:none}figure{position:relative;margin:0;overflow:hidden;width:250px;height:470px;border:4px solid var(--rc);border-radius:18px;background:linear-gradient(180deg,color-mix(in srgb,var(--rc) 34%,#1b1b26),#1b1b26)}.cards.n1 figure{width:360px}.cards.n3 figure{width:200px}.cards.n4 figure{width:168px}
+figure img{position:absolute;left:50%;top:14px;height:100%;transform:translateX(-50%)}figcaption{position:absolute;left:0;right:0;bottom:0;padding:44px 10px 12px;background:linear-gradient(transparent,rgba(7,7,11,.94) 55%);text-align:center;font-size:18px;line-height:1.2;color:#c9c9d6}figcaption b{display:block;color:#fff;font-size:21px}
+.heads{display:grid;grid-template-columns:repeat(6,94px);gap:12px;flex:none}.heads img{width:94px;height:94px;border:4px solid var(--rc);border-radius:50%;object-fit:cover;object-position:top;background:#23233a}.school{flex-direction:row}
+footer{display:flex;gap:18px;align-items:center;height:62px;padding:0 48px;border-top:1px solid #2c2c40;background:#08080b;font-size:21px}footer b{color:var(--h-sel);font-style:italic;font-weight:800;font-size:24px;letter-spacing:.03em}`;
 const SETS = { memories: "memories", bonds: "bonds", schools: "schools", banners: "banners" };
 const pruef = (html) => crypto.createHash("sha256").update(html).digest("hex").slice(0, 10);
 // Was steht in img/og/index.json? Die neue Prüfsumme nur bei Bildern, die wirklich gemalt wurden, sonst die alte. Was es nicht mehr gibt, fällt weg

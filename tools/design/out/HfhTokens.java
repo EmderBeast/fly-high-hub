@@ -2,17 +2,17 @@
 // Das Paket oben an die App anpassen. Rollen und Beispiele: /design/ im Hub.
 public final class HfhTokens {
   private HfhTokens() {}
-  public static final int BG = 0xff07141c;   // Hintergrund, ganz hinten
-  public static final int BAR = 0xff0b1c27;   // Leisten, Menüs, Fenster
-  public static final int CARD = 0xff0f2430;   // Karten
-  public static final int CARD_HI = 0xff143140;   // Karte beim Drüberfahren, ruhiger Knopf, Eingabefeld
-  public static final int UP = 0xff1b4051;   // eine Stufe über der Karte: ruhiger Knopf beim Drüberfahren
-  public static final int LINE = 0xff24485a;   // dünner Rand, Trennlinie
-  public static final int LINE_HI = 0xff3b6a80;   // Rand, der auffallen soll
+  public static final int BG = 0xff0d0d12;   // Hintergrund, ganz hinten
+  public static final int BAR = 0xff13131b;   // Leisten, Menüs, Fenster
+  public static final int CARD = 0xff1b1b26;   // Karten
+  public static final int CARD_HI = 0xff23233a;   // Karte beim Drüberfahren, ruhiger Knopf, Eingabefeld
+  public static final int UP = 0xff2c2c48;   // eine Stufe über der Karte: ruhiger Knopf beim Drüberfahren
+  public static final int LINE = 0xff2c2c40;   // dünner Rand, Trennlinie
+  public static final int LINE_HI = 0xff46466a;   // Rand, der auffallen soll
   public static final int ON = 0xffffffff;   // Überschriften, wichtige Zahlen
-  public static final int TEXT = 0xffc6dbe2;   // Fließtext
-  public static final int DIM = 0xff97b4bf;   // Erklärungen, Nebensätze
-  public static final int FAINT = 0xff7f9dab;   // Fußnoten, Datum, Fassung
+  public static final int TEXT = 0xffc9c9d6;   // Fließtext
+  public static final int DIM = 0xffa0a0b2;   // Erklärungen, Nebensätze
+  public static final int FAINT = 0xff8e8ea0;   // Fußnoten, Datum, Fassung
   public static final int MAIN = 0xffff9a2e;   // DIE Hauptaktion. Genau ein Knopf pro Bildschirm
   public static final int MAIN_HI = 0xffffb155;   // Hauptaktion oben im Verlauf und beim Drüberfahren
   public static final int MAIN_LO = 0xfff0801a;   // Hauptaktion unten im Verlauf

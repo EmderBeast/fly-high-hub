@@ -111,7 +111,7 @@
     if (!rad) {
       if (!y) return;
       const css = document.createElement("style");
-      css.textContent = `#ziehen{position:fixed;left:50%;top:calc(var(--top,50px) - 48px);z-index:29;width:40px;height:40px;margin-left:-20px;border-radius:50%;display:grid;place-items:center;pointer-events:none;background:var(--h-card-hi,#143140);color:var(--h-dim,#93adb8);border:1px solid var(--h-line-hi,#2c5568);box-shadow:0 4px 16px rgba(0,0,0,.4)}
+      css.textContent = `#ziehen{position:fixed;left:50%;top:calc(var(--top,50px) - 48px);z-index:29;width:40px;height:40px;margin-left:-20px;border-radius:50%;display:grid;place-items:center;pointer-events:none;background:var(--h-card-hi,#23233a);color:var(--h-dim,#a7a7b8);border:1px solid var(--h-line-hi,#373754);box-shadow:0 4px 16px rgba(0,0,0,.4)}
 #ziehen svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}#ziehen.los{transition:transform .18s ease-out}#ziehen.gut{color:var(--h-main,#ff9a2e)}#ziehen.dreht svg{animation:ziehen .8s linear infinite}@keyframes ziehen{to{transform:rotate(360deg)}}@media (prefers-reduced-motion:reduce){#ziehen.los{transition:none}#ziehen.dreht svg{animation-duration:2.4s}}`;
       rad = document.createElement("div"); rad.id = "ziehen"; rad.setAttribute("aria-hidden", "true");
       rad.innerHTML = '<svg viewBox="0 0 24 24"><path d="M20 12a8 8 0 1 1-2.4-5.7"/><path d="M20 3v4.5h-4.5"/></svg>';

@@ -41,7 +41,7 @@ export async function onRequest({ request, env, params }) {
 <meta property="og:image:width" content="1280"><meta property="og:image:height" content="720"><meta name="twitter:title" content="${esc(title)}"><meta name="twitter:image" content="${esc(img)}">
 ${vt}
 <meta name="theme-color" content="#f5a524"><meta http-equiv="refresh" content="0;url=${esc(go)}"><link rel="canonical" href="${esc(url.origin + "/" + hash)}"><link rel="icon" href="/favicon.ico">
-</head><body style="background:#0f1115;color:#c9ced8;font:16px system-ui,sans-serif;padding:32px">
+</head><body style="background:#0c0c10;color:#cdcdd9;font:16px system-ui,sans-serif;padding:32px">
 <p>Opening <a style="color:#f5a524" href="${esc(go)}">${esc(t.en)}</a> on the Fly High Hub …</p>
 <script nonce="${n}">location.replace(${JSON.stringify(go)});</script></body></html>`, { embed: true });
 }

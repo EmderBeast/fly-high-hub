@@ -19,7 +19,7 @@ var of=window.fetch;if(of)window.fetch=function(i,o){var u=typeof i==='string'?i
 function get(){try{return localStorage.getItem(K)==='1'}catch(e){return false}}
 function set(v){try{localStorage.setItem(K,v?'1':'0')}catch(e){}}
 var st=document.createElement('style');st.textContent='@media (min-width:861px){html.x3-navhide .app{grid-template-columns:minmax(0,1fr)!important}html.x3-navhide .app>.mainc{grid-column:1/-1!important}html.x3-navhide .snav{display:none!important}'
-+'#x3nav{position:fixed;left:196px;top:50%;transform:translateY(-50%);z-index:60;width:16px;height:64px;padding:0;border:1px solid rgba(255,255,255,.18);border-left:0;border-radius:0 8px 8px 0;background:rgba(12,24,34,.92);color:#cfe6f2;font:700 12px/1 system-ui,sans-serif;cursor:pointer;opacity:.55;transition:opacity .15s,width .15s}'
++'#x3nav{position:fixed;left:196px;top:50%;transform:translateY(-50%);z-index:60;width:16px;height:64px;padding:0;border:1px solid rgba(255,255,255,.18);border-left:0;border-radius:0 8px 8px 0;background:rgba(16,16,23,.92);color:#cfe6f2;font:700 12px/1 system-ui,sans-serif;cursor:pointer;opacity:.55;transition:opacity .15s,width .15s}'
 +'#x3nav:hover,#x3nav:focus-visible{opacity:1;width:22px}#x3nav:focus-visible{outline:2px solid #6fd3ff;outline-offset:2px}html.x3-navhide #x3nav{left:0}}'
 +'@media (max-width:860px){#x3nav{display:none}}';
 (document.head||R).appendChild(st);
@@ -1569,7 +1569,7 @@ select:disabled { opacity: .5; cursor: default; }
 .iv-who img { width: 100%; height: 100%; object-fit: cover; display: block; }
 .iv-t.sel { box-shadow: inset 0 0 0 2px rgba(255, 247, 205, .85), 0 0 0 3px #fff, 0 0 18px 4px rgba(255, 209, 102, .75); }
 .iv-more { justify-self: center; align-self: center; }
-.iv-empty { margin: 0; padding: 26px 16px; border: 2px dashed #3a4a58; border-radius: 14px; text-align: center; color: var(--ink-2); font-size: 14px; line-height: 1.5; }
+.iv-empty { margin: 0; padding: 26px 16px; border: 2px dashed #32324d; border-radius: 14px; text-align: center; color: var(--ink-2); font-size: 14px; line-height: 1.5; }
 .iv-dh { margin: 0; }
 
 /* the bar at the bottom */
@@ -1601,13 +1601,13 @@ select:disabled { opacity: .5; cursor: default; }
 /* screenshots dropped on the page */
 /* potentials from screenshots right in the player window (06.11.2026) */
 
-.iv-drop { position: fixed; inset: 0; z-index: 70; display: none; place-items: center; padding: 20px; background: rgba(4, 22, 30, .72); pointer-events: none; font-family: var(--f-body); }
+.iv-drop { position: fixed; inset: 0; z-index: 70; display: none; place-items: center; padding: 20px; background: rgba(14, 14, 19, .72); pointer-events: none; font-family: var(--f-body); }
 .iv-drop.on { display: grid; }
-.iv-drop > div { display: grid; justify-items: center; gap: 8px; max-width: 460px; padding: 30px 34px; border: 3px dashed #52dbe6; border-radius: 22px; background: rgba(10, 34, 44, .9); text-align: center; color: #e9fbff; box-shadow: 0 20px 60px rgba(0, 0, 0, .5); }
+.iv-drop > div { display: grid; justify-items: center; gap: 8px; max-width: 460px; padding: 30px 34px; border: 3px dashed #52dbe6; border-radius: 22px; background: rgba(24, 24, 34, .9); text-align: center; color: #e9fbff; box-shadow: 0 20px 60px rgba(0, 0, 0, .5); }
 .iv-drop svg { width: 46px; height: 46px; fill: none; stroke: #52dbe6; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
 .iv-drop b { font: 700 22px var(--f-display); }
 .iv-drop span { font-size: 14px; color: #b9e7ef; line-height: 1.45; }
-.iv-tray { display: grid; gap: 8px; padding: 10px 12px; border-radius: 12px; border: 1px solid #2c3b47; background: #121a21; }
+.iv-tray { display: grid; gap: 8px; padding: 10px 12px; border-radius: 12px; border: 1px solid #2a2a45; background: #121219; }
 .iv-trh { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; }
 .iv-trh b { font: 700 12.5px var(--f-display); letter-spacing: .1em; text-transform: uppercase; color: var(--accent); }
 .iv-trh span { font-size: 12.5px; color: var(--ink-3); }
@@ -1672,10 +1672,10 @@ html:has(.iv-dlg[open]) { overflow: hidden; }
 .iv-fsec { display: grid; gap: 8px; }
 #side .iv-fsec > h4 { margin: 0; padding: 5px 12px; border-radius: 7px; background: linear-gradient(90deg, #1795b8, #33c6e0 65%, rgba(51, 198, 224, .25)); color: #fff; font: 700 15px var(--f-display); text-transform: none; letter-spacing: 0; text-shadow: 0 1px 1px rgba(0, 40, 60, .4); }
 .iv-fcs { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
-.iv-fc { display: inline-flex; align-items: center; gap: 4px; padding: 3px 4px 3px 11px; border-radius: 99px; background: #233646; border: 1px solid #33506a; color: #e6f6fb; font-size: 13px; }
+.iv-fc { display: inline-flex; align-items: center; gap: 4px; padding: 3px 4px 3px 11px; border-radius: 99px; background: #272740; border: 1px solid #353552; color: #e6f6fb; font-size: 13px; }
 .iv-fc button { display: grid; place-items: center; width: 24px; height: 24px; padding: 0; border: 0; border-radius: 50%; background: rgba(255, 255, 255, .1); color: inherit; cursor: pointer; }
 .iv-fc svg { width: 12px; height: 12px; fill: none; stroke: currentColor; stroke-width: 2.8; stroke-linecap: round; }
-.iv-pick { min-height: 34px; padding: 4px 14px; border-radius: 99px; border: 1px dashed #4c6a80; background: transparent; color: #9ee0ee; font: 700 13.5px var(--f-display); cursor: pointer; }
+.iv-pick { min-height: 34px; padding: 4px 14px; border-radius: 99px; border: 1px dashed #65657b; background: transparent; color: #9ee0ee; font: 700 13.5px var(--f-display); cursor: pointer; }
 .iv-pick:hover { background: rgba(82, 219, 230, .08); }
 .iv-seg { display: flex; flex-wrap: wrap; gap: 6px; }
 .iv-seg button { min-height: 36px; padding: 5px 14px; border-radius: 99px; border: 1px solid var(--line); background: var(--surface-2); color: var(--ink-2); font: 700 13.5px var(--f-display); cursor: pointer; }
@@ -2036,20 +2036,20 @@ html:has(.iv-dlg[open]) { overflow: hidden; }
    simulate and confirm, gray: the rest, red: delete), its round close button with the gold ring, its "?" button; titles in white
    bold italic with a dark edge and an orange bar, like the game's "| Main Stats". Comes after ui.css and play.css. */
 :root {
-  --g-teal: #36b3c6; --g-teal-hi: #63d4e2; --g-teal-dk: #10475a; --g-navy: #0b1c27; --g-orange: #f39a2b; --g-red: #d8495e;
+  --g-teal: #36b3c6; --g-teal-hi: #63d4e2; --g-teal-dk: #2f2f49; --g-navy: #13131b; --g-orange: #f39a2b; --g-red: #d8495e;
   --accent: #63d4e2; --accent-soft: rgba(99, 212, 226, .16);
-  --chip: #13303e; --chip-ink: #dff6fa; --chip-on: #2aa3b8;
-  --g-edge: 0 2px 0 rgba(0, 0, 0, .35), -1px -1px 0 #0a2633, 1px -1px 0 #0a2633, -1px 1px 0 #0a2633, 1px 1px 0 #0a2633;
+  --chip: #222238; --chip-ink: #dff6fa; --chip-on: #2aa3b8;
+  --g-edge: 0 2px 0 rgba(0, 0, 0, .35), -1px -1px 0 #1c1c28, 1px -1px 0 #1c1c28, -1px 1px 0 #1c1c28, 1px 1px 0 #1c1c28;
 }
 body {
-  background: linear-gradient(180deg, rgba(5, 16, 24, .74) 0, rgba(5, 16, 24, .86) 55%, rgba(5, 16, 24, .92) 100%),
-    var(--pk-grund, none) center top / cover no-repeat fixed, #0b1c27;
+  background: linear-gradient(180deg, rgba(10, 10, 14, .82) 0, rgba(10, 10, 14, .88) 55%, rgba(10, 10, 14, .92) 100%),
+    var(--pk-grund, none) center top / cover no-repeat fixed, #13131b; background-blend-mode: normal, luminosity;
 }
 .mainc { background-image: none; }
 
 /* side bar: dark teal with the Club Contest's stripes; the open page on the game's teal button */
 .snav {
-  background: linear-gradient(180deg, rgba(16, 63, 80, .96) 0, rgba(10, 34, 46, .97) 42%, rgba(7, 22, 31, .98) 100%);
+  background: linear-gradient(180deg, rgba(43, 43, 70, .96) 0, rgba(24, 24, 34, .97) 42%, rgba(14, 14, 20, .98) 100%);
   box-shadow: inset -2px 0 0 rgba(99, 212, 226, .28), 4px 0 18px rgba(0, 0, 0, .35);
 }
 .snav .logo { color: #fff; font-style: italic; font-weight: 800; text-shadow: var(--g-edge); padding-bottom: 26px;
@@ -2061,22 +2061,22 @@ body {
 .snav > button[aria-current="page"] { color: #fff; background: none; text-shadow: var(--g-edge);
   border-image: url(/cc/img/x/ee5e32d14fa1.webp) 20 92 20 64 fill / 11px 44px 11px 30px; }
 .snav-adv { color: #9fd3dc; border-top-color: rgba(99, 212, 226, .18); }
-.snav .snav-adv .sw { background: #102c39; border-color: #2a5c6d; }
-.snav .snav-adv .sw i { background: #a9ced6; }
+.snav .snav-adv .sw { background: #1f1f31; border-color: #3b3b5a; }
+.snav .snav-adv .sw i { background: #c7c7d4; }
 .snav .snav-adv .sw.on { background: var(--g-teal); border-color: var(--g-teal-hi); }
-.snav-ver { color: #7fb4bf; }
-.snav .langdd .ld-btn { background: #13303e; color: #fff; border: 1px solid rgba(99, 212, 226, .45); border-radius: 99px; box-shadow: none; }
-.snav .langdd .ld-btn:hover { background: #1b4253; }
+.snav-ver { color: #aaaabb; }
+.snav .langdd .ld-btn { background: #222238; color: #fff; border: 1px solid rgba(99, 212, 226, .45); border-radius: 99px; box-shadow: none; }
+.snav .langdd .ld-btn:hover { background: #2d2d48; }
 
 /* the bar on top: teal into navy, the title like the game's */
-.hbar { background: linear-gradient(90deg, rgba(20, 84, 104, .9) 0, rgba(11, 36, 49, .88) 46%, rgba(8, 22, 31, .82) 100%);
+.hbar { background: linear-gradient(90deg, rgba(53, 53, 82, .9) 0, rgba(27, 27, 38, .88) 46%, rgba(14, 14, 20, .82) 100%);
   border-bottom: 2px solid rgba(99, 212, 226, .35); }
 .hbar h1 { font-style: italic; font-weight: 800; color: #fff; text-shadow: var(--g-edge); padding-right: 108px;
   background: url(data:image/webp;base64,UklGRjADAABXRUJQVlA4WAoAAAAQAAAArAAAJAAAQUxQSIwCAAABoHNreyLJeTQNA0tNy9xneGahV8vMzLxrZmZmVdmTGkPmH8B2xHZEITPbKYYKtKe/L/nyiJgA1N3JaOJLAKNBfgSg6uXz9eZFG+clWXtZSuoVnd7rNmwsA1coTEuGFHr0QjQxAKzNZFsBJnt53altjCa+DdB7jeycBjB+UNbv9N62YSMw/rJMdMsMoNznxaMT9UI0MQBszGQbAZpeXnVKHR3HooX/vgnQG9q974wXuNTLm2h3dPxgQzO5TqGeDCqU9Z6JJp4NsDfIFjnn3NyWrI76BdHEZwEW3ik7gHOu3pLNQ703mvhNCZh6p+w6cK6nJRtF/30btiR3KgwlLYWKXogmBoCNWZa1d9ttmwCme/HymahvjCa+DTDjFgWAnoWyeSW9t23YCDTOyWSNpNeLR3pQD9HEALA1k80HaHh5FfWN0cS3ATZmojtOA/Qsl/WW9aKJf5AG2VUTk+UK3ai/bMPh5Jw8tJ3ned4LMOSFS5cu7Ub9smjiYwDbbpatmwjMWCybUVSbG038HihOuzmX3HvlRHDdI166ZLgL9a9s6AMmXnmv6OZpRegaaolGu53a/dHEu4HyujyX3LwNKE/38hmor4omfgRQy2XnANS8fBD9r034bV5yXWj3njNWEq+I+rSn/zbheA9wOMiGAJoKFbXS3mjiW0Dn9DHZUYCKlzdRn/q5DSVg+tUKpF4R/Y+jhX/tKMH0nWOyoaSpUNG76n8THiyVYOOY7ChAxcubqC+OJn4GlMtB/MBVAF1ePoL+5zYMJlcoNJIRhS69p6OJ5wMcDvIWwHwvr6N+MJr4CkBvkJ8PUPPyftRnfW7Cj4NA43rZ9U2g6OWjE/QejyaeA3Dx47JhgGkKFfQBVlA4IH4AAABQBQCdASqtACUAPjEYi0QiIaEQhAAgAwS0gdgPQnQAAEWolXmsNSejra3eAS86dVq9IAAA/upFDc//5xL7Ie+TwP//7p6/7T1/2nr+Xpv40DSCzsGhlwshIoNdmvkto8UAJwtaO6hv4SXL7DKju4SlrrdRlvSqkFunYtg4AAA=) right center / 92px auto no-repeat; }
 @media (max-width: 640px) { .hbar h1 { padding-right: 0; background: none; } }
 
 /* panels: dark glass with a teal edge */
-.panel { background: rgba(10, 25, 35, .84); border-color: rgba(99, 212, 226, .22); box-shadow: 0 10px 26px rgba(0, 0, 0, .32);
+.panel { background: rgba(17, 17, 23, .84); border-color: rgba(99, 212, 226, .22); box-shadow: 0 10px 26px rgba(0, 0, 0, .32);
   -webkit-backdrop-filter: blur(5px); backdrop-filter: blur(5px); }
 #results h2, .panel > h2, .panel > h3 { font-style: italic; font-weight: 800; color: #fff; text-shadow: var(--g-edge);
   border-left: 4px solid var(--g-orange); padding-left: 10px; line-height: 1.15; }
@@ -2092,7 +2092,7 @@ body {
 .tb.sim.running:hover { background: none; }
 .tb:disabled, .tb[disabled] { filter: grayscale(.7) brightness(.8); }
 .tb b { background: rgba(0, 0, 0, .28); }
-.btools .sb-runs select { background-color: #0f2a37; border-color: #2a5c6d; }
+.btools .sb-runs select { background-color: #1e1e2e; border-color: #3b3b5a; }
 
 /* buttons in panels and windows: the game's pills */
 .btn { border: 0 solid transparent; border-radius: 0; background: none; color: #fff; text-shadow: 0 1px 2px rgba(0, 0, 0, .45);
@@ -2105,8 +2105,8 @@ body {
 .btn.ghost { border: 1px solid rgba(99, 212, 226, .35); border-image: none; border-radius: 99px; background: transparent; }
 
 /* filter chips: the game's tags */
-.chip { background: #13303e; color: var(--chip-ink); border-radius: 99px; padding: 4px 11px; }
-.chip:hover { background: #1b4253; }
+.chip { background: #222238; color: var(--chip-ink); border-radius: 99px; padding: 4px 11px; }
+.chip:hover { background: #2d2d48; }
 .chip.on { background: linear-gradient(180deg, #52cbdb, #2a9fb3); color: #fff; text-shadow: 0 1px 1px rgba(0, 0, 0, .35);
   box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .55), 0 2px 6px rgba(0, 0, 0, .3); }
 

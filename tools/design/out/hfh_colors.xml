@@ -1,17 +1,17 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- Fly High Hub: gemeinsame Farben (erzeugt aus hub/tokens.json mit tools/design/build.cjs, nicht von Hand ändern) -->
 <resources>
-  <color name="h_bg">#07141c</color>
-  <color name="h_bar">#0b1c27</color>
-  <color name="h_card">#0f2430</color>
-  <color name="h_card_hi">#143140</color>
-  <color name="h_up">#1b4051</color>
-  <color name="h_line">#24485a</color>
-  <color name="h_line_hi">#3b6a80</color>
+  <color name="h_bg">#0d0d12</color>
+  <color name="h_bar">#13131b</color>
+  <color name="h_card">#1b1b26</color>
+  <color name="h_card_hi">#23233a</color>
+  <color name="h_up">#2c2c48</color>
+  <color name="h_line">#2c2c40</color>
+  <color name="h_line_hi">#46466a</color>
   <color name="h_on">#ffffff</color>
-  <color name="h_text">#c6dbe2</color>
-  <color name="h_dim">#97b4bf</color>
-  <color name="h_faint">#7f9dab</color>
+  <color name="h_text">#c9c9d6</color>
+  <color name="h_dim">#a0a0b2</color>
+  <color name="h_faint">#8e8ea0</color>
   <color name="h_main">#ff9a2e</color>
   <color name="h_main_hi">#ffb155</color>
   <color name="h_main_lo">#f0801a</color>

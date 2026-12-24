@@ -1,12 +1,12 @@
 /* Fly High Hub – Hülle: eine gemeinsame Navigation für Wiki, CC-Simulator und Peak (Umbau 13.12.2026).
    Desktop: Leiste links mit 5 Bereichen + "Für Profis". Handy: Leiste unten + Menü-Schublade. */
-:root { color-scheme: dark; --accent:#63d4e2; --acc:var(--accent); --hot:var(--h-main); --hov:#112a37;
+:root { color-scheme: dark; --accent:#63d4e2; --acc:var(--accent); --hot:var(--h-main); --hov:#1e1e2e;
   /* gemeinsame Werte aus hub/tokens.json (theme.css), auch für die helle Hülle */
   --bg:var(--h-bg); --bar:var(--h-bar); --bar2:var(--h-card-hi); --line:var(--h-line); --fg:var(--h-text); --dim:var(--h-dim); --faint:var(--h-faint); --on:var(--h-on); --card:var(--h-card);
   --f-ui:"Libre Franklin","Franklin Gothic Medium",-apple-system,"Segoe UI",Roboto,Arial,sans-serif; --side:224px; --head:48px; --barh:0px; --top:calc(var(--head) + var(--barh)); --bot:0px; --ragt:0px; --accent-soft:rgba(99,212,226,.16); }
 body { --top:calc(var(--head) + var(--barh)); }
-/* Einheitlicher Look (13.12.2026): gleiche Farben, Schrift und Überschriften wie Wiki, CC-Simulator und Peak (Fly-High-Türkis auf Nachtblau) */
-html[data-hub-theme="light"] { color-scheme: light; --hov:#edf4f7; }
+/* Einheitlicher Look (13.12.2026): gleiche Farben, Schrift und Überschriften wie Wiki, CC-Simulator und Peak (Türkis auf fast Schwarz, seit 24.12.2026 dieselben Flächen wie der HFH Client) */
+html[data-hub-theme="light"] { color-scheme: light; --hov:#f0f0f7; }
 html[data-hub-theme="light"][data-hub-acc=""], html[data-hub-theme="light"]:not([data-hub-acc]) { --accent:#1f9fb3; }
 * { box-sizing: border-box; }
 html, body { margin:0; height:100%; background:var(--bg); color:var(--fg); overflow:hidden; font:14px/1.3 var(--f-ui); }
@@ -168,7 +168,7 @@ main#main iframe.on { display:block; }
 @keyframes spin { to { transform:rotate(360deg); } }
 
 /* Bereichs-Übersicht (#teams, #cards …): wird von der Hülle selbst gezeichnet, lädt keine App */
-#area { position:absolute; inset:0; overflow-y:auto; padding:22px clamp(14px,3vw,36px) 40px; display:none; background:radial-gradient(1100px 520px at 85% -10%, rgba(54,179,198,.22), transparent 60%), linear-gradient(180deg, var(--bar), var(--bg) 70%); }
+#area { position:absolute; inset:0; overflow-y:auto; padding:22px clamp(14px,3vw,36px) 40px; display:none; background:var(--bg); }
 html[data-hub-theme="plain"] #area, html[data-hub-theme="light"] #area { background:var(--bg); }
 #area.on { display:block; }
 #area h1 { margin:0 0 4px; font-size:28px; font-style:italic; font-weight:800; text-transform:uppercase; letter-spacing:.01em; color:var(--on); display:flex; align-items:center; gap:10px; }
@@ -185,7 +185,7 @@ html[data-hub-theme="plain"] #area, html[data-hub-theme="light"] #area { backgro
 #area .back { display:inline-block; margin-top:26px; color:var(--accent); font-weight:700; }
 
 /* ---------- Fenster "Anpassen" ---------- */
-#prefs { display:none; position:fixed; inset:0; z-index:60; background:rgba(2,8,12,.6); padding:min(6vh,48px) 12px; overflow-y:auto; }
+#prefs { display:none; position:fixed; inset:0; z-index:60; background:rgba(5,5,8,.6); padding:min(6vh,48px) 12px; overflow-y:auto; }
 #prefs.on { display:block; }
 #prefs .pbox { max-width:800px; margin:0 auto; background:var(--bar); border:1px solid var(--line); border-top:3px solid var(--accent); border-radius:14px; padding:16px 18px 14px; box-shadow:0 20px 60px rgba(0,0,0,.5); }
 #prefs .phead { display:flex; align-items:center; }
@@ -291,7 +291,7 @@ html[data-hub-theme="plain"] #area, html[data-hub-theme="light"] #area { backgro
   #bottom .mid.cur { color:var(--on); }
   #bottom .mid.cur i { background:color-mix(in srgb, var(--h-main) 30%, var(--h-card-hi)); }
   html[data-hub-theme="light"] #bottom .mid:not(.cur) { color:#9a5600; }
-  html[data-hub-theme="light"] #bottom .mid i { box-shadow:0 0 0 4px var(--bar), 0 4px 12px rgba(11,28,39,.22); }
+  html[data-hub-theme="light"] #bottom .mid i { box-shadow:0 0 0 4px var(--bar), 0 4px 12px rgba(19,19,27,.22); }
   /* Läuft im Rahmen ein Match (CC und Peak setzen data-spielt), liegt dort unten die Spielerleiste: solange ragt der Knopf nicht hinein */
   :root:has(main#main iframe.on[data-spielt]) { --ragt:0px; }
   :root:has(main#main iframe.on[data-spielt]) #bottom .mid i { width:32px; height:32px; margin-top:-4px; font-size:17px; box-shadow:none; }
@@ -355,8 +355,8 @@ html[data-hub-theme="plain"] #area, html[data-hub-theme="light"] #area { backgro
   #area .cards:not(.lead):not(.rows):not(.sm) .card:last-child:nth-child(odd) { grid-column:1 / -1; min-height:0; }   /* einzelne letzte Kachel über die ganze Breite */
   #area .cards.rows { grid-template-columns:1fr; }
 }
-html[data-hub-theme="light"] #area .card { box-shadow:0 1px 2px rgba(11,28,39,.08); }
-html[data-hub-theme="light"] #area .card:hover { box-shadow:0 10px 24px rgba(11,28,39,.14); }
+html[data-hub-theme="light"] #area .card { box-shadow:0 1px 2px rgba(19,19,27,.08); }
+html[data-hub-theme="light"] #area .card:hover { box-shadow:0 10px 24px rgba(19,19,27,.14); }
 
 /* Weitermachen: zuletzt geöffnete Seiten als Chips */
 #area .recent { display:flex; flex-wrap:wrap; gap:8px; }
@@ -415,7 +415,7 @@ html[data-hub-theme="light"] #area .card:hover { box-shadow:0 10px 24px rgba(11,
 }
 
 /* ---------- Anpinnen (15.12.2026): 📌 neben „Link kopieren“, Pins in der Leiste, Liste unter ⚙️ Anpassen ---------- */
-#crumbs .pinb { flex:none; display:inline-flex; align-items:center; gap:5px; height:28px; margin-left:2px; padding:0 9px; border:1px solid var(--line, #24485a); border-radius:8px; background:transparent; color:var(--dim); cursor:pointer; font:inherit; font-size:12.5px; font-weight:600; }
+#crumbs .pinb { flex:none; display:inline-flex; align-items:center; gap:5px; height:28px; margin-left:2px; padding:0 9px; border:1px solid var(--line, #2c2c40); border-radius:8px; background:transparent; color:var(--dim); cursor:pointer; font:inherit; font-size:12.5px; font-weight:600; }
 #crumbs .pinb span[aria-hidden] { filter:grayscale(1) opacity(.75); font-size:13px; }
 #crumbs .pinb:hover { background:var(--bar2); color:var(--on); }
 #crumbs .pinb[aria-pressed="true"] { color:var(--hot, #f6a53a); border-color:currentColor; }
@@ -435,15 +435,15 @@ body.has-how #crumbs .tvid { display:none; }   /* dann steht „So geht's“ im 
 @media (max-width:899px) { #crumbs .tvid { padding:0; width:30px; justify-content:center; } #crumbs .tvid .lg { display:none; } }
 #tvbox { position:fixed; inset:0; z-index:9999; display:none; place-items:center; background:rgba(0,0,0,.72); padding:16px; }
 #tvbox.on { display:grid; }
-#tvbox .in { width:min(1100px, 100%); background:var(--surface, #10202a); border:1px solid var(--line, #24485a); border-radius:12px; overflow:hidden; box-shadow:0 20px 60px rgba(0,0,0,.5); }
+#tvbox .in { width:min(1100px, 100%); background:var(--surface, #171720); border:1px solid var(--line, #2c2c40); border-radius:12px; overflow:hidden; box-shadow:0 20px 60px rgba(0,0,0,.5); }
 #tvbox .hd { display:flex; align-items:center; gap:8px; padding:8px 10px; color:var(--on, #fff); font-size:13px; }
 #tvbox .hd b { margin-right:auto; font-size:14px; }
-#tvbox .hd button { border:1px solid var(--line, #24485a); background:transparent; color:var(--dim, #9fb3bf); border-radius:7px; padding:3px 9px; cursor:pointer; font:inherit; }
+#tvbox .hd button { border:1px solid var(--line, #2c2c40); background:transparent; color:var(--dim, #afafbf); border-radius:7px; padding:3px 9px; cursor:pointer; font:inherit; }
 #tvbox .hd .x { font-size:18px; line-height:1; padding:2px 9px; }
 #tvbox video { display:block; width:100%; aspect-ratio:16/9; background:#000; }
 
 /* Schalter CC | Peak für zusammengelegte Seiten (17.12.2026): Simulator, Inventory, Videos, Team Coach, Tierlist, Regeln */
-#crumbs .twsw { flex:none; display:inline-flex; margin-left:8px; padding:2px; border-radius:9px; background:var(--bar2, #12303f); border:1px solid var(--line, #24485a); }
+#crumbs .twsw { flex:none; display:inline-flex; margin-left:8px; padding:2px; border-radius:9px; background:var(--bar2, #222238); border:1px solid var(--line, #2c2c40); }
 #crumbs .twsw button { height:26px; min-width:52px; padding:0 12px; border:0; border-radius:7px; background:transparent; color:var(--dim); cursor:pointer; font:inherit; font-size:13px; font-weight:800; letter-spacing:.02em; }
 #crumbs .twsw button:hover { color:var(--on); }
 #crumbs .twsw button[aria-checked="true"] { background:var(--h-sel); color:var(--h-on-sel); }
@@ -529,8 +529,8 @@ body.has-how #crumbs .tvid { display:none; }   /* dann steht „So geht's“ im 
 #side .wrongOpen { flex:none; gap:12px; min-height:44px; margin:2px 4px 6px; padding:7px; font-weight:600; } #side .wrongOpen svg { color:var(--dim); stroke-linejoin:round; }
 .hwin { position:fixed; inset:0; width:min(540px, 100vw - 32px); max-width:none; height:fit-content; max-height:min(100dvh - 32px, 760px); margin:auto; padding:0; overflow:hidden; border:1px solid var(--line); border-top:3px solid var(--accent); border-radius:14px; background:var(--h-bar); color:var(--h-text); box-shadow:var(--h-sh-pop); font:400 var(--h-t-m)/1.45 var(--h-f-ui); }
 .hwin[open] { display:flex; } .hwin:not([open]) { display:none; }
-.hwin::backdrop { background:rgba(2,8,12,.62); }
-.hwin.old { z-index:70; box-shadow:0 0 0 100vmax rgba(2,8,12,.62); }
+.hwin::backdrop { background:rgba(5,5,8,.62); }
+.hwin.old { z-index:70; box-shadow:0 0 0 100vmax rgba(5,5,8,.62); }
 .hwin .wf { display:flex; flex-direction:column; flex:1; min-width:0; min-height:0; }
 .hwin header { display:flex; align-items:center; gap:8px; padding:12px 12px 4px 20px; }
 .hwin h2 { flex:1; min-width:0; margin:0; color:var(--h-on); font:italic 800 21px/1.15 var(--h-f-ui); text-transform:uppercase; } .hwin h2 i { font-style:normal; }

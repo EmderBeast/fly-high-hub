@@ -9,7 +9,7 @@
 .vs-bar { margin: 0 0 10px; }
 
 /* Portrait rund mit Seltenheits-Farbe wie im Spiel */
-.vs-f { display: block; flex: none; width: 56px; height: 56px; border-radius: 50%; overflow: hidden; border: 3px solid var(--rc, #7d838c); background: #0b1c27; }
+.vs-f { display: block; flex: none; width: 56px; height: 56px; border-radius: 50%; overflow: hidden; border: 3px solid var(--rc, #818194); background: #13131b; }
 .vs-f img { display: block; width: 100%; height: 100%; object-fit: cover; }
 .vs-ff { display: inline-flex; flex: none; } .vs-ff .vs-f + .vs-f { margin-left: -14px; }
 
