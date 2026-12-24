@@ -217,5 +217,5 @@
     return list.filter((p, i) => list.findIndex(q => q.includes(p[0]) && q.includes(p[1])) === i).slice(0, max);
   }
 
-  return { EPS, OPP, SIDES, apart, verdict, cc, peak, release, rival, start, chips, person };
+  return { EPS, OPP, SIDES, apart, verdict, cc, peak, release, rival, start, chips, person, strongest };
 });
