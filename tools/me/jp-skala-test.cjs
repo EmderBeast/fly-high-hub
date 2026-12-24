@@ -109,8 +109,8 @@ const rechne = jpTop => { const r = S.plan(klein(jpTop), konto(OWN)); return { r
 {
   const mean = a => a.reduce((x, y) => x + y, 0) / a.length, N = (D.cc.neu || {}).gl && D.cc.neu.gl.m ? D.cc.neu.gl : null, je = (x, f) => mean(['r', 'p', 'q', 'b'].map(o => x[9][o] * f(o) / (N ? N.m[o] / 100 : 1)));
   const inGl = x => je(x, o => top[o]), hierGl = x => N ? je(x, () => 1) : x[2];
-  // die neuen Bestteams: nichts fehlt, oder bis zu zwei wichtige Karten (3 bis 20 %) und beliebige, die wenig bringen
-  const neueT = has => { if (!N) return 0; const f = Object.keys(N.ohne).filter(id => !has(+id)), g = f.filter(id => N.ohne[id] >= 3); return g.length > 2 || g.some(id => N.ohne[id] >= 20) ? 0 : 100 * f.reduce((a, id) => a * (1 - N.ohne[id] / 100), 1); };
+  // die neuen Bestteams: je Boss die gemessenen Verluste der fehlenden Karten malgenommen, dann das Mittel. Ohne den Hauptangreifer zählen sie nicht
+  const neueT = has => !N || !has(N.main) ? 0 : mean(Object.values(N.tabs).map(t => 100 * Object.entries(t.ohne).reduce((a, [id, [v]]) => has(+id) ? a : a * (1 - v / 100), 1)));
   const hier = new Set([...D.cc.gl.filter(x => x[1] !== 'L').flatMap(x => [...x[5], ...x[6], x[7]]), ...[...D.peak.def, ...D.peak.atk].filter(t => t.g === 1).flatMap(t => [...t.s, ...(t.e || []), ...(t.bench || []), t.li])]);   // Karten, die in den Global-Listen stehen
   const best = has => Math.max(0, neueT(has), ...D.cc.gl.filter(x => x[1] !== 'L' && x[5].every(id => !id || has(id))).map(hierGl), ...D.cc.jp.filter(x => x[1] !== 'L' && [...x[5], ...x[6], hier.has(x[7]) ? 0 : x[7]].every(id => !id || has(id))).map(inGl));
   const neu = new Set(S.upcoming(D, 'gl', NOW).map(c => c.id)), viel = [], heute = [], satz = [], unnuetz = [], laenge = []; let n = 0, mitJp = 0, ganz = 0;
@@ -163,13 +163,28 @@ const rechne = jpTop => { const r = S.plan(klein(jpTop), konto(OWN)); return { r
 if ((D.cc.neu || {}).gl && D.cc.neu.gl.m) {
   const N = D.cc.neu.gl, T = C.bestAvg.tabs, name = id => D.cards[id][0], da = new Map(D.rel.chars.map(x => [x[0], x[1]])), alle = Object.keys(D.cards).map(Number).filter(id => !da.has(id) || da.get(id) && da.get(id) <= NOW.toISOString()), stand = (O, now = NOW) => { const u = S.overview(D, 'gl', new Set(O), now).cc, r = S.plan(D, konto(O, now)); return { u, r, v: u.base, g: new Map(u.gains.map(x => [x.id, x.d])) }; };
   ok(['r', 'p', 'q', 'b'].every(o => Math.abs(N.m[o] - 100 * T['b_g_' + o].avg / avg['b_g_' + o]) < 0.06) && Object.values(N.m).every(v => v >= 100 + N.from - 1 && v <= 100 + N.to + 1), `Vorsprung der neuen Teams je Boss: ${JSON.stringify(N.m)} (auf der CC-Seite steht ${N.from} bis ${N.to} %)`);
-  const im = id => ['r', 'p', 'q', 'b'].filter(o => { const t = D.cc.best['b_g_' + o]; return t.s.concat(t.li, t.bench).includes(id); }).length; ok(Object.keys(N.ohne).every(id => im(+id) > 0) && N.ohne[N.row[8]] > 30 && D.cc.best[N.row[11]].s.join() === N.row[5].join(), `${Object.keys(N.ohne).length} Karten zählen in den neuen Teams: ${Object.entries(N.ohne).sort((a, b) => b[1] - a[1]).map(([id, v]) => name(id) + ' ' + v).join(', ')}`);
-  const voll = stand(alle); ok(Math.abs(voll.v - 100) < 0.01 && voll.u.best.tab && !voll.u.gains.length, `alle ${alle.length} Karten, die es in Global gibt: ${f1(voll.v)} % des stärksten Teams, keine Karte bringt noch etwas`);
-  const mies = []; for (const id of Object.keys(N.ohne).map(Number).filter(id => N.ohne[id] < 20)) { const x = stand(alle.filter(y => y !== id)), soll = 100 - N.ohne[id];   // das beste Team der Tierliste kann ohne die Karte schon besser sein
-    if (x.u.best.tab ? Math.abs(x.v - soll) > 0.06 : x.v < soll) mies.push(`${name(id)}: ${f1(x.v)} % statt ${f1(soll)}`); if (Math.abs((x.g.get(id) || 0) - (100 - x.v)) > 0.06) mies.push(`${name(id)}: ${f1(x.v)} %, Gewinn ${x.g.get(id)}`); }
+  const O4 = ['r', 'p', 'q', 'b'], mittel = f => O4.reduce((a, o) => a + f(N.tabs[o]) / 4, 0), verlust = id => mittel(t => (t.ohne[id] || [0])[0]), karten = [...new Set(O4.flatMap(o => Object.keys(N.tabs[o].ohne).map(Number)))].sort((a, b) => verlust(b) - verlust(a)), figur = id => C.chars.find(c => c.id === id).name.replace(/\s*\(.*\)\s*$/, '').trim();
+  ok(O4.every(o => { const t = N.tabs[o], B = D.cc.best[t.k]; return t.k === 'b_g_' + o && t.s.join() === B.s.join() && t.li === B.li && [...new Set(B.s.concat(B.li, B.bench))].sort().join() === Object.keys(t.ohne).map(Number).sort().join() && t.ohne[N.main][0] > 30 && Object.values(t.ohne).every(([v, wer]) => v >= 0 && D.cards[wer]); }) && karten[0] === N.main,
+    `die vier neuen Teams stehen so da wie auf der CC-Seite, je Karte mit Verlust und Ersatz. Im Mittel: ${karten.map(id => name(id) + ' ' + f1(verlust(id))).join(', ')}`);
+  const voll = stand(alle); ok(Math.abs(voll.v - 100) < 0.01 && voll.u.best.neu && !voll.u.gains.length, `alle ${alle.length} Karten, die es in Global gibt: ${f1(voll.v)} % des stärksten Teams, keine Karte bringt noch etwas`);
+  const mies = []; for (const id of karten.slice(1)) { const x = stand(alle.filter(y => y !== id)), soll = 100 - verlust(id);   // das beste Team der Tierliste kann ohne die Karte schon besser sein
+    if (x.u.best.neu ? Math.abs(x.v - soll) > 0.06 : x.v < soll) mies.push(`${name(id)}: ${f1(x.v)} % statt ${f1(soll)}`); const g = 100 - x.v; if (g >= 1 && Math.abs((x.g.get(id) || 0) - g) > 0.06) mies.push(`${name(id)}: ${f1(x.v)} %, Gewinn ${x.g.get(id)}`); }
   ok(!mies.length, `fehlt eine einzelne Karte, nennt „Für dich“ sie mit ihrem Wert${mies.length ? ' – ' + mies.join('; ') : ''}`);
-  // ohne die neuen Karten zählen die Teams der Tierliste, gemessen an den neuen: das beste davon macht 100 / 115 = 87 %
-  const alt = stand(alle.filter(id => !(N.ohne[id] >= 3) || D.cc.gl[0][5].includes(id))), vor = Math.max(...D.cc.gl.map(x => x[2])); ok(alt.v < vor - 8 && alt.v > 100 * vor / (N.to + 105) && !alt.u.best.tab, `nur die Teams der Tierliste: ${f1(alt.v)} % statt ${f1(vor)} %`);
+  // ohne den Hauptangreifer zählen die Teams der Tierliste, gemessen an den neuen: das beste davon macht 100 / 115 = 87 %
+  const alt = stand(alle.filter(id => id !== N.main)), vor = Math.max(...D.cc.gl.filter(x => !x[5].includes(N.main)).map(x => x[2])); ok(alt.v < vor && alt.v > 100 * vor / (N.to + 105) && !alt.u.best.neu && Math.abs(alt.g.get(N.main) - (100 - alt.v)) < 0.06, `ohne ${name(N.main)} nur die Teams der Tierliste: ${f1(alt.v)} % statt ${f1(vor)} %, mit ihm wieder 100 %`);
+  // Es fehlen zufällig zwei bis neun Karten: je Boss die Verluste malgenommen, eine Karte mehr macht nie schlechter, und im gezeigten Team steht kein Spieler doppelt
+  let w = 7; const zuf = n => (w = (w * 48271) % 2147483647) % n, falsch = [], ersatz = new Set(); let bis = 0;
+  for (let i = 0; i < 60; i++) {
+    const weg = new Set(); while (weg.size < 2 + i % 8) weg.add(i % 3 ? karten[1 + zuf(karten.length - 1)] : alle[zuf(alle.length)]); weg.delete(N.main);
+    const O = new Set(alle.filter(id => !weg.has(id))), u = S.overview(D, 'gl', O, NOW).cc, r = u.best, wer = [...weg].map(name).join(', '); if (!r.neu) continue; bis = Math.max(bis, [...weg].filter(id => verlust(id) >= 1).length);
+    const soll = mittel(t => 100 * Object.entries(t.ohne).reduce((a, [id, [v]]) => weg.has(+id) ? a * (1 - v / 100) : a, 1)); if (Math.abs(r.v - soll) > 0.01) falsch.push(`${wer}: ${f1(r.v)} statt ${f1(soll)}`);
+    if (r.fehlt.join() !== karten.filter(id => weg.has(id) && verlust(id) >= 1).join()) falsch.push(`${wer}: als fehlend genannt ${r.fehlt.map(name)}`);
+    for (const o of O4) { const t = S.gegen(r, o), da = [...new Set(t.s.concat(t.e, t.li, t.bank))].filter(id => O.has(id)); Object.values(t.statt).forEach(id => ersatz.add(id));
+      if (new Set(da.map(figur)).size < da.length) falsch.push(`${wer}, ${o}: ein Spieler doppelt (${da.map(name)})`); if (Object.entries(t.statt).some(([a, b]) => O.has(+a) || !O.has(b)) || t.best[0] !== o) falsch.push(`${wer}, ${o}: Ersatz ${JSON.stringify(t.statt)}`); }
+    const plus = [...weg][0], v2 = S.overview(D, 'gl', new Set([...O, plus]), NOW).cc.base; if (v2 < u.base - 0.001) falsch.push(`${wer}: mit ${name(plus)} schlechter`);
+  }
+  ok(!falsch.length && bis > 3 && ersatz.size > 4, `bis zu ${bis} fehlende Karten: Wert, Ersatz (${ersatz.size} verschiedene) und Hinweis stimmen${falsch.length ? ' – ' + falsch.slice(0, 4).join('; ') : ''}`);
+  { const O = new Set(alle.filter(id => ![5205, 5102].includes(id))), r = S.plan(D, konto([...O], NOW)), de = S.text(D, r, 'de'), en = S.text(D, r, 'en'); ok(/rund um Korai WS, noch ohne Shirabu BB und Sugawara AS\)/.test(de) && /around Korai WS, still without Shirabu BB and Sugawara AS\)/.test(en), 'der Text für den Bot sagt, was vom neuen Bestteam noch fehlt'); }
   ok(S.plan(Object.assign({}, D, { cc: Object.assign({}, D.cc, { neu: undefined }) }), konto(alle, NOW)).cc.now.v > 99, 'eine Datendatei ohne die neuen Teams rechnet wie vorher');
 }
 console.log(bad ? `\n${bad} Fehler` : '\nAlles ok'); process.exit(bad ? 1 : 0);

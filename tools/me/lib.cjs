@@ -40,7 +40,7 @@ function cc(html) {
     if (!t) continue;
     const ids = o => o && o.id ? +o.id : null;
     best[k] = { s: [1, 2, 3, 4, 5, 6].map(p => ids(t.slots && t.slots[p])), li: ids(t.libero), bench: (t.bench || []).map(ids).filter(Boolean),
-      subs: (t.subs || []).filter(x => x && x.in).map(x => ({ r: x.afterRally, out: +x.out, in: +x.in })), coach: t.coach && t.coach.id ? +t.coach.id : null };
+      subs: (t.subs || []).filter(x => x && x.in).map(x => ({ r: x.afterRally, out: +x.out, in: +x.in })), coach: t.coach && t.coach.id ? +t.coach.id : null, trick: t.concedeFirst ? 1 : undefined };
   }
   return {
     version: jsAfter(html, 'HFH.VERSION =') || '',

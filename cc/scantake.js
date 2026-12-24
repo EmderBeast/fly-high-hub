@@ -103,6 +103,7 @@
   // Potentials, Memories, Wechseln und Coach. Ohne sie spielten alle mit Standardwerten, und hier ständen andere Zahlen als auf der Seite davor.
   // Der Reiter steht für sich (solo in cc/index.html): sonst zählten Karten, die dir fehlen, danach als deine. Ein Vergleich öffnet im Testlabor, voll
   // ausgebaut wie gemessen. Ein Team aus „Für dich“ öffnet in „Mein Account“: mit deinen Werten, Cheers und Bonds, und Vorschläge kommen aus deinem Kader
+  // tab = Reiter der „Besten Teams“, opp = gegen diesen Boss, statt = {Karte, die dir fehlt: wer auf ihrem Platz spielt}, fehlt = Karten im Team, die du nicht hast
   const NR = [1, 2, 3, 4, 5, 6], SPEC = {receive: 'Receive', power: 'Power', quick: 'Quick', block: 'Block'};
   const lineup = T => NR.map(p => (T.slots[p] || {}).id || 0).join() + '|' + ((T.libero || {}).id || 0);
   const pots = q => q.pot && (q.pot.set4 || q.pot.set2 || Object.values(q.pot.buff || {}).some(v => +v) || (q.pot.slots || []).some(Boolean)) ? q.pot : null;
@@ -113,13 +114,21 @@
     const {S} = A, reg = h.reg === 'jp' ? 'jp' : 'gl', all = [h].concat(h.more || []).filter(t => t && t.team), duel = !!h.duel, prof = duel ? 'lab' : 'mine';
     A.setMode('cc'); A.switchProfile(prof); if (A.VER().v !== reg) A.setVer(reg, A.VER().us);
     // Ein Vergleich braucht für beide denselben Boss: in Global den dieser Woche, in JP (Reihenfolge nicht bekannt) den, gegen den die erste Karte am besten ist
-    const spec = !duel ? '' : reg === 'gl' ? A.ccWeekBoss().spec : h.sp, mine = S.profiles.mine.roster || {};
+    const spec = !duel ? (SPEC[h.opp] ? h.opp : '') : reg === 'gl' ? A.ccWeekBoss().spec : h.sp, mine = S.profiles.mine.roster || {};
     // Eigene Werte gehen vor. Noch keine eingetragen (Level 80, alle Skills voll, keine Memory, keine Potentials, so legt „Meine Karten“ sie an): gemessene Ausrüstung
     const bare = r => { const d = A.PL(r.id).skill || {}; return !r.memory && !pots(r) && (+r.lv || 80) === 80 && ['S1', 'S2', 'S3', 'S4'].every(k => (+(r.skill || {})[k] || 0) === (+d[k] || 0)); };
     const own = q => { const r = q && !duel && mine[q.id]; if (!r || bare(r)) return q; const pl = A.clone(r); delete pl.fresh; A.fixRes(pl); return pl; };
+    // Wer für eine fehlende Karte einspringt, bringt Potentials und Memory aus seinem eigenen gemessenen Team mit, sonst die Potentials aus dem Guide
+    const leute = T => [...Object.values(T.slots), T.libero, ...(T.bench || [])].filter(Boolean), einsetzen = (T, statt, sp) => Object.entries(statt || {}).forEach(([weg, neu]) => {
+      weg = +weg; neu = +neu; if (!A.ch(neu)) return; const Q = A.ptTeam(reg, neu, sp), gp = A.guidePresets(neu)[0];
+      const p = Q && leute(Q).find(x => x.id === neu) || Object.assign(A.PL(neu), gp ? {pot: A.clone(gp.pot)} : {}), da = x => x && x.id === weg ? A.clone(p) : x;
+      NR.forEach(k => { T.slots[k] = da(T.slots[k]); }); T.libero = da(T.libero); T.bench = (T.bench || []).map(da);
+      (T.subs || []).forEach(u => { if (+u.out === weg) u.out = neu; if (+u.in === weg) u.in = neu; });
+      if (+T.blockLead === weg) T.blockLead = A.ch(neu).pos === 'MB' ? neu : null; if (+T.finisher === weg) { delete T.finisher; delete T.finishPoint; }   // Punktmacher ist er wegen seiner eigenen R4
+    });
     const build = t => {
       // tab = eins der „Besten Teams“ dieser Seite, das die Tierliste (und damit PTEAM) noch nicht kennt
-      let T = !duel && t.tab && A.fixedTeam ? A.fixedTeam(t.tab) : A.ptTeam(t.from === 'jp' ? 'jp' : reg, +t.pt, spec || t.sp); const seen = plain(A, t.team, id => A.ch(+id) ? A.PL(+id) : null);
+      let T = !duel && t.tab && A.fixedTeam ? A.fixedTeam(t.tab) : A.ptTeam(t.from === 'jp' ? 'jp' : reg, +t.pt, spec || t.sp); if (T && t.tab) einsetzen(T, t.statt, spec || t.sp); const seen = plain(A, t.team, id => A.ch(+id) ? A.PL(+id) : null);
       if (!T || (!duel && lineup(T) !== lineup(seen))) T = seen;   // andere Aufstellung als auf der Seite davor: dann gilt die Seite
       NR.forEach(p => { T.slots[p] = own(T.slots[p]); }); T.libero = own(T.libero); T.bench = (T.bench || []).map(own);
       if (T.coach) delete T.coach.uid;   // ohne uid gehört der Coach nur zu diesem Team
@@ -134,7 +143,7 @@
     const wk = reg === 'gl' && A.ccWeekBoss(), boss = wk ? `${wk.school} (${SPEC[spec]})` : (de() ? 'gegen ' : 'against ') + SPEC[spec];
     const open = n => () => { const k = S.teams.findIndex(t => t.hub === n.hub); if (S.prof === prof && k >= 0) { A.switchTeam(k); document.getElementById('court').scrollIntoView({behavior: 'smooth', block: 'start'}); } };
     if (duel && list.length > 1) HFH.duell(list.map((t, i) => ({name: t.name.slice(0, -vs.length), team: S.teams[at[i]].team, open: open(t)})), {boss, back: h.back});
-    else simAndImprove(A, () => estNote(null));
+    else simAndImprove(A, () => fehltNote((h.fehlt || []).map(id => A.ch(+id)).filter(Boolean).map(c => c.name.replace(/[A-Z]{2,}/g, w => w[0] + w.slice(1).toLowerCase()))));   // in den Spieldaten steht KOSHI SUGAWARA (After-School)
     return true;
   }
   // Werte aus dem Scanner auf einen Spieler legen: Level, R (über die Skill-Stufen), Memory, Potentials
@@ -171,16 +180,24 @@
     }
   }
   // Hinweis über "Verbesserungen finden", solange Werte fehlen
-  function estNote(n) {
-    document.querySelectorAll('.scan-est').forEach(x => x.remove()); if (n == null) return;   // null = Team aus dem Hub, nicht aus dem Scanner
+  function hinweis(html, warnung) {
+    document.querySelectorAll('.scan-est').forEach(x => x.remove()); if (!html) return;
     const el = document.getElementById('imp'); if (!el || !el.parentNode) return;
     const d = document.createElement('div'); d.className = 'scan-est';
-    d.style.cssText = 'margin:8px 0 10px;padding:10px 12px;border-radius:10px;font-size:14px;line-height:1.4;' + (n ? 'background:rgba(243,179,61,.12);border:1px solid rgba(243,179,61,.45);color:#f6d38f' : 'background:rgba(70,224,220,.10);border:1px solid rgba(70,224,220,.4);color:#bdf3f1');
-    d.innerHTML = n
+    d.style.cssText = 'margin:8px 0 10px;padding:10px 12px;border-radius:10px;font-size:14px;line-height:1.4;' + (warnung ? 'background:rgba(243,179,61,.12);border:1px solid rgba(243,179,61,.45);color:#f6d38f' : 'background:rgba(70,224,220,.10);border:1px solid rgba(70,224,220,.4);color:#bdf3f1');
+    d.innerHTML = html; el.parentNode.insertBefore(d, el);
+  }
+  function estNote(n) {
+    hinweis(n
       ? (de() ? `<b>Schätzung mit Standardwerten:</b> Für ${n} Spieler aus dem Scan fehlen Angaben (gerechnet mit Level 80, R6, ohne Memory, ohne Potentials). Vorschläge zu Memories und Potentials fallen dadurch zu groß aus, nimm die Prozente nur als grobe Richtung.`
         : `<b>Estimate with standard values:</b> ${n} scanned player${n === 1 ? ' has' : 's have'} no values (counted as level 80, R6, no memory, no potentials). Suggestions about memories and potentials come out too big; take the percentages as a rough direction only.`)
-      : (de() ? '<b>Team aus dem Scanner:</b> alle Spieler mit deinen Werten.' : '<b>Team from the scanner:</b> all players with your values.');
-    el.parentNode.insertBefore(d, el);
+      : (de() ? '<b>Team aus dem Scanner:</b> alle Spieler mit deinen Werten.' : '<b>Team from the scanner:</b> all players with your values.'), !!n);
+  }
+  // Team aus „Für dich“, zu dem dir noch Karten fehlen: Sie spielen hier voll ausgebaut mit, dein Ergebnis im Spiel liegt also darunter
+  function fehltNote(N) {
+    const u = de() ? ' und ' : ' and ', wer = N.length > 1 ? N.slice(0, -1).join(', ') + u + N[N.length - 1] : N[0];
+    hinweis(N.length && (de() ? `<b>Dir ${N.length > 1 ? 'fehlen' : 'fehlt'} noch:</b> ${wer}. Hier ${N.length > 1 ? 'spielen sie' : 'spielt er'} voll ausgebaut mit, ohne ${N.length > 1 ? 'sie' : 'ihn'} kommst du auf weniger Punkte.`
+      : `<b>You don’t have yet:</b> ${wer}. Here ${N.length > 1 ? 'they play' : 'he plays'} fully built; without ${N.length > 1 ? 'them' : 'him'} you score less.`), true);
   }
 
   function takeOwn() {

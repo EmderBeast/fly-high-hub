@@ -64,27 +64,41 @@
   // Hw), und need in strongest() würde dann kein JP-Team mehr gelten lassen, obwohl ohne sie nur wenige Prozent fehlen
   const zeile = x => ({ id: x[0], t: x[1], v: x[2], best: x[4], s: x[5], e: x[6], li: x[7], main: x[8], per: x[9] || {}, bank: x[10] || [] }), mitte = a => a.reduce((x, y) => x + y, 0) / a.length;
   // Was ist „das stärkste Team“? Die Tierliste zählt in Prozent der Bestteams, mit denen sie gerechnet ist. Gibt es inzwischen stärkere (D.cc.neu, gebaut
-  // von tools/me/build.cjs, seit 24.12.2026), sind die 100 %: Alle Werte werden daran gemessen, und die neuen Teams stehen als eigene Einträge dabei
-  const neuIn = (D, reg) => { const N = (D.cc.neu || {})[reg]; return N && N.m && N.row ? N : null; };
+  // von tools/me/build.cjs, seit 24.12.2026), sind die 100 %: Alle Werte werden daran gemessen (anMarke), und die neuen Teams zählen mit (neuRow)
+  const neuIn = (D, reg) => { const N = (D.cc.neu || {})[reg]; return N && N.m && N.tabs ? Object.assign({ wer: id => String((D.cards[id] || [id])[0]).split(' ')[0] }, N) : null; };   // wer: „Kunimi SpF“ -> „Kunimi“
   function anMarke(r, m) {   // m = {Boss: so viel % macht das neue Team vom alten}
     const k = Object.keys(m), per = Object.fromEntries(Object.entries(r.per).map(([o, v]) => [o, m[o] ? 100 * v / m[o] : v]));
     return Object.assign({}, r, { per, v: k.every(o => o in per) ? mitte(k.map(o => per[o])) : 100 * r.v / mitte(k.map(o => m[o])) });
   }
   function ccRows(D, reg) {
     const N = neuIn(D, reg), rows = (D.cc[reg] || []).filter(x => x[1] !== 'L').map(zeile);
-    return N ? neueRows(N).concat(rows.map(r => anMarke(r, N.m))) : rows;
+    return N ? rows.map(r => anMarke(r, N.m)) : rows;
   }
-  // Die neuen Bestteams als Einträge: einmal komplett, dazu mit bis zu zwei fehlenden wichtigen Karten und ohne die, die nur wenig bringen (N.ohne = so viel
-  // Prozent kostet es, wenn dort der beste andere steht; einzeln gemessen, mehrere werden malgenommen). need = was man dafür braucht, tab = Reiter auf der
-  // CC-Seite. Fehlt mehr, wäre das nur noch geraten, dann zählen die gemessenen Teams der Tierliste
-  function neueRows(N) {
-    const r = zeile(N.row), ids = Object.keys(N.ohne).map(Number), klein = ids.filter(id => N.ohne[id] < 3), gross = ids.filter(id => N.ohne[id] >= 3 && N.ohne[id] < 20), out = [];
-    for (const g of [[], ...gross.map(id => [id]), ...gross.flatMap((id, i) => gross.slice(i + 1).map(x => [id, x]))]) for (let b = 0; b < 1 << klein.length; b++) {
-      const aus = klein.filter((id, i) => b >> i & 1).concat(g), f = aus.reduce((a, id) => a * (1 - N.ohne[id] / 100), 1);
-      out.push(Object.assign({}, r, { v: r.v * f, per: Object.fromEntries(Object.entries(r.per).map(([o, v]) => [o, v * f])), need: ids.filter(id => !aus.includes(id)), neu: true, tab: N.row[11] }));
+  // Die vier neuen Bestteams (eins je Boss) mit den Karten, die du hast (hat = id => ja/nein), als ein Eintrag wie in der Tierliste: Auch dort hat eine
+  // Karte je Boss ihr eigenes Team. Fehlt dir eine Karte, steht auf ihrem Platz der beste andere, und der gemessene Verlust geht ab, bei mehreren
+  // malgenommen. Ohne den Hauptangreifer ist es ein anderes Team, dann null.
+  //   je     {Boss: {s, e, li, bank, tab, best, statt, trick}}. Gezeigt wird das Team mit dem höchsten Wert, gegen(r, Boss) nimmt ein anderes
+  //   statt  {fehlende Karte: wer dort steht}. Fehlt sie hier, hast du den besten anderen auch nicht, oder der Spieler steht schon im Team (das Spiel
+  //          lässt jeden nur einmal zu, auch in zwei Fassungen)
+  //   fehlt  was dir davon fehlt und mindestens 1 % kostet, das Wichtigste zuerst
+  const BOSS = { r: 'receive', p: 'power', q: 'quick', b: 'block' };
+  function neuRow(N, hat) {
+    if (!N || !hat(N.main)) return null;
+    const O = Object.keys(N.tabs), per = {}, je = {}, minus = {};
+    for (const o of O) {
+      const t = N.tabs[o], wir = new Set(t.s.concat(t.e, t.li, t.bank).filter(hat).map(N.wer)), statt = {}; per[o] = 100;
+      for (const id of Object.keys(t.ohne).map(Number).filter(id => !hat(id)).sort((a, b) => t.ohne[b][0] - t.ohne[a][0])) {
+        const [v, wer] = t.ohne[id]; per[o] *= 1 - v / 100; minus[id] = (minus[id] || 0) + v / O.length;
+        if (hat(wer) && !wir.has(N.wer(wer))) { wir.add(N.wer(wer)); statt[id] = wer; }
+      }
+      const da = id => statt[id] || id; je[o] = { s: t.s.map(da), e: t.e.map(da), li: da(t.li), bank: t.bank.map(da), tab: t.k, best: BOSS[o], statt, trick: !!t.trick };
     }
-    return out;
+    const r = { id: N.main, t: 'S', main: N.main, neu: true, per, v: mitte(O.map(o => per[o])), je, fehlt: Object.keys(minus).map(Number).filter(id => minus[id] >= MIN_GAIN).sort((a, b) => minus[b] - minus[a]) };
+    return gegen(r, O.slice().sort((a, b) => per[b] - per[a] || N.m[b] - N.m[a])[0]);
   }
+  const gegen = (r, o) => r && r.je && r.je[o] ? Object.assign({}, r, r.je[o]) : r;
+  // Karten der neuen Bestteams, die im Mittel über die vier Bosse mindestens 1 % bringen
+  const neuIds = N => { const m = {}, T = Object.values(N ? N.tabs : {}); T.forEach(t => Object.entries(t.ohne).forEach(([id, [v]]) => { m[id] = (m[id] || 0) + v / T.length; })); return Object.keys(m).map(Number).filter(id => m[id] >= MIN_GAIN); };
   // Die JP-Liste zählt in Prozent vom stärksten Team in Japan, und das macht heute etwa 1,65-mal so viele Punkte wie das stärkste in
   // Global (top = D.cc.jpTop, je Gegner). Umgerechnet auf Global, sonst stünde ein Team, das so gut ist wie das beste hier, mit 60 % da.
   function inGlobal(r, top) {
@@ -110,20 +124,21 @@
   // Ein JP-Team braucht auch seine Wechsel (und Libero oder Bankspieler, die es hier noch nicht gibt), sonst stünde ein Wert da, den hier niemand erreicht.
   // after(k, x) = {v, r: Team, jp: steht nur in der JP-Liste}, heute = ohne neue Karte, own = bestes Team aus der Liste der eigenen Region
   function strongest(D, reg, has) {
-    const cr = ccRows(D, reg), pr = { def: peakRows(D, reg, 'def'), atk: peakRows(D, reg, 'atk') }, mem = t => t.s.concat(t.e || [], t.bench || [], [t.li]);
-    const set = a => new Set(a.filter(Boolean)), inCC = set(cr.flatMap(r => r.s.concat(r.need || []))), inPeak = set(pr.def.concat(pr.atk).flatMap(mem));
+    const cr = ccRows(D, reg), N = neuIn(D, reg), nn = neuIds(N), pr = { def: peakRows(D, reg, 'def'), atk: peakRows(D, reg, 'atk') }, mem = t => t.s.concat(t.e || [], t.bench || [], [t.li]);
+    const set = a => new Set(a.filter(Boolean)), inCC = set(cr.flatMap(r => r.s).concat(nn)), inPeak = set(pr.def.concat(pr.atk).flatMap(mem));
     const J = reg === 'gl' ? (() => {
-      const here = set([...cr.filter(r => !r.neu).flatMap(mem), ...inPeak]), need = r => Object.assign({}, r, { need: [...set(r.s.concat(r.e || [], (r.bench || []).concat(r.li).filter(id => !here.has(id))))] });
-      const mg = neuIn(D, 'gl'), mj = neuIn(D, 'jp'), top = Object.fromEntries(Object.entries(D.cc.jpTop || {}).map(([o, v]) => [o, v * (mj ? mj.m[o] : 100) / (mg ? mg.m[o] : 100)]));   // jpTop gilt zwischen den Bestteams der beiden Tierlisten
+      const here = set([...cr.flatMap(mem), ...inPeak]), need = r => Object.assign({}, r, { need: [...set(r.s.concat(r.e || [], (r.bench || []).concat(r.li).filter(id => !here.has(id))))] });
+      const mj = neuIn(D, 'jp'), top = Object.fromEntries(Object.entries(D.cc.jpTop || {}).map(([o, v]) => [o, v * (mj ? mj.m[o] : 100) / (N ? N.m[o] : 100)]));   // jpTop gilt zwischen den Bestteams der beiden Tierlisten
       const cj = ccRows(D, 'jp').map(r => need(inGlobal(r, top))), pj = { def: peakRows(D, 'jp', 'def').map(need), atk: peakRows(D, 'jp', 'atk').map(need) };
       return { rows: { cc: cj, def: pj.def, atk: pj.atk }, inC: set(cj.flatMap(r => r.s)), inP: set(pj.def.concat(pj.atk).flatMap(mem)) };
     })() : null;
-    const val = k => k === 'cc' ? ccVal : pkVal, best = (rows, k, x) => bestOf(rows, id => has(id) || !!x && x.has(id), val(k)), own = (k, x) => best(k === 'cc' ? cr : pr[k], k, x);
+    const val = k => k === 'cc' ? ccVal : pkVal, mit = x => id => has(id) || !!x && x.has(id), best = (rows, k, x) => bestOf(rows, mit(x), val(k));
+    const own = (k, x) => { if (k !== 'cc') return best(pr[k], k, x); const a = best(cr, k, x), n = neuRow(N, mit(x)); return n && !(a && a.v >= n.v) ? n : a; };
     const after = (k, x) => {
       const a = own(k, x), b = J && best(J.rows[k], k, x), va = a ? val(k)(a) : 0, vb = b ? val(k)(b) : 0;
       return vb > va ? { v: vb, r: b, jp: true } : { v: va, r: a, jp: false };
     };
-    return { cr, pr, J, inCC, inPeak, own, after, heute: Object.fromEntries(SIDES.map(k => [k, after(k)])) };
+    return { cr, N, nn, pr, J, inCC, inPeak, own, after, heute: Object.fromEntries(SIDES.map(k => [k, after(k)])) };
   }
   // Gab es die Karte in Global schon? Es zählt ihr Tag in der Release-Liste (das letzte Feld dort heißt nur „steht in den Spieldateien“).
   // Karten ohne Eintrag sind alte Karten, die es von Anfang an gibt
@@ -141,8 +156,11 @@
     const geplant = new Set((D.rel.gl || []).filter(b => b[1] >= t).flatMap(b => b[4])), holbar = id => raus(id) || geplant.has(id) || S.inCC.has(id) || S.inPeak.has(id);
     const fehlt = ids => uniq(ids.filter(id => id && !O.has(id)));
     const seite = k => {
-      const v = k === 'cc' ? ccVal : pkVal, mit = jp => r => { const miss = fehlt(r.need || r.s); return Object.assign({}, r, { jp, miss, missB: fehlt((r.neu ? r.s.concat(r.e, r.li, r.bank) : (r.e || []).filter(id => !r.s.includes(id))).filter(id => !miss.includes(id))) }); };
-      const eigen = (k === 'cc' ? S.cr : S.pr[k]).map(mit(false)), alle = eigen.concat(S.J ? S.J.rows[k].map(mit(true)).filter(r => r.miss.every(holbar)) : []).sort((a, b) => v(b) - v(a));
+      const v = k === 'cc' ? ccVal : pkVal, mit = jp => r => { const miss = fehlt(r.need || r.s); return Object.assign({}, r, { jp, miss, missB: fehlt((r.e || []).filter(id => !r.s.includes(id) && !miss.includes(id))) }); };
+      // die neuen Bestteams: mit deinen Karten von heute, und mit einer oder zwei von denen, die dir dafür fehlen
+      const nf = fehlt(S.nn), neue = k !== 'cc' || !S.N ? [] : [[], ...nf.map(a => [a]), ...nf.flatMap((a, i) => nf.slice(i + 1).map(b => [a, b]))]
+        .map(miss => { const r = neuRow(S.N, id => O.has(id) || miss.includes(id)); return r && Object.assign(r, { jp: false, miss, missB: r.fehlt }); }).filter(Boolean);
+      const eigen = neue.concat((k === 'cc' ? S.cr : S.pr[k]).map(mit(false))), alle = eigen.concat(S.J ? S.J.rows[k].map(mit(true)).filter(r => r.miss.every(holbar)) : []).sort((a, b) => v(b) - v(a));
       const ok = alle.filter(r => !r.miss.length), best = ok[0] || null, base = best ? v(best) : 0, wer = r => r.s.slice().sort().join(), gain = new Map(), paar = new Map(), nah = new Map(), welche = r => r.miss.slice().sort().join();
       for (const r of alle) {
         if (v(r) - base < MIN_GAIN) break;
@@ -254,10 +272,14 @@
     function pairOf(id, than) {
       let best = null;
       for (const r of cr) {
-        const wer = r.need || r.s; if (!wer.includes(id) || r.v <= than + MIN_GAIN) continue;
-        const miss = [...new Set(wer.filter(x => x && x !== id && !has(x)))];
+        if (!r.s.includes(id) || r.v <= than + MIN_GAIN) continue;
+        const miss = [...new Set(r.s.filter(x => x && x !== id && !has(x)))];
         if (miss.length !== 1) continue;
         if (!best || r.v > best.r.v) best = { y: miss[0], r, d: r.v - heute.cc.v };
+      }
+      if (SV.nn.includes(id)) for (const y of SV.nn) {
+        const r = y !== id && !has(y) && neuRow(SV.N, x => has(x) || x === id || x === y);
+        if (r && r.v > than + MIN_GAIN && !(best && best.r.v >= r.v)) best = { y, r, d: r.v - heute.cc.v };
       }
       return best;
     }
@@ -289,7 +311,8 @@
     // ---- Wunschliste: SP-Karten, die er nicht hat und die nicht im Plan-Zeitraum kommen (z. B. Rerun Bokuto ScF)
     const candIds = new Set(cands.map(c => c.id)), wish = [];
     const all = new Set(), raus = erschienen(D, now);
-    for (const t of cr.concat(pr.def, pr.atk, J ? J.rows.cc.concat(J.rows.def, J.rows.atk) : [])) t.s.concat(t.e || [], t.need || []).forEach(id => id && all.add(id));
+    for (const t of cr.concat(pr.def, pr.atk, J ? J.rows.cc.concat(J.rows.def, J.rows.atk) : [])) t.s.concat(t.e || []).forEach(id => id && all.add(id));
+    SV.nn.forEach(id => all.add(id));
     for (const id of all) {
       const c = D.cards[id]; if (!c || c[1] !== 'SP' || has(id) || candIds.has(id)) continue;
       if (reg === 'gl' && !raus(id)) continue;
@@ -338,7 +361,9 @@
     // wer wird gebraucht? CC: bestes Team (Start, Ende, Libero) + seine CC-Aufstellung. Peak: seine Peak-Aufstellung (mit
     // Starter-Regel), sonst die besten Meta-Teams, die er stellen kann.
     const usedCC = new Set(), usedPk = new Set();
-    if (base) [...base.s, ...base.e, base.li].forEach(id => id && usedCC.add(id));
+    // Beim neuen Bestteam zählen alle vier Aufstellungen (eine je Boss) samt Bank: Der angezeigte Wert ist ihr Mittel
+    const ccTeam = r => r.je ? Object.values(r.je).flatMap(t => [...t.s, ...t.e, t.li, ...t.bank]) : [...r.s, ...r.e, r.li];
+    if (base) ccTeam(base).forEach(id => id && usedCC.add(id));
     if (o.ccF) [...o.ccF.court, o.ccF.libero, ...(o.ccF.bench || [])].forEach(id => id && usedCC.add(id));
     // (3) Bank-Wert: wirkt von der Bank -> genutzt, wenn er in seiner CC-Aufstellung auf der Bank sitzt (oder im besten Team steht)
     const benchUse = [];
@@ -362,7 +387,7 @@
     const owned = [...sk.keys()].filter(id => pool[id] && has(id));
     const sources = owned.filter(id => !usedCC.has(id) && !usedPk.has(id) && tot(id) > MINSK).sort((a, b) => tot(b) - tot(a));
     const futCC = new Set(), futPk = new Set();
-    if (fut && fut.cc) [...fut.cc.s, ...fut.cc.e, fut.cc.li].forEach(id => id && futCC.add(id));
+    if (fut && fut.cc) ccTeam(fut.cc).forEach(id => id && futCC.add(id));
     if (fut) ['def', 'atk'].forEach(k => { const t = fut.pk[k]; if (t) [...t.s, ...(t.e || []), ...(t.bench || []), t.li].forEach(id => id && futPk.add(id)); });
     // (1) neue Karten aus dem Plan, die in der Swap-Liste stehen und im künftigen Team spielen: starten mit R1 und brauchen Resonanz
     const planNew = mode => ((mode === 'cc' ? R.cc.plan : R.peak.plan) || { pick: [] }).pick.filter(id => pool[id] && (mode === 'cc' ? futCC : futPk).has(id));
@@ -475,10 +500,12 @@
     L.push(t(`Dein Guthaben: ${nf(m.dia)} Diamanten und ${num(m.tix, 'SP-Ticket', 'SP-Tickets')}. Das reicht jetzt für ${num(R.pullsNow, 'Zug', 'Züge')}. Deine Pity steht bei ${m.pity} von ${CAP}. Pro Tag kommen etwa ${nf(m.perDay)} Diamanten dazu.`,
       `Your savings: ${nf(m.dia)} diamonds and ${num(m.tix, 'SP ticket', 'SP tickets')}. That is enough for ${num(R.pullsNow, 'pull', 'pulls')} now. Your pity is at ${m.pity} of ${CAP}. About ${nf(m.perDay)} diamonds a day come in.`));
     const around = r => t(`das Team rund um ${nm(r.id)}`, `the team around ${nm(r.id)}`);
+    // was von einem neuen Bestteam noch fehlt (in der Zahl schon abgezogen)
+    const ohne = r => { const f = (r && r.fehlt || []).map(nm); return !f.length ? '' : t('noch ohne ', 'still without ') + (f.length > 3 ? f.slice(0, 2).join(', ') + t(` und ${f.length - 2} weitere`, ` and ${f.length - 2} more`) : and(f)); };
     // was eine Karte ändert, als ganzer Satz mit vorher und nachher; '' = nichts
     const ccTxt = x => {
       if (!(x.cc >= MIN_GAIN)) return '';
-      const how = [x.ccRow && x.ccRow.id !== x.id ? around(x.ccRow) : '', x.ccJp ? JPT : ''].filter(Boolean), add = how.length ? ` (${how.join(', ')})` : '';
+      const how = [x.ccRow && x.ccRow.id !== x.id ? around(x.ccRow) : '', ohne(x.ccRow), x.ccJp ? JPT : ''].filter(Boolean), add = how.length ? ` (${how.join(', ')})` : '';
       return ccNow > 0 ? t(`In CC kommt dein bestes Team damit auf ${pc(ccNow + x.cc)} statt ${pc(ccNow)}${add}.`, `In CC your best team then reaches ${pc(ccNow + x.cc)} instead of ${pc(ccNow)}${add}.`)
         : t(`Damit ist dein erstes CC-Team vollständig. Es kommt auf ${pc(x.ccRow ? x.ccRow.v : x.cc)}${add}.`, `That completes your first CC team. It reaches ${pc(x.ccRow ? x.ccRow.v : x.cc)}${add}.`);
     };
@@ -516,8 +543,8 @@
       return t('Zieh ', 'Pull for ') + steps.join(t(', dann ', ', then for ')) + '. ' + res;
     };
     L.push('');
-    L.push('CC: ' + (ccNow > 0 ? t('Dein bestes Team schafft jetzt ', 'Your best team now makes ') + pc(ccNow) + t(' der Punkte vom heute stärksten Team', " of the points of today's strongest team") + ` (${[around(c.now.r), c.now.jp ? JPT : ''].filter(Boolean).join(', ')}).`
-      : t('Mit deinen Karten ist noch keins der gemessenen Teams vollständig.', 'Your cards do not complete any of the measured teams yet.') + (c.close.length ? t(' Am nächsten dran: ', ' You are closest to: ') + c.close.slice(0, knapp ? 1 : 2).map(x => t(`das Team rund um ${nm(x.r.id)}`, `the team around ${nm(x.r.id)}`) + ` (${pc(x.r.v)}, ${x.miss.length === 1 ? t('dir fehlt', 'you are missing') : t('dir fehlen', 'you are missing')} ${and(x.miss.map(nm))}${x.r.jp ? ', ' + JPT : ''})`).join('; ') + '.' : '')));
+    L.push('CC: ' + (ccNow > 0 ? t('Dein bestes Team schafft jetzt ', 'Your best team now makes ') + pc(ccNow) + t(' der Punkte vom heute stärksten Team', " of the points of today's strongest team") + ` (${[around(c.now.r), ohne(c.now.r), c.now.jp ? JPT : ''].filter(Boolean).join(', ')}).`
+      : t('Mit deinen Karten ist noch keins der gemessenen Teams vollständig.', 'Your cards do not complete any of the measured teams yet.') + (c.close.length ? t(' Am nächsten dran: ', ' You are closest to: ') + c.close.slice(0, knapp ? 1 : 2).map(x => t(`das Team rund um ${nm(x.r.id)}`, `the team around ${nm(x.r.id)}`) + ` (${pc(x.r.v)}, ${x.miss.length === 1 ? t('dir fehlt', 'you are missing') : t('dir fehlen', 'you are missing')} ${and(x.miss.map(nm))}${ohne(x.r) && ', ' + ohne(x.r)}${x.r.jp ? ', ' + JPT : ''})`).join('; ') + '.' : '')));
     R.cands.filter(x => x.cc >= MIN_GAIN).sort((a, b) => b.cc - a.cc).slice(0, viele).forEach(x => L.push('  • ' + line(x, ccTxt, pkTxt)));
     L.push('  Plan: ' + planTxt(c.plan, 'cc'));
     L.push('');
@@ -566,7 +593,7 @@
     return L.join('\n');
   }
 
-  const api = { plan, overview, text, dist, chance, fromAccount, rosterSk, peakUse, upcoming, PULL, CAP, MIN_GAIN, MIN_PEAK };
+  const api = { plan, overview, gegen, text, dist, chance, fromAccount, rosterSk, peakUse, upcoming, PULL, CAP, MIN_GAIN, MIN_PEAK };
   if (typeof module === 'object' && module.exports) module.exports = api;
   else root.HFHSave = api;
 })(typeof self !== 'undefined' ? self : this);

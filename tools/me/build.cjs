@@ -40,18 +40,21 @@ const neu = Object.fromEntries(Object.keys(C.tl3.base).map(reg => [reg, L.listNe
 // Die neuen Bestteams, die die Tierliste noch nicht kennt, für die Rechnung in me/sparen.js (24.12.2026). Bis dahin hieß es auf „Für dich“ und „Worauf
 // sparen?“ weiter „100 % des stärksten Teams“, obwohl es 13 bis 18 % stärkere gab, und Yaku FF und Shirabu BB, die in allen vieren stehen, kamen dort nicht vor.
 //   m     Punkte des neuen Teams in % des Teams, das in der Tierliste 100 % ist, je Boss: daran misst sich ab jetzt „das stärkste Team“
-//   row   die vier Teams als ein Eintrag wie in der Tierliste (auch dort hat eine Karte je Boss ein eigenes Team). Gezeigt wird das mit dem größten Vorsprung
-//   ohne  {Karte: Prozent, die im Mittel der vier Teams fehlen, wenn auf ihrem Platz der beste andere steht} (BEST_WHY der CC-Seite), ab 1 %
+//   main  Hauptangreifer aller vier Teams
+//   tabs  je Boss das Team: k = Reiter auf der CC-Seite, s, e, li, bank wie in der Tierliste, trick = gibt den ersten Punkt absichtlich ab, ohne = {Karte: [so viel Prozent fehlen ohne sie, der beste
+//         andere auf ihrem Platz]} (BEST_WHY der CC-Seite)
 function neueTeams(reg, { date, from, to, avg }) {
   const out = { date, from, to }, pre = reg === 'gl' ? 'b_g_' : 'b_jp_', K = Object.keys(avg).filter(k => C.best[k] && k.startsWith(pre)), T = (C.bestAvg || {}).tabs || {}, alt = L.listAvg(C);
   if (K.length < 4) return out;   // erst wenn alle vier neu sind, ist auch das Mittel über alle Bosse neu
-  const byName = new Map(C.chars.map(c => [c.name.toLowerCase(), c.id])), m = Object.fromEntries(K.map(k => [k.slice(-1), Math.round(1000 * T[k].avg / alt[k]) / 10])), ohne = {};
-  for (const k of K) { const da = new Set(); for (const r of (C.why[k] || {}).rows || []) { const id = byName.get(r.n.toLowerCase()); if (!id) throw new Error(`BEST_WHY ${k}: „${r.n}“ steht nicht in der Kartenliste`); da.add(id); ohne[id] = (ohne[id] || 0) - Math.min(0, r.c || 0) / K.length; }
-    for (const id of new Set(C.best[k].s.concat(C.best[k].li, C.best[k].bench).filter(Boolean))) if (!da.has(id)) throw new Error(`BEST_WHY ${k}: ${id} fehlt, die Zahlen gehören zu einem anderen Team`); }
-  const o = Object.keys(m).sort((a, b) => m[b] - m[a])[0], B = C.best[pre + o], e = B.s.slice(); for (const u of B.subs.slice().sort((a, b) => a.r - b.r)) { const i = e.indexOf(u.out); if (i >= 0) e[i] = u.in; }
-  const main = [...new Set(B.s.concat(e))].filter(Boolean).sort((a, b) => (ohne[b] || 0) - (ohne[a] || 0))[0];
-  return Object.assign(out, { m, row: [main, 'S', 100, 0, OPP.find(x => x[0] === o), B.s, e, B.li, main, { r: 100, p: 100, q: 100, b: 100 }, B.bench.filter(id => !B.s.includes(id) && !e.includes(id)), pre + o],
-    ohne: Object.fromEntries(Object.entries(ohne).filter(x => x[1] >= 1).map(([id, v]) => [id, r1(v)])) });
+  const byName = new Map(C.chars.map(c => [c.name.toLowerCase(), c.id])), nr = (k, n) => { const id = byName.get(String(n).toLowerCase()); if (!id) throw new Error(`BEST_WHY ${k}: „${n}“ steht nicht in der Kartenliste`); return id; }, tabs = {}, summe = {};
+  for (const k of K) {
+    const B = C.best[k], e = B.s.slice(), ohne = {}; for (const u of B.subs.slice().sort((a, b) => a.r - b.r)) { const i = e.indexOf(u.out); if (i >= 0) e[i] = u.in; }
+    for (const r of (C.why[k] || {}).rows || []) { const id = nr(k, r.n), v = r1(-Math.min(0, r.c || 0)); ohne[id] = [v, nr(k, r.a)]; summe[id] = (summe[id] || 0) + v; }
+    for (const id of new Set(B.s.concat(B.li, B.bench).filter(Boolean))) if (!ohne[id]) throw new Error(`BEST_WHY ${k}: ${id} fehlt, die Zahlen gehören zu einem anderen Team`);
+    tabs[k.slice(-1)] = { k, s: B.s, e, li: B.li, bank: B.bench.filter(id => id && !B.s.includes(id) && !e.includes(id)), trick: B.trick, ohne };
+  }
+  const main = +Object.keys(summe).sort((a, b) => summe[b] - summe[a])[0]; if (!Object.values(tabs).every(t => t.s.concat(t.e).includes(main))) throw new Error(`Hauptangreifer ${main} steht nicht in allen neuen Bestteams (${reg})`);
+  return Object.assign(out, { m: Object.fromEntries(K.map(k => [k.slice(-1), Math.round(1000 * T[k].avg / alt[k]) / 10])), main, tabs });
 }
 const ccOut = { date: T2.date, ver: T2.ver, sim: C.version, gl: tierList(T2.gl), jp: tierList(T2.jp), best: C.best, jpTop, ...(Object.keys(neu).length ? { neu } : {}) };
 

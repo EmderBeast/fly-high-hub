@@ -61,6 +61,19 @@
   // In wie vielen der vier Bestteams (eins je Boss-Typ) steht die Karte?
   const bestTxt = (id, reg) => { const n = inBest(id, reg); return n ? n === 4 ? T('spielt in allen 4 Bestteams', 'plays in all 4 best teams') : T(`spielt in ${n} von 4 Bestteams`, `plays in ${n} of 4 best teams`) : ''; };
   const inBest = (id, reg) => ['r', 'p', 'q', 'b'].filter(o => { const t = (D.cc.best || {})[`b_${reg === 'gl' ? 'g' : 'jp'}_${o}`]; return t && t.s.concat(t.li, (t.subs || []).map(x => x.in)).includes(id); }).length;
+  // Die neuen Bestteams sind vier, eins je Boss. Gezeigt und geöffnet wird in Global das gegen den Boss dieser Woche, sonst das stärkste
+  const diesmal = (r, reg) => { const w = r && r.je && reg === 'gl' ? A.week() : null; return w && r.je[w.opp] ? Object.assign(HFHSave.gegen(r, w.opp), { woche: true }) : r; };
+  // Was dir zu einem neuen Bestteam noch fehlt: in Listen kurz (dazu = ein Wort davor), unter dem Team mit dem, der dafür auf dem Platz steht
+  const liste = (ids, max = 99) => { const L = ids.map(id => esc(name(id))), u = T(' und ', ' and '); return L.length > max ? L.slice(0, max - 1).join(', ') + u + T(`${L.length - max + 1} weitere`, `${L.length - max + 1} more`) : L.length > 1 ? L.slice(0, -1).join(', ') + u + L[L.length - 1] : L.join(''); };
+  const ohne = r => r && r.fehlt && r.fehlt.length ? ' · ' + T('noch ohne ', 'still without ') + liste(r.fehlt, 3) : '';
+  const luecke = r => {
+    const f = r.fehlt || [], da = f.filter(id => (r.statt || {})[id]); if (!f.length) return '';
+    return ' ' + T(`Dir ${f.length > 1 ? 'fehlen' : 'fehlt'} dafür noch ${liste(f)}, das ist in der Zahl schon abgezogen.`, `For it you’re still missing ${liste(f)}; the number already accounts for that.`)
+      + (da.length ? ' ' + T('Hier ' + (da.length > 1 ? 'springen' : 'springt') + ' ein: ', 'Standing in here: ') + da.map(id => T(`${esc(name(r.statt[id]))} für ${esc(name(id))}`, `${esc(name(r.statt[id]))} for ${esc(name(id))}`)).join(', ') + '.' : '');
+  };
+  const neuText = r => { const b = OPP[Object.keys(OPP).find(k => OPP[k].toLowerCase() === r.best)];
+    return T(`Das neue Bestteam mit Hauptangreifer <b>${esc(name(r.main))}</b>, hier gegen ${b}${r.woche ? ' (Boss dieser Woche)' : ''}. Je Boss: ${perHtml(r.per)}.`, `The new best team with main scorer <b>${esc(name(r.main))}</b>, shown against ${b}${r.woche ? ' (this week’s boss)' : ''}. Per boss: ${perHtml(r.per)}.`) + luecke(r)
+      + (r.trick ? ' ' + T('Dieses Team gibt den ersten Ballwechsel absichtlich ab, sonst schafft es deutlich weniger. Wie das geht, steht im CC-Simulator.', 'This team loses the first rally on purpose, otherwise it scores a lot less. The CC simulator explains how.') : ''); };
   // Peak nach dem Plan, Abwehr und Angriff einzeln: Das Mittel sagt nichts, solange eine Seite noch kein Team hat
   const peakSeite = (pl, heute, k) => { const d = pl[k] - heute[k].v; return { v: pl[k], d, neu: !(heute[k].v > 0), besser: d >= 0.05, lab: k === 'def' ? T('Abwehr', 'defense') : T('Angriff', 'attack') }; };
 
@@ -81,9 +94,11 @@
   // Team an den CC-Simulator geben (dieselbe Übergabe wie der Team-Scanner, cc/scantake.js). Mit id und best nimmt er das gemessene Team samt Potentials,
   // Memories, Wechseln und Coach; die Aufstellung daneben ist die Rückfallebene. opt.duel = Teams gegeneinander stellen, opt.more = das zweite, opt.reg = Region, opt.back = Adresse für „Zurück“
   function toCC(r, label, opt = {}) {
-    const one = (r, name) => { const slots = {}, subs = r.s.map((id, i) => id && r.e && r.e[i] && r.e[i] !== id ? { r: 1, out: id, in: r.e[i] } : null).filter(Boolean); r.s.forEach((id, i) => { slots[i + 1] = id || null; });
-      return { name, pt: r.id, sp: r.best, tab: r.tab, from: r.jp ? 'jp' : undefined, team: { slots, libero: r.li || null, bench: [...new Set((r.e || []).concat(r.bank || r.bench || []).filter(id => id && id !== r.li && !r.s.includes(id)))].slice(0, 6), subs, coach: null } }; };
-    ls.set('hfh:scan:handoff', Object.assign({ v: 2, t: Date.now(), src: 'me', reg: opt.reg || P.reg, run: true, est: 0, vals: {} }, one(r, label || 'For you'), opt.duel ? { duel: 1, back: opt.back } : {}, opt.more ? { more: [one(opt.more.r, opt.more.name)] } : {}));
+    const O = opt.duel ? null : owned().O;   // was dir vom Team fehlt, sagt der Simulator dazu: Dort spielt es voll ausgebaut mit
+    const one = (r, name) => { const slots = {}, bank = (r.e || []).concat(r.bank || r.bench || []), subs = r.s.map((id, i) => id && r.e && r.e[i] && r.e[i] !== id ? { r: 1, out: id, in: r.e[i] } : null).filter(Boolean); r.s.forEach((id, i) => { slots[i + 1] = id || null; });
+      return { name, pt: r.id, sp: r.best, tab: r.tab, statt: r.statt, fehlt: O ? [...new Set(r.s.concat(bank, r.li))].filter(id => id && !O.has(id)) : undefined, from: r.jp ? 'jp' : undefined,
+        team: { slots, libero: r.li || null, bench: [...new Set(bank.filter(id => id && id !== r.li && !r.s.includes(id)))].slice(0, 6), subs, coach: null } }; };
+    ls.set('hfh:scan:handoff', Object.assign({ v: 2, t: Date.now(), src: 'me', reg: opt.reg || P.reg, run: true, est: 0, vals: {} }, one(r, label || 'For you'), opt.duel ? { duel: 1, back: opt.back } : {}, r.je ? { opp: r.best } : {}, opt.more ? { more: [one(opt.more.r, opt.more.name)] } : {}));
     toast(opt.more ? T('Teams gehen an den CC-Simulator …', 'Sending the teams to the CC simulator …') : T('Team geht an den CC-Simulator …', 'Sending the team to the CC simulator …'));
     setTimeout(() => go('#cc/lineup'), 300);
   }
@@ -107,6 +122,7 @@
       return;
     }
     const pk = plaene(reg, O), cp = pk.cc;
+    cp.best = cp.best && diesmal(cp.best, reg); for (const k of ['alt', 'close']) cp[k] = cp[k].map(r => diesmal(r, reg)); cp.gains = cp.gains.map(g => Object.assign({}, g, { r: diesmal(g.r, reg) }));
     let tz = '';
     try {
       const I = saveInputs(), R = HFHSave.plan(D, { reg, O: I.O, sk: I.sk, res: I.res, perDay: I.perDay, goal: I.goal, peakF: I.peakF, ccF: I.ccF });
@@ -123,22 +139,22 @@
       h += `<div class="box hi"><div class="row"><div><div class="big">${pc(r.v)}</div><div class="small muted">${T('des stärksten Teams im Spiel', 'of the strongest team in the game')} (${reg === 'gl' ? 'Global' : 'JP'}, ${T('Mittel der 4 Boss-Specialties', 'average of the 4 boss specialties')})${jpNote(r) && ' · ' + jpNote(r)}</div></div><span class="sp"></span>
         <button type="button" class="btn pri" data-cc="best">▶ ${T('Im CC-Simulator öffnen', 'Open in CC simulator')}</button></div>
         <div class="bar" style="margin:10px 0 4px"><i style="width:${Math.max(3, Math.min(100, r.v))}%"></i></div>
-        ${teamHtml(r.s, r.e, r.li, O, { bench: r.bank, note: T(`Das eigene Bestteam von <b>${esc(name(r.id))}</b> (Hauptangreifer ${esc(name(r.main))}). Je Boss: ${perHtml(r.per)}.`, `<b>${esc(name(r.id))}</b>’s own best team (main scorer ${esc(name(r.main))}). Per boss: ${perHtml(r.per)}.`) + (!r.missB.length ? '' : ' ' + (r.neu ? T(`Dir fehlt noch ${r.missB.map(name).join(', ')}. Gerechnet ist mit dem besten anderen auf dem Platz.`, `You’re still missing ${r.missB.map(name).join(', ')}. The number assumes the best other card in that spot.`) : T(`Für die Wechsel fehlen dir ${r.missB.map(name).join(', ')} – ohne sie etwas weniger.`, `You’re missing ${r.missB.map(name).join(', ')} for the subs – a bit less without them.`))) })}
+        ${teamHtml(r.s, r.e, r.li, O, { bench: r.bank, note: r.neu ? neuText(r) : T(`Das eigene Bestteam von <b>${esc(name(r.id))}</b> (Hauptangreifer ${esc(name(r.main))}). Je Boss: ${perHtml(r.per)}.`, `<b>${esc(name(r.id))}</b>’s own best team (main scorer ${esc(name(r.main))}). Per boss: ${perHtml(r.per)}.`) + (r.missB.length ? ' ' + T(`Für die Wechsel fehlen dir ${r.missB.map(name).join(', ')} – ohne sie etwas weniger.`, `You’re missing ${r.missB.map(name).join(', ')} for the subs – a bit less without them.`) : '') })}
         ${neuNote(reg)}
         <p class="small muted">${T('Der Simulator rechnet mit vollen Werten (Level 80, Potentials nach Guide). Mit deinen echten Werten im CC-Simulator prüfen.', 'The simulator assumes full builds (level 80, potentials from the guide). Check it with your real values in the CC simulator.')}</p></div>`;
-      if (cp.alt.length) h += `<details class="more"><summary>${T('Andere Teams, die du schon stellen kannst', 'Other teams you can already field')}</summary>${cp.alt.map((r, i) => `<div class="box"><div class="row"><b>${pc(r.v)}</b><span class="muted small">${T('Bestteam von', 'best team of')} ${esc(name(r.id))}${jpNote(r) && ' · ' + jpNote(r)}</span><span class="sp"></span><button type="button" class="btn sm" data-cc="alt${i}">▶ CC</button></div>${teamHtml(r.s, r.e, r.li, O, { bench: r.bank })}</div>`).join('')}</details>`;
+      if (cp.alt.length) h += `<details class="more"><summary>${T('Andere Teams, die du schon stellen kannst', 'Other teams you can already field')}</summary>${cp.alt.map((r, i) => `<div class="box"><div class="row"><b>${pc(r.v)}</b><span class="muted small">${T('Bestteam von', 'best team of')} ${esc(name(r.id))}${jpNote(r) && ' · ' + jpNote(r)}</span><span class="sp"></span><button type="button" class="btn sm" data-cc="alt${i}">▶ CC</button></div>${teamHtml(r.s, r.e, r.li, O, { bench: r.bank, note: r.neu ? neuText(r) : '' })}</div>`).join('')}</details>`;
     } else {
-      h += `<div class="box"><p>${T('Mit deinen Karten geht noch keins der gemessenen Bestteams ganz auf. Am nächsten dran:', 'None of the measured best teams is complete with your cards yet. Closest:')}</p>${cp.close.map((r, i) => `<div class="box"><div class="row"><b>${pc(r.v)}</b><span class="warn small">${T('fehlt', 'missing')}: ${r.miss.map(name).join(', ')}</span>${jpNote(r) && `<span class="muted small">${jpNote(r)}</span>`}<span class="sp"></span><button type="button" class="btn sm" data-cc="close${i}">▶ CC</button></div>${teamHtml(r.s, r.e, r.li, O, { bench: r.bank })}</div>`).join('')}</div>`;
+      h += `<div class="box"><p>${T('Mit deinen Karten geht noch keins der gemessenen Bestteams ganz auf. Am nächsten dran:', 'None of the measured best teams is complete with your cards yet. Closest:')}</p>${cp.close.map((r, i) => `<div class="box"><div class="row"><b>${pc(r.v)}</b><span class="warn small">${T('fehlt', 'missing')}: ${r.miss.map(name).join(', ')}</span>${jpNote(r) && `<span class="muted small">${jpNote(r)}</span>`}<span class="sp"></span><button type="button" class="btn sm" data-cc="close${i}">▶ CC</button></div>${teamHtml(r.s, r.e, r.li, O, { bench: r.bank, note: r.neu ? neuText(r) : '' })}</div>`).join('')}</div>`;
     }
     // Karte mit dem größten Gewinn
     h += `<h2>💎 ${T('Diese Karte bringt dir am meisten: Club Contest', 'This card helps you most: Club Contest')}</h2>`;
     if (cp.gains.length) {
       const g0 = cp.gains[0];
       h += `<div class="box hi"><div class="li r-${esc(card(g0.id)[1])}" style="border:0;padding:0;background:none"><span class="hd"><img src="${head(g0.id)}" alt=""></span><span class="t"><b>${esc(name(g0.id))}</b><small>${esc(card(g0.id)[1])} · ${esc(card(g0.id)[2])} · ${esc(card(g0.id)[3])}</small></span>${gewinn(g0, cp)}</div>
-        <p class="small">${T(`Mit ${esc(name(g0.id))} kannst du das Bestteam von <b>${esc(name(g0.r.id))}</b> stellen.`, `With ${esc(name(g0.id))} you can field <b>${esc(name(g0.r.id))}</b>’s best team.`)} ${jpNote(g0.r) && `<span class="muted">(${jpNote(g0.r)})</span> `}${bannerHint(g0.id)}</p>${teamHtml(g0.r.s, g0.r.e, g0.r.li, new Set([...O, g0.id]), { bench: g0.r.bank })}</div>`;
+        <p class="small">${g0.r.neu ? T(`Mit ${esc(name(g0.id))} kommst du auf das neue Bestteam mit Hauptangreifer <b>${esc(name(g0.r.main))}</b>.`, `With ${esc(name(g0.id))} you get to the new best team with main scorer <b>${esc(name(g0.r.main))}</b>.`) + luecke(g0.r) : T(`Mit ${esc(name(g0.id))} kannst du das Bestteam von <b>${esc(name(g0.r.id))}</b> stellen.`, `With ${esc(name(g0.id))} you can field <b>${esc(name(g0.r.id))}</b>’s best team.`)} ${jpNote(g0.r) && `<span class="muted">(${jpNote(g0.r)})</span> `}${bannerHint(g0.id)}</p>${teamHtml(g0.r.s, g0.r.e, g0.r.li, new Set([...O, g0.id]), { bench: g0.r.bank })}</div>`;
       if (cp.gains.length > 1) h += `<div class="list">${cp.gains.slice(1, 6).map(g => gainRow(g, cp)).join('')}</div>`;
     } else h += `<div class="box">${cp.best ? T('Keine einzelne Karte macht dein bestes Team um mehr als 1 % stärker (kleinere Unterschiede liegen in der Messgenauigkeit) – du hast schon ein Top-Team. Schau unter „Banner-Wert“, was als Nächstes kommt.', 'No single card makes your best team more than 1% stronger (smaller differences are within measuring accuracy) – you already have a top team. Check “Banner worth” for what comes next.') : T('Dir fehlen für jedes Bestteam noch mindestens zwei Karten (siehe unten).', 'You’re at least two cards away from every best team (see below).')}</div>`;
-    if (cp.near.length) h += `<details class="more"><summary>${T('Zwei Karten entfernt', 'Two cards away')}</summary><div class="list" style="margin-top:8px">${cp.near.map(r => `<div class="li"><span class="hd"><img src="${head(r.id)}" alt=""></span><span class="t"><b>${r.miss.map(name).join(' + ')}</b><small>${T('Bestteam von', 'best team of')} ${esc(name(r.id))}${jpNote(r) && ' · ' + jpNote(r)}</small></span><span class="v">${pc(r.v)}${cp.best ? `<small>+${pc(r.v - cp.base)}</small>` : ''}</span></div>`).join('')}</div></details>`;
+    if (cp.near.length) h += `<details class="more"><summary>${T('Zwei Karten entfernt', 'Two cards away')}</summary><div class="list" style="margin-top:8px">${cp.near.map(r => `<div class="li"><span class="hd"><img src="${head(r.id)}" alt=""></span><span class="t"><b>${r.miss.map(name).join(' + ')}</b><small>${T('Bestteam von', 'best team of')} ${esc(name(r.id))}${ohne(r)}${jpNote(r) && ' · ' + jpNote(r)}</small></span><span class="v">${pc(r.v)}${cp.best ? `<small>+${pc(r.v - cp.base)}</small>` : ''}</span></div>`).join('')}</div></details>`;
     // Peak
     h += `<h2>⛰️ ${T('Dein bestes Peak-Team', 'Your best Peak team')}</h2><div class="cols" style="grid-template-columns:repeat(auto-fit,minmax(min(280px,100%),1fr))">${['def', 'atk'].map(k => peakBox(k, pk[k], O)).join('')}</div>
       <p class="small muted">${T('Aus der Peak-Meta des Simulators: Abwehr = wie oft das Team gegen die Angriffs-Teams hält, Angriff = Siegquote gegen die Abwehr-Teams derselben Region.', 'From the simulator’s Peak meta: defense = how often the team holds against the attack teams, attack = win rate against the defenses of the same region.')} <a href="#" data-go="#peak/meta">${T('Zur Peak-Meta', 'Open Peak meta')}</a></p>`;
@@ -150,7 +166,7 @@
   const gewinn = (g, p) => `<span class="v">${p.best ? '+' + pc(g.d) : T('erstes Team', 'first team')}<small>${p.best ? pc(p.base) + ' → ' : ''}${pc(g.r.v)}</small></span>`;
   function gainRow(g, p) {
     const c = card(g.id);
-    return `<div class="li r-${esc(c[1])}"><span class="hd"><img src="${head(g.id)}" alt="" loading="lazy"></span><span class="t"><b>${esc(c[0])}</b><small>${esc(c[1])} · ${esc(c[2])} · ${T('Bestteam von', 'best team of')} ${esc(name(g.r.id))}${jpNote(g.r) && ' · ' + jpNote(g.r)}${bannerHint(g.id, true)}</small></span>${gewinn(g, p)}</div>`;
+    return `<div class="li r-${esc(c[1])}"><span class="hd"><img src="${head(g.id)}" alt="" loading="lazy"></span><span class="t"><b>${esc(c[0])}</b><small>${esc(c[1])} · ${esc(c[2])} · ${T('Bestteam von', 'best team of')} ${esc(name(g.r.id))}${ohne(g.r)}${jpNote(g.r) && ' · ' + jpNote(g.r)}${bannerHint(g.id, true)}</small></span>${gewinn(g, p)}</div>`;
   }
   function peakGainBox(k, p, O) {
     const lab = k === 'def' ? T('Abwehr (Defense)', 'Defense') : T('Angriff (Attack)', 'Attack');
@@ -317,7 +333,7 @@
     const planBox = (mode) => {
       const isCC = mode === 'cc', X = isCC ? R.cc : R.peak, pl = X.plan, heute = X.now, inKl = x => x.jp ? ` (${jpNote(x)})` : '';
       const ttl = isCC ? `🏐 Club Contest` : `⛰️ Peak`;
-      const now = isCC ? (heute.v > 0 ? T(`Heute: <b>${pc(heute.v)}</b> (Bestteam von ${esc(name(heute.r.id))}`, `Now: <b>${pc(heute.v)}</b> (${esc(name(heute.r.id))}’s best team`) + (heute.jp ? ', ' + jpNote(heute) : '') + ')' : T('Heute: mit deinen Karten ist noch kein gemessenes Bestteam komplett. Am nächsten: ', 'Now: none of the measured best teams is complete with your cards yet. Closest: ') + R.cc.close.map(x => `${esc(name(x.r.id))} ${pc(x.r.v)} (${T('fehlt', 'missing')} ${x.miss.map(name).map(esc).join(', ')}${jpNote(x.r) && ', ' + jpNote(x.r)})`).join('; '))
+      const now = isCC ? (heute.v > 0 ? T(`Heute: <b>${pc(heute.v)}</b> (Bestteam von ${esc(name(heute.r.id))}`, `Now: <b>${pc(heute.v)}</b> (${esc(name(heute.r.id))}’s best team`) + ohne(heute.r).replace(' · ', ', ') + (heute.jp ? ', ' + jpNote(heute) : '') + ')' : T('Heute: mit deinen Karten ist noch kein gemessenes Bestteam komplett. Am nächsten: ', 'Now: none of the measured best teams is complete with your cards yet. Closest: ') + R.cc.close.map(x => `${esc(name(x.r.id))} ${pc(x.r.v)} (${T('fehlt', 'missing')} ${x.miss.map(name).map(esc).join(', ')}${ohne(x.r).replace(' · ', ', ')}${jpNote(x.r) && ', ' + jpNote(x.r)})`).join('; '))
         : heute.def.v > 0 || heute.atk.v > 0 ? T('Heute: ', 'Now: ') + [heute.def.v > 0 ? T(`Abwehr hält <b>${pc(heute.def.v)}</b>`, `defense holds <b>${pc(heute.def.v)}</b>`) + inKl(heute.def) : T('für die Abwehr noch kein Team komplett', 'no defense team complete yet'),
           heute.atk.v > 0 ? T(`Angriff gewinnt <b>${pc(heute.atk.v)}</b>`, `attack wins <b>${pc(heute.atk.v)}</b>`) + inKl(heute.atk) : T('für den Angriff noch kein Team komplett', 'no attack team complete yet')].join(', ')
           : T('Heute: mit deinen Karten ist noch kein Peak-Team komplett.', 'Now: your cards do not complete any Peak team yet.');
@@ -333,7 +349,7 @@
         if (isCC) {
           v = c.cc >= 1 ? (heute.v > 0 ? '+' + pc(c.cc) : T('macht komplett: ', 'completes: ') + pc(c.ccRow.v)) : leer(c.ccMeasured ? '±0' : T('nicht gemessen', 'not measured'));
           if (c.ccJp && c.ccMeasured) v += `<small>${T('gemessen mit JP-Teams', 'measured with JP teams')}</small>`;
-          if (c.ccRow && c.cc >= 1) why = T(`Bestteam von ${esc(name(c.ccRow.id))}`, `${esc(name(c.ccRow.id))}’s best team`) + (c.ccRow.main ? T(`, Hauptangreifer ${esc(name(c.ccRow.main))}`, `, main scorer ${esc(name(c.ccRow.main))}`) : '') + ' · ' + perHtml(c.ccRow.per);
+          if (c.ccRow && c.cc >= 1) why = T(`Bestteam von ${esc(name(c.ccRow.id))}`, `${esc(name(c.ccRow.id))}’s best team`) + (c.ccRow.main ? T(`, Hauptangreifer ${esc(name(c.ccRow.main))}`, `, main scorer ${esc(name(c.ccRow.main))}`) : '') + ohne(c.ccRow) + ' · ' + perHtml(c.ccRow.per);
           const bt = bestTxt(c.id, reg); if (bt) why += (why ? ' · ' : '') + bt;
           if (c.pair) why += (why ? ' · ' : '') + T(`mit ${esc(name(c.pair.y))} dazu: ${pc(c.pair.r.v)}`, `plus ${esc(name(c.pair.y))}: ${pc(c.pair.r.v)}`);
         } else {
