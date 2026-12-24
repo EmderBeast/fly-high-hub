@@ -62,15 +62,23 @@ ok('ein Login geht vor, und fehlt ihm eine Zahl, gilt die aus dem Login davor mi
 // cc/kontotake.js schreibt den Login: Was ihm fehlt, bleibt aus dem davor stehen, aber nur, wenn es hier ein einziges Spielkonto gibt
 (async () => {
   const w = { document: { documentElement: { lang: 'de' }, currentScript: null, addEventListener() {}, getElementById: () => null }, location: { href: 'http://x/cc/' }, localStorage: global.localStorage, URL, Promise, JSON, Date, Set, Map, Object, Number, String, Array, Math, console: { warn() {} },
-    setTimeout: () => 0, setInterval: () => 0, clearInterval() {}, addEventListener() {}, fetch: async () => ({ ok: true, json: async () => ({}) }) }; w.window = w; let res, konten = [];
-  w.HFHKonto = { toScan: () => ({ scan: { players: [], coaches: [], res }, info: { skipped: {} } }) }; w.HFH = { LANG: 'de', ccApi: () => ({ accountImport() {}, D: { coaches: [] }, ch: () => null, toast() {}, S: { prof: 'mine', accounts: { list: konten } }, locked: () => false }) };
-  require('vm').runInNewContext(require('fs').readFileSync(path.join(L, '..', '..', 'cc', 'kontotake.js'), 'utf8'), w); const login = async (t, r) => { res = r; await w.HFHKontoTake.take({ hfhcap: 1, t, msgs: {} }, 'datei'); return JSON.parse(mem['hfh:konto:res']); };
+    setTimeout: () => 0, setInterval: () => 0, clearInterval() {}, addEventListener() {}, fetch: async () => ({ ok: true, json: async () => ({}) }) }; w.window = w; let res, konten = [], ich;
+  w.HFHKonto = { toScan: () => ({ scan: { players: [], coaches: [], res }, info: { skipped: {} } }) }; w.HFH = { LANG: 'de', ccApi: () => ({ accountImport() {}, D: { coaches: [] }, ch: () => null, toast() {}, S: { prof: 'mine', accounts: { list: konten } }, accCur: () => ich, locked: () => false }) };
+  require('vm').runInNewContext(require('fs').readFileSync(path.join(L, '..', '..', 'cc', 'kontotake.js'), 'utf8'), w); const login = async (t, r, wer) => { res = r; await w.HFHKontoTake.take(Object.assign({ hfhcap: 1, t, msgs: {} }, wer), 'datei'); return JSON.parse(mem['hfh:konto:res']); };
   for (const k in mem) delete mem[k];
   assert.deepStrictEqual(await login(T0, { diamonds: 9000, spTickets: 40, pity: 61 }), { t: T0, res: { diamonds: 9000, spTickets: 40, pity: 61 } });
   assert.deepStrictEqual(await login(T0 + 5, { spTickets: 41 }), { t: T0 + 5, res: { spTickets: 41 }, vor: { diamonds: [9000, T0], pity: [61, T0] } });
   assert.deepStrictEqual(await login(T0 + 9, { pity: 3 }), { t: T0 + 9, res: { pity: 3 }, vor: { spTickets: [41, T0 + 5], diamonds: [9000, T0] } }, 'auch zweimal hintereinander, jede Zahl mit ihrer eigenen Zeit');
   assert.deepStrictEqual(await login(T1, { diamonds: 5, spTickets: 0, pity: 0 }), { t: T1, res: { diamonds: 5, spTickets: 0, pity: 0 } }, 'alles da: nichts Altes mehr');
   konten = [{ game: { key: 'gl:1' } }, { game: { key: 'gl:2' } }]; assert.deepStrictEqual(await login(T1 + 5, { spTickets: 2 }), { t: T1 + 5, res: { spTickets: 2 } });
+  // In der App zählt das zweite Spielkonto beim Übernehmen noch nicht als eins: Es bekam die Diamanten des ersten
+  const a = { id: 'a', game: { key: 'gl:1' } }, b2 = { id: 'b' }; konten = [a]; ich = a; await login(T1 + 10, { diamonds: 9495, spTickets: 7 }); konten = [a, b2]; ich = b2;
+  assert.deepStrictEqual(await login(T1 + 20, { spTickets: 2 }), { t: T1 + 20, res: { spTickets: 2 }, acc: 'b' }, 'das zweite Spielkonto bekommt nichts vom ersten');
+  assert.deepStrictEqual(await login(T1 + 30, { pity: 4 }), { t: T1 + 30, res: { pity: 4 }, acc: 'b', vor: { spTickets: [2, T1 + 20] } }, 'aber seine eigenen Zahlen bleiben, auch bei zwei Konten');
+  mem['hfh:konto:res'] = JSON.stringify({ t: T1 + 40, res: { diamonds: 9495 } }); assert.deepStrictEqual(await login(T1 + 50, { spTickets: 2 }), { t: T1 + 50, res: { spTickets: 2 }, acc: 'b' }, 'ein älterer Stand sagt nicht, von wem er ist: bei zwei Konten nichts übernehmen');
+  // Zwei Spielkonten in demselben Account: Die Spieler-ID entscheidet, egal ob der Login aus der App oder vom Hub kommt
+  konten = [a]; ich = a; await login(T1 + 60, { diamonds: 9000 }, { game_uid: '1', region: 'gl' }); assert.deepStrictEqual(await login(T1 + 70, { pity: 5 }, { meta: { game_uid: '2', region: 'gl' } }), { t: T1 + 70, res: { pity: 5 }, acc: 'gl:2' });
+  await login(T1 + 80, { diamonds: 9000 }, { game_uid: '1', region: 'gl' }); assert.deepStrictEqual(await login(T1 + 90, { pity: 6 }, { meta: { game_uid: 1, region: 'gl' } }), { t: T1 + 90, res: { pity: 6 }, acc: 'gl:1', vor: { diamonds: [9000, T1 + 80] } });
   n++; console.log('ok     ein Login ohne Diamanten löscht die aus dem Login davor nicht, bei zwei Spielkonten wird nichts vermischt');
   console.log(`\nOhne Eintrag: ${n} Prüfungen grün, ${staende} gewachsene Stände erkannt`);
 })().catch(e => { console.error(e); process.exit(1); });

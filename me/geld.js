@@ -1,8 +1,8 @@
 /* Fly High Hub – „Dein Geld“ für „Worauf sparen?“, „Für dich“ und „Welche SP?“ (24.12.2026): derselbe Stand wie im Diamanten-Rechner und im Pull-Planer des
    Wikis, in beide Richtungen. Vorher merkte sich die Seite getippte Zahlen nur für sich: Sie galten für immer, auch nach einem neuen Login, und der Rechner
    wusste nichts davon.
-   - Solange nirgends etwas eingetragen ist, genügt der letzte Login aus dem Spiel. Die Einnahmen eines aktiven Spielers stehen in me/data.js (D.inc). Das
-     sind die Zahlen, die der Rechner ohne eigene Angaben zeigt, und es braucht keine weiteren Dateien.
+   - Solange nirgends etwas eingetragen ist und dem letzten Login keine Diamanten fehlen, genügt er. Die Einnahmen eines aktiven Spielers stehen in
+     me/data.js (D.inc). Das sind die Zahlen, die der Rechner ohne eigene Angaben zeigt, und es braucht keine weiteren Dateien.
    - Sonst kommt alles aus dem gespeicherten Stand des Rechners (wiki/lib/diastate.js) mit seinen Zeilen, Events und Prognosen. Den Rechenkern und die Events
      holt lade() erst dann.
    Gespeichert wird nur, was jemand tippt (wiki/lib/stand.js). Prüfung: tools/me/geld-test.cjs */
@@ -24,15 +24,16 @@ window.HFHGeld = (() => {
     st.auto(S, () => { Q.heal(S); Q.heute(S, () => inp(S.ev.reg)); });
     return { Q, st, S, inp };
   }
-  /* Was hat der Spieler, und was kommt dazu? {res, at, stock} für HFHSave.plan, dazu vom = {t, spiel, hoch}: von wann die Diamanten sind, ob aus einem Login, ob
-     seitdem hochgerechnet. alt = Zahlen, die diese Seite bis zum 24.12.2026 für sich behielt; sie gelten nur, solange es sonst nichts gibt (im Rechner genauso,
+  /* Was hat der Spieler, und was kommt dazu? {res, at, stock} für HFHSave.plan, dazu vom = {t, spiel, hoch, fehlt}: von wann die Diamanten sind, ob aus einem
+     Login, ob seitdem hochgerechnet, fehlt = der Login, in dem sie fehlten. alt = Zahlen, die diese Seite bis zum 24.12.2026 für sich behielt; sie gelten nur, solange es sonst nichts gibt (im Rechner genauso,
      heal in wiki/lib/diastate.js).
      warte = die Dateien fehlen noch, erst lade() */
   function hole(reg, alt) {
     const R = lies(RK), P = lies(PK), K = lies(KK), r = (K && K.res) || {}, t = K ? +K.t || 0 : 0, leer = !R && !P && !K, a = v => v == null || v === '' ? undefined : Math.max(0, +v || 0);
-    const pity = P && !(t > (+P.kontoT || 0) && zahl(r.pity)) && zahl(+P.pity) && P.pity != null ? +P.pity : zahl(r.pity) ? r.pity : K ? ((K.vor || {}).pity || [])[0] : a(alt && alt.pity);
-    if (!R && !P && !(K && K.vor)) {
-      const res = leer && alt ? { diamonds: a(alt.dia), spTickets: a(alt.tix), pity: a(alt.pity) } : Object.assign({}, r);
+    // Pity: das Getippte, außer ein Login danach kannte sie (auch der davor, wenn dem letzten die Zahl fehlt)
+    const lp = zahl(r.pity) ? [r.pity, t] : (K && K.vor && K.vor.pity) || [], pity = P && P.pity != null && zahl(+P.pity) && !(+lp[1] > (+P.kontoT || 0)) ? +P.pity : zahl(lp[0]) ? lp[0] : a(alt && alt.pity);
+    if (!R && !P && (!K || !K.vor && zahl(r.diamonds))) {
+      const res = leer && alt ? { diamonds: a(alt.dia), spTickets: a(alt.tix), pity } : Object.assign({}, r, zahl(pity) ? { pity } : {});
       return { res, at: t ? tagVon(t) : undefined, vom: { t, spiel: !!t, hoch: !!t && iso(t) < iso(Date.now()) } };
     }
     if (!da) {
@@ -43,7 +44,7 @@ window.HFHGeld = (() => {
     const { Q, S, inp } = stand(), C = window.HFHDiaCore, i = inp(reg), dia = [], sp = []; C.walk(i, i.start + 400, (d, s) => { dia.push(s.dia); sp.push(s.sp); });
     const von = S.rolled ? S.rolled.from : S.startDate, basis = S.rolled ? +S.rolled.old : Q.num(S.cur), L = zahl(r.diamonds) ? [r.diamonds, t] : (K && K.vor && K.vor.diamonds) || [];
     return { res: Object.assign({}, r, { diamonds: Q.num(S.cur), spTickets: Math.max(0, i.have.sp), pity }), stock: { start: i.start, dia, sp },
-      vom: { t: Date.parse(von + 'T12:00'), spiel: !!t && zahl(L[0]) && basis === Q.num(L[0]) && von === iso(L[1]), hoch: !!S.rolled, hand: !Q.leer(S) } };
+      vom: { t: Date.parse(von + 'T12:00'), spiel: !!t && zahl(L[0]) && basis === Q.num(L[0]) && von === iso(L[1]), hoch: !!S.rolled, hand: !Q.leer(S), fehlt: t && !S.own && !zahl(L[0]) ? t : 0 } };
   }
   // Getippt: dia, tix oder pity. Zahlen, die bisher nur diese Seite kannte (alt), stehen dann schon im Stand und werden mit gesichert: Die Seite vergisst sie danach
   const setze = (feld, wert, alt) => lade().then(() => {
