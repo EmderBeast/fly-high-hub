@@ -30,7 +30,7 @@
     sent: 'Team sent. The CC simulator opens …', sentAlone: 'Team saved. Open the CC simulator: ', ccLink: 'CC simulator',
     missing: 'Strongest cards you are missing', missingHint: 'The strongest cards of the two tier lists of this site. Only cards you can already get in Global.', missingJP: 'also JP-only cards', missCC: 'Club Contest', missPeak: 'Peak Challenge',
     missCCd: (d) => `CC tier list, ${d}. Contribution = how much weaker the card's own best team would be with an N card in its place.`, missPeakd: (d) => `Peak tier list, ${d}. Points = win rate above the best N or R card on the same spot.`, contrib: 'contribution', atk: 'attack', def: 'defense', jpTeams: 'measured in Japan teams', main: 'main attacker',
-    missNone: 'You own all of the strong ones.', missMore: 'What helps your own team most: For you › What to save for',
+    missNone: 'You own all of the strong ones.', missNew: 'New on Global and not in the Global tier list yet. Rank and contribution are from the Japan list, so do not compare them with the ones above:', missMore: 'What helps your own team most: For you › What to save for',
     ownSaved: n => `${n} cards saved.`, ccLoaded: n => `${n} cards loaded from the CC simulator ("My account").`, ccNone: 'The CC simulator has no account data in this browser yet.', toCC: n => `${n} cards are now "owned" in the CC simulator profile "My account".`,
     bulkAll: 'select all shown', bulkNone: 'unselect all shown', noRes: 'No card found.', scanAdd: n => `${n} cards from the screenshot added.`, err: 'Something went wrong: ',
     benchT: 'Bench', benchHint: 'The round heads on the right of the picture. Tap to change, "+" for another player.', coachT: 'Coach', noCoach: '– no coach –',
@@ -84,7 +84,7 @@
     sent: 'Team übergeben. Der CC-Simulator öffnet sich …', sentAlone: 'Team gespeichert. Öffne den CC-Simulator: ', ccLink: 'CC-Simulator',
     missing: 'Die stärksten Karten, die dir fehlen', missingHint: 'Die stärksten Karten aus den beiden Tierlisten der Seite. Nur Karten, die es in Global schon gibt.', missingJP: 'auch JP-Karten', missCC: 'Club Contest', missPeak: 'Peak Challenge',
     missCCd: (d) => `CC-Tierlist vom ${d}. Beitrag = so viel schwächer wäre das eigene Bestteam der Karte mit einer N-Karte auf ihrem Platz.`, missPeakd: (d) => `Peak-Tierlist vom ${d}. Punkte = Siegquote über der besten N- oder R-Karte auf demselben Platz.`, contrib: 'Beitrag', atk: 'Angriff', def: 'Abwehr', jpTeams: 'in Japan-Teams gemessen', main: 'Hauptangreifer',
-    missNone: 'Die starken hast du alle.', missMore: 'Was deinem eigenen Team am meisten hilft: Für dich › Worauf sparen?',
+    missNone: 'Die starken hast du alle.', missNew: 'Neu in Global und noch nicht in der Global-Tierlist. Rang und Beitrag stammen aus der Japan-Liste, also nicht mit denen oben vergleichen:', missMore: 'Was deinem eigenen Team am meisten hilft: Für dich › Worauf sparen?',
     ownSaved: n => `${n} Karten gespeichert.`, ccLoaded: n => `${n} Karten aus dem CC-Simulator („Mein Account“) geladen.`, ccNone: 'Der CC-Simulator hat in diesem Browser noch keine Konto-Daten.', toCC: n => `${n} Karten zählen jetzt im CC-Simulator-Profil „Mein Account“ als deine.`,
     bulkAll: 'alle gezeigten wählen', bulkNone: 'alle gezeigten abwählen', noRes: 'Keine Karte gefunden.', scanAdd: n => `${n} Karten aus dem Screenshot hinzugefügt.`, err: 'Etwas ist schiefgelaufen: ', search: 'Name suchen …',
     noCoach: '– kein Coach –', coachFound: 'Im Bild erkannt.', coachUnsure: 'Im Bild erkannt (unsicher, bitte prüfen).', coachNone: 'Im Bild nicht gefunden, hier auswählen.',
@@ -422,24 +422,25 @@
   // Je Modus die acht stärksten Karten, die es schon gibt und die nicht in „Meine Karten“ stehen. CC: nach Rang, darin nach Beitrag; Peak: die bessere Seite zählt
   function missing(D) {
     const now = new Date().toISOString().slice(0, 16), rel = new Map(D.rel.chars.map(c => [c[0], c])), RANG = 'SABCDEF';
-    // SP und UR erst ab ihrem ersten Banner, alle anderen gibt es immer. Nakashima (UR) hat keinen Tag im Release-Plan, in Japan stand er aber schon auf Bannern
-    const out = (id, reg) => { const d = rel.get(id)[reg === 'gl' ? 1 : 2]; return (d && d <= now) || D.rel[reg].some(b => b[4].includes(id) && b[0] <= now); };
+    // SP und UR erst ab ihrem ersten Banner, alle anderen gibt es immer
+    const out = (id, reg) => { const d = rel.get(id)[reg === 'gl' ? 1 : 2]; return d && d <= now; };
     const want = id => S.byId[id] && !S.own.has(id) && (!rel.has(id) || out(id, 'gl') || (missJP && out(id, 'jp')));
-    // Neue Karten in Global haben oft erst einen Wert aus Japan, bis die Tierliste neu gerechnet ist
-    const gl = new Set(D.cc.gl.map(x => x[0])), list = missJP ? D.cc.jp : D.cc.gl.concat(D.cc.jp.filter(x => !gl.has(x[0])));
-    const cc = list.filter(x => 'SAB'.includes(x[1]) && want(x[0])).sort((a, b) => RANG.indexOf(a[1]) - RANG.indexOf(b[1]) || b[3] - a[3]).slice(0, 8).map(x => ({id: x[0], t: x[1], b: x[3], main: x[8] === x[0], jp: !missJP && !gl.has(x[0])}));
+    // neu = in Global schon da, aber noch nicht in der Global-Tierliste. Ihr Wert zählt in Prozent vom stärksten Team in Japan, deshalb stehen sie für sich
+    const gl = new Set(D.cc.gl.map(x => x[0])), top8 = (l, n) => l.filter(x => 'SAB'.includes(x[1]) && want(x[0])).sort((a, b) => RANG.indexOf(a[1]) - RANG.indexOf(b[1]) || b[3] - a[3]).slice(0, n).map(x => ({id: x[0], t: x[1], b: x[3], main: x[8] === x[0]}));
+    const cc = top8(missJP ? D.cc.jp : D.cc.gl, 8), neu = missJP ? [] : top8(D.cc.jp.filter(x => !gl.has(x[0])), 4);
     const P = D.peakTier, cut = P ? Object.entries(P.cut).sort((a, b) => b[1] - a[1]) : [], tier = v => (cut.find(c => v >= c[1]) || ['F'])[0], top = e => Math.max(e[2] == null ? -99 : e[2], e[3] == null ? -99 : e[3]);
     const peak = P ? P.list.filter(e => 'SAB'.includes(tier(top(e))) && want(e[0])).sort((a, b) => top(b) - top(a)).slice(0, 8).map(e => ({id: e[0], t: tier(top(e)), jp: !e[1], a: e[2], d: e[3], ta: e[2] == null ? '' : tier(e[2]), td: e[3] == null ? '' : tier(e[3])})) : [];
-    return {cc, peak};
+    return {cc, neu, peak};
   }
   async function renderMissing() {
     let box = $('#missing'); if (!box) { box = document.createElement('section'); box.id = 'missing'; box.className = 'next'; box.hidden = true; $('#accGrid').after(box); }
     const D = await loadTiers(); if (!D || !D.cc || !D.rel) { box.hidden = true; return; }
     const M = missing(D), de = lang() === 'de', num = v => (v > 0 ? '+' : '') + String(v).replace('.', de ? ',' : '.').replace('-', '−');
     const row = (x, line) => { const c = S.byId[x.id]; return `<div class="mrow" data-card="${x.id}"><img src="${imgUrl(c.id)}" alt="" loading="lazy" style="--rc:${RCOL[c.rarity]}"><span class="tt t-${x.t}">${x.t}</span><span class="mn"><b>${esc(nice(c.name))}</b><small>${c.rarity} · ${esc(c.pos)}</small><span class="small">${esc(line)}</span></span></div>`; };
-    const col = (m, title, hint, rows) => `<div data-miss="${m}"><h3>${esc(title)}</h3><p class="small muted">${esc(hint)}</p><div class="miss">${rows.join('') || `<p class="muted">${esc(tx('missNone'))}</p>`}</div></div>`;
+    const col = (m, title, hint, rows, more = '') => `<div data-miss="${m}"><h3>${esc(title)}</h3><p class="small muted">${esc(hint)}</p><div class="miss">${rows.join('') || `<p class="muted">${esc(tx('missNone'))}</p>`}</div>${more}</div>`;
+    const ccRow = x => row(x, `${tx('contrib')} ${num(x.b).replace('+', '')} %${x.main ? ' · ' + tx('main') : ''}`);
     box.innerHTML = `<h2>${esc(tx('missing'))}</h2><p class="small muted">${esc(tx('missingHint'))} <label class="opt"><input type="checkbox" id="missJP"${missJP ? ' checked' : ''}> ${esc(tx('missingJP'))}</label></p>
-      <div class="miss2">${col('cc', tx('missCC'), tx('missCCd')(D.cc.date), M.cc.map(x => row(x, `${tx('contrib')} ${num(x.b).replace('+', '')} %${x.main ? ' · ' + tx('main') : ''}${x.jp ? ' · ' + tx('jpTeams') : ''}`)))}${D.peakTier ? col('peak', tx('missPeak'), tx('missPeakd')(D.peakTier.date), M.peak.map(x => row(x, [x.ta && `${tx('atk')} ${x.ta} ${num(x.a)}`, x.td && `${tx('def')} ${x.td} ${num(x.d)}`, x.jp && tx('jpTeams')].filter(Boolean).join(' · ')))) : ''}</div>
+      <div class="miss2">${col('cc', tx('missCC'), tx('missCCd')(D.cc.date), M.cc.map(ccRow), M.neu.length ? `<p class="small muted">${esc(tx('missNew'))}</p><div class="miss neu">${M.neu.map(ccRow).join('')}</div>` : '')}${D.peakTier ? col('peak', tx('missPeak'), tx('missPeakd')(D.peakTier.date), M.peak.map(x => row(x, [x.ta && `${tx('atk')} ${x.ta} ${num(x.a)}`, x.td && `${tx('def')} ${x.td} ${num(x.d)}`, x.jp && tx('jpTeams')].filter(Boolean).join(' · ')))) : ''}</div>
       <p><a href="../#me/save" target="_top">${esc(tx('missMore'))}</a></p>`;
     box.hidden = false;
     $('#missJP').addEventListener('change', e => { missJP = e.target.checked; renderMissing(); });

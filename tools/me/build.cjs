@@ -71,7 +71,8 @@ const relOut = {
   made: REL.made,
   gl: (REL.gl || []).filter(b => b.e >= from).map(ban('Z')),
   jp: (REL.jp || []).map(ban('+09:00')),
-  chars: (REL.chars || []).map(c => [c.id, c.gl || '', c.jp || '', c.inGl ? 1 : 0]),
+  // Nakashima (UR) hat keinen Tag im Release-Plan, stand in Japan aber auf Bannern: dann zählt der Beginn des ersten
+  chars: (REL.chars || []).map(c => [c.id, ...['gl', 'jp'].map(r => c[r] || (REL[r] || []).filter(b => (b.c || []).includes(c.id)).map(b => b.s.slice(0, 10)).sort()[0] || ''), c.inGl ? 1 : 0]),
   glPlan: C.glRelease
 };
 

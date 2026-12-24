@@ -120,21 +120,25 @@ const inList = (list, t) => { const s = t.replace(ENDING, "$1"); return list.inc
 // ("Korai memory tier 5" fragt nach der Memory). Dazu gehören alle Suchformen, die web-regeln.md dem Modell nennt ("<name> CC tier test", "<name> CC potentials
 // why", "<name> peak meta role", "<name> Peak value for Global"), und "best team for Korai WS": sein eigenes Bestteam steht im CC tier test
 // GIVES: "does Shirabu BB give team morale", "what buffs does Yaku give the team" fragt nach seinen Skills, nicht nach einem Team mit ihm (not = dann gilt das Thema nicht)
-// (Bei zwei Namen geht es meist darum, ob sie zusammenpassen: GIVE1 muss dabei stehen. NOTKIT = Partner und Builds haben eigene Einträge)
-const GIVE1 = /\b(gives?|gibt|geben|heals?|heilt|buffs?|debuffs?|boosts?|starkt|raises?|increases?|erhoht|shortens?|verkurzt|lowers?|reduces?|senkt|removes?|entfernt)\b/, NOTKIT = /\b(partner\w*|duos?|combos?|combinations?|kombi\w*|synerg\w*|pair\w*|builds?|building|coach\w*|trainer\w*|alternativ\w*|substitute|ersatz\w*|replac\w*|instead|statt|without|ohne)\b/;
-const POTQ = /\b(which|what|best|good|right|welche[srn]?|beste[srn]?|gute[srn]?|richtige[srn]?) ((cc|peak|potential) )?sets?\b(?! (skill|ult|power|stat|type|buff|value|wert))|\bsets? (bonus|for|fur)\b|\b(main|sub) ?stats?\b|\bcrit\w* (or|oder|vs|versus)\b|\b(or|oder|vs|versus) crit|\b(need\w*|brauch\w*|much|viel|enough|genug|build)\b.*\bcrit/;
-const GIVES = /\bteam ?moral\w*|\b(gives?|gibt|geben|brings?|bringt|heals?|heilt|buffs?|boosts?|starkt|raises?|increases?|erhoht)\b.*\b(teams?|teammates?|mitspielern?)\b/;
+// (Bei zwei Namen geht es meist darum, ob sie zusammenpassen: GIVE1 muss dabei stehen. NOTKIT = Partner, Builds, Wertung und "wie spiele ich ihn" haben eigene Einträge)
+const GIVE1 = /\b(gives?|gibt|geben|heals?|heilt|buffs?|debuffs?|boosts?|starkt|raises?|increases?|erhoht|shortens?|verkurzt|lowers?|reduces?|senkt|removes?|entfernt)\b/;
+const NOTKIT = /\b(partner\w*|duos?|combos?|combinations?|kombi\w*|synerg\w*|pair\w*|builds?|building|coach\w*|trainer\w*|alternativ\w*|substitute|ersatz\w*|replac\w*|instead|statt|with|without|mit|ohne|neben|next to|strong\w*|stark\w*|good|gut\w*|bad|schlecht\w*|better|besser\w*|best|beste\w*|ratings?|rated|score|meta|viable|useful|brauchbar)\b|\b(how (to|do i|should i|can i)|where (to|do i|should i)|wie|wo) (use|play|put|run|spiele?n?|benutze?n?|nutze?n?|stelle?n?|setze?n?)\b/;
+const MORALE = /\bteam ?moral\w*/g, GIVES = { test: (q) => /\b(gives?|gibt|geben|brings?|bringt|heals?|heilt|buffs?|boosts?|starkt|raises?|increases?|erhoht)\b.*\b(teams?|teammates?|mitspielern?)\b/.test(q) || (q.search(MORALE) >= 0 && !TEAMW.test(q.replace(MORALE, ""))) };
+// SETQ = nach dem Potential-Set gefragt ("which set gives Lev the most power"), nicht nach dem Zuspiel ("who sets for Hinata", "what set skill does Kageyama have")
+const SETQ = /\b(which|what|best|good|right|welche[srn]?|beste[srn]?|gute[srn]?|richtige[srn]?) ((cc|peak|potential) )?sets?\b(?! (skill|ult|power|stat|type|buff|value|wert))|\bset bonus\b|\bpotential sets?\b|^((cc|peak) )?sets? (for|fur)\b/;
+const POTQ = new RegExp(SETQ.source + "|\\b(main|sub) ?stats?\\b|\\bcrit\\w* (or|oder|vs|versus)\\b|\\b(or|oder|vs|versus) crit|\\b(need\\w*|brauch\\w*|much|viel|enough|genug)\\b.*\\bcrit"), KITQ = { test: (q) => GIVE1.test(q) && !SETQ.test(q) };
 const TOPIC = [
   { word: /^(resonan[cz]\w*|r[1-6]|dupes?|copies|kopien)$/, kind: /^reso$/, rule: /resonance|\br[1-6]\b/ },
   { word: /^(memor(y|ies|ys)|erinnerung(en)?)$/, kind: /^cc-memtest$/, rule: /memor/ },
   { word: /^(potentials?|potentiale|potis?|substats?|nebenwerte)$/, kind: /^(cc|peak)-pot(why)?$/, rule: /potential/ },
   // "which set for Lev", "Bokuto crit or power", "how much crit does Korai need": seine Potentials. "does Kita give crit", "what set skill does Kageyama have" nicht
-  { word: /^(sets?|crit\w*|krit\w*|stats?)$/, kind: /^(cc|peak)-pot(why)?$/, rule: /potential/, also: POTQ, not: GIVE1 },
+  { word: /^(sets?|crit\w*|krit\w*|stats?)$/, kind: /^(cc|peak)-pot(why)?$/, rule: /potential/, also: POTQ, not: KITQ },
   { word: /^(role|rolle)$/, kind: /^(peak-why|tiertest)$/ },
   { word: /^value$/, kind: /^(cc|peak)-soon$/, also: /\bglobal\b/ },
   { word: /^(stamina|ausdauer|energy|energie)$/, kind: /^player$/ },
   { word: /^(teams?|line-?ups?|aufstellung(en)?|teammates?|mitspieler|around|fits?|passt|passen)$/, kind: /^(tiertest|peak-why)$/, one: true, not: GIVES },
   { word: /^(tiers?|tierlist|tierliste|ranks?|ranking|worth|pull(ing)?|lohnt|ziehen|holen)$/, kind: /^(tiertest|peak-tier)$/, alone: true },
+  { word: /^(strong|stark|viable|useful|usable|brauchbar|rated)$/, kind: /^(tiertest|peak-tier)$/, alone: true }, // "how strong is Bokuto BB in peak"
   // "when does Bokuto SCF come to Global": Die Termine stehen auf seiner eigenen Seite
   { word: /^(when|wann|releas\w*|comes?|coming|kommt|kommen|erschein\w*|datum)$/, kind: /^player$/, alone: true },
 ];
@@ -236,15 +240,14 @@ function schoolsIn(H, text) {
 // Nekoma?", "How do I beat Nekoma?"). Sonst geht es um Karten, eine Position, eine Wirkung oder eine Regel ("Which cards heal the team in Nekoma week", "How does the Karasuno bonus work for the team")
 const PLAINW = new Set("aus only nur mono full around strong stronger top solid ideal perfect optimal great right proper recommended recommend recommendation suggest suggestion use using used play playing run take bring need needed build make setup comp comps composition field counter counters beat beats beating win wins winning defeat defeating fight fighting face facing effective please pls bitte now today current this these here there one everyone if where s t re starke starkes starker starken optimales optimale perfektes perfekte ideales ideale richtiges richtige passendes passende empfehlung empfiehlst empfehlen spielen spiele nehmen nehme nimmt brauche brauch brauchen bauen baue aufstellen stellen einsetzen kontern kontert schlagen schlage schlagt besiegen besiege gewinnen gewinnt gewinne gegen vs versus against jetzt heute aktuelle aktuelles hier we our unser unsere wir team teams lineup lineups line-up up line aufstellung aufstellungen club contest season saison attack defense defence angriff abwehr power quick receive block boss opponent opponents gegner enemy week woche school schule next nachste nachsten nachster naechste naechsten".split(" "));
 
-// Lange Eingaben: jedes Wort nur beim ersten Mal
-const once = (s) => { const w = s.split(" "), seen = new Set(); return w.length > 12 ? w.filter((t) => !seen.has(t) && seen.add(t)).join(" ") : s; };
 export function searchWiki(DATA, query, max = 5, now = new Date()) {
   const H = load(DATA); if (!H) return "The wiki data is not available.";
-  const q = without(H, once(norm(String(query).slice(0, 600)).replace(/\s+/g, " ").trim())).replace(/\bdate ?(tech|kou?)\b/g, "date kogyo").replace(/^(?=.*\b(?:sp|select|banner)\b)(.*)\bwhich one\b/, "$1which one choose"); // "free SP which one": die Auswahl
+  const q = without(H, norm(String(query).slice(0, 600)).replace(/\s+/g, " ").trim()).replace(/\bdate ?(tech|kou?)\b/g, "date kogyo").replace(/^(?=.*\b(?:sp|select|banner)\b)(.*)\bwhich one\b/, "$1which one choose"); // "free SP which one": die Auswahl
   // "Block-Skill", "SP-Karten", "CC-Team": Steht das Wort so in keinem Schlüssel, zählen seine Teile (vorher: kein einziger Treffer)
   const toks = expand(H, q.split(/\s+/).filter((t) => t && !STOP.has(t)).map((t) => bare(H, t)))
     .flatMap((t) => (t.includes("-") && !hits(H, t).key.size ? t.split("-").filter((x) => x && !STOP.has(x)) : [t]));
   if (!toks.length) return "Empty search.";
+  if (toks.length > 12) toks.splice(0, toks.length, ...new Set(toks)); // Lange Eingaben: jedes Wort zählt einmal
   toks.length = Math.min(toks.length, 24); // ein ganzer Aufsatz als Suche kostet sonst Sekunden
   const res = [], rest = [], N = H.chunks.length;
   // seltene Wörter zählen mehr: "trial" (in wenigen Einträgen) mehr als "specialty" (in fast jedem Spieler)
@@ -420,7 +423,7 @@ export function searchWiki(DATA, query, max = 5, now = new Date()) {
   const does = asked.length > 0 && !topic.length && !versus && !bondQ && !vs && !NOTKIT.test(q) && (!TEAMW.test(q) || GIVES.test(q)) && (!several || GIVE1.test(q));
   // "was macht Ukai", "best team for Kurosu": nur ein Coach. "Is Receive Boost Hanamaki good": So heißt die Memory im Spiel ("does Kita boost receive" fragt nach dem Skill)
   const coachQ = asked.length > 0 && !H._cards.some((p) => asked.some((a) => p.who.includes(a))), verb = q.match(/\b(?:does|do|can|will|kann)\b(.*)\bboost\b/);
-  const boosts = !!verb && words(verb[1]).some((w) => H._names.has(w)), memName = asked.length > 0 && /\w boost\b/.test(q) && !boosts && !/\b(gives?|gibt|geben|event)\b/.test(q);
+  const boosts = !!verb && words(verb[1]).some((w) => H._names.has(w)), memName = asked.length > 0 && /\b(attack|atk|def|defen[sc]e|offense|power|quick|spike|block|receive|save|set|serve|strength|spirit|awareness|reflex|technique|touch|contact|stats?|dump|stamina|morale) boost\b/.test(q) && !boosts && !/\b(gives?|gibt|geben|event)\b/.test(q);
   const ver = (String(query).match(/\b\d+\.\d+\.\d+\b/) || [])[0]; // "what changed in 4.63.320"
   const first = new Set(), cand = new Set(); for (const h of TH) { for (const i of h.key) cand.add(i); for (const i of h.txt) cand.add(i); }
   if (LT.length) H.chunks.forEach((c, i) => { if (c.kind === "list") cand.add(i); });
