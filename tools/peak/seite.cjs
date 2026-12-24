@@ -4,7 +4,7 @@
 'use strict';
 const fs = require('fs'), path = require('path'), vm = require('vm');
 module.exports = (more = [], {li = false} = {}) => {
-  const at = process.argv.indexOf('--root'), ROOT = path.resolve(at < 0 ? path.join(__dirname, '..', '..') : process.argv[at + 1]), dir = path.join(ROOT, 'peak'), page = fs.readFileSync(path.join(dir, 'index.html'), 'utf8');
+  const at = process.argv.indexOf('--root'), ROOT = path.resolve(at < 0 ? path.join(__dirname, '..', '..') : process.argv[at + 1]), dir = path.join(ROOT, 'peak'), page = require('../peak-seite.cjs')(dir);
   const c = {console}; c.window = c; c.self = c; c.globalThis = c; c.navigator = {}; vm.createContext(c);
   const script = mark => { const i = page.indexOf(mark); if (i < 0) throw new Error('peak/index.html: ' + mark + ' nicht gefunden'); return page.slice(page.lastIndexOf('>', i) + 1, page.indexOf('</script>', i)); };
   const load = f => vm.runInContext(fs.readFileSync(path.join(dir, f), 'utf8'), c, {filename: f});

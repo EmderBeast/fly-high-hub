@@ -15,9 +15,10 @@ const JOBS = Math.max(1, +(process.env.JOBS || Math.min(4, os.cpus().length)));
 // Prüfungen, die nicht …-test heißen, mit ihren Angaben
 // Der Test-Hook (--schnell) prüft nur die Dateien: ein Commit mit dem Namen in der Nachricht darf nicht seine eigene Korrektur blockieren
 const EXTRA = [['tools/smoke/name-check.cjs', '.', ...(FAST ? ['--files'] : [])], ['tools/sim/sync.cjs', '--check']];
-const LONG = ['cc/bald', 'cc/uebergabe', 'me/vergleich', 'peak/oppcd', 'com/e2e', 'hub/teamfit-page', 'peak/cal2212', 'cc/konten', 'cc/punktmacher'];   // dauern am längsten, fangen darum zuerst an
+const LONG = ['cc/bald-test', 'hub/leicht-peak', 'hub/cc-laden', 'cc/uebergabe', 'me/vergleich', 'peak/oppcd', 'com/e2e', 'hub/teamfit-page', 'peak/cal2212', 'cc/konten', 'cc/punktmacher'];   // dauern am längsten, fangen darum zuerst an
 const PAGES = ['tools/smoke/smoke.cjs', '.'];                       // der Seitentest öffnet selbst vier Fenster, darum läuft er zum Schluss allein
-const LIMIT = { 'tools/smoke/smoke.cjs': 900, 'tools/cc/bald-test.cjs': 600 };   // Sekunden, sonst 240. cc/bald braucht allein 160, auf GitHub neben drei anderen über 240
+// Sekunden, sonst 240. bald-test und leicht-peak laufen allein rund 140 und 100 Sekunden, auf einem langsamen Rechner der Action doppelt so lang
+const LIMIT = { 'tools/smoke/smoke.cjs': 900, 'tools/cc/bald-test.cjs': 480, 'tools/hub/leicht-peak-test.cjs': 480 };
 // Mit --schnell nur bei Änderungen in diesen Ordnern: beide spielen Tausende Peak-Matches und brauchen 15 bis 45 Sekunden
 const ONLY_IF = { 'tools/peak/cal2212-test.cjs': /^(sim|peak|tools\/(sim|peak))\//, 'tools/peak/oppcd-test.cjs': /^(sim|peak|tools\/(sim|peak))\// };
 

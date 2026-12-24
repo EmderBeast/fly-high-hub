@@ -26,7 +26,8 @@ const seite = require('../cc-seite.cjs'), C1 = L.cc(seite(now) || ''), oldCC = s
 const short = L.shortNamer(C1.vcode, C1.given), NM = {}; C1.chars.forEach(c => { NM[c.id] = short(c.name); });
 const nm = id => NM[id] || String(id);
 const peakFiles = get => { const f = {}; L.PEAK_FILES.forEach(x => { const t = get('peak/' + x); if (t) f[x] = t; }); return f; };
-const P1 = L.peak(now('peak/index.html') || '', peakFiles(now)), oldPk = old('peak/index.html'), P0 = oldPk ? L.peak(oldPk, peakFiles(old)) : null;
+const peakPage = get => require('../peak-seite.cjs')(f => get('peak/' + f));
+const P1 = L.peak(peakPage(now) || '', peakFiles(now)), oldPk = peakPage(old), P0 = oldPk ? L.peak(oldPk, peakFiles(old)) : null;
 
 const S = [];   // Abschnitte
 const sec = (id, ico, de, en) => { const s = { id, ico, title: { de, en }, items: [] }; S.push(s); return s; };

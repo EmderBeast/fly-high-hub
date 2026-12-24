@@ -45,8 +45,11 @@
 /3d/models/*
   Cache-Control: public, max-age=604800, stale-while-revalidate=2592000
 
-# Dateiname mit Prüfsumme (tools/cc-schlank.py): ändert sich der Inhalt, ändert sich der Name
+# Dateiname mit Prüfsumme (tools/cc-schlank.py, tools/peak-schlank.py): ändert sich der Inhalt, ändert sich der Name
 /cc/data/*
+  Cache-Control: public, max-age=31536000, immutable
+
+/peak/data/*
   Cache-Control: public, max-age=31536000, immutable
 
 /favicon.ico
