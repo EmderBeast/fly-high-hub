@@ -522,11 +522,24 @@ window.HFH_HEADS = {"1101":"img/head/1101.webp","1102":"img/head/1102.webp","110
   $('startDate').addEventListener('input', ()=>{ if(S.rolled){ S.rolled=null; save(); showRoll(); } });
 })();
 (function(){
-  // Karten: [id, name, seltenheit, global_ab ("Start" | "JJJJ-MM-TT" | null), banner [[start, ende, typ], ...]]
-  // Quelle: kartenpool.json (playerlist + lotterypoolconfig) und cardlotteryconfig, globaler Client, Stand 12.11.2026
-  const CARDS = [[1101,"DAICHI SAWAMURA","SSR","Start",[]],[1103,"ASAHI AZUMANE","SSR","Start",[]],[1104,"YU NISHINOYA","SSR","Start",[["2025-07-24","2025-08-14",11]]],[1105,"RYUNOSUKE TANAKA","SSR","Start",[]],[1109,"TOBIO KAGEYAMA","UR","2025-12-17",[["2025-12-17","2025-12-31",9],["2026-03-25","2026-04-08",9]]],[1110,"SHOYO HINATA","SSR","Start",[]],[1111,"KEI TSUKISHIMA","SSR","Start",[["2025-07-24","2025-08-14",11]]],[1139,"TOBIO KAGEYAMA (Practice)","SSR","Start",[["2025-07-24","2025-08-14",11]]],[1201,"TORU OIKAWA","UR","2025-08-28",[["2025-08-28","2025-09-11",9],["2025-11-26","2025-12-10",9]]],[1204,"HAJIME IWAIZUMI","SSR","Start",[]],[1216,"KENTARO KYOTANI","SSR","Start",[]],[1231,"TORU OIKAWA (Practice)","SSR","Start",[]],[1301,"TETSURO KUROO","UR","2025-08-14",[["2025-08-14","2025-08-28",9],["2025-11-12","2025-11-26",9]]],[1303,"MORISUKE YAKU","SSR","2025-09-04",[["2025-09-04","2025-09-18",11]]],[1305,"KENMA KOZUME","SSR","2025-08-14",[["2025-08-14","2025-08-28",11]]],[1311,"LEV HAIBA","SSR","Start",[]],[1331,"TETSURO KUROO (Practice)","SSR","Start",[]],[1503,"TAKEHITO SASAYA","SSR","Start",[]],[1506,"KENJI FUTAKUCHI","SSR","Start",[]],[1507,"TAKANOBU AONE","SSR","Start",[]],[1527,"KANJI KOGANEGAWA","SSR","Start",[]],[1601,"WAKATOSHI USHIJIMA","UR","2026-07-22",[["2025-07-24","2025-08-14",9],["2025-10-29","2025-11-12",9]]],[1603,"EITA SEMI","SSR","2025-09-18",[["2025-09-18","2025-10-01",11]]],[1604,"REON OHIRA","SSR","2025-09-04",[["2025-09-04","2025-09-18",11]]],[1605,"SATORI TENDO","SSR","2025-08-14",[["2025-08-14","2025-08-28",11]]],[1608,"TSUTOMU GOSHIKI","SSR","2025-08-14",[["2025-08-14","2025-08-28",11]]],[1610,"KENJIRO SHIRABU","SSR","2025-09-04",[["2025-09-04","2025-09-18",11]]],[1614,"HAYATO YAMAGATA","SSR","2025-09-18",[["2025-09-18","2025-10-01",11]]],[1702,"TATSUKI WASHIO","SSR","2025-10-01",[["2025-10-01","2025-10-15",11]]],[1704,"KOTARO BOKUTO","UR","2025-09-11",[["2025-09-11","2025-09-24",9],["2025-12-10","2025-12-24",9]]],[1705,"KEIJI AKAASHI","SSR","2025-09-18",[["2025-09-18","2025-10-01",11]]],[1707,"AKINORI KONOHA","SSR","2025-10-01",[["2025-10-01","2025-10-15",11]]],[1711,"HARUKI KOMI","SSR","2025-10-01",[["2025-10-01","2025-10-15",11]]],[2201,"YUJI TERUSHIMA","SSR","2025-10-15",[["2025-10-15","2025-10-29",11]]],[2510,"KIYOOMI SAKUSA","UR","2026-07-22",[["2025-11-19","2025-12-03",9],["2026-02-25","2026-03-11",9]]],[2513,"MOTOYA KOMORI","UR","2026-07-22",[["2025-12-03","2025-12-17",9],["2026-03-11","2026-03-25",9]]],[2605,"KORAI HOSHIUMI","UR","2025-10-22",[["2025-10-22","2025-11-05",9],["2026-01-28","2026-02-11",9]]],[2606,"SACHIRO HIRUGAMI","UR","2025-11-05",[["2025-11-05","2025-11-19",9],["2026-02-11","2026-02-25",9]]],[2701,"SHINSUKE KITA","SSR","2025-10-15",[["2025-10-15","2025-10-29",11]]],[2704,"ARAN OJIRO","SSR","2025-10-29",[["2025-10-29","2025-11-12",11]]],[2705,"HITOSHI GINJIMA","SSR","2025-10-29",[["2025-10-29","2025-11-12",11]]],[2707,"ATSUMU MIYA","UR","2025-09-24",[["2025-09-24","2025-10-08",9],["2025-12-31","2026-01-14",9]]],[2710,"RINTARO SUNA","SSR","2025-10-15",[["2025-10-15","2025-10-29",11]]],[2711,"OSAMU MIYA","UR","2025-10-08",[["2025-10-08","2025-10-22",9],["2026-01-14","2026-01-28",9]]],[2715,"MICHINARI AKAGI","SSR","2025-10-29",[["2025-10-29","2025-11-12",11]]],[5001,"SHOYO HINATA (Sakura)","SP","2025-12-24",[["2025-12-24","2026-01-07",13],["2026-04-08","2026-04-22",13]]],[5003,"KENMA KOZUME (Sakura)","SP","2026-01-07",[["2026-01-07","2026-01-21",13],["2026-05-06","2026-05-20",13]]],[5004,"RYUNOSUKE TANAKA (Sakura)","SP","2026-09-02",[["2026-09-02","2026-09-16",13]]],[5005,"TAKETORA YAMAMOTO (Sakura)","SP","2026-09-16",[["2026-09-16","2026-09-30",13]]],[5101,"YU NISHINOYA (After-School)","SP","2026-01-21",[["2026-01-21","2026-02-04",13],["2026-05-20","2026-06-03",13]]],[5102,"KOSHI SUGAWARA (After-School)","SP","2026-02-04",[["2026-02-04","2026-02-18",13],["2026-06-03","2026-06-17",13]]],[5103,"TAKANOBU AONE (After-School)","SP",null,[]],[5104,"KENJI FUTAKUCHI (After-School)","SP",null,[]],[5201,"KOTARO BOKUTO (Blazing Beach)","SP","2026-02-18",[["2026-02-18","2026-03-04",13],["2026-06-17","2026-07-01",13]]],[5202,"KEIJI AKAASHI (Blazing Beach)","SP","2026-03-04",[["2026-03-04","2026-03-18",13],["2026-07-01","2026-07-15",13]]],[5203,"TAKANOBU AONE (Blazing Beach)","SP","2026-03-11",[["2026-03-11","2026-03-25",13],["2026-08-26","2026-09-09",13]]],[5204,"WAKATOSHI USHIJIMA (Blazing Beach)","SP",null,[]],[5205,"KENJIRO SHIRABU (Blazing Beach)","SP",null,[]],[5206,"TAKAHIRO HANAMAKI (Blazing Beach)","SP",null,[]],[5301,"KEI TSUKISHIMA (Fireworks Festival)","SP","2026-03-18",[["2026-03-18","2026-04-01",13],["2026-09-09","2026-09-23",13]]],[5302,"TETSURO KUROO (Fireworks Festival)","SP","2026-04-01",[["2026-04-01","2026-04-15",13],["2026-09-23","2026-10-07",13]]],[5303,"MORISUKE YAKU (Fireworks Festival)","SP",null,[]],[5304,"SHINSUKE KITA (Fireworks Festival)","SP",null,[]],[5305,"RINTARO SUNA (Fireworks Festival)","SP",null,[]],[5306,"YUJI TERUSHIMA (Fireworks Festival)","SP",null,[]],[5401,"AKIRA KUNIMI (Sports Festival)","SP","2026-04-15",[["2026-04-15","2026-04-29",13],["2026-10-07","2026-10-21",13]]],[5402,"KANJI KOGANEGAWA (Sports Festival)","SP","2026-04-22",[["2026-04-22","2026-05-06",13],["2026-10-21","2026-11-04",13]]],[5501,"TORU OIKAWA (School Festival)","SP","2026-04-29",[["2026-04-29","2026-05-27",13],["2026-06-17","2026-07-01",16]]],[5502,"HAJIME IWAIZUMI (School Festival)","SP","2026-05-13",[["2026-05-13","2026-05-27",13],["2026-06-17","2026-07-01",16]]],[5503,"WAKATOSHI USHIJIMA (School Festival)","SP","2026-05-27",[["2026-05-27","2026-06-10",13],["2026-06-17","2026-07-01",16]]],[5504,"HITOSHI GINJIMA (Cleanup)","SP","2026-07-22",[["2026-07-22","2026-08-05",13]]],[5601,"SATORI TENDO (Winter Break)","SP","2026-06-10",[["2026-06-10","2026-06-24",13]]],[5602,"ATSUMU MIYA (Winter Break)","SP","2026-06-24",[["2026-06-24","2026-07-08",13]]],[5603,"OSAMU MIYA (Winter Break)","SP","2026-07-08",[["2026-07-08","2026-07-22",13]]],[5701,"KORAI HOSHIUMI (Winter Sports)","SP","2026-07-22",[["2026-07-22","2026-08-05",13]]],[5702,"SACHIRO HIRUGAMI (Winter Sports)","SP","2026-08-05",[["2026-08-05","2026-08-19",13]]],[5801,"KENMA KOZUME (Term-End)","SP","2026-08-19",[["2026-08-19","2026-09-02",13]]],[5802,"LEV HAIBA (Term-End)","SP","2026-08-26",[["2026-08-26","2026-09-09",13]]],[5901,"SHOYO HINATA (Jazz)","SP","2026-10-14",[["2026-10-14","2026-10-28",13]]],[5902,"TOBIO KAGEYAMA (Jazz)","SP","2026-09-30",[["2026-09-30","2026-10-14",13]]],[5903,"YU NISHINOYA (Jazz)","SP","2026-10-28",[["2026-10-28","2026-11-11",13]]],[6001,"TETSURO KUROO (School Flag)","SP",null,[]],[6002,"DAICHI SAWAMURA (School Flag)","SP",null,[]]];
+  // Karten: [id, name, seltenheit, global_ab ("Start" | Zeit | null), banner [[start, ende, typ], ...]], Zeiten in UTC wie in den Spieltabellen
+  // SSR: kartenpool.json (playerlist + lotterypoolconfig), globaler Client, Stand 12.11.2026
+  const CARDS = [[1101,"DAICHI SAWAMURA","SSR","Start",[]],[1103,"ASAHI AZUMANE","SSR","Start",[]],[1104,"YU NISHINOYA","SSR","Start",[["2025-07-24","2025-08-14",11]]],[1105,"RYUNOSUKE TANAKA","SSR","Start",[]],[1110,"SHOYO HINATA","SSR","Start",[]],[1111,"KEI TSUKISHIMA","SSR","Start",[["2025-07-24","2025-08-14",11]]],[1139,"TOBIO KAGEYAMA (Practice)","SSR","Start",[["2025-07-24","2025-08-14",11]]],[1204,"HAJIME IWAIZUMI","SSR","Start",[]],[1216,"KENTARO KYOTANI","SSR","Start",[]],[1231,"TORU OIKAWA (Practice)","SSR","Start",[]],[1303,"MORISUKE YAKU","SSR","2025-09-04",[["2025-09-04","2025-09-18",11]]],[1305,"KENMA KOZUME","SSR","2025-08-14",[["2025-08-14","2025-08-28",11]]],[1311,"LEV HAIBA","SSR","Start",[]],[1331,"TETSURO KUROO (Practice)","SSR","Start",[]],[1503,"TAKEHITO SASAYA","SSR","Start",[]],[1506,"KENJI FUTAKUCHI","SSR","Start",[]],[1507,"TAKANOBU AONE","SSR","Start",[]],[1527,"KANJI KOGANEGAWA","SSR","Start",[]],[1603,"EITA SEMI","SSR","2025-09-18",[["2025-09-18","2025-10-01",11]]],[1604,"REON OHIRA","SSR","2025-09-04",[["2025-09-04","2025-09-18",11]]],[1605,"SATORI TENDO","SSR","2025-08-14",[["2025-08-14","2025-08-28",11]]],[1608,"TSUTOMU GOSHIKI","SSR","2025-08-14",[["2025-08-14","2025-08-28",11]]],[1610,"KENJIRO SHIRABU","SSR","2025-09-04",[["2025-09-04","2025-09-18",11]]],[1614,"HAYATO YAMAGATA","SSR","2025-09-18",[["2025-09-18","2025-10-01",11]]],[1702,"TATSUKI WASHIO","SSR","2025-10-01",[["2025-10-01","2025-10-15",11]]],[1705,"KEIJI AKAASHI","SSR","2025-09-18",[["2025-09-18","2025-10-01",11]]],[1707,"AKINORI KONOHA","SSR","2025-10-01",[["2025-10-01","2025-10-15",11]]],[1711,"HARUKI KOMI","SSR","2025-10-01",[["2025-10-01","2025-10-15",11]]],[2201,"YUJI TERUSHIMA","SSR","2025-10-15",[["2025-10-15","2025-10-29",11]]],[2701,"SHINSUKE KITA","SSR","2025-10-15",[["2025-10-15","2025-10-29",11]]],[2704,"ARAN OJIRO","SSR","2025-10-29",[["2025-10-29","2025-11-12",11]]],[2705,"HITOSHI GINJIMA","SSR","2025-10-29",[["2025-10-29","2025-11-12",11]]],[2710,"RINTARO SUNA","SSR","2025-10-15",[["2025-10-15","2025-10-29",11]]],[2715,"MICHINARI AKAGI","SSR","2025-10-29",[["2025-10-29","2025-11-12",11]]]];
+  // SP und UR kommen aus dem Release-Plan (lib/release.js). So kennt der Rechner jede neue Karte und jedes neue Banner, sobald die Seite „Banner“ sie kennt.
+  // Bis 24.12.2026 stand hier eine eigene Liste, die am 11.11. stehen blieb (tools/hub/gacha-termine-test.cjs)
+  const PLAN = window.HFH_REL || {gl:[], chars:[]}, NAMEN = {};
+  for(const c of PLAN.chars){
+    if(c.r!=='SP' && c.r!=='UR') continue;
+    const bs = PLAN.gl.filter(b=>b.c.includes(c.id)).map(b=>[b.s, b.e, b.t]).sort((a,b)=>a[0]<b[0]?-1:1);
+    NAMEN[c.id] = c.n; CARDS.push([c.id, c.n.en, c.r, bs.length ? bs[0][0] : c.gl, bs]);
+  }
+  const nameOf = c => (NAMEN[c[0]] && NAMEN[c[0]][S.lang]) || c[1];
+  const ms = s => Date.parse(s.length>10 ? s+'Z' : s+'T06:00Z');                            // Banner wechseln um 06:00 UTC
+  const endMs = b => ms(b[1]) + (b[1].endsWith(':59') ? 6e4 : 0);
+  const stand = b => { const t=Date.now(); return t<ms(b[0]) ? 'kommt' : t<endMs(b) ? 'läuft' : 'vorbei'; };
+  const eigenes = c => c[4].filter(b=>(b[2]===13 || b[2]===9) && stand(b)!=='vorbei')[0];   // laufendes oder nächstes Banner nur mit dieser Karte
 
-  (function(){ const add = {"Kopien schon im Besitz": {"en": "Copies already owned", "es": "Copias que ya tienes", "fr": "Copies déjà possédées", "pt": "Cópias que você já tem"}, "Überragendes Rekrutierungsticket": {"en": "Supreme Recruit Ticket", "es": "Ticket de reclutamiento supremo", "fr": "Ticket de recrutement suprême", "pt": "Ticket de recrutamento supremo"}, "Ultra-Rekrutierungsticket": {"en": "Ultra Recruit Ticket", "es": "Ticket de reclutamiento ultra", "fr": "Ticket de recrutement ultra", "pt": "Ticket de recrutamento ultra"}, "Rekrutierungsticket": {"en": "Recruit Ticket", "es": "Ticket de reclutamiento", "fr": "Ticket de recrutement", "pt": "Ticket de recrutamento"}, "Gesunde Kaffeemilch": {"en": "Healthy Coffee Milk", "es": "Café con leche saludable", "fr": "Café au lait sain", "pt": "Café com Leite Saudável"}, "Gesunde Bananenmilch": {"en": "Healthy Banana Milk", "es": "Leche saludable de banana", "fr": "Lait à la banane naturel", "pt": "Leite com Banana Saudável"}, "Gesunde Milch": {"en": "Healthy Milk", "es": "Leche saludable", "fr": "Lait naturel", "pt": "Leite Saudável"}, "Kaffeemilch-Gutscheine": {"en": "Coffee Milk Vouchers", "es": "Cupones de café con leche", "fr": "Bons de café au lait", "pt": "Vales de café com leite"}, "Bananenmilch-Gutscheine": {"en": "Banana Milk Vouchers", "es": "Cupones de leche de banana", "fr": "Bons de lait à la banane", "pt": "Vales de leite com banana"}, "Milch-Gutscheine": {"en": "Milk Vouchers", "es": "Cupones de leche", "fr": "Bons de lait", "pt": "Vales de leite"}, "Jede Milch zählt als eine Kopie (20 Gutscheine = 1 Milch), die erste Kopie musst du aber ziehen. Tickets zählen je 150 Diamanten, gelten aber nur für ihr eigenes Banner.": {"en": "Each milk counts as one copy (20 vouchers = 1 milk), but you have to pull the first copy. Tickets count as 150 diamonds each but only work for their own banner.", "es": "Cada leche cuenta como una copia (20 cupones = 1 leche), pero la primera copia tienes que tirarla. Los tickets cuentan 150 diamantes cada uno, pero solo valen para su propio banner.", "fr": "Chaque lait compte comme une copie (20 bons = 1 lait), mais la première copie doit être tirée. Les tickets valent 150 diamants chacun, mais ne servent que pour leur propre bannière.", "pt": "Cada leite conta como uma cópia (20 vales = 1 leite), mas a primeira cópia você precisa tirar. Os tickets valem 150 diamantes cada, mas só servem para o próprio banner."}, "Keine Karte gefunden": {"en": "No card found", "es": "No se encontró ninguna carta", "fr": "Aucune carte trouvée", "pt": "Nenhuma carta encontrada"}, " Kopien über Milch": {"en": " copies via milk", "es": " copias con leche", "fr": " copies via le lait", "pt": " cópias com leite"}, "<div class=\"result\">Nichts zu ziehen 🎉</div><div class=\"hint\">Deine Kopien und deine Milch reichen schon.</div>": {"en": "<div class=\"result\">Nothing to pull 🎉</div><div class=\"hint\">Your copies and milk are already enough.</div>", "es": "<div class=\"result\">Nada que tirar 🎉</div><div class=\"hint\">Tus copias y tu leche ya alcanzan.</div>", "fr": "<div class=\"result\">Rien à tirer 🎉</div><div class=\"hint\">Tes copies et ton lait suffisent déjà.</div>", "pt": "<div class=\"result\">Nada para tirar 🎉</div><div class=\"hint\">Suas cópias e seu leite já bastam.</div>"}, "<ul class=\"hint\" style=\"margin:6px 0 0;padding-left:18px\"><li>SSR-Chance pro Zug: <b>1 %</b>, ab Zug 61 je Zug <b>+3,7 %</b>, spätestens bei Zug <b>80</b> ein SSR</li><li>Jedes SSR ist zu <b>50 %</b> deine Wunschkarte</li><li>Nach 2 verlorenen 50/50 ist das nächste SSR sicher deine Wunschkarte</li></ul>": {"en": "<ul class=\"hint\" style=\"margin:6px 0 0;padding-left:18px\"><li>SSR chance per pull: <b>1%</b>, from pull 61 <b>+3.7%</b> per pull, an SSR by pull <b>80</b> at the latest</li><li>Every SSR has a <b>50%</b> chance to be your wish card</li><li>After losing 2 50/50s, the next SSR is guaranteed to be your wish card</li></ul>", "es": "<ul class=\"hint\" style=\"margin:6px 0 0;padding-left:18px\"><li>Probabilidad SSR por tirada: <b>1 %</b>, desde la tirada 61 <b>+3,7 %</b> por tirada, un SSR como muy tarde en la tirada <b>80</b></li><li>Cada SSR tiene un <b>50 %</b> de ser tu carta deseada</li><li>Tras perder 2 veces el 50/50, el siguiente SSR es seguro tu carta deseada</li></ul>", "fr": "<ul class=\"hint\" style=\"margin:6px 0 0;padding-left:18px\"><li>Chance SSR par tirage : <b>1 %</b>, à partir du tirage 61 <b>+3,7 %</b> par tirage, un SSR au plus tard au tirage <b>80</b></li><li>Chaque SSR a <b>50 %</b> de chances d'être ta carte souhaitée</li><li>Après 2 50/50 perdus, le SSR suivant est forcément ta carte souhaitée</li></ul>", "pt": "<ul class=\"hint\" style=\"margin:6px 0 0;padding-left:18px\"><li>Chance de SSR por giro: <b>1 %</b>, a partir do giro 61 <b>+3,7 %</b> por giro, um SSR no máximo no giro <b>80</b></li><li>Cada SSR tem <b>50 %</b> de chance de ser a sua carta desejada</li><li>Depois de perder 2 50/50, o próximo SSR é com certeza a sua carta desejada</li></ul>"}}; for(const [k,v] of Object.entries(add)){ HFH_TR[k]=v; for(const l in v) if(!(v[l] in HFH_TR)) HFH_REV[v[l]]=k; } })();
+  (function(){ const add = {"Läuft gerade": {"en": "Live now", "es": "Activo ahora", "fr": "En cours", "pt": "Ativo agora"}, "Kommt als Nächstes": {"en": "Coming up", "es": "Próximamente", "fr": "À venir", "pt": "Em breve"}, "bis ": {"en": "until ", "es": "hasta el ", "fr": "jusqu’au ", "pt": "até "}, "UR-Wunsch": {"en": "UR Wish", "es": "Deseo UR", "fr": "Souhait UR", "pt": "Desejo UR"}, " Geschätzt kommt sie um den <b>": {"en": " Our estimate is around <b>", "es": " Estimamos su llegada alrededor del <b>", "fr": " Arrivée estimée vers le <b>", "pt": " Estimamos a chegada por volta de <b>"}, "</b> (Termin in Japan plus der übliche Abstand).": {"en": "</b> (date in Japan plus the usual gap).", "es": "</b> (fecha en Japón más la diferencia habitual).", "fr": "</b> (date au Japon plus l’écart habituel).", "pt": "</b> (data no Japão mais a diferença habitual)."}, "Kopien schon im Besitz": {"en": "Copies already owned", "es": "Copias que ya tienes", "fr": "Copies déjà possédées", "pt": "Cópias que você já tem"}, "Überragendes Rekrutierungsticket": {"en": "Supreme Recruit Ticket", "es": "Ticket de reclutamiento supremo", "fr": "Ticket de recrutement suprême", "pt": "Ticket de recrutamento supremo"}, "Ultra-Rekrutierungsticket": {"en": "Ultra Recruit Ticket", "es": "Ticket de reclutamiento ultra", "fr": "Ticket de recrutement ultra", "pt": "Ticket de recrutamento ultra"}, "Rekrutierungsticket": {"en": "Recruit Ticket", "es": "Ticket de reclutamiento", "fr": "Ticket de recrutement", "pt": "Ticket de recrutamento"}, "Gesunde Kaffeemilch": {"en": "Healthy Coffee Milk", "es": "Café con leche saludable", "fr": "Café au lait sain", "pt": "Café com Leite Saudável"}, "Gesunde Bananenmilch": {"en": "Healthy Banana Milk", "es": "Leche saludable de banana", "fr": "Lait à la banane naturel", "pt": "Leite com Banana Saudável"}, "Gesunde Milch": {"en": "Healthy Milk", "es": "Leche saludable", "fr": "Lait naturel", "pt": "Leite Saudável"}, "Kaffeemilch-Gutscheine": {"en": "Coffee Milk Vouchers", "es": "Cupones de café con leche", "fr": "Bons de café au lait", "pt": "Vales de café com leite"}, "Bananenmilch-Gutscheine": {"en": "Banana Milk Vouchers", "es": "Cupones de leche de banana", "fr": "Bons de lait à la banane", "pt": "Vales de leite com banana"}, "Milch-Gutscheine": {"en": "Milk Vouchers", "es": "Cupones de leche", "fr": "Bons de lait", "pt": "Vales de leite"}, "Jede Milch zählt als eine Kopie (20 Gutscheine = 1 Milch), die erste Kopie musst du aber ziehen. Tickets zählen je 150 Diamanten, gelten aber nur für ihr eigenes Banner.": {"en": "Each milk counts as one copy (20 vouchers = 1 milk), but you have to pull the first copy. Tickets count as 150 diamonds each but only work for their own banner.", "es": "Cada leche cuenta como una copia (20 cupones = 1 leche), pero la primera copia tienes que tirarla. Los tickets cuentan 150 diamantes cada uno, pero solo valen para su propio banner.", "fr": "Chaque lait compte comme une copie (20 bons = 1 lait), mais la première copie doit être tirée. Les tickets valent 150 diamants chacun, mais ne servent que pour leur propre bannière.", "pt": "Cada leite conta como uma cópia (20 vales = 1 leite), mas a primeira cópia você precisa tirar. Os tickets valem 150 diamantes cada, mas só servem para o próprio banner."}, "Keine Karte gefunden": {"en": "No card found", "es": "No se encontró ninguna carta", "fr": "Aucune carte trouvée", "pt": "Nenhuma carta encontrada"}, " Kopien über Milch": {"en": " copies via milk", "es": " copias con leche", "fr": " copies via le lait", "pt": " cópias com leite"}, "<div class=\"result\">Nichts zu ziehen 🎉</div><div class=\"hint\">Deine Kopien und deine Milch reichen schon.</div>": {"en": "<div class=\"result\">Nothing to pull 🎉</div><div class=\"hint\">Your copies and milk are already enough.</div>", "es": "<div class=\"result\">Nada que tirar 🎉</div><div class=\"hint\">Tus copias y tu leche ya alcanzan.</div>", "fr": "<div class=\"result\">Rien à tirer 🎉</div><div class=\"hint\">Tes copies et ton lait suffisent déjà.</div>", "pt": "<div class=\"result\">Nada para tirar 🎉</div><div class=\"hint\">Suas cópias e seu leite já bastam.</div>"}, "<ul class=\"hint\" style=\"margin:6px 0 0;padding-left:18px\"><li>SSR-Chance pro Zug: <b>1 %</b>, ab Zug 61 je Zug <b>+3,7 %</b>, spätestens bei Zug <b>80</b> ein SSR</li><li>Jedes SSR ist zu <b>50 %</b> deine Wunschkarte</li><li>Nach 2 verlorenen 50/50 ist das nächste SSR sicher deine Wunschkarte</li></ul>": {"en": "<ul class=\"hint\" style=\"margin:6px 0 0;padding-left:18px\"><li>SSR chance per pull: <b>1%</b>, from pull 61 <b>+3.7%</b> per pull, an SSR by pull <b>80</b> at the latest</li><li>Every SSR has a <b>50%</b> chance to be your wish card</li><li>After losing 2 50/50s, the next SSR is guaranteed to be your wish card</li></ul>", "es": "<ul class=\"hint\" style=\"margin:6px 0 0;padding-left:18px\"><li>Probabilidad SSR por tirada: <b>1 %</b>, desde la tirada 61 <b>+3,7 %</b> por tirada, un SSR como muy tarde en la tirada <b>80</b></li><li>Cada SSR tiene un <b>50 %</b> de ser tu carta deseada</li><li>Tras perder 2 veces el 50/50, el siguiente SSR es seguro tu carta deseada</li></ul>", "fr": "<ul class=\"hint\" style=\"margin:6px 0 0;padding-left:18px\"><li>Chance SSR par tirage : <b>1 %</b>, à partir du tirage 61 <b>+3,7 %</b> par tirage, un SSR au plus tard au tirage <b>80</b></li><li>Chaque SSR a <b>50 %</b> de chances d'être ta carte souhaitée</li><li>Après 2 50/50 perdus, le SSR suivant est forcément ta carte souhaitée</li></ul>", "pt": "<ul class=\"hint\" style=\"margin:6px 0 0;padding-left:18px\"><li>Chance de SSR por giro: <b>1 %</b>, a partir do giro 61 <b>+3,7 %</b> por giro, um SSR no máximo no giro <b>80</b></li><li>Cada SSR tem <b>50 %</b> de chance de ser a sua carta desejada</li><li>Depois de perder 2 50/50, o próximo SSR é com certeza a sua carta desejada</li></ul>"}}; for(const [k,v] of Object.entries(add)){ HFH_TR[k]=v; for(const l in v) if(!(v[l] in HFH_TR)) HFH_REV[v[l]]=k; } })();
   const PULL_COST = 150;   // currencyexchange: 1 Ticket (111 / 240 / 318) = 150 Diamanten
   // Spielwerte aus cardlotteryconfig + cumulativeruleconfig (Anzeige-Raten, so wie das Spiel sie zeigt)
   const MODELS = {
@@ -539,13 +552,12 @@ window.HFH_HEADS = {"1101":"img/head/1101.webp","1102":"img/head/1102.webp","110
   const nf = LNumberFormat();
   const pf = LNumberFormat({maximumFractionDigits:1});
   const df = LDateTimeFormat({weekday:'short',day:'2-digit',month:'2-digit',year:'numeric'});
-  const dfd = s => LDateTimeFormat({day:'2-digit',month:'2-digit',year:'numeric'}).format(new Date(s+'T12:00:00'));
+  const dfd = s => LDateTimeFormat({day:'2-digit',month:'2-digit',year:'numeric'}).format(new Date(ms(s)));
   const $ = id => document.getElementById(id);
-  const TODAY = (()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');})();
 
   let G;
   try { G = JSON.parse(localStorage.getItem(KEY)) || null; } catch(e){ G = null; }
-  if(!G) G = { card: 5903, copies: 1, pity: 0, tickets: 0, lost: false, dia: null };
+  if(!G) G = { card: 0, copies: 1, pity: 0, tickets: 0, lost: false, dia: null, auto: true };
   // Tickets, Milch und Gutscheine getrennt je Banner-Art (Tickets lassen sich nicht zurück in Diamanten tauschen)
   const ITEMS = {
     sp:  { ticket: 'Überragendes Rekrutierungsticket', milk: 'Gesunde Kaffeemilch',  vouch: 'Kaffeemilch-Gutscheine' },
@@ -555,6 +567,12 @@ window.HFH_HEADS = {"1101":"img/head/1101.webp","1102":"img/head/1102.webp","110
   const kindOf = c => c[2]==='SP' ? 'sp' : c[2]==='UR' ? 'ur' : 'ssr';
   for(const k of ['tk','milk','vouch']) if(!G[k] || typeof G[k]!=='object') G[k] = {sp:0, ur:0, ssr:0};
   if(G.owned==null) G.owned = 0;
+  // Solange niemand selbst gewählt hat, steht die Karte des neuesten laufenden Banners da, sonst die des nächsten. 5903 war bis 24.12.2026 fest vorgewählt.
+  if(G.auto===undefined) G.auto = G.card===5903 && G.copies===1 && !G.pity && !G.owned && !G.lost && !['tk','milk','vouch'].some(k=>G[k].sp);
+  if(G.auto || !CARDS.some(c=>c[0]===G.card)){
+    const vorn = CARDS.filter(eigenes).sort((a,b)=>{ const x=eigenes(a), y=eigenes(b), l=stand(x)==='läuft', m=stand(y)==='läuft'; return m-l || (l ? ms(y[0])-ms(x[0]) : ms(x[0])-ms(y[0])) || b[0]-a[0]; })[0];
+    G.card = (vorn || CARDS.filter(c=>c[2]==='SP' && c[4].length).pop() || CARDS[0])[0];
+  }
   function save(){ try{ localStorage.setItem(KEY, JSON.stringify(G)); }catch(e){} }
 
   // ---------- Wahrscheinlichkeiten ----------
@@ -599,12 +617,10 @@ window.HFH_HEADS = {"1101":"img/head/1101.webp","1102":"img/head/1102.webp","110
 
   // ---------- Karten-Auswahl ----------
   const ORDER = {SP:0, UR:1, SSR:2};
-  const sorted = CARDS.slice().sort((a,b)=>ORDER[a[2]]-ORDER[b[2]] || b[0]-a[0]);
-  function globalSince(c){
-    const dates = c[4].map(b=>b[0]); if(c[3] && c[3]!=='Start') dates.push(c[3]);
-    if(c[3]==='Start') return 'Start';
-    return dates.length ? dates.sort()[0] : null;
-  }
+  const platz = id => window.hfhRelIdx ? window.hfhRelIdx(id) : -id;   // nach dem Release-Plan für Global (lib/relorder.js)
+  const sorted = CARDS.slice().sort((a,b)=>ORDER[a[2]]-ORDER[b[2]] || platz(a[0])-platz(b[0]) || b[0]-a[0]);
+  const globalSince = c => c[3];
+  const schaetzung = c => { const r = window.HFHW && HFHW.relChars && HFHW.relChars().find(x=>x.id===c[0]), e = r && r.glEst; return e && ms(e)>Date.now() ? e : null; };
 
   // ---------- Dropdown mit Bildern ----------
   // Bilder: window.HFH_HEADS = {id: dataURI}; ohne Bild gibt es ein Kürzel in der Farbe der Seltenheit
@@ -612,14 +628,14 @@ window.HFH_HEADS = {"1101":"img/head/1101.webp","1102":"img/head/1102.webp","110
   function ava(c){
     const src = HEADS[c[0]];
     if(src) return '<img class="gp-ava '+c[2]+'" src="'+src+'" alt="" loading="lazy">';
-    const base = c[1].replace(/\s*\(.*\)$/,'').split(/\s+/);
+    const base = nameOf(c).replace(/\s*\(.*\)$/,'').split(/\s+/);
     const ini = ((base[0]||'')[0]||'') + ((base[1]||'')[0]||'');
     return '<span class="gp-ava '+c[2]+'" aria-hidden="true">'+ini+'</span>';
   }
   function cardLine(c){
-    const m = /^(.*?)\s*\((.*)\)$/.exec(c[1]);
-    const nm = m ? m[1] : c[1], va = m ? m[2] : '';
-    return ava(c)+'<span class="gp-name">'+_n(nm)+(va?'<small>'+_n(va)+'</small>':'')+'</span><span class="gp-tag '+c[2]+'">'+c[2]+'</span>';
+    const m = /^(.*?)\s*\((.*)\)$/.exec(nameOf(c));
+    const nm = m ? m[1] : nameOf(c), va = m ? m[2] : '';
+    return ava(c)+'<span class="gp-name">'+nm+(va?'<small>'+va+'</small>':'')+'</span><span class="gp-tag '+c[2]+'">'+c[2]+'</span>';
   }
   function renderPicker(){
     const sel = $('gCard'), list = $('gPickList'), btn = $('gPickBtn');
@@ -630,7 +646,7 @@ window.HFH_HEADS = {"1101":"img/head/1101.webp","1102":"img/head/1102.webp","110
       h += '<div class="gp-grp">'+og.label+'</div>';
       for(const o of og.querySelectorAll('option')){
         const c = CARDS.find(x=>x[0]===Number(o.value)); if(!c) continue;
-        const extra = o.textContent.slice(c[1].length).replace(/^\s*–\s*/,'');
+        const extra = o.dataset.extra;
         h += '<button type="button" class="gp-opt" role="option" data-id="'+c[0]+'" aria-selected="'+(c[0]===Number(sel.value))+'">'+cardLine(c).replace('</span><span class="gp-tag', (extra?'<small>'+extra+'</small>':'')+'</span><span class="gp-tag')+'</button>';
       }
     }
@@ -655,38 +671,45 @@ window.HFH_HEADS = {"1101":"img/head/1101.webp","1102":"img/head/1102.webp","110
   function fillSelect(){
     const q = ($('gSearch').value||'').trim().toLowerCase();
     const sel = $('gCard'); sel.innerHTML = '';
-    for(const r of ['SP','UR','SSR']){
-      const list = sorted.filter(c=>c[2]===r && (!q || c[1].toLowerCase().includes(q)));
-      if(!list.length) continue;
-      const og = document.createElement('optgroup'); og.label = r;
+    const passt = c => { const t = (c[1]+' '+nameOf(c)).toLowerCase(); return q.split(/\s+/).every(w=>t.includes(w)); };
+    const alle = sorted.filter(passt), jetzt = alle.filter(c=>eigenes(c)).sort((a,b)=>ms(eigenes(a)[0])-ms(eigenes(b)[0]));
+    const gruppe = (label, list, extra) => {
+      if(!list.length) return;
+      const og = document.createElement('optgroup'); og.label = label;
       for(const c of list){
-        const o = document.createElement('option'); o.value = c[0];
-        const gs = globalSince(c);
-        o.textContent = c[1] + (gs===null ? _t(' – noch nicht global') : (gs!=='Start' && gs>TODAY ? _t(' – kommt ')+dfd(gs) : ''));
+        const o = document.createElement('option'), e = extra(c); o.value = c[0];
+        o.dataset.extra = e; o.textContent = nameOf(c)+(e ? ' – '+e : '');
         og.appendChild(o);
       }
       sel.appendChild(og);
-    }
+    };
+    gruppe(_t('Läuft gerade'), jetzt.filter(c=>stand(eigenes(c))==='läuft'), c=>_t('bis ')+dfd(eigenes(c)[1]));
+    gruppe(_t('Kommt als Nächstes'), jetzt.filter(c=>stand(eigenes(c))==='kommt'), c=>dfd(eigenes(c)[0]));
+    for(const r of ['SP','UR','SSR']) gruppe(r, alle.filter(c=>c[2]===r && !jetzt.includes(c)), c=>globalSince(c)===null ? _t(' – noch nicht global').replace(/^\s*–\s*/,'') : '');
     if(sel.querySelector('option[value="'+G.card+'"]')) sel.value = G.card;
     else if(sel.options.length){ G.card = Number(sel.options[0].value); }
     renderPicker();
   }
 
-  const TYPE = {9:_t('UR-Banner'), 11:_t('SSR-Pickup'), 13:_t('SP-Banner'), 15:_t('UR-Auswahl'), 16:_t('SP-Auswahl (Rerun)')};
+  const TYPE = {9:'UR-Banner', 11:'SSR-Pickup', 13:'SP-Banner', 15:'UR-Auswahl', 16:'SP-Auswahl (Rerun)', 17:'UR-Wunsch'};
   function renderInfo(c){
-    const gs = globalSince(c);
+    const gs = globalSince(c), da = gs==='Start' || (gs && ms(gs)<=Date.now());
     let avail;
-    if(gs===null) avail = _t('<b style="color:var(--warn)">Noch nicht auf dem globalen Server.</b> Die Karte steckt in den Spieldateien, hat aber noch kein Datum. Der Rechner nimmt die gleichen Regeln an wie bei den anderen ')+c[2]+_t('-Karten.');
+    if(gs===null){
+      const e = schaetzung(c);
+      avail = _t('<b style="color:var(--warn)">Noch nicht auf dem globalen Server.</b> Die Karte steckt in den Spieldateien, hat aber noch kein Datum. Der Rechner nimmt die gleichen Regeln an wie bei den anderen ')+c[2]+_t('-Karten.')+
+        (e ? _t(' Geschätzt kommt sie um den <b>')+dfd(e)+_t('</b> (Termin in Japan plus der übliche Abstand).') : '');
+    }
     else if(gs==='Start') avail = _t('Global erhältlich <b>seit Spielstart</b>.');
-    else if(gs>TODAY) avail = _t('Kommt global am <b>')+dfd(gs)+'</b>.';
+    else if(!da) avail = _t('Kommt global am <b>')+dfd(gs)+'</b>.';
     else avail = _t('Global erhältlich seit <b>')+dfd(gs)+'</b>.';
     const bans = c[4].map(b=>{
-      const live = b[0]<=TODAY && TODAY<b[1], fut = b[0]>TODAY;
-      return '<tr><td>'+dfd(b[0])+' – '+dfd(b[1])+'</td><td>'+(TYPE[b[2]]||_t('Banner'))+'</td><td style="text-align:right">'+(live?_t('<b style="color:var(--good)">läuft gerade</b>'):fut?_t('<b style="color:var(--accent)">kommt</b>'):_t('<span class="hint">vorbei</span>'))+'</td></tr>';
+      const st = stand(b);
+      return '<tr><td>'+dfd(b[0])+' – '+dfd(b[1])+'</td><td>'+_t(TYPE[b[2]]||'Banner')+'</td><td style="text-align:right">'+(st==='läuft'?_t('<b style="color:var(--good)">läuft gerade</b>'):st==='kommt'?_t('<b style="color:var(--accent)">kommt</b>'):_t('<span class="hint">vorbei</span>'))+'</td></tr>';
     }).join('');
     let how = '';
     if(c[2]==='SSR') how = _t('<p class="hint">Gezogen wird im <b>SSR-Wunsch-Banner</b> (Standard-Tickets): Du setzt die Karte als Wunsch, jedes SSR ist zu 50 % deine Wunschkarte.</p>');
-    else if(!c[4].some(b=>b[0]>TODAY || (b[0]<=TODAY && TODAY<b[1]))) how = _t('<p class="hint">Gerade kein Banner mit dieser Karte. Reruns kamen bisher etwa 3–5 Monate nach dem ersten Banner – das Datum steht aber nicht in den Dateien.</p>');
+    else if(da && c[4].every(b=>stand(b)==='vorbei')) how = _t('<p class="hint">Gerade kein Banner mit dieser Karte. Reruns kamen bisher etwa 3–5 Monate nach dem ersten Banner – das Datum steht aber nicht in den Dateien.</p>');
     $('gInfo').innerHTML = '<p style="margin:0 0 8px">'+avail+'</p>'+
       (bans ? _t('<div class="tablewrap"><table><thead><tr><th>Banner (global)</th><th>Art</th><th></th></tr></thead><tbody>')+bans+'</tbody></table></div>' : '')+how;
     $('gLostWrap').hidden = c[2]!=='SSR';
@@ -746,7 +769,7 @@ window.HFH_HEADS = {"1101":"img/head/1101.webp","1102":"img/head/1102.webp","110
       $('gDiaNote').textContent = '';
       return;
     }
-    $('gOut').innerHTML = _t('<div class="hint">Im Schnitt brauchst du für ')+c[1]+kop+'</div>'+
+    $('gOut').innerHTML = _t('<div class="hint">Im Schnitt brauchst du für ')+nameOf(c)+kop+'</div>'+
       '<div class="result"><span class="gem"></span>'+nf.format(Math.round(diaFor(mean)/10)*10)+'</div>'+
       '<div class="hint">≈ '+nf.format(Math.round(mean))+_t(' Züge')+(tickets?_t(' · davon ')+nf.format(tickets)+_t(' mit Tickets'):'')+(milkUsed?' · '+nf.format(milkUsed)+_t(' Kopien über Milch'):'')+_t(' · 1 Zug = ')+PULL_COST+_t(' Diamanten</div>');
     const tile = (k,v,dd)=>'<div class="stat"><span>'+k+'</span><b>'+v+'</b><span style="text-transform:none;letter-spacing:0;font-weight:400">'+dd+'</span></div>';
@@ -772,9 +795,9 @@ window.HFH_HEADS = {"1101":"img/head/1101.webp","1102":"img/head/1102.webp","110
     drawChart(cdf, freePulls);
 
     const r = isFeat
-      ? '<p>'+c[1]+_t(' ist eine <b>')+c[2]+_t('-Karte</b> und kommt über ein eigenes ')+c[2]+_t('-Banner (1 Zug = 1 Ticket = ')+PULL_COST+_t(' Diamanten, 10er-Zug = ')+nf.format(PULL_COST*10)+').</p>'+
+      ? '<p>'+nameOf(c)+_t(' ist eine <b>')+c[2]+_t('-Karte</b> und kommt über ein eigenes ')+c[2]+_t('-Banner (1 Zug = 1 Ticket = ')+PULL_COST+_t(' Diamanten, 10er-Zug = ')+nf.format(PULL_COST*10)+').</p>'+
         _t('<ul class="hint" style="margin:6px 0 0;padding-left:18px"><li>Chance pro Zug: <b>0,1 %</b></li><li>Ab Zug 91 steigt die Chance mit jedem Zug um <b>0,32 %</b></li><li>Spätestens bei Zug <b>140</b> ist die Karte sicher</li><li>Nach einem Treffer beginnt die Zählung neu. Das Spiel selbst nennt eine Gesamtchance von 0,992 % (≈ 101 Züge im Schnitt).</li></ul>')
-      : '<p>'+c[1]+_t(' ist eine <b>SSR-Karte</b>. Am günstigsten ziehst du sie im <b>SSR-Wunsch-Banner</b> mit Standard-Tickets (')+PULL_COST+_t(' Diamanten pro Zug).</p>')+
+      : '<p>'+nameOf(c)+_t(' ist eine <b>SSR-Karte</b>. Am günstigsten ziehst du sie im <b>SSR-Wunsch-Banner</b> mit Standard-Tickets (')+PULL_COST+_t(' Diamanten pro Zug).</p>')+
         _t('<ul class="hint" style="margin:6px 0 0;padding-left:18px"><li>SSR-Chance pro Zug: <b>1 %</b>, ab Zug 61 je Zug <b>+3,7 %</b>, spätestens bei Zug <b>80</b> ein SSR</li><li>Jedes SSR ist zu <b>50 %</b> deine Wunschkarte</li><li>Nach 2 verlorenen 50/50 ist das nächste SSR sicher deine Wunschkarte</li></ul>');
     $('gRules').innerHTML = r + _t('<p class="note">Werte aus den Spieldateien (cardlotteryconfig, cumulativeruleconfig, currencyexchange), globaler Client, Stand 12.11.2026. Ob die Pity in das nächste Banner mitgenommen wird, steht nicht in den Dateien – trag sie bei Bedarf selbst ein.</p>');
   }
@@ -785,7 +808,7 @@ window.HFH_HEADS = {"1101":"img/head/1101.webp","1102":"img/head/1102.webp","110
     $('gDia').placeholder = _t('aus Diamanten-Rechner');
     $('gLost').parentElement.lastChild.textContent = _t(' Beim letzten SSR die 50/50 verloren');
     $('gSearch').addEventListener('input', ()=>{ fillSelect(); update(); });
-    $('gCard').addEventListener('change', ()=>{ G.card = Number($('gCard').value); G.pity = 0; $('gPity').value = 0; update(); });
+    $('gCard').addEventListener('change', ()=>{ G.card = Number($('gCard').value); G.auto = false; G.pity = 0; $('gPity').value = 0; update(); });
     [['gCopies','copies'],['gPity','pity'],['gOwned','owned']].forEach(([id,k])=>$(id).addEventListener('input',()=>{ G[k]=Number($(id).value)||0; update(); }));
     [['gTickets','tk'],['gMilk','milk'],['gVouch','vouch']].forEach(([id,k])=>$(id).addEventListener('input',()=>{ const c = CARDS.find(x=>x[0]===Number(G.card)); if(!c) return; G[k][kindOf(c)] = Math.max(0, Number($(id).value)||0); update(); }));
     $('gDia').addEventListener('input',()=>{ G.dia = $('gDia').value==='' ? null : Number($('gDia').value); update(); });
