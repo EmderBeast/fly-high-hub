@@ -42,7 +42,7 @@ function loadPeak() {
 // Zufallsteams ohne Zufall: alle Karten der Reihe nach in Siebenergruppen (6 Feld + 1 Bank), Liberos und Memories reihum
 function fuzzTeams(D) {
   const P = (id, mem) => ({id, lv: 80, R: 4, skill: {S1: 3, S2: 3, S3: 3, S4: 5}, memory: mem ? {id: mem, lv: 5} : undefined});
-  const field = D.characters.filter(c => c.pos !== 'L').map(c => c.id), lib = D.characters.filter(c => c.pos === 'L').map(c => c.id), mems = D.memories.map(m => m.id);
+  const field = D.characters.filter(c => c.pos !== 'Li').map(c => c.id), lib = D.characters.filter(c => c.pos === 'Li').map(c => c.id), mems = D.memories.map(m => m.id);
   const out = []; let mi = 0;
   for (let i = 0; i + 7 <= field.length; i += 7) {
     const g = field.slice(i, i + 7).map(id => P(id, mems[mi++ % mems.length])), slots = {};
