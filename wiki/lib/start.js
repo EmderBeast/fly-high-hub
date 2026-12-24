@@ -46,7 +46,7 @@
   const heute = () => "2." + window.HFH_START.sig + new Date().toISOString().slice(0, 10);   // Banner und Erscheinen hängen am Tag. 2: Stand der Rechnung unten; ändert sie sich, zählt ein gemerktes Ergebnis nicht mehr
   const skript = (src) => new Promise((ok, no) => { const s = document.createElement("script"); s.src = src; s.onload = ok; s.onerror = () => { s.remove(); no(new Error(src)); }; document.head.append(s); });
   let da = null;
-  const dateien = () => da || (da = Promise.all(["/me/data.js?v=10", "/me/sparen.js?v=10"].map(skript)).catch((e) => { da = null; throw e; }));
+  const dateien = () => da || (da = Promise.all(["/me/data.js?v=10", "/me/sparen.js?v=12"].map(skript)).catch((e) => { da = null; throw e; }));
   // Eine Seite der Rechnung (cc, atk, def) als kleine Zahlen: v = dein Team heute (null = noch keins komplett), w = Karten, mit denen es am meisten mehr wird, n = ihre Namen, x = der Wert damit.
   // wert = null: Gegen diesen Gegner geht mit den Karten noch kein Team, gegen einen anderen schon
   function seite(s, wert, name) {
@@ -77,7 +77,7 @@
   const knopf = (k, v, an, text) => `<button type="button" data-${k}="${v}" aria-pressed="${an}">${text}</button>`;
   function inhalt() {
     const Z = window.HFH_START, t = T(), pk = peak(), k = pk ? side() : Z.opp[A.woche], S = pk ? Z.pk[k] : Z.cc[k], K = karten(), ich = K.ids.length > 0, e = ich && E ? E[k] : null, einh = pk ? "%" : t.mio;
-    const zahl = (v) => `${Math.round(v)} <small>${einh}</small>`, karte = (id) => "#player-" + id;
+    const zahl = (v) => `${v > 0 && v < 0.5 ? "&lt;1" : Math.round(v)} <small>${einh}</small>`, karte = (id) => "#player-" + id;
     const Z3 = [{ v: S.v, t: t.best, h: pk ? "/#peak/meta" : "/#cc/meta", top: 1, c: "ziel" }];
     // Mitte: der nächste Schritt. Mit eigenen Karten die eine (oder die zwei), die am meisten bringt; sonst das beste bekannte Team ohne die wichtigste Karte
     if (e && e.w.length) { const k = e.w.length; Z3.push({ v: e.x, t: texte(k, e.n), h: k > 1 ? "/#me/for-you" : karte(e.w[0]), top: k > 1 }); }
