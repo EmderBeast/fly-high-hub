@@ -56,7 +56,7 @@ const RANKQ = /\b(ranks?|ranking|rangliste|tiers?|tierlist|tierliste|top)\b/;
 // Wort und die Karten dahinter; steht dort keine Karte, der Rest der Frage ("Who can heal besides the libero?"), wenn davor schon steht, worum es geht
 const BESIDES = /^(besides|except|excluding|ausser)$/, BETWEEN = /^(the|my|for|from|der|die|das|den|dem|mein\w*|and|or|und|oder)$/;
 // "Ich habe alle außer Korai": Gefragt ist gerade nach dem, der fehlt (lacks)
-const ALLOF = "(?:every(?:one|body|thing)?|all|alles?|jede\\w*) (?:\\S+ ){0,3}?", ALLBUT = `(?:^|(?:i|we|ich|wir) (?:\\S+ ){0,2}?)(?:have|got|own|pulled|hab\\w*|besitz\\w*) (?:\\S+ ){0,2}?${ALLOF}(?:except|besides|ausser|bis auf)`, HAVEALL = new RegExp(`\\b${ALLBUT}\\b`);
+const ALLOF = "(?:every(?:one|body|thing)?|all|alles?|jede\\w*) (?:\\S+ ){0,3}?", ALLBUT = `(?:(?:^|(?:i|we|ich|wir) (?:\\S+ ){0,2}?)(?:have|got|own|pulled|hab\\w*|besitz\\w*)|(?:have|own|hab\\w*|besitz\\w*) (?:i|we|ich|wir)) (?:\\S+ ){0,2}?${ALLOF}(?:except|besides|ausser|bis auf)`, HAVEALL = new RegExp(`\\b${ALLBUT}\\b`);
 function without(H, q) {
   const w = q.split(/\s+/).filter(Boolean), two = (k) => /^(other|apart|aside)$/.test(w[k]) && /^(than|from)$/.test(w[k + 1] || "");
   const i = w.findIndex((t, k) => BESIDES.test(t) || two(k)); if (i < 0 || HAVEALL.test(q)) return q;
