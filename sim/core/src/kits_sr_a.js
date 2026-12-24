@@ -195,12 +195,19 @@ K[1141] = k => {
   });
   // R2: while he is on court, front row players +{0}% Block
   if (k.has('R2')) k.aura({stat: 'Block', val: P('R2', 0), who: q => q.front, when: () => p.onCourt});
-  // S4: Block, auto-built; R4: {0} time(s) per match against a Power Spike it is at least NORMAL (a miss becomes a touch)
-  // and puts [Enrage] (-{1}% Power/Quick ATK, recorded only; no duration given: 2 net crossings) on the spiker
+  // S4: Block, auto-built; R4: against a Power Spike it is at least NORMAL (a miss becomes a touch) and puts [Enrage]
+  // (-{1}% Power/Quick ATK, recorded only) on the spiker. Rule ts41R4Every (4.63.324), from 8 captured friend matches with him on R4:
+  // it comes with every DELAYED BLOCK against a Power Spike (7 of 7, twice in one match; skill 11415411 CDType 2, CDValue 1) and never
+  // against a Quick Spike (0 of 4), and [Enrage] lasts 8 net crossings (buff 1111, TimeValue 8). Off: {0} time(s) per match as the
+  // text says and 2 net crossings (up to 4.63.323)
   const db = k.sk('S4');
   if (db && k.has('R4')) {
     let used = 0;
-    db.before = a => { if (used >= P('R4', 0) || !powerOpp(a)) return; used++; if (sim.blockCtx) sim.blockCtx.forceNoLoss = true; oppDeb(sim, 'front', 'k1141enrage', 2, P('R4', 1)); };
+    db.before = a => {
+      const every = sim.cc.ts41R4Every !== false;
+      if ((!every && used >= P('R4', 0)) || !powerOpp(a)) return;
+      used++; if (sim.blockCtx) sim.blockCtx.forceNoLoss = true; oppDeb(sim, 'front', 'k1141enrage', every ? 8 : 2, P('R4', 1));
+    };
   }
 };
 
