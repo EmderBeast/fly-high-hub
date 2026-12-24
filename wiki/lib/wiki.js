@@ -976,11 +976,13 @@ window.HFH_JPCHG.params = {
   }
   const glDate = (c) => c.gl || c.glEst || "";
   function relHead(c) { const x = charBy(c.id); return x ? `<a class="wk-bc" href="#player-${c.id}"><img src="${img.head(c.id)}" alt="">${esc(cName(x))}</a>` : `<span>${esc(relName(c))}</span>`; }
+  // Eine Seite leitet von selbst weiter: die alte Adresse darf nicht im Verlauf bleiben, sonst führt „Zurück“ immer wieder hierher
+  const weiter = (h) => location.replace(location.href.split("#")[0] + "#" + h);
   function renderReleases() {
     // alte Adresse #releases (Release-Plan): dieselbe Seite wie Banner, Schalter „Predictions“ an, Global
     bpred = true; breg = "gl"; byear = ""; try { localStorage.setItem("hfh:banPred", "1"); } catch (x) {}
     const root = $("#tab-releases"); if (root) root.innerHTML = "";
-    setTimeout(() => { const tb = document.getElementById("tabBan"); if (tb) tb.click(); else location.hash = "banners"; }, 0);
+    setTimeout(() => weiter("banners"), 0);
   }
   function soonList() {
     if (!REL) return [];
@@ -1096,8 +1098,8 @@ window.HFH_JPCHG.params = {
     if (!q && location.search) q = location.search.slice(1); if (q) vidF = vfFromQs(q); })();
   addEventListener("storage", (e) => { if (e.key === "hfh:vidQ" && e.newValue) { vidF = vfFromQs(e.newValue.split("|")[0]); try { sessionStorage.removeItem("hfh:vidQ"); } catch (x) {} if (/videos$/.test(location.hash)) renderVideos(); } });
   function vidUrlSync(mode) { const qs = vfQs(), page = mode ? mode + "-videos" : "videos";
-    setTimeout(() => { try { if (parent !== window && parent.location.hash.split("?")[0] === "#wiki/" + page) parent.history.replaceState(null, "", parent.location.pathname + parent.location.search + "#wiki/" + page + (qs ? "?" + qs : ""));
-      else history.replaceState(null, "", location.pathname + (qs ? "?" + qs : "") + location.hash); } catch (e) {} }, 80); }
+    setTimeout(() => { try { if (parent !== window && parent.location.hash.split("?")[0] === "#wiki/" + page) parent.history.replaceState(parent.history.state, "", parent.location.pathname + parent.location.search + "#wiki/" + page + (qs ? "?" + qs : ""));
+      else history.replaceState(history.state, "", location.pathname + (qs ? "?" + qs : "") + location.hash); } catch (e) {} }, 80); }
   const vLen = (v) => (VMETA()[v.id] || {}).len || 0, vDate = (v) => (VMETA()[v.id] || {}).d || "", vSch = (v) => (VMETA()[v.id] || {}).sch || [], vReg = (v) => (VMETA()[v.id] || {}).reg || v.reg || "";
   const vLenTxt = (n) => n ? Math.floor(n / 60) + ":" + String(n % 60).padStart(2, "0") : "";
   const VLENS = [["short", { de: "Kurz (unter 3 Min.)", en: "Short (under 3 min)" }, (n) => n < 180], ["mid", { de: "Mittel (3–8 Min.)", en: "Medium (3–8 min)" }, (n) => n >= 180 && n <= 480], ["long", { de: "Lang (über 8 Min.)", en: "Long (over 8 min)" }, (n) => n > 480]];
@@ -1163,7 +1165,7 @@ window.HFH_JPCHG.params = {
     if (mode != null) vidMode = mode; mode = vidMode; if (!bereit()) return;
     const pend = vidPending();
     if (pend) { const want = vMode(pend).includes(mode) || (!mode && !vMode(pend).length) ? mode : (vMode(pend)[0] || "");
-      if (want !== (mode || "")) { location.hash = "#" + want + "videos"; return; }
+      if (want !== (mode || "")) { weiter(want + "videos"); return; }
       try { sessionStorage.removeItem("hfh:vidOpen"); } catch (e) {} vidCur = pend.id;
       setTimeout(() => { const vd = document.getElementById("vidMain"); if (!vd) return; vd.scrollIntoView({ block: "center" });
         // Kapitel-Link (#video/<id>/<Sekunde>): an die Stelle springen und, wenn der Browser es erlaubt, abspielen
