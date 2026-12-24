@@ -526,7 +526,7 @@
     if (seg[0] === "wiki" && VP[seg[1]] && seg[2]) vid(seg[2]);
     // Karten-Link der Seite "Perfekte Potentials": #pot/perfect/<id> klappt die Karte auf (Merker hfhpot:open für pot/app.js)
     // Beitrag der Community: #com/feed/<id> öffnet ihn (Merker hfh:com:open für com/app.js)
-    if (seg[0] === "com" && /^[a-z2-9]{8}$/.test(seg[2] || "")) try { localStorage.setItem("hfh:com:open", seg[2] + "|" + Date.now()); } catch (e) {}
+    if (seg[0] === "com" && /^[a-z2-9]{8}$/.test(seg[2] || "")) try { sessionStorage.setItem("hfh:com:open", seg[2] + "|" + Date.now()); } catch (e) {}
     // 20.12.2026: sessionStorage (nur dieser Tab + sein pot-iframe), sonst schnappte ein anderer offener Hub-Tab den Merker weg und der Build-Link /b/… öffnete die Karte nicht
     if (seg[0] === "pot" && /^\d+$/.test(seg[2] || "")) try { sessionStorage.setItem("hfhpot:open", seg[2] + "|" + Date.now()); } catch (e) {}
     // 22.12.2026: Karten-Link der Resonanz-Seite, #cc/resonance/<id> bzw. #peak/resonance/<id> (Merker hfhreso:open für reso/app.js)
@@ -535,7 +535,7 @@
     // Merker hfhme:compare für me/vergleich.js; dort gewählte Karten meldet die Seite über HFHShell.extra zurück in die Adresse
     if (seg[0] === "me" && seg[1] === "compare" && /^\d+(-\d+(-jp)?)?$/.test(seg[2] || "")) { extra["me/compare"] = seg[2]; try { sessionStorage.setItem("hfhme:compare", seg[2] + "|" + Date.now()); } catch (e) {} }
     // Geteiltes Team (Kurzlink /t/<id>, functions/t/[id].js): cc/sharetake.js holt es und öffnet es als neuen Tab
-    if (seg[0] === "t" && /^[a-z2-9]{7}$/.test(seg[1] || "")) { try { localStorage.setItem("hfh:share:want", seg[1] + "|" + Date.now()); } catch (e) {} return { id: "cc", page: "lineup" }; }
+    if (seg[0] === "t" && /^[a-z2-9]{7}$/.test(seg[1] || "")) { try { sessionStorage.setItem("hfh:share:want", seg[1] + "|" + Date.now()); } catch (e) {} return { id: "cc", page: "lineup" }; }
     let [id, page] = seg;
     if (!TABS[id]) return { id: "wiki", page: "home" };
     page = (page && OLD[id] && OLD[id][page]) || page || null;
