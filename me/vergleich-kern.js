@@ -35,7 +35,7 @@
     const c = (D.rel.chars || []).find(x => x[0] === id) || [], ban = (D.rel.gl || []).filter(b => b[4].includes(id)).sort((x, y) => x[0] < y[0] ? -1 : 1);
     const gl = c[1] || (D.rel.glPlan || {})[id] || (ban[0] && ban[0][0]) || '';
     // Kein Global-Termin: dieselbe Schätzung wie in der JP-Vorschau (JP-Start + üblicher Abstand)
-    const est = gl ? '' : ((D.rel.est || []).find(x => x[0] === id) || [])[1] || (c[2] ? new Date(time(c[2]) + (D.rel.lag || 300) * 864e5).toISOString().slice(0, 10) : '');
+    const est = gl ? '' : ((D.rel.est || []).find(x => x[0] === id) || [])[1] || (c[2] ? new Date(time(c[2]) + (D.rel.lag || 180) * 864e5).toISOString().slice(0, 10) : '');
     const out = (D.cc.gl || []).some(x => x[0] === id) || (gl ? time(gl) <= now : !est);   // ohne jeden Termin = Grundkarte, die gab es zum Start
     return { out, date: gl || (out ? '' : est), how: gl ? 'plan' : out || !est ? '' : 'est', jp: c[2] || '', jpOut: !c[2] || time(c[2], true) <= now, next: (reg === 'jp' ? (D.rel.jp || []).filter(b => b[4].includes(id)) : ban).find(b => time(b[1]) > now) || null };
   }
@@ -217,5 +217,5 @@
     return list.filter((p, i) => list.findIndex(q => q.includes(p[0]) && q.includes(p[1])) === i).slice(0, max);
   }
 
-  return { EPS, OPP, SIDES, apart, verdict, cc, peak, release, rival, start, chips, person };
+  return { EPS, OPP, SIDES, apart, verdict, cc, peak, release, rival, start, chips, person, strongest };
 });
