@@ -1,5 +1,5 @@
 // "Wie viele Züge bis zur sicheren SP?", "Was gibt es bei Zug 200?", "Wie viele Punkte bringt ein Sieg im Peak?" für Bot und Web-Chat (23.12.2026).
-// Gelesen aus dem Gacha-Rechner (wiki/index.html), dem Pull-Planer (wiki/lib/pullplan.js) und der Regelseite des Peak-Tabs (peak/index.html,
+// Gelesen aus dem Gacha-Rechner (wiki/lib/rechner.js), dem Pull-Planer (wiki/lib/pullplan.js) und der Regelseite des Peak-Tabs (peak/index.html,
 // peak/peak-points.js), damit Bot und Seite dieselben Zahlen nennen. Vorher standen Pity und Peak-Regeln nur in Videos, die Zug-Belohnungen nirgends.
 "use strict";
 const fs = require("fs"), path = require("path"), vm = require("vm");
@@ -12,7 +12,7 @@ module.exports = (ROOT) => {
   const n = (v) => Math.round(v).toLocaleString("en-US");
 
   // Züge bis zur n-ten Kopie, genau gerechnet: Verteilung bis zum ersten Treffer, für weitere Kopien gefaltet
-  const M = vm.runInNewContext(`(${read("wiki/index.html").match(/const MODELS = (\{[\s\S]*?\n  \});/)[1]})`), COST = +read("wiki/index.html").match(/const PULL_COST = (\d+);/)[1];
+  const M = vm.runInNewContext(`(${read("wiki/lib/rechner.js").match(/const MODELS = (\{[\s\S]*?\n  \});/)[1]})`), COST = +read("wiki/lib/rechner.js").match(/const PULL_COST = (\d+);/)[1];
   const { REW, HZ } = page("wiki/lib/pullplan.js").HFHPullSim;
   const first = (m) => { const out = [0]; let left = 1; for (let k = 1; k <= m.cap; k++) { const h = k >= m.cap ? 1 : Math.min(1, m.base + (k > m.start ? m.add * (k - m.start) : 0)); out.push(left * h); left *= 1 - h; } return out; };
   const fold = (a, b) => { const r = new Array(a.length + b.length - 1).fill(0); a.forEach((x, i) => x && b.forEach((y, j) => { r[i + j] += x * y; })); return r; };
