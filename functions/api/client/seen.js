@@ -40,7 +40,7 @@ import { ensure as matches, recount } from "./simdata.js";
 const CODES = ["gl", "na", "jp", "tw", "sea", "kr", "cn"];
 const KNOWN = { "garena:3019": "gl" }; // 3019: alle drei Testkonten von Emder (Global), Mitschnitte Dezember 2026
 const MAX_BODY = 300_000, PER_DAY = 300, MAX_TEAMS = 16, TEAMS_PER_DAY = 1000, MAX_OPEN = 20, DAY = 864e5;
-const NEED = 2, FULL = 20;   // so viele Anschlüsse bestätigen einen Stand; ab FULL wird an einem fertigen Tag nichts mehr mitgeschrieben
+const NEED = 2, SAME = 3, FULL = 20;   // so viele Anschlüsse bestätigen einen Stand, ordnen einen neuen Spielserver einem bekannten zu; ab FULL wird an einem fertigen Tag nichts mehr mitgeschrieben
 const MAX_TERM = 99, ROUND = 14;   // Runden laufen 14 Tage, etwa vier im Jahr (alle seit 2025 auf Global und JP, wiki/lib/events*.js). Spätere Tage gibt es nicht
 const LATE = 3 * DAY, SPAN = ROUND * DAY + LATE;   // so alt darf ein Mitschnitt sein, und so lange nach ihrem Beginn kann eine Runde noch ankommen (danach schickt das Spiel eine leere Runde 0)
 const NEXT = 42 * DAY;   // bisher lagen mindestens zehn Wochen zwischen zwei Runden. Vorher ersetzt nur eine Runde die letzte, die mehr Anschlüsse melden
@@ -159,6 +159,7 @@ async function saveMg(db, ls, who, m, map) {
   const all = JSON.stringify(rows), mates = JSON.stringify(groupOf(map, ls));
   // heutige Meldungen zum Stand j, über alle Logik-Server der Gruppe (CROSS JOIN: genau in dieser Reihenfolge, über den Schlüssel)
   const same = r => `json_each(?4) l${r} CROSS JOIN client_seen_rep ${r} ON ${r}.ls = l${r}.value AND ${r}.term = ?2 AND ${r}.day = j.d AND ${r}.fix = j.f AND ${r}.t >= ?5`;
+  const fits = `excluded.t > t AND excluded.t < COALESCE(t0, t) + ${DAY}`;   // ein Tag ist einen Tag lang der jüngste: so weit darf t höchstens hinter der ersten Meldung liegen
   const more = (await db.batch([
     // 1. wer hat was gemeldet
     db.prepare(`INSERT INTO client_seen_rep (ls, term, day, fix, k, t, s1, s2) SELECT ?1, ?2, d, f, ?4, ?5, a, b FROM ${J}
@@ -167,17 +168,17 @@ async function saveMg(db, ls, who, m, map) {
     // 2. die Stände, n = so viele verschiedene Anschlüsse haben ihn heute gemeldet (IPv4 und IPv6 getrennt, ein Anschluss hat oft beides)
     db.prepare(`INSERT INTO client_seen_mg (ls, term, day, fix, data, sup1, sup2, sc1, sc2, t0, t, n) SELECT ?1, ?2, d, f, x, CASE WHEN o THEN 0 ELSE a END, CASE WHEN o THEN 0 ELSE b END, p, q, ?7, t,
         COALESCE((SELECT MAX(z) FROM (SELECT COUNT(DISTINCT r.k) AS z FROM ${same("r")} GROUP BY substr(r.k, 1, 1))), 0) FROM ${J} WHERE true
-      ON CONFLICT(ls, term, day, fix) DO UPDATE SET n = MAX(COALESCE(n, 0), excluded.n), t = MAX(t, excluded.t)
-      WHERE excluded.n >= ${NEED} AND (excluded.n > COALESCE(n, 0) OR (day = ?6 AND excluded.t > t))`).bind(ls, m.term, all, mates, today, last, now),
-    // 3. Support des offenen Tages: der höchste, den ein zweiter Anschluss auf beiden Seiten mindestens so hoch gesehen hat (ab fünf Anschlüssen: zwei weitere)
+      ON CONFLICT(ls, term, day, fix) DO UPDATE SET n = MAX(COALESCE(n, 0), excluded.n), t = CASE WHEN ${fits} THEN excluded.t ELSE t END
+      WHERE excluded.n >= ${NEED} AND (excluded.n > COALESCE(n, 0) OR (day = ?6 AND ${fits}))`).bind(ls, m.term, all, mates, today, last, now),
+    // 3. Support des offenen Tages: der höchste, den ein zweiter Anschluss auf beiden Seiten mindestens so hoch gesehen hat (ab fünf Meldungen am selben Tag: zwei weitere)
     db.prepare(`INSERT INTO client_seen_mg (ls, term, day, fix, data, sup1, sup2) SELECT ?1, ?2, d, f, x, s1, s2 FROM (SELECT j.d, j.f, j.x, r.s1, r.s2, ROW_NUMBER() OVER (PARTITION BY j.d ORDER BY r.s1 + r.s2 DESC) AS nr
         FROM ${J} CROSS JOIN client_seen_mg m ON m.ls = ?1 AND m.term = ?2 AND m.day = j.d AND m.fix = j.f CROSS JOIN ${same("r")} AND r.s1 + r.s2 > m.sup1 + m.sup2
-        WHERE j.o AND (SELECT COUNT(*) FROM (SELECT 1 FROM ${same("q")} AND q.k != r.k AND q.s1 >= r.s1 AND q.s2 >= r.s2 LIMIT 2)) >= CASE WHEN m.n < 5 THEN 1 ELSE 2 END) WHERE nr = 1
+        WHERE j.o AND (SELECT COUNT(*) FROM (SELECT 1 FROM ${same("q")} AND q.k != r.k AND q.s1 >= r.s1 AND q.s2 >= r.s2 LIMIT 2)) > (SELECT COUNT(*) FROM (SELECT 1 FROM ${same("p")} LIMIT 5)) / 5) WHERE nr = 1
       ON CONFLICT(ls, term, day, fix) DO UPDATE SET sup1 = excluded.sup1, sup2 = excluded.sup2`).bind(ls, m.term, all, mates, today)
   ]))[0].meta.changes;
   if (map[ls]) return { srv: map[ls], more };
-  // Hat ein neuer Spielserver bestätigte Tage, die ein benannter genauso hat, und keinen anderen, gehört er zu dessen Gruppe
-  const rs = await db.prepare(`SELECT m.ls AS ls, SUM(m.data = x.data) AS same, SUM(m.data != x.data) AS other FROM client_seen_mg x JOIN client_seen_mg m ON m.ls IN (SELECT value FROM json_each(?3)) AND m.term = x.term AND m.day = x.day
+  // Hat ein neuer Spielserver Tage, die ein benannter genauso hat, und keinen anderen bestätigten, gehört er zu dessen Gruppe
+  const rs = await db.prepare(`SELECT m.ls AS ls, SUM(m.data = x.data AND x.n >= ${SAME}) AS same, SUM(m.data != x.data) AS other FROM client_seen_mg x JOIN client_seen_mg m ON m.ls IN (SELECT value FROM json_each(?3)) AND m.term = x.term AND m.day = x.day
     WHERE x.ls = ?1 AND x.term = ?2 AND COALESCE(x.n, ${NEED}) >= ${NEED} AND x.n >= ${NEED} AND COALESCE(m.n, ${NEED}) >= ${NEED} GROUP BY m.ls`).bind(ls, m.term, JSON.stringify(Object.keys(map))).all();
   const hit = (rs.results || []).filter(x => x.same), codes = new Set(hit.map(x => map[x.ls]));
   if (codes.size !== 1 || hit.some(x => x.other)) return { srv: "", more };
@@ -266,7 +267,7 @@ async function matchGuess(db) {
   if (!picks.length) return { map, servers };
   // Aufstellungen, Ergebnis und Support, vom Logik-Server mit dem höchsten Support
   const data = await db.prepare(`SELECT j.key AS i, m.data, m.sup1, m.sup2, m.sc1, m.sc2 FROM json_each(?) j CROSS JOIN client_seen_mg m ON m.rowid = (SELECT x.rowid FROM json_each(j.value, '$[0]') l
-      CROSS JOIN client_seen_mg x ON x.ls = l.value AND x.term = json_extract(j.value, '$[1]') AND x.day = json_extract(j.value, '$[2]') AND x.fix = json_extract(j.value, '$[3]') ORDER BY x.sup1 + x.sup2 DESC LIMIT 1)`)
+      CROSS JOIN client_seen_mg x ON x.ls = l.value AND x.term = json_extract(j.value, '$[1]') AND x.day = json_extract(j.value, '$[2]') AND x.fix = json_extract(j.value, '$[3]') ORDER BY x.sc1 + x.sc2 > 0 DESC, x.sup1 + x.sup2 DESC LIMIT 1)`)
     .bind(JSON.stringify(picks.map(p => [lsOf(map, p.g), p.term, p.day, p.fix]))).all();
   for (const r of data.results || []) {
     const p = picks[r.i], x = JSON.parse(r.data), o = servers[p.g]; o.captured = Math.max(o.captured, p.t); o.reports = Math.max(o.reports, p.n);

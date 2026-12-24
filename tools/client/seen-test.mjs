@@ -26,13 +26,13 @@ const mg = (ls, recs, term = 6) => ({ hfhseen: 1, kind: "mg", ver: "1.3.0", srv:
 const GL = [{ day: 6, team1: side(5, 141503, 207, 9971, 4), team2: side(4, 141405, 210, 908, 5) }, { day: 7, team1: side(3, 141305, 125, 2731, 0), team2: side(1, 141104, 7, 4894, 0) }];
 const NA = [{ day: 6, team1: side(2, 141204, 204, 500, 5), team2: side(6, 141605, 210, 2200, 4) }, { day: 7, team1: side(7, 141701, 3, 100, 0), team2: side(8, 141802, 5, 90, 0) }];
 // gezeigt wird erst, was zwei Anschlüsse am selben Tag gleich melden (Einzelheiten: matchguess-test.mjs)
-const both = async b => { await post(b); return await post(b, "5.5.5.5"); };
+const both = async b => { await post(b); return await post(b, "5.5.5.5"); }; const three = async b => { await both(b); return await post(b, "6.6.6.6"); };
 let r = await post(mg("garena:3019", GL));
 ok(r.j.ok && r.j.srv === "gl", "Match Guess vom bekannten Server (gl) angenommen");
 const q0 = count.n; await post(mg("garena:3019", GL), "5.5.5.5");
 ok(count.n - q0 <= 12, `wenige Datenbank-Anweisungen je Upload (${count.n - q0})`);
 ok((await both(mg("garena:4001", NA))).j.srv === "", "unbekannter Server: angenommen, ohne Kürzel");
-ok((await both(mg("garena:3020", GL.map(x => ({ ...x, team1: { ...x.team1, support: x.team1.score ? x.team1.support : 1 } }))))).j.srv === "gl", "gleicher Match-Guess-Tag wie gl -> gehört zur selben Gruppe");
+ok((await three(mg("garena:3020", GL.map(x => ({ ...x, team1: { ...x.team1, support: x.team1.score ? x.team1.support : 1 } }))))).j.srv === "gl", "gleicher Match-Guess-Tag wie gl -> gehört zur selben Gruppe");
 await post(mg("garena:3019", GL), "6.6.6.6");
 let M = (await get("?mg=1")).j.servers;
 ok(Object.keys(M).sort().join() === "garena:4001,gl" && M.gl.term === 6 && M.gl.records.length === 2, "je Server getrennt: " + Object.keys(M));

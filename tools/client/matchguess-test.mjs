@@ -37,6 +37,7 @@ await teil("Support und Ergebnis", async () => {
   await send(X, round(3, [99000000, 99000000])); d = day(await show(), 3); ok(d.team1.support <= 510 && d.team2.support <= 720, "auch nicht auf beiden Seiten");
   for (const ip of ["70.0.0.1", "70.0.0.2", "70.0.0.3"]) await send(ip, round(3)); await send("98.8.8.8", round(3, [99000000, 99000000])); d = day(await show(), 3); ok(d.team1.support <= 510 && d.team2.support <= 720, `ab fünf Anschlüssen auch nicht von zweien (${d.team1.support}:${d.team2.support})`);
   await send(A, round(3, [800, 900])); await send(C, round(3, [810, 905])); await send(B, round(3, [820, 910])); d = day(await show(), 3); ok(d.team1.support >= 800 && d.team1.support <= 820, "er wächst mit den Meldungen: " + d.team1.support);
+  shift += 0.6 * DAY; for (const ip of ["71.0.0.1", "71.0.0.2"]) await send(ip, round(3, [2500, 2600])); d = day(await show(), 3); ok(d.team1.support === 2500, "nach Mitternacht reichen wieder zwei: " + d.team1.support);
   const end = sc => round(3).map(r => r.day === 3 ? { day: 3, team1: side(PAIR[3][0], 5000, sc[0]), team2: side(PAIR[3][1], 6000, sc[1]) } : r);
   await send(X, end([5, 0])); d = day(await show(), 3); ok(d.team1.score + d.team2.score === 0, "ein Ergebnis von einem Anschluss: der Tag bleibt offen");
   await send(A, end([4, 5])); await send(B, end([4, 5])); d = day(await show(), 3); ok(d.team1.score === 4 && d.team2.score === 5 && d.team1.support === 5000, "von zweien: das Ergebnis steht da");
@@ -51,6 +52,7 @@ await teil("Zeitpunkt", async () => {   // auto.py rechnet aus captured und dem 
   await send(A, round(5)); await send(B, round(5)); let s = await show(); ok(s.records.length === 6 && passt(s), "captured liegt im jüngsten gezeigten Tag");
   shift += DAY; await send(A, round(6)); s = await show(); ok(s.records.length === 6 && passt(s), "auch wenn ein Anschluss schon den nächsten Tag kennt: " + s.captured);
   await send(B, round(6)); s = await show(); ok(s.records.length === 7 && passt(s), "und danach mit ihm");
+  shift += 20 * DAY; for (const ip of FALSCH) await send(ip, round(6)); s = await show(); ok(passt(s), "wer denselben Stand Wochen später noch einmal schickt, verschiebt nichts: " + s.captured);
 });
 await teil("Runden", async () => {
   for (const ip of [A, B, C]) await send(ip, round(6));
@@ -126,16 +128,24 @@ await teil("Grenzen", async () => {
 await teil("neue Spielserver", async () => {
   for (const ip of [A, B]) await send(ip, round(3));
   const r = await send(X, round(3), { ls: "garena:3020" }); ok(r.j.srv === "" && !w.n(`SELECT COUNT(*) FROM client_seen_srv`), "eine Meldung ordnet einen neuen Spielserver nicht zu");
-  const r2 = await send(C, round(3), { ls: "garena:3020" }); ok(r2.j.srv === "gl", "zwei gleiche ordnen ihn zu");
+  const r2 = await send(C, round(3), { ls: "garena:3020" }); ok(r2.j.srv === "", "zwei auch noch nicht: die echten Tage stehen offen in der Antwort, die könnten sie abschreiben");
+  const r3 = await send(A, round(3), { ls: "garena:3020" }); ok(r3.j.srv === "gl", "drei gleiche ordnen ihn zu");
   ok((await show()).records.length === 4, "die Gruppe zeigt weiter ihren Stand");
   const na = round(3, [5, 6], { buff: 12 }); for (const ip of [A, B, C]) await send(ip, na, { ls: "garena:5001" });
   for (const ip of [X, "98.8.8.8"]) await send(ip, round(1), { ls: "garena:5001" });
   ok(!w.n(`SELECT COUNT(*) FROM client_seen_srv WHERE ls = 'garena:5001'`), "ein Spielserver mit eigenen, anderen Tagen wird nicht umbenannt");
+  for (const ip of FALSCH) await send(ip, na, { ls: "garena:5002" }); for (const ip of ECHT) await send(ip, round(3), { ls: "garena:5002" });
+  ok(!w.n(`SELECT COUNT(*) FROM client_seen_srv WHERE ls = 'garena:5002'`), "und keiner, zu dem es zwei bestätigte Fassungen gibt");
 });
 await teil("Gruppe", async () => {
   w.raw.exec(`INSERT INTO client_seen_srv (ls, code, t, auto) VALUES ('garena:3020', 'gl', 1, 0)`);
   await send(A, round(2)); await send(A, round(2), { ls: "garena:3020" }); ok(!await show(), "derselbe Anschluss auf zwei Logik-Servern zählt einmal");
   await send(B, round(2), { ls: "garena:3020" }); ok((await show()).records.length === 3, "zwei Anschlüsse auf zwei Logik-Servern bestätigen sich");
+});
+await teil("Stand von früher, zwei Logik-Server", async () => {   // damals eine Zeile je Aufstellung, das Ergebnis kam später dazu: einer der beiden kennt es noch nicht
+  w.raw.exec(`INSERT INTO client_seen_srv (ls, code, t, auto) VALUES ('garena:3020', 'gl', 1, 0)`); const [r] = round(0), d = JSON.stringify({ team1: { ...r.team1, support: undefined, score: undefined }, team2: { ...r.team2, support: undefined, score: undefined } });
+  for (const [ls, a, b] of [["garena:3020", 0, 0], [GL, 5, 3]]) w.raw.prepare(`INSERT INTO client_seen_mg (ls, term, day, fix, data, sup1, sup2, sc1, sc2, t0, t) VALUES (?, 6, 0, 'gleich', ?, 500, 500, ?, ?, ?, ?)`).run(ls, d, a, b, Date.now() - 9 * DAY, Date.now() - 9 * DAY);
+  ok(day(await show(), 0).team1.score === 5, "gezeigt wird der Stand mit Ergebnis");
 });
 await teil("Stand von früher", async () => {
   const data = r => JSON.stringify({ team1: { ...side(r.team1.school), support: undefined, score: undefined }, team2: { ...side(r.team2.school), support: undefined, score: undefined } });
