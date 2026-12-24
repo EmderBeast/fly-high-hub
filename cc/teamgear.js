@@ -30,7 +30,7 @@
     const sc = [...document.scripts].find(s => !s.type && s.textContent.indexOf('// ---- engine.js') >= 0), data = document.getElementById('hfh-data');
     if (!sc || !data) return null;
     const t = sc.textContent, a = t.indexOf('// ---- engine.js'), z = t.indexOf('// ---- art.js');
-    return a >= 0 && z > a ? {srcs: [t.slice(a, z)], dataJson: data.textContent} : null;
+    return a >= 0 && z > a ? {srcs: [t.slice(a, z), HFH.workerState()], dataJson: data.textContent} : null;
   }
   // the card pages' build for a player at his resonance, as a preset the engine reads
   function guidePot(p) {

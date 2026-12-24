@@ -15460,8 +15460,11 @@ onmessage = function (e) { var m = e.data;
 function spEngineSrc() {
   const sc = [...document.scripts].find(s => !s.type && s.textContent.indexOf('// ---- engine.js') >= 0); if (!sc) return null;
   const t = sc.textContent, a = t.indexOf('// ---- engine.js'), z = t.indexOf('// ---- art.js');
-  return a >= 0 && z > a ? t.slice(a, z) : null;
+  return a >= 0 && z > a ? t.slice(a, z) + HFH.workerState() : null;
 }
+// 24.12.2026: a worker has no release plan (wiki/lib/release.js), so it gets what the page knows about it, as code behind the engine. Without it a card
+// that has come out in Global since the last update still counted as Japan only there, and the same team scored differently on the page and in the background.
+HFH.workerState = () => `\n;HFH.GLOBAL_LAST = ${JSON.stringify(HFH.GLOBAL_LAST)}; HFH.GL_MISSING = ${JSON.stringify(HFH.GL_MISSING)};`;
 // 17.12.2026 (hub only, keep with the next build; stream of 16.12.: the Team Coach's analysis made the PC and the game's sound
 // stutter): as a standard only about a quarter of the processor's threads play matches (half the cores of a processor with two
 // threads per core), at least 2 and at most 4 workers. "Volle Geschwindigkeit" (store 'spFull') feeds every worker as before.
@@ -16468,5 +16471,5 @@ label.field.rng > span > .qh-btn { margin-right: auto; }
 #play.flat #plExit { background: url(img/m2d/btn_stop.webp) center / 100% no-repeat; border-radius: 50%; }
 #play.flat.m3d .m2-pts { display: none; }
 </style>
-<script src="../peak/memwhy.js"></script><script src="../peak/teamwhy.js"></script><script src="teamshot.js?v=4"></script><script src="duell.js?v=1" defer></script><script src="scantake.js?v=5" defer></script><script src="konten.js?v=10" defer></script><script src="../com/lib.js?v=2" defer></script><script src="comtake.js?v=3" defer></script><script src="kontotake.js?v=11" defer></script><script src="sharetake.js?v=4" defer></script><script src="potplan.js?v=2" defer></script><script src="teamgear.js?v=3" defer></script><link rel="stylesheet" href="teamgear.css?v=2">
+<script src="../peak/memwhy.js"></script><script src="../peak/teamwhy.js"></script><script src="teamshot.js?v=5"></script><script src="duell.js?v=1" defer></script><script src="scantake.js?v=5" defer></script><script src="konten.js?v=10" defer></script><script src="../com/lib.js?v=2" defer></script><script src="comtake.js?v=3" defer></script><script src="kontotake.js?v=11" defer></script><script src="sharetake.js?v=4" defer></script><script src="potplan.js?v=2" defer></script><script src="teamgear.js?v=4" defer></script><link rel="stylesheet" href="teamgear.css?v=2">
 </body></html>
