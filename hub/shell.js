@@ -442,6 +442,7 @@
       const bs = navButtons(id);
       if (bs.length || ++tries > 80) {
         clearInterval(t);
+        if (!bs.length && window.hfhF) hfhF.push([{ hub: "Start", f: TABS[id] + "index.html" }, window]);   // zwölf Sekunden nach dem Laden noch keine Knöpfe: Die App kam nicht hoch (hub/fehler.js)
         ready[id] = true; weg[id] = "";
         try { frames[id].contentWindow.addEventListener("hashchange", () => { zurueckBis = 0; syncSub(id); }); } catch (e) {}   // die App hat ihre Seite gerade geöffnet und HFHShell.back() schon gefragt
         try { frames[id].contentDocument.addEventListener("click", e => {

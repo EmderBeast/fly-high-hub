@@ -61,7 +61,7 @@ const SEEN_HERE = `SELECT 1 AS x FROM client_faces f WHERE f.id = ? AND (EXISTS 
 const json = (d, s = 200, h = {}) => new Response(JSON.stringify(d), { status: s, headers: Object.assign({ "content-type": "application/json; charset=utf-8", "cache-control": "no-store" }, h) });
 const err = (m, s = 400) => json({ error: m }, s);
 function newId() { const A = "abcdefghijkmnpqrstuvwxyz23456789", b = crypto.getRandomValues(new Uint8Array(8)); return [...b].map(x => A[x % A.length]).join(""); }
-const PID = /^[a-z2-9]{8}$/, VID = /^v:[a-z0-9][a-z0-9_-]{0,60}$/;
+const PID = /^[a-z2-9]{8}$/, VID = /^v:[a-z0-9][a-z0-9._-]{0,60}$/;   // dieselbe Regel wie OK in wiki/lib/vidcom.js
 const line = (s, n) => cleanLine(s == null ? "" : String(s), n);
 
 async function userOf(req, env) {

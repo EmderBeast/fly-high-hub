@@ -11,21 +11,25 @@
 //
 // Endpunkte:
 //   POST /api/stats/hit   Körper (text/plain JSON) vom Browser:
-//        Seitenaufruf {p, v?, s?, m?, a?, l?, d?, n?}   p Seite, v neuer Besuch, s Herkunft, m Handy, a als App installiert,
-//                                                       l Sprache, d erster Besuch heute, n ganz neuer Besucher
+//        Seitenaufruf {p, v?, s?, m?, a?, l?, d?, n?, c?, b?}   p Seite, v neuer Besuch, s Herkunft, m Handy, a als App installiert,
+//                                                       l Sprache, d erster Besuch heute, n ganz neuer Besucher,
+//                                                       c dieser Besuch hat jetzt 2, 3 oder 5 Seiten, b (nur bei 2) mit welcher Seite er anfing
 //        Knopf        {e, p?}
+//        Fehler       {x: 1, p, k, f, t?, b}   im Hub (hub/fehler.js) oder in der Android-App: Seite, Art, Datei:Zeile:Spalte, fester Text ohne Eingaben, Art des Browsers.
+//                                                       Aus der App: p "app/<Bildschirm>", b "app-<Version>", höchstens drei je Start
 //        HFH Client   {e: "client-<schritt>.<Tag der Installation>", p: "client"}   wie weit neue Spieler kommen (hfh_client_steps.py), je Installation und Schritt einmal, abschaltbar
 //   GET  /api/stats/me    → {admin, on}
 //   GET  /api/stats/sum?days=30 → {from, to, rows:[{day, k, n}]}   (nur Emder)
 //
 // Schlüssel: pv (Seitenaufrufe), pg:<seite>, visit (Besuche), uv (Besucher heute, je Gerät einmal am Tag), new (neue Besucher),
-//   src:<herkunft>, land:<einstiegsseite>, dev:mobile|desktop, app:1 (installierte App), lang:<xx>, ctry:<XX>, ev:<knopf>, evp:<knopf>|<seite>
+//   src:<herkunft>, land:<einstiegsseite>, dev:mobile|desktop, app:1 (installierte App), lang:<xx>, ctry:<XX>, ev:<knopf>, evp:<knopf>|<seite>,
+//   deep:2|3|5 (Besuche mit so vielen Seiten), stay:<einstiegsseite> (Besuche, die danach eine zweite Seite öffneten), err:<seite>|<browser>|<art>|<datei:zeile:spalte>|<text>
 
 import { sessionUid, isAdmin } from "../../../chat-api/token.js";
 import { readText } from "../../../chat-api/body.js";
 import { netOf } from "../../../chat-api/limit.js";
 import { tables } from "../../../chat-api/once.js";
-const AREAS = new Set(["wiki", "cc", "peak", "scan", "pot", "me", "teams", "cards", "events", "tools", "pro", "video", "t", "account", "search", "page"]);   // page = feste Seiten (tools/seiten)
+const AREAS = new Set(["wiki", "cc", "peak", "scan", "pot", "reso", "me", "com", "cc-home", "peak-home", "pulls", "more", "teams", "cards", "events", "tools", "pro", "video", "t", "account", "search", "page", "app"]);   // page = feste Seiten (tools/seiten), app = Bildschirme der Android-App
 const BOTS = /bot|crawl|spider|slurp|preview|headless|lighthouse|facebookexternalhit|embedly|whatsapp|telegrambot|discordbot|curl|wget|python|node-fetch|axios/i;
 const ORIGINS = /^https:\/\/([\w-]+\.)?fly-high-hub\.pages\.dev$|^https:\/\/fly-high-hub\.emder\.workers\.dev$|^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/;
 const SCHEMA = [
@@ -35,6 +39,7 @@ const SCHEMA = [
 // Stunde (ein Aufruf schreibt 2, ein neuer Besuch bis zu 12, und am Tag sind es für den ganzen Hub 100.000)
 const MIN = { ms: 6e4, max: 60, t: 0, by: new Map() }, HOUR = { ms: 36e5, max: 1500, t: 0, by: new Map() };
 const PER_DAY = 5000;   // so viele verschiedene Schlüssel je Tag (üblich sind ein paar hundert). Danach zählen nur noch bekannte weiter
+const ERR_DAY = 100;    // davon höchstens so viele verschiedene Fehler, damit eine kaputte Fassung oder ein Spaßvogel die Übersicht nicht füllt
 
 const ensure = tables(SCHEMA);
 const json = (d, status = 200) => new Response(JSON.stringify(d), { status, headers: { "content-type": "application/json; charset=utf-8", "cache-control": "no-store" } });
@@ -70,8 +75,12 @@ async function hit(req, env) {
   if (b.e) {
     const e = word(b.e, 40); if (!e) return none();
     keys.push("ev:" + e, "evp:" + e + "|" + page);
+  } else if (b.x) {
+    const nur = (s, weg, n) => String(s == null ? "" : s).replace(weg, "").slice(0, n).trim(), art = nur(b.k, /[^A-Za-z0-9]/g, 30); if (!art) return none();
+    keys.push("err:" + [page, nur(b.b, /[^a-z0-9.\-]/g, 20), art, nur(b.f, /[^\w.:\/\-]/g, 90), nur(b.t, /[^A-Za-z .,:;()_$<>=\/\-]/g, 80)].join("|"));
   } else {
     keys.push("pv", "pg:" + page);
+    if ([2, 3, 5].includes(b.c)) { keys.push("deep:" + b.c); if (b.c === 2) keys.push("stay:" + pageKey(b.b)); }
     if (b.v) {
       keys.push("visit", "src:" + (word(b.s, 40) || "direct"), "land:" + page, "dev:" + (b.m ? "mobile" : "desktop"), "lang:" + (word(b.l, 2) || "en"));
       const c = req.cf && req.cf.country; if (c && /^[A-Z]{2}$/.test(c)) keys.push("ctry:" + c);
@@ -85,9 +94,10 @@ async function hit(req, env) {
   await ensure(db);
   // "#n" ist die Zahl der heute angelegten Schlüssel: neu ist, was nach dem Zählen bei 1 steht
   const st = db.prepare(`INSERT INTO stat_days (day, k, n) SELECT ?1, ?2, 1
-    WHERE COALESCE((SELECT n FROM stat_days WHERE day = ?1 AND k = '#n'), 0) < ?3 OR EXISTS (SELECT 1 FROM stat_days WHERE day = ?1 AND k = ?2)
+    WHERE COALESCE((SELECT n FROM stat_days WHERE day = ?1 AND k = '#n'), 0) < ?3 AND (?2 NOT LIKE 'err:%' OR (SELECT COUNT(*) FROM stat_days WHERE day = ?1 AND k >= 'err:' AND k < 'err;') < ?4)
+      OR EXISTS (SELECT 1 FROM stat_days WHERE day = ?1 AND k = ?2)
     ON CONFLICT(day, k) DO UPDATE SET n = n + 1`);
-  await db.batch([...keys.map(k => st.bind(day, k, PER_DAY)),
+  await db.batch([...keys.map(k => st.bind(day, k, PER_DAY, ERR_DAY)),
     db.prepare(`INSERT INTO stat_days (day, k, n) SELECT ?1, '#n', COUNT(*) FROM stat_days WHERE day = ?1 AND n = 1 AND k IN (${keys.map((_, i) => "?" + (i + 2)).join(", ")}) HAVING COUNT(*) > 0
       ON CONFLICT(day, k) DO UPDATE SET n = n + excluded.n`).bind(day, ...keys)]);
   return none();

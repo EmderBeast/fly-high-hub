@@ -2,6 +2,7 @@
 // Aufruf: node tools/com/api-test.mjs
 import { fakeD1 } from "../client/d1.mjs";
 import { gzipSync, gunzipSync } from "node:zlib";
+import fs from "node:fs";
 import { onRequest } from "../../functions/api/com/[[path]].js";
 const { db, raw } = fakeD1({ slow: false });
 raw.exec(`CREATE TABLE users (id TEXT PRIMARY KEY, name TEXT, avatar TEXT); CREATE TABLE sessions (th TEXT PRIMARY KEY, uid TEXT, created INTEGER, expires INTEGER)`);
@@ -70,6 +71,9 @@ ok((await call("c", "POST", "comments", { target: "v:../x", body: "hallo" })).s 
 ok((await call("c", "POST", "comments", { target: "v:cc-inarizaki", body: "Gutes Video" })).s === 200, "Kommentar unter einem Video");
 ok((await call(null, "GET", "comments?target=v:cc-inarizaki")).j.comments[0].name === "Dritter", "Video-Kommentare lesbar");
 ok((await call(null, "GET", "counts?targets=v:cc-inarizaki,v:leer")).j.counts["v:cc-inarizaki"] === 1, "Zähler je Video");
+// Jedes Video, das es gibt, nimmt Kommentare an. Bis 24.12.2026 fielen alle mit einem Punkt im Namen heraus (cc-team-global-4.63.325), im Dienst und auf der Seite
+{ const L = new URL("../../wiki/lib/", import.meta.url), lib = fs.readdirSync(L).filter(f => f.endsWith(".js")).map(f => fs.readFileSync(new URL(f, L), "utf8")).join("\n"), ids = [...new Set([...lib.matchAll(/\bid: ?"((?:cc|peak|sp|tab|hfh)-[a-z0-9._-]+)"/g)].map(m => m[1]))], seite = new RegExp(/OK = \/(.+?)\/;/.exec(fs.readFileSync(new URL("vidcom.js", L), "utf8"))[1]);
+  const zu = []; for (const id of ids) if (!seite.test(id) || (await call(null, "GET", "comments?target=v:" + id)).s !== 200) zu.push(id); ok(ids.length > 20 && ids.some(i => i.includes(".")) && !zu.length, `Kommentare gehen unter allen ${ids.length} Videos` + (zu.length ? ": nicht bei " + zu.slice(0, 5).join(", ") : "")); }
 // Bild und Name der Verfasser: lesen darf hier jeder, darum steht statt der Adresse bei Discord nur eine Nummer in der Antwort
 { const all = [await call(null, "GET", "posts"), await call("d", "GET", "posts/" + P.id), await call(null, "GET", "sugs/" + SG.id), await call(null, "GET", "comments?target=v:cc-inarizaki")].map(x => x.j), nr = all[0].posts[0].avatar;
   ok(/^[a-z2-9]{16}$/.test(nr) && all[1].comments[0].avatar === nr && all[1].sugs[0].avatar === nr && all[2].sug.avatar === nr && all[1].post.avatar === "" && !JSON.stringify(all).includes(DID), "Bilder nur als Nummer, überall dieselbe, ohne Discord-ID");
