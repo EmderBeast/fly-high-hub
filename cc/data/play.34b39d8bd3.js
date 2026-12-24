@@ -224,7 +224,7 @@ const xLabel = v => v >= 99 ? 'x∞' : v === 0 ? tx().step : 'x' + num1(v); // l
 
 PLAY.open = function (opts) {
   if (M) PLAY.close();
-  const root = document.createElement('div'); root.id = 'play'; root.setAttribute('role', 'dialog'); root.setAttribute('aria-label', 'Club-Contest-Match');
+  const root = document.createElement('div'); root.id = 'play'; root.setAttribute('role', 'dialog'); root.setAttribute('aria-label', 'Club-Contest-Match'); root.zurueck = zurueck;
   document.body.appendChild(root); document.body.classList.add('playing'); frameFlag(true);
   M = {opts, root, queue: [], pending: null, done: false, animating: false, paused: false, tokens: {}, cards: {}, order: [], log: [], promptAt: 0, subQueue: [],
     ball: {x: 0, y: 0, fx: 0, fy: 0}, lineup: null, seed: opts.seed || (Date.now() % 1e9), hinted: {}, toastAt: 0, toastSeen: {}, pts: []};
@@ -242,6 +242,9 @@ PLAY.close = function () {
   M.root.remove(); document.body.classList.remove('playing'); frameFlag(false);
   const cb = M.opts.onClose; M = null; if (cb) cb();
 };
+// „Zurück“ (hub/wache.js): erst das offene Blatt zu, sonst nachfragen wie #plExit. M.done gilt schon, während der letzte Ballwechsel noch läuft: dann kommt das
+// Ergebnis, und erst von dort geht es hinaus
+function zurueck() { if (!M) return; const sh = $p('#plSheet'); if (M.done && sh.querySelector('.end')) PLAY.close(); else if (!sh.hidden) closeSheet(); else if (M.done) showEnd(); else openLeave(); }
 // the page's language changed during a match
 PLAY.relang = function () { if (!M) return; renderStatic(); renderMode(); renderBench(); renderLog(); if (M.capEv) caption(M.capEv); };
 function restart() { const o = M.opts; if (!o.replay) o.seed = (M.seed * 7 + 13) % 1e9; PLAY.open(o); } // a replay starts the same match again

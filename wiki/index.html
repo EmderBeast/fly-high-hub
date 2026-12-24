@@ -109,6 +109,13 @@ window.HFHLade = (() => {
   }
   async function holeAlle(l) { l.forEach(vorab); for (const d of l) await hole(d); }
 
+  // Zu einer anderen Seite des Wikis: Im Hub geht die Hülle voran (HFHShell.geh), der Rahmen hat seine neue Adresse gleich danach. Allein geöffnet wie ein Link
+  function geh(h) { try { if (imHub && parent.HFHShell.geh("wiki", h)) return; } catch (e) {} location.hash = h; }
+  if (imHub) addEventListener("click", (e) => {   // am Fenster: erst wenn keine der Seiten den Klick für sich genommen hat
+    const a = e.target.closest && e.target.closest('a[href^="#"]'); if (!a || e.defaultPrevented || e.button || e.ctrlKey || e.metaKey || e.shiftKey || e.altKey || a.target && a.target !== "_self") return;
+    e.preventDefault(); geh(a.getAttribute("href").slice(1));
+  });
+
   const fertig = (h = hier()) => start && braucht(h).every((d) => da.has(d));
   const raeum = () => document.querySelectorAll(".wartet").forEach((x) => { x.classList.remove("wartet"); const d = x.querySelector(":scope > .lade"); if (d) d.remove(); });
   function hinweis(fehler) {
@@ -160,7 +167,7 @@ window.HFHLade = (() => {
   }
 
   const schreibe = (d) => { if (!da.has(d)) document.write('<script src="' + adr(d) + '" onload="HFHLade.da(\'' + d + '\')"><\/script>'); };
-  return { VOLL, hier, kennt, fertig, zeige, dann, hole, holeAlle, ganz, wiederholt: () => echo,
+  return { VOLL, hier, geh, kennt, fertig, zeige, dann, hole, holeAlle, ganz, wiederholt: () => echo,
     da: (d) => { da.add(d); if (window.HFHB && d.startsWith("tr-")) HFHB.gtr(); },   // kam erst beim zweiten Versuch an: builder.js läuft schon, noch ohne Übersetzung
     daten() { start0().slice(0, VOLL.length).forEach(schreibe); },   // Spieldaten und ihre Übersetzung vor builder.js
     schreib() { start0().forEach(schreibe); },
@@ -1161,7 +1168,7 @@ function showTab() {
   if (art) art.hidden = !am;
   HFHLade.zeige();
 }
-document.querySelectorAll(".tab[data-tab]").forEach((x) => x.addEventListener("click", () => { location.hash = x.dataset.tab; }));
+document.querySelectorAll(".tab[data-tab]").forEach((x) => x.addEventListener("click", () => HFHLade.geh(x.dataset.tab)));
 window.addEventListener("hashchange", showTab);
 
 rahmen();

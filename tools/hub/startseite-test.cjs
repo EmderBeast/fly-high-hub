@@ -60,7 +60,7 @@ const TEILE = { bald: { "Kommt bald": ".wk-up .wu-row", Reruns: ".wk-up .wn-tag.
   };
   const rahmen = async p => { let f; for (let i = 0; i < 80 && !f; i++) { f = p.frames().find(x => x.url().includes("/wiki/")); await p.waitForTimeout(100); }
     await f.waitForSelector("#tab-wiki .sta-bk", { timeout: 20000 }); await f.waitForSelector(".hub-end", { state: "attached", timeout: 20000 }); await f.evaluate(() => document.fonts.ready); await p.waitForTimeout(700); return f; };
-  const ms = (k, f, bis = 9000) => f.waitForFunction(k, null, { timeout: bis }).then(() => true, () => false);
+  const ms = (k, f, bis = 9000, x = null) => f.waitForFunction(k, x, { timeout: bis }).then(() => true, () => false);
 
   // Balken: der längste oben, dort der Ball, alle im selben Maßstab, und jede Schrift steht frei
   const balkenGut = (m) => { const B = m.balken.filter(x => !x.leer), max = B[0]; return m.balken.length === 3 && B.every((x, i) => !i || x.v <= B[i - 1].v) && m.balken.findIndex(x => x.ball) === 0 && m.balken.filter(x => x.ball).length === 1
@@ -124,7 +124,9 @@ const TEILE = { bald: { "Kommt bald": ".wk-up .wu-row", Reruns: ".wk-up .wn-tag.
     const setze = ids => p.evaluate(x => { const s = document.createElement("iframe"); s.hidden = true; document.body.append(s); s.contentWindow.localStorage.setItem("hfh:own", x); s.remove(); }, JSON.stringify({ chars: ids }));
     await setze(ohne); await ms(() => /See/.test(document.querySelector(".sta-los").textContent) && !document.querySelector(".sta-warte"), f, 20000); const h = (await f.evaluate(messen)).balken.find(x => x.ich), n = soll.cc.close[0] ? soll.cc.close[0].miss.length : 0;
     ok(soll.cc.best ? h.v === punkte(soll.cc) : n ? new RegExp(`^${n} cards? missing$`).test(h.em) : h.em === "?", `Karten eingetragen, noch kein Team komplett: „${h.em}“`);
-    await setze(mittel); await ms(() => !document.querySelector(".sta-bk.ich.leer"), f, 20000); const z = (await f.evaluate(messen)).balken.find(x => x.ich); ok(z.v === punkte(plan(mittel).cc), `die fehlende Karte kommt dazu: jetzt ${z.em}`); await p.context().close();
+    // Auch ohne die Karte steht schon ein Team da: auf die neue Zahl warten, sonst misst der Test manchmal noch die alte oder das „…“ dazwischen
+    const neu = punkte(plan(mittel).cc); await setze(mittel); await ms(v => { const e = document.querySelector("#tab-wiki .sta-bk.ich:not(.leer) em"); return !!e && parseFloat(e.textContent.replace(",", ".")) === v; }, f, 20000, neu);
+    const z = (await f.evaluate(messen)).balken.find(x => x.ich); ok(z.v === neu, `die fehlende Karte kommt dazu: jetzt ${z.em}`); await p.context().close();
   };
   // Ohne die Kopfzeile des Wikis: „/“ führt in die Suche des Hubs, und die findet über ihre letzte Zeile auch Exercising-Fragen
   const suche = async () => { const { p, f } = await open(1280, 720); await f.click(".sta-gegen"); await p.keyboard.press("/"); await p.waitForTimeout(250); ok(await p.locator(".hfhs-in").isVisible() && await p.locator(".hfhs-in").inputValue() === "", "„/“ öffnet die Suche des Hubs");

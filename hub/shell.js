@@ -411,6 +411,17 @@
   // Seite in einer App öffnen, ohne dass der Rahmen einen eigenen Eintrag im Verlauf anlegt: den hat schon die Adresse des Hubs. Bis 24.12.2026 waren es
   // zwei je Seite, am Handy tat jedes zweite „Zurück“ nichts. Volle Adresse, denn „#seite“ allein gälte hier für die Hülle: der Rahmen lüde den Hub in sich
   function frameHash(id, h) { try { const l = frames[id].contentWindow.location; if (l.hash !== "#" + h) l.replace(l.href.split("#")[0] + "#" + h); return true; } catch (e) { return false; } }
+  // Ein Link in einer App zu einer anderen Seite derselben App (heute: Wiki, HFHLade.geh). Den Schritt im Verlauf macht die Hülle, wie bei einem Klick im
+  // Menü, der Rahmen folgt ihr sofort. Läge der Schritt nur im Rahmen, wäre er nach dem Neuladen weg und „Zurück“ täte einmal nichts.
+  // h = Name der Seite in der App. false: die Hülle kennt sie nicht, die App geht selbst dorthin
+  function geh(id, h) {
+    const i = navButtons(id).findIndex(b => b.dataset.tab === h), p = i >= 0 ? PAGES[id][i] : ART.test(h) ? h : ""; if (!p || cur !== id || curArea || !ready[id]) return false;
+    const a = "#" + pretty(id + "/" + p); if (bare(location.hash) === a) return true;
+    zurueckBis = 0; location.hash = a; if (location.hash === a) frameHash(id, h); return true;   // hält handy.js den Schritt noch an, folgt der Rahmen erst mit ihm
+  }
+  // CC und Peak wechseln die Seite auch selbst („← Aufstellung“, „Als mein Team“, die Schnellwahl unten in Peak …): Adresse, Menü und Hilfe ziehen nach,
+  // und „Zurück“ führt zur Seite davor. Klickt die Hülle selbst (press), steht die Seite schon in sub, dann passiert nichts
+  const SELBST = new Set(["cc", "peak"]);
   function press(id, b) {
     const t = b.dataset && b.dataset.tab;
     if (id === "wiki" && t && frameHash(id, t)) return;   // das Wiki folgt nur seiner Adresse
@@ -436,16 +447,16 @@
         try { frames[id].contentDocument.addEventListener("click", e => {
           zurueckBis = 0;   // was jetzt kommt, ist eine neue Seite
           const b = e.target.closest && e.target.closest("button"); if (!b) return;
-          const i = navButtons(id).indexOf(b); if (i < 0 || !PAGES[id][i]) return;
+          const i = navButtons(id).indexOf(b); if (i < 0 || !PAGES[id][i] || SELBST.has(id)) return;
           sub[id] = PAGES[id][i]; if (cur === id && !curArea && !(window.HFHHandy && HFHHandy.halte(setHash))) setHash();
         }, true); } catch (e) {}
-        if (id === "peak") try {   // Peak wechselt die Seite auch selbst ("Als mein Team" …): Adresse, Menü und Hilfe ziehen nach, "Zurück" führt zur Seite davor
-          const nav = frames.peak.contentDocument.querySelector(".snav");
+        if (SELBST.has(id)) try {
+          const nav = frames[id].contentDocument.querySelector(".snav");
           new MutationObserver(() => {
-            const i = navButtons("peak").findIndex(b => b.hasAttribute("aria-current")), p = i >= 0 && PAGES.peak[i];
-            if (!p || p === sub.peak) return;
-            sub.peak = p; if (cur !== "peak" || curArea) return;
-            const neu = () => { schritt(null, "#" + pretty("peak/" + p)); hashAt = location.hash; setHash(); };   // pushState löst kein hashchange aus, hashAt zieht sonst nicht nach
+            const i = navButtons(id).findIndex(b => b.hasAttribute("aria-current")), p = i >= 0 && PAGES[id][i];
+            if (!p || p === sub[id]) return;
+            sub[id] = p; if (cur !== id || curArea) return;
+            const neu = () => { schritt(null, "#" + pretty(curId())); hashAt = location.hash; setHash(); };   // pushState löst kein hashchange aus, hashAt zieht sonst nicht nach
             if (!(window.HFHHandy && HFHHandy.halte(neu))) neu();
           }).observe(nav, { subtree: true, childList: true, attributes: true, attributeFilter: ["aria-current"] });
         } catch (e) {}
@@ -1474,7 +1485,7 @@
     const r = currentRoute(), art = !curArea && cur === "wiki" && ART.test(sub.wiki || "") ? artTitle() : "";
     return { app: curArea ? "" : cur, id: curArea || curId(), addr: bare(location.hash).slice(1) || "wiki/home", name: curArea ? (AREAS[curArea].l || AREAS[curArea])[L()] : art || (r ? nm(r) : ""), ver: verText() };
   }
-  window.HFHShell = { reloadFrames, nochmal, page: pageInfo, where, back: () => Date.now() < zurueckBis, neu: () => { zurueckBis = 0; }, schritt, lauf: () => ({ richtung, vorn: stelle >= letzte }), video: tabVideo, fit: fitTop, week: () => ({ school: ccSchool(), opp: CC_OPP[ccI()] }) };
+  window.HFHShell = { reloadFrames, nochmal, page: pageInfo, where, back: () => Date.now() < zurueckBis, neu: () => { zurueckBis = 0; }, schritt, geh, lauf: () => ({ richtung, vorn: stelle >= letzte }), video: tabVideo, fit: fitTop, week: () => ({ school: ccSchool(), opp: CC_OPP[ccI()] }) };
   addEventListener("hfh:acct-applied", e => {
     prefs = loadPrefs(); applyPrefs(); side.__h = bar.__h = null; paint(); pinChanged();
     if (e.detail && e.detail.auto) reloadFrames();
