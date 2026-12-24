@@ -63,7 +63,7 @@ ok(!REL.gl.some(b => b.s < '2025-07-24') && !REL.jp.some(b => b.s < '2024-03-28'
       // Wann reicht es? Erster Tag, an dem Diamanten und Tickets samt allem, was bis dahin dazukommt, für die Züge der Garantie genügen
       let tagG = null; const ein = { ...ist.ein, have: { dia, [t]: tix } }; KERN.walk(ein, ein.start + 900, (d, st) => { if (tagG === null && KERN.pull(t, n.sure, st[t], st.dia).made >= n.sure) tagG = d; });
       const datum = new Date(KERN.iso(tagG) + 'T12:00Z').toLocaleDateString('de-DE', { weekday: 'short', day: '2-digit', month: '2-digit', year: 'numeric', timeZone: 'UTC' });
-      ok(ist.wann.includes(`für die Garantie: ${jetztZ >= n.sure ? 'hast du schon' : datum}`), `${wo}: Gacha-Rechner, Tag der Garantie mit den Tickets, die dazukommen (${wie})`, `${ist.wann}, soll ${datum}`);
+      ok(ist.wann.includes(jetztZ >= n.sure ? 'schon genug, sogar für die Garantie' : `für die Garantie: ${datum}`), `${wo}: Gacha-Rechner, Tag der Garantie mit den Tickets, die dazukommen (${wie})`, `${ist.wann}, soll ${datum}`);
       ok(soll.every((x, i) => ist.felder[i].includes(x)) && ist.achse === nf(preis(t, n.sure, tix)), `${wo}: Gacha-Rechner rechnet wie der Pull-Planer (${wie})`, `${ist.felder.join(' | ')} | ${ist.achse}, soll ${soll.join(' | ')}`);
     }
     for (const [f, v] of [['#gPity', '0'], ['#gTickets', '0'], ['#gCopies', '1'], ['#gDia', '']]) await p.fill(f, v);
