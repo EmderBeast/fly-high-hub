@@ -4419,7 +4419,7 @@ body {
 .cs-tl-note { margin-top: 10px; }
 @media (max-width: 640px) { .cs-tl-n { min-width: 100%; } }
 </style>
-<link rel="stylesheet" href="/hub/portrait.css?v=2"><script src="/hub/portrait.js?v=2"></script><script src="/hub/genau.js?v=1"></script><!-- 17.12.2026 (hub only): round portraits like the game -->
+<link rel="stylesheet" href="/hub/portrait.css?v=2"><script src="/hub/portrait.js?v=2"></script><script src="/hub/teamtested.js?v=1"></script><script src="/hub/genau.js?v=1"></script><!-- 17.12.2026 (hub only): round portraits like the game -->
 <div class="app" id="app">
   <nav class="snav" id="snav" aria-label="Bereiche"></nav>
   <div class="navshade" id="navShade" hidden></div>
@@ -16735,7 +16735,7 @@ function bestPotBarHtml() {
     : `<p class="hint">“Average good” as in the Potential Guide: the same sets, levels (+12) and main stats, but substats like on good real pieces: 2–3 good ones per piece, one of them with 2 extra rolls, the rest on stats the player does not need (30 of 45 rolls on his four best substats instead of all).${moved.length ? ` With them another team of the same group is stronger: ${mv}.` : ''} The eight best teams are compared with each other, it is no new team search. “Coach: Average”: the same coach (rarity and level), but only two good PAs, the best one for strength and the best one for stamina (in all eight teams WS “Power/Quick +11 % at every net crossing” and WS “ATK Technique +11 %, +13 stamina after a point”); the other three are missing. The “?” explanations are for perfect potentials and the perfect coach.${B ? ` All cheers at maximum.` : ''}</p>`;
   return `<div class="bp-bar" data-noi18n><span class="bp-l">Potentials</span><div class="bp-sw" role="group" aria-label="Potentials">${seg('perfect', de ? 'Perfekt' : 'Perfect', de ? 'Perfekte Nebenwerte (wie gesucht)' : 'Perfect substats (as searched)')}${seg('avg', de ? 'Durchschnittlich gut' : 'Average good', de ? 'Nebenwerte wie auf guten echten Teilen' : 'Substats like on good real pieces')}</div>
     <span class="bp-l">Coach</span><div class="bp-sw" role="group" aria-label="Coach">${segC('perfect', de ? 'Perfekt' : 'Perfect', de ? 'Fünf Mythic-PAs auf Höchstwert (wie gesucht)' : 'Five Mythic PAs at their highest values (as searched)')}${segC('avg', de ? 'Durchschnittlich' : 'Average', de ? 'Nur zwei gute PAs: einer für Stärke, einer für Ausdauer' : 'Only two good PAs: one for strength, one for stamina')}</div>
-    <details class="bp-det" ${S.bpOpen ? 'open' : ''}><summary>${de ? 'Rangfolge der Best Teams' : 'Ranking of the best teams'}</summary>${grp(VER.v === 'jp' ? 'jp' : 'g')}${B ? `<p class="hint">${HFHGenau.html.avg({n: B.N, pct: (B.margin || 1.5) / 100})} · ${de ? 'Stand' : 'as of'} ${esc(B.date)}, ${de ? 'Simulator' : 'simulator'} ${esc(B.ver)}</p>` : ''}${info}</details></div>`;
+    <details class="bp-det" ${S.bpOpen ? 'open' : ''}><summary>${de ? 'Rangfolge der Best Teams' : 'Ranking of the best teams'}</summary>${grp(VER.v === 'jp' ? 'jp' : 'g')}${B ? `<p class="hint">${HFHGenau.html.avg({n: B.N, pct: (B.margin || 1.5) / 100})} · ${de ? 'Stand' : 'as of'} ${esc(B.date)}, ${de ? 'Simulator' : 'simulator'} ${esc(B.ver)}</p>` : ''}${info}</details>${HFH.teamTestedHtml && S.teams[S.cur] && S.teams[S.cur].team ? HFH.teamTestedHtml(S.teams[S.cur].team, {lang: de ? 'de' : 'en', mode: 'cc', srv: VER.v === 'jp' ? 'jp' : 'gl', why: BEST_WHY[S.teams[S.cur].fixed], cls: 'ttd-bp'}) : ''}</div>`;
 }
 function setBestPot(m) {
   if (m === bestPotMode()) return;

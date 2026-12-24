@@ -198,7 +198,7 @@ const TXT = {
     role: {start: 'startet', libero: 'Libero', in: (r) => `kommt nach Ballwechsel ${r.enter.after} für ${r.enter.forWho}`, bench: 'ganzes Match auf der Bank', bond: 'Bonds'},
     pr: (n) => `${n} Beleg${n === 1 ? '' : 'e'}`, of: (a, b) => `${a} von ${b}`, eff: (a, b) => `${a} von ${b} Effekten gesehen`, trig: (n) => `in ${n} Match${n === 1 ? '' : 'es'} ausgelöst, die Wirkung selbst zeigt noch kein Mitschnitt`, other: (s, st) => `auf ${s} bestätigt`, unrel: 'auf diesem Server noch nicht erschienen',
     cmp: {same: 'Simulator rechnet dasselbe', part: 'Simulator nicht ganz verglichen', note: 'siehe Hinweis'}, memory: 'Memory', reso: 'Resonance',
-    foot: (v, sim) => `Mitschnitte bis ${v}${sim ? ', verglichen mit Simulator ' + sim : ''}. Der Stand ändert sich von selbst, sobald ein Test bestätigt ist.`, help: 'Einen offenen Test selbst spielen', src: 'So wird geprüft' }
+    foot: (v, sim) => `Mitschnitte bis ${String(v).replace(/^(\d{4})-(\d\d)-(\d\d)$/, '$3.$2.$1')}${sim ? ', verglichen mit Simulator ' + sim : ''}. Der Stand ändert sich von selbst, sobald ein Test bestätigt ist.`, help: 'Einen offenen Test selbst spielen', src: 'So wird geprüft' }
 };
 const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]));
 const ICON = {ok: '✓', diff: '≠', seen: '◐', open: '○', none: '○'};
@@ -233,7 +233,8 @@ function body(rep, o) {
   if (R.some(r => r.loss || r.imp)) {
     const key = R.filter(r => (r.loss >= 1 || r.imp) && r.st !== 'ok' && r.kind !== 'lib').sort((a, b) => (b.loss || 0) - (a.loss || 0) || ((a.imp || {}).n || 99) - ((b.imp || {}).n || 99)).slice(0, 6);
     const what = r => r.kind === 'out' ? `${label(Object.assign({}, r, {kind: r.bond ? 'bond' : 'skill'}), t)} ${t.afterHe(r)}` : r.kind === 'bench' ? t.bench(r) : label(r, t);
-    H.push(`<h4 class="ttd-h">${esc(t.keyH)}</h4>` + (key.length ? `<ul class="ttd-l">${key.map(r => line(esc(what(r)), r, t, lang)).join('')}</ul>` : `<p class="ttd-p">${esc(t.keyNone)}</p>`));
+    // ohne eigene Verlust-Zahlen (Peak) ist „alles Wichtige bestätigt“ nicht gedeckt: dann nur zeigen, wenn etwas offen ist
+    if (key.length || R.some(r => r.loss)) H.push(`<h4 class="ttd-h">${esc(t.keyH)}</h4>` + (key.length ? `<ul class="ttd-l">${key.map(r => line(esc(what(r)), r, t, lang)).join('')}</ul>` : `<p class="ttd-p">${esc(t.keyNone)}</p>`));
   }
   // 2. nach dem Wechsel: je Wechsel, Libero-Tausch und Bankspieler ein Block
   H.push(`<h4 class="ttd-h">${esc(t.subH)}</h4>`);
