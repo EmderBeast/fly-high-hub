@@ -14,7 +14,7 @@
 import { ensureDuel, duelsOf } from "./duel.js";
 import { take } from "../../../chat-api/limit.js";
 import { tokenUser } from "../../../chat-api/token.js";
-import { faces } from "../../../chat-api/people.js";
+import { cleanLine, cleanName, faces } from "../../../chat-api/people.js";
 const ONLINE_MS = 150e3, INVITE_TTL = 30 * 60e3, INVITE_WINDOW = 10 * 60e3, INVITE_MAX = 20, MAX_FRIENDS = 200, MAX_REQ = 100;
 const STATES = new Set(["menu", "lobby", "match", "idle"]);
 const SCHEMA = [
@@ -33,7 +33,7 @@ const err = (m, s = 400) => json({ error: m }, s);
 const A = "ABCDEFGHJKMNPQRSTUVWXYZ23456789";
 const newCode = () => { const b = crypto.getRandomValues(new Uint8Array(8)), s = [...b].map(x => A[x % A.length]).join(""); return s.slice(0, 4) + "-" + s.slice(4); };
 const normCode = c => { const s = String(c || "").toUpperCase().replace(/[^A-Z0-9]/g, ""); return s.length === 8 ? s.slice(0, 4) + "-" + s.slice(4) : null; };
-const str = (v, n) => typeof v === "string" ? v.replace(/[\u0000-\u001f]/g, " ").trim().slice(0, n) : "";
+const str = cleanLine;   // was andere zu sehen bekommen, ist eine Zeile ohne unsichtbare Zeichen
 
 async function myCode(db, uid) {
   const row = await db.prepare(`SELECT code FROM client_social WHERE uid = ?`).bind(uid).first();
@@ -49,7 +49,8 @@ async function myCode(db, uid) {
 }
 async function byCode(db, code) {
   const c = normCode(code); if (!c) return null;
-  return db.prepare(`SELECT s.uid, s.code, u.name, u.avatar FROM client_social s JOIN users u ON u.id = s.uid WHERE s.code = ?`).bind(c).first();
+  const r = await db.prepare(`SELECT s.uid, s.code, u.name FROM client_social s JOIN users u ON u.id = s.uid WHERE s.code = ?`).bind(c).first();
+  return r && { ...r, name: cleanName(r.name) || "?" };
 }
 const person = (r, now) => {
   let p = null; try { p = r.presence ? JSON.parse(r.presence) : null; } catch (e) {}

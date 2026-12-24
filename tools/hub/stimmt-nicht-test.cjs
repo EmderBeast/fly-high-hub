@@ -58,7 +58,10 @@ async function kern() {
   ok(x.ok && row.page === a.page && row.version === a.version && row.kind === "bug" && !row.uid && !row.name, "der echte Dienst nimmt sie an, ohne Konto und Name");
   ok(!/\[(number|email)\]/.test(row.text), "Datumsangaben kommen heil an: " + JSON.stringify(row.text.split("\n")[1]));
   // Das Fenster warnt genau dann, wenn der echte Dienst etwas schwärzt. Bausteine in allen Paaren: der eine Nachbar darf den anderen nicht verdecken
-  const teile = ["https://discord.com/channels/123456789012345678/1", "https://youtu.be/12345678901", "12/16/2026", "2026-12-23", "2026-12-23 12:00", "12 34 56 78 90 12", "+49 170 1234567", "x.org/a/1234567890123", "me@example.org", "120 500 98 200", "12 %", "discord.gg/1234567890123", "(www.youtube.com/watch?v=1234567890123)"];
+  const teile = ["https://discord.com/channels/123456789012345678/1", "https://youtu.be/12345678901", "12/16/2026", "2026-12-23", "2026-12-23 12:00", "12 34 56 78 90 12", "+49 170 1234567", "x.org/a/1234567890123", "me@example.org", "120 500 98 200", "12 %", "discord.gg/1234567890123", "(www.youtube.com/watch?v=1234567890123)",
+    "02-2012-3456", "12/2026 - 01/2027", "25-20 27-25 15-13", "924000000", "UID", "téléphone"];
+  const zeilen = f => { const t = fs.readFileSync(path.join(ROOT, f), "utf8"), a = t.indexOf("// >>> Nummern schwärzen"), z = t.indexOf("// <<<", a); return a > 0 && z > a ? t.slice(a, z).split("\n").map(s => s.trim()).join("\n") : f; };
+  ok(zeilen("functions/api/client/feedback.js") === zeilen("hub/wrong.js"), "Fenster und Dienst schwärzen mit denselben Zeilen");
   let nr = 0; const falsch = [];
   for (const a of teile) for (const z of teile) for (const mitte of [" ", "-", ", "]) {
     const text = a + mitte + z; await D.post(JSON.stringify({ text }), `10.3.${nr >> 8}.${nr++ & 255}`); const da = D.liste().pop().text;

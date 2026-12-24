@@ -25,25 +25,39 @@ export const ensurePeople = schema(SCHEMA);
 export const json = (d, s = 200) => new Response(JSON.stringify(d), { status: s, headers: { "content-type": "application/json; charset=utf-8", "cache-control": "no-store" } });
 export const err = (m, s = 400) => json({ error: m }, s);
 export async function sha256(s) { const d = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(s)); return [...new Uint8Array(d)].map(x => x.toString(16).padStart(2, "0")).join(""); }
-/* Text von Nutzern: nichts Unsichtbares (damit sieht ein Name aus wie ein anderer), nichts, was die Schreibrichtung umdreht, und höchstens
-   drei Akzente auf einem Zeichen. Zwei unsichtbare Zeichen gehören in echte Texte und bleiben genau dort: in zusammengesetzten Emojis
-   und zwischen Buchstaben von Schriften, die damit trennen (Persisch, Hindi). Ist nichts Sichtbares übrig, ist der Text leer. */
-const UNSEEN = /[\p{Cc}\p{Cf}\p{Cs}\p{Co}\p{Default_Ignorable_Code_Point}\u2800]/u, MARK = /\p{M}/u, SEEN = /[\p{L}\p{N}\p{P}\p{S}]/u;
-const PIC = /\p{Extended_Pictographic}/u, TINT = /[\p{Emoji_Modifier}\ufe0f]/u, KEY = /[0-9#*]/, JOINS = /[\p{Script=Arabic}\p{Script=Devanagari}\p{Script=Bengali}\p{Script=Tamil}\p{Script=Telugu}\p{Script=Kannada}\p{Script=Malayalam}]/u;
+/* Text von Nutzern: nichts Unsichtbares (damit sieht ein Name aus wie ein anderer), nichts, was die Schreibrichtung umdreht, und keine
+   Türme aus Akzenten. Manches Unsichtbare gehört in echte Texte und bleibt genau dort: in zusammengesetzten Emojis, in den Flaggen von
+   England, Schottland und Wales und zwischen Buchstaben von Schriften, die damit trennen oder verbinden (Persisch, Hindi, Singhalesisch).
+   Ist nichts Sichtbares übrig, ist der Text leer. */
+const UNSEEN = /[\p{Cc}\p{Cf}\p{Cs}\p{Co}\p{Default_Ignorable_Code_Point}\u2800]/u, SEEN = /[\p{L}\p{N}\p{P}\p{S}]/u;
+// Akzente, die auf jedem Buchstaben stehen können, höchstens drei. Die eigenen Zeichen einer Schrift dürfen mehr sein: „ကြိုး“ hat vier auf dem ersten
+const MARK = /\p{M}/u, ACCENT = /\p{Script=Inherited}/u, MARKS = 8, ACCENTS = 3;
+const PIC = /\p{Extended_Pictographic}/u, TINT = /[\p{Emoji_Modifier}\ufe0f]/u, KEY = /[0-9#*]/;
+const JOINS = new RegExp(`[${"Arabic Syriac Devanagari Bengali Gurmukhi Gujarati Oriya Tamil Telugu Kannada Malayalam Sinhala Khmer".split(" ").map(x => `\\p{Script=${x}}`).join("")}]`, "u");
+const FLAG = /^\u{1f3f4}\u{e0067}\u{e0062}(?:\u{e0065}\u{e006e}\u{e0067}|\u{e0073}\u{e0063}\u{e0074}|\u{e0077}\u{e006c}\u{e0073})\u{e007f}/u;
 export function clean(s, n) {
-  const a = [...String(s == null ? "" : s)], out = []; let marks = 0;
+  // jeder Zeilenumbruch ist derselbe, ein Tabulator ist ein Leerzeichen
+  const a = [...String(s == null ? "" : s).replace(/\r\n?|[\v\f\u0085\u2028\u2029]/g, "\n").replace(/\t/g, " ")], out = []; let base = "", marks = 0, accents = 0;   // base = letztes Zeichen, das kein Akzent ist
   for (let i = 0; i < a.length; i++) {
     const c = a[i], was = out[out.length - 1] || "", next = a[i + 1] || "";
-    if (c !== "\n" && UNSEEN.test(c) && !(c === "\ufe0f" ? PIC.test(was) || (KEY.test(was) && next === "\u20e3")
-      : c === "\u200d" ? ((PIC.test(was) || TINT.test(was)) && PIC.test(next)) || (JOINS.test(was) && JOINS.test(next)) : c === "\u200c" && JOINS.test(was) && JOINS.test(next))) continue;
-    marks = c !== "\ufe0f" && MARK.test(c) ? marks + 1 : 0; if (marks > 3) continue;
+    if (c === "\u{1f3f4}" && FLAG.test(a.slice(i, i + 7).join(""))) { out.push(...a.slice(i, i + 7)); i += 6; base = c; marks = accents = 0; continue; }
+    if (c !== "\n" && UNSEEN.test(c)) {
+      const letters = JOINS.test(base) && JOINS.test(next);
+      if (c === "\ufe0f" ? PIC.test(was) || (KEY.test(was) && next === "\u20e3") : c === "\u200d" ? letters || ((PIC.test(was) || TINT.test(was)) && PIC.test(next)) : c === "\u200c" && letters) out.push(c);
+      continue;
+    }
+    if (!MARK.test(c)) { base = c; marks = accents = 0; }
+    else if (++marks > MARKS || (ACCENT.test(c) && ++accents > ACCENTS)) continue;
     out.push(c);
   }
-  return cut(out.join("").replace(/\n{3,}/g, "\n\n").trim(), n);
+  return cut(out.join("").replace(/\n(?:[^\S\n]*\n){2,}/g, "\n\n").trim(), n);
 }
-const cut = (t, n) => { t = [...t].slice(0, n).join("").replace(/[\u200c\u200d]+$/, "").trim(); return SEEN.test(t) ? t : ""; };
-/** Ein Name: eine Zeile, höchstens 64 Zeichen, "" = kein Name. */
-export const cleanName = s => cut(clean(s).replace(/\u200c/g, "").replace(/\s+/g, " "), 64);
+// kürzen, ohne ein halbes Zeichen stehen zu lassen
+const cut = (t, n) => { t = [...t].slice(0, n).join("").replace(/(?:\u{1f3f4}[\u{e0020}-\u{e007e}]+|[\u200c\u200d]+)$/u, "").trim(); return SEEN.test(t) ? t : ""; };
+/** Ein Name: eine Zeile, höchstens 64 Zeichen, unsichtbar verbunden sind nur Emojis. "" = kein Name. */
+export const cleanName = s => cut(clean(s).replace(/\u200c|(?<![\p{Extended_Pictographic}\p{Emoji_Modifier}\ufe0f])\u200d/gu, "").replace(/\s+/g, " "), 64);
+/** Ein kurzer Text in einer Zeile. */
+export const cleanLine = (s, n) => typeof s === "string" ? cut(clean(s).replace(/\s+/g, " "), n) : "";
 export const hasLink = s => /(https?:\/\/|www\.|discord\.gg|\b[a-z0-9-]{2,}\.(?:com|net|org|gg|io|me|ru|xyz|info|de|co|link|app|dev|site|online|top|shop)\b)/i.test(String(s).normalize("NFKC"));
 export const normCode = c => { const s = String(c || "").toUpperCase().replace(/[^A-Z0-9]/g, ""); return s.length === 8 ? s.slice(0, 4) + "-" + s.slice(4) : null; };
 
@@ -91,9 +105,10 @@ export async function report(db, u, target, reason, note) {
 // ---------- Bilder anderer Nutzer: die Discord-Adresse eines Bildes enthält die Discord-ID. Nach außen geht nur eine Nummer ----------
 export const newId = () => { const A = "abcdefghijkmnpqrstuvwxyz23456789", b = crypto.getRandomValues(new Uint8Array(16)); return [...b].map(x => A[x % 32]).join(""); };
 const ensureFaces = schema([`CREATE TABLE IF NOT EXISTS client_faces (id TEXT PRIMARY KEY, uid TEXT UNIQUE NOT NULL)`]);
-/** So sehen andere jemanden: der Name geputzt, statt `avatar` die Nummer, unter der GET /api/client/people?img= das Bild liefert. */
+/** So sehen andere jemanden: der Name geputzt, `face` = zufällige Nummer der Person (zeigt nichts über ihr Konto), statt `avatar` dieselbe Nummer.
+    Das Bild dazu liefert GET /api/client/people?img= (mit Anmeldung) und /api/com/face/<Nummer>. Braucht `uid` oder `avatar`. */
 export async function faces(db, rows) {
-  const uid = r => "d" + r.avatar.split("/")[0], all = [...new Set(rows.filter(r => r.avatar).map(uid))], ids = new Map();
+  const uid = r => r.uid || (r.avatar ? "d" + r.avatar.split("/")[0] : ""), all = [...new Set(rows.map(uid).filter(Boolean))], ids = new Map();
   const get = async part => {
     const rs = await db.prepare(`SELECT id, uid FROM client_faces WHERE uid IN (${part.map(() => "?").join(",")})`).bind(...part).all();
     for (const r of rs.results || []) ids.set(r.uid, r.id);
@@ -106,12 +121,12 @@ export async function faces(db, rows) {
       if (none.length) { await db.batch(none.map(x => db.prepare(`INSERT OR IGNORE INTO client_faces (id, uid) VALUES (?, ?)`).bind(newId(), x))); await get(none); }
     }
   } catch (e) { console.log("[faces] " + (e && e.message)); }   // lieber ohne Bild als gar keine Antwort
-  for (const r of rows) { r.name = cleanName(r.name) || "?"; if (r.avatar) r.avatar = ids.get(uid(r)) || ""; }
+  for (const r of rows) { r.name = cleanName(r.name) || "?"; r.face = ids.get(uid(r)) || ""; if (r.avatar) r.avatar = r.face; }
   return rows;
 }
 /** Das Bild zu so einer Nummer, null = die Nummer gehört zu keinem Discord-Bild. */
 export async function faceOf(db, id) {
   const f = await ensureFaces(db).then(() => db.prepare(`SELECT u.avatar FROM client_faces f JOIN users u ON u.id = f.uid WHERE f.id = ?`).bind(id).first()).catch(() => null); if (!f) return null;
-  const r = f.avatar ? await fetch(`https://cdn.discordapp.com/avatars/${f.avatar}.png?size=64`, { cf: { cacheEverything: true, cacheTtl: 86400 } }).catch(() => null) : null;
+  const r = f.avatar ? await fetch(`https://cdn.discordapp.com/avatars/${f.avatar}.png?size=64`, { cf: { cacheEverything: true, cacheTtlByStatus: { "200-299": 86400, "300-599": 0 } } }).catch(() => null) : null;
   return r && r.ok ? new Response(r.body, { headers: { "content-type": "image/png", "cache-control": "private, max-age=86400", "x-content-type-options": "nosniff" } }) : err("not_found", 404);
 }

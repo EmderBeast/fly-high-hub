@@ -3,7 +3,7 @@
 //
 //   GET  /api/client/chat?room=main|help|friends|<Freundescode>[&after=<nr>|&before=<nr>]
 //                       → {msgs:[{id, who, team?, name, avatar, at, body, mine, hidden?}], last, me:{admin, wait}}   höchstens 50, älteste zuerst
-//                       who = gleiche Nummer, gleicher Absender. team = gehört wirklich zum Hub. avatar = Nummer für people?img=
+//                       who = gleiche Nummer, gleicher Absender (zufällig vergeben). team = gehört wirklich zum Hub. avatar = Nummer für people?img=
 //   GET  /api/client/chat?sum=1&main=<nr>&help=<nr>&friends=<nr>   → {main, help, friends, dm:[{code, name, last, new}]}
 //                       Zahl neuer Nachrichten seit der zuletzt gesehenen Nummer (dm: seit dem letzten Öffnen, höchstens 99)
 //   POST {op:"send", room, body, key}      key = eigene Kennung der Nachricht: derselbe key zweimal gesendet steht nur einmal da
@@ -37,13 +37,13 @@ async function list(db, u, q) {
   const R = await roomOf(db, u, q.get("room") || "main"); if (!R) return err("no_room", 404);
   const after = Math.floor(+q.get("after") || 0), before = Math.floor(+q.get("before") || 0);
   // ?2 ist immer gebunden (auch wenn der Raum es nicht braucht), ?3 ist die Grenze
-  const rs = await db.prepare(`SELECT c.id, c.uid, c.at, c.body, c.hidden, us.name, us.avatar, us.rowid AS n FROM client_chat c JOIN users us ON us.id = c.uid
+  const rs = await db.prepare(`SELECT c.id, c.uid, c.at, c.body, c.hidden, us.name, us.avatar FROM client_chat c JOIN users us ON us.id = c.uid
     WHERE ${R.where} AND ?2 != '' AND c.id ${before ? "<" : ">"} ?3 AND ${NOT_BLOCKED} AND (c.hidden = 0 OR c.uid = ?1 OR ?4 = 1) ORDER BY c.id ${after && !before ? "ASC" : "DESC"} LIMIT ${PAGE}`)
     .bind(u.id, R.room, before || after, u.admin ? 1 : 0).all();
   const rows = await faces(db, rs.results || []); if (!(after && !before)) rows.reverse();
   const team = new Set();   // wer wirklich zum HFH gehört, sagt der Hub, nicht der Name
   for (const id of new Set(rows.map(r => r.uid))) if (ADMIN_H.includes(await sha256(id))) team.add(id);
-  return json({ msgs: rows.map(r => ({ id: r.id, who: r.n, ...(team.has(r.uid) ? { team: true } : {}), name: r.name, avatar: r.avatar || "", at: r.at, body: r.body, mine: r.uid === u.id, ...(r.hidden ? { hidden: true } : {}) })),
+  return json({ msgs: rows.map(r => ({ id: r.id, ...(r.face ? { who: r.face } : {}), ...(team.has(r.uid) ? { team: true } : {}), name: r.name, avatar: r.avatar || "", at: r.at, body: r.body, mine: r.uid === u.id, ...(r.hidden ? { hidden: true } : {}) })),
     last: rows.length ? rows[rows.length - 1].id : after, me: { admin: u.admin, ban: u.ban, links: !isNew(u) } });
 }
 async function send(db, u, b) {

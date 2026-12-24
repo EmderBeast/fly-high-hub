@@ -16,6 +16,8 @@
 //   DELETE /api/com/posts/<id> | /api/com/comments/<nr> | /api/com/sugs/<nr>    eigener Beitrag, eigener Thread oder Emder
 //   POST   /api/com/report {target:"p:<id>"|"c:<nr>"|"s:<nr>", reason?, note?}   ab 3 Meldungen ausgeblendet, bis Emder entscheidet
 //          reason = spam|abuse|copyright|personal|illegal|other (17.12.2026, Seite /legal/#report), note = Freitext bis 500 Zeichen
+//   GET    /api/com/face/<Nummer>            → das Discord-Bild des Verfassers. `avatar` in den Antworten ist diese Nummer: Die Adresse bei Discord
+//          enthält die Discord-ID, und lesen darf hier jeder
 //   GET    /api/com/reports                  → {items:[{target, n, last, hidden, reasons:{…}, notes:[…], preview, post}]}   nur Emder
 //   POST   /api/com/hide {target, on}                                nur Emder
 //   GET    /api/com/inbox                    → {n, items}  neue Vorschläge und Kommentare zu den eigenen Beiträgen
@@ -23,6 +25,7 @@
 // Speicher: D1 ACCOUNTS_DB (Tabellen legt die Datei selbst an). Ohne ACCOUNTS_DB: 503 {error:"off"}.
 import { take } from "../../../chat-api/limit.js";
 import { hasRoom } from "../../../chat-api/room.js";
+import { clean, cleanName, faces, faceOf } from "../../../chat-api/people.js";
 
 const COOKIE = "hfh_s";
 const ADMIN_H = ["7f9e6da2a01dbb2eb6e7eca5e51286cf4d4e91d56a447221302d1d2f04c0d720"];
@@ -54,7 +57,6 @@ async function sha256(s) { const d = await crypto.subtle.digest("SHA-256", new T
 function newId() { const A = "abcdefghijkmnpqrstuvwxyz23456789", b = crypto.getRandomValues(new Uint8Array(8)); return [...b].map(x => A[x % A.length]).join(""); }
 const PID = /^[a-z2-9]{8}$/, VID = /^v:[a-z0-9][a-z0-9_-]{0,60}$/;
 const cookies = req => Object.fromEntries((req.headers.get("cookie") || "").split(/;\s*/).filter(Boolean).map(c => { const i = c.indexOf("="); return [c.slice(0, i), c.slice(i + 1)]; }));
-const clean = (s, n) => String(s == null ? "" : s).replace(/[\u0000-\u0008\u000b-\u001f\u007f]/g, "").replace(/\n{3,}/g, "\n\n").trim().slice(0, n);
 const line = (s, n) => clean(s, n).replace(/\s+/g, " ");
 
 async function userOf(req, env) {
@@ -89,10 +91,12 @@ const teamOf = t => { if (!t || typeof t !== "object" || Array.isArray(t)) retur
 const parse = s => { try { return s ? JSON.parse(s) : null; } catch (e) { return null; } };
 const postRow = (r, u, full) => ({
   id: r.id, kind: r.kind, mode: r.mode, ver: r.ver, title: r.title, body: full ? r.body : String(r.body || "").slice(0, 280), heads: parse(r.heads),
-  name: r.uname, avatar: r.avatar || "", created: r.created, comments: r.n_com, sugs: r.n_sug, snap: !!r.has_snap, solved: !!r.solved, hidden: !!r.hidden,
+  name: r.name, avatar: r.avatar || "", created: r.created, comments: r.n_com, sugs: r.n_sug, snap: !!r.has_snap, solved: !!r.solved, hidden: !!r.hidden,
   mine: !!(u && u.id === r.uid), ...(full ? { team: parse(r.team) } : {})
 });
-const comRow = (r, u, owner) => ({ id: r.id, name: r.uname, avatar: r.avatar || "", created: r.created, body: r.body, hidden: !!r.hidden, mine: !!(u && u.id === r.uid), can: !!(u && (u.id === r.uid || u.admin || owner)) });
+const comRow = (r, u, owner) => ({ id: r.id, name: r.name, avatar: r.avatar || "", created: r.created, body: r.body, hidden: !!r.hidden, mine: !!(u && u.id === r.uid), can: !!(u && (u.id === r.uid || u.admin || owner)) });
+// Name und Bild der Verfasser, wie andere sie sehen dürfen (vor postRow und comRow)
+const shown = (env, ...lists) => faces(env.ACCOUNTS_DB, lists.flat().map(r => Object.assign(r, { name: r.uname })));
 const POST_COLS = `id, uid, uname, avatar, created, kind, mode, ver, title, body, heads, n_com, n_sug, hidden, solved, (snap IS NOT NULL) AS has_snap`;
 
 async function listPosts(env, url, u) {
@@ -103,8 +107,8 @@ async function listPosts(env, url, u) {
   else if (!(u && u.admin)) { w.push(u ? "(hidden = 0 OR uid = ?)" : "hidden = 0"); if (u) b.push(u.id); }
   const before = +q.get("before") || 0; if (before) { w.push("created < ?"); b.push(before); }
   const rs = await env.ACCOUNTS_DB.prepare(`SELECT ${POST_COLS} FROM com_posts ${w.length ? "WHERE " + w.join(" AND ") : ""} ORDER BY created DESC LIMIT ${PAGE + 1}`).bind(...b).all();
-  const rows = rs.results || [];
-  return json({ posts: rows.slice(0, PAGE).map(r => postRow(r, u, false)), more: rows.length > PAGE, me: meOf(u) });
+  const rows = rs.results || [], page = await shown(env, rows.slice(0, PAGE));
+  return json({ posts: page.map(r => postRow(r, u, false)), more: rows.length > PAGE, me: meOf(u) });
 }
 async function createPost(req, env, u) {
   let body; try { body = await readJson(req, MAX.team + MAX.snap * 1.4 + 20000); } catch (e) { return err(e.message === "too_big" ? "too_big" : "bad_json", e.message === "too_big" ? 413 : 400); }
@@ -140,11 +144,12 @@ async function getPost(env, id, u) {
     db.prepare(`SELECT * FROM com_comments WHERE target = ? ORDER BY id LIMIT 300`).bind("p:" + id).all(),
     db.prepare(`SELECT id, uid, uname, avatar, created, body, heads, seen, hidden FROM com_sugs WHERE post = ? ORDER BY id LIMIT 100`).bind(id).all()
   ]);
-  const vis = x => !x.hidden || adm || (u && u.id === x.uid);
+  const vis = x => !x.hidden || adm || (u && u.id === x.uid), cl = (cs.results || []).filter(vis), sl = (ss.results || []).filter(vis);
+  await shown(env, r, cl, sl);
   return json({
     post: postRow(r, u, true),
-    comments: (cs.results || []).filter(vis).map(x => comRow(x, u, owner)),
-    sugs: (ss.results || []).filter(vis).map(x => Object.assign(comRow(x, u, owner), { heads: parse(x.heads), fresh: owner && !x.seen })),
+    comments: cl.map(x => comRow(x, u, owner)),
+    sugs: sl.map(x => Object.assign(comRow(x, u, owner), { heads: parse(x.heads), fresh: owner && !x.seen })),
     me: meOf(u)
   });
 }
@@ -160,6 +165,7 @@ async function getSug(env, n, u) {
   const owner = !!(u && u.id === p.uid);
   if ((s.hidden || p.hidden) && !(u && (u.admin || owner || u.id === s.uid))) return err("not_found", 404);
   if (owner && !s.seen) await db.prepare(`UPDATE com_sugs SET seen = 1 WHERE id = ?`).bind(n).run();
+  await shown(env, s, p);
   return json({ sug: Object.assign(comRow(s, u, owner), { heads: parse(s.heads), team: parse(s.team) }), post: postRow(p, u, false) });
 }
 async function addComment(req, env, u, target) {
@@ -181,7 +187,8 @@ async function listComments(env, url, u) {
   const target = String(url.searchParams.get("target") || ""); if (!VID.test(target)) return err("bad_target");
   const rs = await env.ACCOUNTS_DB.prepare(`SELECT * FROM com_comments WHERE target = ? ORDER BY id LIMIT 300`).bind(target).all();
   const adm = !!(u && u.admin);
-  return json({ comments: (rs.results || []).filter(x => !x.hidden || adm || (u && u.id === x.uid)).map(x => comRow(x, u, false)), me: meOf(u) });
+  const rows = await shown(env, (rs.results || []).filter(x => !x.hidden || adm || (u && u.id === x.uid)));
+  return json({ comments: rows.map(x => comRow(x, u, false)), me: meOf(u) });
 }
 async function counts(env, url) {
   const ts = String(url.searchParams.get("targets") || "").split(",").filter(t => VID.test(t)).slice(0, 80); if (!ts.length) return json({ counts: {} });
@@ -260,7 +267,7 @@ async function reportList(env) {
   for (const [i, x] of items.entries()) {
     const row = rows[i].results[0];
     if (!row) { x.gone = true; continue; }
-    x.hidden = !!row.hidden; x.name = row.uname || ""; x.preview = String(row.preview || "").slice(0, 200);
+    x.hidden = !!row.hidden; x.name = cleanName(row.uname); x.preview = String(row.preview || "").slice(0, 200);
     x.post = row.post || (row.ctarget && row.ctarget.startsWith("p:") ? row.ctarget.slice(2) : "");
     if (row.ctarget && row.ctarget.startsWith("v:")) x.video = row.ctarget.slice(2);
   }
@@ -280,8 +287,8 @@ async function inbox(env, u, markSeen) {
     db.prepare(`SELECT s.id, s.post, s.uname, s.created, p.title, p.mode FROM com_sugs s JOIN com_posts p ON p.id = s.post WHERE p.uid = ? AND s.seen = 0 AND s.hidden = 0 AND s.uid != ? ORDER BY s.id DESC LIMIT 30`).bind(u.id, u.id).all(),
     db.prepare(`SELECT c.id, c.target, c.uname, c.created, p.id AS post, p.title, p.mode FROM com_comments c JOIN com_posts p ON c.target = 'p:' || p.id WHERE p.uid = ? AND c.created > ? AND c.hidden = 0 AND c.uid != ? ORDER BY c.id DESC LIMIT 30`).bind(u.id, since, u.id).all()
   ]);
-  const items = (ss.results || []).map(x => ({ kind: "sug", id: x.id, post: x.post, title: x.title, mode: x.mode, from: x.uname, created: x.created }))
-    .concat((cs.results || []).map(x => ({ kind: "com", id: x.id, post: x.post, title: x.title, mode: x.mode, from: x.uname, created: x.created })))
+  const items = (ss.results || []).map(x => ({ kind: "sug", id: x.id, post: x.post, title: x.title, mode: x.mode, from: cleanName(x.uname), created: x.created }))
+    .concat((cs.results || []).map(x => ({ kind: "com", id: x.id, post: x.post, title: x.title, mode: x.mode, from: cleanName(x.uname), created: x.created })))
     .sort((a, b) => b.created - a.created);
   return json({ n: items.length, items });
 }
@@ -314,6 +321,7 @@ export async function onRequest({ request: req, env, params }) {
     if (a === "comments" && !b) return m === "GET" ? listComments(env, url, u) : m === "POST" ? addComment(req, env, u, null) : err("method", 405);
     if (a === "comments" && /^\d{1,12}$/.test(b || "") && m === "DELETE") return del(env, u, "comments", b);
     if (a === "counts" && m === "GET") return counts(env, url);
+    if (a === "face" && m === "GET") return /^[a-z2-9]{16}$/.test(b || "") && await faceOf(env.ACCOUNTS_DB, b) || err("not_found", 404);
     if (a === "report" && m === "POST") return report(req, env, u);
     if (a === "reports" && m === "GET") return u && u.admin ? reportList(env) : err("forbidden", 403);
     if (a === "hide" && m === "POST") {

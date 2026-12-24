@@ -19,7 +19,7 @@
 // ja → sofort sichtbar, nein → nicht gespeichert, unsicher oder Prüfung nicht möglich → wartet auf Emder. Animierte GIFs warten
 // immer: die KI sieht nur das erste Bild. Bis zur Freigabe sieht es nur der Besitzer.
 // Einstellungen (alle optional): PEOPLE_OFF=1 schaltet ab, PEOPLE_MODEL (claude-haiku-5-5), PEOPLE_AI_DAY (200 Prüfungen am Tag).
-import { json, err, userOf, ensurePeople, schema, readJson, rate, clean, hasLink, isNew, areFriends, blocked, uidOfCode, report, newId, faces, faceOf } from "../../../chat-api/people.js";
+import { json, err, userOf, ensurePeople, schema, readJson, rate, clean, hasLink, isNew, areFriends, blocked, uidOfCode, report, newId, faces, faceOf, cleanName } from "../../../chat-api/people.js";
 import { claude } from "../../../chat-api/claude.js";
 import { take } from "../../../chat-api/limit.js";
 import { hasRoom } from "../../../chat-api/room.js";
@@ -169,11 +169,12 @@ async function personOf(db, u, uid) {
   return { ...base, bio: s.p.bio || "", since: who.created || 0, pic: m.pic ? m.pic.id : "", banner: m.banner ? m.banner.id : "",
     badges: badges ? parse(badges.data).list || [] : [], stats: await stats(db, uid, showOf(s.p.show)) };
 }
+const named = rows => (rows || []).map(r => ({ ...r, name: cleanName(r.name) || "?" }));   // Namen anderer immer geputzt
 async function mine(db, u) {
   const p = await db.prepare(`SELECT * FROM client_people WHERE uid = ?`).bind(u.id).first() || {};
   const bl = await db.prepare(`SELECT s.code, us.name FROM client_blocks b JOIN users us ON us.id = b.b LEFT JOIN client_social s ON s.uid = b.b WHERE b.a = ? ORDER BY b.at DESC LIMIT 100`).bind(u.id).all();
   return json({ me: { name: u.name, avatar: u.avatar, bio: p.bio || "", vis: p.vis || "friends", show: showOf(p.show), hidden: !!p.hidden, ban: u.ban, admin: u.admin,
-    media: await mediaOf(db, u.id, true), blocks: bl.results || [], stats: await stats(db, u.id, showOf(p.show)) } });
+    media: await mediaOf(db, u.id, true), blocks: named(bl.results), stats: await stats(db, u.id, showOf(p.show)) } });
 }
 const row = (db, uid) => db.prepare(`INSERT OR IGNORE INTO client_people (uid) VALUES (?)`).bind(uid).run();
 /** Wen eine Anfrage meint: Freundescode oder Absender einer Nachricht aus einem Raum, den man lesen darf. */
@@ -218,13 +219,13 @@ async function modList(db) {
     const [k, v] = x.target.split(":");
     if (k === "p") {
       const r = await db.prepare(`SELECT u.id, u.name, p.bio, p.hidden, p.ban FROM users u LEFT JOIN client_people p ON p.uid = u.id WHERE u.rowid = ?`).bind(+v).first();
-      if (!r) x.gone = true; else { const m = await mediaOf(db, r.id, true); Object.assign(x, { name: r.name, text: r.bio || "", hidden: !!r.hidden, ban: !!r.ban, user: +v, pics: [m.pic, m.banner].filter(y => y && y.id).map(y => y.id) }); }
+      if (!r) x.gone = true; else { const m = await mediaOf(db, r.id, true); Object.assign(x, { name: cleanName(r.name) || "?", text: r.bio || "", hidden: !!r.hidden, ban: !!r.ban, user: +v, pics: [m.pic, m.banner].filter(y => y && y.id).map(y => y.id) }); }
     } else {
       const r = await one(db, `SELECT c.uid, c.room, c.body, c.hidden, u.name FROM client_chat c JOIN users u ON u.id = c.uid WHERE c.id = ?`, +v);
-      if (!r) x.gone = true; else Object.assign(x, { name: r.name, text: r.body, hidden: !!r.hidden, user: await numOf(db, r.uid), room: /^[fd]:/.test(r.room) ? (r.room[0] === "f" ? "friends" : "private") : r.room });
+      if (!r) x.gone = true; else Object.assign(x, { name: cleanName(r.name) || "?", text: r.body, hidden: !!r.hidden, user: await numOf(db, r.uid), room: /^[fd]:/.test(r.room) ? (r.room[0] === "f" ? "friends" : "private") : r.room });
     }
   }
-  return json({ wait: w.results || [], reports });
+  return json({ wait: named(w.results), reports });
 }
 async function mod(db, b) {
   const [k, v] = String(b.target || "").split(":"), on = b.on ? 1 : 0;
@@ -246,7 +247,7 @@ async function users(db, q) {
     WHERE u.rowid < ? AND (? = '' OR instr(lower(u.name), lower(?)) > 0) ORDER BY u.rowid DESC LIMIT 100`).bind(before, s, s).all();
   const day = Date.now() - 864e5, t = await db.prepare(`SELECT COUNT(*) AS all_, SUM(CASE WHEN created > ? THEN 1 ELSE 0 END) AS fresh FROM users`).bind(Date.now() - 7 * 864e5).first();
   const c = await db.prepare(`SELECT COUNT(*) AS n, SUM(CASE WHEN seen > ? THEN 1 ELSE 0 END) AS today, SUM(CASE WHEN seen > ? THEN 1 ELSE 0 END) AS now_ FROM client_social WHERE seen > 0`).bind(day, Date.now() - 150e3).first();
-  return json({ total: t.all_, week: t.fresh || 0, client: c.n, today: c.today || 0, online: c.now_ || 0, users: rs.results || [] });
+  return json({ total: t.all_, week: t.fresh || 0, client: c.n, today: c.today || 0, online: c.now_ || 0, users: named(rs.results) });
 }
 
 export async function onRequest({ request: req, env }) {

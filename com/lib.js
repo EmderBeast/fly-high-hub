@@ -45,7 +45,8 @@
     try { const t = window.top; if (t && t.HFHAccount && t.HFHAccount.open) { t.HFHAccount.open(); return; } } catch (e) {}
     try { window.top.location.href = '/#account'; } catch (e) { location.href = '/#account'; }
   }
-  const avatar = a => (a && /^\d{5,25}\/(a_)?[0-9a-f]{32}$/.test(a) ? `https://cdn.discordapp.com/avatars/${a}.png?size=64` : '');
+  // Bei anderen kommt eine Nummer, das Bild dazu holt der Hub. Das eigene Bild steht mit der Discord-ID im Konto
+  const avatar = a => (/^[a-z2-9]{16}$/.test(a || '') ? BASE + 'face/' + a : a && /^\d{5,25}\/(a_)?[0-9a-f]{32}$/.test(a) ? `https://cdn.discordapp.com/avatars/${a}.png?size=64` : '');
   const face = (name, a) => { const u = avatar(a); return u ? `<img class="hc-av" src="${u}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.outerHTML='<span class=&quot;hc-av&quot;></span>'">` : `<span class="hc-av" aria-hidden="true">${esc(String(name || '?').trim().charAt(0).toUpperCase())}</span>`; };
   function ago(t) {
     const s = Math.max(0, (Date.now() - t) / 1000), d = de();

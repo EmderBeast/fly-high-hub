@@ -25,12 +25,31 @@
   // hält „12 345 678 90“ nicht für eine Telefonnummer. Geschützte Leerzeichen (1 200 000 auf Französisch) bleiben, wie sie sind
   const line = s => String(s || "").replace(/(\d)[^\S\u00a0\u202f]*[\t\r\n]\s*(?=[+-]?\d)/g, "$1 | ").replace(/[^\S\u00a0\u202f]+/g, " ").trim();
   const short = (s, n) => s.length > n ? s.slice(0, n - 1).replace(/[\uD800-\uDBFF]$/, "").trimEnd() + "…" : s;
-  // Der Dienst macht lange Nummern unkenntlich (Telefon, Konto). Ein Datum und Links zu YouTube und Discord bleiben lesbar. Das soll man vor dem
-  // Abschicken wissen: dieselbe Regel wie scrub dort, nur ohne „(?<!“, denn daran scheitert das ganze Skript in Safari vor 16.4
-  const MD = "(?:0?[1-9]|[12]\\d|3[01])", DATE = new RegExp(`(^|\\D)(?:20\\d\\d[-/]${MD}[-/]${MD}|${MD}[-/]${MD}[-/]20\\d\\d)(?!\\d)`, "g");
+  // Der Dienst macht E-Mail-Adressen und lange Nummern unkenntlich (Telefon, Konto). Lesbar bleiben ein Datum, Spielstände und Links zu YouTube und
+  // Discord, denn sie sind oft der Beleg. Das soll man vor dem Abschicken wissen, darum rechnet das Fenster hier dasselbe wie der Dienst
+  // >>> Nummern schwärzen: dieselben Zeilen in functions/api/client/feedback.js und hub/wrong.js (tools/hub/stimmt-nicht-test.cjs vergleicht sie).
+  // Ohne „(?<!“, denn daran scheitert ein ganzes Skript in Safari vor 16.4
+  const MAIL = /[\w.+-]+@[\w-]+\.[\w.-]+/g;
   const LINK = /(^|[^\w./-])(?:https?:\/\/)?(?:(?:www|m|ptb|canary|cdn|media)\.)?(?:youtube\.com|youtu\.be|discord\.com|discord\.gg|discordapp\.(?:com|net))\/[^\s<>"']*/gi;
-  const long = m => { const rest = m.replace(DATE, "$1 "); return rest === m || rest.replace(/\D/g, "").length > 4; };
-  const blacked = s => (s = String(s || ""), /[\w.+-]+@[\w-]+\.[\w.-]+/.test(s) ? "mail" : (s.replace(LINK, "$1~").match(/\+?\d[\d \-/]{8,}\d/g) || []).some(long) ? "number" : "");
+  const D2 = "(?:0?[1-9]|[12]\\d|3[01])", DATE = new RegExp(`(^|\\D)(?:20\\d\\d[-/]${D2}[-/]${D2}|${D2}[-/]${D2}[-/]20\\d\\d)(?!\\d)`, "g"), MONTH = /(^|\D)(?:0?[1-9]|1[0-2])[-/]20\d\d(?!\d)/g;
+  // Neun Ziffern sind eine Spielernummer oder ein Punktestand. Geschwärzt wird, wenn daneben steht, dass sie jemandem gehört
+  const OWN = /\b(?:u?id|acc|account|konto|cuenta|compte|conta|phone|tel|telefon|handy|mobile?|whats ?app)\b|(?:my|meine|mi|mon|meu) (?:number|nummer|n[uú]m)|t[eé]l[eéè](?:f|ph)on/i;
+  // Sätze wie „25-20 27-25“: 15 bis 30 Punkte für einen, darüber geht es nur noch mit zwei Punkten Abstand weiter
+  const isSet = x => { const [a, b] = x.split("-").map(Number), hi = Math.max(a, b), far = Math.abs(a - b); return !/^0\d|-0\d/.test(x) && hi >= 15 && hi <= 50 && far > 0 && (hi <= 30 || far <= 2); };
+  const digits = (m, at, all) => {
+    if (/^\d{9}$/.test(m)) return OWN.test(all.slice(Math.max(0, at - 24), at)) || OWN.test(all.slice(at + 9, at + 24)) ? "[number]" : m;
+    if (/^\d\d?-\d\d?(?: +\d\d?-\d\d?)+$/.test(m) && m.split(/ +/).every(isSet)) return m;
+    const rest = m.replace(DATE, "$1 ");   // Datum, höchstens noch mit Uhrzeit. Monat und Jahr nur, wenn sonst nichts dasteht: „02-2012-3456“ ist eine Telefonnummer
+    return (rest !== m && rest.replace(/\D/g, "").length < 5) || !/\d/.test(rest.replace(MONTH, "$1 ")) ? m : "[number]";
+  };
+  const scrub = s => {
+    s = String(s || "").replace(MAIL, "[email]"); let out = "", at = 0;
+    const part = t => t.replace(/\+?\d[\d \-/]{8,}\d|\b\d{9}\b/g, digits);
+    s.replace(LINK, (m, a, i) => { out += part(s.slice(at, i + a.length)) + m.slice(a.length); at = i + m.length; });
+    return out + part(s.slice(at));
+  };
+  // <<<
+  const blacked = s => (s = String(s || ""), s.search(MAIL) >= 0 ? "mail" : scrub(s) !== s ? "number" : "");
   const enough = s => String(s || "").replace(/\s/g, "").length >= MIN;
   function payload(r) {
     const [kind, why] = WHY[r.reason] || ["other", ""], addr = "hub:" + r.addr, q = short(line(r.quote), QUOTE);
