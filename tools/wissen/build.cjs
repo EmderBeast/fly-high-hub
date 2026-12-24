@@ -146,6 +146,9 @@ const aufbau = require("./aufbau.cjs"), form = { ccTeam: (reg, vs) => cc.best(re
 chunks.push(...require("./ueberblick.cjs")({ hub: HUB, chunks: [...chunks, ...swaps], scorers: auto.peak.filter((x) => x.r.pts).map((x) => ({ reg: x.reg, rank: x.rank, id: x.r.pts[0][0], share: x.r.pts[0][1] })), cards, release: wiki.release, made: wiki.relMade, coachJp: raw.coaches.filter((c) => wiki.coachJp[c.id]).map((c) => c.name), cc: cc.tierData, peak: extra.tierData, best: ccBest, memName: memory.memName, potSets: cc.potSets, why: cc.why }));
 // „Auto oder von Hand?“ (gemessen) und „Wie baue ich ein Team?“
 chunks.push(...aufbau({ auto, ...form, cards, why: cc.why, cheap: swaps.cheap }));
+// „Wann wechsle ich Lev aus?“: die Wechselpläne der Bestteams, als Übersicht und je Karte
+const [, rallies] = chunks.find((c) => c.title.startsWith("Club Contest: how it works")).text.match(/about (\d+) rallies/);
+chunks.push(...require("./wechselplan.cjs")({ ...form, cards, rallies }));
 // „Was ist gerade die Meta?“: stärkste Teams und meistgenutzte Karten
 chunks.push(...require("./meta.cjs")({ auto, ...form, cards, why: cc.why, fromBench: chunks.find((c) => c.kind === "list" && c.title.startsWith("List: which skills and resonances work from the bench")).text }));
 // Wörterbuch: Positionen, Kürzel, Ultimate, Abklingzeit

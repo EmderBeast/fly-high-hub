@@ -442,7 +442,7 @@
         "So in the Club Contest put a strong server on spot 1, and the main attacker and the blockers where they should stay the whole match. Some teams give the first point away on purpose to rotate exactly once.",
         "In Peak the ball changes sides more often, so the team rotates several times. Who serves first there is not written anywhere, the simulator lets the challenger serve.",
         "\"Server Pre-Setting\": a bench player of the same position serves for a starter and goes back as soon as the opponent scores. It does not use a substitution in the simulator.",
-        "Infinite Challenge and some school stages start with the serve of the opponent."
+        "In the Infinite Challenge the opponent serves first in the fifth and last match of most series, in the first four never. Some school stages start with his serve too."
       ],
       "keys": "rotation rotate rotates rotating rotiert rotieren drehen spot spots position positions front back row zone serve serves first server order diagonal diagonals opposite vorne hinten aufschlag aufschläger reihe positionen",
       "weak": "position positions front back row serve serves first server order opposite spot spots vorne hinten aufschlag reihe positionen",
@@ -786,7 +786,7 @@
         "Korai Hoshiumi (Winter Sports) with 1 copy is weaker in Club Contest than the best replacement, and up to R3 he is no real gain. Completing his R4 is the biggest single step: about +35 to +45 % in small and medium accounts, about double the score in an account with all 27 SPs.",
         "Peak, points of win rate, average of attack and defense: without any SP Kenma (Term-End) and Kuroo (Fireworks Festival) give about +23 each and Iwaizumi (School Festival) about +14. In a full team Kuroo gives about +14, Kenma +13 and Hirugami (Winter Sports) +12.",
         "How it works, by the game tables (not recorded yet): a normal SP banner with a wish list. Before your first pull you choose one of the 27 SPs, and that one comes with the usual chances, at pity 140 at the latest. So you do not need 200 pulls for it.",
-        "Pull 200 gives a box on top: once more one of the 27, whichever you like. The other rewards for the number of pulls: 10: 2 SP tickets, 20: 5 Memory tickets, 50: 5 SP tickets, 80, 120 and 160: coffee milk vouchers. A pull costs 1 SP ticket or 150 diamonds. The banner runs until January 20, 2027."
+        "Pull 200 gives a box on top: once more one of the 27, whichever you like. The other rewards for the number of pulls: 10: 2 SP tickets, 20: 5 Memory tickets, 50: 5 SP tickets, 80: 10 Memory tickets, 120: a box with an SSR of your choice, 160: 5 coffee milk vouchers. A pull costs 1 SP ticket or 150 diamonds. The banner runs until January 20, 2027."
       ],
       "keys": "selector selection auswahlbanner auswahlbox wahlbox auswahl korai hoshiumi hirugami kenma oikawa kuroo tetsuro sachiro sp select choose choice pick recommend recommendation nehmen wählen soll wunsch empfehlung lohnt worth first one 200 pulls pull free",
       "weak": "200 pulls pull free sp one korai hoshiumi hirugami kenma oikawa kuroo tetsuro sachiro lohnt worth first soll banner",
@@ -834,6 +834,7 @@
         "SSR wish banner: an SSR for sure at pull 80. Half of the SSR are the player you wished for, after two others in a row the next one is.",
         "Other ways to an SSR: 120 fragments of a card, SSR selection packs (new accounts get two, SP and UR banners one at pull 120). SP and UR players never come from the SSR wish banner.",
         "One copy is enough to play a card. More copies raise its skills: search \"how many copies\".",
+        "On the Japanese server a pull costs 300 diamonds and a memory pull 200: search \"banner odds japan\".",
         "Chances and costs: search \"banner odds\". Where free tickets come from: search \"free tickets\"."
       ],
       "keys": "ticket tickets supreme ultra recruit banner type which for sp ur ssr get player players card cards 50/50 guaranteed guarantee difference bekomme bekommen welches wofür karten spieler",
@@ -873,6 +874,33 @@
         "Wofür sind Supreme Tickets?"
       ],
       "must": "supreme|banner"
+    },
+    {
+      "id": "tickets-expire",
+      "date": "2026-12-24",
+      "prompt": false,
+      "card": false,
+      "title": "Do tickets expire, and what about event coins and mails?",
+      "answer": "No. SP, UR, Memory and normal Recruit Tickets never expire, you can save them for any later banner of their type. Only the Radiant Recruit Ticket ends with its event: each one left becomes 1,000 gold. Event coins have an end date, in Global the two Volleyball Coins (Winter) on 20 January 2027, 05:59 UTC, with nothing in return. Mails in the game are deleted, most after 30 days, some after 7 or 1: collect in time.",
+      "sure": "data",
+      "proof": "Item and mail tables of the game (Global 18 December 2026, Japan 12 December 2026).",
+      "more": [
+        "The same on the Japanese server: its SP, UR, Memory and normal Recruit Tickets have no end date either.",
+        "Pity does not end with a banner either, it carries over to the next banner of the same type.",
+        "Spend Volleyball Coins (Winter) in the shop of the Winter Camp before they end. Which event items end when: the events with \"expires\" in their name."
+      ],
+      "keys": "ticket tickets expire expires expiry expired expiration end date lose lost keep forever save saving sp ur supreme ultra memory recruit radiant volleyball coin coins winter event currency mail mails mailbox inbox delete deleted verfallen verfällt ablaufen ablauf behalten verlieren post postfach münzen",
+      "weak": "end date lose lost keep forever save saving sp ur supreme ultra memory recruit winter event ticket tickets behalten verlieren post delete deleted",
+      "ask": [
+        "do tickets expire",
+        "do SP tickets expire",
+        "can I save my tickets forever",
+        "does mail expire",
+        "what happens to winter volleyball coins after the event",
+        "Verfallen Tickets?",
+        "Laufen meine SP Tickets ab?"
+      ],
+      "must": "never expire"
     },
     {
       "id": "hirugami-cd-after-sub",
@@ -1274,7 +1302,7 @@
       "sure": "data",
       "proof": "Help texts and tables of the Global version of 23 December 2026.",
       "more": [
-        "Extreme Training needs several teams in a row: there each card may be used only once, but another card of the same character is allowed.",
+        "Match Streak 2v2 and 3v3 need several teams: there each card may be used only once, but another card of the same character is allowed in another team.",
         "To see which of his cards is stronger, search both names, for example \"Hinata Sakura vs Hinata Jazz\"."
       ],
       "keys": "same character player twice two versions cards both one team lineup together version zwei karten versionen gleicher selber charakter spieler doppelt zweimal zusammen team aufstellung",
@@ -1868,7 +1896,7 @@
       "keys": "potential potentials essence cost costs price level gold back return dismantle dismantling upgrade twelve 12 legendary epic rare kostet kosten zurück zerlegen aufwerten essenz stufe",
       "weak": "potential potentials level gold back return upgrade legendary epic rare kosten kostet stufe 12 aufwerten cost costs price dismantle dismantling zerlegen zurück",
       "phrases": [
-        "potential essence",
+        "much potential essence",
         "cost to level a potential",
         "kostet ein potential",
         "dismantle potential",
@@ -1886,11 +1914,77 @@
         "should I dismantle potentials",
         "potential essence cost",
         "do I get potential essence back",
-        "how to get potential essence",
+        "how much potential essence for a legendary",
         "Was kostet ein Potential auf Level 12?",
-        "Woher bekomme ich Potential Essence?"
+        "Wie viel Potential Essence kostet ein Legendary Potential?"
       ],
       "must": "essence|251[.,]900"
+    },
+    {
+      "id": "material-sources",
+      "date": "2026-12-24",
+      "prompt": false,
+      "card": false,
+      "title": "Where do I get each material: Potential Essence, Training Manuals, Match Records, badges, vouchers and tokens?",
+      "answer": "Potential Essence and EXP: Extreme Training, it runs by itself (at stage 300 it gives 25,632 Essence and 126,144 EXP a day). Energy Drinks and Training Manuals: Practice Match against AOBA JOHSAI. Memory material: Practice Match against TOKONAMI. Match Records for coaches: Joint Competition. Badges: the stages of Match Streak that change every two weeks. Gold: the daily chests of the Club Contest.",
+      "sure": "data",
+      "proof": "Tables and help texts of the Global version of 23 December 2026.",
+      "more": [
+        "Potential Essence: Extreme Training gives 8,352 a day at stage 100, 25,632 at 300, 42,912 at 500 and 63,648 at 700. The Practice Match against KARASUNO, NEKOMA or FUKURODANI gives about 3,500 per run (15 stamina, highest stage) and 2 to 3 potentials. Challenge Store: 4,000 for 200 Challenge Tokens, 10 times a week. Match Streak Store: 800 for 20 badges, 50 times a month. Dismantled potentials give most of theirs back.",
+        "Energy Drinks and Training Manuals (Player Training): AOBA JOHSAI gives 30 and 10 per run on the highest stage. The Manuals run out first.",
+        "Memory EXP Notebooks and Memory Promotion Manuals: TOKONAMI. The Daily Mission adds 2 Rare Notebooks (60 points) and 5 Common Manuals (80 points) a day.",
+        "Match Records (coaches): a daily reward of the Joint Competition by the number of stages you cleared, and the daily chests of the Club Contest from difficulty 7, 1,000 to 4,000 a day.",
+        "Club Points: the daily and weekly chests of the Club Contest and the daily club reward. Challenge Tokens: Peak. Golden Challenge Tokens: Triple Clash. Sports Towel Stickers: Bonus Training.",
+        "Vouchers come from dismantled cards: N 1, R 5 and SR 20 Basic Vouchers, SSR 5, UR 20 and SP 20 Deluxe Vouchers each. A higher star does not give more.",
+        "Cheer EXP: 40 a day from the Quiz, and 20 for 50 Cheer Coins in the Cheer Store."
+      ],
+      "keys": "material materials where get obtain source sources farm farming drop drops potential essence training manual manuals energy drink drinks match record records badge badges voucher vouchers basic deluxe club points challenge token tokens golden sticker stickers cheer exp notebook notebooks promotion material materialien woher wo bekomme bekommen farmen quelle quellen",
+      "weak": "where get obtain source sources farm farming drop drops training match record records basic club points challenge golden cheer exp energy potential woher wo bekomme bekommen farmen quelle quellen memory token tokens material materials materialien",
+      "phrases": [
+        "get potential essence",
+        "farm potential essence",
+        "more potential essence",
+        "need potential essence",
+        "potential essence where",
+        "potential essence from",
+        "bekomme ich potential essence",
+        "potential essence farmen",
+        "get training manuals",
+        "farm training manuals",
+        "more training manuals",
+        "training manuals from",
+        "bekomme ich training manuals",
+        "get energy drinks",
+        "farm energy drinks",
+        "get badges",
+        "farm badges",
+        "bekomme ich badges",
+        "get match streak badges",
+        "get challenge tokens",
+        "golden challenge tokens from",
+        "get golden challenge tokens",
+        "get club points",
+        "get basic vouchers",
+        "get deluxe vouchers",
+        "get vouchers",
+        "get cheer exp",
+        "get match records",
+        "get upgrade material",
+        "get materials",
+        "farm materials",
+        "bekomme ich materialien"
+      ],
+      "ask": [
+        "where do I get Potential Essence",
+        "how do I get Training Manuals",
+        "how to get badges",
+        "where do I get Deluxe Vouchers",
+        "how do I get Golden Challenge Tokens",
+        "Wo bekomme ich Potential Essence?",
+        "where do I get Match Records",
+        "Woher bekomme ich Potential Essence?"
+      ],
+      "must": "Extreme Training|AOBA JOHSAI"
     },
     {
       "id": "potential-sources",
@@ -2716,7 +2810,7 @@
       "prompt": false,
       "card": false,
       "title": "How do I get and level coaches, and can I choose their bonus?",
-      "answer": "Coaches open at account level 28 with four coaches and 5,000 Match Records as a gift. Later ones come mostly from the Random Legendary Coach Gift Box in the club chests from Club Contest difficulty 8. The top level is 15. At level 3, 6, 9, 12 and 15 the coach gets one random bonus for a position. You cannot choose it.",
+      "answer": "Coaches open at account level 28: Ukai, Nekomata, Oiwake, Irihata and 5,000 Match Records are a gift. More come from the Random Legendary Coach Gift Box in the club chests from Club Contest difficulty 8. The top level is 15. At level 3, 6, 9, 12 and 15 the coach gets one random bonus for a position. You cannot choose it.",
       "sure": "data",
       "proof": "Game tables and help texts of the Global version of 23 December 2026.",
       "more": [
@@ -3672,6 +3766,7 @@
         "Korai's own R4 (+40 % Strength and Spirit per Ultimate) is a different effect and works in both."
       ],
       "keys": "kageyama ur tobio r4 resonance 4 resonance iv strength korai hoshiumi winter sports ultimate scoring machine quick spike quick attack lineup block no effect not working simulator pairing stärke wirkt nicht",
+      "weak": "ur winter sports strength lineup quick spike attack block ultimate no effect not working simulator pairing resonance stärke wirkt nicht",
       "ask": [
         "For quick teams Korai winter sports ultimate counts as a quick attack, but with Kageyama UR in the simulator his resonance 4 has no effect on Korai's strength",
         "does kageyama r4 give korai ws strength on his ult?",
