@@ -9,6 +9,8 @@ const time = (s) => `<time datetime="${String(s).slice(0, 10)}">${day(s)}</time>
 // Zeitpunkt mit Zone: Global rechnet in UTC, Japan in japanischer Zeit (UTC+9). Steht nur der Tag da, zählt die übliche Uhrzeit des Bannerwechsels; Safari liest einen Tag mit Zone ohne Uhrzeit nicht
 const stamp = (s, reg) => (s ? `${String(s).length > 10 ? String(s).slice(0, 16) : `${s}T${reg === "jp" ? "12:00" : "06:00"}`}${reg === "jp" ? "+09:00" : "Z"}` : "");
 const list = (a, last = " and ") => (a.length < 2 ? a.join("") : a.slice(0, -1).join(", ") + last + a[a.length - 1]);
+// Eine neue Karte steht manchmal schon im Release-Plan oder in einem Bond, aber noch nicht in den Spieldaten. n = so viele fehlen
+const soon = (n) => (n ? `${n === 1 ? "a card that is" : `${n} cards that are`} not in the game data yet` : "");
 const tag = (r) => `<span class="h-tag ${r.toLowerCase()}">${r}</span>`;
 const pct = (v) => `${(Math.round(v * 10) / 10).toFixed(1).replace(/\.0$/, "")}\u00a0%`;
 const sign = (v) => (v > 0 ? "+" : v < 0 ? "−" : "±") + Math.abs(Math.round(v * 10) / 10).toString();
@@ -76,4 +78,4 @@ ${o.updated ? `<p>${o.updated}</p>` : ""}
 }
 const sec = (id, title, html, more = "") => (html ? `<section class="pg-sec" id="${id}"><h2 class="h-h2">${esc(title)}</h2>${more}${html}</section>` : "");
 
-module.exports = { SITE, MON, NAV, esc, day, time, stamp, list, tag, pct, sign, rank, who, page, sec };
+module.exports = { SITE, MON, NAV, esc, day, time, stamp, list, soon, tag, pct, sign, rank, who, page, sec };

@@ -1,10 +1,10 @@
 // Übersichten: alle Spieler, Memories, Bonds, Schulen und Banner, Tierlisten, Release-Plan, Codes, Exercising-Antworten, Club Contest, beste Teams
 "use strict";
-const { esc, day, time, stamp, list, tag, pct, sign, rank, who, sec } = require("./html.cjs");
+const { esc, day, time, stamp, list, soon, tag, pct, sign, rank, who, sec } = require("./html.cjs");
 const { dot } = require("./spieler.cjs");
 
 module.exports = (X, url, W) => {
-  const { link, cardsOf, soon, data } = W;
+  const { link, cardsOf, data } = W;
   const li = (t) => (t === "L" ? "Li" : t), share = (n, alt) => ({ url: `/img/share/${n}.jpg`, w: 1200, h: 630, alt }), RR = X.RARS.filter((r) => X.players.some((p) => p.rarity === r));
   const btn = (h, t, main) => `<a class="h-btn${main ? " main" : ""}" href="${h.startsWith("/") ? h : `/#${h}`}">${t}</a>`;
   const head = (h1, lead, btns = "") => `<header><h1 class="h-title">${h1}</h1><p class="h-lead">${lead}</p>${btns ? `<p class="h-btns">${btns}</p>` : ""}</header>`;

@@ -59,9 +59,11 @@ function bau() {
   put("search/seiten.json", `[\n${[...seiten, ...rows].map((r) => JSON.stringify(r)).join(",\n")}\n]\n`);
 
   // ---------- Weiterleitungen: Nummern aus dem Spiel und Adressen, die man rät. Cloudflare Pages erlaubt 2.000 feste und 100 mit Platzhalter ----------
-  const beide = (a, z) => [`/${a} ${z} 301`, `/${a}/ ${z} 301`];   // Cloudflare vergleicht die feste Adresse Zeichen für Zeichen, mit und ohne Schrägstrich am Ende sind zwei
+  const beide = (a, z, st = 301) => [`/${a} ${z} ${st}`, `/${a}/ ${z} ${st}`];   // Cloudflare vergleicht die feste Adresse Zeichen für Zeichen, mit und ohne Schrägstrich am Ende sind zwei
   const nums = ["player", "memory", "bond"].flatMap((k) => ITEMS[k].flatMap((x) => beide(`${DIR[k]}/${x.id}`, url(x))));
-  const gone = Object.entries(slugs).flatMap(([k, m]) => { const now = new Set(ITEMS[k].map(schluessel)); return Object.entries(m).filter(([key]) => !now.has(key)).map(([, s]) => `/${DIR[k]}/${s}/ /${DIR[k]}/ 302`); });
+  // Was es nicht mehr gibt: ein Banner, das in einem anderen aufgegangen ist (dieselbe Nummer läuft jetzt dort), führt dorthin, alles andere zur Übersicht
+  const statt = (k, key) => { const b = k === "banner" && X.banners.find((x) => ["gl", "jp"].some((reg) => x.runs[reg].some((r) => reg + r.id === key))); return b ? url(b) : `/${DIR[k]}/`; };
+  const gone = Object.entries(slugs).flatMap(([k, m]) => { const now = new Set(ITEMS[k].map(schluessel)); return Object.entries(m).filter(([key]) => !now.has(key)).flatMap(([key, s]) => beide(`${DIR[k]}/${s}`, statt(k, key), 302)); });
   const alias = [["tierlist", "tier-list/"], ["tier", "tier-list/"], ["tiers", "tier-list/"], ["tier-list/cc", "tier-list/club-contest/"], ["tierlist/cc", "tier-list/club-contest/"], ["tierlist/peak", "tier-list/peak/"], ["characters", "players/"], ["character", "players/"], ["player", "players/"], ["memory", "memories/"], ["bond", "bonds/"], ["school", "schools/"], ["banner", "banners/"], ["code", "codes/"], ["gift-codes", "codes/"], ["release", "release-plan/"], ["releases", "release-plan/"], ["best-team", "best-teams/"], ["exercise", "exercising/"], ["clubcontest", "club-contest/"], ["coach", "coaches/"], ["collection", "collections/"]];
   const spots = [["characters", "players"], ["character", "players"], ["player", "players"], ["memory", "memories"], ["bond", "bonds"], ["school", "schools"], ["banner", "banners"]];
   // Reihenfolge zählt: Cloudflare rechnet alles nach der ersten Regel mit * oder :name zu den 100 beweglichen und lässt den Rest weg

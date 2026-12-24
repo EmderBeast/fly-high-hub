@@ -1,6 +1,6 @@
 // Seite eines Spielers: /players/<name>/ . Oben die Antwort (wie gut, welche Memory, wie viel Resonanz, wann in Global), darunter alles zum Nachlesen.
 "use strict";
-const { esc, day, time, stamp, list, tag, pct, sign, rank, who, sec } = require("./html.cjs");
+const { esc, day, time, stamp, list, soon, tag, pct, sign, rank, who, sec } = require("./html.cjs");
 
 module.exports = (X, url) => {
   const link = (p) => `<a href="${url(p)}">${esc(p.name)}</a>`, memLink = (id) => { const m = X.M.get(id); return m ? `<a href="${url(m)}">${esc(m.name)}</a>` : ""; };
@@ -76,7 +76,7 @@ ${t.li ? `<h3 class="pg-h3">Libero</h3>${people([t.li])}` : ""}
 
   const bonds = (p) => {
     const b = p.bonds.map((id) => X.bonds.find((x) => x.id === id));
-    let h = b.map((x) => `<div class="h-card pg-bond"><h3><a href="${url(x)}">${esc(x.name)}</a></h3><p class="h-cp">with ${list(x.chars.filter((id) => id !== p.id).map((id) => link(X.P.get(id))))}</p>${x.text.map((t) => `<p>${t}</p>`).join("")}</div>`).join("");
+    let h = b.map((x) => `<div class="h-card pg-bond"><h3><a href="${url(x)}">${esc(x.name)}</a></h3><p class="h-cp">with ${list([...x.chars.filter((id) => id !== p.id).map((id) => link(X.P.get(id))), soon(x.neu)].filter(Boolean))}</p>${x.text.map((t) => `<p>${t}</p>`).join("")}</div>`).join("");
     if (b.length) h = `<p>A bond only works with exactly these cards and only while all of them are on the court. The values stand for bond star 1 to 5.</p>${h}`;
     if (p.colls.length) h += `<h3 class="pg-h3">Collections</h3><p>Account-wide bonus, the cards do not have to play together: ${p.colls.map((c) => `<a href="/collections/#c${c.id}">${esc(c.name)}</a> (${esc(c.stat || "")}${c.jp ? ", only in Japan so far" : ""})`).join(", ")}.</p>`;
     return h;

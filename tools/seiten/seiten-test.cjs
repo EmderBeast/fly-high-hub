@@ -13,7 +13,7 @@ const leer = (was, a) => ok(!a.length, was + (a.length ? ` (${a.length} falsch)`
 const MORGEN = process.env.SEITEN_MORGEN ? require('./morgen.cjs')[process.env.SEITEN_MORGEN] : null;
 if (MORGEN) {
   const lies = fs.readFileSync, gibt = fs.existsSync, rel = f => path.relative(HUB, path.resolve(String(f))).split(path.sep).join('/'); process.env.SEITEN_HEUTE = MORGEN.heute;
-  fs.readFileSync = function (f) { const r = lies.apply(this, arguments), plus = MORGEN.dateien[rel(f)]; return plus ? r + plus : r; }; fs.existsSync = f => MORGEN.bilder.includes(rel(f)) || gibt(f);
+  fs.readFileSync = function (f) { const r = lies.apply(this, arguments), plus = MORGEN.dateien[rel(f)]; return !plus ? r : typeof plus === 'string' ? r + plus : plus(String(r)); }; fs.existsSync = f => MORGEN.bilder.includes(rel(f)) || gibt(f);
 }
 // Welche Dateien liest der Bau? Vor dem Laden mitschreiben, damit auch die Bausteine aus tools/wissen zählen
 const gelesen = new Set(), echt = {};
@@ -48,14 +48,16 @@ console.log('Vollständig');
   // Safari liest „2026-12-09Z“ nicht: jeder Zeitpunkt braucht Tag, Uhrzeit und Zone
   leer('jeder Zeitpunkt für die Marken „in 3 Tagen“ ist vollständig', pages.flatMap(p => [...html(p.path).matchAll(/ data-[se]="([^"]*)"/g)].map(m => m[1]).filter(s => s && !/^\d{4}-\d\d-\d\dT\d\d:\d\d(Z|\+09:00)$/.test(s)).slice(0, 1).map(s => `${p.path}: ${s}`)));
   leer('kein Satz behauptet, dass etwas schon läuft (der Bau kennt den Tag nicht, an dem jemand liest)', pages.filter(p => /Global since|\bcurrently\b|right now/i.test(text(html(p.path)))).map(p => `${p.path}: ${text(html(p.path)).match(/.{30}(Global since|currently|right now).{20}/i)}`));
-  leer('kein Satz mit einer Lücke (zwei Punkte, leere Klammer, „with .“)', pages.flatMap(p => { const h = html(p.path); return [h.match(/<meta name="description" content="([^"]*)">/)[1], ...[...h.matchAll(/<p[^>]*class="(?:h-lead|h-cp)"[^>]*>([\s\S]*?)<\/p>/g)].map(m => m[1])].map(t => X.plain(t.replace(/<[^>]+>/g, '')).trim()).filter(t => /(^|[^.])\.\.($|[^.])|\(\s*\)|[?:,;]\s*[.,;]|\s[.,;:](\s|$)|\b(with|by|for|and|of|to)\s*\.|  /.test(t)).slice(0, 1).map(t => `${p.path}: ${t}`); }));
+  leer('kein Satz mit einer Lücke (zwei Punkte, leere Klammer, „with .“)', pages.flatMap(p => { const h = html(p.path); return [h.match(/<meta name="description" content="([^"]*)">/)[1], ...[...h.matchAll(/<p[^>]*class="(?:h-lead|h-cp)"[^>]*>([\s\S]*?)<\/p>/g)].map(m => m[1])].map(t => X.plain(t.replace(/<[^>]+>/g, '')).trim()).filter(t => /(^|[^.])\.\.($|[^.])|\(\s*\)|[?:,;]\s*[.,;]|\s[.,;:](\s|$)|\b(with|by|for|and|of|to)\s*(\.|$)|  /.test(t)).slice(0, 1).map(t => `${p.path}: ${t}`); }));
   leer('kein japanischer Text auf den englischen Seiten', pages.filter(p => /[\u3040-\u30ff\u3400-\u9fff]/.test(text(html(p.path)))).map(p => `${p.path}: ${text(html(p.path)).match(/.{0,30}[\u3040-\u30ff\u3400-\u9fff].{0,20}/)}`));
 }
 
 // ---------- Gleiche Zahlen wie der Bot (discord/wissen.json) ----------
 console.log('Gleiche Antwort wie der Bot');
 {
-  const W = JSON.parse(rd('discord/wissen.json')).hub.chunks, chunk = t => W.filter(c => c.kind === 'ranking' && c.title.startsWith(t) && !/all positions/.test(c.title)), P = new Map(X.players.map(p => [`${p.name}|${p.rarity}`, p]));
+  // Frisch aus denselben Bausteinen wie discord/wissen.json. Die Datei selbst darf in einem PR älter sein als die Tierliste, discord.yml baut sie nach dem Merge
+  const wi = require('../wissen/wiki.cjs')(HUB), cc = require('../wissen/cc.cjs')(HUB, wi.release), ex = require('../wissen/extra.cjs')(HUB, wi.release);
+  const W = [...require('../wissen/rang.cjs').rankings({ cards: new Map(X.D.characters.map(c => [c.id, { name: ex.nm(c.id), rarity: c.rarity, pos: c.pos }])), release: wi.release, made: wi.relMade, cc: cc.tierData, peak: ex.tierData, verdict: () => '' }), ...ex.chunks], chunk = t => W.filter(c => c.kind === 'ranking' && c.title.startsWith(t) && !/all positions/.test(c.title)), P = new Map(X.players.map(p => [`${p.name}|${p.rarity}`, p]));
   const falsch = []; let n = 0;
   for (const c of chunk('CC ranking')) for (const l of c.text.split('\n')) {
     const reg = /^Global: /.test(l) ? 'gl' : /^Japan \(/.test(l) ? 'jp' : ''; if (!reg) continue;
@@ -102,9 +104,11 @@ console.log('Für Google und Discord');
   if (fehlt.length) console.log(`  Hinweis: ${fehlt.length} Vorschaubilder fehlen noch oder sind älter als die Daten, dort steht so lange das Bild aus dem Spiel (discord.yml malt sie nach dem Merge)`);
   const map = out.get('sitemap.xml'), locs = [...map.matchAll(/<loc>([^<]+)<\/loc><lastmod>(\d{4}-\d\d-\d\d)<\/lastmod>/g)].map(m => m[1].replace(SITE + '/', ''));
   leer(`Sitemap: ${locs.length} Adressen, jede Seite genau einmal`, [...pages.filter(p => locs.filter(l => l === p.path).length !== 1).map(p => p.path), ...locs.filter(l => !out.has(l + 'index.html') && !has(l + 'index.html'))]);
-  const am = t => { const heute = process.env.SEITEN_HEUTE; process.env.SEITEN_HEUTE = t; const r = bau().out; if (heute == null) delete process.env.SEITEN_HEUTE; else process.env.SEITEN_HEUTE = heute; return r; }, neu = am('2099-01-01'), noch0 = () => Object.keys(JSON.parse(rd('tools/seiten/stand.json'))).length < 400;
-  const alt = JSON.parse(rd('tools/seiten/stand.json')), dann = JSON.parse(neu.get('tools/seiten/stand.json')), gleich = pages.filter(p => alt[p.path] && dann[p.path][0] === alt[p.path][0]);
-  ok(gleich.length > 400 || noch0(), `das Datum in der Sitemap ändert sich nur mit dem Inhalt (${gleich.length} Seiten bleiben gleich)`); leer('… und bleibt bei allen anderen stehen', gleich.filter(p => neu.get('sitemap.xml').includes(`${SITE}/${p.path}</loc><lastmod>2099`)).map(p => p.path));
+  const am = t => { const heute = process.env.SEITEN_HEUTE; process.env.SEITEN_HEUTE = t; const r = bau().out; if (heute == null) delete process.env.SEITEN_HEUTE; else process.env.SEITEN_HEUTE = heute; return r; };
+  // Noch einmal bauen, ein paar Jahrzehnte später und auf dem Stand von eben: Ein neues Datum bekommt nur, was anders aussieht
+  const lies = fs.readFileSync, st = path.join(HUB, 'tools', 'seiten', 'stand.json'); fs.readFileSync = function (f) { return path.resolve(String(f)) === st ? out.get('tools/seiten/stand.json') : lies.apply(this, arguments); };
+  const neu = am('2099-01-01'); fs.readFileSync = lies; const tag = (o, p) => (o.get('sitemap.xml').match(new RegExp(`${SITE}/${p.path}</loc><lastmod>([^<]*)`)) || [])[1], anders = pages.filter(p => neu.get(p.path + 'index.html') !== out.get(p.path + 'index.html'));
+  leer(`das Datum in der Sitemap ändert sich nur mit dem Inhalt (${pages.length - anders.length} Seiten bleiben gleich)`, pages.filter(p => tag(neu, p) !== (anders.includes(p) ? '2099-01-01' : tag(out, p))).map(p => `${p.path}: ${tag(out, p)} → ${tag(neu, p)}`));
   // Release-Plan: „kommt“ und „schon da“ am Bautag. Als erschienen zählt nur ein Termin aus den Spieldaten, eine Schätzung ist auch nach ihrem Tag noch keine Karte
   const plan = X.players.filter(p => p.rel && (p.rel.gl || p.rel.glEst)), nachTag = (s, n) => new Date(Date.parse(s.slice(0, 10)) + n * 864e5).toISOString().slice(0, 10), spaet = [...new Set(plan.filter(p => p.rel.gl).map(p => p.rel.gl.slice(0, 10)))].sort().slice(-3), schaetz = plan.filter(p => !p.rel.gl).map(p => p.rel.glEst).sort()[0], daneben = [];
   const tage = [...new Set([...spaet, ...(schaetz ? [nachTag(schaetz, 1)] : []), '2099-01-01'])];
@@ -173,6 +177,7 @@ console.log('Automatik');
   ok(/if bash \/tmp\/seiten\.sh; then/.test(bauen) && /if: always\(\)[\s\S]{0,200}seiten-rot/.test(yml), 'ein Fehler in den festen Seiten hält Bot, Suche und Kalender nicht auf, wird aber gemeldet');
   const noch = [...out].filter(([f, s]) => !has(f) || rd(f) !== s).length; if (noch) console.log(`  Hinweis: ${noch} Dateien auf der Platte sind älter als die Daten: node tools/seiten/build.cjs (nach dem Merge macht es discord.yml)`);
 }
+if (MORGEN && MORGEN.pruef) { console.log('Zusätze von morgen'); MORGEN.pruef(B, ok, require('./cloudflare.cjs')(out.get('_redirects'))); }
 // ---------- Die Daten von morgen: noch einmal alles, mit Bannern ohne Karte, vielen Codes, langen Namen (viel) und ohne Codes und Termine (leer) ----------
 if (!MORGEN) {
   console.log('Mit den Daten von morgen (morgen.cjs)');

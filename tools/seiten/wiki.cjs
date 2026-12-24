@@ -1,14 +1,13 @@
 // Seiten für Memories, Bonds, Schulen, Coaches, Kollektionen und Banner
 "use strict";
-const { esc, day, time, stamp, list, tag, who, sec } = require("./html.cjs");
+const { esc, day, time, stamp, list, soon, tag, who, sec } = require("./html.cjs");
 const { dot } = require("./spieler.cjs");
 
 module.exports = (X, url) => {
   const link = (p) => `<a href="${url(p)}">${esc(p.name)}</a>`;
   const people = (ids, extra, badge) => `<div class="pg-cs">${ids.map((id) => X.P.get(id)).filter(Boolean).map((p) => who(p, url(p), extra ? extra(p) : null, "", badge && p.cc.gl ? p.cc.gl.t : "")).join("")}</div>`;
   const data = `Data: game files of ${day(X.made)}.`;
-  // Eine neue Karte steht manchmal schon im Release-Plan oder in einem Bond, aber noch nicht in den Spieldaten (neu = wie viele)
-  const soon = (n) => (n ? `${n === 1 ? "a card that is" : `${n} cards that are`} not in the game data yet` : ""), LEER = { url: "/img/share/wiki-home.jpg", w: 1200, h: 630 };
+  const LEER = { url: "/img/share/wiki-home.jpg", w: 1200, h: 630 };
   const cardsOf = (b) => { const n = b.c.length + b.neu; return n > 4 ? `${n} cards to choose from` : list([...b.c.map((id) => link(X.P.get(id))), soon(b.neu)].filter(Boolean)) || "not known yet"; };
   const paras = (t) => t.map((x) => `<p>${x}</p>`).join("");
   const note = (n) => (n ? `<p class="pg-note"><b>${n.open ? "Not confirmed:" : "In the game it works differently:"}</b> ${esc(n.text)}</p>` : "");
@@ -42,7 +41,7 @@ ${sec("players", "Who should use it?", uses ? `<p>Measured by the hub: every ${m
   // ---------- Bond ----------
   const bond = (b) => {
     const ps = b.chars.map((id) => X.P.get(id)), names = [...ps.map((p) => p.name), soon(b.neu)].filter(Boolean), short = X.plain(b.text.join(" "));
-    const when = b.gl != null && b.gl !== "" ? `It works on Global from ${day(b.gl)} on, the day the last of its cards arrives.` : b.glEst ? `It works on Global from about ${day(b.glEst)} on (estimate), when the last of its cards arrives.` : "";
+    const when = b.neu ? "There is no date for Global yet, because not all of its cards are in the game data." : b.gl != null && b.gl !== "" ? `It works on Global from ${day(b.gl)} on, the day the last of its cards arrives.` : b.glEst ? `It works on Global from about ${day(b.glEst)} on (estimate), when the last of its cards arrives.` : "There is no date for Global yet.";
     const dates = ps.filter((p) => p.rel);
     const together = b.neu ? [] : X.teamsWith(b.chars);
     return {
@@ -84,7 +83,7 @@ ${rars.map((r) => sec(`r-${r.toLowerCase()}`, `${r} players`, people(list0.filte
   // ---------- Banner ----------
   const runs = (b, titel, reg) => (b.length ? `<div class="pg-scroll"><table class="pg-tbl"><caption>${titel}</caption><thead><tr><th scope="col">Card</th><th scope="col">From</th><th scope="col">Until</th></tr></thead><tbody>${b.slice().reverse().map((x) => `<tr data-s="${stamp(x.s, reg)}" data-e="${stamp(x.e, reg)}"><td>${cardsOf(x)}</td><td>${time(x.s)}</td><td>${x.e ? time(x.e) : "no end date"}</td></tr>`).join("")}</tbody></table></div>` : "");
   const banner = (b) => {
-    const ps = b.cards.map((id) => X.P.get(id)), first = b.runs.gl[0], pics = ps.filter((p) => X.art.has(String(p.id))).slice(0, 6), ty = list([...new Set(b.types)]), n = ps.length + b.neu, names = [...ps.map((p) => p.name), soon(b.neu)].filter(Boolean), odds = X.gacha(b.types), auto = b.name.startsWith(b.types[0]);   // auto: noch ohne Namen, heißt „SP banner with …“
+    const ps = b.cards.map((id) => X.P.get(id)), first = b.runs.gl[0], pics = ps.filter((p) => X.art.has(String(p.id))).slice(0, 6), ty = list([...new Set(b.types)]), n = ps.length + b.neu, names = [...ps.map((p) => p.name), soon(b.neu)].filter(Boolean), odds = X.gacha(b.types), auto = b.auto;   // auto: noch ohne Namen, heißt „SP banner with …“
     const est = b.runs.gl.length ? [] : ps.filter((p) => p.rel && !p.rel.gl && p.rel.glEst);
     return {
       path: url(b).slice(1), title: `${b.name}${auto ? "" : " banner"}: dates${odds ? ", cards and odds" : " and cards"} | Haikyu Fly High`, ogTitle: `${b.name} | Fly High Hub`,
@@ -99,5 +98,5 @@ ${sec("cards", b.select ? "Cards you can choose from" : "Cards", ps.length && pe
 ${sec("odds", "Odds, pity and rewards", odds)}
 </article>` };
   };
-  return { memory, bond, school, coaches, collections, banner, cardsOf, people, link, soon, data };
+  return { memory, bond, school, coaches, collections, banner, cardsOf, people, link, data };
 };
