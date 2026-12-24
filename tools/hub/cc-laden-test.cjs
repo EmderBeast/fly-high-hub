@@ -46,14 +46,14 @@ const WEGE = [
   await new Promise(go => server.listen(0, '127.0.0.1', go)); const BASE = `http://127.0.0.1:${server.address().port}`;
   const b = await chromium.launch();
   // die Seite frisch laden; save: Datensparen; prof: Bestteams oder ein volles eigenes Team; kurz: aus den 20 Sekunden, nach denen „dauert lange“ kommt,
-  // wird eine; ls: so steht es schon im Speicher; teil: [welche Datei, wie viele Millisekunden später]
+  // wird eine; ls: so steht es schon im Speicher; teil: [welche Datei, wie viele Millisekunden später, oder eine Funktion, auf die sie wartet]
   const open = async ({save, prof, real, kurz, ls, teil} = {}) => {
     const c = await b.newContext({viewport: {width: 390, height: 844}, locale: 'en-US', isMobile: true, hasTouch: true, serviceWorkers: 'block', reducedMotion: 'reduce'}), p = await c.newPage();
     p.errs = []; p.got = []; p.on('pageerror', e => p.errs.push(String(e.message || e))); p.on('request', r => { if (/\/cc\/data\//.test(r.url())) p.got.push(r.url().replace(/.*\/data\//, '')); });
     await p.addInitScript(([save, real]) => { if (save) Object.defineProperty(navigator, 'connection', {value: {saveData: true}}); if (real) Object.defineProperty(Navigator.prototype, 'webdriver', {get: () => false}); }, [!!save, !!real]);
     if (kurz) await p.addInitScript(() => { const st = window.setTimeout; window.setTimeout = (f, ms, ...a) => st(f, ms === 20000 ? 700 : ms, ...a); });
     if (ls) await p.addInitScript(o => { if (!sessionStorage.once) { sessionStorage.once = 1; for (const k in o) (k === 'hfh:scan:handoff' ? sessionStorage : localStorage).setItem(k, o[k]); } }, ls);
-    if (teil) await p.route('**/cc/data/**', async r => { if (teil[0].test(r.request().url())) await new Promise(z => setTimeout(z, teil[1])); r.continue().catch(() => {}); });
+    if (teil) await p.route('**/cc/data/**', async r => { if (teil[0].test(r.request().url())) await (typeof teil[1] === 'function' ? teil[1](p) : new Promise(z => setTimeout(z, teil[1]))); r.continue().catch(() => {}); });
     await p.goto(BASE + '/cc/', {waitUntil: 'load'}); await p.waitForFunction(() => window.HFH && HFH.ccApi && document.querySelector('.teamtabs'), null, {timeout: 60000});
     if (prof) {
       await p.evaluate(prof => { const A = HFH.ccApi(); A.switchProfile('best'); if (prof === 'best') return; const t = A.clone(A.S.teams[0].team); A.switchProfile('mine'); A.S.team = A.S.teams[A.S.cur].team = t; A.S.result = null; A.save(); A.renderAll(); }, prof);
@@ -146,8 +146,11 @@ const WEGE = [
     ];
     for (const src of ['scan', 'me']) for (const [was, re, ms] of [['die Ansicht kommt später', /\/soon\./, 1800], ['ihre Fenster kommen später', /\/ui\./, 3500], ['die Teams kommen später', /tierlisten/, 1800], ['alles kommt gleich', /^$/, 0]]) FAELLE.push(async () => {
       const team = row('gl', 5501), h = Object.assign({v: 2, t: Date.now(), src: src === 'me' ? 'me' : undefined, reg: 'gl', run: false, est: 0, vals: {}}, team, {name: 'Probe'});
-      const p = await open({save: true, ls: {'hfhcc.soon': 'true', 'hfh:scan:handoff': JSON.stringify(h)}, teil: [re, ms]});
-      const sagt = src === 'scan' || !/Teams/.test(was) || await wait(p, "/on its way/.test(document.body.innerText)", 6000), weg = await wait(p, "!sessionStorage.getItem('hfh:scan:handoff')", 15000); await wait(p, 'HFH.X_SOON', 8000); await warte(700);
+      // „Für dich“ sagt nach 0,7 s, dass die Ausrüstung noch lädt. Die Datei kommt darum erst nach diesem Satz: Mit fester Wartezeit war sie auf einer langsamen
+      // Maschine manchmal schon da, bevor die Seite etwas sagen musste (24.12.2026)
+      let gesagt; const satz = src === 'me' && /Teams/.test(was) && (p => gesagt = gesagt || wait(p, "/on its way/.test(document.body.innerText)", 12000));
+      const p = await open({save: true, ls: {'hfhcc.soon': 'true', 'hfh:scan:handoff': JSON.stringify(h)}, teil: [re, satz || ms]});
+      const sagt = !satz || await satz(p), weg = await wait(p, "!sessionStorage.getItem('hfh:scan:handoff')", 15000); await wait(p, 'HFH.X_SOON', 8000); await warte(700);
       const s = await p.evaluate(() => { const S = HFH.ccApi().S; return {name: S.teamName, soon: !!(HFH.soonCur && HFH.soonCur()) || !!document.querySelector('.pf-soon.on, .pf-soon[aria-pressed="true"]'), slot: (S.team.slots[1] || {}).id, note: !!document.querySelector('.hfh-lz')}; });
       ok(`„Bald in Global“ war an, Team aus ${src === 'me' ? '„Für dich“' : 'dem Scanner'} (${was}): das Team ist offen`, sagt && weg && !s.soon && !s.note && /^Probe/.test(s.name) && s.slot === team.team.slots[1], JSON.stringify([sagt, weg, s])); await p.context().close(); });
     const eins = async () => { for (let f; (f = FAELLE.shift());) await f().catch(e => ok('Ablauf', false, String(e.message).split('\n')[0])); }; await Promise.all([eins(), eins(), eins()]);

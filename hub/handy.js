@@ -15,7 +15,7 @@
   // Eine Wache für die Fenster der Hülle und der offenen App. Jedes offene Fenster hat einen eigenen Schritt im Verlauf: state.fenster = { ort: Adresse der
   // Seite darunter, k: das wievielte Fenster }. Geht jemand zurück, schließen sich die obersten Fenster, bis so viele offen sind, wie der Eintrag sagt. Schließt
   // man eins selbst, geht pruefe() den Schritt zurück. Blieb einer liegen, weil es aus dem Fenster heraus weiterging, wird er übersprungen
-  const FENSTER = 'dialog[open], [role="dialog"]', EIGEN = /^\/(cc|peak)\//;   // CC und Peak haben ihre eigene Wache, sie fragt im Match auch nach
+  const FENSTER = 'dialog[open], [role="dialog"]', EIGEN = /^\/(cc|peak)\//;   // CC und Peak haben ihre eigene Wache (hub/wache.js), sie fragt im Match auch nach
   const rahmen = () => { const f = document.querySelector("#main iframe.on"); return f && f.contentWindow; };
   let reihe = [];   // offene Fenster, zuletzt geöffnetes hinten
   function offene() {
@@ -39,7 +39,7 @@
 
   const hier = () => location.hash.split("?")[0], seite = ort => ort.split("/").slice(0, 2).join("/"), schild = () => (history.state || {}).fenster;
   const soll = () => { const f = schild(); return f && f.ort === hier() ? f.k : 0; };   // so viele Fenster gehören zu diesem Eintrag
-  const fremd = () => { try { const s = rahmen().history.state; return !!(s && (s.hfhWin || s.pkWin)); } catch (e) { return false; } };   // obenauf liegt der Schritt eines Fensters von CC oder Peak
+  const fremd = () => { try { const s = rahmen().history.state; return !!(s && s.hfhWin); } catch (e) { return false; } };   // obenauf liegt der Schritt eines Fensters von CC oder Peak
   // getippt: hat jemand die Seite seit dem letzten „Zurück“ oder „Vor“ berührt? Ohne Berührung legt pruefe() keinen Schritt an: die Zurück-Taste von Chrome
   // überspringt dann alle Einträge der Seite und führt aus dem Hub hinaus (chromium/docs/history_manipulation_intervention.md, nachgemessen am 24.12.2026).
   // Geht die Seite selbst zurück (geh, das ✕ in Peak), gilt die Berührung davor weiter. taste: das letzte „Zurück“ oder „Vor“ kam vom Browser, so sagt es

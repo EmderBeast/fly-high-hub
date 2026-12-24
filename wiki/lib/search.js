@@ -82,14 +82,14 @@
       }
     } catch (e) {}
     document.querySelectorAll(".snav .tab[data-tab]").forEach((b) => {
-      out.push({ g: "page", id: b.dataset.tab, title: b.textContent.trim(), sub: "", img: "", key: norm(b.textContent + " " + b.dataset.tab), extra: "", go: () => { location.hash = b.dataset.tab; } });
+      out.push({ g: "page", id: b.dataset.tab, title: b.textContent.trim(), sub: "", img: "", key: norm(b.textContent + " " + b.dataset.tab), extra: "", go: () => goTab(b.dataset.tab) });
     });
     return out;
   }
 
   // ---------- Öffnen ----------
   const B = () => window.HFHB || {};
-  function goTab(t) { if (location.hash !== "#" + t) location.hash = t; }
+  const goTab = (t) => HFHLade.geh(t);
   // Wiki-Artikel direkt öffnen (#player-ID, #memory-ID, #coach-ID); tab = Abschnitt im Artikel (z. B. "S2")
   function openPlayer(id, tab) { if (window.HFHW) window.HFHW.jump = tab || null; goTab("player-" + id); }
   function openMem(id) { goTab("memory-" + id); }

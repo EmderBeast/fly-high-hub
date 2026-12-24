@@ -1093,7 +1093,7 @@ window.HFH_JPCHG.params = {
   const bereit = () => !window.HFHLade || HFHLade.fertig();   // Dateien der offenen Seite sind da (Lader in index.html)
   const vfRoot = () => $("#tab-videos #vidList, #tab-ccvideos #vidList, #tab-peakvideos #vidList");
   document.addEventListener("change", (e) => { const t = e.target; if (!t.closest || !t.closest(".vf-bar")) return;
-    if (t.matches("[data-vfmode]")) { const m = t.value; location.hash = "#" + (m ? m + "videos" : "videos"); return; }
+    if (t.matches("[data-vfmode]")) { HFHLade.geh(t.value + "videos"); return; }
     if (t.dataset.vf && t.dataset.vf !== "q") { vidF[t.dataset.vf] = t.value; renderVideos(); } });
   let vfT = null;
   document.addEventListener("input", (e) => { const t = e.target; if (!t.matches || !t.matches('.vf-bar [data-vf="q"]')) return; vidF.q = t.value.slice(0, 60);
@@ -1852,7 +1852,7 @@ window.HFH_JPCHG.params = {
 
   document.addEventListener("click", (e) => {
     if (!e.target.closest(".wk")) return;
-    const go = e.target.closest("[data-go]"); if (go) { location.hash = go.dataset.go; return; }
+    const go = e.target.closest("[data-go]"); if (go) { HFHLade.geh(go.dataset.go); return; }
     const toc = e.target.closest("[data-toc]"); if (toc) { const el = document.getElementById("wk-" + toc.dataset.toc); if (el) el.scrollIntoView({ behavior: "smooth", block: "start" }); return; }
     const lv = e.target.closest("[data-wlv]"); if (lv) { const [k, i] = lv.dataset.wlv.split(":"); if (k === "B") st.blv = +i; else st[k] = +i; rerenderArt(); return; }
     const rg = e.target.closest("[data-wreg]"); if (rg) { jpReg = rg.dataset.wreg === "jp"; try { localStorage.setItem("hfhwiki:reg", jpReg ? "jp" : "gl"); } catch (e2) {} rerenderArt(); return; }
@@ -1861,7 +1861,7 @@ window.HFH_JPCHG.params = {
     const bk = e.target.closest("[data-bk]"); if (bk) { bkind = bk.dataset.bk; renderBonds(); return; }
     const br = e.target.closest("[data-breg]"); if (br) { breg = br.dataset.breg; byear = ""; renderBanners(); return; }
     const rr = e.target.closest("[data-rreg]"); if (rr) { rreg = rr.dataset.rreg; renderReleases(); return; }
-    if (e.target.closest("[data-random]")) { const pool = [...CHARS.map((c) => "player-" + c.id), ...MEMS.map((m) => "memory-" + m.id), ...D.coaches.map((c) => "coach-" + c.id), ...SCHOOLS.map((s) => "school-" + slug(s)), ...D.bonds.map((b) => "bond-" + b.id)]; location.hash = pool[Math.floor(Math.random() * pool.length)]; return; }
+    if (e.target.closest("[data-random]")) { const pool = [...CHARS.map((c) => "player-" + c.id), ...MEMS.map((m) => "memory-" + m.id), ...D.coaches.map((c) => "coach-" + c.id), ...SCHOOLS.map((s) => "school-" + slug(s)), ...D.bonds.map((b) => "bond-" + b.id)]; HFHLade.geh(pool[Math.floor(Math.random() * pool.length)]); return; }
   });
   document.addEventListener("input", (e) => {
     if (!e.target.closest(".wk")) return;
