@@ -14,6 +14,7 @@
 //        Seitenaufruf {p, v?, s?, m?, a?, l?, d?, n?}   p Seite, v neuer Besuch, s Herkunft, m Handy, a als App installiert,
 //                                                       l Sprache, d erster Besuch heute, n ganz neuer Besucher
 //        Knopf        {e, p?}
+//        HFH Client   {e: "client-…", p: "client"}   wie weit neue Spieler kommen (hfh_client_steps.py), je Installation und Schritt einmal, abschaltbar
 //   GET  /api/stats/me    → {admin, on}
 //   GET  /api/stats/sum?days=30 → {from, to, rows:[{day, k, n}]}   (nur Emder)
 //
