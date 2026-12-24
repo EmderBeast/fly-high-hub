@@ -51,6 +51,17 @@ const j1 = cleanImage(jpg);
 ok(j1 && j1.w === 40 && j1.h === 50 && !has(j1.data, "GPS") && !has(j1.data, "home") && !has(j1.data, "zip"), "JPG: EXIF, Kommentar und Angehängtes entfernt");
 const g1 = cleanImage(gif(1)), g3 = cleanImage(gif(3));
 ok(g1 && !g1.anim && g3 && g3.anim && !has(g3.data, "note") && !has(g3.data, "tail"), "GIF: Bilder gezählt, Kommentar und Angehängtes entfernt");
+// was ein Bildprogramm sonst noch hineinschreibt: eigene PNG-Blöcke, ein zweites Bild hinter dem JPG, XMP und Beiwerk in GIF-Blöcken
+const p2 = cleanImage(png(chunk("caBX", str("Erstellt von mir")), chunk("gAMA", u32(45455)), chunk("prVt", str("Pfad"))));
+ok(p2 && !has(p2.data, "Erstellt") && !has(p2.data, "Pfad") && has(p2.data, "gAMA"), "PNG: nur Blöcke, die zum Bild gehören");
+const seg = (m, d) => [0xff, m, (d.length + 2) >> 8, (d.length + 2) & 255, ...d], jfif = (...thumb) => seg(0xe0, [...str("JFIF"), 0, 1, 2, 0, 0, 1, 0, 1, thumb.length ? 1 : 0, thumb.length ? 1 : 0, ...thumb]);
+const pic2 = (...x) => Uint8Array.from([0xff, 0xd8, ...x.flat(), ...seg(0xc2, [8, 0, 50, 0, 40, 1, 1, 0, 0]), ...seg(0xda, [1, 1, 0, 0, 0, 0]), 9, 0xff, 0, 9, 0xff, 0xd3, 7, ...seg(0xc4, [0, 1]), ...seg(0xe1, str("Exif Mitte")), ...seg(0xda, [1, 1, 0, 0, 0, 0]), 8, 8, 0xff, 0xff, 0xd9]);
+const j2 = cleanImage(Uint8Array.from([...pic2(jfif(...str("abc")), seg(0xe0, [...str("JFXX"), 0, 1])), ...pic2(seg(0xe1, str("Exif Ort")))]));
+ok(j2 && j2.w === 40 && !has(j2.data, "Ort") && !has(j2.data, "Mitte") && !has(j2.data, "abc") && !has(j2.data, "JFXX") && has(j2.data, "JFIF"), "JPG: weder ein zweites Bild dahinter noch Angaben zwischen den Bilddaten oder ein kleines Vorschaubild");
+const again = j2 && cleanImage(j2.data); ok(again && Buffer.compare(Buffer.from(again.data), Buffer.from(j2.data)) === 0 && j2.data.at(-1) === 0xd9 && j2.data.at(-2) === 0xff, "JPG: das saubere Bild bleibt beim zweiten Mal gleich");
+const loop = (name, ...x) => [0x21, 0xff, 11, ...str(name), ...x, 0], frame = [0x21, 0xf9, 4, 0, 1, 0, 0, 3, ...str("abc"), 0, 0x2c, 0, 0, 0, 0, 10, 0, 10, 0, 0, 2, 2, 76, 1, 0];
+const g2 = cleanImage(Uint8Array.from([...str("GIF89a"), 10, 0, 10, 0, 0, 0, 0, ...loop("NETSCAPE2.0", 3, 1, 5, 0, 4, ...str("Pfad")), ...loop("XMP DataXMP", 8, ...str("Name Ort")), ...frame, ...frame, 0x3b]));
+ok(g2 && g2.anim && has(g2.data, "NETSCAPE2.0\x03\x01\x05\x00\x00") && !has(g2.data, "XMP") && !has(g2.data, "Pfad") && !has(g2.data, "abc"), "GIF: Zeiten und Wiederholung bleiben, alles andere ist weg");
 ok(!cleanImage(new TextEncoder().encode("<svg onload=alert(1)></svg>" + " ".repeat(40))) && !cleanImage(jpg.slice(0, 30)) && !cleanImage(png().slice(0, 40)), "SVG und abgeschnittene Bilder abgelehnt");
 
 // ---------------------------------------------------------------- Profile
@@ -59,6 +70,9 @@ ok((await P("a")).j.me.vis === "friends", "am Anfang nur für Freunde sichtbar")
 let r = await P("a", "", { op: "save", bio: "  Hallo\u202e Welt  ", vis: "friends", show: { cc: false } });
 ok(r.j.me.bio === "Hallo Welt" && r.j.me.show.cc === false && r.j.me.show.sim, "Bio gespeichert, Zeichen zum Umdrehen des Texts entfernt");
 ok([...(await P("a", "", { op: "save", bio: "ä".repeat(300) })).j.me.bio].length === 190, "Bio höchstens 190 Zeichen");
+{ const many = Array.from({ length: 40 }, (_, i) => "z" + i).join("\n"), six = "z0\nz1\nz2\nz3\nz4\nz5 z6"; await P("a", "", { op: "save", bio: many, vis: "friends" }); const b1 = (await P("b", "?code=" + code.a)).j.person.bio;
+  raw.prepare(`UPDATE client_people SET bio = ? WHERE uid = 'id-a'`).run(many); const b2 = (await P("b", "?code=" + code.a)).j.person.bio, b3 = (await P("a")).j.me.bio;
+  ok([b1, b2, b3].every(b => b.split("\n").length === 6 && b.startsWith(six) && b.endsWith("z39")), `Bio: höchstens sechs Zeilen, der Text bleibt ganz, auch bei früher gespeicherten (${[b1, b2, b3].map(b => b.split("\n").length).join(", ")})`); }
 await P("a", "", { op: "save", bio: "Hallo Welt", vis: "friends" });
 ok((await P("n", "", { op: "save", bio: "komm auf discord.gg/xyz" })).j.error === "no_links_yet", "neues Konto: kein Link in der Bio");
 r = await P("a", "?up=pic", png(chunk("tEXt", str("x"))));
@@ -91,6 +105,8 @@ ok((await S("a", "main", "Hallo zusammen", "schluessel-1")).j.id === m1, "zweima
 ok((await S("a", "main", "Hallo zusammen")).j.error === "repeat", "derselbe Text gleich noch einmal: abgelehnt");
 r = (await C("c", "?room=main")).j; ok(r.msgs.length === 1 && r.msgs[0].name === "Nutzer A" && !r.msgs[0].mine && !JSON.stringify(r).includes("id-a"), "andere lesen sie, ohne Konto-ID");
 ok((await C("c", "?room=main&after=" + m1)).j.msgs.length === 0, "nur neue Nachrichten");
+{ const t = Array.from({ length: 100 }, (_, i) => "k" + i).join("\n"), id = (await S("e", "help", t)).j.id, m = (await C("c", "?room=help")).j.msgs.find(x => x.id === id); raw.prepare(`UPDATE client_chat SET body = ? WHERE id = ?`).run(t, id);
+  const m2 = (await C("c", "?room=help")).j.msgs.find(x => x.id === id); ok([m, m2].every(x => x.body.split("\n").length === 12 && x.body.split(/\s/).length === 100), `Nachricht: höchstens zwölf Zeilen, kein Wort fehlt (${m.body.split("\n").length}, ${m2.body.split("\n").length})`); raw.prepare(`DELETE FROM client_chat WHERE id = ?`).run(id); }
 ok((await S("n", "main", "schau mal https://böse.example/x")).j.error === "no_links_yet" && (await S("n", "main", "hallo, ich bin neu")).s === 200, "neues Konto: Links gesperrt, Text geht");
 ok(hasLink("d i s c o r d . gg") === false && hasLink("ｄiscord.gg/abc") && hasLink("www.x.y") && !hasLink("3.5 Mio. Punkte, z.B. so"), "Links erkannt, normaler Text nicht");
 await S("a", "friends", "nur für Freunde"); ok((await C("b", "?room=friends")).j.msgs.length === 1 && (await C("c", "?room=friends")).j.msgs.length === 0, "friends: nur bestätigte Freunde");
@@ -107,6 +123,8 @@ await C("d", "", { op: "report", id: m1, reason: "abuse" }); ok(!(await C("e", "
 r = (await P("adm", "?mod=1")).j.reports[0]; ok(r.target === "m:" + m1 && r.n === 3 && r.reasons.spam === 2 && r.hidden && r.text === "Hallo zusammen", "Aufsicht sieht Gründe und Text");
 await P("adm", "", { op: "mod", target: "m:" + m1, on: 0 }); ok((await C("e", "?room=main")).j.msgs.some(x => x.id === m1) && !(await P("adm", "?mod=1")).j.reports.length, "freigegeben: wieder da, Meldung erledigt");
 await C("e", "", { op: "report", id: m1 }); ok((await C("b", "?room=main")).j.msgs.some(x => x.id === m1), "entschiedene Meldungen zählen nicht noch einmal");
+for (const x of ["b", "c", "d"]) await C(x, "", { op: "report", id: m1, reason: "abuse", note: "schon wieder, " + x }); r = (await P("adm", "?mod=1")).j.reports.find(x => x.target === "m:" + m1);
+ok(r && r.n === 4 && r.notes.length === 3 && (await C("b", "?room=main")).j.msgs.some(x => x.id === m1), `dieselben melden nach der Entscheidung noch einmal: die Aufsicht sieht es (${r && r.n}), von selbst ausgeblendet wird davon nichts`);
 for (const w of ["b", "c", "d"]) await P(w, "", { op: "report", code: code.e, reason: "abuse" });
 ok((await P("adm", "?mod=1")).j.reports.some(x => x.target.startsWith("p:") && x.hidden && x.name === "Nutzer E"), "Profil nach drei Meldungen ausgeblendet");
 
@@ -118,7 +136,9 @@ ok((await P("b")).j.me.blocks[0].code === code.a, "eigene Blockierliste"); await
 const N = (await P("adm", "?users=1&q=nutzer c")).j; ok(N.users.length === 1 && N.total === 7 && !JSON.stringify(N).includes("id-"), "Nutzerübersicht mit Suche, ohne Konto-IDs");
 await P("adm", "", { op: "ban", n: N.users[0].n, on: 1 });
 ok((await S("c", "main", "ich wieder")).j.error === "banned" && (await P("c", "?up=pic", png())).s === 403 && (await C("c", "?room=main")).s === 200, "gesperrt: lesen ja, schreiben nein");
-raw.prepare(`UPDATE client_chat SET at = ? WHERE id = ?`).run(Date.now() - 40 * 864e5, m1); raw.prepare(`UPDATE client_chat SET at = ? WHERE id = ?`).run(Date.now() - 40 * 864e5, dm); await sweep(db);
+raw.prepare(`UPDATE client_chat SET at = ? WHERE id = ?`).run(Date.now() - 40 * 864e5, m1); raw.prepare(`UPDATE client_chat SET at = ? WHERE id = ?`).run(Date.now() - 40 * 864e5, dm);
+const REP = [`m:${m1}`, `m:${dm}`, "p:1"], reps = () => REP.filter(t => raw.prepare(`SELECT 1 FROM client_reports WHERE target = ? AND uid = 'id-test'`).get(t)).length; for (const t of REP) raw.prepare(`INSERT INTO client_reports (target, uid, at) VALUES (?, 'id-test', 1)`).run(t);
+await sweep(db); ok(reps() === 2 && !raw.prepare(`SELECT 1 FROM client_reports WHERE target = ?`).get(REP[0]), "Meldungen zu gelöschten Nachrichten gehen mit, andere bleiben"); raw.exec(`DELETE FROM client_reports WHERE uid = 'id-test'`);
 ok(!raw.prepare(`SELECT 1 FROM client_chat WHERE id = ?`).get(m1) && raw.prepare(`SELECT 1 FROM client_chat WHERE id = ?`).get(dm), "nach 30 Tagen weg, privat erst nach 90");
 
 // ---------------------------------------------------------------- 1v1 (b und a sind nach dem Blockieren keine Freunde mehr)
@@ -139,6 +159,13 @@ const R = (win, s, h, g) => ({ win, sets: s, host: h, guest: g });
 ok(winner(R(true, [1, 0], 25, 20), R(true, [1, 0], 25, 15)) === -1 && winner(R(false, [1, 2], 1, 0), R(false, [0, 2], 9, 0)) === 1 && winner(R(true, [1, 0], 25, 20), R(true, [1, 0], 30, 25)) === 0, "beide gewonnen: Sätze, dann Vorsprung, sonst unentschieden");
 r = (await D("a", { op: "invite", code: code.b })).j.duels[0]; raw.prepare(`UPDATE client_duels SET at = ? WHERE id = ?`).run(Date.now() - 49 * 36e5, r.id);
 ok((await D("a")).j.duels.length === 1 && (await D("b", { op: "accept", id: r.id })).s === 404, "nach 48 Stunden verfallen");
+// Blockieren mitten im 1v1: keiner sieht mehr Namen, Spielstand oder Einladung des anderen. Gelöscht wird nichts, Freigeben bringt es zurück
+r = (await D("a", { op: "invite", code: code.b })).j.duels[0]; await D("b", { op: "accept", id: r.id }); await D("a", { op: "live", id: r.id, host: 3, guest: 1, sets: [0, 0] });
+await call(social, "a", "", { op: "invite", code: code.b, server: "Global" });
+const sieht = async w => { const s = (await call(social, w)).j; return [s.invites.length, s.duels.length, (await D(w)).j.duels.length].join(); };
+const vorher = [await sieht("b"), await sieht("a")].join(" "); await P("b", "", { op: "block", code: code.a });
+ok(vorher === "1,2,2 0,2,2" && await sieht("b") === "0,0,0" && await sieht("a") === "0,0,0", "blockiert: auch 1v1 und Einladungen zeigen den anderen nicht mehr");
+await P("b", "", { op: "unblock", code: code.a }); ok(await sieht("b") === "1,2,2", "wieder freigegeben: alles noch da");
 
 // ---------------------------------------------------------------- Was andere von jemandem sehen: geputzter Name, Bild nur über eine Nummer
 const X = "111111111111111111", Y = "222222222222222222", H = "ab".repeat(16);

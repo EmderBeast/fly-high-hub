@@ -92,7 +92,9 @@ const asks = async f => { log = []; await f(); return log.filter(q => !/^\s*CREA
   fail.on = /st_marks/; ok((await queue())[0].id === 500, "Ausfall beim Lesen: Fehler statt einer falschen Liste"); fail.on = /INSERT INTO st_marks/; shift += DAY + 1; ok((await queue())[0].id === a + 7, "Lesezeichen nicht gespeichert: die Liste stimmt trotzdem"); fail.on = null; done(1, 1e9);
   // Server erst später benannt: noch einmal vorlegen
   await queue(); const b = seed(20); raw.exec(`UPDATE client_simdata SET srv = '' WHERE id >= ${b}`); raw.exec(`INSERT INTO st_scans (sid, t, srv, kind, keys, err) SELECT id, 1, '', kind, '[]', '' FROM client_simdata WHERE id >= ${b}`);
-  ok(await ids() === "", "Matches ohne Server liegen nicht dauernd in der Liste"); raw.exec(`UPDATE client_simdata SET srv = 'na' WHERE id >= ${b}`); const l = await queue(); ok(l.length === 15 && l.every(x => x.again === 1 && x.id >= b), "benannt: sie kommen noch einmal dran");
+  ok(await ids() === "", "Matches ohne Server liegen nicht dauernd in der Liste"); raw.exec(`UPDATE client_simdata SET srv = 'na' WHERE id >= ${b}`);
+  log = []; for (let i = 0; i < 9; i++) { shift += MIN; await queue(); } ok(!log.some(q => /srv = ''/.test(q)), "  nachgesehen wird danach nur alle zehn Minuten"); shift += MIN + 1e3;
+  const l = await queue(); ok(l.length === 15 && l.every(x => x.again === 1 && x.id >= b), "benannt: sie kommen noch einmal dran");
   const c = upload(); ok((await queue()).map(x => x.id + ":" + (x.again || 0)).join().startsWith(`${c.id}:0,${b}:1,`), "  auch wenn ein neues Match davor hängen bleibt");
   await scan(c, []); await scan({ id: b }, []); ok((await queue())[0].id === b + 1, "  bis sie gezählt sind");
 }
