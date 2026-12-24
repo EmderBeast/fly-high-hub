@@ -160,6 +160,15 @@ raw.exec(`DELETE FROM client_faces`); d1fail.on = /client_faces/; const bare = a
 ok(bare.s === 200 && bare.j.msgs.some(m => m.body === "Hallo vom X") && bare.j.msgs.every(m => !m.avatar), "geht das Nachschlagen der Bilder nicht, kommt der Chat ohne Bilder"); mx.avatar = (await C("d", "?room=main")).j.msgs.find(m => m.body === "Hallo vom X").avatar;
 await D("x", { op: "cancel", id: seen["1v1"].duels[0].id });
 
+// ---------------------------------------------------------------- Text von Nutzern: nichts Unsichtbares, was wie ein anderer Name aussieht; Emojis und andere Schriften bleiben heil
+{ const { clean, cleanName } = await import("../../chat-api/people.js"), u = (...c) => String.fromCodePoint(...c);
+  const inv = [0x00ad, 0x034f, 0x061c, 0x115f, 0x180e, 0x200b, 0x200c, 0x200d, 0x200e, 0x202e, 0x2060, 0x2066, 0x2800, 0x3164, 0xfe0f, 0xfeff, 0xffa0, 0xe000, 0xe0041, 0xe0100];
+  const bad = inv.filter((c) => cleanName(u(c)) !== "" || cleanName("Em" + u(c) + "der") !== "Emder" || clean(u(c, c)) !== ""); ok(!bad.length, "Namen: nichts Unsichtbares bleibt " + bad.map((c) => c.toString(16)).join(" "));
+  ok(cleanName("Em\u0301" + "\u0301".repeat(59) + "der").length <= 8 && cleanName("\u0301") === "" && cleanName(" a \n\t b ") === "a b", "höchstens drei Akzente auf einem Buchstaben, einer allein ist kein Name, eine Zeile");
+  const heil = ["👩🏽‍🚀 ❤️‍🔥 🏳️‍🌈 1️⃣ 🇩🇪", "Nguyễn Thế Vỹ".normalize("NFD"), "ที่นี่ น้ำ", "हैं ज़िंदगी", "日向翔陽 ★ ツ", "可愛い\n二行目"]; const kaputt = heil.filter((t) => clean(t, 500) !== t); ok(!kaputt.length, "Emojis, Vietnamesisch, Thai, Hindi, Japanisch bleiben, wie sie sind " + kaputt.join(" | "));
+  ok(clean("می‌خواهم", 500) === "می‌خواهم" && clean("👍") === "👍" && clean("!?") === "!?" && clean(null) === "", "Persisch behält seine Trennzeichen, ein Emoji allein ist eine Nachricht");
+  const t0 = performance.now(); clean("a\u200d\ufe0f\u0301".repeat(5000), 500); ok(performance.now() - t0 < 200, "ein langer Text aus solchen Zeichen hält nichts auf"); }
+
 // ---------------------------------------------------------------- Konto löschen
 const { onRequest: acct } = await import("../../functions/api/acct/[[path]].js");
 raw.exec(`CREATE TABLE IF NOT EXISTS items (uid TEXT, k TEXT, v TEXT, rev INTEGER, t INTEGER); CREATE TABLE IF NOT EXISTS backups (id INTEGER, uid TEXT, t INTEGER, label TEXT, size INTEGER); ALTER TABLE users ADD COLUMN rev INTEGER`);

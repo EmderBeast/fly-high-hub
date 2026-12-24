@@ -28,7 +28,7 @@
 import { cookies } from "../../../chat-api/cookie.js";
 import { discordBase } from "../../../chat-api/bot.js";
 import { take, anon } from "../../../chat-api/limit.js";
-import { clean } from "../../../chat-api/people.js";
+import { cleanName } from "../../../chat-api/people.js";
 const COOKIE = "hfh_s", STATE_COOKIE = "hfh_os";
 const SESSION_DAYS = 180;
 const MAX_KEY = 160, MAX_VALUE = 1_000_000, MAX_TOTAL = 10_000_000, MAX_ITEMS = 200, MAX_BACKUPS = 10, ROWS_PER_STMT = 20;
@@ -137,7 +137,7 @@ async function callback(req, env, url) {
   try { await fetch(base + "/api/oauth2/token/revoke", { method: "POST", headers: { "content-type": "application/x-www-form-urlencoded" }, body: new URLSearchParams({ token: tok.access_token, token_type_hint: "access_token", client_id: env.DISCORD_CLIENT_ID, client_secret: env.DISCORD_CLIENT_SECRET }) }); } catch (e) {}
 
   const db = env.ACCOUNTS_DB, now = Date.now(), uid = "d" + du.id;
-  const name = clean(du.global_name, 64) || clean(du.username, 64) || "Player";
+  const name = cleanName(du.global_name) || cleanName(du.username) || "Player";
   const avatar = du.avatar && /^(a_)?[0-9a-f]{32}$/.test(du.avatar) ? du.id + "/" + du.avatar : "";
   const sess = randomToken(32), th = await sha256(sess);
   await db.batch([

@@ -25,8 +25,25 @@ export const ensurePeople = schema(SCHEMA);
 export const json = (d, s = 200) => new Response(JSON.stringify(d), { status: s, headers: { "content-type": "application/json; charset=utf-8", "cache-control": "no-store" } });
 export const err = (m, s = 400) => json({ error: m }, s);
 export async function sha256(s) { const d = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(s)); return [...new Uint8Array(d)].map(x => x.toString(16).padStart(2, "0")).join(""); }
-// Text von Nutzern: keine Steuerzeichen und keine Zeichen, die die Schreibrichtung umdrehen (damit täuscht man Namen und Links vor)
-export const clean = (s, n) => [...String(s == null ? "" : s).replace(/[\u0000-\u0009\u000b-\u001f\u007f-\u009f\u115f\u1160\u200b\u200e\u200f\u202a-\u202e\u2060-\u2069\u3164\ufeff\uffa0]/g, "").replace(/\n{3,}/g, "\n\n").trim()].slice(0, n).join("");
+/* Text von Nutzern: nichts Unsichtbares (damit sieht ein Name aus wie ein anderer), nichts, was die Schreibrichtung umdreht, und höchstens
+   drei Akzente auf einem Zeichen. Zwei unsichtbare Zeichen gehören in echte Texte und bleiben genau dort: in zusammengesetzten Emojis
+   und zwischen Buchstaben von Schriften, die damit trennen (Persisch, Hindi). Ist nichts Sichtbares übrig, ist der Text leer. */
+const UNSEEN = /[\p{Cc}\p{Cf}\p{Cs}\p{Co}\p{Default_Ignorable_Code_Point}\u2800]/u, MARK = /\p{M}/u, SEEN = /[\p{L}\p{N}\p{P}\p{S}]/u;
+const PIC = /\p{Extended_Pictographic}/u, TINT = /[\p{Emoji_Modifier}\ufe0f]/u, KEY = /[0-9#*]/, JOINS = /[\p{Script=Arabic}\p{Script=Devanagari}\p{Script=Bengali}\p{Script=Tamil}\p{Script=Telugu}\p{Script=Kannada}\p{Script=Malayalam}]/u;
+export function clean(s, n) {
+  const a = [...String(s == null ? "" : s)], out = []; let marks = 0;
+  for (let i = 0; i < a.length; i++) {
+    const c = a[i], was = out[out.length - 1] || "", next = a[i + 1] || "";
+    if (c !== "\n" && UNSEEN.test(c) && !(c === "\ufe0f" ? PIC.test(was) || (KEY.test(was) && next === "\u20e3")
+      : c === "\u200d" ? ((PIC.test(was) || TINT.test(was)) && PIC.test(next)) || (JOINS.test(was) && JOINS.test(next)) : c === "\u200c" && JOINS.test(was) && JOINS.test(next))) continue;
+    marks = c !== "\ufe0f" && MARK.test(c) ? marks + 1 : 0; if (marks > 3) continue;
+    out.push(c);
+  }
+  return cut(out.join("").replace(/\n{3,}/g, "\n\n").trim(), n);
+}
+const cut = (t, n) => { t = [...t].slice(0, n).join("").replace(/[\u200c\u200d]+$/, "").trim(); return SEEN.test(t) ? t : ""; };
+/** Ein Name: eine Zeile, höchstens 64 Zeichen, "" = kein Name. */
+export const cleanName = s => cut(clean(s).replace(/\u200c/g, "").replace(/\s+/g, " "), 64);
 export const hasLink = s => /(https?:\/\/|www\.|discord\.gg|\b[a-z0-9-]{2,}\.(?:com|net|org|gg|io|me|ru|xyz|info|de|co|link|app|dev|site|online|top|shop)\b)/i.test(String(s).normalize("NFKC"));
 export const normCode = c => { const s = String(c || "").toUpperCase().replace(/[^A-Z0-9]/g, ""); return s.length === 8 ? s.slice(0, 4) + "-" + s.slice(4) : null; };
 
@@ -89,7 +106,7 @@ export async function faces(db, rows) {
       if (none.length) { await db.batch(none.map(x => db.prepare(`INSERT OR IGNORE INTO client_faces (id, uid) VALUES (?, ?)`).bind(newId(), x))); await get(none); }
     }
   } catch (e) { console.log("[faces] " + (e && e.message)); }   // lieber ohne Bild als gar keine Antwort
-  for (const r of rows) { r.name = clean(r.name, 64) || "?"; if (r.avatar) r.avatar = ids.get(uid(r)) || ""; }
+  for (const r of rows) { r.name = cleanName(r.name) || "?"; if (r.avatar) r.avatar = ids.get(uid(r)) || ""; }
   return rows;
 }
 /** Das Bild zu so einer Nummer, null = die Nummer gehört zu keinem Discord-Bild. */

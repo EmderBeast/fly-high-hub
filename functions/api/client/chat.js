@@ -43,7 +43,7 @@ async function list(db, u, q) {
   const rows = await faces(db, rs.results || []); if (!(after && !before)) rows.reverse();
   const team = new Set();   // wer wirklich zum HFH gehört, sagt der Hub, nicht der Name
   for (const id of new Set(rows.map(r => r.uid))) if (ADMIN_H.includes(await sha256(id))) team.add(id);
-  return json({ msgs: rows.map(r => ({ id: r.id, who: r.n, ...(team.has(r.uid) ? { team: true } : {}), name: clean(r.name, 64) || "?", avatar: r.avatar || "", at: r.at, body: r.body, mine: r.uid === u.id, ...(r.hidden ? { hidden: true } : {}) })),
+  return json({ msgs: rows.map(r => ({ id: r.id, who: r.n, ...(team.has(r.uid) ? { team: true } : {}), name: r.name, avatar: r.avatar || "", at: r.at, body: r.body, mine: r.uid === u.id, ...(r.hidden ? { hidden: true } : {}) })),
     last: rows.length ? rows[rows.length - 1].id : after, me: { admin: u.admin, ban: u.ban, links: !isNew(u) } });
 }
 async function send(db, u, b) {
