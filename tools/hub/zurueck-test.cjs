@@ -4,7 +4,8 @@
    page.goBack() von Playwright geht immer genau einen Eintrag zurück. Die Taste von Chrome überspringt dagegen Einträge, die eine Seite ohne Berührung angelegt hat,
    und führt dann auf einmal aus dem Hub hinaus. Darum drückt hier eine kleine Erweiterung die echte Taste (chrome.tabs.goBack tut dasselbe wie der Knopf).
 
-   - ein laufendes Match fragt nach, in CC und in Peak, auch das zweite nach einem Ausflug auf eine andere Seite (hub/wache.js). Danach geht es ohne leeren Schritt weiter
+   - ein laufendes Match fragt nach, in CC und in Peak, auch das zweite nach einem Ausflug auf eine andere Seite (hub/wache.js). Danach geht es ohne leeren Schritt weiter,
+     auch wenn man mit offenem Match mehrmals weg war
    - läuft der letzte Ballwechsel noch, kommt erst das Ergebnis und dann der Weg hinaus
    - ein Fenster in CC und in Peak schließt sich, die Seite bleibt
    - ein Link im Wiki führt auch nach dem Neuladen und nach einem früheren „Zurück“ wieder zur Seite davor (HFHShell.geh)
@@ -48,6 +49,9 @@ let bad = 0, n = 0; const ok = (c, t, mehr) => { if (!c) bad++; console.log((c ?
     await raus(); await warte(300); await p.geh("wiki/codes"); await p.geh(ort); await spiel();
     soll = [ort + " fragt"]; [gut, mehr] = wieGewollt(await weg(p, soll), soll); ok(gut, `${name}: auch das zweite Match fragt nach, nachdem man zwischendurch woanders war`, mehr);
     await raus(); soll = ["wiki/codes", ort, "wiki/players"]; [gut, mehr] = wieGewollt(await weg(p, soll), soll); ok(gut, `${name}: nach dem Match führt jedes „Zurück“ genau eine Seite zurück`, mehr);
+    // Mehrmals mit offenem Match weg und mit „Zurück“ wieder da: Jedes Mal bleibt ein Eintrag des Fensters liegen. Ist das Match zu, überspringt ein „Zurück“ alle
+    await p.geh(ort); await spiel(); const r = await weg(p, [ort + " fragt"]); for (const h of ["cc-home", "wiki/codes"]) { await p.geh(h); r.push(...await weg(p, [ort + " fragt"])); }
+    await raus(); r.push(...await weg(p, ["wiki/players"])); [gut, mehr] = wieGewollt(r, [ort + " fragt", ort + " fragt", ort + " fragt", "wiki/players"]); ok(gut, `${name}: mit offenem Match zweimal weg und wieder da, nach dem Verlassen führt ein „Zurück“ zur Seite davor`, mehr);
     // Jetzt mit „Zurück“ weg gewesen und wieder da: Der Eintrag des Browsers kennt den Rahmen nicht mehr, „Zurück“ muss im Match trotzdem ankommen (replaceState in hub/wache.js).
     // Der letzte Ballwechsel läuft noch auf dem Feld, gerechnet ist das Match schon zu Ende: hier nach sechs Entscheidungen statt nach einem ganzen Match
     await p.geh(ort); await f.evaluate(id => { const K = id === "cc" ? HFH.Sim : HFH.PvP, alt = K.prototype.runG; K.prototype.runG = function* () { const g = alt.call(this); let r = g.next(); for (let i = 0; i < 6 && !r.done; i++) r = g.next(r.value.def); return id === "cc" ? this.result() : Object.assign(this.A.result(), { pvp: this.result() }); }; }, id);

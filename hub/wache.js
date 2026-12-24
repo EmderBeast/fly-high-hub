@@ -10,22 +10,23 @@ window.HFHWache = function (offen, zurueck) {
   "use strict";
   const oben = (() => { try { return window.top.location.origin === location.origin ? window.top : window; } catch (e) { return window; } })();
   const nr = () => (history.state || {}).hfhWin || 0;
-  // mein: Eintrag des Fensters, das gerade offen ist, ort und adresse: wo Hub und Rahmen dabei standen. steht: Eintrag, auf dem der Rahmen gerade steht. selbst: wann wir selbst zurückgingen
-  let mein = 0, ort = "", adresse = location.href, steht = nr(), selbst = 0, uhr = 0;
-  const geh = () => { selbst = Date.now(); history.back(); };
+  // mein: Eintrag des Fensters, das gerade offen ist, ort und adresse: wo Hub und Rahmen dabei standen. steht: Eintrag, auf dem der Rahmen gerade steht. selbst: wann wir selbst zurückgingen,
+  // weiter: dabei räumen wir Einträge von Fenstern weg, die längst zu sind. Wer mit offenem Match mehrmals wegging und wiederkam, hat mehrere davon, ein „Zurück“ überspringt alle
+  let mein = 0, ort = "", adresse = location.href, steht = nr(), selbst = 0, weiter = false, uhr = 0;
+  const geh = raeumt => { selbst = Date.now(); weiter = raeumt; history.back(); };
   function pruefe() {
     const w = offen();
     // replaceState zuerst: War man schon einmal auf der Seite, ging zurück und kam wieder, kennt der jetzige Eintrag des Browsers diesen Rahmen noch nicht. Ohne das käme
     // hier kein popstate an: Der erste Druck auf „Zurück“ tat dann nichts und der zweite verließ das Match ohne Nachfrage
     if (w && !mein) try { ort = oben.location.href; adresse = location.href; mein = steht = Date.now(); history.replaceState(history.state, ""); history.pushState({ hfhWin: mein }, ""); } catch (e) { mein = 0; }
-    else if (!w && mein) { const obenauf = nr() === mein && oben.location.href === ort; mein = 0; if (obenauf) geh(); }
+    else if (!w && mein) { const obenauf = nr() === mein && oben.location.href === ort; mein = 0; if (obenauf) geh(false); }
   }
   const gleich = () => { clearTimeout(uhr); uhr = setTimeout(pruefe, 90); };   // gleich: oft geht ein Fenster zu und sofort das nächste auf
   addEventListener("popstate", () => {
-    const vorher = steht, wir = Date.now() - selbst < 1500, link = location.href !== adresse;   // link: ein Seitenwechsel im Rahmen, kein „Zurück“
-    steht = nr(); selbst = 0; adresse = location.href;
+    const vorher = steht, wir = !weiter && Date.now() - selbst < 1500, link = location.href !== adresse;   // link: ein Seitenwechsel im Rahmen, kein „Zurück“
+    steht = nr(); selbst = 0; weiter = false; adresse = location.href;
     if (link || wir || !vorher || steht === vorher) return;
-    mein = 0; const w = offen(); if (!w) return geh();   // der Eintrag eines Fensters, das längst zu ist
+    mein = 0; const w = offen(); if (!w) return geh(true);   // der Eintrag eines Fensters, das längst zu ist
     if (w.zurueck) w.zurueck(); else zurueck(w);
     gleich();
   });
