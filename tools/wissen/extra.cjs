@@ -306,7 +306,8 @@ for (const [page, file] of [["CC simulator", path.join(dir, "cc", "data", fs.rea
     if (!items.length || seenLog.has(sig)) continue;
     seenLog.add(sig);
     chunks.push({ kind: "changelog", id: page + " " + e.v, max: 2500, title: `${page} update ${e.v} (${e.date})`,
-      keys: `${page.toLowerCase()} update changelog new feature how does it work ${e.v}`,
+      // "latest changes" meint immer die neueste Version, auch wenn das Wort in ihrem Text nicht vorkommt
+      keys: `${page.toLowerCase()} update changelog new feature how does it work ${e.v}${e === log[0] ? " latest changes letzte Änderungen" : ""}`,
       text: `Update log of the ${page} page of the Fly High Hub, version ${e.v} (${e.date}). Newer versions override older ones.\n` + items.map((x) => "- " + x).join("\n") });
     const pk = items.filter((x) => /\bPeak\b/.test(x));
     if (pk.length) chunks.push({ kind: "changelog", id: "Peak simulator " + e.v, max: 2500, title: `Peak simulator update ${e.v} (${e.date})`,
