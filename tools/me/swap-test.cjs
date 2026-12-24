@@ -109,6 +109,10 @@ const swapOf = (data, reg, o, id) => { const r = S.plan(data, Object.assign({ re
   const alt = Object.assign({}, D); delete alt.steps; alt.reso = { cc: { gl: { [KORAI]: { m: { [KORAI]: 3.8 } } } } };
   let y = null; try { y = S.plan(alt, Object.assign({ reg: 'gl' }, o)); S.text(alt, y, 'de'); } catch (e) { console.log(e); }
   ok(y && y.swap.cc.length && y.swap.cc.every(q => !q.measured && q.d == null), 'alte Datendatei ohne die neuen Stufen: kein Absturz, "nicht gemessen" statt der alten Zahl');
+  // Global hatte das Event noch nie (Platzhalter 2055 in den Tabellen). Bis 24.12.2026 stand dort Japans Termin
+  const jp = S.plan(D, Object.assign({ reg: 'jp' }, konto(team('jp', KORAI), null, [[FREI, 14]]))), ohne = S.plan(D, Object.assign({ reg: 'gl' }, o, { sk: null })).swap;
+  ok(!r.swap.last && !ohne.last && ohne.jp && r.swap.jp && jp.swap.last && jp.swap.last[0] === r.swap.jp[0], 'Termin: Global hatte noch keinen, Japans letzter steht dabei');
+  ok(/in Global gab es das noch nicht/i.test(S.text(D, r, 'de')) && /Global has not had it yet/.test(S.text(D, r, 'en')) && !/has not had it yet/.test(S.text(D, jp, 'en')), 'Kurztext sagt es für Global, für Japan nicht');
   ok(S.plan(D, Object.assign({ reg: 'gl' }, o, { sk: null })).swap.err === 'noskills' && S.plan(Object.assign({}, D, { swap: null }), Object.assign({ reg: 'gl' }, o)).swap.err === 'nodata', 'ohne Skill-Stufen oder Event-Daten: dieselben Fehler-Kennungen');
 }
 // ---------------------------------------------------------------- 6. „Meine Karten“ legt im CC-Simulator Standardspieler an (alle Skills voll): Das sind keine bekannten Kopien
