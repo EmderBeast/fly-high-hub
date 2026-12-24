@@ -58,8 +58,14 @@
   const saveOpts = o => { try { localStorage.setItem(OPT_KEY, JSON.stringify(o)); } catch (e) {} };
 
   // ---- Daten der Seite
+  // Tragen in einem Reiter von „Beste Teams“ noch alle die Potentials des Originals, mit demselben Coach? Andere Wechsel oder Memories stören nicht
+  const asMade = (T, O) => {
+    const all = X => Object.values(X.slots).concat(X.libero, X.bench).filter(Boolean), was = new Map(all(O).map(p => [p.id, p])), j = JSON.stringify;
+    const coach = X => { const c = X.coach || {}; return j([c.id, c.target, c.lv, c.level, c.basic, (c.pas || []).map(q => j(q)).sort()]); };
+    return coach(T) === coach(O) && all(T).every(p => was.has(p.id) && j(p.pot) === j(was.get(p.id).pot));
+  };
   function state() {
-    try { const a = H().ccApi && H().ccApi(); if (a && a.S && a.S.team) { const t = (a.S.teams || [])[a.S.cur]; return {team: a.S.team, name: a.S.teamName || 'Team', result: a.isStale && a.isStale() ? null : a.S.result, cc: a.S.cc, cheer: a.S.cheer, fix: t && t.fixed && t.pm && t.team === a.S.team ? t : null}; } } catch (e) {}
+    try { const a = H().ccApi && H().ccApi(); if (a && a.S && a.S.team) { const t = (a.S.teams || [])[a.S.cur]; return {team: a.S.team, name: a.S.teamName || 'Team', result: a.isStale && a.isStale() ? null : a.S.result, cc: a.S.cc, cheer: a.S.cheer, fix: t && t.fixed && t.pm && t.team === a.S.team && a.origTeam && asMade(t.team, a.origTeam(t.fixed)) ? t : null}; } } catch (e) {}
     try { const x = H().ccState && H().ccState(); if (x && x.team) return {team: x.team, name: x.teamName || 'Team'}; } catch (e) {}
     const pr = get('profiles', null), pk = get('prof', 'mine'), p = pr && pr[pk], t = p && p.teams && p.teams[p.cur];
     if (t && t.team) return {team: t.team, name: t.name || 'Team', cheer: p.cheer, cc: get('cc', null)};
@@ -166,7 +172,7 @@
     const ev = subSteps(T); if (!ev.length) return card(l.subs + ' (0/4)', muted(l.noSubs));
     const res = (id, t) => { const p = playerOf(T, id); return [t, p && p.R != null ? 'R' + p.R : ''].filter(Boolean).join(' · '); };
     const row = e => `<div class="ts-sub2" style="--c:${e.col}">${who(e.inn, res(e.inn, l.inTxt), 50)}<span class="ts-for">${esc(l.forW)}</span>${who(e.out, res(e.out, e.s ? l.pos(e.s) : ''), 50)}</div>`;
-    return card(l.subs + ' (' + ev.length + '/4)', [...new Set(ev.map(e => e.n))].map(n => `<div class="ts-rg"><div class="ts-rh"><b>${esc(l.after(n))}</b></div>${ev.filter(e => e.n === n).map(row).join('')}</div>`).join(''));
+    return card(l.subs + ' (' + ev.filter(e => e.s).length + '/4)', [...new Set(ev.map(e => e.n))].map(n => `<div class="ts-rg"><div class="ts-rh"><b>${esc(l.after(n))}</b></div>${ev.filter(e => e.n === n).map(row).join('')}</div>`).join(''));
   }
   function partLibero(T, l) {
     const id = T.libero && T.libero.id, lf = T.liberoFor || 'MB';
@@ -228,13 +234,14 @@
   const rimTop = off => Math.min(5 + Math.abs(off) * .34, 15), rimLow = off => 230 - Math.abs(off) * .3;
   // mehrere Pfeile auf dieselbe Karte: nebeneinander; num = unter der Karte sitzt in der Mitte die Positionsnummer
   const SPREAD = {free: [[0], [-34, 34], [-30, 0, 30], [-45, -15, 15, 45]], num: [[34], [-34, 34], [-34, 31, 63], [-63, -31, 31, 63]]};
-  // die Wechsel der Reihe nach, mit dem Platz, auf dem der Ausgewechselte dann steht (L = Libero); unmögliche Wechsel haben keinen
+  // die Wechsel der Reihe nach, mit dem Platz, auf dem der Ausgewechselte dann steht (L = Libero); unmögliche Wechsel haben keinen.
+  // Der Simulator macht höchstens vier in einem Match (maxSubs), unmögliche zählen dabei nicht: Ein fünfter fehlt auch im Bild.
   function subSteps(T) {
-    const cur = {L: T.libero ? +T.libero.id : 0}; for (let s = 1; s <= 6; s++) cur[s] = T.slots && T.slots[s] ? +T.slots[s].id : 0;
+    const cur = {L: T.libero ? +T.libero.id : 0}; let n = 0; for (let s = 1; s <= 6; s++) cur[s] = T.slots && T.slots[s] ? +T.slots[s].id : 0;
     return (T.subs || []).filter(x => x && x.out && x.in).slice().sort((a, b) => (+a.afterRally || 1) - (+b.afterRally || 1)).map((x, i) => {
       const s = Object.keys(cur).find(k => cur[k] === +x.out) || ''; if (s) cur[s] = +x.in;
       return {i, s, n: +x.afterRally || 1, inn: +x.in, out: +x.out, col: ARC[i % ARC.length]};
-    });
+    }).filter(e => !e.s || ++n <= 4);
   }
   // Memory als kleines Bild mit der Stufe als römische Zahl in der Ecke, bei jedem Spieler auf Feld und Bank (Emder 24.12.2026), wie im Team-Bild
   // des Discord-Bots. Wer keine trägt, zeigt nichts. Unter dem Bild liegt das Zeichen der Art, falls das Bild nicht lädt.
@@ -373,12 +380,14 @@ ${R} .bdot{position:absolute;width:${HEAD}px;height:${HEAD}px;margin:0;zoom:1;--
     if (s === false) throw new Error('save'); return s ? l.ok : '';
   }
   const fileName = n => { const d = new Date(), z = x => String(x).padStart(2, '0'); return 'HFH_CC_Team_' + (String(n || 'Team').normalize('NFKD').replace(/[^\w\-]+/g, '_').replace(/^_+|_+$/g, '') || 'Team') + '_' + d.getFullYear() + '-' + z(d.getMonth() + 1) + '-' + z(d.getDate()) + '.png'; };
-  const W = 1280;
-  const ready = el => Promise.all([...el.querySelectorAll('img')].map(im => im.complete ? (im.decode ? im.decode().catch(() => 0) : 0) : new Promise(r => { im.onload = im.onerror = r; })));
+  const W = 1280, NIX = 'data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7';   // NIX = ein durchsichtiges Pixel, falls ein Bild erst beim Abfotografieren nicht mehr zu holen ist
+  // wartet auf alle Bilder. Eins, das nicht lädt, kommt weg: Sonst scheitert das ganze Team-Bild daran. Darunter liegt das Zeichen der Art oder nichts
+  const ready = el => Promise.all([...el.querySelectorAll('img')].map(im => im.complete && im.naturalWidth ? (im.decode ? im.decode().catch(() => 0) : 0)
+    : im.complete ? im.remove() : new Promise(r => { im.addEventListener('load', r); im.addEventListener('error', () => { im.remove(); r(); }); })));
   // ein Teil der Seite als Bild (gleiche Breite am PC und Handy)
   async function snap(h2i, el, width, filter) {
     const w = el.getBoundingClientRect().width || 1, pr = width * 2 / w;
-    const opt = {pixelRatio: pr, cacheBust: false, filter, style: {margin: '0', transform: 'none'}};
+    const opt = {pixelRatio: pr, cacheBust: false, filter, imagePlaceholder: NIX, style: {margin: '0', transform: 'none'}};
     await h2i.toPng(el, Object.assign({}, opt, {pixelRatio: 1}));   // erster Lauf lädt die Bilder (Safari braucht das)
     return h2i.toPng(el, opt);
   }

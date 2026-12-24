@@ -19,7 +19,7 @@ const LONG = ['cc/uebergabe', 'me/vergleich', 'peak/oppcd', 'com/e2e', 'hub/team
 const PAGES = ['tools/smoke/smoke.cjs', '.'];                       // der Seitentest öffnet selbst vier Fenster, darum läuft er zum Schluss allein
 const LIMIT = { 'tools/smoke/smoke.cjs': 900 };                     // Sekunden, sonst 240
 // Mit --schnell nur bei Änderungen in diesen Ordnern: beide spielen Tausende Peak-Matches und brauchen 15 bis 45 Sekunden
-const ONLY_IF = { 'tools/peak/cal2212-test.cjs': /^(sim|peak|tools\/(sim|peak))\//, 'tools/peak/oppcd-test.cjs': /^(sim|peak|tools\/(sim|peak))\// };
+const ONLY_IF = { 'tools/peak/cal2212-test.cjs': /^(sim|peak|tools\/(sim|peak))\//, 'tools/peak/oppcd-test.cjs': /^(sim|peak|tools\/(sim|peak))\//, 'tools/cc/teambild-plan-test.cjs': /^(cc\/teamshot\.js|tools\/cc\/teambild)/ };
 
 function find(dir, out = []) {
   for (const e of fs.readdirSync(path.join(ROOT, dir), { withFileTypes: true })) {

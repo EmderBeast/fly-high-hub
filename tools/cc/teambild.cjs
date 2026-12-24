@@ -12,7 +12,7 @@
 //     --potentials perfekt|normal   womit sie rechnen (Standard perfekt, wie die Zahlen in Discord und in den Videos). Die Seite selbst startet mit normal. Es steht im Bild
 //   --boss <art>       Specialty des Gegners: receive, power, quick, block oder none (keine). Fehlt sie, gilt die aus der Datei
 //   --region gl|jp     mit den Werten welches Servers gerechnet wird. glf = das künftige Global. Fehlt sie, gilt die aus der Datei
-//   --matches <n>      wie viele Matches simuliert werden (Standard 600). Höchster und niedrigster Score hängen davon ab: vergleichbar sind nur Bilder mit gleich vielen
+//   --matches <n>      wie viele Matches simuliert werden, 10 bis 3000 wie auf der Seite (Standard 600). Höchster und niedrigster Score hängen davon ab: vergleichbar sind nur Bilder mit gleich vielen
 //   --titel "…"        Überschrift (Standard: der Name aus der Datei)          --sprache de|en   (Standard en)
 //   --aus <datei.png>  Ziel (Standard team.png im aktuellen Ordner)
 //   --mit coach,cheer  weitere Kästen: coach, cheer, bonds, serve. Ohne den Schalter sieht jedes Bild gleich aus, bitte nur auf Wunsch
@@ -35,7 +35,7 @@ if (O.team) {
 const last = (O.best || '').slice(-1), CC = file.cc || {}, boss = (O.boss || { r: 'receive', p: 'power', q: 'quick', b: 'block' }[last] || CC.oppSpecialty || '').toLowerCase(), region = (O.region || (O.best ? (O.best[2] === 'g' ? 'gl' : 'jp') : CC.region) || '').toLowerCase();
 if (!OPPS.includes(boss)) stop(`--boss fehlt oder ist falsch („${boss}“), möglich sind ${OPPS.join(', ')}`); if (!['gl', 'jp', 'glf'].includes(region)) stop(`--region fehlt oder ist falsch („${region}“), möglich sind gl, jp und glf`);
 const runs = +(O.matches || 600), lang = O.sprache || 'en', out = path.resolve(O.aus || 'team.png'), mit = (O.mit || '').split(',').filter(Boolean), pots = O.potentials || 'perfekt';
-if (!(runs >= 1 && runs <= 20000 && Number.isInteger(runs))) stop('--matches muss eine Zahl von 1 bis 20000 sein'); if (!['de', 'en'].includes(lang)) stop('--sprache kennt de und en'); if (mit.some(k => !EXTRA.includes(k))) stop('--mit kennt ' + EXTRA.join(', ')); if (!/\.png$/i.test(out)) stop('--aus muss auf .png enden'); if (!['perfekt', 'normal'].includes(pots) || (O.potentials && !O.best)) stop('--potentials kennt perfekt und normal und gilt nur mit --best');
+if (!(runs >= 10 && runs <= 3000 && Number.isInteger(runs))) stop('--matches muss eine ganze Zahl von 10 bis 3000 sein'); if (!['de', 'en'].includes(lang)) stop('--sprache kennt de und en'); if (mit.some(k => !EXTRA.includes(k))) stop('--mit kennt ' + EXTRA.join(', ')); if (!/\.png$/i.test(out)) stop('--aus muss auf .png enden'); if (!['perfekt', 'normal'].includes(pots) || (O.potentials && !O.best)) stop('--potentials kennt perfekt und normal und gilt nur mit --best');
 
 const web = /^https?:/.test(O.hub || ''), ROOT = web ? '' : path.resolve(O.hub || path.join(__dirname, '..', '..')), own = path.join(__dirname, 'teamshot.js');
 if (!web && !fs.existsSync(path.join(ROOT, 'cc/index.html'))) stop(`${ROOT} ist kein Hub-Ordner, bitte mit --hub angeben (git clone --depth 1 https://github.com/EmderBeast/fly-high-hub)`);
@@ -59,7 +59,11 @@ const server = http.createServer((q, r) => {
       const a = HFH.ccApi(), S = a.S; for (let i = 0; i < 1200 && S.running; i++) await new Promise(k => setTimeout(k, 50));   // die Seite rechnet beim Öffnen selbst schon einmal
       if (best) { const i = S.teams.findIndex(t => t.fixed === best || t.name === best); if (i < 0) return { bad: `„${best}“ gibt es auf dieser Seite nicht` }; a.switchTeam(i); }
       else {
-        const T = a.migrateTeam(team) || team, no = Object.values(T.slots).concat(T.libero, T.bench || []).filter(x => x && x.id && !HFH.DATA.charById[x.id]).map(x => x.id); if (no.length) return { bad: 'unbekannte Karten: ' + no.join(', ') };
+        // migrateTeam lässt still weg, was nicht geht. Hier soll es auffallen, deshalb zählt vorher und nachher
+        const ids = X => [...Object.values(X.slots), X.libero, ...(X.bench || [])].filter(x => x && x.id).map(x => +x.id), subs = X => (X.subs || []).filter(x => x && x.in && x.out), was = ids(team), no = was.filter(id => !HFH.DATA.charById[id]), twice = was.filter((id, i) => was.indexOf(id) !== i);
+        if (no.length) return { bad: 'unbekannte Karten: ' + no.join(', ') }; if (twice.length) return { bad: 'doppelt im Team: ' + twice.join(', ') };
+        const lost = subs(team).filter(x => !was.includes(+x.in) || !was.includes(+x.out)); if (lost.length) return { bad: 'ein Wechsel nennt Karten, die nicht im Team stehen: ' + lost.map(x => `${x.in} für ${x.out}`).join(', ') };
+        const T = a.migrateTeam(team) || team;
         if (![1, 2, 3, 4, 5, 6].every(i => T.slots[i] && T.slots[i].id)) return { bad: 'auf dem Feld fehlt ein Spieler' }; a.fixMems(T); S.team = T; S.teams[S.cur] = Object.assign({}, S.teams[S.cur], { name: title || 'Team', team: T, pm: '' });   // bleibt ein Reiter von „Beste Teams“ (volle Cheers und Bonds), aber mit eigenen Potentials
       }
       const T = S.team; if (title) S.teamName = title;

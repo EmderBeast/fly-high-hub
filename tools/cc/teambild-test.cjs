@@ -2,8 +2,9 @@
 //   1. Spielfeld: Jeder Bankspieler zeigt seine Resonanz, jeder Spieler auf Feld und Bank seine Memory mit der Stufe (wer keine trägt, nichts), und sie verdeckt nichts. Karten, Nummern, Köpfe und Schilder stehen genau dort, wo der Plan sie erwartet, am PC wie am Handy. Die Karten stehen nicht weiter auseinander als in der Aufstellung der Seite
 //   2. Pfeile und Schilder ändern an den Karten und Nummern kein Pixel, die Namen in den Schildern sind ganz zu lesen
 //   3. Durchschnitt, höchster und niedrigster Score stehen immer im Bild, mit Zahl der Matches und dem Gegner, gegen den gerechnet wurde (auch wenn ein Skript den Gegner wechselt, ohne die Seite neu zu zeichnen)
-//   4. Unter dem Namen steht, was es in der Region noch nicht gibt (Karten und Memories, mit Datum aus dem Release-Plan), sonst nichts. „Beste Teams“ nennen, ob mit perfekten oder durchschnittlichen Potentials gerechnet ist
+//   4. Unter dem Namen steht, was es in der Region noch nicht gibt (Karten und Memories, mit Datum aus dem Release-Plan), sonst nichts. „Beste Teams“ nennen, ob mit perfekten oder durchschnittlichen Potentials gerechnet ist, aber nur solange Potentials und Coach die des Originals sind
 //   5. Kästen: Specialty über den Wechseln links, Libero-Wechsel über dem Angriff rechts, beide Spalten enden auf gleicher Höhe, mit 0 bis 4 Wechseln und jeder Auswahl
+//   6. Ein Memory-Bild, das nicht lädt, lässt nicht das ganze Team-Bild scheitern: Dort steht dann das Zeichen der Art
 // Run: node tools/cc/teambild-test.cjs [hub-root]   (braucht playwright). Ohne private Daten.
 const { chromium } = require('playwright'); const http = require('http'); const fs = require('fs'); const path = require('path');
 const ROOT = path.resolve(process.argv[2] || path.join(__dirname, '..', '..'));
@@ -17,9 +18,10 @@ let fail = 0; const ok = (c, m) => { console.log((c ? 'ok   ' : 'FAIL ') + m); i
 
 (async () => {
   await new Promise(k => server.listen(0, '127.0.0.1', k)); const BASE = `http://127.0.0.1:${server.address().port}`, b = await chromium.launch();
-  const open = async (lang, phone) => {
+  const open = async (lang, phone, fehlt) => {
     const c = await b.newContext({ viewport: phone ? { width: 390, height: 844 } : { width: 1400, height: 1000 }, isMobile: !!phone, hasTouch: !!phone, locale: { de: 'de-DE', fr: 'fr-FR' }[lang] || 'en-US', serviceWorkers: 'block' }), p = await c.newPage(); p.errs = []; p.on('pageerror', e => p.errs.push(String(e.message || e)));
     await p.addInitScript(l => { try { localStorage.setItem('hfh:lang', l); localStorage.setItem('hfh-cc-sim-v1:tutOff', 'true'); localStorage.setItem('hfh-cc-sim-v1:prof', '"best"'); } catch (e) { /* ohne Speicher */ } }, lang);
+    if (fehlt) await p.route(fehlt, r => r.fulfill({ status: 404, body: '' }));
     await p.goto(BASE + '/cc/index.html#lineup', { waitUntil: 'load' }); await p.waitForFunction(() => window.HFH && HFH.ccApi && window.HFH_TEAMSHOT && document.querySelector('#court .bslot') && document.querySelector('#court .tshot-w'), null, { timeout: 60000 }); await p.waitForTimeout(600);
     // vier Wechsel, davon zwei nacheinander auf demselben Platz (aus den Karten des ersten Bestteams); die Bilder entstehen hier nicht, das Bild wird vor dem Abfotografieren gelesen
     await p.evaluate(() => {
@@ -110,13 +112,15 @@ let fail = 0; const ok = (c, m) => { console.log((c ? 'ok   ' : 'FAIL ') + m); i
       const put = (id, jp, glob) => { const i = plan.findIndex(c => c.id === id), c = { ...(plan[i] || { id }), jp, gl: glob }; if (i < 0) plan.push(c); else plan[i] = c; }, shot = async r => { S.cc.region = r; S.result = null; S.resultKey = null; a.renderAll(); await k.build(o); return SHOT.later; };
       out.heute = [await shot('gl'), all.some(q => !gl(q.id))]; out.gear = SHOT.head;
       put(A, year + '-01-08', null); put(B, '2025-01-01', null); put(C, year + '-02-05', year + '-06-03'); m.memory = { id: M.id, lv: 5 }; out.jp = await shot('jp'); HFH.isGlobal = id => ![A, C].includes(id) && gl(id); out.gl = await shot('gl'); HFH.isGlobal = gl;
-      plan.splice(0, plan.length, ...keep); all.forEach((q, i) => { q.memory = worn[i]; }); S.cc.region = reg; S.result = null; a.renderAll(); return { ...out, A: nm(A), C: nm(C), year };
+      plan.splice(0, plan.length, ...keep); all.forEach((q, i) => { q.memory = worn[i]; });
+      const P1 = T.slots[1], pot = P1.pot, coach = T.coach; P1.pot = null; await shot(reg); out.eigen = [SHOT.head]; P1.pot = pot; T.coach = { ...coach, lv: 1 }; await shot(reg); out.eigen.push(SHOT.head); T.coach = coach; await shot(reg); out.wieder = SHOT.head; S.cc.region = reg; S.result = null; a.renderAll(); return { ...out, A: nm(A), C: nm(C), year };
     });
     const de = lang === 'de', day = (d, m) => new Date(z.year, m, d).toLocaleDateString(de ? 'de-DE' : 'en-US', { day: 'numeric', month: 'short', year: 'numeric' }), mem = de ? 'Memory' : 'memory', has = x => z.jp.includes(x);
     ok(z.heute[1] ? z.heute[0] : !z.heute[0], `${who}: ${z.heute[1] ? 'was es in Global noch nicht gibt, steht da' : 'gibt es alle Karten schon, steht nichts da'}`);
     ok(z.jp.startsWith(de ? 'Noch nicht in Japan:' : 'Not out yet in Japan:') && has(`${z.A} (${day(8, 0)})`) && has(`${z.C} (${mem}, ${day(5, 1)})`) && z.jp.split('(').length === 3, `${who}: „${z.jp}“`);
     ok(z.gl.startsWith(de ? 'Noch nicht in Global:' : 'Not out yet in Global:') && z.gl.includes(z.A) && !z.gl.includes(z.A + ' (') && z.gl.includes(`${z.C} (${mem}, ${day(3, 5)})`), `${who}: ohne Termin nur der Name („${z.gl}“)`);
     ok(z.gear.includes(de ? 'durchschnittliche Potentials, durchschnittlicher Coach' : 'average potentials, average coach'), `${who}: „${z.gear}“`);
+    ok(z.wieder.includes('Potentials') || z.wieder.includes('potentials'), `${who}: andere Wechsel ändern daran nichts`); ok(z.eigen.every(x => x.length > 5 && !/potentials/i.test(x)), `${who}: mit eigenen Potentials oder eigenem Coach steht es nicht mehr da („${z.eigen.join('“, „')}“)`);
     // 5: Kästen
     const g = await p.evaluate(async () => {
       const T = HFH_TEAMSHOT, all = ['spec', 'subs', 'libero', 'attack', 'serve', 'coach', 'cheer', 'bonds'], bad = []; let n = 0, four = null;
@@ -130,6 +134,14 @@ let fail = 0; const ok = (c, m) => { console.log((c ? 'ok   ' : 'FAIL ') + m); i
     ok(!g.bad.length, `${who}: ${g.n} Auswahlen, beide Spalten enden gleich, Specialty über Wechsel, Libero-Wechsel über Angriff${g.bad.length ? ': ' + g.bad.slice(0, 3).join(' | ') : ''}`);
     ok(JSON.stringify(g.four) === '[["spec","subs"],["libero","attack"]]', `${who}: mit vier Wechseln genau wie in der Skizze (${JSON.stringify(g.four)})`);
     ok(!p.errs.length, `${who}: keine Skriptfehler${p.errs.length ? ': ' + p.errs.slice(0, 3).join(' | ') : ''}`); await p.context().close();
+  }
+  // 6: mit der echten Bildfunktion, alle Memory-Bilder fehlen
+  {
+    const p = await open('en', false, /\/img\/2\d{5}-/), r = await p.evaluate(async () => {
+      const T = HFH_TEAMSHOT, s = T.stage({}); await new Promise(k => setTimeout(k, 800)); const m = [...s.stage.querySelectorAll('.tsc-m')], leer = m.length > 8 && m.every(x => !x.querySelector('img') && x.querySelector('svg')); s.root.remove();
+      delete window.htmlToImage; try { const q = await T.build({ ...Object.fromEntries(T.parts.map(k => [k, false])), court: true, arrows: true }); return { leer, kb: Math.round(q.blob.size / 1024) }; } catch (e) { return { leer, bad: String(e && e.message || e && e.type || e) }; }
+    });
+    ok(r.leer && r.kb > 200, `fehlen die Memory-Bilder, steht dort das Zeichen der Art, und das Team-Bild entsteht trotzdem (${r.kb ? r.kb + ' KB' : r.bad})`); await p.context().close();
   }
   await b.close(); server.close(); console.log(fail ? `${fail} FAIL` : 'alles in Ordnung'); process.exit(fail ? 1 : 0);
 })().catch(e => { console.log('FAIL ' + (e.stack || e)); process.exit(1); });

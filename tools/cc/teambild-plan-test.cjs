@@ -35,7 +35,7 @@ const card = q => POLY.map(([x, y]) => [q.x - KW / 2 + x, q.y + y]);
 const PLACES = ['L', '1', '2', '3', '4', '5', '6'], bad = {}, seen = { plans: 0, tracks: 0 };
 const say = (k, T) => { (bad[k] = bad[k] || []).push(JSON.stringify(T.subs.map(s => `${s.out}>${s.in}@${s.afterRally}`))); };
 function check(T) {
-  const P = plan(T, true), n = T.subs.length; seen.plans++;
+  const P = plan(T, true), n = Math.min(4, T.subs.filter(x => x.out < 900).length); seen.plans++;
   if (P.ev.length !== n) say('Pfeil fehlt', T);
   const slots = Object.entries(P.slots), cards = slots.map(([s, q]) => ({ s, P: card(q), box: { l: q.x - KW / 2 + 4, r: q.x + KW / 2 - 4, t: q.y + 4, b: q.y + KH - 4 }, marks: MARKS.map(([l, t, r, b]) => ({ l: q.x - KW / 2 + l, r: q.x - KW / 2 + r, t: q.y + t, b: q.y + b })) }));
   const nums = slots.filter(([s]) => s !== 'L').map(([, q]) => ({ l: q.x - 11, r: q.x + 11, t: q.y + KH, b: q.y + KH + 22 }));
@@ -76,6 +76,8 @@ function team(places, bench, mode) {
 }
 const seqs = [[]]; for (let n = 1, last = [[]]; n <= 4; n++) { last = last.flatMap(a => PLACES.map(p => a.concat(p))); seqs.push(...last); }
 for (const bench of [6, 4]) for (const mode of ['', 'back', 'twice']) for (const q of seqs) { if (mode && q.length < 3) continue; check(team(q, bench, mode)); }
+// mehr als vier Wechsel macht der Simulator in einem Match nicht: Gezeichnet werden die ersten vier, unmögliche dazwischen zählen nicht mit
+for (const q of [...PLACES.map(p => Array(6).fill(p)), ['6', '6', '6', '6', '1'], ['1', '2', '3', '4', '5', '6'], ['L', '6', 'L', '6', 'L']]) for (const quer of [false, true]) { const T = team(q, 6, ''); if (quer) T.subs.splice(1, 0, { out: 998, in: 999, afterRally: 1 }); try { check(T); } catch (e) { say('Absturz (' + e.message + ')', T); } }
 // Nummern und Köpfe auch ohne Pfeile frei
 for (const bench of [0, 3, 6]) { const P = plan(team([], bench, ''), false); if (P.ev.length || P.rows.length !== bench || P.rows.some(r => r.y < 35 || r.y > P.H - 35) || Math.max(...Object.values(P.slots).map(q => q.x)) + KW / 2 > MEM[0] - 6) { (bad['ohne Pfeile falsch'] = bad['ohne Pfeile falsch'] || []).push(String(bench)); } }
 const keys = Object.keys(bad); keys.forEach(k => console.log(`FAIL ${k}: ${bad[k].length}×, z. B. ${bad[k][0]}`));
