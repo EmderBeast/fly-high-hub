@@ -2,24 +2,27 @@
 // Regeln:
 // - Online immer zuerst das Netz für Seiten, JS, CSS und Daten (sie haben keinen Hash im Namen, Updates sollen sofort ankommen).
 //   Der Cache ist nur der Ersatz, wenn das Netz weg ist.
-// - Bilder und 3D-Modelle: erst Cache, sonst Netz (sie ändern sich unter ihrem Namen praktisch nie, siehe _headers).
+// - Bilder und 3D-Modelle (/3d/models/, .json): erst Cache, sonst Netz (sie ändern sich unter ihrer Adresse praktisch nie, siehe
+//   _headers; ein geändertes Modell kommt mit ?r=…). Halle und Bewegungen (/3d/hall/, /3d/anim/) haben keine Nummer: Netz zuerst.
 // - NIE angefasst (gehen direkt ans Netz, ohne Service Worker): /api/* (Discord-Login, Konto-Sync, Chat), /chat-api/*, /tools/*,
 //   /wiki/vid/* (Videos, Range-Anfragen), alles außer GET, fremde Seiten (Schriften, Discord), Anfragen mit Range-Kopf.
 // - Vorab geladen wird nur die kleine Hülle. Wiki/CC/Peak landen erst nach dem ersten Besuch im Cache (CC ist mehrere MB groß).
 // Neue Fassung: VERSION hochzählen, dann räumt "activate" die alten Caches weg.
-const VERSION = "2026-12-23c";
+const VERSION = "2026-12-24a";
 const SHELL = "hub-shell-" + VERSION, PAGES = "hub-pages-" + VERSION, IMG = "hub-img-" + VERSION;
 const IMG_MAX = 1500;            // so viele Bilder/Modelle höchstens, die ältesten fliegen raus
 const BIG = 12 * 1024 * 1024;    // größere Antworten nicht speichern
 const NAV_WAIT = 8000;           // so lange auf das Netz warten, wenn eine gespeicherte Seite da ist
 
+// Alles, was index.html beim Start lädt (tools/hub/offline-test.cjs vergleicht es mit der Seite)
 const PRECACHE = [
-  "/", "/hub/theme.css", "/hub/shell.css", "/hub/shell.js", "/hub/pagehead.js", "/hub/wrong.js", "/hub/calendar.js", "/hub/account.css", "/hub/account.js", "/hub/pwa.js",
-  "/chat/chat.css", "/search/search.css", "/favicon.ico", "/favicon-32.png", "/apple-touch-icon.png",
+  "/", "/fonts/fonts.css", "/hub/theme.css", "/hub/shell.css", "/hub/account.css", "/chat/chat.css", "/search/search.css",
+  "/hub/stats.js", "/hub/android-sync.js", "/hub/account.js", "/hub/wrong.js", "/hub/calendar.js", "/hub/shell.js", "/hub/pwa.js", "/hub/pagehead.js",
+  "/chat/chat.js", "/search/search.js", "/status/hint.js", "/favicon.ico", "/favicon-32.png", "/apple-touch-icon.png",
   "/manifest.webmanifest", "/img/app/icon-192.png"
 ];
 const SKIP = /^\/(api|chat-api|tools|wiki\/vid)(\/|$)|\.apk$/;   // .apk = App-Download, nie aus dem Cache
-const IS_IMG = /\.(png|jpe?g|webp|gif|svg|ico|avif|glb|gltf|bin|ktx2|woff2?)$/i;
+const IS_IMG = /\.(png|jpe?g|webp|gif|svg|ico|avif|glb|gltf|bin|ktx2|woff2?)$|^\/3d\/models\//i;
 
 self.addEventListener("install", e => {
   e.waitUntil(caches.open(SHELL).then(c => Promise.all(PRECACHE.map(u =>
@@ -45,13 +48,25 @@ function trim() {
   if (trimming) return; trimming = true;
   caches.open(IMG).then(c => c.keys().then(ks => Promise.all(ks.slice(0, Math.max(0, ks.length - IMG_MAX)).map(k => c.delete(k))))).finally(() => { trimming = false; });
 }
+// [Überschrift, Text, Knopf, Weg zur Startseite] in den Sprachen des Hubs
+const OFFLINE = {
+  en: ["You are offline", "This page is not saved on your device yet. Pages you have opened before also work without internet.", "Try again", "Main page"],
+  de: ["Du bist offline", "Diese Seite ist auf deinem Gerät noch nicht gespeichert. Seiten, die du schon einmal geöffnet hast, gehen auch ohne Internet.", "Nochmal versuchen", "Startseite"],
+  es: ["Estás sin conexión", "Esta página aún no está guardada en tu dispositivo. Las páginas que ya has abierto también funcionan sin internet.", "Intentar de nuevo", "Página principal"],
+  fr: ["Tu es hors ligne", "Cette page n’est pas encore enregistrée sur ton appareil. Les pages déjà ouvertes marchent aussi sans internet.", "Réessayer", "Page d’accueil"],
+  pt: ["Você está offline", "Esta página ainda não está salva no seu aparelho. As páginas que você já abriu também funcionam sem internet.", "Tentar de novo", "Página inicial"]
+};
 function offlinePage() {
-  return new Response(`<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Fly High Hub – offline</title>
-<body style="margin:0;min-height:100vh;display:grid;place-items:center;background:#0b1c27;color:#e8f1f6;font:16px system-ui,sans-serif;text-align:center">
-<div style="padding:24px;max-width:420px"><div style="font-size:42px">📡</div><h1 style="font-size:20px">Offline</h1>
-<p>Diese Seite war noch nicht gespeichert. Seiten, die du schon einmal geöffnet hast, gehen auch ohne Internet.</p>
-<p style="opacity:.7">This page isn't saved yet. Pages you have opened before also work without internet.</p>
-<button onclick="location.reload()" style="margin-top:8px;padding:10px 18px;border:0;border-radius:10px;background:#ffb02e;color:#111;font-weight:700">↻ Neu laden / Retry</button></div>`,
+  const [h, t, r, m] = OFFLINE.en;
+  return new Response(`<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${h} · Fly High Hub</title>
+<style>body{margin:0;min-height:100vh;display:grid;place-items:center;background:#07141c;color:#c6dbe2;font:16px/1.5 system-ui,sans-serif;text-align:center}main{padding:24px;max-width:420px}
+.i{font-size:42px}h1{font-size:22px;margin:8px 0;color:#fff}button,a{display:inline-block;margin:8px 4px 0;padding:12px 18px;border-radius:10px;font:700 16px system-ui,sans-serif;cursor:pointer;text-decoration:none}
+button{border:0;background:#ff9a2e;color:#14130f}a{border:1px solid #3b6a80;color:#fff}</style>
+<main><div class="i" aria-hidden="true">📡</div><h1>${h}</h1><p>${t}</p><button type="button">${r}</button><a href="/" target="_top">${m}</a></main>
+<script>(function () { var T = ${JSON.stringify(OFFLINE)}, l = "en", q = function (s) { return document.querySelector(s); };
+  try { l = localStorage.getItem("hfh:lang") === "de" ? "de" : localStorage.getItem("hfhtools:lang") || "en"; } catch (e) {} var t = T[l] || T.en;
+  document.documentElement.lang = T[l] ? l : "en"; document.title = t[0] + " · Fly High Hub"; q("h1").textContent = t[0]; q("p").textContent = t[1]; q("button").textContent = t[2]; q("a").textContent = t[3];
+  q("button").addEventListener("click", function () { location.reload(); }); addEventListener("online", function () { location.reload(); }); })();</script>`,
     { status: 503, headers: { "content-type": "text/html; charset=utf-8", "cache-control": "no-store" } });
 }
 // Gespeicherte Antwort suchen: erst genau, dann ohne ?… (z. B. "/?app=1" findet "/")
