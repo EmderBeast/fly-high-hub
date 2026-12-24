@@ -37,7 +37,7 @@ for (const [q, want] of [
   ["substitutions what stays after sub out", "Substitutions:"],
   ["how bonds work", "How bonds work"],
   ["codes", "Gift codes"],
-  ["all debuff cleansers in game", "Debuff cleansers"],
+  ["all debuff cleansers in game", "List: Debuff cleansers"],
   ["how accurate is the simulator", "How accurate is the CC simulator"],
   ["does the simulator match the real game", "How accurate is the CC simulator"],
   ["Wie genau ist der Simulator?", "How accurate is the CC simulator"],
@@ -49,11 +49,146 @@ assert.match(bannerOverview(DATA, new Date()), /Club Contest opponent school thi
 // Libero bei zwei Mittelblockern auf 5 und 6 ersetzt. Die Regel stand im Änderungsprotokoll und weit hinten in einem Video, die Suche zeigte beides nie.
 const FUNDE = JSON.parse(read("tools/wissen/fest/funde.json")).funde;
 const heads = (q) => [...searchWiki(DATA, q).matchAll(/^### (.*)$/gm)].map((m) => m[1]);
+const RAW_ID = new Map(DATA.release.map((x) => [x.name.toLowerCase(), x.id]));
 for (const f of FUNDE) {
   const c = DATA.chunks.find((x) => x.kind === "finding" && x.id === f.id); assert.ok(c, `Fund ${f.id} fehlt im Wissen`);
   for (const q of f.ask) assert.ok(heads(q).slice(0, 2).includes(c.title), `Fund „${f.id}“: die Frage „${q}“ findet nur ${JSON.stringify(heads(q))}`);
 }
 assert.ok(FUNDE.some((f) => f.id === "libero-two-middles"));
+// Vollständige Listen (listen.cjs): „Welche Karten …?“ muss die passende Liste ganz vorn finden. Anlass: Die Suche fand zu solchen Fragen nur
+// einzelne Karten, und der Bot nannte die ersten fünf „alle“. Nur Fragen nach dem Besten („best setter“) gehören weiter zu Tierlisten und Teams.
+const listOf = (t) => { const c = DATA.chunks.find((x) => x.kind === "list" && x.title.startsWith(`List: ${t}`)); assert.ok(c, `Liste „${t}“ fehlt`); return c; };
+for (const [want, ...asks] of [
+  ["who gives the opponent debuffs", "Which cards give the opponent debuffs?", "Welche Karten geben dem Gegner Debuffs?", "who applies debuffs", "debuffer cards"],
+  ["who lowers the opponent's block", "Who lowers the opponent's block?", "Wer senkt den Block vom Gegner?", "Which cards reduce the enemy's block stat?", "opponent block debuff"],
+  ["who lowers the opponent's receive", "Which players reduce the receive of the opponent?", "Welche Karten senken die Annahme des Gegners?"],
+  ["who weakens the opponent's spikers", "Who applies Enrage?", "Welche Karten schwächen den Angriff vom Gegner?"],
+  ["other debuffs on the opponent", "who can stop enemy ultimates", "cards that increase opponent cooldowns"],
+  ["stamina", "Which cards heal stamina?", "Who drains the opponent's stamina?", "Welche Karten heilen Ausdauer?", "Who can heal my spiker's stamina?", "Welche Spieler geben Ausdauer zurück?"],
+  ["which skills and resonances work from the bench", "Which cards work from the bench?", "Who buffs from the bench?", "Wer wirkt von der Bank?"],
+  ["who shortens the team's cooldowns", "Which cards reduce ultimate cooldowns for the team?", "Wer kürzt Abklingzeiten?", "cooldown reduction cards"],
+  ["who gives Team Morale", "Who gives Team Morale?", "Which cards have the Team Morale tag?", "Welche Karten geben Moral?", "Who gives the most morale?"],
+  ["team buffs: who raises Awareness and Reflex", "Which cards buff Awareness", "who increases crit rate for the team"],
+  ["team buffs: who raises Strength and Spirit", "Who raises Strength for the whole team?", "who gives strength to the whole team"],
+  ["team buffs: who raises Attack Technique and Defense Technique", "Who gives Attack Technique?"],
+  ["team buffs: who raises Basic Stats", "Which cards buff serve?", "Welche Karten machen das Team stärker?"],
+  ["team buffs: who raises Block and Set", "which cards increase set stat"],
+  ["unblockable spikes and dumps", "Which spikes can't be blocked?", "unblockable spikes", "which cards have unblockable ults", "Welche Angriffe kann man nicht blocken?"],
+  ["guaranteed PERFECT or Critical touches", "Which cards guarantee a perfect receive?"],
+  ["Debuff cleansers", "who removes debuffs", "Welche Karten entfernen Debuffs?"],
+  ["which cards have a block skill", "which cards have a block skill?", "Welche Karten haben einen Block-Skill?"], ["which cards have a serve skill", "Which players have a serve ultimate?"],
+  ["which cards have a set or setter dump skill", "Who has a setter dump?"], ["which cards have a spike", "which spikers have quick attack ults"],
+  ["all wing spikers", "All SP wing spikers", "Welche Außenangreifer gibt es?"], ["all middle blockers", "Which middle blockers are SP?"], ["all setters", "Welche Karten sind Zuspieler?", "which setters exist"],
+  ["all liberos", "list of all liberos", "how many liberos are in the game"],
+  ["all SP and UR cards", "SP list", "Welche SP-Karten gibt es?", "which UR cards exist", "Welche SP kommen noch?"],
+  ["all cards with the specialty Block", "Which cards have Block specialty?"], ["all cards with the specialty Receive", "Welche Karten haben Specialty Receive?"],
+  ["highest stats at Lv 80", "Which card has the highest block stat?", "Wer hat den höchsten Annahme-Wert?"],
+  ["all memories for liberos", "Which memories can a libero use?"],
+]) for (const q of asks) assert.ok(first(q).startsWith(listOf(want).title), `Listenfrage „${q}“ findet zuerst „${first(q)}“, erwartet „List: ${want}“`);
+for (const q of ["best setter in CC", "who is the best libero?", "Welcher Zuspieler ist der beste?", "Which memory for Korai?", "Wer nimmt auf Auto den Ball an?"]) assert.ok(!first(q).startsWith("List:"), `„${q}“ fragt nicht nach einer Liste: ${first(q)}`);
+// Wer drinstehen muss und wer nicht (je Liste an den Skilltexten nachgelesen). Die meisten Namen hier fehlten einmal, weil ihr Satz anders gebaut ist als die übrigen
+const textOf = (t) => (listOf(t), DATA.chunks.filter((x) => x.kind === "list" && x.title.startsWith(`List: ${t}`)).map((x) => x.text).join("\n"));
+for (const [t, yes, no] of [
+  ["stamina", ["Koshi Sugawara (After-School) (SP, Global 2026-02-04), S3", "Shinsuke Kita (SSR), R4", "Taketora Yamamoto (SR), S3", "Takanobu Aone (SSR), S1", "Bond KARASUNO Seniors"], ["Aran Ojiro (SSR), R4"]],
+  ["which skills and resonances work from the bench", ["Akira Kunimi (Sports Festival)", "Shinsuke Kita (SSR), R2", "Lev Haiba (Term-End)", "Akinori Konoha (School Festival)", "Satori Tendo (Winter Break) (SP, Global 2026-06-10), R4"], ["Kenjiro Shirabu (Blazing Beach)", "Kenma Kozume (Term-End)"]],
+  ["who shortens the team's cooldowns", ["Takanobu Aone (After-School) (SP, Global 2026-11-11), S1", "Kenjiro Shirabu (Blazing Beach)", "Reon Ohira (SSR), R4", "Coach Keishin Ukai", "Bond The Freak Quick (Shoyo Hinata [SSR card]"], ["Yu Nishinoya (After-School) (SP, Global 2026-01-21), S3"]],
+  ["unblockable spikes and dumps", ["Kenma Kozume (Sakura)", "Takeru Nakashima (UR, Japan 2025-09-26, Global ≈ 2027-03-24), S3"], ["Korai Hoshiumi"]],
+  ["who gives Team Morale", ["Kotaro Bokuto (UR, Global 2025-09-11), S1", "Keiji Akaashi (SSR), R2", "Haruki Komi (School Festival)"], []],
+  ["Debuff cleansers", ["Kotaro Bokuto (School Festival)", "Motoya Komori (Winter Break)", "Takehito Sasaya (SSR), R2", "Hitoshi Ginjima (Cleanup)"], []],
+  ["other debuffs on the opponent", ["Sachiro Hirugami (Winter Sports) (SP, Global 2026-08-05), R2: he performs a Jump Float Serve"], []],
+  ["team buffs: who raises Awareness and Reflex", ["Motoya Komori (UR, Global 2025-12-03), R4", "Bond Term-End"], ["Coach Norimune Kurosu"]],
+  ["team buffs: who raises Strength and Spirit", ["Tetsuro Kuroo (Fireworks Festival) (SP, Global 2026-04-01), S1", "Coach Ittetsu Takeda", "Coach Norimune Kurosu"], []],
+  ["team buffs: who raises Attack Technique and Defense Technique", ["Motoya Komori (UR, Global 2025-12-03), S1", "Osamu Miya (UR, Global 2025-10-08), R4", "Satori Tendo (Winter Break) (SP, Global 2026-06-10), R4"], []],
+  ["team buffs: who raises Power Attack", ["Takeharu Futamata (SR), R2", "Kenjiro Shirabu (SSR), S1", "Coach Tanji Washijo", "Coach Nobuteru Irihata"], ["Wakatoshi Ushijima (UR, Global 2025-08-28), S2", "Memory Power Attack Boost: ASAHI AZUMANE (SSR WS)"]],
+  ["team buffs: who raises Receive and Save", ["Motoya Komori (UR, Global 2025-12-03), S3", "Daichi Sawamura (Practice) (SR), S3"], ["Memory Set Boost: KENMA KOZUME (SSR S)"]],
+  ["team buffs: who raises Block and Set", ["Kanji Koganegawa (Practice) (SR), S3", "Takeharu Futamata (SR), S3", "Memory Set Boost: KENMA KOZUME (SSR S)"], ["Takanobu Aone (SSR), S3", "Kanji Koganegawa (SSR), R4", "Kenji Futakuchi (After-School)", "Kanji Koganegawa (Sports Festival) (SP, Global 2026-04-22), S1", "Rintaro Suna (SSR), S1"]],
+]) { const x = textOf(t); for (const n of yes) assert.ok(x.includes(`- ${n}`), `Liste „${t}“: ${n} fehlt`); for (const n of no) assert.ok(!x.includes(`- ${n}`), `Liste „${t}“: ${n} gehört nicht hinein`); }
+// Was im Spiel anders ist als im Skilltext, steht auch in der Liste hinter der Karte, aber nur, wenn es um ihr Thema geht
+for (const [t, line, want] of [
+  ["team buffs: who raises Awareness", /^- Akinori Konoha \(SSR\), R2: .*$/m, /→ In the game: All your players on the court get Set \+10 % and Awareness \+8 %/],
+  ["other debuffs", /^- Takanobu Aone \(Blazing Beach\).*, S3: .*$/m, /→ In the game: .*again in every rally/],
+  ["who lowers the opponent's block", /^- Taketora Yamamoto \(Sakura\).*, S3: .*$/m, /^(?!.*→)/],
+]) assert.match((textOf(t).match(line) || [""])[0], want, `Liste „${t}“: Hinweis zu ${line}`);
+// Fragen nach dem Besten und „wer außer X“: Die Liste kommt auch dann, wenn sie passt. „WS“ allein ist die Position, bei einem Spieler, den es so gibt, die Variante
+for (const [q, want] of [
+  ["best debuff cleansers", "List: Debuff cleansers"], ["who cleanses debuffs besides Bokuto", "List: Debuff cleansers"], ["Wer entfernt Debuffs außer Kita?", "List: Debuff cleansers"],
+  ["Who besides Bokuto cleanses debuffs", "List: Debuff cleansers"], ["Which cards besides Bokuto SCF and Kita remove debuffs?", "List: Debuff cleansers"], ["Welche Karten außer Kita entfernen Debuffs?", "List: Debuff cleansers"], ["Who except Kita heals stamina", "List: stamina"], ["who can heal stamina besides the libero", "List: stamina"], ["strongest block stat", "List: highest stats"],
+  ["best morale cards", "List: who gives Team Morale"], ["best card to heal stamina", "List: stamina"], ["Which WS cards are there?", "List: all wing spikers"], ["Welche SP WS gibt es?", "List: all wing spikers"], ["Korai WS", "Korai Hoshiumi (Winter Sports)"],
+  // Ranglisten je Position (rang.cjs): Bis 23.12.2026 fanden diese Fragen nur Bonds („KARASUNO's Setter“)
+  ["best setter in CC", "CC ranking: best setters"], ["who is the best libero?", "CC ranking: best liberos"], ["Wer ist der beste Libero im Peak?", "Peak ranking: best liberos"], ["bester Außenangreifer", "CC ranking: best wing spikers"],
+  ["best WS", "CC ranking: best wing spikers"], ["strongest opposite hitter in CC", "CC ranking: best opposite hitters"], ["CC tier list", "CC ranking: best cards of all positions"], ["Is the next SP worth pulling?", "Hub video: Is the next SP worth pulling?"], ["who are the best characters in peak", "Peak ranking: best cards of all positions"],
+]) assert.ok(first(q).startsWith(want), `„${q}“ findet zuerst „${first(q)}“, erwartet „${want}“`);
+for (const [p, t] of [["WS", "all wing spikers"], ["MB", "all middle blockers"], ["S", "all setters"], ["OP", "all opposite hitters"], ["Li", "all liberos"]]) {
+  const x = listOf(t).text.split("\n").slice(1), n = DATA.chunks.filter((c) => c.kind === "player" && new RegExp(`^[^–\\n]*– (SP|UR|SSR|SR|R|N) ${p},`).test(c.text)).length;
+  assert.equal(x.length, n, `Liste „${t}“ hat ${x.length} Karten, im Wissen stehen ${n}`);
+}
+// Fragen nach einem ganzen Team: vorn steht das Bestteam, ohne Angabe gegen die Specialty des CC-Gegners dieser Woche, dazu das beste Peak-Team. Bis 23.12.2026
+// fanden „Bestes Peak-Team“ nur Videos und „Welches Team gegen Power?“ zuerst eine Regel zu Oikawa
+{
+  const day = new Date("2026-12-23T12:00:00Z"), week = bannerOverview(DATA, day).match(/this week: [\w ]+ \(specialty (\w+)/)[1], cc = (reg, foe) => `Best CC team ${reg} vs ${foe}`;
+  const top = (q) => [...searchWiki(DATA, q, 5, day).matchAll(/^### (.*)$/gm)].map((m) => m[1]);
+  for (const [q, ...want] of [
+    ["Which team is best?", cc("Global", week), "Peak meta: Global attack team #1"], ["Welches Team ist das beste?", cc("Global", week), "Peak meta: Global attack team #1"], ["Best lineup for club contest", cc("Global", week)],
+    ["Which team against Power?", cc("Global", "Power")], ["Welche Aufstellung gegen Receive?", cc("Global", "Receive")], ["Bestes CC-Team Japan gegen Block", cc("JP", "Block")],
+    ["Which team against Nekoma?", cc("Global", "Receive")], ["Welches Team gegen Date Kogyo?", cc("Global", "Block")], ["team vs Shiratorizawa JP", cc("JP", "Power")], ["Nekoma team against Karasuno", cc("Global", "Quick")], ["Which team against the Karasuno boss?", cc("Global", "Quick")],
+    // im Club Contest ist die Schule der Gegner, auch ohne "gegen"
+    ["best team for club contest Nekoma", cc("Global", "Receive")], ["Which team should I use for Shiratorizawa in CC", cc("Global", "Power")], ["bestes CC Team Nekoma", cc("Global", "Receive")], ["what is the best team for Nekoma week", cc("Global", "Receive")], ["best team to defeat Karasuno", cc("Global", "Quick")], ["Welches Team für Nekoma?", cc("Global", "Receive"), "Nekoma (school)"],
+    ["team for Nekoma week", cc("Global", "Receive")], ["Lineup for Nekoma week", cc("Global", "Receive")], ["CC team Nekoma", cc("Global", "Receive"), "Nekoma (school)"], ["team for Nekoma", cc("Global", "Receive"), "Nekoma (school)"], ["best team for the week of Nekoma", cc("Global", "Receive")],
+    ["best team with SSR for Nekoma", cc("Global", "Receive")], ["Bestes Team nur mit SSR für Nekoma", cc("Global", "Receive")], ["best team from Global for Nekoma", cc("Global", "Receive")], ["best team with Karasuno players against Nekoma", cc("Global", "Receive")], ["best team against Seijoh", cc("Global", "Power")], ["best team against the boss this week", "Club Contest opponent school", cc("Global", week)],
+    // "power team" = Team mit dieser Specialty (im CC das gegen die Specialty, die sie kontert), "against power" = der Gegner
+    ...["Global", "JP"].flatMap((reg) => DATA.chunks.map((c) => c.title.match(new RegExp(`^(Best CC team ${reg} vs \\w+) \\(own specialty (\\w+)\\)`))).filter(Boolean).flatMap(([, t, own]) => [[`best ${own.toLowerCase()} team ${reg}`, t], [`bestes ${own}-Team ${reg}`, t]])),
+    // genau das Team mit dieser Nummer
+    ...DATA.chunks.filter((c) => c.kind === "peak-team").flatMap((c) => [...c.title.matchAll(/(Global|JP) (attack|defense) team #(\d+)/g)].flatMap(([t, reg, side, n]) => [[`peak meta ${reg} ${side} team #${n}`, c.title], [`Peak meta: ${t}`, c.title]])),
+    ["best peak team", "Peak meta: Global attack team #1"], ["Bestes Peak-Team Abwehr", "Peak meta: Global defense team #1"], ["best Peak attack team Japan", "Peak meta: JP attack team #1"],
+  ]) want.forEach((w, i) => assert.ok(top(q)[i]?.startsWith(w), `Teamfrage „${q}“: Treffer ${i + 1} ist „${top(q)[i]}“, erwartet „${w}“`));
+  // "mit Spielern von Karasuno" meint die eigene Schule und nicht den Gegner: vorn ihr Eintrag mit Spielern und Schulbonus
+  for (const q of ["best team with Karasuno players", "best Karasuno team", "Karasuno lineup", "Bestes Team mit Karasuno", "best CC team with only Karasuno cards", "bestes Team aus Spielern von Karasuno", "best Karasuno team for club contest", "best Karasuno team for peak", "Karasuno lineup for CC",
+    "which Karasuno team for CC", "best CC Karasuno team", "best Karasuno lineup for beginners", "best CC team using Karasuno", "I play Karasuno, best team for CC", "best team around Karasuno for CC", "best cc team where everyone is Karasuno", "Best CC team, all Karasuno", "which team to use for Karasuno school bonus",
+    "best Karasuno defense team"]) assert.ok(top(q)[0].startsWith("Karasuno (school)"), `„${q}“ findet zuerst „${top(q)[0]}“`);
+  // Wer gemeint ist, bleibt oft offen ("I play Nekoma"): Das Team gegen die Schule und ihr eigener Eintrag stehen dann beide unter den ersten drei
+  for (const q of ["CC is Nekoma, best team", "we play Nekoma in CC, best team", "best team, I have Nekoma in club contest", "Nekoma best cc team", "best Nekoma team for club contest", "Which team to use for Nekoma"])
+    assert.ok(["Nekoma (school)", cc("Global", "Receive")].every((w) => top(q).slice(0, 3).some((t) => t.startsWith(w))), `„${q}“: ${top(q)}`);
+  for (const q of ["Bestes Team um Nekoma zu besiegen", "Welches Team um Nekoma zu schlagen?", "Which team to use Nekoma week", "which team should I use, Nekoma is the opponent", "What team is best when the enemy is Nekoma"]) assert.ok(top(q)[0].startsWith(cc("Global", "Receive")), `„${q}“ findet zuerst „${top(q)[0]}“`);
+  // Nach Karten, einer Position oder einer Wirkung gefragt: Liste, Rangliste oder Regel wie ohne die Schule, das Team gegen sie nur dazu
+  assert.ok(top("Which cards heal the team in Nekoma week").slice(0, 2).some((t) => /^List: .*stamina/i.test(t)), `Heiler: ${top("Which cards heal the team in Nekoma week")}`);
+  assert.ok(top("which libero for my team in Nekoma week")[0].startsWith("List: all liberos"), `Libero: ${top("which libero for my team in Nekoma week")}`);
+  for (const q of ["which libero for my team in Nekoma week", "Which SP helps my team for Nekoma week"]) assert.ok(top(q).some((t) => !/^(Best CC team|Peak meta)/.test(t)) && top(q).some((t) => t.startsWith(cc("Global", "Receive"))), `„${q}“: ${top(q)}`);
+  for (const [q, want] of [["how many Karasuno players do I need for the bonus", "Karasuno"], ["Which cards are from Itachiyama", "Itachiyama"], ["who is in Kamomedai", "Kamomedai"], ["Welche Spieler hat Fukurodani?", "Fukurodani"], ["Date Tech cards", "Date Kogyo"], ["Seijoh team", "Aoba Johsai"]]) assert.equal(top(q)[0], `${want} (school)`, q);
+  for (const [q, want] of [["Which Nekoma cards heal", "List: stamina"], ["Which Karasuno players lower the opponent's block", "List: who lowers the opponent's block"]]) assert.ok(top(q)[0].startsWith(want), `„${q}“ findet zuerst „${top(q)[0]}“`);
+  assert.equal(top("all school bonuses")[0], "All school bonuses at a glance"); assert.equal(top("Welche Schulboni gibt es?")[0], "All school bonuses at a glance"); assert.ok(top("Karasuno school bonus")[0].startsWith("Karasuno (school)"));
+  assert.ok(top("best Itachiyama team")[0].startsWith("Itachiyama (school)") && top("best team with Kamomedai players")[0].startsWith("Kamomedai (school)"), "auch Schulen, die im Club Contest nie der Gegner sind");
+  // Team-Wertung und Team-Moral sind keine Frage nach einer Aufstellung
+  for (const [q, want] of [["Karasuno team rating", "Checked rule: What does the team rating do"], ["Which Karasuno bond gives team morale", "Checked rule: How does Team Morale Awakening start"]]) assert.ok(top(q)[0].startsWith(want), `„${q}“ findet zuerst „${top(q)[0]}“`);
+  // Nächste Woche ist eine andere Schule dran: das Team gegen ihre Specialty, fünf Wochen lang
+  for (let w = 0; w < 5; w++) {
+    const d = new Date(+day + w * 6048e5), next = cc("Global", bannerOverview(DATA, d).match(/next week: [\w ]+ \(specialty (\w+)/)[1]), at = (q) => [...searchWiki(DATA, q, 5, d).matchAll(/^### (.*)$/gm)].map((m) => m[1]).slice(0, 3);
+    for (const q of ["best team for next week's club contest", "Welches Team brauche ich nächste Woche?", "best cc team next week", "bestes Team gegen den nächsten Gegner"]) assert.ok(at(q).some((t) => t.startsWith(next)), `„${q}“ am ${d.toISOString().slice(0, 10)}: ${at(q)} statt ${next}`);
+  }
+  // Was ist neu: das Spiel, der Simulator, der Client und die App getrennt. Einträge zu Client und App nur, wenn die Frage sie nennt
+  for (const [q, want] of [["cc simulator update", /^CC simulator update/], ["peak simulator update", /^Peak simulator update/], ["latest changes", /^CC simulator update/], ["Was ist neu im Simulator?", /^CC simulator update/], ["what is new in the client", /^HFH Client: what is new/], ["newest version of the app", /^Android app/],
+    ["neueste Version der App", /^Android app/], ["client download", /^HFH Client for Windows/], ["Can I get banned?", /^HFH Client: is it safe/], ["what's new in the game", /^What's new:/], ["Which cards are new in Global?", /^What's new:/]]) assert.match(top(q)[0] || "", want, `„${q}“ findet zuerst „${top(q)[0]}“`);
+  const logs = top("cc simulator update").map((t) => +t.match(/(\d+) \(/)?.[1]).filter(Boolean); assert.deepEqual(logs, [...logs].sort((a, b) => b - a), "Änderungsprotokolle: die neueste Version zuerst");
+  assert.ok(top("who is the boss this week")[0].startsWith("Club Contest opponent school"), "der Gegner der Woche ist keine Teamfrage");
+}
+// Nennt die Frage eine Karte genau (Variante oder Seltenheit), kommt ihr eigener Eintrag zuerst, keine Regel über eine andere Fassung desselben Spielers
+for (const [q, want] of [
+  ["Tanaka Sakura R4", /^CC resonance steps: Ryunosuke Tanaka \(Sakura\)$/], ["Bokuto SCF memory", /^CC memory test: Kotaro Bokuto \(School Festival\)$/], ["Shirabu BB skills", /^Kenjiro Shirabu \(Blazing Beach\)$/],
+  ["Sugawara WS skills", /^Koshi Sugawara \(Winter Sports\)$/], ["best team around Bokuto SCF", /^Kotaro Bokuto \(School Festival\) CC tier test$/], ["Tanaka SSR R4", /Tanaka \(SSR\)|^CC resonance steps: Ryunosuke Tanaka$/],
+  // Spitzname und Kürzel, sr4 = Resonanz 4, zwei Spieler mit demselben Vornamen, Team um eine Karte = ihr eigenes Bestteam (nie der Tausch in ein Meta-Team)
+  ["Suga WS", /^Koshi Sugawara \(Winter Sports\)$/], ["Hoshi WS", /^Korai Hoshiumi \(Winter Sports\)$/], ["Kuroo Flag", /^Tetsuro Kuroo \(School Flag\)$/], ["Korai sr4", /^CC resonance steps: Korai Hoshiumi \(Winter Sports\)$/], ["Rintaro Numajiri", /^Rintaro Numajiri$/], ["So Inuoka", /^So Inuoka$/],
+  ["best team for Korai WS", /^Korai Hoshiumi \(Winter Sports\) CC tier test$/], ["Wer passt neben Bokuto SCF ins Team?", /^Kotaro Bokuto \(School Festival\) CC tier test$/], ["Which team should I build around Atsumu WB?", /^Atsumu Miya \(Winter Break\) CC tier test$/], ["Bestes Peak-Team mit Korai", /^Peak meta role: Korai Hoshiumi \(Winter Sports\)$/],
+  ["Should I pull Yaku FF?", /^Morisuke Yaku \(Fireworks Festival\) CC tier test$/],
+]) assert.match(first(q), want, `„${q}“ findet zuerst „${first(q)}“`);
+assert.doesNotMatch(searchWiki(DATA, "Rintaro Numajiri"), /NOTE: no variant/, "der Vorname allein darf nicht auf Rintaro Suna zeigen");
+// „Nur in Japan“ steht nur bei Memorys und Bonds, deren Karte noch keinen Tag in Global hat; sonst steht der Tag da
+{
+  const rel = new Map(DATA.release.map((x) => [x.name, x])); let n = 0;
+  for (const c of DATA.chunks) {
+    for (const [, who] of c.text.matchAll(/Only in Japan so far: it belongs to (.+?), Global ≈/g)) { assert.ok(rel.has(who) && !rel.get(who).gl, `${c.title}: „nur in Japan“, aber ${who} ist seit ${rel.get(who)?.gl} in Global`); n++; }
+    for (const [, d, who] of c.text.matchAll(/In Global from (\S+) on \(with (.+?)\), before that day only in Japan/g)) assert.equal(rel.get(who)?.gl, d, `${c.title}: Global-Tag von ${who}`);
+  }
+  assert.ok(n >= 5, `nur ${n} Einträge mit „nur in Japan“ gefunden, hat sich der Satz geändert?`);
+}
 // Neue und kommende Karten in Global: Liste im Prompt und Einträge der Suche. Anlass: Zu Bokuto (School Festival) stand im Wissen „bringt den besten
 // Global-Teams fast nichts“, weil nur der Tausch in die heutigen Teams zählte. Das neue Bestteam mit ihm ist bis zu 48 % stärker.
 const SOON = (bot.files["10-beste-teams.md"].split("## Neu und bald in Global")[1] || "").split("\n"), soon = DATA.chunks.filter((c) => c.kind === "cc-soon");
@@ -76,6 +211,130 @@ for (const o of Object.keys(neuesTeam)) for (const g of neuesTeam[o]) { const c 
 // Peak-Tierliste: Karten, die nur in den JP-Teams gemessen sind, tragen ihren Global-Tag. „nur JP“ stand auch bei Karten, die längst in Global sind
 for (const l of bot.files["12-peak.md"].split("\n").filter((l) => /nur in den JP-Teams gemessen/.test(l))) assert.match(l, /in Global (etwa )?ab \d{4}-\d\d-\d\d/, `Global-Tag fehlt: ${l}`);
 assert.ok(!/nur JP ·|JP only so far/.test(JSON.stringify(bot)), "„nur JP“ ohne Datum im Wissen");
+// Alltagsfragen, die bis 23.12.2026 nichts oder nur ein altes Video fanden: Geld, Rating, Banner, Peak-Regeln, tägliche Grenzen, Client, App, Seiten
+for (const [want, ...asks] of [
+  ["Real-money packs and passes", "is the monthly pass worth it", "which pack gives the most value", "Welcher Pass lohnt sich?"],
+  ["What gives how much rating", "how to increase my rating", "how much rating does a coach give", "Was bringt am meisten Rating?"],
+  ["Banner odds, pity, cost", "UR banner pity", "how many pulls until a UR is guaranteed", "does pity carry over to the next banner", "what do you get at pull 200 on the SP banner", "Wie viele Züge brauche ich für eine SP garantiert?", "Was bekomme ich bei 200 Zügen?"],
+  ["Peak Challenge rules", "how many peak attempts per day", "when does the peak season end", "how many points do I lose in peak defense", "Wie viele Punkte bringt ein Sieg im Peak?", "Wie viele Punkte braucht man für Ace?"],
+  ["HFH Client: is it safe", "is the client safe", "can I get banned for using the client", "Ist der Client sicher?", "ist der Client gegen die Regeln", "Verstößt der Client gegen die Regeln?"],
+  ["HFH Client: how to install", "Wie installiere ich den Client?", "how do I uninstall the client"],
+  ["Android app \"Fly High Hub\"", "how do I install the android app", "Gibt es eine App fürs Handy?"],
+  ["Help test the simulator", "how can I help the sim", "how do I get the Sim Helper role"],
+  ["Weekly meta report of", "what changed in the tier list", "Was hat sich diese Woche geändert?"],
+  ["How to use the page \"Team Builder\"", "how do I use the team builder"],
+]) for (const q of asks) assert.ok(first(q).startsWith(want), `„${q}“ findet zuerst „${first(q)}“, erwartet „${want}“`);
+for (const q of ["what is new in the client", "Was ist neu im Client?"]) assert.ok(heads(q).slice(0, 2).some((t) => t.startsWith("HFH Client: what is new")), `„${q}“: ${heads(q)}`);
+// Die Zahlen kommen aus den Seiten; hier nur, was sich nicht von selbst ändert: Pity, Punkte, Ränge, und dass nichts Internes hineinrutscht
+const one = (kind, t = "") => { const l = DATA.chunks.filter((c) => c.kind === kind && c.title.startsWith(t)); assert.equal(l.length, 1, `${kind} „${t}“: ${l.length} Einträge`); return l[0].text; };
+for (const t of ["0.1 % per pull", "pull 140 is guaranteed", "1 copy: 109 pulls for half of all players, 126 to be 90 % sure (18,900 diamonds)", "2 copies: 200 pulls for half", "3 copies: 218 pulls for half", "pull 200: a free copy"]) assert.ok(one("gacha").includes(t), `Banner: „${t}“ fehlt`);
+for (const w of ["Banner odds, pity, cost", "Checked rule: How many copies of a card do I need"]) assert.ok(heads("how do coffee milk vouchers work").slice(0, 2).some((t) => t.startsWith(w)), `Kaffeemilch: ${heads("how do coffee milk vouchers work")}`);
+// Fragen aus dem Bot-Log und aus der Prüfung am 23.12.2026: Region und Modus sagen nichts über die Liste, "apply debuff" sucht keine Entferner, fremde Regeln bleiben hinten
+for (const [q, want] of [
+  ["global debuff cards", "List: who gives the opponent debuffs"], ["apply debuff", "List: who gives the opponent debuffs"], ["debuff opponent blockers global", "List: who lowers the opponent's block"], ["remove debuffs jp", "List: Debuff cleansers"], ["highest Receive JP", "List: highest stats"],
+  ["JP receive ranking", "List: highest stats"], ["receive stat ranking Japan", "List: highest stats"], ["top receive cards", "List: highest stats"], ["best receivers JP", "List: highest stats"], ["who is the best receiver", "List: highest stats"], ["best power attack", "List: highest stats"],
+  ["best setters", "CC ranking: best setters"], ["best blockers", "CC ranking: best middle blockers"], ["best libero", "CC ranking: best liberos"],
+  ["recommend lev term end potential", "CC potentials: Lev Haiba (Term-End)"], ["best korai rec rotation", "Korai Hoshiumi (Winter Sports)"], ["Peak Regeln", "Peak Challenge rules"],
+  ["bester Annehmer", "List: highest stats"], ["Wer muss in Peak den Aufschlag annehmen?", "Checked rule: Who has to receive the serve"], ["Wer ist der beste Annehmer", "List: highest stats"], ["awareness down", "List: other debuffs"], ["strength down", "List: other debuffs"], ["morale down cards", "List: other debuffs"], ["basic stats down cards", "List: other debuffs"],
+  ["who increases the cooldown of ultimates", "List: other debuffs"], ["is the app allowed", "HFH Client: is it safe"], ["Ist die App erlaubt", "HFH Client: is it safe"], ["is it a risk to use the app", "HFH Client: is it safe"], ["Ist das Tool erlaubt", "HFH Client: is it safe"], ["is the simulator allowed", "HFH Client: is it safe"],
+  ["terms of service", "HFH Client: is it safe"], ["ist das verboten", "HFH Client: is it safe"], ["Was sind die Regeln", "Peak Challenge rules"], ["Regeln", "Peak Challenge rules"], ["what are the rules", "Peak Challenge rules"],
+  ["Which cards give a debuff that is actually labelled as a debuff", "List: who gives the opponent debuffs"], ["is Kurosu bad for my awareness", "Checked rule: Is the −30 % Awareness of Coach Kurosu"],
+  ["Welche SP soll ich nehmen", "Checked rule: Which SP should I pick"], ["Welchen SP soll ich wählen", "Checked rule: Which SP should I pick"], ["SP Empfehlung", "Checked rule: Which SP should I pick"], ["which SP do you recommend", "Checked rule: Which SP should I pick"], ["Wunsch SP", "Checked rule: Which SP should I pick"],
+  ["wer ist der nächste Gegner", "Club Contest opponent school"], ["cc rotation", "Club Contest opponent school"], ["order of opponents cc", "Club Contest opponent school"], ["school rotation", "Club Contest opponent school"], ["opponent order", "Club Contest opponent school"], ["cc boss order", "Club Contest opponent school"],
+  ["stamina rules", "Checked rule: How does stamina work"], ["rules for stamina", "Checked rule: How does stamina work"], ["who gives longer cooldown reduction", "List: who shortens the team's cooldowns"], ["was zuerst kaufen", "Real-money packs and passes"],
+  ["best memory for Akaashi in cc", "CC memory test: Keiji Akaashi"], ["Shirabu BB potential set crit", "CC potentials: Kenjiro Shirabu (Blazing Beach)"],
+  ["Regel für Auswechslungen", "Substitutions: which skill"], ["who gives strength to the whole team", "List: team buffs: who raises Strength"], ["who gives awareness to the team", "List: team buffs: who raises Awareness"],
+]) assert.ok(first(q).startsWith(want), `„${q}“ findet zuerst „${first(q)}“, erwartet „${want}“`);
+for (const q of ["Lev resonance 4", "does Lev resonance 4 work"]) assert.ok(heads(q).slice(0, 2).some((t) => t.startsWith("Checked rule: What does Resonance IV of Lev (Term-End)")), `„${q}“: ${heads(q)}`);
+// Vergleich der neuen Suche mit der alten auf der Live-Seite an 2.812 Fragen (23.12.2026): Diese Alltagsfragen fanden eine Zeit lang etwas Schlechteres als vorher
+// oder noch nie das Richtige. [erster Treffer, Fragen]
+for (const [want, ...asks] of [
+  ["Resonance steps: is R2 enough", "lohnt sich R4", "lohnt sich R4 wirklich", "welche Karte braucht R4", "which SP needs resonance"],
+  ["Checked rule: How are R1 to R6 counted", "what does R6 give", "what does R3 give"],
+  ["What's new", "neue UR", "neue SP", "wer ist der neue SP", "wann kommt das neue Update", "wann kommt die neue SP", "when does the new SP come out", "lohnt sich die neue Memory", "gibt es neue Memories"],
+  ["Gift codes", "neuer Code", "wann kommen neue Codes"],
+  ["Best CC team Global vs Receive (own specialty Power)", "Power team", "Team Power", "team mit Power", "best cards against Nekoma that reduce block"], ["Best CC team Global vs Block (own specialty Quick)", "Quick team", "better against block", "best setter against Date Tech"],
+  ["Best CC team Global vs Power (own specialty Block)", "Block team", "best cards vs Shiratorizawa with block specialty"], ["Best CC team Global vs Quick (own specialty Receive)", "Receive team", "best setter against Karasuno for power attack"],
+  ["Peak meta: Global defense team #1 ", "defense team"], ["Peak meta: Global attack team #1 ", "attack team"],
+  ["List: Debuff cleansers", "who cures debuffs", "debuff protection", "who can delete debuffs", "debuffs loswerden", "wer nimmt Debuffs weg", "which one removes debuffs", "which one cleanses debuffs"], ["List: stamina", "who removes stamina", "which one heals stamina"],
+  ["List: team buffs: who raises Strength", "which one gives strength to the team"], ["List: who shortens the team's cooldowns", "which one shortens cooldown"], ["List: who lowers the opponent's block", "which one lowers the opponent's block"],
+  ["List: team buffs: who raises Attack", "who gives the team attack"], ["List: team buffs: who raises Receive", "which cards give the team receive", "who raises block or receive"], ["List: team buffs: who raises Block", "who gives team skill block", "team block"], ["List: who gives Team Morale", "who gives morale and strength"],
+  ["Club Contest: how it works", "how is CC score calculated", "highest cc score", "how to increase my cc score", "CC Score verbessern", "wie funktioniert Club Contest", "club contest rewards", "how many subs are allowed", "cc strong opponent points", "Reihenfolge der Wechsel im CC", "in which order do I sub in cc"],
+  ["Checked rule: How many rallies does a Club Contest match have?", "club contest time limit"], ["Substitutions: which skill", "how does rotation work in cc"],
+  ["Club Contest opponent school", "cc boss order global", "cc boss order jp", "opponent order in club contest global", "CC boss schedule for january", "opponent after Karasuno", "who comes after Nekoma", "what skills does the Nekoma boss use", "how strong is the Shiratorizawa boss", "how good is Nekoma boss", "does Nekoma boss have good receive"],
+  ["Checked rule: How much does the lineup specialty bring?", "was ist eine Specialty", "what does specialty do", "Quick gegen Receive", "does block work against quick"],
+  ["Checked rule: Which SP should I pick", "Kenma TE or Kuroo FF", "Oikawa SCF or Kuroo", "Hirugami WS or Kuroo", "Kenma or Kuroo first", "Kenma vs Kuroo which SP is better", "Kuroo vs Hirugami", "which SP Kenma, Kuroo, Hirugami", "Hirugami Kuroo Oikawa Kenma which is best", "which one should I pick, Kuroo or Kenma", "Kuroo or Kenma, which one", "lohnt sich der Select Banner", "which SP to pick at 200 pulls", "200 pulls choice", "free SP which one", "wen soll ich wählen"],
+  ["Banner odds", "what do I get at 200 pulls", "where do I get SP tickets"], ["Checked rule: How often can I play", "wann ist Reset"], ["Checked rule: Does Coach Ukai shorten", "Kürzt Ukai jede Ult?"],
+  ["How to use the page \"Release plan\"", "global release schedule"], ["How to use the page \"Team Builder\"", "where is the team builder"], ["Checked rule: Two players of the libero's role", "wo stelle ich den Libero hin"],
+  ["Checked rule: How does stamina work", "does Lev need stamina", "does Oikawa SCF need stamina", "who is tired or slow"], ["Yasufumi Nekomata (coach)", "does Nekomata reduce stamina", "does Coach Nekomata save stamina"],
+  ["Checked rule: What do net crossing", "how long do memory buffs last"], ["Checked rule: How many copies", "where should I use resonance items"], ["CC ranking: best cards", "wo finde ich die Tierliste"],
+  ["Peak meta: JP attack team", "best teammates for Bokuto and Kuroo", "Bokuto and Kuroo against Nekoma"], ["The Freak Quick (bond:", "best partner for Kageyama and Hinata"],
+  ["Kiyoko's Knights (bond:", "Nishinoya Tanaka bond"], ["KARASUNO Seniors (bond:", "Sawamura Sugawara bond"], ["Reception Mentors (bond:", "Yaku Haiba bond"], ["Captain and Cornerstone (bond:", "Kita Miya bond"], ["Term-End (bond:", "Lev TE bond"], ["Fireworks Festival (bond: Shinsuke Kita", "Kita bond"],
+]) for (const q of asks) assert.ok(first(q).startsWith(want), `„${q}“ findet zuerst „${first(q)}“, erwartet „${want}“`);
+assert.ok(heads("Hoshiumi or Hirugami").slice(0, 2).some((t) => t.startsWith("Checked rule: Which SP should I pick")), `„Hoshiumi or Hirugami“: ${heads("Hoshiumi or Hirugami")}`);
+for (const q of ["allowed substitutions Peak", "Peak substitutions order", "best rotation for Kageyama Hinata", "what remains after rotation for Karasuno"]) assert.ok(heads(q).slice(0, 2).some((t) => t.startsWith("Substitutions: which skill")), `„${q}“: ${heads(q)}`);
+for (const q of ["where can I use SP tickets", "where do I use tickets"]) assert.ok(heads(q).slice(0, 2).some((t) => t.startsWith("Banner odds")), `„${q}“: ${heads(q)}`);
+for (const q of ["wann kommt Turnier", "wann kommt Haikyuu Staffel"]) assert.equal(first(q), "", `„${q}“: dazu steht nichts im Wissen`);
+for (const q of ["SP memory", "which SP memory is best"]) assert.match(first(q), /^CC memory test: /, `„${q}“ findet zuerst „${first(q)}“`);
+// Wer ist besser: die Bewertung der Genannten, keine fremden Karten und keine Kollektionen
+for (const [q, a, b] of [["Wer ist besser Kageyama oder Oikawa", "Kageyama", "Oikawa"], ["who is better Kageyama or Oikawa", "Kageyama", "Oikawa"], ["wer ist stärker Bokuto oder Ushijima", "Bokuto", "Ushijima"], ["Atsumu vs Kageyama who is better", "Atsumu", "Kageyama"], ["who is better for receive Yaku or Nishinoya", "Yaku", "Nishinoya"]])
+  assert.ok(heads(q).slice(0, 2).every((t) => /CC tier test$|^Peak tier list: /.test(t) && (t.includes(a) || t.includes(b))) && heads(q).some((t) => t.includes(a)) && heads(q).some((t) => t.includes(b)), `„${q}“: ${heads(q)}`);
+// Ein Team mit mehreren genannten Spielern: nur Teams, in denen alle stehen
+for (const [q, ...who] of [["team Bokuto Kuroo", "Bokuto", "Kuroo"], ["team with Bokuto SCF and Kenma TE", "Bokuto (School Festival)", "Kenma Kozume (Term-End)"], ["best team with Bokuto and Hoshiumi", "Bokuto", "Hoshiumi"], ["Bokuto Hoshiumi Oikawa team", "Bokuto", "Hoshiumi", "Oikawa"], ["passt Kenma zu Bokuto", "Kenma", "Bokuto"], ["Atsumu Osamu team", "Atsumu", "Osamu"]])
+  assert.ok(/^(Peak meta: .* team|Best CC team)/.test(first(q)) && who.every((w) => searchWiki(DATA, q).split(/^### /m)[1].includes(w)), `„${q}“ findet zuerst „${first(q)}“`);
+{ const t = one("cc", "Club Contest: how it works"); for (const w of ["Length: 5 minutes", "leads by 3 points", "4 substitutions", "+15/20/25 %", "adds only 100", "Not in this knowledge: how many attempts"]) assert.ok(t.includes(w), `So funktioniert Club Contest: „${w}“ fehlt`); }
+// Was sich beim Verbessern der Suche einmal verschlechtert hat und nicht wiederkommen soll: [darf nicht vorn stehen, Fragen]
+for (const [not, ...asks] of [
+  [/^Peak Challenge rules/, "bond rules", "Regeln für Bonds", "Regel Libero", "Setter Regel", "Regeln Simulator", "Regeln Potentiale", "Regeln Memory", "Regeln Banner", "rules for substitution"],
+  [/^HFH Client/, "how many SPs are allowed in a team", "wie viele SP sind erlaubt", "wie viele Liberos sind erlaubt", "how many subs are allowed", "is it allowed to play same character twice", "is there a risk pulling", "in terms of stats", "in terms of damage who is best"],
+  [/^List: other debuffs/, "who gives strength or awareness", "who gives morale and strength", "does morale increase stats", "who increases ultimates", "increase ult power", "wie lange ist der cooldown", "who gives longer cooldown reduction"],
+  [/^Checked rule/, "Tanaka attack power", "when does Tanaka come to global", "Akaashi attack power", "wer soll zuerst aufschlagen", "Was soll ich zuerst machen"],
+  [/^(Banner odds|Weekly meta report)/, "wer ist der nächste Gegner", "welche Memory lohnt sich"], [/^(HFH Client|Real-money|Android app)/, "welche Memory lohnt sich", "Lohnt sich UR ziehen", "wann kommt JP Update", "lohnt sich die neue Memory"],
+  [/^Club Contest: how it works/, "how to level up fast", "Regel für Auswechslungen", "Was bringt Stufe 80", "cc boss order", "how is damage calculated in Peak", "swap order Peak", "Wechsel im Peak erlaubt", "exercising stages"],
+  [/^List: stamina/, "who removes strength from the opponent", "who removes opponent awareness", "who removes opponent receive", "who removes buffs from the team", "who removes team morale"],
+  [/^(List: who gives Team Morale|Best CC team)/, "which players are tall and fast", "who is strong and fast", "how many players in a team", "position in team"],
+  [/^Checked rule: How much does the lineup specialty/, "does the libero receive or block", "which memory raises receive or block", "which coach gives block or receive", "which setter is good for power or quick"],
+  [/^(What's new|Weekly meta report)/, "what is the last memory level worth", "last memory tier", "wie lange hält die letzte Memory"],
+  [/^Club Contest opponent school/, "what remains after rotation for Karasuno", "which bond works after sub out Nekoma", "what does Nekoma do after a timeout"],
+]) for (const q of asks) assert.ok(!not.test(first(q)), `„${q}“ findet zuerst „${first(q)}“`);
+// Alltagswörter im Schlüssel einer Regel ("nehmen", "wie viele … brauche ich") oder des Wochengegners ("nach") holen sie nicht nach vorn, wenn es um etwas anderes geht
+for (const q of ["Welchen Coach soll ich nehmen", "Welchen Libero soll ich nehmen", "Welche Memory soll ich für Libero nehmen", "Empfehlung für Anfänger", "Was bringt Stufe 80", "Wie viele Bonds brauche ich", "Wie viel Ausdauer brauche ich", "rotation order", "best rotation order", "Rotation nach Aufschlag",
+  "nach dem Ballwechsel", "Was passiert nach dem Match", "Erholt sich die Ausdauer nach dem Ballwechsel"]) assert.ok(!/^Checked rule: (Which SP should I pick|How many copies)|^Club Contest opponent school/.test(first(q)), `„${q}“ findet zuerst „${first(q)}“`);
+for (const t of [/Labelled as a debuff by the game itself: with the skill tag[^\n]*Ryunosuke Tanaka \(Sakura\) \(SP\) S1, S[^\n]*Lev Haiba \(SSR\) S3[^\n]*With the name/, /With the name of the debuff in the text: \[Enrage\][^\n]*Tetsuro Kuroo[^\n]*\[Misread\][^\n]*Suna/])
+  assert.match(textOf("who gives the opponent debuffs"), t, "Übersicht: die vom Spiel so genannten Debuffs fehlen");
+for (const q of ["Regeln im Club Contest", "Club Contest Regeln", "Was sind die Regeln im Club Contest?"]) assert.ok(heads(q).includes("Checked rule: How many rallies does a Club Contest match have?") && !heads(q).some((t) => t.startsWith("HFH Client")), `„${q}“: ${heads(q)}`);
+// Wer alle Grundwerte des Gegners senkt, senkt auch Block, Receive und Angriff
+for (const t of ["who lowers the opponent's block", "who lowers the opponent's receive", "who weakens the opponent's spikers"]) assert.match(textOf(t), /Lowers all Basic Stats or the stat of every touch[^\n]*Ryunosuke Tanaka \(Sakura\)[^\n]*Kiyoomi Sakusa \(Winter Break\)/, t);
+assert.match(textOf("who shortens the team's cooldowns"), /Takanobu Aone \(After-School\)[^\n]*already on cooldown drops by \d+ net crossings/, "Aone (After-School) S1: die Kürzung fehlt im gekürzten Satz");
+// Eine Kopie oder eine Milch hebt eine Skill-Stufe, zwei ergeben erst eine Resonanz-Stufe
+assert.deepEqual([...DATA.chunks.map((c) => [c.title, c.text]), ["Web-Regeln", read("tools/wissen/web-regeln.md")]].filter(([, x]) => /(milk|vouchers?|cop(y|ies))[^.;\n]{0,40}= ?(\+ ?1|one) reso/i.test(x)).map(([t]) => t), [], "Eine Milch ist keine ganze Resonanz-Stufe");
+for (const t of ["1,000 points", "Ace from 3,500", "5 free attempts", "+50 at 1,000", "4 points in 8 of 8"]) assert.ok(one("peak-rules").includes(t), `Peak-Regeln: „${t}“ fehlt`);
+assert.ok(one("program", "HFH Client: is it safe").length > 800 && one("program", "HFH Client: how to install").includes("LDPlayer") && !/(test|private)[ -]server/i.test(JSON.stringify(DATA.chunks.filter((c) => c.kind === "program"))), "HFH Client: Abschnitt leer oder zu viel erzählt");
+assert.deepEqual(DATA.chunks.filter((c) => /private server/i.test(c.text)).map((c) => c.title), [], "Das Wissen erwähnt den privaten Server");
+assert.ok(one("program", "Android app").includes(`Current version: ${JSON.parse(read("app/update.json")).versionName}`), "Android-App: Fassung stimmt nicht mit app/update.json überein");
+assert.ok(one("report").includes(JSON.parse(read("me/reports/index.json")).list[0].date), "Wochenbericht ist nicht der neueste");
+// Karte und Thema zusammen: der eigene Eintrag der Karte zum Thema kommt vor allgemeinen Regeln, auch mit deutschem „s“ am Namen
+for (const [q, want] of [
+  ["Korai Hoshiumi peak resonance", /^Peak resonance steps: Korai Hoshiumi/], ["how much resonance does Korai need", /resonance steps: Korai Hoshiumi/],
+  ["when does Tanaka come to global", /^Ryunosuke Tanaka/], ["when does Bokuto SCF come to Global", /^Kotaro Bokuto \(School Festival\)$/], ["Wann kommt Yaku FF nach Global?", /^Morisuke Yaku \(Fireworks Festival\)$/],
+  ["is Kitas memory good", /Kita/], ["Welche Memory für Lev Term-End im Peak?", /^Peak memory test: Lev Haiba \(Term-End\)/], ["best memory for Kenma Term-End CC", /^CC memory test: Kenma Kozume \(Term-End\)/],
+]) assert.match(first(q), want, `„${q}“ findet zuerst „${first(q)}“`);
+// Memory-Test der Seite (pot/mem-data.js): für jede Karte beide Modi, und die genannte beste Memory ist die der Seite
+{
+  const M = {}; M.window = M; vm.runInNewContext(read("pot/mem-data.js"), M);
+  const P = M.POT_MEM, cards = Object.keys(P.cc || P.c || {}), n = (m) => DATA.chunks.filter((c) => c.kind === "cc-memtest" && c.title.startsWith(`${m} memory test: `)).length;
+  assert.ok(n("CC") >= 160 && n("CC") === n("Peak"), `Memory-Test: ${n("CC")} CC, ${n("Peak")} Peak (${cards.length} Karten auf der Seite)`);
+  for (const c of DATA.chunks.filter((x) => x.kind === "cc-memtest")) assert.match(c.text.split("\n")[1], /^Answer: /, `${c.title}: die Antwort muss vorn stehen`);
+}
+// Veraltete Quellen fallen auf: Außer Änderungen, Videos, Funden und Berichten nennt kein Eintrag einen Simulator vor 4.63.270 (die alten Memory-Tipps waren von 4.63.99)
+for (const c of DATA.chunks) if (!/^(changelog|update|video|video-part|finding|report|mechanic)$/.test(c.kind)) for (const m of c.text.matchAll(/4\.63\.(\d+)/g)) assert.ok(+m[1] >= 270, `${c.title}: Stand 4.63.${m[1]}, die Quelle ist wahrscheinlich veraltet`);
+// Einträge kommender Karten nennen das Urteil für Global gleich am Anfang
+let nGl = 0;
+for (const c of DATA.chunks.filter((x) => x.kind === "tiertest" || x.kind === "peak-tier")) {
+  const m = c.kind === "peak-tier" ? "peak-soon" : "cc-soon", id = (RAW_ID.get(c.title.replace(/^Peak tier list: | CC tier test$/g, "").toLowerCase()));
+  if (DATA.chunks.some((x) => x.kind === m && x.id === id) && ++nGl) assert.match(c.text.split("\n").slice(0, 3).join("\n"), /For Global \((CC|Peak)\): /, `${c.title}: Urteil für Global fehlt oben`);
+}
+assert.ok(nGl >= 10, `nur ${nGl} Einträge kommender Karten geprüft`);
 // Jedes Event wird mit seinem Namen gefunden. Namen aus den Daten, nicht von Hand: Vorbei ist vorbei, dann verschwindet es aus wiki/lib/events.js
 const EV = [...new Set(DATA.chunks.filter((c) => c.kind === "event").map((c) => c.title))];
 assert.ok(EV.length > 5, "keine Events im Wissen");
@@ -121,6 +380,7 @@ for (const f of ["hfh-data", "herkunft", "wiki"]) vm.runInContext(read(`wiki/lib
 const RAW = W.HFH_RAW, SRC = W.HFH_SRC, JP = W.HFH_JPCHG, low = (s) => String(s).toLowerCase();
 const entry = (kind, name) => { const t = low(name) + (kind === "memory" ? " (memory)" : ""), c = DATA.chunks.find((x) => x.kind === kind && (kind === "bond" ? low(x.title).startsWith(t) : low(x.title) === t)); assert.ok(c, `kein Eintrag für ${kind} ${name}`); return c; };
 const facts = (rec) => (rec && rec[5] && !SRC.auto.includes(rec[5]) ? [(SRC.open.includes(rec[5]) ? "→ Not confirmed: " : "→ In the game (this beats the text): ") + SRC.en[rec[5]].split(" Simulator ")[0]] : []);
+for (const c of RAW.coaches) assert.equal(/Only in Japan so far/.test(DATA.chunks.find((x) => x.kind === "coach" && x.title === `${c.name} (coach)`).text), !!W.HFH_COACH_JP[c.id], `Coach ${c.name}: Hinweis „nur Japan“ falsch`);
 let nFacts = 0, nJp = 0;
 for (const [kind, list, src, jp] of [["player", RAW.characters, SRC.c, JP.chars], ["memory", RAW.memories, SRC.m, JP.mems], ["bond", RAW.bonds, SRC.b, JP.bonds]]) for (const x of list) {
   const want = kind === "player" ? Object.values(src[x.id] || {}).flatMap(facts) : facts(src[x.id]);
@@ -133,7 +393,7 @@ for (const [kind, list, src, jp] of [["player", RAW.characters, SRC.c, JP.chars]
 }
 assert.ok(nFacts > 80 && nJp > 25, `zu wenige Hinweise (${nFacts}) oder JP-Änderungen (${nJp})`);
 const lev = entry("player", "Lev Haiba (Term-End)").text;
-for (const t of ["+1000 on all 7 Basic Stats", "+44 % on average", "+160 % at most"]) assert.ok(lev.includes(t), `Lev Haiba (Term-End): „${t}“ fehlt`);
+for (const t of ["+1000 on all 7 Basic Stats", "+45 % on average", "+160 % at most"]) assert.ok(lev.includes(t), `Lev Haiba (Term-End): „${t}“ fehlt`);
 assert.ok(SRC.open.length >= 3 && Object.values(SRC.c).flatMap((x) => Object.values(x)).every((r) => r[0] !== "obs" || SRC.open.includes(r[5])), "Spielerbeobachtungen müssen als unbestätigt gekennzeichnet sein");
 // "Why this team works": der Hinweis muss zur Karte darüber gehören (Karten ohne Punkteanteil haben eine Überschrift ohne "· 5.0 % of points")
 const idOf = new Map(RAW.characters.map((c) => [low(c.name), c.id]));
