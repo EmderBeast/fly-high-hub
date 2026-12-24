@@ -16,6 +16,20 @@ async function start(a) {
   S = { a, F, M, K, O, W, B, lv, A: F.kader(K, nr(a.eigene), nr(M.bank), M.haupt[a.reg]), team: x => B.team(a.reg, x, stand, werte) };
   return { kern: liste.version };
 }
+// Was hub/teamtested.js („Im Spiel getestet?“) über dieses Team wissen muss, ohne die ganzen Spieldaten: die Karten mit Skill-Namen, Memorys, Bonds
+function pruefstand(t) {
+  const { DATA: D, START_ONLY_BONDS: nurStart } = self.HFH, vorn = [...Object.values(t.slots), t.libero], alle = [...vorn, ...t.bench], drin = new Set(alle.map(p => p.id)), start = new Set(vorn.map(p => p.id));
+  const knapp = p => ({ id: p.id, skill: p.skill, memory: p.memory && { id: p.memory.id } });
+  return {
+    team: { slots: Object.fromEntries(Object.entries(t.slots).map(([k, p]) => [k, knapp(p)])), libero: knapp(t.libero), liberoFor: t.liberoFor, bench: t.bench.map(knapp), subs: t.subs },
+    D: {
+      characters: alle.map(p => { const c = D.charById[p.id]; return { id: c.id, name: c.name, pos: c.pos, rarity: c.rarity, skills: Object.fromEntries(Object.entries(c.skills).map(([k, s]) => [k, { name: s.name }])) }; }),
+      memories: [...new Set(alle.map(p => p.memory && p.memory.id).filter(Boolean))].map(id => ({ id, name: D.memById[id].name })),
+      // 1183 zählt schon mit zwei Partnern; Bonds, die nur in der Startaufstellung gelten, fehlen hier, wenn einer der Partner erst später kommt
+      bonds: D.bonds.filter(b => b.id === 1183 || b.chars.every(id => (nurStart.includes(b.id) ? start : drin).has(id))).map(b => ({ id: b.id, name: b.name, chars: b.chars }))
+    }
+  };
+}
 const auf = {
   start,
   vorlagen: ({ n }) => { const { a, F, M, K, O, W, lv, A } = S; return F.vorlagen(K, O, W, M, a.reg, a.b, lv, A, n); },
@@ -26,7 +40,7 @@ const auf = {
   team({ x }) {
     const t = S.team(x), D = self.HFH.DATA, r = ['', 'I', 'II', 'III', 'IV', 'V'];
     const zeug = [...Object.values(t.slots), ...t.bench, t.libero].map(p => { const m = p.memory && D.memById[p.memory.id], q = p.pot; return { id: p.id, sets: q ? [q.set4, q.set2].filter(Boolean).join(' + ') : '', mem: m ? `${m.name} ${r[+p.memory.lv || 1]}` : '' }; });
-    return { team: t, zeug };
+    return { team: t, zeug, pruef: pruefstand(t) };
   }
 };
 onmessage = async e => {

@@ -51,7 +51,8 @@
     umfeld: (x, n) => p.gib('umfeld', { x, n }),
     spielen: L => Promise.all(L.map(j => { const t = []; for (let i = 0; i < j.n; i += 8) t.push(p.gib('spielen', { x: j.x, von: j.von + i, n: Math.min(8, j.n - i) })); return Promise.all(t).then(r => r.flat()); }))
   });
-  const skript = src => new Promise((ja, nein) => { if (document.querySelector(`script[data-f="${src}"]`)) return ja(); const s = document.createElement('script'); s.src = src + V; s.dataset.f = src; s.onload = ja; s.onerror = () => { s.remove(); nein(new Error(src)); }; document.head.append(s); });
+  const geholt = new Map();   // jedes Skript nur einmal, auch wenn zwei Stellen es gleichzeitig brauchen
+  const skript = src => { if (!geholt.has(src)) geholt.set(src, new Promise((ja, nein) => { const s = document.createElement('script'); s.src = src + V; s.onload = ja; s.onerror = () => { s.remove(); geholt.delete(src); nein(new Error(src)); }; document.head.append(s); })); return geholt.get(src); };
   const laden = () => Promise.all([skript('finder-kern.js'), skript('finder-modell.js')]);
 
   // ---------------------------------------------------------------- Suche
@@ -70,7 +71,7 @@
       const R = await F.rennen({ K: tab, O, W: F.gewichte(M, reg), lv, A: kader, b: BOSS.indexOf(b), helfer: helfer(p), matches: (window.HFHMeFinder.probe || {}).matches || MATCHES, seed: 7, ende: () => l.schluss || Date.now() - t0 > HOECHSTENS * .8,
         melde: f => { l.anteil = Math.max(f.anteil, Math.min(1, (Date.now() - t0) / HOECHSTENS)); l.x = inIds(f.x, M.ids); l.punkte = f.punkte; l.gespielt = f.gespielt; l.teams = f.teams; fortschritt(); } });
       const fertig = await p.gib('team', { x: R.x });
-      merken(m => { (m[reg] = m[reg] || {})[b[0]] = { sig, art: a, t: Date.now(), x: inIds(R.x, M.ids), punkte: Math.round(R.punkte), n: R.n, genau: +R.genau.toFixed(4), gespielt: R.gespielt, teams: R.teams, ohne: R.ohne.map(o => [M.ids[o.i], +(Math.exp(o.d) - 1).toFixed(3)]), zeug: fertig.zeug }; });
+      merken(m => { (m[reg] = m[reg] || {})[b[0]] = { sig, art: a, t: Date.now(), x: inIds(R.x, M.ids), punkte: Math.round(R.punkte), n: R.n, genau: +R.genau.toFixed(4), gespielt: R.gespielt, teams: R.teams, ohne: R.ohne.map(o => [M.ids[o.i], +(Math.exp(o.d) - 1).toFixed(3)]), zeug: fertig.zeug, pruef: fertig.pruef }; });
     } catch (e) { if (!l.weg) { console.warn('Teamsuche', e); fehler = String(e && e.message || e); } }
     if (p) p.ende();
     if (lauf === l) lauf = null;
@@ -107,6 +108,13 @@
   const genug = () => { const da = [...K.O].filter(id => A.card(id)[1] !== 'N'), f = da.filter(id => A.card(id)[2] !== 'Li').length; return f >= 7 && da.length > f; };   // N-Karten kennt die Suche nicht
   const zeug = e => !(e.zeug || []).length ? '' : `<details class="more fzeug"><summary>${T('Potentials und Memorys', 'Potentials and memories')}</summary><p class="small muted">${T('Eigene Werte stehen drin, wo dein Konto bekannt ist. Bei allen anderen steht, womit die Karte in starken Teams am besten spielt.', 'Your own values where your account is known. For all others: what the card plays best with in strong teams.')}</p>
     <div class="ftab">${e.zeug.map(z => `<div><b>${name(z.id)}</b><span>${esc(z.sets || '–')}</span><span>${esc(z.mem || T('ohne Memory', 'no memory'))}</span></div>`).join('')}</div></details>`;
+  // „Im Spiel getestet?“: welche Skills, Bonds und Memorys dieses Teams schon in echten Matches nachgewiesen sind (hub/teamtested.js)
+  async function getestet(e) {
+    const q = ort.querySelector('[data-ftest]'); if (!q || !e.pruef) return;
+    try { await skript('/hub/teamtested.js'); } catch (f) { return; }
+    const { team, D } = e.pruef; D.characters.forEach(c => { c.name = A.name(c.id); });
+    if (q.isConnected) q.innerHTML = window.HFH.teamTestedHtml(team, { D, mode: 'cc', srv: K.reg, lang: A.de ? 'de' : 'en' });
+  }
   function malen() {
     if (!ort || !ort.isConnected) return;
     const w = woche(), b = wahl(), e = ((mem()[K.reg] || {})[b[0]]) || null, neu = e && e.sig !== zeichen(stand());
@@ -120,7 +128,7 @@
       const x = e.x;
       h = `<div class="row"><div><div class="big">${mio(e.punkte)}</div><div class="small muted">${T('Punkte im Schnitt', 'points on average')}, ${HFHGenau.html.avg({ n: e.n, pct: e.genau })}</div></div><span class="sp"></span><button type="button" class="btn pri" data-fcc="1">▶ ${T('Im CC-Simulator öffnen', 'Open in CC simulator')}</button></div>
         ${neu ? `<p class="small warn">${T('Deine Karten haben sich seitdem geändert.', 'Your cards have changed since then.')}</p>` : ''}
-        <div class="fteam">${feld(x)}<div class="fdaten"><div class="fneben">${neben(T('Hauptangreifer', 'Main scorer'), [x.m])}${neben('Libero', [x.li])}${x.x.length ? neben(T('Hilft von der Bank', 'Helps from the bench'), x.x) : ''}</div>${gruende(e)}${zeug(e)}</div></div>
+        <div class="fteam">${feld(x)}<div class="fdaten"><div class="fneben">${neben(T('Hauptangreifer', 'Main scorer'), [x.m])}${neben('Libero', [x.li])}${x.x.length ? neben(T('Hilft von der Bank', 'Helps from the bench'), x.x) : ''}</div>${gruende(e)}${zeug(e)}<div data-ftest></div></div></div>
         <div class="row"><button type="button" class="btn sm" data-fgo="1">🔄 ${T('Neu suchen', 'Search again')}</button><span class="small muted">${T(`${A.num(e.teams, 0)} Teams verglichen, ${A.num(e.gespielt, 0)} Matches gespielt`, `${A.num(e.teams, 0)} teams compared, ${A.num(e.gespielt, 0)} matches played`)}</span></div>`;
     } else h = `<p>${T(`Die Suche stellt aus deinen ${K.O.size} Karten viele Teams auf, lässt sie im Simulator spielen und behält das beste.`, `The search builds many teams from your ${K.O.size} cards, plays them in the simulator and keeps the best one.`)}</p>
         <div class="row"><button type="button" class="btn pri" data-fgo="1">🔍 ${T('Bestes Team aus meinen Karten suchen', 'Find the best team from my cards')}</button><span class="small muted">${T('Rechnet auf deinem Gerät, etwa eine halbe Minute.', 'Runs on your device, about half a minute.')}</span></div>`;
@@ -128,7 +136,7 @@
     const a = art(), opt = (v, t) => `<option value="${v}"${a === v ? ' selected' : ''}>${t}</option>`;
     const fuss = lauf ? '' : `<label class="small muted ffuss">${T('Gerechnet mit', 'Based on')} <select data-fart>${K.sk.size ? opt('konto', T('meinen Werten aus dem Konto', 'my account’s values')) : ''}${opt('kopie', T('einer Kopie je SP und UR', 'one copy per SP and UR'))}${opt('voll', T('voll ausgebauten Karten', 'fully built cards'))}</select></label>`;
     ort.innerHTML = `<div class="box hi finder">${kopf}${h}${fuss}</div>`;
-    if (lauf) fortschritt();
+    if (lauf) fortschritt(); else if (e) getestet(e);
   }
   function fortschritt() {
     const l = lauf, t = ort && ort.querySelector('[data-ftext]'); if (!l || !t) return;
