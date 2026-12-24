@@ -23,6 +23,9 @@ on:
       - wiki/index.html
       - wiki/lib/**
       - hub/shell.js
+      - hub/teamtested.js
+      - teams/tested.json
+      - tools/teams/**
       - reso/*.js
       - guide/guide.js
       - scan/app.js
