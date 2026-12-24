@@ -63,7 +63,7 @@ let bad = 0; const T0 = Date.now(), ok = (c, t) => { console.log((c ? 'ok   ' : 
 
   // ---------- Videos ----------
   { const c = await open(), p = await c.newPage(); await p.goto(BASE + '/#wiki/home', { waitUntil: 'load' }); let got = '';
-    try { const f = await (await p.waitForSelector('main iframe.on[src*="wiki/"]', { timeout: 30000 })).contentFrame(); await f.waitForSelector('video', { state: 'attached', timeout: 20000 });
+    try { const f = await (await p.waitForSelector('main iframe.on[src*="wiki/"]', { timeout: 30000 })).contentFrame(); await (await f.waitForSelector('[data-reihe="videos"]', { timeout: 20000 })).click(); await f.waitForSelector('video', { state: 'attached', timeout: 20000 });   // auf der Startseite stehen die Videos in ihrer Reihe
       await f.evaluate(() => { document.querySelector('video').play().catch(() => {}); });   // der Abspieler lädt erst beim Start (tools/hub/leicht-wiki-test.cjs)
       await f.waitForFunction(() => [...document.querySelectorAll('video')].some(v => v._hls), null, { timeout: 20000 });
       await f.waitForFunction(() => [...document.querySelectorAll('video')].find(v => v._hls)._hls.levels.length > 0, null, { timeout: 15000 });

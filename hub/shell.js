@@ -1330,7 +1330,7 @@
         const w = d.createElement("div"); w.className = "hp-vwrap"; b.replaceWith(w); w.appendChild(b);
         w.insertAdjacentHTML("beforeend", pinBtn({ id: "video/" + v, h: "video/" + v, k: "video", t, img: "/wiki/vid/" + v + ".jpg" }, "ov"));
       });
-      const hero = d.querySelector("#tab-wiki .wk-hero"); if (hero) putPanel(d, hero, "wk-panel");
+      const gross = d.querySelector("#tab-wiki .sta-gross"); if (gross) putPanel(d, gross, "wk-panel");
     }
     if (id === "pot") d.querySelectorAll("article.card[data-id]").forEach(a => {
       if (a.querySelector(":scope > .hubpin")) return;
@@ -1422,6 +1422,12 @@
       .concat(AREA_ORDER.concat("me").map(a => ({ k: "page", h: a, de: (AREAS[a].l || AREAS[a]).de + " – Übersicht", en: (AREAS[a].l || AREAS[a]).en + " – overview", s_de: AREAS[a].d.de, s_en: AREAS[a].d.en, area_de: "", area_en: "", x: a === "me" ? "profil profile konto account einstellungen settings" : "" }))));
     window.HFHSearch.onPick(h => { if (location.hash.slice(1) === h) route(h); else location.hash = h; });
     if (window.HFHSearch.setPageFilter) window.HFHSearch.setPageFilter(h => !hidden(h));
+    // Letzte Zeile der Suche: mit demselben Wort im Wiki weitersuchen (hfhSuche in wiki/index.html). Ist das Wiki noch nicht da, erst dorthin
+    if (window.HFHSearch.onMore) window.HFHSearch.onMore(q => {
+      if (cur !== "wiki" || curArea) location.hash = "wiki/home";
+      const bis = Date.now() + 20000, los = () => { let w = null; try { w = cur === "wiki" && !curArea && frames.wiki.contentWindow; } catch (e) {}
+        if (w && w.hfhSuche) w.hfhSuche(q); else if (Date.now() < bis) setTimeout(los, 120); }; los();
+    });
     if (window.HFHSearch.setRecent) window.HFHSearch.setRecent(() => recentList().slice(0, 5).map(x => ({ k: "page", h: x.h, de: x.n, en: x.n, s_de: x.s, s_en: x.s })));
     langCache = L(); window.HFHSearch.setLang(L());
   }

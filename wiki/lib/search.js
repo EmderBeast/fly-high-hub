@@ -183,9 +183,7 @@
   });
   panel.addEventListener("mousedown", (e) => { const b = e.target.closest(".ws-it"); if (b) { e.preventDefault(); choose(+b.dataset.i); } });
   document.addEventListener("click", (e) => { if (!e.target.closest(".wsearch")) panel.hidden = true; });
-  document.addEventListener("keydown", (e) => {
-    if ((e.key === "/" && !/^(INPUT|TEXTAREA|SELECT)$/.test((document.activeElement || {}).tagName)) || ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k")) { e.preventDefault(); inp.focus(); inp.select(); }
-  });
+  // „/“ und Strg+K: wiki/index.html (hfhSuche), damit sie auch gehen, solange dieses Skript noch lädt
   // Index neu, etwa weil Daten dazukamen. Wer mit den Pfeiltasten schon etwas gewählt hat, behält es, auch wenn es in der Liste rutscht
   function relang() {
     const w = sel && items[sel]; IDX = null; if (panel.hidden) return;
