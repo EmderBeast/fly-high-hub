@@ -3,7 +3,7 @@
 // Braucht ../com/lib.js (HFHCom). Ohne Server-Teil (lokal) bleibt alles unsichtbar.
 (function () {
   "use strict";
-  const C = () => window.HFHCom, OK = /^[a-z0-9][a-z0-9_-]{0,60}$/;
+  const C = () => window.HFHCom, OK = /^[a-z0-9][a-z0-9._-]{0,60}$/;   // mit Punkt: cc-team-global-4.63.325
   function add(ch) {
     const id = String(ch.dataset.vch || "").toLowerCase(); if (!OK.test(id) || !C() || C().on === false) return;
     const next = ch.nextElementSibling; if (next && next.classList.contains("vidCom")) { if (next.dataset.vcom === id) return; next.remove(); }
