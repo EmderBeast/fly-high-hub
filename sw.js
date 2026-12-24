@@ -68,7 +68,7 @@ button{border:0;background:#ff9a2e;color:#14130f}a{border:1px solid #3b6a80;colo
   document.documentElement.lang = T[l] ? l : "en"; document.title = t[0] + " · Fly High Hub"; q("h1").textContent = t[0]; q("p").textContent = t[1]; q("button").textContent = t[2]; q("a").textContent = t[3];
   var f = null, o = location; try { f = window.frameElement; if (f) o = top.location; } catch (e) {}
   // Im Rahmen der Hülle lädt nur dieser Rahmen neu: Chat, andere Apps und der Cursor bleiben, wo sie sind (hub/shell.js öffnet danach die gewünschte Seite)
-  function neu() { try { if (f) top.HFHShell.merkerFrisch(); } catch (e) {} location.reload(); }
+  function neu() { try { if (f) top.HFHShell.nochmal(); } catch (e) {} location.reload(); }
   q("button").addEventListener("click", neu);
   if (o.pathname === "/" && (!f || /^(#wiki(\\/home)?)?$/.test(o.hash))) q("a").remove();   // die Startseite selbst fehlt: der Knopf täte nichts
   // „online“ heißt nur: es gibt ein WLAN. Neu geladen wird, sobald diese Adresse wirklich antwortet (HEAD geht am Service Worker vorbei),

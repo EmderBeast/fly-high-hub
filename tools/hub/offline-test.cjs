@@ -64,17 +64,20 @@ let bad = 0; const ok = (c, t, mehr = "") => { if (!c) bad++; console.log((c ? "
   await p.frames().slice(1).reduce(async (v, f) => (await v) || (/not saved/.test(await f.evaluate(() => document.body.innerText).catch(() => "")) && (await f.click("a"), true)), Promise.resolve(false));
   ok(await warte(start), "„Main page“ im Rahmen führt auf die gespeicherte Startseite, obwohl zuletzt die andere App offen war", p.url());
   await p.evaluate(() => { location.hash = "#peak/lineup"; window.__da = 1; }); await warte(erklaert);
-  await p.evaluate(() => { const i = document.createElement("input"); i.id = "schreibt"; document.body.append(i); i.focus(); });
+  await p.evaluate(() => { const i = document.createElement("input"); i.id = "schreibt"; document.body.append(i); i.focus();
+    localStorage.setItem("hfh:com:open", window.__alt = "abcd2345|" + (Date.now() - 864e5)); window.__skelett = 0; new MutationObserver(() => { if (document.getElementById("load").classList.contains("on")) window.__skelett++; }).observe(document.getElementById("load"), { attributes: true }); });
   await c.setOffline(false);
   const reiter = () => p.evaluate(() => { const b = document.querySelector("#main iframe.on").contentDocument.querySelector("[data-nav][aria-current=page]"); return b && b.dataset.nav; });
   ok(await warte(async () => !/not saved/.test(await rahmen()) && await reiter() === "match", 15000) && /#peak\/lineup/.test(p.url()), "Netz wieder da: die App lädt von selbst und zeigt die gewünschte Seite", p.url());
   ok(await p.evaluate(() => window.__da === 1 && document.activeElement.id === "schreibt"), "die Hülle und die anderen Apps bleiben dabei stehen (offener Chat, laufendes Match), der Cursor auch");
+  ok(await p.evaluate(() => window.__skelett > 0), "bis die App bereit ist, liegt das Lade-Skelett davor, nicht die halb geladene Seite");
+  ok(await p.evaluate(() => localStorage.getItem("hfh:com:open") === window.__alt), "der alte Merker einer anderen App bleibt alt");
   // wer inzwischen woanders ist, bleibt dort, auch wenn der Rahmen im Hintergrund lädt
   await c.setOffline(true); await p.goto(BASE + "/#scan/team").catch(() => {}); await warte(erklaert); await p.evaluate(() => { location.hash = "#wiki/home"; }); await warte(start);
   await c.setOffline(false); await p.waitForTimeout(1500); ok(/#wiki\/home|#home|\/$/.test(p.url()) && await start(), "wer inzwischen eine andere Seite gewählt hat, bleibt dort", p.url());
   // die Adresse oben gilt weiter: Team-Link (auch nach „Neu laden“ in der Leiste), CC-Meta, eine Karte, deren Merker in der Zwischenzeit abgelaufen ist
   const zurueck = async (adresse, dazwischen) => {
-    await c.close(); c = await neu(); p = await c.newPage(); await p.goto(BASE + "/"); await p.evaluate(() => navigator.serviceWorker.ready.then(() => 1)); await c.setOffline(true);
+    await c.close(); c = await neu(); p = await c.newPage(); await p.goto(BASE + "/#scan/team"); await p.evaluate(() => navigator.serviceWorker.ready.then(() => 1)); await c.setOffline(true);
     await p.goto(BASE + adresse).catch(() => {}); const weg = await warte(erklaert); if (dazwischen) await dazwischen(); await c.setOffline(false); return weg && await warte(async () => (await rahmen()).length > 300 && !/not saved/.test(await rahmen()) && !await skelett(), 15000);
   };
   const quelle = () => p.evaluate(() => document.querySelector("#main iframe.on").src);
@@ -90,6 +93,10 @@ let bad = 0; const ok = (c, t, mehr = "") => { if (!c) bad++; console.log((c ? "
   neuer.set("/index.html", fs.readFileSync(path.join(ROOT, "index.html"), "utf8").replace("<body", "<body data-neuer")); await p.goto(BASE + "/?app=1"); await p.waitForTimeout(500); neuer.clear();
   await c.setOffline(true); await p.goto(BASE + "/").catch(() => {}); ok(await p.evaluate(() => document.body.hasAttribute("data-neuer")), "/ und /?app=1 zeigen ohne Netz denselben Stand");
   ok(await zurueck("/#cc/meta") && /#cc\/meta/.test(p.url()), "#cc/meta bleibt #cc/meta", p.url());
+  const profil = () => p.evaluate(() => document.querySelector("#panel-cc").contentWindow.HFH.ccApi().S.prof);
+  ok(await warte(async () => await profil() === "best"), "… und der Simulator zeigt die besten Teams", await profil());
+  ok(await zurueck("/#cc/meta", async () => { await p.evaluate(() => { location.hash = "#cc/rules"; }); await p.waitForTimeout(300); await warte(erklaert); }) && !await warte(async () => await profil() === "best", 1500) && /#cc\/rules/.test(p.url()), "wer danach die Regeln antippt, bekommt die Regeln, die besten Teams nicht mehr", p.url());
+  ok(await zurueck("/#wiki/peak-videos?o=new&s=Nekoma", () => p.evaluate(() => { const [q, t] = sessionStorage["hfh:vidQ"].split("|"); sessionStorage["hfh:vidQ"] = q + "|" + (t - 120000); })) && await warte(() => imRahmen("[...d.querySelectorAll('select')].some(e => e.value === 'Nekoma')"), 2000), "der Filter der Videoseite gilt auch nach zwei Minuten ohne Netz", p.url());
   ok(await zurueck("/#cc/potentials/5501", () => p.evaluate(() => { const [id, t] = sessionStorage["hfhpot:open"].split("|"); sessionStorage["hfhpot:open"] = id + "|" + (t - 120000); })) && await warte(() => imRahmen("!!d.querySelector('.card.open[data-id=\"5501\"]')")), "ein Link auf eine Karte öffnet sie auch nach zwei Minuten ohne Netz", p.url());
   await b.close(); server.close(); console.log(bad ? `\n${bad} Prüfung(en) rot` : "\nalles ok"); process.exit(bad ? 1 : 0);
 })().catch(e => { console.error(e); process.exit(1); });
