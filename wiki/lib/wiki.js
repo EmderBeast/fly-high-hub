@@ -316,13 +316,13 @@ window.HFH_JPCHG.params = {
 
   /* ---------------------------------------------------------------- Bausteine Artikel */
   function article(o) {
-    // o: { crumb:[[hash,label]], title, sub, lead, secs:[[id,label,html]], box }
-    const t = w(), secs = o.secs.filter((s) => s[2]);
+    // o: { crumb:[[hash,label]], title, sub, lead, secs:[[id,label,html]], box, top: Kasten neben dem Inhaltsverzeichnis (am Handy darüber) }
+    const t = w(), secs = o.secs.filter((s) => s[2]), toc = secs.length > 2 ? `<div class="wk-toc"><b>${t.contents}</b><ol>${secs.map((s) => `<li><button type="button" data-toc="${s[0]}">${esc(s[1])}</button></li>`).join("")}</ol></div>` : "";
     return `<nav class="wk-crumb">${a("wiki", t.wiki)}${o.crumb.map(([h, l]) => ` <span>›</span> ${a(h, esc(l))}`).join("")} <span>›</span> <b>${esc(o.title)}</b></nav>
       <div class="wk-art"><div class="wk-main">
         <h1 class="wk-h1">${esc(o.title)}${o.sub ? ` <small>${esc(o.sub)}</small>` : ""}</h1>
         <p class="wk-lead">${o.lead}</p>
-        ${secs.length > 2 ? `<div class="wk-toc"><b>${t.contents}</b><ol>${secs.map((s) => `<li><button type="button" data-toc="${s[0]}">${esc(s[1])}</button></li>`).join("")}</ol></div>` : ""}
+        ${o.top ? `<div class="wk-topw"><div class="wk-top">${toc}${o.top}</div></div>` : toc}
         ${secs.map((s) => `<section class="wk-sec" id="wk-${s[0]}"><h2>${esc(s[1])}</h2>${s[2]}</section>`).join("")}
       </div><aside class="wk-ibox">${o.box}</aside></div>`;
   }
@@ -385,8 +385,12 @@ window.HFH_JPCHG.params = {
     return `<div class="src-wrap"><table class="wk-tbl src-tbl">${rows.join("")}${bonds.join("")}</table></div><p class="hint2" style="margin-top:8px">${esc(t.caps(SRC))} <a class="wl" href="#sources">${esc(t.more)} ›</a></p>`;
   }
   /* ---------------------------------------------------------------- Artikel: Spieler */
+  // „Wie gut ist er?“ (lib/staerke.js, 24.12.2026): was der Kasten vom Wiki braucht. Der Banner = der laufende oder der nächste in der gezeigten Region
+  const staerke = () => { const S = window.HFHStaerke; if (!S || !S.box) return null;
+    S.mit({ L, esc, head: img.head, name: (i) => { const c = charBy(i); return c ? cName(c) : ""; }, rar: (i) => (charBy(i) || {}).rarity || "", date: fmtD, again: () => rerenderArt(),
+      banner: (i, g) => { const now = new Date(), b = banners(g === "jp" && REL ? "jp" : "gl").filter((x) => x.ch.some((y) => y.id === i) && (x.s > now || (x.e && x.e > now))).sort((x, y) => x.s - y.s)[0]; return b ? { s: b.s, e: b.e, on: b.s <= now } : null; } }); return S; };
   function artPlayer(id) {
-    const c = charBy(+id); if (!c) return null;
+    const c = charBy(+id), S = staerke(); if (!c) return null;
     const t = w(), u0 = u(), [n, v] = nameParts(c);
     const skills = ["S1", "S2", "S3", "S4"].filter((k) => c.skills[k]).map((k, i) => {
       const s = c.skills[k], mx = maxLv(s.params), cur = st[k] != null ? st[k] : mx - 1;
@@ -414,9 +418,9 @@ window.HFH_JPCHG.params = {
     const first = bans.length ? bans[bans.length - 1].s : null;
     const pic = `<div class="pcard3 wk-pc"><img class="pc-bg" src="${ui("card_" + c.rarity)}" alt=""><img class="pc-img" src="${img.photo(c.id)}" alt="">
       <span class="pc-spec">${c.specialty.map((sp) => specIc(sp, "pc-sp")).join("")}</span>${posIc(c.pos, "pc-pos")}<span class="pc-name">${esc(n)}${v ? `<small>(${esc(v)})</small>` : ""}</span></div>`;
-    return { title: n, sub: v, crumb: [["players", t.players]], lead: t.leadP(esc(cName(c)), c.rarity, esc(posN(c.pos)), sLink(c.school), c.specialty.map((s) => esc(specN(s))).join(", ")),
+    return { title: n, sub: v, top: S ? S.box(c.id) : "", crumb: [["players", t.players]], lead: t.leadP(esc(cName(c)), c.rarity, esc(posN(c.pos)), sLink(c.school), c.specialty.map((s) => esc(specN(s))).join(", ")),
       secs: [["vid", "Video", evVid("player:" + c.id)], ["jpchg", jpTitle(), jpSec((JPC.chars[c.id] || {}).rows, "chars", c.id)], ["skills", t.skills, skills], ["res", t.res, res], ["dep", t.depBonds, depH], ["src", srT().sec, srcPlayerSec(c)], ["coll", t.collBonds, collH], ["stats", t.stats, stats], ["ban", t.banHist, bansH], ["ver", t.versions, vers.length ? heads(vers) : ""], ["mates", t.mates, heads(mates)]],
-      box: ibox(cName(c), pic, [[t.rarity, `${orb(c.rarity, "orb-s")} ${c.rarity}`], [t.position, `${posIc(c.pos, "ti")} ${esc(posN(c.pos))}`], [t.school, sLink(c.school)],
+      box: ibox(cName(c), pic, [...(S ? S.zeilen(c.id) : []), [t.rarity, `${orb(c.rarity, "orb-s")} ${c.rarity}`], [t.position, `${posIc(c.pos, "ti")} ${esc(posN(c.pos))}`], [t.school, sLink(c.school)],
         [t.specialty, c.specialty.map((s) => `<span class="wk-ic">${specIc(s, "ti")} ${esc(specN(s))}</span>`).join("") + ((JPC.chars[c.id] || {}).spec || []).filter((s) => !c.specialty.includes(s)).map((s) => `<span class="wk-ic" title="${esc(jpTitle())}">${specIc(s, "ti")} ${esc(specN(s))} 🇯🇵</span>`).join("")], [t.variant, v ? esc(v) : ""], ...(RELC[c.id] ? [["🇯🇵 " + t.jp, relDateCell(RELC[c.id], "jp")], ["🌍 " + t.gl, relDateCell(RELC[c.id], "gl")]] : [[t.firstBan, first ? fmtD(first) : ""]]),
         [t.depBonds, dep.length ? String(dep.length) : ""], [t.id, String(c.id)]],
         `<a class="h-btn" href="/#me/compare/${c.id}" target="_top"><span aria-hidden="true">⚖️</span> ${t.cmpGo}</a>`) };   // „Zwei Karten vergleichen“ (me/vergleich.js), diese Karte ist schon gewählt
@@ -583,6 +587,11 @@ window.HFH_JPCHG.params = {
     ["2026-12-10", "Deutlich schneller: CC-Simulator 12,3 → 7,3 MB, Wiki-Start 3 MB leichter", "Much faster: CC Simulator 12.3 → 7.3 MB, wiki start 3 MB lighter"]];
   // Neuigkeiten nur für die Startseite. Was in der Liste darüber dazukommt, schickt der Bot von selbst nach Discord (#hub-updates), das hier nicht
   const NEWS_SITE = [
+    ["2026-12-24", { de: "Neu: Auf jeder Spielerseite steht jetzt „Wie gut ist er?“, getrennt für Club Contest und Peak, mit der Stufe, ab der es reicht. „Welche SP soll ich nehmen?“ hilft beim Auswahl-Banner, und zwei Karten lassen sich direkt vergleichen. Geschätzte Global-Termine sind genauer und überall gleich",
+      en: "New: every player page now answers “How good is he?”, separately for Club Contest and Peak, with the resonance step that is enough. “Which SP should I pick?” helps with the select banner, and two cards can be compared side by side. Estimated Global dates are more accurate and the same everywhere",
+      es: "Nuevo: cada página de jugador responde ahora “¿Qué tan bueno es?”, por separado para Club Contest y Peak, con el nivel de resonancia que basta. “¿Qué SP elijo?” ayuda con el banner de selección y se pueden comparar dos cartas. Las fechas estimadas de Global son más precisas e iguales en todas partes",
+      fr: "Nouveau : chaque page de joueur répond à « Quel est son niveau ? », séparément pour le Club Contest et Peak, avec le palier de résonance qui suffit. « Quel SP choisir ? » aide pour la bannière au choix, et deux cartes se comparent côte à côte. Les dates Global estimées sont plus justes et identiques partout",
+      pt: "Novo: cada página de jogador agora responde “Ele é bom?”, separado para Club Contest e Peak, com o nível de ressonância que basta. “Qual SP eu escolho?” ajuda no banner de seleção, e dá para comparar duas cartas. As datas estimadas do Global estão mais precisas e iguais em todo lugar" }],
     ["2026-12-23", { de: "Neues Aussehen: Jede Seite beginnt gleich (Name, ein Satz, „So geht's“), jede Übersicht hat eine klare Hauptaktion, und auf der Startseite steht „Was willst du tun?“ ganz oben. Wer schnell weiterklickt, während eine Seite lädt, landet jetzt immer auf der richtigen",
       en: "New look: every page starts the same way (name, one sentence, “How it works”), every overview has one clear main action, and “What do you want to do?” is right at the top of the main page. Clicking on quickly while a page is still loading now always takes you to the right one",
       es: "Nuevo aspecto: todas las páginas empiezan igual (nombre, una frase, “Cómo funciona”), cada resumen tiene una acción principal clara y “¿Qué quieres hacer?” está arriba del todo en la portada. Si haces clic rápido mientras una página carga, ahora siempre llegas a la correcta",

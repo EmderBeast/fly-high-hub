@@ -1,5 +1,6 @@
 #!/usr/bin/env node
-// Baut me/data.js für die Seiten "For you", Banner-Rechner und JP-Vorschau (15.12.2026) und me/karten.js für „Zwei Karten vergleichen“ (23.12.2026).
+// Baut me/data.js für die Seiten "For you", Banner-Rechner und JP-Vorschau (15.12.2026), me/karten.js für „Zwei Karten vergleichen“ (23.12.2026)
+// und wiki/lib/staerke-daten.js für „Wie gut ist er?“ auf den Spielerseiten des Wikis (24.12.2026).
 // Quelle: cc/index.html (Tierliste v2 = eigenes Bestteam je Karte, Bestteams, Kartenliste), peak/ (Peak-Meta + Ergebnisse),
 // wiki/lib/release.js (Banner Global/JP), reso/data.js (Resonanz-Stufen). Nach jedem neuen CC-/Peak-Stand, Release-Plan oder
 // Resonanz-Lauf neu laufen lassen:   node tools/me/build.cjs
@@ -82,12 +83,15 @@ const relOut = {
   glPlan: C.glRelease
 };
 
-// JP-only-Karten ohne Global-Termin: geschätzter Global-Start = JP-Start + mittlerer Abstand (wie die JP-Vorschau)
+// JP-only-Karten ohne Global-Termin: geschätzter Global-Start = JP-Start + üblicher Abstand. Üblich = Median der letzten sechs Karten mit beiden
+// Terminen, wie im Release-Plan des Wikis (LAG in wiki/lib/wiki.js) und im Wissen des Bots. Bis 24.12.2026 zählten hier alle Karten seit dem Start
+// (208 statt 180 Tage): „Für dich“, JP-Vorschau und Vergleich nannten dieselbe Karte vier Wochen später als das Wiki. Nachgerechnet an den letzten
+// 25 Karten lag der alte Weg im Mittel 32 Tage daneben, dieser 9
 {
-  const lags = relOut.chars.filter(c => c[1] && c[2] && c[3]).map(c => (new Date(c[1]) - new Date(c[2])) / 864e5).filter(x => x > 0).sort((a, b) => a - b);
-  const lag = lags.length ? lags[Math.floor(lags.length / 2)] : 300;
+  const lags = REL.chars.filter(c => c.gl && c.jp).sort((x, y) => x.jp < y.jp ? -1 : 1).slice(-6).map(c => Math.round((new Date(c.gl) - new Date(c.jp)) / 864e5)).sort((a, b) => a - b);
+  const lag = lags.length ? lags[Math.floor(lags.length / 2)] : 180;
   relOut.est = relOut.chars.filter(c => !c[3] && !c[1] && c[2] && !relOut.glPlan[c[0]]).map(c => [c[0], new Date(new Date(c[2]).getTime() + lag * 864e5).toISOString().slice(0, 10)]);
-  relOut.lag = Math.round(lag);
+  relOut.lag = lag;
 }
 
 // ---- Kartenlisten stehen überall in der Reihenfolge des Global-Release-Plans (wiki/lib/relorder.js). Fertig sortiert, damit me/ die
@@ -118,6 +122,8 @@ const out = { made: iso(now).slice(0, 10), cards, cc: ccOut, peak: peakOut, peak
 const js = '// erzeugt von tools/me/build.cjs – nicht von Hand ändern\nwindow.HFHME = ' + JSON.stringify(out) + ';\n';
 fs.mkdirSync(path.join(ROOT, 'me'), { recursive: true });
 fs.writeFileSync(path.join(ROOT, 'me', 'data.js'), js);
+// ---- „Wie gut ist er?“ auf den Spielerseiten des Wikis: kleiner Auszug aus beidem (24.12.2026)
+{ const S = require('./staerke.cjs'), t = S.datei(S.staerke(out, RESO, now.getTime())); fs.writeFileSync(path.join(ROOT, 'wiki', 'lib', 'staerke-daten.js'), t); console.log('wiki/lib/staerke-daten.js', (t.length / 1024).toFixed(0) + ' KB'); }
 console.log('me/data.js', (js.length / 1024).toFixed(0) + ' KB', '| CC gl', ccOut.gl.length, 'jp', ccOut.jp.length, '| Peak atk', peakOut.atk.length, 'def', peakOut.def.length, '| Banner gl', relOut.gl.length, 'jp', relOut.jp.length);
 
 // ---- „Zwei Karten vergleichen“ (#me/compare): eigene kleine Datei, die nur diese Seite nachlädt (rund 5 KB gepackt; wiki/lib/hfh-data.js hätte 117 KB)
