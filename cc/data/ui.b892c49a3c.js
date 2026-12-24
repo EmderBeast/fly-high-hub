@@ -771,7 +771,47 @@ function skvText(desc, params, lv) {
     return `<em class="skv-v">${parts[Math.min(parts.length, lv || parts.length) - 1]}${pc}</em>`;
   });
 }
-//~X_UI.34
+function skvHtml(p, c) {
+  const slots = ['S1', 'S2', 'S3', 'S4'].filter(k => c.skills[k]), res = ['R2', 'R4'].filter(k => c.skills[k] && c.skills[k].desc), bonds = [].concat(c.bonds == null ? [] : c.bonds).map(id => D.bondById[id]).filter(Boolean); // one bond is stored as a number (School Festival)
+  const tabs = [...slots.map(k => [k, 'Skill ' + k[1]]), ...(res.length ? [['R', 'Resonance']] : []), ...(bonds.length ? [['B', 'Bonds']] : [])];
+  if (!tabs.some(([k]) => k === skvTab)) skvTab = tabs[0][0];
+  let body = '';
+  if (skvTab.startsWith('S')) {
+    const sk = c.skills[skvTab], max = HFH.skillMaxOf(c)[skvTab], cur = +p.skill[skvTab] || 0, lv = Math.max(1, cur);
+    const lock = skvTab === 'S3' && cur === 0;
+    body = `<div class="skv-main"><h4 class="skv-name" data-noi18n>${esc(sk.name || skvTab)}</h4>${skvTags(sk.tags)}
+        ${sk.cd ? `<p class="skv-cd"><span>Cooldown:</span> <b>${sk.cd}</b> <span>Net Crossings</span></p>` : ''}
+        <p class="skv-d" data-noi18n>${skvText(sk.desc, sk.params, lv)}</p>
+        ${lock ? '<p class="skv-note">Gesperrt: Dieser Skill braucht noch Training. Er zählt nicht zur Resonance und wird im Match nicht eingesetzt. Ein Level rechts schaltet ihn frei.</p>' : ''}</div>
+      <div class="skv-lv" role="group" aria-label="Skill-Level">${Array.from({length: max}, (_, i) => `<button type="button" data-skvlv="${i + 1}" class="${cur === i + 1 ? 'on' : ''}" aria-pressed="${cur === i + 1}">${i + 1}</button>`).join('')}</div>`;
+  } else if (skvTab === 'R') {
+    body = `<div class="skv-main">${res.map(k => { const off = p.R < +k[1]; return `<div class="skv-res${off ? ' off' : ''}"><h4 class="skv-name">Resonance ${k[1]}${off ? ` <span class="skv-lock">gesperrt (R${k[1]} nötig)</span>` : ''}</h4><p class="skv-d" data-noi18n>${skvText(c.skills[k].desc, c.skills[k].params, null)}</p></div>`; }).join('')}</div>`;
+  } else {
+    // every bond with its own stars (05.11.2026): the buttons set them for the account, the text shows that level's values
+    body = `<div class="skv-main">${bonds.map(b => `<div class="skv-bond"><div class="skv-pair">${b.chars.map(id => ch(id)).filter(Boolean).map(m => `<span class="skv-ph" title="${esc(m.name)}">${HFH.ART.fig(m.pos)}${HFH.ART.head(m)}</span>`).join('')}</div>
+        <div><h4 class="skv-name" data-noi18n>${esc(b.name)}</h4><p class="skv-who" data-noi18n>${b.chars.map(id => ch(id)).filter(Boolean).map(m => esc(m.name)).join(' + ')}</p><p class="skv-d" data-noi18n>${skvText(b.desc, b.params, bondLv(b.id))}</p>
+        <div class="skv-bst"><span class="k">Sterne</span>${bstarCtl(b)}</div></div></div>`).join('')}
+        <p class="hint basic">Jeder Bond hat seine eigenen Sterne wie im Spiel. Sie gelten in allen Teams, und der Simulator rechnet im Match damit.</p></div>`;
+  }
+  return `<section class="skv" id="pskv" aria-label="Skills">
+    <div class="skv-tabs" role="tablist">${tabs.map(([k, l]) => `<button type="button" role="tab" data-skvt="${k}" class="${k === skvTab ? 'on' : ''}" aria-selected="${k === skvTab}">${esc(l)}</button>`).join('')}</div>
+    <div class="skv-body" role="tabpanel">${body}</div>
+  </section>`;
+}
+function bindSkv(root, p, rerender) {
+  const box = root.querySelector('#pskv'); if (!box) return;
+  const draw = sel => { box.outerHTML = skvHtml(p, ch(p.id)); bindSkv(root, p, rerender); const f = root.querySelector(sel); if (f) f.focus({preventScroll: true}); };
+  box.querySelectorAll('[data-skvt]').forEach(b => b.addEventListener('click', () => { skvTab = b.dataset.skvt; draw(`[data-skvt="${skvTab}"]`); }));
+  box.querySelector('.skv-tabs').addEventListener('keydown', e => {
+    if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft') return;
+    const t = [...box.querySelectorAll('[data-skvt]')], i = t.findIndex(x => x.dataset.skvt === skvTab), n = t[(i + (e.key === 'ArrowRight' ? 1 : t.length - 1)) % t.length];
+    e.preventDefault(); skvTab = n.dataset.skvt; draw(`[data-skvt="${skvTab}"]`);
+  });
+  // a level sets the skill like the S1–S4 fields (and with it the resonance)
+  box.querySelectorAll('[data-skvlv]').forEach(b => b.addEventListener('click', () => { p.skill[skvTab] = +b.dataset.skvlv; p.R = HFH.resFromSkills(ch(p.id), p.skill); rerender(`[data-skvlv="${b.dataset.skvlv}"]`); }));
+  // a bond's stars belong to the account: the window stays, the lineup and the result note follow
+  bindBstar(box, sel => { renderCourt(); syncStale(); draw(sel); });
+}
 // ---------------------------------------------------------------- character presets (05.11.2026)
 // Any number of named setups per character: level, resonance, skills, memory and potentials (with the pieces of the circle).
 // They belong to the profile like the roster, so the test lab's builds never mix with your account's potentials.
@@ -959,7 +999,7 @@ function bindPotPreset(root, p, rerender) {
   });
   opts.forEach(o => o.addEventListener('click', () => pick(o.dataset.pk)));
 }
-//~X_UI.35
+//~X_UI.34
 function bindPlayer(root) {
   const p = getSel();
   // re-render the editor and the court, keep focus on the changed control
@@ -1032,17 +1072,17 @@ function bindPlayer(root) {
 // plan
 // ------------------------------------------------------------- coach like in the game: a coach card in the lineup and a coach window
 const CO_RAR = {1: 'Rare', 2: 'Epic', 3: 'Legendary'};
-//~X_UI.36
+//~X_UI.35
 const coachShort = co => co.name.split(' ').pop();
 const coachDesc = (co, lv) => esc(co.desc).replace(/\{(\d+)\}/g, (_, i) => { const parts = String(co.params[+i]).split('/'); return '<b>' + (parts[Math.min(parts.length, +lv || 3) - 1] || parts[0]) + '</b>'; });
 const coachRateTxt = c => fmt(+c.rating > 0 ? +c.rating : HFH.coachRatingEst(c));
-//~X_UI.37
+//~X_UI.36
 // ---------------------------------------------------------------- game windows (06.11.2026)
 // The lineup's windows like the game's (the user, 06.11.2026, with pictures of the game): Team Cheer, Team-Rating, Aufschlag-
 // Voreinstellung, Libero einwechseln, Lineup Specialty and Bonds. One at a time in #pmodal; Escape, the × and a tap outside
 // close it, and the focus goes back to the button that opened it.
 const GW = {};
-//~X_UI.38
+//~X_UI.37
 const X_SVG = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 7l10 10M17 7 7 17"/></svg>';
 function openGW$x(key, from) {
   if (S.modal) closeModal();
@@ -1053,7 +1093,7 @@ function openGW$x(key, from) {
   if (subsOpen) subsMenu(false, true);
   gwOpen = key; gwFrom = from || null; renderGW(true);
 }
-//~X_UI.39
+//~X_UI.38
 // draw the open window (again): its scroll positions stay, focusSel gets the focus
 function renderGW$x(first, focusSel) {
   const el = $('#pmodal'), w = GW[gwOpen]; if (!w || gwBusy) return;
@@ -1171,7 +1211,7 @@ function cwTap(i) {
   }
   gwRe(`[data-cwc="${i}"]`);
 }
-//~X_UI.40
+//~X_UI.39
 function cwDown(e) {
   if (cwDrag || drag || (e.pointerType === 'mouse' && e.button !== 0)) return;
   const el = e.currentTarget, st = S.cheer, from = el.dataset.cwp != null ? +el.dataset.cwp : null, c = from == null ? st.list[+el.dataset.cwc] : null;
@@ -1214,7 +1254,7 @@ function cwMove(e) {
   }
   e.preventDefault(); cwPos();
 }
-//~X_UI.41
+//~X_UI.40
 function cwStop() {
   const d = cwDrag; if (!d) return;
   cwClear(); cwDrag = null;
@@ -1233,7 +1273,7 @@ function cwUp(e) {
     gwRe(`[data-cwp="${to}"]`);
   } else if (d.out) { sl[d.from] = null; cwSel = d.from; gwRe(`[data-cwp="${d.from}"]`); }
 }
-//~X_UI.42
+//~X_UI.41
 GW.rating = {
   title: () => 'Team-Rating',
   html() {
@@ -1245,14 +1285,14 @@ GW.rating = {
   },
   bind(box) { box.querySelector('.gw-body').addEventListener('click', () => closeGW()); }
 };
-//~X_UI.43
+//~X_UI.42
 
 // ---- Aufschlag-Voreinstellung like the game's Server Pre-Setting (06.11.2026): a player of the bench serves for a weaker
 // server of the court. Left the starters, right the bench, each with his Serve; in the middle the pair (both of the same
 // position, like in the game). "Auto" pairs the weakest server on the court with the strongest of his position on the bench
 // (the user). In the match he comes on for the service and goes back to the bench at the next rotation (engine: pinchServe).
 const serveOf = p => { try { const s = HFH.staticStats(p, ratingCtx()); return s ? Math.round(s.basic.Serve) : 0; } catch (e) { return 0; } };
-//~X_UI.44
+//~X_UI.43
 function svAuto(T) {
   const bench = svBench(T);
   for (const a of svCourt(T).slice().sort((x, y) => serveOf(x) - serveOf(y))) {
@@ -1327,7 +1367,7 @@ GW.libero = {
     }));
   }
 };
-//~X_UI.45
+//~X_UI.44
 GW.spec = {
   title: () => 'Lineup Specialty',
   focus: '.ls-r.on, #lsAuto',
@@ -1391,24 +1431,24 @@ GW.bond = {
     bindBstar(box, sel => gwRe(sel));
   }
 };
-//~X_UI.46
+//~X_UI.45
 // the team takes one of the profile's saved coaches; save() writes changes back into that saved coach
 function pickCoach(uid) {
   const cur = S.team.coach || {}, inst = uid && S.coaches.find(x => x.uid === uid);
   S.team.coach = inst ? Object.assign(coachData(inst), {uid: inst.uid, target: cur.uid === inst.uid ? cur.target : 'random'}) : {id: null, target: 'random'};
 }
-//~X_UI.47
+//~X_UI.46
 function deleteCoach(uid) {
   if (!uid) { S.team.coach = {id: null, target: 'random'}; return; }   // a coach that belongs to this team only (Hub, 23.12.2026): the others without a saved coach keep theirs
   S.coaches = S.coaches.filter(x => x.uid !== uid);
   S.teams.forEach(t => { if (t.team.coach && t.team.coach.uid === uid) t.team.coach = {id: null, target: 'random'}; });
   if (S.team.coach && S.team.coach.uid === uid) S.team.coach = {id: null, target: 'random'};
 }
-//~X_UI.48
+//~X_UI.47
 const coachUsedIn = uid => S.teams.filter(t => t.team.coach && t.team.coach.uid === uid).map(t => t.name);
-//~X_UI.49
+//~X_UI.48
 function openCoach$x() { if (S.modal) closeModal(); if (planOpen) closePlan(true); if (qsOpen) closeQs(true); if (gwOpen) closeGW(true); if (subsOpen) subsMenu(false, true); coachOpen = true; coachDelAsk = false; renderCoach(true); }
-//~X_UI.50
+//~X_UI.49
 function coachModalHtml() {
   const T = S.team, c = T.coach || {}, co = coachOf(c);
   // left: the profile's saved coaches (several of the same coach possible), below them buttons to add one
@@ -1582,7 +1622,7 @@ const ukaiSet = v => { const c = S.team.coach; if (c) c.target = v === 'random' 
 // ---------------------------------------------------------------- team cheer
 const fmtH = v => (+v).toLocaleString(LOC(), {maximumFractionDigits: 1});
 const splitName = n => { const m = n.match(/^(.*?)\s*\((.*)\)$/); return m ? [m[1], m[2]] : [n, '']; };
-//~X_UI.51
+//~X_UI.50
 function chRow(c, i) {
   const inf = HFH.cheerInfo(c.id), [nm, sub] = splitName(inf.name), est = HFH.CHEER_STARS[inf.r].est;
   return `<div class="chr ${inf.r} ${c.own ? '' : 'off'}">
@@ -1597,7 +1637,7 @@ function chRow(c, i) {
     </div>
   </div>`;
 }
-//~X_UI.52
+//~X_UI.51
 const PG_ROLE = {power: 'Power-Angreifer', quick: 'Quick-Angreifer', block: 'Blocker', receive: 'Annahme-Spieler', set: 'Zuspieler', dump: 'Setter Dump', serve: 'Aufschläger'};
 const PG_STAT = {Power: 'Power Attack', Quick: 'Quick Attack', Set: 'Set', Serve: 'Serve', Block: 'Block', Receive: 'Receive', Save: 'Save', Awareness: 'Awareness', Strength: 'Strength', Reflex: 'Reflex', Spirit: 'Spirit', AtkTech: 'ATK Technique', DefTech: 'DEF Technique'};
 const PG_BONUS = {Power: 'Power Attack +15 %', Quick: 'Quick Attack +15 %', Set: 'Set +15 %', Block: 'Block +15 %', Receive: 'Receive +15 %', Awareness: 'Awareness +7,5 %', Reflex: 'Reflex +7,5 %'};
@@ -1630,7 +1670,7 @@ const PG_SET4 = {
   'Precise Set': '4 Teile: Zuspiele bekommen +15 % der Zuspiel-Stärke.',
   'Setter Dump': '4 Teile: +10 % Awareness, Setter Dumps bekommen +30 % Strength.'
 };
-//~X_UI.53
+//~X_UI.52
 const PG_SET4W = {
   'Status EnH.': w => `Bei ihm im Schnitt ${pgN(w.a)} von 3 Strength-Stapeln, Stamina unter 70 bei ${w.b} % seiner Aktionen.`,
   'Power Vibe': w => `Bei ihm sind ${w.a} % seiner Power-Spikes kritisch und bekommen die +10 % Strength.`,
@@ -1936,7 +1976,7 @@ function bindPotGuide(root) {
   }));
   draw();
 }
-//~X_UI.54
+//~X_UI.53
 const rcByPrio = () => RC.mode === 'team' && RC.order === 'prio';
 // by the match (no own order yet, or "Nach Spielzeit und Score ordnen")
 const rcAuto = () => !(Array.isArray(RC.prio) && RC.prio.length);
@@ -2524,7 +2564,7 @@ function bindRcOut(root) {
     bindRcOut(root);
   }));
 }
-//~X_UI.55
+//~X_UI.54
 // who stands on the court right before the subs after rally r: the starters, then every earlier sub in time order. A sub
 // that cannot happen (its player is not on the court, or the new one already plays) changes nothing, like in the engine,
 // which also lets subs that bring back a player still on the court go last within one break.
@@ -2616,14 +2656,14 @@ function subWarnHtml(T) {
   const tieWarn = back2.length && back2.every(c => c && c.pos === (T.liberoFor || 'MB')) ? `<p class="hint warn">Achtung: Nach den Wechseln stehen ${esc(HFH.shortName(back2[0].name))} (Position 5) und ${esc(HFH.shortName(back2[1].name))} (Position 6) hinten, beide ${esc(T.liberoFor || 'MB')}. Der Libero vertritt nur einen davon, ${['5', '6'].includes(String(S.cc.liberoSlotFirst)) ? `im Simulator den auf Position ${S.cc.liberoSlotFirst} (einstellbar unter Regeln → Weitere Annahmen). Im Spiel vertritt er den mit dem kleineren Receive-Wert.` : 'wie im Spiel den mit dem kleineren Receive-Wert (einstellbar unter Regeln → Weitere Annahmen).'}</p>` : '';
   return libWarn + tieWarn;
 }
-//~X_UI.56
+//~X_UI.55
 const PLAN_TABS = [['subs', 'Wechsel'], ['attack', 'Angriff']];
 function openPlan$x(tab) { if (S.modal) closeModal(); if (qsOpen) closeQs(true); if (coachOpen) closeCoach(true); if (gwOpen) closeGW(true); if (subsOpen) subsMenu(false, true); if (tab) planTab = tab; planOpen = true; subPick = null; apick = null; renderPlanWin(true); }
-//~X_UI.57
+//~X_UI.56
 function planSubsHtml(T) {
   return `<section class="scard">${subsEditorHtml(T)}</section>`;
 }
-//~X_UI.58
+//~X_UI.57
 function apCardHtml(key, label, id, empty, lab) {
   const c = id && ch(+id), open = apick === key;
   return `<button type="button" class="sbp ap${c ? ' r-' + c.rarity.toLowerCase() : ' empty'}${open ? ' on' : ''}" id="ap-${key}" data-ap="${key}" aria-expanded="${open}" aria-labelledby="${lab} ap-${key}" ${c ? `style="--rc:${ROLE_COL[c.pos]};--sc:${SCHOOL_COL[c.school] || '#777'}"` : ''}>
@@ -2637,7 +2677,7 @@ function apPickHtml(key, list, val, empty, lab) {
       ${list.map(p => { const c = ch(p.id), on = +val === p.id; return `<button type="button" class="sbp-o r-${c.rarity.toLowerCase()}${on ? ' on' : ''}" data-apc="${key}" data-id="${p.id}" aria-pressed="${on}" style="--rc:${ROLE_COL[c.pos]};--sc:${SCHOOL_COL[c.school] || '#777'}"><span class="art sbp-art">${HFH.ART.half(c)}</span><span class="sbp-nm" data-noi18n>${esc(HFH.shortName(c.name))}</span><small>${c.pos}</small></button>`; }).join('')}
     </div>`;
 }
-//~X_UI.59
+//~X_UI.58
 const openNumHtml = () => `<label class="ap-num"><span>Spike Nr.</span><input type="number" id="openNum" min="1" max="${OPEN_MAX}" inputmode="numeric" placeholder="8"></label>`;
 const openNumSet = v => { v = Math.round(+v); if (!(v >= 1 && v <= OPEN_MAX)) return false; openExtra = v - 1; apick = 'open' + openExtra; return true; };
 function planAttackHtml(T, all) {
@@ -2734,7 +2774,7 @@ function bindPlanAttack(root, T, re, keep) {
     apick = null; re(`[data-ap="${k}"]`);
   }));
 }
-//~X_UI.60
+//~X_UI.59
 function qsHtml(T) {
   const st = qsState(T), on = !!T.concedeFirst, fp = st.val.fin && FIN_MODES.includes(T.finishPoint) ? T.finishPoint : [2, 3].includes(+T.finishPoint) && st.val.fin ? +T.finishPoint : 1;
   const one = (k, label) => `<div class="apf"><span class="apf-l" id="apl-${k}">${label}</span>${apCardHtml(k, '', st.val[k], 'Auto', 'apl-' + k)}</div>`;
@@ -2752,7 +2792,7 @@ function qsHtml(T) {
     </section>`;
 }
 function openQs$x() { if (S.modal) closeModal(); if (planOpen) closePlan(true); if (coachOpen) closeCoach(true); if (gwOpen) closeGW(true); if (subsOpen) subsMenu(false, true); qsOpen = true; apick = null; openExtra = null; renderQs(true); }
-//~X_UI.61
+//~X_UI.60
 function renderQs$x(first, focusSel) {
   const el = $('#pmodal'); if (!qsOpen || qsBusy) return;
   qsBusy = true;
@@ -2932,7 +2972,7 @@ const RULES = [
     ['liberoBench', 'Wer für den Libero rausgeht, zählt als Bankspieler', 'b', 'Bank-Effekte wirken auch hinter dem Libero (z. B. Kunimi SpF R2). Rausgehen für den Libero zählt wie eine Auswechslung, Zurückkommen wie eine Einwechslung (z. B. Tendo WB R4, Yamaguchi Halloween R4, Oikawas Inspired, Bokuto ScF). Wer beim Anpfiff hinter dem Libero steht, startet auf der Bank. Aus: wie bis 4.56.']]]
 ];
 const OFF_RULES = ['blockStreak', 'finishLastRally', 'blockTimeOnce', 'subBehindLiberoOtherRole', 'kuS3Spirit', 'koR4Ult', 'korS1Won', 'aoneMemLead', 'memBench', 'amS4This', 'amR2Others', 'amR2Once', 'osS1MemAw', 'blockTagSkills']; // switches that are off when not set
-//~X_UI.62
+//~X_UI.61
 const getPath = (o, path) => path.split('.').reduce((a, k) => a == null ? a : a[k], o);
 const setPath = (o, path, v) => { const ks = path.split('.'); let a = o; for (let i = 0; i < ks.length - 1; i++) a = a[ks[i]] = a[ks[i]] || {}; a[ks[ks.length - 1]] = v; };
 function rulesHtml() {
@@ -2970,7 +3010,7 @@ function bindRules() {
   const ot = $('#rtimeobs'); if (ot) ot.addEventListener('click', () => { const c = HFH.calibCC(); S.cc.time = Object.assign({}, c.time); S.cc.finishLastRally = true; S.cc.blockTimeOnce = true; save(); renderSide(); toast('Zeit-Werte aus deinem Video gesetzt'); });
   $('#rreset').addEventListener('click', () => { S.cc = pageCC(); S.cc.oppWeek = true; S.oppBack = null; syncWeekOpp(); oppForTab(); const g = (S.profiles.mine || {}).gallery; if (g != null) S.cc.gallery = g; save(); renderSide(); toast('Regeln zurückgesetzt'); });
 }
-//~X_UI.63
+//~X_UI.62
 function newsHtml() {
   if (!HFH.CHANGELOG && HFH.lazy) HFH.lazy('CHANGELOG').then(() => { if (HFH.CHANGELOG && S.tab === 'news') renderSide(); }, () => {}); // cc-schlank: the list loads on demand, then the page fills
   const list = HFH.changelog ? HFH.changelog(HFH.LANG) : [];
@@ -3206,9 +3246,9 @@ function bindTier2(side) {
     const id = +b.dataset.tl2c; TL2.sel = TL2.sel === id ? null : id; const y = b.getBoundingClientRect().top; renderSide();
     const nb = $(`#side [data-tl2c="${id}"]`); if (nb) { window.scrollBy(0, nb.getBoundingClientRect().top - y); nb.focus(); } }));
 }
-//~X_UI.64
+//~X_UI.63
 const ptDe = () => HFH.LANG === 'de';
-//~X_UI.65
+//~X_UI.64
 function ptList() {
   const T2 = HFH.TIER2 && HFH.TIER2[PT.reg] || [], R = HFH.PTEAM[PT.reg], seen = new Set(), out = [];
   for (const x of T2) if (R.T[x.id]) { out.push({id: x.id, t: x.t, best: x.best}); seen.add(x.id); }
@@ -3337,7 +3377,7 @@ function bindPteam(side) {
   side.querySelectorAll('[data-ptload]').forEach(b => b.addEventListener('click', () => ptLoad(+b.dataset.ptload, b.dataset.ptloadsp)));
   side.querySelectorAll('[data-ptshow]').forEach(b => b.addEventListener('click', () => lineupDlg(PT.reg, +b.dataset.ptshow, b.dataset.ptloadsp)));
 }
-//~X_UI.66
+//~X_UI.65
 // 13.11.2026 (the owner): the bot is no longer inside the page; it lives in its own public repository on GitHub
 const BOT_URL = 'https://github.com/EmderBeast/hfh-bot';
 function botBoxHtml() {
@@ -3374,7 +3414,7 @@ function bindBotBox(root) {
     });
   }
 }
-//~X_UI.67
+//~X_UI.66
 
 // save / load. Order (11.11.2026, the owner's wish): HFH-Bot, Export / Import, then account, teams, presets, owner data, reset
 function ioHtml() {
@@ -3476,7 +3516,7 @@ function bindIO() {
     toast('Importiert');
   } catch (e) { toast('Import fehlgeschlagen', 'Der Text ist kein Team aus diesem Simulator. Kopier ihn noch einmal ganz.'); } });
 }
-//~X_UI.68
+//~X_UI.67
 function whyAcc() { return {n: 0, scores: [], per: {}, ral: 0, awk: 0, kill: 0, bonds: [], spec: ''}; }
 function whyAdd(A, r) {
   A.n++; A.scores.push(r.score); A.ral += r.rallies; A.awk += (r.morale && r.morale.awakenings) || 0; A.kill += (r.blocks && r.blocks.kill) || 0;
@@ -3484,7 +3524,7 @@ function whyAdd(A, r) {
   for (const p of r.per) { const a = A.per[p.id] = A.per[p.id] || {pw: 0, ult: 0, spike: 0, block: 0, receive: 0, serve: 0, court: 0}; a.court += p.court || 0;
     a.pw += p.power; a.ult += p.ults || 0; for (const k of ['spike', 'block', 'receive', 'serve']) a[k] += (p.acts && p.acts[k] && p.acts[k].n) || 0; }
 }
-//~X_UI.69
+//~X_UI.68
 function whyDraw(c) { const id = WHY.ids.get(c); document.querySelectorAll(`[data-whybox="${id}"]`).forEach(el => { el.innerHTML = whyBody(c); }); }
 // play the team of the search and the team with the change, in slices of about 40 ms
 function whyRun() {
@@ -3516,7 +3556,7 @@ function whyToggle$x(id) {
     const row = b.closest('.imp-row, .ai-sg'); if (!row) return; const old = row.querySelector('[data-whybox]'); if (old) old.remove(); if (st.open) row.insertAdjacentHTML('beforeend', whyBox(c)); });
   if (st.open && !st.done && !st.fail && !WHY.queue.includes(c)) { WHY.queue.push(c); whyRun(); }
 }
-//~X_UI.70
+//~X_UI.69
 
 // ---------------------------------------------------------------- Team Coach (05.11.2026)
 // A tab of its own, also in basic mode, step by step with a "Weiter" arrow: the team with its bench, the subs and the
@@ -3781,39 +3821,39 @@ const AI_T = { // German, English, French, Spanish
 };
 const aiL = () => { const i = {de: 0, en: 1, fr: 2, es: 3}[HFH.LANG]; return i == null ? 1 : i; };
 const at = (k, ...a) => { const r = AI_T[k]; let s = r ? HFH.ptS(r[aiL()] != null ? r[aiL()] : r[1]) : k; a.forEach((v, i) => { s = s.split('{' + i + '}').join(String(v)); }); return s; };
-//~X_UI.71
+//~X_UI.70
 // the text keys of each step: t<k> title, n<k> name
 const AI_TK = {team: 0, subs: 1, atk: 'A', chars: 2, mems: 3, pots: 4, coaches: 5, coll: 6, eval: 7};
 const aiTk = i => AI_TK[AI_ORDER[i]];
-//~X_UI.72
+//~X_UI.71
 // effort of the Team Coach (08.11.2026): 0 Niedrig, 1 Mittel (recommended, standard), 2 Hoch, 3 Extra hoch, 4 Maximal
 const aiDeep = () => { const v = +store.get('aiEffort', 1); return [0, 1, 2, 3, 4].includes(v) ? v : 1; };
 const AI_PAIRS_N = [0, 20, 60, 120, Infinity];
-//~X_UI.73
+//~X_UI.72
 const AI_GEAR = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2.2"/><circle cx="9" cy="17" r="2.2"/></svg>';
 const AI_X = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 7l10 10M17 7 7 17"/></svg>';
-//~X_UI.74
+//~X_UI.73
 // "Übernehmen" in the Team Coach moves no pieces when the team is not the inventory's (the test lab with the account's
 // inventory, or the fixed "Bestes JP-Team"): its players get copies, the inventory stays as it is
 const invNoMove = () => invAway() || alone(S.teams[S.cur]);
-//~X_UI.75
+//~X_UI.74
 // marks on or off. A mark taken off is kept in own.off, so a player who is set up does not count for the collection bonds any more (collWho)
 function aiMark(ids, on) {
   const o = aiOwn(), own = new Set(o.chars), off = new Set(o.off);
   for (const id of ids) { (on ? own : off).add(id); (on ? off : own).delete(id); }
   o.chars = [...own]; o.off = [...off];
 }
-//~X_UI.76
+//~X_UI.75
 // who wears which memory: in the team the Team Coach works on, and (for the lists of what you own) in the counted team
 const aiMemWearers = () => { const m = new Map(); teamMembers(S.team).forEach(p => { if (p.memory && p.memory.id) m.set(p.memory.id, p.id); }); return m; };
 const invWearers = () => { const m = new Map(); if (invTeamCounts()) teamMembers(invTeam()).forEach(p => { if (p.memory && p.memory.id) m.set(p.memory.id, p.id); }); return m; };
-//~X_UI.77
+//~X_UI.76
 function labInvSet(on) {
   const lab = S.profiles.lab; if (!lab || !!lab.ownInv === !!on) return;
   if (on && !lab.ownInvInit) labInvCopy();
   lab.ownInv = !!on; save();
 }
-//~X_UI.78
+//~X_UI.77
 // the owner enters his password once: his scan goes into the inventory of "Mein Account" (pieces already there stay), the
 // characters of the scan count as his, and an empty cheer state gets his cheers
 function ownerUnlock(pw) {
@@ -3847,7 +3887,7 @@ function bindOwnerBox(root, after) {
   });
   const off = root.querySelector('#ownOff'); if (off) off.addEventListener('click', () => { ownerLock(); renderAll(); toast('Besitzer-Modus beendet', 'Deine gespeicherten Daten bleiben'); if (after) after(); });
 }
-//~X_UI.79
+//~X_UI.78
 // change a character of the profile: his copy in the active team when he is in it (save() carries it into the roster and
 // the other teams), else his roster entry
 function aiEditChar(id, fn) {
@@ -3872,11 +3912,11 @@ function aiCircleDrop(pl, piece) {
   sl[j] = null; potCommit(pl, sl); if (pl.pot) pl.pot.own = true;
 }
 const aiStored = p => ({uid: /^c/.test(p.uid) ? aiUid() : p.uid, slot: p.slot, set: p.set, lv: p.lv, main: p.main, rolls: Object.assign({}, p.rolls), char: null, lock: !!p.lock});
-//~X_UI.80
+//~X_UI.79
 // a piece into the stored list; a stored copy with the same uid (the scan's entry of a player who now has his own
 // circle, hidden while he has it) goes, so the piece is never there twice
 const aiPutStored = q => { const st = aiPotStore(); st.list = st.list.filter(x => x.uid !== q.uid); st.list.unshift(q); return q; };
-//~X_UI.81
+//~X_UI.80
 // a piece out of every circle the inventory reads with potentials per tab: the open team, every tab of the profile, the roster
 function aiDropAll(uid) {
   const pr = invProf(), seen = new Set();
@@ -3946,7 +3986,7 @@ function aiNewOwned(id) {
   if (on.length) pl.pot = aiPotOf(on);
   return pl;
 }
-//~X_UI.82
+//~X_UI.81
 // every skill a member really has: S1 to S4 from level 1, R2 and R4 from their Resonance (the libero only when he plays)
 // 17.11.2026 (the user: "außerdem soll er sagen, warum jeder Spieler da ist, wie beim Best Team mit dem ?"): the "?" of an own tab
 // (also the Team Coach's tabs). Computed in the browser with the match pool: one base run (who makes how much of the score), then
@@ -3992,7 +4032,7 @@ function myWhyOpen$x() {
 // bring at least 1 % alone without their skills (at most 10 of them), 40 matches each with the same seeds. The texts show at once,
 // the numbers follow; the result is kept for the same team and rules.
 const FIT = {key: null, res: null, run: null};
-//~X_UI.83
+//~X_UI.82
 function fitOpen$x(from) {
   const de = HFH.LANG === 'de', Tm = S.team, team = simTeamOf(Tm), cc = JSON.parse(JSON.stringify(S.cc)), key = JSON.stringify([team, cc]), N = 40;
   const el = document.createElement('div'); el.className = 'why-bg cf-bg'; el.setAttribute('data-noi18n', '');
@@ -4071,7 +4111,7 @@ function myWhyHtml(R, T) {
     <div class="why-tbl"><table><thead><tr><th>${de ? 'Spieler' : 'Player'}</th><th>${de ? 'Rolle' : 'Role'}</th><th class="num">${de ? 'Anteil' : 'Share'}</th><th class="num">${de ? 'ohne seine Fähigkeiten' : 'without his skills'}</th></tr></thead><tbody>${rows}</tbody></table></div>
     <p class="why-foot">${de ? 'Je 40 Matches mit denselben Würfen wie das ganze Team. „Anteil“ ist sein Teil der Punkte. „Ohne seine Fähigkeiten“: so viel Score fehlt, wenn alle seine Skills und Resonanzen aus sind (seine Werte bleiben). Darunter seine wichtigsten Fähigkeiten einzeln. Gelb heißt: zu knapp, das kann Zufall sein.' : '40 matches each with the same dice as the whole team. "Share" is his part of the points. "Without his skills": how much score is missing with all his skills and resonances off (his stats stay). Below, his most important skills on their own. Yellow means: too close, it may be luck.'}</p>`;
 }
-//~X_UI.84
+//~X_UI.83
 // two changes that cannot go together: the same thing changed twice, or a player taken out whom the other one changes
 const aiClash = (a, b) => a.keys.some(k => b.keys.includes(k)) || a.drops.some(d => b.needs.includes(d) || b.drops.includes(d)) || b.drops.some(d => a.needs.includes(d));
 // the pieces a player wears in a team, as inventory uids (a circle piece without a uid of its own is c<id>.<slot>), and taking
@@ -4295,7 +4335,7 @@ async function aiPotTeam(T0, cc, share, stays, baseS, n, R, stopped) {
   }
   return {acc, none, scores: uS, avg: uAvg};
 }
-//~X_UI.85
+//~X_UI.84
 function aiStart$x() {
   if (AI.run || S.running) return;
   if (validate().length) { toast(at('need6')); return; }
@@ -4551,7 +4591,7 @@ function bindAi(root) {
   bindLabInv(root, sel => aiRedraw(sel));
   ({team: bindAiTeam, subs: bindAiSubs, atk: bindAiAtk, chars: bindAiChars, mems: bindAiMems, pots: bindAiPots, coaches: bindAiCoaches, coll: bindAiColl, eval: bindAiEval})[AI_ORDER[AI.step]](root);
 }
-//~X_UI.86
+//~X_UI.85
 // after a change that the court shows too (team, plan, coach, bonds)
 function aiUp(focusSel) { save(); renderCourt(); renderResults(); aiRedraw(focusSel); }
 const aiChip = (g, v, l, on) => `<button type="button" class="chip ${on ? 'on' : ''}" data-aig="${g}" data-aiv="${esc(v)}" aria-pressed="${on}">${esc(l)}</button>`;
@@ -4771,7 +4811,7 @@ function aiPieceFormHtml(d) {
     <div class="ai-qb"><button type="button" class="btn primary" id="aiFsave" ${d.set ? '' : 'disabled'}>${esc(at('savePiece'))}</button></div>
   </section>`;
 }
-//~X_UI.87
+//~X_UI.86
 let aiDzBusy = false;
 const aiDzSame = (a, b) => a.slot === b.slot && a.set === b.set && +a.lv === +b.lv && a.main === b.main && JSON.stringify(Object.entries(a.rolls || {}).sort()) === JSON.stringify(Object.entries(b.rolls || {}).sort());
 const AI_DZ_ISS = {level: 'dzIssLv', set: 'dzIssSet', setUnsure: 'dzIssSet', slot: 'dzIssSlot', main: 'dzIssMain', slotMain: 'dzIssMain', setMain: 'dzIssMain', sub: 'dzIssSub', subValue: 'dzIssSub', rolls: 'dzIssRolls'};
@@ -5124,9 +5164,9 @@ const IV_UNLOCK = '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="10
 const IV_PIC = '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="9" cy="10" r="1.8"/><path d="m4 17 5-4.5 3.5 3 3-2.5L20 17"/></svg>';
 const IV_FILT = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M7 12h10M10 18h4"/></svg>';
 const IV_SORT = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14M5 16l3 3 3-3M16 19V5M13 8l3-3 3 3"/></svg>';
-//~X_UI.88
+//~X_UI.87
 const IV_SORTS = () => [['lvD', at('ivSortLvD')], ['lvA', at('ivSortLvA')], ['set', at('sortSet')], ['new', at('sortNew')]];
-//~X_UI.89
+//~X_UI.88
 // the potential pictures once as CSS classes, so a page of tiles does not repeat the image data
 let ivCssEl = null;
 function invCss() {
@@ -6045,7 +6085,7 @@ function aiPhase(R) { return R.phase === 'D' ? at('phD', fmt(R.n)) : R.phase ===
 const AI_ALL = [['receive', /^(receive|annahme)$/i, 'Receive', 'quick'], ['power', /^power( ?attack)?$/i, 'Power Attack', 'receive'],
   ['quick', /^quick( ?attack)?$/i, 'Quick Attack', 'block'], ['block', /^block$/i, 'Block', 'power']];
 const SPEC_NEED = k => k === 'receive' ? 5 : 4;
-//~X_UI.90
+//~X_UI.89
 // what changed between two teams on the court and the libero ("Pos 3: A → B"), for the steps of "Alle 4 Specialties"
 function aiDiffTxt(A, B) {
   const nm = p => p ? impName(p.id) : '–', out = [];
@@ -6174,7 +6214,7 @@ function bestDlg$x() {
 // exactly what the run changed itself: this team, the players, pieces and coaches it touched. It is offered as long as all of these still are
 // as the run left them, so nothing the user did afterwards (other tabs, new players, an import) gets lost.
 const AI_AUTO_N = 6;
-//~X_UI.91
+//~X_UI.90
 // everything a run can change outside the team, by its own number
 const aiAutoState = () => ({roster: S.roster, piece: Object.fromEntries(aiPotStore().list.map(q => [q.uid, q])), coach: Object.fromEntries((S.coaches || []).map(c => [c.uid, c]))});
 const aiAutoDiff = (was, now) => Object.keys(was).flatMap(g => [...new Set([...Object.keys(was[g]), ...Object.keys(now[g])])].filter(k => !aiSame(was[g][k], now[g][k])).map(k => ({g, k, was: clone(was[g][k] || null), now: clone(now[g][k] || null)})));
@@ -6330,7 +6370,7 @@ function aiProgress() {
   if (lab) lab.textContent = at('running', fmt(R.done), fmt(R.total)) + (R.nw ? at('cores', R.nw) : '');
   if (ph) ph.textContent = aiPhase(R);
 }
-//~X_UI.92
+//~X_UI.91
 const aiGood = res => res.list.filter(x => x.pct >= 0.003 && x.c.cat !== 'upg');
 const aiUpgs = res => res.list.filter(x => x.pct >= 0.003 && x.c.cat === 'upg');
 function aiResHtml(res) {
