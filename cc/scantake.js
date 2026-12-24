@@ -8,7 +8,8 @@
 (function () {
   'use strict';
   const get = (k, st = localStorage) => { try { const v = st.getItem(k); return v ? JSON.parse(v) : null; } catch (e) { return null; } };
-  const TEAM = 'hfh:scan:handoff', team = () => { try { return get(TEAM, sessionStorage); } catch (e) { return null; } }, weg = () => { try { sessionStorage.removeItem(TEAM); } catch (e) {} };
+  // aus dem localStorage nur, was ein Tab von vor dem 24.12.2026 dorthin gelegt hat
+  const TEAM = 'hfh:scan:handoff', team = () => { try { return get(TEAM, sessionStorage) || get(TEAM); } catch (e) { return null; } }, weg = () => { try { sessionStorage.removeItem(TEAM); localStorage.removeItem(TEAM); } catch (e) {} };
   const api = () => { try { return window.HFH && HFH.ccApi ? HFH.ccApi() : null; } catch (e) { return null; } };
   const de = () => (window.HFH && HFH.LANG ? HFH.LANG : document.documentElement.lang || 'de').slice(0, 2) === 'de';
 
@@ -211,7 +212,7 @@
   }
 
   function check() { try { takeOwn(); } catch (e) { console.warn('scantake own', e); } try { takeTeam(); } catch (e) { console.warn('scantake team', e); } }
-  addEventListener('storage', e => { if (e.key === TEAM || e.key === 'hfh:own:push') setTimeout(check, 50); });
+  addEventListener('storage', e => { if ((e.key === TEAM && e.storageArea === sessionStorage) || e.key === 'hfh:own:push') setTimeout(check, 50); });
   addEventListener('focus', check);
   // nach dem Start der Seite (Profil geladen)
   let n = 0; const t = setInterval(() => { if (api() || ++n > 60) { clearInterval(t); check(); } }, 250);

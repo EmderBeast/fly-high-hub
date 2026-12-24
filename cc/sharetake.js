@@ -8,7 +8,8 @@
   const KEY = 'hfh:share:want';
   const api = () => { try { return window.HFH && HFH.ccApi ? HFH.ccApi() : null; } catch (e) { return null; } };
   const de = () => (window.HFH && HFH.LANG ? HFH.LANG : document.documentElement.lang || 'en').slice(0, 2) === 'de';
-  const want = () => { try { return sessionStorage.getItem(KEY); } catch (e) { return null; } }, drop = () => { try { sessionStorage.removeItem(KEY); } catch (e) {} };
+  // Wer den Hub noch von vor dem 24.12.2026 offen hat, dessen Hülle legt den Wunsch ins localStorage: Beim Laden zählt er deshalb auch von dort
+  const want = () => { try { return sessionStorage.getItem(KEY) || localStorage.getItem(KEY); } catch (e) { return null; } }, drop = () => { try { sessionStorage.removeItem(KEY); localStorage.removeItem(KEY); } catch (e) {} };
   // Der Wunsch, dessen Team gerade geholt wird. Kommt es nicht mehr an, weil die Seite vorher neu lädt (Sprache gewechselt, Konto abgeglichen)
   // oder keine Verbindung hat, liegt der Wunsch wieder da und das nächste Laden holt es. Ein neuerer Wunsch geht vor.
   let busy = null;
@@ -44,6 +45,6 @@
         : A.toast(de() ? 'Geteiltes Team nicht gefunden' : 'Shared team not found', ''); } catch (x) {}
     } finally { if (later) keep(); else if (want() === v) drop(); busy = null; }
   }
-  addEventListener('storage', e => { if (e.key === KEY && e.newValue) take(); });
+  addEventListener('storage', e => { if (e.key === KEY && e.newValue && e.storageArea === sessionStorage) take(); });
   if (document.readyState === 'complete') setTimeout(take, 300); else addEventListener('load', () => setTimeout(take, 300));
 })();

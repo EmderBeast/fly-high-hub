@@ -181,7 +181,8 @@
     return null;
   }
   // ---- Übergabe an die Simulatoren: {mode:"cc"|"peak", post, sug?} -> der Simulator holt es beim Öffnen ab (cc/comtake.js, peak/comtake.js). Im sessionStorage,
-  // das nur dieser Tab sieht: sonst nahm es ein anderer Tab, in dem der Simulator schon offen war (24.12.2026)
+  // das nur dieser Tab sieht: sonst nahm es ein anderer Tab, in dem der Simulator schon offen war (24.12.2026). Aus dem localStorage (wanted, Tabs von vor diesem
+  // Tag schreiben noch dorthin) zählt es nur beim Laden
   const WANT = 'hfh:com:want', ss = { get(k) { try { return sessionStorage.getItem(k); } catch (e) { return null; } }, set(k, v) { try { sessionStorage.setItem(k, v); } catch (e) {} }, del(k) { try { sessionStorage.removeItem(k); } catch (e) {} } };
   function open(mode, postId, sugId) {
     ss.set(WANT, JSON.stringify({ mode, post: postId, sug: sugId || 0, t: Date.now() }));
@@ -189,10 +190,11 @@
     try { if (window.top !== window) { window.top.location.hash = h; return; } } catch (e) {}
     location.href = '/' + h;
   }
+  const wanted = () => ss.get(WANT) || ls.get(WANT);
   function takeWant(mode) {
-    let w = null; try { w = JSON.parse(ss.get(WANT) || 'null'); } catch (e) {}
+    let w = null; try { w = JSON.parse(wanted() || 'null'); } catch (e) {}
     if (!w || w.mode !== mode) return null;
-    ss.del(WANT);
+    ss.del(WANT); ls.del(WANT);
     return Date.now() - (+w.t || 0) < 5 * 60e3 && /^[a-z2-9]{8}$/.test(w.post || '') ? w : null;
   }
   const goFeed = id => { const h = '#com/feed' + (id ? '/' + id : ''); try { if (window.top !== window) { if (id) ss.set('hfh:com:open', id + '|' + Date.now()); window.top.location.hash = h; return; } } catch (e) {} location.href = '/' + h; };
@@ -346,5 +348,5 @@
       coach: co ? { i: co.id, n: shortName(co.name) } : null, notes, score: score || '', name: String(name || '').slice(0, 40) };
   }
 
-  window.HFHCom = { de, tx, esc, text, ago, face, avatar, get, post, del, errText, me, login, gz, snap, css, lineup, comments, open, takeWant, goFeed, WANT, safe, dialog, reportDlg, shareDlg, sugDlg, bar, shareBtn, headsOf, shortName, uiCss, get on() { return on; } };
+  window.HFHCom = { de, tx, esc, text, ago, face, avatar, get, post, del, errText, me, login, gz, snap, css, lineup, comments, open, takeWant, wanted, goFeed, WANT, safe, dialog, reportDlg, shareDlg, sugDlg, bar, shareBtn, headsOf, shortName, uiCss, get on() { return on; } };
 })();

@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-/* Links, wenn der Hub schon in einem anderen Tab offen ist (24.12.2026). node tools/share/zwei-fenster-test.cjs [hub-root]   (braucht playwright, rund 15 s)
+/* Links, wenn der Hub schon in einem anderen Tab offen ist (24.12.2026). node tools/share/zwei-fenster-test.cjs [hub-root]   (braucht playwright, rund 30 s)
    Die Hülle (hub/shell.js) legt für jeden Link einen Merker ab, den die App abholt, und genauso geben Community, „Für dich“ und Scanner ein Team an den Simulator. Lag er
    im localStorage, holte ihn der Tab, der schon offen war: Das Team oder der Beitrag ging dort auf, und der Tab, in dem jemand geklickt hat, zeigte seine gewohnte Seite.
    Im sessionStorage sieht ihn nur der richtige Tab. */
@@ -44,6 +44,17 @@ const pl = id => ({ id, lv: 80, skill: { S1: 3, S2: 3, S3: 3, S4: 5 } }), TEAM =
   await D.evaluate(() => { location.hash = '#me/compare/5501-5902'; }); await warte(() => rahmen(D, 'me').evaluate(() => !!document.querySelector('[data-test]'))); await rahmen(D, 'me').evaluate(() => document.querySelector('[data-test]').click());
   const duell = p => rahmen(p, 'cc').evaluate(() => !!(HFH.duellState && HFH.duellState())); await warte(() => duell(D), 15000); const nachA = await sim(A);
   ok(await duell(D), '„Für dich“: Die beiden Teams treten im selben Tab gegeneinander an'); ok(!await duell(A) && JSON.stringify(nachA) === JSON.stringify(vorA), 'und der andere Tab bleibt, wie er war', [vorA, nachA]);
+
+  // Scanner: Beispielbild lesen, Team übergeben. Einmal im Hub, einmal als eigene Seite, beide Male mit Tab A daneben
+  const scanne = async f => { await warte(() => f().evaluate(() => !!document.querySelector('[data-ex]'))); await f().evaluate(() => document.querySelector('[data-ex]').click()); await warte(() => f().evaluate(() => !document.getElementById('result').hidden), 60000); await f().evaluate(() => { document.getElementById('optRun').checked = false; document.getElementById('goCC').click(); }); };
+  const gescannt = p => sim(p).then(s => /^Scan \d/.test(s.offen));
+  await D.evaluate(() => { location.hash = '#scan/team'; }); await scanne(() => rahmen(D, 'scan')); await warte(() => gescannt(D), 15000); ok(await gescannt(D) && !await gescannt(A), 'Scanner im Hub: Das Team kommt im selben Tab an', [await sim(D), await sim(A)]);
+  const E = await seite(); await E.goto(BASE + '/scan/'); await scanne(() => E.mainFrame()); await bereit(E); await warte(() => gescannt(E), 15000); ok(/#cc\/lineup/.test(E.url()) && await gescannt(E) && !await gescannt(A), 'Scanner als eigene Seite: Der Simulator geht im selben Tab auf und hat das Team', [E.url(), await sim(A)]);
+
+  // Wer den Hub noch von vor dem 24.12.2026 offen hat, dessen Hülle legt den Merker ins localStorage: Beim Laden zählt er auch von dort, sonst ginge er verloren
+  for (const p of [A, B, D, E]) await p.close(); const F = await seite(); await F.goto(BASE + '/leer'); await F.evaluate(() => localStorage.setItem('hfh:share:want', 'abcdefg|' + Date.now())); await F.goto(BASE + '/#cc/lineup'); await bereit(F);
+  ok(await warte(() => F.api.some(u => /share/.test(u)), 8000) && await F.evaluate(() => !localStorage.getItem('hfh:share:want')), 'Merker einer alten Hülle: Das geteilte Team kommt beim Laden trotzdem', F.api);
+  await F.evaluate(() => localStorage.setItem('hfh:com:open', 'abcd2345|' + Date.now())); await F.evaluate(() => { location.hash = '#com/feed'; }); ok(await warte(() => F.api.some(u => /posts\/abcd2345/.test(u)), 8000), 'und der Beitrag auch', F.api);
 
   await b.close(); srv.close(); console.log(bad ? `${bad} Fehler` : 'Links bei zwei offenen Tabs: alles ok'); process.exitCode = bad ? 1 : 0;
 })().catch(e => { console.error(e); process.exit(1); });

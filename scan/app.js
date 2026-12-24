@@ -27,7 +27,7 @@
     pos: p => p === 'L' ? 'Libero' : 'Pos ' + p, empty: 'empty', unsure: 'unsure', sure: 'sure', change: 'change',
     loadingData: 'Loading card pictures …', reading: 'Reading picture …', scanning: 'Finding cards …', notFound: 'No lineup found. Use a screenshot of the Team Lineup screen (all 7 cards visible).',
     modeGame: 'Game screenshot', modeCC: 'CC simulator screenshot', sureOf: (a, b) => `${a} of ${b} cards recognised with certainty`,
-    sent: 'Team sent. The CC simulator opens …', sentAlone: 'Team saved. Open the CC simulator: ', ccLink: 'CC simulator',
+    sent: 'Team sent. The CC simulator opens …',
     missing: 'Strongest cards you are missing', missingHint: 'The strongest cards of the two tier lists of this site. Only cards you can already get in Global.', missingJP: 'also JP-only cards', missCC: 'Club Contest', missPeak: 'Peak Challenge',
     missCCd: (d) => `CC tier list, ${d}. Contribution = how much weaker the card's own best team would be with an N card in its place.`, missPeakd: (d) => `Peak tier list, ${d}. Points = win rate above the best N or R card on the same spot.`, contrib: 'contribution', atk: 'attack', def: 'defense', jpTeams: 'measured in Japan teams', main: 'main attacker',
     missNone: 'You own all of the strong ones.', missNew: 'New on Global and not in the Global tier list yet. Rank and contribution are from the Japan list, so do not compare them with the ones above:', missMore: 'What helps your own team most: For you › What to save for',
@@ -81,7 +81,7 @@
     pos: p => p === 'L' ? 'Libero' : 'Pos ' + p, empty: 'leer', unsure: 'unsicher', sure: 'sicher', change: 'ändern',
     loadingData: 'Kartenbilder werden geladen …', reading: 'Bild wird gelesen …', scanning: 'Karten werden gesucht …', notFound: 'Keine Aufstellung gefunden. Nimm einen Screenshot vom Team-Lineup-Bildschirm (alle 7 Karten sichtbar).',
     modeGame: 'Screenshot aus dem Spiel', modeCC: 'Screenshot aus dem CC-Simulator', sureOf: (a, b) => `${a} von ${b} Karten sicher erkannt`,
-    sent: 'Team übergeben. Der CC-Simulator öffnet sich …', sentAlone: 'Team gespeichert. Öffne den CC-Simulator: ', ccLink: 'CC-Simulator',
+    sent: 'Team übergeben. Der CC-Simulator öffnet sich …',
     missing: 'Die stärksten Karten, die dir fehlen', missingHint: 'Die stärksten Karten aus den beiden Tierlisten der Seite. Nur Karten, die es in Global schon gibt.', missingJP: 'auch JP-Karten', missCC: 'Club Contest', missPeak: 'Peak Challenge',
     missCCd: (d) => `CC-Tierlist vom ${d}. Beitrag = so viel schwächer wäre das eigene Bestteam der Karte mit einer N-Karte auf ihrem Platz.`, missPeakd: (d) => `Peak-Tierlist vom ${d}. Punkte = Siegquote über der besten N- oder R-Karte auf demselben Platz.`, contrib: 'Beitrag', atk: 'Angriff', def: 'Abwehr', jpTeams: 'in Japan-Teams gemessen', main: 'Hauptangreifer',
     missNone: 'Die starken hast du alle.', missNew: 'Neu in Global und noch nicht in der Global-Tierlist. Rang und Beitrag stammen aus der Japan-Liste, also nicht mit denen oben vergleichen:', missMore: 'Was deinem eigenen Team am meisten hilft: Für dich › Worauf sparen?',
@@ -393,8 +393,7 @@
     try { sessionStorage.setItem('hfh:scan:handoff', JSON.stringify({v: 2, t: Date.now(), name: 'Scan ' + z(d.getHours()) + ':' + z(d.getMinutes()), run: $('#optRun').checked, est, team: {slots, libero, bench, coach: r.coachId || null}, vals})); } catch (e) {}
     if ($('#optOwn').checked) { r.slots.forEach(s => { if (s.id) S.own.add(s.id); }); bench.forEach(id => S.own.add(id)); saveOwn(); }
     let inHub = false; try { inHub = window.parent !== window && !!window.parent.document.getElementById('main'); } catch (e) {}
-    if (inHub) { say(tx('sent')); window.parent.location.hash = '#cc/lineup'; }
-    else { const m = $('#msg'); m.hidden = false; m.className = 'msg'; m.innerHTML = esc(tx('sentAlone')) + `<a href="../#cc/lineup">${esc(tx('ccLink'))}</a>`; }
+    say(tx('sent')); if (inHub) window.parent.location.hash = '#cc/lineup'; else location.href = '../#cc/lineup';   // im selben Tab: nur er sieht die Übergabe
   });
 
   // ---------------------------------------------------------------- Meine Karten

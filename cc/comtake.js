@@ -37,7 +37,7 @@
   async function take() {
     if (taking || !C()) return; const A = api(); if (!A) { setTimeout(take, 400); return; }
     // 23.12.2026: solange eine Suche rechnet oder die Frage nach dem anderen Fenster offen ist, wartet der Beitrag und öffnet sich danach
-    if (A.locked()) { if (sessionStorage.getItem(C().WANT)) { if (!told) { told = true; A.switchLock(); } setTimeout(take, 2000); } return; }
+    if (A.locked()) { if (C().wanted()) { if (!told) { told = true; A.switchLock(); } setTimeout(take, 2000); } return; }
     told = false;
     const w = C().takeWant('cc'); if (!w) return;
     taking = true;
@@ -110,7 +110,7 @@
     mount(); new MutationObserver(mount).observe(court, { childList: true, subtree: true });
     take();
   }
-  addEventListener('storage', e => { if (C() && e.key === C().WANT && e.newValue) take(); });
+  addEventListener('storage', e => { if (C() && e.key === C().WANT && e.newValue && e.storageArea === sessionStorage) take(); });
   window.HFHComTake = { take, headsOf, snapOf };
   if (document.readyState === 'complete') setTimeout(start, 350); else addEventListener('load', () => setTimeout(start, 350));
 })();

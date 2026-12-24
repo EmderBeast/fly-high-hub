@@ -84,7 +84,7 @@ const trip = p => p.evaluate(() => { const c = (HFH.ccApi ? HFH.ccApi().ch : id 
       s = await follow({ id: "abcdefg", app: "cc", name: "Nur Bank", team: { slots: {}, libero: pl(5903), bench: [pl(5601)] } }); }
     const m = s.tabs.length, stored = () => p.evaluate(() => localStorage.getItem("hfh-cc-sim-v1:profiles")), kept = await stored(); await trip(p);
     p.reply = { id: "abcdefg", app: "cc", name: "Kaputt", team: team(73, 5604) };
-    await p.evaluate(() => { said.length = 0; sessionStorage.setItem("hfh:share:want", "abcdefg|" + Date.now()); dispatchEvent(new StorageEvent("storage", { key: "hfh:share:want", newValue: "x" })); }); await took(); s = await state();
+    await p.evaluate(() => { said.length = 0; sessionStorage.setItem("hfh:share:want", "abcdefg|" + Date.now()); dispatchEvent(new StorageEvent("storage", { key: "hfh:share:want", newValue: "x", storageArea: sessionStorage })); }); await took(); s = await state();
     ok(s.tabs.length === m && s.name === "Nur Bank" && s.court.length > 100 && await stored() === kept, "CC: lässt sich ein geteiltes Team nicht zeichnen, bleibt alles, wie es war");
     // Text einfügen (Speichern → Export / Import): ein Text ohne bekannte Karten lässt das offene Team stehen
     const paste = async o => { await p.evaluate(() => HFH.ccApi().setNav("io")); await p.fill("#iojson", JSON.stringify(o)); await p.click("#ioimport"); await p.waitForTimeout(200); return state(); };

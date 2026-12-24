@@ -120,8 +120,8 @@
   });
   // der Zähler oben in der Leiste (Hülle) soll nach „gelesen“ gleich stimmen
   const ping = () => { try { if (window.top.HFHComBadge) window.top.HFHComBadge(); } catch (e) {} };
-  const fresh = () => { try { const m = /^([a-z2-9]{8})\|(\d+)$/.exec(sessionStorage.getItem('hfh:com:open') || ''); if (!m || Date.now() - +m[2] > 60000) return ''; sessionStorage.removeItem('hfh:com:open'); return m[1]; } catch (e) { return ''; } };
-  addEventListener('storage', e => { if (e.key === 'hfh:lang') draw(); if (e.key === 'hfh:com:open' && e.newValue) { const id = fresh(); if (id) openPost(id); } });
+  const fresh = () => { try { const m = /^([a-z2-9]{8})\|(\d+)$/.exec(sessionStorage.getItem('hfh:com:open') || localStorage.getItem('hfh:com:open') || ''); if (!m || Date.now() - +m[2] > 60000) return ''; for (const st of [sessionStorage, localStorage]) st.removeItem('hfh:com:open'); return m[1]; } catch (e) { return ''; } };   // localStorage: von einer Hülle, die noch von vor dem 24.12.2026 offen ist
+  addEventListener('storage', e => { if (e.key === 'hfh:lang') draw(); if (e.key === 'hfh:com:open' && e.newValue && e.storageArea === sessionStorage) { const id = fresh(); if (id) openPost(id); } });
   document.querySelector('.snav button').addEventListener('click', () => {});
   const q = /[?&#]p=([a-z2-9]{8})/.exec(location.search + location.hash), first = fresh() || (q && q[1]);
   draw();
