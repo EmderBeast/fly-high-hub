@@ -67,7 +67,7 @@ for (const side of ["atk", "def"]) for (const reg of ["jp", "gl"]) {
     const t = M[side][i]; if (reg === "gl" && !t.global) return;
     // ein Global-Team steht auch in der JP-Liste: beide Ränge nennen (sonst fehlt z. B. "JP defense team #1")
     const kind = side === "atk" ? "attack" : "defense", jp = reg === "gl" && TEAMS[sig(side, t)];
-    TEAMS[sig(side, t)] = { side, t, rank: k + 1, jpRank: jp ? jp.rank : reg === "jp" ? k + 1 : 0, label: `${reg === "gl" ? "Global" : "JP"} ${kind} team #${k + 1}${jp ? ` and JP ${kind} team #${jp.rank}` : ""} of the meta (${subbed(t) ? "on court after the substitutions: " : ""}${t.names.join(", ")}${t.liName ? ", libero " + t.liName : ""}; ${side === "atk" ? `${(w * 100).toFixed(0)} % average win rate against all meta defenses, ${(all * 100).toFixed(0)} % against the top 5 defenses` : `holds ${(w * 100).toFixed(0)} % of all meta attacks`})` };
+    TEAMS[sig(side, t)] = { side, t, rank: k + 1, jpRank: jp ? jp.rank : reg === "jp" ? k + 1 : 0, win: { ...(jp && jp.win), [reg]: [w, all] }, label: `${reg === "gl" ? "Global" : "JP"} ${kind} team #${k + 1}${jp ? ` and JP ${kind} team #${jp.rank}` : ""} of the meta (${subbed(t) ? "on court after the substitutions: " : ""}${t.names.join(", ")}${t.liName ? ", libero " + t.liName : ""}; ${side === "atk" ? `${(w * 100).toFixed(0)} % average win rate against all meta defenses, ${(all * 100).toFixed(0)} % against the top 5 defenses` : `holds ${(w * 100).toFixed(0)} % of all meta attacks`})` };
   });
 }
 const tierOf = (v) => { const cut = TIER.cut; for (const k of ["S", "A", "B", "C", "D", "E"]) if (v >= cut[k]) return k; return "F"; };

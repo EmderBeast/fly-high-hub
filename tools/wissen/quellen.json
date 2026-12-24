@@ -10,6 +10,8 @@
     "peak/peak-mem-img.js": "Bilder",
     "peak/peak-subs.js": "Bilder und Beschriftung der Wechsel-Fenster",
     "img/build/index.json": "Liste der Bilddateien",
+    "img/og/index.json": "Liste der Vorschaubilder der festen Seiten",
+    "search/seiten.json": "Namen und Adressen der festen Seiten (tools/seiten), aus denselben Daten gebaut",
     "hub/tokens.json": "Farben und Abstände",
     "cc/i18n/*.js": "Übersetzung der Seite, das Wissen ist englisch",
     "wiki/lib/tr-game.js": "Übersetzung der Spieltexte, das Wissen ist englisch",
