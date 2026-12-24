@@ -9,6 +9,7 @@ name: Discord content
 on:
   push:
     branches: [main]
+    # Jede Datei, die tools/wissen/build.cjs liest, muss hier stehen, sonst antworten Bot und Web-Chat mit dem alten Stand (prüft tools/wissen/quellen-test.mjs)
     paths:
       - cc/index.html
       - cc/teamshot.js
@@ -17,10 +18,17 @@ on:
       - peak/*.js
       - peak/index.html
       - pot/data.js
+      - pot/mem-data.js
       - wiki/index.html
       - wiki/lib/**
       - hub/shell.js
-      - reso/data.js
+      - reso/*.js
+      - guide/guide.js
+      - scan/app.js
+      - app/update.json
+      - client/download/index.html
+      - client/tests/**
+      - me/reports/**
       - discord/videos.json
       - tools/video/videos/**
       - tools/discord/**

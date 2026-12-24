@@ -53,6 +53,8 @@ window.HFH_JPCHG = {
   }
 };
 /* values as in Japan since the update (the article's Global / Japan switch); same layout as params in hfh-data.js */
+// Coaches, die es in Global noch nicht gibt (Global-Tabelle ohne sie, Stand 23.12.2026): Kurosu und Takeda (in Japan seit 26.11.2026). Kommt einer, hier löschen
+window.HFH_COACH_JP = { 7: 1, 8: 1 };
 window.HFH_JPCHG.params = {
   chars: {
     5201: { S3: ["1/2/3", "1.5", "84", "2", "2.25", "180", "2", "30/50/70", "3", "20"], S4: ["1/2/3/4/5", "280/300/320/340/360", "0.75", "30", "2"] },
@@ -71,7 +73,7 @@ window.HFH_JPCHG.params = {
   if (!B || !B._) return;
   /* JP balance changes (window.HFH_JPCHG above): a note section for the article, the specialties added in Japan and a
      Global / Japan switch that puts the Japanese values into the skill texts of that article */
-  const JPC = window.HFH_JPCHG || { chars: {}, mems: {}, bonds: {} };
+  const JPC = window.HFH_JPCHG || { chars: {}, mems: {}, bonds: {} }; const COACH_JP = window.HFH_COACH_JP;
   const JPP = JPC.params || { chars: {}, mems: {}, bonds: {} };
   let jpReg = false; try { jpReg = localStorage.getItem("hfhwiki:reg") === "jp"; } catch (e) {}
   const jpL = () => ((typeof S !== "undefined" && S.lang) || "de") === "de" ? 0 : 1;
@@ -423,6 +425,12 @@ window.HFH_JPCHG.params = {
     return Object.entries(s).filter(([k]) => !same || k !== "Quick").map(([k, v]) => [same && k === "Power" ? "PowerQuick" : k, v]).sort((a, b) => b[1] - a[1]);
   }
 
+  // Memorys und Bonds von Karten, die es in Global noch nicht gibt: der voraussichtliche Tag der Karte (die Nummer einer SP-Memory endet mit der ihrer Karte)
+  const notGlobal = (ids) => {
+    const d = new Date().toISOString().slice(0, 10), l = ids.map((id) => RELC[id]).filter((c) => c && c.jp && !(c.gl && c.gl <= d));
+    return l.length ? relDateCell(l.sort((x, y) => (glDate(x) < glDate(y) ? 1 : -1))[0], "gl") : "";
+  };
+
   /* ---------------------------------------------------------------- Artikel: Memory */
   function artMemory(id) {
     const m = D.memById[+id]; if (!m) return null;
@@ -435,7 +443,7 @@ window.HFH_JPCHG.params = {
     const otherH = other.length ? `<div class="wk-mems">${other.map((x) => `<a class="wk-mem r-${x.rarity}" href="#memory-${x.id}"><img src="${img.mem(x.id)}" alt="" loading="lazy"><span>${memName(x)}</span></a>`).join("")}</div>` : "";
     return { title: gt(m.name), crumb: [["memories", t.memories]], lead: t.leadM(memName(m), m.rarity, m.pos ? esc(posN(m.pos)) : ""),
       secs: [["jpchg", jpTitle(), jpSec(JPC.mems[m.id], "mems", m.id)], ["eff", t.effect, eff], ["src", srT().sec, srcNoted(srcRec("m", m.id))], ["stats", t.stats, stats], ["fits", t.fits, m.pos ? `<details class="wk-det"><summary>${t.count(fits.length)}</summary>${heads(fits)}</details>` : ""], ["other", t.otherMem(m.pos ? posN(m.pos) : "–"), otherH]],
-      box: ibox(gt(m.name), `<img class="wk-ib-img" src="${img.mem(m.id)}" alt="">`, [[t.rarity, `${orb(m.rarity, "orb-s")} ${m.rarity}`], [t.position, m.pos ? `${posIc(m.pos, "ti")} ${esc(posN(m.pos))}` : ""], [t.id, String(m.id)]]) };
+      box: ibox(gt(m.name), `<img class="wk-ib-img" src="${img.mem(m.id)}" alt="">`, [[t.rarity, `${orb(m.rarity, "orb-s")} ${m.rarity}`], [t.position, m.pos ? `${posIc(m.pos, "ti")} ${esc(posN(m.pos))}` : ""], [t.gl, notGlobal([m.id % 10000])], [t.id, String(m.id)]]) };
   }
 
   /* ---------------------------------------------------------------- Artikel: Coach */
@@ -448,7 +456,7 @@ window.HFH_JPCHG.params = {
     const pl = CHARS.filter((x) => x.school === c.school);
     return { title: gt(c.name), crumb: [["coaches", t.coaches]], lead: t.leadC(esc(gt(c.name)), sLink(c.school)),
       secs: [["eff", t.effect, eff], ["rar", t.effectRar, tbl], ["sb", t.schoolBonus, sb ? `<div class="desc">${esc(gt(sb))}</div>` : `<p class="hint2">${t.noBonus}</p>`], ["pl", t.mates, heads(pl)]],
-      box: ibox(gt(c.name), `<img class="wk-ib-img tall" src="${img.coach(c.id)}" alt="">`, [[t.school, sLink(c.school)], [t.players, String(pl.length)], [t.id, String(c.id)]].concat(c.jp ? [[t.region, "🇯🇵 " + esc(t.jp) + " (" + c.jp.split("-").reverse().join(".") + ")"]] : [])) };
+      box: ibox(gt(c.name), `<img class="wk-ib-img tall" src="${img.coach(c.id)}" alt="">`, [[t.school, sLink(c.school)], [t.players, String(pl.length)], [t.id, String(c.id)]].concat(COACH_JP[c.id] ? [[t.region, "🇯🇵 " + esc(t.jp) + (c.jp ? " (" + c.jp.split("-").reverse().join(".") + ")" : "")]] : [])) };
   }
 
   /* ---------------------------------------------------------------- Artikel: Schule */
@@ -475,7 +483,7 @@ window.HFH_JPCHG.params = {
     return { title: gt(b.name), crumb: [["bonds", t.bonds]], lead: t.leadB(bondN(b), list(mem.map(pLink))),
       secs: [["jpchg", jpTitle(), jpSec(JPC.bonds[b.id], "bonds", b.id)], ["eff", t.effect, eff], ["src", srT().sec, srcNoted(srcRec("b", b.id))], ["mem", t.members, heads(mem)]],
       box: ibox(gt(b.name), `<div class="wk-ib-heads">${mem.map((c) => `<a href="#player-${c.id}"><img src="${img.half(c.id)}" alt="" title="${esc(cName(c))}"></a>`).join("")}</div>`,
-        [[t.type, t.dep], [t.members, String(mem.length)], [t.school, schools.map(sLink).join(", ")], [t.maxLv, String(mx)], [t.id, String(b.id)]]) };
+        [[t.type, t.dep], [t.members, String(mem.length)], [t.school, schools.map(sLink).join(", ")], [t.maxLv, String(mx)], [t.gl, notGlobal(b.chars)], [t.id, String(b.id)]]) };
   }
   function artColl(id) {
     const b = COLL.find((x) => x.id === +id); if (!b) return null;
