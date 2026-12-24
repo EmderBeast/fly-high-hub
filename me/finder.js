@@ -128,9 +128,10 @@
     if (q.isConnected) q.innerHTML = window.HFH.teamTestedHtml(team, { D, mode: 'cc', srv: K.reg, lang: A.de ? 'de' : 'en' });
   }
   function malen() {
+    document.documentElement.toggleAttribute('data-rechnet', !!lauf);   // Runterziehen lädt solange nicht neu (hub/handy.js)
     if (!ort || !ort.isConnected) return;
     const w = woche(), b = wahl(), e = ergebnis(b), neu = e && e.sig !== zeichen(stand());
-    const kopf = `<div class="row fkopf"><b>${w && w.b === b ? T(`Diese Woche: ${esc(w.schule)}`, `This week: ${esc(w.schule)}`) + ` <span class="muted">(${Gross(b)})</span>` : T(`Gegen ${Gross(b)}`, `Against ${Gross(b)}`)}</b>${K.boss ? '' : `<span class="sp"></span>${seg(b, w)}`}</div>`;
+    const kopf = `<div class="row fkopf"><b>${w && w.b === b ? T(`Diese Woche: ${esc(w.schule)}`, `This week: ${esc(w.schule)}`) + ` <span class="muted">(${Gross(b)})</span>` : T(`Gegen ${Gross(b)}`, `Against ${Gross(b)}`)}</b>${K.boss && (!e || neu || lauf) ? '' : `<span class="sp"></span>${seg(b, w)}`}</div>`;   // unter der Liste reicht deren Boss-Wahl
     let h = '';
     if (lauf) {
       h = `<div class="fbar" role="progressbar" aria-label="${T('Fortschritt', 'Progress')}"><i></i></div><p class="small muted" data-ftext aria-live="polite">${T('Lädt den Simulator …', 'Loading the simulator …')}</p><div data-fteam></div>
@@ -142,7 +143,7 @@
         ${neu ? '' : vergleich(e)}${neu ? `<p class="small warn">${T('Deine Karten haben sich seitdem geändert.', 'Your cards have changed since then.')}</p>` : ''}
         <div class="fteam"><div>${feld(x)}</div><div class="fdaten"><div class="fneben">${neben(T('Hauptangreifer', 'Main scorer'), [x.m])}${neben('Libero', [x.li])}${x.x.length ? neben(T('Hilft von der Bank', 'Helps from the bench'), x.x) : ''}</div>${gruende(e)}${zeug(e)}<div data-ftest></div></div></div>
         <div class="row"><button type="button" class="btn sm" data-fgo="1">🔄 ${T('Neu suchen', 'Search again')}</button><span class="small muted">${T(`${A.num(e.teams, 0)} Teams verglichen, ${A.num(e.gespielt, 0)} Matches gespielt`, `${A.num(e.teams, 0)} teams compared, ${A.num(e.gespielt, 0)} matches played`)}</span></div>${(e.neu || []).length ? `<p class="small muted">${T('Ganz neu und noch nicht in der Suche', 'Brand new and not in the search yet')}: ${e.neu.map(name).join(', ')}</p>` : ''}`;
-    } else h = `<p>${K.boss ? T('Geht es noch besser? Die Suche stellt aus deinen Karten viele Teams auf und lässt sie im Simulator spielen, mit deinen echten Skill-Stufen. Das Team oben spielt mit.', 'Can you do better? The search builds many teams from your cards and plays them in the simulator, with your real skill levels. The team above plays too.') : T('Die Suche stellt aus deinen Karten viele Teams auf, lässt sie im Simulator spielen und behält das beste.', 'The search builds many teams from your cards, plays them in the simulator and keeps the best one.')}</p>
+    } else h = `<p>${K.boss ? T('Geht es noch besser? Die Suche stellt aus deinen Karten viele Teams auf und lässt sie im Simulator spielen. Das Team oben spielt mit, und das beste bleibt übrig.', 'Can you do better? The search builds many teams from your cards and plays them in the simulator. The team above plays too, and the best one stays.') : T('Die Suche stellt aus deinen Karten viele Teams auf, lässt sie im Simulator spielen und behält das beste.', 'The search builds many teams from your cards, plays them in the simulator and keeps the best one.')}</p>
         <div class="row"><button type="button" class="btn${K.boss ? '' : ' pri'}" data-fgo="1">🔍 ${T('Bestes Team aus meinen Karten suchen', 'Find the best team from my cards')}</button><span class="small muted">${T('Rechnet auf deinem Gerät, etwa eine halbe Minute.', 'Runs on your device, about half a minute.')}</span></div>`;
     if (fehler) h = `<p class="warn small">${T('Die Suche ist abgebrochen', 'The search stopped')}: ${esc(fehler)}</p>` + h;
     const a = art(), opt = (v, t) => `<option value="${v}"${a === v ? ' selected' : ''}>${t}</option>`;
@@ -150,7 +151,7 @@
       <label class="ftrick"><input type="checkbox" data-ftrick${trick() ? ' checked' : ''}><span><b>${T('Aufschlag-Trick erlauben', 'Allow the serve trick')}</b><br>${T('Den ersten Ballwechsel absichtlich abgeben. Oft stärker, aber du musst im Match daran denken.', 'Lose the first rally on purpose. Often stronger, but you have to remember it in the match.')}</span></label></div>`;
     // Ist etwas gefunden, steht es über der Liste, sonst darunter
     const L = document.getElementById('ccBest'), oben = !!e && !neu && !lauf; if (L && !!(ort.compareDocumentPosition(L) & 4) !== oben) L.parentNode.insertBefore(ort, oben ? L : L.nextSibling);
-    if (L) L.classList.toggle('zweite', oben);
+    if (L) { L.classList.toggle('zweite', oben); const k = L.querySelector('[data-cc="boss"]'); if (k) k.classList.toggle('pri', !oben); L.dataset.titel = T('Zum Vergleich: das Team aus der Liste der Bestteams', 'For comparison: the team from the list of best teams'); }
     ort.innerHTML = `<div class="box hi finder">${kopf}${h}${fuss}</div>`;
     if (lauf) fortschritt(); else if (e) getestet(e);
   }
@@ -176,14 +177,14 @@
     if (k.dataset.fgo) suchen();
     else if (k.dataset.fstop && lauf) { if (k.dataset.fstop === '2') abbrechen(); else { lauf.schluss = true; k.disabled = true; } }
     else if (k.dataset.fcc) oeffnen(k);
-    else if (k.dataset.fgeg && !lauf) { gegner = k.dataset.fgeg; malen(); }
+    else if (k.dataset.fgeg && !lauf) { if (K.waehle) K.waehle(k.dataset.fgeg[0]); else { gegner = k.dataset.fgeg; malen(); } }
   }
   function abbrechen() { const l = lauf; lauf = null; l.weg = true; if (l.pool) l.pool.ende(); malen(); }
   window.HFHMeFinder = {
     probe: null,   // {matches} für die Prüfung (tools/me/finder-test.cjs)
     los: false,    // true: beim nächsten zeig() gleich suchen (me/start.js: gerade die Karten eingetragen)
     // konto = {reg, O (Set der eigenen Karten), sicher (nur die eingetragenen, ohne „N- und R-Karten zählen als vorhanden“: so zählt der Simulator die
-    // Sammlungs-Bonds), sk (Map Karte -> Summe der Skill-Stufen), boss (Boss-Typ aus dem Kasten darüber oder leer), liste ({r, p, q, b}: die Teams aus der Liste)}
+    // Sammlungs-Bonds), sk (Map Karte -> Summe der Skill-Stufen), boss (Boss-Typ aus dem Kasten darüber oder leer), liste ({r, p, q, b}: die Teams aus der Liste), waehle (stellt den Boss-Typ für beide Kästen um)}
     zeig(el, app, konto) {
       if (!el) { if (lauf) abbrechen(); ort = null; return; }
       const neu = ort !== el; A = app; ort = el; const alt = K; K = konto; if (alt && alt.reg !== K.reg) { gegner = null; if (lauf) abbrechen(); }

@@ -1,6 +1,6 @@
 # Werkstatt der Teamsuche
 
-Die Teamsuche steht auf `#me/for-you` („Bestes Team aus meinen Karten suchen“). Sie stellt aus den eigenen Karten Teams auf, lässt sie im CC-Simulator spielen und behält das beste. Gerechnet wird auf dem Gerät des Spielers.
+Die Teamsuche steht auf `#me/for-you` („Bestes Team aus meinen Karten suchen“), direkt unter den Teams aus der Liste (`me/sparen.js`: gemessene Bestteams mit Ersatz, ohne Rechnen sofort da). Findet sie etwas, steht es über der Liste, mit dem Abstand in Prozent. Sie stellt aus den eigenen Karten Teams auf, lässt sie im CC-Simulator spielen und behält das beste. Gerechnet wird auf dem Gerät des Spielers.
 
 | Datei | Aufgabe |
 |---|---|
@@ -15,6 +15,7 @@ Die Teamsuche steht auf `#me/for-you` („Bestes Team aus meinen Karten suchen�
 
 1. Ein Schätzmodell schlägt gute Teams vor. Es ist eine Summe aus Gewichten (Karte, Platz, Paare, Wechsel, Libero, Bank …) und braucht je Team wenige Mikrosekunden.
 2. Dazu kommen die bekannten Bestteams, auf die eigenen Karten gebracht.
+   Auch das Team, das die Liste gerade zeigt, spielt mit (`ausListe()`): Das Ergebnis ist nie schwächer als sie.
 3. Alle Vorschläge spielen im echten Simulator gegeneinander. Wer vorne liegt, spielt mehr, und seine Nachbarn (eine Karte oder ein Platz anders) spielen mit.
 4. Die Zahl am Ende kommt nur aus frischen Matches.
 
@@ -50,10 +51,23 @@ node tools/me/finder/messen.cjs gl                            # 5. nachmessen, d
 
 Runden, deren Name mit `j` beginnt, zählen als Japan. `ausruestung.json` hier im Ordner ist die gemessene Ausrüstung aller Angreifer, `neu.cjs` misst nur, was darin fehlt.
 
+## Was sie bringt (24.12.2026)
+
+Fünf Zufallskonten gegen alle vier Boss-Typen, 3.000 Matches je Suche, danach 400 frische Matches für das Team aus der Liste. Beide spielen mit denselben Skill-Stufen:
+
+| Global | gegenüber der Liste |
+|---|---|
+| alle Karten, voll ausgebaut | −1,4 bis +1,7 % (gleich, im Rahmen der Streuung) |
+| Konto 3, 8, 21, 34, 47 | +16 bis +118 %, im Mittel rund +68 % |
+
+Der Grund: Die Liste geht von voll ausgebauten Karten aus und tauscht nur, wer fehlt. Mit einer Kopie je SP lohnt sich oft ein anderer Hauptangreifer. Nachmessen: `TRICK=1 node tools/me/finder/messen.cjs gl 3000`.
+
 ## Fallen
 
 - **Lernteams mit fast besten Teams mischen.** Nur mit Zufallsteams kennt das Modell die Spitze nicht: Beste 10 % mit Streuung 0,30 statt 0,18.
 - **Aufschlag-Trick:** Wer den ersten Ballwechsel abgibt, dreht sein Team um einen Platz. Der Hauptangreifer steht darum bei Bestteams mit Trick auf Platz 2, ohne Trick auf Platz 1. `drehe()` im Kern stellt um. Ein Team mit Trick einfach ohne ihn zu spielen, kostet 22 bis 27 %.
+- **Block-Führung:** `BLOCK` im Kern nennt, wer führt, wenn er dabei ist (Kuroo FF, Aone AS). Sonst bleibt sie leer, dann führt der höhere Block. Früher führte der erste Mittelblocker vorne: Das beste Team gegen Quick verlor so 11 %, mit Hirugami WS in Japan waren es bis 37 %.
+- **Unberührte Karten:** „Meine Karten“ legt jede Karte im Simulator voll ausgebaut an. Das sind keine Angaben des Spielers (`rosterSk()` in `me/sparen.js`), auch nicht bei R-Karten mit 2/2/2/3.
 - **Doppelter Wechsel auf einem Platz** (`z`) und **Punktmacher** (`f`, nur Tanaka und Daichi) kommen in jedem fünften Bestteam aus Japan vor. Ohne sie lag die Suche dort bis 45 % zurück.
 - **Memorys von SP-Karten** gibt es erst mit der Karte. `memDa()` prüft das je Region.
 - **Karten, die nur von der Bank helfen** (`BANK` in `labor.cjs`), sind gemessen: gleiche Startwerte mit und ohne die Karte auf der Bank. Bei neuen Karten nachprüfen.

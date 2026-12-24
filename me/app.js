@@ -176,7 +176,12 @@
   // Die Teamsuche (me/finder.js) bekommt die Karten, die Skill-Stufen und die Teams aus der Liste, gegen den Boss, der hier gewählt ist
   function finder() {
     const { O, src } = owned(), r = ($('#pg-for-you')._plan || {}).best, I = saveInputs();
-    HFHMeFinder.zeig($('#finder'), A, { reg: P.reg, O: HFHSave.zaehlt(D, P.reg, O), sicher: new Set([...src.mine, ...src.cc]), sk: I.sk, boss: r && r.boss ? OPP[bossWahl(r)].toLowerCase() : '', liste: r && r.boss });
+    HFHMeFinder.zeig($('#finder'), A, { reg: P.reg, O: HFHSave.zaehlt(D, P.reg, O), sicher: new Set([...src.mine, ...src.cc]), sk: I.sk, boss: r && r.boss ? OPP[bossWahl(r)].toLowerCase() : '', liste: r && r.boss, waehle: r && r.boss ? neuerBoss : null });
+  }
+  // Boss-Typ gewählt, in der Liste oder in der Suche: Beide zeigen ihn, und der Fokus bleibt in dem Kasten, der oben steht
+  function neuerBoss(o) {
+    const pl = $('#pg-for-you')._plan, box = $('#ccBest'); bossTab = o; if (!pl || !pl.best || !pl.best.boss || !box) return;
+    box.innerHTML = bossBox(pl.best, owned().O); finder(); const k = (box.classList.contains('zweite') && $('#finder [data-fgeg].on')) || box.querySelector(`[data-boss="${o}"]`); if (k) k.focus();
   }
   function bossBox(r, O) {
     const o = bossWahl(r), t = r.boss[o], w = wochenBoss(), viel = Object.values(r.boss).some(x => (x.ers || []).length > 3);
@@ -761,7 +766,7 @@
     const cc = e.target.closest('[data-cc]'); if (cc) { const pl = $('#pg-for-you')._plan; if (!pl) return; const k = cc.dataset.cc;
       if (k === 'boss') { const o = bossWahl(pl.best); toCC(pl.best.boss[o], T('Für dich', 'For you'), { opp: pl.best.boss[o].best }); return; }
       const r = /^alt/.test(k) ? pl.alt[+k.slice(3)] : pl.close[+k.slice(5)]; if (r) toCC(r, T('Für dich', 'For you') + ' · ' + name(r.id), r.nur ? { opp: r.best } : {}); return; }
-    const bs = e.target.closest('[data-boss]'); if (bs) { const pl = $('#pg-for-you')._plan, box = $('#ccBest'); bossTab = bs.dataset.boss; if (pl && pl.best && pl.best.boss && box) { box.innerHTML = bossBox(pl.best, owned().O); box.querySelector(`[data-boss="${bossTab}"]`).focus(); finder(); } return; }
+    const bs = e.target.closest('[data-boss]'); if (bs) { neuerBoss(bs.dataset.boss); return; }
     const js = e.target.closest('[data-jps]'); if (js) { jpSort = js.dataset.jps; renderJp(); return; }
     const review = e.target.closest('[data-review]');
     if (review && cur === 'club' && boardDownload?.account) {
