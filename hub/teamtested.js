@@ -173,6 +173,7 @@ const TXT = {
     lib: (r) => r.bond ? `${r.title} (${r.who}) while the libero ${r.libWho} stands in for ${r.libFor}` : `${r.who}: ${r.title} while the libero ${r.libWho} stands in for him`,
     bench: (r) => `${r.who}: ${r.title} from the bench (never on the court)`, bond: (r) => `Bond ${r.title} (${r.who})`,
     sim: {bond_stays: 'Simulator: the bond keeps working after the substitution (Peak rule: all partners in the starting seven).', bond_rests: 'Simulator: the bond rests while a partner is off the court; buffs it already gave stay.'},
+    bondNoTest: 'There is no test for this bond after a substitution: by the game table it gives nothing that lasts beyond the moment, so nothing is recorded as staying or ending.', imp: (n) => `no. ${n} of the most important open tests`,
     afterHe: (r) => `after ${r.bond ? r.sub.outWho : 'he'} has left (rally ${r.sub.after})`, evOut: (n, a, b) => `After rally ${n}: ${a} leaves${b ? ', ' + b + ' comes on' : ''}.`, evLib: (l, w) => `While libero ${l} stands in for ${w}.`, evBench: (w) => `${w} sits on the bench the whole match.`, evN: (a, b) => `${a} of ${b} tested`,
     afterOk: 'Each chip is a part that could stay, end or start with the change. Tested means: a recording shows what the game really does then.', known: 'Known so far', diffH: 'Where the simulator differs from the game', allH: 'Every effect, player by player',
     role: {start: 'starts', libero: 'libero', in: (r) => `comes on after rally ${r.enter.after} for ${r.enter.forWho}`, bench: 'bench the whole match', bond: 'Bonds'},
@@ -191,12 +192,13 @@ const TXT = {
     lib: (r) => r.bond ? `${r.title} (${r.who}), während Libero ${r.libWho} für ${r.libFor} steht` : `${r.who}: ${r.title}, während Libero ${r.libWho} für ihn steht`,
     bench: (r) => `${r.who}: ${r.title} von der Bank (nie auf dem Feld)`, bond: (r) => `Bond ${r.title} (${r.who})`,
     sim: {bond_stays: 'Simulator: Der Bond wirkt nach dem Wechsel weiter (Peak-Regel: alle Partner in der Start-Sieben).', bond_rests: 'Simulator: Der Bond ruht, solange ein Partner nicht auf dem Feld steht; schon gegebene Buffs bleiben.'},
+    bondNoTest: 'Für diesen Bond gibt es keinen Test nach dem Wechsel: Laut Spieltabelle gibt er nichts, was über den Moment hinaus bleibt, also ist auch nichts als „bleibt“ oder „endet“ belegt.', imp: (n) => `Nr. ${n} der wichtigsten offenen Tests`,
     afterHe: (r) => `nachdem ${r.bond ? r.sub.outWho : 'er'} gegangen ist (Ballwechsel ${r.sub.after})`, evOut: (n, a, b) => `Nach Ballwechsel ${n}: ${a} geht${b ? ', ' + b + ' kommt' : ''}.`, evLib: (l, w) => `Solange Libero ${l} für ${w} auf dem Feld steht.`, evBench: (w) => `${w} sitzt das ganze Match auf der Bank.`, evN: (a, b) => `${a} von ${b} getestet`,
     afterOk: 'Jedes Feld ist ein Teil, der beim Wechsel bleiben, enden oder starten kann. Getestet heißt: Ein Mitschnitt zeigt, was das Spiel dann wirklich macht.', known: 'Bisher bekannt', diffH: 'Wo der Simulator vom Spiel abweicht', allH: 'Alle Effekte, Spieler für Spieler',
     role: {start: 'startet', libero: 'Libero', in: (r) => `kommt nach Ballwechsel ${r.enter.after} für ${r.enter.forWho}`, bench: 'ganzes Match auf der Bank', bond: 'Bonds'},
     pr: (n) => `${n} Beleg${n === 1 ? '' : 'e'}`, of: (a, b) => `${a} von ${b}`, eff: (a, b) => `${a} von ${b} Effekten gesehen`, trig: (n) => `in ${n} Match${n === 1 ? '' : 'es'} ausgelöst, die Wirkung selbst zeigt noch kein Mitschnitt`, other: (s, st) => `auf ${s} bestätigt`, unrel: 'auf diesem Server noch nicht erschienen',
     cmp: {same: 'Simulator rechnet dasselbe', part: 'Simulator nicht ganz verglichen', note: 'siehe Hinweis'}, memory: 'Memory', reso: 'Resonance',
-    foot: (v, sim) => `Mitschnitte bis ${v}${sim ? ', verglichen mit Simulator ' + sim : ''}. Der Stand ändert sich von selbst, sobald ein Test bestätigt ist.`, help: 'Einen offenen Test selbst spielen', src: 'So wird geprüft' }
+    foot: (v, sim) => `Mitschnitte bis ${String(v).replace(/^(\d{4})-(\d\d)-(\d\d)$/, '$3.$2.$1')}${sim ? ', verglichen mit Simulator ' + sim : ''}. Der Stand ändert sich von selbst, sobald ein Test bestätigt ist.`, help: 'Einen offenen Test selbst spielen', src: 'So wird geprüft' }
 };
 const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]));
 const ICON = {ok: '✓', diff: '≠', seen: '◐', open: '○', none: '○'};
@@ -212,6 +214,7 @@ function facts(r, t, lang) {
   if (r.other) a.push(t.other(t.srv[r.other.srv], r.other.st));
   if (r.unreleased) a.push(t.unrel);
   if (r.loss) a.push(t.loss(r.loss));
+  if (r.imp && r.imp.n && r.st !== 'ok' && r.st !== 'diff') a.push(t.imp(r.imp.n));
   return a;
 }
 function chip(r, t) { return `<span class="ttd-st ttd-${cls(r.st)}" title="${esc(t.stLong[r.st])}">${ICON[r.st]} ${esc(t.st[r.st])}</span>`; }
@@ -230,7 +233,8 @@ function body(rep, o) {
   if (R.some(r => r.loss || r.imp)) {
     const key = R.filter(r => (r.loss >= 1 || r.imp) && r.st !== 'ok' && r.kind !== 'lib').sort((a, b) => (b.loss || 0) - (a.loss || 0) || ((a.imp || {}).n || 99) - ((b.imp || {}).n || 99)).slice(0, 6);
     const what = r => r.kind === 'out' ? `${label(Object.assign({}, r, {kind: r.bond ? 'bond' : 'skill'}), t)} ${t.afterHe(r)}` : r.kind === 'bench' ? t.bench(r) : label(r, t);
-    H.push(`<h4 class="ttd-h">${esc(t.keyH)}</h4>` + (key.length ? `<ul class="ttd-l">${key.map(r => line(esc(what(r)), r, t, lang)).join('')}</ul>` : `<p class="ttd-p">${esc(t.keyNone)}</p>`));
+    // ohne eigene Verlust-Zahlen (Peak) ist „alles Wichtige bestätigt“ nicht gedeckt: dann nur zeigen, wenn etwas offen ist
+    if (key.length || R.some(r => r.loss)) H.push(`<h4 class="ttd-h">${esc(t.keyH)}</h4>` + (key.length ? `<ul class="ttd-l">${key.map(r => line(esc(what(r)), r, t, lang)).join('')}</ul>` : `<p class="ttd-p">${esc(t.keyNone)}</p>`));
   }
   // 2. nach dem Wechsel: je Wechsel, Libero-Tausch und Bankspieler ein Block
   H.push(`<h4 class="ttd-h">${esc(t.subH)}</h4>`);
@@ -241,7 +245,7 @@ function body(rep, o) {
     for (const r of after.filter(r => r.kind === 'bench')) add('b' + r.card, t.evBench(r.who), r);
     const mini2 = r => `<span class="ttd-m ttd-${cls(r.st)}" title="${esc([t.st[r.st], t.stLong[r.st], ...facts(Object.assign({}, r, {loss: 0}), t, lang)].join(' · '))}">${ICON[r.st]} ${esc(r.bond ? 'Bond ' + r.title : r.part[0] === 'R' ? t.reso + ' ' + r.part.slice(1) : r.title)}</span>`;
     H.push(`<p class="ttd-p">${esc(t.subIntro)}</p><ul class="ttd-l">${[...G.values()].map(g => { const notes = [];
-      for (const r of g.rows) { if (r.sim && !notes.includes(t.sim[r.sim])) notes.push(t.sim[r.sim]); if (r.note) notes.push(`${r.part[0] === 'R' ? t.reso + ' ' + r.part.slice(1) : r.title}: ${r.note[lang] || r.note.en}`); }
+      for (const r of g.rows) { if (r.sim && !notes.includes(t.sim[r.sim])) notes.push(t.sim[r.sim]); if (r.bond && r.st === 'none' && !notes.includes(t.bondNoTest)) notes.push(t.bondNoTest); if (r.note) notes.push(`${r.part[0] === 'R' ? t.reso + ' ' + r.part.slice(1) : r.title}: ${r.note[lang] || r.note.en}`); }
       const okN = g.rows.filter(r => r.st === 'ok').length;
       return `<li class="ttd-ev"><div><b>${esc(g.head)}</b> <span class="ttd-f">${esc(t.evN(okN, g.rows.length))}</span></div><div class="ttd-chips">${g.rows.map(mini2).join(' ')}</div>${notes.map(x => `<div class="ttd-n">${esc(x)}</div>`).join('')}</li>`; }).join('')}</ul><p class="ttd-n">${esc(t.afterOk)}</p>`);
   } else H.push(`<p class="ttd-p">${esc(t.subNone)}</p>`);
@@ -281,6 +285,13 @@ const CSS = `.ttd{margin:10px 0;border:1px solid var(--line,#33333e);border-radi
 .ttd-t th{text-align:left;font-weight:600;vertical-align:top;padding:6px 10px 6px 0;white-space:nowrap;border-top:1px solid var(--line,#33333e)}.ttd-t th small{display:block;font-weight:400;color:var(--ink-3,#9a9aa8);white-space:normal;max-width:170px}
 .ttd-t td{padding:6px 0;border-top:1px solid var(--line,#33333e)}.ttd-foot{margin:12px 0 0;color:var(--ink-3,#9a9aa8);font-size:13px}.ttd-foot a{color:var(--accent,#46e0dc)}
 @media (max-width:560px){.ttd-row{flex-direction:column;gap:4px}.ttd-t th{white-space:normal}}`;
+// Kennung eines Teams aus seinem Inhalt (Karten mit Skill-Stufen und Memory, Libero, Bank, Wechsel, feste Wahl bei Choose Spiker), nicht aus
+// Platz oder Reiter: So erbt ein neues Bestteam nie den Test-Stand des alten. Steht auch als sig in teams/tested.json.
+const lean = p => p && p.id ? [p.id, p.skill ? [p.skill.S1, p.skill.S2, p.skill.S3, p.skill.S4] : 0, p.memory && p.memory.id || 0] : 0;
+function teamKey(t, more) {
+  const s = JSON.stringify([[1, 2, 3, 4, 5, 6].map(i => lean(t.slots[i])), lean(t.libero), t.liberoFor, (t.bench || []).map(lean), (t.subs || []).map(x => x && [x.afterRally, x.out, x.in]), t.attackRest || 0].concat(more || []));
+  let h = 2166136261; for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); } return (h >>> 0).toString(36) + s.length.toString(36);
+}
 function mount(win) {
   const doc = win.document, HFH = win.HFH = win.HFH || {}, REG = new Map(), OPEN = new Set(); let data = null, loading = null, timer = 0;
   const j = (u) => win.fetch(u, {cache: 'no-cache'}).then(r => r.ok ? r.json() : null).catch(() => null);
@@ -296,9 +307,7 @@ function mount(win) {
   }
   const dataOf = () => HFH.DATA || (HFH.ccApi && HFH.ccApi().D && HFH.ccApi().D()) || (win.HFH_RAW && HFH.loadData && HFH.loadData(win.HFH_RAW));
   // ein Team bekommt immer denselben Kasten (die Seiten zeichnen sich oft neu): gleicher Inhalt = gleiche Nummer, offen bleibt offen
-  const lean = p => p && p.id ? [p.id, p.skill ? [p.skill.S1, p.skill.S2, p.skill.S3, p.skill.S4] : 0, p.memory && p.memory.id || 0] : 0;
-  const sigOf = (t, o) => { const s = JSON.stringify([[1, 2, 3, 4, 5, 6].map(i => lean(t.slots[i])), lean(t.libero), t.liberoFor, (t.bench || []).map(lean), (t.subs || []).map(x => x && [x.afterRally, x.out, x.in]), t.attackRest || 0, o.lang, o.mode, o.srv, o.why ? o.why.score : 0]);
-    let h = 2166136261; for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); } return (h >>> 0).toString(36) + s.length.toString(36); };
+  const sigOf = (t, o) => teamKey(t, [o.lang, o.mode, o.srv, o.why ? o.why.score : 0]);
   function entry(el) { return REG.get(el.getAttribute('data-ttd')); }
   function open(el, e) {   // der lange Teil entsteht erst beim Aufklappen
     const inEl = el.querySelector('.ttd-in'); if (!e || !e.rep || inEl.firstChild) return;
@@ -332,5 +341,5 @@ function mount(win) {
     const id = el.getAttribute('data-ttd'); if (el.open) { OPEN.add(id); open(el, entry(el)); } else OPEN.delete(id); }, true);
   if (win.MutationObserver && doc.documentElement) new win.MutationObserver(later).observe(doc.documentElement, {childList: true, subtree: true});
 }
-return {report, rows, judge, judgeKey, addLoss, sum, squad, index, body, headline, mount, TXT, PARTS};
+return {report, rows, judge, judgeKey, addLoss, sum, squad, index, body, headline, mount, teamKey, TXT, PARTS};
 });

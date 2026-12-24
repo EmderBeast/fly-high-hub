@@ -33,7 +33,7 @@ Alles nur im Hub (`cc/index.html`, dazu `cc/scantake.js` und `cc/i18n/pt.js`), n
 - **Sammlungs-Bonds:** Welche Karten zählen, sagt nur `collWho()` (Team, Inventar, Haken im Team Coach; dort Abgewähltes steht in `own.off`, gesetzt über `aiMark`). `sammlungsbonds-test.cjs`
 - **Matches im Hintergrund** (Fähigkeiten, Coach-Vergleich, Team Coach) teilen sich dieselben Worker. Neue Rechnungen nur über `spRun` starten, nie `onmessage` eines Workers selbst setzen, sonst mischen sich die Ergebnisse. `matchpool-test.cjs`
 - **Team Coach, mehrere Wechsel zusammen** (Phase L in `aiStart`): ab „Mittel“ werden drei Aufstellungen weiterverfolgt, bei „Niedrig“ eine.
-- **„?“ bei den fertigen Teams:** Zahlen darin erscheinen nur, solange sie zum Stand des Teams gehören, und verschwinden sonst still. Nach jedem neuen Team `node tools/cc/warum-daten.cjs --pruefen`; ohne `--pruefen` rechnet es Coach-Vergleich und Substats neu.
+- **„?“ bei den fertigen Teams:** Zahlen darin erscheinen nur, solange sie zum Stand des Teams gehören, und verschwinden sonst still. Nach jedem neuen Team `node tools/cc/warum-daten.cjs --pruefen`; ohne `--pruefen` rechnet es Coach-Vergleich und Substats neu (`--nur b_g_r,b_g_q` nur diese Reiter, `--ohne-coach` nur die Substats). `warum-test.cjs` schlägt an, wenn eins davon fehlt.
 
 ## Wiki: was wann lädt (23.12.2026)
 Die Startseite ist für die meisten Besucher die erste Seite, darum holt sie nur, was sie zeigt. Alles andere kommt mit seiner Seite nach (dort steht so lange „Lädt …“, nach einem Fehler ein Knopf).
@@ -97,6 +97,12 @@ Emder: „Was wären gute Ideen, damit Leute nicht HFH Builder oder valkren, son
 - Bestenlisten: `functions/api/client/board.js` (`GET /api/client/board?kind=cc|peak|mg&region=gl`, `PUT` mit Client-Token; nur Spieler-IDs mit Client-Profil; cc behält den besten Wert). Der HFH Client muss die Werte schicken.
 - Ein-Klick-Import nutzt den Konto-Dienst des HFH Clients (`GET /api/client/konten`, `GET /api/client/konto?id=N`, `hfh:konto:active`), keine eigene Speicherung.
 - Teilen-Seiten `me/<seite>/index.html` + Bilder `img/share/me-*.jpg`.
+
+## Zwei Karten vergleichen (23.12.2026)
+- Seite `#me/compare` (kurz `#compare`, `#vergleich`, `#vs`), Knopf „⚖️ Vergleichen“ auf jeder Spielerseite im Wiki. Adressen: `#vs/5501-5902` (beide Karten), `#vs/5501-5902-jp` (JP-Ansicht), `#vs/5501` (eine Karte, die zweite schlägt die Seite vor), zum Teilen `/me/compare/?a=5501&b=5902` (`&r=jp`).
+- Was behauptet wird, steht in `me/vergleich-kern.js` (`HFHCompare.verdict(a, b, daten)`, läuft auch in node), die Regeln dazu im Kopf der Datei: Club Contest = eigenes Bestteam je Karte, Peak = bestes gemessenes Team, in dem die Karte wirklich spielt. Unter 1 % bzw. 1 Punkt heißt es „gleich gut“, verschiedene Rollen werden nicht gegeneinander gewertet, nicht Gemessenes wird gesagt statt geraten. Anzeige: `me/vergleich.js`.
+- Daten: `me/data.js`, `reso/data.js` (Stärke je Resonanz-Stufe) und `me/karten.js` (volle Namen, Specialties, Grundwerte, Bonds; baut `tools/me/build.cjs` mit). Kurznamen und Skill-Texte teilt sich die Seite mit der Resonanz-Seite (`reso/lib.js`).
+- Test: `node tools/me/vergleich-test.cjs` (`--kern` = nur der Rechenkern). Die 16 echten Paare rechnen auf einem festen Stand (`tools/me/vergleich-stand.json`), neue Messungen machen ihn also nicht rot.
 
 ## Anpinnen 📌 (15.12.2026)
 - Emder: „auf der Seite auch Sachen anpinnen können“. Ein Speicher für alles: localStorage `hfh:pins` (Liste `{id, h, k, t, img, d}`), läuft übers Hub-Konto mit (`MERGE` in `hub/account.js` vereinigt beim ersten Login). Die alten ★-Seiten aus `hfh:ui.pins` werden beim ersten Start übernommen.

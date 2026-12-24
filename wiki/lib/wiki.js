@@ -97,7 +97,7 @@ window.HFH_JPCHG.params = {
       searchHint: "Durchsuchen", articles: (n) => `${nf(n)} Artikel`, cats: "Kategorien", latest: "Neueste Spieler", recentBan: "Letzte Banner", allBan: "Alle Banner",
       featured: "Spieler des Tages", readMore: "Zum Artikel", random: "Zufälliger Artikel", tools: "Werkzeuge", toolsTxt: "Team Builder, Tier List, Diamanten- und Gacha-Rechner sowie Exercising-Hilfen.",
       contents: "Inhalt", rarity: "Seltenheit", position: "Position", school: "Schule", specialty: "Spezialität", variant: "Version", id: "ID", firstBan: "Erstes Banner",
-      skills: "Skills", res: "Resonanz", depBonds: "Einsatz-Bonds", collBonds: "Sammlungs-Bonds", stats: "Werte", banHist: "Banner-Historie", versions: "Andere Versionen", mates: "Spieler dieser Schule",
+      skills: "Skills", res: "Resonanz", depBonds: "Einsatz-Bonds", collBonds: "Sammlungs-Bonds", stats: "Werte", banHist: "Banner-Historie", versions: "Andere Versionen", cmpGo: "Vergleichen", mates: "Spieler dieser Schule",
       level: "Level", total: "Gesamt", none: "Keine Einträge.", effect: "Wirkung", effectTiers: "Wirkung nach Stufe", tier: "Stufe", fits: "Passende Spieler", otherMem: (p) => `Weitere Memories für ${p}`,
       effectRar: "Wirkung nach Seltenheit", coachRar: ["Selten", "Episch", "Legendär"], schoolBonus: "Schul-Bonus", noBonus: "Diese Schule hat keinen Schul-Bonus.", coach: "Coach", members: "Mitglieder",
       type: "Typ", dep: "Einsatz-Bond", coll: "Sammlungs-Bond", maxLv: "Höchststufe", perLevel: "Bonus je Sammlungsstufe", stat: "Wert", bonus: "Bonus", from: "Start", to: "Ende", title: "Titel",
@@ -128,7 +128,7 @@ window.HFH_JPCHG.params = {
       searchHint: "Search", articles: (n) => `${nf(n)} articles`, cats: "Categories", latest: "Newest players", recentBan: "Recent banners", allBan: "All banners",
       featured: "Player of the day", readMore: "Read article", random: "Random article", tools: "Tools", toolsTxt: "Team Builder, Tier List, diamond and gacha calculators plus Exercising helpers.",
       contents: "Contents", rarity: "Rarity", position: "Position", school: "School", specialty: "Specialty", variant: "Version", id: "ID", firstBan: "First banner",
-      skills: "Skills", res: "Resonance", depBonds: "Deployment bonds", collBonds: "Collection bonds", stats: "Stats", banHist: "Banner history", versions: "Other versions", mates: "Players from this school",
+      skills: "Skills", res: "Resonance", depBonds: "Deployment bonds", collBonds: "Collection bonds", stats: "Stats", banHist: "Banner history", versions: "Other versions", cmpGo: "Compare", mates: "Players from this school",
       level: "Level", total: "Total", none: "No entries.", effect: "Effect", effectTiers: "Effect by tier", tier: "Tier", fits: "Matching players", otherMem: (p) => `More memories for ${p}`,
       effectRar: "Effect by rarity", coachRar: ["Rare", "Epic", "Legendary"], schoolBonus: "School bonus", noBonus: "This school has no school bonus.", coach: "Coach", members: "Members",
       type: "Type", dep: "Deployment bond", coll: "Collection bond", maxLv: "Max level", perLevel: "Bonus per collection level", stat: "Stat", bonus: "Bonus", from: "Start", to: "End", title: "Title",
@@ -159,7 +159,7 @@ window.HFH_JPCHG.params = {
       searchHint: "Buscar", articles: (n) => `${nf(n)} artículos`, cats: "Categorías", latest: "Jugadores más nuevos", recentBan: "Banners recientes", allBan: "Todos los banners",
       featured: "Jugador del día", readMore: "Leer artículo", random: "Artículo aleatorio", tools: "Herramientas", toolsTxt: "Creador de equipos, tier list, calculadoras de diamantes y gacha y ayudas de Exercising.",
       contents: "Contenido", rarity: "Rareza", position: "Posición", school: "Escuela", specialty: "Especialidad", variant: "Versión", id: "ID", firstBan: "Primer banner",
-      skills: "Habilidades", res: "Resonancia", depBonds: "Vínculos de alineación", collBonds: "Vínculos de colección", stats: "Atributos", banHist: "Historial de banners", versions: "Otras versiones", mates: "Jugadores de esta escuela",
+      skills: "Habilidades", res: "Resonancia", depBonds: "Vínculos de alineación", collBonds: "Vínculos de colección", stats: "Atributos", banHist: "Historial de banners", versions: "Otras versiones", cmpGo: "Comparar", mates: "Jugadores de esta escuela",
       level: "Nivel", total: "Total", none: "Sin entradas.", effect: "Efecto", effectTiers: "Efecto por grado", tier: "Grado", fits: "Jugadores compatibles", otherMem: (p) => `Más recuerdos para ${p}`,
       effectRar: "Efecto por rareza", coachRar: ["Inusual", "Épico", "Legendario"], schoolBonus: "Bonus de escuela", noBonus: "Esta escuela no tiene bonus de escuela.", coach: "Entrenador", members: "Miembros",
       type: "Tipo", dep: "Vínculo de alineación", coll: "Vínculo de colección", maxLv: "Nivel máximo", perLevel: "Bonus por nivel de colección", stat: "Atributo", bonus: "Bonus", from: "Inicio", to: "Fin", title: "Título",
@@ -190,7 +190,7 @@ window.HFH_JPCHG.params = {
       searchHint: "Rechercher", articles: (n) => `${nf(n)} articles`, cats: "Catégories", latest: "Nouveaux joueurs", recentBan: "Bannières récentes", allBan: "Toutes les bannières",
       featured: "Joueur du jour", readMore: "Lire l'article", random: "Article au hasard", tools: "Outils", toolsTxt: "Créateur d'équipe, tier list, calculateurs de diamants et de gacha et aides Exercising.",
       contents: "Sommaire", rarity: "Rareté", position: "Poste", school: "École", specialty: "Spécialité", variant: "Version", id: "ID", firstBan: "Première bannière",
-      skills: "Compétences", res: "Résonance", depBonds: "Liaisons de composition", collBonds: "Liaisons de collection", stats: "Stats", banHist: "Historique des bannières", versions: "Autres versions", mates: "Joueurs de cette école",
+      skills: "Compétences", res: "Résonance", depBonds: "Liaisons de composition", collBonds: "Liaisons de collection", stats: "Stats", banHist: "Historique des bannières", versions: "Autres versions", cmpGo: "Comparer", mates: "Joueurs de cette école",
       level: "Niveau", total: "Total", none: "Aucune entrée.", effect: "Effet", effectTiers: "Effet par rang", tier: "Rang", fits: "Joueurs compatibles", otherMem: (p) => `Autres souvenirs pour ${p}`,
       effectRar: "Effet par rareté", coachRar: ["Rare", "Épique", "Légendaire"], schoolBonus: "Bonus d'école", noBonus: "Cette école n'a pas de bonus d'école.", coach: "Entraîneur", members: "Membres",
       type: "Type", dep: "Liaison de composition", coll: "Liaison de collection", maxLv: "Niveau max", perLevel: "Bonus par niveau de collection", stat: "Stat", bonus: "Bonus", from: "Début", to: "Fin", title: "Titre",
@@ -221,7 +221,7 @@ window.HFH_JPCHG.params = {
       searchHint: "Buscar", articles: (n) => `${nf(n)} artigos`, cats: "Categorias", latest: "Jogadores mais novos", recentBan: "Banners recentes", allBan: "Todos os banners",
       featured: "Jogador do dia", readMore: "Ler artigo", random: "Artigo aleatório", tools: "Ferramentas", toolsTxt: "Montador de time, tier list, calculadoras de diamantes e gacha e ajudas de Exercising.",
       contents: "Conteúdo", rarity: "Raridade", position: "Posição", school: "Colégio", specialty: "Especialidade", variant: "Versão", id: "ID", firstBan: "Primeiro banner",
-      skills: "Habilidades", res: "Ressonância", depBonds: "Vínculos de escalação", collBonds: "Vínculos de coleção", stats: "Atributos", banHist: "Histórico de banners", versions: "Outras versões", mates: "Jogadores deste colégio",
+      skills: "Habilidades", res: "Ressonância", depBonds: "Vínculos de escalação", collBonds: "Vínculos de coleção", stats: "Atributos", banHist: "Histórico de banners", versions: "Outras versões", cmpGo: "Comparar", mates: "Jogadores deste colégio",
       level: "Nível", total: "Total", none: "Sem entradas.", effect: "Efeito", effectTiers: "Efeito por grau", tier: "Grau", fits: "Jogadores compatíveis", otherMem: (p) => `Mais memórias para ${p}`,
       effectRar: "Efeito por raridade", coachRar: ["Raro", "Épico", "Lendário"], schoolBonus: "Bônus de colégio", noBonus: "Este colégio não tem bônus de colégio.", coach: "Treinador", members: "Membros",
       type: "Tipo", dep: "Vínculo de escalação", coll: "Vínculo de coleção", maxLv: "Nível máximo", perLevel: "Bônus por nível de coleção", stat: "Atributo", bonus: "Bônus", from: "Início", to: "Fim", title: "Título",
@@ -275,6 +275,7 @@ window.HFH_JPCHG.params = {
   /* Release-Plan (lib/release.js): Banner Global + Japan, erstes Banner je Charakter, Schätzung für Global */
   const REL = window.HFH_REL || null;
   const dOf = (s) => new Date(s.length <= 10 ? s + "T12:00" : s);
+  const EVOFF = { gl: "Z", jp: "+09:00" };   // die Zeiten der Spieltabellen: Global in UTC, Japan in japanischer Zeit
   const addDays = (s, n) => { const d = new Date(s + "T12:00"); d.setDate(d.getDate() + n); return d.toISOString().slice(0, 10); };
   const daysBetween = (a, b) => Math.round((dOf(b) - dOf(a)) / 864e5);
   let LAG = 180;
@@ -285,7 +286,7 @@ window.HFH_JPCHG.params = {
     es: { SP: "Banner SP", UR: "Banner UR", "UR-Auswahl": "Selección UR", "SP-Auswahl": "Selección SP", "UR-Wunsch": "Deseo UR" }, fr: { SP: "Bannière SP", UR: "Bannière UR", "UR-Auswahl": "Sélection UR", "SP-Auswahl": "Sélection SP", "UR-Wunsch": "Souhait UR" },
     pt: { SP: "Banner SP", UR: "Banner UR", "UR-Auswahl": "Seleção UR", "SP-Auswahl": "Seleção SP", "UR-Wunsch": "Desejo UR" } };
   const kindN = (k) => (KINDN[L()] || KINDN.en)[k] || k;
-  const relBanners = (reg) => REL[reg].map((b) => ({ i: b.id, s: dOf(b.s), e: b.e ? dOf(b.e) : dOf(b.s), type: kindN(b.kind), title: (b.name[L()] || b.name.en || b.name.ja || ""), raw: true,
+  const relBanners = (reg) => REL[reg].map((b) => ({ i: b.id, s: new Date(b.s + EVOFF[reg]), e: b.e ? new Date(b.e + EVOFF[reg]) : null, type: kindN(b.kind), title: (b.name[L()] || b.name.en || b.name.ja || ""), raw: true,
     ch: b.c.map((id) => ({ id, name: relName({ id, n: (RELC[id] || {}).n }) })) })).sort((x, y) => y.s - x.s);
 
   // Banner aus lib/banner.js (Namen → Spieler-IDs) – nur, wenn kein Release-Plan geladen ist
@@ -303,11 +304,12 @@ window.HFH_JPCHG.params = {
     return BAN;
   }
   const bansOf = (id) => banners("gl").filter((b) => b.ch.some((x) => x.id === id));
+  const banOn = (b, now) => b.s <= now && (!b.e || now <= b.e);   // e = null: Banner ohne Ende (Anfänger-Banner und „Ultra Select Recruit“ in Japan)
   const banRow = (b, now, max) => {   // max = höchstens so viele Köpfe (Startseite): „Supreme Select Recruit“ hat 35 Spieler und zog die Startseite 2.000 Pixel in die Länge
     const cut = max && b.ch.length > max + 1 ? b.ch.length - max : 0;
-    const on = b.s <= now && now <= b.e;
+    const on = banOn(b, now);
     const fut = b.s > now;
-    return `<tr class="${on ? "on" : fut ? "fut" : ""}"><td class="nw">${fmtD(b.s)} – ${fmtD(b.e)}${on ? ` <span class="wk-live">${w().running}</span>` : fut ? ` <span class="wk-live fut">${w().future}</span>` : ""}</td>
+    return `<tr class="${on ? "on" : fut ? "fut" : ""}"><td class="nw">${fmtD(b.s)} – ${b.e ? fmtD(b.e) : "…"}${on ? ` <span class="wk-live">${w().running}</span>` : fut ? ` <span class="wk-live fut">${w().future}</span>` : ""}</td>
       <td><b>${esc(b.raw ? b.title : _N(_T(b.title)))}</b><div class="hint2" style="margin:0">${esc(b.raw ? b.type : _T(b.type))}</div></td>
       <td><div class="wk-bch">${(cut ? b.ch.slice(0, max) : b.ch).map((x) => { const c = x.id && charBy(x.id); return c ? max ? `<a class="wk-bc" href="#player-${c.id}" title="${esc(cName(c))}"><img src="${img.head(c.id)}" alt="${esc(cName(c))}"></a>` : `<a class="wk-bc" href="#player-${c.id}"><img src="${img.head(c.id)}" alt="">${esc(cName(c))}</a>` : `<span>${esc(b.raw ? x.name : _N(x.name))}</span>`; }).join("")}${cut ? a("banners", hx().more(cut)) : ""}</div></td></tr>`;
   };
@@ -324,7 +326,7 @@ window.HFH_JPCHG.params = {
         ${secs.map((s) => `<section class="wk-sec" id="wk-${s[0]}"><h2>${esc(s[1])}</h2>${s[2]}</section>`).join("")}
       </div><aside class="wk-ibox">${o.box}</aside></div>`;
   }
-  const ibox = (title, pic, rows) => `<div class="wk-ib-t">${esc(title)}</div>${pic ? `<div class="wk-ib-pic">${pic}</div>` : ""}<table class="wk-ib">${rows.filter((r) => r && r[1] !== "" && r[1] != null).map(([k, v]) => `<tr><th>${esc(k)}</th><td>${v}</td></tr>`).join("")}</table>`;
+  const ibox = (title, pic, rows, go) => `<div class="wk-ib-t">${esc(title)}</div>${pic ? `<div class="wk-ib-pic">${pic}</div>` : ""}${go ? `<div class="wk-ib-go">${go}</div>` : ""}<table class="wk-ib">${rows.filter((r) => r && r[1] !== "" && r[1] != null).map(([k, v]) => `<tr><th>${esc(k)}</th><td>${v}</td></tr>`).join("")}</table>`;
   const lvBtns = (key, mx, cur) => `<span class="lvls">${Array.from({ length: mx }, (_, i) => `<button type="button" class="${i === cur ? "on" : ""}" data-wlv="${key}:${i}">${i + 1}</button>`).join("")}</span>`;
   const tags = (s) => (s.tags || []).map((g) => `<span class="tag t-${esc(g)}">${esc(gt(g))}</span>`).join("");
 
@@ -416,7 +418,8 @@ window.HFH_JPCHG.params = {
       secs: [["vid", "Video", evVid("player:" + c.id)], ["jpchg", jpTitle(), jpSec((JPC.chars[c.id] || {}).rows, "chars", c.id)], ["skills", t.skills, skills], ["res", t.res, res], ["dep", t.depBonds, depH], ["src", srT().sec, srcPlayerSec(c)], ["coll", t.collBonds, collH], ["stats", t.stats, stats], ["ban", t.banHist, bansH], ["ver", t.versions, vers.length ? heads(vers) : ""], ["mates", t.mates, heads(mates)]],
       box: ibox(cName(c), pic, [[t.rarity, `${orb(c.rarity, "orb-s")} ${c.rarity}`], [t.position, `${posIc(c.pos, "ti")} ${esc(posN(c.pos))}`], [t.school, sLink(c.school)],
         [t.specialty, c.specialty.map((s) => `<span class="wk-ic">${specIc(s, "ti")} ${esc(specN(s))}</span>`).join("") + ((JPC.chars[c.id] || {}).spec || []).filter((s) => !c.specialty.includes(s)).map((s) => `<span class="wk-ic" title="${esc(jpTitle())}">${specIc(s, "ti")} ${esc(specN(s))} 🇯🇵</span>`).join("")], [t.variant, v ? esc(v) : ""], ...(RELC[c.id] ? [["🇯🇵 " + t.jp, relDateCell(RELC[c.id], "jp")], ["🌍 " + t.gl, relDateCell(RELC[c.id], "gl")]] : [[t.firstBan, first ? fmtD(first) : ""]]),
-        [t.depBonds, dep.length ? String(dep.length) : ""], [t.id, String(c.id)]]) };
+        [t.depBonds, dep.length ? String(dep.length) : ""], [t.id, String(c.id)]],
+        `<a class="h-btn" href="/#me/compare/${c.id}" target="_top"><span aria-hidden="true">⚖️</span> ${t.cmpGo}</a>`) };   // „Zwei Karten vergleichen“ (me/vergleich.js), diese Karte ist schon gewählt
   }
 
   // the stat rows of a memory on one level, highest first (H.memStats: the game's values per memory)
@@ -518,31 +521,31 @@ window.HFH_JPCHG.params = {
       now: "Jetzt im Spiel", ends: "endet in", reset: "Täglicher Reset", next: "Als Nächstes", starts: "startet in", nw: "NEU", rr: "RERUN", sel: (n, r) => `${n} ${r}s zur Auswahl`, up: "Demnächst in Global", newC: "Neue Spieler", rrC: "Reruns",
       upNote: (t) => `Banner und Tag wechseln um ${t} (deine Zeit). ≈ = geschätzt aus dem Japan-Abstand.`, noRr: "Keine weiteren Reruns in den Spieldaten.", inD: (n) => n <= 0 ? "heute" : n === 1 ? "morgen" : `in ${n} Tagen`, du: "T",
       cta1: "Team bauen", cta2: "CC-Simulator", open: "Öffnen", news: "Neu im Hub", toolsH: "Werkzeuge",
-      cl: ["HFH Client für Windows", "Kostenloser Begleiter fürs Spiel auf LDPlayer: Live-HUD im Match, Clips, Team Coach, Peak-Gewinnchance und dein Konto im Hub. Auto-Update, alles dabei.", "Herunterladen", "Was kann er?"], dc: ["Komm in die Community", "Fragen zu Teams, neue Videos und Banner automatisch, der HFH-Bot zum Ausprobieren.", "Discord beitreten"], legal: "Datenschutz & Regeln", foot: (d, tz) => `Spieldaten vom ${d} · Zeiten in deiner Zeitzone (${tz}) · Fanseite von Emder, nicht mit dem Spiel oder seinen Herausgebern verbunden.`,
+      cl: ["HFH Client für Windows", "Kostenloser Begleiter fürs Spiel auf LDPlayer und BlueStacks: Live-HUD im Match, Clips, Team Coach, Peak-Gewinnchance und dein Konto im Hub. Auto-Update, alles dabei.", "Herunterladen", "Was kann er?"], dc: ["Komm in die Community", "Fragen zu Teams, neue Videos und Banner automatisch, der HFH-Bot zum Ausprobieren.", "Discord beitreten"], legal: "Datenschutz & Regeln", foot: (d, tz) => `Spieldaten vom ${d} · Zeiten in deiner Zeitzone (${tz}) · Fanseite von Emder, nicht mit dem Spiel oder seinen Herausgebern verbunden.`,
       td: { tb: "Aufstellung wie im Spiel bauen, mit Bonds und Teilen-Code.", cc: "Club-Contest-Matches simulieren und das beste Team finden.", pk: "Meta, Aufstellungen und Bestteams für Global und Japan.", tl: "Spieler einstufen und die Liste teilen.", ev: "Alle Events mit Terminen und Belohnungen, Global und Japan.", dia: "Diamanten und Ziehungen bis zum Wunsch-Banner planen.", ga: "Chancen und Pity für SP- und UR-Banner.", ex: "Exercising-Fragen und Antworten nachschlagen." } },
     en: { intro2: "New here? Just pick what you want to do.", tasksH: "What do you want to do?", more: "More", look: "Look up", cal: "Dates & codes", pro: "For experts", tk: { scan: ["Is my team good?", "Upload a screenshot of your lineup: cards are recognised, simulated and improved."], best: ["Which team should I play?", "The best Club Contest teams, worked out in the simulator."], sp: ["Is the next SP worth it?", (n) => `Skills, stats and video for ${n}.`], soon: ["What is coming soon?", "Banners, events and rewards with dates."], tb: ["Build my team"], dia: ["Do I have enough diamonds?"], pk: ["What is strong in Peak?"], bot: ["Ask the bot", "Ask anything about the game. The bot knows the wiki and the simulators."], ex: ["Look up an Exercising question"] },
       now: "On court now", ends: "ends in", reset: "Daily reset", next: "Next", starts: "starts in", nw: "NEW", rr: "RERUN", sel: (n, r) => `${n} ${r}s to choose from`, up: "Coming up on Global", newC: "New players", rrC: "Reruns",
       upNote: (t) => `Banners and the day switch at ${t} (your time). ≈ = estimated from the Japan gap.`, noRr: "No more reruns in the game files.", inD: (n) => n <= 0 ? "today" : n === 1 ? "tomorrow" : `in ${n} days`, du: "d",
       cta1: "Build a team", cta2: "CC Simulator", open: "Open", news: "What's new on the Hub", toolsH: "Tools",
-      cl: ["HFH Client for Windows", "Free companion for the game on LDPlayer: live HUD in matches, clips, Team Coach, Peak win chance and your account in the Hub. Auto-update, everything included.", "Download", "What does it do?"], dc: ["Join the community", "Team questions, new videos and banners posted automatically, and the HFH bot to try out.", "Join the Discord"], legal: "Privacy & terms", foot: (d, tz) => `Game data as of ${d} · Times in your time zone (${tz}) · Fan site by Emder, not affiliated with the game or its publishers.`,
+      cl: ["HFH Client for Windows", "Free companion for the game on LDPlayer and BlueStacks: live HUD in matches, clips, Team Coach, Peak win chance and your account in the Hub. Auto-update, everything included.", "Download", "What does it do?"], dc: ["Join the community", "Team questions, new videos and banners posted automatically, and the HFH bot to try out.", "Join the Discord"], legal: "Privacy & terms", foot: (d, tz) => `Game data as of ${d} · Times in your time zone (${tz}) · Fan site by Emder, not affiliated with the game or its publishers.`,
       td: { tb: "Build your lineup like in the game, with bonds and a share code.", cc: "Simulate Club Contest matches and find the best team.", pk: "Meta, lineups and best teams for Global and Japan.", tl: "Rank the players and share your list.", ev: "Every event with dates and rewards, Global and Japan.", dia: "Plan diamonds and pulls up to the banner you want.", ga: "Odds and pity for SP and UR banners.", ex: "Look up Exercising questions and answers." } },
     es: { intro2: "¿Nuevo aquí? Elige lo que quieres hacer.", tasksH: "¿Qué quieres hacer?", more: "Más", look: "Consultar", cal: "Fechas y códigos", pro: "Para expertos", tk: { scan: ["¿Mi equipo es bueno?", "Sube una captura de tu alineación: se reconocen las cartas, se simula y se mejora."], best: ["¿Qué equipo debo usar?", "Los mejores equipos de Club Contest, calculados en el simulador."], sp: ["¿Vale la pena el próximo SP?", (n) => `Habilidades, valores y video de ${n}.`], soon: ["¿Qué viene pronto?", "Banners, eventos y recompensas con fechas."], tb: ["Armar mi equipo"], dia: ["¿Me alcanzan los diamantes?"], pk: ["¿Qué es fuerte en Peak?"], bot: ["Pregunta al bot", "Pregunta lo que quieras del juego. El bot conoce la wiki y los simuladores."], ex: ["Buscar una pregunta de Exercising"] },
       now: "En la cancha ahora", ends: "termina en", reset: "Reinicio diario", next: "Siguiente", starts: "empieza en", nw: "NUEVO", rr: "RERUN", sel: (n, r) => `${n} ${r} para elegir`, up: "Próximamente en Global", newC: "Jugadores nuevos", rrC: "Reruns",
       upNote: (t) => `Los banners y el día cambian a las ${t} (tu hora). ≈ = estimado con la diferencia de Japón.`, noRr: "No hay más reruns en los archivos del juego.", inD: (n) => n <= 0 ? "hoy" : n === 1 ? "mañana" : `en ${n} días`, du: "d",
       cta1: "Armar un equipo", cta2: "Simulador CC", open: "Abrir", news: "Novedades del Hub", toolsH: "Herramientas",
-      cl: ["HFH Client para Windows", "Compañero gratis para el juego en LDPlayer: HUD en vivo en los partidos, clips, Team Coach, probabilidad de ganar en Peak y tu cuenta en el Hub. Actualización automática, todo incluido.", "Descargar", "¿Qué hace?"], dc: ["Únete a la comunidad", "Preguntas de equipos, nuevos vídeos y banners automáticos, y el bot de HFH para probar.", "Unirse al Discord"], legal: "Privacidad y condiciones", foot: (d, tz) => `Datos del juego del ${d} · Horas en tu zona horaria (${tz}) · Sitio de fans de Emder, sin relación con el juego ni sus editores.`,
+      cl: ["HFH Client para Windows", "Compañero gratis para el juego en LDPlayer y BlueStacks: HUD en vivo en los partidos, clips, Team Coach, probabilidad de ganar en Peak y tu cuenta en el Hub. Actualización automática, todo incluido.", "Descargar", "¿Qué hace?"], dc: ["Únete a la comunidad", "Preguntas de equipos, nuevos vídeos y banners automáticos, y el bot de HFH para probar.", "Unirse al Discord"], legal: "Privacidad y condiciones", foot: (d, tz) => `Datos del juego del ${d} · Horas en tu zona horaria (${tz}) · Sitio de fans de Emder, sin relación con el juego ni sus editores.`,
       td: { tb: "Arma tu alineación como en el juego, con vínculos y código para compartir.", cc: "Simula partidos de Club Contest y encuentra el mejor equipo.", pk: "Meta, alineaciones y mejores equipos para Global y Japón.", tl: "Clasifica a los jugadores y comparte tu lista.", ev: "Todos los eventos con fechas y recompensas, Global y Japón.", dia: "Planifica diamantes y tiradas hasta el banner que quieres.", ga: "Probabilidades y pity de banners SP y UR.", ex: "Consulta preguntas y respuestas de Exercising." } },
     fr: { intro2: "Nouveau ? Choisis simplement ce que tu veux faire.", tasksH: "Que veux-tu faire ?", more: "Plus", look: "Consulter", cal: "Dates et codes", pro: "Pour experts", tk: { scan: ["Mon équipe est-elle bonne ?", "Envoie une capture de ta composition : cartes reconnues, simulées et améliorées."], best: ["Quelle équipe jouer ?", "Les meilleures équipes de Club Contest, calculées dans le simulateur."], sp: ["Le prochain SP vaut-il le coup ?", (n) => `Compétences, stats et vidéo de ${n}.`], soon: ["Qu'est-ce qui arrive ?", "Bannières, événements et récompenses avec dates."], tb: ["Composer mon équipe"], dia: ["Ai-je assez de diamants ?"], pk: ["Qu'est-ce qui est fort en Peak ?"], bot: ["Demande au bot", "Pose ta question sur le jeu. Le bot connaît le wiki et les simulateurs."], ex: ["Chercher une question d'Exercising"] },
       now: "Sur le terrain", ends: "se termine dans", reset: "Réinitialisation", next: "Ensuite", starts: "commence dans", nw: "NOUVEAU", rr: "RERUN", sel: (n, r) => `${n} ${r} au choix`, up: "Bientôt sur Global", newC: "Nouveaux joueurs", rrC: "Reruns",
       upNote: (t) => `Les bannières et le jour changent à ${t} (ton heure). ≈ = estimé d'après l'écart avec le Japon.`, noRr: "Plus de reruns dans les fichiers du jeu.", inD: (n) => n <= 0 ? "aujourd'hui" : n === 1 ? "demain" : `dans ${n} jours`, du: "j",
       cta1: "Créer une équipe", cta2: "Simulateur CC", open: "Ouvrir", news: "Nouveautés du Hub", toolsH: "Outils",
-      cl: ["HFH Client pour Windows", "Compagnon gratuit pour le jeu sur LDPlayer : HUD en direct en match, clips, Team Coach, chances de victoire en Peak et ton compte sur le Hub. Mise à jour auto, tout inclus.", "Télécharger", "Ça fait quoi ?"], dc: ["Rejoins la communauté", "Questions d’équipe, nouvelles vidéos et bannières postées automatiquement, et le bot HFH à essayer.", "Rejoindre le Discord"], legal: "Confidentialité et conditions", foot: (d, tz) => `Données du jeu du ${d} · Heures dans ton fuseau (${tz}) · Site de fans par Emder, sans lien avec le jeu ni ses éditeurs.`,
+      cl: ["HFH Client pour Windows", "Compagnon gratuit pour le jeu sur LDPlayer et BlueStacks : HUD en direct en match, clips, Team Coach, chances de victoire en Peak et ton compte sur le Hub. Mise à jour auto, tout inclus.", "Télécharger", "Ça fait quoi ?"], dc: ["Rejoins la communauté", "Questions d’équipe, nouvelles vidéos et bannières postées automatiquement, et le bot HFH à essayer.", "Rejoindre le Discord"], legal: "Confidentialité et conditions", foot: (d, tz) => `Données du jeu du ${d} · Heures dans ton fuseau (${tz}) · Site de fans par Emder, sans lien avec le jeu ni ses éditeurs.`,
       td: { tb: "Compose ton équipe comme dans le jeu, avec liaisons et code de partage.", cc: "Simule des matchs de Club Contest et trouve la meilleure équipe.", pk: "Méta, compositions et meilleures équipes pour Global et Japon.", tl: "Classe les joueurs et partage ta liste.", ev: "Tous les événements avec dates et récompenses, Global et Japon.", dia: "Planifie diamants et tirages jusqu'à la bannière voulue.", ga: "Chances et pity des bannières SP et UR.", ex: "Questions et réponses d'Exercising." } },
     pt: { intro2: "Novo aqui? É só escolher o que você quer fazer.", tasksH: "O que você quer fazer?", more: "Mais", look: "Consultar", cal: "Datas e códigos", pro: "Para experts", tk: { scan: ["Meu time é bom?", "Envie um print da sua escalação: as cartas são reconhecidas, simuladas e melhoradas."], best: ["Qual time devo usar?", "Os melhores times do Club Contest, calculados no simulador."], sp: ["O próximo SP vale a pena?", (n) => `Habilidades, atributos e vídeo de ${n}.`], soon: ["O que vem por aí?", "Banners, eventos e recompensas com datas."], tb: ["Montar meu time"], dia: ["Meus diamantes são suficientes?"], pk: ["O que está forte no Peak?"], bot: ["Pergunte ao bot", "Pergunte o que quiser sobre o jogo. O bot conhece a wiki e os simuladores."], ex: ["Procurar uma pergunta do Exercising"] },
       now: "Em quadra agora", ends: "termina em", reset: "Reset diário", next: "Próximo", starts: "começa em", nw: "NOVO", rr: "RERUN", sel: (n, r) => `${n} ${r} para escolher`, up: "Em breve no Global", newC: "Novos jogadores", rrC: "Reruns",
       upNote: (t) => `Banners e o dia mudam às ${t} (seu horário). ≈ = estimado pela diferença do Japão.`, noRr: "Não há mais reruns nos arquivos do jogo.", inD: (n) => n <= 0 ? "hoje" : n === 1 ? "amanhã" : `em ${n} dias`, du: "d",
       cta1: "Montar um time", cta2: "Simulador CC", open: "Abrir", news: "Novidades do Hub", toolsH: "Ferramentas",
-      cl: ["HFH Client para Windows", "Companheiro grátis para o jogo no LDPlayer: HUD ao vivo nas partidas, clipes, Team Coach, chance de vitória no Peak e sua conta no Hub. Atualização automática, tudo incluso.", "Baixar", "O que ele faz?"], dc: ["Entre na comunidade", "Dúvidas de time, vídeos e banners novos postados automaticamente e o bot do HFH para testar.", "Entrar no Discord"], legal: "Privacidade e termos", foot: (d, tz) => `Dados do jogo de ${d} · Horários no seu fuso (${tz}) · Site de fãs por Emder, sem vínculo com o jogo ou suas editoras.`,
+      cl: ["HFH Client para Windows", "Companheiro grátis para o jogo no LDPlayer e no BlueStacks: HUD ao vivo nas partidas, clipes, Team Coach, chance de vitória no Peak e sua conta no Hub. Atualização automática, tudo incluso.", "Baixar", "O que ele faz?"], dc: ["Entre na comunidade", "Dúvidas de time, vídeos e banners novos postados automaticamente e o bot do HFH para testar.", "Entrar no Discord"], legal: "Privacidade e termos", foot: (d, tz) => `Dados do jogo de ${d} · Horários no seu fuso (${tz}) · Site de fãs por Emder, sem vínculo com o jogo ou suas editoras.`,
       td: { tb: "Monte sua escalação como no jogo, com vínculos e código para compartilhar.", cc: "Simule partidas do Club Contest e encontre o melhor time.", pk: "Meta, escalações e melhores times para Global e Japão.", tl: "Classifique os jogadores e compartilhe sua lista.", ev: "Todos os eventos com datas e recompensas, Global e Japão.", dia: "Planeje diamantes e tiragens até o banner desejado.", ga: "Chances e pity de banners SP e UR.", ex: "Consulte perguntas e respostas do Exercising." } } };
   const hm = () => HM[L()] || HM.en;
   /* Startseite, neue Ordnung (23.12.2026, Emder: „Pro Bildschirm eine klare Hauptaktion. Wichtiges groß, Details auf Klick.“):
@@ -767,7 +770,7 @@ window.HFH_JPCHG.params = {
   let clientMeta = null;
   function homeClient() {
     const [ti, d, b, m] = hm().cl;
-    return dlCard("🖥️", ti, d, "data-clmeta", clientMeta || "Windows 10/11 · LDPlayer 9/14", `<a class="h-btn" href="${CLIENT_ZIP}" target="_top" rel="noopener">⬇ ${esc(b)}</a>`, "/client/download/", m);
+    return dlCard("🖥️", ti, d, "data-clmeta", clientMeta || "Windows 10/11 · LDPlayer 9/14 · BlueStacks 5", `<a class="h-btn" href="${CLIENT_ZIP}" target="_top" rel="noopener">⬇ ${esc(b)}</a>`, "/client/download/", m);
   }
   const dlCard = (ic, ti, d, meta, mt, btn, href, m) => `<div class="wk-panel wk-cl${ic === "📱" ? " wk-apk" : ""}"><i aria-hidden="true">${ic}</i><div class="wk-cl-t"><h2>${esc(ti)}</h2><p>${esc(d)}</p><p class="wk-cl-m" ${meta}>${esc(mt)}</p></div>
       <div class="h-btns">${btn}<a class="h-btn quiet" href="${href}" target="_top">${esc(m)} →</a></div></div>`;
@@ -794,7 +797,7 @@ window.HFH_JPCHG.params = {
     if (clientMeta) return put();
     nah(root.querySelector("[data-clmeta]"), () => fetch("/client/download/").then((r) => r.ok ? r.text() : "").then((t) => {
       const v = (t.match(/id="ver">([^<]+)</) || [])[1], sz = (t.match(/id="size">([^<]+)</) || [])[1];
-      if (!v) return; clientMeta = `v${v}${sz ? " · " + sz : ""} · Windows 10/11 · LDPlayer 9/14`; put();
+      if (!v) return; clientMeta = `v${v}${sz ? " · " + sz : ""} · Windows 10/11 · LDPlayer 9/14 · BlueStacks 5`; put();
     }).catch(() => {}));
   }
   function homeFoot() {
@@ -924,7 +927,7 @@ window.HFH_JPCHG.params = {
     const t = w(), p = bpT(), now = new Date(), all = banners(breg), years = [...new Set(all.map((b) => b.s.getFullYear()))];
     const ls = all.filter((b) => !byear || b.s.getFullYear() === +byear);
     // 22.12.2026: die laufenden Banner stehen oben, sonst liegen sie unter allen angekündigten
-    const run = byear ? [] : ls.filter((b) => b.s <= now && now <= b.e).sort((a, b) => a.e - b.e);
+    const run = byear ? [] : ls.filter((b) => banOn(b, now)).sort((a, b) => (a.e || Infinity) - (b.e || Infinity));
     const sw = REL && breg === "gl" ? `<button type="button" class="ev-predsw${bpred ? " on" : ""}" data-bpred title="${esc(p.tip(LAG))}" aria-pressed="${bpred}"><span class="sw"></span>${p.pred}</button>` : "";
     let pred = "";
     if (REL && bpred && breg === "gl") {
@@ -1249,7 +1252,7 @@ window.HFH_JPCHG.params = {
   const evItem = (id) => { const it = EVD && EVD.items[id]; return it ? (it.n[L()] || it.n.en || it.n.ja || String(id)) : String(id); };
   const evD = (s) => new Date(s);
   /* Zeiten in den Tabellen: Global = UTC, Japan = japanische Zeit (UTC+9). Umrechnen in die Zeitzone des Besuchers (Frage Emder 10.12.). */
-  const EVOFF = { gl: "Z", jp: "+09:00" }, p2 = (n) => String(n).padStart(2, "0");
+  const p2 = (n) => String(n).padStart(2, "0");
   const evLoc = (s, reg) => { if (!s || s.length < 16 || s >= "2040") return s; const d = new Date(s.slice(0, 16) + ":00" + (EVOFF[reg] || "Z")); return isNaN(d) ? s : `${d.getFullYear()}-${p2(d.getMonth() + 1)}-${p2(d.getDate())}T${p2(d.getHours())}:${p2(d.getMinutes())}`; };
   const evHM = (hm, day, reg) => evLoc(day + "T" + hm.slice(0, 5), reg).slice(11, 16);
   const evTz = () => { let z = ""; try { z = Intl.DateTimeFormat().resolvedOptions().timeZone || ""; } catch (x) {} const o = -new Date().getTimezoneOffset(); return (z ? z.replace(/_/g, " ") + ", " : "") + "UTC" + (o < 0 ? "−" : "+") + Math.floor(Math.abs(o) / 60) + (o % 60 ? ":" + p2(Math.abs(o) % 60) : ""); };

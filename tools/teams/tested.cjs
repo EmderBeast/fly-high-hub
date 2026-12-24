@@ -70,21 +70,21 @@ async function build() {
   if (opt('--live')) { const l = await live(); if (l.chk && (!chk || l.chk.v >= chk.v)) chk = l.chk; counts = l.counts; from = 'live'; }
   const day = opt('--day') || new Date().toISOString().slice(0, 10);   // für "auf diesem Server schon erschienen?"
   const C = loadCC(), P = loadPeak(), teams = [];
-  const slim = r => { const o = {}; for (const k of ['k', 'kind', 'card', 'part', 'who', 'title', 'role', 'st', 'n', 'eff', 'last', 'cmp', 'trig', 'diff', 'note', 'sim', 'enter', 'sub', 'lib', 'libWho', 'libFor', 'bond', 'members', 'mem', 'from', 'loss', 'other', 'unreleased']) if (r[k] !== undefined && r[k] !== '' && !(k === 'from' && !r[k])) o[k] = r[k]; return o; };
+  const slim = r => { const o = {}; for (const k of ['k', 'kind', 'card', 'part', 'who', 'title', 'role', 'st', 'n', 'eff', 'last', 'cmp', 'trig', 'diff', 'note', 'sim', 'enter', 'sub', 'lib', 'libWho', 'libFor', 'bond', 'members', 'mem', 'from', 'loss', 'imp', 'other', 'unreleased']) if (r[k] !== undefined && r[k] !== '' && !(k === 'from' && !r[k])) o[k] = r[k]; return o; };
   for (const [id, [key, srv, opp]] of Object.entries(CC)) {
     const team = C.best['BEST_B_' + key]; if (!team) continue;
     const rep = TT.report(team, {D: C.D, HFH: C.HFH, list, chk, counts, subs, srv, mode: 'cc', why: C.why[id], day});
-    teams.push({id, mode: 'cc', region: srv, name: `${srv === 'jp' ? 'JP' : 'Global'} · ${opp}`, opp: opp.toLowerCase(), sum: rep.sum, rows: rep.rows.map(slim)});
+    teams.push({id, sig: TT.teamKey(team), mode: 'cc', region: srv, name: `${srv === 'jp' ? 'JP' : 'Global'} · ${opp}`, opp: opp.toLowerCase(), sum: rep.sum, rows: rep.rows.map(slim)});
   }
   for (const [srv, japan] of [['gl', false], ['jp', true]]) {
     const rk = peakRank(P.M, japan);
     for (const [side, of] of [['atk', P.M.atk], ['def', P.M.def]]) rk[side].slice(0, PEAK_N).forEach((x, n) => {
       const c = of[x.i], rep = TT.report(c.team, {D: P.D, HFH: P.HFH, list, chk, counts, subs, srv, mode: 'peak', day});
-      teams.push({id: `peak-${srv}-${side}-${n + 1}`, mode: 'peak', region: srv, side, rank: n + 1, meta: x.i, win: Math.round(x.w * 1000) / 10,
+      teams.push({id: `peak-${srv}-${side}-${n + 1}`, sig: TT.teamKey(c.team), mode: 'peak', region: srv, side, rank: n + 1, meta: x.i, win: Math.round(x.w * 1000) / 10,
         name: `${srv === 'jp' ? 'JP' : 'Global'} · ${side === 'atk' ? 'Attack' : 'Defense'} ${n + 1} (${(c.names || []).slice(0, 2).join(', ')} …)`, sum: rep.sum, rows: rep.rows.map(slim)});
     });
   }
-  return {about: 'Test-Stand der Bestteams. Nicht von Hand ändern: node tools/teams/tested.cjs. Stufen st: ok = geprüfter Mitschnitt belegt es, diff = belegt, Simulator rechnet anders, seen = mindestens eine Wirkung belegt, noch nicht alle, open = Test steht auf der Liste, keine Wirkung belegt (trig = in so vielen Matches nur ausgelöst), none = kein Test auf der Liste. kind out/lib/bench = Wirkung nach Auswechslung, beim Libero-Tausch, von der Bank.',
+  return {about: 'Test-Stand der Bestteams. Nicht von Hand ändern: node tools/teams/tested.cjs. Stufen st: ok = geprüfter Mitschnitt belegt es, diff = belegt, Simulator rechnet anders, seen = mindestens eine Wirkung belegt, noch nicht alle, open = Test steht auf der Liste, keine Wirkung belegt (trig = in so vielen Matches nur ausgelöst), none = kein Test auf der Liste. kind out/lib/bench = Wirkung nach Auswechslung, beim Libero-Tausch, von der Bank. sig = Kennung aus dem Inhalt des Teams (teamKey in hub/teamtested.js).',
     from, checks: chk ? chk.v : '', sim: chk ? chk.sim : '', list: list.v, need: list.need, teams};
 }
 const text = d => JSON.stringify(d, null, 1).replace(/\n {2,}/g, ' ').replace(/\n \]/g, ' ]').replace(/\[ \{/g, '[\n  {').replace(/\}, \{ "k"/g, '},\n  { "k"') + '\n';

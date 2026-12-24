@@ -184,7 +184,12 @@ HFH.COUNTERS = {receive: 'quick', quick: 'block', block: 'power', power: 'receiv
 // CALIB 52 (23.12.2026, version 4.63.323): parts that Global plays differently than their text says, each behind its own rule, only in
 //   Global matches (glKagS3, glIzaS1, glAkaS3, glYamS3, glNoyaMem, glWinterBond), and collection bonds only where all their members
 //   are out (collOut).
-HFH.CALIB = 52;
+// CALIB 53 (24.12.2026, version 4.63.324, the user's yes 24.12.2026): "block at least NORMAL" as 8 captured friend matches with
+//   Tsukishima (Practice) SR on R4 show it (11 Ult blocks). noLossTouch: the forced touch stays a touch (7 of 7, none went back; the
+//   roll with blockBack1 would have sent back about 3). ts41R4Every: his R4 comes with every DELAYED BLOCK against a Power Spike, not
+//   once per match (twice in one match; table CDType 2, CDValue 1; 0 of 4 against a Quick Ult), and its [Enrage] lasts 8 net crossings
+//   (table buff 1111 TimeValue 8, seen in every case). Aone (SSR) R4 has the same buff values in the table and follows noLossTouch.
+HFH.CALIB = 53;
 HFH.RALLY_BREAK_OLD = 8.85; // the pause up to 4.63.317 (fast device, the PC of the old captures)
 HFH.calibCC = () => ({
   time: {touch: 1.24, skill: 0, ult: 0, rallyBreak: 10.6, breakSpread: 4, start: 5.5, oppBlock: true, lastDig: true},
@@ -391,6 +396,10 @@ HFH.defaultCC = () => ({
                               // touches of the awakening (game: 126 of 126; a block with a touch counts, 86 of 90)
   exhNoPassive: true,         // 4.63.316 (the user's yes 22.12.2026): a card that starts a rally with 0 stamina triggers none of its skills that need
                               // stamina, passive ones too (table HFH.EXH_TAB; exhTab false = every slot of the card). What is already set stays
+  noLossTouch: true,          // 4.63.324 (the user's yes 24.12.2026): a block that a skill forces to "at least NORMAL" (Aone SSR R4, Tsukishima
+                              // Practice SR R4) stays a touch on our side; off: it is rolled on to a ball back like any touch (up to 4.63.323)
+  ts41R4Every: true,          // 4.63.324: Tsukishima (Practice, 1141) R4 with every DELAYED BLOCK against a Power Spike and [Enrage] for 8 net
+                              // crossings; off: {0} time(s) per match as the text says and 2 net crossings (up to 4.63.323)
   fuR2Serve: true,            // 4.63.315: Futakuchi (1506) R2, the Serve +10 % only comes with his Jump Serve skill and lasts 2 net crossings
   aoS2OppSetCd: true,         // 4.63.319: Aone (Blazing Beach, 5203) S2 [RALLYING JUMP SERVE] raises the cooldown of every Set skill of the opponents on
                               // the court by {2} = 4 net crossings, also of a ready one (skill text; game table: skill 52032111 gives all opponents
@@ -649,6 +658,8 @@ HFH.migrateCC = cc => {
   if (v < 51) { cc.debuffSrv = true; cc.kurDebuff = true; }
   // CALIB 52 (4.63.323): the proven differences between Global and the texts, collection bonds by game version
   if (v < 52) for (const k of ['glKagS3', 'glIzaS1', 'glAkaS3', 'glYamS3', 'glNoyaMem', 'glWinterBond', 'collOut']) cc[k] = true;
+  // CALIB 53 (4.63.324): a forced block touch stays a touch, Tsukishima (Practice) R4 with every Ult block
+  if (v < 53) { cc.noLossTouch = true; cc.ts41R4Every = true; }
   cc.calib = HFH.CALIB;
   return cc;
 };
@@ -1686,14 +1697,18 @@ class Sim {
       let res = this.chance(pr.kill) ? 'kill' : this.chance(pr.touch) ? 'touch' : 'miss';
       // a block that "will not lose the point" (bond Halloween: Tsukishima's first block in the round of SIGNATURE WEAPON)
       const safe = order.find(q => q.st.hwSafe); if (safe) { safe.st.hwSafe = false; if (res === 'miss') res = 'touch'; }
-      if (this.blockCtx.forceNoLoss && res === 'miss') res = 'touch';
+      // "the block result will be at least NORMAL" (Aone SSR R4, Tsukishima Practice SR R4): a miss becomes a touch. Rule noLossTouch
+      // (4.63.324): this forced touch stays a touch on our side and is not rolled on to a ball back to the opponent. Game table: buff
+      // type 4 with Args [0,2,1,2], the results 0 and 1 become 2 = touched; captures: 7 of 7 forced blocks ended as touched
+      let forced = false;
+      if (this.blockCtx.forceNoLoss && res === 'miss') { res = 'touch'; forced = this.cc.noLossTouch !== false; }
       if (this.conceding() && (res === 'kill' || res === 'back')) res = 'touch';
       // block streak (option): the 2nd block of a rally gets the ball when the 1st one did
       if (this.cc.blockStreak && idx === 1 && this.firstBlockHit && res === 'miss') res = 'touch';
       if (idx === 0) this.firstBlockHit = res !== 'miss';
       // a blocked ball can also go back over the net: the opponent receives it and attacks again
       const bb = idx === 0 && this.cc.blockBack1 != null ? +this.cc.blockBack1 : this.cc.blockBack;   // 4.63.199: own value for the 1st block
-      if (res === 'touch' && bb > 0 && this.chance(bb)) res = 'back';
+      if (res === 'touch' && !forced && bb > 0 && this.chance(bb)) res = 'back';
       this.blockStats.n++; this.blockStats[res]++; if (idx === 0) { this.blockStats.first++; if (res !== 'miss') this.blockStats.firstHit++; } else { this.blockStats.later++; if (res !== 'miss') this.blockStats.laterHit++; }
       // a block that wins the point or sends the ball back is PERFECT (seen in the game)
       const quality = res === 'kill' || res === 'back' ? 'PERFECT' : res === 'touch' ? 'GOOD' : 'BAD';
@@ -3253,9 +3268,9 @@ HFH.loadData = function (D) {
   D.bondById = {}; for (const b of D.bonds) D.bondById[b.id] = b;
   HFH.DATA = D; return D;
 };
-// release order of SP characters (JP/TW). Global data state: up to Ushijima (Blazing Beach) (25.11.2026); on the page it moves on by date (below).
+// release order of SP characters (JP/TW). Global data state: up to Yaku (Fireworks Festival) (23.12.2026); on the page it moves on by date (below).
 HFH.SP_ORDER = [5001, 5003, 5101, 5102, 5201, 5202, 5203, 5301, 5302, 5401, 5402, 5501, 5502, 5503, 5504, 5601, 5602, 5603, 5701, 5702, 5801, 5802, 5004, 5005, 5901, 5902, 5903, 5103, 5104, 5204, 5205, 5206, 5303, 5304, 5305, 5306, 6001, 6002, 5505, 5506, 5507, 6101, 6102, 5604, 5605, 5703, 5704];
-HFH.GLOBAL_LAST = 5204;
+HFH.GLOBAL_LAST = 5303;
 // 4.63.294 (10.12.2026): on the page, Global moves forward on its own along the release plan of the wiki. The hub loads
 // wiki/lib/release.js (window.HFH_REL, made from the game tables cardlotteryconfig/lotterypoolconfig) before this script; every SP
 // character whose first Global banner has started counts as released, and HFH.GLOBAL_LAST becomes the last of them in
@@ -3306,14 +3321,16 @@ HFH.JP_VALUES = {
   },
   train: {5103: 280, 5602: 280, 5902: 280, 6102: 280}
 };
-// 4.63.264: what the Global tables (dump of 29.11.2026) hold for cards whose data entry carries the JP values; only used when the rule
-// region says 'gl' ('auto' stays as before). Shirabu (Blazing Beach): skilllist 5205101/301/401; his S1 counter stops at 99 stacks
+// 4.63.264: what the Global tables (dump of 29.11.2026) hold for cards whose data entry carries the JP values; used for every
+// team that plays in Global (regionData below). Shirabu (Blazing Beach): skilllist 5205101/301/401; his S1 counter stops at 99 stacks
 // (99 x 0.5 = 49.5 % Set), his S2 has 8 net crossings of cooldown. Kita (Fireworks) and Kageyama (Jazz) have no Power specialty.
 HFH.GL_VALUES = {
   chars: {5205: {S1: ["1/2/3", "10", "0.5", "40/49.5/49.5", "10", "200", "3", "15"], S3: ["1/2/3", "110", "150", "2", "5/7/10", "600", "25", "1200", "40"], S4: ["1/2/3/4/5", "250/265/280/295/310", "150", "4"]}},
   cd: {5205: {S2: 8}}, noSpec: {5304: 'Power', 5902: 'Power'}
 };
-// a team plays with the JP values when the rule region says 'jp', or (region 'auto') when one of its players is not in Global yet
+// a team plays with the JP values when the rule region says 'jp', or (region 'auto') when one of its players is not in Global yet. Every other team plays with
+// the Global values, also with 'auto' (4.63.325): up to 4.63.324 'auto' left the data as they are, so Shirabu (Blazing Beach), in Global since 09.12.2026, had his
+// JP values and Kageyama (Jazz) the Power specialty Global does not give him. The pages always name the server; the Discord bot and the tools do not.
 HFH.isJpTeam = function (team) {
   if (!team) return false; const ps = [...Object.values(team.slots || {}), team.libero, ...(team.bench || [])];
   return ps.some(q => q && q.id && !HFH.isGlobal(q.id));
@@ -3327,9 +3344,9 @@ const JPD = new WeakMap();
 // 80/110/140/170/200)
 HFH.GLF_VALUES = {mems: {}};
 HFH.regionData = function (D, team, cc) {
-  const r = cc && cc.region, glf = r === 'glf', gl = glf || r === 'gl' || r === 'global', jp = r === 'jp' || (!gl && HFH.isJpTeam(team));
-  if ((!jp && !gl) || !D || !D.charById) return D;
-  const key = jp ? 'jp' : glf ? 'glf' : cc.jpUS ? 'glUS' : 'gl';
+  const r = cc && cc.region, glf = r === 'glf', named = glf || r === 'gl' || r === 'global', jp = r === 'jp' || (!named && HFH.isJpTeam(team));
+  if ((!jp && !named && !team) || !D || !D.charById) return D; // no server named and no team to tell it from
+  const us = !!(cc && cc.jpUS), key = jp ? 'jp' : glf ? 'glf' : us ? 'glUS' : 'gl';
   let by = JPD.get(D); if (!by) JPD.set(D, by = {});
   if (by[key]) return by[key];
   const J = by[key] = Object.create(D); Object.defineProperty(J, 'characters', {get: () => D.characters.map(c => J.charById[c.id] || c)}); J.jp = jp; J.oldUS = key === 'gl' || key === 'glf'; J.glTab = !jp; J.glf = glf; J.charById = Object.assign({}, D.charById);
@@ -3339,7 +3356,7 @@ HFH.regionData = function (D, team, cc) {
   if (jp) { for (const id of Object.keys(HFH.JP_VALUES.chars)) vals(id, HFH.JP_VALUES.chars[id]); return J; }
   const G = HFH.GL_VALUES;
   if (glf) { J.memById = Object.assign({}, D.memById); for (const id of Object.keys(HFH.GLF_VALUES.mems)) if (J.memById[id]) J.memById[id] = Object.assign({}, J.memById[id], {params: HFH.GLF_VALUES.mems[id]}); }
-  if (cc.jpUS && !glf) vals(5204, HFH.JP_VALUES.chars[5204]);
+  if (us && !glf) vals(5204, HFH.JP_VALUES.chars[5204]);
   else {
     for (const id of Object.keys(G.chars)) vals(id, G.chars[id]);
     for (const id of Object.keys(G.cd)) for (const sl of Object.keys(G.cd[id])) put(id, sl, {cd: G.cd[id][sl]});
@@ -6796,12 +6813,19 @@ K[1141] = k => {
   });
   // R2: while he is on court, front row players +{0}% Block
   if (k.has('R2')) k.aura({stat: 'Block', val: P('R2', 0), who: q => q.front, when: () => p.onCourt});
-  // S4: Block, auto-built; R4: {0} time(s) per match against a Power Spike it is at least NORMAL (a miss becomes a touch)
-  // and puts [Enrage] (-{1}% Power/Quick ATK, recorded only; no duration given: 2 net crossings) on the spiker
+  // S4: Block, auto-built; R4: against a Power Spike it is at least NORMAL (a miss becomes a touch) and puts [Enrage]
+  // (-{1}% Power/Quick ATK, recorded only) on the spiker. Rule ts41R4Every (4.63.324), from 8 captured friend matches with him on R4:
+  // it comes with every DELAYED BLOCK against a Power Spike (7 of 7, twice in one match; skill 11415411 CDType 2, CDValue 1) and never
+  // against a Quick Spike (0 of 4), and [Enrage] lasts 8 net crossings (buff 1111, TimeValue 8). Off: {0} time(s) per match as the
+  // text says and 2 net crossings (up to 4.63.323)
   const db = k.sk('S4');
   if (db && k.has('R4')) {
     let used = 0;
-    db.before = a => { if (used >= P('R4', 0) || !powerOpp(a)) return; used++; if (sim.blockCtx) sim.blockCtx.forceNoLoss = true; oppDeb(sim, 'front', 'k1141enrage', 2, P('R4', 1)); };
+    db.before = a => {
+      const every = sim.cc.ts41R4Every !== false;
+      if ((!every && used >= P('R4', 0)) || !powerOpp(a)) return;
+      used++; if (sim.blockCtx) sim.blockCtx.forceNoLoss = true; oppDeb(sim, 'front', 'k1141enrage', every ? 8 : 2, P('R4', 1));
+    };
   }
 };
 
