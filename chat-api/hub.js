@@ -56,7 +56,7 @@ const RANKQ = /\b(ranks?|ranking|rangliste|tiers?|tierlist|tierliste|top)\b/;
 // Wort und die Karten dahinter; steht dort keine Karte, der Rest der Frage ("Who can heal besides the libero?"), wenn davor schon steht, worum es geht
 const BESIDES = /^(besides|except|excluding|ausser)$/, BETWEEN = /^(the|my|for|from|der|die|das|den|dem|mein\w*|and|or|und|oder)$/;
 // "Ich habe alle außer Korai": Gefragt ist gerade nach dem, der fehlt (lacks)
-const ALLOF = "(?:every(?:one|body|thing)?|all|alles?|jede\\w*) (?:\\S+ ){0,3}?", ALLBUT = `(?:have|got|own|pulled|hab\\w*|besitz\\w*) (?:\\S+ ){0,2}?${ALLOF}(?:except|besides|ausser|bis auf)`, HAVEALL = new RegExp(`\\b${ALLBUT}\\b`);
+const ALLOF = "(?:every(?:one|body|thing)?|all|alles?|jede\\w*) (?:\\S+ ){0,3}?", ALLBUT = `(?:^|(?:i|we|ich|wir) (?:\\S+ ){0,2}?)(?:have|got|own|pulled|hab\\w*|besitz\\w*) (?:\\S+ ){0,2}?${ALLOF}(?:except|besides|ausser|bis auf)`, HAVEALL = new RegExp(`\\b${ALLBUT}\\b`);
 function without(H, q) {
   const w = q.split(/\s+/).filter(Boolean), two = (k) => /^(other|apart|aside)$/.test(w[k]) && /^(than|from)$/.test(w[k + 1] || "");
   const i = w.findIndex((t, k) => BESIDES.test(t) || two(k)); if (i < 0 || HAVEALL.test(q)) return q;
@@ -181,8 +181,8 @@ const HAVE = "(?:hab\\w*|hat|hast|besitz\\w*)", GET = "(?:hab\\w*|hat|hast|besit
 // THIS = die Karte selbst, nicht etwas von ihr ("Korai's ult", "no Korai build"). HAS: Danach steht, was sie nicht kann, er hat sie also ("nicht gelevelt", "nicht zum Laufen", "to work", "on R4")
 const ART = "(?:(?:a|an|the|my|any|of|both|either|having|card|den|die|der|einen?|meine\\w*|karte|ich|really|wirklich|unbedingt) )*", ITS = "s|builds?|guides?|tipps?|tips?|stats?|info\\w*|videos?|help|hilfe|event\\w*", THIS = `@(?! (?:${ITS})\\b)`;
 const NOTOWN = new RegExp(`\\b${NEG} ${SMALL}${OWN}\\b`);
-const HASDE = `(?! (?:(?!(?:gezogen|gepullt|gekriegt|gehabt|geholt|gekauft|gefunden|gewonnen|geschafft|geht|gehen|gern\\w*|gerade|genau|gegen|gesehen)\\b)(?:auf|aus|hoch|ein|an|ab|durch|um)?ge\\w+|(?:ver|ent|er)\\w+t|\\w+iert|zum|zur|richtig|stark|gut|hoch\\w*|besiegt|down|weg|klein|level\\w*|max\\w*|auf(?! (?:mein\\w*|dies\\w*|dem (?:account|konto)|global|jp)\\b))\\b)`;
-const HASEN = `(?! (?:to|past|up|teams?|level\\w*|max\\w*|built|working|blocked|high|enough|(?:at|on)(?! (?:all|the (?:moment|account)|this|my|hand|any|global|jp)\\b))\\b)`;
+const HASDE = `(?! (?:(?!(?:gezogen|gepullt|gekriegt|gehabt|geholt|gekauft|gefunden|gewonnen|geschafft|geht|gehen|gern\\w*|gerade|genau|gegen|gesehen|ergattert|erst)\\b)(?:(?:auf|aus|hoch|ein|an|ab|durch|um)?ge\\w+|(?:ver|ent|er)\\w+t)|\\w+iert|zum|zur|richtig|stark|gut|hoch\\w*|besiegt|down|weg|klein|level\\w*|max\\w*|auf(?! (?:mein\\w*|dies\\w*|(?:(?:dem|den|beiden) )?(?:\\S+ )?(?:account|konto|servern?)|global|jp|japan)\\b))\\b)`;
+const HASEN = `(?! (?:to|past|up(?! (?:to|till|until) now)|teams?|level\\w*|max\\w*|built|working|blocked|high|enough|(?:at|on)(?! (?:all|the moment|this|my|hand|any|global|jp|japan|(?:(?:the|either|both) )?(?:\\S+ )?(?:accounts?|servers?))\\b))\\b)`;
 const GONE = new RegExp([`\\b(?:without|missing|lack\\w*|no|neither|(?:i|we) (?:skipped|missed)|ohne|kein\\w*|weder) ${ART}${THIS}`,
   `\\b${ALLBUT} ${ART}${THIS}`, `(?:^|\\b(?:have|got|own|pulled) (?:\\S+ ){0,2}?)${ALLOF}(?:but|bis auf) ${ART}${THIS}(?=$| (?:and|so|who|what|which|best|any|is there|wen|wer|was|wie|welche\\w*|und|yet|now|jetzt|can i|how|[@#])\\b)`,
   `\\b(?:need|brauch\\w*) ${ART}${THIS}(?! teams?\\b)`, "@ (?:\\S+ ){0,2}?(?:fehlt|fehlen|missing|necessary|required|mandatory|essential|must(?: |-)?have|notig|notwendig|pflicht|unverzichtbar)\\b", `\\bfehl(?:t|en) (?:mir |uns )?${ART}${THIS}`,
