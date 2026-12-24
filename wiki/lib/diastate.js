@@ -4,6 +4,7 @@
      S.cur, S.startDate, S.todayDone  Diamanten am Tag des Standes; todayDone = die Belohnungen dieses Tages sind schon abgeholt
      S.tix {sp, ur, mem}              je [Zahl, Tag], Tag = der erste, dessen Einnahmen noch dazukommen. Er kann je Art ein anderer sein, weil nicht jeder
                                       Login alle Zahlen hat
+     S.own                            jemand hat Diamanten, Tag oder Tickets eingetragen. Ohne own und ohne Login (leer) wird nichts hochgerechnet
      S.sources                        die Zeilen der Einnahmen, S.ev = Events und Prognosen (lib/diaev.js), S.kontoT = der letzte übernommene Login
    Die Pity gehört dem Pull-Planer (PKEY, lib/pullplan.js); pity nimmt sie aus dem neuesten Login.
    heal bringt jeden alten oder kaputten Stand in diese Form, input macht daraus die Eingaben für den Kern (lib/diacore.js), heute rechnet ihn bis
@@ -11,7 +12,7 @@
 (function (root) {
   "use strict";
   const C = root.HFHDiaCore || require("./diacore.js");
-  const KEY = "hfh-tools-diamanten-v1", SETS = [["cur", "startDate", "todayDone", "tix", "kontoT", "rolled"]]; // Felder, die nur zusammen stimmen (lib/stand.js)
+  const KEY = "hfh-tools-diamanten-v1", SETS = [["cur", "startDate", "todayDone", "tix", "kontoT", "rolled", "own"]]; // Felder, die nur zusammen stimmen (lib/stand.js)
   const p2 = (n) => String(n).padStart(2, "0"), iso = (d) => d.getFullYear() + "-" + p2(d.getMonth() + 1) + "-" + p2(d.getDate());
   const heuteIso = () => iso(new Date()), copy = (o) => JSON.parse(JSON.stringify(o));
   const days = (a, b) => C.dn(b) - C.dn(a);
@@ -34,7 +35,7 @@
   const EVSRC = { "Match Streak 2v2": "streak2", "Match Streak 3v3": "streak3", "Character Event": "sp" };
   const KRES = { sp: "spTickets", ur: "ultraTickets", mem: "memoryTickets" }, KINDS = Object.keys(KRES);
   const plus = (n) => { const d = new Date(); d.setDate(d.getDate() + n); return iso(d); };
-  const defaults = () => ({ cur: 1000, startDate: heuteIso(), todayDone: true, mode: "goal", goal: 5000, pull: "", target: plus(30), sources: preset(), v: 2 });
+  const defaults = () => ({ cur: 0, startDate: heuteIso(), todayDone: true, mode: "goal", goal: 5000, pull: "", target: plus(30), sources: preset(), v: 3 });
   // Was ohne Zutun passiert, beim Öffnen und wenn woanders gespeichert wurde: Unsinn heilen, alte Fassungen umstellen, neuester Login
   function heal(S) {
     const D = defaults(), today = heuteIso();
@@ -52,12 +53,25 @@
     // Events und Prognosen: lib/diaev.js
     S.ev = Object.assign({ on: true, pred: true, reg: "gl", rank: "", off: {} }, S.ev); if (S.ev.reg !== "jp") S.ev.reg = "gl"; if (!S.ev.off || typeof S.ev.off !== "object") S.ev.off = {};
     S.sources.forEach((s) => { if (s.ev === undefined && EVSRC[s.name]) s.ev = EVSRC[s.name]; });
-    lift(S); login(S, tickets(S));
+    if (!(S.v >= 3) && !vorgabe(S)) S.own = 1; // vor lift: gerechnet wird mit den Beträgen von damals
+    lift(S);
+    if (leer(S)) { S.cur = 0; S.startDate = today; S.todayDone = true; delete S.rolled; }
+    login(S, tickets(S));
+    // Weiter nichts: Dann gelten die Zahlen, die „Worauf sparen?“ bis zum 24.12.2026 für sich behielt, sonst 0. Beide haben keinen Tag, sind also immer von heute
+    if (leer(S)) { const a = read(PREFS) || {}, d = firstDay(S); S.cur = num(a.dia); KINDS.forEach((n) => { if (!S.tix[n][0]) S.tix[n] = [n === "sp" ? cnt(a.tix) : 0, d]; }); }
     return S;
+  }
+  const PREFS = "hfhme:prefs", leer = (S) => !S.own && !S.kontoT;
+  /* Bis zum 23.12.2026 speicherte der Rechner schon beim Öffnen: 1.000 Diamanten, die niemand eingetragen hat, und bei jedem Besuch an einem späteren Tag das,
+     was seine Zeilen bis dahin ergaben. Genau daran ist so ein Stand zu erkennen. Getippt ist cur ein Text oder eben eine andere Zahl. */
+  function vorgabe(S) {
+    const r = S.rolled, zahl = r ? r.old : S.cur, bis = r ? r.from : S.startDate, von = S.sources.map((s) => (s.freq === "daily" && s.date) || "9").sort()[0];
+    if (S.kontoT || typeof S.cur === "string") return false;
+    return zahl === 1000 || (DAY.test(von) && von < bis && C.walk({ start: C.dn(von), done: true, have: { dia: 1000 }, sources: sources(S) }, C.dn(bis) - 1).dia === zahl);
   }
   // Alte Stände (bis 23.12.2026) auf die neue Liste heben: nur Zeilen, die noch genau die alte Vorgabe haben. Eigene Zeilen und geänderte Beträge bleiben.
   function lift(S) {
-    if (S.v >= 2) return;
+    if (S.v >= 2) { S.v = 3; return; }
     const OLD = { "Daily Mission": 60, "Training Program": 85, "Peak Daily Rankings": 30, "Peak Daily Challenge": 15, "Daily Comfort Pack": 10, "Quiz": 10, "Specialty Trial": 520, "Casual Games": 150, "Weekend Bonus": 120, "Weekly Mission": 100, "Instagram": 88, "Triple Clash": 60, "Club Bonus": 50, "Garden Order Goals": 50, "Match Streak 2v2": 960, "Match Streak 3v3": 720, "Character Event": 775, "Check-in Bonus": 50, "Peak Season Rank": 350, "Maintenance": 300, "Triple Clash Rank Up": 280, "Triple Clash Final Rank": 100 };
     let same = 0;
     S.sources.forEach((s) => { const k = s && ROW[s.name]; if (!k || !(s.name in OLD)) return; same++;
@@ -66,7 +80,7 @@
     // Quellen, die es in der alten Liste nicht gab (Läden, Exercising ...): nur dazu, wenn jemand die Liste überhaupt benutzt
     if (same >= 11) C.SOURCES.forEach((k) => { if (!(k.n in OLD) && !S.sources.some((s) => s && s.name === k.n)) S.sources.push(mkRow(k)); });
     // Prognosen zählen jetzt mit. Bis 23.12.2026 waren sie aus, ohne dass das jemand gewählt hat
-    S.ev.pred = true; S.v = 2;
+    S.ev.pred = true; S.v = 3;
   }
   const firstDay = (S) => C.iso(C.dn(S.startDate) + (S.todayDone ? 1 : 0)); // erster Tag, dessen Einnahmen beim jetzigen Stand noch zählen
   // Bis 24.12.2026 standen die Tickets ohne Tag beim Pull-Planer, davor beim Charakter-Planer
@@ -75,11 +89,11 @@
     if (neu) {
       // alt = der Login, den die alte Fassung zuletzt übernommen hat (tixT: Der neue Pull-Planer hat schon gespeichert, kontoT gehört dann ihm).
       // Ihre Tickets können seitdem von Hand geändert sein und gelten weiter, bis ein neuerer Login kommt.
-      const p = read(PKEY) || {}, k = read("hfh:konto:res") || {}, r = k.res || {}, t = +k.t || 0, alt = +(p.v === 2 || p.tixT !== undefined ? p.tixT : p.kontoT) || 0, old = { sp: p.tix, ur: p.tixU };
+      const p = read(PKEY) || {}, k = read("hfh:konto:res") || {}, alt = +(p.v === 2 || p.tixT !== undefined ? p.tixT : p.kontoT) || 0, old = { sp: p.tix, ur: p.tixU };
       S.tix = {};
       KINDS.forEach((n) => {
-        const g = t && typeof r[KRES[n]] === "number" ? cnt(r[KRES[n]]) : null, c = g !== null && (t > alt || old[n] === undefined) ? g : cnt(old[n] || (g === null && n === "sp" ? S.cp.tix : 0));
-        S.tix[n] = [c, c === g && (t >= alt || old[n] === undefined) ? iso(new Date(t)) : firstDay(S)];
+        const [z, t] = (k.res && ausLogin(k, KRES[n])) || [], g = +t > 0 ? cnt(z) : null, c = g !== null && (t > alt || old[n] === undefined) ? g : cnt(old[n] || (g === null && n === "sp" ? S.cp.tix : 0));
+        S.tix[n] = [c, c === g && (t >= alt || old[n] === undefined) ? iso(new Date(+t)) : firstDay(S)];
       });
     }
     KINDS.forEach((n) => { const [c, d] = Array.isArray(S.tix[n]) ? S.tix[n] : []; S.tix[n] = [cnt(c), Math.abs(days(String(d), today)) <= 3660 ? d : firstDay(S)]; });
@@ -87,19 +101,23 @@
   }
   // Konto aus dem Spiel (App "Fly High Hub" / PC-Mitschnitt, 13.12.2026): cc/kontotake.js legt {t: Login-Zeit, res: {diamonds, spTickets, pity, ...}} in
   // "hfh:konto:res"; neuer als der letzte Stand = übernehmen. Startdatum = Tag des Logins, heutige Belohnungen gelten als noch nicht abgeholt.
+  // Fehlt dem Login eine Zahl, steht die aus dem Login davor in vor: {Feld: [Zahl, Login-Zeit]}
+  const ausLogin = (k, f) => (typeof k.res[f] === "number" ? [k.res[f], +k.t] : (k.vor && Array.isArray(k.vor[f]) && typeof k.vor[f][0] === "number" && k.vor[f]) || null);
   function login(S, had) {
-    const k = read("hfh:konto:res"), r = k && k.res, t = k ? +k.t : 0; if (!r || !(t > (+S.kontoT || 0))) return;
-    const d = iso(new Date(t)); S.kontoT = t;
-    if (typeof r.diamonds === "number") { S.cur = num(r.diamonds); S.startDate = d; S.todayDone = false; delete S.rolled; }
-    if (!had) KINDS.forEach((n) => { if (typeof r[KRES[n]] === "number") S.tix[n] = [cnt(r[KRES[n]]), d]; });
+    const k = read("hfh:konto:res"), seit = +S.kontoT || 0; if (!k || !k.res || !(+k.t > seit)) return;
+    const nimm = (f, g) => { const x = ausLogin(k, f); if (x && +x[1] > seit) g(x[0], iso(new Date(+x[1]))); }; S.kontoT = +k.t;
+    nimm("diamonds", (n, d) => { S.cur = num(n); S.startDate = d; S.todayDone = false; delete S.rolled; });
+    if (!had) KINDS.forEach((n) => nimm(KRES[n], (z, d) => { S.tix[n] = [cnt(z), d]; }));
   }
   // Pull-Planer: Pity und Gutscheine aus dem neuesten Login. Tickets und Diamanten stehen oben. Bis zu welchem Login ein alter Plan (vor dem 23.12.2026) die
   // Tickets kannte, braucht tickets() auch danach noch, darum bleibt dieser Tag in tixT stehen
   const PKEY = "hfh-pullplan-v1", PSETS = [["kontoT", "pity", "pityU", "pityM", "vc", "vb"]];
   function pity(P) {
     if (P.v !== 2 && P.tixT === undefined) P.tixT = +P.kontoT || 0;
-    const k = read("hfh:konto:res"), r = k && k.res; if (!r || !(+k.t > (+P.kontoT || 0))) return;
-    const take = (von, nach, max) => { if (typeof r[von] === "number") P[nach] = Math.min(r[von], max); };
+    const k = read("hfh:konto:res"), seit = +P.kontoT || 0;
+    if (!seit && P.pity === undefined) { const a = read(PREFS); if (a && cnt(a.pity)) P.pity = Math.min(139, cnt(a.pity)); } // wie oben: früher nur auf „Worauf sparen?“ eingetragen
+    if (!k || !k.res || !(+k.t > seit)) return;
+    const take = (von, nach, max) => { const x = ausLogin(k, von); if (x && +x[1] > seit) P[nach] = Math.min(x[0], max); };
     take("pity", "pity", 139); take("ultraPity", "pityU", 139); take("memoryPity", "pityM", 99); take("coffeeVouchers", "vc", Infinity); take("bananaVouchers", "vb", Infinity);
     P.kontoT = +k.t;
   }
@@ -132,7 +150,7 @@
     if (JSON.stringify(now()) !== base) try { root.localStorage.setItem(ROLL, JSON.stringify({ base, now: now() })); } catch (e) { /* voll oder gesperrt */ }
   }
 
-  const api = { KEY, SETS, PKEY, PSETS, KINDS, ROW, mkRow, preset, defaults, copy, read, num, cnt, sources, heal, pity, firstDay, tixAt, tixFrom, input, heute };
+  const api = { KEY, SETS, PKEY, PSETS, KINDS, ROW, mkRow, preset, defaults, copy, read, num, cnt, sources, leer, heal, pity, firstDay, tixAt, tixFrom, input, heute };
   if (typeof module !== "undefined" && module.exports) module.exports = api;
   root.HFHDiaState = api;
 })(typeof window !== "undefined" ? window : globalThis);

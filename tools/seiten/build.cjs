@@ -79,7 +79,7 @@ function bau() {
   // ---------- Sitemap: das Datum ändert sich nur, wenn sich der Inhalt einer Seite ändert (stand.json) ----------
   const STAND = JSON.parse(rd("tools/seiten/stand.json")), stand = {};
   for (const p of pages) { const h = hash(p.title + p.desc + p.body), old = STAND[p.path]; stand[p.path] = old && old[0] === h ? old : [h, X.today]; }
-  const HAND = [["", "2026-12-24"], ["wiki/", "2026-12-24"], ["cc/", "2026-12-24"], ["me/", "2026-12-15"], ["peak/", "2026-12-24"], ["legal/", "2026-12-17"]];
+  const HAND = [["", "2026-12-24"], ["wiki/", "2026-12-24"], ["cc/", "2026-12-24"], ["me/", "2026-12-15"], ["peak/", "2026-12-24"], ["legal/", "2026-12-17"], ["status/", "2026-12-24"]];
   put("sitemap.xml", `<?xml version="1.0" encoding="UTF-8"?>
 <!-- Erzeugt von tools/seiten/build.cjs, nicht von Hand ändern. Oben die Apps des Hubs, darunter jede feste Seite mit dem Tag ihrer letzten Änderung.
      Die #-Adressen des Hubs zählen für Suchmaschinen zur Startseite, und die Ordner /wiki/players/ usw. sind nur Weiterleitungen: beide gehören nicht hierher. -->

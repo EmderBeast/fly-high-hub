@@ -166,10 +166,10 @@ function _chart(id, paint){
     $('todayDone').checked = !!S.todayDone;
   }
   // „Stand vom“ und der Haken sind Korrekturen, es vergeht keine Zeit: Die Tickets, die da stehen, gelten dann für den neuen Tag
-  function standOn(f){ const h = coreInp().have; f(); KINDS.forEach(k=>{ S.tix[k] = [cnt(h[k]), firstDay()]; }); update(); }
+  function standOn(f){ const h = coreInp().have; f(); S.own = 1; KINDS.forEach(k=>{ S.tix[k] = [cnt(h[k]), firstDay()]; }); update(); }
   function bindInputs(){
     fill();
-    ['cur','goal'].forEach(k=>$(k).addEventListener('input',()=>{ S[k]=$(k).value; update(); }));
+    ['cur','goal'].forEach(k=>$(k).addEventListener('input',()=>{ S[k]=$(k).value; if(k==='cur') S.own = 1; update(); }));
     // Beim Tippen eines Datums meldet der Browser auch Zwischenstände wie das Jahr 0002. Gerechnet wird nur mit Tagen, die sein können;
     // verlässt man das Feld, steht dort wieder der Tag, der zählt.
     [['startDate',-366,366],['target',-366,3660]].forEach(([k,lo,hi])=>{
@@ -325,7 +325,7 @@ function _chart(id, paint){
     state: ()=>S, auto: f=>st.auto(S, f) /* Änderungen am Stand, die niemand eingegeben hat */, sources: coreSources, folds, row: n=>mkRow(ROW[n]),
     update: ()=>{ renderSources(); update(); },
     // Tickets am Tag des Stands {sp, ur, mem}; mit Art und Zahl: ändern (Kacheln des Pull-Planers). tixAt/tixFrom braucht lib/diaev.js
-    tix(k, n){ if(k){ S.tix[k] = [cnt(n), firstDay()]; save(); } const h = coreInp().have; return {sp:h.sp, ur:h.ur, mem:h.mem}; },
+    tix(k, n){ if(k){ S.tix[k] = [cnt(n), firstDay()]; S.own = 1; save(); } const h = coreInp().have; return {sp:h.sp, ur:h.ur, mem:h.mem}; },
     tixAt, tixFrom: ()=>Q.tixFrom(S),
     // SP-/UR-Tickets aus Events vom Stand bis einschließlich isoD (für Pull-Planer und Charakter-Planer)
     ticketsOn(isoD){ const ev = EVX(); return ev ? ev.tickets(S.startDate||today, isoD, !!S.todayDone) : {sp:0, ur:0}; },
@@ -387,7 +387,7 @@ function _chart(id, paint){
       tStep++; tutDraw(); }
   });
   tut.addEventListener('input',(e)=>{ const t = e.target;
-    if(t.dataset.t==='cur'){ S.cur = Math.max(0, Number(t.value)||0); }
+    if(t.dataset.t==='cur'){ S.cur = Math.max(0, Number(t.value)||0); S.own = 1; }
     else if(t.dataset.t==='load'){ tLoad = t.checked; return; }
     else if(t.dataset.pass || t.dataset.passv){ const n = t.dataset.pass || t.dataset.passv; let s = src(n);
       if(!s){ s = {name:n, amount:0, freq:'daily', day:1, date:today, on:false, v:true}; S.sources.unshift(s); }

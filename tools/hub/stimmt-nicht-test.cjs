@@ -1,4 +1,4 @@
-/* „Stimmt nicht?“ auf jeder Hub-Seite (hub/wrong.js), im echten Browser und mit dem echten Dienst (23.12.2026).
+/* „Stimmt nicht?“ auf jeder Hub-Seite (hub/wrong-knopf.js, Fenster in hub/wrong.js), im echten Browser und mit dem echten Dienst (23.12.2026).
    node tools/hub/stimmt-nicht-test.cjs [hub-root]   (braucht playwright, rund 60 s)
 
    Es geht NIE eine Meldung an die echte Seite: der Test startet einen eigenen Server auf 127.0.0.1. Dort antwortet functions/api/client/feedback.js
@@ -134,9 +134,20 @@ const entwuerfe = p => p.evaluate(() => Object.keys(sessionStorage).filter(k => 
 const rahmenAn = p => p.evaluate(() => getComputedStyle(document.querySelector("#wrong .wy label")).outlineStyle !== "none");
 const auf = async (p, ort) => { const k = await bis(p, () => knopf(p, ort)); await k.scrollIntoViewIfNeeded(); await k.click(); await D_.box(p).waitFor({ state: "visible" }); return k; };
 
+// Das Fenster lädt erst beim Antippen: ohne Netz sagt der Knopf das drei Sekunden lang, danach geht es wieder. Die Seite schreibt selbst mit, was wann am Knopf steht
+const ohneNetz = async b => {
+  const { p, c } = await start(b, "ohneNetz", PC, "me/pick"); await zeige(p, "me/pick"); let zu = true; await p.route("**/hub/wrong.js", r => zu ? r.abort() : r.continue()); const k = await bis(p, () => knopf(p, "kopf"));
+  await k.evaluate(e => { window.stand = []; const s = e.lastElementChild, da = () => { const t = s.textContent, l = stand[stand.length - 1]; if (!l || l[0] !== t) stand.push([t, performance.now()]); }; da(); new MutationObserver(da).observe(s, { childList: true, characterData: true, subtree: true }); });
+  await k.click(); const v = await bis(p, () => k.evaluate(() => stand), x => x && x.length > 2) || [], W0 = W.TX.en;
+  ok(v.map(x => x[0]).join() === [W0.btn, "No connection", W0.btn].join() && v[2][1] - v[1][1] > 2500, `ohne Verbindung steht es am Knopf und bleibt dort ${Math.round((v.length > 2 ? v[2][1] - v[1][1] : 0) / 100) / 10} s stehen: ${v.map(x => x[0]).join(" → ")}`);
+  zu = false; await k.click(); await D_.box(p).waitFor({ state: "visible" }); ok(true, "der nächste Tipp öffnet das Fenster"); await c.close();
+};
+
 // Ganzer Weg mit der Maus: zu kurz, senden, danke, Zitat
 const maus = async b => {
-  const { p, c, l } = await start(b, "maus", PC, "cc/lineup"); await zeige(p, "cc/lineup"); await auf(p, "kopf");
+  const { p, c, l } = await start(b, "maus", PC, "cc/lineup"); await zeige(p, "cc/lineup"); const geladen = () => p.evaluate(() => !!window.HFHWrongFenster), vorher = await geladen(); await auf(p, "kopf");
+  ok(!vorher && await geladen(), "das Fenster (hub/wrong.js) lädt erst, wenn jemand den Knopf antippt");
+  ok(await p.evaluate(w => Object.keys(w).every(k => { const x = HFHWrong.TX[k]; return x && x.btn === w[k] && ["tip", "end", "side", "off"].every(q => x[q]); }), Object.fromEntries(Object.keys(W.TX).map(k => [k, W.TX[k].btn]))), "Knopf und Fenster heißen gleich, alle Texte am Knopf in fünf Sprachen");
   const t = W.TX.en, ver = await p.evaluate(() => document.querySelector("main iframe.on").contentDocument.querySelector(".snav-ver").textContent.trim().replace(/^Version /, ""));
   ok(/Page: CC simulator/.test(await p.locator("#wrong .wp").innerText()), "das Fenster nennt die Seite");
   ok(await p.locator("#wrong .h-btn.main:visible").count() === 1 && await p.locator("#wrong .wy label").count() === 4, "vier Gründe, genau ein Hauptknopf");
@@ -270,7 +281,7 @@ const sprachen = async (b, vp, sprache) => {
   await new Promise(f => server.listen(0, "127.0.0.1", f)); BASE = `http://127.0.0.1:${server.address().port}`; const b = await chromium.launch();
   try {
     const halb = Math.ceil(SEITEN.length / 2);
-    await Promise.all([seiten(b, PC, SEITEN.slice(0, halb)), seiten(b, HANDY, SEITEN.slice(0, halb)), maus(b), fehler(b), zweiteAdresse(b), vorschau(b)]);
+    await Promise.all([seiten(b, PC, SEITEN.slice(0, halb)), seiten(b, HANDY, SEITEN.slice(0, halb)), maus(b), ohneNetz(b), fehler(b), zweiteAdresse(b), vorschau(b)]);
     await Promise.all([seiten(b, PC, SEITEN.slice(halb)), seiten(b, HANDY, SEITEN.slice(halb)), tastatur(b), handy(b)]);
     await Promise.all([sprachen(b, HANDY, "de"), sprachen(b, HANDY, "fr"), sprachen(b, { width: 360, height: 640 }, "es"), sprachen(b, { width: 1920, height: 1080 }, "pt"), sprachen(b, { width: 2560, height: 1440 }, "de")]);
   } catch (e) { bad++; console.error(e); }
