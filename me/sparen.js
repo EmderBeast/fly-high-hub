@@ -6,7 +6,7 @@
 // Läuft im Browser (me/, window.HFHSave) und in Node (Discord-Bot, HFH Client: require). Keine Abhängigkeiten.
 // Daten: me/data.js (window.HFHME, tools/me/build.cjs). Eingaben je Spieler:
 //   O      Set der Karten-IDs, die er hat          sk   Map id -> Summe der Skill-Stufen (Resonanz, 4 = R1 … 14 = R6)
-//   res    {diamonds, spTickets, pity}             perDay Diamanten pro Tag (Diamanten-Rechner, Standard 586)
+//   res    {diamonds, spTickets, pity}             perDay Diamanten pro Tag (Diamanten-Rechner, Standard 593)
 //   peakF  seine Peak-Aufstellung {court:[6], libero, bench:[]} aus dem Konto-Mitschnitt (0x0B01, Modus Peak), sonst null
 //   ccF    seine CC-Aufstellung (gleiches Format) oder null
 // Regeln:
@@ -222,7 +222,7 @@
     const now = o.now || new Date(), reg = o.reg === 'jp' ? 'jp' : 'gl', O = o.O, has = id => O.has(id);
     const goal = o.goal || 'p90';
     const res = o.res || {};
-    const money = { dia: Math.max(0, +res.diamonds || 0), tix: Math.max(0, +res.spTickets || 0), pity: Math.max(0, Math.min(CAP - 1, +res.pity || 0)), perDay: o.perDay != null ? +o.perDay : 586, known: res.diamonds != null };
+    const money = { dia: Math.max(0, +res.diamonds || 0), tix: Math.max(0, +res.spTickets || 0), pity: Math.max(0, Math.min(CAP - 1, +res.pity || 0)), perDay: o.perDay != null ? +o.perDay : 593, known: res.diamonds != null };
     const R = { reg, now: now.toISOString(), goal, money, cc: null, peak: null, swap: null, wish: null };
 
     const cands = upcoming(D, reg, now).filter(c => !has(c.id));
