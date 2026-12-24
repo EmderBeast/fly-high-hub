@@ -62,13 +62,13 @@ const S = {
    Die Startseite kommt mit dem Kern der Spieldaten aus (lib/hfh-kern.js), jede andere Seite braucht die vollen (lib/hfh-data.js, lib/events.js).
    Die übersetzten Spieltexte dazu (lib/tr-game.js, 1,2 MB, für die Startseite lib/tr-kern-de.js …) braucht nur, wer nicht Englisch liest. */
 window.HFHLade = (() => {
-  const HK = ["herkunft", "herkunft-checks", "herkunft-texte"], VI = ["vidmeta"], EX = ["exercising"], RE = ["banner", "rechner", "diaev", "packs-data", "packs", "pullplan"];
+  const HK = ["herkunft", "herkunft-checks", "herkunft-texte"], VI = ["vidmeta"], EX = ["exercising"], RE = ["banner", "diacore", "stand", "membanner", "evpred", "rechner", "diaev", "packs-data", "packs", "pullplan", "diastand", "charplan"];
   const PLAN = { wiki: [], teambuilder: ["com"], videos: VI, ccvideos: VI, peakvideos: VI, players: [], memories: [], coaches: [], schools: [], bonds: [], banners: [], releases: [], codes: [],
     events: ["matchguess"], clubcontest: [], formula: ["formel"], sources: HK, substitutions: ["subs"], simacc: ["simacc"], tierlist: [], diamanten: RE, gacha: RE,
     exercising: EX, "exercising-bot": EX, "exercising-karten": EX, artikel: ["staerke-daten", "staerke", ...HK] };
   const VOLL = S.lang === "en" ? ["hfh-data", "events"] : ["hfh-data", "events", "tr-game"], KERN = S.lang === "en" ? ["hfh-kern"] : ["hfh-kern", "tr-kern-" + S.lang];
   for (const h in PLAN) if (h !== "wiki") PLAN[h] = [...VOLL, ...PLAN[h]];
-  const ADR = { staerke: "lib/staerke.js?v=1", diaev: "lib/diaev.js?v=1", "packs-data": "lib/packs-data.js?v=1", packs: "lib/packs.js?v=1", pullplan: "lib/pullplan.js?v=7", vidcom: "lib/vidcom.js?v=3", com: "../com/lib.js?v=2" };
+  const ADR = { staerke: "lib/staerke.js?v=1", diacore: "lib/diacore.js?v=1", diaev: "lib/diaev.js?v=3", "packs-data": "lib/packs-data.js?v=1", packs: "lib/packs.js?v=1", pullplan: "lib/pullplan.js?v=9", diastand: "lib/diastand.js?v=1", charplan: "lib/charplan.js?v=2", vidcom: "lib/vidcom.js?v=3", com: "../com/lib.js?v=2" };
   // Namen aus dem Hub und ältere Namen -> Name im Wiki (wiki/#players, wiki/#diamond-calculator …)
   const ALIAS = { "home": "wiki", "startseite": "wiki", "team-builder": "teambuilder", "cc-videos": "ccvideos", "peak-videos": "peakvideos", "spieler": "players", "schulen": "schools", "banner": "banners", "release-plan": "releases",
     "kommende-events": "events", "club-contest": "clubcontest", "formel": "formula", "herkunft": "sources", "auswechslung": "substitutions", "sim-accuracy": "simacc", "sim-genauigkeit": "simacc", "tier-list": "tierlist", "diamond-calculator": "diamanten", "diamanten-rechner": "diamanten",
@@ -96,7 +96,7 @@ window.HFHLade = (() => {
   function vorab(d) { if (da.has(d) || vorgeladen.has(d)) return; vorgeladen.add(d); const l = document.createElement("link"); l.rel = "preload"; l.as = "script"; l.href = adr(d); document.head.appendChild(l); }
   const start0 = () => { const l = braucht(kommt || hier()); return l.length ? l : KERN; };   // Dateien der ersten Seite
   // Die Skripte stehen ganz unten in dieser Datei: hier schon anfordern, sonst beginnt ihr Laden erst, wenn sie ganz da ist
-  ["werte", "release", "relorder", "builder", "codes", "wiki"].concat(start0()).forEach(vorab);
+  ["werte", "release", "relorder", "builder", "codes", "evlist", "wiki"].concat(start0()).forEach(vorab);
   function hole(d) {   // eine Datei, höchstens einmal
     if (da.has(d)) return Promise.resolve();
     if (!unterwegs.has(d)) unterwegs.set(d, new Promise((ok, no) => {
@@ -473,6 +473,19 @@ ol.steps > li::before { content: counter(st); position: absolute; left: 0; top: 
 .oldtool h3{font-size:16px;text-transform:uppercase;letter-spacing:.04em;color:var(--ink-2);margin-bottom:10px}
 .oldtool .intro{color:var(--ink-2);margin:0 0 16px;max-width:75ch}
 .oldtool .grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px;align-items:start}
+.oldtool .dia-top{display:flex;gap:10px 24px;align-items:flex-start;justify-content:space-between;margin-bottom:16px}
+.oldtool .dia-top .intro{margin:0}
+.oldtool .dia-top .tutbar{margin:0;flex:none}
+.oldtool .dia-row{display:flex;flex-wrap:wrap;gap:8px 20px;align-items:center}
+.oldtool .dia-row .field{flex-direction:row;align-items:center;gap:10px}
+.oldtool .dia-row .field>span{white-space:nowrap}
+.oldtool .dia-row .hint{margin:0;flex:1 1 280px}
+.oldtool .dia-nav{margin:0 0 16px;max-width:100%;overflow-x:auto}
+.oldtool .dia-nav button{min-height:40px;padding:4px 20px;font-size:.98rem}
+#diaGrid[data-view=dia]>[data-v]:not([data-v~=dia]),#diaGrid[data-view=pull]>[data-v]:not([data-v~=pull]),#diaGrid[data-view=char]>[data-v]:not([data-v~=char]){display:none}
+.oldtool .dia-two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px 24px;align-items:start}
+@media(max-width:860px){.oldtool .dia-two{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:700px){.oldtool .dia-top{flex-direction:column-reverse}.oldtool .dia-row .check{min-height:44px}.oldtool .dia-nav{display:flex}.oldtool .dia-nav button{flex:1 1 auto;min-height:44px;padding:4px 10px;font-size:.9rem}}
 @media(max-width:1100px){.oldtool .grid{grid-template-columns:minmax(0,1fr)}}
 .oldtool .panel{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:14px;min-width:0}
 .oldtool .full{grid-column:1/-1}
@@ -523,7 +536,9 @@ ol.steps > li::before { content: counter(st); position: absolute; left: 0; top: 
 .oldtool .warnbox{border:1px solid var(--warn);background:rgba(243,179,61,.1);color:#ffd98a;border-radius:9px;padding:10px 12px;margin:0 0 12px;font-size:13.5px}
 .oldtool .infobox{border:1px solid var(--accent);background:var(--accent-soft);border-radius:9px;padding:8px 10px;margin:10px 0 0;font-size:13px;color:var(--ink-2)}
 .oldtool .infobox button{background:none;border:0;color:var(--accent);font-weight:700;padding:0 0 0 6px}
+.oldtool .dia-fold>summary{cursor:pointer;list-style:none;display:flex;align-items:center;gap:10px;min-height:44px}.oldtool .dia-fold>summary::-webkit-details-marker{display:none}.oldtool .dia-fold>summary::after{content:'';width:10px;height:10px;margin:0 6px 4px auto;border:solid currentColor;border-width:0 2.5px 2.5px 0;transform:rotate(45deg);flex:none}.oldtool .dia-fold[open]>summary::after{transform:rotate(-135deg);margin-bottom:-6px}.oldtool .dia-fold>summary h2{margin:0;font-size:17px}.oldtool .dia-fold>summary{margin:0}.oldtool .dia-fold{padding:4px 14px}.oldtool .dia-fold[open]{padding-bottom:14px}.oldtool .dia-fold>section>h2{display:none}.oldtool .dia-fold>summary:focus-visible{outline:3px solid #46e0dc;outline-offset:4px;border-radius:8px}
 .oldtool .bp td{white-space:normal}
+@media(max-width:640px){#evPanel table.bp,#evPanel table.bp tbody{display:block;width:100%;min-width:0}#evPanel table.bp thead{display:none}#evPanel table.bp tr{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 10px;padding:10px 12px;border-bottom:1px solid rgba(255,255,255,.1)}#evPanel table.bp td{border:0;padding:0;min-width:0;background:none}#evPanel table.bp td:nth-child(1){order:1}#evPanel table.bp td:nth-child(4){order:2}#evPanel table.bp td:nth-child(2){order:3;grid-column:1/-1}#evPanel table.bp td:nth-child(3){order:4;grid-column:1/-1}#evPanel table.bp input[type=checkbox]{width:24px;height:24px}}
 .oldtool .bp td:first-child{white-space:nowrap}
 .oldtool .bp .btn{margin:0;padding:4px 10px;font-size:13px;white-space:nowrap}
 .oldtool .bp tr.old td{color:var(--ink-3)}
@@ -933,76 +948,64 @@ img.gp-ava{border:0;background:none;border-radius:0;object-fit:contain;width:44p
   <section id="tab-tierlist" class="hb" role="tabpanel" hidden></section>
 
   <section id="tab-diamanten" class="oldtool" role="tabpanel" hidden>
-    <div class="tutbar"><button class="btn" id="tutBtn" type="button"></button></div>
-    <p class="intro">Trag ein, wie viele Diamanten du hast und was du regelmäßig bekommst. Der Rechner zeigt dir, wann du dein Ziel erreichst – oder wie viele Diamanten du an einem bestimmten Tag hast.</p>
+    <div class="dia-top"><p class="intro">Trag ein, wie viele Diamanten du hast und was du regelmäßig bekommst. Der Rechner zeigt dir, wann du dein Ziel erreichst – oder wie viele Diamanten du an einem bestimmten Tag hast.</p><div class="tutbar"><button class="btn" id="tutBtn" type="button"></button></div></div>
+    <div class="h-seg dia-nav" id="diaNav" role="group"><!-- Diamanten | Pull-Planer | Charakter-Planer (lib/diastand.js) --></div>
 
-    <div class="grid">
-      <section class="panel">
+    <div class="grid" id="diaGrid" data-view="dia">
+      <section class="panel full" id="standPanel">
         <h2>Dein Stand</h2>
-        <div class="fields">
-          <label class="field"><span>Diamanten jetzt</span><input id="cur" type="number" min="0" step="1"></label>
-          <label class="field"><span>Stand vom</span><input id="startDate" type="date"></label>
+        <div class="pp-tiles">
+          <div class="pp-tile pp-dia"><label class="field"><span>Diamanten jetzt</span><input id="cur" type="number" inputmode="numeric" min="0" step="1"></label><small id="curSub"></small></div>
+          <div id="ppTiles"><!-- Tickets und Pity (wird von lib/pullplan.js gefüllt) --></div>
         </div>
-        <label class="check"><input type="checkbox" id="todayDone"> Heutige Belohnungen schon abgeholt</label>
+        <div class="dia-row">
+          <label class="field"><span>Stand vom</span><input id="startDate" type="date"></label>
+          <label class="check"><input type="checkbox" id="todayDone"> Heutige Belohnungen schon abgeholt</label>
+          <p class="hint" id="kontoNote"></p>
+        </div>
         <div class="infobox" id="rollNote" hidden></div>
-        <hr class="sep">
+      </section>
+
+      <section class="panel full" id="goalPanel" data-v="dia">
+        <h2>Wann reicht es?</h2>
+        <div class="dia-two"><div>
         <div class="tabs" id="mode">
           <button data-m="goal" class="on">Wann habe ich X?</button>
           <button data-m="date">Wie viele am Tag X?</button>
         </div>
         <div id="goalBox" class="fields">
           <label class="field"><span>Ziel (Diamanten)</span><input id="goal" type="number" min="0" step="1"></label>
-          <label class="field"><span>Kosten pro Zug (optional)</span><input id="pull" type="number" min="0" step="1" placeholder="z. B. 300"></label>
+          <label class="field"><span>Kosten pro Zug (optional)</span><input id="pull" type="number" min="0" step="1" placeholder="z. B. 150"></label>
         </div>
         <div id="dateBox" class="fields" hidden>
           <label class="field"><span>Datum</span><input id="target" type="date"></label>
-          <label class="field"><span>Kosten pro Zug (optional)</span><input id="pull2" type="number" min="0" step="1" placeholder="z. B. 300"></label>
+          <label class="field"><span>Kosten pro Zug (optional)</span><input id="pull2" type="number" min="0" step="1" placeholder="z. B. 150"></label>
         </div>
-      </section>
-
-      <section class="panel">
-        <h2>Ergebnis</h2>
+        </div><div>
         <div class="tilewrap" id="out"></div>
         <div class="stats">
           <div class="stat"><span>Ø pro Tag</span><b id="sDay">–</b></div>
           <div class="stat"><span>Ø pro Woche</span><b id="sWeek">–</b></div>
           <div class="stat"><span>Ø pro 30 Tage</span><b id="sMonth">–</b></div>
         </div>
+        </div></div>
       </section>
+      <section class="panel full" id="incPanel" data-v="dia"><!-- Woher deine Diamanten kommen (wird von lib/diastand.js gefüllt) --></section>
 
-      <section class="panel full" id="charPanel">
-        <h2>Charakter-Planer</h2>
-        <div class="cp-grid">
-          <label class="field wide"><span>Charakter (nach Release sortiert)</span><select id="cpSel"></select></label>
-          <label class="field"><span>Sparen für</span><select id="cpGoal"></select></label>
-          <label class="field"><span>Tickets schon da</span><input id="cpTix" type="number" min="0" step="1"></label>
-          <label class="field"><span>Bis wann</span><input id="cpDate" type="date"></label>
-        </div>
-        <div class="cp-row">
-          <div id="cpInfo"></div>
-          <div class="tilewrap" id="cpOut"></div>
-        </div>
-        <p class="note">Kosten nach den Banner-Regeln aus deinen Spieldateien: 1 Zug = 150 Diamanten, 0,1 % pro Zug, ab Zug 91 steigend, spätestens Zug 140 sicher. Charaktere ohne Datum stecken schon in den Spieldateien, haben aber noch kein Banner – trag dann selbst ein, bis wann du sparen willst.</p>
-      </section>
+      <section class="panel full" id="ppPanel" data-v="pull"><!-- Pull-Planer (wird von lib/pullplan.js gefüllt) --></section>
+      <section class="panel full" id="charPanel" data-v="char"><!-- Charakter-Planer (wird von lib/charplan.js gefüllt) --></section>
+      <details class="panel full dia-fold" data-v="dia pull char"><summary><h2 data-fold="bannerPanel"></h2></summary>
+        <section id="bannerPanel"><!-- Banner-Plan (wird von lib/charplan.js gefüllt) --></section>
+      </details>
+      <details class="panel full dia-fold" data-v="dia"><summary><h2 data-fold="evPanel"></h2></summary>
+        <section id="evPanel"><!-- Events einrechnen (wird von lib/diaev.js gefüllt) --></section>
+      </details>
+      <details class="panel full dia-fold" data-v="dia pull"><summary><h2 data-fold="pkPanel"></h2></summary>
+        <section id="pkPanel"><!-- Echtgeld-Packs (wird von lib/packs.js gefüllt) --></section>
+      </details>
 
-      <section class="panel full" id="pkPanel"><!-- Echtgeld-Packs (wird von lib/packs.js gefüllt) --></section>
-      <section class="panel full" id="ppPanel"><!-- Pull-Planer (wird von lib/pullplan.js gefüllt) --></section>
-
-      <section class="panel full" id="bannerPanel">
-        <h2>Banner-Plan</h2>
-        <div class="toolrow"><p class="hint" id="bpMeta" style="margin:0"></p><label class="check"><input type="checkbox" id="bpOld"> Vergangene Banner zeigen</label></div>
-        <div class="warnbox" id="bpWarn" hidden></div>
-        <div class="tablewrap"><table class="bp"><thead><tr><th>Zeitraum</th><th>Charakter</th><th>Banner</th><th>Status</th><th></th></tr></thead><tbody id="bpBody"></tbody></table></div>
-        <details><summary>Alle Charaktere aus den Bannern (<span id="chCount"></span>)</summary>
-          <div class="tablewrap"><table class="bp"><thead><tr><th>Charakter</th><th>Erstes Banner</th><th class="num">Banner bisher</th><th>Nächstes Banner</th></tr></thead><tbody id="chBody"></tbody></table></div>
-        </details>
-        <p class="note">Die Banner kommen direkt aus deinen Spieldateien (cardlotteryconfig). Mit „Bis dahin sparen“ rechnet der Rechner bis zum letzten Tag des Banners.</p>
-      </section>
-
-      <section class="panel full" id="evPanel"><!-- Events einrechnen (wird von lib/diaev.js gefüllt) --></section>
-
-      <section class="panel full">
-        <h2>Einnahmen</h2>
+      <details class="panel full dia-fold" id="incFold" data-v="dia">
+        <summary><h2>Einnahmen</h2></summary>
         <div class="tablewrap">
           <table class="src">
             <thead><tr><th>Quelle</th><th class="num">Diamanten</th><th>Wie oft</th><th>Wann</th><th>Aktiv</th><th></th></tr></thead>
@@ -1013,17 +1016,17 @@ img.gp-ava{border:0;background:none;border-radius:0;object-fit:contain;width:44p
         <button class="btn" id="loadPreset" type="button"></button>
         <span class="hint" id="presetSrc"></span>
         <p class="note">Die Startwerte sind nur Beispiele – ersetz sie durch das, was du im Spiel wirklich bekommst. Ausgaben trägst du als negative Zahl ein (z. B. −300 wöchentlich für einen festen Zug).</p>
-      </section>
+      </details>
 
-      <section class="panel full">
-        <h2>Verlauf</h2>
+      <details class="panel full dia-fold" data-v="dia">
+        <summary><h2>Verlauf</h2></summary>
         <div id="chart"></div>
-      </section>
+      </details>
 
-      <section class="panel full" id="msCard">
-        <h2 id="msTitle">Meilensteine</h2>
+      <details class="panel full dia-fold" id="msCard" data-v="dia">
+        <summary><h2 id="msTitle">Meilensteine</h2></summary>
         <div class="tablewrap"><table class="ms"><tbody id="msBody"></tbody></table></div>
-      </section>
+      </details>
     </div>
     </section>
 
@@ -1226,6 +1229,7 @@ showTab();
 <script src="lib/relorder.js"></script>
 <script src="lib/builder.js"></script>
 <script src="lib/codes.js"></script>
+<script src="lib/evlist.js"></script>
 <script src="lib/wiki.js"></script>
 <script>HFHLade.schreib();</script>
 <script>HFHLade.los();</script>

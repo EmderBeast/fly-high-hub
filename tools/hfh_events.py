@@ -326,3 +326,14 @@ OLD = OUT.replace("events.js", "events-old.js")
 js2 = head + "window.HFH_EVENTS_OLD=%s;\n" % dump({"gl": old_(gl), "jp": old_(jp)})
 open(OLD, "w", encoding="utf-8", newline="\n").write(js2)
 print("gl", len(gl), "jp", len(jp), "items", len(items), "bytes", len(js), "old", len(js2))
+# Dazu die Memory-Banner für die Pull-Planer (wiki/lib/membanner.js) aus demselben Tabellen-Ordner und die Prognosen (wiki/lib/evpred.js)
+if os.path.exists(os.path.join(GLD, "recallgachaconf.json")) and os.path.basename(OUT) == "events.js":
+    sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "dia"))
+    sys.dont_write_bytecode = True   # kein __pycache__ im Repo
+    import membanner
+    membanner.write(GLD, MADE, os.path.join(os.path.dirname(os.path.abspath(OUT)), "membanner.js"))
+_hub = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+if os.path.abspath(OUT) == os.path.join(_hub, "wiki", "lib", "events.js"):
+    import shutil, subprocess
+    if shutil.which("node"): subprocess.run(["node", os.path.join(_hub, "tools", "dia", "evpred.cjs")], check=True)
+    else: print("Kein node gefunden: node tools/dia/evpred.cjs von Hand starten")

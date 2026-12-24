@@ -2,6 +2,7 @@ name: Discord content
 # Baut alles neu, was aus den Simulator- und Wiki-Dateien abgeleitet ist, sobald sich eine Quelle ändert:
 # - discord/content.json (Top-Teams, CC-Tipps, YouTube-Liste) und die Teambilder; der Bot bearbeitet damit seine Forum-Beiträge
 # - calendar/*.ics (Banner und Events als Kalender-Abo), tools/kalender/build.cjs
+# - wiki/lib/evpred.js (Prognosen für den Diamanten- und Pull-Rechner, Hub und Client), tools/dia/evpred.cjs
 # - discord/wissen.json (Wissen des Bots) und chat-api/{daten,prompt}.js (Web-Chat), tools/wissen/build.cjs
 # - me/data.js, me/karten.js und wiki/lib/staerke-daten.js ("Für dich", „Zwei Karten vergleichen“, „Wie gut ist er?“ im Wiki) und search/index.json (Suche oben)
 # - app/today.json (Banner, endende Events und Geschenkcodes für die Seite „Heute“ der Android-App)
@@ -42,6 +43,7 @@ on:
       - tools/search/**
       - tools/me/**
       - tools/kalender/**
+      - tools/dia/**
       - tools/app/**
       - tools/update/**
       - tools/seiten/**
@@ -94,6 +96,8 @@ jobs:
           node tools/me/build.cjs
           node tools/kalender/build.cjs
           git add calendar   # gleich hier vormerken, der Schritt „Speichern“ nimmt es mit
+          node tools/dia/evpred.cjs
+          git add wiki/lib/evpred.js
           node tools/app/today.cjs
           node tools/discord/nur-datum.cjs discord/content.json discord/mg.json me/data.js app/today.json
           # Feste Seiten zuletzt und für sich: Geht dabei etwas schief, bleiben die alten Seiten stehen, alles andere wird trotzdem gespeichert, und der Lauf endet rot

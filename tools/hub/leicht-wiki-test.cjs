@@ -152,8 +152,10 @@ const laden = (...dateien) => { const c = { console, URL, URLSearchParams }; c.w
   pruef(await w.locator('#tab-players .pcard3').count() === roh.characters.length && await sieht('.hub-how[data-help=guide]') && !(await w.locator('.wartet, .lade').count()), 'danach stehen alle Spieler da, mit „How it works“', String(await w.locator('#tab-players .pcard3').count()));
   bremsen({ 'rechner.js': 1500 }); await hin('diamond-calculator'); await warte(350);
   pruef(await sieht('#tab-diamanten > .lade') && !(await sieht('#tab-diamanten h2')), 'langsames Netz: sofort „Loading …“ statt halber Seite', await w.locator('#tab-diamanten').innerText());
-  await w.locator('#srcBody tr').first().waitFor({ timeout: 15000 });
-  pruef(await w.locator('#srcBody tr').count() > 15 && await sieht('#ppPanel table') && await sieht('#evPanel') && !(await w.locator('.wartet, .lade').count()), 'danach steht der ganze Rechner');
+  await w.locator('#incPanel label').first().waitFor({ timeout: 15000 }); await warte(500);
+  const teile = [await w.locator('#srcBody tr').count() > 15, (await w.locator('#evPanel').textContent()).length > 100, (await w.locator('#bannerPanel').textContent()).length > 100, !(await w.locator('.wartet, .lade').count())];
+  for (const [v, sel] of [['pull', '#ppPanel .pp-card'], ['char', '#charPanel .cp-t'], ['dia', '#incPanel']]) { await w.evaluate((x) => document.querySelector(`#diaNav [data-view=${x}]`).click(), v); teile.push(await sieht(sel)); }   // per Skript: beim ersten Besuch liegt das Tutorial darüber
+  pruef(teile.every(Boolean), 'danach steht der ganze Rechner mit seinen drei Ansichten', teile.join(' '));
   let bruch = 99; bremsen({ 'exercising.js': () => (bruch-- > 0 ? -1 : 0) }); await hin('exercising-questions'); await w.locator('#tab-exercising > .lade button').waitFor({ timeout: 15000 }); bruch = 0;
   pruef(!(await sieht('#q')), 'Netz weg: Knopf statt leerer Seite');
   await w.locator('#tab-exercising > .lade button').click(); await w.locator('#rows tr').first().waitFor({ timeout: 15000 });
@@ -204,7 +206,7 @@ const laden = (...dateien) => { const c = { console, URL, URLSearchParams }; c.w
     const besuch = async () => { await p.goto('about:blank'); await p.goto(BASE + '/#wiki/home'); await offen(); };
     await besuch(); await p.waitForFunction(() => navigator.serviceWorker.controller, null, { timeout: 30000 }); await besuch(); holte = []; await warte(1000);
     const frueh = holte.filter(([u]) => NIE.some((re) => re.test(u))).map(([u]) => u); await p.waitForFunction(() => localStorage.getItem('pwa:wiki'), null, { timeout: 60000 }); await c.setOffline(true); w = p.frames().find((x) => /\/wiki\//.test(x.url()));
-    const ohne = []; for (const [h, sel] of [['players', '#tab-players .pcard3'], ['sources', '#tab-sources .src-tbl'], ['formula', '#tab-formula .fx-grid'], ['diamond-calculator', '#srcBody tr'], ['exercising-questions', '#rows tr'], ['player-5104', 'h1.wk-h1'], ['release-plan', '.wk-rel tr']]) { await hin(h); await w.locator(sel).first().waitFor({ timeout: 8000 }).catch(() => ohne.push(h)); }
+    const ohne = []; for (const [h, sel] of [['players', '#tab-players .pcard3'], ['sources', '#tab-sources .src-tbl'], ['formula', '#tab-formula .fx-grid'], ['diamond-calculator', '#incPanel label'], ['exercising-questions', '#rows tr'], ['player-5104', 'h1.wk-h1'], ['release-plan', '.wk-rel tr']]) { await hin(h); await w.locator(sel).first().waitFor({ timeout: 8000 }).catch(() => ohne.push(h)); }
     pruef(!frueh.length && !ohne.length, 'nach dem zweiten Besuch gehen alle Seiten ohne Netz, und das Nachladen beginnt erst in Ruhe', 'zu früh ' + frueh.join(' ') + ' fehlt ' + ohne.join(' '));
     await hin('home'); await w.locator('.wk-hero').waitFor({ timeout: 8000 }); await w.evaluate(async () => { for (let y = 0; y < document.scrollingElement.scrollHeight; y += 500) { document.scrollingElement.scrollTo(0, y); await new Promise((ok) => setTimeout(ok, 40)); } }); await warte(400);
     const klein = await w.evaluate(() => ['[data-clmeta]', '.ev-vid .vidCh'].map((s) => document.querySelector('#tab-wiki ' + s).textContent)); pruef(/^v\d/.test(klein[0]) && /\d/.test(klein[1]), 'auch was die Startseite erst beim Blättern holt (Fassung des Clients, Kapitel)', klein.join(' | ').slice(0, 200));
