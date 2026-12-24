@@ -79,10 +79,11 @@
     // The app hands an account over after every login in the game. The window comes by itself at most once in 30 days per Hub
     // account (or guest), once a week when saving has stopped; in between the line only stands in the account window. It counts
     // as asked when the player has closed it or it stood on a visible page for three seconds: the app may hand over while the
-    // Hub is in the background.
+    // Hub is in the background. With saving on, only what was loaded while nobody was signed in gets here: asked once for each,
+    // or it would silently not be saved.
     let unwatch = () => {};
     function ask() {
-      const off = paused(), k = (off ? saver : key()) + ":asked", last = Number(read(k)) || 0;
+      const off = paused(), k = (off ? saver : key()) + ":asked", last = enabled() ? item.asked : Number(read(k));
       if (!off && window.HFHAccount?.on === false) return render();   // the Hub does not answer: nobody can sign in now
       if (Math.abs(Date.now() - last) < (off ? 7 : 30) * 864e5) return render();
       unwatch(); open();
@@ -96,7 +97,8 @@
       }
       function seen() {
         unwatch();
-        if (item && id() === who) write(k, String(Date.now()));   // else answered, or the Hub account is gone
+        if (!item || id() !== who) return;   // answered, or the Hub account is gone
+        if (enabled()) remember({...item, asked:Date.now()}); else write(k, String(Date.now()));
       }
       closed.observe(panel, {attributes:true, attributeFilter:["class"]});
       document.addEventListener("visibilitychange", look);
@@ -126,7 +128,6 @@
         write(key() + ":asked", String(Date.now()));   // asked and answered, also for a guest
         forget(); reset(); render();
       } else if (a === "android-on" && id() && (!item?.owner || item.owner === id())) {
-        write(key() + ":asked", String(Date.now()));
         write(key(), "on");
         noted();
         if (item) { remember({...item, owner:id()}); send(); }
