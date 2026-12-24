@@ -99,15 +99,10 @@
   const localDay = (ms) => { const d = ms ? new Date(ms) : new Date(); return Math.round(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) / 864e5); };
 
   // ---------------------------------------------------------------- Gespeicherter Stand
-  let P;
-  function load() {
-    try { P = JSON.parse(localStorage.getItem(KEY)) || null; } catch (e) { P = null; }
-    if (!P || typeof P !== "object") P = { v: 2, pred: 2 };   // neu hier: nichts umzustellen, und vom bloßen Ansehen wird nichts gespeichert
-    if (!P.want || typeof P.want !== "object") P.want = {};
-    if (!P.sel || typeof P.sel !== "object") P.sel = {};
-    migrate(); if (kontoRes()) save();
-  }
-  const save = () => { try { localStorage.setItem(KEY, JSON.stringify(P)); } catch (e) {} };
+  // Gespeichert wird nur, was jemand hier ändert, und zwei Fenster überschreiben sich nicht (lib/stand.js)
+  const store = window.HFHStand(KEY, [["kontoT", "pity", "pityU", "pityM", "vc", "vb"]]), P = store.open({ v: 2 });
+  const heal = () => store.auto(P, () => { for (const k of ["want", "sel"]) if (!P[k] || typeof P[k] !== "object") P[k] = {}; migrate(); login(); });
+  const save = () => { if (store.save(P)) { heal(); later(0); } };
   // Alte Fassung (bis 23.12.2026): want {"<Banner-ID>-<Karte>": "1".."5" Kopien | "200".."600" bis zu diesem Zug}. Jetzt zählt überall die Zahl der Züge:
   // Kopien werden zu den Zügen, mit denen es in 9 von 10 Fällen klappt. Der alte Plan bleibt in P.old liegen.
   function migrate() {
@@ -124,19 +119,21 @@
     }
     hits.sort((a, b) => a.e - b.e).forEach((h) => { const n = h.w >= 10 ? h.w : C.need(h.ty, dist[h.ty], Math.min(5, h.w)).p90; if (!(neu[h.key] > 0)) neu[h.key] = n; dist[h.ty] = C.odds(h.ty, dist[h.ty], n).dist; });
     if (Object.keys(old).length) P.old = Object.assign({}, P.old, old);
-    P.want = neu; P.v = 2; if (P.pred === undefined) P.pred = 1; save();
+    P.want = neu; P.v = 2;
   }
   // Pity und Gutscheine aus dem Spiel (App "Fly High Hub" / PC-Mitschnitt, cc/kontotake.js -> "hfh:konto:res"). Diamanten und Tickets nimmt lib/rechner.js
-  function kontoRes() {
+  function login() {
     let k = null; try { k = JSON.parse(localStorage.getItem("hfh:konto:res")); } catch (e) {}
-    if (!k || !k.res || !(+k.t > (+P.kontoT || 0))) return false; const r = k.res, N = (x) => typeof x === "number";
+    if (!k || !k.res || !(+k.t > (+P.kontoT || 0))) return; const r = k.res, N = (x) => typeof x === "number";
     if (N(r.pity)) P.pity = Math.min(r.pity, 139); if (N(r.ultraPity)) P.pityU = Math.min(r.ultraPity, 139); if (N(r.memoryPity)) P.pityM = Math.min(r.memoryPity, 99);
     if (N(r.coffeeVouchers)) P.vc = r.coffeeVouchers; if (N(r.bananaVouchers)) P.vb = r.bananaVouchers;
-    P.kontoT = +k.t; return true;
+    P.kontoT = +k.t;
   }
-  load();
-  // Ein zweiter Tab, der Abgleich mit dem Konto oder ein Login aus dem Spiel hat gespeichert: damit weiterrechnen, statt es beim nächsten Klick zu überschreiben
-  addEventListener("storage", (e) => { if (e.key === KEY || e.key === "hfh:konto:res") { load(); later(0); } });
+  heal();
+  // Ein Feld, in dem gerade jemand schreibt, zeigt Neues von woanders erst, wenn er es verlässt. Im anderen Fenster zählt es nicht mehr als belegt
+  let late = false; const busy = (el) => el === document.activeElement && document.hasFocus();
+  addEventListener("storage", (e) => { if (e.key === KEY || e.key === "hfh:konto:res") { store.take(P); heal(); late = true; later(0); } });
+  document.addEventListener("focusout", () => { if (late) { late = false; later(250); } });
 
   // ---------------------------------------------------------------- Eingaben für den Kern
   // Die Tickets hat lib/rechner.js (HFHDia.tix), jede Art mit dem Tag, für den sie gilt
@@ -147,7 +144,7 @@
     if (!i) { const s = localDay(); let d = 0; try { d = D && D.balanceOn ? D.balanceOn(C.iso(s)) : 0; } catch (e) {} i = { start: s, done: false, have: Object.assign({ dia: d }, have()), sources: [], plan: null, pity: pity() }; }
     return i;
   }
-  const pred = () => { const E = EV(), c = E && E.cfg ? E.cfg() : null; if (P.pred === 1 && c) { P.pred = 2; c.pred = true; save(); } return c ? !!c.pred : true; };
+  const pred = () => { const E = EV(), c = E && E.cfg ? E.cfg() : null; return c ? !!c.pred : true; };
   let hidden = 0;
   function banners() {
     if (!window.HFH_REL) return []; const now = C.gameDay(Date.now(), "gl"), on = pred(), first = {};
@@ -253,7 +250,7 @@
       const f = (k, l, v, max) => `<label class="field"><span>${l}</span><input type="number" inputmode="numeric" min="0" max="${max}" step="1" data-pp="${k}" value="${v}"></label>`;
       box.innerHTML = ["sp", "ur", "mem"].map((k) => `<div class="pp-tile"><div class="pp-two">${f(TKEY[k], x.tk[k], have()[k], 99999)}${f(PKEY[k], x.pity(k === "mem" ? x.f.mem : KN[k]), pity()[k], C.CURVE[k].cap - 1)}</div><small data-ppl="${k}">${sub(k)}</small></div>`).join("");
     } else for (const k in TKEY) { const v = { [TKEY[k]]: have()[k], [PKEY[k]]: pity()[k] };
-      for (const n in v) { const el = box.querySelector(`[data-pp="${n}"]`); if (el && el !== document.activeElement && el.value !== String(v[n])) el.value = v[n]; }
+      for (const n in v) { const el = box.querySelector(`[data-pp="${n}"]`); if (el && !busy(el) && el.value !== String(v[n])) el.value = v[n]; }
       const el = box.querySelector(`[data-ppl="${k}"]`), h = sub(k); if (el && el.innerHTML !== h) el.innerHTML = h; }
     if (note) { const h = P.kontoT ? x.game(new Date(P.kontoT).toLocaleString(L(), { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" })) : x.auto; if (note.innerHTML !== h) note.innerHTML = h; }
   }
@@ -278,7 +275,7 @@
   }
   // Nur Zahlen austauschen, damit beim Tippen das Feld den Fokus behält
   function refresh(box, c, x, M) {
-    const q = (s) => box.querySelector(s), hide = (el, h) => { if (el && el.hidden !== h) el.hidden = h; }, set = (el, h) => { if (el && el.innerHTML !== h) el.innerHTML = h; }, val = (el, v) => { if (el && el !== document.activeElement && el.value !== String(v)) el.value = v; };
+    const q = (s) => box.querySelector(s), hide = (el, h) => { if (el && el.hidden !== h) el.hidden = h; }, set = (el, h) => { if (el && el.innerHTML !== h) el.innerHTML = h; }, val = (el, v) => { if (el && !busy(el) && el.value !== String(v)) el.value = v; };
     hide(q("[data-ppclear]"), !wants()); hide(q("[data-ppundo]"), !undoable());
     const pr = q("[data-pppred]"); if (pr) pr.checked = pred(); set(q(".pp-sum"), sumHtml(c, x));
     c.list.forEach((b) => { const el = q(`.pp-card[data-k="${b.k}"]`), r = c.R.byKey[b.k]; if (!el) return; el.classList.toggle("on", !!r.want); set(el.querySelector(".pp-res"), resHtml(b, r, x)); val(el.querySelector("[data-ppn]"), r.want || "");
@@ -297,7 +294,7 @@
     const el = e.target; if (!el.closest || !el.closest("#ppPanel, #ppTiles")) return;
     if (el.hasAttribute("data-ppn")) { const v = clamp(el.value, 0, C.PULL_MAX); el.value = v || ""; }
     else if (el.dataset.pp) el.value = TK[el.dataset.pp] ? have()[TK[el.dataset.pp]] : P[el.dataset.pp];
-    else if (el.hasAttribute("data-pppred")) { const c = EV() && EV().cfg(); if (c) { c.pred = el.checked; P.pred = 2; save(); if (EV().reset) EV().reset(); window.HFHDia.update(); } render(); const n = document.querySelector("[data-pppred]"); if (n) n.focus({ preventScroll: true }); }
+    else if (el.hasAttribute("data-pppred")) { const c = EV() && EV().cfg(); if (c) { c.pred = el.checked; if (EV().reset) EV().reset(); window.HFHDia.update(); } render(); const n = document.querySelector("[data-pppred]"); if (n) n.focus({ preventScroll: true }); }
   });
   document.addEventListener("click", (e) => {
     const el = e.target.closest && e.target.closest("#ppPanel button"); if (!el) return; const card = el.closest("[data-k]"), k = card && card.dataset.k, d = el.dataset;
@@ -315,7 +312,7 @@
   window.HFHPullRender = render;
   // Plan setzen (Charakter-Planer) und für Tests (Node/Konsole)
   window.HFHPull = { endAt, endD, endT, reveal: (k) => { const b = last && last.list.find((o) => o.k === k); if (!b) return; if (flt !== "all" && flt !== b.t) flt = "all"; sig = ""; render(); const el = document.querySelector(`#ppPanel .pp-card[data-k="${k}"]`); if (!el) return;
-    el.scrollIntoView({ block: "center", behavior: matchMedia("(prefers-reduced-motion:reduce)").matches ? "auto" : "smooth" }); const f = el.querySelector("[data-ppn]"); if (f) f.focus({ preventScroll: true }); }, set: (k, n) => { setWant(k, n); render(); }, state: () => P, predSet: () => { P.pred = 2; save(); }, banners, input, have, pity, last: () => last };
+    el.scrollIntoView({ block: "center", behavior: matchMedia("(prefers-reduced-motion:reduce)").matches ? "auto" : "smooth" }); const f = el.querySelector("[data-ppn]"); if (f) f.focus({ preventScroll: true }); }, set: (k, n) => { setWant(k, n); render(); }, state: () => P, banners, input, have, pity, last: () => last };
   window.HFHPullSim = { rng, tryOut, compute, REW: C.REW };
   const st = document.createElement("style");
   st.textContent = "#ppTiles{display:contents}#standPanel .pp-tile .field>span{text-transform:none;letter-spacing:0;font-size:.84rem;white-space:nowrap}#standPanel .pp-dia input{font-size:1.5rem;font-weight:800;padding-top:4px;padding-bottom:4px}#ppPanel .pp-lead{margin:0 0 12px}#standPanel .pp-tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px;margin:12px 0}#standPanel .pp-tile{background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.1);border-radius:12px;padding:12px 14px;display:flex;flex-direction:column;gap:4px;min-width:0}#standPanel .pp-tile[hidden]{display:none}" +
@@ -332,8 +329,6 @@
     "#ppPanel .pp-det{margin-top:10px;border:1px solid rgba(255,255,255,.1);border-radius:12px;padding:0 14px}#ppPanel .pp-det summary{cursor:pointer;font-weight:700;padding:12px 0;min-height:44px;box-sizing:border-box}#ppPanel .pp-det>div{padding-bottom:12px}#ppPanel .pp-det h4{margin:10px 0 4px}#ppPanel .pp-det svg{width:100%;height:auto;display:block}#ppPanel .pp-try{list-style:none;padding:0;margin:0;display:grid;gap:6px}#ppPanel .pp-try li{padding:8px 10px;border-radius:8px;background:rgba(255,255,255,.04)}" +
     "@media(max-width:980px){#ppPanel .pp-card{grid-template-columns:76px 1fr}#ppPanel .pp-in,#ppPanel .pp-res{grid-column:1/-1}}@media(max-width:560px){#ppPanel .pp-card{padding:12px;grid-template-columns:60px 1fr;gap:8px 12px}#ppPanel .pp-pic .pp-face,#ppPanel .pp-pic .pp-mem{width:58px;height:58px}#ppPanel .pp-q .h-btn,#ppPanel .pp-bar .h-btn,#ppPanel .pp-more .h-btn,#ppPanel .pp-det .h-btn{min-height:44px}#standPanel .pp-tiles{grid-template-columns:1fr;gap:8px}#standPanel .pp-tile{padding:8px 12px}#ppTiles .pp-tile small{display:none}}";
   document.head.appendChild(st);
-  // Beim ersten Mal mit der neuen Fassung sind Prognosen an: einmal alles neu rechnen, damit oben und hier dieselben Zahlen stehen.
-  // Ist die Unterseite nicht offen, wird erst beim Öffnen gerechnet (HFHDiaRe).
-  const tab = document.getElementById("tab-diamanten"), closed = !!tab && tab.hidden, first = P.pred === 1 && EV() && EV().cfg && EV().cfg();
-  try { if (first) { pred(); if (EV().reset) EV().reset(); window.HFHDia.update(); } else if (!closed) render(); } catch (e) { console.warn("pullplan", e); }
+  // Ist die Unterseite nicht offen, wird erst beim Öffnen gerechnet (HFHDiaRe)
+  const tab = document.getElementById("tab-diamanten"); try { if (!tab || !tab.hidden) render(); } catch (e) { console.warn("pullplan", e); }
 })();

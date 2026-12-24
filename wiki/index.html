@@ -62,7 +62,7 @@ const S = {
    Die Startseite kommt mit dem Kern der Spieldaten aus (lib/hfh-kern.js), jede andere Seite braucht die vollen (lib/hfh-data.js, lib/events.js).
    Die übersetzten Spieltexte dazu (lib/tr-game.js, 1,2 MB, für die Startseite lib/tr-kern-de.js …) braucht nur, wer nicht Englisch liest. */
 window.HFHLade = (() => {
-  const HK = ["herkunft", "herkunft-checks", "herkunft-texte"], VI = ["vidmeta"], EX = ["exercising"], RE = ["banner", "diacore", "membanner", "evpred", "rechner", "diaev", "packs-data", "packs", "pullplan", "diastand", "charplan"];
+  const HK = ["herkunft", "herkunft-checks", "herkunft-texte"], VI = ["vidmeta"], EX = ["exercising"], RE = ["banner", "diacore", "stand", "membanner", "evpred", "rechner", "diaev", "packs-data", "packs", "pullplan", "diastand", "charplan"];
   const PLAN = { wiki: [], teambuilder: ["com"], videos: VI, ccvideos: VI, peakvideos: VI, players: [], memories: [], coaches: [], schools: [], bonds: [], banners: [], releases: [], codes: [],
     events: ["matchguess"], clubcontest: [], formula: ["formel"], sources: HK, substitutions: ["subs"], simacc: ["simacc"], tierlist: [], diamanten: RE, gacha: RE,
     exercising: EX, "exercising-bot": EX, "exercising-karten": EX, artikel: HK };

@@ -99,7 +99,7 @@
       const n = el.dataset.dsp, v = PASS.find((p) => p[0] === n)[1]; let s = st.sources.find((y) => y.name === n);
       if (!s) st.sources.push(s = { name: n, amount: v, freq: "daily", day: 1, date: C.iso(C.dn(st.startDate || "2026-01-01")), on: true, v: true });
       s.on = el.checked; if (el.checked && !(+s.amount > 0)) s.amount = v;
-    } else if (el.dataset.dse) { const c = EV().cfg(); c[el.dataset.dse] = el.checked; if (EV().reset) EV().reset(); if (el.dataset.dse === "pred" && window.HFHPull) window.HFHPull.predSet(); } else return;
+    } else if (el.dataset.dse) { const c = EV().cfg(); c[el.dataset.dse] = el.checked; if (EV().reset) EV().reset(); } else return;
     D().update();
   });
   document.addEventListener("click", (e) => {

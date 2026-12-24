@@ -113,14 +113,8 @@
   const fmt = (s) => dOf(s).toLocaleDateString(L(), { day: "2-digit", month: "2-digit", year: "2-digit" });
   const SRCNAME = { streak2: "Match Streak 2v2", streak3: "Match Streak 3v3", sp: "Character Event" };
 
-  // Einstellungen liegen im Zustand des Rechners (S.ev), damit sie mit "Dein Stand" zusammen gespeichert werden
-  function cfg() {
-    const D = root.HFHDia, S = D && D.state(); if (!S) return null;
-    if (!S.ev || typeof S.ev !== "object") S.ev = { on: true, pred: true, reg: "gl", rank: "", off: {} };
-    if (!S.ev.off) S.ev.off = {};
-    if (S.ev.reg !== "jp") S.ev.reg = "gl";
-    return S.ev;
-  }
+  // Einstellungen {on, pred, reg, rank, off} liegen im Zustand des Rechners (S.ev, lib/rechner.js), damit sie mit "Dein Stand" zusammen gespeichert werden
+  const cfg = () => { const D = root.HFHDia, S = D && D.state(); return S ? S.ev : null; };
   /* Die Events für den Rechner. Abgewählte Prognosen standen bis 23.12.2026 mit der Ortszeit im Schlüssel, jetzt zählt überall die Zeit der
      Tabellen: Den alten Schlüssel hier umschreiben, sonst zählt so eine Prognose wieder mit. */
   function events(c) {
