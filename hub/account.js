@@ -46,7 +46,8 @@
     return (h1 >>> 0).toString(36) + "." + (h2 >>> 0).toString(36) + "." + s.length.toString(36);
   }
   function readMeta() { const m = P(ls.get(META) || "null"); return m && typeof m === "object" ? Object.assign({ uid: "", rev: 0, h: {}, t: 0 }, m, { h: m.h || {} }) : { uid: "", rev: 0, h: {}, t: 0 }; }
-  function saveMeta() { ls.set(META, JSON.stringify(meta)); }
+  const neu = () => dispatchEvent(new Event("hfh:acct"));   // an- oder abgemeldet, frisch abgeglichen: die Übersicht „Ich“ zeichnet sich neu (hub/shell.js)
+  function saveMeta() { ls.set(META, JSON.stringify(meta)); neu(); }
   function snapshot() { const o = {}; ls.keys().filter(tracked).forEach(k => { const v = ls.get(k); if (v !== null && v.length <= MAX_VALUE) o[k] = v; }); return o; }
   const lang = () => (window.hfhHubLang && window.hfhHubLang() === "de") ? "de" : "en";
   const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
@@ -65,7 +66,7 @@
       btn: "Login", title: "Dein Konto", login: "Mit Discord anmelden", why: "Melde dich an, dann sind deine Karten, Teams und Einstellungen auf jedem Gerät gleich: am PC, am Handy und im Browser deiner Wahl.",
       what: "Was mitläuft: Meine Karten und Team-Scanner, CC-Simulator (Teams, Profile, Konten, Inventar), Peak (Inventar, Teams), Team Builder, Diamanten-, Gacha- und Pull-Planer, Codes-Häkchen, Anpassen, Sprache und Profi-Ansicht.",
       privacy: "Gespeichert werden nur deine Discord-ID, dein Anzeigename, dein Avatar und deine Hub-Daten. Kein Passwort, keine E-Mail. Du kannst alles jederzeit exportieren oder löschen. <a href=\"/legal/#privacy\" target=\"_blank\" rel=\"noopener\">Datenschutz</a>",
-      without: "Ohne Login bleibt alles wie bisher nur in diesem Browser.",
+      without: "Ohne Login bleibt alles wie bisher nur in diesem Browser.", whyS: "Freiwillig: dann sind deine Karten und Teams auf jedem Gerät da.",
       off: "Konten sind auf dieser Seite noch nicht eingeschaltet.", other: "Login gibt es auf der Hauptadresse:",
       hi: n => `Angemeldet als <b>${n}</b>`, synced: t => `Zuletzt abgeglichen: ${t}`, never: "Noch nicht abgeglichen", items: (n, kb) => `${n} gespeicherte Einträge (${kb} KB)`,
       syncNow: "Jetzt abgleichen", syncing: "Gleiche ab …", ok: "Alles abgeglichen.", fail: "Abgleich fehlgeschlagen. Versuche es später noch einmal.",
@@ -85,7 +86,7 @@
       btn: "Log in", title: "Your account", login: "Log in with Discord", why: "Log in and your cards, teams and settings are the same on every device: PC, phone and any browser.",
       what: "What syncs: My cards and Team scanner, CC simulator (teams, profiles, accounts, inventory), Peak (inventory, teams), Team Builder, diamond, gacha and pull planners, code check marks, Customize, language and Pro view.",
       privacy: "We only store your Discord ID, display name, avatar and your Hub data. No password, no email. You can export or delete everything at any time. <a href=\"/legal/#privacy\" target=\"_blank\" rel=\"noopener\">Privacy</a>",
-      without: "Without logging in everything stays in this browser only, like before.",
+      without: "Without logging in everything stays in this browser only, like before.", whyS: "Optional: your cards and teams are then there on every device.",
       off: "Accounts are not switched on for this site yet.", other: "Login is available on the main address:",
       hi: n => `Logged in as <b>${n}</b>`, synced: t => `Last synced: ${t}`, never: "Not synced yet", items: (n, kb) => `${n} saved entries (${kb} KB)`,
       syncNow: "Sync now", syncing: "Syncing …", ok: "Everything is synced.", fail: "Sync failed. Please try again later.",
@@ -242,7 +243,7 @@
   }
   const avatarUrl = u => u && u.avatar ? `https://cdn.discordapp.com/avatars/${u.avatar}.png?size=64` : "";
   function paintBtn() {
-    mount();
+    mount(); neu();
     const t = T();
     if (on === null) { btn.hidden = true; return; }
     if (on === false && isMain()) { btn.hidden = true; return; }
@@ -425,5 +426,10 @@
   let lastLang = null;
   setInterval(() => { const l = lang(); if (l !== lastLang) { lastLang = l; if (on !== null) paintBtn(); if (panel.classList.contains("on") && !panel.querySelector("[data-c]")) renderPanel(); } }, 1000);
 
-  window.HFHAccount = { android, ready, open, close, checkHash, sync: () => sync(false), get user() { return user; }, get on() { return on; }, _tracked: tracked, _hash: hash };
+  // Für die Übersicht „Ich“ (hub/shell.js): wer angemeldet ist, sonst was die Anmeldung bringt. "" = hier gibt es keine Konten (Vorschau, offline)
+  function card() {
+    const t = T(); if (!on) return ""; const a = user && avatarUrl(user);
+    return `<div class="cards rows ichk" aria-live="off"><button type="button" class="card" data-acct><span class="ch"><i class="cico" aria-hidden="true">${a ? `<img src="${a}" alt="" referrerpolicy="no-referrer">` : "👤"}</i><b>${user ? esc(user.name) : t.login}</b></span><span class="cd">${user ? (meta.t ? t.synced(new Date(meta.t).toLocaleString(lang())) : t.never) : t.whyS}</span><s aria-hidden="true">→</s></button></div>`;
+  }
+  window.HFHAccount = { android, ready, open, close, card, checkHash, sync: () => sync(false), get user() { return user; }, get on() { return on; }, _tracked: tracked, _hash: hash };
 })();

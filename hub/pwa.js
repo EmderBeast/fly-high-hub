@@ -31,7 +31,7 @@
   const css = `
 #pwaBtn{display:none}#pwaBtn.on{display:inline-flex}#pwaBar{display:none}
 @media (max-width:899px){#pwaBtn.on{display:none}#pwaBar.on{display:flex}}
-#pwaBar{position:fixed;left:8px;right:8px;bottom:calc(var(--bot,0px) + 8px);z-index:35;align-items:center;gap:10px;padding:8px 8px 8px 10px;background:var(--surface,#12293a);color:var(--on,#e8f1f6);border:1px solid var(--line,#2a4558);border-radius:14px;box-shadow:0 6px 24px rgba(0,0,0,.45);font-size:14px}
+#pwaBar{position:fixed;left:8px;right:8px;bottom:calc(var(--bot,0px) + var(--ragt,0px) + 8px);z-index:35;align-items:center;gap:10px;padding:8px 8px 8px 10px;background:var(--surface,#12293a);color:var(--on,#e8f1f6);border:1px solid var(--line,#2a4558);border-radius:14px;box-shadow:0 6px 24px rgba(0,0,0,.45);font-size:14px}
 #pwaBar img{width:36px;height:36px;border-radius:9px;flex:none}#pwaBar .tx{flex:1;min-width:0;display:flex;flex-direction:column;line-height:1.25}#pwaBar .tx span{opacity:.75;font-size:12.5px}
 #pwaBar button{flex:none;border-radius:10px;font:inherit;cursor:pointer;padding:7px 12px;border:1px solid transparent}#pwaBar .go{background:var(--accent,#ffb02e);color:#111;font-weight:700}#pwaBar .x{background:transparent;color:inherit;border-color:var(--line,#2a4558);padding:7px 10px}
 #pwaBox{position:fixed;inset:0;z-index:60;display:none;align-items:flex-end;justify-content:center;background:rgba(0,0,0,.45);padding:12px}

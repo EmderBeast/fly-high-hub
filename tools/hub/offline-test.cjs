@@ -45,12 +45,15 @@ let bad = 0; const ok = (c, t, mehr = "") => { if (!c) bad++; console.log((c ? "
   ok(await warte(start), "die Startseite geht ohne Netz auf", (await rahmen()).slice(0, 200)); let s;
   ok(await warte(() => p.evaluate(() => window.__neuer === 1), 2000), "… mit dem Stand, der zuletzt aus dem Netz kam"); neuer.clear();
   // 2. noch nie geöffnete Seite
-  await p.goto(BASE + KARTE).catch(() => {}); s = await sicht();
+  // Ohne Netz meldet der Browser beim Laden manchmal schon „abgebrochen“, während die Antwort des Service Workers noch unterwegs ist: erst dann wechselt die Seite.
+  // Darum nicht gleich nach dem Laden lesen, sondern bis die erwartete Seite da ist (kommt sie nicht, steht in s, was stattdessen da war)
+  const lade = async (wie, da) => { let s = { h1: "", text: "" }; await wie().catch(() => {}); await warte(async () => da(s = await sicht())); return s; };
+  s = await lade(() => p.goto(BASE + KARTE), s => /offline/i.test(s.h1));
   ok(s.lang === "en" && /offline/i.test(s.h1) && /not saved/.test(s.text) && !/gespeichert/.test(s.text), "unbekannte Seite auf Englisch", JSON.stringify(s).slice(0, 240));
   const weg = await p.evaluate(() => [...document.querySelectorAll("a")].map(a => [a.getAttribute("href"), a.target]));
   ok(weg.length === 1 && weg[0][1] === "_top", "ein Weg zur Startseite, auch aus einem Rahmen", JSON.stringify(weg));
   for (const [l, tl, wort] of [["de", "de", /nicht gespeichert/], ["en", "es", /guardada/], ["en", "fr", /enregistrée/], ["en", "pt", /salva/]]) {
-    await p.evaluate(([l, tl]) => { localStorage.setItem("hfh:lang", l); localStorage.setItem("hfhtools:lang", tl); }, [l, tl]); await p.reload().catch(() => {}); s = await sicht();
+    await p.evaluate(([l, tl]) => { localStorage.setItem("hfh:lang", l); localStorage.setItem("hfhtools:lang", tl); }, [l, tl]); s = await lade(() => p.reload(), s => s.lang === tl);
     ok(s.lang === tl && wort.test(s.text) && !/not saved/.test(s.text), `… und auf ${tl}`, JSON.stringify(s).slice(0, 240));
   }
   // 3. Netz wieder da
