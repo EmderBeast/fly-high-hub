@@ -32,7 +32,7 @@ const inGame = (txt) => { let id = 0; return txt.split("\n").map((l) => {
   return part && id ? l + spiel.player(id, part[1][0] + part[2]) : l;
 }).join("\n"); };
 const OPP = { r: "Receive", p: "Power", q: "Quick", b: "Block" }, OWN = { r: "Power", p: "Block", q: "Receive", b: "Quick" };
-const teamChunks = [], coachLines = [];
+const teamChunks = [], coachLines = [], ccBest = [];
 for (const post of JSON.parse(read("discord", "content.json")).forums["top-teams"].posts) {
   const m = post.key.match(/^cc-(g|jp)-([rpqb])$/); if (!m) continue;
   const reg = m[1] === "g" ? "Global" : "JP", opp = OPP[m[2]], name = `best CC team ${reg} vs ${opp}`;
@@ -40,7 +40,7 @@ for (const post of JSON.parse(read("discord", "content.json")).forums["top-teams
   const why = parts.filter(([t]) => /Why this team works/.test(t)), rest = parts.filter(([t]) => !/Why this team works|Common mistakes/.test(t));
   if (rest.length < 3 || !why.length) throw new Error("Discord-Beitrag unvollständig: " + post.key);
   const B = cc.best(m[1], m[2]), co = B.coach, coach = `${extra.coachNm(co.id)}${co.target ? `, bonus on ${extra.nm(+co.target)}` : ""}`;
-  coachLines.push(`- ${reg} gegen ${opp}: ${coach}`);
+  coachLines.push(`- ${reg} gegen ${opp}: ${coach}`); ccBest.push({ reg, opp, coach });
   const keys = `best cc team club contest ${reg} ${reg === "JP" ? "japan" : ""} vs against ${opp} ${OWN[m[2]]} team lineup subs coach memories potentials settings replacement`.toLowerCase();
   const join = (list) => list.map(([t, d]) => `${t.replace(/^\P{L}+/u, "")}:\n${d}`).join("\n");
   teamChunks.push({ kind: "cc-team", max: 9000, title: `Best CC team ${reg} vs ${opp} (own specialty ${OWN[m[2]]}): lineup and settings`, keys,
@@ -63,7 +63,7 @@ const files = {
 };
 
 // gemessene Memory-Vergleiche, Auswechsel-Wissen, Videos, Simulator gegen echte Matches
-const more = ["memory", "auswechslung", "videos", "genau"].flatMap((f) => require(`./${f}.cjs`)(HUB).chunks);
+const memory = require("./memory.cjs")(HUB), more = [...memory.chunks, ...["auswechslung", "videos", "genau"].flatMap((f) => require(`./${f}.cjs`)(HUB).chunks)];
 // Sätze in Videos, die nicht stimmen: im Wissen steht das Richtige, das Video selbst bleibt, bis es neu gemacht wird
 const VIDFIX = [
   ["When your players with Scoring Ace touch the ball, each PERFECT touch by your team this round increases its power by 20 percent of the corresponding stats, up to 300 percent maximum, lasting 2 net crossings.",
@@ -84,9 +84,32 @@ const news = JSON.parse(read("discord", "update.json")).posts.slice(-3).map((p) 
 const reso = require("./reso.cjs")(HUB).chunks;
 // laufende und kommende Events mit Belohnungen; die kurze Liste (hub.events) kommt in den <today>-Block
 const events = require("./events.cjs")(HUB);
-const chunks = [...wiki.chunks, ...funde.chunks, ...teamChunks, ...cc.chunks, ...extra.chunks, ...reso, ...more, ...news, ...events.chunks];
+// Packs und Pässe, Rating, Anleitungen zu den Seiten: Fragen, zu denen bis 23.12.2026 nichts im Wissen stand
+const help = ["packs", "rating", "ziehen", "programme", "hilfe"].flatMap((f) => require(`./${f}.cjs`)(HUB).chunks);
+// Ranglisten nach Position, aus den beiden Tierlisten
+const cards = new Map(raw.characters.map((c) => [c.id, { name: extra.nm(c.id), rarity: c.rarity, pos: c.pos }]));
+const ranks = require("./rang.cjs").rankings({ cards, release: wiki.release, made: wiki.relMade, cc: cc.tierData, peak: extra.tierData,
+  verdict: (id) => ((extra.chunks.find((c) => c.kind === "cc-soon" && c.id === id) || { text: "" }).text.match(/^Verdict: (.*)$/m) || [])[1] });
+const chunks = [...wiki.chunks, ...funde.chunks, ...teamChunks, ...ranks, ...cc.chunks, ...extra.chunks, ...reso, ...more, ...help, ...news, ...events.chunks];
+// Neue und kommende Karten: Das Urteil für Global steht auch in ihren Tierlisten-Einträgen, gleich in der zweiten Zeile. Anlass: Auf „Lohnt sich Shirabu
+// (Blazing Beach)?“ las der Bot nur seinen Test aus den Japan-Teams, sah das Urteil nicht und rechnete stattdessen fast zwei Minuten selbst.
+for (const [kind, mode, test] of [["cc-soon", "CC", (n) => `${n} CC tier test`], ["peak-soon", "Peak", (n) => `Peak tier list: ${n}`]]) {
+  let n = 0;
+  for (const s of chunks.filter((c) => c.kind === kind)) {
+    const v = (s.text.match(/^Verdict: (.*)$/m) || [])[1], t = chunks.find((c) => c.title === test(s.title.replace(/^.*?: /, "")));
+    if (!v) throw new Error(`${s.title}: Zeile „Verdict: …“ fehlt`);
+    if (t) { t.text = t.text.replace(/\n|$/, `\nFor Global (${mode}): ${v} Numbers: search "${s.title}".\n`).trim(); n++; }
+  }
+  if (!n) throw new Error(`kein Tierlisten-Eintrag zu ${kind}`);
+}
+// Überblicke zu Memories, Potentials, Coaches und kommenden Karten: für Fragen ohne Kartennamen, aus den Einträgen von oben
+chunks.push(...require("./ueberblick.cjs")({ hub: HUB, chunks, cards, release: wiki.release, made: wiki.relMade, cc: cc.tierData, peak: extra.tierData, best: ccBest, memName: memory.memName }));
 const SITE = "https://fly-high-hub.pages.dev/";
-for (const c of chunks) c.text = String(c.text || "").replace(/https:\/\/claude\.ai\/artifact\/Hzk2J5V4nWn73TZ7fp58Mx/g, SITE);
+for (const c of chunks) {
+  c.text = String(c.text || "").replace(/https:\/\/claude\.ai\/artifact\/Hzk2J5V4nWn73TZ7fp58Mx/g, SITE);
+  // Punkt hinter einem Text, der schon mit einem endet ("Awareness EnH.."); Videos bleiben wörtlich
+  if (!/^video/.test(c.kind)) c.text = c.text.replace(/([^.])\.\.(?=\s|$)/g, "$1.");
+}
 // Die Suche (chat-api/hub.js und der Bot) zeigt je Eintrag höchstens max Zeichen, ohne Angabe 3000 (Spieler 5000). Längeres war bisher still
 // abgeschnitten: bei 101 Karten fehlte das Ende des Tierlisten-Tests.
 for (const c of chunks) if (c.text.length > (c.max || (c.kind === "player" ? 5000 : 3000))) {

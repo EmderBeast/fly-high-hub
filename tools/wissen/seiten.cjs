@@ -2,7 +2,7 @@
 // So stimmen Namen und Adressen auch nach einem Umbau der Navigation.
 "use strict";
 const fs = require("fs"), path = require("path"), vm = require("vm");
-module.exports = (dir) => {
+const read = (dir) => {
   const src = fs.readFileSync(path.join(dir, "hub", "shell.js"), "utf8");
   const take = (mark, end) => {
     const i = src.indexOf(mark), j = src.indexOf(end, i);
@@ -12,7 +12,10 @@ module.exports = (dir) => {
   const c = {}; vm.createContext(c);
   vm.runInContext([take("const AREAS = {", "\n  };"), take("const AREA_ORDER = ", ";"), take("const R = [", "\n  ];"), take("const PRETTY = ", ";"),
     "this.out = { AREAS, AREA_ORDER, R, PRETTY };"].join("\n"), c);
-  const { AREAS, AREA_ORDER, R, PRETTY } = c.out, L = [];
+  return c.out;
+};
+module.exports = (dir) => {
+  const { AREAS, AREA_ORDER, R, PRETTY } = read(dir), L = [];
   for (const a of AREA_ORDER) {
     const list = R.filter((r) => r[1] === a); if (!list.length) continue;
     L.push(`**${(AREAS[a].l || AREAS[a]).en}**`);
@@ -21,3 +24,5 @@ module.exports = (dir) => {
   if (L.length < 40) throw new Error("zu wenige Seiten im Menü gefunden");
   return L.join("\n");
 };
+// je Seite: [Schlüssel, Bereich, …, Name deutsch, Name englisch, Beschreibung deutsch, Beschreibung englisch] (für hilfe.cjs)
+module.exports.rows = (dir) => read(dir).R;

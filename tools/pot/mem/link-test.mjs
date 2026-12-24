@@ -1,7 +1,7 @@
 // Test der Build-Links (20.12.2026): /b/<cc|peak>/<id> und /p/…/potentials/<id> liefern Vorschau-Tags mit dem Bild des Builds,
 // unbekannte Karten leiten weiter, jedes Bild aus img/build/index.json liegt im Repo. Run: node tools/pot/mem/link-test.mjs [hub-root]
-import fs from 'fs'; import path from 'path'; import { pathToFileURL } from 'url';
-const ROOT = path.resolve(process.argv[2] || path.join(path.dirname(new URL(import.meta.url).pathname), '..', '..', '..'));
+import fs from 'fs'; import path from 'path'; import { fileURLToPath, pathToFileURL } from 'url';
+const ROOT = path.resolve(process.argv[2] || path.join(path.dirname(fileURLToPath(import.meta.url)), '..', '..', '..'));
 const env = { ASSETS: { fetch: async u => { const f = path.join(ROOT, decodeURIComponent(new URL(u).pathname)); return fs.existsSync(f) ? new Response(fs.readFileSync(f)) : new Response('', { status: 404 }); } } };
 const B = await import(pathToFileURL(path.join(ROOT, 'functions', 'b', '[[path]].js')).href), P = await import(pathToFileURL(path.join(ROOT, 'functions', 'p', '[[path]].js')).href);
 let fails = 0; const ok = (c, m) => { console.log((c ? 'ok   ' : 'FAIL ') + m); if (!c) fails++; };

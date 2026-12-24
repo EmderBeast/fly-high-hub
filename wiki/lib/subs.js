@@ -16,7 +16,7 @@ window.HFH_SUBS = {
     { id: 5506, part: "S1", src: "cap" },
     { id: 5003, part: "R4", src: "tab" },
     { id: 5304, part: "R4", src: "tab" },
-    { id: 5203, part: "S2", src: "tab" },
+    { id: 5203, part: "S2", src: "cap" },
     { id: 5601, part: "R4", src: "tab" },
     { id: 5901, part: "S3", src: "tab" },
     { id: 1104, part: "S3", src: "tab" },
@@ -41,9 +41,9 @@ window.HFH_SUBS = {
     read: [
       ["\"While X is on the court …\"", "Stops when he leaves (game table: condition ComeOnPlayer). What it already gave to others stays for its duration."],
       ["\"… until X leaves the court\"", "Removed the moment he leaves (game table: remove on ToPosition 3)."],
-      ["\"When X leaves the court …\"", "Triggers once when he is subbed off (ToPosition 3). A libero swap does not count as leaving."],
+      ["\"When X leaves the court …\"", "Triggers when he goes off (ToPosition 3): when he is subbed off (44 of 44 recorded cases) and also when the libero takes his place (52 of 52), already at kick-off."],
       ["\"While X is on the bench …\"", "Only works while he is NOT on the court (PlayerPosition without a row)."],
-      ["\"When X enters the court …\"", "Triggers when he comes on (ToPosition 4), so a sub-in gives it again; some parts only on the first entry."],
+      ["\"When X enters the court …\"", "Triggers when he comes on (ToPosition 4), so a sub-in gives it again, and so does coming back after the libero (only 1 recorded case). Whoever starts behind the libero does not get it at kick-off (0 of 13). Some parts only on the first entry."],
       ["\"… for N touches / net crossings / rounds / sets\"", "Keeps running for that time, also after he is gone."],
       ["Nothing about the court", "Watch out: the game tables sometimes have no on-court check although the text says \"on the court\" (see examples). Then it also works from the bench."]
     ],
@@ -58,7 +58,7 @@ window.HFH_SUBS = {
       "The [Spirited] set buff he already has stays; Morale only counts while he is on the court.",
       "When he leaves, the [Fortified] stacks are removed from the opponents.",
       "Awareness −100 % / Strength +60 % on your players lasts \"until he leaves the court\" and is removed then.",
-      "When he leaves (after using his Jump Serve on court): your players get +5 % ATK/DEF Technique (+10 % more with 3+ [Resilient Block]) until he comes back.",
+      "When he leaves (after using his Jump Serve on court): your players get +5 % ATK/DEF Technique (+10 % more with 3+ [Resilient Block]) until he comes back. The libero taking his place triggers it too (12 of 12 captures).",
       "The first time he leaves, the player who comes in gets +15 % DEF Technique for 1 turn and his next receive can't lose the point and is Critical.",
       "[Yearning] stacks are only gained while he is on the BENCH; a typical \"start on bench, sub in later\" card.",
       "+Team Morale every time he enters the court.",
@@ -78,8 +78,9 @@ window.HFH_SUBS = {
         ["Bokuto UR memory: the extra Awakening touches count once he has been on the court, also after he left.", "obs"]
       ] },
       { h: "Libero swaps", items: [
-        ["The libero coming in for a back-row player is not a substitution: it does not use one of the 4 subs and does not trigger \"when he leaves the court\".", "tab"],
-        ["While the libero stands in for him he is not on the court, so his \"while on the court\" parts pause and come back when he returns.", "tab"],
+        ["The libero coming in for a back-row player is not a substitution: it does not use one of the 4 subs.", "tab"],
+        ["But it does count as leaving the court: \"when he leaves the court\" parts trigger when the libero takes his place (52 of 52 recorded cases, all cards alike), also right at kick-off. Most of these matches are not Club Contest.", "cap"],
+        ["While the libero stands in for him he is not on the court, so his \"while on the court\" parts pause (at 5,776 round starts behind the libero not one triggered) and come back when he returns.", "cap"],
         ["The libero only plays on 5 and 6. When the rotation takes him to the front row, he goes out and the player he replaced comes back.", "cap"],
         ["Two players of his role stand on 5 and 6 (usually two middle blockers): he replaces the one with the lower Receive, no matter which of the two spots. All 30 recorded matches with this case fit, but they only show the kick-off and a few different lineups.", "cap"]
       ] },
@@ -91,7 +92,7 @@ window.HFH_SUBS = {
     ],
     openH: "Not settled yet",
     open: [
-      "Do cooldowns of a player on the bench keep running? The private server lets them run (fits the captures slightly better), the CC simulator assumes they stand still for Konoha (School Festival). No clean capture.",
+      "Do cooldowns of a player on the bench keep running? It fits the captures slightly better if they do; the CC simulator assumes they stand still for Konoha (School Festival). No clean capture.",
       "Konoha (School Festival) S3 from the bench: once or several times per match? No capture with him on the bench.",
       "One player report says Aone (After-School) R4 keeps working after a sub-out; not tested."
     ],
@@ -118,9 +119,9 @@ window.HFH_SUBS = {
     read: [
       ["\"While X is on the court …\"", "Hört auf, wenn er geht (Spieltabelle: Bedingung ComeOnPlayer). Was es anderen schon gegeben hat, bleibt für seine Dauer."],
       ["\"… until X leaves the court\"", "Wird entfernt, sobald er geht (Spieltabelle: Entfernen bei ToPosition 3)."],
-      ["\"When X leaves the court …\"", "Löst einmal aus, wenn er ausgewechselt wird (ToPosition 3). Ein Libero-Tausch zählt nicht als Verlassen."],
+      ["\"When X leaves the court …\"", "Löst aus, wenn er rausgeht (ToPosition 3): wenn er ausgewechselt wird (44 von 44 Fällen in Mitschnitten) und auch, wenn der Libero für ihn kommt (52 von 52), schon beim Anpfiff."],
       ["\"While X is on the bench …\"", "Wirkt nur, solange er NICHT auf dem Feld ist (PlayerPosition ohne Reihe)."],
-      ["\"When X enters the court …\"", "Löst aus, wenn er kommt (ToPosition 4); eine Einwechslung gibt es also wieder, manche Teile nur beim ersten Mal."],
+      ["\"When X enters the court …\"", "Löst aus, wenn er kommt (ToPosition 4); eine Einwechslung gibt es also wieder, ebenso die Rückkehr nach dem Libero (nur 1 Fall im Mitschnitt). Wer beim Anpfiff hinter dem Libero steht, bekommt es da noch nicht (0 von 13). Manche Teile nur beim ersten Mal."],
       ["\"… for N touches / net crossings / rounds / sets\"", "Läuft so lange weiter, auch wenn er schon weg ist."],
       ["Kein Wort zum Feld", "Achtung: Die Spieltabellen haben manchmal keine Feld-Prüfung, obwohl der Text \"on the court\" sagt (siehe Beispiele). Dann wirkt es auch von der Bank."]
     ],
@@ -135,7 +136,7 @@ window.HFH_SUBS = {
       "Der [Spirited]-Satz-Buff, den er schon hat, bleibt; Moral zählt nur, solange er auf dem Feld ist.",
       "Wenn er geht, werden die [Fortified]-Stacks bei den Gegnern entfernt.",
       "Wahrnehmung −100 % / Stärke +60 % bei deinen Spielern gilt \"until he leaves the court\" und wird dann entfernt.",
-      "Wenn er geht (und auf dem Feld seinen Sprungaufschlag benutzt hat): deine Spieler bekommen +5 % Angriffs-/Abwehrtechnik (+10 % mehr ab 3 [Resilient Block]), bis er zurückkommt.",
+      "Wenn er geht (und auf dem Feld seinen Sprungaufschlag benutzt hat): deine Spieler bekommen +5 % Angriffs-/Abwehrtechnik (+10 % mehr ab 3 [Resilient Block]), bis er zurückkommt. Kommt der Libero für ihn, löst es auch aus (12 von 12 Mitschnitten).",
       "Beim ersten Verlassen bekommt der eingewechselte Spieler +15 % Abwehrtechnik für 1 Turn, und seine nächste Annahme kann keinen Punkt verlieren und ist kritisch.",
       "[Yearning]-Stacks gibt es nur, solange er auf der BANK sitzt; typische Karte für \"auf der Bank starten, später einwechseln\".",
       "+Team Morale jedes Mal, wenn er das Feld betritt.",
@@ -155,8 +156,9 @@ window.HFH_SUBS = {
         ["Bokuto-UR-Memory: die zusätzlichen Awakening-Kontakte zählen, sobald er einmal auf dem Feld war, auch nachdem er gegangen ist.", "obs"]
       ] },
       { h: "Libero-Tausch", items: [
-        ["Der Libero, der für einen Hinterfeldspieler kommt, ist keine Auswechslung: er verbraucht keinen der 4 Wechsel und löst kein \"when he leaves the court\" aus.", "tab"],
-        ["Solange der Libero für ihn steht, ist er nicht auf dem Feld: seine \"while on the court\"-Teile pausieren und kommen zurück, wenn er wiederkommt.", "tab"],
+        ["Der Libero, der für einen Hinterfeldspieler kommt, ist keine Auswechslung: er verbraucht keinen der 4 Wechsel.", "tab"],
+        ["Er zählt aber als Verlassen: Teile mit \"when he leaves the court\" lösen aus, wenn der Libero für den Spieler kommt (52 von 52 Fällen in Mitschnitten, bei allen Karten gleich), auch gleich beim Anpfiff. Die meisten dieser Matches sind kein Club Contest.", "cap"],
+        ["Solange der Libero für ihn steht, ist er nicht auf dem Feld: seine \"while on the court\"-Teile pausieren (bei 5.776 Rundenstarts hinter dem Libero kam keiner) und kommen zurück, wenn er wiederkommt.", "cap"],
         ["Der Libero spielt nur auf 5 und 6. Bringt ihn die Rotation nach vorn, geht er raus und der ersetzte Spieler kommt zurück.", "cap"],
         ["Stehen zwei Spieler seiner Rolle auf 5 und 6 (meist zwei Mittelblocker), ersetzt er den mit weniger Receive, egal auf welchem der beiden Plätze. Alle 30 Mitschnitte mit diesem Fall passen dazu, sie zeigen aber nur den Anpfiff und wenige verschiedene Aufstellungen.", "cap"]
       ] },
@@ -168,7 +170,7 @@ window.HFH_SUBS = {
     ],
     openH: "Noch nicht geklärt",
     open: [
-      "Laufen Abklingzeiten auf der Bank weiter? Der Private Server lässt sie laufen (passt etwas besser zu den Mitschnitten), der CC-Simulator nimmt für Konoha (School Festival) an, dass sie stehen. Kein sauberer Mitschnitt.",
+      "Laufen Abklingzeiten auf der Bank weiter? Das passt etwas besser zu den Mitschnitten; der CC-Simulator nimmt für Konoha (School Festival) an, dass sie stehen. Kein sauberer Mitschnitt.",
       "Konoha (School Festival) S3 von der Bank: einmal oder mehrmals pro Match? Kein Mitschnitt mit ihm auf der Bank.",
       "Ein Spieler meldet, dass Aone (After-School) R4 nach dem Auswechseln weiterwirkt; nicht getestet."
     ],
