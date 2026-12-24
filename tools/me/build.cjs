@@ -36,7 +36,23 @@ const T2 = C.tier2 || {};
 // Bestteam, mit dem die Tierliste gerechnet ist, nicht ein neueres: neu sagt, dass es stärkere gibt ({gl: {date, from, to}}, Prozent mehr Punkte).
 const AVG = L.listAvg(C), jpTop = Object.fromEntries(OPP.map(o => o[0]).filter(o => AVG['b_g_' + o] && AVG['b_jp_' + o])
   .map(o => [o, Math.round(1000 * AVG['b_jp_' + o] / AVG['b_g_' + o]) / 1000]));
-const neu = Object.fromEntries(Object.keys(C.tl3.base).map(reg => [reg, L.listNew(C, reg)]).filter(x => x[1]).map(([reg, { date, from, to }]) => [reg, { date, from, to }]));
+const neu = Object.fromEntries(Object.keys(C.tl3.base).map(reg => [reg, L.listNew(C, reg)]).filter(x => x[1]).map(([reg, N]) => [reg, neueTeams(reg, N)]));
+// Die neuen Bestteams, die die Tierliste noch nicht kennt, für die Rechnung in me/sparen.js (24.12.2026). Bis dahin hieß es auf „Für dich“ und „Worauf
+// sparen?“ weiter „100 % des stärksten Teams“, obwohl es 13 bis 18 % stärkere gab, und Yaku FF und Shirabu BB, die in allen vieren stehen, kamen dort nicht vor.
+//   m     Punkte des neuen Teams in % des Teams, das in der Tierliste 100 % ist, je Boss: daran misst sich ab jetzt „das stärkste Team“
+//   row   die vier Teams als ein Eintrag wie in der Tierliste (auch dort hat eine Karte je Boss ein eigenes Team). Gezeigt wird das mit dem größten Vorsprung
+//   ohne  {Karte: Prozent, die im Mittel der vier Teams fehlen, wenn auf ihrem Platz der beste andere steht} (BEST_WHY der CC-Seite), ab 1 %
+function neueTeams(reg, { date, from, to, avg }) {
+  const out = { date, from, to }, pre = reg === 'gl' ? 'b_g_' : 'b_jp_', K = Object.keys(avg).filter(k => C.best[k] && k.startsWith(pre)), T = (C.bestAvg || {}).tabs || {}, alt = L.listAvg(C);
+  if (K.length < 4) return out;   // erst wenn alle vier neu sind, ist auch das Mittel über alle Bosse neu
+  const byName = new Map(C.chars.map(c => [c.name.toLowerCase(), c.id])), m = Object.fromEntries(K.map(k => [k.slice(-1), Math.round(1000 * T[k].avg / alt[k]) / 10])), ohne = {};
+  for (const k of K) { const da = new Set(); for (const r of (C.why[k] || {}).rows || []) { const id = byName.get(r.n.toLowerCase()); if (!id) throw new Error(`BEST_WHY ${k}: „${r.n}“ steht nicht in der Kartenliste`); da.add(id); ohne[id] = (ohne[id] || 0) - Math.min(0, r.c || 0) / K.length; }
+    for (const id of new Set(C.best[k].s.concat(C.best[k].li, C.best[k].bench).filter(Boolean))) if (!da.has(id)) throw new Error(`BEST_WHY ${k}: ${id} fehlt, die Zahlen gehören zu einem anderen Team`); }
+  const o = Object.keys(m).sort((a, b) => m[b] - m[a])[0], B = C.best[pre + o], e = B.s.slice(); for (const u of B.subs.slice().sort((a, b) => a.r - b.r)) { const i = e.indexOf(u.out); if (i >= 0) e[i] = u.in; }
+  const main = [...new Set(B.s.concat(e))].filter(Boolean).sort((a, b) => (ohne[b] || 0) - (ohne[a] || 0))[0];
+  return Object.assign(out, { m, row: [main, 'S', 100, 0, OPP.find(x => x[0] === o), B.s, e, B.li, main, { r: 100, p: 100, q: 100, b: 100 }, B.bench.filter(id => !B.s.includes(id) && !e.includes(id)), pre + o],
+    ohne: Object.fromEntries(Object.entries(ohne).filter(x => x[1] >= 1).map(([id, v]) => [id, r1(v)])) });
+}
 const ccOut = { date: T2.date, ver: T2.ver, sim: C.version, gl: tierList(T2.gl), jp: tierList(T2.jp), best: C.best, jpTop, ...(Object.keys(neu).length ? { neu } : {}) };
 
 // ---- Peak: Angriffs- und Abwehr-Teams der Meta mit einfachem Wert (Siegquote gegen die Teams derselben Region)

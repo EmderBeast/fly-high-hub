@@ -62,16 +62,36 @@
   // ---------------------------------------------------------------- Teams
   // bank = wer nur auf der Bank sitzt. Heißt mit Absicht nicht bench: Die Bank von fast jedem JP-Team gibt es in Global noch nicht (Yamaguchi
   // Hw), und need in strongest() würde dann kein JP-Team mehr gelten lassen, obwohl ohne sie nur wenige Prozent fehlen
+  const zeile = x => ({ id: x[0], t: x[1], v: x[2], best: x[4], s: x[5], e: x[6], li: x[7], main: x[8], per: x[9] || {}, bank: x[10] || [] }), mitte = a => a.reduce((x, y) => x + y, 0) / a.length;
+  // Was ist „das stärkste Team“? Die Tierliste zählt in Prozent der Bestteams, mit denen sie gerechnet ist. Gibt es inzwischen stärkere (D.cc.neu, gebaut
+  // von tools/me/build.cjs, seit 24.12.2026), sind die 100 %: Alle Werte werden daran gemessen, und die neuen Teams stehen als eigene Einträge dabei
+  const neuIn = (D, reg) => { const N = (D.cc.neu || {})[reg]; return N && N.m && N.row ? N : null; };
+  function anMarke(r, m) {   // m = {Boss: so viel % macht das neue Team vom alten}
+    const k = Object.keys(m), per = Object.fromEntries(Object.entries(r.per).map(([o, v]) => [o, m[o] ? 100 * v / m[o] : v]));
+    return Object.assign({}, r, { per, v: k.every(o => o in per) ? mitte(k.map(o => per[o])) : 100 * r.v / mitte(k.map(o => m[o])) });
+  }
   function ccRows(D, reg) {
-    return (D.cc[reg] || []).filter(x => x[1] !== 'L').map(x => ({ id: x[0], t: x[1], v: x[2], best: x[4], s: x[5], e: x[6], li: x[7], main: x[8], per: x[9] || {}, bank: x[10] || [] }));
+    const N = neuIn(D, reg), rows = (D.cc[reg] || []).filter(x => x[1] !== 'L').map(zeile);
+    return N ? neueRows(N).concat(rows.map(r => anMarke(r, N.m))) : rows;
+  }
+  // Die neuen Bestteams als Einträge: einmal komplett, dazu mit je einer fehlenden Karte und ohne die, die nur wenig bringen (N.ohne = so viel Prozent
+  // kostet es, wenn dort der beste andere steht). need = was man dafür braucht, tab = Reiter auf der CC-Seite. Zwei fehlende wichtige Karten schätzt hier
+  // niemand, dann zählen wieder die gemessenen Teams der Tierliste
+  function neueRows(N) {
+    const r = zeile(N.row), ids = Object.keys(N.ohne).map(Number), klein = ids.filter(id => N.ohne[id] < 3), gross = ids.filter(id => N.ohne[id] >= 3 && N.ohne[id] < 20), out = [];
+    for (const g of [0, ...gross]) for (let b = 0; b < 1 << klein.length; b++) {
+      const aus = klein.filter((id, i) => b >> i & 1).concat(g || []), f = aus.reduce((a, id) => a * (1 - N.ohne[id] / 100), 1);
+      out.push(Object.assign({}, r, { v: r.v * f, per: Object.fromEntries(Object.entries(r.per).map(([o, v]) => [o, v * f])), need: ids.filter(id => !aus.includes(id)), neu: true, tab: N.row[11] }));
+    }
+    return out;
   }
   // Die JP-Liste zählt in Prozent vom stärksten Team in Japan, und das macht heute etwa 1,65-mal so viele Punkte wie das stärkste in
   // Global (top = D.cc.jpTop, je Gegner). Umgerechnet auf Global, sonst stünde ein Team, das so gut ist wie das beste hier, mit 60 % da.
   function inGlobal(r, top) {
-    const k = Object.keys(top || {}), mean = a => a.reduce((x, y) => x + y, 0) / a.length;
+    const k = Object.keys(top || {});
     if (!k.length) return r;
     const per = Object.fromEntries(Object.entries(r.per).map(([o, v]) => [o, v * (top[o] || 1)]));
-    return Object.assign({}, r, { per, v: k.every(o => o in per) ? mean(k.map(o => per[o])) : r.v * mean(k.map(o => top[o])) });
+    return Object.assign({}, r, { per, v: k.every(o => o in per) ? mitte(k.map(o => per[o])) : r.v * mitte(k.map(o => top[o])) });
   }
   function peakRows(D, reg, side) {
     const want = reg === 'gl' ? 1 : 0;
@@ -91,10 +111,11 @@
   // after(k, x) = {v, r: Team, jp: steht nur in der JP-Liste}, heute = ohne neue Karte, own = bestes Team aus der Liste der eigenen Region
   function strongest(D, reg, has) {
     const cr = ccRows(D, reg), pr = { def: peakRows(D, reg, 'def'), atk: peakRows(D, reg, 'atk') }, mem = t => t.s.concat(t.e || [], t.bench || [], [t.li]);
-    const set = a => new Set(a.filter(Boolean)), inCC = set(cr.flatMap(r => r.s)), inPeak = set(pr.def.concat(pr.atk).flatMap(mem));
+    const set = a => new Set(a.filter(Boolean)), inCC = set(cr.flatMap(r => r.s.concat(r.need || []))), inPeak = set(pr.def.concat(pr.atk).flatMap(mem));
     const J = reg === 'gl' ? (() => {
-      const here = set([...cr.flatMap(mem), ...inPeak]), need = r => Object.assign({}, r, { need: [...set(r.s.concat(r.e || [], (r.bench || []).concat(r.li).filter(id => !here.has(id))))] });
-      const cj = ccRows(D, 'jp').map(r => need(inGlobal(r, D.cc.jpTop))), pj = { def: peakRows(D, 'jp', 'def').map(need), atk: peakRows(D, 'jp', 'atk').map(need) };
+      const here = set([...cr.filter(r => !r.neu).flatMap(mem), ...inPeak]), need = r => Object.assign({}, r, { need: [...set(r.s.concat(r.e || [], (r.bench || []).concat(r.li).filter(id => !here.has(id))))] });
+      const mg = neuIn(D, 'gl'), mj = neuIn(D, 'jp'), top = Object.fromEntries(Object.entries(D.cc.jpTop || {}).map(([o, v]) => [o, v * (mj ? mj.m[o] : 100) / (mg ? mg.m[o] : 100)]));   // jpTop gilt zwischen den Bestteams der beiden Tierlisten
+      const cj = ccRows(D, 'jp').map(r => need(inGlobal(r, top))), pj = { def: peakRows(D, 'jp', 'def').map(need), atk: peakRows(D, 'jp', 'atk').map(need) };
       return { rows: { cc: cj, def: pj.def, atk: pj.atk }, inC: set(cj.flatMap(r => r.s)), inP: set(pj.def.concat(pj.atk).flatMap(mem)) };
     })() : null;
     const val = k => k === 'cc' ? ccVal : pkVal, best = (rows, k, x) => bestOf(rows, id => has(id) || !!x && x.has(id), val(k)), own = (k, x) => best(k === 'cc' ? cr : pr[k], k, x);
@@ -120,7 +141,7 @@
     const geplant = new Set((D.rel.gl || []).filter(b => b[1] >= t).flatMap(b => b[4])), holbar = id => raus(id) || geplant.has(id) || S.inCC.has(id) || S.inPeak.has(id);
     const fehlt = ids => uniq(ids.filter(id => id && !O.has(id)));
     const seite = k => {
-      const v = k === 'cc' ? ccVal : pkVal, mit = jp => r => { const miss = fehlt(r.need || r.s); return Object.assign({}, r, { jp, miss, missB: fehlt((r.e || []).filter(id => !r.s.includes(id) && !miss.includes(id))) }); };
+      const v = k === 'cc' ? ccVal : pkVal, mit = jp => r => { const miss = fehlt(r.need || r.s); return Object.assign({}, r, { jp, miss, missB: fehlt((r.neu ? r.s.concat(r.e, r.li, r.bank) : (r.e || []).filter(id => !r.s.includes(id))).filter(id => !miss.includes(id))) }); };
       const eigen = (k === 'cc' ? S.cr : S.pr[k]).map(mit(false)), alle = eigen.concat(S.J ? S.J.rows[k].map(mit(true)).filter(r => r.miss.every(holbar)) : []).sort((a, b) => v(b) - v(a));
       const ok = alle.filter(r => !r.miss.length), best = ok[0] || null, base = best ? v(best) : 0, wer = r => r.s.slice().sort().join(), gain = new Map(), paar = new Map(), nah = new Map(), welche = r => r.miss.slice().sort().join();
       for (const r of alle) {
@@ -233,8 +254,8 @@
     function pairOf(id, than) {
       let best = null;
       for (const r of cr) {
-        if (!r.s.includes(id) || r.v <= than + MIN_GAIN) continue;
-        const miss = [...new Set(r.s.filter(x => x && x !== id && !has(x)))];
+        const wer = r.need || r.s; if (!wer.includes(id) || r.v <= than + MIN_GAIN) continue;
+        const miss = [...new Set(wer.filter(x => x && x !== id && !has(x)))];
         if (miss.length !== 1) continue;
         if (!best || r.v > best.r.v) best = { y: miss[0], r, d: r.v - heute.cc.v };
       }
@@ -268,7 +289,7 @@
     // ---- Wunschliste: SP-Karten, die er nicht hat und die nicht im Plan-Zeitraum kommen (z. B. Rerun Bokuto ScF)
     const candIds = new Set(cands.map(c => c.id)), wish = [];
     const all = new Set(), raus = erschienen(D, now);
-    for (const t of cr.concat(pr.def, pr.atk, J ? J.rows.cc.concat(J.rows.def, J.rows.atk) : [])) t.s.concat(t.e || []).forEach(id => id && all.add(id));
+    for (const t of cr.concat(pr.def, pr.atk, J ? J.rows.cc.concat(J.rows.def, J.rows.atk) : [])) t.s.concat(t.e || [], t.need || []).forEach(id => id && all.add(id));
     for (const id of all) {
       const c = D.cards[id]; if (!c || c[1] !== 'SP' || has(id) || candIds.has(id)) continue;
       if (reg === 'gl' && !raus(id)) continue;

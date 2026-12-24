@@ -15,7 +15,9 @@
    - „Für dich“ und „Banner-Wert“ nennen für jede Karte denselben Gewinn wie der Plan, auch wenn sie ein Team aus der JP-Liste vollständig macht
    - und die Karte, die laut „Für dich“ am meisten bringt, steht auch bei „Worauf sparen?“: im Plan oder unter „falls sie wiederkommen“
    - der Kurztext passt in eine Discord-Nachricht
-   - Resonanztausch: Karten, die nur in der JP-Liste stehen, haben dort auch ihre Messung */
+   - Resonanztausch: Karten, die nur in der JP-Liste stehen, haben dort auch ihre Messung
+   - gibt es stärkere Bestteams als die der Tierliste (D.cc.neu, 24.12.2026), sind die 100 %: Alle Werte zählen daran, und wem nur eine Karte aus den neuen
+     Teams fehlt, dem nennt die Seite genau die. Vorher hieß es „100,4 % des stärksten Teams“, und Yaku FF kam nirgends vor */
 'use strict';
 const fs = require('fs'), path = require('path'), vm = require('vm');
 const ROOT = path.resolve(process.argv[2] || path.join(__dirname, '..', '..')), rd = p => fs.readFileSync(path.join(ROOT, p), 'utf8');
@@ -105,9 +107,12 @@ const rechne = jpTop => { const r = S.plan(klein(jpTop), konto(OWN)); return { r
 
 // ---------------------------------------------------------------- 4. Bestteams als Konto, dazu die Karten, die zu einem JP-Team noch fehlen: Kein Plan verspricht mehr, als geht
 {
-  const mean = a => a.reduce((x, y) => x + y, 0) / a.length, inGl = x => mean(['r', 'p', 'q', 'b'].map(o => x[9][o] * top[o]));
+  const mean = a => a.reduce((x, y) => x + y, 0) / a.length, N = (D.cc.neu || {}).gl && D.cc.neu.gl.m ? D.cc.neu.gl : null, je = (x, f) => mean(['r', 'p', 'q', 'b'].map(o => x[9][o] * f(o) / (N ? N.m[o] / 100 : 1)));
+  const inGl = x => je(x, o => top[o]), hierGl = x => N ? je(x, () => 1) : x[2];
+  // die neuen Bestteams: nichts fehlt, oder eine wichtige Karte (3 bis 20 %) und beliebige, die wenig bringen
+  const neueT = has => { if (!N) return 0; const f = Object.keys(N.ohne).filter(id => !has(+id)), g = f.filter(id => N.ohne[id] >= 3); return g.length > 1 || g.some(id => N.ohne[id] >= 20) ? 0 : 100 * f.reduce((a, id) => a * (1 - N.ohne[id] / 100), 1); };
   const hier = new Set([...D.cc.gl.filter(x => x[1] !== 'L').flatMap(x => [...x[5], ...x[6], x[7]]), ...[...D.peak.def, ...D.peak.atk].filter(t => t.g === 1).flatMap(t => [...t.s, ...(t.e || []), ...(t.bench || []), t.li])]);   // Karten, die in den Global-Listen stehen
-  const best = has => Math.max(0, ...D.cc.gl.filter(x => x[1] !== 'L' && x[5].every(id => !id || has(id))).map(x => x[2]), ...D.cc.jp.filter(x => x[1] !== 'L' && [...x[5], ...x[6], hier.has(x[7]) ? 0 : x[7]].every(id => !id || has(id))).map(inGl));
+  const best = has => Math.max(0, neueT(has), ...D.cc.gl.filter(x => x[1] !== 'L' && x[5].every(id => !id || has(id))).map(hierGl), ...D.cc.jp.filter(x => x[1] !== 'L' && [...x[5], ...x[6], hier.has(x[7]) ? 0 : x[7]].every(id => !id || has(id))).map(inGl));
   const neu = new Set(S.upcoming(D, 'gl', NOW).map(c => c.id)), viel = [], heute = [], satz = [], unnuetz = [], laenge = []; let n = 0, mitJp = 0, ganz = 0;
   const cards = x => [...x[5], ...x[6], x[7]].filter(Boolean);
   // jede Rechnung dauert etwa 0,1 s: darum jedes 9. Bestteam mit jedem 9. JP-Team, das eine kommende Karte braucht
@@ -152,5 +157,19 @@ const rechne = jpTop => { const r = S.plan(klein(jpTop), konto(OWN)); return { r
   ok(!heute.length, `der Gewinn zählt immer vom besten Team von heute, egal aus welcher Liste${liste(heute)}`);
   ok(!laenge.length && ganz > 2000, `jeder Text passt in eine Discord-Nachricht (höchstens 1.900 Zeichen, ungekürzt bis ${ganz}) und nennt Stand und Plan für CC und Peak${liste(laenge)}`);
   ok(!satz.length, `in jedem Text steht überall derselbe Stand von heute${liste(satz)}`);
+}
+
+// ---------------------------------------------------------------- 5. Neue Bestteams, die die Tierliste noch nicht kennt
+if ((D.cc.neu || {}).gl && D.cc.neu.gl.m) {
+  const N = D.cc.neu.gl, T = C.bestAvg.tabs, name = id => D.cards[id][0], da = new Map(D.rel.chars.map(x => [x[0], x[1]])), alle = Object.keys(D.cards).map(Number).filter(id => !da.has(id) || da.get(id) && da.get(id) <= NOW.toISOString()), stand = (O, now = NOW) => { const u = S.overview(D, 'gl', new Set(O), now).cc, r = S.plan(D, konto(O, now)); return { u, r, v: u.base, g: new Map(u.gains.map(x => [x.id, x.d])) }; };
+  ok(['r', 'p', 'q', 'b'].every(o => Math.abs(N.m[o] - 100 * T['b_g_' + o].avg / avg['b_g_' + o]) < 0.06) && Object.values(N.m).every(v => v >= 100 + N.from - 1 && v <= 100 + N.to + 1), `Vorsprung der neuen Teams je Boss: ${JSON.stringify(N.m)} (auf der CC-Seite steht ${N.from} bis ${N.to} %)`);
+  const im = id => ['r', 'p', 'q', 'b'].filter(o => { const t = D.cc.best['b_g_' + o]; return t.s.concat(t.li, t.bench).includes(id); }).length; ok(Object.keys(N.ohne).every(id => im(+id) > 0) && N.ohne[N.row[8]] > 30 && D.cc.best[N.row[11]].s.join() === N.row[5].join(), `${Object.keys(N.ohne).length} Karten zählen in den neuen Teams: ${Object.entries(N.ohne).sort((a, b) => b[1] - a[1]).map(([id, v]) => name(id) + ' ' + v).join(', ')}`);
+  const voll = stand(alle); ok(Math.abs(voll.v - 100) < 0.01 && voll.u.best.tab && !voll.u.gains.length, `alle ${alle.length} Karten, die es in Global gibt: ${f1(voll.v)} % des stärksten Teams, keine Karte bringt noch etwas`);
+  const mies = []; for (const id of Object.keys(N.ohne).map(Number).filter(id => N.ohne[id] < 20)) { const x = stand(alle.filter(y => y !== id)), soll = 100 - N.ohne[id];   // das beste Team der Tierliste kann ohne die Karte schon besser sein
+    if (x.u.best.tab ? Math.abs(x.v - soll) > 0.06 : x.v < soll) mies.push(`${name(id)}: ${f1(x.v)} % statt ${f1(soll)}`); if (Math.abs((x.g.get(id) || 0) - (100 - x.v)) > 0.06) mies.push(`${name(id)}: ${f1(x.v)} %, Gewinn ${x.g.get(id)}`); }
+  ok(!mies.length, `fehlt eine einzelne Karte, nennt „Für dich“ sie mit ihrem Wert${mies.length ? ' – ' + mies.join('; ') : ''}`);
+  // ohne die neuen Karten zählen die Teams der Tierliste, gemessen an den neuen: das beste davon macht 100 / 115 = 87 %
+  const alt = stand(alle.filter(id => !(N.ohne[id] >= 3) || D.cc.gl[0][5].includes(id))), vor = Math.max(...D.cc.gl.map(x => x[2])); ok(alt.v < vor - 8 && alt.v > 100 * vor / (N.to + 105) && !alt.u.best.tab, `nur die Teams der Tierliste: ${f1(alt.v)} % statt ${f1(vor)} %`);
+  ok(S.plan(Object.assign({}, D, { cc: Object.assign({}, D.cc, { neu: undefined }) }), konto(alle, NOW)).cc.now.v > 99, 'eine Datendatei ohne die neuen Teams rechnet wie vorher');
 }
 console.log(bad ? `\n${bad} Fehler` : '\nAlles ok'); process.exit(bad ? 1 : 0);

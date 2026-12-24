@@ -50,6 +50,7 @@ function cc(html) {
     bestAvg: jsonAfter(html, 'HFH.BEST_AVG =') || null,
     // mit welchen Bestteams die Tierliste gerechnet ist (Fassungen der Reiter), und was seitdem neuer ist (um wie viel besser, Punkte der Teams davor)
     tl3: { base: jsAfter(html, 'const TL3_BASE =') || {}, neu: jsAfter(html, 'const TL3_NEW =') || {} },
+    why: jsonAfter(html, 'const BEST_WHY =') || {},   // je Reiter: was es kostet, wenn ein anderer auf dem Platz steht (rows: n = Name, c = Prozent)
     glRelease: jsAfter(html, 'HFH.GL_RELEASE =') || {},
     chars: (data.characters || []).map(c => ({ id: c.id, name: c.name, pos: c.pos, rarity: c.rarity, school: c.school, spec: c.specialty || [] })),
     best

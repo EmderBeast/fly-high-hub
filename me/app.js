@@ -55,6 +55,12 @@
   // (HFHSave.overview in me/sparen.js: auf allen Seiten dieselbe Rechnung wie bei „Worauf sparen?“)
   const plaene = (reg, O) => HFHSave.overview(D, reg, O);
   const jpNote = r => r.jp ? T('gemessen mit JP-Teams', 'measured with JP teams') : '';
+  // Seit es stärkere Bestteams gibt als die, mit denen die Tierliste gerechnet ist (D.cc.neu), sind die neuen 100 %: Dieselben Karten stehen dann mit
+  // einer kleineren Zahl da als gestern. Ein Satz dazu, sonst sieht es aus, als wäre das eigene Team schlechter geworden
+  const neuNote = reg => { const N = (D.cc.neu || {})[reg]; return N && N.m ? `<p class="small muted">${T(`Seit ${esc(N.date)} gibt es Bestteams mit ${N.from} bis ${N.to} % mehr Punkten. 100 % meint jetzt sie. Steht hier weniger als vorher, ist dein Team nicht schwächer geworden.`, `Since ${esc(N.date)} there are best teams with ${N.from} to ${N.to}% more points, and 100% now means those. If you see a lower number than before, your team hasn’t become weaker.`)} <a href="#" data-go="#cc/meta">${T('Neue Bestteams ansehen', 'See the new best teams')}</a></p>` : ''; };
+  // In wie vielen der vier Bestteams (eins je Boss-Typ) steht die Karte?
+  const bestTxt = (id, reg) => { const n = inBest(id, reg); return n ? n === 4 ? T('spielt in allen 4 Bestteams', 'plays in all 4 best teams') : T(`spielt in ${n} von 4 Bestteams`, `plays in ${n} of 4 best teams`) : ''; };
+  const inBest = (id, reg) => ['r', 'p', 'q', 'b'].filter(o => { const t = (D.cc.best || {})[`b_${reg === 'gl' ? 'g' : 'jp'}_${o}`]; return t && t.s.concat(t.li, (t.subs || []).map(x => x.in)).includes(id); }).length;
   // Peak nach dem Plan, Abwehr und Angriff einzeln: Das Mittel sagt nichts, solange eine Seite noch kein Team hat
   const peakSeite = (pl, heute, k) => { const d = pl[k] - heute[k].v; return { v: pl[k], d, neu: !(heute[k].v > 0), besser: d >= 0.05, lab: k === 'def' ? T('Abwehr', 'defense') : T('Angriff', 'attack') }; };
 
@@ -76,7 +82,7 @@
   // Memories, Wechseln und Coach; die Aufstellung daneben ist die Rückfallebene. opt.duel = Teams gegeneinander stellen, opt.more = das zweite, opt.reg = Region, opt.back = Adresse für „Zurück“
   function toCC(r, label, opt = {}) {
     const one = (r, name) => { const slots = {}, subs = r.s.map((id, i) => id && r.e && r.e[i] && r.e[i] !== id ? { r: 1, out: id, in: r.e[i] } : null).filter(Boolean); r.s.forEach((id, i) => { slots[i + 1] = id || null; });
-      return { name, pt: r.id, sp: r.best, from: r.jp ? 'jp' : undefined, team: { slots, libero: r.li || null, bench: [...new Set((r.e || []).concat(r.bank || r.bench || []).filter(id => id && id !== r.li && !r.s.includes(id)))].slice(0, 6), subs, coach: null } }; };
+      return { name, pt: r.id, sp: r.best, tab: r.tab, from: r.jp ? 'jp' : undefined, team: { slots, libero: r.li || null, bench: [...new Set((r.e || []).concat(r.bank || r.bench || []).filter(id => id && id !== r.li && !r.s.includes(id)))].slice(0, 6), subs, coach: null } }; };
     ls.set('hfh:scan:handoff', Object.assign({ v: 2, t: Date.now(), src: 'me', reg: opt.reg || P.reg, run: true, est: 0, vals: {} }, one(r, label || 'For you'), opt.duel ? { duel: 1, back: opt.back } : {}, opt.more ? { more: [one(opt.more.r, opt.more.name)] } : {}));
     toast(opt.more ? T('Teams gehen an den CC-Simulator …', 'Sending the teams to the CC simulator …') : T('Team geht an den CC-Simulator …', 'Sending the team to the CC simulator …'));
     setTimeout(() => go('#cc/lineup'), 300);
@@ -117,7 +123,8 @@
       h += `<div class="box hi"><div class="row"><div><div class="big">${pc(r.v)}</div><div class="small muted">${T('des stärksten Teams im Spiel', 'of the strongest team in the game')} (${reg === 'gl' ? 'Global' : 'JP'}, ${T('Mittel der 4 Boss-Specialties', 'average of the 4 boss specialties')})${jpNote(r) && ' · ' + jpNote(r)}</div></div><span class="sp"></span>
         <button type="button" class="btn pri" data-cc="best">▶ ${T('Im CC-Simulator öffnen', 'Open in CC simulator')}</button></div>
         <div class="bar" style="margin:10px 0 4px"><i style="width:${Math.max(3, Math.min(100, r.v))}%"></i></div>
-        ${teamHtml(r.s, r.e, r.li, O, { bench: r.bank, note: T(`Das eigene Bestteam von <b>${esc(name(r.id))}</b> (Hauptangreifer ${esc(name(r.main))}). Je Boss: ${perHtml(r.per)}.`, `<b>${esc(name(r.id))}</b>’s own best team (main scorer ${esc(name(r.main))}). Per boss: ${perHtml(r.per)}.`) + (r.missB.length ? ' ' + T(`Für die Wechsel fehlen dir ${r.missB.map(name).join(', ')} – ohne sie etwas weniger.`, `You’re missing ${r.missB.map(name).join(', ')} for the subs – a bit less without them.`) : '') })}
+        ${teamHtml(r.s, r.e, r.li, O, { bench: r.bank, note: T(`Das eigene Bestteam von <b>${esc(name(r.id))}</b> (Hauptangreifer ${esc(name(r.main))}). Je Boss: ${perHtml(r.per)}.`, `<b>${esc(name(r.id))}</b>’s own best team (main scorer ${esc(name(r.main))}). Per boss: ${perHtml(r.per)}.`) + (!r.missB.length ? '' : ' ' + (r.neu ? T(`Dir fehlt noch ${r.missB.map(name).join(', ')}. Gerechnet ist mit dem besten anderen auf dem Platz.`, `You’re still missing ${r.missB.map(name).join(', ')}. The number assumes the best other card in that spot.`) : T(`Für die Wechsel fehlen dir ${r.missB.map(name).join(', ')} – ohne sie etwas weniger.`, `You’re missing ${r.missB.map(name).join(', ')} for the subs – a bit less without them.`))) })}
+        ${neuNote(reg)}
         <p class="small muted">${T('Der Simulator rechnet mit vollen Werten (Level 80, Potentials nach Guide). Mit deinen echten Werten im CC-Simulator prüfen.', 'The simulator assumes full builds (level 80, potentials from the guide). Check it with your real values in the CC simulator.')}</p></div>`;
       if (cp.alt.length) h += `<details class="more"><summary>${T('Andere Teams, die du schon stellen kannst', 'Other teams you can already field')}</summary>${cp.alt.map((r, i) => `<div class="box"><div class="row"><b>${pc(r.v)}</b><span class="muted small">${T('Bestteam von', 'best team of')} ${esc(name(r.id))}${jpNote(r) && ' · ' + jpNote(r)}</span><span class="sp"></span><button type="button" class="btn sm" data-cc="alt${i}">▶ CC</button></div>${teamHtml(r.s, r.e, r.li, O, { bench: r.bank })}</div>`).join('')}</details>`;
     } else {
@@ -242,10 +249,11 @@
         else if (tj) v = `<span class="muted">±0<small>${T('gemessen mit JP-Teams', 'measured with JP teams')}</small></span>`;
         else if (tl) v = `<span class="muted">±0<small>${T('unter 1 % für dich', 'under 1% for you')}</small></span>`;
         else v = `<span class="muted small">${T('noch nicht gemessen', 'not measured yet')}</span>`;
-        h += `<div class="li r-${esc(c[1])}"><span class="hd"><img src="${head(id)}" alt="" loading="lazy"></span><span class="t"><b>${tl ? `<span class="tier t-${esc(tl[1])}" title="${tj ? 'JP' : ''}">${esc(tl[1])}${tj ? ' JP' : ''}</span>` : ''}${esc(c[0])}</b><small>${esc(c[1])} · ${esc(c[2])} · ${esc(c[3])}${g ? ' · ' + T('Bestteam von', 'best team of') + ' ' + esc(name(g.r.id)) : ''}${n && !has && peakTxt(id) ? ' · <span class="good">' + peakTxt(id) + '</span>' : ''}</small></span><span class="v">${v}</span></div>`;
+        h += `<div class="li r-${esc(c[1])}"><span class="hd"><img src="${head(id)}" alt="" loading="lazy"></span><span class="t"><b>${tl ? `<span class="tier t-${esc(tl[1])}" title="${tj ? 'JP' : ''}">${esc(tl[1])}${tj ? ' JP' : ''}</span>` : ''}${esc(c[0])}</b><small>${esc(c[1])} · ${esc(c[2])} · ${esc(c[3])}${g ? ' · ' + T('Bestteam von', 'best team of') + ' ' + esc(name(g.r.id)) : ''}${bestTxt(id, reg) ? ' · ' + bestTxt(id, reg) : ''}${n && !has && peakTxt(id) ? ' · <span class="good">' + peakTxt(id) + '</span>' : ''}</small></span><span class="v">${v}</span></div>`;
       });
       h += `</div></div>`;
     });
+    if (n) h += neuNote(reg);
     h += `<p class="small muted">${T('Release-Plan aus den Spieltabellen', 'Release plan from the game tables')} (${esc(D.rel.made || '')}). <a href="#" data-go="#wiki/banners">${T('Alle Banner', 'All banners')}</a></p>`;
     el.innerHTML = h;
   }
@@ -326,6 +334,7 @@
           v = c.cc >= 1 ? (heute.v > 0 ? '+' + pc(c.cc) : T('macht komplett: ', 'completes: ') + pc(c.ccRow.v)) : (c.ccMeasured ? '±0' : T('nicht gemessen', 'not measured'));
           if (c.ccJp && c.ccMeasured) v += `<small>${T('gemessen mit JP-Teams', 'measured with JP teams')}</small>`;
           if (c.ccRow && c.cc >= 1) why = T(`Bestteam von ${esc(name(c.ccRow.id))}`, `${esc(name(c.ccRow.id))}’s best team`) + (c.ccRow.main ? T(`, Hauptangreifer ${esc(name(c.ccRow.main))}`, `, main scorer ${esc(name(c.ccRow.main))}`) : '') + ' · ' + perHtml(c.ccRow.per);
+          const bt = bestTxt(c.id, reg); if (bt) why += (why ? ' · ' : '') + bt;
           if (c.pair) why += (why ? ' · ' : '') + T(`mit ${esc(name(c.pair.y))} dazu: ${pc(c.pair.r.v)}`, `plus ${esc(name(c.pair.y))}: ${pc(c.pair.r.v)}`);
         } else {
           v = c.pDef >= 1 || c.pAtk >= 1 ? `${T('Abw.', 'Def')} ${pp(c.pDef)}<small>${T('Angr.', 'Atk')} ${pp(c.pAtk)}</small>` : (c.peakMeasured ? '±0' : T('in keinem Peak-Team gemessen', 'in no measured Peak team'));
@@ -336,7 +345,7 @@
         if (c.price) why += (why ? ' · ' : '') + oth + ' · ' + T(`Preis ≤${c.price.pulls} Züge`, `cost ≤${c.price.pulls} pulls`) + (c.price.tix ? ` (${c.price.tix} ${T('Tickets', 'tickets')}${c.price.dia ? ' + ' + nf(c.price.dia) + ' 💎' : ''})` : ` (${nf(c.price.dia)} 💎)`);
         return `<div class="li r-${esc(card(c.id)[1])}${inPlan ? ' hi' : ''}"><span class="hd"><img src="${head(c.id)}" alt="" loading="lazy"></span><span class="t"><b>${inPlan ? '✅ ' : ''}${esc(name(c.id))}${c.rr ? ' <span class="tier">RERUN</span>' : ''}</b><small>${when(c)}${why ? ' · ' + why : ''}</small></span><span class="v">${v}</span></div>`;
       }).join('');
-      return `<div class="box${pl && pl.pick.length ? ' hi' : ''}"><h2 style="margin-top:0">${ttl}</h2><p class="small">${now}</p>${rec}<div class="list">${rows || `<p class="muted small">${T('Keine kommenden SP-Banner, die dir fehlen.', 'No upcoming SP banners you are missing.')}</p>`}</div></div>`;
+      return `<div class="box${pl && pl.pick.length ? ' hi' : ''}"><h2 style="margin-top:0">${ttl}</h2><p class="small">${now}</p>${isCC ? neuNote(reg) : ''}${rec}<div class="list">${rows || `<p class="muted small">${T('Keine kommenden SP-Banner, die dir fehlen.', 'No upcoming SP banners you are missing.')}</p>`}</div></div>`;
     };
     h += `<div class="cols">${planBox('cc')}${planBox('pk')}</div>`;
     if (R.cc.plan && R.peak.plan && R.cc.plan.pick.join() !== R.peak.plan.pick.join() && R.both) h += `<p class="small">${T('Spielst du beides? Bester gemeinsamer Plan:', 'Playing both? Best shared plan:')} <b>${R.both.pick.length ? R.both.pick.map(name).map(esc).join(' + ') : T('sparen', 'save')}</b>.</p>`;
