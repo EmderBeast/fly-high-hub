@@ -189,7 +189,7 @@
     const B = !b || b[PROFILES] === undefined || b[ACCOUNTS] === undefined ? undefined : isObj(b[PROFILES]) ? book(b[PROFILES], b[ACCOUNTS], { cur: "a1", list: [], data: {} }) : null;
     // Kennungen vergibt jedes Gerät selbst (cc/konten.js). Im Konto (A) behält jeder Account seine, dort kennen ihn auch die anderen Geräte. Hier (H) richtet
     // sich danach: Dasselbe Spielkonto (sameGame) heißt wie dort. Trägt dort ein anderer Account dieselbe Kennung, bekommt der von hier eine neue.
-    const H = c.mine ? X : Y, A = c.mine ? Y : X, entry = (o, id) => o.list.find(e => e.id === id) || {}, known = (o, id) => numbers(entry(o, id)).length, same = (o, i, p, j) => sameGame(entry(o, i), entry(p, j)), sum = (o, id) => digest(profile, o.accs[id]);
+    const H = c.mine ? X : Y, A = c.mine ? Y : X, entry = (o, id) => o.list.find(e => e.id === id) || {}, known = (o, id) => numbers(entry(o, id)).length, sum = (o, id) => digest(profile, o.accs[id]);
     const to = c.ids = {}, used = id => Object.values(to).includes(id), old = id => !!B && has(B.accs, id), now = id => to[id] || id;
     // Wer sein Spielkonto nicht kennt: Neu auf beiden Seiten ist es nur derselbe Account, wenn Name und Inhalt gleich sind. Fehlt der gemeinsame Stand, kann
     // er inzwischen hier umbenannt und dort geändert sein: Dann genügt der Name, ein gemeinsames Team oder dass einer leer ist.
@@ -197,6 +197,9 @@
       if (nameOf(entry(H, id)) === nameOf(entry(A, id))) return B === undefined || like(sum(H, id), sum(A, id));
       const h = built(H, id), a = built(A, id); return B === undefined && (!h.length || !a.length || h.some(t => a.includes(t)));
     };
+    // Spielen auf einem Handy zwei, sagt seine Nummer allein nicht, wer gemeint ist. Dann ist es nur derselbe Account, wenn er es beim letzten Abgleich schon war
+    const real = e => numbers(e).filter(k => !PHONE.test(k)), alone = k => new Set(H.list.concat(A.list).filter(e => numbers(e).includes(k)).flatMap(real)).size < 2;
+    const same = (o, i, p, j) => { const e = entry(o, i), f = entry(p, j); return sameGame(e, f) && (i === j && old(i) || real(e).some(k => real(f).includes(k)) || numbers(e).some(k => numbers(f).includes(k) && alone(k))); };
     for (const { id } of H.list) { const twin = known(H, id) && !same(H, id, A, id) && A.list.find(e => same(H, id, A, e.id) && !same(H, e.id, A, e.id) && !used(e.id)); if (twin) to[id] = twin.id; }
     for (const { id } of H.list) {
       if (to[id]) continue;
@@ -523,19 +526,20 @@
   // Setzt jemand den CC-Simulator zurück, ist danach auch im Konto alles weg. Vorher liegt dort eine Sicherung (safe). War der Hub dabei nicht offen (der Simulator
   // hat eine eigene Adresse), sagt es ihm der Simulator (RESET), oder es fehlt einfach alles. Dann kommt die Sicherung aus dem Konto, bevor etwas hochgeht (bare)
   const RESET = "hfh:acct:reset"; let safe = false;
-  const bare = items => { if (ls.get(RESET) !== null) return true; if (ls.get(PROFILES) !== null) safe = false; return !safe && items.some(i => i.k === PROFILES && i.v === null); };
+  const bare = items => { const r = ls.get(RESET); if (r !== null && !spare.some(e => e.id === r)) return true; if (ls.get(PROFILES) !== null) safe = false; return !safe && items.some(i => i.k === PROFILES && i.v === null); };
   function keep(texts, why) {   // why: „reset“ = nicht die andere Fassung, sondern alles vor dem Zurücksetzen
     if (!meta.uid) return; if (why) { ls.set(RESET, null); safe = true; } const data = {}; for (const k in texts) if (texts[k] !== null && (!why || tracked(k))) data[k] = texts[k];
     if (data[PROFILES]) {   // vollständig zurückholbar, aber ohne „Beste Teams“ (groß, der Simulator legt sie selbst neu an)
       const v = P(data[PROFILES]); if (isObj(v)) { delete v.best; data[PROFILES] = J(v); } if (!data[ACCOUNTS]) data[ACCOUNTS] = J(solo);
     }
-    if (why && !data[PROFILES]) return; const e = { uid: meta.uid, id: Math.random().toString(36).slice(2), data, why }; if (!ls.set(LOST, J(lostList().concat([e])))) spare.push(e);
+    if (why && !data[PROFILES]) return; const e = { uid: meta.uid, id: Math.random().toString(36).slice(2), data, why }; if (ls.set(LOST, J(lostList().concat([e])))) return;
+    spare.push(e); if (why) ls.set(RESET, e.id);   // geht dieser Tab zu, bevor sie im Konto liegt, holt sie der nächste von dort
   }
   async function deliver() {
     for (let e; joined() && (e = waiting()[0]);) {
       const names = [...new Set(Object.keys(e.data).map(keyName))].join(", ");
-      try { await api("backups", { label: `${e.why ? T().bkReset : "⇄ " + T().bkSync + ": " + names} · ${new Date().toLocaleString(lang())}`, data: e.data, uid: e.uid }); } catch (f) { if (f.status !== 413 && f.status !== 400) throw f; handled.add(e.id); continue; }
-      handled.add(e.id); const L = lostList().filter(z => z.id !== e.id); ls.set(LOST, L.length ? J(L) : null); spare = spare.filter(z => z.id !== e.id);
+      let ok = true; try { await api("backups", { label: `${e.why ? T().bkReset : "⇄ " + T().bkSync + ": " + names} · ${new Date().toLocaleString(lang())}`, data: e.data, uid: e.uid }); } catch (f) { if (f.status !== 413 && f.status !== 400) throw f; ok = false; }
+      handled.add(e.id); if (e.why && ls.get(RESET) === e.id) ls.set(RESET, null); if (!ok) continue; const L = lostList().filter(z => z.id !== e.id); ls.set(LOST, L.length ? J(L) : null); spare = spare.filter(z => z.id !== e.id);
       if (e.why) safe = told.reset = 1; else if (!clash.includes(names)) clash.push(names);
     }
   }
@@ -753,13 +757,15 @@
     if (first && first.who === who(user)) return first.run; const z = first = { who: who(user) };
     return z.run = queue(async () => {
       if (!user || joined()) return;
-      const me = user, q = asked, r = await ask(0), remote = {}, news = new Set(), others = () => !valid(meta) || !!meta.uid && meta.uid !== me.id, late = () => { load(); return who(user) !== who(me) || joined(); };
+      const me = user, q = asked, r = await ask(0), remote = {}, news = new Set(), others = () => !valid(meta) ? "?" : meta.uid !== me.id && meta.uid, late = () => { load(); return who(user) !== who(me) || joined(); };
       r.items.forEach(it => { if (it.v !== null && tracked(it.k)) remote[it.k] = it.v; });
       let local, plan, dev, other;
       for (;;) {
         if (late()) return run(true, true); other = others(); local = everything(); plan = compare(local, remote, other);
-        // Erst fragen (in der Sprache, die das Gerät gerade zeigt), dann alles auf einmal einspielen
-        dev = plan.open.length > 0 && (q.answer || (q.answer = await askConflict(plan.open, other))) === "dev"; if (late()) return run(true, true);
+        // Erst fragen (in der Sprache, die das Gerät gerade zeigt), dann alles auf einmal einspielen. Liegen hier inzwischen die Daten von jemand anderem, war danach nicht gefragt
+        const sum = hash(J(local)); if (q.of !== other && q.sum !== sum) q.answer = "";
+        if (plan.open.length && !q.answer) { Object.assign(q, { of: other, sum }); q.answer = await askConflict(plan.open, other); }
+        dev = plan.open.length > 0 && q.answer === "dev"; if (late()) return run(true, true);
         // Sicherung des Geräte-Stands, sobald das Konto schon Daten hatte, die hier anders waren. Daten eines anderen Kontos kommen nur auf Wunsch hinein.
         if (plan.differs && (!other || dev)) await secure(q, T().bkDev, local);
         if (dev) { const old = {}; plan.open.forEach(k => { if (has(remote, k)) old[k] = remote[k]; }); if (Object.keys(old).length) await secure(q, T().bkAcc, old); }
