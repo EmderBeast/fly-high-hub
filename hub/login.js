@@ -81,33 +81,37 @@
   // Schreiben zwei Tabs im selben Augenblick, kennt keiner den Stand des anderen: Jeder hat meist seinen eigenen Prozess mit einer Abschrift des Speichers.
   // Der Browser meldet aber jedes Schreiben der Reihe nach, mit dem, was dort vorher wirklich stand. L = was er noch nicht gemeldet hat, knew = unser Stand
   // davor, own = danach, theirs = was ohne uns dort stünde. Haben wir etwas überschrieben, das wir nicht kannten (put), kommt es nach lost. raw: knew und own
-  // standen so im Speicher. half: Eine App hat geschrieben, als vom anderen Tab erst einer der beiden Einträge da war. Dann gilt, was sie kennt
+  // standen so im Speicher. half: Eine App hat geschrieben, als vom anderen Tab erst einer der beiden Einträge da war. Dann gilt, was sie kennt.
+  // past: frühere Stände, latest: was dieser Tab zuletzt geschrieben hat. Damit erkennt mend, was der andere nur noch nicht kannte und nicht gelöscht hat
+  const past = {}, latest = {};
   let first = 0, hears = false; const deaf = () => !hears && first && Date.now() - first > 3000;   // deaf: Dieser Browser meldet nichts. Dann wartet auch niemand darauf
   function announce(k, v) {   // vor jedem Schreiben. → zurücknehmen, falls es nicht ging
     const keys = keysOf(k), here = view(keys), now = Date.now(), e = [k, v, here[k]]; if (here[k] === v || !following) return () => {}; if (deaf()) { sent = {}; return () => {}; }
     let z = sent[keys[0]]; first = first || now;
     if (!z || now - z.t > 60000 && !z.put && !z.half) {
-      if (keys.length > 1 && whole()) good = here;
-      z = sent[keys[0]] = { keys, knew: keys.length > 1 && good || here, theirs: Object.assign({}, here), L: [], log: get(IDS) };
+      if (keys.length > 1 && whole()) good = here; const knew = keys.length > 1 && good || here, P = past[keys[0]] || [];
+      z = sent[keys[0]] = { keys, knew, past: P, theirs: Object.assign({}, here), L: [], log: get(IDS) }; past[keys[0]] = [knew].concat(P).slice(0, (knew[keys[0]] || "").length > 2e5 ? 3 : 12);
     }
-    z.L.push(e); z.own = Object.assign({}, here, { [k]: v }); z.t = now; return () => { z.L = z.L.filter(x => x !== e); z.own = here; };
+    if (here[k] === z.theirs[k]) z.late = false;
+    latest[keys[0]] = z; z.L.push(e); z.own = Object.assign({}, here, { [k]: v }); z.t = now; return () => { z.L = z.L.filter(x => x !== e); z.own = here; };
   }
   function hear(e) {
     hears = true; const z = e.key && sent[keysOf(e.key)[0]], own = x => x[0] === e.key && x[1] === e.newValue; if (!z) return;
     let i = z.L.findIndex(x => own(x) && x[2] === e.oldValue); if (i < 0) i = z.L.findIndex(own);   // hin und zurück gewechselt steht derselbe Text zweimal da
-    if (i < 0) { z.theirs[e.key] = e.newValue; return; }   // das war ein anderer
+    if (i < 0) { z.theirs[e.key] = e.newValue; z.late = z.keys.length < 2; return; }   // das war ein anderer
     if (e.oldValue !== z.L[i][2]) { z.theirs[e.key] = e.oldValue; z.put = Object.assign({}, z.theirs); }
     z.L = z.L.filter((x, j) => j > i || x[0] !== e.key); if (!z.L.length) setTimeout(() => clash(z, 5), 100);
   }
   function clash(z, more) {
     const { keys, half } = z; if (z.L.length || sent[keys[0]] !== z) return;
-    const put = z.put || half && z.theirs, own = half ? shows(half, z.half0) : z.own, now = view(keys), other = put && keys.some(k => now[k] !== own[k] && now[k] !== put[k]);   // other: Danach hat noch jemand geschrieben
+    // late: Firefox nennt nicht, was wirklich dort stand. Steht am Ende unseres da, ist weg, was wir seit unserem letzten Schreiben vom anderen gehört haben
+    const own = half ? shows(half, z.half0) : z.own, now = view(keys), put = z.put || (half || z.late && keys.every(k => now[k] === own[k])) && z.theirs, other = put && keys.some(k => now[k] !== own[k] && now[k] !== put[k]);
     if (other && keys.length > 1 && !whole() && more) return void setTimeout(() => clash(z, more - 1), 100);
     delete sent[keys[0]]; if (!put || other && Date.now() - z.t > 60000) return;
-    lost.push({ keys, me: half || apps.cc, raw: !half, knew: half ? z.half0 : z.knew, own, put, now: other ? now : null, log: z.log }); if (self.mend) self.mend();
+    lost.push({ keys, me: half || apps.cc, raw: !half, knew: half ? z.half0 : z.knew, past: z.past, own, put, log: z.log }); if (self.mend) self.mend();
   }
-  // Ist zu diesem Eintrag (ohne Angabe: zu irgendeinem) noch etwas offen?
-  const pending = k => !deaf() && (k ? [sent[keysOf(k)[0]]] : Object.values(sent)).some(z => z && (z.L.length || z.put || z.half) && (!k || Date.now() - z.t < 60000));
+  // Ist zu diesem Eintrag (ohne Angabe: zu irgendeinem) noch etwas offen? sure: Nur, wenn schon feststeht, dass etwas fehlt
+  const pending = (k, sure) => !deaf() && (k ? [sent[keysOf(k)[0]]] : Object.values(sent)).some(z => z && (!sure && z.L.length || z.put || z.half) && (!k || Date.now() - z.t < 60000));
   // Ein Fenster hört nie, was es selbst schreibt. Ein leeres daneben hört alles: von den Apps, vom Hub und aus den anderen Tabs
   function ear() {
     const f = document.createElement("iframe"), on = () => { try { const w = f.contentWindow, S = w.localStorage; if (!heard.has(S)) { heard.add(S); w.addEventListener("storage", hear); } } catch (e) {} };
@@ -120,35 +124,31 @@
     // start = was sie vielleicht schon gelesen hat, bevor hier jemand mithört. Läuft ihr erstes Skript schon, war es das, was beim Neuladen dastand (was)
     const start = was || texts(app), knows = new Map(w.document.scripts.length ? start : []), me = apps[app] = { id: app, w, knows, ids: {}, log: get(IDS) }, learn = (k, v) => { knows.set(k, v); start.delete(k); };
     heard.add(S);
+    const known = q => (knows.has(q) ? knows : start).get(q) ?? null, tell = L => { lost.push(L); try { if (self.mend) self.mend(); } catch (e) { setTimeout(() => { throw e; }); } return L.done; };   // ein Fehler hier darf die App nicht aufhalten
     // Ein Wechsel des Spielkontos schreibt beide Einträge mehrmals in einem Zug. Zusammengeführt wird danach, von dem Stand vor dem ersten aus
-    const before = k => {
-      const keys = keysOf(k), old = writing && writing.find(z => z.me === me && z.keys[0] === keys[0]); if (old) return old;
-      const z = { me, keys, knew: {}, put: view(keys), sum: get(SUM), did: {} }; for (const q of keys) z.knew[q] = (knows.has(q) ? knows : start).get(q) ?? null;
-      if (!writing) { writing = []; Promise.resolve().then(written); } writing.push(z); return z;
+    const pair = () => {
+      if (writing && writing.me === me) return writing; const z = writing = { me, keys: PAIR, knew: {}, put: view(PAIR), sum: get(SUM), did: {} }; for (const q of PAIR) z.knew[q] = known(q);
+      Promise.resolve().then(() => { writing = null; written(z); }); return z;
     };
     S.getItem = function (k) {
       const v = getItem.apply(this, arguments); if (mine(this, k)) { learn(k, v); if (k === PAIR[1]) { me.ids = {}; me.log = get(IDS); } } return v;
     };
     for (const name of ["setItem", "removeItem"]) { const f = S[name]; S[name] = function (k, v) {
       if (!mine(this, k)) return f.apply(this, arguments);
-      const z = before(k), text = name === "setItem" ? String(v) : null, undo = announce(k, text); try { f.apply(this, arguments); learn(k, text); z.did[k] = 1; } catch (e) { undo(); z.full = true; throw e; }
+      const text = name === "setItem" ? String(v) : null, z = PAIR.includes(k) ? pair() : { did: {} }, l = latest[k], put = get(k);
+      // Alles andere kommt schon zusammengeführt in den Speicher. Stünde der Stand dieser App auch nur kurz allein da, hielte ihn ein anderer Tab für vollständig
+      if (!z.keys && put !== known(k) && tell({ keys: [k], me, knew: { [k]: known(k) }, own: { [k]: text }, put: { [k]: put }, last: l && Date.now() - l.t < 1000 ? Object.assign({}, l) : null })) return void learn(k, text);
+      const undo = announce(k, text); try { f.apply(this, arguments); learn(k, text); z.did[k] = 1; } catch (e) { undo(); z.full = true; throw e; }
     }; }
   }
   function shows(me, was) { const o = {}; for (const k in was) o[k] = me.knows.has(k) ? me.knows.get(k) : was[k]; return o; }
-  function written() {
-    const L = writing; writing = null; let both = false;
-    for (const z of L) {
-      const { me, keys, knew, put } = z, pair = keys.length > 1, s = sent[keys[0]], half = pair && (s && !!s.half || z.sum !== null && z.sum !== sum(put));
-      if (z.full && pair) for (const k of keys.concat(keys)) { announce(k, put[k]); set(k, put[k]); me.knows.set(k, knew[k]); }   // Speicher voll: Passte nur einer der beiden hinein, stünde ein Spielkonto im anderen
-      else if (half && s) {
-        const first = !s.half; if (first && keys.every(k => put[k] === knew[k])) { both = true; continue; }
-        if (first) { s.half = me; s.half0 = knew; s.saw = {}; } for (const k in z.did) if (!(k in s.saw)) s.saw[k] = put[k]; if (first) rest(s, 4);
-      }
-      else if (keys.some(k => put[k] !== knew[k])) { lost.push({ keys, me, knew, own: shows(me, knew), put }); both = true; }
-      else both = both || pair;
+  function written(z) {
+    const { me, keys, knew, put } = z, same = keys.every(k => put[k] === knew[k]), s = sent[keys[0]];
+    if (z.full) { for (const k of keys.concat(keys)) { announce(k, put[k]); set(k, put[k]); me.knows.set(k, knew[k]); } return; }   // Speicher voll: Passte nur einer der beiden hinein, stünde ein Spielkonto im anderen
+    if (s && (s.half || !same && z.sum !== null && z.sum !== sum(put))) {
+      const first = !s.half; if (first) { s.half = me; s.half0 = knew; s.saw = {}; } for (const k in z.did) if (!(k in s.saw)) s.saw[k] = put[k]; if (first) rest(s, 4); return;
     }
-    if (both) stamp();
-    if (lost.length && self.mend) self.mend();
+    stamp(); if (!same) { lost.push({ keys, me, knew, own: shows(me, knew), put }); if (self.mend) self.mend(); }
   }
   // Meist fehlte nur noch wenig: Passt der andere Eintrag gleich darauf zur Prüfsumme, ist klar, was dort stand. Sonst weiß es erst clash
   function rest(s, ms) {

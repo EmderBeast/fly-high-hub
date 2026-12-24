@@ -422,16 +422,22 @@
     if (lost.length) load();
     for (let z; z = lost.shift();) {
       if (z.keys[0] === STATE) { rejoin(P(z.knew[STATE] || "null"), P(z.put[STATE] || "null")); continue; }
-      const { keys, me, raw } = z, main = keys[0], pair = main === PROFILES, same = (a, b) => keys.every(k => a[k] === b[k]); if (still(main) || same(z.own, z.put)) continue;
-      const mine = pair && me ? names(me) : {}, ids = raw && pair ? names({ ids: {}, log: z.log }) : mine, to = o => renamed(o, ids, raw);
-      const join = (was, a, b, first) => {
-        if (a[main] === null || b[main] === null) { const [x, y] = a[main] === null ? [a, b] : [b, a]; return same(y, was) ? x : y; }   // geändert schlägt gelöscht
-        const base = {}; for (const k of keys) base[k] = was[k] === null ? null : digest(kindOf(k), value(was[k]));
-        const f = fuse(base, a, b, first); if (f.other) keep(f.other); if (f.ids) { if (raw) note(f.ids); else rename(me, f.ids); } return f.out;
+      const { keys, me, raw, last } = z, main = keys[0], pair = main === PROFILES, same = (a, b) => keys.every(k => a[k] === b[k]); if (still(main) || (z.done = same(z.own, z.put))) continue;
+      const mine = pair && me ? names(me) : {}, ids = raw && pair ? names({ ids: {}, log: z.log }) : mine, to = o => renamed(o, ids, raw), gone = o => o[main] === null;
+      const base = was => { const o = {}; for (const k of keys) o[k] = was[k] === null ? null : digest(kindOf(k), value(was[k])); return o; }, join = (was, a, b, first) => {
+        if (gone(a) || gone(b)) { const [x, y] = gone(a) ? [a, b] : [b, a]; return same(y, was) ? x : y; }   // geändert schlägt gelöscht
+        const f = fuse(base(was), a, b, first); if (f.other) keep(f.other); if (f.ids) { if (raw) note(f.ids); else rename(me, f.ids); } return f.out;
       };
-      const knew = to(z.knew), own = to(z.own); let out = join(knew, own, raw ? to(z.put) : z.put, true); if (z.now) out = join(own, out, raw ? to(z.now) : z.now, false);
-      if (write(out)) continue;
-      for (const k of keys) { meta.miss[k] = 1; if (knew[k] === null) delete meta.h[k]; else meta.h[k] = mark(k, knew[k]); } saveMeta();   // passt nicht hinein: noch einmal aus dem Konto holen
+      const cur = {}; for (const k of keys) cur[k] = ls.get(k); const now = raw ? to(cur) : cur, later = keys.some(k => cur[k] !== z.own[k] && cur[k] !== z.put[k]);
+      const aware = (o, was, is) => gone(o) || gone(is) ? same(o, is) : same(fuse(base(was), o, is, true).out, o);   // enthält o, was sich von was zu is geändert hat?
+      // Kannte der andere schon unser voriges Schreiben nicht, fehlt es bei ihm, ohne dass er es gelöscht hat: Gemeinsam ist dann ein früherer Stand
+      const add = (z, put) => { let knew = to(z.knew); for (const o of z.past) { const was = to(o); if (aware(put, was, knew)) break; knew = was; } return join(knew, to(z.own), put, true); };
+      // Hat danach noch jemand geschrieben, ohne unseren Stand zu kennen, fällt es ihm selbst auf, und er holt ihn nach. Sonst kommt nur dazu, was er nicht kennt
+      if (raw && later && !aware(now, to(z.knew), to(z.own))) continue;
+      let put = raw ? to(z.put) : z.put; if (last && !same(put, last.own) && !aware(put, last.knew, last.own)) put = add(last, put);
+      let out = raw ? add(z, put) : join(to(z.knew), to(z.own), put, true); if (later) out = join(to(z.own), out, now, false);
+      if (z.done = write(out)) continue;
+      const knew = to(z.knew); for (const k of keys) { meta.miss[k] = 1; if (knew[k] === null) delete meta.h[k]; else meta.h[k] = mark(k, knew[k]); } saveMeta();   // passt nicht hinein: noch einmal aus dem Konto holen
     }
   }
   // Auch den Zustand selbst können zwei Tabs im selben Augenblick speichern. was = der gemeinsame davor, put = der andere, den wir überschrieben haben
@@ -649,7 +655,7 @@
   // Die Seite wird verlassen: letzte Änderungen schnell noch hochladen. Das Handy friert sie danach vielleicht ein, die Antwort kommt dann später.
   function leave() {
     if (!joined()) return;
-    const items = part(changes().filter(i => !pending(i.k) && (!PAIR.includes(i.k) || whole()))); if (!items.length) return;   // das schickt der Tab, der es eben gespeichert hat
+    const items = part(changes().filter(i => !pending(i.k, true) && (!PAIR.includes(i.k) || whole()))); if (!items.length) return;   // das schickt der Tab, der es eben gespeichert hat
     if (waiting().length) return void queue(() => run(false, true));
     send(items, true).then(async ({ r, n }) => {
       await turn(); if (!joined()) return;
