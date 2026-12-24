@@ -170,8 +170,8 @@
   if (store("hfh:lang") === null) store("hfh:lang", "en");   // vor dem ersten Rahmen: alle Apps starten auf Englisch
   const L = () => window.hfhHubLang() === "de" ? "de" : "en";   // Hülle: Deutsch oder Englisch (ES/FR/PT → Englisch)
   const TX = {
-    de: { h1: "Fly High Hub: Wiki, Team-Simulatoren und Tierlisten für Haikyu!! Fly High", search: "Suchen: Spieler, Events, Seiten …", searchS: "Suchen", reload: "Neu laden", reloadT: "Aktuelle Seite neu laden", menu: "Menü", home: "Start", lang: "Sprache", pro: "Profi-Ansicht", proS: "Mehr Zahlen und Einstellungen", load: "Lädt …", back: "← Zur Startseite", team: "Mein Team", more: "Weitere Seiten", start: "Gut für den Anfang", areas: "Bereiche", tbShort: "Builder", client: "Client" },
-    en: { h1: "Fly High Hub: wiki, team simulators and tier lists for Haikyu!! Fly High", search: "Search: players, events, pages …", searchS: "Search", reload: "Reload", reloadT: "Reload current page", menu: "Menu", home: "Home", lang: "Language", pro: "Pro view", proS: "More numbers and settings", load: "Loading …", back: "← Back to home", team: "My team", more: "More pages", start: "Good to start with", areas: "Sections", tbShort: "Builder", client: "Client" }
+    de: { h1: "Fly High Hub: Wiki, Team-Simulatoren und Tierlisten für Haikyu!! Fly High", search: "Suchen: Spieler, Events, Seiten …", searchS: "Suchen", reload: "Neu laden", reloadT: "Aktuelle Seite neu laden", menu: "Menü", home: "Start", lang: "Sprache", pro: "Profi-Ansicht", proS: "Mehr Zahlen und Einstellungen", back: "← Zur Startseite", team: "Mein Team", more: "Weitere Seiten", start: "Gut für den Anfang", areas: "Bereiche", tbShort: "Builder", client: "Client" },
+    en: { h1: "Fly High Hub: wiki, team simulators and tier lists for Haikyu!! Fly High", search: "Search: players, events, pages …", searchS: "Search", reload: "Reload", reloadT: "Reload current page", menu: "Menu", home: "Home", lang: "Language", pro: "Pro view", proS: "More numbers and settings", back: "← Back to home", team: "My team", more: "More pages", start: "Good to start with", areas: "Sections", tbShort: "Builder", client: "Client" }
   };
   // Discord-Einladung (wie wiki.js DISCORD); Texte auch ES/FR/PT, weil der Knopf überall steht.
   // 4. Text = Beschriftung in der Kopfleiste (17.12.2026): „Join Discord“ statt nur „Discord“, weil ein Streamer dort die Anmeldung
@@ -431,6 +431,31 @@
   // Statt der App liegt die Offline-Seite im Rahmen (sw.js: diese App ist noch nicht gespeichert). Antwortet der Hub wieder, lädt sie sich selbst neu,
   // hook() öffnet dann die gewünschte Seite (want). Liegt der Rahmen im Hintergrund, versucht es show() beim nächsten Öffnen
   const keinNetz = id => { try { return frames[id].contentDocument.documentElement.hasAttribute("data-offline"); } catch (e) { return false; } };
+  // ---------- Laden ----------
+  // Das Ladebild steht in index.html und ist ab dem ersten Bild zu sehen; dass es länger dauert, sagt es selbst (hub/shell.css). Kommt die offene App nicht hoch,
+  // steht dort statt des Skeletts, was los ist und was hilft. Bis 24.12.2026 ging das Ladebild nach zwölf Sekunden einfach weg und zeigte eine leere Seite
+  const aus = {};   // je App: "netz" = keine Antwort, im Rahmen liegt die Fehlerseite des Browsers | "start" = die Seite ist da, startet aber nicht
+  const AUS = {
+    de: { netz: ["📡", "Keine Verbindung zum Hub", "Schau kurz nach deinem Internet. Ist es wieder da, öffnet sich die Seite von selbst.", "Nochmal versuchen"],
+      start: ["🏐", "Diese Seite startet nicht", "Einmal neu laden hilft meistens. Wenn nicht, sag uns kurz Bescheid.", "Neu laden"], heim: "Startseite" },
+    en: { netz: ["📡", "No connection to the Hub", "Check your internet. As soon as it is back, the page opens by itself.", "Try again"],
+      start: ["🏐", "This page does not start", "Reloading it once usually helps. If not, please tell us.", "Reload"], heim: "Main page" }
+  };
+  function laden(neu) {   // neu = die Offline-Seite steht noch im Rahmen, wird aber gerade ersetzt
+    const an = !!cur && !curArea && !ready[cur] && (neu || !keinNetz(cur)), was = an && aus[cur] || "";
+    loadEl.classList.toggle("on", an);
+    if (was) loadEl.dataset.aus = was; else delete loadEl.dataset.aus;
+    let k = loadEl.querySelector(".h-state");
+    if (!was) { if (k) k.remove(); return; }
+    const t = AUS[L()], key = was + L() + cur; if (k && k.dataset.k === key) return;
+    if (!k) { k = document.createElement("div"); k.className = "h-state"; k.setAttribute("role", "status"); loadEl.append(k); }
+    k.dataset.k = key;
+    k.innerHTML = `<i aria-hidden="true">${t[was][0]}</i><b>${t[was][1]}</b><p>${t[was][2]}</p><div class="h-btns"><button type="button" class="h-btn main">${t[was][3]}</button>${curId() === "wiki/home" ? "" : `<a class="h-btn" href="#wiki/home">${t.heim}</a>`}</div>` +
+      (was === "start" && window.HFHWrong ? HFHWrong.html("head") : "");
+    k.querySelector("button").addEventListener("click", () => document.getElementById("reload").click());
+  }
+  document.getElementById("loadNeu").onclick = () => document.getElementById("reload").click();   // nur diese App, alles andere bleibt, wo es ist
+  { const wieder = () => { if (!document.hidden && cur && !curArea && aus[cur] === "netz") reloadFrame(cur); }; addEventListener("online", wieder); document.addEventListener("visibilitychange", wieder); }
   // Eine Minute nach dem Laden noch keine Knöpfe, und es ist noch dieselbe Seite: Die App kam nicht hoch, hub/fehler.js meldet es. Nach zwölf Sekunden wäre es oft nur ein langsames Netz.
   // Ohne Dokument steht im Rahmen die Fehlerseite des Browsers: Dann war das Netz ganz weg
   function kamNicht(id) {
@@ -440,15 +465,20 @@
   const weg = {};   // je App der letzte Weg (Adresse), bis sie ihn geöffnet hat
   const hookT = {};   // laufender Takt je App: reloadFrame() beendet ihn, sonst klickt er noch in die alte Seite und verbraucht den Wunsch
   function hook(id) {
-    let tries = 0;
-    embed(id); clearInterval(hookT[id]);
-    if (keinNetz(id)) { ready[id] = false; want[id] = want[id] || sub[id] || null; if (cur === id && !curArea) loadEl.classList.remove("on"); return; }   // gleich beim nächsten Laden: dieselbe Seite
+    let tries = 0, da = false;
+    embed(id); clearInterval(hookT[id]); delete aus[id];
+    try { da = !!frames[id].contentDocument; } catch (e) {}
+    if (!da) aus[id] = "netz";
+    if (!da || keinNetz(id)) { ready[id] = false; want[id] = want[id] || sub[id] || null; if (cur === id) laden(); return; }   // gleich beim nächsten Laden: dieselbe Seite
+    // Erst zeigen, wenn auch das gemeinsame Aussehen da ist (höchstens anderthalb Sekunden warten), sonst springen Farben und Abstände vor den Augen um
+    const schoen = () => { try { const l = frames[id].contentDocument.getElementById("hub-theme"); return !l || !!l.sheet; } catch (e) { return true; } };
     const t = hookT[id] = setInterval(() => {
+      if (++tries > 81 && tries % 7) return;   // nach zwölf Sekunden nur noch jede Sekunde nachsehen
       embed(id);
       const bs = navButtons(id);
-      if (bs.length || ++tries > 80) {
-        clearInterval(t);
-        if (!bs.length) kamNicht(id);
+      if (!bs.length && tries === 81) { aus[id] = "start"; kamNicht(id); if (cur === id) laden(); }
+      if (bs.length && (tries > 10 || schoen())) {
+        clearInterval(t); delete aus[id];
         ready[id] = true; weg[id] = "";
         try { frames[id].contentWindow.addEventListener("hashchange", () => { zurueckBis = 0; syncSub(id); }); } catch (e) {}   // die App hat ihre Seite gerade geöffnet und HFHShell.back() schon gefragt
         try { frames[id].contentDocument.addEventListener("click", e => {
@@ -474,7 +504,7 @@
         syncPro(id); syncLang(id); watchPins(id);
         try { if (window.HFHStat) HFHStat.watch(frames[id].contentDocument, id); } catch (e) {}   // Klicks auf Teamsuche, Quick share … zählen
         if (window.HFHHandy) HFHHandy.app(frames[id].contentWindow);   // „Zurück“ schließt Fenster, Runterziehen lädt neu
-        if (cur === id && !curArea) { loadEl.classList.remove("on"); setHash(); }
+        if (cur === id && !curArea) { laden(); setHash(); }
       }
     }, 150);
   }
@@ -491,7 +521,7 @@
   }
   function show(id, page, raw) {
     if (!TABS[id]) { id = "wiki"; page = "home"; }
-    curArea = null; areaEl.classList.remove("on"); weg[id] = !ready[id] && raw || "";
+    let neu = false; curArea = null; areaEl.classList.remove("on"); weg[id] = !ready[id] && raw || "";
     if (!frames[id]) {
       const f = document.createElement("iframe");
       f.src = TABS[id] + (id === "peak" && /[?&]team=/.test(location.search) ? location.search : id === "peak" && peakSearch ? peakSearch : "");   // Team-Link aus Peak (oder angepinntes Peak-Team)
@@ -501,12 +531,11 @@
       main.appendChild(f);
       frames[id] = f;
       if (page) wish(id, page);
-      loadEl.classList.add("on");
-    } else if (keinNetz(id)) { if (page) wish(id, page); frames[id].src = frames[id].src; }   // noch ein Versuch, die Adresse bleibt (Peak: ?team=…)
+    } else if (aus[id]) { if (page) wish(id, page); reloadFrame(id); }   // kam vorhin nicht: gleich noch ein Versuch
+    else if (keinNetz(id)) { if (page) wish(id, page); neu = true; frames[id].src = frames[id].src; }   // noch ein Versuch, die Adresse bleibt (Peak: ?team=…)
     else goPage(id, page);
     for (const k in frames) frames[k].classList.toggle("on", k === id);
-    if (!ready[id]) loadEl.classList.add("on"); else loadEl.classList.remove("on");
-    cur = id;
+    cur = id; laden(neu);
     store("hfh3in1:tab", id);
     setHash();
     closeDrawer();
@@ -516,7 +545,7 @@
     if (a === "tiers" && ROUTE["wiki/tier-list"].area === a && !hidden("wiki/tier-list")) return show("wiki", "tier-list");
     curArea = a;
     for (const k in frames) frames[k].classList.remove("on");   // guide.js sucht "iframe.on": auf der Übersicht gibt es keinen
-    loadEl.classList.remove("on");
+    laden();
     renderArea();
     areaEl.classList.add("on"); areaEl.scrollTop = 0;
     setHash(); closeDrawer();
@@ -565,7 +594,7 @@
   }
   // Die Offline-Seite (sw.js) ruft das, bevor sie sich selbst neu lädt. Welche Karte, welches Video, welcher Filter gemeint war, steht in Merkern, die nur
   // ein bis fünf Minuten gelten: resolve() schreibt sie noch einmal
-  function nochmal() { if (weg[cur]) resolve(weg[cur]); loadEl.classList.add("on"); }
+  function nochmal() { if (weg[cur]) resolve(weg[cur]); laden(true); }
   function route(raw) {
     const r = resolve(raw);
     if (r && r.ext) { closeDrawer(); return location.replace(r.ext); }   // eigene Seite; die Adresse "#client/download" bleibt nicht im Verlauf stehen
@@ -1126,7 +1155,7 @@
     for (const [e, n] of [[bar, t.areas], [bottom, t.areas], [side, t.menu]]) e.setAttribute("aria-label", n);
     const pb = document.getElementById("prefBtn"); pb.title = PX[L()].title; pb.setAttribute("aria-label", PX[L()].title); document.getElementById("prefLbl").textContent = " " + PX[L()].btn;
     const db = document.getElementById("dcBtn"); if (db) { db.title = dc()[2]; db.setAttribute("aria-label", dc()[3]); const dl = document.getElementById("dcLbl"); if (dl) dl.textContent = dc()[3]; }
-    document.getElementById("loadTxt").textContent = t.load;
+    if (loadEl.lang !== L()) { loadEl.lang = L(); loadEl.querySelectorAll("[data-de]").forEach(e => { e.textContent = e.dataset[L()]; }); laden(); }
     if (window.HFHSearch && langCache !== L()) { langCache = L(); window.HFHSearch.setLang(L()); }
     fitTop();
   }
@@ -1408,11 +1437,12 @@
   // Neuladen ist kein Schritt im Verlauf, sonst zeigt das nächste „Zurück“ nur dieselbe Seite noch einmal. Darum lädt sich der Rahmen selbst neu und bekommt
   // keine neue Adresse (src, location.replace): Chrome setzt ihn sonst beim Zurückgehen auf seine alte Seite und die Hülle zieht mit
   function reloadFrame(id) {
-    clearInterval(hookT[id]); want[id] = sub[id] || null; ready[id] = false; if (cur === id && !curArea) loadEl.classList.add("on");
-    const f = frames[id], w = f.contentWindow; let adr = TABS[id];   // für die Fehlerseite des Browsers: dort wirkt reload() nicht
-    // Noch nichts da: erst die hängende Anfrage beenden, sonst fragt Chrome kein zweites Mal. Die Adresse bleibt (Peak: ?team=…)
-    try { if (w.location.href !== "about:blank") return w.location.reload(); w.stop(); adr = f.src; } catch (e) {}
-    f.src = adr;
+    clearInterval(hookT[id]); want[id] = sub[id] || null; ready[id] = false; delete aus[id]; if (cur === id) laden(true);
+    const f = frames[id], w = f.contentWindow;
+    // Noch nichts da: erst die hängende Anfrage beenden, sonst fragt Chrome kein zweites Mal. Auf der Fehlerseite des Browsers wirkt reload() nicht (es wirft).
+    // Die Adresse bleibt in beiden Fällen (Peak: ?team=…)
+    try { if (w.location.href !== "about:blank") return w.location.reload(); w.stop(); } catch (e) {}
+    f.src = f.src;
   }
   function proOn() { return store("hfh:pro") === "1"; }
   function setPro(on) { store("hfh:pro", on ? "1" : "0"); for (const id in frames) syncPro(id); applyPrefs(); }
