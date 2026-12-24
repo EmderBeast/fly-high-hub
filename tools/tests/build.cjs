@@ -148,6 +148,26 @@ const WHERE = JSON.parse(fs.readFileSync(path.join(__dirname, "where.json"), "ut
 annotate(items, WHERE.k, (k) => (k[0] === "b" ? (D.bonds.find((b) => "b" + b.id === k) || {}).desc
   : (((CH.get(+k.slice(1).split(":")[0]) || {}).skills || {})[k.split(":")[1]] || {}).desc));
 
+// Die wichtigsten Tests zuerst (24.12.2026, Emders Auftrag): wichtig.json (node tools/tests/wichtig.cjs) sagt, wie viel das
+// beste Team verliert, wenn ein noch nicht belegter Effekt fehlt. Die 30 größten, die es auf Global gibt (oder angekündigt
+// sind), bekommen mehr Punkte, "wanted", das Feld imp und den Verlust vor den Namen. So stehen sie auch in alten Clients
+// oben (sie sortieren nach wanted und Punkten). Schon gezählte Punkte ändern sich nicht, der Hub merkt sie je Beleg.
+const IMP_PTS = [[5, 100], [15, 80], [30, 60]], IMP_MIN = 1;   // [bis Rang, Punkte]; unter IMP_MIN % zählt nichts
+let WEIGHT = {}; try { WEIGHT = JSON.parse(fs.readFileSync(path.join(__dirname, "wichtig.json"), "utf8")).items; } catch (e) { /* noch nicht gemessen */ }
+const seenN = (it) => ((it.base || {}).gl || 0) + ((it.base || {}).jp || 0);
+const ranked = items.map((it) => { const w = WEIGHT[it.k]; if (!w || it.g === null || seenN(it) >= NEED) return null;
+  const cc = w.cc || 0, peak = w.peak || 0, loss = Math.max(cc, peak);
+  // schon 1-2 Mal gesehen: halb so dringend wie nie gesehen
+  return loss < IMP_MIN ? null : { it, cc, peak, loss, team: cc >= peak ? w.ccTeam : w.peakTeam, score: loss * (seenN(it) ? 0.5 : 1) };
+}).filter(Boolean).sort((a, b) => b.score - a.score || a.it.k.localeCompare(b.it.k));
+ranked.forEach((r, i) => {
+  const tier = IMP_PTS.find(([to]) => i < to); if (!tier) return;
+  const { it } = r;
+  it.imp = { n: i + 1, loss: Math.round(r.loss), team: r.team };
+  it.pts = Math.max(it.pts, tier[1]); it.w = 1;
+  it.ti = `TOP −${it.imp.loss}%: ${it.ti}`;
+});
+
 const out = { v: new Date().toISOString().slice(0, 10), data: D.version, sim: H.sim, need: NEED, half: 0.5, own: BASE.matches, servers: SERVERS, tiers: TIERS,
   kinds: { s: "Skill", r: "Resonance", n: "From the bench", u: "Court, then bench", l: "Libero swap", b: "Bond", m: "Memory" },
   // Hinweis je Art, den Seite, Bot und Client an jedem Eintrag dieser Art zeigen

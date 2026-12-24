@@ -278,8 +278,8 @@
     const t = u(), list = CHARS.filter((c) => matchChar(c, FP));
     root.innerHTML = `<div class="panel filters">` +
       chipRow(t.pos, "pos", POS, FP.pos, posN) + chipRow(t.rar, "rar", RAR, FP.rar) + chipRow(t.spec, "spec", SPEC, FP.spec, specN) + chipRow(t.school, "school", SCHOOLS, FP.school) +
-      `<div class="frow"><span class="lbl">${t.tag}</span><select class="fselect" data-f="tag"><option value="">${t.allTags}</option>${TAGS.map((g) => `<option${FP.tag === g ? " selected" : ""} value="${esc(g)}">${esc(gt(g))}</option>`).join("")}</select>
-        <input class="fsearch" type="search" data-f="q" value="${esc(FP.q)}" placeholder="${({ de: "Name oder Text aus einer Fähigkeit …", en: "Name or text from a skill …", es: "Nombre o texto de una habilidad …", fr: "Nom ou texte d\u2019une compétence …", pt: "Nome ou texto de uma habilidade …" })[L()] || t.search}"><button type="button" class="btn small" data-reset>${t.reset}</button><span class="count">${t.shown(list.length, CHARS.length)}</span></div></div>
+      `<div class="frow"><span class="lbl">${t.tag}</span><select class="fselect" data-f="tag" aria-label="${t.tag}"><option value="">${t.allTags}</option>${TAGS.map((g) => `<option${FP.tag === g ? " selected" : ""} value="${esc(g)}">${esc(gt(g))}</option>`).join("")}</select>
+        <input class="fsearch" type="search" data-f="q" value="${esc(FP.q)}" aria-label="${t.search}" placeholder="${({ de: "Name oder Text aus einer Fähigkeit …", en: "Name or text from a skill …", es: "Nombre o texto de una habilidad …", fr: "Nom ou texte d\u2019une compétence …", pt: "Nome ou texto de uma habilidade …" })[L()] || t.search}"><button type="button" class="btn small" data-reset>${t.reset}</button><span class="count">${t.shown(list.length, CHARS.length)}</span></div></div>
       <div class="grid-cards">${list.map((c) => { const [n, v] = nameParts(c); const nameHit = !FP.q || c.name.toLowerCase().includes(FP.q.toLowerCase()) || cName(c).toLowerCase().includes(FP.q.toLowerCase()), hit = nameHit ? null : skillHit(c, FP.q);
         return `<button type="button" class="pcard3${hit ? " has-hit" : ""}" data-char="${c.id}"${hit ? ` data-jump="${hit[0]}" title="${esc(hit[1])}"` : ""}>${hit ? `<span class="pc-hit">${esc(hit[1])}</span>` : ""}
         <img class="pc-bg" src="${ui("card_" + c.rarity)}" alt="" draggable="false"><img class="pc-img" src="${img.photo(c.id)}" alt="" loading="lazy" draggable="false">
@@ -379,7 +379,7 @@
     const root = $("#tab-memories"); if (!root) return; if (later(root, renderMemories)) return;
     const t = u(), list = MEMS.filter((m) => matchMem(m, FM));
     root.innerHTML = `<div class="panel filters">${chipRow(t.pos, "pos", POS, FM.pos, posN)}${chipRow(t.rar, "rar", ["SP", "UR", "SSR", "SR", "R"], FM.rar)}
-      <div class="frow"><input class="fsearch" type="search" data-f="q" value="${esc(FM.q)}" placeholder="${t.search}"><button type="button" class="btn small" data-reset>${t.reset}</button><span class="count">${t.shown(list.length, MEMS.length)}</span></div></div>
+      <div class="frow"><input class="fsearch" type="search" data-f="q" value="${esc(FM.q)}" placeholder="${t.search}" aria-label="${t.search}"><button type="button" class="btn small" data-reset>${t.reset}</button><span class="count">${t.shown(list.length, MEMS.length)}</span></div></div>
       <div class="grid-mem">${list.map((m) => memCard(m, `data-mem="${m.id}"`)).join("")}</div>`;
   }
   function memModal(id) {
@@ -505,7 +505,7 @@
     const coach = tm.coach && tm.coach.id ? D.coaches.find((x) => x.id === tm.coach.id) : null;
     const ORDER_DOM = ["L", "2", "3", "4", "1", "6", "5"];   // wie im Builder: unten Libero 2 3 4, oben 1 6 5
     root.innerHTML = `<div class="tb2"><div class="tb2-main">
-      <div class="tb-top"><span class="lbl">${t.teams}</span><select data-tsel>${TB.list.map((x, i) => `<option value="${i}"${i === TB.cur ? " selected" : ""}>${esc(x.name)}</option>`).join("")}</select>
+      <div class="tb-top"><span class="lbl">${t.teams}</span><select data-tsel aria-label="${t.teams}">${TB.list.map((x, i) => `<option value="${i}"${i === TB.cur ? " selected" : ""}>${esc(x.name)}</option>`).join("")}</select>
         <button type="button" class="btn small" data-tnew>${t.newTeam}</button><button type="button" class="btn small" data-tren>${t.rename}</button><button type="button" class="btn small" data-tclr>${t.clear}</button><button type="button" class="btn small" data-tdel>${t.del}</button><button type="button" class="btn small primary" data-tshot>${t.shot}</button><button type="button" class="btn small" data-tcopy title="${t.shotCopyTip}">${t.shotCopy}</button><span class="msg" data-shotmsg></span></div>
       ${R ? `<div class="panel adv-only blk" style="margin-bottom:12px"><h3 class="sec" style="margin-top:0">${t.rating}${wart ? ` <small data-mot role="status">${motBad ? `${mt0[1]} <button type="button" class="btn small" data-motor>${mt0[2]}</button>` : mt0[0]}</small>` : ""}</h3><div class="rating-box">
           <div class="rt-tile hero"><div class="k">${t.sum}</div><div class="v">${nw(R.total)}</div></div>
@@ -525,7 +525,7 @@
       </div>
       <p class="hint2" style="margin-top:8px">${t.tapHint}</p>
       <div class="info-grid">
-        <div class="panel"><h3 class="sec" style="margin-top:0">${t.depBonds}</h3>${schoolOn.map(([s, n]) => `<div class="bondline"><span><b>${esc(s)} (${n})</b><small>${esc(gt(D.schools[s]))}</small></span></div>`).join("")}
+        <div class="panel"><h3 class="sec" aria-level="2" style="margin-top:0">${t.depBonds}</h3>${schoolOn.map(([s, n]) => `<div class="bondline"><span><b>${esc(s)} (${n})</b><small>${esc(gt(D.schools[s]))}</small></span></div>`).join("")}
           ${(() => {
             // 17.12.2026 (Emder): Bonds, für die noch Spieler fehlen, stehen eingeklappt hinter einem Pfeil
             const line = (b, on) => `<div class="bondline${on ? "" : " off"}"><span class="heads">${b.chars.map((i) => charBy(i)).filter(Boolean).map((x) => `<img class="head r-${x.rarity}" src="${img.head(x.id)}" alt="" title="${esc(cName(x))}" style="${depIds.has(x.id) ? "" : "filter:grayscale(1);opacity:.5"}">`).join("")}</span><span><b>${esc(gt(b.name))}</b><small>${on ? t.active : t.inactive}</small></span></div>`;
@@ -540,11 +540,11 @@
           <label>${t.gallery}<input type="number" min="0" max="10000" step="100" data-acc="gallery" value="${ACC.gallery}"></label>
           <label>${t.cheerRb}<input type="number" min="0" step="10" data-acc="cheerRb" value="${ACC.cheerRb}"></label>
           <label>${t.training}<select data-acc="training"><option value="1"${ACC.training !== false ? " selected" : ""}>✓</option><option value="0"${ACC.training === false ? " selected" : ""}>✗</option></select></label></div></div>
-        <div class="panel"><h3 class="sec" style="margin-top:0">${t.share}</h3><div class="codebox2"><input readonly data-code value="${esc(encodeTeam(tm))}"><button type="button" class="btn small primary" data-copy>${t.copyCode}</button></div>
-          <div class="codebox2"><input data-codein placeholder="HFHT1:…"><button type="button" class="btn small" data-load>${t.loadCode}</button></div><div class="msg" data-msg></div></div>
+        <div class="panel"><h3 class="sec" aria-level="2" style="margin-top:0">${t.share}</h3><div class="codebox2"><input readonly data-code aria-label="${t.share}" value="${esc(encodeTeam(tm))}"><button type="button" class="btn small primary" data-copy>${t.copyCode}</button></div>
+          <div class="codebox2"><input data-codein placeholder="HFHT1:…" aria-label="${t.loadCode}"><button type="button" class="btn small" data-load>${t.loadCode}</button></div><div class="msg" data-msg></div></div>
       </div></div>
-      <div class="bank2"><h3 class="b2-h">${t.bank}</h3><div class="filters">${chipRow(t.pos, "pos", POS, FB.pos, (p) => p)}${chipRow(t.rar, "rar", RAR, FB.rar)}${chipRow(t.spec, "spec", SPEC, FB.spec, specN)}${chipRow(t.school, "school", SCHOOLS, FB.school)}
-        <div class="frow"><input class="fsearch" type="search" data-f="q" value="${esc(FB.q)}" placeholder="${t.search}"><button type="button" class="btn small" data-reset>${t.reset}</button></div></div>
+      <div class="bank2"><h3 class="b2-h" aria-level="2">${t.bank}</h3><div class="filters">${chipRow(t.pos, "pos", POS, FB.pos, (p) => p)}${chipRow(t.rar, "rar", RAR, FB.rar)}${chipRow(t.spec, "spec", SPEC, FB.spec, specN)}${chipRow(t.school, "school", SCHOOLS, FB.school)}
+        <div class="frow"><input class="fsearch" type="search" data-f="q" value="${esc(FB.q)}" placeholder="${t.search}" aria-label="${t.search}"><button type="button" class="btn small" data-reset>${t.reset}</button></div></div>
         <div class="heads2">${list.map((c) => { const r = adv() ? pRating({ id: c.id }) : null; return headCard(c, `data-pick="${c.id}" draggable="true"`, r ? `<span class="hc-rt adv-only">${nf(r.total)}</span>` : "").replace('class="hc2"', 'class="hc2' + (used.has(c.id) ? " used" : "") + '"'); }).join("")}</div></div>
     </div>`;
   }
@@ -689,7 +689,7 @@
     openModal(function draw(mb) {
       const t = u(), used = usedIds(team()), list = CHARS.filter((c) => matchChar(c, F));
       mb.innerHTML = `<h2>${t.bank}</h2><div class="filters">${chipRow(t.pos, "pos", POS, F.pos, (p) => p)}${chipRow(t.rar, "rar", RAR, F.rar)}
-        <div class="frow"><input class="fsearch" type="search" data-f="q" value="${esc(F.q)}" placeholder="${t.search}" style="border:1px solid #24485a;background:#0d2632;color:var(--ink);border-radius:99px;padding:7px 14px;flex:1"></div></div>
+        <div class="frow"><input class="fsearch" type="search" data-f="q" value="${esc(F.q)}" placeholder="${t.search}" aria-label="${t.search}" style="border:1px solid #24485a;background:#0d2632;color:var(--ink);border-radius:99px;padding:7px 14px;flex:1"></div></div>
         <div class="hb"><div class="heads2">${list.map((c) => headCard(c, `data-bp="${c.id}"`).replace('class="hc2"', 'class="hc2' + (used.has(c.id) ? " used" : "") + '"')).join("")}</div></div>`;
       mb.onclick = (e) => {
         const f = e.target.closest("[data-f][data-v]"); if (f) { toggleIn(F[f.dataset.f], f.dataset.v); draw(mb); return; }
@@ -779,7 +779,7 @@
         <div class="tl-ctl"><button type="button" data-tedit="${r.id}" aria-label="${t.edit}">⚙</button><button type="button" data-tup="${i}" aria-label="${t.up}">▲</button><button type="button" data-tdown="${i}" aria-label="${t.down}">▼</button></div>
         ${tlEdit === r.id ? `<div class="tl-edit"><label>${t.tlName} <input type="text" data-tname="${r.id}" value="${esc(r.name)}"></label><label>${t.tlColor} <input type="color" data-tcol="${r.id}" value="${esc(r.color)}"></label><button type="button" class="btn small" data-tdelrow="${r.id}">${t.del}</button><button type="button" class="btn small primary" data-tok>${t.ok}</button></div>` : ""}</div>`).join("")}</div>
       <p style="display:flex;gap:8px;flex-wrap:wrap;margin:10px 0"><button type="button" class="btn small" data-taddrow>${t.addTier}</button><button type="button" class="btn small" data-timg>${t.tlImg}</button><button type="button" class="btn small" data-treset>${t.tlReset}</button><span class="msg" data-tmsg></span></p>
-      <div class="panel"><h3 class="sec" style="margin-top:0">${t.tlPool} (${pool.length})</h3><div class="filters">${chipRow(t.pos, "pos", POS, FT.pos, (p) => p)}${chipRow(t.rar, "rar", RAR, FT.rar)}</div>
+      <div class="panel"><h3 class="sec" aria-level="2" style="margin-top:0">${t.tlPool} (${pool.length})</h3><div class="filters">${chipRow(t.pos, "pos", POS, FT.pos, (p) => p)}${chipRow(t.rar, "rar", RAR, FT.rar)}</div>
         <div class="tl-pool" data-drop="pool">${pool.map(tlCard).join("")}</div></div>`;
   }
   function tlMove(id, to) {
