@@ -13,9 +13,6 @@ const liste = reg => L.bekannte(reg).flatMap(t => t.x.a ? [t.x, F.drehe(t.x)] : 
 // Woran man sieht, ob das Paket noch zu den Bestteams passt: Prüfsumme über die Aufstellungen, ohne die gemessene Stärke
 const kennung = () => crypto.createHash('sha1').update(JSON.stringify(L.REGIONEN.map(r => liste(r).map(F.schluessel)))).digest('hex').slice(0, 12);
 
-// Merkmale des Schätzmodells im Kern: Kommt eine Art dazu oder ändert sich ihre Größe, liest die Seite die alten Gewichte an der falschen Stelle
-const form = () => crypto.createHash('sha1').update(JSON.stringify([L.O.size, L.O.arten, F.plan(7)])).digest('hex').slice(0, 12);
-
 async function messen(M) {
   const aufgaben = L.REGIONEN.flatMap(reg => liste(reg).map((x, i) => ({ reg, i, x }))), wert = {};
   await L.verteile(__filename, { M }, aufgaben, { fertig: o => { wert[o.reg + o.i] = o.v; } });
@@ -30,7 +27,7 @@ async function messen(M) {
   return { vor, kennung: kennung() };
 }
 const schreib = (ziel, P) => fs.writeFileSync(ziel, `// Gelerntes Paket für die Teamsuche (me/finder-kern.js). Nicht von Hand ändern, gebaut von tools/me/finder/packen.cjs und vorlagen.cjs\n(function (r) { const M = ${JSON.stringify(P)};\n  if (typeof module === 'object' && module.exports) module.exports = M; if (r) r.HFHFinderModell = M;\n})(typeof self !== 'undefined' ? self : null);\n`);
-module.exports = { messen, schreib, kennung, form };
+module.exports = { messen, schreib, kennung };
 
 if (!isMainThread) {
   const C = L.motor(), B = F.bauer({ HFH: C.HFH, D: C.D }, workerData.M);
@@ -38,7 +35,7 @@ if (!isMainThread) {
 } else if (require.main === module) (async () => {
   const ziel = path.join(L.ROOT, 'me/finder-modell.js'), P = require(ziel), k = kennung();
   // Platznummern sind die des Pakets: Fehlt dort eine Karte, reichen neue Vorlagen nicht
-  const fehlt = JSON.stringify(P.ids) !== JSON.stringify(L.ids) && 'me/finder-modell.js kennt nicht alle Karten (neu: ' + (L.ids.filter(i => !P.ids.includes(i)).join(', ') || '–') + '): node tools/me/finder/neu.cjs <ordner>' || P.form !== form() && 'me/finder-modell.js passt nicht zu plan() im Kern: node tools/me/finder/neu.cjs <ordner>';
+  const fehlt = JSON.stringify(P.ids) !== JSON.stringify(L.ids) && 'me/finder-modell.js kennt nicht alle Karten (neu: ' + (L.ids.filter(i => !P.ids.includes(i)).join(', ') || '–') + '): node tools/me/finder/neu.cjs <ordner>' || P.form !== L.form() && 'me/finder-modell.js passt nicht zu plan() im Kern: node tools/me/finder/neu.cjs <ordner>';
   if (process.argv.includes('--check')) { console.log(fehlt || (P.vorKennung === k ? 'Vorlagen aktuell' : `me/finder-modell.js kennt die Bestteams von heute nicht (${P.vorKennung} statt ${k}): node tools/me/finder/vorlagen.cjs`)); process.exit(fehlt ? 2 : P.vorKennung === k ? 0 : 1); }
   if (fehlt) { console.error(fehlt); process.exit(2); }
   const t0 = Date.now(), v = await messen(P); schreib(ziel, Object.assign(P, { vor: v.vor, vorKennung: v.kennung })); console.log('fertig', ziel, Math.round((Date.now() - t0) / 1000) + ' s');

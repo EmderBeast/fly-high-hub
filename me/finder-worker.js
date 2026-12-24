@@ -12,7 +12,9 @@ async function start(a) {
   importScripts(...liste.core.map(f => '../sim/core/src/' + f), 'finder-kern.js' + location.search, 'finder-modell.js' + location.search);
   const F = self.HFHFinder, M = self.HFHFinderModell, K = F.tabelle(a.karten, M.ids), O = F.plan(M.ids.length), W = F.gewichte(M, a.reg), B = F.bauer({ HFH: self.HFH, D: self.HFH.loadData(daten) }, M);
   const nr = ids => ids.map(id => K.ix.get(id)).filter(i => i != null), lv = new Uint8Array(M.ids.length); M.ids.forEach((id, i) => { lv[i] = a.klasse[id] == null ? 5 : a.klasse[id]; });
-  const meine = new Set(a.konto.karten), stand = i => a.stand[M.ids[i]] || 14, werte = B.kontoWerte(a.konto, id => meine.has(id) ? a.konto.leute[id] || { lv: 80 } : null);   // so zählt auch der Simulator, egal womit hier gerechnet wird
+  const meine = new Set(a.konto.karten), stand = i => a.stand[M.ids[i]] || 14, 
+    // Sammlungs-Bonds wie im Simulator (collWho): Wer im Team steht, zählt so, wie er dort spielt, alle anderen so, wie sie in „Mein Account“ stehen
+    werte = t => { const im = new Map([...Object.values(t.slots), ...t.bench, t.libero].map(p => [p.id, p])); return B.kontoWerte(a.konto, id => im.get(id) || (meine.has(id) ? a.konto.leute[id] || { lv: 80 } : null)); };
   S = { a, F, M, K, O, W, B, lv, A: F.kader(K, nr(a.eigene), nr(M.bank), M.haupt[a.reg], a.trick), team: x => B.team(a.reg, x, stand, werte) };
   return { kern: liste.version };
 }

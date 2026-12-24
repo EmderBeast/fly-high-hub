@@ -124,7 +124,7 @@
     const spec = !duel ? (SPEC[h.opp] ? h.opp : '') : reg === 'gl' ? A.ccWeekBoss().spec : h.sp, mine = S.profiles.mine.roster || {};
     // Die Teamsuche (me/finder.js) schickt das fertige Team mit (full) und den Boss, gegen den sie gesucht hat (opp)
     // Eigene Werte gehen vor (außer die Suche hat ausdrücklich ohne sie gerechnet: fest). Noch keine eingetragen (Level 80, alle Skills voll, keine Memory, keine Potentials, so legt „Meine Karten“ sie an): gemessene Ausrüstung
-    const bare = r => { const d = A.PL(r.id).skill || {}; return !r.memory && !pots(r) && (+r.lv || 80) === 80 && ['S1', 'S2', 'S3', 'S4'].every(k => (+(r.skill || {})[k] || 0) === (+d[k] || 0)); };
+    const bare = r => { const p = A.PL(r.id); A.fixRes(p); const d = p.skill || {}; return !r.memory && !pots(r) && (+r.lv || 80) === 80 && ['S1', 'S2', 'S3', 'S4'].every(k => (+(r.skill || {})[k] || 0) === (+d[k] || 0)); };
     let std = 0;   // Karten ohne eigene Werte
     const own = q => { const r = q && !duel && !h.fest && mine[q.id]; if (!r || bare(r)) { if (q) std++; return q; } const pl = A.clone(r); delete pl.fresh; A.fixRes(pl); return pl; };
     const leute = T => [...Object.values(T.slots), T.libero, ...(T.bench || [])].filter(Boolean);

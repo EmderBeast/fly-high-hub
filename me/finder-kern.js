@@ -272,7 +272,7 @@
   function bauer(E, M) {
     const { HFH, D } = E, ch = id => D.charById[id], klon = o => JSON.parse(JSON.stringify(o));
     const skills = (id, summe) => { const c = ch(id), max = HFH.skillMaxOf(c), v = verteilt(summe || 14, ['S1', 'S2', 'S3', 'S4'].map(k => max[k])), o = {}; ['S1', 'S2', 'S3', 'S4'].forEach((k, i) => { if (c.skills[k]) o[k] = Math.min(max[k], v[i]); }); return o; };
-    // stand(Platz) = Summe der Skill-Stufen, {S1..S4} oder ein ganzer Spieler mit eigener Ausrüstung (id, lv, skill, memory, pot). werte = kontoWerte()
+    // stand(Platz) = Summe der Skill-Stufen, {S1..S4} oder ein ganzer Spieler mit eigener Ausrüstung (id, lv, skill, memory, pot). werte = kontoWerte() oder eine Funktion (Team) => kontoWerte()
     function team(reg, x, stand, werte) {
       const id = i => M.ids[i], spieler = (i, art) => {
         const a = M.aus[reg][i][art] || M.aus[reg][i].B, s = stand(i); if (s && s.id) return klon(s);
@@ -293,7 +293,7 @@
       if (!(stand(x.m) || {}).id) { H.pot = klon(M.pots[h[0]]); H.memory = h[1] ? { id: h[1], lv: 5 } : null; }
       const pos = ch(m).pos; t.coach = { id: h[2], lv: 3, level: 15, basic: 210, rating: 0, pas: M.pas[h[2] === 1 ? 'quick' : 'sonst'].map(q => ({ pos: q[0] || pos, t: q[1], v: q[2].slice() })), target: m };
       t.opening = [m, m, m, m]; t.attackRest = m; t.blockLead = BLOCK.find(q => [...Object.values(t.slots), ...t.bench].some(p => p.id === q)) || null;
-      return Object.assign(t, werte ? klon(werte) : {});
+      return Object.assign(t, werte ? klon(typeof werte === 'function' ? werte(t) : werte) : {});
     }
     // Was im Konto für jedes Team gilt: Cheers, Sammlungs-Bonds, Sterne der Team-Bonds. Genauso rechnet der CC-Simulator (simTeamOf in cc/index.html), damit dort
     // dieselbe Zahl steht. k = {cheer, coll, bstar} aus dem Profil „Mein Account“, wer(id) = eigener Spieler oder null

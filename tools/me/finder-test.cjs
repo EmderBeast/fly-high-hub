@@ -91,10 +91,10 @@ const gut = x => erlaubt(x.f && F.macher(K, x) < 0 ? Object.assign(F.kopie(x), {
   await me.click('.finder [data-fgo]'); await me.waitForSelector('.fmini', { timeout: 60000 }); await me.click('[data-fstop="1"]'); await me.waitForSelector('.finder [data-fcc]', { timeout: 60000 }); ok(await me.evaluate(() => JSON.parse(localStorage.getItem('hfhme:finder')).gl.q.n >= 60), '„Reicht mir“: die besten Teams spielen noch zu Ende');
   // im Simulator öffnen: derselbe Boss, dieselbe Zahl. Dasselbe Team wird hier noch einmal gebaut und mit denselben Startwerten gespielt
   const summe = { SP: 4, UR: 4, SSR: 8 }, werte = B.kontoWerte({}, id => KONTO.includes(id) ? { lv: 80 } : null), nr = i => K.ix.get(i), BOSS = 'block';
-  const oeffne = async (x, was) => {
+  const oeffne = async (x, was, staende = i => summe[cards[M.ids[i]][1]] || 14, wie = werte) => {
     const me = await rahmen(/\/me\//); await me.click(`#ccBest [data-boss=\"${BOSS[0]}\"]`); await me.waitForSelector('.finder [data-fcc]'); await me.click('.finder [data-fcc]'); const cc = await rahmen(/\/cc\//);
     const da = await cc.waitForFunction(o => { try { const A = HFH.ccApi(), S = A.S, t = S.teams[S.cur]; return t && t.solo && S.result && !S.running && [1, 2, 3, 4, 5, 6].map(k => t.team.slots[k].id).join() === o ? { opp: S.cc.oppSpecialty, avg: S.lastAvg, runs: S.result.scores ? S.result.scores.length : +S.runs, name: t.name, main: +t.team.attackRest, subs: (t.team.subs || []).map(u => [+u.afterRally, u.out, u.in]), fin: t.team.finisher ? [+t.team.finisher, t.team.finishPoint] : 0, trick: !!t.team.concedeFirst } : false; } catch (e) { return false; } }, x.s.join(), { timeout: 120000 }).then(h => h.jsonValue());
-    const T = B.team('gl', { b: 3, m: nr(x.m), s: x.s.map(nr), e: x.e.map(nr), r: x.r, li: nr(x.li), lf: x.lf, x: x.x.map(nr), g: x.g, z: x.z.length ? [x.z[0], nr(x.z[1]), x.z[2]] : [], f: x.f, a: x.a }, i => summe[cards[M.ids[i]][1]] || 14, werte), L = B.spielen('gl', T, 3, 0, da.runs), avg = L.reduce((a, v) => a + v, 0) / L.length;
+    const T = B.team('gl', { b: 3, m: nr(x.m), s: x.s.map(nr), e: x.e.map(nr), r: x.r, li: nr(x.li), lf: x.lf, x: x.x.map(nr), g: x.g, z: x.z.length ? [x.z[0], nr(x.z[1]), x.z[2]] : [], f: x.f, a: x.a }, staende, wie), L = B.spielen('gl', T, 3, 0, da.runs), avg = L.reduce((a, v) => a + v, 0) / L.length;
     ok(da.opp === BOSS && da.main === x.m && JSON.stringify(da.subs) === JSON.stringify(T.subs.map(u => [u.afterRally, u.out, u.in])) && JSON.stringify(da.fin) === JSON.stringify(T.finisher ? [T.finisher, T.finishPoint] : 0) && da.trick === !!x.a, `${was}: im Simulator steht dasselbe Team gegen denselben Boss: ${da.name} ${JSON.stringify([da.subs, da.fin, da.trick])}`);
     ok(Math.abs(da.avg / avg - 1) < 1e-6, `${was}: gleiche Startwerte, gleiche Zahl: Simulator ${(da.avg / 1e6).toFixed(3)} Mio., Suche ${(avg / 1e6).toFixed(3)} Mio. (${da.runs} Matches)`);
   };
@@ -107,6 +107,15 @@ const gut = x => erlaubt(x.f && F.macher(K, x) < 0 ? Object.assign(F.kopie(x), {
   // Haken weg: Ohne Trick steht hier noch kein Ergebnis, jedes hat sein eigenes Fach
   await me2.click('.finder [data-ftrick]'); ok(await me2.locator('.finder [data-fcc]').count() === 0 && await me2.locator('.finder [data-fgo]').count() === 1, 'ohne Haken wird das Team mit Trick nicht gezeigt'); await me2.click('.finder [data-ftrick]');
   await oeffne(zwei, 'doppelter Wechsel mit Trick');
+  // Mit Werten aus „Mein Account“: eine UR auf Level 60 mit eigenen Skills und drei Sternen, dazu R-Karten, die dort nur angelegt sind. Die Zahl stimmt mit eigenen Werten und auch, wenn alles als voll ausgebaut zählt
+  const leer = i => ({ id: i, lv: 80, R: 6, skill: { S1: 2, S2: 2, S3: 2, S4: 3 }, memory: null, pot: null }), roster = Object.fromEntries(KONTO.filter(i => cards[i][1] === 'R').map(i => [i, leer(i)])); for (const i of KONTO.filter(i => /^(SP|UR)$/.test(cards[i][1]))) roster[i] = { id: i, lv: 60, stars: 3, skill: { S1: 2, S2: 1, S3: 1, S4: 3 }, memory: null, pot: null };
+  for (const a of ['konto', 'voll']) {
+    await p.evaluate(([ro, a, o]) => { const k = 'hfh-cc-sim-v1:profiles', q = JSON.parse(localStorage.getItem(k)); q.mine.roster = ro; q.mine.own = Object.assign({}, q.mine.own, { chars: o }); localStorage.setItem(k, JSON.stringify(q)); localStorage.setItem('hfhme:finder', JSON.stringify({ v: 1, art: a })); }, [roster, a, KONTO]); await p.goto(BASE + '/index.html#me/for-you'); await p.reload();
+    const f = await rahmen(/\/me\//); await f.waitForSelector('.finder [data-fgo]'); await f.evaluate(() => { HFHMeFinder.probe = { matches: 320 }; }); await f.click('#ccBest [data-boss="b"]'); await f.click('.finder [data-fgo]'); await f.waitForSelector('.finder [data-fcc]', { timeout: 150000 });
+    const e = await f.evaluate(() => JSON.parse(localStorage.getItem('hfhme:finder')).gl.bt), eigen = i => cards[i][1] !== 'R' && roster[i];
+    await oeffne(e.x, a === 'voll' ? 'voll ausgebaut' : 'eigene Werte', i => a === 'voll' ? 14 : eigen(M.ids[i]) || summe[cards[M.ids[i]][1]] || 14, t => { const im = new Map([...Object.values(t.slots), ...t.bench, t.libero].map(q => [q.id, q])); return B.kontoWerte({}, i => im.get(i) || (KONTO.includes(i) ? roster[i] || { lv: 80 } : null)); });
+    if (a === 'konto') ok([...e.x.s, ...e.x.e, e.x.li, ...e.x.x].some(i => eigen(i)) && [...e.x.s, ...e.x.e, e.x.li, ...e.x.x].some(i => cards[i][1] === 'R'), 'im Team stehen eingestellte Karten und unberührte R-Karten');
+  }
   ok(!fehler.length, 'keine JavaScript-Fehler ' + [...new Set(fehler)].join(' | '));
   await b.close(); srv.close(); console.log(bad ? `${bad} Fehler` : 'Alles ok'); process.exit(bad ? 1 : 0);
 })().catch(e => { console.error('ABBRUCH', e); process.exit(1); });

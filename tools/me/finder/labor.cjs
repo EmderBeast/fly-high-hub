@@ -1,7 +1,7 @@
 /* Werkstatt der Teamsuche (me/finder*.js), gemeinsame Teile: Simulator und Karten laden, Zufallskonten, bekannte Bestteams, Arbeit auf Worker verteilen.
    Wie man ein neues Modell baut, steht in LIESMICH.md. Alles hier läuft nur beim Bauen, die Seite lädt davon nichts. */
 'use strict';
-const fs = require('fs'), os = require('os'), path = require('path'), vm = require('vm'), { Worker } = require('worker_threads');
+const fs = require('fs'), os = require('os'), path = require('path'), crypto = require('crypto'), vm = require('vm'), { Worker } = require('worker_threads');
 const R = require('../../reso/lib.cjs'), F = require('../../../me/finder-kern.js'), S = require('../../../me/sparen.js');
 const ROOT = R.ROOT, REGIONEN = ['gl', 'jp'], klon = o => JSON.parse(JSON.stringify(o));
 
@@ -75,11 +75,14 @@ const POT = {
 // Coach-Angebote (Coach 1 = Schnellangriff, alle anderen) wie in den bekannten Bestteams, [Position ('' = die des Hauptangreifers), Art, Werte]
 const PAS = { quick: [['', 'r9', [11, 5, 2]], ['', 'r10', [11, 13]], ['S', 'r3', [11, 11]], ['S', 'r4', [11]], ['MB', 'r4', [11]]], sonst: [['', 'r9', [11, 5, 2]], ['', 'r10', [11, 13]], ['S', 'r3', [11, 11]], ['S', 'r4', [11]], ['Li', 'r5', [11, 11]]] };
 const lies = (dir, f) => { try { return JSON.parse(fs.readFileSync(path.join(dir, f))); } catch (e) { return null; } };
+// Merkmale des Schätzmodells im Kern: Kommt eine Art dazu oder ändert sich ihre Größe, liest die Seite die alten Gewichte an der falschen Stelle
+const form = () => crypto.createHash('sha1').update(JSON.stringify([O.size, O.arten, F.plan(7)])).digest('hex').slice(0, 12);
+
 function arbeitspaket(dir) {
   const aus = lies(dir, 'ausruestung.json'); if (!aus || !aus.rollen) throw new Error('ausruestung.json fehlt in ' + dir + ': erst Schritt 1');
   const pots = [], wo = new Map(), pot = p => { const k = JSON.stringify(p); if (!wo.has(k)) { wo.set(k, pots.length); pots.push(p); } return wo.get(k); };
   const rollen = {}, haupt = {}, W = {}, C = motor(), f = path.join(dir, 'modell.f32');
-  let w = fs.existsSync(f) ? new Float32Array(new Uint8Array(fs.readFileSync(f)).buffer) : null; if (!w || w.length !== O.size) w = uebertragen(require(path.join(ROOT, 'me/finder-modell.js')));
+  let w = fs.existsSync(f) ? new Float32Array(new Uint8Array(fs.readFileSync(f)).buffer) : null; if (!w || w.length !== O.size) { const M = require(path.join(ROOT, 'me/finder-modell.js')); w = M.form === form() ? uebertragen(M) : new Float32Array(O.size); }   // andere Merkmale: Das Modell lernt von null an
   for (const reg of REGIONEN) {
     // Karten, die es in dieser Region noch nicht gibt, bekommen die Werte aus Japan: Sobald sie erscheinen, kann die Suche sie nehmen
     rollen[reg] = aus.rollen[reg].map((o, i) => { const q = Object.keys(o).length ? o : aus.rollen.jp[i], v = {}; for (const r in q) if (r === 'B' || r === 'L' || JSON.stringify(q[r]) !== JSON.stringify(q.B)) v[r] = [pot(q[r].pot), q[r].mem || 0]; return v; });
@@ -115,4 +118,4 @@ function uebertragen(M) {
 const kern = () => JSON.parse(fs.readFileSync(path.join(ROOT, 'sim/core/manifest.json'))).version;   // Stand des Rechenkerns
 const ordner = p => { const d = path.resolve(p || path.join(os.tmpdir(), 'hfh-finder')); fs.mkdirSync(d, { recursive: true }); return d; };
 const name = i => { const c = cards[ids[i]]; return c ? c[0] : '?'; };
-module.exports = { ROOT, R, F, K, O, REGIONEN, ids, n, nr, cards, daten, da, konto, voll, bekannte, bank, BANK, motor, verteile, ordner, lies, arbeitspaket, uebertragen, erste, POT, MEM, memDa, kern, name, klon };
+module.exports = { ROOT, R, F, K, O, REGIONEN, ids, n, nr, cards, daten, da, konto, voll, bekannte, bank, BANK, motor, verteile, ordner, lies, arbeitspaket, uebertragen, form, erste, POT, MEM, memDa, kern, name, klon };
