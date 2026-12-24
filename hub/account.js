@@ -22,6 +22,7 @@
 //   die Apps neu (Event "hfh:acct-applied").
 (function () {
   "use strict";
+  if (window.HFHAccount && !window.createAndroidSync) return;   // hub/android-sync.js kam nicht an: hub/login.js holt gleich beide noch einmal
   const API = "/api/acct/", META = "hfh:acct", STATE = "hfh:acct:2", LOST = "hfh:acct:lost", PARK = "hfh:acct:park", MAIN_SITE = "https://fly-high-hub.pages.dev/";
   const MAX_VALUE = 1000000, CHUNK_ITEMS = 200, KEEPALIVE = 60000;
   let chunk = 4000000;   // Zeichen je Sendung, wird kleiner, wenn der Dienst sie zu groß findet (er zählt Bytes)

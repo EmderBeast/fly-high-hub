@@ -11,16 +11,15 @@
   const T = () => TX[window.hfhHubLang && window.hfhHubLang() === "de" ? "de" : "en"];
   const read = (store, k) => { try { return window[store].getItem(k) || ""; } catch (e) { return ""; } };
   const known = () => ["hfh:acct:2", "hfh:acct"].some(k => /"uid":"[^"]/.test(read("localStorage", k)));   // auch nach dem Abmelden: Das Gerät hat noch Daten aus dem Konto
-  const need = () => known() || /FlyHighHubApp\//.test(navigator.userAgent) || !!read("sessionStorage", "hfh:acct:android:pending");
-  const caps = [];   // Mitschnitte aus der Android-App, die kamen, während hub/android-sync.js noch lädt
+  const caps = [];   // Mitschnitte aus der Android-App, die auf hub/android-sync.js warten
+  const need = () => known() || caps.length || /FlyHighHubApp\//.test(navigator.userAgent) || !!read("sessionStorage", "hfh:acct:android:pending");
   let on = null, missed = false, loading = null;   // on wie dort: null = noch keine Antwort, false = kein Dienst. missed: Es hat nicht geklappt, später noch einmal
 
   const add = src => new Promise(done => { const s = document.createElement("script"); s.src = src; s.async = false; s.onload = done; s.onerror = () => { s.remove(); done(); }; document.head.append(s); });
   function load() {
     return loading = loading || Promise.all(FILES.map(add)).then(() => {
-      const full = window.HFHAccount, got = caps.splice(0);
-      if (full === self) { loading = null; throw new Error("hub/account.js"); }
-      if (full.android) for (const c of got) full.android.offer(c);
+      const full = window.HFHAccount; if (full === self) { loading = null; throw new Error("hub/account.js"); }
+      for (const c of caps.splice(0)) full.android.offer(c);
       return full;
     });
   }
@@ -62,7 +61,7 @@
   const self = window.HFHAccount = {
     ready: Promise.resolve(), me: null, user: null, get on() { return on; }, close() {}, open: msg => go(a => a.open(msg)), sync: () => go(a => a.sync()),
     checkHash() { const h = location.hash; if (!/^#account/.test(h)) return false; go(a => a.checkHash(h)); return true; },
-    android: { offer(c) { caps.push(c); load().catch(() => {}); }, profileKey: () => null },
+    android: { offer(c) { caps.push(c); start(); }, profileKey: () => null },
     heard: [], hear(app, e) {   // je App und Schlüssel höchstens zwei Einträge: von wo bis wo, und nach einem eigenen Speichern der App noch einmal
       const L = self.heard.filter(z => z[0] === app && z[1].key === e.key), z = L.pop();
       if (z && (L.length || z[1].newValue === e.oldValue)) z[1].newValue = e.newValue; else self.heard.push([app, { key: e.key, oldValue: e.oldValue, newValue: e.newValue }]);
@@ -73,8 +72,9 @@
     const f = e.target, app = /^panel-(\w+)$/.exec(f && f.id || ""); if (!app || window.HFHAccount !== self) return;
     self.heard = self.heard.filter(z => z[0] !== app[1]); try { f.contentWindow.addEventListener("storage", x => self.hear(app[1], x)); } catch (x) {}
   }, true);
-  // In einem anderen Tab hat sich jemand angemeldet: dann hier auch. Sonst speichern die Apps hier ihren alten Stand über den aus dem Konto
-  addEventListener("storage", e => { if (e.key === "hfh:acct" && window.HFHAccount === self && known()) { self.me = null; start(); } });
+  // In einem anderen Tab hat sich jemand angemeldet: dann hier auch. Sonst speichern die Apps hier ihren alten Stand über den aus dem Konto.
+  // Ein Mitschnitt, der noch wartet, gehört vielleicht jemand anderem
+  addEventListener("storage", e => { if (e.key === "hfh:acct" && window.HFHAccount === self && known()) { self.me = null; caps.length = 0; start(); } });
   const started = start();
   // Die Hülle wartet nur, wenn das Gerät schon angemeldet war (höchstens 2,5 s), sonst geht es sofort weiter
   if (was) self.ready = Promise.race([started.then(() => window.HFHAccount === self ? 0 : window.HFHAccount.ready), new Promise(r => setTimeout(r, 2500))]);
