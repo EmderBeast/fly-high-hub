@@ -1,9 +1,9 @@
 {
-  "versionCode": 21,
-  "versionName": "2.6.4",
-  "url": "https://fly-high-hub.pages.dev/app/test/Fly-High-Hub-2.6.4.apk",
-  "sha256": "8d9531b01ec8c071e3248215738df417c9c9e1f6694649d33c5d0925b2997669",
-  "size": 1436345,
-  "de": "Neu: Die Anzeige im Spiel ist ab Werk an; die Erlaubnis dafür fragt Android nach dem ersten Verbinden einmal. Außerdem ein PC-Modus, den der HFH Client am PC für Emulatoren wie BlueStacks selbst einschaltet.",
-  "en": "New: the overlay in the game is on by default; Android asks for its permission once after the first connect. Also a PC mode that the HFH Client on the PC switches on by itself for emulators such as BlueStacks."
+  "versionCode": 22,
+  "versionName": "2.7.0",
+  "url": "https://fly-high-hub.pages.dev/app/test/Fly-High-Hub-2.7.0.apk",
+  "sha256": "2870dc4b3013c2f7a5c10d1893b70d1c9d0315116f3a959401afd1b028e567f3",
+  "size": 1222163,
+  "de": "Neu aufgebaut: Unten gibt es jetzt eine Leiste mit Start, CC, Spielen, Peak und Ich. Spielen verbindet und öffnet das Spiel. Unter Ich findest du die Liste Heute (was im Spiel noch offen ist, was bald endet, Geschenkcodes zum Kopieren), deine Matches, den Team Coach und die Einstellungen. Heute gibt es auch als Widget für den Startbildschirm. Neu bei den Matches: deine Teams im Vergleich, dein Bestwert, jedes Match als Bild zum Teilen, zwei Accounts getrennt. Außerdem hält die Verbindung besser, und über „Idee oder Fehler?“ kannst du Emder direkt schreiben.",
+  "en": "Rebuilt: at the bottom there is now one bar with Home, CC, Play, Peak and Me. Play connects and opens the game. Under Me you find the Today list (what is still open in the game, what ends soon, gift codes to copy), your matches, the Team Coach and the settings. Today is also a widget for your home screen. New for the matches: your teams side by side, your best, every match as a picture to share, two accounts kept apart. The connection is also steadier, and with “An idea or a bug?” you can write to Emder directly."
 }
