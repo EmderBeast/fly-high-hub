@@ -6,7 +6,7 @@
 const fs = require('fs'), path = require('path'), assert = require('assert');
 const ROOT = path.resolve(process.argv[2] || path.join(__dirname, '..', '..'));
 const w = {}; new Function('window', fs.readFileSync(path.join(ROOT, 'reso', 'data.js'), 'utf8') + fs.readFileSync(path.join(ROOT, 'reso', 'text.js'), 'utf8'))(w);
-const R = w.RESO, TX = w.RESO_TXT, h = fs.readFileSync(path.join(ROOT, 'cc', 'index.html'), 'utf8');
+const R = w.RESO, TX = w.RESO_TXT, h = require('../cc-seite.cjs')(p => fs.readFileSync(path.join(ROOT, p), 'utf8'));
 const grab = name => { const k = 'root.HFH.' + name + ' = ', i = h.indexOf(k); return JSON.parse(h.slice(i + k.length, h.indexOf('\n', i)).replace(/;\s*$/, '')); };
 const TIER = grab('TIER2'), sum = sk => sk.split('').reduce((a, c) => a + (+c || 0), 0);
 let n = 0;

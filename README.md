@@ -14,7 +14,31 @@ Wiki, CC-Simulator und Peak Challenge für Haikyu!! Fly High auf einer Seite, vo
 
 Hinweis: `wiki/_pack/img0.js` ist hier leer und wird nicht mehr geladen, die Wiki-Bilder liegen als echte Dateien in `wiki/img/`.
 
-Nach jedem neuen CC-Stand einmal `python3 tools/cc-schlank.py` laufen lassen: holt die eingebetteten Bilder aus `cc/index.html` nach `cc/img/x/` und drei große Teile nach `cc/data/`, die erst bei Bedarf laden: den Potential-Guide-Text (beim Öffnen des Guides), die Liste „Was ist neu“ (beim Öffnen der Seite oder wenn das Neuigkeiten-Fenster etwas zeigt) und die 3D-Ansicht des Matches (beim Einschalten von 3D). Das Skript sagt, was es gefunden hat; steht dort „Code-Stellen nicht gefunden“, bleibt der Teil eingebettet und das Skript muss an den neuen Stand angepasst werden. Achtung: Kleine Korrekturen, die direkt in `cc/index.html` gemacht wurden (z. B. Handy-Layout, Übersetzungen), gehen bei einem neuen Stand vom PC verloren, wenn sie dort nicht auch eingebaut sind. Spart gut die Hälfte der Ladezeit, ändert keine Werte. Für Peak entsprechend `tools/peak-schlank.py`.
+Nach jedem neuen CC-Stand einmal `python3 tools/cc-schlank.py` laufen lassen: holt die eingebetteten Bilder aus `cc/index.html` nach `cc/img/x/` und alles, was die Aufstellung nicht sofort braucht, nach `cc/data/` (nächster Abschnitt). Ändert keine Werte und keinen Text. Das Skript sagt, was es gefunden hat; steht dort „nicht gefunden“ oder „bleibt eingebettet“, geht die Seite trotzdem, ist aber größer als nötig, und das Skript muss an den neuen Stand angepasst werden. Achtung: Kleine Korrekturen, die direkt in `cc/index.html` gemacht wurden (z. B. Handy-Layout, Übersetzungen), gehen bei einem neuen Stand vom PC verloren, wenn sie dort nicht auch eingebaut sind. Für Peak entsprechend `tools/peak-schlank.py`.
+
+## Die CC-Seite lädt zuerst nur die Aufstellung (23.12.2026)
+In `cc/index.html` stehen nur noch Motor, Spieldaten und was die Aufstellung braucht (2,4 statt 5,4 MB). Der Rest liegt unverändert in `cc/data/<name>.<Prüfsumme>.js` und lädt mit seiner Seite oder seinem Fenster, sonst der Reihe nach im Leerlauf kurz nach dem Start (nicht bei Datensparen):
+
+| Datei | was drin ist | lädt mit |
+|---|---|---|
+| `ui`, `style` (CSS) | die anderen neun Unterseiten, die Fenster und ihre Texte aus `ui.js` | der ersten Unterseite, dem ersten Fenster |
+| `play`, `play3d` | das spielbare Match, seine 3D-Ansicht | dem Match, dem Schalter „3D“ |
+| `why`, `fit` | „Warum dieses Team?“, „Warum passen diese Spieler zusammen?“ | dem „?“ und dem Knopf daneben |
+| `tierlisten` | Daten beider Tierlisten und von „Bestes Team je Spieler“ | diesen Seiten |
+| `guide`, `potguide_why` | Zusätze und „Warum?“ im Potential-Guide | dem Guide |
+| `potread` | Potentials aus Bildern lesen | Inventar, Team Coach, Spielerfenster |
+| `soon`, `soon_extra` | „Bald in Global“ | dieser Ansicht |
+| `changelog` | „Was ist neu“ | der Seite oder dem Neuigkeiten-Fenster |
+| `i18n_fr`, `i18n_es` | Französisch, Spanisch | der gewählten Sprache |
+
+- **In `cc/data/` nie von Hand ändern.** `tools/cc-schlank.py` setzt bei jedem Lauf zuerst die ganze Seite wieder zusammen (an Marken wie `//~X_UI.12`) und teilt dann neu. Etwas in einem ausgelagerten Teil ändern: `python3 tools/cc-schlank.py --voll` (alles wieder in `cc/index.html`), dort ändern, `python3 tools/cc-schlank.py`. Auch nach einer Änderung an den Skripten, die `cc/index.html` einbindet (`cc/*.js`, `com/lib.js`, `hub/portrait.js` …), einmal laufen lassen; `tools/sim/sync.cjs --from` macht es selbst.
+- **Zwei Branches haben etwas an der CC-Seite geändert:** `python3 tools/cc-schlank.py --merge origin/main` statt `git merge origin/main`, dann `git commit`. Es führt die ganze Seite zusammen und teilt sie neu; ein normaler Merge sieht in `cc/data/` nur zwei fremde Dateinamen. Ein Branch von vor dem Teilen (23.12.2026) hat das Skript noch nicht: dafür vom neuen main aus `git checkout -b <neuer Name> origin/main` und `python3 tools/cc-schlank.py --merge <alter Branch>`. Auf keinen Fall eine der beiden Fassungen von `cc/index.html` nehmen, sonst sind die Änderungen der anderen weg.
+- **Was in der Seite bleibt, rechnet das Skript aus:** `tools/cc_kapitel.py` folgt vom Start aus jedem Namen in `ui.js`, `tools/cc_css.py` nimmt nur CSS-Regeln heraus, deren Klassen in der Seite nicht vorkommen können, `tools/cc_sprachen.py` holt Französisch und Spanisch aus den Tabellen. Neue Funktionen und Texte trägt man ein wie immer. Ein neues Fenster oder eine neue Unterseite bleibt von selbst in der Seite; soll sie erst bei Bedarf laden: ihre Funktion in `FENSTER` oder `SEITEN` in `tools/cc_kapitel.py` eintragen.
+- **Einen Teil abschalten:** seine Zeile aus `TEILE` in `tools/cc-schlank.py` nehmen (beim CSS den Aufruf `css(…)` in `main`) und das Skript laufen lassen, dann ist er wieder eingebettet. Seine alte Datei in `cc/data/` löschen, `cc-teile-test` nennt sie.
+- **Werkzeuge**, die Tabellen oder Texte aus der CC-Seite lesen, nehmen `require('…/cc-seite.cjs')()` statt `cc/index.html` (in Python `cc_kapitel.ganz`): dort steht wieder alles an seinem Platz. Motor, Spieldaten und `HFH.VERSION` stehen weiter direkt in der Seite.
+- **Beim Laden** steht ein Hinweis in der Seite oder als kleines Fenster darüber, bei einem Fehler „Nochmal versuchen“ (`HFH.need` im Lader, fünf Sprachen). Ist seit dem Öffnen eine neue Fassung online, gibt es die alte Datei nicht mehr (404): dann steht dort „Von dieser Seite gibt es eine neue Fassung“ mit dem Knopf „Seite neu laden“.
+- `ui` läuft mit `eval` in der Seite. Eine Content-Security-Policy für `/cc/` müsste darum `'unsafe-eval'` erlauben.
+- Prüfungen bei jedem PR: `node tools/hub/cc-teile-test.cjs` (Seite und Teile passen zusammen, Seite höchstens 650 KB gepackt), `node tools/hub/cc-laden-test.cjs` (im Browser: jede Unterseite und jedes Fenster holt sich, was es braucht, Fehler, Leerlauf, erster Besuch) und `node tools/hub/cc-merge-test.cjs` (zwei Branches zusammenführen).
 
 ## Was CC und Peak beide brauchen, liegt nur einmal da (24.12.2026)
 Gleiche Adresse = der Browser lädt eine Datei einmal, auch wenn jemand von CC zu Peak wechselt.
@@ -30,7 +54,7 @@ Peak gehoben (22.12.2026, Emder: „Jetzt heben“): Peak rechnet jetzt auch mit
 Wiki und Match Guess umgestellt (22.12.2026, Emder: „Beide umstellen“): `wiki/lib/engine.js` kommt aus `sim/core/` (vorher Stand Ende November; Wertung von 13 der 167 Karten 0,4 bis 7 % höher, Coach Stufe 15 zählt 10.820 statt 13.867, wie im CC-Simulator). Match Guess (`tools/matchguess/mg.cjs`) hat keine eigene Motor-Kopie mehr und liest bei jedem Lauf die Peak-Seite; die Kopie vom 28.11. (`tools/matchguess/sim/`) steht in der Git-Historie. Nachgerechnet an den 11 Tagen mit Ergebnis (9. bis 19.12., je 4000 Matches): beide Stände tippen jeden Tag dieselbe Seite (9 von 11 richtig), Prozentzahl bis 16 Punkte anders. Schon gezeigte Prognosen bleiben stehen.
 
 ## Nur-Hub-Stellen aus der Prüfung von außen (22.12.2026)
-In `cc/index.html` nach einem neuen CC-Stand erhalten: kein Zähler am Knopf „Best teams“ (`pf()`), Team Coach ohne sechs Starter ohne „Weiter“ (`noTeam` in `aiHtml`). In `peak/index.html`: Reiter „Beispielteam“ beim ersten Besuch (`isExample`).
+In `cc/index.html` nach einem neuen CC-Stand erhalten: kein Zähler am Knopf „Best teams“ (`pf()`), Team Coach ohne sechs Starter ohne „Weiter“ (`noTeam` in `aiHtml`). Die Stellen für das Nachladen (Kommentare mit `cc-schlank`: Lader, `seiteDa`, `tutDa`, `WHY_TEAMS`, `HFH.playOpen`, `HFH.soonTeile`, Sprachskript im Kopf) setzt `tools/cc-schlank.py` bei jedem Lauf selbst ein, von Hand ist dafür nichts geändert. In `peak/index.html`: Reiter „Beispielteam“ beim ersten Besuch (`isExample`).
 
 ## Cheers ziehen, Potential-Rechner, Sammlungs-Bonds, Teamsuche (23.12.2026)
 Alles nur im Hub (`cc/index.html`, dazu `cc/scantake.js` und `cc/i18n/pt.js`), nicht aus dem Simulator-Repo. Tests in `tools/cc/`, Playwright wie die anderen dort.

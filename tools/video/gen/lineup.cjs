@@ -1,7 +1,7 @@
 // "Lineup mistakes everyone makes": node tools/video/gen/lineup.cjs [YYYY-MM-DD] > tools/video/videos/lineup-<date>.json
 // Quellen: cc/index.html (BEST_B_G_R Aufstellung + Wechsel), Sim-Tests 12.12.2026 (Oikawa ScF Inspired diagonal, Discord-Team mit Libero auf MB, Kunimi SpF), Streuung Einzelmatch (SD ~11 %, 07.12.).
 const fs = require("fs"), path = require("path"); const HUB = path.resolve(__dirname, "../../..");
-const html = fs.readFileSync(path.join(HUB, "cc/index.html"), "utf8");
+const html = require("../../cc-seite.cjs")();
 const grab = (k) => { const i = html.indexOf(k + " = ") + k.length + 3; let d = 0, j = i, str = false, esc = false;
   for (; j < html.length; j++) { const c = html[j]; if (str) { if (esc) esc = false; else if (c === "\\") esc = true; else if (c === '"') str = false; continue; }
     if (c === '"') str = true; else if (c === "{") d++; else if (c === "}") { d--; if (!d) break; } } return JSON.parse(html.slice(i, j + 1)); };

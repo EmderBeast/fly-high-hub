@@ -13,7 +13,7 @@ const date = process.argv[2] || new Date().toISOString().slice(0, 10);
 const half = new Date(Date.parse(date) + 182 * 864e5).toISOString().slice(0, 10);
 const nSP = HFH_REL.chars.filter((x) => x.r === "SP" && x.inGl !== false && ((x.gl && x.gl >= date && x.gl <= half) || (!x.gl && x.jp && new Date(Date.parse(x.jp) + 180 * 864e5).toISOString().slice(0, 10) <= half && new Date(Date.parse(x.jp) + 180 * 864e5).toISOString().slice(0, 10) >= date))).length;
 const days90 = Math.round(p90 * COST / perDay), canGet = Math.floor(182 * perDay / (p90 * COST));
-const html = fs.readFileSync(path.join(HUB, "cc/index.html"), "utf8");
+const html = require("../../cc-seite.cjs")();
 const grab = (k) => { const i = html.indexOf(k + " = ") + k.length + 3; let d = 0, j = i, str = false, esc = false;
   for (; j < html.length; j++) { const ch = html[j]; if (str) { if (esc) esc = false; else if (ch === "\\") esc = true; else if (ch === '"') str = false; continue; }
     if (ch === '"') str = true; else if (ch === "{") d++; else if (ch === "}") { d--; if (!d) break; } } return JSON.parse(html.slice(i, j + 1)); };

@@ -58,7 +58,7 @@
     }, 400);
   }
 
-  let waits = 0, hid = false, againT = 0;
+  let waits = 0, hid = false, againT = 0, noPt = 0;
   const again = ms => { clearTimeout(againT); againT = setTimeout(check, ms); return false; };
   function takeTeam() {
     const h = get('hfh:scan:handoff'); if (!h || !(+h.v >= 1) || !h.team) return false;
@@ -69,6 +69,8 @@
     if (hid) { hid = false; return again(250); }
     // Erst zu Ende rechnen lassen, was läuft (Simulation, Team Coach). Die Verbesserungs-Suche fürs vorige Team bricht settled() ab
     if (!A.settled()) { if (++waits === 6 && !A.switchLock()) A.toast(de() ? 'Das Team kommt gleich' : 'The team is on its way', de() ? 'Erst wird die laufende Berechnung fertig.' : 'The running calculation finishes first.'); return again(500); }
+    // Die gemessenen Teams (A.ptTeam) liegen in einem Teil der Seite, der erst bei Bedarf lädt (tools/cc-schlank.py). Kommt er nicht, zählt die Aufstellung allein
+    if (h.src === 'me' && noPt !== h.t && HFH.need && !HFH.need(['X_TIER'], () => again(0), null, 'soft', () => { noPt = h.t; again(0); })) return false;
     waits = 0; turn++; del('hfh:scan:handoff'); if (HFH.duell) HFH.duell([]);   // der Kasten vom letzten Vergleich gehört nicht zu diesem Team
     if (HFH.soonOff) HFH.soonOff();   // „Bald in Global“ läge sonst über dem Team, und nichts würde gespeichert
     if (h.src === 'me') return takeHub(A, h);

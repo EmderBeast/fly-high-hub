@@ -6,7 +6,7 @@
 // tools/discord/tips.cjs (CC-Tipps), tools/discord/youtube.json (YouTube-Kanäle).
 const fs = require("fs"), path = require("path"), crypto = require("crypto");
 const HUB = path.resolve(__dirname, "../.."), SITE = "https://fly-high-hub.pages.dev";
-const html = fs.readFileSync(path.join(HUB, "cc/index.html"), "utf8");
+const html = require("../cc-seite.cjs")(); // die ganze Seite, auch was sie erst bei Bedarf lädt
 const grab = (k, open = "{") => {
   const i = html.indexOf(k + " = ") + k.length + 3; let d = 0, j = i, q = null, esc = false;
   for (; j < html.length; j++) {
