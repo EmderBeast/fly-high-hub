@@ -45,7 +45,8 @@
     try { const t = window.top; if (t && t.HFHAccount && t.HFHAccount.open) { t.HFHAccount.open(); return; } } catch (e) {}
     try { window.top.location.href = '/#account'; } catch (e) { location.href = '/#account'; }
   }
-  const avatar = a => (a && /^\d{5,25}\/(a_)?[0-9a-f]{32}$/.test(a) ? `https://cdn.discordapp.com/avatars/${a}.png?size=64` : '');
+  // Bei anderen kommt eine Nummer, das Bild dazu holt der Hub. Das eigene Bild steht mit der Discord-ID im Konto
+  const avatar = a => (/^[a-z2-9]{16}$/.test(a || '') ? BASE + 'face/' + a : a && /^\d{5,25}\/(a_)?[0-9a-f]{32}$/.test(a) ? `https://cdn.discordapp.com/avatars/${a}.png?size=64` : '');
   const face = (name, a) => { const u = avatar(a); return u ? `<img class="hc-av" src="${u}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.outerHTML='<span class=&quot;hc-av&quot;></span>'">` : `<span class="hc-av" aria-hidden="true">${esc(String(name || '?').trim().charAt(0).toUpperCase())}</span>`; };
   function ago(t) {
     const s = Math.max(0, (Date.now() - t) / 1000), d = de();
@@ -74,7 +75,7 @@
     if (document.getElementById('hfhcom-css')) return;
     const s = document.createElement('style'); s.id = 'hfhcom-css';
     s.textContent = `
-.hc-box{--hc-s:var(--surface,#0f2430);--hc-s2:var(--surface-2,#143140);--hc-l:var(--line,#24485a);--hc-a:var(--accent,#63d4e2);--hc-i:var(--ink,rgba(255,255,255,.93));--hc-i3:var(--ink-3,#97b4bf);color:var(--hc-i);font:15px/1.45 "Libre Franklin","Franklin Gothic Medium",Arial,system-ui,sans-serif;text-align:left}
+.hc-box{--hc-s:var(--surface,#1b1b26);--hc-s2:var(--surface-2,#23233a);--hc-l:var(--line,#2c2c40);--hc-a:var(--accent,#63d4e2);--hc-i:var(--ink,rgba(255,255,255,.93));--hc-i3:var(--ink-3,#a0a0b2);color:var(--hc-i);font:15px/1.45 "Libre Franklin","Franklin Gothic Medium",Arial,system-ui,sans-serif;text-align:left}
 .hc-box *{box-sizing:border-box}
 .hc-h{margin:0 0 10px;font-size:16px;font-weight:800;display:flex;align-items:center;gap:8px}.hc-h small{font-weight:600;color:var(--hc-i3)}
 .hc-list{list-style:none;margin:0 0 12px;padding:0;display:flex;flex-direction:column;gap:8px}
@@ -95,12 +96,12 @@
 .hc-p img,.hc-p .hc-ph{display:block;width:56px;height:56px;margin:0 auto 2px;border-radius:12px;object-fit:cover;object-position:top;background:var(--hc-s2);border:2px solid var(--rc,var(--hc-l))}
 .hc-p .hc-ph{line-height:52px;font-weight:800;color:var(--hc-i3)}
 .hc-p b{display:block;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.hc-p i{position:absolute;left:2px;top:-4px;font-style:normal;font-size:10px;font-weight:800;background:#06121a;border:1px solid var(--hc-l);border-radius:999px;padding:0 5px;color:var(--hc-a)}
-.hc-p u{position:absolute;right:2px;top:-4px;text-decoration:none;font-size:9px;font-weight:800;background:var(--rc,#24485a);color:#06121a;border-radius:999px;padding:0 4px}
+.hc-p i{position:absolute;left:2px;top:-4px;font-style:normal;font-size:10px;font-weight:800;background:#0b0b10;border:1px solid var(--hc-l);border-radius:999px;padding:0 5px;color:var(--hc-a)}
+.hc-p u{position:absolute;right:2px;top:-4px;text-decoration:none;font-size:9px;font-weight:800;background:var(--rc,#2c2c40);color:#06121a;border-radius:999px;padding:0 4px}
 .r-SP{--rc:#c77dff}.r-UR{--rc:#ff6b7a}.r-SSR{--rc:#f5c542}.r-SR{--rc:#63a4ff}.r-R,.r-N{--rc:#8aa0aa}
 .hc-side{display:flex;flex-direction:column;gap:8px;min-width:0;flex:1 1 220px}
 .hc-row{display:flex;flex-wrap:wrap;gap:6px;align-items:flex-start}.hc-lab{font-size:11px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--hc-i3);width:100%}
-.hc-notes{margin:0;padding-left:18px;font-size:13px;color:var(--ink-2,#c6dbe2)}.hc-notes li{margin:2px 0}
+.hc-notes{margin:0;padding-left:18px;font-size:13px;color:var(--ink-2,#c9c9d6)}.hc-notes li{margin:2px 0}
 .hc-sc{font-weight:800;color:var(--hc-a)}
 .hc-lu.sm .hc-court{grid-template-columns:repeat(3,44px);gap:4px;padding:6px}.hc-lu.sm .hc-p{width:44px}.hc-lu.sm .hc-p img,.hc-lu.sm .hc-p .hc-ph{width:40px;height:40px;border-radius:9px}.hc-lu.sm .hc-p b,.hc-lu.sm .hc-p u{display:none}.hc-lu.sm .hc-ph{line-height:36px}
 `;
@@ -179,21 +180,24 @@
     if (v && typeof v === 'object') { const o = {}; for (const k of Object.keys(v)) { if (k in Object.prototype || /[<>"`]/.test(k) || k.length > 80) continue; o[k] = safe(v[k], depth + 1); } return o; }
     return null;
   }
-  // ---- Übergabe an die Simulatoren: {mode:"cc"|"peak", post, sug?} -> der Simulator holt es beim Öffnen ab (cc/comtake.js, peak/comtake.js)
-  const WANT = 'hfh:com:want';
+  // ---- Übergabe an die Simulatoren: {mode:"cc"|"peak", post, sug?} -> der Simulator holt es beim Öffnen ab (cc/comtake.js, peak/comtake.js). Im sessionStorage,
+  // das nur dieser Tab sieht: sonst nahm es ein anderer Tab, in dem der Simulator schon offen war (24.12.2026). Aus dem localStorage (wanted, Tabs von vor diesem
+  // Tag schreiben noch dorthin) zählt es nur beim Laden
+  const WANT = 'hfh:com:want', ss = { get(k) { try { return sessionStorage.getItem(k); } catch (e) { return null; } }, set(k, v) { try { sessionStorage.setItem(k, v); } catch (e) {} }, del(k) { try { sessionStorage.removeItem(k); } catch (e) {} } };
   function open(mode, postId, sugId) {
-    ls.set(WANT, JSON.stringify({ mode, post: postId, sug: sugId || 0, t: Date.now() }));
+    ss.set(WANT, JSON.stringify({ mode, post: postId, sug: sugId || 0, t: Date.now() }));
     const h = '#' + (mode === 'peak' ? 'peak' : 'cc') + '/lineup';
     try { if (window.top !== window) { window.top.location.hash = h; return; } } catch (e) {}
     location.href = '/' + h;
   }
+  const wanted = () => ss.get(WANT) || ls.get(WANT);
   function takeWant(mode) {
-    let w = null; try { w = JSON.parse(ls.get(WANT) || 'null'); } catch (e) {}
+    let w = null; try { w = JSON.parse(wanted() || 'null'); } catch (e) {}
     if (!w || w.mode !== mode) return null;
-    ls.del(WANT);
+    ss.del(WANT); ls.del(WANT);
     return Date.now() - (+w.t || 0) < 5 * 60e3 && /^[a-z2-9]{8}$/.test(w.post || '') ? w : null;
   }
-  const goFeed = id => { const h = '#com/feed' + (id ? '/' + id : ''); try { if (window.top !== window) { if (id) ls.set('hfh:com:open', id + '|' + Date.now()); window.top.location.hash = h; return; } } catch (e) {} location.href = '/' + h; };
+  const goFeed = id => { const h = '#com/feed' + (id ? '/' + id : ''); try { if (window.top !== window) { if (id) ss.set('hfh:com:open', id + '|' + Date.now()); window.top.location.hash = h; return; } } catch (e) {} location.href = '/' + h; };
 
 
   // ---- Bausteine für die Simulatoren (cc/comtake.js, peak/comtake.js): Fenster „Teilen & Hilfe“, „Vorschlag senden“, Leiste über dem Spielfeld
@@ -202,25 +206,25 @@
     const s = document.createElement('style'); s.id = 'hfhcom-ui';
     s.textContent = `
 .com-bar{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;margin:0 0 8px;padding:10px 14px;border-radius:14px;border:1px solid #f5c542;background:linear-gradient(90deg,rgba(245,197,66,.20),rgba(245,197,66,.06));color:#fff;font:14px/1.4 "Libre Franklin",Arial,system-ui,sans-serif;text-align:left}
-.com-bar b{font-size:15px}.com-bar .cb-t{flex:1 1 260px;min-width:0}.com-bar .cb-t small{display:block;color:#d8e6ea;font-size:13px}
-.com-bar button{border:1px solid rgba(255,255,255,.35);background:rgba(8,20,28,.55);color:#fff;font:inherit;font-weight:700;border-radius:999px;padding:6px 14px;cursor:pointer}
+.com-bar b{font-size:15px}.com-bar .cb-t{flex:1 1 260px;min-width:0}.com-bar .cb-t small{display:block;color:#e3e3eb;font-size:13px}
+.com-bar button{border:1px solid rgba(255,255,255,.35);background:rgba(13,13,18,.55);color:#fff;font:inherit;font-weight:700;border-radius:999px;padding:6px 14px;cursor:pointer}
 .com-bar button.pri{background:#f5c542;border-color:#f5c542;color:#1a1300}.com-bar button:hover{filter:brightness(1.12)}
-.com-ov{position:fixed;inset:0;z-index:1200;background:rgba(3,10,15,.72);display:flex;align-items:center;justify-content:center;padding:14px}
-.com-dlg{width:min(560px,100%);max-height:calc(100vh - 28px);overflow:auto;background:#0f2430;border:1px solid #24485a;border-radius:18px;padding:18px 20px;color:#fff;font:15px/1.45 "Libre Franklin",Arial,system-ui,sans-serif;box-shadow:0 20px 60px rgba(0,0,0,.5);text-align:left}
-.com-dlg h2{margin:0 0 4px;font-size:20px}.com-dlg p{margin:0 0 12px;color:#c6dbe2;font-size:14px}
-.com-dlg label{display:block;font-size:13px;font-weight:700;color:#97b4bf;margin:10px 0 4px}
-.com-dlg input[type=text],.com-dlg textarea,.com-dlg select{width:100%;box-sizing:border-box;background:#07141c;border:1px solid #24485a;border-radius:12px;padding:9px 12px;color:#fff;font:inherit;outline:none}
+.com-ov{position:fixed;inset:0;z-index:1200;background:rgba(6,6,9,.72);display:flex;align-items:center;justify-content:center;padding:14px}
+.com-dlg{width:min(560px,100%);max-height:calc(100vh - 28px);overflow:auto;background:#1b1b26;border:1px solid #2c2c40;border-radius:18px;padding:18px 20px;color:#fff;font:15px/1.45 "Libre Franklin",Arial,system-ui,sans-serif;box-shadow:0 20px 60px rgba(0,0,0,.5);text-align:left}
+.com-dlg h2{margin:0 0 4px;font-size:20px}.com-dlg p{margin:0 0 12px;color:#c9c9d6;font-size:14px}
+.com-dlg label{display:block;font-size:13px;font-weight:700;color:#a0a0b2;margin:10px 0 4px}
+.com-dlg input[type=text],.com-dlg textarea,.com-dlg select{width:100%;box-sizing:border-box;background:#0d0d12;border:1px solid #2c2c40;border-radius:12px;padding:9px 12px;color:#fff;font:inherit;outline:none}
 .com-dlg textarea{min-height:92px;resize:vertical}.com-dlg input:focus,.com-dlg textarea:focus{border-color:#63d4e2}
 .com-dlg a{color:#63d4e2}
-.com-kind{display:grid;grid-template-columns:1fr 1fr;gap:8px}.com-kind button{text-align:left;border:1px solid #24485a;background:#07141c;color:#fff;border-radius:12px;padding:10px 12px;cursor:pointer;font:inherit}
-.com-kind button b{display:block}.com-kind button small{color:#97b4bf}.com-kind button[aria-checked=true]{border-color:#63d4e2;background:rgba(99,212,226,.14)}
-.com-chk{display:flex!important;gap:10px;align-items:flex-start;margin:12px 0 0!important;font-size:14px!important;color:#c6dbe2!important;font-weight:400!important}.com-chk input{margin-top:3px;width:18px;height:18px;flex:none}
+.com-kind{display:grid;grid-template-columns:1fr 1fr;gap:8px}.com-kind button{text-align:left;border:1px solid #2c2c40;background:#0d0d12;color:#fff;border-radius:12px;padding:10px 12px;cursor:pointer;font:inherit}
+.com-kind button b{display:block}.com-kind button small{color:#a0a0b2}.com-kind button[aria-checked=true]{border-color:#63d4e2;background:rgba(99,212,226,.14)}
+.com-chk{display:flex!important;gap:10px;align-items:flex-start;margin:12px 0 0!important;font-size:14px!important;color:#c9c9d6!important;font-weight:400!important}.com-chk input{margin-top:3px;width:18px;height:18px;flex:none}
 .com-act{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:16px}.com-act .sp{flex:1}
 .com-act button{border:1px solid #63d4e2;background:#63d4e2;color:#062026;font:inherit;font-weight:800;border-radius:999px;padding:8px 18px;cursor:pointer}.com-act button.gh{background:transparent;color:#63d4e2}.com-act button[disabled]{opacity:.5}
 .com-err{color:#ff8f9a;font-size:13px}
 .com-b{display:inline-flex;align-items:center;gap:.5em;padding:.45em .95em;border:0;border-radius:99px;background:rgba(245,197,66,.92);color:#1a1300;font:700 max(11px,1.05cqw) sans-serif;cursor:pointer;box-shadow:0 2px 10px rgba(0,0,0,.35)}
 .com-w{position:absolute;z-index:6;bottom:1.4cqw;left:11cqw;display:flex;gap:.5em}
-@media (max-width:700px){.com-w{left:auto;right:11cqw}.com-b{padding:.5em .7em;font-size:13px}}
+@media (max-width:700px){.com-w{left:auto;right:11cqw;bottom:.3cqw}.com-b{padding:.35em .7em;font-size:12px}}
 @media (max-width:560px){.com-kind{grid-template-columns:1fr}}`;
     document.head.appendChild(s);
   }
@@ -344,5 +348,5 @@
       coach: co ? { i: co.id, n: shortName(co.name) } : null, notes, score: score || '', name: String(name || '').slice(0, 40) };
   }
 
-  window.HFHCom = { de, tx, esc, text, ago, face, avatar, get, post, del, errText, me, login, gz, snap, css, lineup, comments, open, takeWant, goFeed, WANT, safe, dialog, reportDlg, shareDlg, sugDlg, bar, shareBtn, headsOf, shortName, uiCss, get on() { return on; } };
+  window.HFHCom = { de, tx, esc, text, ago, face, avatar, get, post, del, errText, me, login, gz, snap, css, lineup, comments, open, takeWant, wanted, goFeed, WANT, safe, dialog, reportDlg, shareDlg, sugDlg, bar, shareBtn, headsOf, shortName, uiCss, get on() { return on; } };
 })();

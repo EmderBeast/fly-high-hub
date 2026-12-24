@@ -189,7 +189,11 @@ HFH.COUNTERS = {receive: 'quick', quick: 'block', block: 'power', power: 'receiv
 //   roll with blockBack1 would have sent back about 3). ts41R4Every: his R4 comes with every DELAYED BLOCK against a Power Spike, not
 //   once per match (twice in one match; table CDType 2, CDValue 1; 0 of 4 against a Quick Ult), and its [Enrage] lasts 8 net crossings
 //   (table buff 1111 TimeValue 8, seen in every case). Aone (SSR) R4 has the same buff values in the table and follows noLossTouch.
-HFH.CALIB = 53;
+// CALIB 54 (24.12.2026, version 4.63.326, the user's yes 24.12.2026 for the first three): fuAsS3Tab (Futakuchi After-School S3 6.5 %
+//   instead of 6 %), sfMemSelf (the memories of Kuroo and Daichi School Flag count the equipper himself while he is on the court),
+//   jazzHinata (bond Jazz: the team bonus only with Hinata Jazz on the court); yaS3Keep now also in JP: fewer than 5 [Effort] stacks
+//   of Yamaguchi (Halloween) are counted after a rally but stay (9 of 9 captured rallies).
+HFH.CALIB = 54;
 HFH.RALLY_BREAK_OLD = 8.85; // the pause up to 4.63.317 (fast device, the PC of the old captures)
 HFH.calibCC = () => ({
   time: {touch: 1.24, skill: 0, ult: 0, rallyBreak: 10.6, breakSpread: 4, start: 5.5, oppBlock: true, lastDig: true},
@@ -262,7 +266,7 @@ HFH.defaultCC = () => ({
   counterPct: [15, 20, 25],   // counter bonus at 4/5/6 tags (Receive 5/6/7), game text 30.10.2026
   counterAll: true,           // the bonus applies to the action power of all own actions
   region: 'auto',             // game version of the values (4.63.245): 'auto' = JP when a player of the team is not in Global yet, 'jp', 'gl'; 'glf' (4.63.291) = Global tables for every card they hold, JP only for 5604/5605/5703/5704
-  yaS3Keep: null,             // 4.63.291: Yamaguchi (Halloween) S3 below 5 [Effort] stacks counts them without removing them (Global tables, 61023112); null = by region (Global yes, JP no)
+  yaS3Keep: true,             // Yamaguchi (Halloween) S3 below 5 [Effort] stacks counts them without removing them (61023112): Global since 4.63.291, JP since 4.63.326 (captures: 9 of 9 rallies); false: they go after every rally
   jpUS: false,                // with region 'gl': Ushijima and Shirabu (Blazing Beach) with their JP values (4.63.264)
   oppSpecialty: 'receive',    // opponent lineup specialty ('always' = assume we always counter)
   // mode (4.64, 13.11.2026): 'cc' Club Contest, 'st' Specialty Trial. The Specialty Trial of the week is named after the
@@ -354,6 +358,9 @@ HFH.defaultCC = () => ({
   opMemTable: true,           // OP memory 250001 (Receive on the first entry): 2 rallies as buff 250001111-15 (Time 3, 2); false: 3 as the text
   ennoMem: true,              // Ennoshita memory 210002: its effects as the table (DEF Technique +3.2..6.4 %, after his scoring Power Spike the back row +4..8 % Receive for 3 net crossings, buffs 210002111-25; seen in JP captures); false: only its base stats as before
   uaBondGl: true,             // bond 1104 (Shirabu + Ushijima UR) with the Global tables: the spike gets +10 % Awareness for 2 net crossings (buff 111041121 ModifyTarget 9); JP: Strength (10); false: Strength in both
+  fuAsS3Tab: true,            // Futakuchi (After-School) S3: his Power Attack rises by 6.5 % of the Block stat of each teammate with a block skill, as buff 51043132 (Args [3, 10000, 650, ..]; 1,228 of 1,228 values in the captures); false: 6 % as the text
+  sfMemSelf: true,            // memories 226001 (Kuroo School Flag) and 256002 (Daichi School Flag): the equipper counts himself while he is on the court, at most 6 / 7 stacks (marks 226001131 / 256002121; JP captures: 4 stacks with 4 Nekoma players incl. him, 5 with 5 Karasuno players incl. him); false: only his teammates, no cap
+  jazzHinata: true,           // bond 1228 Jazz: the bonus is given at each round start by Hinata (Jazz) alone while he is on the court, for each Jazz player on the court (mark 112281131, buff 112281121 only in his bond list; Global captures: there in 57 of 57 rallies with him on the court, gone in 113 of 113 without); false: only counted anew while all three are on the court, the last value stays
   bbBondTurns: true,          // bond 1241 Blazing Beach: ATK/DEF Technique after the awakening starts for 3 rallies counted from the current one (buff 112411121-25 Time 3, 3); false: 3 + 1
   fuSlotSwap: true,           // 4.63.285: Futakuchi (1506) S1/S2 as in the game data: the serve at S1's level, the block bonus at S2's level (skill lists 1506101-03 / 1506201-03 swapped against their texts); false: as the texts, up to 4.63.284
   kjS2Table: true,            // 4.63.297: Kageyama (Jazz) S2 per game version as in the tables (buff 59022111-13 ModifyTarget): JP +60/80/100 % on the serve itself (160/180/200 %), Global on his Receive for 2 net crossings and the serve at 100 %; false: everywhere like JP and the text, up to 4.63.296
@@ -660,6 +667,8 @@ HFH.migrateCC = cc => {
   if (v < 52) for (const k of ['glKagS3', 'glIzaS1', 'glAkaS3', 'glYamS3', 'glNoyaMem', 'glWinterBond', 'collOut']) cc[k] = true;
   // CALIB 53 (4.63.324): a forced block touch stays a touch, Tsukishima (Practice) R4 with every Ult block
   if (v < 53) { cc.noLossTouch = true; cc.ts41R4Every = true; }
+  // CALIB 54 (4.63.326): three proven counting rules and Yamaguchi's (Halloween) left-over [Effort] stacks in JP
+  if (v < 54) for (const k of ['fuAsS3Tab', 'sfMemSelf', 'jazzHinata', 'yaS3Keep']) cc[k] = true;
   cc.calib = HFH.CALIB;
   return cc;
 };
@@ -2065,7 +2074,7 @@ HFH.VERSION_CODE = {'Sakura': 'Sakura', 'After-School': 'AS', 'Blazing Beach': '
 HFH.GIVEN = ['KORAI', 'ATSUMU', 'OSAMU', 'KENMA', 'LEV', 'DAICHI', 'ASAHI'];
 HFH.shortName = function (n) {
   const m = n.match(/^([A-Z'\- ]+?)(?: \((.+)\))?$/);
-  if (!m) return n;
+  if (!m || /^(WS|MB|OP)$/.test(n)) return n;   // a position stays as it is ("Power Attack Boost: WS")
   const parts = m[1].trim().split(' ');
   const cap = s => s.split('-').map(w => w.charAt(0) + w.slice(1).toLowerCase()).join('-');
   const given = parts[0], fam = parts.length > 1 ? parts[parts.length - 1] : parts[0];
@@ -3268,9 +3277,9 @@ HFH.loadData = function (D) {
   D.bondById = {}; for (const b of D.bonds) D.bondById[b.id] = b;
   HFH.DATA = D; return D;
 };
-// release order of SP characters (JP/TW). Global data state: up to Ushijima (Blazing Beach) (25.11.2026); on the page it moves on by date (below).
+// release order of SP characters (JP/TW). Global data state: up to Yaku (Fireworks Festival) (23.12.2026); on the page it moves on by date (below).
 HFH.SP_ORDER = [5001, 5003, 5101, 5102, 5201, 5202, 5203, 5301, 5302, 5401, 5402, 5501, 5502, 5503, 5504, 5601, 5602, 5603, 5701, 5702, 5801, 5802, 5004, 5005, 5901, 5902, 5903, 5103, 5104, 5204, 5205, 5206, 5303, 5304, 5305, 5306, 6001, 6002, 5505, 5506, 5507, 6101, 6102, 5604, 5605, 5703, 5704];
-HFH.GLOBAL_LAST = 5204;
+HFH.GLOBAL_LAST = 5303;
 // 4.63.294 (10.12.2026): on the page, Global moves forward on its own along the release plan of the wiki. The hub loads
 // wiki/lib/release.js (window.HFH_REL, made from the game tables cardlotteryconfig/lotterypoolconfig) before this script; every SP
 // character whose first Global banner has started counts as released, and HFH.GLOBAL_LAST becomes the last of them in
@@ -3279,6 +3288,11 @@ HFH.GLOBAL_LAST = 5204;
 // team search and the "Soon in Global" data were computed for: HFH.GLOBAL_LAST_DATA). Node (tools, team search) keeps that value,
 // so their results do not depend on the day they run.
 HFH.GLOBAL_LAST_DATA = HFH.GLOBAL_LAST;
+// 24.12.2026: a card without SP can be missing in Global as well. Takeru Nakashima (UR, 2301) never had a Global banner (wiki/lib/release.js: five in Japan, and Global's "Ultra Select Recruit"
+// has the other eleven UR), so he, his memory and the collection bond he shares with Hinata (Jazz) count as Japan only until the plan has a Global banner with him that has started.
+// The same for the two coaches Global's tables do not have (Norimune Kurosu 7, Ittetsu Takeda 8, as HFH_COACH_JP in the wiki); nothing moves them on, take them off by hand.
+HFH.GL_MISSING = {2301: 1};
+HFH.GL_MISSING_COACH = {7: 1, 8: 1};
 HFH.GL_RELEASE = {5205: '2026-12-09T06:00', 5206: '2026-12-23T06:00', 5303: '2026-12-23T06:00', 5304: '2027-01-06T06:00'};
 // start of the first Global banner of every SP character: from the wiki's release plan when there is one, else HFH.GL_RELEASE
 HFH.glReleaseDates = function (rel) {
@@ -3298,18 +3312,24 @@ HFH.globalLastAt = function (t, rel) {
   ORDER.forEach((id, i) => { const s = dates[id]; if (s && i > k && Date.parse(s.length <= 10 ? s + 'T06:00Z' : s + 'Z') <= t) k = i; });
   return ORDER[Math.max(0, k)];
 };
+// the cards of HFH.GL_MISSING that are still missing at the time t (ms)
+HFH.glMissingAt = function (t, rel) {
+  const out = Object.assign({}, HFH.GL_MISSING);
+  for (const b of (rel && rel.gl) || []) if (b.s && Date.parse(b.s + 'Z') <= t) for (const id of b.c || []) delete out[id];
+  return out;
+};
 if (typeof document !== 'undefined') {
   // ?gldate=2027-01-10 shows the page as on that day (to check the step ahead of time)
   let t = Date.now();
   try { const q = new URLSearchParams(location.search).get('gldate'); if (q && !isNaN(Date.parse(q))) t = Date.parse(q); } catch (e) {}
-  try { HFH.GLOBAL_LAST = HFH.globalLastAt(t, root.HFH_REL); } catch (e) {}
+  try { HFH.GLOBAL_LAST = HFH.globalLastAt(t, root.HFH_REL); HFH.GL_MISSING = HFH.glMissingAt(t, root.HFH_REL); } catch (e) {}
   HFH.GLOBAL_FROM_PLAN = !!(root.HFH_REL && root.HFH_REL.gl);
 }
 // order of the player bank on hfh-builder (all 163 cards, with 'Load Low Rarity Players' on), read on 30.10.2026
 HFH.BUILDER_ORDER = [5001,5003,5101,5102,5201,5202,5203,5301,5302,5401,5402,5501,5502,5503,5504,5601,5602,5603,5701,5702,5801,5802,5004,5005,5901,5902,5903,5103,5104,5204,5205,5206,5303,5304,5305,5306,6001,6002,5505,5506,5507,6101,6102,5604,5605,5703,5704,2301,1601,1301,1201,1704,2707,2711,2605,2606,2510,2513,1109,1110,1139,1101,1103,1104,1105,1111,1605,1608,1610,1603,1604,1614,1231,1204,1216,1305,1331,1303,1311,1507,1506,1527,1503,1705,1707,1711,1702,2201,2701,2710,2704,2715,2705,1140,1131,1102,1133,1134,1135,1141,1112,1106,1234,1202,1203,1206,1207,1212,1213,1246,1335,1333,1341,1304,1302,1306,1307,1309,1537,1536,1557,1501,1502,1533,1512,1612,1703,2203,2204,2702,3202,1142,1136,1107,1108,1312,1513,1508,1511,1712,2202,2207,2205,2211,2713,2714,1404,1401,1403,1405,1409,1410,1412,2001,2021,3101,3205,3206,3106,3105,3103,3104,3102,3201,3210,3203,3212];
 // 17.12.2026: characters with a banner date re-sorted by release (Global first by Global date, then JP-only by JP date), wiki/lib/relorder.js
 if (typeof window !== 'undefined' && window.hfhRelOrder) HFH.BUILDER_ORDER = window.hfhRelOrder(HFH.BUILDER_ORDER);
-HFH.isGlobal = function (id) { const i = HFH.SP_ORDER.indexOf(id); if (i < 0) return true; return i <= HFH.SP_ORDER.indexOf(HFH.GLOBAL_LAST); };
+HFH.isGlobal = function (id) { const i = HFH.SP_ORDER.indexOf(id); if (i < 0) return !(HFH.GL_MISSING && HFH.GL_MISSING[id]); return i <= HFH.SP_ORDER.indexOf(HFH.GLOBAL_LAST); };
 // 4.63.245 (26.11.2026): values per game version. The JP update of 26.11.2026 changed cards that Global already has; Global
 // (1.1.9) still has the old values. data/hfh_data.json carries the Global values of those cards, HFH.JP_VALUES the JP ones
 // (skill params per slot, training steps of +280 instead of +250). Cards Global does not have yet carry their JP values in the data.
@@ -3321,14 +3341,16 @@ HFH.JP_VALUES = {
   },
   train: {5103: 280, 5602: 280, 5902: 280, 6102: 280}
 };
-// 4.63.264: what the Global tables (dump of 29.11.2026) hold for cards whose data entry carries the JP values; only used when the rule
-// region says 'gl' ('auto' stays as before). Shirabu (Blazing Beach): skilllist 5205101/301/401; his S1 counter stops at 99 stacks
+// 4.63.264: what the Global tables (dump of 29.11.2026) hold for cards whose data entry carries the JP values; used for every
+// team that plays in Global (regionData below). Shirabu (Blazing Beach): skilllist 5205101/301/401; his S1 counter stops at 99 stacks
 // (99 x 0.5 = 49.5 % Set), his S2 has 8 net crossings of cooldown. Kita (Fireworks) and Kageyama (Jazz) have no Power specialty.
 HFH.GL_VALUES = {
   chars: {5205: {S1: ["1/2/3", "10", "0.5", "40/49.5/49.5", "10", "200", "3", "15"], S3: ["1/2/3", "110", "150", "2", "5/7/10", "600", "25", "1200", "40"], S4: ["1/2/3/4/5", "250/265/280/295/310", "150", "4"]}},
   cd: {5205: {S2: 8}}, noSpec: {5304: 'Power', 5902: 'Power'}
 };
-// a team plays with the JP values when the rule region says 'jp', or (region 'auto') when one of its players is not in Global yet
+// a team plays with the JP values when the rule region says 'jp', or (region 'auto') when one of its players is not in Global yet. Every other team plays with
+// the Global values, also with 'auto' (4.63.325): up to 4.63.324 'auto' left the data as they are, so Shirabu (Blazing Beach), in Global since 09.12.2026, had his
+// JP values and Kageyama (Jazz) the Power specialty Global does not give him. The pages always name the server; the Discord bot and the tools do not.
 HFH.isJpTeam = function (team) {
   if (!team) return false; const ps = [...Object.values(team.slots || {}), team.libero, ...(team.bench || [])];
   return ps.some(q => q && q.id && !HFH.isGlobal(q.id));
@@ -3342,9 +3364,9 @@ const JPD = new WeakMap();
 // 80/110/140/170/200)
 HFH.GLF_VALUES = {mems: {}};
 HFH.regionData = function (D, team, cc) {
-  const r = cc && cc.region, glf = r === 'glf', gl = glf || r === 'gl' || r === 'global', jp = r === 'jp' || (!gl && HFH.isJpTeam(team));
-  if ((!jp && !gl) || !D || !D.charById) return D;
-  const key = jp ? 'jp' : glf ? 'glf' : cc.jpUS ? 'glUS' : 'gl';
+  const r = cc && cc.region, glf = r === 'glf', named = glf || r === 'gl' || r === 'global', jp = r === 'jp' || (!named && HFH.isJpTeam(team));
+  if ((!jp && !named && !team) || !D || !D.charById) return D; // no server named and no team to tell it from
+  const us = !!(cc && cc.jpUS), key = jp ? 'jp' : glf ? 'glf' : us ? 'glUS' : 'gl';
   let by = JPD.get(D); if (!by) JPD.set(D, by = {});
   if (by[key]) return by[key];
   const J = by[key] = Object.create(D); Object.defineProperty(J, 'characters', {get: () => D.characters.map(c => J.charById[c.id] || c)}); J.jp = jp; J.oldUS = key === 'gl' || key === 'glf'; J.glTab = !jp; J.glf = glf; J.charById = Object.assign({}, D.charById);
@@ -3354,7 +3376,7 @@ HFH.regionData = function (D, team, cc) {
   if (jp) { for (const id of Object.keys(HFH.JP_VALUES.chars)) vals(id, HFH.JP_VALUES.chars[id]); return J; }
   const G = HFH.GL_VALUES;
   if (glf) { J.memById = Object.assign({}, D.memById); for (const id of Object.keys(HFH.GLF_VALUES.mems)) if (J.memById[id]) J.memById[id] = Object.assign({}, J.memById[id], {params: HFH.GLF_VALUES.mems[id]}); }
-  if (cc.jpUS && !glf) vals(5204, HFH.JP_VALUES.chars[5204]);
+  if (us && !glf) vals(5204, HFH.JP_VALUES.chars[5204]);
   else {
     for (const id of Object.keys(G.chars)) vals(id, G.chars[id]);
     for (const id of Object.keys(G.cd)) for (const sl of Object.keys(G.cd[id])) put(id, sl, {cd: G.cd[id][sl]});
@@ -4176,7 +4198,9 @@ K[5104] = k => {
   k.on('turnStart', () => {
     if (!p.onCourt) return;
     // the whole Block stat of the block players, capped at 1000 each (4.53.1; up to 4.53 the white value)
-    const v = blockers(sim).filter(q => q.onCourt && q !== p).reduce((s, q) => s + Math.min(P('S3', 6), P('S3', 5) / 100 * q.stat('Block')), 0);
+    // rule fuAsS3Tab: 6.5 % as the table (buff 51043132), the text says P('S3', 5) = 6 %
+    const pct = sim.cc.fuAsS3Tab !== false ? 6.5 : P('S3', 5);
+    const v = blockers(sim).filter(q => q.onCourt && q !== p).reduce((s, q) => s + Math.min(P('S3', 6), pct / 100 * q.stat('Block')), 0);
     k.self('fuS3', 'Power', v, {mode: 'flat', dur: {turn: P('S3', 7)}, replace: true});
   });
   if (us) {
@@ -4722,8 +4746,9 @@ K[6102] = k => {
   k.on('skillStart', a => { if (!p.onCourt && a.isUlt) effort += P('S1', 2); });
   k.on('ult', () => {});
   k.on('turnEnd', () => {
-    // 4.63.291 rule yaS3Keep (Global tables): below 5 stacks 61023112 counts the stacks but (unlike JP) does not remove them
-    const keep = sim.cc.yaS3Keep != null ? sim.cc.yaS3Keep : !!(sim.D && sim.D.glTab);
+    // rule yaS3Keep (4.63.291 for Global, 4.63.326 also for JP): below 5 stacks 61023112 counts the stacks but does not remove them;
+    // JP captures: 9 of 9 rallies that ended with fewer than 5 stacks kept them, and the used-up counter grew all the same
+    const keep = sim.cc.yaS3Keep !== false;
     const n = Math.min(P('S3', 1), effort); if (!n) return; if (!(keep && n < P('S3', 1))) effort -= n; consumed += n;
     // 4.63.247: the total used up in the match counts (61023111 match counter), not only this round
     k.self('yaS3', 'Serve', P('S3', 3) * consumed, {mode: 'flat', max: 1, replace: true, stackless: true});
@@ -7704,7 +7729,10 @@ M[225601] = (k, P) => { k.self('m1', 'Awareness', P(0)); k.on('skillStart', a =>
 M[225702] = (k, P) => { k.self('m1', 'Block', P(0)); k.aura({stat: 'BlockQuick', val: P(2), who: () => true, when: () => k.p.onCourt && k.sim.court().filter(q => HFH.blockTypes(q)).length >= P(1)}); };
 M[225802] = (k, P) => { k.self('m1', 'Quick', P(0)); k.on('action', a => { if (a.crit && a.type === 'set') k.self('m2', 'AtkTech', P(1), {dur: {nc: P(2)}, stackless: true}); if (a.crit && a.type === 'receive') k.self('m3', 'AtkTech', P(3), {dur: {nc: P(4)}, stackless: true}); }); };
 M[225901] = (k, P) => { k.self('m1', 'Quick', P(0)); k.on('preAction', a => { if (me(k, a) && isSpike(a) && a.extra.ignoreBlock) a.critStr = (a.critStr || 0) + P(1); }); };
-M[226001] = (k, P) => { k.self('m1', 'Receive', P(0)); k.aura({stat: 'Block', val: () => P(2) * k.sim.court().filter(q => q !== k.p && q.school === k.p.school).length / P(1), who: q => q === k.p}); };
+// rule sfMemSelf (226001 and 256002): the equipper counts himself while he is on the court, capped at the stack limit of the
+// mark (226001131: 6, 256002121: 7). Off: only his teammates and no cap, as up to 4.63.325.
+const sameSchool = (k, cap) => { const on = k.sim.cc.sfMemSelf !== false, n = k.sim.court().filter(q => (on || q !== k.p) && q.school === k.p.school).length; return on ? Math.min(cap, n) : n; };
+M[226001] = (k, P) => { k.self('m1', 'Receive', P(0)); k.aura({stat: 'Block', val: () => P(2) * sameSchool(k, 6) / P(1), who: q => q === k.p}); };
 M[226101] = (k, P) => { k.self('m1', 'Block', k.sim.cc.tsMemTable ? [12, 15, 18, 21, 24][(k.p.memLv || 5) - 1] : P(0));   /* 4.63.300 rule tsMemTable: buff 226101111-15 */ k.on('action', a => { if (me(k, a) && isSpike(a) && k.sim.oppHasDebuff('front')) k.self('m2', 'Quick', P(1), {max: Math.round(P(2) / P(1))}); }); };
 M[226102] = (k, P) => { k.self('m1', 'Serve', P(0)); k.on('preAction', a => { if (me(k, a) && a.type === 'serve') (a.critBonus = a.critBonus || []).push({ref: 'Serve', pct: P(1)}); }); };
 // ---------------- S
@@ -7755,7 +7783,7 @@ M[255401] = (k, P) => { k.self('m1', 'Power', P(0)); k.aura({stat: 'AtkTech', va
 M[255503] = (k, P) => { k.self('m1', 'Strength', P(0)); k.self('m2', 'Awareness', P(1)); k.on('action', a => { if (me(k, a) && isSpike(a)) { k.self('m3', 'Awareness', -P(2), {max: P(4)}); k.self('m4', 'Strength', P(3), {max: P(4)}); } }); };
 M[255506] = (k, P) => { k.self('m1', 'Receive', P(0)); k.on('action', a => { if (me(k, a) && a.isUlt) k.self('m2', 'Power', P(1), {max: Math.round(P(2) / P(1))}); if (me(k, a) && isSpike(a) && !a.isUlt) k.sim.removeBuff(k.p, 'm2'); }); };
 M[255603] = (k, P) => { k.self('m1', 'Quick', P(0)); k.on('action', a => { if (a.type === 'set') k.self('m2', 'Strength', P(1), {max: P(2), add: me(k, a) ? 1 + P(3) : 1}); }); };
-M[256002] = (k, P) => { k.self('m1', 'Power', P(0)); k.aura({stat: 'Receive', val: () => P(2) * k.sim.court().filter(q => q !== k.p && q.school === k.p.school).length / P(1), who: q => q === k.p}); };
+M[256002] = (k, P) => { k.self('m1', 'Power', P(0)); k.aura({stat: 'Receive', val: () => P(2) * sameSchool(k, 7) / P(1), who: q => q === k.p}); };
 
 })(typeof window !== 'undefined' ? window : globalThis);
 
@@ -7883,11 +7911,24 @@ B[1225] = (sim, P) => { // Sakura (Yamamoto + Tanaka)
   sim.on('action', a => { if (sim.oppHasDebuff('any')) for (const id of [5004, 5005]) { const q = by(sim, id); if (q) sim.addBuff(q, 'bSak3', ['AtkTech', 'DefTech'], P(1), {max: P(2) / P(1)}); } });
 };
 B[1228] = (sim, P) => { // Jazz
-  sim.on('turnStart', () => {
-    const n = sim.court().filter(q => [5901, 5902, 5903].includes(q.id)).length;
+  const give = n => {
     for (const q of sim.players) sim.addBuff(q, 'bJazz', ['Quick', 'Set'], P(1) * n, {replace: true, stackless: true});
     // "Quick Attack-tagged players plus YU NISHINOYA (Jazz) gain an additional P(2) % Set stat" (per Jazz player, like the first part)
     for (const q of sim.players) if (q.specialty.includes('quick') || q.id === 5903) sim.addBuff(q, 'bJazz2', 'Set', P(2) * n, {replace: true, stackless: true});
+  };
+  const count = () => sim.court().filter(q => [5901, 5902, 5903].includes(q.id)).length;
+  // rule jazzHinata: the mark 112281131 lasts one rally and is set by every Jazz player on the court; the bonus for the team is
+  // only in Hinata's bond list (round start, on the court). So it follows Hinata: counted anew at every round start while he is
+  // on the court, also when Kageyama or Nishinoya is not, and gone in a round he starts off the court or behind the libero.
+  // Nishinoya's own list gives him the extra Set: he keeps it for the Jazz players on the court while he is on the court himself
+  // (captures: 10 % with two players in 111 of 111 rallies with Hinata behind the libero).
+  // With bonds that work from the bench (benchBonds) and with the rule off: as up to 4.63.325.
+  if (sim.cc.jazzHinata === false || sim.cc.benchBonds) { sim.on('turnStart', () => give(count())); return; }
+  const hi = by(sim, 5901), ny = by(sim, 5903);
+  sim.always.on('turnStart', () => {
+    if (hi && hi.onCourt) { give(count()); return; }
+    for (const q of sim.players) { sim.removeBuff(q, 'bJazz'); sim.removeBuff(q, 'bJazz2'); }
+    if (ny && ny.onCourt) sim.addBuff(ny, 'bJazz2', 'Set', P(2) * count(), {replace: true, stackless: true});
   });
 };
 B[1233] = (sim, P) => { const s = combo(sim, 5902, 5901, P(0), 'quick', {name: 'Freak Quick (Jazz)'}); if (s) { s.before = a => { a.forceCrit = true; a.extra.ignoreBlock = true; }; } };

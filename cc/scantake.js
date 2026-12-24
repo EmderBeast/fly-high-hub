@@ -1,5 +1,5 @@
 // Team-Scanner -> CC-Simulator (13.12.2026). Eigenständiges Zusatzskript wie teamshot.js.
-// 1) "hfh:scan:handoff" (von ../scan/): das erkannte Team wird ein neuer Team-Tab im offenen Profil; Karten aus dem Kader des
+// 1) "hfh:scan:handoff" (von ../scan/, im sessionStorage: nur für den Simulator in diesem Tab): das erkannte Team wird ein neuer Team-Tab im offenen Profil; Karten aus dem Kader des
 //    Profils behalten ihre Einstellungen (Stufen, Memory, Potentials), alle anderen kommen mit den Standardwerten (Level 80).
 //    Danach auf Wunsch Simulation + "Verbesserungen finden". Teams von ../me/ (src "me") bringen ihre gemessene Ausrüstung mit, siehe takeHub.
 // 2) "hfh:own" + "hfh:own:push" (Seite Meine Karten): die Karten zählen im Profil "Mein Account" als deine (own.chars),
@@ -7,8 +7,9 @@
 // Braucht in cc/index.html die Zeile HFH.ccApi = () => ({...}) nach HFH.ccState (bei Hub-Updates aus hfh-sim-repo erhalten).
 (function () {
   'use strict';
-  const get = k => { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : null; } catch (e) { return null; } };
-  const del = k => { try { localStorage.removeItem(k); } catch (e) {} };
+  const get = (k, st = localStorage) => { try { const v = st.getItem(k); return v ? JSON.parse(v) : null; } catch (e) { return null; } };
+  // aus dem localStorage nur, was ein Tab von vor dem 24.12.2026 dorthin gelegt hat
+  const TEAM = 'hfh:scan:handoff', team = () => { try { return get(TEAM, sessionStorage) || get(TEAM); } catch (e) { return null; } }, weg = () => { try { sessionStorage.removeItem(TEAM); localStorage.removeItem(TEAM); } catch (e) {} };
   const api = () => { try { return window.HFH && HFH.ccApi ? HFH.ccApi() : null; } catch (e) { return null; } };
   const de = () => (window.HFH && HFH.LANG ? HFH.LANG : document.documentElement.lang || 'de').slice(0, 2) === 'de';
 
@@ -58,19 +59,24 @@
     }, 400);
   }
 
-  let waits = 0, hid = false, againT = 0;
+  let waits = 0, hid = false, againT = 0, noPt = 0, told = 0;
   const again = ms => { clearTimeout(againT); againT = setTimeout(check, ms); return false; };
   function takeTeam() {
-    const h = get('hfh:scan:handoff'); if (!h || !(+h.v >= 1) || !h.team) return false;
-    if (Date.now() - (+h.t || 0) > 15 * 60 * 1000) { del('hfh:scan:handoff'); return false; }   // alt: nicht mehr anwenden
+    const h = team(); if (!h || !(+h.v >= 1) || !h.team) return false;
+    if (Date.now() - (+h.t || 0) > 15 * 60 * 1000) { weg(); return false; }   // alt: nicht mehr anwenden
     const A = api(); if (!A) return false;
     // Die Hülle zeigt diesen Rahmen erst kurz nach der Übergabe und stellt ihn dabei nach oben. Vorher ginge jedes Scrollen zum Ergebnis ins Leere
     if (!document.documentElement.getClientRects().length) { hid = true; return again(150); }
     if (hid) { hid = false; return again(250); }
     // Erst zu Ende rechnen lassen, was läuft (Simulation, Team Coach). Die Verbesserungs-Suche fürs vorige Team bricht settled() ab
     if (!A.settled()) { if (++waits === 6 && !A.switchLock()) A.toast(de() ? 'Das Team kommt gleich' : 'The team is on its way', de() ? 'Erst wird die laufende Berechnung fertig.' : 'The running calculation finishes first.'); return again(500); }
-    waits = 0; turn++; del('hfh:scan:handoff'); if (HFH.duell) HFH.duell([]);   // der Kasten vom letzten Vergleich gehört nicht zu diesem Team
-    if (HFH.soonOff) HFH.soonOff();   // „Bald in Global“ läge sonst über dem Team, und nichts würde gespeichert
+    // Die gemessenen Teams (A.ptTeam) liegen in einem Teil der Seite, der erst bei Bedarf lädt (tools/cc-schlank.py). Kommt er nicht, zählt die Aufstellung allein
+    if (h.src === 'me' && noPt !== h.t && HFH.need && !HFH.need(/^[a-z]+_\d+$/.test(h.q || '') ? ['X_TIER', 'SOON_X'] : ['X_TIER'], () => again(0), null, 'still', () => { noPt = h.t; again(0); })) {
+      if (told !== h.t) { told = h.t; setTimeout(() => { if ((team() || {}).t === h.t) A.toast(de() ? 'Das Team kommt gleich' : 'The team is on its way', de() ? 'Seine Ausrüstung lädt noch.' : 'Its gear is still loading.'); }, 700); }
+      return false;
+    }
+    waits = 0; turn++; weg(); if (HFH.duell) HFH.duell([]);   // der Kasten vom letzten Vergleich gehört nicht zu diesem Team
+    if (HFH.soonOff) HFH.soonOff();   // „Bald in Global“ (oder „Lädt …“ dafür) läge sonst über dem Team, und nichts würde gespeichert
     if (h.src === 'me') return takeHub(A, h);
     const {S} = A, vals = h.vals || {}, mk = id => {
       id = +id; if (!id || !A.ch(id)) return null;
@@ -103,6 +109,8 @@
   // Potentials, Memories, Wechseln und Coach. Ohne sie spielten alle mit Standardwerten, und hier ständen andere Zahlen als auf der Seite davor.
   // Der Reiter steht für sich (solo in cc/index.html): sonst zählten Karten, die dir fehlen, danach als deine. Ein Vergleich öffnet im Testlabor, voll
   // ausgebaut wie gemessen. Ein Team aus „Für dich“ öffnet in „Mein Account“: mit deinen Werten, Cheers und Bonds, und Vorschläge kommen aus deinem Kader
+  // opp = gegen diesen Boss, fehlt = Karten im Team, die du nicht hast. Die Teams mit Ersatz (24.12.2026) bringen dazu q, statt und tak mit: woher das Team kommt, {Karte, die dir
+  // fehlt: wer auf ihrem Platz spielt} und wie es spielt
   const NR = [1, 2, 3, 4, 5, 6], SPEC = {receive: 'Receive', power: 'Power', quick: 'Quick', block: 'Block'};
   const lineup = T => NR.map(p => (T.slots[p] || {}).id || 0).join() + '|' + ((T.libero || {}).id || 0);
   const pots = q => q.pot && (q.pot.set4 || q.pot.set2 || Object.values(q.pot.buff || {}).some(v => +v) || (q.pot.slots || []).some(Boolean)) ? q.pot : null;
@@ -113,14 +121,36 @@
     const {S} = A, reg = h.reg === 'jp' ? 'jp' : 'gl', all = [h].concat(h.more || []).filter(t => t && t.team), duel = !!h.duel, prof = duel ? 'lab' : 'mine';
     A.setMode('cc'); A.switchProfile(prof); if (A.VER().v !== reg) A.setVer(reg, A.VER().us);
     // Ein Vergleich braucht für beide denselben Boss: in Global den dieser Woche, in JP (Reihenfolge nicht bekannt) den, gegen den die erste Karte am besten ist
+    const spec = !duel ? (SPEC[h.opp] ? h.opp : '') : reg === 'gl' ? A.ccWeekBoss().spec : h.sp, mine = S.profiles.mine.roster || {};
     // Die Teamsuche (me/finder.js) schickt das fertige Team mit (full) und den Boss, gegen den sie gesucht hat (opp)
-    const spec = !duel ? h.opp || '' : reg === 'gl' ? A.ccWeekBoss().spec : h.sp, mine = S.profiles.mine.roster || {};
     // Eigene Werte gehen vor (außer die Suche hat ausdrücklich ohne sie gerechnet: fest). Noch keine eingetragen (Level 80, alle Skills voll, keine Memory, keine Potentials, so legt „Meine Karten“ sie an): gemessene Ausrüstung
     const bare = r => { const d = A.PL(r.id).skill || {}; return !r.memory && !pots(r) && (+r.lv || 80) === 80 && ['S1', 'S2', 'S3', 'S4'].every(k => (+(r.skill || {})[k] || 0) === (+d[k] || 0)); };
-    const own = q => { const r = q && !duel && !h.fest && mine[q.id]; if (!r || bare(r)) return q; const pl = A.clone(r); delete pl.fresh; A.fixRes(pl); return pl; };
+    let std = 0;   // Karten ohne eigene Werte
+    const own = q => { const r = q && !duel && !h.fest && mine[q.id]; if (!r || bare(r)) { if (q) std++; return q; } const pl = A.clone(r); delete pl.fresh; A.fixRes(pl); return pl; };
+    const leute = T => [...Object.values(T.slots), T.libero, ...(T.bench || [])].filter(Boolean);
+    // Voll ausgebaut wie gemessen. aus (Karte: [Memory, Potentials oder 0 = Guide]) = das Team hat für sie eine eigene Ausrüstung. Sonst wie in den „Besten Teams“, zuerst gegen
+    // denselben Boss, dann wie in ihrem eigenen Bestteam. Steht sie nirgends: Potentials aus dem Guide und die Memory der Karte (alt), für die sie einspringt, wenn die zu ihrer Position passt
+    const tabs = sp => [sp, ...Object.keys(SPEC).filter(o => o !== sp)].map(o => A.fixedTeam && A.fixedTeam(`b_${reg === 'jp' ? 'jp' : 'g'}_${o[0]}`));
+    const voll = (id, sp, alt, aus) => { const c = A.ch(id), g = c && A.guidePresets(id)[0], M = alt && alt.memory && A.D().memById[alt.memory.id], G = aus && aus[id]; if (!c) return null;
+      if (G) return Object.assign(A.PL(id), G[1] ? {pot: {set4: G[1][0], set2: G[1][1], buff: G[1][2]}} : g ? {pot: A.clone(g.pot)} : {}, G[0] ? {memory: {id: G[0], lv: 5}} : {});
+      for (const T of [...tabs(sp), A.ptTeam(reg, id, sp)]) { const q = T && leute(T).find(x => x.id === id); if (q) return q; }
+      return Object.assign(A.PL(id), g ? {pot: A.clone(g.pot)} : {}, M && M.pos === c.pos ? {memory: A.clone(alt.memory)} : {}); };
+    // Das gemessene Team: „b_g_r“ = Reiter der „Besten Teams“, „receive_21“ = „Bald in Global“ (lädt nur dafür, siehe takeTeam). Wer fehlt, wird auf seinem Platz ersetzt, 0 = der Platz bleibt leer
+    const gemessen = (q, statt, sp) => { const F = q && ((A.fixedTeam && A.fixedTeam(q)) || (HFH.SOON_FIT && HFH.SOON_FIT[q] && A.clone(HFH.SOON_FIT[q].t))); if (!F) return null;
+      Object.entries(statt || {}).forEach(([weg, da]) => { const alt = leute(F).find(x => x.id === +weg), p = alt && +da ? voll(+da, sp, alt) : null, neu = x => x && x.id === +weg ? p && A.clone(p) : x;
+        NR.forEach(k => { F.slots[k] = neu(F.slots[k]); }); F.libero = neu(F.libero); F.bench = (F.bench || []).map(neu); });
+      return F; };
+    // Wie das Team spielt: Libero für wen, wer eröffnet, danach angreift, den Block führt und den letzten Punkt macht, Aufschlag-Trick, Coach (me/sparen.js, steht).
+    // Den Coach bringt das gemessene Team mit. Hat es keinen, zählt der aus den „Besten Teams“ gegen denselben Boss, mit dem Boost seines eigenen
+    const taktik = (T, x, sp) => { const K = [T, tabs(sp)[0]].map(t => t && t.coach).find(k => k && k.level) || {};
+      Object.assign(T, {opening: x.op || [], attackRest: x.ar || null, blockLead: x.bl || null, concedeFirst: !!x.cd, priority: x.pr || [], attackPolicy: x.ap || 'smart', setterSlot: x.ss || 'auto', coach: Object.assign(A.clone(K), {id: x.co || null, target: x.ct || 'random'}, x.cp ? {pas: x.cp} : {})}, x.lf ? {liberoFor: x.lf} : {});
+      delete T.finisher; delete T.finishPoint; if (x.fi) Object.assign(T, {finisher: x.fi, finishPoint: x.fp}); };
     const build = t => {
-      let T = t.full ? A.clone(t.full) : A.ptTeam(t.from === 'jp' ? 'jp' : reg, +t.pt, spec || t.sp); const seen = plain(A, t.team, id => A.ch(+id) ? A.PL(+id) : null);
-      if (!T || (!duel && !t.full && lineup(T) !== lineup(seen))) T = seen;   // andere Aufstellung als auf der Seite davor: dann gilt die Seite
+      const sp = spec || t.sp, x = t.tak, fuer = new Map(Object.entries(t.statt || {}).map(([weg, da]) => [+da, +weg])), alt = id => fuer.has(id) ? voll(fuer.get(id), sp, null, t.aus) : null;
+      const seen = plain(A, t.team, id => !A.ch(+id) ? null : x ? voll(+id, sp, alt(+id), t.aus) : A.PL(+id));
+      let T = t.full ? A.clone(t.full) : x ? gemessen(t.q, t.statt, sp) : A.ptTeam(t.from === 'jp' ? 'jp' : reg, +t.pt, sp);
+      if (!T || (!duel && !t.full && lineup(T) !== lineup(seen))) T = seen; else if (x) T.subs = seen.subs;   // andere Aufstellung als auf der Seite davor: dann gilt die Seite
+      if (x) taktik(T, x, sp);
       NR.forEach(p => { T.slots[p] = own(T.slots[p]); }); T.libero = own(T.libero); T.bench = (T.bench || []).map(own);
       if (T.coach) delete T.coach.uid;   // ohne uid gehört der Coach nur zu diesem Team
       A.migrateTeam(T); A.fixMems(T); return T;
@@ -130,11 +160,12 @@
     if (duel && list.length > 1 && flat(list[0].team) === flat(list[1].team)) { list = [Object.assign(list[0], {name: all.map(t => t.name).join(' + ') + vs})]; list[0].hub = print(list[0]); }   // beide Karten im selben Team
     const at = place(A, list); if (!at) return false;
     go(A, at[0]);   // der Boss steht am Reiter (opp), deiner kommt mit dem nächsten eigenen Team zurück
-    A.toast(!duel ? (de() ? 'Team übernommen' : 'Team added') : list.length > 1 ? (de() ? 'Beide Teams spielen gegen denselben Boss' : 'Both teams play the same boss') : all.length > 1 ? (de() ? 'Beide spielen im selben Team' : 'Both play in the same team') : (de() ? 'Team übernommen' : 'Team added'), list.map(t => t.name).join(' · '));
+    A.toast(!duel ? (de() ? 'Team übernommen' : 'Team added') : list.length > 1 ? (de() ? 'Beide Teams spielen gegen denselben Boss' : 'Both teams play the same boss') : all.length > 1 ? (de() ? 'Beide spielen im selben Team' : 'Both play in the same team') : (de() ? 'Team übernommen' : 'Team added'), HFH.PTEAM || !std ? list.map(t => t.name).join(' · ')
+      : de() ? 'Die gemessene Ausrüstung lud nicht. Karten ohne eigene Werte zählen hier mit Standardwerten.' : 'The measured gear did not load. Cards without your own values play with standard values here.');
     const wk = reg === 'gl' && A.ccWeekBoss(), boss = wk ? `${wk.school} (${SPEC[spec]})` : (de() ? 'gegen ' : 'against ') + SPEC[spec];
     const open = n => () => { const k = S.teams.findIndex(t => t.hub === n.hub); if (S.prof === prof && k >= 0) { A.switchTeam(k); document.getElementById('court').scrollIntoView({behavior: 'smooth', block: 'start'}); } };
     if (duel && list.length > 1) HFH.duell(list.map((t, i) => ({name: t.name.slice(0, -vs.length), team: S.teams[at[i]].team, open: open(t)})), {boss, back: h.back});
-    else simAndImprove(A, () => estNote(null));
+    else simAndImprove(A, () => fehltNote((h.fehlt || []).map(id => A.ch(+id)).filter(Boolean).map(c => c.name.replace(/[A-Z]{2,}/g, w => w[0] + w.slice(1).toLowerCase()))));   // in den Spieldaten steht KOSHI SUGAWARA (After-School)
     return true;
   }
   // Werte aus dem Scanner auf einen Spieler legen: Level, R (über die Skill-Stufen), Memory, Potentials
@@ -171,16 +202,24 @@
     }
   }
   // Hinweis über "Verbesserungen finden", solange Werte fehlen
-  function estNote(n) {
-    document.querySelectorAll('.scan-est').forEach(x => x.remove()); if (n == null) return;   // null = Team aus dem Hub, nicht aus dem Scanner
+  function hinweis(html, warnung) {
+    document.querySelectorAll('.scan-est').forEach(x => x.remove()); if (!html) return;
     const el = document.getElementById('imp'); if (!el || !el.parentNode) return;
     const d = document.createElement('div'); d.className = 'scan-est';
-    d.style.cssText = 'margin:8px 0 10px;padding:10px 12px;border-radius:10px;font-size:14px;line-height:1.4;' + (n ? 'background:rgba(243,179,61,.12);border:1px solid rgba(243,179,61,.45);color:#f6d38f' : 'background:rgba(70,224,220,.10);border:1px solid rgba(70,224,220,.4);color:#bdf3f1');
-    d.innerHTML = n
+    d.style.cssText = 'margin:8px 0 10px;padding:10px 12px;border-radius:10px;font-size:14px;line-height:1.4;' + (warnung ? 'background:rgba(243,179,61,.12);border:1px solid rgba(243,179,61,.45);color:#f6d38f' : 'background:rgba(70,224,220,.10);border:1px solid rgba(70,224,220,.4);color:#bdf3f1');
+    d.innerHTML = html; el.parentNode.insertBefore(d, el);
+  }
+  function estNote(n) {
+    hinweis(n
       ? (de() ? `<b>Schätzung mit Standardwerten:</b> Für ${n} Spieler aus dem Scan fehlen Angaben (gerechnet mit Level 80, R6, ohne Memory, ohne Potentials). Vorschläge zu Memories und Potentials fallen dadurch zu groß aus, nimm die Prozente nur als grobe Richtung.`
         : `<b>Estimate with standard values:</b> ${n} scanned player${n === 1 ? ' has' : 's have'} no values (counted as level 80, R6, no memory, no potentials). Suggestions about memories and potentials come out too big; take the percentages as a rough direction only.`)
-      : (de() ? '<b>Team aus dem Scanner:</b> alle Spieler mit deinen Werten.' : '<b>Team from the scanner:</b> all players with your values.');
-    el.parentNode.insertBefore(d, el);
+      : (de() ? '<b>Team aus dem Scanner:</b> alle Spieler mit deinen Werten.' : '<b>Team from the scanner:</b> all players with your values.'), !!n);
+  }
+  // Team aus „Für dich“, zu dem dir noch Karten fehlen: Sie spielen hier voll ausgebaut mit, dein Ergebnis im Spiel liegt also darunter
+  function fehltNote(N) {
+    const u = de() ? ' und ' : ' and ', wer = N.length > 1 ? N.slice(0, -1).join(', ') + u + N[N.length - 1] : N[0];
+    hinweis(N.length && (de() ? `<b>Dir ${N.length > 1 ? 'fehlen' : 'fehlt'} noch:</b> ${wer}. Hier ${N.length > 1 ? 'spielen sie' : 'spielt er'} voll ausgebaut mit, ohne ${N.length > 1 ? 'sie' : 'ihn'} kommst du auf weniger Punkte.`
+      : `<b>You don’t have yet:</b> ${wer}. Here ${N.length > 1 ? 'they play' : 'he plays'} fully built; without ${N.length > 1 ? 'them' : 'him'} you score less.`), true);
   }
 
   function takeOwn() {
@@ -188,6 +227,7 @@
     const done = +get('hfh:own:done') || 0; if ((+p.t || 0) <= done) return false;
     const A = api(); if (!A) return false;
     const {S} = A, mine = S.profiles && S.profiles.mine; if (!mine) return false;
+    if (HFH.soonOff) HFH.soonOff();   // solange „Bald in Global“ offen ist, wird nichts gespeichert
     if (S.prof === 'mine') A.syncRoster();
     const ids = o.chars.map(Number).filter(id => A.ch(id));
     mine.own = Object.assign({chars: [], mems: {}}, mine.own || {});
@@ -204,7 +244,7 @@
   }
 
   function check() { try { takeOwn(); } catch (e) { console.warn('scantake own', e); } try { takeTeam(); } catch (e) { console.warn('scantake team', e); } }
-  addEventListener('storage', e => { if (e.key === 'hfh:scan:handoff' || e.key === 'hfh:own:push') setTimeout(check, 50); });
+  addEventListener('storage', e => { if ((e.key === TEAM && e.storageArea === sessionStorage) || e.key === 'hfh:own:push') setTimeout(check, 50); });
   addEventListener('focus', check);
   // nach dem Start der Seite (Profil geladen)
   let n = 0; const t = setInterval(() => { if (api() || ++n > 60) { clearInterval(t); check(); } }, 250);

@@ -15,6 +15,7 @@ const server = http.createServer((q, r) => {
   const b = await chromium.launch(); const p = await b.newPage();
   await p.goto(`http://127.0.0.1:${server.address().port}/cc/index.html`, { waitUntil: 'load' });
   await p.waitForFunction(() => window.HFH && HFH.POT_GUIDE && HFH.ccApi, null, { timeout: 60000 });
+  await p.evaluate(() => HFH.part && HFH.part('X_GUIDE') ? HFH.lazy('X_GUIDE') : 0); // POT_RES und POT_TIPS lädt die Seite erst mit dem Guide
   const data = await p.evaluate(() => {
     const G = HFH.POT_GUIDE, RES = HFH.POT_RES || { st: {} }, TIPS = HFH.POT_TIPS || {}, D = HFH.ccApi().D();
     const pick = b => b && { s4: b.s4, two: b.two, I: b.I, II: b.II, IV: b.IV, VI: b.VI, subs: b.subs, d: b.d };

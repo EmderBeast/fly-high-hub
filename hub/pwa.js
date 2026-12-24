@@ -31,16 +31,16 @@
   const css = `
 #pwaBtn{display:none}#pwaBtn.on{display:inline-flex}#pwaBar{display:none}
 @media (max-width:899px){#pwaBtn.on{display:none}#pwaBar.on{display:flex}}
-#pwaBar{position:fixed;left:8px;right:8px;bottom:calc(var(--bot,0px) + 8px);z-index:35;align-items:center;gap:10px;padding:8px 8px 8px 10px;background:var(--surface,#12293a);color:var(--on,#e8f1f6);border:1px solid var(--line,#2a4558);border-radius:14px;box-shadow:0 6px 24px rgba(0,0,0,.45);font-size:14px}
+#pwaBar{position:fixed;left:8px;right:8px;bottom:calc(var(--bot,0px) + var(--ragt,0px) + 8px);z-index:35;align-items:center;gap:10px;padding:8px 8px 8px 10px;background:var(--surface,#1e1e2e);color:var(--on,#e8f1f6);border:1px solid var(--line,#2f2f4a);border-radius:14px;box-shadow:0 6px 24px rgba(0,0,0,.45);font-size:14px}
 #pwaBar img{width:36px;height:36px;border-radius:9px;flex:none}#pwaBar .tx{flex:1;min-width:0;display:flex;flex-direction:column;line-height:1.25}#pwaBar .tx span{opacity:.75;font-size:12.5px}
-#pwaBar button{flex:none;border-radius:10px;font:inherit;cursor:pointer;padding:7px 12px;border:1px solid transparent}#pwaBar .go{background:var(--accent,#ffb02e);color:#111;font-weight:700}#pwaBar .x{background:transparent;color:inherit;border-color:var(--line,#2a4558);padding:7px 10px}
+#pwaBar button{flex:none;border-radius:10px;font:inherit;cursor:pointer;padding:7px 12px;border:1px solid transparent}#pwaBar .go{background:var(--accent,#ffb02e);color:var(--h-on-sel,#111);font-weight:700}#pwaBar .x{background:transparent;color:inherit;border-color:var(--line,#2f2f4a);padding:7px 10px}
 #pwaBox{position:fixed;inset:0;z-index:60;display:none;align-items:flex-end;justify-content:center;background:rgba(0,0,0,.45);padding:12px}
 #pwaBox.on{display:flex}
-#pwaBox .pw{width:min(420px,100%);background:var(--surface,#12293a);color:var(--on,#e8f1f6);border:1px solid var(--line,#2a4558);border-radius:16px;padding:18px 18px 14px;box-shadow:0 10px 40px rgba(0,0,0,.5);margin-bottom:env(safe-area-inset-bottom)}
+#pwaBox .pw{width:min(420px,100%);background:var(--surface,#1e1e2e);color:var(--on,#e8f1f6);border:1px solid var(--line,#2f2f4a);border-radius:16px;padding:18px 18px 14px;box-shadow:0 10px 40px rgba(0,0,0,.5);margin-bottom:env(safe-area-inset-bottom)}
 #pwaBox h2{margin:0 0 10px;font-size:18px;display:flex;align-items:center;gap:10px}#pwaBox h2 img{width:40px;height:40px;border-radius:10px}
 #pwaBox ol{margin:0 0 12px;padding-left:22px;line-height:1.6}#pwaBox .sh{display:inline-block;vertical-align:-3px;width:18px;height:18px}
-#pwaBox .pb{display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap}#pwaBox .pb button{padding:8px 14px;border-radius:10px;border:1px solid var(--line,#2a4558);background:transparent;color:inherit;font:inherit;cursor:pointer}
-#pwaBox .pb .ok{background:var(--accent,#ffb02e);color:#111;border-color:transparent;font-weight:700}`;
+#pwaBox .pb{display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap}#pwaBox .pb button{padding:8px 14px;border-radius:10px;border:1px solid var(--line,#2f2f4a);background:transparent;color:inherit;font:inherit;cursor:pointer}
+#pwaBox .pb .ok{background:var(--accent,#ffb02e);color:var(--h-on-sel,#111);border-color:transparent;font-weight:700}`;
 
   function label() {
     if (!btn) return; const t = T();

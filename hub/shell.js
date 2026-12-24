@@ -20,8 +20,11 @@
     cards:  { ico: "🃏", de: "Charaktere", en: "Characters", d: { de: "Was kann diese Karte und wie baue ich sie? Spieler, perfekte Potentials, Memories, Coaches, Schulen und Bonds.", en: "What does this card do and how do I build it? Players, perfect potentials, memories, coaches, schools and bonds." } },
     events: { ico: "📅", de: "Events & Codes", en: "Events & codes", s: { de: "Events", en: "Events" }, d: { de: "Was läuft gerade: Events, Geschenk-Codes, Videos und der Meta-Bericht der Woche.", en: "What's on right now: events, gift codes, videos and the weekly meta report." } },
     more:   { ico: "➕", de: "Mehr", en: "More", d: { de: "Deine Karten, Community, Bestenlisten, der HFH Client und die App.", en: "Your cards, community, leaderboards, the HFH Client and the app." } },
-    pro:    { ico: "🔬", de: "Für Profis", en: "For pros", s: { de: "Profis", en: "Pros" }, d: { de: "Formeln, Herkunft der Daten, Regeln der Simulatoren und Änderungslisten. Für den Anfang nicht nötig.", en: "Formulas, data sources, simulator rules and change logs. Not needed to get started." } }
+    pro:    { ico: "🔬", de: "Für Profis", en: "For pros", s: { de: "Profis", en: "Pros" }, d: { de: "Formeln, Herkunft der Daten, Regeln der Simulatoren und Änderungslisten. Für den Anfang nicht nötig.", en: "Formulas, data sources, simulator rules and change logs. Not needed to get started." } },
+    me:     { ico: "👤", de: "Ich", en: "Me", d: { de: "Dein Team, deine Karten, dein Sparplan und dein Konto.", en: "Your team, your cards, what to save for and your account." } }
   };
+  // „Ich“ (24.12.2026) ist nur eine Übersicht, der rechte Punkt der Handy-Leiste: ihre Seiten bleiben in ihren Bereichen, darum fehlt sie in AREA_ORDER
+  const ICH = ["me/for-you", "scan/account", "me/save", "me/pick", "scan/pots", "me/club", "me/leaderboard"];
   const AREA_ORDER = ["cc-home", "peak-home", "pulls", "cards", "events", "exercising", "tiers", "pro", "more"];
   // Alte Bereichs-Adressen (bis 17.12.2026) -> neue Übersicht
   const OLD_AREAS = { teams: "cc-home", tools: "pulls" };
@@ -84,8 +87,9 @@
     ["me/club", "more", "", "Club", "Club", "Die CC-Wochenwerte deines Clubs und das Wochenarchiv.", "Your club’s weekly CC scores and previous weeks."],
     ["me/leaderboard", "more", "", "Bestenlisten", "Leaderboards", "CC-Score, Peak und Match-Guess-Trefferquote echter Spieler, direkt aus dem HFH Client.", "CC score, Peak and Match Guess hit rate of real players, straight from the HFH Client."],
     // 17.12.2026 (Hikenplays-Stream: Download nicht gefunden, Suche "client" zeigte nur die Bestenlisten): eigene Seite außerhalb der Rahmen, siehe EXT
-    ["client/download", "more", "", "HFH Client (PC-Download)", "HFH Client (PC download)", "Kostenloses PC-Programm für LDPlayer: holt dein Konto und deine Teams aus dem Spiel in den Hub, dazu Live-HUD, Clips und Team Coach.", "Free PC app for LDPlayer: brings your account and teams from the game into the Hub, plus live HUD, clips and Team Coach.", 1, "download herunterladen launcher installieren install windows exe ldplayer emulator hud overlay capture mitschnitt konto account import desktop programm app"],
+    ["client/download", "more", "", "HFH Client (PC-Download)", "HFH Client (PC download)", "Kostenloses PC-Programm für LDPlayer und BlueStacks: holt dein Konto und deine Teams aus dem Spiel in den Hub, dazu Live-HUD, Clips und Team Coach.", "Free PC app for LDPlayer and BlueStacks: brings your account and teams from the game into the Hub, plus live HUD, clips and Team Coach.", 1, "download herunterladen launcher installieren install windows exe ldplayer bluestacks emulator hud overlay capture mitschnitt konto account import desktop programm app"],
     ["scan/app", "more", "", "App: Konto aus dem Spiel", "App: account from the game", "Android-App: liest beim Login dein Konto (Spieler, Potentials, Diamanten, SP-Tickets) und trägt es im Hub ein. Nur Global, nur lesend.", "Android app: reads your account at login (players, potentials, diamonds, SP tickets) and puts it into the Hub. Global only, read only."],
+    ["status/live", "more", "", "Status des Hubs", "Hub status", "Was im Hub gerade läuft und was nicht, mit den letzten Ausfällen.", "What is running in the Hub right now and what is not, with recent outages.", 0, "ausfall störung kaputt offline server down outage uptime bot discord geht nicht not working"],   // eigene Seite, siehe EXT
     ["wiki/exercising-questions", "exercising", "ex", "Exercising-Fragen", "Exercising questions", "Alle Exercising-Fragen mit Antworten.", "All Exercising questions with answers."],
     ["wiki/exercising-bot", "exercising", "ex", "Exercising: Bot", "Exercising: bot", "Frage eintippen, Antwort bekommen.", "Type a question, get the answer."],
     ["wiki/exercising-cards", "exercising", "ex", "Exercising: Karten", "Exercising: cards", "Exercising-Karten im Überblick.", "Exercising cards at a glance."],
@@ -124,7 +128,7 @@
   const COLS = {};
   const head = id => MERGED[id] || id;
   // Seiten, die nicht in einem Rahmen der Hülle laufen, sondern eine eigene Adresse haben (Menü, Übersicht, Suche und "#client/download" führen dorthin)
-  const EXT = { "client/download": "/client/download/" };
+  const EXT = { "client/download": "/client/download/", "status/live": "/status/" };
   const GROUPS = { cc: ["Club Contest (CC)", "Club Contest (CC)"], peak: ["Peak Challenge", "Peak Challenge"], both: ["Für beide & mehr", "For both & more"], acc: ["Konto & Werkzeuge", "Account & tools"], ex: ["Exercising", "Exercising"], bg: ["Hintergrund & Regeln", "Background & rules"] };
   // Erklärvideo je Tab (16.12.2026), gefüllt aus discord/tabs.json
   const TABVID = {}, TVX = { de: ["So funktioniert's", "Kurzes Video: so funktioniert diese Seite", "Schließen"], en: ["How it works", "Short video: how this page works", "Close"] };
@@ -145,9 +149,10 @@
   Object.assign(ALIAS, { inventory: "cc/inventory", "my-account": "cc/inventory", community: "com/feed", com: "com/feed", help: "com/feed", "team-help": "com/feed" });
   Object.assign(ALIAS, { pick: "me/pick", "which-sp": "me/pick", "welche-sp": "me/pick" });   // Auswahl-Banner (23.12.2026)
   // "For you" (15.12.2026)
-  Object.assign(ALIAS, { "for-you": "me/for-you", me: "me/for-you", foryou: "me/for-you", "banner-worth": "me/banners", save: "me/save", "save-for": "me/save", sparen: "me/save", "what-to-pull": "me/save", "jp-preview": "me/jp-preview", "meta-report": "me/meta", meta: "me/meta", club: "me/club", leaderboard: "me/leaderboard", leaderboards: "me/leaderboard" });
+  Object.assign(ALIAS, { "for-you": "me/for-you", ich: "#me", foryou: "me/for-you", "banner-worth": "me/banners", save: "me/save", "save-for": "me/save", sparen: "me/save", "what-to-pull": "me/save", "jp-preview": "me/jp-preview", "meta-report": "me/meta", meta: "me/meta", club: "me/club", leaderboard: "me/leaderboard", leaderboards: "me/leaderboard" });
   ALIAS.calendar = ALIAS.kalender = "wiki/events";   // darüber öffnet hub/calendar.js das Fenster „In meinen Kalender“
   Object.assign(ALIAS, { client: "client/download", "hfh-client": "client/download", download: "client/download", launcher: "client/download", "client-download": "client/download" });
+  ALIAS.status = ALIAS.ausfall = ALIAS.down = ALIAS.outage = "status/live";
   const ART = /^(player|memory|coach|school|bond|collection)-[a-z0-9-]+$/;
   const ART_LIST = { player: "wiki/players", memory: "wiki/memories", coach: "wiki/coaches", school: "wiki/schools", bond: "wiki/bonds", collection: "wiki/bonds" };
 
@@ -165,8 +170,8 @@
   if (store("hfh:lang") === null) store("hfh:lang", "en");   // vor dem ersten Rahmen: alle Apps starten auf Englisch
   const L = () => window.hfhHubLang() === "de" ? "de" : "en";   // Hülle: Deutsch oder Englisch (ES/FR/PT → Englisch)
   const TX = {
-    de: { h1: "Fly High Hub: Wiki, Team-Simulatoren und Tierlisten für Haikyu!! Fly High", search: "Suchen: Spieler, Events, Seiten …", searchS: "Suchen", reload: "Neu laden", reloadT: "Aktuelle Seite neu laden", menu: "Menü", home: "Start", lang: "Sprache", pro: "Profi-Ansicht", proS: "Mehr Zahlen und Einstellungen", load: "Lädt …", back: "← Zur Startseite", open: "Öffnen", more: "Weitere Seiten", start: "Gut für den Anfang", areas: "Bereiche", tbShort: "Builder", client: "Client", moreB: "Mehr" },
-    en: { h1: "Fly High Hub: wiki, team simulators and tier lists for Haikyu!! Fly High", search: "Search: players, events, pages …", searchS: "Search", reload: "Reload", reloadT: "Reload current page", menu: "Menu", home: "Home", lang: "Language", pro: "Pro view", proS: "More numbers and settings", load: "Loading …", back: "← Back to home", open: "Open", more: "More pages", start: "Good to start with", areas: "Sections", tbShort: "Builder", client: "Client", moreB: "More" }
+    de: { h1: "Fly High Hub: Wiki, Team-Simulatoren und Tierlisten für Haikyu!! Fly High", search: "Suchen: Spieler, Events, Seiten …", searchS: "Suchen", reload: "Neu laden", reloadT: "Aktuelle Seite neu laden", menu: "Menü", home: "Start", lang: "Sprache", pro: "Profi-Ansicht", proS: "Mehr Zahlen und Einstellungen", load: "Lädt …", back: "← Zur Startseite", team: "Mein Team", more: "Weitere Seiten", start: "Gut für den Anfang", areas: "Bereiche", tbShort: "Builder", client: "Client" },
+    en: { h1: "Fly High Hub: wiki, team simulators and tier lists for Haikyu!! Fly High", search: "Search: players, events, pages …", searchS: "Search", reload: "Reload", reloadT: "Reload current page", menu: "Menu", home: "Home", lang: "Language", pro: "Pro view", proS: "More numbers and settings", load: "Loading …", back: "← Back to home", team: "My team", more: "More pages", start: "Good to start with", areas: "Sections", tbShort: "Builder", client: "Client" }
   };
   // Discord-Einladung (wie wiki.js DISCORD); Texte auch ES/FR/PT, weil der Knopf überall steht.
   // 4. Text = Beschriftung in der Kopfleiste (17.12.2026): „Join Discord“ statt nur „Discord“, weil ein Streamer dort die Anmeldung
@@ -181,7 +186,7 @@
   };
   const dc = () => DC[window.hfhHubLang()] || DC.en;
   const dcCard = () => `<a class="dccard" href="${DISCORD}" target="_blank" rel="noopener"><i>💬</i><span><b>${dc()[0]}</b>${dc()[1]}</span></a>`;
-  const APP = { wiki: "Wiki", cc: "CC-Simulator", peak: "Peak", scan: "Team-Scanner", pot: "Potentials", reso: "Resonance", me: "For you", com: "Community", client: "HFH Client" };
+  const APP = { wiki: "Wiki", cc: "CC-Simulator", peak: "Peak", scan: "Team-Scanner", pot: "Potentials", reso: "Resonance", me: "For you", com: "Community", client: "HFH Client", status: "Status" };
   // Design-Feinschliff (13.12.2026, Tipps aus UI-Videos): je Seite ein Symbol, damit man die Übersichts-Kacheln schneller überfliegt
   const ICO = { "cc/lineup": "🏐", "cc/meta": "👑", "peak/meta": "🏔️", "wiki/team-builder": "🧩", "scan/team": "📷", "peak/lineup": "⚔️", "wiki/cc-videos": "🎬", "wiki/peak-videos": "🎬",
     "cc/best-team": "🏆", "peak/improve": "📈", "wiki/tier-list": "🥇", "cc/tierlist": "🥇", "peak/tierlist": "🥇", "scan/account": "🗂️", "scan/app": "📱", "scan/pots": "💠", "cc/inventory": "🎒", "peak/inventory": "🎒",
@@ -189,7 +194,7 @@
     "wiki/videos": "🎬", "wiki/events": "🎉", "wiki/banners": "🎴", "wiki/release-plan": "🗓️", "wiki/codes": "🎁", "wiki/club-contest": "🏟️",
     "wiki/diamond-calculator": "💎", "me/pick": "☝️", "wiki/gacha-calculator": "🎰", "cc/potential-calculator": "🧪", "cc/potential-guide": "📘", "pot/perfect": "🎯", "pot/perfect-peak": "🎯", "reso/cc": "📶", "reso/peak": "📶", "peak/potentials": "📘",
     "wiki/exercising-questions": "❓", "wiki/exercising-bot": "💬", "wiki/exercising-cards": "🃏", "wiki/formula": "➗", "wiki/sources": "🔍", "wiki/substitutions": "🔄", "wiki/sim-accuracy": "🎯", "cc/rules": "📜", "peak/rules": "📜",
-    "peak/hfh-bot": "🤖", "cc/new": "🆕", "me/for-you": "✨", "me/banners": "🎟️", "me/save": "🐷", "me/jp-preview": "🗾", "me/compare": "⚖️", "me/meta": "📰", "me/leaderboard": "🏆", "com/feed": "🤝", "client/download": "🖥️" };
+    "peak/hfh-bot": "🤖", "cc/new": "🆕", "me/for-you": "✨", "me/banners": "🎟️", "me/save": "🐷", "me/jp-preview": "🗾", "me/compare": "⚖️", "me/meta": "📰", "me/leaderboard": "🏆", "me/club": "👥", "com/feed": "🤝", "client/download": "🖥️", "status/live": "🚦" };
   const ico = id => ICO[id] || (ROUTE[id] && AREAS[ROUTE[id].area] ? AREAS[ROUTE[id].area].ico : "📄");
   const UX = {
     de: { recent: "Weitermachen", recentS: "Zuletzt geöffnet", copy: "Link kopieren", copied: "Link kopiert", copyFail: "Kopieren ging nicht – Link steht in der Adresszeile",
@@ -265,7 +270,7 @@
   };
   const isAreaKey = k => !["home", "cl", "tb"].includes(k);
   // Seiten, die jemand in dieses Menü verschoben hat, stehen ohne eigene Reihenfolge hinten (nicht an ihrer Stelle in R)
-  const pagesOf = a => { const rows = R.filter(r => r[1] === a && !MERGED[r[0]]), l = mergeOrder(prefs.order.pages[a], rows.filter(r => !prefs.move[r[0]]).concat(rows.filter(r => prefs.move[r[0]])).map(r => r[0])).map(id => RROW[id]); return COLS[a] ? COLS[a].flatMap(g => l.filter(r => r[2] === g)) : l; };
+  const pagesOf = a => { if (a === "me") return ICH.map(id => RROW[id]); const rows = R.filter(r => r[1] === a && !MERGED[r[0]]), l = mergeOrder(prefs.order.pages[a], rows.filter(r => !prefs.move[r[0]]).concat(rows.filter(r => prefs.move[r[0]])).map(r => r[0])).map(id => RROW[id]); return COLS[a] ? COLS[a].flatMap(g => l.filter(r => r[2] === g)) : l; };
   // Gruppen-Überschriften nur, solange jede Gruppe am Stück steht (eigene Reihenfolge kann sie mischen)
   const grouped = rows => { const seen = []; return rows.every((r, i) => { if (i && rows[i - 1][2] === r[2]) return true; if (seen.includes(r[2])) return false; seen.push(r[2]); return true; }); };
   const orderCustom = () => !!(prefs.order.bar && prefs.order.bar.length) || !!(prefs.order.areas && prefs.order.areas.length) || Object.keys(prefs.order.pages).some(a => (prefs.order.pages[a] || []).length);
@@ -343,7 +348,7 @@
   // (steht nicht in PAGES), sondern: Simulator öffnen, Profil "Best teams" wählen, Reiter gegen den Gegner dieser Woche zeigen (ccWant).
   // Solange dieses Profil offen ist, heißt die Seite in Menü, Brotkrumen und Adresse "CC meta" (subOf); "CC simulator" führt zurück
   // ins zuletzt offene andere Profil. Wechselt jemand das Profil im Simulator selbst, zieht die Hülle nach (ccMetaSync).
-  let ccMeta = false, ccProf = "mine", ccWantT = 0, ccPending = false, ccWeekShown = false;
+  let ccMeta = false, ccProf = "mine", ccWantT = 0, ccTeamT = 0, ccPending = false, ccWeekShown = false;
   const subOf = id => id === "cc" && sub.cc === "lineup" && ccMeta ? "meta" : sub[id] || "";
   function ccMetaSync(force, byUser) {
     const A = !ccPending && ready.cc && ccApi(); if (!A) return;
@@ -353,9 +358,10 @@
     if (b !== ccMeta || force === true) { ccMeta = b; if (cur === "cc" && !curArea) setHash(); }
   }
   function ccWant(meta) {
-    clearInterval(ccWantT); let n = 0; ccPending = true; if (meta) ccWeekShown = true;
+    clearInterval(ccWantT); let n = 0; ccPending = true;
     const go = () => {
       const A = ready.cc && ccApi(); if (!A) return false;
+      if (meta) ccWeekShown = true;
       try {
         const S = A.S;
         if (!meta) { if (S.prof === "best") A.switchProfile(S.profiles[ccProf] ? ccProf : "mine"); }
@@ -372,7 +378,7 @@
       } catch (e) {}
       ccPending = false; ccMetaSync(true); return true;
     };
-    if (!go()) ccWantT = setInterval(() => { if (go() || ++n > 200) { clearInterval(ccWantT); ccPending = false; } }, 150);
+    if (!go()) ccWantT = setInterval(() => { if (go() || !keinNetz("cc") && ++n > 200) { clearInterval(ccWantT); ccPending = false; } }, 150);
   }
   function curId() { return cur ? cur + "/" + subOf(cur) : ""; }
   // Hat gerade jemand eine andere Seite gewählt und das Ereignis „hashchange“ ist noch unterwegs, darf setHash (läuft auch von selbst, wenn eine
@@ -382,9 +388,9 @@
   const bare = h => h.split("?")[0];
   function setHash() {
     const moved = bare(location.hash) !== bare(hashAt);   // hashAt zieht erst das Ereignis nach: hook() ruft setHash mehrmals hintereinander
-    const raw = curArea ? curArea : cur + (subOf(cur) ? "/" + subOf(cur) : ""), h = curArea ? raw : pretty(raw) + (extra[raw] ? "/" + extra[raw] : "");
+    const raw = curArea ? curArea : cur + (subOf(cur) ? "/" + subOf(cur) : AREAS[cur] ? "/" + PAGES[cur][0] : ""), h = curArea ? raw : pretty(raw) + (extra[raw] ? "/" + extra[raw] : "");
     const hv = location.hash.slice(1), qi = hv.indexOf("?");   // Filter-Teil der Videoseiten (?o=new …) bleibt stehen, solange die Seite gleich ist
-    if (!moved && (qi > 0 ? hv.slice(0, qi) : hv) !== h) { history.replaceState(null, "", "#" + h + (qi > 0 && /videos$/.test(h) && /videos$/.test(hv.slice(0, qi)) ? hv.slice(qi) : "")); hashAt = location.hash; }
+    if (!moved && (qi > 0 ? hv.slice(0, qi) : hv) !== h) { history.replaceState(history.state, "", "#" + h + (qi > 0 && /videos$/.test(h) && /videos$/.test(hv.slice(0, qi)) ? hv.slice(qi) : "")); hashAt = location.hash; }
     paint(); if (window.HFHHead) HFHHead.draw();
     if (window.HFHStat) HFHStat.page(raw);   // Zählung unter dem inneren Namen (pot/perfect …), damit /stats/ weiter passt   // Besucherzählung (hub/stats.js), ohne persönliche Daten
   }
@@ -402,29 +408,72 @@
     const i = navButtons(id).findIndex(b => b.getAttribute("aria-selected") === "true" || b.hasAttribute("aria-current"));
     if (i >= 0 && PAGES[id][i]) sub[id] = PAGES[id][i];
   }
-  function frameHash(id, h) { try { frames[id].contentWindow.location.hash = h; return true; } catch (e) { return false; } }
+  // Seite in einer App öffnen, ohne dass der Rahmen einen eigenen Eintrag im Verlauf anlegt: den hat schon die Adresse des Hubs. Bis 24.12.2026 waren es
+  // zwei je Seite, am Handy tat jedes zweite „Zurück“ nichts. Volle Adresse, denn „#seite“ allein gälte hier für die Hülle: der Rahmen lüde den Hub in sich
+  function frameHash(id, h) { try { const l = frames[id].contentWindow.location; if (l.hash !== "#" + h) l.replace(l.href.split("#")[0] + "#" + h); return true; } catch (e) { return false; } }
+  // Ein Link in einer App zu einer anderen Seite derselben App (heute: Wiki, HFHLade.geh). Den Schritt im Verlauf macht die Hülle, wie bei einem Klick im
+  // Menü, der Rahmen folgt ihr sofort. Läge der Schritt nur im Rahmen, wäre er nach dem Neuladen weg und „Zurück“ täte einmal nichts.
+  // h = Name der Seite in der App. false: die Hülle kennt sie nicht, die App geht selbst dorthin
+  function geh(id, h) {
+    const i = navButtons(id).findIndex(b => b.dataset.tab === h), p = i >= 0 ? PAGES[id][i] : ART.test(h) ? h : ""; if (!p || cur !== id || curArea || !ready[id]) return false;
+    const a = "#" + pretty(id + "/" + p); if (bare(location.hash) === a) return true;
+    zurueckBis = 0; location.hash = a; if (location.hash === a) frameHash(id, h); return true;   // hält handy.js den Schritt noch an, folgt der Rahmen erst mit ihm
+  }
+  // CC und Peak wechseln die Seite auch selbst („← Aufstellung“, „Als mein Team“, die Schnellwahl unten in Peak …): Adresse, Menü und Hilfe ziehen nach,
+  // und „Zurück“ führt zur Seite davor. Klickt die Hülle selbst (press), steht die Seite schon in sub, dann passiert nichts
+  const SELBST = new Set(["cc", "peak"]);
+  function press(id, b) {
+    const t = b.dataset && b.dataset.tab;
+    if (id === "wiki" && t && frameHash(id, t)) return;   // das Wiki folgt nur seiner Adresse
+    if ((id === "pot" || id === "reso") && t) try { frames[id].contentWindow.history.replaceState(null, "", "#" + t); } catch (e) {}   // der Knopf findet sie dann schon vor
+    b.click();
+  }
+  // Statt der App liegt die Offline-Seite im Rahmen (sw.js: diese App ist noch nicht gespeichert). Antwortet der Hub wieder, lädt sie sich selbst neu,
+  // hook() öffnet dann die gewünschte Seite (want). Liegt der Rahmen im Hintergrund, versucht es show() beim nächsten Öffnen
+  const keinNetz = id => { try { return frames[id].contentDocument.documentElement.hasAttribute("data-offline"); } catch (e) { return false; } };
+  // Eine Minute nach dem Laden noch keine Knöpfe, und es ist noch dieselbe Seite: Die App kam nicht hoch, hub/fehler.js meldet es. Nach zwölf Sekunden wäre es oft nur ein langsames Netz.
+  // Ohne Dokument steht im Rahmen die Fehlerseite des Browsers: Dann war das Netz ganz weg
+  function kamNicht(id) {
+    const seite = () => { try { return frames[id].contentDocument; } catch (e) { return null; } }, d = seite();
+    if (d && window.hfhF) setTimeout(() => { if (seite() === d && !keinNetz(id) && !navButtons(id).length) hfhF.push([{ hub: "Start", f: TABS[id] + "index.html" }, window]); }, 48e3);
+  }
+  const weg = {};   // je App der letzte Weg (Adresse), bis sie ihn geöffnet hat
   const hookT = {};   // laufender Takt je App: reloadFrame() beendet ihn, sonst klickt er noch in die alte Seite und verbraucht den Wunsch
   function hook(id) {
     let tries = 0;
     embed(id); clearInterval(hookT[id]);
+    if (keinNetz(id)) { ready[id] = false; want[id] = want[id] || sub[id] || null; if (cur === id && !curArea) loadEl.classList.remove("on"); return; }   // gleich beim nächsten Laden: dieselbe Seite
     const t = hookT[id] = setInterval(() => {
       embed(id);
       const bs = navButtons(id);
       if (bs.length || ++tries > 80) {
         clearInterval(t);
-        ready[id] = true;
-        try { frames[id].contentWindow.addEventListener("hashchange", () => syncSub(id)); } catch (e) {}
+        if (!bs.length) kamNicht(id);
+        ready[id] = true; weg[id] = "";
+        try { frames[id].contentWindow.addEventListener("hashchange", () => { zurueckBis = 0; syncSub(id); }); } catch (e) {}   // die App hat ihre Seite gerade geöffnet und HFHShell.back() schon gefragt
         try { frames[id].contentDocument.addEventListener("click", e => {
+          zurueckBis = 0;   // was jetzt kommt, ist eine neue Seite
           const b = e.target.closest && e.target.closest("button"); if (!b) return;
-          const i = navButtons(id).indexOf(b); if (i < 0 || !PAGES[id][i]) return;
-          sub[id] = PAGES[id][i]; if (cur === id && !curArea) setHash();
+          const i = navButtons(id).indexOf(b); if (i < 0 || !PAGES[id][i] || SELBST.has(id)) return;
+          sub[id] = PAGES[id][i]; if (cur === id && !curArea && !(window.HFHHandy && HFHHandy.halte(setHash))) setHash();
         }, true); } catch (e) {}
+        if (SELBST.has(id)) try {
+          const nav = frames[id].contentDocument.querySelector(".snav");
+          new MutationObserver(() => {
+            const i = navButtons(id).findIndex(b => b.hasAttribute("aria-current")), p = i >= 0 && PAGES[id][i];
+            if (!p || p === sub[id]) return;
+            sub[id] = p; if (cur !== id || curArea) return;
+            const neu = () => { schritt(null, "#" + pretty(curId())); hashAt = location.hash; setHash(); };   // pushState löst kein hashchange aus, hashAt zieht sonst nicht nach
+            if (!(window.HFHHandy && HFHHandy.halte(neu))) neu();
+          }).observe(nav, { subtree: true, childList: true, attributes: true, attributeFilter: ["aria-current"] });
+        } catch (e) {}
         if (id === "cc") { try { ["click", "keyup"].forEach(ev => frames.cc.contentDocument.addEventListener(ev, () => setTimeout(ccMetaSync, 60, false, true), true)); } catch (e) {} ccMetaSync(); }
         const w = want[id]; want[id] = null;
-        if (w) { const i = PAGES[id].indexOf(w); if (i >= 0 && bs[i]) { bs[i].click(); sub[id] = w; } else sub[id] = id === "wiki" && ART.test(w) && frameHash(id, w) ? w : ""; }   // "" = shownSub fragt die App
+        if (w) { const i = PAGES[id].indexOf(w); if (i >= 0 && bs[i]) { press(id, bs[i]); sub[id] = w; } else sub[id] = id === "wiki" && ART.test(w) && frameHash(id, w) ? w : ""; }   // "" = shownSub fragt die App
         shownSub(id);
         syncPro(id); syncLang(id); watchPins(id);
         try { if (window.HFHStat) HFHStat.watch(frames[id].contentDocument, id); } catch (e) {}   // Klicks auf Teamsuche, Quick share … zählen
+        if (window.HFHHandy) HFHHandy.app(frames[id].contentWindow);   // „Zurück“ schließt Fenster, Runterziehen lädt neu
         if (cur === id && !curArea) { loadEl.classList.remove("on"); setHash(); }
       }
     }, 150);
@@ -437,23 +486,24 @@
     // HTML standen; der Klick lief ins Leere, danach öffnete hook() die ZUERST gewünschte Seite. Wer schnell weitertippte, landete wieder dort.
     if (!ready[id]) return wish(id, page);
     const bs = navButtons(id), i = PAGES[id].indexOf(page);
-    if (bs.length) { if (i >= 0 && bs[i]) { bs[i].click(); sub[id] = page; } else if (id === "wiki" && ART.test(page) && frameHash(id, page)) sub[id] = page; }
+    if (bs.length) { if (i >= 0 && bs[i]) { press(id, bs[i]); sub[id] = page; } else if (id === "wiki" && ART.test(page) && frameHash(id, page)) sub[id] = page; }
     else want[id] = page;
   }
-  function show(id, page) {
+  function show(id, page, raw) {
     if (!TABS[id]) { id = "wiki"; page = "home"; }
-    curArea = null; areaEl.classList.remove("on");
+    curArea = null; areaEl.classList.remove("on"); weg[id] = !ready[id] && raw || "";
     if (!frames[id]) {
       const f = document.createElement("iframe");
       f.src = TABS[id] + (id === "peak" && /[?&]team=/.test(location.search) ? location.search : id === "peak" && peakSearch ? peakSearch : "");   // Team-Link aus Peak (oder angepinntes Peak-Team)
       if (id === "peak") peakSearch = "";
       f.title = APP[id]; f.id = "panel-" + id;
-      f.addEventListener("load", () => hook(id));
+      f.addEventListener("load", () => { delete f.dataset.spielt; hook(id); });   // im laufenden Match neu geladen: es ist vorbei, die Leisten kommen wieder
       main.appendChild(f);
       frames[id] = f;
       if (page) wish(id, page);
       loadEl.classList.add("on");
-    } else goPage(id, page);
+    } else if (keinNetz(id)) { if (page) wish(id, page); frames[id].src = frames[id].src; }   // noch ein Versuch, die Adresse bleibt (Peak: ?team=…)
+    else goPage(id, page);
     for (const k in frames) frames[k].classList.toggle("on", k === id);
     if (!ready[id]) loadEl.classList.add("on"); else loadEl.classList.remove("on");
     cur = id;
@@ -490,14 +540,14 @@
     { const mv = MOVED[seg.slice(0, 2).join("/")]; if (mv) seg = mv.split("/").concat(seg.slice(2)); }
     if ((seg[0] === "video" || seg[0] === "v") && seg[1]) { vid(seg[1], seg[2]); return { id: "wiki", page: "videos" }; }
     if (seg.length === 1 && /-(\d{4}-\d{2}(-\d{2})?|4\.\d+\.\d+)(-v\d+)?$/.test(seg[0])) { vid(seg[0]); return { id: "wiki", page: "videos" }; }   // nackte Video-id
-    if ((AREAS[seg[0]] || OLD_AREAS[seg[0]]) && seg[1]) seg = seg.slice(1);   // #teams/peak-videos -> peak-videos
+    if ((AREAS[seg[0]] && !TABS[seg[0]] || OLD_AREAS[seg[0]]) && seg[1]) seg = seg.slice(1);   // #teams/peak-videos -> peak-videos
     if (!TABS[seg[0]] && ALIAS[seg[0]] && ALIAS[seg[0]][0] !== "#" && seg.length > 1) seg = ALIAS[seg[0]].split("/").concat(seg.slice(1));
     else if (!TABS[seg[0]] && PAGES.wiki.includes(seg[0])) seg = ["wiki"].concat(seg);   // #peak-videos/<id>
     if (seg[0] === "wiki" && (seg[1] === "peakvideos" || seg[1] === "ccvideos")) seg[1] = seg[1].replace("videos", "-videos");
     if (seg[0] === "wiki" && VP[seg[1]] && seg[2]) vid(seg[2]);
     // Karten-Link der Seite "Perfekte Potentials": #pot/perfect/<id> klappt die Karte auf (Merker hfhpot:open für pot/app.js)
     // Beitrag der Community: #com/feed/<id> öffnet ihn (Merker hfh:com:open für com/app.js)
-    if (seg[0] === "com" && /^[a-z2-9]{8}$/.test(seg[2] || "")) try { localStorage.setItem("hfh:com:open", seg[2] + "|" + Date.now()); } catch (e) {}
+    if (seg[0] === "com" && /^[a-z2-9]{8}$/.test(seg[2] || "")) try { sessionStorage.setItem("hfh:com:open", seg[2] + "|" + Date.now()); } catch (e) {}
     // 20.12.2026: sessionStorage (nur dieser Tab + sein pot-iframe), sonst schnappte ein anderer offener Hub-Tab den Merker weg und der Build-Link /b/… öffnete die Karte nicht
     if (seg[0] === "pot" && /^\d+$/.test(seg[2] || "")) try { sessionStorage.setItem("hfhpot:open", seg[2] + "|" + Date.now()); } catch (e) {}
     // 22.12.2026: Karten-Link der Resonanz-Seite, #cc/resonance/<id> bzw. #peak/resonance/<id> (Merker hfhreso:open für reso/app.js)
@@ -506,22 +556,28 @@
     // Merker hfhme:compare für me/vergleich.js; dort gewählte Karten meldet die Seite über HFHShell.extra zurück in die Adresse
     if (seg[0] === "me" && seg[1] === "compare" && /^\d+(-\d+(-jp)?)?$/.test(seg[2] || "")) { extra["me/compare"] = seg[2]; try { sessionStorage.setItem("hfhme:compare", seg[2] + "|" + Date.now()); } catch (e) {} }
     // Geteiltes Team (Kurzlink /t/<id>, functions/t/[id].js): cc/sharetake.js holt es und öffnet es als neuen Tab
-    if (seg[0] === "t" && /^[a-z2-9]{7}$/.test(seg[1] || "")) { try { localStorage.setItem("hfh:share:want", seg[1] + "|" + Date.now()); } catch (e) {} return { id: "cc", page: "lineup" }; }
+    if (seg[0] === "t" && /^[a-z2-9]{7}$/.test(seg[1] || "")) { try { sessionStorage.setItem("hfh:share:want", seg[1] + "|" + Date.now()); } catch (e) {} return { id: "cc", page: "lineup" }; }
     let [id, page] = seg;
     if (!TABS[id]) return { id: "wiki", page: "home" };
     page = (page && OLD[id] && OLD[id][page]) || page || null;
     if (id === "cc" && page === "meta") return { id, page: "lineup", ccMeta: true };   // "CC meta" = Simulator im Profil "Best teams"
     return { id, page };
   }
+  // Die Offline-Seite (sw.js) ruft das, bevor sie sich selbst neu lädt. Welche Karte, welches Video, welcher Filter gemeint war, steht in Merkern, die nur
+  // ein bis fünf Minuten gelten: resolve() schreibt sie noch einmal
+  function nochmal() { if (weg[cur]) resolve(weg[cur]); loadEl.classList.add("on"); }
   function route(raw) {
     const r = resolve(raw);
-    if (r && r.ext) return location.replace(r.ext);   // eigene Seite; die Adresse "#client/download" bleibt nicht im Verlauf stehen
+    if (r && r.ext) { closeDrawer(); return location.replace(r.ext); }   // eigene Seite; die Adresse "#client/download" bleibt nicht im Verlauf stehen
     if (r && r.acct) { if (window.HFHAccount) window.HFHAccount.checkHash(); const t = store("hfh3in1:tab"); return cur ? setHash() : show(TABS[t] ? t : "wiki", TABS[t] ? null : "home"); }
     if (!r) { const t = store("hfh3in1:tab"); return show(TABS[t] ? t : "wiki", TABS[t] ? null : "home"); }
+    const lineup = r.id === "cc" && r.page === "lineup";
+    if (!lineup) { clearInterval(ccWantT); ccPending = false; }   // wer woanders hingeht, will „CC meta“ und das angepinnte Team nicht mehr
+    if (!lineup || r.ccMeta) clearInterval(ccTeamT);
     if (r.area) return showArea(r.area);
-    if (r.id === "cc" && r.page === "lineup") ccMeta = !!r.ccMeta;   // Adresse und Menü zeigen gleich die gewünschte Seite, ccWant stellt den Simulator um
-    show(r.id, r.page);
-    if (r.id === "cc" && r.page === "lineup") ccWant(!!r.ccMeta);
+    if (lineup) ccMeta = !!r.ccMeta;   // Adresse und Menü zeigen gleich die gewünschte Seite, ccWant stellt den Simulator um
+    show(r.id, r.page, raw);
+    if (lineup) ccWant(!!r.ccMeta);
   }
 
   // ---------- Zeichnen: Seitenleiste, Brotkrumen, Leiste unten, Übersicht ----------
@@ -570,7 +626,8 @@
     const full = mq.matches || prefs.menu !== "top" && id0 !== TB;
     let h = "";
     if (full) {
-      barOrder().filter(a => a !== "cl" && a !== "tb").forEach((a, i, all) => {
+      barOrder().filter(a => a !== "cl" && (a !== "tb" || mq.matches && (!hidden(TB) || id0 === TB))).forEach((a, i, all) => {
+        if (a === "tb") { h += `<a class="home${id0 === TB ? " cur" : ""}" data-k="tb" href="#${TB}"><span class="ico">${ICO[TB]}</span>${esc(nm(ROUTE[TB]))}</a>`; return; }   // am Handy steht er nicht mehr unten, darum hier gleich oben
         if (a === "home") { h += `<a class="home${isHome ? " cur" : ""}" data-k="home" href="#wiki/home"><span class="ico">🏠</span>${t.home}</a>`; return; }
         if (isTab(a)) { const id = tabId(a); if (areaShown(a) || id === id0) h += `<a class="home own${ownOn(id, id0) ? " cur" : ""}" data-k="${esc(a)}" href="${ownHref(id)}"><span class="ico">${esc(prefs.tabs[id])}</span>${esc(nm(ROUTE[id]))}</a>`; return; }
         if (!areaShown(a) && a !== act) return;
@@ -941,18 +998,24 @@
     const h1 = document.getElementById("pgH1"), h1T = title || TX[L()].h1; if (h1) { h1.hidden = !!curArea; if (h1.textContent !== h1T) h1.textContent = h1T; }
   }
   function artTitle() { try { const e = frames.wiki.contentDocument.getElementById("pageTitle"); return e.dataset.art === sub.wiki ? e.dataset.name : ""; } catch (e) { return ""; } }   // leer, solange das Wiki den Artikel noch nicht zeigt
-  // Handy-Leiste unten (17.12.2026): Start, CC, Peak, Builder und „Mehr“ (öffnet das Menü mit allen Bereichen)
+  // Handy-Leiste unten (24.12.2026, Emder: „Neue Leiste in beiden“, abgestimmt mit der Android-App): Start links, „Mein Team“ in der Mitte, „Ich“ rechts,
+  // alles andere im Menü ☰. Wer CC oder Peak ausgeblendet hat, bekommt dort den nächsten Bereich: der runde Knopf bleibt in der Mitte
   function renderBottom() {
-    const r = currentRoute(), tbOn = !!r && r.id === TB && !curArea;
-    const act = tbOn ? "tb" : curArea || (r && (r.id === "wiki/home" ? "home" : r.area));
-    const items = [["#wiki/home", "home", "🏠", TX[L()].home]];
-    ["cc-home", "peak-home"].forEach(a => { if (areaShown(a) || a === act) items.push(["#" + a, a, AREAS[a].ico, AREAS[a][L()]]); });
-    if (ROUTE[TB] && (!hidden(TB) || tbOn)) items.push(["#" + TB, "tb", ICO[TB], TX[L()].tbShort]);
-    const rest = !!act && !items.some(x => x[1] === act);
-    const h = items.map(([href, k, i, n]) => `<a href="${href}"${k === act ? ' class="cur" aria-current="page"' : ""}><i aria-hidden="true">${i}</i>${esc(n)}</a>`).join("")
-      + `<button type="button" class="bmore${rest ? " cur" : ""}" title="${TX[L()].menu}"><i aria-hidden="true">☰</i>${TX[L()].moreB}</button>`;
-    if (bottom.__h !== h) { bottom.__h = h; bottom.innerHTML = h; bottom.querySelector(".bmore").addEventListener("click", () => document.getElementById("menuBtn").click()); }
+    const r = currentRoute(), t = TX[L()], id = r && r.id;
+    const act = curArea || (id === "wiki/home" ? "home" : id === "me/for-you" ? "team" : cur === "me" || ICH.includes(id) ? "me" : r && (AREAS[cur + "-home"] ? cur + "-home" : r.area));   // auch die Tierlisten: CC bei CC, Peak bei Peak
+    const frei = ["cards", "pulls", "events"].filter(areaShown), platz = a => areaShown(a) || a === act ? a : frei.shift(), links = platz("cc-home"), rechts = platz("peak-home");
+    const items = [["home", "#wiki/home", "🏠", t.home], links, ["team", "#me/for-you", ICO["me/for-you"], t.team], rechts, "me"].map(x => typeof x === "string" ? [x, "#" + x, AREAS[x].ico, (AREAS[x].s || AREAS[x])[L()]] : x);
+    const da = items.some(x => x && x[0] === act);   // steht die offene Seite nicht in der Leiste, leuchtet „Start“
+    const h = items.map(x => { if (!x) return "<span></span>"; const [k, href, i, n] = x, an = k === act;
+      return `<a href="${href}" class="${k === "team" ? "mid" : ""}${an || !da && k === "home" ? " cur" : ""}"${an ? ` aria-current="${href === location.hash ? "page" : "true"}"` : ""}><i aria-hidden="true">${i}</i>${esc(n)}</a>`; }).join("");
+    if (bottom.__h !== h) { bottom.__h = h; bottom.innerHTML = h; }
   }
+  // Noch einmal auf den offenen Punkt getippt: nach oben, wie in anderen Apps
+  bottom.addEventListener("click", e => {
+    const a = e.target.closest("a"); if (!a || a.getAttribute("href") !== location.hash) return;
+    e.preventDefault(); const o = { top: 0, behavior: matchMedia("(prefers-reduced-motion:reduce)").matches ? "auto" : "smooth" };
+    if (curArea) areaEl.scrollTo(o); else try { frames[cur].contentWindow.scrollTo(o); } catch (x) {}
+  });
   const budget = { gems: 0, tickets: 0, reserve: 0, goal: 140 };
   function renderBudget(de) {
     const labels = de ? ["Diamanten", "Tickets", "Reserve in Diamanten", "Ziel in Pulls"] :
@@ -994,7 +1057,7 @@
   // Übersichtsseiten (23.12.2026): eine große Hauptkachel je Bereich, daneben die zweitwichtigste Seite, darunter der Rest. Vorher waren
   // fünf gleich große, alle hervorgehobene Kacheln nebeneinander. CC und Peak bleiben gleich aufgebaut (Emder 17.12.2026).
   // [Hauptseite, Knopftext DE, Knopftext EN, zweite Seite]
-  const LEAD = { "cc-home": ["cc/lineup", "Team aufstellen", "Set up my team", "cc/meta"], "peak-home": ["peak/lineup", "Team aufstellen", "Set up my team", "peak/meta"],
+  const LEAD = { me: ["me/for-you", "Mein bestes Team finden", "Find my best team", "scan/account"], "cc-home": ["cc/lineup", "Team aufstellen", "Set up my team", "cc/meta"], "peak-home": ["peak/lineup", "Team aufstellen", "Set up my team", "peak/meta"],
     cards: ["wiki/players", "Karte suchen", "Find a card"], events: ["wiki/events", "Zeitleiste öffnen", "Open the timeline", "wiki/codes"] };
   // Gegner-Schule der laufenden Club-Contest-Woche (Global, Wechsel montags 06:00 UTC). Reihenfolge und Anker wie CC_ORDER/CC_ANCHOR in
   // wiki/lib/wiki.js und CC_WEEK in cc/index.html; CC_OPP = Boss-Typ je Schule (r Receive, p Power, q Quick, b Block). tools/hub/ccweek-test.cjs prüft, dass alles gleich ist
@@ -1008,6 +1071,7 @@
         r[0] === "cc/meta" ? `<span class="cw">${de ? "Diese Woche (Global)" : "This week (Global)"} <b>${ccSchool()}</b></span>` : ""}${
         cls === " main" ? `<span class="h-btn main">${esc(LEAD[a][de ? 1 : 2])}</span>` : '<s aria-hidden="true">→</s>'}</a>`; };
     let h = `<h1><span>${A.ico}</span>${(A.l || A)[L()]}</h1><p>${A.d[L()]}</p>`;
+    if (a === "me" && window.HFHAccount) h += areaEl.__k = HFHAccount.card();
     const rec = recentList().filter(x => x.a === a).slice(0, 4);
     if (rec.length) h += `<h2>${ux().recent}</h2><div class="recent">${rec.map(x => `<a class="chip" href="#${esc(x.h)}"><i aria-hidden="true">${x.i}</i>${esc(x.n)}</a>`).join("")}</div>`;
     if (!rs.length) h += `<div class="empty"><i aria-hidden="true">🙈</i><b>${ux().emptyT}</b><span>${ux().emptyD}</span><button type="button" class="prefOpen">${ux().emptyB}</button></div>`;
@@ -1032,6 +1096,8 @@
       h += `<h2>${g && GROUPS[g] ? GROUPS[g][de ? 0 : 1] : (top.length ? t.more : "")}</h2><div class="cards${top.length ? " rows" : ""}">${list.map(r => card(r)).join("")}${i === lists.length - 1 ? cal : ""}</div>`;
     });
     if (cal && !lists.length) h += `<div class="cards">${cal}</div>`;
+    if (a === "me") h += `<h2>${de ? "Einstellungen" : "Settings"}</h2><div class="cards rows"><button type="button" class="card prefOpen"><span class="ch"><i class="cico" aria-hidden="true">⚙️</i><b>${PX[L()].btn}</b></span><span class="cd">${de ? "Hell oder dunkel, Schriftgröße, Farbe und was im Menü steht." : "Light or dark, text size, colour and what the menu shows."}</span><s aria-hidden="true">→</s></button>`
+      + `<label class="card"><span class="ch"><i class="cico" aria-hidden="true">🌐</i><b>${t.lang}</b></span><select class="langSel">${langOpts()}</select></label></div>`;
     h += dcCard();
     h += `<a class="back" href="#wiki/home">${t.back}</a>`;
     if (a === "pulls") {
@@ -1040,7 +1106,7 @@
         (de ? "Banner, Planung und weitere Rechner" : "Banners, planning and more calculators") +
         "</summary>" + h.slice(first) + "</details>";
     }
-    if (window.HFHWrong) h = HFHWrong.html("head") + h + HFHWrong.html("end");   // „Stimmt nicht?“ (hub/wrong.js)
+    if (window.HFHWrong) h = HFHWrong.html("head") + h + HFHWrong.html("end");   // „Stimmt nicht?“ (hub/wrong-knopf.js)
     if (areaEl.__h !== h) {
       areaEl.__h = h; areaEl.innerHTML = h;
       if (a === "pulls") renderBudget(de);
@@ -1092,6 +1158,9 @@
     const o = /^https?:/.test(location.origin) ? location.origin : "https://fly-high-hub.pages.dev";
     if (curArea) return ["cards", "events", "pro"].includes(curArea) ? o + "/" + curArea + "/" : o + "/#" + curArea;   // eigene Teilen-Seiten gibt es nur für diese drei
     const s = subOf(cur), h = cur + "/" + s;
+    // Artikel haben eine feste Seite mit eigenem Bild und Text für Discord und Google (tools/seiten). Mit Nummer leitet _redirects auf den Namen weiter
+    const art = cur === "wiki" && s.match(/^(player|memory|bond|school|coach|collection)-(.+)$/);
+    if (art) return o + ({ coach: "/coaches/#c", collection: "/collections/#c" }[art[1]] || `/${{ player: "players", memory: "memories", bond: "bonds", school: "schools" }[art[1]]}/`) + art[2] + (art[1] === "school" ? "/" : "");
     if (h === "me/compare") { const x = (extra[h] || "").split("-"); return o + "/me/compare/" + (x[0] ? "?a=" + x[0] + (x[1] ? "&b=" + x[1] : "") + (x[2] ? "&r=jp" : "") : ""); }   // eigene Teilen-Seite, mit beiden Karten (me/compare/index.html)
     if (ROUTE[h] && h !== "wiki/home") return o + "/p/" + h;   // 16.12.2026: /p/<tab> (functions/p) zeigt in Discord das Erklärvideo genau dieses Tabs
     return PAGES[cur] && PAGES[cur].includes(s) && !NO_SHARE.includes(h) ? o + "/" + h + "/" : o + "/#" + h;
@@ -1121,7 +1190,15 @@
   }
   crumbs.addEventListener("click", e => { const tw = e.target.closest("[data-tw]"); if (tw) { if (tw.dataset.tw !== "wiki/tier-list") store(MODE_KEY, /^peak\/|peak-videos$|-peak$/.test(tw.dataset.tw) ? "peak" : "cc"); side.__h = bar.__h = areaEl.__h = null; location.hash = "#" + tw.dataset.tw; return; }
     if (e.target.closest(".tvid")) tabVideo(); if (e.target.closest(".cpy")) copyLink(); if (e.target.closest(".pinb")) { const pt = pinTarget(); if (pt) pinToggle(pt, true); } });
-  areaEl.addEventListener("click", e => { if (e.target.closest(".prefOpen")) openPrefs(); });
+  areaEl.addEventListener("click", e => { if (e.target.closest(".prefOpen")) openPrefs(); if (e.target.closest("[data-acct]")) window.HFHAccount.open(); });
+  areaEl.addEventListener("change", e => { if (e.target.matches(".langSel")) setLang(e.target.value); });
+  // Das Konto meldet sich (hub/account.js), beim Abgleichen alle 90 Sekunden: nur seine Karte neu, sonst ginge eine offene Sprachliste zu
+  addEventListener("hfh:acct", () => {
+    if (curArea !== "me" || !areaEl.__h) return;
+    const alt = areaEl.__k || "", neu = HFHAccount.card(), b = areaEl.querySelector(".ichk .card"); if (alt === neu) return;
+    if (!b || !neu) return renderArea();
+    const x = document.createElement("div"); x.innerHTML = neu; b.innerHTML = x.querySelector(".card").innerHTML; areaEl.__h = areaEl.__h.replace(alt, () => neu); areaEl.__k = neu;
+  });
 
   // ---------- Anpinnen (15.12.2026, Emder: „auf der Seite auch Sachen anpinnen können“) ----------
   // Ein Speicher für alles Angepinnte: localStorage "hfh:pins" = [{id, h = Adresse, k = Art, t = Titel, img, d = Daten (Teams), at}].
@@ -1200,16 +1277,16 @@
 
   // Öffnen: Teams werden eingespielt, alles andere ist eine Adresse
   function pinOpen(id) {
-    const p = pinRaw().find(x => x.id === id); if (!p) return;
+    const p = pinRaw().find(x => x.id === id); if (!p || window.HFHHandy && HFHHandy.halte(() => pinOpen(id))) return;
     if (p.k === "ccteam") return openCcTeam(p);
     if (p.k === "peakteam") return openPeakTeam(p);
     if (location.hash.slice(1) === p.h) route(p.h); else location.hash = p.h;
   }
   function openCcTeam(p) {
     location.hash = "cc/lineup";
-    let n = 0;
-    const t = setInterval(() => {
-      const A = ready.cc && ccApi(); if (!A) { if (++n > 200) clearInterval(t); return; }
+    clearInterval(ccTeamT); let n = 0;
+    const t = ccTeamT = setInterval(() => {
+      const A = ready.cc && ccApi(); if (!A) { if (!keinNetz("cc") && ++n > 200) clearInterval(t); return; }
       clearInterval(t);
       try {
         const j = JSON.stringify(p.d.team), S = A.S, name = String(p.d.name || "Team").slice(0, 40);
@@ -1271,7 +1348,7 @@
         const w = d.createElement("div"); w.className = "hp-vwrap"; b.replaceWith(w); w.appendChild(b);
         w.insertAdjacentHTML("beforeend", pinBtn({ id: "video/" + v, h: "video/" + v, k: "video", t, img: "/wiki/vid/" + v + ".jpg" }, "ov"));
       });
-      const hero = d.querySelector("#tab-wiki .wk-hero"); if (hero) putPanel(d, hero, "wk-panel");
+      const gross = d.querySelector("#tab-wiki .sta-gross"); if (gross) putPanel(d, gross, "wk-panel");
     }
     if (id === "pot") d.querySelectorAll("article.card[data-id]").forEach(a => {
       if (a.querySelector(":scope > .hubpin")) return;
@@ -1328,7 +1405,15 @@
       }, 700);
     } catch (e) {}
   }
-  function reloadFrame(id) { clearInterval(hookT[id]); want[id] = sub[id] || null; ready[id] = false; if (cur === id && !curArea) loadEl.classList.add("on"); frames[id].src = TABS[id]; }
+  // Neuladen ist kein Schritt im Verlauf, sonst zeigt das nächste „Zurück“ nur dieselbe Seite noch einmal. Darum lädt sich der Rahmen selbst neu und bekommt
+  // keine neue Adresse (src, location.replace): Chrome setzt ihn sonst beim Zurückgehen auf seine alte Seite und die Hülle zieht mit
+  function reloadFrame(id) {
+    clearInterval(hookT[id]); want[id] = sub[id] || null; ready[id] = false; if (cur === id && !curArea) loadEl.classList.add("on");
+    const f = frames[id], w = f.contentWindow; let adr = TABS[id];   // für die Fehlerseite des Browsers: dort wirkt reload() nicht
+    // Noch nichts da: erst die hängende Anfrage beenden, sonst fragt Chrome kein zweites Mal. Die Adresse bleibt (Peak: ?team=…)
+    try { if (w.location.href !== "about:blank") return w.location.reload(); w.stop(); adr = f.src; } catch (e) {}
+    f.src = adr;
+  }
   function proOn() { return store("hfh:pro") === "1"; }
   function setPro(on) { store("hfh:pro", on ? "1" : "0"); for (const id in frames) syncPro(id); applyPrefs(); }
   function syncPro(id) {
@@ -1352,9 +1437,15 @@
   function initSearch() {
     if (!window.HFHSearch || initSearch.done) return; initSearch.done = 1;
     window.HFHSearch.addPages(R.filter(r => r[1]).map(r => ({ k: "page", h: r[0], de: r[3], en: r[4], s_de: r[5], s_en: r[6], area_de: AREAS[r[1]].de, area_en: AREAS[r[1]].en, x: r[0].replace(/[\/-]/g, " ") + " " + APP[r[0].split("/")[0]] + (r[8] ? " " + r[8] : "") }))
-      .concat(AREA_ORDER.map(a => ({ k: "page", h: a, de: (AREAS[a].l || AREAS[a]).de + " – Übersicht", en: (AREAS[a].l || AREAS[a]).en + " – overview", s_de: AREAS[a].d.de, s_en: AREAS[a].d.en, area_de: "", area_en: "" }))));
+      .concat(AREA_ORDER.concat("me").map(a => ({ k: "page", h: a, de: (AREAS[a].l || AREAS[a]).de + " – Übersicht", en: (AREAS[a].l || AREAS[a]).en + " – overview", s_de: AREAS[a].d.de, s_en: AREAS[a].d.en, area_de: "", area_en: "", x: a === "me" ? "profil profile konto account einstellungen settings" : "" }))));
     window.HFHSearch.onPick(h => { if (location.hash.slice(1) === h) route(h); else location.hash = h; });
     if (window.HFHSearch.setPageFilter) window.HFHSearch.setPageFilter(h => !hidden(h));
+    // Letzte Zeile der Suche: mit demselben Wort im Wiki weitersuchen (hfhSuche in wiki/index.html). Ist das Wiki noch nicht da, erst dorthin
+    if (window.HFHSearch.onMore) window.HFHSearch.onMore(q => {
+      if (cur !== "wiki" || curArea) location.hash = "wiki/home";
+      const bis = Date.now() + 20000, los = () => { let w = null; try { w = cur === "wiki" && !curArea && frames.wiki.contentWindow; } catch (e) {}
+        if (w && w.hfhSuche) w.hfhSuche(q); else if (Date.now() < bis) setTimeout(los, 120); }; los();
+    });
     if (window.HFHSearch.setRecent) window.HFHSearch.setRecent(() => recentList().slice(0, 5).map(x => ({ k: "page", h: x.h, de: x.n, en: x.n, s_de: x.s, s_en: x.s })));
     langCache = L(); window.HFHSearch.setLang(L());
   }
@@ -1365,7 +1456,26 @@
     if (curArea) return location.reload();
     if (cur && frames[cur]) reloadFrame(cur);
   });
-  addEventListener("hashchange", () => { hashAt = location.hash; route(location.hash); });
+  // Jeder Eintrag im Verlauf trägt eine Nummer (state.hub). So weiß die Hülle, ob jemand zurück (-1) oder vor (1) geht oder ob die Seite neu ist (0):
+  // das Wiki zeigt auf dem Rückweg dieselbe Stelle der Liste (HFHShell.back), hub/handy.js schließt bei „Zurück“ zuerst das offene Fenster (HFHShell.lauf).
+  // Der Stand liegt in sessionStorage: er gilt nur für diesen Tab und übersteht das Neuladen
+  const PLATZ = "hfh3in1:verlauf"; let zurueckBis = 0, richtung = 0, stelle = 0, letzte = 0;
+  try { [stelle, letzte] = (sessionStorage.getItem(PLATZ) || "0|0").split("|").map(Number); } catch (e) {}
+  const merke = () => { try { sessionStorage.setItem(PLATZ, stelle + "|" + letzte); } catch (e) {} };
+  function schritt(mehr, adr) { history.pushState(Object.assign({}, mehr, { hub: letzte = ++stelle }), "", adr); richtung = 0; merke(); }
+  function schau() {
+    const n = history.state && history.state.hub;
+    richtung = n ? Math.sign(n - stelle) : 0; zurueckBis = richtung ? Date.now() + 5000 : 0;
+    if (n) { stelle = n; letzte = Math.max(letzte, n); } else { letzte = ++stelle; try { history.replaceState(Object.assign({}, history.state, { hub: stelle }), ""); } catch (e) {} }
+    merke();
+  }
+  addEventListener("popstate", schau);   // kommt auch, wenn jemand einen Link antippt, und immer vor „hashchange“
+  addEventListener("hashchange", () => {
+    if (!(history.state && history.state.hub)) schau();
+    if (richtung && location.hash === hashAt) return;   // die Hülle zeigt diese Seite schon (handy.js nimmt beim Schließen eines Fensters die neue Adresse mit)
+    hashAt = location.hash; route(location.hash);
+  });
+  schau();
   mq.addEventListener("change", () => { side.__h = null; paint(); });
   applyPrefs();
   // Konten (hub/account.js): war das Gerät angemeldet, kurz auf den ersten Abgleich warten, damit die Apps mit den Konto-Daten starten
@@ -1380,9 +1490,9 @@
   // Für „Stimmt nicht?“ (hub/wrong.js): Adresse und Name der offenen Seite, anders als pageInfo auch auf Übersichten und bevor die App fertig ist
   function where() {
     const r = currentRoute(), art = !curArea && cur === "wiki" && ART.test(sub.wiki || "") ? artTitle() : "";
-    return { app: curArea ? "" : cur, addr: bare(location.hash).slice(1) || "wiki/home", name: curArea ? (AREAS[curArea].l || AREAS[curArea])[L()] : art || (r ? nm(r) : ""), ver: verText() };
+    return { app: curArea ? "" : cur, id: curArea || curId(), addr: bare(location.hash).slice(1) || "wiki/home", name: curArea ? (AREAS[curArea].l || AREAS[curArea])[L()] : art || (r ? nm(r) : ""), ver: verText() };
   }
-  window.HFHShell = { reloadFrames, page: pageInfo, where, video: tabVideo, fit: fitTop, week: () => ({ school: ccSchool(), opp: CC_OPP[ccI()] }) };
+  window.HFHShell = { reloadFrames, nochmal, page: pageInfo, where, back: () => Date.now() < zurueckBis, neu: () => { zurueckBis = 0; }, schritt, geh, lauf: () => ({ richtung, vorn: stelle >= letzte }), video: tabVideo, fit: fitTop, week: () => ({ school: ccSchool(), opp: CC_OPP[ccI()] }) };
   addEventListener("hfh:acct-applied", e => {
     prefs = loadPrefs(); applyPrefs(); side.__h = bar.__h = null; paint(); pinChanged();
     if (e.detail && e.detail.auto) reloadFrames();

@@ -27,7 +27,7 @@
     pos: p => p === 'L' ? 'Libero' : 'Pos ' + p, empty: 'empty', unsure: 'unsure', sure: 'sure', change: 'change',
     loadingData: 'Loading card pictures …', reading: 'Reading picture …', scanning: 'Finding cards …', notFound: 'No lineup found. Use a screenshot of the Team Lineup screen (all 7 cards visible).',
     modeGame: 'Game screenshot', modeCC: 'CC simulator screenshot', sureOf: (a, b) => `${a} of ${b} cards recognised with certainty`,
-    sent: 'Team sent. The CC simulator opens …', sentAlone: 'Team saved. Open the CC simulator: ', ccLink: 'CC simulator',
+    sent: 'Team sent. The CC simulator opens …',
     missing: 'Strongest cards you are missing', missingHint: 'The strongest cards of the two tier lists of this site. Only cards you can already get in Global.', missingJP: 'also JP-only cards', missCC: 'Club Contest', missPeak: 'Peak Challenge',
     missCCd: (d) => `CC tier list, ${d}. Contribution = how much weaker the card's own best team would be with an N card in its place.`, missPeakd: (d) => `Peak tier list, ${d}. Points = win rate above the best N or R card on the same spot.`, contrib: 'contribution', atk: 'attack', def: 'defense', jpTeams: 'measured in Japan teams', main: 'main attacker',
     missNone: 'You own all of the strong ones.', missNew: 'New on Global and not in the Global tier list yet. Rank and contribution are from the Japan list, so do not compare them with the ones above:', missMore: 'What helps your own team most: For you › What to save for',
@@ -81,7 +81,7 @@
     pos: p => p === 'L' ? 'Libero' : 'Pos ' + p, empty: 'leer', unsure: 'unsicher', sure: 'sicher', change: 'ändern',
     loadingData: 'Kartenbilder werden geladen …', reading: 'Bild wird gelesen …', scanning: 'Karten werden gesucht …', notFound: 'Keine Aufstellung gefunden. Nimm einen Screenshot vom Team-Lineup-Bildschirm (alle 7 Karten sichtbar).',
     modeGame: 'Screenshot aus dem Spiel', modeCC: 'Screenshot aus dem CC-Simulator', sureOf: (a, b) => `${a} von ${b} Karten sicher erkannt`,
-    sent: 'Team übergeben. Der CC-Simulator öffnet sich …', sentAlone: 'Team gespeichert. Öffne den CC-Simulator: ', ccLink: 'CC-Simulator',
+    sent: 'Team übergeben. Der CC-Simulator öffnet sich …',
     missing: 'Die stärksten Karten, die dir fehlen', missingHint: 'Die stärksten Karten aus den beiden Tierlisten der Seite. Nur Karten, die es in Global schon gibt.', missingJP: 'auch JP-Karten', missCC: 'Club Contest', missPeak: 'Peak Challenge',
     missCCd: (d) => `CC-Tierlist vom ${d}. Beitrag = so viel schwächer wäre das eigene Bestteam der Karte mit einer N-Karte auf ihrem Platz.`, missPeakd: (d) => `Peak-Tierlist vom ${d}. Punkte = Siegquote über der besten N- oder R-Karte auf demselben Platz.`, contrib: 'Beitrag', atk: 'Angriff', def: 'Abwehr', jpTeams: 'in Japan-Teams gemessen', main: 'Hauptangreifer',
     missNone: 'Die starken hast du alle.', missNew: 'Neu in Global und noch nicht in der Global-Tierlist. Rang und Beitrag stammen aus der Japan-Liste, also nicht mit denen oben vergleichen:', missMore: 'Was deinem eigenen Team am meisten hilft: Für dich › Worauf sparen?',
@@ -227,7 +227,7 @@
     const cv = $('#shot'), g = cv.getContext('2d'); cv.width = im.w; cv.height = im.h; g.drawImage(im.canvas, 0, 0);
     const lw = Math.max(2, im.w / 400);
     r.slots.forEach(s => {
-      const b = s.box, col = !s.id ? '#9aa3b2' : s.sure ? '#46e0dc' : '#f3b33d';
+      const b = s.box, col = !s.id ? '#a1a1b3' : s.sure ? '#46e0dc' : '#f3b33d';
       g.lineWidth = lw; g.strokeStyle = col; g.strokeRect(b.x, b.y, b.w, b.h);
       const t = tx('pos')(s.pos), fs = Math.max(12, b.w / 7); g.font = `700 ${fs}px system-ui,sans-serif`;
       const tw = g.measureText(t).width + fs * 0.6; g.fillStyle = col; g.fillRect(b.x, b.y - fs * 1.3, tw, fs * 1.3); g.fillStyle = '#111'; g.fillText(t, b.x + fs * 0.3, b.y - fs * 0.32);
@@ -390,11 +390,10 @@
     const d = new Date(), z = n => String(n).padStart(2, '0');
     const ids = teamIds(), vals = {}; ids.forEach(id => { const v = S.vals[id]; if (v) vals[id] = {lv: v.lv, R: v.R, sk: v.sk || null, mem: v.mem || null, mlv: v.mlv, pot: v.pot, src: v.src}; });
     const est = ids.filter(id => S.vals[id] && S.vals[id].src === 'def').length, bench = r.bench.map(b => b.id).filter(id => id && !Object.values(slots).includes(id) && id !== libero).slice(0, 6);
-    ls.set('hfh:scan:handoff', {v: 2, t: Date.now(), name: 'Scan ' + z(d.getHours()) + ':' + z(d.getMinutes()), run: $('#optRun').checked, est, team: {slots, libero, bench, coach: r.coachId || null}, vals});
+    try { sessionStorage.setItem('hfh:scan:handoff', JSON.stringify({v: 2, t: Date.now(), name: 'Scan ' + z(d.getHours()) + ':' + z(d.getMinutes()), run: $('#optRun').checked, est, team: {slots, libero, bench, coach: r.coachId || null}, vals})); } catch (e) {}
     if ($('#optOwn').checked) { r.slots.forEach(s => { if (s.id) S.own.add(s.id); }); bench.forEach(id => S.own.add(id)); saveOwn(); }
     let inHub = false; try { inHub = window.parent !== window && !!window.parent.document.getElementById('main'); } catch (e) {}
-    if (inHub) { say(tx('sent')); window.parent.location.hash = '#cc/lineup'; }
-    else { const m = $('#msg'); m.hidden = false; m.className = 'msg'; m.innerHTML = esc(tx('sentAlone')) + `<a href="../#cc/lineup">${esc(tx('ccLink'))}</a>`; }
+    say(tx('sent')); if (inHub) window.parent.location.hash = '#cc/lineup'; else location.href = '../#cc/lineup';   // im selben Tab: nur er sieht die Übergabe
   });
 
   // ---------------------------------------------------------------- Meine Karten
@@ -419,14 +418,15 @@
   }
   // Beide Tierlisten kommen aus me/data.js, das bei jedem neuen Stand von selbst neu gebaut wird (tools/me/build.cjs). Bis 24.12.2026 lag hier eine eigene Kopie vom 11.11.
   const loadTiers = () => S.tiers || (S.tiers = new Promise(res => { const s = document.createElement('script'); s.src = '../me/data.js'; s.onload = () => res(window.HFHME || null); s.onerror = () => { S.tiers = null; res(null); }; document.head.append(s); }));
-  // Je Modus die acht stärksten Karten, die es schon gibt und die nicht in „Meine Karten“ stehen. CC: nach Rang, darin nach Beitrag; Peak: die bessere Seite zählt
+  // Je Modus die acht stärksten Karten, die es schon gibt und die nicht in „Meine Karten“ stehen. CC: nach Rang, darin nach Beitrag, aber nur mit Beitrag: Sugawara (After-School) hat Rang S,
+  // weil er im stärksten Team kurz mitspielt, mit einer N-Karte an seiner Stelle bliebe es gleich stark. Peak: die bessere Seite zählt
   function missing(D) {
     const now = new Date().toISOString().slice(0, 16), rel = new Map(D.rel.chars.map(c => [c[0], c])), RANG = 'SABCDEF';
     // SP und UR erst ab ihrem ersten Banner, alle anderen gibt es immer
     const out = (id, reg) => { const d = rel.get(id)[reg === 'gl' ? 1 : 2]; return d && d <= now; };
     const want = id => S.byId[id] && !S.own.has(id) && (!rel.has(id) || out(id, 'gl') || (missJP && out(id, 'jp')));
     // neu = in Global schon da, aber noch nicht in der Global-Tierliste. Ihr Wert zählt in Prozent vom stärksten Team in Japan, deshalb stehen sie für sich
-    const gl = new Set(D.cc.gl.map(x => x[0])), top8 = (l, n) => l.filter(x => 'SAB'.includes(x[1]) && want(x[0])).sort((a, b) => RANG.indexOf(a[1]) - RANG.indexOf(b[1]) || b[3] - a[3]).slice(0, n).map(x => ({id: x[0], t: x[1], b: x[3], main: x[8] === x[0]}));
+    const gl = new Set(D.cc.gl.map(x => x[0])), top8 = (l, n) => l.filter(x => 'SAB'.includes(x[1]) && x[3] >= 1 && want(x[0])).sort((a, b) => RANG.indexOf(a[1]) - RANG.indexOf(b[1]) || b[3] - a[3]).slice(0, n).map(x => ({id: x[0], t: x[1], b: x[3], main: x[8] === x[0]}));
     const cc = top8(missJP ? D.cc.jp : D.cc.gl, 8), neu = missJP ? [] : top8(D.cc.jp.filter(x => !gl.has(x[0])), 4);
     const P = D.peakTier, cut = P ? Object.entries(P.cut).sort((a, b) => b[1] - a[1]) : [], tier = v => (cut.find(c => v >= c[1]) || ['F'])[0], top = e => Math.max(e[2] == null ? -99 : e[2], e[3] == null ? -99 : e[3]);
     const peak = P ? P.list.filter(e => 'SAB'.includes(tier(top(e))) && want(e[0])).sort((a, b) => top(b) - top(a)).slice(0, 8).map(e => ({id: e[0], t: tier(top(e)), jp: !e[1], a: e[2], d: e[3], ta: e[2] == null ? '' : tier(e[2]), td: e[3] == null ? '' : tier(e[3])})) : [];

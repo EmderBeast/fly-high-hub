@@ -22,7 +22,7 @@ function grab(src, mark) {
 module.exports = (dir, release = []) => {
   const REL = new Map(release.map((r) => [r.id, r]));
   const rd = (f) => fs.readFileSync(path.join(dir, f), "utf8");
-  const page = rd("cc/index.html"), version = page.match(/HFH\.VERSION = '([\d.]+)'/)[1];
+  const page = require("../cc-seite.cjs")(rd), version = page.match(/HFH\.VERSION = '([\d.]+)'/)[1];
   const c = {}; c.window = c; vm.createContext(c);
   vm.runInContext(rd("wiki/lib/hfh-data.js"), c); vm.runInContext(rd("pot/data.js"), c);
   const P = c.POTP; c.HFH = c.HFH || {}; vm.runInContext(rd(P.why), c);
@@ -58,7 +58,7 @@ Genaue Aufstellung, Wechsel-Zeitpunkte, Potentials und Coach stehen im Simulator
   // "How is the CC score calculated?", "How can I raise my CC score?" und "Regeln im Club Contest" fanden vorher nur einzelne Regeln. Spielzeit, Abbruch, Wechsel
   // und Konter kommen aus den Einstellungen des Simulators, Anteile und Punkte aus den Bestteams: So veraltet hier nichts
   const rules = page.slice(page.indexOf("HFH.defaultCC = ")), set = (k) => { const m = rules.match(new RegExp(`\\n  ${k}: (\\[[\\d, ]+\\]|\\d+),`)); if (!m) throw new Error(`cc/index.html: ${k} fehlt in HFH.defaultCC`); return JSON.parse(m[1]); };
-  const gl = ["b_g_r", "b_g_p", "b_g_q", "b_g_b"].map((k) => BEST_WHY[k]), share = gl.map((t) => Math.max(...t.rows.map((r) => r.s || 0))), span = (l) => `${Math.round(Math.min(...l))} to ${Math.round(Math.max(...l))}`, [p4, p5, p6] = set("counterPct");
+  const gl = ["b_g_r", "b_g_p", "b_g_q", "b_g_b"].map((k) => BEST_WHY[k]), share = gl.map((t) => Math.max(...t.rows.map((r) => r.s || 0))), span = (l) => [...new Set([Math.min(...l), Math.max(...l)].map(Math.round))].join(" to "), [p4, p5, p6] = set("counterPct");
   // weak: Wörter, die für sich allein nicht nach dem Club Contest fragen ("how to level up fast", "exercising stages"). solo: Damit ist er gemeint, wenn sonst nichts
   // genannt ist ("how many subs are allowed", "damage formula")
   chunks.push({ kind: "cc", max: 4000, weak: "how it works rules rule explained explanation guide count counts counted counting improve improving higher more high highest boost maximum max level levels match end ends early strong allowed many attempts tries regeln regel ablauf erklärung erklärt zählt zählen gezählt verbessern mehr höher höchster stufe stufen erlaubt versuche funktioniert geht points point stage stages stufe stufen boost rewards reward belohnung belohnungen damage", solo: "substitutions subs sub swaps swap order reihenfolge wechsel allowed erlaubt damage formula formel calculate calculated calculation berechnet berechnung",
@@ -74,7 +74,7 @@ How to raise the score:
 - Use a fast device: a slow one plays fewer rallies in the same ${set("duration") / 60} minutes.
 - What helps your own team most: the Team Coach (https://fly-high-hub.pages.dev/#cc/ai-coach). The best team from your own cards: CC simulator, "★ Best teams from my inventory" (https://fly-high-hub.pages.dev/#cc/lineup).
 How high can it go: fully built, the four best Global teams average ${span(gl.map((t) => t.score))} million in the simulator (${version}), one per opponent specialty. Real matches vary.
-Not in this knowledge: how many attempts the club has and which rewards it gets. Say so and point to the Club Contest page in the game.` });
+How often and what for: play as often as you like. Your best score of the day opens your own chests (gold and Club Points, from difficulty 7 also Match Records), the best daily scores of all members together open the six club chests of the week. Nobody picks the difficulty, it rises by itself. Numbers: search "Club Contest rewards".` });
 
   // ---------- 11-tierliste.md und Tierlisten-Test (v3: jede Karte nur mit ihrem eigenen Bestteam) ----------
   const T = grab(page, "HFH.TIER2"); if (T.m !== 3) throw new Error("HFH.TIER2 ist nicht die Tierliste v3");
@@ -90,10 +90,11 @@ Not in this knowledge: how many attempts the club has and which rewards it gets.
     const neu = Object.keys(BASE[reg]).filter((k) => fassung(k) !== BASE[reg][k]), N = NEU[reg]; if (!neu.length) continue;
     if (!N || neu.some((k) => fassung(k) !== N.v[k])) throw new Error(`cc/index.html: ${neu.join(", ")} ist neuer als die Tierliste, TL3_NEW.${reg} ${N ? "gehört zu anderen Fassungen" : "fehlt"} (seit wann, wie viel stärker, für welche Fassungen)`);
     const rated = new Set(T[reg].map((x) => +x.id)), named = new Set(neu.flatMap((k) => BEST_WHY[k].rows.map((r) => r.n))), opp = neu.map((k) => BEST_WHY[k].opp);
-    const miss = [...byId.values()].filter((x) => ["SP", "UR", "SSR", "SR"].includes(x.rarity) && named.has(nm(x.id)) && !rated.has(x.id)).map((x) => nm(x.id));
+    const miss = [...byId.values()].filter((x) => ["SP", "UR", "SSR", "SR"].includes(x.rarity) && named.has(nm(x.id)) && !rated.has(x.id)).map((x) => x.id), names = miss.map(nm);
     since[reg] = {
-      de: `Seit dem ${N.date} gibt es für ${reg === "jp" ? "JP" : "Global"} neue Bestteams gegen ${join(opp, "und")}, ${N.from} bis ${N.to} % stärker als die davor. Die Prozente dieser Liste vergleichen noch mit den Bestteams davor. Gegen die neuen wären sie niedriger, die Reihenfolge der Karten bleibt ein guter Anhaltspunkt.${miss.length ? ` In den neuen Teams, aber noch nicht in der Liste: ${join(miss, "und")}.` : ""}`,
-      en: `New ${reg === "jp" ? "JP" : "Global"} best teams against ${join(opp, "and")} since ${N.date}, ${N.from} to ${N.to} % stronger than the ones before. The percentages of the tier list still compare with the best teams before that. Against the new ones they would be lower, the order of the cards remains a good guide.${miss.length ? ` In the new teams, but not in the list yet: ${join(miss, "and")}.` : ""}`,
+      date: N.date, from: N.from, to: N.to, opp, miss,
+      de: `Seit dem ${N.date} gibt es für ${reg === "jp" ? "JP" : "Global"} neue Bestteams gegen ${join(opp, "und")}, ${N.from} bis ${N.to} % stärker als die davor. Die Prozente dieser Liste vergleichen noch mit den Bestteams davor. Gegen die neuen wären sie niedriger, die Reihenfolge der Karten bleibt ein guter Anhaltspunkt.${miss.length ? ` In den neuen Teams, aber noch nicht in der Liste: ${join(names, "und")}.` : ""}`,
+      en: `New ${reg === "jp" ? "JP" : "Global"} best teams against ${join(opp, "and")} since ${N.date}, ${N.from} to ${N.to} % stronger than the ones before. The percentages of the tier list still compare with the best teams before that. Against the new ones they would be lower, the order of the cards remains a good guide.${miss.length ? ` In the new teams, but not in the list yet: ${join(names, "and")}.` : ""}`,
       kurz: `The ${reg === "jp" ? "JP" : "Global"} percentages compare with the best teams before ${N.date}, today's are ${N.from} to ${N.to} % stronger.`,
     };
   }
@@ -205,6 +206,6 @@ Not in this knowledge: how many attempts the club has and which rewards it gets.
     Object.entries(worn).sort((a, b) => b[1].teams.size - a[1].teams.size)
       .map(([id, w]) => `- ${mem.get(+id).name.replace(/[^:]*$/, title)} (${mem.get(+id).pos}): in ${w.teams.size} von ${teamCount} Teams, auf ${[...w.by].join(", ")}`).join("\n");
   const jpRank = (id) => { const x = (per[id] || []).find((q) => q.reg === "jp"); return x ? `${x.x.t === "L" ? "Libero" : x.x.t}${x.x.t === "L" ? ` Platz ${x.rk}` : ""} (${D(x.x.v)})` : ""; };
-  return { version, teams, tier, chunks, best, lower, jpRank, tierData: T, dates: { tier: T.date, pot: P.date } };
+  return { version, teams, tier, chunks, best, why: BEST_WHY, potSets: grab(page, "HFH.POTSET_TXT"), lower, jpRank, tierData: T, since, dates: { tier: T.date, pot: P.date } };
 };
 module.exports.grab = grab;

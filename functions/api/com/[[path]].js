@@ -18,14 +18,19 @@
 //          reason = spam|abuse|copyright|personal|illegal|other (17.12.2026, Seite /legal/#report), note = Freitext bis 500 Zeichen
 //   GET    /api/com/reports                  → {items:[{target, n, last, hidden, reasons:{…}, notes:[…], preview, post}]}   nur Emder
 //   POST   /api/com/hide {target, on}                                nur Emder
+//   GET    /api/com/face/<Nummer>            → das Discord-Bild des Verfassers. `avatar` in den Antworten ist diese Nummer: Die Adresse bei Discord
+//          enthält die Discord-ID, und lesen darf hier jeder
 //   GET    /api/com/inbox                    → {n, items}  neue Vorschläge und Kommentare zu den eigenen Beiträgen
 //   POST   /api/com/inbox/seen
 // Speicher: D1 ACCOUNTS_DB (Tabellen legt die Datei selbst an). Ohne ACCOUNTS_DB: 503 {error:"off"}.
+import { sessionUser, isAdmin, noTable } from "../../../chat-api/token.js";
 import { take } from "../../../chat-api/limit.js";
+import { memo } from "../../../chat-api/memo.js";
 import { hasRoom } from "../../../chat-api/room.js";
+import { once, addColumns } from "../../../chat-api/once.js";
+import { readJson, badBody } from "../../../chat-api/body.js";
+import { clean, cleanLine, nameOf, faces, faceOf } from "../../../chat-api/people.js";
 
-const COOKIE = "hfh_s";
-const ADMIN_H = ["7f9e6da2a01dbb2eb6e7eca5e51286cf4d4e91d56a447221302d1d2f04c0d720"];
 const MAX = { title: 80, body: 1500, comment: 800, team: 220 * 1024, heads: 8 * 1024, snap: 1.5 * 1024 * 1024 };
 const PER_DAY = { post: 10, comment: 80, sug: 30, report: 30 };
 const HIDE_AT = 3, PAGE = 30;
@@ -36,42 +41,41 @@ const SCHEMA = [
   `CREATE INDEX IF NOT EXISTS com_posts_u ON com_posts (uid)`,
   `CREATE TABLE IF NOT EXISTS com_comments (id INTEGER PRIMARY KEY AUTOINCREMENT, target TEXT NOT NULL, uid TEXT NOT NULL, uname TEXT, avatar TEXT, created INTEGER, body TEXT, hidden INTEGER NOT NULL DEFAULT 0)`,
   `CREATE INDEX IF NOT EXISTS com_comments_t ON com_comments (target, id)`,
+  `CREATE INDEX IF NOT EXISTS com_comments_u ON com_comments (uid)`,
   `CREATE TABLE IF NOT EXISTS com_sugs (id INTEGER PRIMARY KEY AUTOINCREMENT, post TEXT NOT NULL, uid TEXT NOT NULL, uname TEXT, avatar TEXT, created INTEGER, body TEXT, heads TEXT, team TEXT, seen INTEGER NOT NULL DEFAULT 0, hidden INTEGER NOT NULL DEFAULT 0)`,
   `CREATE INDEX IF NOT EXISTS com_sugs_p ON com_sugs (post, id)`,
+  `CREATE INDEX IF NOT EXISTS com_sugs_u ON com_sugs (uid)`,
   `CREATE TABLE IF NOT EXISTS com_reports (target TEXT NOT NULL, uid TEXT NOT NULL, created INTEGER, PRIMARY KEY (target, uid))`,
   `CREATE TABLE IF NOT EXISTS com_seen (uid TEXT PRIMARY KEY, t INTEGER)`
 ];
-// Spalten, die nach dem ersten Anlegen dazukamen, einzeln: gibt es sie schon, meldet ALTER "duplicate column", das ist in Ordnung.
-// com_reports.done: 0 = offen, 1 = entschieden, 2 = entschieden und danach von derselben Person noch einmal gemeldet
-const LATER = [`ALTER TABLE com_reports ADD COLUMN reason TEXT`, `ALTER TABLE com_reports ADD COLUMN note TEXT`, `ALTER TABLE com_reports ADD COLUMN done INTEGER NOT NULL DEFAULT 0`];
-let schemaOk = null;
-const ensure = db => schemaOk || (schemaOk = db.batch(SCHEMA.map(s => db.prepare(s)))
-  .then(() => Promise.all(LATER.map(q => db.prepare(q).run().catch(e => { if (!/duplicate column/i.test(String(e && e.message))) throw e; }))))
-  .catch(e => { schemaOk = null; throw e; }));
+const ensure = once(async db => {
+  await db.batch(SCHEMA.map(s => db.prepare(s)));
+  // done: 0 = offen, 1 = entschieden, 2 = entschieden und danach von derselben Person noch einmal gemeldet
+  await addColumns(db, { com_reports: { reason: "TEXT", note: "TEXT", done: "INTEGER NOT NULL DEFAULT 0" } });
+});
+// Bilder gibt es hier ohne Anmeldung nur von Leuten, von denen gerade etwas zu sehen ist. Wer nur im Chat ist, den zeigt client/people mit Anmeldung
+// Unter einem ausgeblendeten Beitrag sieht auch niemand mehr Vorschläge und Kommentare
+const SEEN_HERE = `SELECT 1 AS x FROM client_faces f WHERE f.id = ? AND (EXISTS (SELECT 1 FROM com_posts WHERE uid = f.uid AND hidden = 0)
+  OR EXISTS (SELECT 1 FROM com_sugs s JOIN com_posts p ON p.id = s.post AND p.hidden = 0 WHERE s.uid = f.uid AND s.hidden = 0)
+  OR EXISTS (SELECT 1 FROM com_comments c LEFT JOIN com_posts p ON p.id = substr(c.target, 3) WHERE c.uid = f.uid AND c.hidden = 0 AND (c.target NOT LIKE 'p:%' OR p.hidden = 0)))`;
 const json = (d, s = 200, h = {}) => new Response(JSON.stringify(d), { status: s, headers: Object.assign({ "content-type": "application/json; charset=utf-8", "cache-control": "no-store" }, h) });
 const err = (m, s = 400) => json({ error: m }, s);
-async function sha256(s) { const d = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(s)); return [...new Uint8Array(d)].map(x => x.toString(16).padStart(2, "0")).join(""); }
 function newId() { const A = "abcdefghijkmnpqrstuvwxyz23456789", b = crypto.getRandomValues(new Uint8Array(8)); return [...b].map(x => A[x % A.length]).join(""); }
-const PID = /^[a-z2-9]{8}$/, VID = /^v:[a-z0-9][a-z0-9_-]{0,60}$/;
-const cookies = req => Object.fromEntries((req.headers.get("cookie") || "").split(/;\s*/).filter(Boolean).map(c => { const i = c.indexOf("="); return [c.slice(0, i), c.slice(i + 1)]; }));
-const clean = (s, n) => String(s == null ? "" : s).replace(/[\u0000-\u0008\u000b-\u001f\u007f]/g, "").replace(/\n{3,}/g, "\n\n").trim().slice(0, n);
-const line = (s, n) => clean(s, n).replace(/\s+/g, " ");
+const PID = /^[a-z2-9]{8}$/, VID = /^v:[a-z0-9][a-z0-9._-]{0,60}$/;   // dieselbe Regel wie OK in wiki/lib/vidcom.js
+const line = (s, n) => cleanLine(s == null ? "" : String(s), n);
 
 async function userOf(req, env) {
-  const tok = cookies(req)[COOKIE]; if (!tok || tok.length > 100) return null;
-  const row = await env.ACCOUNTS_DB.prepare(`SELECT u.id, u.name, u.avatar, s.expires FROM sessions s JOIN users u ON u.id = s.uid WHERE s.th = ?`).bind(await sha256(tok)).first().catch(() => null);
-  if (!row || row.expires < Date.now()) return null;
-  const extra = String(env.COM_ADMINS || env.CAP_ADMINS || "").split(/[\s,]+/).filter(Boolean);
-  row.admin = extra.includes(row.id) || ADMIN_H.includes(await sha256(row.id));
-  return row;
+  const u = await sessionUser(req, env.ACCOUNTS_DB);
+  return u && { ...u, name: nameOf(u.name), admin: await isAdmin(u.id, env, "COM_ADMINS") };
 }
 const meOf = u => (u ? { name: u.name, avatar: u.avatar || "", admin: !!u.admin } : null);
-async function readJson(req, max) {
-  if (+(req.headers.get("content-length") || 0) > max) throw new Error("too_big");
-  const t = await req.text(); if (t.length > max) throw new Error("too_big");
-  return JSON.parse(t || "{}");
-}
 const rate = (db, uid, k) => take(db, uid, "com-" + k, PER_DAY[k]);
+// Kommt die Antwort nicht an, schickt man dasselbe noch einmal: vom selben Konto steht dasselbe in zehn Minuten nur einmal da, und die Seite
+// bekommt die Nummer, die es schon hat. ?1 = wohin, ?2 = Konto, ?3 = ab wann, ?4 und ?5 = Inhalt
+const AGAIN = 6e5, TWIN = {
+  post: `SELECT id, created FROM com_posts WHERE title = ?1 AND uid = ?2 AND created > ?3 AND body = ?4 AND team = ?5`,
+  sug: `SELECT id, created FROM com_sugs WHERE post = ?1 AND uid = ?2 AND created > ?3 AND body = ?4 AND team = ?5`,
+  comment: `SELECT id, created FROM (SELECT * FROM com_comments WHERE target = ?1 ORDER BY id DESC LIMIT 50) WHERE uid = ?2 AND created > ?3 AND body = ?4` };
 // Übersicht fürs Anzeigen: nur bekannte Felder, Zahlen und kurze Texte (wird auf der Seite trotzdem immer maskiert)
 function headsOf(h) {
   if (!h || typeof h !== "object") return null;
@@ -89,10 +93,12 @@ const teamOf = t => { if (!t || typeof t !== "object" || Array.isArray(t)) retur
 const parse = s => { try { return s ? JSON.parse(s) : null; } catch (e) { return null; } };
 const postRow = (r, u, full) => ({
   id: r.id, kind: r.kind, mode: r.mode, ver: r.ver, title: r.title, body: full ? r.body : String(r.body || "").slice(0, 280), heads: parse(r.heads),
-  name: r.uname, avatar: r.avatar || "", created: r.created, comments: r.n_com, sugs: r.n_sug, snap: !!r.has_snap, solved: !!r.solved, hidden: !!r.hidden,
+  name: r.name, avatar: r.avatar || "", created: r.created, comments: r.n_com, sugs: r.n_sug, snap: !!r.has_snap, solved: !!r.solved, hidden: !!r.hidden,
   mine: !!(u && u.id === r.uid), ...(full ? { team: parse(r.team) } : {})
 });
-const comRow = (r, u, owner) => ({ id: r.id, name: r.uname, avatar: r.avatar || "", created: r.created, body: r.body, hidden: !!r.hidden, mine: !!(u && u.id === r.uid), can: !!(u && (u.id === r.uid || u.admin || owner)) });
+const comRow = (r, u, owner) => ({ id: r.id, name: r.name, avatar: r.avatar || "", created: r.created, body: r.body, hidden: !!r.hidden, mine: !!(u && u.id === r.uid), can: !!(u && (u.id === r.uid || u.admin || owner)) });
+// Name und Bild der Verfasser, wie andere sie sehen dürfen (vor postRow und comRow)
+const shown = (env, ...lists) => faces(env.ACCOUNTS_DB, lists.flat().map(r => Object.assign(r, { name: r.uname })));
 const POST_COLS = `id, uid, uname, avatar, created, kind, mode, ver, title, body, heads, n_com, n_sug, hidden, solved, (snap IS NOT NULL) AS has_snap`;
 
 async function listPosts(env, url, u) {
@@ -103,11 +109,12 @@ async function listPosts(env, url, u) {
   else if (!(u && u.admin)) { w.push(u ? "(hidden = 0 OR uid = ?)" : "hidden = 0"); if (u) b.push(u.id); }
   const before = +q.get("before") || 0; if (before) { w.push("created < ?"); b.push(before); }
   const rs = await env.ACCOUNTS_DB.prepare(`SELECT ${POST_COLS} FROM com_posts ${w.length ? "WHERE " + w.join(" AND ") : ""} ORDER BY created DESC LIMIT ${PAGE + 1}`).bind(...b).all();
-  const rows = rs.results || [];
-  return json({ posts: rows.slice(0, PAGE).map(r => postRow(r, u, false)), more: rows.length > PAGE, me: meOf(u) });
+  const rows = rs.results || [], page = await shown(env, rows.slice(0, PAGE));
+  return json({ posts: page.map(r => postRow(r, u, false)), more: rows.length > PAGE, me: meOf(u) });
 }
 async function createPost(req, env, u) {
-  let body; try { body = await readJson(req, MAX.team + MAX.snap * 1.4 + 20000); } catch (e) { return err(e.message === "too_big" ? "too_big" : "bad_json", e.message === "too_big" ? 413 : 400); }
+  // Obergrenze so, dass auch ein Team voller japanischer Zeichen mit dem Konto (hier noch Base64) in eine Zeile der Datenbank passt (2 MB)
+  let body; try { body = await readJson(req, MAX.team + MAX.snap * 4 / 3 + 60000); } catch (e) { return badBody(e); }
   const kind = body.kind === "help" ? "help" : "team", mode = body.mode === "peak" ? "peak" : "cc", ver = body.ver === "jp" ? "jp" : "gl";
   const title = line(body.title, MAX.title), text = clean(body.body, MAX.body);
   if (title.length < 3) return err("title");
@@ -119,32 +126,37 @@ async function createPost(req, env, u) {
     snap = Uint8Array.from(bin, c => c.charCodeAt(0));
   }
   const db = env.ACCOUNTS_DB;
-  if (snap && !await hasRoom(db, env, snap.length)) return err("full", 507);
+  if (!await hasRoom(db, env, (snap ? snap.length : 0) + team.length)) return err("full", 507);
   const t = await rate(db, u.id, "post"); if (!t) return err("limit", 429);
   return t.run(async () => {
+    const now = Date.now(), what = [title, u.id, now - AGAIN, text, team];
     for (let i = 0; i < 5; i++) {
       const id = newId();
-      const res = await db.prepare(`INSERT OR IGNORE INTO com_posts (id, uid, uname, avatar, created, kind, mode, ver, title, body, heads, team, snap) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`)
-        .bind(id, u.id, u.name || "?", u.avatar || "", Date.now(), kind, mode, ver, title, text, heads, team, snap).run();
+      const res = await db.prepare(`INSERT OR IGNORE INTO com_posts (id, uid, uname, avatar, created, kind, mode, ver, title, body, heads, team, snap)
+        SELECT ?6, ?2, ?7, ?8, ?9, ?10, ?11, ?12, ?1, ?4, ?13, ?5, ?14 WHERE NOT EXISTS (${TWIN.post})`).bind(...what, id, u.name, u.avatar || "", now, kind, mode, ver, heads, snap).run();
       if (res.meta && res.meta.changes === 1) return json({ id });
+      const old = await db.prepare(TWIN.post).bind(...what).first(); if (old) { await t.back(); return json({ id: old.id }); }
     }
     await t.back(); return err("busy", 503);
   });
 }
+// die neuesten 300, in der Reihenfolge des Schreibens
+const COMMENTS = `SELECT * FROM (SELECT * FROM com_comments WHERE target = ? ORDER BY id DESC LIMIT 300) ORDER BY id`;
 async function getPost(env, id, u) {
   const db = env.ACCOUNTS_DB;
   const r = await db.prepare(`SELECT ${POST_COLS}, team FROM com_posts WHERE id = ?`).bind(id).first();
   if (!r || (r.hidden && !(u && (u.admin || u.id === r.uid)))) return err("not_found", 404);
   const owner = !!(u && u.id === r.uid), adm = !!(u && u.admin);
   const [cs, ss] = await Promise.all([
-    db.prepare(`SELECT * FROM com_comments WHERE target = ? ORDER BY id LIMIT 300`).bind("p:" + id).all(),
-    db.prepare(`SELECT id, uid, uname, avatar, created, body, heads, seen, hidden FROM com_sugs WHERE post = ? ORDER BY id LIMIT 100`).bind(id).all()
+    db.prepare(COMMENTS).bind("p:" + id).all(),
+    db.prepare(`SELECT * FROM (SELECT id, uid, uname, avatar, created, body, heads, seen, hidden FROM com_sugs WHERE post = ? ORDER BY id DESC LIMIT 100) ORDER BY id`).bind(id).all()
   ]);
-  const vis = x => !x.hidden || adm || (u && u.id === x.uid);
+  const vis = x => !x.hidden || adm || (u && u.id === x.uid), cl = (cs.results || []).filter(vis), sl = (ss.results || []).filter(vis);
+  await shown(env, r, cl, sl);
   return json({
     post: postRow(r, u, true),
-    comments: (cs.results || []).filter(vis).map(x => comRow(x, u, owner)),
-    sugs: (ss.results || []).filter(vis).map(x => Object.assign(comRow(x, u, owner), { heads: parse(x.heads), fresh: owner && !x.seen })),
+    comments: cl.map(x => comRow(x, u, owner)),
+    sugs: sl.map(x => Object.assign(comRow(x, u, owner), { heads: parse(x.heads), fresh: owner && !x.seen })),
     me: meOf(u)
   });
 }
@@ -159,48 +171,55 @@ async function getSug(env, n, u) {
   const p = await db.prepare(`SELECT ${POST_COLS} FROM com_posts WHERE id = ?`).bind(s.post).first(); if (!p) return err("not_found", 404);
   const owner = !!(u && u.id === p.uid);
   if ((s.hidden || p.hidden) && !(u && (u.admin || owner || u.id === s.uid))) return err("not_found", 404);
-  if (owner && !s.seen) await db.prepare(`UPDATE com_sugs SET seen = 1 WHERE id = ?`).bind(n).run();
+  if (owner && !s.seen) await db.prepare(`UPDATE com_sugs SET seen = 1 WHERE id = ?`).bind(n).run().catch(e => console.log("com, gesehen:", String(e && e.message).slice(0, 200)));   // der Vorschlag ist gelesen, das Merken holt der nächste Aufruf nach
+  await shown(env, s, p);
   return json({ sug: Object.assign(comRow(s, u, owner), { heads: parse(s.heads), team: parse(s.team) }), post: postRow(p, u, false) });
 }
+// Zähler am Beitrag: immer neu gezählt statt eins dazu oder weg, so stimmt er auch nach zwei Aufrufen zur selben Zeit
+const recount = (db, pid) => db.prepare(`UPDATE com_posts SET n_com = (SELECT COUNT(*) FROM com_comments WHERE target = 'p:' || com_posts.id), n_sug = (SELECT COUNT(*) FROM com_sugs WHERE post = com_posts.id) WHERE id = ?`).bind(pid);
 async function addComment(req, env, u, target) {
-  let body; try { body = await readJson(req, 8000); } catch (e) { return err("bad_json"); }
+  let body; try { body = await readJson(req, 8000); } catch (e) { return badBody(e); }
   target = target || String(body.target || "");
-  const db = env.ACCOUNTS_DB; let pid = null;
-  if (/^p:/.test(target)) { pid = target.slice(2); if (!PID.test(pid) || !(await db.prepare(`SELECT 1 AS x FROM com_posts WHERE id = ?`).bind(pid).first())) return err("not_found", 404); }
-  else if (!VID.test(target)) return err("bad_target");
+  const db = env.ACCOUNTS_DB, pid = /^p:/.test(target) ? target.slice(2) : "";
+  if (pid ? !PID.test(pid) : !VID.test(target)) return pid ? err("not_found", 404) : err("bad_target");
   const text = clean(body.body, MAX.comment); if (text.length < 2) return err("empty");
   const t = await rate(db, u.id, "comment"); if (!t) return err("limit", 429);
-  const now = Date.now();
-  const [res] = await t.run(() => db.batch([
-    db.prepare(`INSERT INTO com_comments (target, uid, uname, avatar, created, body) VALUES (?, ?, ?, ?, ?, ?)`).bind(target, u.id, u.name || "?", u.avatar || "", now, text),
-    ...(pid ? [db.prepare(`UPDATE com_posts SET n_com = n_com + 1 WHERE id = ?`).bind(pid)] : [])
-  ]));
-  return json({ comment: { id: res.meta.last_row_id, name: u.name, avatar: u.avatar || "", created: now, body: text, hidden: false, mine: true, can: true } });
+  const now = Date.now(), what = [target, u.id, now - AGAIN, text], add = `INSERT INTO com_comments (target, uid, uname, avatar, created, body) SELECT ?1, ?2, ?5, ?6, ?7, ?4 WHERE NOT EXISTS (${TWIN.comment})`, rest = [u.name, u.avatar || "", now];
+  const it = await t.run(async () => {
+    // nur unter einem Beitrag, den es gibt und den man sieht (ausgeblendet: Verfasser und Emder), in einem Zug mit dem Zähler
+    const [res] = await db.batch(pid ? [db.prepare(`${add} AND EXISTS (SELECT 1 FROM com_posts WHERE id = ?8 AND (hidden = 0 OR uid = ?2 OR ?9 = 1))`).bind(...what, ...rest, pid, u.admin ? 1 : 0), recount(db, pid)] : [db.prepare(add).bind(...what, ...rest)]);
+    if (res.meta.changes) return { id: res.meta.last_row_id, created: now };
+    await t.back(); return db.prepare(TWIN.comment).bind(...what).first();
+  });
+  return it ? json({ comment: { ...it, name: u.name, avatar: u.avatar || "", body: text, hidden: false, mine: true, can: true } }) : err("not_found", 404);
 }
 async function listComments(env, url, u) {
   const target = String(url.searchParams.get("target") || ""); if (!VID.test(target)) return err("bad_target");
-  const rs = await env.ACCOUNTS_DB.prepare(`SELECT * FROM com_comments WHERE target = ? ORDER BY id LIMIT 300`).bind(target).all();
+  const rs = await env.ACCOUNTS_DB.prepare(COMMENTS).bind(target).all();
   const adm = !!(u && u.admin);
-  return json({ comments: (rs.results || []).filter(x => !x.hidden || adm || (u && u.id === x.uid)).map(x => comRow(x, u, false)), me: meOf(u) });
+  const rows = await shown(env, (rs.results || []).filter(x => !x.hidden || adm || (u && u.id === x.uid)));
+  return json({ comments: rows.map(x => comRow(x, u, false)), me: meOf(u) });
 }
+// Zahl der Kommentare je Video, für alle Videos zusammen gezählt und gemerkt: so ist es gleich, wonach eine Seite fragt
+const COUNTS = memo(60e3), ofVideos = db => COUNTS.get(db, "v", async () => Object.fromEntries(((await db.prepare(`SELECT target, COUNT(*) AS n FROM com_comments WHERE target > 'v:' AND target < 'v;' AND hidden = 0 GROUP BY target`).all()).results || []).map(r => [r.target, r.n])));
 async function counts(env, url) {
-  const ts = String(url.searchParams.get("targets") || "").split(",").filter(t => VID.test(t)).slice(0, 80); if (!ts.length) return json({ counts: {} });
-  const rs = await env.ACCOUNTS_DB.prepare(`SELECT target, COUNT(*) AS n FROM com_comments WHERE hidden = 0 AND target IN (${ts.map(() => "?").join(",")}) GROUP BY target`).bind(...ts).all();
-  return json({ counts: Object.fromEntries((rs.results || []).map(r => [r.target, r.n])) }, 200, { "cache-control": "public, max-age=60" });
+  const ts = [...new Set(String(url.searchParams.get("targets") || "").split(",").filter(t => VID.test(t)))].slice(0, 80).sort(); if (!ts.length) return json({ counts: {} });
+  const all = await ofVideos(env.ACCOUNTS_DB);
+  return json({ counts: Object.fromEntries(ts.filter(t => all[t]).map(t => [t, all[t]])) }, 200, { "cache-control": "public, max-age=60" });
 }
 async function addSug(req, env, u, id) {
-  let body; try { body = await readJson(req, MAX.team + 30000); } catch (e) { return err(e.message === "too_big" ? "too_big" : "bad_json", e.message === "too_big" ? 413 : 400); }
-  const db = env.ACCOUNTS_DB;
-  const p = await db.prepare(`SELECT uid, hidden FROM com_posts WHERE id = ?`).bind(id).first(); if (!p || p.hidden) return err("not_found", 404);
-  const team = teamOf(body.team), heads = headsOf(body.heads); if (!team || !heads) return err("bad_team");
+  let body; try { body = await readJson(req, MAX.team + 30000); } catch (e) { return badBody(e); }
+  const db = env.ACCOUNTS_DB, team = teamOf(body.team), heads = headsOf(body.heads); if (!team || !heads) return err("bad_team");
+  if (!await hasRoom(db, env, team.length)) return err("full", 507);
   const t = await rate(db, u.id, "sug"); if (!t) return err("limit", 429);
-  const now = Date.now(), own = p.uid === u.id ? 1 : 0;
-  const [res] = await t.run(() => db.batch([
-    db.prepare(`INSERT INTO com_sugs (post, uid, uname, avatar, created, body, heads, team, seen) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)`)
-      .bind(id, u.id, u.name || "?", u.avatar || "", now, clean(body.body, MAX.comment), heads, team, own),
-    db.prepare(`UPDATE com_posts SET n_sug = n_sug + 1 WHERE id = ?`).bind(id)
-  ]));
-  return json({ id: res.meta.last_row_id });
+  const now = Date.now(), what = [id, u.id, now - AGAIN, clean(body.body, MAX.comment), team], it = await t.run(async () => {
+    // der eigene Vorschlag am eigenen Beitrag gilt gleich als gesehen
+    const [res] = await db.batch([db.prepare(`INSERT INTO com_sugs (post, uid, uname, avatar, created, body, heads, team, seen)
+      SELECT id, ?2, ?6, ?7, ?8, ?4, ?9, ?5, uid = ?2 FROM com_posts WHERE id = ?1 AND hidden = 0 AND NOT EXISTS (${TWIN.sug})`).bind(...what, u.name, u.avatar || "", now, heads), recount(db, id)]);
+    if (res.meta.changes) return { id: res.meta.last_row_id };
+    await t.back(); return db.prepare(TWIN.sug).bind(...what).first();
+  });
+  return it ? json({ id: it.id }) : err("not_found", 404);
 }
 async function del(env, u, what, id) {
   const db = env.ACCOUNTS_DB;
@@ -215,27 +234,24 @@ async function del(env, u, what, id) {
   const pid = what === "sugs" ? r.post : /^p:/.test(r.target) ? r.target.slice(2) : null;
   const p = pid ? await db.prepare(`SELECT uid FROM com_posts WHERE id = ?`).bind(pid).first() : null;
   if (r.uid !== u.id && !u.admin && !(p && p.uid === u.id)) return err("forbidden", 403);
-  await db.prepare(`DELETE FROM ${tbl} WHERE id = ?`).bind(+id).run();
-  if (pid) await db.prepare(`UPDATE com_posts SET ${what === "sugs" ? "n_sug = MAX(0, n_sug - 1)" : "n_com = MAX(0, n_com - 1)"} WHERE id = ?`).bind(pid).run();
+  await db.batch([db.prepare(`DELETE FROM ${tbl} WHERE id = ?`).bind(+id), ...(pid ? [recount(db, pid)] : [])]);
   return json({ ok: true });
 }
 const TGT = /^(p):([a-z2-9]{8})$|^(c|s):(\d{1,12})$/;
-async function setHidden(db, target, on) {
-  const m = TGT.exec(target); if (!m) return false;
-  if (m[1]) await db.prepare(`UPDATE com_posts SET hidden = ? WHERE id = ?`).bind(on, m[2]).run();
-  else await db.prepare(`UPDATE ${m[3] === "s" ? "com_sugs" : "com_comments"} SET hidden = ? WHERE id = ?`).bind(on, +m[4]).run();
-  return true;
-}
+/** {tbl, id} zu "p:<id>", "c:<nr>" oder "s:<nr>", sonst null. */
+const aim = target => { const m = TGT.exec(target); return m && (m[1] ? { tbl: "com_posts", id: m[2] } : { tbl: m[3] === "s" ? "com_sugs" : "com_comments", id: +m[4] }); };
 async function report(req, env, u) {
-  let body; try { body = await readJson(req, 4000); } catch (e) { return err("bad_json"); }
-  const target = String(body.target || ""); if (!TGT.test(target)) return err("bad_target");
+  let body; try { body = await readJson(req, 4000); } catch (e) { return badBody(e); }
+  const target = String(body.target || ""), x = aim(target); if (!x) return err("bad_target");
   const db = env.ACCOUNTS_DB, t = await rate(db, u.id, "report"); if (!t) return err("limit", 429);
   const reason = REASONS.includes(body.reason) ? body.reason : "other", note = clean(body.note, 500);
-  await t.run(() => db.prepare(`INSERT INTO com_reports (target, uid, created, reason, note) VALUES (?, ?, ?, ?, ?)
-    ON CONFLICT(target, uid) DO UPDATE SET reason = excluded.reason, note = excluded.note, created = excluded.created, done = CASE WHEN done = 0 THEN 0 ELSE 2 END`).bind(target, u.id, Date.now(), reason, note || null).run());
-  // ausgeblendet wird nur von selbst, wenn genug Leute melden, über deren Meldung noch niemand entschieden hat
-  const n = await db.prepare(`SELECT COUNT(*) AS n FROM com_reports WHERE target = ? AND done = 0`).bind(target).first();
-  if (u.admin || (n && n.n >= HIDE_AT)) await setHidden(db, target, 1);
+  // Melden und ausblenden in einem Zug. Von selbst ausgeblendet wird nur, wenn genug Leute melden, über deren Meldung noch niemand entschieden hat
+  const [res] = await t.run(() => db.batch([
+    db.prepare(`INSERT INTO com_reports (target, uid, created, reason, note) SELECT ?, ?, ?, ?, ? WHERE EXISTS (SELECT 1 FROM ${x.tbl} WHERE id = ?)
+      ON CONFLICT(target, uid) DO UPDATE SET reason = excluded.reason, note = excluded.note, created = excluded.created, done = CASE WHEN done = 0 THEN 0 ELSE 2 END`).bind(target, u.id, Date.now(), reason, note || null, x.id),
+    db.prepare(`UPDATE ${x.tbl} SET hidden = 1 WHERE id = ?1 AND hidden = 0 AND (?3 = 1 OR (SELECT COUNT(*) FROM com_reports WHERE target = ?2 AND done = 0) >= ${HIDE_AT})`).bind(x.id, target, u.admin ? 1 : 0)
+  ]));
+  if (!res.meta.changes) { await t.back(); return err("not_found", 404); }
   return json({ ok: true });
 }
 const REASONS = ["spam", "abuse", "copyright", "personal", "illegal", "other"];
@@ -251,16 +267,12 @@ async function reportList(env) {
     if (r.note && x.notes.length < 5) x.notes.push(r.note);
   }
   const items = [...by.values()].slice(0, 100);
-  const rows = items.length ? await db.batch(items.map(x => {
-    const m = TGT.exec(x.target);
-    if (m[1]) return db.prepare(`SELECT id AS post, title AS preview, uname, hidden FROM com_posts WHERE id = ?`).bind(m[2]);
-    if (m[3] === "s") return db.prepare(`SELECT post, body AS preview, uname, hidden FROM com_sugs WHERE id = ?`).bind(+m[4]);
-    return db.prepare(`SELECT target AS ctarget, body AS preview, uname, hidden FROM com_comments WHERE id = ?`).bind(+m[4]);
-  })) : [];
+  const show = { com_posts: "id AS post, title AS preview", com_sugs: "post, body AS preview", com_comments: "target AS ctarget, body AS preview" };
+  const rows = items.length ? await db.batch(items.map(x => { const { tbl, id } = aim(x.target) || { tbl: "com_posts", id: "" }; return db.prepare(`SELECT ${show[tbl]}, uname, hidden FROM ${tbl} WHERE id = ?`).bind(id); })) : [];
   for (const [i, x] of items.entries()) {
     const row = rows[i].results[0];
     if (!row) { x.gone = true; continue; }
-    x.hidden = !!row.hidden; x.name = row.uname || ""; x.preview = String(row.preview || "").slice(0, 200);
+    x.hidden = !!row.hidden; x.name = nameOf(row.uname); x.preview = String(row.preview || "").slice(0, 200);
     x.post = row.post || (row.ctarget && row.ctarget.startsWith("p:") ? row.ctarget.slice(2) : "");
     if (row.ctarget && row.ctarget.startsWith("v:")) x.video = row.ctarget.slice(2);
   }
@@ -280,8 +292,8 @@ async function inbox(env, u, markSeen) {
     db.prepare(`SELECT s.id, s.post, s.uname, s.created, p.title, p.mode FROM com_sugs s JOIN com_posts p ON p.id = s.post WHERE p.uid = ? AND s.seen = 0 AND s.hidden = 0 AND s.uid != ? ORDER BY s.id DESC LIMIT 30`).bind(u.id, u.id).all(),
     db.prepare(`SELECT c.id, c.target, c.uname, c.created, p.id AS post, p.title, p.mode FROM com_comments c JOIN com_posts p ON c.target = 'p:' || p.id WHERE p.uid = ? AND c.created > ? AND c.hidden = 0 AND c.uid != ? ORDER BY c.id DESC LIMIT 30`).bind(u.id, since, u.id).all()
   ]);
-  const items = (ss.results || []).map(x => ({ kind: "sug", id: x.id, post: x.post, title: x.title, mode: x.mode, from: x.uname, created: x.created }))
-    .concat((cs.results || []).map(x => ({ kind: "com", id: x.id, post: x.post, title: x.title, mode: x.mode, from: x.uname, created: x.created })))
+  const items = (ss.results || []).map(x => ({ kind: "sug", id: x.id, post: x.post, title: x.title, mode: x.mode, from: nameOf(x.uname), created: x.created }))
+    .concat((cs.results || []).map(x => ({ kind: "com", id: x.id, post: x.post, title: x.title, mode: x.mode, from: nameOf(x.uname), created: x.created })))
     .sort((a, b) => b.created - a.created);
   return json({ n: items.length, items });
 }
@@ -298,40 +310,40 @@ export async function onRequest({ request: req, env, params }) {
       if (!u) return err("login", 401);
     }
     const [a, b, c] = seg;
-    if (a === "posts" && !b) return m === "GET" ? listPosts(env, url, u) : m === "POST" ? createPost(req, env, u) : err("method", 405);
+    if (a === "posts" && !b) return m === "GET" ? await listPosts(env, url, u) : m === "POST" ? await createPost(req, env, u) : err("method", 405);
     if (a === "posts" && PID.test(b || "")) {
-      if (!c) return m === "GET" ? getPost(env, b, u) : m === "DELETE" ? del(env, u, "posts", b) : err("method", 405);
-      if (c === "snap" && m === "GET") return getSnap(env, b);
-      if (c === "comments" && m === "POST") return addComment(req, env, u, "p:" + b);
-      if (c === "sugs" && m === "POST") return addSug(req, env, u, b);
+      if (!c) return m === "GET" ? await getPost(env, b, u) : m === "DELETE" ? await del(env, u, "posts", b) : err("method", 405);
+      if (c === "snap" && m === "GET") return await getSnap(env, b);
+      if (c === "comments" && m === "POST") return await addComment(req, env, u, "p:" + b);
+      if (c === "sugs" && m === "POST") return await addSug(req, env, u, b);
       if (c === "solved" && m === "POST") {
-        const body = await readJson(req, 500).catch(() => ({}));
+        let body; try { body = await readJson(req, 500); } catch (e) { return badBody(e); }
         const r = await env.ACCOUNTS_DB.prepare(`UPDATE com_posts SET solved = ? WHERE id = ? AND (uid = ? OR ? = 1)`).bind(body.on ? 1 : 0, b, u.id, u.admin ? 1 : 0).run();
         return r.meta && r.meta.changes ? json({ ok: true }) : err("forbidden", 403);
       }
     }
-    if (a === "sugs" && /^\d{1,12}$/.test(b || "")) return m === "GET" ? getSug(env, +b, u) : m === "DELETE" ? del(env, u, "sugs", b) : err("method", 405);
-    if (a === "comments" && !b) return m === "GET" ? listComments(env, url, u) : m === "POST" ? addComment(req, env, u, null) : err("method", 405);
-    if (a === "comments" && /^\d{1,12}$/.test(b || "") && m === "DELETE") return del(env, u, "comments", b);
-    if (a === "counts" && m === "GET") return counts(env, url);
-    if (a === "report" && m === "POST") return report(req, env, u);
-    if (a === "reports" && m === "GET") return u && u.admin ? reportList(env) : err("forbidden", 403);
+    if (a === "sugs" && /^\d{1,12}$/.test(b || "")) return m === "GET" ? await getSug(env, +b, u) : m === "DELETE" ? await del(env, u, "sugs", b) : err("method", 405);
+    if (a === "comments" && !b) return m === "GET" ? await listComments(env, url, u) : m === "POST" ? await addComment(req, env, u, null) : err("method", 405);
+    if (a === "comments" && /^\d{1,12}$/.test(b || "") && m === "DELETE") return await del(env, u, "comments", b);
+    if (a === "counts" && m === "GET") return await counts(env, url);
+    if (a === "face" && m === "GET") return /^[a-z2-9]{16}$/.test(b || "") && await env.ACCOUNTS_DB.prepare(SEEN_HERE).bind(b).first().catch(noTable()) && await faceOf(env.ACCOUNTS_DB, b) || err("not_found", 404);
+    if (a === "report" && m === "POST") return await report(req, env, u);
+    if (a === "reports" && m === "GET") return u && u.admin ? await reportList(env) : err("forbidden", 403);
     if (a === "hide" && m === "POST") {
       if (!u.admin) return err("forbidden", 403);
-      const body = await readJson(req, 500).catch(() => ({}));
-      const target = String(body.target || ""), on = body.on ? 1 : 0, db = env.ACCOUNTS_DB;
-      if (!(await setHidden(db, target, on))) return err("bad_target");
+      let body; try { body = await readJson(req, 500); } catch (e) { return badBody(e); }
+      const target = String(body.target || ""), on = body.on ? 1 : 0, db = env.ACCOUNTS_DB, x = aim(target); if (!x) return err("bad_target");
       // wieder eingeblendet: die bisherigen Meldungen sind entschieden, erst drei neue Leute blenden den Beitrag wieder aus
-      if (!on) await db.prepare(`UPDATE com_reports SET done = 1 WHERE target = ?`).bind(target).run();
+      await db.batch([db.prepare(`UPDATE ${x.tbl} SET hidden = ? WHERE id = ?`).bind(on, x.id), ...(on ? [] : [db.prepare(`UPDATE com_reports SET done = 1 WHERE target = ?`).bind(target)])]);
       return json({ ok: true });
     }
     if (a === "inbox") {
       if (!u) return m === "GET" ? json({ n: 0, items: [], login: false }) : err("login", 401);
-      if (!b && m === "GET") return inbox(env, u, false);
-      if (b === "seen" && m === "POST") return inbox(env, u, true);
+      if (!b && m === "GET") return await inbox(env, u, false);
+      if (b === "seen" && m === "POST") return await inbox(env, u, true);
     }
     return err("not_found", 404);
   } catch (e) {
-    return err("server", 500);
+    console.log("com:", String(e && e.message || e).slice(0, 200)); return err("server", 500);
   }
 }

@@ -35,7 +35,7 @@
     const c = (D.rel.chars || []).find(x => x[0] === id) || [], ban = (D.rel.gl || []).filter(b => b[4].includes(id)).sort((x, y) => x[0] < y[0] ? -1 : 1);
     const gl = c[1] || (D.rel.glPlan || {})[id] || (ban[0] && ban[0][0]) || '';
     // Kein Global-Termin: dieselbe Schätzung wie in der JP-Vorschau (JP-Start + üblicher Abstand)
-    const est = gl ? '' : ((D.rel.est || []).find(x => x[0] === id) || [])[1] || (c[2] ? new Date(time(c[2]) + (D.rel.lag || 300) * 864e5).toISOString().slice(0, 10) : '');
+    const est = gl ? '' : ((D.rel.est || []).find(x => x[0] === id) || [])[1] || (c[2] ? new Date(time(c[2]) + (D.rel.lag || 180) * 864e5).toISOString().slice(0, 10) : '');
     const out = (D.cc.gl || []).some(x => x[0] === id) || (gl ? time(gl) <= now : !est);   // ohne jeden Termin = Grundkarte, die gab es zum Start
     return { out, date: gl || (out ? '' : est), how: gl ? 'plan' : out || !est ? '' : 'est', jp: c[2] || '', jpOut: !c[2] || time(c[2], true) <= now, next: (reg === 'jp' ? (D.rel.jp || []).filter(b => b[4].includes(id)) : ban).find(b => time(b[1]) > now) || null };
   }
@@ -176,7 +176,7 @@
     return out;
   }
   // Erst nach der großen Team-Suche nach Global gekommen: er kann noch unterschätzt sein
-  const late = (id, data) => { const r = release(id, data), at = (data.D.peak || {}).date || '9'; return data.reg === 'gl' && r.date.slice(0, 10) > at ? [{ k: 'late', id, date: r.date, at }] : []; };
+  const late = (id, data) => { const r = release(id, data), p = data.D.peak || {}, at = p.such || p.date || '9'; return data.reg === 'gl' && r.date.slice(0, 10) > at ? [{ k: 'late', id, date: r.date, at }] : []; };
   // Braucht er Kopien? Ohne sie verliert sein Team so viele Punkte Siegquote
   const needs = list => list.filter(f => f.need && !f.need.flat && f.need.R >= 3).map(f => ({ k: 'need', id: f.id, R: f.need.R, n: f.need.n, loss: f.need.loss }));
 
@@ -217,5 +217,5 @@
     return list.filter((p, i) => list.findIndex(q => q.includes(p[0]) && q.includes(p[1])) === i).slice(0, max);
   }
 
-  return { EPS, OPP, SIDES, apart, verdict, cc, peak, release, rival, start, chips, person };
+  return { EPS, OPP, SIDES, apart, verdict, cc, peak, release, rival, start, chips, person, strongest };
 });

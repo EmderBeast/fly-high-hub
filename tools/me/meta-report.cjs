@@ -22,11 +22,12 @@ const r1 = v => Math.round(v * 10) / 10, f1 = (v, de) => String(r1(v)).replace('
 const sign = (v, de) => (v > 0 ? '+' : '') + f1(v, de);
 
 // ---- Stände laden
-const C1 = L.cc(now('cc/index.html') || ''), oldCC = old('cc/index.html'), C0 = oldCC ? L.cc(oldCC) : null;
+const seite = require('../cc-seite.cjs'), C1 = L.cc(seite(now) || ''), oldCC = seite(old), C0 = oldCC ? L.cc(oldCC) : null;
 const short = L.shortNamer(C1.vcode, C1.given), NM = {}; C1.chars.forEach(c => { NM[c.id] = short(c.name); });
 const nm = id => NM[id] || String(id);
 const peakFiles = get => { const f = {}; L.PEAK_FILES.forEach(x => { const t = get('peak/' + x); if (t) f[x] = t; }); return f; };
-const P1 = L.peak(now('peak/index.html') || '', peakFiles(now)), oldPk = old('peak/index.html'), P0 = oldPk ? L.peak(oldPk, peakFiles(old)) : null;
+const peakPage = get => require('../peak-seite.cjs')(f => get('peak/' + f));
+const P1 = L.peak(peakPage(now) || '', peakFiles(now)), oldPk = peakPage(old), P0 = oldPk ? L.peak(oldPk, peakFiles(old)) : null;
 
 const S = [];   // Abschnitte
 const sec = (id, ico, de, en) => { const s = { id, ico, title: { de, en }, items: [] }; S.push(s); return s; };
@@ -75,9 +76,14 @@ const it = (s, de, en) => s.items.push({ de, en });
       const a = tier(v1), b = tier(v0); if (a !== b && ('SAB'.includes(a) || 'SAB'.includes(b))) it(s, `**${nm(x.id)}** ${side === 'd' ? 'Abwehr' : 'Angriff'}: ${b} → **${a}**.`, `**${nm(x.id)}** ${side === 'd' ? 'defense' : 'attack'}: ${b} → **${a}**.`); } });
   }
   if (P1) {
+    // wie die Meta-Liste der Peak-Seite: ohne die Teams früherer Zeiten (hist, Ansicht „Meta im Zeitverlauf“), Global = nur Global-Teams, Japan = alle.
+    // Bis 24.12.2026 zählten die alten Teams als Gegner mit, dann „hält“ die beste Abwehr zu viel (Global 79 statt 69 %)
     const M = P1.meta, win = {}; (M.res || []).forEach(r => { win[r[0] + ':' + r[1]] = r[2]; });
-    const defs = M.def.map((d, j) => ({ d, j, sc: (() => { const ws = M.atk.map((a, i) => a.global === d.global ? win[i + ':' + j] : undefined).filter(v => v != null); return ws.length ? 1 - ws.reduce((x, y) => x + y, 0) / ws.length : 0; })() }));
-    for (const g of [true, false]) { const b = defs.filter(x => !!x.d.global === g).sort((a, b) => b.sc - a.sc)[0]; if (b) it(s, `Beste Abwehr ${g ? 'Global' : 'JP'}: ${(b.d.startNames || b.d.names || []).join(', ')} (hält ${f1(b.sc * 100, 1)} %).`, `Best ${g ? 'Global' : 'JP'} defense: ${(b.d.startNames || b.d.names || []).join(', ')} (holds ${f1(b.sc * 100)}%).`); }
+    for (const g of [true, false]) {
+      const heute = l => l.map((x, i) => i).filter(i => !l[i].hist && (!g || l[i].global)), A = heute(M.atk);
+      const b = heute(M.def).map(j => ({ d: M.def[j], sc: 1 - A.reduce((x, i) => x + (win[i + ':' + j] || 0), 0) / A.length })).sort((a, b) => b.sc - a.sc)[0], wer = b && Object.values(b.d.team.slots).map(p => nm(p.id)).join(', ');
+      if (b) it(s, `Beste Abwehr ${g ? 'Global' : 'JP'}: ${wer} (hält ${f1(b.sc * 100, 1)} %).`, `Best ${g ? 'Global' : 'JP'} defense: ${wer} (holds ${f1(b.sc * 100)}%).`);
+    }
   }
 }
 // ---- Simulator-Änderungen

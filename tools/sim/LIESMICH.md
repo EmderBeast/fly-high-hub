@@ -7,7 +7,7 @@ Abzug in `sim/core/` (mit Prüfsummen in `sim/core/manifest.json`). Alles andere
 | Stelle | Datei | kommt aus dem Kern |
 |---|---|---|
 | CC-Simulator | `cc/index.html` (Abschnitte `// ---- datei.js`, Datenblock `hfh-data`) | ja |
-| Peak | `peak/index.html` (Abschnitte `/* datei.js */`, `window.HFH_RAW`) | ja, bis auf `data_index.js` und `cheers.js` (Gründe zeigt `--status`) |
+| Peak | `peak/index.html` (Abschnitte `/* datei.js */`), Spieldaten in `peak/data/raw.<Prüfsumme>.js` | ja, bis auf `data_index.js` und `cheers.js` (Gründe zeigt `--status`) |
 | Wiki Team Builder | `wiki/lib/engine.js` (Abschnitte `// ---- datei.js`) | ja, seit 22.12.2026 (vorher Stand Ende November). Ohne die Liste „Was ist neu“ |
 | Match Guess | `tools/matchguess/mg.cjs` | ja, seit 22.12.2026: liest bei jedem Lauf die Peak-Seite, keine eigene Kopie mehr (vorher Stand 28.11.) |
 | Discord-Bot, HFH Client | holen `sim/core/` (Manifest) von der Seite | eigener Schritt |
@@ -17,10 +17,12 @@ Abzug in `sim/core/` (mit Prüfsummen in `sim/core/manifest.json`). Alles andere
 1. Im Simulator-Repo `src/` ändern, `node test/all.js` muss „all ok“ sagen, PR dort.
 2. Hier im Hub: `node tools/sim/sync.cjs --from <Pfad zum Simulator-Repo>`. Das holt den Kern nach `sim/core/` und trägt
    ihn in alle Stellen ein. Nichts davon von Hand ändern. Versionsnummer und die Liste „Was ist neu“ (`src/changelog.js`
-   im Simulator-Repo) reisen mit: Die CC-Seite bekommt die neue `HFH.VERSION`, die Liste landet in
+   im Simulator-Repo) reisen mit: CC-Seite und Peak-Seite bekommen die neue `HFH.VERSION`, die Liste landet in
    `cc/data/changelog.<hash>.js`. Den Eintrag also im Simulator-Repo schreiben, nicht hier.
    Bei einer neuen Version baut der Befehl auch die abgeleiteten Dateien neu (`tools/discord/build.cjs`,
    `tools/wissen/build.cjs`), weil die Versionsnummer dort mit drinsteht.
+   Danach teilt er die CC-Seite neu (`python3 tools/cc-schlank.py`): Was davon erst bei Bedarf lädt, hängt auch an den
+   Namen im Kern. Die geänderten Dateien in `cc/data/` mit einchecken.
 3. `node tools/sim/stand-test.cjs`. Der Test spielt festgehaltene Matches nach (CC-Bestteams, Peak-Meta, Zufallsteams
    aus allen Karten). Er schlägt fehl, sobald sich ein Ergebnis ändert.
    - Sollte sich nichts ändern (Umbau, schneller machen): Fehler suchen.

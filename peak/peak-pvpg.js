@@ -1,6 +1,11 @@
 /* Peak Challenge – the PvP match as a generator for the match view (12.11.2026), like HFH.Sim.runG in the CC-Simulator:
  * it yields your decisions (serve, receive, attack, block) and a break after every rally, the opponent decides for himself.
- * Same rules and steps as HFH.PvP.run (pvp.js): one set to 5 points, the side-out rotates. */
+ * Same rules and steps as HFH.PvP.run (peak/index.html): one set to 5 points, the side-out rotates.
+ * 23.12.2026: brought back in step with run(). The result tables from the captures (21.11., 29.11. and 22.12.2026: calTabs, free balls,
+ * "thru", "back", the save after a bad receive) had only gone into run(): the match view still played the old estimated curve, with twice
+ * the aces, half the block points and 7.5 percentage points fewer wins on average (24 pairings of the meta teams, 40 matches each).
+ * A change of the rally in run() belongs here too: tools/peak/pvpg-test.cjs plays the same matches both ways (every decision left to
+ * the default) and wants the same result. */
 (function (root) {
 'use strict';
 const HFH = root.HFH; if (!HFH || !HFH.PvP) return;
@@ -22,11 +27,12 @@ P.attackG = function* (side, exclude, afterSave) {
   side.curSetter = setter;
   const dk = afterSave ? null : side.dumpSkill(setter);
   const dumpDef = dk ? !!side.dumpWanted(setter, dk) : false;
-  const atkDef = side.chooseAttacker(setter, also) || side.court().find(p => !p.isLibero && p !== setter && p !== also);
-  if (!atkDef && !dk) return null;
+  // like attack(): with a dump the attacker is not chosen at all (only when the view or your answer asks for him)
+  let chosen; const pickAtk = () => chosen === undefined ? (chosen = side.chooseAttacker(setter, also) || side.court().find(p => !p.isLibero && p !== setter && p !== also) || null) : chosen;
+  if (!dumpDef && !pickAtk() && !dk) return null;
   const cands = side.attackCands(setter, also);
-  const ans = yield {kind: 'attack', setter, cands: cands.length ? cands : (atkDef ? [atkDef] : []), dump: dk || null, setSkills: setter ? side.readySkills(setter, 'set') : [],
-    def: {attacker: atkDef, spike: 'auto', set: 'auto', dump: dumpDef}};
+  const ans = yield {kind: 'attack', setter, cands: cands.length ? cands : (pickAtk() ? [pickAtk()] : []), dump: dk || null, setSkills: setter ? side.readySkills(setter, 'set') : [],
+    def: {get attacker() { return pickAtk(); }, spike: 'auto', set: 'auto', dump: dumpDef}};
   if (ans && ans.dump && dk && dk.ready()) {
     side.setTarget = null;
     const a = this.act(side, setter, 'dump', {skill: dk});
@@ -34,7 +40,7 @@ P.attackG = function* (side, exclude, afterSave) {
     return {a, scorer: setter, dump: true};
   }
   const pick = ans && ans.attacker;
-  const atk = pick && side.court().includes(pick) && pick !== setter && pick !== also && !pick.isLibero ? pick : atkDef;
+  const atk = pick && side.court().includes(pick) && pick !== setter && pick !== also && !pick.isLibero ? pick : pickAtk();
   if (!atk) return null;
   side.setTarget = atk;
   const sa = setter ? this.act(side, setter, 'set', Object.assign({extra: {target: atk}}, side.skillOpt(ans && ans.set, setter, 'set'))) : null;
@@ -69,19 +75,30 @@ P.blockG = function* (def, atk, A) {
   for (const q of order.slice(1)) def.blockFollow(q, a);
   this.stats[def.side].blocks++;
   const idx = def.blocksThisRally++;
-  let res;
-  if (this.chance(HFH.PVP.chance(a.power, A, this.R.blockKill, this.R.k))) res = 'kill';
+  let res, tab = 'bad';
+  if (this.R.cal) {
+    const pr = HFH.PVP.cal('block', a.power / Math.max(1, A)), u = this.rng();
+    if (u < pr[0]) res = 'thru';
+    else if (u < pr[0] + pr[1]) res = 'touch';
+    else if (u < pr[0] + pr[1] + pr[2]) { res = 'touch'; tab = 'normal'; }
+    else res = this.chance(this.R.calBlockBack) ? 'back' : 'kill';
+  }
+  else if (this.chance(HFH.PVP.chance(a.power, A, this.R.blockKill, this.R.k))) res = 'kill';
   else if (this.chance(Math.min(0.9, a.power / Math.max(1, A)))) res = 'touch';
   else res = 'miss';
-  const safe = order.find(q => q.st.hwSafe); if (safe) { safe.st.hwSafe = false; if (res === 'miss') res = 'touch'; }
-  if (def.blockCtx.forceNoLoss && res === 'miss') res = 'touch';
-  if (idx === 0) def.firstBlockHit = res !== 'miss';
-  const quality = res === 'kill' ? 'PERFECT' : res === 'touch' ? 'GOOD' : 'BAD';
+  const safe = order.find(q => q.st.hwSafe); if (safe) { safe.st.hwSafe = false; if (res === 'miss' || res === 'thru') res = 'touch'; }
+  // "the block result will be at least NORMAL" (Aone SSR R4, Tsukishima Practice SR R4): a miss and a bad touch become a touch of NORMAL quality, never a
+  // stopped ball. Rule noLossTouch of the core (4.63.324, 7 of 7 blocks in 8 captured matches); switched off the touch stays BAD, as up to 23.12.2026
+  if (def.blockCtx.forceNoLoss && (res === 'miss' || res === 'thru' || res === 'touch')) { res = 'touch'; if (def.cc.noLossTouch !== false) tab = 'normal'; }
+  if (idx === 0) def.firstBlockHit = res !== 'miss' && res !== 'thru';
+  // rule awakenTouchOnly of the core (4.63.314): only a block that touches the ball uses up one of the 8 touches of the awakening
+  if (res !== 'miss' && res !== 'thru' && def.awakenBlockTouch) def.awakenBlockTouch(a);
+  const quality = res === 'kill' || res === 'back' ? 'PERFECT' : res === 'touch' && (!this.R.cal || tab === 'normal') ? 'GOOD' : 'BAD';
   def.markQ(a, quality);
   def.emit('blockEnd', {acts: [a], multi, res, quality, total: a.power, blockers: order, spike});
   def.blockCtx = null; def.lastBlockers = order;
   if (safe) this.safeDig = def;
-  return {res, power: a.power, lead, order, spike};
+  return {res, power: a.power, lead, order, spike, tab};
 };
 // one rally like HFH.PvP.playRally, with your decisions
 P.playRallyG = function* (S) {
@@ -102,10 +119,15 @@ P.playRallyG = function* (S) {
   this.nc();
   const rec = Rv.chooseReceiver();
   if (!rec) return this.point(S, 'ace', server, sv);
-  const r1 = yield* this.receiveG(Rv, rec, sv.power, R.serveFail, {serveReceive: true});
+  const r1 = yield* this.receiveG(Rv, rec, sv.power, R.serveFail, {serveReceive: true, calTab: 'serve'});
   S.emit('oppReceive', {perfect: r1.res === 'perfect', serve: sv});
   if (r1.res === 'fail') return this.point(S, 'ace', server, sv);
   let att = Rv, lastRecv = r1, guard = 0;
+  // the ball comes over without an attack (a bad receive that was saved, or straight over the net): a free ball for the serving side
+  if (R.cal && (r1.res === 'bad' || r1.res === 'over')) {
+    if (r1.res === 'bad' && !this.calSave(Rv, r1, R.calSaveFailServe)) return this.point(S, 'ace', server, sv);
+    att = S; lastRecv = this.freeRecv(S);
+  }
   while (guard++ < R.rallyGuard) {
     const def = att.other;
     let exclude = lastRecv.a ? lastRecv.a.actor : null, afterSave = false;
@@ -117,6 +139,7 @@ P.playRallyG = function* (S) {
       this.act(att, sv2, 'save', {}); this.stats[att.side].saves++;
       exclude = sv2; afterSave = true;
     }
+    att.oppAtkRally = att.oppAtkRally || 0;
     const at = yield* this.attackG(att, exclude, afterSave);
     if (!at) return this.point(def, 'error');
     this.stats[att.side].attacks++;
@@ -124,12 +147,19 @@ P.playRallyG = function* (S) {
     this.nc();
     const bl = yield* this.blockG(def, at, at.a.power);
     if (bl.res === 'kill') { att.emit('spikeResult', {a: at.a, scored: false}); return this.point(def, 'block', bl.lead, null); }
-    const left = bl.res === 'touch' ? at.a.power * Math.max(0, 1 - R.blockSoft * Math.min(1, bl.power / Math.max(1, at.a.power))) : at.a.power;
+    if (bl.res === 'thru') { att.emit('spikeResult', {a: at.a, scored: true}); return this.point(att, at.dump ? 'dump' : 'spike', at.scorer, at.a); }
+    if (bl.res === 'back') { att.emit('spikeResult', {a: at.a, scored: false}); att = def; lastRecv = this.freeRecv(def); continue; }
+    const left = R.cal ? at.a.power : bl.res === 'touch' ? at.a.power * Math.max(0, 1 - R.blockSoft * Math.min(1, bl.power / Math.max(1, at.a.power))) : at.a.power;
     const digger = def.chooseReceiver(def.lastBlockers || []);
     def.lastBlockers = null;
     if (!digger) { att.emit('spikeResult', {a: at.a, scored: true}); return this.point(att, at.dump ? 'dump' : 'spike', at.scorer, at.a); }
-    const dg = yield* this.receiveG(def, digger, left, R.spikeFail, {opp: bl.spike});
+    const dg = yield* this.receiveG(def, digger, left, R.spikeFail, {opp: bl.spike, calTab: bl.tab || 'bad'});
     if (dg.res === 'fail') { att.emit('spikeResult', {a: at.a, scored: true}); return this.point(att, at.dump ? 'dump' : 'spike', at.scorer, at.a); }
+    if (R.cal && (dg.res === 'bad' || dg.res === 'over')) {
+      if (dg.res === 'bad' && !this.calSave(def, dg, R.calSaveFailDig)) { att.emit('spikeResult', {a: at.a, scored: true}); return this.point(att, at.dump ? 'dump' : 'spike', at.scorer, at.a); }
+      // the ball comes back over the net as a free ball: the attacker attacks again
+      att.emit('spikeResult', {a: at.a, scored: false}); lastRecv = this.freeRecv(att); continue;
+    }
     att.emit('spikeResult', {a: at.a, scored: false});
     this.stats[def.side].digs++;
     att = def; lastRecv = dg;

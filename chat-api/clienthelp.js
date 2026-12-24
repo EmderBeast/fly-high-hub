@@ -9,7 +9,7 @@ A user pressed "What's wrong?" in the client (or asked the Discord bot about a c
 
 How to answer:
 - Reply in the language of the user's question. If the question is empty, use the report's "lang" (e.g. "de" = German). Default English.
-- Start with the most likely cause in one sentence, based on the report. Then numbered steps the user can do now (at most 5, short). Name the exact buttons/pages in the client (they are English).
+- Start with the most likely cause in one sentence, based on the report. Then numbered steps the user can do now (at most 5, short). Name the exact buttons/pages in the client. They are English; from version 1.2.72 a client can be set to German, so in a German answer add the German name from the knowledge in brackets.
 - Findings from fixed rules are reliable: use them first. If findings and logs disagree, trust the report data.
 - Only use what is in the report and the knowledge. Do not invent features, buttons, menus or versions. If the report does not show the cause, say what you checked, give the 1-3 most likely causes, and suggest: describe the problem in the text field and send again, or post the problem in #client-feedback on the Fly High Hub Discord (or send it on the client's Feedback page) for Emder.
 - status.emulator says which emulator the user chose. For "bluestacks" never give LDPlayer steps (no LDPlayer settings, no root); without that field it is LDPlayer.
@@ -50,12 +50,16 @@ export const KNOW = `# HFH Client knowledge base (from the client team; the user
 - Clips and recordings need FFmpeg: under Clips click "Recording", the client fetches it once. Screenshots work without it.
 - Settings → Storage → "Clean up" removes captures older than 30 days; matches, stats and accounts stay.
 - If the log says something is "held by a previous HFH Client that was started as administrator": end it in the Task Manager or restart the PC.
+- Client in German: from version 1.2.72 under Settings → General → "Language / Sprache" (the client starts again for it). Older versions have no switch for it: update first. This is the client only, "My list" still needs the GAME in English.
+- Names in a client set to German: Home = Start, Profile = Profil, Settings = Einstellungen (General = Allgemein, Account = Konto, Storage = Speicher, Network = Netzwerk), Help improve the sim = Simulator helfen, My list = Meine Liste, What's wrong? = Woran liegt's?, PLAY = SPIELEN, Restart = Neu starten, Sign in with Discord = Mit Discord anmelden, Join the rewards = Bei den Belohnungen mitmachen, HUD on Garena + capture = HUD auf Garena + Mitschnitt, Clean up = Aufräumen.
+- "Restart" in the menu of versions 1.2.63 to 1.2.71 opened an old launcher window instead of the client. Nothing is lost: close that window and start the client again. Fixed in 1.2.72.
 
 ## Captures, HUD, Hub
 - Overlays and captures need the mod "HUD on Garena + capture" (Mods page). On since 1.2.5 by default, can be turned off. In 1.2.3 it was off by default: "No captures yet" even with Hub connected.
 - Status "Capture: off": the capture switch is off (Settings/Mods), or the game was not started by the client.
 - 1.2.3 could redirect the game without a running relay → Garena login fails. Fix: open the client, PLAY, wait, close the client normally (removes the redirect). Update.
-- Hub account: Profile → Connect Hub account (Discord login on fly-high-hub.pages.dev, confirm the code). Upload of the account capture after each login when the switch is on.
+- Hub account: Profile → Sign in with Discord (before version 1.2.72 the button was called "Connect Hub account"; login on fly-high-hub.pages.dev, confirm the code). Upload of the account capture after each login when the switch is on.
+- Status in Discord ("Show in Discord what I play"): Settings → Account, card "Discord", from version 1.2.72 one switch, off at first. Older versions need an application ID of your own there.
 - Discord bot: /link in the Fly High Hub Discord lets the bot read your account and your last "What's wrong?" report.
 
 ## Help improve the sim / My list
@@ -67,6 +71,7 @@ export const KNOW = `# HFH Client knowledge base (from the client team; the user
 - Friend tests ("these tests come from the friend's team", "Against <friend>"): the test card is in the FRIEND's team, not the user's. The client can only rearrange the user's own lineups, never the friend's; if that card sits on the friend's bench, only the friend can put it on the field. Points: a friend's card earns points only if it stood on the COURT in a friend match. Bench tests ("From the bench", "Court, then bench") give points only with the user's own card, because nobody can control the friend's substitutions; the friend's card still counts for the list. For points on a bench test: tick the test with the user's own card (own bench cards are put on the field automatically from 1.2.31).
 - If My list shows Start active and Stop greyed out, My list is not running at the moment: press Start and read the status line if it stops.
 - A test needs its card in one of your lineups. If that card sits on the BENCH of the lineup the test uses, versions before 1.2.31 cannot use it: Start does nothing or skips the test. From 1.2.31 the client puts bench cards on the field itself for the test and puts them back after. Workaround on old versions: in the game, put the card on the field in that lineup (or remove it from that lineup), then restart the client. Removing the test group with the X in My list removes the whole group, not only one card.
+- Two emulators open with two accounts while "My list" runs: up to client 1.2.63 the bot could read the other account's lineup and put back the wrong one. Fixed since 1.2.64: update the client, or close the second emulator while the list runs.
 - The bot never changes a lineup that another mode uses: Peak Challenge, Contest, Specialty Trial, Club Contest, Triple Clash, High School Trials, from 1.2.63 also the Peak Challenge defence. "every line-up is used by a guarded mode" means that all four lineups are taken: then it only plays tests that a friend's team shows. To free one: in the game open one of these modes and choose a lineup there that another mode uses anyway, then restart the game with PLAY and log in.
 - Since 1.2.34 the My list start display always shows what it is doing or why it stopped, and one impossible test no longer blocks the others.
 - Tests already confirmed by others or finished runs disappear from the list by themselves.
@@ -221,7 +226,7 @@ export function checkReport(r, ctx = {}) {
   }
   if (s.capture_on === false || s.garena_hud_on === false) add("capture_off", "Capture / \"HUD on Garena + capture\" is off", "Mods → turn on \"HUD on Garena + capture\". Then start the game with PLAY. Overlays, Help improve the sim and the account upload need it.");
   if (s.game_running && s.relay_running === false && /garena/.test(lower(s.target))) add("started_outside", "The game runs, but not through the client", `Close the game in ${bs ? "BlueStacks" : "LDPlayer"} and start it with PLAY in the client, so the client can read along.`);
-  if (s.hub_connected === false && /point|reward|role|rank|punkt|rolle|belohn|discord|upload|hub/.test(q)) add("no_hub", "No Hub account connected", "Profile → Connect Hub account (log in with Discord). Points, roles and the account upload need it.");
+  if (s.hub_connected === false && /point|reward|role|rank|punkt|rolle|belohn|discord|upload|hub/.test(q)) add("no_hub", "No Hub account connected", "Profile → Sign in with Discord (before version 1.2.72: Connect Hub account). Points, roles and the account upload need it.");
   if (s.hub_connected && s.join_rewards === false && /point|reward|role|punkt|rolle|belohn/.test(q)) add("rewards_off", "\"Join the rewards\" is off", "Settings → turn on \"Join the rewards\" so your test matches earn points.");
   if (v && older(v, "1.2.4") && /login|log in|anmeld|connect|verbind/.test(all)) add("old_redirect", `${v} can block the Garena login`, "Open the client, PLAY, wait, close the client normally (this removes the redirect). Then update the client.");
   return out;

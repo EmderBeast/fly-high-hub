@@ -20,11 +20,19 @@
 // mit den JP-Werten. Coach: nur die Nummer des Coaches wechselt (Level, Grundwerte und Positional Advantages bleiben). Substat: er fehlt bei
 // allen Spielern aus allen Teilen, mit perfekten Potentials und perfektem Coach.
 'use strict';
-const fs = require('fs'), os = require('os'), path = require('path'), vm = require('vm'), {Worker, isMainThread, parentPort, workerData} = require('worker_threads');
+const fs = require('fs'), os = require('os'), path = require('path'), vm = require('vm'), {Worker, isMainThread, parentPort, workerData} = require('worker_threads'), {spawnSync} = require('child_process');
 const ROOT = path.resolve(__dirname, '..', '..'), ALLE = ['b_jp_r', 'b_jp_p', 'b_jp_q', 'b_jp_b', 'b_g_r', 'b_g_p', 'b_g_q', 'b_g_b'];
-const MODES = {perfect: ['perfect', 'perfect'], avg: ['avg', 'perfect'], perfectC: ['perfect', 'avg'], avgC: ['avg', 'avg']}, BLOCK = 25, JP_ONLY = [8]; // Takeda ist nicht in Global
+const MODES = {perfect: ['perfect', 'perfect'], avg: ['avg', 'perfect'], perfectC: ['perfect', 'avg'], avgC: ['avg', 'avg']}, BLOCK = 25;
 const args = process.argv.slice(2), opt = (n, d) => { const i = args.indexOf(n); return i < 0 ? d : args[i + 1]; }, has = n => args.includes(n);
 const PAGE = path.resolve(opt('--seite', path.join(ROOT, 'cc/index.html'))), KEYS = has('--nur') ? opt('--nur', '').split(',') : ALLE, COACH = !has('--ohne-coach'); if (KEYS.some(k => !ALLE.includes(k))) throw new Error('--nur kennt: ' + ALLE.join(', '));
+
+// Die Zahlen liegen in cc/data/ (tools/cc-schlank.py): gelesen und geändert wird die Seite an einem Stück, danach teilt das Skript sie neu
+const lesen = () => require('../cc-seite.cjs')(p => fs.readFileSync(p === 'cc/index.html' ? PAGE : path.join(ROOT, p), 'utf8'));
+function schreiben(h) {
+  fs.writeFileSync(PAGE, h); if (PAGE !== path.join(ROOT, 'cc/index.html')) return;
+  for (const exe of ['python3', 'python']) { const r = spawnSync(exe, [path.join(ROOT, 'tools/cc-schlank.py')], {encoding: 'utf8'}); if (!r.error && r.status === 0) return; }
+  throw new Error('Eingetragen, aber noch nicht geteilt: bitte python3 tools/cc-schlank.py laufen lassen');
+}
 
 // ---------------------------------------------------------------- der Motor der Seite, ohne Browser
 function core(html) {
@@ -45,7 +53,7 @@ const teamV = h => Object.fromEntries([...h.matchAll(/(b_(?:jp|g)_[rpqb]): \{nam
 const whyOf = h => { const m = h.match(/^const BEST_WHY = (\{.*\});$/m); return {line: m[0], W: JSON.parse(m[1])}; };
 const version = h => (h.match(/HFH\.VERSION = '([^']+)'/) || ['', '?'])[1];
 function check() {
-  const h = fs.readFileSync(PAGE, 'utf8'), V = teamV(h), {W} = whyOf(h), c = {HFH: {}}; c.window = c; vm.createContext(c);
+  const h = lesen(), V = teamV(h), {W} = whyOf(h), c = {HFH: {}}; c.window = c; vm.createContext(c);
   for (const n of ['bestnotes.js', 'coachcmp_data.js', 'memcmp_data.js']) vm.runInContext(block(h, n), c);
   const st = (x, k) => x == null ? 'fehlt' : x.v == null || x.v === V[k] ? 'ok' : `alt (Stand ${x.v})`; let bad = 0;
   for (const k of KEYS) {
@@ -72,7 +80,7 @@ async function teams() {
       const cc = JSON.parse(JSON.stringify(Object.assign(A.verCC(Object.assign({}, A.S.cc)), {region: jp ? 'jp' : 'gl', jpUS: false, oppSpecialty: A.FIXED[k].opp})));
       res[k] = {cc, v: A.FIXED[k].v, opp: A.FIXED[k].opp, modes: Object.fromEntries(Object.entries(modes).map(([m, [pm, cm]]) => [m, JSON.parse(JSON.stringify(A.simTeamOf(A.fixedTeam(k, pm, cm))))]))};
     }
-    return {res, coaches: A.D().coaches.map(x => x.id)};
+    return {res, coaches: A.D().coaches.map(x => x.id), nurJp: Object.keys(HFH.GL_MISSING_COACH || {}).map(Number)};   // Kurosu und Takeda gibt es in Global nicht
   }, [KEYS, MODES]);
   await b.close(); srv.close(); return out;
 }
@@ -84,7 +92,7 @@ function jobsOf(T, HFH) {
   for (const k of KEYS) {
     const x = T.res[k], add = (id, team) => jobs.push({id: k + '|' + id, team: JSON.stringify(team), cc: x.cc});
     if (!COACH) add('perfect|' + x.modes.perfect.coach.id, x.modes.perfect); // nur das Team selbst, zum Vergleich mit den Substats
-    else for (const m of Object.keys(MODES)) for (const co of T.coaches) { if (!k.startsWith('b_jp') && JP_ONLY.includes(co)) continue; const t = JSON.parse(JSON.stringify(x.modes[m])); t.coach.id = co; add(m + '|' + co, t); }
+    else for (const m of Object.keys(MODES)) for (const co of T.coaches) { if (!k.startsWith('b_jp') && T.nurJp.includes(co)) continue; const t = JSON.parse(JSON.stringify(x.modes[m])); t.coach.id = co; add(m + '|' + co, t); }
     // the substats, in the team as it was searched
     const t0 = x.modes.perfect, rolls = {}, rOf = p => { const r = {}; for (const s of p.pot && p.pot.slots || []) for (const [q, n] of Object.entries(s && s.subs || {})) r[q] = (r[q] || 0) + (+n || 0); return r; };
     for (const p of members(t0)) for (const [q, n] of Object.entries(rOf(p))) rolls[q] = (rolls[q] || 0) + n;
@@ -114,7 +122,7 @@ async function run(N, TH, file) {
 
 // ---------------------------------------------------------------- eintragen
 function put(st) {
-  let h = fs.readFileSync(PAGE, 'utf8'); if (!st.keys) throw new Error('Der Zwischenstand ist von einer älteren Fassung dieses Werkzeugs. Bitte neu rechnen.');
+  let h = lesen(); if (!st.keys) throw new Error('Der Zwischenstand ist von einer älteren Fassung dieses Werkzeugs. Bitte neu rechnen.');
   const V = teamV(h), keys = st.keys, teamsNow = keys.map(k => V[k]).join('.'); // welche Reiter und ob mit Coach: wie gerechnet wurde, nicht wie das Eintragen aufgerufen wird
   if (st.sig.split(' ')[1] !== teamsNow) throw new Error(`Der Zwischenstand gehört zu anderen Teams (${st.sig}), die Seite hat ${teamsNow}. Bitte neu rechnen.`);
   if (st.ver !== version(h)) console.log(`Hinweis: gerechnet mit Version ${st.ver}, die Seite hat ${version(h)}. Wenn sich seitdem Regeln geändert haben, besser neu rechnen.`);
@@ -126,18 +134,18 @@ function put(st) {
     W[k].subv = subv; W[k].subV = st.meta[k].v;
     console.log(k.padEnd(7), (own / 1e6).toFixed(1), 'Mio. ·', Object.entries(modes.perfect).sort((a, b) => b[1] - a[1]).slice(0, 4).map(([c, v]) => `Coach ${c}${+c === st.meta[k].own ? '*' : ''} ${(Math.round((v / own - 1) * 1000) / 10 || 0).toFixed(1)} %`).join(', '), '·', subv.slice(0, 4).map(x => x[0] + ' ' + x[2]).join(', '));
   }
-  if (!st.coach) { fs.writeFileSync(PAGE, h.replace(line, () => 'const BEST_WHY = ' + JSON.stringify(W) + ';')); console.log('Substats eingetragen in', path.relative(process.cwd(), PAGE)); return; }
+  if (!st.coach) { schreiben(h.replace(line, () => 'const BEST_WHY = ' + JSON.stringify(W) + ';')); console.log('Substats eingetragen in', path.relative(process.cwd(), PAGE)); return; }
   const old = block(h, 'coachcmp_data.js'), a = old.indexOf('(function (root) { root.HFH.COACH_CMP = '), z = old.indexOf('; })(typeof window', a); if (a < 0 || z < 0) throw new Error('Abschnitt coachcmp_data.js sieht anders aus');
   // die anderen Reiter behalten ihre Zahlen, auch die Zahl ihrer Matches
   const vorher = JSON.parse(old.slice(a + '(function (root) { root.HFH.COACH_CMP = '.length, z)); for (const [k, t] of Object.entries(vorher.tabs)) if (!tabs[k]) tabs[k] = Object.assign({}, t, {n: t.n || vorher.N});
   const d = new Date(), out = {date: `${d.getDate()}.${d.getMonth() + 1}.${d.getFullYear()}`, ver: st.ver, N: st.n, tabs};
   h = h.replace(old, () => (old.slice(0, a) + '(function (root) { root.HFH.COACH_CMP = ' + JSON.stringify(out) + old.slice(z)).replace(/tools\/bestavg\/coachcmp\.js/, 'tools/cc/warum-daten.cjs'));
-  h = h.replace(line, () => 'const BEST_WHY = ' + JSON.stringify(W) + ';'); fs.writeFileSync(PAGE, h); console.log('eingetragen in', path.relative(process.cwd(), PAGE));
+  h = h.replace(line, () => 'const BEST_WHY = ' + JSON.stringify(W) + ';'); schreiben(h); console.log('eingetragen in', path.relative(process.cwd(), PAGE));
 }
 
 // Guter Ersatz: bis zu vier je Spieler, der beste zuerst; nur, wenn die Datei zu genau diesen Spielern gehört
 function putAlts(dir) {
-  const N = {r: 'receive', p: 'power', q: 'quick', b: 'block'}, h = fs.readFileSync(PAGE, 'utf8'), {line, W} = whyOf(h);
+  const N = {r: 'receive', p: 'power', q: 'quick', b: 'block'}, h = lesen(), {line, W} = whyOf(h);
   for (const k of KEYS) {
     const f = path.join(dir, `why_${k.slice(2, -2) === 'jp' ? 'jp' : 'gl'}_${N[k.slice(-1)]}.json`); if (!fs.existsSync(f)) { console.log(k.padEnd(7), 'keine Datei', f); continue; }
     const al = new Map(JSON.parse(fs.readFileSync(f, 'utf8')).rows.map(r => [r.id, r.al || []])), rows = W[k].rows;
@@ -145,7 +153,7 @@ function putAlts(dir) {
     for (const r of rows) r.al = al.get(r.id).slice(0, 4);
     console.log(k.padEnd(7), rows.map(r => r.al.length).join(' '), 'Ersatzleute je Spieler');
   }
-  fs.writeFileSync(PAGE, h.replace(line, () => 'const BEST_WHY = ' + JSON.stringify(W) + ';'));
+  schreiben(h.replace(line, () => 'const BEST_WHY = ' + JSON.stringify(W) + ';'));
 }
 
 (async () => {

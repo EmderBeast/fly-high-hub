@@ -33,10 +33,12 @@ const load = url => {
 const members = t => t ? [...Object.values(t.slots || {}), t.libero, ...(t.bench || [])].filter(Boolean) : [];
 const full = t => !!t && [1, 2, 3, 4, 5, 6].every(i => t.slots && t.slots[i] && ch(t.slots[i].id));
 const QW = (HFH.PVP && HFH.PVP.quickWinRatio) || 1.15, TOP = 5;
-// the page's engine for a worker: the bundle, the PvP match and the data, each an inline script of this page
+// the page's engine for a worker: the bundle and the PvP match (inline scripts of this page) and the game data, which the worker loads from
+// their own file (peak/data/raw.<hash>.js, tools/peak-schlank.py; already in the browser cache). window.HFH_RAW of the page would not do: loadData() adds to it.
 function workerSrc() {
   const find = mark => { const s = [...document.scripts].find(x => !x.src && x.textContent.slice(0, 400).indexOf(mark) >= 0); return s ? s.textContent : null; };
-  const srcs = [find('window.HFH = window.HFH || {};'), find('HFH Peak Challenge – PvP match'), find('window.HFH_RAW = ')];
+  const raw = document.querySelector('script[src^="data/raw."]');
+  const srcs = [find('window.HFH = window.HFH || {};'), find('HFH Peak Challenge – PvP match'), raw ? 'importScripts(' + JSON.stringify(raw.src) + ')' : find('window.HFH_RAW = ')];
   return srcs.every(Boolean) ? {srcs, dataJson: null} : null;
 }
 // the card pages' builds
@@ -101,7 +103,8 @@ function controller() {
     nPlayers: () => 8,
     hasInv: () => { const v = invData(); return v.pots.length > 0 || Object.keys(v.mems).length > 0; },
     invHint: () => T('Für „aus deinem Inventar“ trag unter „Inventar“ deine Teile und Memories ein (oder hol dein Konto aus dem HFH Client). Ohne sie rechnet die Seite nur „allgemein“.', 'For “from your inventory” enter your pieces and memories under “Inventory” (or take your account from the HFH Client). Without them the page only calculates “in general”.'),
-    load: () => Promise.all([load('/pot/data.js'), load('/pot/mem-data.js')]),
+    // peak-inv.js kommt nach dem ersten Blick und ist beim ersten Antippen vielleicht noch nicht da, peak-pot-data.js nur nach einem Fehler (tools/peak/lader.js)
+    load: () => Promise.all([load('/pot/data.js'), load('/pot/mem-data.js'), window.PEAK_POT || !HFH.lazy ? null : HFH.lazy('peak-pot-data.js').catch(() => null), INVM.potOf || !HFH.lazy ? null : HFH.lazy('peak-inv.js').then(HFH.invDa)]),
     makeEnv: async side => makeEnv(side),
     name: id => short(id), memName: id => (D.memById[id] || {}).name || String(id),
     head: id => { try { return headOf(id); } catch (e) { return ''; } },
@@ -118,12 +121,12 @@ function inject() {
   const res = v.querySelector('#results'); if (!res) return;
   const host = document.createElement('section'); host.id = 'tfHost'; host.className = 'tf'; host.setAttribute('data-noi18n', '');
   res.parentNode.insertBefore(host, res);
-  loading = loading || Promise.all([load('/hub/teamfit.css?v=1'), load('/hub/teamfit.js?v=2'), load('/hub/teamfit-ui.js?v=2')]);
+  loading = loading || Promise.all([load('/hub/teamfit.css?v=1'), load('/hub/teamfit.js?v=3'), load('/hub/teamfit-ui.js?v=2')]);
   loading.then(() => { if (host.isConnected) controller().attach(host); }, () => { loading = null; host.remove(); });
 }
 let queued = false;
 const later = () => { if (queued) return; queued = true; Promise.resolve().then(() => { queued = false; inject(); }); };
 const start = () => { const v = document.getElementById('view'); if (!v) return; new MutationObserver(later).observe(v, {childList: true}); inject(); };
 if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start); else start();
-HFH.peakGear = {makeEnv, controller: () => ctl};
+HFH.peakGear = {makeEnv, workerSrc, controller: () => ctl};
 })();

@@ -1,10 +1,9 @@
 // "Complete F2P guide": node tools/video/gen/f2p.cjs [YYYY-MM-DD] > tools/video/videos/f2p-<date>.json
-// Quellen: wiki/lib/rechner.js (Diamanten-Rechner preset(): übliche Einnahmen eines aktiven Spielers; Gacha MODELS/PULL_COST), wiki/lib/release.js (SP-Takt), cc/index.html BEST_WHY JP (wer in allen Bestteams steckt).
+// Quellen: wiki/lib/diacore.js (SOURCES: übliche Einnahmen eines aktiven Spielers, wie im Diamanten-Rechner), wiki/lib/rechner.js (Gacha MODELS/PULL_COST), wiki/lib/release.js (SP-Takt), cc/index.html BEST_WHY JP (wer in allen Bestteams steckt).
 const fs = require("fs"), path = require("path"); const HUB = path.resolve(__dirname, "../../..");
 const src = fs.readFileSync(path.join(HUB, "wiki/lib/rechner.js"), "utf8");
-const pre = src.match(/function preset\(\)\{[\s\S]*?return (\[[\s\S]*?\]);\n/)[1];
-const FREQ = { D: 1, W: 7, B: 14, M: 365.25 / 12 }, SRC = [];
-pre.replace(/([DWBM])\('([^']+)',(\d+)(,1)?\)/g, (_, f, n, a, v) => SRC.push({ f, n, a: +a, v: !!v, day: +a / FREQ[f] }));
+const C = require(path.join(HUB, "wiki/lib/diacore.js")), F = { daily: "D", "20h": "D", weekly: "W", biweekly: "B", monthly: "M" };
+const SRC = C.SOURCES.filter((s) => s.dia).map((s) => ({ f: F[s.f], n: s.n, a: s.dia, v: !!s.v, day: C.perDay([s]) }));
 const perDay = SRC.reduce((s, x) => s + x.day, 0);
 const COST = +src.match(/const PULL_COST = (\d+)/)[1];
 const m = src.match(/feat:\s*\{ base: ([\d.]+),\s*start: (\d+), add: ([\d.]+),\s*cap: (\d+) \}/), SP = { base: +m[1], start: +m[2], add: +m[3], cap: +m[4] };
@@ -14,7 +13,7 @@ const date = process.argv[2] || new Date().toISOString().slice(0, 10);
 const half = new Date(Date.parse(date) + 182 * 864e5).toISOString().slice(0, 10);
 const nSP = HFH_REL.chars.filter((x) => x.r === "SP" && x.inGl !== false && ((x.gl && x.gl >= date && x.gl <= half) || (!x.gl && x.jp && new Date(Date.parse(x.jp) + 180 * 864e5).toISOString().slice(0, 10) <= half && new Date(Date.parse(x.jp) + 180 * 864e5).toISOString().slice(0, 10) >= date))).length;
 const days90 = Math.round(p90 * COST / perDay), canGet = Math.floor(182 * perDay / (p90 * COST));
-const html = fs.readFileSync(path.join(HUB, "cc/index.html"), "utf8");
+const html = require("../../cc-seite.cjs")();
 const grab = (k) => { const i = html.indexOf(k + " = ") + k.length + 3; let d = 0, j = i, str = false, esc = false;
   for (; j < html.length; j++) { const ch = html[j]; if (str) { if (esc) esc = false; else if (ch === "\\") esc = true; else if (ch === '"') str = false; continue; }
     if (ch === '"') str = true; else if (ch === "{") d++; else if (ch === "}") { d--; if (!d) break; } } return JSON.parse(html.slice(i, j + 1)); };

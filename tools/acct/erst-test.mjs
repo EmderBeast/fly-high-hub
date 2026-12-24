@@ -15,9 +15,10 @@ await acct({ env, request: new Request(ORIGIN + "/api/acct/me") });
 raw.exec(`INSERT INTO users (id, name, avatar, created, seen) VALUES ('d1', 'Test', '', 1, 1)`);
 raw.prepare(`INSERT INTO sessions (th, uid, created, expires) VALUES (?, 'd1', 1, 9e15)`).run(await sha256("s".repeat(40)));
 
+class Ereignis { constructor(type) { this.type = type; } }
 // Ein Gerät mit eigenem Speicher; answer = Antwort auf die Frage „Welcher Stand soll gelten?“, down = diese Aufrufe scheitern
 async function device(store, answer) {
-  const M = new Map(Object.entries(store)), jobs = [], on = { win: [], doc: [] }, dev = { asked: 0, down: null, sent: 0 };
+  const M = new Map(Object.entries(store)), jobs = [], on = { win: [], doc: [] }, dev = { asked: 0, down: null, sent: 0, acct: 0 };
   let clock = Date.parse("2026-12-23T12:00:00Z"), nr = 0, visible = true, open = 0;
   const el = () => ({ style: {}, dataset: {}, isConnected: true, classList: { add() {}, remove() {}, toggle() {}, contains: () => false }, addEventListener() {}, setAttribute() {}, appendChild() {}, focus() {},
     set innerHTML(h) { this.html = h; }, get innerHTML() { return this.html || ""; }, querySelector(q) { return q === "[data-c]" ? null : el(); },
@@ -27,7 +28,7 @@ async function device(store, answer) {
     get: (_, p) => ({ getItem: k => M.get(k) ?? null, setItem: (k, v) => M.set(k, String(v)), removeItem: k => M.delete(k) })[p] });
   const later = (f, ms, again) => { jobs.push({ id: ++nr, t: clock + ms, f, ms: again && ms }); return nr; }, drop = id => { const i = jobs.findIndex(j => j.id === id); if (i >= 0) jobs.splice(i, 1); };
   const calm = async () => { for (let i = 0; i < 25; i = open ? 0 : i + 1) await new Promise(r => setImmediate(r)); };   // bis keine Anfrage mehr läuft
-  const w = { document: doc, localStorage: store2, location: { hostname: "fly-high-hub.pages.dev", hash: "" }, console, CustomEvent: class {}, dispatchEvent() {}, addEventListener: (t, f) => on.win.push([t, f]), hfhHubLang: () => "de",
+  const w = { document: doc, localStorage: store2, location: { hostname: "fly-high-hub.pages.dev", hash: "" }, navigator: {}, console, CustomEvent: Ereignis, Event: Ereignis, dispatchEvent: e => { if (e.type === "hfh:acct") dev.acct++; }, addEventListener: (t, f) => on.win.push([t, f]), hfhHubLang: () => "de",
     Date: class extends Date { constructor(...a) { super(...a.length ? a : [clock]); } static now() { return clock; } },
     setTimeout: (f, ms) => later(f, ms), setInterval: (f, ms) => later(f, ms, true), clearTimeout: drop,
     fetch: async (url, o = {}) => {
@@ -48,7 +49,8 @@ const HERE = { [TEAM]: "Geräte-Team", [LANG]: "en", [TEAMS]: '{"list":[1]}' }, 
 
 { reset(); const d = await device(HERE, "acc"); await d.start(null);
   ok(d.asked === 1 && d.M.get(TEAM) === "Konto-Team" && d.M.get(LANG) === "de" && same() && account(TEAMS) === '{"list":[1]}', "Konto-Stand gewählt: das Gerät hat ihn, Neues vom Gerät kommt dazu");
-  ok(backups().length === 1 && JSON.parse(backups()[0].data)[TEAM] === "Geräte-Team", "der alte Stand des Geräts liegt als Sicherung im Konto"); }
+  ok(backups().length === 1 && JSON.parse(backups()[0].data)[TEAM] === "Geräte-Team", "der alte Stand des Geräts liegt als Sicherung im Konto");
+  ok(d.acct > 0, "die Übersicht „Ich“ erfährt, dass sich beim Konto etwas getan hat (hfh:acct)"); }
 
 for (const [name, down] of [["die Sicherung", /POST .*backups$/], ["das Lesen des Kontos", /GET .*sync/]]) {
   reset(); const d = await device(HERE, "acc"); await d.start(down); await d.wait(80);
@@ -61,5 +63,14 @@ for (const [name, down] of [["die Sicherung", /POST .*backups$/], ["das Lesen de
 
 { reset(); const d = await device(HERE, "dev"); await d.start(/POST .*backups$/); await d.wait(30); d.down = null; await d.api().sync(); await d.wait(1);
   ok(account(TEAM) === "Geräte-Team" && d.asked === 1 && backups().length === 2 && JSON.parse(backups()[1].data)[TEAM] === "Konto-Team", "Stand des Geräts gewählt, „Jetzt abgleichen“ holt es nach: beide alten Stände sind gesichert"); }
+
+// Das Spielkonto ist auf beiden Seiten eingelesen: Diamanten, Pity und Potentials gelten von dort, wo es zuletzt geschah
+{ const L = "hfh:konto:last", R = "hfh:konto:res", A = "hfh:konto:active", P = "hfh:konto:pots", J = JSON.stringify, game = (t, n) => ({ [L]: J({ t, capT: t }), [R]: J({ t, res: { diamonds: n } }), [A]: J({ id: n }), [P]: J({ t, list: [n] }) });
+  for (const [name, here, acct, want] of [["hier später", 200, 100, 1], ["im Konto später", 100, 200, 2]]) {
+    reset(); for (const [k, v] of Object.entries(game(acct, 2))) raw.prepare(`INSERT INTO items (uid, k, v, rev, t) VALUES ('d1', ?, ?, 1, 1)`).run(k, v);
+    const d = await device({ ...HERE, ...game(here, 1) }, "acc"); await d.start(null); await d.wait(10);
+    const all = Object.keys(game(0, 0)), soll = game(want === 1 ? here : acct, want); ok(all.every(k => d.M.get(k) === soll[k] && account(k) === soll[k]) && d.M.get(LANG) === "de", `Spielkonto auf beiden Seiten eingelesen, ${name}: Gerät und Konto haben danach den neueren Stand`); }
+  reset(); for (const [k, v] of Object.entries(game(100, 2))) if (k !== P) raw.prepare(`INSERT INTO items (uid, k, v, rev, t) VALUES ('d1', ?, ?, 1, 1)`).run(k, v);
+  const d = await device({ ...HERE, ...game(200, 1) }, "acc"); await d.start(null); await d.wait(10); ok(account(P) === game(200, 1)[P] && account(R) === game(200, 1)[R], "auch wenn im Konto nur ein Teil davon liegt"); }
 
 console.log(bad ? `\n${bad} Fehler` : "\nalles ok"); process.exitCode = bad ? 1 : 0;

@@ -23,6 +23,9 @@
   const KONTER = [1, 3, 0, 2], AB = [5, 4, 4, 4];
   // Karten, die dem ganzen Team helfen, sobald sie selbst einen Punkt gemacht haben (R4 von Tanaka und Daichi). Für sie lohnt sich ein Punktmacher
   const MACHER = [1105, 1101];
+  // Wer den Block führen soll, wenn er dabei ist (Kuroo FF, Aone AS), wie in den gemessenen Bestteams: gegen Quick bis 11 % mehr Punkte. Bei allen anderen entscheidet das Spiel selbst:
+  // Der höhere Block führt. Den falschen festzulegen, kostet bis 37 % (tools/me/finder/LIESMICH.md)
+  const BLOCK = [5302, 5103];
   const ANKER = byte => 13.8 + byte * .03;   // gemessene Stärke der bekannten Bestteams, log(Punkte + 1 Mio.) in einem Byte
   const STUFEN = [4, 6, 8, 10, 12, 14], stufe = summe => Math.max(0, Math.min(5, Math.round((summe - 4) / 2)));   // alle Skill-Stufen zusammen -> Klasse im Modell
 
@@ -184,6 +187,18 @@
     }
     return [...L.values()].sort((p, q) => q.v - p.v).slice(0, n);
   }
+  // Ein Team aus der Liste (me/sparen.js strongest: gemessenes Bestteam mit deinem Ersatz darin, t = {main, s, subs, li, bank, tak}) als Team der Suche. null = lässt sich hier nicht abbilden
+  function ausListe(K, bank, b, t) {
+    if (!t || !t.tak || !t.li || t.s.some(id => !id)) return null;
+    const nr = id => K.ix.has(id) ? K.ix.get(id) : -1, e = t.s.slice(), r = [1, 1, 1, 1, 1, 1]; let z = [];
+    for (const [wann, raus, rein] of t.subs.slice().sort((p, q) => p[0] - q[0])) {
+      const k = e.indexOf(raus), w = Math.max(1, Math.min(4, wann)); if (k < 0) return null;
+      if (e[k] === t.s[k]) { e[k] = rein; r[k] = w; } else if (!z.length && w > r[k]) { z = [k, nr(e[k]), w]; e[k] = rein; } else return null;
+    }
+    const x = { b, m: nr(t.main), s: t.s.map(nr), e: e.map(nr), r, li: nr(t.li), lf: Math.max(0, LF.indexOf(t.tak.lf || 'off')), x: [], g: 0, z, f: K.macher.includes(nr(t.tak.fi)) ? Math.min(2, +t.tak.fp || 1) : 0, a: t.tak.cd ? 1 : 0 };
+    x.x = t.bank.map(nr).filter(i => bank.includes(i) && !x.e.includes(i) && !x.s.includes(i) && x.z[1] !== i);
+    return e.includes(t.main) && ![x.m, x.li, ...x.s, ...x.e, ...z.slice(1, 2)].some(i => i < 0) && new Set(x.s).size === 6 && new Set(x.e).size === 6 && !doppelt(K, x) ? x : null;
+  }
   // Immer zum besten Nachbarn, bis das Modell keinen besseren mehr kennt
   function klettern(K, O, W, x, lv, A, max = 40) {
     let v = schaetze(K, O, W, x, lv);
@@ -205,7 +220,7 @@
   // helfer rechnet (im Browser verteilt auf mehrere Worker):
   //   vorlagen(n) -> n bekannte Bestteams für dieses Konto [{x, v, m}] (m = was das Modell allein sagt)   klettern([{m, seed}] oder [{x}]) -> [{x, v}]   umfeld(x, n) -> die n besten Nachbarn laut Modell [{x, d}] (d = Abstand zu x)   spielen([{x, von, n}]) -> [[Punkte …]]
   // ende() = true: Zeit ist um, jetzt nur noch den Schluss spielen
-  async function rennen({ K, O, W, lv, A, b, helfer, matches = 5000, seed = 1, angreifer = 10, starts = 5, melde = () => {}, ende = () => false }) {
+  async function rennen({ K, O, W, lv, A, b, helfer, dazu = [], matches = 5000, seed = 1, angreifer = 10, starts = 5, melde = () => {}, ende = () => false }) {
     const rnd = zufall(seed), T = new Map(), schief = [0, 0, 0]; let gespielt = 0, runde = 0;
     // art 0 = Vorschlag des Modells, 1 = aus einem bekannten Bestteam, 2 = Nachbar eines Teams, das schon gespielt hat
     const rein = (x, p, s, art) => { if (!x || doppelt(K, x)) return; if (x.f && macher(K, x) < 0) x.f = 0; const k = schluessel(x); if (T.has(k)) return; T.set(k, { x, p, s, art, n: 0, sum: 0 }); };
@@ -221,6 +236,8 @@
     // Zwei Sorten Vorschläge: die bekannten Bestteams, auf dieses Konto gebracht, und was das Modell von selbst findet. Die besten zwölf Vorlagen klettern auch noch
     const vor = await helfer.vorlagen(24), zwoelf = vor.slice(0, 12), start = await helfer.klettern([...zwoelf.map(c => ({ x: c.x })), ...kopf.flatMap(([m]) => Array.from({ length: starts }, () => ({ m, seed: Math.floor(rnd() * 1e9) })))]);
     vor.forEach(c => rein(c.x, c.v, SM, 1)); zwoelf.forEach((c, i) => rein(start[i].x, c.v + start[i].v - c.m, SM, 1)); start.slice(zwoelf.length).sort((p, q) => q.v - p.v).forEach(c => rein(c.x, c.v, SM, 0));
+    // dazu = Teams, die mitspielen sollen, weil die Seite sie schon kennt: So ist das Ergebnis nie schwächer als sie
+    dazu.filter(x => x && (A.T || !x.a)).forEach(x => rein(x, schaetze(K, O, W, x, lv), SM, 1));
     // Alle Vorlagen und die besten Vorschläge spielen zwei Matches: Liegt die Schätzung bei diesem Konto insgesamt zu hoch oder zu niedrig?
     const alleT = [...T.values()], erste = [1, 0].map(a => alleT.filter(c => c.art === a).slice(0, a ? 36 : 24)); await spiele(erste.flat().map(c => ({ c, n: 2 })));
     for (const L of erste) if (L.length) schief[L[0].art] = L.reduce((a, c) => a + mittel(c) - c.p, 0) / L.length;
@@ -241,7 +258,9 @@
     // Was jede Karte bringt: Abstand zum besten Team ohne sie, das mindestens acht Matches hinter sich hat (d in log, negativ = so viel fehlt dann)
     const viel = [...T.values()].filter(c => c.n >= 8), hat = (x, i) => x.li === i || x.s.includes(i) || x.e.includes(i) || x.x.includes(i) || x.z[1] === i, top = rate(w);
     const ohne = [...new Set([...w.x.s, ...w.x.e, w.x.li, ...w.x.x, ...w.x.z.slice(1, 2)])].map(i => { const v = Math.max(...viel.filter(c => !hat(c.x, i)).map(rate)); return { i, d: v - top }; }).filter(o => isFinite(o.d)).sort((p, q) => p.d - q.d);
-    return { x: w.x, punkte, n, genau: 1.96 * streu / Math.sqrt(n) / punkte, gespielt, teams: T.size, ohne };   // genau = halbe Breite des 95-%-Bereichs als Anteil
+    // Dieselbe Zahl frischer Matches für das Team, das die Seite schon kannte: Um wie viel ist das gefundene besser?
+    let bekannt = 0; if (dazu[0]) { const R = schluessel(dazu[0]) === schluessel(w.x) ? [w.neu] : await helfer.spielen([{ x: dazu[0], von: 500000, n: Math.max(200, n) }]); bekannt = R[0].reduce((a, v) => a + v, 0) / R[0].length; }
+    return { x: w.x, punkte, n, dazu: bekannt, genau: 1.96 * streu / Math.sqrt(n) / punkte, gespielt, teams: T.size, ohne };   // genau = halbe Breite des 95-%-Bereichs als Anteil
   }
 
   // ---------------------------------------------------------------- Aus Platznummern wird ein vollständiges Team für den Simulator
@@ -272,7 +291,7 @@
       const g = M.haupt[reg][m][x.b], h = g[x.g || 0] || g[0], H = [...Object.values(t.slots), ...t.bench].find(p => p.id === m);
       if (!(stand(x.m) || {}).id) { H.pot = klon(M.pots[h[0]]); H.memory = h[1] ? { id: h[1], lv: 5 } : null; }
       const pos = ch(m).pos; t.coach = { id: h[2], lv: 3, level: 15, basic: 210, rating: 0, pas: M.pas[h[2] === 1 ? 'quick' : 'sonst'].map(q => ({ pos: q[0] || pos, t: q[1], v: q[2].slice() })), target: m };
-      t.opening = [m, m, m, m]; t.attackRest = m; const f = [4, 3, 2].find(k => ch(t.slots[k].id).pos === 'MB'); t.blockLead = f ? t.slots[f].id : null;
+      t.opening = [m, m, m, m]; t.attackRest = m; t.blockLead = BLOCK.find(q => [...Object.values(t.slots), ...t.bench].some(p => p.id === q)) || null;
       return Object.assign(t, werte ? klon(werte) : {});
     }
     // Was im Konto für jedes Team gilt: Cheers, Sammlungs-Bonds, Sterne der Team-Bonds. Genauso rechnet der CC-Simulator (simTeamOf in cc/index.html), damit dort
@@ -292,5 +311,5 @@
 
   // mulberry32: gleicher Startwert, gleiche Folge
   const zufall = a => () => { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
-  return { POS, LF, BOSS, KONTER, AB, ANKER, STUFEN, stufe, tabelle, plan, merkmale, schaetze, gewichte, kopie, drehe, schluessel, doppelt, macher, kader, nachbarn, anfang, anpassen, vorlagen, klettern, umfeld, rennen, bauer, zufall };
+  return { POS, LF, BOSS, KONTER, AB, ANKER, STUFEN, stufe, tabelle, plan, merkmale, schaetze, gewichte, kopie, drehe, schluessel, doppelt, macher, kader, nachbarn, anfang, anpassen, vorlagen, ausListe, klettern, umfeld, rennen, bauer, zufall };
 });

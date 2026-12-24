@@ -123,7 +123,7 @@ class Runner {
   constructor(env, opt) {
     this.env = env; this.opt = opt || {}; this.run = env.mode === 'peak' ? RUN_PEAK : RUN_CC;
     this.cache = new Map(); this.ws = []; this.idle = []; this.queue = []; this.pend = new Map(); this.k = 0;
-    this.done = 0; this.err = 0; this.stopped = false; this.chunk = env.mode === 'peak' ? 20 : 25;
+    this.done = 0; this.sure = 0; this.err = 0; this.stopped = false; this.chunk = env.mode === 'peak' ? 20 : 25;
   }
   async init() {
     const env = this.env, W = env.worker && typeof Worker !== 'undefined' && typeof Blob !== 'undefined' ? env.worker() : null;
@@ -171,8 +171,10 @@ class Runner {
     const go = c.busy.then(async () => {
       if (c.v.length >= n && (!wantPer || c.per)) return;
       const from = wantPer && !c.per ? 0 : c.v.length, qw = this.env.qw ? this.env.qw(T) : null, parts = [];
+      // values of a Quick Win are certain, no match is played for them: counted apart, so that nobody says "from 300 matches" (24.12.2026)
+      const sure = (j0, j1) => { let k = 0; if (qw && qw.some(Boolean)) for (let j = j0; j < j1; j++) if (qw[j % qw.length]) k++; return k; };
       for (let a = from; a < n; a += this.chunk) parts.push(this.chunkRun(str, off + a, off + Math.min(n, a + this.chunk), !!wantPer, qw)
-        .then(r => { this.done += r.v.length; this.err += r.err || 0; if (this.opt.onTick) this.opt.onTick(this.done); return r; }));
+        .then(r => { this.done += r.v.length; this.sure += sure(off + a, off + Math.min(n, a + this.chunk)); this.err += r.err || 0; if (this.opt.onTick) this.opt.onTick(this.done); return r; }));
       const rs = await Promise.all(parts);
       const v = from ? c.v.slice() : [], per = wantPer ? {} : c.per;
       for (const r of rs) { for (const x of r.v) v.push(x);

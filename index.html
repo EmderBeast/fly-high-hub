@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<link rel="icon" href="/favicon.ico" sizes="any"><link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png"><link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="icon" href="/favicon.ico" sizes="any"><link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png"><link rel="apple-touch-icon" href="/apple-touch-icon.png"><script>(function(w){var o=w,f;try{if(w.parent.hfhF)o=w.parent}catch(e){}f=o.hfhF=o.hfhF||[];function g(e){if(!/^(IMG|VIDEO|SOURCE)$/.test(e.target&&e.target.nodeName))f.push([e,w])}w.addEventListener("error",g,true);w.addEventListener("unhandledrejection",g)})(window)</script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Fly High Hub – HFH Wiki, CC Simulator and Peak Challenge for Haikyu!! Fly High</title>
@@ -13,12 +13,13 @@
 <meta property="og:url" content="https://fly-high-hub.pages.dev/">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Fly High Hub">
-<meta property="og:image" content="https://fly-high-hub.pages.dev/img/share/wiki-home.jpg">
+<meta property="og:image" content="https://fly-high-hub.pages.dev/img/share/wiki-home.jpg?v=873d61">
 <meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="theme-color" content="#0b1c27">
+<meta name="theme-color" content="#13131b">
 <link rel="manifest" href="/manifest.webmanifest">
 <meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black"><meta name="apple-mobile-web-app-title" content="Fly High Hub">
+<script>if (/\bLeiste\/\d/.test(navigator.userAgent)) document.documentElement.setAttribute("data-leiste", "app");</script><!-- Android-App ab 2.7: Leiste unten kommt von der App -->
 <link rel="stylesheet" href="/fonts/fonts.css">
 <link rel="stylesheet" href="hub/theme.css">
 <link rel="stylesheet" href="hub/shell.css">
@@ -29,7 +30,7 @@
 <body>
 <nav id="top" aria-label="Fly High Hub">
   <button type="button" class="ibtn menubtn" id="menuBtn" aria-controls="side" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6.5h16M4 12h16M4 17.5h16"/></svg></button>
-  <a class="brand" href="#wiki/home"><img src="/favicon-32.png" alt=""><span>Fly <b>High</b> Hub</span></a>
+  <a class="brand" href="#wiki/home" aria-label="Fly High Hub"><svg viewBox="0 0 31 24" aria-hidden="true"><path d="M1.4 22.4h6.4l1.98-4.4h-6.4zM4.5 15.5h9.6l1.98-4.4h-9.6zM7.6 8.6h11.2l1.98-4.4h-11.2z"/><circle cx="25.9" cy="5.4" r="4.4"/></svg><span>Fly <b>High</b> Hub</span></a>
   <div id="crumbs" role="navigation" aria-label="Breadcrumb"></div>
   <button type="button" class="ibtn" id="searchBtn"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg><span class="lg" id="searchLbl">Search</span><kbd aria-hidden="true">Ctrl K</kbd></button>
   <div id="topopts"></div>
@@ -42,7 +43,7 @@
 <aside id="side" aria-label="Menu"></aside>
 <div id="prefs"></div>
 <div id="shade"></div>
-<main id="main"><h1 id="pgH1" class="vh">Fly High Hub: wiki, team simulators and tier lists for Haikyu!! Fly High</h1><div id="load"><div class="sk" aria-hidden="true"><b class="sk-h"></b><b class="sk-l"></b><span class="sk-row"><b></b><b></b><b></b><b></b></span><b class="sk-big"></b></div><div class="sk-txt"><i></i><span id="loadTxt"></span></div></div><section id="area" aria-live="polite"></section></main>
+<main id="main"><h1 id="pgH1" class="vh">Fly High Hub: wiki, team simulators and tier lists for Haikyu!! Fly High</h1><div id="load"><div class="sk" aria-hidden="true"><b class="sk-h"></b><b class="sk-l"></b><span class="sk-row"><b></b><b></b><b></b><b></b></span><b class="sk-big"></b></div><div class="sk-txt"><i></i><span id="loadTxt"></span></div></div><section id="area" aria-live="polite"></section><noscript><div style="max-width:720px;margin:0 auto;padding:24px 16px;line-height:1.7"><p>The simulators need JavaScript. These pages work without it:</p><p><a href="/tier-list/">Tier lists</a> · <a href="/best-teams/">Best teams</a> · <a href="/players/">Players</a> · <a href="/memories/">Memories</a> · <a href="/bonds/">Bonds</a> · <a href="/schools/">Schools</a> · <a href="/coaches/">Coaches</a> · <a href="/collections/">Collections</a> · <a href="/banners/">Banners</a> · <a href="/release-plan/">Release plan</a> · <a href="/codes/">Gift codes</a> · <a href="/club-contest/">Club Contest schedule</a> · <a href="/exercising/">Exercising answers</a></p></div></noscript></main>
 <nav id="bottom" aria-label="Sections"></nav>
 <script>
 // Adressen bleiben wie bisher "#<app>/<seite>" (wiki, cc, peak): Bot, Discord-Links, Teilen-Seiten und guide.js hängen daran.
@@ -59,6 +60,8 @@ const PAGES = {
   me:   ["for-you","save","pick","banners","jp-preview","meta","club","leaderboard","compare"],
   com:  ["feed"]
 };
+// Zuletzt verlangte Adresse: Die Hülle klickt eine Unterseite erst nach dem Laden der App an. Mit diesem Merker zeichnet die Peak-Seite gleich die richtige (tools/peak/lader.js)
+window.hfhZiel = location.hash; addEventListener("hashchange", () => { window.hfhZiel = location.hash; });
 // Alte deutsche Adressen (bis 10.12.2026) leiten auf die englischen weiter, damit Links aus Bot und Discord weiter gehen
 const OLD = {
   wiki: { "startseite":"home", "spieler":"players", "schulen":"schools", "banner":"banners", "kommende-events":"events", "formel":"formula", "herkunft":"sources", "auswechslung":"substitutions", "sim-genauigkeit":"sim-accuracy", "diamanten-rechner":"diamond-calculator", "gacha-rechner":"gacha-calculator", "exercising-fragen":"exercising-questions", "exercising-karten":"exercising-cards" },
@@ -67,24 +70,25 @@ const OLD = {
 };
 </script>
 <script>
-// Die Kurzhilfe steht nur auf Unterseiten. Wer auf der Startseite beginnt, holt sie erst nach dem Wiki, sonst teilen sich beide die Leitung.
+// Die Kurzhilfe steht nur auf Unterseiten. Wer auf der Startseite beginnt, holt sie erst mit der ersten Berührung (wiki/index.html, vorholen) oder der ersten Unterseite (hub/pagehead.js).
 (function () {
   let da = false, tab = null;
   const hol = () => { if (da) return; da = true; const s = document.createElement("script"); s.src = "guide/guide.js"; s.onload = () => { if (window.HFHHead) HFHHead.draw(); }; document.head.appendChild(s); };
   try { tab = localStorage.getItem("hfh3in1:tab"); } catch (e) {}   // ohne Adresse öffnet der Hub die zuletzt benutzte App
   if (location.hash.length > 1 ? !/^#(wiki|(wiki\/)?(home|startseite))$/.test(location.hash) : tab && tab !== "wiki") return hol();
-  addEventListener("load", hol); addEventListener("hashchange", hol);
+  window.hfhHilfe = hol;
 })();
 </script>
 <script src="hub/stats.js"></script>
-<script src="hub/android-sync.js?v=4"></script>
-<script src="hub/account.js?v=3"></script>
-<script src="hub/wrong.js"></script>
+<script src="hub/login.js"></script>
+<script src="hub/wrong-knopf.js"></script>
 <script src="hub/calendar.js"></script>
 <script src="hub/shell.js"></script>
+<script src="hub/handy.js"></script>
 <script src="hub/pwa.js"></script>
 <script src="chat/chat.js" defer></script>
 <script src="hub/pagehead.js" defer></script>
 <script src="search/search.js" defer></script>
+<script src="status/hint.js" defer></script>
 </body>
 </html>

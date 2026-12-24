@@ -1,4 +1,4 @@
-/* „Stimmt nicht?“ auf jeder Hub-Seite (hub/wrong.js), im echten Browser und mit dem echten Dienst (23.12.2026).
+/* „Stimmt nicht?“ auf jeder Hub-Seite (hub/wrong-knopf.js, Fenster in hub/wrong.js), im echten Browser und mit dem echten Dienst (23.12.2026).
    node tools/hub/stimmt-nicht-test.cjs [hub-root]   (braucht playwright, rund 60 s)
 
    Es geht NIE eine Meldung an die echte Seite: der Test startet einen eigenen Server auf 127.0.0.1. Dort antwortet functions/api/client/feedback.js
@@ -20,10 +20,7 @@ const LIMIT = 2000;
 
 // ---------- Der echte Dienst mit einer Datenbank im Arbeitsspeicher (wie tools/client/feedback-test.mjs) ----------
 async function dienst() {
-  const { DatabaseSync } = require("node:sqlite"), raw = new DatabaseSync(":memory:");
-  const stmt = (sql, args = []) => ({ bind: (...a) => stmt(sql, a), first: async () => raw.prepare(sql).get(...args) ?? null, all: async () => ({ results: raw.prepare(sql).all(...args) }),
-    run: async () => { const r = raw.prepare(sql).run(...args); return { meta: { changes: r.changes, last_row_id: Number(r.lastInsertRowid) } }; } });
-  const db = { prepare: sql => stmt(sql), batch: async l => { const out = []; for (const s of l) out.push(await s.run()); return out; } };
+  const { fakeD1 } = await import(pathToFileURL(path.join(ROOT, "tools/client/d1.mjs"))), { db, raw } = fakeD1({ slow: false });
   raw.exec("CREATE TABLE users (id TEXT PRIMARY KEY, name TEXT, avatar TEXT); CREATE TABLE client_tokens (id INTEGER PRIMARY KEY, th TEXT, uid TEXT, seen INTEGER); CREATE TABLE sessions (th TEXT PRIMARY KEY, uid TEXT, expires INTEGER)");
   const { onRequest } = await import(pathToFileURL(path.join(ROOT, "functions/api/client/feedback.js")));
   return { post: (body, ip, head = { "content-type": "application/json" }) => onRequest({ env: { ACCOUNTS_DB: db }, request: new Request("http://x/api/client/feedback", { method: "POST", headers: { "cf-connecting-ip": ip, ...head }, body }) }),
@@ -58,13 +55,28 @@ async function kern() {
   ok(x.ok && row.page === a.page && row.version === a.version && row.kind === "bug" && !row.uid && !row.name, "der echte Dienst nimmt sie an, ohne Konto und Name");
   ok(!/\[(number|email)\]/.test(row.text), "Datumsangaben kommen heil an: " + JSON.stringify(row.text.split("\n")[1]));
   // Das Fenster warnt genau dann, wenn der echte Dienst etwas schwärzt. Bausteine in allen Paaren: der eine Nachbar darf den anderen nicht verdecken
-  const teile = ["https://discord.com/channels/123456789012345678/1", "https://youtu.be/12345678901", "12/16/2026", "2026-12-23", "2026-12-23 12:00", "12 34 56 78 90 12", "+49 170 1234567", "x.org/a/1234567890123", "me@example.org", "120 500 98 200", "12 %", "discord.gg/1234567890123", "(www.youtube.com/watch?v=1234567890123)"];
+  const teile = ["https://discord.com/channels/123456789012345678/1", "https://youtu.be/12345678901", "12/16/2026", "2026-12-23", "2026-12-23 12:00", "12 34 56 78 90 12", "+49 170 1234567", "x.org/a/1234567890123", "me@example.org", "120 500 98 200", "12 %", "discord.gg/1234567890123", "(www.youtube.com/watch?v=1234567890123)",
+    "02-2012-3456", "12/2026 - 01/2027", "25-20 27-25 15-13", "924000000", "UID", "téléphone", "Score", "Match 3-1 25-20 25-18", "seit 12/2026 25"];
+  const zeilen = f => { const t = fs.readFileSync(path.join(ROOT, f), "utf8"), a = t.indexOf("// >>> Nummern schwärzen"), z = t.indexOf("// <<<", a); return a > 0 && z > a ? t.slice(a, z).split("\n").map(s => s.trim()).join("\n") : f; };
+  ok(zeilen("functions/api/client/feedback.js") === zeilen("hub/wrong.js"), "Fenster und Dienst schwärzen mit denselben Zeilen");
   let nr = 0; const falsch = [];
   for (const a of teile) for (const z of teile) for (const mitte of [" ", "-", ", "]) {
     const text = a + mitte + z; await D.post(JSON.stringify({ text }), `10.3.${nr >> 8}.${nr++ & 255}`); const da = D.liste().pop().text;
-    if ((W.blacked(text) || "") !== (da.includes("[email]") ? "mail" : da.includes("[number]") ? "number" : "")) falsch.push(text + " → " + da);
+    if ((W.blacked(text) || "") !== (da.includes("[email]") ? "mail" : /\[number\]|\dx{6}/.test(da) ? "number" : "")) falsch.push(text + " → " + da);
   }
   ok(!falsch.length && W.blacked(teile[5]) === "number" && !W.blacked(teile[0]) && !W.blacked(r.text), `was der Dienst schwärzt, weiß das Fenster vorher (${nr} Texte) ${falsch.slice(0, 3).join(" | ")}`);
+  // Was lesbar bleibt (der Beleg), wovon nur die Millionen bleiben (neun Ziffern: Punkte oder Telefon, das sieht man nicht) und was ganz geschwärzt wird
+  const lesbar = ["Match 3-1 25-20 25-18 22-25 25-23", "25-20 25-18 12-10", "5-3 5-4 5-2", "30-28 21-23 16-16", "seit 12/2026 25 Pulls", "seit 12/2026 120 Pulls", "12/2026 10 Uhr", "924.000.000 und 924,000,000", "924M", "Score: https://youtu.be/abc 12.345.678"],
+    halb = { "Score 924000000": "Score 924xxxxxx", "Score: https://youtu.be/abc 924000000": "Score: https://youtu.be/abc 924xxxxxx", "Pontuação 924 000 000": "Pontuação 924xxxxxx", "Meine Punkte fehlen, schreib mir: 151234567": "Meine Punkte fehlen, schreib mir: 151xxxxxx", "sim, 912345678": "sim, 912xxxxxx", "ID: 123456789 score 50": "ID: 123xxxxxx score 50", "912 345 678": "912xxxxxx", "02/2034 567": "022xxxxxx" },
+    schwarz = ["02-2012-3456", "02-2026-3456", "02/2026 345678", "12-34 56-78 90-12", "+49 170 1234567", "+49 170 123", "06 12 34 56 78", "1234567890"], anders = [];
+  for (const [text, soll] of [...lesbar.map(x => [x, x]), ...Object.entries(halb), ...schwarz.map(x => [x, "[number]"])]) {
+    await D.post(JSON.stringify({ text: text + " ." }), `10.4.0.${nr++ & 255}`); const da = D.liste().pop().text; if (da !== soll + " ." || (W.blacked(text) === "number") !== (soll !== text)) anders.push(text + " → " + da);
+  }
+  ok(!anders.length, `Spielstände, Monate und Punkte mit Trennzeichen bleiben lesbar, Nummern von Leuten nicht (${nr}) ${anders.join(" | ")}`);
+  // Das Fenster rechnet am fertigen Text: Name der Seite, Text und Zitat stehen dort zusammen, färben aber nicht aufeinander ab
+  const an = []; for (const [mehr, soll] of [[{ text: "Score 924.000.000", quote: "" }, false], [{ text: "Meine Punkte", quote: "924000000" }, true], [{ text: "Score 924000000", quote: "" }, true], [{ text: "falsch", quote: "25-20 27-25" }, false], [{ name: "Konto 123 456 789 0", text: "Score stimmt nicht", quote: "" }, false]]) {
+    const m = { ...r, ...mehr }; await D.post(JSON.stringify(W.payload(m)), `10.5.0.${nr++ & 255}`); const da = D.liste().pop().text.split("\nSeite: ")[0]; if ((W.warns(m) === "number") !== soll || /\[number\]|\dx{6}/.test(da) !== soll) an.push(JSON.stringify(mehr) + " → " + da); }
+  ok(!an.length, "Warnung im Fenster = was der Dienst an Text und Zitat schwärzt " + an.join(" | "));
   // Markierte Tabellenzeilen: die Zellen kommen mit Tabulator, die Zeilen mit Umbruch. Ohne Trenner sähe „12 345 678 90“ wie eine Telefonnummer aus
   const tab = W.payload({ ...r, quote: "KENMA\t120500\t98200\t4300\nOIKAWA\t118000\t97000\n12\n345\n678\n90" }); await D.post(JSON.stringify(tab), "10.0.0.3");
   ok(!/\[number\]/.test(D.liste().pop().text) && tab.text.includes("120500 | 98200 | 4300") && tab.text.includes("12 | 345 | 678 | 90"), "markierte Tabellenzeile kommt mit allen Zahlen an: " + (/„(.*)“/.exec(tab.text) || [])[1]);
@@ -122,9 +134,20 @@ const entwuerfe = p => p.evaluate(() => Object.keys(sessionStorage).filter(k => 
 const rahmenAn = p => p.evaluate(() => getComputedStyle(document.querySelector("#wrong .wy label")).outlineStyle !== "none");
 const auf = async (p, ort) => { const k = await bis(p, () => knopf(p, ort)); await k.scrollIntoViewIfNeeded(); await k.click(); await D_.box(p).waitFor({ state: "visible" }); return k; };
 
+// Das Fenster lädt erst beim Antippen: ohne Netz sagt der Knopf das drei Sekunden lang, danach geht es wieder. Die Seite schreibt selbst mit, was wann am Knopf steht
+const ohneNetz = async b => {
+  const { p, c } = await start(b, "ohneNetz", PC, "me/pick"); await zeige(p, "me/pick"); let zu = true; await p.route("**/hub/wrong.js", r => zu ? r.abort() : r.continue()); const k = await bis(p, () => knopf(p, "kopf"));
+  await k.evaluate(e => { window.stand = []; const s = e.lastElementChild, da = () => { const t = s.textContent, l = stand[stand.length - 1]; if (!l || l[0] !== t) stand.push([t, performance.now()]); }; da(); new MutationObserver(da).observe(s, { childList: true, characterData: true, subtree: true }); });
+  await k.click(); const v = await bis(p, () => k.evaluate(() => stand), x => x && x.length > 2) || [], W0 = W.TX.en;
+  ok(v.map(x => x[0]).join() === [W0.btn, "No connection", W0.btn].join() && v[2][1] - v[1][1] > 2500, `ohne Verbindung steht es am Knopf und bleibt dort ${Math.round((v.length > 2 ? v[2][1] - v[1][1] : 0) / 100) / 10} s stehen: ${v.map(x => x[0]).join(" → ")}`);
+  zu = false; await k.click(); await D_.box(p).waitFor({ state: "visible" }); ok(true, "der nächste Tipp öffnet das Fenster"); await c.close();
+};
+
 // Ganzer Weg mit der Maus: zu kurz, senden, danke, Zitat
 const maus = async b => {
-  const { p, c, l } = await start(b, "maus", PC, "cc/lineup"); await zeige(p, "cc/lineup"); await auf(p, "kopf");
+  const { p, c, l } = await start(b, "maus", PC, "cc/lineup"); await zeige(p, "cc/lineup"); const geladen = () => p.evaluate(() => !!window.HFHWrongFenster), vorher = await geladen(); await auf(p, "kopf");
+  ok(!vorher && await geladen(), "das Fenster (hub/wrong.js) lädt erst, wenn jemand den Knopf antippt");
+  ok(await p.evaluate(w => Object.keys(w).every(k => { const x = HFHWrong.TX[k]; return x && x.btn === w[k] && ["tip", "end", "side", "off"].every(q => x[q]); }), Object.fromEntries(Object.keys(W.TX).map(k => [k, W.TX[k].btn]))), "Knopf und Fenster heißen gleich, alle Texte am Knopf in fünf Sprachen");
   const t = W.TX.en, ver = await p.evaluate(() => document.querySelector("main iframe.on").contentDocument.querySelector(".snav-ver").textContent.trim().replace(/^Version /, ""));
   ok(/Page: CC simulator/.test(await p.locator("#wrong .wp").innerText()), "das Fenster nennt die Seite");
   ok(await p.locator("#wrong .h-btn.main:visible").count() === 1 && await p.locator("#wrong .wy label").count() === 4, "vier Gründe, genau ein Hauptknopf");
@@ -258,7 +281,7 @@ const sprachen = async (b, vp, sprache) => {
   await new Promise(f => server.listen(0, "127.0.0.1", f)); BASE = `http://127.0.0.1:${server.address().port}`; const b = await chromium.launch();
   try {
     const halb = Math.ceil(SEITEN.length / 2);
-    await Promise.all([seiten(b, PC, SEITEN.slice(0, halb)), seiten(b, HANDY, SEITEN.slice(0, halb)), maus(b), fehler(b), zweiteAdresse(b), vorschau(b)]);
+    await Promise.all([seiten(b, PC, SEITEN.slice(0, halb)), seiten(b, HANDY, SEITEN.slice(0, halb)), maus(b), ohneNetz(b), fehler(b), zweiteAdresse(b), vorschau(b)]);
     await Promise.all([seiten(b, PC, SEITEN.slice(halb)), seiten(b, HANDY, SEITEN.slice(halb)), tastatur(b), handy(b)]);
     await Promise.all([sprachen(b, HANDY, "de"), sprachen(b, HANDY, "fr"), sprachen(b, { width: 360, height: 640 }, "es"), sprachen(b, { width: 1920, height: 1080 }, "pt"), sprachen(b, { width: 2560, height: 1440 }, "de")]);
   } catch (e) { bad++; console.error(e); }

@@ -1,6 +1,6 @@
 # Fly High Hub – was es auf der Seite gibt und wie man es benutzt
 
-Adresse: https://fly-high-hub.pages.dev/ . Oben steht die Hauptleiste mit den Bereichen CC (Club Contest), Peak (Peak Challenge), Team Builder, Diamonds & pulls, Characters, Events & codes, Exercising, Client und More; darunter bzw. links die Seiten des Bereichs. Am Handy liegt die Leiste unten (Home, CC, Peak, Builder, More). Die Suche oben findet jede Seite, jeden Spieler und jede Memory. Sprache und Ansicht (Einsteiger oder Pro) stellt man oben um, unter Anpassen lassen sich Reiter und Reihenfolge selbst wählen. Gespeichertes (Teams, Inventar, Sprache) liegt im eigenen Browser; wer sich mit Discord anmeldet, hat es auf allen Geräten.
+Adresse: https://fly-high-hub.pages.dev/ . Oben steht die Hauptleiste mit den Bereichen CC (Club Contest), Peak (Peak Challenge), Team Builder, Diamonds & pulls, Characters, Events & codes, Exercising, Client und More; darunter bzw. links die Seiten des Bereichs. Am Handy liegt die Leiste unten ({{HANDY}}), alles andere, auch der Team Builder, steht im Menü ☰ oben. „My team“ öffnet die eigenen Tipps, „Me“ die eigenen Karten, den Sparplan, das Konto und die Einstellungen. Die Suche oben findet jede Seite, jeden Spieler und jede Memory. Sprache und Ansicht (Einsteiger oder Pro) stellt man oben um, unter Anpassen lassen sich Reiter und Reihenfolge selbst wählen. Gespeichertes (Teams, Inventar, Sprache) liegt im eigenen Browser; wer sich mit Discord anmeldet, hat es auf allen Geräten.
 
 ## 1. Alle Seiten (Adresse = https://fly-high-hub.pages.dev/#…)
 {{SEITEN}}
@@ -23,12 +23,13 @@ Simuliert Peak-Matches (PvP, ein Satz bis 5 Punkte): eigenes Angriffsteam mit We
 - **Punkte pro Sieg**: Formel und Beispiele in 12-peak.md. Der Faktor darin ist nicht die Siegchance, sondern der Anteil, den man bekommt: je stärker der Gegner, desto größer.
 
 ## 4. Konto in die Seite holen
-- **HFH Client** (Windows, für LDPlayer, Seite #client/download): holt Konto und Teams aus dem Spiel in den Hub, dazu Live-Anzeigen, Clips und Team Coach. Fragen und Hilfe im Discord-Kanal #client-feedback.
+- **HFH Client** (Windows, für LDPlayer 9/14 und BlueStacks 5, Seite #client/download): holt Konto und Teams aus dem Spiel in den Hub, dazu Live-Anzeigen, Clips und Team Coach. Fragen und Hilfe im Discord-Kanal #client-feedback.
 - **Android-App** (Seite #scan/app): liest das eigene Konto beim Login ein.
 - Ohne Programm: Team-Scanner (Foto der Aufstellung, #scan/team), Potential-Teile aus Screenshots im Inventar, oder alles von Hand unter „Meine Karten“ (#scan/account).
 
 ## 5. Typische Fragen
 - „Wo sehe ich X?“ → Seite aus der Liste oben mit Namen und Link nennen, Schritt für Schritt.
 - „Wie teste ich mein Team?“ → CC: #cc/lineup → Spieler setzen → Simulieren; Peak: #peak/lineup → Gegner aus der Meta „Als Gegner“ → Simulieren.
+- „Ist der Hub, der Bot oder der Web-Chat gerade kaputt?“ → https://fly-high-hub.pages.dev/status/ zeigt, was läuft, was nicht und seit wann.
 - Funktion unklar oder „was ist neu?“ → search_wiki „<Funktion> update“ (Änderungsprotokoll, neuere Einträge gelten vor älteren).
 - Zahlen der Seite sind Simulationen mit voll ausgebauten Spielern, wenn nichts anderes steht; kleine Unterschiede (unter etwa 2 % in CC, unter etwa 0,3 Punkten pro Satz in Peak) sind Rauschen.

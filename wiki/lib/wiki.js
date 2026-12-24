@@ -93,7 +93,6 @@ window.HFH_JPCHG.params = {
   const W = {
     de: {
       wiki: "Wiki", home: "Startseite", players: "Spieler", memories: "Memories", coaches: "Coaches", schools: "Schulen", bonds: "Bonds", banners: "Banner",
-      welcome: "Willkommen im Fly High Hub", intro: "Das inoffizielle Nachschlagewerk zu HAIKYU!! FLY HIGH – Spieler, Skills, Memories, Coaches, Schulen, Bonds und Banner, direkt aus den Spieldaten.",
       searchHint: "Durchsuchen", articles: (n) => `${nf(n)} Artikel`, cats: "Kategorien", latest: "Neueste Spieler", recentBan: "Letzte Banner", allBan: "Alle Banner",
       featured: "Spieler des Tages", readMore: "Zum Artikel", random: "Zufälliger Artikel", tools: "Werkzeuge", toolsTxt: "Team Builder, Tier List, Diamanten- und Gacha-Rechner sowie Exercising-Hilfen.",
       contents: "Inhalt", rarity: "Seltenheit", position: "Position", school: "Schule", specialty: "Spezialität", variant: "Version", id: "ID", firstBan: "Erstes Banner",
@@ -103,7 +102,7 @@ window.HFH_JPCHG.params = {
       type: "Typ", dep: "Einsatz-Bond", coll: "Sammlungs-Bond", maxLv: "Höchststufe", perLevel: "Bonus je Sammlungsstufe", stat: "Wert", bonus: "Bonus", from: "Start", to: "Ende", title: "Titel",
       allYears: "Alle Jahre", running: "läuft", search: "Suchen …", count: (n) => `${n} Spieler`, byPos: "Spieler nach Position", notFound: "Diesen Artikel gibt es nicht.", back: "Zur Startseite",
       schoolsIntro: "Alle Schulen aus dem Spiel mit Schul-Bonus, Coach und Spielern.", bondsIntro: "Einsatz-Bonds wirken, wenn alle Mitglieder im Team sind. Sammlungs-Bonds erhöhen Werte, sobald du die Spieler besitzt.",
-      bannersIntro: "Alle bekannten SP- und UR-Banner aus den Spieldateien, neueste zuerst.", inTeam: "Im Team Builder öffnen", cd: (n) => `Abklingzeit: ${n} Netzüberquerungen`,
+      bannersIntro: "Alle bekannten SP- und UR-Banner aus den Spieldateien, neueste zuerst.", newAcc: "nur für neue Konten", inTeam: "Im Team Builder öffnen", cd: (n) => `Abklingzeit: ${n} Netzüberquerungen`,
       leadP: (n, r, p, s, sp) => `<b>${n}</b> ist ein ${r}-${p} von ${s}${sp ? ` mit der Spezialität ${sp}` : ""}.`,
       leadM: (n, r, p) => `<b>${n}</b> ist eine ${r}-Memory${p ? ` für ${p}` : ""}.`,
       leadC: (n, s) => `<b>${n}</b> ist der Coach von ${s}.`,
@@ -124,7 +123,6 @@ window.HFH_JPCHG.params = {
     },
     en: {
       wiki: "Wiki", home: "Main page", players: "Players", memories: "Memories", coaches: "Coaches", schools: "Schools", bonds: "Bonds", banners: "Banners",
-      welcome: "Welcome to Fly High Hub", intro: "The unofficial reference for HAIKYU!! FLY HIGH – players, skills, memories, coaches, schools, bonds and banners, straight from the game data.",
       searchHint: "Search", articles: (n) => `${nf(n)} articles`, cats: "Categories", latest: "Newest players", recentBan: "Recent banners", allBan: "All banners",
       featured: "Player of the day", readMore: "Read article", random: "Random article", tools: "Tools", toolsTxt: "Team Builder, Tier List, diamond and gacha calculators plus Exercising helpers.",
       contents: "Contents", rarity: "Rarity", position: "Position", school: "School", specialty: "Specialty", variant: "Version", id: "ID", firstBan: "First banner",
@@ -134,7 +132,7 @@ window.HFH_JPCHG.params = {
       type: "Type", dep: "Deployment bond", coll: "Collection bond", maxLv: "Max level", perLevel: "Bonus per collection level", stat: "Stat", bonus: "Bonus", from: "Start", to: "End", title: "Title",
       allYears: "All years", running: "running", search: "Search …", count: (n) => n === 1 ? "1 player" : `${n} players`, byPos: "Players by position", notFound: "This article does not exist.", back: "Back to main page",
       schoolsIntro: "Every school in the game with its school bonus, coach and players.", bondsIntro: "Deployment bonds trigger when all members are in your team. Collection bonds raise stats as soon as you own the players.",
-      bannersIntro: "Every known SP and UR banner from the game files, newest first.", inTeam: "Open in Team Builder", cd: (n) => `Cooldown: ${n} net crossings`,
+      bannersIntro: "Every known SP and UR banner from the game files, newest first.", newAcc: "new accounts only", inTeam: "Open in Team Builder", cd: (n) => `Cooldown: ${n} net crossings`,
       leadP: (n, r, p, s, sp) => `<b>${n}</b> is a ${r} ${p} from ${s}${sp ? ` with the specialty ${sp}` : ""}.`,
       leadM: (n, r, p) => `<b>${n}</b> is a ${r} memory${p ? ` for ${p}s` : ""}.`,
       leadC: (n, s) => `<b>${n}</b> is the coach of ${s}.`,
@@ -155,7 +153,6 @@ window.HFH_JPCHG.params = {
     },
     es: {
       wiki: "Wiki", home: "Portada", players: "Jugadores", memories: "Recuerdos", coaches: "Entrenadores", schools: "Escuelas", bonds: "Vínculos", banners: "Banners",
-      welcome: "Bienvenido a Fly High Hub", intro: "La referencia no oficial de HAIKYU!! FLY HIGH: jugadores, habilidades, recuerdos, entrenadores, escuelas, vínculos y banners, directo de los datos del juego.",
       searchHint: "Buscar", articles: (n) => `${nf(n)} artículos`, cats: "Categorías", latest: "Jugadores más nuevos", recentBan: "Banners recientes", allBan: "Todos los banners",
       featured: "Jugador del día", readMore: "Leer artículo", random: "Artículo aleatorio", tools: "Herramientas", toolsTxt: "Creador de equipos, tier list, calculadoras de diamantes y gacha y ayudas de Exercising.",
       contents: "Contenido", rarity: "Rareza", position: "Posición", school: "Escuela", specialty: "Especialidad", variant: "Versión", id: "ID", firstBan: "Primer banner",
@@ -165,7 +162,7 @@ window.HFH_JPCHG.params = {
       type: "Tipo", dep: "Vínculo de alineación", coll: "Vínculo de colección", maxLv: "Nivel máximo", perLevel: "Bonus por nivel de colección", stat: "Atributo", bonus: "Bonus", from: "Inicio", to: "Fin", title: "Título",
       allYears: "Todos los años", running: "activo", search: "Buscar …", count: (n) => n === 1 ? "1 jugador" : `${n} jugadores`, byPos: "Jugadores por posición", notFound: "Este artículo no existe.", back: "Volver a la portada",
       schoolsIntro: "Todas las escuelas del juego con su bonus, entrenador y jugadores.", bondsIntro: "Los vínculos de alineación se activan cuando todos los miembros están en tu equipo. Los de colección suben atributos en cuanto tienes a los jugadores.",
-      bannersIntro: "Todos los banners SP y UR conocidos de los archivos del juego, los más nuevos primero.", inTeam: "Abrir en el creador de equipos", cd: (n) => `Enfriamiento: ${n} cruces de red`,
+      bannersIntro: "Todos los banners SP y UR conocidos de los archivos del juego, los más nuevos primero.", newAcc: "solo cuentas nuevas", inTeam: "Abrir en el creador de equipos", cd: (n) => `Enfriamiento: ${n} cruces de red`,
       leadP: (n, r, p, s, sp) => `<b>${n}</b> es un ${p} ${r} de ${s}${sp ? ` con la especialidad ${sp}` : ""}.`,
       leadM: (n, r, p) => `<b>${n}</b> es un recuerdo ${r}${p ? ` para ${p}` : ""}.`,
       leadC: (n, s) => `<b>${n}</b> es el entrenador de ${s}.`,
@@ -186,7 +183,6 @@ window.HFH_JPCHG.params = {
     },
     fr: {
       wiki: "Wiki", home: "Accueil", players: "Joueurs", memories: "Souvenirs", coaches: "Entraîneurs", schools: "Écoles", bonds: "Liaisons", banners: "Bannières",
-      welcome: "Bienvenue sur Fly High Hub", intro: "La référence non officielle de HAIKYU!! FLY HIGH : joueurs, compétences, souvenirs, entraîneurs, écoles, liaisons et bannières, tirés des données du jeu.",
       searchHint: "Rechercher", articles: (n) => `${nf(n)} articles`, cats: "Catégories", latest: "Nouveaux joueurs", recentBan: "Bannières récentes", allBan: "Toutes les bannières",
       featured: "Joueur du jour", readMore: "Lire l'article", random: "Article au hasard", tools: "Outils", toolsTxt: "Créateur d'équipe, tier list, calculateurs de diamants et de gacha et aides Exercising.",
       contents: "Sommaire", rarity: "Rareté", position: "Poste", school: "École", specialty: "Spécialité", variant: "Version", id: "ID", firstBan: "Première bannière",
@@ -196,7 +192,7 @@ window.HFH_JPCHG.params = {
       type: "Type", dep: "Liaison de composition", coll: "Liaison de collection", maxLv: "Niveau max", perLevel: "Bonus par niveau de collection", stat: "Stat", bonus: "Bonus", from: "Début", to: "Fin", title: "Titre",
       allYears: "Toutes les années", running: "en cours", search: "Rechercher …", count: (n) => n === 1 ? "1 joueur" : `${n} joueurs`, byPos: "Joueurs par poste", notFound: "Cet article n'existe pas.", back: "Retour à l'accueil",
       schoolsIntro: "Toutes les écoles du jeu avec leur bonus, entraîneur et joueurs.", bondsIntro: "Les liaisons de composition s'activent quand tous les membres sont dans ton équipe. Les liaisons de collection augmentent les stats dès que tu possèdes les joueurs.",
-      bannersIntro: "Toutes les bannières SP et UR connues des fichiers du jeu, les plus récentes d'abord.", inTeam: "Ouvrir dans le créateur d'équipe", cd: (n) => `Recharge : ${n} passages du filet`,
+      bannersIntro: "Toutes les bannières SP et UR connues des fichiers du jeu, les plus récentes d'abord.", newAcc: "nouveaux comptes uniquement", inTeam: "Ouvrir dans le créateur d'équipe", cd: (n) => `Recharge : ${n} passages du filet`,
       leadP: (n, r, p, s, sp) => `<b>${n}</b> est un ${p} ${r} de ${s}${sp ? ` avec la spécialité ${sp}` : ""}.`,
       leadM: (n, r, p) => `<b>${n}</b> est un souvenir ${r}${p ? ` pour ${p}` : ""}.`,
       leadC: (n, s) => `<b>${n}</b> est l'entraîneur de ${s}.`,
@@ -217,7 +213,6 @@ window.HFH_JPCHG.params = {
     },
     pt: {
       wiki: "Wiki", home: "Página inicial", players: "Jogadores", memories: "Memórias", coaches: "Treinadores", schools: "Colégios", bonds: "Vínculos", banners: "Banners",
-      welcome: "Bem-vindo ao Fly High Hub", intro: "A referência não oficial de HAIKYU!! FLY HIGH: jogadores, habilidades, memórias, treinadores, colégios, vínculos e banners, direto dos dados do jogo.",
       searchHint: "Buscar", articles: (n) => `${nf(n)} artigos`, cats: "Categorias", latest: "Jogadores mais novos", recentBan: "Banners recentes", allBan: "Todos os banners",
       featured: "Jogador do dia", readMore: "Ler artigo", random: "Artigo aleatório", tools: "Ferramentas", toolsTxt: "Montador de time, tier list, calculadoras de diamantes e gacha e ajudas de Exercising.",
       contents: "Conteúdo", rarity: "Raridade", position: "Posição", school: "Colégio", specialty: "Especialidade", variant: "Versão", id: "ID", firstBan: "Primeiro banner",
@@ -227,7 +222,7 @@ window.HFH_JPCHG.params = {
       type: "Tipo", dep: "Vínculo de escalação", coll: "Vínculo de coleção", maxLv: "Nível máximo", perLevel: "Bônus por nível de coleção", stat: "Atributo", bonus: "Bônus", from: "Início", to: "Fim", title: "Título",
       allYears: "Todos os anos", running: "ativo", search: "Buscar …", count: (n) => n === 1 ? "1 jogador" : `${n} jogadores`, byPos: "Jogadores por posição", notFound: "Este artigo não existe.", back: "Voltar à página inicial",
       schoolsIntro: "Todos os colégios do jogo com bônus, treinador e jogadores.", bondsIntro: "Vínculos de escalação ativam quando todos os membros estão no time. Vínculos de coleção aumentam atributos assim que você tem os jogadores.",
-      bannersIntro: "Todos os banners SP e UR conhecidos dos arquivos do jogo, os mais novos primeiro.", inTeam: "Abrir no montador de time", cd: (n) => `Recarga: ${n} travessias da rede`,
+      bannersIntro: "Todos os banners SP e UR conhecidos dos arquivos do jogo, os mais novos primeiro.", newAcc: "só para contas novas", inTeam: "Abrir no montador de time", cd: (n) => `Recarga: ${n} travessias da rede`,
       leadP: (n, r, p, s, sp) => `<b>${n}</b> é um ${p} ${r} do ${s}${sp ? ` com a especialidade ${sp}` : ""}.`,
       leadM: (n, r, p) => `<b>${n}</b> é uma memória ${r}${p ? ` para ${p}` : ""}.`,
       leadC: (n, s) => `<b>${n}</b> é o treinador do ${s}.`,
@@ -280,29 +275,21 @@ window.HFH_JPCHG.params = {
   const daysBetween = (a, b) => Math.round((dOf(b) - dOf(a)) / 864e5);
   let LAG = 180;
   if (REL) { const sh = REL.chars.filter((c) => c.gl && c.jp).sort((x, y) => x.jp < y.jp ? -1 : 1).slice(-6).map((c) => daysBetween(c.jp, c.gl)).sort((x, y) => x - y); if (sh.length) LAG = sh[Math.floor(sh.length / 2)]; }
-  const RELC = {}; if (REL) REL.chars.forEach((c) => { RELC[c.id] = Object.assign({}, c, { glEst: !c.gl && c.jp ? addDays(c.jp, LAG) : null }); });
+  // Wer im Release-Plan kein Datum hat (Takeru Nakashima, UR: in Japan auf Bannern, in Global nie): sein erstes Banner zählt, geschätzt wird ab dem ersten normalen UR-Banner in Japan,
+  // wie in lib/bantimeline.js, im Wissen des Bots (tools/wissen/wiki.cjs) und auf „Für dich“ (tools/me/build.cjs)
+  const RELC = {}; if (REL) REL.chars.forEach((c) => {
+    const ban = (reg, kind) => (REL[reg] || []).filter((b) => (b.c || []).includes(c.id) && (!kind || b.kind === kind)).map((b) => b.s.slice(0, 10)).sort()[0] || null, gl = c.gl || ban("gl"), jp = c.jp || ban("jp"), from = c.jp || ban("jp", "UR") || jp;
+    RELC[c.id] = Object.assign({}, c, { gl, jp, glEst: !gl && from ? addDays(from, LAG) : null });
+  });
   const relName = (c) => { const x = charBy(c.id); if (x) return cName(x); const n = c.n || {}; return n[L()] || n.en || n.ja || String(c.id); };
   const KINDN = { de: { SP: "SP-Banner", UR: "UR-Banner", "UR-Auswahl": "UR-Auswahl", "SP-Auswahl": "SP-Auswahl", "UR-Wunsch": "UR-Wunsch" }, en: { SP: "SP Banner", UR: "UR Banner", "UR-Auswahl": "UR Select", "SP-Auswahl": "SP Select", "UR-Wunsch": "UR Wish" },
     es: { SP: "Banner SP", UR: "Banner UR", "UR-Auswahl": "Selección UR", "SP-Auswahl": "Selección SP", "UR-Wunsch": "Deseo UR" }, fr: { SP: "Bannière SP", UR: "Bannière UR", "UR-Auswahl": "Sélection UR", "SP-Auswahl": "Sélection SP", "UR-Wunsch": "Souhait UR" },
     pt: { SP: "Banner SP", UR: "Banner UR", "UR-Auswahl": "Seleção UR", "SP-Auswahl": "Seleção SP", "UR-Wunsch": "Desejo UR" } };
   const kindN = (k) => (KINDN[L()] || KINDN.en)[k] || k;
-  const relBanners = (reg) => REL[reg].map((b) => ({ i: b.id, s: new Date(b.s + EVOFF[reg]), e: b.e ? new Date(b.e + EVOFF[reg]) : null, type: kindN(b.kind), title: (b.name[L()] || b.name.en || b.name.ja || ""), raw: true,
+  const relBanners = (reg) => REL[reg].map((b) => ({ i: b.id, s: new Date(b.s + EVOFF[reg]), e: b.e ? new Date(b.e + EVOFF[reg]) : null, type: kindN(b.kind), title: (b.name[L()] || b.name.en || b.name.ja || ""), raw: true, neu: !b.e && /ビギナー/.test(b.name.ja),   // neu = nur für neue Konten
     ch: b.c.map((id) => ({ id, name: relName({ id, n: (RELC[id] || {}).n }) })) })).sort((x, y) => y.s - x.s);
 
-  // Banner aus lib/banner.js (Namen → Spieler-IDs) – nur, wenn kein Release-Plan geladen ist
-  let BAN = null;
-  function banners(reg) {
-    if (REL) return relBanners(reg || "gl");
-    if (BAN) return BAN;
-    BAN = [];
-    try {
-      const bd = window.HFH_BANNER || {}, ids = {};
-      (bd.c || []).forEach((x) => { ids[x[1]] = x[0]; });
-      BAN = (bd.b || []).map((b, i) => ({ i, s: new Date(b[0]), e: new Date(b[1]), type: b[2], title: b[3], ch: (b[4] || []).map((x) => ({ name: x[0], rar: x[1], id: ids[x[0]] })) }))
-        .sort((x, y) => y.s - x.s);
-    } catch (e) {}
-    return BAN;
-  }
+  const banners = (reg) => (REL ? relBanners(reg || "gl") : []);   // neueste zuerst; auch für Rechner (rechner.js) und Suche (search.js)
   const bansOf = (id) => banners("gl").filter((b) => b.ch.some((x) => x.id === id));
   const banOn = (b, now) => b.s <= now && (!b.e || now <= b.e);   // e = null: Banner ohne Ende (Anfänger-Banner und „Ultra Select Recruit“ in Japan)
   const banRow = (b, now, max) => {   // max = höchstens so viele Köpfe (Startseite): „Supreme Select Recruit“ hat 35 Spieler und zog die Startseite 2.000 Pixel in die Länge
@@ -310,19 +297,19 @@ window.HFH_JPCHG.params = {
     const on = banOn(b, now);
     const fut = b.s > now;
     return `<tr class="${on ? "on" : fut ? "fut" : ""}"><td class="nw">${fmtD(b.s)} – ${b.e ? fmtD(b.e) : "…"}${on ? ` <span class="wk-live">${w().running}</span>` : fut ? ` <span class="wk-live fut">${w().future}</span>` : ""}</td>
-      <td><b>${esc(b.raw ? b.title : _N(_T(b.title)))}</b><div class="hint2" style="margin:0">${esc(b.raw ? b.type : _T(b.type))}</div></td>
+      <td><b>${esc(b.raw ? b.title : _N(_T(b.title)))}</b><div class="hint2" style="margin:0">${esc(b.raw ? b.type : _T(b.type))}${b.neu ? " · " + w().newAcc : ""}</div></td>
       <td><div class="wk-bch">${(cut ? b.ch.slice(0, max) : b.ch).map((x) => { const c = x.id && charBy(x.id); return c ? max ? `<a class="wk-bc" href="#player-${c.id}" title="${esc(cName(c))}"><img src="${img.head(c.id)}" alt="${esc(cName(c))}"></a>` : `<a class="wk-bc" href="#player-${c.id}"><img src="${img.head(c.id)}" alt="">${esc(cName(c))}</a>` : `<span>${esc(b.raw ? x.name : _N(x.name))}</span>`; }).join("")}${cut ? a("banners", hx().more(cut)) : ""}</div></td></tr>`;
   };
 
   /* ---------------------------------------------------------------- Bausteine Artikel */
   function article(o) {
-    // o: { crumb:[[hash,label]], title, sub, lead, secs:[[id,label,html]], box }
-    const t = w(), secs = o.secs.filter((s) => s[2]);
+    // o: { crumb:[[hash,label]], title, sub, lead, secs:[[id,label,html]], box, top: Kasten neben dem Inhaltsverzeichnis (am Handy darüber) }
+    const t = w(), secs = o.secs.filter((s) => s[2]), toc = secs.length > 2 ? `<div class="wk-toc"><b>${t.contents}</b><ol>${secs.map((s) => `<li><button type="button" data-toc="${s[0]}">${esc(s[1])}</button></li>`).join("")}</ol></div>` : "";
     return `<nav class="wk-crumb">${a("wiki", t.wiki)}${o.crumb.map(([h, l]) => ` <span>›</span> ${a(h, esc(l))}`).join("")} <span>›</span> <b>${esc(o.title)}</b></nav>
       <div class="wk-art"><div class="wk-main">
         <h1 class="wk-h1">${esc(o.title)}${o.sub ? ` <small>${esc(o.sub)}</small>` : ""}</h1>
         <p class="wk-lead">${o.lead}</p>
-        ${secs.length > 2 ? `<div class="wk-toc"><b>${t.contents}</b><ol>${secs.map((s) => `<li><button type="button" data-toc="${s[0]}">${esc(s[1])}</button></li>`).join("")}</ol></div>` : ""}
+        ${o.top ? `<div class="wk-topw"><div class="wk-top">${toc}${o.top}</div></div>` : toc}
         ${secs.map((s) => `<section class="wk-sec" id="wk-${s[0]}"><h2>${esc(s[1])}</h2>${s[2]}</section>`).join("")}
       </div><aside class="wk-ibox">${o.box}</aside></div>`;
   }
@@ -346,19 +333,41 @@ window.HFH_JPCHG.params = {
   const srcNote = (r) => { const n = (r && r[5]) || ""; return L() === "de" ? n : (SRC.en || {})[n] || n; };
   // Direkt unter dem Skilltext: was im Spiel anders ist als im Text, ohne den Satz zum Simulator. SRC.auto = Hinweise ohne Aussage zum Spiel
   // SRC.open = noch unbestätigt (Spielerbeobachtung oder nur in der Tabelle gefunden): andere Beschriftung und Farbe
-  const srcFact = (r) => { const f = r && r[5] && !(SRC.auto || []).includes(r[5]) ? srcNote(r).split(" Simulator ")[0] : "", o = f && (SRC.open || []).includes(r[5]); return f ? `<p class="src-fact${o ? " open" : ""}"><b>${esc(o ? srT().open : srT().fact)}</b> ${esc(f)}</p>` : ""; };
+  // Die Überschrift sagt, woher die Aussage stammt (SRC.basis, aus tools/herkunft/build.py): „Im Spiel“ nur, wenn ein Mitschnitt genau sie
+  // belegt, mit Server. Alles andere heißt Spieldaten und „noch nicht getestet“. Die Tabellennummern stehen nur noch im i (Tooltip)
+  const srcHead = (r) => { const t = srT(), x = (SRC.basis || {})[r[5]] || "data";
+    return x === "gl" || x === "jp" ? t.inGame(t[x]) : x === "gljp" ? t.inGame(`${t.gl} + ${t.jp}`) : t[{ match: "inMatch", players: "players", partly: "dataPartly" }[x] || "data"]; };
+  const srcPlain = (f, r) => f.replace(/\(([^()]*)\)/g, (all, x) => { if (!/^(table|Tabelle|laut Tabelle)\b/.test(x)) return all;
+    const rest = x.replace(/^(table|Tabelle|laut Tabelle)( [\d\/-]+)*( has no on-court check| ohne Feld-Prüfung| with the values of \w+| mit den Werten von \w+)?[,;]? */, ""); return rest ? `(${rest})` : ""; })
+    .replace(/(Japan (?:since|seit)[^:]*):/, (m, x) => ((SRC.basis || {})[r[5]] === "data" ? m : `${x} (${srT().fromData}):`)).replace(/ +([.,;:])/g, "$1");
+  const srcFact = (r) => { if (!r || !r[5] || (SRC.auto || []).includes(r[5])) return ""; const full = srcNote(r).split(" Simulator ")[0], o = (SRC.open || []).includes(r[5]);
+    let f = srcPlain(full, r); if (/^Global[: ]/.test(full) && /Japan (since|seit)/.test(full)) f = full.replace(/\((table|Tabelle)[,;] */g, "(").replace(/ \((table|Tabelle)( [\d\/-]+)*\)/g, "").replace(/(Japan (?:since|seit)[^:]*):/, (m, x) => (["data", "partly"].includes((SRC.basis || {})[r[5]] || "data") ? m : `${x} (${srT().fromData}):`));
+    if ((SRC.basis || {})[r[5]] === "gl") f = f.replace(/^Global: /, "");   // steht schon in der Überschrift
+    return `<p class="src-fact${o ? " open" : ""}"><b>${esc(o ? srT().open : srcHead(r))}</b> ${esc(f)}${f !== full ? ` <span class="src-i" title="${esc(full)}">ⓘ</span>` : ""}</p>`; };
   // r[6] = [JP, Global] Matches, in denen der Teil wirkte, während die Karte nur auf der Bank saß (Prüfer client/tests/scan.cjs)
   const srcBench = (r) => { const t = srT(), b = (r && r[6]) || [0, 0]; return b[0] || b[1] ? `${t.bench}: ${[b[0] ? `${t.jp} ${t.m(b[0])}` : "", b[1] ? `${t.gl} ${t.m(b[1])}` : ""].filter(Boolean).join(" · ")}` : ""; };
-  const srcTip = (r) => { const t = srT(), x = t.cls[r[0]]; const bits = [x[1]];
-    if (r[1] || r[2]) bits.push([r[1] ? `${t.jp}: ${t.m(r[1])}` : "", r[2] ? `${t.gl}: ${t.m(r[2])}` : ""].filter(Boolean).join(", "));
+  // Japan und Global stehen immer getrennt (die Server spielen nicht gleich). Je Server zählt, was mehr ist: die Zahl aus herkunft.js
+  // (eigene Mitschnitte) oder die Belege der geprüften Tests (CHK, auch die von anderen Spielern). k wie in CHK: c1101:S1, b1001, m221110
+  const srcSrv = (r, k) => [["gl", r[2]], ["jp", r[1]]].map(([srv, own]) => { const c = k && CHK && CHK[srv] && CHK[srv].k[k];
+    return { srv, n: Math.max(own || 0, c ? c[1] : 0), seen: c ? c[3] : 0, of: c ? c[4] : 0, out: !!k && !chkOut(srv, k.split(":")[0]) }; });
+  const srcCounts = (r, k) => { const t = srT(); return srcSrv(r, k).filter((x) => x.n).map((x) => `${t[x.srv]} ${t.m(x.n)}`); };
+  const srcTip = (r, k) => { const t = srT(), x = t.cls[r[0]]; const bits = [x[1]];
+    const n = srcCounts(r, k); if (n.length) bits.push(n.join(", "));
+    srcSrv(r, k).forEach((c) => { if (c.n && c.of && c.seen && c.seen < c.of) bits.push(`${t[c.srv]}: ${t.eff(c.seen, c.of)}`); });
     if (r[3]) bits.push(`${t.tbl}: ${[r[3] & 1 ? t.tGL : "", r[3] & 2 ? t.tJP : ""].filter(Boolean).join(" + ")}`);
     if (r[4]) bits.push(t.pairs(r[4]));
     if (r[6]) bits.push(srcBench(r));
     if (r[5]) bits.push(`${t.note}: ${srcNote(r)}`);
     return bits.join("\n"); };
-  const srcLabel = (r) => { const t = srT(); let l = t.cls[r[0]][0]; if (r[0] === "cap") l += " " + [r[1] ? t.jp : "", r[2] ? t.gl : ""].filter(Boolean).join(" + "); return l; };
-  const srcB = (r) => r ? `<span class="src-b src-${r[0]}" title="${esc(srcTip(r))}">${esc(srcLabel(r))}${r[6] ? " 🪑" : ""}${r[5] ? " ⓘ" : ""}</span>` : "";
-  const srcNoted = (r) => (r ? srcB(r) + (r[5] ? `<p class="hint2">${esc(srcNote(r))}</p>` : "") : "");
+  // Abzeichen: ohne Mitschnitt nur die Grundlage (Tabelle, Text). Sonst je Server eines, für einen erschienenen Server ohne Beleg ein blasses
+  const srcB = (r, k) => { if (!r) return ""; const t = srT(), srv = srcSrv(r, k), mark = `${r[6] ? " 🪑" : ""}${r[5] ? " ⓘ" : ""}`, bank = (srv) => ((r[6] || [])[srv === "jp" ? 0 : 1] > 0 ? " 🪑" : ""), tip = esc(srcTip(r, k));
+    const b = (cls, text) => `<span class="src-b ${cls}" title="${tip}">${esc(text)}</span>`;
+    if (!srv.some((x) => x.n)) return b("src-" + r[0], (r[0] === "cap" ? `${t.cls.cap[0]} ${[r[1] ? t.jp : "", r[2] ? t.gl : ""].filter(Boolean).join(" + ")}` : t.cls[r[0]][0]) + mark);
+    const list = srv.filter((x) => x.n || !x.out).map((x) => x.n ? ["src-cap", `${t.cls.cap[0]} ${t[x.srv]}${x.of && x.seen < x.of ? ` (${x.seen ? t.partly : t.unchecked})` : ""}${bank(x.srv)}`] : ["src-none", t.unseen(t[x.srv])]);
+    if (r[0] !== "cap") list.unshift(["src-" + r[0], t.cls[r[0]][0]]);
+    if (r[5]) list[list.length - 1][1] += " ⓘ";
+    return `<span class="src-set">${list.map(([c, x]) => b(c, x)).join(" ")}</span>`; };
+  const srcNoted = (r, k) => (r ? srcB(r, k) + (r[5] ? `<p class="hint2">${esc(srcNote(r))}</p>` : "") : "");
   const srcLegend = () => { const t = srT(); return `<div class="src-leg">${SRC_ORDER.map((k) => `<div><span class="src-b src-${k}">${esc(t.cls[k][0])}</span> <span class="hint2">${esc(t.cls[k][1])}</span></div>`).join("")}</div>`; };
   /* ---------------------------------------------------------------- Geprüft (window.HFH_CHK aus lib/herkunft-checks.js, 20.12.2026, Emders Wunsch):
      je Teil und Server, ob ein Mitschnitt ihn ganz belegt (Auslöser, Ziel, Wert, Dauer wie in den Spieltabellen) und ob der Simulator
@@ -367,7 +376,8 @@ window.HFH_JPCHG.params = {
   let CHK = window.HFH_CHK || null, chkSrv = "gl", chkF = "";
   const CHK_ORDER = ["m", "d", "v", "s", "n"];
   const chT = () => HFH_SRCT.geprueft[L()] || HFH_SRCT.geprueft.en;
-  const chkRel = (base) => { const d = chkSrv === "gl" && CHK && CHK.rel ? CHK.rel[base] : ""; return d === undefined || d === "" || (d && d <= new Date().toISOString().slice(0, 10)); };
+  const chkOut = (srv, base) => { const d = srv === "gl" && CHK && CHK.rel ? CHK.rel[base] : ""; return d === undefined || d === "" || !!(d && d <= new Date().toISOString().slice(0, 10)); };   // auf dem Server erschienen
+  const chkRel = (base) => chkOut(chkSrv, base);
   // Schlüssel wie in client/tests/list.json: c1101:S1, b1001, m221110. null = auf diesem Server noch nicht erschienen
   const chkRec = (k) => { if (!CHK || !CHK[chkSrv]) return null; const r = CHK[chkSrv].k[k]; return r || (chkRel(k.split(":")[0]) ? ["n", 0, "", 0, 0, 0, 0] : null); };
   const chkDiff = (k) => { const d = CHK && CHK.d && CHK.d[k]; return d ? (L() === "de" && d.de) || d.en : ""; };
@@ -380,22 +390,26 @@ window.HFH_JPCHG.params = {
     const t = srT(), u0 = u();
     const rows = ["S1", "S2", "S3", "S4", "R2", "R4"].filter((k) => g[k]).map((k) => { const r = g[k], s = c.skills[k];
       const nm = k[0] === "S" ? `${u0.skill} ${k.slice(1)}${s && s.name ? " · " + esc(gt(s.name)) : ""}` : `${w().res} ${k.slice(1)}`;
-      return `<tr><td class="nw">${nm}</td><td>${srcB(r)}</td><td class="hint2">${esc([r[1] ? `${t.jp} ${t.m(r[1])}` : "", r[2] ? `${t.gl} ${t.m(r[2])}` : ""].filter(Boolean).join(" · "))}${r[6] ? `<div>🪑 ${esc(srcBench(r))}</div>` : ""}${r[5] ? `<div>${esc(srcNote(r))}</div>` : ""}</td></tr>`; });
-    const bonds = (c.bonds || []).map((b) => D.bondById[b]).filter(Boolean).map((b) => { const r = srcRec("b", b.id); return r ? `<tr><td>${a("bond-" + b.id, bondN(b))}</td><td>${srcB(r)}</td><td class="hint2">${esc([r[1] ? `${t.jp} ${t.m(r[1])}` : "", r[2] ? `${t.gl} ${t.m(r[2])}` : ""].filter(Boolean).join(" · "))}${r[5] ? `<div>${esc(srcNote(r))}</div>` : ""}</td></tr>` : ""; });
+      return `<tr><td class="nw">${nm}</td><td>${srcB(r, `c${c.id}:${k}`)}</td><td class="hint2">${esc(srcCounts(r, `c${c.id}:${k}`).join(" · "))}${r[6] ? `<div>🪑 ${esc(srcBench(r))}</div>` : ""}${r[5] ? `<div>${esc(srcNote(r))}</div>` : ""}</td></tr>`; });
+    const bonds = (c.bonds || []).map((b) => D.bondById[b]).filter(Boolean).map((b) => { const r = srcRec("b", b.id); return r ? `<tr><td>${a("bond-" + b.id, bondN(b))}</td><td>${srcB(r, "b" + b.id)}</td><td class="hint2">${esc(srcCounts(r, "b" + b.id).join(" · "))}${r[5] ? `<div>${esc(srcNote(r))}</div>` : ""}</td></tr>` : ""; });
     return `<div class="src-wrap"><table class="wk-tbl src-tbl">${rows.join("")}${bonds.join("")}</table></div><p class="hint2" style="margin-top:8px">${esc(t.caps(SRC))} <a class="wl" href="#sources">${esc(t.more)} ›</a></p>`;
   }
   /* ---------------------------------------------------------------- Artikel: Spieler */
+  // „Wie gut ist er?“ (lib/staerke.js, 24.12.2026): was der Kasten vom Wiki braucht. Der Banner = der laufende oder der nächste in der gezeigten Region
+  const staerke = () => { const S = window.HFHStaerke; if (!S || !S.box) return null;
+    S.mit({ L, esc, head: img.head, name: (i) => { const c = charBy(i); return c ? cName(c) : ""; }, rar: (i) => (charBy(i) || {}).rarity || "", date: fmtD, again: () => rerenderArt(),
+      banner: (i, g) => { const now = new Date(), b = banners(g === "jp" && REL ? "jp" : "gl").filter((x) => x.ch.some((y) => y.id === i) && (x.s > now || (x.e && x.e > now))).sort((x, y) => x.s - y.s)[0]; return b ? { s: b.s, e: b.e, on: b.s <= now } : null; } }); return S; };
   function artPlayer(id) {
-    const c = charBy(+id); if (!c) return null;
+    const c = charBy(+id), S = staerke(); if (!c) return null;
     const t = w(), u0 = u(), [n, v] = nameParts(c);
     const skills = ["S1", "S2", "S3", "S4"].filter((k) => c.skills[k]).map((k, i) => {
       const s = c.skills[k], mx = maxLv(s.params), cur = st[k] != null ? st[k] : mx - 1;
-      return `<div class="wk-skill" id="wk-${k}"><div class="skh"><span class="wk-sn">${u0.skill} ${i + 1}</span><b>${esc(gt(s.name || ""))}</b>${tags(s)}${srcB(srcRec("c", c.id, k))}${lvBtns(k, mx, cur)}</div>
+      return `<div class="wk-skill" id="wk-${k}"><div class="skh"><span class="wk-sn">${u0.skill} ${i + 1}</span><b>${esc(gt(s.name || ""))}</b>${tags(s)}${srcB(srcRec("c", c.id, k), `c${c.id}:${k}`)}${lvBtns(k, mx, cur)}</div>
         ${s.cd ? `<p class="hint2">${t.cd(s.cd)}</p>` : ""}<div class="desc">${fill(s.desc, jpP("chars", c.id, k, s.params), cur)}</div>${srcFact(srcRec("c", c.id, k))}</div>`;
     }).join("");
-    const res = ["R2", "R4"].filter((k) => c.skills[k]).map((k) => `<div class="wk-skill"><div class="skh"><b>${t.res} ${k.slice(1)}</b>${srcB(srcRec("c", c.id, k))}</div><div class="desc">${fill(c.skills[k].desc, c.skills[k].params, 0)}</div>${srcFact(srcRec("c", c.id, k))}</div>`).join("");
+    const res = ["R2", "R4"].filter((k) => c.skills[k]).map((k) => `<div class="wk-skill"><div class="skh"><b>${t.res} ${k.slice(1)}</b>${srcB(srcRec("c", c.id, k), `c${c.id}:${k}`)}</div><div class="desc">${fill(c.skills[k].desc, c.skills[k].params, 0)}</div>${srcFact(srcRec("c", c.id, k))}</div>`).join("");
     const dep = (c.bonds || []).map((b) => D.bondById[b]).filter(Boolean);
-    const depH = dep.map((b) => `<div class="wk-bond"><div class="wk-bond-h">${a("bond-" + b.id, bondN(b))} ${srcB(srcRec("b", b.id))}</div>
+    const depH = dep.map((b) => `<div class="wk-bond"><div class="wk-bond-h">${a("bond-" + b.id, bondN(b))} ${srcB(srcRec("b", b.id), "b" + b.id)}</div>
       <div class="wk-mini">${b.chars.map(charBy).filter(Boolean).map((x) => `<a href="#player-${x.id}" title="${esc(cName(x))}"><img class="head r-${x.rarity}" src="${img.head(x.id)}" alt=""></a>`).join("")}</div>
       <div class="desc">${fill(b.desc, b.params, maxLv(b.params) - 1)}</div>${srcFact(srcRec("b", b.id))}</div>`).join("");
     const coll = COLL.filter((x) => x.chars && x.chars[c.id] != null);
@@ -414,9 +428,9 @@ window.HFH_JPCHG.params = {
     const first = bans.length ? bans[bans.length - 1].s : null;
     const pic = `<div class="pcard3 wk-pc"><img class="pc-bg" src="${ui("card_" + c.rarity)}" alt=""><img class="pc-img" src="${img.photo(c.id)}" alt="">
       <span class="pc-spec">${c.specialty.map((sp) => specIc(sp, "pc-sp")).join("")}</span>${posIc(c.pos, "pc-pos")}<span class="pc-name">${esc(n)}${v ? `<small>(${esc(v)})</small>` : ""}</span></div>`;
-    return { title: n, sub: v, crumb: [["players", t.players]], lead: t.leadP(esc(cName(c)), c.rarity, esc(posN(c.pos)), sLink(c.school), c.specialty.map((s) => esc(specN(s))).join(", ")),
+    return { title: n, sub: v, top: S ? S.box(c.id) : "", crumb: [["players", t.players]], lead: t.leadP(esc(cName(c)), c.rarity, esc(posN(c.pos)), sLink(c.school), c.specialty.map((s) => esc(specN(s))).join(", ")),
       secs: [["vid", "Video", evVid("player:" + c.id)], ["jpchg", jpTitle(), jpSec((JPC.chars[c.id] || {}).rows, "chars", c.id)], ["skills", t.skills, skills], ["res", t.res, res], ["dep", t.depBonds, depH], ["src", srT().sec, srcPlayerSec(c)], ["coll", t.collBonds, collH], ["stats", t.stats, stats], ["ban", t.banHist, bansH], ["ver", t.versions, vers.length ? heads(vers) : ""], ["mates", t.mates, heads(mates)]],
-      box: ibox(cName(c), pic, [[t.rarity, `${orb(c.rarity, "orb-s")} ${c.rarity}`], [t.position, `${posIc(c.pos, "ti")} ${esc(posN(c.pos))}`], [t.school, sLink(c.school)],
+      box: ibox(cName(c), pic, [...(S ? S.zeilen(c.id) : []), [t.rarity, `${orb(c.rarity, "orb-s")} ${c.rarity}`], [t.position, `${posIc(c.pos, "ti")} ${esc(posN(c.pos))}`], [t.school, sLink(c.school)],
         [t.specialty, c.specialty.map((s) => `<span class="wk-ic">${specIc(s, "ti")} ${esc(specN(s))}</span>`).join("") + ((JPC.chars[c.id] || {}).spec || []).filter((s) => !c.specialty.includes(s)).map((s) => `<span class="wk-ic" title="${esc(jpTitle())}">${specIc(s, "ti")} ${esc(specN(s))} 🇯🇵</span>`).join("")], [t.variant, v ? esc(v) : ""], ...(RELC[c.id] ? [["🇯🇵 " + t.jp, relDateCell(RELC[c.id], "jp")], ["🌍 " + t.gl, relDateCell(RELC[c.id], "gl")]] : [[t.firstBan, first ? fmtD(first) : ""]]),
         [t.depBonds, dep.length ? String(dep.length) : ""], [t.id, String(c.id)]],
         `<a class="h-btn" href="/#me/compare/${c.id}" target="_top"><span aria-hidden="true">⚖️</span> ${t.cmpGo}</a>`) };   // „Zwei Karten vergleichen“ (me/vergleich.js), diese Karte ist schon gewählt
@@ -445,7 +459,7 @@ window.HFH_JPCHG.params = {
     const other = MEMS.filter((x) => x.id !== m.id && x.pos === m.pos);
     const otherH = other.length ? `<div class="wk-mems">${other.map((x) => `<a class="wk-mem r-${x.rarity}" href="#memory-${x.id}"><img src="${img.mem(x.id)}" alt="" loading="lazy"><span>${memName(x)}</span></a>`).join("")}</div>` : "";
     return { title: gt(m.name), crumb: [["memories", t.memories]], lead: t.leadM(memName(m), m.rarity, m.pos ? esc(posN(m.pos)) : ""),
-      secs: [["jpchg", jpTitle(), jpSec(JPC.mems[m.id], "mems", m.id)], ["eff", t.effect, eff], ["src", srT().sec, srcNoted(srcRec("m", m.id))], ["stats", t.stats, stats], ["fits", t.fits, m.pos ? `<details class="wk-det"><summary>${t.count(fits.length)}</summary>${heads(fits)}</details>` : ""], ["other", t.otherMem(m.pos ? posN(m.pos) : "–"), otherH]],
+      secs: [["jpchg", jpTitle(), jpSec(JPC.mems[m.id], "mems", m.id)], ["eff", t.effect, eff], ["src", srT().sec, srcNoted(srcRec("m", m.id), "m" + m.id)], ["stats", t.stats, stats], ["fits", t.fits, m.pos ? `<details class="wk-det"><summary>${t.count(fits.length)}</summary>${heads(fits)}</details>` : ""], ["other", t.otherMem(m.pos ? posN(m.pos) : "–"), otherH]],
       box: ibox(gt(m.name), `<img class="wk-ib-img" src="${img.mem(m.id)}" alt="">`, [[t.rarity, `${orb(m.rarity, "orb-s")} ${m.rarity}`], [t.position, m.pos ? `${posIc(m.pos, "ti")} ${esc(posN(m.pos))}` : ""], [t.gl, notGlobal([m.id % 10000])], [t.id, String(m.id)]]) };
   }
 
@@ -484,7 +498,7 @@ window.HFH_JPCHG.params = {
     const eff = `<div class="skh">${lvBtns("B", mx, cur)}</div><div class="desc">${fill(b.desc, jpP("bonds", b.id, "", b.params), cur)}</div>${srcFact(srcRec("b", b.id))}`;
     const schools = [...new Set(mem.map((c) => c.school))];
     return { title: gt(b.name), crumb: [["bonds", t.bonds]], lead: t.leadB(bondN(b), list(mem.map(pLink))),
-      secs: [["jpchg", jpTitle(), jpSec(JPC.bonds[b.id], "bonds", b.id)], ["eff", t.effect, eff], ["src", srT().sec, srcNoted(srcRec("b", b.id))], ["mem", t.members, heads(mem)]],
+      secs: [["jpchg", jpTitle(), jpSec(JPC.bonds[b.id], "bonds", b.id)], ["eff", t.effect, eff], ["src", srT().sec, srcNoted(srcRec("b", b.id), "b" + b.id)], ["mem", t.members, heads(mem)]],
       box: ibox(gt(b.name), `<div class="wk-ib-heads">${mem.map((c) => `<a href="#player-${c.id}"><img src="${img.half(c.id)}" alt="" title="${esc(cName(c))}"></a>`).join("")}</div>`,
         [[t.type, t.dep], [t.members, String(mem.length)], [t.school, schools.map(sLink).join(", ")], [t.maxLv, String(mx)], [t.gl, notGlobal(b.chars)], [t.id, String(b.id)]]) };
   }
@@ -512,51 +526,45 @@ window.HFH_JPCHG.params = {
   let lastTitle = null, artHtml = "";
   function setTitle(x) { lastTitle = x; const el = $("#pageTitle"); if (el) el.textContent = x; document.title = x + " · HFH Wiki"; }
 
-  /* ---------------------------------------------------------------- Startseite */
-  /* ---------------------------------------------------------------- Startseite: Live-Leiste, Demnächst (neu/Rerun), Werkzeuge, Neu im Hub, Fußzeile
-     Idee nach valkren.app (13.12.2026): Countdowns bis Banner-Ende/Reset, Neu und Rerun getrennt, große Werkzeug-Kacheln, News, Datenstand.
+  /* ---------------------------------------------------------------- Startseite: was gerade läuft, Fragen, Reihen zum Aufklappen, Fußzeile
+     Idee nach valkren.app (13.12.2026): Zeit bis Banner-Ende und Reset, Neu und Rerun getrennt, News, Datenstand.
      Global wechselt Banner und Tag um 06:00 UTC (Spieltabellen: Start 06:00, Ende 05:59). */
   const HM = {
-    de: { intro2: "Neu hier? Wähl einfach aus, was du machen willst.", tasksH: "Was willst du tun?", more: "Mehr", look: "Nachschlagen", cal: "Termine & Codes", pro: "Für Profis", tk: { scan: ["Ist mein Team gut?", "Screenshot deiner Aufstellung hochladen: Karten werden erkannt, simuliert und verbessert."], best: ["Welches Team soll ich spielen?", "Die besten Club-Contest-Teams, im Simulator ausgerechnet."], sp: ["Lohnt sich der nächste SP?", (n) => `Skills, Werte und Video zu ${n}.`], soon: ["Was kommt bald?", "Banner, Events und Belohnungen mit Terminen."], tb: ["Mein Team bauen"], dia: ["Reichen meine Diamanten?"], pk: ["Was ist im Peak stark?"], bot: ["Frag den Bot", "Stell deine Frage zum Spiel. Der Bot kennt Wiki und Simulatoren."], ex: ["Exercising-Frage nachschlagen"] },
-      now: "Jetzt im Spiel", ends: "endet in", reset: "Täglicher Reset", next: "Als Nächstes", starts: "startet in", nw: "NEU", rr: "RERUN", sel: (n, r) => `${n} ${r}s zur Auswahl`, up: "Demnächst in Global", newC: "Neue Spieler", rrC: "Reruns",
-      upNote: (t) => `Banner und Tag wechseln um ${t} (deine Zeit). ≈ = geschätzt aus dem Japan-Abstand.`, noRr: "Keine weiteren Reruns in den Spieldaten.", inD: (n) => n <= 0 ? "heute" : n === 1 ? "morgen" : `in ${n} Tagen`, du: "T",
-      cta1: "Team bauen", cta2: "CC-Simulator", open: "Öffnen", news: "Neu im Hub", toolsH: "Werkzeuge",
-      cl: ["HFH Client für Windows", "Kostenloser Begleiter fürs Spiel auf LDPlayer: Live-HUD im Match, Clips, Team Coach, Peak-Gewinnchance und dein Konto im Hub. Auto-Update, alles dabei.", "Herunterladen", "Was kann er?"], dc: ["Komm in die Community", "Fragen zu Teams, neue Videos und Banner automatisch, der HFH-Bot zum Ausprobieren.", "Discord beitreten"], legal: "Datenschutz & Regeln", foot: (d, tz) => `Spieldaten vom ${d} · Zeiten in deiner Zeitzone (${tz}) · Fanseite von Emder, nicht mit dem Spiel oder seinen Herausgebern verbunden.`,
-      td: { tb: "Aufstellung wie im Spiel bauen, mit Bonds und Teilen-Code.", cc: "Club-Contest-Matches simulieren und das beste Team finden.", pk: "Meta, Aufstellungen und Bestteams für Global und Japan.", tl: "Spieler einstufen und die Liste teilen.", ev: "Alle Events mit Terminen und Belohnungen, Global und Japan.", dia: "Diamanten und Ziehungen bis zum Wunsch-Banner planen.", ga: "Chancen und Pity für SP- und UR-Banner.", ex: "Exercising-Fragen und Antworten nachschlagen." } },
-    en: { intro2: "New here? Just pick what you want to do.", tasksH: "What do you want to do?", more: "More", look: "Look up", cal: "Dates & codes", pro: "For experts", tk: { scan: ["Is my team good?", "Upload a screenshot of your lineup: cards are recognised, simulated and improved."], best: ["Which team should I play?", "The best Club Contest teams, worked out in the simulator."], sp: ["Is the next SP worth it?", (n) => `Skills, stats and video for ${n}.`], soon: ["What is coming soon?", "Banners, events and rewards with dates."], tb: ["Build my team"], dia: ["Do I have enough diamonds?"], pk: ["What is strong in Peak?"], bot: ["Ask the bot", "Ask anything about the game. The bot knows the wiki and the simulators."], ex: ["Look up an Exercising question"] },
-      now: "On court now", ends: "ends in", reset: "Daily reset", next: "Next", starts: "starts in", nw: "NEW", rr: "RERUN", sel: (n, r) => `${n} ${r}s to choose from`, up: "Coming up on Global", newC: "New players", rrC: "Reruns",
-      upNote: (t) => `Banners and the day switch at ${t} (your time). ≈ = estimated from the Japan gap.`, noRr: "No more reruns in the game files.", inD: (n) => n <= 0 ? "today" : n === 1 ? "tomorrow" : `in ${n} days`, du: "d",
-      cta1: "Build a team", cta2: "CC Simulator", open: "Open", news: "What's new on the Hub", toolsH: "Tools",
-      cl: ["HFH Client for Windows", "Free companion for the game on LDPlayer: live HUD in matches, clips, Team Coach, Peak win chance and your account in the Hub. Auto-update, everything included.", "Download", "What does it do?"], dc: ["Join the community", "Team questions, new videos and banners posted automatically, and the HFH bot to try out.", "Join the Discord"], legal: "Privacy & terms", foot: (d, tz) => `Game data as of ${d} · Times in your time zone (${tz}) · Fan site by Emder, not affiliated with the game or its publishers.`,
-      td: { tb: "Build your lineup like in the game, with bonds and a share code.", cc: "Simulate Club Contest matches and find the best team.", pk: "Meta, lineups and best teams for Global and Japan.", tl: "Rank the players and share your list.", ev: "Every event with dates and rewards, Global and Japan.", dia: "Plan diamonds and pulls up to the banner you want.", ga: "Odds and pity for SP and UR banners.", ex: "Look up Exercising questions and answers." } },
-    es: { intro2: "¿Nuevo aquí? Elige lo que quieres hacer.", tasksH: "¿Qué quieres hacer?", more: "Más", look: "Consultar", cal: "Fechas y códigos", pro: "Para expertos", tk: { scan: ["¿Mi equipo es bueno?", "Sube una captura de tu alineación: se reconocen las cartas, se simula y se mejora."], best: ["¿Qué equipo debo usar?", "Los mejores equipos de Club Contest, calculados en el simulador."], sp: ["¿Vale la pena el próximo SP?", (n) => `Habilidades, valores y video de ${n}.`], soon: ["¿Qué viene pronto?", "Banners, eventos y recompensas con fechas."], tb: ["Armar mi equipo"], dia: ["¿Me alcanzan los diamantes?"], pk: ["¿Qué es fuerte en Peak?"], bot: ["Pregunta al bot", "Pregunta lo que quieras del juego. El bot conoce la wiki y los simuladores."], ex: ["Buscar una pregunta de Exercising"] },
-      now: "En la cancha ahora", ends: "termina en", reset: "Reinicio diario", next: "Siguiente", starts: "empieza en", nw: "NUEVO", rr: "RERUN", sel: (n, r) => `${n} ${r} para elegir`, up: "Próximamente en Global", newC: "Jugadores nuevos", rrC: "Reruns",
-      upNote: (t) => `Los banners y el día cambian a las ${t} (tu hora). ≈ = estimado con la diferencia de Japón.`, noRr: "No hay más reruns en los archivos del juego.", inD: (n) => n <= 0 ? "hoy" : n === 1 ? "mañana" : `en ${n} días`, du: "d",
-      cta1: "Armar un equipo", cta2: "Simulador CC", open: "Abrir", news: "Novedades del Hub", toolsH: "Herramientas",
-      cl: ["HFH Client para Windows", "Compañero gratis para el juego en LDPlayer: HUD en vivo en los partidos, clips, Team Coach, probabilidad de ganar en Peak y tu cuenta en el Hub. Actualización automática, todo incluido.", "Descargar", "¿Qué hace?"], dc: ["Únete a la comunidad", "Preguntas de equipos, nuevos vídeos y banners automáticos, y el bot de HFH para probar.", "Unirse al Discord"], legal: "Privacidad y condiciones", foot: (d, tz) => `Datos del juego del ${d} · Horas en tu zona horaria (${tz}) · Sitio de fans de Emder, sin relación con el juego ni sus editores.`,
-      td: { tb: "Arma tu alineación como en el juego, con vínculos y código para compartir.", cc: "Simula partidos de Club Contest y encuentra el mejor equipo.", pk: "Meta, alineaciones y mejores equipos para Global y Japón.", tl: "Clasifica a los jugadores y comparte tu lista.", ev: "Todos los eventos con fechas y recompensas, Global y Japón.", dia: "Planifica diamantes y tiradas hasta el banner que quieres.", ga: "Probabilidades y pity de banners SP y UR.", ex: "Consulta preguntas y respuestas de Exercising." } },
-    fr: { intro2: "Nouveau ? Choisis simplement ce que tu veux faire.", tasksH: "Que veux-tu faire ?", more: "Plus", look: "Consulter", cal: "Dates et codes", pro: "Pour experts", tk: { scan: ["Mon équipe est-elle bonne ?", "Envoie une capture de ta composition : cartes reconnues, simulées et améliorées."], best: ["Quelle équipe jouer ?", "Les meilleures équipes de Club Contest, calculées dans le simulateur."], sp: ["Le prochain SP vaut-il le coup ?", (n) => `Compétences, stats et vidéo de ${n}.`], soon: ["Qu'est-ce qui arrive ?", "Bannières, événements et récompenses avec dates."], tb: ["Composer mon équipe"], dia: ["Ai-je assez de diamants ?"], pk: ["Qu'est-ce qui est fort en Peak ?"], bot: ["Demande au bot", "Pose ta question sur le jeu. Le bot connaît le wiki et les simulateurs."], ex: ["Chercher une question d'Exercising"] },
-      now: "Sur le terrain", ends: "se termine dans", reset: "Réinitialisation", next: "Ensuite", starts: "commence dans", nw: "NOUVEAU", rr: "RERUN", sel: (n, r) => `${n} ${r} au choix`, up: "Bientôt sur Global", newC: "Nouveaux joueurs", rrC: "Reruns",
-      upNote: (t) => `Les bannières et le jour changent à ${t} (ton heure). ≈ = estimé d'après l'écart avec le Japon.`, noRr: "Plus de reruns dans les fichiers du jeu.", inD: (n) => n <= 0 ? "aujourd'hui" : n === 1 ? "demain" : `dans ${n} jours`, du: "j",
-      cta1: "Créer une équipe", cta2: "Simulateur CC", open: "Ouvrir", news: "Nouveautés du Hub", toolsH: "Outils",
-      cl: ["HFH Client pour Windows", "Compagnon gratuit pour le jeu sur LDPlayer : HUD en direct en match, clips, Team Coach, chances de victoire en Peak et ton compte sur le Hub. Mise à jour auto, tout inclus.", "Télécharger", "Ça fait quoi ?"], dc: ["Rejoins la communauté", "Questions d’équipe, nouvelles vidéos et bannières postées automatiquement, et le bot HFH à essayer.", "Rejoindre le Discord"], legal: "Confidentialité et conditions", foot: (d, tz) => `Données du jeu du ${d} · Heures dans ton fuseau (${tz}) · Site de fans par Emder, sans lien avec le jeu ni ses éditeurs.`,
-      td: { tb: "Compose ton équipe comme dans le jeu, avec liaisons et code de partage.", cc: "Simule des matchs de Club Contest et trouve la meilleure équipe.", pk: "Méta, compositions et meilleures équipes pour Global et Japon.", tl: "Classe les joueurs et partage ta liste.", ev: "Tous les événements avec dates et récompenses, Global et Japon.", dia: "Planifie diamants et tirages jusqu'à la bannière voulue.", ga: "Chances et pity des bannières SP et UR.", ex: "Questions et réponses d'Exercising." } },
-    pt: { intro2: "Novo aqui? É só escolher o que você quer fazer.", tasksH: "O que você quer fazer?", more: "Mais", look: "Consultar", cal: "Datas e códigos", pro: "Para experts", tk: { scan: ["Meu time é bom?", "Envie um print da sua escalação: as cartas são reconhecidas, simuladas e melhoradas."], best: ["Qual time devo usar?", "Os melhores times do Club Contest, calculados no simulador."], sp: ["O próximo SP vale a pena?", (n) => `Habilidades, atributos e vídeo de ${n}.`], soon: ["O que vem por aí?", "Banners, eventos e recompensas com datas."], tb: ["Montar meu time"], dia: ["Meus diamantes são suficientes?"], pk: ["O que está forte no Peak?"], bot: ["Pergunte ao bot", "Pergunte o que quiser sobre o jogo. O bot conhece a wiki e os simuladores."], ex: ["Procurar uma pergunta do Exercising"] },
-      now: "Em quadra agora", ends: "termina em", reset: "Reset diário", next: "Próximo", starts: "começa em", nw: "NOVO", rr: "RERUN", sel: (n, r) => `${n} ${r} para escolher`, up: "Em breve no Global", newC: "Novos jogadores", rrC: "Reruns",
-      upNote: (t) => `Banners e o dia mudam às ${t} (seu horário). ≈ = estimado pela diferença do Japão.`, noRr: "Não há mais reruns nos arquivos do jogo.", inD: (n) => n <= 0 ? "hoje" : n === 1 ? "amanhã" : `em ${n} dias`, du: "d",
-      cta1: "Montar um time", cta2: "Simulador CC", open: "Abrir", news: "Novidades do Hub", toolsH: "Ferramentas",
-      cl: ["HFH Client para Windows", "Companheiro grátis para o jogo no LDPlayer: HUD ao vivo nas partidas, clipes, Team Coach, chance de vitória no Peak e sua conta no Hub. Atualização automática, tudo incluso.", "Baixar", "O que ele faz?"], dc: ["Entre na comunidade", "Dúvidas de time, vídeos e banners novos postados automaticamente e o bot do HFH para testar.", "Entrar no Discord"], legal: "Privacidade e termos", foot: (d, tz) => `Dados do jogo de ${d} · Horários no seu fuso (${tz}) · Site de fãs por Emder, sem vínculo com o jogo ou suas editoras.`,
-      td: { tb: "Monte sua escalação como no jogo, com vínculos e código para compartilhar.", cc: "Simule partidas do Club Contest e encontre o melhor time.", pk: "Meta, escalações e melhores times para Global e Japão.", tl: "Classifique os jogadores e compartilhe sua lista.", ev: "Todos os eventos com datas e recompensas, Global e Japão.", dia: "Planeje diamantes e tiragens até o banner desejado.", ga: "Chances e pity de banners SP e UR.", ex: "Consulte perguntas e respostas do Exercising." } } };
+    de: { tasksH: "Was willst du tun?", look: "Nachschlagen", cal: "Termine & Codes", pro: "Für Profis", tk: { scan: ["Ist mein Team gut?", "Screenshot deiner Aufstellung hochladen: Karten werden erkannt, simuliert und verbessert."], sp: ["Lohnt sich die nächste SP?", (n) => `Skills, Werte und Video zu ${n}.`], soon: ["Was kommt bald?", "Banner, Events und Belohnungen mit Terminen."], tb: ["Mein Team bauen", "Aufstellung wie im Spiel bauen, mit Bonds und Teilen-Code."], dia: ["Reichen meine Diamanten?", "Diamanten und Ziehungen bis zum Wunsch-Banner planen."], bot: ["Frag den Bot", "Stell deine Frage zum Spiel. Der Bot kennt Wiki und Simulatoren."], ex: ["Exercising-Frage nachschlagen", "Exercising-Fragen und Antworten nachschlagen."] },
+      now: "Jetzt im Spiel", ends: "endet in", reset: "Täglicher Reset", nw: "NEU", rr: "RERUN", sel: (n, r) => `${n} ${r}s zur Auswahl`, up: "Demnächst in Global", newC: "Neue Spieler", rrC: "Reruns",
+      upNote: (t) => `Banner und Tag wechseln um ${t} (deine Zeit). ≈ = geschätzt aus dem Japan-Abstand.`, noRr: "Keine weiteren Reruns in den Spieldaten.", inD: (n) => n <= 0 ? "heute" : n === 1 ? "morgen" : `in ${n} Tagen`,
+      news: "Neu im Hub", cl: ["HFH Client für Windows", "Kostenloser Begleiter fürs Spiel auf LDPlayer und BlueStacks: Live-HUD im Match, Clips, Team Coach, Peak-Gewinnchance und dein Konto im Hub. Auto-Update, alles dabei.", "Herunterladen", "Was kann er?"], dc: ["Komm in die Community", "Fragen zu Teams, neue Videos und Banner automatisch, der HFH-Bot zum Ausprobieren.", "Discord beitreten"], legal: "Datenschutz & Regeln", fest: ["Zum schnellen Lesen und Teilen (Englisch):", "Tierlisten", "Beste Teams", "Spieler", "Memories", "Bonds", "Schulen", "Banner", "Release-Plan", "Codes"], foot: (d, tz) => `Spieldaten vom ${d} · Zeiten in deiner Zeitzone (${tz}) · Fanseite von Emder, nicht mit dem Spiel oder seinen Herausgebern verbunden.` },
+    en: { tasksH: "What do you want to do?", look: "Look up", cal: "Dates & codes", pro: "For experts", tk: { scan: ["Is my team good?", "Upload a screenshot of your lineup: cards are recognised, simulated and improved."], sp: ["Is the next SP worth it?", (n) => `Skills, stats and video for ${n}.`], soon: ["What is coming soon?", "Banners, events and rewards with dates."], tb: ["Build my team", "Build your lineup like in the game, with bonds and a share code."], dia: ["Do I have enough diamonds?", "Plan diamonds and pulls up to the banner you want."], bot: ["Ask the bot", "Ask anything about the game. The bot knows the wiki and the simulators."], ex: ["Look up an Exercising question", "Look up Exercising questions and answers."] },
+      now: "Live in the game", ends: "ends in", reset: "Daily reset", nw: "NEW", rr: "RERUN", sel: (n, r) => `${n} ${r}s to choose from`, up: "Coming up on Global", newC: "New players", rrC: "Reruns",
+      upNote: (t) => `Banners and the day switch at ${t} (your time). ≈ = estimated from the Japan gap.`, noRr: "No more reruns in the game files.", inD: (n) => n <= 0 ? "today" : n === 1 ? "tomorrow" : `in ${n} days`,
+      news: "What's new on the Hub", cl: ["HFH Client for Windows", "Free companion for the game on LDPlayer and BlueStacks: live HUD in matches, clips, Team Coach, Peak win chance and your account in the Hub. Auto-update, everything included.", "Download", "What does it do?"], dc: ["Join the community", "Team questions, new videos and banners posted automatically, and the HFH bot to try out.", "Join the Discord"], legal: "Privacy & terms", fest: ["Quick pages to read and share:", "Tier lists", "Best teams", "Players", "Memories", "Bonds", "Schools", "Banners", "Release plan", "Codes"], foot: (d, tz) => `Game data as of ${d} · Times in your time zone (${tz}) · Fan site by Emder, not affiliated with the game or its publishers.` },
+    es: { tasksH: "¿Qué quieres hacer?", look: "Consultar", cal: "Fechas y códigos", pro: "Para expertos", tk: { scan: ["¿Mi equipo es bueno?", "Sube una captura de tu alineación: se reconocen las cartas, se simula y se mejora."], sp: ["¿Vale la pena el próximo SP?", (n) => `Habilidades, valores y video de ${n}.`], soon: ["¿Qué viene pronto?", "Banners, eventos y recompensas con fechas."], tb: ["Armar mi equipo", "Arma tu alineación como en el juego, con vínculos y código para compartir."], dia: ["¿Me alcanzan los diamantes?", "Planifica diamantes y tiradas hasta el banner que quieres."], bot: ["Pregunta al bot", "Pregunta lo que quieras del juego. El bot conoce la wiki y los simuladores."], ex: ["Buscar una pregunta de Exercising", "Consulta preguntas y respuestas de Exercising."] },
+      now: "Ahora en el juego", ends: "termina en", reset: "Reinicio diario", nw: "NUEVO", rr: "RERUN", sel: (n, r) => `${n} ${r} para elegir`, up: "Próximamente en Global", newC: "Jugadores nuevos", rrC: "Reruns",
+      upNote: (t) => `Los banners y el día cambian a las ${t} (tu hora). ≈ = estimado con la diferencia de Japón.`, noRr: "No hay más reruns en los archivos del juego.", inD: (n) => n <= 0 ? "hoy" : n === 1 ? "mañana" : `en ${n} días`,
+      news: "Novedades del Hub", cl: ["HFH Client para Windows", "Compañero gratis para el juego en LDPlayer y BlueStacks: HUD en vivo en los partidos, clips, Team Coach, probabilidad de ganar en Peak y tu cuenta en el Hub. Actualización automática, todo incluido.", "Descargar", "¿Qué hace?"], dc: ["Únete a la comunidad", "Preguntas de equipos, nuevos vídeos y banners automáticos, y el bot de HFH para probar.", "Unirse al Discord"], legal: "Privacidad y condiciones", fest: ["Páginas rápidas para leer y compartir (en inglés):", "Tier lists", "Mejores equipos", "Jugadores", "Recuerdos", "Vínculos", "Escuelas", "Banners", "Calendario de estrenos", "Códigos"], foot: (d, tz) => `Datos del juego del ${d} · Horas en tu zona horaria (${tz}) · Sitio de fans de Emder, sin relación con el juego ni sus editores.` },
+    fr: { tasksH: "Que veux-tu faire ?", look: "Consulter", cal: "Dates et codes", pro: "Pour experts", tk: { scan: ["Mon équipe est-elle bonne ?", "Envoie une capture de ta composition : cartes reconnues, simulées et améliorées."], sp: ["Le prochain SP vaut-il le coup ?", (n) => `Compétences, stats et vidéo de ${n}.`], soon: ["Qu'est-ce qui arrive ?", "Bannières, événements et récompenses avec dates."], tb: ["Composer mon équipe", "Compose ton équipe comme dans le jeu, avec liaisons et code de partage."], dia: ["Ai-je assez de diamants ?", "Planifie diamants et tirages jusqu'à la bannière voulue."], bot: ["Demande au bot", "Pose ta question sur le jeu. Le bot connaît le wiki et les simulateurs."], ex: ["Chercher une question d'Exercising", "Questions et réponses d'Exercising."] },
+      now: "En ce moment", ends: "se termine dans", reset: "Réinitialisation", nw: "NOUVEAU", rr: "RERUN", sel: (n, r) => `${n} ${r} au choix`, up: "Bientôt sur Global", newC: "Nouveaux joueurs", rrC: "Reruns",
+      upNote: (t) => `Les bannières et le jour changent à ${t} (ton heure). ≈ = estimé d'après l'écart avec le Japon.`, noRr: "Plus de reruns dans les fichiers du jeu.", inD: (n) => n <= 0 ? "aujourd'hui" : n === 1 ? "demain" : `dans ${n} jours`,
+      news: "Nouveautés du Hub", cl: ["HFH Client pour Windows", "Compagnon gratuit pour le jeu sur LDPlayer et BlueStacks : HUD en direct en match, clips, Team Coach, chances de victoire en Peak et ton compte sur le Hub. Mise à jour auto, tout inclus.", "Télécharger", "Ça fait quoi ?"], dc: ["Rejoins la communauté", "Questions d’équipe, nouvelles vidéos et bannières postées automatiquement, et le bot HFH à essayer.", "Rejoindre le Discord"], legal: "Confidentialité et conditions", fest: ["Pages rapides à lire et à partager (en anglais) :", "Tier lists", "Meilleures équipes", "Joueurs", "Souvenirs", "Liaisons", "Écoles", "Bannières", "Calendrier des sorties", "Codes"], foot: (d, tz) => `Données du jeu du ${d} · Heures dans ton fuseau (${tz}) · Site de fans par Emder, sans lien avec le jeu ni ses éditeurs.` },
+    pt: { tasksH: "O que você quer fazer?", look: "Consultar", cal: "Datas e códigos", pro: "Para experts", tk: { scan: ["Meu time é bom?", "Envie um print da sua escalação: as cartas são reconhecidas, simuladas e melhoradas."], sp: ["O próximo SP vale a pena?", (n) => `Habilidades, atributos e vídeo de ${n}.`], soon: ["O que vem por aí?", "Banners, eventos e recompensas com datas."], tb: ["Montar meu time", "Monte sua escalação como no jogo, com vínculos e código para compartilhar."], dia: ["Meus diamantes são suficientes?", "Planeje diamantes e tiragens até o banner desejado."], bot: ["Pergunte ao bot", "Pergunte o que quiser sobre o jogo. O bot conhece a wiki e os simuladores."], ex: ["Procurar uma pergunta do Exercising", "Consulte perguntas e respostas do Exercising."] },
+      now: "Agora no jogo", ends: "termina em", reset: "Reset diário", nw: "NOVO", rr: "RERUN", sel: (n, r) => `${n} ${r} para escolher`, up: "Em breve no Global", newC: "Novos jogadores", rrC: "Reruns",
+      upNote: (t) => `Banners e o dia mudam às ${t} (seu horário). ≈ = estimado pela diferença do Japão.`, noRr: "Não há mais reruns nos arquivos do jogo.", inD: (n) => n <= 0 ? "hoje" : n === 1 ? "amanhã" : `em ${n} dias`,
+      news: "Novidades do Hub", cl: ["HFH Client para Windows", "Companheiro grátis para o jogo no LDPlayer e no BlueStacks: HUD ao vivo nas partidas, clipes, Team Coach, chance de vitória no Peak e sua conta no Hub. Atualização automática, tudo incluso.", "Baixar", "O que ele faz?"], dc: ["Entre na comunidade", "Dúvidas de time, vídeos e banners novos postados automaticamente e o bot do HFH para testar.", "Entrar no Discord"], legal: "Privacidade e termos", fest: ["Páginas rápidas para ler e compartilhar (em inglês):", "Tier lists", "Melhores times", "Jogadores", "Memórias", "Vínculos", "Colégios", "Banners", "Calendário de lançamentos", "Códigos"], foot: (d, tz) => `Dados do jogo de ${d} · Horários no seu fuso (${tz}) · Site de fãs por Emder, sem vínculo com o jogo ou suas editoras.` } };
   const hm = () => HM[L()] || HM.en;
-  /* Startseite, neue Ordnung (23.12.2026, Emder: „Pro Bildschirm eine klare Hauptaktion. Wichtiges groß, Details auf Klick.“):
-     Kopf mit EINEM Knopf, sofort darunter „Was willst du tun?“, dann diese Woche (Club Contest, Banner, Reset), Video + Downloads, danach der Rest.
-     Vorher füllte der Kopf am PC den ganzen ersten Bildschirm, die Kacheln kamen erst nach dem Video. Club Contest und Peak stehen immer nebeneinander. */
+  /* Startseite „Marke zuerst“ (24.12.2026, Emder: „Alle drei umbauen“): EINE große Karte mit dem Weg zum besten Team (lib/start.js), daneben was gerade
+     läuft, darunter acht Fragen. Alles andere, was hier stand, liegt unter „Mehr im Hub“ und baut sich erst beim Aufklappen auf. Am Handy war die Seite
+     vorher 5.856 Pixel hoch. */
   const HX = {
-    de: { go: "Mein bestes Team finden", cl: "Client für Windows", ban: "Neu im Banner", cc: ["Welches Team für Club Contest?", (s) => `Diese Woche geht es gegen ${s}. Die besten Teams, im Simulator ausgerechnet.`], pk: ["Welches Team für Peak?", "Meta, Angriff und Abwehr für Global und Japan."], all: (n) => `Alle ${n} zeigen`, less: "Weniger zeigen", more: (n) => `+ ${n} weitere` },
-    en: { go: "Find my best team", cl: "Client for Windows", ban: "New on banner", cc: ["Which team for Club Contest?", (s) => `This week you face ${s}. The best teams, worked out in the simulator.`], pk: ["Which team for Peak?", "Meta, attack and defense teams for Global and Japan."], all: (n) => `Show all ${n}`, less: "Show fewer", more: (n) => `+ ${n} more` },
-    es: { go: "Encontrar mi mejor equipo", cl: "Client para Windows", ban: "Nuevo en banner", cc: ["¿Qué equipo para Club Contest?", (s) => `Esta semana juegas contra ${s}. Los mejores equipos, calculados en el simulador.`], pk: ["¿Qué equipo para Peak?", "Meta, equipos de ataque y defensa para Global y Japón."], all: (n) => `Ver los ${n}`, less: "Ver menos", more: (n) => `+ ${n} más` },
-    fr: { go: "Trouver ma meilleure équipe", cl: "Client pour Windows", ban: "Nouveau en bannière", cc: ["Quelle équipe pour Club Contest ?", (s) => `Cette semaine, tu affrontes ${s}. Les meilleures équipes, calculées dans le simulateur.`], pk: ["Quelle équipe pour Peak ?", "Méta, équipes d'attaque et de défense pour Global et Japon."], all: (n) => `Voir les ${n}`, less: "Voir moins", more: (n) => `+ ${n} autres` },
-    pt: { go: "Encontrar meu melhor time", cl: "Client para Windows", ban: "Novo no banner", cc: ["Qual time para o Club Contest?", (s) => `Nesta semana você enfrenta ${s}. Os melhores times, calculados no simulador.`], pk: ["Qual time para o Peak?", "Meta, times de ataque e defesa para Global e Japão."], all: (n) => `Ver todos os ${n}`, less: "Ver menos", more: (n) => `+ ${n} outros` } };
+    de: { lead: "Teams, Banner und Wiki für Haikyu!! Fly High", codes: "Codes einlösen", alle: "Alle", mehr: "Mehr im Hub", inZ: "in", all: (n) => `Alle ${n} zeigen`, less: "Weniger zeigen", more: (n) => `+ ${n} weitere`,
+      ev: (a, b) => `${a} in Global, ${b} in Japan`, app: ["App und Client", "Für Android-Handys und Windows-PCs"], vid: "Rundgang und Guide für Einsteiger", com: ["Community", "Teams teilen, Hilfe holen, Discord", "Teams ansehen und Hilfe holen"] },
+    en: { lead: "Teams, banners and wiki for Haikyu!! Fly High", codes: "Redeem codes", alle: "All", mehr: "More in the Hub", inZ: "in", all: (n) => `Show all ${n}`, less: "Show fewer", more: (n) => `+ ${n} more`,
+      ev: (a, b) => `${a} on Global, ${b} in Japan`, app: ["App and Client", "For Android phones and Windows PCs"], vid: "Tour and beginner guide", com: ["Community", "Share teams, get help, Discord", "See teams and get help"] },
+    es: { lead: "Equipos, banners y wiki para Haikyu!! Fly High", codes: "Canjear códigos", alle: "Todos", mehr: "Más en el Hub", inZ: "en", all: (n) => `Ver los ${n}`, less: "Ver menos", more: (n) => `+ ${n} más`,
+      ev: (a, b) => `${a} en Global, ${b} en Japón`, app: ["App y Client", "Para móviles Android y PC con Windows"], vid: "Recorrido y guía para principiantes", com: ["Comunidad", "Comparte equipos, pide ayuda, Discord", "Ver equipos y pedir ayuda"] },
+    fr: { lead: "Équipes, bannières et wiki pour Haikyu!! Fly High", codes: "Utiliser un code", alle: "Toutes", mehr: "Plus dans le Hub", inZ: "dans", all: (n) => `Voir les ${n}`, less: "Voir moins", more: (n) => `+ ${n} autres`,
+      ev: (a, b) => `${a} sur Global, ${b} au Japon`, app: ["App et Client", "Pour mobiles Android et PC Windows"], vid: "Visite guidée et guide pour débuter", com: ["Communauté", "Partage d'équipes, aide, Discord", "Voir les équipes et demander de l'aide"] },
+    pt: { lead: "Times, banners e wiki para Haikyu!! Fly High", codes: "Resgatar códigos", alle: "Todos", mehr: "Mais no Hub", inZ: "em", all: (n) => `Ver todos os ${n}`, less: "Ver menos", more: (n) => `+ ${n} outros`,
+      ev: (a, b) => `${a} no Global, ${b} no Japão`, app: ["App e Client", "Para celulares Android e PCs Windows"], vid: "Tour e guia para iniciantes", com: ["Comunidade", "Compartilhe times, peça ajuda, Discord", "Ver times e pedir ajuda"] } };
   const hx = () => HX[L()] || HX.en;
   // Neu im Hub: neueste zuerst, höchstens 5 werden gezeigt (Text de/en, andere Sprachen nehmen en)
   const HUBNEWS = [
@@ -583,6 +591,16 @@ window.HFH_JPCHG.params = {
     ["2026-12-10", "Deutlich schneller: CC-Simulator 12,3 → 7,3 MB, Wiki-Start 3 MB leichter", "Much faster: CC Simulator 12.3 → 7.3 MB, wiki start 3 MB lighter"]];
   // Neuigkeiten nur für die Startseite. Was in der Liste darüber dazukommt, schickt der Bot von selbst nach Discord (#hub-updates), das hier nicht
   const NEWS_SITE = [
+    ["2026-12-24", { de: "Neue Startseite: Oben steht die Club-Contest-Woche, auf Wunsch Peak, mit drei Balken: das beste Team, der nächste Schritt und dein eigenes Team. Dazu kommt, was gerade im Spiel läuft, und acht Fragen für den schnellen Weg. Alles andere klappt unter „Mehr im Hub“ auf. Am Handy ist unten jetzt „Mein Team“ in der Mitte",
+      en: "New main page: the Club Contest week comes first, or Peak if you like, with three bars: the best team, the next step and your own team. Next to it you see what is live in the game and eight questions for the quick way. Everything else folds out under “More in the Hub”. On phones, “My team” now sits in the middle of the bottom bar",
+      es: "Nueva portada: arriba está la semana del Club Contest, o Peak si lo prefieres, con tres barras: el mejor equipo, el siguiente paso y tu propio equipo. Además ves lo que hay ahora en el juego y ocho preguntas para ir directo. Todo lo demás se despliega en “Más en el Hub”. En el móvil, “My team” está ahora en el centro de la barra inferior",
+      fr: "Nouvel accueil : la semaine de Club Contest est en haut, ou Peak si tu préfères, avec trois barres : la meilleure équipe, la prochaine étape et ton équipe. À côté, ce qui se passe en ce moment dans le jeu et huit questions pour aller droit au but. Tout le reste se déplie sous « Plus dans le Hub ». Sur téléphone, « My team » est maintenant au milieu de la barre du bas",
+      pt: "Nova página inicial: a semana do Club Contest vem primeiro, ou o Peak se preferir, com três barras: o melhor time, o próximo passo e o seu time. Ao lado, o que está rolando no jogo e oito perguntas para ir direto ao ponto. O resto se abre em “Mais no Hub”. No celular, “My team” agora fica no meio da barra de baixo" }],
+    ["2026-12-24", { de: "Neu: Auf jeder Spielerseite steht jetzt „Wie gut ist er?“, getrennt für Club Contest und Peak, mit der Stufe, ab der es reicht. „Welche SP soll ich nehmen?“ hilft beim Auswahl-Banner, und zwei Karten lassen sich direkt vergleichen. Geschätzte Global-Termine sind genauer und überall gleich",
+      en: "New: every player page now answers “How good is he?”, separately for Club Contest and Peak, with the resonance step that is enough. “Which SP should I pick?” helps with the select banner, and two cards can be compared side by side. Estimated Global dates are more accurate and the same everywhere",
+      es: "Nuevo: cada página de jugador responde ahora “¿Qué tan bueno es?”, por separado para Club Contest y Peak, con el nivel de resonancia que basta. “¿Qué SP elijo?” ayuda con el banner de selección y se pueden comparar dos cartas. Las fechas estimadas de Global son más precisas e iguales en todas partes",
+      fr: "Nouveau : chaque page de joueur répond à « Quel est son niveau ? », séparément pour le Club Contest et Peak, avec le palier de résonance qui suffit. « Quel SP choisir ? » aide pour la bannière au choix, et deux cartes se comparent côte à côte. Les dates Global estimées sont plus justes et identiques partout",
+      pt: "Novo: cada página de jogador agora responde “Ele é bom?”, separado para Club Contest e Peak, com o nível de ressonância que basta. “Qual SP eu escolho?” ajuda no banner de seleção, e dá para comparar duas cartas. As datas estimadas do Global estão mais precisas e iguais em todo lugar" }],
     ["2026-12-23", { de: "Neues Aussehen: Jede Seite beginnt gleich (Name, ein Satz, „So geht's“), jede Übersicht hat eine klare Hauptaktion, und auf der Startseite steht „Was willst du tun?“ ganz oben. Wer schnell weiterklickt, während eine Seite lädt, landet jetzt immer auf der richtigen",
       en: "New look: every page starts the same way (name, one sentence, “How it works”), every overview has one clear main action, and “What do you want to do?” is right at the top of the main page. Clicking on quickly while a page is still loading now always takes you to the right one",
       es: "Nuevo aspecto: todas las páginas empiezan igual (nombre, una frase, “Cómo funciona”), cada resumen tiene una acción principal clara y “¿Qué quieres hacer?” está arriba del todo en la portada. Si haces clic rápido mientras una página carga, ahora siempre llegas a la correcta",
@@ -621,37 +639,33 @@ window.HFH_JPCHG.params = {
     "Much faster: CC Simulator 12.3 → 7.3 MB, wiki start 3 MB lighter": { es: "Mucho más rápido: CC Simulator 12,3 → 7,3 MB, inicio de la wiki 3 MB más ligero", fr: "Bien plus rapide : CC Simulator 12,3 → 7,3 Mo, accueil du wiki allégé de 3 Mo", pt: "Muito mais rápido: CC Simulator 12,3 → 7,3 MB, início da wiki 3 MB mais leve" }
   };
   const glT = (s) => Date.parse(s.length <= 10 ? s + "T06:00Z" : s + "Z") + (/:59$/.test(s) ? 6e4 : 0);
-  const p2h = (n) => String(n).padStart(2, "0");
-  function fmtCd(ms) {
-    ms = Math.max(0, ms); const s = Math.floor(ms / 1e3), d = Math.floor(s / 86400), h = Math.floor(s % 86400 / 3600), m = Math.floor(s % 3600 / 60);
-    return (d ? d + hm().du + " " : "") + p2h(h) + ":" + p2h(m) + ":" + p2h(s % 60);
+  // Restzeit in einem Blick: „12 T 16 Std“, „16 Std 49 Min“, „49 Min“. Aufgerundet, damit nie „0 Min“ dasteht, solange noch etwas läuft
+  const UHR = { de: ["\u00a0T", "\u00a0Std", "\u00a0Min"], en: ["d", "h", "m"], es: ["\u00a0d", "\u00a0h", "\u00a0min"], fr: ["\u00a0j", "\u00a0h", "\u00a0min"], pt: ["\u00a0d", "\u00a0h", "\u00a0min"] };
+  function uhr(ms) {
+    const m = Math.max(0, Math.ceil(ms / 6e4)), d = Math.floor(m / 1440), h = Math.floor(m % 1440 / 60), [T, S1, M] = UHR[L()] || UHR.en;
+    return d ? `${d}${T} ${h}${S1}` : h ? `${h}${S1} ${m % 60}${M}` : m + M;
   }
+  const zeit = (d) => d.toLocaleTimeString(LOC(), { hour: L() === "en" ? "numeric" : "2-digit", minute: "2-digit" });
   function nextReset(now) { const r = new Date(now); r.setUTCHours(6, 0, 0, 0); if (r <= now) r.setUTCDate(r.getUTCDate() + 1); return r; }
   // erste Global-Banner-Zeit je Spieler -> Rerun = späteres Banner
   function firstGl() { const f = {}; (REL ? REL.gl : []).forEach((b) => b.c.forEach((id) => { const t = glT(b.s); if (!(f[id] <= t)) f[id] = t; })); return f; }
-  function homeLive(now) {
-    if (!REL) return "";
-    const h = hm(), f = firstGl(), tn = +now, gl = REL.gl.map((b) => ({ b, s: glT(b.s), e: glT(b.e || b.s) }));
-    const row = (x, t, lbl) => { const id = x.b.c[0], c = RELC[id] || { id }, rr = f[id] < x.s, bn = x.b.name[L()] || x.b.name.en || "", sel = /^(SP|UR)-(Auswahl|Wunsch)$/.exec(x.b.kind);
-      // Auswahl-Banner (23.12.2026): man sucht sich EINE von vielen Karten aus. Es steht als Auswahl da, nicht als „RERUN“ seiner ersten Karte, und führt zur Frage „Welche SP soll ich nehmen?“
-      if (sel) return `<a class="wn-row wn-sel" href="${sel[1] === "SP" ? `/#me/pick" target="_top` : "#banners"}"><span class="wn-hs">${x.b.c.slice(0, 3).map((i) => `<img src="${img.head(i)}" alt="">`).join("")}</span><span class="wn-n"><b>${esc(bn)}</b><small>${esc(h.sel(x.b.c.length, sel[1]))}</small></span><span class="wn-t"><small>${lbl}</small><b data-cd="${t}">${fmtCd(t - tn)}</b></span></a>`;
-      return `<a class="wn-row" href="#player-${id}"><img src="${img.head(id)}" alt=""><span class="wn-n"><b>${esc(relName(c))}</b><small>${esc(bn)}</small></span><span class="wn-t"><small><i class="wn-tag${rr ? " rr" : ""}">${rr ? h.rr : h.nw}</i>${lbl}</small><b data-cd="${t}">${fmtCd(t - tn)}</b></span></a>`; };
-    const on = gl.filter((x) => x.s <= tn && tn < x.e).sort((a, b) => a.e - b.e);
-    const fut = gl.filter((x) => x.s > tn).sort((a, b) => a.s - b.s), nx = fut.slice(0, Math.max(3, fut.filter((x) => x.s === fut[0].s).length));   // die nächsten drei; starten mehr zugleich, alle davon
-    const rs = +nextReset(now);
-    return `<div class="wk-panel wk-on"><div class="wn-h"><i></i>${h.now}</div>${on.map((x) => row(x, x.e, h.ends)).join("") || `<p class="hint2">–</p>`}</div>
-      <div class="wk-panel wk-next"><div class="wn-h nx">${h.next}</div>${nx.map((x) => row(x, x.s, h.starts)).join("") || `<p class="hint2">–</p>`}
-        <div class="wn-mid"><small>${h.reset}</small><b data-cd="${rs}">${fmtCd(rs - tn)}</b><small class="hint2">${new Date(rs).toLocaleTimeString(LOC(), { hour: "2-digit", minute: "2-digit" })}</small></div></div>`;
+  // „Hanamaki (Feuriger Strand)“: der Name, unter dem ihn alle kennen. Bei manchen ist das der Vorname (HFH_START.given, dieselbe Liste wie bei den Teams)
+  const rufName = (c) => { const [n, v] = nameParts(c), k = n.split(" "), r = HFH_START.given.includes(k[0].toUpperCase()) ? k[0] : k[k.length - 1]; return r[0] + r.slice(1).toLowerCase() + (v ? ` (${v})` : ""); };
+  // Runder Kopf wie im Spiel: Bild, Grund je Seltenheit und Ring aus den Spieldateien (/img/game, wie in hub/portrait.css)
+  const STUFE = { N: 1, R: 2, SR: 3, SSR: 4, UR: 5, SP: 6 };
+  const kopf = (id) => { const c = charBy(id); return c ? `<span class="sta-p" data-r="${STUFE[c.rarity] || 3}"><img src="/img/game/head/${id}.webp" alt="" onerror="this.onerror=null;this.src='${img.head(id)}'"></span>` : ""; };
+  function homeJetzt(now) {
+    const h = hm(), x = hx(), f = firstGl(), tn = +now, rs = +nextReset(now), klein = (t) => t[0] + t.slice(1).toLowerCase();
+    const zeile = (href, bild, n, s, l, t) => { const a = href ? "a" : "div"; return `<${a} class="sta-z"${href ? ` href="${href}"` : ""}>${bild}<span class="sta-t"><b>${esc(n)}</b><small>${esc(s)}</small></span><span class="sta-w">${l}<b data-ck="${t}">${uhr(t - tn)}</b></span></${a}>`; };
+    // Neue zuerst, dann Reruns, zuletzt das Auswahl-Banner. Dort sucht man sich EINE von vielen Karten aus: es führt zur Frage „Welche SP soll ich nehmen?“
+    const an = (REL ? REL.gl : []).map((b) => ({ b, s: glT(b.s), e: glT(b.e || b.s), sel: /^(SP|UR)-(Auswahl|Wunsch)$/.exec(b.kind) })).filter((b) => b.s <= tn && tn < b.e)
+      .map((b) => Object.assign(b, { r: b.sel ? 2 : f[b.b.c[0]] < b.s ? 1 : 0 })).sort((p, q) => p.r - q.r || p.e - q.e);
+    return `<section class="sta-jetzt"><h2>${h.now} <a href="#banners">${x.alle} ›</a></h2><div class="sta-liste">${an.map(({ b, e, sel, r }) => { const id = b.c[0], c = charBy(id);
+      return sel ? zeile(sel[1] === "SP" ? `/#me/pick" target="_top` : "#banners", `<span class="sta-p4">${b.c.slice(0, 4).map(kopf).join("")}</span>`, b.name[L()] || b.name.en || "", h.sel(b.c.length, sel[1]), h.ends, e)
+        : zeile("#player-" + id, kopf(id), c ? rufName(c) : relName(RELC[id] || { id }), klein(r ? h.rr : h.nw), h.ends, e); }).join("")}${zeile("", `<i class="sta-e">🔄</i>`, h.reset, zeit(new Date(rs)), x.inZ, rs)}</div></section>`;
   }
-  // Bild im Kopf: der SP, der gerade neu im Banner ist, mit Restzeit; ohne Release-Plan der Spieler des Tages
-  function heroChar(now, fallback) {
-    if (!REL) return { c: fallback };
-    const f = firstGl(), tn = +now, on = REL.gl.map((b) => ({ c: charBy(b.c[0]), s: glT(b.s), e: glT(b.e || b.s), nw: !(f[b.c[0]] < glT(b.s)) })).filter((x) => x.c && x.nw && x.s <= tn && tn < x.e);
-    on.sort((a, b) => b.s - a.s || a.e - b.e); const nx = soonList()[0];   // nicht dieselbe Karte wie in der Kachel „Lohnt sich der nächste SP?“
-    return on.find((x) => !nx || x.c.id !== nx.id) || on[0] || { c: fallback };
-  }
-  /* Laufende Events auf der Startseite (Wunsch Emder 15.12.2026): Global + Japan nebeneinander, Restzeit live, Belohnungs-Symbole,
-     Klick öffnet dasselbe Popup wie auf der Events-Seite. Banner stehen schon in der Leiste darüber, dauerhafte Events und App-Updates fehlen hier. */
+  /* Laufende Events (Wunsch Emder 15.12.2026): Global + Japan nebeneinander, Restzeit live, Belohnungs-Symbole, Klick öffnet dasselbe Popup wie auf
+     der Events-Seite. Banner stehen schon unter „Jetzt im Spiel“, dauerhafte Events und App-Updates fehlen hier. */
   const HEV = { de: { h: "Laufende Events", jp: "Japan", ends: "endet in", all: "Alle Events", none: "Gerade läuft kein Event.", hint: "Klick auf ein Event zeigt Ablauf und Belohnungen." },
     en: { h: "Events right now", jp: "Japan", ends: "ends in", all: "All events", none: "No event running right now.", hint: "Click an event for how it works and its rewards." },
     es: { h: "Eventos activos", jp: "Japón", ends: "termina en", all: "Todos los eventos", none: "Ahora no hay ningún evento.", hint: "Haz clic en un evento para ver cómo funciona y sus recompensas." },
@@ -675,36 +689,33 @@ window.HFH_JPCHG.params = {
     if (e.k === "sp" && e.bg) return `img/ev/bg/sp${e.bg}.webp`;
     return art ? `img/ev/art/${art}.webp` : e.k === "common" || e.k === "periodic" ? "img/ev/th/k-gift.webp" : `img/ev/bg/${evBg(e)}.webp`;
   }
+  const hevJetzt = (reg, tn) => evList(reg, false).filter((e) => !["banner", "update", "expire"].includes(e.k) && e.e < "2040" && +evD(e.s) <= tn && hevEnd(e) > tn).sort((a, b) => hevEnd(a) - hevEnd(b));
   function homeEvents(now) {
-    if (!EVD) return "";
     const h = HEV[L()] || HEV.en, t = evT(), tn = +now;
     const col = (reg) => {
-      const ls = evList(reg, false).filter((e) => !["banner", "update", "expire"].includes(e.k) && e.e < "2040" && +evD(e.s) <= tn && hevEnd(e) > tn).sort((a, b) => hevEnd(a) - hevEnd(b));
-      hevList[reg] = ls;
+      const ls = hevList[reg] = hevJetzt(reg, tn);   // die Liste zu den Zeilen, die jetzt entstehen: der Klick darauf sucht sein Event darin
       const rows = ls.map((e, i) => {
         const c = e.char && evC(e.char), pic = hevThumb(e), end = hevEnd(e);
         const nm = e.k === "luck" && c ? evCN(c) : (evTxt(e.n) || t.k[e.k] || e.k);
         const kn = t.k[e.k] || e.k, sub = (kn.toLowerCase() === nm.toLowerCase() ? t.since(evFmt(e.s).slice(0, 5)) : kn) + (c && e.k !== "luck" ? " · " + evCN(c) : "");
         return `<a class="hev-row k-${e.k}" href="#events" data-hev="${reg}:${i}"><span class="hev-pic" style="background-image:url(${pic})">${c ? `<img src="${img.head(c.id)}" alt="">` : ""}</span>
           <span class="wn-n"><b>${esc(nm)}</b><small>${esc(sub)}</small></span><span class="hev-it">${hevIcons(e)}</span>
-          <span class="wn-t"><small>${h.ends}</small><b data-cd="${end}">${fmtCd(end - tn)}</b></span></a>`; }).join("");
-      return `<div class="hev-col"><div class="wn-h"><i></i>${reg === "jp" ? "🇯🇵 " + h.jp : "🌍 Global"} <small>${ls.length}</small></div>${rows || `<p class="hint2">${h.none}</p>`}${ls.length > 3 ? `<button type="button" class="h-btn quiet s hev-all${ls.length > 5 ? "" : " ph"}" data-hevall="${ls.length}" aria-expanded="false">${hx().all(ls.length)} ▾</button>` : ""}</div>`;
+          <span class="wn-t"><small>${h.ends}</small><b data-ck="${end}">${uhr(end - tn)}</b></span></a>`; }).join("");
+      return `<div class="hev-col"><div class="wn-h">${reg === "jp" ? "🇯🇵 " + h.jp : "🌍 Global"} <small>${ls.length}</small></div>${rows || `<p class="hint2">${h.none}</p>`}${ls.length > 3 ? `<button type="button" class="h-btn quiet s hev-all${ls.length > 5 ? "" : " ph"}" data-hevall="${ls.length}" aria-expanded="false">${hx().all(ls.length)} ▾</button>` : ""}</div>`;
     };
-    return `<div class="wk-panel hev"><h2 class="wk-h2">${h.h}</h2><p class="hint2" style="margin-top:0">${h.hint} ${esc(t.tz(evTz()))}</p>
-      <div class="hev-cols">${col("gl")}${col("jp")}</div><p>${a("events", h.all + " →")}</p></div>`;
+    return `<p class="hint2">${h.hint} ${esc(t.tz(evTz()))}</p><div class="hev-cols">${col("gl")}${col("jp")}</div><p>${a("events", h.all + " →")}</p>`;
   }
   document.addEventListener("click", (e) => { const b = e.target.closest && e.target.closest("[data-hevall]"); if (!b) return;
     const on = b.parentNode.classList.toggle("open"); b.setAttribute("aria-expanded", String(on)); b.textContent = on ? hx().less + " ▴" : hx().all(b.dataset.hevall) + " ▾"; });
   document.addEventListener("click", (e) => { const b = e.target.closest && e.target.closest("#tab-wiki [data-hev]"); if (!b) return; e.preventDefault();
     const [reg, i] = b.dataset.hev.split(":"), ev = hevList[reg] && hevList[reg][+i]; if (!ev) return;
     const keep = evReg; evReg = reg; try { evPopup([ev]); } finally { evReg = keep; } });
+  // Kalendertage in der Zeitzone des Besuchers (passt zum Datum links und zu den Uhren)
+  const tag0 = (x) => { const d = new Date(x); return Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()); }, inTagen = (ms, tn) => hm().inD(Math.round((tag0(ms) - tag0(tn)) / 864e5));
   function homeUpcoming(now) {
-    if (!REL) return "";
     const h = hm(), t = w(), f = firstGl(), tn = +now;
     const dayBox = (ms) => { const d = new Date(ms); return `<span class="wu-d"><b>${d.getDate()}</b><small>${d.toLocaleDateString(LOC(), { month: "short" }).replace(".", "")}</small></span>`; };
-    // Kalendertage in der Zeitzone des Besuchers (passt zum Datum links und zum Countdown oben)
-    const day0 = (x) => { const d = new Date(x); return Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()); };
-    const inD = (ms) => h.inD(Math.round((day0(ms) - day0(tn)) / 864e5));
+    const inD = (ms) => inTagen(ms, tn);
     const nw = soonList().slice(0, 5).map((c) => { const g = glDate(c), ms = glT(g.slice(0, 10)), est = !c.gl;
       return `<div class="wu-row">${dayBox(ms)}${relHead(c)}<span class="wu-r"><span class="wn-tag">${c.r || "SP"}</span><small>${est ? `<i class="wk-est" title="${esc(t.est)}">≈ ${inD(ms)}</i>` : inD(ms)}</small></span></div>`; }).join("");
     const rr = REL.gl.filter((b) => glT(b.s) > tn && b.c.some((id) => f[id] < glT(b.s))).sort((a, b) => a.s < b.s ? -1 : 1).slice(0, 5).map((b) => { const ms = glT(b.s), id = b.c.find((x) => f[x] < ms), c = RELC[id] || { id };
@@ -712,74 +723,42 @@ window.HFH_JPCHG.params = {
     // Kommende Events stehen seit 23.12.2026 hier mit drin (vorher eigener Kasten, der die Banner von links noch einmal aufzählte)
     const ev = evSoon(40).filter((e) => e.k !== "banner").slice(0, 4).map((e) => { const ms = +evD(e.s);
       return `<div class="wu-row">${dayBox(ms)}<a class="wk-bc" href="#events">${esc(evTxt(e.n) || evT().k[e.k])}</a><span class="wu-r"><span class="hint2">${esc(evT().k[e.k])}</span><small>${inD(ms)}</small></span></div>`; }).join("");
-    const rt = new Date(+nextReset(now)).toLocaleTimeString(LOC(), { hour: "2-digit", minute: "2-digit" });
-    return `<div class="wk-panel"><h2 class="wk-h2">${h.up}</h2><p class="hint2" style="margin-top:0">${h.upNote(rt)}</p>
-      <div class="wk-cols wk-up"><div><div class="wu-h">${h.newC}</div>${nw}</div><div><div class="wu-h rr">${h.rrC}</div>${rr || `<p class="hint2">${h.noRr}</p>`}${ev ? `<div class="wu-h ev">${evT().futH}</div>${ev}` : ""}</div></div>
-      <p>${a("releases", t.rel + " →")} · ${a("banners", t.allBan + " →")}${ev ? ` · ${a("events", evT().futH + " →")}` : ""}</p></div>`;
+    return `<p class="hint2">${h.upNote(zeit(nextReset(now)))}</p><div class="wk-cols wk-up"><div><div class="wu-h">${h.newC}</div>${nw}</div><div><div class="wu-h rr">${h.rrC}</div>${rr || `<p class="hint2">${h.noRr}</p>`}${ev ? `<div class="wu-h ev">${evT().futH}</div>${ev}` : ""}</div></div>
+      <p>${a("releases", t.rel + " →")} · ${a("banners", t.allBan + " →")}${ev ? ` · ${a("events", evT().futH + " →")}` : ""}</p>`;
   }
-  /* Club Contest auf der Startseite (17.12.2026, Emder: „auf der Startseite anzeigen, welche Schule gerade in CC Global ist“):
-     Gegner-Schule dieser Woche mit Stufe-10-Aufstellung, dazu die nächste. Rechnung wie renderCC (CC_ORDER, ccAt, Wechsel montags). */
-  const HCC = { de: { h: "Club Contest diese Woche (Global)", vs: "Gegner", next: "Danach", from: "ab", all: "Reihenfolge & Aufstellungen", sim: "Im Simulator testen" },
-    en: { h: "Club Contest this week (Global)", vs: "Opponent", next: "Up next", from: "from", all: "Order & lineups", sim: "Test in the simulator" },
-    es: { h: "Club Contest esta semana (Global)", vs: "Rival", next: "Después", from: "desde", all: "Orden y alineaciones", sim: "Probar en el simulador" },
-    fr: { h: "Club Contest cette semaine (Global)", vs: "Adversaire", next: "Ensuite", from: "dès le", all: "Ordre et compositions", sim: "Tester dans le simulateur" },
-    pt: { h: "Club Contest nesta semana (Global)", vs: "Adversário", next: "Depois", from: "a partir de", all: "Ordem e escalações", sim: "Testar no simulador" } };
-  // Coach-Bilder zeigen die ganze Figur. Für runde Bildchen: Ausschnitt um das Gesicht (Breite, links, oben in % des Kreises).
-  // Neue Coaches ohne Eintrag bekommen den Ausschnitt oben Mitte.
-  const COACH_FACE = { 1: [181, -44, 0], 2: [181, -38, -28], 3: [163, -33, -43], 4: [181, -40, 0], 5: [181, -39, -21], 6: [180, -53, -31], 7: [188, -27, 0], 8: [146, -22, 0] };
-  function coachFace(id) { const f = COACH_FACE[id] || [180, -40, -8]; return `width:${f[0]}%;left:${f[1]}%;top:${f[2]}%`; }
-  function homeCC(now) {
-    try {
-      const x = HCC[L()] || HCC.en, cur = ccAt(now), nx = (cur + 1) % 8, nd = ccWeekStart(now, 1);
-      const s = CC_ORDER[cur], co = D.coaches.find((c) => c.school === s), top = CC_BOSS[cur][CC_BOSS[cur].length - 1][2].map((id) => charBy(id)).filter(Boolean);
-      const days = Math.max(0, Math.ceil((nd - now) / 864e5));
-      return `<div class="wk-panel wk-homecc"><div class="wn-h tl">🏐 ${x.h}</div>
-          <a class="hc-s" href="#clubcontest">${co ? `<span class="hc-co"><img src="${img.coach(co.id)}" alt="" style="${coachFace(co.id)}"></span>` : ""}<span><small>${x.vs}</small><b>${esc(sName(s))}</b></span></a>
-          <a class="wk-sch-heads" href="#clubcontest" aria-label="${esc(x.all)}">${top.map((c) => `<img class="head r-${c.rarity}" src="${img.head(c.id)}" alt="" title="${esc(cName(c))}">`).join("")}</a>
-          <p class="hc-nx">${x.next} · ${x.from} ${fmtD(nd)} (${hm().inD(days)}): <b>${esc(sName(CC_ORDER[nx]))}</b></p>
-          <span class="hc-links"><a class="h-chip" href="/#cc/lineup" target="_top">${x.sim} →</a><a class="h-chip" href="#clubcontest">${x.all} →</a></span></div>`;
-    } catch (e) { return ""; }
-  }
-  function homeTools(u0, now) {
-    const h = hm(), x = hx(), k = h.tk, lab = (id, d) => { const el = document.getElementById(id); return el ? el.textContent : d; };
-    const nx = soonList()[0], nxN = nx ? relName(nx) : ""; let school = "", foe = 5204;   // Kachel Club Contest: Name und ein Spieler der Schule, gegen die es diese Woche geht
-    try { const i = ccAt(now), last = CC_BOSS[i][CC_BOSS[i].length - 1][2].map((id) => charBy(id)).filter((c) => c && ![1101, 1102, 1104].includes(c.id)); school = sName(CC_ORDER[i]); foe = (last.find((c) => c.rarity === "UR") || last[0] || { id: foe }).id; } catch (e) {}
-    // [Adresse, 1 = im Hub öffnen / 2 = Chat, Frage, ein Satz, Bild]
-    const big = [["/#cc/best-team", 1, x.cc[0], x.cc[1](school), foe], ["/#peak/meta", 1, x.pk[0], x.pk[1], 5205], ["/#scan/team", 1, k.scan[0], k.scan[1], 1704]];
-    const small = [nx ? ["#player-" + nx.id, 0, k.sp[0], k.sp[1](nxN), nx.id] : null, ["#events", 0, k.soon[0], k.soon[1], 5502], ["#teambuilder", 0, k.tb[0], h.td.tb, 5501],
-      ["#diamanten", 0, k.dia[0], h.td.dia, 1101], ["bot", 2, k.bot[0], k.bot[1], 1102], ["#exercising", 0, k.ex[0], h.td.ex, 1104]].filter(Boolean);
-    const more = [["videos", "Videos"], ["tierlist", lab(u0.tl, "Tier List")], ["gacha", lab("tabGacha", "Gacha")], ["releases", w().rel], ["banners", w().banners], ["codes", w().codes], ["clubcontest", w().cc]];
-    const tile = (cls) => ([href, top, ti, d, pic]) => `<a class="wk-tile ${cls}" href="${top === 2 ? "#" : href}"${top === 1 ? ` target="_top"` : top === 2 ? ` data-askbot` : ""} title="${esc(d)}"><img src="${img.half(pic)}" alt="" loading="lazy"><b>${esc(ti)}</b><span>${esc(d)}</span></a>`;
-    return `<div class="wk-panel wk-tasks"><h2 class="wk-h2">${h.tasksH}</h2><div class="wk-tiles">${big.map(tile("big")).join("")}</div><div class="wk-tiles six">${small.map(tile("sm")).join("")}</div>
-      <p class="wk-more"><span class="hint2">${h.more}:</span> ${more.map(([x, l]) => `<a class="h-chip" href="#${x}">${esc(l)}</a>`).join("")}</p></div>`;
+  function homeFragen() {
+    const h = hm(), k = h.tk, nx = soonList()[0];   // [Symbol, Adresse, [Frage, ein Satz für den Hinweis]]
+    const fragen = [["📷", `/#scan/team" target="_top`, k.scan], ["💎", "#diamanten", k.dia], nx && ["⭐", "#player-" + nx.id, [k.sp[0], k.sp[1](relName(nx))]], ["📅", "#events", k.soon],
+      ["🧩", "#teambuilder", k.tb], ["🤖", `#" data-askbot="`, k.bot], ["📝", "#exercising", k.ex], ["🎁", "#codes", [hx().codes, ""]]].filter(Boolean);
+    return `<section class="sta-fragen"><h2>${h.tasksH}</h2><div>${fragen.map(([e, href, [q, s]]) => `<a href="${href}"${s ? ` title="${esc(s)}"` : ""}><i class="sta-e">${e}</i>${esc(q).replace(/ \?/, "&nbsp;?")}</a>`).join("")}</div></section>`;
   }
   document.addEventListener("click", (e) => { const b = e.target.closest && e.target.closest("[data-askbot]"); if (!b) return; e.preventDefault();
     try { const c = parent.document.querySelector(".chatbtn"); if (c) c.click(); } catch (x) {} });
-  function homeNews() {
-    const h = hm(), de = L() === "de";
-    return `<div class="wk-panel"><h2 class="wk-h2">${h.news}</h2><ul class="wk-news">${[...NEWS_SITE.map(([d, x]) => [d, x[L()] || x.en]), ...HUBNEWS.map(([d, tde, ten]) => [d, de ? tde : (HUBNEWS_TR[ten] || {})[L()] || ten])].sort((x, y) => x[0] < y[0] ? 1 : x[0] > y[0] ? -1 : 0).slice(0, 5).map(([d, x]) => `<li><span class="nw">${fmtD(dOf(d))}</span>${esc(x)}</li>`).join("")}</ul></div>`;
-  }
+  const neues = () => { const de = L() === "de"; return [...NEWS_SITE.map(([d, x]) => [d, x[L()] || x.en]), ...HUBNEWS.map(([d, tde, ten]) => [d, de ? tde : (HUBNEWS_TR[ten] || {})[L()] || ten])].sort((x, y) => x[0] < y[0] ? 1 : x[0] > y[0] ? -1 : 0).slice(0, 5); };
+  const homeNews = () => `<ul class="wk-news">${neues().map(([d, x]) => `<li><span class="nw">${fmtD(dOf(d))}</span>${esc(x)}</li>`).join("")}</ul>`;
   // Eigener Discord-Server "Fly High Hub" (13.12.2026): dauerhafter Einladungslink vom Bot (tools/server-setup.js)
   const DISCORD = "https://discord.gg/bn7TNdfJxw";
   function homeDiscord() {
     const [ti, d, b] = hm().dc;
-    return `<div class="wk-panel wk-dc"><div><h2 class="wk-h2">💬 ${esc(ti)}</h2><p class="hint2" style="margin:0">${esc(d)}</p></div><a class="btn" href="${DISCORD}" target="_blank" rel="noopener">${esc(b)} →</a></div>`;
+    return `<div class="wk-dc"><div><b>💬 ${esc(ti)}</b><p class="hint2">${esc(d)}</p></div><div class="h-btns"><a class="h-btn" href="${DISCORD}" target="_blank" rel="noopener">${esc(b)}</a><a class="h-btn" href="/#com/feed" target="_top">🤝 ${esc(hx().com[2])}</a></div></div>`;
   }
-  // HFH Client als Download direkt auf der Startseite (Emder 16.12.2026). Version/Größe liest die Kachel aus /client/download/ (eine Quelle).
+  // HFH Client als Download auf der Startseite (Emder 16.12.2026). Version/Größe liest die Kachel aus /client/download/ (eine Quelle).
   const CLIENT_ZIP = "https://2-29-190-1.sslip.io/hfh-client/stable/HFH-Client-latest.zip";
   let clientMeta = null;
   function homeClient() {
     const [ti, d, b, m] = hm().cl;
-    return dlCard("🖥️", ti, d, "data-clmeta", clientMeta || "Windows 10/11 · LDPlayer 9/14", `<a class="h-btn" href="${CLIENT_ZIP}" target="_top" rel="noopener">⬇ ${esc(b)}</a>`, "/client/download/", m);
+    return dlCard("🖥️", ti, d, "data-clmeta", clientMeta || "Windows 10/11 · LDPlayer 9/14 · BlueStacks 5", `<a class="h-btn" href="${CLIENT_ZIP}" target="_top" rel="noopener">⬇ ${esc(b)}</a>`, "/client/download/", m);
   }
-  const dlCard = (ic, ti, d, meta, mt, btn, href, m) => `<div class="wk-panel wk-cl${ic === "📱" ? " wk-apk" : ""}"><i aria-hidden="true">${ic}</i><div class="wk-cl-t"><h2>${esc(ti)}</h2><p>${esc(d)}</p><p class="wk-cl-m" ${meta}>${esc(mt)}</p></div>
+  const dlCard = (ic, ti, d, meta, mt, btn, href, m) => `<div class="wk-panel wk-cl${ic === "📱" ? " wk-apk" : ""}"><i aria-hidden="true">${ic}</i><div class="wk-cl-t"><h4>${esc(ti)}</h4><p>${esc(d)}</p><p class="wk-cl-m" ${meta}>${esc(mt)}</p></div>
       <div class="h-btns">${btn}<a class="h-btn quiet" href="${href}" target="_top">${esc(m)} →</a></div></div>`;
   // Handy-App direkt unter dem Windows-Client (Emder 19.12.2026): Version/Größe aus /app/update.json, Text de/en (andere Sprachen nehmen en)
   const APP_TXT = {
     de: ["Fly High Hub App für Android", "Für alle ohne PC: Anzeige im Spiel (Peak-Gewinnchance, CC-Punkte, Ukai-Buff, Specialty-Symbole), Match-Verlauf, Erinnerungen und dein Konto im Hub.", "Herunterladen", "Einrichtung & Hilfe"],
     en: ["Fly High Hub app for Android", "For everyone without a PC: overlay in the game (Peak win chance, CC score, Ukai buff, specialty icons), match history, reminders and your account in the Hub.", "Download", "Setup & help"] };
   let appMeta = null;
+  const inApp = /FlyHighHubApp\//.test(navigator.userAgent);   // die Android-App zeigt diese Seite selbst: dort nicht noch einmal zum Herunterladen
   function homeApp() {
+    if (inApp) return "";
     const [ti, d, b, m] = APP_TXT[L()] || APP_TXT.en;
     return dlCard("📱", ti, d, "data-apmeta", appMeta || "APK · Android 5+", `<a class="h-btn" href="/app/Fly-High-Hub.apk" download="Fly-High-Hub.apk">⬇ ${esc(b)}</a>`, "/scan/", m);
   }
@@ -797,12 +776,14 @@ window.HFH_JPCHG.params = {
     if (clientMeta) return put();
     nah(root.querySelector("[data-clmeta]"), () => fetch("/client/download/").then((r) => r.ok ? r.text() : "").then((t) => {
       const v = (t.match(/id="ver">([^<]+)</) || [])[1], sz = (t.match(/id="size">([^<]+)</) || [])[1];
-      if (!v) return; clientMeta = `v${v}${sz ? " · " + sz : ""} · Windows 10/11 · LDPlayer 9/14`; put();
+      if (!v) return; clientMeta = `v${v}${sz ? " · " + sz : ""} · Windows 10/11 · LDPlayer 9/14 · BlueStacks 5`; put();
     }).catch(() => {}));
   }
+  // Feste Seiten (tools/seiten): Google findet sie von hier aus, und jede öffnet sich ohne den Hub in unter einer Sekunde
+  const FEST = ["tier-list", "best-teams", "players", "memories", "bonds", "schools", "banners", "release-plan", "codes"];
   function homeFoot() {
     let z = ""; try { z = Intl.DateTimeFormat().resolvedOptions().timeZone || ""; } catch (x) {}
-    return `<p class="wk-foot">${esc(hm().foot(REL ? fmtD(dOf(REL.made)) : "–", z.replace(/_/g, " ") || "UTC"))} · <a href="${DISCORD}" target="_blank" rel="noopener">Discord</a> · <a href="/legal/" target="_blank" rel="noopener">${hm().legal || "Privacy & terms"}</a></p>`;
+    return `<p class="wk-foot">${esc(hm().foot(REL ? fmtD(dOf(REL.made)) : "–", z.replace(/_/g, " ") || "UTC"))} · <a href="${DISCORD}" target="_blank" rel="noopener">Discord</a> · <a href="/legal/" target="_blank" rel="noopener">${hm().legal || "Privacy & terms"}</a><br>${hm().fest[0]} ${FEST.map((p, i) => `<a href="/${p}/" target="_top">${hm().fest[i + 1]}</a>`).join(" · ")}</p>`;
   }
   let homeTick = null;
   function homeTimer(root) {
@@ -811,15 +792,15 @@ window.HFH_JPCHG.params = {
       if (!root.isConnected) return clearInterval(homeTick);
       if (!root.offsetParent) return;
       let done = false; const tn = Date.now();
-      root.querySelectorAll("[data-cd]").forEach((el) => { const ms = +el.dataset.cd - tn; if (ms <= 0) done = true; el.textContent = fmtCd(ms); });
-      if (done) { clearInterval(homeTick); setTimeout(renderHome, 1500); }
+      root.querySelectorAll("[data-ck]").forEach((el) => { const ms = +el.dataset.ck - tn, t = uhr(ms); if (ms <= 0) done = true; if (el.textContent !== t) el.textContent = t; });
+      if (done) { clearInterval(homeTick); setTimeout(() => { renderHome(); HFHLade.ganz(); }, 1500); }
     }, 1000);
   }
 
   function dayPick(arr) { const d = new Date(), k = d.getFullYear() * 400 + d.getMonth() * 32 + d.getDate(); return arr[(k * 2654435761 >>> 0) % arr.length]; }
-  function renderHome() {
-    const root = $("#tab-wiki"); if (!root) return;
-    const t = w(), u0 = u(), now = new Date();
+  // Das Wiki in einem Blick: Kategorien, Spieler des Tages, letzte Banner, neueste Spieler
+  function homeWiki(now) {
+    const t = w(), u0 = u(), lab = (id, d) => { const el = document.getElementById(id); return el ? el.textContent : d; };
     const total = CHARS.length + MEMS.length + D.coaches.length + SCHOOLS.length + D.bonds.length + COLL.length;
     const today0 = new Date().toISOString().slice(0, 10);
     // Neueste Spieler: nach erstem Banner in Japan (nur schon erschienene); ohne Release-Plan nach Nummer
@@ -829,52 +810,47 @@ window.HFH_JPCHG.params = {
     const s1 = fp.skills.S4 || fp.skills.S1;
     const cats = [["players", t.players, CHARS.length, "ic_WS"], ["memories", t.memories, MEMS.length, "orb_UR"], ["coaches", t.coaches, D.coaches.length, "ic_coach"],
       ["schools", t.schools, SCHOOLS.length, "ic_block"], ["bonds", t.bonds, D.bonds.length + COLL.length, "ic_cheer"], ["banners", t.banners, banners("gl").length, "orb_SP"], ["releases", t.rel, REL ? REL.chars.length : 0, "ic_rotate"], ["codes", t.codes, CODESN, "ic_add"]];
-    const x = hx(), he = heroChar(now, fp), [hn, hv0] = nameParts(he.c);
-    const wide = matchMedia("(min-width: 1700px)").matches;   // großer Bildschirm: Neuigkeiten neben Video und Downloads statt ganz unten
-    root.innerHTML = `<div class="wk-hero"><div class="wk-hero-t"><div class="eyebrow">HAIKYU!! FLY HIGH</div><h1>${t.welcome}</h1><p><span>${t.intro}</span> <b>${hm().intro2}</b></p>
-        <div class="h-btns"><a class="h-btn main l" href="/#me/for-you" target="_top">${x.go}</a><a class="h-btn pc" href="/client/download/" target="_top">🖥️ ${x.cl}</a>${/Android/i.test(navigator.userAgent) ? `<a class="h-btn ph" href="/#scan/app" target="_top">📱 App</a>` : ""}</div></div>
-        <a class="wk-hero-c" href="#player-${he.c.id}" title="${esc(cName(he.c))}"><span class="wk-hero-n"><small>${he.e ? x.ban : t.featured}</small><b>${esc(hn)}</b>${hv0 ? `<i>${esc(hv0)}</i>` : ""}${he.e ? `<em>${hm().ends} <b data-cd="${he.e}">${fmtCd(he.e - now)}</b></em>` : ""}</span><img class="wk-hero-img" src="${img.half(he.c.id)}" alt="" fetchpriority="high"></a></div>
-      ${homeTools(u0, now)}
-      <div class="wk-week">${homeCC(now)}${homeLive(now)}</div>
-      <div class="wk-first${wide ? " drei" : ""}"><div class="wk-vidtop"></div><div class="wk-dl">${homeClient()}${homeApp()}</div>${wide ? homeNews() : ""}</div>
-      ${homeEvents(now)}
-      ${homeUpcoming(now)}
-      <div class="wk-vidslot"></div>
-      <div class="wk-cathead"><h2 class="wk-h2">${t.cats}</h2><span class="hint2">${t.articles(total)}</span><button type="button" class="h-btn s" data-random>🎲 ${t.random}</button></div>
+    return `<div class="wk-cathead"><span class="hint2">${t.articles(total)}</span><button type="button" class="h-btn s" data-random>🎲 ${t.random}</button></div>
       <div class="wk-cats">${cats.map(([h, l, n, ic]) => `<a class="wk-cat" href="#${h}"><img src="${ui(ic)}" alt=""><b>${esc(l)}</b><span>${nf(n)}</span></a>`).join("")}</div>
+      <p class="h-chips">${[["clubcontest", t.cc], ["tierlist", lab(u0.tl, "Tier List")], ["gacha", lab("tabGacha", "Gacha")]].map(([x, l]) => `<a class="h-chip" href="#${x}">${esc(l)}</a>`).join("")}</p>
       <div class="wk-cols">
-        <div class="wk-panel"><h2 class="wk-h2">${t.featured}</h2>
+        <div><h4 class="wk-h2">${t.featured}</h4>
           <div class="wk-feat"><a href="#player-${fp.id}" class="pcard3 wk-pc"><img class="pc-bg" src="${ui("card_" + fp.rarity)}" alt=""><img class="pc-img" src="${img.photo(fp.id)}" alt="">
             <span class="pc-spec">${fp.specialty.map((sp) => specIc(sp, "pc-sp")).join("")}</span>${posIc(fp.pos, "pc-pos")}<span class="pc-name">${esc(fn)}${fv ? `<small>(${esc(fv)})</small>` : ""}</span></a>
           <div><p class="wk-lead" style="margin-top:0">${t.leadP(esc(cName(fp)), fp.rarity, esc(posN(fp.pos)), sLink(fp.school), fp.specialty.map((s) => esc(specN(s))).join(", "))}</p>
             ${s1 ? `<div class="skh"><b>${esc(gt(s1.name || ""))}</b>${tags(s1)}</div><div class="desc">${fill(s1.desc, s1.params, maxLv(s1.params) - 1)}</div>` : ""}
             <div class="wk-feat-more">${["S1", "S2", "S3", "S4"].map((k) => [k, fp.skills[k]]).filter(([, x]) => x && x !== s1).map(([k, x]) => `<div class="skh"><span class="hint2">${esc(u0.skill)} ${k.slice(1)}</span><b>${esc(gt(x.name || ""))}</b>${tags(x)}</div>`).join("")}</div>
             <p>${a("player-" + fp.id, t.readMore + " →")}</p></div></div></div>
-        <div class="wk-panel"><h2 class="wk-h2">${t.recentBan}</h2><table class="wk-tbl wk-ban kurz">${banners("gl").filter((b) => b.s <= now).slice(0, 6).map((b) => banRow(b, now, 3)).join("")}</table><p>${a("banners", t.allBan + " →")}</p></div>
+        <div><h4 class="wk-h2">${t.recentBan}</h4><table class="wk-tbl wk-ban kurz">${banners("gl").filter((b) => b.s <= now).slice(0, 6).map((b) => banRow(b, now, 3)).join("")}</table><p>${a("banners", t.allBan + " →")}</p></div>
       </div>
-      <div class="wk-panel"><h2 class="wk-h2">${t.latest}${REL ? ` <small class="wk-sm">🇯🇵 ${t.jp}</small>` : ""}</h2>${REL ? `<div class="heads2 wk-heads wk-new">${newest.map((c) => headCard(c, `data-go="player-${c.id}"`, `<span class="hc-date">${dOf(RELC[c.id].jp).toLocaleDateString(LOC(), { day: "2-digit", month: "2-digit", year: "2-digit" })}</span>`)).join("")}</div>` : heads(newest)}</div>
-      ${wide ? "" : homeNews()}
-      ${homeDiscord()}
-      ${homeFoot()}`;
-    { const hv = evVid("home"), slot = root.querySelector(".wk-vidslot"); if (hv && slot) { slot.outerHTML = hv; root.querySelectorAll(".ev-vid[open]").forEach((d) => d.removeAttribute("open")); } }
-    { const tv = evVid("home-top"), top = root.querySelector(".wk-vidtop"); if (top) top.outerHTML = tv || ""; }   // Willkommensvideo gleich unter dem Kopf, offen
-    bilderSpaeter(root);
-    homeClientMeta(root);
-    homeAppMeta(root);
-    homeClip(root);
-    homeTimer(root);
+      <h4 class="wk-h2">${t.latest}${REL ? ` <small class="wk-sm">🇯🇵 ${t.jp}</small>` : ""}</h4>${REL ? `<div class="heads2 wk-heads wk-new">${newest.map((c) => headCard(c, `data-go="player-${c.id}"`, `<span class="hc-date">${dOf(RELC[c.id].jp).toLocaleDateString(LOC(), { day: "2-digit", month: "2-digit", year: "2-digit" })}</span>`)).join("")}</div>` : heads(newest)}`;
   }
-  // Handy (13.12.2026): lange Kästen der Startseite erst gekürzt zeigen, „Mehr anzeigen“ klappt sie auf (nichts wird entfernt)
-  function homeClip(root) {
-    if (innerWidth > 760) return;
-    const lab = { de: "Mehr anzeigen", en: "Show more", es: "Ver más", fr: "Voir plus", pt: "Ver mais" }[L()] || "Show more";
-    root.querySelectorAll(".wk-panel:not(.wk-tasks):not(.ev-vid):not(.wk-dc):not(.wk-cl):not(.hev):not(.wk-homecc):not(.wk-on):not(.wk-next)").forEach((p) => {   // einzeln: eine Liste in :not() kennen ältere Handys nicht
-      if (p.getBoundingClientRect().height < 420) return;
-      p.classList.add("wk-clip");
-      const b = document.createElement("button"); b.type = "button"; b.className = "wk-clipb"; b.textContent = lab + " ▾";
-      b.addEventListener("click", () => { p.classList.remove("wk-clip"); b.remove(); });
-      p.appendChild(b);
-    });
+  /* „Mehr im Hub“: jede Reihe sagt schon zugeklappt, was drin ist. Ihr Inhalt baut sich erst beim Aufklappen auf (vorher lud jeder Besuch alles).
+     [Schlüssel, Symbol, Name, Satz, Inhalt]. Offene Reihen bleiben offen, wenn man von einer anderen Seite zurückkommt */
+  const homeOffen = new Set();
+  function homeReihen(now) {
+    const t = w(), h = hm(), x = hx(), nx = soonList()[0], tn = +now;
+    return [nx && ["bald", "🗓️", h.up, `${charBy(nx.id) ? rufName(charBy(nx.id)) : relName(nx)} ${inTagen(glT(glDate(nx).slice(0, 10)), tn)}`, homeUpcoming],
+      EVD && ["events", "🎪", (HEV[L()] || HEV.en).h, x.ev(hevJetzt("gl", tn).length, hevJetzt("jp", tn).length), homeEvents],
+      ["app", "📱", inApp ? h.cl[0] : x.app[0], inApp ? "" : x.app[1], () => `<div class="wk-dl">${homeClient()}${homeApp()}</div>`],
+      ["wiki", "📖", "Wiki", `${CHARS.length} ${t.players}, ${MEMS.length} ${t.memories}, ${D.bonds.length + COLL.length} ${t.bonds}`, homeWiki],
+      ["videos", "▶️", "Videos", x.vid, () => evVid("home-top") + evVid("home").replace(" open>", ">") + `<p>${a("videos", x.alle + " →")}</p>`],
+      ["com", "💬", x.com[0], x.com[1], homeDiscord], ["neu", "✨", h.news, neues()[0][1], homeNews]].filter(Boolean);
+  }
+  const homeMehr = (now) => `<section class="sta-mehr"><h2>${hx().mehr}</h2><div class="sta-liste">${homeReihen(now).map(([k, e, n, s, inhalt]) => { const on = homeOffen.has(k);
+    return `<div class="sta-r"><h3><button type="button" class="sta-z" data-reihe="${k}" aria-expanded="${on}" aria-controls="sta-${k}"><i class="sta-e">${e}</i><span class="sta-t"><b>${esc(n)}</b><small>${esc(s)}</small></span></button></h3><div class="sta-auf" id="sta-${k}"${on ? "" : " hidden"}>${on ? inhalt(now) : ""}</div></div>`; }).join("")}</div></section>`;
+  const homeNach = (el) => { bilderSpaeter(el); homeClientMeta(el); homeAppMeta(el); };
+  document.addEventListener("click", (e) => { const b = e.target.closest && e.target.closest("[data-reihe]"); if (!b) return;
+    const k = b.dataset.reihe, d = document.getElementById("sta-" + k), auf = d.hidden;
+    if (auf && !d.firstChild) { const now = new Date(); d.innerHTML = homeReihen(now).find((r) => r[0] === k)[4](now); homeNach(d); HFHLade.ganz(); }
+    d.hidden = !auf; b.setAttribute("aria-expanded", String(auf)); if (auf) homeOffen.add(k); else { homeOffen.delete(k); d.querySelectorAll("video").forEach((v) => v.pause()); } });
+  function renderHome() {
+    const root = $("#tab-wiki"); if (!root) return;
+    const now = new Date(), i = ccAt(now);
+    root.innerHTML = `<div class="sta"><h1${HFHStart.karten().ids.length ? ' class="still"' : ""}>${hx().lead}</h1><section class="sta-gross"></section>${homeJetzt(now)}${homeFragen()}${homeMehr(now)}</div>${homeFoot()}`;
+    HFHStart.zeichne(root.querySelector(".sta-gross"), { lang: L(), esc, uhr, kopf, bild: ui, art: specN, woche: i, gegner: sName(CC_ORDER[i]), danach: sName(CC_ORDER[(i + 1) % 8]), wechsel: +ccWeekStart(now, 1) });
+    homeNach(root);
+    homeTimer(root);
   }
 
   /* ---------------------------------------------------------------- Kategorie: Schulen */
@@ -920,7 +896,7 @@ window.HFH_JPCHG.params = {
   function relTable(ls, now) {
     const t = w();
     return `<table class="wk-tbl wk-rel"><tr><th>${t.players}</th><th>${t.rarity}</th><th>🇯🇵 ${t.jp}</th><th>🌍 ${t.gl}</th><th>${t.lag}</th></tr>${ls.map((c) => {
-      const g = glDate(c), fut = g && g >= now; return `<tr class="${fut ? "fut" : ""}"><td>${relHead(c)}</td><td>${orb(c.r, "orb-s")} ${c.r}</td><td class="nw">${relDateCell(c, "jp")}</td><td class="nw">${relDateCell(c, "gl")}</td><td class="nw">${c.jp && g ? t.days(daysBetween(c.jp, g)) : "–"}</td></tr>`; }).join("")}</table>`;
+      const g = glDate(c), fut = g && g >= now; return `<tr class="${fut ? "fut" : ""}"><td>${relHead(c)}</td><td>${orb(c.r, "orb-s")} ${c.r}</td><td class="nw">${relDateCell(c, "jp")}</td><td class="nw">${relDateCell(c, "gl")}</td><td class="nw">${c.jp && g && (c.gl || daysBetween(c.jp, g) === LAG) ? t.days(daysBetween(c.jp, g)) : "–"}</td></tr>`; }).join("")}</table>`;
   }
   function renderBanners() {
     const root = $("#tab-banners"); if (!root) return;
@@ -976,16 +952,17 @@ window.HFH_JPCHG.params = {
   }
   const glDate = (c) => c.gl || c.glEst || "";
   function relHead(c) { const x = charBy(c.id); return x ? `<a class="wk-bc" href="#player-${c.id}"><img src="${img.head(c.id)}" alt="">${esc(cName(x))}</a>` : `<span>${esc(relName(c))}</span>`; }
+  // Eine Seite leitet von selbst weiter: die alte Adresse darf nicht im Verlauf bleiben, sonst führt „Zurück“ immer wieder hierher
+  const weiter = (h) => location.replace(location.href.split("#")[0] + "#" + h);
   function renderReleases() {
     // alte Adresse #releases (Release-Plan): dieselbe Seite wie Banner, Schalter „Predictions“ an, Global
     bpred = true; breg = "gl"; byear = ""; try { localStorage.setItem("hfh:banPred", "1"); } catch (x) {}
     const root = $("#tab-releases"); if (root) root.innerHTML = "";
-    setTimeout(() => { const tb = document.getElementById("tabBan"); if (tb) tb.click(); else location.hash = "banners"; }, 0);
+    setTimeout(() => weiter("banners"), 0);
   }
-  function soonList() {
+  function soonList() {   // ab dem Bannerwechsel (06:00 UTC) ist eine Karte da und kommt nicht mehr
     if (!REL) return [];
-    const now = new Date().toISOString().slice(0, 10);
-    return Object.values(RELC).filter((c) => glDate(c) >= now).sort((x, y) => glDate(x) < glDate(y) ? -1 : 1).slice(0, 8);
+    return Object.values(RELC).filter((c) => glDate(c) && glT(glDate(c).slice(0, 10)) > Date.now()).sort((x, y) => glDate(x) < glDate(y) ? -1 : 1).slice(0, 8);
   }
 
   /* ---------------------------------------------------------------- Club Contest: Wochen-Reihenfolge der Gegner-Schulen */
@@ -1048,7 +1025,7 @@ window.HFH_JPCHG.params = {
       k: { update: "Update", sp: "SP-Event", guess: "Match Guess", luck: "Lucky Gacha", chain: "Chain Pack", streak: "Match Streak", bp: "Themensaison", fest: "Fest", treasure: "Schatzsuche", pre: "Vorbesteller-Paket", freedom: "Meisterschaft", reserve: "Reserve-Match", common: "Event", mem: "Neue Memory", canteen: "Training", running: "Minispiel", mini: "Minispiel", national: "Turnier", banner: "Banner", expire: "Verfall", aceduel: "Battle of Aces", bbq: "BBQ Showdown", scrim: "Scrimmage", fate: "Schicksalsduell", infinite: "Infinite Challenge", ptheme: "Spieler-Thema", rogue: "Final Stage", diy: "DIY-Gacha", resswap: "Resonanz-Tausch", periodic: "Upgrade-Event" },
       sec: { signFree: "Check-in (gratis)", signPay: "Check-in (Premium)", stars: "Sterne-Belohnungen", rank: "Rang-Belohnungen", prizes: "Gewinne", chain: "Pakete (der Reihe nach)", stages: "Erste Siege aller Stufen", bp: "Pass", signFest: "Check-in", capsule: "Rückzahlungs-Box", luckybag: "Glückstüte", pool: "Mögliche Funde", pre: "Bonus je Phase", points: "Punkte-Belohnungen", tasks: "Alle Aufgaben zusammen", national: "Turnier-Belohnungen" },
       day: (n) => `Tag ${n}`, starsN: (n) => `${n} Sterne`, rank: (a, b) => a === b ? `Platz ${a}` : b >= 99999 ? `ab Platz ${a}` : `Platz ${a}–${b}`, rankRest: "Teilnahme", prize: (r, n) => `${["Hauptpreis", "2. Preis", "Trostpreis"][r - 1] || `Preis ${r}`}${n ? ` (${n} Gewinner)` : " (alle anderen)"}`,
-      chain: (p, n) => p ? `${n} ${p === 109 ? "Sternjuwelen" : "Diamanten"}` : "gratis", stagesN: (n) => `${n} Stufen`, pts: "Punkte", total: "Summe", bpFree: "Gratis-Pass", bpAdv: "Premium-Pass extra", bpPreview: "Höhepunkte", capsule: (n) => n ? `Einzahlen (bis ${n}×)` : "Einzahlen",
+      chain: (p, n) => typeof p === "string" ? `${{ JPY: "¥", USD: "$" }[p] || p + " "}${n.toLocaleString("de-DE")}` : p ? `${n} ${p === 109 ? "Sternjuwelen" : "Diamanten"}` : "gratis", stagesN: (n) => `${n} Stufen`, pts: "Punkte", total: "Summe", bpFree: "Gratis-Pass", bpAdv: "Premium-Pass extra", bpPreview: "Höhepunkte", capsule: (n) => n ? `Einzahlen (bis ${n}×)` : "Einzahlen",
       capDays: (n) => `Nach ${n} Tagen bekommst du mehr zurück, als du einzahlst.`, bag: "Inhalt", chance: (p, n) => `${String(p).replace(".", ",")} %${n ? ` · ${n}×` : ""}`, phase: (a, b) => `${a} – ${b}`, tasksN: (n) => `${n} Aufgaben`, round: (a, b) => `Runde ${a}, Stufe ${b}`,
       guessH: "Paarungen", guessTimes: (a, b) => `Tippen ${a.replace(",", " bis ")} Uhr, Match um ${b.slice(0, 5)} Uhr. Ergebnisse stehen nicht in den Dateien: Tagesform und Buffs werden erst beim Match ausgewürfelt.`,
       guessOrder: "Die Spieldatei hat 14 Paarungen, eine pro Tag. Global hat am 09.12. mit Nr. 9 (Date Kogyo vs Shiratorizawa) angefangen. Die Tage oben gelten, wenn es danach der Reihe nach weitergeht; das ist eine Annahme.", guessOrderJp: "Die Spieldatei hat 14 Paarungen, eine pro Tag. Mit welcher Japan anfängt, steht nicht in den Dateien.",
@@ -1060,7 +1037,7 @@ window.HFH_JPCHG.params = {
       k: { update: "Update", sp: "SP event", guess: "Match Guess", luck: "Lucky Gacha", chain: "Chain Pack", streak: "Match Streak", bp: "Themed Season", fest: "Festival", treasure: "Treasure hunt", pre: "Pre-order pack", freedom: "Championship", reserve: "Reserve Match", common: "Event", mem: "New memory", canteen: "Training", running: "Mini game", mini: "Mini game", national: "Tournament", banner: "Banner", expire: "Expiry", aceduel: "Battle of Aces", bbq: "BBQ Showdown", scrim: "Scrimmage", fate: "Destined Rivalry", infinite: "Infinite Challenge", ptheme: "Player theme", rogue: "Final Stage", diy: "DIY gacha", resswap: "Resonance swap", periodic: "Upgrade event" },
       sec: { signFree: "Check-in (free)", signPay: "Check-in (premium)", stars: "Star rewards", rank: "Rank rewards", prizes: "Prizes", chain: "Packs (in order)", stages: "First clears of all stages", bp: "Pass", signFest: "Check-in", capsule: "Rebate box", luckybag: "Lucky bag", pool: "Possible finds", pre: "Bonus per phase", points: "Points rewards", tasks: "All missions together", national: "Tournament rewards" },
       day: (n) => `Day ${n}`, starsN: (n) => `${n} stars`, rank: (a, b) => a === b ? `Rank ${a}` : b >= 99999 ? `Rank ${a}+` : `Rank ${a}–${b}`, rankRest: "Participation", prize: (r, n) => `${["Grand prize", "2nd prize", "Consolation prize"][r - 1] || `Prize ${r}`}${n ? ` (${n} winners)` : " (everyone else)"}`,
-      chain: (p, n) => p ? `${n} ${p === 109 ? "Star Gems" : "Diamonds"}` : "free", stagesN: (n) => `${n} stages`, pts: "points", total: "Total", bpFree: "Free pass", bpAdv: "Premium pass extra", bpPreview: "Highlights", capsule: (n) => n ? `Deposit (up to ${n}×)` : "Deposit",
+      chain: (p, n) => typeof p === "string" ? `${{ JPY: "¥", USD: "$" }[p] || p + " "}${n.toLocaleString("en-US")}` : p ? `${n} ${p === 109 ? "Star Gems" : "Diamonds"}` : "free", stagesN: (n) => `${n} stages`, pts: "points", total: "Total", bpFree: "Free pass", bpAdv: "Premium pass extra", bpPreview: "Highlights", capsule: (n) => n ? `Deposit (up to ${n}×)` : "Deposit",
       capDays: (n) => `After ${n} days you get back more than you put in.`, bag: "Contents", chance: (p, n) => `${p}%${n ? ` · ${n}×` : ""}`, phase: (a, b) => `${a} – ${b}`, tasksN: (n) => `${n} missions`, round: (a, b) => `Round ${a}, tier ${b}`,
       guessH: "Pairings", guessTimes: (a, b) => `Guess ${a.replace(",", " to ")}, match at ${b.slice(0, 5)}. Results are not in the files: form and buffs are only rolled at the match.`,
       guessOrder: "The game file has 14 pairings, one per day. Global started on 9 Dec with no. 9 (Date Kogyo vs Shiratorizawa). The days above assume it continues in order; that is an assumption.", guessOrderJp: "The game file has 14 pairings, one per day. Which one Japan starts with is not in the files.",
@@ -1072,7 +1049,7 @@ window.HFH_JPCHG.params = {
   const evT = () => EVT[L()] || EVT.en;
   // Videos zu den Events (KI-Stimme, aus Spieldaten gebaut); neue Videos oben eintragen
   // Videos (tools/video): page = Seite, auf der es erscheint ("-" = keine); cat = Gruppe; mode "cc"/"peak" (oder beide) = nur auf den Seiten CC-Videos/Peak-Videos, nicht im Wiki-Teil (Emder 13.12.2026: im Wiki keine CC-Erklärungen)
-  const EVVID = [{ id: "hub-tour-2026-12-15", page: "home-top", cat: "guide", hls: true, t: { de: "Video: Willkommen im Fly High Hub – Rundgang, HFH Client, Discord + Bot (Englisch)", en: "Video: Welcome to Fly High Hub – tour, HFH Client, Discord + bot" } }, { id: "client-1.0-2026-12-15-hq", page: "videos", hls: true, mode: ["cc", "peak"], cat: "guide", t: { de: "Video: HFH Client 1.0 – Download, HUD, Clips, CC Coach, Hub-Konto (Englisch)", en: "Video: HFH Client 1.0 – download, HUD, clips, CC Coach, Hub account" } }, { id: "skills-1-2026-12-13-v2", page: "-", cat: "skills", hls: true, t: { de: "Video: Alle Karten-Skills, Teil 1 (Englisch)", en: "Video: Every card's skills, part 1" } }, { id: "skills-2-2026-12-13-v2", page: "-", cat: "skills", hls: true, t: { de: "Video: Alle Karten-Skills, Teil 2 (Englisch)", en: "Video: Every card's skills, part 2" } }, { id: "skills-3-2026-12-13-v2", page: "-", cat: "skills", hls: true, t: { de: "Video: Alle Karten-Skills, Teil 3 (Englisch)", en: "Video: Every card's skills, part 3" } }, { id: "skills-4-2026-12-13-v2", page: "-", cat: "skills", t: { de: "Video: Alle Karten-Skills, Teil 4 (Englisch)", en: "Video: Every card's skills, part 4" } }, { id: "skills-5-2026-12-13-v2", page: "-", cat: "skills", hls: true, t: { de: "Video: Alle Karten-Skills, Teil 5 (Englisch)", en: "Video: Every card's skills, part 5" } }, { id: "skills-6-2026-12-13-v2", page: "-", cat: "skills", t: { de: "Video: Alle Karten-Skills, Teil 6 (Englisch)", en: "Video: Every card's skills, part 6" } }, { id: "skills-7-2026-12-13-v2", page: "-", cat: "skills", t: { de: "Video: Alle Karten-Skills, Teil 7 (Englisch)", en: "Video: Every card's skills, part 7" } }, { id: "skills-8-2026-12-13-v2", page: "-", cat: "skills", t: { de: "Video: Alle Karten-Skills, Teil 8 (Englisch)", en: "Video: Every card's skills, part 8" } }, { id: "sp-cc-4.63.299-v2", page: "-", mode: "cc", cat: "teams", hls: true, t: { de: "Video: Alle kommenden SPs im Club Contest, mit eigenem Bestteam je Karte (Englisch)", en: "Video: Every upcoming SP in Club Contest, with its own best team" } }, { id: "cc-long-global-4.63.298-v2", page: "-", mode: "cc", cat: "teams", hls: true, t: { de: "Video: Bestteams Global, Platz für Platz (lang, Englisch)", en: "Video: Best teams Global, spot by spot (long)" } }, { id: "cc-long-jp-4.63.298-v2", page: "-", mode: "cc", cat: "teams", hls: true, t: { de: "Video: Bestteams Japan, Platz für Platz (lang, Englisch)", en: "Video: Best teams Japan, spot by spot (long)" } }, { id: "peak-guide-2026-12-13-v2", page: "-", mode: "peak", cat: "guide", t: { de: "Video: Peak Challenge komplett erklärt (Englisch)", en: "Video: Peak Challenge complete guide" } }, { id: "peak-team-nekoma-2026-12-23-v4", page: "-", mode: "peak", cat: "teams", hls: true, t: { de: "Video: Peak-Team Nekoma mit SP Yaku + SP Kuroo School Flag – Libero-Wechsel, Resonanz-Skala je Stufe, Memories, Potentials, Budget, Konter (Englisch)", en: "Video: Peak team Nekoma with SP Yaku + SP Kuroo School Flag – libero swap, resonance scale per step, memories, potentials, budget, counters" } }, { id: "peak-team-inarizaki-2026-12-17", page: "-", mode: "peak", cat: "teams", hls: true, t: { de: "Video: Peak-Team Inarizaki + Itachiyama (SP Sakusa, SP Komori) – Aufstellung, Rotation, Memories Tier 1/5, Resonanz, Potentials, Budget, Konter, Upgrade-Reihenfolge (Englisch)", en: "Video: Peak team check Inarizaki + Itachiyama (SP Sakusa, SP Komori) – lineup, rotation, memories tier 1/5, resonance, potentials, budget, counters, upgrade order" } }, { id: "sp-peak-4.63.293", page: "-", mode: "peak", cat: "teams", hls: true, t: { de: "Video: Alle kommenden SPs in Peak (Englisch)", en: "Video: Every upcoming SP in Peak" } }, { id: "peak-tier-long-4.63.293", page: "-", mode: "peak", cat: "teams", hls: true, t: { de: "Video: Peak-Tierliste, alle Karten (lang, Englisch)", en: "Video: Peak tier list, every card (long)" } }, { id: "sp-long-2026-12-23", page: "-", mode: ["cc", "peak"], cat: "news", hls: true, t: { de: "Video: Jeder kommende SP im Detail (lang, Englisch)", en: "Video: Every upcoming SP in depth (long)" } }, { id: "matchguess-r6-2026-12-v2", page: "events", cat: "news", reg: "gl", until: "2026-12-23", t: { de: "Video: Match Guess Runde 6 (Englisch)", en: "Video: Match Guess round 6" } }, { id: "global-6m-2026-12-13-v2", page: "events", cat: "news", reg: "gl", until: "2027-03-31", t: { de: "Video: Was Global in den nächsten 6 Monaten bekommt (Englisch)", en: "Video: What Global gets in the next 6 months" } }, { id: "sp-worth-2026-12-13", page: "-", mode: ["cc", "peak"], cat: "news", reg: "gl", until: "2027-02-28", t: { de: "Video: Lohnt sich das nächste SP? (Englisch)", en: "Video: Is the next SP worth pulling?" } }, { id: "global-roadmap-2026-12-v2", page: "events", cat: "news", reg: "gl", until: "2027-01-20", t: { de: "Video: Global-Fahrplan 12.12. bis 20.01. (Englisch)", en: "Video: Global roadmap Dec 12 to Jan 20" } }, { id: "mg-guide-2026-12-10", page: "events", cat: "guide", reg: "gl", t: { de: "Video: So gewinnst du Match Guess (Englisch)", en: "Video: How to win Match Guess" } }, { id: "jp-only-2026-12-13", page: "events", cat: "news", reg: "jp", t: { de: "Video: Japan-only-Karten erklärt (Englisch)", en: "Video: Japan-only cards explained" } }, { id: "files-2026-12-13", page: "events", cat: "guide", t: { de: "Video: Was die Spieldateien verraten (Englisch)", en: "Video: What the game files reveal" } }, { id: "cc-guide-4.63.298-v2", page: "-", mode: "cc", cat: "guide", t: { de: "Video: Club-Contest-Boss-Guide (Englisch)", en: "Video: Club Contest boss guide" } }, { id: "cc-budget-global-4.63.298-v2", page: "-", mode: "cc", cat: "teams", until: "2027-02-28", t: { de: "Video: Bestteams je Gegnertyp + günstige Alternativen, Global (Englisch)", en: "Video: Best teams vs every boss + budget swaps, Global" } }, { id: "cc-budget-jp-4.63.298-v2", page: "-", mode: "cc", cat: "teams", until: "2027-02-28", t: { de: "Video: Bestteams je Gegnertyp + günstige Alternativen, Japan (Englisch)", en: "Video: Best teams vs every boss + budget swaps, Japan" } }, { id: "cc-best-global-4.63.298-v2", page: "-", mode: "cc", cat: "teams", until: "2027-02-28", t: { de: "Video: Beste CC-Teams Global, mit Rechnung (Englisch)", en: "Video: Best CC teams on Global, with the math" } }, { id: "cc-best-jp-4.63.298-v2", page: "-", mode: "cc", cat: "teams", until: "2027-02-28", t: { de: "Video: Beste CC-Teams Japan, mit Rechnung (Englisch)", en: "Video: Best CC teams in Japan, with the math" } }, { id: "lineup-2026-12-13-v2", page: "-", mode: "cc", cat: "guide", t: { de: "Video: 5 Aufstellungsfehler (Englisch)", en: "Video: 5 lineup mistakes everyone makes" } }, { id: "viewer-2-2026-12-14", page: "-", mode: "cc", cat: "teams", t: { de: "Video: Eure Teams bewertet #2 – Wechsel richtig planen (Englisch)", en: "Video: Rating your teams #2 – planning your subs" } }, { id: "viewer-1-2026-12-13-v2", page: "-", mode: "cc", cat: "teams", t: { de: "Video: Eure Teams bewertet #1 (Englisch)", en: "Video: Rating your teams #1" } }, { id: "beginner-2026-12-13-v2", page: "home", cat: "guide", t: { de: "Video: Einsteiger-Guide (Englisch)", en: "Video: Beginner start guide" } }, { id: "peak-best-4.63.293-v2", page: "-", mode: "peak", cat: "teams", until: "2027-02-28", t: { de: "Video: Beste Peak-Teams Global + Japan, mit Rechnung (Englisch)", en: "Video: Best Peak teams Global + Japan, with the math" } }, { id: "peak-tier-4.63.293-v2", page: "-", mode: "peak", cat: "teams", until: "2027-02-28", t: { de: "Video: Peak-Meta-Tierliste (Englisch)", en: "Video: Peak meta tier list" } }, { id: "f2p-2026-12-13", page: "videos", cat: "guide", t: { de: "Video: Kompletter F2P-Guide (Englisch)", en: "Video: Complete F2P guide" } }, { id: "gacha-2026-12-13", page: "videos", cat: "guide", t: { de: "Video: Gacha-Mathe (Englisch)", en: "Video: Gacha math" } }, { id: "skilltext-2026-12-13-v2", page: "videos", cat: "guide", t: { de: "Video: Der Skilltext lügt (Englisch)", en: "Video: The skill text lies" } }];
+  const EVVID = [{ id: "hub-tour-2026-12-15", page: "home-top", cat: "guide", hls: true, t: { de: "Video: Willkommen im Fly High Hub – Rundgang, HFH Client, Discord + Bot (Englisch)", en: "Video: Welcome to Fly High Hub – tour, HFH Client, Discord + bot" } }, { id: "client-1.0-2026-12-15-hq", page: "videos", hls: true, mode: ["cc", "peak"], cat: "guide", t: { de: "Video: HFH Client 1.0 – Download, HUD, Clips, CC Coach, Hub-Konto (Englisch)", en: "Video: HFH Client 1.0 – download, HUD, clips, CC Coach, Hub account" } }, { id: "skills-1-2026-12-13-v2", page: "-", cat: "skills", hls: true, t: { de: "Video: Alle Karten-Skills, Teil 1 (Englisch)", en: "Video: Every card's skills, part 1" } }, { id: "skills-2-2026-12-13-v2", page: "-", cat: "skills", hls: true, t: { de: "Video: Alle Karten-Skills, Teil 2 (Englisch)", en: "Video: Every card's skills, part 2" } }, { id: "skills-3-2026-12-13-v2", page: "-", cat: "skills", hls: true, t: { de: "Video: Alle Karten-Skills, Teil 3 (Englisch)", en: "Video: Every card's skills, part 3" } }, { id: "skills-4-2026-12-13-v2", page: "-", cat: "skills", t: { de: "Video: Alle Karten-Skills, Teil 4 (Englisch)", en: "Video: Every card's skills, part 4" } }, { id: "skills-5-2026-12-13-v2", page: "-", cat: "skills", hls: true, t: { de: "Video: Alle Karten-Skills, Teil 5 (Englisch)", en: "Video: Every card's skills, part 5" } }, { id: "skills-6-2026-12-13-v2", page: "-", cat: "skills", t: { de: "Video: Alle Karten-Skills, Teil 6 (Englisch)", en: "Video: Every card's skills, part 6" } }, { id: "skills-7-2026-12-13-v2", page: "-", cat: "skills", t: { de: "Video: Alle Karten-Skills, Teil 7 (Englisch)", en: "Video: Every card's skills, part 7" } }, { id: "skills-8-2026-12-13-v2", page: "-", cat: "skills", t: { de: "Video: Alle Karten-Skills, Teil 8 (Englisch)", en: "Video: Every card's skills, part 8" } }, { id: "sp-cc-4.63.299-v2", page: "-", mode: "cc", cat: "teams", hls: true, t: { de: "Video: Alle kommenden SPs im Club Contest, mit eigenem Bestteam je Karte (Englisch)", en: "Video: Every upcoming SP in Club Contest, with its own best team" } }, { id: "cc-long-global-4.63.298-v2", page: "-", mode: "cc", cat: "teams", hls: true, t: { de: "Video: Bestteams Global, Platz für Platz (lang, Englisch)", en: "Video: Best teams Global, spot by spot (long)" } }, { id: "peak-team-global-4.63.325", page: "-", mode: "peak", cat: "teams", hls: true, t: { de: "Video: Bestes Peak-Abwehrteam Global in voller Tiefe – Specialty, Rollen, Resonanz-Skala, Memories, Potentials, Budget, Test-Stand (Englisch)", en: "Video: Best Peak defense team Global in full detail – specialty, roles, resonance scale, memories, potentials, budget, what is tested in game" } }, { id: "peak-team-jp-4.63.325", page: "-", mode: "peak", cat: "teams", hls: true, t: { de: "Video: Bestes Peak-Abwehrteam Japan in voller Tiefe – Specialty, Rollen, Resonanz-Skala, Memories, Potentials, Budget, Test-Stand (Englisch)", en: "Video: Best Peak defense team Japan in full detail – specialty, roles, resonance scale, memories, potentials, budget, what is tested in game" } }, { id: "cc-team-global-4.63.325", page: "-", mode: "cc", cat: "teams", hls: true, t: { de: "Video: CC-Bestteams Global in voller Tiefe – neue Teams, Aufschlag-Trick, Wechsel, Bonds, Resonanz-Skala, Memories, Potentials, Test-Stand (Englisch)", en: "Video: Best CC teams Global in full detail – new teams, serve trick, subs, bonds, resonance scale, memories, potentials, what is tested in game" } }, { id: "cc-team-jp-4.63.322", page: "-", mode: "cc", cat: "teams", hls: true, t: { de: "Video: CC-Bestteams Japan in voller Tiefe – Rollen, Wechsel, Bonds, Resonanz-Skala, Memories, Potentials, Test-Stand (Englisch)", en: "Video: Best CC teams Japan in full detail – roles, subs, bonds, resonance scale, memories, potentials, what is tested in game" } }, { id: "cc-long-jp-4.63.298-v2", page: "-", mode: "cc", cat: "teams", hls: true, t: { de: "Video: Bestteams Japan, Platz für Platz (lang, Englisch)", en: "Video: Best teams Japan, spot by spot (long)" } }, { id: "peak-guide-2026-12-13-v2", page: "-", mode: "peak", cat: "guide", t: { de: "Video: Peak Challenge komplett erklärt (Englisch)", en: "Video: Peak Challenge complete guide" } }, { id: "peak-team-nekoma-2026-12-23-v4", page: "-", mode: "peak", cat: "teams", hls: true, t: { de: "Video: Peak-Team Nekoma mit SP Yaku + SP Kuroo School Flag – Libero-Wechsel, Resonanz-Skala je Stufe, Memories, Potentials, Budget, Konter (Englisch)", en: "Video: Peak team Nekoma with SP Yaku + SP Kuroo School Flag – libero swap, resonance scale per step, memories, potentials, budget, counters" } }, { id: "peak-team-inarizaki-2026-12-17", page: "-", mode: "peak", cat: "teams", hls: true, t: { de: "Video: Peak-Team Inarizaki + Itachiyama (SP Sakusa, SP Komori) – Aufstellung, Rotation, Memories Tier 1/5, Resonanz, Potentials, Budget, Konter, Upgrade-Reihenfolge (Englisch)", en: "Video: Peak team check Inarizaki + Itachiyama (SP Sakusa, SP Komori) – lineup, rotation, memories tier 1/5, resonance, potentials, budget, counters, upgrade order" } }, { id: "sp-peak-4.63.293", page: "-", mode: "peak", cat: "teams", hls: true, t: { de: "Video: Alle kommenden SPs in Peak (Englisch)", en: "Video: Every upcoming SP in Peak" } }, { id: "peak-tier-long-4.63.293", page: "-", mode: "peak", cat: "teams", hls: true, t: { de: "Video: Peak-Tierliste, alle Karten (lang, Englisch)", en: "Video: Peak tier list, every card (long)" } }, { id: "sp-long-2026-12-23", page: "-", mode: ["cc", "peak"], cat: "news", hls: true, t: { de: "Video: Jeder kommende SP im Detail (lang, Englisch)", en: "Video: Every upcoming SP in depth (long)" } }, { id: "matchguess-r6-2026-12-v2", page: "events", cat: "news", reg: "gl", until: "2026-12-23", t: { de: "Video: Match Guess Runde 6 (Englisch)", en: "Video: Match Guess round 6" } }, { id: "global-6m-2026-12-13-v2", page: "events", cat: "news", reg: "gl", until: "2027-03-31", t: { de: "Video: Was Global in den nächsten 6 Monaten bekommt (Englisch)", en: "Video: What Global gets in the next 6 months" } }, { id: "sp-worth-2026-12-13", page: "-", mode: ["cc", "peak"], cat: "news", reg: "gl", until: "2027-02-28", t: { de: "Video: Lohnt sich das nächste SP? (Englisch)", en: "Video: Is the next SP worth pulling?" } }, { id: "global-roadmap-2026-12-v2", page: "events", cat: "news", reg: "gl", until: "2027-01-20", t: { de: "Video: Global-Fahrplan 12.12. bis 20.01. (Englisch)", en: "Video: Global roadmap Dec 12 to Jan 20" } }, { id: "mg-guide-2026-12-10", page: "events", cat: "guide", reg: "gl", t: { de: "Video: So gewinnst du Match Guess (Englisch)", en: "Video: How to win Match Guess" } }, { id: "jp-only-2026-12-13", page: "events", cat: "news", reg: "jp", t: { de: "Video: Japan-only-Karten erklärt (Englisch)", en: "Video: Japan-only cards explained" } }, { id: "files-2026-12-13", page: "events", cat: "guide", t: { de: "Video: Was die Spieldateien verraten (Englisch)", en: "Video: What the game files reveal" } }, { id: "cc-guide-4.63.298-v2", page: "-", mode: "cc", cat: "guide", t: { de: "Video: Club-Contest-Boss-Guide (Englisch)", en: "Video: Club Contest boss guide" } }, { id: "cc-budget-global-4.63.298-v2", page: "-", mode: "cc", cat: "teams", until: "2027-02-28", t: { de: "Video: Bestteams je Gegnertyp + günstige Alternativen, Global (Englisch)", en: "Video: Best teams vs every boss + budget swaps, Global" } }, { id: "cc-budget-jp-4.63.298-v2", page: "-", mode: "cc", cat: "teams", until: "2027-02-28", t: { de: "Video: Bestteams je Gegnertyp + günstige Alternativen, Japan (Englisch)", en: "Video: Best teams vs every boss + budget swaps, Japan" } }, { id: "cc-best-global-4.63.298-v2", page: "-", mode: "cc", cat: "teams", until: "2027-02-28", t: { de: "Video: Beste CC-Teams Global, mit Rechnung (Englisch)", en: "Video: Best CC teams on Global, with the math" } }, { id: "cc-best-jp-4.63.298-v2", page: "-", mode: "cc", cat: "teams", until: "2027-02-28", t: { de: "Video: Beste CC-Teams Japan, mit Rechnung (Englisch)", en: "Video: Best CC teams in Japan, with the math" } }, { id: "lineup-2026-12-13-v2", page: "-", mode: "cc", cat: "guide", t: { de: "Video: 5 Aufstellungsfehler (Englisch)", en: "Video: 5 lineup mistakes everyone makes" } }, { id: "viewer-2-2026-12-14", page: "-", mode: "cc", cat: "teams", t: { de: "Video: Eure Teams bewertet #2 – Wechsel richtig planen (Englisch)", en: "Video: Rating your teams #2 – planning your subs" } }, { id: "viewer-1-2026-12-13-v2", page: "-", mode: "cc", cat: "teams", t: { de: "Video: Eure Teams bewertet #1 (Englisch)", en: "Video: Rating your teams #1" } }, { id: "beginner-2026-12-13-v2", page: "home", cat: "guide", t: { de: "Video: Einsteiger-Guide (Englisch)", en: "Video: Beginner start guide" } }, { id: "peak-best-4.63.293-v2", page: "-", mode: "peak", cat: "teams", until: "2027-02-28", t: { de: "Video: Beste Peak-Teams Global + Japan, mit Rechnung (Englisch)", en: "Video: Best Peak teams Global + Japan, with the math" } }, { id: "peak-tier-4.63.293-v2", page: "-", mode: "peak", cat: "teams", until: "2027-02-28", t: { de: "Video: Peak-Meta-Tierliste (Englisch)", en: "Video: Peak meta tier list" } }, { id: "f2p-2026-12-13", page: "videos", cat: "guide", t: { de: "Video: Kompletter F2P-Guide (Englisch)", en: "Video: Complete F2P guide" } }, { id: "gacha-2026-12-13", page: "videos", cat: "guide", t: { de: "Video: Gacha-Mathe (Englisch)", en: "Video: Gacha math" } }, { id: "skilltext-2026-12-13-v2", page: "videos", cat: "guide", t: { de: "Video: Der Skilltext lügt (Englisch)", en: "Video: The skill text lies" } }];
   // Nur noch Frauenstimme (Emder 17.12.2026: Männerstimme entfernt, keine Stimmenwahl mehr)
   // SP-Videos (tools/video/gen/sp.cjs): eine Zeile je Karte, erscheint auf der Spielerseite
   const SPVID = { 5206: "sp-5206-2026-12-13", 5303: "sp-5303-2026-12-13", 5304: "sp-5304-2026-12-13", 5305: "sp-5305-2026-12-13", 5306: "sp-5306-2026-12-13", 5505: "sp-5505-2026-12-13", 5506: "sp-5506-2026-12-13", 5507: "sp-5507-2026-12-13", 5604: "sp-5604-2026-12-13", 5605: "sp-5605-2026-12-13", 5703: "sp-5703-2026-12-13", 5704: "sp-5704-2026-12-13", 6001: "sp-6001-2026-12-13", 6002: "sp-6002-2026-12-13", 6101: "sp-6101-2026-12-23", 6102: "sp-6102-2026-12-13" };
@@ -1096,8 +1073,8 @@ window.HFH_JPCHG.params = {
     if (!q && location.search) q = location.search.slice(1); if (q) vidF = vfFromQs(q); })();
   addEventListener("storage", (e) => { if (e.key === "hfh:vidQ" && e.newValue) { vidF = vfFromQs(e.newValue.split("|")[0]); try { sessionStorage.removeItem("hfh:vidQ"); } catch (x) {} if (/videos$/.test(location.hash)) renderVideos(); } });
   function vidUrlSync(mode) { const qs = vfQs(), page = mode ? mode + "-videos" : "videos";
-    setTimeout(() => { try { if (parent !== window && parent.location.hash.split("?")[0] === "#wiki/" + page) parent.history.replaceState(null, "", parent.location.pathname + parent.location.search + "#wiki/" + page + (qs ? "?" + qs : ""));
-      else history.replaceState(null, "", location.pathname + (qs ? "?" + qs : "") + location.hash); } catch (e) {} }, 80); }
+    setTimeout(() => { try { if (parent !== window && parent.location.hash.split("?")[0] === "#wiki/" + page) parent.history.replaceState(parent.history.state, "", parent.location.pathname + parent.location.search + "#wiki/" + page + (qs ? "?" + qs : ""));
+      else history.replaceState(history.state, "", location.pathname + (qs ? "?" + qs : "") + location.hash); } catch (e) {} }, 80); }
   const vLen = (v) => (VMETA()[v.id] || {}).len || 0, vDate = (v) => (VMETA()[v.id] || {}).d || "", vSch = (v) => (VMETA()[v.id] || {}).sch || [], vReg = (v) => (VMETA()[v.id] || {}).reg || v.reg || "";
   const vLenTxt = (n) => n ? Math.floor(n / 60) + ":" + String(n % 60).padStart(2, "0") : "";
   const VLENS = [["short", { de: "Kurz (unter 3 Min.)", en: "Short (under 3 min)" }, (n) => n < 180], ["mid", { de: "Mittel (3–8 Min.)", en: "Medium (3–8 min)" }, (n) => n >= 180 && n <= 480], ["long", { de: "Lang (über 8 Min.)", en: "Long (over 8 min)" }, (n) => n > 480]];
@@ -1139,7 +1116,7 @@ window.HFH_JPCHG.params = {
   const bereit = () => !window.HFHLade || HFHLade.fertig();   // Dateien der offenen Seite sind da (Lader in index.html)
   const vfRoot = () => $("#tab-videos #vidList, #tab-ccvideos #vidList, #tab-peakvideos #vidList");
   document.addEventListener("change", (e) => { const t = e.target; if (!t.closest || !t.closest(".vf-bar")) return;
-    if (t.matches("[data-vfmode]")) { const m = t.value; location.hash = "#" + (m ? m + "videos" : "videos"); return; }
+    if (t.matches("[data-vfmode]")) { HFHLade.geh(t.value + "videos"); return; }
     if (t.dataset.vf && t.dataset.vf !== "q") { vidF[t.dataset.vf] = t.value; renderVideos(); } });
   let vfT = null;
   document.addEventListener("input", (e) => { const t = e.target; if (!t.matches || !t.matches('.vf-bar [data-vf="q"]')) return; vidF.q = t.value.slice(0, 60);
@@ -1156,11 +1133,14 @@ window.HFH_JPCHG.params = {
     return seek ? Object.assign({}, x, { seek: +seek }) : x;
   }
   addEventListener("storage", (e) => { if (e.key === "hfh:vidOpen" && e.newValue && /videos$/.test(location.hash)) renderVideos(); });
+  // Was das Video falsch sagt (tools/video/korrekturen.json, kommt mit lib/vidmeta.js), über dem Bild: Wer es ansieht, soll es vorher wissen
+  const VFIX = { en: "Correction", de: "Berichtigung", es: "Corrección", fr: "Correction", pt: "Correção" };
+  const vidFix = (id) => { const f = (VMETA()[id] || {}).fix; return f ? `<p class="hint2 vid-fix" style="max-width:960px;margin:8px 0 0"><b>${VFIX[L()] || VFIX.en} (${fmtD(new Date(f.d + "T00:00:00Z"))}):</b> ${esc(f[L()] || f.en)}</p>` : ""; };
   function renderVideos(mode) {
     if (mode != null) vidMode = mode; mode = vidMode; if (!bereit()) return;
     const pend = vidPending();
     if (pend) { const want = vMode(pend).includes(mode) || (!mode && !vMode(pend).length) ? mode : (vMode(pend)[0] || "");
-      if (want !== (mode || "")) { location.hash = "#" + want + "videos"; return; }
+      if (want !== (mode || "")) { weiter(want + "videos"); return; }
       try { sessionStorage.removeItem("hfh:vidOpen"); } catch (e) {} vidCur = pend.id;
       setTimeout(() => { const vd = document.getElementById("vidMain"); if (!vd) return; vd.scrollIntoView({ block: "center" });
         // Kapitel-Link (#video/<id>/<Sekunde>): an die Stelle springen und, wenn der Browser es erlaubt, abspielen
@@ -1173,7 +1153,7 @@ window.HFH_JPCHG.params = {
     const cur = live.find((x) => x.id === vidCur);
     const spName = (v) => { const c = v.page && v.page.startsWith("player:") && CHARS.find((x) => String(x.id) === v.page.slice(7)); return c ? cName(c) : tt(v); };
     root.innerHTML = `<h1 class="ev-reg">${esc(VIDHEAD[mode][0])}</h1><p class="wk-intro">${VIDHEAD[mode][1][de ? "de" : "en"]}</p>
-      ${cur ? `<div class="wk-panel ev-vid"><h2 class="wk-h2">${esc(tt(cur))}</h2><div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">${vidShareBtn(cur.id)}</div><video id="vidMain" data-vid="${cur.id}" controls preload="none" playsinline poster="vid/${cur.id}.jpg" src="${evVidSrc(cur.id)}" style="width:100%;max-width:960px;aspect-ratio:16/9;border-radius:10px;background:#000;display:block;margin-top:8px"></video><div class="vidCh" data-vch="${cur.id}" style="max-width:960px"></div></div>` : ""}
+      ${cur ? `<div class="wk-panel ev-vid"><h2 class="wk-h2">${esc(tt(cur))}</h2><div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">${vidShareBtn(cur.id)}</div>${vidFix(cur.id)}<video id="vidMain" data-vid="${cur.id}" controls preload="none" playsinline poster="vid/${cur.id}.jpg" src="${evVidSrc(cur.id)}" style="width:100%;max-width:960px;aspect-ratio:16/9;border-radius:10px;background:#000;display:block;margin-top:8px"></video><div class="vidCh" data-vch="${cur.id}" style="max-width:960px"></div></div>` : ""}
       ${vidFilterBar(live, mode)}<div id="vidList">${vidListHtml(live, mode)}</div>`;
     vidUrlSync(mode);
   }
@@ -1279,108 +1259,24 @@ window.HFH_JPCHG.params = {
     sc.onerror = () => { EVOLD = { gl: [], jp: [] }; };
     document.head.appendChild(sc);
   }
-  const EVLAUNCH = { gl: "2025-07-31", jp: "2024-03-28" };
-  /* App-Updates (Frage Emder 10.12.): Versionen aus der App-Store-Versionsgeschichte (Stand Dezember 2026), Datum = Store-Datum.
-     Große Updates kommen zu den (halben) Jubiläen, dazwischen gelegentlich eins; der Rest kommt als Wartung ohne neue App-Version. */
-  const EVUPD = {
-    gl: [["2025-12-17", "1.1.4", { de: "Halbjahres-Jubiläum: Login-Bonus, Winter-Schatzsuche, UR Kageyama, SP Hinata (Sakura), Spezialitäten-Regeln, 3-fache Geschwindigkeit im 2D-Schnellmatch", en: "Half anniversary: login bonus, Winter Treasure Hunt, UR Kageyama, SP Hinata (Sakura), lineup specialty rules, 3x speed in 2D quick match" }],
-      ["2026-02-11", "1.1.5", { de: "Banner für neue Spieler, neues App-Symbol, Fehlerbehebungen", en: "New-player banner, new app icon, bug fixes" }],
-      ["2026-07-22", "1.1.9", { de: "1. Jubiläum: Check-in, Gym putzen (SP Ginjima gratis), UR-Wunsch, SP Hoshiumi und Hirugami, Minispiel Mitternachts-Schatzsuche, Auto-Zerlegen", en: "1st anniversary: check-in, Clean Up the Gym (free SP Ginjima), UR wish, SP Hoshiumi and Hirugami, Midnight Treasure Hunt mini game, auto dismantle" }]],
-    jp: [["2024-07-29", "1.2.1", null], ["2024-10-30", "1.3.0", null], ["2025-03-27", "1.4.0", { de: "1. Jubiläum", en: "1st anniversary" }], ["2025-09-25", "1.5.0", { de: "1,5-jähriges Jubiläum", en: "1.5 anniversary" }],
-      ["2025-11-27", "1.5.1", null], ["2026-03-19", "1.6.0", { de: "2. Jubiläum: Dankesfest, neues Event Fangen", en: "2nd anniversary: thanksgiving festival, new tag event" }], ["2026-05-21", "1.6.1", { de: "Neue Spieler, Verbesserungen", en: "New players, improvements" }]],
-    // Prognose: nächstes großes Update zum nächsten (halben) Jubiläum
-    pred: { gl: ["2027-01-20", { de: "Erwartet zum 1,5-jährigen Jubiläum (Global hatte große Updates zum Halbjahres- und 1. Jubiläum, Japan zu jedem halben Jubiläum)", en: "Expected for the 1.5 anniversary (Global had big updates at the half and 1st anniversary, Japan at every half anniversary)" }],
-      jp: ["2027-03-18", { de: "Erwartet zum 3. Jubiläum (Japan: 1.4.0, 1.5.0 und 1.6.0 kamen jeweils zum Jubiläum)", en: "Expected for the 3rd anniversary (Japan: 1.4.0, 1.5.0 and 1.6.0 each came at an anniversary)" }] }
-  };
   /* Spieler in Events (Fix 10.12.): auch Japan-only-Spieler (nicht in CHARS) aus dem Release-Plan, und ältere Lucky-Gacha-Einträge
      ohne CharID über den Namen zuordnen. evC liefert ein Objekt mit id/rarity, evCN den Namen. */
   const evC = (id) => { if (!id) return null; const c = charBy(id); if (c) return c; const r = RELC[id]; return r ? { id, rarity: r.r, _n: relName({ id, n: r.n }) } : null; };
   const evCN = (c) => c._n || cName(c);
   const evMemImg = (e) => { const en = String((e.n && e.n.en) || "").toUpperCase(), m = en && MEMS.find((x) => String(x.name).toUpperCase() === en); return m ? `<img class="mem" src="${img.mem(m.id)}" alt="" onerror="this.remove()">` : ""; };
-  const evNorm = (x) => String(x || "").toUpperCase().replace(/（/g, "(").replace(/）/g, ")").replace(/^SP\s+/, "").replace(/\s+/g, " ").trim();
-  let EVNAME = null;
-  const evCharByName = (n) => { if (!n) return null; if (!EVNAME) { EVNAME = {}; CHARS.forEach((c) => { EVNAME[evNorm(c.name)] = c.id; }); if (REL) REL.chars.forEach((c) => { if (c.n) ["en", "ja"].forEach((k) => { if (c.n[k]) EVNAME[evNorm(c.n[k])] = EVNAME[evNorm(c.n[k])] || c.id; }); }); }
-    for (const k of ["en", "ja"]) { const id = EVNAME[evNorm(n[k])]; if (id) return id; } return null; };
+  /* Liste und Prognosen rechnet wiki/lib/evlist.js in Tabellenzeit. Hier nur die Umrechnung in die Zeitzone des Besuchers:
+     s/e/draw/jpS = Ortszeit, s0/e0 = Zeit in den Tabellen (bei jedem Event, auch bei Prognosen). */
   function evList(reg, withPred) {
-    if (!EVD) return [];
-    const sch = (EVD.sch || {})[reg] || {}, fix = (e) => e.k === "guess" && e.pairs && typeof e.pairs[0][0] === "number" ? Object.assign({}, e, { pairs: e.pairs.map(([x, y]) => [sch[x], sch[y]]) }) : Object.assign({}, e);
-    // Nur was nach dem Start der jeweiligen Fassung lief: Global ab 31.07.2025, Japan ab 28.03.2024. Ältere Einträge sind Altlasten in den Tabellen.
-    const loc = (e) => { e.s0 = e.s; e.e0 = e.e; e.s = evLoc(e.s, reg); e.e = evLoc(e.e, reg); if (e.draw) e.draw = evLoc(e.draw, reg); return e; };
-    const L0 = EVLAUNCH[reg], inGame = (e) => !L0 || (e.e || e.s) >= L0, clamp = (e) => { if (L0 && e.s < L0) e.s = L0 + "T00:00"; return e; };
-    const ls = EVD[reg].concat(EVOLD ? EVOLD[reg] : []).filter((e) => e.k !== "expire" && inGame(e)).filter(((seen) => (e) => { const j = JSON.stringify(e); if (seen.has(j)) return false; seen.add(j); return true; })(new Set())).map(fix).map(clamp).map(loc);
-    // Japan-only Texte: Banner-Namen aus Global (gleiche ID), Memory-Namen über den japanischen Spielernamen
-    const glB = {}, glJ = {}; if (REL) REL.gl.forEach((b) => { glB[b.id] = b.name; if (b.name && b.name.ja) glJ[b.name.ja] = b.name; });
-    const hasL = (n) => n && (n.de || n.en);
-    ls.forEach((e) => { if ((e.k === "luck" || e.k === "sp") && !e.char) { const id = evCharByName(e.n); if (id) e.char = id; } });
-    // Memory → Spieler über den japanischen Namen samt Variante (englische Memory-Namen sind teils anders geschrieben, z. B. YUUJI)
-    const jn = (x) => String(x || "").replace(/\(/g, "（").replace(/\)/g, "）").replace(/\s+/g, "");
-    if (REL) ls.forEach((e) => { if (e.k !== "mem" || e.char || !e.n || !e.n.ja) return; const t = jn(e.n.ja), c = REL.chars.filter((x) => x.n && x.n.ja && t.includes(jn(x.n.ja))).sort((x, y) => jn(y.n.ja).length - jn(x.n.ja).length)[0]; if (c) e.char = c.id; });
-    ls.forEach((e) => { if (e.k === "mem" && !hasL(e.n) && e.n && e.n.ja) { const c = REL && REL.chars.find((x) => x.n && x.n.ja && e.n.ja.includes(x.n.ja)); if (c) e.n = Object.assign({}, c.n); } });
-    EVUPD[reg].forEach(([d, v, note]) => ls.push({ k: "update", n: { de: "App-Update " + v, en: "App update " + v }, s: d, e: d, note }));
-    { const [d, note] = EVUPD.pred[reg]; if (!ls.some((e) => e.k === "update" && e.s >= d.slice(0, 7))) ls.push({ k: "update", n: { de: "Nächstes App-Update", en: "Next app update" }, s: d, e: d, note, pred: true, upd: true }); }
-    if (REL) REL[reg].forEach((b) => { const x = { k: "banner", n: hasL(b.name) ? b.name : Object.assign({}, b.name, glJ[b.name && b.name.ja] || glB[b.id] || {}), s: b.s, e: b.e || b.s, chars: b.c, kind: b.kind }; if (inGame(x)) ls.push(loc(clamp(x))); });
-    // Prognose (Wunsch Emder 10.12.): Global folgt Japan mit Abstand LAG Tage (Median der letzten Spieler, wie im Release-Plan).
-    // Japan-Events, die verschoben nach dem letzten bekannten Global-Termin liegen, kommen als Prognose dazu (e.pred).
-    if (withPred && reg === "gl") {
-      /* Welche Methode je Event-Art (Rückblick Global 03/2026–01/2027, Abweichung in Tagen):
-         Global-Rhythmus: Themensaison 0, Practice Time 7, Infinite 20 (JP 49), Tactics 16 (JP 28), Meisterschaft 44 (JP 49), Schatzsuche 75 (JP 95),
-         dazu die festen Takte von Match Streak / Chain Pack / Vorbesteller-Paket. JP + Abstand: BBQ 14 (28), Match Guess 28 (30), Memory Game 23 (36),
-         Geschenke tauschen 5 (22) und alles mit Spielern. Feste/Jubiläen: eigener Kalender der Fassung (siehe unten). */
-      const RHY = new Set(["bp", "streak", "chain", "pre", "common", "infinite", "rogue", "freedom", "treasure"]);
-      const REC = new Set(["streak", "chain", "pre", "common", "canteen", "periodic"]), sh = (x, t, d) => x && x < "2040" ? evLoc(addDays(x.slice(0, 10), LAG + (d || 0)) + "T" + t, "gl") : x;
-      // letzter Termin laut Spieltabellen (ohne Banner-Plan und App-Updates)
-      const last = ls.reduce((m, e) => !["banner", "update"].includes(e.k) && e.s < "2040" && e.s > m ? e.s : m, "");
-      // Fix 22.12.: Grenze je Event-Art statt ein gemeinsames "last". Vorher hat ein weit voraus angekündigtes Banner (oder das erwartete
-      // App-Update) alle Prognosen davor verschluckt (SP-Events Februar bis Mai fehlten).
-      const lastK = {}; ls.forEach((e) => { if (!e.pred && e.s < "2040" && !(e.s <= (lastK[e.k] || ""))) lastK[e.k] = e.s; });
-      // Spieler-Events, Banner, Match Streak und Chain Pack zählen ab dem letzten Termin ihrer eigenen Art, der Rest ab dem Tabellen-Ende.
-      const made = String(EVD.made || "").slice(0, 10), OWN = new Set(["sp", "mem", "luck", "banner", "streak", "chain"]);
-      const after = (k) => { if (!OWN.has(k)) return last; const a = lastK[k] || "", b = made ? made + "T99" : ""; return a > b ? a : b; };
-      const glSp = new Set(ls.filter((e) => e.k === "sp" && e.char).map((e) => e.char));
-      // Spieler, die Global schon hatte: deren Reruns/Lucky Gacha/Memorys in Japan nicht als Global-Prognose zeigen (Frage Emder 10.12.)
-      const glHas = new Set(); ls.forEach((e) => { (e.chars || []).forEach((id) => glHas.add(id)); });
-      const isNew = (id) => id && !glHas.has(id), named = (n) => n && (n.en || n.de);
-      evList("jp").forEach((j) => { if (REC.has(j.k)) return;
-        if (j.k === "banner" && !(j.chars || []).some(isNew)) return;
-        if ((j.k === "luck" || j.k === "mem") && !isNew(j.char)) return;
-        if (j.k === "sp" && (!j.char || glSp.has(j.char))) return; // Character Event fehlt noch, auch wenn das Banner schon angekündigt ist
-        if (RHY.has(j.k)) return; // kommen aus dem Global-Rhythmus (unten)
-        if (j.k === "fest") return; // Feste hängen an Jahreszeit/Jubiläum der Fassung (Halloween, Neujahr …), nicht an den Abstand
-        if (!j.char && !(j.chars || []).length && !named(j.n)) return; // Global-Takt: Start 06:00 UTC, Ende 05:59 UTC am Folgetag des japanischen Endtags
-      const s2 = sh(j.s0 || j.s, "06:00"); if (s2 <= after(j.k)) return; const x = Object.assign({}, j, { n: named(j.n) || j.k === "banner" ? j.n : null, s: s2, e: j.e === j.s ? s2 : sh(j.e0 || j.e, "05:59", 1), pred: true, jpS: j.s }); delete x.s0; delete x.e0; delete x.newC; if (x.draw) x.draw = addDays(x.draw.slice(0, 10), LAG) + x.draw.slice(10); ls.push(x); });
-      const jpAll = evList("jp"), horizon = jpAll.reduce((m, e) => e.s < "2040" && e.s > m ? e.s : m, "").slice(0, 10), hz = horizon ? addDays(horizon, LAG) : addDays(last.slice(0, 10), 180);
-      const days = (a2, b2) => Math.round((new Date(b2.slice(0, 10) + "T12:00") - new Date(a2.slice(0, 10) + "T12:00")) / 864e5);
-      // Global-Rhythmus: je Event (Art + Name) typischer Abstand (Median der letzten 5) ab dem letzten Termin weiterführen
-      const byK = {}; ls.forEach((e) => { if (!RHY.has(e.k) || e.pred || e.e >= "2040") return; const key = e.k + "|" + ((e.n && e.n.en) || "") + "|" + (e.sub || ""); (byK[key] = byK[key] || []).push(e); });
-      Object.values(byK).forEach((g) => {
-        g.sort((x, y) => x.s < y.s ? -1 : 1); const ds = [...new Set(g.map((e) => (e.s0 || e.s).slice(0, 10)))]; if (ds.length < 3) return;
-        const gaps = ds.slice(1).map((d, i) => days(ds[i], d)).slice(-5).sort((x, y) => x - y), gap = gaps[Math.floor(gaps.length / 2)]; if (gap < 7) return;
-        const t0 = g[g.length - 1], dur = days(t0.s0 || t0.s, t0.e0 || t0.e); let d = ds[ds.length - 1];
-        for (let i = 0; i < 60; i++) { d = addDays(d, gap); if (d > hz) break; const s2 = evLoc(d + "T06:00", "gl"); if (s2 <= after(t0.k)) continue;
-          const x = Object.assign({}, t0, { s: s2, e: evLoc(addDays(d, dur) + "T05:59", "gl"), pred: true, rhy: gap }); delete x.s0; delete x.e0; delete x.newC; ls.push(x); }
-      });
-      // Feste nach Kalender (Prüfung 12.12.: Global folgt Japan bei Events NICHT mit festem Abstand, nur bei Spielern; Halloween/Neujahr
-      // liegen in beiden Fassungen am selben Kalendertag): jedes Global-Fest (außer Jubiläum) ein Jahr später wieder, gleicher Wochentag.
-      const fests = {}; ls.forEach((e) => { if (e.k !== "fest" || e.pred || /anniv/i.test((e.n && e.n.en) || "")) return; const key = (e.n && e.n.en) || ""; if (!fests[key] || e.s > fests[key].s) fests[key] = e; });
-      Object.values(fests).forEach((f) => { const f0 = (f.s0 || f.s).slice(0, 10), dur = days(f0, f.e0 || f.e); for (let y = 1; y <= 2; y++) { const d = addDays(f0, 364 * y); if (d > hz) break;
-        if (ls.some((e) => e.k === "fest" && ((e.n && e.n.en) || "") === ((f.n && f.n.en) || "") && Math.abs(days(e.s0 || e.s, d)) <= 30)) continue;
-        const x = Object.assign({}, f, { s: evLoc(d + "T06:00", "gl"), e: evLoc(addDays(d, dur) + "T05:59", "gl"), pred: true, yearly: true }); delete x.s0; delete x.e0; ls.push(x); } });
-      // Jubiläen (Wunsch Emder 10.12.): Global 1. Jubiläum = Anniversary-Fest um Start + 1 Jahr; danach alle 26 Wochen (halbes/ganzes Jubiläum).
-      // Inhalt: was Japan zum gleichen Jubiläum hatte (Fest-Event um JP-Start + n Jahre).
-      const fy = (reg2, base, n) => { const tg = addDays(base, Math.round(n * 365)); return (reg2 === "gl" ? ls : jpAll).filter((e) => e.k === "fest" && !e.pred && Math.abs(days(e.s0 || e.s, tg)) <= 21)[0]; };
-      const a1 = fy("gl", EVLAUNCH.gl, 1);
-      if (a1) for (let n = 1.5; n <= 3; n += 0.5) {
-        const d = addDays((a1.s0 || a1.s).slice(0, 10), Math.round((n - 1) * 2) * 182), s2 = evLoc(d + "T06:00", "gl"); if (d > addDays(hz, 60) || ls.some((e) => !e.pred && e.k === "fest" && /anniv/i.test((e.n && e.n.en) || "") && Math.abs(days(e.s0 || e.s, d)) <= 35)) continue;
-        const jf = fy("jp", EVLAUNCH.jp, n), jd = jf ? (jf.s0 || jf.s).slice(0, 10) : "";
-        const also = jd ? [...new Set(jpAll.filter((e) => e !== jf && Math.abs(days(e.s0 || e.s, jd)) <= 3 && !REC.has(e.k)).map((e) => evTxt(e.n) || "").filter((x) => x && !/[\u3040-\u30ff\u4e00-\u9fff]/.test(x)))] : [];
-        ls.push(Object.assign({}, jf || {}, { k: "fest", n: { de: (String(n).replace(".", ",")) + "-jähriges Jubiläum", en: n + " Anniversary", ja: "" }, s: s2, e: evLoc(addDays(d, 28) + "T05:59", "gl"), pred: true, anniv: n, jpS: jf ? jf.s : "", jpAlso: also, s0: undefined, e0: undefined, newC: undefined }));
-      }
-    }
-    ls.sort((x, y) => x.s < y.s ? -1 : x.s > y.s ? 1 : x.k < y.k ? -1 : 1);
-    // erstes Banner eines Spielers in dieser Fassung = neuer Spieler (sonst Rerun)
-    const seen = new Set(); ls.forEach((e) => { if (e.k !== "banner") return; e.newC = (e.chars || []).filter((id) => !seen.has(id)); e.chars.forEach((id) => seen.add(id)); });
-    return ls;
+    if (!EVD || !window.HFHEvList) return [];
+    const ls = window.HFHEvList.make({ ev: EVD, old: EVOLD, rel: REL, chars: CHARS, txt: evTxt }).list(reg, withPred);
+    ls.forEach((e) => { e.s0 = e.s; e.e0 = e.e; e.s = evLoc(e.s, reg); e.e = evLoc(e.e, reg); if (e.draw) e.draw = evLoc(e.draw, reg); if (e.jpS) e.jpS = evLoc(e.jpS, "jp"); });
+    return ls.sort(evOrd);
   }
+  const evOrd = (x, y) => x.s < y.s ? -1 : x.s > y.s ? 1 : x.k < y.k ? -1 : x.k > y.k ? 1 : 0;
+  /* Für die Rechner: Prognosen aus lib/evpred.js, dieselben wie im HFH Client. Selbst gerechnet fehlten welche, solange events-old.js nicht
+     geladen ist (das holt erst die Seite Events): der Takt eines Events braucht drei vergangene Termine. */
+  const evCalc = (reg) => !window.HFH_EVPRED || reg !== "gl" ? evList(reg, true)
+    : evList("gl", false).concat(window.HFH_EVPRED.gl.map((e) => Object.assign({}, e, { s: evLoc(e.s, "gl"), e: evLoc(e.e, "gl"), s0: e.s, e0: e.e }))).sort(evOrd);
   // ---- Popup im Spiel-Look (Wunsch Emder 10.12.): Hintergründe und Item-Icons aus den Spieldateien (img/ev, aus ui/activity/*.ab und icon.ab)
   function evBg(e) {
     const en = String((e.n && e.n.en) || "").toLowerCase(), k = e.k;
@@ -1452,7 +1348,8 @@ window.HFH_JPCHG.params = {
     let h = "";
     sx.rows.forEach(([l, r], i) => {
       const [row, col] = pos(i), p = l[1], n = l[2];
-      const btn = p ? `<span class="evc-btn" title="${esc(evLabel(l))}"><img src="img/ev/chain/gem.webp" alt="">${nf(n)}</span>` : `<span class="evc-btn free${i === 0 ? " on" : ""}">Free</span>`;
+      // Preis mit Sternjuwelen- oder Diamanten-Bild, bei echtem Geld (p = Währung) nur der Betrag
+      const btn = p ? `<span class="evc-btn" title="${esc(evLabel(l))}">${typeof p === "string" ? esc(evLabel(l)) : `<img src="img/ev/chain/gem.webp" alt="">${nf(n)}`}</span>` : `<span class="evc-btn free${i === 0 ? " on" : ""}">Free</span>`;
       h += `<div class="evc-pk" style="grid-row:${row * 2 + 1};grid-column:${col * 2 + 1}"><div class="evc-in"><span class="evg-its">${r.map(evTile).join("")}</span></div>${btn}</div>`;
       if (i + 1 < sx.rows.length) {
         const [r2, c2] = pos(i + 1);
@@ -1807,7 +1704,7 @@ window.HFH_JPCHG.params = {
     colls(); EVD = window.HFH_EVENTS || null; if (window.HFH_MG) MG = window.HFH_MG;
     if (!window.HFH_SRC || !window.HFH_CHK) return;
     SRC = window.HFH_SRC; if (!CHK) CHK = window.HFH_CHK;
-    if (!chkP0) chkP0 = fetch("/api/client/tests?checks=1").then((r) => (r.ok ? r.json() : null)).then((j) => { if (j && j.gl && j.jp && j.gl.k && j.jp.k && (!CHK || j.v > CHK.v)) { CHK = j;
+    if (!chkP0) chkP0 = fetch("/api/client/tests?checks=1").then((r) => (r.ok ? r.json() : null)).then((j) => { if (j && j.gl && j.jp && j.gl.k && j.jp.k && (!CHK || j.v >= CHK.v)) { CHK = j;
       const m = AM.exec(location.hash.slice(1)), o = m && ART[m[1]](m[2]); if (location.hash === "#sources") renderSources(); else if (o && article(o) !== artHtml) rerenderArt(); } }).catch(() => {});
   }
   function renderSources() {
@@ -1822,12 +1719,12 @@ window.HFH_JPCHG.params = {
     const cc = { m: 0, d: 0, v: 0, s: 0, n: 0 }; let all = 0; allK.forEach((k) => { const r = chkRec(k); if (r) { all++; cc[r[0]]++; } });
     const q = srcQ.trim().toLowerCase();
     const okC = (c) => { const g = srcRec("c", c.id); if (!g) return false; if (q && !(cName(c) + " " + c.name + " " + c.id).toLowerCase().includes(q)) return false; return parts.some((k) => g[k] && (!srcF || g[k][0] === srcF) && okK(`c${c.id}:${k}`)); };
-    const cell = (r, k) => r ? `<td${okK(k) ? "" : ' class="chk-off"'}>${srcB(r)}${chkB(k)}</td>` : `<td class="hint2">–</td>`;
+    const cell = (r, k) => r ? `<td${okK(k) ? "" : ' class="chk-off"'}>${srcB(r, k)}${chkB(k)}</td>` : `<td class="hint2">–</td>`;
     const rows = CHARS.filter(okC).map((c) => { const g = srcRec("c", c.id);
       return `<tr><td class="nw"><a class="wl" href="#player-${c.id}"><img class="head r-${c.rarity}" src="${img.head(c.id)}" alt="" style="width:26px;height:26px;vertical-align:middle;margin-right:6px">${esc(cName(c))}</a></td>${parts.map((k) => cell(g[k], `c${c.id}:${k}`)).join("")}</tr>`; }).join("");
     const okN = (r, name) => (!q || name.toLowerCase().includes(q)) && (!srcF || r[0] === srcF);
-    const bRows = D.bonds.map((b) => [b, srcRec("b", b.id)]).filter(([b, r]) => r && okK("b" + b.id) && okN(r, gt(b.name) + " " + b.name)).map(([b, r]) => `<tr><td>${a("bond-" + b.id, bondN(b))}</td><td>${srcB(r)}</td><td>${chkB("b" + b.id)}${chkSub("b" + b.id)}</td><td class="hint2">${esc(srcNote(r))}</td></tr>`).join("");
-    const mRows = MEMS.map((m) => [m, srcRec("m", m.id)]).filter(([m, r]) => r && okK("m" + m.id) && okN(r, gt(m.name) + " " + m.name)).map(([m, r]) => `<tr><td>${a("memory-" + m.id, esc(gt(m.name)))} <span class="hint2">${esc(m.rarity)}</span></td><td>${srcB(r)}</td><td>${chkB("m" + m.id)}${chkSub("m" + m.id)}</td></tr>`).join("");
+    const bRows = D.bonds.map((b) => [b, srcRec("b", b.id)]).filter(([b, r]) => r && okK("b" + b.id) && okN(r, gt(b.name) + " " + b.name)).map(([b, r]) => `<tr><td>${a("bond-" + b.id, bondN(b))}</td><td>${srcB(r, "b" + b.id)}</td><td>${chkB("b" + b.id)}${chkSub("b" + b.id)}</td><td class="hint2">${esc(srcNote(r))}</td></tr>`).join("");
+    const mRows = MEMS.map((m) => [m, srcRec("m", m.id)]).filter(([m, r]) => r && okK("m" + m.id) && okN(r, gt(m.name) + " " + m.name)).map(([m, r]) => `<tr><td>${a("memory-" + m.id, esc(gt(m.name)))} <span class="hint2">${esc(m.rarity)}</span></td><td>${srcB(r, "m" + m.id)}</td><td>${chkB("m" + m.id)}${chkSub("m" + m.id)}</td></tr>`).join("");
     const fBtn = (k, lab) => `<button type="button" class="${srcF === k ? "on" : ""}" data-srcf="${k}">${esc(lab)}${k ? ` (${cnt[k]})` : ""}</button>`;
     const cBtn = (k) => `<button type="button" class="${chkF === k ? "on" : ""}" data-chkf="${k}">${esc(k ? ct.st[k][0] : t.all)}${k ? ` (${cc[k]})` : ""}</button>`;
     const nmK = (k) => { const [b, p] = k.split(":"), id = +b.slice(1); if (b[0] === "c") { const c = charBy(id); return c ? `<a class="wl" href="#player-${id}">${esc(cName(c))}</a> ${p[0] === "S" ? esc(u0.skill) + " " + p.slice(1) : p}` : ""; } const x = b[0] === "b" ? D.bondById[id] : MEMS.find((m) => m.id === id); return x ? (b[0] === "b" ? a("bond-" + id, bondN(x)) : a("memory-" + id, esc(gt(x.name)))) : ""; };
@@ -1895,7 +1792,7 @@ window.HFH_JPCHG.params = {
       return;
     }
     const D = saData, near = S.near, E = D.summe.eroeffnung, F = D.summe.frei, all = D.zeilen.length;
-    const col = (x) => (Math.abs(x) <= 5 ? "#5ad18a" : Math.abs(x) <= near ? "#f5c451" : "#f07a6a");
+    const col = (x) => (Math.abs(x) <= 5 ? "var(--h-good)" : Math.abs(x) <= near ? "var(--h-warn)" : "var(--h-bad)");
     const gap = (x) => `<span style="color:${col(x)};font-weight:700">${pct(x)}</span>`;
     const li = (x, o) => `<li>${esc(fill(x, o || {}))}</li>`;
     const counted = D.zeilen.filter((r) => r.gewertet), med = (a) => { const s = a.slice().sort((x, y) => x - y), n = s.length; return !n ? 0 : n % 2 ? s[(n - 1) / 2] : (s[n / 2 - 1] + s[n / 2]) / 2; };
@@ -1923,8 +1820,8 @@ window.HFH_JPCHG.params = {
     // Match für Match in der Reihenfolge der Datei, nicht gewertete grau mit Grund
     const rows = D.zeilen.map((r) => {
       const e = r.eroeffnung, f = r.frei, off = !r.gewertet, why = off ? ((t.reasonShort && t.reasonShort[r.grund]) || r.grund || "") : "";
-      return `<tr${off ? ' style="opacity:.55"' : ""}><td class="nw">${esc(fill(t.team, { t: r.team }))}${off ? `<br><span class="hint2">${esc(why)}</span>` : ""}</td><td class="r nw">${nf(r.echt, 1)} ${esc(t.unit)}</td><td class="r nw">${nf(e.sim, 1)} ${esc(t.unit)}</td>
-        <td class="r nw">${nf(e.lo, 1)}–${nf(e.hi, 1)} · <span style="color:${e.drin ? "#5ad18a" : "#f07a6a"}">${esc(e.drin ? t.inside : t.outside)}</span></td><td class="r nw">${gap(e.luecke)}</td><td class="r nw">${gap(f.luecke)}</td><td class="r nw">${gap(e.lueckeGleicheBw)}</td><td class="r nw">${r.bw} / ${nf(e.bw, 1)}</td></tr>`;
+      return `<tr${off ? ' style="color:var(--h-dim)"' : ""}><td class="nw">${esc(fill(t.team, { t: r.team }))}${off ? `<br><span class="hint2">${esc(why)}</span>` : ""}</td><td class="r nw">${nf(r.echt, 1)} ${esc(t.unit)}</td><td class="r nw">${nf(e.sim, 1)} ${esc(t.unit)}</td>
+        <td class="r nw">${nf(e.lo, 1)}–${nf(e.hi, 1)} · <span style="color:${e.drin ? "var(--h-good)" : "var(--h-bad)"}">${esc(e.drin ? t.inside : t.outside)}</span></td><td class="r nw">${gap(e.luecke)}</td><td class="r nw">${gap(f.luecke)}</td><td class="r nw">${gap(e.lueckeGleicheBw)}</td><td class="r nw">${r.bw} / ${nf(e.bw, 1)}</td></tr>`;
     }).join("");
     const ng = D.nichtGewertet || {}, ngN = Object.keys(ng).reduce((s, k) => s + ng[k], 0);
     const vars = { all, n: counted.length, teams: teamIds.length, runs, x: ngN, spread, near, bwSim: nf(E.bwSim, 1), bwReal: nf(E.bwEcht, 1), last: teamIds[teamIds.length - 1] || "", stand: D.stand ? new Date(D.stand + "T12:00:00").toLocaleDateString(de ? "de-DE" : "en-US", { day: "numeric", month: "long", year: "numeric" }) : "" };
@@ -1952,6 +1849,7 @@ window.HFH_JPCHG.params = {
   function route() {
     labels();
     const h = location.hash.slice(1) || "wiki", m = AM.exec(h);
+    document.body.classList.toggle("sta-seite", h === "wiki"); document.body.classList.remove("sucht");   // ruhiger Grund ohne Hallenbild, im Hub auch ohne die Kopfzeile des Wikis (hub/theme.css)
     if (!bereit()) { if (m) setTitle("\u00a0"); return; }   // Dateien der Seite laden noch, der Lader ruft route() danach
     nachlesen();
     if (m) {
@@ -1978,7 +1876,7 @@ window.HFH_JPCHG.params = {
 
   document.addEventListener("click", (e) => {
     if (!e.target.closest(".wk")) return;
-    const go = e.target.closest("[data-go]"); if (go) { location.hash = go.dataset.go; return; }
+    const go = e.target.closest("[data-go]"); if (go) { HFHLade.geh(go.dataset.go); return; }
     const toc = e.target.closest("[data-toc]"); if (toc) { const el = document.getElementById("wk-" + toc.dataset.toc); if (el) el.scrollIntoView({ behavior: "smooth", block: "start" }); return; }
     const lv = e.target.closest("[data-wlv]"); if (lv) { const [k, i] = lv.dataset.wlv.split(":"); if (k === "B") st.blv = +i; else st[k] = +i; rerenderArt(); return; }
     const rg = e.target.closest("[data-wreg]"); if (rg) { jpReg = rg.dataset.wreg === "jp"; try { localStorage.setItem("hfhwiki:reg", jpReg ? "jp" : "gl"); } catch (e2) {} rerenderArt(); return; }
@@ -1987,8 +1885,7 @@ window.HFH_JPCHG.params = {
     const bk = e.target.closest("[data-bk]"); if (bk) { bkind = bk.dataset.bk; renderBonds(); return; }
     const br = e.target.closest("[data-breg]"); if (br) { breg = br.dataset.breg; byear = ""; renderBanners(); return; }
     const rr = e.target.closest("[data-rreg]"); if (rr) { rreg = rr.dataset.rreg; renderReleases(); return; }
-    if (e.target.closest("[data-random]")) { const pool = [...CHARS.map((c) => "player-" + c.id), ...MEMS.map((m) => "memory-" + m.id), ...D.coaches.map((c) => "coach-" + c.id), ...SCHOOLS.map((s) => "school-" + slug(s)), ...D.bonds.map((b) => "bond-" + b.id)]; location.hash = pool[Math.floor(Math.random() * pool.length)]; return; }
-    if (e.target.closest("[data-wsearch]")) { const s = document.getElementById("wikiSearch"); if (s) { s.focus(); s.scrollIntoView({ block: "center" }); } return; }
+    if (e.target.closest("[data-random]")) { const pool = [...CHARS.map((c) => "player-" + c.id), ...MEMS.map((m) => "memory-" + m.id), ...D.coaches.map((c) => "coach-" + c.id), ...SCHOOLS.map((s) => "school-" + slug(s)), ...D.bonds.map((b) => "bond-" + b.id)]; HFHLade.geh(pool[Math.floor(Math.random() * pool.length)]); return; }
   });
   document.addEventListener("input", (e) => {
     if (!e.target.closest(".wk")) return;
@@ -2017,8 +1914,8 @@ window.HFH_JPCHG.params = {
     apply(); addEventListener("hashchange", apply);
   })();
 
-  const HFHW = window.HFHW = { route, render: route, jump: null, slug, relChars: () => Object.values(RELC), charName: (id) => relName(RELC[id] || { id }),
+  const HFHW = window.HFHW = { route, render: route, jump: null, slug, relChars: () => Object.values(RELC), charName: (id) => relName(RELC[id] || { id }), banners,
     // Events wie auf der Events-Seite (mit Prognosen 🔮), für den Diamanten-Rechner (lib/diaev.js, 18.12.2026)
-    evList: (reg, withPred) => evList(reg === "jp" ? "jp" : "gl", !!withPred) };
+    evList: (reg, withPred) => (withPred ? evCalc : evList)(reg === "jp" ? "jp" : "gl", false) };
   route();
 })();

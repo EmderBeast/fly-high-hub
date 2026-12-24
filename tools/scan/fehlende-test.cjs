@@ -3,7 +3,7 @@
    Anlass: Der Kasten las eine eigene Kopie der CC-Tierliste vom 11.11.2026 und kannte Peak gar nicht.
    Geprüft wird gegen die Quellen der Tierlist-Seiten (HFH.TIER2 in cc/index.html, HFH.PEAK_TIER in peak/):
    - Club Contest und Peak stehen getrennt da, je die acht stärksten fehlenden Karten mit demselben Rang wie auf der Tierlist-Seite, dazu der Stand der Liste
-   - Karten, die es noch nicht gibt, stehen nicht darin (Nakashima); neue in Global ohne eigene Messung stehen für sich darunter; eigene Karten fehlen darin, der Haken nimmt die JP-Karten dazu, antippen einer Karte rechnet beide Listen neu
+   - Karten, die es noch nicht gibt, stehen nicht darin (Nakashima), Karten ohne Beitrag zu ihrem Team auch nicht (Sugawara After-School: Rang S, 0 %); neue in Global ohne eigene Messung stehen für sich darunter; eigene Karten fehlen darin, der Haken nimmt die JP-Karten dazu, antippen einer Karte rechnet beide Listen neu
    - Deutsch und Englisch, am Handy nichts breiter als der Bildschirm; fehlt me/data.js, verschwindet nur der Kasten */
 'use strict';
 const { chromium } = require('playwright'), http = require('http'), fs = require('fs'), path = require('path');
@@ -16,13 +16,13 @@ let ohne = false; const server = http.createServer((q, r) => {
 });
 let bad = 0; const ok = (c, t) => { if (!c) bad++; console.log((c ? 'ok     ' : 'FEHLER ') + t); };
 
-const T2 = L.cc(rd('cc/index.html')).tier2, pf = {}; for (const f of L.PEAK_FILES) try { pf[f] = rd('peak/' + f); } catch (e) {}
-const PT = L.peak(rd('peak/index.html'), pf).tier, RANG = 'SABCDEF', cut = Object.entries(PT.cut).sort((a, b) => b[1] - a[1]), rang = v => (cut.find(c => v >= c[1]) || ['F'])[0];
+const T2 = L.cc(require('../cc-seite.cjs')(rd)).tier2, pf = {}; for (const f of L.PEAK_FILES) try { pf[f] = rd('peak/' + f); } catch (e) {}
+const PT = L.peak(require('../peak-seite.cjs')(path.join(ROOT, 'peak')), pf).tier, RANG = 'SABCDEF', cut = Object.entries(PT.cut).sort((a, b) => b[1] - a[1]), rang = v => (cut.find(c => v >= c[1]) || ['F'])[0];
 const best = e => Math.max(e.a ? e.a.v : -99, e.d ? e.d.v : -99);
 // Es gibt sie schon: Tag im Release-Plan oder ein Banner, das schon lief. Nakashima (UR) hat keinen Tag, stand in Japan aber auf Bannern, in Global noch nie. Karten ohne Eintrag (SSR und darunter) gibt es immer
 const HEUTE = '2026-12-24', PLAN = L.wikiVar(rd('wiki/lib/release.js'), 'HFH_REL'), REL = new Map(PLAN.chars.map(c => [c.id, c])), lief = (id, reg) => { const d = REL.get(id)[reg]; return (d && d <= HEUTE) || PLAN[reg].some(b => b.c.includes(id) && b.s.slice(0, 10) <= HEUTE); }, gibt = (id, jp) => !REL.has(id) || lief(id, 'gl') || (jp && lief(id, 'jp'));
 // soll: Nummer und Rang in der Reihenfolge der Seite
-const NEU = T2.jp.filter(x => x.team && !T2.gl.some(y => y.team && y.id === x.id)), ccSoll = (own, jp, von = jp ? T2.jp : T2.gl, n = 8) => von.filter(x => x.team && gibt(x.id, jp) && !own.includes(x.id) && 'SAB'.includes(x.t)).sort((a, b) => RANG.indexOf(a.t) - RANG.indexOf(b.t) || b.b - a.b).slice(0, n).map(x => x.id + x.t);
+const NEU = T2.jp.filter(x => x.team && !T2.gl.some(y => y.team && y.id === x.id)), ccSoll = (own, jp, von = jp ? T2.jp : T2.gl, n = 8) => von.filter(x => x.team && gibt(x.id, jp) && !own.includes(x.id) && 'SAB'.includes(x.t) && x.b >= 1).sort((a, b) => RANG.indexOf(a.t) - RANG.indexOf(b.t) || b.b - a.b).slice(0, n).map(x => x.id + x.t);
 const pkSoll = (own, jp) => PT.list.filter(e => gibt(e.id, jp) && !own.includes(e.id) && 'SAB'.includes(rang(best(e)))).sort((a, b) => best(b) - best(a)).slice(0, 8).map(e => e.id + rang(best(e)));
 
 (async () => {

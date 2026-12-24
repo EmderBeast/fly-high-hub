@@ -22,7 +22,7 @@
     if (p.app !== "wiki") set(h1, p.name);   // das Wiki setzt seine Überschrift selbst (Seite oder Artikel)
     // Startseite und Artikel tragen ihre große Überschrift selbst: oben bleiben nur Suche und Knopf
     const home = p.id === "wiki/home" || !!p.art; bar.classList.toggle("home", home);
-    const own1 = home && [...doc.querySelectorAll("h1.wk-h1, .wk-hero h1")].some(e => e.offsetParent !== null); h1.style.display = own1 ? "none" : "";   // eine Hauptüberschrift je Seite
+    const own1 = home && [...doc.querySelectorAll("h1.wk-h1, .sta > h1")].some(e => e.offsetParent !== null); h1.style.display = own1 ? "none" : "";   // eine Hauptüberschrift je Seite
     h1.classList.toggle("long", h1.textContent.trim().length > 11);   // am Handy dann ohne Schrägstriche, sonst bricht der Name um
     // Viele Wiki-Seiten beginnen selbst mit einem erklärenden Satz: dann keinen zweiten darüber
     const own = p.app === "wiki" && [...doc.querySelectorAll(".wk-intro, .oldtool .intro")].some(e => e.offsetParent !== null);
@@ -36,7 +36,7 @@
       box = make(doc, "div", "hub-tools"); box.setAttribute("data-noi18n", "");
       const r = host.querySelector(":scope > .hbar-r"); if (r) r.before(box); else host.append(box);
     }
-    const wrong = !!window.HFHWrong && HFHWrong.place(doc, box, p.id);   // „Stimmt nicht?“ steht auf jeder Seite, auch ohne Hilfe (hub/wrong.js)
+    const wrong = !!window.HFHWrong && HFHWrong.place(doc, box, p.id);   // „Stimmt nicht?“ steht auf jeder Seite, auch ohne Hilfe (hub/wrong-knopf.js)
     if (box.hidden !== (!help && !wrong)) box.hidden = !help && !wrong;
     let b = box.querySelector(".hub-how");
     if (!help) { if (b) b.remove(); return ""; }
@@ -54,12 +54,14 @@
   const soon = () => { cancelAnimationFrame(raf); raf = requestAnimationFrame(draw); };
   function draw() {
     const S = window.HFHShell, p = S && S.page && S.page();
+    if (p && p.id !== "wiki/home" && window.hfhHilfe) hfhHilfe();   // auf der Startseite begonnen: die Kurzhilfe ist noch nicht da (index.html)
     let doc = null; try { doc = p && p.frame && p.frame.contentDocument; } catch (e) {}
     let help = "";
     if (doc && doc.body) {
       const bar = doc.querySelector("header.hbar"), host = bar || [...doc.querySelectorAll(".hero")].find(h => h.offsetParent !== null);
       if (bar) heading(doc, bar, p);
       if (host) help = tools(doc, host, p); else if (window.HFHWrong) HFHWrong.place(doc, null, p.id);
+      if (help === "guide" && guide().isOpen(p.id) && guide().place) guide().place();   // offene Anleitung: nach dem Neuzeichnen der Seite gleich wieder da
       // Diese Apps bauen ihren Kopf beim Zeichnen neu auf: sofort wieder einsetzen statt erst beim nächsten Takt
       if (!bar && !doc.__hubHead) { doc.__hubHead = 1; new MutationObserver(soon).observe(doc.body, { childList: true, subtree: true }); }
     }

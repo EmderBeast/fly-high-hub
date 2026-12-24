@@ -16,7 +16,7 @@ const na = M.atk.length, nd = M.def.length, res = j.res.slice();
 if (res.length !== na * nd) throw new Error('metares10.json has ' + res.length + ' pairings, the meta ' + na * nd);
 const entry = (tag, t, side) => {
   const start = {}, end = {}; for (let s = 1; s <= 6; s++) { const id = t.slots[s].id, x = (t.subs || []).find(q => +q.out === id); start[s] = id; end[s] = x ? +x.in : id; }
-  const e = {src: tag + '.json', global: Object.values(t.slots).concat(t.bench || [], t.libero ? [t.libero] : []).every(p => HFH.isGlobal(p.id)), cal: true};
+  const e = {src: tag + '.json', global: Object.values(t.slots).map(p => p.id).concat((t.subs || []).map(x => +x.in), t.libero ? [t.libero.id] : []).every(HFH.isGlobal) && !(HFH.GL_MISSING_COACH || {})[t.coach && t.coach.id], cal: true};
   if (side === 'a') e.subs = (t.subs || []).length;
   return Object.assign(e, {start, end, li: t.libero ? t.libero.id : null, liberoFor: t.liberoFor, coach: t.coach && t.coach.id,
     names: Object.values(end).map(nm), liName: t.libero ? nm(t.libero.id) : '', startNames: Object.values(start).map(nm), team: t});

@@ -1,7 +1,8 @@
 name: Hub smoke test
 # checks: every test of tools/ (…-test.cjs/.mjs, name check, simulator core), several at the same time. New tests join by themselves.
+#   Split over two machines (24.12.2026): one alone needed 11 to 15 minutes. "checks" at the end is green only when both halves are.
 # smoke: opens every Hub sub page (PAGES in index.html) in headless Chromium and fails on JavaScript errors.
-# Both jobs run side by side. Locally: node tools/smoke/alle.cjs
+# All jobs run side by side. Locally: node tools/smoke/alle.cjs
 on:
   push:
     branches: [main]
@@ -12,9 +13,14 @@ concurrency:
   group: smoke-${{ github.event.pull_request.number || github.ref }}
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 jobs:
-  checks:
+  half:
+    name: checks ${{ matrix.part }}
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 25   # normal sind 9 bis 12. Am 24.12.2026 brach ein Lauf bei 15 ab, weil allein das Laden der Schriften für Chromium 7 Minuten hing
+    strategy:
+      fail-fast: false
+      matrix:
+        part: [1/2, 2/2]
     steps:
       - uses: actions/checkout@v4
         with:
@@ -31,7 +37,15 @@ jobs:
           npm install --no-save --no-package-lock playwright@1
           npx playwright install --with-deps chromium
       - name: All checks without the page test (names, simulator core and results, Peak rules, services, community, knowledge, videos)
-        run: node tools/smoke/alle.cjs --ohne-seiten
+        run: node tools/smoke/alle.cjs --ohne-seiten --teil ${{ matrix.part }}
+  checks:
+    needs: half
+    if: ${{ always() }}   # also after a cancelled run: a skipped check would count as passed
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Both halves are green
+        run: test "${{ needs.half.result }}" = success
   smoke:
     runs-on: ubuntu-latest
     timeout-minutes: 20

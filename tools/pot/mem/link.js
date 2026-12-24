@@ -29,7 +29,7 @@ export async function buildPage(request, env, mode, id) {
 <meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="${esc(e.t + " – " + what)}">
 <meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="${esc(title)}"><meta name="twitter:description" content="${escN(e.d)}"><meta name="twitter:image" content="${esc(img)}">
 <meta name="theme-color" content="${mode === "peak" ? "#f5c542" : "#63d4e2"}"><meta http-equiv="refresh" content="0;url=${esc(go)}"><link rel="canonical" href="${esc(url.origin + "/" + hash)}"><link rel="icon" href="/favicon.ico">
-</head><body style="background:#07141c;color:#c6dbe2;font:16px system-ui,sans-serif;padding:32px">
+</head><body style="background:#0d0d12;color:#c9c9d6;font:16px system-ui,sans-serif;padding:32px">
 <p>Opening the ${esc(what)} of <a style="color:#63d4e2" href="${esc(go)}">${esc(e.t)}</a> on the Fly High Hub …</p>
 <p><img src="${esc(img)}" alt="" width="600" height="315" style="max-width:100%;height:auto;border-radius:12px"></p>
 <script nonce="${n}">location.replace(${JSON.stringify(go)});</script></body></html>`);

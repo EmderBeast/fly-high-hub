@@ -7,16 +7,16 @@
 <title>Besucher – Fly High Hub</title>
 <link rel="icon" href="/favicon.ico" sizes="any">
 <style>
-  :root { --bg: #0b1220; --card: #111b2e; --line: #22304a; --ink: #e7ecf5; --mute: #8b97ad; --soft: #a9b4c8; --acc: #46e0dc; --acc2: #2a8f8c; }
+  :root { --bg: #0d0d11; --card: #14141c; --line: #24243c; --ink: #ebebf2; --mute: #9595a7; --soft: #b2b2c2; --acc: #46e0dc; --acc2: #2a8f8c; --pv: #46466a; }
   * { box-sizing: border-box; }
   body { margin: 0; font: 15px/1.5 system-ui, sans-serif; background: var(--bg); color: var(--ink); }
   main { max-width: 1100px; margin: 0 auto; padding: 24px 16px 60px; }
   h1 { margin: 0 0 2px; font-size: 26px; } h2 { font-size: 16px; margin: 0 0 10px; }
   p { color: var(--soft); margin: 0 0 14px; } a { color: var(--acc); }
   .bar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 14px 0 18px; }
-  button, select, input { background: #1a2740; color: var(--ink); border: 1px solid #2c3d5e; border-radius: 9px; padding: 6px 11px; font: inherit; }
+  button, select, input { background: #1e1e2e; color: var(--ink); border: 1px solid #2d2d48; border-radius: 9px; padding: 6px 11px; font: inherit; }
   button { cursor: pointer; } button[aria-pressed="true"] { background: var(--acc); color: #0b1d1d; border-color: var(--acc); font-weight: 700; }
-  .msg { padding: 12px 14px; border-radius: 10px; background: #13213a; border: 1px solid #2c3d5e; }
+  .msg { padding: 12px 14px; border-radius: 10px; background: #1a1a25; border: 1px solid #2d2d48; }
   .tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; margin-bottom: 14px; }
   .tile { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 12px 14px; }
   .tile b { display: block; font-size: 26px; line-height: 1.2; font-variant-numeric: tabular-nums; }
@@ -26,7 +26,7 @@
   .card.wide { grid-column: 1 / -1; }
   .hint { color: var(--mute); font-size: 13px; margin: -4px 0 10px; }
   table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
-  td { padding: 5px 4px; border-bottom: 1px solid #1a2740; vertical-align: middle; }
+  td { padding: 5px 4px; border-bottom: 1px solid #1e1e2e; vertical-align: middle; }
   td.n { text-align: right; white-space: nowrap; width: 1%; padding-left: 10px; }
   td.p { text-align: right; white-space: nowrap; width: 1%; color: var(--mute); font-size: 13px; padding-left: 8px; }
   .lbl { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 100%; }
@@ -35,15 +35,15 @@
   #chart { position: relative; }
   #chart svg { display: block; width: 100%; height: 220px; }
   #chart .ax { fill: var(--mute); font-size: 11px; }
-  #chart .gl { stroke: #1d2a42; stroke-width: 1; }
-  #chart rect.b { fill: var(--acc); } #chart rect.b.pv { fill: #2c5d70; }
+  #chart .gl { stroke: #2c2c40; stroke-width: 1; }
+  #chart rect.b { fill: var(--acc); } #chart rect.b.pv { fill: var(--pv); }
   #chart rect.hit { fill: transparent; cursor: default; } #chart g.d:hover rect.b { filter: brightness(1.2); }
-  #tip { position: absolute; pointer-events: none; background: #0f1a2c; border: 1px solid #2c3d5e; border-radius: 8px; padding: 6px 9px; font-size: 13px; white-space: nowrap; display: none; z-index: 2; }
+  #tip { position: absolute; pointer-events: none; background: #13131a; border: 1px solid #2d2d48; border-radius: 8px; padding: 6px 9px; font-size: 13px; white-space: nowrap; display: none; z-index: 2; }
   .legend { display: flex; gap: 14px; font-size: 13px; color: var(--soft); margin: 0 0 6px; }
   .legend i { display: inline-block; width: 10px; height: 10px; border-radius: 3px; margin-right: 5px; vertical-align: -1px; }
   .lk { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
   .lk input { flex: 1; min-width: 220px; }
-  .out { margin-top: 8px; padding: 8px 10px; background: #0b1426; border: 1px dashed #2c3d5e; border-radius: 9px; word-break: break-all; font-family: ui-monospace, monospace; font-size: 13px; }
+  .out { margin-top: 8px; padding: 8px 10px; background: #0e0e14; border: 1px dashed #2d2d48; border-radius: 9px; word-break: break-all; font-family: ui-monospace, monospace; font-size: 13px; }
   ul.tips { margin: 0; padding-left: 18px; color: var(--soft); } ul.tips li { margin-bottom: 6px; } ul.tips b { color: var(--ink); }
   details summary { cursor: pointer; color: var(--soft); }
   .sw { display: flex; gap: 8px; align-items: center; color: var(--soft); font-size: 14px; }
@@ -67,14 +67,18 @@
     <div class="tiles" id="tiles"></div>
     <div class="grid">
       <div class="card wide"><h2>Verlauf</h2>
-        <div class="legend"><span><i style="background:var(--acc)"></i>Besucher</span><span><i style="background:#2c5d70"></i>Seitenaufrufe</span></div>
+        <div class="legend"><span><i style="background:var(--acc)"></i>Besucher</span><span><i style="background:var(--pv)"></i>Seitenaufrufe</span></div>
         <div id="chart"></div></div>
       <div class="card"><h2>Woher kommen die Leute?</h2><p class="hint">Je Besuch einmal. <b>direct</b> = Link getippt, Lesezeichen oder App ohne Herkunft.</p><div id="src"></div></div>
       <div class="card"><h2>Knöpfe und Aktionen</h2><p class="hint">Wie oft etwas angeklickt wurde.</p><div id="ev"></div></div>
       <div class="card"><h2>Beliebteste Seiten</h2><p class="hint">Seitenaufrufe je Seite.</p><div id="pg"></div></div>
       <div class="card"><h2>Einstiegsseiten</h2><p class="hint">Auf welcher Seite ein Besuch beginnt (zeigt, welche Links wirken).</p><div id="land"></div></div>
+      <div class="card"><h2>Wo Leute abspringen</h2><p class="hint">Wie weit ein Besuch kommt (gezählt ab dem 25.12.2026).</p><div id="deep"></div></div>
+      <div class="card"><h2>Nach einer Seite wieder weg</h2><p class="hint">Je Einstiegsseite: wie viele keine zweite Seite öffnen. Oben steht, wo die meisten verloren gehen.</p><div id="stay"></div></div>
+      <div class="card wide"><h2>Fehler im Hub</h2><p class="hint">Was bei Besuchern kaputtging: Fehler, Datei mit Zeile, Seite und Art des Browsers. Ohne Eingaben und ohne Namen. „old“ = Browser von vor 2023. Den Text einfach an Claude schicken.</p><div id="err"></div></div>
       <div class="card"><h2>Länder</h2><div id="ctry"></div></div>
       <div class="card"><h2>Gerät und Sprache</h2><div id="dev"></div><div id="lang" style="margin-top:12px"></div></div>
+      <div class="card wide"><h2>HFH Client: wie weit neue Spieler kommen</h2><p class="hint">Neue Installationen im gewählten Zeitraum (ab Fassung 1.2.66), jeder Schritt einmal. Prozent = Anteil dieser Installationen.</p><div id="client"></div></div>
       <div class="card wide"><h2>Link-Baukasten für Werbung</h2>
         <p class="hint">Häng an jeden Link, den du irgendwo postest, ein Kennzeichen an. Dann siehst du oben unter „Woher“, welcher Ort Besucher bringt. Das Kennzeichen verschwindet nach dem Öffnen wieder aus der Adresse.</p>
         <div class="lk">
@@ -113,6 +117,9 @@
   const EV = { cc_team_search: 'CC-Teamsuche gestartet', cc_team_search_all4: 'CC-Teamsuche alle 4 Specialties', quick_share: 'Quick share (Teambild kopiert)', team_image: 'Teambild-Fenster geöffnet',
     app_download: 'App-Download (.apk)', app_install: 'Installieren-Knopf (Web-App)', app_installed: 'Web-App installiert', discord_join: 'Discord-Einladung geklickt', youtube_click: 'YouTube-Link geklickt',
     chat_open: '„Frag den Bot“ geöffnet', login: 'Login mit Discord', share_link: 'Team-Link geteilt' };
+  // Schritte neuer Spieler im HFH Client (hfh_client_steps.py zählt sie), in dieser Reihenfolge
+  const FIRST = [['new', 'Client zum ersten Mal gestartet'], ['login', 'Im Spiel eingeloggt'], ['coach', 'Erstes Ergebnis vom Team Coach'], ['hub', 'Mit Discord angemeldet'],
+    ['remind', 'Erinnerung per Discord eingeschaltet'], ['day2', 'An einem anderen Tag wieder da', 2], ['week', 'Nach einer Woche noch da', 8]];   // Zahl: so viele Tage muss die Installation her sein
   const COUNTRY = (() => { try { return new Intl.DisplayNames(['de'], {type: 'region'}); } catch (e) { return null; } })();
   const PAGES = ['', 'wiki/home', 'cc/lineup', 'cc/best-team', 'cc/tierlist', 'cc/potential-guide', 'peak/meta', 'peak/lineup', 'wiki/events', 'wiki/banners', 'wiki/videos', 'wiki/players', 'wiki/team-builder', 'wiki/tier-list', 'pot/perfect', 'pot/perfect-peak', 'me/for-you'];
   let days = 30, data = null;
@@ -153,6 +160,7 @@
       tile(fmt(g('ev:quick_share') + g('ev:cc_team_search') + g('ev:cc_team_search_all4')), 'Team-Aktionen', 'Quick share + Teamsuche');
     chart(byDay);
     list('src', 'src:', visits, s => s);
+    firstSteps(tot); jumpOff(); errors();
     list('ev', 'ev:', 0, s => EV[s] || (s.startsWith('out_') ? 'Link nach ' + s.slice(4) : s));
     list('pg', 'pg:', pv, s => s);
     list('land', 'land:', visits, s => s);
@@ -160,11 +168,43 @@
     list('dev', 'dev:', visits, s => s === 'mobile' ? 'Handy/Tablet' : 'PC');
     list('lang', 'lang:', visits, s => ({de: 'Deutsch', en: 'Englisch', es: 'Spanisch', fr: 'Französisch', pt: 'Portugiesisch'}[s] || s));
     function list(id, pre, base, name) {
-      const rows = Object.keys(tot).filter(k => k.startsWith(pre)).map(k => [k.slice(pre.length), tot[k]]).sort((a, b) => b[1] - a[1]).slice(0, 15);
+      const rows = Object.keys(tot).filter(k => k.startsWith(pre) && !k.startsWith('ev:client-')).map(k => [k.slice(pre.length), tot[k]]).sort((a, b) => b[1] - a[1]).slice(0, 15);
       if (!rows.length) { $(id).innerHTML = '<p class="empty">Noch keine Daten.</p>'; return; }
       const max = rows[0][1], sum = base || rows.reduce((s, r) => s + r[1], 0);
       $(id).innerHTML = '<table>' + rows.map(([k, n]) => `<tr><td><span class="lbl" title="${esc(k)}">${esc(name(k))}</span><div class="m" style="width:${Math.max(1, n / max * 100)}%"></div></td><td class="n">${fmt(n)}</td><td class="p">${Math.round(n / sum * 100)} %</td></tr>`).join('') + '</table>';
     }
+  }
+  const table = rows => '<table>' + rows.map(([name, n, part, bar, title]) => `<tr><td><span class="lbl" title="${esc(title || name)}">${esc(name)}</span><div class="m" style="width:${n ? Math.max(1, bar) : 0}%"></div></td><td class="n">${fmt(n)}</td><td class="p">${part}</td></tr>`).join('') + '</table>';
+  // Wie weit ein Besuch kommt (hub/stats.js zählt die zweite, dritte und fünfte Seite) und welche Einstiegsseiten niemanden halten. Nur ganze Tage, seit es gezählt wird
+  function jumpOff() {
+    const tot = {}; for (const {day, k, n} of data.rows) if (day >= '2026-12-25') tot[k] = (tot[k] || 0) + n;
+    const all = tot.visit || 0, none = '<p class="empty">Noch keine Daten.</p>', pct = (n, of) => Math.min(100, Math.round(n / of * 100));
+    $('deep').innerHTML = all ? table([['Besuch begonnen', 'visit'], ['Zweite Seite geöffnet', 'deep:2'], ['Dritte Seite', 'deep:3'], ['Fünfte Seite', 'deep:5']].map(([name, k]) => { const n = tot[k] || 0; return [name, n, pct(n, all) + ' %', pct(n, all)]; })) : none;
+    const rows = Object.keys(tot).filter(k => k.startsWith('land:')).map(k => { const p = k.slice(5), of = tot[k]; return {p, of, n: Math.max(0, of - (tot['stay:' + p] || 0))}; }).filter(r => r.of > 4 && r.n).sort((a, b) => b.n - a.n).slice(0, 10);
+    $('stay').innerHTML = rows.length ? table(rows.map(r => [r.p, r.n, `${pct(r.n, r.of)} % von ${fmt(r.of)}`, r.n / rows[0].n * 100])) : none;
+  }
+  // Fehler: derselbe an derselben Stelle ist eine Zeile, egal auf welcher Seite und in welchem Browser. Der Text kommt von fremden Geräten, darum nur über esc()
+  function errors() {
+    const by = {};
+    for (const {day, k, n} of data.rows) { if (!k.startsWith('err:')) continue; const [page, br, kind, file, text] = k.slice(4).split('|'), id = [kind, file, text].join('|'), e = by[id] = by[id] || {kind, file, text, n: 0, pages: new Set(), br: new Set(), last: day}; e.n += n; e.pages.add(page); e.br.add(br); if (day > e.last) e.last = day; }
+    const rows = Object.values(by).sort((a, b) => b.n - a.n || (a.last < b.last ? 1 : -1)), some = s => [...s].slice(0, 4).join(', ') + (s.size > 4 ? ` und ${s.size - 4} weitere` : '');
+    const name = e => e.kind === 'Start' ? 'Eine App kam nicht hoch' : /^File\d+$/.test(e.kind) ? `Datei fehlt (${e.kind.slice(4)})` : e.kind + (e.text ? ': ' + e.text : '');
+    $('err').innerHTML = rows.length ? '<table>' + rows.slice(0, 20).map(e => `<tr><td><b>${esc(name(e))}</b><br><span class="hint">${esc(`${e.file} · Seite ${some(e.pages)} · ${some(e.br)} · zuletzt ${e.last.slice(8)}.${e.last.slice(5, 7)}.`)}</span></td><td class="n">${fmt(e.n)}</td></tr>`).join('') + '</table>'
+      + (rows.length > 20 ? `<p class="hint">Dazu ${fmt(rows.length - 20)} seltenere.</p>` : '') : '<p class="empty">Keine Fehler gemeldet.</p>';
+  }
+  // Wo hören neue Spieler auf? Jeder Schritt trägt den Tag der Installation ("ev:client-login.20261224"): So zählt er zu seiner Gruppe, auch wenn
+  // er Tage später kommt. „An einem anderen Tag“ und „nach einer Woche“ gelten nur für Installationen, die schon alt genug sind
+  function firstSteps(tot) {
+    const from = data.from.replace(/-/g, ''), old = d => new Date(Date.parse(data.to) - d * 864e5).toISOString().slice(0, 10).replace(/-/g, '');
+    const sum = (step, until) => { let n = 0; for (const k in tot) { const m = /^ev:client-([a-z0-9]+)\.(\d{8})$/.exec(k); if (m && m[1] === step && m[2] >= from && m[2] <= until) n += tot[k]; } return n; };
+    const rows = FIRST.map(([k, name, age]) => ({k, name, n: sum(k, old(age || 0)), of: sum('new', old(age || 0))})), all = rows[0].n;
+    const yes = tot['ev:client-ccopt-yes'] || 0, no = tot['ev:client-ccopt-no'] || 0;
+    if (!all) { $('client').innerHTML = '<p class="empty">Noch keine Daten.</p>'; return; }
+    let worst = 0; const lost = i => rows[i - 1].n - rows[i].n; for (let i = 1; i < 5; i++) if (lost(i) > (worst ? lost(worst) : 0)) worst = i;
+    $('client').innerHTML = '<table>' + rows.map(({k, name, n, of}) => { const p = of ? Math.min(100, n / of * 100) : 0;
+      return `<tr><td><span class="lbl" title="client-${k}">${name}</span><div class="m" style="width:${n ? Math.max(1, p) : 0}%"></div></td><td class="n">${of ? fmt(n) : '–'}</td><td class="p">${of ? Math.round(p) + ' %' : 'noch zu früh'}</td></tr>`; }).join('') + '</table>'
+      + `<p class="hint" style="margin-top:10px">${all < 10 ? 'Noch zu wenige neue Spieler für eine Aussage.' : worst ? `Die meisten gehen vor „${rows[worst].name}“ verloren: ${fmt(lost(worst))} von ${fmt(rows[worst - 1].n)}.` : 'Bis zur Erinnerung geht niemand verloren.'}`
+      + (yes + no ? ` Auf „Hilft dir der Team Coach?“ antworteten ${fmt(yes)} mit Ja und ${fmt(no)} mit Noch nicht.` : '') + '</p>';
   }
   function daysIn() { return Math.max(1, Math.min(days, Math.round((Date.parse(data.to) - Date.parse(data.from)) / 864e5) + 1)); }
 

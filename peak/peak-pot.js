@@ -99,7 +99,7 @@ function card(c, g) {
   const sideNote = (g.sd === 'a' || g.sd === 'd' ? `<small>${L.sides[g.sd]}</small> ` : '') + (g.own === 0 ? `<small>${g.st ? L.trick : L.spot}</small>` : '') + (g.x || []).map(k => L.xn && L.xn[k] ? ` <small>${L.xn[k]}</small>` : '').join('');
   const t3 = g.t3 ? (() => { const [sets, , d, se] = g.t3, lim = Math.max(0.05, 2 * (se || 0)); return `<div class="pp-tl">2+2+2</div><p class="pp-t"><span class="${d > -lim ? 'eq' : ''}">${esc(L.t3(sets.join(' / '), Math.abs(d) < 0.005 ? '±0' : sgn(d), L.t3v[d > lim ? 0 : d > -lim ? 1 : 2]))}</span></p>`; })() : '';
   return `<details class="pp-c" data-pp="${c.id}" ${St.open.has(c.id) ? 'open' : ''}><summary>${face(c)}
-      <span class="pp-nm"><b>${esc(c.name)}</b><small>${c.rarity} · ${c.pos} · ${L.role[g.r] || g.r}${g.gl === 0 ? ' · ' + L.jp : ''}</small><span class="pp-sets"><b>4×</b> ${esc(g.s4)} <b>+ 2×</b> ${esc(two.join(' / '))}</span></span>
+      <span class="pp-nm"><b>${esc(c.name)}</b><small>${c.rarity} · ${c.pos} · ${L.role[g.r] || g.r}${(H.isGlobal ? H.isGlobal(c.id) : g.gl !== 0) ? '' : ' · ' + L.jp}</small><span class="pp-sets"><b>4×</b> ${esc(g.s4)} <b>+ 2×</b> ${esc(two.join(' / '))}</span></span>
       <span class="pp-g${low ? ' low' : ''}"><b>${low ? L.gainLow : sgn(g.g)}</b>${low ? '' : L.gain}</span></summary>
     <dl class="pp-b">
       <dt>${L.sets}</dt><dd><b>4×</b> ${esc(g.s4)} <b>+ 2×</b> ${esc(two.join(' / '))} <small>(${esc(L.sameBonus(bonus(g.b2)))})</small>${eq4}</dd>

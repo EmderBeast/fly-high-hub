@@ -5,16 +5,26 @@
 // Mit Token (Header  Authorization: Bearer <Client-Token>):
 //   GET  /api/client/social                     → {me:{code,name,avatar}, friends:[…], incoming:[…], outgoing:[…], invites:[…], duels:[…]}
 //   POST /api/client/social {op:"presence", state, mode, server, detail, badge}   eigener Status (der Client schickt ihn
-//                                                 bei jeder Änderung und sonst etwa jede Minute; online = in den letzten 150 s)
+//                                                 bei jeder Änderung und sonst etwa jede Minute; online = in den letzten 200 s).
+//                                                 Mit demselben Konto auf zwei PCs zählt der, auf dem gerade ein Match läuft
 //   POST /api/client/social {op:"add", code}    Anfrage an einen Freundescode; hat der andere schon angefragt → befreundet
 //   POST /api/client/social {op:"accept"|"decline"|"remove", code}
 //   POST /api/client/social {op:"invite", code, server, mode, note}   Einladung an einen Freund (höchstens 20 je 10 Minuten)
 //   POST /api/client/social {op:"invite_done", id}                    Einladung gesehen/erledigt
 // Der Freundescode ("ABCD-EFGH") wird beim ersten Aufruf angelegt. Status sehen nur bestätigte Freunde.
-import { ensureDuel, duelsOf } from "./duel.js";
+import { ensureDuel, duelsQ, duelList } from "./duel.js";
+import { ensurePeople, line, nameOf, faces, ONLINE_MS } from "../../../chat-api/people.js";
 import { take } from "../../../chat-api/limit.js";
 import { tokenUser } from "../../../chat-api/token.js";
-const ONLINE_MS = 150e3, INVITE_TTL = 30 * 60e3, INVITE_WINDOW = 10 * 60e3, INVITE_MAX = 20, MAX_FRIENDS = 200, MAX_REQ = 100;
+import { tables } from "../../../chat-api/once.js";
+import { readJson, badBody } from "../../../chat-api/body.js";
+const INVITE_TTL = 30 * 60e3, INVITE_WINDOW = 10 * 60e3, INVITE_MAX = 20, MAX_FRIENDS = 200, MAX_REQ = 100, MAX_IN = 200;
+// Der Client meldet sich jede Minute. Unverändert wird nur jede zweite Meldung gespeichert (geschriebene Zeilen sind knapp), im Match jede. Fällt eine
+// aus, gilt der letzte Stand trotzdem weiter: ONLINE_MS (chat-api/people.js) reicht für zwei Abstände und eine Minute dazu.
+const SAVE_MS = 80e3;
+// So lange gilt der Status eines PCs gegenüber einem zweiten: länger als zwei Minuten (Abstand beim Speichern, im Match darf eine Meldung fehlen),
+// und mit einer Minute dazu noch unter ONLINE_MS: geht der eine PC aus, übernimmt der andere, bevor das Konto als offline gilt
+const DEVICE_MS = 135e3;
 const STATES = new Set(["menu", "lobby", "match", "idle"]);
 const SCHEMA = [
   `CREATE TABLE IF NOT EXISTS client_social (uid TEXT PRIMARY KEY, code TEXT UNIQUE NOT NULL, presence TEXT, seen INTEGER)`,
@@ -25,14 +35,13 @@ const SCHEMA = [
   `CREATE INDEX IF NOT EXISTS client_invites_src ON client_invites(src, at)`,
   `CREATE TABLE IF NOT EXISTS client_blocks (a TEXT NOT NULL, b TEXT NOT NULL, at INTEGER, PRIMARY KEY (a, b))`   // Blockieren: people.js
 ];
-let schemaOk = null;
-const ensure = db => schemaOk || (schemaOk = db.batch(SCHEMA.map(s => db.prepare(s))).catch(e => { schemaOk = null; throw e; }));
+const ensure = tables(SCHEMA);
 const json = (d, s = 200) => new Response(JSON.stringify(d), { status: s, headers: { "content-type": "application/json; charset=utf-8", "cache-control": "no-store" } });
 const err = (m, s = 400) => json({ error: m }, s);
 const A = "ABCDEFGHJKMNPQRSTUVWXYZ23456789";
 const newCode = () => { const b = crypto.getRandomValues(new Uint8Array(8)), s = [...b].map(x => A[x % A.length]).join(""); return s.slice(0, 4) + "-" + s.slice(4); };
 const normCode = c => { const s = String(c || "").toUpperCase().replace(/[^A-Z0-9]/g, ""); return s.length === 8 ? s.slice(0, 4) + "-" + s.slice(4) : null; };
-const str = (v, n) => typeof v === "string" ? v.replace(/[\u0000-\u001f]/g, " ").trim().slice(0, n) : "";
+const str = (v, n) => typeof v === "string" ? line(v, n) : "";
 
 async function myCode(db, uid) {
   const row = await db.prepare(`SELECT code FROM client_social WHERE uid = ?`).bind(uid).first();
@@ -48,84 +57,78 @@ async function myCode(db, uid) {
 }
 async function byCode(db, code) {
   const c = normCode(code); if (!c) return null;
-  return db.prepare(`SELECT s.uid, s.code, u.name, u.avatar FROM client_social s JOIN users u ON u.id = s.uid WHERE s.code = ?`).bind(c).first();
+  const r = await db.prepare(`SELECT s.uid, s.code, u.name FROM client_social s JOIN users u ON u.id = s.uid WHERE s.code = ?`).bind(c).first();
+  return r && { ...r, name: nameOf(r.name) };
 }
 const person = (r, now) => {
-  let p = null; try { p = r.presence ? JSON.parse(r.presence) : null; } catch (e) {}
+  let p = null; try { p = r.presence ? JSON.parse(r.presence) : null; if (p) delete p.pc; } catch (e) {}   // welcher PC es ist, geht niemanden etwas an
   const online = !!(r.seen && now - r.seen < ONLINE_MS && p && p.state !== "offline");
-  return { code: r.code, name: r.name, avatar: r.avatar, online, seen: r.seen || 0, presence: online ? p : null, badge: p && p.badge || "" };
+  return { code: r.code, name: r.name, avatar: r.avatar || "", online, seen: r.seen || 0, presence: online ? p : null, badge: p && p.badge || "" };
 };
 
 async function view(db, user) {
   const now = Date.now(), code = await myCode(db, user.id);
-  const sel = (where) => db.prepare(`SELECT f.state, f.at, s.code, s.presence, s.seen, u.name, u.avatar FROM client_friends f
-      JOIN client_social s ON s.uid = ${where === "a" ? "f.b" : "f.a"} JOIN users u ON u.id = s.uid WHERE f.${where} = ?`).bind(user.id).all();
-  const [out, inc] = await Promise.all([sel("a"), sel("b")]);
-  const friends = [], outgoing = [], incoming = [];
+  const cols = `f.state, f.at, s.code, s.presence, s.seen, u.id AS uid, u.name, u.avatar`;
+  const [out, inc, inv, duels] = await db.batch([
+    db.prepare(`SELECT ${cols} FROM client_friends f JOIN client_social s ON s.uid = f.b JOIN users u ON u.id = s.uid WHERE f.a = ?`).bind(user.id),
+    // Anfragen kann jeder schicken, der den Code kennt: gezeigt werden die neuesten
+    db.prepare(`SELECT ${cols} FROM client_friends f JOIN client_social s ON s.uid = f.a JOIN users u ON u.id = s.uid WHERE f.b = ? AND f.state = 'req' ORDER BY f.at DESC LIMIT ?`).bind(user.id, MAX_IN),
+    db.prepare(`SELECT i.id, i.data, i.at, s.code, u.name FROM client_invites i JOIN client_social s ON s.uid = i.src JOIN users u ON u.id = i.src
+      WHERE i.dst = ?1 AND i.at > ?2 AND NOT EXISTS (SELECT 1 FROM client_blocks x WHERE (x.a = ?1 AND x.b = i.src) OR (x.a = i.src AND x.b = ?1)) ORDER BY i.at DESC LIMIT 20`).bind(user.id, now - INVITE_TTL),
+    duelsQ(db, user.id, now)]);   // 1v1 gleich mit, damit der Client dafür nicht extra fragen muss
+  const friends = [], outgoing = [], incoming = inc.results || [], vs = duels.results || [];
   for (const r of out.results || []) (r.state === "ok" ? friends : outgoing).push(r);
-  for (const r of inc.results || []) if (r.state === "req") incoming.push(r);
-  const inv = await db.prepare(`SELECT i.id, i.data, i.at, s.code, u.name FROM client_invites i JOIN client_social s ON s.uid = i.src
-      JOIN users u ON u.id = i.src WHERE i.dst = ? AND i.at > ? ORDER BY i.at DESC LIMIT 20`).bind(user.id, now - INVITE_TTL).all();
-  // 1v1 (duel.js) gleich mit, damit der Client dafür nicht extra fragen muss
-  const duels = await ensureDuel(db).then(() => duelsOf(db, user.id, now)).catch(() => []);
+  await faces(db, [...friends, ...incoming, ...vs]);
   return json({
-    me: { code, name: user.name, avatar: user.avatar }, duels,
+    me: { code, name: nameOf(user.name), avatar: user.avatar }, duels: duelList(vs, user.id),
     friends: friends.map(r => person(r, now)).sort((x, y) => (y.online - x.online) || (y.seen - x.seen)),
-    incoming: incoming.map(r => ({ code: r.code, name: r.name, avatar: r.avatar, at: r.at })),
-    outgoing: outgoing.map(r => ({ code: r.code, name: r.name, at: r.at })),
-    invites: (inv.results || []).map(r => { let d = {}; try { d = JSON.parse(r.data || "{}"); } catch (e) {} return Object.assign({ id: r.id, at: r.at, from: { code: r.code, name: r.name } }, d); })
+    incoming: incoming.map(r => ({ code: r.code, name: r.name, avatar: r.avatar || "", at: r.at })),
+    outgoing: outgoing.map(r => ({ code: r.code, name: nameOf(r.name), at: r.at })),
+    invites: (inv.results || []).map(r => { let d = {}; try { d = JSON.parse(r.data || "{}"); } catch (e) {} return Object.assign({ id: r.id, at: r.at, from: { code: r.code, name: nameOf(r.name) } }, d); })
   });
 }
 
 async function op(req, db, user) {
-  let b; try { const t = await req.text(); if (t.length > 2000) return err("too_big", 413); b = JSON.parse(t || "{}"); } catch (e) { return err("bad_json"); }
+  let b; try { b = await readJson(req, 2000); } catch (e) { return badBody(e); }
   const now = Date.now(), o = String(b.op || "");
-  await myCode(db, user.id);
-  if (o === "presence") {
-    const state = STATES.has(b.state) ? b.state : "menu";
-    const p = { state, mode: str(b.mode, 40), server: str(b.server, 40), detail: str(b.detail, 80), badge: str(b.badge, 24) };
-    await db.prepare(`UPDATE client_social SET presence = ?, seen = ? WHERE uid = ?`).bind(JSON.stringify(p), now, user.id).run();
-    return json({ ok: true });
-  }
-  if (o === "offline") {
-    await db.prepare(`UPDATE client_social SET seen = ? WHERE uid = ?`).bind(now - ONLINE_MS - 1, user.id).run();
+  if (o === "presence" || o === "offline") {   // kommt am häufigsten: der Code wird nur angelegt, wenn es ihn noch nicht gibt
+    const p = { state: STATES.has(b.state) ? b.state : "menu", mode: str(b.mode, 40), server: str(b.server, 40), detail: str(b.detail, 80), badge: str(b.badge, 24), pc: user.tid };
+    // Ein Konto, zwei PCs: gezeigt wird, was zuletzt gemeldet wurde. Ein laufendes Match bleibt aber stehen, solange der andere PC es weiter meldet,
+    // und wer zugeht, meldet nur sich selbst ab, nicht den anderen
+    const pc = `json_extract(presence, '$.pc')`, playing = `COALESCE(seen > ?2 - ${DEVICE_MS} AND ${pc} != ?3 AND json_extract(presence, '$.state') = 'match', 0)`;
+    const save = o === "offline" ? db.prepare(`UPDATE client_social SET seen = ?2 - ${ONLINE_MS} - 1 WHERE uid = ?1 AND COALESCE(${pc}, ?3) = ?3`).bind(user.id, now, user.tid)
+      : db.prepare(`UPDATE client_social SET presence = ?4, seen = ?2 WHERE uid = ?1 AND (presence IS NOT ?4 OR ?5 = 'match' OR seen <= ?2 - ${SAVE_MS}) AND (?5 = 'match' OR NOT ${playing})`)
+        .bind(user.id, now, user.tid, JSON.stringify(p), p.state);
+    const [, there] = await db.batch([save, db.prepare(`SELECT 1 AS x FROM client_social WHERE uid = ?`).bind(user.id)]);
+    if (!there.results.length) { await myCode(db, user.id); await save.run(); }
     return json({ ok: true });
   }
   if (o === "invite_done") {
     await db.prepare(`DELETE FROM client_invites WHERE id = ? AND dst = ?`).bind(Math.floor(+b.id || 0), user.id).run();
     return json({ ok: true });
   }
+  await myCode(db, user.id);
   const other = await byCode(db, b.code);
   if (!other) return err("unknown_code", 404);
   if (other.uid === user.id) return err("self");
-  const rel = (a, c) => db.prepare(`SELECT state FROM client_friends WHERE a = ? AND b = ?`).bind(a, c).first();
-  if (o === "add") {
-    // blockiert (egal von wem): keine Anfrage. Dem Blockierten wird das nicht verraten, er sieht dieselbe Antwort wie sonst
-    const bl = await db.prepare(`SELECT a FROM client_blocks WHERE (a = ? AND b = ?) OR (a = ? AND b = ?)`).bind(user.id, other.uid, other.uid, user.id).all();
-    if ((bl.results || []).some(x => x.a === user.id)) return err("you_blocked", 409);
-    if ((bl.results || []).length) return json({ ok: true, state: "requested", name: other.name });
-    const mine = await rel(user.id, other.uid), theirs = await rel(other.uid, user.id);
-    if (mine && mine.state === "ok") return json({ ok: true, state: "friends" });
-    const n = await db.prepare(`SELECT COUNT(*) AS n FROM client_friends WHERE a = ?`).bind(user.id).first();
-    if ((n && n.n) >= MAX_FRIENDS + MAX_REQ) return err("too_many", 409);
-    if (theirs && theirs.state === "req") {  // the other one asked already: friends on both sides
-      await db.batch([
-        db.prepare(`INSERT OR REPLACE INTO client_friends (a, b, state, at) VALUES (?, ?, 'ok', ?)`).bind(user.id, other.uid, now),
-        db.prepare(`UPDATE client_friends SET state = 'ok', at = ? WHERE a = ? AND b = ?`).bind(now, other.uid, user.id)
-      ]);
-      return json({ ok: true, state: "friends", name: other.name });
-    }
-    await db.prepare(`INSERT OR IGNORE INTO client_friends (a, b, state, at) VALUES (?, ?, 'req', ?)`).bind(user.id, other.uid, now).run();
-    return json({ ok: true, state: "requested", name: other.name });
-  }
-  if (o === "accept") {
-    const theirs = await rel(other.uid, user.id);
-    if (!theirs || theirs.state !== "req") return err("no_request", 404);
-    await db.batch([
-      db.prepare(`UPDATE client_friends SET state = 'ok', at = ? WHERE a = ? AND b = ?`).bind(now, other.uid, user.id),
-      db.prepare(`INSERT OR REPLACE INTO client_friends (a, b, state, at) VALUES (?, ?, 'ok', ?)`).bind(user.id, other.uid, now)
-    ]);
-    return json({ ok: true, state: "friends" });
+  if (o === "add" || o === "accept") {
+    // Beide Seiten in einem Zug: es gibt nur „befreundet auf beiden Seiten“ oder gar nicht, auch wenn der andere zur selben Zeit anfragt,
+    // zurückzieht oder blockiert. Hat er schon angefragt, ist man damit befreundet. ?1 = ich, ?2 = der andere.
+    const free = `NOT EXISTS (SELECT 1 FROM client_blocks WHERE (a = ?1 AND b = ?2) OR (a = ?2 AND b = ?1))
+      AND (EXISTS (SELECT 1 FROM client_friends WHERE a = ?1 AND b = ?2) OR (SELECT COUNT(*) FROM client_friends WHERE a = ?1) < ?4)`;
+    const theirs = `(SELECT state FROM client_friends WHERE a = ?2 AND b = ?1)`, arg = [user.id, other.uid, now, MAX_FRIENDS + MAX_REQ];
+    const rs = await db.batch([
+      db.prepare(`UPDATE client_friends SET state = 'ok', at = ?3 WHERE a = ?2 AND b = ?1 AND state = 'req' AND ${free}`).bind(...arg),
+      db.prepare(`INSERT INTO client_friends (a, b, state, at) SELECT ?1, ?2, CASE WHEN ${theirs} = 'ok' THEN 'ok' ELSE 'req' END, ?3 WHERE ${free}${o === "accept" ? ` AND ${theirs} = 'ok'` : ""}
+        ON CONFLICT(a, b) DO UPDATE SET state = 'ok', at = excluded.at WHERE excluded.state = 'ok' AND client_friends.state != 'ok'`).bind(...arg),
+      db.prepare(`SELECT (SELECT state FROM client_friends WHERE a = ?1 AND b = ?2) AS mine, ${theirs} AS theirs,
+        (SELECT 1 FROM client_blocks WHERE a = ?1 AND b = ?2) AS out, (SELECT 1 FROM client_blocks WHERE a = ?2 AND b = ?1) AS inn`).bind(user.id, other.uid)]);
+    const r = rs[2].results[0];
+    if (r.mine === "ok") return json({ ok: true, state: "friends", name: other.name });
+    if (o === "accept") return r.theirs ? err("too_many", 409) : err("no_request", 404);
+    if (r.out) return err("you_blocked", 409);
+    // vom anderen blockiert: das wird nicht verraten, die Antwort ist dieselbe wie sonst
+    return r.mine || r.inn ? json({ ok: true, state: "requested", name: other.name }) : err("too_many", 409);
   }
   if (o === "decline" || o === "remove") {
     await db.batch([
@@ -135,15 +138,14 @@ async function op(req, db, user) {
     return json({ ok: true });
   }
   if (o === "invite") {
-    const mine = await rel(user.id, other.uid);
-    if (!mine || mine.state !== "ok") return err("not_friends", 403);
     const t = await take(db, user.id, "invite", INVITE_MAX, INVITE_WINDOW); if (!t) return err("slow_down", 429);
     const data = { server: str(b.server, 40), mode: str(b.mode, 40), note: str(b.note, 120) };
-    await t.run(() => db.batch([
+    const rs = await t.run(() => db.batch([
       db.prepare(`DELETE FROM client_invites WHERE at < ?`).bind(now - INVITE_TTL),
-      db.prepare(`INSERT INTO client_invites (src, dst, data, at) VALUES (?, ?, ?, ?)`).bind(user.id, other.uid, JSON.stringify(data), now)
+      db.prepare(`INSERT INTO client_invites (src, dst, data, at) SELECT ?1, ?2, ?3, ?4 WHERE EXISTS (SELECT 1 FROM client_friends WHERE a = ?1 AND b = ?2 AND state = 'ok')`).bind(user.id, other.uid, JSON.stringify(data), now)
     ]));
-    return json({ ok: true });
+    if (rs[1].meta.changes) return json({ ok: true });
+    await t.back(); return err("not_friends", 403);
   }
   return err("bad_op");
 }
@@ -152,13 +154,13 @@ export async function onRequest(ctx) {
   const { request: req, env } = ctx, db = env.ACCOUNTS_DB;
   if (!db) return err("off", 503);
   try {
-    await ensure(db);
+    await ensurePeople(db); await ensure(db); await ensureDuel(db);
     const user = await tokenUser(req, db);
     if (!user) return err("token", 401);
-    if (req.method === "GET") return view(db, user);
-    if (req.method === "POST") return op(req, db, user);
+    if (req.method === "GET") return await view(db, user);
+    if (req.method === "POST") return await op(req, db, user);
     return err("method", 405);
   } catch (e) {
-    return err("server", 500);
+    console.log("social:", String(e && e.message || e).slice(0, 200)); return err("server", 500);
   }
 }

@@ -10,7 +10,7 @@ const daten = g.HFHME, cards = daten.cards;
 // Alle Karten außer N, nach Nummer: Das ist die Platznummer im Modell. Neue Karten kommen irgendwo dazwischen, darum steht die Liste im Paket (M.ids)
 const ids = Object.keys(cards).map(Number).filter(id => cards[id][1] !== 'N').sort((a, b) => a - b), n = ids.length;
 const K = F.tabelle(cards, ids), O = F.plan(n), nr = id => K.ix.has(+id) ? K.ix.get(+id) : -1;
-const erschienen = S.erschienen(daten, new Date()), da = reg => ids.map((id, i) => i).filter(i => reg === 'jp' || erschienen(ids[i]));
+const inGlobal = S.zaehlt(daten, 'gl', new Set(ids), new Date()), erschienen = id => inGlobal.has(id), da = reg => ids.map((id, i) => i).filter(i => reg === 'jp' || erschienen(ids[i]));
 
 let sim = null;
 const motor = () => { if (!sim) { sim = R.loadCC(); } return sim; };   // {HFH, D, TIER2, PTEAM}, aus cc/index.html = derselbe Kern wie sim/core

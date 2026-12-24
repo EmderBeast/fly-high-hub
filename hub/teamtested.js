@@ -13,6 +13,7 @@
  * gesehen, noch nicht ganz belegt · open = Test steht auf der Liste, kein Beleg · none = kein Test auf der Liste (auch nicht belegt).
  *
  * Browser: HFH.teamTestedHtml(team, {lang, mode: 'cc'|'peak', srv: 'gl'|'jp', why}) -> HTML (füllt sich, sobald die Daten da sind).
+ * why = Zeilen von BEST_WHY oder eine Funktion, die sie erst beim Aufklappen holt (-> Promise; die CC-Seite lädt diese Texte nach).
  * Node:    require('hub/teamtested.js').report(team, ctx), siehe tools/teams/tested.cjs (schreibt teams/tested.json).
  */
 (function (root, make) {
@@ -285,6 +286,13 @@ const CSS = `.ttd{margin:10px 0;border:1px solid var(--line,#33333e);border-radi
 .ttd-t th{text-align:left;font-weight:600;vertical-align:top;padding:6px 10px 6px 0;white-space:nowrap;border-top:1px solid var(--line,#33333e)}.ttd-t th small{display:block;font-weight:400;color:var(--ink-3,#9a9aa8);white-space:normal;max-width:170px}
 .ttd-t td{padding:6px 0;border-top:1px solid var(--line,#33333e)}.ttd-foot{margin:12px 0 0;color:var(--ink-3,#9a9aa8);font-size:13px}.ttd-foot a{color:var(--accent,#46e0dc)}
 @media (max-width:560px){.ttd-row{flex-direction:column;gap:4px}.ttd-t th{white-space:normal}}`;
+// Kennung eines Teams aus seinem Inhalt (Karten mit Skill-Stufen und Memory, Libero, Bank, Wechsel, feste Wahl bei Choose Spiker), nicht aus
+// Platz oder Reiter: So erbt ein neues Bestteam nie den Test-Stand des alten. Steht auch als sig in teams/tested.json.
+const lean = p => p && p.id ? [p.id, p.skill ? [p.skill.S1, p.skill.S2, p.skill.S3, p.skill.S4] : 0, p.memory && p.memory.id || 0] : 0;
+function teamKey(t, more) {
+  const s = JSON.stringify([[1, 2, 3, 4, 5, 6].map(i => lean(t.slots[i])), lean(t.libero), t.liberoFor, (t.bench || []).map(lean), (t.subs || []).map(x => x && [x.afterRally, x.out, x.in]), t.attackRest || 0].concat(more || []));
+  let h = 2166136261; for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); } return (h >>> 0).toString(36) + s.length.toString(36);
+}
 function mount(win) {
   const doc = win.document, HFH = win.HFH = win.HFH || {}, REG = new Map(), OPEN = new Set(); let data = null, loading = null, timer = 0;
   const j = (u) => win.fetch(u, {cache: 'no-cache'}).then(r => r.ok ? r.json() : null).catch(() => null);
@@ -300,13 +308,13 @@ function mount(win) {
   }
   const dataOf = () => HFH.DATA || (HFH.ccApi && HFH.ccApi().D && HFH.ccApi().D()) || (win.HFH_RAW && HFH.loadData && HFH.loadData(win.HFH_RAW));
   // ein Team bekommt immer denselben Kasten (die Seiten zeichnen sich oft neu): gleicher Inhalt = gleiche Nummer, offen bleibt offen
-  const lean = p => p && p.id ? [p.id, p.skill ? [p.skill.S1, p.skill.S2, p.skill.S3, p.skill.S4] : 0, p.memory && p.memory.id || 0] : 0;
-  const sigOf = (t, o) => { const s = JSON.stringify([[1, 2, 3, 4, 5, 6].map(i => lean(t.slots[i])), lean(t.libero), t.liberoFor, (t.bench || []).map(lean), (t.subs || []).map(x => x && [x.afterRally, x.out, x.in]), t.attackRest || 0, o.lang, o.mode, o.srv, o.why ? o.why.score : 0]);
-    let h = 2166136261; for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); } return (h >>> 0).toString(36) + s.length.toString(36); };
+  const sigOf = (t, o) => teamKey(t, [o.lang, o.mode, o.srv, o.why ? o.why.score || 1 : 0]);
   function entry(el) { return REG.get(el.getAttribute('data-ttd')); }
   function open(el, e) {   // der lange Teil entsteht erst beim Aufklappen
     const inEl = el.querySelector('.ttd-in'); if (!e || !e.rep || inEl.firstChild) return;
-    inEl.innerHTML = body(e.rep, {lang: e.lang, v: data.chk && data.chk.v, sim: data.chk && data.chk.sim});
+    const show = () => { inEl.innerHTML = body(e.rep, {lang: e.lang, v: data.chk && data.chk.v, sim: data.chk && data.chk.sim}); };
+    if (typeof e.o.why !== 'function') return show();
+    inEl.textContent = TXT[e.lang].load; e.o.why().then(w => { addLoss(e.rep.rows, w); }, () => {}).then(show);   // kommen sie nicht an, fehlen nur die Verlust-Zahlen
   }
   function fill(el) {
     const e = entry(el); if (!e) return; el.setAttribute('data-ok', '1');
@@ -314,7 +322,7 @@ function mount(win) {
     if (!data || data.fail) { sumEl.textContent = t.fail; return; }
     try {
       if (!e.rep) { const D = e.o.D || dataOf(), srv = e.o.srv || (HFH.isJpTeam && HFH.isJpTeam(e.team) ? 'jp' : 'gl');
-        e.rep = report(e.team, {D, HFH, list: data.list, chk: data.chk, counts: data.counts, subs: data.subs, srv, mode: e.o.mode, why: e.o.why}); }
+        e.rep = report(e.team, {D, HFH, list: data.list, chk: data.chk, counts: data.counts, subs: data.subs, srv, mode: e.o.mode, why: typeof e.o.why === 'function' ? null : e.o.why}); }
       sumEl.innerHTML = headline(e.rep, lang);
       el.setAttribute('data-st', e.rep.sum.diff ? 'diff' : e.rep.sum.ok === e.rep.sum.all ? 'ok' : 'part');
       if (el.open) open(el, e);
@@ -336,5 +344,5 @@ function mount(win) {
     const id = el.getAttribute('data-ttd'); if (el.open) { OPEN.add(id); open(el, entry(el)); } else OPEN.delete(id); }, true);
   if (win.MutationObserver && doc.documentElement) new win.MutationObserver(later).observe(doc.documentElement, {childList: true, subtree: true});
 }
-return {report, rows, judge, judgeKey, addLoss, sum, squad, index, body, headline, mount, TXT, PARTS};
+return {report, rows, judge, judgeKey, addLoss, sum, squad, index, body, headline, mount, teamKey, TXT, PARTS};
 });

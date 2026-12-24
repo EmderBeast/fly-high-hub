@@ -1,0 +1,35 @@
+name: Status
+# Schaut von außen nach, ob der Hub, seine Dienste, der Discord-Bot und die Simulator-Version in Ordnung sind.
+# Fällt etwas aus, entsteht genau ein Issue für EmderBeast (GitHub schickt dazu eine Mail). Am Ende kommt ein Kommentar mit der Dauer, und es
+# schließt sich von selbst. Was geprüft wird und ab wann es ein Ausfall ist: tools/status/README.md. Seite dazu: /status/
+# Von Hand mit Haken bei „probe“: legt ein Probe-Issue an und schließt es gleich wieder, so sieht man, ob die Mail ankommt.
+on:
+  schedule:
+    - cron: "11,31,51 * * * *"   # nicht zur vollen Stunde: dann ist bei GitHub am meisten los, und Läufe kommen später oder gar nicht
+  # Zeitpläne laufen hier in Wirklichkeit nur vier- bis fünfmal am Tag (gemessen, siehe tools/status/README.md). Darum auch nach jedem Test-Lauf:
+  # das ist oft, und es ist auch der Moment kurz nach dem Live-Stellen, in dem am ehesten etwas ausfällt. Aus dem Test-Lauf wird nichts übernommen
+  workflow_run:
+    workflows: ["Hub smoke test"]
+    types: [completed]
+  workflow_dispatch:
+    inputs:
+      probe:
+        description: "Probealarm: Issue anlegen und gleich wieder schließen"
+        type: boolean
+        default: false
+permissions:
+  contents: read
+  issues: write
+concurrency: { group: status, cancel-in-progress: false }
+jobs:
+  check:
+    if: github.repository == 'EmderBeast/fly-high-hub'   # in Kopien des Repos soll niemand Mails auslösen
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803   # v6.1.0
+        with: { sparse-checkout: tools/status, persist-credentials: false }
+      - run: node tools/status/check.mjs
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          PROBE: ${{ inputs.probe }}

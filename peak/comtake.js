@@ -54,7 +54,7 @@
       location.reload();
     } catch (e) { say(tx('Beitrag nicht geöffnet', 'Could not open the post'), C().errText(e)); taking = false; }
   }
-  function leave() { wipe(); location.reload(); }
+  function leave() { const t = ls.get(H + 'tab'); if (t) ls.set(P + 'tab', t); wipe(); location.reload(); }   // die Unterseite bleibt, auf der man ist
   function suggest() {
     const c = com(), m = mine(); if (!c) return;
     if (!full(m && m.t)) return say(tx('Das Team ist nicht voll', 'The team is not complete'), '');
@@ -82,7 +82,7 @@
     mount(); new MutationObserver(mount).observe(v, { childList: true, subtree: true });
     take();
   }
-  addEventListener('storage', e => { if (C() && e.key === C().WANT && e.newValue) take(); });
+  addEventListener('storage', e => { if (C() && e.key === C().WANT && e.newValue && e.storageArea === sessionStorage) take(); });
   window.HFHComTakePeak = { take, com };
   if (document.readyState === 'complete') setTimeout(start, 350); else addEventListener('load', () => setTimeout(start, 350));
 })();

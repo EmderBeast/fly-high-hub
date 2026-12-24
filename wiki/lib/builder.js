@@ -34,7 +34,7 @@
       active: "aktiv", inactive: "fehlt noch", teams: "Team", newTeam: "Neu", rename: "Umbenennen", del: "Löschen", teamName: (n) => `Team ${n}`,
       share: "Teilen", copyCode: "Code kopieren", loadCode: "Code laden", copied: "Kopiert ✓", loaded: "Team geladen ✓", bad: "Code nicht lesbar", clear: "Leeren", shot: "📷 Team herunterladen", shotWait: "Bild wird erstellt …", shotOk: "Bild gespeichert ✓", shotBad: "Bild konnte nicht erstellt werden.", shotCopy: "📋 Bild kopieren", shotCopyTip: "Bild in die Zwischenablage kopieren und z. B. in Discord mit Strg+V einfügen", shotCopied: "Bild kopiert ✓ – mit Strg+V einfügen", shotNoCopy: "Kopieren geht in diesem Browser nicht – Bild wurde heruntergeladen",
       rating: "Team-Wertung", ratingOn: "Team-Wertung anzeigen", starters: "Spieler (Feld + Libero)", coachR: "Coach", cheer: "Cheer-Bonus", sum: "Gesamt",
-      ratingNote: "Wie im CC-Simulator: Startspieler + Libero + Coach + Cheer-Bonus. Bank, Einsatz-Bonds und Schul-Bonus zählen nicht.",
+      bondsR: "Bonds", ratingNote: "Wie im Spiel: Startspieler, Libero, Coach, Einsatz-Bonds, Schul-Bond und Cheer-Bonus. Die Bank zählt nicht. Der Peak-Simulator rechnet dazu alle Cheers mit 6 Sternen.",
       acc: "Account-Werte", collLv: "Sammlungs-Bonds (Stufe 0–5)", gallery: "Galerie-Wert (0–10000)", training: "Training zählt", cheerRb: "Cheer-Bonus (Wertung)",
       edit: "Bearbeiten", cfgOf: (n) => `Einstellungen: ${n}`, lv: "Level", st: "Sterne (auto)", s: (k) => "Skill " + k, memory: "Memory", noMem: "Kein Memory", memTier: "Memory-Stufe (I–V)", memLv: "Memory-Level",
       memFit: "Memory-Effekt zählt nur auf seiner Position", pot: "Potentiale", set4: "4er-Set", set2: "2er-Set", none: "–", addRow: "+ Wert", stat: "Wert", flat: "fest", pct: "%",
@@ -53,7 +53,7 @@
       active: "active", inactive: "missing", teams: "Team", newTeam: "New", rename: "Rename", del: "Delete", teamName: (n) => `Team ${n}`,
       share: "Share", copyCode: "Copy code", loadCode: "Load code", copied: "Copied ✓", loaded: "Team loaded ✓", bad: "Code not readable", clear: "Clear", shot: "📷 Download team", shotWait: "Making image …", shotOk: "Image saved ✓", shotBad: "Could not make the image.", shotCopy: "📋 Copy image", shotCopyTip: "Copy the image to the clipboard and paste it e.g. into Discord with Ctrl+V", shotCopied: "Image copied ✓ – paste with Ctrl+V", shotNoCopy: "This browser cannot copy images – the image was downloaded",
       rating: "Team rating", ratingOn: "Show team rating", starters: "Players (court + libero)", coachR: "Coach", cheer: "Cheer bonus", sum: "Total",
-      ratingNote: "As in the CC Simulator: starters + libero + coach + cheer bonus. Bench, deployment bonds and school bonus don't count.",
+      bondsR: "Bonds", ratingNote: "Like the game: starters, libero, coach, deployment bonds, school bond and cheer bonus. The bench doesn't count. The Peak simulator adds all cheers at 6 stars.",
       acc: "Account values", collLv: "Collection bonds (level 0–5)", gallery: "Gallery value (0–10000)", training: "Training counts", cheerRb: "Cheer bonus (rating)",
       edit: "Edit", cfgOf: (n) => `Settings: ${n}`, lv: "Level", st: "Stars (auto)", s: (k) => "Skill " + k, memory: "Memory", noMem: "No memory", memTier: "Memory tier (I–V)", memLv: "Memory level",
       memFit: "The memory effect only counts on its own position", pot: "Potentials", set4: "4-set", set2: "2-set", none: "–", addRow: "+ Stat", stat: "Stat", flat: "flat", pct: "%",
@@ -72,7 +72,7 @@
       active: "activo", inactive: "falta", teams: "Equipo", newTeam: "Nuevo", rename: "Renombrar", del: "Borrar", teamName: (n) => `Equipo ${n}`,
       share: "Compartir", copyCode: "Copiar código", loadCode: "Cargar código", copied: "Copiado ✓", loaded: "Equipo cargado ✓", bad: "Código no válido", clear: "Vaciar", shot: "📷 Descargar equipo", shotWait: "Creando imagen …", shotOk: "Imagen guardada ✓", shotBad: "No se pudo crear la imagen.", shotCopy: "📋 Copiar imagen", shotCopyTip: "Copiar la imagen al portapapeles y pegarla p. ej. en Discord con Ctrl+V", shotCopied: "Imagen copiada ✓ – pega con Ctrl+V", shotNoCopy: "Este navegador no puede copiar imágenes – se descargó la imagen",
       rating: "Clasificación del equipo", ratingOn: "Mostrar clasificación", starters: "Jugadores (cancha + líbero)", coachR: "Entrenador", cheer: "Bonus de hinchas", sum: "Total",
-      ratingNote: "Como en el CC Simulator: titulares + líbero + entrenador + bonus de hinchas. El banco, los vínculos de alineación y el bonus de escuela no cuentan.",
+      bondsR: "Vínculos", ratingNote: "Como en el juego: titulares, líbero, entrenador, vínculos de alineación, vínculo de escuela y bonus de hinchas. El banco no cuenta. El simulador de Peak suma además todos los hinchas con 6 estrellas.",
       acc: "Valores de cuenta", collLv: "Vínculos de colección (nivel 0–5)", gallery: "Valor de galería (0–10000)", training: "Contar entrenamiento", cheerRb: "Bonus de hinchas (clasif.)",
       edit: "Editar", cfgOf: (n) => `Ajustes: ${n}`, lv: "Nivel", st: "Estrellas (auto)", s: (k) => "Habilidad " + k, memory: "Recuerdo", noMem: "Sin recuerdo", memTier: "Grado del recuerdo (I–V)", memLv: "Nivel del recuerdo",
       memFit: "El efecto del recuerdo solo cuenta en su posición", pot: "Potenciales", set4: "Set de 4", set2: "Set de 2", none: "–", addRow: "+ Atributo", stat: "Atributo", flat: "fijo", pct: "%",
@@ -91,7 +91,7 @@
       active: "actif", inactive: "manquant", teams: "Équipe", newTeam: "Nouvelle", rename: "Renommer", del: "Supprimer", teamName: (n) => `Équipe ${n}`,
       share: "Partager", copyCode: "Copier le code", loadCode: "Charger un code", copied: "Copié ✓", loaded: "Équipe chargée ✓", bad: "Code illisible", clear: "Vider", shot: "📷 Télécharger l'équipe", shotWait: "Création de l'image …", shotOk: "Image enregistrée ✓", shotBad: "Impossible de créer l'image.", shotCopy: "📋 Copier l'image", shotCopyTip: "Copier l'image dans le presse-papiers et la coller p. ex. dans Discord avec Ctrl+V", shotCopied: "Image copiée ✓ – coller avec Ctrl+V", shotNoCopy: "Ce navigateur ne peut pas copier d'images – l'image a été téléchargée",
       rating: "Note d'équipe", ratingOn: "Afficher la note", starters: "Joueurs (terrain + libéro)", coachR: "Entraîneur", cheer: "Bonus de supporters", sum: "Total",
-      ratingNote: "Comme dans le CC Simulator : titulaires + libéro + entraîneur + bonus de supporters. Le banc, les liaisons de composition et le bonus d'école ne comptent pas.",
+      bondsR: "Liaisons", ratingNote: "Comme dans le jeu : titulaires, libéro, entraîneur, liaisons de composition, liaison d'école et bonus de supporters. Le banc ne compte pas. Le simulateur Peak ajoute tous les supporters à 6 étoiles.",
       acc: "Valeurs du compte", collLv: "Liaisons de collection (niveau 0–5)", gallery: "Valeur de galerie (0–10000)", training: "Compter l'entraînement", cheerRb: "Bonus de supporters (note)",
       edit: "Modifier", cfgOf: (n) => `Réglages : ${n}`, lv: "Niveau", st: "Étoiles (auto)", s: (k) => "Compétence " + k, memory: "Souvenir", noMem: "Aucun souvenir", memTier: "Rang du souvenir (I–V)", memLv: "Niveau du souvenir",
       memFit: "L'effet du souvenir ne compte qu'à son poste", pot: "Potentiels", set4: "Set de 4", set2: "Set de 2", none: "–", addRow: "+ Stat", stat: "Stat", flat: "fixe", pct: "%",
@@ -110,7 +110,7 @@
       active: "ativo", inactive: "falta", teams: "Time", newTeam: "Novo", rename: "Renomear", del: "Excluir", teamName: (n) => `Time ${n}`,
       share: "Compartilhar", copyCode: "Copiar código", loadCode: "Carregar código", copied: "Copiado ✓", loaded: "Time carregado ✓", bad: "Código ilegível", clear: "Limpar", shot: "📷 Baixar time", shotWait: "Criando imagem …", shotOk: "Imagem salva ✓", shotBad: "Não foi possível criar a imagem.", shotCopy: "📋 Copiar imagem", shotCopyTip: "Copiar a imagem para a área de transferência e colar p. ex. no Discord com Ctrl+V", shotCopied: "Imagem copiada ✓ – cole com Ctrl+V", shotNoCopy: "Este navegador não pode copiar imagens – a imagem foi baixada",
       rating: "Avaliação do time", ratingOn: "Mostrar avaliação", starters: "Jogadores (quadra + líbero)", coachR: "Treinador", cheer: "Bônus de torcida", sum: "Total",
-      ratingNote: "Como no CC Simulator: titulares + líbero + treinador + bônus de torcida. Banco, vínculos de escalação e bônus de colégio não contam.",
+      bondsR: "Vínculos", ratingNote: "Como no jogo: titulares, líbero, treinador, vínculos de escalação, vínculo de colégio e bônus de torcida. O banco não conta. O simulador de Peak soma ainda todas as torcidas com 6 estrelas.",
       acc: "Valores da conta", collLv: "Vínculos de coleção (nível 0–5)", gallery: "Valor da galeria (0–10000)", training: "Contar treino", cheerRb: "Bônus de torcida (avaliação)",
       edit: "Editar", cfgOf: (n) => `Ajustes: ${n}`, lv: "Nível", st: "Estrelas (auto)", s: (k) => "Habilidade " + k, memory: "Memória", noMem: "Sem memória", memTier: "Grau da memória (I–V)", memLv: "Nível da memória",
       memFit: "O efeito da memória só conta na posição dela", pot: "Potenciais", set4: "Set de 4", set2: "Set de 2", none: "–", addRow: "+ Atributo", stat: "Atributo", flat: "fixo", pct: "%",
@@ -182,14 +182,14 @@
     // längere Muster zuerst; ein Treffer je Stelle, die Kategorie aus der Gruppe
     parts.sort((a, b) => b[1].length - a[1].length);
     const cats = parts.map((p) => p[0]);
-    const re = new RegExp("(?<![\\p{L}])(?:" + parts.map((p) => "(" + p[1].replace(/\((?!\?)/g, "(?:") + ")").join("|") + ")(?![\\p{L}])", (l === "en" ? "" : "i") + "gu");
+    const re = new RegExp("(^|[^\\p{L}])(?:" + parts.map((p) => "(" + p[1].replace(/\((?!\?)/g, "(?:") + ")").join("|") + ")(?![\\p{L}])", (l === "en" ? "" : "i") + "gu");
     return (FX_RE[l] = { re, cats });
   };
   const fxOn = () => { try { return localStorage.getItem("hfhwiki:fx") === "1"; } catch (e) { return false; } };
   const fxColor = (h, lang) => {
     if (!fxOn()) return h;
     const { re, cats } = fxRe(lang || L());
-    return h.replace(re, (m, ...g) => { const i = g.findIndex((x, k) => k < cats.length && x != null); return i < 0 ? m : `<span class="fx fx-${cats[i]}">${m}</span>`; });
+    return h.replace(re, (m, vor, ...g) => { const i = g.findIndex((x, k) => k < cats.length && x != null); return i < 0 ? m : `${vor}<span class="fx fx-${cats[i]}">${m.slice(vor.length)}</span>`; });   // vor: das Zeichen davor
   };
   // {0} … mit den Werten der gewählten Stufe füllen
   function fill(desc, params, idx) {
@@ -466,7 +466,8 @@
     const per = [...SLOTS, "L"].map((k) => [k, getP(tm, k)]).filter((x) => x[1]).map(([k, p]) => ({ k, p, r: pRating(p) }));
     const sp = per.reduce((a, x) => a + (x.r ? x.r.total : 0), 0);
     const co = tm.coach && tm.coach.id ? H.coachRating(tm.coach) : 0, cheer = +ACC.cheerRb || 0;
-    return { per, sp, co, coEst: !!co && !(+tm.coach.rating > 0), cheer, total: sp + co + cheer };
+    const L7 = { slots: tm.slots, libero: tm.libero, bench: Object.values(tm.bench || {}).filter(Boolean), bondStar: 5 }, bo = H.bondRating && H.schoolRating ? H.bondRating(L7).total + H.schoolRating(L7).total : 0;   // wie im Spiel (Einsatz-Bonds, Schul-Bond)
+    return { per, sp, co, coEst: !!co && !(+tm.coach.rating > 0), cheer, bo, total: sp + co + cheer + bo };
   }
   // Platz auf dem Spielfeld wie im HFH-Builder: Sechseck mit Seltenheits-Hintergrund und Spielfeld-Bild
   function slotHtml(k, label) {
@@ -511,6 +512,7 @@
           <div class="rt-tile hero"><div class="k">${t.sum}</div><div class="v">${nw(R.total)}</div></div>
           <div class="rt-tile"><div class="k">${t.starters}</div><div class="v">${nw(R.sp)}</div></div>
           <div class="rt-tile"><div class="k">${t.coachR}${R.coEst ? " (" + t.est + ")" : ""}</div><div class="v">${nf(R.co)}</div></div>
+          <div class="rt-tile"><div class="k">${t.bondsR}</div><div class="v">${nf(R.bo)}</div></div>
           <div class="rt-tile"><div class="k">${t.cheer}</div><div class="v">${nf(R.cheer)}</div></div></div>
           <table class="rt"><tr><th>${t.player}</th>${Object.values(t.parts).map((x) => `<th>${esc(x)}</th>`).join("")}<th>${t.sum}</th></tr>
           ${R.per.map(({ p, r }) => { const c = charBy(p.id); return `<tr><td>${esc(nameParts(c)[0])}</td>${r ? [r.hex, r.parts.bonus, r.parts.skills, r.parts.set4, r.parts.mem, r.parts.train].map((x) => `<td>${nf(x)}</td>`).join("") + `<td><b>${nf(r.total)}</b></td>` : wart ? "<td>…</td>".repeat(7) : "<td colspan=7>–</td>"}</tr>`; }).join("")}</table>
@@ -689,7 +691,7 @@
     openModal(function draw(mb) {
       const t = u(), used = usedIds(team()), list = CHARS.filter((c) => matchChar(c, F));
       mb.innerHTML = `<h2>${t.bank}</h2><div class="filters">${chipRow(t.pos, "pos", POS, F.pos, (p) => p)}${chipRow(t.rar, "rar", RAR, F.rar)}
-        <div class="frow"><input class="fsearch" type="search" data-f="q" value="${esc(F.q)}" placeholder="${t.search}" aria-label="${t.search}" style="border:1px solid #24485a;background:#0d2632;color:var(--ink);border-radius:99px;padding:7px 14px;flex:1"></div></div>
+        <div class="frow"><input class="fsearch" type="search" data-f="q" value="${esc(F.q)}" placeholder="${t.search}" aria-label="${t.search}" style="border:1px solid #2c2c40;background:#1c1c28;color:var(--ink);border-radius:99px;padding:7px 14px;flex:1"></div></div>
         <div class="hb"><div class="heads2">${list.map((c) => headCard(c, `data-bp="${c.id}"`).replace('class="hc2"', 'class="hc2' + (used.has(c.id) ? " used" : "") + '"')).join("")}</div></div>`;
       mb.onclick = (e) => {
         const f = e.target.closest("[data-f][data-v]"); if (f) { toggleIn(F[f.dataset.f], f.dataset.v); draw(mb); return; }
@@ -831,7 +833,7 @@
     const court = $(".court2", root); if (!court) return;
     if (msg) msg.textContent = t.shotWait; btns.forEach((b) => { b.disabled = true; });
     const W = 1280, box = document.createElement("div");
-    box.className = "tshot-box"; box.style.cssText = "position:fixed;left:-20000px;top:0;width:" + W + "px;padding:14px;background:#0b1c27;border-radius:16px;box-sizing:border-box;font-family:var(--f-display,sans-serif)";
+    box.className = "tshot-box"; box.style.cssText = "position:fixed;left:-20000px;top:0;width:" + W + "px;padding:14px;background:#13131b;border-radius:16px;box-sizing:border-box;font-family:var(--f-display,sans-serif)";
     const head = document.createElement("div");
     head.style.cssText = "display:flex;justify-content:space-between;align-items:baseline;gap:12px;color:#eaf6f8;margin:0 4px 10px;font:800 26px var(--f-display,sans-serif)";
     head.innerHTML = `<span>${esc(tm.name || "")}</span><span style="font:600 15px var(--f-display,sans-serif);color:#9fd3dc">fly-high-hub.pages.dev · Team Builder</span>`;
@@ -843,7 +845,7 @@
     const blobP = (async () => {
       const lib = await h2i();
       await Promise.all([...box.querySelectorAll("img")].map((im) => im.complete ? 0 : new Promise((r) => { im.onload = im.onerror = r; })));
-      const opt = { pixelRatio: 2, cacheBust: false, backgroundColor: "#0b1c27", width: W, height: box.offsetHeight, style: { left: "0", top: "0", position: "static" } };
+      const opt = { pixelRatio: 2, cacheBust: false, backgroundColor: "#13131b", width: W, height: box.offsetHeight, style: { left: "0", top: "0", position: "static" } };
       await lib.toBlob(box, opt);               // erster Lauf lädt Bilder (Safari braucht das)
       return lib.toBlob(box, opt);
     })();
@@ -863,13 +865,13 @@
     const rowsH = TL.rows.map((r) => Math.max(1, Math.ceil(r.items.length / perRow)) * (S2 + G) + G);
     const Hh = rowsH.reduce((a, b) => a + b + 4, 0) + 40;
     const cv = document.createElement("canvas"); cv.width = W; cv.height = Hh; const g = cv.getContext("2d");
-    g.fillStyle = "#0b1c27"; g.fillRect(0, 0, W, Hh);
+    g.fillStyle = "#13131b"; g.fillRect(0, 0, W, Hh);
     const load = (src) => new Promise((res) => { const im = new Image(); im.onload = () => res(im); im.onerror = () => res(null); im.src = src; });
     let y = 0;
     for (let i = 0; i < TL.rows.length; i++) {
       const r = TL.rows[i], h = rowsH[i];
-      g.fillStyle = r.color; g.fillRect(0, y, LW, h); g.fillStyle = "#10161c"; g.font = "italic 800 26px sans-serif"; g.textAlign = "center"; g.textBaseline = "middle"; g.fillText(r.name, LW / 2, y + h / 2, LW - 10);
-      g.fillStyle = "#132c38"; g.fillRect(LW, y, W - LW, h);
+      g.fillStyle = r.color; g.fillRect(0, y, LW, h); g.fillStyle = "#0f0f15"; g.font = "italic 800 26px sans-serif"; g.textAlign = "center"; g.textBaseline = "middle"; g.fillText(r.name, LW / 2, y + h / 2, LW - 10);
+      g.fillStyle = "#202031"; g.fillRect(LW, y, W - LW, h);
       for (let j = 0; j < r.items.length; j++) { const im = await load(img.head(r.items[j])); const x = LW + G + (j % perRow) * (S2 + G), yy = y + G + Math.floor(j / perRow) * (S2 + G); if (im) g.drawImage(im, x, yy, S2, S2 * 156 / 140 > S2 ? S2 : S2); }
       y += h + 4;
     }
@@ -884,9 +886,9 @@
 
   /* ================================================================ Verdrahtung */
   function bindSimple() {
-    const pr = $("#tab-players"); if (pr) { bindFilters(pr, FP, "fPlayers", renderPlayers); pr.addEventListener("click", (e) => { const c = e.target.closest("[data-char]"); if (c) { if (c.dataset.jump && window.HFHW) window.HFHW.jump = c.dataset.jump; location.hash = "player-" + c.dataset.char; } }); }
-    const mr = $("#tab-memories"); if (mr) { bindFilters(mr, FM, "fMem", renderMemories); mr.addEventListener("click", (e) => { const c = e.target.closest("[data-mem]"); if (c) location.hash = "memory-" + c.dataset.mem; }); }
-    const cr = $("#tab-coaches"); if (cr) cr.addEventListener("click", (e) => { const c = e.target.closest("[data-coach]"); if (c) location.hash = "coach-" + c.dataset.coach; });
+    const pr = $("#tab-players"); if (pr) { bindFilters(pr, FP, "fPlayers", renderPlayers); pr.addEventListener("click", (e) => { const c = e.target.closest("[data-char]"); if (c) { if (c.dataset.jump && window.HFHW) window.HFHW.jump = c.dataset.jump; HFHLade.geh("player-" + c.dataset.char); } }); }
+    const mr = $("#tab-memories"); if (mr) { bindFilters(mr, FM, "fMem", renderMemories); mr.addEventListener("click", (e) => { const c = e.target.closest("[data-mem]"); if (c) HFHLade.geh("memory-" + c.dataset.mem); }); }
+    const cr = $("#tab-coaches"); if (cr) cr.addEventListener("click", (e) => { const c = e.target.closest("[data-coach]"); if (c) HFHLade.geh("coach-" + c.dataset.coach); });
   }
   function labels() {
     const t = u(), set = (id, v) => { const el = document.getElementById(id); if (el) el.textContent = v; };
@@ -943,7 +945,7 @@
   addEventListener("resize", fitSoon); fitSoon();
 
   // Wiki: Einträge öffnen als eigene Artikelseite (#player-ID usw.), Hilfsfunktionen für lib/wiki.js
-  const goArt = (k, id) => { location.hash = k + "-" + id; };
+  const goArt = (k, id) => HFHLade.geh(k + "-" + id);
   window.HFHB = { relang: renderAll, voll, gtr: () => { GTR = window.HFH_GTR || {}; renderAll(); }, openPlayer: (id) => goArt("player", id), openMem: (id) => goArt("memory", id), openCoach: (id) => goArt("coach", id),
     playerModal, memModal, coachModal,
     _: { H, D, L, LOC, nf, esc, u, gt, cName, nameParts, fill, maxLv, img, ui, orb, posIc, specIc, headCard, posN, stN, specN, charBy, CHARS, MEMS, radar, paText, POS, RAR, SPEC, SCHOOLS, store } };

@@ -26,11 +26,12 @@
   const api = () => HFH.ccApi();
   const full = t => !!t && [1, 2, 3, 4, 5, 6].every(i => t.slots && t.slots[i]);
   // the page's engine and data for a worker (same cut as the page's own pool: spEngineSrc)
+  // HFH.workerState: what the page knows about new Global releases; an older copy of the page from the service worker's cache does not have it yet
   function workerSrc() {
     const sc = [...document.scripts].find(s => !s.type && s.textContent.indexOf('// ---- engine.js') >= 0), data = document.getElementById('hfh-data');
     if (!sc || !data) return null;
     const t = sc.textContent, a = t.indexOf('// ---- engine.js'), z = t.indexOf('// ---- art.js');
-    return a >= 0 && z > a ? {srcs: [t.slice(a, z)], dataJson: data.textContent} : null;
+    return a >= 0 && z > a ? {srcs: [t.slice(a, z), HFH.workerState ? HFH.workerState() : ''], dataJson: data.textContent} : null;
   }
   // the card pages' build for a player at his resonance, as a preset the engine reads
   function guidePot(p) {
@@ -86,7 +87,7 @@
   function mount(el) {
     if (!el) return;
     el.classList.add('tf'); el.setAttribute('data-noi18n', '');
-    Promise.all([load('/hub/teamfit.css?v=1'), load('/hub/teamfit.js?v=2'), load('/hub/teamfit-ui.js?v=2')]).then(() => { if (el.isConnected) controller().attach(el); }, () => {
+    Promise.all([load('/hub/teamfit.css?v=1'), load('/hub/teamfit.js?v=3'), load('/hub/teamfit-ui.js?v=2')]).then(() => { if (el.isConnected) controller().attach(el); }, () => {
       el.textContent = T('Der Rechner konnte nicht geladen werden. Bitte Seite neu laden.', 'The calculator could not be loaded. Please reload the page.'); });
   }
   window.HFHTeamGear = {mount, makeEnv, controller};

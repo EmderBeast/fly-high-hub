@@ -37,7 +37,7 @@
   async function take() {
     if (taking || !C()) return; const A = api(); if (!A) { setTimeout(take, 400); return; }
     // 23.12.2026: solange eine Suche rechnet oder die Frage nach dem anderen Fenster offen ist, wartet der Beitrag und öffnet sich danach
-    if (A.locked()) { if (localStorage.getItem(C().WANT)) { if (!told) { told = true; A.switchLock(); } setTimeout(take, 2000); } return; }
+    if (A.locked()) { if (C().wanted()) { if (!told) { told = true; A.switchLock(); } setTimeout(take, 2000); } return; }
     told = false;
     const w = C().takeWant('cc'); if (!w) return;
     taking = true;
@@ -54,6 +54,7 @@
       A.prepProfile(pr);
       const S = A.S, acc = S.accounts, id = 'c' + post.id + (sug ? 's' + sug.id : '');
       const com = { post: post.id, sug: sug ? sug.id : 0, title: post.title, from: post.name, by: sug ? sug.name : '', own: !!post.mine, kind: post.kind, full: !!snap, t: Date.now(), prev: (comOf(A) && comOf(A).prev) || acc.cur };
+      if (HFH.soonOff) HFH.soonOff();   // „Bald in Global“ holt beim Schließen das Profil von vorher zurück, dann wäre der Beitrag weg
       A.save();
       let a = acc.list.find(x => x.id === id);
       if (a && acc.cur === id) { S.profiles.mine = pr; S.prof = 'mine'; a.com = com; A.loadProfile(); S.result = null; S.resultKey = null; A.save(); A.saveAccounts(); A.renderAll(); }
@@ -109,7 +110,7 @@
     mount(); new MutationObserver(mount).observe(court, { childList: true, subtree: true });
     take();
   }
-  addEventListener('storage', e => { if (C() && e.key === C().WANT && e.newValue) take(); });
+  addEventListener('storage', e => { if (C() && e.key === C().WANT && e.newValue && e.storageArea === sessionStorage) take(); });
   window.HFHComTake = { take, headsOf, snapOf };
   if (document.readyState === 'complete') setTimeout(start, 350); else addEventListener('load', () => setTimeout(start, 350));
 })();

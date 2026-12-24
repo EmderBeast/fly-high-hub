@@ -7,7 +7,7 @@
 <meta name="description" content="Open tests per game server: play a match with the HFH Client, prove a skill, resonance, bond or memory and earn roles on the Fly High Hub Discord.">
 <link rel="icon" href="/favicon.ico" sizes="any">
 <style>
-  :root { --bg: #0b1220; --card: #111b2e; --line: #22304a; --ink: #e7ecf5; --mute: #8b97ad; --soft: #a9b4c8; --acc: #46e0dc; --ok: #4ade80; --hot: #fbbf24; }
+  :root { --bg: #0d0d11; --card: #14141c; --line: #24243c; --ink: #ebebf2; --mute: #9595a7; --soft: #b2b2c2; --acc: #46e0dc; --ok: #4ade80; --hot: #fbbf24; }
   * { box-sizing: border-box; }
   body { margin: 0; font: 15px/1.5 system-ui, sans-serif; background: var(--bg); color: var(--ink); }
   main { max-width: 1000px; margin: 0 auto; padding: 24px 16px 60px; }
@@ -15,18 +15,18 @@
   p { color: var(--soft); margin: 0 0 12px; } a { color: var(--acc); } b.w { color: var(--ink); }
   .box { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 14px 16px; margin: 14px 0; }
   .bar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 10px 0; }
-  button, select, input { background: #1a2740; color: var(--ink); border: 1px solid #2c3d5e; border-radius: 9px; padding: 6px 11px; font: inherit; }
-  button { cursor: pointer; } input { min-width: 180px; flex: 1; }
+  button, select, input { background: #1e1e2e; color: var(--ink); border: 1px solid #2d2d48; border-radius: 9px; padding: 6px 11px; font: inherit; }
+  button { cursor: pointer; } input { min-width: 180px; flex: 1; } ::placeholder { color: var(--mute); opacity: 1; }
   button[aria-pressed="true"] { background: var(--acc); color: #0b1d1d; border-color: var(--acc); font-weight: 700; }
   .srv { display: grid; grid-template-columns: repeat(auto-fill, minmax(165px, 1fr)); gap: 8px; }
   .srv button { text-align: left; padding: 9px 11px; }
   .srv small { display: block; color: var(--mute); font-size: 12px; } .srv button[aria-pressed="true"] small { color: #0b3b3a; }
-  .meter { height: 6px; border-radius: 3px; background: #22304a; margin-top: 6px; overflow: hidden; } .meter i { display: block; height: 100%; background: var(--ok); }
+  .meter { height: 6px; border-radius: 3px; background: #24243c; margin-top: 6px; overflow: hidden; } .meter i { display: block; height: 100%; background: var(--ok); }
   table { width: 100%; border-collapse: collapse; } th { text-align: left; color: var(--mute); font-size: 12px; font-weight: 600; padding: 6px 8px; }
   td { padding: 7px 8px; border-top: 1px solid var(--line); vertical-align: top; } td.n { white-space: nowrap; text-align: right; }
   tr.locked td { opacity: .5; }
-  .tag { font-size: 12px; border-radius: 6px; padding: 0 6px; background: #2c3d5e; white-space: nowrap; }
-  .tag.n { background: #5b3a0c; } .tag.u { background: #6b4a12; } .tag.l { background: #14505c; } .tag.w { background: #5a1f2a; } .tag.r { background: #27375e; } .tag.b { background: #1d4d3c; } .tag.m { background: #432a5e; }
+  .tag { font-size: 12px; border-radius: 6px; padding: 0 6px; background: #2d2d48; white-space: nowrap; }
+  .tag.n { background: #5b3a0c; } .tag.u { background: #6b4a12; } .tag.l { background: #33334e; } .tag.w { background: #5a1f2a; } .tag.r { background: #27375e; } .tag.b { background: #1d4d3c; } .tag.m { background: #432a5e; }
   .dots { letter-spacing: 2px; color: var(--mute); } .dots b { color: var(--ok); } .done { color: var(--ok); font-weight: 700; }
   .hint { color: #f5b942; font-size: 13px; }
   .hint.imp { color: #ff8a80; font-weight: 600; }
@@ -62,7 +62,7 @@
   <div class="box">
     <h2>How it works</h2>
     <ol>
-      <li>Install the <a href="/client/download/">HFH Client</a> and connect it to your Hub account: <i>Profile → Connect Hub account</i> (Discord login).</li>
+      <li>Install the <a href="/client/download/">HFH Client</a> and sign in there: <i>Profile → Sign in with Discord</i> (<i>Connect Hub account</i> before version 1.2.72).</li>
       <li>Switch on <i>Mods → HUD on Garena + capture</i> and keep <i>Settings → Help improve the simulator</i> on.</li>
       <li><i>Join the rewards</i> (in the client under <i>Help improve the sim</i>) is on from version 1.2.13. It only works with a connected Hub account, and the client asks once before the first match is credited. Then the Hub stores which of the sent matches were yours (match hash, test, game server, time), so you get points and roles on the Fly High Hub Discord. The match data itself stays anonymous, without names or IDs. Without a Hub account, or with the switch off, nothing is linked to you and nobody can be credited.</li>
       <li>Pick an open test, put that card in your team (for “From the bench” tests: keep it on the bench for the whole match and do not sub it in; for “Court, then bench” tests: start it on the court and sub it out during the match, Club Boss is best for this) and play Club Boss, Peak Challenge, Triple Clash or a Friend match (<i>Home → Friends → Challenge</i>, costs nothing). <i>My list</i> in the client can play the Friend matches for you. In a Friend match your friend's cards on the court count for you too, once the check confirms the test. Bench tests need your own card.</li>
@@ -99,7 +99,7 @@
   function servers() {
     $('#servers').innerHTML = L.servers.map(s => { const x = sum && sum.servers.find(y => y.id === s.id);
       return `<button data-srv="${s.id}" aria-pressed="${s.id === srv}">${s.flag} ${esc(s.name)}<small>${x ? x.done + ' of ' + x.total + ' confirmed' : '&nbsp;'}</small><div class="meter"><i style="width:${x && x.total ? Math.round(100 * x.done / x.total) : 0}%"></i></div></button>`; }).join('');
-    $('#capnote').textContent = CAP[server().cap] || '';
+    $('#capnote').textContent = srv === 'jp' ? 'New: the HFH Client can record Japan too (choose “Japan (official)” on its start page). Not tried with a real Japan login yet, tell us on Discord how it goes.' : CAP[server().cap] || '';
   }
   // Club Contest: Global has none on the Tuesday game day (daily reset 06:00 UTC), other servers are not known.
   const ccClosed = (now = Date.now()) => { if (srv !== 'gl') return 0; const h = 6 * 3600e3, day = Math.floor((now - h) / 86400e3);
@@ -191,7 +191,7 @@
     if (r.status === 401) { put( `<h2>Your progress</h2><p style="margin:0"><a href="/api/acct/login?back=%2Fclient%2Ftests%2F">Log in with Discord</a> to see your points, your rank and why a match gave no reward.</p>`); return; }
     if (!r.ok) { box.hidden = true; return; }
     const d = await r.json(), next = L.tiers.find(t => t.pts > d.points), cur = [...L.tiers].reverse().find(t => t.pts <= d.points), st = d.status;
-    const hint = !d.client ? 'Your HFH Client is not connected to this Hub account yet (Profile → Connect Hub account).'
+    const hint = !d.client ? 'Your HFH Client is not connected to this Hub account yet (in the client: Profile → Sign in with Discord, before version 1.2.72 Connect Hub account).'
       : !st ? 'Your client has not reported yet. You need a client version with “Join the rewards”.'
       : st.capture === 0 ? 'Capture is off in your client. Switch on Mods → HUD on Garena + capture.'
       : st.simdata === 0 ? 'Sending is off in your client. Switch on Settings → Help improve the simulator.'

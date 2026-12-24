@@ -13,7 +13,7 @@
 <style>
   * { box-sizing:border-box; }
   body { margin:0; min-height:100vh; display:flex; align-items:center; justify-content:center; padding:var(--h-s4);
-    background:radial-gradient(circle at 30% 0%, var(--h-card-hi) 0, var(--h-bg) 60%); color:var(--h-text); font:400 var(--h-t-m)/1.45 var(--h-f-ui); }
+    background:var(--h-bg); color:var(--h-text); font:400 var(--h-t-m)/1.45 var(--h-f-ui); }
   main { width:min(480px, 100%); padding:var(--h-s5); border:1px solid var(--h-line); border-radius:var(--h-rad-xl); background:var(--h-bar); box-shadow:var(--h-sh-pop); }
   @media (max-width:420px) { main { padding:20px 16px; } }
   section, .h-state { margin-top:20px; }
@@ -107,8 +107,8 @@
   // woher es einen neuen Code gibt. Solange App oder Client noch auf den alten warten, ist der Knopf dort gesperrt
   const FRESH = APP ? t("Geh zurück zu „Spiel & Konto“ und tippe auf „Mit Hub-Konto verbinden“. Wartet die App dort noch, tippe vorher auf „Abbrechen“.",
                         "Go back to “Game & account” and tap the button that connects your Hub account. If the app is still waiting there, tap “Cancel” first.")
-                    : t("Klicke im HFH Client auf „Connect Hub account“. Ist der Knopf noch grau, wartet der Client auf den alten Code, das dauert höchstens fünf Minuten.",
-                        "Click “Connect Hub account” in the HFH Client. If the button is still grey, the client is waiting for the old code, which takes five minutes at most.");
+                    : t("Klicke im HFH Client auf „Mit Discord anmelden“ (auf Englisch „Sign in with Discord“, vor Fassung 1.2.72 „Connect Hub account“). Ist der Knopf noch grau, wartet der Client auf den alten Code, das dauert höchstens fünf Minuten.",
+                        "Click “Sign in with Discord” in the HFH Client (“Mit Discord anmelden” if it is set to German, “Connect Hub account” before version 1.2.72). If the button is still grey, the client is waiting for the old code, which takes five minutes at most.");
   const WHO = APP ? t("die App", "the app") : t("der HFH Client", "the HFH Client");
   document.documentElement.lang = DE ? "de" : "en";
   document.title = T.title + " · Fly High Hub";

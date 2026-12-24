@@ -2,21 +2,16 @@
    Unter den Antworten des Discord-Bots steht der Knopf „Wrong?“, die Meldungen kommen in die Liste /client/feedback/. Genau dort landen auch diese:
    anonym an POST /api/client/feedback (functions/api/client/feedback.js), Seite „hub:<Adresse>“, höchstens 5 am Tag je Besucher.
 
-   Wo der Knopf steht. Regel: nichts verdecken und möglichst nur einer je Bildschirm.
-     PC     ruhig im Seitenkopf links neben „So geht's“ (hub/pagehead.js ruft place()), auf Übersichten oben rechts (renderArea in hub/shell.js).
-            Auf langen Seiten dazu eine Zeile ganz am Ende, weil der Kopf dort weit weg ist.
-     Handy  diese Zeile am Ende jeder Seite und ein Eintrag im Menü ☰. Oben füllen Name, „So geht's“ und Suche schon die ganze Breite.
-   In der Hülle öffnet alles mit dem Attribut data-wrong das Fenster. Von außen: HFHWrong.open().
+   Knopf, Zeile am Ende der Seite und Markierung: hub/wrong-knopf.js. Er lädt diese Datei erst, wenn jemand darauf tippt (24.12.2026).
 
    Datenschutz: kein Name, kein Konto (credentials:"omit"), kein Team. Was sonst mitgeht, steht im Fenster unter „Was wird mitgeschickt?“.
-   Aussehen: Fenster in hub/shell.css, Knopf und Zeile in hub/theme.css (gelten auch in den Apps). Test: node tools/hub/stimmt-nicht-test.cjs */
+   Aussehen: hub/shell.css. Test: node tools/hub/stimmt-nicht-test.cjs */
 (function (root, make) {
   const api = make(root);
-  if (typeof module === "object" && module.exports) module.exports = api; else root.HFHWrong = api;
+  if (typeof module === "object" && module.exports) module.exports = api; else root.HFHWrongFenster = api;
 })(typeof window === "undefined" ? globalThis : window, function (root) {
   "use strict";
   const MIN = 5, MAX = 1400, QUOTE = 300, SERVER = 2000;   // SERVER, MIN: Grenzen des Dienstes
-  const GONE = 20000;   // so lange gilt eine Markierung noch, die beim Antippen des Menüs verschwunden ist (ms)
 
   // ---------- Meldung zusammenbauen (ohne Seite, damit node sie testen kann) ----------
   // In der Liste stehen die Gründe immer deutsch, egal in welcher Sprache gemeldet wurde
@@ -25,12 +20,32 @@
   // hält „12 345 678 90“ nicht für eine Telefonnummer. Geschützte Leerzeichen (1 200 000 auf Französisch) bleiben, wie sie sind
   const line = s => String(s || "").replace(/(\d)[^\S\u00a0\u202f]*[\t\r\n]\s*(?=[+-]?\d)/g, "$1 | ").replace(/[^\S\u00a0\u202f]+/g, " ").trim();
   const short = (s, n) => s.length > n ? s.slice(0, n - 1).replace(/[\uD800-\uDBFF]$/, "").trimEnd() + "…" : s;
-  // Der Dienst macht lange Nummern unkenntlich (Telefon, Konto). Ein Datum und Links zu YouTube und Discord bleiben lesbar. Das soll man vor dem
-  // Abschicken wissen: dieselbe Regel wie scrub dort, nur ohne „(?<!“, denn daran scheitert das ganze Skript in Safari vor 16.4
-  const MD = "(?:0?[1-9]|[12]\\d|3[01])", DATE = new RegExp(`(^|\\D)(?:20\\d\\d[-/]${MD}[-/]${MD}|${MD}[-/]${MD}[-/]20\\d\\d)(?!\\d)`, "g");
+  // Der Dienst macht E-Mail-Adressen und lange Nummern unkenntlich (Telefon, Konto). Lesbar bleiben ein Datum, Spielstände und Links zu YouTube und
+  // Discord, denn sie sind oft der Beleg. Das soll man vor dem Abschicken wissen, darum rechnet das Fenster hier dasselbe wie der Dienst
+  // >>> Nummern schwärzen: dieselben Zeilen in functions/api/client/feedback.js und hub/wrong.js (tools/hub/stimmt-nicht-test.cjs vergleicht sie).
+  // Ohne „(?<!“, denn daran scheitert ein ganzes Skript in Safari vor 16.4
+  const MAIL = /[\w.+-]+@[\w-]+\.[\w.-]+/g;
   const LINK = /(^|[^\w./-])(?:https?:\/\/)?(?:(?:www|m|ptb|canary|cdn|media)\.)?(?:youtube\.com|youtu\.be|discord\.com|discord\.gg|discordapp\.(?:com|net))\/[^\s<>"']*/gi;
-  const long = m => { const rest = m.replace(DATE, "$1 "); return rest === m || rest.replace(/\D/g, "").length > 4; };
-  const blacked = s => (s = String(s || ""), /[\w.+-]+@[\w-]+\.[\w.-]+/.test(s) ? "mail" : (s.replace(LINK, "$1~").match(/\+?\d[\d \-/]{8,}\d/g) || []).some(long) ? "number" : "");
+  const D2 = "(?:0?[1-9]|[12]\\d|3[01])", DATE = new RegExp(`(^|\\D)(?:20\\d\\d[-/]${D2}[-/]${D2}|${D2}[-/]${D2}[-/]20\\d\\d)(?!\\d)`, "g"), MONTH = /(^|\D)(?:0?[1-9]|1[0-2])[-/]20[23]\d(?!\d)/g, SINCE = /(^|\D)(?:0?[1-9]|1[0-2])\/202[4-9](?= )/g;
+  // Spielstände wie „3-1 25-20 27-25 12-10“: bis 30 Punkte, darüber geht es nur noch mit höchstens zwei Punkten Abstand weiter
+  const isSet = x => { const [a, b] = x.split("-").map(Number), hi = Math.max(a, b); return !/^0\d|-0\d/.test(x) && hi <= 50 && (hi <= 30 || Math.abs(a - b) <= 2); };
+  const digits = m => {
+    if (/^\d\d?-\d\d?(?: +\d\d?-\d\d?)+$/.test(m) && m.split(/ +/).every(isSet)) return m;
+    // Datum, höchstens noch mit Uhrzeit. Nach Monat und Jahr darf nur mit Schrägstrich und Abstand noch etwas stehen („seit 12/2026 25 Züge“), denn „02-2012-3456“ ist eine Telefonnummer
+    const left = t => t.replace(/\D/g, "").length, rest = m.replace(DATE, "$1 "), since = rest.replace(SINCE, "$1 ");
+    if ((rest !== m && left(rest) < 5) || !left(rest.replace(MONTH, "$1 ")) || (since !== rest && left(since) < 4)) return m;
+    // Neun Ziffern sind ein Punktestand oder eine Nummer, die jemandem gehört (Telefon, Konto, Spieler). Ansehen kann man es ihnen nicht, darum bleiben
+    // die ersten drei stehen: Sie sagen, wie viele Millionen Punkte es sind, aber nicht, wem die Nummer gehört
+    return left(m) === 9 && m[0] !== "+" ? m.replace(/\D/g, "").slice(0, 3) + "xxxxxx" : "[number]";
+  };
+  const scrub = s => {
+    s = String(s || "").replace(MAIL, "[email]"); let out = "", at = 0;
+    const part = t => t.replace(/\+?\d[\d \-/]{8,}\d|\b\d{9}\b/g, digits);
+    s.replace(LINK, (m, a, i) => { out += part(s.slice(at, i + a.length)) + m.slice(a.length); at = i + m.length; });
+    return out + part(s.slice(at));
+  };
+  // <<<
+  const blacked = s => (s = String(s || ""), s.search(MAIL) >= 0 ? "mail" : scrub(s) !== s ? "number" : "");
   const enough = s => String(s || "").replace(/\s/g, "").length >= MIN;
   function payload(r) {
     const [kind, why] = WHY[r.reason] || ["other", ""], addr = "hub:" + r.addr, q = short(line(r.quote), QUOTE);
@@ -39,15 +54,18 @@
     return { kind, text: text.slice(0, SERVER), page: addr.slice(0, 40), version: String(r.ver || "").slice(0, 30), lang: r.lang };
   }
 
+  // Was der Dienst an dieser Meldung schwärzt: gerechnet am fertigen Text, so wie er ankommt. Die Zeile mit der Seite kann niemand ändern, sie zählt nicht
+  const warns = r => blacked(payload(Object.assign({}, r, { name: "", addr: "", screen: "" })).text);
+
   // ---------- Texte ----------
   // why = die vier Gründe, ask = Frage über dem Feld, ph = Beispiel im Feld, ok = Satz nach dem Senden; je [Zahl/Text, geht nicht, Idee]
   const TX = {
     de: {
-      btn: "Stimmt nicht?", tip: "Stimmt auf dieser Seite etwas nicht? Sag es uns", end: "Fehler auf dieser Seite gefunden?", side: "Stimmt nicht? Sag es uns",
+      btn: "Stimmt nicht?",
       page: "Seite", what: "Was stimmt nicht?", why: ["Zahl oder Ergebnis falsch", "Text falsch oder unklar", "Funktioniert nicht", "Idee"],
       ask: ["Was wäre richtig? Woher weißt du es?", "Was hast du angetippt? Was ist passiert?", "Was ist deine Idee?"],
       ph: ["Beispiel: Der Skill gibt 12 %, nicht 10 %. Das steht so im Spiel.", "Beispiel: Ich tippe auf „Simulieren“ und nichts passiert.", "Beispiel: Zeigt hier auch mein nächstes Banner."],
-      hint: "Ein Link zu einem Screenshot oder Video hilft. Bitte keine persönlichen Daten.", cut: "Lange Nummern werden geschwärzt. Links zu YouTube und Discord bleiben lesbar.",
+      hint: "Ein Link zu einem Screenshot oder Video hilft. Bitte keine persönlichen Daten.", cut: "Lange Nummern werden geschwärzt. Lesbar bleiben Links zu YouTube und Discord und Punkte wie 924.000.000.",
       min: "Bitte schreib mindestens 5 Zeichen, damit wir es prüfen können.", left: n => `Noch ${n} Zeichen`, quote: "Von dir markiert", unquote: "Zitat entfernen",
       more: "Was wird mitgeschickt?", rows: ["Seite", "Sprache", "Stand", "Bildschirm"], none: "Kein Name, kein Konto, kein Team.",
       send: "Abschicken", busy: "Wird gesendet …", thx: "Danke!", ok: ["Wir prüfen es an Spieltabelle oder Match, genau wie beim Bot.", "Wir probieren es selbst aus und reparieren es.", "Wir lesen jede Idee."], done: "Fertig",
@@ -57,11 +75,11 @@
       again: "Nochmal versuchen", copy: "Text kopieren", copied: "Kopiert ✓", dc: "Discord öffnen", close: "Schließen"
     },
     en: {
-      btn: "Wrong?", tip: "Something wrong on this page? Tell us", end: "Found a mistake on this page?", side: "Wrong? Tell us",
+      btn: "Wrong?",
       page: "Page", what: "What is wrong?", why: ["Number or result wrong", "Text wrong or unclear", "Does not work", "Idea"],
       ask: ["What would be right? How do you know?", "What did you tap? What happened?", "What is your idea?"],
       ph: ["Example: The skill gives 12 %, not 10 %. The game says so.", "Example: I tap “Simulate” and nothing happens.", "Example: Show my next banner here too."],
-      hint: "A link to a screenshot or video helps. Please no personal data.", cut: "Long numbers get blacked out. Links to YouTube and Discord stay readable.",
+      hint: "A link to a screenshot or video helps. Please no personal data.", cut: "Long numbers get blacked out. Links to YouTube and Discord and points like 924,000,000 stay readable.",
       min: "Please write at least 5 characters so we can check it.", left: n => `${n} characters left`, quote: "You marked this", unquote: "Remove quote",
       more: "What is sent along?", rows: ["Page", "Language", "Version", "Screen"], none: "No name, no account, no team.",
       send: "Send", busy: "Sending …", thx: "Thank you!", ok: ["We check it against the game table or a match, just like with the bot.", "We try it ourselves and fix it.", "We read every idea."], done: "Done",
@@ -71,11 +89,11 @@
       again: "Try again", copy: "Copy text", copied: "Copied ✓", dc: "Open Discord", close: "Close"
     },
     es: {
-      btn: "¿Algo mal?", tip: "¿Hay algo mal en esta página? Cuéntanoslo", end: "¿Has visto un error en esta página?", side: "¿Algo mal? Cuéntanoslo",
+      btn: "¿Algo mal?",
       page: "Página", what: "¿Qué está mal?", why: ["Número o resultado incorrecto", "Texto incorrecto o poco claro", "No funciona", "Idea"],
       ask: ["¿Qué sería lo correcto? ¿Cómo lo sabes?", "¿Qué tocaste? ¿Qué pasó?", "¿Cuál es tu idea?"],
       ph: ["Ejemplo: La habilidad da 12 %, no 10 %. Lo pone en el juego.", "Ejemplo: Toco «Simular» y no pasa nada.", "Ejemplo: Mostrad aquí también mi próximo banner."],
-      hint: "Un enlace a una captura o a un vídeo ayuda. Por favor, sin datos personales.", cut: "Los números largos se tapan. Los enlaces de YouTube y Discord se pueden leer.",
+      hint: "Un enlace a una captura o a un vídeo ayuda. Por favor, sin datos personales.", cut: "Los números largos se tapan. Se pueden leer los enlaces de YouTube y Discord y puntos como 924.000.000.",
       min: "Escribe al menos 5 caracteres para que podamos comprobarlo.", left: n => `Quedan ${n} caracteres`, quote: "Has marcado esto", unquote: "Quitar la cita",
       more: "¿Qué se envía además?", rows: ["Página", "Idioma", "Versión", "Pantalla"], none: "Sin nombre, sin cuenta, sin equipo.",
       send: "Enviar", busy: "Enviando …", thx: "¡Gracias!", ok: ["Lo comprobamos con la tabla del juego o con un partido, igual que con el bot.", "Lo probamos nosotros y lo arreglamos.", "Leemos todas las ideas."], done: "Listo",
@@ -85,11 +103,11 @@
       again: "Intentar de nuevo", copy: "Copiar texto", copied: "Copiado ✓", dc: "Abrir Discord", close: "Cerrar"
     },
     fr: {
-      btn: "Une erreur ?", tip: "Une erreur sur cette page ? Dis-le-nous", end: "Tu as vu une erreur sur cette page ?", side: "Une erreur ? Dis-le-nous",
+      btn: "Une erreur ?",
       page: "Page", what: "Qu'est-ce qui ne va pas ?", why: ["Chiffre ou résultat faux", "Texte faux ou pas clair", "Ça ne marche pas", "Idée"],
       ask: ["Qu'est-ce qui serait juste ? Comment le sais-tu ?", "Sur quoi as-tu appuyé ? Que s'est-il passé ?", "Quelle est ton idée ?"],
       ph: ["Exemple : la compétence donne 12 %, pas 10 %. C'est écrit dans le jeu.", "Exemple : j'appuie sur « Simuler » et rien ne se passe.", "Exemple : montrer aussi ma prochaine bannière ici."],
-      hint: "Un lien vers une capture ou une vidéo aide. Pas de données personnelles, s'il te plaît.", cut: "Les longs numéros sont masqués. Les liens YouTube et Discord restent lisibles.",
+      hint: "Un lien vers une capture ou une vidéo aide. Pas de données personnelles, s'il te plaît.", cut: "Les longs numéros sont masqués. Les liens YouTube et Discord et des points comme 924.000.000 restent lisibles.",
       min: "Écris au moins 5 caractères pour que nous puissions vérifier.", left: n => `Encore ${n} caractères`, quote: "Tu as sélectionné", unquote: "Retirer la citation",
       more: "Qu'est-ce qui est envoyé avec ?", rows: ["Page", "Langue", "Version", "Écran"], none: "Pas de nom, pas de compte, pas d'équipe.",
       send: "Envoyer", busy: "Envoi …", thx: "Merci !", ok: ["Nous vérifions avec la table du jeu ou un match, comme pour le bot.", "Nous essayons nous-mêmes et nous réparons.", "Nous lisons chaque idée."], done: "Terminé",
@@ -99,11 +117,11 @@
       again: "Réessayer", copy: "Copier le texte", copied: "Copié ✓", dc: "Ouvrir Discord", close: "Fermer"
     },
     pt: {
-      btn: "Algo errado?", tip: "Algo errado nesta página? Conte para nós", end: "Achou um erro nesta página?", side: "Algo errado? Conte para nós",
+      btn: "Algo errado?",
       page: "Página", what: "O que está errado?", why: ["Número ou resultado errado", "Texto errado ou confuso", "Não funciona", "Ideia"],
       ask: ["O que seria o certo? Como você sabe?", "Onde você tocou? O que aconteceu?", "Qual é a sua ideia?"],
       ph: ["Exemplo: a habilidade dá 12 %, não 10 %. Está escrito no jogo.", "Exemplo: toco em “Simular” e nada acontece.", "Exemplo: mostrar aqui também o meu próximo banner."],
-      hint: "Um link para uma captura ou um vídeo ajuda. Por favor, sem dados pessoais.", cut: "Números longos são cobertos. Links do YouTube e do Discord continuam legíveis.",
+      hint: "Um link para uma captura ou um vídeo ajuda. Por favor, sem dados pessoais.", cut: "Números longos são cobertos. Links do YouTube e do Discord e pontos como 924.000.000 continuam legíveis.",
       min: "Escreva pelo menos 5 caracteres para podermos conferir.", left: n => `Restam ${n} caracteres`, quote: "Você marcou isto", unquote: "Tirar a citação",
       more: "O que é enviado junto?", rows: ["Página", "Idioma", "Versão", "Tela"], none: "Sem nome, sem conta, sem time.",
       send: "Enviar", busy: "Enviando …", thx: "Obrigado!", ok: ["Vamos conferir na tabela do jogo ou em uma partida, como no bot.", "Vamos testar e consertar.", "Lemos todas as ideias."], done: "Pronto",
@@ -114,55 +132,11 @@
     }
   };
   const NAME = { de: "Deutsch", en: "English", es: "Español", fr: "Français", pt: "Português" };
-  const core = { payload, blacked, enough, TX, WHY, MAX };
+  const core = { payload, blacked, warns, enough, TX, WHY, MAX };
   if (typeof document === "undefined") return core;
 
-  // ---------- Knopf und Zeile ----------
   const lang = () => { const l = root.hfhHubLang ? root.hfhHubLang() : "en"; return TX[l] ? l : "en"; };
   const T = () => TX[lang()], esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
-  const FLAG = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 21V4.5h12.5l-2.8 4.2 2.8 4.3H6"/></svg>';
-  const button = (cls, text) => `<button type="button" class="${cls}" data-wrong title="${esc(T().tip)}">${FLAG}<span>${esc(text)}</span></button>`;
-  // Für die Hülle (hub/shell.js): "side" = Eintrag im Menü ☰, "head" = oben rechts auf einer Übersicht, "end" = Zeile am Ende
-  const html = where => where === "side" ? button("ibtn wrongOpen", T().side) : where === "head" ? button("hub-wrong", T().btn)
-    : `<div class="hub-end"><span>${esc(T().end)}</span>${button("hub-wrong", T().btn)}</div>`;
-  document.addEventListener("click", e => { const b = e.target.closest && e.target.closest("[data-wrong]"); if (b) open(b); });
-
-  // Für die Apps im Rahmen: hub/pagehead.js ruft das bei jedem Durchgang auf. Rückgabe: steht im Kopf gerade ein Knopf?
-  const put = (el, text, tip) => { const s = el.lastElementChild; if (s.textContent !== text) s.textContent = text; if (el.title !== tip) el.title = tip; };
-  function make(doc) {
-    const b = doc.createElement("button"); b.type = "button"; b.className = "hub-wrong"; b.innerHTML = FLAG + "<span></span>";
-    b.addEventListener("pointerdown", () => remember(doc));   // der Tipp hebt die Markierung auf: vorher merken
-    b.addEventListener("click", () => open(b)); return b;
-  }
-  function place(doc, box, id) {
-    const t = T(), home = id === "wiki/home";   // Startseite: oben gehört der Platz der Suche und der ersten Frage
-    if (box) {
-      let b = box.querySelector(".hub-wrong"); if (!b) box.prepend(b = make(doc));
-      put(b, t.btn, t.tip); if (b.hidden !== home) b.hidden = home;
-    }
-    const col = doc.querySelector(".mainc"); if (!col) return !home;
-    let end = col.querySelector(":scope > .hub-end");
-    if (!end) { end = doc.createElement("div"); end.className = "hub-end"; end.setAttribute("data-noi18n", ""); end.innerHTML = "<span></span>"; end.append(make(doc)); }
-    if (col.lastElementChild !== end) col.append(end);
-    if (end.firstElementChild.textContent !== t.end) end.firstElementChild.textContent = t.end;
-    put(end.lastElementChild, t.btn, t.tip);
-    const s = doc.scrollingElement || doc.documentElement, far = s.scrollHeight - end.offsetHeight > s.clientHeight * 1.6;   // lange Seite: der Kopf ist weit weg
-    if (end.classList.contains("far") !== far) end.classList.toggle("far", far);
-    return !home;
-  }
-
-  // ---------- Markierter Text als Zitat ----------
-  let mark = null;
-  function marked(doc) {
-    try { const a = doc.activeElement; return a && /^(INPUT|TEXTAREA)$/.test(a.tagName) ? "" : line(doc.getSelection()); } catch (e) { return ""; }   // nichts aus Eingabefeldern
-  }
-  function remember(doc) { const s = marked(doc); if (s.length > 2) mark = { s, doc, t: Date.now() }; }
-  const shown = () => { const f = document.querySelector("main iframe.on"); try { return f && f.contentDocument || document; } catch (e) { return document; } };
-  document.addEventListener("pointerdown", e => { if (!dlg || !dlg.contains(e.target)) remember(shown()); }, true);   // z. B. Handy: Text markieren, dann ☰
-  function quoted() {
-    const doc = shown(), s = marked(doc); if (s.length > 2) return s;
-    return mark && mark.doc === doc && Date.now() - mark.t < GONE ? mark.s : "";
-  }
 
   // ---------- Entwurf: bleibt je Seite stehen, bis er gesendet ist oder der Tab zu ist ----------
   const KEY = "hfh-wrong:";
@@ -190,11 +164,11 @@
   const $ = s => dlg.querySelector(s), kind = () => S.reason === "broken" ? 1 : S.reason === "idea" ? 2 : 0;   // welcher der drei Texte passt
   const ICONS = { number: "🔢", text: "📝", broken: "🔧", idea: "💡" };
   const byKey = el => { try { return el.matches(":focus-visible"); } catch (e) { return false; } };   // Knopf mit der Tastatur gedrückt?
-  function open(opener) {
+  function open(opener, quoted) {   // quoted: was auf der Seite markiert war
     const H = root.HFHShell; if (!H || !H.where || dlg && dlg.open) return;
     const at = H.where(), d = draft(at.addr);
-    S = { addr: at.addr, name: at.name || at.addr, ver: version(at), screen: `${innerWidth}×${innerHeight}`, lang: lang(), reason: WHY[d.r] ? d.r : "", text: d.t || "", quote: short(quoted() || d.q || "", QUOTE), state: "", key: byKey(opener) };
-    mark = null; back = opener && opener.focus ? opener : null;
+    S = { addr: at.addr, name: at.name || at.addr, ver: version(at), screen: `${innerWidth}×${innerHeight}`, lang: lang(), reason: WHY[d.r] ? d.r : "", text: d.t || "", quote: short(line(quoted) || d.q || "", QUOTE), state: "", key: byKey(opener) };
+    back = opener && opener.focus ? opener : null;
     if (document.body.classList.contains("drawer")) { document.getElementById("shade").click(); back = document.getElementById("menuBtn"); }   // aus dem Menü ☰: das geht zu
     if (!dlg) build();
     draw(); show();
@@ -259,7 +233,7 @@
     const busy = S.state === "busy", msg = { limit: t.limit, fail: t.fail, off: t.off }[S.state], n = MAX - S.text.length;
     $(".wa").textContent = t.ask[kind()]; f.placeholder = t.ph[kind()]; f.readOnly = busy; f.setAttribute("aria-invalid", String(!!S.min));
     dlg.querySelectorAll(".wy label").forEach(l => { const i = l.firstElementChild; l.classList.toggle("on", i.value === S.reason); i.disabled = busy; });
-    const h = $(".wh"), cut = S.min ? "" : blacked(S.text) || blacked(S.quote), text = S.min ? t.min : cut === "number" ? t.cut : !cut && n < 200 ? t.left(n) : t.hint;   // bei einer E-Mail gilt der Satz „keine persönlichen Daten“
+    const h = $(".wh"), cut = S.min ? "" : warns(S), text = S.min ? t.min : cut === "number" ? t.cut : !cut && n < 200 ? t.left(n) : t.hint;   // bei einer E-Mail gilt der Satz „keine persönlichen Daten“
     h.classList.toggle("bad", !!S.min); h.classList.toggle("warn", !!cut); if (h.textContent !== text) h.textContent = text;
     const m = $(".wm"); m.hidden = !msg; if (msg) { m.firstElementChild.textContent = msg[0]; m.lastElementChild.textContent = msg[1]; }
     $(".wn").classList.toggle("more", !!msg); $(".wn .h-btn[data-do=copy]").hidden = !msg || S.state === "limit"; $(".wn a").hidden = !msg;
@@ -298,5 +272,5 @@
     if (!ok) return; b.textContent = t.copied; b.focus(); setTimeout(() => { if (b.isConnected) b.textContent = t.copy; }, 2500);
   }
 
-  return Object.assign(core, { open, html, place });
+  return Object.assign(core, { open });
 });

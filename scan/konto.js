@@ -29,7 +29,10 @@
   const MSGS = ['0901', '1801', '3C01', '5501', '2501', '0407', '0801', '0F01', '0B01', '1D01', '0408'];
   const CUR = {diamonds: 108, starGems: 109, gold: 100}, ITEM = {spTickets: [318], ultraTickets: [240, 314], recruitTickets: [111], memoryTickets: [9901],
     coffeeVouchers: [204000005], bananaVouchers: [204000003], coffeeMilk: [204000006], bananaMilk: [204000004]};
-  const PITY_SP = 90, PITY_ULTRA = 26;
+  const PITY = {pity: 90, ultraPity: 26};
+  // Japan (Spieltabellen vom 12.12.2026, an keinem Login nachgeprüft): Pity und Ultra-Tickets stehen unter anderen Nummern. Diamanten gibt es zweimal, gratis (108)
+  // und gekauft (109), das Spiel zeigt die Summe; Star Gems gibt es dort nicht. Pity 90 ist da nur der Zähler der zwei ersten SP-Banner von 2025
+  const JP = {cur: {diamonds: [108, 109], gold: [100]}, item: {ultraTickets: [327]}, pity: {pity: 95, ultraPity: 42}};
   const SLOTS = ['I', 'II', 'III', 'IV', 'V', 'VI'];
   const STAT = {0: 'Quick', 1: 'Power', 2: 'Set', 3: 'Block', 4: 'Receive', 5: 'Serve', 6: 'Save',
     9: 'Awareness', 10: 'Strength', 11: 'AtkTech', 12: 'Reflex', 13: 'Spirit', 14: 'DefTech'};
@@ -240,23 +243,21 @@
       out.records = rec; info.records = Object.keys(rec).length;
     }
     // resources (pull planner): only what the capture has; missing packet = field left out
-    const res = {};
+    const res = {}, jp = /^jp$/i.test((cap.meta && cap.meta.region) || cap.region || ''), summe = (have, ids) => [].concat(ids).reduce((a, id) => a + (have.get(id) || 0), 0);
     if (msgs['0407']) {
       const have = new Map(subs(parse(body(msgs['0407'])), 1).map(c => [num(c, 1), num(c, 2)]));
-      for (const [k, id] of Object.entries(CUR)) res[k] = have.get(id) || 0;
+      for (const [k, ids] of Object.entries(jp ? JP.cur : CUR)) res[k] = summe(have, ids);
     }
     if (msgs['0801']) {
       const have = new Map();
       for (const it of subs(parse(body(msgs['0801'])), 1)) have.set(num(it, 2), (have.get(num(it, 2)) || 0) + num(it, 3));
-      for (const [k, ids] of Object.entries(ITEM)) res[k] = ids.reduce((a, id) => a + (have.get(id) || 0), 0);
+      for (const [k, ids] of Object.entries(jp ? Object.assign({}, ITEM, JP.item) : ITEM)) res[k] = summe(have, ids);
       // Resonance-Swap-Material (Tabelle resonancereplacementconf): SP 354, UR 355, SSR 356
       res.swapItems = { SP: have.get(354) || 0, UR: have.get(355) || 0, SSR: have.get(356) || 0 };
     }
     if (msgs['0F01']) {
-      for (const sh of subs(parse(body(msgs['0F01'])), 2)) {
-        const g = num(sh, 1);
-        if (g === PITY_SP) res.pity = num(sh, 7); else if (g === PITY_ULTRA) res.ultraPity = num(sh, 7);
-      }
+      const P = jp ? JP.pity : PITY;
+      for (const sh of subs(parse(body(msgs['0F01'])), 2)) for (const k in P) if (num(sh, 1) === P[k]) res[k] = num(sh, 7);
     }
     if (Object.keys(res).length) { out.res = res; info.res = res; }
     return {scan: out, info};

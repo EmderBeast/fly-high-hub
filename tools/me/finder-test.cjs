@@ -22,10 +22,12 @@ const erlaubt = x => { const alle = [...new Set([...x.s, ...x.e])].concat(x.x, x
   if (new Set([...alle, x.li].map(figur)).size !== alle.length + 1 || F.doppelt(K, x)) return false;
   return new Set(x.s).size === 6 && new Set(x.e).size === 6 && new Set(alle).size === alle.length && alle.length === 6 + subs + x.x.length && subs <= 4 && subs + x.x.length <= 6 && x.e.includes(x.m) && x.s.includes(x.m) && K.pos[x.li] === 4 && alle.every(i => K.pos[i] !== 4) && [...alle, x.li].every(i => eigene.includes(i)) && K.pos[x.m] < 3; };
 
+const gut = x => erlaubt(x.f && F.macher(K, x) < 0 ? Object.assign(F.kopie(x), { f: 0 }) : x);   // geht der Punktmacher, streicht erst das Rennen die Angabe
+
 (async () => {
   // ---- Rechenkern
   const m = [...A.M][0], start = F.anfang(K, A, m, 0, F.zufall(3)); let n = 0, falsch = 0, trick = 0, mit = 0;
-  const auf = F.klettern(K, O, W, start, lv, A); for (const x of [start, auf.x]) { F.nachbarn(x, A, y => { n++; if (!erlaubt(y)) falsch++; if (y.a) trick++; }); F.nachbarn(x, AT, y => { if (!erlaubt(y)) falsch++; if (y.a) mit++; }); }
+  const auf = F.klettern(K, O, W, start, lv, A); for (const x of [start, auf.x]) { F.nachbarn(x, A, y => { n++; if (!gut(y)) falsch++; if (y.a) trick++; }); F.nachbarn(x, AT, y => { if (!gut(y)) falsch++; if (y.a) mit++; }); }
   ok(n > 1000 && !falsch && !trick && mit === 4, `${n} Nachbarn, alle erlaubt (${falsch} falsch), Aufschlag-Trick nur, wenn er erlaubt ist (${trick}, ${mit})`);
   ok(auf.v >= F.schaetze(K, O, W, start, lv) && erlaubt(auf.x), 'Klettern macht das Team nie schlechter');
   const noch = F.klettern(K, O, W, F.anfang(K, A, m, 0, F.zufall(3)), lv, A); ok(F.schluessel(noch.x) === F.schluessel(auf.x), 'gleicher Startwert, gleiches Team');
@@ -34,7 +36,6 @@ const erlaubt = x => { const alle = [...new Set([...x.s, ...x.e])].concat(x.x, x
   for (const [reg, own] of [['gl', M.ids.filter(id => HFH.isGlobal(id))], ['jp', M.ids], ['gl', KONTO.filter((id, i) => i % 2)]]) {
     const L = own.map(id => K.ix.get(id)), a = F.kader(K, L, M.bank.map(id => K.ix.get(id)), M.haupt[reg], true), w = F.gewichte(M, reg), q = new Set(eigene); let z = 0, f = 0; L.forEach(i => eigene.includes(i) || eigene.push(i));
     for (let b = 0; b < 4; b++) { const T = F.vorlagen(K, O, w, M, reg, b, lv, a, 24).map(c => c.x); [...a.M].slice(0, 6).forEach((m, i) => T.push(F.klettern(K, O, w, F.anfang(K, a, m, b, F.zufall(b * 9 + i)), lv, a, 12).x));
-      const gut = x => erlaubt(x.f && F.macher(K, x) < 0 ? Object.assign(F.kopie(x), { f: 0 }) : x);   // geht der Punktmacher, streicht erst das Rennen die Angabe
       for (const x of T) { z++; if (!gut(x)) f++; F.nachbarn(x, a, y => { z++; if (!gut(y)) f++; }); if (z > 30000 * (b + 1)) break; } }
     eigene.length = q.size; ok(z > 5000 && !f, `${z} Teams aus ${own.length} Karten (${reg === 'gl' ? 'Global' : 'Japan'}): kein Spieler doppelt, alle erlaubt (${f} falsch)`);
   }
@@ -61,22 +62,26 @@ const erlaubt = x => { const alle = [...new Set([...x.s, ...x.e])].concat(x.x, x
   const srv = http.createServer((q, s) => { let p = decodeURIComponent(q.url.split('?')[0]); if (p.endsWith('/')) p += 'index.html'; const f = path.join(ROOT, p); if (!f.startsWith(ROOT) || !fs.existsSync(f) || fs.statSync(f).isDirectory()) { s.writeHead(404); return s.end(); } s.writeHead(200, { 'content-type': TYPES[path.extname(f)] || 'application/octet-stream' }); fs.createReadStream(f).pipe(s); });
   await new Promise(d => srv.listen(0, '127.0.0.1', d)); const BASE = `http://127.0.0.1:${srv.address().port}`, b = await pw.chromium.launch(), fehler = [];
   const c = await b.newContext({ viewport: { width: 1280, height: 800 }, locale: 'de-DE', serviceWorkers: 'block' }); await c.route(u => u.hostname !== '127.0.0.1' && /^https?:/.test(u.protocol), r => r.abort());
-  await c.addInitScript(o => { if (!sessionStorage.once) { sessionStorage.once = 1; localStorage.setItem('hfh:lang', 'de'); localStorage.setItem('hfh:own', JSON.stringify({ v: 1, t: 1, chars: o })); localStorage.setItem('hfh:own:push', '{"t":1}'); } }, KONTO);
+  await c.addInitScript(o => { if (!sessionStorage.once) { sessionStorage.once = 1; localStorage.setItem('hfh:lang', 'de'); localStorage.setItem('hfh:own', JSON.stringify({ v: 1, t: 1, chars: o })); localStorage.setItem('hfh:own:push', '{"t":1}'); localStorage.setItem('hfhme:finder', '{"v":1,"trick":false}'); } }, KONTO);
   const p = await c.newPage(); p.on('pageerror', e => fehler.push(e.message)); await p.goto(BASE + '/index.html#me/for-you');
   const rahmen = async re => { for (let i = 0; i < 400; i++) { const f = p.frames().find(f => re.test(f.url())); if (f) return f; await p.waitForTimeout(50); } throw new Error('kein Rahmen ' + re); };
   const me = await rahmen(/\/me\//); await me.waitForSelector('.finder [data-fgo]'); await me.evaluate(() => { HFHMeFinder.probe = { matches: 320 }; });
-  await me.click('.finder [data-fgeg="block"]'); await me.click('.finder [data-fgo]'); await me.waitForSelector('.finder [data-fstop]'); await me.waitForSelector('.finder [data-fcc]', { timeout: 150000 });
+  await me.click('#ccBest [data-boss=\"b\"]'); await me.click('.finder [data-fgo]'); await me.waitForSelector('.finder [data-fstop]'); await me.waitForSelector('.finder [data-fcc]', { timeout: 150000 });
   const erg = await me.evaluate(() => JSON.parse(localStorage.getItem('hfhme:finder')).gl.b), feld = await me.locator('.ffeld .fz').count(), text = await me.locator('.finder').innerText();
   ok(erg.x.b === 'block' && feld === 6 && /Hauptangreifer/i.test(text) && [...erg.x.s, ...erg.x.e, erg.x.li, ...erg.x.x].every(id => KONTO.includes(id)), `Suche im Browser: ${(erg.punkte / 1e6).toFixed(1)} Mio. gegen Block, nur eigene Karten ` + JSON.stringify([feld, erg.x]));
+  // Vergleich mit dem Team aus der Liste (dieselben Werte), und das gefundene steht jetzt darüber. Bei einem anderen Boss steht wieder die Liste oben
+  const lage = () => me.evaluate(() => ({ oben: !!(document.querySelector('#finder').compareDocumentPosition(document.querySelector('#ccBest')) & 4), pri: [...document.querySelectorAll('#finder .btn.pri, #ccBest:not(.zweite) .btn.pri')].length, vgl: (document.querySelector('.fvgl') || {}).textContent || '', b: document.querySelectorAll('#finder').length }));
+  const l1 = await lage(); await me.click('#ccBest [data-boss="r"]'); const l2 = await lage(); await me.click('#ccBest [data-boss="b"]'); const l3 = await lage();
+  ok(typeof erg.liste === 'number' && /Team aus der Liste/.test(l1.vgl) && l1.oben && l1.pri === 1 && !l2.oben && !l2.vgl && l2.pri === 1 && l3.oben && l3.vgl === l1.vgl, `gefunden steht es über der Liste, mit Vergleich, und es gibt eine Hauptaktion: ${l1.vgl} ` + JSON.stringify([l1.pri, l2.pri, l3.pri]));
   const stand = await me.waitForFunction(() => { const q = document.querySelector('.finder .ttd-sum'); return q && /\d/.test(q.textContent) ? q.textContent : false; }, null, { timeout: 20000 }).then(h => h.jsonValue(), () => ''); ok(/\d+ von \d+ Effekten bestätigt/.test(stand), 'Im Spiel getestet: ' + stand);
   // „Reicht mir“ und Abbrechen
-  await me.evaluate(() => { HFHMeFinder.probe = { matches: 1e6 }; }); await me.click('.finder [data-fgeg="quick"]'); await me.click('.finder [data-fgo]'); await me.waitForSelector('.fmini', { timeout: 60000 }); await me.click('[data-fstop="2"]'); await me.waitForSelector('.finder [data-fgo]');
+  await me.evaluate(() => { HFHMeFinder.probe = { matches: 1e6 }; }); await me.click('#ccBest [data-boss=\"q\"]'); await me.click('.finder [data-fgo]'); await me.waitForSelector('.fmini', { timeout: 60000 }); await me.click('[data-fstop="2"]'); await me.waitForSelector('.finder [data-fgo]');
   ok(!(await me.evaluate(() => JSON.parse(localStorage.getItem('hfhme:finder')).gl.q)), 'Abbrechen: kein Ergebnis gespeichert');
   await me.click('.finder [data-fgo]'); await me.waitForSelector('.fmini', { timeout: 60000 }); await me.click('[data-fstop="1"]'); await me.waitForSelector('.finder [data-fcc]', { timeout: 60000 }); ok(await me.evaluate(() => JSON.parse(localStorage.getItem('hfhme:finder')).gl.q.n >= 60), '„Reicht mir“: die besten Teams spielen noch zu Ende');
   // im Simulator öffnen: derselbe Boss, dieselbe Zahl. Dasselbe Team wird hier noch einmal gebaut und mit denselben Startwerten gespielt
   const summe = { SP: 4, UR: 4, SSR: 8 }, werte = B.kontoWerte({}, id => KONTO.includes(id) ? { lv: 80 } : null), nr = i => K.ix.get(i), BOSS = 'block';
   const oeffne = async (x, was) => {
-    const me = await rahmen(/\/me\//); await me.click(`.finder [data-fgeg="${BOSS}"]`); await me.waitForSelector('.finder [data-fcc]'); await me.click('.finder [data-fcc]'); const cc = await rahmen(/\/cc\//);
+    const me = await rahmen(/\/me\//); await me.click(`#ccBest [data-boss=\"${BOSS[0]}\"]`); await me.waitForSelector('.finder [data-fcc]'); await me.click('.finder [data-fcc]'); const cc = await rahmen(/\/cc\//);
     const da = await cc.waitForFunction(o => { try { const A = HFH.ccApi(), S = A.S, t = S.teams[S.cur]; return t && t.solo && S.result && !S.running && [1, 2, 3, 4, 5, 6].map(k => t.team.slots[k].id).join() === o ? { opp: S.cc.oppSpecialty, avg: S.lastAvg, runs: S.result.scores ? S.result.scores.length : +S.runs, name: t.name, main: +t.team.attackRest, subs: (t.team.subs || []).map(u => [+u.afterRally, u.out, u.in]), fin: t.team.finisher ? [+t.team.finisher, t.team.finishPoint] : 0, trick: !!t.team.concedeFirst } : false; } catch (e) { return false; } }, x.s.join(), { timeout: 120000 }).then(h => h.jsonValue());
     const T = B.team('gl', { b: 3, m: nr(x.m), s: x.s.map(nr), e: x.e.map(nr), r: x.r, li: nr(x.li), lf: x.lf, x: x.x.map(nr), g: x.g, z: x.z.length ? [x.z[0], nr(x.z[1]), x.z[2]] : [], f: x.f, a: x.a }, i => summe[cards[M.ids[i]][1]] || 14, werte), L = B.spielen('gl', T, 3, 0, da.runs), avg = L.reduce((a, v) => a + v, 0) / L.length;
     ok(da.opp === BOSS && da.main === x.m && JSON.stringify(da.subs) === JSON.stringify(T.subs.map(u => [u.afterRally, u.out, u.in])) && JSON.stringify(da.fin) === JSON.stringify(T.finisher ? [T.finisher, T.finishPoint] : 0) && da.trick === !!x.a, `${was}: im Simulator steht dasselbe Team gegen denselben Boss: ${da.name} ${JSON.stringify([da.subs, da.fin, da.trick])}`);
@@ -85,8 +90,8 @@ const erlaubt = x => { const alle = [...new Set([...x.s, ...x.e])].concat(x.x, x
   await oeffne(erg.x, 'gefunden');
   // Ein gemerktes Ergebnis mit doppeltem Wechsel: Anzeige und Übergabe
   const zwei = { b: BOSS, m: id(dop.m), s: dop.s.map(id), e: dop.e.map(id), r: dop.r, li: id(dop.li), lf: dop.lf, x: [], g: 0, z: [dop.z[0], TANAKA, dop.z[2]], f: 1, a: 1 };
-  await p.evaluate(x => { const m = JSON.parse(localStorage.getItem('hfhme:finder')); m.gl.b = Object.assign({}, m.gl.b, { x }); m.gl.bt = m.gl.b; delete m.gl.b; m.trick = true; localStorage.setItem('hfhme:finder', JSON.stringify(m)); }, zwei); await p.goto(BASE + '/index.html#me/for-you'); await p.reload();
-  const me2 = await rahmen(/\/me\//); await me2.waitForSelector('.finder [data-fgeg]'); await me2.click(`.finder [data-fgeg="${BOSS}"]`); const t3 = await me2.locator('.finder').innerText();
+  await p.evaluate(x => { const m = JSON.parse(localStorage.getItem('hfhme:finder')); m.gl.b = Object.assign({}, m.gl.b, { x }); m.gl.bt = m.gl.b; delete m.gl.b; delete m.trick; localStorage.setItem('hfhme:finder', JSON.stringify(m)); }, zwei); await p.goto(BASE + '/index.html#me/for-you'); await p.reload();
+  const me2 = await rahmen(/\/me\//); await me2.waitForSelector('#ccBest [data-boss]'); await me2.click(`#ccBest [data-boss=\"${BOSS[0]}\"]`); const t3 = await me2.locator('.finder').innerText();
   ok(/Ballwechsel 1 und 3/.test(t3) && await me2.locator('.ffeld .raus .pl').count() === 2 && /euren 1\. Punkt/.test(t3) && /Aufschlag-Trick: Gib den ersten/.test(t3) && await me2.isChecked('.finder [data-ftrick]'), 'Anzeige: beide Wechsel auf einem Platz, dazu Punktmacher und Aufschlag-Trick');
   // Haken weg: Ohne Trick steht hier noch kein Ergebnis, jedes hat sein eigenes Fach
   await me2.click('.finder [data-ftrick]'); ok(await me2.locator('.finder [data-fcc]').count() === 0 && await me2.locator('.finder [data-fgo]').count() === 1, 'ohne Haken wird das Team mit Trick nicht gezeigt'); await me2.click('.finder [data-ftrick]');

@@ -12,7 +12,7 @@ for (const t of TABS) {
   if (vid) { b = VF.size(`${vid}-f.mp4`);
     if (!VF.onDisk(`${vid}-f.mp4`)) { const o = OLD[t.id]; d = o && o.vid === vid ? o.d : 0; if (!d) console.error("Länge fehlt, erst holen: node tools/video/r2.cjs pull " + vid); }
     else try { d = Math.round(+execFileSync("ffprobe", ["-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0", path.join(ROOT, `wiki/vid/${vid}-f.mp4`)]).toString().trim()); } catch (e) {} }
-  out.tabs[t.id] = { en: t.en, de: t.de, den: t.den, dde: t.dde, area: t.area, vid, d, b, img: vid && fs.existsSync(path.join(ROOT, `wiki/vid/${vid}.jpg`)) ? `wiki/vid/${vid}.jpg` : [shot, share].find(f => fs.existsSync(path.join(ROOT, f))) || null };
+  out.tabs[t.id] = { en: t.en, de: t.de, den: t.den, dde: t.dde, area: t.area, vid, d, b, img: vid && fs.existsSync(path.join(ROOT, `wiki/vid/${vid}.jpg`)) ? `wiki/vid/${vid}.jpg` : require("../../share/bild.cjs").mit([shot, share].find(f => fs.existsSync(path.join(ROOT, f))) || "") || null };
 }
 fs.writeFileSync(path.join(ROOT, "discord/tabs.json"), JSON.stringify(out, null, 1) + "\n");
 console.log(Object.keys(out.tabs).length, "Tabs,", Object.values(out.tabs).filter(t => t.vid).length, "mit Video");

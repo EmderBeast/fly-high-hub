@@ -30,9 +30,11 @@
 //   POST /api/client/tests {op:"status", capture, simdata, rewards, srv, ver}
 //   POST /api/client/tests {op:"claim", mh, kind, srv}
 // Für den Bot: functions/api/bot/tests.js (benutzt die Funktionen von hier).
-import { cookie } from "../../../chat-api/cookie.js";
 import { take } from "../../../chat-api/limit.js";
-import { tokenUid } from "../../../chat-api/token.js";
+import { tokenUid, sessionUid, noTable } from "../../../chat-api/token.js";
+import { readJson, badBody } from "../../../chat-api/body.js";
+import { once, addColumns } from "../../../chat-api/once.js";
+import { memo, ready, tagOf } from "../../../chat-api/memo.js";
 const SERVERS = new Set(["gl", "na", "sea", "jp", "tw", "kr", "cn"]);
 const KINDS = new Set(["cc", "peak", "tc", "pm", "fr"]);   // pm = Practice Match, fr = Friend Challenge (19.12.2026, nur Testliste)
 // pvp_type, den der Prüfer für diese Arten sehen muss (sonst wurde ein anderes Match als Test-Match hochgeladen)
@@ -48,9 +50,11 @@ const SCHEMA = [
   `CREATE TABLE IF NOT EXISTS st_ledger (id INTEGER PRIMARY KEY AUTOINCREMENT, uid TEXT NOT NULL, srv TEXT, k TEXT, pts INTEGER NOT NULL, t INTEGER, src TEXT, mh TEXT, note TEXT, first INTEGER NOT NULL DEFAULT 0)`,
   `CREATE UNIQUE INDEX IF NOT EXISTS st_ledger_once ON st_ledger(uid, srv, k) WHERE src = 'auto'`,
   `CREATE INDEX IF NOT EXISTS st_ledger_uid ON st_ledger(uid)`,
+  `CREATE INDEX IF NOT EXISTS st_ledger_revoked ON st_ledger(srv, k, uid) WHERE src = 'revoked'`,
   // st: p = wartet, y = passt (gezählt), n = passt nicht; own = aus dem eigenen Team; cnt = steckt schon in st_items (2 = wird im selben Zug gezählt)
   `CREATE TABLE IF NOT EXISTS st_proofs (sid INTEGER NOT NULL, k TEXT NOT NULL, srv TEXT NOT NULL, own INTEGER, cnt INTEGER NOT NULL DEFAULT 0, st TEXT NOT NULL DEFAULT 'p', why TEXT, t INTEGER, by TEXT, PRIMARY KEY (sid, k))`,
   `CREATE INDEX IF NOT EXISTS st_proofs_st ON st_proofs(st, srv, k)`,
+  `CREATE INDEX IF NOT EXISTS st_proofs_wait ON st_proofs(by, sid) WHERE st = 'p'`,
   // Auszug aus dem Mitschnitt zu einem unklaren Beleg (review.js) und der Gesamtstand des Prüfers für die Herkunft-Seite
   `CREATE TABLE IF NOT EXISTS st_excerpts (sid INTEGER NOT NULL, k TEXT NOT NULL, x TEXT, PRIMARY KEY (sid, k))`,
   `CREATE TABLE IF NOT EXISTS st_checks (id INTEGER PRIMARY KEY, v TEXT, data TEXT NOT NULL, t INTEGER)`,
@@ -60,22 +64,18 @@ const SCHEMA = [
   `CREATE INDEX IF NOT EXISTS st_scans_open ON st_scans(sid) WHERE srv = '' AND err = ''`,
   // Merker: queue = bis zu welcher Nummer jedes Match geprüft ist (../bot/tests.js), rev = zählt jede Änderung (change)
   `CREATE TABLE IF NOT EXISTS st_marks (k TEXT PRIMARY KEY, n INTEGER NOT NULL, t INTEGER NOT NULL)`,
-  // summary und server=… als fertiger Text (cached)
+  // Matches, zu denen der Bot nichts meldet (../bot/tests.js): n = so oft vorgelegt, bad = so oft prüfte er danach nur andere, t = zuletzt vorgelegt
+  `CREATE TABLE IF NOT EXISTS st_tries (sid INTEGER PRIMARY KEY, n INTEGER NOT NULL, bad INTEGER NOT NULL, t INTEGER NOT NULL, got INTEGER NOT NULL DEFAULT 0)`,
+  // summary, server=… und die Punktestände ohne Konto als fertiger Text (stored)
   `CREATE TABLE IF NOT EXISTS st_texts (k TEXT PRIMARY KEY, rev INTEGER NOT NULL, t INTEGER NOT NULL, tag TEXT NOT NULL, body TEXT NOT NULL)`
 ];
-// own = Schlüssel aus dem eigenen Team (19.12.2026); leer (NULL) bei allem, was vorher geprüft wurde
-async function ownColumn(db) {
-  const cols = await db.prepare(`PRAGMA table_info(st_scans)`).all();
-  if (!(cols.results || []).some(c => c.name === "own")) await db.prepare(`ALTER TABLE st_scans ADD COLUMN own TEXT`).run()
-    .catch(e => { if (!/duplicate column/i.test(String(e && e.message))) throw e; });   // zwei Aufrufe zugleich
-}
 const parseKeys = s => { try { const a = JSON.parse(s); return Array.isArray(a) ? a : null; } catch (e) { return null; } };
-let schemaOk = null;
-export const ensure = db => schemaOk || (schemaOk = db.batch(SCHEMA.map(s => db.prepare(s))).then(() => ownColumn(db)).catch(e => { schemaOk = null; throw e; }));
+export const ensure = once(async db => {
+  await db.batch(SCHEMA.map(s => db.prepare(s)));
+  await addColumns(db, { st_scans: { own: "TEXT" } });   // Schlüssel aus dem eigenen Team (19.12.2026); leer (NULL) bei allem, was vorher geprüft wurde
+});
 export const json = (d, s = 200, h = {}) => new Response(JSON.stringify(d), { status: s, headers: Object.assign({ "content-type": "application/json; charset=utf-8", "cache-control": "no-store" }, h) });
 export const err = (m, s = 400) => json({ error: m }, s);
-const hash = async (s, how = "SHA-256") => [...new Uint8Array(await crypto.subtle.digest(how, new TextEncoder().encode(s)))].map(x => x.toString(16).padStart(2, "0")).join(""), sha256 = s => hash(s);
-const hasTable = (db, name) => db.prepare(`SELECT name FROM sqlite_master WHERE type = 'table' AND name = ?`).bind(name).first();
 
 // ---------- die Liste (statische Datei der Seite), 5 Minuten im Speicher ----------
 let listCache = null;
@@ -84,7 +84,7 @@ export async function loadList(env, req) {
   const r = await env.ASSETS.fetch(new Request(new URL("/client/tests/list.json", req.url)));
   if (!r.ok) throw new Error("list " + r.status);
   const text = await r.text(), L = JSON.parse(text);
-  L.id = (await hash(text, "SHA-1")).slice(0, 12);   // andere Liste = anderer Stand (cached)
+  L.id = (await tagOf(text)).slice(1, 13);   // andere Liste = anderer Stand (cached)
   L.by = new Map(L.items.map(it => [it.k, it]));
   L.srv = new Map(L.servers.map(s => [s.id, s]));
   listCache = { at: Date.now(), L };
@@ -143,14 +143,10 @@ export async function openCounts(db, L, srv, except = 0) {
 const AUTO_MAX = 10;   // mehr auf einmal zieht nur Emder ab: ein kaputter Gesamtstand nimmt nicht allen die Punkte
 export async function revoke(db, L, { emder, force = false } = {}) {
   await ensure(db);
-  const rows = [];
-  let tests = 0;
-  for (const s of L.servers) {
-    const again = await reopened(db, L, s.id);
-    tests += again.size;
-    if (!again.size) continue;
-    const rs = await db.prepare(`SELECT id, uid, k, pts FROM st_ledger WHERE src = 'auto' AND srv = ? AND pts > 0`).bind(s.id).all();
-    rows.push(...(rs.results || []).filter(r => again.has(r.k)));
+  const again = await reopenedAll(db, L, await allCounts(db, L)), tests = Object.values(again).reduce((n, x) => n + x.size, 0), rows = [];
+  for (const [srv, ks] of Object.entries(again)) if (ks.size) {
+    const rs = await db.prepare(`SELECT id, uid, k, pts FROM st_ledger WHERE src = 'auto' AND srv = ? AND pts > 0`).bind(srv).all();
+    rows.push(...(rs.results || []).filter(r => ks.has(r.k)));
   }
   if (!rows.length) return { revoked: 0 };
   if (!force && rows.length > AUTO_MAX) return { revoked: 0, held: rows.length };
@@ -176,14 +172,6 @@ export async function revoke(db, L, { emder, force = false } = {}) {
   ]);
   const done = (gone.results || []).length;
   return done ? { revoked: done, text } : { revoked: 0 };
-}
-
-// ---------- wer fragt? ----------
-export async function sessionUid(req, db) {
-  const tok = cookie(req, "hfh_s");
-  if (!tok || tok.length > 100) return null;
-  const row = await db.prepare(`SELECT uid, expires FROM sessions WHERE th = ?`).bind(await sha256(tok)).first().catch(() => null);
-  return row && row.expires >= Date.now() ? row.uid : null;
 }
 
 // ---------- Zählen und Gutschreiben ----------
@@ -218,14 +206,14 @@ function worth(L, { srv, keys, own, t, again }) {
 // Stand lesen. none = Grund, wenn kein Eintrag übrig war. Je Konto, Server und Eintrag gibt es nur eine Gutschrift (st_ledger_once).
 function finish(db, L, { sid, mh, srv, t, rows, approved, none, ask = rows }) {
   const p = list => [sid, mh, srv, JSON.stringify(list), L.need, approved ? 1 : 0];
-  const pts = `(SELECT COALESCE(SUM(l.pts), 0) FROM st_ledger l WHERE l.uid = st_claims.uid AND l.mh = st_claims.mh AND l.src = 'auto')`, waits = `EXISTS (SELECT 1 FROM st_proofs w WHERE w.sid = ?1 AND w.st = 'p')`;
+  const pts = `(SELECT COALESCE(SUM(l.pts), 0) FROM st_ledger l WHERE l.uid = st_claims.uid AND l.mh = st_claims.mh AND l.src = 'auto')`, waits = `EXISTS (SELECT 1 FROM st_proofs w WHERE w.sid = ?1 AND +w.st = 'p')`;
   const back = `CAST(substr(back, 9) AS INTEGER)`;   // aus "revoked:<Punkte>"
   return [
     db.prepare(`INSERT OR IGNORE INTO st_ledger (uid, srv, k, pts, t, src, mh, note, first)
       SELECT uid, ?3, k, CASE WHEN ${back} > 0 THEN ${back} WHEN seen <= 0 THEN f ELSE h END, ?7, 'auto', ?2, '', seen <= 0 FROM (${WORTH}) WHERE m AND ${OPEN} RETURNING id, k, pts, first`).bind(...p(rows), t),
     db.prepare(`UPDATE st_claims SET sid = ?1, srv = ?3, pts = ${pts}, state = CASE WHEN ${pts} > 0 OR NOT ${waits} THEN 1 ELSE 0 END,
       why = CASE WHEN ${pts} > 0 THEN 'ok' WHEN ${waits} THEN '${WAIT}' ELSE COALESCE(${REASON}, ?7) END WHERE mh = ?2`).bind(...p(rows), none),
-    db.prepare(`SELECT (SELECT COUNT(*) FROM st_proofs WHERE sid = ?1 AND st = 'p') AS open, (SELECT uid FROM st_claims WHERE mh = ?2) AS uid, ${REASON} AS why`).bind(...p(ask))
+    db.prepare(`SELECT (SELECT COUNT(*) FROM st_proofs WHERE sid = ?1 AND +st = 'p') AS open, (SELECT uid FROM st_claims WHERE mh = ?2) AS uid, ${REASON} AS why`).bind(...p(ask))
   ];
 }
 // Antwort zu den drei Befehlen von finish()
@@ -260,7 +248,7 @@ export async function decideAll(db, L, list, by) {
     db.prepare(`SELECT id, mh, t FROM client_simdata WHERE id IN (SELECT value FROM json_each(?))`).bind(ids),
     db.prepare(`SELECT sid, k, srv, own FROM st_proofs WHERE sid IN (SELECT value FROM json_each(?))`).bind(ids)
   ])).map(r => r.results || []);
-  for (const srv of new Set(held.map(p => p.srv))) again.set(srv, await reopened(db, L, srv));
+  for (const srv of new Set(held.map(p => p.srv))) again.set(srv, await reopened(db, L, srv));   // fast immer ein Server
   const cmds = [], jobs = list.map(({ sid, rows }) => {
     const up = ups.find(u => u.id === sid), mine = held.filter(p => p.sid === sid), from = cmds.length;
     if (!up) return { error: "not_found" };
@@ -270,7 +258,7 @@ export async function decideAll(db, L, list, by) {
       : db.prepare(`UPDATE st_proofs SET st = ?1, why = ?2, t = ?3, by = ?4, cnt = CASE WHEN ?1 = 'y' AND cnt = 0 THEN 2 ELSE cnt END
         WHERE sid = ?5 AND k = ?6 AND (st = 'p' OR (?7 = 1 AND st = 'n' AND COALESCE(by, '') != 'emder')) RETURNING st`).bind(r.st, text(r), Date.now(), who, sid, r.k, by === "recheck" && r.st === "y" ? 1 : 0));
     const notes = rows.filter(r => r.st === "u").map(r => ({ k: r.k, x: JSON.stringify((Array.isArray(r.lines) ? r.lines : []).slice(0, 8).map(l => String(l).slice(0, 240))) }));
-    if (notes.length) cmds.push(db.prepare(`INSERT INTO st_excerpts (sid, k, x) SELECT p.sid, p.k, json_extract(j.value, '$.x') FROM json_each(?1) j JOIN st_proofs p ON p.sid = ?2 AND p.k = json_extract(j.value, '$.k') WHERE p.st = 'p'
+    if (notes.length) cmds.push(db.prepare(`INSERT INTO st_excerpts (sid, k, x) SELECT p.sid, p.k, json_extract(j.value, '$.x') FROM json_each(?1) j JOIN st_proofs p ON p.sid = ?2 AND p.k = json_extract(j.value, '$.k') WHERE +p.st = 'p'
       ON CONFLICT (sid, k) DO UPDATE SET x = excluded.x`).bind(JSON.stringify(notes), sid));
     cmds.push(db.prepare(`INSERT INTO st_items (srv, k, n, t0, uid0) SELECT srv, k, 1, ?1, (SELECT uid FROM st_claims WHERE mh = ?2) FROM st_proofs WHERE sid = ?3 AND cnt = 2 ON CONFLICT(srv, k) DO UPDATE SET n = n + 1`).bind(up.t, up.mh, sid),
       db.prepare(`UPDATE st_proofs SET cnt = 1 WHERE sid = ? AND cnt = 2`).bind(sid),
@@ -303,23 +291,43 @@ export async function applyScan(db, L, sid, scan, verify = false) {
   const bad = old ? "" : !scan || !scan.ok ? String((scan && scan.error) || "unreadable").slice(0, 40) : "";
   if (old) { keys = parseKeys(old.keys) || []; own = parseKeys(old.own); }
   // "geprüft" steht im selben Zug fest wie Belege, Zählung und Punkte: bricht er ab, prüft der Bot das Match noch einmal
-  const mark = old ? nameServer(db, sid, srv)
-    : db.prepare(`INSERT INTO st_scans (sid, t, srv, kind, keys, err, own) VALUES (?, ?, ?, ?, ?, ?, ?)`).bind(sid, Date.now(), srv, up.kind, JSON.stringify(keys), bad, own ? JSON.stringify(own) : null);
-  const uid = claim ? claim.uid : null;
+  const mark = [old ? nameServer(db, sid, srv)
+    : db.prepare(`INSERT INTO st_scans (sid, t, srv, kind, keys, err, own) VALUES (?, ?, ?, ?, ?, ?, ?)`).bind(sid, Date.now(), srv, up.kind, JSON.stringify(keys), bad, own ? JSON.stringify(own) : null),
+    db.prepare(`DELETE FROM st_tries WHERE sid = ?`).bind(sid)];
+  const uid = claim ? claim.uid : null, twice = { ok: true, dup: true, credited: [] };   // zwei Ergebnisse zum selben Upload im selben Moment: das erste gilt
+  const save = cmds => change(db, cmds).catch(e => { if (/UNIQUE constraint failed: st_scans/i.test(String(e && e.message))) return null; throw e; });
   if (bad || !srv) {
     const why = bad ? "unreadable" : "no_server";
-    await change(db, [mark, db.prepare(`UPDATE st_claims SET state = 1, sid = ?, srv = ?, pts = 0, why = ? WHERE mh = ?`).bind(sid, srv, why, up.mh)]);
+    if (!await save([...mark, db.prepare(`UPDATE st_claims SET state = 1, sid = ?, srv = ?, pts = 0, why = ? WHERE mh = ?`).bind(sid, srv, why, up.mh)])) return twice;
     return { ok: true, sid, srv, uid, valid: 0, credited: [], why };
   }
   if (verify) {
     const h = await hold(db, L, { sid, srv, keys, own, t: up.t, cnt: 0 });
-    await change(db, [...h.cmds, mark, ...finish(db, L, { sid, mh: up.mh, srv, t: up.t, rows: [], approved: true, none: "all_confirmed" })]);
+    if (!await save([...h.cmds, ...mark, ...finish(db, L, { sid, mh: up.mh, srv, t: up.t, rows: [], approved: true, none: "all_confirmed" })])) return twice;
     return { ok: true, sid, srv, uid, valid: h.n, held: h.n, credited: [], why: h.n ? WAIT : "all_confirmed" };
   }
   const rows = worth(L, { srv, keys, own, t: up.t, again: await reopened(db, L, srv, sid) });
-  const out = await change(db, [countAll(db, { srv, rows, t: up.t, mh: up.mh, sid, late: !!old }), mark, ...finish(db, L, { sid, mh: up.mh, srv, t: up.t, rows, approved: false, none: "no_items" })]);
+  const out = await save([countAll(db, { srv, rows, t: up.t, mh: up.mh, sid, late: !!old }), ...mark, ...finish(db, L, { sid, mh: up.mh, srv, t: up.t, rows, approved: false, none: "no_items" })]);
+  if (!out) return twice;
   const f = finished(out.slice(-3));
   return { ok: true, sid, srv, uid: f.uid, valid: rows.length, credited: f.credited, why: rows.length ? f.why : "no_items" };
+}
+
+// Alte Uploads noch einmal lesen, nachdem scan.cjs Bond-Nummern falsch zugeordnet hatte (24.12.2026, Emders Auftrag): nur die
+// fehlenden Belege dieser Einträge kommen dazu und warten wie neue auf den Prüfer. Nichts wird gelöscht oder umgezählt.
+export const AGAIN = /^b(1215|1216|1225|1238|1239|1259|1263)(:out|:lib)?$/;
+export async function rescan(db, L, sid, scan) {
+  const up = await db.prepare(`SELECT id, mh, t FROM client_simdata WHERE id = ?`).bind(sid).first();
+  if (!up) return { error: "not_found" };
+  const old = await db.prepare(`SELECT srv, keys, err, own FROM st_scans WHERE sid = ?`).bind(sid).first();
+  if (!old || !old.srv || old.err || !scan || !scan.ok || !Array.isArray(scan.keys)) return { ok: true, added: 0 };
+  const have = new Set(parseKeys(old.keys) || []), add = [...new Set(scan.keys)].filter(k => typeof k === "string" && AGAIN.test(k) && !have.has(k));
+  if (!add.length) return { ok: true, added: 0 };
+  const own = (Array.isArray(scan.own) ? scan.own : []).filter(k => add.includes(k)), before = parseKeys(old.own);
+  const h = await hold(db, L, { sid, srv: old.srv, keys: add, own, t: up.t, cnt: 0 });
+  const mark = db.prepare(`UPDATE st_scans SET keys = ?, own = ? WHERE sid = ?`).bind(JSON.stringify([...have, ...add]), before ? JSON.stringify([...new Set([...before, ...own])]) : null, sid);
+  await change(db, [...h.cmds, mark, ...(h.n ? finish(db, L, { sid, mh: up.mh, srv: old.srv, t: up.t, rows: [], approved: true, none: "all_confirmed" }) : [])]);
+  return { ok: true, added: h.n };
 }
 
 // "dieses Match war von mir" (Client, nach dem anonymen Upload)
@@ -332,7 +340,7 @@ async function claim(req, db, L, uid, b, verify) {
   // eigene Meldung, die noch wartet: unten nachtragen, was beim ersten Mal vielleicht nicht mehr ankam (jeder Schritt zählt nur einmal)
   const old = await claimed(), again = !!old && old.uid === uid && !old.state;
   if (old && !again) return answer(old);
-  const up = await db.prepare(`SELECT * FROM client_simdata WHERE mh = ?`).bind(mh).first().catch(() => null);
+  const up = await db.prepare(`SELECT * FROM client_simdata WHERE mh = ?`).bind(mh).first().catch(noTable());
   if (!up) return again ? answer(old) : err("no_upload", 404);   // erst hochladen, dann melden (der Client versucht es später wieder)
   const srv = [up.srv, old && old.srv, srvIn].map(x => String(x || "")).find(x => SERVERS.has(x)) || "";
   if (!again) {
@@ -372,13 +380,16 @@ async function status(db, uid, b) {
 }
 
 // ---------- Auskunft ----------
-export async function points(db, uid) {
+/** Die Punktestände aller, der höchste zuerst (für den Platz). Dafür müssen alle Gutschriften gelesen werden, darum nur nach einer Änderung. */
+const sums = db => data(db, "sums", async () => ((await db.prepare(`SELECT SUM(pts) AS p FROM st_ledger GROUP BY uid`).all()).results || []).map(r => r.p).filter(p => p > 0).sort((a, b) => b - a));
+async function points(db, uid) {
   const month = Date.parse(day().slice(0, 7) + "-01T00:00:00Z");
   const a = await db.prepare(`SELECT COALESCE(SUM(pts), 0) AS p, COUNT(*) AS n, COALESCE(SUM(first), 0) AS f, COALESCE(SUM(CASE WHEN t >= ? THEN pts ELSE 0 END), 0) AS m FROM st_ledger WHERE uid = ?`).bind(month, uid).first();
-  const p = a ? a.p : 0;
-  const r = p > 0 ? await db.prepare(`SELECT COUNT(*) AS n FROM (SELECT uid FROM st_ledger GROUP BY uid HAVING SUM(pts) > ?)`).bind(p).first() : null;
-  return { points: p, month: a ? a.m : 0, credits: a ? a.n : 0, firsts: a ? a.f : 0, rank: r ? r.n + 1 : null };
+  return { points: a.p, month: a.m, credits: a.n, firsts: a.f, rank: a.p > 0 ? (await sums(db)).filter(p => p > a.p).length + 1 : null };
 }
+/** Punkteliste für den Bot: die besten seit einem Zeitpunkt. Mit Konto-IDs, darum nur im Speicher und nie in st_texts. */
+export const topList = (db, since, limit) => TOP.get(db, `${since}|${limit}`, async () => (await db.prepare(`SELECT uid, SUM(pts) AS p, COUNT(*) AS n, SUM(first) AS f, MIN(t) AS t0 FROM st_ledger WHERE t >= ?
+  GROUP BY uid HAVING p > 0 ORDER BY p DESC, t0 ASC LIMIT ?`).bind(since, limit).all()).results || []);
 // Warum ein Test aus einem Match (nicht) zählt, für die Person, die ihn gespielt hat (22.12.2026, Emders Auftrag).
 // Aus Entscheidung und Grund des Prüfers (verify_tests.py verdict). "cannot_check" = wir können es noch nicht nachrechnen,
 // "not_triggered" / "only_marker" = die Wirkung kam im Match nicht vor. Client und Seite machen daraus den Text.
@@ -391,24 +402,24 @@ export function verdictCode(r) {
 }
 // alles, was der Bot/Client braucht, um "warum keine Belohnung?" zu beantworten
 export async function diag(db, L, uid) {
-  const u = await db.prepare(`SELECT id FROM users WHERE id = ?`).bind(uid).first().catch(() => null);
-  const tok = await db.prepare(`SELECT MAX(seen) AS seen, COUNT(*) AS n FROM client_tokens WHERE uid = ?`).bind(uid).first().catch(() => null);
-  const st = await db.prepare(`SELECT capture, simdata, rewards, srv, ver, t FROM st_status WHERE uid = ?`).bind(uid).first();
-  const cl = await db.prepare(`SELECT COUNT(*) AS n, MAX(t) AS t, COALESCE(SUM(CASE WHEN state = 0 THEN 1 ELSE 0 END), 0) AS open FROM st_claims WHERE uid = ?`).bind(uid).first();
-  const last = await db.prepare(`SELECT t, srv, kind, state, pts, why, sid FROM st_claims WHERE uid = ? ORDER BY t DESC LIMIT 8`).bind(uid).all();
-  const led = await db.prepare(`SELECT id, srv, k, pts, t, src, note, first FROM st_ledger WHERE uid = ? ORDER BY id DESC LIMIT 12`).bind(uid).all();
+  const mine = `FROM st_claims WHERE uid = ?1`, last8 = `${mine} ORDER BY t DESC, mh LIMIT 8`;
+  const [u, tok, own, rs] = await Promise.all([
+    db.prepare(`SELECT id FROM users WHERE id = ?`).bind(uid).first().catch(noTable()),
+    db.prepare(`SELECT MAX(seen) AS seen, COUNT(*) AS n FROM client_tokens WHERE uid = ?`).bind(uid).first().catch(noTable()),
+    points(db, uid),
+    db.batch([`SELECT capture, simdata, rewards, srv, ver, t FROM st_status WHERE uid = ?1`,
+      `SELECT COUNT(*) AS n, MAX(t) AS t, COALESCE(SUM(CASE WHEN state = 0 THEN 1 ELSE 0 END), 0) AS open ${mine}`,
+      `SELECT t, srv, kind, state, pts, why, sid ${last8}`,
+      `SELECT id, srv, k, pts, t, src, note, first FROM st_ledger WHERE uid = ?1 ORDER BY id DESC LIMIT 12`,
+      `SELECT sid, k, st, own, why FROM st_proofs WHERE sid IN (SELECT sid FROM (SELECT sid ${last8})) ORDER BY k`].map(q => db.prepare(q).bind(uid)))
+  ]), [st, cl] = [rs[0].results[0], rs[1].results[0]], [last, led] = [rs[2], rs[3]];
   const name = k => { const it = L.by.get(k); return it ? `${it.nm}: ${it.ti}` : k || ""; };
-  const sids = (last.results || []).map(r => r.sid).filter(x => x), proofs = {};
-  if (sids.length) {
-    const pr = await db.prepare(`SELECT sid, k, st, own, why FROM st_proofs WHERE sid IN (${sids.map(() => "?").join(",")}) ORDER BY k`).bind(...sids).all();
-    for (const r of pr.results || []) (proofs[r.sid] ||= []).push({ k: r.k, name: name(r.k), code: verdictCode(r) });
-  }
+  const proofs = {}; for (const r of rs[4].results || []) (proofs[r.sid] ||= []).push({ k: r.k, name: name(r.k), code: verdictCode(r) });
   return Object.assign({ hub: !!u, client: !!(tok && tok.n), client_seen: tok ? tok.seen : null,
     status: st ? { capture: st.capture, simdata: st.simdata, rewards: st.rewards, srv: st.srv, ver: st.ver, t: st.t } : null,
-    claims: { n: cl ? cl.n : 0, t: cl ? cl.t : null, open: cl ? cl.open : 0 },
+    claims: { n: cl.n, t: cl.t, open: cl.open },
     matches: (last.results || []).map(r => ({ t: r.t, srv: r.srv, kind: r.kind, state: r.state, pts: r.pts, why: r.why, tests: (proofs[r.sid] || []).slice(0, 20) })),
-    ledger: (led.results || []).map(r => ({ id: r.id, srv: r.srv, k: r.k, name: name(r.k), pts: r.pts, t: r.t, src: r.src, note: r.note || "", first: !!r.first })) },
-  await points(db, uid));
+    ledger: (led.results || []).map(r => ({ id: r.id, srv: r.srv, k: r.k, name: name(r.k), pts: r.pts, t: r.t, src: r.src, note: r.note || "", first: !!r.first })) }, own);
 }
 export async function counts(db, srv) {
   const rs = await db.prepare(`SELECT k, n FROM st_items WHERE srv = ?`).bind(srv).all();
@@ -439,39 +450,33 @@ export async function summary(db, L) {
     return { id: s.id, name: s.name, flag: s.flag, cap: s.cap, total, done, part };
   });
   const t = await db.prepare(`SELECT COUNT(DISTINCT uid) AS u, COUNT(*) AS n FROM st_ledger WHERE pts > 0`).first();
-  return { need: L.need, servers, testers: t ? t.u : 0, credits: t ? t.n : 0 };
+  return { need: L.need, servers, testers: t.u, credits: t.n };
 }
 
 // Offene Seiten, Client und Bot fragen den Stand etwa jede Minute ab. D1 rechnet nach gelesenen Zeilen ab (kostenlos 5 Millionen am Tag),
 // darum steht jede Antwort als fertiger Text in st_texts: gerechnet wird nur nach einer Änderung, sonst sind es zwei Zeilen je Abruf. Ein Text
 // gilt, solange st_marks 'rev' noch die Nummer hat, die vor dem Rechnen darin stand, und höchstens 30 Minuten (falls jemand die Datenbank am
-// Dienst vorbei ändert). Dazu 20 Sekunden im Speicher der Instanz und ETag (unverändert = 304 ohne Inhalt).
-const MEMO_MS = 20e3, TEXT_MS = 1800e3, memo = new Map(); let since = 0, turn = 0;   // turn zählt die Änderungen dieser Instanz
+// Dienst vorbei ändert). Dazu 20 Sekunden im Speicher der Instanz und ETag (chat-api/memo.js).
+const TEXT_MS = 1800e3, M = memo(20e3), TOP = memo(60e3), clear = () => { M.clear(); TOP.clear(); }; let since = 0;
 /** Alles neu rechnen (für Tests, die die Datenbank am Dienst vorbei ändern). */
-export const resetMemo = () => { memo.clear(); since = Date.now(); };
+export const resetMemo = () => { clear(); since = Date.now(); };
 /** Jede Änderung an Zählung, Belegen, Punkten oder Gesamtstand läuft hierdurch: im selben Zug steigt die Nummer, damit gilt kein alter Text mehr. */
 export async function change(db, cmds) {
   try {
     return (await db.batch([...cmds, db.prepare(`INSERT INTO st_marks (k, n, t) VALUES ('rev', 1, ?) ON CONFLICT(k) DO UPDATE SET n = n + 1, t = excluded.t`).bind(Date.now())])).slice(0, -1);
-  } finally { turn++; memo.clear(); }   // auch wenn nur die Antwort der Datenbank verloren ging
+  } finally { clear(); }   // auch wenn nur die Antwort der Datenbank verloren ging
 }
-async function cached(req, db, L, name, make) {
-  const key = `${name}|${day()}|${L.id}`; let m = memo.get(key);
-  if (!m || m.db !== db || Math.abs(Date.now() - m.at) >= MEMO_MS) {
-    const now = Date.now(), was = turn, [mark, text] = (await db.batch([db.prepare(`SELECT n FROM st_marks WHERE k = 'rev'`), db.prepare(`SELECT rev, t, tag, body FROM st_texts WHERE k = ?`).bind(key)])).map(r => (r.results || [])[0]), rev = mark ? mark.n : 0;
-    if (text && text.rev === rev && text.t > since && Math.abs(now - text.t) < TEXT_MS) m = { at: now, db, body: text.body, tag: text.tag };
-    else {
-      const body = JSON.stringify(await make()); m = { at: now, db, body, tag: `"${(await hash(body, "SHA-1")).slice(0, 20)}"` };
-      await db.batch([db.prepare(`INSERT INTO st_texts (k, rev, t, tag, body) VALUES (?, ?, ?, ?, ?) ON CONFLICT(k) DO UPDATE SET rev = excluded.rev, t = excluded.t, tag = excluded.tag, body = excluded.body WHERE excluded.rev >= rev`).bind(key, rev, now, m.tag, m.body),
-        db.prepare(`DELETE FROM st_texts WHERE t < ?`).bind(now - 864e5)]).catch(e => console.log("client/tests: Text nicht gemerkt, " + (e && e.message)));   // dann rechnet der nächste Aufruf noch einmal
-    }
-    if (memo.size > 50) memo.clear();
-    if (was === turn) memo.set(key, m);   // sonst ist der Stand schon wieder alt
-  }
-  const headers = { "content-type": "application/json", "cache-control": "public, max-age=5, must-revalidate", etag: m.tag };
-  const had = (req.headers && req.headers.get("if-none-match") || "").replace(/^W\//, "");
-  return had === m.tag ? new Response(null, { status: 304, headers }) : new Response(m.body, { status: 200, headers });
+async function stored(db, key, make) {
+  const now = Date.now(), [mark, text] = (await db.batch([db.prepare(`SELECT n FROM st_marks WHERE k = 'rev'`), db.prepare(`SELECT rev, t, tag, body FROM st_texts WHERE k = ?`).bind(key)])).map(r => r.results[0]), rev = mark ? mark.n : 0;
+  if (text && text.rev === rev && text.t > since && Math.abs(now - text.t) < TEXT_MS) return ready(text.body, text.tag);
+  const body = JSON.stringify(await make()), tag = await tagOf(body);
+  await db.batch([db.prepare(`INSERT INTO st_texts (k, rev, t, tag, body) VALUES (?, ?, ?, ?, ?) ON CONFLICT(k) DO UPDATE SET rev = excluded.rev, t = excluded.t, tag = excluded.tag, body = excluded.body WHERE excluded.rev >= rev`).bind(key, rev, now, tag, body),
+    db.prepare(`DELETE FROM st_texts WHERE t < ?`).bind(now - 864e5)]).catch(e => console.log("tests: Text nicht gemerkt, " + (e && e.message)));   // dann rechnet der nächste Aufruf noch einmal
+  return ready(body, tag);
 }
+// FORM erhöhen, wenn sich der Aufbau einer dieser Antworten ändert: Sonst käme nach dem Veröffentlichen bis zu 30 Minuten lang noch der alte Text
+const FORM = 1, cached = (req, db, L, name, make) => { const key = `${FORM}|${name}|${day()}|${L.id}`; return M.reply(req, db, key, () => stored(db, key, make)); };
+const data = async (db, key, make) => JSON.parse((await M.get(db, key, () => stored(db, key, make))).body);
 
 export async function onRequest({ request: req, env }) {
   const db = env.ACCOUNTS_DB; if (!db) return err("off", 503);
@@ -481,8 +486,7 @@ export async function onRequest({ request: req, env }) {
     if (req.method === "GET") {
       if (q.get("summary")) return await cached(req, db, L, "summary", () => summary(db, L));
       if (q.get("checks")) {   // Gesamtstand des Prüfers (wie window.HFH_CHK in wiki/lib/herkunft-checks.js), leer = noch keiner
-        const c = await db.prepare(`SELECT data FROM st_checks WHERE id = 1`).first();
-        return json(c ? JSON.parse(c.data) : {}, 200, { "cache-control": "public, max-age=300" });
+        return await M.reply(req, db, "checks", async () => { const c = await db.prepare(`SELECT data FROM st_checks WHERE id = 1`).first(); return c ? JSON.parse(c.data) : {}; }, "public, max-age=300");
       }
       if (q.get("me")) {
         const uid = (await tokenUid(req, db)) || (await sessionUid(req, db));
@@ -494,15 +498,16 @@ export async function onRequest({ request: req, env }) {
       return await cached(req, db, L, "srv:" + srv, async () => ({ srv, need: L.need, n: await openCounts(db, L, srv), p: await waiting(db, srv) }));
     }
     if (req.method === "POST") {
-      if (!(await hasTable(db, "client_tokens"))) return err("token", 401);
       const uid = await tokenUid(req, db); if (!uid) return err("token", 401);
-      let b; try { const t = await req.text(); if (t.length > 2000) return err("too_big", 413); b = JSON.parse(t || "{}"); } catch (e) { return err("bad_json"); }
-      if (b.op === "status") return status(db, uid, b);
-      if (b.op === "claim") return claim(req, db, L, uid, b, verifyOn(env));
+      let b; try { b = await readJson(req, 2000); } catch (e) { return badBody(e); }
+      if (b.op === "status") return await status(db, uid, b);
+      if (b.op === "claim") return await claim(req, db, L, uid, b, verifyOn(env));
       return err("op");
     }
     return err("method", 405);
   } catch (e) {
-    return err("server", 500);
+    console.log("tests:", String(e && e.message || e).slice(0, 200));
+    // Meldungen aus dem Client: nach fünf Serverfehlern gibt er eine Gutschrift auf (gut zwei Minuten), nach 429 behält er sie und fragt weiter
+    return req.method === "POST" ? json({ error: "busy" }, 429, { "retry-after": "60" }) : err("server", 500);
   }
 }

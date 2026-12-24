@@ -63,7 +63,7 @@ if (!isMainThread) {
   const inPool = id => pool !== 'g' || HFH.isGlobal(id);
   const POTG = Object.assign({}, ...fs.readdirSync(__dirname + '/pg').filter(f => /^out\d*\.json$/.test(f)).sort().map(f => JSON.parse(fs.readFileSync(__dirname + '/pg/' + f, 'utf8'))));
   const guidePot = id => { const g = POTG[id]; if (!g || !g.set4) return null; const rolls = {}; if (g.subs && g.subs.length >= 4) g.subs.slice().sort((a, b) => b.perRoll - a.perRoll).slice(0, 4).forEach((x, i) => { rolls[x.k] = i ? 6 : 30; }); return {set4: g.set4, set2: g.set2, I: g.I, II: g.II, IV: g.IV, VI: g.VI, lvl: 12, rolls}; };
-  const ownMemId = id => { const c = D.charById[id]; const m = D.memories.filter(m => m.pos === c.pos && m.name.toUpperCase().includes(c.name.toUpperCase())).sort((a, b) => b.id - a.id)[0]; return m ? m.id : null; };
+  const ownMemId = id => { const c = D.charById[id], n = c.name.toUpperCase(), l = D.memories.filter(m => m.pos === c.pos && m.name.toUpperCase().includes(n)).sort((a, b) => b.id - a.id), m = l.find(m => m.name.toUpperCase().endsWith(': ' + n)) || l[0]; return m ? m.id : null; };   // 24.12.2026: the one named after exactly this card first; the newest with his name can belong to a version Global does not have
   const build = id => { if (M.builds && M.builds[id]) return clone(M.builds[id]); const mem = ownMemId(id); return {id, lv: 80, skill: Object.assign({}, HFH.skillMaxOf(D.charById[id])), memory: mem ? {id: mem, lv: 5} : null, pot: guidePot(id)}; };
   const memOwner = (() => { const by = {}; for (const c of D.characters) by[c.name.toUpperCase()] = c.id; return m => by[String(m.name).split(':').slice(1).join(':').trim().toUpperCase()] || null; })();
   const MEMS = {}; for (const m of D.memories) { const o = memOwner(m); if (o && !inPool(o)) continue; (MEMS[m.pos] = MEMS[m.pos] || []).push(m.id); }
@@ -191,10 +191,13 @@ if (!isMainThread) {
         out.push({key: `memory ${nm(p.id)}: ${D.memById[mid].name}`, team: q}); }
       return out; },
     settings(t) { const out = [], ins = subIn(t), endIds = [...Object.values(t.slots).map(p => p.id).filter(id => !(t.subs || []).some(x => +x.out === id)), ...ins];
-      for (let c = 1; c <= 7; c++) if (c !== t.coach.id) { const q = clone(t); q.coach.id = c; out.push({key: `coach ${c}`, team: q}); }
+      for (const {id: c} of D.coaches) if (c !== t.coach.id && (pool !== 'g' || !(HFH.GL_MISSING_COACH || {})[c])) {   // 24.12.2026: with 'g' only the coaches Global has; Takeda (8) was missing for Japan
+        const q = clone(t); q.coach.id = c; out.push({key: `coach ${c}`, team: q}); }
       for (const id of [...endIds, 'random']) if (String(t.coach.target) !== String(id)) { const q = clone(t); q.coach.target = id; out.push({key: `coach target ${nm(+id) || id}`, team: q}); }
       for (const id of [...endIds, null]) if ((t.blockLead || null) !== id) { const q = clone(t); q.blockLead = id; out.push({key: `block leader ${nm(id)}`, team: q}); }
-      for (const s of ['auto', 1, 2, 3, 4, 5, 6]) if (String(t.setterSlot) !== String(s)) { const q = clone(t); q.setterSlot = s; out.push({key: `setter slot ${s}`, team: q}); }
+      // 23.12.2026: no step for the setter's place any more. The game always picks the setter itself (rule of 05.11.2026), so a team with a fixed
+      // place cannot be built: ten meta teams found that way were up to 20 points too good or too bad
+      if (t.setterSlot && t.setterSlot !== 'auto') { const q = clone(t); q.setterSlot = 'auto'; out.push({key: 'setter as in the game', team: q}); }
       for (const pol of ['smart', 'best']) if (t.attackPolicy !== pol) { const q = clone(t); q.attackPolicy = pol; out.push({key: `attack policy ${pol}`, team: q}); }
       if (side === 'a') { for (const id of [...endIds, null]) { const q = clone(t); q.opening = id ? [id, id, id, id] : []; if (JSON.stringify(q.opening) !== JSON.stringify(t.opening || [])) out.push({key: `opening ${nm(id)}`, team: q}); } }
       return out; },

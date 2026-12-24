@@ -20,6 +20,7 @@
   const pc = (v, d = 0) => num(v, d) + (de ? ' %' : '%');
   const sg = (v, d = 1) => { const r = Math.round(v * 10 ** d) / 10 ** d; return (r > 0 ? '+' : r < 0 ? '−' : '±') + num(Math.abs(r), d); };   // nach dem Runden: nie "−0"
   const TL_COL = { S: '#ff7f7f', A: '#ff9f7f', B: '#c97f34', C: '#e2bb45', D: '#ffff7f', E: '#dfff7f', F: '#bfff7f', L: '#b8c7d9' };   // wie die CC-Tierliste
+  Object.keys(R.chars).forEach(id => { const g = window.hfhInGlobal ? window.hfhInGlobal(+id) : null; if (g != null) R.chars[id].gl = g; });   // „JP“ nach dem Release-Plan von heute, wie pot/app.js (24.12.2026)
   const CH = id => R.chars[id] || { n: String(id), v: '', pos: '', rar: '', img: '' };
   const img = c => c.img ? '../cc/' + c.img : '';
   const nm = id => short(CH(id));
@@ -250,7 +251,7 @@
     if (M === 'cc' && !R.cc[S.reg].some(x => x.id === id) && R.cc.jp.some(x => x.id === id)) S.reg = 'jp';
     if (!list().some(x => x.id === id)) return;
     S.q = ''; $('#q').value = ''; S.rar = S.pos = S.en = 'all'; S.at = 0; S.open.add(id); chrome(); render();
-    const el = document.querySelector(`article.card[data-id="${id}"]`); if (el) el.scrollIntoView({ block: 'start' });
+    HFHJump(() => document.querySelector(`article.card[data-id="${id}"]`));
   }
   document.addEventListener('click', e => {
     const b = e.target.closest('[data-mode], .snav [data-tab]');

@@ -23,6 +23,8 @@ const val = (i, week, value) => raw.prepare(`INSERT OR REPLACE INTO client_board
 
 ok(weeksOf("2027-01").join() === "2027-01-04,2027-01-11,2027-01-18,2027-01-25" && weeksOf("2027-03").length === 5 && weeksOf("2027-02")[0] === "2027-02-01", "Wochen gehören zum Monat, in dem sie beginnen");
 ok(monthNow(now, "gl") === "2027-01" && monthNow(Date.parse("2027-02-01T05:00:00Z"), "gl") === "2027-01" && monthNow(Date.parse("2027-02-01T06:00:00Z"), "gl") === "2027-02", "Monat wechselt mit der Club-Contest-Woche");
+{ const ends = r => { let t = Date.parse("2027-01-28T00:00:00Z"); while (monthNow(t, r) === "2027-01") t += 36e5; return t + 3 * 864e5; };   // Beginn der ersten Februarwoche und drei Tage zum Prüfen
+  const c = r => call(0, "?region=" + r).then(x => x.j.closes); ok(await c("gl") === ends("gl") && await c("jp") === ends("jp") && ends("jp") === Date.parse("2027-02-03T21:00:00Z"), "Ein Monat steht drei Tage nach seiner letzten Woche fest, in Global wie in Japan"); }
 // Wertung
 const P = (club, n, week = "2027-01-04") => Array.from({ length: n }, (_, i) => ({ club, game_uid: club + i, uid: club + i, week }));
 const W = weeksOf("2027-01").slice(0, 2);

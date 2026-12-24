@@ -7,9 +7,9 @@
 <title>My game accounts · HFH Client · Fly High Hub</title>
 <link rel="icon" href="/favicon-32.png">
 <style>
-  :root { color-scheme: dark; --accent:#63d4e2; --hot:#f39a2b; --bg:#07141c; --bar:#0b1c27; --card:#0f2430; --line:#24485a; --fg:#c6dbe2; --dim:#97b4bf; --on:#fff; }
+  :root { color-scheme: dark; --accent:#63d4e2; --hot:#f39a2b; --bg:#0d0d12; --bar:#13131b; --card:#1b1b26; --line:#2c2c40; --fg:#c9c9d6; --dim:#a0a0b2; --on:#fff; }
   * { box-sizing: border-box; }
-  body { margin:0; min-height:100vh; padding:24px 14px; background: radial-gradient(circle at 30% 0%, #143140 0, var(--bg) 60%); color:var(--fg);
+  body { margin:0; min-height:100vh; padding:24px 14px; background: var(--bg); color:var(--fg);
     font: 15px/1.5 "Libre Franklin","Segoe UI",Roboto,Arial,sans-serif; }
   main { max-width:760px; margin:0 auto; }
   h1 { margin:0 0 4px; font-size:24px; font-style:italic; font-weight:800; text-transform:uppercase; color:var(--on); }
@@ -19,7 +19,7 @@
   a { color:var(--accent); }
   .acc { background:var(--bar); border:1px solid var(--line); border-left:3px solid var(--hot); border-radius:12px; padding:14px 16px; margin:14px 0; }
   .acc h2 { margin:0; font-size:17px; color:var(--on); display:flex; align-items:center; gap:8px; flex-wrap:wrap; }
-  .tag { font-size:11px; font-weight:700; letter-spacing:.06em; text-transform:uppercase; border-radius:6px; padding:2px 7px; background:#143140; color:var(--accent); }
+  .tag { font-size:11px; font-weight:700; letter-spacing:.06em; text-transform:uppercase; border-radius:6px; padding:2px 7px; background:#23233a; color:var(--accent); }
   .tag.p { color:var(--hot); }
   .row { display:flex; align-items:center; gap:8px; flex-wrap:wrap; margin-top:10px; }
   .btn { border:0; border-radius:9px; padding:8px 13px; font-weight:700; font-size:14px; cursor:pointer; text-decoration:none; display:inline-block; }
@@ -52,7 +52,7 @@
   <div id="list"></div>
   <div id="empty" class="empty" hidden>
     <b>No captures yet.</b>
-    <p class="dim">On Android, use <i>Read account</i>, sign in and choose <i>Save automatically</i>. On Windows, open <i>Profile → Connect Hub account</i>, keep <i>Upload account after each login</i> on and log in to the game once.</p>
+    <p class="dim">On Android, use <i>Read account</i>, sign in and choose <i>Save automatically</i>. On Windows, open <i>Profile → Sign in with Discord</i> in the client (<i>Connect Hub account</i> before version 1.2.72), keep <i>Upload account after each login</i> on and log in to the game once.</p>
   </div>
 </main>
 <script>

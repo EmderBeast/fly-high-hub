@@ -18,7 +18,7 @@ Neuer Weg (ab 17.12.2026), läuft ohne die Eingaben vom PC:
   python build.py --base tools/tests/base.json --prev wiki/lib/herkunft.js --data wiki/lib/hfh-data.js --out wiki/lib/herkunft.js --csv herkunft.csv
 Der alte Weg (--caps/--gl/--jp/--audit/--reso) geht weiter, zählt aber nur noch hfa_ch1911 und hfa_runs4 als Japan.
 """
-import argparse, json, re, csv, collections, datetime
+import argparse, json, re, csv, collections, datetime, os
 
 ap = argparse.ArgumentParser()
 for k in ('caps', 'gl', 'jp', 'audit', 'data', 'out', 'csv', 'sim', 'reso', 'base', 'prev'): ap.add_argument('--' + k)
@@ -82,6 +82,8 @@ else:
         if l in (2, 4): RESO.add((c, 'R%d' % l))
 
     # ---- Mitschnitte
+    with open(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'tests', 'idmap.json'), encoding='utf-8') as f:
+        BOND_MAP = json.load(f).get('bond', {})     # Nummern, deren Bond nicht in den Stellen 2 bis 5 steht
     caps = json.load(open(A.caps, encoding='utf-8'))
     for fname, rec in caps.items():
         reg = 'JP' if fname.startswith(JP_FILES) else 'GL'
@@ -93,7 +95,7 @@ else:
                 s = str(i)
                 if len(s) == 8 and int(s[:4]) in CH:
                     for p in part_of(i): keys.add(('c', int(s[:4]), p))
-                elif len(s) == 9 and s[0] == '1' and int(s[1:5]) in BONDS: keys.add(('b', int(s[1:5])))
+                elif len(s) == 9 and s[0] == '1' and int(BOND_MAP.get(s, s[1:5])) in BONDS: keys.add(('b', int(BOND_MAP.get(s, s[1:5]))))
                 elif len(s) == 9 and s[0] == '2' and int(s[:6]) in MEMS: keys.add(('m', int(s[:6])))
             for k in keys: seen[k][reg] += 1
 
@@ -142,8 +144,8 @@ CUR = {
         'The Strength +100 % from 600 Team Morale that is written under R4 already works from R2 (table 5205502, confirmed in the game). Simulator the same'),
     (5205, 'R4'): ('game', 'Strength und Spirit +40 % nach dem Ende des Teammoralschubs durch Skill 3 gibt es schon ab R2 (seit Garenas Änderung am 12.12.2026, davor schon ab R1). Unter R4 bleiben sie den ganzen Satz; mit R4 enden sie beim nächsten Teammoralschub, der beginnt, während er auf dem Feld steht (im Spiel gemeldet, Tabelle). Simulator so (shR4From/shR4Bench, 4.63.296)',
         'Strength and Spirit +40 % after skill 3 ends the Team Morale Awakening already come from R2 (since a change by Garena on 12 Dec 2026, before that from R1). Below R4 they stay for the whole set; with R4 they end at the next Awakening that starts while he is on the court (reported in the game, table). Simulator the same (shR4From/shR4Bench, 4.63.296)'),
-    (5303, 'R4'): ('tab', 'Die Techniken fürs Team laufen nach seiner Auswechslung weiter (Tabelle 53035411/21 ohne Feld-Prüfung). Simulator wie Tabelle (yaR4Bench, 4.63.284)',
-        'The Techniques for the team go on after he was subbed out (table 53035411/21 has no on-court check). Simulator as the table (yaR4Bench, 4.63.284)'),
+    (5303, 'R4'): ('tab', 'Das Team behält die Technik-Boni, nachdem er ausgewechselt wurde (Tabelle 53035411/21 ohne Feld-Prüfung). Simulator wie Tabelle (yaR4Bench, 4.63.284)',
+        'The team keeps the Technique bonuses after he is subbed out (table 53035411/21 has no on-court check). Simulator as the table (yaR4Bench, 4.63.284)'),
     (5304, 'S4'): ('cap', 'Debuffs gehen weg und die Techniken +15 % kommen schon vor seiner Annahme und zählen für sie (JP-Mitschnitte 4 von 4). Simulator so (kiS4Before, 4.63.217)',
         'Debuffs are removed and the Techniques +15 % come before his own receive and count for it (JP captures 4 of 4). Simulator the same (kiS4Before, 4.63.217)'),
     (5401, 'S1'): ('tab', 'Die Höchst-Stamina sinkt am Rundenende auch, wenn er auf der Bank sitzt (Tabelle 54011131 ohne Feld-Prüfung). Simulator wie Tabelle (4.63.247)',
@@ -439,6 +441,29 @@ used = {r[5] for d in out['c'].values() for r in d.values()} | {r[5] for k in ('
 out['en'] = {de: en for de, en in EN.items() if de in used}
 out['auto'] = [n for n in AUTO if n in used]
 out['open'] = [de for d in (CUR, BCUR, MCUR) for cls, de, _ in d.values() if de in used and (cls in ('obs', 'txt') or 'nicht im Match geprüft' in de)]
+
+# Woher die Aussage eines Hinweises stammt, je Hinweis (das Wiki schreibt danach die Überschrift, das Wissen des Bots ebenso):
+# gl / jp / gljp = Mitschnitt auf diesem Server, match = Mitschnitt ohne vermerkten Server, players = Spieler im Spiel gesehen,
+# partly = aus den Spieldaten, im Match nur teilweise geprüft, data = aus den Spieldaten, im Match noch nicht getestet.
+# Neue Hinweise ohne Wort zu Mitschnitten sind data. PARTLY_KEYS: es gibt Belege eines Wechsel-Tests, das Ergebnis ist nicht gespeichert
+PARTLY_KEYS = {(1201, 'S3')}
+def basis(note, key, rec):
+    fact = EN[note].split(' Simulator ')[0]
+    if re.search(r'seen by players|seen in the game by players|confirmed in the game|reported in the game', fact, re.I): return 'players'
+    if not re.search(r'not seen in a capture|not checked in a match|no capture yet', fact, re.I) and re.search(r'captur|\d+ (Global )?matches|\bcases\b', fact, re.I):
+        if 'JP and Global' in fact: return 'gljp'
+        if re.search(r'JP captures?', fact): return 'jp'
+        if re.search(r'Global (captures|matches)', fact) or fact.startswith('Global:'): return 'gl'
+        jp, gl = rec[1], rec[2]
+        return 'gl' if gl and not jp else 'jp' if jp and not gl else 'match'
+    return 'partly' if (len(rec) > 6 or key in PARTLY_KEYS) else 'data'
+out['basis'] = {}
+RANK = ['data', 'partly', 'players', 'match', 'jp', 'gl', 'gljp']   # derselbe Satz an mehreren Teilen: der schwächste Beleg zählt
+for key, r in [((int(c), p), r) for c, d in out['c'].items() for p, r in d.items()] + [((k, i), r) for k in ('b', 'm') for i, r in out[k].items()]:
+    n = r[5]
+    if not n or n in AUTO or n in out['open']: continue
+    b = basis(n, key, r); old = out['basis'].get(n)
+    out['basis'][n] = b if old is None or RANK.index(b) < RANK.index(old) else old
 
 with open(A.out, 'w', encoding='utf-8', newline='\n') as f:
     f.write('/* Herkunft jeder Mechanik im Simulator: erzeugt von tools/herkunft/build.py – nicht von Hand ändern */\n')

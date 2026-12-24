@@ -3,7 +3,8 @@
    „alles“ hat jede Karte voll ausgebaut, „alles-5303-5103“ alle bis auf diese beiden, die Zahlen sind Zufallskonten (labor.cjs konto()). WORKER=4 stellt die Zahl der Worker ein, AUS=<datei> schreibt die Teams mit, TRICK=1 erlaubt den Aufschlag-Trick. */
 'use strict';
 const fs = require('fs'), path = require('path'), { isMainThread, Worker, parentPort, workerData } = require('worker_threads');
-const L = require('./labor.cjs'), { F } = L;
+const L = require('./labor.cjs'), { F } = L, Sp = require('../../../me/sparen.js');
+const R0 = (reg, own) => { const O = new Set(own); for (const id in L.cards) if (L.cards[id][1] === 'N') O.add(+id); return Sp.strongest(L.daten, reg, id => O.has(id)).heute; };
 
 if (!isMainThread) {
   const M = require(workerData), C = L.motor(), B = F.bauer({ HFH: C.HFH, D: C.D }, M); let S = null;
@@ -30,8 +31,11 @@ if (!isMainThread) {
     const bank = L.bank(), zahl = {}; k.own.forEach(i => { zahl[K.rar[i]] = (zahl[K.rar[i]] || 0) + 1; }); console.log(`\n## ${reg} Konto ${wer}`, JSON.stringify(zahl));
     for (const c of bosse) {
       const b = +c, t0 = Date.now(); await allen({ reg, b, lv: k.lv, own: k.own, bank, trick });
-      const E = await F.rennen({ K, O, W, lv: k.lv, A: F.kader(K, k.own, bank, M.haupt[reg], trick), b, helfer, matches: +matches, seed: +process.env.SEED || 7 });
+      // Das Team, das die Seite ohne Suche zeigt (Liste der Bestteams mit Ersatz, me/sparen.js), spielt hier mit denselben Karten und derselben Ausrüstung
+      const liste = ((R0(reg, k.own.map(i => M.ids[i])).cc.r || {}).boss || {})[F.BOSS[b][0]], lx = F.ausListe(K, bank, b, liste);
+      const E = await F.rennen({ dazu: lx ? [lx] : [], K, O, W, lv: k.lv, A: F.kader(K, k.own, bank, M.haupt[reg], trick), b, helfer, matches: +matches, seed: +process.env.SEED || 7 });
       console.log(F.BOSS[b].padEnd(8), (E.punkte / 1e6).toFixed(1) + ' M ±' + (100 * E.genau).toFixed(1) + ' %', '|', E.gespielt, 'Matches,', E.teams, 'Teams,', Math.round((Date.now() - t0) / 1000) + ' s\n   ' + zeig(E.x));
+      if (lx) { const w = (await helfer.spielen([{ x: lx, von: 900000, n: 400 }]))[0], v = w.reduce((p, q) => p + q, 0) / w.length; console.log('   Liste: ' + (v / 1e6).toFixed(1) + ' M' + (lx.a ? ' (mit Trick)' : '') + ', die Suche liegt ' + (100 * (E.punkte / v - 1)).toFixed(1) + ' % davor'); } else console.log('   Liste: ' + (liste ? 'nicht abbildbar' : 'kein Team'));
       if (process.env.AUS) fs.appendFileSync(process.env.AUS, JSON.stringify({ wer, reg, b, punkte: E.punkte, genau: E.genau, x: E.x, gespielt: E.gespielt }) + '\n');
     }
   }

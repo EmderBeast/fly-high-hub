@@ -9,13 +9,14 @@
 // Grenzen: Bild 1,5 MB, Team 200 KB, 40 neue Links je Tag und Anschluss (chat-api/limit.js, keine IP gespeichert).
 import { take, anon } from "../../../chat-api/limit.js";
 import { hasRoom } from "../../../chat-api/room.js";
+import { tables } from "../../../chat-api/once.js";
+import { readJson, badBody } from "../../../chat-api/body.js";
 
 const MAX_IMG = 1.5 * 1024 * 1024, MAX_TEAM = 200 * 1024, PER_DAY = 40;
 const SCHEMA = [
   `CREATE TABLE IF NOT EXISTS shares (id TEXT PRIMARY KEY, created INTEGER, name TEXT, app TEXT, team TEXT, mime TEXT, img BLOB, views INTEGER DEFAULT 0)`
 ];
-let schemaOk = null;
-const ensure = db => schemaOk || (schemaOk = db.batch(SCHEMA.map(s => db.prepare(s))).catch(e => { schemaOk = null; throw e; }));
+const ensure = tables(SCHEMA);
 const json = (d, s = 200, h = {}) => new Response(JSON.stringify(d), { status: s, headers: Object.assign({ "content-type": "application/json; charset=utf-8", "cache-control": "no-store" }, h) });
 const err = (m, s = 400) => json({ error: m }, s);
 function newId() { const A = "abcdefghijkmnpqrstuvwxyz23456789", b = crypto.getRandomValues(new Uint8Array(7)); return [...b].map(x => A[x % A.length]).join(""); }
@@ -23,8 +24,7 @@ const ID = /^[a-z2-9]{7}$/;
 
 async function create(req, env, url) {
   if (req.headers.get("origin") !== url.origin) return err("origin", 403);
-  const len = +(req.headers.get("content-length") || 0); if (len > MAX_IMG * 1.4 + MAX_TEAM + 4096) return err("too_big", 413);
-  let body; try { const t = await req.text(); if (t.length > MAX_IMG * 1.4 + MAX_TEAM + 4096) return err("too_big", 413); body = JSON.parse(t); } catch (e) { return err("bad_json"); }
+  let body; try { body = await readJson(req, MAX_IMG * 1.4 + MAX_TEAM + 4096); } catch (e) { return badBody(e); }
   const app = body.app === "peak" ? "peak" : "cc";
   const team = JSON.stringify(body.team || null); if (!body.team || typeof body.team !== "object" || !body.team.slots || typeof body.team.slots !== "object" || team.length > MAX_TEAM) return err("bad_team");
   const name = String(body.name || "Team").replace(/[\u0000-\u001f]/g, "").slice(0, 60) || "Team";
@@ -49,7 +49,7 @@ async function create(req, env, url) {
 async function get(env, id) {
   const r = await env.ACCOUNTS_DB.prepare(`SELECT id, name, app, team, created FROM shares WHERE id = ?`).bind(id).first();
   if (!r) return err("not_found", 404);
-  await env.ACCOUNTS_DB.prepare(`UPDATE shares SET views = views + 1 WHERE id = ?`).bind(id).run();
+  await env.ACCOUNTS_DB.prepare(`UPDATE shares SET views = views + 1 WHERE id = ?`).bind(id).run().catch(e => console.log("share, Aufrufe:", String(e && e.message).slice(0, 200)));   // das Team steht da, nur der Zähler fehlt
   return json({ id: r.id, name: r.name, app: r.app, team: JSON.parse(r.team), created: r.created }, 200, { "cache-control": "public, max-age=300" });
 }
 async function image(env, id) {
@@ -64,10 +64,10 @@ export async function onRequest(ctx) {
   const p = url.pathname.replace(/^\/api\/share\/?/, "").replace(/\/+$/, "");
   try {
     await ensure(env.ACCOUNTS_DB);
-    if (!p && req.method === "POST") return create(req, env, url);
+    if (!p && req.method === "POST") return await create(req, env, url);
     const m = /^([a-z2-9]{7})(\.(?:jpg|png))?$/.exec(p);
-    if (m && req.method === "GET") return m[2] ? image(env, m[1]) : get(env, m[1]);
+    if (m && req.method === "GET") return m[2] ? await image(env, m[1]) : await get(env, m[1]);
     return err("not_found", 404);
-  } catch (e) { return err("server", 500); }
+  } catch (e) { console.log("share:", String(e && e.message || e).slice(0, 200)); return err("server", 500); }
 }
 

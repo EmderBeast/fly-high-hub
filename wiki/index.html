@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<link rel="icon" href="/favicon.ico" sizes="any"><link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png"><link rel="apple-touch-icon" href="/apple-touch-icon.png"><script>(function(){try{if(window.parent!==window&&parent.claude&&!window.claude)window.claude=parent.claude}catch(e){}
+<link rel="icon" href="/favicon.ico" sizes="any"><link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png"><link rel="apple-touch-icon" href="/apple-touch-icon.png"><script>(function(w){var o=w,f;try{if(w.parent.hfhF)o=w.parent}catch(e){}f=o.hfhF=o.hfhF||[];function g(e){if(!/^(IMG|VIDEO|SOURCE)$/.test(e.target&&e.target.nodeName))f.push([e,w])}w.addEventListener("error",g,true);w.addEventListener("unhandledrejection",g)})(window)</script><script>(function(){try{if(window.parent!==window&&parent.claude&&!window.claude)window.claude=parent.claude}catch(e){}
 var PK=window.__PK=window.__PK||{};var dir=new URL('.',location.href).pathname;
 function res(u){if(typeof u!=='string'||!u||u.slice(0,5)==='data:'||u.slice(0,5)==='blob:')return null;var a;try{a=new URL(u,document.baseURI)}catch(e){return null}
 if(a.origin!==location.origin||a.pathname.indexOf(dir)!==0)return null;var p;try{p=decodeURIComponent(a.pathname.slice(dir.length))}catch(e){return null}return PK[p]||null}
@@ -22,7 +22,7 @@ var of=window.fetch;if(of)window.fetch=function(i,o){var u=typeof i==='string'?i
 function get(){try{return localStorage.getItem(K)==='1'}catch(e){return false}}
 function set(v){try{localStorage.setItem(K,v?'1':'0')}catch(e){}}
 var st=document.createElement('style');st.textContent='@media (min-width:861px){html.x3-navhide .app{grid-template-columns:minmax(0,1fr)!important}html.x3-navhide .app>.mainc{grid-column:1/-1!important}html.x3-navhide .snav{display:none!important}'
-+'#x3nav{position:fixed;left:196px;top:50%;transform:translateY(-50%);z-index:60;width:16px;height:64px;padding:0;border:1px solid rgba(255,255,255,.18);border-left:0;border-radius:0 8px 8px 0;background:rgba(12,24,34,.92);color:#cfe6f2;font:700 12px/1 system-ui,sans-serif;cursor:pointer;opacity:.55;transition:opacity .15s,width .15s}'
++'#x3nav{position:fixed;left:196px;top:50%;transform:translateY(-50%);z-index:60;width:16px;height:64px;padding:0;border:1px solid rgba(255,255,255,.18);border-left:0;border-radius:0 8px 8px 0;background:rgba(16,16,23,.92);color:#cfe6f2;font:700 12px/1 system-ui,sans-serif;cursor:pointer;opacity:.55;transition:opacity .15s,width .15s}'
 +'#x3nav:hover,#x3nav:focus-visible{opacity:1;width:22px}#x3nav:focus-visible{outline:2px solid #6fd3ff;outline-offset:2px}html.x3-navhide #x3nav{left:0}}'
 +'@media (max-width:860px){#x3nav{display:none}}';
 (document.head||R).appendChild(st);
@@ -62,13 +62,13 @@ const S = {
    Die Startseite kommt mit dem Kern der Spieldaten aus (lib/hfh-kern.js), jede andere Seite braucht die vollen (lib/hfh-data.js, lib/events.js).
    Die übersetzten Spieltexte dazu (lib/tr-game.js, 1,2 MB, für die Startseite lib/tr-kern-de.js …) braucht nur, wer nicht Englisch liest. */
 window.HFHLade = (() => {
-  const HK = ["herkunft", "herkunft-checks", "herkunft-texte"], VI = ["vidmeta"], EX = ["exercising"], RE = ["banner", "rechner", "diaev", "packs-data", "packs", "pullplan"];
-  const PLAN = { wiki: [], teambuilder: ["com"], videos: VI, ccvideos: VI, peakvideos: VI, players: [], memories: [], coaches: [], schools: [], bonds: [], banners: [], releases: [], codes: [],
+  const HK = ["herkunft", "herkunft-checks", "herkunft-texte"], VI = ["vidmeta"], EX = ["exercising"], RE = ["diacore", "stand", "diastate", "membanner", "evpred", "rechner", "diaev", "packs-data", "packs", "pullplan", "diastand", "charplan"];
+  const PLAN = { wiki: ["start-daten", "start"], teambuilder: ["com"], videos: VI, ccvideos: VI, peakvideos: VI, players: [], memories: [], coaches: [], schools: [], bonds: [], banners: [], releases: [], codes: [],
     events: ["matchguess"], clubcontest: [], formula: ["formel"], sources: HK, substitutions: ["subs"], simacc: ["simacc"], tierlist: [], diamanten: RE, gacha: RE,
-    exercising: EX, "exercising-bot": EX, "exercising-karten": EX, artikel: HK };
+    exercising: EX, "exercising-bot": EX, "exercising-karten": EX, artikel: ["staerke-daten", "staerke", ...HK] };
   const VOLL = S.lang === "en" ? ["hfh-data", "events"] : ["hfh-data", "events", "tr-game"], KERN = S.lang === "en" ? ["hfh-kern"] : ["hfh-kern", "tr-kern-" + S.lang];
   for (const h in PLAN) if (h !== "wiki") PLAN[h] = [...VOLL, ...PLAN[h]];
-  const ADR = { diaev: "lib/diaev.js?v=1", "packs-data": "lib/packs-data.js?v=1", packs: "lib/packs.js?v=1", pullplan: "lib/pullplan.js?v=7", vidcom: "lib/vidcom.js?v=3", com: "../com/lib.js?v=2" };
+  const ADR = { staerke: "lib/staerke.js?v=1", diacore: "lib/diacore.js?v=3", diaev: "lib/diaev.js?v=4", "packs-data": "lib/packs-data.js?v=2", packs: "lib/packs.js?v=2", pullplan: "lib/pullplan.js?v=12", diastand: "lib/diastand.js?v=3", charplan: "lib/charplan.js?v=3", vidcom: "lib/vidcom.js?v=3", com: "../com/lib.js?v=2" };
   // Namen aus dem Hub und ältere Namen -> Name im Wiki (wiki/#players, wiki/#diamond-calculator …)
   const ALIAS = { "home": "wiki", "startseite": "wiki", "team-builder": "teambuilder", "cc-videos": "ccvideos", "peak-videos": "peakvideos", "spieler": "players", "schulen": "schools", "banner": "banners", "release-plan": "releases",
     "kommende-events": "events", "club-contest": "clubcontest", "formel": "formula", "herkunft": "sources", "auswechslung": "substitutions", "sim-accuracy": "simacc", "sim-genauigkeit": "simacc", "tier-list": "tierlist", "diamond-calculator": "diamanten", "diamanten-rechner": "diamanten",
@@ -94,9 +94,9 @@ window.HFHLade = (() => {
 
   const adr = (d) => ADR[d] || "lib/" + d + ".js";
   function vorab(d) { if (da.has(d) || vorgeladen.has(d)) return; vorgeladen.add(d); const l = document.createElement("link"); l.rel = "preload"; l.as = "script"; l.href = adr(d); document.head.appendChild(l); }
-  const start0 = () => { const l = braucht(kommt || hier()); return l.length ? l : KERN; };   // Dateien der ersten Seite
+  const start0 = () => { const l = braucht(kommt || hier()); return l.length && l !== PLAN.wiki ? l : [...KERN, ...PLAN.wiki]; };   // Dateien der ersten Seite
   // Die Skripte stehen ganz unten in dieser Datei: hier schon anfordern, sonst beginnt ihr Laden erst, wenn sie ganz da ist
-  ["werte", "release", "relorder", "builder", "codes", "wiki"].concat(start0()).forEach(vorab);
+  ["werte", "release", "relorder", "builder", "codes", "evlist", "wiki"].concat(start0()).forEach(vorab);
   function hole(d) {   // eine Datei, höchstens einmal
     if (da.has(d)) return Promise.resolve();
     if (!unterwegs.has(d)) unterwegs.set(d, new Promise((ok, no) => {
@@ -108,6 +108,13 @@ window.HFHLade = (() => {
     return unterwegs.get(d);
   }
   async function holeAlle(l) { l.forEach(vorab); for (const d of l) await hole(d); }
+
+  // Zu einer anderen Seite des Wikis: Im Hub geht die Hülle voran (HFHShell.geh), der Rahmen hat seine neue Adresse gleich danach. Allein geöffnet wie ein Link
+  function geh(h) { try { if (imHub && parent.HFHShell.geh("wiki", h)) return; } catch (e) {} location.hash = h; }
+  if (imHub) addEventListener("click", (e) => {   // am Fenster: erst wenn keine der Seiten den Klick für sich genommen hat
+    const a = e.target.closest && e.target.closest('a[href^="#"]'); if (!a || e.defaultPrevented || e.button || e.ctrlKey || e.metaKey || e.shiftKey || e.altKey || a.target && a.target !== "_self") return;
+    e.preventDefault(); geh(a.getAttribute("href").slice(1));
+  });
 
   const fertig = (h = hier()) => start && braucht(h).every((d) => da.has(d));
   const raeum = () => document.querySelectorAll(".wartet").forEach((x) => { x.classList.remove("wartet"); const d = x.querySelector(":scope > .lade"); if (d) d.remove(); });
@@ -123,8 +130,10 @@ window.HFHLade = (() => {
     const h = hier(), l = danach; danach = []; raeum();
     if (h !== "wiki" || gebaut !== h) HFHW.route();
     gebaut = h; l.forEach((f) => setTimeout(f, 60));
-    if (window.HFH_KERN && HFH_KERN.fehlt && !VOLL.every((d) => da.has(d))) holeAlle(VOLL).then(() => HFHW.route(), () => {});   // die Startseite wollte mehr, als der Kern hat
+    ganz();
   }
+  // Wollte die Startseite mehr, als der Kern hat (auch beim Aufklappen einer Reihe): die vollen Daten holen und neu aufbauen
+  function ganz() { if (window.HFH_KERN && HFH_KERN.fehlt && !VOLL.every((d) => da.has(d))) holeAlle(VOLL).then(() => HFHW.route(), () => {}); }
   function nachgeladen() {   // danach noch einmal hashchange für alle, die nur darauf hören (builder.js, Rechner, Titel im Hub)
     bau(); echo = true; try { dispatchEvent(new HashChangeEvent("hashchange")); } finally { echo = false; }
   }
@@ -134,13 +143,13 @@ window.HFHLade = (() => {
     hinweis(); if (!start) return;
     holeAlle(braucht(h)).then(() => { if (n === nr) nachgeladen(); }, () => { if (n === nr) hinweis(true); });
   }
-  function auf() {   // erste Seite im Hub: im Verlauf liegt wie immer die Startseite darunter, sie legt keinen eigenen Eintrag an
+  function auf() {   // erste Seite im Hub: sie legt keinen eigenen Eintrag im Verlauf an. „Zurück“ führt so zur Seite davor, nicht auf eine Startseite, auf der man nie war
     if (start) return; start = true; const h = leitet(kommt) ? "" : kommt; kommt = "";
     if (!kennt(location.hash.slice(1))) history.replaceState(null, "", "#wiki");
-    if (h) location.hash = h; else dispatchEvent(new HashChangeEvent("hashchange"));
+    if (h && location.hash !== "#" + h) location.replace(location.href.split("#")[0] + "#" + h); else dispatchEvent(new HashChangeEvent("hashchange"));
   }
-  // Erste Berührung (auch das Menü des Hubs): laden, aber noch nicht ausführen, was fast jede nächste Seite braucht
-  const vorholen = () => { if (start && !(navigator.connection || {}).saveData) PLAN.artikel.forEach(vorab); };
+  // Erste Berührung (auch das Menü des Hubs): laden, aber noch nicht ausführen, was fast jede nächste Seite braucht. Dazu die Kurzhilfe des Hubs
+  const vorholen = () => { if (start && !(navigator.connection || {}).saveData) PLAN.artikel.forEach(vorab); if (imHub) try { parent.hfhHilfe(); } catch (e) {} };
   for (const z of new Set([window, parent])) try { for (const e of ["pointerdown", "keydown", "scroll", "wheel"]) z.addEventListener(e, vorholen, { capture: true, passive: true, once: true }); } catch (e) {}
 
   // Ohne Netz sollen weiter alle Seiten gehen: Hat der Service Worker (sw.js) die Seite schon im Griff (ab dem zweiten Besuch), kommen die übrigen
@@ -158,7 +167,7 @@ window.HFHLade = (() => {
   }
 
   const schreibe = (d) => { if (!da.has(d)) document.write('<script src="' + adr(d) + '" onload="HFHLade.da(\'' + d + '\')"><\/script>'); };
-  return { VOLL, hier, kennt, fertig, zeige, dann, hole, holeAlle, wiederholt: () => echo,
+  return { VOLL, hier, geh, kennt, fertig, zeige, dann, hole, holeAlle, ganz, wiederholt: () => echo,
     da: (d) => { da.add(d); if (window.HFHB && d.startsWith("tr-")) HFHB.gtr(); },   // kam erst beim zweiten Versuch an: builder.js läuft schon, noch ohne Übersetzung
     daten() { start0().slice(0, VOLL.length).forEach(schreibe); },   // Spieldaten und ihre Übersetzung vor builder.js
     schreib() { start0().forEach(schreibe); },
@@ -174,7 +183,7 @@ window.HFHLade = (() => {
     sprache() {
       const d = document.querySelector(".wartet > .lade"); if (d) hinweis(!!d.querySelector("button"));
       const l = ["events", "tr-game"];
-      if (S.lang !== "en" && !da.has("tr-kern-" + S.lang) && !l.every((x) => da.has(x))) holeAlle(l).then(() => { if (window.HFHB) HFHB.gtr(); if (window.HFHSearch) HFHSearch.relang(); }, () => {});
+      if (S.lang !== "en" && !da.has("tr-kern-" + S.lang) && !l.every((x) => da.has(x))) holeAlle(l).then(() => { if (window.HFHB) HFHB.gtr(); if (window.HFHSearch) HFHSearch.relang(); if (window.HFHRechnerRe) HFHRechnerRe(); }, () => {});
     } };
 })();
 </script>
@@ -431,7 +440,7 @@ table.q td { border-color: #2a2a33; padding: 13px 12px; }
 ol.steps { counter-reset: st; list-style: none; padding-left: 0; gap: 10px; }
 ol.steps > li { counter-increment: st; position: relative; padding-left: 32px; min-height: 22px; }
 ol.steps > li::before { content: counter(st); position: absolute; left: 0; top: 0; width: 22px; height: 22px; border-radius: 50%; display: grid; place-items: center; background: var(--chip-on); color: #fff; font: 700 12px/1 var(--f-display); }
-.codebox { border-color: rgba(70,224,220,.4); }
+.codebox { border-color: rgba(150,150,205,.4); }
 
 /* Karte */
 .mapwrap { background: #0b0b10; border-color: #2a2a33; }
@@ -473,6 +482,19 @@ ol.steps > li::before { content: counter(st); position: absolute; left: 0; top: 
 .oldtool h3{font-size:16px;text-transform:uppercase;letter-spacing:.04em;color:var(--ink-2);margin-bottom:10px}
 .oldtool .intro{color:var(--ink-2);margin:0 0 16px;max-width:75ch}
 .oldtool .grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px;align-items:start}
+.oldtool .dia-top{display:flex;gap:10px 24px;align-items:flex-start;justify-content:space-between;margin-bottom:16px}
+.oldtool .dia-top .intro{margin:0}
+.oldtool .dia-top .tutbar{margin:0;flex:none}
+.oldtool .dia-row{display:flex;flex-wrap:wrap;gap:8px 20px;align-items:center}
+.oldtool .dia-row .field{flex-direction:row;align-items:center;gap:10px}
+.oldtool .dia-row .field>span{white-space:nowrap}
+.oldtool .dia-row .hint{margin:0;flex:1 1 280px}
+.oldtool .dia-nav{margin:0 0 16px;max-width:100%;overflow-x:auto}
+.oldtool .dia-nav button{min-height:40px;padding:4px 20px;font-size:.98rem}
+#diaGrid[data-view=dia]>[data-v]:not([data-v~=dia]),#diaGrid[data-view=pull]>[data-v]:not([data-v~=pull]),#diaGrid[data-view=char]>[data-v]:not([data-v~=char]){display:none}
+.oldtool .dia-two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px 24px;align-items:start}
+@media(max-width:860px){.oldtool .dia-two{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:700px){.oldtool .dia-top{flex-direction:column-reverse}.oldtool .dia-row .check{min-height:44px}.oldtool .dia-nav{display:flex}.oldtool .dia-nav button{flex:1 1 auto;min-height:44px;padding:4px 10px;font-size:.9rem}}
 @media(max-width:1100px){.oldtool .grid{grid-template-columns:minmax(0,1fr)}}
 .oldtool .panel{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:14px;min-width:0}
 .oldtool .full{grid-column:1/-1}
@@ -512,8 +534,10 @@ ol.steps > li::before { content: counter(st); position: absolute; left: 0; top: 
 .oldtool .ms td:last-child{text-align:right;color:var(--ink-3)}
 .oldtool .gem{display:inline-block;width:.7em;height:.7em;background:var(--accent);transform:rotate(45deg);border-radius:2px;margin-right:.35em;vertical-align:.05em}
 .oldtool .tilewrap .gem{background:#fff}
-.oldtool svg text{fill:var(--ink-3);font:11px var(--f-body)}
+.oldtool svg text{fill:var(--ink-3);font:11px var(--f-body);paint-order:stroke;stroke:#0b1114;stroke-width:3px;stroke-linejoin:round}
 .oldtool .note{font-size:12.5px;color:var(--ink-3);margin:10px 0 0}
+.oldtool .g-end{display:block;font-size:15px;line-height:1.45;color:var(--ink);margin:12px 0 8px}
+@media(max-width:480px){#gInfo td{white-space:normal}}
 .oldtool .badge{display:inline-block;font-size:11px;font-weight:700;letter-spacing:.05em;padding:1px 6px;border-radius:5px;background:var(--surface-2);border:1px solid var(--line);color:var(--ink-2);margin-left:6px;text-transform:uppercase;white-space:nowrap}
 .oldtool .badge.sp{background:#2c1858;border-color:#6a3df0;color:#d9ccff}
 .oldtool .badge.ur{background:#3d2c0d;border-color:var(--warn);color:#ffd98a}
@@ -523,7 +547,9 @@ ol.steps > li::before { content: counter(st); position: absolute; left: 0; top: 
 .oldtool .warnbox{border:1px solid var(--warn);background:rgba(243,179,61,.1);color:#ffd98a;border-radius:9px;padding:10px 12px;margin:0 0 12px;font-size:13.5px}
 .oldtool .infobox{border:1px solid var(--accent);background:var(--accent-soft);border-radius:9px;padding:8px 10px;margin:10px 0 0;font-size:13px;color:var(--ink-2)}
 .oldtool .infobox button{background:none;border:0;color:var(--accent);font-weight:700;padding:0 0 0 6px}
+.oldtool .dia-fold>summary{cursor:pointer;list-style:none;display:flex;align-items:center;gap:10px;min-height:44px}.oldtool .dia-fold>summary::-webkit-details-marker{display:none}.oldtool .dia-fold>summary::after{content:'';width:10px;height:10px;margin:0 6px 4px auto;border:solid currentColor;border-width:0 2.5px 2.5px 0;transform:rotate(45deg);flex:none}.oldtool .dia-fold[open]>summary::after{transform:rotate(-135deg);margin-bottom:-6px}.oldtool .dia-fold>summary h2{margin:0;font-size:17px}.oldtool .dia-fold>summary{margin:0}.oldtool .dia-fold{padding:4px 14px}.oldtool .dia-fold[open]{padding-bottom:14px}.oldtool .dia-fold>section>h2{display:none}.oldtool .dia-fold>summary:focus-visible{outline:3px solid #46e0dc;outline-offset:4px;border-radius:8px}
 .oldtool .bp td{white-space:normal}
+@media(max-width:640px){#evPanel table.bp,#evPanel table.bp tbody{display:block;width:100%;min-width:0}#evPanel table.bp thead{display:none}#evPanel table.bp tr{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 10px;padding:10px 12px;border-bottom:1px solid rgba(255,255,255,.1)}#evPanel table.bp td{border:0;padding:0;min-width:0;background:none}#evPanel table.bp td:nth-child(1){order:1}#evPanel table.bp td:nth-child(4){order:2}#evPanel table.bp td:nth-child(2){order:3;grid-column:1/-1}#evPanel table.bp td:nth-child(3){order:4;grid-column:1/-1}#evPanel table.bp input[type=checkbox]{width:24px;height:24px}}
 .oldtool .bp td:first-child{white-space:nowrap}
 .oldtool .bp .btn{margin:0;padding:4px 10px;font-size:13px;white-space:nowrap}
 .oldtool .bp tr.old td{color:var(--ink-3)}
@@ -559,18 +585,18 @@ ol.steps > li::before { content: counter(st); position: absolute; left: 0; top: 
 /* ===== Game-Look wie Peak Challenge Simulator und HFH CC-Simulator ===== */
 :root {
   --accent: #63d4e2; --accent-soft: rgba(99,212,226,.16);
-  --g-teal: #36b3c6; --g-teal-hi: #63d4e2; --g-navy: #0b1c27; --g-orange: #f39a2b;
-  --chip: #13303e; --chip-ink: #dff6fa; --chip-on: #2aa3b8;
-  --surface: #0f2430; --surface-2: #143140; --line: #24485a; --ink-3: #97b4bf; --ink-2: #c6dbe2;
-  --g-edge: 0 2px 0 rgba(0,0,0,.35), -1px -1px 0 #0a2633, 1px -1px 0 #0a2633, -1px 1px 0 #0a2633, 1px 1px 0 #0a2633;
+  --g-teal: #36b3c6; --g-teal-hi: #63d4e2; --g-navy: #13131b; --g-orange: #f39a2b;
+  --chip: #222238; --chip-ink: #dff6fa; --chip-on: #2aa3b8;
+  --surface: var(--h-card, #1b1b26); --surface-2: var(--h-card-hi, #23233a); --line: var(--h-line, #2c2c40); --ink-3: var(--h-dim, #a0a0b2); --ink-2: var(--h-text, #c9c9d6);
+  --g-edge: 0 2px 0 rgba(0,0,0,.35), -1px -1px 0 #1c1c28, 1px -1px 0 #1c1c28, -1px 1px 0 #1c1c28, 1px 1px 0 #1c1c28;
 }
-body { background: linear-gradient(180deg, rgba(5,16,24,.74) 0, rgba(5,16,24,.86) 55%, rgba(5,16,24,.92) 100%), #0b1c27; }
+body { background: linear-gradient(180deg, rgba(10,10,14,.82) 0, rgba(10,10,14,.88) 55%, rgba(10,10,14,.92) 100%), #13131b; }
 /* Hallenbild und Menübilder kommen erst nach dem Laden dazu (Klasse "bild" setzt das Skript unten), damit sie den Start nicht aufhalten;
    im Hub ist das Menü dann schon ausgeblendet und seine Bilder werden gar nicht geholt */
-body.bild { background: linear-gradient(180deg, rgba(5,16,24,.74) 0, rgba(5,16,24,.86) 55%, rgba(5,16,24,.92) 100%), url(img/ui/seite.webp) center top / cover no-repeat fixed, #0b1c27; }
+body.bild { background: linear-gradient(180deg, rgba(10,10,14,.82) 0, rgba(10,10,14,.88) 55%, rgba(10,10,14,.92) 100%), url(img/ui/seite.webp) center top / cover no-repeat fixed, #13131b; background-blend-mode: normal, luminosity; }
 
 /* Menü links */
-.snav { background: linear-gradient(180deg, rgba(16,63,80,.96) 0, rgba(10,34,46,.97) 42%, rgba(7,22,31,.98) 100%);
+.snav { background: linear-gradient(180deg, rgba(43,43,70,.96) 0, rgba(24,24,34,.97) 42%, rgba(14,14,20,.98) 100%);
   box-shadow: inset -2px 0 0 rgba(99,212,226,.28), 4px 0 18px rgba(0,0,0,.35); }
 .snav .logo { cursor: pointer; font: italic 800 19px/1.2 var(--f-display); color: #fff; padding-bottom: 26px; text-shadow: var(--g-edge);
   background: center bottom 4px / 92px auto no-repeat; }
@@ -581,34 +607,34 @@ body.bild { background: linear-gradient(180deg, rgba(5,16,24,.74) 0, rgba(5,16,2
 .snav .tab[aria-selected="true"] { color: #fff; background: none; text-shadow: var(--g-edge); }
 body.bild .snav .logo { background-image: url(img/ui/nav-logo.webp); }
 body.bild .snav .tab[aria-selected="true"] { border-image: url(img/ui/nav-an.webp) 20 92 20 64 fill / 11px 44px 11px 30px; }
-.snav .tab.soon, .snav .tab.soon:hover { color: #7fb4bf; font: italic 600 13.5px var(--f-display); background: none; text-shadow: none; }
+.snav .tab.soon, .snav .tab.soon:hover { color: #aaaabb; font: italic 600 13.5px var(--f-display); background: none; text-shadow: none; }
 .snav-sec { color: var(--g-teal-hi); margin: 10px 0 4px; }
 .snav-lang { margin-top: 10px; display: flex; justify-content: center; padding: 6px 8px 4px; }
-.snav .langdd .ld-btn { background: #13303e; color: #fff; border: 1px solid rgba(99,212,226,.45); border-radius: 99px; box-shadow: none; }
-.snav .langdd .ld-btn:hover { background: #1b4253; }
+.snav .langdd .ld-btn { background: #222238; color: #fff; border: 1px solid rgba(99,212,226,.45); border-radius: 99px; box-shadow: none; }
+.snav .langdd .ld-btn:hover { background: #2d2d48; }
 .snav .ld-list { right: auto; left: 50%; transform: translateX(-50%); }
-.snav-foot { border-top-color: rgba(99,212,226,.18); color: #7fb4bf; }
+.snav-foot { border-top-color: rgba(150,150,205,.18); color: #aaaabb; }
 
 /* Kopfleiste */
-.hbar { background: linear-gradient(90deg, rgba(20,84,104,.9) 0, rgba(11,36,49,.88) 46%, rgba(8,22,31,.82) 100%); border-bottom: 2px solid rgba(99,212,226,.35); }
+.hbar { background: linear-gradient(90deg, rgba(53,53,82,.9) 0, rgba(27,27,38,.88) 46%, rgba(14,14,20,.82) 100%); border-bottom: 2px solid rgba(150,150,205,.35); }
 .hbar h1 { font: italic 800 20px var(--f-display); color: #fff; text-shadow: var(--g-edge); padding-right: 108px; background: url(data:image/webp;base64,UklGRjADAABXRUJQVlA4WAoAAAAQAAAArAAAJAAAQUxQSIwCAAABoHNreyLJeTQNA0tNy9xneGahV8vMzLxrZmZmVdmTGkPmH8B2xHZEITPbKYYKtKe/L/nyiJgA1N3JaOJLAKNBfgSg6uXz9eZFG+clWXtZSuoVnd7rNmwsA1coTEuGFHr0QjQxAKzNZFsBJnt53altjCa+DdB7jeycBjB+UNbv9N62YSMw/rJMdMsMoNznxaMT9UI0MQBszGQbAZpeXnVKHR3HooX/vgnQG9q974wXuNTLm2h3dPxgQzO5TqGeDCqU9Z6JJp4NsDfIFjnn3NyWrI76BdHEZwEW3ik7gHOu3pLNQ703mvhNCZh6p+w6cK6nJRtF/30btiR3KgwlLYWKXogmBoCNWZa1d9ttmwCme/HymahvjCa+DTDjFgWAnoWyeSW9t23YCDTOyWSNpNeLR3pQD9HEALA1k80HaHh5FfWN0cS3ATZmojtOA/Qsl/WW9aKJf5AG2VUTk+UK3ai/bMPh5Jw8tJ3ned4LMOSFS5cu7Ub9smjiYwDbbpatmwjMWCybUVSbG038HihOuzmX3HvlRHDdI166ZLgL9a9s6AMmXnmv6OZpRegaaolGu53a/dHEu4HyujyX3LwNKE/38hmor4omfgRQy2XnANS8fBD9r034bV5yXWj3njNWEq+I+rSn/zbheA9wOMiGAJoKFbXS3mjiW0Dn9DHZUYCKlzdRn/q5DSVg+tUKpF4R/Y+jhX/tKMH0nWOyoaSpUNG76n8THiyVYOOY7ChAxcubqC+OJn4GlMtB/MBVAF1ePoL+5zYMJlcoNJIRhS69p6OJ5wMcDvIWwHwvr6N+MJr4CkBvkJ8PUPPyftRnfW7Cj4NA43rZ9U2g6OWjE/QejyaeA3Dx47JhgGkKFfQBVlA4IH4AAABQBQCdASqtACUAPjEYi0QiIaEQhAAgAwS0gdgPQnQAAEWolXmsNSejra3eAS86dVq9IAAA/upFDc//5xL7Ie+TwP//7p6/7T1/2nr+Xpv40DSCzsGhlwshIoNdmvkto8UAJwtaO6hv4SXL7DKju4SlrrdRlvSqkFunYtg4AAA=) right center / 92px auto no-repeat; display: inline-block; }
 .hbar .hsub { color: #9fd3dc; }
 
 /* Panels und Überschriften */
-.panel { border: 1px solid rgba(99,212,226,.22); border-radius: 14px; background: rgba(10,25,35,.84);
+.panel { border: 1px solid rgba(150,150,205,.22); border-radius: 14px; background: rgba(17,17,23,.84);
   box-shadow: 0 10px 26px rgba(0,0,0,.32); -webkit-backdrop-filter: blur(5px); backdrop-filter: blur(5px); }
-.panel-h, .controls, .prio, table.q td, table.q th { border-color: rgba(99,212,226,.16); }
+.panel-h, .controls, .prio, table.q td, table.q th { border-color: rgba(150,150,205,.16); }
 .panel-h h3, .oldtool .panel > h2, .oldtool .panel > h3, .oldtool .panel h3 { font-style: italic; font-weight: 800; color: #fff; text-shadow: var(--g-edge); border-left: 4px solid var(--g-orange); padding-left: 10px; line-height: 1.15; }
 .panel-h h3 { font-size: 16px; }
-.panel.key { border-color: rgba(99,212,226,.5); background: linear-gradient(160deg, rgba(54,179,198,.16), transparent 60%), rgba(10,25,35,.84); }
-table.q th, .oldtool th { background: rgba(8,22,31,.95); }
+.panel.key { border-color: rgba(99,212,226,.5); background: rgba(23,37,45,.92); }
+table.q th, .oldtool th { background: rgba(14,14,20,.95); }
 .prio { background: rgba(0,0,0,.18); }
 
 /* Chips */
-.chip { border: 0; font: 500 13px/1.2 var(--f-display); background: #13303e; color: var(--chip-ink); border-radius: 99px; padding: 5px 12px; box-shadow: none; }
-.chip:hover { background: #1b4253; }
+.chip { border: 0; font: 500 13px/1.2 var(--f-display); background: #222238; color: var(--chip-ink); border-radius: 99px; padding: 5px 12px; box-shadow: none; }
+.chip:hover { background: #2d2d48; }
 .chip[aria-pressed="true"] { background: var(--accent); color: #062126; text-shadow: 0 1px 1px rgba(255,255,255,.25); box-shadow: inset 0 0 0 1px rgba(255,255,255,.55), 0 2px 6px rgba(0,0,0,.3); }
-.mtag { background: #13303e; color: var(--chip-ink); border-radius: 99px; }
+.mtag { background: #222238; color: var(--chip-ink); border-radius: 99px; }
 .lbl { font-style: italic; font-weight: 800; }
 
 /* Knöpfe als Spiel-Pillen */
@@ -628,30 +654,30 @@ table.q th, .oldtool th { background: rgba(8,22,31,.95); }
 .oldtool .tabs button.on::after { content: ""; position: absolute; left: 50%; bottom: -6px; transform: translateX(-50%); border: 6px solid transparent; border-bottom: 0; border-top-color: #f4f4f6; }
 
 /* Suche, Eingaben, Kacheln */
-.search.big { background: rgba(8,22,31,.92); border-color: rgba(99,212,226,.3); }
-.oldtool input:not([type=checkbox]), .oldtool select { background: #0d2632; border-color: #24485a; }
-.oldtool .stat, .ans { background: rgba(19,48,62,.7); border-color: #24485a; }
+.search.big { background: rgba(14,14,20,.92); border-color: rgba(150,150,205,.3); }
+.oldtool input:not([type=checkbox]), .oldtool select { background: #1c1c28; border-color: #2c2c40; }
+.oldtool .stat, .ans { background: rgba(34,34,56,.7); border-color: #2c2c40; }
 .oldtool .stat b { font-style: italic; font-weight: 800; }
 .oldtool .tilewrap .result { font-style: italic; }
 .ans .t .k { background: rgba(255,255,255,.1); }
-.mapwrap { background: rgba(5,16,24,.7); border-color: #24485a; }
-.codebox { background: rgba(5,16,24,.7); }
+.mapwrap { background: rgba(10,10,14,.7); border-color: #2c2c40; }
+.codebox { background: rgba(10,10,14,.7); }
 ol.steps > li::before { background: var(--g-orange); color: #1d1205; }
 .totop { background: var(--g-teal); color: #04161a; }
 .totop:hover { background: var(--g-teal-hi); }
-.kbd, .search.big .count { border-color: #24485a; background: #13303e; }
+.kbd, .search.big .count { border-color: #2c2c40; background: #222238; }
 
 @media (max-width: 860px) {
-  .hbar { background: linear-gradient(90deg, rgba(20,84,104,.95) 0, rgba(11,36,49,.95) 46%, rgba(8,22,31,.95) 100%); }
+  .hbar { background: linear-gradient(90deg, rgba(53,53,82,.95) 0, rgba(27,27,38,.95) 46%, rgba(14,14,20,.95) 100%); }
   .hbar h1 { font-size: 16px; }
 }
 @media (max-width: 640px) { .hbar h1 { padding-right: 0; background: none; } }
 
 .snav .tab { font-size: 15px; padding: 11px 6px; }
-.oldtool .tilewrap { background: linear-gradient(135deg, rgba(31,120,142,.95), rgba(11,42,56,.95)); border: 1px solid rgba(99,212,226,.55); box-shadow: 0 8px 20px rgba(0,0,0,.3); }
+.oldtool .tilewrap { background: var(--h-card-hi, #23233a); border: 1px solid var(--h-line-hi, #46466a); }
 .oldtool .tilewrap .result { text-shadow: var(--g-edge); }
-.oldtool .tilewrap.good { background: linear-gradient(135deg, #1d7a4a, #0e3a26); border-color: #4bd37b; }
-.oldtool .tilewrap.badt { background: linear-gradient(135deg, #8a2f40, #3e121b); border-color: #ff6b7a; }
+.oldtool .tilewrap.good { background: #15301f; border-color: #4bd37b; }
+.oldtool .tilewrap.badt { background: #351821; border-color: #ff6b7a; }
 
 /* Karten-Dropdown mit Bildern (Gacha-Rechner) */
 .gpick{position:relative}
@@ -666,7 +692,7 @@ ol.steps > li::before { background: var(--g-orange); color: #1d1205; }
 .gp-opt[aria-selected="true"]{background:var(--accent-soft);box-shadow:inset 3px 0 0 var(--accent)}
 .gp-opt small,.gp-btn small{display:block;color:var(--ink-3);font-size:11.5px;line-height:1.2}
 .gp-name{min-width:0;overflow:hidden;text-overflow:ellipsis;line-height:1.25}
-.gp-ava{flex:none;width:40px;height:40px;border-radius:8px;object-fit:cover;background:#0b1a22;border:2px solid var(--rc,#888);display:grid;place-items:center;font:800 14px var(--f-display);color:#fff;overflow:hidden}
+.gp-ava{flex:none;width:40px;height:40px;border-radius:8px;object-fit:cover;background:#111118;border:2px solid var(--rc,#888);display:grid;place-items:center;font:800 14px var(--f-display);color:#fff;overflow:hidden}
 .gp-ava.SP{--rc:#ff5fa2}.gp-ava.UR{--rc:#ffb02e}.gp-ava.SSR{--rc:#c58cff}
 .gp-tag{margin-left:auto;flex:none;font-size:11px;font-weight:800;padding:1px 6px;border-radius:5px;color:#111;background:var(--rc,#888)}
 .gp-tag.SP{--rc:#ff5fa2}.gp-tag.UR{--rc:#ffb02e}.gp-tag.SSR{--rc:#c58cff}
@@ -933,76 +959,64 @@ img.gp-ava{border:0;background:none;border-radius:0;object-fit:contain;width:44p
   <section id="tab-tierlist" class="hb" role="tabpanel" hidden></section>
 
   <section id="tab-diamanten" class="oldtool" role="tabpanel" hidden>
-    <div class="tutbar"><button class="btn" id="tutBtn" type="button"></button></div>
-    <p class="intro">Trag ein, wie viele Diamanten du hast und was du regelmäßig bekommst. Der Rechner zeigt dir, wann du dein Ziel erreichst – oder wie viele Diamanten du an einem bestimmten Tag hast.</p>
+    <div class="dia-top"><p class="intro">Trag ein, wie viele Diamanten du hast und was du regelmäßig bekommst. Der Rechner zeigt dir, wann du dein Ziel erreichst – oder wie viele Diamanten du an einem bestimmten Tag hast.</p><div class="tutbar"><button class="btn" id="tutBtn" type="button"></button></div></div>
+    <div class="dia-bar"><div class="h-seg dia-nav" id="diaNav" role="group"><!-- Diamanten | Pull-Planer | Charakter-Planer (lib/diastand.js) --></div><div data-diareg><!-- Global | Japan (lib/diastand.js) --></div></div>
 
-    <div class="grid">
-      <section class="panel">
+    <div class="grid" id="diaGrid" data-view="dia">
+      <section class="panel full" id="standPanel">
         <h2>Dein Stand</h2>
-        <div class="fields">
-          <label class="field"><span>Diamanten jetzt</span><input id="cur" type="number" min="0" step="1"></label>
-          <label class="field"><span>Stand vom</span><input id="startDate" type="date"></label>
+        <div class="pp-tiles">
+          <div class="pp-tile pp-dia"><label class="field"><span>Diamanten jetzt</span><input id="cur" type="number" inputmode="numeric" min="0" step="1"></label><small id="curSub"></small></div>
+          <div id="ppTiles"><!-- Tickets und Pity (wird von lib/pullplan.js gefüllt) --></div>
         </div>
-        <label class="check"><input type="checkbox" id="todayDone"> Heutige Belohnungen schon abgeholt</label>
+        <div class="dia-row">
+          <label class="field"><span>Stand vom</span><input id="startDate" type="date"></label>
+          <label class="check"><input type="checkbox" id="todayDone"> Heutige Belohnungen schon abgeholt</label>
+          <p class="hint" id="kontoNote"></p>
+        </div>
         <div class="infobox" id="rollNote" hidden></div>
-        <hr class="sep">
+      </section>
+
+      <section class="panel full" id="goalPanel" data-v="dia">
+        <h2>Wann reicht es?</h2>
+        <div class="dia-two"><div>
         <div class="tabs" id="mode">
           <button data-m="goal" class="on">Wann habe ich X?</button>
           <button data-m="date">Wie viele am Tag X?</button>
         </div>
         <div id="goalBox" class="fields">
           <label class="field"><span>Ziel (Diamanten)</span><input id="goal" type="number" min="0" step="1"></label>
-          <label class="field"><span>Kosten pro Zug (optional)</span><input id="pull" type="number" min="0" step="1" placeholder="z. B. 300"></label>
+          <label class="field"><span>Kosten pro Zug (optional)</span><input id="pull" type="number" min="0" step="1" placeholder="z. B. 150"></label>
         </div>
         <div id="dateBox" class="fields" hidden>
           <label class="field"><span>Datum</span><input id="target" type="date"></label>
-          <label class="field"><span>Kosten pro Zug (optional)</span><input id="pull2" type="number" min="0" step="1" placeholder="z. B. 300"></label>
+          <label class="field"><span>Kosten pro Zug (optional)</span><input id="pull2" type="number" min="0" step="1" placeholder="z. B. 150"></label>
         </div>
-      </section>
-
-      <section class="panel">
-        <h2>Ergebnis</h2>
+        </div><div>
         <div class="tilewrap" id="out"></div>
         <div class="stats">
           <div class="stat"><span>Ø pro Tag</span><b id="sDay">–</b></div>
           <div class="stat"><span>Ø pro Woche</span><b id="sWeek">–</b></div>
           <div class="stat"><span>Ø pro 30 Tage</span><b id="sMonth">–</b></div>
         </div>
+        </div></div>
       </section>
+      <section class="panel full" id="incPanel" data-v="dia"><!-- Woher deine Diamanten kommen (wird von lib/diastand.js gefüllt) --></section>
 
-      <section class="panel full" id="charPanel">
-        <h2>Charakter-Planer</h2>
-        <div class="cp-grid">
-          <label class="field wide"><span>Charakter (nach Release sortiert)</span><select id="cpSel"></select></label>
-          <label class="field"><span>Sparen für</span><select id="cpGoal"></select></label>
-          <label class="field"><span>Tickets schon da</span><input id="cpTix" type="number" min="0" step="1"></label>
-          <label class="field"><span>Bis wann</span><input id="cpDate" type="date"></label>
-        </div>
-        <div class="cp-row">
-          <div id="cpInfo"></div>
-          <div class="tilewrap" id="cpOut"></div>
-        </div>
-        <p class="note">Kosten nach den Banner-Regeln aus deinen Spieldateien: 1 Zug = 150 Diamanten, 0,1 % pro Zug, ab Zug 91 steigend, spätestens Zug 140 sicher. Charaktere ohne Datum stecken schon in den Spieldateien, haben aber noch kein Banner – trag dann selbst ein, bis wann du sparen willst.</p>
-      </section>
+      <section class="panel full" id="ppPanel" data-v="pull"><!-- Pull-Planer (wird von lib/pullplan.js gefüllt) --></section>
+      <section class="panel full" id="charPanel" data-v="char"><!-- Charakter-Planer (wird von lib/charplan.js gefüllt) --></section>
+      <details class="panel full dia-fold" data-v="dia pull char"><summary><h2 data-fold="bannerPanel"></h2></summary>
+        <section id="bannerPanel"><!-- Banner-Plan (wird von lib/charplan.js gefüllt) --></section>
+      </details>
+      <details class="panel full dia-fold" data-v="dia"><summary><h2 data-fold="evPanel"></h2></summary>
+        <section id="evPanel"><!-- Events einrechnen (wird von lib/diaev.js gefüllt) --></section>
+      </details>
+      <details class="panel full dia-fold" data-v="dia pull"><summary><h2 data-fold="pkPanel"></h2></summary>
+        <section id="pkPanel"><!-- Echtgeld-Packs (wird von lib/packs.js gefüllt) --></section>
+      </details>
 
-      <section class="panel full" id="pkPanel"><!-- Echtgeld-Packs (wird von lib/packs.js gefüllt) --></section>
-      <section class="panel full" id="ppPanel"><!-- Pull-Planer (wird von lib/pullplan.js gefüllt) --></section>
-
-      <section class="panel full" id="bannerPanel">
-        <h2>Banner-Plan</h2>
-        <div class="toolrow"><p class="hint" id="bpMeta" style="margin:0"></p><label class="check"><input type="checkbox" id="bpOld"> Vergangene Banner zeigen</label></div>
-        <div class="warnbox" id="bpWarn" hidden></div>
-        <div class="tablewrap"><table class="bp"><thead><tr><th>Zeitraum</th><th>Charakter</th><th>Banner</th><th>Status</th><th></th></tr></thead><tbody id="bpBody"></tbody></table></div>
-        <details><summary>Alle Charaktere aus den Bannern (<span id="chCount"></span>)</summary>
-          <div class="tablewrap"><table class="bp"><thead><tr><th>Charakter</th><th>Erstes Banner</th><th class="num">Banner bisher</th><th>Nächstes Banner</th></tr></thead><tbody id="chBody"></tbody></table></div>
-        </details>
-        <p class="note">Die Banner kommen direkt aus deinen Spieldateien (cardlotteryconfig). Mit „Bis dahin sparen“ rechnet der Rechner bis zum letzten Tag des Banners.</p>
-      </section>
-
-      <section class="panel full" id="evPanel"><!-- Events einrechnen (wird von lib/diaev.js gefüllt) --></section>
-
-      <section class="panel full">
-        <h2>Einnahmen</h2>
+      <details class="panel full dia-fold" id="incFold" data-v="dia">
+        <summary><h2>Einnahmen</h2></summary>
         <div class="tablewrap">
           <table class="src">
             <thead><tr><th>Quelle</th><th class="num">Diamanten</th><th>Wie oft</th><th>Wann</th><th>Aktiv</th><th></th></tr></thead>
@@ -1013,22 +1027,24 @@ img.gp-ava{border:0;background:none;border-radius:0;object-fit:contain;width:44p
         <button class="btn" id="loadPreset" type="button"></button>
         <span class="hint" id="presetSrc"></span>
         <p class="note">Die Startwerte sind nur Beispiele – ersetz sie durch das, was du im Spiel wirklich bekommst. Ausgaben trägst du als negative Zahl ein (z. B. −300 wöchentlich für einen festen Zug).</p>
-      </section>
+      </details>
 
-      <section class="panel full">
-        <h2>Verlauf</h2>
+      <details class="panel full dia-fold" data-v="dia">
+        <summary><h2>Verlauf</h2></summary>
         <div id="chart"></div>
-      </section>
+      </details>
 
-      <section class="panel full" id="msCard">
-        <h2 id="msTitle">Meilensteine</h2>
+      <details class="panel full dia-fold" id="msCard" data-v="dia">
+        <summary><h2 id="msTitle">Meilensteine</h2></summary>
         <div class="tablewrap"><table class="ms"><tbody id="msBody"></tbody></table></div>
-      </section>
+      </details>
     </div>
     </section>
 
   <section id="tab-gacha" class="oldtool" role="tabpanel" hidden>
     <p class="intro">Wähl den Charakter, den du willst. Der Rechner zeigt dir, wie viele Züge und Diamanten du im Schnitt, mit Pech und im schlimmsten Fall brauchst – und wann du das mit deinen Einnahmen zusammen hast.</p>
+
+    <div data-diareg><!-- Global | Japan (lib/diastand.js) --></div>
 
     <div class="grid">
       <section class="panel">
@@ -1050,14 +1066,14 @@ img.gp-ava{border:0;background:none;border-radius:0;object-fit:contain;width:44p
         <h3>Dein Stand im Banner</h3>
         <div class="fields">
           <label class="field"><span>Gewünschte Kopien</span><input id="gCopies" type="number" min="1" max="10" step="1"></label>
-          <label class="field"><span>Pity (Züge seit letztem Treffer)</span><input id="gPity" type="number" min="0" step="1"></label>
+          <label class="field"><span><b id="gPityKind"></b> Pity (Züge seit letztem Treffer)</span><input id="gPity" type="number" min="0" step="1"></label>
           <label class="field"><span>Kopien schon im Besitz</span><input id="gOwned" type="number" min="0" max="10" step="1"></label>
           <label class="field"><span id="gTkLbl"></span><input id="gTickets" type="number" min="0" step="1"></label>
           <label class="field"><span>Diamanten jetzt</span><input id="gDia" type="number" min="0" step="1"></label>
           <label class="field"><span id="gMilkLbl"></span><input id="gMilk" type="number" min="0" step="1"></label>
           <label class="field"><span id="gVouchLbl"></span><input id="gVouch" type="number" min="0" step="1"></label>
         </div>
-        <p class="note" style="margin-top:0">Jede Milch zählt als eine Kopie (20 Gutscheine = 1 Milch), die erste Kopie musst du aber ziehen. Tickets zählen je 150 Diamanten, gelten aber nur für ihr eigenes Banner.</p>
+        <p class="note" id="gMilkNote" style="margin-top:0">Jede Milch zählt als eine Kopie (20 Gutscheine = 1 Milch), die erste Kopie musst du aber ziehen. Tickets zählen je 150 Diamanten, gelten aber nur für ihr eigenes Banner.</p>
         <label class="check" id="gLostWrap"><input type="checkbox" id="gLost"> Letzte 50/50 verloren (nächstes SSR ist sicher dein Wunsch… siehe unten)</label>
         <p class="note" id="gDiaNote"></p>
       </section>
@@ -1154,7 +1170,7 @@ function showTab() {
   if (art) art.hidden = !am;
   HFHLade.zeige();
 }
-document.querySelectorAll(".tab[data-tab]").forEach((x) => x.addEventListener("click", () => { location.hash = x.dataset.tab; }));
+document.querySelectorAll(".tab[data-tab]").forEach((x) => x.addEventListener("click", () => HFHLade.geh(x.dataset.tab)));
 window.addEventListener("hashchange", showTab);
 
 rahmen();
@@ -1190,7 +1206,12 @@ showTab();
     if (e.key === "Enter" || e.key === " ") { e.preventDefault(); document.activeElement.click(); }
     if (e.key === "Escape") { openLd(false); ldBtn.focus(); }
   });
-  addEventListener("hashchange", () => { if (HFHLade.wiederholt()) return; chrome(); scrollTo({ top: 0 }); });
+  // Eine neue Seite beginnt oben. „Zurück“ führt an die Stelle, an der man war (Spielerliste, Spieler, zurück zur Liste): dieser Eintrag im Verlauf
+  // trägt schon ein Zeichen, oder die Hülle sagt, dass sie gerade zurückgeht
+  const hoehe = {}, zurueck = () => { if (history.state && history.state.wiki) return true; try { return parent !== window && !!parent.HFHShell.back(); } catch (e) { return false; } };
+  const zeichen = () => { try { history.replaceState(Object.assign({ wiki: 1 }, history.state), ""); } catch (e) {} };
+  addEventListener("scroll", () => { hoehe[location.hash] = scrollY; }, { passive: true }); zeichen();
+  addEventListener("hashchange", () => { if (HFHLade.wiederholt()) return; const h = location.hash, y = zurueck() && hoehe[h] || 0; zeichen(); chrome(); scrollTo({ top: 0 }); if (y) HFHLade.dann(() => { if (location.hash === h) scrollTo({ top: y }); }); });
   const btn = $("#toTop");
   const upd = () => btn.classList.toggle("on", scrollY > 600);
   addEventListener("scroll", upd, { passive: true }); upd();
@@ -1212,11 +1233,17 @@ showTab();
   });
   const suche = () => HFHLade.hole("search").catch(() => {});   // klappt es nicht, noch einmal beim Antippen des Felds
   $("#wikiSearch").addEventListener("focus", suche);
+  // Suche öffnen: „/“, Strg+K und die letzte Zeile der Hub-Suche (die gibt ihr Wort q mit). Im Hub hat die Startseite keine Kopfzeile: dort öffnet
+  // sich die Suche des Hubs, und nur mit einem Wort von dort kommt die Zeile des Wikis hervor (hub/theme.css), bis zur nächsten Seite
+  const sucheAuf = (q) => {
+    const i = $("#wikiSearch"); if (q) { document.body.classList.add("sucht"); i.value = q; }
+    if (!i.offsetParent) try { return parent.HFHSearch.open(); } catch (e) {}
+    i.focus(); i.select(); if (q) { scrollTo({ top: 0 }); i.dispatchEvent(new Event("input")); }
+  };
+  window.hfhSuche = (q) => (q ? HFHLade.dann(() => sucheAuf(q)) : sucheAuf());   // mit einem Wort erst, wenn die Seite steht (der Aufbau nimmt „sucht“ wieder weg)
   addEventListener("keydown", (e) => {
     if (e.key === "Escape") setNav(false);
-    if (e.key === "/" && !/^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement.tagName)) {
-      e.preventDefault(); $("#wikiSearch").focus();
-    }
+    if (e.key === "/" && !/^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement.tagName) || (e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k") { e.preventDefault(); hfhSuche(); }
   });
 })();
 </script>
@@ -1226,6 +1253,7 @@ showTab();
 <script src="lib/relorder.js"></script>
 <script src="lib/builder.js"></script>
 <script src="lib/codes.js"></script>
+<script src="lib/evlist.js"></script>
 <script src="lib/wiki.js"></script>
 <script>HFHLade.schreib();</script>
 <script>HFHLade.los();</script>

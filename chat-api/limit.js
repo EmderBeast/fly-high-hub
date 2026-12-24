@@ -4,6 +4,7 @@
 //
 //   const t = await take(db, wer, "share", 40);          null = Grenze erreicht, sonst {n, left, back, run}
 //   const t = await take(db, wer, "chat-min", 3, 60e3);  3 je Minute (feste Zeitfenster)
+//   const t = await take(db, wer, "teams", 1000, DAY, 16); 16 auf einmal zählen: alle oder keins
 //   return t.run(async () => { … });                     danach speichern: wirft die Arbeit einen Fehler, zählt der Versuch nicht
 //   await t.back();                                      nichts passiert (z. B. Speicher voll): wieder abziehen
 //   wer = Hub-Konto-ID, "all" für alle zusammen oder ohne Konto  await anon(req, db, "share")
@@ -14,7 +15,7 @@
 // benutzt. Abgelaufene Zähler löscht der erste Aufruf des nächsten Tages (/legal/#privacy).
 // Tests: tools/client/limit-test.mjs
 const DAY = 864e5;
-const SCHEMA = [
+export const SCHEMA = [
   `CREATE TABLE IF NOT EXISTS rate_limits (who TEXT NOT NULL, k TEXT NOT NULL, slot INTEGER NOT NULL, n INTEGER NOT NULL, ends INTEGER NOT NULL, PRIMARY KEY (who, k, slot)) WITHOUT ROWID`,
   `CREATE INDEX IF NOT EXISTS rate_limits_ends ON rate_limits(ends)`,
   `CREATE TABLE IF NOT EXISTS rate_salt (day INTEGER PRIMARY KEY, s TEXT NOT NULL)`
@@ -34,15 +35,15 @@ async function ensure(db) {
 }
 const hex = b => [...new Uint8Array(b)].map(x => x.toString(16).padStart(2, "0")).join("");
 
-/** Zählt eins dazu, wenn die Grenze noch nicht erreicht ist. ms = Länge des Zeitfensters (Tag = Kalendertag in UTC). */
-export async function take(db, who, k, max, ms = DAY) {
+/** Zählt `by` dazu (meist eins), wenn die Grenze damit nicht überschritten wird. ms = Länge des Zeitfensters (Tag = Kalendertag in UTC). */
+export async function take(db, who, k, max, ms = DAY, by = 1) {
   await ensure(db);
   const slot = Math.floor(Date.now() / ms);
-  const r = await db.prepare(`INSERT INTO rate_limits (who, k, slot, n, ends) SELECT ?1, ?2, ?3, 1, ?4 WHERE ?5 > 0
-    ON CONFLICT(who, k, slot) DO UPDATE SET n = n + 1 WHERE n < ?5 RETURNING n`).bind(who, k, slot, (slot + 1) * ms, max).first();
+  const r = await db.prepare(`INSERT INTO rate_limits (who, k, slot, n, ends) SELECT ?1, ?2, ?3, ?6, ?4 WHERE ?6 <= ?5
+    ON CONFLICT(who, k, slot) DO UPDATE SET n = n + ?6 WHERE n + ?6 <= ?5 RETURNING n`).bind(who, k, slot, (slot + 1) * ms, max, by).first();
   if (!r) return null;
   let given = null;   // jeder Versuch lässt sich nur einmal abziehen
-  const back = () => given ||= db.prepare(`UPDATE rate_limits SET n = n - 1 WHERE who = ? AND k = ? AND slot = ? AND n > 0`).bind(who, k, slot).run()
+  const back = () => given ||= db.prepare(`UPDATE rate_limits SET n = n - ?4 WHERE who = ?1 AND k = ?2 AND slot = ?3 AND n >= ?4`).bind(who, k, slot, by).run()
     .then(() => null, e => console.log(`[limit] ${k} nicht abgezogen: ${e && e.message}`));
   const run = async work => { try { return await work(); } catch (e) { await back(); throw e; } };
   return { n: r.n, left: Math.max(0, max - r.n), back, run };

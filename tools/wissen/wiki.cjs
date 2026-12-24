@@ -1,5 +1,5 @@
 // Wiki-Teil des Bot- und Web-Chat-Wissens: ein Eintrag je Spieler, Memory, Coach, Bond, Kollektion, Schule und Exercising-Frage,
-// dazu Banner-/Release-Plan (Global + JP) und Geschenkcodes. Quelle: wiki/lib/{exercising,hfh-data,release,codes,wiki}.js.
+// dazu Banner-/Release-Plan (Global + JP), Memory-Banner (Global) und Geschenkcodes. Quelle: wiki/lib/{exercising,hfh-data,release,membanner,codes,wiki}.js.
 // (bis 22.12.2026 tools/hub-wissen.cjs im Bot-Ordner, dort von Hand gestartet)
 "use strict";
 const fs = require("fs");
@@ -11,7 +11,7 @@ module.exports = (dir) => {
 const rd = (f) => fs.readFileSync(path.join(dir, f), "utf8");
 const ctx = {}; ctx.window = ctx; vm.createContext(ctx);
 // aus wiki.js kommt nur die Liste HFH_JPCHG am Anfang, der Rest der Datei hört ohne die Seite von selbst auf
-for (const f of ["wiki/lib/hfh-data.js", "wiki/lib/release.js", "wiki/lib/relorder.js", "wiki/lib/codes.js", "wiki/lib/wiki.js"]) vm.runInContext(rd(f), ctx);
+for (const f of ["wiki/lib/hfh-data.js", "wiki/lib/release.js", "wiki/lib/membanner.js", "wiki/lib/relorder.js", "wiki/lib/codes.js", "wiki/lib/wiki.js"]) vm.runInContext(rd(f), ctx);
 const D = ctx.HFH_RAW, REL = ctx.HFH_REL, CODES = ctx.HFH_CODES, JPC = ctx.HFH_JPCHG, spiel = require("./spiel.cjs")(dir);
 const html = rd("wiki/lib/exercising.js");
 
@@ -85,7 +85,22 @@ for (const c of D.characters) {
   const variant = (c.name.match(/\(([^)]+)\)/) || [])[1] || "";
   add("player", n, L.join("\n"), `${c.pos} ${c.rarity} ${c.school} ${variant} ${(r && r.n && r.n.ja) || ""}`);
 }
-for (const m of D.memories) add("memory", `${m.name} (memory)`, `Memory ${m.name} – ${m.rarity} ${m.pos || ""}: ${fill(m.desc, m.params)} (values per star level separated by /)${spiel.memory(m.id)}${jpChange(JPC.mems[m.id])}${notGl([m.id % 10000])}`, "memory memories");
+// Memory-Banner (Supreme) in Global, aus den Spieltabellen: je Memory seine Termine, dazu eine Liste ab dem Stand der Daten
+const MB = ctx.HFH_MEMB.gl, mbDays = (b) => `${day(b.s)} – ${day(b.e)}`, memOf = new Map(D.memories.map((m) => [m.id, m])), mname = (id) => (memOf.has(id) ? memOf.get(id).name : `Memory of ${cname(id % 10000)}`);
+const mbOf = (id) => { const l = MB.filter((b) => b.m.includes(id)); return l.length ? ` Memory banner in Global: ${l.map((b) => mbDays(b) + (b.sel ? " (selection banner)" : "")).join("; ")}.` : ""; };
+add("banner", "Memory banners (Supreme Memory) in Global: running and coming", `Memory banners in Global with an end date on or after ${ctx.HFH_MEMB.made} (date of the game data). Compare with today: a banner is running if today is between its two dates.\n` +
+  MB.filter((b) => day(b.e) >= ctx.HFH_MEMB.made).sort((x, y) => (x.s < y.s ? -1 : 1)).map((b) => `- ${mbDays(b)}: ${b.sel ? `selection banner, one of ${b.m.length} memories of your choice: ` : ""}${b.m.map(mname).join(", ")}`).join("\n") +
+  "\nThe Memory banner of a new SP player starts on the same day as the banner of the player and runs as long. Later ones are not in the game data yet. Odds, pity and cost of a Memory banner: entry \"Banner odds, pity, cost and milestone rewards\".",
+  "memory memories banner banners supreme recruit next upcoming coming running current when schedule dates memory-banner nächstes kommendes läuft gerade wann welche termine");
+chunks[chunks.length - 1].need = ["\\bmem(s|or(y|ies))?\\b|erinnerung"];   // "current banner", "banner schedule" ohne Memory fragt nach den Spielern
+// Welche Banner in Japan laufen und kommen (24.12.2026). Vorher kam auf "next banner in japan" irgendeine Karte, die Termine stehen sonst nur auf der Banner-Seite
+const JPNEW = banners.jp.filter((b) => !b.e || day(b.e) >= addDays(REL.made, -30));
+add("banner-jp", "Banners in Japan: running, coming and the last ones", `Banners of the Japanese server with their dates (Japan time), from the game files. Compare with today: a banner is running if today is between its two dates.\n` +
+  JPNEW.map((b) => `- ${day(b.s)} – ${b.e ? day(b.e) : "no end date"}: ${b.c.length > 3 ? `${b.name}, you choose one of ${b.c.length} players: ` : `${b.kind} `}${b.c.map(cname).join(", ")}`).join("\n") +
+  "\nLater ones are not in the game data yet. Memory banners of Japan are not in this list. Odds, pity and cost in Japan: entry \"Banner odds, pity, cost and milestone rewards in Japan\". What comes to Global: entry \"Upcoming SP cards in Global\".",
+  "banner banners japan jp japanese server sp ur select running current now next upcoming coming new card cards player when schedule dates last nächstes nächste kommendes kommt läuft gerade jetzt neue karte wann welche termine");
+chunks[chunks.length - 1].need = ["\\b(jp|japan\\w*)\\b"];
+for (const m of D.memories) add("memory", `${m.name} (memory)`, `Memory ${m.name} – ${m.rarity} ${m.pos || ""}: ${fill(m.desc, m.params)} (values per star level separated by /)${spiel.memory(m.id)}${jpChange(JPC.mems[m.id])}${notGl([m.id % 10000])}${mbOf(m.id)}`, "memory memories");
 for (const c of D.coaches) add("coach", `${c.name} (coach)`, `Coach ${c.name}, ${c.school}: ${fill(c.desc, c.params)} (values per level separated by /)${ctx.HFH_COACH_JP[c.id] ? `\nOnly in Japan so far${c.jp ? ` (since ${c.jp})` : ""}, not on Global yet.` : ""}`, "coach coaches " + c.school);
 // Bonds, die im Spiel anders heißen als in den Daten der Seite: Beide Namen müssen gefunden werden
 const INGAME = { 1007: "KARASUNO Senior Year", 1024: "SEIJOH's Senior Year Pillars" }, ingame = (b) => (INGAME[b.id] ? ` (in the game: "${INGAME[b.id]}")` : "");
@@ -144,7 +159,7 @@ ${Object.entries(COUNTER).map(([sp, own]) => `- ${sp}: ${CC_ORDER.filter((x) => 
 In the game you see it before the match under "Opponent Specialty". If it shows something else on your stage, go by the game.`, "cc club contest boss school schools week opponent specialty weakness counter which team to bring gegner schule schulen woche reihenfolge dran");
 
 const codes = CODES ? { date: CODES.date, active: CODES.new, old: CODES.old, expired: CODES.exp } : null;
-if (codes) add("codes", "Gift codes (Global)", `Gift codes Global (as of ${codes.date}), [code, reward kind, amount, date]. Newest: ${codes.active.map((x) => `${x[0]} (${x[2]} ${x[1]}, ${x[3]})`).join("; ")}. Older (may still work): ${codes.old.map((x) => x[0]).join(", ")}. Expired: ${codes.expired.map((x) => x[0]).join(", ")}. Reward kinds: mem = Memory Recruit Tickets, sp = SP tickets, dia = diamonds, ur/ssr = recruit tickets, rad = radiance.`, "code codes gift redeem");
+if (codes) add("codes", "Gift codes (Global)", `Where to enter a code in the game: open the settings (cog, top left), tap the yellow "Gift Code" button at the bottom, paste the code, confirm. The reward comes by mail. No account level needed, only the tutorial. Every code works once per account and expires after a while. Errors: "Gift Code already used", "has expired", "does not exist" (typo, capital letters count), "Same type of Gift Code already used" (you had one of the same kind). Japan has its own codes and calls the button 交換コード; 引き継ぎコード is only for moving to a new phone. Gift codes Global (as of ${codes.date}), [code, reward kind, amount, date]. Newest: ${codes.active.map((x) => `${x[0]} (${x[2]} ${x[1]}, ${x[3]})`).join("; ")}. Older (may still work): ${codes.old.map((x) => x[0]).join(", ")}. Expired: ${codes.expired.map((x) => x[0]).join(", ")}. Reward kinds: mem = Memory Recruit Tickets, sp = SP tickets, dia = diamonds, ur/ssr = recruit tickets, rad = radiance.`, "code codes gift redeem geschenkcode geschenkcodes gutscheincode einlösen");
 
-return { hubVersion: D.version, relMade: REL.made, lag: LAG, ccOrder: CC_ORDER, ccSpec: CC_SPEC, ccCounter: COUNTER, banners, release, chunks };
+return { hubVersion: D.version, relMade: REL.made, coachJp: ctx.HFH_COACH_JP, lag: LAG, ccOrder: CC_ORDER, ccSpec: CC_SPEC, ccCounter: COUNTER, banners, release, chunks, mem: { made: ctx.HFH_MEMB.made, gl: MB, name: mname } };
 };

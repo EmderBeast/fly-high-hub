@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>HFH Calculator + Events</title>
-<meta name="description" content="Diamonds, tickets and pulls per banner for Haikyu Fly High (Global). Same table as the HFH Public Calculator v5.10, with events counted and the days updating by themselves.">
+<meta name="description" content="Diamonds, tickets and pulls per banner for Haikyu Fly High (Global). The table of the HFH Public Calculator v5.10 with the numbers of the Fly High Hub: events counted, days updating by themselves.">
 <link rel="icon" href="/favicon-32.png">
 <style>
   :root { --dia:#a2c4c9; --ur:#ea9999; --ur2:#e06666; --sp:#93c47d; --sp2:#76a5af; --cof:#d0e0e3; --mem:#f6b26b; --mem2:#ffe599; --inp:#b4a7d6; --blank:#434343; --grid:#000; }
@@ -21,7 +21,7 @@
   .bar label input { vertical-align:-2px; margin:0 4px 0 0; }
   .wrap { display:flex; align-items:flex-start; gap:14px; padding:10px 12px; }
   .left { flex:0 0 auto; display:flex; flex-direction:column; gap:10px; }
-  .main { flex:1 1 auto; overflow:auto; }
+  .main { flex:1 1 auto; min-width:0; overflow:auto; }
   table.x { border-collapse:collapse; background:#fff; }
   table.x td, table.x th { border:1px solid var(--grid); padding:2px 5px; height:21px; white-space:nowrap; text-align:center; }
   table.x th { font-weight:bold; }
@@ -32,12 +32,13 @@
   input.n, select.n, input.d { width:100%; min-width:62px; border:0; background:transparent; font:inherit; text-align:center; padding:0; }
   input.n:focus, select.n:focus, input.d:focus { outline:2px solid #00ff00; }
   td.in { background:var(--inp); }
-  td.in.hot { background:#000; } td.in.hot input { color:#fff; }
+  td.in.mine { background:#fff; } td.in.hot { background:#000; } td.in.hot input { color:#fff; }
   td.neg { background:#e06666 !important; }
   .h-dia { background:var(--dia); } .h-ur { background:var(--ur); } .h-ur2 { background:var(--ur2); } .h-sp { background:var(--sp); } .h-sp2 { background:var(--sp2); }
   .h-cof { background:var(--cof); } .h-mem { background:var(--mem); } .h-mem2 { background:var(--mem2); } .h-ev { background:#cfe2f3; } .h-grey { background:#d9d9d9; }
   tr.done td { background:#b7b7b7 !important; color:#555; }
-  td.conf { background:#b6d7a8; } td.spec { background:#ea9999; } td.unk { color:#666; }
+  .conf { background:#b6d7a8; } .est { background:#ffe599; } .spec { background:#ea9999; } td.unk { color:#666; }
+  .key span { padding:1px 6px; border:1px solid #000; }
   td.c1 { background:#93c47d; } td.c3 { background:#6d9eeb; } td.c5 { background:#8e7cc3; } td.c7 { background:#f1c232; } td.c9 { background:#cc0000; color:#fff; } td.c11 { background:#ff00ff; }
   td.auto input::placeholder { color:#5b3fa8; opacity:1; }
   .tbls { display:flex; flex-direction:column; gap:10px; }
@@ -51,17 +52,18 @@
   .read h3 { margin:10px 0 4px; } .read li { margin:2px 0; }
   .note { font-size:11px; color:#444; padding:2px 6px; white-space:normal; max-width:280px; text-align:left; }
   #toast { position:fixed; left:50%; bottom:18px; transform:translateX(-50%); background:#222; color:#fff; padding:7px 14px; border-radius:4px; display:none; z-index:9; }
-  @media (max-width: 900px) { .wrap { flex-direction:column; } .left { width:100%; } }
+  @media (max-width: 900px) { .wrap { flex-direction:column; align-items:stretch; } .left { max-width:100%; overflow:auto; } }
 </style>
 </head>
 <body>
 <header>
   <h1>HFH Calculator + Events</h1>
-  <span class="sub">Table and formulas from the community sheet "HFH Public Calculator v5.10" by JoaoFKY · Global</span>
+  <span class="sub">Table from the community sheet "HFH Public Calculator v5.10" by JoaoFKY, numbers from the Fly High Hub · Global</span>
   <span class="st" id="status">Loading data …</span>
 </header>
 <div class="bar">
   <label><input type="checkbox" id="showDone">Show finished banners</label>
+  <button id="bGame" hidden>Use my last login</button>
   <button id="bCopy" title="Copies all your numbers as text (backup / other device)">Copy backup</button>
   <button id="bPaste" title="Paste a backup you copied before">Paste backup</button>
   <button id="bXlsx" title="Excel / Google Sheets version">Excel file</button>
@@ -83,27 +85,27 @@
   <ul>
     <li>Purple cells are yours: enter your current diamonds, tickets, pity and vouchers on the left, then the pulls you plan per banner (UR Pulls, SP Pulls, Memory Pulls). Everything is saved in this browser only.</li>
     <li><b>Last Updated</b> is today by default. The page counts all income from today up to each banner's last day, so you never have to change the days by hand. Fill in a date only if your numbers are from another day.</li>
-    <li><b>Events</b>: the page loads the Fly High Hub event list every time you open it and counts the free rewards (check-in, stars, stages, rank, free chain rows, event shop SP tickets). Known events are marked <i>Confirmed</i>. After that it repeats Match Streak 2v2, Match Streak 3v3 and Character Events every 14 days (<i>Prediction</i>). While events are counted, the flat values marked with an event type in the reward tables (e.g. Character Event 775) are not counted for those days, so nothing is counted twice.</li>
-    <li><b>Banners</b> come from the Hub release plan (confirmed). After the last confirmed banner the community speculation from the original sheet follows (red name cell).</li>
+    <li><b>Same numbers everywhere</b>: this page, the diamond calculator and pull planner of the Hub and the HFH Client count with the same rules. Same input, same result.</li>
+    <li><b>Events</b>: the page loads the Fly High Hub event list every time you open it and counts the free rewards (check-in, stars, stages, rank, free chain rows, event shop tickets). Announced events are marked <i>Confirmed</i>, expected ones <i>Prediction</i>. While an event runs it replaces the flat value with the same event type in the income tables, on all other days the flat value counts. Both can be switched off in the Events box.</li>
+    <li><b>Banners</b>: <span class="key"><span class="conf">green</span></span> has a fixed date in the game, <span class="key"><span class="est">yellow</span></span> is estimated from the release in Japan, <span class="key"><span class="spec">red</span></span> is speculation from the original sheet, mostly reruns. "Show forecast banners: No" hides yellow and red ones without a plan. When a forecast gets its fixed date, your planned pulls move along.</li>
+    <li><b>Pulls</b> use tickets first, then diamonds (150 for SP and UR, 100 for Memory). Tickets you get back at pull 10 and 50 are used right away. If diamonds are missing, "Diamonds Left" shows how many, in red.</li>
+    <li><b>Chance</b> is the exact chance for at least one copy with these pulls and your pity, from the rates in the game files. <b>Total Copies</b> counts as in the original sheet: one copy each time you reach your "Expected UR/SP pull rate" (105 pulls on average, 140 at the latest), plus the free copy at pull 200, coffee milks and the copies you had.</li>
     <li>Owned Copies: type how many copies you already have at a banner's first appearance. Later reruns of the same character continue automatically (purple number).</li>
     <li>"Copy backup" puts all your numbers on the clipboard; on another device use "Paste backup".</li>
   </ul>
   <h3>Changes compared to v5.10</h3>
   <ul>
-    <li>Events and predictions are counted (switch in the Events box), the date updates itself every day.</li>
-    <li>SP tickets were only counted every second banner row; now per date.</li>
-    <li>UR tickets: Bonus Training was counted twice (0.5 per week); now 1 every 2 weeks + Challenge Store on the 7th.</li>
-    <li>Memory pulls: banner memory tickets were counted twice when buying memory tickets.</li>
-    <li>UR banners used SP pulls and SP pity; now UR pulls and UR pity.</li>
-    <li>Owned Copies only worked when a character appeared exactly twice; now for any number of reruns.</li>
-    <li>Monthly rank-ups on the 15th are counted.</li>
-    <li>Character Event 775 is only a flat guess; real free rewards are about 125–325 diamonds + 10 SP tickets (counted from the event data when events are on).</li>
+    <li>Income is counted day by day (weekly on Monday, every 2 weeks on Wednesday, monthly on its day) instead of by weeks and months.</li>
+    <li>Events and predictions are counted, the date updates itself every day.</li>
+    <li>The default amounts are those of the Hub: Character Event 125 diamonds + 10 SP + 5 Memory tickets instead of 775 diamonds (from the game files), Exercising 45 instead of 75 every 20 hours (estimate). Every amount can be changed.</li>
+    <li>SP tickets, UR pulls, UR pity, memory tickets and Owned Copies count on every row.</li>
+    <li>The Excel file still has the formulas of the original sheet, so its numbers differ a little from this page.</li>
   </ul>
   <p class="note">Credits: original sheet and formulas by JoaoFKY. This page is made by the Fly High Hub and is not an official Garena tool.</p>
 </div></details>
 <div id="toast"></div>
 
-<script src="calc.js"></script>
+<script src="../wiki/lib/diacore.js"></script><script src="calc.js"></script>
 <script src="spec.js"></script>
 <script>
 (function () {
@@ -112,119 +114,111 @@
   const $ = (id) => document.getElementById(id);
   const fmt = (v) => v == null || v === "" ? "" : (+v).toLocaleString("en-US");
   const esc = (s) => String(s == null ? "" : s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  const day = (ms) => { const d = new Date(ms); return Math.round(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) / 864e5); };
   const fd = (n) => { const d = new Date(n * 864e5); return String(d.getUTCDate()).padStart(2, "0") + "/" + String(d.getUTCMonth() + 1).padStart(2, "0") + "/" + d.getUTCFullYear(); };
   const toast = (t) => { const e = $("toast"); e.textContent = t; e.style.display = "block"; clearTimeout(toast.t); toast.t = setTimeout(() => { e.style.display = "none"; }, 2500); };
 
-  // ---------- Zustand (nur im Browser)
-  function load() {
-    const d = C.defaults();
-    try { const s = JSON.parse(localStorage.getItem(KEY) || "null"); if (s && typeof s === "object") return merge(d, s); } catch (e) {}
-    return d;
-  }
-  function merge(d, s) {
-    for (const k of Object.keys(d)) if (s[k] !== undefined) {
-      if (["D", "S", "M", "U"].includes(k)) { if (Array.isArray(s[k])) d[k] = s[k].map((r) => ({ src: String(r.src || ""), f: C.FREQS.includes(r.f) ? r.f : "Daily", v: +r.v || 0, k: C.EVK.includes(r.k) ? r.k : "" })); }
-      else if (k === "pulls") { if (s.pulls && typeof s.pulls === "object") d.pulls = s.pulls; }
-      else d[k] = s[k];
-    }
-    return d;
-  }
-  let st = load();
+  // ---------- Zustand (nur im Browser). Gespeichert wird erst, wenn jemand etwas ändert
+  const read = (k) => { try { return JSON.parse(localStorage.getItem(k) || "null"); } catch (e) { return null; } };
+  let st = C.load(read(KEY));
   const save = () => { try { localStorage.setItem(KEY, JSON.stringify(st)); } catch (e) {} };
 
   // ---------- Daten aus dem Hub (bei jedem Öffnen und jeden Tag neu, Cache-Brecher = heutiges Datum)
-  let ev = { rows: [], evs: [] }, bl = [], dataInfo = "", today = C.todayLocal(), REL = null, EVT = null;
+  let plan = null, rows = [], dataInfo = "", today = C.todayLocal(), D = null, names = new Map();
+  const nameOf = (id) => names.get(String(id)) || "";
   const loadScript = (src) => new Promise((ok) => { const s = document.createElement("script"); s.src = src; s.onload = () => ok(true); s.onerror = () => ok(false); document.head.appendChild(s); });
   async function loadData() {
     today = C.todayLocal();
-    const v = C.iso(today);
-    window.HFH_EVENTS = undefined; window.HFH_REL = undefined;
-    const [a, b] = await Promise.all([loadScript("../wiki/lib/events.js?d=" + v), loadScript("../wiki/lib/release.js?d=" + v)]);
-    EVT = a ? window.HFH_EVENTS : null; REL = b ? window.HFH_REL : null;
+    const v = C.iso(today), G = { ev: "HFH_EVENTS", rel: "HFH_REL", mem: "HFH_MEMB", pred: "HFH_EVPRED" }, F = { ev: "events.js", rel: "release.js", mem: "membanner.js", pred: "evpred.js" };
+    for (const k in G) window[G[k]] = undefined;
+    await Promise.all(Object.keys(F).map((k) => loadScript(`../wiki/lib/${F[k]}?d=${v}`)));
+    D = { spec: window.HFH_CALC_SPEC || [], name: nameOf }; for (const k in G) D[k] = window[G[k]] || null;
+    names = new Map(((D.rel && D.rel.chars) || []).map((c) => [String(c.id), (c.n && (c.n.en || c.n.ja)) || ""]));
     rebuildData();
   }
   function rebuildData() {
+    if (!D) return;
     const LU = st.lu ? C.dn(st.lu) : today;
-    const chars = (REL && REL.chars) || [], byId = new Map(chars.map((c) => [String(c.id), c]));
-    const cn = (id) => { const c = byId.get(String(id)); return c ? (c.n && (c.n.en || c.n.jp)) || "" : ""; };
-    const from = Math.min(LU, today) - (st.showDone ? 60 : 0);
-    ev = EVT ? C.events(EVT.gl, cn, { from, predTo: C.dn("2028-09-30") }) : { rows: [], evs: [] };
-    bl = C.banners(REL || { gl: [] }, cn, window.HFH_CALC_SPEC || [], from);
-    const ok = !!(EVT && REL), lastConf = bl.filter((b) => b.st === "conf").reduce((m, b) => Math.max(m, b.last), 0);
-    dataInfo = ok ? "Hub data loaded · banners confirmed until " + fd(lastConf) : "Could not load Hub data, events and confirmed banners are missing";
-    $("status").className = "st" + (ok ? "" : " warn");
+    plan = C.plan(st, D.ev, D.pred, LU);
+    rows = D.rel ? C.banners(D, LU - (st.showDone ? 60 : 0), today) : [];
+    if (rows.length) C.settle(st, rows);
+    const missing = [["ev", "events"], ["rel", "banners"], ["mem", "memory banners"], ["pred", "event predictions"]].filter(([k]) => !D[k]).map((x) => x[1]), last = rows.filter((b) => b.st === "conf").reduce((m, b) => Math.max(m, b.last), 0);
+    dataInfo = missing.length ? "Could not load from the Hub: " + missing.join(", ") + ". Reload the page to try again." : "Hub data loaded · banners fixed until " + fd(last);
+    $("status").className = "st" + (missing.length ? " warn" : "");
   }
 
   // ---------- Linke Tabellen
-  const numIn = (path, v, extra) => `<input class="n" data-p="${path}" value="${esc(v)}" inputmode="numeric"${extra || ""}>`;
+  const numIn = (path, v, label) => `<input class="n" data-p="${esc(path)}" value="${esc(v)}" inputmode="numeric" aria-label="${esc(label)}">`;
   function drawLeft(res) {
-    const luShown = st.lu || C.iso(today);
+    const luShown = st.lu || C.iso(today), P = res.plan || {};
+    const yn = (k, label) => `<select class="n" data-p="${k}" data-b="1" aria-label="${label}"><option value="1"${st[k] ? " selected" : ""}>Yes</option><option value="0"${st[k] ? "" : " selected"}>No</option></select>`;
     $("cur").innerHTML = `<tr class="cap"><th colspan="2" class="h-grey">Current Resources</th></tr>
-      <tr><td class="l">Last Updated</td><td class="in"><input class="d" type="date" data-p="lu" value="${esc(luShown)}" title="Empty / today = updates every day"></td></tr>` +
+      <tr><td class="l">Last Updated</td><td class="in"><input class="d" type="date" data-p="lu" value="${esc(luShown)}" aria-label="Last Updated" title="Empty / today = updates every day"></td></tr>
+      <tr><td class="l">Rewards of that day collected</td><td class="in">${yn("done", "Rewards of that day collected")}</td></tr>` +
       [["Diamonds", "dia", "h-dia"], ["UR Tickets", "ur", "h-ur"], ["UR Hard Pity in", "urPity", "h-ur"], ["Banana Milk Voucher", "banana", "h-ur"], ["SP Tickets", "sp", "h-sp"],
-        ["SP Hard Pity in", "spPity", "h-sp"], ["Coffee Milk Voucher", "coffee", "h-cof"], ["Mem Tickets", "mem", "h-mem"], ["Expected Memory in", "expMem", "h-mem"], ["Expected UR/SP pull rate", "rate", "h-grey"]]
-        .map(([t, k, c]) => `<tr><td class="l ${c}">${t}</td><td class="in">${numIn(k, st[k])}</td></tr>`).join("");
-    const yn = (k) => `<select class="n" data-p="${k}" data-b="1"><option value="1"${st[k] ? " selected" : ""}>Yes</option><option value="0"${st[k] ? "" : " selected"}>No</option></select>`;
-    $("evbox").innerHTML = `<tr class="cap"><th colspan="2" class="h-ev">Events</th></tr>
-      <tr><td class="l">Count events</td><td class="in">${yn("evOn")}</td></tr>
-      <tr><td class="l">Count predictions</td><td class="in">${yn("evPred")}</td></tr>
-      <tr><td class="l">SP event rank</td><td class="in"><select class="n" data-p="rank">${C.TIERS.map((t) => `<option${t[0] === st.rank ? " selected" : ""}>${t[0]}</option>`).join("")}</select></td></tr>
-      <tr><td class="l">Events known until</td><td>${st.evOn ? (res.known ? fd(res.known) : "–") : "off"}</td></tr>
-      <tr><td class="l">Predictions until</td><td>${st.evOn && st.evPred && res.predUntil ? fd(res.predUntil) : "off"}</td></tr>`;
+        ["SP Hard Pity in", "spPity", "h-sp"], ["Coffee Milk Voucher", "coffee", "h-cof"], ["Mem Tickets", "mem", "h-mem"], ["Memory Hard Pity in", "memPity", "h-mem"], ["Expected UR/SP pull rate", "rate", "h-grey"]]
+        .map(([t, k, c]) => `<tr><td class="l ${c}">${t}</td><td class="in">${numIn(k, st[k], t)}</td></tr>`).join("");
+    $("evbox").innerHTML = `<tr class="cap"><th colspan="2" class="h-ev">Events and forecasts</th></tr>
+      <tr><td class="l">Count events</td><td class="in">${yn("evOn", "Count events")}</td></tr>
+      <tr><td class="l">Count predicted events</td><td class="in">${yn("evPred", "Count predicted events")}</td></tr>
+      <tr><td class="l">Show forecast banners</td><td class="in">${yn("est", "Show forecast banners")}</td></tr>
+      <tr><td class="l">SP event rank</td><td class="in"><select class="n" data-p="rank" aria-label="SP event rank">${C.TIERS.map((t) => `<option${t[0] === st.rank ? " selected" : ""}>${t[0]}</option>`).join("")}</select></td></tr>
+      <tr><td class="l">Events known until</td><td>${st.evOn ? (P.until ? fd(P.until) : "–") : "off"}</td></tr>
+      <tr><td class="l">Predictions until</td><td>${st.evOn && st.evPred && P.predUntil ? fd(P.predUntil) : "off"}</td></tr>`;
     $("once").innerHTML = `<tr class="cap"><th colspan="2" class="h-dia">One-time Diamonds</th></tr>
-      <tr><td class="l">Current Events</td><td class="in">${numIn("current", st.current)}</td></tr>
-      <tr><td class="l">Star Gems</td><td class="in">${numIn("gems", st.gems)}</td></tr>
-      <tr><td class="l">Extra</td><td class="in">${numIn("extra", st.extra)}</td></tr>`;
+      <tr><td class="l">Current Events</td><td class="in">${numIn("current", st.current, "Current Events")}</td></tr>
+      <tr><td class="l">Star Gems</td><td class="in">${numIn("gems", st.gems, "Star Gems")}</td></tr>
+      <tr><td class="l">Extra</td><td class="in">${numIn("extra", st.extra, "Extra")}</td></tr>`;
     $("pass").innerHTML = `<tr class="cap"><th colspan="2" class="h-dia">Passes (days left, 999 = forever)</th></tr>
-      <tr><td class="l">Premium (100/day)</td><td class="in">${numIn("prem", st.prem)}</td></tr>
-      <tr><td class="l">Regular (90/day)</td><td class="in">${numIn("reg", st.reg)}</td></tr>`;
-    const tbl = (k, title, cls, open) => `<details${open ? " open" : ""}><summary class="${cls}">${title}</summary><table class="x">
-      <tr><th>Source</th><th>Frequency</th><th>Amount</th><th>Event</th></tr>` + st[k].map((r, i) =>
-      `<tr><td class="l">${esc(r.src)}</td><td>${esc(r.f)}</td><td class="in">${numIn(k + "." + i, r.v)}</td><td>${esc(r.k)}</td></tr>`).join("") + `</table></details>`;
-    $("rew").innerHTML = tbl("D", "Diamond income", "h-dia", false) + tbl("S", "SP ticket income", "h-sp", false) + tbl("M", "Memory ticket income", "h-mem", false) + tbl("U", "UR ticket income", "h-ur", false);
+      <tr><td class="l">Premium (100/day)</td><td class="in">${numIn("prem", st.prem, "Premium pass, days left")}</td></tr>
+      <tr><td class="l">Regular (90/day)</td><td class="in">${numIn("reg", st.reg, "Regular pass, days left")}</td></tr>`;
+    const open = (k) => { const e = document.querySelector(`#rew [data-t="${k}"]`); return e && e.open ? " open" : ""; };
+    const tbl = (k, title, cls) => `<details data-t="${k}"${open(k)}><summary class="${cls}">${title}</summary><table class="x">
+      <tr><th>Source</th><th>Frequency</th><th>Amount</th><th>Event</th></tr>` + C.ROWS[k].map((r) => { const v = C.amount(st, r), own = v !== r.v && r.src !== "Extra";
+      return `<tr><td class="l">${esc(r.src)}</td><td>${esc(r.f)}</td><td class="in${own ? " mine" : ""}"${own ? ` title="Your amount, standard is ${r.v}"` : ""}>${numIn("amt:" + r.id, v, r.src + ", " + r.f)}</td><td>${esc(r.k)}</td></tr>`; }).join("") + `</table></details>`;
+    $("rew").innerHTML = tbl("D", "Diamond income", "h-dia") + tbl("S", "SP ticket income", "h-sp") + tbl("M", "Memory ticket income", "h-mem") + tbl("U", "UR ticket income", "h-ur");
+    const g = read("hfh:konto:res"), b = $("bGame"); b.hidden = !(g && g.res && +g.t); if (!b.hidden) b.title = "Diamonds, tickets, pity and vouchers from your login on " + fd(day(+g.t));
   }
 
   // ---------- Banner-Tabelle
+  const WHY = { conf: "Fixed date in the game", est: "Estimated from the release in Japan", spec: "Speculation (community sheet)" };
   function drawGrid(res) {
     const head = `<tr class="cap"><th class="h-grey">Banner</th><th class="h-grey">Rank</th><th class="h-grey">Last Day</th><th class="h-dia">Diamonds</th>
       <th class="h-ur">UR Tickets</th><th class="h-ur">UR Pity</th><th class="h-ur2">UR Pulls</th><th class="h-ur">Banana Voucher</th>
       <th class="h-sp">SP Tickets</th><th class="h-sp">SP Pity</th><th class="h-sp2">SP Pulls</th><th class="h-cof">Coffee Voucher</th><th class="h-cof">Coffee Milks</th><th class="h-cof">Use Milks</th>
-      <th class="h-grey">Owned Copies</th><th class="h-grey">Total Copies</th><th class="h-mem">Memory Tickets</th><th class="h-mem2">Memory Pulls</th><th class="h-dia">Diamonds Left</th></tr>`;
-    const neg = (v) => v < 0 ? " neg" : "";
+      <th class="h-mem">Memory Tickets</th><th class="h-mem2">Memory Pulls</th><th class="h-grey">Chance for 1+</th><th class="h-grey">Owned Copies</th><th class="h-grey">Total Copies</th><th class="h-dia">Diamonds Left</th></tr>`;
+    const neg = (v) => v < 0 ? " neg" : "", pct = (v) => v == null ? "" : v > 0.9995 ? "100 %" : (v * 100).toFixed(1) + " %";
     const cc = (u) => u >= 11 ? "c11" : u >= 9 ? "c9" : u >= 7 ? "c7" : u >= 5 ? "c5" : u >= 3 ? "c3" : u >= 1 ? "c1" : "";
-    const pin = (key, f, v, done) => done ? `<td></td>` : `<td class="in${+v > 0 ? " hot" : ""}"><input class="n" data-k="${esc(key)}" data-f="${f}" value="${+v ? esc(v) : ""}" inputmode="numeric"></td>`;
     const body = res.rows.map((r) => {
-      const b = r.b, P = st.pulls[b.key] || {}, unk = /^unkown|^unknown/i.test(b.n);
-      return `<tr class="${r.done ? "done" : ""}">
-        <td class="l ${b.st === "conf" ? "conf" : "spec"}${unk ? " unk" : ""}" title="${b.st === "conf" ? "Confirmed (Hub release plan)" : "Speculation (community sheet)"}">${esc(b.n)}</td>
-        <td>${b.r}</td><td>${fd(b.last)}</td>
-        <td class="${neg(r.I)}">${fmt(r.I)}</td><td>${fmt(r.J)}</td><td>${fmt(r.K)}</td>${pin(b.key, "ur", P.ur, r.done)}<td>${fmt(r.M)}</td>
-        <td>${fmt(r.N)}</td><td>${fmt(r.O)}</td>${pin(b.key, "sp", P.sp, r.done)}<td>${fmt(r.Q)}</td><td class="${neg(r.R)}">${fmt(r.R)}</td>
-        <td class="in">${r.done ? "" : `<input type="checkbox" data-k="${esc(b.key)}" data-f="milk"${P.milk ? " checked" : ""}>`}</td>
-        <td class="in${r.Tauto ? " auto" : ""}"><input class="n" data-k="${esc(b.key)}" data-f="owned" value="${P.owned !== undefined && P.owned !== "" ? esc(P.owned) : ""}" placeholder="${r.Tauto ? fmt(r.T) : ""}" inputmode="numeric"></td>
-        <td class="${cc(r.U)}${neg(r.U)}">${fmt(r.U)}</td><td class="${neg(r.V)}">${fmt(r.V)}</td>${pin(b.key, "mem", P.mem, r.done)}<td class="${neg(r.X)}">${fmt(r.X)}</td></tr>`;
+      const b = r.b, unk = /^unkown|^unknown/i.test(b.n), n = esc(b.n + (st.sel[b.id] ? ": " + C.shortName(nameOf(st.sel[b.id])) : "")), x = r.x;
+      const first = `<td class="l ${b.st}${unk ? " unk" : ""}" title="${WHY[b.st]}">${n}</td><td>${b.r}</td><td>${fd(b.last)}</td>`;
+      if (r.done) return `<tr class="done" data-id="${esc(b.id)}">${first}${"<td></td>".repeat(17)}</tr>`;
+      const pin = (t, what) => { const k = C.wantKey(b, t), v = st.want[k]; return b.r === "MEM" && t !== "mem" ? "<td></td>" : `<td class="in${v > 0 ? " hot" : ""}"><input class="n" data-k="${esc(k)}" data-f="want" value="${v > 0 ? esc(v) : ""}" inputmode="numeric" aria-label="${what} pulls, ${n}"></td>`; };
+      return `<tr data-id="${esc(b.id)}">${first}
+        <td>${fmt(r.dia)}</td><td>${fmt(x.ur.tixIn)}</td><td>${fmt(r.pity.ur)}</td>${pin("ur", "UR")}<td>${fmt(r.banana)}</td>
+        <td>${fmt(x.sp.tixIn)}</td><td>${fmt(r.pity.sp)}</td>${pin("sp", "SP")}<td>${fmt(r.coffee)}</td><td>${fmt(r.milks)}</td>
+        <td class="in">${b.r === "MEM" ? "" : `<input type="checkbox" data-k="${esc(b.id)}" data-f="milk" aria-label="Use milks, ${n}"${r.milk ? " checked" : ""}>`}</td>
+        <td>${fmt(x.mem.tixIn)}</td>${pin("mem", "Memory")}<td>${pct(r.any)}</td>
+        ${b.r === "MEM" ? "<td></td><td></td>" : `<td class="in${r.auto ? " auto" : ""}"><input class="n" data-k="${esc(b.id)}" data-f="own" value="${st.own[b.id] !== undefined ? esc(st.own[b.id]) : ""}" placeholder="${r.auto ? fmt(r.own) : ""}" inputmode="numeric" aria-label="Owned copies, ${n}"></td>
+        <td class="${cc(r.total)}">${fmt(r.total)}</td>`}<td class="${neg(r.left)}"${r.miss ? ` title="${fmt(r.miss)} diamonds are missing for these pulls"` : ""}>${fmt(r.left)}</td></tr>`;
     }).join("");
     $("grid").innerHTML = head + body;
   }
 
-  // ---------- Event-Liste
+  // ---------- Event-Liste: was der Kern zählt
   function drawEvents(res) {
-    const tier = C.TIERS.find((t) => t[0] === st.rank) || C.TIERS[C.TIERS.length - 1], sum = new Map();
-    for (const r of ev.rows) {
-      const s = sum.get(r.id) || { dia: 0, sp: 0, ur: 0, mem: 0, fut: false }; const x = r.rank ? { dia: tier[1], sp: tier[2], ur: 0, mem: tier[3] } : r;
-      if (r.d > res.LU) { s.dia += x.dia; s.sp += x.sp; s.ur += x.ur; s.mem += x.mem; s.fut = true; } sum.set(r.id, s);
-    }
-    const list = ev.evs.filter((e) => sum.get(e.id) && sum.get(e.id).fut).slice(0, 160);
+    const list = ((res.plan && res.plan.rows) || []).map((q) => { const s = { dia: 0, sp: 0, ur: 0, mem: 0 }; let n = 0;
+      for (const c of q.cr) if (c.d > res.start || (!st.done && c.d === res.start)) { n++; for (const k in s) s[k] += c[k]; } return { q, s, n }; }).filter((x) => x.n).slice(0, 160);
+    const nm = (e) => { const n = (e.n && (e.n.en || e.n.de)) || e.k, c = e.char ? C.shortName(nameOf(e.char)) : ""; return e.k === "sp" && c && !n.toLowerCase().includes(c.toLowerCase()) ? n + ": " + c : n; };
     $("evt").innerHTML = `<tr><th>Start</th><th>End</th><th>Event</th><th>Type</th><th>Status</th><th class="h-dia">Diamonds</th><th class="h-sp">SP Tickets</th><th class="h-ur">UR Tickets</th><th class="h-mem">Mem Tickets</th><th>Counted</th></tr>` +
-      list.map((e) => { const s = sum.get(e.id), on = st.evOn && (!e.pred || st.evPred);
-        return `<tr class="${e.pred ? "pred" : ""}${on ? "" : " off"}"><td>${fd(e.start)}</td><td>${fd(e.end)}</td><td class="l">${esc(e.name)}</td><td>${e.kind}</td><td>${e.pred ? "Prediction" : "Confirmed"}</td>
-          <td>${fmt(s.dia)}</td><td>${fmt(s.sp)}</td><td>${fmt(s.ur)}</td><td>${fmt(s.mem)}</td><td>${on ? "Yes" : "No"}</td></tr>`; }).join("") +
+      list.map(({ q, s }) => `<tr class="${q.e.pred ? "pred" : ""}${st.evOn ? "" : " off"}"><td>${fd(q.a)}</td><td>${fd(q.b)}</td><td class="l">${esc(nm(q.e))}</td><td>${esc(C.KIND[q.k] || q.k)}</td><td>${q.e.pred ? "Prediction" : "Confirmed"}</td>
+          <td>${fmt(s.dia)}</td><td>${fmt(s.sp)}</td><td>${fmt(s.ur)}</td><td>${fmt(s.mem)}</td><td>${st.evOn ? "Yes" : "No"}</td></tr>`).join("") +
       `<tr><td colspan="10" class="note">Only rewards from after "Last Updated" are listed. Rank rewards use the SP event rank from the Events box. Not counted: paid tiers, passes, random pools, Peak tournament.</td></tr>`;
   }
 
   function render() {
     const a = document.activeElement, sel = a && a.dataset ? (a.dataset.k ? `[data-k="${CSS.escape(a.dataset.k)}"][data-f="${a.dataset.f}"]` : a.dataset.p ? `[data-p="${CSS.escape(a.dataset.p)}"]` : "") : "";
-    const res = C.compute(st, bl, ev, today);
+    const res = C.compute(st, C.visible(st, rows), plan, today);
     drawLeft(res); drawGrid(res); drawEvents(res);
     if (sel) { const el = document.querySelector(sel); if (el) el.focus(); }  // Tab springt nach dem Neuzeichnen weiter wie gewohnt
     $("showDone").checked = !!st.showDone;
@@ -233,22 +227,22 @@
 
   // ---------- Eingaben
   const later = () => setTimeout(render, 0);  // erst nach dem Fokuswechsel neu zeichnen (Tab)
+  const num = (v, least) => Math.max(least, Math.min(1e9, Math.round(+String(v).replace(/[ ,.](?=\d{3}\b)/g, "")) || 0));   // auch "12,500" und "12.500"
   document.addEventListener("change", (e) => {
     const t = e.target;
     if (t.id === "showDone") { st.showDone = t.checked; save(); rebuildData(); return later(); }
     if (t.dataset.p) {
       const p = t.dataset.p;
-      if (p === "lu") { st.lu = t.value && t.value !== C.iso(today) ? t.value : ""; save(); rebuildData(); return later(); }
-      if (p.includes(".")) { const [k, i] = p.split("."); st[k][+i].v = +t.value || 0; }
+      if (p === "lu") st.lu = t.value && t.value !== C.iso(today) ? t.value : "";
+      else if (p.startsWith("amt:")) { const r = Object.values(C.ROWS).flat().find((x) => x.id === p.slice(4)); if (t.value === "" || num(t.value, 0) === r.v) delete st.amt[r.id]; else st.amt[r.id] = num(t.value, 0); }
       else if (t.dataset.b) st[p] = t.value === "1";
       else if (p === "rank") st[p] = t.value;
-      else st[p] = t.value === "" ? 0 : +t.value || 0;
-      save(); return later();
+      else st[p] = num(t.value, 0);
+      save(); rebuildData(); return later();
     }
     if (t.dataset.k) {
-      const P = st.pulls[t.dataset.k] = st.pulls[t.dataset.k] || {}, f = t.dataset.f;
-      if (f === "milk") P.milk = t.checked; else if (f === "owned") P.owned = t.value === "" ? "" : Math.max(0, +t.value || 0); else P[f] = Math.max(0, +t.value || 0);
-      if (!P.ur && !P.sp && !P.mem && !P.milk && (P.owned === undefined || P.owned === "")) delete st.pulls[t.dataset.k];
+      const k = t.dataset.k, f = t.dataset.f, v = f === "milk" ? +t.checked : num(t.value, 0);
+      if (f === "own" ? t.value === "" : !v) delete st[f][k]; else st[f][k] = v;
       save(); later();
     }
   });
@@ -270,10 +264,17 @@
   $("bPaste").onclick = async () => {
     let txt = ""; try { txt = await navigator.clipboard.readText(); } catch (e) {}
     if (!/^HFHCALC1:/.test(txt || "")) txt = window.prompt("Paste your backup here:") || "";
-    try { const s = JSON.parse(decodeURIComponent(escape(atob(txt.trim().replace(/^HFHCALC1:/, ""))))); st = merge(C.defaults(), s); save(); rebuildData(); render(); toast("Backup loaded"); }
+    try { st = C.load(JSON.parse(decodeURIComponent(escape(atob(txt.trim().replace(/^HFHCALC1:/, "")))))); rebuildData(); save(); render(); toast("Backup loaded"); }
     catch (e) { if (txt) toast("That is not a backup from this page"); }
   };
   $("bReset").onclick = () => { if (!window.confirm("Reset all numbers and pulls to the defaults?")) return; st = C.defaults(); save(); rebuildData(); render(); };
+  // Diamanten, Tickets, Pity und Gutscheine aus dem letzten Login (App oder HFH Client, cc/kontotake.js), wie Diamanten-Rechner und Pull-Planer im Hub
+  $("bGame").onclick = () => {
+    const g = read("hfh:konto:res"), r = (g && g.res) || {}, put = (k, v) => { if (typeof v === "number" && v >= 0) st[k] = Math.round(v); };
+    put("dia", r.diamonds); put("sp", r.spTickets); put("ur", r.ultraTickets); put("mem", r.memoryTickets); put("coffee", r.coffeeVouchers); put("banana", r.bananaVouchers);
+    for (const [k, v, cap] of [["spPity", r.pity, 140], ["urPity", r.ultraPity, 140], ["memPity", r.memoryPity, 100]]) if (typeof v === "number") st[k] = cap - Math.min(cap - 1, Math.max(0, v));
+    const d = day(+g.t); st.lu = d < today ? C.iso(d) : ""; st.done = false; save(); rebuildData(); render(); toast("Numbers from your login on " + fd(d));
+  };
   $("bXlsx").onclick = () => { location.href = "HFH%20Calculator%20%2B%20Events.xlsx"; };
 
   // ---------- Start + jeden Tag neu (auch wenn die Seite offen bleibt)
