@@ -1,6 +1,6 @@
 # Gemeinsames Aussehen von Hub, HFH Client und Android-App
 
-Stand 23.12.2026. Alle drei Produkte nehmen dieselben Werte aus **`hub/tokens.json`**. Die Muster aller Bausteine stehen auf **`/design/`** (nicht verlinkt, nicht in Suchmaschinen).
+Stand 24.12.2026. Alle drei Produkte nehmen dieselben Werte aus **`hub/tokens.json`**. Die Muster aller Bausteine stehen auf **`/design/`** (nicht verlinkt, nicht in Suchmaschinen).
 
 ## Werte ändern
 
@@ -21,6 +21,9 @@ Stand 23.12.2026. Alle drei Produkte nehmen dieselben Werte aus **`hub/tokens.js
 | `cc` / `peak` | kleine Marken für Club Contest und Peak. Beides steht immer getrennt. |
 | `r-sp` … `r-n` | Seltenheit, aus den runden Hintergründen im Spiel gemessen |
 | `bg` < `bar` < `card` < `card-hi` < `up` | Ebenen von hinten nach vorn. Eine Karte liegt nie auf einer Fläche derselben Stufe. |
+| `line` / `line-hi` | Rahmen und Trennlinien / Rahmen von Feldern und Knöpfen, die ruhigen Balken |
+
+**Flächen seit 24.12.2026 wie im HFH Client** (Entscheidung von Emder, vorher Petrol): fast schwarz mit einem Hauch Violett (`#0d0d12` bis `#2c2c48`), im hellen Aussehen neutrales Hellgrau. Farbe tragen nur Orange, Türkis, Grün, die Seltenheiten und die Bilder aus dem Spiel. Flächen haben keinen farbigen Schein und keinen Verlauf. Das Hallenbild hinter CC, Peak und Wiki liegt ohne eigene Farbe darunter (`background-blend-mode: luminosity`), sonst schimmert der Holzboden braun durch. Neue Farben immer als `var(--h-…)` schreiben, nicht als Zahl.
 
 ## Regeln
 
@@ -32,6 +35,7 @@ Stand 23.12.2026. Alle drei Produkte nehmen dieselben Werte aus **`hub/tokens.js
 6. **Zahlen** mit gleich breiten Ziffern (`tabular-nums`), Änderungen mit Vorzeichen und Farbe **und** Pfeil oder Wort, damit sie auch ohne Farbe verständlich sind.
 7. **Am Handy** ist alles Klickbare mindestens 44 hoch.
 8. Emojis in der Hub-Leiste, runde Porträts wie im Spiel und Memories auf den Karten bleiben.
+9. **Leisten:** Bereiche mit Zeichen und Wort, Seiten nur als Wort. Der gewählte Eintrag hat eine türkise Linie darunter, keine gefüllte Fläche. Runde Marken (`.h-chip`) sind nur Filter, die Umschalter `.h-seg` nur für zwei bis vier Ansichten derselben Seite (CC | Peak, Global | Japan).
 
 ## Seitenkopf im Hub (`hub/pagehead.js`)
 

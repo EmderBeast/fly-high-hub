@@ -306,7 +306,7 @@ body.sta-seite { background: var(--h-bg); }
 .wk .wk-brow b { font: italic 800 14px var(--f-display); }
 
 /* Release-Plan */
-.wk .wk-ban tr.fut td, .wk .wk-rel tr.fut td { background: rgba(243,154,43,.07); }
+.wk .wk-ban tr.fut td, .wk .wk-rel tr.fut td { background: rgba(140,140,200,.08); }
 .wk .wk-live.fut { background: var(--g-orange, #f39a2b); }
 .wk .wk-est { color: #ffd166; }
 .wk .wk-chk { display: inline-flex; align-items: center; gap: 6px; color: var(--ink-2); font-size: 14px; }
