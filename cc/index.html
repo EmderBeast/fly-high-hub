@@ -4419,7 +4419,7 @@ body {
 .cs-tl-note { margin-top: 10px; }
 @media (max-width: 640px) { .cs-tl-n { min-width: 100%; } }
 </style>
-<link rel="stylesheet" href="/hub/portrait.css?v=2"><script src="/hub/portrait.js?v=2"></script><script src="/hub/genau.js?v=1"></script><!-- 17.12.2026 (hub only): round portraits like the game -->
+<link rel="stylesheet" href="/hub/portrait.css?v=2"><script src="/hub/portrait.js?v=2"></script><script src="/hub/teamtested.js?v=1"></script><script src="/hub/genau.js?v=1"></script><!-- 17.12.2026 (hub only): round portraits like the game -->
 <div class="app" id="app">
   <nav class="snav" id="snav" aria-label="Bereiche"></nav>
   <div class="navshade" id="navShade" hidden></div>
@@ -16006,19 +16006,20 @@ function potUnique(T) {
   return n;
 }
 // The same for memories in the Team Coach: a memory is worn in a team as often as you own it (the scan file's count, else once).
-// The first wearer keeps it. Returns how many memories it took away.
-function memUnique(T) {
+// The first wearer keeps it. Returns how many memories it took away. base = the team the suggestion changes: what it already wears twice stays, or every
+// suggestion would play without that memory and look worse than it is (measured teams from the Hub, shared teams)
+function memUnique(T, base) {
   if (!T) return 0;
-  const seen = new Map(); let n = 0;
+  const seen = new Map(), had = id => base ? teamMembers(base).filter(q => q.memory && q.memory.id === id).length : 0; let n = 0;
   for (const pl of [...Object.values(T.slots || {}), T.libero, ...(T.bench || [])]) {
     if (!pl || !pl.memory || !pl.memory.id) continue;
     const k = seen.get(pl.memory.id) || 0;
-    if (k >= memCopies(pl.memory.id)) { pl.memory = null; n++; } else seen.set(pl.memory.id, k + 1);
+    if (k >= Math.max(memCopies(pl.memory.id), had(pl.memory.id))) { pl.memory = null; n++; } else seen.set(pl.memory.id, k + 1);
   }
   return n;
 }
 function memCopies(id) { try { const n = +((aiOwn().memN || {})[id]) || 0; return n > 0 ? n : 1; } catch (e) { return 1; } }
-const aiFix = U => { migrateTeam(U); fixMems(U); memUnique(U); };
+const aiFix = (U, base) => { migrateTeam(U); fixMems(U); memUnique(U, base); };
 const STATDE = {Power: 'Power ATK', Quick: 'Quick ATK', Set: 'Set', Serve: 'Serve', Awareness: 'Awareness', Strength: 'Strength', Block: 'Block', Receive: 'Receive', Save: 'Save', Reflex: 'Reflex', Spirit: 'Spirit', AtkTech: 'ATK Technique', DefTech: 'DEF Technique'};
 
 // ---------------------------------------------------------------- team presets
@@ -16178,6 +16179,19 @@ const rosterFrom = (teams, first) => { const r = {}; [teams[first], ...teams].fo
 // (level, skills, resonance) is the same in every tab
 S.potShared = !!store.get('potShared', false);
 const potTab = () => !S.potShared;
+// Hub only (23.12.2026): a tab with a team the Hub handed over with measured gear (tab.solo, cc/scantake.js) stands for itself like the fixed tabs:
+// its players neither take the profile's levels and skills nor write theirs back. solo = 'full' also counts the full gallery it was measured with.
+// Nor are its players, memories and pieces yours: the inventory and the Team Coach (invTeam and below) skip such a tab.
+// The mark sits on the tab, not in the team, so a shared or imported team is a normal one again, and so is a copy in the test lab. A copy
+// in "Mein Account" keeps it (#tsave), or the measured levels, memories and pieces would land in your own characters
+// guest = a shared or imported team with its own values, the mark on the team (guestbar); both are lent
+const lent = t => !!t && !!(t.solo || (t.team && t.team.guest));
+const alone = t => isFixedTab(t) || lent(t);
+// Everything that is yours goes on as if the own tab you came from (home, set by switchTeam; else the first one with players) were still open: its players
+// go into the roster, and the inventory shows what they wear
+const homeTab = (teams, cur) => { const c = teams[cur]; return lent(c) ? teams.find(t => t.home && !alone(t)) || teams.find(t => !alone(t) && teamMembers(t.team).length) || c : c; };
+const homeTeam = () => { const t = homeTab(S.teams, S.cur); return alone(t) ? null : t === S.teams[S.cur] ? S.team : t.team; };
+const ownMembers = () => teamMembers(homeTeam());
 function applyRoster(T, roster) {
   if (!T || T.guest) return;   // 23.12.2026: ein Gast-Team (geteilt, importiert, Kopie aus „Beste Teams“) behält seine eigenen Werte
   const cp = old => { const n = clone(roster[old.id]); if (potTab()) { if (old.pot) n.pot = clone(old.pot); else delete n.pot; if (old.memory) n.memory = clone(old.memory); else delete n.memory; } return n; };
@@ -16296,7 +16310,7 @@ S.prof = S.profiles[store.get('prof', 'mine')] ? store.get('prof', 'mine') : 'mi
 function loadProfile() {
   const pr = S.profiles[S.prof]; visibleCur(pr);
   S.teams = pr.teams; S.cur = pr.cur; S.roster = pr.roster; S.cheer = pr.cheer; S.coll = pr.coll; S.bstar = pr.bstar; S.coachCfg = pr.coachCfg; S.coaches = pr.coaches;
-  S.teams.forEach(t => { if (!isFixedTab(t)) applyRoster(t.team, S.roster); applyCoach(t.team, S.coaches); if (t.team) t.team.setterSlot = 'auto'; });
+  S.teams.forEach(t => { if (!alone(t)) applyRoster(t.team, S.roster); applyCoach(t.team, S.coaches); if (t.team) t.team.setterSlot = 'auto'; });
   S.team = S.teams[S.cur].team; S.teamName = S.teams[S.cur].name;
 }
 loadProfile();
@@ -16340,16 +16354,20 @@ HFH.ccApi = () => ({S, PL, emptyTeam, migrateTeam, hasCards, normalTeams, isStal
   // cc/konten.js (game accounts, captures, the game's lineups as tabs) and cc/comtake.js (community: help requests and suggestions)
   loadProfile: () => { loadProfile(); oppForTab(); }, newPlayer, prepProfile, newAccountProfile, switchAccount, saveAccounts, accCur, accName, renderCourt, isFixedTab, teamMembers, applyRoster, linkCoach, setNav, store,
   // hub/shell.js: "CC meta" (#cc/meta) opens the profile "Best teams" on the tab against this week's opponent (17.12.2026)
-  ccWeekBoss});
+  ccWeekBoss,
+  // cc/scantake.js: a measured team (HFH.PTEAM) with its gear, on its region and opponent, for "For you" and "Compare two cards" (23.12.2026)
+  ptTeam, setVer, setMode, setOpp, deleteTeam, VER: () => VER,
+  // true when nothing calculates any more; the search for improvements (a hand-over starts it by itself) is told to stop
+  settled: () => { if (IMP.run) IMP.run.stop = true; return !(foreign || S.running || AI.run || aiAll || IMP.run); }});
 // after every change: the active team's characters go into the roster, and from there into the other teams of the profile
 function syncRoster() {
   // a character joins the roster with the first change you make for him ("fresh" = untouched defaults)
   if (S.rdraft && !S.rdraft.fresh && S.sel.kind === 'roster' && S.sel.idx === S.rdraft.id) { S.roster[S.rdraft.id] = S.rdraft; S.rdraft = null; }
-  if (!isFixedTab(S.teams[S.cur]) && !S.team.guest) teamMembers(S.team).forEach(p => { if (!p.fresh || S.roster[p.id]) S.roster[p.id] = clone(p); });
+  const own = homeTeam(); teamMembers(own).forEach(p => { if (!p.fresh || S.roster[p.id]) S.roster[p.id] = clone(p); });
   // the active team's coach goes back into the saved coach it came from, and from there into other teams using it
   const tc = S.team.coach, inst = tc && tc.uid && S.coaches.find(x => x.uid === tc.uid);
   if (inst && tc.id) Object.assign(inst, coachData(tc));
-  S.teams.forEach((t, i) => { if (i !== S.cur) { if (!isFixedTab(t)) applyRoster(t.team, S.roster); applyCoach(t.team, S.coaches); } });
+  S.teams.forEach((t, i) => { if (i !== S.cur) { if (!alone(t) && t.team !== own) applyRoster(t.team, S.roster); applyCoach(t.team, S.coaches); } });
   const pr = S.profiles[S.prof]; pr.teams = S.teams; pr.cur = S.cur; pr.roster = S.roster; pr.cheer = S.cheer; pr.coll = S.coll; pr.bstar = S.bstar; pr.coachCfg = S.coachCfg; pr.coaches = S.coaches;
 }
 const curKey = () => JSON.stringify([simTeam(), S.cc]);
@@ -16398,7 +16416,7 @@ const toast = (msg, sub, raw) => {
 };
 
 // kind "roster": idx is the character id; edits go to the team copy when it is in the active team (syncRoster carries them over)
-const getSel = () => { const s = S.sel; if (s.kind === 'roster') return (!isFixedTab(S.teams[S.cur]) && !S.team.guest && allMembers().find(m => m.id === s.idx)) || S.roster[s.idx] || (S.rdraft && S.rdraft.id === s.idx ? S.rdraft : null); if (s.kind === 'slot') return S.team.slots[s.idx]; if (s.kind === 'libero') return S.team.libero; return S.team.bench[s.idx]; };
+const getSel = () => { const s = S.sel; if (s.kind === 'roster') return ownMembers().find(m => m.id === s.idx) || S.roster[s.idx] || (S.rdraft && S.rdraft.id === s.idx ? S.rdraft : null); if (s.kind === 'slot') return S.team.slots[s.idx]; if (s.kind === 'libero') return S.team.libero; return S.team.bench[s.idx]; };
 const setSel = v => { const s = S.sel; if (s.kind === 'roster') { if (v) S.roster[s.idx] = v; else delete S.roster[s.idx]; return; } if (s.kind === 'slot') S.team.slots[s.idx] = v; else if (s.kind === 'libero') S.team.libero = v; else S.team.bench[s.idx] = v; };
 const allMembers = () => [...Object.values(S.team.slots), S.team.libero, ...S.team.bench].filter(Boolean);
 
@@ -16474,7 +16492,7 @@ const collWho = () => {
   return id => tm.get(id) || (own.has(id) ? S.roster[id] || {lv: 80} : !off.has(id) && !rar.includes((ch(id) || {}).rarity) && S.roster[id]) || null;
 };
 const collAutoNow = () => { const who = collWho(); return who && HFH.collAutoFrom(who); };
-const collOf = () => isFixedTab(S.teams && S.teams[S.cur]) ? {def: 5, lv: {}, auto: null} : Object.assign({}, S.coll, {auto: collAutoNow()});
+const collOf = () => isFixedTab(S.teams && S.teams[S.cur]) || ((S.teams && S.teams[S.cur]) || {}).solo === 'full' ? {def: 5, lv: {}, auto: null} : Object.assign({}, S.coll, {auto: collAutoNow()});
 // 4.63.103: no cheer Stat Buff in here. The game's Stats Info and Player Rating of a player do not hold the cheer collection
 // (client TeamPlayerCalculator.CalcAttr: level, training, potentials, resonance, memory, collection bonds, gallery); the cheers
 // are their own line "Cheer" in the Team Rating. Checked on Korai (Winter Sports), 11.11.2026: game 31621, page 31612 without
@@ -16663,11 +16681,14 @@ function teamTabsHtml() {
 }
 // 23.12.2026: Gast-Team im eigenen Account, und in „Beste Teams“ der Weg dorthin
 const GUEST_T = {info: ['Dieses Team hat eigene Werte. Deine Charaktere bleiben, wie sie sind.', 'This team has its own builds. Your characters stay as they are.', 'Cette équipe a ses propres builds. Tes personnages restent inchangés.', 'Este equipo tiene sus propios builds. Tus personajes no cambian.'],
+  reset: ['Nur in diesem Team zurücksetzen?', 'Reset only in this team?', 'Réinitialiser seulement dans cette équipe ?', '¿Restablecer solo en este equipo?'],
   take: ['Werte in meinen Account übernehmen', 'Use these builds in my account', 'Reprendre ces builds dans mon compte', 'Usar estos builds en mi cuenta'], taken: ['Werte übernommen', 'Builds taken over', 'Builds repris', 'Builds copiados'],
   copy: ['In meinen Account kopieren', 'Copy to my account', 'Copier dans mon compte', 'Copiar a mi cuenta'], copied: ['Als eigener Reiter kopiert', 'Copied as a tab of its own', 'Copiée dans un nouvel onglet', 'Copiado en su propia pestaña'],
   from: ['Beim Absender: Ø {1} gegen {2}, {3} Cheers im Einsatz.', 'At the sender: avg. {1} vs {2}, {3} cheers deployed.', 'Chez l’expéditeur : Ø {1} contre {2}, {3} Cheers déployés.', 'Con el remitente: Ø {1} contra {2}, {3} Cheers desplegados.'],
   chg: ['Geändert, die Zahlen im „?“ gelten für das Original.', 'Changed, the numbers in the “?” are for the original.', 'Modifiée, les chiffres du « ? » valent pour l’original.', 'Cambiado, los números del «?» son del original.'], orig: ['Original laden', 'Load original', 'Charger l’original', 'Cargar el original'],
   full: ['Du hast schon {0} Teams', 'You already have {0} teams', 'Tu as déjà {0} équipes', 'Ya tienes {0} equipos'], fullS: ['Lösch zuerst eins.', 'Delete one first.', 'Supprimes-en une d’abord.', 'Borra uno primero.']};
+// the open window shows a copy in a lent team, not your own character
+const lentCopy = () => lent(S.teams[S.cur]) && S.sel.kind !== 'roster';
 const gt = (k, a) => HFH.ptS(GUEST_T[k][impL()] || GUEST_T[k][1]).replace('{0}', a);
 // weicht das offene feste Team vom Original ab? Verglichen wird nur, was man einstellen kann
 const teamSig = T => { const p = x => x ? [x.id, x.lv, x.skill, x.memory && [x.memory.id, x.memory.lv, x.memory.level], x.pot && [x.pot.set4, x.pot.set2, x.pot.buff]] : null, c = T.coach || {};
@@ -16683,7 +16704,7 @@ function loadOrig() {
 let guestUndo = null;
 const guestIds = () => Object.fromEntries(teamMembers(S.team).map(p => [p.id, clone(S.roster[p.id] || null)]));
 // wo dieselben Charaktere in den anderen eigenen Reitern stehen: [Reiter, Platz, Charakter]
-const guestPlaces = () => S.teams.flatMap((t, i) => { const T = t.team; if (i === S.cur || !T || T.guest || isFixedTab(t)) return [];
+const guestPlaces = () => S.teams.flatMap((t, i) => { const T = t.team; if (i === S.cur || !T || alone(t)) return [];
   return [...Object.keys(T.slots || {}).map(k => [T.slots, k]), [T, 'libero'], ...(T.bench || []).map((_, k) => [T.bench, k])].filter(([o, k]) => o[k]); });
 const guestCan = () => !!guestUndo && guestUndo.at === tabId() && Object.entries(guestUndo.now).every(([id, p]) => aiSame(p, S.roster[id] || null));
 function guestBarHtml() {
@@ -16691,6 +16712,7 @@ function guestBarHtml() {
   if (S.prof === 'best') return `<div class="guestbar" data-noi18n>${bestChanged() ? `<span>✎ ${esc(gt('chg'))}</span><button type="button" class="btn small ghost" id="bestOrig">${esc(gt('orig'))}</button>` : ''}<button type="button" class="btn small" id="bestCopy">${esc(gt('copy'))}</button></div>`;
   const h = S.team && S.team.shared;
   return S.team && S.team.guest ? `<div class="guestbar" data-noi18n><span>🔗 ${esc(gt('info'))}${h ? ' ' + esc(gt('from').replace('{1}', fmtM(h.avg)).replace('{2}', SPEC_DE[h.opp]).replace('{3}', h.ch)) : ''}</span><button type="button" class="btn small ghost" id="guestTake">${esc(gt('take'))}</button></div>`
+    : S.prof === 'mine' && (S.teams[S.cur] || {}).solo ? `<div class="guestbar" data-noi18n><span>🔗 ${esc(gt('info'))}</span></div>`
     : guestCan() ? `<div class="guestbar" data-noi18n><span>✓ ${esc(gt('taken'))}</span><button type="button" class="btn small ghost" id="guestBack">${esc(at('autoUndo'))}</button></div>` : '';
 }
 function bindGuestBar() {
@@ -16698,7 +16720,7 @@ function bindGuestBar() {
   const gb = $('#guestBack'); if (gb) gb.addEventListener('click', () => { if (!guestCan()) { renderCourt(); return; } for (const [id, p] of Object.entries(guestUndo.was)) if (p) S.roster[id] = p; else delete S.roster[id];
     // auch in den anderen Reitern; was man dort seitdem selbst geändert hat (Potentials, Memory), bleibt
     const at = guestPlaces().filter(([o, k]) => o[k].id in guestUndo.was); if (at.length === guestUndo.tabs.length) at.forEach(([o, k], i) => { const p = o[k], alt = guestUndo.tabs[i], neu = guestUndo.tabsNow[i];
-      if (p.id === alt.id) for (const f of new Set([...Object.keys(alt), ...Object.keys(p)])) if (aiSame([p[f]], [neu[f]])) { if (f in alt) p[f] = alt[f]; else delete p[f]; } }); guestUndo = null; S.team.guest = true; save(); renderAll(); });
+      if (p.id === alt.id) for (const f of new Set([...Object.keys(alt), ...Object.keys(p)])) if (aiSame([p[f]], [neu[f]])) { if (f in alt) p[f] = alt[f]; else delete p[f]; } }); guestUndo = null; S.team.guest = true; applyRoster(homeTeam(), S.roster); save(); renderAll(); });
   const c = $('#bestCopy'); if (c) c.addEventListener('click', copyToMine);
   const o = $('#bestOrig'); if (o) o.addEventListener('click', loadOrig);
 }
@@ -16735,7 +16757,7 @@ function bestPotBarHtml() {
     : `<p class="hint">“Average good” as in the Potential Guide: the same sets, levels (+12) and main stats, but substats like on good real pieces: 2–3 good ones per piece, one of them with 2 extra rolls, the rest on stats the player does not need (30 of 45 rolls on his four best substats instead of all).${moved.length ? ` With them another team of the same group is stronger: ${mv}.` : ''} The eight best teams are compared with each other, it is no new team search. “Coach: Average”: the same coach (rarity and level), but only two good PAs, the best one for strength and the best one for stamina (in all eight teams WS “Power/Quick +11 % at every net crossing” and WS “ATK Technique +11 %, +13 stamina after a point”); the other three are missing. The “?” explanations are for perfect potentials and the perfect coach.${B ? ` All cheers at maximum.` : ''}</p>`;
   return `<div class="bp-bar" data-noi18n><span class="bp-l">Potentials</span><div class="bp-sw" role="group" aria-label="Potentials">${seg('perfect', de ? 'Perfekt' : 'Perfect', de ? 'Perfekte Nebenwerte (wie gesucht)' : 'Perfect substats (as searched)')}${seg('avg', de ? 'Durchschnittlich gut' : 'Average good', de ? 'Nebenwerte wie auf guten echten Teilen' : 'Substats like on good real pieces')}</div>
     <span class="bp-l">Coach</span><div class="bp-sw" role="group" aria-label="Coach">${segC('perfect', de ? 'Perfekt' : 'Perfect', de ? 'Fünf Mythic-PAs auf Höchstwert (wie gesucht)' : 'Five Mythic PAs at their highest values (as searched)')}${segC('avg', de ? 'Durchschnittlich' : 'Average', de ? 'Nur zwei gute PAs: einer für Stärke, einer für Ausdauer' : 'Only two good PAs: one for strength, one for stamina')}</div>
-    <details class="bp-det" ${S.bpOpen ? 'open' : ''}><summary>${de ? 'Rangfolge der Best Teams' : 'Ranking of the best teams'}</summary>${grp(VER.v === 'jp' ? 'jp' : 'g')}${B ? `<p class="hint">${HFHGenau.html.avg({n: B.N, pct: (B.margin || 1.5) / 100})} · ${de ? 'Stand' : 'as of'} ${esc(B.date)}, ${de ? 'Simulator' : 'simulator'} ${esc(B.ver)}</p>` : ''}${info}</details></div>`;
+    <details class="bp-det" ${S.bpOpen ? 'open' : ''}><summary>${de ? 'Rangfolge der Best Teams' : 'Ranking of the best teams'}</summary>${grp(VER.v === 'jp' ? 'jp' : 'g')}${B ? `<p class="hint">${HFHGenau.html.avg({n: B.N, pct: (B.margin || 1.5) / 100})} · ${de ? 'Stand' : 'as of'} ${esc(B.date)}, ${de ? 'Simulator' : 'simulator'} ${esc(B.ver)}</p>` : ''}${info}</details>${HFH.teamTestedHtml && S.teams[S.cur] && S.teams[S.cur].team ? HFH.teamTestedHtml(S.teams[S.cur].team, {lang: de ? 'de' : 'en', mode: 'cc', srv: VER.v === 'jp' ? 'jp' : 'gl', why: BEST_WHY[S.teams[S.cur].fixed], cls: 'ttd-bp'}) : ''}</div>`;
 }
 function setBestPot(m) {
   if (m === bestPotMode()) return;
@@ -17030,10 +17052,12 @@ function deleteTeam(i) {
     teamEdit = false; teamDelAsk = false;
     save(); return 'clear';
   }
+  const back = active && lent(t) ? homeTab(S.teams, i) : null;   // a lent team goes: back to the own tab you came from
   S.teams.splice(i, 1);
   const fresh = !S.teams.length;
   if (fresh) S.teams.push({name: S.prof === 'lab' ? 'Test 1' : 'Team 1', team: Object.assign(PRESETS.empty.team(), {coach: {id: null, target: 'random'}})});
   if (i < S.cur || (active && S.cur > 0)) S.cur--;
+  if (back && S.teams.includes(back)) S.cur = S.teams.indexOf(back);
   S.cur = Math.max(0, Math.min(S.cur, S.teams.length - 1));
   if (tabHidden(S.teams[S.cur])) S.cur = Math.max(0, S.teams.findIndex(x => !tabHidden(x)));
   S.team = S.teams[S.cur].team; S.teamName = S.teams[S.cur].name;
@@ -17044,7 +17068,8 @@ function deleteTeam(i) {
 function switchTeam(i, own) {
   if (i === S.cur || !S.teams[i] || (!own && searchLock())) return;
   const n = $('#ttName'); if (teamEdit && n && n.value.trim()) S.teamName = n.value.trim();
-  save(); const to = S.teams[i]; S.cur = i; S.team = to.team; S.teamName = to.name; oppForTab();
+  save(); const to = S.teams[i]; if (lent(to) && !alone(S.teams[S.cur])) S.teams.forEach((t, j) => { if (j === S.cur) t.home = 1; else delete t.home; });
+  S.cur = i; S.team = to.team; S.teamName = to.name; oppForTab();
   S.sel = {kind: 'slot', idx: 1}; S.picking = false; S.result = null; S.resultKey = null; S.lastAvg = 0; S.runTok = (S.runTok || 0) + 1; teamEdit = false; teamDelAsk = false;
   save(); renderAll();
 }
@@ -17510,7 +17535,7 @@ function renderSide() {
 let rosterNav = null;
 function openRoster(id, nav) {
   rosterNav = Array.isArray(nav) && nav.length > 1 && nav.includes(id) ? nav.slice() : null;
-  S.rdraft = S.roster[id] || allMembers().some(m => m.id === id) ? null : newPlayer(id);
+  S.rdraft = S.roster[id] || ownMembers().some(m => m.id === id) ? null : newPlayer(id);
   openModal('roster', id);
 }
 const NAV_L = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 6 8.5 12l6 6"/></svg>', NAV_R = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9.5 6l6 6-6 6"/></svg>';
@@ -17601,7 +17626,7 @@ const pickOwnOn = () => { if (!pickOwnCan()) return false; const o = S.profiles.
 // does the account have this card: its cards, whoever stands in the open team, and rarities the import did not cover
 function pickOwnHas() {
   const o = S.profiles.mine.own, ids = new Set(o.chars.map(Number)), rar = o.game && Array.isArray(o.gameRar) ? new Set(o.gameRar) : null;
-  allMembers().forEach(p => ids.add(p.id));
+  ownMembers().forEach(p => ids.add(p.id));
   return c => ids.has(c.id) || !!(rar && !rar.has(c.rarity));
 }
 function pickOwnToggle() { const o = S.profiles.mine.own; o.only = !pickOwnOn(); save(); }
@@ -17646,16 +17671,16 @@ function newPlayer(id, base) {
 // "Zurücksetzen" in the player window: the character goes back to the defaults of a new one (level 80, skills on 1 with S3
 // locked, no memory, empty "Eigene Werte" for the potentials) and out of the roster, so the tick goes. Every copy of him in the teams of
 // this profile is reset too; otherwise the next save would put the old settings back into the roster.
-function resetChar(id) {
-  const own = S.team.guest && S.sel.kind !== 'roster'; if (!own) delete S.roster[id];   // im Gast-Team nur seine Kopie dort
+function resetChar(id, saved) {   // saved: from the list of saved characters, never the copy in a lent team
+  const own = !saved && lentCopy(); if (!own) delete S.roster[id];   // im geteilten oder gemessenen Team nur seine Kopie dort
   S.teams.forEach(t => {
-    const T = t.team; if (!T || (own ? T !== S.team : T.guest)) return;
+    const T = t.team; if (!T || (own ? T !== S.team : lent(t))) return;
     for (const k of Object.keys(T.slots || {})) if (T.slots[k] && T.slots[k].id === id) T.slots[k] = newPlayer(id);
     if (T.libero && T.libero.id === id) T.libero = newPlayer(id);
     (T.bench || []).forEach((pl, i) => { if (pl && pl.id === id) T.bench[i] = newPlayer(id); });
   });
   // opened from the roster page and in no active team: the window shows the untouched draft
-  if (S.sel.kind === 'roster' && S.sel.idx === id) S.rdraft = allMembers().some(m => m.id === id) ? null : newPlayer(id);
+  if (S.sel.kind === 'roster' && S.sel.idx === id) S.rdraft = ownMembers().some(m => m.id === id) ? null : newPlayer(id);
   save();
 }
 function choosePlayer(id) {
@@ -18233,10 +18258,11 @@ function statsInfoHtml(p) {
 }
 // saved in the roster (tick) or not; a saved character can be reset, with a second click to confirm
 function kstHtml(p) {
-  if (!S.roster[p.id]) return '<div class="kst" id="pkst" tabindex="-1"><span class="badge gen">noch nicht gespeichert</span></div>';
-  if (resetAsk === p.id) return `<div class="kst ask" id="pkst" tabindex="-1" role="group" aria-label="Zurücksetzen"><span class="kq">Alle Einstellungen dieses Charakters zurücksetzen? Der Haken verschwindet.</span>
+  const lend = lentCopy();
+  if (!lend && !S.roster[p.id]) return '<div class="kst" id="pkst" tabindex="-1"><span class="badge gen">noch nicht gespeichert</span></div>';
+  if (resetAsk === p.id) return `<div class="kst ask" id="pkst" tabindex="-1" role="group" aria-label="Zurücksetzen">${lend ? `<span class="kq" data-noi18n>${esc(gt('reset'))}</span>` : '<span class="kq">Alle Einstellungen dieses Charakters zurücksetzen? Der Haken verschwindet.</span>'}
     <span class="row" style="gap:6px"><button class="btn small warnb" id="presetok" type="button">Ja, zurücksetzen</button><button class="btn small ghost" id="presetno" type="button">Abbrechen</button></span></div>`;
-  return '<div class="kst" id="pkst" tabindex="-1"><span class="kok"><i class="svl" aria-hidden="true">✓</i>im Kader gespeichert</span><button class="btn small ghost" id="preset" type="button">Zurücksetzen</button></div>';
+  return `<div class="kst" id="pkst" tabindex="-1">${lend ? `<span class="hint" data-noi18n>${esc(gt('info'))}</span>` : '<span class="kok"><i class="svl" aria-hidden="true">✓</i>im Kader gespeichert</span>'}<button class="btn small ghost" id="preset" type="button">Zurücksetzen</button></div>`;
 }
 // ---------------------------------------------------------------- skills like on hfh-builder (05.11.2026)
 // One tab per skill (Skill 1–4, Resonance, Bonds). A skill shows its name, its tags as pills in the builder's colors (blue
@@ -18454,9 +18480,9 @@ function potPresetHtml(p, potSel, gps, aps) {
 }
 // what a preset does to a player (the guide's builds and Korai's pieces bring six pieces for the circle)
 function aiPotRescue(p) {
-  if (S.prof === 'best' || !aiCircleOwn(p) || (S.team.guest && teamMembers(S.team).includes(p))) return;   // 23.12.2026: die Teile im geteilten Team gehören seinem Absender
+  if (S.prof === 'best' || !aiCircleOwn(p) || (lent(S.teams[S.cur]) && teamMembers(S.team).includes(p))) return;   // 23.12.2026: die Teile im geteilten oder gemessenen Team gehören dir nicht
   const have = new Set(aiPotStore().list.map(q => q.uid));
-  if (potTab()) S.teams.forEach((t, i) => { if (i !== S.cur && !isFixedTab(t)) teamMembers(t.team).forEach(o => { if (aiCircleOwn(o)) o.pot.slots.forEach((pc, j) => { if (pc && pc.set) have.add(aiPcUid(pc, o.id, j)); }); }); });
+  if (potTab()) S.teams.forEach((t, i) => { if (i !== S.cur && !alone(t)) teamMembers(t.team).forEach(o => { if (aiCircleOwn(o)) o.pot.slots.forEach((pc, j) => { if (pc && pc.set) have.add(aiPcUid(pc, o.id, j)); }); }); });
   p.pot.slots.forEach((pc, j) => { if (!pc || !pc.set) return; const q = aiCirclePiece(pc, p.id, j); if (!have.has(q.uid)) aiPutStored(aiStored(q)); });
 }
 function applyPotPreset(p, k) {
@@ -18548,8 +18574,8 @@ function bindPlayer(root) {
   const rs = $('#preset'); if (rs) rs.addEventListener('click', () => { resetAsk = p.id; renderModal(); focusIn('#presetno'); });
   const rn = $('#presetno'); if (rn) rn.addEventListener('click', () => { resetAsk = 0; renderModal(); focusIn('#preset'); });
   const ry = $('#presetok'); if (ry) ry.addEventListener('click', () => {
-    const id = p.id; resetAsk = 0; resetChar(id); renderAll(); focusIn('#pkst');
-    toast(`${HFH.shortName(ch(id).name)} zurückgesetzt`, 'Standardwerte, nicht mehr im Kader gespeichert');
+    const id = p.id, lend = lentCopy(); resetAsk = 0; resetChar(id); renderAll(); focusIn('#pkst');
+    if (lend) toast(HFH.tr(`${HFH.shortName(ch(id).name)} zurückgesetzt`), gt('info'), true); else toast(`${HFH.shortName(ch(id).name)} zurückgesetzt`, 'Standardwerte, nicht mehr im Kader gespeichert');
   });
   if (S.sel.kind === 'roster') return;
   $('#pswap').addEventListener('click', () => { S.picking = true; renderModal(); });
@@ -19053,6 +19079,7 @@ function addCoach(id, from) {
   S.coaches.push(inst); return inst;
 }
 function deleteCoach(uid) {
+  if (!uid) { S.team.coach = {id: null, target: 'random'}; return; }   // a coach that belongs to this team only (Hub, 23.12.2026): the others without a saved coach keep theirs
   S.coaches = S.coaches.filter(x => x.uid !== uid);
   S.teams.forEach(t => { if (t.team.coach && t.team.coach.uid === uid) t.team.coach = {id: null, target: 'random'}; });
   if (S.team.coach && S.team.coach.uid === uid) S.team.coach = {id: null, target: 'random'};
@@ -21289,7 +21316,7 @@ function accountImport(o) {
       if (pc && pc.set && pc.uid) { const slot = HFH.POT_SLOTS[j]; add(sigOf(slot, pc.set, pc.lv, potMainOf(slot, pc), pc.subs), pc.uid); } });
     let relinked = 0, dropped = 0;
     for (const t of pr.teams || []) {
-      if (isFixedTab(t) || (t.team && t.team.guest)) continue;   // 23.12.2026: ein geteiltes Team trägt die Teile seines Absenders
+      if (alone(t)) continue;   // 23.12.2026: ein geteiltes Team trägt die Teile seines Absenders, ein gemessenes gedachte
       const taken = new Set();
       for (const m of teamMembers(t.team)) {
         const pot = m.pot; if (!pot || !Array.isArray(pot.slots) || pot.src === 'list' || !(pot.own || pot.slots.some(x => x && x.uid))) continue;
@@ -21395,7 +21422,7 @@ function accountImport(o) {
     msg.push(`${list.length} Coaches`);
   }
   if (!msg.length) throw new Error('Die Datei enthält nichts zum Übernehmen');
-  pr.teams.forEach(t => { if (!isFixedTab(t)) applyRoster(t.team, pr.roster); });
+  pr.teams.forEach(t => { if (!alone(t)) applyRoster(t.team, pr.roster); });
   if (S.prof === 'mine') loadProfile();
   // 4.63.179: a card exactly on a level cap (20/40/60/70) can have the lower star or already the next one (Emder, 17.11.2026),
   // and its base stats depend on it. The stars read by the bot are not reliable there, so the in-game rating decides.
@@ -21457,7 +21484,7 @@ function bindIO() {
   const lc = $('#labCopy'); if (lc) lc.addEventListener('click', () => ask('lab', '#labCopyY'));
   const lcn = $('#labCopyN'); if (lcn) lcn.addEventListener('click', () => ask(null, '#labCopy'));
   const lcy = $('#labCopyY'); if (lcy) lcy.addEventListener('click', () => {
-    ioAsk = null; Object.assign(S.roster, clone(S.profiles.mine.roster)); S.teams.forEach(t => { if (!isFixedTab(t)) applyRoster(t.team, S.roster); });
+    ioAsk = null; Object.assign(S.roster, clone(S.profiles.mine.roster)); S.teams.forEach(t => { if (!alone(t)) applyRoster(t.team, S.roster); });
     // the presets come along; one with the same name is replaced
     const st = cpStore(); for (const [id, L] of Object.entries(S.profiles.mine.presets || {})) { const T = st[id] || (st[id] = []); for (const x of L) { const i = T.findIndex(y => y.name.toLowerCase() === x.name.toLowerCase()); if (i >= 0) T[i] = clone(x); else T.push(clone(x)); } }
     save(); renderAll(); toast('Charaktere übernommen');
@@ -21470,10 +21497,10 @@ function bindIO() {
   $('#side').querySelectorAll('[data-rres]').forEach(b => b.addEventListener('click', () => { const id = +b.dataset.rres; keepList(() => { rlistAsk = id; renderSide(); }); sideFocus(`[data-rresno="${id}"]`); }));
   $('#side').querySelectorAll('[data-rresno]').forEach(b => b.addEventListener('click', () => { const id = +b.dataset.rresno; keepList(() => { rlistAsk = 0; renderSide(); }); sideFocus(`[data-rres="${id}"]`); }));
   $('#side').querySelectorAll('[data-rresok]').forEach(b => b.addEventListener('click', () => {
-    const id = +b.dataset.rresok; keepList(() => { rlistAsk = 0; resetChar(id); renderAll(); }); sideFocus('.rosterd summary');
+    const id = +b.dataset.rresok; keepList(() => { rlistAsk = 0; resetChar(id, true); renderAll(); }); sideFocus('.rosterd summary');
     toast(`${HFH.shortName(ch(id).name)} zurückgesetzt`, 'Standardwerte, nicht mehr im Kader gespeichert');
   }));
-  $('#tsave').addEventListener('click', () => { if (searchLock()) return; if (isFixedTab(S.teams[S.cur])) { copyToMine(); return; } if (normalTeams() >= TEAM_MAX) return; save(); S.teams.push({name: (isFixedTab(S.teams[S.cur]) ? HFH.tr(S.teamName) : S.teamName) + ' (2)', team: JSON.parse(JSON.stringify(S.team)), ...(S.teams[S.cur].opp ? {opp: S.teams[S.cur].opp} : {})}); switchTeam(S.teams.length - 1); toast('Team gespeichert'); });
+  $('#tsave').addEventListener('click', () => { if (searchLock()) return; if (isFixedTab(S.teams[S.cur])) { copyToMine(); return; } if (normalTeams() >= TEAM_MAX) return; save(); S.teams.push({name: (isFixedTab(S.teams[S.cur]) ? HFH.tr(S.teamName) : S.teamName) + ' (2)', team: JSON.parse(JSON.stringify(S.team)), ...(S.teams[S.cur].opp ? {opp: S.teams[S.cur].opp} : {}), ...(S.prof === 'mine' && S.teams[S.cur].solo ? {solo: S.teams[S.cur].solo} : {})}); switchTeam(S.teams.length - 1); toast('Team gespeichert'); });
   $('#side').querySelectorAll('[data-load]').forEach(b => b.addEventListener('click', () => { if (searchLock()) return; const i = +b.dataset.load; switchTeam(i); toast('Geladen: ' + S.teams[i].name); }));
   $('#side').querySelectorAll('[data-del]').forEach(b => b.addEventListener('click', () => ask('del:' + b.dataset.del, `[data-dely="${b.dataset.del}"]`)));
   $('#side').querySelectorAll('[data-deln]').forEach(b => b.addEventListener('click', () => ask(null, `[data-del="${b.dataset.deln}"]`)));
@@ -21482,7 +21509,7 @@ function bindIO() {
     const fresh = deleteTeam(i); renderAll(); toast(fresh === 'clear' ? 'Team geleert' : 'Team gelöscht', fresh === 'clear' ? 'Es bleiben immer 4 Teams' : fresh ? 'Ein neues leeres Team ist da' : '');
   }));
   // 23.12.2026: ein Tipp auf „Leeres Team“ hat das offene Team ohne Frage gelöscht und den Reiter umbenannt; jetzt fragt der Knopf, der Name bleibt
-  const tpl = k => { const pr = PRESETS[k]; ioAsk = null; S.team = pr.team(); migrateTeam(S.team); applyRoster(S.team, S.roster); linkCoach(S.team); if (k !== 'empty') S.teamName = pr.name; S.sel = {kind: 'slot', idx: 1}; S.picking = false; S.result = null; S.resultKey = null; S.lastAvg = 0; S.runTok = (S.runTok || 0) + 1; save(); renderAll(); toast(k === 'empty' ? 'Team geleert' : 'Vorlage geladen'); };
+  const tpl = k => { const pr = PRESETS[k]; ioAsk = null; S.team = pr.team(); delete S.teams[S.cur].solo; migrateTeam(S.team); applyRoster(S.team, S.roster); linkCoach(S.team); if (k !== 'empty') S.teamName = pr.name; S.sel = {kind: 'slot', idx: 1}; S.picking = false; S.result = null; S.resultKey = null; S.lastAvg = 0; S.runTok = (S.runTok || 0) + 1; save(); renderAll(); toast(k === 'empty' ? 'Team geleert' : 'Vorlage geladen'); };
   $('#side').querySelectorAll('[data-preset]').forEach(b => b.addEventListener('click', () => { if (searchLock()) return; if (allMembers().length) ask('tpl:' + b.dataset.preset, '#tplY'); else tpl(b.dataset.preset); }));
   const ty = $('#tplY'); if (ty) ty.addEventListener('click', () => { if (!searchLock()) tpl(String(ioAsk).slice(4)); });
   const tn = $('#tplN'); if (tn) tn.addEventListener('click', () => ask(null, '[data-preset]'));
@@ -21508,7 +21535,7 @@ function bindIO() {
     save(); const old = clone(S.profiles[S.prof]), cc = S.cc, name = String(o.name || 'Import').slice(0, 24) || 'Import';
     try {
       if (o.cc) S.cc = verCC(Object.assign(HFH.defaultCC(), HFH.migrateCC(o.cc)));
-      S.teams[i] = Object.assign({}, S.teams[i], {name, team: T});
+      S.teams[i] = Object.assign({}, S.teams[i], {name, team: T, solo: undefined});
       if (i === S.cur) { S.team = T; S.teamName = name; S.result = null; S.resultKey = null; S.lastAvg = 0; renderAll(); save(); } else switchTeam(i);   // erst zeichnen, dann speichern
     } catch (e) { S.cc = cc; S.profiles[S.prof] = old; loadProfile(); save(); renderAll(); throw e; }
     toast('Importiert');
@@ -21803,7 +21830,7 @@ function impStart() {
   const errs = validate(); if (errs.length) { toast(errs[0]); return; }
   const T0 = clone(S.team), cands = impCands(T0, IMP.cats);
   if (!cands.length) { IMP.res = {key: curKey(), list: [], tested: 0, n: 0, base: 0, nothing: true}; renderImp(); return; }
-  const teams = cands.map(c => { try { const U = clone(T0); c.mut(U); aiFix(U); return simTeamOf(U); } catch (e) { return null; } });
+  const teams = cands.map(c => { try { const U = clone(T0); c.mut(U); aiFix(U, T0); return simTeamOf(U); } catch (e) { return null; } });
   const C = cands.length, n1 = Math.max(8, Math.min(24, Math.round(3000 / C))), K = Math.min(14, C), n2 = 100;
   IMP.res = null;
   IMP.run = {key: curKey(), T0, cands, teams, base: simTeamOf(T0), cc: JSON.parse(JSON.stringify(S.cc)), n1, n2, K, stage: 1, ti: -1, si: 0,
@@ -21886,7 +21913,7 @@ function bindImp() {
   el.querySelectorAll('[data-impapply]').forEach(b => b.addEventListener('click', () => {
     const res = IMP.res; if (!res || res.key !== curKey()) return;
     const good = res.list.filter(x => x.pct >= 0.003), x = good[+b.dataset.impapply]; if (!x || !x.c.apply) return;
-    x.c.mut(S.team); aiFix(S.team); save(); renderAll(); toast(it('applied'));
+    x.c.mut(S.team); aiFix(S.team, res.T0); save(); renderAll(); toast(it('applied'));
   }));
 }
 
@@ -22003,7 +22030,7 @@ function whyToggle(id) {
   const r = WHY.reg.get(id); if (!r) return; const c = r.c; let st = WHY.st.get(c);
   if (!st) {
     st = {open: false, i: 0, done: false, fail: false, A: whyAcc(), B: whyAcc()};
-    try { const ctx = r.ctx, T0 = clone(ctx.T0), U = clone(ctx.T0); c.mut(U); aiFix(U); st.T0 = T0; st.U = U; st.cc = ctx.cc; st.tA = JSON.stringify(simTeamOf(T0)); st.tB = JSON.stringify(simTeamOf(U)); } catch (e) { st.fail = true; }
+    try { const ctx = r.ctx, T0 = clone(ctx.T0), U = clone(ctx.T0); c.mut(U); aiFix(U, T0); st.T0 = T0; st.U = U; st.cc = ctx.cc; st.tA = JSON.stringify(simTeamOf(T0)); st.tB = JSON.stringify(simTeamOf(U)); } catch (e) { st.fail = true; }
     WHY.st.set(c, st);
   }
   st.open = !st.open;
@@ -22305,11 +22332,11 @@ const labOwnInv = () => !!(S.profiles.lab && S.profiles.lab.ownInv);
 const invProf = () => S.prof === 'lab' && !labOwnInv() ? S.profiles.mine : S.profiles[S.prof];
 // the inventory belongs to another profile than the open one (the test lab without its own inventory shows the account's)
 const invAway = () => invProf() !== S.profiles[S.prof];
-// that profile's team and characters: the open ones, or the account's saved ones; a fixed team ("Bestes JP-Team") is none
+// that profile's own team and characters: the open ones, or the account's saved ones; a fixed team ("Bestes JP-Team") is none
 const invTeam = () => {
-  if (!invAway()) return isFixedTab(S.teams[S.cur]) || S.team.guest ? null : S.team;
-  const pr = invProf(), t = pr.teams[pr.cur] || pr.teams[0];
-  return t && !isFixedTab(t) && !(t.team && t.team.guest) ? t.team : null;
+  if (!invAway()) return homeTeam();
+  const pr = invProf(), t = homeTab(pr.teams, pr.cur) || pr.teams[0];
+  return t && !alone(t) ? t.team : null;
 };
 const invRoster = () => invAway() ? (invProf().roster || {}) : S.roster;
 // only the account's team counts by itself (its players and the memories they wear)
@@ -22317,13 +22344,13 @@ const invTeamCounts = () => invProf() === S.profiles.mine;
 const invTeamIds = () => new Set(invTeamCounts() ? teamMembers(invTeam()).map(p => p.id) : []);
 // "Übernehmen" in the Team Coach moves no pieces when the team is not the inventory's (the test lab with the account's
 // inventory, or the fixed "Bestes JP-Team"): its players get copies, the inventory stays as it is
-const invNoMove = () => invAway() || isFixedTab(S.teams[S.cur]) || !!S.team.guest;
+const invNoMove = () => invAway() || alone(S.teams[S.cur]);
 function aiOwn() {
   const pr = invProf();
   if (pr === S.profiles.lab && !pr.ownInvInit) labInvCopy();
   if (!pr.own || !Array.isArray(pr.own.chars)) {
     // first visit: everybody in the roster and in the teams of the profile, on "Mein Account" also every player of the scan
-    const ids = new Set(Object.keys(pr.roster || {}).map(Number)), mems = {}, teams = pr.teams.filter(t => !isFixedTab(t) && !(t.team && t.team.guest));
+    const ids = new Set(Object.keys(pr.roster || {}).map(Number)), mems = {}, teams = pr.teams.filter(t => !alone(t));
     teams.forEach(t => teamMembers(t.team).forEach(p => ids.add(p.id)));
     if (pr === S.profiles.mine && HFH.MY_POTS && isOwner()) aiScanChars().forEach(id => ids.add(id));
     const seen = p => { if (p && p.memory && p.memory.id && D.memById[p.memory.id]) mems[p.memory.id] = Math.max(mems[p.memory.id] || 0, Math.min(5, +p.memory.lv || 5)); };
@@ -22445,7 +22472,7 @@ function aiPiecesTab() {
   st.list.forEach(x => { if (x.char && tIds.has(x.char) && !circT.has(x.char)) push(Object.assign({}, x)); });
   // a fixed tab ("Beste Teams", "Bestes JP-Team") wears worked-out pieces nobody owns: they are no inventory (4.63.169)
   // neither are the ones in a shared team, they belong to its sender (23.12.2026)
-  const others = [...(isFixedTab(S.teams[S.cur]) || S.team.guest ? [] : teamMembers(S.team)), ...(pr.teams || []).filter(t => !isFixedTab(t) && !(t.team && t.team.guest)).flatMap(t => teamMembers(t.team)), ...Object.values(invRoster())];
+  const others = [...(alone(S.teams[S.cur]) ? [] : teamMembers(S.team)), ...(pr.teams || []).filter(t => !alone(t)).flatMap(t => teamMembers(t.team)), ...Object.values(invRoster())];
   others.forEach(p => { if (aiCircleOwn(p)) p.pot.slots.forEach((pc, j) => { if (pc && pc.set) { const q = aiCirclePiece(pc, p.id, j); q.char = null; delete q.cj; push(q); } }); });
   st.list.forEach(x => push(Object.assign({}, x, {char: null})));
   return out;
@@ -22469,7 +22496,7 @@ function aiEditChar(id, fn) {
     if (m) { fn(m); delete m.fresh; pr.roster[id] = clone(m); }
     else if (pr.roster && pr.roster[id]) fn(pr.roster[id]);
     else return false;
-    pr.teams.forEach(t => { if (!isFixedTab(t)) applyRoster(t.team, pr.roster); });
+    pr.teams.forEach(t => { if (!alone(t)) applyRoster(t.team, pr.roster); });
     return true;
   }
   const m = teamMembers(invTeam()).find(p => p.id === id);
@@ -22497,7 +22524,7 @@ function aiPotOf(pieces) {
 // a piece out of every circle the inventory reads with potentials per tab: the open team, every tab of the profile, the roster
 function aiDropAll(uid) {
   const pr = invProf(), seen = new Set();
-  const all = [...teamMembers(invTeam()), ...(isFixedTab(S.teams[S.cur]) ? [] : teamMembers(S.team)), ...(pr.teams || []).filter(t => !isFixedTab(t)).flatMap(t => teamMembers(t.team)), ...Object.values(invRoster())];
+  const all = [...teamMembers(invTeam()), ...(alone(S.teams[S.cur]) ? [] : teamMembers(S.team)), ...(pr.teams || []).filter(t => !alone(t)).flatMap(t => teamMembers(t.team)), ...Object.values(invRoster())];
   for (const pl of all) {
     if (seen.has(pl) || !aiCircleOwn(pl)) continue; seen.add(pl);
     pl.pot.slots.forEach((pc, j) => { if (pc && pc.set && aiPcUid(pc, pl.id, j) === uid) aiCircleDrop(pl, {cj: j}); });
@@ -23137,7 +23164,7 @@ async function aiPotTeam(T0, cc, share, stays, baseS, n, R, stopped) {
     const cur = impMember(U, id), curU = new Set(aiWornUids(cur)), hasPot = !!(cur && cur.pot && (cur.pot.set4 || cur.pot.set2));
     const builds = aiBuilds(id, pool0.filter(p => !taken.has(p.uid))).filter(b => b.pieces.length === 6 && b.pieces.every(Boolean) && !b.pieces.every(p => curU.has(p.uid)));
     if (builds.length) {
-      const vars = builds.map(b => { const V = clone(U); aiPotSet(V, id, b.pieces); aiFix(V); return {b, V}; });
+      const vars = builds.map(b => { const V = clone(U); aiPotSet(V, id, b.pieces); aiFix(V, T0); return {b, V}; });
       const off = R.done, r = await spRun(vars.map(x => ({team: simTeamOf(x.V), from: 0, to: n})), cc, d => { R.done = off + d; aiProgress(); }, stopped);
       if (!r) return null;
       let k = -1, kAvg = uAvg;
@@ -23182,7 +23209,7 @@ function aiStart() {
   const stopped = () => R.stop;
   const tick = off => d => { R.done = off + d; aiProgress(); };
   const quit = () => { AI.run = null; aiEvalDraw('#aiGo'); };
-  const teamOf = muts => { try { const U = clone(T0); muts.forEach(m => m(U)); aiFix(U); return {U, t: simTeamOf(U)}; } catch (e) { return null; } };
+  const teamOf = muts => { try { const U = clone(T0); muts.forEach(m => m(U)); aiFix(U, T0); return {U, t: simTeamOf(U)}; } catch (e) { return null; } };
   const n2 = 100, nP = n2;
   (async () => {
     R.nw = await spStart(); if (R.nw) R.nw = spUse(); aiProgress();
@@ -23296,7 +23323,7 @@ function aiStart() {
           const gone = new Set(L.steps.map(x => x.old)), came = new Set(L.steps.map(x => x.sid)), ids = new Set(teamMembers(TL.U).map(p => p.id));
           for (const c of aiCharCands(TL.U)) {
             if (gone.has(c.sid) || came.has(c.old) || !worth(c, ids)) continue;
-            try { const V = clone(TL.U); c.mut(V); aiFix(V); tests.push({L, c, t: simTeamOf(V)}); } catch (e) { /* not possible */ }
+            try { const V = clone(TL.U); c.mut(V); aiFix(V, T0); tests.push({L, c, t: simTeamOf(V)}); } catch (e) { /* not possible */ }
           }
         }
         if (!tests.length) break;
@@ -23390,7 +23417,7 @@ function aiApply(items) {
   const res = AI.res; if (!res) return;
   const move = !invNoMove();
   for (const x of items) { if (res.applied.has(x.c)) continue; if (x.c.pre && move) x.c.pre(); (x.c.mutApply || x.c.mut)(S.team); res.applied.add(x.c); }
-  aiFix(S.team); save();
+  aiFix(S.team, res.T0); save();
   res.keyNow = curKey();
   renderAll(); toast(at('appliedT'));
 }
@@ -24697,8 +24724,9 @@ async function pmReadPics(files) {
 // wore them, what he wore on those slots goes back into the inventory. A player with his own circle keeps his other pieces,
 // one without it starts from the pieces the inventory says he wears (a template's pieces are not his).
 function pmEquip(p, pieces) {
-  // the fixed "Bestes JP-Team" and the test lab with the account's inventory: only this player's circle changes
-  const move = !invNoMove(), all = aiPieces(), own = aiCircleOwn(p) ? potSlots(p) : null;
+  // the fixed "Bestes JP-Team" and the test lab with the account's inventory: only this player's circle changes. The same for a player of a team from the
+  // Hub (solo), but the pictures are of your pieces: new ones also go into the inventory (mine)
+  const hub = !invAway() && lent(S.teams[S.cur]), move = hub ? S.sel.kind === 'roster' : !invNoMove(), mine = hub && !move, all = aiPieces(), own = aiCircleOwn(p) ? potSlots(p) : null;
   const tpl = !own && !!(p.pot && (p.pot.set4 || p.pot.set2 || (p.pot.slots || []).some(Boolean)));
   const base = HFH.POT_SLOTS.map((s, j) => own ? (own[j] && own[j].set ? aiCirclePiece(own[j], p.id, j) : null)
     : (move && all.find(q => q.char === p.id && q.cj == null && q.slot === s)) || null);
@@ -24708,15 +24736,16 @@ function pmEquip(p, pieces) {
     if (j < 0 || seen.some(q => aiDzSame(q, pc))) continue;
     seen.push(pc);
     // the same piece already known (in the inventory or on a player): that one, so it is never there twice
-    const same = move && all.find(q => aiDzSame(q, pc));
+    const same = (move || mine) && all.find(q => aiDzSame(q, pc));
     const np = same || {uid: aiUid(), slot: pc.slot, set: pc.set, lv: pc.lv, main: pc.main, rolls: Object.assign({}, pc.rolls), char: null, lock: false};
     // two different pictures for one slot: the later one goes on, the earlier one into the inventory (unless it is there)
     if (placed.has(j) && !all.some(q => aiDzSame(q, fin[j]))) put.push(fin[j]);
     fin[j] = np; placed.add(j);
   }
-  const back = fin.filter((q, j) => placed.has(j) && base[j] && (!q || q.uid !== base[j].uid)).length + put.length;
+  const back = (move ? fin.filter((q, j) => placed.has(j) && base[j] && (!q || q.uid !== base[j].uid)).length : 0) + put.length;
   const from = [...new Set(fin.filter((q, j) => placed.has(j) && q && q.char && q.char !== p.id).map(q => q.char))];
   if (move) aiMovePieces(p.id, fin.filter(Boolean));
+  else if (mine) put.push(...fin.filter((q, j) => placed.has(j) && !all.some(x => x.uid === q.uid)));
   for (const q of put) aiPutStored(aiStored(q));
   p.pot = aiPotOf(fin.filter(Boolean)); delete p.fresh; resetAsk = 0;
   return {n: placed.size, slots: HFH.POT_SLOTS.filter((s, j) => placed.has(j)), back, from: move ? from : [], fresh: tpl && fin.some(q => !q)};
@@ -25118,14 +25147,16 @@ async function aiStartAll(only) {
 async function aiAllRun(only) {
   const de = HFH.LANG === 'de';
   if (S.prof === 'best') { toast(de ? 'In „Beste Teams“ geht das nicht' : 'Not in “Best teams”', de ? 'Wechsle zu deinem Account oder ins Testlabor.' : 'Switch to your account or the test lab.', true); return; }
-  if (validate().length) { const j = S.teams.findIndex((t, n) => !isFixedTab(t) && n !== S.cur && (() => { const keep = S.team; S.team = t.team; const ok = !validate().length; S.team = keep; return ok; })()); if (j < 0) { toast(at('need6')); return; } switchTeam(j); }
+  // a team from the Hub or a link is not yours: the search starts from your own team
+  if (lent(S.teams[S.cur])) { const j = S.teams.findIndex(t => t.team === homeTeam()); if (j >= 0) switchTeam(j); }
+  if (validate().length || alone(S.teams[S.cur])) { const j = S.teams.findIndex((t, n) => !alone(t) && n !== S.cur && (() => { const keep = S.team; S.team = t.team; const ok = !validate().length; S.team = keep; return ok; })()); if (j < 0) { toast(at('need6')); return; } switchTeam(j); }
   const src = clone(S.team);
   const list = AI_ALL.filter(a => !Array.isArray(only) || only.includes(a[0]));
   aiAll = {stop: false, i: 0, n: list.length, round: 0, log: [], phase: ''}; AI.allLog = null;
   for (const [k, re, name, opp] of list) {
     if (aiAll.stop) break;
     aiAll.i++; aiAll.round = 0; aiAll.name = name;
-    let i = S.teams.findIndex(t => !isFixedTab(t) && re.test(String(t.name || '').trim()));
+    let i = S.teams.findIndex(t => !alone(t) && re.test(String(t.name || '').trim()));
     if (i < 0) {
       if (normalTeams() >= TEAM_MAX) { aiAll.log.push({name, k, opp, skip: true}); continue; }
       save(); S.teams.push({name, team: clone(src)}); i = S.teams.length - 1;
@@ -26336,6 +26367,8 @@ function upHtml(part) {
 }
 
 let on = !!store.get('soon', false);
+// ends the view, the page has its own teams back; also for a team handed over by the Hub (cc/scantake.js), which would open underneath it otherwise
+H.soonOff = () => { if (!on) return; on = false; store.set('soon', false); if (real && H.soonView) { real = false; H.soonView(null); } later(); };
 const ICON = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>';
 function bindBox(box) {
   box.addEventListener('click', e => {
@@ -26360,7 +26393,7 @@ function apply() {
     best.before(btn);
     btn.addEventListener('click', () => { on = !on; store.set('soon', on); apply(); if (on) window.scrollTo(0, 0); });
     // a profile button ends the view first: the page gets its own teams back before it switches the profile
-    bar.querySelectorAll('[data-prof]').forEach(b => b.addEventListener('click', () => { if (!on) return; on = false; store.set('soon', false); if (real && H.soonView) { real = false; H.soonView(null); } later(); }, true));
+    bar.querySelectorAll('[data-prof]').forEach(b => b.addEventListener('click', () => H.soonOff(), true));
   }
   btn.setAttribute('aria-pressed', on); btn.classList.toggle('on', on);
   // while the view is on, no profile button is lit; turned off again, the one that was lit comes back
@@ -28737,5 +28770,5 @@ label.field.rng > span > .qh-btn { margin-right: auto; }
 #play.flat #plExit { background: url(img/m2d/btn_stop.webp) center / 100% no-repeat; border-radius: 50%; }
 #play.flat.m3d .m2-pts { display: none; }
 </style>
-<script src="../peak/memwhy.js"></script><script src="../peak/teamwhy.js"></script><script src="teamshot.js?v=4"></script><script src="scantake.js?v=4" defer></script><script src="konten.js?v=9" defer></script><script src="../com/lib.js?v=2" defer></script><script src="comtake.js?v=2" defer></script><script src="kontotake.js?v=10" defer></script><script src="sharetake.js?v=4" defer></script><script src="potplan.js?v=2" defer></script><script src="teamgear.js?v=3" defer></script><link rel="stylesheet" href="teamgear.css?v=2">
+<script src="../peak/memwhy.js"></script><script src="../peak/teamwhy.js"></script><script src="teamshot.js?v=4"></script><script src="duell.js?v=1" defer></script><script src="scantake.js?v=5" defer></script><script src="konten.js?v=10" defer></script><script src="../com/lib.js?v=2" defer></script><script src="comtake.js?v=3" defer></script><script src="kontotake.js?v=11" defer></script><script src="sharetake.js?v=4" defer></script><script src="potplan.js?v=2" defer></script><script src="teamgear.js?v=3" defer></script><link rel="stylesheet" href="teamgear.css?v=2">
 </body></html>
