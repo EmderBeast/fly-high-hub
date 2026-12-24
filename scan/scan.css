@@ -18,8 +18,8 @@ button, input, select { font: inherit; color: inherit; }
 .hero p { margin: 0 0 18px; color: var(--ink-2); max-width: 760px; }
 h2 { font-size: 19px; margin: 0 0 8px; }
 .small { font-size: 13px; } .muted { color: var(--ink-3); }
-.drop { border: 2px dashed #32324e; border-radius: 18px; background: linear-gradient(180deg, #1a1a24, #141418); padding: 34px 18px; text-align: center; cursor: pointer; transition: border-color .15s, background .15s; }
-.drop:hover, .drop:focus-visible, .drop.over { border-color: var(--accent); background: linear-gradient(180deg, #16303a, #141418); outline: none; }
+.drop { border: 2px dashed #32324e; border-radius: 18px; background: var(--h-card, #1b1b26); padding: 34px 18px; text-align: center; cursor: pointer; transition: border-color .15s, background .15s; }
+.drop:hover, .drop:focus-visible, .drop.over { border-color: var(--accent); background: #17252d; outline: none; }
 .drop-ic { font-size: 34px; color: var(--accent); line-height: 1; margin-bottom: 8px; }
 .drop b { display: block; font-size: 17px; margin-bottom: 4px; }
 .drop small { color: var(--ink-3); }
@@ -30,7 +30,7 @@ h2 { font-size: 19px; margin: 0 0 8px; }
 .prog { display: flex; align-items: center; gap: 12px; margin: 16px 0; color: var(--ink-2); font-size: 14px; }
 .prog .bar { flex: 1; max-width: 420px; height: 8px; background: var(--surface-2); border-radius: 99px; overflow: hidden; }
 .prog .bar i { display: block; height: 100%; width: 0; background: var(--accent); transition: width .2s; }
-.msg { margin: 14px 0; padding: 10px 14px; border-radius: 10px; background: var(--accent-soft); border: 1px solid rgba(70,224,220,.35); }
+.msg { margin: 14px 0; padding: 10px 14px; border-radius: 10px; background: var(--accent-soft); border: 1px solid rgba(150,150,205,.35); }
 .msg.bad { background: rgba(255,107,122,.12); border-color: rgba(255,107,122,.45); }
 .msg a { color: var(--accent); }
 #result { margin-top: 22px; }

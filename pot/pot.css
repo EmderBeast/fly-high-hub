@@ -51,7 +51,7 @@ a { color: var(--accent); }
 .chev { color: var(--ink-3); transition: transform .15s; } .card.open .chev { transform: rotate(180deg); }
 .det { padding: 4px 14px 14px; border-top: 1px solid var(--line); }
 .lvin { margin: 10px 0 4px; }
-.note { background: var(--accent-soft); border: 1px solid rgba(99,212,226,.35); border-radius: 10px; padding: 6px 10px; font-size: 13px; margin: 8px 0; }
+.note { background: var(--accent-soft); border: 1px solid rgba(150,150,205,.35); border-radius: 10px; padding: 6px 10px; font-size: 13px; margin: 8px 0; }
 .grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin-top: 10px; }
 .box { background: rgba(13,13,18,.55); border: 1px solid var(--line); border-radius: 12px; padding: 10px 12px; min-width: 0; }
 .box.wide { grid-column: 1 / -1; }
