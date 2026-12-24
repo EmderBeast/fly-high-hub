@@ -17002,6 +17002,7 @@ function newAccountProfile() {
 function switchAccount(id) {
   if (id === S.accounts.cur) return true;
   if (!S.accounts.data[id] || switchLock()) return false;
+  if (HFH.soonOff) HFH.soonOff();   // under the open view "Bald in Global" the account left behind was written over the new one on closing (24.12.2026)
   save();
   S.accounts.data[S.accounts.cur] = S.profiles.mine;
   S.profiles.mine = S.accounts.data[id]; delete S.accounts.data[id];
@@ -21258,6 +21259,7 @@ function scanImport(o) {
 // bonds (team bond stars) and cheers.
 function accountImport(o) {
   if (!o || +o.hfhscan !== 1) throw new Error('Keine Scan-Datei des HFH-Bots');
+  if (HFH.soonOff) HFH.soonOff();   // "Bald in Global" puts the old bonds, cheers and coaches back when it closes: close it first, or that part of the import is lost
   plain(o);
   const pr = S.profiles.mine, msg = [], uid = () => aiUid();
   if (S.prof === 'mine') syncRoster();

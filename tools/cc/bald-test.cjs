@@ -9,6 +9,7 @@
 //   6. Sammlungs-Bonds: Liste, Rating und Rechnung nehmen dieselben, nämlich die mit Karten, die es zu dem Zeitpunkt schon gibt. „Standardwerte“ bei den Regeln ändert daran nichts.
 //      Ein Team steht oft für mehrere Zeitpunkte: Die Bonds folgen dem gewählten, nicht dem ersten des Abschnitts
 //   7. Ein kopiertes oder eingelesenes Team landet gespeichert in „Mein Account“, und Inventar und Potential-Rechner zeigen immer das eigene Konto. Beides ging verloren, solange die Ansicht offen war
+//   8. Ebenso alles, was von außen ins eigene Konto schreibt, während sie offen ist: Konto aus dem Client, „Meine Karten“, Wechsel des Accounts, Beitrag aus der Community
 // Run: node tools/cc/bald-test.cjs [hub-root]   (braucht playwright). Ohne private Daten.
 const { chromium } = require('playwright'); const http = require('http'); const fs = require('fs'); const path = require('path');
 const ROOT = path.resolve(process.argv[2] || path.join(__dirname, '..', '..'));
@@ -110,6 +111,25 @@ const OPPS = ['receive', 'power', 'quick', 'block'];
     await q.route('**/cc/data/soon_extra*', async r => { await new Promise(k => setTimeout(k, 1500)); await r.continue(); }); await q.evaluate(() => localStorage.setItem('hfhcc.soon', 'true')); await q.reload({ waitUntil: 'domcontentloaded' });
     await q.waitForFunction(() => window.HFH && HFH.ccApi && document.querySelector('.pf-soon')); const frueh = await q.evaluate(() => { HFH.ccApi().setNav('inv'); return !HFH.SOON_X; }); await q.waitForFunction(() => HFH.SOON_X || performance.now() > 4000); await q.waitForTimeout(400);
     const spaet = await st(); ok(frueh && spaet.prof === 'mine' && spaet.reg === 'gl' && !spaet.offen, `lädt die Ansicht noch, startet sie nicht unter dem Inventar (${spaet.prof}, ${spaet.reg})`);
+    ok(!q.errs.length, `keine Skriptfehler dabei${q.errs.length ? ': ' + q.errs[0] : ''}`); await q.context().close(); }
+  { // von außen ins eigene Konto geschrieben, während die Ansicht offen ist: Alles bleibt, auch nach dem Schließen und Neuladen
+    const q = await open('de'), auf = async () => { await q.evaluate(() => { const a = HFH.ccApi(); a.setNav('lineup'); if (!document.querySelector('.cs-up-intro')) document.querySelector('.pf-soon').click(); }); await q.waitForSelector('.cs-up-intro'); await q.waitForTimeout(300); };
+    const neu = async () => { await q.evaluate(() => { const a = HFH.ccApi(); if (HFH.soonOff) HFH.soonOff(); a.save(); }); await q.reload({ waitUntil: 'load' }); await q.waitForFunction(() => window.HFH && HFH.ccApi && document.querySelector('.pf-soon')); await q.waitForTimeout(500); };
+    // das Konto, so wie der Client es liefert: Spieler, Sammlungs- und Team-Bonds, Cheers, Coaches
+    const soll = await q.evaluate(() => { const a = HFH.ccApi(), D = a.D(), ids = Object.keys(a.S.profiles.best.roster).map(Number).slice(0, 6), coll = D.collections[3].id, bond = Object.keys(D.bondById)[5], co = D.coaches[2].id;
+      const da = !!document.querySelector('.cs-up-intro') && a.S.prof === 'best', okay = a.scanImport({ hfhscan: 1, src: 'mitschnitt', players: ids.map(id => ({ id, lv: 61, stars: 5 })), collections: { [coll]: 4 }, bonds: { [bond]: 3 }, coaches: [{ id: co, lv: 3, level: 9, pas: [] }], cheers: { list: [{ id: HFH.cheerDefault().list[1].id, stars: 4 }] } });
+      return { da, okay, ids, coll, bond, co, cheer: HFH.cheerDefault().list[1].id }; });
+    await neu(); const ist = await q.evaluate(w => { const S = HFH.ccApi().S, pr = S.profiles.mine, c = pr.cheer.list.find(x => x.id === w.cheer); return { spieler: w.ids.every(id => pr.roster[id] && pr.roster[id].lv === 61), sammlung: (pr.coll.lv || {})[w.coll] === 4, bond: (pr.bstar || {})[w.bond] === 3, coach: pr.coaches.length === 1 && pr.coaches[0].id === w.co && pr.coaches[0].level === 9, cheer: !!c && c.own && c.stars === 4 && pr.cheer.list.filter(x => x.own).length === 1, seite: S.prof === 'mine' && S.coll === pr.coll && S.bstar === pr.bstar }; }, soll);
+    ok(soll.da && soll.okay && Object.values(ist).every(Boolean), `Konto aus dem Client bei offener Ansicht: nach dem Neuladen ist alles da${Object.keys(ist).filter(k => !ist[k]).map(k => ', es fehlt: ' + k).join('')}`);
+    // „Meine Karten“ im Hub markiert, dann zurück in den Simulator
+    await auf(); const karten = await q.evaluate(async () => { const ids = HFH.DATA.characters ? HFH.DATA.characters.slice(-3).map(c => c.id) : Object.keys(HFH.DATA.charById).slice(-3).map(Number); localStorage.setItem('hfh:own', JSON.stringify({ chars: ids })); localStorage.setItem('hfh:own:push', JSON.stringify({ t: Date.now() })); window.dispatchEvent(new Event('focus')); await new Promise(r => setTimeout(r, 100)); return ids; });
+    await q.reload({ waitUntil: 'load' }); await q.waitForFunction(() => window.HFH && HFH.ccApi && document.querySelector('.pf-soon')); await q.waitForTimeout(600);
+    const own = await q.evaluate(() => HFH.ccApi().S.profiles.mine.own.chars.map(Number)); ok(String(own.slice().sort()) === String(karten.slice().sort()), `„Meine Karten“ bei offener Ansicht übernommen: nach dem Neuladen ${own.length} von ${karten.length} Karten`);
+    // Account wechseln, während sie offen ist: Beide Accounts behalten ihre eigenen Teams und Charaktere
+    const acc = () => q.evaluate(() => { const S = HFH.ccApi().S, A = S.accounts, von = (id, pr) => [id, pr.teams.map(t => t.name).join('+'), Object.keys(pr.roster || {}).length]; return A.list.map(x => von(x.id, x.id === A.cur ? S.profiles.mine : A.data[x.id])); });
+    await q.evaluate(() => { const a = HFH.ccApi(), S = a.S; if (HFH.soonOff) HFH.soonOff(); if (S.prof !== 'mine') a.switchProfile('mine'); S.teams[S.cur].name = S.teamName = 'Haupt'; a.save(); S.accounts.list.push({ id: 'zwei', name: 'Zwei' }); const pr = a.newAccountProfile(); pr.teams[0].name = 'Zweites'; S.accounts.data.zwei = pr; a.saveAccounts(); });
+    const vor = await acc(); await auf(); const ging = await q.evaluate(() => HFH.ccApi().switchAccount('zwei')); await neu(); const nach = await acc();
+    ok(ging && JSON.stringify(vor) === JSON.stringify(nach), `Account gewechselt bei offener Ansicht: jeder behält seine Teams (${nach.map(x => x.join(' ')).join(' | ')}${JSON.stringify(vor) === JSON.stringify(nach) ? '' : ', vorher ' + vor.map(x => x.join(' ')).join(' | ')})`);
     ok(!q.errs.length, `keine Skriptfehler dabei${q.errs.length ? ': ' + q.errs[0] : ''}`); await q.context().close(); }
   // Global rückt weiter: auf Kuroo (School Flag), dann auf Bokuto (School Festival). Beides darf nichts Unsinniges ergeben, „mindestens“ gilt nur gegen das gründlich gesuchte Team
   for (const id of [6001, 5505]) {
