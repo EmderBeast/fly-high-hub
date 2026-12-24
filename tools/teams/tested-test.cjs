@@ -17,11 +17,11 @@ const team = () => ({slots: {1: P(1, null, 210001), 2: P(2), 3: P(3, {S1: 1, S2:
   bench: [P(8), P(9), P(10), P(11), null], subs: [{afterRally: 1, out: 5, in: 8}, {afterRally: 2, out: 2, in: 9}, {afterRally: 3, out: 8, in: 10}, {afterRally: 1, out: 99, in: 11}]});
 const item = (k, t, base) => ({k, t, c: 1, nm: 'x', ti: 'y', r: 'SSR', pts: 10, src: 'tab', g: '', j: '', base});
 const list = () => TT.index({need: 3, servers: [{id: 'gl', pool: 'gl', base: 'gl'}, {id: 'jp', pool: 'jp', base: 'jp'}], items: [
-  item('c1:S1', 's', {gl: 5}), item('c1:S2', 's', {gl: 1}), item('c1:S3', 's'), item('c1:S4', 's', {gl: 9}), item('c1:R2', 'r', {jp: 4}), item('c1:R4', 'r'),
-  item('c2:S1', 's'), item('c2:S1:out', 'u', {gl: 3}), item('c2:S2:out', 'u', {gl: 1}), item('c2:S3:lib', 'l'), item('c5:S1:out', 'u'), item('c8:S1:out', 'u'), item('c11:S1:bench', 'n', {gl: 2}), item('c11:R4:bench', 'n'),
+  item('c1:S1', 's', {gl: 5}), item('c1:S2', 's', {gl: 1}), item('c1:S3', 's', {gl: 84}), item('c1:S4', 's', {gl: 9}), item('c1:R2', 'r', {jp: 4}), item('c1:R4', 'r'),
+  item('c2:S1', 's', {gl: 6}), item('c2:S1:out', 'u', {gl: 3}), item('c2:S2:out', 'u', {gl: 1}), item('c2:S3:lib', 'l'), item('c5:S1:out', 'u'), item('c8:S1:out', 'u'), item('c11:S1:bench', 'n', {gl: 2}), item('c11:R4:bench', 'n'),
   item('b1001', 'b', {gl: 4}), item('b1001:out', 'u'), item('b1001:lib', 'l'), item('b1002', 'b'), item('m210001', 'm', {gl: 7}), Object.assign(item('c6:S1', 's'), {g: '2999-01-01'})]});
 const chk = {v: '2026-12-20', sim: '4.63.310', d: {'c1:S4': {en: 'sim differs', de: 'Sim weicht ab'}},
-  gl: {k: {'c1:S1': ['m', 5, '2026-12-01', 2, 2, 2, 2], 'c1:S2': ['s', 1, '2026-12-01', 1, 3, 0, 0], 'c1:S4': ['d', 9, '2026-12-02', 1, 1, 1, 1], 'b1001': ['v', 4, '2026-12-03', 1, 1, 0, 1], 'm210001': ['v', 7, '', 1, 1, 0, 0]}},
+  gl: {k: {'c1:S1': ['m', 5, '2026-12-01', 2, 2, 2, 2], 'c1:S2': ['s', 1, '2026-12-01', 1, 3, 0, 0], 'c1:S3': ['s', 0, '', 0, 2, 0, 0], 'c1:S4': ['d', 9, '2026-12-02', 1, 1, 1, 1], 'b1001': ['v', 4, '2026-12-03', 1, 1, 0, 1], 'm210001': ['v', 7, '', 1, 1, 0, 0]}},
   jp: {k: {'c1:R2': ['m', 4, '2026-11-24', 1, 1, 1, 1]}}};
 const ctx = (o) => Object.assign({D, HFH: {}, list: list(), chk, counts: {gl: null, jp: null}, srv: 'gl', mode: 'cc', day: '2026-12-24'}, o);
 const keys = rep => rep.rows.map(r => r.k), row = (rep, k) => rep.rows.find(r => r.k === k);
@@ -70,7 +70,9 @@ ok('Stand je Schlüssel', () => {
   const rep = TT.report(team(), ctx()), st = k => row(rep, k).st;
   assert.strictEqual(st('c1:S1'), 'ok'); assert.strictEqual(row(rep, 'c1:S1').cmp, 'same'); assert.strictEqual(row(rep, 'c1:S1').n, 5);
   assert.strictEqual(st('c1:S2'), 'seen'); assert.deepStrictEqual(row(rep, 'c1:S2').eff, [1, 3]);
-  assert.strictEqual(st('c1:S3'), 'open');
+  // nur ausgelöst oder nur eine Marke gesetzt ist kein Beleg (Bond 1241): gezählte Matches ohne gesehene Wirkung bleiben offen
+  assert.strictEqual(st('c1:S3'), 'open'); assert.strictEqual(row(rep, 'c1:S3').trig, 84);
+  assert.strictEqual(st('c2:S1'), 'open'); assert.strictEqual(row(rep, 'c2:S1').trig, 6);   // der Prüfer führt ihn gar nicht
   assert.strictEqual(st('c1:S4'), 'diff'); assert.strictEqual(row(rep, 'c1:S4').diff.de, 'Sim weicht ab');
   assert.strictEqual(st('c1:R2'), 'open'); assert.deepStrictEqual(row(rep, 'c1:R2').other, {srv: 'jp', st: 'ok', n: 4});   // nur auf dem anderen Server belegt
   assert.strictEqual(st('c2:S1:out'), 'ok'); assert.strictEqual(st('c2:S2:out'), 'seen'); assert.strictEqual(st('c5:S1:out'), 'open');   // Wechsel-Tests: Zählung
@@ -83,6 +85,9 @@ ok('Stand je Schlüssel', () => {
 ok('Live-Zählung vom Dienst zählt zu base dazu', () => {
   const rep = TT.report(team(), ctx({counts: {gl: {'c2:S2:out': 2, 'c5:S1:out': 1}, jp: null}}));
   assert.strictEqual(row(rep, 'c2:S2:out').st, 'ok'); assert.strictEqual(row(rep, 'c5:S1:out').st, 'seen');
+  // "wieder offen": der Dienst zieht ab, was der Prüfer nie belegt hat; das ist dann nicht "teilweise", sondern offen
+  const re = TT.report(team(), ctx({counts: {gl: {'c2:S1:out': -1}, jp: null}}));
+  assert.strictEqual(row(re, 'c2:S1:out').st, 'open'); assert.strictEqual(row(re, 'c2:S1:out').trig, 3);
 });
 ok('Verlust aus dem "Warum dieses Team" der CC-Seite', () => {
   const why = {rows: [{id: 1, sk: [['S3', 'Three', -12.34, 'text'], ['R2', '', -0.2, '']], mid: 210001, mv: -3}, {id: 2, sk: [['S1', 'One', -5, '']]}]};

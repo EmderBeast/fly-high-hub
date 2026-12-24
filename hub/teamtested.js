@@ -114,15 +114,20 @@ function judgeKey(k, srv, ctx) {
   if (it && it.imp) r.imp = it.imp;
   if (it && !available(it, s, ctx.day || today())) r.unreleased = true;
   if (it && (it.t === 'n' || it.t === 'u' || it.t === 'l')) {   // Bank und Wechsel: der Gesamtstand führt sie nicht, es zählen die geprüften Matches
+    // der Dienst meldet einen Eintrag mit negativer Zahl, wenn er als bestätigt galt, der Prüfer ihn aber nie belegt hat ("wieder offen")
+    if (live && live[k] < 0) { r.st = 'open'; if (base > 0) r.trig = Math.min(base, 99); return r; }
     r.n = Math.min(have, 99); r.st = have >= need ? 'ok' : have > 0 ? 'seen' : 'open'; return r;
   }
   if (c) {   // [Status, Belege, letzter Tag, gesehene Effekte, Effekte, verglichen, vergleichbar]
     r.n = c[1] || 0; if (c[2]) r.last = c[2]; if (c[4]) r.eff = [c[3] || 0, c[4]];
-    r.st = c[0] === 'd' ? 'diff' : c[0] === 'm' || c[0] === 'v' ? 'ok' : c[0] === 's' ? 'seen' : 'open';
+    // "gesehen" gilt nur, wenn der Prüfer mindestens eine WIRKUNG selbst gesehen hat. Nur ausgelöst oder nur eine Marke gesetzt
+    // (Fall Bond 1241, 24.12.2026: 84 gezählte Matches zeigten bloß die Marke der Karten) bleibt "noch nicht getestet".
+    r.st = c[0] === 'd' ? 'diff' : c[0] === 'm' || c[0] === 'v' ? 'ok' : c[0] === 's' && c[3] > 0 ? 'seen' : 'open';
     if (r.st === 'ok') r.cmp = c[0] === 'm' ? 'same' : 'part';
+    if (r.st === 'open' && have > 0) r.trig = Math.min(have, 99);
   } else if (it) {
-    // ohne Eintrag im Gesamtstand: "gesehen", wenn Matches gezählt sind (der Prüfer hat die Wirkung dann noch nicht belegt)
-    r.n = 0; r.st = have > 0 ? 'seen' : 'open'; if (have > 0) r.matches = Math.min(have, 99);
+    // ohne Eintrag im Gesamtstand hat der Prüfer die Wirkung nie belegt: gezählte Matches sagen nur, dass etwas ausgelöst hat
+    r.n = 0; r.st = 'open'; if (have > 0) r.trig = Math.min(have, 99);
   } else r.st = 'none';
   const d = ctx.chk && ctx.chk.d && ctx.chk.d[k]; if (d) { r.diff = {en: d.en, de: d.de || d.en}; if (r.st === 'ok') r.cmp = 'note'; }
   return r;
@@ -161,7 +166,7 @@ const TXT = {
     intro: 'The simulator works with the game tables and the skill texts. “Confirmed” means: a recorded real match was checked and shows this effect at the right moment, on the right target and with the right value. Everything else is only assumed so far.',
     srv: {gl: 'Global', jp: 'Japan'}, on: (s) => `Checked for the ${s} server.`,
     st: {ok: 'Confirmed', diff: 'Confirmed, simulator differs', seen: 'Partly confirmed', open: 'Not tested yet', none: 'No test yet'},
-    stLong: {ok: 'A checked recording of a real match shows it.', diff: 'A real match shows it, but the simulator calculates something else.', seen: 'It turned up in real matches, but not every effect of it is proven yet, or fewer matches than needed show it.', open: 'No recorded match shows it yet. It comes from the game table or the skill text only.', none: 'There is no test for it on the list yet, so nothing is proven.'},
+    stLong: {ok: 'A checked recording of a real match shows it.', diff: 'A real match shows it, but the simulator calculates something else.', seen: 'A checked recording shows at least one of its effects, but not every effect yet, or fewer matches than needed show it.', open: 'No recording shows the effect itself yet (a trigger or a marker alone does not count). It comes from the game table or the skill text only.', none: 'There is no test for it on the list yet, so nothing is proven.'},
     keyH: 'The team relies on this, and it is not confirmed yet', keyNone: 'Every part that matters much for this team is confirmed.', loss: (v) => `team loses ${v} % without it`,
     subH: 'After a substitution', subIntro: 'This is where the plan depends on what the game keeps when a player leaves the court.', subNone: 'This team makes no planned substitution with an effect that is meant to stay.',
     out: (r) => `${r.who}: ${r.title}`, outSub: (r) => r.sub ? (r.sub.outWho && r.bond ? `${r.sub.outWho} leaves after rally ${r.sub.after}` : `he leaves after rally ${r.sub.after}${r.sub.inWho ? ', ' + r.sub.inWho + ' comes on' : ''}`) : '',
@@ -171,7 +176,7 @@ const TXT = {
     afterHe: (r) => `after ${r.bond ? r.sub.outWho : 'he'} has left (rally ${r.sub.after})`, evOut: (n, a, b) => `After rally ${n}: ${a} leaves${b ? ', ' + b + ' comes on' : ''}.`, evLib: (l, w) => `While libero ${l} stands in for ${w}.`, evBench: (w) => `${w} sits on the bench the whole match.`, evN: (a, b) => `${a} of ${b} tested`,
     afterOk: 'Each chip is a part that could stay, end or start with the change. Tested means: a recording shows what the game really does then.', known: 'Known so far', diffH: 'Where the simulator differs from the game', allH: 'Every effect, player by player',
     role: {start: 'starts', libero: 'libero', in: (r) => `comes on after rally ${r.enter.after} for ${r.enter.forWho}`, bench: 'bench the whole match', bond: 'Bonds'},
-    pr: (n) => `${n} proof${n === 1 ? '' : 's'}`, of: (a, b) => `${a} of ${b}`, eff: (a, b) => `${a} of ${b} effects seen`, matches: (n) => `seen in ${n} match${n === 1 ? '' : 'es'}`, other: (s, st) => `confirmed on ${s}`, unrel: 'not released on this server yet',
+    pr: (n) => `${n} proof${n === 1 ? '' : 's'}`, of: (a, b) => `${a} of ${b}`, eff: (a, b) => `${a} of ${b} effects seen`, trig: (n) => `triggered in ${n} match${n === 1 ? '' : 'es'}, but no recording shows the effect itself yet`, other: (s, st) => `confirmed on ${s}`, unrel: 'not released on this server yet',
     cmp: {same: 'simulator gives the same', part: 'simulator not fully compared', note: 'see the note'}, memory: 'Memory', reso: 'Resonance',
     foot: (v, sim) => `Recordings up to ${v}${sim ? ', compared with simulator ' + sim : ''}. It updates by itself when a test is confirmed.`, help: 'Play an open test yourself', src: 'How the checks work' },
   de: { h: 'Im Spiel getestet?', load: 'lädt …', fail: 'Die Testdaten konnten nicht geladen werden.',
@@ -179,7 +184,7 @@ const TXT = {
     intro: 'Der Simulator rechnet mit den Spieltabellen und den Skilltexten. „Bestätigt“ heißt: Ein Mitschnitt eines echten Matches wurde geprüft und zeigt diesen Effekt im richtigen Moment, beim richtigen Ziel und mit dem richtigen Wert. Alles andere ist bisher nur angenommen.',
     srv: {gl: 'Global', jp: 'Japan'}, on: (s) => `Geprüft für den Server ${s}.`,
     st: {ok: 'Bestätigt', diff: 'Bestätigt, Simulator weicht ab', seen: 'Teilweise bestätigt', open: 'Noch nicht getestet', none: 'Noch kein Test'},
-    stLong: {ok: 'Ein geprüfter Mitschnitt eines echten Matches zeigt es.', diff: 'Ein echtes Match zeigt es, aber der Simulator rechnet etwas anderes.', seen: 'Es kam in echten Matches vor, aber noch nicht jeder Effekt davon ist belegt, oder es zeigen weniger Matches als nötig.', open: 'Noch kein Mitschnitt zeigt es. Es stammt nur aus Spieltabelle oder Skilltext.', none: 'Dafür steht noch kein Test auf der Liste, belegt ist also nichts.'},
+    stLong: {ok: 'Ein geprüfter Mitschnitt eines echten Matches zeigt es.', diff: 'Ein echtes Match zeigt es, aber der Simulator rechnet etwas anderes.', seen: 'Ein geprüfter Mitschnitt zeigt mindestens eine Wirkung davon, aber noch nicht jede, oder es zeigen weniger Matches als nötig.', open: 'Noch kein Mitschnitt zeigt die Wirkung selbst (nur ausgelöst oder nur eine Marke zählt nicht). Es stammt nur aus Spieltabelle oder Skilltext.', none: 'Dafür steht noch kein Test auf der Liste, belegt ist also nichts.'},
     keyH: 'Darauf baut das Team, und es ist noch nicht bestätigt', keyNone: 'Alles, was für dieses Team viel ausmacht, ist bestätigt.', loss: (v) => `ohne das verliert das Team ${String(v).replace('.', ',')} %`,
     subH: 'Nach einem Wechsel', subIntro: 'Hier hängt der Plan daran, was das Spiel behält, wenn ein Spieler das Feld verlässt.', subNone: 'Dieses Team macht keinen geplanten Wechsel mit einem Effekt, der bleiben soll.',
     out: (r) => `${r.who}: ${r.title}`, outSub: (r) => r.sub ? (r.sub.outWho && r.bond ? `${r.sub.outWho} geht nach Ballwechsel ${r.sub.after}` : `er geht nach Ballwechsel ${r.sub.after}${r.sub.inWho ? ', ' + r.sub.inWho + ' kommt' : ''}`) : '',
@@ -189,7 +194,7 @@ const TXT = {
     afterHe: (r) => `nachdem ${r.bond ? r.sub.outWho : 'er'} gegangen ist (Ballwechsel ${r.sub.after})`, evOut: (n, a, b) => `Nach Ballwechsel ${n}: ${a} geht${b ? ', ' + b + ' kommt' : ''}.`, evLib: (l, w) => `Solange Libero ${l} für ${w} auf dem Feld steht.`, evBench: (w) => `${w} sitzt das ganze Match auf der Bank.`, evN: (a, b) => `${a} von ${b} getestet`,
     afterOk: 'Jedes Feld ist ein Teil, der beim Wechsel bleiben, enden oder starten kann. Getestet heißt: Ein Mitschnitt zeigt, was das Spiel dann wirklich macht.', known: 'Bisher bekannt', diffH: 'Wo der Simulator vom Spiel abweicht', allH: 'Alle Effekte, Spieler für Spieler',
     role: {start: 'startet', libero: 'Libero', in: (r) => `kommt nach Ballwechsel ${r.enter.after} für ${r.enter.forWho}`, bench: 'ganzes Match auf der Bank', bond: 'Bonds'},
-    pr: (n) => `${n} Beleg${n === 1 ? '' : 'e'}`, of: (a, b) => `${a} von ${b}`, eff: (a, b) => `${a} von ${b} Effekten gesehen`, matches: (n) => `in ${n} Match${n === 1 ? '' : 'es'} gesehen`, other: (s, st) => `auf ${s} bestätigt`, unrel: 'auf diesem Server noch nicht erschienen',
+    pr: (n) => `${n} Beleg${n === 1 ? '' : 'e'}`, of: (a, b) => `${a} von ${b}`, eff: (a, b) => `${a} von ${b} Effekten gesehen`, trig: (n) => `in ${n} Match${n === 1 ? '' : 'es'} ausgelöst, die Wirkung selbst zeigt noch kein Mitschnitt`, other: (s, st) => `auf ${s} bestätigt`, unrel: 'auf diesem Server noch nicht erschienen',
     cmp: {same: 'Simulator rechnet dasselbe', part: 'Simulator nicht ganz verglichen', note: 'siehe Hinweis'}, memory: 'Memory', reso: 'Resonance',
     foot: (v, sim) => `Mitschnitte bis ${v}${sim ? ', verglichen mit Simulator ' + sim : ''}. Der Stand ändert sich von selbst, sobald ein Test bestätigt ist.`, help: 'Einen offenen Test selbst spielen', src: 'So wird geprüft' }
 };
@@ -202,7 +207,7 @@ function label(r, t) { return r.kind === 'bond' ? t.bond(r) : r.kind === 'memory
 function facts(r, t, lang) {
   const a = [];
   if (r.st === 'ok' || r.st === 'diff' || r.n) a.push(r.kind === 'out' || r.kind === 'lib' || r.kind === 'bench' ? t.of(Math.min(r.n, r.need), r.need) + ' ' + t.pr(r.need).replace(/^\d+ /, '') : t.pr(r.n));
-  if (r.st === 'seen' && r.eff) a.push(t.eff(r.eff[0], r.eff[1])); else if (r.st === 'seen' && r.matches) a.push(t.matches(r.matches));
+  if (r.st === 'seen' && r.eff) a.push(t.eff(r.eff[0], r.eff[1])); else if (r.st === 'open' && r.trig) a.push(t.trig(r.trig));
   if (r.st === 'ok' && r.cmp && r.cmp !== 'note') a.push(t.cmp[r.cmp]);
   if (r.other) a.push(t.other(t.srv[r.other.srv], r.other.st));
   if (r.unreleased) a.push(t.unrel);
@@ -292,7 +297,7 @@ function mount(win) {
   const dataOf = () => HFH.DATA || (HFH.ccApi && HFH.ccApi().D && HFH.ccApi().D()) || (win.HFH_RAW && HFH.loadData && HFH.loadData(win.HFH_RAW));
   // ein Team bekommt immer denselben Kasten (die Seiten zeichnen sich oft neu): gleicher Inhalt = gleiche Nummer, offen bleibt offen
   const lean = p => p && p.id ? [p.id, p.skill ? [p.skill.S1, p.skill.S2, p.skill.S3, p.skill.S4] : 0, p.memory && p.memory.id || 0] : 0;
-  const sigOf = (t, o) => { const s = JSON.stringify([[1, 2, 3, 4, 5, 6].map(i => lean(t.slots[i])), lean(t.libero), t.liberoFor, (t.bench || []).map(lean), (t.subs || []).map(x => x && [x.afterRally, x.out, x.in]), o.lang, o.mode, o.srv, o.why ? o.why.score : 0]);
+  const sigOf = (t, o) => { const s = JSON.stringify([[1, 2, 3, 4, 5, 6].map(i => lean(t.slots[i])), lean(t.libero), t.liberoFor, (t.bench || []).map(lean), (t.subs || []).map(x => x && [x.afterRally, x.out, x.in]), t.attackRest || 0, o.lang, o.mode, o.srv, o.why ? o.why.score : 0]);
     let h = 2166136261; for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); } return (h >>> 0).toString(36) + s.length.toString(36); };
   function entry(el) { return REG.get(el.getAttribute('data-ttd')); }
   function open(el, e) {   // der lange Teil entsteht erst beim Aufklappen
