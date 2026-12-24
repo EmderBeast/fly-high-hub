@@ -71,9 +71,9 @@
     const D = defaults(), today = heuteIso();
     for (const k in D) if (k !== "v" && S[k] === undefined) S[k] = D[k];
     if (!Array.isArray(S.sources)) S.sources = preset("gl");
-    if (S.jp !== undefined && !Array.isArray(S.jp)) delete S.jp;
-    for (const k of ["sources", "jp"]) if (S[k] && S[k].some((s) => !s || typeof s !== "object")) S[k] = S[k].filter((s) => s && typeof s === "object");
-    S.sources.concat(S.jp || []).forEach((s) => { s.name = String(s.name == null ? "" : s.name).slice(0, 80); if (s.amount !== "") s.amount = num(s.amount, 1); if (s.date && !DAY.test(s.date)) s.date = ""; if (!FREQ.includes(s.freq)) s.freq = "daily"; });
+    for (const k of ["jp", "alt"]) if (S[k] !== undefined && !Array.isArray(S[k])) delete S[k];
+    for (const k of ["sources", "jp", "alt"]) if (S[k] && S[k].some((s) => !s || typeof s !== "object")) S[k] = S[k].filter((s) => s && typeof s === "object");
+    S.sources.concat(S.jp || [], S.alt || []).forEach((s) => { s.name = String(s.name == null ? "" : s.name).slice(0, 80); if (s.amount !== "") s.amount = num(s.amount, 1); if (s.date && !DAY.test(s.date)) s.date = ""; if (!FREQ.includes(s.freq)) s.freq = "daily"; });
     // Früher blieb beim Tippen eines Datums manchmal ein Tag wie im Jahr 0002 stehen
     if (!(Math.abs(days(String(S.startDate), today)) <= 3660)) S.startDate = today;
     if (!DAY.test(S.target) || S.target < today) S.target = D.target;
@@ -84,7 +84,9 @@
     // Events und Prognosen: lib/diaev.js
     S.ev = Object.assign({ on: true, pred: true, reg: "gl", rank: "", off: {} }, S.ev); if (S.ev.reg !== "jp") S.ev.reg = "gl"; if (!S.ev.off || typeof S.ev.off !== "object") S.ev.off = {};
     S.sources.forEach((s) => { if (s.ev === undefined && EVSRC[s.name]) s.ev = EVSRC[s.name]; });
-    if (!(S.v >= 3) && !vorgabe(S)) S.own = 1; // vor lift: gerechnet wird mit den Beträgen von damals
+    // vor lift: gerechnet wird mit den Beträgen von damals. alt = seine Zeilen, wenn der Konto-Abgleich ihn mit einem neueren Stand vereinigt hat (hub/account.js)
+    if (!(S.v >= 3) && !vorgabe(S.alt ? Object.assign({}, S, { sources: S.alt }) : S)) S.own = 1;
+    delete S.alt;
     lift(S);
     if (reg(S) === "jp" && !S.jp) S.jp = nachJapan(S.sources);
     if (leer(S)) { S.cur = 0; S.startDate = today; S.todayDone = true; delete S.rolled; }

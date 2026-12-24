@@ -117,7 +117,7 @@
     if (deaf()) { sent = {}; return () => {}; }
     if (one) trace({ [k]: v }, [was || here].concat(more)); else if (two && whole()) good = here;
     if (!waits) wait(); let z = sent[m]; const anew = !z || at - z.t > 60000 && !z.put && !z.half, knew = two && good || here;
-    if (anew) z = sent[m] = { keys, knew, theirs: Object.assign({}, here), seen: [], L: [], log: get(IDS) };
+    if (anew) z = sent[m] = { keys, knew, theirs: Object.assign({}, here), seen: [], both: [], L: [], log: get(IDS) };
     let size = 0; if (one || two && anew) z.past = past[m] = [knew].concat(past[m] || []).filter((o, i) => { for (const q of keys) size += (o[q] || "").length; return i < 3 || i < 60 && size < 4e6; });
     if (here[k] === z.theirs[k]) z.late = false;
     latest[m] = z; z.L.push(e); z.own = Object.assign({}, here, { [k]: v }); z.t = at; z.line = now(); return () => { z.L = z.L.filter(x => x !== e); z.own = here; };
@@ -127,13 +127,15 @@
     const one = z.keys.length < 2, theirs = v => { const o = { [e.key]: v }; z.theirs[e.key] = v; if (one && traced(o)) { const w = way(o); z.seen = z.seen.filter(x => !w.has(sum(x))).concat(o); } };
     let i = z.L.findIndex(x => own(x) && x[2] === e.oldValue); if (i < 0) i = z.L.findIndex(own);   // hin und zurück gewechselt steht derselbe Text zweimal da
     if (i < 0) { theirs(e.newValue); z.late = one; return; }   // das war ein anderer
-    if (z.L[i][3]) { z.theirs[e.key] = e.newValue; z.seen = []; z.put = z.late = null; } else if (e.oldValue !== z.L[i][2]) { theirs(e.oldValue); z.put = Object.assign({}, z.theirs); }
+    if (z.L[i][3]) { z.theirs[e.key] = e.newValue; z.seen = []; z.put = z.late = null; } else { if (!one) z.both = z.both.concat({ [e.key]: e.newValue }).slice(-9); if (e.oldValue !== z.L[i][2]) { theirs(e.oldValue); z.put = Object.assign({}, z.theirs); } }
     z.L = z.L.filter((x, j) => j > i || x[0] !== e.key); if (!z.L.length) setTimeout(() => clash(z, 5), 100);
   }
+  // Schreiben beide denselben Text (etwa ein leeres Spielkonto), gibt es dafür nur eine Meldung, und wir hielten sie für unsere (both). Ob es der des anderen war, zeigt WAY
+  const whose = (z, put) => put && !traced(put) && z.both.map(o => Object.assign({}, put, o)).find(traced) || put;
   function clash(z, more) {
     const { keys, half } = z; if (z.L.length || sent[keys[0]] !== z) return;
     // late: Firefox nennt nicht, was wirklich dort stand. Steht am Ende unseres da, ist weg, was wir seit unserem letzten Schreiben vom anderen gehört haben
-    const own = half ? shows(half, z.half0) : z.own, is = view(keys), put = z.put || (half || z.late && keys.every(k => is[k] === own[k])) && z.theirs, other = put && keys.some(k => is[k] !== own[k] && is[k] !== put[k]);
+    const own = half ? shows(half, z.half0) : z.own, is = view(keys), put = whose(z, z.put || (half || z.late && keys.every(k => is[k] === own[k])) && z.theirs), other = put && keys.some(k => is[k] !== own[k] && is[k] !== put[k]);
     if (other && keys.length > 1 && !whole() && more) return void setTimeout(() => clash(z, more - 1), 100);
     delete sent[keys[0]]; if (other && Date.now() - z.t > 60000) return;
     const w = way(is), L = z.seen.filter(o => !w.has(sum(o))); if (!L.length && put && !(keys.length < 2 && traced(put))) L.push(put);   // bei einzelnen Einträgen weiß way genau, was fehlt
@@ -166,6 +168,7 @@
     for (const name of ["setItem", "removeItem"]) { const f = S[name]; S[name] = function (k, v) {
       if (!mine(this, k)) return f.apply(this, arguments); if (me.line !== now()) return renew();
       const text = name === "setItem" ? String(v) : null, z = PAIR.includes(k) ? pair() : { did: {} }, l = latest[k], put = get(k);
+      if (text === null && put !== null) { if (!me.gone) { me.gone = {}; setTimeout(() => { me.gone = null; }, 0); } me.gone[k] = put; }
       // Alles andere kommt schon zusammengeführt in den Speicher. Stünde der Stand dieser App auch nur kurz allein da, hielte ihn ein anderer Tab für vollständig
       if (!z.keys && put !== known(k) && tell({ keys: [k], me, knew: { [k]: known(k) }, own: { [k]: text }, put: { [k]: put }, last: l && Object.assign({}, l) })) return void learn(k, text);
       const undo = announce(k, text, [], z.keys ? null : { [k]: known(k) }); try { f.apply(this, arguments); learn(k, text); z.did[k] = 1; } catch (e) { undo(); z.full = true; throw e; }
@@ -173,7 +176,11 @@
   }
   function shows(me, was) { const o = {}; for (const k in was) o[k] = me.knows.has(k) ? me.knows.get(k) : was[k]; return o; }
   function written(z) {
-    const { me, keys, knew, put } = z, same = keys.every(k => put[k] === knew[k]), s = sent[keys[0]];
+    const { me, keys, knew, put } = z, same = keys.every(k => put[k] === knew[k]), s = sent[keys[0]], gone = me.gone || {};
+    if (keys[0] in gone && get(keys[0]) === null) {   // „Alles zurücksetzen“ im CC-Simulator: Das gilt auch für, was er noch nicht kannte. hub/account.js macht eine Sicherung daraus
+      for (const k in gone) if (get(k) !== null) { announce(k, null); set(k, null); me.knows.set(k, null); }
+      stamp([], put); lost.push({ gone, line: me.line }); if (self.mend) self.mend(); return;
+    }
     if (z.full) { for (const k of keys.concat(keys)) { announce(k, put[k]); set(k, put[k]); me.knows.set(k, knew[k]); } return; }   // Speicher voll: Passte nur einer der beiden hinein, stünde ein Spielkonto im anderen
     if (s && (s.half || !same && z.sum !== null && z.sum !== sum(put))) {
       const first = !s.half; if (first) { s.half = me; s.half0 = knew; s.saw = {}; } for (const k in z.did) if (!(k in s.saw)) s.saw[k] = put[k]; if (first) rest(s, 4); return;
