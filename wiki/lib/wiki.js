@@ -932,10 +932,9 @@ window.HFH_JPCHG.params = {
     const root = $("#tab-releases"); if (root) root.innerHTML = "";
     setTimeout(() => weiter("banners"), 0);
   }
-  function soonList() {
+  function soonList() {   // ab dem Bannerwechsel (06:00 UTC) ist eine Karte da und kommt nicht mehr
     if (!REL) return [];
-    const now = new Date().toISOString().slice(0, 10);
-    return Object.values(RELC).filter((c) => glDate(c) >= now).sort((x, y) => glDate(x) < glDate(y) ? -1 : 1).slice(0, 8);
+    return Object.values(RELC).filter((c) => glDate(c) && glT(glDate(c).slice(0, 10)) > Date.now()).sort((x, y) => glDate(x) < glDate(y) ? -1 : 1).slice(0, 8);
   }
 
   /* ---------------------------------------------------------------- Club Contest: Wochen-Reihenfolge der Gegner-Schulen */
