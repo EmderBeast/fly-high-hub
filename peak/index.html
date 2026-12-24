@@ -11768,8 +11768,9 @@ function poolBar() {
   const b = (k, icon, title, sub, cnt) => `<button type="button" class="tt ${S.pool === k ? 'on' : ''}" data-pool="${k}" aria-pressed="${S.pool === k}">${icon}<span>${title}</span><small class="pk-tsub">${sub}</small><i class="pk-tcnt" aria-label="${cnt} Verteidigungen">${cnt}</i></button>`;
   return `<nav class="teamtabs pk-pool" aria-label="Server">${b('global', ICON_GLOBE, 'Global', 'nur Charaktere aus Global', META.def.filter(c => c.global && !c.hist).length)}${b('japan', ICON_JP, 'Japan', 'alle Charaktere', META.def.filter(c => !c.hist).length)}</nav>`;
 }
-// team rating and specialty of a meta team, worked out once
-const metaInfo = (() => { const by = {}; return c => { const cache = by[S.pool] = by[S.pool] || new Map(); if (!cache.has(c)) { const T = withCheer(c.team); cache.set(c, {rating: teamRating(T), spec: specOf(T)}); } return cache.get(c); }; })();
+// team rating and specialty of a meta team, worked out once. The same card with the same build stands in many of these teams (238 places, 82 different ones
+// in Global), so each card is rated once too
+const metaInfo = (() => { const by = {}, cards = new Map(); return c => { const cache = by[S.pool] = by[S.pool] || new Map(); if (!cache.has(c)) { const T = withCheer(c.team); cache.set(c, {rating: teamRating(T, cards), spec: specOf(T)}); } return cache.get(c); }; })();
 // one meta team as a card: the six on court, the libero and the coach in one line (faces shrink, nothing wraps), below the
 // specialty, the team rating and the substitutions, on the right the rate and the button
 // the bench of a meta team (12.11.2026, wish of the user): the row shows only who is on court at the start (six starters,
@@ -11883,8 +11884,9 @@ function whyText(c) {
 const MU_N = 10;
 const muKey = c => META.atk.includes(c) ? 'a' + META.atk.indexOf(c) : 'd' + META.def.indexOf(c);
 const MU_ASPEC = new Map();
-// the specialty the attack team plays against a defense with specialty ds (the same call as the PvP match: oppSpecialty = ds)
-const muAtkSpec = (c, ds) => { const k = S.pool + '|' + muKey(c) + '|' + (ds || 'none'); if (!MU_ASPEC.has(k)) MU_ASPEC.set(k, pvOf(withCheer(c.team), ds || 'none').specialty || null); return MU_ASPEC.get(k); };
+// the specialty the attack team plays against a defense with specialty ds (the same call as the PvP match: oppSpecialty = ds). Without building a match for
+// each pairing (24.12.2026: up to 40 of them were a third of the drawing time of this page)
+const muAtkSpec = (c, ds) => { const k = S.pool + '|' + muKey(c) + '|' + (ds || 'none'); if (!MU_ASPEC.has(k)) MU_ASPEC.set(k, specOf(withCheer(c.team), ds)); return MU_ASPEC.get(k); };
 function muList(c) {
   const rk = ranking(), isA = META.atk.includes(c), me = isA ? META.atk.indexOf(c) : META.def.indexOf(c);
   const field = (isA ? rk.def : rk.atk).slice(0, MU_N).map((x, k) => { const j = isA ? x.j : x.i, o = isA ? META.def[j] : META.atk[j], r = isA ? rk.cell[me + ':' + j] : rk.cell[j + ':' + me];
@@ -11917,14 +11919,19 @@ function muBox(c) {
   return `<div class="pk-mu" data-noi18n>${row('good', '💪', esc(PG.t('good')), good, true, none('noGood', desc[0], true))}${row('bad', '⚠️', esc(PG.t('bad')), bad, false, none('noBad', asc[0], false))}<small class="pk-mux">${esc(note)}</small></div>`;
 }
 function whyBox(c) {
-  const de = S.lang === 'de', key = (META.atk.includes(c) ? 'a' : 'd') + (META.atk.includes(c) ? META.atk.indexOf(c) : META.def.indexOf(c));
-  const H = {mem: de ? 'Memories' : 'Memories', plan: de ? 'Spielidee' : 'Game plan', chem: de ? 'Chemie' : 'Chemistry', rot: de ? 'Aufstellung und Rotation' : 'Lineup and rotation', pot: de ? 'Potentials: warum dieses Set' : 'Potentials: why this set', coach: 'Coach', bond: de ? 'Bonds' : 'Bonds'};
+  const de = S.lang === 'de', key = muKey(c), w = WHY.get(key);
+  return `<details class="pk-why" data-why="${key}" data-noi18n><summary>${de ? 'Warum ist das Team stark?' : 'Why is this team strong?'}</summary><p class="pk-whyc"><b class="pk-whyk">${de ? 'Wer trägt das Team' : 'Who carries the team'}</b> <span>${w ? w : (de ? 'wird gemessen …' : 'measuring …')}</span></p></details>`;
+}
+const whyTeam = key => (key[0] === 'a' ? META.atk : META.def)[+key.slice(1)];
+// the text itself comes when the box opens (24.12.2026): written for all teams at once it took a quarter of the drawing time of this page
+function whyFill(el) {
+  const c = whyTeam(el.dataset.why), de = S.lang === 'de'; if (!c || el.dataset.da) return; el.dataset.da = '1';
+  const H = {mem: 'Memories', plan: de ? 'Spielidee' : 'Game plan', chem: de ? 'Chemie' : 'Chemistry', rot: de ? 'Aufstellung und Rotation' : 'Lineup and rotation', pot: de ? 'Potentials: warum dieses Set' : 'Potentials: why this set', coach: 'Coach', bond: 'Bonds'};
   let body; try { body = whyText(c).map(([k, t]) => ['mem', 'pot', 'coach', 'bond'].includes(k) ? `<div><b class="pk-whyk">${H[k]}</b>${t}</div>` : `<p><b class="pk-whyk">${H[k]}</b> ${t}</p>`).join(''); } catch (e) { body = ''; }
-  const w = WHY.get(key);
-  return `<details class="pk-why" data-why="${key}" data-noi18n><summary>${de ? 'Warum ist das Team stark?' : 'Why is this team strong?'}</summary>${body}<p class="pk-whyc"><b class="pk-whyk">${de ? 'Wer trägt das Team' : 'Who carries the team'}</b> <span>${w ? w : (de ? 'wird gemessen …' : 'measuring …')}</span></p></details>`;
+  el.firstElementChild.insertAdjacentHTML('afterend', body);
 }
 async function whyMeasure(el) {
-  const key = el.dataset.why, isA = key[0] === 'a', c = (isA ? META.atk : META.def)[+key.slice(1)], de = S.lang === 'de'; if (!c || WHY.has(key)) return;
+  const key = el.dataset.why, isA = key[0] === 'a', c = whyTeam(key), de = S.lang === 'de'; if (!c || WHY.has(key)) return;
   WHY.set(key, de ? 'wird gemessen …' : 'measuring …');
   const rk = ranking(), T = withCheer(c.team), opps = (isA ? rk.def : rk.atk).slice(0, 3).map(x => withCheer((isA ? META.def[x.j] : META.atk[x.i]).team));
   const tot = {};
@@ -12010,14 +12017,15 @@ function benchHtml(T) {
   }).join('') + add;
 }
 // 28.11.2026: like the game client: the 7 cards, the deployment bonds, the cheers (both teams: every cheer at 6 stars) and the coach
-function ratingParts(T) {
-  let cards = 0; for (const p of [...Object.values(T.slots), T.libero].filter(Boolean)) { const r = ratingOf(p, T); if (!r) return null; cards += r.total; }
+function ratingParts(T, once) {   // once: a Map that keeps the rating of each card (meta teams)
+  const jp = regionOf(T) === 'jp', rate = p => { if (!once) return ratingOf(p, T); const k = jp + JSON.stringify(p); if (!once.has(k)) once.set(k, ratingOf(p, T)); return once.get(k); };
+  let cards = 0; for (const p of [...Object.values(T.slots), T.libero].filter(Boolean)) { const r = rate(p); if (!r) return null; cards += r.total; }
   const bonds = HFH.bondRating ? HFH.bondRating(T).total : 0, cheer = HFH.cheerRating ? HFH.cheerRating(CHEER, T) : 0, coach = HFH.coachRating(T.coach) || 0;
   const school = HFH.schoolRating ? HFH.schoolRating(T).total : 0;   // 08.12.2026: school bond like the game
   return {cards, bonds, school, cheer, coach, total: cards + bonds + school + cheer + coach};
 }
-function teamRating(T) {
-  try { const r = ratingParts(T); return r ? r.total : 0; } catch (e) { return 0; }
+function teamRating(T, once) {
+  try { const r = ratingParts(T, once); return r ? r.total : 0; } catch (e) { return 0; }
 }
 function pvOf(T, oppSpec) {
   try { const sim = new HFH.Sim(D, clone(T), {oppSpecialty: oppSpec || 'none', region: regionOf(T)}, 1); return {specialty: sim.specialty || null, level: sim.specLevel, counterPct: sim.counterPct, counter: !!sim.counterSpec, bonds: sim.activeBonds || [], school: sim.activeSchool || null}; }
@@ -12168,7 +12176,7 @@ function openPlay() {
   // the match's sheets (settings …) are drawn later: translate each one when it opens
   const sh = r && r.querySelector('#plSheet'); if (sh && !sh._i18n) { sh._i18n = new MutationObserver(() => { if (sh.firstChild) HFH.peakI18n(sh, S.lang); }); sh._i18n.observe(sh, {childList: true}); }
 }
-function specOf(T) { try { const cc = Object.assign(HFH.defaultCC(), {oppSpecialty: 'none', region: regionOf(T)}); return HFH.lineupSpec(HFH.regionData(D, T, cc), T, cc).best || null; } catch (e) { return null; } }
+function specOf(T, osp) { try { const cc = Object.assign(HFH.defaultCC(), {oppSpecialty: osp || 'none', region: regionOf(T)}); return HFH.lineupSpec(HFH.regionData(D, T, cc), T, cc).best || null; } catch (e) { return null; } }
 function courtHtml() {
   const T = S[S.side], other = S[S.side === 'mine' ? 'opp' : 'mine'];
   const sp = specOf(T), osp = other ? specOf(other) : null, rating = teamRating(T), pv = pvOf(T, osp);
@@ -13136,7 +13144,7 @@ function bind() {
   document.querySelectorAll('[data-opp]').forEach(b => b.addEventListener('click', () => { pickOpp(+b.dataset.opp); S.side = 'opp'; go('match'); toast('Gegner geladen', nameTr(S.oppName), undoAct()); }));
   document.querySelectorAll('[data-mine]').forEach(b => b.addEventListener('click', () => { pickMine(+b.dataset.mine); S.side = 'mine'; go('match'); toast('Team geladen', nameTr(S.mineName), undoAct()); }));
   document.querySelectorAll('[data-go]').forEach(b => b.addEventListener('click', () => go(b.dataset.go)));
-  document.querySelectorAll('details.pk-why').forEach(d => d.addEventListener('toggle', () => { if (d.open) whyMeasure(d); }));
+  document.querySelectorAll('details.pk-why').forEach(d => { d.firstElementChild.addEventListener('click', () => whyFill(d)); d.addEventListener('toggle', () => { if (d.open) { whyFill(d); whyMeasure(d); } }); });
   document.querySelectorAll('[data-side]').forEach(b => b.addEventListener('click', () => { S.side = b.dataset.side; render(); }));
   document.querySelectorAll('#court [data-kind]').forEach(b => b.addEventListener('click', () => openPicker(b.dataset.kind, +b.dataset.idx, `#court [data-kind="${b.dataset.kind}"][data-idx="${b.dataset.idx}"]`)));
   on('#sbCoach', 'click', openCoach);
