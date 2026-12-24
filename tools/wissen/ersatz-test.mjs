@@ -10,9 +10,9 @@ import { fileURLToPath } from "node:url";
 const require = createRequire(import.meta.url), HUB = fileURLToPath(new URL("../..", import.meta.url)), read = (f) => fs.readFileSync(new URL(`../../${f}`, import.meta.url), "utf8");
 const M = JSON.parse(read("tools/wissen/fest/ersatz.json")), w = {}; new Function("window", read("wiki/lib/hfh-data.js"))(w);
 const wiki = require("./wiki.cjs")(HUB), { nm } = require("./extra.cjs")(HUB, wiki.release), { why } = require("./cc.cjs")(HUB, wiki.release), OPP = { p: "Power", r: "Receive", q: "Quick", b: "Block" };
-const measured = { gl: { a: M.peak.gl.a.team, d: M.peak.gl.d.team }, jp: { a: M.peak.jp.a.team, d: M.peak.jp.d.team } };
+const measured = (mode, reg, who) => M[mode][reg][who].key, other = (...x) => (...y) => (String(x) === String(y) ? "neu" : measured(...y)); // other: Dieses eine Bestteam steht neu auf der Seite
 const said = []; // was der Bau sagt, ist hier Teil der Prüfung
-const build = (o) => { const log = console.log; console.log = (...a) => said.push(a.join(" ")); try { return require("./ersatz.cjs")({ hub: HUB, raw: w.HFH_RAW, why, peak: measured, nm, memName: String, ...o }); } finally { console.log = log; } };
+const build = (o) => { const log = console.log; console.log = (...a) => said.push(a.join(" ")); try { return require("./ersatz.cjs")({ hub: HUB, raw: w.HFH_RAW, why, keyOf: measured, nm, memName: String, ...o }); } finally { console.log = log; } };
 const entries = (l) => l.filter((c) => c.kind === "ersatz"), num = (s) => (/nothing lost|no loss/.test(s) ? [0] : s.match(/\d+/g).map(Number));
 
 // 1) Kurzantwort und Liste: Hinter „X against Power and Quick (12 to 13 %)“ stehen die Zahlen, die X dort hat. Hinter „X: 9 to 12 %“ gilt X gegen alle
@@ -44,16 +44,21 @@ assert.ok(checked > 60, `nur ${checked} Angaben geprüft`);
 const idle = new Set([...["gl", "jp"].flatMap((r) => ["cc", "peak"].flatMap((m) => Object.values(M[m][r]).flatMap((b) => b.rows.filter((x) => x.idle).map((x) => nm(x.id)))))]);
 for (const c of entries(build())) if (/any other card/.test(c.text)) assert.ok(idle.has(c.title.match(/^Replacement for (.*?): who/)[1]), `${c.title}: „any other card“, die Karte steht aber auf dem Feld`);
 
-// 3) Steht auf der Seite ein anderes Team, bleiben die alten Zahlen draußen, und der Bau sagt es
-said.length = 0; assert.ok(entries(build()).some((c) => /^- Peak Global/m.test(c.text)) && !said.length, "Mit den gemessenen Teams darf nichts fehlen");
-const other = { gl: { a: [1, ...measured.gl.a.slice(1)], d: measured.gl.d }, jp: measured.jp }, l = entries(build({ peak: other }));
-assert.ok(said.length === 1 && /Peak Global Angriff/.test(said[0]) && !/Abwehr|Japan/.test(said[0]), `Meldung des Baus: ${said}`);
-assert.ok(!l.some((c) => /best attack team[^;]*;?/.test((c.text.match(/^- Peak Global.*$/m) || [""])[0])), "Zahlen des alten Angriffsteams stehen noch da");
-assert.ok(!l.some((c) => /none of the four strongest Peak teams/.test(c.text)), "Ohne Messung darf niemand behaupten, die Karte stehe in keinem Peak-Team");
-const cc = structuredClone(why); cc.b_g_p.rows[0].id = 1; said.length = 0;
+// 3) Steht auf der Seite ein anderes Team, bleiben die alten Zahlen draußen, der Bau sagt es, und niemand liest „die Karte brauchst du nicht“
+said.length = 0; const all = build(), over = (l) => l.find((c) => c.kind === "overview").text;
+assert.ok(entries(all).some((c) => /^- Peak Global/m.test(c.text)) && !said.length && /so you do not need it/.test(over(all)), "Mit den gemessenen Teams darf nichts fehlen");
+const l = build({ keyOf: other("peak", "gl", "a") });
+assert.ok(said.length === 1 && /\(Peak Global attack team\)/.test(said[0]), `Meldung des Baus: ${said}`);
+assert.ok(!entries(l).some((c) => /best attack team/.test((c.text.match(/^- Peak Global.*$/m) || [""])[0])), "Zahlen des alten Angriffsteams stehen noch da");
+assert.ok(!entries(l).some((c) => /none of the four strongest Peak teams/.test(c.text)) && !/do not need it/.test(over(l)) && /may be missing here: Peak Global attack team\./.test(over(l)), "Ohne Messung darf niemand behaupten, die Karte stehe in keinem Peak-Team");
 const low = (x) => entries(x).flatMap((c) => (c.text.match(/^- CC Global.*$/m) || [""])[0].match(/against Power: [^;]*SSR or lower/g) || []).length;
-assert.ok(low(build()) > 0 && low(build({ why: cc })) === 0 && /CC Global gegen Power/.test(said.join()), "CC: Der günstige Ersatz des alten Teams steht noch da");
+said.length = 0; assert.ok(low(all) > 0 && low(build({ keyOf: other("cc", "gl", "power") })) === 0 && /CC Global against Power/.test(said.join()), "CC: Der günstige Ersatz des alten Teams steht noch da");
+assert.match(over(build({ keyOf: () => "neu" })), /^- Peak Japan, .*: the best teams are new, not measured yet\.$/m);
 
-// 4) Das Wissen, das ausgeliefert wird, ist mit den heutigen Bestteams gemessen. Kein Fehler, nur ein Hinweis: Wer ein neues Bestteam einträgt, soll nicht am Ersatz hängen bleiben
-const now = Object.entries(OPP).flatMap(([o, n]) => ["gl", "jp"].map((r) => [String(M.cc[r][n.toLowerCase()].team.toSorted()) === String(why[`b_${r === "gl" ? "g" : "jp"}_${o}`].rows.map((x) => x.id).sort()), `${r} ${n}`])).filter((x) => !x[0]).map((x) => x[1]);
-console.log(`Ersatz ok: ${entries(build()).length} Karten, ${checked} Angaben geprüft${now.length ? `; neu messen: CC ${now.join(", ")}` : ""}`);
+// 4) Gleichstand auf dem Feld („A or B“) gilt nur gegen den Gegner, gegen den er gemessen ist
+const tie = structuredClone(M), [A, B] = [1304, 1608].map((id) => `${nm(id)} \\(${w.HFH_RAW.characters.find((c) => c.id === id).rarity}\\)`);
+for (const [vs, second] of [["power", 5], ["quick", 1]]) tie.cc.gl[vs].rows = [...tie.cc.gl[vs].rows.filter((x) => x.id !== 5702), { id: 5702, cheap: [[1304, 5, 1], [1608, second, 1]] }];
+const short = entries(build({ M: tie })).find((c) => c.title.startsWith(`Replacement for ${nm(5702)}:`)).text.split("\n")[0];
+assert.match(short, new RegExp(`${A} or ${B} against Power \\(`)); assert.match(short, new RegExp(`, ${A} against Quick \\(`));
+
+console.log(`Ersatz ok: ${entries(all).length} Karten, ${checked} Angaben geprüft`);

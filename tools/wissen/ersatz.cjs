@@ -1,27 +1,28 @@
 // „Ich habe Korai nicht, wen nehme ich stattdessen?“ (24.12.2026): Zu jeder Karte der Bestteams ein Eintrag mit dem besten Ersatz und dem besten Ersatz, den jedes
 // Konto bekommt (SSR oder tiefer), dazu eine Übersicht. Bis dahin stand das nur auf der Seite („Why this team?“) und nur mit dem besten Ersatz, oft wieder ein SP.
 // Quellen: BEST_WHY in cc/index.html (bester Ersatz im CC) und fest/ersatz.json (Ersatz bis SSR im CC, alles für Peak), gemessen mit tools/reso/ersatz.cjs.
-// Nach neuen Bestteams passt die Messung nicht mehr: ersatz.json nennt die Karten jedes gemessenen Teams, bei einem anderen Team fallen die alten Zahlen weg, bis jemand
-// neu misst. Der Bau bricht deshalb nicht ab, er sagt es nur (sonst könnte niemand mehr ein neues Bestteam auf die Seite bringen).
+// Nach neuen Bestteams passt die Messung nicht mehr: ersatz.json trägt den Schlüssel jedes gemessenen Teams (teamkey.cjs), bei einem anderen Team fallen die
+// alten Zahlen weg, bis jemand neu misst. Der Bau bricht deshalb nicht ab, er sagt es nur (sonst könnte niemand mehr ein neues Bestteam auf die Seite bringen).
 // fest/ohne.json: Trägt eine Karte das ganze Team, hilft kein Tausch, sondern ein anderes Team. Dort stehen die besten bekannten Teams ohne sie.
 "use strict";
 const fs = require("fs"), path = require("path");
 const OPP = { p: "Power", r: "Receive", q: "Quick", b: "Block" }, REG = { gl: "Global", jp: "Japan" }, LOW = /^(SSR|SR|R|N)$/;
 const COACH_LINK = "The Team Coach finds the best team from the cards you own: https://fly-high-hub.pages.dev/#cc/ai-coach and https://fly-high-hub.pages.dev/#peak/ai-coach";
 
-module.exports = ({ hub, raw, why, peak, nm, memName }) => {
-  const load = (f) => JSON.parse(fs.readFileSync(path.join(hub, "tools", "wissen", "fest", f), "utf8")), M = load("ersatz.json"), O = load("ohne.json");
+const load = (hub, f) => JSON.parse(fs.readFileSync(path.join(hub, "tools", "wissen", "fest", f), "utf8"));
+
+// keyOf(mode, reg, who) = Schlüssel des Bestteams, das heute auf der Seite steht. M und O gibt nur der Test von Hand vor
+module.exports = ({ hub, raw, why, keyOf, nm, memName, M = load(hub, "ersatz.json"), O = load(hub, "ohne.json") }) => {
   const rar = new Map(raw.characters.map((c) => [c.id, c.rarity])), cards = new Map(), stale = [];
   const add = (id, mode, reg, row) => { const c = cards.get(id) || { cc: { gl: [], jp: [] }, peak: { gl: [], jp: [] } }; cards.set(id, c); c[mode][reg].push(row); };
   const who = (id) => `${nm(id)} (${rar.get(id)})`.replace(/\) \(/, ", "), pct = (v) => (v > -0.5 ? "no loss" : `−${Math.round(-v)} %`), pts = (v) => (v > -1 ? "no loss" : `−${Math.round(-v)} points`);
   // Bringen zwei Karten auf den Punkt gleich viel und steht der Platz nur auf der Bank, ist es egal, wer dort sitzt: Es fehlt nur, was die Karte von dort gibt.
   // Auf dem Feld ist Gleichstand Zufall (beide tun in dem einen Ballwechsel dasselbe), da stehen beide Namen
   const tied = (l) => (l.length > 1 && l[0][1] === l[1][1] && l[0][2] === l[1][2] ? l[1][0] : 0), row = (r, best, cheap, l) => ({ best, cheap, open: !!(r && r.idle && tied(l) && best[1] === cheap[1]), two: l.length && best[0] === l[0][0] ? tied(l) : 0 });
-  const same = (x, y) => String([...x].sort()) === String([...y].sort());
   for (const [reg, k] of [["gl", "g"], ["jp", "jp"]]) for (const o of "prqb") {
     const W = why[`b_${k}_${o}`]; if (!W) throw new Error(`ersatz.cjs: Bestteam b_${k}_${o} fehlt`);
-    const B = M.cc[reg][OPP[o].toLowerCase()], fresh = same(B.team, W.rows.map((r) => r.id)), low = new Map(fresh ? B.rows.map((r) => [r.id, r]) : []);
-    if (!fresh) stale.push(`CC ${REG[reg]} gegen ${OPP[o]}`);
+    const vs = OPP[o].toLowerCase(), B = M.cc[reg][vs], fresh = B.key === keyOf("cc", reg, vs), low = new Map(fresh ? B.rows.map((r) => [r.id, r]) : []);
+    if (!fresh) stale.push(`CC ${REG[reg]} against ${OPP[o]}`);
     for (const r of W.rows) {
       if (!r.ai) continue;
       const m = low.get(r.id), l = m ? m.cheap : []; let best = [r.ai, r.c], cheap = LOW.test(rar.get(r.ai)) ? best : l[0]; if (cheap && cheap[1] > best[1]) best = cheap;
@@ -29,7 +30,7 @@ module.exports = ({ hub, raw, why, peak, nm, memName }) => {
     }
   }
   for (const reg of ["gl", "jp"]) for (const side of ["a", "d"]) {
-    const P = M.peak[reg][side]; if (!same(P.team, peak[reg][side])) { stale.push(`Peak ${REG[reg]} ${side === "a" ? "Angriff" : "Abwehr"}`); continue; }
+    const P = M.peak[reg][side]; if (P.key !== keyOf("peak", reg, side)) { stale.push(`Peak ${REG[reg]} ${side === "a" ? "attack" : "defense"} team`); continue; }
     for (const r of P.rows) add(r.id, "peak", reg, { vs: side === "a" ? "attack" : "defense", full: P.full, ...row(r, r.any[0], r.cheap[0], r.any[0][0] === r.cheap[0][0] ? r.cheap : r.any), low: true });
   }
   if (stale.length) console.log(`ersatz.json: Auf der Seite steht inzwischen ein anderes Bestteam (${stale.join(", ")}). Die alten Zahlen dazu bleiben draußen, neu messen mit tools/reso/ersatz.cjs`);
@@ -57,7 +58,7 @@ module.exports = ({ hub, raw, why, peak, nm, memName }) => {
   // ---------- Kurzantwort je Karte: CC und Peak getrennt, die meisten spielen nur eins von beiden ----------
   const clamp = (v) => Math.max(0, Math.round(-v)), range = (l) => { const a = clamp(Math.max(...l)), b = clamp(Math.min(...l)); return a === b ? `${a}` : `${a} to ${b}`; }, span = (l) => `${range(l)} %`;
   // Je Gegner kann ein anderer Ersatz vorn sein: nach ihm geordnet, der häufigste zuerst
-  const swaps = (l) => { const m = new Map(); for (const x of l) { const k = x.open ? "any" : `${x.best[0]}`; m.set(k, [...(m.get(k) || []), x]); } return [...m.values()].sort((a, b) => b.length - a.length); };
+  const swaps = (l) => { const m = new Map(); for (const x of l) { const k = x.open ? "any" : `${x.best[0]} ${x.two}`; m.set(k, [...(m.get(k) || []), x]); } return [...m.values()].sort((a, b) => b.length - a.length); };
   const name = (x, f = who) => (x.open ? "any other card" : `${f(x.best[0])}${x.two ? ` or ${f(x.two)}` : ""}`), and = (l) => l.join(", ").replace(/, ([^,]*)$/, " and $1"), loss = (l) => l.map((x) => x.best[1]);
   // Was der Verlust im CC bedeutet. Ab 40 % trägt die Karte das Team, bis 3 % merkt man es kaum
   const verdict = (id, reg, l) => {
@@ -93,7 +94,8 @@ module.exports = ({ hub, raw, why, peak, nm, memName }) => {
   // Übersicht: je Modus und Region die Karten nach Verlust, mit dem häufigsten Ersatz. Was nichts kostet, steht am Ende ohne Zahl
   const table = (mode, reg) => {
     const l = [...cards].filter(([, c]) => c[mode][reg].length).map(([id, c]) => ({ id, l: c[mode][reg], r: range(loss(c[mode][reg])) })).sort((a, b) => Math.min(...loss(a.l)) - Math.min(...loss(b.l))), free = l.filter((x) => x.r === "0"), rest = l.filter((x) => x.r !== "0");
-    const by = (x) => { const S = swaps(x).map((g) => g[0]); return S.every((y) => y.open) ? "" : ` → ${S.slice(0, 2).map((y) => (y.open ? "any other card" : nm(y.best[0]))).join(" or ")}${S.length > 2 ? " …" : ""}`; };
+    const by = (x) => { const S = [...new Set(swaps(x).map(([y]) => (y.open ? "any other card" : nm(y.best[0]))))]; return S.length === 1 && x.every((y) => y.open) ? "" : ` → ${S.slice(0, 2).join(" or ")}${S.length > 2 ? " …" : ""}`; };
+    if (!l.length) return "the best teams are new, not measured yet.";
     return `${rest.map((x) => `${nm(x.id)} ${x.r}${by(x.l)}`).join("; ")}.${free.length ? ` No loss with another card: ${free.map((x) => nm(x.id)).join(", ")}.` : ""}`;
   };
   chunks.push(noKey, {
@@ -102,7 +104,7 @@ module.exports = ({ hub, raw, why, peak, nm, memName }) => {
     text: [`Measured in the simulator ${M.ver} (${M.date}): one card of the best team is swapped, the rest stays. The number is what is lost, behind → stands the best replacement (two names = it depends on the opponent or side, none = any other card, the spot is only on the bench).`,
       ...["gl", "jp"].map((r) => `- CC ${REG[r]}, % of the score lost: ${table("cc", r)}`),
       ...["gl", "jp"].map((r) => `- Peak ${REG[r]}, strongest attack and defense team, points of the win rate lost (±3): ${table("peak", r)}`),
-      "A card that is not named here is in none of these teams, so you do not need it for them. With the name of a card you also get the best replacement up to SSR (search \"replacement for <name>\").",
+      `${stale.length ? `These best teams changed after the measurement, so their replacements may be missing here: ${stale.join(", ")}.` : "A card that is not named here is in none of these teams, so you do not need it for them."} With the name of a card you also get the best replacement up to SSR (search "replacement for <name>").`,
       `Without ${without} play another CC team (search "club contest without ${without}"). Several cards missing: ${COACH_LINK.replace(/^The/, "the")}. Cheap teams: video "Best CC teams vs every boss + budget swaps".`].join("\n"),
   });
   return chunks;

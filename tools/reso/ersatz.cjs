@@ -9,10 +9,10 @@
 //   Verlust im CC = Score in % des Bestteams, im Peak = Siegquote in Punkten (Angriff und Abwehr gegen die acht stärksten Teams der anderen Seite, ohne Quick Win)
 //
 //   node tools/reso/ersatz.cjs cc   <gl|jp> <Gegner 0-3> <Ordner>      misst nur, wo die Seite noch keinen Ersatz bis SSR nennt
-//   node tools/reso/ersatz.cjs peak <gl|jp> <a|d>        <Ordner>      eine Zeile je Platz, vorhandene werden übersprungen
+//   node tools/reso/ersatz.cjs peak <gl|jp> <a|d>        <Ordner>      eine Zeile je Platz, mit demselben Team schon gemessene werden übersprungen
 //   node tools/reso/ersatz.cjs sammeln <Ordner>                        -> tools/wissen/fest/ersatz.json (liest tools/wissen/ersatz.cjs)
 'use strict';
-const fs = require('fs'), path = require('path'), L = require('./lib.cjs'), { OPPS, clone } = L;
+const fs = require('fs'), path = require('path'), L = require('./lib.cjs'), teamKey = require('../wissen/teamkey.cjs'), { OPPS, clone } = L;
 const [, , mode, reg, who, dir] = process.argv, OUT = path.join(L.ROOT, 'tools/wissen/fest/ersatz.json');
 const mean = a => a.reduce((s, v) => s + v, 0) / (a.length || 1), r1 = v => Math.round(v * 10) / 10, BUDGET = ['SSR', 'SR', 'R', 'N'];
 const person = n => n.replace(/\s*\(.*\)\s*$/, '').trim(), membersOf = t => [...Object.values(t.slots), t.libero, ...(t.bench || [])].filter(Boolean);
@@ -69,7 +69,7 @@ function best(mode, reg, who) {
 
 if (mode === 'cc' || mode === 'peak') {
   fs.mkdirSync(dir, { recursive: true });
-  const cc = mode === 'cc', opp = cc ? OPPS[+who] : who, file = path.join(dir, `${mode}_${reg}_${opp}.jsonl`), { HFH, chars, team, builds, ready, play, meta } = best(mode, reg, opp), done = new Set([...lines(file).map(x => x.id), ...ready]);
+  const cc = mode === 'cc', opp = cc ? OPPS[+who] : who, file = path.join(dir, `${mode}_${reg}_${opp}.jsonl`), { HFH, chars, team, builds, ready, play, meta } = best(mode, reg, opp), key = teamKey(team), done = new Set([...lines(file).filter(x => x.team === key).map(x => x.id), ...ready]);
   const byId = new Map(chars.map(c => [c.id, c])), all = released(chars), max = c => { const m = HFH.skillMaxOf(c), o = {}; for (const k of L.SK) if (c.skills[k]) o[k] = m[k]; return o; }, B = [], base = n => { if (B.length < n) B.push(...play(team, B.length, n)); return B; };
   for (const p of membersOf(team)) {
     if (done.has(p.id)) continue;
@@ -78,17 +78,17 @@ if (mode === 'cc' || mode === 'peak') {
     const gear = pool.flatMap(c => { const own = builds.get(c.id), k = { id: c.id, lv: 80, skill: max(c) }, l = own ? [{ ...clone(own), ...k }] : []; if (c.pos === me.pos || !own) l.push({ ...clone(p), ...k, own: false }); return l; });
     const low = id => BUDGET.includes(byId.get(id).rarity), rounds = cc ? [[8, 12], [48, 4], [300]] : [[8, 12], [64, 4], [320]], res = race(team, p.id, gear, play, base, cc ? [low] : [low, () => true], rounds);
     const show = l => l.map(x => [x.id, r1(cc ? 100 * x.d / x.b : x.d), r1(cc ? 100 * x.se / x.b : x.se), x.own ? 1 : 0]), full = mean(base(300).map(x => x[0]));
-    const row = { id: p.id, ver: HFH.VERSION, ...meta, n: rounds[2][0], full: r1(cc ? full / 1e6 : full), cheap: show(res[0]), ...(cc ? {} : { any: show(res[1]) }), sec: 0 };
+    const row = { id: p.id, team: key, ver: HFH.VERSION, ...meta, n: rounds[2][0], full: r1(cc ? full / 1e6 : full), cheap: show(res[0]), ...(cc ? {} : { any: show(res[1]) }), sec: 0 };
     row.sec = Math.round((Date.now() - t0) / 1000); fs.appendFileSync(file, JSON.stringify(row) + '\n'); console.log(path.basename(file), me.name, JSON.stringify(row.any || ''), JSON.stringify(row.cheap), row.sec + ' s');
   }
 } else if (mode === 'sammeln' && fs.existsSync(reg)) {
-  // team = die Karten, mit denen gemessen wurde: Steht auf der Seite ein anderes Bestteam, nimmt der Bau die alten Zahlen nicht mehr. idle = steht nie auf dem Feld (nur Bank)
+  // key = das Team, mit dem gemessen wurde (tools/wissen/teamkey.cjs): Steht auf der Seite ein anderes, nimmt der Bau die alten Zahlen nicht mehr. idle = steht nie auf dem Feld (nur Bank)
   const d = { date: new Date().toISOString().slice(0, 10), ver: null, cc: { gl: {}, jp: {} }, peak: { gl: {}, jp: {} } }, ver = new Set();
   for (const m of ['cc', 'peak']) for (const r of ['gl', 'jp']) for (const o of m === 'cc' ? OPPS : ['a', 'd']) {
-    const l = lines(path.join(reg, `${m}_${r}_${o}.jsonl`)), { team, ready, ids } = best(m, r, o), miss = ids.filter(id => !ready.has(id) && !l.some(x => x.id === id)), old = l.filter(x => !ids.includes(x.id));
-    if (miss.length || old.length) throw new Error(`${m} ${r} ${o}: ${miss.length ? `${miss.join(', ')} noch nicht gemessen` : ''}${old.length ? ` ${old.map(x => x.id).join(', ')} nicht mehr im Team` : ''}`);
+    const { team, ready, ids } = best(m, r, o), key = teamKey(team), l = lines(path.join(reg, `${m}_${r}_${o}.jsonl`)).filter(x => x.team === key), miss = ids.filter(id => !ready.has(id) && !l.some(x => x.id === id));
+    if (miss.length) throw new Error(`${m} ${r} ${o}: ${miss.join(', ')} mit dem heutigen Bestteam (${key}) noch nicht gemessen`);
     l.forEach(x => ver.add(x.ver)); const court = new Set([...Object.values(team.slots).map(p => p.id), ...(team.subs || []).map(x => x.in), team.libero && team.liberoFor !== 'off' ? team.libero.id : 0]);
-    d[m][r][o] = { team: ids, ...(l.length ? { full: l[0].full, n: l[0].n } : {}), rows: l.map(x => ({ id: x.id, ...(court.has(x.id) ? {} : { idle: 1 }), ...(m === 'cc' ? {} : { any: x.any }), cheap: x.cheap })) };
+    d[m][r][o] = { key, ...(l.length ? { full: l[0].full, n: l[0].n } : {}), rows: l.map(x => ({ id: x.id, ...(court.has(x.id) ? {} : { idle: 1 }), ...(m === 'cc' ? {} : { any: x.any }), cheap: x.cheap })) };
   }
   if (ver.size !== 1) throw new Error('verschiedene Simulator-Fassungen: ' + [...ver].join(', '));
   d.ver = [...ver][0]; fs.writeFileSync(OUT, JSON.stringify(d) + '\n'); console.log(OUT, JSON.stringify(d).length + ' Zeichen');
