@@ -6,6 +6,7 @@ name: Discord content
 # - me/data.js ("Für dich") und search/index.json (Suche oben)
 # - app/today.json (Banner, endende Events und Geschenkcodes für die Seite „Heute“ der Android-App)
 # - wiki/lib/{werte,hfh-kern,tr-kern-de,…}.js (kleine Auszüge aus Motor, Spieldaten und Übersetzungen für den Start des Wikis), tools/wiki/leicht.cjs
+# - die festen Seiten für Google und Discord (/players/…, /memories/… usw.), ihre Vorschaubilder, sitemap.xml und _redirects, tools/seiten/build.cjs
 on:
   push:
     branches: [main]
@@ -38,6 +39,11 @@ on:
       - tools/kalender/**
       - tools/app/**
       - tools/update/**
+      - tools/seiten/**
+      - hub/theme.css
+      - fonts/fonts.css
+      - img/build/index.json
+      - wiki/img/ev/ban/**
       - discord/update.json
   workflow_dispatch:
 permissions:
@@ -62,14 +68,12 @@ jobs:
         run: |
           cat > /tmp/bauen.sh <<'EOF'
           set -e
+          browser() { [ -d node_modules/playwright ] || { npm install --no-save --no-package-lock playwright@1; npx playwright install --with-deps chromium; }; }
           node tools/wiki/leicht.cjs
           node tools/discord/build.cjs
           node tools/discord/mg.cjs
           if [ "$(node -e 'console.log(require("./discord/img/todo.json").todo.length)')" != "0" ]; then
-            if [ ! -d node_modules/playwright ]; then
-              npm install --no-save --no-package-lock playwright@1
-              npx playwright install --with-deps chromium
-            fi
+            browser
             python3 -m http.server 8765 >/dev/null 2>&1 &
             srv=$!
             sleep 2
@@ -84,6 +88,13 @@ jobs:
           node tools/kalender/build.cjs
           git add calendar   # gleich hier vormerken, der Schritt „Speichern“ nimmt es mit
           node tools/app/today.cjs
+          node tools/seiten/build.cjs
+          if [ "$(node tools/seiten/build.cjs --bilder)" != "0" ]; then   # neue oder geänderte Vorschaubilder
+            browser
+            node tools/seiten/bilder.cjs
+            node tools/seiten/build.cjs
+          fi
+          git add $(node tools/seiten/build.cjs --liste)
           node tools/discord/nur-datum.cjs discord/content.json discord/mg.json me/data.js app/today.json
           EOF
           bash /tmp/bauen.sh

@@ -33,6 +33,9 @@
   // Die offene Seite steht in der Leiste am Handy oft rechts außerhalb
   function nav() { const a = document.querySelector(".pg-nav [aria-current]"), box = a && a.parentElement; if (a && a.offsetLeft + a.offsetWidth > box.clientWidth) box.scrollLeft = a.offsetLeft - 40; }
 
+  // Breite Tabellen rollt man am Handy seitlich. Steht kein Link darin, kommt man mit der Tastatur sonst nicht hinein
+  function wide() { for (const d of $$(".pg-scroll")) if (d.scrollWidth > d.clientWidth + 1 && !d.querySelector("a,button")) { const c = d.querySelector("caption"), h = d.closest(".pg-sec") && d.closest(".pg-sec").querySelector("h2"); d.tabIndex = 0; d.setAttribute("role", "region"); d.setAttribute("aria-label", (c || h || document.querySelector("h1")).textContent); } }
+
   // ---------- Filter der Übersichten: ?q=… in der Adresse füllt ihn aus ----------
   function filters() {
     const box = document.querySelector(".pg-filter"); if (!box) return;
@@ -84,6 +87,6 @@
     for (const b of $$("[data-copy]")) { b.hidden = false; b.setAttribute("aria-label", "Copy " + b.dataset.copy); b.addEventListener("click", async () => { try { await navigator.clipboard.writeText(b.dataset.copy); b.textContent = "Copied"; } catch (e) { b.textContent = "Mark it and copy"; } setTimeout(() => { b.textContent = "Copy"; }, 1800); }); }
   }
 
-  const start = () => { for (const f of [nav, dates, filters, search, copy]) try { f(); } catch (e) { console.error(e); } const p = location.pathname.replace(/^\/|\/$/g, ""); addEventListener("load", () => { if (window.HFHStat) window.HFHStat.page(p.split("/")[0]); }); };
+  const start = () => { for (const f of [nav, dates, filters, wide, search, copy]) try { f(); } catch (e) { console.error(e); } addEventListener("load", () => { if (window.HFHStat) window.HFHStat.page("page/" + location.pathname.split("/")[1]); }); };
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", start); else start();
 })();

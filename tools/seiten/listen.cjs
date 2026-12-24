@@ -69,7 +69,7 @@ ${sec("out", "Already on Global", tab("pg-out", out))}` };
   const top = (a, n = 3) => list(a.slice(0, n).map((p) => p.name));
   const tierCC = () => {
     const s = ccRow("gl", "S"), n = (reg) => X.players.filter((p) => p.cc[reg]).length;
-    return { path: "tier-list/club-contest/", title: "Club Contest tier list (Global and Japan) | Haikyu Fly High", desc: `The best players for Club Contest in Haikyu!! Fly High: ${top(s)} are S tier on Global. ${n("gl")} cards for Global and ${n("jp")} for Japan, rated by simulator.`, image: share("cc-tierlist", "Club Contest tier list"), crumbs: [["tier-list/", "Tier lists"], ["tier-list/club-contest/", "Club Contest"]], updated: `${data} ${verCC}`,
+    return { path: "tier-list/club-contest/", title: "Club Contest tier list (Global and Japan) | Haikyu Fly High", desc: `The best Club Contest players in Haikyu!! Fly High: ${top(s, 2)} lead on Global. ${n("gl")} cards for Global, ${n("jp")} for Japan, rated by simulator.`, image: share("cc-tierlist", "Club Contest tier list"), crumbs: [["tier-list/", "Tier lists"], ["tier-list/club-contest/", "Club Contest"]], updated: `${data} ${verCC}`,
       body: `${head("Club Contest tier list", `Which players give the most points in Club Contest? S tier on Global: ${top(s)}${s.length > 3 ? ` and ${s.length - 3} more` : ""}. Peak Challenge has <a href="/tier-list/peak/">its own list</a>, because other cards are good there.`, btn("cc/tierlist", "Open in the hub", true) + btn("/best-teams/", "Best teams"))}
 ${toc([["global", "Global"], ["japan", "Japan"], ["positions", "By position"], ["how", "How it is rated"]])}
 ${sec("global", `Global (${n("gl")} cards)`, tiers((t) => ccRow("gl", t), ccPct("gl"), ccRow("gl", "L")))}
@@ -79,7 +79,7 @@ ${sec("how", "How it is rated", ccNote + `<p>${verCC}</p>`)}` };
   };
   const tierPk = () => {
     const n = X.players.filter((p) => p.peak).length, best = (s) => X.players.filter((p) => p.peak && p.peak[s]).sort((a, b) => b.peak[s].v - a.peak[s].v);
-    return { path: "tier-list/peak/", title: "Peak Challenge tier list: attack and defense | Haikyu Fly High", desc: `The best players for Peak Challenge in Haikyu!! Fly High. Attack: ${top(best("a"))}. Defense: ${top(best("d"))}. ${n} cards rated by simulator.`, image: share("peak-tierlist", "Peak tier list"), crumbs: [["tier-list/", "Tier lists"], ["tier-list/peak/", "Peak Challenge"]], updated: `${data} ${verPk}`,
+    return { path: "tier-list/peak/", title: "Peak Challenge tier list: attack and defense | Haikyu Fly High", desc: `The best Peak Challenge players in Haikyu!! Fly High. Attack: ${top(best("a"), 2)}. Defense: ${top(best("d"), 2)}. ${n} cards rated by simulator.`, image: share("peak-tierlist", "Peak tier list"), crumbs: [["tier-list/", "Tier lists"], ["tier-list/peak/", "Peak Challenge"]], updated: `${data} ${verPk}`,
       body: `${head("Peak Challenge tier list", `Which players win the most matches in Peak Challenge? Attack: ${top(best("a"))}. Defense: ${top(best("d"))}. The list holds all cards, also those that are only in Japan so far. Club Contest has <a href="/tier-list/club-contest/">its own list</a>.`, btn("peak/tierlist", "Open in the hub", true) + btn("peak/meta", "Peak meta teams"))}
 ${toc([["attack", "Attack"], ["defense", "Defense"], ["positions", "By position"], ["how", "How it is rated"]])}
 ${sec("attack", "Attack team", tiers((t) => pk("a", t), pkPct("a")))}
@@ -89,7 +89,7 @@ ${sec("how", "How it is rated", pkNote + `<p>${verPk}</p>`)}` };
   };
   const tierAll = () => {
     const two = (get, extra) => tiers((t) => (/[SAB]/.test(t) ? get(t) : []), extra);
-    return { path: "tier-list/", title: "Tier lists for Club Contest and Peak | Haikyu Fly High", desc: `Haikyu!! Fly High tier list: the best players for Club Contest (${top(ccRow("gl", "S"), 2)}) and for Peak Challenge (${top(X.players.filter((p) => p.peak && p.peak.a).sort((a, b) => b.peak.a.v - a.peak.a.v), 2)}), rated by simulator, not by votes.`, image: share("wiki-tier-list", "Tier lists"), crumbs: [["tier-list/", "Tier lists"]], updated: `${data} Club Contest: ${verCC} Peak: ${verPk}`,
+    return { path: "tier-list/", title: "Tier lists for Club Contest and Peak | Haikyu Fly High", desc: `Haikyu!! Fly High tier list: the best players for Club Contest (${top(ccRow("gl", "S"), 1)} and more) and Peak Challenge (${top(X.players.filter((p) => p.peak && p.peak.a).sort((a, b) => b.peak.a.v - a.peak.a.v), 1)} and more), rated by simulator, not by votes.`, image: share("wiki-tier-list", "Tier lists"), crumbs: [["tier-list/", "Tier lists"]], updated: `${data} Club Contest: ${verCC} Peak: ${verPk}`,
       body: `${head("Tier lists", "Club Contest and Peak Challenge need different players, so each has its own list. Both come from the simulators of the hub: every card gets its own best team.", btn("/tier-list/club-contest/", "Club Contest tier list", true) + btn("/tier-list/peak/", "Peak tier list"))}
 ${sec("cc", "Club Contest: the best players on Global", two((t) => ccRow("gl", t), ccPct("gl")) + `<p><a href="/tier-list/club-contest/">The full Club Contest tier list, also for Japan</a></p>`)}
 ${sec("peak", "Peak Challenge: the best attackers", two((t) => pk("a", t), pkPct("a")) + `<p><a href="/tier-list/peak/">The full Peak tier list, attack and defense</a></p>`)}

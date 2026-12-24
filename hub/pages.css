@@ -118,8 +118,8 @@ b { color:var(--h-on); font-weight:700; }
 .pg-skip:focus { position:absolute; z-index:9; left:8px; top:8px; padding:8px 14px; border-radius:8px; background:var(--h-sel); color:var(--h-on-sel); }
 .pg-top { background:var(--h-bar); border-bottom:1px solid var(--h-line); }
 .pg-top > .pg-in { display:flex; align-items:center; gap:12px; min-height:56px; }
-.pg-brand { display:inline-flex; align-items:center; gap:8px; flex:none; color:var(--h-on); font:italic 800 17px/1 var(--h-f-ui); text-decoration:none; white-space:nowrap; }
-.pg-brand img { border-radius:6px; } .pg-brand b { color:var(--h-main); font-weight:800; }
+.pg-brand { display:inline-flex; align-items:center; gap:8px; flex:none; color:var(--h-on); font:800 17px/1 var(--h-f-ui); text-decoration:none; white-space:nowrap; }
+.pg-brand img { border-radius:6px; } .pg-brand b { color:var(--h-sel); font-style:italic; font-weight:800; }
 .pg-find { position:relative; flex:1 1 200px; min-width:0; max-width:440px; margin:0 0 0 auto; }
 .pg-find .h-in { box-sizing:border-box; width:100%; }
 .pg-hits { position:absolute; z-index:5; top:calc(100% + 4px); left:0; right:0; max-height:min(60vh, 420px); overflow:auto; margin:0; padding:4px; list-style:none; border:1px solid var(--h-line-hi); border-radius:10px; background:var(--h-bar); box-shadow:var(--h-sh-pop); }
@@ -131,7 +131,7 @@ b { color:var(--h-on); font-weight:700; }
 .pg-crumb { display:flex; flex-wrap:wrap; gap:6px; margin:14px 0 12px; color:var(--h-dim); font-size:var(--h-t-s); } .pg-crumb a { color:var(--h-dim); } .pg-crumb i { font-style:normal; color:var(--h-faint); }
 main { padding-bottom:40px; }
 .pg-foot { padding:20px 0 32px; border-top:1px solid var(--h-line); background:var(--h-bar); color:var(--h-dim); font-size:var(--h-t-s); } .pg-foot b { color:var(--h-text); }
-.pg-links { display:flex; flex-wrap:wrap; gap:4px 16px; margin:0; } .pg-links a { display:inline-block; padding:5px 0; }
+.pg-links { display:flex; flex-wrap:wrap; gap:4px 16px; margin:0; } .pg-links a, .pg-all a { display:inline-block; padding:5px 0; }
 .h-title small { font-size:.62em; text-transform:none; color:var(--h-sel); white-space:nowrap; }
 .h-lead { max-width:78ch; color:var(--h-text); } header .h-btns { margin:14px 0 0; }
 .pg-sec { margin-top:var(--h-s5); } .pg-sec > .h-h2 { margin-top:0; } .pg-sec > p { max-width:78ch; }

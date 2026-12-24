@@ -1083,6 +1083,9 @@
     const o = /^https?:/.test(location.origin) ? location.origin : "https://fly-high-hub.pages.dev";
     if (curArea) return ["cards", "events", "pro"].includes(curArea) ? o + "/" + curArea + "/" : o + "/#" + curArea;   // eigene Teilen-Seiten gibt es nur für diese drei
     const s = subOf(cur), h = cur + "/" + s;
+    // Artikel haben eine feste Seite mit eigenem Bild und Text für Discord und Google (tools/seiten). Mit Nummer leitet _redirects auf den Namen weiter
+    const art = cur === "wiki" && s.match(/^(player|memory|bond|school|coach|collection)-(.+)$/);
+    if (art) return o + ({ coach: "/coaches/#c", collection: "/collections/#c" }[art[1]] || `/${{ player: "players", memory: "memories", bond: "bonds", school: "schools" }[art[1]]}/`) + art[2] + (art[1] === "school" ? "/" : "");
     if (ROUTE[h] && h !== "wiki/home") return o + "/p/" + h;   // 16.12.2026: /p/<tab> (functions/p) zeigt in Discord das Erklärvideo genau dieses Tabs
     return PAGES[cur] && PAGES[cur].includes(s) && !NO_SHARE.includes(h) ? o + "/" + h + "/" : o + "/#" + h;
   }

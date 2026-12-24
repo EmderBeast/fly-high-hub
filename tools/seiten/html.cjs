@@ -1,11 +1,8 @@
 // Rahmen und Bausteine der festen Seiten. Kein Inline-Skript und kein Inline-Stil, damit eine strenge Content-Security-Policy die Seiten nicht bricht.
 "use strict";
-const { esc, slug } = require("./daten.cjs");
+const { esc } = require("./daten.cjs");
 const SITE = "https://fly-high-hub.pages.dev";
 const MON = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
-
-// Adressen: ein Ordner je Art. Die Namen der Ordner stehen nur hier
-const DIR = { player: "players", memory: "memories", bond: "bonds", school: "schools", banner: "banners" };
 
 const day = (s) => { const [y, m, d] = String(s).slice(0, 10).split("-").map(Number); return `${d} ${MON[m - 1]} ${y}`; };
 const time = (s) => `<time datetime="${String(s).slice(0, 10)}">${day(s)}</time>`;
@@ -22,23 +19,23 @@ const who = (p, url, extra, attr = "", t = "") => `<a class="pg-c r-${p.rarity}"
 
 const NAV = [["tier-list", "Tier lists"], ["best-teams", "Best teams"], ["players", "Players"], ["memories", "Memories"], ["bonds", "Bonds"], ["banners", "Banners"], ["release-plan", "Release plan"], ["codes", "Codes"], ["club-contest", "Club Contest"], ["exercising", "Exercising answers"], ["schools", "Schools"], ["coaches", "Coaches"]];
 
-// o: { path, title, desc, image: { url, w, h, alt }, crumbs: [[path, name]…], body, updated, type, hub }
+// o: { path, title, desc, image: { url, w, h, alt }, crumbs: [[path, name]…], body, updated } und für Discord, wenn es anders heißen soll: ogTitle, ogDesc
 function page(o) {
   const url = `${SITE}/${o.path}`, top = o.path.split("/")[0], im = o.image || { url: "/img/share/wiki-home.jpg", w: 1200, h: 630, alt: "Fly High Hub" }, abs = im.url.startsWith("http") ? im.url : SITE + im.url;
-  const crumbs = [["", "Hub"], ...o.crumbs];
+  const crumbs = [["", "Hub"], ...o.crumbs], title = o.title.length > 80 ? o.title.replace(/ \| Haikyu Fly High$/, "") : o.title;   // Google zeigt rund 60 Zeichen, lange Namen gehen vor
   const ld = [{ "@context": "https://schema.org", "@type": "BreadcrumbList", itemListElement: crumbs.map(([p, n], i) => ({ "@type": "ListItem", position: i + 1, name: n, item: `${SITE}/${p}` })) },
-    { "@context": "https://schema.org", "@type": o.type || "WebPage", name: o.title, description: o.desc, url, inLanguage: "en", image: abs, isPartOf: { "@type": "WebSite", name: "Fly High Hub", url: SITE + "/" } }];
+    { "@context": "https://schema.org", "@type": "WebPage", name: title, description: o.desc, url, inLanguage: "en", image: abs, isPartOf: { "@type": "WebSite", name: "Fly High Hub", url: SITE + "/" } }];
   return `<!DOCTYPE html>
 <html lang="en" data-hub-app="shell">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>${esc(o.title)}</title>
+<title>${esc(title)}</title>
 <meta name="description" content="${esc(o.desc)}">
 <link rel="canonical" href="${url}">
 <meta property="og:site_name" content="Fly High Hub">
 <meta property="og:type" content="website">
-<meta property="og:title" content="${esc(o.ogTitle || o.title)}">
+<meta property="og:title" content="${esc(o.ogTitle || title)}">
 <meta property="og:description" content="${esc(o.ogDesc || o.desc)}">
 <meta property="og:url" content="${url}">
 <meta property="og:image" content="${esc(abs)}">
@@ -55,7 +52,7 @@ function page(o) {
 <body>
 <a class="pg-skip" href="#main">Skip to content</a>
 <header class="pg-top"><div class="pg-in">
-<a class="pg-brand" href="/"><img src="/favicon-32.png" width="24" height="24" alt=""><span>Fly <b>High</b> Hub</span></a>
+<a class="pg-brand" href="/" aria-label="Fly High Hub"><img src="/favicon-32.png" width="24" height="24" alt=""><span>Fly <b>High</b> Hub</span></a>
 <form class="pg-find" role="search" action="/players/"><input class="h-in" type="search" name="q" autocomplete="off" placeholder="Search the wiki …" aria-label="Search players, memories, bonds, schools and banners"></form>
 <a class="h-btn s" href="/">Open the hub</a>
 </div>
@@ -76,4 +73,4 @@ ${o.updated ? `<p>${o.updated}</p>` : ""}
 }
 const sec = (id, title, html, more = "") => (html ? `<section class="pg-sec" id="${id}"><h2 class="h-h2">${esc(title)}</h2>${more}${html}</section>` : "");
 
-module.exports = { SITE, DIR, MON, NAV, esc, slug, day, time, stamp, list, tag, pct, sign, rank, who, page, sec };
+module.exports = { SITE, MON, NAV, esc, day, time, stamp, list, tag, pct, sign, rank, who, page, sec };

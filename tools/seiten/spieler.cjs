@@ -28,8 +28,8 @@ module.exports = (X, url) => {
   };
   const desc = (p) => {
     const c = ccWord(p), k = p.peak, b = p.mem.cc && p.mem.cc.matters ? X.M.get(p.mem.cc.best) : null;
-    return [`${p.rarity} ${p.posName}${p.school ? `, ${p.school}` : ""}.`, c && (c.t === "L" ? "Club Contest: ranked among liberos." : `Club Contest ${c.t} tier${c.reg === "Japan" ? " (Japan)" : ""}.`),
-      k && (k.a || k.d) && `Peak ${[k.a && `attack ${pkSide(k.a)}`, k.d && `defense ${pkSide(k.d)}`].filter(Boolean).join(", ")}.`, b && `Best memory: ${b.name}.`, "Best potentials, all skills with values, bonds and banner dates."].filter(Boolean).join(" ");
+    return [`${p.name}: ${p.rarity} ${p.posName}${p.school ? `, ${p.school}` : ""}.`, c && (c.t === "L" ? "Club Contest: ranked among liberos." : `Club Contest ${c.t} tier${c.reg === "Japan" ? " (Japan)" : ""}.`),
+      k && (k.a || k.d) && `Peak ${[k.a && `attack ${pkSide(k.a)}`, k.d && `defense ${pkSide(k.d)}`].filter(Boolean).join(", ")}.`, b && `Best memory: ${b.name}.`, "Build, skills, bonds and banner dates."].filter(Boolean).join(" ");
   };
 
   const tiles = (p) => {
@@ -99,7 +99,7 @@ ${t.li ? `<h3 class="pg-h3">Libero</h3>${people([t.li])}` : ""}
       h += `<h3 class="pg-h3">Rated close in Club Contest (${X.POS[p.pos]}s, ${reg === "gl" ? "Global" : "Japan"})</h3>${people(near.map((q) => q.id), (q) => `${q.cc[reg].t === "L" ? "Li" : q.cc[reg].t} · ${pct(q.cc[reg].v)}`)}`;
     }
     const mates = X.players.filter((q) => q.school === p.school && q.base !== p.base).slice(0, 12);
-    if (mates.length) h += `<h3 class="pg-h3">More from ${esc(p.school)}</h3>${people(mates.map((q) => q.id))}<p><a href="${url({ kind: "school", id: p.school })}">All ${esc(p.school)} players</a></p>`;
+    if (mates.length) h += `<h3 class="pg-h3">More from ${esc(p.school)}</h3>${people(mates.map((q) => q.id))}<p class="pg-all"><a href="${url({ kind: "school", id: p.school })}">All ${esc(p.school)} players</a></p>`;
     return h;
   };
 
