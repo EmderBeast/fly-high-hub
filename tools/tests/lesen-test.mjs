@@ -9,7 +9,8 @@ import * as drei from "../../functions/api/client/tests.js?instanz=3";
 import { onRequest as bot } from "../../functions/api/bot/tests.js";
 import { onRequest as review } from "../../functions/api/client/review.js";
 let fails = 0, n = 0; const ok = (c, m) => { n++; if (!c) fails++; console.log((c ? "ok  " : "FEHLER ") + m); };
-const real = Date.now; let shift = 0; Date.now = () => real() + shift; const MIN = 60e3, DAY = 864e5;
+// Die Uhr startet um 12 Uhr mittags (UTC): Um Mitternacht wird zu Recht neu gerechnet, dann stimmte „auch nach 29 Minuten nicht“ am späten Abend nicht
+const MIN = 60e3, DAY = 864e5, real = Date.now; let shift = DAY / 2 - real() % DAY; Date.now = () => real() + shift;
 const LIST = JSON.parse(fs.readFileSync(new URL("../../client/tests/list.json", import.meta.url), "utf8")); let list = JSON.stringify(LIST);
 const { db: d1, raw, fail } = fakeD1();
 // jede Abfrage mitschreiben; at = einmal etwas tun, sobald eine passende Abfrage ihr Ergebnis hat
