@@ -48,7 +48,7 @@ body.sta-seite { background: var(--h-bg); }
 .sta-bk > em { margin-left: 11px; font: italic 800 19px/1 var(--f-display); font-variant-numeric: tabular-nums; white-space: nowrap; color: var(--h-on); }
 .sta-bk > em small { font: 700 12px/1 var(--f-display); color: var(--h-dim); } .sta .sta-bk > .fehlt { font: 400 14px/1.2 var(--f-display); color: var(--h-text); }
 .sta-bk.innen > em { position: absolute; left: calc(var(--v) + var(--l) * (100% - 98px) / 100 - 5px); margin: 0; transform: translateX(-100%); } .sta-bk.innen > em small { color: var(--h-text); }
-.sta-bk.eng > .t { white-space: normal; } @media (max-width: 379px) { .sta-bk.eng:not(.ziel) > em small { display: none; } } .sta-bk.raus > .t { position: static; flex: 0 1 auto; min-width: 0; margin-left: 8px; white-space: normal; }
+.sta-bk.eng > .t { white-space: normal; } @media (max-width: 379px) { .sta-bk.innen.eng:not(.ziel) > em small { display: none; } } .sta-bk.raus > .t { position: static; flex: 0 1 auto; min-width: 0; margin-left: 8px; white-space: normal; }
 .sta-bk > .ball { flex: none; width: 30px; height: 30px; margin: -6px 0 0 5px; border-radius: 50%; background: var(--h-main); }
 .sta-bk.ich > .b::before, .sta-bk.ich:hover > .b::before { background: var(--h-main); }
 .sta-bk.ich:not(.raus) > .t { color: var(--h-on-main); } .sta-bk.ich > em { font-size: 24px; color: var(--h-main); }
@@ -552,7 +552,10 @@ body.sta-seite { background: var(--h-bg); }
 .wk .src-fact.open { border-left-color: #d3a6ff; background: rgba(140,80,200,.14); } .wk .src-fact.open b { color: #d3a6ff; }
 .wk .src-leg > div { margin: 4px 0; }
 .wk .src-wrap { overflow-x: auto; }
+.wk .src-i { cursor: help; opacity: .8; }
 .wk .src-b + .src-b { margin-top: 4px; }
+.wk .src-none { color: #aab2c2; border-color: rgba(180,188,203,.5); border-style: dashed; }
+.wk .src-set { display: inline-flex; flex-wrap: wrap; gap: 4px; vertical-align: middle; } .wk .src-set .src-b + .src-b { margin-top: 0; }
 .wk .chk-m { color: #7ee2a0; border-color: rgba(126,226,160,.55); background: rgba(46,160,90,.18); }
 .wk .chk-d { color: #ffb45e; border-color: rgba(255,180,94,.6); background: rgba(220,120,20,.2); }
 .wk .chk-v { color: #9fd0ff; border-color: rgba(159,208,255,.5); background: rgba(60,120,200,.16); }

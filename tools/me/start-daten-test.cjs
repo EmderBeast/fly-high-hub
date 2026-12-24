@@ -57,7 +57,12 @@ for (const b of ['r', 'p', 'q', 'b']) {
 for (const k of ['atk', 'def']) {
   const x = Z.pk[k], G = D.peak[k].filter(t => t.g === 1), B = G.reduce((a, t) => (t.sc > a.sc ? t : a)); team(k, x);
   ok(x.v === B.sc && x.t.join() === [...B.s, B.li].join() && x.v > 50 && x.v <= 100, `${WER[k]}: ${x.v} % ist das beste Global-Team der Peak-Meta`);
-  if (x.o) ok([...B.s, ...B.e, B.li].includes(x.o[0]) && x.o[2] < x.v && x.o[1] === name(x.o[0]), `${WER[k]}: ohne ${x.o[1]} sind es ${x.o[2]} %`);
+  // „Ohne …“ noch einmal aus den Daten: je Karte dasselbe Team mit dem besten Ersatz, den es in Global gibt, oder ein anderes, dem nichts fehlt. Gezeigt wird die, ohne die am wenigsten bleibt.
+  // Bis 24.12.2026 zählten nur fertige Teams, da standen „ohne Hirugami WS 48 %“ und „ohne Kenma TE 35 %“
+  const im = t => [...t.s, ...(t.e || []), ...(t.bench || t.b), t.li].filter(Boolean), geht = (t, id) => im(t).every(y => y === id || global(y)), rest = id => Math.max(...G.filter(t => geht(t) && !im(t).includes(id)).map(t => t.sc),
+    ...((D.peak.ersatz || {}).teams || []).filter(t => t.o === k && t.v > 0 && geht(t, id)).map(t => { if (!im(t).includes(id)) return t.v; const a = t.al[id], i = a.findIndex((y, n) => n % 2 === 0 && (!y || global(y))), f = 1 + Math.min(0, a[i + 1]) / 100; return SAVE.siegquote(SAVE.abstand(t.v) + Math.log(f)); }));
+  const R = [...new Set([...B.s, ...B.e, B.li])].filter(Boolean).map(id => [id, rest(id)]).sort((a, b) => a[1] - b[1]);
+  ok(x.o && x.o[0] === R[0][0] && Math.abs(x.o[2] - R[0][1]) < 0.06 && x.o[2] < x.v && x.o[1] === name(x.o[0]), `${WER[k]}: am meisten fehlt ${name(R[0][0])}, ohne sind es ${R[0][1].toFixed(1)} % (danach ${R.slice(1, 4).map(y => name(y[0]) + ' ' + y[1].toFixed(1)).join(', ')})${x.o ? '' : ' – steht nicht da'}`);
   const P = SAVE.overview(D, 'gl', new Set([...B.s, ...B.e, B.li, ...B.bench, ...nr].filter(Boolean)), heute); ok(P[k].best && P[k].best.sc === x.v, `${WER[k]}: wer diese Karten hat, sieht bei „Dein Team“ dieselben ${P[k].best && P[k].best.sc} %`);
 }
 // ---------------------------------------------------------------- Drumherum
