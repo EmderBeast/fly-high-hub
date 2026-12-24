@@ -72,7 +72,8 @@
         if (item && item !== current) send();
       }
     }
-    // The Hub account this device saves to by itself. The note stays when the session runs out, not after a logout.
+    // The Hub account this device saves to by itself. The note stays when the session runs out, not after a logout. Whoever
+    // turned saving on before this note existed (21.12.2026 at the earliest) gets it with the next visit: a session lasts 180 days.
     const saver = prefix + "on", paused = () => !id() && read(saver) || "";
     function noted() { if (id()) write(saver, enabled() ? id() : null); }
     // The app hands an account over after every login in the game. The window comes by itself at most once in 30 days per Hub
@@ -83,7 +84,8 @@
     let unwatch = () => {};
     function ask() {
       const off = paused(), k = prefix + (id() || off) + ":asked";
-      // The Hub did not answer when this page was opened: nobody can sign in now. Asked with the next page.
+      // The Hub did not answer when this page was opened (account.js asks for the session only then): nobody can sign in or
+      // save until the page is opened again, so there is nothing to ask now. The account window says it.
       if (window.HFHAccount?.on === false) return render();
       if (enabled() ? item.asked === id() : Math.abs(Date.now() - read(k)) < (off ? 7 : 30) * 864e5) return render();
       unwatch(); open();
@@ -148,8 +150,8 @@
       } else if (sending) {
         note = tr("Wird im Hub gespeichert …", "Saving to the Hub…");
       } else if (item && !item.owner && enabled()) {
-        note = tr("Dieses Spielkonto wurde geladen, als du nicht angemeldet warst. Soll es auch in deinem Hub-Konto gesichert werden?", "This game account was loaded while you were not signed in. Save it to your Hub account, too?");
-        buttons = button("on", tr("Auch sichern", "Save this one, too")) + button("skip", tr("Dieses nicht", "Not this one"));
+        note = tr("Dieser Stand wurde geladen, als du nicht angemeldet warst. Soll er auch in dein Hub-Konto? Was du ab jetzt lädst, wird automatisch gesichert.", "This version was loaded while you were not signed in. Save it to your Hub account, too? What you load from now on is saved automatically.");
+        buttons = button("on", tr("Auch sichern", "Save it, too")) + button("skip", tr("Diesen Stand nicht", "Not this version"));
       } else if (item && (!item.owner || !enabled())) {
         note = tr("Soll der Hub es ab jetzt von diesem Gerät auch in deinem Hub-Konto sichern? Dann kannst du die letzten zehn Stände am PC öffnen. Dazu gehören deine Spieler-ID, Spieler, Teams, Ausrüstung und Ressourcen. Der normale Kontoabgleich läuft so oder so weiter.", "Save it from this device to your Hub account from now on? Then you can open the last ten versions on your PC. This includes your player ID, players, teams, equipment and resources. Regular account sync continues either way.");
         buttons = button("on", tr("Automatisch sichern", "Save automatically")) + button("off", tr("Nicht sichern", "Do not save"));

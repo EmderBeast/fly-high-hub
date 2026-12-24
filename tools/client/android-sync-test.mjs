@@ -254,7 +254,7 @@ assert.equal(accounts.list.length,3,"no duplicate profile after login");
   assert.deepEqual([posts.length, count()], [sent, 1], "signed in again: loaded while nobody was signed in, so it may be somebody else's: asked, not sent");
   hub = await page(); assert.equal(count(), 1, "... again when the page was gone before anybody could read it");
   later(); hub = await page(); assert.equal(count(), 0, "... but only once");
-  assert.match(hub.html(), /loaded while you were not signed in.*Save this one, too.*Not this one/, "saving is on: only this one is in question");
+  assert.match(hub.html(), /loaded while you were not signed in.*from now on is saved automatically.*Save it, too.*Not this version/, "saving is on: only this one is in question");
   hub.action("android-skip");
   assert.match(hub.html(), /Saved to your Hub account automatically.*Turn off/, "... and saving stays on");
   assert.equal(posts.length, sent);
