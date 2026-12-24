@@ -4186,7 +4186,7 @@ function aiCharCands(T) {
       const mk = () => { const np = clone(np0); if (pieces) np.pot = clone(aiPotOf(pieces)); if (mem) np.memory = clone(mem); if (pieces || mem) delete np.fresh; return np; };
       const w = impFind(T, old.id), sub = subOf(old.id), sets = pieces ? aiSetsTxt(aiPotOf(pieces)) : '';
       out.push({cat: 'chars', sid, old: old.id, pid: sid, pieces: pieces || undefined, grp: pieces ? [{id: sid, pieces}] : undefined,
-        keys: ['char:' + sid, ...(pieces || []).map(p => 'pc:' + p.uid), ...(mem ? ['memid:' + mem.id] : [])], needs: [], drops: [old.id],
+        keys: ['char:' + baseName(c.name), ...(pieces || []).map(p => 'pc:' + p.uid), ...(mem ? ['memid:' + mem.id] : [])], needs: [], drops: [old.id],
         pre: pieces ? () => aiMoveMany([{id: sid, pieces}]) : undefined, mut: U => impReplace(U, old.id, mk()),
         txt: () => (w[0] === 'libero' ? it('dLibero', impName(sid), impName(old.id)) : w[0] === 'slot' ? it('dSlot', impName(sid), impName(old.id), w[1])
           : sub ? it('dSubIn', impName(sid), impName(old.id), sub.afterRally || 1) : it('dBench', impName(sid), impName(old.id)))
@@ -4196,6 +4196,9 @@ function aiCharCands(T) {
   }
   return out;
 }
+// 24.12.2026: a step names whom it needs (needs), whom it takes out (drops) and which character it brings (keys, "char:" with the name, not the card). Up to
+// then two cards of the same character counted as two people, and the coach could suggest both together (tools/cc/coach-schritte-test.cjs)
+HFH.coachSteps = {cands: (T, share) => aiCands(T, share), clash: aiClash};
 function aiCands(T, share) {
   const out = [], cats = AI.cats, add = (o) => out.push(Object.assign({keys: [], needs: [], drops: []}, o));
   const playing = impPlaying(T), byShare = playing.slice().sort((a, b) => share(b) - share(a));
@@ -4212,7 +4215,7 @@ function aiCands(T, share) {
       const after = (T.subs || []).filter(x => x !== s && x.out && +x.out === +s.in).map(x => +x.afterRally || 1);
       for (const r2 of [r - 1, r + 1]) {
         if (r2 < 1 || r2 > 6 || before.some(b => b >= r2) || after.some(a => a <= r2)) continue;
-        add({cat: 'plan', txt: () => it('dSub', impName(+s.in), impName(+s.out), r2, r), keys: ['sub:' + i], mut: U => { if (U.subs[i]) U.subs[i].afterRally = r2; }});
+        add({cat: 'plan', txt: () => it('dSub', impName(+s.in), impName(+s.out), r2, r), keys: ['sub:' + i], needs: [+s.out, +s.in], mut: U => { if (U.subs[i]) U.subs[i].afterRally = r2; }});
       }
     });
     for (const id of playing) if (ch(id).pos === 'MB' && +T.blockLead !== id && canLeadBlock(T, id)) add({cat: 'plan', txt: () => it('dLead', impName(id)), keys: ['blead'], needs: [id], mut: U => { U.blockLead = id; }});
@@ -4220,10 +4223,10 @@ function aiCands(T, share) {
     add({cat: 'plan', txt: () => it(T.concedeFirst ? 'dConcedeOff' : 'dConcedeOn'), keys: ['concede'], mut: U => { U.concedeFirst = !U.concedeFirst; }});
     // the substitution settings (08.11.2026): Aufschlag-Voreinstellung off or any pair of the same position, Auto-Wechsel on/off
     const svCur = serveSubOk(T) ? T.serveSub : null, nmS = id => impName(+id);
-    if (svCur) add({cat: 'plan', txt: () => it('dServeOff', nmS(svCur.in), nmS(svCur.out)), keys: ['serve'], mut: U => { U.serveSub = null; }});
+    if (svCur) add({cat: 'plan', txt: () => it('dServeOff', nmS(svCur.in), nmS(svCur.out)), keys: ['serve'], needs: [+svCur.out, +svCur.in], mut: U => { U.serveSub = null; }});
     for (const a of svCourt(T)) for (const b of svBench(T)) {
       if (!ch(a.id) || !ch(b.id) || ch(a.id).pos !== ch(b.id).pos || (svCur && +svCur.out === a.id && +svCur.in === b.id)) continue;
-      add({cat: 'plan', txt: () => it('dServe', nmS(b.id), nmS(a.id)), keys: ['serve'], needs: [b.id], mut: U => { U.serveSub = {out: a.id, in: b.id}; }});
+      add({cat: 'plan', txt: () => it('dServe', nmS(b.id), nmS(a.id)), keys: ['serve'], needs: [a.id, b.id], mut: U => { U.serveSub = {out: a.id, in: b.id}; }});
     }
     add({cat: 'plan', txt: () => it(T.autoSwitch ? 'dAutoOff' : 'dAutoOn'), keys: ['autosw'], mut: U => { U.autoSwitch = !U.autoSwitch; }});
     if (T.libero) {
