@@ -83,7 +83,7 @@ ${t.li ? `<h3 class="pg-h3">Libero</h3>${people([t.li])}` : ""}
   };
 
   const banners = (p) => {
-    const tab = (reg, titel) => (p[reg].length ? `<div class="pg-scroll"><table class="pg-tbl"><caption>${titel}</caption><thead><tr><th scope="col">Banner</th><th scope="col">From</th><th scope="col">Until</th></tr></thead><tbody>${p[reg].slice().reverse().map((b) => `<tr data-s="${stamp(b.s, reg)}" data-e="${stamp(b.e, reg)}"><td>${b.name ? `<a href="${url({ kind: "banner", id: b.name })}">${esc(b.name)}</a>` : esc(b.type)}</td><td>${time(b.s)}</td><td>${b.e ? time(b.e) : "no end date"}</td></tr>`).join("")}</tbody></table></div>` : "");
+    const tab = (reg, titel) => (p[reg].length ? `<div class="pg-scroll"><table class="pg-tbl"><caption>${titel}</caption><thead><tr><th scope="col">Banner</th><th scope="col">From</th><th scope="col">Until</th></tr></thead><tbody>${p[reg].slice().reverse().map((b) => `<tr data-s="${stamp(b.s, reg)}" data-e="${stamp(b.e, reg)}"><td><a href="${url(X.pageOf(b))}">${esc(b.name)}</a></td><td>${time(b.s)}</td><td>${b.e ? time(b.e) : "no end date"}</td></tr>`).join("")}</tbody></table></div>` : "");
     const t = tab("gl", "Global") + tab("jp", "Japan");
     return p.rel || t ? `<p>${esc(release(p))}</p>${t}${p.rel && !p.rel.gl ? `<p class="h-cp">Global gets cards about ${X.lag} days after Japan. See the <a href="/release-plan/">release plan</a>.</p>` : ""}` : "";
   };

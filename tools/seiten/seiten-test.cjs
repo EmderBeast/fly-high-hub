@@ -158,8 +158,8 @@ console.log('Links und alte Adressen');
   leer('jede Nummer aus dem Spiel führt auf ihre Seite (/players/5001)', Object.entries(arten).flatMap(([k, d]) => ITEMS[k].filter(x => [`/${d}/${x.id}`, `/${d}/${x.id}/`].some(a => (CF.ziel(a) || [])[0] !== url(x))).map(x => `${k} ${x.id}`)));
   // Adressen bleiben: Was einmal in slugs.json auf main stand, darf nicht verschwinden oder anders heißen
   const stand = JSON.parse(rd('tools/seiten/slugs.json')); leer('keine vergebene Adresse hat sich geändert', Object.entries(stand).flatMap(([k, m]) => Object.entries(m).filter(([id, s]) => slugs[k][id] !== s).map(([id, s]) => `${k} ${id}: ${s} → ${slugs[k][id]}`)));
-  const nurJp = { kind: 'SP', s: '2099-01-01T12:00', c: [5001, 5903], name: { ja: '新しい祭り' } }, nm = X.bannerName ? X.bannerName(nurJp) : nurJp.name.ja, probe = require('./adressen.cjs')({ ...X, banners: [...X.banners, { kind: 'banner', id: '', name: '新しい祭り', runs: { gl: [], jp: [{ id: 9999, s: nurJp.s }] } }] }, slugs);
-  ok(/^SP banner with [\x20-\x7e]{8,}$/.test(nm) && /^[a-z0-9-]+$/.test(probe.slugs.banner.jp9999), `ein neues Banner in Japan ohne englischen Namen bekommt Namen und Adresse („${nm}“, ${probe.slugs.banner.jp9999})`);
+  const probe = require('./adressen.cjs')({ ...X, banners: [...X.banners, { kind: 'banner', id: '', name: '新しい祭り', runs: { gl: [], jp: [{ id: 9999, s: '2099-01-01T12:00' }] } }] }, slugs);
+  ok(probe.slugs.banner.jp9999 === 'banner-jp9999', 'auch ein Name ohne lateinische Buchstaben ergibt eine Adresse', probe.slugs.banner.jp9999);
   const M = require('./bilder.cjs').merken, m1 = M && M({ a: '1', b: '1', c: '1' }, { a: '2', b: '2', d: '2' }, new Set(['a'])); ok(M && JSON.stringify(m1) === '{"a":"2","b":"1"}', 'Vorschaubilder: nur wirklich gemalte gelten als neu', JSON.stringify(m1));
   leer('gültige, eindeutige Adressen', Object.values(slugs).flatMap(m => { const v = Object.values(m); return v.filter((s, i) => !/^[a-z0-9]+(-[a-z0-9]+)*$/.test(s) || v.indexOf(s) !== i); }));
   const teilen = [...rd('tools/share/make.cjs').match(/const FEST = \{([\s\S]*?)\};/)[1].matchAll(/'([^']+)': '([^']+)'/g)].map(m => [m[1], m[2]]);

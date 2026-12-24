@@ -121,23 +121,29 @@ module.exports = (HUB) => {
   const enOf = {}, cardOf = {};
   for (const reg of ["gl", "jp"]) for (const b of REL[reg]) if (b.name && b.name.en) { if (b.name.ja) enOf[b.name.ja] = b.name.en; if ((b.c || []).length === 1) cardOf[`${b.kind}|${b.c}`] = b.name.en; }
   const known = (b) => { const n = b.name || {}, tr = (wiki.banners.jp.find((x) => x.s === b.s && x.c.join() === (b.c || []).join()) || {}).name || ""; return n.en || enOf[n.ja] || cardOf[`${b.kind}|${b.c}`] || (n.ja ? tr.replace(/\s*\([^()]*\)$/, "") : ""); };
-  // Kennt noch niemand einen englischen Namen (neues Banner in Japan), heißt es nach seiner ersten Karte (auto). Die Adresse daraus bleibt, der Name wechselt, sobald es einen gibt
-  const kind = (b) => KIND[b.kind] || `${b.kind} banner`;
-  const tag = (s) => new Date(s.slice(0, 10)).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" });
+  const kind = (b) => KIND[b.kind] || `${b.kind} banner`, tag = (s) => new Date(s.slice(0, 10)).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" });
   const echt = (b) => { const n = known(b); return n && !/[\u3040-\u30ff\u3400-\u9fff]/.test(n) ? nice(n) : ""; };
-  const bannerName = (b) => { const ps = (b.c || []).map((id) => P.get(id)).filter(Boolean); return echt(b) || (ps.length ? `${kind(b)} with ${ps[0].name}${ps.length > 1 ? ` and ${ps.length - 1} more` : ""}` : `${kind(b)} from ${tag(b.s)}`); };
-  // c = Karten, die es in den Spieldaten gibt. Der Release-Plan kennt eine neue Karte oft ein paar Tage früher: neu = so viele fehlen noch
-  const bans = {}; for (const reg of ["gl", "jp"]) bans[reg] = REL[reg].map((b) => ({ id: b.id, s: b.s, e: b.e, kind: b.kind, type: kind(b), name: bannerName(b), auto: !echt(b), ja: (b.name && b.name.ja) || "", c: (b.c || []).filter((id) => P.has(id)), neu: (b.c || []).filter((id) => !P.has(id)).length })).sort((x, y) => (x.s < y.s ? -1 : x.s > y.s ? 1 : 0));
-  // „Undisputed Ace“ und „UNDISPUTED ACE!“ sind dasselbe Banner: verglichen wird wie in der Adresse. Ohne Namen gehören nur Termine mit demselben japanischen Namen zusammen,
-  // und zwei verschiedene heißen nie gleich, dann steht der Tag dabei
-  const sets = new Map(), namen = new Set(["gl", "jp"].flatMap((reg) => bans[reg].filter((b) => !b.auto).map((b) => slug(b.name))));
+  // Kennt noch niemand einen englischen Namen (neues Banner in Japan), heißt es nach seiner ersten Karte. Die Adresse daraus bleibt, der Name wechselt, sobald es einen gibt
+  const ersatz = (b) => { const ps = b.c.map((id) => P.get(id)).filter(Boolean); return ps.length ? `${kind(b)} with ${ps[0].name}${ps.length > 1 ? ` and ${ps.length - 1} more` : ""}` : `${kind(b)} from ${tag(b.s)}`; };
+  // c = Karten, die es in den Spieldaten gibt. Der Release-Plan kennt eine neue Karte oft ein paar Tage früher: neu = so viele fehlen noch. auto = heißt noch nach seiner Karte.
+  // page = welche Termine auf eine Seite gehören: die mit demselben Namen („Undisputed Ace“ und „UNDISPUTED ACE!“ sind dasselbe, verglichen wird wie in der Adresse),
+  // ohne englischen Namen die mit demselben japanischen, ganz ohne Namen die mit denselben Karten
+  const bans = {}; for (const reg of ["gl", "jp"]) bans[reg] = REL[reg].map((b) => {
+    const alle = b.c || [], c = alle.filter((id) => P.has(id)), n = echt(b), ja = (b.name && b.name.ja) || "";
+    return { id: b.id, s: b.s, e: b.e, kind: b.kind, type: kind(b), name: n || ersatz({ ...b, c }), auto: !n, ja, c, neu: alle.length - c.length, page: n ? slug(n) : ja ? `ja ${ja}` : c.length && c.length === alle.length ? `c ${b.kind} ${[...c].sort()}` : `nr ${reg}${b.id}` };
+  }).sort((x, y) => (x.s < y.s ? -1 : x.s > y.s ? 1 : 0));
+  const sets = new Map(), namen = new Set();
   for (const reg of ["gl", "jp"]) for (const b of bans[reg]) {
-    const k = b.auto ? `auto ${b.ja || reg + b.id}` : slug(b.name);
-    if (b.auto) { if (sets.has(k)) b.name = sets.get(k).name; else { b.name = [b.name, ...(b.c.length ? [`${b.name} (${tag(b.s)})`] : []), `${b.name} (${reg.toUpperCase()} ${b.id})`].find((n) => !namen.has(slug(n))); namen.add(slug(b.name)); } }
-    if (!sets.has(k)) sets.set(k, { kind: "banner", id: slug(b.name), auto: b.auto, name: b.name, types: new Set(), runs: { gl: [], jp: [] }, cards: new Set() });
-    const s = sets.get(k); s.types.add(b.type); s.runs[reg].push(b); b.c.forEach((id) => s.cards.add(id));
+    if (!sets.has(b.page)) sets.set(b.page, { kind: "banner", auto: b.auto, name: b.name, types: new Set(), runs: { gl: [], jp: [] }, cards: new Set() });
+    const s = sets.get(b.page); s.types.add(b.type); s.runs[reg].push(b); b.c.forEach((id) => s.cards.add(id)); if (!b.auto) namen.add(b.page);
   }
-  const banners = [...sets.values()].map((s) => ({ ...s, types: [...s.types], cards: [...s.cards].sort((a, b) => idx.get(a) - idx.get(b)), neu: Math.max(...[...s.runs.gl, ...s.runs.jp].map((r) => r.neu)), select: [...s.types].some((t) => /select|wish/.test(t)) }));
+  for (const [k, s] of sets) {
+    const alle = [...s.runs.gl, ...s.runs.jp], [r] = alle; s.types = [...s.types]; s.cards = [...s.cards].sort((a, b) => idx.get(a) - idx.get(b)); s.neu = Math.max(...alle.map((x) => x.neu)); s.select = s.types.some((t) => /select|wish/.test(t));
+    // Zwei verschiedene heißen nie gleich, sonst steht der Tag dabei
+    if (s.auto) { const n = ersatz({ ...r, c: s.cards }); s.name = [n, ...(s.cards.length ? [`${n} (${tag(r.s)})`] : []), `${n} (${s.runs.gl.length ? "GL" : "JP"} ${r.id})`].find((x) => !namen.has(slug(x))); namen.add(slug(s.name)); }
+    s.id = s.auto ? slug(s.name) : k;
+  }
+  const banners = [...sets.values()], pageOf = (b) => sets.get(b.page);
   for (const p of players) for (const reg of ["gl", "jp"]) p[reg] = bans[reg].filter((b) => b.c.includes(p.id));
 
   // ---------- Club Contest: Reihenfolge der Gegner-Schulen und ihre Aufstellungen (wiki/lib/wiki.js) ----------
@@ -169,7 +175,7 @@ module.exports = (HUB) => {
   const gachaText = require("../wissen/ziehen.cjs")(HUB).chunks.find((c) => c.kind === "gacha").text, ccText = cc.chunks.find((c) => c.kind === "cc" && /how it works/.test(c.title)).text;
 
   return { D, REL, POS, RARS, SPEC, ROLE, RESO, made: wiki.relMade, version: cc.version, lag: wiki.lag, tierDates: { cc: cc.tierData.date, ccVer: cc.tierData.ver, peak: pt.date, peakVer: pt.ver }, ccCut: Object.fromEntries(cc.tierData.cut), peakCut: pt.cut, tierOf,
-    players, P, memories, M, bonds, schools, coaches, collections, collLevels: D.collLevels, banners, bans, KIND, art, idx, codes: w.HFH_CODES, contest, teamsCC, teamsPeak: extra.teams, inBest, teamsWith, together, bannerName, coachName: extra.coachNm, exercising, gachaText, ccText, memDate: MD.date, ccOrder: wiki.ccOrder, ccSpec: wiki.ccSpec, ccCounter: wiki.ccCounter, tierCC: cc.tierData, best: cc.best, soon: extra.chunks.filter((c) => c.kind === "cc-soon" || c.kind === "peak-soon"),
+    players, P, memories, M, bonds, schools, coaches, collections, collLevels: D.collLevels, banners, bans, KIND, art, idx, codes: w.HFH_CODES, contest, teamsCC, teamsPeak: extra.teams, inBest, teamsWith, together, pageOf, coachName: extra.coachNm, exercising, gachaText, ccText, memDate: MD.date, ccOrder: wiki.ccOrder, ccSpec: wiki.ccSpec, ccCounter: wiki.ccCounter, tierCC: cc.tierData, best: cc.best, soon: extra.chunks.filter((c) => c.kind === "cc-soon" || c.kind === "peak-soon"),
     esc, slug, nice, name, skillName, plain, text };
 };
 module.exports.slug = slug;
