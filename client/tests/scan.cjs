@@ -78,7 +78,7 @@ const NOT_USED = new Set([1, 3, 5, 9]);
 // ev nennt je Ereignis die Seite, auf der es wirkt (0 = Heim, 1 = Gast): Spieler 0-12 sind Heim, 13-25 Gast; ein Team-Buff
 // trägt die Team-Nummer (TeamMember entity_type 1, entity_id 0/1). Daran hängt, ob ein Bank-Beleg zählt (siehe scanText).
 function frame(b) {
-  const court = [], ev = [], bonds = [], pd = [];
+  const court = [], ev = [], bonds = [], pd = [], spikes = [];
   let hits = 0;
   const sideOf = (p) => (p >= 13 ? 1 : 0);
   const member = (t) => (t ? (num(t, 1) === 0 ? sideOf(num(t, 2)) : num(t, 2) ? 1 : 0) : 0);   // TeamMember {entity_type 1, entity_id 2}
@@ -91,6 +91,7 @@ function frame(b) {
     });
     else if (n === 5) each(v, (m, w) => {                                 // round_data.action_data/hit_data (HitBallData)
       if ((m !== 5 && m !== 6) || typeof w === "number") return;
+      if (m === 6 && num(w, 8) === SPIKE) spikes.push(num(w, 1));        //   hit_data.formula_type: ein Angriff dieses Spielers
       ev.push({ id: num(w, 4), buff: false, side: sideOf(num(w, 1)) });   //   skill_id
       court.push(num(w, 1)); hits++;                                      //   hit_player: wer den Ball spielt, steht auf dem Feld
     });
@@ -100,11 +101,21 @@ function frame(b) {
     else if (n === 15) ev.push({ id: num(v, 2), buff: true, side: member(sub(v, 1)) });                                                                          // buff_modified_data {team_member 1, buff_id 2}
   });
   const big = (e) => e.id > 1000000, live = ev.filter(big);
-  return { court, pd, ids: live.filter((e) => !e.buff).map((e) => e.id), bids: live.filter((e) => e.buff).map((e) => e.id), ev: live, bonds, hits };
+  return { court, pd, spikes, ids: live.filter((e) => !e.buff).map((e) => e.id), bids: live.filter((e) => e.buff).map((e) => e.id), ev: live, bonds, hits };
 }
 // Nachricht -> Feldnummer der Frames (S2C)
 const FRAMES = { 0x0303: 1, 0x0307: 3, 0x030a: 4, 0x030b: 3 };
 const CREATE = 0x0302;
+const SPIKE = 1;      // HitBallData.formula_type eines Angriffs (server/engine.py ATTR)
+// Tests, die erst ab einer Zahl eigener Angriffe in EINEM Match etwas sagen (24.12.2026, Japan-Score: die Resonanz von Bokuto
+// Schulfest stapelt je Angriff, gesehen sind höchstens 6). key "<Test>:long" = der Grundtest hat ausgelöst UND die Karte
+// hat mindestens so oft angegriffen.
+const LONG = { "c5505:R4": 7 };
+// Karte + Memory im [Team Morale Awakening] (24.12.2026): kommt der Zusatz der Memory auch dann? Zählt, wenn die Karte mit der
+// Memory angreift (der Grund-Buff "on" erscheint an ihr), während ihr Team im Awakening ist (Buffs AWAKE). Ob der Zusatz-Buff
+// kam, entscheidet der Prüfer (server/verify_tests.py COMBO, gleiche Regel).
+const AWAKE = new Set([300, 321, 322, 330]);
+const COMBO = { "c5505:M215201": { card: 5505, mem: 215201, on: /^21520113\d$/ } };
 const WATCHED = 10;   // so viele Ballkontakte muss ein Match zeigen, damit ein Bank-Beleg zählt
 
 // ---------- ID -> Schlüssel der Testliste ----------
@@ -170,6 +181,28 @@ function changeFrame(b) {
     });
   });
   return f;
+}
+// rallies wie bei changes(). Liefert Map "<Schlüssel aus COMBO>" -> war es die eigene Karte (Heim)?
+function awakened(lu, rallies) {
+  const found = new Map();
+  for (const [key, c] of Object.entries(COMBO)) {
+    const who = new Set();
+    [lu.home, lu.away].forEach((t, s) => t.slots.forEach((x, j) => { if ((x.card >= 50000 ? x.card - 50000 : x.card) === c.card && x.mem === c.mem) who.add(13 * s + j); }));
+    if (!who.size) continue;
+    let awake = new Map(), game = null;          // "t0 321" -> Seite, solange das Awakening läuft
+    for (const frames of rallies) for (const f of frames) {
+      if (f.game !== game) { game = f.game; awake = new Map(); }
+      for (const b of f.buffs) if (AWAKE.has(b.buff)) {
+        const at = `${b.team ? "t" : "p"}${b.id} ${b.buff}`;
+        if (b.n > 0) awake.set(at, b.team ? b.id : b.id >= 13 ? 1 : 0); else awake.delete(at);
+      }
+      for (const b of f.buffs) if (!b.team && b.n > 0 && who.has(b.id) && c.on.test(String(b.buff))) {
+        const side = b.id >= 13 ? 1 : 0;
+        if ([...awake.values()].includes(side)) found.set(key, found.get(key) || side === 0);
+      }
+    }
+  }
+  return found;
 }
 // rallies = [[Frame, …], …] in Spielreihenfolge. Liefert Map "<Schlüssel>:out|lib" -> kam der Geber aus dem eigenen Team (Heim)?
 function changes(lu, rallies) {
@@ -286,6 +319,7 @@ function scanText(text) {
   const late = [];                     // Ereignisse von Karten, die schon einmal im Bild waren: Kandidaten für "nach dem Auswechseln"
   const npc = [false, false];          // Seite ist ein Computer-Team (Karten-Nummern 50000 + Karte)
   const rallies = new Map();           // "Satz:Ballwechsel" -> Frames für changes(); neu geschickte Rally ersetzt die alte
+  const attacks = new Map();           // "Satz:Ballwechsel" -> player_ids der Angriffe (für LONG), ebenso ersetzt
   // Kommt dieser Beleg aus dem eigenen Team? Ein Einsatz nur von einem eigenen Spieler. Ein Buff kann auch beim Gegner wirken
   // (Schwächung): er gehört mir, wenn nur mein Team die Karte oder Memory hat; haben sie beide, zählt er nur auf meiner Seite.
   // Ein Bond zählt, wenn er bei mir an ist und auf meiner Seite wirkt.
@@ -312,11 +346,11 @@ function scanText(text) {
       }
       const fno = FRAMES[mid];
       if (!fno || !lu) continue;
-      const packet = [];
+      const packet = [], spikes = [];
       each(bodyOf(o), (n, v) => {
         if (n !== fno || typeof v === "number") return;
         packet.push(changeFrame(v));
-        const f = frame(v); frames++; hits += f.hits;
+        const f = frame(v); frames++; hits += f.hits; spikes.push(...f.spikes);
         for (const p of f.pd) { const r = pdSeen.get(p); if (r) r[1] = frames; else pdSeen.set(p, [frames, frames]); }
         for (const p of f.court) everOn.add(p);
         for (const b of f.bonds) if (b > 0) tram.add(b);
@@ -339,7 +373,7 @@ function scanText(text) {
           if (own || (e.buff && !npc[e.side])) cand.set(key.k + ":bench", key.card);
         }
       });
-      if (packet.length) rallies.set(`${packet[0].game}:${packet[0].round}`, packet);
+      if (packet.length) { const at = `${packet[0].game}:${packet[0].round}`; rallies.set(at, packet); attacks.set(at, spikes); }
     } catch (e) { bad++; }
   }
   if (!lu) return { ok: false, error: "no_lineup", kind: head.kind };
@@ -381,10 +415,19 @@ function scanText(text) {
     const c = /^c(\d+):/.exec(k);
     return !c || copies(+c[1]).some((p) => p >= 13 && everOn.has(p));
   };
-  const state = changes(lu, [...rallies.values()].sort((a, b) => a[0].game - b[0].game || a[0].round - b[0].round));
-  const all = [...new Set([...keys, ...(watched ? bench : []), ...(watched ? out : []), ...state.keys()])].sort();
+  const inOrder = [...rallies.values()].sort((a, b) => a[0].game - b[0].game || a[0].round - b[0].round);
+  const state = changes(lu, inOrder);
+  const long = new Map(), made = new Map();   // "<Test>:long" und COMBO -> war es die eigene Karte?  player_id -> Angriffe
+  for (const [k, mine] of awakened(lu, inOrder)) long.set(k, mine && !lu.replay);
+  for (const list of attacks.values()) for (const p of list) made.set(p, (made.get(p) || 0) + 1);
+  for (const [base, min] of Object.entries(LONG)) {
+    if (!keys.has(base)) continue;
+    const who = copies(+/^c(\d+):/.exec(base)[1]).filter((p) => (made.get(p) || 0) >= min);
+    if (who.length) long.set(base + ":long", !lu.replay && who.some((p) => p < 13));
+  }
+  const all = [...new Set([...keys, ...(watched ? bench : []), ...(watched ? out : []), ...state.keys(), ...long.keys()])].sort();
   // eigen: der Geber saß im eigenen Team (bei Wiederholungen nie)
-  const isOwn = (k) => (state.has(k) && state.get(k) && !lu.replay) || ((!state.has(k) || out.has(k)) && mine.has(k.replace(/:(bench|out)$/, ""))) || friends(k);
+  const isOwn = (k) => long.get(k) || (state.has(k) && state.get(k) && !lu.replay) || ((!state.has(k) || out.has(k)) && mine.has(k.replace(/:(bench|out)$/, ""))) || friends(k);
   return { ok: true, kind: head.kind, ver: head.ver || "", pvp: lu.pvp, cards, keys: all, own: all.filter(isOwn), armed: state.armed, trammel: [...tram].sort(), frames, bad, hits, watched,
     benchSkipped: watched ? 0 : bench.size };
 }

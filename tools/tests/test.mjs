@@ -21,7 +21,7 @@ ok(LIST.items.filter((x) => x.t === "b").every((x) => x.cs.some((c) => ["SSR", "
 ok(LIST.items.filter((x) => x.t === "m").every((x) => ["SSR", "UR", "SP"].includes(x.r)), "Memories nur SSR/UR/SP");
 ok(["gl", "na", "sea", "jp", "tw", "kr", "cn"].every((s) => LIST.servers.some((x) => x.id === s)), "alle 7 Server");
 ok(LIST.items.every((x) => x.pts >= 10 && x.pts <= (x.imp ? 100 : 50) && x.nm && x.ti), "jeder Eintrag hat Punkte, Name, Titel");
-ok(LIST.items.filter((x) => x.imp).every((x) => x.w === 1 && x.pts >= 60 && x.ti.startsWith("TOP −" + x.imp.loss + "%: ") && x.g !== null), "wichtigste Tests: wanted, mindestens 60 Punkte, Verlust im Namen");
+ok(LIST.items.filter((x) => x.imp).every((x) => x.w === 1 && x.pts >= 60 && x.ti.startsWith("TOP −" + x.imp.loss + "%: ") && (x.g !== null || x.imp.jp === true && x.imp.n === 0)), "wichtigste Tests: wanted, mindestens 60 Punkte, Verlust im Namen");
 ok(/bench for the whole match/.test((LIST.hints || {}).n || "") && /do not sub it in/i.test(LIST.hints.n) && LIST.items.some((x) => x.t === "n"), "Bank-Tests tragen den Hinweis: ganz auf der Bank lassen, nicht einwechseln");
 ok(/sub it out/.test((LIST.hints2 || {}).u || "") && !(LIST.hints || {}).u && LIST.kinds.u === "Court, then bench" && LIST.items.some((x) => x.k === "c5203:S2:out" && x.t === "u"), "Erst-Feld-dann-Bank-Tests stehen drin, mit Hinweis: erst spielen, dann auswechseln");
 ok(LIST.items.filter((x) => x.t === "u").every((x) => /after the sub-out$/.test(x.ti)), "Erst-Feld-dann-Bank-Tests heißen \"… after the sub-out\"");
@@ -157,6 +157,13 @@ const bk = S.scanText(F.match({ home: [5801, 5802, 5005, 5004], away, rallies: [
 ok(["b1215", "b1216", "b1225", "b1259"].every((k) => bk.includes(k)) && !["b1121", "b1122", "b2451"].some((k) => bk.includes(k)), "Bond-Nummern laut Tabelle statt Stellen 2 bis 5: " + bk);
 ok(S.keyOf(111851121, true).k === "b1185" && S.keyOf(112411131, true) === null, "Bonds mit passendem Muster bleiben, die Team-Marke zählt weiter nicht");
 ok(!LIST.items.some((x) => ["b1177", "b1264", "b1265"].includes(x.k)), "Bonds ohne Skill und Buff stehen nicht in der Testliste (nicht nachweisbar)");
+// 24.12.2026: Bokutos Resonanz stapelt je Angriff, gesehen waren höchstens 6: erst ab 7 Angriffen in einem Match zählt ":long"
+const spikes = (n) => S.scanText(F.match({ home: [5505, 5802, 5005, 5004], away, rallies: [[{ court: PLAY, hits: PLAY, buffs: [55055411], spikes: Array(n).fill(0) }]] }));
+ok(spikes(7).keys.includes("c5505:R4:long") && spikes(7).own.includes("c5505:R4:long") && !spikes(6).keys.includes("c5505:R4:long"), "Angriffe zählen: " + spikes(7).keys);
+// Memory Bokuto BB auf Bokuto Schulfest: erst ein Angriff im Awakening sagt, ob die +20 % auch dann kommen
+const combo = (mem, awake) => S.scanText(F.match({ home: [[5505, 0, mem], 5802, 5005, 5004], away, rallies: [[
+  { court: PLAY, hits: PLAY, buffs: awake ? [[321, "T", 0, 1]] : [] }, { court: PLAY, hits: PLAY, buffs: [[215201131, 0, 0, 1]] }]] }));
+ok(combo(215201, true).keys.includes("c5505:M215201") && combo(215201, true).own.includes("c5505:M215201") && !combo(215201, false).keys.includes("c5505:M215201") && !combo(215504, true).keys.includes("c5505:M215201"), "Memory im Awakening: " + combo(215201, true).keys);
 ok(S.scanText("kaputt").ok === false && S.scanGzip(Buffer.from("x")).ok === false, "kaputte Datei wird sauber abgelehnt");
 ok(S.scanGzip(F.gz(text)).keys.length === r.keys.length, "gzip-Weg");
 
