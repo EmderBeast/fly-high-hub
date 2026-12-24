@@ -68,7 +68,7 @@ window.HFHLade = (() => {
     exercising: EX, "exercising-bot": EX, "exercising-karten": EX, artikel: HK };
   const VOLL = S.lang === "en" ? ["hfh-data", "events"] : ["hfh-data", "events", "tr-game"], KERN = S.lang === "en" ? ["hfh-kern"] : ["hfh-kern", "tr-kern-" + S.lang];
   for (const h in PLAN) if (h !== "wiki") PLAN[h] = [...VOLL, ...PLAN[h]];
-  const ADR = { diaev: "lib/diaev.js?v=1", "packs-data": "lib/packs-data.js?v=1", packs: "lib/packs.js?v=1", pullplan: "lib/pullplan.js?v=7", vidcom: "lib/vidcom.js?v=2", com: "../com/lib.js?v=2" };
+  const ADR = { diaev: "lib/diaev.js?v=1", "packs-data": "lib/packs-data.js?v=1", packs: "lib/packs.js?v=1", pullplan: "lib/pullplan.js?v=7", vidcom: "lib/vidcom.js?v=3", com: "../com/lib.js?v=2" };
   // Namen aus dem Hub und ältere Namen -> Name im Wiki (wiki/#players, wiki/#diamond-calculator …)
   const ALIAS = { "home": "wiki", "startseite": "wiki", "team-builder": "teambuilder", "cc-videos": "ccvideos", "peak-videos": "peakvideos", "spieler": "players", "schulen": "schools", "banner": "banners", "release-plan": "releases",
     "kommende-events": "events", "club-contest": "clubcontest", "formel": "formula", "herkunft": "sources", "auswechslung": "substitutions", "sim-accuracy": "simacc", "sim-genauigkeit": "simacc", "tier-list": "tierlist", "diamond-calculator": "diamanten", "diamanten-rechner": "diamanten",
@@ -159,12 +159,13 @@ window.HFHLade = (() => {
 
   const schreibe = (d) => { if (!da.has(d)) document.write('<script src="' + adr(d) + '" onload="HFHLade.da(\'' + d + '\')"><\/script>'); };
   return { VOLL, hier, kennt, fertig, zeige, dann, hole, holeAlle, wiederholt: () => echo,
-    da: (d) => { da.add(d); },
+    da: (d) => { da.add(d); if (window.HFHB && d.startsWith("tr-")) HFHB.gtr(); },   // kam erst beim zweiten Versuch an: builder.js läuft schon, noch ohne Übersetzung
     daten() { start0().slice(0, VOLL.length).forEach(schreibe); },   // Spieldaten und ihre Übersetzung vor builder.js
     schreib() { start0().forEach(schreibe); },
     // Alle Skripte sind da. Im Hub erst nach dem load aufbauen, dann gleich die richtige Seite: er blendet den Rahmen ohnehin erst 150 ms
     // danach ein, so läuft beides gleichzeitig. Setzt er die Seite dann selbst, steht sie schon da und es passiert nichts mehr.
-    los() { if (imHub) return setTimeout(auf, 1500); start = true; zeige(); },
+    los() { if (hier() === "wiki" && !kommt) this.sprache();   // die Spieltexte der Startseite kamen nicht an: die ganzen holen
+      if (imHub) return setTimeout(auf, 1500); start = true; zeige(); },
     geladen() {   // ohne (gültige) Adresse: Startseite
       if (imHub) setTimeout(auf); else if (!kennt(location.hash.slice(1))) location.hash = "wiki";
       setTimeout(vorrat, 5000);

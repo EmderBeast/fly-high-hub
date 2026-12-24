@@ -448,17 +448,17 @@
   const ctx = () => ({ collLv: +ACC.collLv, training: ACC.training !== false, gallery: +ACC.gallery });
   // Der Motor (174 KB) lädt erst, wenn die Team-Wertung zu sehen ist (23.12.2026). Bis dahin stehen dort Platzhalter, das Feld geht sofort.
   const MOT = { de: ["lädt …", "ließ sich nicht laden", "Nochmal versuchen"], en: ["loading …", "could not be loaded", "Try again"], es: ["cargando …", "no se pudo cargar", "Reintentar"], fr: ["chargement …", "n’a pas pu être chargé", "Réessayer"], pt: ["carregando …", "não foi possível carregar", "Tentar de novo"] };
-  let motP = null, motBad = false, zieht = false;
+  let motP = null, motBad = false, zieht = false, knipst = false;
   function motor() {
     if (H.rating || motP) return; motBad = false;
     motP = new Promise((ok, no) => { const s = document.createElement("script"); s.src = "lib/engine.js"; s.onload = ok; s.onerror = () => { s.remove(); no(); }; document.head.appendChild(s); })
       .then(() => { H.loadData(D); }, () => { motBad = true; }).then(() => { motP = null; nachtrag(0); });
   }
-  // Wertungen nachtragen, aber nicht, während jemand tippt, auswählt oder zieht (Neuzeichnen nähme ihm das Feld weg)
+  // Wertungen nachtragen, aber nicht, während jemand tippt, auswählt oder zieht (Neuzeichnen nähme ihm das Feld weg) oder das Team-Bild entsteht (teamShot)
   function nachtrag(n) {
     const f = document.activeElement, box = $("#tab-teambuilder"), dlg = !modal.hidden && modalRender && modalRender.wert;
     if (!adv() || (!dlg && !$("[data-mot]", box))) return;
-    if (n < 200 && (zieht || (f && f.matches("input,select") && (box.contains(f) || modal.contains(f))))) { setTimeout(nachtrag, 300, n + 1); return; }
+    if (knipst || (n < 200 && (zieht || (f && f.matches("input,select") && (box.contains(f) || modal.contains(f)))))) { setTimeout(nachtrag, 300, n + 1); return; }
     renderTB(); if (dlg) modalRender($(".mb", modal));
   }
   function pRating(p) { try { const r = H.rating(Object.assign({ lv: 80 }, p), ctx()); return r; } catch (e) { return null; } }
@@ -851,12 +851,12 @@
     const C = navigator.clipboard, canCopy = mode === "copy" && C && C.write && typeof window.ClipboardItem === "function" && window.isSecureContext;
     const copyP = canCopy ? C.write([new window.ClipboardItem({ "image/png": blobP })]).then(() => true, (e) => { console.warn("teamShot copy", e); return false; }) : Promise.resolve(false);
     try {
-      const blob = await blobP;
+      knipst = true; const blob = await blobP;
       if (await copyP) { if (msg) msg.textContent = t.shotCopied; return; }
       const ok = await saveBlob(blob, shotName(tm));
       if (msg) msg.textContent = ok ? (mode === "copy" ? t.shotNoCopy : t.shotOk) : ok === null ? "" : t.shotBad;
     } catch (e) { console.warn("teamShot", e); if (msg) msg.textContent = t.shotBad; }
-    finally { box.remove(); btns.forEach((b) => { b.disabled = false; }); }
+    finally { knipst = false; box.remove(); btns.forEach((b) => { b.disabled = false; }); }
   }
   async function tlImage() {
     const t = u(), msg = $("[data-tmsg]"), S2 = 64, G = 4, LW = 110, W = 1100, perRow = Math.floor((W - LW - G) / (S2 + G));

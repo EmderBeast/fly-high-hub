@@ -142,9 +142,9 @@
   let nach = 0;   // 0 fehlt, 1 unterwegs, 2 da
   function teile() {
     if (nach) return; nach = 1;
-    HFHLade.holeAlle([...HFHLade.VOLL, "banner", "exercising"]).then(() => { nach = 2; }, () => { nach = 0; }).then(() => { IDX = null; if (!panel.hidden) render(); });
+    HFHLade.holeAlle([...HFHLade.VOLL, "banner", "exercising"]).then(() => { nach = 2; }, () => { nach = 0; }).then(relang);
   }
-  function render() {
+  function render(halte) {   // halte: dieser Treffer steht auf jeden Fall da
     const q = inp.value.trim();
     if (!q) { panel.hidden = true; return; }
     const res = search(q), T = tx(), groups = {};
@@ -153,7 +153,8 @@
     items = []; let h = "";
     for (const g of order) {
       const list = groups[g]; if (!list) continue;
-      const lim = g === "pl" ? 8 : 5;
+      const lim = g === "pl" ? 8 : 5, w = halte && halte.g === g ? list.findIndex((x) => x.id === halte.id) : -1;
+      if (w >= lim) list.splice(lim - 1, 0, list.splice(w, 1)[0]);
       h += `<div class="ws-grp">${T[g]}${list.length > lim ? ` · +${list.length - lim} ${T.more}` : ""}</div>`;
       for (const r of list.slice(0, lim)) {
         const i = items.push(r) - 1;
@@ -185,7 +186,11 @@
   document.addEventListener("keydown", (e) => {
     if ((e.key === "/" && !/^(INPUT|TEXTAREA|SELECT)$/.test((document.activeElement || {}).tagName)) || ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k")) { e.preventDefault(); inp.focus(); inp.select(); }
   });
-  function relang() { IDX = null; if (!panel.hidden) render(); }
+  // Index neu, etwa weil Daten dazukamen. Wer mit den Pfeiltasten schon etwas gewählt hat, behält es, auch wenn es in der Liste rutscht
+  function relang() {
+    const w = sel && items[sel]; IDX = null; if (panel.hidden) return;
+    render(w); if (w) { sel = Math.max(0, items.findIndex((x) => x.g === w.g && x.id === w.id)); move(0); }
+  }
   if (document.activeElement === inp) { teile(); render(); }   // schon angetippt, bevor dieses Skript da war
   document.addEventListener("click", (e) => { if (e.target.closest("[data-lang]")) setTimeout(relang, 50); });
   window.HFHSearch = { relang, search };

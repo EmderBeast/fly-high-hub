@@ -14,11 +14,11 @@ const NIE = [/\/hls\.light\.min\.js/, /\.m3u8$/, /\/wiki\/vid\/.*\.(ts|mp4|m4s)$
 const BILD = /\.(webp|jpe?g|png|svg|ico|gif)$/i;
 const TYP = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css', '.json': 'application/json', '.png': 'image/png', '.jpg': 'image/jpeg', '.webp': 'image/webp', '.svg': 'image/svg+xml', '.woff2': 'font/woff2', '.ico': 'image/x-icon' };
 const PACK = new Set(['.html', '.js', '.css', '.json', '.svg']), packs = new Map();
-let holte = [], bremse = null, dazu = null;   // bremse(Pfad) -> Millisekunden Verzögerung, -1 = Verbindung reißt ab. dazu(Pfad) -> Text, der ans Ende der Datei kommt
+let holte = [], bremse = null, dazu = null;   // bremse(Pfad) -> Millisekunden Verzögerung, -1 = Verbindung reißt ab, -2 = Fehler 503. dazu(Pfad) -> Text, der ans Ende der Datei kommt
 const server = http.createServer(async (q, r) => {
   let p = decodeURIComponent(q.url.split('?')[0]); if (p.endsWith('/')) p += 'index.html';
   const f = path.join(ROOT, p), x = path.extname(f).toLowerCase(), ms = bremse ? bremse(p) : 0;
-  if (ms < 0) return r.destroy(); if (ms) await warte(ms);
+  if (ms === -2) { r.writeHead(503); return r.end(); } if (ms < 0) return r.destroy(); if (ms) await warte(ms);
   if (!f.startsWith(ROOT) || !fs.existsSync(f) || fs.statSync(f).isDirectory()) { holte.push([p, 0]); r.writeHead(404); return r.end(); }
   const mehr = dazu && dazu(p); if (mehr) { holte.push([p, 0]); r.writeHead(200, { 'content-type': TYP[x] }); return r.end(fs.readFileSync(f, 'utf8') + mehr); }
   let b; if (PACK.has(x)) { b = packs.get(f); if (!b) packs.set(f, b = zlib.brotliCompressSync(fs.readFileSync(f), { params: { [zlib.constants.BROTLI_PARAM_QUALITY]: 4 } })); } else b = fs.readFileSync(f);
@@ -128,7 +128,14 @@ const laden = (...dateien) => { const c = { console, URL, URLSearchParams }; c.w
   pruef(await zeigt(heisst('fr')) && kam('tr-game'), 'von dort auf Französisch: ganze Spieltexte'); await um('de'); await zeigt(heisst('de')); await p.evaluate(() => { location.hash = '#wiki/player-5104'; }); await w.locator('h1.wk-h1').waitFor({ timeout: 15000 });
   const n5104 = roh.characters.find((c) => c.id === 5104).name.split(/ \(|\)/); pruef((await w.locator('h1.wk-h1').textContent()).includes(TR[n5104[1]].de) && !p.fehler.length, `Spielerseite auf Deutsch („${TR[n5104[1]].de}“)`, await w.locator('h1.wk-h1').textContent() + ' ' + p.fehler.join(' | ')); await p.zu();
   dazu = (u) => (u === '/wiki/lib/tr-kern-de.js' ? 'delete HFH_GTR[' + JSON.stringify(en) + '];' : '');
-  p = await auf('/#wiki/home', true, 'de'); w = await p.wiki(); pruef(await w.locator(held).first().waitFor({ timeout: 30000 }).then(() => zeigt(heisst('de'))) && kam('tr-game') && !p.fehler.length, 'fehlt doch ein Text, holt sie die ganzen nach', p.fehler.join(' | ')); await p.zu(); dazu = null; uhr = 0;
+  p = await auf('/#wiki/home', true, 'de'); w = await p.wiki(); pruef(await w.locator(held).first().waitFor({ timeout: 30000 }).then(() => zeigt(heisst('de'))) && kam('tr-game') && !p.fehler.length, 'fehlt doch ein Text, holt sie die ganzen nach', p.fehler.join(' | ')); await p.zu(); dazu = null;
+
+  // Kommen die Spieltexte beim ersten Versuch nicht an, steht am Ende trotzdem alles auf Deutsch da: der nächste Versuch zählt, auch wenn das Wiki schon läuft
+  for (const [adr, datei, sel, soll] of [['/#wiki/home', 'tr-kern-de', held, heisst('de')], ['/#wiki/player-5104', 'tr-game', 'h1.wk-h1', TR[n5104[1]].de]]) for (const oft of [1, 2, 3]) {
+    let ab = oft; bremse = (u) => (u === '/wiki/lib/' + datei + '.js' && ab-- > 0 ? -2 : 0); p = await auf(adr, true, 'de'); w = await p.wiki();
+    const da = await w.waitForFunction(([s, t]) => { const x = document.querySelector(s), b = document.querySelector('.wartet > .lade button'); if (b) b.click(); return x && x.textContent.includes(t); }, [sel, soll], { timeout: 12000 }).then(() => true, () => false);
+    pruef(da && !p.fehler.length, `${datei}.js kommt ${oft}-mal nicht an: ${adr.slice(1)} steht trotzdem auf Deutsch da`, await w.locator(sel).first().textContent({ timeout: 1000 }).catch(() => 'keine Seite') + ' ' + p.fehler.join(' | ')); await p.zu(); bremse = null; }
+  uhr = 0;
 
   // ---------- Unterseiten, deren Dateien erst mit ihnen kommen
   console.log('Unterseiten');
@@ -179,6 +186,17 @@ const laden = (...dateien) => { const c = { console, URL, URLSearchParams }; c.w
   await w.locator('#wikiSearch').fill('puddle'); await w.locator('.ws-it').first().waitFor({ timeout: 15000 }); await w.locator('.ws-it').first().click(); await w.locator('#rows tr').first().waitFor({ timeout: 15000 }); await warte(200);
   pruef(await w.locator('#rows tr').count() < 5 && /puddle/i.test(await w.locator('#rows').innerText()), 'Suche findet eine Exercising-Frage und öffnet sie', await w.locator('#rows').innerText());
   pruef(!p.fehler.length, 'keine Skriptfehler', p.fehler.join(' | ')); await p.zu();
+  // Kommen die vollen Daten, während jemand mit den Pfeiltasten schon etwas gewählt hat, rutscht die Liste: gewählt bleibt trotzdem dasselbe
+  p = await auf('/#wiki/home', false); w = await p.wiki(); await w.locator('.wk-hero').waitFor({ timeout: 30000 }); await offen(); await warte(400); bremsen({ 'exercising.js': 1500 });
+  const gewaehlt = () => w.locator('.ws-it[aria-selected=true] .ws-t b').textContent(), stelle = () => w.evaluate(() => [...document.querySelectorAll('.ws-it')].findIndex((x) => x.getAttribute('aria-selected') === 'true'));
+  await w.locator('#wikiSearch').fill('spirit'); for (let i = 0; i < 2; i++) await w.locator('#wikiSearch').press('ArrowDown'); const vor = [await gewaehlt(), await stelle()];
+  await w.waitForFunction((t) => !document.querySelector('.ws-foot').textContent.includes(t), await w.evaluate(() => KURZ[S.lang].lade[0]), { timeout: 15000 }); const nachher = [await gewaehlt(), await stelle()];
+  pruef(nachher[0] === vor[0] && nachher[1] !== vor[1] && !p.fehler.length, `Suche: gewählt bleibt „${vor[0]}“, wenn mehr Treffer dazukommen`, vor + ' / ' + nachher + ' ' + p.fehler.join(' | ')); await p.zu(); bremse = null;
+  // Kommentare unter dem großen Video stehen offen, auch wenn der Abspieler beim Start eines anderen Videos noch lädt
+  bremsen({ 'hls.light.min.js': 1800 }); p = await auf('/legal/'); await p.context().route('**/api/com/**', (x) => x.fulfill({ json: { ok: true, comments: [], list: [] } })); await p.goto(BASE + '/#wiki/videos'); w = await p.wiki(); await w.locator('#tab-videos #vidMain').waitFor({ timeout: 30000 }); await offen(); await w.locator('#tab-videos .vidCom').first().waitFor({ state: 'attached', timeout: 15000 });
+  const lang = await w.evaluate(() => { for (const id of [...document.querySelectorAll('#vidList [data-vplay]')].map((x) => x.dataset.vplay)) { document.querySelector(`#vidList [data-vplay="${id}"]`).click(); if (/\.m3u8$/.test(document.querySelector('#vidMain').getAttribute('src'))) return id; } }); await warte(900);
+  const kom = await w.evaluate(() => [!!document.querySelector('#tab-videos .vd-wait'), document.querySelector('#vidMain').dataset.vid, !!document.querySelector('#tab-videos .vidCom[open]')]);
+  pruef(kom[0] && kom[1] === lang && kom[2] && !p.fehler.length, 'Kommentare unter dem Video sind offen, auch während der Abspieler noch lädt', kom + ' ' + p.fehler.join(' | ')); await warte(1200); await p.zu(); bremse = null;
 
   // ---------- Ohne Netz gehen wie bisher alle Seiten, sobald der Service Worker die Seite kennt (zweiter Besuch): die übrigen Dateien kommen in Ruhe nach
   console.log('Ohne Netz');
@@ -209,6 +227,13 @@ const laden = (...dateien) => { const c = { console, URL, URLSearchParams }; c.w
   p = await auf('/#wiki/team-builder', true, 'en', profi); w = await p.wiki(); await w.locator('[data-motor]').waitFor({ timeout: 30000 }); kaputt = 0;
   await w.locator('[data-motor]').click(); await w.locator('[data-mot]').waitFor({ state: 'detached', timeout: 15000 }); ist = await zahlIn(w);
   pruef(ist === soll, 'Motor kam nicht an: neuer Versuch klappt', String(ist)); await p.zu(); bremse = null;
+
+  // Der Motor kommt an, während das Team-Bild entsteht: das Bild wird trotzdem fertig, die Wertung danach
+  bremse = (u) => (/\/wiki\/lib\/engine\.js$/.test(u) ? 2500 : /html-to-image/.test(u) ? 4000 : 0);
+  p = await auf('/#wiki/team-builder', false, 'en', profi); w = await p.wiki(); await w.locator('.court2 .cc.full').first().waitFor({ timeout: 30000 }); await offen();
+  const frueher = await w.locator('[data-mot]').count(), bild = p.waitForEvent('download', { timeout: 30000 }).then((d) => d.path()).then((f) => fs.readFileSync(f), () => Buffer.alloc(24)); await w.locator('[data-tshot]').click(); const png = await bild;
+  await w.locator('[data-mot]').waitFor({ state: 'detached', timeout: 15000 }).catch(() => {});
+  pruef(frueher === 1 && png.length > 200000 && png.readUInt32BE(20) > 800 && await zahlIn(w) === soll && !p.fehler.length, 'Motor kommt an, während das Team-Bild entsteht: Bild und Wertung stimmen', [frueher, png.length, png.readUInt32BE(20), await zahlIn(w), ...p.fehler].join(' ')); await p.zu(); bremse = null;
 
   await b.close(); server.close();
   console.log(rot ? `${rot} Prüfung(en) rot` : 'alles ok'); process.exit(rot ? 1 : 0);
