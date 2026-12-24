@@ -11,6 +11,9 @@ const DESC = { wiki: 'Haikyu!! FLY HIGH wiki straight from the game data: player
   scan: 'Team Scanner for Haikyu!! FLY HIGH: upload a lineup screenshot and check it in the CC simulator.',
   pot: 'Haikyu!! FLY HIGH: the perfect potentials for every card. Sets, main stats, substats with exact values and the Stat Buff totals to aim for.',
   reso: 'Haikyu!! FLY HIGH: is R2 enough or does the card need R4? Every resonance step of every card measured in its own best team, for Club Contest and Peak.' };
+// Hat eine Seite eine feste Fassung mit Inhalt (tools/seiten), zeigt canonical dorthin. Sonst nähme Google die Weiterleitung und fände nur die Startseite
+const FEST = { 'wiki/players': 'players', 'wiki/memories': 'memories', 'wiki/bonds': 'bonds', 'wiki/schools': 'schools', 'wiki/banners': 'banners', 'wiki/release-plan': 'release-plan', 'wiki/codes': 'codes', 'wiki/club-contest': 'club-contest',
+  'wiki/coaches': 'coaches', 'wiki/exercising-questions': 'exercising', 'wiki/tier-list': 'tier-list', 'cc/tierlist': 'tier-list/club-contest', 'cc/best-team': 'best-teams', 'peak/tierlist': 'tier-list/peak' };
 const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;');
 function page(tab, pg, title, img) {
   const url = `${SITE}/${tab}/${pg}/`, to = `/#${tab}/${pg}`, t = `${title} – ${TABN[tab]} | Fly High Hub`;
@@ -18,7 +21,7 @@ function page(tab, pg, title, img) {
 <html lang="en"><head><meta charset="utf-8">
 <title>${esc(t)}</title>
 <meta name="description" content="${esc(DESC[tab])}">
-<link rel="canonical" href="${SITE}${to}">
+<link rel="canonical" href="${SITE}${FEST[tab + '/' + pg] ? `/${FEST[tab + '/' + pg]}/` : to}">
 <meta property="og:site_name" content="Fly High Hub">
 <meta property="og:title" content="${esc(t)}">
 <meta property="og:description" content="${esc(DESC[tab])}">
