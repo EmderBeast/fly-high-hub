@@ -509,7 +509,7 @@ function apply() {
   }
   // cc-schlank: the windows of the view (HFH.soonTeile) load with it, then their data; if the note is closed or the data fails, the view comes without them
   const without = () => { noExtra = true; later(); };
-  if (H.need && !noExtra && !(H.need(H.soonTeile, later, null, '', without) && H.need(['SOON_X'], later, null, 'soft', without))) return;
+  if (H.need && !noExtra && !(H.need(H.soonTeile, later, null, '', without, 'soon') && H.need(['SOON_X'], later, null, 'soft', without, 'soon'))) return;
   // the week tab chosen on the court is the week of the view
   if (real && H.soonCur) { const c = H.soonCur(); if (c && c !== opp) { opp = c; store.set('soonOpp', c); } }
   const tabs = realTabs();

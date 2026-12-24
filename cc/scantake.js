@@ -58,7 +58,7 @@
     }, 400);
   }
 
-  let waits = 0, hid = false, againT = 0, noPt = 0;
+  let waits = 0, hid = false, againT = 0, noPt = 0, told = 0;
   const again = ms => { clearTimeout(againT); againT = setTimeout(check, ms); return false; };
   function takeTeam() {
     const h = get('hfh:scan:handoff'); if (!h || !(+h.v >= 1) || !h.team) return false;
@@ -70,9 +70,12 @@
     // Erst zu Ende rechnen lassen, was läuft (Simulation, Team Coach). Die Verbesserungs-Suche fürs vorige Team bricht settled() ab
     if (!A.settled()) { if (++waits === 6 && !A.switchLock()) A.toast(de() ? 'Das Team kommt gleich' : 'The team is on its way', de() ? 'Erst wird die laufende Berechnung fertig.' : 'The running calculation finishes first.'); return again(500); }
     // Die gemessenen Teams (A.ptTeam) liegen in einem Teil der Seite, der erst bei Bedarf lädt (tools/cc-schlank.py). Kommt er nicht, zählt die Aufstellung allein
-    if (h.src === 'me' && noPt !== h.t && HFH.need && !HFH.need(['X_TIER'], () => again(0), null, 'still', () => { noPt = h.t; again(0); })) return false;
+    if (h.src === 'me' && noPt !== h.t && HFH.need && !HFH.need(['X_TIER'], () => again(0), null, 'still', () => { noPt = h.t; again(0); })) {
+      if (told !== h.t) { told = h.t; setTimeout(() => { if ((get('hfh:scan:handoff') || {}).t === h.t) A.toast(de() ? 'Das Team kommt gleich' : 'The team is on its way', de() ? 'Seine Ausrüstung lädt noch.' : 'Its gear is still loading.'); }, 700); }
+      return false;
+    }
     waits = 0; turn++; del('hfh:scan:handoff'); if (HFH.duell) HFH.duell([]);   // der Kasten vom letzten Vergleich gehört nicht zu diesem Team
-    if (HFH.soonOff) HFH.soonOff();   // „Bald in Global“ läge sonst über dem Team, und nichts würde gespeichert
+    if (HFH.soonOff) HFH.soonOff(); if (HFH.need && HFH.need.close) HFH.need.close('soon');   // „Bald in Global“ (oder „Lädt …“ dafür) läge sonst über dem Team, und nichts würde gespeichert
     if (h.src === 'me') return takeHub(A, h);
     const {S} = A, vals = h.vals || {}, mk = id => {
       id = +id; if (!id || !A.ch(id)) return null;
@@ -131,7 +134,8 @@
     if (duel && list.length > 1 && flat(list[0].team) === flat(list[1].team)) { list = [Object.assign(list[0], {name: all.map(t => t.name).join(' + ') + vs})]; list[0].hub = print(list[0]); }   // beide Karten im selben Team
     const at = place(A, list); if (!at) return false;
     go(A, at[0]);   // der Boss steht am Reiter (opp), deiner kommt mit dem nächsten eigenen Team zurück
-    A.toast(!duel ? (de() ? 'Team übernommen' : 'Team added') : list.length > 1 ? (de() ? 'Beide Teams spielen gegen denselben Boss' : 'Both teams play the same boss') : all.length > 1 ? (de() ? 'Beide spielen im selben Team' : 'Both play in the same team') : (de() ? 'Team übernommen' : 'Team added'), list.map(t => t.name).join(' · '));
+    A.toast(!duel ? (de() ? 'Team übernommen' : 'Team added') : list.length > 1 ? (de() ? 'Beide Teams spielen gegen denselben Boss' : 'Both teams play the same boss') : all.length > 1 ? (de() ? 'Beide spielen im selben Team' : 'Both play in the same team') : (de() ? 'Team übernommen' : 'Team added'), HFH.PTEAM ? list.map(t => t.name).join(' · ')
+      : de() ? 'Seine gemessene Ausrüstung lud nicht. Hier zählen Standardwerte, die Zahlen sind deshalb andere als eben.' : 'Its measured gear did not load. These are standard values, so the numbers differ from the page before.');
     const wk = reg === 'gl' && A.ccWeekBoss(), boss = wk ? `${wk.school} (${SPEC[spec]})` : (de() ? 'gegen ' : 'against ') + SPEC[spec];
     const open = n => () => { const k = S.teams.findIndex(t => t.hub === n.hub); if (S.prof === prof && k >= 0) { A.switchTeam(k); document.getElementById('court').scrollIntoView({behavior: 'smooth', block: 'start'}); } };
     if (duel && list.length > 1) HFH.duell(list.map((t, i) => ({name: t.name.slice(0, -vs.length), team: S.teams[at[i]].team, open: open(t)})), {boss, back: h.back});

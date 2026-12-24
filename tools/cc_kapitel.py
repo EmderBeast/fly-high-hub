@@ -64,7 +64,8 @@ STELL = (ST_A + "What the lineup page does not need at the start (the other page
          "  const sb = $('#sBack'); if (sb) sb.addEventListener('click', () => setNav('lineup')); return false;\n"
          "};\n"
          "const tutDa = tab => HFH.need(TEILE[tab] || [], () => tutAuto(tab), null, 'still');\n"
-         "const tutKnopf = () => { const tab = S.tab; if (HFH.need(TEILE[tab] || [], () => { if (S.tab === tab) tutOpen(); }, null, 'still')) tutOpen(); }; // while a page loads there is nothing to show yet\n"
+         "// the button of the tour needs the page: until it is there a note says so (and what to do if it does not come), a page that failed before is drawn first\n"
+         "const tutKnopf = () => { const tab = S.tab, auf = () => { if (S.tab !== tab) return; if ($('#side .hfh-lz')) renderSide(); tutOpen(); }; if (HFH.need(TEILE[tab] || [], auf)) auf(); };\n"
          "%(seiten)s" + ST_Z)
 X = '$x'                                                       # die echte Funktion heißt in der Datei <name>$x, damit auch sie über den Stellvertreter geht
 

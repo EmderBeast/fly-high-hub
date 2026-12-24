@@ -84,7 +84,8 @@ LOADER = r"""// cc-schlank (tools/cc-schlank.py): parts that are not needed at t
 // HFH.lazy(key) -> Promise; a failed download can be tried again. HFH.part(key): is there such a file? HFH.need(keys, again, box, head, off): true when
 // all of them are there; else it loads them, shows a note (in box, below head; without box over the page; head 'still': no note) and then calls again();
 // off() if the note was closed or, with 'still' and 'soft' (it works without them too, the note goes away by itself), if a download failed
-// ('still': also if there is no answer for 20 seconds). HFH.lazy(key, low, true) starts a hanging download anew.
+// ('still': also if there is no answer for 20 seconds). HFH.need.close(own): the note over the page that was opened with this last argument is not
+// wanted any more, it goes away without again() and off(). HFH.lazy(key, low, true) starts a hanging download anew.
 HFH.lazy = (function () { const files = {%(files)s}, jobs = {};
   // the file is gone (404): since this page was opened a newer one went online, with new file names (e.old: load the page again)
   const get = (k, o) => fetch(files[k], o).then(r => { if (r.ok) return r.text(); const e = new Error('load ' + k); e.old = r.status === 404; throw e; });
@@ -112,7 +113,7 @@ HFH.need = (function () {
     + '.hfh-lzw .hfh-lzx{position:absolute;top:4px;right:4px;width:40px;height:40px;border:0;background:none;color:inherit;font-size:22px;cursor:pointer}@media (prefers-reduced-motion:reduce){.hfh-lz i{animation-duration:2.4s}.hfh-lzw{animation:none}}';
   const SLOW = 20000; // after so many milliseconds without an answer the note says so and offers another try
   let shut = null; // closes the note over the page: there is one at a time, the last wish counts
-  return (keys, again, box, head, off) => {
+  const need = (keys, again, box, head, off, own) => {
     const miss = keys.filter(k => HFH.part(k) && !HFH[k]); if (!miss.length) return true;
     // wait for all of them before saying that one failed, so that "Try again" starts every download anew
     const load = anew => Promise.allSettled(miss.map(k => HFH.lazy(k, false, anew))).then(l => { const e = l.filter(x => x.reason).map(x => x.reason); if (e.length) throw e.find(x => x.old) || e[0]; });
@@ -121,20 +122,22 @@ HFH.need = (function () {
     const t = T[HFH.LANG] || T.en, el = document.createElement('div'), spin = '<i aria-hidden="true"></i>'; el.className = 'hfh-lz'; el.setAttribute('role', 'status'); el.setAttribute('data-noi18n', '');
     let done = again, run = 0, failed = false;
     const say = (html, btn, f) => { el.innerHTML = html + (btn ? `<button type="button" class="btn">${btn}</button>` : ''); const b = el.querySelector('.btn'); if (b) b.addEventListener('click', f);
-      if (!box) { const x = document.createElement('button'); x.type = 'button'; x.className = 'hfh-lzx'; x.setAttribute('aria-label', t[3]); x.textContent = '×'; x.addEventListener('click', () => shut(true)); el.appendChild(x); if (b) b.focus(); } };
+      if (!box) { const x = document.createElement('button'); x.type = 'button'; x.className = 'hfh-lzx'; x.setAttribute('aria-label', t[3]); x.textContent = '×'; x.addEventListener('click', () => shut(true)); el.appendChild(x); (b || w).focus({preventScroll: true}); } }; // Escape is heard as long as the focus is in the note
     const go = anew => { const n = ++run, here = f => e => { clearTimeout(z); if (n === run && el.isConnected) f(e); }; failed = false; say(`${spin}<p>${t[0]}</p>`); // here: only the newest try counts, and only while the note is there
       const z = setTimeout(here(() => say(`${spin}<p>${t[6]}</p>`, t[2], () => go(true))), SLOW);
       load(anew).then(here(() => done()), here(e => { if (head === 'soft') { shut(true); return; } failed = true; if (e.old) say(`<p>${t[4]}</p>`, t[5], () => location.reload()); else say(`<p>${t[1]}</p>`, t[2], () => go()); })); };
     if (box) { box.innerHTML = head || ''; box.appendChild(el); go(); return false; }
     if (shut) shut();
-    const w = document.createElement('div'), prev = document.activeElement; w.className = 'hfh-lzw'; w.tabIndex = -1; w.dataset.k = miss[0]; w.appendChild(el);
+    const w = document.createElement('div'), prev = document.activeElement; w.className = 'hfh-lzw'; w.tabIndex = -1; w.appendChild(el);
     w.setAttribute('role', 'dialog'); w.setAttribute('aria-modal', 'true'); w.setAttribute('aria-label', t[0]); // a window like the others: the Back key closes it, Tab stays inside
-    shut = user => { shut = null; w.remove(); if (prev && prev.isConnected) prev.focus({preventScroll: true}); if (user && off) off(); };
+    shut = user => { shut = null; w.remove(); if (prev && prev.isConnected) prev.focus({preventScroll: true}); if (user && off) off(); }; shut.own = own;
     done = () => { shut(); again(); };
     // a tap beside the note closes it only once it says that loading failed: before that it is the second tap of someone in a hurry
     w.addEventListener('click', e => { if (e.target === w && failed) shut(true); }); w.addEventListener('keydown', e => { if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); shut(true); } });
-    document.body.appendChild(w); w.focus({preventScroll: true}); go(); return false;
-  }; })();
+    document.body.appendChild(w); go(); return false;
+  };
+  need.close = own => { if (shut && shut.own === own) shut(); };
+  return need; })();
 %(extra)s// ahead of time: once the page stands, one after the other whenever the browser has nothing to do (so they are there offline too); not with the data saver on
 window.addEventListener('load', () => setTimeout(() => { const c = navigator.connection, q = [%(ahead)s], idle = window.requestIdleCallback ? f => requestIdleCallback(f, {timeout: 3000}) : f => setTimeout(f, 200);
   const next = () => { const k = q.shift(); if (k) idle(() => HFH.lazy(k, true).then(next, next)); }; if (!(c && c.saveData)) next(); }, 1500));
@@ -185,7 +188,7 @@ SOON_ALT = ("  // cc-schlank: the data of the \"?\" and fit windows loads with t
             + SOON_OLD)  # so bis 23.12.2026
 SOON_NEW = ("  // cc-schlank: the windows of the view (HFH.soonTeile) load with it, then their data; if the note is closed or the data fails, the view comes without them\n"
             "  const without = () => { noExtra = true; later(); };\n"
-            "  if (H.need && !noExtra && !(H.need(H.soonTeile, later, null, '', without) && H.need(['SOON_X'], later, null, 'soft', without))) return;\n"
+            "  if (H.need && !noExtra && !(H.need(H.soonTeile, later, null, '', without, 'soon') && H.need(['SOON_X'], later, null, 'soft', without, 'soon'))) return;\n"
             + SOON_OLD)
 SOON_LET_AT = 'let queued = false;\nconst later = () => { if (queued) return;'
 
@@ -377,7 +380,7 @@ SOON_STELL = r"""// cc-schlank: stand-in for the button of "Soon in Global" unti
 (function () {
   const H = window.HFH, T = {%s}, ICON = %s, court = document.getElementById('court');
   const set = v => { try { localStorage.setItem('hfhcc.soon', v); } catch (e) { /* no storage */ } };
-  const open = () => { if (H.part('SOON_X')) H.lazy('SOON_X').catch(() => {}); H.need(['X_SOON'].concat(H.soonTeile), () => {}, null, '', () => set('false')); };
+  const open = () => { if (H.part('SOON_X')) H.lazy('SOON_X').catch(() => {}); H.need(['X_SOON'].concat(H.soonTeile), () => {}, null, '', () => set('false'), 'soon'); };
   const draw = () => {
     const best = court.querySelector('.profbar [data-prof="best"]'); if (!best || court.querySelector('.pf-soon')) return;
     const L = T[H.LANG] || T.en, b = document.createElement('button'), n = Math.max(0, H.SP_ORDER.length - 1 - Math.max(0, H.SP_ORDER.indexOf(H.GLOBAL_LAST)));
@@ -386,8 +389,7 @@ SOON_STELL = r"""// cc-schlank: stand-in for the button of "Soon in Global" unti
     b.addEventListener('click', () => { set('true'); window.scrollTo(0, 0); open(); });
   };
   const mo = new MutationObserver(draw);
-  // a team handed over by the hub (cc/scantake.js) ends the view before it is there; its own soonOff follows with data/soon.*.js
-  H.soonOff = () => { set('false'); const x = document.querySelector('.hfh-lzw[data-k="X_SOON"] .hfh-lzx'); if (x) x.click(); };
+  H.soonOff = () => set('false'); // a team handed over by the hub (cc/scantake.js) ends the view before it is there; its own soonOff comes with data/soon.*.js
   H.soonDa = () => { mo.disconnect(); court.querySelectorAll('.pf-soon').forEach(x => x.remove()); }; // data/soon.*.js calls this first, then draws its own
   mo.observe(court, {childList: true}); draw();
   try { if (JSON.parse(localStorage.getItem('hfhcc.soon'))) open(); } catch (e) { /* no storage */ }
