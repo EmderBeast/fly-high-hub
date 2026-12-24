@@ -67,6 +67,29 @@ sync.offer({...cap,t:16}); await tick();
 sync=start("a"); await tick();
 assert.equal(posts.length,7);
 assert.doesNotMatch(sync.html(),/Retry/);
+// The Hub's accounts did not answer when the page was opened, and do later (account.js calls again()): as if the page was opened then.
+{
+  let who = "b", n = posts.length;
+  const late = () => window.createAndroidSync({user:()=>who?{id:who}:null,ready:Promise.resolve(),open:()=>prompts++,render(){},saved:()=>saved++,de:()=>false});
+  sync = late(); await tick();                                  // b saves automatically, this one does not get through
+  sync.offer({...cap,t:17}); await tick();
+  assert.equal(posts.length,++n);
+  fail = false; who = null;
+  sync = late(); await tick();
+  assert.equal(posts.length,n,"nobody is known yet: nothing is sent");
+  sync.again(); await tick();
+  assert.equal(posts.length,n,"still nobody known: nothing is sent, nothing is lost");
+  who = "b"; sync.again(); await tick();
+  assert.equal(posts.length,++n,"the account is known now: what was waiting is sent");
+  assert.equal(posts[n-1].cap.t,17);
+  sync.again(); await tick();
+  assert.equal(posts.length,n,"and only once");
+  fail = true; sync.offer({...cap,t:18}); await tick(); n++;
+  fail = false; who = null; sync = late(); await tick();
+  who = "c"; sync.again(); await tick();
+  assert.equal(posts.length,n,"somebody else signed in meanwhile: never into that account");
+  assert.doesNotMatch(sync.html(),/Retry/);
+}
 // Exercise the actual handoff after both a rejected and a successful local import.
 let accepted = false, offered = 0;
 const api = {accountImport(){}, scanImport:()=>accepted, S:{prof:"mine"},toast(){}, locked:()=>false, switchLock:()=>false};
