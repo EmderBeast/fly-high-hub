@@ -54,12 +54,15 @@ const say = (who, state, detail = "") => call(who, { op: "presence", state, deta
   ok(s1 === "online match 12:9" && s2 === s1 && s3 === s1, `zweiter PC nur offen oder zu: das Match bleibt zu sehen (${[s1, s2, s3].join(" | ")})`);
   await say("a", "match", "13:9"); const s4 = await seenBy(); await say("a2", "match", "1:0"); const s5 = await seenBy(); await say("a2", "menu"); const s6 = await seenBy();
   ok(s4 === "online match 13:9" && s5 === "online match 1:0" && s6 === "online menu", `derselbe PC und ein neues Match gelten sofort (${[s4, s5, s6].join(" | ")})`);
-  await say("a", "match", "20:20"); now += 80e3; await say("a2", "menu"); ok(await seenBy() === "online menu", "meldet sich der PC mit dem Match nicht mehr, gilt der andere");
+  // der PC mit dem Match meldet sich jede Minute, gespeichert wird davon nur jede zweite: dazwischen darf der andere ihn nicht verdrängen
+  now += 1e6; const saw = []; for (let i = 0; i < 12; i++) { await say("a", "match", "9:9"); now += 20e3; await say("a2", "menu"); saw.push(await seenBy()); await off("a2"); saw.push(await seenBy()); now += 42e3; saw.push(await seenBy()); }
+  ok(saw.every(x => x === "online match 9:9"), `zwölf Minuten Match neben einem offenen Client: immer das Match (${[...new Set(saw)].join(" | ")})`);
+  await say("a", "match", "20:20"); now += 145e3; await say("a2", "menu"); ok(await seenBy() === "online menu", "meldet sich der PC mit dem Match nicht mehr, gilt der andere");
   await say("a", "menu"); await off("a2"); const s7 = await seenBy(); await off("a"); const s8 = await seenBy(); ok(s7 === "online menu" && s8 === "offline", `ein Client geht zu, der andere ist noch offen: online (${s7}), beide zu: ${s8}`);
   ok(!/"pc"/.test(JSON.stringify((await call("c")).j)), "welcher PC es war, geht niemanden etwas an"); }
 
 // ---------- der Status kommt jede Minute: gespeichert wird er nur, wenn sich etwas geändert hat, sonst jede zweite
-{ const n = () => raw.prepare(`SELECT total_changes() AS n`).get().n; now += 1e6; await say("a", "menu"); const n0 = n(), on = [];
+{ const n = () => raw.prepare(`SELECT total_changes() AS n`).get().n; now += 4e6; await say("a", "menu"); await seenBy(); const n0 = n(), on = [];
   for (let i = 0; i < 30; i++) { now += 62e3; await say("a", "menu"); now += 58e3; on.push(await seenBy()); now -= 58e3; }
   const n1 = n() - n0; await say("a", "match", "1:0"); const n2 = n() - n0 - n1;
   ok(n1 === 15 && n2 === 1 && on.every(x => x === "online menu"), `30 Minuten offen: ${n1} Zeilen geschrieben, immer online; eine Änderung steht sofort da (${n2})`); }
