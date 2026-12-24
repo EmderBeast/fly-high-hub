@@ -21,9 +21,9 @@ const RES = { diamonds: 8200, spTickets: 31, ultraTickets: 4, recruitTickets: 17
 (async () => {
   await new Promise(r => srv.listen(0, '127.0.0.1', r)); const BASE = `http://127.0.0.1:${srv.address().port}/wiki/`, b = await chromium.launch();
   const fertig = p => p.waitForFunction(() => window.HFHDiaEv && window.HFHDiaStand && document.querySelector('#gStats .stat, #gOut .result'));
-  const open = async (store = {}, { lang = 'de', handy = false } = {}) => {
+  const open = async (store = {}, { lang = 'de', handy = false, zeit = NOW } = {}) => {
     const c = await b.newContext({ viewport: handy ? { width: 390, height: 844 } : { width: 1280, height: 800 }, isMobile: handy, hasTouch: handy, serviceWorkers: 'block', timezoneId: 'Europe/Berlin' }), p = await c.newPage(); p.errs = []; p.on('pageerror', e => p.errs.push(e.message)); p.setDefaultTimeout(15000);
-    await p.clock.setFixedTime(NOW); await c.addInitScript(([s, l]) => { if (localStorage.getItem('hfhtools:lang')) return; localStorage.setItem('hfh:lang', l === 'de' ? 'de' : 'en'); localStorage.setItem('hfhtools:lang', l); localStorage.setItem('hfh-tools-diamanten-v1-tut', '1'); for (const k in s) localStorage.setItem(k, JSON.stringify(s[k])); }, [store, lang]);
+    await p.clock.setFixedTime(zeit); await c.addInitScript(([s, l]) => { if (localStorage.getItem('hfhtools:lang')) return; localStorage.setItem('hfh:lang', l === 'de' ? 'de' : 'en'); localStorage.setItem('hfhtools:lang', l); localStorage.setItem('hfh-tools-diamanten-v1-tut', '1'); for (const k in s) localStorage.setItem(k, JSON.stringify(s[k])); }, [store, lang]);
     await p.goto(`${BASE}?lang=${lang}#gacha`, { waitUntil: 'load' }); await fertig(p); await p.waitForTimeout(300); return p; };
   const karte = (p, id) => p.evaluate(i => { const s = document.getElementById('gCard'); s.value = i; s.dispatchEvent(new Event('change')); }, id);
   const felder = p => p.evaluate(() => Object.fromEntries(['gPity', 'gTickets', 'gDia', 'gMilk', 'gVouch'].map(i => [i, document.getElementById(i).value])));
@@ -57,7 +57,10 @@ const RES = { diamonds: 8200, spTickets: 31, ultraTickets: 4, recruitTickets: 17
     const q = await p.context().newPage(); await q.clock.setFixedTime(NOW); await q.goto(BASE + '#codes'); await q.evaluate(r => localStorage.setItem('hfh:konto:res', r), js({ t: NOW - 6e4, res: { ...RES, diamonds: 9999, pity: 3 } }));
     await p.waitForFunction(() => document.getElementById('gPity').value === '3', null, { timeout: 5000 }).catch(() => {}); f = await felder(p); ok(f.gPity === '3' && +f.gDia >= 9999, 'ein neuer Login ersetzt sie, sofort auch im offenen Fenster', f);
     await q.evaluate(() => { const P = JSON.parse(localStorage.getItem('hfh-pullplan-v1') || '{"v":2}'), k = JSON.parse(localStorage.getItem('hfh:konto:res')); localStorage.setItem('hfh-pullplan-v1', JSON.stringify(Object.assign(P, { pity: 41, kontoT: k.t }))); });
-    await p.waitForFunction(() => document.getElementById('gPity').value === '41', null, { timeout: 5000 }).catch(() => {}); f = await felder(p); ok(f.gPity === '41', 'eine Pity, die im Pull-Planer eingetragen wird, gilt auch hier', f); await zu(p); });
+    await p.waitForFunction(() => document.getElementById('gPity').value === '41', null, { timeout: 5000 }).catch(() => {}); f = await felder(p); ok(f.gPity === '41', 'eine Pity, die im Pull-Planer eingetragen wird, gilt auch hier', f);
+    // Feld verlassen, in dem am Ende dasselbe steht wie vorher: Der Browser meldet dann keine Änderung
+    await p.bringToFront(); await p.click('#gPity'); await p.keyboard.press('End'); await p.keyboard.type('7'); await p.keyboard.press('Backspace'); await p.click('#gSearch'); await q.evaluate(r => localStorage.setItem('hfh:konto:res', r), js({ t: NOW - 3e4, res: { ...RES, pity: 5 } }));
+    await p.waitForFunction(() => document.getElementById('gPity').value === '5', null, { timeout: 5000 }).catch(() => {}); f = await felder(p); ok(f.gPity === '5', 'danach zeigt ein verlassenes Feld wieder die Zahl des nächsten Logins', f); await zu(p); });
 
   tests.push(async () => { // Feld leer machen und neu schreiben
     const p = await open({ 'hfh:konto:res': LOGIN }); await karte(p, LAEUFT.id); await p.click('#gPity'); await p.keyboard.press('Control+A'); await p.keyboard.press('Backspace'); await p.waitForTimeout(150); const leer = await p.inputValue('#gPity'); await p.evaluate(() => HFHGacha.refresh()); const noch = await p.inputValue('#gPity');
@@ -67,7 +70,9 @@ const RES = { diamonds: 8200, spTickets: 31, ultraTickets: 4, recruitTickets: 17
 
   tests.push(async () => { // Stand der alten Fassung: was eingetragen ist, gilt bis zum nächsten Login; Nullen hieß dort „nichts eingetragen“
     const alt = { card: LAEUFT.id, copies: 1, tk: { sp: 0, ur: 0, ssr: 0 }, milk: { sp: 0, ur: 0, ssr: 0 }, vouch: { sp: 0, ur: 0, ssr: 0 }, pt: { sp: 77, ur: 0, ssr: 0 }, owned: 0, lost: false, dia: null, auto: false };
-    const p = await open({ 'hfh:konto:res': LOGIN, 'hfh-tools-gacha-v1': alt }), f = await felder(p); ok(f.gPity === '77' && +f.gTickets >= 31 && f.gVouch === '45', 'alter Stand: die eingetragene Pity bleibt, leere Felder füllt der Login', f); await zu(p); });
+    const p = await open({ 'hfh:konto:res': LOGIN, 'hfh-tools-gacha-v1': alt }), f = await felder(p); ok(f.gPity === '77' && +f.gTickets >= 31 && f.gVouch === '45', 'alter Stand: die eingetragene Pity bleibt, leere Felder füllt der Login', f);
+    await p.reload(); await fertig(p); const f2 = await felder(p); await p.evaluate(r => localStorage.setItem('hfh:konto:res', r), js({ t: NOW - 6e4, res: { ...RES, pity: 3 } })); await p.reload(); await fertig(p); const f3 = await felder(p);
+    ok(f2.gPity === '77' && f3.gPity === '3', 'nur angesehen und dann neu eingeloggt: Der neue Login ersetzt sie', [f2.gPity, f3.gPity]); await zu(p); });
 
   tests.push(async () => { // Züge bis zum Ende: dieselbe Rechnung wie im gemeinsamen Kern
     const p = await open({ 'hfh:konto:res': { t: LOGIN.t, res: { ...RES, diamonds: 900, spTickets: 2, pity: 12 } } }), nf = v => v.toLocaleString('de-DE'), tag = t => new Date(t).toLocaleDateString('de-DE', { day: '2-digit', month: '2-digit', year: 'numeric', timeZone: 'Europe/Berlin' });
@@ -76,7 +81,10 @@ const RES = { diamonds: 8200, spTickets: 31, ultraTickets: 4, recruitTickets: 17
       ok(t.startsWith(`Bis zum Ende des Banners (${tag(x.e)}) hast du mit deinen Einnahmen etwa ${nf(n)} Züge. ${soll}`), `${name}: ${n} Züge bis zum Ende, ${soll}`, t); }
     await karte(p, OHNE); ok(!/Ende des Banners/.test(await text(p, 'gWhen')) && /im Schnitt/.test(await text(p, 'gWhen')), 'Karte ohne Banner: nur, wann es reicht', await text(p, 'gWhen'));
     await karte(p, LAEUFT.id); await p.fill('#gDia', '90000'); ok(await text(p, 'gWhen') === 'Du hast jetzt schon genug, sogar für die Garantie.', 'reicht es schon für die Garantie, steht nur das da', await text(p, 'gWhen'));
-    ok(!p.errs.length, 'Züge bis zum Ende: keine Fehler', p.errs[0]); await zu(p); });
+    ok(!p.errs.length, 'Züge bis zum Ende: keine Fehler', p.errs[0]); await zu(p);
+    // Vier Stunden vor dem Ende: In Berlin ist schon der nächste Tag, seine Belohnungen gibt es im Spiel aber erst, wenn der Banner weg ist
+    const spaet = await open({ 'hfh:konto:res': { t: LAEUFT.e - 5 * 36e5, res: { ...RES, diamonds: 900, spTickets: 2, pity: 12 } } }, { zeit: LAEUFT.e - 4 * 36e5 }); await karte(spaet, LAEUFT.id); const z = await felder(spaet), zuege = KERN.pull('sp', KERN.PULL_MAX, +z.gTickets, +z.gDia).made;
+    ok((await text(spaet, 'gWhen')).includes(`etwa ${nf(zuege)} Züge`), `kurz vor dem Ende: nur, was schon da ist (${zuege} Züge)`, [z, await text(spaet, 'gWhen')]); await zu(spaet); });
 
   tests.push(async () => { // fünf Sprachen, am Handy nichts zu breit, „läuft gerade“ ganz zu sehen
     const wort = { de: /Bis zum Ende.*Was du nicht/, en: /By the end of the banner.*pulls.*Anything you don't enter/, es: /Hasta el final del banner.*tiradas.*Lo que no indiques/, fr: /D'ici la fin de la bannière.*tirages.*Ce que tu n'indiques pas/, pt: /Até o fim do banner.*giros.*O que você não preencher/ };

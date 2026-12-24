@@ -109,7 +109,8 @@ function _chart(id, paint){
     C.walk(i, i.start+Math.max(0,days), (d,st)=>{ out.push({d:addDays(start,d-i.start), bal:st.dia, sp:st.sp-(h.sp||0), ur:st.ur-(h.ur||0), mem:st.mem-(h.mem||0)}); });
     return out;
   }
-  const atDay = isoD=>{ const n = Math.max(0, daysBetween(S.startDate||today, isoD)); return simulate(n)[n]; };
+  // Vor dem Tag des Stands kommt nichts mehr dazu: In den letzten Stunden eines Banners ist hier schon der nächste Tag
+  const atDay = isoD=>{ const n = daysBetween(S.startDate||today, isoD); return n<0 ? {bal:num(S.cur), sp:0, ur:0, mem:0} : simulate(n)[n]; };
   function recurringPerDay(){ return C.perDay(coreSources(), 'dia'); }
 
   // ---------- Render sources ----------
@@ -455,9 +456,13 @@ function _chart(id, paint){
   for(const k of ['tk','milk','vouch','pt']) for(const a in G[k]) if(Number(G[k][a])!==Number(G[k][a])) G[k][a] = 0;
   /* Eigene Eingaben stehen in G, null = nichts eingetragen. Dann gilt, was die Nachbarn auf dieser Seite schon wissen: Tickets und Diamanten der Diamanten-Rechner, Pity und
      Gutscheine der Pull-Planer, Milch und SSR-Tickets der letzte Login. Bis 24.12.2026 stand hier 0, auch wenn der Pull-Planer daneben Pity 56 und 31 Tickets zeigte. In alten
-     Ständen (ohne v) hieß 0 dasselbe; was dort eingetragen ist, gilt bis zum nächsten Login weiter. */
-  const Q = window.HFHDiaState, RES = 'hfh:konto:res', FROM = {pt:{sp:'pity', ur:'ultraPity'}, tk:{sp:'spTickets', ur:'ultraTickets', ssr:'recruitTickets'}, milk:{sp:'coffeeMilk', ur:'bananaMilk'}, vouch:{sp:'coffeeVouchers', ur:'bananaVouchers'}};
-  if(G.v!==2){ for(const k in FROM) for(const a in G[k]) G[k][a] = G[k][a] || null; G.kontoT = +(Q.read(RES)||{}).t || 0; G.v = 2; }
+     Ständen (ohne v) hieß 0 dasselbe; was dort eingetragen ist, gilt bis zum nächsten Login weiter. Ansehen allein speichert G nicht, der alte Stand kommt also wieder:
+     Welcher Login der letzte war, als er zum ersten Mal hier ankam, steht deshalb für sich (ALT, nur auf diesem Gerät). */
+  const Q = window.HFHDiaState, RES = 'hfh:konto:res', ALT = 'hfh3in1:gacha-login', FROM = {pt:{sp:'pity', ur:'ultraPity'}, tk:{sp:'spTickets', ur:'ultraTickets', ssr:'recruitTickets'}, milk:{sp:'coffeeMilk', ur:'bananaMilk'}, vouch:{sp:'coffeeVouchers', ur:'bananaVouchers'}};
+  if(G.v!==2){
+    for(const k in FROM) for(const a in G[k]) G[k][a] = G[k][a] || null;
+    const alt = Q.read(ALT) || {t: +(Q.read(RES)||{}).t || 0}; G.kontoT = +alt.t || 0; G.v = 2; try{ localStorage.setItem(ALT, JSON.stringify(alt)); }catch(e){}
+  }
   let known = {pt:{}, tk:{}, milk:{}, vouch:{}}, loginT = 0;
   const val = (k, kind)=>Q.cnt(G[k][kind] ?? known[k][kind]);
   function look(){
@@ -644,7 +649,7 @@ function _chart(id, paint){
     $('gMilkLbl').textContent = _t(it.milk);
     $('gVouchLbl').textContent = _t(it.vouch);
     $('gPityKind').textContent = kind.toUpperCase();
-    const put = (id, v)=>{ if($(id)!==typing) $(id).value = v; }; [['gPity','pt'],['gTickets','tk'],['gMilk','milk'],['gVouch','vouch']].forEach(([id,k])=>put(id, val(k, kind)));
+    const put = (id, v)=>{ const el = $(id); if(el!==typing || el!==document.activeElement) el.value = v; }; [['gPity','pt'],['gTickets','tk'],['gMilk','milk'],['gVouch','vouch']].forEach(([id,k])=>put(id, val(k, kind)));
     const want = Math.max(1, Math.min(20, G.copies|0 || 1));
     const ownedCopies = Math.max(0, G.owned|0);
     const milks = val('milk', kind) + Math.floor(val('vouch', kind)/20);
@@ -709,8 +714,9 @@ function _chart(id, paint){
     $('gSearch').addEventListener('input', ()=>{ fillSelect(); update(); });
     $('gCard').addEventListener('change', ()=>{ typing = null; G.card = Number($('gCard').value); G.auto = false; update(); });
     [['gCopies','copies'],['gOwned','owned']].forEach(([id,k])=>$(id).addEventListener('input',()=>{ G[k]=Number($(id).value)||0; G.auto = false; update(); }));
-    // Leer gemacht = wieder die bekannte Zahl. Sie steht erst da, wenn das Feld verlassen ist, sonst ließe sich nichts Neues hineinschreiben
-    const field = (id, set)=>{ const el = $(id); el.addEventListener('input', ()=>{ const c = CARDS.find(x=>x[0]===Number(G.card)); if(!c) return; typing = el; set(el.value==='' ? null : Math.max(0, Number(el.value)||0), kindOf(c)); update(); }); el.addEventListener('change', ()=>{ typing = null; draw(); }); };
+    // Leer gemacht = wieder die bekannte Zahl. Sie steht erst da, wenn das Feld verlassen ist, sonst ließe sich nichts Neues hineinschreiben. blur und change: change kommt
+    // auch mit Enter, fehlt aber, wenn am Ende dasselbe dasteht wie vorher
+    const field = (id, set)=>{ const el = $(id); el.addEventListener('input', ()=>{ const c = CARDS.find(x=>x[0]===Number(G.card)); if(!c) return; typing = el; set(el.value==='' ? null : Math.max(0, Number(el.value)||0), kindOf(c)); update(); }); for(const ev of ['change','blur']) el.addEventListener(ev, ()=>{ if(typing===el){ typing = null; draw(); } }); };
     [['gPity','pt'],['gTickets','tk'],['gMilk','milk'],['gVouch','vouch']].forEach(([id,k])=>field(id, (v, kind)=>{ G[k][kind] = v; })); field('gDia', v=>{ G.dia = v; });
     $('gLost').addEventListener('change',()=>{ G.lost=$('gLost').checked; update(); });
   }
