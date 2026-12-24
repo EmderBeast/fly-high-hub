@@ -19,7 +19,8 @@ const SERVERS = ["gl", "jp"];
 const PARTS = ["hub", "db", "chat", "bot", ...SERVERS.map(s => "srv_" + s), "sim", "err"];
 
 export const SCHEMA = [
-  // bot = letztes Lebenszeichen, ver:<Ort> = Simulator-Version (tag = ETag der Seite, at = seit wann), ping = letzte Schreibprobe
+  // bot = letztes Lebenszeichen, ver:<Ort> = Simulator-Version (tag = ETag der Seite, at = seit wann), ping = letzte Schreibprobe,
+  // lag = Version, mit der der Bot zurückliegt, at = seit wann (leer = er liegt nicht zurück)
   `CREATE TABLE IF NOT EXISTS status_note (k TEXT PRIMARY KEY, v TEXT NOT NULL, tag TEXT NOT NULL DEFAULT '', at INTEGER NOT NULL) WITHOUT ROWID`,
   // ein Eintrag je Wechsel; ein Ausfall dauert bis zum nächsten Eintrag desselben Teils. Es zählt die Uhrzeit (at), nicht die Reihenfolge des
   // Eintragens: einen Ausfall der Datenbank kann erst jemand eintragen, wenn sie wieder geht
@@ -70,6 +71,7 @@ const OUTAGES = db => db.prepare(`SELECT l.part, l.state, l.code, l.at, (SELECT 
 const FIRST = db => db.prepare(`SELECT at FROM status_log ORDER BY id LIMIT 1`);
 const VERSION = (db, place, v, tag, at) => db.prepare(`INSERT INTO status_note (k, v, tag, at) VALUES (?1, ?2, ?3, ?4)
   ON CONFLICT(k) DO UPDATE SET v = ?2, tag = ?3, at = CASE WHEN v = ?2 THEN at ELSE ?4 END WHERE v <> ?2 OR tag <> ?3`).bind("ver:" + place, v, tag, at);
+const LAG = (db, v, at) => db.prepare(`INSERT INTO status_note (k, v, at) VALUES ('lag', ?1, ?2) ON CONFLICT(k) DO UPDATE SET v = ?1, at = ?2 WHERE v <> ?1`).bind(v, at);
 // höchstens alle 10 Minuten wirklich etwas schreiben: Lesen kann gehen, während Speichern an einer Grenze hängt
 const PING = (db, now, every = 600000) => db.prepare(`INSERT INTO status_note (k, v, at) VALUES ('ping', '', ?1) ON CONFLICT(k) DO UPDATE SET at = ?1 WHERE at <= ?1 - ?2`).bind(now, every);
 /** Lässt sich gerade etwas speichern? Wirft nie. */
@@ -157,7 +159,7 @@ async function readVersion(env, url, re) {   // "" = ganz gelesen, keine Version
 }
 /** Antworten die Hauptseiten? {ok, tags} */
 async function look(env, base) {
-  const head = async path => { const r = await steady(() => env.ASSETS.fetch(new Request(base + path, { method: "HEAD" }))); return r.status === 200 ? r.headers.get("etag") || "-" : null; };
+  const head = path => steady(async () => { const r = await env.ASSETS.fetch(new Request(base + path, { method: "HEAD" })); if (r.status !== 200) throw new Error("Antwort " + r.status); return r.headers.get("etag") || "-"; });
   const names = Object.keys(PLACES), [start, ...tags] = await Promise.all(["/", ...names.map(n => PLACES[n][0])].map(p => head(p).catch(() => null)));
   return { ok: !!start && names.every((n, i) => tags[i] || n === "core"), tags: Object.fromEntries(names.map((n, i) => [n, tags[i]])) };
 }
@@ -226,8 +228,7 @@ function judge(env, now, d, pagesOk, sim) {
   const others = ["cc", "peak", "bot"], other = v.core ? others.filter(k => v[k] && v[k] !== v.core) : [];
   // Fehlt gerade eine Version, zählt ihr letzter bekannter Stand: Ein Unterschied ist nicht behoben, nur weil niemand nachsehen konnte
   const then = k => k === "bot" ? beat && beat.sim : sim[k] !== "" && (d.notes["ver:" + k] || {}).v, unsure = d.blind || others.some(k => !v[k] && then(k) && then(k) !== v.core);
-  const since = k => { const n = d.notes["ver:" + k]; return n && n.v === v[k] ? n.at : now; };   // seit wann dort diese Version steht
-  const soon = other.join() === "bot" && now - Math.max(since("core"), since("bot")) < BOT_LAG;
+  const { lag } = d.notes, soon = other.join() === "bot" && !(lag && lag.v === v.bot && now - lag.at >= BOT_LAG);
   add("sim", !v.core ? ["unknown", "none"] : other.length ? soon ? ["ok", "bot_soon"] : ["warn", "differs"] : unsure ? ["unknown", "old"] : OK, { v });
 
   const n = d.errs.reduce((a, e) => a + e.n, 0);
@@ -244,9 +245,10 @@ export async function check(env, base, now = Date.now()) {
   if (!d.broken) {
     // Bot und Server trägt das Lebenszeichen ein (saveBeat). Langsam ist kein Ausfall
     const changes = parts.filter(p => own && p.state !== "unknown" && p.id !== "bot" && !p.id.startsWith("srv_")).map(p => p.code === "slow" ? [p.id, "ok", "ok", now] : [p.id, p.state, p.code, now]);
+    const { v } = parts.find(p => p.id === "sim"), lag = v.bot === v.core ? "" : v.bot;
     const news = Object.keys(sim).filter(k => { const n = d.notes["ver:" + k]; return own && sim[k] !== null && pages.tags[k] !== "-" && !(n && n.v === sim[k] && n.tag === pages.tags[k]); });
     try {
-      seen = await steady(() => record(db, changes, [...reads(), ...(own ? [PING(db, now)] : []), ...news.map(k => VERSION(db, k, sim[k], pages.tags[k], now))]));
+      seen = await steady(() => record(db, changes, [...reads(), ...(own ? [PING(db, now)] : []), ...(own && v.core && v.bot && lag !== (d.notes.lag || { v: "" }).v ? [LAG(db, lag, now)] : []), ...news.map(k => VERSION(db, k, sim[k], pages.tags[k], now))]));
     } catch (e) {
       console.log("[status] Speichern: " + (e && e.message));
       d.broken = e && e.message === "timeout" ? "no_answer" : "readonly"; parts = judge(env, now, d, pages.ok, sim);

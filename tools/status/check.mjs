@@ -107,16 +107,19 @@ function judge(p, out, now) {
 }
 
 /** Wann der gemeldete Ausfall x laut Verlauf des Hubs endete, spätestens `until`. 0 = steht dort nicht. Danach kann es weitere gegeben haben, darum
- *  das früheste Ende. Nur die Fehlerzahl schwankt um ihre Grenze: das zählt als ein Ausfall, dort ist es das letzte. */
+ *  das früheste Ende. Nur Fehlerzahl und Füllstand schwanken um ihre Grenze: das zählt als ein Ausfall, dort ist es das letzte. */
+const SWAYS = ["err", "full"];
 function ended(x, log, until) {
-  const state = x.id === "sim" || x.id === "err" ? "warn" : "down", ends = (log || []).filter(o => o && o.part === x.id && o.state === state && Number.isFinite(o.to) && o.to > x.since && o.to <= until).map(o => o.to);
-  return !ends.length ? 0 : x.id === "err" ? Math.max(...ends) : Math.min(...ends);
+  const part = x.id === "full" ? "db" : x.id, state = x.id === "sim" || SWAYS.includes(x.id) ? "warn" : "down";
+  const ends = (log || []).filter(o => o && o.part === part && o.state === state && Number.isFinite(o.to) && o.to > x.since && o.to <= until).map(o => o.to);
+  return !ends.length ? 0 : SWAYS.includes(x.id) ? Math.max(...ends) : Math.min(...ends);
 }
 /** Ist das, was jetzt fehlt, schon ein neuer Ausfall? → Ende des gemeldeten. 0 = derselbe, oder niemand weiß es (kein Verlauf).
  *  Beim Bot ist der Beginn sein letztes Zeichen: ein späteres beweist, dass er dazwischen da war, auch wenn im Verlauf nichts steht. */
 function over(x, look) {
-  const p = look[x.id]; if (!p || p.state !== "down" || x.id === "err") return 0;
-  return ended(x, look.log, p.since) || (x.id === "bot" && p.since > x.since ? p.since : 0);
+  const p = look[x.id]; if (!p || p.state !== "down") return 0;
+  const end = ended(x, look.log, p.since) || (x.id === "bot" && p.since > x.since ? p.since : 0);
+  return SWAYS.includes(x.id) && p.since - end < 24 * HOUR ? 0 : end;   // was schwankt, muss einen Tag lang gut gewesen sein
 }
 
 // ---------- GitHub ----------

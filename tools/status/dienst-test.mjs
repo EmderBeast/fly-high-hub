@@ -189,6 +189,7 @@ const lost = (from, to, code, every = 5 * MIN) => { const l = [], now = Date.now
   const [a, b, c] = await Promise.all([{ ASSETS: { fetch: r => new URL(r.url).pathname === "/peak/" && r.method === "HEAD" && !n++ ? never : fetch(r) } }, { ACCOUNTS_DB: { prepare: w.db.prepare, batch: l => k++ ? w.db.batch(l) : never } }, { ASSETS: { fetch: async r => { if (new URL(r.url).pathname === "/cc/") await slow(3000); return fetch(r); } } }].map(async e => w.get({ e: { ...w.env, ...e } })));
   ok(n === 2 && st(a.p.hub) === "ok/ok" && k > 1 && st(b.p.db) !== "down/no_answer" && st(c.p.hub) === "ok/ok" && w.log("hub").length === 1, "eine Anfrage hängt einmal, oder eine Seite braucht drei Sekunden: kein Ausfall", [n, a.p.hub, k, b.p.db, c.p.hub, w.log("hub")]);
 }
+{ const w = world(), { fetch } = w.env.ASSETS; let n = 0; const s = await w.get({ e: { ...w.env, ASSETS: { fetch: r => new URL(r.url).pathname === "/cc/" && r.method === "HEAD" && !n++ ? new Response("", { status: 503 }) : fetch(r) } } }); ok(n === 2 && st(s.p.hub) === "ok/ok", "eine Seite antwortet einmal mit 503: kein Ausfall", [n, s.p.hub]); }
 { // Hub-Seite
   const w = world({ files: { "/cc/": undefined } }); let s = await w.get(); ok(st(s.p.hub) === "down/page", "fehlt eine Hauptseite: Hub gestört", s.p.hub);
   w.site["/cc/"] = new Error("weg"); s = await w.get(); ok(s.s === 200 && st(s.p.hub) === "down/page", "auch wenn das Holen einen Fehler wirft", s.p.hub);
@@ -207,10 +208,16 @@ const lost = (from, to, code, every = 5 * MIN) => { const l = [], now = Date.now
   w.later(2 * HOUR); await w.beat(FULL); s = await w.get(); ok(st(s.p.sim) === "warn/differs", "nach einem Tag: Hinweis", s.p.sim);
   await w.beat({ ...FULL, sim: N }); s = await w.get(); ok(st(s.p.sim) === "ok/ok" && s.p.sim.v.bot === N, "Bot umgestellt: in Ordnung", s.p.sim);
   await w.beat({ v: "1" }); s = await w.get(); ok(st(s.p.sim) === "ok/ok", "meldet der Bot keine Version, zählen nur die Seiten", s.p.sim);
-  await w.beat(FULL); w.later(25 * HOUR); await w.beat({ ...FULL, sim: V }); s = await w.get(); ok(st(s.p.sim) === "warn/differs", "der Bot hat seit über einem Tag die alte Version: Hinweis", s.p.sim);
+  await w.beat(FULL); await w.get(); w.later(25 * HOUR); await w.beat({ ...FULL, sim: V }); s = await w.get(); ok(st(s.p.sim) === "warn/differs", "der Bot hat seit über einem Tag die alte Version: Hinweis", s.p.sim);
   w.later(20 * MIN); s = await w.get(); ok(st(s.p.sim) === "unknown/old" && s.p.sim.v.bot === null && w.log("sim").at(-1).state === "warn", "dann schweigt er: behoben ist der Unterschied damit nicht, und so steht es auch nicht im Verlauf", [s.p.sim, w.log("sim")]);
   await w.beat({ ...FULL, sim: N }); w.later(20 * MIN); s = await w.get(); ok(st(s.p.sim) === "ok/ok" && s.p.sim.v.bot === null, "hatte er zuletzt die richtige Version, ist alles gleich, auch wenn er schweigt", s.p.sim);
   await w.beat({ v: "1" }); w.site["/peak/"] = ["<html>umgebaut", "p10"]; s = await w.get(); ok(st(s.p.sim) === "ok/ok" && s.p.sim.v.peak === null, "Version nicht zu finden: kein Fehlalarm", s.p.sim);
+}
+{ // Alle 20 Stunden kommt ein neuer Kern, und der Bot bleibt stehen: sein Tag zählt ab dem ersten, nicht ab dem letzten
+  const w = world(), set = n => { const v = "4.64." + n; for (const [p, body] of [["/cc/", `HFH.VERSION = '${v}';`], ["/peak/", `HFH.VERSION = '${v}';`], ["/sim/core/manifest.json", `{"version": "${v}"}`]]) w.site[p] = [body, `n${n}-${p}-${worlds}`]; return v; }, seen = [];
+  await w.beat(FULL); await w.get(); for (let i = 1; i < 4; i++) { set(i); await w.beat(FULL); seen.push(st((await w.get()).p.sim)); w.later(20 * HOUR); } await w.beat(FULL); seen.push(st((await w.get()).p.sim));
+  await w.beat({ ...FULL, sim: "4.64.2" }); seen.push(st((await w.get()).p.sim)); await w.beat({ ...FULL, sim: "4.64.3" }); seen.push(st((await w.get()).p.sim)); w.later(30 * HOUR); set(4); await w.beat({ ...FULL, sim: "4.64.3" }); seen.push(st((await w.get()).p.sim));
+  ok(seen.join() === "ok/bot_soon,ok/bot_soon,warn/differs,warn/differs,ok/bot_soon,ok/ok,ok/bot_soon", "der Bot bleibt stehen, während jeden Tag ein neuer Kern kommt: nach einem Tag ein Hinweis. Rückt er nach, beginnt sein Tag neu", seen);
 }
 { // Peak-Seite hat eine andere Version, und beim nächsten Mal lässt sie sich nicht lesen
   const w = world(), { fetch } = w.env.ASSETS; await w.beat(FULL); await w.get(); w.site["/peak/"] = ["HFH.VERSION = '4.63.293';", "px1-" + worlds]; let s = await w.get(); const one = st(s.p.sim);

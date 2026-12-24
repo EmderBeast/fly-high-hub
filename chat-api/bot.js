@@ -40,7 +40,7 @@ export async function isBot(req, env) {
   if (age > STALE && !(await take(db, await anon(req, db, "isbot"), "isbot", 60, TEN_MIN) && await take(db, "all", "isbot", 600, TEN_MIN))) return false;
   let me = null, no = false;
   try {
-    const r = await fetch(discordBase(env) + "/api/users/@me", { headers: { authorization: "Bot " + m[1] }, signal: AbortSignal.timeout(2500) });   // hängt es, gilt dasselbe wie bei keiner Antwort
+    const r = await fetch(discordBase(env) + "/api/users/@me", { headers: { authorization: "Bot " + m[1] }, signal: AbortSignal.timeout(age <= STALE ? 2500 : 10000) });   // ohne frühere Bestätigung lohnt sich Warten
     if (r.ok) me = await r.json(); else no = r.status === 401 || r.status === 403;
   } catch (e) { /* Discord nicht erreichbar */ }
   if (me && me.bot && String(me.id) === String(env.DISCORD_CLIENT_ID)) {
@@ -48,5 +48,6 @@ export async function isBot(req, env) {
     return note(th, true, TEN_MIN);
   }
   if (no && age <= STALE) await db.prepare(`DELETE FROM bot_token WHERE th = ?`).bind(th).run();   // Token getauscht: der alte gilt nirgends mehr
-  return note(th, !me && !no && age <= STALE, 60e3);
+  if (!me && !no) return age <= STALE && note(th, true, 60e3);   // keine Antwort ist keine Ablehnung: gemerkt wird sie nicht
+  return note(th, false, 60e3);
 }
