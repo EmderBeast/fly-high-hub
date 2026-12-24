@@ -397,10 +397,12 @@ for (const t of ["+1000 on all 7 Basic Stats", "+45 % on average", "+160 % at mo
 assert.ok(SRC.open.length >= 3 && Object.values(SRC.c).flatMap((x) => Object.values(x)).every((r) => r[0] !== "obs" || SRC.open.includes(r[5])), "Spielerbeobachtungen müssen als unbestätigt gekennzeichnet sein");
 // "Why this team works": der Hinweis muss zur Karte darüber gehören (Karten ohne Punkteanteil haben eine Überschrift ohne "· 5.0 % of points")
 const idOf = new Map(RAW.characters.map((c) => [low(c.name), c.id]));
-let nTeam = 0;
+let nTeam = 0, nGanz = 0;
 for (const c of DATA.chunks.filter((x) => x.kind === "cc-team" && /why it works/.test(x.title))) {
   let id = 0;
   for (const l of c.text.split("\n").slice(3)) {
+    // Gründe für das ganze Team (seit 24.12.2026) stehen vor der ersten Karte: ein "•" darf nie unter einer Karte landen
+    if (/^(The team as a whole|Player by player|Each number is what|• )/.test(l)) { assert.ok(!id, `${c.title}: „${l.slice(0, 60)}“ steht unter einer Karte`); nGanz += l.startsWith("• "); continue; }
     if (!l.startsWith("› ")) { id = idOf.get(low(l.split(" · ")[0])) || 0; assert.ok(id || /^Why this team works/.test(l), `${c.title}: Karte „${l}“ nicht erkannt`); continue; }
     const p = l.match(/^› (Skill|Resonance) (\d)/); if (!p) { assert.ok(!l.includes("→")); continue; }
     const want = facts(SRC.c[id][p[1][0] + p[2]])[0]; nTeam += !!want;
@@ -408,6 +410,7 @@ for (const c of DATA.chunks.filter((x) => x.kind === "cc-team" && /why it works/
   }
 }
 assert.ok(nTeam > 5, `nur ${nTeam} Hinweise in den Team-Begründungen`);
+assert.ok(nGanz >= 20, `nur ${nGanz} Gründe für ganze Teams`);
 const all = JSON.stringify(bot);
 assert.ok(!SRC.auto.some((n) => all.includes(n) || all.includes(SRC.en[n])), "automatischer Hinweis im Wissen");
 assert.ok(!/(?<!instead of )\+ ?500 (basic stats|grundwerte)/i.test(all), "Lev Haiba (Term-End): irgendwo stehen noch +500 Grundwerte für [Scoring Ace]");
