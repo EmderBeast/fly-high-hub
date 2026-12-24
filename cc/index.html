@@ -39,7 +39,7 @@ try{new MutationObserver(function(){var b=document.getElementById('x3nav');if(b)
 <!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1"><style>:root{color-scheme:light}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style><style id="botbox-extra">.ai-bdauto { flex: none; padding: 6px 10px; border-radius: 8px; background: var(--surface-2, rgba(255,255,255,.06)); font-weight: 700; white-space: nowrap; } .botbox h5.botsub { margin: 12px 0 2px; font-size: .95em; } .botbox .botwarn { margin: 6px 0 10px; padding: 8px 12px; border-radius: 8px; border: 1px solid rgba(245,180,0,.55); background: rgba(245,180,0,.12); font-size: .92em; line-height: 1.45; } .botbox .attn::before { content: "\26A0\FE0E"; color: #f5b400; font-size: 1.25em; font-weight: 700; margin-right: 6px; vertical-align: -1px; } .botbox ol.botsteps { padding-left: 22px; margin: 4px 0; } .botbox ol.botsteps li { margin: 3px 0; }</style></head><body>
 
 <script>/* cc-schlank: Sprachen. English and Deutsch are in the page; the file of a saved Français, Español or Português loads here, before the page script */
-(function () { var F = window.HFH_LANGFILES = {es: 'data/i18n_es.d535454b70.js', fr: 'data/i18n_fr.58d7d99d8f.js', pt: 'i18n/pt.js?v=3'}, o, s;
+(function () { var F = window.HFH_LANGFILES = {es: 'data/i18n_es.2e8a00f3ce.js', fr: 'data/i18n_fr.2d08c0a809.js', pt: 'i18n/pt.js?v=3'}, o, s;
   try { o = (localStorage.getItem('hfhcc:lang') || '').split('|'); s = localStorage.getItem('hfh:lang'); } catch (e) { return; }
   if (F[o[0]] && (!(s === 'de' || s === 'en') || o[1] === s)) document.write('<script src="' + F[o[0]] + '"><\/script>'); })();</script>
 <meta charset="utf-8">
@@ -1799,6 +1799,7 @@ body {
 .hbar h1 { font-style: italic; font-weight: 800; color: #fff; text-shadow: var(--g-edge); padding-right: 108px;
   background: url(data:image/webp;base64,UklGRjADAABXRUJQVlA4WAoAAAAQAAAArAAAJAAAQUxQSIwCAAABoHNreyLJeTQNA0tNy9xneGahV8vMzLxrZmZmVdmTGkPmH8B2xHZEITPbKYYKtKe/L/nyiJgA1N3JaOJLAKNBfgSg6uXz9eZFG+clWXtZSuoVnd7rNmwsA1coTEuGFHr0QjQxAKzNZFsBJnt53altjCa+DdB7jeycBjB+UNbv9N62YSMw/rJMdMsMoNznxaMT9UI0MQBszGQbAZpeXnVKHR3HooX/vgnQG9q974wXuNTLm2h3dPxgQzO5TqGeDCqU9Z6JJp4NsDfIFjnn3NyWrI76BdHEZwEW3ik7gHOu3pLNQ703mvhNCZh6p+w6cK6nJRtF/30btiR3KgwlLYWKXogmBoCNWZa1d9ttmwCme/HymahvjCa+DTDjFgWAnoWyeSW9t23YCDTOyWSNpNeLR3pQD9HEALA1k80HaHh5FfWN0cS3ATZmojtOA/Qsl/WW9aKJf5AG2VUTk+UK3ai/bMPh5Jw8tJ3ned4LMOSFS5cu7Ub9smjiYwDbbpatmwjMWCybUVSbG038HihOuzmX3HvlRHDdI166ZLgL9a9s6AMmXnmv6OZpRegaaolGu53a/dHEu4HyujyX3LwNKE/38hmor4omfgRQy2XnANS8fBD9r034bV5yXWj3njNWEq+I+rSn/zbheA9wOMiGAJoKFbXS3mjiW0Dn9DHZUYCKlzdRn/q5DSVg+tUKpF4R/Y+jhX/tKMH0nWOyoaSpUNG76n8THiyVYOOY7ChAxcubqC+OJn4GlMtB/MBVAF1ePoL+5zYMJlcoNJIRhS69p6OJ5wMcDvIWwHwvr6N+MJr4CkBvkJ8PUPPyftRnfW7Cj4NA43rZ9U2g6OWjE/QejyaeA3Dx47JhgGkKFfQBVlA4IH4AAABQBQCdASqtACUAPjEYi0QiIaEQhAAgAwS0gdgPQnQAAEWolXmsNSejra3eAS86dVq9IAAA/upFDc//5xL7Ie+TwP//7p6/7T1/2nr+Xpv40DSCzsGhlwshIoNdmvkto8UAJwtaO6hv4SXL7DKju4SlrrdRlvSqkFunYtg4AAA=) right center / 92px auto no-repeat; }
 @media (max-width: 640px) { .hbar h1 { padding-right: 0; background: none; } }
+@media (max-width: 860px) { .hbar { background-color: #0b1c27; } }   /* it sticks to the top there: the text below must not shine through */
 
 /* panels: dark glass with a teal edge */
 .panel { background: rgba(10, 25, 35, .84); border-color: rgba(99, 212, 226, .22); box-shadow: 0 10px 26px rgba(0, 0, 0, .32);
@@ -10399,7 +10400,7 @@ HFH.POT_GUIDE = {date: '18.12.2026', ver: '4.63.308', tieN: 0, groups: {"Power":
 // off() if the note was closed or, with 'still' and 'soft' (it works without them too, the note goes away by itself), if a download failed
 // ('still': also if there is no answer for 20 seconds). HFH.need.close(own): the note over the page that was opened with this last argument is not
 // wanted any more, it goes away without again() and off(). HFH.lazy(key, low, true) starts a hanging download anew.
-HFH.lazy = (function () { const files = {POT_WHY: 'data/potguide_why.2bd3780fff.js', CHANGELOG: 'data/changelog.e4861d77a5.js', P3D: 'data/play3d.bee74717c6.js', SOON_X: 'data/soon_extra.64e8fc24be.js', X_UI: 'data/ui.d0ceeddda3.js', X_CSS: 'data/style.a665fbe488.css', X_PLAY: 'data/play.b0da8ebec0.js', X_WHY: 'data/why.a1e623277a.js', X_TIER: 'data/tierlisten.346029de55.js', X_GUIDE: 'data/guide.277c057663.js', X_FIT: 'data/fit.f1c3b50652.js', X_READ: 'data/potread.6d2740ffba.js', X_SOON: 'data/soon.87f8ad4e6e.js'}, jobs = {};
+HFH.lazy = (function () { const files = {POT_WHY: 'data/potguide_why.2bd3780fff.js', CHANGELOG: 'data/changelog.e4861d77a5.js', P3D: 'data/play3d.bee74717c6.js', SOON_X: 'data/soon_extra.0eddfca6a9.js', X_UI: 'data/ui.3cc3186c9d.js', X_CSS: 'data/style.95a4c88d3c.css', X_PLAY: 'data/play.b0da8ebec0.js', X_WHY: 'data/why.a1e623277a.js', X_TIER: 'data/tierlisten.346029de55.js', X_GUIDE: 'data/guide.277c057663.js', X_FIT: 'data/fit.f1c3b50652.js', X_READ: 'data/potread.6d2740ffba.js', X_SOON: 'data/soon.801cbf92cc.js'}, jobs = {};
   // the file is gone (404): since this page was opened a newer one went online, with new file names (e.old: load the page again)
   const get = (k, o) => fetch(files[k], o).then(r => { if (r.ok) return r.text(); const e = new Error('load ' + k); e.old = r.status === 404; throw e; });
   // a script: fetched first (that says why it fails and can be stopped), then run from the browser's cache
@@ -11030,6 +11031,7 @@ const D = {
   'Ein Sammlungs-Bond braucht alle seine Spieler im Konto. Gibt es einen davon in Global noch nicht, zählt der Bond in Global-Matches nicht. Bonds, die es nur in Japan gibt, zählen nur dort. Rechnet der Simulator die Stufen aus deinen eigenen Spielern, gelten diese Stufen. Aus: alle zählen überall (bis 4.63.322).': ['A collection bond needs all its players on the account. If one of them does not exist in Global yet, the bond does not count in Global matches. Bonds that only exist in Japan count only there. When the simulator works the levels out from your own players, those levels apply. Off: all of them count everywhere (up to 4.63.322).'],
   'nur in Japan': ['only in Japan'],
   'noch nicht in Global': ['not in Global yet'],
+  'zählt hier nicht, kommt erst später': ['does not count here, comes out later'],
   'Ohne Ausdauer keine Skills (Karte startet den Ballwechsel bei 0)': ['No skills without stamina (card starts the rally at 0)'],
   'Spieltabelle: Jeder Skill braucht eine Mindest-Ausdauer seines Besitzers, auch passive Skills. Startet eine Karte einen Ballwechsel mit 0 Ausdauer, lösen ihre Skills mit Bedarf nicht aus: Skills, Resonanzen, ihre Memory und ihr Anteil an Bonds. Was schon gesetzt ist, bleibt. Coach und Potential-Sets laufen weiter. Näherung je Karte und Platz. Quelle: 48 nachgespielte Club-Contest-Mitschnitte, 0 von 320 Gegenfälle. Teams mit Auswechslungen merken nichts. Aus: Skills wirken auch bei 0 Ausdauer (bis 4.63.315).': ['Game table: every skill needs a minimum stamina of its owner, passive skills too. If a card starts a rally with 0 stamina, its skills with a need do not trigger: skills, resonances, its memory and its share of bonds. What is already set stays. Coach and potential sets go on. Approximation per card and slot. Source: 48 replayed Club Contest captures, 0 of 320 counter cases. Teams with substitutions notice nothing. Off: skills also work at 0 stamina (up to 4.63.315).'],
   'Zwei bereite Block-Ults: Zufall, wer den Block anführt': ['Two ready block Ultimates: random block leader'],
@@ -12406,7 +12408,11 @@ const baseName = n => n.replace(/\s*\(.*\)\s*$/, '').trim();
 // us (Global only): Ushijima and Shirabu (Blazing Beach) already with their JP values
 const VER = {v: store.get('gameVer', 'gl') === 'jp' ? 'jp' : 'gl', us: store.get('gameVerUS', false) === true};
 let VD = null;
-const verCC = cc => { cc.region = VER.v; cc.jpUS = VER.v === 'gl' && VER.us; return cc; };
+// the state of "Bald in Global" (HFH.soonView below); declared here because save and verCC run from the start
+let SOONV = null;
+// While that view is on, everything counts with the values of the coming Global (region 'glf'), as its timeline does: with 'gl' the collection bonds of cards Global gets later
+// are off and the teams come out lower than the score written above them
+const verCC = cc => { cc.region = SOONV ? 'glf' : VER.v; cc.jpUS = !SOONV && VER.v === 'gl' && VER.us; return cc; };
 const ch = id => (VD || (VD = HFH.regionData(D, null, verCC({})))).charById[id];
 const vChars = () => (ch(0), VD.characters);   // all cards with the version's values
 const inVer = id => VER.v === 'jp' || HFH.isGlobal(id);
@@ -12893,8 +12899,6 @@ function syncRoster() {
 const curKey = () => JSON.stringify([simTeam(), S.cc]);
 const isStale = () => !!(S.result && S.resultKey && S.resultKey !== curKey());
 const syncStale = () => { const n = document.getElementById('staleNote'); if (n) n.hidden = !isStale(); };
-// the soon view's state (HFH.soonView below); declared here because save runs from the start
-let SOONV = null;
 // 23.12.2026: Hat ein anderes Fenster gespeichert, gilt sein Stand: dieses lädt neu, statt ihn mit seinem alten zu überschreiben. Steht hier noch ein
 // Ergebnis, fragt eine Leiste. Bis zur Antwort speichert dieses Fenster nichts. Nur ein anderer offener Reiter ist kein neuer Stand.
 let foreign = false, foreignDirty = false;   // dirty: hier wurde seitdem etwas geändert, das noch nirgends steht
@@ -12963,8 +12967,10 @@ function simTeamOf(T) {
     // the substitution settings (06.11.2026): the server from the bench (both on the team, same position) and Auto-Wechsel
     serveSub: serveSubOk(T) ? {out: +T.serveSub.out, in: +T.serveSub.in} : null, autoSwitch: !!T.autoSwitch,
     coach: T.coach && T.coach.id ? {id: +T.coach.id, lv: +T.coach.lv || 3, level: HFH.coachLevel(T.coach), basic: +T.coach.basic || null, pas: (T.coach.pas || []).map(x => x ? {pos: x.pos, t: x.t, v: x.v} : null), target: T.coach.target === 'random' ? 'random' : +T.coach.target} : null,
-    bondStar: +T.bondStar || 5, bondStars: bondStarsFor(T), specialty: T.specialty || 'auto', cheer: HFH.cheerTeam(S.cheer), collLv: collOf().def, collLvs: collOf().lv, collAuto: collOf().auto, collScan: !!collOf().scan};
+    bondStar: +T.bondStar || 5, bondStars: bondStarsFor(T), specialty: T.specialty || 'auto', cheer: HFH.cheerTeam(S.cheer), collLv: collOf().def, collLvs: collFor(T), collAuto: collOf().auto, collScan: !!collOf().scan};
 }
+// "Bald in Global": only the bonds of this team's players. The whole list gets shorter with every step of the timeline, and an unchanged team asked for a new simulation (24.12.2026)
+const collFor = T => { const lv = collOf().lv; if (!SOONV) return lv; const ids = new Set(teamMembers(T).map(p => +p.id)); return Object.fromEntries((D.collections || []).filter(b => b.id in lv && Object.keys(b.chars).some(id => ids.has(+id))).map(b => [b.id, lv[b.id]])); };
 // ---------------------------------------------------------------- team bond stars (05.11.2026)
 // Every team bond (partners together on the court, like After-School) has its own stars 1 to 5, like in the game. They belong
 // to the account (profile) like the collection bond levels and count in every team. A bond without its own stars uses the
@@ -13008,12 +13014,16 @@ const collWho = () => {
   return id => tm.get(id) || (own.has(id) ? S.roster[id] || {lv: 80} : !off.has(id) && !rar.includes((ch(id) || {}).rarity) && S.roster[id]) || null;
 };
 const collAutoNow = () => { const who = collWho(); return who && HFH.collAutoFrom(who); };
-const collOf = () => isFixedTab(S.teams && S.teams[S.cur]) || ((S.teams && S.teams[S.cur]) || {}).solo === 'full' ? {def: 5, lv: {}, auto: null} : Object.assign({}, S.coll, {auto: collAutoNow()});
+const collSoon = () => (SOONV && S.teams && S.teams[S.cur] && SOONV.coll && SOONV.coll[S.teams[S.cur].fixed]) || {};   // "Bald in Global": the bonds that are not possible yet at that point
+const collOf = () => isFixedTab(S.teams && S.teams[S.cur]) || ((S.teams && S.teams[S.cur]) || {}).solo === 'full' ? {def: 5, lv: collSoon(), auto: null} : Object.assign({}, S.coll, {auto: collAutoNow()});
+// which collection bonds can count (rule collOut), told apart as the match does it (Sim: D.glf, debJp): the rating, "Stats Info" and the list of the bonds ask here
+const collSrv = () => { const glf = S.cc.region === 'glf'; return {glf, jp: S.cc.region === 'jp' || (glf && HFH.debuffJpTeam(S.team))}; };
 // 4.63.103: no cheer Stat Buff in here. The game's Stats Info and Player Rating of a player do not hold the cheer collection
 // (client TeamPlayerCalculator.CalcAttr: level, training, potentials, resonance, memory, collection bonds, gallery); the cheers
 // are their own line "Cheer" in the Team Rating. Checked on Korai (Winter Sports), 11.11.2026: game 31621, page 31612 without
 // the cheers, 32949 with them (the page showed 32943). In the match the cheer Stat Buff still counts (engine).
-const ratingCtx = () => { return {collLv: collOf().def, collLvs: collOf().lv, collAuto: collOf().auto, collScan: !!collOf().scan, collOut: S.cc.collOut, jp: VER.v === 'jp', training: S.cc.training !== false, gallery: S.cc.gallery}; };
+// staticStats knows no 'glf': there every bond of the common list counts, which is what collOut: false says
+const ratingCtx = () => { const C = collOf(), v = collSrv(); return {collLv: C.def, collLvs: C.lv, collAuto: C.auto, collScan: !!C.scan, collOut: v.glf && !v.jp ? false : S.cc.collOut, jp: v.jp, training: S.cc.training !== false, gallery: S.cc.gallery}; };
 const ratingOf = pl => { try { return pl ? HFH.rating(pl, ratingCtx()) : null; } catch (e) { return null; } };
 const starterList = () => [...Object.values(S.team.slots), S.team.libero].filter(Boolean);
 
@@ -13248,6 +13258,7 @@ function setVer(v, us, focus) {
   const de = HFH.LANG === 'de', pt = HFH.LANG === 'pt';
   // a run in progress was started with the other version's values
   if (S.running || AI.run || aiAll || IMP.run) { toast(de ? 'Erst die laufende Berechnung abwarten' : pt ? 'Aguarde o cálculo em andamento' : 'Wait for the running calculation first', '', true); return; }
+  if (HFH.soonOff) HFH.soonOff();   // "Bald in Global" belongs to neither version: back to the profile from before first (24.12.2026, the view broke off with an error)
   save(); const was = VER.v; VER.v = v; VER.us = us; VD = null; store.set('gameVer', v); store.set('gameVerUS', us); verCC(S.cc);
   for (const pr of Object.values(S.profiles)) visibleCur(pr);
   loadProfile(); oppForTab();
@@ -13281,6 +13292,7 @@ function newAccountProfile() {
 function switchAccount(id) {
   if (id === S.accounts.cur) return true;
   if (!S.accounts.data[id] || switchLock()) return false;
+  if (HFH.soonOff) HFH.soonOff();   // under the open view "Bald in Global" the account left behind was written over the new one on closing (24.12.2026)
   save();
   S.accounts.data[S.accounts.cur] = S.profiles.mine;
   S.profiles.mine = S.accounts.data[id]; delete S.accounts.data[id];
@@ -13341,7 +13353,8 @@ function bindAccMenu(root) {
 const switchLock = () => { if (foreign) { if (!takeForeign()) foreignBar(); return true; } return searchLock(); };
 const searchLock = () => { if (!aiAll) return false; toast('Die Suche läuft noch', 'Sie baut gerade in diesem Reiter. Warte, bis sie fertig ist, oder tipp im Team Coach auf „Abbrechen“.'); return true; };
 function switchProfile(k) {
-  if (k === S.prof || !S.profiles[k] || searchLock()) return;
+  if ((k === S.prof && !SOONV) || !S.profiles[k] || searchLock()) return;
+  if (SOONV) { HFH.soonOff(); if (k === S.prof) return; }   // "Bald in Global" lies over the own profile: left open, nothing was saved any more (a copied or imported team was gone after a reload)
   save(); S.prof = k; loadProfile(); oppForTab();
   S.sel = {kind: 'slot', idx: 1}; S.picking = false; S.result = null; S.resultKey = null; S.lastAvg = 0; S.runTok = (S.runTok || 0) + 1; teamEdit = false;
   AI.res = null; // the Team Coach's suggestions were made for the other profile's team and inventory
@@ -13805,11 +13818,13 @@ function renderNav() {
 }
 function setNav(k, scroll) {
   if (k !== 'lineup' && PS.open) { PS.open = false; PS.menu = false; PS.target = null; }
+  // 24.12.2026: inventory and potential calculator are about your own account. In "Beste Teams" and "Bald in Global" they were empty, and a piece added there was gone after a reload
+  // The view ends first, also when it is switched on but still loads its data: it would start underneath the inventory a moment later
+  if (k === 'inv' || k === 'rcalc') { if (HFH.soonOff) HFH.soonOff(); if (S.prof === 'best') switchProfile('mine'); }
   S.tab = k; rlistAsk = 0; ioAsk = null; subPick = null; apick = null; renderNav(); renderSide();
   // every page but the lineup stands alone (no court next to it), so it starts at the top like the lineup
   if (PHONE() || k !== 'lineup' || scroll) window.scrollTo(0, 0);
   tutAuto(k);
-  if (k === 'rcalc' && S.prof === 'best') toast('Potential-Rechner gesperrt', 'Du bist in „Beste Teams“. Wechsle oben zu „Mein Account“.');
 }
 function openNav() {
   document.body.classList.add('navopen'); $('#navShade').hidden = false; $('#navBtn').setAttribute('aria-expanded', 'true');
@@ -14512,6 +14527,7 @@ function scanImport(o) {
 // bonds (team bond stars) and cheers.
 function accountImport(o) {
   if (!o || +o.hfhscan !== 1) throw new Error('Keine Scan-Datei des HFH-Bots');
+  if (HFH.soonOff) HFH.soonOff();   // "Bald in Global" puts the old bonds, cheers and coaches back when it closes: close it first, or that part of the import is lost
   plain(o);
   const pr = S.profiles.mine, msg = [], uid = () => aiUid();
   if (S.prof === 'mine') syncRoster();
@@ -15839,31 +15855,34 @@ function renderAll() { renderVer(); renderNav(); renderCourt(); renderSide(); re
 // 05.12.2026 (the user: "ich wollte das es gleich aussieht"): "Bald in Global" (src/soon.js) shows its teams on the real court,
 // read-only like the tabs of "Beste Teams": one tab per Club Contest week (s_receive …), the team of the chosen release point.
 // While it is on, the page runs as the profile "Beste Teams" (its cheers, collection and coaches), nothing is saved, and the
-// state from before comes back when it is turned off. HFH.soonView(tabs, opp): tabs = [{opp, name, team, why, title, fit}] or null.
+// state from before comes back when it is turned off. HFH.soonView(tabs, opp): tabs = [{opp, name, team, why, title, fit, at}] or null.
+// at: the chosen release point. The collection bonds with a card that comes out later do not count (the timeline measures each team at its first point).
 const SOON_OPPS = ['receive', 'power', 'quick', 'block'];
 HFH.soonView = function (tabs, opp) {
   if (!tabs) {
     if (!SOONV) return false;
-    const st = SOONV.stash; SOONV = null;
+    const st = SOONV.stash; SOONV = null; VD = null;
     for (const k of SOON_OPPS) delete FIXED['s_' + k];
-    Object.assign(S, st); renderAll(); return true;
+    Object.assign(S, st); S.runTok = (S.runTok || 0) + 1; renderAll(); return true;   // a simulation that still runs belongs to the view's team, its score must not land under the own one
   }
-  const sig = JSON.stringify(tabs.map(t => [t.opp, t.key]));
+  const sig = JSON.stringify(tabs.map(t => [t.opp, t.key, t.at]));   // at too: the same team can stand for several points, and with each one the bonds change
   if (SOONV && SOONV.sig === sig) return false;
   if (!SOONV) {
     const pr = S.profiles.best;
     SOONV = {stash: {prof: S.prof, teams: S.teams, cur: S.cur, team: S.team, teamName: S.teamName, result: S.result, resultKey: S.resultKey, sel: S.sel, picking: S.picking,
       roster: S.roster, cheer: S.cheer, coll: S.coll, bstar: S.bstar, coachCfg: S.coachCfg, coaches: S.coaches, cc: clone(S.cc), oppBack: S.oppBack}};
     S.prof = 'best'; S.roster = pr.roster; S.cheer = pr.cheer; S.coll = pr.coll; S.bstar = pr.bstar; S.coachCfg = pr.coachCfg; S.coaches = pr.coaches;
+    S.cc = verCC(clone(S.cc)); VD = null;   // "Simulieren" here counts like the timeline (24.12.2026)
   }
   const was = S.teams && S.teams[S.cur] && S.teams[S.cur].fixed, keep = {};
   if (SOONV.sig) S.teams.forEach(t => { keep[t.fixed] = t; });
-  SOONV.sig = sig; SOONV.why = {}; SOONV.title = {}; SOONV.fit = {};
+  SOONV.sig = sig; SOONV.why = {}; SOONV.title = {}; SOONV.fit = {}; SOONV.coll = {}; SOONV.at = {};
   S.teams = tabs.map(x => {
     const k = 's_' + x.opp, src = x.team;
     FIXED[k] = {name: x.name, v: 0, opp: x.opp, team: () => { const t = clone(src); migrateTeam(t); fixMems(t); t.setterSlot = 'auto'; return t; }};
     if (x.why) { SOONV.why[k] = x.why; SOONV.title[k] = x.title || x.name; }
     if (x.fit) SOONV.fit[k] = x.fit;
+    SOONV.coll[k] = x.at == null ? {} : Object.fromEntries(((HFH.DATA && HFH.DATA.collections) || []).filter(b => Object.keys(b.chars).some(id => HFH.SP_ORDER.indexOf(+id) > x.at)).map(b => [b.id, 0])); SOONV.at[k] = x.at;
     const old = keep[k];
     return old && old.key === x.key ? old : {name: x.name, team: FIXED[k].team(), fixed: k, v: 0, key: x.key};
   });
@@ -15881,7 +15900,8 @@ HFH.soonCur = () => SOONV && S.teams[S.cur] && S.teams[S.cur].fixed ? S.teams[S.
 const PS = {open: false, pos: 'all', q: '', sort: 'rating', dir: -1, rar: new Set(), glob: false, menu: false, target: null};
 const PS_TABS = [['all', 'Alle'], ['MB', 'Middle Blocker'], ['WS', 'Wing Spiker'], ['OP', 'Opposite Hitter'], ['Li', 'Libero'], ['S', 'Setter']];
 const PS_SORT = [['rating', 'Rating'], ['rarity', 'Seltenheit'], ['level', 'Level']];
-const psRates = new Map(); // rating per character, kept while his saved settings stay the same
+const psRates = new Map(); // rating per character, kept while his saved settings and everything else that counts for a rating (collection bonds, version, gallery, training) stay the same
+let psCtx = '';
 function psRate(c) {
   const pl = S.roster[c.id] || null, key = pl ? JSON.stringify(pl) : '-';
   const hit = psRates.get(c.id); if (hit && hit.key === key) return hit.v;
@@ -15932,6 +15952,7 @@ function psMenuHtml() {
 }
 function psRender() {
   let el = document.getElementById('psel');
+  { const k = JSON.stringify(ratingCtx()); if (k !== psCtx) { psCtx = k; psRates.clear(); } }   // 24.12.2026: after a switch of the version the strip kept the ratings of the other one
   if (!PS.open || S.tab !== 'lineup') { if (el) el.remove(); document.body.classList.remove('ps-open'); return; }
   const keepX = el ? (el.querySelector('.ps-row') || {}).scrollLeft || 0 : 0, keepQ = el && document.activeElement && document.activeElement.classList.contains('ps-q');
   if (!el) { el = document.createElement('div'); el.id = 'psel'; el.className = 'psel'; el.setAttribute('role', 'region'); el.setAttribute('aria-label', 'Spielerauswahl'); document.body.appendChild(el); }
@@ -16237,7 +16258,7 @@ setTimeout(() => { if (!TUT && !S.modal && !document.getElementById('play')) new
     b.addEventListener('click', () => { set('true'); window.scrollTo(0, 0); open(); });
   };
   const mo = new MutationObserver(draw);
-  H.soonOff = () => set('false'); // a team handed over by the hub (cc/scantake.js) ends the view before it is there; its own soonOff comes with data/soon.*.js
+  H.soonOff = () => { H.need.close('soon'); set('false'); }; // a team handed over by the hub (cc/scantake.js) ends the view before it is there; its own soonOff comes with data/soon.*.js
   H.soonDa = () => { mo.disconnect(); court.querySelectorAll('.pf-soon').forEach(x => x.remove()); }; // data/soon.*.js calls this first, then draws its own
   mo.observe(court, {childList: true}); draw();
   try { if (JSON.parse(localStorage.getItem('hfhcc.soon'))) open(); } catch (e) { /* no storage */ }
