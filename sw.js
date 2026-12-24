@@ -66,9 +66,18 @@ button{border:0;background:#ff9a2e;color:#14130f}a{border:1px solid #3b6a80;colo
 <script>(function () { var T = ${JSON.stringify(OFFLINE)}, l = "en", q = function (s) { return document.querySelector(s); };
   try { l = localStorage.getItem("hfh:lang") === "de" ? "de" : localStorage.getItem("hfhtools:lang") || "en"; } catch (e) {} var t = T[l] || T.en;
   document.documentElement.lang = T[l] ? l : "en"; document.title = t[0] + " · Fly High Hub"; q("h1").textContent = t[0]; q("p").textContent = t[1]; q("button").textContent = t[2]; q("a").textContent = t[3];
-  q("button").addEventListener("click", function () { location.reload(); });
-  // „online“ heißt nur: es gibt ein WLAN. Erst neu laden, wenn der Hub wirklich antwortet (no-store geht am Service Worker vorbei)
-  addEventListener("online", function () { fetch("/robots.txt", { cache: "no-store" }).then(function (r) { if (r.ok) location.reload(); }, function () {}); }); })();</script>`,
+  // Im Rahmen der Hülle (hub/shell.js): die ganze Hülle neu laden, dann gilt wieder die Adresse oben (Team-Link, Karte, Video)
+  var f = null, o = null; try { f = window.frameElement; o = f && top.location; } catch (e) {}
+  function neu() { (o || location).reload(); }
+  q("button").addEventListener("click", neu); if ((o || location).pathname === "/" && /^(#wiki(\\/home)?)?$/.test((o || location).hash)) q("a").remove();   // die Startseite selbst fehlt
+  // „online“ heißt nur: es gibt ein WLAN. Neu geladen wird, sobald der Hub wirklich antwortet (no-store geht am Service Worker vorbei),
+  // nur für die Seite, die der Spieler gerade sieht. Der Abstand wächst von 4 auf 60 Sekunden, online und Zurückkommen fragen gleich nach
+  var w = 2500, z = 0;
+  function spaeter() { clearTimeout(z); w = Math.min(w * 1.6, 60000); z = setTimeout(nach, w); }
+  function nach() { clearTimeout(z); if (document.hidden || f && !f.classList.contains("on")) return spaeter();
+    fetch("/robots.txt", { cache: "no-store" }).then(function (r) { if (r.ok && !r.redirected) neu(); else spaeter(); }, spaeter); }
+  function gleich() { w = 1000; nach(); }
+  addEventListener("online", gleich); document.addEventListener("visibilitychange", function () { if (!document.hidden) gleich(); }); spaeter(); })();</script>`,
     { status: 503, headers: { "content-type": "text/html; charset=utf-8", "cache-control": "no-store" } });
 }
 // Gespeicherte Antwort suchen: erst genau, dann ohne ?… (z. B. "/?app=1" findet "/")

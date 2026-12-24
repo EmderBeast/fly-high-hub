@@ -220,7 +220,8 @@ def play3d(s, files):
         fp = os.path.join(ROOT, files.get('P3D', '-'))
         if os.path.exists(fp):
             with open(fp, encoding='utf8', newline='') as f:
-                adressen3d(f.read().split('\n', 1)[1], files)
+                text = f.read().split('\n', 1)[1]
+            adressen3d(text, files)   # erst nach dem Schließen: put() löscht die alte Datei, unter Windows geht das nur dann
         return s
     z = s.find(P3_Z, a)
     text = s[a + 1:z] if z > a else ''

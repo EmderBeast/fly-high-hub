@@ -403,13 +403,14 @@
     if (i >= 0 && PAGES[id][i]) sub[id] = PAGES[id][i];
   }
   function frameHash(id, h) { try { frames[id].contentWindow.location.hash = h; return true; } catch (e) { return false; } }
-  // Statt der App liegt die Offline-Seite im Rahmen (sw.js: diese App ist noch nicht gespeichert). Sie lädt von selbst neu, sobald das Netz da ist
+  // Statt der App liegt die Offline-Seite im Rahmen (sw.js: diese App ist noch nicht gespeichert). Ist das Netz wieder da, lädt sie die ganze Hülle
+  // neu, dann gilt wieder die Adresse oben; liegt der Rahmen gerade im Hintergrund, versucht es show() beim nächsten Öffnen
   const keinNetz = id => { try { return frames[id].contentDocument.documentElement.hasAttribute("data-offline"); } catch (e) { return false; } };
   const hookT = {};   // laufender Takt je App: reloadFrame() beendet ihn, sonst klickt er noch in die alte Seite und verbraucht den Wunsch
   function hook(id) {
     let tries = 0;
     embed(id); clearInterval(hookT[id]);
-    if (keinNetz(id)) { if (cur === id && !curArea) loadEl.classList.remove("on"); return; }   // want bleibt für das nächste Laden
+    if (keinNetz(id)) { ready[id] = false; if (cur === id && !curArea) loadEl.classList.remove("on"); return; }   // want bleibt für das nächste Laden
     const t = hookT[id] = setInterval(() => {
       embed(id);
       const bs = navButtons(id);
@@ -1335,7 +1336,7 @@
       }, 700);
     } catch (e) {}
   }
-  function reloadFrame(id) { clearInterval(hookT[id]); want[id] = sub[id] || null; ready[id] = false; if (cur === id && !curArea) loadEl.classList.add("on"); frames[id].src = TABS[id]; }
+  function reloadFrame(id) { clearInterval(hookT[id]); want[id] = sub[id] || null; ready[id] = false; if (cur === id && !curArea) loadEl.classList.add("on"); frames[id].src = keinNetz(id) ? frames[id].src : TABS[id]; }
   function proOn() { return store("hfh:pro") === "1"; }
   function setPro(on) { store("hfh:pro", on ? "1" : "0"); for (const id in frames) syncPro(id); applyPrefs(); }
   function syncPro(id) {

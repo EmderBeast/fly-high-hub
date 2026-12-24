@@ -1,7 +1,8 @@
 /* Der Hub ohne Internet (sw.js), im echten Browser. node tools/hub/offline-test.cjs [Hub-Ordner]   (braucht playwright, rund 15 s)
    - alles, was index.html beim Start lädt, speichert der Service Worker schon beim ersten Besuch; ab dem zweiten geht auch die Startseite ohne Netz auf
    - eine Seite, die noch nie offen war, erklärt sich in der Sprache des Hubs, bietet „Nochmal versuchen“ und den Weg zur Startseite
-   - kommt das Netz wieder, lädt sie von selbst; im Rahmen der Hülle bleibt die Leiste bedienbar */
+   - antwortet der Hub wieder, lädt sie von selbst, auch wenn es beim ersten Mal noch nicht klappt
+   - im Rahmen der Hülle liegt kein Lade-Skelett davor, die Leiste bleibt bedienbar, und danach gilt die Adresse oben (Team-Link, Karte, CC-Meta) */
 "use strict";
 const { chromium } = require("playwright"), http = require("http"), fs = require("fs"), path = require("path");
 const ROOT = path.resolve(process.argv[2] || path.join(__dirname, "..", ".."));
@@ -15,7 +16,7 @@ let bad = 0; const ok = (c, t, mehr = "") => { if (!c) bad++; console.log((c ? "
 
 (async () => {
   await new Promise(done => server.listen(0, "127.0.0.1", done)); const BASE = `http://127.0.0.1:${server.address().port}`, b = await chromium.launch();
-  const c = await b.newContext({ viewport: { width: 390, height: 844 }, locale: "en-US" }), p = await c.newPage(), KARTE = "/players/shoyo-hinata-sakura/";
+  const KARTE = "/players/shoyo-hinata-sakura/", neu = () => b.newContext({ viewport: { width: 390, height: 844 }, locale: "en-US" }); let c = await neu(), p = await c.newPage();
   const sicht = () => p.evaluate(() => ({ h1: (document.querySelector("h1") || {}).textContent || "", text: document.body.innerText, leiste: !!document.querySelector("nav a, nav button"), lang: document.documentElement.lang }));
   await p.goto(BASE + "/"); await p.evaluate(() => navigator.serviceWorker.ready.then(() => 1));
   // 1. nach dem ersten Besuch: alles, was index.html lädt, liegt schon im Speicher
@@ -28,6 +29,10 @@ let bad = 0; const ok = (c, t, mehr = "") => { if (!c) bad++; console.log((c ? "
   const rahmen = () => p.evaluate(() => { const f = document.querySelector("#main iframe.on"); return f && f.contentDocument && f.contentDocument.body ? f.contentDocument.body.innerText : ""; });   // der sichtbare
   const warte = async (f, ms = 5000) => { for (const t = Date.now(); Date.now() - t < ms;) { if (await f().catch(() => false)) return true; await p.waitForTimeout(100); } return false; };
   const start = async () => (await sicht()).leiste && !await skelett() && (await rahmen()).length > 500 && !/not saved/.test(await rahmen());
+  const erklaert = async () => /not saved/.test(await rahmen()) && !await skelett(), imRahmen = f => p.evaluate(f => new Function("d", "return " + f)(document.querySelector("#main iframe.on").contentDocument), f);
+  await c.setOffline(true); await p.goto("about:blank"); await p.goto(BASE + "/").catch(() => {});
+  if (await warte(erklaert, 2500)) ok(await imRahmen("d.querySelectorAll('a').length") === 0, "fehlt die Startseite selbst noch, steht dort kein Knopf, der nichts tut");
+  await p.goto("about:blank"); await c.setOffline(false);
   await p.goto(BASE + "/#wiki/home"); await p.reload(); await warte(start); await p.waitForTimeout(500);   // zweiter Besuch: jetzt läuft alles durch den Service Worker
   await c.setOffline(true); await p.goto("about:blank"); await p.goto(BASE + "/").catch(() => {});
   ok(await warte(start), "die Startseite geht ohne Netz auf", (await rahmen()).slice(0, 200)); let s;
@@ -42,11 +47,11 @@ let bad = 0; const ok = (c, t, mehr = "") => { if (!c) bad++; console.log((c ? "
   }
   // 3. Netz wieder da
   await p.evaluate(() => { localStorage.setItem("hfh:lang", "en"); localStorage.setItem("hfhtools:lang", "en"); });
-  await c.setOffline(false); await p.waitForFunction(() => /Hinata/.test(document.title), null, { timeout: 8000 }).catch(() => {});
+  let nein = 2; await c.route("**/robots.txt", r => (nein-- > 0 ? r.abort() : r.continue()));   // WLAN da, der Hub antwortet erst beim dritten Mal
+  await c.setOffline(false); await p.waitForFunction(() => /Hinata/.test(document.title), null, { timeout: 15000 }).catch(() => {});
   ok(/Hinata/.test(await p.title()), "ist das Netz wieder da, lädt die Seite von selbst", await p.title());
   // 4. im Rahmen der Hülle: kein Lade-Skelett davor, beim nächsten Antippen ein neuer Versuch, mit Netz geht die gewünschte Seite auf
   await c.setOffline(true); await p.goto(BASE + "/#peak/meta").catch(() => {});
-  const erklaert = async () => /not saved/.test(await rahmen()) && !await skelett();
   ok(await warte(erklaert) && (await sicht()).leiste, "eine App, die noch nie offen war: die Leiste bleibt, der Rahmen erklärt es, kein Skelett davor");
   await p.evaluate(() => { location.hash = "#wiki/home"; }); await p.waitForTimeout(400); await p.evaluate(() => { location.hash = "#peak/lineup"; });
   ok(await warte(erklaert), "wieder angetippt: neuer Versuch, danach wieder die Erklärung");
@@ -59,5 +64,14 @@ let bad = 0; const ok = (c, t, mehr = "") => { if (!c) bad++; console.log((c ? "
   // wer inzwischen woanders ist, bleibt dort, auch wenn der Rahmen im Hintergrund lädt
   await c.setOffline(true); await p.goto(BASE + "/#scan/team").catch(() => {}); await warte(erklaert); await p.evaluate(() => { location.hash = "#wiki/home"; }); await warte(start);
   await c.setOffline(false); await p.waitForTimeout(1500); ok(/#wiki\/home|#home|\/$/.test(p.url()) && await start(), "wer inzwischen eine andere Seite gewählt hat, bleibt dort", p.url());
+  // die Adresse oben gilt weiter: Team-Link (auch nach „Neu laden“ in der Leiste), CC-Meta, eine Karte, deren Merker in der Zwischenzeit abgelaufen ist
+  const zurueck = async (adresse, dazwischen) => {
+    await c.close(); c = await neu(); p = await c.newPage(); await p.goto(BASE + "/"); await p.evaluate(() => navigator.serviceWorker.ready.then(() => 1)); await c.setOffline(true);
+    await p.goto(BASE + adresse).catch(() => {}); const weg = await warte(erklaert); if (dazwischen) await dazwischen(); await c.setOffline(false); return weg && await warte(async () => (await rahmen()).length > 300 && !/not saved/.test(await rahmen()) && !await skelett(), 15000);
+  };
+  const quelle = () => p.evaluate(() => document.querySelector("#main iframe.on").src);
+  ok(await zurueck("/?team=zTEST#peak/lineup", async () => { await p.evaluate(() => { const k = [...document.querySelectorAll("button")].find(e => /^Reload/.test(e.title || e.getAttribute("aria-label") || e.innerText)); if (k) k.click(); }); await warte(erklaert); }) && /\?team=zTEST/.test(await quelle()), "ein Team-Link für Peak überlebt „Neu laden“ ohne Netz", await quelle());
+  ok(await zurueck("/#cc/meta") && /#cc\/meta/.test(p.url()), "#cc/meta bleibt #cc/meta", p.url());
+  ok(await zurueck("/#cc/potentials/5501", () => p.evaluate(() => { for (const k of Object.keys(sessionStorage)) if (/open$/.test(k)) { try { const o = JSON.parse(sessionStorage[k]); if (o && o.t) { o.t -= 120000; sessionStorage[k] = JSON.stringify(o); } } catch (e) {} } })) && await warte(() => imRahmen("!!d.querySelector('.card.open[data-id=\"5501\"], .card[open][data-id=\"5501\"], .card[data-id=\"5501\"] .body')")), "ein Link auf eine Karte öffnet sie auch nach zwei Minuten ohne Netz", p.url());
   await b.close(); server.close(); console.log(bad ? `\n${bad} Prüfung(en) rot` : "\nalles ok"); process.exit(bad ? 1 : 0);
 })().catch(e => { console.error(e); process.exit(1); });
