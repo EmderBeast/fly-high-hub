@@ -25582,7 +25582,7 @@ function renderAll() { renderVer(); renderNav(); renderCourt(); renderSide(); re
 // read-only like the tabs of "Beste Teams": one tab per Club Contest week (s_receive …), the team of the chosen release point.
 // While it is on, the page runs as the profile "Beste Teams" (its cheers, collection and coaches), nothing is saved, and the
 // state from before comes back when it is turned off. HFH.soonView(tabs, opp): tabs = [{opp, name, team, why, title, fit, at}] or null.
-// at: the release point the team stands for. The collection bonds with a card that comes out later do not count for it, neither in the timeline nor here.
+// at: the chosen release point. The collection bonds with a card that comes out later do not count (the timeline measures each team at its first point).
 const SOON_OPPS = ['receive', 'power', 'quick', 'block'];
 HFH.soonView = function (tabs, opp) {
   if (!tabs) {
@@ -25591,7 +25591,7 @@ HFH.soonView = function (tabs, opp) {
     for (const k of SOON_OPPS) delete FIXED['s_' + k];
     Object.assign(S, st); renderAll(); return true;
   }
-  const sig = JSON.stringify(tabs.map(t => [t.opp, t.key]));
+  const sig = JSON.stringify(tabs.map(t => [t.opp, t.key, t.at]));   // at too: the same team can stand for several points, and with each one the bonds change
   if (SOONV && SOONV.sig === sig) return false;
   if (!SOONV) {
     const pr = S.profiles.best;
@@ -26397,7 +26397,7 @@ function realTabs() {
   for (const o of OPPS) {
     const g = segAt(o, step), F = g && fitOf(o, g); if (!F) return null;
     const w = whyOf(o, g), oc = H.OPT_CMP && H.OPT_CMP.soon && H.OPT_CMP.soon[`${o}_${g.a}`];
-    out.push({opp: o, key: `${o}_${g.a}`, at: g.a, name: L.week(L.opp[o]), team: F.t, fit: F.M, title: whyTitle(o, g.a),
+    out.push({opp: o, key: `${o}_${g.a}`, at: step, name: L.week(L.opp[o]), team: F.t, fit: F.M, title: whyTitle(o, g.a),
       why: w ? Object.assign({}, w, {opt: oc && oc.seg === JSON.stringify([g.s, g.e, g.li || null, g.x || []]) ? oc : null}) : null});
   }
   return out;

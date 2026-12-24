@@ -9,7 +9,8 @@
 // Ohne --alle behalten die Zeitpunkte vor heute ihren alten Stand (date0, ver0). Die Tausch-Werte unter „Die Nächsten“ (SOON.up) misst dieses Werkzeug nicht.
 //
 // Alle Teams spielen dieselben Matches (die Seeds der Seite) mit den Werten des künftigen Global (region 'glf'), perfekten Potentials, Coach und Einstellungen aus HFH.SOON_FIT und allen Cheers
-// auf Maximum. Sammlungs-Bonds zählen nur, wenn es alle ihre Karten zu diesem Zeitpunkt schon gibt, genau wie in der Ansicht (cc/index.html, soonView). Mit region 'gl' blieben auch die Bonds
+// auf Maximum. Sammlungs-Bonds zählen nur, wenn es alle ihre Karten schon gibt. Gemessen ist jedes Team an seinem ersten Zeitpunkt. Die Ansicht (cc/index.html, soonView) nimmt den gewählten:
+// Bonds, die innerhalb eines Abschnitts dazukommen, ändern ab heute höchstens 0,1 % (davor bis 1,1 %, bei den Teams von Zeitpunkt 21 bis 27). Mit region 'gl' blieben auch die Bonds
 // der Karten aus, die es dann gibt: Jedes Team ab Bokuto (School Festival) käme 2 bis 3 % zu niedrig heraus. Zählten alle, lägen ältere Zeitpunkte bis zu 2,6 % zu hoch.
 // Die Streuung liegt bei 18 % je Match: 400 Matches lassen zwischen zwei verschiedenen Teams 2,5 % offen, 2.000 noch gut 1 %.
 'use strict';

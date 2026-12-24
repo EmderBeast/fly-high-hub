@@ -6,7 +6,8 @@
 //   4. Rückt Global im Release-Plan weiter, bleibt alles stimmig
 //   5. „Simulieren“ rechnet dort wie die Zeitachse (region 'glf'): mit 'gl' fehlten die Sammlungs-Bonds der späteren Karten, das Ergebnis lag 2 bis 3 % unter der Zahl darüber.
 //      Danach und nach einem Wechsel der Version (Global/JP) steht wieder das eigene Profil mit seinem Server da, ohne Skriptfehler
-//   6. Sammlungs-Bonds: Liste, Rating und Rechnung nehmen dieselben, nämlich die mit Karten, die es zu dem Zeitpunkt schon gibt. „Standardwerte“ bei den Regeln ändert daran nichts
+//   6. Sammlungs-Bonds: Liste, Rating und Rechnung nehmen dieselben, nämlich die mit Karten, die es zu dem Zeitpunkt schon gibt. „Standardwerte“ bei den Regeln ändert daran nichts.
+//      Ein Team steht oft für mehrere Zeitpunkte: Die Bonds folgen dem gewählten, nicht dem ersten des Abschnitts
 // Run: node tools/cc/bald-test.cjs [hub-root]   (braucht playwright). Ohne private Daten.
 const { chromium } = require('playwright'); const http = require('http'); const fs = require('fs'); const path = require('path');
 const ROOT = path.resolve(process.argv[2] || path.join(__dirname, '..', '..'));
@@ -61,18 +62,25 @@ const OPPS = ['receive', 'power', 'quick', 'block'];
     ok(!q.errs.length, `${lang}: keine Skriptfehler${q.errs.length ? ': ' + q.errs[0] : ''}`);
   }
   { // die Bonds der Liste („+112“ oder „–“) gegen die, mit denen der Motor dieses Team rechnet; das Rating auf der Karte gegen HFH.rating mit genau diesen Bonds
-    const bad = [], falsch = []; let n = 0, mehr = 0, karten = 0;
-    for (const [o, k] of [['block', D.last - 1], ['receive', D.last - 1], ['receive', D.bok], ['quick', D.now], ['power', 20]]) {
-      await p.at(o, k); const v = await p.evaluate(() => {
-        const api = HFH.ccApi(), S = api.S, T = api.simTeam(), sim = new HFH.Sim(api.D(), JSON.parse(JSON.stringify(T)), S.cc, 1000, {}), out = []; sim.run();
+    const bad = [], falsch = [], zeit = []; let n = 0, mehr = 0, karten = 0, neu = 0;
+    // Zeitpunkte mitten in einem Abschnitt, an denen für einen Spieler des Teams ein Bond dazukommt (je Woche der letzte)
+    const mitten = await p.evaluate(() => { const at = id => HFH.SP_ORDER.indexOf(+id), out = {}; for (const o of Object.keys(HFH.SOON.tl)) for (const g of HFH.SOON.tl[o]) { const ids = [...g.s, ...g.e, g.li, ...(g.x || [])];
+      for (const b of HFH.DATA.collections) { const m = Math.max(...Object.keys(b.chars).map(at)); if (!b.jp && m > g.a && m <= g.b && Object.keys(b.chars).some(id => ids.includes(+id))) out[o] = [o, m]; } } return Object.values(out); });
+    for (const [o, k] of [['block', D.last - 1], ['receive', D.last - 1], ['receive', D.bok], ['quick', D.now], ['power', 20], ...mitten]) {
+      await p.at(o, k); const v = await p.evaluate(step => {
+        const api = HFH.ccApi(), S = api.S, T = api.simTeam(), sim = new HFH.Sim(api.D(), JSON.parse(JSON.stringify(T)), S.cc, 1000, {}), out = [], uhr = []; let frisch = 0; sim.run();
         for (const [kind, idx, pl] of [...Object.entries(S.team.slots).map(([i, q]) => ['slot', +i, q]), ['libero', 0, S.team.libero], ...S.team.bench.map((q, i) => ['bench', i, q])]) { if (!pl) continue;
           S.sel = { kind, idx }; S.modal = true; S.picking = false; api.renderAll(); const rows = [...document.querySelectorAll('#pColl .crow')], card = document.querySelector(`#court [data-kind="${kind}"][data-idx="${idx}"] .kv b`), q = sim.players.find(x => x.id === pl.id);
           const zahl = x => HFH.rating(JSON.parse(JSON.stringify(pl)), Object.assign({ collLv: 5, collLvs: T.collLvs, training: true, gallery: S.cc.gallery }, x)).total;
+          const at = id => HFH.SP_ORDER.indexOf(+id);   // „kommt erst später“ genau bei den Bonds, denen zu diesem Zeitpunkt noch eine Karte fehlt
+          HFH.collOf(pl.id).forEach(({ b }, i) => { const spaet = Object.keys(b.chars).some(id => at(id) > step); if (/kommt erst später/.test(rows[i].innerText) !== spaet) uhr.push(`${pl.id} ${b.id}`); else if (Object.keys(b.chars).some(id => at(id) === step)) frisch++; });
           out.push({ id: pl.id, an: rows.filter(r => r.querySelector('.cv').textContent.startsWith('+')).length, motor: new Set(q.buffs.map(b => b.id || b.key).filter(x => /^coll:/.test(x))).size, japan: rows.filter(r => /nur in Japan/.test(r.innerText)).length, karte: card ? +card.textContent.replace(/\D/g, '') : null, soll: sim.debJp ? zahl({ jp: true }) : zahl({ jp: false, collOut: false }), gl: zahl({ jp: false }) }); }
-        S.modal = false; api.renderAll(); return { jp: sim.debJp, out }; });
+        S.modal = false; api.renderAll(); return { jp: sim.debJp, out, uhr, frisch }; }, k);
+      neu += v.frisch; v.uhr.forEach(x => zeit.push(`${o} ${k}: ${x}`));
       for (const x of v.out) { n++; if (x.karte != null) karten++; if (x.an !== x.motor || (v.jp && x.japan)) bad.push(`${o} ${k}: ${x.id} (${x.an} in der Liste, ${x.motor} im Motor)`); if (x.karte != null && x.karte !== x.soll) falsch.push(`${o} ${k}: ${x.id} (Karte ${x.karte}, soll ${x.soll})`); if (x.soll > x.gl) mehr++; }
     }
     ok(n > 50 && !bad.length, `Sammlungs-Bonds: bei ${n} Karten zeigt die Liste genau die Bonds, die der Motor zählt${bad.length ? ': ' + bad.slice(0, 4).join(' | ') : ''}`);
+    ok(!zeit.length && (neu > 0 || !mitten.length), `„kommt erst später“ steht nur bei Bonds, denen am gewählten Zeitpunkt noch eine Karte fehlt (${mitten.map(x => x.join(' ')).join(', ')} mitten im Abschnitt)${zeit.length ? ': ' + zeit.slice(0, 4).join(' | ') : ''}`);
     ok(karten > 30 && mehr > 0 && !falsch.length, `Rating auf ${karten} Karten rechnet mit denselben Bonds (${mehr} höher als mit den heutigen Global-Bonds)${falsch.length ? ': ' + falsch.slice(0, 4).join(' | ') : ''}`);
     const reg = await p.evaluate(async () => { const api = HFH.ccApi(), S = api.S; api.setNav('rules'); await new Promise(r => setTimeout(r, 50)); const b = document.querySelector('#rreset'); if (b) b.click(); const v = [!!b, S.cc.region]; api.setNav('lineup'); await new Promise(r => setTimeout(r, 50)); return v; });
     ok(reg[0] && reg[1] === 'glf', `„Standardwerte“ bei den Regeln lässt den Server der Ansicht stehen (${reg})`); ok(!p.errs.length, `keine Skriptfehler dabei${p.errs.length ? ': ' + p.errs[0] : ''}`); }
