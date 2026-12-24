@@ -47,6 +47,15 @@
     HFH.hubFree = n => { const A = api(); if (!A || A.S.prof !== 'mine') return true; const r = room(A, [Object.assign({hub: print(n)}, n)]); return r.add.length <= r.have; };
     HFH.hubTab = (mk, reg) => { const A = api(); if (!A) return false; toMine(A, reg); const n = mk(); n.hub = print(n); const at = place(A, [n]); if (!at) return false; go(A, at[0]); return true; };
   }
+  // Die stärksten gemessenen Teams, die mit diesen Karten gehen, auch mit Ersatz (dieselben wie auf „Für dich“, me/sparen.js): Von ihnen aus sucht die schnelle Suche weiter.
+  // Ihre Dateien laden erst dafür. Kommen sie nicht oder nicht bald, sucht sie ohne
+  const skript = src => new Promise((ja, nein) => { const s = document.createElement('script'); s.src = src; s.onload = ja; s.onerror = nein; document.head.appendChild(s); });
+  let daten = null;
+  if (window.HFH) HFH.hubStarts = (reg, spec, ids) => {
+    daten = daten || Promise.all(['../me/data.js?v=8', '../me/sparen.js?v=8'].map(skript)).catch(e => { daten = null; throw e; });
+    const O = new Set(ids), da = daten.then(() => ids.length ? HFHSave.strongest(HFHME, reg, id => O.has(id)).liste('cc', spec[0], 3).filter(r => r.tak).map(r => bauer(api(), reg, spec, false, q => q)(HFHSave.uebergabe(r, ''))) : []);
+    return Promise.race([da, new Promise(ja => setTimeout(ja, 6000, []))]).catch(e => { console.warn('scantake starts', e); return []; });
+  };
   function toMine(A, reg) { if (HFH.soonOff) HFH.soonOff(); A.setMode('cc'); A.switchProfile('mine'); if (/^(gl|jp)$/.test(reg) && A.VER().v !== reg) A.setVer(reg, A.VER().us); }
 
   // Erst die Simulation, dann die Verbesserungs-Suche (Tausch, Libero, Positionen, Memories, Potentials).
@@ -129,14 +138,8 @@
   // Fingerabdruck von Name und ganzem Team. Passt er noch zum Reiter, hat dort niemand gearbeitet
   const flat = v => Array.isArray(v) ? '[' + v.map(flat) + ']' : v && typeof v === 'object' ? '{' + Object.keys(v).filter(k => v[k] != null && k !== 'uid' && k !== 'fresh').sort().map(k => k + ':' + flat(v[k])) + '}' : JSON.stringify(v);
   const print = t => { const s = t.name + flat(t.team); let a = 5381, b = 52711; for (let i = 0; i < s.length; i++) { const c = s.charCodeAt(i); a = Math.imul(a, 33) ^ c; b = Math.imul(b, 31) + c | 0; } return (a >>> 0).toString(36) + (b >>> 0).toString(36); };
-  function takeHub(A, h) {
-    const {S} = A, reg = h.reg === 'jp' ? 'jp' : 'gl', all = [h].concat(h.more || []).filter(t => t && t.team), duel = !!h.duel, prof = duel ? 'lab' : 'mine';
-    A.setMode('cc'); A.switchProfile(prof); if (A.VER().v !== reg) A.setVer(reg, A.VER().us);
-    // Ein Vergleich braucht für beide denselben Boss: in Global den dieser Woche, in JP (Reihenfolge nicht bekannt) den, gegen den die erste Karte am besten ist
-    const spec = !duel ? (SPEC[h.opp] ? h.opp : '') : reg === 'gl' ? A.ccWeekBoss().spec : h.sp, mine = S.profiles.mine.roster || {};
-    // Eigene Werte gehen vor. Noch keine eingetragen (so legt „Meine Karten“ sie an): gemessene Ausrüstung
-    let std = 0;   // Karten ohne eigene Werte
-    const own = q => { const r = q && !duel && mine[q.id]; if (!r || A.cardBare(r)) { if (q) std++; return q; } const pl = A.clone(r); delete pl.fresh; A.fixRes(pl); return pl; };
+  // Macht aus einer Übergabe (uebergabe in me/sparen.js) das Team mit seiner gemessenen Ausrüstung. own(Spieler) = wie er wirklich spielt, wenn du an ihm schon etwas eingestellt hast
+  function bauer(A, reg, spec, duel, own) {
     const leute = T => [...Object.values(T.slots), T.libero, ...(T.bench || [])].filter(Boolean);
     // Voll ausgebaut wie gemessen. aus (Karte: [Memory, Potentials oder 0 = Guide]) = das Team hat für sie eine eigene Ausrüstung. Sonst wie in den „Besten Teams“, zuerst gegen
     // denselben Boss, dann wie in ihrem eigenen Bestteam. Steht sie nirgends: Potentials aus dem Guide und die Memory der Karte (alt), für die sie einspringt, wenn die zu ihrer Position passt
@@ -155,7 +158,7 @@
     const taktik = (T, x, sp) => { const K = [T, tabs(sp)[0]].map(t => t && t.coach).find(k => k && k.level) || {};
       Object.assign(T, {opening: x.op || [], attackRest: x.ar || null, blockLead: x.bl || null, concedeFirst: !!x.cd, priority: x.pr || [], attackPolicy: x.ap || 'smart', setterSlot: x.ss || 'auto', coach: Object.assign(A.clone(K), {id: x.co || null, target: x.ct || 'random'}, x.cp ? {pas: x.cp} : {})}, x.lf ? {liberoFor: x.lf} : {});
       delete T.finisher; delete T.finishPoint; if (x.fi) Object.assign(T, {finisher: x.fi, finishPoint: x.fp}); };
-    const build = t => {
+    return t => {
       const sp = spec || t.sp, x = t.tak, fuer = new Map(Object.entries(t.statt || {}).map(([weg, da]) => [+da, +weg])), alt = id => fuer.has(id) ? voll(fuer.get(id), sp, null, t.aus) : null;
       const seen = plain(A, t.team, id => !A.ch(+id) ? null : x ? voll(+id, sp, alt(+id), t.aus) : A.PL(+id));
       let T = x ? gemessen(t.q, t.statt, sp) : A.ptTeam(t.from === 'jp' ? 'jp' : reg, +t.pt, sp);
@@ -165,6 +168,16 @@
       if (T.coach) delete T.coach.uid;   // ohne uid gehört der Coach nur zu diesem Team
       A.migrateTeam(T); A.fixMems(T); return T;
     };
+  }
+  function takeHub(A, h) {
+    const {S} = A, reg = h.reg === 'jp' ? 'jp' : 'gl', all = [h].concat(h.more || []).filter(t => t && t.team), duel = !!h.duel, prof = duel ? 'lab' : 'mine';
+    A.setMode('cc'); A.switchProfile(prof); if (A.VER().v !== reg) A.setVer(reg, A.VER().us);
+    // Ein Vergleich braucht für beide denselben Boss: in Global den dieser Woche, in JP (Reihenfolge nicht bekannt) den, gegen den die erste Karte am besten ist
+    const spec = !duel ? (SPEC[h.opp] ? h.opp : '') : reg === 'gl' ? A.ccWeekBoss().spec : h.sp, mine = S.profiles.mine.roster || {};
+    // Eigene Werte gehen vor. Noch keine eingetragen (so legt „Meine Karten“ sie an): gemessene Ausrüstung
+    let std = 0;   // Karten ohne eigene Werte
+    const own = q => { const r = q && !duel && mine[q.id]; if (!r || A.cardBare(r)) { if (q) std++; return q; } const pl = A.clone(r); delete pl.fresh; A.fixRes(pl); return pl; };
+    const build = bauer(A, reg, spec, duel, own);
     const vs = spec ? ' · ' + SPEC[spec] : '', tab = t => { const n = Object.assign({name: t.name + vs, team: build(t), solo: duel ? 'full' : 1}, spec ? {opp: spec} : {}); n.hub = print(n); return n; };
     let list = all.map(tab);
     if (duel && list.length > 1 && flat(list[0].team) === flat(list[1].team)) { list = [Object.assign(list[0], {name: all.map(t => t.name).join(' + ') + vs})]; list[0].hub = print(list[0]); }   // beide Karten im selben Team
@@ -272,14 +285,14 @@
   }
 
   // Sofort ein Team aus den eigenen Karten suchen: {t, own: [Karten, die der Hub kennt], off: [im Hub abgewählt], reg: gl oder jp, ohne Angabe bleibt die Region}.
-  // Wie bei einem Team wartet es, bis der Rahmen zu sehen ist und nichts mehr rechnet
+  // opp: gegen diesen Boss-Typ, ohne Angabe gegen den eingestellten. Wie bei einem Team wartet es, bis der Rahmen zu sehen ist und nichts mehr rechnet
   const QUICK = 'hfh:quick'; let asked = 0;
   function takeQuick() {
     const q = get(QUICK, sessionStorage); if (!q || asked === q.t) return false;
     if (Date.now() - (+q.t || 0) > 15 * 60 * 1000) { sessionStorage.removeItem(QUICK); return false; }
     const A = api(); if (!A) return false; if (!document.documentElement.getClientRects().length) return again(150); if (!A.settled()) return again(500);
     toMine(A, q.reg); addOwn(A, q.own, q.off);
-    asked = q.t; A.setNav('lineup'); A.bestDlg({start: true});   // das Fenster lädt vielleicht noch und nimmt den Merker selbst weg: solange er da ist, warten Rundgang und Neuigkeiten
+    asked = q.t; A.setNav('lineup'); A.bestDlg({start: true, opp: q.opp});   // das Fenster lädt vielleicht noch und nimmt den Merker selbst weg: solange er da ist, warten Rundgang und Neuigkeiten
     return true;
   }
 

@@ -91,13 +91,9 @@
   // Team an den CC-Simulator geben (dieselbe Übergabe wie der Team-Scanner, cc/scantake.js). Mit id und best nimmt er das gemessene Team samt Potentials,
   // Memories, Wechseln und Coach; die Aufstellung daneben ist die Rückfallebene. opt.duel = Teams gegeneinander stellen, opt.more = das zweite, opt.reg = Region, opt.back = Adresse für „Zurück“
   function toCC(r, label, opt = {}) {
-    // Ein Grundteam (tak, me/sparen.js) ist für genau einen Boss gebaut (opt.opp): q sagt, wo der Simulator das gemessene Team samt Ausrüstung findet
-    // (steht es dort nicht: aus), statt, wer für wen einspringt.
+    // Was in der Übergabe steht: HFHSave.uebergabe in me/sparen.js. Ein Grundteam ist für genau einen Boss gebaut (opt.opp).
     // fehlt = was dir davon noch fehlt: Es spielt dort voll ausgebaut mit, und der Simulator sagt das dazu
-    const O = opt.duel ? null : owned().O, one = (r, name) => { const slots = {}, subs = r.tak ? r.subs.map(([n, raus, rein]) => ({ r: n, out: raus, in: rein })) : r.s.map((id, i) => id && r.e && r.e[i] && r.e[i] !== id ? { r: 1, out: id, in: r.e[i] } : null).filter(Boolean); r.s.forEach((id, i) => { slots[i + 1] = id || null; });
-      const wechsel = (r.e || []).concat(r.subs || [], r.bank || r.bench || []).flatMap(x => Array.isArray(x) ? [x[2]] : [x]), bank = [...new Set(wechsel.filter(id => id && id !== r.li && !r.s.includes(id)))].slice(0, 6);
-      return Object.assign({ name, sp: r.best, from: r.jp ? 'jp' : undefined, fehlt: O ? [...new Set(r.s.concat(bank, r.li))].filter(id => id && !O.has(id)) : undefined, team: { slots, libero: r.li || null, bench: bank, subs, coach: null } },
-        r.tak ? { q: r.q, aus: r.aus, tak: r.tak, statt: Object.fromEntries((r.ers || []).map(([weg, da]) => [weg, da])) } : { pt: r.id }); };
+    const O = opt.duel ? null : owned().O, one = (r, name) => HFHSave.uebergabe(r, name, O);
     // sessionStorage: nur für den Simulator in diesem Tab. Aus dem localStorage nahm es ein anderer Tab, in dem er schon offen war (24.12.2026)
     try { sessionStorage.setItem('hfh:scan:handoff', JSON.stringify(Object.assign({ v: 2, t: Date.now(), src: 'me', reg: opt.reg || P.reg, run: true, est: 0, vals: {}, opp: opt.opp }, one(r, label || 'For you'), opt.duel ? { duel: 1, back: opt.back } : {}, opt.more ? { more: [one(opt.more.r, opt.more.name)] } : {}))); } catch (e) {}
     toast(opt.more ? T('Teams gehen an den CC-Simulator …', 'Sending the teams to the CC simulator …') : T('Team geht an den CC-Simulator …', 'Sending the team to the CC simulator …'));
@@ -105,7 +101,8 @@
   }
   // Sofort ein Team aus den eigenen Karten suchen lassen (24.12.2026): der CC-Simulator übernimmt, cc/scantake.js. N und R zählt er nach demselben Haken dazu
   function toQuick() {
-    const s = ownedSources(); try { sessionStorage.setItem('hfh:quick', JSON.stringify({ t: Date.now(), reg: P.reg, own: [...new Set([...s.mine, ...s.cc])], off: s.off })); } catch (e) {}
+    const s = ownedSources(), cp = $('#pg-for-you')._plan, opp = cp && cp.best && cp.best.boss ? OPP[bossWahl(cp.best)].toLowerCase() : undefined;   // gegen den Boss, dessen Team hier gerade steht
+    try { sessionStorage.setItem('hfh:quick', JSON.stringify({ t: Date.now(), reg: P.reg, opp, own: [...new Set([...s.mine, ...s.cc])], off: s.off })); } catch (e) {}
     go('#cc/lineup');
   }
   const regSeg = (on = P.reg) => `<span class="seg" role="group" aria-label="Region"><button type="button" data-reg="gl" class="${on === 'gl' ? 'on' : ''}">Global</button><button type="button" data-reg="jp" class="${on === 'jp' ? 'on' : ''}">JP</button></span>`;   // on = gezeigte Region (ein geteilter Vergleich kann von der eigenen abweichen)
@@ -141,10 +138,11 @@
     h += `<h2>🏐 ${T('Deine besten Club-Contest-Teams', 'Your best Club Contest teams')}</h2>`;
     if (cp.best) {
       h += `<div class="box hi" id="ccBest">${bossBox(cp.best, O)}</div>`;
-      h += `<div class="row" style="margin:10px 0"><button type="button" class="btn" data-quick>${T('Eigenes Team aus allen meinen Karten suchen', 'Search a team from all my cards')}</button><span class="small muted">${T('Gegen den Boss dieser Woche, etwa 20 Sekunden im CC-Simulator.', 'Against this week’s boss, about 20 seconds in the CC simulator.')}</span></div>`;
       if (cp.alt.length) h += `<details class="more"><summary>${T('Andere Teams, die du schon stellen kannst', 'Other teams you can already field')}</summary>${cp.alt.map((r, i) => `<div class="box"><div class="row"><b>${pc(r.v)}</b><span class="muted small">${T('Bestteam von', 'best team of')} ${esc(name(r.id))}${jpNote(r) && ' · ' + jpNote(r)}</span><span class="sp"></span><button type="button" class="btn sm" data-cc="alt${i}">▶ CC</button></div>${teamHtml(r.s, r.e, r.li, O, { bench: r.bank })}</div>`).join('')}</details>`;
     } else {
-      h += `<div class="box hi need"><p>${T('Der CC-Simulator stellt dir in etwa 20 Sekunden das stärkste Team zusammen, das er aus deinen Karten findet, mit Wechseln und Libero.', 'In about 20 seconds the CC simulator puts together the strongest team it finds from your cards, with substitutions and libero.')}</p><button type="button" class="btn pri" data-quick>${T('Bestes Team suchen', 'Find my best team')}</button></div>
+      const leute = new Set([...O].filter(id => card(id)[2] !== 'Li').map(id => name(id).split(' ')[0])).size;   // so viele verschiedene Spieler, Liberos nicht mitgezählt
+      h += `<div class="box hi need">${leute >= 6 ? `<p>${T('Der CC-Simulator stellt dir in etwa 20 Sekunden das stärkste Team zusammen, das er aus deinen Karten findet.', 'In about 20 seconds the CC simulator puts together the strongest team it finds from your cards.')}</p><button type="button" class="btn pri" data-quick>${T('Bestes Team suchen', 'Find my best team')}</button>`
+        : `<p>${T(`Für ein Team brauchst du Karten von sechs verschiedenen Spielern, Liberos nicht mitgezählt. Eingetragen ${leute === 1 ? 'ist erst einer' : `sind erst ${leute}`}.`, `A team needs cards of six different players, not counting liberos. So far you have added ${leute}.`)}</p><button type="button" class="btn pri" data-go="#scan/account">${T('Meine Karten eintragen', 'Add my cards')}</button>`}</div>
         <div class="box"><p>${T('Mit deinen Karten geht noch keins der gemessenen Teams auf, auch nicht mit Ersatz. Am nächsten dran:', 'Your cards do not complete any of the measured teams yet, not even with stand-ins. Closest:')}</p>${cp.close.map((r, i) => `<div class="box"><div class="row"><b>${pc(r.v)}</b>${r.nur ? `<span class="small">${T('gegen', 'vs')} ${OPP[r.nur]}</span>` : ''}<span class="warn small">${T('fehlt', 'missing')}: ${r.miss.map(name).join(', ')}</span>${jpNote(r) && `<span class="muted small">${jpNote(r)}</span>`}<span class="sp"></span><button type="button" class="btn sm" data-cc="close${i}">▶ CC</button></div>${teamHtml(r.s, r.e, r.li, O, { bench: r.bank })}</div>`).join('')}</div>`;
     }
     // Karte mit dem größten Gewinn
@@ -174,14 +172,16 @@
     return rein ? T(`${esc(name(rein))} statt <b>${esc(name(raus))}</b> (${wie})`, `${esc(name(rein))} for <b>${esc(name(raus))}</b> (${wie})`) : T(`niemand statt <b>${esc(name(raus))}</b> (${wie})`, `nobody for <b>${esc(name(raus))}</b> (${wie})`); }).join(', ') + '.';
   function bossBox(r, O) {
     const o = bossWahl(r), t = r.boss[o], w = wochenBoss(), viel = Object.values(r.boss).some(x => (x.ers || []).length > 3);
+    // Mit bis zu drei Ersatzspielern ist das gemessene Team kaum zu schlagen. Fehlen mehr, fand die Suche in Test-Konten immer ein besseres (24.12.2026: 9 bis 230 % mehr Punkte): dann steht sie vorn
+    const weit = (t.ers || []).length > 3, auf = `<button type="button" class="btn${weit ? '' : ' pri'}" data-cc="boss">▶ ${T(`Team gegen ${OPP[o]} im CC-Simulator öffnen`, `Open the team vs ${OPP[o]} in the CC simulator`)}</button>`, sucht = `<button type="button" class="btn${weit ? ' pri' : ''}" data-quick>${T(`Besseres Team gegen ${OPP[o]} suchen`, `Search for a better team vs ${OPP[o]}`)}</button>`;
     return `<div class="row"><div><div class="big">${pc(r.v)}</div><div class="small muted">${T('der Punkte des stärksten Teams', 'of the strongest team’s points')} (${P.reg === 'jp' ? 'JP' : 'Global'}, ${T('Mittel der vier Boss-Typen', 'average of the four boss types')})</div></div></div>
       <div class="bar" style="margin:10px 0 8px"><i style="width:${Math.max(3, Math.min(100, r.v))}%"></i></div>
       <div class="bosse" role="group" aria-label="${T('Boss-Typ', 'Boss type')}">${Object.keys(OPP).filter(k => r.boss[k]).map(k => `<button type="button" data-boss="${k}" aria-pressed="${k === o}"><b>${OPP[k]}</b><span>${pc(r.boss[k].v)}</span>${k === w ? `<small>${T('diese Woche', 'this week')}</small>` : ''}</button>`).join('')}</div>
       ${teamHtml(t.s, t.e, t.li, O, { bench: t.bank, ers: t.ers, subs: t.subs })}
       <p class="small">${T('Hauptangreifer', 'Main scorer')}: <b>${esc(name(t.main))}</b>${t.tak && t.tak.cd ? ' · ' + T('Aufschlag-Trick: an (den ersten Punkt abgeben)', 'Serve trick: on (give the first point away)') : ''}${jpNote(t) && ' · ' + jpNote(t)}</p>
       <p class="small">${(t.ers || []).length ? ersatzTxt(t.ers) : T('Dir fehlt keine Karte aus diesem Team.', 'You own every card of this team.')}</p>
-      <div class="row"><button type="button" class="btn pri" data-cc="boss">▶ ${T(`Team gegen ${OPP[o]} im CC-Simulator öffnen`, `Open the team vs ${OPP[o]} in the CC simulator`)}</button></div>
-      <p class="small muted">${viel ? T('Jeder Ersatz ist einzeln gemessen. Fehlen viele Karten, ist die Zahl eine Schätzung. ', 'Every stand-in is measured on its own. With many missing cards the number is an estimate. ') : ''}${T('Gerechnet wird mit vollen Werten (Level 80, Potentials nach Guide). Der CC-Simulator spielt das Team mit deinen echten Werten, und der Team Coach dort sucht von hier aus weiter.', 'This assumes full builds (level 80, potentials from the guide). The CC simulator plays the team with your real values, and the Team Coach there keeps searching from here.')}</p>${neuNote(P.reg)}`;
+      <div class="row">${weit ? sucht + auf : auf + sucht}</div>
+      <p class="small muted">${viel ? T('Jeder Ersatz ist einzeln gemessen. Fehlen viele Karten, ist die Zahl eine Schätzung. ', 'Every stand-in is measured on its own. With many missing cards the number is an estimate. ') : ''}${T('Gerechnet wird mit vollen Werten (Level 80, Potentials nach Guide). Der CC-Simulator spielt das Team mit deinen echten Werten. Die Suche dort probiert von hier aus etwa 20 Sekunden lang deine anderen Karten, Plätze, Wechsel und Coaches durch.', 'This assumes full builds (level 80, potentials from the guide). The CC simulator plays the team with your real values. The search there starts from this team and tries your other cards, places, substitutions and coaches for about 20 seconds.')}</p>${neuNote(P.reg)}`;
   }
   const gewinn = (g, p) => `<span class="v">${p.best ? '+' + pc(g.d) : T('erstes Team', 'first team')}<small>${p.best ? pc(p.base) + ' → ' : ''}${pc(g.v)}</small></span>`;
   // Was die Karte ändert, als Satz und als Aufstellung gegen den Boss-Typ, bei dem sie am meisten bringt

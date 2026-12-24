@@ -207,6 +207,10 @@
     const noetig = (k, x) => { const r = after(k, x).r, h = mit(x); if (!r) return []; const v = weg => F[k].reduce((a, f) => { let best = 0; for (const t of f.T) { if (t.v <= best) break; const w = wert(t, id => id !== weg && h(id), hoch(k), best); if (w && w.v > best) best = w.v; } return a + f.w * best; }, 0), v0 = v();
       return uniq((r.boss ? Object.values(r.boss) : [r]).flatMap(jeder)).filter(id => v0 - v(id) >= MIN_GAIN - 1e-9); };
     const own = (k, x) => fertig(k, F[k].map(f => suche(k, f, x, undefined, t => !t.jp))).r;
+    // Die n stärksten Teams gegen einen Boss-Typ (o), mit dem Ersatz darin: Von ihnen aus sucht der CC-Simulator weiter (cc/scantake.js, HFH.hubStarts)
+    const liste = (k, o, n) => { const f = F[k].find(f => f.o === o), L = [];
+      for (const t of f ? f.T : []) { const min = L.length < n ? 0 : L[n - 1].v; if (t.v <= min) break; const w = wert(t, has, hoch(k), min); if (w) { L.push(w); L.sort((a, b) => b.v - a.v); L.length = Math.min(n, L.length); } }
+      return L.map(w => Object.assign({}, steht(w), { v: w.v, jp: !!w.t.jp, best: OPPN[o].toLowerCase() })); };
     /* Für die Plansuche: derselbe Wert wie zahl, nur schnell genug für tausende Auswahlen. Die Karten aus cands sind Bits. Was jedem Team fehlt und wer dort einspringen kann, steht einmal
        fest (luecken). Je Feld {w, r: Bits, die etwas ändern können, v(m, ab)}: ab = ein Teil von m, dessen Wert schon gerechnet ist, dann zählen nur noch Teams, die eine der neuen Karten brauchen */
     const schnell = (k, cands) => { const bit = new Map(cands.slice(0, 31).map((c, i) => [c.id, 1 << i])), b = id => bit.get(id) || 0;
@@ -219,7 +223,16 @@
         return { w: f.w, r, v };
       });
     };
-    return Object.assign(Z, { von, own, after, zahl, heute, schnell, noetig });
+    return Object.assign(Z, { von, own, after, zahl, heute, schnell, noetig, liste });
+  }
+  // Ein CC-Team von hier für den Simulator (cc/scantake.js): die Aufstellung, die Wechsel und wo er das gemessene Team samt Ausrüstung findet.
+  // Ein Grundteam (tak) ist für genau einen Boss gebaut: q sagt, wo es im Simulator steht (steht es dort nicht: aus), statt, wer für wen einspringt.
+  // O = deine Karten: dann steht unter fehlt, was dir davon noch fehlt
+  function uebergabe(r, name, O) {
+    const slots = {}, subs = r.tak ? r.subs.map(([n, raus, rein]) => ({ r: n, out: raus, in: rein })) : r.s.map((id, i) => id && r.e && r.e[i] && r.e[i] !== id ? { r: 1, out: id, in: r.e[i] } : null).filter(Boolean); r.s.forEach((id, i) => { slots[i + 1] = id || null; });
+    const wechsel = (r.e || []).concat(r.subs || [], r.bank || r.bench || []).flatMap(x => Array.isArray(x) ? [x[2]] : [x]), bank = uniq(wechsel.filter(id => id !== r.li && !r.s.includes(id))).slice(0, 6);
+    return Object.assign({ name, sp: r.best, from: r.jp ? 'jp' : undefined, fehlt: O ? uniq(r.s.concat(bank, r.li)).filter(id => !O.has(id)) : undefined, team: { slots, libero: r.li || null, bench: bank, subs, coach: null } },
+      r.tak ? { q: r.q, aus: r.aus, tak: r.tak, statt: Object.fromEntries((r.ers || []).map(([weg, da]) => [weg, da])) } : { pt: r.id });
   }
   // Wer greift in den vier CC-Teams an? [[Karte, [Boss-Typen]], …], wer am häufigsten angreift, zuerst
   function angreifer(r) { const m = new Map(); Object.entries(r.boss || {}).forEach(([o, t]) => m.set(t.main, (m.get(t.main) || []).concat(o))); return [...m].sort((a, b) => b[1].length - a[1].length); }
@@ -742,7 +755,7 @@
     return L.join('\n');
   }
 
-  const api = { plan, overview, text, angreifer, dist, chance, draw, most, purse, day: (s, reg) => gameDay(ms(s), reg || 'gl'), simulate, strongest, fromAccount, rosterSk, peakUse, upcoming, PULL, CAP, MIN_GAIN, MIN_PEAK };
+  const api = { plan, overview, text, angreifer, dist, chance, draw, most, purse, day: (s, reg) => gameDay(ms(s), reg || 'gl'), simulate, strongest, uebergabe, fromAccount, rosterSk, peakUse, upcoming, PULL, CAP, MIN_GAIN, MIN_PEAK };
   if (typeof module === 'object' && module.exports) module.exports = api;
   else root.HFHSave = api;
 })(typeof self !== 'undefined' ? self : this);

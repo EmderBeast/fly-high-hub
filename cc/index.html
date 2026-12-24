@@ -10404,7 +10404,7 @@ HFH.POT_GUIDE = {date: '18.12.2026', ver: '4.63.308', tieN: 0, groups: {"Power":
 // off() if the note was closed or, with 'still' and 'soft' (it works without them too, the note goes away by itself), if a download failed
 // ('still': also if there is no answer for 20 seconds). HFH.need.close(own): the note over the page that was opened with this last argument is not
 // wanted any more, it goes away without again() and off(). HFH.lazy(key, low, true) starts a hanging download anew.
-HFH.lazy = (function () { const files = {POT_WHY: 'data/potguide_why.2bd3780fff.js', CHANGELOG: 'data/changelog.b36355068b.js', P3D: 'data/play3d.bee74717c6.js', SOON_X: 'data/soon_extra.0eddfca6a9.js', X_UI: 'data/ui.285ec7b27d.js', X_CSS: 'data/style.f0513df5f3.css', X_PLAY: 'data/play.b0da8ebec0.js', X_WHY: 'data/why.7f6ce15541.js', X_TIER: 'data/tierlisten.9d59b64434.js', X_GUIDE: 'data/guide.277c057663.js', X_FIT: 'data/fit.f1c3b50652.js', X_READ: 'data/potread.6d2740ffba.js', X_SOON: 'data/soon.801cbf92cc.js'}, jobs = {};
+HFH.lazy = (function () { const files = {POT_WHY: 'data/potguide_why.2bd3780fff.js', CHANGELOG: 'data/changelog.b36355068b.js', P3D: 'data/play3d.bee74717c6.js', SOON_X: 'data/soon_extra.0eddfca6a9.js', X_UI: 'data/ui.eb9802d732.js', X_CSS: 'data/style.f0513df5f3.css', X_PLAY: 'data/play.b0da8ebec0.js', X_WHY: 'data/why.7f6ce15541.js', X_TIER: 'data/tierlisten.9d59b64434.js', X_GUIDE: 'data/guide.277c057663.js', X_FIT: 'data/fit.f1c3b50652.js', X_READ: 'data/potread.6d2740ffba.js', X_SOON: 'data/soon.801cbf92cc.js'}, jobs = {};
   // the file is not there (404): for about a minute after an update the servers answer from the old and the new version in turn, so ask twice more.
   // Still not there: since this page was opened a newer one went online, with new file names (e.old: load the page again)
   const get = (k, o, more = 2) => fetch(files[k], o).then(r => { if (r.ok) return r.text(); const e = new Error('load ' + k); e.old = r.status === 404;
@@ -12901,7 +12901,7 @@ HFH.ccApi = () => ({S, PL, emptyTeam, migrateTeam, origTeam, hasCards, normalTea
   // hub/shell.js: "CC meta" (#cc/meta) opens the profile "Best teams" on the tab against this week's opponent (17.12.2026)
   ccWeekBoss,
   // cc/scantake.js: a team from your cards right away (bestDlg), which cards nobody has set up, and the list of your cards (24.12.2026)
-  bestDlg, cardBare, aiOwn,
+  bestDlg, cardBare, aiOwn, qtPut,
   // cc/scantake.js: a measured team (HFH.PTEAM) with its gear, on its region and opponent, for "For you" and "Compare two cards" (23.12.2026)
   ptTeam, setVer, setMode, setOpp, deleteTeam, VER: () => VER,
   // … and one of the "Best teams" of this page (b_g_r …), for best teams the tier list does not know yet (24.12.2026)
@@ -15650,25 +15650,87 @@ let aiAll = null; AI.allLog = store.get('aiAllLog', null);
 // "Best teams from my inventory" asked for six starters and at least twelve minutes, so who had only marked cards got no team at all.
 // This search starts with the measured teams (HFH.PTEAM: the best team of every card), puts one of your cards of the same position where one is
 // missing, lets all of them play a few of the same matches, the good ones more, and improves the best one round by round: other cards, places,
-// libero, substitutions, who attacks. A card with your values plays with them. One that is only marked (cardBare) counts as fully built, like in
-// the teams from "For you" (takeHub in cc/scantake.js); a team with such cards stands for itself (tab.solo), so this gear never becomes yours.
+// libero, substitutions, who attacks, which coach. A card with your values plays with them. One that is only marked (cardBare) counts as fully built,
+// like in the teams from "For you" (takeHub in cc/scantake.js), and so does the coach if you have saved none; a team with such cards stands for itself
+// (tab.solo), so this gear never becomes yours. The strongest teams of "For you" are among the starts (HFH.hubStarts): what it finds is never worse.
 const QT = {last: null, wait: false}, QT_STOP = {}, QT_NONE = {}, QT_KS = ['1', '2', '3', '4', '5', '6'], QT_RAR = {SP: 8, UR: 8, SSR: 4, SR: 1.5, R: 0.5, N: 0};
 //~X_UI.91
+const QT_T = { // German, English, French, Spanish
+  title: ['Bestes Team aus deinen Karten', 'Best team from your cards', 'Meilleure équipe avec tes cartes', 'Mejor equipo con tus cartas'],
+  intro: ['Die Seite stellt aus deinen {0} Karten das stärkste Team zusammen, das sie in Sekunden findet. Gegner: {1}.', 'The page puts together the strongest team it can find in seconds from your {0} cards. Opponent: {1}.', 'La page compose, avec tes {0} cartes, l’équipe la plus forte qu’elle trouve en quelques secondes. Adversaire : {1}.', 'La página forma con tus {0} cartas el equipo más fuerte que encuentra en segundos. Rival: {1}.'],
+  week: ['{0} ({1}), der Boss dieser Woche', '{0} ({1}), this week’s boss', '{0} ({1}), le boss de la semaine', '{0} ({1}), el jefe de esta semana'],
+  nr: ['N- und R-Karten zählen als vorhanden', 'Count N and R cards as owned', 'Compter les cartes N et R comme possédées', 'Contar las cartas N y R como propias'],
+  bare: ['Karten, an denen du noch nichts eingestellt hast, zählen als voll ausgebaut (Level 80, Memory auf Stufe V, Potentials), wie bei allen Teams im Hub.', 'Cards you have not set up yet count as fully built (level 80, memory on tier V, potentials), like in every team of the Hub.', 'Les cartes que tu n’as pas encore réglées comptent comme entièrement développées (niveau 80, memory au rang V, potentiels), comme dans toutes les équipes du Hub.', 'Las cartas que aún no has ajustado cuentan como totalmente desarrolladas (nivel 80, memory en rango V, potentials), como en todos los equipos del Hub.'],
+  coach: ['Du hast noch keinen Coach eingetragen, darum hilft einer auf Stufe 15.', 'You have not added a coach yet, so one on level 15 helps out.', 'Tu n’as pas encore ajouté de coach, un coach de niveau 15 aide donc.', 'Aún no has añadido ningún entrenador, así que ayuda uno de nivel 15.'],
+  go: ['Team suchen', 'Find my team', 'Chercher mon équipe', 'Buscar mi equipo'],
+  dur: ['Dauert etwa 20 Sekunden.', 'Takes about 20 seconds.', 'Prend environ 20 secondes.', 'Tarda unos 20 segundos.'],
+  prep: ['Stellt die ersten Teams auf …', 'Putting together the first teams …', 'Compose les premières équipes …', 'Formando los primeros equipos …'],
+  run: ['Sucht … {0} Matches gespielt', 'Searching … {0} matches played', 'Recherche … {0} matchs joués', 'Buscando … {0} partidos jugados'],
+  proof: ['Prüft das Ergebnis mit neuen Matches …', 'Checking the result with new matches …', 'Vérifie le résultat avec de nouveaux matchs …', 'Comprobando el resultado con partidos nuevos …'],
+  sofar: ['Bisher bestes Team', 'Best team so far', 'Meilleure équipe pour l’instant', 'Mejor equipo hasta ahora'],
+  pts: ['{0} Punkte', '{0} points', '{0} points', '{0} puntos'],
+  avg: ['Ø aus {0} Matches gegen {1}', 'average of {0} matches against {1}', 'moyenne de {0} matchs contre {1}', 'media de {0} partidos contra {1}'],
+  full: ['voll ausgebaut', 'fully built', 'entièrement développée', 'totalmente desarrollado'],
+  part: ['Karten ohne eigene Werte voll ausgebaut', 'cards without values of yours fully built', 'cartes sans tes valeurs entièrement développées', 'cartas sin tus valores totalmente desarrolladas'],
+  vsN: ['{0}-mal so viele wie ein Team aus deinen seltensten Karten, eine je Platz ({1}).', '{0} times as many as a team of your rarest cards, one for each place ({1}).', '{0} fois plus qu’une équipe de tes cartes les plus rares, une par poste ({1}).', '{0} veces más que un equipo con tus cartas más raras, una por puesto ({1}).'],
+  vsT: ['{0} gegenüber deinem Team „{1}“ ({2}).', '{0} compared with your team “{1}” ({2}).', '{0} par rapport à ton équipe « {1} » ({2}).', '{0} respecto a tu equipo «{1}» ({2}).'],
+  vsL: ['{0} gegenüber deinem Team „{1}“, genauso voll ausgebaut ({2}).', '{0} compared with your team “{1}”, fully built in the same way ({2}).', '{0} par rapport à ton équipe « {1} », développée de la même façon ({2}).', '{0} respecto a tu equipo «{1}», igual de desarrollado ({2}).'],
+  same: ['Dein Team „{0}“ ist schon das beste, das die Seite aus deinen Karten gefunden hat.', 'Your team “{0}” is already the best one the page found from your cards.', 'Ton équipe « {0} » est déjà la meilleure que la page ait trouvée avec tes cartes.', 'Tu equipo «{0}» ya es el mejor que la página ha encontrado con tus cartas.'],
+  first: ['Zuerst ausbauen: {0}.', 'Build first: {0}.', 'À développer d’abord : {0}.', 'Desarrolla primero: {0}.'],
+  share: ['{0} ({1} der Punkte)', '{0} ({1} of the points)', '{0} ({1} des points)', '{0} ({1} de los puntos)'],
+  nothing: ['Nichts Besseres gefunden. Das Team bleibt.', 'Nothing better found. The team stays.', 'Rien de mieux trouvé. L’équipe reste.', 'No se encontró nada mejor. El equipo se queda.'],
+  take: ['Dieses Team nehmen', 'Take this team', 'Prendre cette équipe', 'Usar este equipo'],
+  more: ['Weiter suchen', 'Keep searching', 'Chercher encore', 'Seguir buscando'],
+  cancel: ['Abbrechen', 'Cancel', 'Annuler', 'Cancelar'], close: ['Schließen', 'Close', 'Fermer', 'Cerrar'],
+  few: ['Die Seite weiß noch nicht genug: Für ein Team braucht sie Karten von mindestens sechs verschiedenen Spielern, Liberos nicht mitgezählt. Bisher kennt sie {0}.', 'The page does not know enough yet: a team needs cards of at least six different players, not counting liberos. So far it knows {0}.', 'La page n’en sait pas encore assez : une équipe demande des cartes d’au moins six joueurs différents, sans compter les libéros. Pour l’instant, elle en connaît {0}.', 'La página aún no sabe lo suficiente: un equipo necesita cartas de al menos seis jugadores distintos, sin contar líberos. Por ahora conoce {0}.'],
+  none: ['Aus diesen Karten lässt sich kein Team aufstellen.', 'No team can be made from these cards.', 'Impossible de composer une équipe avec ces cartes.', 'Con estas cartas no se puede formar un equipo.'],
+  last: ['Letztes Ergebnis zeigen ({0})', 'Show the last result ({0})', 'Afficher le dernier résultat ({0})', 'Mostrar el último resultado ({0})'],
+  room: ['Schließ das Fenster, lösch ein Team und öffne es dann wieder. Das Ergebnis ist noch da.', 'Close this window, delete a team and open it again. The result will still be here.', 'Ferme cette fenêtre, supprime une équipe et rouvre-la. Le résultat sera toujours là.', 'Cierra esta ventana, borra un equipo y vuelve a abrirla. El resultado seguirá aquí.'],
+  mark: ['Meine Karten eintragen', 'Add my cards', 'Ajouter mes cartes', 'Añadir mis cartas'],
+  long: ['Gründliche Suche (ab {0} Minuten)', 'Thorough search (from {0} minutes)', 'Recherche approfondie (dès {0} minutes)', 'Búsqueda a fondo (desde {0} minutos)'],
+  soon: ['Das Team kommt gleich', 'The team is on its way', 'L’équipe arrive', 'El equipo llega enseguida'], busy: ['Erst wird die laufende Berechnung fertig.', 'The running calculation finishes first.', 'Le calcul en cours se termine d’abord.', 'Primero termina el cálculo en curso.'],
+  tab: ['Startteam', 'Start team', 'Équipe de départ', 'Equipo inicial'],
+  took: ['Team übernommen', 'Team added', 'Équipe ajoutée', 'Equipo añadido'],
+  quick: ['In Sekunden: ein Team', 'In seconds: one team', 'En quelques secondes : une équipe', 'En segundos: un equipo'],
+  quiet: ['Stellt zuerst ein Team aus deinen Karten zusammen, etwa 20 Sekunden …', 'First puts together a team from your cards, about 20 seconds …', 'Compose d’abord une équipe avec tes cartes, environ 20 secondes …', 'Primero forma un equipo con tus cartas, unos 20 segundos …'],
+  noTeam: ['Noch kein Team? Die Seite stellt dir in Sekunden das beste aus deinen Karten zusammen.', 'No team yet? The page puts together the best one from your cards in seconds.', 'Pas encore d’équipe ? La page compose en quelques secondes la meilleure avec tes cartes.', '¿Aún no tienes equipo? La página forma en segundos el mejor con tus cartas.'],
+  broke: ['Die Suche ist mit einem Fehler abgebrochen', 'The search stopped with an error', 'La recherche s’est arrêtée sur une erreur', 'La búsqueda se detuvo por un error'],
+  net: ['Netz', 'Net', 'Filet', 'Red'], whole: ['Ganzes Match', 'Whole match', 'Match entier', 'Todo el partido'], start: ['Start', 'Start', 'Départ', 'Inicio'], end: ['Nach den Wechseln', 'After the subs', 'Après les remplacements', 'Tras los cambios'],
+  bench: ['Bank', 'Bench', 'Banc', 'Banquillo'], subs: ['Wechsel', 'Substitutions', 'Remplacements', 'Cambios'], sub: ['{0} für {1} nach Ballwechsel {2}', '{0} for {1} after rally {2}', '{0} pour {1} après l’échange {2}', '{0} por {1} tras el rally {2}'],
+  main: ['Hauptangreifer', 'Main scorer', 'Attaquant principal', 'Atacante principal'], lfor: ['Libero für', 'Libero for', 'Libéro pour', 'Líbero por'], nobody: ['niemanden', 'nobody', 'personne', 'nadie'],
+  lead: ['Block-Leader', 'Block leader', 'Leader du bloc', 'Líder del bloqueo'], trick: ['Aufschlag-Trick: an', 'Serve trick: on', 'Astuce de service : activée', 'Truco de saque: activado'], fin: ['Punktmacher', 'Point maker', 'Marqueur', 'Anotador']
+};
+const qtIn = (l, k, ...a) => { const r = QT_T[k]; let s = r ? HFH.ptS(r[l] || r[1]) : k; a.forEach((v, i) => { s = s.split('{' + i + '}').join(String(v)); }); return s; }, qt = (k, ...a) => qtIn(impL(), k, ...a);
+//~X_UI.92
 // is the window there, or on its way (cc/scantake.js)? Then the tour and the news of a first visit wait for the next one
 const qtOpen = () => { try { return !!($('#qtDlg') || sessionStorage.getItem('hfh:quick')); } catch (e) { return false; } };
-//~X_UI.92
+// Does everybody in the team play exactly as set up in your roster? Then it is a team of yours like any other. If not (gear the search assumed, a memory
+// it moved because two players had the same one) it stands for itself (tab.solo), and nothing you have set up changes
+const qtMine = T => { const R = invRoster(), w = p => JSON.stringify([p.lv, ['S1', 'S2', 'S3', 'S4'].map(k => +(p.skill || {})[k] || 0), p.memory && p.memory.id ? [p.memory.id, p.memory.lv, p.memory.level || 0] : 0, p.pot || 0]);
+  return teamMembers(T).every(p => { const r = R[p.id] && clone(R[p.id]); if (!r || cardBare(r)) return false; fixRes(r); return w(p) === w(r); }); };
+// a found team goes into a tab of its own on "Mein Account". It waits until nothing calculates any more, and for the answer when another window has saved in the
+// meantime (foreign). When that answer loads the page anew, the team is still noted in this browser tab, and cc/scantake.js asks for it after the start (o missing)
+const qtNote = v => { try { if (v) sessionStorage.setItem('hfh:quick:team', JSON.stringify(v)); else if (v === null) sessionStorage.removeItem('hfh:quick:team'); else return JSON.parse(sessionStorage.getItem('hfh:quick:team')); } catch (e) { /* private window */ } return null; };
+function qtPut(o) {
+  const x = o || qtNote(); if (!x || !x.team || Date.now() - x.t > 9e5) { qtNote(null); return false; }
+  let n = 0; QT.wait = true; qtNote(x);
+  const put = () => { if (!settled()) { if (++n === 8 && !foreign) toast(qt('soon'), qt('busy'), true); return setTimeout(put, 200); }
+    QT.wait = false; qtNote(null); if (HFH.hubTab(() => Object.assign({name: x.name, team: x.team, opp: x.opp, kept: 1}, x.solo || !qtMine(x.team) ? {solo: 1} : {}), x.reg)) { QT.last = null; toast(qt('took'), x.name, true); runSim(); } };
+  put(); return true;
+}
+//~X_UI.93
 let aiAutoRes = null;
 // the same content gives the same text: order of the fields and empty ones do not count (opening a tab drops "memory: null")
 const aiPlain = x => !x || typeof x !== 'object' ? x : Array.isArray(x) ? x.map(aiPlain) : Object.fromEntries(Object.keys(x).filter(k => x[k] != null).sort().map(k => [k, aiPlain(x[k])]));
 const aiSame = (a, b) => JSON.stringify(aiPlain(a)) === JSON.stringify(aiPlain(b));
-//~X_UI.93
+//~X_UI.94
 // the analysis area again (when the wizard shows it); the focus moves only if it was inside the wizard
 function aiEvalDraw(focusSel) {
   if (S.tab !== 'coach' || AI.step !== AI_N - 1) return;
   const a = $('#ai'), had = a && document.activeElement && a.contains(document.activeElement);
   aiRedraw(had ? focusSel : null);
 }
-//~X_UI.94
+//~X_UI.95
 
 // One Simulate button (05.11.2026): the one under the court ("Simulieren" next to "Match starten"). Until then the
 // header had a second one. The number of simulations stands right next to it (06.11.2026, before in the header); the header

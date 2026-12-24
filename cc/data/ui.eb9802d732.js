@@ -6167,25 +6167,43 @@ function qtOwn() {
 }
 // so many different players, liberos not counted: six make a team
 const qtCount = ids => new Set(ids.map(ch).filter(c => c.pos !== 'Li').map(c => baseName(c.name))).size;
-// everything the search needs to know about your cards: mk(id) = the card as it plays, val = what it is probably worth, pos = the best first
-function qtCtx(ids) {
-  const R = HFH.PTEAM[VER.v === 'jp' ? 'jp' : 'gl'], opp = ['receive', 'power', 'quick', 'block'].includes(S.cc.oppSpecialty) ? S.cc.oppSpecialty : 'power', roster = invRoster(), made = new Map(), bare = new Set(), home = homeTeam();
+const QT_OPP = ['receive', 'power', 'quick', 'block'];
+// everything the search needs to know about your cards: mk(id) = the card as it plays, val = what it is probably worth, pos = the best first, coaches = who can coach
+function qtCtx(ids, spec = S.cc.oppSpecialty) {
+  const jp = VER.v === 'jp', R = HFH.PTEAM[jp ? 'jp' : 'gl'], opp = QT_OPP.includes(spec) ? spec : 'power', roster = invRoster(), made = new Map(), bare = new Set();
   const part = id => { const x = R.T[id] && R.T[id][opp]; return x ? Math.max(0, +x[1] || 0) : 0; }, nm = id => baseName(ch(id).name);
+  // nobody has set it up: the gear it wears in the "Best teams", first the one against this opponent, else in its own best team, else the guide's and its own memory
+  const top = [opp, ...QT_OPP.filter(o => o !== opp)].flatMap(o => teamMembers(FIXED[`b_${jp ? 'jp' : 'g'}_${o[0]}`].team()));
+  const full = id => { const t = R.T[id] && (R.T[id][opp] || Object.values(R.T[id])[0]), p = top.find(p => p.id === id) || (t && [...Object.values(t[3].slots), t[3].libero, ...t[3].bench].map(i => i == null ? null : R.P[i]).find(p => p && p.id === id)); return p ? clone(p) : impFull(id); };
   const mk = id => {
-    if (!made.has(id)) { const r = roster[id]; if (!r || cardBare(r)) { bare.add(id); made.set(id, impFull(id)); } else { const p = clone(r); delete p.fresh; fixRes(p); made.set(id, p); } }
+    if (!made.has(id)) { const r = roster[id]; if (!r || cardBare(r)) { bare.add(id); made.set(id, full(id)); } else { const p = clone(r); delete p.fresh; fixRes(p); made.set(id, p); } }
     return clone(made.get(id)); };
   // its part in its own best team and its rarity, less when your card is not built yet
   const val = new Map(ids.map(id => { const p = mk(id); return [id, (part(id) + (QT_RAR[ch(id).rarity] || 0)) * (bare.has(id) ? 1 : Math.min(1, ratingOf(p).total / (ratingOf(impFull(id)).total || 1)))]; }));
   const pos = {S: [], WS: [], MB: [], OP: [], Li: []}, best = (a, b) => val.get(b) - val.get(a); ids.forEach(id => pos[ch(id).pos].push(id)); Object.values(pos).forEach(l => l.sort(best));
-  return {R, opp, own: new Set(ids), val, pos, mk, nm, part, bare, home, all: ids.filter(id => ch(id).pos !== 'Li').sort(best), coach: home && home.coach && home.coach.id ? home.coach : null};
+  // your saved coaches, of each kind the best one, or the one your team has. Saved none? Then every one there is, on level 15 as in the "Best teams"
+  const home = homeTeam(), hc = home && home.coach && home.coach.id ? home.coach : null, kinds = new Map(); (invAway() ? invProf().coaches || [] : S.coaches).forEach(c => { const o = kinds.get(+c.id); if (coachOf(c) && !(o && HFH.coachRating(o) >= HFH.coachRating(c))) kinds.set(+c.id, c); });
+  if (hc) kinds.set(+hc.id, hc); const saved = [...kinds.values()].map(c => Object.assign(coachData(c), c.uid ? {uid: c.uid} : {})), std = HFH.BEST_COACH[jp ? 'jp' : 'g'][opp], first = +((hc || std).id), coaches = (saved.length ? saved : vCoaches().map(c => Object.assign(coachData(std), {id: c.id}))).sort((a, b) => (+b.id === first) - (+a.id === first));
+  return {R, opp, own: new Set(ids), val, pos, mk, nm, part, bare, home, all: ids.filter(id => ch(id).pos !== 'Li').sort(best), coaches, lentCoach: !saved.length};
 }
-// repairs a new team; null when it breaks a rule (an empty place, the same player twice)
+// repairs a new team; null when it breaks a rule (an empty place, the same player twice). The coach is one of X.coaches and works for the main scorer.
+// Do two cards nobody has set up want the same memory, the second one wears its own
 function qtOk(X, T) {
-  if (X.coach) T.coach = Object.assign(clone(X.coach), {target: +T.attackRest || 'random'});
+  const k = X.lentCoach && T.coach && T.coach.level ? T.coach : T.coach && X.coaches.find(c => +c.id === +T.coach.id) || X.coaches[0]; if (k) T.coach = Object.assign(clone(k), {target: +T.attackRest || 'random'});
+  const worn = new Set(); teamMembers(T).forEach(p => { const m = p.memory && p.memory.id; if (m && worn.has(m) && X.bare.has(p.id)) { const own = ownMemId(p.id); p.memory = own && !worn.has(own) ? {id: own, lv: 5} : null; } if (p.memory) worn.add(p.memory.id); });
   try { aiFix(T); } catch (e) { return null; }
   const n = teamMembers(T).map(p => X.nm(p.id)); return QT_KS.some(s => !T.slots[s]) || new Set(n).size < n.length ? null : T;
 }
-const qtKey = T => [QT_KS.map(s => T.slots[s].id), T.libero ? T.libero.id + T.liberoFor : 0, (T.subs || []).map(s => s.out + '>' + s.in + '@' + s.afterRally).sort(), T.attackRest || 0, (T.opening || []).join(), !!T.concedeFirst].join('|');
+const qtKey = T => [QT_KS.map(s => T.slots[s].id), T.libero ? T.libero.id + T.liberoFor : 0, (T.subs || []).map(s => s.out + '>' + s.in + '@' + s.afterRally).sort(), T.attackRest || 0, (T.opening || []).join(), !!T.concedeFirst, T.coach ? T.coach.id : 0].join('|');
+// your team as the search plays it: cards nobody has set up count as fully built here too, or everything looked better than it
+function qtHome(X) {
+  if (!X.home || QT_KS.some(s => !X.home.slots[s])) return null; const T = clone(X.home), as = p => p && cardBare(p) ? X.mk(p.id) : p; X.lent = X.lentCoach || teamMembers(T).some(cardBare);
+  QT_KS.forEach(s => { T.slots[s] = as(T.slots[s]); }); T.libero = as(T.libero); T.bench = T.bench.map(as); return qtOk(X, T);
+}
+// a team from "For you" (HFH.hubStarts), as it opens from there: it keeps its gear, only your own values count more
+function qtHub(X, t) {
+  const T = clone(t), as = p => p && (X.own.has(p.id) ? X.mk(p.id) && X.bare.has(p.id) ? p : X.mk(p.id) : null); QT_KS.forEach(s => { T.slots[s] = as(T.slots[s]); }); T.libero = as(T.libero); T.bench = T.bench.map(as); return qtOk(X, T);
+}
 // a measured team with your cards: yours stay, the others are replaced, the most important first. off = what is probably lost by that
 function qtFill(X, t) {
   const id = i => i == null ? null : X.R.P[i].id, T = emptyTeam(), subs = t.subs || [], bench = t.bench.map(id).filter(Boolean), need = [...QT_KS.map(s => [s, id(t.slots[s])]), ['L', id(t.libero)]].filter(x => x[1]);
@@ -6203,7 +6221,7 @@ function qtFill(X, t) {
   const on = new Set([...QT_KS.map(s => T.slots[s].id), (T.libero || {}).id]), sit = [...new Set([...T.subs.map(s => s.in), ...bench.map(b => map.get(b))])].filter(i => i && !on.has(i)).slice(0, 6);
   sit.forEach((i, k) => { T.bench[k] = X.mk(i); on.add(i); });
   const ref = v => { const c = map.get(+v); return c && on.has(c) ? c : null; };
-  Object.assign(T, {liberoFor: T.libero ? t.liberoFor : 'off', opening: (t.opening || []).map(ref), attackRest: ref(t.attackRest), blockLead: ref(t.blockLead), finisher: ref(t.finisher), finishPoint: t.finishPoint, concedeFirst: t.concedeFirst, concedeSpikes: t.concedeSpikes});
+  Object.assign(T, {liberoFor: T.libero ? t.liberoFor : 'off', opening: (t.opening || []).map(ref), attackRest: ref(t.attackRest), blockLead: ref(t.blockLead), finisher: ref(t.finisher), finishPoint: t.finishPoint, concedeFirst: t.concedeFirst, concedeSpikes: t.concedeSpikes, coach: {id: (X.R.C[t.coach] || {}).id || null}});
   return qtOk(X, T) && {T, off};
 }
 // six starters by rarity, as somebody without a plan would do it: what the result is compared with, and one of the starts
@@ -6233,6 +6251,7 @@ function qtMoves(X, T, per) {
   QT_KS.forEach((a, i) => QT_KS.slice(i + 1).forEach(b => add(['s' + a, 's' + b], U => { [U.slots[a], U.slots[b]] = [U.slots[b], U.slots[a]]; })));
   if (T.libero) for (const v of ['MB', 'WS', 'OP', 'S']) if (v !== T.liberoFor) add(['li'], U => { U.liberoFor = v; });
   add(['tr'], U => { U.concedeFirst = !U.concedeFirst; });
+  for (const c of X.coaches) if (!T.coach || +c.id !== +T.coach.id) add(['co'], U => { U.coach = {id: c.id}; });
   hit.slice(0, 4).forEach(id => { if (+T.attackRest !== id) add(['at', 'c' + id], U => qtMain(U, id)); }); if (T.attackRest) add(['at'], U => qtMain(U, null));
   if (subs.length < 4) for (const s of QT_KS) { const o = T.slots[s].id; if (subs.some(x => +x.out === o)) continue;
     for (const i of rest(ch(o).pos, 0).slice(0, 3)) for (const r of [1, 2]) add(['c' + o, 'n' + X.nm(i)], U => { const f = U.bench.findIndex(x => !x); if (f < 0) throw QT_STOP; U.bench[f] = X.mk(i); U.subs = (U.subs || []).concat({afterRally: r, out: o, in: i}); }); }
@@ -6242,7 +6261,7 @@ function qtMoves(X, T, per) {
   return out;
 }
 const qtWith = (X, T, moves) => { const U = clone(T); try { moves.forEach(m => m.f(U)); } catch (e) { return null; } return qtOk(X, U); };
-// the search. Q: {X, cc, stop, n (matches so far), max, onBest(candidate), onTick()}. Throws QT_STOP when it is stopped, QT_NONE when no team can be made.
+// the search. Q: {X, cc, hub (a promise of the teams from "For you"), stop, n (matches so far), max, onBest(candidate), onTick()}. Throws QT_STOP when it is stopped, QT_NONE when no team can be made.
 // "Keep searching" is the next pass: other starts (seen = what was tried), other matches, and the best team so far goes on from there (from)
 async function qtSearch(Q) {
   const X = Q.X, P = Q.par || QT_PAR, off = 300 * Q.pass, neu = T => ({T, s: [], a: 0});
@@ -6251,11 +6270,12 @@ async function qtSearch(Q) {
     L.forEach((c, i) => { c.s = c.s.concat(r[i].scores); c.a = aiMean(c.s); }); return L.sort((a, b) => b.a - a.a); };
   const best = c => { if (!Q.best || c.a > Q.best.a) { Q.best = c; Q.onBest(c); } return c; }, fresh = n => qtStarts(X, n).filter(c => { const k = qtKey(c.T); return !Q.seen.has(k) && Q.seen.add(k); });
   // the first few teams also show how fast this device is
-  const t0 = performance.now(), own = (Q.from ? [Q.from] : [X.home && QT_KS.every(s => X.home.slots[s]) ? clone(X.home) : null, qtSimple(X)]).filter(Boolean).map(neu), probe = own.concat(Q.max ? [] : fresh(10));
+  const t0 = performance.now(), own = (Q.from ? [Q.from] : [qtHome(X), qtSimple(X)]).filter(Boolean).map(neu), probe = own.concat(Q.max ? [] : fresh(10));
   if (!probe.length) throw QT_NONE;
   own.forEach(c => Q.seen.add(qtKey(c.T))); await play(probe, 4);
   if (!Q.max) Q.max = Q.fix || Math.max(QT_MIN, Math.min(QT_MAX, Math.round(Q.n / (performance.now() - t0) * 1000 * QT_SEC)));
-  const n = Math.round(Q.max / P.div), more = fresh(n * (Q.pass + 1));
+  const hub = (Q.hub && !Q.from ? await Q.hub : []).map(h => qtHub(X, h)).filter(T => T && !Q.seen.has(qtKey(T)) && Q.seen.add(qtKey(T))).map(neu);
+  const n = Math.round(Q.max / P.div), more = hub.concat(fresh(n * (Q.pass + 1)));
   let L = probe.concat(more.length ? await play(more, 4) : []).sort((a, b) => b.a - a.a);
   for (const [to, part] of [[12, 3], [32, 10]]) L = await play(L.slice(0, Math.max(3, Math.ceil(n / part))), to);
   let B = (await play(L.slice(0, Q.max > 3000 ? P.beam : 1), P.n2)).slice(); best(B[0]);
@@ -6276,48 +6296,7 @@ async function qtRound(X, c, play, P) {
     if (!fit.length || (await play(fit, P.n2))[0].a <= b.a * 1.003) break; b = fit[0]; }
   return b;
 }
-const QT_T = { // German, English, French, Spanish
-  title: ['Bestes Team aus deinen Karten', 'Best team from your cards', 'Meilleure équipe avec tes cartes', 'Mejor equipo con tus cartas'],
-  intro: ['Die Seite stellt aus deinen {0} Karten das stärkste Team zusammen, das sie in Sekunden findet. Gegner: {1}.', 'The page puts together the strongest team it can find in seconds from your {0} cards. Opponent: {1}.', 'La page compose, avec tes {0} cartes, l’équipe la plus forte qu’elle trouve en quelques secondes. Adversaire : {1}.', 'La página forma con tus {0} cartas el equipo más fuerte que encuentra en segundos. Rival: {1}.'],
-  week: ['{0} ({1}), der Boss dieser Woche', '{0} ({1}), this week’s boss', '{0} ({1}), le boss de la semaine', '{0} ({1}), el jefe de esta semana'],
-  nr: ['N- und R-Karten zählen als vorhanden', 'Count N and R cards as owned', 'Compter les cartes N et R comme possédées', 'Contar las cartas N y R como propias'],
-  bare: ['Karten, an denen du noch nichts eingestellt hast, zählen als voll ausgebaut (Level 80, eigene Memory, Potentials nach dem Guide), wie bei allen Teams im Hub.', 'Cards you have not set up yet count as fully built (level 80, own memory, potentials from the guide), like in every team of the Hub.', 'Les cartes que tu n’as pas encore réglées comptent comme entièrement développées (niveau 80, leur memory, potentiels du guide), comme dans toutes les équipes du Hub.', 'Las cartas que aún no has ajustado cuentan como totalmente desarrolladas (nivel 80, su memory, potentials de la guía), como en todos los equipos del Hub.'],
-  go: ['Team suchen', 'Find my team', 'Chercher mon équipe', 'Buscar mi equipo'],
-  dur: ['Dauert etwa 20 Sekunden.', 'Takes about 20 seconds.', 'Prend environ 20 secondes.', 'Tarda unos 20 segundos.'],
-  prep: ['Stellt die ersten Teams auf …', 'Putting together the first teams …', 'Compose les premières équipes …', 'Formando los primeros equipos …'],
-  run: ['Sucht … {0} Matches gespielt', 'Searching … {0} matches played', 'Recherche … {0} matchs joués', 'Buscando … {0} partidos jugados'],
-  proof: ['Prüft das Ergebnis mit neuen Matches …', 'Checking the result with new matches …', 'Vérifie le résultat avec de nouveaux matchs …', 'Comprobando el resultado con partidos nuevos …'],
-  sofar: ['Bisher bestes Team', 'Best team so far', 'Meilleure équipe pour l’instant', 'Mejor equipo hasta ahora'],
-  pts: ['{0} Punkte', '{0} points', '{0} points', '{0} puntos'],
-  avg: ['Ø aus {0} Matches gegen {1}', 'average of {0} matches against {1}', 'moyenne de {0} matchs contre {1}', 'media de {0} partidos contra {1}'],
-  full: ['voll ausgebaut', 'fully built', 'entièrement développée', 'totalmente desarrollado'],
-  part: ['Karten ohne eigene Werte voll ausgebaut', 'cards without values of yours fully built', 'cartes sans tes valeurs entièrement développées', 'cartas sin tus valores totalmente desarrolladas'],
-  vsN: ['{0}-mal so viele wie ein Team aus deinen seltensten Karten, eine je Platz ({1}).', '{0} times as many as a team of your rarest cards, one for each place ({1}).', '{0} fois plus qu’une équipe de tes cartes les plus rares, une par poste ({1}).', '{0} veces más que un equipo con tus cartas más raras, una por puesto ({1}).'],
-  vsT: ['{0} gegenüber deinem Team „{1}“ ({2}).', '{0} compared with your team “{1}” ({2}).', '{0} par rapport à ton équipe « {1} » ({2}).', '{0} respecto a tu equipo «{1}» ({2}).'],
-  same: ['Dein Team „{0}“ ist schon das beste, das die Seite aus deinen Karten gefunden hat.', 'Your team “{0}” is already the best one the page found from your cards.', 'Ton équipe « {0} » est déjà la meilleure que la page ait trouvée avec tes cartes.', 'Tu equipo «{0}» ya es el mejor que la página ha encontrado con tus cartas.'],
-  first: ['Zuerst ausbauen: {0}. Von da kommen die meisten Punkte.', 'Build first: {0}. Most of the points come from there.', 'À développer d’abord : {0}. La plupart des points viennent de là.', 'Desarrolla primero: {0}. De ahí viene la mayoría de los puntos.'],
-  nothing: ['Nichts Besseres gefunden. Das Team bleibt.', 'Nothing better found. The team stays.', 'Rien de mieux trouvé. L’équipe reste.', 'No se encontró nada mejor. El equipo se queda.'],
-  take: ['Dieses Team nehmen', 'Take this team', 'Prendre cette équipe', 'Usar este equipo'],
-  more: ['Weiter suchen', 'Keep searching', 'Chercher encore', 'Seguir buscando'],
-  cancel: ['Abbrechen', 'Cancel', 'Annuler', 'Cancelar'], close: ['Schließen', 'Close', 'Fermer', 'Cerrar'],
-  few: ['Die Seite weiß noch nicht genug: Für ein Team braucht sie Karten von mindestens sechs verschiedenen Spielern, Liberos nicht mitgezählt. Bisher kennt sie {0}.', 'The page does not know enough yet: a team needs cards of at least six different players, not counting liberos. So far it knows {0}.', 'La page n’en sait pas encore assez : une équipe demande des cartes d’au moins six joueurs différents, sans compter les libéros. Pour l’instant, elle en connaît {0}.', 'La página aún no sabe lo suficiente: un equipo necesita cartas de al menos seis jugadores distintos, sin contar líberos. Por ahora conoce {0}.'],
-  none: ['Aus diesen Karten lässt sich kein Team aufstellen.', 'No team can be made from these cards.', 'Impossible de composer une équipe avec ces cartes.', 'Con estas cartas no se puede formar un equipo.'],
-  last: ['Letztes Ergebnis zeigen ({0})', 'Show the last result ({0})', 'Afficher le dernier résultat ({0})', 'Mostrar el último resultado ({0})'],
-  room: ['Schließ das Fenster, lösch ein Team und öffne es dann wieder. Das Ergebnis ist noch da.', 'Close this window, delete a team and open it again. The result will still be here.', 'Ferme cette fenêtre, supprime une équipe et rouvre-la. Le résultat sera toujours là.', 'Cierra esta ventana, borra un equipo y vuelve a abrirla. El resultado seguirá aquí.'],
-  mark: ['Meine Karten eintragen', 'Add my cards', 'Ajouter mes cartes', 'Añadir mis cartas'],
-  long: ['Gründliche Suche (ab {0} Minuten)', 'Thorough search (from {0} minutes)', 'Recherche approfondie (dès {0} minutes)', 'Búsqueda a fondo (desde {0} minutos)'],
-  tab: ['Startteam', 'Start team', 'Équipe de départ', 'Equipo inicial'],
-  took: ['Team übernommen', 'Team added', 'Équipe ajoutée', 'Equipo añadido'],
-  quick: ['In Sekunden: ein Team', 'In seconds: one team', 'En quelques secondes : une équipe', 'En segundos: un equipo'],
-  quiet: ['Stellt zuerst ein Team aus deinen Karten zusammen, etwa 20 Sekunden …', 'First puts together a team from your cards, about 20 seconds …', 'Compose d’abord une équipe avec tes cartes, environ 20 secondes …', 'Primero forma un equipo con tus cartas, unos 20 segundos …'],
-  noTeam: ['Noch kein Team? Die Seite stellt dir in Sekunden das beste aus deinen Karten zusammen.', 'No team yet? The page puts together the best one from your cards in seconds.', 'Pas encore d’équipe ? La page compose en quelques secondes la meilleure avec tes cartes.', '¿Aún no tienes equipo? La página forma en segundos el mejor con tus cartas.'],
-  broke: ['Die Suche ist mit einem Fehler abgebrochen', 'The search stopped with an error', 'La recherche s’est arrêtée sur une erreur', 'La búsqueda se detuvo por un error'],
-  net: ['Netz', 'Net', 'Filet', 'Red'], whole: ['Ganzes Match', 'Whole match', 'Match entier', 'Todo el partido'], start: ['Start', 'Start', 'Départ', 'Inicio'], end: ['Nach den Wechseln', 'After the subs', 'Après les remplacements', 'Tras los cambios'],
-  bench: ['Bank', 'Bench', 'Banc', 'Banquillo'], subs: ['Wechsel', 'Substitutions', 'Remplacements', 'Cambios'], sub: ['{0} für {1} nach Ballwechsel {2}', '{0} for {1} after rally {2}', '{0} pour {1} après l’échange {2}', '{0} por {1} tras el rally {2}'],
-  main: ['Hauptangreifer', 'Main scorer', 'Attaquant principal', 'Atacante principal'], lfor: ['Libero für', 'Libero for', 'Libéro pour', 'Líbero por'], nobody: ['niemanden', 'nobody', 'personne', 'nadie'],
-  lead: ['Block-Leader', 'Block leader', 'Leader du bloc', 'Líder del bloqueo'], trick: ['Aufschlag-Trick: an', 'Serve trick: on', 'Astuce de service : activée', 'Truco de saque: activado'], fin: ['Punktmacher', 'Point maker', 'Marqueur', 'Anotador']
-};
-const qtIn = (l, k, ...a) => { const r = QT_T[k]; let s = r ? HFH.ptS(r[l] || r[1]) : k; a.forEach((v, i) => { s = s.split('{' + i + '}').join(String(v)); }); return s; }, qt = (k, ...a) => qtIn(impL(), k, ...a);
+//~X_UI.92
 // a team as small courts (start, after the substitutions) with everything that has to be set. main = the main scorer, me = the card it is about, l = language.
 // For the best team of a card (lineupDlg) and the quick search (qtDlg)
 function luTeam(t, main, me, l = impL()) {
@@ -6341,17 +6320,19 @@ function luTeam(t, main, me, l = impL()) {
 }
 // the result once more on matches no round has seen, next to the team you play now, or without one the six rarest cards. per = who makes the points
 async function qtProof(Q) {
-  const X = Q.X, N = 100, home = X.home && QT_KS.every(s => X.home.slots[s]) ? clone(X.home) : null, base = home || qtSimple(X), L = [Q.best.T, base];
+  const X = Q.X, N = 100, home = qtHome(X), base = home || qtSimple(X), L = [Q.best.T, base];
   const r = await spRun(L.map((T, i) => ({team: simTeamOf(T), from: 9000, to: 9000 + N, per: !i})), Q.cc, () => {}, () => Q.stop); if (!r) throw QT_STOP;
   const [a, b] = r.map(x => aiMean(x.scores)), sum = Object.entries(r[0].per).filter(([k]) => k[0] !== 'e'), tot = sum.reduce((x, y) => x + y[1], 0) || 1;
-  return {T: Q.best.T, a, b, n: N, home: home && (homeTab(S.teams, S.cur) || {}).name, same: !!home && a <= b * 1.003, top: sum.map(([id, v]) => [+id, v / tot]).filter(x => x[1] >= 0.1).sort((x, y) => y[1] - x[1]).slice(0, 3)};
+  return {T: Q.best.T, a, b, n: N, home: home && (homeTab(S.teams, S.cur) || {}).name, lent: X.lent, same: !!home && a <= b * 1.003, top: sum.map(([id, v]) => [+id, v / tot]).filter(x => x[1] >= 0.1).sort((x, y) => y[1] - x[1]).slice(0, 3)};
 }
+// the strongest teams of "For you" from these cards, a promise; none when their files do not come
+const qtHubStarts = X => HFH.hubStarts ? HFH.hubStarts(VER.v === 'jp' ? 'jp' : 'gl', X.opp, [...X.own]) : Promise.resolve([]);
 const qtNew = (X, o) => Object.assign({X, cc: clone(S.cc), stop: false, n: 0, max: 0, pass: 0, seen: new Set(), from: null, best: null, onBest() {}, onTick() {}}, o);
 // for the thorough search of somebody who has no team yet: the same without a window, and the cards play as they are in the inventory
 async function qtQuiet(o) {
   const ids = qtOwn(), Q = qtNew(null, o); if (qtCount(ids) < 6) return null;
-  Q.X = qtCtx(ids); try { SPOOL.fast = true; await qtSearch(Q); } catch (e) { if (e !== QT_STOP && e !== QT_NONE) throw e; return null; } finally { SPOOL.fast = false; }
-  const T = clone(Q.best.T), own = p => p && (invRoster()[p.id] ? clone(invRoster()[p.id]) : aiNewOwned(p.id)); QT_KS.forEach(s => { T.slots[s] = own(T.slots[s]); }); T.libero = own(T.libero); T.bench = T.bench.map(own); aiFix(T); return T;
+  Q.X = qtCtx(ids); Q.hub = qtHubStarts(Q.X); try { SPOOL.fast = Q; await qtSearch(Q); } catch (e) { if (e !== QT_STOP && e !== QT_NONE) throw e; return null; } finally { if (SPOOL.fast === Q) SPOOL.fast = false; }
+  const T = clone(Q.best.T), own = p => p && (invRoster()[p.id] ? clone(invRoster()[p.id]) : aiNewOwned(p.id)); QT_KS.forEach(s => { T.slots[s] = own(T.slots[s]); }); T.libero = own(T.libero); T.bench = T.bench.map(own); if (Q.X.lentCoach) T.coach = {id: null, target: 'random'}; aiFix(T); return T;
 }
 // … and into the first empty tab (aiAllRun)
 async function qtInto() {
@@ -6361,29 +6342,32 @@ async function qtInto() {
   if (i < 0) { save(); S.teams.push({name: freeTeamName(S.teams), team: T}); switchTeam(S.teams.length - 1); return true; }
   if (i !== S.cur) switchTeam(i); S.team = T; S.teams[S.cur].team = T; save(); renderAll(); return true;
 }
-//~X_UI.92
-// Does everybody in the team play exactly as set up in your roster? Then it is a team of yours like any other. If not (gear the search assumed, a memory
-// it moved because two players had the same one) it stands for itself (tab.solo), and nothing you have set up changes
-const qtMine = T => { const R = invRoster(), w = p => JSON.stringify([p.lv, ['S1', 'S2', 'S3', 'S4'].map(k => +(p.skill || {})[k] || 0), p.memory && p.memory.id ? [p.memory.id, p.memory.lv, p.memory.level || 0] : 0, p.pot || 0]);
-  return teamMembers(T).every(p => { const r = R[p.id] && clone(R[p.id]); if (!r || cardBare(r)) return false; fixRes(r); return w(p) === w(r); }); };
-// the window: what it does, then the search with the best team so far, then the result. o.start: goes off right away
+//~X_UI.93
+// the window: what it does, then the search with the best team so far, then the result. o.start: goes off right away, o.opp: against this specialty instead of the
+// opponent that is set
 function qtDlg(o = {}) {
   if (AI.run || aiAll) return;
-  const reg = VER.v, spec = S.cc.oppSpecialty, wk = ccWeekBoss(), sn = HFH.tr(SPEC_DE[spec] || spec), vs = reg === 'jp' ? `${sn} (JP)` : sn, opp = reg !== 'jp' && wk.spec === spec ? qt('week', wk.school, sn) : vs, dlg = document.createElement('dialog');
-  const old = $('#qtDlg'), from = document.activeElement; if (old) old.close();
+  const from = document.activeElement, old = $('#qtDlg'); if (old) { old.close(); old.dispatchEvent(new Event('close')); }
+  const reg = VER.v, spec = QT_OPP.includes(o.opp) ? o.opp : S.cc.oppSpecialty, wk = ccWeekBoss(), sn = HFH.tr(SPEC_DE[spec] || spec), vs = reg === 'jp' ? `${sn} (JP)` : sn, opp = reg !== 'jp' && wk.spec === spec ? qt('week', wk.school, sn) : vs, dlg = document.createElement('dialog');
   dlg.className = 'iv-dlg lu-dlg qt-dlg'; dlg.id = 'qtDlg'; dlg.setAttribute('data-noi18n', ''); dlg.setAttribute('aria-labelledby', 'qtT');
-  let Q = null, ids = [], found = null, note = '', since = 0; const key = () => [reg, spec, ...ids.slice().sort((a, b) => a - b)].join();
-  // gone for good: also when the phone's Back key closed it, and then the search stops too. The next window can still show what this one found
-  const gone = () => { if (Q) Q.stop = true; if (found) QT.last = {key: key(), Q, found}; dlg.remove(); if (from && from.isConnected && from.getClientRects().length) from.focus({preventScroll: true}); }, close = () => { if (dlg.open) dlg.close(); };
+  dlg.innerHTML = `<div class="iv-dh"><h3 id="qtT" tabindex="-1">${esc(qt('title'))}</h3><button type="button" class="iv-x" id="qtX" aria-label="${esc(qt('close'))}">${AI_X}</button></div><p class="vh" role="status" id="qtSay"></p><div class="iv-db"></div><div class="iv-df"></div>`;
+  const $d = q => dlg.querySelector(q), say = t => { $d('#qtSay').textContent = t; };
+  let Q = null, ids = [], found = null, note = '', since = 0;
+  // same cards, same values, same opponent: then the result of the last window still counts
+  const key = () => { const R = invRoster(), s = JSON.stringify([reg, spec, ids.slice().sort((a, b) => a - b).map(id => [id, R[id] || 0]), invAway() ? 0 : S.coaches]); let h = 5381; for (let i = 0; i < s.length; i++) h = Math.imul(h, 33) ^ s.charCodeAt(i); return s.length + '.' + h; };
+  // gone for good, also when the phone's Back key closed it: the search stops too. The next window can still show what this one found, the best team so far included
+  const gone = () => { if (!dlg.isConnected) return; if (Q) Q.stop = true; const f = found || (Q && Q.best && {T: Q.best.T, a: Q.best.a, n: Q.best.s.length, top: []}); if (f) QT.last = {key: key(), Q, found: f}; dlg.remove(); if (from && from.isConnected && from.getClientRects().length) from.focus({preventScroll: true}); };
+  if (!dlg.close) dlg.close = gone;   // iPhones before iOS 15.4 know no dialog: there it is only an element of the page
+  const close = () => dlg.close();
   const pts = v => qt('pts', fmtM(v)), btn = (id, k, cls, off) => `<button type="button" class="btn ${cls}" id="${id}" ${off ? 'disabled' : ''}>${esc(qt(k))}</button>`;
-  const lng = () => `<button type="button" class="btn ghost" id="qtLong">${esc(qt('long', BT_MIN[0][0]))}</button>`, bareN = T => teamMembers(T).filter(p => Q.X.bare.has(p.id)).length, hasBare = T => bareN(T) > 0;
+  const lng = () => `<button type="button" class="btn ghost" id="qtLong">${esc(qt('long', BT_MIN[0][0]))}</button>`, bareN = T => teamMembers(T).filter(p => Q.X.bare.has(p.id)).length;
   const nrBox = () => `<label class="qt-nr"><input type="checkbox" id="qtNr" ${qtNr() ? 'checked' : ''}> ${esc(qt('nr'))}</label>`;
   const page = (body, foot, focus = '#qtT') => {
-    since = performance.now(); dlg.innerHTML = `<div class="iv-dh"><h3 id="qtT" tabindex="-1">${esc(qt('title'))}</h3><button type="button" class="iv-x" id="qtX" aria-label="${esc(qt('close'))}">${AI_X}</button></div><div class="iv-db"><p class="qt-note" id="qtNote" role="status">${esc(note)}</p>${body}</div><div class="iv-df">${foot}</div>`;
-    const on = (id, f, e = 'click') => { const b = dlg.querySelector(id); if (b) b.addEventListener(e, f); };
-    on('#qtX', close); on('#qtNo', close); on('#qtGo', () => search()); on('#qtMore', () => search(true)); on('#qtTake', take); on('#qtLast', () => { ({Q, found} = QT.last); result(); }); on('#qtLong', () => { close(); bestDlg({long: true}); });
-    on('#qtNr', e => { qtNr(e.target.checked); const again = !!found; found = null; note = ''; if (first() && again) search(); else { const b = dlg.querySelector('#qtNr'); if (b) b.focus(); } }, 'change');
-    if (dlg.open) dlg.querySelector(focus).focus({preventScroll: true}); };
+    since = performance.now(); $d('.iv-db').innerHTML = `<p class="qt-note" id="qtNote">${esc(note)}</p>${body}`; $d('.iv-df').innerHTML = foot; $d('.iv-db').scrollTop = 0; say(note);
+    const on = (id, f, e = 'click') => { const b = $d(id); if (b) b.addEventListener(e, f); };
+    on('#qtNo', close); on('#qtGo', () => search()); on('#qtMore', () => search(true)); on('#qtTake', take); on('#qtLast', () => { ({Q, found} = QT.last); result(); }); on('#qtLong', () => { close(); bestDlg({long: true}); });
+    on('#qtNr', e => { qtNr(e.target.checked); const again = !!found; found = null; note = ''; if (first() && again) search(); else { const b = $d('#qtNr'); if (b) b.focus(); } }, 'change');
+    if (dlg.isConnected) $d(focus).focus({preventScroll: true}); };
   const team = T => { const L = luTeam(T, +T.attackRest || null); return `${L.courts}<div class="lu-side">${L.libero}${L.bench}</div>${L.subs}${L.info}`; };
   const empty = (k, ...a) => page(`<p>${esc(qt(k, ...a))}</p>${nrBox()}`, `<a class="btn primary" id="qtMark" href="/#scan/account" target="_top">${esc(qt('mark'))}</a>${btn('qtNo', 'close', 'ghost')}`);
   const first = () => {
@@ -6391,34 +6375,36 @@ function qtDlg(o = {}) {
     if (n < 6) empty('few', n);
     else page(`<p>${esc(qt('intro', fmt(ids.length), opp))}</p>${nrBox()}<p class="small muted">${esc(qt('bare'))}</p>`, `${btn('qtGo', 'go', 'primary')}<span class="small muted">${esc(qt('dur'))}</span>${l ? `<button type="button" class="btn" id="qtLast">${esc(qt('last', pts(l.a)))}</button>` : ''}${lng()}`);
     return n >= 6; };
-  const result = () => { const r = found, x = r.b ? r.a / r.b : 0, top = r.top.filter(([id]) => Q.X.bare.has(id)), dec = v => v.toLocaleString(HFH.LOC(), {maximumFractionDigits: 1}), nr = !qtNr() || teamMembers(r.T).some(p => ['N', 'R'].includes(ch(p.id).rarity));
-    page(`<p class="qt-res" tabindex="-1"><b>${esc(pts(r.a))}</b> <span class="small muted">${esc(qt('avg', r.n, vs) + (hasBare(r.T) ? ', ' + qt(bareN(r.T) === teamMembers(r.T).length ? 'full' : 'part') : ''))}</span></p>
-      <p>${esc(r.same ? qt('same', r.home) : r.home ? qt('vsT', `${x >= 1 ? '+' : '−'}${pct(Math.abs(x - 1))}`, r.home, fmtM(r.b)) : qt('vsN', dec(x), fmtM(r.b)))}${top.length ? ' ' + esc(qt('first', top.map(([id, v]) => `${HFH.shortName(ch(id).name)} (${pct(Math.round(v * 100) / 100)})`).join(', '))) : ''}</p>
-      ${team(r.T)}${nr ? nrBox() : ''}${hasBare(r.T) ? `<p class="small muted">${esc(qt('bare'))}</p>` : ''}`, `${r.same ? btn('qtNo', 'close', 'primary') : btn('qtTake', 'take', 'primary')}${btn('qtMore', 'more', '')}${lng()}`, '.qt-res'); };
+  // r.b is missing when the window was closed in the middle of the search: then there is a team, but nothing to compare it with
+  const result = () => {
+    const r = found, x = r.b ? r.a / r.b : 0, bare = bareN(r.T), top = r.top.filter(([id]) => Q.X.bare.has(id)), dec = v => v.toLocaleString(HFH.LOC(), {maximumFractionDigits: 1}), nr = !qtNr() || teamMembers(r.T).some(p => ['N', 'R'].includes(ch(p.id).rarity));
+    const cmp = !x ? '' : r.same ? qt('same', r.home) : r.home ? qt(r.lent ? 'vsL' : 'vsT', `${x >= 1 ? '+' : '−'}${pct(Math.abs(x - 1))}`, r.home, fmtM(r.b)) : x >= 1.1 ? qt('vsN', dec(x), fmtM(r.b)) : '';
+    const build = top.length ? qt('first', top.map(([id, v]) => qt('share', HFH.shortName(ch(id).name), pct(Math.round(v * 100) / 100))).join(', ')) : '', as = (bare ? [qt('bare')] : []).concat(Q.X.lentCoach ? [qt('coach')] : []).join(' ');
+    page(`<p class="qt-res" tabindex="-1"><b>${esc(pts(r.a))}</b> <span class="small muted">${esc(qt('avg', r.n, vs) + (bare ? ', ' + qt(bare === teamMembers(r.T).length ? 'full' : 'part') : ''))}</span></p>
+      ${cmp || build ? `<p>${esc([cmp, build].filter(Boolean).join(' '))}</p>` : ''}${team(r.T)}${nr ? nrBox() : ''}${as ? `<p class="small muted">${esc(as)}</p>` : ''}`, `${r.same ? btn('qtNo', 'close', 'primary') : btn('qtTake', 'take', 'primary')}${btn('qtMore', 'more', '')}${lng()}`, '.qt-res'); };
   // on = the next pass of the same search: the team found before stays in view until a better one has proved itself
   const search = async on => {
-    const was = on ? found : null, me = Q = qtNew(on ? Q.X : qtCtx(ids), Object.assign({onTick() { const b = dlg.querySelector('#qtBar'); if (!b) return; b.style.width = Math.min(97, me.max ? me.n / me.max * 100 : 3) + '%'; dlg.querySelector('#qtLab').textContent = qt('run', fmt(me.n)); },
-      onBest(c) { const el = dlg.querySelector('#qtBest'); if (!el || was) return; el.innerHTML = show(c.a, c.T); dlg.querySelector('#qtSay').textContent = `${qt('sofar')}: ${pts(c.a)}`; dlg.querySelector('#qtTake').disabled = false; }}, on ? {pass: Q.pass + 1, seen: Q.seen, max: Q.max, from: found.T} : {}));
-    const show = (a, T) => `<p class="qt-res"><span class="small muted">${esc(qt('sofar'))}</span> <b>${esc(pts(a))}</b></p>${team(T)}`; note = ''; found = was;
-    page(`<div class="ai-run"><div class="progress"><i id="qtBar" style="width:3%"></i></div><p class="small muted" id="qtLab">${esc(qt('prep'))}</p></div><p class="vh" role="status" id="qtSay"></p><div id="qtBest">${was ? show(was.a, was.T) : ''}</div>`, `${btn('qtTake', 'take', 'primary', !was)}${btn('qtNo', 'cancel', 'ghost')}`);
+    const was = on ? found : null, last = Q, show = (a, T) => `<p class="qt-res"><span class="small muted">${esc(qt('sofar'))}</span> <b>${esc(pts(a))}</b></p>${team(T)}`; let me = null; note = ''; found = was;
+    page(`<div class="ai-run"><div class="progress"><i id="qtBar" style="width:3%"></i></div><p class="small muted" id="qtLab">${esc(qt('prep'))}</p></div><div id="qtBest">${was ? show(was.a, was.T) : ''}</div>`, `${btn('qtTake', 'take', 'primary', !was)}${btn('qtNo', 'cancel', 'ghost')}`);
     try {
-      SPOOL.fast = true; await qtSearch(me); const l = dlg.querySelector('#qtLab'); if (l) l.textContent = qt('proof'); const r = await qtProof(me);
+      const X = on ? last.X : qtCtx(ids, spec); me = Q = qtNew(X, Object.assign({hub: qtHubStarts(X), onTick() { const b = $d('#qtBar'); if (!b) return; b.style.width = Math.min(97, me.max ? me.n / me.max * 100 : 3) + '%'; $d('#qtLab').textContent = qt('run', fmt(me.n)); },
+        onBest(c) { const el = $d('#qtBest'); if (!el || was || me !== Q) return; el.innerHTML = show(c.a, c.T); say(`${qt('sofar')}: ${pts(c.a)}`); $d('#qtTake').disabled = false; }}, on ? {pass: last.pass + 1, seen: last.seen, max: last.max, from: found.T} : {}));
+      me.cc.oppSpecialty = spec; SPOOL.fast = me; await qtSearch(me); const l = $d('#qtLab'); if (l) l.textContent = qt('proof'); const r = await qtProof(me);
       if (was && was.a >= r.a) note = qt('nothing'); else found = r;
       result();
-    } catch (e) { if (e === QT_NONE) empty('none'); else if (e !== QT_STOP) { console.error(e); close(); toast(qt('broke'), String(e && e.message || e), true); } } finally { SPOOL.fast = false; } };
-  // into a tab of its own on "Mein Account". Another window has saved in the meantime (foreign)? Then its question comes first, and the team waits for the answer
+    } catch (e) { if (e === QT_NONE) empty('none'); else if (e !== QT_STOP) { console.error(e); close(); toast(qt('broke'), String(e && e.message || e), true); } } finally { if (SPOOL.fast === me) SPOOL.fast = false; } };
   const take = () => {
-    const T = clone((found || Q.best).T), name = `${qt('tab')} · ${sn}`;
-    if (!HFH.hubFree({name, team: T})) { note = `${gt('full', TEAM_MAX)}. ${qt('room')}`; const p = dlg.querySelector('#qtNote'); p.textContent = note; p.scrollIntoView({block: 'nearest'}); return; }
-    QT.wait = true; close(); const put = () => { if (!settled()) return setTimeout(put, 200); QT.wait = false;
-      if (HFH.hubTab(() => Object.assign({name, team: T, opp: spec, kept: 1}, qtMine(T) ? {} : {solo: 1}), reg)) { QT.last = null; toast(qt('took'), name, true); runSim(); } }; put(); };
+    const T = clone((found || Q.best).T), name = `${qt('tab')} · ${sn}`, solo = Q.X.lentCoach || !qtMine(T); if (solo && T.coach) delete T.coach.uid;   // without a uid the coach belongs to this team only
+    if (!HFH.hubFree({name, team: T})) { note = `${gt('full', TEAM_MAX)}. ${qt('room')}`; const p = $d('#qtNote'); p.textContent = note; say(note); p.scrollIntoView({block: 'nearest'}); return; }
+    close(); qtPut({t: Date.now(), name, team: T, opp: spec, reg, solo}); };
+  $d('#qtX').addEventListener('click', close);
   // The buttons change under the pointer: the second half of a double click, or Enter held down, was never meant for the new ones
   dlg.addEventListener('click', e => { if (performance.now() - since < 350 || (e.detail > 1 && !e.target.closest('label'))) { e.preventDefault(); e.stopImmediatePropagation(); } }, true);
   dlg.addEventListener('keydown', e => { if (e.repeat && (e.key === 'Enter' || e.key === ' ')) e.preventDefault(); }, true);
   dlg.addEventListener('close', gone); dlg.addEventListener('click', e => { if (e.target === dlg) close(); });
   document.body.appendChild(dlg); try { dlg.showModal(); } catch (e) { dlg.setAttribute('open', ''); }
   try { sessionStorage.removeItem('hfh:quick'); } catch (e) { /* private window */ }   // the note of cc/scantake.js did its job: the window is there
-  if (first() && o.start) search();
+  if (first() && o.start) search(); else if (ids.length) HFH.hubStarts && HFH.hubStarts(reg, spec, []);   // their files are here when the search begins
 }
 // up to n rounds of the Team Coach; keep(U) decides which suggestions may be taken
 async function aiRounds(n, keep) {
@@ -6440,7 +6426,7 @@ async function aiRounds(n, keep) {
 const BT_MIN = [[4, 6], [12, 15], [60, 75], [240, 300], [360, 1440]];   // minutes per specialty and effort (the Team Coach's "All 4" times / 4)
 function bestDlg$x(o) {
   // 24.12.2026 (hub only): a team in seconds comes first; these settings are for whoever wants more, and for whoever used them the last time
-  if (!(o && o.long) && ((o && o.start) || !(store.get('btLong', false) && homeTeam() && !validate().length))) return qtDlg({start: !!(o && o.start)});
+  if (!(o && o.long) && ((o && o.start) || !(store.get('btLong', false) && homeTeam() && !validate().length))) return qtDlg({start: !!(o && o.start), opp: o && o.opp});
   if (AI.run || S.running || aiAll) return;
   const de = HFH.LANG === 'de', saved = store.get('btSel', null), sel = new Set(Array.isArray(saved) && saved.length ? saved : AI_ALL.map(a => a[0]));
   const EF = de ? ['Niedrig', 'Mittel (empfohlen)', 'Hoch', 'Extra hoch', 'Maximal ⚠'] : ['Low', 'Medium (recommended)', 'High', 'Extra high', 'Maximum ⚠'];
@@ -6477,7 +6463,7 @@ function bestDlg$x(o) {
 // exactly what the run changed itself: this team, the players, pieces and coaches it touched. It is offered as long as all of these still are
 // as the run left them, so nothing the user did afterwards (other tabs, new players, an import) gets lost.
 const AI_AUTO_N = 6;
-//~X_UI.93
+//~X_UI.94
 // everything a run can change outside the team, by its own number
 const aiAutoState = () => ({roster: S.roster, piece: Object.fromEntries(aiPotStore().list.map(q => [q.uid, q])), coach: Object.fromEntries((S.coaches || []).map(c => [c.uid, c]))});
 const aiAutoDiff = (was, now) => Object.keys(was).flatMap(g => [...new Set([...Object.keys(was[g]), ...Object.keys(now[g])])].filter(k => !aiSame(was[g][k], now[g][k])).map(k => ({g, k, was: clone(was[g][k] || null), now: clone(now[g][k] || null)})));
@@ -6634,7 +6620,7 @@ function aiProgress() {
   if (lab) lab.textContent = at('running', fmt(R.done), fmt(R.total)) + (R.nw ? at('cores', R.nw) : '');
   if (ph) ph.textContent = aiPhase(R);
 }
-//~X_UI.94
+//~X_UI.95
 const aiGood = res => res.list.filter(x => x.pct >= 0.003 && x.c.cat !== 'upg');
 const aiUpgs = res => res.list.filter(x => x.pct >= 0.003 && x.c.cat === 'upg');
 function aiResHtml(res) {
