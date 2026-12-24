@@ -50,7 +50,7 @@ const lines = f => (fs.existsSync(f) ? fs.readFileSync(f, 'utf8').split('\n').fi
 // Das beste Team einer Seite (Peak) oder gegen einen Gegner (CC), wie es heute auf der Seite steht. ready = Plätze, für die schon die Seite einen Ersatz bis SSR nennt
 function best(mode, reg, who) {
   if (mode === 'cc') {
-    const C = L.loadCC(), html = fs.readFileSync(path.join(L.ROOT, 'cc/index.html'), 'utf8'), key = `BEST_B_${reg === 'jp' ? 'JP' : 'G'}_${who[0].toUpperCase()}`, HFH = C.HFH, chars = Object.values(C.D.characters);
+    const C = L.loadCC(), html = require('../cc-seite.cjs')(p => fs.readFileSync(path.join(L.ROOT, p), 'utf8')), key = `BEST_B_${reg === 'jp' ? 'JP' : 'G'}_${who[0].toUpperCase()}`, HFH = C.HFH, chars = Object.values(C.D.characters);
     const team = Object.assign(JSON.parse(html.match(new RegExp(`^const ${key} = (\\{.*\\});\\s*$`, 'm'))[1]), { cheer: HFH.cheerTeam(HFH.cheerMax()) });
     const builds = new Map(); for (const p of C.PTEAM[reg].P) if (!builds.has(p.id)) builds.set(p.id, p);
     const i = html.indexOf('const BEST_WHY = ') + 17, rows = JSON.parse(html.slice(i, html.indexOf('\n', i)).replace(/;\s*$/, ''))[`b_${reg === 'jp' ? 'jp' : 'g'}_${who[0]}`].rows, rar = new Map(chars.map(c => [c.id, c.rarity]));
