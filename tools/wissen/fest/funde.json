@@ -1141,6 +1141,36 @@
         "Wie oft wirkt R4 von Tsukishima (Practice) im Match?"
       ],
       "must": "every|each|jede"
+    },
+    {
+      "id": "yamaguchi-halloween-serve-or-bench",
+      "date": "2026-12-24",
+      "prompt": false,
+      "title": "Yamaguchi (Halloween): bench buffer or server on the court?",
+      "answer": "Bench in the Club Contest. From Resonance II he gives everyone +10 % Attack and Defense Technique from the bench: +3.4 to +3.9 % score. His serves are huge, 40 to 77M per match, but only position 1 serves and the main attacker stands there. Making room cost Bokuto 58 to 100M: equal against Receive, 1 to 13 % worse elsewhere. Peak: bench, or start, serve once and leave.",
+      "sure": "sim",
+      "proof": "Simulator 4.63.324 and 4.63.325 (same results), Japan values, his own best team against each of the four specialties. Bench: 300 paired matches per resonance step. Server: 1,408 variants around those teams (who stands on position 1, after which rally he comes in, which planned substitution goes), the best three per specialty again with 600 fresh paired matches. This is a scan around the known teams, not a new team search for a team built around his serve.",
+      "more": [
+        "On the bench Resonance I gives nothing, and Resonance III and higher add nothing to Resonance II. The higher steps only count while he is on the court.",
+        "As server with max skills he came in after rally 5 to 8 and served 3 to 6 times: first serve 9 to 17M, largest serve 13 to 24M on average. Best result against the same team with him on the bench: Receive +1.2 % (±0.7), Block −0.8 %, Power −3.0 %, Quick −13.0 %.",
+        "As server at Resonance IV: −1.5 to +0.5 % against Receive, −2 to −5 % against Block, −3 to −6 % against Power, −13 to −15 % against Quick. At Resonance II he is 6 to 18 % worse than on the bench.",
+        "[Effort] only grows while he sits on the bench, and at most 5 stacks are used up per round. An early entry means small serves, a late entry means few serves in a match of about 11 rallies.",
+        "In the Global best teams of December 2026 around Korai Hoshiumi (Winter Sports), with him added and Global values: bench +2.2 to +4.3 %, server 10 to 18 % worse than bench.",
+        "Peak, Japan meta, 1,200 matches per row: the best attack team wins 70.9 % with him on the bench and 66.3 % without, the best defense 70.7 % and 68.7 %; Resonance II is enough there too. Starting on position 1, serving the first rally and leaving: 67.3 %, against 63.4 % with him only on the bench of that team. Staying as server for the whole match: 56.1 %.",
+        "His skills are seen in recorded Japan matches. The size of his serve points was not compared with a recording."
+      ],
+      "keys": "yamaguchi halloween tadashi sp bench buffer server serve signature weapon key server bench ace effort stacks r2 r4 resonance aufschlag aufschläger aufschlagen bank bankspieler club contest cc peak worth court",
+      "weak": "bench buffer server serve r2 r4 resonance cc peak worth court sp bank aufschlag",
+      "need": [
+        "yamaguchi"
+      ],
+      "ask": [
+        "Yamaguchi Halloween bench buffer or server?",
+        "Is the serve of Yamaguchi (Halloween) worth a place on the court in the Club Contest?",
+        "Should Yamaguchi Halloween serve or stay on the bench?",
+        "Yamaguchi Halloween: Bank oder Aufschläger?"
+      ],
+      "must": "bench|Bank"
     }
   ]
 }
