@@ -9,9 +9,9 @@ const NAME = { ...POS, all: "cards of all positions" };
 const KEYS = "best top strongest ranking rank ranks tier tiers tierlist list beste bester besten bestes stärkste stärkster rangliste tierliste cc club contest peak challenge pvp arena attack defense angriff abwehr";
 const ROLE = { m: "main scorer", s: "whole match", w: "substitute", l: "libero" };
 
-// Wann eine Karte erscheint, die es am Stand der Daten (made) noch nicht in beiden Fassungen gab: ", Japan 2027-01-08, Global ≈ 2027-07-07", sonst "". Der Bau kennt den
-// heutigen Tag nicht, Bot und Web-Chat schon, deshalb nie „noch nicht in Global“. r = { gl, jp, glEst } aus dem Release-Plan
-const later = (r, made) => [!r.gl && r.jp > made && `Japan ${r.jp}`, r.gl ? r.gl > made && `Global ${r.gl}` : r.glEst && `Global ≈ ${r.glEst}`].filter(Boolean).map((x) => `, ${x}`).join("");
+// Wann eine Karte erscheint, die es am Stand der Daten (made) noch nicht in beiden Fassungen gab: ", Japan 2027-01-08, Global ≈ 2027-07-07" oder ", Global from 2027-01-06", sonst "". Der Bau kennt den
+// heutigen Tag nicht, Bot und Web-Chat schon, deshalb nie „noch nicht in Global“, sondern „from“ (mit „Global 2027-01-06“ zählte der Web-Chat Kita zu den Karten in Global). r = { gl, jp, glEst } aus dem Release-Plan
+const later = (r, made) => [!r.gl && r.jp > made && `Japan ${r.jp}`, r.gl ? r.gl > made && `Global from ${r.gl}` : r.glEst && `Global ≈ ${r.glEst}`].filter(Boolean).map((x) => `, ${x}`).join("");
 
 // cards = id -> { name, rarity, pos }, release = der Release-Plan, made = Stand der Daten, cc = HFH.TIER2, peak = HFH.PEAK_TIER, verdict = id -> Urteil für Global, wenn die Karte neu ist
 function rankings({ cards, release, made, cc, peak, verdict }) {

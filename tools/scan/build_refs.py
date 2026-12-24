@@ -51,8 +51,4 @@ os.makedirs(a.out, exist_ok=True)
 G.save(os.path.join(a.out, 'refs-game.webp'), 'WEBP', lossless=True, method=6); C.save(os.path.join(a.out, 'refs-cc.webp'), 'WEBP', lossless=True, method=6)
 json.dump({'v': 1, 'cols': cols, 'game': [TW, TH], 'cc': [CW, CH], 'cards': meta}, open(os.path.join(a.out, 'cards.json'), 'w'), ensure_ascii=False, separators=(',', ':'))
 print(n, 'Karten')
-# Tierlist des CC-Sims (HFH.TIER) für "Lohnt sich für dich" auf der Seite Meine Karten
-i = s.find('HFH.TIER = '); j = s.find('\n', i); TIER = json.loads(s[i + 11:j].rstrip().rstrip(';'))
-cut = lambda t: (t.split('. ')[0] + '.') if '. ' in t else t
-tier = {'date': TIER['date'], 'ver': TIER['ver'], 'list': [{'id': x['id'], 't': x['t'], 'v': x['v'], 'g': x['g'], 'why': [cut(w) for w in x['why'][:2]]} for x in TIER['list']]}
-json.dump(tier, open(os.path.join(a.out, 'tier.json'), 'w'), ensure_ascii=False, separators=(',', ':'))
+# Die Tierlisten für „Die stärksten Karten, die dir fehlen“ kommen seit 24.12.2026 aus me/data.js (tools/me/build.cjs) und bleiben so von selbst aktuell
