@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 /* Teamsuche aus den eigenen Karten (me/finder*.js, 24.12.2026). node tools/me/finder-test.cjs [hub-root]   (der Browser-Teil braucht playwright)
    - Rechenkern: jeder Nachbar eines Teams ist ein erlaubtes Team, Klettern macht das geschätzte Team nie schlechter, gleiche Startwerte geben dasselbe Ergebnis
+   - Kein Spieler steht zweimal im Team, auch nicht in zwei Fassungen (Aone und Aone BB). Das erlaubt das Spiel nicht
    - Das Team steht nur aus eigenen Karten, und jede Karte hat Potentials und eine Memory ihrer Position
    - Im Browser: suchen, Ergebnis lesen, im CC-Simulator öffnen. Dort steht dieselbe Zahl wie in der Suche (gleiche Startwerte), der Boss stimmt
    - Doppelter Wechsel auf einem Platz, Punktmacher (Tanaka) und Aufschlag-Trick kommen genauso im Simulator an
@@ -14,9 +15,11 @@ const { HFH, D } = R.loadCC(), K = F.tabelle(cards, M.ids), O = F.plan(M.ids.len
 // Ein gewöhnliches Konto: vier SP, jede dritte UR, jede zweite SSR, alle SR und R aus Global
 const TANAKA = 1105, KONTO = [...new Set([5601, 5503, 5205, 5303, TANAKA].concat(...[['UR', 3], ['SSR', 2], ['SR', 1], ['R', 1]].map(([r, jede]) => M.ids.filter(id => cards[id][1] === r && HFH.isGlobal(id)).filter((id, i) => i % jede === 0))))];
 const eigene = KONTO.map(id => K.ix.get(id)), lv = new Uint8Array(M.ids.length).fill(2), W = F.gewichte(M, 'gl'), A = F.kader(K, eigene, M.bank.map(id => K.ix.get(id)), M.haupt.gl), AT = Object.assign({}, A, { T: true });
+const figur = i => D.charById[M.ids[i]].name.replace(/\s*\(.*\)\s*$/, '').trim();   // wie baseName() in cc/index.html
 const erlaubt = x => { const alle = [...new Set([...x.s, ...x.e])].concat(x.x, x.z.slice(1, 2)), subs = x.s.filter((a, k) => a !== x.e[k]).length + (x.z.length ? 1 : 0);
   // Zwischenspieler nur auf einem Platz mit Wechsel, und er bleibt mindestens einen Ballwechsel. Punktmacher nur, wenn Tanaka oder Daichi spielt
   if (x.z.length && (x.s[x.z[0]] === x.e[x.z[0]] || x.z[2] <= x.r[x.z[0]] || x.z[2] > 4)) return false; if (x.f && F.macher(K, x) < 0) return false;
+  if (new Set([...alle, x.li].map(figur)).size !== alle.length + 1 || F.doppelt(K, x)) return false;
   return new Set(x.s).size === 6 && new Set(x.e).size === 6 && new Set(alle).size === alle.length && alle.length === 6 + subs + x.x.length && subs <= 4 && subs + x.x.length <= 6 && x.e.includes(x.m) && x.s.includes(x.m) && K.pos[x.li] === 4 && alle.every(i => K.pos[i] !== 4) && [...alle, x.li].every(i => eigene.includes(i)) && K.pos[x.m] < 3; };
 
 (async () => {
@@ -26,6 +29,15 @@ const erlaubt = x => { const alle = [...new Set([...x.s, ...x.e])].concat(x.x, x
   ok(n > 1000 && !falsch && !trick && mit === 4, `${n} Nachbarn, alle erlaubt (${falsch} falsch), Aufschlag-Trick nur, wenn er erlaubt ist (${trick}, ${mit})`);
   ok(auf.v >= F.schaetze(K, O, W, start, lv) && erlaubt(auf.x), 'Klettern macht das Team nie schlechter');
   const noch = F.klettern(K, O, W, F.anfang(K, A, m, 0, F.zufall(3)), lv, A); ok(F.schluessel(noch.x) === F.schluessel(auf.x), 'gleicher Startwert, gleiches Team');
+  ok(M.ids.every((a, i) => M.ids.every((c, j) => (figur(i) === figur(j)) === (K.fig[i] === K.fig[j]))), 'Der Rechenkern kennt dieselben Figuren wie der CC-Simulator');
+  // Konten mit vielen Fassungen derselben Spieler (alle Karten der Region), und knappe: Vorlagen, eigene Vorschläge und deren Nachbarn sind erlaubte Teams
+  for (const [reg, own] of [['gl', M.ids.filter(id => HFH.isGlobal(id))], ['jp', M.ids], ['gl', KONTO.filter((id, i) => i % 2)]]) {
+    const L = own.map(id => K.ix.get(id)), a = F.kader(K, L, M.bank.map(id => K.ix.get(id)), M.haupt[reg], true), w = F.gewichte(M, reg), q = new Set(eigene); let z = 0, f = 0; L.forEach(i => eigene.includes(i) || eigene.push(i));
+    for (let b = 0; b < 4; b++) { const T = F.vorlagen(K, O, w, M, reg, b, lv, a, 24).map(c => c.x); [...a.M].slice(0, 6).forEach((m, i) => T.push(F.klettern(K, O, w, F.anfang(K, a, m, b, F.zufall(b * 9 + i)), lv, a, 12).x));
+      const gut = x => erlaubt(x.f && F.macher(K, x) < 0 ? Object.assign(F.kopie(x), { f: 0 }) : x);   // geht der Punktmacher, streicht erst das Rennen die Angabe
+      for (const x of T) { z++; if (!gut(x)) f++; F.nachbarn(x, a, y => { z++; if (!gut(y)) f++; }); if (z > 30000 * (b + 1)) break; } }
+    eigene.length = q.size; ok(z > 5000 && !f, `${z} Teams aus ${own.length} Karten (${reg === 'gl' ? 'Global' : 'Japan'}): kein Spieler doppelt, alle erlaubt (${f} falsch)`);
+  }
   const helfer = b => ({ klettern: async L => L.map(j => F.klettern(K, O, W, F.anfang(K, A, j.m, b, F.zufall(j.seed)), lv, A)), umfeld: async (x, z) => F.umfeld(K, O, W, x, lv, A, z), vorlagen: async z => F.vorlagen(K, O, W, M, 'gl', b, lv, A, z),
     spielen: async L => L.map(j => B.spielen('gl', B.team('gl', j.x, i => F.STUFEN[lv[i]]), b, j.von, j.n)) });
   const r = await F.rennen({ K, O, W, lv, A, b: 1, helfer: helfer(1), matches: 400, starts: 2, angreifer: 6 }); const zufall = []; for (let i = 0; i < 12; i++) { const x = F.anfang(K, A, [...A.M][i % A.M.size], 1, F.zufall(i)); zufall.push(...B.spielen('gl', B.team('gl', x, i => F.STUFEN[lv[i]]), 1, 0, 2)); }

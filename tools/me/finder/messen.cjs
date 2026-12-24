@@ -1,6 +1,6 @@
 /* Schritt 5: Wie gut ist die Suche? Spielt Beispielkonten mit demselben Kern durch wie die Seite.
    node tools/me/finder/messen.cjs <region> [matches=5000] [konten=alles,3,8,21,34,47,55] [bosse=0123] [paket=me/finder-modell.js]
-   „alles“ hat jede Karte voll ausgebaut, die Zahlen sind Zufallskonten (labor.cjs konto()). WORKER=4 stellt die Zahl der Worker ein, AUS=<datei> schreibt die Teams mit, TRICK=1 erlaubt den Aufschlag-Trick. */
+   „alles“ hat jede Karte voll ausgebaut, „alles-5303-5103“ alle bis auf diese beiden, die Zahlen sind Zufallskonten (labor.cjs konto()). WORKER=4 stellt die Zahl der Worker ein, AUS=<datei> schreibt die Teams mit, TRICK=1 erlaubt den Aufschlag-Trick. */
 'use strict';
 const fs = require('fs'), path = require('path'), { isMainThread, Worker, parentPort, workerData } = require('worker_threads');
 const L = require('./labor.cjs'), { F } = L;
@@ -26,7 +26,7 @@ if (!isMainThread) {
   const zeig = x => x.e.map((e, k) => (x.s[k] === e ? '' : L.name(x.s[k]) + '→' + x.r[k] + ' ' + (x.z[0] === k ? L.name(x.z[1]) + '→' + x.z[2] + ' ' : '')) + L.name(e) + (e === x.m ? ' [HAUPT]' : '')).join(' | ') + ' || Libero ' + L.name(x.li) + ' für ' + F.LF[x.lf] + (x.x.length ? ' || Bank ' + x.x.map(L.name).join(', ') : '') + (x.f ? ' || Punktmacher ' + x.f : '') + (x.a ? ' || Aufschlag-Trick' : '');
   const trick = process.env.TRICK === '1'; if (trick) console.log('mit Aufschlag-Trick');
   for (const wer of konten.split(',')) {
-    let k = L.voll(reg); if (wer !== 'alles') { const r = F.zufall(+wer); for (let i = 0; i <= +wer % 7; i++) k = L.konto(r, reg); }
+    let k = L.voll(reg); const weg = wer.split('-').slice(1).map(id => K.ix.get(+id)); if (weg.length) k.own = k.own.filter(i => !weg.includes(i)); else if (wer !== 'alles') { const r = F.zufall(+wer); for (let i = 0; i <= +wer % 7; i++) k = L.konto(r, reg); }
     const bank = L.bank(), zahl = {}; k.own.forEach(i => { zahl[K.rar[i]] = (zahl[K.rar[i]] || 0) + 1; }); console.log(`\n## ${reg} Konto ${wer}`, JSON.stringify(zahl));
     for (const c of bosse) {
       const b = +c, t0 = Date.now(); await allen({ reg, b, lv: k.lv, own: k.own, bank, trick });

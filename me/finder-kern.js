@@ -11,6 +11,7 @@
 // li Libero, lf für wen er kommt (Platz in LF), x [nur Bank], g Ausrüstung des Hauptangreifers (0 = die beste),
 // z [] oder [k, c, t]: auf Platz k spielt dazwischen noch c und geht nach Ballwechsel t wieder, f Punktmacher: 0 = keiner, 1 oder 2 = er macht den wievielten Punkt,
 // a Aufschlag-Trick: 1 = der erste Ballwechsel geht absichtlich verloren. Danach dreht sich das Team, und wer auf Platz 2 stand, schlägt den Rest des Matches auf}
+// Im Spiel steht kein Spieler zweimal im Team, auch nicht in zwei Fassungen und auch nicht auf der Bank (Aone und Aone BB). fig sagt, wer dieselbe Figur ist
 (function (root, factory) {
   const api = factory();
   if (typeof module === 'object' && module.exports) module.exports = api;
@@ -27,8 +28,8 @@
 
   // cards = {id: [Name, Seltenheit, Position, Schule, Tags 'rpqb']} (me/data.js), ids = Reihenfolge des Modells
   function tabelle(cards, ids) {
-    const schulen = [...new Set(ids.map(id => (cards[id] || [])[3]))];
-    return { ids, ix: new Map(ids.map((id, i) => [id, i])), macher: MACHER.map(id => ids.indexOf(id)).filter(i => i >= 0), rar: ids.map(id => (cards[id] || [])[1] || ''), pos: ids.map(id => POS.indexOf((cards[id] || [])[2])),
+    const schulen = [...new Set(ids.map(id => (cards[id] || [])[3]))], figur = id => String((cards[id] || [''])[0]).split(' ')[0], figuren = [...new Set(ids.map(figur))];   // „Aone BB“ -> „Aone“
+    return { ids, fig: ids.map(id => figuren.indexOf(figur(id))), ix: new Map(ids.map((id, i) => [id, i])), macher: MACHER.map(id => ids.indexOf(id)).filter(i => i >= 0), rar: ids.map(id => (cards[id] || [])[1] || ''), pos: ids.map(id => POS.indexOf((cards[id] || [])[2])),
       schule: ids.map(id => schulen.indexOf((cards[id] || [])[3])), tags: ids.map(id => BOSS.reduce((a, t, i) => ((cards[id] || [])[4] || '').includes(t[0]) ? a | 1 << i : a, 0)) };
   }
 
@@ -96,27 +97,31 @@
   const drehe = x => { const y = kopie(x), d = x.a ? 5 : 1; for (let k = 0; k < 6; k++) for (const q of ['s', 'e', 'r']) y[q][(k + d) % 6] = x[q][k]; if (x.z && x.z.length) y.z = [(x.z[0] + d) % 6, x.z[1], x.z[2]]; y.a = x.a ? 0 : 1; return y; };
   const schluessel = x => [x.b, x.m, x.s, x.e, x.r.map((r, k) => x.s[k] === x.e[k] ? 0 : r).join(''), x.li, x.lf, x.x.slice().sort((a, b) => a - b), x.g || 0, x.z, x.f, x.a || 0].join('|');
   // Wer im Team der Punktmacher wäre (Platznummer, -1 = keiner dabei)
+  // Steht eine Figur zweimal im Team?
+  const doppelt = (K, x) => { const L = [...new Set([...x.s, ...x.e, ...x.x, x.li, ...x.z.slice(1, 2)])]; return new Set(L.map(i => K.fig[i])).size < L.length; };
   const macher = (K, x) => { for (const i of K.macher) if (x.s.includes(i) || x.e.includes(i) || x.z[1] === i) return i; return -1; };
   // Eigene Karten nach Aufgabe: F Feld, L Libero, M kann Hauptangreifer sein, X hilft von der Bank (bank = Liste der Karten, bei denen der Simulator das zeigt),
   // P kann Punktmacher sein, G wie viele Ausrüstungen für diesen Hauptangreifer gegen diesen Boss gemessen sind (haupt = M.haupt[reg]),
   // T: darf die Suche den Aufschlag-Trick benutzen
-  const kader = (K, eigene, bank, haupt, trick) => ({ T: !!trick, P: K.macher.filter(i => eigene.includes(i)), G: (m, b) => haupt ? ((haupt[K.ids[m]] || [])[b] || [0]).length : 3, F: eigene.filter(i => K.pos[i] !== 4), L: eigene.filter(i => K.pos[i] === 4), M: new Set(eigene.filter(i => K.pos[i] < 3)), X: bank.filter(i => eigene.includes(i)) });
+  const kader = (K, eigene, bank, haupt, trick) => ({ T: !!trick, fig: K.fig, P: K.macher.filter(i => eigene.includes(i)), G: (m, b) => haupt ? ((haupt[K.ids[m]] || [])[b] || [0]).length : 3, F: eigene.filter(i => K.pos[i] !== 4), L: eigene.filter(i => K.pos[i] === 4), M: new Set(eigene.filter(i => K.pos[i] < 3)), X: bank.filter(i => eigene.includes(i)) });
   // Ruft f mit jedem Team auf, das sich in einer Sache unterscheidet. f bekommt immer dasselbe Objekt, wer es behalten will, nimmt kopie()
   function nachbarn(x, A, f) {
     const y = kopie(x), [zk, zc, zt] = x.z, kette = x.z.length > 0, drin = new Set([...x.s, ...x.e, ...x.x]); let subs = kette ? 1 : 0; for (let k = 0; k < 6; k++) if (x.s[k] !== x.e[k]) subs++;
     if (kette) drin.add(zc); const platz = subs < 4 && x.x.length + subs < 6;   // geht noch ein Wechsel?
+    const da = new Set([...drin, x.li].map(i => A.fig[i])), geht = (c, statt) => !da.has(A.fig[c]) || statt.some(i => A.fig[i] === A.fig[c]);   // darf c ins Team, wenn die Karten aus statt gehen?
     for (let k = 0; k < 6; k++) {
       const s = x.s[k], e = x.e[k], haupt = e === x.m, wechsel = s !== e;
       for (const c of A.F) {
         if (drin.has(c)) continue;
-        if (haupt) { if (A.M.has(c)) { y.s[k] = y.e[k] = y.m = c; y.g = 0; f(y); y.m = x.m; y.s[k] = s; y.e[k] = e; y.g = x.g; } continue; }
-        if (wechsel) { y.e[k] = c; f(y); y.e[k] = e; y.s[k] = c; f(y); y.s[k] = s; if (platz && !kette && x.r[k] < 4) { y.z = [k, c, x.r[k] + 1]; f(y); y.z = x.z; } }
-        else { y.s[k] = y.e[k] = c; f(y); y.s[k] = s; y.e[k] = e; if (platz) { y.s[k] = c; y.r[k] = 1; f(y); y.s[k] = s; y.r[k] = x.r[k]; } }
+        const neu = geht(c, []), fs = neu || geht(c, [s]), fe = neu || geht(c, [e]);
+        if (haupt) { if ((fs || fe) && A.M.has(c)) { y.s[k] = y.e[k] = y.m = c; y.g = 0; f(y); y.m = x.m; y.s[k] = s; y.e[k] = e; y.g = x.g; } continue; }
+        if (wechsel) { if (fe) { y.e[k] = c; f(y); y.e[k] = e; } if (fs) { y.s[k] = c; f(y); y.s[k] = s; } if (neu && platz && !kette && x.r[k] < 4) { y.z = [k, c, x.r[k] + 1]; f(y); y.z = x.z; } }
+        else { if (fs) { y.s[k] = y.e[k] = c; f(y); y.s[k] = s; y.e[k] = e; } if (neu && platz) { y.s[k] = c; y.r[k] = 1; f(y); y.s[k] = s; y.r[k] = x.r[k]; } }
       }
       if (wechsel) {
-        const da = zk === k; if (da) { y.z = []; f(y); y.e[k] = zc; f(y); }   // ohne den dazwischen, oder er bleibt
+        const hier = zk === k; if (hier) { y.z = []; f(y); y.e[k] = zc; f(y); }   // ohne den dazwischen, oder er bleibt
         y.e[k] = s; f(y); y.e[k] = e; y.s[k] = e; f(y); y.s[k] = s; y.z = x.z;
-        for (let r = 1; r <= (da ? zt - 1 : 4); r++) if (r !== x.r[k]) { y.r[k] = r; f(y); } y.r[k] = x.r[k];
+        for (let r = 1; r <= (hier ? zt - 1 : 4); r++) if (r !== x.r[k]) { y.r[k] = r; f(y); } y.r[k] = x.r[k];
       } else if (!haupt && A.M.has(e)) { y.m = e; y.g = 0; f(y); y.m = x.m; y.g = x.g; }
       for (let j = k + 1; j < 6; j++) {
         for (const q of ['s', 'e', 'r']) { y[q][k] = x[q][j]; y[q][j] = x[q][k]; } if (zk === k || zk === j) y.z = [zk === k ? j : k, zc, zt];
@@ -124,46 +129,47 @@
       }
     }
     if (kette) {
-      for (const c of A.F) if (!drin.has(c)) { y.z = [zk, c, zt]; f(y); }
+      for (const c of A.F) if (!drin.has(c) && geht(c, [zc])) { y.z = [zk, c, zt]; f(y); }
       for (let t = x.r[zk] + 1; t <= 4; t++) if (t !== zt) { y.z = [zk, zc, t]; f(y); }
       for (let k = 0; k < 6; k++) if (k !== zk && x.s[k] !== x.e[k] && x.r[k] < 4) { y.z = [k, zc, Math.max(zt, x.r[k] + 1)]; f(y); }
       y.z = x.z;
     }
     if (A.T) { y.a = 1 - x.a; f(y); y.a = x.a; f(drehe(x)); }
     if (A.P.some(c => drin.has(c))) for (let p = 0; p < 3; p++) if (p !== x.f) { y.f = p; f(y); } y.f = x.f;
-    for (const l of A.L) if (l !== x.li) { y.li = l; f(y); } y.li = x.li;
+    for (const l of A.L) if (l !== x.li && geht(l, [x.li])) { y.li = l; f(y); } y.li = x.li;
     for (let l = 0; l < 5; l++) if (l !== x.lf) { y.lf = l; f(y); } y.lf = x.lf;
     for (let g = A.G(x.m, x.b) - 1; g >= 0; g--) if (g !== x.g) { y.g = g; f(y); } y.g = x.g;
     for (const c of A.X) {
       if (drin.has(c)) { if (x.x.includes(c)) { y.x = x.x.filter(v => v !== c); f(y); } continue; }
-      if (x.x.length + subs < 6) { y.x = x.x.concat(c); f(y); } else for (let j = 0; j < x.x.length; j++) { y.x = x.x.slice(); y.x[j] = c; f(y); }
+      if (x.x.length + subs < 6) { if (geht(c, [])) { y.x = x.x.concat(c); f(y); } } else for (let j = 0; j < x.x.length; j++) if (geht(c, [x.x[j]])) { y.x = x.x.slice(); y.x[j] = c; f(y); }
     }
   }
   // Zufälliger Anfang um den Hauptangreifer m, mit einem Zuspieler, wenn einer da ist
   function anfang(K, A, m, b, rnd) {
-    const eins = L => L[Math.floor(rnd() * L.length)], s = [m], zu = A.F.filter(c => K.pos[c] === 3 && c !== m); if (zu.length) s.push(eins(zu));
-    for (let i = 0; s.length < 6 && i < 999; i++) { const c = eins(A.F); if (!s.includes(c)) s.push(c); }
+    const eins = L => L[Math.floor(rnd() * L.length)], s = [m], frei = c => !s.some(q => K.fig[q] === K.fig[c]), zu = A.F.filter(c => K.pos[c] === 3 && frei(c)); if (zu.length) s.push(eins(zu));
+    for (let i = 0; s.length < 6 && i < 9999; i++) { const c = eins(A.F); if (frei(c)) s.push(c); } if (s.length < 6) return null;
     for (let i = 5; i > 0; i--) { const j = Math.floor(rnd() * (i + 1)); [s[i], s[j]] = [s[j], s[i]]; }
-    return { b, m, s, e: s.slice(), r: [1, 1, 1, 1, 1, 1], li: eins(A.L), lf: Math.floor(rnd() * 5), x: [], g: 0, z: [], f: 0, a: A.T && rnd() < .5 ? 1 : 0 };
+    return { b, m, s, e: s.slice(), r: [1, 1, 1, 1, 1, 1], li: eins(A.L.filter(frei)), lf: Math.floor(rnd() * 5), x: [], g: 0, z: [], f: 0, a: A.T && rnd() < .5 ? 1 : 0 };
   }
   // Ein bekanntes Team auf ein Konto bringen: Was fehlt, ersetzt die Karte, die nach dem Modell dort am besten passt (die Aufgaben auf dem Feld bleiben: Zuspieler
   // für Zuspieler, Mittelblocker für Mittelblocker, solange es welche gibt). Wer nur dazwischen spielt, fällt weg, wenn er fehlt: Diese Rolle kann kaum jemand sonst.
-  // null, wenn der Hauptangreifer oder ein Libero fehlt. rnd: eine der besten drei statt immer der besten
+  // null, wenn der Hauptangreifer, ein Libero oder sechs verschiedene Figuren fehlen. rnd: eine der besten drei statt immer der besten
   function anpassen(K, O, W, x, lv, A, rnd) {
     if (!A.M.has(x.m) || !A.L.length) return null; if (x.a && !A.T) x = drehe(x);
     const y = kopie(x), da = new Set(A.F), drin = new Set(); for (const c of [...x.s, ...x.e]) if (da.has(c)) drin.add(c);
     if (y.z.length) { if (da.has(y.z[1])) drin.add(y.z[1]); else y.z = []; }
-    y.x = x.x.filter(c => A.X.includes(c)); if (!A.L.includes(y.li)) y.li = A.L[0];
+    y.x = x.x.filter(c => A.X.includes(c)); const figs = new Set([...drin, ...y.x].map(c => K.fig[c])), Li = A.L.filter(l => !figs.has(K.fig[l])); if (!Li.length) return null;
+    if (!A.L.includes(y.li)) y.li = Li[0]; figs.add(K.fig[y.li]);
     const nimm = (alt, setz) => {
-      const frei = A.F.filter(c => !drin.has(c)), gleich = frei.filter(c => K.pos[c] === K.pos[alt]), L = [];
+      const frei = A.F.filter(c => !figs.has(K.fig[c])), gleich = frei.filter(c => K.pos[c] === K.pos[alt]), L = [];
       for (const c of gleich.length ? gleich : frei) { setz(c); L.push([schaetze(K, O, W, y, lv), c]); }
-      if (!L.length) return false; L.sort((p, q) => q[0] - p[0]); const c = L[rnd ? Math.floor(rnd() * Math.min(3, L.length)) : 0][1]; setz(c); drin.add(c); return true;
+      if (!L.length) return false; L.sort((p, q) => q[0] - p[0]); const c = L[rnd ? Math.floor(rnd() * Math.min(3, L.length)) : 0][1]; setz(c); figs.add(K.fig[c]); return true;
     };
     // Lücken zuerst mit irgendeiner Karte füllen, damit das Modell immer ein ganzes Team schätzt. Erst wer am Ende steht, dann die Starter
     const luecken = []; for (let k = 0; k < 6; k++) { const fest = x.s[k] === x.e[k]; if (!da.has(x.e[k])) luecken.push([x.e[k], k, fest ? 'se' : 'e']); if (!fest && !da.has(x.s[k])) luecken.push([x.s[k], k, 's']); }
-    const f = A.F.find(c => !drin.has(c)); if (luecken.length && f == null) return null; for (const [, k, w] of luecken) for (const q of w) y[q][k] = f;
+    const f = A.F.find(c => !figs.has(K.fig[c])); if (luecken.length && f == null) return null; for (const [, k, w] of luecken) for (const q of w) y[q][k] = f;
     for (const [alt, k, w] of luecken) if (!nimm(alt, c => { for (const q of w) y[q][k] = c; })) return null;
-    if (y.li !== x.li) { let v = -1e9, b = y.li; for (const l of A.L) { y.li = l; const s = schaetze(K, O, W, y, lv); if (s > v) { v = s; b = l; } } y.li = b; }
+    if (y.li !== x.li) { const andere = new Set([...y.s, ...y.e, ...y.x, ...y.z.slice(1, 2)].map(c => K.fig[c])); let v = -1e9, b = y.li; for (const l of Li) { if (andere.has(K.fig[l])) continue; y.li = l; const s = schaetze(K, O, W, y, lv); if (s > v) { v = s; b = l; } } y.li = b; }
     y.g = 0; if (macher(K, y) < 0) y.f = 0; return y;
   }
   // Die bekannten Bestteams dieser Region gegen diesen Boss (27 Byte je Team, gebaut in tools/me/finder/vorlagen.cjs), auf das Konto gebracht: die n, die am meisten
@@ -202,7 +208,7 @@
   async function rennen({ K, O, W, lv, A, b, helfer, matches = 5000, seed = 1, angreifer = 10, starts = 5, melde = () => {}, ende = () => false }) {
     const rnd = zufall(seed), T = new Map(), schief = [0, 0, 0]; let gespielt = 0, runde = 0;
     // art 0 = Vorschlag des Modells, 1 = aus einem bekannten Bestteam, 2 = Nachbar eines Teams, das schon gespielt hat
-    const rein = (x, p, s, art) => { if (x.f && macher(K, x) < 0) x.f = 0; const k = schluessel(x); if (T.has(k)) return; T.set(k, { x, p, s, art, n: 0, sum: 0 }); };
+    const rein = (x, p, s, art) => { if (!x || doppelt(K, x)) return; if (x.f && macher(K, x) < 0) x.f = 0; const k = schluessel(x); if (T.has(k)) return; T.set(k, { x, p, s, art, n: 0, sum: 0 }); };
     const mittel = c => Math.log(c.sum / c.n + MIO);
     // Schätzung aus Modell und Matches: Je mehr ein Team gespielt hat, desto weniger zählt das Modell. schief = so viel liegt die Schätzung dieser Art
     // bei diesem Konto im Mittel daneben
@@ -286,5 +292,5 @@
 
   // mulberry32: gleicher Startwert, gleiche Folge
   const zufall = a => () => { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
-  return { POS, LF, BOSS, KONTER, AB, ANKER, STUFEN, stufe, tabelle, plan, merkmale, schaetze, gewichte, kopie, drehe, schluessel, macher, kader, nachbarn, anfang, anpassen, vorlagen, klettern, umfeld, rennen, bauer, zufall };
+  return { POS, LF, BOSS, KONTER, AB, ANKER, STUFEN, stufe, tabelle, plan, merkmale, schaetze, gewichte, kopie, drehe, schluessel, doppelt, macher, kader, nachbarn, anfang, anpassen, vorlagen, klettern, umfeld, rennen, bauer, zufall };
 });
