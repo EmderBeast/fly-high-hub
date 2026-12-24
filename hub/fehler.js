@@ -12,7 +12,9 @@
     "is not a function", "is not a constructor", "is not iterable", "is not an object", "is not defined", "Can't find variable", "before initialization", "constant variable", "readonly property", "read only property",
     "Maximum call stack", "too much recursion", "array length", "string length", "Invalid time value", "Invalid count value", "JSON", "egular expression", "Unexpected token", "Unexpected identifier", "Unexpected end", "missing )",
     "Failed to execute", "Failed to construct", "is undefined", "is null"];
-  const NETZ = /fetch|network|load failed|connection|cancel|timed? ?out/i, LAUT = /^ResizeObserver loop|^Script error\.?$/;   // schwaches Netz, harmlose Hinweise, fremde Skripte
+  // Schwaches Netz: So fangen die Meldungen von Chrome, Firefox und Safari dazu an. Nur am Anfang, sonst fiele auch „… (reading 'cancel')“ darunter, ein echter Fehler
+  const NETZ = /^(Failed to fetch|network error|NetworkError when|error loading dynamically|Load failed|The (network|Internet) connection|The request timed out|cancell?ed|A server with|Could not connect|Importing a module)/i;
+  const LAUT = /^ResizeObserver loop|^Script error\.?$/;                                                    // harmlose Hinweise, fremde Skripte
   // Eigene Datei ohne Adresse und ohne alles nach dem „?“. Fremde Dateien (Erweiterungen im Browser) geben ""
   const datei = (u, w) => { try { const a = new URL(u, w.location.href); return a.origin === location.origin ? a.pathname.slice(1).replace(/(^|\/)$/, "$1index.html") : ""; } catch (e) { return ""; } };
   const u = navigator.userAgent, art = [["samsung", /SamsungBrowser/], ["edge", /Edg/], ["opera", /OPR|Opera/], ["firefox", /Firefox|FxiOS/], ["webview", /; wv\)/], ["chrome", /Chrome|CriOS/], ["safari", /Safari/]].find(x => x[1].test(u));
@@ -34,7 +36,7 @@
       const url = z.src || z.href, f = datei(url, w); if (!f) return;
       fetch(url, { method: "HEAD", cache: "no-store" }).then(r => { if (r.status >= 400) melde("File" + r.status, f); else netz = true; }, () => { netz = true; }); return;
     }
-    const x = e.type === "unhandledrejection" ? e.reason : e.error, text = String(x && x.message || e.message || "");
+    const x = e.type === "unhandledrejection" ? e.reason : e.error, text = String(x && x.message || e.message || "").replace(/^Uncaught (\(in promise\) )?(\w*Error: )?/, "");
     // Die Art nur von echten Fehlern: Ein geworfenes Team hat auch ein „name“
     const echt = /^\[object (Error|DOMException)\]$/.test(Object.prototype.toString.call(x)), name = String(echt && x.name || (/^(?:Uncaught )?(\w*Error)\b/.exec(e.message || "") || [])[1] || "").replace(/[^A-Za-z]/g, "").slice(0, 30);
     if (!name || /^(Abort|Network|Timeout)Error$/.test(name) || LAUT.test(text) || name === "TypeError" && NETZ.test(text)) return;
