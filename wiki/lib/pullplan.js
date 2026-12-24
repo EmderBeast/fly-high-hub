@@ -119,6 +119,8 @@
     }
     hits.sort((a, b) => a.e - b.e).forEach((h) => { const n = h.w >= 10 ? h.w : C.need(h.ty, dist[h.ty], Math.min(5, h.w)).p90; if (!(neu[h.key] > 0)) neu[h.key] = n; dist[h.ty] = C.odds(h.ty, dist[h.ty], n).dist; });
     if (Object.keys(old).length) P.old = Object.assign({}, P.old, old);
+    // Bis zu welchem Login die alte Fassung die Tickets kannte, braucht lib/rechner.js auch noch, wenn hier schon neu gespeichert ist
+    if (P.v !== 2) P.tixT = +P.kontoT || 0;
     P.want = neu; P.v = 2;
   }
   // Pity und Gutscheine aus dem Spiel (App "Fly High Hub" / PC-Mitschnitt, cc/kontotake.js -> "hfh:konto:res"). Diamanten und Tickets nimmt lib/rechner.js

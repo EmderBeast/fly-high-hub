@@ -66,7 +66,9 @@
           ${b ? `<button type="button" class="h-btn" data-cpadd="${esc(b.k)}" data-z="${z}">${added === b.k + z ? x.added : x.add}</button>${HP.state().want[b.k] > 0 ? ` <button type="button" class="h-btn quiet" data-cpgo="${esc(b.k)}">${x.open}</button>` : ""}` : ""}<p class="hint">${x.alone}</p></div></div>
       <h4>${x.tab}</h4><p class="hint">${x.tabH}</p><div class="tablewrap"><table class="bp cp-cost"><thead><tr><th>${x.cop}</th><th>${x.mean}</th><th>${x.p90}</th><th>${x.cap}</th></tr></thead><tbody>${cost.map((r, i) => `<tr><th scope="row">${i + 1}</th>${r.map((o) => `<td><button type="button" data-cpc="${i + 1}|${o.g}" aria-pressed="${i + 1 === c.n && o.g === c.goal}"><b>${x.pul(num(o.z))}</b><small>${num(o.dia)} 💎</small></button></td>`).join("")}</tr>`).join("")}</tbody></table></div>`;
   }
-  function render() {
+  // Karte und Datum, die hier von selbst eingesetzt werden, sind keine Eingabe (lib/stand.js)
+  const render = () => window.HFHDia && window.HFHDia.auto(paint);
+  function paint() {
     const box = document.getElementById("charPanel"); if (!box || !window.HFHDia || !window.HFH_REL) return;
     const x = t(), D = data(), c = cp(), all = D.soon.concat(D.rest); let k = all.find((o) => o.c.id === +c.id); if (!k) { k = D.soon.find((o) => !o.out) || all[0]; if (!k) return; c.id = k.c.id; c.auto = true; c.date = ""; }
     const s = JSON.stringify([L(), D.now, all.map((o) => o.c.id), !!(window.HFHW && window.HFHW.charName)]);

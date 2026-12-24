@@ -119,7 +119,7 @@
      Tabellen: Den alten Schlüssel hier umschreiben, sonst zählt so eine Prognose wieder mit. */
   function events(c) {
     const C = root.HFHDiaCore, ls = root.HFHW.evList(c.reg, !!c.pred && c.reg === "gl"), off = c.off;
-    if (Object.keys(off).length) for (const e of ls) { if (!e.pred || !e.s0 || e.s === e.s0) continue; const alt = C.evKey(Object.assign({}, e, { s0: "" })); if (off[alt]) { delete off[alt]; off[C.evKey(e)] = 1; } }
+    if (Object.keys(off).length) for (const e of ls) { if (!e.pred || !e.s0 || e.s === e.s0) continue; const alt = C.evKey(Object.assign({}, e, { s0: "" })); if (off[alt]) root.HFHDia.auto(() => { delete off[alt]; off[C.evKey(e)] = 1; }); }
     return ls;
   }
   let M = null; // {sig, list:[{e,key,cr,sum}], day:{iso:{dia,sp,ur}}, hz:{streak2,..}, until, predUntil}

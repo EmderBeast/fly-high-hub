@@ -52,6 +52,7 @@ window.HFH_HEADS = {"1101":"img/head/1101.webp","1102":"img/head/1102.webp","110
 
   const read = k => { try { const o = JSON.parse(localStorage.getItem(k)); return o && typeof o==='object' ? o : null; } catch(e){ return null; } };
   // Pauschalen, die die Events (lib/diaev.js) bis zum letzten bekannten Event ersetzen (18.12.2026)
+  const DAY = /^\d{4}-\d\d-\d\d$/, FREQ = ['daily','20h','weekly','biweekly','monthly','once'], attr = v => String(v).replace(/[&<>"]/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
   const EVSRC = {'Match Streak 2v2':'streak2','Match Streak 3v3':'streak3','Character Event':'sp'};
   // Gespeichert wird nur, was jemand hier ändert, und zwei Fenster überschreiben sich nicht (lib/stand.js)
   const copy = o => JSON.parse(JSON.stringify(o)), st = window.HFHStand(KEY, [['cur','startDate','todayDone','tix','kontoT','rolled']]), S = st.open(copy(defaults));
@@ -59,14 +60,18 @@ window.HFH_HEADS = {"1101":"img/head/1101.webp","1102":"img/head/1102.webp","110
   function heal(){
     for(const k in defaults) if(k!=='v' && S[k]===undefined) S[k] = copy(defaults[k]);
     if(!Array.isArray(S.sources)) S.sources = preset();
+    if(S.sources.some(s=>!s || typeof s!=='object')) S.sources = S.sources.filter(s=>s && typeof s==='object');
+    S.sources.forEach(s=>{ s.name = String(s.name==null ? '' : s.name).slice(0,80); if(s.amount!=='') s.amount = num(s.amount,1); if(s.date && !DAY.test(s.date)) s.date = ''; if(!FREQ.includes(s.freq)) s.freq = 'daily'; });
     // Früher blieb beim Tippen eines Datums manchmal ein Tag wie im Jahr 0002 stehen
     if(!(Math.abs(daysBetween(String(S.startDate), today)) <= 3660)) S.startDate = today;
-    if(!S.target || S.target < today) S.target = defaults.target;
+    if(!DAY.test(S.target) || S.target < today) S.target = defaults.target;
+    if(S.rolled && !DAY.test(S.rolled.from)) delete S.rolled;
+    ['cur','goal','pull'].forEach(k=>{ if(Number(S[k])!==Number(S[k])) S[k] = 0; });
     // Charakter-Planer und Banner-Plan: lib/charplan.js (rechnet mit lib/diacore.js, Banner aus lib/release.js)
-    if(!S.cp) S.cp = {id:null, goal:'p90', date:''};
+    if(!S.cp || typeof S.cp!=='object') S.cp = {id:null, goal:'p90', date:''};
     // Events und Prognosen: lib/diaev.js
-    S.ev = Object.assign({on:true, pred:true, reg:'gl', rank:'', off:{}}, S.ev); if(S.ev.reg!=='jp') S.ev.reg = 'gl'; if(!S.ev.off) S.ev.off = {};
-    S.sources.forEach(s=>{ if(s && s.ev===undefined && EVSRC[s.name]) s.ev = EVSRC[s.name]; });
+    S.ev = Object.assign({on:true, pred:true, reg:'gl', rank:'', off:{}}, S.ev); if(S.ev.reg!=='jp') S.ev.reg = 'gl'; if(!S.ev.off || typeof S.ev.off!=='object') S.ev.off = {};
+    S.sources.forEach(s=>{ if(s.ev===undefined && EVSRC[s.name]) s.ev = EVSRC[s.name]; });
     lift(); login(tickets());
   }
   // Alte Stände (bis 23.12.2026) auf die neue Liste heben: nur Zeilen, die noch genau die alte Vorgabe haben. Eigene Zeilen und geänderte Beträge bleiben.
@@ -96,14 +101,19 @@ window.HFH_HEADS = {"1101":"img/head/1101.webp","1102":"img/head/1102.webp","110
   // Tickets: S.tix = {sp:[Zahl, Tag], ur:…, mem:…}. Tag = der erste, dessen Einnahmen noch dazukommen. Er kann je Art ein anderer sein, weil nicht jeder
   // Login alle Zahlen hat. Bis 24.12.2026 standen die Tickets ohne Tag beim Pull-Planer, davor beim Charakter-Planer.
   function tickets(){
-    let had = false; // true = die alte Fassung hat die Tickets dieses Logins schon übernommen, sie können seitdem von Hand geändert sein
-    if(!S.tix || typeof S.tix!=='object'){
-      const p = read('hfh-pullplan-v1') || {}, k = read('hfh:konto:res') || {}, r = k.res || {}, old = {sp:p.tix, ur:p.tixU}; had = p.v!==2 && +k.t > 0 && +k.t === +p.kontoT;
+    const neu = !S.tix || typeof S.tix!=='object'; // Umstieg: Der Login von jetzt ist danach schon eingerechnet
+    if(neu){
+      // alt = der Login, den die alte Fassung zuletzt übernommen hat (tixT: Der neue Pull-Planer hat schon gespeichert, kontoT gehört dann ihm).
+      // Ihre Tickets können seitdem von Hand geändert sein und gelten weiter, bis ein neuerer Login kommt.
+      const p = read('hfh-pullplan-v1') || {}, k = read('hfh:konto:res') || {}, r = k.res || {}, t = +k.t || 0, alt = +(p.v===2 ? p.tixT : p.kontoT) || 0, old = {sp:p.tix, ur:p.tixU};
       S.tix = {};
-      KINDS.forEach(n=>{ const g = had && typeof r[KRES[n]]==='number' ? cnt(r[KRES[n]]) : null, c = cnt(old[n] || (g===null ? n==='sp' && S.cp.tix : old[n]===undefined ? g : 0)); S.tix[n] = [c, c===g ? iso(new Date(+k.t)) : firstDay()]; });
+      KINDS.forEach(n=>{
+        const g = t && typeof r[KRES[n]]==='number' ? cnt(r[KRES[n]]) : null, c = g!==null && (t>alt || old[n]===undefined) ? g : cnt(old[n] || (g===null && n==='sp' ? S.cp.tix : 0));
+        S.tix[n] = [c, c===g && (t>=alt || old[n]===undefined) ? iso(new Date(t)) : firstDay()];
+      });
     }
     KINDS.forEach(n=>{ const [c, d] = Array.isArray(S.tix[n]) ? S.tix[n] : []; S.tix[n] = [cnt(c), Math.abs(daysBetween(String(d), today)) <= 3660 ? d : firstDay()]; });
-    return had;
+    return neu;
   }
   function login(had){
     const k = read('hfh:konto:res'), r = k && k.res, t = k ? +k.t : 0; if(!r || !(t > (+S.kontoT||0))) return;
@@ -142,20 +152,24 @@ window.HFH_HEADS = {"1101":"img/head/1101.webp","1102":"img/head/1102.webp","110
   // ---------- Render sources ----------
   const H20 = ()=>({de:'alle 20 Stunden',en:'every 20 hours',es:'cada 20 horas',fr:'toutes les 20 heures',pt:'a cada 20 horas'})[(document.documentElement.lang||'en').slice(0,2)] || 'every 20 hours';
   const tixOf = s=>{ const k = ROW[s.name]; return k && s.on ? [['sp','SP'],['ur','UR'],['mem','Memory']].filter(a=>k[a[0]]).map(a=>'+'+k[a[0]]+' '+a[1]).join(' · ') : ''; };
+  let shown = []; // die Zeilen, die gerade in der Tabelle stehen
   function renderSources(){
-    // Ist gerade jemand in der Tabelle, steht er danach wieder in derselben Zeile und Spalte
-    const tb = $('srcBody'), a = tb.contains(document.activeElement) ? document.activeElement : null, row = a && a.closest('tr').querySelector('[data-k=name]').value, at = a && a.dataset.k; tb.innerHTML = '';
+    // Ist gerade jemand in der Tabelle, steht er danach wieder in derselben Zeile und Spalte. Namen können doppelt sein, darum zählt zuerst die Zeile
+    // selbst, dann (ein anderes Fenster hat die Liste geändert) die nächste mit demselben Inhalt, dann ein Name, den es nur einmal gab
+    const tb = $('srcBody'), a = tb.contains(document.activeElement) ? document.activeElement : null, at = a && a.dataset.k, n0 = a ? [...tb.children].indexOf(a.closest('tr')) : -1, was = shown[n0], js = JSON.stringify(was), one = !!was && shown.filter(s=>s.name===was.name).length===1;
+    const to = !at || !was ? -1 : [s=>s===was, s=>JSON.stringify(s)===js, s=>one && s.name===was.name].reduce((r,f)=>r>-1 ? r : S.sources.reduce((b,s,i)=>f(s) && (b<0 || Math.abs(i-n0)<Math.abs(b-n0)) ? i : b, -1), -1);
+    tb.innerHTML = ''; shown = S.sources.slice();
     S.sources.forEach((s,i)=>{
       const tr = document.createElement('tr');
       let when = '';
       if(s.freq==='weekly') when = '<select data-k="day">'+WD.map((w,j)=>'<option value="'+j+'"'+(Number(s.day)===j?' selected':'')+'>'+w+'</option>').join('')+'</select>';
       else if(s.freq==='monthly') when = '<select data-k="day">'+Array.from({length:31},(_,j)=>'<option value="'+(j+1)+'"'+(Number(s.day)===j+1?' selected':'')+'>'+(j+1)+'.</option>').join('')+'</select>';
       else if(s.freq==='20h') when = '';
-      else if(s.freq==='once' || s.freq==='biweekly') when = '<input type="date" data-k="date" value="'+(s.date||today)+'">';
+      else if(s.freq==='once' || s.freq==='biweekly') when = '<input type="date" data-k="date" value="'+attr(s.date||today)+'">';
       else when = _t('<span class="hint">jeden Tag</span>');
       tr.innerHTML =
-        '<td><span class="srcn"><input data-k="name" value="'+String(s.name).replace(/"/g,'&quot;')+'">'+(s.v?'<i class="vbadge" title="'+_t('bei jedem anders')+'">≠</i>':'')+'</span>'+(tixOf(s)?'<div class="hint">🎟️ '+tixOf(s)+'</div>':'')+(s.ev&&EVX()&&EVX().srcHint(s.ev)?'<div class="hint">🎪 '+esc(EVX().srcHint(s.ev))+'</div>':'')+'</td>'+
-        '<td><input data-k="amount" type="number" step="1" class="num" value="'+s.amount+'"></td>'+
+        '<td><span class="srcn"><input data-k="name" value="'+attr(s.name)+'">'+(s.v?'<i class="vbadge" title="'+_t('bei jedem anders')+'">≠</i>':'')+'</span>'+(tixOf(s)?'<div class="hint">🎟️ '+tixOf(s)+'</div>':'')+(s.ev&&EVX()&&EVX().srcHint(s.ev)?'<div class="hint">🎪 '+esc(EVX().srcHint(s.ev))+'</div>':'')+'</td>'+
+        '<td><input data-k="amount" type="number" step="1" class="num" value="'+attr(s.amount)+'"></td>'+
         '<td><select data-k="freq">'+[['daily',_t('täglich')],['20h',H20()],['weekly',_t('wöchentlich')],['biweekly',_t('alle 2 Wochen')],['monthly',_t('monatlich')],['once',_t('einmalig')]].map(([v,t])=>'<option value="'+v+'"'+(s.freq===v?' selected':'')+'>'+t+'</option>').join('')+'</select></td>'+
         '<td>'+when+'</td>'+
         '<td><input type="checkbox" data-k="on"'+(s.on?' checked':'')+'></td>'+
@@ -175,7 +189,7 @@ window.HFH_HEADS = {"1101":"img/head/1101.webp","1102":"img/head/1102.webp","110
       tr.querySelector('.x').onclick = ()=>{ S.sources.splice(i,1); renderSources(); update(); };
       tb.appendChild(tr);
     });
-    if(at) back([...tb.children].filter(tr=>tr.querySelector('[data-k=name]').value===row).map(tr=>tr.querySelector('[data-k='+at+']'))[0]);
+    if(to>-1) back(tb.children[to].querySelector('[data-k='+at+']'));
   }
   // Den Fokus zurückgeben, der Cursor steht am Ende
   function back(el){ if(!el) return; if(el.type==='number' || el.type==='text'){ const v = el.value; el.value = ''; el.value = v; } el.focus({preventScroll:true}); }
@@ -344,7 +358,7 @@ window.HFH_HEADS = {"1101":"img/head/1101.webp","1102":"img/head/1102.webp","110
   }
 
   window.HFHDia = {
-    state: ()=>S, sources: coreSources, folds, row: n=>mkRow(ROW[n]),
+    state: ()=>S, auto: f=>st.auto(S, f) /* Änderungen am Stand, die niemand eingegeben hat */, sources: coreSources, folds, row: n=>mkRow(ROW[n]),
     update: ()=>{ renderSources(); update(); },
     // Tickets am Tag des Stands {sp, ur, mem}; mit Art und Zahl: ändern (Kacheln des Pull-Planers). tixAt/tixFrom braucht lib/diaev.js
     tix(k, n){ if(k){ S.tix[k] = [cnt(n), firstDay()]; save(); } const h = coreInp().have; return {sp:h.sp, ur:h.ur, mem:h.mem}; },
@@ -477,6 +491,9 @@ window.HFH_HEADS = {"1101":"img/head/1101.webp","1102":"img/head/1102.webp","110
   const kindOf = c => c[2]==='SP' ? 'sp' : c[2]==='UR' ? 'ur' : 'ssr';
   for(const k of ['tk','milk','vouch']) if(!G[k] || typeof G[k]!=='object') G[k] = {sp:0, ur:0, ssr:0};
   if(G.owned==null) G.owned = 0;
+  // Es sind lauter Zahlen, egal woher der Stand kommt
+  ['card','copies','pity','tickets','owned','dia'].forEach(k=>{ if(G[k]!=null && G[k]!=='' && Number(G[k])!==Number(G[k])) G[k] = k==='card' ? 5903 : k==='copies' ? 1 : 0; });
+  for(const k of ['tk','milk','vouch']) for(const a in G[k]) if(Number(G[k][a])!==Number(G[k][a])) G[k][a] = 0;
   function save(){ try{ localStorage.setItem(KEY, JSON.stringify(G)); }catch(e){} }
 
   // ---------- Wahrscheinlichkeiten ----------
