@@ -626,6 +626,7 @@
       "more": [
         "With an even skill sum (4, 6, 8 …) one more copy stays inside the same resonance step, the next one reaches the new step. With an odd sum (5, 7, 9 …) one more copy already reaches it.",
         "Which skill goes up: every skill that is not at its maximum has the same chance, 25 % each while all four are open. For the resonance step it does not matter which one it is, only the sum counts. So there is no \"which skill first\".",
+        "After reaching the sum the game asks you to tap \"Activate Resonance\" on the card. It costs nothing, but without it the new step does not work.",
         "SSR cards and below use Healthy Milk instead of a copy, UR cards Healthy Banana Milk, SP cards Healthy Coffee Milk. 20 vouchers make one milk.",
         "Each copy or milk also costs gold: 80,000 for SP, UR and SSR, 60,000 for SR, 40,000 for R, 20,000 for N.",
         "SP, UR, SSR and SR cards have these six steps, N and R cards have fewer.",
@@ -1081,6 +1082,62 @@
         "Soll Shirabu Blazing Beach neben Bokuto auf dem Feld bleiben?"
       ],
       "must": "rally 1|out|raus|Awakening"
+    },
+    {
+      "id": "blazing-beach-bond-morale",
+      "date": "2026-12-24",
+      "title": "How much Team Morale does the bond Blazing Beach give per round: +3 or +9?",
+      "answer": "A flat +3 at the end of each rally, no matter how many Blazing Beach players are on the court. The text reads like +3 per player, up to 18. But the game counts a team mark that these players set, and this mark does not stack. By the table Ushijima (Blazing Beach) has to be on the court.",
+      "sure": "strong",
+      "proof": "Game table, the same in Global and Japan. In recorded matches with two or three Blazing Beach players on the court the mark stayed at 1 in 226 of 226 cases, while similar marks that may stack count up. The line \"Bond +3\" itself is only known from a player's screenshot: no recorded match had all three bond players yet.",
+      "more": [
+        "The bond needs Ushijima, Shirabu and Hanamaki, all three as (Blazing Beach).",
+        "The simulator still adds 3 per bond player on the court, so up to +9. In test teams with all three that changes the Club Contest score by −1.1 to +0.2 % and the Peak win rate by at most 0.8 points, so it decides nothing.",
+        "It looks like an oversight of the game and can change with an update.",
+        "A recorded match with all three in the starting lineup would prove it: https://fly-high-hub.pages.dev/client/tests/"
+      ],
+      "keys": "beach morale moral team bond +3 +9 +18 up to 18 rally end round end trio ushijima shirabu hanamaki only gives stack stacks per player bindung gibt",
+      "weak": "team bond gives per player stack stacks gibt only ushijima shirabu hanamaki",
+      "need": [
+        "beach|hanamaki",
+        "moral|\\b(3|9|18)\\b"
+      ],
+      "ask": [
+        "does the blazing beach bond give +3 or +9 morale?",
+        "why do I only get bond +3 with four blazing beach players?",
+        "blazing beach bond morale per round",
+        "how much morale does the blazing beach bond give",
+        "Hanamaki Ushijima Shirabu bond only +3 morale",
+        "Wie viel Moral gibt der Bond Blazing Beach?"
+      ],
+      "must": "(flat|only|always|fixed|just|immer|fest|nur)[^.]{0,30}\\+?\\b3\\b|\\+3\\b[^.]{0,60}(no matter|regardless|egal|flat|fixed)"
+    },
+    {
+      "id": "tsukishima-practice-r4",
+      "date": "2026-12-24",
+      "prompt": false,
+      "title": "Resonance IV of Tsukishima (Practice): how often does \"block at least NORMAL\" work, and what does it do?",
+      "answer": "At every DELAYED BLOCK against a Power Attack, not only once per match as the text says, and never against a Quick Attack. The block touches the ball and your own side receives it. It does not stop the ball and does not send it back.",
+      "sure": "proven",
+      "proof": "8 recorded friendly matches of 23 December 2026 with Tsukishima (Practice) at Resonance IV: 7 of 7 blocks against Power Attacks, 0 of 4 against Quick Attacks, twice in one match.",
+      "more": [
+        "The debuff [Enrage] (−10 % Power and Quick Attack) on the spiker lasts 8 net crossings; every serve and every attack counts as one.",
+        "A block that would stop the ball anyway still stops it.",
+        "Resonance IV of Aone (SSR) has the same block values in the game table. He only gets it against a spiker below 30 % stamina, and there is no recording of him at Resonance IV yet."
+      ],
+      "keys": "block at least normal guaranteed touch delayed block r4 resonance iv tsukishima practice enrage once per match limited times mindestens berührt wie oft",
+      "weak": "block r4 resonance iv normal guaranteed touch times",
+      "phrases": [
+        "block at least normal",
+        "block result at least normal"
+      ],
+      "ask": [
+        "Tsukishima Practice R4 block at least normal",
+        "does the R4 of Tsukishima (Practice) work only once per match?",
+        "what does Tsukishima Practice Resonance IV do against power spikes?",
+        "Wie oft wirkt R4 von Tsukishima (Practice) im Match?"
+      ],
+      "must": "every|each|jede"
     }
   ]
 }

@@ -16,11 +16,11 @@ assert.equal((debuffs.text.match(/^- not checked yet: .*$/m) || [""])[0], "", "M
 
 // Wer nach der besten Karte fragt, will wissen, ob er sie schon ziehen kann: Was am Stand der Daten nicht in beiden Fassungen da war, trägt überall seinen Tag. Ein Bond
 // geht erst, wenn seine letzte Karte da ist, eine Memory gehört zu der Karte in ihrem Namen
-const later = DATA.release.filter((r) => titleOf.has(r.id) && (r.gl ? r.gl > DATA.relMade : r.glEst)), bare = [], day = (r) => `Global ${r.gl || `≈ ${r.glEst}`}`;
+const later = DATA.release.filter((r) => titleOf.has(r.id) && (r.gl ? r.gl > DATA.relMade : r.glEst)), bare = [], day = (r) => `Global ${r.gl ? `from ${r.gl}` : `≈ ${r.glEst}`}`;
 assert.ok(later.length, "keine Karte mit Tag gefunden");
 assert.deepEqual(DATA.release.filter((r) => !r.gl && !r.glEst).map((r) => r.name), [], "weder Tag noch Schätzung für Global");
 for (const r of later) for (const c of lists) for (const m of c.text.matchAll(new RegExp(`${esc(titleOf.get(r.id))} \\(([^()]*)\\)`, "g"))) if (!m[1].includes(day(r)) || (r.jp > DATA.relMade && !m[1].includes(`Japan ${r.jp}`))) bare.push(`${c.title}: ${m[0]}`);
-for (const c of lists) for (const part of c.text.split(/\n|; /)) { const m = part.match(/^(?:- (?:[^:]*: )?)?((?:Bond|Memory) .*)$/); if (!m) continue; const head = m[1].split(/: (?=[A-Z[+])/)[0], l = later.filter((r) => head.toLowerCase().includes(titleOf.get(r.id).toLowerCase())); if (l.length && !/Global (≈ )?\d{4}/.test(m[1])) bare.push(`${c.title}: ${head}`); }
+for (const c of lists) for (const part of c.text.split(/\n|; /)) { const m = part.match(/^(?:- (?:[^:]*: )?)?((?:Bond|Memory) .*)$/); if (!m) continue; const head = m[1].split(/: (?=[A-Z[+])/)[0], l = later.filter((r) => head.toLowerCase().includes(titleOf.get(r.id).toLowerCase())); if (l.length && !/Global (≈ |from )\d{4}/.test(m[1])) bare.push(`${c.title}: ${head}`); }
 assert.deepEqual([...new Set(bare)], [], "ohne Tag genannt");
 
 // Listen nach Skill-Art: Jeder Skill, dessen Text "performs a Block / Set / Quick Spike … with" sagt, steht in einer davon (bei gut 60 einfachen Karten fehlt die Art in den Daten)

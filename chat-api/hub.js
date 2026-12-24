@@ -9,7 +9,7 @@ let HUB = null;
 function load(DATA) {
   if (!HUB) {
     HUB = DATA;
-    for (const c of HUB.chunks) { c._k = " " + norm(c.keys); c._t = norm(c.text); c._tt = new Set(words(c.title).filter((w) => !STOP.has(w))); c._tn = [...c._tt].filter((w) => !/^\d+$/.test(w)).length; if (c.weak) c._weak = words(c.weak); if (c.solo) c._solo = words(c.solo); if (c.weak || c.solo) c._hard = words(c.keys).filter((w) => !(c._weak || []).includes(w) && !(c._solo || []).includes(w)); if (c.kind === "list") { c._kw = words(c.keys); c._tw = words(c.title); c._t1 = c.title.toLowerCase(); } if (c.kind === "finding") { c._kw = words(c.keys); c._ph = (c.phrases || []).map((x) => ` ${words(x).join(" ")} `); } if (c.kind === "bond") c._of = ((c.title.match(/\(bond: (.*)\)$/) || [])[1] || "").split(" + "); }
+    for (const c of HUB.chunks) { c._k = " " + norm(c.keys); c._t = norm(c.text); c._tt = new Set(words(c.title).filter((w) => !STOP.has(w))); c._tn = [...c._tt].filter((w) => !/^\d+$/.test(w)).length; if (c.weak) c._weak = words(c.weak); if (c.solo) c._solo = words(c.solo); if (c.weak || c.solo) c._hard = words(c.keys).filter((w) => !(c._weak || []).includes(w) && !(c._solo || []).includes(w)); if (c.kind === "list") { c._kw = words(c.keys); c._tw = words(c.title); c._t1 = c.title.toLowerCase(); } if (c.kind === "finding") { c._kw = words(c.keys); c._ph = (c.phrases || []).map((x) => ` ${words(x).join(" ")} `); c._need = (c.need || []).map((x) => new RegExp(x)); } if (c.kind === "bond") c._of = ((c.title.match(/\(bond: (.*)\)$/) || [])[1] || "").split(" + "); }
     HUB._df = new Map();
     // Web-Fassung: Wortverzeichnis, damit eine Suche nicht alle 3 MB Text durchgehen muss (Cloudflare rechnet CPU-Zeit knapp).
     // Ein Suchwort hat keine Leerzeichen, also gilt: txt.includes(t) <=> ein Wort des Textes enthält t,
@@ -423,6 +423,8 @@ export function searchWiki(DATA, query, max = 5, now = new Date()) {
     // (solo: "Regeln", "ist das verboten", "terms of service" fragen nur dann nach ihm, wenn sonst nichts genannt ist, nicht "stamina rules" oder "how many subs are allowed")
     if (c._hard && !best.has(ci) && !knows(c) && !phr(c) && !toks.some((t) => (t.length > 3 ? c._hard.some((w) => w.startsWith(t)) : c._hard.includes(t)))
       && !(c._solo && !modeCC && toks.some((t) => c._solo.includes(t)) && toks.every((t) => c._solo.includes(t) || (c._weak && c._weak.includes(t)) || FILLW.has(t) || LISTW.has(t) || MODE.test(t)))) continue;
+    // (need: Muster, die alle in der Frage stehen müssen. "team morale per round" will nicht die Regel zu einem einzelnen Bond)
+    if (c.kind === "finding" && !c._need.every((re) => re.test(q))) continue;
     // "allowed substitutions Peak", "how is damage calculated in Peak": Dauer, Score und Gegnerplan des Club Contest helfen da nicht
     if (c.kind === "cc" && modePeak && !modeCC && !best.has(ci)) continue;
     sc += hit === toks.length ? 10 : 0;

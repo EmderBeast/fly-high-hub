@@ -57,15 +57,20 @@ const peakOut = { date: P.meta.timeDate || P.meta.date, atk: [], def: [] };
   M.atk.concat(M.def).forEach(t => { const s = t.start || {}; (t.startNames || []).forEach((n, k) => { const id = s[k + 1]; if (id && !cards[id]) cards[id] = [n, '', '', '']; }); });
 }
 
+// ---- Peak-Tierliste (peak/peak-tier-data-v2.js) für „Die stärksten Karten, die dir fehlen“ (scan/app.js): [id, in Global gemessen, Angriff, Abwehr] in Punkten
+// Siegquote über der besten N- oder R-Karte auf demselben Platz. Die Seite hatte bis 24.12.2026 eine eigene Kopie der CC-Tierliste vom 11.11. und gar keine für Peak
+const PT = P.tier, peakTier = PT && { date: PT.date, ver: PT.ver, cut: PT.cut, list: PT.list.map(e => [e.id, e.g ? 1 : 0, e.a ? r1(e.a.v) : null, e.d ? r1(e.d.v) : null]) };
+
 // ---- Banner (Global + JP), Termine je SP/UR-Karte
 const REL = L.wikiVar(rd('wiki/lib/release.js'), 'HFH_REL') || { gl: [], jp: [], chars: [] };
 const now = new Date(), iso = d => d.toISOString().slice(0, 16);
 const from = iso(new Date(now - 45 * 864e5));
-const ban = b => [b.s, b.e, b.kind, { de: b.name && b.name.de, en: b.name && b.name.en }, b.c || []];
+// Alle Zeiten hier in UTC. In den Spieltabellen steht Global schon in UTC, Japan aber in japanischer Zeit (UTC+9, wie EVOFF in wiki/lib/wiki.js)
+const ban = off => b => [...[b.s, b.e].map(t => t && iso(new Date(t + off))), b.kind, { de: b.name && b.name.de, en: b.name && b.name.en }, b.c || []];
 const relOut = {
   made: REL.made,
-  gl: (REL.gl || []).filter(b => b.e >= from).map(ban),
-  jp: (REL.jp || []).map(ban),
+  gl: (REL.gl || []).filter(b => b.e >= from).map(ban('Z')),
+  jp: (REL.jp || []).map(ban('+09:00')),
   chars: (REL.chars || []).map(c => [c.id, c.gl || '', c.jp || '', c.inGl ? 1 : 0]),
   glPlan: C.glRelease
 };
@@ -102,7 +107,7 @@ const steps = {
 // ---- "Welche SP soll ich nehmen?" (23.12.2026): was EINE Kopie bringt, je nach Größe des Kontos (tools/me/wahl-messen.cjs)
 const pick = opt('tools/me/wahl.json');
 
-const out = { made: iso(now).slice(0, 10), cards, cc: ccOut, peak: peakOut, rel: relOut, swap, steps, pick };
+const out = { made: iso(now).slice(0, 10), cards, cc: ccOut, peak: peakOut, peakTier, rel: relOut, swap, steps, pick };
 const js = '// erzeugt von tools/me/build.cjs – nicht von Hand ändern\nwindow.HFHME = ' + JSON.stringify(out) + ';\n';
 fs.mkdirSync(path.join(ROOT, 'me'), { recursive: true });
 fs.writeFileSync(path.join(ROOT, 'me', 'data.js'), js);
