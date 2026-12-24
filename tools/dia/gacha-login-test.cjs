@@ -62,6 +62,14 @@ const RES = { diamonds: 8200, spTickets: 31, ultraTickets: 4, recruitTickets: 17
     await p.bringToFront(); await p.click('#gPity'); await p.keyboard.press('End'); await p.keyboard.type('7'); await p.keyboard.press('Backspace'); await p.click('#gSearch'); await q.evaluate(r => localStorage.setItem('hfh:konto:res', r), js({ t: NOW - 3e4, res: { ...RES, pity: 5 } }));
     await p.waitForFunction(() => document.getElementById('gPity').value === '5', null, { timeout: 5000 }).catch(() => {}); f = await felder(p); ok(f.gPity === '5', 'danach zeigt ein verlassenes Feld wieder die Zahl des nächsten Logins', f); await zu(p); });
 
+  tests.push(async () => { // zwei Logins hintereinander, dem zweiten fehlen Zahlen: Es gilt der erste, nicht das, was davor eingetragen war
+    const p = await open({ 'hfh:konto:res': LOGIN }); await karte(p, LAEUFT.id); for (const [k, v] of [['gPity', '100'], ['gTickets', '77'], ['gMilk', '9'], ['gDia', '500']]) await p.fill('#' + k, v); const eins = { ...RES, pity: 3, spTickets: 40, coffeeMilk: 0, diamonds: 60000 }, t1 = NOW - 6e4, { memoryTickets, ...rest } = eins;
+    await p.evaluate(r => localStorage.setItem('hfh:konto:res', r), js({ t: t1, res: eins })); await p.reload(); await fertig(p); const nach1 = await felder(p);
+    await p.evaluate(r => localStorage.setItem('hfh:konto:res', r), js({ t: NOW - 3e4, res: { memoryTickets }, vor: Object.fromEntries(Object.entries(rest).map(([k, v]) => [k, [v, t1]])) })); await p.reload(); await fertig(p); const nach2 = await felder(p);
+    ok(nach1.gPity === '3' && +nach1.gTickets >= 40 && +nach1.gTickets < 77 && nach1.gMilk === '0' && +nach1.gDia >= 60000, 'der erste Login ersetzt die eigenen Eingaben', nach1); ok(js(nach2) === js(nach1), 'der zweite, dem diese Zahlen fehlen, holt sie nicht zurück', [nach1, nach2]);
+    // wer danach etwas einträgt, behält es: Der Login davor ist älter als die Eingabe
+    await p.fill('#gPity', '12'); await p.reload(); await fertig(p); ok((await felder(p)).gPity === '12', 'eine Eingabe von danach bleibt', await felder(p)); await zu(p); });
+
   tests.push(async () => { // Feld leer machen und neu schreiben
     const p = await open({ 'hfh:konto:res': LOGIN }); await karte(p, LAEUFT.id); await p.click('#gPity'); await p.keyboard.press('Control+A'); await p.keyboard.press('Backspace'); await p.waitForTimeout(150); const leer = await p.inputValue('#gPity'); await p.evaluate(() => HFHGacha.refresh()); const noch = await p.inputValue('#gPity');
     await p.keyboard.type('7'); const sieben = await p.inputValue('#gPity'), out7 = await text(p, 'gOut'); await p.keyboard.press('Backspace'); await p.click('#gSearch'); await p.waitForTimeout(150); const zurueck = await p.inputValue('#gPity');
