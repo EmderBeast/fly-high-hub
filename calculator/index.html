@@ -103,7 +103,7 @@
 </div></details>
 <div id="toast"></div>
 
-<script src="calc.js"></script>
+<script src="../wiki/lib/diacore.js"></script><script src="calc.js"></script>
 <script src="spec.js"></script>
 <script>
 (function () {
@@ -139,7 +139,8 @@
     today = C.todayLocal();
     const v = C.iso(today);
     window.HFH_EVENTS = undefined; window.HFH_REL = undefined;
-    const [a, b] = await Promise.all([loadScript("../wiki/lib/events.js?d=" + v), loadScript("../wiki/lib/release.js?d=" + v)]);
+    const [a, b] = await Promise.all([loadScript("../wiki/lib/events.js?d=" + v), loadScript("../wiki/lib/release.js?d=" + v),
+      loadScript("../wiki/lib/membanner.js?d=" + v), loadScript("../wiki/lib/evpred.js?d=" + v)]);
     EVT = a ? window.HFH_EVENTS : null; REL = b ? window.HFH_REL : null;
     rebuildData();
   }
