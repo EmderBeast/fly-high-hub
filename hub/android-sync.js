@@ -18,7 +18,8 @@
     const tr = (a,b) => de() ? a : b;
     const id = () => user()?.id || "";
     const key = () => prefix + id();
-    const setting = () => id() && localStorage.getItem(key());
+    const read = k => { try { return localStorage.getItem(k); } catch { return null; } };   // a browser can block the storage
+    const setting = () => id() && read(key());
     const enabled = () => setting() === "on";
     let item = null, sending = false, error = "";
     try { item = JSON.parse(sessionStorage.getItem(pending)); } catch {}
@@ -64,7 +65,7 @@
       }
     }
     // The Hub account this device saves to by itself. The note stays when the session runs out, not after a logout.
-    const saver = prefix + "on", paused = () => !id() && localStorage.getItem(saver) || "";
+    const saver = prefix + "on", paused = () => !id() && read(saver) || "";
     function noted() {
       if (!id()) return;
       try {
@@ -76,16 +77,17 @@
     // account (or guest), once a week when saving has stopped; in between the line only stands in the account window. It counts
     // as asked when it stood on a visible page for three seconds: the app may hand over while the Hub is in the background.
     function ask() {
-      const off = paused(), k = (off ? saver : key()) + ":asked", last = Number(localStorage.getItem(k)) || 0;
+      const off = paused(), k = (off ? saver : key()) + ":asked", last = Number(read(k)) || 0;
       if (!off && window.HFHAccount?.on === false) return render();   // the Hub does not answer: nobody can sign in now
       if (Math.abs(Date.now() - last) < (off ? 7 : 30) * 864e5) return render();
       show(k);
     }
     function show(k) {
       open();
+      const who = id();
       let left = 3;
       const seen = () => {
-        if (!item) return;   // answered, or the Hub account is gone
+        if (!item || id() !== who) return;   // answered, or the Hub account is gone
         left = document.visibilityState === "hidden" ? 3 : left - 1;
         if (left) return setTimeout(seen, 1000);
         try { localStorage.setItem(k, String(Date.now())); } catch {}
@@ -123,7 +125,7 @@
       } else if (a === "android-retry") send();
     }
     function html() {
-      if (!item && !setting() && !paused() && !localStorage.getItem(key() + ":asked")) return "";
+      if (!item && !setting() && !paused() && !read(key() + ":asked")) return "";
       const button = (key, text) => '<button type="button" class="ibtn" data-a="android-' + key + '">' + text + '</button>';
       let note, buttons = "";
       if (!id()) {

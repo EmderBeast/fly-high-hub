@@ -266,9 +266,20 @@ assert.equal(accounts.list.length,3,"no duplicate profile after login");
   user = {id:"e"}; hub = await page();
   assert.equal(count(), 0, "... also when the account was loaded as a guest");
 
+  // the session ends while the question waits in the background: nobody was asked
+  user = {id:"f"}; hub = await page(); doc.visibilityState = "hidden"; count();
+  assert.equal(await login(hub), 1);
+  later(); user = null; doc.visibilityState = "visible"; later();
+  assert.equal(local.getItem("hfh:acct:android:f:asked"), null);
+
   // storage that refuses to write must not stop the hand-over
   user = null; later(60); local.setItem = () => { throw new Error("full"); };
   assert.equal(await login(await page()), 1);
   assert.doesNotThrow(() => later());
+
+  // a browser that blocks the storage: the account window asks for html() before it opens
+  local.getItem = () => { throw new Error("blocked"); };
+  user = null; session.removeItem("hfh:acct:android:pending"); hub = await page();
+  assert.equal(hub.html(), "");
 }
 console.log("Android sync OK: opt-in, inventory filter, retry, opt-out, guest login, account changes, one question a month");
