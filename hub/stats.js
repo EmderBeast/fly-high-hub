@@ -7,6 +7,7 @@
 // und bis zum Schließen des Tabs: st:v (wie viele Seiten dieser Besuch hat, mit welcher er anfing und welche die letzte war), st:x (schon gemeldete Fehler)
 // Absichtlich ohne "hfh"-Präfix, damit nichts davon über das Hub-Konto synchronisiert wird.
 // Wer "Do Not Track" oder "Global Privacy Control" an hat, wird gar nicht gezählt.
+// Zwei weitere Merker auf dem Gerät gehören nicht hierher: hfh3in1:win (erstes eigenes Ergebnis, schon gefragt, ob es geholfen hat) und pwa:first (erster Besuch, für den Hinweis auf die App)
 //
 // Herkunft: ?ref=discord (oder utm_source=…) in der Adresse, sonst die Seite, von der man kam (document.referrer), sonst "direct".
 // Server-Teil: functions/api/stats/[[path]].js, Übersicht: /stats/

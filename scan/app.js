@@ -179,7 +179,9 @@
   // ---------------------------------------------------------------- Scannen
   const prog = (f, lab) => { $('#prog').hidden = false; $('#progBar').style.width = Math.round(f * 100) + '%'; $('#progLab').textContent = lab || ''; };
   const say = (t, bad, el) => { const m = el || $('#msg'); m.hidden = !t; m.className = 'msg' + (bad ? ' bad' : ''); m.textContent = t || ''; };
-  async function handleFile(blob, purpose) {
+  // Ein Ergebnis steht da: Die Hülle zählt es und fragt beim ersten Mal, ob es geholfen hat (hub/shell.js). Beispielbilder zählen für sich
+  const fertig = (name, wo) => { try { if (parent !== window && parent.HFHWin) parent.HFHWin(name, wo); } catch (e) {} };
+  async function handleFile(blob, purpose, bsp) {
     if (!blob || !/^image\//.test(blob.type || 'image/')) return;
     say(''); $('#result').hidden = purpose !== 'acc' ? true : $('#result').hidden;
     try {
@@ -196,7 +198,7 @@
         let n = 0; const add = id => { if (id && !S.own.has(id)) { S.own.add(id); n++; } };
         res.slots.forEach(s => { if (!s.empty && s.cands[0] && s.cands[0].e < 55) add(s.cands[0].id); });
         (res.bench || []).forEach(b => add(b.cands[0].id));
-        saveOwn(); renderAcc(); say(tx('scanAdd')(n), false, $('#accMsg')); return;
+        saveOwn(); renderAcc(); say(tx('scanAdd')(n), false, $('#accMsg')); fertig('scan_cards'); return;
       }
       S.img = px; S.res = res;
       res.slots.forEach(s => { s.id = s.empty ? null : s.cands[0].id; });
@@ -204,7 +206,7 @@
       res.coachId = res.coach ? res.coach.cands[0].id : null;
       S.vals = {}; prefill();
       renderResult();
-      $('#result').hidden = false; $('#result').scrollIntoView({behavior: 'smooth', block: 'start'});
+      $('#result').hidden = false; $('#result').scrollIntoView({behavior: 'smooth', block: 'start'}); fertig(bsp ? 'scan_example' : 'scan', bsp ? '' : '#slots');
     } catch (e) { $('#prog').hidden = true; say(HFHKlar(e), true, purpose === 'acc' ? $('#accMsg') : null); }
   }
   const drop = $('#drop'), file = $('#file');
@@ -218,7 +220,7 @@
     const it = [...((e.clipboardData && e.clipboardData.items) || [])].find(i => /^image\//.test(i.type)); if (!it) return;
     e.preventDefault(); const onAcc = !$('#pg-account').hidden; handleFile(it.getAsFile(), onAcc ? 'acc' : 'team');
   });
-  $$('[data-ex]').forEach(b => b.addEventListener('click', async () => { try { const r = await fetch('ex/' + b.dataset.ex + '.webp'); handleFile(await r.blob(), 'team'); } catch (e) { say(HFHKlar(e), true); } }));
+  $$('[data-ex]').forEach(b => b.addEventListener('click', async () => { try { const r = await fetch('ex/' + b.dataset.ex + '.webp'); handleFile(await r.blob(), 'team', true); } catch (e) { say(HFHKlar(e), true); } }));
   $('#again').addEventListener('click', () => { $('#result').hidden = true; S.res = null; drop.scrollIntoView({behavior: 'smooth'}); drop.focus(); });
 
   // Ergebnis: Bild mit Rahmen + Liste der 7 Plätze

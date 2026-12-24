@@ -113,6 +113,17 @@ html[data-hub-theme="light"]:not([data-hub-app="shell"])[data-hub-acc="pink"] { 
 /* Zustände: leer, Fehler, lädt. Immer: was ist los, was jetzt tun, ein Knopf */
 .h-state { display:flex; flex-direction:column; align-items:center; gap:6px; padding:var(--h-s6) var(--h-s4); border:1px dashed var(--h-line); border-radius:var(--h-rad-l); background:color-mix(in srgb, var(--h-card) 70%, transparent); color:var(--h-dim); font:400 var(--h-t-m)/1.45 var(--h-f-ui); text-align:center; }
 .h-state > i { font-style:normal; font-size:32px; line-height:1.1; } .h-state > b { color:var(--h-on); font:italic 800 var(--h-t-l)/1.25 var(--h-f-ui); } .h-state > p { margin:0; max-width:52ch; } .h-state > :is(.h-btn, .h-btns) { margin-top:10px; }
+/* „Hat dir das geholfen?“ (hub/erfolg.js): steht am ersten Ergebnis und nimmt dessen Farben an, auf dem Spielfeld wie auf einer Seite. „frei“ = eigene Zeile unter dem Ergebnis */
+.hub-hilf { display:flex; flex-wrap:wrap; align-items:center; gap:6px 8px; min-width:0; color:inherit; font:400 var(--h-t-m)/1.35 var(--h-f-ui); animation:hubHilf .35s ease-out; }
+.hub-hilf.frei { position:relative; margin:10px 0 4px; padding:8px 48px 8px 14px; border:1px solid var(--h-line); border-radius:var(--h-rad-m); background:var(--h-card); color:var(--h-on); }
+.hub-hilf > span { flex:0 1 auto; font:inherit; }
+.hub-hilf button { flex:none; min-height:32px; margin:0; padding:3px 12px; border:1px solid color-mix(in srgb, currentColor 34%, transparent); border-radius:var(--h-rad-m); background:color-mix(in srgb, currentColor 9%, transparent); color:inherit; font:600 var(--h-t-s)/1.2 var(--h-f-ui); letter-spacing:0; text-transform:none; cursor:pointer; }
+.hub-hilf button:hover { background:color-mix(in srgb, currentColor 18%, transparent); }
+.hub-hilf button:focus-visible { outline:2px solid var(--h-focus, var(--h-sel)); outline-offset:2px; }
+.hub-hilf .x { min-width:32px; padding:3px 6px; border-color:transparent; background:none; } .hub-hilf.frei .x { position:absolute; top:8px; right:6px; }
+@media (pointer:coarse) { .hub-hilf button { min-height:40px; } .hub-hilf .x { min-width:40px; } }
+@keyframes hubHilf { from { opacity:0; } }
+@media (prefers-reduced-motion:reduce) { .hub-hilf { animation:none; } }
 .h-state.err { border-style:solid; border-color:color-mix(in srgb, var(--h-bad) 45%, var(--h-line)); background:color-mix(in srgb, var(--h-bad) 7%, var(--h-card)); }
 .h-state.load > i { width:28px; height:28px; border-radius:50%; border:3px solid var(--h-line); border-top-color:var(--h-sel); animation:hSpin .8s linear infinite; }
 .h-skel { display:block; min-height:14px; border-radius:var(--h-rad-m); background:linear-gradient(100deg, var(--h-card-hi) 30%, var(--h-up) 50%, var(--h-card-hi) 70%) 0 0 / 300% 100%; animation:hSkel 1.3s linear infinite; }

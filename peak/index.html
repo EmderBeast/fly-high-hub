@@ -12755,7 +12755,7 @@ async function runMatch() {
   setBusy(false);
   if (!err && !r) { S.result = null; render(); return toast('Abgebrochen.'); }
   if (!err && simKey() !== key) { S.result = null; render(); return toast(HFH.peakTr('Team geändert: bitte neu simulieren.', S.lang)); }
-  S.result = r; render();
+  S.result = r; render(); if (r && window.parent !== window) try { const w = window.parent.HFHWin; if (w) w('peak', '.pk-ms', 1); } catch (e) { /* nicht im Hub */ }   // hub/shell.js: erstes Ergebnis
   if (err) { const r = $('#results'); if (r) r.innerHTML = `<div class="panel"><p class="warn">${esc(HFHKlar(err))}</p></div>`; }
 }
 

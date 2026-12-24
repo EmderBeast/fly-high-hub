@@ -393,7 +393,23 @@
     if (!moved && (qi > 0 ? hv.slice(0, qi) : hv) !== h) { history.replaceState(history.state, "", "#" + h + (qi > 0 && /videos$/.test(h) && /videos$/.test(hv.slice(0, qi)) ? hv.slice(qi) : "")); hashAt = location.hash; }
     paint(); if (window.HFHHead) HFHHead.draw();
     if (window.HFHStat) HFHStat.page(raw);   // Zählung unter dem inneren Namen (pot/perfect …), damit /stats/ weiter passt   // Besucherzählung (hub/stats.js), ohne persönliche Daten
+    clearTimeout(lese); const wo = !curArea && LESEN[raw]; if (wo) { frag(wo); lese = setTimeout(() => { try { if (frames[cur].contentDocument.querySelector(wo)) HFHWin(raw, wo); } catch (e) {} }, 8000); }
   }
+  // ---------- Das erste Ergebnis (24.12.2026) ----------
+  // Simulatoren und Scanner melden selbst, wenn ein Ergebnis dasteht: parent.HFHWin("cc", "#simLine", 1). Seiten, die ihres gleich beim Öffnen zeigen (LESEN), zählen, wenn jemand
+  // acht Sekunden dort bleibt. Gezählt wird je Besuch und Name einmal (win_…). Beim ersten eigenen Ergebnis auf diesem Gerät fragt hub/erfolg.js gleich daneben, ob es geholfen hat.
+  // wo = Auswahl in der App (innen: in der Zeile, sonst darunter). Ohne „wo“ wird nur gezählt: Das Beispielteam ist noch kein eigenes Ergebnis
+  const LESEN = { "me/for-you": "#ccBest", "me/save": "#pg-save .cols", "me/pick": ".pk-top", "me/compare": ".vs-v2" }, WIN = "hfh3in1:win", won = new Set(); let lese = 0;
+  const gewonnen = o => { try { const w = JSON.parse(localStorage.getItem(WIN) || "{}") || {}; if (o) localStorage.setItem(WIN, JSON.stringify(Object.assign(w, o))); return w; } catch (e) { return { a: 1 }; } };
+  function frag(wo, innen) {
+    const w = gewonnen(), id = cur, los = () => { if (cur === id && !curArea) try { HFHFrage.hier(frames[id].contentDocument, wo, innen); } catch (e) {} };
+    if (w.a || !window.HFHFrage && w.n > 1) return; if (window.HFHFrage) return los();
+    const s = document.createElement("script"); s.src = "hub/erfolg.js"; s.onload = los; document.head.append(s);
+  }
+  window.HFHWin = (name, wo, innen) => {
+    if (window.HFHStat && !won.has(name)) { won.add(name); HFHStat.event("win_" + name.replace("/", "_")); }
+    if (wo) { if (!gewonnen().t) gewonnen({ t: Date.now() }); frag(wo, innen); }
+  };
   function syncSub(id) {
     try {
       const h = decodeURIComponent(frames[id].contentWindow.location.hash.slice(1)); if (!h) return;
@@ -1201,8 +1217,14 @@
     el.textContent = msg; el.classList.remove("on"); void el.offsetWidth; el.classList.add("on");
     clearTimeout(toastT); toastT = setTimeout(() => el.classList.remove("on"), 2200);
   }
-  function copyLink() {
-    const u = shareUrl(), ok = () => toast("✓ " + ux().copied), bad = () => toast(ux().copyFail);
+  // Mit Herkunft „share“ (hub/stats.js): am Handy über das Teilen-Menü, sonst in die Zwischenablage
+  async function teilen() {
+    const u = new URL(shareUrl()); u.searchParams.set("ref", "share");
+    if (navigator.share && matchMedia("(pointer:coarse)").matches) { try { return await navigator.share({ title: "Fly High Hub", url: u.href }); } catch (e) { if (e && e.name === "AbortError") return; } }
+    copyLink(u.href);
+  }
+  function copyLink(link) {
+    const u = link || shareUrl(), ok = () => toast("✓ " + ux().copied), bad = () => toast(ux().copyFail);
     if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(u).then(ok, bad);
     else { try { const t = document.createElement("textarea"); t.value = u; document.body.appendChild(t); t.select(); const r = document.execCommand("copy"); t.remove(); r ? ok() : bad(); } catch (e) { bad(); } }
   }
@@ -1522,7 +1544,7 @@
     const r = currentRoute(), art = !curArea && cur === "wiki" && ART.test(sub.wiki || "") ? artTitle() : "";
     return { app: curArea ? "" : cur, id: curArea || curId(), addr: bare(location.hash).slice(1) || "wiki/home", name: curArea ? (AREAS[curArea].l || AREAS[curArea])[L()] : art || (r ? nm(r) : ""), ver: verText() };
   }
-  window.HFHShell = { reloadFrames, nochmal, page: pageInfo, where, back: () => Date.now() < zurueckBis, neu: () => { zurueckBis = 0; }, schritt, geh, lauf: () => ({ richtung, vorn: stelle >= letzte }), video: tabVideo, fit: fitTop, week: () => ({ school: ccSchool(), opp: CC_OPP[ccI()] }) };
+  window.HFHShell = { reloadFrames, nochmal, page: pageInfo, where, back: () => Date.now() < zurueckBis, neu: () => { zurueckBis = 0; }, schritt, geh, lauf: () => ({ richtung, vorn: stelle >= letzte }), video: tabVideo, teilen, fit: fitTop, week: () => ({ school: ccSchool(), opp: CC_OPP[ccI()] }) };
   addEventListener("hfh:acct-applied", e => {
     prefs = loadPrefs(); applyPrefs(); side.__h = bar.__h = null; paint(); pinChanged();
     if (e.detail && e.detail.auto) reloadFrames();

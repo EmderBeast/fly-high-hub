@@ -1,6 +1,8 @@
 // Fly High Hub als installierbare Web-App (13.12.2026): meldet den Service Worker /sw.js an und zeigt oben den Knopf "App installieren".
 // - Chrome/Edge/Android: Knopf erscheint, sobald der Browser die Installation anbietet (beforeinstallprompt), Klick öffnet dessen Dialog.
 // - iPhone/iPad (Safari): kein Dialog möglich, der Knopf zeigt eine kurze Anleitung (Teilen → Zum Home-Bildschirm).
+// - Am Handy ist es eine Leiste über der unteren Navigation. Sie kommt erst, wenn der Hub jemandem geholfen hat: nach dem ersten eigenen Ergebnis ("hfh3in1:win" von
+//   hub/shell.js) oder wenn er an einem anderen Tag wiederkommt ("pwa:first" = erster Besuch). Wer auf „Hat dir das geholfen?“ mit Ja antwortet, bekommt sie dort angeboten (HFHPwa).
 // - Läuft der Hub schon als App (eigenes Fenster) oder hat man "Nicht mehr zeigen" gewählt, bleibt der Knopf weg.
 // Der Merker "pwa:hide" beginnt absichtlich nicht mit "hfh": er gilt nur für dieses Gerät und läuft nicht über das Konto mit.
 (function () {
@@ -27,6 +29,8 @@
 
   // Handy (schmal): oben ist kein Platz, dort erscheint stattdessen eine Leiste über der unteren Navigation. "Später" = 14 Tage Ruhe.
   const LATER = "pwa:later", snoozed = () => Date.now() < (+ls(LATER) || 0);
+  const FIRST = "pwa:first"; if (!ls(FIRST)) ls(FIRST, ls("st:seen") ? "1" : String(Date.now()));   // wer schon vor dem 24.12.2026 hier war, ist kein neuer Besucher
+  const reif = () => !!ls("hfh3in1:win") || Date.now() - (+ls(FIRST) || Date.now()) > 20 * 36e5;
   let deferred = null, btn = null, box = null, bar = null;
   const css = `
 #pwaBtn{display:none}#pwaBtn.on{display:inline-flex}#pwaBar{display:none}
@@ -63,7 +67,7 @@
     label();
     return btn;
   }
-  function show(on) { if (make()) { btn.classList.toggle("on", !!on); bar.classList.toggle("on", !!on && !snoozed()); label(); } }
+  function show(on) { if (make()) { btn.classList.toggle("on", !!on); bar.classList.toggle("on", !!on && !snoozed() && reif()); label(); } }
 
   async function click() {
     if (deferred) {
@@ -94,4 +98,5 @@
   addEventListener("appinstalled", () => { deferred = null; show(false); });
   function init() { if (ios && !standalone() && ls(HIDE) !== "1") show(true); }
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", init); else init();
+  window.HFHPwa = { kann: () => !standalone() && (!!deferred || ios && ls(HIDE) !== "1"), los: click };
 })();
