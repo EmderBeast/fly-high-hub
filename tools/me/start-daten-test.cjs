@@ -33,7 +33,7 @@ for (const b of ['r', 'p', 'q', 'b']) {
   const x = Z.cc[b], best = C.bestAvg.tabs['b_g_' + b], B = D.cc.best['b_g_' + b]; team(b, x);
   ok(Math.abs(x.v - best.perfect / 1e6) <= .05 && x.t.join() === [...B.s, B.li].join(), `${WER[b]}: ${x.v} Mio und Aufstellung wie auf der CC-Seite`);
   if (x.o) ok([...B.s, B.li, ...B.bench].includes(x.o[0]) && x.o[2] > 0 && x.o[2] < x.v && x.o[1] === name(x.o[0]), `${WER[b]}: ohne ${x.o[1]} sind es ${x.o[2]} Mio`);
-  ok(x.m * 100 <= x.v * 1.01 && x.m * 100 >= x.v * .7, `${WER[b]}: 100 % der Tierliste sind ${(x.m * 100).toFixed(0)} Mio, das beste Team schafft ${x.v}`);
+  ok(x.m * 100 <= x.v * 1.01 && x.m * 100 >= x.v * ((D.cc.teams || []).length ? .99 : .7), `${WER[b]}: 100 % in „Für dich“ sind ${(x.m * 100).toFixed(1)} Mio, das beste Team schafft ${x.v}`);
   // Konten: genau das beste Team, alle Global-Karten, alle ohne die Karten des besten Teams (bis auf eine) und ein leeres
   const best7 = [...B.s, B.li, ...B.bench], alle = Object.keys(D.cards).map(Number).filter(global), zeig = [];
   const falsch = [['das beste Team', best7], ['alle Karten', alle], ['alle ohne das beste Team', alle.filter(id => !best7.includes(id) || id === B.s[0])], ['keine', []]].filter(([n, ids]) => {
@@ -41,6 +41,15 @@ for (const b of ['r', 'p', 'q', 'b']) {
     return !(l ? Math.abs(e.v - l.per[b] * x.m) < 1e-6 : e.v === null) || e.v > x.v * 1.03 || e.w.length !== e.n.length || e.w.some(id => ids.includes(id)) || e.w.length > 0 && !(e.x > (e.v || 0) * 1.01 && e.x <= x.v * 1.03); });
   ok(!falsch.length, `${WER[b]}: „Dein Team“ ist die Rechnung von „Für dich“ (${zeig.join('; ')})${falsch.length ? ' FALSCH: ' + falsch.map(y => y[0]) : ''}`);
 }
+// Zufällige Konten ohne N- und R-Karten, viele davon fast leer: „Für dich“ und die Startseite raten nur zu Karten, die es in Global gibt oder deren Banner feststeht. Geht noch kein Team,
+// steht bei jedem Gegner das, dem am wenigsten fehlt, und es ist auch gegen ihn gebaut
+{ const plan = new Set(D.rel.gl.filter(b => b[1] >= heute.toISOString().slice(0, 16)).flatMap(b => b[4])), kommt = id => global(id) || plan.has(id), alle = Object.keys(D.cards).map(Number).filter(id => global(id) && !/^[NR]$/.test(D.cards[id][1]));
+  const ohne = [], falsch = []; let z = 7, nah = 0, rat = 0; const zufall = () => (z = z * 48271 % 2147483647) / 2147483647;
+  for (let i = 0; i < 60; i++) { const O = new Set(alle.filter(() => zufall() < .03 + i % 6 * .06)), P = SAVE.overview(D, 'gl', O, heute), e = START.team(D, Z, P);
+    for (const k of ['cc', 'atk', 'def']) for (const ids of [...P[k].gains.map(g => [g.id]), ...P[k].near.map(r => r.miss), ...P[k].close.map(r => r.miss)]) { rat++; if (!ids.every(kommt)) falsch.push([k, ids.filter(id => !kommt(id)).map(name)]); }
+    if (P.cc.best) continue; ohne.push(i);
+    for (const b of ['r', 'p', 'q', 'b']) { const c = P.cc.closeBy[b], x = e[b]; nah++; if (!c || c.nur !== b || c.miss.some(id => O.has(id)) || P.cc.close.some(r => r.nur === b && r.miss.length < c.miss.length) || x.v !== null || Math.abs(x.x - c.v * Z.cc[b].m) > 1e-6 || x.w.join() !== c.miss.join()) falsch.push([b, x, c && c.v]); } }
+  ok(!falsch.length && rat > 200 && ohne.length > 10 && nah > 10, `60 zufällige Konten, ${ohne.length} noch ohne Team: Alle ${rat} Vorschläge brauchen nur Karten, die man bekommen kann, und das nächste Team gilt für den richtigen Gegner (${nah})${falsch.length ? ' FALSCH: ' + JSON.stringify(falsch.slice(0, 3)) : ''}`); }
 // ---------------------------------------------------------------- Peak
 for (const k of ['atk', 'def']) {
   const x = Z.pk[k], G = D.peak[k].filter(t => t.g === 1), B = G.reduce((a, t) => (t.sc > a.sc ? t : a)); team(k, x);

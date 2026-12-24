@@ -47,6 +47,7 @@ function cc(html) {
     vcode: jsAfter(html, 'HFH.VERSION_CODE =') || {},
     given: jsAfter(html, 'HFH.GIVEN =') || [],
     tier2: jsonAfter(html, 'HFH.TIER2 =') || null,
+    pteam: jsonAfter(html, 'HFH.PTEAM =') || null,   // die Teams hinter der Tierliste, je Karte und Boss-Typ eins
     bestAvg: jsonAfter(html, 'HFH.BEST_AVG =') || null,
     // mit welchen Bestteams die Tierliste gerechnet ist (Fassungen der Reiter), und was seitdem neuer ist (um wie viel besser, Punkte der Teams davor)
     tl3: { base: jsAfter(html, 'const TL3_BASE =') || {}, neu: jsAfter(html, 'const TL3_NEW =') || {} },
@@ -96,4 +97,6 @@ function wikiVar(src, name) {
   return win[name] || null;
 }
 
-module.exports = { jsonAfter, jsAfter, cc, shortNamer, peak, PEAK_FILES, wikiVar, listNew, listAvg };
+// Woran erkennt man ein Team der Peak-Meta wieder, auch wenn die Liste neu sortiert ist? Seite (atk, def), Startaufstellung, Libero, Bank (tools/me/teams.json)
+const peakSig = (seite, s, li, bank) => [seite, s.map(id => id || 0).join(','), li || 0, bank.join(',')].join('|');
+module.exports = { jsonAfter, jsAfter, cc, shortNamer, peak, PEAK_FILES, wikiVar, listNew, listAvg, peakSig };

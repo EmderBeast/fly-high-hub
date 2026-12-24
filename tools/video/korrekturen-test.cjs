@@ -40,7 +40,10 @@ const must = (id, what, list) => { for (const l of LANG) { const n = nums(FIX[id
     const note = () => p.$$eval('#tab-videos .vid-fix', l => l.map(x => x.textContent)), first = await note();
     ok(!first.length, `Seite (${lang}): kein Hinweis über einem Video ohne Fehler`, first.join(' | '));
     for (const [id, f] of Object.entries(FIX)) {
-      await p.click(`#vidList [data-vplay="${id}"]`); await p.waitForFunction(i => document.querySelector('#vidMain').dataset.vid === i, id); const n = await note();
+      // Videos mit mode stehen nicht auf #videos, sondern auf #ccvideos bzw. #peakvideos
+      const mode = (read('wiki/lib/wiki.js').match(new RegExp('\\{ id: "' + id.replace(/\./g, '\\.') + '", page: "[\\w-]+"(?:, mode: "(\\w+)")?')) || [])[1] || '';
+      await p.evaluate(h => { location.hash = h; }, '#' + mode + 'videos'); await p.waitForSelector(`#tab-${mode}videos #vidList`);
+      await p.click(`#vidList [data-vplay="${id}"]`); await p.waitForFunction(i => document.querySelector('#vidMain').dataset.vid === i, id); const n = await p.$$eval('.vid-fix', l => l.map(x => x.textContent));
       const box = await p.evaluate(() => { const a = document.querySelector('.vid-fix'), v = document.querySelector('#vidMain'); return a && { over: a.getBoundingClientRect().bottom <= v.getBoundingClientRect().top, breit: document.documentElement.scrollWidth <= innerWidth }; });
       ok(n.length === 1 && n[0].includes(f[lang]) && box.over && box.breit, `Seite (${lang}): Berichtigung über „${id}“, nichts ragt aus dem Bild`, JSON.stringify([n, box]).slice(0, 300));
     }
