@@ -1,0 +1,191 @@
+// Fly High Hub – Teamsuche für jedes Konto (#me/for-you, 24.12.2026): der Rechenkern ohne Browser. window.HFHFinder, module.exports für Tests und Lernen.
+//
+// Die Bestenliste kennt nur volle Bestteams. Wer nicht genau deren sechs Starter hat, bekam bisher gar kein Team genannt. Hier entsteht es aus den
+// eigenen Karten:
+//   1. Ein Schätzmodell (me/finder-modell.js) schlägt in einem Augenblick Dutzende gute Teams vor. Gelernt hat es aus Hunderttausenden Teams, die der
+//      CC-Simulator durchgespielt hat (tools/me/finder/LIESMICH.md). Es kennt den Wert jeder Karte, jedes Paars, der Bank und der Wechsel, mehr nicht.
+//   2. Die Vorschläge spielen im echten Simulator gegeneinander (rennen). Wer vorne liegt, bekommt mehr Matches, und seine Nachbarn (eine Karte, ein
+//      Platz, ein Wechsel anders) spielen mit.
+//   3. Die Zahl am Ende kommt nur aus frischen Matches. Sonst stünde da das Glück der Suche.
+// Karten sind im Modell Platznummern 0..n-1. Ein Team x = {b Boss, m Hauptangreifer, s [6] Start, e [6] am Ende, r [6] Wechsel nach Ballwechsel,
+// li Libero, lf für wen er kommt (Platz in LF), x [nur Bank], g Ausrüstung des Hauptangreifers (0 = die beste)}
+(function (root, factory) {
+  const api = factory();
+  if (typeof module === 'object' && module.exports) module.exports = api;
+  if (root) root.HFHFinder = api;
+})(typeof self !== 'undefined' ? self : null, function () {
+  'use strict';
+  const POS = ['WS', 'OP', 'MB', 'S', 'Li'], LF = ['MB', 'S', 'WS', 'OP', 'off'], BOSS = ['receive', 'power', 'quick', 'block'];
+  // Welche eigene Specialty den Boss kontert (Receive-Boss: Power, Power-Boss: Block, Quick-Boss: Receive, Block-Boss: Quick) und ab wie vielen Karten
+  const KONTER = [1, 3, 0, 2], AB = [5, 4, 4, 4];
+  const STUFEN = [4, 6, 8, 10, 12, 14], stufe = summe => Math.max(0, Math.min(5, Math.round((summe - 4) / 2)));   // alle Skill-Stufen zusammen -> Klasse im Modell
+
+  // cards = {id: [Name, Seltenheit, Position, Schule, Tags 'rpqb']} (me/data.js), ids = Reihenfolge des Modells
+  function tabelle(cards, ids) {
+    const schulen = [...new Set(ids.map(id => (cards[id] || [])[3]))];
+    return { ids, ix: new Map(ids.map((id, i) => [id, i])), rar: ids.map(id => (cards[id] || [])[1] || ''), pos: ids.map(id => POS.indexOf((cards[id] || [])[2])),
+      schule: ids.map(id => schulen.indexOf((cards[id] || [])[3])), tags: ids.map(id => BOSS.reduce((a, t, i) => ((cards[id] || [])[4] || '').includes(t[0]) ? a | 1 << i : a, 0)) };
+  }
+
+  // ---------------------------------------------------------------- Schätzmodell: Summe aus Gewichten, log(Punkte + 1 Mio.)
+  // Merkmale: Boss, Konter-Tags, Schule, Hauptangreifer (Stufe, Platz, Boss), jede Karte (Stufe, Platz, Boss; r = eingewechselt), wer rausgeht und wann,
+  // Libero, Bank, und alle Paare: Hauptangreifer × Karte (xe, xs), zusammen auf dem Feld (p), Starter × Feld danach (q), Bank × Feld (xb)
+  function plan(n) {
+    const o = { n, arten: [] }, add = (k, v) => { o[k] = z; o.arten.push([z, z += v]); }; let z = 0;
+    [['b', 4], ['cn', 16], ['sc', 16], ['m', n], ['ml', n * 6], ['ms', 6], ['mb', n * 4], ['c', 2 * n], ['l', 12 * n], ['pe', n * 6], ['cb', n * 4], ['cs', n], ['ls', n * 6],
+      ['ps', n * 6], ['csr', n * 4], ['sr', 4], ['k', 5], ['li', n], ['ll', n * 6], ['lb', n * 4], ['lf', 25], ['bx', n], ['xe', n * n], ['xs', n * n], ['p', n * n], ['q', n * n], ['xb', n * n]].forEach(a => add(...a));
+    return Object.assign(o, { size: z });
+  }
+  const FELD = new Int32Array(12), SCHULE = new Int32Array(64), ROLLE = new Int32Array(5), PLATZ = new Int32Array(400), LIB = [2, 3, 0, 1];
+  // schreibt die Merkmale von x nach out und gibt ihre Zahl zurück. lv = Skill-Klasse je Karte
+  function merkmale(K, O, x, lv, out) {
+    const n = O.n, m = x.m, b = x.b, E = FELD, tag = 1 << KONTER[b]; let z = 0, ne = 0, subs = 0, cnt = 0, ms = 0, schule = -1;
+    SCHULE.fill(0); ROLLE.fill(0); out[z++] = O.b + b;
+    for (let k = 0; k < 6; k++) {
+      const e = x.e[k], a = x.s[k];
+      if (K.tags[a] & tag) cnt++;
+      if (++SCHULE[K.schule[a]] === 4) schule = K.schule[a];
+      ROLLE[K.pos[e]]++;
+      if (e === m) { ms = k; continue; }
+      const r = e === a ? 0 : n; E[ne++] = e;
+      out[z++] = O.c + r + e; out[z++] = O.l + (r + e) * 6 + lv[e]; out[z++] = O.xe + m * n + e; out[z++] = O.pe + e * 6 + k; out[z++] = O.cb + e * 4 + b;
+      if (r) { const t = x.r[k] - 1; subs++; out[z++] = O.cs + a; out[z++] = O.ls + a * 6 + lv[a]; out[z++] = O.xs + m * n + a; out[z++] = O.ps + a * 6 + k; out[z++] = O.csr + a * 4 + t; out[z++] = O.sr + t; }
+    }
+    const li = x.li; if (K.tags[li] & tag) cnt++;
+    if (++SCHULE[K.schule[li]] === 4) schule = K.schule[li];
+    out[z++] = O.cn + b * 4 + Math.max(0, Math.min(3, cnt - AB[KONTER[b]] + 1)); if (schule >= 0) out[z++] = O.sc + schule;
+    out[z++] = O.m + m; out[z++] = O.ml + m * 6 + lv[m]; out[z++] = O.ms + ms; out[z++] = O.mb + m * 4 + b; out[z++] = O.k + subs;
+    out[z++] = O.li + li; out[z++] = O.ll + li * 6 + lv[li]; out[z++] = O.lb + li * 4 + b; out[z++] = O.xe + m * n + li; out[z++] = O.lf + x.lf * 5 + (x.lf < 4 ? Math.min(4, ROLLE[LIB[x.lf]]) : 0);
+    E[ne++] = li; const nx = x.x.length;
+    for (let j = 0; j < nx; j++) { out[z++] = O.bx + x.x[j]; out[z++] = O.xb + m * n + x.x[j]; }
+    for (let i = 0; i < ne; i++) { const p = E[i]; for (let j = i + 1; j < ne; j++) { const q = E[j]; out[z++] = O.p + (p < q ? p * n + q : q * n + p); } for (let j = 0; j < nx; j++) out[z++] = O.xb + x.x[j] * n + p; }
+    if (subs) for (let k = 0; k < 6; k++) { const a = x.s[k]; if (a === x.e[k]) continue; for (let j = 0; j < ne; j++) out[z++] = O.q + a * n + E[j]; }
+    return z;
+  }
+  function schaetze(K, O, W, x, lv) { const z = merkmale(K, O, x, lv, PLATZ); let s = 0; for (let i = 0; i < z; i++) s += W[PLATZ[i]]; return s; }
+
+  // Gewichte aus dem Modellpaket: je Merkmalsart eine Stufe (skala), jedes Gewicht ein Byte
+  function gewichte(M, reg) {
+    const G = M.W[reg], O = plan(M.ids.length), roh = atob(G.w), W = new Float32Array(O.size);
+    O.arten.forEach(([a, z], i) => { for (let j = a; j < z; j++) W[j] = (roh.charCodeAt(j) << 24 >> 24) * G.skala[i]; });
+    for (let b = 0; b < 4; b++) W[O.b + b] += G.grund;
+    return W;
+  }
+
+  // ---------------------------------------------------------------- Teams verändern
+  const kopie = x => ({ b: x.b, m: x.m, s: x.s.slice(), e: x.e.slice(), r: x.r.slice(), li: x.li, lf: x.lf, x: x.x.slice(), g: x.g || 0 });
+  const schluessel = x => [x.b, x.m, x.s, x.e, x.r.map((r, k) => x.s[k] === x.e[k] ? 0 : r).join(''), x.li, x.lf, x.x.slice().sort((a, b) => a - b), x.g || 0].join('|');
+  // Eigene Karten nach Aufgabe: F Feld, L Libero, M kann Hauptangreifer sein, X hilft von der Bank (bank = Liste der Karten, bei denen der Simulator das zeigt)
+  const kader = (K, eigene, bank) => ({ F: eigene.filter(i => K.pos[i] !== 4), L: eigene.filter(i => K.pos[i] === 4), M: new Set(eigene.filter(i => K.pos[i] < 3)), X: bank.filter(i => eigene.includes(i)) });
+  // Ruft f mit jedem Team auf, das sich in einer Sache unterscheidet. f bekommt immer dasselbe Objekt, wer es behalten will, nimmt kopie()
+  function nachbarn(x, A, f) {
+    const y = kopie(x), drin = new Set([...x.s, ...x.e, ...x.x]); let subs = 0; for (let k = 0; k < 6; k++) if (x.s[k] !== x.e[k]) subs++;
+    for (let k = 0; k < 6; k++) {
+      const s = x.s[k], e = x.e[k], haupt = e === x.m, wechsel = s !== e;
+      for (const c of A.F) {
+        if (drin.has(c)) continue;
+        if (haupt) { if (A.M.has(c)) { y.s[k] = y.e[k] = y.m = c; f(y); y.m = x.m; y.s[k] = s; y.e[k] = e; } continue; }
+        if (wechsel) { y.e[k] = c; f(y); y.e[k] = e; y.s[k] = c; f(y); y.s[k] = s; }
+        else { y.s[k] = y.e[k] = c; f(y); y.s[k] = s; y.e[k] = e; if (subs < 4 && x.x.length + subs < 6) { y.s[k] = c; y.r[k] = 1; f(y); y.s[k] = s; y.r[k] = x.r[k]; } }
+      }
+      if (wechsel) { y.e[k] = s; f(y); y.e[k] = e; y.s[k] = e; f(y); y.s[k] = s; for (let r = 1; r <= 4; r++) if (r !== x.r[k]) { y.r[k] = r; f(y); } y.r[k] = x.r[k]; }
+      else if (!haupt && A.M.has(e)) { y.m = e; f(y); y.m = x.m; }
+      for (let j = k + 1; j < 6; j++) { for (const q of ['s', 'e', 'r']) { y[q][k] = x[q][j]; y[q][j] = x[q][k]; } f(y); for (const q of ['s', 'e', 'r']) { y[q][k] = x[q][k]; y[q][j] = x[q][j]; } }
+    }
+    for (const l of A.L) if (l !== x.li) { y.li = l; f(y); } y.li = x.li;
+    for (let l = 0; l < 5; l++) if (l !== x.lf) { y.lf = l; f(y); } y.lf = x.lf;
+    for (const c of A.X) {
+      if (drin.has(c)) { if (x.x.includes(c)) { y.x = x.x.filter(v => v !== c); f(y); } continue; }
+      if (x.x.length + subs < 6) { y.x = x.x.concat(c); f(y); } else for (let j = 0; j < x.x.length; j++) { y.x = x.x.slice(); y.x[j] = c; f(y); }
+    }
+  }
+  // Zufälliger Anfang um den Hauptangreifer m, mit einem Zuspieler, wenn einer da ist
+  function anfang(K, A, m, b, rnd) {
+    const eins = L => L[Math.floor(rnd() * L.length)], s = [m], zu = A.F.filter(c => K.pos[c] === 3 && c !== m); if (zu.length) s.push(eins(zu));
+    for (let i = 0; s.length < 6 && i < 999; i++) { const c = eins(A.F); if (!s.includes(c)) s.push(c); }
+    for (let i = 5; i > 0; i--) { const j = Math.floor(rnd() * (i + 1)); [s[i], s[j]] = [s[j], s[i]]; }
+    return { b, m, s, e: s.slice(), r: [1, 1, 1, 1, 1, 1], li: eins(A.L), lf: Math.floor(rnd() * 5), x: [], g: 0 };
+  }
+  // Immer zum besten Nachbarn, bis das Modell keinen besseren mehr kennt
+  function klettern(K, O, W, x, lv, A, max = 40) {
+    let v = schaetze(K, O, W, x, lv);
+    for (let i = 0; i < max; i++) { let y = null, w = v + 1e-6; nachbarn(x, A, z => { const s = schaetze(K, O, W, z, lv); if (s > w) { w = s; y = kopie(z); } }); if (!y) break; x = y; v = w; }
+    return { x, v };
+  }
+
+  // ---------------------------------------------------------------- Rennen: Das Modell schlägt vor, der Simulator entscheidet
+  // SM = so weit liegt das Modell bei einem einzelnen Team daneben, SP = Streuung eines einzelnen Matches (beides in log). Die Punkte eines Teams
+  // werden als log(Mittel + 1 Mio.) verglichen, wie im Modell
+  const SM = .16, SP = .22, MIO = 1e6;
+  // helfer rechnet (im Browser verteilt auf mehrere Worker):
+  //   klettern([{m, seed}]) -> [{x, v}]   umfeld(x, n) -> die n besten Nachbarn laut Modell [{x, d}] (d = Abstand zu x)   spielen([{x, von, n}]) -> [[Punkte …]]
+  // dazu = Teams, die auf jeden Fall mitspielen (z. B. das gemessene Bestteam, wenn alle Karten da sind). ende() = true: Zeit ist um, jetzt nur noch den Schluss spielen
+  async function rennen({ K, O, W, lv, A, b, helfer, matches = 5000, seed = 1, angreifer = 10, starts = 6, dazu = [], melde = () => {}, ende = () => false }) {
+    const rnd = zufall(seed), T = new Map(); let schief = 0, gespielt = 0, runde = 0;
+    const rein = (x, p, s, nachbar) => { const k = schluessel(x); if (T.has(k)) return; T.set(k, { x, p, s, nachbar, n: 0, sum: 0 }); };
+    const mittel = c => Math.log(c.sum / c.n + MIO);
+    // Schätzung aus Modell und Matches: Je mehr ein Team gespielt hat, desto weniger zählt das Modell. schief = so viel liegt das Modell bei diesem Konto im Mittel daneben
+    const rate = c => { const a = 1 / (c.s * c.s), d = c.n / (SP * SP), p = c.p + (c.nachbar ? 0 : schief); c.v = c.n ? (p * a + mittel(c) * d) / (a + d) : p; c.u = Math.sqrt(1 / (a + d)); return c.v; };
+    const vorne = n => [...T.values()].filter(c => c.n).sort((p, q) => rate(q) - rate(p)).slice(0, n);
+    const spiele = async liste => { const R = await helfer.spielen(liste.map(j => ({ x: j.c.x, von: j.c.n, n: j.n }))); liste.forEach((j, i) => { for (const v of R[i]) { j.c.sum += v; j.c.n++; gespielt++; } }); };
+    const gauss = () => Math.sqrt(-2 * Math.log(1 - rnd())) * Math.cos(6.283185307 * rnd());
+
+    const kopf = [...A.M].map(m => [m, W[O.m + m] + W[O.ml + m * 6 + lv[m]] + W[O.mb + m * 4 + b]]).sort((p, q) => q[1] - p[1]).slice(0, angreifer);
+    const start = await helfer.klettern(kopf.flatMap(([m]) => Array.from({ length: starts }, () => ({ m, seed: Math.floor(rnd() * 1e9) }))));
+    start.sort((p, q) => q.v - p.v).forEach(c => rein(c.x, c.v, SM)); dazu.forEach(x => rein(kopie(x), schaetze(K, O, W, x, lv), SM));
+    // Alle Vorschläge zwei Matches: Liegt das Modell bei diesem Konto insgesamt zu hoch oder zu niedrig?
+    const erste = [...T.values()].slice(0, 48); await spiele(erste.map(c => ({ c, n: 2 }))); schief = erste.reduce((a, c) => a + mittel(c) - c.p, 0) / erste.length;
+    while (gespielt < matches * .8 && !ende()) {
+      if (runde++ % 2 === 0) for (const [c, near] of await Promise.all(vorne(4).map(async c => [c, await helfer.umfeld(c.x, 14)]))) near.forEach(q => rein(q.x, rate(c) + q.d, Math.hypot(.1, c.u * .7), true));
+      // Wer mit etwas Glück der Beste sein könnte, spielt weiter (Thompson-Auswahl): 24-mal würfeln, je vier Matches
+      const alle = [...T.values()]; alle.forEach(rate); const dran = new Map();
+      for (let i = 0; i < 24; i++) { let best = null, h = -1e9; for (const c of alle) { const v = c.v + c.u * gauss(); if (v > h) { h = v; best = c; } } dran.set(best, (dran.get(best) || 0) + 4); }
+      await spiele([...dran].map(([c, n]) => ({ c, n })));
+      const f = vorne(1)[0]; melde({ x: f.x, punkte: f.sum / f.n, n: f.n, gespielt, teams: T.size, anteil: Math.min(1, gespielt / matches) });
+    }
+    // Schluss: die besten fünf spielen es aus, danach die besten zwei. Angezeigt werden nur diese frischen Matches
+    const fuenf = vorne(5), vorher = new Map(fuenf.map(c => [c, [c.sum, c.n]])), rest = Math.max(300, matches - gespielt);
+    await spiele(fuenf.map(c => ({ c, n: Math.ceil(rest / 2 / fuenf.length) })));
+    const zwei = fuenf.sort((p, q) => rate(q) - rate(p)).slice(0, 2); await spiele(zwei.map(c => ({ c, n: Math.ceil(rest / 4) })));
+    const w = zwei.sort((p, q) => rate(q) - rate(p))[0], [s0, n0] = vorher.get(w);
+    return { x: w.x, punkte: (w.sum - s0) / (w.n - n0), n: w.n - n0, gespielt, teams: T.size };
+  }
+
+  // ---------------------------------------------------------------- Aus Platznummern wird ein vollständiges Team für den Simulator
+  // Skill-Stufen zu einer Summe: erst S4 (Bond-Skill), dann S1, S2, S3, wie es fast alle hochziehen
+  const VERTEILT = { 4: [1, 1, 1, 1], 5: [1, 1, 1, 2], 6: [1, 1, 1, 3], 7: [1, 1, 1, 4], 8: [1, 1, 1, 5], 9: [2, 1, 1, 5], 10: [3, 1, 1, 5], 11: [3, 2, 1, 5], 12: [3, 3, 1, 5], 13: [3, 3, 2, 5], 14: [3, 3, 3, 5] };
+  // E = {HFH, D} (Simulator), M = Modellpaket: pots, aus[reg][Platz][Aufgabe] = [Potentials, Memory], haupt[reg][id] = [[Potentials, Memory, Coach] …], pas, cheer
+  // Aufgaben: B bleibt auf dem Feld, S startet und geht, I kommt rein, X nur Bank, L Libero
+  function bauer(E, M) {
+    const { HFH, D } = E, ch = id => D.charById[id], klon = o => JSON.parse(JSON.stringify(o));
+    const skills = (id, summe) => { const c = ch(id), max = HFH.skillMaxOf(c), v = VERTEILT[summe] || VERTEILT[14], o = {}; ['S1', 'S2', 'S3', 'S4'].forEach((k, i) => { if (c.skills[k]) o[k] = Math.min(max[k], v[i]); }); return o; };
+    // stand(Platz) = eigene Skill-Stufen {S1..S4} oder ihre Summe
+    function team(reg, x, stand) {
+      const id = i => M.ids[i], spieler = (i, art) => {
+        const a = M.aus[reg][i][art] || M.aus[reg][i].B, s = stand(i), p = { id: id(i), lv: 80, skill: s && typeof s === 'object' ? klon(s) : skills(id(i), s), pot: klon(M.pots[a[0]]) };
+        if (a[1]) p.memory = { id: a[1], lv: 5 };
+        return p;
+      };
+      const t = { slots: {}, bench: [], subs: [], setterSlot: 'auto', attackPolicy: 'smart', priority: [], bondStar: 5, specialty: 'auto', cheer: klon(M.cheer), collLv: 5, collLvs: {} }, m = id(x.m);
+      x.s.forEach((c, k) => {
+        const bleibt = x.e[k] === c; t.slots[k + 1] = spieler(c, bleibt ? 'B' : 'S');
+        if (!bleibt) { t.subs.push({ afterRally: x.r[k] || 1, out: id(c), in: id(x.e[k]) }); t.bench.push(spieler(x.e[k], 'I')); }
+      });
+      x.x.forEach(c => t.bench.push(spieler(c, 'X'))); t.libero = spieler(x.li, 'L'); t.liberoFor = LF[x.lf] || 'MB';
+      const h = (M.haupt[reg][m] || [])[x.g || 0] || M.haupt[reg][m][0], H = [...Object.values(t.slots), ...t.bench].find(p => p.id === m);
+      H.pot = klon(M.pots[h[0]]); H.memory = h[1] ? { id: h[1], lv: 5 } : null;
+      const pos = ch(m).pos; t.coach = { id: h[2], lv: 3, level: 15, basic: 210, rating: 0, pas: M.pas[h[2] === 1 ? 'quick' : 'sonst'].map(q => ({ pos: q[0] || pos, t: q[1], v: q[2].slice() })), target: m };
+      t.opening = [m, m, m, m]; t.attackRest = m; const f = [4, 3, 2].find(k => ch(t.slots[k].id).pos === 'MB'); t.blockLead = f ? t.slots[f].id : null;
+      return t;
+    }
+    const seedOf = i => 1000 + i * 7919;   // dieselben Startwerte wie auf der CC-Seite
+    const punkte = (reg, t, b, i) => new HFH.Sim(D, t, Object.assign(HFH.defaultCC(), { oppSpecialty: BOSS[b], region: reg }), seedOf(i), {}).run().score;
+    // n Matches ab dem i-ten Startwert. Der Simulator verändert das Team beim Spielen, darum jedes Mal eine frische Kopie
+    const spielen = (reg, t, b, von, n) => { const s = JSON.stringify(t), o = []; for (let i = 0; i < n; i++) o.push(punkte(reg, JSON.parse(s), b, von + i)); return o; };
+    return { team, spielen, skills };
+  }
+
+  // mulberry32: gleicher Startwert, gleiche Folge
+  const zufall = a => () => { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
+  return { POS, LF, BOSS, KONTER, AB, STUFEN, stufe, tabelle, plan, merkmale, schaetze, gewichte, kopie, schluessel, kader, nachbarn, anfang, klettern, rennen, bauer, zufall };
+});
