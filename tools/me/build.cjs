@@ -35,7 +35,7 @@ const T2 = C.tier2 || {};
 // Bestteam, mit dem die Tierliste gerechnet ist, nicht ein neueres: neu sagt, dass es stärkere gibt ({gl: {date, from, to}}, Prozent mehr Punkte).
 const AVG = L.listAvg(C), jpTop = Object.fromEntries(OPP.map(o => o[0]).filter(o => AVG['b_g_' + o] && AVG['b_jp_' + o])
   .map(o => [o, Math.round(1000 * AVG['b_jp_' + o] / AVG['b_g_' + o]) / 1000]));
-const neu = Object.fromEntries(Object.entries(C.tl3.neu).filter(([reg]) => Object.keys(C.tl3.base[reg] || {}).some(k => L.newer(C, k))));
+const neu = Object.fromEntries(Object.keys(C.tl3.base).map(reg => [reg, L.listNew(C, reg)]).filter(x => x[1]).map(([reg, { date, from, to }]) => [reg, { date, from, to }]));
 const ccOut = { date: T2.date, ver: T2.ver, sim: C.version, gl: tierList(T2.gl), jp: tierList(T2.jp), best: C.best, jpTop, ...(Object.keys(neu).length ? { neu } : {}) };
 
 // ---- Peak: Angriffs- und Abwehr-Teams der Meta mit einfachem Wert (Siegquote gegen die Teams derselben Region)

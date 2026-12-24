@@ -82,13 +82,13 @@ Not in this knowledge: how many attempts the club has and which rewards it gets.
   const ROLE = { m: "main scorer", s: "plays the whole match", w: "substitute", l: "libero" };
   const RANK = { S: "97 % or more", A: "93–97 %", B: "88–93 %", C: "82–88 %", D: "75–82 %", E: "65–75 %", F: "below 65 %", L: "liberos stand apart" };
   // Hat die Seite seit der Rechnung der Liste neue Bestteams, vergleichen die Prozente noch mit den alten. Die Seite sagt das über der Liste (tl3Since: TL3_BASE =
-  // Fassung der Bestteams beim Rechnen, TL3_NEW = seit wann und wie viel stärker die neuen sind), Bot und Web-Chat sagen es mit denselben Angaben.
+  // Fassung der Bestteams beim Rechnen, TL3_NEW = seit wann und wie viel stärker die neuen sind, v = für welche Fassungen das gilt), Bot und Web-Chat sagen es mit denselben Angaben.
   const BASE = grab(page, "const TL3_BASE"), NEU = grab(page, "const TL3_NEW"), join = (l, w) => (l.length > 1 ? `${l.slice(0, -1).join(", ")} ${w} ${l[l.length - 1]}` : l[0]);
   const fassung = (k) => { const m = page.match(new RegExp(`\\b${k}: \\{name: "[^"]*", v: (\\d+)`)); if (!m) throw new Error(`cc/index.html: Fassung von ${k} fehlt in FIXED`); return +m[1]; };
   const since = {};
   for (const reg of ["gl", "jp"]) {
     const neu = Object.keys(BASE[reg]).filter((k) => fassung(k) !== BASE[reg][k]), N = NEU[reg]; if (!neu.length) continue;
-    if (!N) throw new Error(`cc/index.html: ${neu.join(", ")} ist neuer als die Tierliste, in TL3_NEW fehlt "${reg}" (seit wann, wie viel stärker)`);
+    if (!N || neu.some((k) => fassung(k) !== N.v[k])) throw new Error(`cc/index.html: ${neu.join(", ")} ist neuer als die Tierliste, TL3_NEW.${reg} ${N ? "gehört zu anderen Fassungen" : "fehlt"} (seit wann, wie viel stärker, für welche Fassungen)`);
     const rated = new Set(T[reg].map((x) => +x.id)), named = new Set(neu.flatMap((k) => BEST_WHY[k].rows.map((r) => r.n))), opp = neu.map((k) => BEST_WHY[k].opp);
     const miss = [...byId.values()].filter((x) => ["SP", "UR", "SSR", "SR"].includes(x.rarity) && named.has(nm(x.id)) && !rated.has(x.id)).map((x) => nm(x.id));
     since[reg] = {

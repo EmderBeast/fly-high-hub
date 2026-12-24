@@ -8,6 +8,7 @@
 //   node tools/cc/warum-daten.cjs --pruefen                      zeigt je Team, was im „?“ fehlt oder zu einem alten Team gehört (Exit 1)
 //   node tools/cc/warum-daten.cjs [--n 1000] [--threads 2]       rechnet (gleiche Matches für alle, die Seeds der Seite) und trägt ein
 //        --stand <datei>   Zwischenstand; ein neuer Lauf macht dort weiter (Standard: warum-daten.json im Temp-Ordner)
+//        --seite <datei>   eine andere cc/index.html (für den Test)
 //        --nur-rechnen     nichts in cc/index.html eintragen          --eintragen   nur eintragen, was im Zwischenstand steht
 //        --nur b_g_r,b_g_p nur diese Reiter, die anderen bleiben, wie sie sind (jeder Reiter merkt sich seine Zahl der Matches)
 //        --ohne-coach      nur die Substats (ein Zehntel der Zeit), „Coach im Vergleich“ bleibt, wie es ist
@@ -20,10 +21,10 @@
 // allen Spielern aus allen Teilen, mit perfekten Potentials und perfektem Coach.
 'use strict';
 const fs = require('fs'), os = require('os'), path = require('path'), vm = require('vm'), {Worker, isMainThread, parentPort, workerData} = require('worker_threads');
-const ROOT = path.resolve(__dirname, '..', '..'), PAGE = path.join(ROOT, 'cc/index.html'), ALLE = ['b_jp_r', 'b_jp_p', 'b_jp_q', 'b_jp_b', 'b_g_r', 'b_g_p', 'b_g_q', 'b_g_b'];
+const ROOT = path.resolve(__dirname, '..', '..'), ALLE = ['b_jp_r', 'b_jp_p', 'b_jp_q', 'b_jp_b', 'b_g_r', 'b_g_p', 'b_g_q', 'b_g_b'];
 const MODES = {perfect: ['perfect', 'perfect'], avg: ['avg', 'perfect'], perfectC: ['perfect', 'avg'], avgC: ['avg', 'avg']}, BLOCK = 25, JP_ONLY = [8]; // Takeda ist nicht in Global
 const args = process.argv.slice(2), opt = (n, d) => { const i = args.indexOf(n); return i < 0 ? d : args[i + 1]; }, has = n => args.includes(n);
-const KEYS = has('--nur') ? opt('--nur', '').split(',') : ALLE, COACH = !has('--ohne-coach'); if (KEYS.some(k => !ALLE.includes(k))) throw new Error('--nur kennt: ' + ALLE.join(', '));
+const PAGE = path.resolve(opt('--seite', path.join(ROOT, 'cc/index.html'))), KEYS = has('--nur') ? opt('--nur', '').split(',') : ALLE, COACH = !has('--ohne-coach'); if (KEYS.some(k => !ALLE.includes(k))) throw new Error('--nur kennt: ' + ALLE.join(', '));
 
 // ---------------------------------------------------------------- der Motor der Seite, ohne Browser
 function core(html) {
@@ -98,7 +99,7 @@ function jobsOf(T, HFH) {
 async function run(N, TH, file) {
   const html = fs.readFileSync(PAGE, 'utf8'), T = await teams(), jobs = jobsOf(T, core(html).HFH), sig = version(html) + ' ' + KEYS.map(k => T.res[k].v).join('.') + (has('--nur') ? ' ' + KEYS.join(',') : '') + (COACH ? '' : ' ohne Coach');
   let st = {}; try { st = JSON.parse(fs.readFileSync(file, 'utf8')); } catch (e) { /* neu */ }
-  if (st.sig !== sig) st = {sig, ver: version(html), n: 0, sums: {}};
+  if (st.sig !== sig) st = {sig, ver: version(html), n: 0, sums: {}, keys: KEYS, coach: COACH};
   st.meta = Object.fromEntries(KEYS.map(k => [k, {v: T.res[k].v, opp: T.res[k].opp, own: T.res[k].modes.perfect.coach.id}]));
   console.log(`${jobs.length} Teams, ${N} Matches je Team, ${st.n} schon gerechnet`);
   const ws = await Promise.all(Array.from({length: TH}, () => new Promise((ok, no) => { const w = new Worker(__filename, {workerData: {page: PAGE}}); w.once('message', () => ok(w)); w.on('error', no); }))), t0 = Date.now(), n0 = st.n;
@@ -113,18 +114,19 @@ async function run(N, TH, file) {
 
 // ---------------------------------------------------------------- eintragen
 function put(st) {
-  let h = fs.readFileSync(PAGE, 'utf8'); const V = teamV(h), teamsNow = KEYS.map(k => V[k]).join('.');
+  let h = fs.readFileSync(PAGE, 'utf8'); if (!st.keys) throw new Error('Der Zwischenstand ist von einer älteren Fassung dieses Werkzeugs. Bitte neu rechnen.');
+  const V = teamV(h), keys = st.keys, teamsNow = keys.map(k => V[k]).join('.'); // welche Reiter und ob mit Coach: wie gerechnet wurde, nicht wie das Eintragen aufgerufen wird
   if (st.sig.split(' ')[1] !== teamsNow) throw new Error(`Der Zwischenstand gehört zu anderen Teams (${st.sig}), die Seite hat ${teamsNow}. Bitte neu rechnen.`);
   if (st.ver !== version(h)) console.log(`Hinweis: gerechnet mit Version ${st.ver}, die Seite hat ${version(h)}. Wenn sich seitdem Regeln geändert haben, besser neu rechnen.`);
   const {line, W} = whyOf(h), avg = id => st.sums[id] / st.n, tabs = {};
-  for (const k of KEYS) {
+  for (const k of keys) {
     const modes = {}; for (const [id, s] of Object.entries(st.sums)) { const [q, m, c] = id.split('|'); if (q === k && m !== 'sub') (modes[m] = modes[m] || {})[c] = Math.round(s / st.n); }
     const own = avg(`${k}|perfect|${st.meta[k].own}`); tabs[k] = Object.assign({}, st.meta[k], {n: st.n, modes});
     const subv = Object.keys(st.sums).filter(id => id.startsWith(k + '|sub|')).map(id => { const [, , q, n] = id.split('|'); return [q, +n, Math.round((avg(id) / own - 1) * 1000) / 10]; }).filter(x => x[2] <= -0.1).sort((a, b) => a[2] - b[2]).slice(0, 8);
     W[k].subv = subv; W[k].subV = st.meta[k].v;
     console.log(k.padEnd(7), (own / 1e6).toFixed(1), 'Mio. ·', Object.entries(modes.perfect).sort((a, b) => b[1] - a[1]).slice(0, 4).map(([c, v]) => `Coach ${c}${+c === st.meta[k].own ? '*' : ''} ${(Math.round((v / own - 1) * 1000) / 10 || 0).toFixed(1)} %`).join(', '), '·', subv.slice(0, 4).map(x => x[0] + ' ' + x[2]).join(', '));
   }
-  if (!COACH) { fs.writeFileSync(PAGE, h.replace(line, () => 'const BEST_WHY = ' + JSON.stringify(W) + ';')); console.log('Substats eingetragen in', path.relative(process.cwd(), PAGE)); return; }
+  if (!st.coach) { fs.writeFileSync(PAGE, h.replace(line, () => 'const BEST_WHY = ' + JSON.stringify(W) + ';')); console.log('Substats eingetragen in', path.relative(process.cwd(), PAGE)); return; }
   const old = block(h, 'coachcmp_data.js'), a = old.indexOf('(function (root) { root.HFH.COACH_CMP = '), z = old.indexOf('; })(typeof window', a); if (a < 0 || z < 0) throw new Error('Abschnitt coachcmp_data.js sieht anders aus');
   // die anderen Reiter behalten ihre Zahlen, auch die Zahl ihrer Matches
   const vorher = JSON.parse(old.slice(a + '(function (root) { root.HFH.COACH_CMP = '.length, z)); for (const [k, t] of Object.entries(vorher.tabs)) if (!tabs[k]) tabs[k] = Object.assign({}, t, {n: t.n || vorher.N});

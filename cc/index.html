@@ -20981,17 +20981,17 @@ function tl3Det(x, t, rk) {
 // 24.12.2026: the list compares every own team with the best teams the page had when it was computed (TL3_BASE: the versions of their tabs).
 // When one of them is newer, the page says so, and it names the cards of the region that came out since and are not in the list yet.
 const TL3_BASE = {gl: {b_g_r: 22, b_g_q: 22, b_g_p: 26, b_g_b: 25}, jp: {b_jp_r: 20, b_jp_p: 28, b_jp_q: 24, b_jp_b: 28}};
-// TL3_AVG: BEST_AVG of the tabs of TL3_BASE that have a newer team by now. The pages under #me count in per cent of these teams too (tools/me/build.cjs).
-const TL3_AVG = {b_g_r: 304230106, b_g_q: 284186414, b_g_p: 334812789, b_g_b: 297431353};
-const TL3_NEW = {gl: {date: '24.12.2026', from: 13, to: 18}};
+// TL3_NEW: the teams that are newer (v: their versions; for any other version these numbers say nothing), since when, how much stronger, and
+// avg: [version, BEST_AVG] of the teams of TL3_BASE. The pages under #me count in per cent of those too (tools/me/lib.cjs, listNew and listAvg).
+const TL3_NEW = {gl: {date: '24.12.2026', from: 13, to: 18, v: {b_g_r: 23, b_g_q: 23, b_g_p: 27, b_g_b: 26}, avg: {b_g_r: [22, 304230106], b_g_q: [22, 284186414], b_g_p: [26, 334812789], b_g_b: [25, 297431353]}}};
 function tl3Since(reg) {
-  const de = HFH.LANG === 'de', B = TL3_BASE[reg] || {}, ks = Object.keys(B).filter(k => FIXED[k]), neu = ks.filter(k => FIXED[k].v !== B[k]), N = TL3_NEW[reg]; if (!neu.length) return '';
+  const de = HFH.LANG === 'de', B = TL3_BASE[reg] || {}, ks = Object.keys(B).filter(k => FIXED[k]), neu = ks.filter(k => FIXED[k].v !== B[k]), X = TL3_NEW[reg], N = X && neu.every(k => FIXED[k].v === X.v[k]) ? X : null; if (!neu.length) return '';
   const li = l => l.length > 1 ? l.slice(0, -1).join(', ') + (de ? ' und ' : ' and ') + l[l.length - 1] : l[0], nm = id => HFH.shortName(ch(id).name), have = new Set((HFH.TIER2[reg] || []).map(x => x.id));
   const miss = D.characters.filter(c => ['SP', 'UR', 'SSR', 'SR'].includes(c.rarity) && (reg === 'jp' || HFH.isGlobal(c.id)) && !have.has(c.id)).map(c => c.id);
   const inT = k => { const t = FIXED[k].team(); return new Set([...Object.values(t.slots), t.libero, ...(t.bench || [])].filter(Boolean).map(p => p.id)); }, sets = ks.map(inT), all = miss.filter(id => sets.every(x => x.has(id)));
   const R = TL2_T[de ? 'de' : 'en'][reg], n = neu.length === ks.length ? (de ? 'neue Bestteams gegen alle vier Specialties' : 'new best teams against all four specialties') : (de ? `neue Bestteams gegen ${li(neu.map(k => TL2_SP[FIXED[k].opp]))}` : `new best teams against ${li(neu.map(k => TL2_SP[FIXED[k].opp]))}`);
   const gain = N ? (de ? `, sie sind ${N.from} bis ${N.to} % stärker als die davor` : `, ${N.from} to ${N.to} % stronger than the ones before`) : '';
-  return `<p class="hint basic tl3-since"><b>${esc(de ? `Seit dem ${N ? N.date : ''} gibt es für ${R} ${n}${gain}.` : `N${n.slice(1)} for ${R} since ${N ? N.date : ''}${gain}.`)}</b> ${esc(de ? `Die Prozente hier vergleichen noch mit den Bestteams davor. Gegen die neuen wären sie niedriger, die Reihenfolge der Karten bleibt ein guter Anhaltspunkt.` : `The percentages here still compare with the best teams before that. Against the new ones they would be lower; the order of the cards remains a good guide.`)}`
+  return `<p class="hint basic tl3-since"><b>${esc(de ? `${N ? `Seit dem ${N.date}` : 'Inzwischen'} gibt es für ${R} ${n}${gain}.` : `N${n.slice(1)} for ${R}${N ? ` since ${N.date}` : ' are out'}${gain}.`)}</b> ${esc(de ? `Die Prozente hier vergleichen noch mit den Bestteams davor. Gegen die neuen wären sie niedriger, die Reihenfolge der Karten bleibt ein guter Anhaltspunkt.` : `The percentages here still compare with the best teams before that. Against the new ones they would be lower; the order of the cards remains a good guide.`)}`
     + (miss.length ? ' ' + esc(de ? `Noch nicht in der Liste: ${li(miss.map(nm))}.` : `Not in the list yet: ${li(miss.map(nm))}.`) : '')
     + (all.length ? ' ' + esc(de ? `${li(all.map(nm))} ${all.length > 1 ? 'stehen' : 'steht'} in allen ${ks.length} Bestteams.` : `${li(all.map(nm))} ${all.length > 1 ? 'are' : 'is'} in all ${ks.length} best teams.`) : '') + '</p>';
 }
