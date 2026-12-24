@@ -45,7 +45,10 @@ const SCHEMA = [
   `CREATE TABLE IF NOT EXISTS com_seen (uid TEXT PRIMARY KEY, t INTEGER)`
 ];
 // Bilder gibt es hier ohne Anmeldung nur von Leuten, von denen gerade etwas zu sehen ist. Wer nur im Chat ist, den zeigt client/people mit Anmeldung
-const SEEN_HERE = `SELECT 1 AS x FROM client_faces f WHERE f.id = ? AND (${["posts", "sugs", "comments"].map(t => `EXISTS (SELECT 1 FROM com_${t} WHERE uid = f.uid AND hidden = 0)`).join(" OR ")})`;
+// Unter einem ausgeblendeten Beitrag sieht auch niemand mehr Vorschläge und Kommentare
+const SEEN_HERE = `SELECT 1 AS x FROM client_faces f WHERE f.id = ? AND (EXISTS (SELECT 1 FROM com_posts WHERE uid = f.uid AND hidden = 0)
+  OR EXISTS (SELECT 1 FROM com_sugs s JOIN com_posts p ON p.id = s.post AND p.hidden = 0 WHERE s.uid = f.uid AND s.hidden = 0)
+  OR EXISTS (SELECT 1 FROM com_comments c LEFT JOIN com_posts p ON c.target = 'p:' || p.id WHERE c.uid = f.uid AND c.hidden = 0 AND (c.target NOT LIKE 'p:%' OR p.hidden = 0)))`;
 // Spalten, die nach dem ersten Anlegen dazukamen, einzeln: gibt es sie schon, meldet ALTER "duplicate column", das ist in Ordnung.
 // com_reports.done: 0 = offen, 1 = entschieden, 2 = entschieden und danach von derselben Person noch einmal gemeldet
 const LATER = [`ALTER TABLE com_reports ADD COLUMN reason TEXT`, `ALTER TABLE com_reports ADD COLUMN note TEXT`, `ALTER TABLE com_reports ADD COLUMN done INTEGER NOT NULL DEFAULT 0`];

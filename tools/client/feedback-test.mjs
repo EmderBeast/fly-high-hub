@@ -77,13 +77,16 @@ ok((await call("boss", { op: "delete", id: bug.id })).s === 200 && (await call("
 // Was unkenntlich wird und was lesbar bleibt: ein Datum und Links zu YouTube und Discord sind oft der Beleg
 {
   const D = "https://discord.com/channels/123456789012345678/234567890123456789/345678901234567890";
-  const keep = ["Match 25-20 25-18 25-22", "seit 12/2026 - 01/2027", "Banner bis 2026-12-23", "vom 2026-12-23 - 2026-12-30", "12/23/2026 10 Uhr", "23-12-2026", "am 2026/1/5 um 10", D, "siehe " + D + " danke", "https://youtu.be/dQw4w9WgXcQ?t=1234567890", "www.youtube.com/watch?v=12345678901", "m.youtube.com/watch?v=12345678901", "(https://ptb.discord.com/channels/123456789012345678/1)", "discord.gg/1234567890", "Score 12.345.678.901", "25-20 27-25 15-13", "16-14 32-30", "Score 924000000", "924000000 mit SP Bokuto", "UIDs 5, Score 924000000", "Idee: 924000000 Punkte"];
+  const keep = ["Match 25-20 25-18 25-22", "seit 12/2026 - 01/2027", "Banner bis 2026-12-23", "vom 2026-12-23 - 2026-12-30", "12/23/2026 10 Uhr", "23-12-2026", "am 2026/1/5 um 10", D, "siehe " + D + " danke", "https://youtu.be/dQw4w9WgXcQ?t=1234567890", "www.youtube.com/watch?v=12345678901", "m.youtube.com/watch?v=12345678901", "(https://ptb.discord.com/channels/123456789012345678/1)", "discord.gg/1234567890", "Score 12.345.678.901", "25-20 27-25 15-13", "16-14 32-30", "Score 924.000.000", "924,000,000 mit SP Bokuto", "UIDs 5, Score 924M"];
   const hide = ["0151 2345 6789", "+49 151 23456789", "0151-23-45 67", "9999-99-9999", "2026-12-23 0151 2345678", "Tel 0151 2345678 seit 2026-12-23", "https://example.com/1234567890123", D + " 0151 23456789", "max@discord.com", "1234567890 discord.com/x", "notdiscord.com/015123456789", "01512345678.youtu.be/x", "https://example.com/discord.com/01512345678", "UID 999000111", "99-99 999999", "02-2012-3456", "02-2012 3456789", "12-34 56-78 90-12", "01-23 45-67 89-01", "my uid is 999000111", "999000111 ist meine UID", "mein Konto: 999000111", "WhatsApp 999000111", "meine Nummer 999000111", "téléphone 999000111", "teléfono 999000111"];
   const seen = async (list, net) => { const out = []; for (const [i, t] of list.entries()) { const r = await call(null, { text: "Text " + t }, "", net + i); out.push(raw.prepare("SELECT text FROM client_feedback WHERE id = ?").get(r.j.id).text.slice(5)); } return out; };
   const a = await seen(keep, "10.0.1."), b = await seen(hide, "10.0.2.");
   ok(a.every((x, i) => x === keep[i]), "lesbar bleiben Datum und Links" + a.filter((x, i) => x !== keep[i]).map((x) => "\n       " + x).join(""));
-  ok(b.every((x) => /\[(number|email)\]/.test(x) && !/2345|999|max@|67890|3456|34 56|23 45/.test(x.replace(D, ""))), "unkenntlich bleiben Nummern und E-Mail" + b.filter((x) => !/\[(number|email)\]/.test(x) || /2345|999|max@|67890/.test(x.replace(D, ""))).map((x) => "\n       " + x).join(""));
+  const offen = (x) => !/\[(number|email)\]|\dx{6}/.test(x) || /2345|0001|max@|67890|3456|34 56|23 45/.test(x.replace(D, "")); ok(!b.some(offen), "unkenntlich bleiben Nummern und E-Mail" + b.filter(offen).map((x) => "\n       " + x).join(""));
   ok(b[7].startsWith(D), "auch neben einem Link: " + b[7]);
+  // Neun Ziffern ohne Trennzeichen sind Punkte oder eine Nummer von jemandem: Die Millionen bleiben, der Rest nicht
+  const c = await seen(["Score 924000000", "UID 999000111", "924 000 000 points", "+49 170 123"], "10.0.3.");
+  ok(c.join("|") === "Score 924xxxxxx|UID 999xxxxxx|924xxxxxx points|[number]", "von neun Ziffern bleiben die ersten drei: " + c.join(" | "));
 }
 console.log(fails ? `${fails} FEHLER` : "alles ok");
 process.exit(fails ? 1 : 0);

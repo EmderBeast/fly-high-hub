@@ -65,17 +65,20 @@ async function kern() {
   let nr = 0; const falsch = [];
   for (const a of teile) for (const z of teile) for (const mitte of [" ", "-", ", "]) {
     const text = a + mitte + z; await D.post(JSON.stringify({ text }), `10.3.${nr >> 8}.${nr++ & 255}`); const da = D.liste().pop().text;
-    if ((W.blacked(text) || "") !== (da.includes("[email]") ? "mail" : da.includes("[number]") ? "number" : "")) falsch.push(text + " → " + da);
+    if ((W.blacked(text) || "") !== (da.includes("[email]") ? "mail" : /\[number\]|\dx{6}/.test(da) ? "number" : "")) falsch.push(text + " → " + da);
   }
   ok(!falsch.length && W.blacked(teile[5]) === "number" && !W.blacked(teile[0]) && !W.blacked(r.text), `was der Dienst schwärzt, weiß das Fenster vorher (${nr} Texte) ${falsch.slice(0, 3).join(" | ")}`);
-  // Was lesbar bleibt (der Beleg) und was nicht (Telefon, Konto, Spielernummer), beim echten Dienst
-  const lesbar = ["Score 924000000", "924000000 Punkte im CC", "Ergebnis 924000000 statt 261000000", "mi puntuación: 924000000 puntos", "Player score 924000000", "924000000 mit SP Bokuto", "im CC 924000000", "Match 3-1 25-20 25-18 22-25 25-23", "25-20 25-18 12-10", "5-3 5-4 5-2", "30-28 21-23 16-16", "seit 12/2026 25 Pulls", "12/2026 10 Uhr", "924.000.000 und 924,000,000"],
-    schwarz = ["Kontonummer 123456789", "Handynummer 123456789", "móvil 999000111", "celular 999000111", "ruf mich an 151234567", "Team Bokuto, ruf an 151234567", "Team Karasuno sucht noch wen: 151234567", "123456789", "My id 123456789, score 50", "Score von Konto 123456789", "02-2012-3456", "02-2026-3456", "02/2026 345678", "12-34 56-78 90-12", "+49 170 1234567", "06 12 34 56 78", "Score\n123456789"], anders = [];
-  for (const [texte, soll] of [[lesbar, false], [schwarz, true]]) for (const text of texte) { await D.post(JSON.stringify({ text: text + " ." }), `10.4.0.${nr++ & 255}`); if (/\[number\]/.test(D.liste().pop().text) !== soll || (W.blacked(text) === "number") !== soll) anders.push(text + " → " + D.liste().pop().text); }
-  ok(!anders.length, `Punkte, Sätze und Monate bleiben lesbar, Nummern von Leuten nicht (${lesbar.length + schwarz.length}) ${anders.join(" | ")}`);
+  // Was lesbar bleibt (der Beleg), wovon nur die Millionen bleiben (neun Ziffern: Punkte oder Telefon, das sieht man nicht) und was ganz geschwärzt wird
+  const lesbar = ["Match 3-1 25-20 25-18 22-25 25-23", "25-20 25-18 12-10", "5-3 5-4 5-2", "30-28 21-23 16-16", "seit 12/2026 25 Pulls", "seit 12/2026 120 Pulls", "12/2026 10 Uhr", "924.000.000 und 924,000,000", "924M", "Score: https://youtu.be/abc 12.345.678"],
+    halb = { "Score 924000000": "Score 924xxxxxx", "Score: https://youtu.be/abc 924000000": "Score: https://youtu.be/abc 924xxxxxx", "Pontuação 924 000 000": "Pontuação 924xxxxxx", "Meine Punkte fehlen, schreib mir: 151234567": "Meine Punkte fehlen, schreib mir: 151xxxxxx", "sim, 912345678": "sim, 912xxxxxx", "ID: 123456789 score 50": "ID: 123xxxxxx score 50", "912 345 678": "912xxxxxx", "02/2034 567": "022xxxxxx" },
+    schwarz = ["02-2012-3456", "02-2026-3456", "02/2026 345678", "12-34 56-78 90-12", "+49 170 1234567", "+49 170 123", "06 12 34 56 78", "1234567890"], anders = [];
+  for (const [text, soll] of [...lesbar.map(x => [x, x]), ...Object.entries(halb), ...schwarz.map(x => [x, "[number]"])]) {
+    await D.post(JSON.stringify({ text: text + " ." }), `10.4.0.${nr++ & 255}`); const da = D.liste().pop().text; if (da !== soll + " ." || (W.blacked(text) === "number") !== (soll !== text)) anders.push(text + " → " + da);
+  }
+  ok(!anders.length, `Spielstände, Monate und Punkte mit Trennzeichen bleiben lesbar, Nummern von Leuten nicht (${nr}) ${anders.join(" | ")}`);
   // Das Fenster rechnet am fertigen Text: Name der Seite, Text und Zitat stehen dort zusammen, färben aber nicht aufeinander ab
-  const an = []; for (const [mehr, soll] of [[{ name: "Konto", text: "Score 924000000", quote: "" }, false], [{ text: "Falsch in meinem Account", quote: "924000000" }, true], [{ text: "Meine Punkte", quote: "924000000" }, true], [{ text: "falsch", quote: "Score 924000000" }, false], [{ name: "Konto 123 456 789 0", text: "Score stimmt nicht", quote: "" }, false]]) {
-    const m = { ...r, ...mehr }; await D.post(JSON.stringify(W.payload(m)), `10.5.0.${nr++ & 255}`); const da = D.liste().pop().text.split("\nSeite: ")[0]; if ((W.warns(m) === "number") !== soll || da.includes("[number]") !== soll) an.push(JSON.stringify(mehr) + " → " + da); }
+  const an = []; for (const [mehr, soll] of [[{ text: "Score 924.000.000", quote: "" }, false], [{ text: "Meine Punkte", quote: "924000000" }, true], [{ text: "Score 924000000", quote: "" }, true], [{ text: "falsch", quote: "25-20 27-25" }, false], [{ name: "Konto 123 456 789 0", text: "Score stimmt nicht", quote: "" }, false]]) {
+    const m = { ...r, ...mehr }; await D.post(JSON.stringify(W.payload(m)), `10.5.0.${nr++ & 255}`); const da = D.liste().pop().text.split("\nSeite: ")[0]; if ((W.warns(m) === "number") !== soll || /\[number\]|\dx{6}/.test(da) !== soll) an.push(JSON.stringify(mehr) + " → " + da); }
   ok(!an.length, "Warnung im Fenster = was der Dienst an Text und Zitat schwärzt " + an.join(" | "));
   // Markierte Tabellenzeilen: die Zellen kommen mit Tabulator, die Zeilen mit Umbruch. Ohne Trenner sähe „12 345 678 90“ wie eine Telefonnummer aus
   const tab = W.payload({ ...r, quote: "KENMA\t120500\t98200\t4300\nOIKAWA\t118000\t97000\n12\n345\n678\n90" }); await D.post(JSON.stringify(tab), "10.0.0.3");

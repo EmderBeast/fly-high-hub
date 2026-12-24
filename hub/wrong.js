@@ -31,21 +31,17 @@
   // Ohne „(?<!“, denn daran scheitert ein ganzes Skript in Safari vor 16.4
   const MAIL = /[\w.+-]+@[\w-]+\.[\w.-]+/g;
   const LINK = /(^|[^\w./-])(?:https?:\/\/)?(?:(?:www|m|ptb|canary|cdn|media)\.)?(?:youtube\.com|youtu\.be|discord\.com|discord\.gg|discordapp\.(?:com|net))\/[^\s<>"']*/gi;
-  const D2 = "(?:0?[1-9]|[12]\\d|3[01])", DATE = new RegExp(`(^|\\D)(?:20\\d\\d[-/]${D2}[-/]${D2}|${D2}[-/]${D2}[-/]20\\d\\d)(?!\\d)`, "g"), MONTH = /(^|\D)(?:0?[1-9]|1[0-2])[-/]20[23]\d(?!\d)/g, SINCE = /(^|\D)(?:0?[1-9]|1[0-2])\/20[23]\d(?= )/g;
-  // Neun Ziffern sind ein Punktestand oder eine Nummer, die jemandem gehört (Telefon, Konto, Spieler). Lesbar bleiben sie nur, wenn das nächste Wort
-  // in derselben Zeile sagt, dass es Punkte sind. Ein Wort aus dem Spiel („924000000 mit SP Bokuto“) zählt nur, wenn es gleich daneben steht
-  const SCORE = /score|punkt|point|punto|ponto|\bpts\b|\bpkt\b|r[eé][ck]ord|ergebnis|r[eé]sult|schaden|damage/gi, GAME = /\b(?:cc|sp|ur|ssr|peak|sim)\b|team|contest/gi;
-  const OWN = /konto|account|\bacc\b|cuenta|compte|conta\b|\bu?id\b|phone|telefon|t[eé]l[eé]fono|\bt[eé]l\b|handy|mobil|m[oó]vil|celular|whats ?app|nummer|number|n[uú]mero|num[eé]ro|user|spieler|player|jugador|joueur|jogador|\bruf|anruf|\bcall\b|ll[aá]ma|appelle/gi;
-  const dist = (re, a, z) => { let d = 99; a.replace(re, (m, i) => { d = a.length - i - m.length; }); z.replace(re, (m, i) => { d = Math.min(d, i); }); return d; };
-  const points = (a, z) => { const g = dist(GAME, a, z); return Math.min(dist(SCORE, a, z), g > 12 ? 99 : g) < dist(OWN, a, z); };
+  const D2 = "(?:0?[1-9]|[12]\\d|3[01])", DATE = new RegExp(`(^|\\D)(?:20\\d\\d[-/]${D2}[-/]${D2}|${D2}[-/]${D2}[-/]20\\d\\d)(?!\\d)`, "g"), MONTH = /(^|\D)(?:0?[1-9]|1[0-2])[-/]20[23]\d(?!\d)/g, SINCE = /(^|\D)(?:0?[1-9]|1[0-2])\/202[4-9](?= )/g;
   // Spielstände wie „3-1 25-20 27-25 12-10“: bis 30 Punkte, darüber geht es nur noch mit höchstens zwei Punkten Abstand weiter
   const isSet = x => { const [a, b] = x.split("-").map(Number), hi = Math.max(a, b); return !/^0\d|-0\d/.test(x) && hi <= 50 && (hi <= 30 || Math.abs(a - b) <= 2); };
-  const digits = (m, at, all) => {
-    if (/^\d{9}$/.test(m)) return points(all.slice(Math.max(0, at - 40), at).split("\n").pop(), all.slice(at + 9, at + 33).split("\n")[0]) ? m : "[number]";
+  const digits = m => {
     if (/^\d\d?-\d\d?(?: +\d\d?-\d\d?)+$/.test(m) && m.split(/ +/).every(isSet)) return m;
     // Datum, höchstens noch mit Uhrzeit. Nach Monat und Jahr darf nur mit Schrägstrich und Abstand noch etwas stehen („seit 12/2026 25 Züge“), denn „02-2012-3456“ ist eine Telefonnummer
     const left = t => t.replace(/\D/g, "").length, rest = m.replace(DATE, "$1 "), since = rest.replace(SINCE, "$1 ");
-    return (rest !== m && left(rest) < 5) || !left(rest.replace(MONTH, "$1 ")) || (since !== rest && left(since) < 4) ? m : "[number]";
+    if ((rest !== m && left(rest) < 5) || !left(rest.replace(MONTH, "$1 ")) || (since !== rest && left(since) < 4)) return m;
+    // Neun Ziffern sind ein Punktestand oder eine Nummer, die jemandem gehört (Telefon, Konto, Spieler). Ansehen kann man es ihnen nicht, darum bleiben
+    // die ersten drei stehen: Sie sagen, wie viele Millionen Punkte es sind, aber nicht, wem die Nummer gehört
+    return left(m) === 9 && m[0] !== "+" ? m.replace(/\D/g, "").slice(0, 3) + "xxxxxx" : "[number]";
   };
   const scrub = s => {
     s = String(s || "").replace(MAIL, "[email]"); let out = "", at = 0;
