@@ -18,6 +18,7 @@ const WAIT = 4500, WAIT_VER = 2500, WAIT_SAVE = 3000, WAIT_AGAIN = 2000;
 const ERR_WARN = 20, ERR_MAX = 200;       // Fehler in 24 Stunden bis zum Hinweis; mehr zählt der Hub je Stunde und Dienst nicht
 const ERR_EACH = 5;                       // … und nicht mehr am Tag von einem Anschluss: „viele Fehler“ heißt, dass es mehrere trifft
 const KEEP = 40, SHOW = 20;               // Einträge je Teil im Verlauf und davon in der Liste. Der Alarm sucht darin das Ende eines Ausfalls
+const NAMES = { srv_gl: "Server Global", srv_jp: "Server Japan" };   // stehen nur in der Antwort an Emder, nie im Text der Seite
 const SERVERS = ["gl", "jp"];
 const PARTS = ["hub", "db", "chat", "bot", ...SERVERS.map(s => "srv_" + s), "sim", "err"];
 
@@ -207,6 +208,8 @@ async function read(env, now) {
 }
 function lastBeat(note) { try { return { jobs: {}, servers: {}, ...JSON.parse(note.v), at: note.at }; } catch (e) { return null; } }   // null = noch nie
 
+const worst = parts => ["down", "warn", "unknown", "ok"].find(s => parts.some(p => p.state === s));   // der schlechteste Zustand von allen
+
 /** Aus dem, was bekannt ist, den Zustand jedes Teils machen. Fragt und speichert nichts. */
 function judge(env, now, d, pagesOk, sim) {
   const out = [], add = (id, [state, code], more) => out.push({ id, state, code, at: now, since: null, ...more }), OK = ["ok", "ok"];
@@ -248,7 +251,20 @@ function judge(env, now, d, pagesOk, sim) {
   return out;
 }
 
-/** → {at, state, parts, log, first, more}. more ist nur für Emder. Wirft nicht: gerade wenn etwas ausfällt, muss eine Antwort kommen. */
+const isOwn = x => (x.id || x.part).startsWith("srv_");
+/** Was jeder sehen darf. Die Server gehen nur Emder etwas an: für alle anderen fehlen sie ganz, auch im Zustand oben. Der Alarm auf GitHub fragt
+ *  ohne Anmeldung und erfährt in own, ob dort etwas fehlt und von wann bis wann, aber nicht was. */
+export function forAll({ more, ...out }) {
+  const parts = out.parts.filter(p => !isOwn(p)), own = out.parts.filter(p => isOwn(p) && p.code !== "none"), log = [];
+  for (const { from, to } of (out.log || []).filter(isOwn).sort((a, b) => a.from - b.from)) {   // was sich überschneidet, ist ein Ausfall
+    const last = log.at(-1); if (last && (last.to === null || from <= last.to)) last.to = last.to === null || to === null ? null : Math.max(last.to, to); else log.push({ from, to });
+  }
+  const open = log.at(-1), since = own.filter(p => p.state === "down" && p.since).map(p => p.since);
+  return { ...out, state: worst(parts), parts, log: out.log && out.log.filter(o => !isOwn(o)),
+    own: { state: worst(own) || "none", since: !since.length ? null : open && open.to === null ? open.from : Math.min(...since), log } };
+}
+
+/** → {at, state, parts, log, first, more}, alles für Emder. Für die anderen: forAll. Wirft nicht: gerade wenn etwas ausfällt, muss eine Antwort kommen. */
 export async function check(env, base, now = Date.now()) {
   const db = env.ACCOUNTS_DB, own = !isPreview(base), [pages, d] = await Promise.all([look(env, base), read(env, now)]), sim = await versions(env, base, pages.tags, d.notes, now);
   let parts = judge(env, now, d, pages.ok, sim), seen = [];
@@ -274,11 +290,11 @@ export async function check(env, base, now = Date.now()) {
   if (mute) log.unshift({ part: "bot", state: mute.state, code: mute.code, from: mute.at, to: null });
   for (const p of parts) p.since = p === mute ? p.at : was[p.id] && was[p.id].state === p.state ? was[p.id].at : null;
   return {
-    at: now, state: ["down", "warn", "unknown", "ok"].find(s => parts.some(p => p.state === s)), parts,
+    at: now, state: worst(parts), parts,
     log: outages ? log : null,   // null = Verlauf gerade nicht lesbar
     first: first && first.length ? first[0].at : null,
     more: {
-      bot: lastBeat(d.notes.bot), db: { size: d.size, max: dbMax(env, d.size) }, err: d.errs.map(e => ({ grp: e.grp, n: e.n, at: e.hour * HOUR })),
+      names: NAMES, bot: lastBeat(d.notes.bot), db: { size: d.size, max: dbMax(env, d.size) }, err: d.errs.map(e => ({ grp: e.grp, n: e.n, at: e.hour * HOUR })),
       ver: Object.fromEntries(Object.entries(d.notes).filter(([k]) => k.startsWith("ver:")).map(([k, x]) => [k.slice(4), { v: x.v, at: x.at }]))
     }
   };

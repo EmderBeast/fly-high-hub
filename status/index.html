@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Status · Fly High Hub</title>
-<meta name="description" content="Is Fly High Hub down? Live status of the website, database, web chat, Discord bot and test servers, with recent outages.">
+<meta name="description" content="Is Fly High Hub down? Live status of the website, database, web chat, Discord bot and simulator, with recent outages.">
 <link rel="canonical" href="https://fly-high-hub.pages.dev/status/">
 <link rel="icon" href="/favicon.ico" sizes="any"><link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png">
 <!-- Statusseite (23.12.2026, Emders Wunsch): was läuft, was nicht, seit wann. Daten: /api/status (functions/api/status.js, chat-api/status.js),
@@ -102,8 +102,8 @@ const T = {
     parts: 'Die Teile im Einzelnen', log: 'Letzte Ausfälle', nolog: 'Bisher kein Ausfall. Der Hub schreibt seit dem {d} mit.', nolog0: 'Bisher kein Ausfall.', badlog: 'Der Verlauf lässt sich gerade nicht laden.', going: 'seit {t}, dauert noch an',
     tell: 'Geht etwas nicht, das hier nicht steht? Schreib uns auf {x}.', checked: 'geprüft {t}', heard: 'letztes Zeichen {t}', since: 'seit {t}', now: 'gerade eben', least: 'mindestens {n}',
     st: { ok: 'Läuft', warn: 'Hinweis', down: 'Ausfall', unknown: 'Unklar' }, calm: 'Normal',
-    n: { hub: 'Hub-Seite', db: 'Datenbank', chat: 'Web-Chat', bot: 'Discord-Bot', srv_gl: 'Test server Global', srv_jp: 'Test server Japan', sim: 'Simulator', err: 'Fehler der Dienste' },
-    the: { hub: 'die Hub-Seite', db: 'die Datenbank', chat: 'der Web-Chat', bot: 'der Discord-Bot', srv_gl: 'der Test server Global', srv_jp: 'der Test server Japan' },
+    n: { hub: 'Hub-Seite', db: 'Datenbank', chat: 'Web-Chat', bot: 'Discord-Bot', sim: 'Simulator', err: 'Fehler der Dienste' },
+    the: { hub: 'die Hub-Seite', db: 'die Datenbank', chat: 'der Web-Chat', bot: 'der Discord-Bot' },
     x: {
       'hub/ok': 'Startseite, CC, Peak und Dienste antworten.', 'hub/page': 'Eine der Hauptseiten lädt gerade nicht.',
       'db/ok': 'Antwortet in {ms} ms und ist zu {pct} % voll.', 'db/ok0': 'Antwortet in {ms} ms.', 'db/full': 'Läuft, ist aber schon zu {pct} % voll.', 'db/slow': 'Antwortet langsam, erst nach {ms} ms.',
@@ -125,8 +125,8 @@ const T = {
     parts: 'Part by part', log: 'Recent outages', nolog: 'No outage so far. The Hub has been keeping track since {d}.', nolog0: 'No outage so far.', badlog: 'The history can’t be loaded right now.', going: 'since {t}, still ongoing',
     tell: 'Is something broken that you don’t see here? Tell us on {x}.', checked: 'checked {t}', heard: 'last sign {t}', since: 'since {t}', now: 'just now', least: 'at least {n}',
     st: { ok: 'Running', warn: 'Notice', down: 'Down', unknown: 'Unknown' }, calm: 'Normal',
-    n: { hub: 'Hub website', db: 'Database', chat: 'Web chat', bot: 'Discord bot', srv_gl: 'Test server Global', srv_jp: 'Test server Japan', sim: 'Simulator', err: 'Service errors' },
-    the: { hub: 'the Hub website', db: 'the database', chat: 'the web chat', bot: 'the Discord bot', srv_gl: 'the test server Global', srv_jp: 'the test server Japan' },
+    n: { hub: 'Hub website', db: 'Database', chat: 'Web chat', bot: 'Discord bot', sim: 'Simulator', err: 'Service errors' },
+    the: { hub: 'the Hub website', db: 'the database', chat: 'the web chat', bot: 'the Discord bot' },
     x: {
       'hub/ok': 'Home page, CC, Peak and services respond.', 'hub/page': 'One of the main pages is not loading.',
       'db/ok': 'Responds in {ms} ms and is {pct}% full.', 'db/ok0': 'Responds in {ms} ms.', 'db/full': 'Running, but already {pct}% full.', 'db/slow': 'Responding slowly, after {ms} ms.',
@@ -148,8 +148,8 @@ const T = {
     parts: 'Parte por parte', log: 'Últimas caídas', nolog: 'Ninguna caída hasta ahora. El Hub lleva el registro desde el {d}.', nolog0: 'Ninguna caída hasta ahora.', badlog: 'El historial no se puede cargar ahora mismo.', going: 'desde {t}, sigue así',
     tell: '¿Algo no funciona y no aparece aquí? Cuéntanoslo en {x}.', checked: 'comprobado {t}', heard: 'última señal {t}', since: 'desde {t}', now: 'ahora mismo', least: 'al menos {n}',
     st: { ok: 'Funciona', warn: 'Aviso', down: 'Caído', unknown: 'Sin datos' }, calm: 'Normal',
-    n: { hub: 'Web del Hub', db: 'Base de datos', chat: 'Chat web', bot: 'Bot de Discord', srv_gl: 'Test server Global', srv_jp: 'Test server Japón', sim: 'Simulador', err: 'Errores de los servicios' },
-    the: { hub: 'la web del Hub', db: 'la base de datos', chat: 'el chat web', bot: 'el bot de Discord', srv_gl: 'el Test server Global', srv_jp: 'el Test server Japón' },
+    n: { hub: 'Web del Hub', db: 'Base de datos', chat: 'Chat web', bot: 'Bot de Discord', sim: 'Simulador', err: 'Errores de los servicios' },
+    the: { hub: 'la web del Hub', db: 'la base de datos', chat: 'el chat web', bot: 'el bot de Discord' },
     x: {
       'hub/ok': 'La portada, CC, Peak y los servicios responden.', 'hub/page': 'Una de las páginas principales no carga.',
       'db/ok': 'Responde en {ms} ms y está llena al {pct} %.', 'db/ok0': 'Responde en {ms} ms.', 'db/full': 'Funciona, pero ya está llena al {pct} %.', 'db/slow': 'Responde despacio, en {ms} ms.',
@@ -171,8 +171,8 @@ const T = {
     parts: 'Élément par élément', log: 'Dernières pannes', nolog: 'Aucune panne jusqu’ici. Le Hub tient le registre depuis le {d}.', nolog0: 'Aucune panne jusqu’ici.', badlog: 'L’historique ne peut pas être chargé pour le moment.', going: 'depuis {t}, toujours en cours',
     tell: 'Quelque chose ne marche pas et tu ne le vois pas ici ? Dis-le-nous sur {x}.', checked: 'vérifié à {t}', heard: 'dernier signe {t}', since: 'depuis {t}', now: 'à l’instant', least: 'au moins {n}',
     st: { ok: 'Fonctionne', warn: 'Remarque', down: 'En panne', unknown: 'Inconnu' }, calm: 'Normal',
-    n: { hub: 'Site du Hub', db: 'Base de données', chat: 'Chat web', bot: 'Bot Discord', srv_gl: 'Test server Global', srv_jp: 'Test server Japon', sim: 'Simulateur', err: 'Erreurs des services' },
-    the: { hub: 'le site du Hub', db: 'la base de données', chat: 'le chat web', bot: 'le bot Discord', srv_gl: 'le Test server Global', srv_jp: 'le Test server Japon' },
+    n: { hub: 'Site du Hub', db: 'Base de données', chat: 'Chat web', bot: 'Bot Discord', sim: 'Simulateur', err: 'Erreurs des services' },
+    the: { hub: 'le site du Hub', db: 'la base de données', chat: 'le chat web', bot: 'le bot Discord' },
     x: {
       'hub/ok': 'L’accueil, CC, Peak et les services répondent.', 'hub/page': 'Une des pages principales ne se charge pas.',
       'db/ok': 'Répond en {ms} ms et est pleine à {pct} %.', 'db/ok0': 'Répond en {ms} ms.', 'db/full': 'Fonctionne, mais est déjà pleine à {pct} %.', 'db/slow': 'Répond lentement, en {ms} ms.',
@@ -194,8 +194,8 @@ const T = {
     parts: 'Parte por parte', log: 'Últimas quedas', nolog: 'Nenhuma queda até agora. O Hub registra desde {d}.', nolog0: 'Nenhuma queda até agora.', badlog: 'O histórico não pode ser carregado agora.', going: 'desde {t}, ainda continua',
     tell: 'Algo não funciona e não aparece aqui? Conte para a gente no {x}.', checked: 'verificado {t}', heard: 'último sinal {t}', since: 'desde {t}', now: 'agora mesmo', least: 'pelo menos {n}',
     st: { ok: 'Funcionando', warn: 'Aviso', down: 'Fora do ar', unknown: 'Sem dados' }, calm: 'Normal',
-    n: { hub: 'Site do Hub', db: 'Banco de dados', chat: 'Chat web', bot: 'Bot do Discord', srv_gl: 'Test server Global', srv_jp: 'Test server Japão', sim: 'Simulador', err: 'Erros dos serviços' },
-    the: { hub: 'o site do Hub', db: 'o banco de dados', chat: 'o chat web', bot: 'o bot do Discord', srv_gl: 'o Test server Global', srv_jp: 'o Test server Japão' },
+    n: { hub: 'Site do Hub', db: 'Banco de dados', chat: 'Chat web', bot: 'Bot do Discord', sim: 'Simulador', err: 'Erros dos serviços' },
+    the: { hub: 'o site do Hub', db: 'o banco de dados', chat: 'o chat web', bot: 'o bot do Discord' },
     x: {
       'hub/ok': 'A página inicial, CC, Peak e os serviços respondem.', 'hub/page': 'Uma das páginas principais não está carregando.',
       'db/ok': 'Responde em {ms} ms e está {pct}% cheio.', 'db/ok0': 'Responde em {ms} ms.', 'db/full': 'Funciona, mas já está {pct}% cheio.', 'db/slow': 'Responde devagar, em {ms} ms.',
@@ -264,6 +264,7 @@ async function load() {
 
 // ---------- Anzeige ----------
 const kind = id => id.startsWith('srv_') ? 'srv' : id;
+const name = id => t.n[id] || data && data.more && data.more.names[id];   // was nur Emder sieht, schickt der Dienst mit Namen
 function say(p) {   // ein Satz je Teil. Kennt die Seite einen Code noch nicht, bleibt der Satz weg, Zeichen und Wort stehen trotzdem da
   const k = kind(p.id) + '/', o = { ms: p.ms, pct: p.pct, n: p.n && p.min ? put(t.least, { n: p.n }) : p.n };
   if (p.id === 'db' && p.code === 'ok' && p.pct == null) return put(t.x['db/ok0'], o);
@@ -271,13 +272,13 @@ function say(p) {   // ein Satz je Teil. Kennt die Seite einen Code noch nicht, 
   if (p.id === 'sim' && p.v) { o.v = p.v.core; o.x = ['cc', 'peak', 'bot'].filter(q => p.v[q] && p.v[q] !== p.v.core).map(q => ({ cc: 'CC', peak: 'Peak', bot: t.n.bot })[q] + ' ' + p.v[q]).join(', '); }
   return big(put(t.x[k + p.code] || t.x[p.code] || '', o)).replace(/(\d) (%|ms)/g, '$1\u00a0$2');
 }
-const byState = s => (data ? data.parts : []).filter(p => p.state === s && t.n[p.id]);
+const byState = s => (data ? data.parts : []).filter(p => p.state === s && name(p.id));
 function verdict() {   // → [Zustand, Satz, Zusatz]
   if (bad) return [bad === 'off' ? 'unknown' : 'down', ...t[bad]];
   if (!data) return ['unknown', t.wait, ''];
-  const down = byState('down'), warn = byState('warn'), hints = warn.map(p => t.n[p.id] + ': ' + say(p)).join(' '), open = byState('unknown'), unclear = open.length ? put(t.open, { x: open.map(p => t.n[p.id]).join(', ') }) : '';
+  const down = byState('down'), warn = byState('warn'), hints = warn.map(p => name(p.id) + ': ' + say(p)).join(' '), open = byState('unknown'), unclear = open.length ? put(t.open, { x: open.map(p => name(p.id)).join(', ') }) : '';
   if (down.length) {
-    const s = down.length > 3 ? put(t.out[2], { n: down.length }) : put(t.out[down.length > 1 ? 1 : 0], { x: list(down.map(p => t.the[p.id] || t.n[p.id])) });
+    const s = down.length > 3 ? put(t.out[2], { n: down.length }) : put(t.out[down.length > 1 ? 1 : 0], { x: list(down.map(p => t.the[p.id] || name(p.id))) });
     return ['down', big(s), [unclear, hints || t.rest].join(' ').trim()];
   }
   if (warn.length) return ['warn', put(t.hint[warn.length > 1 ? 1 : 0], { n: warn.length }), [hints, unclear].join(' ').trim()];
@@ -291,21 +292,21 @@ function render() {
   setText(h, head); setText(p1, more); setText(p2, data ? put(bad ? t.stale : t.asof, { t: time(data.at) }) : '');
   document.title = ({ ok: '✓ ', warn: '! ', down: '✕ ', unknown: '' })[state] + (data || bad ? head + ' · ' : '') + t.title + ' · Fly High Hub';
 
-  $('parts').replaceChildren(...(data ? data.parts.filter(p => t.n[p.id]).map(p => {
+  $('parts').replaceChildren(...(data ? data.parts.filter(p => name(p.id)).map(p => {
     const li = el('li', 'h-card st ' + p.state), box = el('div'), line = el('div', 'line'), bot = p.id === 'bot' || kind(p.id) === 'srv', heard = bot && !/^(none|no_db)$/.test(p.code);
     const w = heard ? put(t.heard, { t: ago(p.at) }) : bot ? '' : p.since && (p.state === 'down' || p.state === 'warn') ? put(t.since, { t: time(p.since) }) : put(t.checked, { t: time(p.at) });
     const when = el('span', 'when', w); if (w) when.title = fmt(heard || !p.since ? p.at : p.since, { dateStyle: 'medium', timeStyle: 'medium' });
-    line.append(el('b', '', t.n[p.id]), el('span', 'word', p.id === 'err' && p.state === 'ok' ? t.calm : t.st[p.state] || p.state)); box.append(line, el('p', '', say(p)), when); li.append(sign(p.state), box); return li;
-  }) : Array.from({ length: 8 }, () => { const li = el('li', 'h-card'); li.append(el('span', 'h-skel')); li.firstChild.style.cssText = 'flex:1;min-height:52px'; return li; })));
+    line.append(el('b', '', name(p.id)), el('span', 'word', p.id === 'err' && p.state === 'ok' ? t.calm : t.st[p.state] || p.state)); box.append(line, el('p', '', say(p)), when); li.append(sign(p.state), box); return li;
+  }) : Array.from({ length: 6 }, () => { const li = el('li', 'h-card'); li.append(el('span', 'h-skel')); li.firstChild.style.cssText = 'flex:1;min-height:52px'; return li; })));
   $('facts').hidden = !!bad && !data;
   $('parts').classList.toggle('old', !!(bad && data)); $('parts').setAttribute('aria-busy', String(!data && !bad));
 
   // läuft noch zuerst, dann die neuesten
-  const log = data && data.log ? [...data.log].filter(o => t.n[o.part]).sort((a, b) => !a.to - !b.to ? (a.to ? 1 : -1) : b.from - a.from).slice(0, SHOW) : [];
+  const log = data && data.log ? [...data.log].filter(o => name(o.part)).sort((a, b) => !a.to - !b.to ? (a.to ? 1 : -1) : b.from - a.from).slice(0, SHOW) : [];
   $('log').replaceChildren(...log.map(o => {
     const li = el('li', 'st ' + o.state), end = o.to || now(); let span = put(t.going, { t: time(o.from) });
     if (o.to) { const f = new Intl.DateTimeFormat(loc, { ...DATE, ...CLOCK }); span = f.formatRange ? f.formatRange(o.from, o.to) : f.format(o.from) + ' – ' + f.format(o.to); }
-    li.append(sign(o.state), el('b', '', t.n[o.part] + (o.state === 'warn' ? ' (' + t.st.warn + ')' : '')), el('span', 'when', span), el('span', 'dur', duration(end - o.from))); return li;
+    li.append(sign(o.state), el('b', '', name(o.part) + (o.state === 'warn' ? ' (' + t.st.warn + ')' : '')), el('span', 'when', span), el('span', 'dur', duration(end - o.from))); return li;
   }));
   const none = $('nolog'); none.hidden = !!log.length;
   setText(none, !data ? (bad ? t.badlog : t.wait) : !data.log ? t.badlog : data.first ? put(t.nolog, { d: fmt(data.first, { dateStyle: 'long' }) }) : t.nolog0);

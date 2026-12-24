@@ -1,5 +1,5 @@
 name: Status
-# Schaut von außen nach, ob der Hub, seine Dienste, der Discord-Bot, die Test-Server und die Simulator-Version in Ordnung sind.
+# Schaut von außen nach, ob der Hub, seine Dienste, der Discord-Bot und die Simulator-Version in Ordnung sind.
 # Fällt etwas aus, entsteht genau ein Issue für EmderBeast (GitHub schickt dazu eine Mail). Am Ende kommt ein Kommentar mit der Dauer, und es
 # schließt sich von selbst. Was geprüft wird und ab wann es ein Ausfall ist: tools/status/README.md. Seite dazu: /status/
 # Von Hand mit Haken bei „probe“: legt ein Probe-Issue an und schließt es gleich wieder, so sieht man, ob die Mail ankommt.

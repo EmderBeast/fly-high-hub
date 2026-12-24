@@ -22,11 +22,13 @@ Uhrzeiten und Fehlerzahlen, nichts über Personen und keine Adressen.
 | Datenbank | keine Antwort in 4,5 Sekunden (mit einer Wiederholung), oder Speichern geht nicht (Probe alle 10 Minuten, 3 Sekunden Geduld) | ab 80 % voll, oder langsamer als 2 Sekunden |
 | Web-Chat | kein Schlüssel da, oder Datenbank weg. Ob die KI antwortet, prüft hier niemand, denn jede Frage kostet Geld | abgeschaltet |
 | Discord-Bot | 12 Minuten ohne Lebenszeichen | |
-| Test server | der Bot meldet, dass der Server keine Verbindungen annimmt | |
+| Emders Server | der Bot meldet, dass der Server keine Verbindungen annimmt | |
 | Simulator | | CC-Seite, Peak-Seite oder Bot haben eine andere Version als der Kern. Der Bot darf einen Tag hinterher sein. Fehlt eine Version, zählt ihr letzter Stand |
 | Fehler der Dienste | | ab 20 in 24 Stunden. Gezählt werden Antworten ab 500, außer 503 (abgeschaltet, gerade viel los), 504 (Discord antwortet nicht) und 507 (Speicher voll), von einem Anschluss höchstens fünf am Tag |
 
-Schweigt der Bot, weiß der Hub nichts Neues über die Test server. Dann steht dort „Unklar“, außer der Server war schon vorher weg.
+Schweigt der Bot, weiß der Hub nichts Neues über die Server. Dann steht dort „Unklar“, außer der Server war schon vorher weg.
+**Die Server sieht nur Emder**, wenn er angemeldet ist. Für alle anderen fehlen sie auf der Seite, im Satz oben, im Verlauf und in der Antwort des Dienstes (`forAll` in
+`chat-api/status.js`). Auch ihre Namen stehen in keiner Datei, die der Hub ausliefert. Der Alarm fragt ohne Anmeldung und erfährt nur, dass etwas fehlt (`own`).
 Jeder Wechsel steht genau einmal im Verlauf, höchstens 40 Einträge je Teil. Fehlerzahlen, die älter als zwei Tage sind, räumt der Dienst weg.
 Ausfälle des Bots und der Datenbank kommen erst mit dem nächsten Lebenszeichen in den Verlauf. Ist die Datenbank weg, kann sie nämlich niemand eintragen, und wer
 später nachsieht, kann nicht unterscheiden, ob der Bot schwieg oder ob seine Zeichen nicht ankamen. Der Bot weiß es (`lost`, siehe unten).
@@ -63,7 +65,7 @@ Die Liste muss einen Neustart des Bots überstehen. Kann er das nicht verspreche
 Nach Zeitplan und nach jedem „Hub smoke test“ sieht `check.mjs` von außen nach, auch nach dem, was der Hub selbst nicht merken kann: Startseite, CC, Peak,
 Wiki, eine Datendatei, ein Video, die Anmeldung, der Status-Dienst und der Download des Clients. Dazu kommt, was `/api/status` meldet.
 
-- **Kein Fehlalarm:** Etwas muss dreimal fehlen, mit 30 Sekunden Pause dazwischen, und darf dabei nie da gewesen sein. Beim Bot müssen es über 6 Minuten sein, ein Test server
+- **Kein Fehlalarm:** Etwas muss dreimal fehlen, mit 30 Sekunden Pause dazwischen, und darf dabei nie da gewesen sein. Beim Bot müssen es über 6 Minuten sein, ein Server
   muss mindestens 6 Minuten weg sein. Ein Blick ohne Auskunft zählt nicht mit. Nach 10 Minuten ist Schluss, den Rest sieht der nächste Lauf.
 - **Eine Meldung je Ausfall:** ein Issue „Status: … antwortet nicht“ für EmderBeast. Ist der ganze Hub weg, gibt es ein Issue und nicht zehn.
 - **Ende:** Antwortet es zweimal hintereinander, schließt sich das Issue, und ein Kommentar nennt die Dauer.
@@ -71,6 +73,7 @@ Wiki, eine Datendatei, ein Video, die Anmeldung, der Status-Dienst und der Downl
 - **War es zwischendurch wieder da:** Steht das Ende im Verlauf des Hubs, schließt sich das alte Issue mit der richtigen Dauer, und der neue Ausfall bekommt ein eigenes.
   Bei Seiten, Videos, Anmeldung und Download gibt es keinen Verlauf, und solange die Datenbank weg ist, für sie auch nicht. Dort zählt es als derselbe Ausfall,
   bis eine Prüfung sieht, dass es wieder geht.
+- **Die Server** nennt das Issue nicht, denn es ist öffentlich: „Etwas, das nur Emder sieht, antwortet nicht“. Was es ist, steht auf `/status/`, angemeldet.
 - **Hinweise** melden sich nur, wenn jemand etwas tun muss: Datenbank ab 80 % voll, Simulator-Version nicht überall gleich, viele Fehler.
 - **Gedächtnis:** nur die Issues selbst. Eine unsichtbare Zeile im Text sagt, wozu sie gehören. Es zählen nur Issues von `github-actions[bot]`, denn schreiben kann hier jeder.
 - **Grenze:** Was zwischen zwei Prüfungen anfängt und wieder endet, meldet niemand. Es steht nur im Verlauf auf `/status/`.

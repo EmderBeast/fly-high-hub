@@ -6,7 +6,7 @@
   "use strict";
   const ls = (k, v) => { try { return v === undefined ? localStorage.getItem(k) : localStorage.setItem(k, v); } catch (e) { return null; } };
   if (!ls("status:hint")) return;
-  const NAME = { hub: "Hub-Seite", db: "Datenbank", chat: "Web-Chat", bot: "Discord-Bot", srv_gl: "Test server Global", srv_jp: "Test server Japan", sim: "Simulator-Version", err: "Fehler der Dienste" };
+  const NAME = { hub: "Hub-Seite", db: "Datenbank", chat: "Web-Chat", bot: "Discord-Bot", sim: "Simulator-Version", err: "Fehler der Dienste" };
   const WARN = { full: 1, differs: 1, many: 1 };   // dieselben Hinweise, die auch der Alarm auf GitHub meldet (tools/status/check.mjs)
   const FIRST = 4e3, AGAIN = 60e3, EVERY = 5 * 60e3, SHUT = 6 * 36e5;
   let box = null, last = 0, wait = 0, misses = 0;
@@ -43,9 +43,9 @@
       return;
     }
     misses = 0;
-    const down = j.parts.filter(p => p.state === "down" && NAME[p.id]), warn = j.parts.filter(p => p.state === "warn" && WARN[p.code] && NAME[p.id]), hit = down.length ? down : warn;
+    const name = p => NAME[p.id] || j.more && j.more.names[p.id], down = j.parts.filter(p => p.state === "down" && name(p)), warn = j.parts.filter(p => p.state === "warn" && WARN[p.code] && name(p)), hit = down.length ? down : warn;
     if (!hit.length) { ls("status:shut", ""); return hide(); }
-    show(down.length ? "down" : "warn", (down.length ? "Ausfall: " : "Hinweis: ") + hit.map(p => NAME[p.id]).join(", "), sig(hit));
+    show(down.length ? "down" : "warn", (down.length ? "Ausfall: " : "Hinweis: ") + hit.map(name).join(", "), sig(hit));
   }
   const due = () => { if (!document.hidden && Date.now() - last >= wait) check(); };
   setTimeout(() => { due(); setInterval(due, 15e3); addEventListener("visibilitychange", due); }, FIRST);

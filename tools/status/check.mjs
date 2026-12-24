@@ -16,7 +16,7 @@ const MIN = 60e3, HOUR = 36e5, UA = "fly-high-hub-status", BOT = "github-actions
 const LOOKS = 3, SURE = 2;        // so oft muss etwas fehlen, bis es gemeldet wird; so oft da sein, bis es als behoben gilt
 const BOT_WAIT = 12, LIMIT = 20;  // in Pausen (30 Sekunden). Der Bot muss über 6 Minuten fehlen: War die Datenbank weg, kommt sein nächstes Zeichen erst nach bis zu 5.
                                   // Nach 10 Minuten ist Schluss, auch wenn dann noch etwas offen ist: das sieht der nächste Lauf
-const SERVER_MIN = 6 * MIN;       // ein Neustart des Servers ist kein Ausfall: der Bot muss ihn zweimal nicht erreicht haben (er meldet alle 5 Minuten)
+const OWN_MIN = 6 * MIN;          // ein Neustart ist kein Ausfall: der Bot muss zweimal nichts erreicht haben (er meldet alle 5 Minuten)
 const NEW_MAX = 5;                // höchstens so viele neue Issues je Lauf
 
 // Wie die Hauptseiten zu erkennen sind. Fehlt eine, liefert Cloudflare eine andere Seite: darum der Titel und nicht nur „200“
@@ -29,7 +29,7 @@ export const TEXT = {
   wiki: ["Wiki antwortet nicht", "Das Wiki antwortet wieder."], data: ["Datendateien laden nicht", "Die Datendateien laden wieder."], video: ["Videos laden nicht", "Die Videos laden wieder."],
   api: ["Dienste des Hubs antworten nicht", "Die Dienste des Hubs antworten wieder."], login: ["Anmeldung antwortet nicht", "Die Anmeldung antwortet wieder."], client: ["Download des Clients antwortet nicht", "Der Download des Clients antwortet wieder."],
   db: ["Datenbank antwortet nicht", "Die Datenbank antwortet wieder."], chat: ["Web-Chat antwortet nicht", "Der Web-Chat antwortet wieder."], bot: ["Discord-Bot antwortet nicht", "Der Discord-Bot antwortet wieder."],
-  srv_gl: ["Test server Global antwortet nicht", "Der Test server Global antwortet wieder."], srv_jp: ["Test server Japan antwortet nicht", "Der Test server Japan antwortet wieder."],
+  own: ["Etwas, das nur Emder sieht, antwortet nicht", "Alles, was nur Emder sieht, antwortet wieder."],   // der Hub sagt hier nicht, was es ist: /status/, angemeldet
   full: ["Datenbank ist fast voll", "Die Datenbank hat wieder Platz."], sim: ["Simulator-Version ist nicht überall gleich", "Die Simulator-Version ist wieder überall gleich."], err: ["Dienste melden viele Fehler", "Die Dienste melden kaum noch Fehler."],
   probe: ["Probealarm", "Probe beendet."]
 };
@@ -75,8 +75,9 @@ async function look(s, now) {
     (async () => { const a = await ask(s, s.hub + "/api/acct/me", 1e5), j = readJson(a); if (j && j.on === false && j.off === true) out.login = OFF; else set("login", a.no || (j && j.on === true ? "" : "unerwarteter Inhalt")); })(),
     (async () => {
       const a = await ask(s, s.hub + "/api/status", 1e6), j = readJson(a); if (a.no || !j || !Array.isArray(j.parts) || !j.parts.length) return set("api", a.no || "unerwarteter Inhalt");
-      set("api", ""); for (const p of j.parts) if (p && typeof p === "object") judge(p, out, now);
-      out.log = Array.isArray(j.log) ? j.log : [];
+      set("api", ""); const own = j.own && typeof j.own === "object" ? j.own : {}, list = x => Array.isArray(x) ? x : [];
+      for (const p of [...j.parts, { ...own, id: "own" }]) if (p && typeof p === "object") judge(p, out, now);
+      out.log = [...list(j.log), ...list(own.log).map(o => ({ ...o, part: "own", state: "down" }))];
     })()
   ]);
 
@@ -84,7 +85,7 @@ async function look(s, now) {
   const gone = [...names, "data"].filter(n => seen[n]), all = seen.start || gone.length >= 3, blind = (...ids) => { for (const id of ids) out[id] = { state: "unknown", why: "" }; };
   if (all) { blind(...IDS); const NAME = n => (PAGES[n] || [0, 0, "Datendateien"])[2]; set("hub", gone.map(n => `${NAME(n)}: ${seen[n]}`).join(", ")); return out; }
   set("hub", ""); for (const n of ["cc", "peak", "wiki", "data"]) set(n, seen[n]);
-  if (out.api.state === "down") blind("login", "db", "chat", "bot", "srv_gl", "srv_jp", "full", "sim", "err");
+  if (out.api.state === "down") blind("login", "db", "chat", "bot", "own", "full", "sim", "err");
   if (out.db.state === "down") blind("login");
   return out;
 }
@@ -100,9 +101,7 @@ function judge(p, out, now) {
   }
   if (p.id === "chat") { if (p.code === "off") out.chat = OFF; else if (p.code === "ok" || p.code === "no_key") set("chat", p.code === "ok" ? "" : "nimmt keine Fragen an"); }   // ohne Datenbank ist es eine Folge
   if (p.id === "bot" && (p.code === "ok" || p.code === "silent")) set("bot", p.code === "ok" ? "" : "kein Lebenszeichen seit mindestens 12 Minuten");
-  if (p.id === "srv_gl" || p.id === "srv_jp") {
-    if (p.code === "none") out[p.id] = OFF; else if (p.state === "ok") set(p.id, ""); else if (p.state !== "down") return; else if (from !== null && now - from >= SERVER_MIN) set(p.id, "nimmt keine Verbindungen an");
-  }
+  if (p.id === "own") { if (p.state === "none") out.own = OFF; else if (p.state === "ok") set("own", ""); else if (p.state === "down" && from !== null && now - from >= OWN_MIN) set("own", "Näheres steht auf der Statusseite, wenn du angemeldet bist"); }
   if (p.id === "sim" && p.state !== "unknown") set("sim", p.code === "differs" ? "Kern, CC-Seite, Peak-Seite und Bot haben nicht dieselbe Version" : "");
   if (p.id === "err") { if (p.code === "many") set("err", Number.isFinite(p.n) ? `${Math.round(p.n)} in den letzten 24 Stunden` : "mehr als sonst in den letzten 24 Stunden"); else if (Number.isFinite(p.n) && p.n < 10) set("err", ""); }
 }
@@ -210,7 +209,7 @@ export async function run(env = process.env, { log = console.log, now = Date.now
       if (!open.length || now() - seen[0].t >= LIMIT * s.pause) break;
       log(`Blick ${seen.length}: ${open.map(id => TEXT[id][0] + (has(id) ? " (gemeldet, jetzt wieder in Ordnung)" : "")).join(", ")}. Neuer Blick in ${Math.round(s.pause / 1000)} Sekunden.`); await rest(s.pause);
     }
-    const names = ids => [...new Set(ids.map(id => TEXT[id][0].replace(/ (antworte[nt]|laden|ist|melden) .*/, "")))].join(", ");
+    const names = ids => [...new Set(ids.map(id => TEXT[id][0].replace(/,? (antworte[nt]|laden|ist|melden) .*/, "")))].join(", ");
     const down = IDS.filter(id => has(id) ? just(id, "down") : gone(id)), fresh = down.filter(id => !has(id)), shaky = IDS.filter(id => !down.includes(id) && at(id, "down").length), unsure = IDS.filter(id => !at(id, "down").length && !at(id, "ok").length);
     say(down.length ? "Ausgefallen: " + down.map(id => `${TEXT[id][0]} (${latest(id)[id].why})`).join("; ") + "." : shaky.length ? "Kein Ausfall, der sicher ist." : "Alles, was sich prüfen ließ, ist in Ordnung.");
     if (shaky.length) say("Fehlte nur zeitweise, darum unverändert: " + names(shaky) + ".");
