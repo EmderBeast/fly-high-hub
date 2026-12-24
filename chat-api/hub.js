@@ -465,6 +465,8 @@ export function searchWiki(DATA, query, max = 5, now = new Date()) {
     // Nennt die Frage nur Wörter der Überschrift, ist wohl dieser Eintrag gemeint ("cc meta over time receive"), bei allen sicher. Karten haben oben ihre eigene Regel
     // Zahlen zählen nicht mit: Teil 1 und 2 einer Liste oder zwei Versionen passen gleich gut. Die Überschrift eines Videos nennt jedes Kapitel, sie zählt nur auf die Frage nach einem Video
     if (!c._who && !plain && parts.length > 1 && parts.every((t) => c._tt.has(t)) && (!/^video/.test(c.kind) || VIDEO.test(q))) { const l = [...new Set(parts)]; sc += 10 + (c.grp ? 0 : 14 * l.filter((t) => !/^\d+$/.test(t)).length / (c._tn || 1)); if (l.length === c._tt.size) first.add(c); }
+    // Teile langer Videos teilen sich viele Wörter (15 Teile, gleiche Themen): wer die ganze Überschrift eines Teils nennt, meint genau diesen
+    if (c.grp && norm(c.title).trim() === norm(query).trim()) sc += 40;
     // Änderungsprotokolle nur, wenn sie wirklich passen (sie sind lang und treffen sonst fast jedes Wort)
     // Bei gleichem Treffer die neuere Version zuerst: Sie gilt
     if (c.kind === "changelog") sc -= 12 + 0.01 * c._new;
