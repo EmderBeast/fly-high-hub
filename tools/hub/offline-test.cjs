@@ -40,9 +40,16 @@ let bad = 0; const ok = (c, t, mehr = "") => { if (!c) bad++; console.log((c ? "
   await p.evaluate(() => { localStorage.setItem("hfh:lang", "en"); localStorage.setItem("hfhtools:lang", "en"); });
   await c.setOffline(false); await p.waitForFunction(() => /Hinata/.test(document.title), null, { timeout: 8000 }).catch(() => {});
   ok(/Hinata/.test(await p.title()), "ist das Netz wieder da, lädt die Seite von selbst", await p.title());
-  // 4. im Rahmen der Hülle
-  await c.setOffline(true); await p.goto(BASE + "/#peak/meta").catch(() => {}); await p.waitForTimeout(1500);
-  const r = await Promise.all(p.frames().slice(1).map(f => f.evaluate(() => document.body.innerText).catch(() => ""))); s = await sicht();
-  ok(s.leiste && r.some(t => /not saved/.test(t)), "eine App, die noch nie offen war: die Leiste bleibt, der Rahmen erklärt es", JSON.stringify(r).slice(0, 240));
+  // 4. im Rahmen der Hülle: kein Lade-Skelett davor, beim nächsten Antippen ein neuer Versuch, mit Netz geht die gewünschte Seite auf
+  await c.setOffline(true); await p.goto(BASE + "/#peak/meta").catch(() => {});
+  const skelett = () => p.evaluate(() => { const e = document.getElementById("load"); return !!e && e.classList.contains("on"); });
+  const rahmen = async () => (await Promise.all(p.frames().slice(1).map(f => f.evaluate(() => document.body.innerText).catch(() => "")))).join("\n");
+  const warte = async (f, ms = 4000) => { for (const t = Date.now(); Date.now() - t < ms;) { if (await f()) return true; await p.waitForTimeout(100); } return false; };
+  const erklaert = async () => /not saved/.test(await rahmen()) && !await skelett();
+  ok(await warte(erklaert) && (await sicht()).leiste, "eine App, die noch nie offen war: die Leiste bleibt, der Rahmen erklärt es, kein Skelett davor");
+  await p.evaluate(() => { location.hash = "#wiki/home"; }); await p.waitForTimeout(400); await p.evaluate(() => { location.hash = "#peak/coach"; });
+  ok(await warte(erklaert), "wieder angetippt: neuer Versuch, danach wieder die Erklärung");
+  await c.setOffline(false);
+  ok(await warte(async () => !await skelett() && !/not saved/.test(await rahmen()) && /Peak/i.test(await rahmen()), 15000) && /#peak\/coach/.test(p.url()), "Netz wieder da: die App lädt von selbst und zeigt die gewünschte Seite", p.url());
   await b.close(); server.close(); console.log(bad ? `\n${bad} Prüfung(en) rot` : "\nalles ok"); process.exit(bad ? 1 : 0);
 })().catch(e => { console.error(e); process.exit(1); });

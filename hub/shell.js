@@ -403,10 +403,13 @@
     if (i >= 0 && PAGES[id][i]) sub[id] = PAGES[id][i];
   }
   function frameHash(id, h) { try { frames[id].contentWindow.location.hash = h; return true; } catch (e) { return false; } }
+  // Statt der App liegt die Offline-Seite im Rahmen (sw.js: diese App ist noch nicht gespeichert). Sie lädt von selbst neu, sobald das Netz da ist
+  const keinNetz = id => { try { return frames[id].contentDocument.documentElement.hasAttribute("data-offline"); } catch (e) { return false; } };
   const hookT = {};   // laufender Takt je App: reloadFrame() beendet ihn, sonst klickt er noch in die alte Seite und verbraucht den Wunsch
   function hook(id) {
     let tries = 0;
     embed(id); clearInterval(hookT[id]);
+    if (keinNetz(id)) { if (cur === id && !curArea) loadEl.classList.remove("on"); return; }   // want bleibt für das nächste Laden
     const t = hookT[id] = setInterval(() => {
       embed(id);
       const bs = navButtons(id);
@@ -453,7 +456,8 @@
       frames[id] = f;
       if (page) wish(id, page);
       loadEl.classList.add("on");
-    } else goPage(id, page);
+    } else if (keinNetz(id)) { if (page) sub[id] = page; reloadFrame(id); }
+    else goPage(id, page);
     for (const k in frames) frames[k].classList.toggle("on", k === id);
     if (!ready[id]) loadEl.classList.add("on"); else loadEl.classList.remove("on");
     cur = id;

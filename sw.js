@@ -56,9 +56,9 @@ const OFFLINE = {
   fr: ["Tu es hors ligne", "Cette page n’est pas encore enregistrée sur ton appareil. Les pages déjà ouvertes marchent aussi sans internet.", "Réessayer", "Page d’accueil"],
   pt: ["Você está offline", "Esta página ainda não está salva no seu aparelho. As páginas que você já abriu também funcionam sem internet.", "Tentar de novo", "Página inicial"]
 };
-function offlinePage() {
+function offlinePage() {   // data-offline: daran erkennt die Hülle (hub/shell.js) die Seite in einem Rahmen
   const [h, t, r, m] = OFFLINE.en;
-  return new Response(`<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${h} · Fly High Hub</title>
+  return new Response(`<!doctype html><html lang="en" data-offline><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${h} · Fly High Hub</title>
 <style>body{margin:0;min-height:100vh;display:grid;place-items:center;background:#07141c;color:#c6dbe2;font:16px/1.5 system-ui,sans-serif;text-align:center}main{padding:24px;max-width:420px}
 .i{font-size:42px}h1{font-size:22px;margin:8px 0;color:#fff}button,a{display:inline-block;margin:8px 4px 0;padding:12px 18px;border-radius:10px;font:700 16px system-ui,sans-serif;cursor:pointer;text-decoration:none}
 button{border:0;background:#ff9a2e;color:#14130f}a{border:1px solid #3b6a80;color:#fff}</style>
