@@ -1159,22 +1159,22 @@
       "date": "2026-12-24",
       "prompt": false,
       "title": "Yamaguchi (Halloween): bench buffer or server on the court?",
-      "answer": "Depends on his resonance. At Resonance II keep him on the bench (+3.3 to +3.9 % score). From Resonance IV a team built around his serve beats the bench team in the Club Contest: +10 % against Receive, +5 % Power, +1 % Quick, −2 % Block in the simulator, more in the game, since the simulator counts too few [Effort] stacks. He serves 6 times for 76 to 118M. Peak: bench, or start, serve once and leave.",
+      "answer": "Depends on his resonance. At Resonance II keep him on the bench (+3.3 to +3.9 % score); only against Receive a team built around his serve is ahead. From Resonance IV that team beats the bench team in the Club Contest: +12 to +15 % against Receive, +5 to +9 % Power, +3 to +6 % Quick, no gain against Block. He serves about 6 times for 83 to 104M. Peak: bench, or start, serve once and leave.",
       "sure": "sim",
-      "proof": "Simulator 4.63.325, Japan cards and values, max skills. Team search with several starting teams per specialty, once for him as server and once for him on the bench, then 600 fresh paired matches per team (spread ±0.8 %). Resonance steps: 400 matches per step. Global card pool at his release (without Sugawara, Ojiro, Sakusa and Komori of the later banners): 500 matches per team, shorter search. The [Effort] rules come from the game table and three recorded Japan matches; they are not in the simulator yet. An earlier version of this entry said \"bench\" because it only moved him onto position 1 of the bench team.",
+      "proof": "Simulator 4.63.326, Japan cards and values. Team search with several starting teams per specialty, once for him as server and once for him on the bench (4.63.325), then 600 fresh paired matches per team (spread ±0.8 %). Resonance steps: 400 matches per step. Global card pool at his release (without Sugawara, Ojiro, Sakusa and Komori of the later banners): 500 matches per team, shorter search. The [Effort] rules come from the game table and three recorded Japan matches. Since 4.63.326 the simulator keeps fewer than 5 [Effort] stacks for the next round, like the game. An earlier version of this entry said \"bench\" because it only moved him onto position 1 of the bench team.",
       "more": [
-        "Japan cards, team score in the simulator as it is, bench team → server team: Receive 614M → 677M, Power 534M → 561M, Quick 566M → 574M, Block 511M → 503M. Without him at all: 594M, 515M, 545M, 494M.",
-        "How the Receive team works: Bokuto (School Festival) moves to position 3, Konoha (School Festival) starts on position 1, and Yamaguchi comes in for Konoha after rally 5. Bokuto only loses about 9M (538M → 529M), Yamaguchi adds about 76M with 6 serves, and Konoha keeps buffing from the bench. Against Block he only comes in after rally 8 and serves 3 times, so there is no gain.",
+        "Japan cards, max skills, team score in the simulator, bench team → server team: Receive 605M → 702M, Power 536M → 587M, Quick 557M → 598M, Block 509M → 510M. Without him at all: 585M, 517M, 536M, 492M.",
+        "How the Receive team works: Bokuto (School Festival) moves to position 3, Konoha (School Festival) starts on position 1, and Yamaguchi comes in for Konoha after rally 5. Bokuto only loses about 13M (534M → 521M), Yamaguchi adds about 99M with 6 serves, and Konoha keeps buffing from the bench. Against Block he only comes in after rally 8 and serves 3 times, so there is no gain.",
         "Only swapping him onto position 1 of the bench team is worse than the bench (Bokuto loses 58 to 100M there). The gain needs a team built for it.",
-        "Proven from the game table and three recorded Japan matches, but not in the simulator yet: with fewer than 5 [Effort] stacks at the end of a round the stacks are counted but stay, and count again next round (in one match 3 stacks became 15 counted). With that rule the server team is +14 % (Receive), +10 % (Power), +7 % (Quick), −1 % (Block) against the bench team, serves 97M.",
-        "Also proven there: on the bench he gains [Effort] from opponent Ults too (10 of 28 stacks came from the opponent). How often the Club Contest boss uses Ults is an estimate; with every second opponent touch: +17 % (Receive), +14 % (Power), +11 % (Quick), +1 % (Block), serves 118M.",
-        "Resonance, server team against bench team, range from the simulator as it is to the proven rules. Resonance II: Receive +1 to +8 %, Power −6 to +3 %, Quick −8 to −2 %, Block −8 to −4 %. Resonance IV: Receive +8 to +17 %, Power +1 to +12 %, Quick 0 to +11 %, Block −5 to +1 %.",
+        "How his stacks work (game table and three recorded Japan matches): with fewer than 5 [Effort] stacks at the end of a round the stacks are counted but stay, and count again next round. In one match 3 stacks became 15 counted.",
+        "Also proven there, but not in the simulator yet: on the bench he gains [Effort] from opponent Ults too (10 of 28 stacks came from the opponent). With the Ults the Club Contest boss used in 254 recorded Global matches (1 to 3 per round in the first six rounds) the server team is +19 % (Receive), +13 % (Power), +10 % (Quick) and +2 % (Block) ahead at max skills.",
+        "Resonance, server team against bench team; the higher value has the copies in his third skill. Resonance II: Receive +4 to +7 %, Power −4 to 0 %, Quick −6 to −4 %, Block −7 to −4 %. Resonance IV: Receive +12 to +15 %, Power +5 to +9 %, Quick +3 to +6 %, Block −3 to 0 %. Counting the opponent Ults adds 1 to 3 points.",
         "On the bench Resonance I gives nothing, and Resonance III and higher add nothing to Resonance II. The higher steps only count while he is on the court.",
         "Global card pool at his release, Global values, max skills: server team against bench team +10 % (Receive), +12 % (Power), +16 % (Quick), +3 % (Block); with opponent Ults counted +14, +16, +20, +6 %. The bench teams of this card pool were searched less thoroughly, so the Power and Quick gaps may shrink.",
-        "A Specialty Trial video shows six serves from 7.6M to 18.6M, 75M in total, in a weak team. The simulator matches the first serve (7.0M) but not the growth after it, which fits the missing stack rule.",
+        "A Specialty Trial video shows six serves hit PERFECT, from 7.6M to 18.6M, 75M in total, in a weak team. With the same timing the simulator gets 61M (41M before 4.63.326) and 73M with the opponent Ults counted. The first serve is a bit too strong there and the last one too weak.",
         "Tsukishima (Halloween) gives no direct serve buff. On the court his block Ult has no cooldown in rounds with an own serve skill, so Yamaguchi collects more [Effort]: serves +33 % in a Karasuno team. That Karasuno team still scores far less (about 170M) than the Bokuto teams above.",
         "Peak, Japan meta, 1,200 matches per row: the best attack team wins 70.9 % with him on the bench and 66.3 % without, the best defense 70.7 % and 68.7 %; Resonance II is enough there. Starting on position 1, serving the first rally and leaving: 67.3 %, against 63.4 % with him only on the bench of that team. Staying as server for the whole match: 56.1 %.",
-        "Limits: the server teams were searched with max skills, so at Resonance II another server team could do a little better. Daichi (School Flag) Resonance IV gives one used [Effort] stack back according to the table; that is not built and not seen in a recording."
+        "Limits: real scores are probably lower than the ones above, because the simulator keeps two bonds running after a substitution that end in the game. The server teams were searched with max skills, so at Resonance II another server team could do a little better. Daichi (School Flag) Resonance IV gives one used [Effort] stack back according to the table; that is not built and not seen in a recording."
       ],
       "keys": "yamaguchi halloween tadashi sp bench buffer server serve signature weapon key server bench ace effort stacks r2 r4 resonance aufschlag aufschläger aufschlagen bank bankspieler club contest cc peak worth court",
       "weak": "bench buffer server serve r2 r4 resonance cc peak worth court sp bank aufschlag",
@@ -1190,6 +1190,84 @@
         "What is the best CC team with Yamaguchi Halloween serving?"
       ],
       "must": "Resonance IV|R4"
+    },
+    {
+      "id": "bond-jazz-hinata",
+      "date": "2026-12-24",
+      "prompt": false,
+      "title": "Bond Jazz (Hinata, Kageyama, Nishinoya): when is the team bonus active?",
+      "answer": "It hangs on Hinata (Jazz). The team gets the extra Set while he is on the court: 10 % with two of the three Jazz players on the court, 15 % with all three. When Hinata stands behind the libero, the team bonus is gone, even if Kageyama and Nishinoya are both on the court.",
+      "sure": "proven",
+      "proof": "170 rallies from 32 recorded matches of 9 teams (30 Global, 2 Japan): bonus there in 57 of 57 rallies with Hinata on the court, missing in 113 of 113 without him. In the simulator since 4.63.326.",
+      "more": [
+        "The effect on the score is small: +0.2 and −0.4 % in two test teams in the Club Contest, nothing measurable in Peak.",
+        "Not recorded yet: Hinata substituted out to the bench."
+      ],
+      "keys": "jazz bond hinata kageyama nishinoya noya set bonus extra active libero behind on court team trio bindung aktiv wann",
+      "weak": "bond set bonus active hinata kageyama nishinoya libero",
+      "need": [
+        "jazz",
+        "bond|bindung|trio|bonus"
+      ],
+      "ask": [
+        "when is the bond Jazz active?",
+        "does the Jazz bond work when Hinata is behind the libero?",
+        "Jazz bond Hinata Kageyama Nishinoya how much set?",
+        "Wann wirkt der Bond Jazz?"
+      ],
+      "must": "Hinata"
+    },
+    {
+      "id": "school-flag-memories-wearer",
+      "date": "2026-12-24",
+      "prompt": false,
+      "card": false,
+      "title": "The two School Flag memories (Nekoma and Karasuno): does the wearer count as a school player?",
+      "answer": "Yes. The memories of Kuroo (Nekoma) and Daichi (Karasuno) count every player of their school on the court at the start of the rally, the wearer included: up to 6 for Kuroo, up to 7 for Daichi. While the wearer stands behind the libero he does not count himself.",
+      "sure": "proven",
+      "proof": "20 cases in recorded Japan matches of 3 teams, all with the memory at tier 1. The game table has the same counter for every tier and for Global. In the simulator since 4.63.326.",
+      "more": [
+        "The effect on the score is small: no best team of the site wears them, and test teams in Peak changed by at most 0.2 points."
+      ],
+      "keys": "memory memories school flag kuroo daichi nekoma karasuno how many stacks max wearer equipper himself counts stacks players träger zählt mit stufen",
+      "weak": "memory school players counts stacks nekoma karasuno kuroo daichi",
+      "need": [
+        "flag",
+        "memor|erinnerung",
+        "count|stack|z.hl|wearer|himself|selbst|tr.ger"
+      ],
+      "ask": [
+        "does the Kuroo School Flag memory count the wearer himself?",
+        "Daichi School Flag memory how many stacks",
+        "Kuroo School Flag memory: max stacks with six Nekoma players?",
+        "Zählt die Memory von Daichi (School Flag) den Träger mit?"
+      ],
+      "must": "wearer|Träger"
+    },
+    {
+      "id": "futakuchi-after-school-s3",
+      "date": "2026-12-24",
+      "prompt": false,
+      "title": "Futakuchi (After-School) S3: 6 % or 6.5 % of the Block stat?",
+      "answer": "6.5 %. The skill text says 6 %, but the game gives him 6.5 % of the Block stat of every teammate with a block skill at the start of each rally. It is the same on every skill level.",
+      "sure": "proven",
+      "proof": "1,228 of 1,228 values in recorded matches (1,222 Global on skill level 1 to 3, 6 Japan on level 2) and the game table of both servers. In the simulator since 4.63.326.",
+      "more": [
+        "It hardly changes anything: at most +0.01 % score in the best Global teams."
+      ],
+      "keys": "futakuchi after-school after school s3 skill 3 block stat percent 6 6.5 text wrong falsch prozent",
+      "weak": "s3 skill block stat percent text",
+      "need": [
+        "futakuchi",
+        "s3|skill 3|block|6"
+      ],
+      "ask": [
+        "Futakuchi After-School S3 6 or 6.5 percent block",
+        "how much block does Futakuchi (After-School) skill 3 give",
+        "is the 6 % in the text of Futakuchi After-School S3 right?",
+        "Wie viel Block gibt S3 von Futakuchi (After-School)?"
+      ],
+      "must": "6\\.5"
     },
     {
       "id": "hanamaki-bb-spam",

@@ -13,6 +13,9 @@ const MEM = "Best memories", POT = "Best potentials", COACH = "Best coaches", SO
 const RANK = "CC ranking: best cards of all positions", PRANK = "Peak ranking: best cards of all positions", BLOCK = R("How often does our block touch"), MULTI = R("Two or three players block together"), SERVE = R("Who has to receive the serve in Peak");
 const QUICK = R("What does the team rating do in a Peak match"), LEVEL = R("My memory is at level 20"), STAM = R("How does stamina work"), SPEC = R("How much does the lineup specialty bring"), CRIT = R("Is a PERFECT the same as a critical hit"), MORALE = R("How does Team Morale Awakening start"), FULL = R("When does a full morale bar switch on");
 const TESTED = "Tested in the game", SUBS = "Substitutions: which skill", CODES = "Gift codes (Global)", BONDS = "How bonds work", COUNT = R("How are R1 to R6 counted"), COPIES = R("How many copies"), CLEAN = "List: Debuff cleansers", BACK = "Limited players and reruns", MBACK = "Limited memories and reruns";
+// das hinterste Team, zu dem es einen Test-Stand gibt: Welche Nummern das sind, ändert sich mit der Meta
+const LASTDEF = DATA.chunks.map((c) => c.title).filter((t) => t.startsWith(`${TESTED}: Peak Global defense team #`)).sort().at(-1);
+assert.ok(LASTDEF && !LASTDEF.endsWith("#1"), "zu den Global-Abwehrteams fehlt der Test-Stand");
 const REPL = (x) => `Replacement for ${x}:`, KORAI = REPL("Korai Hoshiumi (Winter Sports)"), LEV = REPL("Lev Haiba (Term-End)"), KENMA = REPL("Kenma Kozume (Term-End)"), SHIRA = REPL("Kenjiro Shirabu (Blazing Beach)");
 const FREE = "Free diamonds and tickets", SWAP = "Resonance Swap event", MANY = "How many cards are in the game", RARITY = "CC ranking by rarity", PRARITY = "Peak ranking by rarity", ALLSCHOOL = "All school bonuses at a glance", ODDS = "Banner odds", SUBST = "Which cards of the best teams can I replace", NOKORAI = "Club Contest without Korai Hoshiumi (Winter Sports)", TRUST = "How accurate is the CC simulator", LOSE = 'How to use the page "Improve Peak team"', RESET = R("Can I reset a card"), FIRST = "What should I upgrade first";
 
@@ -180,7 +183,7 @@ const CASES = [
   // "wofür" und "wozu" sagen nichts über das Thema, und nach Punkten im CC gefragt, zählt erst, wie sie entstehen
   [["wofür ist Moral", "wofür ist Moral im CC", "wozu ist Moral gut", "Wofür ist Moral gut?"], { 2: [MORALE, FULL] }], [["cc points", "points in cc", "how are cc points counted", "Punkte im CC", "cc score", "max score cc"], { 1: [CC] }], [["can the boss win a point in cc"], { 1: [R("Can the Club Contest boss win a point")] }],
   // Die Nummer eines Teams zählt auch, wenn die Frage noch andere Wörter hat, und "club contest" ist der Modus, nicht der Club
-  [["hi, Tested in the game: Peak Global defense team #4", "Is Peak Global defense team #4 tested already?"], { 1: ["Tested in the game: Peak Global defense team #4"] }], [["max level for memories in club contest", "max level for memories in cc"], { 1: [R(FUNDE.get("level-caps"))] }],
+  [[`hi, ${LASTDEF}`, `Is ${LASTDEF.replace(`${TESTED}: `, "")} tested already?`], { 1: [LASTDEF] }], [["max level for memories in club contest", "max level for memories in cc"], { 1: [R(FUNDE.get("level-caps"))] }],
   [["full skill explained", "what does full skill mean"], { 2: [R(FUNDE.get("copies-per-resonance"))] }],
   // Ein "pass" ist im Volleyball auch die Annahme
   [["which pass is best", "Welcher Pass ist der beste?", "what is the best pass to get", "which pass should I get first", "best battle pass"], { 1: ["Real-money packs"] }],

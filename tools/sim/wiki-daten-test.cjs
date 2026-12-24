@@ -8,9 +8,6 @@
 const fs = require("fs"), path = require("path"), vm = require("vm");
 const HUB = path.resolve(__dirname, "../.."), rd = (f) => fs.readFileSync(path.join(HUB, f), "utf8");
 const KERN_FALSCH = {   // Wiki nach der Spieltabelle berichtigt, der Simulator zieht nach; danach hier streichen
-  "characters 5305": "Grundwerte von Suna (Fireworks Festival), gemeldet 23.12.2026",
-  "bonds 1259": "Abzug beim Annehmenden 5 bis 25 %, nicht 20 bis 50 %, gemeldet 23.12.2026",
-  "bonds 1070": "dritte Karte ist Ennoshita (Practice), gemeldet 23.12.2026",
 };
 
 const ctx = {}; ctx.window = ctx; vm.createContext(ctx);

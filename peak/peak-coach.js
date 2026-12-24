@@ -268,6 +268,7 @@ const memCharC = {};
 const memChar = m => { if (m.id in memCharC) return memCharC[m.id]; const n = m.name.toUpperCase(); let best = null;
   for (const c of D.characters) { const cn = c.name.toUpperCase(); if (n.includes(cn) && (!best || cn.length > best.name.length)) best = c; } return (memCharC[m.id] = best); };
 const memOk = m => !!m && (S.pool === 'japan' || !memChar(m) || HFH.isGlobal(memChar(m).id));
+const coachOk = co => S.pool === 'japan' || !(HFH.GL_MISSING_COACH || {})[co.id];   // 24.12.2026: Kurosu and Takeda are not in Global, up to then the coach tried them there too
 
 // ---------------------------------------------------------------- team helpers
 const team = () => AC.mode === 'def' ? S[AC.side] : S.mine;
@@ -417,7 +418,7 @@ function candidates(T, share) {
     const mkC = (id, target) => cur ? Object.assign(clone(cur), {id, target: target || 'random'}) : {id, lv: 3, level: HFH.coachLevel({id, lv: 3}), basic: null, pas: [], target: target || 'random'};
     const curName = cur && coachOf(cur) ? coachOf(cur).name : at('none');
     for (const co of D.coaches || []) {
-      if (cur && +cur.id === +co.id) continue;
+      if (cur && +cur.id === +co.id || !coachOk(co)) continue;
       add({cat: 'coach', keys: ['coach'], txt: () => at('dCoach', co.name, curName), mut: U => { U.coach = mkC(co.id); }});
       if (+co.id === 1) for (const id of top) add({cat: 'coach', keys: ['coach'], needs: [id], txt: () => at('dCoachU', co.name, nm(id)), mut: U => { U.coach = mkC(co.id, id); }});
     }
@@ -672,7 +673,7 @@ function potsHtml() {
 function coachHtml() {
   const T = team(), cur = T && T.coach && T.coach.id ? +T.coach.id : null;
   return `<p class="ai-p">${esc(at('coachIntro'))}</p>
-    <div class="pk-aicos">${(D.coaches || []).map(co => `<div class="pk-aico${cur === +co.id ? ' on' : ''}">${coachAv(co, cur === +co.id ? T.coach : {id: co.id, lv: (T && T.coach && T.coach.lv) || 3})}<b>${esc(co.name)}</b>${cur === +co.id ? `<small>${esc(at('current'))}</small>` : ''}</div>`).join('')}</div>
+    <div class="pk-aicos">${(D.coaches || []).filter(co => coachOk(co) || cur === +co.id).map(co => `<div class="pk-aico${cur === +co.id ? ' on' : ''}">${coachAv(co, cur === +co.id ? T.coach : {id: co.id, lv: (T && T.coach && T.coach.lv) || 3})}<b>${esc(co.name)}</b>${cur === +co.id ? `<small>${esc(at('current'))}</small>` : ''}</div>`).join('')}</div>
     <div class="ai-cats">${catBox('coach')}</div>`;
 }
 // 8 analysis
