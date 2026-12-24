@@ -86,6 +86,7 @@
     // 17.12.2026 (Hikenplays-Stream: Download nicht gefunden, Suche "client" zeigte nur die Bestenlisten): eigene Seite außerhalb der Rahmen, siehe EXT
     ["client/download", "more", "", "HFH Client (PC-Download)", "HFH Client (PC download)", "Kostenloses PC-Programm für LDPlayer und BlueStacks: holt dein Konto und deine Teams aus dem Spiel in den Hub, dazu Live-HUD, Clips und Team Coach.", "Free PC app for LDPlayer and BlueStacks: brings your account and teams from the game into the Hub, plus live HUD, clips and Team Coach.", 1, "download herunterladen launcher installieren install windows exe ldplayer bluestacks emulator hud overlay capture mitschnitt konto account import desktop programm app"],
     ["scan/app", "more", "", "App: Konto aus dem Spiel", "App: account from the game", "Android-App: liest beim Login dein Konto (Spieler, Potentials, Diamanten, SP-Tickets) und trägt es im Hub ein. Nur Global, nur lesend.", "Android app: reads your account at login (players, potentials, diamonds, SP tickets) and puts it into the Hub. Global only, read only."],
+    ["status/live", "more", "", "Status des Hubs", "Hub status", "Was im Hub gerade läuft und was nicht, mit den letzten Ausfällen.", "What is running in the Hub right now and what is not, with recent outages.", 0, "ausfall störung kaputt offline server down outage uptime bot discord geht nicht not working"],   // eigene Seite, siehe EXT
     ["wiki/exercising-questions", "exercising", "ex", "Exercising-Fragen", "Exercising questions", "Alle Exercising-Fragen mit Antworten.", "All Exercising questions with answers."],
     ["wiki/exercising-bot", "exercising", "ex", "Exercising: Bot", "Exercising: bot", "Frage eintippen, Antwort bekommen.", "Type a question, get the answer."],
     ["wiki/exercising-cards", "exercising", "ex", "Exercising: Karten", "Exercising: cards", "Exercising-Karten im Überblick.", "Exercising cards at a glance."],
@@ -124,7 +125,7 @@
   const COLS = {};
   const head = id => MERGED[id] || id;
   // Seiten, die nicht in einem Rahmen der Hülle laufen, sondern eine eigene Adresse haben (Menü, Übersicht, Suche und "#client/download" führen dorthin)
-  const EXT = { "client/download": "/client/download/" };
+  const EXT = { "client/download": "/client/download/", "status/live": "/status/" };
   const GROUPS = { cc: ["Club Contest (CC)", "Club Contest (CC)"], peak: ["Peak Challenge", "Peak Challenge"], both: ["Für beide & mehr", "For both & more"], acc: ["Konto & Werkzeuge", "Account & tools"], ex: ["Exercising", "Exercising"], bg: ["Hintergrund & Regeln", "Background & rules"] };
   // Erklärvideo je Tab (16.12.2026), gefüllt aus discord/tabs.json
   const TABVID = {}, TVX = { de: ["So funktioniert's", "Kurzes Video: so funktioniert diese Seite", "Schließen"], en: ["How it works", "Short video: how this page works", "Close"] };
@@ -148,6 +149,7 @@
   Object.assign(ALIAS, { "for-you": "me/for-you", me: "me/for-you", foryou: "me/for-you", "banner-worth": "me/banners", save: "me/save", "save-for": "me/save", sparen: "me/save", "what-to-pull": "me/save", "jp-preview": "me/jp-preview", "meta-report": "me/meta", meta: "me/meta", club: "me/club", leaderboard: "me/leaderboard", leaderboards: "me/leaderboard" });
   ALIAS.calendar = ALIAS.kalender = "wiki/events";   // darüber öffnet hub/calendar.js das Fenster „In meinen Kalender“
   Object.assign(ALIAS, { client: "client/download", "hfh-client": "client/download", download: "client/download", launcher: "client/download", "client-download": "client/download" });
+  ALIAS.status = ALIAS.ausfall = ALIAS.down = ALIAS.outage = "status/live";
   const ART = /^(player|memory|coach|school|bond|collection)-[a-z0-9-]+$/;
   const ART_LIST = { player: "wiki/players", memory: "wiki/memories", coach: "wiki/coaches", school: "wiki/schools", bond: "wiki/bonds", collection: "wiki/bonds" };
 
@@ -181,7 +183,7 @@
   };
   const dc = () => DC[window.hfhHubLang()] || DC.en;
   const dcCard = () => `<a class="dccard" href="${DISCORD}" target="_blank" rel="noopener"><i>💬</i><span><b>${dc()[0]}</b>${dc()[1]}</span></a>`;
-  const APP = { wiki: "Wiki", cc: "CC-Simulator", peak: "Peak", scan: "Team-Scanner", pot: "Potentials", reso: "Resonance", me: "For you", com: "Community", client: "HFH Client" };
+  const APP = { wiki: "Wiki", cc: "CC-Simulator", peak: "Peak", scan: "Team-Scanner", pot: "Potentials", reso: "Resonance", me: "For you", com: "Community", client: "HFH Client", status: "Status" };
   // Design-Feinschliff (13.12.2026, Tipps aus UI-Videos): je Seite ein Symbol, damit man die Übersichts-Kacheln schneller überfliegt
   const ICO = { "cc/lineup": "🏐", "cc/meta": "👑", "peak/meta": "🏔️", "wiki/team-builder": "🧩", "scan/team": "📷", "peak/lineup": "⚔️", "wiki/cc-videos": "🎬", "wiki/peak-videos": "🎬",
     "cc/best-team": "🏆", "peak/improve": "📈", "wiki/tier-list": "🥇", "cc/tierlist": "🥇", "peak/tierlist": "🥇", "scan/account": "🗂️", "scan/app": "📱", "scan/pots": "💠", "cc/inventory": "🎒", "peak/inventory": "🎒",
@@ -189,7 +191,7 @@
     "wiki/videos": "🎬", "wiki/events": "🎉", "wiki/banners": "🎴", "wiki/release-plan": "🗓️", "wiki/codes": "🎁", "wiki/club-contest": "🏟️",
     "wiki/diamond-calculator": "💎", "me/pick": "☝️", "wiki/gacha-calculator": "🎰", "cc/potential-calculator": "🧪", "cc/potential-guide": "📘", "pot/perfect": "🎯", "pot/perfect-peak": "🎯", "reso/cc": "📶", "reso/peak": "📶", "peak/potentials": "📘",
     "wiki/exercising-questions": "❓", "wiki/exercising-bot": "💬", "wiki/exercising-cards": "🃏", "wiki/formula": "➗", "wiki/sources": "🔍", "wiki/substitutions": "🔄", "wiki/sim-accuracy": "🎯", "cc/rules": "📜", "peak/rules": "📜",
-    "peak/hfh-bot": "🤖", "cc/new": "🆕", "me/for-you": "✨", "me/banners": "🎟️", "me/save": "🐷", "me/jp-preview": "🗾", "me/compare": "⚖️", "me/meta": "📰", "me/leaderboard": "🏆", "com/feed": "🤝", "client/download": "🖥️" };
+    "peak/hfh-bot": "🤖", "cc/new": "🆕", "me/for-you": "✨", "me/banners": "🎟️", "me/save": "🐷", "me/jp-preview": "🗾", "me/compare": "⚖️", "me/meta": "📰", "me/leaderboard": "🏆", "com/feed": "🤝", "client/download": "🖥️", "status/live": "🚦" };
   const ico = id => ICO[id] || (ROUTE[id] && AREAS[ROUTE[id].area] ? AREAS[ROUTE[id].area].ico : "📄");
   const UX = {
     de: { recent: "Weitermachen", recentS: "Zuletzt geöffnet", copy: "Link kopieren", copied: "Link kopiert", copyFail: "Kopieren ging nicht – Link steht in der Adresszeile",

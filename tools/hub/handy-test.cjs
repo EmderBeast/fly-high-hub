@@ -1,7 +1,8 @@
 /* Bedienung am Handy wie gewohnt (hub/handy.js, press() in hub/shell.js), im echten Browser (24.12.2026).
    node tools/hub/handy-test.cjs [hub-root]   (braucht playwright, rund 40 s)
 
-   - „Zurück“ ist genau ein Schritt: durch Wiki, Übersichten, CC, Peak und die kleinen Apps hin und auf demselben Weg zurück (vorher tat jedes zweite nichts)
+   - „Zurück“ ist genau ein Schritt: durch Wiki, Übersichten, CC, Peak und die kleinen Apps hin und auf demselben Weg zurück (vorher tat jedes zweite nichts),
+     auch wenn eine alte Adresse weiterleitet
    - „Zurück“ schließt zuerst das offene Fenster und lässt die Seite stehen, das nächste geht zur Seite davor. Mit ✕ geschlossen bleibt kein leerer Schritt übrig
    - von der Spielerseite zurück steht die Liste an derselben Stelle
    - Runterziehen lädt neu: nur ganz oben, nur weit genug, nur auf Seiten zum Lesen, nie quer, nie in einem Fenster. Am PC gibt es nichts davon */
@@ -48,6 +49,10 @@ const warte = ms => new Promise(f => setTimeout(f, ms));
   };
   // Aus einer anderen App heraus zum ersten Mal ins Wiki: keine Startseite dazwischen, auf der man nie war
   const erstesWiki = async () => { const p = await auf("me/pick"); await p.geh("wiki/players"); await p.zurueck(); ok(await p.steht("me/pick", 3000), "aus einer App ins Wiki und zurück: keine fremde Startseite dazwischen", await p.wo()); await p.zu(); };
+
+  // Eine alte Adresse leitet weiter: sie bleibt nicht im Verlauf, sonst führt „Zurück“ immer wieder nach vorn
+  const umleitung = async () => { const p = await auf("wiki/players"); await p.evaluate(() => { location.hash = "wiki/release-plan"; }); const da = await p.steht("wiki/banners"); await p.zurueck();
+    ok(da && await p.steht("wiki/players", 3000), "alte Adresse leitet weiter, ein Zurück führt trotzdem zur Seite davor", await p.wo()); await p.zu(); };
 
   // ---------- Zurück schließt zuerst das Fenster ----------
   const FENSTER = { "Menü": p => p.locator("#menuBtn").tap(), "Suche": p => p.locator("#searchBtn").tap(), "Chat": p => p.locator(".chatbtn").tap(),
@@ -107,7 +112,7 @@ const warte = ms => new Promise(f => setTimeout(f, ms));
   };
   const pc = async () => { const p = await auf("wiki/players", false); await p.geh("wiki/memories"); const n = await p.evaluate(() => history.length); await p.evaluate(() => HFHWrong.open()); await p.mouse.click(5, 300); await warte(400); ok(await p.evaluate(() => !window.HFHHandy) && await p.evaluate(() => history.length) === n, "am PC bleibt alles, wie es war"); await p.zu(); };
 
-  const L = [...Object.entries(WEGE).map(w => () => weg(w)), erstesWiki, ...Object.entries(FENSTER).map(f => () => einFenster(f)), vonSelbst, ausDemMenue, imRahmen, stelle, runter, pc];
+  const L = [...Object.entries(WEGE).map(w => () => weg(w)), erstesWiki, umleitung, ...Object.entries(FENSTER).map(f => () => einFenster(f)), vonSelbst, ausDemMenue, imRahmen, stelle, runter, pc];
   const NUR = process.env.NUR; let i = 0;
   await Promise.all([0, 1, 2, 3].map(async () => { while (i < L.length) { const k = i++; if (NUR && !NUR.split(",").includes(String(k))) continue; try { await L[k](); } catch (e) { ok(false, `Teil ${k} bricht ab`, e.message.slice(0, 300)); } } }));
   await b.close(); server.close(); console.log(bad ? `\n${bad} Fehler` : "\nalles gut"); process.exit(bad ? 1 : 0);

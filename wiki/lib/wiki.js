@@ -987,11 +987,13 @@ window.HFH_JPCHG.params = {
   }
   const glDate = (c) => c.gl || c.glEst || "";
   function relHead(c) { const x = charBy(c.id); return x ? `<a class="wk-bc" href="#player-${c.id}"><img src="${img.head(c.id)}" alt="">${esc(cName(x))}</a>` : `<span>${esc(relName(c))}</span>`; }
+  // Eine Seite leitet von selbst weiter: die alte Adresse darf nicht im Verlauf bleiben, sonst führt „Zurück“ immer wieder hierher
+  const weiter = (h) => location.replace(location.href.split("#")[0] + "#" + h);
   function renderReleases() {
     // alte Adresse #releases (Release-Plan): dieselbe Seite wie Banner, Schalter „Predictions“ an, Global
     bpred = true; breg = "gl"; byear = ""; try { localStorage.setItem("hfh:banPred", "1"); } catch (x) {}
     const root = $("#tab-releases"); if (root) root.innerHTML = "";
-    setTimeout(() => { const tb = document.getElementById("tabBan"); if (tb) tb.click(); else location.hash = "banners"; }, 0);
+    setTimeout(() => weiter("banners"), 0);
   }
   function soonList() {
     if (!REL) return [];
@@ -1171,7 +1173,7 @@ window.HFH_JPCHG.params = {
     if (mode != null) vidMode = mode; mode = vidMode; if (!bereit()) return;
     const pend = vidPending();
     if (pend) { const want = vMode(pend).includes(mode) || (!mode && !vMode(pend).length) ? mode : (vMode(pend)[0] || "");
-      if (want !== (mode || "")) { location.hash = "#" + want + "videos"; return; }
+      if (want !== (mode || "")) { weiter(want + "videos"); return; }
       try { sessionStorage.removeItem("hfh:vidOpen"); } catch (e) {} vidCur = pend.id;
       setTimeout(() => { const vd = document.getElementById("vidMain"); if (!vd) return; vd.scrollIntoView({ block: "center" });
         // Kapitel-Link (#video/<id>/<Sekunde>): an die Stelle springen und, wenn der Browser es erlaubt, abspielen
