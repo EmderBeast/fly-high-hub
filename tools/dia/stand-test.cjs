@@ -35,4 +35,12 @@ ok('neuer Browser und kaputter Speicher: der Anfangsstand gilt, das andere Fenst
 ok('ein Feld, das es nicht mehr gibt, verschwindet auch hier', () => {
   put({ dia: 1, day: 1, note: 'x' }); const a = window2(), b = window2(); delete b.S.note; b.st.save(b.S); assert.strictEqual(a.st.take(a.S), true); assert.ok(!('note' in a.S));
 });
+ok('was woanders gleich geblieben ist, bleibt hier dasselbe Objekt: Eine Zeile, die gerade offen ist, verliert keine Änderung', () => {
+  const s = (o) => ({ dia: 100, day: 1, goal: 5, list: [{ n: 'a', on: true }], ...o }); put(s()); const a = window2(), b = window2(), zeile = a.S.list[0]; b.S.list[0].on = false; b.st.save(b.S); b.S.list[0].on = true; b.S.goal = 6; b.st.save(b.S);
+  assert.strictEqual(a.st.take(a.S), true); assert.strictEqual(a.S.goal, 6); assert.strictEqual(a.S.list[0], zeile); zeile.on = false; a.st.save(a.S); assert.strictEqual(on().list[0].on, false);
+  put(s({ list: [{ n: 'a', on: false }] })); const c = window2(), z = c.S.list[0]; c.st.auto(c.S, () => { z.on = true; }); put(s()); assert.strictEqual(c.st.take(c.S), false, 'hier steht schon dasselbe'); assert.strictEqual(c.S.list[0], z); z.on = false; c.st.save(c.S); assert.strictEqual(on().list[0].on, false);
+});
+ok('mit alles sichert save auch, was sich von selbst ergab', () => {
+  put({ dia: 100, day: 1 }); const a = window2(); writes = 0; a.st.auto(a.S, () => { a.S.pity = 55; }); a.st.save(a.S); assert.strictEqual(writes, 0); a.st.save(a.S, true); assert.deepStrictEqual(on(), { dia: 100, day: 1, pity: 55 });
+});
 console.log(`\nStand der Rechner: ${n} Prüfungen grün`);
