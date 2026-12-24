@@ -326,5 +326,5 @@ const soonText = (rank) => [`## Neu und bald in Global: Was bringt die Karte?`,
     const r = REL.get(+id) || {}, { cc, neu, peak, jpOnly } = soon[id], day = r.gl ? `in Global ab ${r.gl}` : r.glEst ? `in Global etwa ab ${r.glEst}` : "Global-Datum offen";
     return `- ${nm(+id)} (${CH[id].rarity} ${CH[id].pos}), ${day}: CC-Rang ${rank(+id) || "offen"}${jpOnly ? " mit den Japan-Werten, in Global ist er schwächer" : ""}, getauscht ${vier(cc)}${Object.keys(neu).length ? `, neues Team ${vier(neu)}` : ""}${soon[id].drin.length ? `, im Bestteam gegen ${soon[id].drin.map((x) => x.o[0].toUpperCase() + x.o.slice(1) + (x.c == null ? "" : ` (mit dem besten Ersatz ${zahl(x.c)} %)`)).join(", ")}` : ""}; Peak ${peak || "nicht gemessen"}`;
   })].join("\n");
-return { chunks, nm, coachNm, pasOf, soonText, tierData: TIER, sources: { tier: TIER.date, pot: POT && POT.date, meta: M.date } };
+return { chunks, nm, coachNm, pasOf, soonText, peakTeams: TEAMS, tierData: TIER, sources: { tier: TIER.date, pot: POT && POT.date, meta: M.date } };
 };
