@@ -274,7 +274,7 @@ const ccFile = path.join(dir, "cc", "index.html");
   }
 }
 
-// ---------- Änderungsprotokolle der CC- und der Peak-Seite (HFH.CHANGELOG, neueste zuerst) ----------
+// ---------- Änderungsprotokoll des Simulators (HFH.CHANGELOG, neueste zuerst); Peak hat seit 23.12.2026 keine eigene Kopie mehr ----------
 // Erklären, wie jede Funktion der Seiten arbeitet. Ein Eintrag je Version; neuere Einträge gelten vor älteren.
 const readLog = (file) => {
   if (!file || !fs.existsSync(file)) return null;
@@ -291,8 +291,8 @@ const clean = (t) => String(t).replace(/<[^>]+>/g, "").replace(/\bE[m]re\w*/g, "
 // Spätere Fassungen haben diesen Wert berichtigt. Das Protokoll selbst bleibt, wie es war (Teil des Simulator-Kerns), der Bot soll ihn aber nicht mehr nennen.
 const FIXED = { "4.63.236": ["loses the +500 Basic Stats", "loses the +1000 Basic Stats (this entry first said +500, corrected in 4.63.246)"] };
 const fixed = (v, items) => { const f = FIXED[v]; if (!f) return items; if (!items.some((x) => x.includes(f[0]))) throw new Error(`Protokoll ${v}: Stelle zum Berichtigen fehlt`); return items.map((x) => x.replace(f[0], f[1])); };
-const seenLog = new Set(); // die Peak-Seite bringt das Protokoll der gemeinsamen Engine mit: doppelte nur einmal
-for (const [page, file] of [["CC simulator", path.join(dir, "cc", "data", fs.readdirSync(path.join(dir, "cc", "data")).find((f) => /^changelog\./.test(f)) || "changelog.js")], ["Peak simulator", path.join(dir, "peak", "index.html")]]) {
+const seenLog = new Set(); // gleiche Einträge nur einmal
+for (const [page, file] of [["CC simulator", path.join(dir, "cc", "data", fs.readdirSync(path.join(dir, "cc", "data")).find((f) => /^changelog\./.test(f)) || "changelog.js")]]) {
   const log = readLog(file);
   if (!log) throw new Error("kein Änderungsprotokoll: " + page);
   for (const e of log) {

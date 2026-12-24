@@ -30,7 +30,11 @@ function tierList(list) {
     Object.fromEntries(OPP.filter(o => x.per && x.per[o]).map(o => [o[0], r1(x.per[o][0])])), extra(x.team)]);
 }
 const T2 = C.tier2 || {};
-const ccOut = { date: T2.date, ver: T2.ver, sim: C.version, gl: tierList(T2.gl), jp: tierList(T2.jp), best: C.best };
+// jpTop: Punkte des stärksten JP-Teams geteilt durch die des stärksten Global-Teams, je Gegner (HFH.BEST_AVG). Beide Listen zählen in
+// Prozent vom stärksten Team ihrer Region; erst damit lassen sie sich vergleichen (me/sparen.js, 23.12.2026).
+const AVG = (C.bestAvg && C.bestAvg.tabs) || {}, jpTop = Object.fromEntries(OPP.map(o => o[0]).filter(o => AVG['b_g_' + o] && AVG['b_jp_' + o])
+  .map(o => [o, Math.round(1000 * AVG['b_jp_' + o].avg / AVG['b_g_' + o].avg) / 1000]));
+const ccOut = { date: T2.date, ver: T2.ver, sim: C.version, gl: tierList(T2.gl), jp: tierList(T2.jp), best: C.best, jpTop };
 
 // ---- Peak: Angriffs- und Abwehr-Teams der Meta mit einfachem Wert (Siegquote gegen die Teams derselben Region)
 const pf = {}; for (const f of L.PEAK_FILES) { try { pf[f] = rd('peak/' + f); } catch (e) {} }
