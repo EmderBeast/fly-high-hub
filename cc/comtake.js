@@ -19,8 +19,8 @@
     return C().headsOf(T, name, id => A.ch(id), id => (D.coaches || []).find(x => x.id === id), score);
   }
   const verNow = () => { const b = document.querySelector('[data-ver].on'); return b && /^j/i.test(b.dataset.ver || '') ? 'jp' : 'gl'; };
-  // das Konto: aktives Profil ohne die anderen Team-Tabs
-  function snapOf(A) { const S = A.S, pr = A.clone(S.profiles[S.prof]); pr.teams = [{ name: S.teamName, team: A.clone(S.team) }]; pr.cur = 0; if (pr.own) delete pr.own.teams; return pr; }
+  // das Konto: aktives Profil ohne die anderen Team-Tabs, dazu die Karten aus „Meine Karten“ (wiki/lib/besitz.js)
+  function snapOf(A) { const S = A.S, pr = A.clone(S.profiles[S.prof]); pr.teams = [{ name: S.teamName, team: A.clone(S.team) }]; pr.cur = 0; const L = S.prof === 'mine' && A.ownList(); if (L) HFHBesitz.backe(pr, L); if (pr.own) delete pr.own.teams; return pr; }
 
   // ---- 1) Teilen / um Hilfe fragen
   function share() {

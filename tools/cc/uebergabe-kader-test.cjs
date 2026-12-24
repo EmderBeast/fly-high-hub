@@ -8,8 +8,8 @@
 require('./uebergabe.cjs')(require('playwright').chromium, ({ open, ready, kurz, row, give, taken, ok }) => [
   async () => {
   // 9) „Für dich" in „Mein Account": Das Team ist gemessen, nicht dein Besitz. Einmal mit einer eigenen Karte, einmal ganz ohne
-  for (const eigene of [[5501], null]) { const { c, p } = await open(eigene ? { 'hfh:own': { v: 1, t: 1, chars: eigene }, 'hfh:own:push': { t: 1 } } : {}); await ready(p); await p.waitForTimeout(600); const vor = await p.evaluate(() => JSON.stringify(HFH.ccApi().S.profiles.mine.roster)); await give(p, 5501); await taken(p); await p.waitForTimeout(300);
-    const inv = await p.evaluate(() => { const A = HFH.ccApi(), S = A.S, m = A.aiOwnMems().size, t = A.rcPieces().length, o = S.profiles.mine.own || {}; A.save(); return { prof: S.prof, team: A.teamMembers(S.team).length, chars: o.chars, mems: Object.keys(o.mems || {}).length, m, t }; });
+  for (const eigene of [[5501], null]) { const { c, p } = await open(eigene ? { 'hfh:own': { v: 1, t: 1, chars: eigene } } : {}); await ready(p); await p.waitForTimeout(600); const vor = await p.evaluate(() => JSON.stringify(HFH.ccApi().S.profiles.mine.roster)); await give(p, 5501); await taken(p); await p.waitForTimeout(300);
+    const inv = await p.evaluate(() => { const A = HFH.ccApi(), S = A.S, m = A.aiOwnMems().size, t = A.rcPieces().length, o = S.profiles.mine.own || {}; A.save(); return { prof: S.prof, team: A.teamMembers(S.team).length, chars: [...A.ownIds(S.profiles.mine)], mems: Object.keys(o.mems || {}).length, m, t }; });
     ok(inv.prof === 'mine' && inv.team > 6 && String(inv.chars) === String(eigene || []) && !inv.mems && !inv.m && !inv.t, `„Für dich" ${eigene ? 'mit einer eigenen Karte' : 'ohne eigene Karten'}: fehlende Karten, Memories und Potentials zählen nicht als deine ` + JSON.stringify(inv));
     const k = await p.evaluate(async () => { const A = HFH.ccApi(), S = A.S, team = JSON.stringify(A.simTeamOf(S.team)); A.setNav('io', true); await new Promise(r => setTimeout(r, 300)); document.querySelector('#tsave').click(); await new Promise(r => setTimeout(r, 300)); A.save(); return { name: S.teamName, hub: S.teams[S.cur].hub || 0, gleich: JSON.stringify(A.simTeamOf(S.team)) === team, m: A.aiOwnMems().size, t: A.rcPieces().length }; });
     const nach = await p.evaluate(() => JSON.stringify(HFH.ccApi().S.profiles.mine.roster)); ok(/ \(2\)$/.test(k.name) && !k.hub && k.gleich && !k.m && !k.t && vor === nach, `eine Kopie davon (${k.name}) lässt den Kader, wie er war ` + JSON.stringify([k, vor.length, nach.length])); await c.close(); }
@@ -17,7 +17,7 @@ require('./uebergabe.cjs')(require('playwright').chromium, ({ open, ready, kurz,
 
   async () => {
   // 9b) Dein eigenes Inventar, während so ein Team offen ist: Alles läuft weiter, als wäre das eigene Team offen, aus dem du kommst (hier Team 3). Das Lesen der Bilder ist nachgestellt
-  { const { c, p } = await open({ 'hfh:own': { v: 1, t: 1, chars: [5501, 5601] }, 'hfh:own:push': { t: 1 } }); await ready(p); await p.waitForTimeout(600);
+  { const { c, p } = await open({ 'hfh:own': { v: 1, t: 1, chars: [5501, 5601] } }); await ready(p); await p.waitForTimeout(600);
     await p.evaluate(() => { const A = HFH.ccApi(), S = A.S, teile = (n, set) => HFH.POT_SLOTS.map((slot, j) => ({ uid: n + j, slot, set, lv: 12, main: (HFH.POT_MAIN[slot] || [])[0], rolls: { crit: 3 + j } })), mit = (id, n, set) => { const pl = A.clone(S.roster[id] || A.PL(id)); pl.pot = A.aiPotOf(teile(n, set)); return pl; };
       S.team.slots[1] = mit(5501, 'eins', 'Power Rise'); S.teamName = 'Mein Team 1'; A.save(); A.switchTeam(2); S.team.slots[2] = mit(5501, 'drei', 'Precise Set'); S.teamName = 'Mein Team 3'; A.save(); S.roster[5601] = mit(5601, 'nur', 'Sharp Sense'); A.save();
       HFH.POTREAD = { readFile: async () => ({ ok: true, issues: [], piece: window.teil }) }; });
@@ -48,7 +48,7 @@ require('./uebergabe.cjs')(require('playwright').chromium, ({ open, ready, kurz,
     ['S', 'WS', 'MB', 'OP', 'WS', 'MB'].forEach((pos, i) => { S.team.slots[i + 1] = pick(pos); }); S.team.libero = pick('Li'); const o = A.PL(5501); o.lv = 71;
     o.pot = A.aiPotOf(HFH.POT_SLOTS.map((slot, j) => ({ uid: 'mein' + j, slot, set: 'Power Rise', lv: 12, main: (HFH.POT_MAIN[slot] || [])[0], rolls: { crit: 3 + j } }))); S.team.bench[0] = o; S.teamName = 'Mein Team'; A.save(); A.renderAll(); return Object.keys(S.roster).map(Number); });
   const klick = (p, sel) => p.evaluate(q => { const e = document.querySelector(q); if (!e) throw new Error('fehlt: ' + q); e.click(); }, sel);
-  { const { c, p } = await open({ 'hfh:own': { v: 1, t: 1, chars: [5501] }, 'hfh:own:push': { t: 1 } }); await ready(p); await p.waitForTimeout(600); const kader = await eigen(p); await give(p, 5501); await taken(p); await p.waitForTimeout(300);
+  { const { c, p } = await open({ 'hfh:own': { v: 1, t: 1, chars: [5501] } }); await ready(p); await p.waitForTimeout(600); const kader = await eigen(p); await give(p, 5501); await taken(p); await p.waitForTimeout(300);
     // „Gespeicherte Charaktere“ in der Teamverwaltung: „Zurücksetzen“ meint deine Karte, nicht die im gemessenen Team
     const stand = () => p.evaluate(() => { const S = HFH.ccApi().S, q = S.roster[5501]; return [q ? q.lv : 0, S.profiles.mine.pots ? S.profiles.mine.pots.list.filter(x => /^mein/.test(x.uid)).length : 0]; }), vor = await stand();
     // Vorlage für die eigene Karte im eigenen Team: ihre Teile liegen danach im Inventar, auch wenn die Kopie im gemessenen Team sie noch trägt

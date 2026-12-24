@@ -25,7 +25,13 @@
   const P = s => { try { return JSON.parse(s); } catch (e) { return undefined; } };
   const uniq = arr => { const seen = new Set(); return arr.filter(x => { const j = JSON.stringify(x); if (seen.has(j)) return false; seen.add(j); return true; }); };
   const MERGE = {
-    "hfh:own": (a, b) => (a && b && Array.isArray(a.chars) && Array.isArray(b.chars)) ? Object.assign({}, a, { t: Math.max(+a.t || 0, +b.t || 0, Date.now()), chars: [...new Set(a.chars.concat(b.chars))].sort((x, y) => x - y) }) : undefined,
+    // „Meine Karten“ (wiki/lib/besitz.js): Bei Karten, zu denen beide etwas sagen (habe ich, habe ich nicht), zählt die spätere Liste. Zwei verschiedene Accounts werden nie gemischt
+    "hfh:own": (a, b) => {
+      const gut = x => !!x && Array.isArray(x.chars); if (!gut(a) || !gut(b)) return gut(a) ? a : gut(b) ? b : undefined;
+      const [alt, neu] = (+a.t || 0) > (+b.t || 0) ? [b, a] : [a, b], l = (x, k) => (Array.isArray(x[k]) ? x[k] : []).map(Number); if (alt.acc && neu.acc && alt.acc !== neu.acc) return neu;
+      const da = new Map([alt, neu].flatMap(x => l(x, "chars").map(id => [id, 1]).concat(l(x, "off").map(id => [id, 0])))), nur = w => [...da].filter(x => x[1] === w).map(x => x[0]).sort((x, y) => x - y);
+      return Object.assign({}, alt, neu, { t: Math.max(+neu.t || 0, Date.now()), chars: nur(1), off: nur(0) });
+    },
     "hfhtools:codes-done": (a, b) => (a && b && typeof a === "object" && typeof b === "object") ? Object.assign({}, b, a) : undefined,
     "hfhtools:teams": (a, b) => (a && b && Array.isArray(a.list) && Array.isArray(b.list)) ? Object.assign({}, a, { list: uniq(a.list.concat(b.list)) }) : undefined,
     // Angepinntes (15.12.2026): Reihenfolge vom Konto, Pins nur auf dem Gerät hinten dran

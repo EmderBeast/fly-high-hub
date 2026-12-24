@@ -108,19 +108,17 @@
     <section id="pg-account" class="page" hidden>
       <header class="hero">
         <h1 data-t="accH1">Meine Karten</h1>
-        <p data-t="accLead">Tipp alle Karten an, die du im Spiel hast. Daraus baut der Hub dein bestes Team und sagt dir, welche Karte dir am meisten bringt.</p>
+        <p data-t="accLead">Tipp alle Karten an, die du im Spiel hast. Daraus baut der Hub dein bestes Team und sagt dir, welche Karte dir am meisten bringt. Der CC-Simulator benutzt dieselbe Liste.</p>
       </header>
       <div class="acc-top">
         <div class="stat"><b id="ownN">0</b><span id="ownOf"></span></div>
         <div class="acc-btns">
           <button type="button" id="accScan" class="btn" data-t="accScan">Karten per Screenshot hinzufügen</button>
-          <button type="button" id="accFromCC" class="btn" data-t="accFromCC">Aus dem CC-Simulator laden</button>
           <button type="button" id="accClear" class="btn ghost" data-t="accClear">Alle abwählen</button>
         </div>
       </div>
       <p class="small muted acc-fast"><span data-t="accFast">Mit der App oder dem HFH Client kommt dein ganzes Konto von selbst hierher.</span> <a href="../#scan/app" target="_top" data-t="accFastL">So geht es</a></p>
-      <p class="small acc-more" id="accWho" hidden></p>
-      <p class="small acc-more" id="accMore" hidden></p>
+      <p class="small acc-who" id="accWho" hidden></p>
       <div id="accMsg" class="msg" hidden></div>
       <div class="filters">
         <input type="search" id="accQ" data-tp="search" placeholder="Name suchen …" aria-label="Name suchen">
@@ -137,7 +135,6 @@
           <a class="tile" href="../#cc/ai-coach" target="_top"><b data-t="t2">Team verbessern</b><span data-t="t2d">Der Team Coach im CC-Simulator probiert jede Änderung mit deinen Karten durch.</span></a>
           <a class="tile" href="../#me/save" target="_top"><b data-t="t3">Worauf sparen?</b><span data-t="t3d">Welche Banner sich für deine Karten lohnen, mit deinen Diamanten und deiner Pity.</span></a>
         </div>
-        <p><button type="button" id="accToCC" class="btn" data-t="accToCC">In den CC-Simulator übernehmen</button> <span class="small muted" data-t="accToCCd">Der Simulator kennt diese Karten von selbst. Mit diesem Knopf zählen dort nur noch sie.</span></p>
       </section>
       <!-- bleibt beim Scrollen unten im Blick: Zahl der Karten, Rückgängig und der Weg zum Team (24.12.2026) -->
       <div class="acc-bar" id="accBar">

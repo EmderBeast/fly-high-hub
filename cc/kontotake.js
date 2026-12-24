@@ -3,7 +3,7 @@
 // 1) "hfh:konto:cap" im localStorage (die App legt ihn dort ab und öffnet den CC-Sim): wird umgerechnet und übernommen.
 // 2) "Scan-Datei laden" im CC-Sim nimmt neben der Datei des HFH-Bots auch eine Mitschnitt-Datei (.json mit hfhcap).
 // Übernahme über accountImport (dieselbe Logik wie die Scan-Datei des HFH-Bots): Spieler, Potentials, Memories, Coaches,
-// Cheers ins Profil "Mein Account"; dazu "hfh:own" (Seite Meine Karten). Ergebnis in "hfh:konto:last".
+// Cheers ins Profil "Mein Account" und die Karten in „Meine Karten“ (wiki/lib/besitz.js). Ergebnis in "hfh:konto:last".
 // Ressourcen (Diamanten, SP-Tickets, Pity) -> "hfh:konto:res" für Diamanten-Rechner und Pull-Planer im Wiki.
 // Braucht in cc/index.html in HFH.ccApi: accountImport und D (bei Hub-Updates aus hfh-sim-repo erhalten).
 (function () {
@@ -100,8 +100,6 @@
       if (typeof r.pity === 'number') msg.push(de() ? `SP-Pity ${r.pity}/140 (im Pull-Planer)` : `SP pity ${r.pity}/140 (in the pull planner)`);
     }
     if (A.toast) setTimeout(() => A.toast(de() ? 'Konto aus dem Spiel übernommen' : 'Account taken from the game', msg.join(' · ')), 1200);
-    // acc: zu diesem Account im Simulator gehört die Liste (wiki/lib/besitz.js). Das geteilte Konto von jemand anderem ist nie „Meine Karten“
-    const acc = A.accCur && A.accCur(); if (!(acc && acc.com)) set('hfh:own', {v: 1, t: Date.now(), chars: scan.players.map(p => p.id).filter(id => A.ch(id)).sort((a, b) => a - b), acc: acc ? acc.id : undefined});
     set('hfh:konto:last', {t: Date.now(), from: from || cap.src || '', capT: +cap.t || 0, info, msg});
     return msg;
   }

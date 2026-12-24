@@ -80,8 +80,7 @@ window.HFHStaerke = (() => {
   }
   // Eigene Karten wie auf allen Seiten (besitz.js). n = Kopien, wenn sie bekannt sind (Skill-Summe 4 = eine Kopie)
   function besitz(id) {
-    const R = HFHBesitz.konto().roster || {}, k = Object.keys(R).find((q) => +((R[q] || {}).id || q) === id), q = k && R[k], da = HFHBesitz.liste().alle.has(id), sk = q && (q.skill || q.skills);
-    let sum = sk ? [1, 2, 3, 4].reduce((a, i) => a + (+sk["S" + i] || 0), 0) : 0; if (sum === 14 && !q.memory && !q.pot && (+q.lv || 80) === 80) sum = 0;   // so steht eine Karte da, deren Stufen niemand eingetragen hat
+    const da = HFHBesitz.liste().alle.has(id); let sum = HFHBesitz.stufen(id);
     // Auf „Welche SP soll ich nehmen?“ angegebene Kopien gelten, solange das Konto nichts Neues meldet (wie stand() in me/pick.js)
     const cop = ((lies("hfhme:prefs") || {}).cop || {})[id]; if (cop && +cop[1] === sum) sum = +cop[0] || 0;
     return { da, n: da && sum >= 4 ? sum - 3 : 0 };
@@ -161,7 +160,7 @@ window.HFHStaerke = (() => {
   document.addEventListener("toggle", (e) => { if (e.target.matches && e.target.matches(".wk-st .st-team")) offen = e.target.open; }, true);
   // Nur, wenn gerade eine Spielerseite offen ist: Der alte Artikel bleibt unsichtbar stehen, und neu gezeichnet wird immer die offene Seite. Sonst
   // bricht ein laufendes Video ab, weil in einem anderen Tab eine Karte dazukam
-  addEventListener("storage", (e) => { if (W && ["hfh:own", "hfh-cc-sim-v1:profiles", "hfh-cc-sim-v1:gameVer", "hfhme:prefs"].includes(e.key) && /^#player-\d+$/.test(location.hash) && document.querySelector(".wk-st")) W.again(); });
+  addEventListener("storage", (e) => { if (W && ["hfh:own", "hfh-cc-sim-v1:profiles", "hfh-cc-sim-v1:accounts", "hfh-cc-sim-v1:gameVer", "hfhme:prefs"].includes(e.key) && /^#player-\d+$/.test(location.hash) && document.querySelector(".wk-st")) W.again(); });
 
   return { mit: (w) => { W = w; }, box, zeilen, TXT, sprache: (l) => { fest = l; } };   // TXT und sprache nur für tools/me/staerke-test.cjs
 })();

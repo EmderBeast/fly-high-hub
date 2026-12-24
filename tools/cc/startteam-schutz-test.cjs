@@ -20,7 +20,7 @@ require('./uebergabe.cjs')(require('playwright').chromium, ({ open, ready, ok, k
   const fertig = p => warte(p, () => document.querySelector('#qtMore')), suche = async p => { await auf(p); await klick(p, '#qtGo'); await fertig(p); };
   const kam = p => warte(p, () => { const S = HFH.ccApi().S; return S.result && !S.running && S.teams[S.cur].hub; }, null, 20000), nimm = async p => { await klick(p, '#qtTake'); return kam(p); };
   const reiter = p => p.evaluate(() => { const S = HFH.ccApi().S, t = S.teams[S.cur]; return { name: t.name, solo: !!t.solo, prof: S.prof, start: [1, 2, 3, 4, 5, 6].filter(i => S.team.slots[i]).length }; });
-  const eigen = p => p.evaluate(() => { const o = HFH.ccApi().S.profiles.mine.own; return [o.chars, o.off || []].map(l => l.slice().sort((a, b) => a - b).join()); });
+  const eigen = p => p.evaluate(() => { const A = HFH.ccApi(); return [...A.ownIds(A.S.profiles.mine)].sort((a, b) => a - b).join(); });
   const kader = p => p.evaluate(() => JSON.stringify(Object.entries(HFH.ccApi().S.profiles.mine.roster).sort((a, b) => a[0] - b[0])));
   // Merker wie von „Meine Karten“ und „Für dich“: schon vor dem Laden da oder später auf der offenen Seite
   const vorher = q => `try { if (!sessionStorage.mk) { sessionStorage.mk = 1; sessionStorage.setItem('hfh:quick', JSON.stringify(Object.assign({ t: Date.now() }, ${JSON.stringify(q)}))); } } catch (e) {}`;
@@ -32,21 +32,22 @@ require('./uebergabe.cjs')(require('playwright').chromium, ({ open, ready, ok, k
     m.roster = S.roster; A.save(); A.renderAll(); return new Set(ids.map(id => S.roster[id].memory.id)).size;
   }, [ids, !!gleich]);
   const coach = p => p.evaluate(() => { const A = HFH.ccApi(); A.S.coaches.push({ uid: 'k1', id: A.D().coaches[0].id, lv: 3, level: 9, pas: [] }); A.save(); });   // ohne eigenen Coach hilft einer aus, dann steht das Team für sich
+  // Ein eigenes Team, das niemand so aufstellen würde: ohne Zuspieler. eigene: mit den Werten aus dem Kader, sonst mit Karten, an denen noch nichts eingestellt ist
+  const altesTeam = (p, eigene) => p.evaluate(eigene => { const A = HFH.ccApi(), S = A.S; [1105, 1507, 1204, 1110, 1112, 1533].forEach((id, i) => { S.team.slots[i + 1] = eigene ? A.clone(S.roster[id]) : A.PL(id); }); S.teamName = 'Altes Team'; A.save(); A.renderAll(); }, !!eigene);
+  const vergleich = async p => { await suche(p); return p.evaluate(() => document.querySelector('#qtDlg').innerText.replace(/\s+/g, ' ')); };
   // Teile laufen nebeneinander, die Punkte darin nacheinander. Bricht einer ab, kommen die übrigen trotzdem dran
   const teil = (...l) => async () => { for (const [was, ls, url, init, f] of l) { const { c, p } = await open(ls, url, init); try { await ready(p); await f(p, c); } catch (e) { ok(false, `${was}: abgebrochen, ${String(e.message).split('\n')[0]}`); } await c.close(); } };
   const CC = '/cc/index.html', NR0 = { 'hfhme:prefs': { nr: false } };
   const simKennt = { [PROFILE]: { mine: { teams: [], roster: { 1101: { id: 1101, lv: 71 }, 2203: { id: 2203, lv: 80 } }, own: { chars: [1101, 2203, 5104], mems: {}, off: [1106] } } } };
-  const uebernommen = p => warte(p, () => { const t = JSON.parse(localStorage.getItem('hfh:own:push')).t; return localStorage.getItem('hfh:own:done') === String(t); }, null, 15000);
 
   return [
     // 1) Karten kommen dazu und gehen nie von selbst weg
     teil(
       ['„Bestes Team suchen“', Object.assign({ 'hfh:own': { v: 1, t: 5, chars: [1204, 1106], off: [2203, 1512] } }, simKennt), CC, vorher({}), async p => {
-        await warte(p, () => document.querySelector('#qtDlg')); const e = await eigen(p); ok(e[0] === '1101,1106,1204,5104' && e[1] === '2203', '„Bestes Team suchen“ nimmt Karten dazu, nur die abgewählte fällt weg: ' + JSON.stringify(e));
+        await warte(p, () => document.querySelector('#qtDlg')); const e = await eigen(p); ok(e === '1101,1106,1204,5104', '„Bestes Team suchen“ nimmt Karten dazu, nur die abgewählte fällt weg: ' + e);
         ok(await p.evaluate(() => HFH.ccApi().S.profiles.mine.roster[1101].lv === 71), 'und die eigenen Werte bleiben'); }],
-      ['nur geöffnet', Object.assign({ 'hfh:own': { v: 1, t: 5, chars: [1204], off: [5104] } }, simKennt), CC, null, async p => { await p.waitForTimeout(600); const e = await eigen(p); ok(e[0] === '1101,1204,2203' && e[1] === '1106,5104', 'wer den Simulator nur öffnet, hat dort genauso alle Karten: ' + JSON.stringify(e)); }],
-      ['Übernehmen', Object.assign({ 'hfh:own': { v: 1, t: 5, chars: [1204] }, 'hfh:own:push': { t: 5 } }, simKennt), CC, null, async p => { await uebernommen(p); const e = await eigen(p); ok(e[0] === '1204' && e[1] === '1101,1106,2203,5104', 'der Knopf „In den CC-Simulator übernehmen“ ersetzt die Liste, auch wer nur eingestellt ist, zählt dann nicht mehr: ' + JSON.stringify(e)); }],
-      ['Kader ohne Liste', { 'hfh:own': { v: 1, t: 5, chars: [1204] }, [PROFILE]: { mine: { teams: [], roster: simKennt[PROFILE].mine.roster } } }, CC, vorher({}), async p => { await warte(p, () => document.querySelector('#qtDlg')); const e = await eigen(p); ok(e[0] === '1101,1204,2203', 'ohne Liste zählt mit, wer schon im Kader steht: ' + JSON.stringify(e)); }],
+      ['nur geöffnet', Object.assign({ 'hfh:own': { v: 1, t: 5, chars: [1204], off: [5104] } }, simKennt), CC, null, async p => { await p.waitForTimeout(600); const e = await eigen(p); ok(e === '1101,1204,2203', 'wer den Simulator nur öffnet, hat dort genauso alle Karten: ' + e); }],
+      ['Kader ohne Liste', { 'hfh:own': { v: 1, t: 5, chars: [1204] }, [PROFILE]: { mine: { teams: [], roster: simKennt[PROFILE].mine.roster } } }, CC, vorher({}), async p => { await warte(p, () => document.querySelector('#qtDlg')); const e = await eigen(p); ok(e === '1101,1204,2203', 'ohne Liste im Simulator zählt mit, wer schon im Kader steht: ' + e); }],
       ['zehn Karten von fünf Spielern', NR0, CC, null, async p => {
         const n = await p.evaluate(() => { const A = HFH.ccApi(), by = {}, m = A.S.profiles.mine; A.D().characters.forEach(x => { if (x.pos !== 'Li' && HFH.isGlobal(x.id)) (by[x.name.replace(/ \(.*/, '')] = by[x.name.replace(/ \(.*/, '')] || []).push(x.id); });
           m.own = { chars: Object.values(by).filter(l => l.length > 1).slice(0, 5).flatMap(l => l.slice(0, 2)), mems: {}, off: [] }; m.roster = A.S.roster = {}; A.save(); return m.own.chars.length; });
@@ -58,7 +59,10 @@ require('./uebergabe.cjs')(require('playwright').chromium, ({ open, ready, ok, k
     teil(
       ['dieselbe Memory', NR0, CC, null, async p => { await kurz(p); const n = await werte(p, EIGEN, true), vor = await kader(p); await suche(p); await nimm(p); const r = await reiter(p); ok(n < EIGEN.length && r.start === 6 && r.solo && await kader(p) === vor, `mehrere tragen dieselbe Memory: das Team steht für sich, der Kader bleibt gleich ${JSON.stringify(r)}`); }],
       ['eigene Memorys', NR0, CC, null, async p => { await kurz(p); await coach(p); const n = await werte(p, EIGEN), vor = await kader(p); await suche(p); await nimm(p); const r = await reiter(p); ok(n === EIGEN.length && r.start === 6 && !r.solo && await kader(p) === vor, `alle spielen genau wie eingetragen: ein Team wie jedes andere ${JSON.stringify(r)}`); }],
-      ['neu eingelesen', NR0, CC, null, async p => { await kurz(p); await werte(p, EIGEN); await suche(p); await p.evaluate(ids => { const A = HFH.ccApi(); ids.forEach(id => { A.S.roster[id].lv = 80; A.S.roster[id].memory.lv = 3; }); A.save(); }, EIGEN); const vor = await kader(p); await nimm(p); ok(await kader(p) === vor && (await reiter(p)).solo, 'neu eingelesene Werte überschreibt ein älteres Ergebnis nicht'); }]
+      ['neu eingelesen', NR0, CC, null, async p => { await kurz(p); await werte(p, EIGEN); await suche(p); await p.evaluate(ids => { const A = HFH.ccApi(); ids.forEach(id => { A.S.roster[id].lv = 80; A.S.roster[id].memory.lv = 3; }); A.save(); }, EIGEN); const vor = await kader(p); await nimm(p); ok(await kader(p) === vor && (await reiter(p)).solo, 'neu eingelesene Werte überschreibt ein älteres Ergebnis nicht'); }],
+      ['Vergleich mit dem eigenen Team', NR0, CC, null, async p => { await kurz(p); await coach(p); await werte(p, EIGEN.concat(2203)); await altesTeam(p, 1); const t = await vergleich(p); ok(/\+[\d.]+% compared with your team “Altes Team” \([\d.,]+M?\)/.test(t) && !/fully built/.test(t), 'mit eigenen Werten steht der Gewinn gegenüber dem eigenen Team da: ' + t.slice(24, 170)); }],
+      ['Vergleich ohne eigene Werte', OWN, CC, null, async p => { await kurz(p); await altesTeam(p); const t = await vergleich(p); ok(/\+[\d.]+% compared with your team “Altes Team”, fully built in the same way \(/.test(t), 'ohne eigene Werte zählt auch das eigene Team als voll ausgebaut, und das steht dabei: ' + t.slice(24, 200)); }],
+      ['kaputte Liste', Object.assign({}, OWN, { [PROFILE]: { mine: { teams: [], roster: {}, own: { chars: [1101, 999999, null, 'x'], mems: {}, off: 7 } } } }), CC, null, async p => { await kurz(p); await suche(p); await nimm(p); const r = await reiter(p); ok(r.start === 6, 'eine beschädigte Kartenliste hält die Suche nicht auf ' + JSON.stringify(r)); }]
     ),
 
     // 3) Doppelklick, gehaltene Taste, volle Reiter

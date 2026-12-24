@@ -87,7 +87,7 @@ h2 { font-size: 19px; margin: 0 0 8px; }
 #pickGrid .card, #pickSug .card { opacity: 1; }
 /* Meine Karten nach Seltenheit (24.12.2026). Vorher standen am Handy zwei Karten je Reihe: 32 Bildschirme für 167 Karten */
 .acc-fast { margin: 0 0 12px; } .acc-fast a { color: var(--accent); }
-.acc-more { margin: 0 0 12px; padding: 6px 12px; border: 1px solid var(--line); border-radius: 12px; background: var(--surface-2); } .acc-more .lnk { min-height: 36px; font-size: 14px; font-weight: 700; }
+.acc-who { margin: 0 0 12px; padding: 8px 12px; border: 1px solid var(--line); border-radius: 12px; background: var(--surface-2); } .acc-who span { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
 .cg { margin: 14px 0 22px; }
 .cg-h { display: flex; align-items: center; gap: 10px; margin: 0 0 8px; }
 .cg-h h2 { margin: 0; padding: 1px 9px; border-radius: 7px; background: var(--rc); color: #111; font-size: 15px; }

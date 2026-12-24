@@ -13,7 +13,7 @@
 //   (applyTeams). Ein Tab merkt sich das Original (t.game.orig); ↺ im Umbenennen-Modus lädt es wieder. Neuer Mitschnitt:
 //   unveränderte Tabs ziehen mit, geänderte bleiben wie sie sind (↺ holt dann den neuen Stand).
 // Braucht in cc/index.html: HFH.ccApi (loadProfile, newPlayer, prepProfile, newAccountProfile, switchAccount, saveAccounts,
-// accCur, renderCourt, isFixedTab, teamMembers, store), die Haken HFH.kontenRow/kontenFoot/kontenBind/kontenSwitched im
+// accCur, renderCourt, isFixedTab, teamMembers, store, cardBare, ownStamp), die Haken HFH.kontenRow/kontenFoot/kontenBind/kontenSwitched im
 // Account-Menü, den Knopf #ttGameRes im Team-Tab und den Script-Tag konten.js (bei CC-Updates erhalten!).
 (function () {
   'use strict';
@@ -38,6 +38,8 @@
   const label = g => (g.name || g.instance || 'ID ' + g.uid).slice(0, 24);
   const groupOf = a => a && a.game ? groups().find(g => g.key === a.game.key) || null : null;
 
+  // Ein Account, in dem noch niemand etwas eingestellt hat. Bis 24.12.2026 legte „Meine Karten“ dort Spieler mit Standardwerten an, die zählen nicht
+  const leer = (A, pr) => Object.values(pr.roster || {}).every(A.cardBare);
   // Spielkonten und Accounts des Simulators zusammenbringen
   function link() {
     const A = api(); if (!A) return;
@@ -68,10 +70,10 @@
       // 2) ein Account heißt wie das Spielkonto oder die Instanz
       if (!a) { a = acc.list.find(x => !x.androidLocal && !x.game && !x.com && x.name && (norm(x.name) === norm(g.name) || norm(x.name) === norm(g.instance))) || null; if (a) a.game = {key: g.key, capId: null, capT: 0}; }
       // 3) ganz neuer Nutzer: der einzige, noch leere Account
-      if (!a && !localImport && !cur.androidLocal && !cur.game && !cur.com && acc.list.length === 1 && !fromGame && !Object.keys(pr.roster || {}).length) { a = cur; a.game = {key: g.key, capId: null, capT: 0}; }
+      if (!a && !localImport && !cur.androidLocal && !cur.game && !cur.com && acc.list.length === 1 && !fromGame && leer(A, pr)) { a = cur; a.game = {key: g.key, capId: null, capT: 0}; }
       // 4) sonst ein neuer Account für dieses Spielkonto (steht dann im Menü zur Auswahl)
       if (!a) {
-        let id = 'g' + (acc.list.length + 1); while (acc.list.some(x => x.id === id)) id += 'x';
+        A.ownStamp(); let id = 'g' + (acc.list.length + 1); while (acc.list.some(x => x.id === id)) id += 'x';
         a = {id, name: label(g), game: {key: g.key, capId: null, capT: 0}};
         acc.list.push(a); acc.data[id] = A.newAccountProfile();
       }
@@ -125,9 +127,9 @@
     try { key = window.parent.HFHAccount?.android?.profileKey(cap); } catch {}
     let target = key && acc.list.find(a => a.game?.key === key);
     if (!target) target = acc.list.find(a => !a.game && !a.com && a.androidLocal);
-    if (!target && !current.game && !current.com && !Object.keys(A.S.profiles.mine.roster || {}).length) target = current;
+    if (!target && !current.game && !current.com && leer(A, A.S.profiles.mine)) target = current;
     if (!target) {
-      let id = 'android';
+      A.ownStamp(); let id = 'android';
       while (acc.list.some(a => a.id === id)) id += 'x';
       target = {id, name:'Android'};
       acc.data[id] = A.newAccountProfile();

@@ -133,7 +133,7 @@
     male(); const n = A.el.querySelector(b.dataset.stmo ? `[data-stmo="${b.dataset.stmo}"]` : `[data-stpk="${b.dataset.stpk}"]`); if (n) n.focus({ preventScroll: true });   // der alte Knopf ist ersetzt
   });
   // Karten in einem anderen Rahmen eingetragen (Meine Karten, Scanner, Konto) oder den Schalter woanders umgestellt
-  addEventListener("storage", (e) => { if (!A || !A.el.isConnected) return; if (["hfh:own", "hfh-cc-sim-v1:profiles", "hfhme:prefs"].includes(e.key)) { eigenes(); male(); } else if (e.key === MODUS) male(); });
+  addEventListener("storage", (e) => { if (!A || !A.el.isConnected) return; if (["hfh:own", "hfh-cc-sim-v1:profiles", "hfh-cc-sim-v1:accounts", "hfhme:prefs"].includes(e.key)) { eigenes(); male(); } else if (e.key === MODUS) male(); });
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(passt);
 
   window.HFHStart = { zeichne, zeichen, karten, team, texte, passt };

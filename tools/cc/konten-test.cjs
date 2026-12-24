@@ -130,7 +130,12 @@ function capOf(cards, lineups, t) {
   ok(s.tabs.every(t => t.lf === 'off'), 'neue Teams: Libero-Wechsel steht auf Aus');
 
   // 2) eingeloggt, zwei Spielkonten: der neueste Mitschnitt des ersten kommt von selbst, das zweite steht zur Auswahl
+  // Davor hat er auf „Meine Karten“ sechs Karten angetippt, und ein älterer Stand des Hubs hat ihm dafür Spieler mit Standardwerten in den Kader gelegt. Sein Konto kommt trotzdem in „Mein Account“ (24.12.2026)
+  const getippt = [...cards, ...cardsB].map(x => x[0]).filter((id, i) => i % 5 === 0).slice(0, 5).concat(ws[9]);
+  await p.evaluate(ids => { const A = HFH.ccApi(), R = A.S.profiles.mine.roster; ids.forEach(id => { R[id] = A.PL(id); }); A.save(); localStorage.setItem('hfh:own', JSON.stringify({ v: 1, t: 1, chars: ids })); }, getippt);
   loggedIn = true; await open(); s = await state();
+  const hub = () => p.evaluate(() => { const o = JSON.parse(localStorage.getItem('hfh:own')), A = HFH.ccApi(); return { chars: o.chars, acc: o.acc, cur: A.S.accounts.cur, sim: [...A.ownIds(A.S.profiles.mine)] }; }), sortiert = l => l.map(Number).sort((x, y) => x - y).join();
+  { const h = await hub(), soll = sortiert((s.accs.find(a => a.cur).game === 'gl:2002' ? cardsB : cards).map(x => x[0])); ok(h.cur === 'a1' && h.acc === 'a1' && sortiert(h.chars) === soll && sortiert(h.sim) === soll, `das Konto aus dem Spiel ersetzt die sechs angetippten Karten, im Simulator und auf „Meine Karten“ (${h.sim.length} Karten, Account ${h.cur})`); }
   ok(s.accs.length === 2 && s.accs.every(a => a.game), `zwei Spielkonten als Accounts: ${s.accs.map(a => a.name).join(', ')}`);
   const curA = s.accs.find(a => a.cur);
   ok(curA && curA.cap && s.own > 0, `aktiver Account „${curA && curA.name}“: Mitschnitt ${curA && curA.cap} übernommen (${s.own} Karten)`);
@@ -143,6 +148,7 @@ function capOf(cards, lineups, t) {
   await p.waitForTimeout(2500); s = await state();
   const em = s.accs.find(a => a.cur);
   ok(em.game === 'gl:1001' && em.cap === 11, 'Wechsel auf „Emder“: Mitschnitt 11 geladen');
+  { const h = await hub(), alt = await p.evaluate(() => { const A = HFH.ccApi(); return A.S.accounts.data.a1.own.chars; }); ok(h.acc === h.cur && h.cur !== 'a1' && sortiert(h.chars) === sortiert(cards.map(x => x[0])) && sortiert(alt) === sortiert(cardsB.map(x => x[0])), `„Meine Karten“ zeigt jetzt die ${h.chars.length} von „Emder“, die ${alt.length} des anderen Kontos sind dort geblieben`); }
   const g = s.tabs.filter(t => t.game);
   ok(g.length === 4 && ['Main', 'SiTest', 'CC', 'Attack'].every((n, i) => g[i].name === n), 'vier Tabs: Main, SiTest, CC, Attack');
   ok(JSON.stringify(g[0].ids) === JSON.stringify(A1.court) && g[0].li === A1.libero && JSON.stringify(g[0].bench) === JSON.stringify(A1.bench), 'Aufstellung „Main“ 1:1 (Feld, Libero, Bank)');

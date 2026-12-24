@@ -1774,12 +1774,7 @@ html[lang="pt"] .pgl-de, html[lang="pt"] .pgl-en, html[lang="pt"] .pgl-es, html[
   .iv-bar { bottom: 6px; gap: 6px; padding: 8px; }
   .iv-b { padding: 7px 11px; font-size: 13.5px; }
   .iv-own { margin-left: auto; }
-}
-
-/* screenshots dropped on the page */
-/* potentials from screenshots right in the player window (06.11.2026) */
-.pmpics { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 14px; }
-.pmpics .hint { flex: 1 1 260px; margin: 0; }/*~X_CSS.167~*/
+}/*~X_CSS.167~*/
 .iv-drop { position: fixed; inset: 0; z-index: 70; display: none; place-items: center; padding: 20px; background: rgba(14, 14, 19, .72); pointer-events: none; font-family: var(--f-body); }
 .iv-drop.on { display: grid; }
 .iv-drop > div { display: grid; justify-items: center; gap: 8px; max-width: 460px; padding: 30px 34px; border: 3px dashed #52dbe6; border-radius: 22px; background: rgba(24, 24, 34, .9); text-align: center; color: #e9fbff; box-shadow: 0 20px 60px rgba(0, 0, 0, .5); }

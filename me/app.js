@@ -110,9 +110,9 @@
   let acct = null;   // {on, user} aus /api/acct/me; konten = Konto-Mitschnitte vom HFH Client (neueste zuerst)
   let konten = null;
   function renderMe() {
-    const el = $('#pg-for-you'), { O, n } = owned(), reg = P.reg;
+    const el = $('#pg-for-you'), { O, n, src } = owned(), reg = P.reg;
     const head1 = `<header class="hero"><h1>${T('Für dich', 'For you')}</h1><p>${T('Aus den Karten, die du hast: deine besten Teams für Club Contest und Peak und die eine Karte, die dir am meisten bringt. Gerechnet mit den besten Teams aus den Simulatoren und dem eigenen Bestteam jeder Karte.', 'From the cards you own: your best teams for Club Contest and Peak, and the one card that helps you most. Worked out with the best teams from the simulators and every card’s own best team.')} ${ersatzSatz()}</p></header>`;
-    const k = HFHBesitz.wessen(), kn = k && esc(k.name || T('Mein Account', 'My account')), wer = k ? ' · ' + T(`Account „${kn}“`, `account “${kn}”`) : '';   // mehrere Accounts im CC-Simulator: Wessen Karten sind das?
+    const k = HFHBesitz.wessen(), kn = k && esc(k.name || T('Mein Account', 'My account')), wer = !k ? '' : ' · ' + (k.frage ? T('von welchem Account?', 'from which account?') : T(`Account „${kn}“`, `account “${kn}”`));   // mehrere Accounts im CC-Simulator: Wessen Karten sind das? Ist es unklar, fragt „Meine Karten“
     const imp = importBox();
     if (!n) {
       el.innerHTML = head1 + imp + `<div class="box hi"><h2 style="margin-top:0">${T('Erst deine Karten eintragen', 'First add your cards')}</h2>
@@ -312,7 +312,7 @@
   function saveInputs() {
     const { O, n } = owned();
     // Skill-Stufen (Resonanz): aus dem Konto-Mitschnitt, sonst aus "Mein Account" im CC-Simulator
-    const sk = HFHSave.rosterSk(HFHBesitz.konto().roster);
+    const ko = HFHBesitz.konto(), sk = HFHSave.rosterSk(ko.roster, !!(ko.own || {}).game);
     let peakF = null, ccF = null;
     const cap = kontoCap || ls.get('hfh:konto:cap:peak', null);
     if (cap && window.HFHKonto && HFHKonto.formations) {
@@ -794,7 +794,7 @@
     });
   });
   // Region und Haken für N und R ändern auch „Meine Karten“ und die Suche im CC-Simulator: Hier gilt immer der letzte Stand
-  addEventListener('storage', e => { if (/^hfhme:prefs$|:gameVer$/.test(e.key || '')) ladeP(); if (e.key === 'hfh:lang') applyLang(); else if (/^hfhme:prefs$|^hfh:own$|^hfh-cc-sim-v1:(profiles|gameVer)$|^hfh:konto:res$|^hfh-tools-diamanten-v1$|^hfh-pullplan-v1$/.test(e.key || '') && cur && cur !== 'meta' && cur !== 'leaderboard') PAGES[cur](); });
+  addEventListener('storage', e => { if (/^hfhme:prefs$|:gameVer$/.test(e.key || '')) ladeP(); if (e.key === 'hfh:lang') applyLang(); else if (/^hfhme:prefs$|^hfh:own$|^hfh-cc-sim-v1:(profiles|accounts|gameVer)$|^hfh:konto:res$|^hfh-tools-diamanten-v1$|^hfh-pullplan-v1$/.test(e.key || '') && cur && cur !== 'meta' && cur !== 'leaderboard') PAGES[cur](); });
   addEventListener('hashchange', () => { const h = location.hash.slice(1); if (h && h !== cur && PAGES[h]) showPage(h); });
 
   applyLang();

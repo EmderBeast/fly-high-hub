@@ -2,9 +2,7 @@
 // 1) "hfh:scan:handoff" (von ../scan/, im sessionStorage: nur für den Simulator in diesem Tab): das erkannte Team wird ein neuer Team-Tab im offenen Profil; Karten aus dem Kader des
 //    Profils behalten ihre Einstellungen (Stufen, Memory, Potentials), alle anderen kommen mit den Standardwerten (Level 80).
 //    Danach auf Wunsch Simulation + "Verbesserungen finden". Teams von ../me/ (src "me") bringen ihre gemessene Ausrüstung mit, siehe takeHub.
-// 2) "hfh:own" (deine Karten, wiki/lib/besitz.js): gilt auch hier, im Profil "Mein Account" (own.chars), und umgekehrt, siehe abgleich.
-//    Fehlende kommen mit Standardwerten in den Kader, damit Team Coach und Verbesserungs-Suche sie einsetzen können.
-//    "hfh:own:push" (Knopf auf „Meine Karten“): danach zählen hier nur noch diese Karten
+// 2) "hfh:own" (deine Karten, wiki/lib/besitz.js): Der Simulator liest sie zusammen mit seinem Profil "Mein Account" (ownIds in ui.js). Hier steht nur, wann er sich danach neu zeichnet
 // 3) "hfh:quick" (von Meine Karten und Für dich, im sessionStorage): sucht sofort ein Team aus den eigenen Karten (bestDlg in ui.js)
 // Braucht in cc/index.html die Zeile HFH.ccApi = () => ({...}) nach HFH.ccState (bei Hub-Updates aus hfh-sim-repo erhalten).
 (function () {
@@ -56,9 +54,10 @@
     const O = new Set(ids), da = daten.then(() => ids.length ? HFHSave.strongest(HFHME, reg, id => O.has(id)).liste('cc', spec[0], 3).filter(r => r.tak).map(r => bauer(api(), reg, spec, false, q => q)(HFHSave.uebergabe(r, ''))) : []);
     return Promise.race([da, new Promise(ja => setTimeout(ja, 6000, []))]).catch(e => { console.warn('scantake starts', e); return []; });
   };
-  // „Mein Account“ in der Region reg. Ist gerade das geteilte Konto von jemand anderem offen, vorher zurück ins eigene
+  // „Mein Account“ in der Region reg, und zwar der, dessen Karten der Hub gerade gezeigt hat (wem). Ist das geteilte Konto von jemand anderem offen, geht es in jedem Fall zurück ins eigene
+  const wem = A => window.HFHBesitz ? HFHBesitz.wem(A.S.accounts, A.accPr) : null;
   function toMine(A, reg) {
-    if (HFH.soonOff) HFH.soonOff(); A.setMode('cc'); A.switchProfile('mine'); const c = A.accCur(), z = c && c.com && heimat(A); if (z) A.switchAccount(z.id);
+    if (HFH.soonOff) HFH.soonOff(); A.setMode('cc'); A.switchProfile('mine'); const c = A.accCur(), l = A.S.accounts.list.filter(x => x && !x.com), z = wem(A) || (c && c.com && (l.find(x => x.id === c.com.prev) || l[0])); if (z && z !== c) A.switchAccount(z.id);
     if (/^(gl|jp)$/.test(reg) && A.VER().v !== reg) A.setVer(reg, A.VER().us);
   }
 
@@ -252,77 +251,21 @@
       : `<b>You don’t have yet:</b> ${wer}. Here ${N.length > 1 ? 'they play' : 'he plays'} fully built; without ${N.length > 1 ? 'them' : 'him'} you score less.`), true);
   }
 
-  // ---- „Meine Karten“ und „Mein Account“ sind eine Liste (24.12.2026) ----
-  // hfh:own (wiki/lib/besitz.js) sagt, welche Karten du hast. Was jemand auf einer Seite des Hubs an- oder abwählt, gilt hier, sobald der Simulator zu sehen ist (abgleich).
-  // Was jemand hier im Inventar an- oder abwählt oder aus einer Datei lädt, steht sofort auch dort (HFH.ownTold). So zählt immer die letzte Wahl.
-  // Die Liste gehört zu einem Account (acc): Öffnet jemand einen anderen, geht sie vorher in den alten zurück, und der Hub zeigt die Karten des neuen. Sonst mischen sich zwei
-  // Spielkonten. Das geteilte Konto von jemand anderem (com) fasst nichts davon an
-  const OWN = 'hfh:own', nums = l => [...new Set((Array.isArray(l) ? l : []).map(Number).filter(Boolean))], hub = () => { const o = get(OWN); return o && Array.isArray(o.chars) ? o : null; };
-  const eigene = A => A.S.accounts.list.filter(a => a && !a.com), profil = (A, a) => a.id === A.S.accounts.cur ? A.S.profiles.mine : A.S.accounts.data[a.id];
-  // Die Karten eines Profils: was markiert ist, und wer eingestellt ist, ohne dass jemand ihn abgewählt hat oder das Konto aus dem Spiel ihn nicht kennt (wie qtOwn und collWho in ui.js)
-  const karten = (A, pr) => { const o = (pr && pr.own) || {}, weg = nums(o.off), rar = o.game && Array.isArray(o.gameRar) ? o.gameRar : []; return nums([...nums(o.chars), ...Object.keys((pr && pr.roster) || {}).filter(id => !weg.includes(+id) && !rar.includes((A.ch(+id) || {}).rarity))]); };
-  const roh = () => { try { return localStorage.getItem(OWN) || ''; } catch (e) { return ''; } }; let stand = '';   // so sah hfh:own aus, als es zuletzt hier ankam
-  const hubSet = (o, chars, off, acc) => { const s = JSON.stringify(Object.assign({}, o, {v: 1, t: Date.now(), chars: nums(chars).sort((a, b) => a - b), off: nums(off).filter(id => !chars.includes(id)).sort((a, b) => a - b)}, acc ? {acc} : {})); try { localStorage.setItem(OWN, s); } catch (e) {} };
-  // Der Account, zu dem die Liste gehört. Steht es nicht dabei (von früher), dann der, der die meisten dieser Karten hat, bei Gleichstand der offene. vor = der bis eben offene
-  function heimat(A, vor) {
-    const o = hub(), l = eigene(A), cur = l.find(a => a.id === vor) || A.accCur(), da = o && l.find(a => a.id === o.acc); if (da || l.length < 2) return da || l[0] || null;
-    if (cur && cur.com) return l.find(a => a.id === cur.com.prev) || l[0];
-    const n = a => { const K = new Set(karten(A, profil(A, a))); return o ? o.chars.filter(id => K.has(+id)).length : 0; }; return l.reduce((b, a) => { const x = n(a); return !b || x > b[1] || (x === b[1] && a === cur) ? [a, x] : b; }, null)[0];
+  // ---- „Meine Karten“ und „Mein Account“ sind eine Liste (wiki/lib/besitz.js, 24.12.2026) ----
+  // Der Simulator liest sie bei jedem Zeichnen frisch (ownIds in ui.js). Ändert sie jemand auf einer Seite des Hubs oder in einem anderen Fenster, zeichnet er sich neu: sofort, wenn er
+  // zu sehen ist, sonst, sobald er es wieder ist. Nichts davon speichert etwas. Nicht mitten in einer Rechnung, und nicht zwischen Drücken und Loslassen: dann ginge ein Klick ins Leere
+  const OWN = 'hfh:own', roh = () => window.HFHBesitz ? HFHBesitz.roh() : ''; let bild = roh(), unten = 0;   // unten: seit wann. Ein Loslassen außerhalb kommt hier nicht an, darum zählt es höchstens fünf Sekunden
+  for (const e of ['pointerdown', 'pointerup', 'pointercancel']) addEventListener(e, () => { unten = e === 'pointerdown' ? Date.now() : 0; }, {capture: true, passive: true});
+  const da = () => document.visibilityState !== 'hidden' && !!document.documentElement.getClientRects().length;
+  let zeigT = 0; const nochmal = ms => { clearTimeout(zeigT); zeigT = setTimeout(zeig, ms); };
+  function zeig() {
+    const r = roh(), A = api(); if (r === bild || !da() || !A) return; if (r === HFHBesitz.selbst()) { bild = r; return; }   // selbst: hier im Inventar angetippt, das steht schon da
+    const drueckt = Date.now() - unten < 5000; if (drueckt || A.locked() || A.S.running || A.soon()) return nochmal(drueckt ? 250 : 1000);
+    bild = r; A.renderAll();
   }
-  // Karten in ein Profil dazunehmen, ohne eine zu verlieren, die nur der Simulator kennt (Konto-Import, dort markiert). Weg fällt nur, was jemand im Hub selbst abgewählt hat, und
-  // was dazukommt, zählt auch wieder für die Sammlungs-Bonds (own.off). Rückgabe: wie viele neu sind und ob sich überhaupt etwas ändert
-  function mische(A, pr, ids, off) {
-    const ok = l => nums(l).filter(id => A.ch(id)), da = ok(ids), weg = ok(off).filter(id => !da.includes(id)), R = pr.roster = pr.roster || {}, vor = pr.own || {}, hat = ok(vor.chars || Object.keys(R));
-    const neu = da.filter(id => !hat.includes(id)), chars = hat.filter(id => !weg.includes(id)).concat(neu), aus = nums([...nums(vor.off), ...weg.filter(id => hat.includes(id) || R[id])]).filter(id => !da.includes(id));
-    const leer = da.filter(id => !R[id]); pr.own = Object.assign({mems: {}}, vor, {chars, off: aus}); inRoster(A, pr, leer);
-    return {neu: neu.length, anders: neu.length + leer.length > 0 || chars.length < hat.length || aus.join() !== nums(vor.off).join()};
-  }
-  // Karten ohne Eintrag kommen mit Standardwerten in den Kader
-  const inRoster = (A, pr, ids) => { for (const id of ids) if (!pr.roster[id]) { const pl = A.PL(id); A.fixRes(pl); pr.roster[id] = pl; } };
-  // Hub -> Simulator. false = geht gerade nicht (ein anderes Fenster hat Neueres, der Team Coach sucht, „Bald in Global“ ist offen): Dann gleich noch einmal
-  function abgleich() {
-    const s = roh(); if (s === stand) return true;
-    const A = api(), o = hub(); if (!A) return false; if (!o || (A.accCur() || {}).com) return true;
-    if (A.locked() || A.S.running || A.soon()) return false;
-    const h = heimat(A), {S} = A;   // die Liste eines anderen Accounts, von vor dem 24.12.2026: Wartet schon eine Suche mit ihren Karten, geht dieser Account auf
-    if (h && h !== A.accCur()) { if (get(QUICK, sessionStorage) || push()) A.switchAccount(h.id); else HFH.ownSwitched(); return true; }
-    if (S.prof === 'mine') { A.syncRoster(); A.aiOwn(); }   // aiOwn legt die Liste beim ersten Mal an: aus dem Kader und den eigenen Teams
-    const r = mische(A, S.profiles.mine, o.chars, o.off); stand = s;
-    if (r.anders) { A.save(); A.renderAll(); }
-    if (r.neu && !get(QUICK, sessionStorage) && !push()) A.toast(de() ? `${r.neu} ${r.neu === 1 ? 'Karte' : 'Karten'} aus „Meine Karten“ dazugenommen` : `${r.neu} ${r.neu === 1 ? 'card' : 'cards'} added from “My cards”`, de() ? 'Profil „Mein Account“' : 'Profile "My account"');
-    return true;
-  }
-  // Simulator -> Hub. an: gehört dir. aus: gehört dir nicht, als Liste (hier abgewählt) oder als Frage je Karte (steht nicht in der eingelesenen Datei)
-  if (window.HFH) {
-    HFH.ownSync = () => { try { abgleich(); } catch (e) { console.warn('scantake own', e); } };
-    HFH.ownTold = (an, aus) => {
-      const A = api(), o = hub(); if (!A || !o || (A.accCur() || {}).com) return;
-      const frage = typeof aus === 'function', weg = frage ? nums(o.chars).filter(aus) : nums(aus), da = nums([...o.chars, ...an]).filter(id => !weg.includes(id)), neues = roh() !== stand;
-      hubSet(o, da, nums([...nums(o.off), ...(frage ? [] : weg)])); if (!neues) stand = roh();   // neues: Was der Hub noch zu sagen hat, holt der nächste Abgleich
-    };
-    // Ein anderer Account ist offen, vor = der bis eben (switchAccount in ui.js). Ohne vor: Die Liste gehört noch keinem oder einem anderen
-    HFH.ownSwitched = vor => {
-      const A = api(), o = hub(), cur = A && A.accCur(); if (!o || !cur || cur.com || eigene(A).length < 2) return;
-      const von = heimat(A, vor), mine = A.S.profiles.mine;
-      if (von === cur) { if (o.acc !== cur.id) hubSet(o, o.chars, o.off, cur.id); setTimeout(check, 50); return; }   // zurück aus einem geteilten Konto: Was inzwischen im Hub dazukam, gilt jetzt auch hier
-      const alt = von && profil(A, von); if (alt) { mische(A, alt, o.chars, o.off); A.saveAccounts(); }
-      hubSet(o, nums((mine.own || {}).chars || karten(A, mine)), (mine.own || {}).off, cur.id); stand = roh();   // nur eingestellte zählen dort auch so, als „kennt der Simulator“
-    };
-  }
-  // „In den CC-Simulator übernehmen“ auf „Meine Karten“: Danach zählen hier genau diese Karten
-  const push = () => { const p = get('hfh:own:push'); return p && hub() && (+p.t || 0) > (+get('hfh:own:done') || 0) ? p : null; };
-  function takeOwn() {
-    const p = push(); if (!p) return false;
-    const A = api(); if (!A) return false; if (A.locked()) return again(500);
-    toMine(A); const {S} = A, mine = S.profiles.mine, ids = nums(hub().chars).filter(id => A.ch(id)); A.syncRoster();
-    // taken off on "Meine Karten": he no longer counts, on no page and not for the collection bonds, also when he is set up (own.off, 23.12.2026)
-    mine.own = Object.assign({mems: {}}, mine.own || {}, {chars: ids, off: nums([...nums((mine.own || {}).off), ...karten(A, mine)]).filter(id => !ids.includes(id))});
-    mine.roster = mine.roster || {}; inRoster(A, mine, ids);
-    try { localStorage.setItem('hfh:own:done', JSON.stringify(+p.t)); } catch (e) {}
-    A.save(); A.renderAll();
-    A.toast(de() ? `${ids.length} eigene ${ids.length === 1 ? 'Karte' : 'Karten'} übernommen` : `${ids.length} own ${ids.length === 1 ? 'card' : 'cards'} taken over`, de() ? 'Profil „Mein Account“' : 'Profile "My account"');
-    return true;
-  }
+  // Die Liste gehört einem anderen deiner Accounts als dem, der hier offen ist (zwei Fenster, ein älterer Speicherstand): Ab jetzt zeigt der Hub die Karten von diesem.
+  // Wartet noch eine Übergabe, geht es zuerst in den Account, zu dem sie gehört (toMine)
+  function richte() { const A = api(); if (!A || !da() || A.locked() || A.soon() || team() || get(QUICK, sessionStorage)) return; const h = wem(A), c = A.accCur(); if (h && c && !c.com && h.id !== c.id) A.ownWechsel(); }
 
   // Sofort ein Team aus den eigenen Karten suchen: {t, reg: gl oder jp, ohne Angabe bleibt die Region, opp: gegen diesen Boss-Typ, ohne Angabe gegen den eingestellten}.
   // Wie bei einem Team wartet es, bis der Rahmen zu sehen ist und nichts mehr rechnet
@@ -331,19 +274,15 @@
     const q = get(QUICK, sessionStorage); if (!q || asked === q.t) return false;
     if (q.seen || Date.now() - (+q.t || 0) > 15 * 60 * 1000) { merk(); return false; }   // seen: Das Fenster ging vor dem Neuladen schon auf
     const A = api(); if (!A) return false; if (!document.documentElement.getClientRects().length) return again(150); if (rechnet(A)) return again(500);
-    toMine(A, q.reg); HFH.ownSync();
-    asked = q.t; merk(Object.assign({}, q, {seen: 1})); A.setNav('lineup'); A.bestDlg({start: true, opp: q.opp});   // das Fenster lädt vielleicht noch und nimmt den Merker selbst weg: solange er da ist, warten Rundgang und Neuigkeiten
+    toMine(A, q.reg); asked = q.t; merk(Object.assign({}, q, {seen: 1})); A.setNav('lineup'); A.bestDlg({start: true, opp: q.opp});   // das Fenster lädt vielleicht noch und nimmt den Merker selbst weg: solange er da ist, warten Rundgang und Neuigkeiten
     return true;
   }
 
-  const da = () => { if (!document.documentElement.getClientRects().length) return false; try { return window.top.document.hasFocus(); } catch (e) { return document.hasFocus(); } };
-  function check() {
-    // Im Hintergrund wartet der Abgleich, sonst fragt ein zweites Fenster ohne Not, welcher Stand gelten soll
-    try { if (da() && !abgleich()) again(1000); } catch (e) { console.warn('scantake own', e); }
-    try { takeOwn(); } catch (e) { console.warn('scantake push', e); } try { takeTeam() || takeQuick(); } catch (e) { console.warn('scantake team', e); }
-  }
-  addEventListener('storage', e => { if (((e.key === TEAM || e.key === QUICK) && e.storageArea === sessionStorage) || e.key === 'hfh:own:push' || e.key === OWN) setTimeout(check, 50); });
-  addEventListener('focus', check); document.addEventListener('visibilitychange', check); addEventListener('resize', () => { clearTimeout(sicht); sicht = setTimeout(check, 100); }); let sicht = 0;   // resize: der Hub zeigt diesen Rahmen gerade wieder
+  function check() { try { richte(); zeig(); } catch (e) { console.warn('scantake own', e); } try { takeTeam() || takeQuick(); } catch (e) { console.warn('scantake team', e); } }
+  addEventListener('storage', e => { if (e.key === OWN || !e.key) nochmal(50); if ((e.key === TEAM || e.key === QUICK) && e.storageArea === sessionStorage) setTimeout(check, 50); });
+  addEventListener('focus', check); document.addEventListener('visibilitychange', check);
+  // Der Hub zeigt diesen Rahmen gerade wieder: gleich mit der neuen Liste, nicht erst, wenn schon jemand klickt
+  let sicht = 0; addEventListener('resize', () => { try { zeig(); } catch (e) { console.warn('scantake own', e); } clearTimeout(sicht); sicht = setTimeout(check, 100); });
   // nach dem Start der Seite (Profil geladen)
   let n = 0; const t = setInterval(() => { if (api() || ++n > 60) { clearInterval(t); check(); const A = api(); if (A && A.qtPut) A.qtPut(); } }, 250);   // qtPut: ein Team, das vor dem Neuladen gefunden wurde
 })();

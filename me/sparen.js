@@ -480,13 +480,14 @@
     return R;
   }
 
-  // Skill-Summen aus den Spielern des CC-Simulators ("Mein Account"). "Meine Karten" legt dort Standardspieler an: Level 80, alle Skills voll,
-  // ohne Memory und Potentials. Das ist keine Angabe des Spielers, also gelten seine Kopien als unbekannt
-  function rosterSk(ro) {
-    const m = new Map();
+  // Skill-Summen aus den Spielern des CC-Simulators ("Mein Account"). Manche stehen dort nur mit Standardwerten: Level 80, alle Skills voll,
+  // ohne Memory und Potentials. Das ist keine Angabe des Spielers, also gelten seine Kopien als unbekannt. Nach dem ersten Speichern dort heißt „keine Potentials“ {buff: {}} statt null.
+  // spiel: Das Konto kommt aus dem Spiel, dann stimmen die Stufen immer
+  function rosterSk(ro, spiel) {
+    const m = new Map(), ohne = p => !p || !(p.set4 || p.set2 || Object.values(p.buff || {}).some(v => +v) || (p.slots || []).some(Boolean));
     for (const k in ro || {}) {
       const q = ro[k], x = q && (q.skill || q.skills); if (!x) continue;
-      const t = (+x.S1 || 0) + (+x.S2 || 0) + (+x.S3 || 0) + (+x.S4 || 0), std = t === MAXSK && !q.memory && !q.pot && (+q.lv || 80) === 80;
+      const t = (+x.S1 || 0) + (+x.S2 || 0) + (+x.S3 || 0) + (+x.S4 || 0), std = !spiel && t === MAXSK && !(q.memory && q.memory.id) && ohne(q.pot) && (+q.lv || 80) === 80;
       if (t && !std) m.set(+(q.id || k), t);
     }
     return m;

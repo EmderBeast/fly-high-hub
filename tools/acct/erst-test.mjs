@@ -64,4 +64,14 @@ for (const [name, down] of [["die Sicherung", /POST .*backups$/], ["das Lesen de
 { reset(); const d = await device(HERE, "dev"); await d.start(/POST .*backups$/); await d.wait(30); d.down = null; await d.api().sync(); await d.wait(1);
   ok(account(TEAM) === "Geräte-Team" && d.asked === 1 && backups().length === 2 && JSON.parse(backups()[1].data)[TEAM] === "Konto-Team", "Stand des Geräts gewählt, „Jetzt abgleichen“ holt es nach: beide alten Stände sind gesichert"); }
 
+// „Meine Karten“ auf beiden Seiten: ohne Frage zusammengelegt. Je Karte zählt, was zuletzt gesagt wurde, auch „habe ich nicht“, und zwei verschiedene Spielkonten werden nie gemischt
+const KARTEN = "hfh:own", karten = async (konto, geraet) => { reset(); raw.prepare(`INSERT INTO items (uid, k, v, rev, t) VALUES ('d1', ?, ?, 1, 1)`).run(KARTEN, JSON.stringify(konto));
+  const d = await device({ [KARTEN]: JSON.stringify(geraet) }, "acc"); await d.start(null); await d.wait(6); const a = d.M.get(KARTEN), l = JSON.parse(a); return { d, eins: a === account(KARTEN), chars: l.chars.join(), off: (l.off || []).join(), acc: l.acc }; };
+{ const alt = { v: 1, t: 5, chars: [1, 2, 3, 7], off: [4, 9], acc: "a1" }, neu = { v: 1, t: 9, chars: [3, 4, 5], off: [2, 8], acc: "a1" };
+  for (const [name, x] of [["das Gerät ist neuer", await karten(alt, neu)], ["das Konto ist neuer", await karten(neu, alt)]])
+    ok(!x.d.asked && x.eins && x.chars === "1,3,4,5,7" && x.off === "2,8,9" && x.acc === "a1", `Karten auf beiden Seiten, ${name}: vereinigt, die spätere Wahl zählt, Abgewähltes bleibt abgewählt (${x.chars} | ${x.off})`);
+  const x = await karten({ v: 1, t: 5, chars: [1, 2] }, { v: 1, t: 9, chars: [2, 3], acc: "a1" }); ok(!x.d.asked && x.eins && x.chars === "1,2,3" && !x.off, `eine Liste von früher (ohne Abgewählte) verliert keine Karte (${x.chars})`);
+  const y = await karten({ v: 1, t: 9, chars: [1, 2], off: [3], acc: "g2" }, { v: 1, t: 5, chars: [3, 4], acc: "a1" }); ok(!y.d.asked && y.eins && y.chars === "1,2" && y.off === "3" && y.acc === "g2", `zwei verschiedene Spielkonten: es gilt die spätere Liste, gemischt wird nichts (${y.chars}, ${y.acc})`);
+  const z = await karten({ v: 1, t: 5, chars: "kaputt" }, { v: 1, t: 9, chars: [1] }); ok(!z.d.asked && z.eins && z.chars === "1", `eine kaputte Liste im Konto kostet die Karten des Geräts nicht (${z.chars})`); }
+
 console.log(bad ? `\n${bad} Fehler` : "\nalles ok"); process.exitCode = bad ? 1 : 0;

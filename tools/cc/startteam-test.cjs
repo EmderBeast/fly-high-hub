@@ -27,7 +27,7 @@ require('./uebergabe.cjs')(require('playwright').chromium, ({ open, ready, ok, D
   const punkte = p => p.evaluate(() => parseFloat(document.querySelector('.qt-res b').textContent.replace(/[^\d.]/g, ''))), kam = p => warte(p, () => { const S = HFH.ccApi().S; return S.result && !S.running && S.teams[S.cur].hub; });
   // die kleinste Schrift, die in einem Stück der Seite zu sehen ist
   const schrift = (p, s) => p.evaluate(s => { const w = document.createTreeWalker(document.querySelector(s), NodeFilter.SHOW_TEXT); let k = 99; while (w.nextNode()) { const e = w.currentNode.parentElement; if (w.currentNode.data.trim() && e.getClientRects().length && !e.closest('.vh')) k = Math.min(k, parseFloat(getComputedStyle(e).fontSize)); } return k; }, s);
-  const mine = p => p.evaluate(() => { const m = HFH.ccApi().S.profiles.mine; return { chars: ((m.own || {}).chars || []).slice().sort((a, b) => a - b), kader: Object.keys(m.roster || {}).length, voll: Object.values(m.roster || {}).filter(r => r.memory || r.pot).length }; });
+  const mine = p => p.evaluate(() => { const A = HFH.ccApi(), m = A.S.profiles.mine; return { chars: [...A.ownIds(m)].sort((a, b) => a - b), kader: Object.keys(m.roster || {}).length, voll: Object.values(m.roster || {}).filter(r => r.memory || r.pot).length }; });
 
   return [
     // 1) Der große Knopf ohne ein einziges Team: Fenster, Suche, Ergebnis, übernehmen, weiter suchen
@@ -56,7 +56,7 @@ require('./uebergabe.cjs')(require('playwright').chromium, ({ open, ready, ok, D
     async () => {
       const alt = [1101, 1105, 5201], neu = KARTEN.slice(0, 12), { c, p } = await open({ 'hfh:own': { v: 1, t: 1, chars: neu }, 'hfh-cc-sim-v1:profiles': { mine: { teams: [], roster: {}, own: { chars: alt, mems: {} } } } }, '/cc/index.html', merker()); await ready(p);
       ok(await warte(p, () => document.querySelector('#qtDlg .progress'), null, 15000), 'der Merker öffnet das Fenster und sucht sofort los'); ok(await p.evaluate(() => sessionStorage.getItem('hfh:quick') === null), 'der Merker ist danach weg');
-      const m = await mine(p), soll = [...new Set(alt.concat(neu))].sort((a, b) => a - b); ok(m.chars.join() === soll.join() && m.kader >= neu.length, `Karten kommen dazu, keine fällt weg (${m.chars.length} von ${soll.length}, ${m.kader} im Kader)`);
+      const m = await mine(p), soll = [...new Set(alt.concat(neu))].sort((a, b) => a - b); ok(m.chars.join() === soll.join() && !m.kader, `Karten kommen dazu, keine fällt weg, und niemand bekommt erfundene Werte (${m.chars.length} von ${soll.length}, ${m.kader} im Kader)`);
       // früh nehmen
       const einTeam = () => warte(p, () => { const b = document.querySelector('#qtTake'); return b && !b.disabled; }, null, 60000); await einTeam(); await p.click('#qtTake'); await kam(p); const s = await team(p);
       ok(s.start === 6 && !(await text(p)) && s.ids.every(id => soll.includes(id) || nr.includes(id)), 'mitten in der Suche nehmen geht ' + JSON.stringify([s.name, s.start, s.avg])); const n = s.reiter; await p.waitForTimeout(1200); ok((await team(p)).reiter === n && !(await text(p)), 'danach kommt nichts mehr nach');
