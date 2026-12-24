@@ -153,7 +153,9 @@ if (!isMainThread) {
     // Ersatz, wenn die Karte fehlt: jede Karte der Position mit fertigem Meta-Build (nur Start-Sechs und Libero)
     if (!(TEAM.bench || []).some(x => x.id === id)) jobs.push((async () => {
       if (done.has('bud:' + id)) return;
-      const cands = D.characters.filter(c => c.pos === ch.pos && !ids.includes(c.id) && M.builds[c.id] && onSrv(c.id));
+      // jeder Spieler nur einmal: keine zweite Karte eines Spielers, der schon auf dem Feld oder der Bank steht
+      const person = n => String(n).replace(/\s*\(.*\)\s*$/, '').trim(), taken = new Set(all.filter(q => q.id !== id).map(q => person(D.charById[q.id].name)));
+      const cands = D.characters.filter(c => c.pos === ch.pos && !ids.includes(c.id) && !taken.has(person(c.name)) && M.builds[c.id] && onSrv(c.id));
       const rough = await Promise.all(cands.map(async c => [c.id, (await measure({k: 'b', per: PER.screen, id, swap: M.builds[c.id]})).d]));
       const keep = rough.sort((a, b) => b[1] - a[1]).slice(0, 3).map(x => x[0]);
       const top = (await Promise.all(keep.map(async cid => Object.assign({id: cid}, await measure({k: 'b', per: PER.fine, id, swap: M.builds[cid]}))))).sort((a, b) => b.d - a.d);

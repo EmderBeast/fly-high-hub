@@ -291,7 +291,8 @@ for (const t of TEAMS) {
   for (const t of TEAMS) for (const id of t.ids) {
     const v = {6: 0}; for (let n = 1; n <= 5; n++) { const r = t.M[`reso:${id}:${n}`]; if (r) v[r.R] = r.d; }
     const lv = Object.keys(v).map(Number).sort((a, b) => a - b);
-    for (let i = 1; i < lv.length; i++) { const g = v[lv[i]] - Math.max(...lv.slice(0, i).map(n => v[n])); const k = id + ':' + lv[i]; if (g > (best[k] || {g: 0}).g) best[k] = {id, R: lv[i], g}; }
+    for (let i = 1; i < lv.length; i++) { if (lv[i] - lv[i - 1] > 1) continue;   // ohne die Stufe davor gemessen ist es kein Sprung
+      const g = v[lv[i]] - Math.max(...lv.slice(0, i).map(n => v[n])); const k = id + ':' + lv[i]; if (g > (best[k] || {g: 0}).g) best[k] = {id, R: lv[i], g}; }
   }
   const top = Object.values(best).sort((a, b) => b.g - a.g), per = [];
   for (const x of top) if (per.filter(y => y.id === x.id).length < 2 && per.length < 6) per.push(x);
