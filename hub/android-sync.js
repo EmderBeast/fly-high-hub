@@ -76,11 +76,12 @@
     const saver = prefix + "on", paused = () => !id() && read(saver) || "";
     function noted() { if (id()) write(saver, enabled() ? id() : null); }
     function forget() { for (const k of ["", ":asked"]) write(saver + k); }
+    const silent = () => window.HFHAccount?.on === false;   // the Hub does not answer
     // The app hands an account over after every login in the game. The window comes by itself at most once in 30 days per Hub
     // account (or guest), once a week when saving has stopped; in between the line only stands in the account window.
     function ask() {
       const off = paused(), k = (off ? saver : key()) + ":asked", last = Number(read(k)) || 0;
-      if (!off && window.HFHAccount?.on === false) return render();   // the Hub does not answer: nobody can sign in now
+      if (!off && silent()) return render();   // nobody can sign in now
       if (Math.abs(Date.now() - last) < (off ? 7 : 30) * 864e5) return render();
       show(k);
     }
@@ -113,7 +114,7 @@
       ready.then(() => {
         if (setting() === "off") return;
         error = "";
-        remember({owner:id(), data});
+        remember({owner:id() || (silent() ? paused() : ""), data});   // most likely still signed in: sent when the Hub is back
         if (enabled()) send();
         else ask();
       });

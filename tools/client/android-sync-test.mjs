@@ -273,11 +273,16 @@ assert.equal(accounts.list.length,3,"no duplicate profile after login");
   assert.equal(await login(hub), 1, "saving was on: said that it does not work now");
   assert.match(hub.html(), /or the Hub does not answer/);
   later();
-  for (let i = 0; i < 3; i++) {   // the network comes and goes: once a week, not for every short failure
-    user = {id:"d"}; delete win.HFHAccount; hub = await page(); count();
+  for (let i = 0; i < 3; i++) {   // the network comes and goes: once a week, not for every short failure, and nothing is lost
+    sent = posts.length;
+    user = {id:"d"}; delete win.HFHAccount; hub = await page();
+    assert.deepEqual([posts.length, posts.at(-1).account, count()], [sent + 1, "d", 0], "the Hub is back: saved without asking");
     user = null; hub = await page(); win.HFHAccount = {on:false}; later(1);
     assert.equal(await login(hub), 0);
   }
+  sent = posts.length; user = {id:"x"}; delete win.HFHAccount; hub = await page();
+  assert.equal(posts.length, sent, "somebody else: not sent");
+  user = {id:"d"}; hub = await page(); user = null; hub = await page(); win.HFHAccount = {on:false}; count();
   later(4); assert.equal(await login(hub), 1);
   delete win.HFHAccount;
   // nobody wants to be reminded of an account they no longer use: it can be turned off without signing in
