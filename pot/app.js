@@ -568,7 +568,7 @@
     S.open.add(id);
     if (!shown().includes(c)) { S.q = ''; S.pos = 'all'; S.role = 'all'; S.school = ''; S.ver = 'all'; $('#q').value = ''; renderFilters(); }
     render();
-    const el = document.querySelector(`.card[data-id="${id}"]`); if (el) setTimeout(() => el.scrollIntoView({ block: 'start' }), 50);
+    HFHJump(() => document.querySelector(`.card[data-id="${id}"]`));
   }
   // Merker der Hülle: seit 20.12.2026 in sessionStorage (eigener Tab), ältere Hülle schreibt noch localStorage
   const ss = { get(k) { try { return sessionStorage.getItem(k) || ''; } catch (e) { return ''; } }, set(k, v) { try { sessionStorage.setItem(k, v); } catch (e) {} } };

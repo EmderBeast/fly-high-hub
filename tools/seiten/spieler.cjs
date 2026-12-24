@@ -35,7 +35,9 @@ module.exports = (X, url) => {
   const tiles = (p) => {
     const T = [], c = p.cc, k = p.peak, m = p.mem.cc, r = p.reso;
     const line = (x, reg) => `<span class="pg-line">${rank(x.t)}<span><b>${reg}</b> ${pct(x.v)} of the best team</span></span>`;
-    if (c.gl || c.jp) T.push(`<div class="h-card pg-tile cc"><span class="h-over">Club Contest</span>${c.gl ? line(c.gl, "Global") : ""}${c.jp ? line(c.jp, "Japan") : ""}</div>`);
+    // Neuere Bestteams als die Tierliste: der lange Hinweis steht über der Liste (listen.cjs)
+    const seit = (reg, name) => { const N = c[reg] && X.since[reg]; return N ? `<span class="h-cp">${name}: compared with the best teams before ${dot(N.date)}, today’s are ${N.from} to ${N.to} % stronger.</span>` : ""; };
+    if (c.gl || c.jp) T.push(`<div class="h-card pg-tile cc"><span class="h-over">Club Contest</span>${c.gl ? line(c.gl, "Global") : ""}${c.jp ? line(c.jp, "Japan") : ""}${seit("gl", "Global")}${seit("jp", "Japan")}</div>`);
     if (k && (k.a || k.d)) T.push(`<div class="h-card pg-tile peak"><span class="h-over">Peak Challenge</span>${[["a", "Attack"], ["d", "Defense"]].filter(([s]) => k[s]).map(([s, n]) => `<span class="pg-line">${rank(pkSide(k[s]))}<span><b>${n}</b> ${sign(k[s].v)} points win rate</span></span>`).join("")}</div>`);
     if (m) T.push(`<div class="h-card pg-tile"><span class="h-over">Best memory (Club Contest)</span>${m.matters ? `<span class="pg-mem">${memPic(m.best)}<b>${memLink(m.best)}</b></span>${m.low ? `<span class="h-cp">At tier 1 better: ${memLink(m.low)}</span>` : ""}` : `<b>Any memory works</b><span class="h-cp">It barely changes the score, use one you already have.</span>`}</div>`);
     if (r.cc || r.peak) T.push(`<div class="h-card pg-tile"><span class="h-over">How much resonance?</span>${r.cc ? `<span class="h-cp">Club Contest</span><b>${r.cc.v}</b>` : ""}${r.peak ? `<span class="h-cp">Peak Challenge</span><b>${r.peak.v}</b>` : ""}</div>`);

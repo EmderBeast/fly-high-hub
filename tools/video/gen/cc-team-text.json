@@ -31,5 +31,12 @@
   "S1": "More Power Attack, more when tired; loses max stamina each round",
   "R2": "From the bench: team recovers 8 stamina every round",
   "R4": "In the lineup: team base stats +5 %"
+ },
+ "5701": {
+  "R4": "Versatile Attacks always crit and count as Ultimates; his Ultimates raise Strength and Spirit 40 %"
+ },
+ "5104": {
+  "S3": "Ultra Spike raises team Power and Quick Attack 5 %; spike power +100 % on cooldown",
+  "R2": "On court: team Basic Stats +10 % when Ever-Evolving Block is ready again, max 30 %"
  }
 }
