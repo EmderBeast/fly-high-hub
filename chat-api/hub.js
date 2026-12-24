@@ -9,7 +9,7 @@ let HUB = null;
 function load(DATA) {
   if (!HUB) {
     HUB = DATA;
-    for (const c of HUB.chunks) { c._k = " " + norm(c.keys); c._t = norm(c.text); c._tt = new Set(words(c.title).filter((w) => !STOP.has(w))); c._tn = [...c._tt].filter((w) => !/^\d+$/.test(w)).length; if (c.weak) c._weak = words(c.weak); if (c.solo) c._solo = words(c.solo); if (c.weak || c.solo) c._hard = words(c.keys).filter((w) => !(c._weak || []).includes(w) && !(c._solo || []).includes(w)); if (c.kind === "list") { c._kw = words(c.keys); c._tw = words(c.title); c._t1 = c.title.toLowerCase(); } if (c.kind === "finding") { c._kw = words(c.keys); c._ph = (c.phrases || []).map((x) => ` ${words(x).join(" ")} `); } if (c.kind === "bond") c._of = ((c.title.match(/\(bond: (.*)\)$/) || [])[1] || "").split(" + "); }
+    for (const c of HUB.chunks) { c._k = " " + norm(c.keys); c._t = norm(c.text); c._tt = new Set(words(c.title).filter((w) => !STOP.has(w))); c._tn = [...c._tt].filter((w) => !/^\d+$/.test(w)).length; if (c.weak) c._weak = words(c.weak); if (c.solo) c._solo = words(c.solo); if (c.weak || c.solo) c._hard = words(c.keys).filter((w) => !(c._weak || []).includes(w) && !(c._solo || []).includes(w)); if (c.kind === "list") { c._kw = words(c.keys); c._tw = words(c.title); c._t1 = c.title.toLowerCase(); } if (c.kind === "finding") { c._kw = words(c.keys); c._ph = (c.phrases || []).map((x) => ` ${words(x).join(" ")} `); c._need = (c.need || []).map((x) => new RegExp(x)); } if (c.kind === "bond") c._of = ((c.title.match(/\(bond: (.*)\)$/) || [])[1] || "").split(" + "); }
     HUB._df = new Map();
     // Web-Fassung: Wortverzeichnis, damit eine Suche nicht alle 3 MB Text durchgehen muss (Cloudflare rechnet CPU-Zeit knapp).
     // Ein Suchwort hat keine Leerzeichen, also gilt: txt.includes(t) <=> ein Wort des Textes enthält t,
@@ -21,6 +21,9 @@ function load(DATA) {
     HUB._schools = HUB.chunks.filter((c) => c.kind === "school" && / \(school\)$/.test(c.title)).map((c) => c.title.replace(/ \(school\)$/, ""));
     // jede Karte mit Namen, Variante ("winter sports") und Seltenheit
     HUB._cards = HUB.chunks.filter((c) => c.kind === "player").map((c) => { const [, n, v = ""] = c.title.match(/^([^(]*)(?:\((.*)\))?/); return { title: c.title, who: words(n), v: words(v), r: ((c.text.match(/^[^–\n]*– (SP|UR|SSR|SR|R|N) /) || [])[1] || "").toLowerCase() }; });
+    // Wie ein Bond oder eine Kollektion heißt ("Perfect Chemistry"), ohne Artikel. Nicht dabei: ein einzelnes Wort, der Name einer Fassung ("Blazing Beach") und "KARASUNO's Setter", das fragt eher nach dem Spieler
+    for (const c of HUB.chunks) if (c.kind === "bond" || c.kind === "collection") { const n = words(c.title.replace(/ \((bond|collection):.*$/, "")).filter((w, i) => i || w !== "the"); if (n.length > 1 && !HUB._cards.some((p) => p.v.join(" ") === n.join(" ")) && !HUB._schools.some((x) => n.includes(words(x)[0]))) c._name = ` ${n.join(" ")} `; }
+    for (const c of HUB.chunks) if (c.kind === "memory") c._for = words(c.title).filter((w) => HUB._names.has(w));
     // wen ein Eintrag im Titel nennt: für Funde und für die Themen einer Karte (TOPIC). Bei Funden auch, welche Karten es genau sind: "Tanaka (SSR)"
     for (const c of HUB.chunks) if (c.kind === "finding" || c.kind === "player" || TOPIC.some((x) => x.kind.test(c.kind))) c._who = words(c.title).filter((w) => HUB._names.has(w));
     for (const c of HUB.chunks) if (c.kind === "finding") {
@@ -116,15 +119,29 @@ const inList = (list, t) => { const s = t.replace(ENDING, "$1"); return list.inc
 // word = Wort der Frage, kind = Art des Eintrags, rule = Wort im Titel einer Regel dazu, also = was die Frage noch nennen muss, one = nur bei einem genannten Spieler, alone = nur ohne anderes Thema
 // ("Korai memory tier 5" fragt nach der Memory). Dazu gehören alle Suchformen, die web-regeln.md dem Modell nennt ("<name> CC tier test", "<name> CC potentials
 // why", "<name> peak meta role", "<name> Peak value for Global"), und "best team for Korai WS": sein eigenes Bestteam steht im CC tier test
+// GIVES: "does Shirabu BB give team morale", "what buffs does Yaku give the team" fragt nach seinen Skills, nicht nach einem Team mit ihm (not = dann gilt das Thema nicht)
+// (Bei zwei Namen geht es meist darum, ob sie zusammenpassen: GIVE1 muss dabei stehen. NOTKIT = Partner, Builds und Wertung haben eigene Einträge,
+// BESIDE = "who works best with Shirabu" auch, "does Kita heal with his skills" nicht. HOWQ = "wie spiele ich Lev": seine Karte und sein eigenes Bestteam)
+const GIVE1 = /\b(gives?|gibt|geben|heals?|heilt|buffs?|debuffs?|boosts?|starkt|raises?|increases?|erhoht|shortens?|verkurzt|lowers?|reduces?|senkt|removes?|entfernt)\b/;
+const NOTKIT = /\b(partner\w*|duos?|combos?|combinations?|kombi\w*|synerg\w*|pair\w*|builds?|building|coach\w*|trainer\w*|alternativ\w*|substitute|ersatz\w*|replac\w*|instead|statt|strong\w*|stark\w*|good|gut\w*|bad|schlecht\w*|better|besser\w*|best|beste\w*|ratings?|rated|score|meta|viable|useful|brauchbar)\b/;
+const BESIDE = (H, q) => [...q.matchAll(/\b(?:with|without|mit|ohne|neben|next to) (?:(?:my|the|mein\w*|dem|der) )?([^\s-]+)/g)].some((m) => H._names.has(bare(H, m[1])));
+const HOWQ = /\b(how (to|do i|should i|can i)|where (to|do i|should i)|wie|wo) (use|play|put|run|spiele?n?|benutze?n?|nutze?n?|stelle?n?|setze?n?)\b/;
+const MORALE = /\bteam ?moral\w*/g, GIVES = { test: (q) => /\b(gives?|gibt|geben|brings?|bringt|heals?|heilt|buffs?|boosts?|starkt|raises?|increases?|erhoht)\b.*\b(teams?|teammates?|mitspielern?)\b/.test(q) || (q.search(MORALE) >= 0 && !TEAMW.test(q.replace(MORALE, ""))) };
+// SETQ = nach dem Potential-Set gefragt ("which set gives Lev the most power"), nicht nach dem Zuspiel ("who sets for Hinata", "what set skill does Kageyama have")
+const SETQ = /\b(which|what|best|good|right|welche[srn]?|beste[srn]?|gute[srn]?|richtige[srn]?) ((cc|peak|potential) )?sets?\b(?! (skill|ult|power|stat|type|buff|value|wert))|\bset bonus\b|\bpotential sets?\b|^(?!.*\b(who|wer)\b).*\bsets? (for|fur)\b/;
+const POTQ = new RegExp(SETQ.source + "|\\b(main|sub) ?stats?\\b|\\bcrit\\w* (or|oder|vs|versus)\\b|\\b(or|oder|vs|versus) crit|\\b(need\\w*|brauch\\w*|much|viel|enough|genug|builds?)\\b.*\\bcrit"), KITQ = { test: (q) => GIVE1.test(q) && !SETQ.test(q) };
 const TOPIC = [
   { word: /^(resonan[cz]\w*|r[1-6]|dupes?|copies|kopien)$/, kind: /^reso$/, rule: /resonance|\br[1-6]\b/ },
   { word: /^(memor(y|ies|ys)|erinnerung(en)?)$/, kind: /^cc-memtest$/, rule: /memor/ },
   { word: /^(potentials?|potentiale|potis?|substats?|nebenwerte)$/, kind: /^(cc|peak)-pot(why)?$/, rule: /potential/ },
+  // "which set for Lev", "Bokuto crit or power", "how much crit does Korai need": seine Potentials. "does Kita give crit", "what set skill does Kageyama have" nicht
+  { word: /^(sets?|crit\w*|krit\w*|stats?)$/, kind: /^(cc|peak)-pot(why)?$/, rule: /potential/, also: POTQ, not: KITQ },
   { word: /^(role|rolle)$/, kind: /^(peak-why|tiertest)$/ },
   { word: /^value$/, kind: /^(cc|peak)-soon$/, also: /\bglobal\b/ },
   { word: /^(stamina|ausdauer|energy|energie)$/, kind: /^player$/ },
-  { word: /^(teams?|line-?ups?|aufstellung(en)?|teammates?|mitspieler|around|fits?|passt|passen)$/, kind: /^(tiertest|peak-why)$/, one: true },
+  { word: /^(teams?|line-?ups?|aufstellung(en)?|teammates?|mitspieler|around|fits?|passt|passen)$/, kind: /^(tiertest|peak-why)$/, one: true, not: GIVES },
   { word: /^(tiers?|tierlist|tierliste|ranks?|ranking|worth|pull(ing)?|lohnt|ziehen|holen)$/, kind: /^(tiertest|peak-tier)$/, alone: true },
+  { word: /^(strong|stark|viable|useful|usable|brauchbar|rated)$/, kind: /^(tiertest|peak-tier)$/, alone: true }, // "how strong is Bokuto BB in peak"
   // "when does Bokuto SCF come to Global": Die Termine stehen auf seiner eigenen Seite
   { word: /^(when|wann|releas\w*|comes?|coming|kommt|kommen|erschein\w*|datum)$/, kind: /^player$/, alone: true },
 ];
@@ -228,11 +245,12 @@ const PLAINW = new Set("aus only nur mono full around strong stronger top solid 
 
 export function searchWiki(DATA, query, max = 5, now = new Date()) {
   const H = load(DATA); if (!H) return "The wiki data is not available.";
-  const q = without(H, norm(query).replace(/\s+/g, " ").trim()).replace(/\bdate ?(tech|kou?)\b/g, "date kogyo").replace(/^(?=.*\b(?:sp|select|banner)\b)(.*)\bwhich one\b/, "$1which one choose"); // "free SP which one": die Auswahl
+  const q = without(H, norm(String(query).slice(0, 600)).replace(/\s+/g, " ").trim()).replace(/\bdate ?(tech|kou?)\b/g, "date kogyo").replace(/^(?=.*\b(?:sp|select|banner)\b)(.*)\bwhich one\b/, "$1which one choose"); // "free SP which one": die Auswahl
   // "Block-Skill", "SP-Karten", "CC-Team": Steht das Wort so in keinem Schlüssel, zählen seine Teile (vorher: kein einziger Treffer)
   const toks = expand(H, q.split(/\s+/).filter((t) => t && !STOP.has(t)).map((t) => bare(H, t)))
     .flatMap((t) => (t.includes("-") && !hits(H, t).key.size ? t.split("-").filter((x) => x && !STOP.has(x)) : [t]));
   if (!toks.length) return "Empty search.";
+  if (toks.length > 12) toks.splice(0, toks.length, ...new Set(toks)); // Lange Eingaben: jedes Wort zählt einmal
   toks.length = Math.min(toks.length, 24); // ein ganzer Aufsatz als Suche kostet sonst Sekunden
   const res = [], rest = [], N = H.chunks.length;
   // seltene Wörter zählen mehr: "trial" (in wenigen Einträgen) mehr als "specialty" (in fast jedem Spieler)
@@ -248,7 +266,7 @@ export function searchWiki(DATA, query, max = 5, now = new Date()) {
   const named = toks.filter((t) => H._names.has(t)), asked = precise(H, named), names = (c) => asked.some((t) => c._who.includes(t));
   // same = die Karten, auf die alle genannten Namen passen; keine = mehrere Spieler sind genannt
   const same = asked.length ? H._cards.filter((p) => asked.every((a) => p.who.includes(a))) : [], several = asked.length > 1 && !same.length;
-  const parts = toks.flatMap((t) => t.split("-")), said = asked.length ? TOPIC.filter((x) => parts.some((t) => x.word.test(t)) && (!x.also || x.also.test(q)) && !(x.one && several)) : [], topic = said.some((x) => !x.alone) ? said.filter((x) => !x.alone) : said;
+  const parts = toks.flatMap((t) => t.split("-")), said = asked.length ? TOPIC.filter((x) => parts.some((t) => x.word.test(t)) && (!x.also || x.also.test(q)) && !(x.not && x.not.test(q)) && !(x.one && several)) : [], topic = said.some((x) => !x.alone) ? said.filter((x) => !x.alone) : said;
   // Welche Karten eines Namens gemeint sind: nach der Variante ("Tanaka Sakura"), sonst nach der Seltenheit ("Kita SSR"); leer = nichts dazu gesagt
   const rar = toks.filter((t) => t.length > 1 && RARW.has(t)), meant = new Map(asked.map((a) => {
     const l = H._cards.filter((p) => p.who.includes(a)), v = l.filter((p) => p.v.length && p.v.every((w) => parts.includes(w)));
@@ -288,6 +306,7 @@ export function searchWiki(DATA, query, max = 5, now = new Date()) {
   // "cc opponent", "who is the opponent in cc today": der Plan, nicht die Listen, wer den Gegner schwächt
   const said1 = q.split(/[\s-]+/).filter((t) => t && !STOP.has(t)), oppQ = !asked.length && !modePeak && /\b(opponents?|gegner)\b/.test(q) && said1.every((t) => PLANW.test(t) || MODE.test(t) || DATEW.test(t) || FILLW.has(t) || LISTW.has(t));
   if (oppQ) want("Club Contest opponent school of the week", 40);
+  if (asked.length && toks.some((t) => /^(coach|trainer)$/.test(t))) want("Best coaches in Club Contest and Peak", 12); // "which coach for Bokuto": Welcher passt, hängt am Team
   // ("Power or Quick": nur, wenn sonst nichts dasteht. "does the libero receive or block" fragt nach etwas anderem)
   const SPECN = /^(spe[cz]iali?t\w*|power|quick|receive|block)$/, specOnly = toks.every((t) => SPECN.test(t) || FILLW.has(t) || LISTW.has(t));
   if (!team && (SPECVS.test(q) || (specOnly && (toks.every((t) => !SPECN.test(t) || /^spe/.test(t)) ? toks.some((t) => SPECN.test(t)) : /\b(or|oder)\b/.test(q) && toks.filter((t) => SPECN.test(t)).length > 1)))) want("Checked rule: How much does the lineup specialty bring?", 30);
@@ -323,7 +342,7 @@ export function searchWiki(DATA, query, max = 5, now = new Date()) {
   const SIMW = /^(sims?|simulators?|simulation(en)?|simulate)$/;
   if (free && toks.some((t) => SIMW.test(t)) && toks.every((t) => SIMW.test(t) || neutral(t) || /^(accura\w*|genau\w*|correct|right|trust|reliable|guide|page|seite)$/.test(t))) { if (modeCC || !modePeak) want('How to use the page "CC simulator"', 40); if (modePeak || !modeCC) want('How to use the page "Peak simulator"', 39); want("How accurate is the CC simulator?", /accura|genau|correct|trust|reliable/.test(q) ? 50 : 36); }
   if (!asked.length && !team && /\b(beginners?|anfanger\w*|new player|newbie|neuling|einsteiger\w*)\b/.test(q)) { want("Hub video: Beginner start guide", 34); want("Hub video: Welcome to Fly High Hub", 24); }
-  if ((only1 && modePeak) || (free && modePeak && /\b(points?|punkte?n?|rank up|aufsteigen|steigen?|steige|aufstieg|climb\w*)\b/.test(q) && toks.every((t) => neutral(t) || /^(points?|punkte?n?|ranks?|up|aufsteigen|steigen?|steige|aufstieg|climb\w*|fast|faster|schnell\w*|season|saison|many|viele)$/.test(t)))) want("Peak Challenge rules", 40);
+  if ((only1 && modePeak) || (free && modePeak && /\b(rules?|regeln?|points?|punkte?n?|rank up|aufsteigen|steigen?|steige|aufstieg|climb\w*)\b/.test(q) && toks.every((t) => neutral(t) || /^(rules?|regeln?|points?|punkte?n?|ranks?|up|aufsteigen|steigen?|steige|aufstieg|climb\w*|fast|faster|schnell\w*|season|saison|many|viele)$/.test(t)))) want("Peak Challenge rules", 40);
   if (team && BUDGETQ.test(q) && (rival || vsSpec) && !(modePeak && !modeCC)) want(`Hub video: Best CC teams vs every boss + budget swaps (${/\b(jp|japan)\b/.test(q) ? "Japan" : "Global"})`, 50); // das Bestteam gegen den Gegner bleibt vorn
   if (team && BUDGETQ.test(q) && !schools.length && !vsSpec) { want(`Hub video: Best CC teams vs every boss + budget swaps (${/\b(jp|japan)\b/.test(q) ? "Japan" : "Global"})`, modePeak && !modeCC ? 10 : 66); want("Hub video: Beginner start guide", /beginner|anfanger|starter/.test(q) ? 64 : 10); want("Hub video: Complete F2P guide", /f2p|free to play|budget|cheap|gunstig/.test(q) ? 40 : 10); }
   if (teamQ || (team && (rival || vsSpec))) {
@@ -400,9 +419,15 @@ export function searchWiki(DATA, query, max = 5, now = new Date()) {
   }
   // "Who is better, Yaku or Nishinoya?", "Atsumu vs Kageyama": die Bewertung der Genannten, jeder mit seinem eigenen Bestteam. "Lev TE bond": Die Wirkung steht beim Bond
   // (nur bei einem echten Vergleich: "best teammates for Bokuto and Kuroo" und "Bokuto and Kuroo against Nekoma" wollen gemeinsame Teams)
-  const versus = several && !topic.length && !TEAMW.test(q) && /\b(or|oder|vs|versus|better|stronger|besser|starker|staerker)\b/.test(q) && !/\b(teammates?|partner\w*|mitspieler|fits?|passt|passen|with|mit|coach|trainer|bonds?|rotation)\b/.test(q) && !schoolNamed, BOND = /^(bonds?|bindung(en)?)$/, bondQ = asked.length > 0 && toks.some((t) => BOND.test(t)) && toks.every((t) => BOND.test(t) || ofCard(t) || FILLW.has(t) || LISTW.has(t) || MODE.test(t));
+  const versus = several && !topic.length && !TEAMW.test(q) && /\b(or|oder|vs|versus|better|stronger|besser|starker|staerker)\b/.test(q) && !/\b(teammates?|partner\w*|mitspieler|fits?|passt|passen|with|mit|coach|trainer|bonds?|rotation)\b/.test(q) && !schoolNamed, BOND = /^(bonds?|bindung(en)?)$/, bondQ = asked.length > 0 && toks.some((t) => BOND.test(t)) && toks.every((t) => BOND.test(t) || ofCard(t) || FILLW.has(t) || LISTW.has(t) || MODE.test(t) || /^(partners?|members?|mitglied\w*|effects?|effekte?|wirkung|activ\w*|aktiv\w*|stufen?|levels?)$/.test(t));
   // Zwei Namen: der Bond, in dem beide stehen, egal in welcher Fassung ("Nishinoya Tanaka bond")
   const shared = new Set(bondQ && several ? H.chunks.filter((c) => c.kind === "bond" && asked.every((a) => c._of.some((t) => words(t).includes(a)))) : []);
+  // "how much morale does Shirabu BB give", "does Lev TE work from the bench": Eine Karte ist genannt und kein Thema, das einen eigenen Eintrag hat. Die Antwort steht in ihren Skills
+  const howTo = asked.length > 0 && !several && HOWQ.test(q), does = asked.length > 0 && !topic.length && !versus && !bondQ && !vs && !NOTKIT.test(q) && !BESIDE(H, q) && !howTo && (!TEAMW.test(q) || GIVES.test(q)) && (!several || GIVE1.test(q));
+  // "was macht Ukai", "best team for Kurosu": nur ein Coach. "Is Receive Boost Hanamaki good": So heißt die Memory im Spiel ("does Kita boost receive" fragt nach dem Skill)
+  const coachQ = asked.length > 0 && !H._cards.some((p) => asked.some((a) => p.who.includes(a))), verb = q.match(/\b(?:does|do|can|will|kann)\b(.*)\bboost\b/);
+  const boosts = !!verb && words(verb[1]).some((w) => H._names.has(w)), memName = asked.length > 0 && /\b(attack|atk|def|defen[sc]e|offense|power|quick|spike|block|receive|save|set|serve|strength|spirit|awareness|reflex|technique|touch|contact|stats?|dump|stamina|morale) boost\b/.test(q) && !boosts && !/\b(gives?|gibt|geben|event)\b/.test(q);
+  const ver = (String(query).match(/\b\d+\.\d+\.\d+\b/) || [])[0]; // "what changed in 4.63.320"
   const first = new Set(), cand = new Set(); for (const h of TH) { for (const i of h.key) cand.add(i); for (const i of h.txt) cand.add(i); }
   if (LT.length) H.chunks.forEach((c, i) => { if (c.kind === "list") cand.add(i); });
   for (const i of best.keys()) cand.add(i);
@@ -423,12 +448,21 @@ export function searchWiki(DATA, query, max = 5, now = new Date()) {
     // (solo: "Regeln", "ist das verboten", "terms of service" fragen nur dann nach ihm, wenn sonst nichts genannt ist, nicht "stamina rules" oder "how many subs are allowed")
     if (c._hard && !best.has(ci) && !knows(c) && !phr(c) && !toks.some((t) => (t.length > 3 ? c._hard.some((w) => w.startsWith(t)) : c._hard.includes(t)))
       && !(c._solo && !modeCC && toks.some((t) => c._solo.includes(t)) && toks.every((t) => c._solo.includes(t) || (c._weak && c._weak.includes(t)) || FILLW.has(t) || LISTW.has(t) || MODE.test(t)))) continue;
+    // (need: Muster, die alle in der Frage stehen müssen. "team morale per round" will nicht die Regel zu einem einzelnen Bond)
+    if (c.kind === "finding" && !c._need.every((re) => re.test(q))) continue;
     // "allowed substitutions Peak", "how is damage calculated in Peak": Dauer, Score und Gegnerplan des Club Contest helfen da nicht
     if (c.kind === "cc" && modePeak && !modeCC && !best.has(ci)) continue;
     sc += hit === toks.length ? 10 : 0;
     // Wortpaare der Frage hintereinander im Titel/Text ("specialty trial", "school bonus")
     for (const p of PH) if (p.has(ci)) sc += 5;
     if (c.kind === "player") sc += topOf && toks.every((t, i) => TH[i].key.has(ci)) ? 9 : 1;
+    if (does && c.kind === "player" && isOne(c.title)) sc += 26;
+    if (howTo && /^(player|tiertest)$/.test(c.kind) && isOne(baseTitle(c.title))) sc += 14;
+    if (coachQ && c.kind === "coach" && asked.some((a) => c._tt.has(a))) { sc += 30; first.add(c); }
+    if (boosts && /^(memory|event)$/.test(c.kind)) sc -= 14;
+    if (memName && c._for && c._for.some((t) => asked.includes(t))) { sc += 30; first.add(c); }
+    if (c._name && line.includes(c._name)) { sc += 45; first.add(c); }
+    if (ver && c.kind === "changelog" && c.title.includes(` ${ver} `)) { sc += 60; first.add(c); }
     if (c._who && onTopic(c) && names(c)) sc += 14;
     if (c.kind === "cc-memtest" && asked.length && !names(c)) sc -= 6;
     if (versus && /^(tiertest|peak-tier)$/.test(c.kind) && mode(c) && isOne(baseTitle(c.title))) sc += 30;

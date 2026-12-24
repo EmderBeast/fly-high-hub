@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Baut me/data.js für die Seiten "For you", Banner-Rechner und JP-Vorschau (15.12.2026).
+// Baut me/data.js für die Seiten "For you", Banner-Rechner und JP-Vorschau (15.12.2026) und me/karten.js für „Zwei Karten vergleichen“ (23.12.2026).
 // Quelle: cc/index.html (Tierliste v2 = eigenes Bestteam je Karte, Bestteams, Kartenliste), peak/ (Peak-Meta + Ergebnisse),
 // wiki/lib/release.js (Banner Global/JP), reso/data.js (Resonanz-Stufen). Nach jedem neuen CC-/Peak-Stand, Release-Plan oder
 // Resonanz-Lauf neu laufen lassen:   node tools/me/build.cjs
@@ -20,17 +20,23 @@ const cards = {};
 const TAG = { Power: 'p', Quick: 'q', Block: 'b', Receive: 'r' };
 for (const c of C.chars) cards[c.id] = [short(c.name), c.rarity, c.pos, c.school || '', (c.spec || []).map(t => TAG[t] || '').join('')];
 
-// ---- CC: je Karte ihr eigenes Bestteam (Tierliste v2). [id, Rang, Team %, Beitrag %, beste Specialty, Start, Ende, Libero, Hauptangreifer, {opp: Team %}]
+// ---- CC: je Karte ihr eigenes Bestteam (Tierliste v2). [id, Rang, Team %, Beitrag %, beste Specialty, Start, Ende, Libero, Hauptangreifer, {opp: Team %}, Bank]
+// Bank = wer zum Team gehört, aber weder im Start noch am Ende steht: hilft nur von draußen (Sugawara AS, Kunimi SpF) oder kommt für einen Ballwechsel
+// rein und geht wieder (Tanaka in JP). Letztere kennt nur das gemessene Bestteam mit denselben sechs Startern (C.best, mit Wechseln)
 function tierList(list) {
+  const extra = t => { const M = Object.values(C.best || {}).find(b => b.s.join() === t.s.join() && b.li === t.li), e = t.e || t.s;
+    return [...new Set((t.bench || []).concat(M ? (M.subs || []).map(x => x.in).filter(id => !t.s.includes(id) && !e.includes(id)) : []))]; };
   return (list || []).filter(x => x.team && x.team.s).map(x => [x.id, x.t, r1(x.v), r1(x.b), x.best || '', x.team.s, x.team.e || x.team.s, x.team.li || null, x.team.main || null,
-    Object.fromEntries(OPP.filter(o => x.per && x.per[o]).map(o => [o[0], r1(x.per[o][0])]))]);
+    Object.fromEntries(OPP.filter(o => x.per && x.per[o]).map(o => [o[0], r1(x.per[o][0])])), extra(x.team)]);
 }
 const T2 = C.tier2 || {};
 // jpTop: Punkte des stärksten JP-Teams geteilt durch die des stärksten Global-Teams, je Gegner (HFH.BEST_AVG). Beide Listen zählen in
-// Prozent vom stärksten Team ihrer Region; erst damit lassen sie sich vergleichen (me/sparen.js, 23.12.2026).
-const AVG = (C.bestAvg && C.bestAvg.tabs) || {}, jpTop = Object.fromEntries(OPP.map(o => o[0]).filter(o => AVG['b_g_' + o] && AVG['b_jp_' + o])
-  .map(o => [o, Math.round(1000 * AVG['b_jp_' + o].avg / AVG['b_g_' + o].avg) / 1000]));
-const ccOut = { date: T2.date, ver: T2.ver, sim: C.version, gl: tierList(T2.gl), jp: tierList(T2.jp), best: C.best, jpTop };
+// Prozent vom stärksten Team ihrer Region; erst damit lassen sie sich vergleichen (me/sparen.js, 23.12.2026). „Stärkstes Team“ ist dabei das
+// Bestteam, mit dem die Tierliste gerechnet ist, nicht ein neueres: neu sagt, dass es stärkere gibt ({gl: {date, from, to}}, Prozent mehr Punkte).
+const AVG = L.listAvg(C), jpTop = Object.fromEntries(OPP.map(o => o[0]).filter(o => AVG['b_g_' + o] && AVG['b_jp_' + o])
+  .map(o => [o, Math.round(1000 * AVG['b_jp_' + o] / AVG['b_g_' + o]) / 1000]));
+const neu = Object.fromEntries(Object.keys(C.tl3.base).map(reg => [reg, L.listNew(C, reg)]).filter(x => x[1]).map(([reg, { date, from, to }]) => [reg, { date, from, to }]));
+const ccOut = { date: T2.date, ver: T2.ver, sim: C.version, gl: tierList(T2.gl), jp: tierList(T2.jp), best: C.best, jpTop, ...(Object.keys(neu).length ? { neu } : {}) };
 
 // ---- Peak: Angriffs- und Abwehr-Teams der Meta mit einfachem Wert (Siegquote gegen die Teams derselben Region)
 const pf = {}; for (const f of L.PEAK_FILES) { try { pf[f] = rd('peak/' + f); } catch (e) {} }
@@ -57,16 +63,22 @@ const peakOut = { date: P.meta.timeDate || P.meta.date, atk: [], def: [] };
   M.atk.concat(M.def).forEach(t => { const s = t.start || {}; (t.startNames || []).forEach((n, k) => { const id = s[k + 1]; if (id && !cards[id]) cards[id] = [n, '', '', '']; }); });
 }
 
+// ---- Peak-Tierliste (peak/peak-tier-data-v2.js) für „Die stärksten Karten, die dir fehlen“ (scan/app.js): [id, in Global gemessen, Angriff, Abwehr] in Punkten
+// Siegquote über der besten N- oder R-Karte auf demselben Platz. Die Seite hatte bis 24.12.2026 eine eigene Kopie der CC-Tierliste vom 11.11. und gar keine für Peak
+const PT = P.tier, peakTier = PT && { date: PT.date, ver: PT.ver, cut: PT.cut, list: PT.list.map(e => [e.id, e.g ? 1 : 0, e.a ? r1(e.a.v) : null, e.d ? r1(e.d.v) : null]) };
+
 // ---- Banner (Global + JP), Termine je SP/UR-Karte
 const REL = L.wikiVar(rd('wiki/lib/release.js'), 'HFH_REL') || { gl: [], jp: [], chars: [] };
 const now = new Date(), iso = d => d.toISOString().slice(0, 16);
 const from = iso(new Date(now - 45 * 864e5));
-const ban = b => [b.s, b.e, b.kind, { de: b.name && b.name.de, en: b.name && b.name.en }, b.c || []];
+// Alle Zeiten hier in UTC. In den Spieltabellen steht Global schon in UTC, Japan aber in japanischer Zeit (UTC+9, wie EVOFF in wiki/lib/wiki.js)
+const ban = off => b => [...[b.s, b.e].map(t => t && iso(new Date(t + off))), b.kind, { de: b.name && b.name.de, en: b.name && b.name.en }, b.c || []];
 const relOut = {
   made: REL.made,
-  gl: (REL.gl || []).filter(b => b.e >= from).map(ban),
-  jp: (REL.jp || []).map(ban),
-  chars: (REL.chars || []).map(c => [c.id, c.gl || '', c.jp || '', c.inGl ? 1 : 0]),
+  gl: (REL.gl || []).filter(b => b.e >= from).map(ban('Z')),
+  jp: (REL.jp || []).map(ban('+09:00')),
+  // Nakashima (UR) hat keinen Tag im Release-Plan, stand in Japan aber auf Bannern: dann zählt der Beginn des ersten
+  chars: (REL.chars || []).map(c => [c.id, ...['gl', 'jp'].map(r => c[r] || (REL[r] || []).filter(b => (b.c || []).includes(c.id)).map(b => b.s.slice(0, 10)).sort()[0] || ''), c.inGl ? 1 : 0]),
   glPlan: C.glRelease
 };
 
@@ -102,8 +114,23 @@ const steps = {
 // ---- "Welche SP soll ich nehmen?" (23.12.2026): was EINE Kopie bringt, je nach Größe des Kontos (tools/me/wahl-messen.cjs)
 const pick = opt('tools/me/wahl.json');
 
-const out = { made: iso(now).slice(0, 10), cards, cc: ccOut, peak: peakOut, rel: relOut, swap, steps, pick };
+const out = { made: iso(now).slice(0, 10), cards, cc: ccOut, peak: peakOut, peakTier, rel: relOut, swap, steps, pick };
 const js = '// erzeugt von tools/me/build.cjs – nicht von Hand ändern\nwindow.HFHME = ' + JSON.stringify(out) + ';\n';
 fs.mkdirSync(path.join(ROOT, 'me'), { recursive: true });
 fs.writeFileSync(path.join(ROOT, 'me', 'data.js'), js);
 console.log('me/data.js', (js.length / 1024).toFixed(0) + ' KB', '| CC gl', ccOut.gl.length, 'jp', ccOut.jp.length, '| Peak atk', peakOut.atk.length, 'def', peakOut.def.length, '| Banner gl', relOut.gl.length, 'jp', relOut.jp.length);
+
+// ---- „Zwei Karten vergleichen“ (#me/compare): eigene kleine Datei, die nur diese Seite nachlädt (rund 5 KB gepackt; wiki/lib/hfh-data.js hätte 117 KB)
+// c = {id: [Name, Version, Specialties, Grundwerte auf Level 80 in der Reihenfolge von st, Bond-ids, Specialties in JP (nur wenn dort mehr)]}, b = {id: [Name, Karten]}
+{
+  const H = L.wikiVar(rd('wiki/lib/hfh-data.js'), 'HFH_RAW'), jpc = (L.wikiVar(rd('wiki/lib/wiki.js'), 'HFH_JPCHG') || {}).chars || {}, st = ['Serve', 'Block', 'Set', 'Quick Attack', 'Power Attack', 'Save', 'Receive'];
+  if (H) {
+    const low = s => s.replace(/\b([A-Z][A-Z'’-]+)\b/g, w => w[0] + w.slice(1).toLowerCase()), c = {}, b = {};
+    for (const x of H.characters) { const m = /^(.*?)\s*\(([^()]+)\)\s*$/.exec(x.name); c[x.id] = [low(m ? m[1] : x.name), m ? low(m[2]) : '', x.specialty || [], st.map(k => (x.lv80 || {})[k] || 0), x.bonds || []];
+      const jp = ((jpc[x.id] || {}).spec || []).filter(q => !c[x.id][2].includes(q)); if (jp.length) c[x.id].push(c[x.id][2].concat(jp)); }
+    for (const x of H.bonds) b[x.id] = [low(x.name), x.chars || []];
+    const k = '// erzeugt von tools/me/build.cjs – nicht von Hand ändern\nwindow.HFHKARTEN = ' + JSON.stringify({ st, c, b }) + ';\n';
+    fs.writeFileSync(path.join(ROOT, 'me', 'karten.js'), k);
+    console.log('me/karten.js', (k.length / 1024).toFixed(0) + ' KB', '| Karten', Object.keys(c).length, 'Bonds', Object.keys(b).length);
+  }
+}

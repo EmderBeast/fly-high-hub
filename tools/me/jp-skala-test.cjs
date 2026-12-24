@@ -5,7 +5,8 @@
      Sports) brachten "+60 %", obwohl das Konto schon ein Team mit 82 % hatte.
    - 100 % ist in der JP-Liste das stärkste Team in Japan, und das macht etwa 1,65-mal so viele Punkte wie das stärkste in Global.
    Geprüft wird:
-   - der Umrechnungswert in me/data.js gehört zu den Punkten der Bestteams im CC-Simulator
+   - der Umrechnungswert in me/data.js gehört zu den Punkten der Bestteams, mit denen die beiden Tierlisten gerechnet sind (nicht zu neueren),
+     und die Seiten erfahren, wenn es neuere gibt
    - kleinstes Beispiel: eigenes Team 80 %, JP-Team mit der neuen Karte 60 %
    - mit Bestteams als Konto verspricht kein Plan mehr, als das beste Team mit diesen Karten schafft
    - eine Datendatei ohne den Umrechnungswert rät eher zu wenig als zu viel
@@ -26,8 +27,15 @@ const NOW = new Date(Math.max(...D.rel.gl.filter(b => b[2] === 'SP').map(b => Da
 const f1 = v => v.toFixed(1);
 
 // ---------------------------------------------------------------- 1. Umrechnung
-const L = require('./lib.cjs'), avg = L.cc(rd('cc/index.html')).bestAvg.tabs, top = D.cc.jpTop || {};
-ok(['r', 'p', 'q', 'b'].every(o => Math.abs(top[o] - avg['b_jp_' + o].avg / avg['b_g_' + o].avg) < 0.001), `Punkte JP : Global je Gegner ${JSON.stringify(top)}`);
+const L = require('./lib.cjs'), C = L.cc(rd('cc/index.html')), avg = L.listAvg(C), top = D.cc.jpTop || {}, neu = Object.keys(C.tl3.base).filter(g => L.listNew(C, g));
+ok(['r', 'p', 'q', 'b'].every(o => Math.abs(top[o] - avg['b_jp_' + o] / avg['b_g_' + o]) < 0.001), `Punkte JP : Global je Gegner ${JSON.stringify(top)}, mit den Bestteams der Tierliste`);
+ok(neu.every(g => D.cc.neu && D.cc.neu[g] && D.cc.neu[g].to > 0) && Object.keys(D.cc.neu || {}).every(g => neu.includes(g)), neu.length ? `neuere Bestteams seit der Tierliste: ${JSON.stringify(D.cc.neu)}` : 'Tierliste und Bestteams gehören zusammen');
+// ein neues Global-Bestteam darf die JP-Karten nicht abwerten: Die Global-Liste zählt weiter in Prozent des Teams davor
+{ const B = C.tl3.base.gl, mach = (neuV, avgV) => { const X = JSON.parse(JSON.stringify(C)); X.tl3.neu.gl = { date: '1.1.2027', from: 5, to: 9, v: {}, avg: {} };
+    for (const k in B) { X.bestAvg.tabs[k].v = B[k] + 2; X.bestAvg.tabs[k].avg = avg[k] * 1.5; X.tl3.neu.gl.v[k] = B[k] + neuV; X.tl3.neu.gl.avg[k] = [B[k] + avgV, avg[k]]; } return X; };
+  const wirft = X => { try { L.listAvg(X); return false; } catch (e) { return /TL3_NEW\.gl/.test(e.message); } }, ohne = mach(2, 0); delete ohne.tl3.neu.gl;
+  ok(JSON.stringify(L.listAvg(mach(2, 0))) === JSON.stringify(avg), 'ein neues Bestteam ändert die Umrechnung nicht, solange die Tierliste noch mit dem alten rechnet');
+  ok(wirft(ohne) && wirft(mach(1, 0)) && wirft(mach(2, -1)), 'fehlt TL3_NEW oder gehört es zu anderen Fassungen, bricht der Bau ab, statt still falsch zu rechnen'); }
 
 // ---------------------------------------------------------------- 2. Kleinstes Beispiel: 1 = Karte, die es in Global noch nicht gibt
 const OWN = [11, 12, 13, 14, 15, 16], P4 = v => ({ r: v, p: v, q: v, b: v });

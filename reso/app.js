@@ -8,6 +8,7 @@
 (function () {
   'use strict';
   const R = window.RESO, TX = window.RESO_TXT || { gl: {}, jp: {} };
+  const { SK, tc, short, pv, fill, lvDiff, text } = window.HFHReso;   // reso/lib.js, teilt sich die Seite mit „Zwei Karten vergleichen“ (me/vergleich.js)
   const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
   const ls = { get(k, d) { try { const v = localStorage.getItem(k); return v == null ? d : v; } catch (e) { return d; } }, set(k, v) { try { localStorage.setItem(k, v); } catch (e) {} } };
   const ss = { get(k) { try { return sessionStorage.getItem(k); } catch (e) { return null; } }, set(k, v) { try { sessionStorage.setItem(k, v); } catch (e) {} } };
@@ -18,14 +19,10 @@
   const num = (v, d = 1) => { const r = Math.round(v * 10 ** d) / 10 ** d; return (Number.isInteger(r) ? String(r) : r.toFixed(d)).replace('.', de ? ',' : '.'); };
   const pc = (v, d = 0) => num(v, d) + (de ? ' %' : '%');
   const sg = (v, d = 1) => { const r = Math.round(v * 10 ** d) / 10 ** d; return (r > 0 ? '+' : r < 0 ? '−' : '±') + num(Math.abs(r), d); };   // nach dem Runden: nie "−0"
-  const tc = s => String(s || '').replace(/\b([A-Z][A-Z'’-]+)\b/g, w => w[0] + w.slice(1).toLowerCase());
   const TL_COL = { S: '#ff7f7f', A: '#ff9f7f', B: '#c97f34', C: '#e2bb45', D: '#ffff7f', E: '#dfff7f', F: '#bfff7f', L: '#b8c7d9' };   // wie die CC-Tierliste
-  const SK = ['S1', 'S2', 'S3', 'S4'];
   const CH = id => R.chars[id] || { n: String(id), v: '', pos: '', rar: '', img: '' };
   const img = c => c.img ? '../cc/' + c.img : '';
-  // Kurznamen wie in der Community: Nachname + Kürzel der Version (ScF = School Festival, SpF = Sports Festival …)
-  const VAB = { 'winter sports': 'WS', 'winter break': 'WB', 'school festival': 'ScF', 'term-end': 'TE', 'fireworks festival': 'FF', 'sports festival': 'SpF', 'after-school': 'AS', 'blazing beach': 'BB', halloween: 'HW', 'school flag': 'Flag', 'kitagawa daiichi': 'Kitagawa Daiichi' };
-  const nm = id => { const c = CH(id); return tc(c.n).split(' ').pop() + (c.v ? ' ' + (VAB[String(c.v).toLowerCase()] || c.v) : ''); };
+  const nm = id => short(CH(id));
   const nmR = id => { const c = CH(id); return nm(id) + (c.v ? '' : ' ' + c.rar); };
   const relIdx = id => window.hfhRelIdx ? window.hfhRelIdx(id) : id;
 
@@ -38,17 +35,11 @@
   const CLS = () => [T('Kann warten', 'Can wait'), T('Lohnt sich', 'Worth it'), T('Pflicht', 'Must')];
   const clsTag = c => `<span class="gl c${c}"><i>${c === 2 ? '▲▲' : c === 1 ? '▲' : '–'}</i>${CLS()[c]}</span>`;
   const tierTag = t => `<span class="tr" style="background:${TL_COL[t] || '#b8c7d9'}">${t === 'L' ? 'Li' : t}</span>`;
-  // Urteil in einem Satz
-  const verdict = x => x.flat ? T('Resonanz fast egal', 'Resonance hardly matters') : x.en <= 1 ? T('R1 reicht', 'R1 is enough') : x.en === 2 ? T('R2 reicht', 'R2 is enough') : x.en === 3 ? T('Braucht R3', 'Needs R3')
-    : x.en === 4 ? T('Braucht R4', 'Needs R4') : x.en === 5 ? T('Braucht R5', 'Needs R5') : T('Braucht alles (R6)', 'Needs everything (R6)');
+  const verdict = x => window.HFHReso.verdict(x, T);   // Urteil in einem Satz
   const list = () => M === 'peak' ? R.peak : R.cc[S.reg] || [];
 
   // ---------------------------------------------------------------- Texte: Skill und Resonanz-Effekt mit Zahlen
-  const txt = (id, k) => { const g = (TX.gl[id] || {})[k]; if (!g) return null; const j = M === 'cc' && S.reg === 'jp' ? (TX.jp[id] || {})[k] : null; return { n: g.n, d: g.d, p: j || g.p }; };
-  const pv = (p, lv) => { const a = String(p).split('/'); return a[Math.min(a.length, lv || a.length) - 1]; };
-  const fill = (s, lv) => s ? String(s.d || '').replace(/\{(\d+)\}/g, (m, i) => s.p[i] == null ? m : pv(s.p[i], lv)).replace(/^\[Lv\.\d+\]:\s*/, '').replace(/\\n|\n/g, ' ') : '';
-  // Was sich an einem Skill zwischen zwei Stufen ändert: die Zahlen, die je Stufe wachsen
-  const lvDiff = (s, a, b) => !s ? '' : s.p.map((p, i) => i === 0 || !String(p).includes('/') ? null : pv(p, a) === pv(p, b) ? null : `${pv(p, a)} → ${pv(p, b)}`).filter(Boolean).join(', ');
+  const txt = (id, k) => text(TX, id, k, M === 'cc' && S.reg === 'jp');
 
   // ---------------------------------------------------------------- Skala (Zeile): sechs Stufen, Balken = Stärke, darunter Wert
   function scale(x) {
@@ -92,8 +83,6 @@
   const CAUSE = {
     'jp:2701:4': ['<b>Grund:</b> Kitas R4 gibt den Mitspielern nach jeder Ult 10 Ausdauer zurück (in echten Matches belegt). In seinem Bestteam spielt Sugawara (Winter Sports) zu, und dessen Careful Set gibt +150 % Power nur, solange der Angreifer unter 40 Ausdauer hat (Spieltabelle). Mit Kitas R4 bleibt der Hauptangreifer fast immer darüber. Der Verlust entsteht nur gegen Receive (−4,6 %) und Quick (−2,1 %) und nur neben Sugawara (Winter Sports). In Teams ohne ihn ändert R4 im Club Contest nichts.',
       '<b>Reason:</b> Kita\'s R4 gives team mates 10 Stamina back after every ultimate (seen in real matches). His best team has Sugawara (Winter Sports) as setter, whose Careful Set only gives +150% Power while the spiker is below 40 Stamina (game table). With Kita\'s R4 the main attacker stays above that almost all the time. The loss only shows against Receive (−4.6%) and Quick (−2.1%), and only next to Sugawara (Winter Sports). In teams without him R4 changes nothing in Club Contest.'],
-    'jp:1507:4': ['<b>Grund, liegt am Simulator:</b> R4 macht aus einem verfehlten Block mindestens eine Berührung. Der Simulator lässt 43,5 % dieser Bälle danach zum Gegner zurückgehen, der neu angreift, und das kostet den Hauptangreifer Angriffe. Im Spiel bleibt es bei der Berührung: Echte Matches mit dem gleichen Effekt bei Tsukishima (Practice) SR zeigten 7 von 7 Blocks als berührt, keinen als gestoppt, und die Spieltabelle führt beide Effekte mit denselben Werten. Der Verlust kommt also nicht aus dem Spiel. Der Simulator ist hier noch unverändert. Er zeigt sich nur gegen Receive (−5,5 %).',
-      '<b>Reason, a simulator issue:</b> R4 turns a missed block into at least a touch. The simulator then lets 43.5% of these balls go back to the opponent, who attacks again, and that costs the main attacker spikes. In the game the result stays a touch: real matches with the same effect on Tsukishima (Practice) SR showed 7 of 7 blocks as touched and none as stopped, and the game table lists both effects with the same values. So the loss does not come from the game. The simulator is still unchanged here. It only shows against Receive (−5.5%).'],
     'jp:5506:4': ['<b>Grund:</b> Mit R4 startet Konoha mit 4 [Spirited]. Sein S3 (+150 % Reflex und Spirit für die Abwehr eines Mitspielers) braucht aber weniger als 4 Stapel und fällt aus, solange er nicht selbst angreift (Spieltabelle). Dazu geht im Simulator das +50 % Power von Coach Washijo an Konoha statt an Bokuto. Dieser zweite Teil ist im Spiel noch nicht belegt. Der Verlust zeigt sich nur gegen Quick (−12,7 %). Mit angepasstem Team lohnt sich R4: Schlägt Konoha den ersten Angriff selbst und ist Yamiji der Coach, lag das Team mit max Skills im Test 1,8 % über diesem Bestteam.',
       '<b>Reason:</b> with R4 Konoha starts with 4 [Spirited]. His S3 (+150% Reflex and Spirit for a team mate\'s defense) needs fewer than 4 stacks and never fires while he does not attack himself (game table). On top of that the simulator gives Coach Washijo\'s +50% Power to Konoha instead of Bokuto. That second part is not proven in the game yet. The loss only shows against Quick (−12.7%). With an adapted team R4 is worth it: when Konoha takes the first attack himself and Yamiji is the coach, the team with max skills was 1.8% above this best team in the test.']
   };

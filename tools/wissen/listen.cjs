@@ -17,7 +17,7 @@ module.exports = ({ D, release, made, title, fill, card, note, order, notGl }) =
   const add = (t, intro, lines, keys) => {
     if (!lines.length) throw new Error("Liste ohne Karten: " + t);
     const put = (name, l, more) => {
-      const text = `${intro}${more}${l.some((x) => x.includes("→ In the game")) ? " \"→ In the game\" was checked and beats the skill text." : ""}${l.some((x) => x.includes("Global ≈")) ? " Global ≈ date: no fixed day yet, this is the estimate." : ""}\n${l.join("\n")}`;
+      const text = `${intro}${more}${l.some((x) => x.includes("→ In the game")) ? " \"→ In the game\" was checked and beats the skill text." : ""}${l.some((x) => x.includes("Global from ")) ? " \"Global from\" a day after today = not out in Global yet." : ""}${l.some((x) => x.includes("Global ≈")) ? " Global ≈ date: not out in Global yet, no fixed day, this is the estimate." : ""}\n${l.join("\n")}`;
       if (text.length > 9000) throw new Error(`Liste zu lang (${text.length} Zeichen): ${name}`);
       out.push({ kind: "list", max: 9000, title: `List: ${name}`, keys: `${t} ${keys} list liste`.toLowerCase(), text });
     };
@@ -31,7 +31,7 @@ module.exports = ({ D, release, made, title, fill, card, note, order, notGl }) =
     put(`${t} · part 1 of 2`, top, ` Part 1 of 2: ${what[0]}.`); put(`${t} · part 2 of 2`, low, ` Part 2 of 2: ${what[1]}.`);
   };
   // Wann es die Karte in Global gibt: bei SP und UR hängt die Antwort daran, die anderen gibt es in beiden Fassungen
-  const when = (id) => { const r = release.get(id) || {}; return r.gl ? `, Global ${r.gl}` : r.jp ? `, Japan ${r.jp}, Global ≈ ${r.glEst}` : ""; };
+  const when = (id) => { const r = release.get(id) || {}; return r.gl ? `, Global ${r.gl > made ? "from " : ""}${r.gl}` : r.jp ? `, Japan ${r.jp}, Global ≈ ${r.glEst}` : ""; };
   const who = (c) => `${title(c.name)} (${c.rarity}${when(c.id)})`;
   // Für die Übersichten mit vielen Namen: ein Datum nur hinter Karten, die es am Stand der Daten noch nicht in beiden Fassungen gab. Ein Bond geht erst mit seiner letzten Karte
   const later = (id) => day(release.get(id) || {}, made), last = (ids) => ids.map((id) => release.get(id)).filter((r) => r && day(r, made)).sort((a, b) => ((a.gl || a.glEst) < (b.gl || b.glEst) ? 1 : -1))[0], LATER = " A date behind a card = the day it comes out in that version; cards without a date are out in Global and Japan.";
@@ -113,7 +113,7 @@ module.exports = ({ D, release, made, title, fill, card, note, order, notGl }) =
   }
   add("who gives the opponent debuffs: all cards by effect (overview)", `Every card, bond and memory that weakens the opponent, names only.${LATER} What exactly each one does is in the list of its effect (search "who lowers the opponent's block", "… receive", "who weakens the opponent's spikers", "who drains the opponent's stamina", "other debuffs on the opponent").`,
     [`- Block down: ${label(down.block.ids)}.`, `- Receive down: ${label(down.receive.ids)}.`, `- Spikes down: ${label(down.spike.ids)}.`, `- Stamina drained: ${label(down.stamina.ids)}.`, `- Awareness, Strength, Basic Stats, cooldowns, Ultimates, Team Morale: ${label(down.other.ids)}.`,
-      `Labelled as a debuff by the game itself: with the skill tag [Apply Debuff] or [Debuff]: ${label([...new Set(tagged)])}. With the name of the debuff in the text: ${[...byName].sort((x, y) => y[1].size - x[1].size).map(([n, ids]) => `[${n}] ${label(ids)}`).join(". ")}.`,
+      `Labelled as a debuff by the game itself: these are two groups, always name both. Group 1, with the skill tag [Apply Debuff] or [Debuff]: ${label([...new Set(tagged)])}. Group 2, with the name of the debuff in the text: ${[...byName].sort((x, y) => y[1].size - x[1].size).map(([n, ids]) => `[${n}] ${label(ids)}`).join(". ")}.`,
       "Some skills and memories ask whether an opponent \"has a debuff\". By the game tables everything above counts for that, except:", `- counts only in Global: ${label(cards("gl"))}.`, `- counts only in Japan: ${label(cards("jp"))}.`, `- counts in neither version: ${label(cards("none"))}.`, ...(fresh.length ? [`- not checked yet: ${label(fresh)}.`] : [])],
     `${DEB} debuffer debuffers counts count effect effects apply applies labelled labeled label named called name genannt heißt bezeichnet overview übersicht`);
   // Was alle Grundwerte des Gegners senkt oder den Wert seines Ballkontakts, senkt auch Block, Receive und Angriff
