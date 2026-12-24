@@ -204,4 +204,5 @@
   root.HFHDiaEv = { credits, rankRow, srcKey, evKey, build, dia, covers, tickets, render, srcHint, t, inp, cfg, reset: () => { M = null; PL = null; }, tixLine };
   // Der Rechner ist schon geladen (Inline-Skript vor wiki.js): einmal neu rechnen, jetzt wo die Events da sind
   M = null; PL = null; if (root.HFHDiaRe) root.HFHDiaRe();
+  if (root.HFHGacha) root.HFHGacha.refresh();   // der Gacha-Rechner hat schon einmal gerechnet, ohne die Events
 })(typeof window !== "undefined" ? window : globalThis);

@@ -20,6 +20,11 @@ module.exports = (HUB) => {
   const DC = JSON.parse(read("discord/videos.json")).videos, W = {};
   new Function("window", read("wiki/lib/vidmeta.js"))(W);
   const names = (() => { const w = {}; new Function("window", read("wiki/lib/hfh-data.js"))(w); return new Map(w.HFH_RAW.characters.map((c) => [c.id, `${c.name.replace(/\b([A-Z])([A-Z']+)\b/g, (m, a, b) => a + b.toLowerCase())} (${c.rarity})`.replace(") (", ", ")])); })();
+  // Was ein Video falsch sagt (tools/video/korrekturen.json, im Wiki steht dieselbe Zeile über dem Video). Ohne sie nennt der Bot die Zahl aus dem
+  // Video, sobald die Suche nur diesen Eintrag findet (24.12.2026: 775 statt 125 Diamanten je Character Event)
+  const FIX = JSON.parse(read("tools/video/korrekturen.json"));
+  const day = (d) => `${+d.slice(8)} ${MONTH[+d.slice(5, 7) - 1]} ${d.slice(0, 4)}`;
+
   const list = [];
   for (const m of wk.matchAll(/\{ id: "([\w.-]+)", page: "([\w-]+)"(?:, mode: ("\w+"|\[[^\]]*\]))?(?:, cat: "\w+")?(?:, hls: true)?(?:, reg: "(\w+)")?(?:, until: "([\d-]+)")?/g)) { const mode = m[3] ? JSON.parse(m[3]) : null; list.push({ id: m[1], page: mode ? ([].concat(mode)[0] === "cc" ? "ccvideos" : "peakvideos") : m[2], reg: m[4], until: m[5] }); }
   const sp = wk.match(/const SPVID = (\{[^}]*\})/);
@@ -36,7 +41,7 @@ module.exports = (HUB) => {
     const tag = (s) => ((s.els || []).find((e) => e.kind === "tag") || {}).text || "";
     // Simulator-Stand: aus meta, der id oder der ersten Bildzeile ("CC simulator 4.63.298 · long version")
     const ver = (V.meta && V.meta.ver) || (`${v.id} ${tag(V.scenes[0])}`.match(/\b4\.\d+\.\d+/) || [])[0], d = (W.HFH_VIDMETA[v.id] || {}).d;
-    const made = [d && `made on ${+d.slice(8)} ${MONTH[+d.slice(5, 7) - 1]} ${d.slice(0, 4)}`, ver && `with simulator ${ver}`].filter(Boolean).join(" ");
+    const made = [d && `made on ${day(d)}`, ver && `with simulator ${ver}`].filter(Boolean).join(" ");
     const old = "Lineups, ranks and numbers are from that day (simulator averages, real matches vary): where another entry says something else, the other entry is right.";
     const keys = ["video", "videos", "clip", "explained", "youtube", V.title.toLowerCase(), v.id.replace(/[-.]/g, " ")];
     if (v.char) keys.push("sp", "skills", "resonance", "bond", "memory", "release", "global date");
@@ -45,7 +50,7 @@ module.exports = (HUB) => {
     if (/matchguess/.test(v.id)) keys.push("match guess", "prediction", "who wins");
     if (/roadmap/.test(v.id)) keys.push("roadmap", "upcoming", "events", "next banners", "global schedule");
     for (const [k, w] of Object.entries(KW)) if (v.id.startsWith(k)) keys.push(...w);
-    const head = `Video "${V.title}" on Fly High Hub, ${where}: ${url} (English, female voice, by Emder's Fly High Hub${made ? `, ${made}` : ""}${v.until ? `, shown until ${v.until}` : ""}). ${old}`;
+    const head = `Video "${V.title}" on Fly High Hub, ${where}: ${url} (English, female voice, by Emder's Fly High Hub${made ? `, ${made}` : ""}${v.until ? `, shown until ${v.until}` : ""}). ${old}${FIX[v.id] ? `\nCorrected on ${day(FIX[v.id].d)}, this beats the script: ${FIX[v.id].en}` : ""}`;
     const base = { kind: "video", id: v.id, title: `Hub video: ${V.title}`, keys: keys.join(" ") };
 
     // Die Reihe "Every card's skills" liest nur die Skilltexte vor. Die stehen genauer (mit allen Stufen und Korrekturen) beim Spieler

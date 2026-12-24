@@ -419,14 +419,15 @@
   }
   // Beide Tierlisten kommen aus me/data.js, das bei jedem neuen Stand von selbst neu gebaut wird (tools/me/build.cjs). Bis 24.12.2026 lag hier eine eigene Kopie vom 11.11.
   const loadTiers = () => S.tiers || (S.tiers = new Promise(res => { const s = document.createElement('script'); s.src = '../me/data.js'; s.onload = () => res(window.HFHME || null); s.onerror = () => { S.tiers = null; res(null); }; document.head.append(s); }));
-  // Je Modus die acht stärksten Karten, die es schon gibt und die nicht in „Meine Karten“ stehen. CC: nach Rang, darin nach Beitrag; Peak: die bessere Seite zählt
+  // Je Modus die acht stärksten Karten, die es schon gibt und die nicht in „Meine Karten“ stehen. CC: nach Rang, darin nach Beitrag, aber nur mit Beitrag: Sugawara (After-School) hat Rang S,
+  // weil er im stärksten Team kurz mitspielt, mit einer N-Karte an seiner Stelle bliebe es gleich stark. Peak: die bessere Seite zählt
   function missing(D) {
     const now = new Date().toISOString().slice(0, 16), rel = new Map(D.rel.chars.map(c => [c[0], c])), RANG = 'SABCDEF';
     // SP und UR erst ab ihrem ersten Banner, alle anderen gibt es immer
     const out = (id, reg) => { const d = rel.get(id)[reg === 'gl' ? 1 : 2]; return d && d <= now; };
     const want = id => S.byId[id] && !S.own.has(id) && (!rel.has(id) || out(id, 'gl') || (missJP && out(id, 'jp')));
     // neu = in Global schon da, aber noch nicht in der Global-Tierliste. Ihr Wert zählt in Prozent vom stärksten Team in Japan, deshalb stehen sie für sich
-    const gl = new Set(D.cc.gl.map(x => x[0])), top8 = (l, n) => l.filter(x => 'SAB'.includes(x[1]) && want(x[0])).sort((a, b) => RANG.indexOf(a[1]) - RANG.indexOf(b[1]) || b[3] - a[3]).slice(0, n).map(x => ({id: x[0], t: x[1], b: x[3], main: x[8] === x[0]}));
+    const gl = new Set(D.cc.gl.map(x => x[0])), top8 = (l, n) => l.filter(x => 'SAB'.includes(x[1]) && x[3] >= 1 && want(x[0])).sort((a, b) => RANG.indexOf(a[1]) - RANG.indexOf(b[1]) || b[3] - a[3]).slice(0, n).map(x => ({id: x[0], t: x[1], b: x[3], main: x[8] === x[0]}));
     const cc = top8(missJP ? D.cc.jp : D.cc.gl, 8), neu = missJP ? [] : top8(D.cc.jp.filter(x => !gl.has(x[0])), 4);
     const P = D.peakTier, cut = P ? Object.entries(P.cut).sort((a, b) => b[1] - a[1]) : [], tier = v => (cut.find(c => v >= c[1]) || ['F'])[0], top = e => Math.max(e[2] == null ? -99 : e[2], e[3] == null ? -99 : e[3]);
     const peak = P ? P.list.filter(e => 'SAB'.includes(tier(top(e))) && want(e[0])).sort((a, b) => top(b) - top(a)).slice(0, 8).map(e => ({id: e[0], t: tier(top(e)), jp: !e[1], a: e[2], d: e[3], ta: e[2] == null ? '' : tier(e[2]), td: e[3] == null ? '' : tier(e[3])})) : [];
