@@ -10,7 +10,8 @@ a = ap.parse_args()
 TW, TH = 48, 73      # Spiel: Leinwand 234x358
 CW, CH = 48, 72      # CC: Bildrahmen .art (Seitenverhältnis rw 0.66774)
 cc_dir = os.path.dirname(a.cc)
-s = open(a.cc, encoding='utf8').read()
+sys.dont_write_bytecode = True; sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..')); import cc_kapitel
+s = cc_kapitel.ganz(open(a.cc, encoding='utf8').read(), lambda f: open(os.path.join(cc_dir, f), encoding='utf8').read())   # auch was die Seite erst bei Bedarf lädt
 i = s.find('HFH.HALF = '); j = s.find('\n', i)
 HALF = json.loads(s[i + 11:j].rstrip().rstrip(';'))
 i = s.find('"photo":{'); j = s.find('}', i)

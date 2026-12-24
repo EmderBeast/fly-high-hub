@@ -10,7 +10,7 @@
 const fs = require("fs");
 const path = require("path");
 module.exports = (ROOT) => {
-const cc = fs.readFileSync(path.join(ROOT, "cc", "index.html"), "utf8");
+const cc = require("../cc-seite.cjs")((p) => fs.readFileSync(path.join(ROOT, p), "utf8"));
 
 // Spieldaten (Namen von Charakteren und Memories)
 const a = cc.indexOf('id="hfh-data">') + 'id="hfh-data">'.length;

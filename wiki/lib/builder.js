@@ -182,14 +182,14 @@
     // längere Muster zuerst; ein Treffer je Stelle, die Kategorie aus der Gruppe
     parts.sort((a, b) => b[1].length - a[1].length);
     const cats = parts.map((p) => p[0]);
-    const re = new RegExp("(?<![\\p{L}])(?:" + parts.map((p) => "(" + p[1].replace(/\((?!\?)/g, "(?:") + ")").join("|") + ")(?![\\p{L}])", (l === "en" ? "" : "i") + "gu");
+    const re = new RegExp("(^|[^\\p{L}])(?:" + parts.map((p) => "(" + p[1].replace(/\((?!\?)/g, "(?:") + ")").join("|") + ")(?![\\p{L}])", (l === "en" ? "" : "i") + "gu");
     return (FX_RE[l] = { re, cats });
   };
   const fxOn = () => { try { return localStorage.getItem("hfhwiki:fx") === "1"; } catch (e) { return false; } };
   const fxColor = (h, lang) => {
     if (!fxOn()) return h;
     const { re, cats } = fxRe(lang || L());
-    return h.replace(re, (m, ...g) => { const i = g.findIndex((x, k) => k < cats.length && x != null); return i < 0 ? m : `<span class="fx fx-${cats[i]}">${m}</span>`; });
+    return h.replace(re, (m, vor, ...g) => { const i = g.findIndex((x, k) => k < cats.length && x != null); return i < 0 ? m : `${vor}<span class="fx fx-${cats[i]}">${m.slice(vor.length)}</span>`; });   // vor: das Zeichen davor
   };
   // {0} … mit den Werten der gewählten Stufe füllen
   function fill(desc, params, idx) {
