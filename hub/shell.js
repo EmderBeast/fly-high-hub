@@ -162,8 +162,8 @@
   if (store("hfh:lang") === null) store("hfh:lang", "en");   // vor dem ersten Rahmen: alle Apps starten auf Englisch
   const L = () => window.hfhHubLang() === "de" ? "de" : "en";   // Hülle: Deutsch oder Englisch (ES/FR/PT → Englisch)
   const TX = {
-    de: { search: "Suchen: Spieler, Events, Seiten …", searchS: "Suchen", reload: "Neu laden", reloadT: "Aktuelle Seite neu laden", menu: "Menü", home: "Start", lang: "Sprache", pro: "Profi-Ansicht", proS: "Mehr Zahlen und Einstellungen", load: "Lädt …", back: "← Zur Startseite", open: "Öffnen", more: "Weitere Seiten", start: "Gut für den Anfang", areas: "Bereiche", tbShort: "Builder", client: "Client", moreB: "Mehr" },
-    en: { search: "Search: players, events, pages …", searchS: "Search", reload: "Reload", reloadT: "Reload current page", menu: "Menu", home: "Home", lang: "Language", pro: "Pro view", proS: "More numbers and settings", load: "Loading …", back: "← Back to home", open: "Open", more: "More pages", start: "Good to start with", areas: "Sections", tbShort: "Builder", client: "Client", moreB: "More" }
+    de: { h1: "Fly High Hub: Wiki, Team-Simulatoren und Tierlisten für Haikyu!! Fly High", search: "Suchen: Spieler, Events, Seiten …", searchS: "Suchen", reload: "Neu laden", reloadT: "Aktuelle Seite neu laden", menu: "Menü", home: "Start", lang: "Sprache", pro: "Profi-Ansicht", proS: "Mehr Zahlen und Einstellungen", load: "Lädt …", back: "← Zur Startseite", open: "Öffnen", more: "Weitere Seiten", start: "Gut für den Anfang", areas: "Bereiche", tbShort: "Builder", client: "Client", moreB: "Mehr" },
+    en: { h1: "Fly High Hub: wiki, team simulators and tier lists for Haikyu!! Fly High", search: "Search: players, events, pages …", searchS: "Search", reload: "Reload", reloadT: "Reload current page", menu: "Menu", home: "Home", lang: "Language", pro: "Pro view", proS: "More numbers and settings", load: "Loading …", back: "← Back to home", open: "Open", more: "More pages", start: "Good to start with", areas: "Sections", tbShort: "Builder", client: "Client", moreB: "More" }
   };
   // Discord-Einladung (wie wiki.js DISCORD); Texte auch ES/FR/PT, weil der Knopf überall steht.
   // 4. Text = Beschriftung in der Kopfleiste (17.12.2026): „Join Discord“ statt nur „Discord“, weil ein Streamer dort die Anmeldung
@@ -906,7 +906,7 @@
     else if (r && r.id !== "wiki/home") {
       const A = AREAS[r.area], s = sub[cur] || "";
       h = `<a class="lvl1" href="#${r.area}">${A[L()]}</a><span class="sep sep1">›</span>`;
-      if (cur === "wiki" && ART.test(s)) { h += `<a href="#${r.id}">${esc(nm(r))}</a><span class="sep">›</span><span class="cur">${esc(artTitle() || s)}</span>`; }
+      if (cur === "wiki" && ART.test(s)) { h += `<a href="#${r.id}">${esc(nm(r))}</a><span class="sep">›</span><span class="cur">${esc(artTitle() || "…")}</span>`; }
       else h += `<span class="cur">${esc(nm(r))}</span>`;
       const pair = TWIN2[r.id] ? [r.id, TWIN2[r.id]] : TWIN[r.id] ? [TWIN[r.id], r.id] : null;
       const tier = ["wiki/tier-list", "cc/tierlist", "peak/tierlist"].includes(r.id);
@@ -925,11 +925,13 @@
       if (pt) h += `<button type="button" class="pinb" aria-pressed="${!!on}" title="${esc(on ? P.unpinT(pt) : P.pinT(pt))}"><span aria-hidden="true">📌</span><span class="lg">${on ? P.pinned : P.pin}</span></button>`; }
     if (crumbs.__h !== h) { crumbs.__h = h; crumbs.innerHTML = h; }
     document.body.classList.toggle("sub", !!h);
-    const r2 = currentRoute(), title = curArea ? AREAS[curArea][L()] : r2 && r2.id !== "wiki/home" ? nm(r2) : null;
+    const r2 = currentRoute(), title = curArea ? AREAS[curArea][L()] : r2 && r2.id !== "wiki/home" ? (cur === "wiki" && ART.test(sub.wiki || "") && artTitle()) || nm(r2) : null;
     const want = title ? title + " – Fly High Hub" : (L() === "de" ? "Fly High Hub – HFH Wiki, CC-Simulator und Peak Challenge für Haikyu!! Fly High" : "Fly High Hub – HFH Wiki, CC Simulator and Peak Challenge for Haikyu!! Fly High");
     if (document.title !== want) document.title = want;
+    // Hauptüberschrift für Screenreader und Suchmaschinen; Übersichten haben ihre eigene, sichtbare
+    const h1 = document.getElementById("pgH1"), h1T = title || TX[L()].h1; if (h1) { h1.hidden = !!curArea; if (h1.textContent !== h1T) h1.textContent = h1T; }
   }
-  function artTitle() { try { const e = frames.wiki.contentDocument.getElementById("pageTitle"); return e && e.textContent.trim(); } catch (e) { return ""; } }
+  function artTitle() { try { const e = frames.wiki.contentDocument.getElementById("pageTitle"); return e.dataset.art === sub.wiki ? e.dataset.name : ""; } catch (e) { return ""; } }   // leer, solange das Wiki den Artikel noch nicht zeigt
   // Handy-Leiste unten (17.12.2026): Start, CC, Peak, Builder und „Mehr“ (öffnet das Menü mit allen Bereichen)
   function renderBottom() {
     const r = currentRoute(), tbOn = !!r && r.id === TB && !curArea;
@@ -938,8 +940,8 @@
     ["cc-home", "peak-home"].forEach(a => { if (areaShown(a) || a === act) items.push(["#" + a, a, AREAS[a].ico, AREAS[a][L()]]); });
     if (ROUTE[TB] && (!hidden(TB) || tbOn)) items.push(["#" + TB, "tb", ICO[TB], TX[L()].tbShort]);
     const rest = !!act && !items.some(x => x[1] === act);
-    const h = items.map(([href, k, i, n]) => `<a href="${href}"${k === act ? ' class="cur" aria-current="page"' : ""}><i>${i}</i>${esc(n)}</a>`).join("")
-      + `<button type="button" class="bmore${rest ? " cur" : ""}" aria-label="${TX[L()].menu}"><i>☰</i>${TX[L()].moreB}</button>`;
+    const h = items.map(([href, k, i, n]) => `<a href="${href}"${k === act ? ' class="cur" aria-current="page"' : ""}><i aria-hidden="true">${i}</i>${esc(n)}</a>`).join("")
+      + `<button type="button" class="bmore${rest ? " cur" : ""}" title="${TX[L()].menu}"><i aria-hidden="true">☰</i>${TX[L()].moreB}</button>`;
     if (bottom.__h !== h) { bottom.__h = h; bottom.innerHTML = h; bottom.querySelector(".bmore").addEventListener("click", () => document.getElementById("menuBtn").click()); }
   }
   const budget = { gems: 0, tickets: 0, reserve: 0, goal: 140 };
@@ -1043,12 +1045,12 @@
     const t = TX[L()];
     document.documentElement.lang = window.hfhHubLang();
     noteRecent(); renderSide(); renderBar(); fitBar(); renderCrumbs(); renderBottom(); if (curArea) renderArea();
-    const sb = document.getElementById("searchBtn"); document.getElementById("searchLbl").textContent = t.search; sb.title = t.searchS + " (Ctrl+K)"; sb.setAttribute("aria-label", t.searchS);
+    const sb = document.getElementById("searchBtn"); document.getElementById("searchLbl").textContent = t.search; sb.title = t.searchS + " (Ctrl+K)"; sb.setAttribute("aria-label", t.search);
     const rl = document.getElementById("reload"); rl.title = t.reloadT; rl.setAttribute("aria-label", t.reloadT); rl.querySelector(".lg").textContent = " " + t.reload;
     const mb = document.getElementById("menuBtn"); mb.setAttribute("aria-label", t.menu); mb.title = t.menu;
-    bottom.setAttribute("aria-label", t.areas);
+    for (const [e, n] of [[bar, t.areas], [bottom, t.areas], [side, t.menu]]) e.setAttribute("aria-label", n);
     const pb = document.getElementById("prefBtn"); pb.title = PX[L()].title; pb.setAttribute("aria-label", PX[L()].title); document.getElementById("prefLbl").textContent = " " + PX[L()].btn;
-    const db = document.getElementById("dcBtn"); if (db) { db.title = dc()[2]; db.setAttribute("aria-label", dc()[2]); const dl = document.getElementById("dcLbl"); if (dl) dl.textContent = dc()[3]; }
+    const db = document.getElementById("dcBtn"); if (db) { db.title = dc()[2]; db.setAttribute("aria-label", dc()[3]); const dl = document.getElementById("dcLbl"); if (dl) dl.textContent = dc()[3]; }
     document.getElementById("loadTxt").textContent = t.load;
     if (window.HFHSearch && langCache !== L()) { langCache = L(); window.HFHSearch.setLang(L()); }
     fitTop();
@@ -1123,11 +1125,11 @@
     de: { pin: "Anpinnen", pinned: "Angepinnt", pinT: p => `„${p.t}“ anpinnen: steht dann oben auf der Startseite, bei „Für dich“ und in der Leiste`, unpinT: p => `„${p.t}“ lösen`,
       added: t => `📌 Angepinnt: ${t}`, removed: t => `Gelöst: ${t}`, full: `Höchstens ${PIN_MAX} Pins – löse zuerst einen alten`, empty: "Das Team ist noch leer",
       head: "Angepinnt", edit: "↕ Bearbeiten", done: "Fertig", up: "Nach vorne", down: "Nach hinten", rm: "Lösen", more: "Alle Pins verwalten",
-      k: { video: "Video", pot: "Perfekte Potentials", ccteam: "CC-Team", peakteam: "Peak-Team" }, teamOpen: "Angepinntes Team geöffnet" },
+      k: { video: "Video", pot: "Perfekte Potentials", ccteam: "CC-Team", peakteam: "Peak-Team" }, teamOpen: "Angepinntes Team geöffnet", teamFull: "Kein Platz für das angepinnte Team", teamFullS: "Du hast schon 12 Teams. Lösch eins und öffne den Pin noch einmal." },
     en: { pin: "Pin", pinned: "Pinned", pinT: p => `Pin “${p.t}”: it then shows at the top of the home page, in “For you” and in the top bar`, unpinT: p => `Unpin “${p.t}”`,
       added: t => `📌 Pinned: ${t}`, removed: t => `Unpinned: ${t}`, full: `At most ${PIN_MAX} pins – unpin an old one first`, empty: "The team is still empty",
       head: "Pinned", edit: "↕ Edit", done: "Done", up: "Move earlier", down: "Move later", rm: "Unpin", more: "Manage all pins",
-      k: { video: "Video", pot: "Perfect potentials", ccteam: "CC team", peakteam: "Peak team" }, teamOpen: "Pinned team opened" }
+      k: { video: "Video", pot: "Perfect potentials", ccteam: "CC team", peakteam: "Peak team" }, teamOpen: "Pinned team opened", teamFull: "No room for the pinned team", teamFullS: "You already have 12 teams. Delete one and open the pin again." }
   };
   const short = (s, n) => { s = String(s || ""); return s.length > n ? s.slice(0, n - 1) + "…" : s; };
   function fnv(s) { let h = 0x811c9dc5; for (let i = 0; i < s.length; i++) h = Math.imul(h ^ s.charCodeAt(i), 16777619); return (h >>> 0).toString(36); }
@@ -1205,9 +1207,10 @@
         const i = S.teams.findIndex(x => x && JSON.stringify(x.team) === j);
         if (i >= 0) A.switchTeam(i);
         else {
-          const T = JSON.parse(j); A.migrateTeam(T); A.fixMems(T);
+          const T = JSON.parse(j); A.migrateTeam(T); A.fixMems(T); A.applyRoster(T, S.roster);   // wie in jedem eigenen Reiter: die Charaktere mit ihren Werten von heute
           let k = S.teams.length;
-          if (k >= A.TEAM_MAX) { k = S.cur; S.teams[k] = { name, team: T }; } else S.teams.push({ name, team: T });
+          // 23.12.2026: mit 12 Teams in den ersten leeren Reiter; vorher hat der Pin das offene Team überschrieben und die Charaktere auf den Stand von damals zurückgesetzt
+          if (k >= A.TEAM_MAX) { k = S.teams.findIndex(x => !A.isFixedTab(x) && !A.teamMembers(x.team).length); if (k < 0) { A.toast(PN[L()].teamFull, PN[L()].teamFullS); return; } S.teams[k] = { name, team: T }; } else S.teams.push({ name, team: T });
           A.save();
           if (k === S.cur) { S.team = T; S.teamName = name; A.save(); A.renderAll(); } else A.switchTeam(k);
         }
@@ -1229,7 +1232,7 @@
   const attrs = p => `data-pin-h="${esc(p.h)}" data-pin-k="${esc(p.k)}" data-pin-t="${esc(p.t)}"${p.img ? ` data-pin-img="${esc(p.img)}"` : ""}`;
   const pinBtn = (p, cls) => { const on = pinHas(p.id), P = PN[L()]; return `<button type="button" class="hubpin${cls ? " " + cls : ""}" ${attrs(p)} aria-pressed="${on}" title="${esc(on ? P.unpinT(p) : P.pinT(p))}" aria-label="${esc(on ? P.unpinT(p) : P.pinT(p))}">📌</button>`; };
   const fromEl = b => { const h = b.dataset.pinH, k = b.dataset.pinK || "page"; return { id: h, h, k, t: b.dataset.pinT || h, img: b.dataset.pinImg || "" }; };
-  let pinEdit = false;
+  let pinEdit = false, artSeen = "";
   function panelHtml() {
     const pins = pinList(), P = PN[L()]; if (!pins.length) return "";
     const it = (p, i) => `<div class="hp-it" data-pid="${esc(p.id)}"><button type="button" class="hp-go" data-pinopen="${esc(p.id)}" title="${esc(p.t)}">${p.img ? `<img src="${esc(p.img)}" alt="" loading="lazy">` : `<i aria-hidden="true">${pinIco(p)}</i>`}<span><b>${esc(short(p.t, 48))}</b><small>${esc(pinSub(p))}</small></span></button>${pinEdit ? `<span class="hp-ed"><button type="button" data-pinmv="-1" data-pid="${esc(p.id)}" title="${P.up}" aria-label="${P.up}"${i ? "" : " disabled"}>▲</button><button type="button" data-pinmv="1" data-pid="${esc(p.id)}" title="${P.down}" aria-label="${P.down}"${i < pins.length - 1 ? "" : " disabled"}>▼</button><button type="button" data-pinrm="${esc(p.id)}" title="${P.rm}" aria-label="${P.rm}: ${esc(p.t)}">✕</button></span>` : ""}</div>`;
@@ -1249,8 +1252,9 @@
     if (!d || !d.body) return;
     if (!d.__hubPin) { d.__hubPin = 1; d.addEventListener("click", pinClick, true); }
     if (id === "wiki") {
+      if (artTitle() !== artSeen) { artSeen = artTitle(); renderCrumbs(); }   // der Artikel steht: Name in Titel, Überschrift und Pfad nachtragen
       const s = sub.wiki || "", h1 = ART.test(s) && d.querySelector("h1.wk-h1");
-      if (h1 && !h1.querySelector(".hubpin")) { const t = artTitle() || h1.textContent.trim(); h1.insertAdjacentHTML("beforeend", pinBtn({ id: "wiki/" + s, h: "wiki/" + s, k: "art", t, img: artImg() }, "big")); }
+      if (h1 && !h1.querySelector(".hubpin")) { const t = artTitle() || h1.textContent.trim(); h1.insertAdjacentHTML("beforeend", pinBtn({ id: "wiki/" + s, h: "wiki/" + s, k: "art", t, img: artImg() }, "big")); h1.setAttribute("aria-label", t); }   // sonst liest ein Screenreader den Hinweis des Knopfes als Teil der Überschrift vor
       d.querySelectorAll("button[data-vplay]").forEach(b => {
         if (b.parentNode.classList.contains("hp-vwrap")) return;
         const v = b.dataset.vplay, spans = b.querySelectorAll(":scope > span"), t = (spans[1] && spans[1].textContent.trim()) || v;

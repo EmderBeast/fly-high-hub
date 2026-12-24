@@ -12,7 +12,7 @@ Wiki, CC-Simulator und Peak Challenge für Haikyu!! Fly High auf einer Seite, vo
 - Läuft als statische Seite auf Cloudflare Pages (kein Build-Schritt, Ausgabeordner `/`).
 - Jeder Push auf `main` ist nach etwa einer Minute live.
 
-Hinweis: `wiki/_pack/img0.js` ist hier leer, die Wiki-Bilder liegen als echte Dateien in `wiki/img/`.
+Hinweis: `wiki/_pack/img0.js` ist hier leer und wird nicht mehr geladen, die Wiki-Bilder liegen als echte Dateien in `wiki/img/`.
 
 Nach jedem neuen CC-Stand einmal `python3 tools/cc-schlank.py` laufen lassen: holt die eingebetteten Bilder aus `cc/index.html` nach `cc/img/x/` und drei große Teile nach `cc/data/`, die erst bei Bedarf laden: den Potential-Guide-Text (beim Öffnen des Guides), die Liste „Was ist neu“ (beim Öffnen der Seite oder wenn das Neuigkeiten-Fenster etwas zeigt) und die 3D-Ansicht des Matches (beim Einschalten von 3D). Das Skript sagt, was es gefunden hat; steht dort „Code-Stellen nicht gefunden“, bleibt der Teil eingebettet und das Skript muss an den neuen Stand angepasst werden. Achtung: Kleine Korrekturen, die direkt in `cc/index.html` gemacht wurden (z. B. Handy-Layout, Übersetzungen), gehen bei einem neuen Stand vom PC verloren, wenn sie dort nicht auch eingebaut sind. Spart gut die Hälfte der Ladezeit, ändert keine Werte. Für Peak entsprechend `tools/peak-schlank.py`.
 
@@ -25,6 +25,22 @@ Wiki und Match Guess umgestellt (22.12.2026, Emder: „Beide umstellen“): `wik
 
 ## Nur-Hub-Stellen aus der Prüfung von außen (22.12.2026)
 In `cc/index.html` nach einem neuen CC-Stand erhalten: kein Zähler am Knopf „Best teams“ (`pf()`), Team Coach ohne sechs Starter ohne „Weiter“ (`noTeam` in `aiHtml`). In `peak/index.html`: Reiter „Beispielteam“ beim ersten Besuch (`isExample`).
+
+## Cheers ziehen, Potential-Rechner, Sammlungs-Bonds, Teamsuche (23.12.2026)
+Alles nur im Hub (`cc/index.html`, dazu `cc/scantake.js` und `cc/i18n/pt.js`), nicht aus dem Simulator-Repo. Tests in `tools/cc/`, Playwright wie die anderen dort.
+- **Fenster „Team Cheer“:** ziehen mit Maus und Finger (`cwDown` … `cwUp`), Antippen wie vorher. `cheer-dnd-test.cjs`
+- **Potential-Rechner:** Reihenfolge nach dem Spiel aus 30 Matches (`rcPlay`, `rcFacts`), Schnellwahl zum Weglassen (`rcLessHtml`), „Nur Inventar | Mit ausgerüsteten Teilen“ mit den Trägern je Reiter (`rcGearHtml`, `rcEquip`), „Alle Potentials ablegen“ mit Rückgängig (`invUnequipTeam`). `potrechner-test.cjs`
+- **Sammlungs-Bonds:** Welche Karten zählen, sagt nur `collWho()` (Team, Inventar, Haken im Team Coach; dort Abgewähltes steht in `own.off`, gesetzt über `aiMark`). `sammlungsbonds-test.cjs`
+- **Matches im Hintergrund** (Fähigkeiten, Coach-Vergleich, Team Coach) teilen sich dieselben Worker. Neue Rechnungen nur über `spRun` starten, nie `onmessage` eines Workers selbst setzen, sonst mischen sich die Ergebnisse. `matchpool-test.cjs`
+- **Team Coach, mehrere Wechsel zusammen** (Phase L in `aiStart`): ab „Mittel“ werden drei Aufstellungen weiterverfolgt, bei „Niedrig“ eine.
+- **„?“ bei den fertigen Teams:** Zahlen darin erscheinen nur, solange sie zum Stand des Teams gehören, und verschwinden sonst still. Nach jedem neuen Team `node tools/cc/warum-daten.cjs --pruefen`; ohne `--pruefen` rechnet es Coach-Vergleich und Substats neu.
+
+## Wiki: was wann lädt (23.12.2026)
+Die Startseite ist für die meisten Besucher die erste Seite, darum holt sie nur, was sie zeigt. Alles andere kommt mit seiner Seite nach (dort steht so lange „Lädt …“, nach einem Fehler ein Knopf).
+- Lader `HFHLade` oben in `wiki/index.html`: Liste `PLAN` (Unterseite → ihre Dateien). **Eine neue Datei, die nur einzelne Seiten brauchen, dort eintragen, nicht als `<script>`.** Der Motor `wiki/lib/engine.js` lädt erst für die Team-Wertung (`motor()` in `wiki/lib/builder.js`), der Video-Abspieler beim ersten Start eines Videos.
+- `node tools/wiki/leicht.cjs` baut Auszüge: `wiki/lib/werte.js` (kleine Rechnungen aus dem Motor), `wiki/lib/hfh-kern.js` (was die Startseite aus `hfh-data.js` und `events.js` zeigt) und `wiki/lib/tr-kern-*.js` (dieselben Texte aus `tr-game.js` und `events.js`, je Sprache eine Datei). Nach neuen Spieldaten oder einem neuen Motor neu bauen, läuft auch in `discord.yml` mit. Zeigt die Startseite einmal mehr Spieldaten, das Feld dort in `KERN` eintragen; bis dahin lädt sie von selbst die vollen Daten.
+- Neue Bilder auf der Startseite brauchen nichts Besonderes: `bilderSpaeter()` in `wiki/lib/wiki.js` lädt, was weit unter dem Fenster liegt, erst beim Blättern. Das große Bild oben bekommt `fetchpriority="high"`.
+- `node tools/hub/leicht-wiki-test.cjs` (läuft bei allen Prüfungen mit) wird rot, wenn die Startseite wieder schwer wird, und prüft Lade-Zustände, Ausfälle, ohne Netz und die Auszüge.
 
 ## Chat "Frag den Bot"
 

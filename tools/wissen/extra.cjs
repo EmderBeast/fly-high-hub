@@ -1,5 +1,5 @@
 // Einträge je Charakter aus den Teilen des Hubs, die nicht im Wiki stehen (für search_wiki): Peak-Tierliste mit Begründung,
-// Peak-Potentials, Rolle in den Meta-Teams, „Bald in Global“ (CC und Peak), Resonance-Ziel und Memory, ganze Peak-Meta-Teams,
+// Peak-Potentials, Rolle in den Meta-Teams, „Bald in Global“ (CC und Peak), ganze Peak-Meta-Teams,
 // CC-Zeitleiste, Änderungsprotokolle. (bis 22.12.2026 tools/hub-extra.cjs im Bot-Ordner, dort von Hand gestartet)
 "use strict";
 const fs = require("fs");
@@ -26,9 +26,8 @@ vm.runInContext(dataLines("peak/peak-why.js", /^window\.PEAK_WHY = /), c);
 vm.runInContext(dataLines("peak/peak-up-v3.js", /^window\.PEAK_UP = /), c);
 vm.runInContext(rd("peak/peak-pot-data.js"), c);
 vm.runInContext(rd("peak/peak-fit-data.js"), c);
-vm.runInContext(dataLines("cc/guide/rm.js", /^HFH\.RM_GUIDE = /), c);
 
-const H = c.HFH, RAW = c.HFH_RAW, M = c.PEAK_META, TIER = H.PEAK_TIER, WHY = c.PEAK_WHY || {}, UP = c.PEAK_UP || {}, POT = c.PEAK_POT, FIT = (c.PEAK_FIT && c.PEAK_FIT.teams) || {}, RM = H.RM_GUIDE;
+const H = c.HFH, RAW = c.HFH_RAW, M = c.PEAK_META, TIER = H.PEAK_TIER, WHY = c.PEAK_WHY || {}, UP = c.PEAK_UP || {}, POT = c.PEAK_POT, FIT = (c.PEAK_FIT && c.PEAK_FIT.teams) || {};
 const CH = {}; for (const x of RAW.characters) CH[x.id] = x;
 const MEM = {}; for (const x of RAW.memories || []) MEM[x.id] = x;
 const title = (s) => String(s || "").toLowerCase().replace(/(^|[\s(\-])([a-zà-ÿ])/g, (m, a, b) => a + b.toUpperCase());
@@ -151,20 +150,6 @@ for (const [id, teams] of Object.entries(UP)) {
   ].join("\n"), "peak soon coming to global upgrade pull worth");
 }
 
-// ---------- CC: Resonance-Ziel und beste Memory ----------
-if (RM) for (const [id, r] of Object.entries(RM.chars || {})) {
-  if (!CH[id]) continue;
-  const g = (r.g || []).map((x, i) => `R${i + 2} ${x >= 0 ? "+" : ""}${x} %`).join(", ");
-  const m = r.m || {};
-  const alt = (m.alt || []).map(([mid, d]) => `${memNm(mid)} (${d} %)`).join(", ");
-  add("cc-res-mem", +id, `CC resonance and memory: ${nm(+id)}`, [
-    `CC potential guide of the Fly High Hub (${RM.date}, simulator ${RM.ver}), resonance and memory for ${nm(+id)} in Club Contest.`,
-    `Resonance: aim for at least R${r.rec}${r.max ? " (of R" + r.max + ")" : ""}. Gain per tier against the tier before (in % of the team score at R1): ${g || "-"}; R1 → max together ${r.tot} %.${r.r6 ? " R6 (all skills max) gives nothing more." : ""}${r.neg ? " Careful: R" + r.neg + " costs score in the test." : ""}`,
-    m.b ? `Best memory: ${memNm(m.b)}.${alt ? " Others: " + alt + "." : ""}${m.gl && m.gl[0] && m.gl[0] !== m.b ? " Best one already on Global: " + memNm(m.gl[0]) + " (" + m.gl[1] + " %)." : ""}${m.none != null ? " Without memory: " + m.none + " %." : ""}${m.rt ? " For the player rating every " + m.rt[1] + " memory of his position gives the same (+" + m.rt[0] + " rating)." : ""}` : "",
-    `Test: he plays his role in the team "JP · Receive", coach Ukai, all cheers max, guide potentials +12; every SP/UR/SSR memory of his position, the best again with 120 matches; resonance tiers with the best memory, 120 matches per tier, same seeds. Differences under 1 % count as equal.`,
-  ].filter(Boolean).join("\n"), "cc club contest resonance memory guide");
-}
-
 // ---------- Peak-Meta-Teams: ganze Aufstellung, Wechsel, Coach, Bank mit Begründung, N-Libero, Wert jedes Spielers ----------
 // peak-bench-why.js läuft mit einer Mini-Seite (Sprache Englisch) und liefert den Satz der Seite je Bankspieler
 c.document = { createElement: () => ({}), head: { appendChild() {} }, documentElement: { lang: "en" } };
@@ -274,7 +259,8 @@ const ccFile = path.join(dir, "cc", "index.html");
   }
 }
 
-// ---------- Änderungsprotokolle der CC- und der Peak-Seite (HFH.CHANGELOG, neueste zuerst) ----------
+// ---------- Änderungsprotokoll des Simulators (HFH.CHANGELOG, neueste zuerst); Peak hat seit 23.12.2026 keine eigene Kopie mehr ----------
+// CC und Peak rechnen mit demselben Kern. Wer nach Peak fragt, bekommt deshalb eigene Einträge, aber nur mit den Punkten, die Peak nennen.
 // Erklären, wie jede Funktion der Seiten arbeitet. Ein Eintrag je Version; neuere Einträge gelten vor älteren.
 const readLog = (file) => {
   if (!file || !fs.existsSync(file)) return null;
@@ -291,18 +277,23 @@ const clean = (t) => String(t).replace(/<[^>]+>/g, "").replace(/\bE[m]re\w*/g, "
 // Spätere Fassungen haben diesen Wert berichtigt. Das Protokoll selbst bleibt, wie es war (Teil des Simulator-Kerns), der Bot soll ihn aber nicht mehr nennen.
 const FIXED = { "4.63.236": ["loses the +500 Basic Stats", "loses the +1000 Basic Stats (this entry first said +500, corrected in 4.63.246)"] };
 const fixed = (v, items) => { const f = FIXED[v]; if (!f) return items; if (!items.some((x) => x.includes(f[0]))) throw new Error(`Protokoll ${v}: Stelle zum Berichtigen fehlt`); return items.map((x) => x.replace(f[0], f[1])); };
-const seenLog = new Set(); // die Peak-Seite bringt das Protokoll der gemeinsamen Engine mit: doppelte nur einmal
-for (const [page, file] of [["CC simulator", path.join(dir, "cc", "data", fs.readdirSync(path.join(dir, "cc", "data")).find((f) => /^changelog\./.test(f)) || "changelog.js")], ["Peak simulator", path.join(dir, "peak", "index.html")]]) {
+const seenLog = new Set(); // gleiche Einträge nur einmal
+for (const [page, file] of [["CC simulator", path.join(dir, "cc", "data", fs.readdirSync(path.join(dir, "cc", "data")).find((f) => /^changelog\./.test(f)) || "changelog.js")]]) {
   const log = readLog(file);
   if (!log) throw new Error("kein Änderungsprotokoll: " + page);
   for (const e of log) {
-    const items = fixed(e.v, (e.en || e.de || []).map(clean).filter(Boolean));
+    // Der Bot soll nichts über private Server sagen (web-regeln.md), darum steht das Wort auch nicht im Wissen
+    const items = fixed(e.v, (e.en || e.de || []).map((x) => clean(x).replace(/private server/gi, "test server")).filter(Boolean));
     const sig = items.join(" | ");
     if (!items.length || seenLog.has(sig)) continue;
     seenLog.add(sig);
     chunks.push({ kind: "changelog", id: page + " " + e.v, max: 2500, title: `${page} update ${e.v} (${e.date})`,
       keys: `${page.toLowerCase()} update changelog new feature how does it work ${e.v}`,
       text: `Update log of the ${page} page of the Fly High Hub, version ${e.v} (${e.date}). Newer versions override older ones.\n` + items.map((x) => "- " + x).join("\n") });
+    const pk = items.filter((x) => /\bPeak\b/.test(x));
+    if (pk.length) chunks.push({ kind: "changelog", id: "Peak simulator " + e.v, max: 2500, title: `Peak simulator update ${e.v} (${e.date})`,
+      keys: `peak simulator update changelog new feature how does it work ${e.v}`,
+      text: `What version ${e.v} (${e.date}) changed for the Peak simulator of the Fly High Hub. CC and Peak share one engine, so the rule changes in the CC simulator updates apply to Peak too unless they say otherwise. Newer versions override older ones.\n` + pk.map((x) => "- " + x).join("\n") });
   }
 }
 
@@ -315,5 +306,5 @@ const soonText = (rank) => [`## Neu und bald in Global: Was bringt die Karte?`,
     const r = REL.get(+id) || {}, { cc, neu, peak, jpOnly } = soon[id], day = r.gl ? `in Global ab ${r.gl}` : r.glEst ? `in Global etwa ab ${r.glEst}` : "Global-Datum offen";
     return `- ${nm(+id)} (${CH[id].rarity} ${CH[id].pos}), ${day}: CC-Rang ${rank(+id) || "offen"}${jpOnly ? " mit den Japan-Werten, in Global ist er schwächer" : ""}, getauscht ${vier(cc)}${Object.keys(neu).length ? `, neues Team ${vier(neu)}` : ""}; Peak ${peak || "nicht gemessen"}`;
   })].join("\n");
-return { chunks, nm, coachNm, pasOf, soonText, sources: { tier: TIER.date, pot: POT && POT.date, rm: RM && RM.date, meta: M.date } };
+return { chunks, nm, coachNm, pasOf, soonText, tierData: TIER, sources: { tier: TIER.date, pot: POT && POT.date, meta: M.date } };
 };

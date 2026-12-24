@@ -298,7 +298,7 @@ K[5401] = k => {
   k.self('kuS1', 'Power', P('S1', 1));
   k.aura({stat: 'Power', val: P('S1', 3), who: q => q === p && q.stamina < P('S1', 2)});
   k.on('turnEnd', () => {
-    if (p.maxStamina > P('S1', 4)) { p.maxStamina -= P('S1', 5); if (stJp) { sim.addDebuff(p, 'kuS1d', 'Basic', 0, {max: 10, add: 1}); stSt = sim.stacks(p, 'kuS1d'); } sim.heal(p, P('S1', 6), 'Kunimi S1'); }   // 4.63.247: also on the bench (54011131, no ComeOnPlayer)
+    if (p.maxStamina > P('S1', 4)) { p.maxStamina -= P('S1', 5); p.stamina = Math.min(p.stamina, p.maxStamina); if (stJp) { sim.addDebuff(p, 'kuS1d', 'Basic', 0, {max: 10, add: 1}); stSt = sim.stacks(p, 'kuS1d'); } sim.heal(p, P('S1', 6), 'Kunimi S1'); }   // 4.63.247: also on the bench (54011131, no ComeOnPlayer)
     if (k.has('R4')) { sim.heal(p, P('R4', 5), 'Kunimi R4'); if (p.stamina < P('R4', 6)) sim.heal(p, P('R4', 7), 'Kunimi R4'); }
     // R2 from the bench; behind the libero too with rule liberoBench (up to 4.56 not)
     if (k.has('R2') && !p.onCourt && (!p.replaced || sim.cc.liberoBench)) for (const q of sim.court()) sim.heal(q, P('R2', 2), 'Kunimi R2');

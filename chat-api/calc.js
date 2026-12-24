@@ -1,5 +1,5 @@
 // Kopie von hfh-discord-bot/src/calc.js für den Web-Chat. Rechner des Fly High Hub (Wiki-Tabs "Diamanten" und "Gacha") als Werkzeuge für den Bot.
-// Gleiche Regeln wie auf der Seite (wiki/index.html): Einnahmen-Quellen mit täglich/wöchentlich/alle 2 Wochen/monatlich/einmalig,
+// Gleiche Regeln wie auf der Seite (wiki/lib/rechner.js): Einnahmen-Quellen mit täglich/wöchentlich/alle 2 Wochen/monatlich/einmalig,
 // 1 Zug = 150 Diamanten, SP/UR 0,1 % mit Anstieg ab Zug 91 und Garantie bei 140, SSR-Wunschbanner 1 % mit Garantie bei 80 und 50/50.
 
 export const PULL_COST = 150;

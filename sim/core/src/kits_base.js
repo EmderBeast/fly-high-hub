@@ -153,17 +153,19 @@ HFH.applyKit = function (p, sim) {
 };
 
 // ----------------------------------------------------------------- kit API
+const slotsIn = f => typeof f === 'function' ? (String(f).match(/\b(?:P|has)\('[SR]\d'/g) || []).map(x => x.slice(-3, -1)) : [];
 HFH.kitApi = function (p, sim) {
   // which skill a buff or aura belongs to (4.63.288, the user: "bei sowas soll auch immer der skill oder wie auch immer ob bond oder
   // resonance angegeben werden"): only for the match window and the sub lists (opts.explain / opts.slotTrack), the slots whose
   // numbers (P) an aura reads when it is worked out, else the ones read while it was set up; a buff gets the slot of the last
   // number its player read before it is given (its value; Sim.addBuff). The search runs without it.
-  const track = !!(sim.opts && (sim.opts.slotTrack || sim.opts.explain)) || !!(sim.cc && sim.cc.exhNoPassive);
+  // Rule exhNoPassive needs the slots only for the cards that keep some of them while exhausted (HFH.EXH_TAB.frei).
+  const exT = sim.cc && sim.cc.exhNoPassive ? HFH.exhTabOf(sim.cc) : null;
+  const track = !!(sim.opts && (sim.opts.slotTrack || sim.opts.explain)) || !!(exT && exT.frei[p.id]);
   let pend = new Set(), live = null;
-  const inLive = (set, fn) => { const o = live; live = set; try { return fn(); } finally { live = o; } };
   const k = {
     p, sim,
-    P: (slot, i) => { if (track) { (live || pend).add(slot); p._lastSlot = slot; } return p.P(slot, i); },
+    P: (slot, i) => { if (track) { const s = live || pend; if (s.last !== slot) { s.add(slot); s.last = slot; } p._lastSlot = slot; } return p.P(slot, i); },
     has: slot => { const h = p.has(slot); if (h && track) (live || pend).add(slot); return h; },
     sk: slot => p.skills.find(s => s.slot === slot),
     on: (evt, fn) => sim.on(evt, fn, p),
@@ -172,9 +174,12 @@ HFH.kitApi = function (p, sim) {
     pb: (t, key, val, o) => sim.addPB(t, key, val, o),
     aura: (def) => {
       const a = sim.aura({stat: def.stat, val: def.val, mode: def.mode || 'pct', on: q => (!def.when || def.when(q)) && (!def.who || def.who(q)), bench: def.bench});
-      if (track) { const reg = pend, ev = new Set(); pend = new Set(); const val = a.val, on = a.on;
-        if (typeof val === 'function') a.val = q => inLive(ev, () => val(q));
-        a.on = q => inLive(ev, () => on(q));
+      // the slots named in the aura's own functions count from the start (4.63.323): before, a slot behind a condition (Bokuto UR:
+      // "fired ? P('S3', 1) : 0") was only known after the first reading, so rule exhNoPassive judged the same aura differently
+      // depending on which stats had been read before, and the breakdown (opts.explain) could change the result
+      if (track) { const reg = pend, ev = new Set([...slotsIn(def.val), ...slotsIn(def.who), ...slotsIn(def.when)].filter(x => p.has(x))); pend = new Set(); const val = a.val;
+        if (typeof val === 'function') a.val = q => { const o = live; live = ev; try { return val(q); } finally { live = o; } };
+        a.on = q => { const o = live; live = ev; try { return (!def.when || def.when(q)) && (!def.who || def.who(q)); } finally { live = o; } };
         Object.defineProperty(a, 'src', {get: () => [...(ev.size ? ev : reg)].join('/'), configurable: true}); }
       return a; },
     court: () => sim.court(), all: () => sim.players, front: () => sim.frontRow(), back: () => sim.backRow(),

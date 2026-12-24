@@ -54,6 +54,28 @@ Genaue Aufstellung, Wechsel-Zeitpunkte, Potentials und Coach stehen im Simulator
     }
   }
 
+  // ---------- So funktioniert Club Contest (23.12.2026) ----------
+  // "How is the CC score calculated?", "How can I raise my CC score?" und "Regeln im Club Contest" fanden vorher nur einzelne Regeln. Spielzeit, Abbruch, Wechsel
+  // und Konter kommen aus den Einstellungen des Simulators, Anteile und Punkte aus den Bestteams: So veraltet hier nichts
+  const rules = page.slice(page.indexOf("HFH.defaultCC = ")), set = (k) => { const m = rules.match(new RegExp(`\\n  ${k}: (\\[[\\d, ]+\\]|\\d+),`)); if (!m) throw new Error(`cc/index.html: ${k} fehlt in HFH.defaultCC`); return JSON.parse(m[1]); };
+  const gl = ["b_g_r", "b_g_p", "b_g_q", "b_g_b"].map((k) => BEST_WHY[k]), share = gl.map((t) => Math.max(...t.rows.map((r) => r.s || 0))), span = (l) => `${Math.round(Math.min(...l))} to ${Math.round(Math.max(...l))}`, [p4, p5, p6] = set("counterPct");
+  // weak: Wörter, die für sich allein nicht nach dem Club Contest fragen ("how to level up fast", "exercising stages"). solo: Damit ist er gemeint, wenn sonst nichts
+  // genannt ist ("how many subs are allowed", "damage formula")
+  chunks.push({ kind: "cc", max: 4000, weak: "how it works rules rule explained explanation guide count counts counted counting improve improving higher more high highest boost maximum max level levels match end ends early strong allowed many attempts tries regeln regel ablauf erklärung erklärt zählt zählen gezählt verbessern mehr höher höchster stufe stufen erlaubt versuche funktioniert geht points point stage stages stufe stufen boost rewards reward belohnung belohnungen damage", solo: "substitutions subs sub swaps swap order reihenfolge wechsel allowed erlaubt damage formula formel calculate calculated calculation berechnet berechnung",
+    title: "Club Contest: how it works, how the score is counted and how to raise it",
+    keys: "club contest cc how it works rules rule explained explanation guide score scores scoring points point count counts counted counting calculate calculated calculation formula raise increase improve improving higher more high highest boost maximum max damage boss stage stages level levels match end ends early strong opponent funktioniert geht substitutions subs sub swaps swap order reihenfolge allowed how many rewards reward attempts tries regeln regel ablauf erklärung erklärt punkte punktzahl zählt zählen gezählt berechnet berechnung formel erhöhen steigern verbessern mehr höher höchster stufe stufen wechsel erlaubt belohnung belohnungen versuche",
+    text: `Club Contest (CC): your team plays one match against the boss team of a school. Every Monday another school is up (entry "Club Contest opponent school of the week"). The boss gets stronger from stage 1 to 10.
+How the score is counted: every ball contact of your own players adds its value, that is serve, receive, set, spike, block and save (when several players block together, only the one who leads the block counts). Winning a point adds only ${set("pointBonus")}, next to nothing. So the score comes from strong contacts, above all from critical spikes.
+Value of one contact = (base stat × skill % + extra power) × (1.5 + Strength in attack or Spirit in defence, only if it is critical) × (1 + Technique) × 2 × specialty counter. Checked with recorded matches. The formula with colours: https://fly-high-hub.pages.dev/#wiki/formula
+Length: ${set("duration") / 60} minutes, about 11 rallies. A rally that has started is played to the end. If the opponent leads by ${set("earlyFinish")} points, the match ends at once and the score so far counts. You have ${set("maxSubs")} substitutions, the libero swap is free.
+How to raise the score:
+- Counter the specialty of the boss: +${p4}/${p5}/${p6} % on every contact with 4/5/6 matching starters (Receive needs 5/6/7). Power beats Receive, Receive beats Quick, Quick beats Block, Block beats Power. It is counted at the kick-off and stays for the whole match, so a cheap starter with the right specialty can leave after rally 1.
+- Build the team around one main attacker who gets nearly all sets. In the four best Global teams of the site he makes ${span(share)} % of the score. The others feed him: strong sets, Team Morale, shorter cooldowns, buffs.
+- Use a fast device: a slow one plays fewer rallies in the same ${set("duration") / 60} minutes.
+- What helps your own team most: the Team Coach (https://fly-high-hub.pages.dev/#cc/ai-coach). The best team from your own cards: CC simulator, "★ Best teams from my inventory" (https://fly-high-hub.pages.dev/#cc/lineup).
+How high can it go: fully built, the four best Global teams average ${span(gl.map((t) => t.score))} million in the simulator (${version}), one per opponent specialty. Real matches vary.
+Not in this knowledge: how many attempts the club has and which rewards it gets. Say so and point to the Club Contest page in the game.` });
+
   // ---------- 11-tierliste.md und Tierlisten-Test (v3: jede Karte nur mit ihrem eigenen Bestteam) ----------
   const T = grab(page, "HFH.TIER2"); if (T.m !== 3) throw new Error("HFH.TIER2 ist nicht die Tierliste v3");
   const pc = (v) => (Math.round(v * 10) / 10).toFixed(1) + " %", SP = { receive: "Receive", power: "Power", quick: "Quick", block: "Block" };
@@ -167,5 +189,5 @@ Genaue Aufstellung, Wechsel-Zeitpunkte, Potentials und Coach stehen im Simulator
     Object.entries(worn).sort((a, b) => b[1].teams.size - a[1].teams.size)
       .map(([id, w]) => `- ${mem.get(+id).name.replace(/[^:]*$/, title)} (${mem.get(+id).pos}): in ${w.teams.size} von ${teamCount} Teams, auf ${[...w.by].join(", ")}`).join("\n");
   const jpRank = (id) => { const x = (per[id] || []).find((q) => q.reg === "jp"); return x ? `${x.x.t === "L" ? "Libero" : x.x.t}${x.x.t === "L" ? ` Platz ${x.rk}` : ""} (${D(x.x.v)})` : ""; };
-  return { version, teams, tier, chunks, best, lower, jpRank, dates: { tier: T.date, pot: P.date } };
+  return { version, teams, tier, chunks, best, lower, jpRank, tierData: T, dates: { tier: T.date, pot: P.date } };
 };
