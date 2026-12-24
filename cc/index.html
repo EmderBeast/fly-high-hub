@@ -16470,8 +16470,10 @@ function simTeamOf(T) {
     // the substitution settings (06.11.2026): the server from the bench (both on the team, same position) and Auto-Wechsel
     serveSub: serveSubOk(T) ? {out: +T.serveSub.out, in: +T.serveSub.in} : null, autoSwitch: !!T.autoSwitch,
     coach: T.coach && T.coach.id ? {id: +T.coach.id, lv: +T.coach.lv || 3, level: HFH.coachLevel(T.coach), basic: +T.coach.basic || null, pas: (T.coach.pas || []).map(x => x ? {pos: x.pos, t: x.t, v: x.v} : null), target: T.coach.target === 'random' ? 'random' : +T.coach.target} : null,
-    bondStar: +T.bondStar || 5, bondStars: bondStarsFor(T), specialty: T.specialty || 'auto', cheer: HFH.cheerTeam(S.cheer), collLv: collOf().def, collLvs: collOf().lv, collAuto: collOf().auto, collScan: !!collOf().scan};
+    bondStar: +T.bondStar || 5, bondStars: bondStarsFor(T), specialty: T.specialty || 'auto', cheer: HFH.cheerTeam(S.cheer), collLv: collOf().def, collLvs: collFor(T), collAuto: collOf().auto, collScan: !!collOf().scan};
 }
+// "Bald in Global": only the bonds of this team's players. The whole list gets shorter with every step of the timeline, and an unchanged team asked for a new simulation (24.12.2026)
+const collFor = T => { const lv = collOf().lv; if (!SOONV) return lv; const ids = new Set(teamMembers(T).map(p => +p.id)); return Object.fromEntries((D.collections || []).filter(b => b.id in lv && Object.keys(b.chars).some(id => ids.has(+id))).map(b => [b.id, lv[b.id]])); };
 // ---------------------------------------------------------------- team bond stars (05.11.2026)
 // Every team bond (partners together on the court, like After-School) has its own stars 1 to 5, like in the game. They belong
 // to the account (profile) like the collection bond levels and count in every team. A bond without its own stars uses the
