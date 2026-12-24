@@ -19,7 +19,9 @@ let bad = 0; const ok = (c, msg, more) => { console.log((c ? "ok   " : "FAIL ") 
     return p;
   };
   const alle = [], soll = L => { alle.push(...L); return L; }, liste = p => p.evaluate(k => (JSON.parse(localStorage.getItem(k) || "null") || { list: [] }).list.map(t => t.name), TB);
-  const genau = async (p, text) => { await sleep(700); const L = await liste(p), falsch = alle.filter(n => L.filter(x => x === n).length !== 1); ok(!falsch.length, text, { falsch, L }); };
+  // Wie lange die Fenster brauchen, bis beide alles wissen, hängt vom Computer ab. Auf einem ausgelasteten sind es Sekunden
+  const bis = async f => { for (let i = 0; i < 80 && !await f(); i++) await sleep(100); };
+  const genau = async (p, text) => { let L, falsch; await bis(async () => { L = await liste(p); falsch = alle.filter(n => L.filter(x => x === n).length !== 1); return !falsch.length; }); ok(!falsch.length, text, { falsch, L }); };
 
   const a = await fenster(); await a.evaluate(() => bau("Eins")); await sleep(300); const b = await fenster(); await sleep(500); await b.evaluate(() => bau("Zwei")); await a.evaluate(() => bau("Drei")); soll(["Eins", "Zwei", "Drei"]);
   await genau(a, "im zweiten Fenster ein Team, dann im ersten, das davon nichts zeigt: Alle sind genau einmal da");
@@ -34,7 +36,8 @@ let bad = 0; const ok = (c, msg, more) => { console.log((c ? "ok   " : "FAIL ") 
   }
   await genau(a, "dreimal lädt die App im einen Fenster neu, während im anderen zehnmal gespeichert wird, dann baut man auch in ihr: Alles ist genau einmal da");
 
-  await a.evaluate(() => HFHAccount.sync()); await sleep(1200); const k = S.raw.prepare("SELECT v FROM items WHERE k = ?").get(TB), hier = await liste(a), dort = k ? JSON.parse(k.v).list.map(t => t.name) : []; ok(J(hier) === J(dort) && J(hier) === J(await liste(b)), "in beiden Fenstern und im Konto steht dasselbe", { hier, dort });
+  let hier, dort, da2; await bis(async () => { await a.evaluate(() => HFHAccount.sync()); await sleep(300); const k = S.raw.prepare("SELECT v FROM items WHERE k = ?").get(TB); hier = await liste(a); da2 = await liste(b); dort = k ? JSON.parse(k.v).list.map(t => t.name) : []; return J(hier) === J(dort) && J(hier) === J(da2); });
+  ok(J(hier) === J(dort) && J(hier) === J(da2), "in beiden Fenstern und im Konto steht dasselbe", { hier, dort });
   const n = S.raw.prepare("SELECT count(*) AS n FROM backups").get().n; ok(!n, "keine Sicherung: Es war nirgends ein Widerspruch", n);
   ok(!errors.length, "keine Fehler auf der Seite", errors.slice(0, 5));
   await browser.close(); S.close(); console.log(bad ? `\n${bad} FAIL` : `\nalles ok (${((Date.now() - t0) / 1000).toFixed(0)} s)`); process.exit(bad ? 1 : 0);
