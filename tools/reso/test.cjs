@@ -30,4 +30,10 @@ for (const x of R.peak) { const tag = 'peak ' + x.id; assert.ok(R.chars[x.id], t
   for (const q of Object.values(x.sides)) { assert.strictEqual(q.lv.length, x.lv.length, tag); assert.ok(q.n >= 1000, tag + ': zu wenige Matches'); assert.ok(q.start.includes(x.id) || q.li === x.id || q.bench.includes(x.id), tag + ': nicht im Team'); }
   x.lv.forEach((l, i) => { if (i) { assert.strictEqual(l.c, l.g >= R.rule.peak.must ? 2 : l.g >= R.rule.peak.worth ? 1 : 0, tag + ': Klasse'); } }); n++; }
 assert.ok(!/undefined|NaN|\[object Object\]/.test(JSON.stringify(R)), 'kaputter Wert in reso/data.js');
+// „Was zuerst verbessern?“ (verbessern.cjs -> tools/wissen/fest/verbessern.json): vollständig, voll ausgebaut am besten, mehr Ausbau nie deutlich schlechter
+const V = JSON.parse(fs.readFileSync(path.join(__dirname, '../wissen/fest/verbessern.json'), 'utf8'));
+assert.deepStrictEqual([V.cc.map(t => t.reg + t.main), V.peak.map(t => t.reg + t.side)], [['gl2605', 'gl5701', 'jp5505'], ['gla', 'gld', 'jpa', 'jpd']], 'verbessern.json: Teams');
+for (const [t, slack] of [...V.cc.map(t => [t, 2]), ...V.peak.map(t => [t, 5])]) { const tag = 'verbessern ' + t.reg + (t.side || t.main);
+  assert.ok(t.n >= 240 && Object.values(t.v).every(x => x >= 0 && x <= 105), tag + ': Werte'); if (!t.side) assert.ok(t.v.full === 100 && t.solo[0][0] === t.main, tag + ': Hauptangreifer');
+  for (const way of [['skill1', 'r2', 'r3', 'r4', 'r5', 'full'], ['lv20', 'lv40', 'lv60', 'lv70', 'full'], ['noPot', 'mainPot', 'full'], ['noMem', 'mem1', 'full'], ['base', 'baseSkill', 'full'], ['base', 'mainOnly', 'full']]) way.forEach((k, i) => { if (i) assert.ok(t.v[k] > t.v[way[i - 1]] - slack, `${tag}: ${way[i - 1]} ${t.v[way[i - 1]]} gegen ${k} ${t.v[k]}`); }); }
 console.log(`Resonanz-Daten ok: CC Global ${R.cc.gl.length}, JP ${R.cc.jp.length}, Peak ${R.peak.length} Karten (Simulator ${R.ver})`);

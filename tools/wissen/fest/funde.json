@@ -952,7 +952,10 @@
         "swap the libero",
         "libero auswechseln",
         "libero tauschen",
-        "libero wechseln"
+        "libero wechseln",
+        "sub out libero",
+        "sub out the libero",
+        "sub out my libero"
       ],
       "ask": [
         "can I sub my libero for another libero",
@@ -1171,6 +1174,71 @@
         "Yamaguchi Halloween: Bank oder Aufschläger?"
       ],
       "must": "bench|Bank"
+    },
+    {
+      "id": "hanamaki-bb-spam",
+      "date": "2026-12-24",
+      "prompt": false,
+      "title": "Can Hanamaki (Blazing Beach) spam his Ultimate receive, also at Resonance I?",
+      "answer": "Yes, almost. Already at R1 he uses ADAPTIVE DEFENSE about 8 to 9 times in a whole Club Contest match, on nearly every ball he receives. R4 only adds about half an Ultimate per match.",
+      "sure": "sim",
+      "proof": "300 simulated matches per value (4.63.322), Global cards, he stays on the court for the whole match.",
+      "more": [
+        "Why: for every 20 Team Morale your side gains, the maximum cooldown of his Ultimate (8) drops by 1, also with his third skill on level 1. After 160 gained Morale it is ready every time.",
+        "Against Power: R1 8.9 per match (5 to 11), R4 9.5 (6 to 12), with about 11 receives. Against Receive: R1 8.3 (5 to 11), R4 8.8 (6 to 11), there every receive of his is the Ultimate.",
+        "R4 is worth 5.6 % more team score against Power and 3.8 % against Receive.",
+        "He is in none of the best Global teams. Measured in the best Global team that has him as the receiver."
+      ],
+      "keys": "takahiro hanamaki bb spam ult ulti adaptive defense receives every time cooldown morale r1 r4 how often per match annahme abklingzeit jedes mal spammen",
+      "weak": "ult ultimate ulti receive receives every time cooldown morale r1 r4 resonance how often per match annahme abklingzeit jedes mal",
+      "ask": [
+        "Can Hanamaki (Blazing Beach) spam his ult receive?",
+        "Can Hanamaki BB spam his ultimate at R1?",
+        "how often does Hanamaki Blazing Beach use his ult per match?",
+        "Kann Hanamaki Blazing Beach mit R1 seine Ult spammen?"
+      ],
+      "must": "yes|ja|almost|8"
+    },
+    {
+      "id": "card-reset",
+      "date": "2026-12-24",
+      "title": "Can I reset a card and get its levels, gold or copies back?",
+      "answer": "No, the game has no function that resets a card, so think before you level. The closest thing is Dismantle Players: it destroys the card for good and returns 60 % of its EXP, a part of the star gold and vouchers for the Dismantle Store. Nothing comes back for copies and skill levels. Moving levels to another card only works in the event Resonance Swap.",
+      "sure": "table",
+      "proof": "Global tables of 23 December 2026 (resVersion 167577: reslove, recycle) and rule text 17. All 123 game texts with \"reset\" next to \"player\" or \"level\" are about skills, pity, lineups or the weekly reset, and the Chinese originals have no word for it either.",
+      "more": [
+        "Vouchers depend only on the rarity, stars change nothing: N 1, R 5, SR 20 Basic Vouchers; SSR 5, UR 20, SP 20 Deluxe Vouchers. Gold depends on the stars: 3 stars 50,000, 4 stars 100,000, 5 stars 150,000, 6 stars 200,000. So leveling a card before you dismantle it only costs you.",
+        "One Healthy Milk (one skill level for a card up to SSR) costs 20 Deluxe Vouchers, once per month: 4 SSR cards or 1 UR or SP.",
+        "Dismantling opens at account level 19. A card in your defense lineup, in the Triple Clash or Champion's Trial team, at work in the Base or shown on your profile cannot be dismantled.",
+        "Resonance Swap trades the Resonance and Skill Levels of two cards of the same rarity. Global has not had this event yet: search \"resonance swap event\"."
+      ],
+      "keys": "reset resets resetting refund refunded undo revert return back dismantle dismantling dismantled store voucher vouchers recycle scrap sell delete level levels leveled gold exp materials material copies copy lose lost wasted unwanted zurücksetzen zurückbekommen rückgängig zerlegen auflösen verkaufen löschen",
+      "weak": "back return level levels gold exp copies copy lose lost store materials material sell delete",
+      "phrases": [
+        "reset a card",
+        "reset my card",
+        "reset a player",
+        "reset a character",
+        "dismantle players",
+        "dismantle store",
+        "karte zurücksetzen",
+        "spieler zurücksetzen",
+        "karten zerlegen"
+      ],
+      "need": [
+        "\\b(cards?|karten?|players?|spieler\\w*|characters?|charakter\\w*|level\\w*|dismantl\\w*|zerleg\\w*|auflos\\w*|refund\\w*|gold|exp|material\\w*|unwanted)\\b"
+      ],
+      "ask": [
+        "can I reset a card",
+        "do I lose materials when I reset a card",
+        "can I get my gold back after leveling the wrong card",
+        "what does dismantle do",
+        "what do I get for dismantling a player",
+        "Kann ich eine Karte zurücksetzen?",
+        "Bekomme ich das Gold zurück, wenn ich eine Karte zurücksetze?"
+      ],
+      "must": "\\bno\\b|nein|cannot|can.t|not possible|nicht|kein|dismantl|zerleg",
+      "never": "yes, you can reset"
     }
   ]
 }

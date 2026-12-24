@@ -232,7 +232,20 @@ for (const [want, ...asks] of [
 for (const q of ["what is new in the client", "Was ist neu im Client?"]) assert.ok(heads(q).slice(0, 2).some((t) => t.startsWith("HFH Client: what is new")), `„${q}“: ${heads(q)}`);
 // Die Zahlen kommen aus den Seiten; hier nur, was sich nicht von selbst ändert: Pity, Punkte, Ränge, und dass nichts Internes hineinrutscht
 const one = (kind, t = "") => { const l = DATA.chunks.filter((c) => c.kind === kind && c.title.startsWith(t)); assert.equal(l.length, 1, `${kind} „${t}“: ${l.length} Einträge`); return l[0].text; };
-for (const t of ["0.1 % per pull", "pull 140 is guaranteed", "1 copy: 109 pulls for half of all players, 126 to be 90 % sure (18,900 diamonds)", "2 copies: 200 pulls for half", "3 copies: 218 pulls for half", "pull 200: a free copy"]) assert.ok(one("gacha").includes(t), `Banner: „${t}“ fehlt`);
+for (const t of ["0.1 % per pull", "pull 140 is guaranteed", "1 copy: 109 pulls for half of all players, 126 to be 90 % sure (18,900 diamonds)", "2 copies: 200 pulls for half", "3 copies: 218 pulls for half", "pull 200: a free copy"]) assert.ok(one("gacha", "Banner odds").includes(t), `Banner: „${t}“ fehlt`);
+// Reruns (wiederkehr.cjs), hier noch einmal unabhängig aus dem Release-Plan gezählt
+{ const t = one("gacha", "Limited players and reruns"), line = (w) => t.split("\n").find((z) => z.startsWith(w)) || "", nm = (id) => DATA.release.find((c) => c.id === id).name;
+  for (const r of ["SP", "UR"]) {
+    const n = {}; for (const b of DATA.banners.gl) if (b.kind === r && b.c.length === 1) (n[b.c[0]] = n[b.c[0]] || []).push(b.s.slice(0, 10));
+    const ids = Object.keys(n).map(Number), once = ids.filter((i) => n[i].length === 1).sort((x, y) => (n[x][0] < n[y][0] ? -1 : 1)), z = line(`${r} players on Global`);
+    assert.ok(z.includes(`${ids.length - once.length} of ${r === "SP" ? "the " : ""}${ids.length}`), `Reruns ${r}: ${ids.length - once.length} von ${ids.length}, im Eintrag „${z.slice(0, 90)}“`);
+    if (r === "SP") { const l = line("Only one banner of their own"); for (const i of once) assert.ok(l.includes(`${nm(i)} ${n[i][0]}`), `Reruns: ${nm(i)} fehlt`); assert.ok(l.indexOf(nm(once[0])) < l.indexOf(nm(once[once.length - 1])), "Reruns: Wer am längsten wartet, steht vorn"); }
+  }
+  for (const reg of ["gl", "jp"]) for (const b of DATA.banners[reg]) if (b.c.length > 1 && !/Beginner/.test(b.name)) assert.ok(t.includes(b.s.slice(0, 10)), `Auswahl-Banner ab ${b.s} fehlt`); }
+// Dasselbe für die Memorys, gezählt in wiki/lib/membanner.js
+{ const t = one("gacha", "Limited memories and reruns"), gl = JSON.parse(read("wiki/lib/membanner.js").match(/const D = (\{[\s\S]*?\});\n/)[1]).gl, n = {};
+  for (const b of gl) if (!b.sel) n[b.m[0]] = (n[b.m[0]] || 0) + 1; else assert.ok(t.includes(`${b.s.slice(0, 10)} to ${b.e.slice(0, 10)} (${b.m.length} memories)`), `Memory-Auswahl-Banner ab ${b.s} fehlt`);
+  assert.ok(t.includes(`${Object.values(n).filter((x) => x > 1).length} of ${Object.keys(n).length} SP memories`), "Memorys mit zweitem Banner"); }
 for (const w of ["Banner odds, pity, cost", "Checked rule: How many copies of a card do I need"]) assert.ok(heads("how do coffee milk vouchers work").slice(0, 2).some((t) => t.startsWith(w)), `Kaffeemilch: ${heads("how do coffee milk vouchers work")}`);
 // Fragen aus dem Bot-Log und aus der Prüfung am 23.12.2026: Region und Modus sagen nichts über die Liste, "apply debuff" sucht keine Entferner, fremde Regeln bleiben hinten
 for (const [q, want] of [
@@ -269,7 +282,7 @@ for (const [want, ...asks] of [
   ["Club Contest opponent school", "cc boss order global", "cc boss order jp", "opponent order in club contest global", "CC boss schedule for january", "opponent after Karasuno", "who comes after Nekoma", "what skills does the Nekoma boss use", "how strong is the Shiratorizawa boss", "how good is Nekoma boss", "does Nekoma boss have good receive"],
   ["Checked rule: How much does the lineup specialty bring?", "was ist eine Specialty", "what does specialty do", "Quick gegen Receive", "does block work against quick"],
   ["Checked rule: Which SP should I pick", "Kenma TE or Kuroo FF", "Oikawa SCF or Kuroo", "Hirugami WS or Kuroo", "Kenma or Kuroo first", "Kenma vs Kuroo which SP is better", "Kuroo vs Hirugami", "which SP Kenma, Kuroo, Hirugami", "Hirugami Kuroo Oikawa Kenma which is best", "which one should I pick, Kuroo or Kenma", "Kuroo or Kenma, which one", "lohnt sich der Select Banner", "which SP to pick at 200 pulls", "200 pulls choice", "free SP which one", "wen soll ich wählen"],
-  ["Banner odds", "what do I get at 200 pulls", "where do I get SP tickets"], ["Checked rule: How often can I play", "wann ist Reset"], ["Checked rule: Does Coach Ukai shorten", "Kürzt Ukai jede Ult?"],
+  ["Banner odds", "what do I get at 200 pulls"], ["Free diamonds and tickets", "where do I get SP tickets"], ["Checked rule: How often can I play", "wann ist Reset"], ["Checked rule: Does Coach Ukai shorten", "Kürzt Ukai jede Ult?"],
   ["How to use the page \"Release plan\"", "global release schedule"], ["How to use the page \"Team Builder\"", "where is the team builder"], ["Checked rule: Two players of the libero's role", "wo stelle ich den Libero hin"],
   ["Checked rule: How does stamina work", "does Lev need stamina", "does Oikawa SCF need stamina", "who is tired or slow"], ["Yasufumi Nekomata (coach)", "does Nekomata reduce stamina", "does Coach Nekomata save stamina"],
   ["Checked rule: What do net crossing", "how long do memory buffs last"], ["Checked rule: How many copies", "where should I use resonance items"], ["CC ranking: best cards", "wo finde ich die Tierliste"],
