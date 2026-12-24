@@ -44,6 +44,13 @@ ok(r.ok && r.kind === "cc" && r.pvp === 9 && r.frames === 3, "Match gelesen (3 F
 ok(r.keys.includes("c5205:S1") && r.keys.includes("c1101:S2") && r.keys.includes("c5205:R2"), "Skills und Resonanz erkannt");
 ok(r.keys.includes("b1001") && r.keys.includes("m221110"), "Bond und Memory erkannt");
 ok(!r.keys.includes("c1101:S4") && !r.keys.includes("c1101:S3"), "fehlgeschlagener Skill und Abklingzeiten-Liste zählen nicht");
+// Bond 1241 (Blazing Beach): die Team-Marke 112411131 setzt jede Blazing-Beach-Karte auch ohne den Bond, sie belegt ihn nicht.
+// Ein Beleg sind nur die Moral am Ende des Ballwechsels (112411111) und die Techniken beim Awakening (112411121-25).
+{
+  const mk = (cast, buffs) => S.scanText(F.match({ home, away, rallies: [[{ court: [0, 1, 2, 3, 4, 5, 13, 14, 15, 16, 17, 18], hits: PLAY, cast, buffs }]] })).keys;
+  ok(!mk([112411131], [[112411131, "T", 0]]).includes("b1241"), "Blazing Beach: die Team-Marke allein belegt den Bond nicht");
+  ok(mk([112411111], []).includes("b1241") && mk([], [112411121]).includes("b1241"), "Blazing Beach: Bond-Moral und Bond-Techniken belegen ihn");
+}
 ok(r.keys.includes("c5501:S3:bench") && r.keys.includes("c5501:R4:bench") && r.keys.includes("c5506:S3:bench"), "von der Bank: Karte stand nie auf dem Feld");
 ok(r.keys.includes("c5401:R2") && r.keys.includes("c5401:S1") && !r.keys.includes("c5401:R2:bench") && !r.keys.includes("c5401:S1:bench"), "eingewechselte Karte zählt nicht als Bank");
 ok(!r.keys.includes("c5205:S1:bench"), "Feldspieler zählt nicht als Bank");
