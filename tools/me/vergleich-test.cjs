@@ -175,7 +175,7 @@ async function browser() {
     await p.click("#crumbs .cpy"); await p.waitForTimeout(200); const l2 = await p.evaluate(() => navigator.clipboard.readText()); ok(l1 === link && l2 === link, `beide Link-Knöpfe kopieren ${l1.replace(BASE, "")} ${l2 === l1 ? "" : l2}`);
     // Link angetippt, während die Seite schon offen ist
     await p.evaluate(() => { location.hash = "#me/compare/5701-5501-jp"; }); f = await ready(p, "5701-5501-jp"); ok((await text(f, ".vs-w .vs-t b")) === "Different jobs", "Link bei offener Seite: neue Karten, JP-Ansicht, Angreifer gegen Zuspieler = verschiedene Aufgaben");
-    await f.click("[data-reg=gl]"); await ready(p, "5701-5501"); ok(await hash(p) === "#me/compare/5701-5501", "zurück auf Global: „-jp“ verschwindet aus der Adresse");
+    await f.click("#pg-compare [data-reg=gl]"); await ready(p, "5701-5501"); ok(await hash(p) === "#me/compare/5701-5501", "zurück auf Global: „-jp“ verschwindet aus der Adresse");
     const chip = await f.getAttribute(".vs-chip", "data-pair"); await f.click(".vs-chip"); await ready(p, chip); ok(await hash(p) === "#me/compare/" + chip, `fertiger Vergleich geöffnet (${chip})`);
     // Aufklappen lädt nach
     await p.evaluate(() => { location.hash = "#me/compare/5501-5902"; }); await ready(p, "5501-5902");
@@ -238,7 +238,7 @@ async function browser() {
   // ---- Geteilter Link (so kommt man aus Discord), JP-Link ändert die eigene Region nicht
   const links = async () => {
     const p = await neu(); await p.goto(BASE + "/me/compare/?a=5505&b=5701&r=jp"); let f = await ready(p, "5505-5701-jp"); ok(/#me\/compare\/5505-5701-jp$/.test(p.url()) && !/[?&]a=/.test(p.url()), `Teilen-Link öffnet beide Karten in JP (${p.url().replace(BASE, "")})`);
-    ok(await f.evaluate(() => document.querySelector(".seg [data-reg=jp]").classList.contains("on")) && !(await f.evaluate(() => (JSON.parse(localStorage.getItem("hfhme:prefs") || localStorage.getItem("hfhme:p") || "{}")).reg === "jp")), "JP-Ansicht an, die gespeicherte Region bleibt Global");
+    ok(await f.evaluate(() => document.querySelector("#pg-compare .seg [data-reg=jp]").classList.contains("on")) && !(await f.evaluate(() => (JSON.parse(localStorage.getItem("hfhme:prefs") || localStorage.getItem("hfhme:p") || "{}")).reg === "jp")), "JP-Ansicht an, die gespeicherte Region bleibt Global");
     await p.reload(); f = await ready(p, "5505-5701-jp"); ok(true, "Neuladen behält beide Karten");
     await p.evaluate(() => { HFHShell.reloadFrames(); }); await p.waitForTimeout(600); f = await ready(p); await p.waitForTimeout(1300); ok(await hash(p) === "#me/compare/5505-5701-jp" && await f.evaluate(() => document.querySelector("#pg-compare").dataset.pair) === "5505-5701-jp", `Neu laden im Hub behält die JP-Ansicht (${await hash(p)})`);
     const html = fs.readFileSync(path.join(ROOT, "me/compare/index.html"), "utf8"), bild = (/og:image" content="https:\/\/[^/]+\/([^"]+)"/.exec(html) || [])[1]; ok(bild && fs.existsSync(path.join(ROOT, bild.split("?")[0])) && /og:title" content="Compare two cards/.test(html), `Vorschau für Discord: Titel und Bild (${bild})`);
