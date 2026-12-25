@@ -30,11 +30,15 @@ let bad = 0; const ok = (c, msg, more) => { console.log((c ? "ok   " : "FAIL ") 
       p, app, away: () => p.evaluate(() => __see("hidden")), back: () => p.evaluate(() => __see("visible")), sync: () => p.evaluate(() => HFHAccount.sync()),
       shown: async () => (await app()).$$eval("[data-tsel] option", L => L.map(o => o.textContent)), stored: () => p.evaluate(k => (JSON.parse(localStorage.getItem(k) || "null") || { list: [] }).list, TEAMS),
       toast: () => p.$eval("#acctToast", e => e.classList.contains("on") ? e.querySelector("span").textContent : ""),
-      add: async team => { const f = await app(); await f.click("[data-tnew]"); await self.rename(team); },
+      // Welches Team offen ist. Ein Klick, während die App gerade neu lädt (eben kam etwas aus dem Konto), kommt nirgends an, und Playwright merkt es nicht. Offen ist dann ein
+      // anderes Team, und das bekäme den neuen Namen. Darum geht es erst weiter, wenn das richtige offen ist
+      open: async () => { for (let i = 0; ; i++) try { return await (await app()).$eval("[data-tsel]", e => e.selectedOptions[0].textContent); } catch (e) { if (i > 2) throw e; } },
+      until: async (act, right) => { for (let i = 0; ; i++) { await act(await app()); const n = await self.open(); if (right(n)) return; if (i > 2) throw new Error("falsches Team offen: " + n); } },
+      add: async team => { await self.until(f => f.click("[data-tnew]"), n => /^Team (?!1$)\d+$/.test(n)); await self.rename(team); },
       // Lädt die App genau dazwischen neu (eben kam etwas aus dem Konto), ist das Eingabefeld weg. Dann tippt man noch einmal darauf. War der Rechner nur zu langsam, steht es noch
       // offen, und die Auswahl fehlt so lange. Dann geht es dort weiter
       rename: async team => { for (let i = 0; ; i++) try { const f = await app("[data-tsel], .tb-top input"), o = { timeout: i < 3 ? 3000 : 12000 }; if (await f.$("[data-tsel]")) await f.click("[data-tren]", o); await f.fill(".tb-top input", team, o); await f.press(".tb-top input", "Enter", o); return void await f.waitForSelector("[data-tsel]"); } catch (e) { if (i > 2) throw e; } },
-      select: async team => { const f = await app(); await f.selectOption("[data-tsel]", { label: team }); },
+      select: team => self.until(f => f.selectOption("[data-tsel]", { label: team }), n => n === team),
       pick: async n => { const f = await app(); await f.locator("[data-pick]").nth(n).click(); },   // nächster freier Platz
       sees: async (...names) => { for (let i = 0; i < 60; i++) { const L = await self.shown().catch(() => []); if (names.every(x => L.includes(x))) return true; await sleep(100); } return false; },
       shot: async n => { if (SHOTS) { fs.mkdirSync(SHOTS, { recursive: true }); await p.screenshot({ path: path.join(SHOTS, `${n}-${name}.png`) }); } }
