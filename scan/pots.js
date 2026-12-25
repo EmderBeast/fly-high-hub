@@ -13,13 +13,13 @@
     de: {rare: {4: 'Legendär', 3: 'Episch', 2: 'Selten', 1: 'Normal'}, all: 'alle', slot: 'Platz', set: 'Set', main: 'Hauptwert', subs: 'Nebenwerte', who: 'Spieler',
       free: 'frei', worn: 'angelegt', allSlots: 'alle Plätze', allSets: 'alle Sets', allMain: 'jeder Hauptwert', onlyFree: 'nur freie', onlyWorn: 'nur angelegte',
       q: 'Spieler suchen …', more: n => `${n} weitere zeigen`, none: 'Keine Potentials gefunden.', sum: (n, w) => `${n} Potentials, ${w} davon angelegt`,
-      from: t => `Stand: Login vom ${t}`, empty: 'Noch kein Konto gelesen. Mit der App „Fly High Hub“ (Konto jetzt lesen) oder einer Mitschnitt-Datei vom PC kommen hier alle deine Potentials rein, jede Seltenheit.',
+      from: t => `Stand: Login vom ${t}`, empty: 'Noch kein Konto gelesen. Mit der App „Fly High Hub“ oder einer Mitschnitt-Datei vom PC kommen hier alle deine Potentials rein, jede Seltenheit.',
       appLink: 'Zur App', file: 'Mitschnitt-Datei laden', sort: 'Sortierung', sorts: {rare: 'Seltenheit, Stufe', lv: 'Stufe', rolls: 'meiste Rolls', who: 'Spieler'},
       note: 'Werte wie im Spiel je Seltenheit. Der CC-Simulator und Peak rechnen weiter nur mit legendären Potentials.', rolls: n => n + '×', lock: 'gesperrt'},
     en: {rare: {4: 'Legendary', 3: 'Epic', 2: 'Rare', 1: 'Common'}, all: 'all', slot: 'Slot', set: 'Set', main: 'Main stat', subs: 'Substats', who: 'Player',
       free: 'free', worn: 'equipped', allSlots: 'all slots', allSets: 'all sets', allMain: 'any main stat', onlyFree: 'only free', onlyWorn: 'only equipped',
       q: 'Search player …', more: n => `Show ${n} more`, none: 'No potentials found.', sum: (n, w) => `${n} potentials, ${w} of them equipped`,
-      from: t => `As of the login on ${t}`, empty: 'No account read yet. With the "Fly High Hub" app (Read account now) or a capture file from the PC, all your potentials of every rarity show up here.',
+      from: t => `As of the login on ${t}`, empty: 'No account read yet. With the "Fly High Hub" app or a capture file from the PC, all your potentials of every rarity show up here.',
       appLink: 'To the app', file: 'Load capture file', sort: 'Sort', sorts: {rare: 'rarity, level', lv: 'level', rolls: 'most rolls', who: 'player'},
       note: 'Values as in the game for each rarity. The CC simulator and Peak still only use legendary potentials.', rolls: n => n + '×', lock: 'locked'}
   };
