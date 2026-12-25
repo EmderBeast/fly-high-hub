@@ -100,7 +100,7 @@ const WEGE = [
   for (const [teil, weg] of [['ui', nav('inv')], ['play', click('#sbPlay')]]) { // 4 (ui holt der Lader als Text, play als Skript)
     const p = await open({save: true, prof: 'best'}); let loads = 0; await p.route(`**/cc/data/${teil}.*.js`, r => r.fulfill({status: 404}));
     await p.evaluate(weg); const msg = await wait(p, "/newer version/.test((document.querySelector('.hfh-lz') || {}).textContent) && !!document.querySelector('.hfh-lz .btn')", 8000);
-    p.on('load', () => loads++); if (msg) await p.evaluate(click('.hfh-lz .btn')); await p.waitForTimeout(2500); ok(`neue Fassung der Seite (${teil}): sie sagt es und lädt sich auf Knopfdruck neu`, msg && loads === 1); await p.context().close();
+    p.on('load', () => loads++); const neu = msg && p.waitForEvent('load', {timeout: 20000}).catch(() => 0); if (msg) await p.evaluate(click('.hfh-lz .btn')); await neu; await p.waitForTimeout(1000); /* ein ausgelasteter Rechner braucht zum Neuladen mehr als 2,5 Sekunden; danach darf es kein zweites Mal laden */ ok(`neue Fassung der Seite (${teil}): sie sagt es und lädt sich auf Knopfdruck neu`, msg && loads === 1); await p.context().close();
   }
   { // direkt nach dem Hochladen antwortet Cloudflare rund eine Minute lang mal aus dem alten, mal aus dem neuen Stand (gemessen am 24.12.2026)
     const p = await open({save: true, prof: 'best'}); let n = 0, neu = false; await p.route('**/cc/data/ui.*.js', r => n++ < 2 ? r.fulfill({status: 404}) : r.continue());
