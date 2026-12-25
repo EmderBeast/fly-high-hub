@@ -411,3 +411,8 @@ html[data-hub][data-hub-app="wiki"] body.sta-seite .hub-end { max-width:1240px; 
 
 /* Breiter Bildschirm: Diese Seiten sind so schmal, wie man gut lesen kann. Sie stehen darum in der Mitte wie die Startseite, nicht am linken Rand mit einer leeren rechten Hälfte (25.12.2026) */
 @media (min-width:1100px) { html[data-hub]:is([data-hub-app="me"], [data-hub-app="scan"], [data-hub-app="com"], [data-hub-app="pot"], [data-hub-app="reso"]) .mainc { width:100%; margin-inline:auto; } }
+
+/* Finger statt Maus: Filter-Knöpfe und Inhaltsverzeichnis waren nur 22 bis 26 px hoch, da trifft man leicht den Nachbarn (25.12.2026, 32 Seiten bei 390 px gemessen) */
+@media (max-width:860px) and (pointer:coarse) {
+  html[data-hub]:is([data-hub-app="wiki"], [data-hub-app="cc"], [data-hub-app="peak"]) button.chip, html[data-hub][data-hub-app="wiki"] .wk-toc button, html[data-hub][data-hub-app="me"] select.num { min-height:36px; }
+}

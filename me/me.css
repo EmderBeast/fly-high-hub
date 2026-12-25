@@ -46,8 +46,8 @@ h2 { font-size: 18px; margin: 22px 0 8px; } h3 { font-size: 15px; margin: 0 0 6p
 .pl.miss .f::after { content: "?"; position: absolute; inset: 0; display: grid; place-items: center; font-weight: 800; font-size: 22px; color: #fff; background: rgba(0,0,0,.35); }
 .side { display: flex; flex-direction: column; gap: 6px; }
 .side .lab, .bench .lab { font-size: 11px; color: var(--ink-3); text-transform: uppercase; letter-spacing: .06em; font-weight: 700; }
-.bench { display: flex; flex-direction: column; gap: 4px; } .bench .pls { display: flex; flex-wrap: wrap; gap: 4px 0; }
-.bench .pl { width: 62px; } .bench .pl .f { width: 42px; height: 42px; }
+.bench { display: flex; flex-direction: column; gap: 4px; } .bench .pls { display: flex; flex-wrap: wrap; gap: 8px 6px; }
+.bench .pl { width: 72px; overflow-wrap: anywhere; } .bench .pl .f { width: 42px; height: 42px; }
 .r-SP { --rc: #c77dff; } .r-UR { --rc: #ff6b7a; } .r-SSR { --rc: #f5c542; } .r-SR { --rc: #63a4ff; } .r-R, .r-N { --rc: #8aa0aa; }
 .big { font-size: 30px; font-weight: 800; color: var(--gold); line-height: 1; }
 .bar { height: 8px; border-radius: 99px; background: rgba(255,255,255,.08); overflow: hidden; } .bar i { display: block; height: 100%; background: var(--accent); }
