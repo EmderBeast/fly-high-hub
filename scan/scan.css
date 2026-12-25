@@ -158,6 +158,7 @@ h2 { font-size: 19px; margin: 0 0 8px; }
 .how ul { margin: 0; padding-left: 20px; color: var(--ink-2); }
 .how h2 { margin: 0 0 8px; font-size: 18px; }
 .app-dl { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 18px; margin: 4px 0 6px; }
+.app-dl[hidden] { display: none; }
 .app-dl .btn { text-decoration: none; font-size: 16px; padding: 12px 20px; }
 .app-ver { color: var(--ink-2); font-size: 14px; }
 .app-note { max-width: 860px; }

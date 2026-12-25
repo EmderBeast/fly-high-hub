@@ -41,6 +41,7 @@
   .f p { margin:0; font-size:14px; color:var(--dim); }
   .android { background:var(--card); border:1px solid var(--line); border-left:4px solid #3ecf8e; border-radius:10px; padding:10px 14px; margin:16px 0 0; font-size:14px; }
   .android .dla { display:inline-block; margin:8px 8px 4px 0; border:1px solid #3ecf8e; color:#3ecf8e; font-weight:800; padding:6px 12px; border-radius:9px; text-decoration:none; }
+  .android .dla[hidden] { display:none; }   /* .dla setzt display und gewinnt sonst gegen hidden */
   .android .dla:hover { background:#3ecf8e; color:#03160e; }
   .shots { display:grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap:12px; }
   .shots figure { margin:0; background:var(--card); border:1px solid var(--line); border-radius:12px; overflow:hidden; }
@@ -75,7 +76,7 @@
         SHA-256 <code id="sha">6569918d7882d839ea3c0a3aeee17794f213adcfddcc92ea628696013fccafb8</code><br>
         <a href="#older">Older versions</a></div>
       <div class="android" id="android"><b>Only an Android phone, no PC?</b> The <b>Fly High Hub app</b> brings the in-game overlay (Peak win chance, CC score, Ukai buff, specialty icons in the Peak lobby), match history and reminders to your phone.<br>
-        <a class="dla" href="/app/Fly-High-Hub.apk" download="Fly-High-Hub.apk">⬇ Android app <span id="apkVer">2.6.3</span></a>
+        <a class="dla" href="/app/Fly-High-Hub.apk" download="Fly-High-Hub.apk">⬇ Android app <span id="apkVer">2.7.1</span></a>
         <a class="dla" id="apkTest" href="/app/test/" download hidden>⬇ Test version <span id="apkTestVer"></span></a><br>
         <span class="meta">Android 5+ · setup and help on the <a href="/scan/">app page</a>. Installs without a Google Play Protect warning. The test version, when there is one, is for testers.</span></div>
       <p class="meta">Unofficial fan tool, not affiliated with the game or Garena. Features that act in the game for you are opt-in and may break the game's rules, use them at your own risk. By downloading you accept the <a href="/legal/#terms">terms of use</a> · <a href="/legal/#privacy">privacy</a>.</p>
