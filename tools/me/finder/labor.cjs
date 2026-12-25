@@ -3,17 +3,18 @@
 'use strict';
 const fs = require('fs'), os = require('os'), path = require('path'), crypto = require('crypto'), vm = require('vm'), { Worker } = require('worker_threads');
 const R = require('../../reso/lib.cjs'), F = require('../../../me/finder-kern.js'), S = require('../../../me/sparen.js');
-const ROOT = R.ROOT, REGIONEN = ['gl', 'jp'], klon = o => JSON.parse(JSON.stringify(o));
+// In Peak spielen N-Karten mit: Toobetsu in gemessenen Teams, die übrigen als Ersatz in der Liste (me/sparen.js)
+const PEAK = process.env.SPIEL === 'peak', ROOT = R.ROOT, REGIONEN = ['gl', 'jp'], klon = o => JSON.parse(JSON.stringify(o));
 
 const g = {}; vm.runInNewContext(fs.readFileSync(path.join(ROOT, 'me/data.js'), 'utf8'), { window: g, self: g });
 const daten = g.HFHME, cards = daten.cards;
-// Alle Karten außer N, nach Nummer: Das ist die Platznummer im Modell. Neue Karten kommen irgendwo dazwischen, darum steht die Liste im Paket (M.ids)
-const ids = Object.keys(cards).map(Number).filter(id => cards[id][1] !== 'N').sort((a, b) => a - b), n = ids.length;
-const K = F.tabelle(cards, ids), O = F.plan(n), nr = id => K.ix.has(+id) ? K.ix.get(+id) : -1;
+// Alle Karten (im Club Contest ohne N), nach Nummer: Das ist die Platznummer im Modell. Neue Karten kommen irgendwo dazwischen, darum steht die Liste im Paket (M.ids)
+const ids = Object.keys(cards).map(Number).filter(id => cards[id][1] !== 'N' || PEAK).sort((a, b) => a - b), n = ids.length;
+const K = F.tabelle(cards, ids, PEAK), O = F.plan(n), nr = id => K.ix.has(+id) ? K.ix.get(+id) : -1;
 const inGlobal = S.zaehlt(daten, 'gl', new Set(ids), new Date()), erschienen = id => inGlobal.has(id), da = reg => ids.map((id, i) => i).filter(i => reg === 'jp' || erschienen(ids[i]));
 
 let sim = null;
-const motor = () => { if (!sim) { sim = R.loadCC(); } return sim; };   // {HFH, D, TIER2, PTEAM}, aus cc/index.html = derselbe Kern wie sim/core
+const motor = () => { if (!sim) sim = PEAK ? require('./peak.cjs').motor() : R.loadCC(); return sim; };   // {HFH, D, TIER2, PTEAM}, aus cc/index.html = derselbe Kern wie sim/core
 
 // ---------------------------------------------------------------- Zufallskonten: vom Anfänger bis zum vollen Konto. lv = Skill-Klasse je Karte (0 = eine Kopie, 5 = voll)
 function konto(rnd, reg) {
@@ -44,6 +45,7 @@ function alsX(t, sp) {
 let fest = null;
 const reiter = reg => { if (!fest) fest = [...fs.readFileSync(path.join(ROOT, 'cc/index.html'), 'utf8').matchAll(/^const BEST_B_(G|JP)_([RPQB]) = (\{.*\});\s*$/gm)].map(q => ({ reg: q[1] === 'G' ? 'gl' : 'jp', sp: F.BOSS.find(b => b[0].toUpperCase() === q[2]), t: JSON.parse(q[3]) })); return fest.filter(q => q.reg === reg); };
 function bekannte(reg) {
+  if (PEAK) return require('./peak.cjs').bekannte(reg);
   const C = motor(), P = C.PTEAM[reg].T, out = [], schon = new Set(); let weg = 0;
   const rein = (id, t, sp) => { const x = alsX(t, sp); if (!x) { weg++; return; } const k = F.schluessel(x); if (!schon.has(k)) { schon.add(k); out.push({ x, id }); } };
   for (const q of reiter(reg)) rein(q.t.attackRest || 0, q.t, q.sp);
@@ -79,6 +81,7 @@ const lies = (dir, f) => { try { return JSON.parse(fs.readFileSync(path.join(dir
 const form = () => crypto.createHash('sha1').update(JSON.stringify([O.size, O.arten, F.plan(7)])).digest('hex').slice(0, 12);
 
 function arbeitspaket(dir) {
+  if (PEAK) return require('./peak.cjs').arbeitspaket(dir);
   const aus = lies(dir, 'ausruestung.json'); if (!aus || !aus.rollen) throw new Error('ausruestung.json fehlt in ' + dir + ': erst Schritt 1');
   const pots = [], wo = new Map(), pot = p => { const k = JSON.stringify(p); if (!wo.has(k)) { wo.set(k, pots.length); pots.push(p); } return wo.get(k); };
   const rollen = {}, haupt = {}, W = {}, C = motor(), f = path.join(dir, 'modell.f32');
@@ -118,4 +121,4 @@ function uebertragen(M) {
 const kern = () => JSON.parse(fs.readFileSync(path.join(ROOT, 'sim/core/manifest.json'))).version;   // Stand des Rechenkerns
 const ordner = p => { const d = path.resolve(p || path.join(os.tmpdir(), 'hfh-finder')); fs.mkdirSync(d, { recursive: true }); return d; };
 const name = i => { const c = cards[ids[i]]; return c ? c[0] : '?'; };
-module.exports = { ROOT, R, F, K, O, REGIONEN, ids, n, nr, cards, daten, da, konto, voll, bekannte, bank, BANK, motor, verteile, ordner, lies, arbeitspaket, uebertragen, form, erste, POT, MEM, memDa, kern, name, klon };
+module.exports = { PEAK, DATEI: PEAK ? 'me/finder-peak-modell.js' : 'me/finder-modell.js', alsX, ROOT, R, F, K, O, REGIONEN, ids, n, nr, cards, daten, da, konto, voll, bekannte, bank, BANK, motor, verteile, ordner, lies, arbeitspaket, uebertragen, form, erste, POT, MEM, memDa, kern, name, klon };

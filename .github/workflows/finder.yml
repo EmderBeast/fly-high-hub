@@ -1,11 +1,11 @@
 name: Team finder data
-# Hält me/finder-modell.js frisch (Teamsuche auf „Für dich“). Neue Bestteams auf der CC-Seite: nur die Vorlagen neu messen, wenige Minuten.
-# Neue Karte im Simulator: alles neu, gut zwei Stunden (tools/me/finder/neu.cjs). Bis dahin sucht die Seite mit den alten Daten weiter und sagt,
+# Hält me/finder-modell.js (Club Contest) und me/finder-peak-modell.js (Peak) frisch (Teamsuche auf „Für dich“). Neue Bestteams: nur die Vorlagen neu messen, wenige Minuten.
+# Neue Karte im Simulator: alles neu, gut zweieinhalb Stunden (tools/me/finder/neu.cjs). Bis dahin sucht die Seite mit den alten Daten weiter und sagt,
 # welche Karten sie noch nicht kennt. Siehe tools/me/finder/LIESMICH.md.
 on:
   push:
     branches: [main]
-    paths: [cc/index.html, me/data.js, me/finder-kern.js, "tools/me/finder/**"]
+    paths: [cc/index.html, "peak/data/**", peak/peak-pot-data.js, me/data.js, me/finder-kern.js, "tools/me/finder/**"]
   workflow_dispatch:
 permissions:
   contents: write
@@ -13,6 +13,14 @@ concurrency: { group: team-finder, cancel-in-progress: false }
 jobs:
   build:
     runs-on: ubuntu-latest
+    # Nacheinander, jedes speichert für sich: Scheitert Peak, bleibt das fertige Paket für den Club Contest
+    strategy:
+      fail-fast: false
+      max-parallel: 1
+      matrix:
+        spiel: [cc, peak]
+    env:
+      SPIEL: ${{ matrix.spiel }}
     timeout-minutes: 340
     steps:
       - uses: actions/checkout@v4
@@ -31,10 +39,10 @@ jobs:
           s=0; node tools/me/finder/vorlagen.cjs --check || s=$?
           if [ $s = 0 ]; then exit 0; fi
           if [ $s = 2 ]; then node tools/me/finder/neu.cjs "$RUNNER_TEMP/finder"; else node tools/me/finder/vorlagen.cjs; fi
-          node tools/me/finder-test.cjs
+          if [ $SPIEL = cc ]; then node tools/me/finder-test.cjs; else node tools/me/finder-peak-test.cjs; fi
       - name: Speichern
         run: |
-          D="me/finder-modell.js tools/me/finder/ausruestung.json"
+          if [ $SPIEL = cc ]; then D="me/finder-modell.js tools/me/finder/ausruestung.json"; else D=me/finder-peak-modell.js; fi
           git add $D
           if git diff --cached --quiet; then echo "nichts geändert"; exit 0; fi
           mkdir -p "$RUNNER_TEMP/neu" && cp $D "$RUNNER_TEMP/neu/"
@@ -42,6 +50,6 @@ jobs:
             git -c user.name="github-actions[bot]" -c user.email="41898099+github-actions[bot]@users.noreply.github.com" commit -q -m "Daten der Teamsuche neu gebaut"
             git push && exit 0
             sleep 5; git fetch -q origin main && git reset -q --hard origin/main
-            cp "$RUNNER_TEMP/neu/finder-modell.js" me/; cp "$RUNNER_TEMP/neu/ausruestung.json" tools/me/finder/; git add $D
+            for f in $D; do cp "$RUNNER_TEMP/neu/$(basename $f)" $f; done; git add $D
             if git diff --cached --quiet; then exit 0; fi
           done; exit 1

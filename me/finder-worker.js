@@ -9,13 +9,17 @@ let S = null;         // alles für die laufende Suche
 async function start(a) {
   const hole = async p => { const r = await fetch('../sim/core/' + p); if (!r.ok) throw new Error(p + ': ' + r.status); return r.json(); };
   const [liste, daten] = await Promise.all([hole('manifest.json'), hole('data/hfh_data.json')]);
-  importScripts(...liste.core.map(f => '../sim/core/src/' + f), 'finder-kern.js' + location.search, 'finder-modell.js' + location.search);
-  const F = self.HFHFinder, M = self.HFHFinderModell, K = F.tabelle(a.karten, M.ids), O = F.plan(M.ids.length), W = F.gewichte(M, a.reg), B = F.bauer({ HFH: self.HFH, D: self.HFH.loadData(daten) }, M);
+  importScripts(...liste.core.map(f => '../sim/core/src/' + f), 'finder-kern.js' + location.search, (a.peak ? 'finder-peak-modell.js' : 'finder-modell.js') + location.search);
+  // Peak spielt dieselbe Match-Klasse wie die Peak-Seite: Sie steht nur dort, in einem eigenen Skript-Block
+  if (a.peak) { const r = await fetch('../peak/index.html'), s = r.ok ? await r.text() : '', i = s.indexOf('/* HFH Peak Challenge – PvP match'); if (i < 0) throw new Error('peak/index.html: ' + r.status); (0, eval)(s.slice(i, s.indexOf('</script>', i))); }
+  const F = self.HFHFinder, M = a.peak ? self.HFHFinderPeak : self.HFHFinderModell, K = F.tabelle(a.karten, M.ids, a.peak), O = F.plan(M.ids.length), W = F.gewichte(M, a.reg), B = F.bauer({ HFH: self.HFH, D: self.HFH.loadData(daten), regeln: M.regeln }, M);
   const nr = ids => ids.map(id => K.ix.get(id)).filter(i => i != null), lv = new Uint8Array(M.ids.length); M.ids.forEach((id, i) => { lv[i] = a.klasse[id] == null ? 5 : a.klasse[id]; });
   const meine = new Set(a.konto.karten), stand = i => a.stand[M.ids[i]] || 14, 
     // Sammlungs-Bonds wie im Simulator (collWho): Wer im Team steht, zählt so, wie er dort spielt, alle anderen so, wie sie in „Mein Account“ stehen
-    werte = t => { const im = new Map([...Object.values(t.slots), ...t.bench, t.libero].map(p => [p.id, p])); return B.kontoWerte(a.konto, id => im.get(id) || (meine.has(id) ? a.konto.leute[id] || { lv: 80 } : null)); };
+    // Peak rechnet wie die Peak-Seite: volle Cheers und Sammlungs-Bonds für beide Seiten (steht so schon im Team)
+    werte = a.peak ? null : t => { const im = new Map([...Object.values(t.slots), ...t.bench, t.libero].map(p => [p.id, p])); return B.kontoWerte(a.konto, id => im.get(id) || (meine.has(id) ? a.konto.leute[id] || { lv: 80 } : null)); };
   S = { a, F, M, K, O, W, B, lv, A: F.kader(K, nr(a.eigene), nr(M.bank), M.haupt[a.reg], a.trick), team: x => B.team(a.reg, x, stand, werte) };
+  if (a.peak) { S.stufen = B.gegner(a.reg, a.b, a.gegen); S.gegen = S.stufen[1]; }
   return { kern: liste.version };
 }
 // Was hub/teamtested.js („Im Spiel getestet?“) über dieses Team wissen muss, ohne die ganzen Spieldaten: die Karten mit Skill-Namen, Memorys, Bonds
@@ -32,17 +36,26 @@ function pruefstand(t) {
     }
   };
 }
+// Womit das Team kontert, mit den Tags der gesuchten Region (Kageyama Jazz hat in Global kein Power)
+const tags = t => { const { HFH } = self, cc = Object.assign(HFH.defaultCC(), { oppSpecialty: 'none', region: S.a.reg }); return HFH.lineupSpec(HFH.regionData(HFH.DATA, t, cc), t, cc); };
 const auf = {
   start,
   vorlagen: ({ n }) => { const { a, F, M, K, O, W, lv, A } = S; return F.vorlagen(K, O, W, M, a.reg, a.b, lv, A, n); },
   klettern: ({ m, seed, x }) => { const { a, F, K, O, W, lv, A } = S; return F.klettern(K, O, W, x || F.anfang(K, A, m, a.b, F.zufall(seed)), lv, A); },
   umfeld: ({ x, n }) => { const { F, K, O, W, lv, A } = S; return F.umfeld(K, O, W, x, lv, A, n); },
-  spielen: ({ x, team, von, n }) => S.B.spielen(S.a.reg, team || S.team(x), S.a.b, von, n),
+  // Peak: Gegner in vier Stufen, von einfach bis sehr stark. x: Welche passt zu diesem Team (passt() im Kern)? nimm: gegen diese und die nächstleichtere wird gesucht
+  stufe({ x, nimm }) {
+    if (nimm != null) { S.gegen = S.F.mische(S.stufen[nimm], S.stufen[nimm ? nimm - 1 : 1]); return nimm; }
+    const t = S.team(x || (auf.vorlagen({ n: 1 })[0] || auf.klettern({ m: [...S.A.M][0], seed: 1 })).x), d = S.stufen.map(G => S.B.spiele(S.a.reg, t, S.a.b, 0, 30, G).reduce((p, q) => p + q, 0) / 30); return S.F.passt(d);
+  },
+  quote: ({ x, stufe, n }) => S.B.spiele(S.a.reg, S.team(x), S.a.b, 900000, n, S.stufen[stufe]).filter(v => v > 0).length / n,
+  spielen: ({ x, team, von, n }) => S.a.peak ? S.B.spiele(S.a.reg, S.team(x), S.a.b, von, n, S.gegen) : S.B.spielen(S.a.reg, team || S.team(x), S.a.b, von, n),
   // fertiges Team für den Simulator, dazu je Spieler Potential-Sets und Memory zum Lesen und was der Hauptangreifer allein ausmacht
   team({ x }) {
     const t = S.team(x), D = self.HFH.DATA, r = ['', 'I', 'II', 'III', 'IV', 'V'];
     const zeug = [...Object.values(t.slots), ...t.bench, t.libero].map(p => { const m = p.memory && D.memById[p.memory.id], q = p.pot; return { id: p.id, sets: q ? [q.set4, q.set2].filter(Boolean).join(' + ') : '', mem: m ? `${m.name} ${r[+p.memory.lv || 1]}` : '' }; });
-    return { team: t, zeug, pruef: pruefstand(t), anteil: S.B.anteil(S.a.reg, t, S.a.b, 8) };
+    return { team: t, zeug, pruef: pruefstand(t), anteil: S.a.peak ? 0 : S.B.anteil(S.a.reg, t, S.a.b, 8),
+      coach: (D.coaches.find(c => c.id === t.coach.id) || {}).name || '', spec: S.a.peak ? tags(t).best || '' : '' };
   }
 };
 onmessage = async e => {

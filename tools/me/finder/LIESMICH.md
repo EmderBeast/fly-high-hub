@@ -9,7 +9,8 @@ Die Teamsuche steht auf `#me/for-you` („Bestes Team aus meinen Karten suchen�
 | `me/finder-kern.js` | Schätzmodell, Teams verändern, Rennen, fertiges Team bauen (ohne Browser, auch für Tests) |
 | `me/finder-modell.js` | gelerntes Paket: Gewichte, Ausrüstung, bekannte Bestteams. Wird hier gebaut, nie von Hand ändern |
 | `tools/me/finder/` | die Werkstatt. Läuft nur beim Bauen |
-| `tools/me/finder-test.cjs` | Prüfung, läuft in `tools/smoke/alle.cjs` mit |
+| `me/finder-peak-modell.js` | dasselbe Paket für Peak, siehe „Peak“ |
+| `tools/me/finder-test.cjs`, `finder-peak-test.cjs` | Prüfungen, laufen in `tools/smoke/alle.cjs` mit |
 
 ## Wie sie sucht
 
@@ -51,6 +52,27 @@ node tools/me/finder/messen.cjs gl                            # 5. nachmessen, d
 
 Runden, deren Name mit `j` beginnt, zählen als Japan. `ausruestung.json` hier im Ordner ist die gemessene Ausrüstung aller Angreifer, `neu.cjs` misst nur, was darin fehlt.
 
+## Peak
+
+Für Peak steht derselbe Kasten bei „Dein bestes Peak-Team“ (`HFHMePeakFinder` in `me/finder.js`), mit demselben Kern und einem eigenen Paket `me/finder-peak-modell.js`. Alle Skripte hier verstehen `SPIEL=peak` davor:
+
+```
+SPIEL=peak node tools/me/finder/vorlagen.cjs --check      # stimmen Meta-Teams, Gegner und Regeln noch?
+SPIEL=peak node tools/me/finder/neu.cjs /tmp/finder-peak   # alles neu, gut eine halbe Stunde
+SPIEL=peak node tools/me/finder/messen.cjs gl              # nachmessen: Angriff und Abwehr gegen vier Stufen Gegner
+node tools/me/finder-peak-test.cjs                         # Prüfung
+```
+
+Was anders ist (`tools/me/finder/peak.cjs`):
+
+- **Seite statt Boss:** `b` ist 0 für Angriff und 1 für Abwehr. Gespielt wird mit der PvP-Klasse aus `peak/index.html`, der Worker schneidet sie dort heraus.
+- **Abstand statt Punkte:** Verglichen wird, mit wie vielen Punkten Abstand ein Match endet (−5 bis +5). Ein Sieg zählt dabei wie zwei Punkte mehr (`MASS` im Kern): Mit dem Abstand allein lagen Teams vorne, die hoch gewinnen, aber seltener. Liegt das beste neue Team nur knapp vor dem aus der Liste, bleibt es beim bekannten.
+- **Gegner:** bis zu 20 gemessene Teams der Peak-Meta je Region und Seite in vier Stufen, vom schwächsten bis zum stärksten Viertel. Sie sind so ausgebaut wie das Konto: voll oder mit einer Kopie je SP und UR. Für beides misst `vorlagen.cjs` eine eigene Rangliste. In Global zählt nur, wer dort auch auf der Bank erschienen ist: Eine einzige Japan-Karte schaltet das ganze Match auf Japans Werte. Gesucht wird gegen die schwerste Stufe, gegen die das Team aus der Liste noch mithält (`passt()` im Kern), und gegen die darunter. Cheers und Sammlungs-Bonds sind wie auf der Peak-Seite für beide Seiten voll. Bei lauter 0:5 sähe die Suche keinen Unterschied.
+- **Hauptangreifer** ist, wen der Coach stärkt. Im Angriff ist er auch der Spieler für „Choose Spiker“, außer Auto ist besser (`f` = 1). Eine Abwehr spielt immer auf Auto und kennt keine Wechsel.
+- **Ausrüstung** kommt aus dem stärksten gemessenen Meta-Team mit der Karte, sonst aus dem Potential-Guide für Peak. `ausruestung.cjs` braucht es hier nicht.
+- **N-Karten** sind dabei (im Club Contest nicht): Toobetsu, Suzuki und Oritsume stehen in Meta-Teams, die übrigen setzt die Liste als Ersatz ein.
+- **Bremse beim Lernen 100 statt 4:** Ein einzelnes Match streut um gut 3 Punkte.
+
 ## Was sie bringt (24.12.2026)
 
 Fünf Zufallskonten gegen alle vier Boss-Typen, 3.000 Matches je Suche, danach 400 frische Matches für das Team aus der Liste. Beide spielen mit denselben Skill-Stufen:
@@ -61,6 +83,15 @@ Fünf Zufallskonten gegen alle vier Boss-Typen, 3.000 Matches je Suche, danach 4
 | Konto 3, 8, 21, 34, 47 | +16 bis +118 %, im Mittel rund +68 % |
 
 Der Grund: Die Liste geht von voll ausgebauten Karten aus und tauscht nur, wer fehlt. Mit einer Kopie je SP lohnt sich oft ein anderer Hauptangreifer. Nachmessen: `TRICK=1 node tools/me/finder/messen.cjs gl 3000`.
+
+**Peak (25.12.2026, Simulator 4.63.327):** dieselben fünf Konten in Global, 5.000 Matches je Suche, danach 400 frische Matches je Stufe. Siegquote über alle vier Stufen Gegner:
+
+| Global | Team aus der Liste | Suche |
+|---|---|---|
+| Angriff und Abwehr der fünf Konten (zehn Paare) | 45 % | 63 % |
+| alle Karten, voll ausgebaut | 72 % | 72 % |
+
+In neun von zehn Fällen fand die Suche ein stärkeres Team, einmal ein gleich starkes. Eine Suche dauert mit vier Workern 20 bis 30 Sekunden. Nachmessen: `SPIEL=peak node tools/me/finder/messen.cjs gl`.
 
 ## Fallen
 

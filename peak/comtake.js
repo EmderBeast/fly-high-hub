@@ -65,6 +65,18 @@
     if (!fill(all)) throw fail('room');
     if (post.snap && !full && !(isObj(snap) && !snap.inv)) later('inv');   // wer fragt, hat vielleicht gar kein Inventar eingetragen
   }
+  // 4) Ein Team aus der Teamsuche auf „Für dich“ (me/finder.js, sessionStorage hfh:peak:team = {t, team, name, reg, side}) öffnet sich genauso, im eigenen Speicherbereich.
+  //    Nur das Inventar ist weiter das eigene (peak.inv, siehe PEAK_KEY in index.html): Was jemand dort einträgt, soll bleiben
+  const FUND = 'hfh:peak:team';
+  function takeFund() {
+    let w = null; try { w = JSON.parse(sessionStorage.getItem(FUND) || 'null'); sessionStorage.removeItem(FUND); } catch (e) {}
+    if (!w || Date.now() - (+w.t || 0) > 5 * 60e3) return false; const t = HFH.peakFit(C().safe(w.team)); if (!t) return false;
+    const all = {}, name = String(w.name || 'Team').slice(0, 40); for (const k of ['lang', 'adv', 'compact', 'rules', 'runs', 'opp']) { const v = ls.get(P + k); if (v !== null) all[H + k] = v; }
+    all[H + 'tab'] = JSON.stringify('match'); all[H + 'pool'] = JSON.stringify(w.reg === 'jp' ? 'japan' : 'global'); all[H + 'mine'] = JSON.stringify({ t, n: name });
+    all[ON] = JSON.stringify({ post: 'fund' + w.t, sug: 0, finder: w.side === 'def' ? 'def' : 'atk', title: name, from: name, t: Date.now() });
+    if (!fill(all)) { say(tx('Team nicht geöffnet', 'Could not open the team'), C().errText(fail('room'))); return false; }
+    neu(); return true;
+  }
   function leave() { const t = ls.get(H + 'tab'); if (t) ls.set(P + 'tab', t); wipe(); neu(); }   // die Unterseite bleibt, auf der man ist
   function suggest() {
     const c = com(), m = mine(); if (!c) return;
@@ -75,7 +87,8 @@
   async function copyHome(btn) {
     const c = com(), m = mine(); if (!c || !m) return;
     if (btn && btn.dataset.sure !== '1') { btn.dataset.sure = '1'; btn.textContent = tx('Mein jetziges Peak-Team ersetzen?', 'Replace my current Peak team?'); return; }
-    if (!ls.set(P + 'mine', JSON.stringify({ t: m.t, n: String('💡 ' + (c.by || c.from)).slice(0, 40) }))) return say(tx('Nicht kopiert', 'Not copied'), C().errText(fail('room')));
+    if (!ls.set(P + 'mine', JSON.stringify({ t: m.t, n: String((c.finder ? '' : '💡 ') + (c.by || c.from)).slice(0, 40) }))) return say(tx('Nicht kopiert', 'Not copied'), C().errText(fail('room')));
+    const pool = c.finder && ls.get(H + 'pool'); if (pool) ls.set(P + 'pool', pool);   // für Japan gesucht, also rechnet die Seite damit auch dort weiter
     if (window.HFH && HFH.teamLinkWeg) await HFH.teamLinkWeg();   // ein Team aus einem Link, das noch auf das Schließen wartet, käme sonst gleich über dieses
     leave();
   }
@@ -96,9 +109,9 @@
     if (note === 'draw' && !c) say(tx('Beitrag nicht geöffnet', 'Could not open the post'), C().errText({}));
     if (!v) return;
     mount(); new MutationObserver(mount).observe(v, { childList: true, subtree: true });
-    take();
+    takeFund() || take();
   }
-  addEventListener('storage', e => { if (C() && e.key === C().WANT && e.newValue && e.storageArea === sessionStorage) take(); });
+  addEventListener('storage', e => { if (C() && e.key === FUND && e.newValue && e.storageArea === sessionStorage) return void takeFund(); if (C() && e.key === C().WANT && e.newValue && e.storageArea === sessionStorage) take(); });
   window.HFHComTakePeak = { take, com };
   if (document.readyState === 'complete') setTimeout(start, 350); else addEventListener('load', () => setTimeout(start, 350));
 })();
