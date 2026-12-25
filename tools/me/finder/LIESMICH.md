@@ -84,6 +84,16 @@ Fünf Zufallskonten gegen alle vier Boss-Typen, 3.000 Matches je Suche, danach 4
 
 Der Grund: Die Liste geht von voll ausgebauten Karten aus und tauscht nur, wer fehlt. Mit einer Kopie je SP lohnt sich oft ein anderer Hauptangreifer. Nachmessen: `TRICK=1 node tools/me/finder/messen.cjs gl 3000`.
 
+**Peak (25.12.2026):** dieselben fünf Konten in Global, 5.000 Matches je Suche (Konto 3 und 8: 1.500), danach 400 frische Matches je Stufe. Siegquote über alle vier Stufen Gegner:
+
+| | Team aus der Liste | Suche |
+|---|---|---|
+| Angriff und Abwehr der fünf Konten, wo es ein Listen-Team gab (acht Paare) | 37 % | 60 % |
+| alle Karten, voll ausgebaut: Angriff | 83 % | 84 % |
+| alle Karten, voll ausgebaut: Abwehr | 74 % | 78 % |
+
+In zwei von zehn Fällen konnte die Liste mit den Karten gar kein Team stellen. Eine Suche dauert mit vier Workern etwa 20 Sekunden. Nachmessen: `SPIEL=peak node tools/me/finder/messen.cjs gl`.
+
 ## Fallen
 
 - **Lernteams mit fast besten Teams mischen.** Nur mit Zufallsteams kennt das Modell die Spitze nicht: Beste 10 % mit Streuung 0,30 statt 0,18.

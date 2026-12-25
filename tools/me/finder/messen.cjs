@@ -28,7 +28,7 @@ if (!isMainThread) {
   const gib = (t, d) => new Promise(ja => { offen.set(++nr, ja); reihe.push({ id: nr, t, d }); weiter(); }), allen = (d, t = 'start') => Promise.all(ws.map(k => new Promise(ja => { offen.set(++nr, ja); frei.splice(frei.indexOf(k), 1); k.postMessage({ id: nr, t, d }); })));
   const helfer = { vorlagen: n => gib('vorlagen', { n }), klettern: J => Promise.all(J.map(d => gib('klettern', d))), umfeld: (x, n) => gib('umfeld', { x, n }),
     spielen: J => Promise.all(J.map(j => { const p = []; for (let i = 0; i < j.n; i += 8) p.push(gib('spielen', { x: j.x, von: j.von + i, n: Math.min(8, j.n - i) })); return Promise.all(p).then(r => r.flat()); })) };
-  const zeig = x => x.e.map((e, k) => (x.s[k] === e ? '' : L.name(x.s[k]) + '→' + x.r[k] + ' ' + (x.z[0] === k ? L.name(x.z[1]) + '→' + x.z[2] + ' ' : '')) + L.name(e) + (e === x.m ? ' [HAUPT]' : '')).join(' | ') + ' || Libero ' + L.name(x.li) + ' für ' + F.LF[x.lf] + (x.x.length ? ' || Bank ' + x.x.map(L.name).join(', ') : '') + (x.f ? ' || Punktmacher ' + x.f : '') + (x.a ? ' || Aufschlag-Trick' : '');
+  const zeig = x => x.e.map((e, k) => (x.s[k] === e ? '' : L.name(x.s[k]) + '→' + x.r[k] + ' ' + (x.z[0] === k ? L.name(x.z[1]) + '→' + x.z[2] + ' ' : '')) + L.name(e) + (e === x.m ? ' [HAUPT]' : '')).join(' | ') + ' || Libero ' + L.name(x.li) + ' für ' + F.LF[x.lf] + (x.x.length ? ' || Bank ' + x.x.map(L.name).join(', ') : '') + (x.f ? PEAK ? ' || Auto' : ' || Punktmacher ' + x.f : '') + (x.a ? ' || Aufschlag-Trick' : '');
   const trick = process.env.TRICK === '1'; if (trick) console.log('mit Aufschlag-Trick');
   // Peak: gesucht wird gegen gleich starke Gegner, gemessen danach mit frischen Matches gegen alle vier Stufen
   async function peak(k, b, t0, lx) {

@@ -115,7 +115,7 @@
   const feld = x => `<div class="ffeld">${REIHE.map(k => platz(x, k)).join('')}</div>`, mini = x => `<div class="fmini">${REIHE.map(k => A.pl(x.e[k])).join('')}</div>`;
   const seg = (b, w) => `<div class="seg fseg" role="group" aria-label="${T('Gegner', 'Opponent')}">${BOSS.map(o => `<button type="button" data-fgeg="${o}" class="${o === b ? 'on' : ''}" aria-pressed="${o === b}"${lauf ? ' disabled' : ''}>${Gross(o)}${w && w.b === o ? ' •' : ''}</button>`).join('')}</div>`;
   // Peak: gegen gleich starke Teams gemessen, darum steht darunter die Siegquote gegen alle vier Stufen
-  const proz = v => A.num(100 * v, 0) + ' %', STUFE = () => [T('einfache', 'easy'), T('mittlere', 'medium'), T('starke', 'strong'), T('die stärksten', 'the strongest')];
+  const proz = v => A.num(100 * v, 0) + ' %', STUFE = () => [T('einfache', 'easy'), T('mittlere', 'medium'), T('starke', 'strong'), T('stärkste', 'strongest')];
   const stufen = e => !e.quoten ? '' : `<table class="fstuf"><caption>${T(`Siegquote gegen Teams aus der ${K.reg === 'jp' ? 'Japan' : 'Global'}-Meta, so ausgebaut wie deine Karten`, `Win rate against teams from the ${K.reg === 'jp' ? T('Japan', 'Japan') : 'Global'} meta, built up like your cards`)}</caption><tr><td></td>${STUFE().map((t, i) => `<th scope="col"${i === e.stufe ? ' class="on"' : ''}>${t}</th>`).join('')}</tr>
     ${e.quoten.map((q, z) => `<tr><th scope="row">${z ? T('Team aus der Liste', 'Team from the list') : T('Dieses Team', 'This team')}</th>${q.map(v => `<td>${proz(v)}</td>`).join('')}</tr>`).join('')}</table>`;
   const KONTERT = { receive: 'quick', quick: 'block', block: 'power', power: 'receive' };
