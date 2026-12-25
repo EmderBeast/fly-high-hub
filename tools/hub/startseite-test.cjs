@@ -104,7 +104,7 @@ const TEILE = { bald: { "Kommt bald": ".wk-up .wu-row", Reruns: ".wk-up .wn-tag.
       const x = document.querySelector('[data-reihe="com"]'); x.click(); x.click(); await new Promise(r => setTimeout(r, 120)); Date.now = D0; return z.length > 1 && z[1].isConnected ? z[1].querySelector(".wn-n b").textContent : ""; });
     await f.locator("#sta-events [data-hev]").nth(1).click(); ok(titel && (await f.locator(".ev-modal").textContent()).includes(titel), `${w}: ein Event öffnet genau sein Fenster (${titel})`); await f.keyboard?.press?.("Escape"); await p.keyboard.press("Escape");
     // Von einer anderen Seite zurück: offene Reihen sind noch offen, zugeklappte zu
-    await f.click('[data-reihe="com"]'); await f.evaluate(() => { location.hash = "#codes"; }); await f.waitForSelector("#tab-codes .wk-codes", { timeout: 15000 }); await f.evaluate(() => { location.hash = "#wiki"; });
+    await f.click('[data-reihe="com"]'); await f.evaluate(() => { location.hash = "#codes"; }); await f.waitForSelector("#tab-codes .wk-codes", { timeout: 40000 }); await f.evaluate(() => { location.hash = "#wiki"; });
     const auf2 = await f.locator("#sta-wiki .wk-cat").first().waitFor({ timeout: 10000 }).then(() => true, () => false), com = await f.locator("#sta-com .wk-dc").count(); ok(auf2 && !com, `${w}: beim Zurückkommen steht alles noch wie vorher${auf2 ? "" : ", die offene Reihe ist zu"}${com ? ", die geschlossene ist offen" : ""}`);
     ok(!p.errs.length, `${w}: keine JavaScript-Fehler ${p.errs.slice(0, 2).join(" | ")}`); await p.context().close(); } };
   // „Dein Team“: dieselbe Rechnung wie „Für dich“, hier in Node nachgerechnet

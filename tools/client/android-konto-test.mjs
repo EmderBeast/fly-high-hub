@@ -60,7 +60,7 @@ async function device(id, { saving = true, slow = 0, shared = false } = {}) {
   vm.runInNewContext(src("hub/android-sync.js"), { window: top, document, MutationObserver: class { observe() {} disconnect() {} }, localStorage: local, sessionStorage: session, crypto, fetch: hub, setTimeout() {}, clearTimeout() {} });
   // the simulator's accounts, switched as it does it: what the player has made belongs to the account. of: whose cards are in it
   const said = [], accounts = { cur: "a1", list: [{ id: "a1", name: "Main" }], data: { a1: { roster: {} } } }, current = () => accounts.data[accounts.cur];
-  const ui = { S: { accounts, prof: "mine", potShared: shared, profiles: { get mine() { return current(); } } }, saveAccounts() { saves++; }, locked: () => false, switchLock: () => false, newAccountProfile: () => ({ roster: {} }), teamMembers: t => t.members,
+  const ui = { S: { accounts, prof: "mine", potShared: shared, profiles: { get mine() { return current(); } } }, saveAccounts() { saves++; }, accPr: a => accounts.data[a.id], ownIds: pr => new Set(pr.own?.chars), ownStamp() {}, cardBare: r => !r.pot, locked: () => false, switchLock: () => false, newAccountProfile: () => ({ roster: {} }), teamMembers: t => t.members,
     toast: (...text) => /^Account taken/.test(text[0]) || said.push(text.join(": ")), ch: () => true, accCur: () => accounts.list.find(x => x.id === accounts.cur), switchAccount(to) { accounts.cur = to; HFH.kontenSwitched?.(); return true; },
     accountImport({ players, pots, of, t }) {
       const circle = l => ({ own: true, slots: l.map(({ slot, rolls, ...q }) => ({ ...q, subs: rolls })) });

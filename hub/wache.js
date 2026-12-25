@@ -10,11 +10,13 @@ window.HFHWache = function (offen, zurueck) {
   "use strict";
   const oben = (() => { try { return window.top.location.origin === location.origin ? window.top : window; } catch (e) { return window; } })();
   const nr = () => (history.state || {}).hfhWin || 0;
-  // mein: Eintrag des Fensters, das gerade offen ist, ort und adresse: wo Hub und Rahmen dabei standen. steht: Eintrag, auf dem der Rahmen gerade steht. selbst: wann wir selbst zurückgingen,
-  // weiter: dabei räumen wir Einträge von Fenstern weg, die längst zu sind. Wer mit offenem Match mehrmals wegging und wiederkam, hat mehrere davon, ein „Zurück“ überspringt alle
+  // mein: Eintrag des Fensters, das gerade offen ist, ort und adresse: wo Hub und Rahmen dabei standen. steht: Eintrag, auf dem der Rahmen gerade steht. selbst: wir gehen gerade selbst zurück.
+  // Es gilt, bis der Browser geantwortet hat, höchstens 1,5 s. Gezählt wird in kleinen Schritten: Auf einem langsamen Handy kommt die Antwort erst nach der Rechnung, die gerade läuft. Mit der
+  // Uhr waren die 1,5 s dann schon um, und nach „Dieses Team nehmen“ ging es noch eine Seite weiter zurück. weiter: dabei räumen wir Einträge von Fenstern weg, die längst zu sind. Wer mit offenem Match mehrmals wegging und wiederkam, hat mehrere davon, ein „Zurück“ überspringt alle
   let mein = 0, ort = "", adresse = location.href, steht = nr(), selbst = 0, weiter = false, uhr = 0;
   const merken = () => { history.scrollRestoration = "auto"; };   // der Browser merkt sich die Stelle wieder selbst, für Neuladen und den Weg zurück von einer anderen Seite
-  const geh = raeumt => { selbst = Date.now(); weiter = raeumt; history.back(); };
+  let frist = 0; const noch = n => { clearTimeout(frist); frist = setTimeout(() => { if (n) noch(n - 1); else selbst = 0; }, 100); };
+  const geh = raeumt => { selbst = 1; weiter = raeumt; noch(15); history.back(); };
   function pruefe() {
     const w = offen();
     // replaceState zuerst: War man schon einmal auf der Seite, ging zurück und kam wieder, kennt der jetzige Eintrag des Browsers diesen Rahmen noch nicht. Ohne das käme
@@ -26,7 +28,7 @@ window.HFHWache = function (offen, zurueck) {
   }
   const gleich = () => { clearTimeout(uhr); uhr = setTimeout(pruefe, 90); };   // gleich: oft geht ein Fenster zu und sofort das nächste auf
   addEventListener("popstate", () => {
-    const vorher = steht, wir = !weiter && Date.now() - selbst < 1500, link = location.href !== adresse;   // link: ein Seitenwechsel im Rahmen, kein „Zurück“
+    const vorher = steht, wir = !weiter && !!selbst, link = location.href !== adresse;   // link: ein Seitenwechsel im Rahmen, kein „Zurück“
     steht = nr(); selbst = 0; weiter = false; adresse = location.href; setTimeout(merken, 100);
     if (link || wir || !vorher || steht === vorher) return;
     mein = 0; const w = offen(); if (!w) return geh(true);   // der Eintrag eines Fensters, das längst zu ist

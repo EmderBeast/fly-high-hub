@@ -7,7 +7,10 @@
      (Potentials, Memory, Coach, Wechsel, Libero, Aufschlag-Trick)
    - fehlen Karten, sagt die Seite, welche und wer dafür spielt, und im Simulator steht der Ersatz mit eigener Ausrüstung. Die Boss-Kacheln wechseln Team und Gegner
    - Karten, die es bisher nur in Japan gibt, zählen in Global nicht mit: Alle drei Seiten sagen, welche, und der Knopf daneben stellt auf Japan um
-   - ein Team zu öffnen, dessen Karten man nicht hat, trägt sie nirgends als vorhanden ein, obwohl es in „Mein Account" steht */
+   - ein Team zu öffnen, dessen Karten man nicht hat, trägt sie nirgends als vorhanden ein, obwohl es in „Mein Account" steht
+   - fehlen im gemessenen Team mehr als drei Karten, führt der große Knopf zu einem besseren aus den eigenen: der CC-Simulator sucht sofort los, mit den Karten aus
+     „Meine Karten" und aus „Mein Account", ohne N und R als markiert einzutragen. Sonst steht das gemessene Team vorn. Geht gar keins auf, steht da, was fehlt
+   - mehrere Spielkonten im Simulator: Die Seite nennt das, dessen Karten zählen */
 'use strict';
 const { chromium } = require('playwright'), http = require('http'), fs = require('fs'), path = require('path');
 const ROOT = path.resolve(process.argv[2] || path.join(__dirname, '..', '..'));
@@ -96,6 +99,26 @@ global.window = {}; eval(fs.readFileSync(path.join(ROOT, 'me', 'data.js'), 'utf8
   const nach = await f2.evaluate(() => { const m = (JSON.parse(localStorage.getItem('hfh-cc-sim-v1:profiles') || '{}') || {}).mine || {}; return { own: JSON.parse(localStorage.getItem('hfh:own')).chars, konto: ((m.own || {}).chars || []).concat(Object.keys(m.roster || {}).map(Number)), text: document.querySelector('#nrChk').closest('.row').innerText }; });
   ok(nach.own.join() === vor.own.join() && !nach.konto.includes(miss) && nach.text === vor.text, `danach gilt ${D.cards[miss][0]} weiter als fehlend, die Zahl der Karten bleibt (${nach.text.replace(/\s+/g, ' ').slice(0, 90)})`);
   ok(!err.length, 'keine JavaScript-Fehler ' + err.join(' | '));
+
+  // Ein neuer Spieler: 22 Karten, in jedem gemessenen Team fehlen mehr als drei. Eine 23. Karte steht nur in „Mein Account" des Simulators. Zwei weitere sind abgewählt,
+  // eine dort und eine auf „Meine Karten": Ihre Werte stehen noch im Kader, als vorhanden zählen sie trotzdem nicht
+  const NEU = [5903, 2705, 1105, 1507, 1204, 1110, 1216, 1112, 1533, 1246, 1234, 1309, 1304, 1207, 1512, 1341, 1302, 1135, 2203, 3202, 1106, 2702];
+  { const nurCC = 1101, dort = 5104, hier = 1503, prof = { mine: { roster: Object.fromEntries([nurCC, dort, hier].map(id => [id, { id, lv: 80 }])), teams: [], own: { chars: [nurCC, hier], mems: {}, off: [dort] } } };
+    const { c, p, err } = await open({ hash: 'me/for-you', ls: { 'hfh:own': { v: 1, t: 1, chars: NEU, off: [hier] }, 'hfh-cc-sim-v1:profiles': prof } }), f = await frame(p, /\/me\//); await f.waitForSelector('#ccBest .team');
+    const quelle = await f.evaluate(() => document.querySelector('#nrChk').closest('.row').innerText.replace(/\s+/g, ' ')); ok(/\b23 cards · edit$/.test(quelle.trim()), `abgewählte Karten zählen nicht, egal wo sie abgewählt sind: ${quelle.slice(0, 120)}`);
+    ok(await f.locator('#pg-for-you .box.hi [data-go="#me/save"]').count() === 1, 'der Kasten „Worauf sparen?“ steht da: Die Rechnung mit den eigenen Karten läuft durch');
+    ok(await f.locator('#finder [data-fgo]').count() === 1 && await f.locator('#ccBest [data-cc=boss].pri').count() === 1, 'das Team aus der Liste vorn, darunter die Suche nach einem besseren');
+    await p.evaluate(() => { location.hash = '#cc/lineup'; }); const cc = await frame(p, /\/cc\//); await cc.waitForFunction(() => { try { return HFH.ccApi().S.teams.length > 3; } catch (e) { return false; } }, null, { timeout: 40000 });
+    const own = await cc.evaluate(() => { const A = HFH.ccApi(); return [...A.ownIds(A.S.profiles.mine)].sort((x, y) => x - y); }); ok(own.join() === NEU.concat(nurCC).sort((x, y) => x - y).join(), `mit den ${own.length} eigenen Karten, N und R stehen nicht als markiert da, die abgewählten auch nicht`); if (err.length) ok(false, 'JavaScript-Fehler ' + err); await c.close(); }
+  // Geht gar kein gemessenes Team auf, auch nicht mit Ersatz, sagt die Seite, warum: zu wenige Spieler, oder kein Libero. Der große Knopf führt zu den Karten
+  for (const [chars, was] of [[NEU.filter(id => D.cards[id][2] !== 'Li').slice(0, 5), 'erst fünf Karten'], [NEU.filter(id => D.cards[id][2] !== 'Li'), 'kein Libero']]) {
+    const { c, p, err } = await open({ hash: 'me/for-you', ls: { 'hfh:own': { v: 1, t: 1, chars }, 'hfhme:prefs': { reg: 'gl', nr: false } } }), f = await frame(p, /\/me\//); await f.waitForSelector('#finder .btn');
+    const box = f.locator('#finder .box'), b = box.locator('.btn.pri'); ok(await b.count() === 1 && await box.locator('[data-go="#scan/account"].pri').count() === 1 && /at least seven players and a libero/.test((await box.innerText()).replace(/\s+/g, ' ')) && await f.locator('#pg-for-you [data-cc^=close]').count() > 0, `${was}: ein großer Knopf (${await b.innerText()}), darunter die Teams, die am nächsten dran sind`); if (err.length) ok(false, 'JavaScript-Fehler ' + err); await c.close(); }
+  // Fehlt keine Karte, ist das gemessene Team die Antwort. Die Suche bleibt, aber klein daneben
+  { const x = await auf([...new Set(R[5].concat(R[6], R[7], R[10] || []))].filter(Boolean).concat(hier)); ok(await x.f.locator('#ccBest [data-cc=boss].pri').count() === 1 && await x.f.locator('#finder [data-fgo]:not(.pri)').count() === 1, 'fehlt keine Karte, steht das gemessene Team vorn, die Suche ist der kleine Knopf daneben'); await x.c.close(); }
+  // Zwei Spielkonten im Simulator: Die Seite sagt, wessen Karten zählen
+  { const prof = l => ({ roster: {}, teams: [], own: { chars: l, mems: {}, off: [] } }), { c, p } = await open({ hash: 'me/for-you', ls: { 'hfh-cc-sim-v1:profiles': { mine: prof(NEU) }, 'hfh-cc-sim-v1:accounts': { cur: 'a2', list: [{ id: 'a1', name: '' }, { id: 'a2', name: 'Zweit<b>konto' }], data: { a1: prof([1101]) } } } }), f = await frame(p, /\/me\//); await f.waitForSelector('#ccBest .team');
+    const t = (await f.evaluate(() => document.querySelector('#nrChk').closest('.row').innerText)).replace(/\s+/g, ' '); ok(/22 cards · account “Zweit<b>konto” · edit/.test(t), 'bei zwei Spielkonten steht da, wessen Karten zählen: ' + t.slice(-60)); await c.close(); }
 
   await b.close(); server.close(); console.log(bad ? `${bad} Fehler` : 'Alles ok'); process.exit(bad ? 1 : 0);
 })().catch(e => { console.error('ABBRUCH', e); process.exit(1); });

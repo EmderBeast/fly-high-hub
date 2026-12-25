@@ -65,12 +65,13 @@
     if (!fill(all)) throw fail('room');
     if (post.snap && !full && !(isObj(snap) && !snap.inv)) later('inv');   // wer fragt, hat vielleicht gar kein Inventar eingetragen
   }
-  // 4) Ein Team aus der Teamsuche auf „Für dich“ (me/finder.js, sessionStorage hfh:peak:team = {t, team, name, reg, side}) öffnet sich genauso, im eigenen Speicherbereich
+  // 4) Ein Team aus der Teamsuche auf „Für dich“ (me/finder.js, sessionStorage hfh:peak:team = {t, team, name, reg, side}) öffnet sich genauso, im eigenen Speicherbereich.
+  //    Nur das Inventar ist weiter das eigene (peak.inv, siehe PEAK_KEY in index.html): Was jemand dort einträgt, soll bleiben
   const FUND = 'hfh:peak:team';
   function takeFund() {
     let w = null; try { w = JSON.parse(sessionStorage.getItem(FUND) || 'null'); sessionStorage.removeItem(FUND); } catch (e) {}
     if (!w || Date.now() - (+w.t || 0) > 5 * 60e3) return false; const t = HFH.peakFit(C().safe(w.team)); if (!t) return false;
-    const all = {}, name = String(w.name || 'Team').slice(0, 40); for (const k of ['lang', 'adv', 'compact', 'rules', 'runs', 'opp', 'inv']) { const v = ls.get(P + k); if (v !== null) all[H + k] = v; }
+    const all = {}, name = String(w.name || 'Team').slice(0, 40); for (const k of ['lang', 'adv', 'compact', 'rules', 'runs', 'opp']) { const v = ls.get(P + k); if (v !== null) all[H + k] = v; }
     all[H + 'tab'] = JSON.stringify('match'); all[H + 'pool'] = JSON.stringify(w.reg === 'jp' ? 'japan' : 'global'); all[H + 'mine'] = JSON.stringify({ t, n: name });
     all[ON] = JSON.stringify({ post: 'fund' + w.t, sug: 0, finder: w.side === 'def' ? 'def' : 'atk', title: name, from: name, t: Date.now() });
     if (!fill(all)) { say(tx('Team nicht geöffnet', 'Could not open the team'), C().errText(fail('room'))); return false; }
@@ -87,6 +88,7 @@
     const c = com(), m = mine(); if (!c || !m) return;
     if (btn && btn.dataset.sure !== '1') { btn.dataset.sure = '1'; btn.textContent = tx('Mein jetziges Peak-Team ersetzen?', 'Replace my current Peak team?'); return; }
     if (!ls.set(P + 'mine', JSON.stringify({ t: m.t, n: String((c.finder ? '' : '💡 ') + (c.by || c.from)).slice(0, 40) }))) return say(tx('Nicht kopiert', 'Not copied'), C().errText(fail('room')));
+    const pool = c.finder && ls.get(H + 'pool'); if (pool) ls.set(P + 'pool', pool);   // für Japan gesucht, also rechnet die Seite damit auch dort weiter
     leave();
   }
   function mount() {

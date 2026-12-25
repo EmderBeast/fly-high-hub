@@ -190,10 +190,10 @@
     }
     return [...L.values()].sort((p, q) => q.v - p.v).slice(0, n);
   }
-  // Die Wechsel eines Teams aus der Liste ([[Ballwechsel, raus, rein] …]) als e, r, z. null = mehr, als ein Team der Suche haben kann
+  // Die Wechsel eines Teams aus der Liste ([[Ballwechsel, raus, rein] …], bei Teams der Peak-Meta [{r, out, in} …]) als e, r, z. null = mehr, als ein Team der Suche haben kann
   function wechsel(t, nr) {
     const e = t.s.slice(), r = [1, 1, 1, 1, 1, 1]; let z = [];
-    for (const [wann, raus, rein] of (t.subs || []).slice().sort((p, q) => p[0] - q[0])) {
+    for (const [wann, raus, rein] of (t.subs || []).map(u => Array.isArray(u) ? u : [u.r, u.out, u.in]).sort((p, q) => p[0] - q[0])) {
       const k = e.indexOf(raus), w = Math.max(1, Math.min(4, wann)); if (k < 0) return null;
       if (e[k] === t.s[k]) { e[k] = rein; r[k] = w; } else if (!z.length && w > r[k]) { z = [k, nr(e[k]), w]; e[k] = rein; } else return null;
     }
@@ -210,7 +210,7 @@
   // Dasselbe für Peak: Die Liste sagt nicht, wen der Coach stärkt und wer im Angriff schlägt. Das bestimmt das Modell
   function ausPeakListe(K, O, W, lv, bank, b, t) {
     if (!t || !t.li || t.s.some(id => !id)) return null; const nr = id => K.ix.has(id) ? K.ix.get(id) : -1, w = wechsel(b ? { s: t.s } : t, nr); if (!w) return null;
-    const s = t.s.map(nr), e = w.e.map(nr), { r, z } = w, li = nr(t.li), dabei = new Set([...s, ...e, li, ...z.slice(1, 2)]), x = (t.bank || []).map(nr).filter(i => bank.includes(i) && !dabei.has(i));
+    const s = t.s.map(nr), e = w.e.map(nr), { r, z } = w, li = nr(t.li), dabei = new Set([...s, ...e, li, ...z.slice(1, 2)]), x = (t.bank || t.bench || []).map(nr).filter(i => bank.includes(i) && !dabei.has(i));
     let best = null, v = -1e9; if ([li, ...s, ...e, ...z.slice(1, 2)].some(i => i < 0) || new Set(s).size < 6 || new Set(e).size < 6) return null;
     for (const m of e) if (K.pos[m] < 3) for (let lf = 0; lf < 5; lf++) for (let f = 0; f < (b ? 1 : 2); f++) { const y = { b, m, s, e, r, li, lf, x, g: 0, z, f, a: 0 }, q = schaetze(K, O, W, y, lv); if (q > v) { v = q; best = y; } }
     return best && !doppelt(K, best) ? best : null;

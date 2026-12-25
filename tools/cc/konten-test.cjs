@@ -176,7 +176,19 @@ function capOf(cards, lineups, t) {
   ok(s.tabs.every(t => t.lf === 'off'), 'neue Teams: Libero-Wechsel steht auf Aus');
 
   // 2) eingeloggt, zwei Spielkonten: der neueste Mitschnitt des ersten kommt von selbst, das zweite steht zur Auswahl
+  // Davor hat er auf „Meine Karten“ sechs Karten angetippt, und ein älterer Stand des Hubs hat ihm dafür Spieler mit Standardwerten in den Kader gelegt. Sein Konto kommt trotzdem in „Mein Account“ (24.12.2026)
+  // Angetippt hat er, was zu WCYGREN gehört. Passt die Liste zu einem anderen Spielkonto oder zu keinem, darf ein Login sie nicht ersetzen (25.12.2026: 34 von 34 Karten waren weg)
+  { const nurA = cards.map(x => x[0]).filter(id => !cardsB.some(y => y[0] === id)), leer = await p.evaluate(() => JSON.stringify(Object.entries(localStorage))), B = cardsB.map(x => x[0]); loggedIn = true;
+    for (const [was, ids, soll] of [['zum älteren der beiden Spielkonten', nurA.slice(0, 8), 'gl:1001'], ['zu keinem', nurA.slice(0, 4).concat(B.slice(0, 4)), '']]) {
+      await p.evaluate(ids => { localStorage.clear(); localStorage.setItem('hfh:own', JSON.stringify({ v: 1, t: 1, chars: ids })); }, ids); await open();
+      const r = await p.evaluate(() => { const A = HFH.ccApi(); return { list: A.S.accounts.list.map(a => [a.id, a.game ? a.game.key : '']), cur: A.S.accounts.cur, own: [...A.ownIds(A.S.profiles.mine)], hub: JSON.parse(localStorage.getItem('hfh:own')).chars }; });
+      ok(r.cur === 'a1' && r.list.find(a => a[0] === 'a1')[1] === soll && ['gl:1001', 'gl:2002'].every(k => r.list.some(a => a[1] === k)) && ids.every(id => r.own.includes(id) && r.hub.includes(id)), `die angetippten Karten gehören ${was}: „Mein Account“ ist ${soll || 'weiter ohne Spielkonto'}, keine der ${ids.length} ist weg (${r.list.map(a => a.join('=')).join(', ')})`); }
+    loggedIn = false; await p.evaluate(x => { localStorage.clear(); for (const [k, v] of JSON.parse(x)) localStorage.setItem(k, v); }, leer); await open(); }
+  const getippt = cardsB.slice(0, 6).map(x => x[0]);
+  await p.evaluate(ids => { const A = HFH.ccApi(), R = A.S.profiles.mine.roster; ids.forEach(id => { R[id] = A.PL(id); }); A.save(); localStorage.setItem('hfh:own', JSON.stringify({ v: 1, t: 1, chars: ids })); }, getippt);
   loggedIn = true; await open(); s = await state();
+  const hub = () => p.evaluate(() => { const o = JSON.parse(localStorage.getItem('hfh:own')), A = HFH.ccApi(); return { chars: o.chars, acc: o.acc, cur: A.S.accounts.cur, sim: [...A.ownIds(A.S.profiles.mine)] }; }), sortiert = l => l.map(Number).sort((x, y) => x - y).join();
+  { const h = await hub(), soll = sortiert((s.accs.find(a => a.cur).game === 'gl:2002' ? cardsB : cards).map(x => x[0])); ok(h.cur === 'a1' && h.acc === 'a1' && sortiert(h.chars) === soll && sortiert(h.sim) === soll, `das Konto aus dem Spiel ersetzt die sechs angetippten Karten, im Simulator und auf „Meine Karten“ (${h.sim.length} Karten, Account ${h.cur})`); }
   ok(s.accs.length === 2 && s.accs.every(a => a.game), `zwei Spielkonten als Accounts: ${s.accs.map(a => a.name).join(', ')}`);
   const curA = s.accs.find(a => a.cur);
   ok(curA && curA.cap && s.own > 0, `aktiver Account „${curA && curA.name}“: Mitschnitt ${curA && curA.cap} übernommen (${s.own} Karten)`);
@@ -189,6 +201,7 @@ function capOf(cards, lineups, t) {
   await p.waitForTimeout(2500); s = await state();
   const em = s.accs.find(a => a.cur);
   ok(em.game === 'gl:1001' && em.cap === 11, 'Wechsel auf „Emder“: Mitschnitt 11 geladen');
+  { const h = await hub(), alt = await p.evaluate(() => { const A = HFH.ccApi(); return A.S.accounts.data.a1.own.chars; }); ok(h.acc === h.cur && h.cur !== 'a1' && sortiert(h.chars) === sortiert(cards.map(x => x[0])) && sortiert(alt) === sortiert(cardsB.map(x => x[0])), `„Meine Karten“ zeigt jetzt die ${h.chars.length} von „Emder“, die ${alt.length} des anderen Kontos sind dort geblieben`); }
   const g = s.tabs.filter(t => t.game);
   ok(g.length === 4 && ['Main', 'SiTest', 'CC', 'Attack'].every((n, i) => g[i].name === n), 'vier Tabs: Main, SiTest, CC, Attack');
   ok(JSON.stringify(g[0].ids) === JSON.stringify(A1.court) && g[0].li === A1.libero && JSON.stringify(g[0].bench) === JSON.stringify(A1.bench), 'Aufstellung „Main“ 1:1 (Feld, Libero, Bank)');

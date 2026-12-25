@@ -55,60 +55,64 @@
     <p class="dim">On Android, tap <i>Connect and play</i> in the app and log in to the game once, then sign in to the Hub there and choose <i>Save automatically</i>. On Windows, open <i>Profile → Sign in with Discord</i> in the client (<i>Connect Hub account</i> before version 1.2.72), keep <i>Upload account after each login</i> on and log in to the game once.</p>
   </div>
 </main>
+<script src="/client/seite.js"></script>
 <script>
 (function () {
-  const $ = id => document.getElementById(id);
-  const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
-  const when = t => new Date(t).toLocaleString(undefined, { dateStyle: 'medium', timeStyle: 'short' });
+  const $ = id => document.getElementById(id), { esc, txt, num, list, of, get, post } = HFHSeite;
+  const when = t => (num(t) ? new Date(num(t)).toLocaleString(undefined, { dateStyle: 'medium', timeStyle: 'short' }) : '–');
   const REG = { gl: 'Garena Global', jp: 'Garena JP', pgl: 'Private Global', pjp: 'Private JP' };
-  const mb = n => (n / 1e6).toFixed(n < 1e6 ? 2 : 1) + ' MB';
+  const mb = n => (num(n) / 1e6).toFixed(num(n) < 1e6 ? 2 : 1) + ' MB';
 
   async function open(id, to, btn) {
     btn.disabled = true; const old = btn.textContent; btn.textContent = 'Loading…';
+    const r = await get('/api/client/konto?id=' + id, { frist: 120e3 }), cap = r.ok && r.data;
+    const fail = text => { btn.disabled = false; btn.textContent = old; alert(text); };
+    if (!cap || !cap.hfhcap) return fail('Could not load this capture.');
+    let before = [];
     try {
-      const r = await fetch('/api/client/konto?id=' + id); if (!r.ok) throw new Error('http ' + r.status);
-      const cap = await r.json();
-      localStorage.setItem('hfh:konto:cap', JSON.stringify(cap));
-      localStorage.setItem('hfh:konto:cap:peak', JSON.stringify(cap));
-      localStorage.setItem('hfh:konto:active', JSON.stringify(cap.meta || { id }));
-      location.href = to === 'peak' ? '/#peak/inventory' : '/#cc/inventory';
-    } catch (e) { btn.disabled = false; btn.textContent = old; alert('Could not load this capture.'); }
+      before = ['hfh:konto:cap', 'hfh:konto:cap:peak'].map(k => [k, localStorage.getItem(k)]);
+      for (const [k] of before) localStorage.setItem(k, r.text); localStorage.setItem('hfh:konto:active', JSON.stringify(cap.meta || { id }));
+    } catch (e) {   // nichts Halbes liegen lassen: danach steht wieder da, was vorher da war
+      try { for (const [k] of before) localStorage.removeItem(k); for (const [k, v] of before) if (v !== null) localStorage.setItem(k, v); } catch (x) {}
+      return fail(before.length ? 'There is not enough space left in this browser for this capture.' : 'This browser does not let the page save anything. Please allow site data for it.');
+    }
+    location.href = to === 'peak' ? '/#peak/inventory' : '/#cc/inventory';
   }
   async function drop(id, li) {
     if (!confirm('Delete this capture?')) return;
-    await fetch('/api/client/konto/delete', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ id }) });
+    if (!(await post('/api/client/konto/delete', { id })).ok) return alert('Could not delete this capture. Please try again.');
     li.remove(); load();
   }
 
   async function load() {
-    let me; try { me = await (await fetch('/api/acct/me')).json(); } catch (e) { me = { on: false }; }
+    const me = (await get('/api/acct/me')).data || {};
     if (!me.on) { $('msg').innerHTML = '<span class="bad">Hub accounts are not available right now.</span>'; return; }
     if (!me.user) { $('msg').innerHTML = 'Please <a href="/api/acct/login?back=%2Fclient%2Faccounts%2F">log in with Discord</a> first.'; return; }
-    const r = await fetch('/api/client/konten'); if (!r.ok) { $('msg').innerHTML = '<span class="bad">Could not load your captures.</span>'; return; }
-    const caps = (await r.json()).caps || [];
+    const r = await get('/api/client/konten'); if (!r.ok || !r.data) { $('msg').innerHTML = '<span class="bad">Could not load your captures.</span>'; return; }
+    const caps = list(r.data.caps).filter(c => c && num(c.id));
     const active = (() => { try { return JSON.parse(localStorage.getItem('hfh:konto:active') || 'null'); } catch (e) { return null; } })();
-    $('msg').textContent = 'Logged in as ' + me.user.name + '.';
+    $('msg').textContent = 'Logged in as ' + txt(me.user.name) + '.';
     $('empty').hidden = caps.length > 0;
     // group: one card per game ID (region + id), named after the instance
     const groups = new Map();
-    for (const c of caps) { const k = c.region + ':' + c.game_uid; if (!groups.has(k)) groups.set(k, []); groups.get(k).push(c); }
+    for (const c of caps) { const k = txt(c.region) + ':' + txt(c.game_uid); if (!groups.has(k)) groups.set(k, []); groups.get(k).push(c); }
     $('list').innerHTML = '';
     for (const [, g] of groups) {
-      const c = g[0], isActive = active && active.region === c.region && active.game_uid === c.game_uid;
+      const c = g[0], uid = txt(c.game_uid), isActive = active && active.region === c.region && active.game_uid === c.game_uid;
       const box = document.createElement('section'); box.className = 'acc';
-      box.innerHTML = `<h2>${esc(c.instance || 'Instance')}${c.name ? ' · ' + esc(c.name) : ''}
-          <span class="tag ${c.region[0] === 'p' ? 'p' : ''}">${esc(REG[c.region] || c.region)}</span>
+      box.innerHTML = `<h2>${esc(txt(c.instance) || 'Instance')}${txt(c.name) ? ' · ' + esc(c.name) : ''}
+          <span class="tag ${txt(c.region)[0] === 'p' ? 'p' : ''}">${esc(of(REG, c.region, c.region))}</span>
           ${isActive ? '<span class="tag">in CC / Peak now</span>' : ''}</h2>
-        <div class="dim">${c.game_uid.startsWith("android-") ? "Android · " + esc(c.game_uid.slice(-6)) : "Game ID " + esc(c.game_uid)} · latest login ${esc(when(c.t))}</div>
+        <div class="dim">${uid.startsWith("android-") ? "Android · " + esc(uid.slice(-6)) : "Game ID " + esc(uid)} · latest login ${esc(when(c.t))}</div>
         <div class="row"><button class="btn go" data-to="cc">Load into CC Simulator</button><button class="btn sec" data-to="peak">Load into Peak</button></div>
         <details><summary>${g.length} capture${g.length > 1 ? 's' : ''}</summary><ul></ul></details>`;
-      box.querySelectorAll('.row .btn').forEach(b => b.onclick = () => open(c.id, b.dataset.to, b));
+      box.querySelectorAll('.row .btn').forEach(b => b.onclick = () => open(num(c.id), b.dataset.to, b));
       const ul = box.querySelector('ul');
       g.forEach(x => {
         const li = document.createElement('li');
         li.innerHTML = `<span>${esc(when(x.t))} <small class="dim">${mb(x.size)}</small></span><button class="btn sec">CC</button><button class="btn sec">Peak</button><button class="btn del">Delete</button>`;
         const [bc, bp, bd] = li.querySelectorAll('button');
-        bc.onclick = () => open(x.id, 'cc', bc); bp.onclick = () => open(x.id, 'peak', bp); bd.onclick = () => drop(x.id, li);
+        bc.onclick = () => open(num(x.id), 'cc', bc); bp.onclick = () => open(num(x.id), 'peak', bp); bd.onclick = () => drop(num(x.id), li);
         ul.appendChild(li);
       });
       $('list').appendChild(box);
@@ -116,14 +120,13 @@
   }
   // Discord bot: /link and /unlink as switches (/api/bot/me)
   async function botBox() {
-    let st; try { const r = await fetch('/api/bot/me'); if (!r.ok) return; st = await r.json(); } catch (e) { return; }
-    const show = x => { $('botOn').checked = x.linked; $('botCmp').checked = x.compare; $('botCmp').disabled = !x.linked; $('botTag').textContent = x.linked ? 'on' : 'off'; };
+    const r = await get('/api/bot/me'); let st = r.data; if (!r.ok || !st) return;
+    const show = x => { $('botOn').checked = !!x.linked; $('botCmp').checked = !!x.compare; $('botCmp').disabled = !x.linked; $('botTag').textContent = x.linked ? 'on' : 'off'; };
     show(st); $('bot').hidden = false;
     const save = async () => {
-      try {
-        const r = await fetch('/api/bot/me', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ on: $('botOn').checked, compare: $('botCmp').checked }) });
-        if (!r.ok) throw new Error(r.status); show(await r.json());
-      } catch (e) { alert('Could not save, please try again.'); show(st); }
+      const r = await post('/api/bot/me', { on: $('botOn').checked, compare: $('botCmp').checked });
+      if (r.ok && r.data) st = r.data; else alert('Could not save, please try again.');
+      show(st);
     };
     $('botOn').onchange = save; $('botCmp').onchange = save;
   }

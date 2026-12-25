@@ -27,11 +27,12 @@ const LANGE = 20000;
 const warte = ms => new Promise(ok => setTimeout(ok, ms));
 const merker = k => { try { return localStorage.getItem(k); } catch (e) { return null; } };
 const praefix = (() => { try { return JSON.parse(merker('peakh:on')).post ? 'peakh.' : 'peak.'; } catch (e) { return 'peak.'; } })();   // wie PEAK_PFX der Seite
+const invSchluessel = (() => { try { return JSON.parse(merker('peakh:on')).finder ? 'peak.inv' : praefix + 'inv'; } catch (e) { return praefix + 'inv'; } })();   // wie PEAK_KEY('inv')
 const spart = () => { const c = navigator.connection; return !!(c && c.saveData); };
 // Ein Skript kam nicht an, ohne das die Seite nicht startet: alle des ersten Blicks, von denen aus HFH.mit nur das Inventar, wenn eines eingetragen ist
 let fehlt = false;
 W.addEventListener('error', e => { const x = e.target, u = x.nodeName === 'SCRIPT' && D.readyState === 'loading' && x.getAttribute('src');
-  if (u && (!MIT.includes(u) || u === 'peak-inv.js' && merker(praefix + 'inv'))) fehlt = true; }, true);
+  if (u && (!MIT.includes(u) || u === 'peak-inv.js' && merker(invSchluessel))) fehlt = true; }, true);
 
 const st = D.createElement('style');
 st.textContent = `#view:empty { min-height: 72vh; display: grid; place-items: center; }
@@ -104,7 +105,7 @@ H.lazy = (u, neu) => gestartet[u] || hole(u, false, neu).then(() => gelesen).the
 // Diese Dateien laufen wie früher an ihrem Platz in der Seite: die empfohlenen Potentials immer (ein neu gewählter Spieler bekommt sie gleich), das
 // Inventar, wenn eines eingetragen ist oder ein Konto zum Einlesen bereitliegt (CC-Seite, Konten). Kommt eine nicht an, startet die Seite ohne sie,
 // und nach der ersten Zeichnung (vorrat) oder mit der Ansicht kommt sie noch einmal
-const mitInventar = !!(merker(praefix + 'inv') || merker('hfh:konto:cap:peak')), amPlatz = u => u !== 'peak-inv.js' || mitInventar, melde = {};
+const mitInventar = !!(merker(invSchluessel) || merker('hfh:konto:cap:peak')), amPlatz = u => u !== 'peak-inv.js' || mitInventar, melde = {};
 H.mit = u => {
   if (!amPlatz(u)) return;
   gestartet[u] = new Promise((ok, no) => { melde[u] = gut => { if (gut) return ok(); delete gestartet[u]; delete paket[u]; schlug[u] = true; no(new Error(u)); }; });

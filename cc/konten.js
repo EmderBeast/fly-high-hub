@@ -13,7 +13,7 @@
 //   (applyTeams). Ein Tab merkt sich das Original (t.game.orig); ↺ im Umbenennen-Modus lädt es wieder. Neuer Mitschnitt:
 //   unveränderte Tabs ziehen mit, geänderte bleiben wie sie sind (↺ holt dann den neuen Stand).
 // Braucht in cc/index.html: HFH.ccApi (loadProfile, newPlayer, prepProfile, newAccountProfile, switchAccount, saveAccounts,
-// accCur, renderCourt, isFixedTab, teamMembers, store), die Haken HFH.kontenRow/kontenFoot/kontenBind/kontenSwitched im
+// accCur, renderCourt, isFixedTab, teamMembers, store, cardBare, ownStamp), die Haken HFH.kontenRow/kontenFoot/kontenBind/kontenSwitched im
 // Account-Menü, den Knopf #ttGameRes im Team-Tab und den Script-Tag konten.js (bei CC-Updates erhalten!).
 (function () {
   'use strict';
@@ -56,7 +56,7 @@
   // t: when he logged in; number: '' when the app did not say it; cards, pots: null when nobody can know (not in the capture, or sw.js gave out an old scan/konto.js)
   function player(key, t, cap, scan) {
     const cards = HFHKonto.cardIds?.(cap);
-    return {region: key.split(':')[0], number: PHONE.test(key) ? '' : key, t, cards: cards?.length ? cards : null, pots: cap.msgs?.['1801'] ? (scan.pots || []).concat(...scan.players.map(p => p.pots || [])) : null};
+    return {region: key.split(':')[0], number: PHONE.test(key) ? '' : key, t, cards: cards?.length ? cards : null, ids: scan.players.map(p => +p.id), pots: cap.msgs?.['1801'] ? (scan.pots || []).concat(...scan.players.map(p => p.pots || [])) : null};
   }
   const few = all => all.filter((q, i) => i % Math.ceil(all.length / 24) === 0);
   const remember = (a, who) => { if (who.cards) { a.cards = who.cards.slice(0, 12); delete a.pots; } else if (who.pots && !a.cards) a.pots = few(who.pots); };
@@ -107,6 +107,17 @@
     if (old && PHONE.test(key)) a.phones = [...a.phones || [], key];
     else { a.game.key = key; if (old) a.phones = [...a.phones || [], old]; }
   }
+  // What somebody tapped on "My cards" before his first login tells, too: nine of ten of the rare cards must be in the capture. Otherwise it is another game account of his, and
+  // his cards would be gone. No cards: it fits everybody
+  function fits(a, who) {
+    const A = api(), B = window.HFHBesitz, l = [...B && B.wem(A.S.accounts, A.accPr) === a ? B.liste().alle : A.ownIds(dataOf(a))], rare = l.filter(id => /^(SP|UR|SSR)$/.test((A.ch(id) || {}).rarity)), x = rare.length ? rare : l;
+    return !x.length || !!who?.ids && x.filter(id => who.ids.includes(id)).length >= x.length * 0.9;
+  }
+  // the only account of his, without a game account and without anything set up: undefined when there is none
+  function empty() {
+    const A = api(), l = A.S.accounts.list.filter(a => !a.com), a = l.length === 1 ? l[0] : null;
+    return a && !a.game && !a.androidLocal && !(dataOf(a).own || {}).game && leer(A, dataOf(a)) ? a : undefined;
+  }
   const players = new Map(), missed = new Map();   // number that is new here -> who that is (null: nobody can read it), -> how often its capture did not load
   const unsure = new Set(), asked = new Map();     // captures: may be somebody else's, -> an account's cards are being read from it
   // before somebody is compared with this account by his cards. They are saved with what comes of it
@@ -119,19 +130,22 @@
     await asked.get(c.id);
   }
   async function meet() {
+    const neu = empty();
     for (const g of groups()) {
       const {id, t} = g.caps[0], maybe = api().S.accounts.list.filter(a => !a.com && regionOf(a) === g.region && (PHONE.test(g.key) || !real(a).length));   // who here can be that player
-      if (players.has(g.key) || opened(ownerOf(g.key)) || !maybe.length) continue;
+      if (players.has(g.key) || opened(ownerOf(g.key)) || !maybe.length && !neu) continue;
       let cap; try { cap = await fetchCap(id); await HFHKontoTake.load(); } catch (e) { missed.set(g.key, (missed.get(g.key) || 0) + 1); continue; }
       try { players.set(g.key, player(g.key, t, cap, await HFHKontoTake.scan(cap))); } catch (e) { players.set(g.key, null); }
       if (players.get(g.key)) for (const a of maybe) await learn(a);
     }
   }
 
+  // Ein Account, in dem noch niemand etwas eingestellt hat. Bis 24.12.2026 legte „Meine Karten“ dort Spieler mit Standardwerten an, die zählen nicht
+  const leer = (A, pr) => Object.values(pr.roster || {}).every(A.cardBare);
   // Spielkonten und Accounts des Simulators zusammenbringen
   function link() {
     const A = api(); if (!A) return;
-    const acc = A.S.accounts, gs = groups(), act = get('hfh:konto:active');
+    const acc = A.S.accounts, gs = groups(), act = get('hfh:konto:active'), neu = empty();
     let changed = false;
     // A Discord redirect may finish before the CC frame is ready: then the account saved just now does not have its number yet
     const just = act?.sourceTime && acc.list.find(x => !x.com && x.androidLocal === act.sourceTime);
@@ -155,11 +169,11 @@
       if (!localImport && !cur.androidLocal && !cur.game && !cur.com && act && gkey(act) === g.key && fromGame) { a = cur; a.game = {key: g.key, capId: +act.id || null, capT: +act.t || 0}; }
       // 2) ein Account heißt wie das Spielkonto oder die Instanz
       if (!a) { a = acc.list.find(x => !x.androidLocal && !x.game && !x.com && x.name && (norm(x.name) === norm(g.name) || norm(x.name) === norm(g.instance))) || null; if (a) a.game = {key: g.key, capId: null, capT: 0}; }
-      // 3) ganz neuer Nutzer: der einzige, noch leere Account
-      if (!a && !localImport && !cur.androidLocal && !cur.game && !cur.com && acc.list.length === 1 && !fromGame && !Object.keys(pr.roster || {}).length) { a = cur; a.game = {key: g.key, capId: null, capT: 0}; }
+      // 3) ganz neuer Nutzer: der einzige, noch leere Account, wenn die Karten dazu passen, die er schon angetippt hat
+      if (!a && !localImport && neu && !neu.game && fits(neu, who)) { a = neu; a.game = {key: g.key, capId: null, capT: 0}; }
       // 4) sonst ein neuer Account für dieses Spielkonto (steht dann im Menü zur Auswahl)
       if (!a) {
-        let id = 'g' + (acc.list.length + 1); while (acc.list.some(x => x.id === id)) id += 'x';
+        A.ownStamp(); let id = 'g' + (acc.list.length + 1); while (acc.list.some(x => x.id === id)) id += 'x';
         a = {id, name: label(g), game: {key: g.key, capId: null, capT: 0}};
         acc.list.push(a); acc.data[id] = A.newAccountProfile();
       }
@@ -231,10 +245,11 @@
     // stay in the open account if it is his. When nobody can know whose it is, it is taken to be his, too
     const list = [current, named, ...acc.list].filter(opened);
     let target = list.find(a => his(a, who)) || list.find(a => !real(a).length && his(a, who) === undefined) || named;
-    if (!target && !current.game && !current.com && !Object.keys(A.S.profiles.mine.roster || {}).length) target = current;
+    const frei = !current.game && !current.com && leer(A, A.S.profiles.mine) ? current : empty();
+    if (!target && frei && fits(frei, who)) target = frei;
     const neu = !target;
     if (neu) {
-      let id = 'android';
+      A.ownStamp(); let id = 'android';
       while (acc.list.some(a => a.id === id)) id += 'x';
       target = {id, name:'Android'};
       acc.data[id] = A.newAccountProfile();

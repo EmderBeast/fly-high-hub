@@ -19,8 +19,8 @@
     return C().headsOf(T, name, id => A.ch(id), id => (D.coaches || []).find(x => x.id === id), score);
   }
   const verNow = () => { const b = document.querySelector('[data-ver].on'); return b && /^j/i.test(b.dataset.ver || '') ? 'jp' : 'gl'; };
-  // das Konto: aktives Profil ohne die anderen Team-Tabs
-  function snapOf(A) { const S = A.S, pr = A.clone(S.profiles[S.prof]); pr.teams = [{ name: S.teamName, team: A.clone(S.team) }]; pr.cur = 0; if (pr.own) delete pr.own.teams; return pr; }
+  // das Konto: aktives Profil ohne die anderen Team-Tabs, dazu die Karten aus „Meine Karten“ (wiki/lib/besitz.js)
+  function snapOf(A) { const S = A.S, pr = A.clone(S.profiles[S.prof]); pr.teams = [{ name: S.teamName, team: A.clone(S.team) }]; pr.cur = 0; const L = S.prof === 'mine' && A.ownList(); if (L) HFHBesitz.backe(pr, L); if (pr.own) { delete pr.own.teams; delete pr.own.seit; } return pr; }
 
   // ---- 1) Teilen / um Hilfe fragen
   function share() {
@@ -92,10 +92,12 @@
   function copyHome() {
     const A = api(), com = A && comOf(A); if (!com || A.switchLock()) return;
     const S = A.S, home = homeOf(A); if (!home) return;
-    A.save(); const team = A.clone(S.team), name = ('💡 ' + (com.by || com.from)).slice(0, 24);
+    A.save(); const team = A.clone(S.team), own = window.HFHBesitz && HFHBesitz.liste().alle, name = ('💡 ' + (com.by || com.from)).slice(0, 24);
     const pr = S.accounts.data[home.id], cur = pr && pr.cur; if (!pr) return;
     if (pr.teams.length >= A.TEAM_MAX) return A.toast(tx('Dein Account hat schon die Höchstzahl an Teams', 'Your account already has the maximum number of teams'), '');
-    pr.teams.push({ name, team }); pr.cur = pr.teams.length - 1;
+    // your cards play with your own values. With one you do not have the tab stands for itself (solo), or it would count as yours
+    delete team.guest; A.applyRoster(team, pr.roster || {});
+    pr.teams.push(Object.assign({ name, team }, own && A.teamMembers(team).some(p => !own.has(+p.id)) ? { solo: 1 } : {})); pr.cur = pr.teams.length - 1;
     if (!A.saveAccounts()) { pr.teams.pop(); pr.cur = cur; return A.toast(tx('Nicht kopiert', 'Not copied'), C().errText(fail('room'))); }
     if (!A.switchAccount(home.id)) { const h = S.accounts.data[home.id]; h.teams.pop(); h.cur = cur; A.saveAccounts(); return; }   // er ging nicht auf: kein Team, das dort unbemerkt liegt
     A.toast(tx('Als Team in deinen Account kopiert', 'Copied to your account as a team'), tx('Die Karten haben hier wieder deine eigenen Werte.', 'The cards use your own values here again.'));

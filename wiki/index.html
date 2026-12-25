@@ -63,12 +63,12 @@ const S = {
    Die übersetzten Spieltexte dazu (lib/tr-game.js, 1,2 MB, für die Startseite lib/tr-kern-de.js …) braucht nur, wer nicht Englisch liest. */
 window.HFHLade = (() => {
   const HK = ["herkunft", "herkunft-checks", "herkunft-texte"], VI = ["vidmeta"], EX = ["exercising"], RE = ["diacore", "stand", "diastate", "membanner", "evpred", "rechner", "diaev", "packs-data", "packs", "pullplan", "diastand", "charplan"];
-  const PLAN = { wiki: ["start-daten", "start"], teambuilder: ["com"], videos: VI, ccvideos: VI, peakvideos: VI, players: [], memories: [], coaches: [], schools: [], bonds: [], banners: [], releases: [], codes: [],
+  const PLAN = { wiki: ["start-daten", "besitz", "start"], teambuilder: ["com"], videos: VI, ccvideos: VI, peakvideos: VI, players: [], memories: [], coaches: [], schools: [], bonds: [], banners: [], releases: [], codes: [],
     events: ["matchguess"], clubcontest: [], formula: ["formel"], sources: HK, substitutions: ["subs"], simacc: ["simacc"], tierlist: [], diamanten: RE, gacha: RE,
-    exercising: EX, "exercising-bot": EX, "exercising-karten": EX, artikel: ["staerke-daten", "staerke", ...HK] };
+    exercising: EX, "exercising-bot": EX, "exercising-karten": EX, artikel: ["staerke-daten", "besitz", "staerke", ...HK] };
   const VOLL = S.lang === "en" ? ["hfh-data", "events"] : ["hfh-data", "events", "tr-game"], KERN = S.lang === "en" ? ["hfh-kern"] : ["hfh-kern", "tr-kern-" + S.lang];
   for (const h in PLAN) if (h !== "wiki") PLAN[h] = [...VOLL, ...PLAN[h]];
-  const ADR = { staerke: "lib/staerke.js?v=1", diacore: "lib/diacore.js?v=3", diaev: "lib/diaev.js?v=4", "packs-data": "lib/packs-data.js?v=2", packs: "lib/packs.js?v=2", pullplan: "lib/pullplan.js?v=12", diastand: "lib/diastand.js?v=3", charplan: "lib/charplan.js?v=3", vidcom: "lib/vidcom.js?v=3", com: "../com/lib.js?v=2" };
+  const ADR = { staerke: "lib/staerke.js?v=3", diacore: "lib/diacore.js?v=3", diaev: "lib/diaev.js?v=4", "packs-data": "lib/packs-data.js?v=2", packs: "lib/packs.js?v=2", pullplan: "lib/pullplan.js?v=12", diastand: "lib/diastand.js?v=3", charplan: "lib/charplan.js?v=3", vidcom: "lib/vidcom.js?v=3", com: "../com/lib.js?v=2" };
   // Namen aus dem Hub und ältere Namen -> Name im Wiki (wiki/#players, wiki/#diamond-calculator …)
   const ALIAS = { "home": "wiki", "startseite": "wiki", "team-builder": "teambuilder", "cc-videos": "ccvideos", "peak-videos": "peakvideos", "spieler": "players", "schulen": "schools", "banner": "banners", "release-plan": "releases",
     "kommende-events": "events", "club-contest": "clubcontest", "formel": "formula", "herkunft": "sources", "auswechslung": "substitutions", "sim-accuracy": "simacc", "sim-genauigkeit": "simacc", "tier-list": "tierlist", "diamond-calculator": "diamanten", "diamanten-rechner": "diamanten",

@@ -88,10 +88,10 @@ Der Grund: Die Liste geht von voll ausgebauten Karten aus und tauscht nur, wer f
 
 | Global | Team aus der Liste | Suche |
 |---|---|---|
-| Angriff und Abwehr der fünf Konten, wo es ein Listen-Team gab (acht Paare) | 24 % | 47 % |
-| alle Karten, voll ausgebaut | 73 % | 73 % (dasselbe Team) |
+| Angriff und Abwehr der fünf Konten (zehn Paare) | 41 % | 58 % |
+| alle Karten, voll ausgebaut | 74 % | 74 % (dasselbe Team) |
 
-In zwei von zehn Fällen ließ sich mit den Karten gar kein Listen-Team stellen. Eine Suche dauert mit vier Workern 20 bis 30 Sekunden. Nachmessen: `SPIEL=peak node tools/me/finder/messen.cjs gl`.
+In zwei von zehn Fällen blieb es beim Team aus der Liste, schwächer war die Suche nie. Eine Suche dauert mit vier Workern 20 bis 30 Sekunden. Nachmessen: `SPIEL=peak node tools/me/finder/messen.cjs gl`.
 
 ## Fallen
 

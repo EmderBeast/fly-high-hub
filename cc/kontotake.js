@@ -3,7 +3,7 @@
 // 1) "hfh:konto:cap" im localStorage (die App legt ihn dort ab und öffnet den CC-Sim): wird umgerechnet und übernommen.
 // 2) "Scan-Datei laden" im CC-Sim nimmt neben der Datei des HFH-Bots auch eine Mitschnitt-Datei (.json mit hfhcap).
 // Übernahme über accountImport (dieselbe Logik wie die Scan-Datei des HFH-Bots): Spieler, Potentials, Memories, Coaches,
-// Cheers ins Profil "Mein Account"; dazu "hfh:own" (Seite Meine Karten). Ergebnis in "hfh:konto:last".
+// Cheers ins Profil "Mein Account" und die Karten in „Meine Karten“ (wiki/lib/besitz.js). Ergebnis in "hfh:konto:last".
 // Ressourcen (Diamanten, SP-Tickets, Pity) -> "hfh:konto:res" für Diamanten-Rechner und Pull-Planer im Wiki.
 // Braucht in cc/index.html in HFH.ccApi: accountImport und D (bei Hub-Updates aus hfh-sim-repo erhalten).
 (function () {
@@ -53,6 +53,8 @@
 
   // from a file or a capture chosen on another page: that can be somebody else's, so the account notes first whose it is (cc/konten.js)
   const byHand = () => { if (api()) window.HFHKonten?.mark?.(); };
+  // a file never goes into the account somebody else has shared, but into the own one (toMine in cc/scantake.js)
+  const home = () => { if (HFH.hubMine && !HFH.hubMine()) throw new Error(de() ? 'Der Account konnte nicht gewechselt werden' : 'Could not switch the account'); byHand(); };
 
   async function take(cap, from) {
     const A = api(); if (!A || !A.accountImport) throw new Error(de() ? 'CC-Sim noch nicht bereit' : 'CC sim not ready yet');
@@ -66,7 +68,7 @@
       const used = new Set(); try { for (const f of HFHKonto.formations ? HFHKonto.formations(cap) : []) if (f.coachInst && f.coachInst !== '0') used.add(String(f.coachInst)); } catch (e) {}
       scan.coachesAll = scan.coaches; scan.coaches = tidyCoaches(scan.coaches, used);
     }
-    if (from !== 'app' || cap.src !== 'app' || cap.meta) { if (from !== 'konto') byHand(); }
+    if (from !== 'app' || cap.src !== 'app' || cap.meta) { if (from !== 'konto') home(); }
     else if (window.HFHKonten?.beginAndroid(cap, scan) === false) throw new Error(de() ? 'Der Account konnte nicht gewechselt werden' : 'Could not switch the account');
     // scanImport: same as "Scan-Datei laden" (report lines under the button, toast); accountImport throws on errors
     if (A.scanImport) {
@@ -104,7 +106,6 @@
       if (typeof r.pity === 'number') msg.push(de() ? `SP-Pity ${r.pity}/140 (im Pull-Planer)` : `SP pity ${r.pity}/140 (in the pull planner)`);
     }
     if (A.toast) setTimeout(() => A.toast(de() ? 'Konto aus dem Spiel übernommen' : 'Account taken from the game', msg.join(' · ')), 1200);
-    set('hfh:own', {v: 1, t: Date.now(), chars: scan.players.map(p => p.id).filter(id => A.ch(id)).sort((a, b) => a - b)});
     set('hfh:konto:last', {t: Date.now(), from: from || cap.src || '', capT: +cap.t || 0, info, msg});
     return msg;
   }
@@ -146,7 +147,7 @@
       inp.value = '';
       const A = api();
       if (o && o.hfhcap) { take(o, 'datei').catch(err => A && A.toast(de() ? 'Import fehlgeschlagen' : 'Import failed', HFHKlar(err))); return; }
-      if (o && o.hfhscan && A && A.scanImport) { byHand(); A.scanImport(o); return; }
+      if (o && o.hfhscan && A && A.scanImport) { try { home(); } catch (err) { A.toast(de() ? 'Import fehlgeschlagen' : 'Import failed', HFHKlar(err)); return; } A.scanImport(o); return; }
       if (A) A.toast(de() ? 'Import fehlgeschlagen' : 'Import failed', de() ? 'Keine Scan- oder Mitschnitt-Datei' : 'No scan or capture file');
     };
     rd.readAsText(f);

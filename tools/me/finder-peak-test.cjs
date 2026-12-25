@@ -39,6 +39,15 @@ const erlaubt = (x, eigene) => { const alle = [...new Set([...x.s, ...x.e])].con
   // Neue Peak-Regeln oder neue Meta-Teams holt .github/workflows/finder.yml nach dem Merge ins Paket. Bis dahin ist das kein Fehler dieser Änderung
   if (JSON.stringify(M.regeln) !== JSON.stringify(H.M.rules)) console.log('Hinweis: Das Paket hat noch die alten Peak-Regeln (SPIEL=peak node tools/me/finder/vorlagen.cjs)');
 
+  // Jedes Team der Peak-Meta genau so, wie es in me/data.js steht: Wer all seine Karten hat, bekommt es aus der Liste, und die Suche kann damit anfangen
+  for (const [k, b] of [['atk', 0], ['def', 1]]) {
+    const wer = L => [...new Set(L)].join(', '), fehler = []; let n = 0, da = 0;
+    for (const reg of ['gl', 'jp']) for (const t of g.HFHME.peak[k]) {
+      const eigene = new Set([...t.s, t.li, ...(t.e || []), ...(t.subs || []).map(u => u.in), ...(t.bench || [])].filter(Boolean).concat(M.ids.filter(id => /^[NR]$/.test(cards[id][1]))));
+      try { const r = SV.overview(g.HFHME, reg, SV.zaehlt(g.HFHME, reg, eigene), new Date())[k].best; if (!r) continue; n++; if (F.ausPeakListe(K, O, F.gewichte(M, reg), new Uint8Array(M.ids.length).fill(5), M.bank.map(nr), b, r)) da++; } catch (e) { fehler.push(e.message); }
+    }
+    ok(n > 50 && da >= n * .95 && !fehler.length, `${b ? 'Abwehr' : 'Angriff'}: ${da} von ${n} Teams aus der Liste spielen in der Suche mit ${wer(fehler)}`);
+  }
   ok(JSON.stringify(F.mische([1, 2, 3], [7, 8])) === '[1,7,2,8,3,7]' && F.passt([2, 1, -.4, -3]) === 2 && F.passt([-2, -3, -4, -5]) === 0, 'gesucht wird abwechselnd gegen zwei Stufen, passend zum Team');
   // ---- im Browser
   let pw; try { pw = require('playwright'); } catch (e) { console.log('Browser-Teil übersprungen (playwright fehlt)'); process.exit(bad ? 1 : 0); }
@@ -71,6 +80,12 @@ const erlaubt = (x, eigene) => { const alle = [...new Set([...x.s, ...x.e])].con
   ok(JSON.stringify([1, 2, 3, 4, 5, 6].map(k => dort.t.slots[k].id)) === JSON.stringify(x.s) && JSON.stringify(B.spiele('gl', dort.t, 0, 0, 30, gegner)) === JSON.stringify(B.spiele('gl', wir, 0, 0, 30, gegner)), 'im Peak-Simulator steht dasselbe Team: 30 Matches mit gleichen Startwerten enden gleich');
   ok(/Teamsuche/.test(await pk.locator('.com-bar').innerText()), 'die Leiste dort sagt, woher das Team kommt');
   await pk.click('.com-bar [data-cb="x"]'); await p.waitForFunction(() => !localStorage.getItem('peakh:on')); const danach = await p.evaluate(() => localStorage.getItem('peak.mine')); ok(leute(danach) === leute(EIGEN), 'nach „Schließen“ ist wieder das eigene Team da');
+  // Im Bereich der Suche gehört das Inventar weiter einem selbst: Was dort eingetragen wird, bleibt beim Schließen. Übernehmen nimmt auch die Region mit
+  const oeffne = async reg => { await pk.waitForFunction(() => document.readyState === 'complete' && window.HFHComTakePeak && !document.querySelector('.com-bar'), null, { timeout: 60000 }); await pk.evaluate(([t, reg]) => { localStorage.setItem('peak.inv', '{"own":[5601]}'); localStorage.setItem('peak.pool', '"global"'); sessionStorage.setItem('hfh:peak:team', JSON.stringify({ t: Date.now(), team: t, name: 'Fund', reg, side: 'atk' })); dispatchEvent(new StorageEvent('storage', { key: 'hfh:peak:team', newValue: 'x', storageArea: sessionStorage })); }, [H.M.atk[6].team, reg]).catch(() => {});
+    await p.waitForFunction(() => localStorage.getItem('peakh:on')); await pk.waitForFunction(() => document.querySelector('.com-bar') && window.HFHComTakePeak && localStorage.getItem('peakh:on'), null, { timeout: 60000 }); };
+  await oeffne('jp'); const invOrt = await pk.evaluate(() => { localStorage.setItem(PEAK_KEY('inv'), '{"own":[5601,5503]}'); return [PEAK_KEY('inv'), PEAK_KEY('mine')].join(); }); await pk.click('.com-bar [data-cb="copy"]'); await pk.click('.com-bar [data-cb="copy"]'); await p.waitForFunction(() => !localStorage.getItem('peakh:on'));
+  const nach = await p.evaluate(() => [localStorage.getItem('peak.inv'), localStorage.getItem('peak.pool'), localStorage.getItem('peak.mine')]);
+  ok(invOrt === 'peak.inv,peakh.mine' && JSON.parse(nach[0]).own.join() === '5601,5503' && nach[1] === '"japan"' && /Fund/.test(nach[2]), 'Übernommen: Inventar, Region und Team sind jetzt die eigenen'); await pk.waitForFunction(() => window.HFHComTakePeak && window.HFHCom, null, { timeout: 60000 });
   // Browser-Speicher voll, während ein Beitrag aus der Community offen ist: Der bleibt stehen, wie er war
   const voll = await pk.evaluate(t => {
     const FREMD = JSON.stringify({ t, n: 'Beitrag' }), AN = JSON.stringify({ post: 7, title: 'Beitrag', from: 'x', t: Date.now() }), echt = Storage.prototype.setItem; let zu = true;

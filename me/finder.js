@@ -18,14 +18,14 @@
   // ---------------------------------------------------------------- Einstellungen und gemerkte Ergebnisse
   const mem = () => { const m = A.ls.get(KEY, null); return m && m.v === 1 ? m : { v: 1 }; };
   const merken = f => { const m = mem(); f(m); A.ls.set(KEY, m); };
-  const mein = () => { const p = A.ls.get('hfh-cc-sim-v1:profiles', null); return p && p.mine || {}; };   // „Mein Account“ im CC-Simulator
+  const mein = () => HFHBesitz.konto();   // „Mein Account“ im CC-Simulator (wiki/lib/besitz.js: der, zu dem die Karten gehören)
   // Womit wird gerechnet? konto = eigene Werte, wo welche bekannt sind, kopie = SP und UR mit einer Kopie, voll = alles voll ausgebaut
   const art = () => { const a = mem().art; return a === 'voll' || a === 'kopie' ? a : K.sk.size ? 'konto' : 'kopie'; };
   const typisch = id => { const r = A.card(id)[1]; return r === 'SP' || r === 'UR' ? 4 : r === 'SSR' ? 8 : 14; };   // alle Skill-Stufen zusammen: 4 = eine Kopie, 14 = voll
   // Je Karte die Summe der Skill-Stufen oder der ganze Spieler mit seiner Ausrüstung
   function stand() {
     // Aus dem Simulator zählt nur, wen der Spieler dort eingestellt hat. Unberührte Karten stehen da voll ausgebaut (HFHSave.rosterSk), für sie gilt der Mitschnitt
-    const a = art(), ro = mein().roster || {}, echt = HFHSave.rosterSk(ro, A.D.cards), o = {};
+    const a = art(), ro = mein().roster || {}, echt = HFHSave.rosterSk(ro, A.D.cards, !!(mein().own || {}).game), o = {};
     for (const id of K.O) o[id] = a === 'voll' ? 14 : a === 'konto' && K.sk.has(id) ? (echt.has(+id) ? Object.assign({}, ro[id], { id: +id }) : K.sk.get(id)) : typisch(id);
     return o;
   }
@@ -104,7 +104,7 @@
       const { F, M } = await laden(); weg(l); const tab = F.tabelle(A.D.cards, M.ids, PEAK), O = F.plan(M.ids.length), ix = id => tab.ix.get(id), nr = L => L.map(ix).filter(i => i != null);
       p = l.pool = pool(anzahl(), daten(reg, b, st)); await p.bereit; weg(l); const t0 = Date.now(), lv = new Uint8Array(M.ids.length); M.ids.forEach((id, i) => { lv[i] = st[id] == null ? 5 : klasse(id, st[id]); });
       const kader = F.kader(tab, nr([...k0.O]), nr(M.bank), M.haupt[reg], mit), W = F.gewichte(M, reg),
-        liste = !k0.liste || !k0.liste[b[0]] ? null : PEAK ? F.ausPeakListe(tab, O, W, lv, nr(M.bank), BOSS.indexOf(b), k0.liste[b[0]]) : F.ausListe(tab, nr(M.bank), BOSS.indexOf(b), k0.liste[b[0]]);
+        liste = !k0.liste || !k0.liste[b[0]] ? null : PEAK ? F.ausPeakListe(tab, O, W, lv, kader.X, BOSS.indexOf(b), k0.liste[b[0]]) : F.ausListe(tab, nr(M.bank), BOSS.indexOf(b), k0.liste[b[0]]);
       // Peak: gegen wen? Gegen Teams, die etwa so stark sind wie die eigenen. Bei lauter 0:5 oder 5:0 sähe die Suche keinen Unterschied
       const stufe = PEAK ? await p.gib('stufe', { x: liste }) : 0; if (PEAK) { weg(l); await Promise.all(p.alle('stufe', { nimm: stufe })); weg(l); }
       const R = await F.rennen({ K: tab, O, W, lv, A: kader, b: BOSS.indexOf(b), dazu: liste ? [liste] : [], helfer: helfer(p), matches: (window[NAME].probe || {}).matches || MATCHES, seed: 7, ende: () => l.schluss || Date.now() - t0 > HOECHSTENS * .8,
@@ -146,8 +146,8 @@
     if (e.spec) L.push(T(`Dein Team spielt als <b>${Gross(e.spec)}</b> und kontert damit ${Gross(KONTERT[e.spec])}-Teams.`, `Your team plays as <b>${Gross(e.spec)}</b> and counters ${Gross(KONTERT[e.spec])} teams.`));
     if (geht.length) L.push(T(`${geht.map(name).join(', ')} ${geht.length > 1 ? 'starten' : 'startet'} nur und ${geht.length > 1 ? 'gehen' : 'geht'} dann raus: Was sie dem Team am Anfang geben, zählt trotzdem.`, `${geht.map(name).join(', ')} only ${geht.length > 1 ? 'start' : 'starts'} and then ${geht.length > 1 ? 'leave' : 'leaves'}: what they give the team at the start still counts.`));
     if (x.x.length) L.push(T(`${x.x.map(name).join(', ')} ${x.x.length > 1 ? 'helfen' : 'hilft'} schon von der Bank aus.`, `${x.x.map(name).join(', ')} ${x.x.length > 1 ? 'help' : 'helps'} from the bench.`));
-    const w = (e.ohne || []).filter(o => o[1] < -.15).slice(0, 4), p = v => A.num(-v, 1);
-    if (w.length) L.push(T('Das würde fehlen, in Punkten je Match: ', 'What you would lose, in points per match: ') + w.map(o => `${name(o[0])} −${p(o[1])}`).join(', ') + ' ' + T('(bestes gemessenes Team ohne diese Karte).', '(best measured team without that card).'));
+    const w = (e.ohne || []).filter(o => o[1] < -.15).slice(0, 4);
+    if (w.length) L.push(T(`Am wichtigsten: ${w.map(o => name(o[0])).join(', ')}. Ohne ${w.length > 1 ? 'eine dieser Karten' : 'diese Karte'} fand die Suche nur schwächere Teams.`, `Most important: ${w.map(o => name(o[0])).join(', ')}. Without ${w.length > 1 ? 'one of these cards' : 'this card'} the search only found weaker teams.`));
     return `<section class="fgrund"><h3>${T('Warum dieses Team?', 'Why this team?')}</h3><ul>${L.map(t => `<li>${t}</li>`).join('')}</ul></section>`;
   }
   // Warum dieses Team? Nur, was sich an den Karten ablesen lässt oder in der Suche gemessen wurde
