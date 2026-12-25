@@ -15317,6 +15317,7 @@ function ownHave(pr) {
     if (!(h && accPr(h) === pr)) all().forEach(p => ids.add(+p.id));
     if (pr === S.profiles.mine && HFH.MY_POTS && isOwner()) aiScanChars().forEach(id => ids.add(id));
     o.chars = [...ids].filter(id => ch(id));
+    if (pr === S.profiles.mine && o.chars.length) setTimeout(save, 0);   // the other pages read what is saved, or they would count fewer cards until the next change here
   }
   if (!o.mems || typeof o.mems !== 'object') { o.mems = {}; all().forEach(p => { if (p && p.memory && p.memory.id && D.memById[p.memory.id]) o.mems[p.memory.id] = Math.max(o.mems[p.memory.id] || 0, Math.min(5, +p.memory.lv || 5)); }); }
   return o;
