@@ -591,6 +591,11 @@ window.HFH_JPCHG.params = {
     ["2026-12-10", "Deutlich schneller: CC-Simulator 12,3 → 7,3 MB, Wiki-Start 3 MB leichter", "Much faster: CC Simulator 12.3 → 7.3 MB, wiki start 3 MB lighter"]];
   // Neuigkeiten nur für die Startseite. Was in der Liste darüber dazukommt, schickt der Bot von selbst nach Discord (#hub-updates), das hier nicht
   const NEWS_SITE = [
+    ["2026-12-25", { de: "Neu hier? „Für dich“ fragt jetzt nur noch zwei Dinge: Club Contest oder Peak, und welche Karten du hast. Dann sucht die Seite von selbst dein bestes Team",
+      en: "New here? “For you” now asks just two things: Club Contest or Peak, and which cards you have. Then the page finds your best team by itself",
+      es: "¿Eres nuevo? “For you” ahora solo pregunta dos cosas: Club Contest o Peak, y qué cartas tienes. Después la página busca sola tu mejor equipo",
+      fr: "Nouveau ici ? « For you » ne pose plus que deux questions : Club Contest ou Peak, et quelles cartes tu as. Ensuite, la page cherche toute seule ta meilleure équipe",
+      pt: "Novo por aqui? “For you” agora só faz duas perguntas: Club Contest ou Peak, e quais cartas você tem. Depois a página acha sozinha o seu melhor time" }],
     ["2026-12-25", { de: "Neu auf „Für dich“: Die Teamsuche stellt aus deinen eigenen Karten viele Club-Contest-Teams auf, spielt sie im Simulator und zeigt das beste, mit Wechseln und Gründen. Bei fünf Beispielkonten (Global) kamen im Schnitt gut 60 % mehr Punkte heraus als mit dem Team aus der Liste",
       en: "New on “For you”: the team search builds many Club Contest teams from your own cards, plays them in the simulator and shows the best one, with subs and reasons. For five sample accounts (Global) it scored a good 60% more on average than the team from the list",
       es: "Nuevo en “For you”: la búsqueda de equipos arma muchos equipos de Club Contest con tus propias cartas, los juega en el simulador y muestra el mejor, con cambios y motivos. En cinco cuentas de ejemplo (Global) logró de media más de un 60 % más de puntos que el equipo de la lista",
