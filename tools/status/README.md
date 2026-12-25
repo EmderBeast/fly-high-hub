@@ -109,7 +109,7 @@ Nur ansehen, ohne etwas auf GitHub zu ändern: `node tools/status/check.mjs --nu
 ### Was GitHub dazu sagt (nachgelesen am 23.12.2026)
 
 - **Pünktlich ist das nicht.** Geplante Läufe können sich bei viel Betrieb verspäten, vor allem zur vollen Stunde, und einzelne können ganz ausfallen.
-  Darum stehen sie auf 11, 31 und 51. ([Quelle](https://docs.github.com/en/actions/reference/workflows-and-actions/events-that-trigger-workflows#schedule))
+  Die Prüfung ist alle 15 Minuten geplant, jeweils um Minute 11, 26, 41 und 56. ([Quelle](https://docs.github.com/en/actions/reference/workflows-and-actions/events-that-trigger-workflows#schedule))
 - **In diesem Repo fallen die meisten aus.** Gemessen vom 17. bis 23. Dezember 2026 an „Match Guess auto“: 291 Läufe geplant, 28 gelaufen, im Mittel gut fünf Stunden
   Abstand. Darum prüft der Alarm auch nach jedem „Hub smoke test“, also auch kurz nach jedem Live-Stellen. Nachgerechnet mit den Läufen vom 20. bis 23. Dezember
   vergeht bis zur nächsten Prüfung so in der Hälfte der Fälle höchstens eine gute halbe Stunde statt drei Stunden. Die längste Pause wären sechseinhalb Stunden gewesen.

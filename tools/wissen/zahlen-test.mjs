@@ -4,9 +4,10 @@
 // Die Einträge aus Messungen prüft der Test mit erfundenen Daten: Er wird nicht rot, wenn auf der Seite neue Bestteams stehen, und zeigt trotzdem, dass deren alte Zahlen dann wegfallen.
 import assert from "node:assert/strict";
 import fs from "node:fs";
+import { fileURLToPath } from "node:url";
 import { createRequire } from "node:module";
 
-const require = createRequire(import.meta.url), HUB = new URL("../..", import.meta.url).pathname, D = JSON.parse(fs.readFileSync(process.argv[2] || `${HUB}/discord/wissen.json`, "utf8")).hub;
+const require = createRequire(import.meta.url), HUB = fileURLToPath(new URL("../..", import.meta.url)), D = JSON.parse(fs.readFileSync(process.argv[2] || `${HUB}/discord/wissen.json`, "utf8")).hub;
 const quiet = (f) => { const log = console.log, said = []; console.log = (...a) => said.push(a.join(" ")); try { return [f(), said]; } finally { console.log = log; } };
 
 // 1) Zielwerte: jede Karte in CC und Peak, und jeder Zuwachs geht mit der Zahl der Würfe auf. Ein Wurf gibt im Spiel immer gleich viel, ein Teil hat auf +12 höchstens 5 auf einem Nebenwert

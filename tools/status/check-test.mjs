@@ -10,7 +10,7 @@ import { run, duration, downloadLink, PAGES, TEXT } from "./check.mjs";
 import { fileURLToPath } from "node:url";
 import { forAll } from "../../chat-api/status.js";
 
-const ROOT = new URL("../../", import.meta.url), file = p => readFileSync(new URL(p, ROOT), "utf8"), SHOW = process.argv.includes("--protokoll");
+const ROOT = new URL("../../", import.meta.url), file = p => readFileSync(new URL(p, ROOT), "utf8").replace(/\r\n/g, "\n"), SHOW = process.argv.includes("--protokoll");
 let fails = 0; const ok = (c, m, more) => { console.log((c ? "ok   " : "FAIL ") + m + (c || more === undefined ? "" : "\n     " + JSON.stringify(more).slice(0, 1200))); if (!c) fails++; };
 const MIN = 60e3, HOUR = 36e5, V = "4.63.322", SECRET = "/geheimer-pfad/HFH-Client-latest.zip", OWN = n => `Etwas, das nur Emder sieht (Nr. ${n}), antwortet nicht`;
 const listen = h => new Promise(done => { const s = createServer(h).listen(0, "127.0.0.1", () => done({ url: "http://127.0.0.1:" + s.address().port, close: () => { s.closeAllConnections(); s.close(); } })); });
@@ -299,7 +299,9 @@ for (const hand of [false, true]) {
   const link = downloadLink(file("client/download/index.html")); ok(/^https:\/\//.test(link) && /\.zip$/.test(link), "die Download-Seite nennt ihren Link so, wie die Prüfung ihn sucht");
   ok(duration(10) === "1 Minute" && duration(35 * MIN) === "35 Minuten" && duration(HOUR) === "1 Stunde" && duration(200 * MIN) === "3 Stunden 20 Minuten" && duration(72 * HOUR) === "3 Tage", "Dauer in Worten"); ok(Object.values(TEXT).every(t => t.length === 2 && !/\s[–—-]\s/.test(t.join(" "))), "jede Meldung hat Anfang und Ende"); }
 { const y = file(".github/workflows/status.yml"), run = [...y.matchAll(/^\s*(?:- )?run:(.*(?:\n {10,}.*)*)/gm)].map(m => m[1]).join("\n");
-  ok(/cron: "([\d,]+) \* \* \* \*"/.test(y) && RegExp.$1.split(",").length === 3 && RegExp.$1.split(",").every(m => +m % 10 !== 0 && +m > 5), "Zeitplan: dreimal je Stunde, nicht zur vollen Stunde", RegExp.$1);
+  const minutes = (/cron: "([\d,]+) \* \* \* \*"/.exec(y)?.[1] || "").split(",").map(Number);
+  ok(minutes.length === 4 && minutes.every((m, i) => m > 5 && m < 60 && (minutes[(i + 1) % 4] - m + 60) % 60 === 15),
+    "Zeitplan: alle 15 Minuten, auch beim Stundenwechsel", minutes.join(","));
   const after = (/workflows: \["([^"]+)"\]/.exec(y) || [])[1]; ok(/workflow_run:/.test(y) && /types: \[completed\]/.test(y) && file(".github/workflows/smoke.yml").startsWith("name: " + after + "\n") && !/github\.event\./.test(y), "läuft auch nach jedem Test-Lauf: der Name stimmt, und nichts daraus wird übernommen", after);
   ok(/^permissions:\n  contents: read\n  checks: read[^\n]*\n  issues: write\n(?! )/m.test(y) && !/write-all|secrets\./.test(y), "Rechte: Dateien und Ergebnisse lesen, Issues schreiben, sonst nichts"); ok([...y.matchAll(/uses: (\S+)/g)].every(m => /@[0-9a-f]{40}$/.test(m[1])), "fremde Aktionen auf festen Commits");
   const src = file("tools/status/check.mjs"), n = k => +new RegExp(`\\b${k} = (\\d+)`).exec(src)[1]; ok(+/timeout-minutes: (\d+)/.exec(y)[1] >= (n("LIMIT") + n("SHIP_WAIT")) / 2 + 5, "der Lauf hat mehr Zeit, als der Alarm höchstens hinsieht, sonst ginge eine Meldung verloren");
