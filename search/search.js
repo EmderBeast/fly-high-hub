@@ -104,11 +104,11 @@
     failed = false;
     loading = fetch(INDEX_URL, { credentials: "same-origin" })
       .then((r) => { if (!r.ok) throw new Error("HTTP " + r.status); return r.json(); })
-      .then((arr) => { DATA = (Array.isArray(arr) ? arr : []).map((e, i) => { e._i = i; return prep(e); }); })
+      .then((arr) => { DATA = (Array.isArray(arr) ? arr : []).map((e, i) => { e._i = i; return prep(e); }); NAMEN = new Set(DATA.flatMap((e) => [...e._f.de.tw, ...e._f.en.tw])); })
       .catch(() => { failed = true; })
       // Fehlt die Datei mit den Antworten, sucht die Suche wie bisher
       .then(() => fetch(ANTW_URL, { credentials: "same-origin" })).then((r) => (r.ok ? r.json() : [])).then((l) => { ANTW = l.map((a) => Object.assign(a, { _x: words(a.x) })); }).catch(() => {})
-      .then(() => { loading = null; if (isOpen) render(); });
+      .then(() => { loading = null; if (!isOpen) return; if (!bewegt) active = -1; render(); });   // wer noch nichts selbst gewählt hat, steht auf dem ersten Treffer der ganzen Liste
     return loading;
   }
 
@@ -139,12 +139,12 @@
 
   // ---------- direkte Antworten
   // Ein Eintrag passt, wenn jedes Wort der Frage, das etwas bedeutet, eins seiner Stichwörter ist (oder der Anfang davon, ab drei Buchstaben). Ein Name wie „Hinata“ findet so nie eine Antwort
-  let ANTW = [];
+  let ANTW = [], NAMEN = new Set();   // NAMEN = Wörter aus den Titeln der Treffer: „Lev“ ist ein Spieler, nicht der Anfang von „Level“
   const LEER = new Set(("was ist sind ein eine einen der die das den dem des wie viel viele oft lange hoch macht bringt bedeutet heisst fur im in am zu und oder ich du man mein meine brauche braucht kann mit von bei gibt es welche welcher welches wann warum wo geht karte karten " +
     "what is are a an the how many much often long does do i you my need needs can to of for in on and or with it mean means which when why where get work works there card cards").split(" "));
   function antwort(q) {
     const alle = words(q), toks = alle.filter((w) => !LEER.has(w)); if (!toks.length) return [];
-    const trifft = (t, w) => w === t ? 3 : t.length >= 3 && w.startsWith(t) ? 2 : t.length >= 5 && near(t, w) ? 1 : 0, L = [];
+    const trifft = (t, w) => w === t ? 3 : NAMEN.has(t) ? 0 : t.length >= 3 && w.startsWith(t) ? 2 : t.length >= 5 && near(t, w) ? 1 : 0, L = [];
     for (const a of ANTW) {
       let sum = 0; for (const t of toks) { const p = a._x.reduce((m, w, i) => Math.max(m, trifft(t, w) - i / 100), 0); if (p <= 0) { sum = 0; break; } sum += p; }
       if (sum) L.push([sum, a]);
@@ -154,7 +154,7 @@
   }
 
   // ---------- UI
-  let root, input, list, status, isOpen = false, active = -1, flat = [], lastFocus = null, pickCb = null, moreCb = null, uid = 0, prevOverflow = "";
+  let root, input, list, status, isOpen = false, bewegt = false, active = -1, flat = [], lastFocus = null, pickCb = null, moreCb = null, uid = 0, prevOverflow = "";
   const esc = (s) => String(s == null ? "" : s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
   const title = (e) => (lang === "de" ? e.de || e.en : e.en || e.de) || "";
   const subt = (e) => (lang === "de" ? e.s_de || e.s_en || e.area_de || e.area_en : e.s_en || e.s_de || e.area_en || e.area_de) || "";
@@ -183,13 +183,13 @@
 </div>`;
     document.body.appendChild(root);
     input = root.querySelector(".hfhs-in"); list = root.querySelector(".hfhs-list"); status = root.querySelector(".hfhs-status");
-    input.addEventListener("input", () => { active = -1; render(); });
+    input.addEventListener("input", () => { active = -1; bewegt = false; render(); });
     input.addEventListener("keydown", onKey);
     root.addEventListener("click", (ev) => {
       if (ev.target.closest("[data-close]")) { close(); return; }
       const o = ev.target.closest("[data-idx]"); if (o) pick(+o.dataset.idx);
     });
-    list.addEventListener("mousemove", (ev) => { const o = ev.target.closest("[data-idx]"); if (o && +o.dataset.idx !== active) setActive(+o.dataset.idx, false); });
+    list.addEventListener("mousemove", (ev) => { const o = ev.target.closest("[data-idx]"); if (o && +o.dataset.idx !== active) { bewegt = true; setActive(+o.dataset.idx, false); } });
     list.addEventListener("error", (ev) => { const t = ev.target; if (t && t.tagName === "IMG") t.replaceWith(badge(t.dataset.k)); }, true);
     root.addEventListener("keydown", (ev) => { if (ev.key === "Tab") { ev.preventDefault(); input.focus(); } }); // focus trap
     labels();
@@ -257,8 +257,8 @@
   }
   function onKey(ev) {
     const n = flat.length;
-    if (ev.key === "ArrowDown") { ev.preventDefault(); if (n) setActive((active + 1) % n, true); }
-    else if (ev.key === "ArrowUp") { ev.preventDefault(); if (n) setActive(active <= 0 ? n - 1 : active - 1, true); }
+    if (ev.key === "ArrowDown") { bewegt = true; ev.preventDefault(); if (n) setActive((active + 1) % n, true); }
+    else if (ev.key === "ArrowUp") { bewegt = true; ev.preventDefault(); if (n) setActive(active <= 0 ? n - 1 : active - 1, true); }
     else if (ev.key === "Enter") { ev.preventDefault(); if (n) pick(active >= 0 ? active : 0); }
     else if (ev.key === "Escape") { ev.preventDefault(); ev.stopPropagation(); if (input.value) { input.value = ""; active = -1; render(); } else close(); }
   }
@@ -281,7 +281,7 @@
       document.documentElement.style.overflow = "hidden";
     }
     if (typeof q === "string") input.value = q;
-    active = -1;
+    active = -1; bewegt = false;
     render();
     load();
     input.focus();
