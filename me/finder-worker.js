@@ -42,9 +42,9 @@ const mit = c => { if (c == null) return S; if (!S.dazu.has(c)) { const lv = Uin
 const tags = t => { const { HFH } = self, cc = Object.assign(HFH.defaultCC(), { oppSpecialty: 'none', region: S.a.reg }); return HFH.lineupSpec(HFH.regionData(HFH.DATA, t, cc), t, cc); };
 const auf = {
   start,
-  vorlagen: ({ n }) => { const { a, F, M, K, O, W, lv, A } = S; return F.vorlagen(K, O, W, M, a.reg, a.b, lv, A, n); },
-  klettern: ({ m, seed, x }) => { const { a, F, K, O, W, lv, A } = S; return F.klettern(K, O, W, x || F.anfang(K, A, m, a.b, F.zufall(seed)), lv, A); },
-  umfeld: ({ x, n, c }) => { const { F, K, O, W } = S, { lv, A } = mit(c), L = F.umfeld(K, O, W, x, lv, A, c == null ? n : 4 * n); return c == null ? L : L.filter(q => F.hat(q.x, c)).slice(0, n); },
+  vorlagen: ({ n, c }) => { const { a, F, M, K, O, W } = S, { lv, A } = mit(c); return F.vorlagen(K, O, W, M, a.reg, a.b, lv, A, n); },
+  klettern: ({ m, seed, x, c }) => { const { a, F, K, O, W } = S, { lv, A } = mit(c); return F.klettern(K, O, W, x || F.anfang(K, A, m, a.b, F.zufall(seed)), lv, A); },
+  umfeld: ({ x, n, c, nur }) => { const { F, K, O, W } = S, { lv, A } = mit(c), L = F.umfeld(K, O, W, x, lv, A, nur ? 4 * n : n); return nur ? L.filter(q => F.hat(q.x, c)).slice(0, n) : L; },
   neu: ({ c, x }) => { const { a, F, M, K, O, W } = S, { lv, A } = mit(c); return F.neueKarte(K, O, W, M, a.reg, a.b, lv, A, x, c); },
   // Peak: Gegner in vier Stufen, von einfach bis sehr stark. x: Welche passt zu diesem Team (passt() im Kern)? nimm: gegen diese und die nächstleichtere wird gesucht
   stufe({ x, nimm }) {

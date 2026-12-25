@@ -16,9 +16,9 @@ if (!isMainThread) {
     // wie im Worker der Seite
     stufe: ({ x, nimm }) => { if (nimm != null) { S.gegen = F.mische(S.stufen[nimm], S.stufen[nimm ? nimm - 1 : 1]); return nimm; } const t = bau(x || (auf.vorlagen({ n: 1 })[0] || auf.klettern({ m: [...S.A.M][0], seed: 1 })).x), v = S.stufen.map(G => B.spiele(S.d.reg, t, S.d.b, 0, 30, G).reduce((p, q) => p + q, 0) / 30); return F.passt(v); },
     quote: ({ x, stufe, von = 900000, n }) => B.spiele(S.d.reg, bau(x), S.d.b, von, n, S.stufen[stufe]).filter(v => v > 0).length / n,
-    vorlagen: ({ n }) => F.vorlagen(S.K, S.O, S.W, M, S.d.reg, S.d.b, S.d.lv, S.A, n),
-    klettern: ({ x, m, seed }) => F.klettern(S.K, S.O, S.W, x || F.anfang(S.K, S.A, m, S.d.b, F.zufall(seed)), S.d.lv, S.A),
-    umfeld: ({ x, n, c }) => { const { lv, A } = mit(c), N = F.umfeld(S.K, S.O, S.W, x, lv, A, c == null ? n : 4 * n); return c == null ? N : N.filter(q => F.hat(q.x, c)).slice(0, n); },
+    vorlagen: ({ n, c }) => { const { lv, A } = mit(c); return F.vorlagen(S.K, S.O, S.W, M, S.d.reg, S.d.b, lv, A, n); },
+    klettern: ({ x, m, seed, c }) => { const { lv, A } = mit(c); return F.klettern(S.K, S.O, S.W, x || F.anfang(S.K, A, m, S.d.b, F.zufall(seed)), lv, A); },
+    umfeld: ({ x, n, c, nur }) => { const { lv, A } = mit(c), N = F.umfeld(S.K, S.O, S.W, x, lv, A, nur ? 4 * n : n); return nur ? N.filter(q => F.hat(q.x, c)).slice(0, n) : N; },
     neu: ({ c, x }) => { const { lv, A } = mit(c); return F.neueKarte(S.K, S.O, S.W, M, S.d.reg, S.d.b, lv, A, x, c); },
     spielen: ({ x, von, n, c }) => PEAK ? B.spiele(S.d.reg, bau(x, c), S.d.b, von, n, S.gegen) : B.spielen(S.d.reg, bau(x, c), S.d.b, von, n)
   };
@@ -29,20 +29,20 @@ if (!isMainThread) {
   const ws = Array.from({ length: +process.env.WORKER || 4 }, () => new Worker(__filename, { workerData: datei })), frei = [...ws], reihe = [], offen = new Map(); let nr = 0;
   const weiter = () => { while (frei.length && reihe.length) frei.pop().postMessage(reihe.shift()); }; ws.forEach(k => k.on('message', m => { frei.push(k); offen.get(m.id)(m.o); offen.delete(m.id); weiter(); }));
   const gib = (t, d) => new Promise(ja => { offen.set(++nr, ja); reihe.push({ id: nr, t, d }); weiter(); }), allen = (d, t = 'start') => Promise.all(ws.map(k => new Promise(ja => { offen.set(++nr, ja); frei.splice(frei.indexOf(k), 1); k.postMessage({ id: nr, t, d }); })));
-  const helfer = { vorlagen: n => gib('vorlagen', { n }), klettern: J => Promise.all(J.map(d => gib('klettern', d))), umfeld: (x, n, c) => gib('umfeld', { x, n, c }), neu: (c, x) => gib('neu', { c, x }),
-    spielen: J => Promise.all(J.map(j => { const p = []; for (let i = 0; i < j.n; i += 8) p.push(gib('spielen', { x: j.x, c: j.c, von: j.von + i, n: Math.min(8, j.n - i) })); return Promise.all(p).then(r => r.flat()); })) };
+  const helferMit = c => ({ vorlagen: n => gib('vorlagen', { n, c }), klettern: J => Promise.all(J.map(d => gib('klettern', { ...d, c }))), umfeld: (x, n, d = c) => gib('umfeld', { x, n, c: d, nur: d !== c }), neu: (c, x) => gib('neu', { c, x }), mit: helferMit,
+    spielen: J => Promise.all(J.map(j => { const p = []; for (let i = 0; i < j.n; i += 8) p.push(gib('spielen', { x: j.x, c: j.c == null ? c : j.c, von: j.von + i, n: Math.min(8, j.n - i) })); return Promise.all(p).then(r => r.flat()); })) }), helfer = helferMit(null);
   const zeig = x => x.e.map((e, k) => (x.s[k] === e ? '' : L.name(x.s[k]) + '→' + x.r[k] + ' ' + (x.z[0] === k ? L.name(x.z[1]) + '→' + x.z[2] + ' ' : '')) + L.name(e) + (e === x.m ? ' [HAUPT]' : '')).join(' | ') + ' || Libero ' + L.name(x.li) + ' für ' + F.LF[x.lf] + (x.x.length ? ' || Bank ' + x.x.map(L.name).join(', ') : '') + (x.f ? PEAK ? ' || Auto' : ' || Punktmacher ' + x.f : '') + (x.a ? ' || Aufschlag-Trick' : '');
   const trick = process.env.TRICK === '1'; if (trick) console.log('mit Aufschlag-Trick');
   // Welche neue Karte bringt am meisten? Peak: Siegquote, sonst Punkte. Der zweite Teil ist das Maß: mit jeder Karte eine eigene Suche
   async function neu(k, b, x, start) {
-    const t0 = Date.now(), kand = L.da(reg).filter(i => !k.own.includes(i) && /^(SP|UR)$/.test(K.rar[i])), N = await F.neukarten({ K, x, kand, helfer }), wert = w => PEAK ? w.filter(v => v > 0).length / w.length : w.reduce((p, q) => p + q, 0) / w.length;
+    const t0 = Date.now(), kand = L.da(reg).filter(i => !k.own.includes(i) && /^(SP|UR)$/.test(K.rar[i])), kader = c => { if (c == null) return { lv: k.lv, A: F.kader(K, k.own, L.bank(), M.haupt[reg], trick) }; const lv = Uint8Array.from(k.lv); lv[c] = 0; return { lv, A: F.kader(K, [...k.own, c], L.bank(), M.haupt[reg], trick) }; }, N = await F.neukarten({ K, O, W, b, x, kand, helfer, kader }), wert = w => PEAK ? w.filter(v => v > 0).length / w.length : w.reduce((p, q) => p + q, 0) / w.length;
     const um = (v, v0) => PEAK ? (100 * (v - v0)).toFixed(1) : (100 * (v / v0 - 1)).toFixed(1) + ' %', v0 = wert(N.basis), wahr = {};
     if (process.env.NEU === 'wahr') { const f = 900000, w0 = wert((await helfer.spielen([{ x, von: f, n: 400 }]))[0]);
-      for (const c of kand) {
-        const lv = Uint8Array.from(k.lv); lv[c] = 0; const own = [...k.own, c]; await start({ lv, own }); const E = await F.rennen({ dazu: [x], K, O, W, lv, A: F.kader(K, own, L.bank(), M.haupt[reg], trick), b, helfer, matches: 2000, seed: 7 });
+      for (const c of [-1, ...kand]) {
+        const lv = Uint8Array.from(k.lv); if (c >= 0) lv[c] = 0; const own = c < 0 ? k.own : [...k.own, c]; await start({ lv, own }); const E = await F.rennen({ dazu: [x], K, O, W, lv, A: F.kader(K, own, L.bank(), M.haupt[reg], trick), b, helfer, matches: 2000, seed: 7 });
         wahr[c] = um(wert((await helfer.spielen([{ x: E.x, von: f, n: 400 }]))[0]), w0); } await start({}); }
     console.log(`   Neue Karte (${kand.length} zur Wahl, ${N.gespielt} Matches, ${Math.round((Date.now() - t0) / 1000)} s): ` + N.karten.map(q => L.name(q.c) + ' ' + um(wert(q.werte), v0) + (q.c in wahr ? ' [' + wahr[q.c] + ']' : '')).join(', '));
-    if (Object.keys(wahr).length) console.log('   Eigene Suche je Karte: ' + kand.sort((p, q) => parseFloat(wahr[q]) - parseFloat(wahr[p])).slice(0, 10).map(c => L.name(c) + ' ' + wahr[c]).join(', '));
+    if (Object.keys(wahr).length) console.log('   Eigene Suche je Karte (ohne neue Karte ' + wahr[-1] + '): ' + kand.sort((p, q) => parseFloat(wahr[q]) - parseFloat(wahr[p])).slice(0, 10).map(c => L.name(c) + ' ' + wahr[c]).join(', '));
   }
   // Peak: gesucht wird gegen gleich starke Gegner, gemessen danach mit frischen Matches gegen alle vier Stufen
   async function peak(k, b, t0, lx, start) {

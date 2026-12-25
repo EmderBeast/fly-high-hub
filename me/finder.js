@@ -60,11 +60,11 @@
     });
     return { bereit: Promise.all(start), gib, alle: (t, d) => w.map(k => { const i = frei.indexOf(k); if (i >= 0) frei.splice(i, 1); return gib(t, d, k); }), ende: () => kaputt(new Error('ende')) };
   }
-  const helfer = p => ({
-    vorlagen: n => p.gib('vorlagen', { n }),
-    klettern: L => Promise.all(L.map(d => p.gib('klettern', d))),
-    umfeld: (x, n, c) => p.gib('umfeld', { x, n, c }), neu: (c, x) => p.gib('neu', { c, x }),
-    spielen: L => Promise.all(L.map(j => { const t = []; for (let i = 0; i < j.n; i += 8) t.push(p.gib('spielen', { x: j.x, c: j.c, von: j.von + i, n: Math.min(8, j.n - i) })); return Promise.all(t).then(r => r.flat()); }))
+  const helfer = (p, c) => ({   // c = Platz der neuen Karte, die zum Kader dazukommt (neueKarten), sonst leer
+    vorlagen: n => p.gib('vorlagen', { n, c }), mit: c => helfer(p, c),
+    klettern: L => Promise.all(L.map(d => p.gib('klettern', { ...d, c }))),
+    umfeld: (x, n, d = c) => p.gib('umfeld', { x, n, c: d, nur: d !== c }), neu: (c, x) => p.gib('neu', { c, x }),
+    spielen: L => Promise.all(L.map(j => { const t = []; for (let i = 0; i < j.n; i += 8) t.push(p.gib('spielen', { x: j.x, c: j.c == null ? c : j.c, von: j.von + i, n: Math.min(8, j.n - i) })); return Promise.all(t).then(r => r.flat()); }))
   });
   const geholt = new Map();   // jedes Skript nur einmal, auch wenn zwei Stellen es gleichzeitig brauchen
   const skript = src => { if (!geholt.has(src)) geholt.set(src, new Promise((ja, nein) => { const s = document.createElement('script'); s.src = src + V; s.onload = ja; s.onerror = () => { s.remove(); geholt.delete(src); nein(new Error(src)); }; document.head.append(s); })); return geholt.get(src); };

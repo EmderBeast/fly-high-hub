@@ -70,6 +70,9 @@ const erlaubt = (x, eigene) => { const alle = [...new Set([...x.s, ...x.e])].con
     ok(!(await me.locator('#finder [data-fgo]').isDisabled()), 'danach ist die andere Suche wieder frei');
   }
   ok(/Choose Spiker/.test(await me.click(Q + '[data-fgeg="atk"]').then(() => me.locator(Q).innerText())), 'im Angriff steht, wen man bei „Choose Spiker“ antippt');
+  await me.evaluate(() => { HFHMePeakFinder.probe = { matches: 400, frisch: 40 }; }); await me.click(Q + '[data-fneu]'); await me.waitForSelector(Q + '.fneu .fbar'); await me.waitForSelector(Q + '.fneu [data-fneu]', { timeout: 150000 });
+  { const N = (await erg()).a.neuK, T = x => ({ ...x, b: 0, m: nr(x.m), s: x.s.map(nr), e: x.e.map(nr), li: nr(x.li), x: x.x.map(nr), z: x.z.length ? [x.z[0], nr(x.z[1]), x.z[2]] : [] });
+    ok(N.L.length > 2 && N.L.every(q => !KONTO.includes(q.id) && /^(SP|UR)$/.test(cards[q.id][1]) && F.hat(T(q.x), nr(q.id)) && erlaubt(T(q.x), new Set(da))), `Welche neue Karte? ${N.zahl} verglichen, jede im eigenen Team: ` + N.L.map(q => cards[q.id][0] + ' ' + Math.round(100 * q.d)).join(', ')); }
   const stand = await me.waitForFunction(() => { const q = document.querySelector('#finderPeak .ttd-sum'); return q && /\d/.test(q.textContent) ? q.textContent : false; }, null, { timeout: 20000 }).then(h => h.jsonValue(), () => ''); ok(/\d+ von \d+ Effekten bestätigt/.test(stand), 'Im Spiel getestet: ' + stand);
   // Im Peak-Simulator: dasselbe Team mit derselben Ausrüstung, gleiche Startwerte geben denselben Punktestand. Das eigene Team bleibt gespeichert
   const x = (await erg()).a.x, X = { ...x, b: 0, m: nr(x.m), s: x.s.map(nr), e: x.e.map(nr), li: nr(x.li), x: x.x.map(nr), z: x.z.length ? [x.z[0], nr(x.z[1]), x.z[2]] : [] };

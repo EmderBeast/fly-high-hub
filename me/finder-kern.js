@@ -301,11 +301,14 @@
     return L;
   }
   // x = bestes Team ohne neue Karte, kand = Plätze der Karten, die jemand holen könnte. Alle spielen gegeneinander, wer vorne liegt, spielt mehr. Am Ende stehen frische Matches
-  //   helfer wie bei rennen(), dazu neu(c, x) -> neueKarte(), und spielen/umfeld nehmen c = die neue Karte, die in diesem Team mit einer Kopie dabei ist
+  // Erst ein schnelles Rennen über alle Karten. Für die besten paar läuft danach eine kurze ganze Suche (rennen()) mit der Karte im Kader, und eine ohne: Sonst
+  // sähe jede Karte gut aus, nur weil noch einmal gesucht wurde
+  //   helfer wie bei rennen(), dazu neu(c, x) -> neueKarte() und mit(c) -> derselbe Helfer für den Kader mit c. spielen/umfeld nehmen c = die neue Karte, die mit einer Kopie dabei ist
+  //   kader(c) -> { lv, A } mit dieser Karte, c = null: ohne
   // Ergebnis: basis = das Team ohne neue Karte, karten = [{c, x, werte}] mit den frischen Matches je Team, beste zuerst
-  async function neukarten({ K, x, kand, helfer, frisch = 200, melde = () => {}, ende = () => false }) {
+  async function neukarten({ K, O, W, b, x, kand, helfer, kader, frisch = 200, matches = 800, beste = 5, melde = () => {}, ende = () => false }) {
     const { SM, SP, zahl, wert } = MASS[K.peak ? 'peak' : 'cc'], schnitt = L => L.reduce((a, v) => a + v, 0) / L.length, [basis] = await helfer.spielen([{ x, von: 700000, n: frisch }]), top = wert(schnitt(basis.map(zahl)));
-    let gespielt = frisch; const RUNDEN = [[16, 3, 8, 1], [12, 3, 16, 1], [8, 3, 24, 1], [6, 2, 48, 0]], ganz = kand.length * 32 + 128 * 3 + 288 + 576 + 6 * frisch + 900;
+    let gespielt = frisch; const RUNDEN = [[16, 3, 8, 1], [10, 3, 16, 1]], ganz = kand.length * 32 + 1500 + (beste + 1) * (matches + 300 + frisch);
     const rate = q => { const a = 1 / (q.s * q.s), d = q.n / (SP * SP); return q.n ? (q.p * a + wert(q.sum / q.n) * d) / (a + d) : q.p; }, best = t => t.L.reduce((p, q) => rate(q) > rate(p) ? q : p);
     const spiele = async (P, n) => { if (!P.length) return; const R = await helfer.spielen(P.map(([t, q]) => ({ x: q.x, c: t.c, von: q.n, n }))); P.forEach(([, q], i) => { for (const v of R[i]) { q.sum += zahl(v); q.n++; gespielt++; } }); melde({ anteil: Math.min(.98, gespielt / ganz), gespielt }); };
     const karte = (q, p, s) => ({ x: q.x, p, s, n: 0, sum: 0 }), ordne = L => L.sort((p, q) => rate(best(q)) - rate(best(p)));
@@ -320,8 +323,14 @@
       }
       await spiele(R.flatMap(t => oben({ ...t, L: t.L.filter(q => q.n) }, je).map(([, q]) => [t, q])), n); ordne(R);
     }
-    R = R.slice(0, 6); const F = await helfer.spielen(R.map(t => ({ x: best(t).x, c: t.c, von: 700000, n: frisch })));
-    return { basis, gespielt: gespielt + R.length * frisch, karten: R.map((t, i) => ({ c: t.c, x: best(t).x, werte: F[i] })).sort((p, q) => schnitt(q.werte.map(zahl)) - schnitt(p.werte.map(zahl))) };
+    // Die besten bekommen eine kurze ganze Suche, dazu eine ohne neue Karte. Verglichen wird mit dem Team, das ohne sie am Ende vorne liegt
+    R = R.slice(0, beste); const fertig = [];
+    for (const t of [null, ...R]) {
+      if (ende()) break; const c = t ? t.c : null, E = await rennen({ K, O, W, b, ...kader(c), helfer: helfer.mit(c), dazu: [t ? best(t).x : x], matches, seed: 11, angreifer: 6, starts: 3, ende, melde: f => melde({ anteil: Math.min(.98, (gespielt + f.gespielt) / ganz), gespielt: gespielt + f.gespielt }) });
+      gespielt += E.gespielt; fertig.push({ c, x: E.x });
+    }
+    const F = await helfer.spielen(fertig.map(t => ({ x: t.x, c: t.c, von: 700000, n: frisch }))), punkte = w => schnitt(w.map(zahl)), ohne = fertig.length && punkte(F[0]) > punkte(basis) ? { x: fertig[0].x, werte: F[0] } : { x, werte: basis };
+    return { basis: ohne.werte, x: ohne.x, gespielt: gespielt + fertig.length * frisch, karten: fertig.map((t, i) => ({ ...t, werte: F[i] })).filter(t => t.c != null && hat(t.x, t.c)).sort((p, q) => punkte(q.werte) - punkte(p.werte)) };
   }
 
   // ---------------------------------------------------------------- Aus Platznummern wird ein vollständiges Team für den Simulator
