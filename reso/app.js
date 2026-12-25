@@ -176,11 +176,12 @@
   // ---------------------------------------------------------------- Liste
   function filtered() {
     const q = S.q.trim().toLowerCase().split(/\s+/).filter(Boolean);
-    return list().filter(x => { const c = CH(x.id), h = (c.n + ' ' + c.v + ' ' + c.sch + ' ' + c.rar + ' ' + c.pos).toLowerCase();
+    return list().filter(x => { if (window.HFHMeine && !HFHMeine.zeigt(x.id)) return false; const c = CH(x.id), h = (c.n + ' ' + c.v + ' ' + c.sch + ' ' + c.rar + ' ' + c.pos).toLowerCase();
       return (S.rar === 'all' || c.rar === S.rar) && (S.pos === 'all' || c.pos === S.pos || (S.pos === 'Li' && c.pos === 'L')) && q.every(w => h.includes(w))
         && (S.en === 'all' || (S.en === 'flat' ? x.flat : S.en === '5' ? !x.flat && x.en >= 5 : !x.flat && x.en === +S.en) ); });
   }
   function render() {
+    if (window.HFHMeine) $('#meineChips').innerHTML = HFHMeine.html(list().map(c => c.id), 'chip');
     const L = filtered(), at = M === 'cc' ? S.at : 0;
     let html = '';
     if (at) {
@@ -250,14 +251,14 @@
   function openCard(id) {
     if (M === 'cc' && !R.cc[S.reg].some(x => x.id === id) && R.cc.jp.some(x => x.id === id)) S.reg = 'jp';
     if (!list().some(x => x.id === id)) return;
-    S.q = ''; $('#q').value = ''; S.rar = S.pos = S.en = 'all'; S.at = 0; S.open.add(id); chrome(); render();
+    S.q = ''; $('#q').value = ''; S.rar = S.pos = S.en = 'all'; S.at = 0; if (window.HFHMeine && !HFHMeine.zeigt(id)) HFHMeine.aus(); S.open.add(id); chrome(); render();
     HFHJump(() => document.querySelector(`article.card[data-id="${id}"]`));
   }
   document.addEventListener('click', e => {
     const b = e.target.closest('[data-mode], .snav [data-tab]');
     if (b) { e.preventDefault(); const m = b.dataset.mode || b.dataset.tab; if (m !== M) setMode(m); else if (location.hash.slice(1).split('/')[0] !== M) location.hash = '#' + M; return; }   // die Hülle klickt den Knopf der Seite, die schon offen ist: aufgeklappte Karte behalten
     const o = e.target.closest('[data-open]'); if (o) { e.preventDefault(); openCard(+o.dataset.open); return; }
-    const c = e.target.closest('.chip'); if (c) {
+    const c = e.target.closest('.chip:not([data-meine])'); if (c) {
       for (const k of ['reg', 'rar', 'pos', 'en']) if (c.dataset[k] != null) { S[k] = c.dataset[k]; if (k === 'reg') { ls.set('hfhreso:reg', S.reg); S.open.clear(); } }
       if (c.dataset.at != null) S.at = +c.dataset.at;
       chrome(); render(); return; }
@@ -269,7 +270,7 @@
   addEventListener('storage', e => { if (e.key === 'hfh:lang') { de = lang() === 'de'; chrome(); render(); } if (e.key === 'hfhreso:open' && e.newValue && e.storageArea === sessionStorage) { const id = fresh(); if (id) openCard(id); } });
   // Link auf eine Karte: Hub-Adresse #cc/resonance/<id> (die Hülle legt den Merker hfhreso:open ab), reso/?c=<id> oder reso/#cc/<id>
   const fresh = () => { const sv = ss.get('hfhreso:open'), m = /^(cc|peak)\|(\d+)\|(\d+)$/.exec(sv || ''); if (!m || Date.now() - +m[3] > 60000) return 0; ss.set('hfhreso:open', ''); if (m[1] !== M) setMode(m[1]); return +m[2]; };
-  chrome(); render();
+  chrome(); render(); if (window.HFHMeine) HFHMeine.neu = render;   // „Nur meine Karten“ (hub/meine.js)
   const want = +((/[?&]c=(\d+)/.exec(location.search) || /#(?:cc|peak)\/(\d+)/.exec(location.hash) || [])[1]) || fresh();
   if (want) openCard(want);
 })();

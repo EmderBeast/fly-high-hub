@@ -238,7 +238,7 @@
   // helfer rechnet (im Browser verteilt auf mehrere Worker):
   //   vorlagen(n) -> n bekannte Bestteams für dieses Konto [{x, v, m}] (m = was das Modell allein sagt)   klettern([{m, seed}] oder [{x}]) -> [{x, v}]   umfeld(x, n) -> die n besten Nachbarn laut Modell [{x, d}] (d = Abstand zu x)   spielen([{x, von, n}]) -> [[Punkte …]]
   // ende() = true: Zeit ist um, jetzt nur noch den Schluss spielen
-  async function rennen({ K, O, W, lv, A, b, helfer, dazu = [], matches = 5000, seed = 1, angreifer = 10, starts = 5, melde = () => {}, ende = () => false }) {
+  async function rennen({ K, O, W, lv, A, b, helfer, dazu = [], mit = [], matches = 5000, seed = 1, angreifer = 10, starts = 5, schluss = 300, melde = () => {}, ende = () => false }) {
     const { SM, SP, zahl, wert } = MASS[K.peak ? 'peak' : 'cc'], rnd = zufall(seed), T = new Map(), schief = [0, 0, 0]; let gespielt = 0, runde = 0;
     // art 0 = Vorschlag des Modells, 1 = aus einem bekannten Bestteam, 2 = Nachbar eines Teams, das schon gespielt hat
     const rein = (x, p, s, art) => { if (!x || doppelt(K, x)) return; if (x.f && !K.peak && macher(K, x) < 0) x.f = 0; const k = schluessel(x); if (T.has(k)) return; T.set(k, { x, p, s, art, n: 0, sum: 0, roh: 0 }); };
@@ -253,9 +253,9 @@
     const kopf = [...A.M].map(m => [m, W[O.m + m] + W[O.ml + m * 6 + lv[m]] + W[O.mb + m * 4 + b] + W[O.g + (m * 4 + b) * 3]]).sort((p, q) => q[1] - p[1]).slice(0, angreifer);
     // Zwei Sorten Vorschläge: die bekannten Bestteams, auf dieses Konto gebracht, und was das Modell von selbst findet. Die besten zwölf Vorlagen klettern auch noch
     const vor = await helfer.vorlagen(24), zwoelf = vor.slice(0, 12), start = await helfer.klettern([...zwoelf.map(c => ({ x: c.x })), ...kopf.flatMap(([m]) => Array.from({ length: starts }, () => ({ m, seed: Math.floor(rnd() * 1e9) })))]);
-    // dazu = Teams, die mitspielen sollen, weil die Seite sie schon kennt. Sie stehen vorne, damit sie sicher in der ersten Runde sind
+    // dazu = Teams, die mitspielen sollen, weil die Seite sie schon kennt. Sie stehen vorne, damit sie sicher in der ersten Runde sind. mit = weitere Vorschläge ohne Platz im Schluss
     dazu.filter(x => A.T || !x.a).forEach(x => rein(x, schaetze(K, O, W, x, lv), SM, 1)); const kennt = dazu.map(x => T.get(schluessel(x))).filter(Boolean);
-    vor.forEach(c => rein(c.x, c.v, SM, 1)); zwoelf.forEach((c, i) => rein(start[i].x, c.v + start[i].v - c.m, SM, 1)); start.slice(zwoelf.length).sort((p, q) => q.v - p.v).forEach(c => rein(c.x, c.v, SM, 0));
+    mit.forEach(x => rein(x, schaetze(K, O, W, x, lv), SM, 1)); vor.forEach(c => rein(c.x, c.v, SM, 1)); zwoelf.forEach((c, i) => rein(start[i].x, c.v + start[i].v - c.m, SM, 1)); start.slice(zwoelf.length).sort((p, q) => q.v - p.v).forEach(c => rein(c.x, c.v, SM, 0));
     // Alle Vorlagen und die besten Vorschläge spielen zwei Matches: Liegt die Schätzung bei diesem Konto insgesamt zu hoch oder zu niedrig?
     const alleT = [...T.values()], erste = [1, 0].map(a => alleT.filter(c => c.art === a).slice(0, a ? 36 : 24)); await spiele(erste.flat().map(c => ({ c, n: 2 })));
     for (const L of erste) if (L.length) schief[L[0].art] = L.reduce((a, c) => a + mittel(c) - c.p, 0) / L.length;
@@ -269,7 +269,7 @@
     }
     // Schluss: die besten fünf spielen es aus, danach die besten zwei. Angezeigt werden nur diese frischen Matches. Endet die Suche früher (Zeit um, „Reicht mir“),
     // ist auch der Schluss kürzer
-    const fuenf = [...new Set([...vorne(5), ...kennt])], rest = Math.max(300, Math.min(matches - gespielt, gespielt / 4));
+    const fuenf = [...new Set([...vorne(5), ...kennt])], rest = Math.max(schluss, Math.min(matches - gespielt, gespielt / 4));
     fuenf.forEach(c => { c.neu = []; }); await spiele(fuenf.map(c => ({ c, n: Math.ceil(rest / 2 / fuenf.length) })));
     // Das bekannte Team ist bis zuletzt dabei: So ist das Ergebnis nie schwächer als das, was ohne Suche schon dasteht
     fuenf.sort((p, q) => rate(q) - rate(p)); const zwei = [...new Set([...fuenf.slice(0, 2), ...kennt])]; await spiele(zwei.map(c => ({ c, n: Math.ceil(rest / 4) })));
@@ -281,6 +281,66 @@
     // Dieselbe Zahl frischer Matches für das Team, das die Seite schon kannte: Um wie viel ist das gefundene besser?
     let bekannt = 0, neben = null; if (dazu[0]) { const R = kennt[0] ? kennt[0].neu : (await helfer.spielen([{ x: dazu[0], von: 500000, n: Math.max(200, n) }]))[0]; neben = R; bekannt = R.reduce((a, v) => a + v, 0) / R.length; }
     return { x: w.x, punkte, n, einzeln: w.neu, dazu: bekannt, dazuEinzeln: neben, genau: 1.96 * streu / Math.sqrt(n) / punkte, gespielt, teams: T.size, ohne };   // genau = halbe Breite des 95-%-Bereichs als Anteil
+  }
+
+  // ---------------------------------------------------------------- Welche neue Karte bringt am meisten?
+  const hat = (x, i) => x.li === i || x.s.includes(i) || x.e.includes(i) || x.x.includes(i) || x.z[1] === i;
+  // Teams mit der neuen Karte c, die das Modell gut findet: um das Team x herum, aus den bekannten Bestteams und ganz neu aufgebaut. lv und A kennen die Karte schon
+  // d = Abstand zu x laut Modell, v = Schätzung aus einem bekannten Bestteam
+  function neueKarte(K, O, W, M, reg, b, lv, A, x, c) {
+    const basis = schaetze(K, O, W, x, lv), nah = [], L = [], da = new Set(), rein = (y, q) => { if (!hat(y, c) || doppelt(K, y)) return; const k = schluessel(y); if (!da.has(k)) { da.add(k); L.push({ x: y, ...q }); } };
+    nachbarn(x, A, y => { if (!hat(y, c)) return; const d = schaetze(K, O, W, y, lv) - basis; if (nah.length < 3 || d > nah[nah.length - 1].d) { nah.push({ d, x: kopie(y) }); nah.sort((p, q) => q.d - p.d); if (nah.length > 3) nah.pop(); } });
+    // klettern, ohne die Karte wieder zu verlieren
+    const fest = y => { let v = schaetze(K, O, W, y, lv); for (let i = 0; i < 40; i++) { let z = null, w = v + 1e-6; nachbarn(y, A, q => { if (!hat(q, c)) return; const s = schaetze(K, O, W, q, lv); if (s > w) { w = s; z = kopie(q); } }); if (!z) break; y = z; v = w; } return { x: y, v }; };
+    for (const q of nah) { rein(q.x, { d: q.d, nah: 1 }); const k = fest(q.x); rein(k.x, { d: k.v - basis }); }
+    vorlagen(K, O, W, M, reg, b, lv, A, 60).filter(q => hat(q.x, c)).slice(0, 4).forEach((q, i) => { rein(q.x, { v: q.v }); if (i < 3) { const k = fest(q.x); rein(k.x, { v: q.v + k.v - q.m }); } });
+    const kopf = [...A.M].map(m => [m, W[O.m + m] + W[O.ml + m * 6 + lv[m]] + W[O.mb + m * 4 + b]]).sort((p, q) => q[1] - p[1]).slice(0, 5).map(p => p[0]); if (A.M.has(c) && !kopf.includes(c)) kopf.push(c);
+    const rnd = zufall(99 + c), Z = [];
+    for (const m of kopf) for (let j = 0; j < 2; j++) { let y = null; for (let t = 0; t < 60 && !(y && hat(y, c)); t++) y = anfang(K, A, m, b, rnd); if (y && hat(y, c)) Z.push(fest(y)); }
+    Z.sort((p, q) => q.v - p.v).slice(0, 4).forEach(k => rein(k.x, { d: k.v - basis }));
+    return L;
+  }
+  // x = bestes Team ohne neue Karte, kand = Plätze der Karten, die jemand holen könnte. Alle spielen gegeneinander, wer vorne liegt, spielt mehr. Am Ende stehen frische Matches
+  // Erst ein schnelles Rennen über alle Karten. Für die besten paar läuft danach eine kurze ganze Suche (rennen()) mit der Karte im Kader, und eine ohne: Sonst
+  // sähe jede Karte gut aus, nur weil noch einmal gesucht wurde
+  //   helfer wie bei rennen(), dazu neu(c, x) -> neueKarte() und mit(c) -> derselbe Helfer für den Kader mit c. spielen/umfeld nehmen c = die neue Karte, die mit einer Kopie dabei ist
+  //   kader(c) -> { lv, A } mit dieser Karte, c = null: ohne
+  // Ergebnis: basis = das Team ohne neue Karte, karten = [{c, x, werte}] mit den frischen Matches je Team, beste zuerst
+  async function neukarten({ K, O, W, b, x, kand, helfer, kader, frisch = 200, stufen = [[10, 400, 100], [4, 1200, 300]], melde = () => {}, ende = () => false }) {
+    const { SM, SP, zahl, wert } = MASS[K.peak ? 'peak' : 'cc'], schnitt = L => L.reduce((a, v) => a + v, 0) / L.length, [basis] = await helfer.spielen([{ x, von: 700000, n: frisch }]), top = wert(schnitt(basis.map(zahl)));
+    let gespielt = frisch; const RUNDEN = [[16, 3, 8, 1], [10, 3, 16, 1]], ganz = kand.length * 32 + 1500 + stufen.reduce((a, [n, m, s]) => a + (n + 1) * (m + s / 2), 0) + 5 * frisch;
+    const rate = q => { const a = 1 / (q.s * q.s), d = q.n / (SP * SP); return q.n ? (q.p * a + wert(q.sum / q.n) * d) / (a + d) : q.p; }, best = t => t.L.reduce((p, q) => rate(q) > rate(p) ? q : p);
+    const spiele = async (P, n) => { if (!P.length) return; const R = await helfer.spielen(P.map(([t, q]) => ({ x: q.x, c: t.c, von: q.n, n }))); P.forEach(([, q], i) => { for (const v of R[i]) { q.sum += zahl(v); q.n++; gespielt++; } }); melde({ anteil: Math.min(.98, gespielt / ganz), gespielt }); };
+    const karte = (q, p, s) => ({ x: q.x, p, s, n: 0, sum: 0 }), ordne = L => L.sort((p, q) => rate(best(q)) - rate(best(p)));
+    const T = (await Promise.all(kand.map(async c => ({ c, L: (await helfer.neu(c, x)).map(q => karte(q, q.v == null ? top + q.d : q.v, q.nah ? SM * .625 : SM)) })))).filter(t => t.L.length);
+    const oben = (t, n) => t.L.slice().sort((p, q) => rate(q) - rate(p)).slice(0, n).map(q => [t, q]);
+    await spiele(T.flatMap(t => oben(t, 8)), 4); let R = ordne(T);
+    for (const [viele, je, n, um] of RUNDEN) {
+      if (ende()) break; R = R.slice(0, viele);
+      if (um) {
+        const U = await Promise.all(R.map(t => helfer.umfeld(best(t).x, 10, t.c))), neu = [];
+        R.forEach((t, i) => { const p = rate(best(t)), da = new Set(t.L.map(q => schluessel(q.x))); for (const q of U[i].slice(0, 6)) if (!da.has(schluessel(q.x))) { const z = karte(q, p + q.d, SM * .625); t.L.push(z); neu.push([t, z]); } }); await spiele(neu, 4);
+      }
+      await spiele(R.flatMap(t => oben({ ...t, L: t.L.filter(q => q.n) }, je).map(([, q]) => [t, q])), n); ordne(R);
+    }
+    // Die besten bekommen eine kurze ganze Suche, dazu eine ohne neue Karte. Verglichen wird mit dem Team, das ohne sie am Ende vorne liegt
+    // Erst kurz für zehn Karten, dann gründlicher für die vorderen: Manche Karte lohnt sich erst in einem ganz anderen Team, das findet das schnelle Rennen nicht
+    let fertig = [null, ...R].map(t => ({ c: t ? t.c : null, x: t ? best(t).x : x, dazu: [], v: 0 }));
+    for (const [n, matches, schluss] of stufen) {
+      const L = fertig.filter(t => t.c == null).concat(fertig.filter(t => t.c != null).slice(0, n)), neu = [];
+      // In der zweiten Runde kennt jede Suche auch die Teams der anderen, mit eigenen Karten gefüllt. Sonst bekäme eine Karte das Lob für ein Team, das auch ohne sie geht
+      const alle = fertig.filter(t => t.da).map(t => t.x);
+      for (const t of L) {
+        if (ende() && (neu.length > 2 || fertig[0].da)) break;
+        const k = kader(t.c), E = await rennen({ K, O, W, b, ...k, helfer: helfer.mit(t.c), dazu: [t.x, ...t.dazu], mit: alle.map(y => anpassen(K, O, W, y, k.lv, k.A)).filter(Boolean), matches, schluss, seed: 11 + matches, angreifer: 6, starts: 3, ende, melde: f => melde({ anteil: Math.min(.98, (gespielt + f.gespielt) / ganz), gespielt: gespielt + f.gespielt }) });
+        gespielt += E.gespielt; neu.push({ c: t.c, x: E.x, dazu: [t.x], v: schnitt(E.einzeln.map(zahl)), da: 1 });
+      }
+      // War die Zeit mitten in einer Runde um, bleibt für den Rest das Team aus der Runde davor
+      if (neu.length) { const da = new Set(neu.map(t => t.c)); fertig = [...neu, ...L.filter(t => t.da && !da.has(t.c))].sort((p, q) => (q.c == null) - (p.c == null) || q.v - p.v); }
+    }
+    fertig = fertig.filter(t => t.da).slice(0, stufen[stufen.length - 1][0] + 1); gespielt += fertig.length * frisch;
+    const F = await helfer.spielen(fertig.map(t => ({ x: t.x, c: t.c, von: 700000, n: frisch }))), punkte = w => schnitt(w.map(zahl)), ohne = fertig.length && punkte(F[0]) > punkte(basis) ? { x: fertig[0].x, werte: F[0] } : { x, werte: basis };
+    return { basis: ohne.werte, x: ohne.x, gespielt, karten: fertig.map((t, i) => ({ ...t, werte: F[i] })).filter(t => t.c != null && hat(t.x, t.c)).sort((p, q) => punkte(q.werte) - punkte(p.werte)) };
   }
 
   // ---------------------------------------------------------------- Aus Platznummern wird ein vollständiges Team für den Simulator
@@ -346,5 +406,5 @@
   const mische = (a, b) => { const o = []; for (let i = 0; i < Math.max(a.length, b.length) * 2; i++) { const l = i % 2 ? b : a; if (l.length) o.push(l[(i >> 1) % l.length]); } return o; };
   // mulberry32: gleicher Startwert, gleiche Folge
   const zufall = a => () => { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
-  return { POS, LF, BOSS, KONTER, AB, ANKER, STUFEN, stufe, tabelle, plan, merkmale, schaetze, gewichte, kopie, drehe, schluessel, doppelt, macher, MASS, ANKERP, kader, nachbarn, anfang, anpassen, vorlagen, ausListe, ausPeakListe, klettern, umfeld, rennen, bauer, passt, mische, zufall };
+  return { POS, LF, BOSS, KONTER, AB, ANKER, STUFEN, stufe, tabelle, plan, merkmale, schaetze, gewichte, kopie, drehe, schluessel, doppelt, macher, MASS, ANKERP, kader, nachbarn, anfang, anpassen, vorlagen, ausListe, ausPeakListe, klettern, umfeld, rennen, hat, neueKarte, neukarten, bauer, passt, mische, zufall };
 });

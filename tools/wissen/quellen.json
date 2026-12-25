@@ -43,6 +43,7 @@
     "wiki/lib/staerke-daten.js": "Auszug aus me/data.js und reso/data.js für den Kasten „Wie gut ist er?“ auf den Spielerseiten, gebaut von tools/me/build.cjs",
     "wiki/lib/start-daten.js": "Auszug aus me/data.js und ohne.json für die große Karte der Startseite, gebaut von tools/me/build.cjs",
     "me/reports/*.json": "ältere Wochenberichte, gelesen wird nur der neueste",
+    "search/antworten.json": "kurze Antworten der Suche, aus tools/wissen/fest/funde.json, die der Bot selbst liest",
     "search/index.json": "Suchindex der Seite aus denselben Daten",
     "discord/wissen.json": "das Ergebnis dieses Baus",
     "discord/tabs.json": "Vorlagen für Discord-Beiträge",

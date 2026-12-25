@@ -18,7 +18,7 @@ async function start(a) {
     // Sammlungs-Bonds wie im Simulator (collWho): Wer im Team steht, zählt so, wie er dort spielt, alle anderen so, wie sie in „Mein Account“ stehen
     // Peak rechnet wie die Peak-Seite: volle Cheers und Sammlungs-Bonds für beide Seiten (steht so schon im Team)
     werte = a.peak ? null : t => { const im = new Map([...Object.values(t.slots), ...t.bench, t.libero].map(p => [p.id, p])); return B.kontoWerte(a.konto, id => im.get(id) || (meine.has(id) ? a.konto.leute[id] || { lv: 80 } : null)); };
-  S = { a, F, M, K, O, W, B, lv, A: F.kader(K, nr(a.eigene), nr(M.bank), M.haupt[a.reg], a.trick), team: x => B.team(a.reg, x, stand, werte) };
+  S = { a, F, M, K, O, W, B, lv, eigene: nr(a.eigene), bank: nr(M.bank), A: F.kader(K, nr(a.eigene), nr(M.bank), M.haupt[a.reg], a.trick), team: (x, c) => B.team(a.reg, x, c == null ? stand : i => i === c ? 4 : stand(i), werte), dazu: new Map() };
   if (a.peak) { S.stufen = B.gegner(a.reg, a.b, a.gegen); S.gegen = S.stufen[1]; }
   return { kern: liste.version };
 }
@@ -36,20 +36,23 @@ function pruefstand(t) {
     }
   };
 }
+// Der Kader mit einer Karte mehr (Platz c), die mit einer Kopie dazukommt (Skills 1/1/1/1)
+const mit = c => { if (c == null) return S; if (!S.dazu.has(c)) { const lv = Uint8Array.from(S.lv); lv[c] = 0; S.dazu.set(c, { lv, A: S.F.kader(S.K, [...S.eigene, c], S.bank, S.M.haupt[S.a.reg], S.a.trick) }); } return S.dazu.get(c); };
 // Womit das Team kontert, mit den Tags der gesuchten Region (Kageyama Jazz hat in Global kein Power)
 const tags = t => { const { HFH } = self, cc = Object.assign(HFH.defaultCC(), { oppSpecialty: 'none', region: S.a.reg }); return HFH.lineupSpec(HFH.regionData(HFH.DATA, t, cc), t, cc); };
 const auf = {
   start,
-  vorlagen: ({ n }) => { const { a, F, M, K, O, W, lv, A } = S; return F.vorlagen(K, O, W, M, a.reg, a.b, lv, A, n); },
-  klettern: ({ m, seed, x }) => { const { a, F, K, O, W, lv, A } = S; return F.klettern(K, O, W, x || F.anfang(K, A, m, a.b, F.zufall(seed)), lv, A); },
-  umfeld: ({ x, n }) => { const { F, K, O, W, lv, A } = S; return F.umfeld(K, O, W, x, lv, A, n); },
+  vorlagen: ({ n, c }) => { const { a, F, M, K, O, W } = S, { lv, A } = mit(c); return F.vorlagen(K, O, W, M, a.reg, a.b, lv, A, n); },
+  klettern: ({ m, seed, x, c }) => { const { a, F, K, O, W } = S, { lv, A } = mit(c); return F.klettern(K, O, W, x || F.anfang(K, A, m, a.b, F.zufall(seed)), lv, A); },
+  umfeld: ({ x, n, c, nur }) => { const { F, K, O, W } = S, { lv, A } = mit(c), L = F.umfeld(K, O, W, x, lv, A, nur ? 4 * n : n); return nur ? L.filter(q => F.hat(q.x, c)).slice(0, n) : L; },
+  neu: ({ c, x }) => { const { a, F, M, K, O, W } = S, { lv, A } = mit(c); return F.neueKarte(K, O, W, M, a.reg, a.b, lv, A, x, c); },
   // Peak: Gegner in vier Stufen, von einfach bis sehr stark. x: Welche passt zu diesem Team (passt() im Kern)? nimm: gegen diese und die nächstleichtere wird gesucht
   stufe({ x, nimm }) {
     if (nimm != null) { S.gegen = S.F.mische(S.stufen[nimm], S.stufen[nimm ? nimm - 1 : 1]); return nimm; }
     const t = S.team(x || (auf.vorlagen({ n: 1 })[0] || auf.klettern({ m: [...S.A.M][0], seed: 1 })).x), d = S.stufen.map(G => S.B.spiele(S.a.reg, t, S.a.b, 0, 30, G).reduce((p, q) => p + q, 0) / 30); return S.F.passt(d);
   },
   quote: ({ x, stufe, n }) => S.B.spiele(S.a.reg, S.team(x), S.a.b, 900000, n, S.stufen[stufe]).filter(v => v > 0).length / n,
-  spielen: ({ x, team, von, n }) => S.a.peak ? S.B.spiele(S.a.reg, S.team(x), S.a.b, von, n, S.gegen) : S.B.spielen(S.a.reg, team || S.team(x), S.a.b, von, n),
+  spielen: ({ x, team, von, n, c }) => S.a.peak ? S.B.spiele(S.a.reg, S.team(x, c), S.a.b, von, n, S.gegen) : S.B.spielen(S.a.reg, team || S.team(x, c), S.a.b, von, n),
   // fertiges Team für den Simulator, dazu je Spieler Potential-Sets und Memory zum Lesen und was der Hauptangreifer allein ausmacht
   team({ x }) {
     const t = S.team(x), D = self.HFH.DATA, r = ['', 'I', 'II', 'III', 'IV', 'V'];

@@ -3137,7 +3137,12 @@ function tl2Why(x) {
   if (P.length < 4) out.push(de ? `Nur gegen ${P.map(p => TL2_SP[p[0]]).join(', ')} gerechnet: In den anderen besten Teams gibt es keinen Platz für ${c.pos}.` : `Only rated vs ${P.map(p => TL2_SP[p[0]]).join(', ')}: the other best teams have no ${c.pos} slot for him.`);
   return out.join(' ');
 }
-function tl2Show(x) { const c = ch(x.id); return c && (TL2.rar === 'all' || c.rarity === TL2.rar) && (TL2.pos === 'all' || c.pos === TL2.pos); }
+// „Nur meine Karten“ (hub/meine.js, hub only, keep with the next sync): kommt erst mit der ersten dieser Listen, mei(Karten) = Zeile mit dem Schalter, meins(id) = zeigen?
+const meins = id => !window.HFHMeine || HFHMeine.zeigt(id);
+const meinSetz = () => { HFHMeine.neu = () => { if (S.tab === 'tier' || S.tab === 'pteam') renderSide(); }; HFHMeine.selten = id => (ch(id) || {}).rarity; };
+const mei = ids => { if (window.HFHMeine) { return HFHMeine.html(ids); }
+  if (!mei.s) { const s = mei.s = document.createElement('script'); s.src = '/hub/meine.js?v=1'; s.onload = () => { meinSetz(); HFHMeine.neu(); }; s.onerror = () => { s.remove(); mei.s = null; }; document.head.appendChild(s); } return ''; };
+function tl2Show(x) { const c = ch(x.id); return c && meins(x.id) && (TL2.rar === 'all' || c.rarity === TL2.rar) && (TL2.pos === 'all' || c.pos === TL2.pos); }
 function tl2Card(x, rk, tag) {
   const c = ch(x.id), on = TL2.sel === x.id;
   return `<${tag || 'button type="button"'} class="tl-c r-${c.rarity.toLowerCase()}" ${tag ? '' : `data-tl2c="${x.id}" aria-pressed="${on}"`} title="${esc(c.name)} · ${tl2P(x.b)}" data-noi18n>`
@@ -3173,6 +3178,7 @@ function tier2Html() {
       <div class="chips" role="group" aria-label="Region">${chip('reg', 'gl', T.gl)}${chip('reg', 'jp', T.jp)}</div>
       <div class="chips" role="group" aria-label="Rarity">${chip('rar', 'all', HFH.LANG === 'de' ? 'Alle Seltenheiten' : 'All rarities')}${['SP', 'UR', 'SSR', 'SR'].map(r => chip('rar', r, r)).join('')}</div>
       <div class="chips" role="group" aria-label="Position">${chip('pos', 'all', HFH.LANG === 'de' ? 'Alle Positionen' : 'All positions')}${['WS', 'MB', 'S', 'Li', 'OP'].map(r => chip('pos', r, r)).join('')}</div>
+      ${mei(L2.map(x => x.id))}
     </div>
     <div class="tl-tab">${rows}</div>
   </div>`;
@@ -3267,6 +3273,7 @@ function tier3Html() {
       <div class="chips" role="group" aria-label="Region">${chip('reg', 'gl', T2.gl)}${chip('reg', 'jp', T2.jp)}</div>
       <div class="chips" role="group" aria-label="Rarity">${chip('rar', 'all', HFH.LANG === 'de' ? 'Alle Seltenheiten' : 'All rarities')}${['SP', 'UR', 'SSR', 'SR'].map(r => chip('rar', r, r)).join('')}</div>
       <div class="chips" role="group" aria-label="Position">${chip('pos', 'all', HFH.LANG === 'de' ? 'Alle Positionen' : 'All positions')}${['WS', 'MB', 'S', 'Li', 'OP'].map(r => chip('pos', r, r)).join('')}</div>
+      ${mei(L2.map(x => x.id))}
     </div>
     <div class="tl-tab">${rows}</div>
   </div>`;
@@ -3286,7 +3293,7 @@ function ptList() {
   for (const x of T2) if (R.T[x.id]) { out.push({id: x.id, t: x.t, best: x.best}); seen.add(x.id); }
   for (const id of Object.keys(R.T)) if (!seen.has(+id)) out.push({id: +id, t: '', best: Object.keys(R.T[id])[0]});
   const q = PT.q.trim().toLowerCase();
-  return out.filter(x => { const c = ch(x.id); return c && (PT.rar === 'all' || c.rarity === PT.rar) && (PT.pos === 'all' || c.pos === PT.pos) && (!q || c.name.toLowerCase().includes(q)); });
+  return ptList.n = out.map(x => x.id), out.filter(x => { const c = ch(x.id); return c && meins(x.id) && (PT.rar === 'all' || c.rarity === PT.rar) && (PT.pos === 'all' || c.pos === PT.pos) && (!q || c.name.toLowerCase().includes(q)); });
 }
 function ptDet(x) {
   const de = ptDe(), R = HFH.PTEAM[PT.reg], per = R.T[x.id], c = ch(x.id), sp = per[PT.sp] ? PT.sp : x.best in per ? x.best : Object.keys(per)[0];
@@ -3367,6 +3374,7 @@ function pteamHtml() {
       <div class="chips" role="group" aria-label="Region">${chip('reg', 'gl', 'Global')}${chip('reg', 'jp', 'JP')}</div>
       <div class="chips" role="group" aria-label="Rarity">${chip('rar', 'all', de ? 'Alle Seltenheiten' : 'All rarities')}${['SP', 'UR', 'SSR', 'SR'].map(r => chip('rar', r, r)).join('')}</div>
       <div class="chips" role="group" aria-label="Position">${chip('pos', 'all', de ? 'Alle Positionen' : 'All positions')}${['WS', 'MB', 'S', 'Li', 'OP'].map(r => chip('pos', r, r)).join('')}</div>
+      ${mei(ptList.n)}
       <input type="search" id="ptq" class="pk-q pt-q" placeholder="${de ? 'Name suchen' : 'Search name'}" value="${esc(PT.q)}" aria-label="${de ? 'Name suchen' : 'Search name'}">
     </div>
     ${sel ? ptDet(sel) : ''}

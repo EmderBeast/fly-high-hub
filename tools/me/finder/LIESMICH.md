@@ -93,6 +93,26 @@ Der Grund: Die Liste geht von voll ausgebauten Karten aus und tauscht nur, wer f
 
 In neun von zehn Fällen fand die Suche ein stärkeres Team, einmal ein gleich starkes. Eine Suche dauert mit vier Workern 20 bis 30 Sekunden. Nachmessen: `SPIEL=peak node tools/me/finder/messen.cjs gl`.
 
+## Welche neue Karte bringt am meisten? (25.12.2026)
+
+`neukarten()` im Kern: Jede SP und UR, die fehlt, kommt mit einer Kopie dazu.
+
+1. Schnelles Rennen über alle Karten: Das Modell baut je Karte bis zu einem Dutzend Teams, sie spielen wenige Matches.
+2. Für die vorderen zehn läuft eine kurze ganze Suche, für die besten vier danach eine gründlichere (`stufen`). In der zweiten Runde kennt jede Suche auch die Teams der anderen, mit eigenen Karten gefüllt.
+3. Dieselbe Suche läuft auch ohne neue Karte. Damit wird verglichen, sonst sähe jede Karte gut aus, nur weil noch einmal gesucht wurde.
+
+Nie nur die Karte ins fertige Team tauschen: Mit dem ersten schnellen Rennen allein stand Shirabu BB bei 13 %, mit eigenem Team sind es über 20 %.
+
+Gemessen gegen eine lange Suche je Karte (2.000 Matches für jede einzelne, `NEU=wahr`), Global, eine Kopie:
+
+| Konto, Boss | Seite (rund 16.000 Matches, vier Worker: 45 Sekunden) | lange Suche |
+|---|---|---|
+| 34, Power | Aone AS +32 %, Shirabu BB +21 %, Oikawa ScF +17 % | Shirabu BB +28 %, Oikawa ScF +27 %, Hirugami WS +22 %, Aone AS +14 % |
+| 21, Power | Shirabu BB +25 %, Hirugami WS +24 %, Hirugami +20 %, Futakuchi AS +16 % | Shirabu BB +30 %, Hirugami WS +26 %, Hirugami +24 %, Kuroo FF +15 %, Futakuchi AS +14 % |
+| 8, Quick | Oikawa ScF +11 %, Futakuchi AS +3 % | Oikawa ScF +8 %, Osamu WB +3 %, Futakuchi AS +2 % |
+
+Beide finden nicht immer das beste Team, aber was dasteht, ist mit frischen Matches gespielt. Die Zahl heißt also: So viel bringt die Karte mindestens.
+
 ## Fallen
 
 - **Lernteams mit fast besten Teams mischen.** Nur mit Zufallsteams kennt das Modell die Spitze nicht: Beste 10 % mit Streuung 0,30 statt 0,18.
