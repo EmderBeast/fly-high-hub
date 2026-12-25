@@ -184,6 +184,7 @@
     $('#school').innerHTML = `<option value="">${T('alle', 'all')}</option>` + schools.map(s => `<option${S.school === s ? ' selected' : ''}>${esc(s)}</option>`).join('');
   }
   const meins = id => !window.HFHMeine || HFHMeine.zeigt(id);   // „Nur meine Karten“ (hub/meine.js)
+  if (window.HFHMeine) { const rar = new Map(P.chars.map(c => [c.id, c.rar])); HFHMeine.selten = id => rar.get(id); }
   const shown = () => { const q = fold(S.q).split(/\s+/).filter(Boolean);
     return ALL().filter(c => meins(c.id) && (S.pos === 'all' || c.pos === S.pos) && (S.role === 'all' || c.r === S.role) && (!S.school || c.sch === S.school)
       && (S.ver === 'all' || (S.ver === 'gl') === c.gl) && q.every(w => c._h.includes(w)))

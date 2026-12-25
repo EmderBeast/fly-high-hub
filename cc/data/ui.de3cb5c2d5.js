@@ -3137,10 +3137,11 @@ function tl2Why(x) {
   if (P.length < 4) out.push(de ? `Nur gegen ${P.map(p => TL2_SP[p[0]]).join(', ')} gerechnet: In den anderen besten Teams gibt es keinen Platz für ${c.pos}.` : `Only rated vs ${P.map(p => TL2_SP[p[0]]).join(', ')}: the other best teams have no ${c.pos} slot for him.`);
   return out.join(' ');
 }
-// „Nur meine Karten“ (hub/meine.js, hub only, keep with the next sync): kommt erst mit der ersten dieser Listen, mei = Zeile mit dem Schalter, meins(id) = zeigen?
+// „Nur meine Karten“ (hub/meine.js, hub only, keep with the next sync): kommt erst mit der ersten dieser Listen, mei(Karten) = Zeile mit dem Schalter, meins(id) = zeigen?
 const meins = id => !window.HFHMeine || HFHMeine.zeigt(id);
-const mei = ids => { if (window.HFHMeine) { HFHMeine.neu = () => { if (S.tab === 'tier' || S.tab === 'pteam') renderSide(); }; return HFHMeine.html(ids); }
-  if (!mei.s) { const s = mei.s = document.createElement('script'); s.src = '/hub/meine.js?v=1'; s.onload = () => { HFHMeine.neu = () => { if (S.tab === 'tier' || S.tab === 'pteam') renderSide(); }; HFHMeine.neu(); }; s.onerror = () => { s.remove(); mei.s = null; }; document.head.appendChild(s); } return ''; };
+const meinSetz = () => { HFHMeine.neu = () => { if (S.tab === 'tier' || S.tab === 'pteam') renderSide(); }; HFHMeine.selten = id => (ch(id) || {}).rarity; };
+const mei = ids => { if (window.HFHMeine) { return HFHMeine.html(ids); }
+  if (!mei.s) { const s = mei.s = document.createElement('script'); s.src = '/hub/meine.js?v=1'; s.onload = () => { meinSetz(); HFHMeine.neu(); }; s.onerror = () => { s.remove(); mei.s = null; }; document.head.appendChild(s); } return ''; };
 function tl2Show(x) { const c = ch(x.id); return c && meins(x.id) && (TL2.rar === 'all' || c.rarity === TL2.rar) && (TL2.pos === 'all' || c.pos === TL2.pos); }
 function tl2Card(x, rk, tag) {
   const c = ch(x.id), on = TL2.sel === x.id;
