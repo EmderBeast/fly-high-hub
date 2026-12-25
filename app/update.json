@@ -1,9 +1,9 @@
 {
-  "versionCode": 20,
-  "versionName": "2.6.3",
+  "versionCode": 23,
+  "versionName": "2.7.1",
   "url": "https://fly-high-hub.pages.dev/app/Fly-High-Hub.apk",
-  "sha256": "5cf41e69740c1fefdb12ad4b8321608a47469434944daae68a5b7b52d3fe9b66",
-  "size": 1432249,
-  "de": "Version 2.6.3 ist jetzt für alle da: installiert ohne Play-Protect-Warnung, Match-Verlauf und Statistik, Erinnerungen, Team Coach, Sim verbessern helfen, Specialty-Symbole in der Peak-Lobby und einstellbare Anzeigedauer der Gewinnchance. Updates lädt jetzt der Browser.",
-  "en": "Version 2.6.3 is now out for everyone: installs without a Play Protect warning, match history and stats, reminders, Team Coach, help improve the sim, specialty icons in the Peak lobby and a choice how long the win chance stays. Updates are now downloaded by the browser."
+  "sha256": "d13e44c5cdb73b93bb0811773f3b3a92c2e128cce2fd967356c3737b50810040",
+  "size": 1234698,
+  "de": "Version 2.7.1 ist jetzt für alle da. Neu: eine Leiste unten mit Start, CC, Spielen, Peak und Ich. Unter Ich zeigt eine große Karte, was heute im Spiel noch offen ist, auch als Widget für den Startbildschirm. Der Match-Verlauf zeigt Bestwerte und CC-Punkte je Schule, und du kannst ein Match als Bild teilen. Die App friert beim Start nicht mehr ein und sagt nach einem Absturz, was war (die Meldung an den Hub kannst du in App und Hilfe ausschalten). Wichtig: Die Anzeige im Spiel ist jetzt von Anfang an eingeschaltet. Ausschalten geht unter Ich, Zahnrad, Anzeige im Spiel.",
+  "en": "Version 2.7.1 is now out for everyone. New: a bar at the bottom with Home, CC, Play, Peak and Me. Under Me a big card shows what is still open in the game today, also as a widget for your home screen. The match history shows best results and CC scores by school, and you can share a match as a picture. The app no longer freezes at the start and tells you after a crash what happened (you can switch off the report to the Hub in App and help). Important: the overlay in the game is now on from the start. You can switch it off under Me, gear, Overlay in the game."
 }

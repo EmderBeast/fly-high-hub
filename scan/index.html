@@ -7,7 +7,7 @@
 <title>Team Scanner – Fly High Hub</title>
 <meta name="description" content="Team Scanner for Haikyu!! Fly High: upload a lineup screenshot, the cards are recognised and checked in the CC simulator with improvement tips. Plus: save your own cards.">
 <link rel="canonical" href="https://fly-high-hub.pages.dev/scan/">
-<link rel="stylesheet" href="scan.css?v=6">
+<link rel="stylesheet" href="scan.css?v=7">
 </head>
 <body>
 <div class="app">
@@ -155,8 +155,8 @@
         <p data-t="appLead">Die App liest beim Einloggen dein ganzes Konto aus dem Spiel und trägt es im Hub ein: Spieler mit Stufe, Stern und Skills, legendäre Potentials, Memories, Coaches, Cheers, dazu Diamanten, SP-Tickets und deine SP-Pity für den Pull-Planer. Kein Abtippen, keine Screenshots.</p>
       </header>
       <div class="app-dl">
-        <a class="btn primary" id="appDl" href="/app/Fly-High-Hub.apk" download="Fly-High-Hub.apk" data-t="appDl">⬇ App herunterladen (APK, 1,4 MB)</a>
-        <span class="app-ver"><b>2.6.3</b> · Android 5+ · <span data-t="appVer">Handy oder Emulator (z. B. LDPlayer)</span></span>
+        <a class="btn primary" id="appDl" href="/app/Fly-High-Hub.apk" download="Fly-High-Hub.apk" data-t="appDl">⬇ App herunterladen (APK, 1,2 MB)</a>
+        <span class="app-ver"><b>2.7.1</b> · Android 5+ · <span data-t="appVer">Handy oder Emulator (z. B. LDPlayer)</span></span>
       </div>
       <div class="app-dl" id="appTest" hidden>
         <a class="btn" id="appTestDl" href="/app/test/" download><span data-t="appTestDl">⬇ Testversion für Tester</span> <b id="appTestVer"></b></a>
@@ -167,12 +167,12 @@
         <h2 data-t="appStepsT">So geht es</h2>
         <ol>
           <li data-t="appS1">APK herunterladen und öffnen. Android fragt einmal, ob der Browser Apps installieren darf: erlauben. Auf dem LDPlayer die Datei einfach ins Fenster ziehen.</li>
-          <li data-t="appS2">App öffnen, oben „Spiel &amp; Konto“ wählen und „Konto jetzt lesen (Garena)“ tippen.</li>
+          <li data-t="appS2">App öffnen und unten auf „Ich“ tippen. Der grüne Knopf „Verbinden und spielen“ macht den Rest.</li>
           <li data-t="appS3">Android fragt nach einer VPN-Verbindung: erlauben. Das VPN gilt nur für Haikyu Fly High und bleibt auf deinem Gerät.</li>
           <li data-t="appS4">Das Spiel startet. Ganz normal einloggen. Ist das Spiel schon offen, vorher ganz schließen, sonst kommt kein neuer Login.</li>
-          <li data-t="appS5">Sobald „Konto gelesen“ erscheint, zurück in die App wechseln. Sie öffnet den CC-Simulator mit deinem Konto in „Mein Account“. Peak, Meine Karten und der Pull-Planer haben die Daten auch.</li>
+          <li data-t="appS5">Im Spiel steht kurz „Fly High Hub liest mit ✓“. Dann ist dein Konto da: Öffne die App wieder, und CC, Peak, Meine Karten und der Pull-Planer rechnen mit deinen Spielern.</li>
           <li data-t="appArchive">Melde dich in der App mit deinem Hub-Konto an und wähle „Automatisch sichern“. Dann kannst du die letzten zehn Mitschnitte auch am PC öffnen. Fehlt die Spieler-ID, teilen sich Spielkonten auf demselben Gerät und in derselben Region ein Archiv.</li>
-          <li data-t="appS6">Neuer Stand später: einfach wieder „Konto jetzt lesen“. Mit „Bei jedem Login mitlesen“ geht es auch nebenbei.</li>
+          <li data-t="appS6">Danach liest die App bei jedem Login mit, solange du über sie spielst. Ausschalten kannst du das unter „Ich“, Zahnrad, „Dein Konto im Hub“. Dort steht auch „Konto jetzt lesen“.</li>
         </ol>
       </section>
       <section class="how">
@@ -185,8 +185,16 @@
         <p class="small" data-t="appPriv">Wenn du angemeldet bist, gleicht der Hub deine importierten Daten mit deinem Konto ab. Nur mit „Automatisch sichern“ speichert der Hub zusätzlich die Inventardaten als Mitschnitt. Unter „Dein Konto“ kannst du die Sicherung ausschalten und über „Alle Mitschnitte“ gespeicherte Stände löschen.</p>
       </section>
       <section class="how">
-        <h2 data-t="appHudT">Neu in 2.2: Anzeige im Spiel (HFH Client auf dem Handy)</h2>
-        <p data-t="appHud">Die App kann jetzt über dem Spiel mitzählen, so wie der HFH Client am PC. In der App unter „Spiel &amp; Konto“ im Kasten „HFH Client: Anzeige im Spiel“ einschalten, die Erlaubnis „Über anderen Apps einblenden“ geben und verbinden. Mit „Beispiel zeigen“ siehst du vorher, wie es aussieht.</p>
+        <h2 data-t="appDayT">Was die App im Alltag für dich tut</h2>
+        <ul>
+          <li data-t="appD1">„Heute“: was im Spiel noch offen ist (Peak, Triple Clash, Exercising, Club Contest, Missionen), was du abholen kannst und wann der Reset ist. Auf Wunsch mit Erinnerung und als Widget für den Startbildschirm.</li>
+          <li data-t="appD2">„Matches“: jedes Match, das du verbunden spielst, mit Ergebnis, Morale je Ballwechsel und was jeder deiner Spieler gemacht hat. Teile ein Match als Bild oder sichere alle als Datei für ein neues Handy.</li>
+          <li data-t="appD3">„Team Coach“: Vorschläge für ein besseres Team aus deinen eigenen Karten, getrennt für CC und Peak.</li>
+        </ul>
+      </section>
+      <section class="how">
+        <h2 data-t="appHudT">Anzeige im Spiel (HFH Client auf dem Handy)</h2>
+        <p data-t="appHud">Die App zählt über dem Spiel mit, so wie der HFH Client am PC. Die Anzeige ist eingeschaltet, sie braucht nur einmal die Erlaubnis „Über anderen Apps einblenden“. Einstellen und ausschalten kannst du sie unter „Ich“, Zahnrad, „Anzeige im Spiel“. Mit „Beispiel zeigen“ siehst du dort vorher, wie sie aussieht.</p>
         <ul>
           <li data-t="appHud1">Im Match: Spielstand, Ballwechsel, Aufschlag, Ping und Morale beider Teams. In Club Contest dazu deine Punkte mit Hochrechnung und deine Blocks. In Club Contest und Specialty Trial außerdem, welcher Spieler den Ukai-Buff bekommen hat.</li>
           <li data-t="appHud2">Peak: Gewinnchance gegen alle vier Gegner in Peak Challenge und für deine Teams in Triple Clash, sobald du die Lobby öffnest. Die Zahl ist eine Schätzung aus dem Simulator.</li>
@@ -196,20 +204,20 @@
       </section>
       <section class="how">
         <h2 data-t="appUpdT">Updates</h2>
-        <p data-t="appUpd">Die App meldet neue Fassungen selbst beim Öffnen, oder du tippst unten in „Spiel &amp; Konto“ auf „Nach Updates suchen“. Ab 2.6.1 lädt dann der Browser die neue APK: Datei öffnen und installieren. Hast du noch eine ältere Fassung, lade die APK einmal von hier und installiere sie über die alte App. Deine Einstellungen und der letzte gelesene Stand bleiben erhalten.</p>
+        <p data-t="appUpd">Die App meldet neue Fassungen selbst beim Öffnen, oder du tippst unter „Ich“, Zahnrad, „App und Hilfe“ auf „Nach Updates suchen“. Dann lädt der Browser die neue APK: Datei öffnen und installieren. Hast du noch eine Fassung vor 2.6.1, lade die APK einmal von hier und installiere sie über die alte App. Deine Einstellungen, Matches und der letzte gelesene Stand bleiben erhalten.</p>
       </section>
       <section class="how">
         <h2 data-t="appCapT">Matches für die Forschung mitschneiden</h2>
-        <p data-t="appCap">Willst du zeigen, was bei einem Skill, einer Auswechslung oder einem Libero-Wechsel wirklich passiert? In der App unter „Spiel &amp; Konto“ den Schalter „Matches mitschneiden“ einschalten (einmal zustimmen), verbinden und spielen. Kurz notieren, worauf man achten soll, dann „An Emder senden“. Gespeichert werden nur die Match-Pakete (Aufstellungen mit den Namen im Match, Ballwechsel, Skills, Wechsel, Ergebnis), keine Login- oder Kontodaten. Nur Emder kann die Mitschnitte sehen, sie helfen, den Simulator genau wie das Spiel rechnen zu lassen.</p>
+        <p data-t="appCap">Willst du zeigen, was bei einem Skill, einer Auswechslung oder einem Libero-Wechsel wirklich passiert? In der App unter „Ich“, Zahnrad, „Match für Emder mitschneiden“ den Schalter „Matches mitschneiden“ einschalten (einmal zustimmen), verbinden und spielen. Kurz notieren, worauf man achten soll, dann „An Emder senden“. Gespeichert werden nur die Match-Pakete (Aufstellungen mit den Namen im Match, Ballwechsel, Skills, Wechsel, Ergebnis), keine Login- oder Kontodaten. Nur Emder kann die Mitschnitte sehen, sie helfen, den Simulator genau wie das Spiel rechnen zu lassen.</p>
       </section>
       <section class="how">
         <h2 data-t="appFaqT">Gut zu wissen</h2>
         <ul>
           <li data-t="appF1">Japan-Fassung: noch nicht unterstützt.</li>
-          <li data-t="appF2">Kommt nichts an? Spiel ganz schließen, in der App „Konto jetzt lesen“ erneut tippen. Mit „Letzten Stand in den Hub übernehmen“ holst du den letzten gelesenen Stand noch einmal.</li>
+          <li data-t="appF2">Kommt nichts an? Schließe das Spiel ganz und starte es über den grünen Knopf neu. Unter „Ich“, Zahnrad, „Dein Konto im Hub“ holst du mit „Noch einmal in den Hub übernehmen“ den letzten gelesenen Stand zurück.</li>
           <li data-t="appF3">Am PC ohne Handy: Screenshots im Team-Scanner oder die Scan-Datei des HFH-Bots unter CC-Simulator → Speichern &amp; Laden.</li>
         </ul>
-        <p class="small"><span data-t="appSha">Prüfsumme (SHA-256):</span> <code>5cf41e69740c1fefdb12ad4b8321608a47469434944daae68a5b7b52d3fe9b66</code></p>
+        <p class="small"><span data-t="appSha">Prüfsumme (SHA-256):</span> <code>d13e44c5cdb73b93bb0811773f3b3a92c2e128cce2fd967356c3737b50810040</code></p>
       </section>
     </section>
   </main>
@@ -229,7 +237,7 @@
 <script src="engine.js?v=2"></script>
 <script src="/hub/klar.js?v=1"></script>
 <script src="ocr.js?v=1"></script>
-<script src="pots.js?v=4"></script>
-<script src="app.js?v=12"></script>
+<script src="pots.js?v=5"></script>
+<script src="app.js?v=13"></script>
 </body>
 </html>
