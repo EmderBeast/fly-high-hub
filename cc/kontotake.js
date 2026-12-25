@@ -147,7 +147,7 @@
       inp.value = '';
       const A = api();
       if (o && o.hfhcap) { take(o, 'datei').catch(err => A && A.toast(de() ? 'Import fehlgeschlagen' : 'Import failed', HFHKlar(err))); return; }
-      if (o && o.hfhscan && A && A.scanImport) { try { home(); } catch (err) { A.toast(de() ? 'Import fehlgeschlagen' : 'Import failed', err.message); return; } A.scanImport(o); return; }
+      if (o && o.hfhscan && A && A.scanImport) { try { home(); } catch (err) { A.toast(de() ? 'Import fehlgeschlagen' : 'Import failed', HFHKlar(err)); return; } A.scanImport(o); return; }
       if (A) A.toast(de() ? 'Import fehlgeschlagen' : 'Import failed', de() ? 'Keine Scan- oder Mitschnitt-Datei' : 'No scan or capture file');
     };
     rd.readAsText(f);
