@@ -307,8 +307,8 @@
         if (!n) v = tl ? `<span class="muted">${T('Rang', 'tier')} ${esc(tl[1])}</span>` : '';
         else if (has) v = `<span class="muted">${T('hast du', 'owned')}</span>`;
         else if (g) v = (pk.cc.best ? `CC +${pc(g.d)}<small>${T('für deine CC-Teams', 'for your CC teams')}</small>` : `CC ${pc(g.r.v)}<small>${T('erstes Team', 'first team')}</small>`) + (g.r.jp ? `<small>${jpNote(g.r)}</small>` : '');
-        else if (tj && !imTeam.has(id)) v = `<span class="muted">±0<small>${T('gemessen mit JP-Teams', 'measured with JP teams')}</small></span>`;
-        else if (tl || imTeam.has(id)) v = `<span class="muted">±0<small>${T('unter 1 % für dich', 'under 1% for you')}</small></span>`;
+        else if (tj && !imTeam.has(id)) v = `<span class="muted">CC ±0<small>${T('gemessen mit JP-Teams', 'measured with JP teams')}</small></span>`;
+        else if (tl || imTeam.has(id)) v = `<span class="muted">CC ±0<small>${T('unter 1 % für dich', 'under 1% for you')}</small></span>`;
         else v = `<span class="muted small">${T('noch nicht gemessen', 'not measured yet')}</span>`;
         h += `<div class="li r-${esc(c[1])}"><span class="hd"><img src="${head(id)}" alt="" loading="lazy"></span><span class="t"><b>${tl ? `<span class="tier t-${esc(tl[1])}" title="${tj ? 'JP' : ''}">${esc(tl[1])}${tj ? ' JP' : ''}</span>` : ''}${esc(c[0])}</b><small>${esc(c[1])} · ${esc(c[2])} · ${esc(c[3])}${g ? ' · ' + jeBoss(g.r, pk.cc.best) : ''}${bestTxt(id, reg)}${n && !has && peakTxt(id) ? ' · <span class="good">' + peakTxt(id) + '</span>' : ''}</small></span><span class="v">${v}</span></div>`;
       });
