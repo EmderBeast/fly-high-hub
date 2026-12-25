@@ -10,7 +10,7 @@
   const BOSS = PEAK ? ['atk', 'def'] : ['receive', 'power', 'quick', 'block'], NAME = PEAK ? 'HFHMePeakFinder' : 'HFHMeFinder', FACH = PEAK ? 'peak_' : '';   // unter FACH + Region stehen die gemerkten Ergebnisse
   const KONTER = { receive: 'power', power: 'block', quick: 'receive', block: 'quick' }, AB = { receive: 5, power: 4, quick: 4, block: 4 }, PLUS = [15, 20, 25];   // womit man den Boss kontert, ab wie vielen Karten davon und was es bringt (wie im Kern: lineupSpec)
   let A = null, ort = null, K = null;   // K = {reg, O, sicher, sk}, siehe zeig() unten
-  let gegner = null, lauf = null, nlauf = null, fehler = '';   // nlauf = „Welche neue Karte?“ rechnet gerade
+  let gegner = null, lauf = null, nlauf = null, fehler = '', nfehler = '';   // nlauf = „Welche neue Karte?“ rechnet gerade
   const MACHER = [1105, 1101];   // wie in me/finder-kern.js
   const T = (d, e) => A.T(d, e), esc = s => A.esc(s), name = id => esc(A.name(id)), Gross = b => b === 'atk' ? T('Angriff', 'Attack') : b === 'def' ? T('Abwehr', 'Defense') : b[0].toUpperCase() + b.slice(1);
   const mio = v => A.num(v / 1e6, v < 1e8 ? 1 : 0) + ' ' + T('Mio.', 'M');
@@ -83,24 +83,25 @@
   const fehlend = () => { const da = HFHSave.zaehlt(A.D, K.reg, new Set(Object.keys(A.D.cards).map(Number).filter(id => /^(SP|UR)$/.test(A.card(id)[1])))); return [...da].filter(id => !K.O.has(id)); };
   async function neueKarten() {
     const b = wahl(), e = ergebnis(b); if (lauf || nlauf || rechnet || !e) return; const reg = K.reg, k = fach(b), st = stand(), kand = fehlend(), l = nlauf = { b, anteil: 0 }; if (e.sig !== zeichen(st)) return void (nlauf = null, malen());
-    rechnet = NAME; andere(); fehler = ''; malen(); let p = null;
+    rechnet = NAME; andere(); fehler = nfehler = ''; malen(); let p = null;
     try {
       const { F, M } = await laden(); weg(l); const tab = F.tabelle(A.D.cards, M.ids, PEAK), ix = id => tab.ix.get(id); p = l.pool = pool(anzahl(), daten(reg, b, st)); await p.bereit; weg(l);
-      if (PEAK) { const nimm = await p.gib('stufe', { x: inNr(e.x, ix) }); await Promise.all(p.alle('stufe', { nimm })); weg(l); }   // Gegner, die so stark sind wie das gefundene Team const t0 = Date.now();
+      // Peak: gegen Teams, die so stark sind wie das gefundene
+      if (PEAK) { const nimm = await p.gib('stufe', { x: inNr(e.x, ix) }); await Promise.all(p.alle('stufe', { nimm })); weg(l); } const t0 = Date.now();
       const O = F.plan(M.ids.length), W = F.gewichte(M, reg), eigene = Object.keys(st).map(Number).map(ix).filter(i => i != null), bank = M.bank.map(ix).filter(i => i != null), mit = trick(),
         kader = c => { const lv = new Uint8Array(M.ids.length); M.ids.forEach((id, i) => { lv[i] = st[id] == null ? 5 : klasse(id, st[id]); }); if (c != null) lv[c] = 0; return { lv, A: F.kader(tab, c == null ? eigene : [...eigene, c], bank, M.haupt[reg], mit) }; };
-      const R = await F.neukarten({ K: tab, O, W, b: BOSS.indexOf(b), x: inNr(e.x, ix), kand: kand.map(ix).filter(i => i != null), helfer: helfer(p), kader, frisch: 300, ...window[NAME].probe, ende: () => Date.now() - t0 > 1.5 * HOECHSTENS, melde: f => { l.anteil = f.anteil; fortschritt(); } }); weg(l);
+      const R = await F.neukarten({ K: tab, O, W, b: BOSS.indexOf(b), x: inNr(e.x, ix), kand: kand.map(ix).filter(i => i != null), helfer: helfer(p), kader, frisch: PEAK ? 600 : 300, ...window[NAME].probe, ende: () => Date.now() - t0 > 1.5 * HOECHSTENS, melde: f => { l.anteil = f.anteil; fortschritt(); } }); weg(l);
       // Wie viel mehr als ohne sie, mit der halben Breite des 95-%-Bereichs: in Peak als Siegquote, sonst als Anteil der Punkte
       const siege = L => L.filter(v => v > 0).length / L.length, schnitt = L => L.reduce((a, v) => a + v, 0) / L.length, feh = L => { const m = schnitt(L); return L.reduce((a, v) => a + (v - m) ** 2, 0) / (L.length - 1) / L.length; }, s0 = R.basis, m0 = schnitt(s0);
       const L = R.karten.map(q => { const w = q.werte, m = schnitt(w); return { id: M.ids[q.c], x: inIds(q.x, M.ids), d: +(PEAK ? siege(w) - siege(s0) : m / m0 - 1).toFixed(4), g: +(1.96 * (PEAK ? Math.sqrt(.5 / w.length) : Math.sqrt(feh(w) + feh(s0)) / m0)).toFixed(4) }; }).sort((p, q) => q.d - p.d);
       merken(m => { const z = (m[FACH + reg] || {})[k]; if (z && z.sig === e.sig) z.neuK = { L, x0: inIds(R.x, M.ids), n: s0.length, zahl: kand.length, gespielt: R.gespielt }; });
       try { parent.HFHWin(PEAK ? 'me/peakneu' : 'me/neu'); } catch (f) {}
-    } catch (f) { if (!l.weg) { console.warn('Neue Karte', f); fehler = String(f && f.message || f); } }
+    } catch (f) { if (!l.weg) { console.warn('Neue Karte', f); nfehler = String(f && f.message || f); } }
     if (p) p.ende(); if (nlauf === l) { nlauf = null; rechnet = null; } malen(); andere();
   }
   async function suchen(leise) {   // leise: von selbst gestartet, während der andere Kasten schon ein Ergebnis zeigt. Dann springt die Seite nicht hierher
     if (lauf || rechnet) return;
-    rechnet = NAME; andere(); const reg = K.reg, b = wahl(), st = stand(), sig = zeichen(st), k = fach(b), l = lauf = { reg, b, anteil: 0, x: null, punkte: 0, schluss: false }, a = art(), k0 = K, mit = trick(); fehler = ''; malen();
+    rechnet = NAME; andere(); const reg = K.reg, b = wahl(), st = stand(), sig = zeichen(st), k = fach(b), l = lauf = { reg, b, anteil: 0, x: null, punkte: 0, schluss: false }, a = art(), k0 = K, mit = trick(); fehler = nfehler = ''; malen();
     let p = null;
     try {
       const { F, M } = await laden(); weg(l); const tab = F.tabelle(A.D.cards, M.ids, PEAK), O = F.plan(M.ids.length), ix = id => tab.ix.get(id), nr = L => L.map(ix).filter(i => i != null);
@@ -189,9 +190,9 @@
   function neueHtml(e) {
     if (nlauf && nlauf.b === wahl()) return `<section class="fneu"><h3>${T('Welche neue Karte bringt hier am meisten?', 'Which new card helps this team most?')}</h3><div class="fbar" role="progressbar" aria-label="${T('Fortschritt', 'Progress')}"><i></i></div><p class="small muted">${T('Jede Karte, die dir fehlt, bekommt ihr eigenes Team und spielt.', 'Every card you are missing gets its own team and plays.')}</p><button type="button" class="btn sm" data-fstop="2">${T('Abbrechen', 'Cancel')}</button></section>`;
     const q = e.neuK, n = fehlend().length; if (!n) return '';
-    const kopf = `<h3>${T('Welche neue Karte bringt hier am meisten?', 'Which new card helps this team most?')}</h3>`, knopf = `<button type="button" class="btn sm" data-fneu="1"${rechnet ? ' disabled' : ''}>${q ? '🔄 ' + T('Neu rechnen', 'Run again') : '✨ ' + T('Ausrechnen', 'Find out')}</button>`;
+    const kopf = `<h3>${T('Welche neue Karte bringt hier am meisten?', 'Which new card helps this team most?')}</h3>${nfehler ? `<p class="warn small">${T('Das Ausrechnen ist abgebrochen', 'The calculation stopped')}: ${esc(nfehler)}</p>` : ''}`, knopf = `<button type="button" class="btn sm" data-fneu="1"${rechnet ? ' disabled' : ''}>${q ? '🔄 ' + T('Karten neu vergleichen', 'Compare cards again') : '✨ ' + T('Ausrechnen', 'Find out')}</button>`;
     if (!q) return `<section class="fneu">${kopf}<p class="small muted">${T(`Dir fehlen ${n} SP und UR. Jede kommt mit einer Kopie dazu, und das Team wird um sie herum neu gebaut. So siehst du, was sie dir wirklich bringt.`, `You are missing ${n} SP and UR. Each one joins with one copy and the team is rebuilt around it, so you see what it really does for you.`)}</p><div class="row">${knopf}<span class="small muted">${rechnet ? T('Erst wird die andere Suche fertig.', 'The other search has to finish first.') : T('Rechnet auf deinem Gerät, etwa eine Minute.', 'Runs on your device, about a minute.')}</span></div></section>`;
-    const gut = q.L.filter(z => z.d >= (PEAK ? .04 : .03)), zahl = z => PEAK ? T(`+${A.num(100 * z.d, 0)} Punkte`, `+${A.num(100 * z.d, 0)} points`) : `+${A.num(100 * z.d, 0)} %`, g = Math.max(...q.L.map(z => z.g));
+    const gut = q.L.filter(z => z.d >= (PEAK ? .05 : .03)), zahl = z => PEAK ? T(`+${A.num(100 * z.d, 0)} Punkte`, `+${A.num(100 * z.d, 0)} points`) : `+${A.num(100 * z.d, 0)} %`, g = Math.max(...q.L.map(z => z.g));
     return `<section class="fneu">${kopf}${gut.length ? `<ol>${gut.slice(0, 5).map(z => { const wann = banner(z.id); return `<li>${A.pl(z.id)}<div><b>${zahl(z)}</b> ${PEAK ? `<span class="muted">${T('Siegquote', 'win rate')}</span>` : ''}${wann ? `<br><small class="fban">${wann}</small>` : ''}<details class="more"><summary>${T('Das Team mit dieser Karte', 'The team with this card')}</summary>${feld(z.x)}<p class="small muted">Libero: ${name(z.x.li)}${z.x.x.length ? ' · ' + T('hilft von der Bank', 'helps from the bench') + ': ' + z.x.x.map(name).join(', ') : ''}${z.x.m !== e.x.m ? ' · ' + (PEAK ? T('Coach stärkt', 'Coach boosts') : T('Hauptangreifer', 'Main scorer')) + ': ' + name(z.x.m) : ''}</p></details></div></li>`; }).join('')}</ol>`
       : `<p>${T('Gerade bringt keine einzelne Karte diesem Team spürbar mehr. Ausbauen lohnt sich hier mehr als ziehen.', 'Right now no single card makes this team noticeably stronger. Building up your cards pays off more than pulling.')}</p>`}
       <p class="small muted">${T(`Jede neue Karte mit einer Kopie, verglichen mit deinem besten Team ohne sie. ${q.zahl} Karten verglichen, am Ende ${A.num(q.n, 0)} frische Matches je Karte, Genauigkeit rund ±${A.num(100 * g, 0)} ${PEAK ? 'Punkte' : '%'}.`, `Each new card with one copy, compared with your best team without it. ${q.zahl} cards compared, ${A.num(q.n, 0)} fresh matches per card at the end, accurate to about ±${A.num(100 * g, 0)}${PEAK ? ' points' : '%'}.`)}</p><div class="row">${knopf}</div></section>`;
@@ -235,7 +236,7 @@
   }
   const abst = v => (v < 0 ? '−' : '+') + A.num(Math.abs(v), 1);
   function fortschritt() {
-    if (nlauf) { const i = ort && ort.querySelector('.fneu .fbar i'); if (i) i.style.width = Math.round(100 * nlauf.anteil) + '%'; }
+    if (nlauf) { const i = ort && ort.querySelector('.fneu .fbar i'); if (i) i.style.width = Math.max(2, Math.round(100 * nlauf.anteil)) + '%'; }
     const l = lauf, t = ort && ort.querySelector('[data-ftext]'); if (!l || !t) return;
     ort.querySelector('.fbar i').style.width = Math.round(100 * l.anteil) + '%'; if (!l.x) return;
     t.innerHTML = T(`${A.num(l.gespielt, 0)} Matches gespielt, ${A.num(l.teams, 0)} Teams im Rennen. Vorne liegt gerade dieses mit ${PEAK ? `im Schnitt <b>${abst(l.punkte)}</b> Punkten Abstand` : `rund <b>${mio(l.punkte)}</b> Punkten`}:`, `${A.num(l.gespielt, 0)} matches played, ${A.num(l.teams, 0)} teams in the race. In the lead with ${PEAK ? `an average margin of <b>${abst(l.punkte)}</b> points` : `about <b>${mio(l.punkte)}</b> points`}:`);
