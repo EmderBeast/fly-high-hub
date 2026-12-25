@@ -13432,7 +13432,7 @@ function tlTeamWin(mode, id) {
       <div><b>Coach</b>${co ? `<span class="lu-co">${coachAv(co, t.coach)}<span data-noi18n>${esc(co.name)}</span></span>` : '–'}</div>
       ${extra.length ? `<div><b>Bank</b><span class="lu-bench">${extra.map(q => pl(q)).join('')}</span></div>` : ''}</div>
     ${subs ? `<div><b>Wechsel</b><ul class="lu-subs">${subs}</ul></div>` : (mode === 'def' ? '<p class="hint basic">Die Verteidigung spielt ohne geplante Wechsel.</p>' : '')}
-    ${HFH.memWhyList ? (x => x ? `<div data-noi18n><b>${S.lang === 'de' ? 'Memories: warum diese, wann welche' : 'Memories: why these, when which'}</b>${x}</div>` : '')(HFH.memWhyList([...Object.values(t.slots), t.libero, ...(t.bench || [])], S.lang, (q, full) => full ? (ch(q) ? ch(q).name : '') : (ch(q) ? HFH.shortName(ch(q).name) : ''), esc)) : ''}
+    ${HFH.memWhyList ? (x => x ? `<div data-noi18n><b>${HFH.memTitle ? HFH.memTitle(S.lang) : 'Memories'}</b>${x}</div>` : '')(HFH.memWhyList([...Object.values(t.slots), t.libero, ...(t.bench || [])], S.lang, (q, full) => full ? (ch(q) ? ch(q).name : '') : (ch(q) ? HFH.shortName(ch(q).name) : ''), esc)) : ''}
     ${HFH.teamWhyHtml ? HFH.teamWhyHtml(t, {lang: S.lang, mode: 'peak', nameOf: q => ch(q) ? HFH.shortName(ch(q).name) : String(q), esc}) : ''}
     <p class="hint basic">Grün umrandet: kommt ins Spiel oder geht raus. ★ = Hauptangreifer (Coach-Ziel).</p>
     <div class="pk-acts"><button type="button" class="btn" id="luMine">Als dein Team laden</button></div></div>`;
