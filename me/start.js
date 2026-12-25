@@ -24,7 +24,7 @@
 
   function zeig(el, A) {
     const { T, esc, name, head } = A, s = stand(A), S = s.s > 1 ? wahl(A) : new Set(), titel = [T('Spielart', 'Mode'), T('Karten', 'Cards'), T('Dein Team', 'Your team')];
-    let h = `<header class="hero"><h1>${T('In 60 Sekunden zu deinem Team', 'Your team in 60 seconds')}</h1><p>${T('Zwei kurze Fragen, dann steht hier das beste Team aus deinen Karten.', 'Two quick questions, then the best team from your cards is right here.')}</p></header>${s.s === 1 ? A.importBox() : ''}
+    let h = `<header class="hero"><h1>${T('In 60 Sekunden zu deinem Team', 'Your team in 60 seconds')}</h1><p>${T('Zwei kurze Fragen, dann steht hier das beste Team aus deinen Karten.', 'Two quick questions, then the best team from your cards is right here.')}</p></header>${s.s === 1 || /kontoTake/.test(A.importBox()) ? A.importBox() : ''}
       <section class="box hi st" aria-labelledby="st-h"><ol class="st-weg">${titel.map((t, i) => `<li${i + 1 === s.s ? ' class="jetzt" aria-current="step"' : i + 1 < s.s ? ' class="fertig"' : ''}><span>${i + 1 < s.s ? '✓' : i + 1}</span>${t}</li>`).join('')}</ol>`;
     if (s.s === 1) {
       const k = (m, ico, t, d) => `<button type="button" class="st-art" data-start="${m}"><span class="ico" aria-hidden="true">${ico}</span><b>${t}</b><small>${d}</small></button>`;
@@ -63,28 +63,31 @@
     if ((k = q('[data-start-alle]'))) { const r = k.dataset.startAlle, S = wahl(A), L = karten(A, r), alle = L.every(id => S.has(id)); L.forEach(id => alle ? S.delete(id) : S.add(id)); merke(A, S); bleib(A, `[data-start-alle="${r}"]`); return true; }
     if (q('[data-start-zurueck]')) { stand(A).s--; zurueck = true; neu(A); return true; }
     if (q('[data-start-fertig]')) {
-      if (!eintragen(A, wahl(A))) { A.toast(A.T('Dein Browser speichert gerade nichts, der Speicher ist voll oder gesperrt. Deine Auswahl bleibt hier stehen, solange die Seite offen ist.', 'Your browser is not saving anything right now, its storage is full or blocked. Your selection stays here as long as this page is open.')); return true; }
+      if (!eintragen(A, wahl(A))) { voll(A); return true; }
       A.again(); window.scrollTo(0, 0); return true;
     }
     return false;
   }
-  // Karten nach „Meine Karten“, zu denen, die dort schon stehen. false = der Browser hat nichts gespeichert
+  // Karten nach „Meine Karten“, zu denen, die dort oder in „Mein Account“ im CC-Simulator schon stehen: Der übernimmt danach genau diese Liste. false = der Browser hat nichts gespeichert
   function eintragen(A, S) {
-    const alt = A.ls.get('hfh:own', null) || {}, chars = [...new Set([...(alt.chars || []).map(Number), ...S])].filter(id => A.D.cards[id]).sort((a, b) => a - b);
+    const alt = A.ls.get('hfh:own', null) || {}, chars = [...new Set([...(alt.chars || []).map(Number), ...A.ownedSources().cc, ...S])].sort((a, b) => a - b);
     A.ls.set('hfh:own', Object.assign({}, alt, { v: 1, t: Date.now(), chars })); if (((A.ls.get('hfh:own', null) || {}).chars || []).length !== chars.length) return false;
-    A.ls.set('hfh:own:push', { t: Date.now() }); return true;   // der CC-Simulator übernimmt die Karten beim nächsten Öffnen in „Mein Account“
+    A.ls.set('hfh:own:push', { t: Date.now() }); return true;
   }
-  let wache = null;
+  const voll = A => A.toast(A.T('Dein Browser speichert gerade nichts, der Speicher ist voll oder gesperrt. Deine Auswahl bleibt hier stehen, solange die Seite offen ist.', 'Your browser is not saving anything right now, its storage is full or blocked. Your selection stays here as long as this page is open.'));
+  // Jemand tippt gerade in „Meine Karten“ oder scannt ein Bild, hier oder in einem anderen Tab: nicht im Hintergrund mit einer einzigen Karte suchen
+  const zuSehen = () => !document.hidden && !(window.frameElement && !window.frameElement.getClientRects().length);
+  let wache = null, gesagt = false;
+  function warte(A, el) {
+    if (wache) return; const los = () => { if (!zuSehen()) return; wache.disconnect(); wache = null; document.removeEventListener('visibilitychange', los); if (A.cur === 'for-you') A.again(); };
+    wache = new IntersectionObserver(los); wache.observe(el); document.addEventListener('visibilitychange', los);
+  }
   function ende(A, el) {
-    const f = window.frameElement;
-    if (f && !f.getClientRects().length) {   // jemand tippt gerade in „Meine Karten“ oder scannt ein Bild: nicht im Hintergrund mit einer einzigen Karte suchen
-      if (!wache) { wache = new IntersectionObserver(q => { if (q.some(x => x.isIntersecting)) { wache.disconnect(); wache = null; if (A.cur === 'for-you') A.again(); } }); wache.observe(el); }
-      return false;
-    }
-    // Wer hier schon selbst Karten angetippt hatte und den Rest per Screenshot holt, behält beide
-    const w = A.P.start.w, S = w && wahl(A); delete A.P.start; A.saveP();
-    if (S && [...S].some(id => A.D.cards[id][1] !== 'SR')) eintragen(A, S);
-    window.HFHMeFinder.los = A.P.modus !== 'peak'; return true;
+    if (!zuSehen()) { warte(A, el); return false; }
+    // Wer hier schon selbst Karten angetippt hatte und den Rest per Screenshot oder Konto holt, behält beide. Die SR-Karten waren nur vorgeschlagen, die weiß die andere Quelle besser
+    const S = A.P.start.w ? [...wahl(A)].filter(id => A.D.cards[id][1] !== 'SR') : [];
+    if (S.length && !eintragen(A, S)) { if (!gesagt) voll(A); gesagt = true; return true; }
+    delete A.P.start; A.saveP(); window.HFHMeFinder.los = A.P.modus !== 'peak'; return true;
   }
   window.HFHMeStart = { zeig, click, ende };
 })();
