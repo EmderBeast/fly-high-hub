@@ -46,6 +46,20 @@ console.log("Karten, Angepinntes, Häkchen, Planer, Rechner");
 const o = (...chars) => ({ v: 1, t: 5, chars });
 fall("Meine Karten: hinzugefügt hier, entfernt dort", "hfh:own", o(1, 2, 3), o(1, 2, 3, 4), o(1, 3), o(1, 3, 4));
 fall("Meine Karten ohne gemeinsamen Stand: vereinigt", "hfh:own", undefined, o(1, 4), o(2, 3), o(1, 2, 3, 4));
+{ const L = (acc, chars, off, more) => ({ v: 1, t: 5, chars, off, acc, ...more }), B = L("a1", [1, 2, 3], [9]), K = { form: v => [v.acc, v.chars, v.off || [], Object.entries(v.rest || {}).sort()] };
+  fall("Meine Karten: hier eine abgewählt, dort eine dazu und eine andere zurückgeholt", "hfh:own", B, L("a1", [1, 2], [3, 9]), L("a1", [1, 2, 3, 4, 9], []), L("a1", [1, 2, 4, 9], [3]), K);
+  fall("Meine Karten: dieselbe Karte hier an-, dort abgewählt: die spätere Wahl gilt", "hfh:own", L("a1", [1], []), L("a1", [1, 5], []), L("a1", [1], [5]), L("a1", [1, 5], []), K);
+  // hier zeigt die Liste a1, dort den zweiten Account a2: Nichts wird gemischt, jedes Gerät zeigt weiter seine, und die andere wartet in rest auf ihren Account
+  const hier = L("a1", [1, 2, 4], [9]), dort = L("a2", [50, 51], [], { accT: 7 });
+  for (const [was, b] of [["hier und dort ein anderer Account offen", B], ["ohne gemeinsamen Stand", undefined]]) { const x = eins("hfh:own", b, hier, dort, true).aus, y = eins("hfh:own", b, dort, hier, false).aus;
+    ok(x.acc === "a1" && J(x.chars) === "[1,2,4]" && J(x.rest) === J({ a2: { chars: [50, 51], seit: { 50: 5, 51: 5 } } }) && x.accT === undefined && y.acc === "a2" && J(y.chars) === "[50,51]" && J(y.rest) === J({ a1: { chars: [1, 2, 4], off: [9], seit: { 1: 5, 2: 5, 4: 5, 9: 5 } } }) && y.accT === 7, `Meine Karten, ${was}: keine Karte weg, keine gemischt · ${J(x)} · ${J(y)}`); }
+  const z = eins("hfh:own", dort, L("a1", [1], []), { ...dort, rest: { a1: { chars: [8], off: [] } } }, true).aus; ok(z.acc === "a1" && J(z.chars) === "[1,8]" && !z.rest, "was für einen Account schon wartet, kommt zu seiner Liste, sobald er sie zeigt (die von a2 steht dann im Profil des Simulators) · " + J(z));
+  // Wann eine Karte angetippt wurde, kommt von der Seite, deren Wahl gilt: Sonst hielte der nächste Login dort alte Fehltipps fest oder nähme neue weg
+  const S1 = L("a1", [1, 5], [], { seit: { 1: 10, 5: 90 } }), S2 = L("a1", [1], [2], { seit: { 1: 30, 2: 70 } }), S3 = eins("hfh:own", L("a1", [1, 2], [], { seit: {} }), S1, S2, true).aus, S4 = eins("hfh:own", L("a1", [1, 2], [], { seit: {} }), S2, S1, false).aus;
+  ok(J(S3.chars) === "[1,5]" && J(S3.seit) === J({ 1: 30, 2: 70, 5: 90 }) && J(S4.seit) === J(S3.seit), "Meine Karten: Wann angetippt wurde, wandert mit der Wahl, auf beiden Seiten gleich · " + J(S3.seit));
+  for (const [x, y, f] of [[10, 30, true], [30, 10, true], [10, 30, false]]) { const s = eins("hfh:own", L("a1", [], [], { seit: {} }), L("a1", [1], [], { seit: { 1: x } }), L("a1", [1], [], { seit: { 1: y } }), f).aus; ok(s.seit[1] === 30, `auf beiden Geräten dieselbe Karte, einmal später: Die spätere Zeit bleibt stehen (${x}, ${y})`); }
+  // Ein Gerät mit der Fassung von vor dem 25.12.2026 hat als gemeinsamen Stand nur die Prüfwerte der Karten
+  const alt = w.HFHAccount._mine({ v: "x", t: "y", chars: [1, 2, 3] }, L("a1", [1, 2], []), L("a1", [1, 2, 3, 4], [])); ok(J(alt.chars) === "[1,2,4]", "gemeinsamer Stand von einer älteren Fassung: Was hier weg ist, bleibt weg · " + J(alt)); }
 const p = (...ids) => ids.map(id => ({ id, t: "Pin " + id }));
 fall("Angepinntes: hier angepinnt, dort gelöst", "hfh:pins", p("a", "b"), p("c", "a", "b"), p("a"), p("c", "a"));
 fall("Codes abgehakt auf beiden", "hfhtools:codes-done", { A: 1 }, { A: 1, B: 1 }, { A: 1, C: 1 }, { A: 1, B: 1, C: 1 }, { form: v => Object.keys(v).sort() });

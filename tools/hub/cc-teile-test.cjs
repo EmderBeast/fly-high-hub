@@ -5,7 +5,7 @@
 // 3. alle Skripte der Seite und alle nachgeladenen Dateien sind gültiges JavaScript
 // 4. Sprachen: jeder Text hat Französisch und Spanisch (in der Seite oder in der Sprachdatei), keiner ist übrig
 // 5. tools/cc-seite.cjs setzt die Seite für die anderen Werkzeuge wieder ganz zusammen
-// 6. die Seite bleibt klein (GRENZE), und eine Content-Security-Policy erlaubt, was HFH.uiLoad braucht
+// 6. die Seite bleibt klein (GRENZE, und die Texte großer Fenster stehen nicht darin), und eine Content-Security-Policy erlaubt, was HFH.uiLoad braucht
 'use strict';
 const fs = require('fs'), path = require('path'), os = require('os'), vm = require('vm'), zlib = require('zlib'), {spawnSync} = require('child_process');
 const ROOT = path.resolve(process.argv[2] || path.join(__dirname, '..', '..'));
@@ -97,6 +97,8 @@ let voll = page;
 {
   const kb = zlib.brotliCompressSync(Buffer.from(page), {params: {[zlib.constants.BROTLI_PARAM_QUALITY]: 5}}).length / 1024;
   ok(`cc/index.html: ${kb.toFixed(0)} KB (brotli), Grenze ${GRENZE}`, kb > GRENZE && 'zu groß: was die Aufstellung nicht braucht, soll in eigene Dateien (python3 tools/cc-schlank.py, siehe die Hinweise oben)');
+  // Es reicht ein gleicher Name: Eine Variable „at“ im Kontowechsel hieß wie die Textfunktion vom Team Coach, und seine 54 KB Texte standen wieder in der Seite (24.12.2026)
+  ok('die Texte von Team Coach und Teamsuche laden erst, wenn jemand sie öffnet', ['AI_T', 'QT_T'].map(x => (page.includes(`const ${x} = `) ? `${x} steht in cc/index.html: Was dort läuft, nennt einen Namen, der daran hängt` : !voll.includes(`const ${x} = `) && `${x} gibt es nicht mehr, diese Prüfung anpassen`)));
   const err = []; let weg = '';                                // _headers: Pfad ohne Einzug, darunter die Zeilen dafür
   for (const l of read('_headers').split('\n')) {
     if (/^\S/.test(l)) weg = l.trim();

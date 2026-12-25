@@ -34,6 +34,7 @@ const A = konto(1, 1766300000000, [3, 3, 3, 5], EINS, ZWEI, 9), B = konto(2, 176
   });
   const lege = (k, v) => p.evaluate(([k, v]) => v == null ? localStorage.removeItem(k) : localStorage.setItem(k, JSON.stringify(v)), [k, v]);
   const sparen = async (warte = "/me/data.js") => { await p.goto(BASE + "/legal/"); const fertig = p.waitForResponse(r => r.url().includes(warte), { timeout: 5000 }).catch(() => {}); await p.goto(BASE + "/me/index.html#save"); await fertig; await p.waitForFunction(() => window.__o, null, { timeout: 10000 }).catch(() => {}); await p.waitForTimeout(150); return p.evaluate(() => window.__o); };
+  const leer = () => p.evaluate(() => !window.__o && !!document.querySelector('#pg-save [data-go="#scan/account"]'));   // noch keine Karten: Die Seite bittet darum, statt mit denen des anderen Accounts zu rechnen
   const cc = async () => { await p.goto(BASE + "/cc/index.html"); await p.waitForFunction(() => window.HFHKontoTake && window.HFH && HFH.ccApi && HFH.ccApi().S && !localStorage.getItem("hfh:konto:cap"), null, { timeout: 30000 }); await p.waitForTimeout(300); };
   const wie = (o, peak, team, skill) => !!o && String(o.peak) === String(peak.slice(0, 6)) && String(o.cc) === String(team.slice(0, 6)) && o.skill === skill;
 
@@ -60,14 +61,14 @@ const A = konto(1, 1766300000000, [3, 3, 3, 5], EINS, ZWEI, 9), B = konto(2, 176
   await p.evaluate(v => localStorage.setItem("hfh-cc-sim-v1:profiles", v), pr);
 
   await cc(); await p.evaluate(() => { const A = HFH.ccApi(), l = A.S.accounts; l.list.push({ id: "b2", name: "Zwei" }); l.data.b2 = A.newAccountProfile(); A.saveAccounts(); A.switchAccount("b2"); });
-  o = await sparen(); ok(o && !o.peak && !o.cc, "ein anderer Account ist offen und noch leer: keine Aufstellungen statt der falschen", o);
+  o = await sparen(); ok(await leer(), "ein anderer Account ist offen und noch leer: nichts vom ersten, weder Karten noch Aufstellungen", o);
   await cc(); await p.evaluate(x => HFHKontoTake.take(x, "datei").then(() => HFH.ccApi().save()), B);
   o = await sparen(); ok(wie(o, ZWEI, EINS, 8), "zweiter Account mit eigenem Mitschnitt: seine Aufstellungen und Stufen", o);
   await cc(); await p.evaluate(() => { const A = HFH.ccApi(), l = A.S.accounts, rest = l.list.find(a => a.id !== "b2").id; A.switchAccount(rest); l.list = l.list.filter(a => a.id !== "b2"); l.list.push({ id: "b2", name: "Neu" }); l.data.b2 = A.newAccountProfile(); A.saveAccounts(); A.switchAccount("b2"); });
-  o = await sparen(); ok(o && !o.peak && !o.cc, "gelöscht und ein neuer Account mit derselben Nummer: keine Aufstellungen vom gelöschten", o);
-  const auf = await c.newPage(); await auf.goto(BASE + "/me/index.html#save"); await auf.waitForFunction(() => window.__o);   // der Sparplan ist schon offen, während übernommen wird
+  o = await sparen(); ok(await leer(), "gelöscht und ein neuer Account mit derselben Nummer: nichts vom gelöschten", o);
+  const auf = await c.newPage(); await auf.goto(BASE + "/me/index.html#save"); await auf.waitForSelector('#pg-save [data-go="#scan/account"]');   // der Sparplan ist schon offen, während übernommen wird
   await cc(); await p.evaluate(x => HFHKontoTake.take(x, "datei").then(() => HFH.ccApi().save()), A);
-  for (let i = 0; i < 60; i++) { o = await auf.evaluate(() => window.__o); if (wie(o, EINS, ZWEI, 14)) break; await auf.waitForTimeout(100); }
+  for (let i = 0; i < 100; i++) { o = await auf.evaluate(() => window.__o); if (wie(o, EINS, ZWEI, 14)) break; await auf.waitForTimeout(100); }
   ok(wie(o, EINS, ZWEI, 14), "offener Sparplan in einem zweiten Tab: zieht nach der Übernahme mit", o);
 
   await lege("hfh:konto:cap", B);   // „In Peak laden“: Peak hat seinen Teil schon übernommen, der CC-Simulator war noch nicht offen

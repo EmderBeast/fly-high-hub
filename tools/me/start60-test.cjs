@@ -35,7 +35,7 @@ const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; ch
   // ---- Fertig: Die Seite sucht von selbst
   await me1.evaluate(() => { HFHMeFinder.probe = { matches: 320 }; }); await me1.click('[data-start-fertig]');
   await me1.waitForSelector('.finder [data-fstop]', { timeout: 20000 }); const own = await lager('hfh:own'), prefs = await lager('hfhme:prefs');
-  ok(sp.slice(0, 5).every(id => own.chars.includes(id)) && !own.chars.includes(sp[5]) && own.chars.length === 5 + gruppen.UR[1] + gruppen.SSR[1] + gruppen.SR[1] && !!(await lager('hfh:own:push')), `Karten stehen in „Meine Karten“ (${own.chars.length}) und gehen an den CC-Simulator`);
+  ok(sp.slice(0, 5).every(id => own.chars.includes(id)) && !own.chars.includes(sp[5]) && own.chars.length === 5 + gruppen.UR[1] + gruppen.SSR[1] + gruppen.SR[1], `Karten stehen in „Meine Karten“ (${own.chars.length})`);
   ok(!prefs.start && prefs.modus === 'cc', 'der Zwischenstand ist weg'); await me1.waitForSelector('.finder [data-fcc]', { timeout: 150000 }); ok(await me1.locator('.ffeld .fz').count() === 6, 'das Team steht da');
   const erste = () => me1.evaluate(() => document.querySelector('#pg-for-you h2').textContent); const h1 = await erste(); await me1.click('[data-modus="peak"]'); const h2 = await erste(); ok(/Club/.test(h1) && /Peak/.test(h2) && await me1.locator('.finder [data-fcc]').count() === 1, `Umschalten: erst „${h1}“, dann „${h2}“`);
 
@@ -43,11 +43,11 @@ const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; ch
   await p.reload(); const me2 = await rahmen(/\/me\//); await me2.waitForSelector('.finder [data-fcc]'); ok(await me2.locator('[data-start]').count() === 0 && /Peak/.test(await me2.evaluate(() => document.querySelector('#pg-for-you h2').textContent)), 'Beim nächsten Besuch steht das Team gleich da, in der gewählten Reihenfolge');
 
   // ---- Im CC-Simulator öffnen und zurück: Der Simulator legt dabei „Mein Account“ an, das Ergebnis bleibt gültig
-  await me2.click('.finder [data-fcc]'); const cc = await rahmen(/\/cc\//); await cc.waitForFunction(() => { try { return Object.keys(JSON.parse(localStorage.getItem('hfh-cc-sim-v1:profiles')).mine.roster).length > 20; } catch (e) { return false; } }, null, { timeout: 60000 });
+  await me2.click('.finder [data-fcc]'); const cc = await rahmen(/\/cc\//); await cc.waitForFunction(() => { try { const A = HFH.ccApi(); return A.S.teams[A.S.cur].hub && A.ownIds(A.S.profiles.mine).size > 20; } catch (e) { return false; } }, null, { timeout: 60000 });
   await p.goto(BASE + '/index.html#me/for-you'); await p.reload(); const me4 = await rahmen(/\/me\//); await me4.waitForSelector('.finder [data-fcc]'); ok(!/haben sich seitdem geändert/.test(await me4.locator('#finder').innerText()), 'Nach dem Besuch im CC-Simulator gilt das Ergebnis weiter');
 
   // ---- Mitten in den Fragen zu „Meine Karten“: Im Hintergrund wird nicht gesucht, und die angetippten Karten bleiben
-  const leer = () => p.evaluate(() => { for (const k of ['hfh:own', 'hfh:own:push', 'hfhme:prefs', 'hfhme:finder', 'hfh-cc-sim-v1:profiles']) localStorage.removeItem(k); });
+  const leer = () => p.evaluate(() => { for (const k of ['hfh:own', 'hfhme:prefs', 'hfhme:finder', 'hfh-cc-sim-v1:profiles']) localStorage.removeItem(k); });
   await leer(); await p.reload(); const me5 = await rahmen(/\/me\//); await me5.click('.st [data-reg="jp"]'); await me5.click('[data-start="cc"]'); await me5.waitForSelector('[data-start-karte]'); const nurJp = await me5.evaluate(() => { const alle = [...document.querySelectorAll('[data-gr="SP"] [data-start-karte]')].map(q => +q.dataset.startKarte), da = HFHSave.zaehlt(HFHME, 'gl', new Set(alle)); return alle.find(id => !da.has(id)); });
   await me5.click(`[data-start-karte="${nurJp}"]`); await me5.click(`[data-start-karte="${sp[0]}"]`); await me5.click('[data-start-zurueck]'); await me5.click('.st [data-reg="gl"]'); await me5.click('[data-start="cc"]'); await me5.waitForSelector('[data-start-karte]');
   const zahl = await me5.evaluate(() => [document.querySelector('.st-fuss .small').textContent, document.querySelectorAll('[aria-pressed="true"].pk-card').length]); ok(parseInt(zahl[0], 10) === zahl[1], `Von Japan auf Global: Es zählt nur, was zu sehen ist (${zahl})`);

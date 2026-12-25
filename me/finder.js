@@ -14,14 +14,14 @@
   // ---------------------------------------------------------------- Einstellungen und gemerkte Ergebnisse
   const mem = () => { const m = A.ls.get(KEY, null); return m && m.v === 1 ? m : { v: 1 }; };
   const merken = f => { const m = mem(); f(m); A.ls.set(KEY, m); };
-  const mein = () => { const p = A.ls.get('hfh-cc-sim-v1:profiles', null); return p && p.mine || {}; };   // „Mein Account“ im CC-Simulator
+  const mein = () => HFHBesitz.konto();   // „Mein Account“ im CC-Simulator (wiki/lib/besitz.js: der, zu dem die Karten gehören)
   // Womit wird gerechnet? konto = eigene Werte, wo welche bekannt sind, kopie = SP und UR mit einer Kopie, voll = alles voll ausgebaut
   const art = () => { const a = mem().art; return a === 'voll' || a === 'kopie' ? a : K.sk.size ? 'konto' : 'kopie'; };
   const typisch = id => { const r = A.card(id)[1]; return r === 'SP' || r === 'UR' ? 4 : r === 'SSR' ? 8 : 14; };   // alle Skill-Stufen zusammen: 4 = eine Kopie, 14 = voll
   // Je Karte die Summe der Skill-Stufen oder der ganze Spieler mit seiner Ausrüstung
   function stand() {
     // Aus dem Simulator zählt nur, wen der Spieler dort eingestellt hat. Unberührte Karten stehen da voll ausgebaut (HFHSave.rosterSk), für sie gilt der Mitschnitt
-    const a = art(), ro = mein().roster || {}, echt = HFHSave.rosterSk(ro, A.D.cards), o = {};
+    const a = art(), ro = mein().roster || {}, echt = HFHSave.rosterSk(ro, A.D.cards, !!(mein().own || {}).game), o = {};
     for (const id of K.O) o[id] = a === 'voll' ? 14 : a === 'konto' && K.sk.has(id) ? (echt.has(+id) ? Object.assign({}, ro[id], { id: +id }) : K.sk.get(id)) : typisch(id);
     return o;
   }

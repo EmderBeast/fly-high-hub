@@ -1859,7 +1859,7 @@ body {
 .cs-up-list { display: grid; gap: 0; }/*~X_CSS.192~*/
 .cs-tl-rest { display: inline-flex; flex-wrap: wrap; gap: 5px; margin-left: 6px; padding-left: 10px; border-left: 1px solid var(--line); opacity: .85; }/*~X_CSS.193~*/
 </style>
-<link rel="stylesheet" href="/hub/portrait.css?v=2"><script src="/hub/portrait.js?v=2"></script><script src="/hub/teamtested.js?v=1"></script><script src="/hub/genau.js?v=1"></script><script src="/hub/wache.js?v=2"></script><script src="/hub/klar.js?v=1"></script><!-- 17.12.2026 (hub only): round portraits like the game -->
+<link rel="stylesheet" href="/hub/portrait.css?v=2"><script src="/hub/portrait.js?v=2"></script><script src="/hub/teamtested.js?v=1"></script><script src="/hub/genau.js?v=1"></script><script src="/hub/wache.js?v=3"></script><script src="/hub/klar.js?v=1"></script><script src="/wiki/lib/besitz.js?v=1"></script><!-- 17.12.2026 (hub only): round portraits like the game -->
 <div class="app" id="app">
   <nav class="snav" id="snav" aria-label="Bereiche"></nav>
   <div class="navshade" id="navShade" hidden></div>
@@ -10388,7 +10388,7 @@ HFH.POT_GUIDE = {date: '18.12.2026', ver: '4.63.308', tieN: 0, groups: {"Power":
 // off() if the note was closed or, with 'still' and 'soft' (it works without them too, the note goes away by itself), if a download failed
 // ('still': also if there is no answer for 20 seconds). HFH.need.close(own): the note over the page that was opened with this last argument is not
 // wanted any more, it goes away without again() and off(). HFH.lazy(key, low, true) starts a hanging download anew.
-HFH.lazy = (function () { const files = {POT_WHY: 'data/potguide_why.2bd3780fff.js', CHANGELOG: 'data/changelog.b36355068b.js', P3D: 'data/play3d.bee74717c6.js', SOON_X: 'data/soon_extra.0eddfca6a9.js', X_UI: 'data/ui.98367cc39d.js', X_CSS: 'data/style.21385b6a0e.css', X_PLAY: 'data/play.5f971f2ae9.js', X_WHY: 'data/why.7f6ce15541.js', X_TIER: 'data/tierlisten.9d59b64434.js', X_GUIDE: 'data/guide.277c057663.js', X_FIT: 'data/fit.f1c3b50652.js', X_READ: 'data/potread.6d2740ffba.js', X_SOON: 'data/soon.dbf6c9d7a9.js'}, jobs = {};
+HFH.lazy = (function () { const files = {POT_WHY: 'data/potguide_why.2bd3780fff.js', CHANGELOG: 'data/changelog.b36355068b.js', P3D: 'data/play3d.bee74717c6.js', SOON_X: 'data/soon_extra.0eddfca6a9.js', X_UI: 'data/ui.4693671801.js', X_CSS: 'data/style.b8ef3f1f26.css', X_PLAY: 'data/play.5f971f2ae9.js', X_WHY: 'data/why.7f6ce15541.js', X_TIER: 'data/tierlisten.9d59b64434.js', X_GUIDE: 'data/guide.277c057663.js', X_FIT: 'data/fit.f1c3b50652.js', X_READ: 'data/potread.6d2740ffba.js', X_SOON: 'data/soon.dbf6c9d7a9.js'}, jobs = {};
   // the file is not there (404): for about a minute after an update the servers answer from the old and the new version in turn, so ask twice more.
   // Still not there: since this page was opened a newer one went online, with new file names (e.old: load the page again)
   const get = (k, o, more = 2) => fetch(files[k], o).then(r => { if (r.ok) return r.text(); const e = new Error('load ' + k); e.old = r.status === 404;
@@ -12304,7 +12304,7 @@ const TEILE = {openWhy: ['X_UI', 'X_CSS', 'X_SOON', 'X_WHY'],
   myWhyOpen: ['X_UI', 'X_CSS', 'X_SOON', 'X_WHY'],
   fitOpen: ['X_UI', 'X_CSS', 'X_FIT', 'X_WHY'],
   whyToggle: ['X_UI', 'X_CSS'],
-  bestDlg: ['X_UI', 'X_CSS'],
+  bestDlg: ['X_UI', 'X_CSS', 'X_TIER'],
   openCoach: ['X_UI', 'X_CSS'],
   renderCoach: ['X_UI', 'X_CSS'],
   openModal: ['X_UI', 'X_CSS', 'X_READ'],
@@ -12316,8 +12316,9 @@ const TEILE = {openWhy: ['X_UI', 'X_CSS', 'X_SOON', 'X_WHY'],
   openQs: ['X_UI', 'X_CSS'],
   renderQs: ['X_UI', 'X_CSS'],
   aiStart: ['X_UI', 'X_CSS'],
+  qtPut: ['X_UI', 'X_CSS'],
   inv: ['X_UI', 'X_CSS', 'X_READ'],
-  coach: ['X_UI', 'X_CSS', 'X_READ'],
+  coach: ['X_UI', 'X_CSS', 'X_READ', 'X_TIER'],
   pots: ['X_UI', 'X_CSS', 'X_GUIDE'],
   rcalc: ['X_UI', 'X_CSS'],
   tier: ['X_UI', 'X_CSS', 'X_TIER'],
@@ -12342,6 +12343,7 @@ function renderPlanWin(...a) { return uix('renderPlanWin', a); }
 function openQs(...a) { return uix('openQs', a); }
 function renderQs(...a) { return uix('renderQs', a); }
 function aiStart(...a) { return uix('aiStart', a); }
+function qtPut(...a) { return uix('qtPut', a); }
 const seiteDa = (side, back) => {
   const tab = S.tab; if (!TEILE[tab] || HFH.need(TEILE[tab], () => { if (S.tab === tab) renderSide(); }, side, back)) return true;
   const sb = $('#sBack'); if (sb) sb.addEventListener('click', () => setNav('lineup')); return false;
@@ -12554,6 +12556,8 @@ const aiFix = (U, base) => { migrateTeam(U); fixMems(U); memUnique(U, base); };
 
 // ---------------------------------------------------------------- team presets
 const PL = (id, mem, pot, extra) => Object.assign({id, lv: 80, R: 4, skill: {S1: 3, S2: 3, S3: 3, S4: 5}, memory: mem ? {id: mem, lv: 5} : null, pot: pot ? JSON.parse(JSON.stringify(POT[pot].pot)) : null}, extra || {});
+// a card nobody has set up yet: as PL makes it, level 80 with every skill, no memory, no potentials ("My cards" puts them into the roster like that)
+const cardBare = r => { const q = r.pot || {}, sk = p => { const x = {id: p.id, skill: Object.assign({}, p.skill), R: p.R}; fixRes(x); return JSON.stringify(x.skill); }; return !(r.memory && r.memory.id) && (+r.lv || 80) === 80 && !(q.set4 || q.set2 || Object.values(q.buff || {}).some(v => +v) || (q.slots || []).some(Boolean)) && sk(r) === sk(PL(r.id)); };
 const PRESETS = {
   empty: {name: 'Leeres Team', team: () => ({slots: {1: null, 2: null, 3: null, 4: null, 5: null, 6: null}, libero: null, bench: [null, null, null, null, null, null], liberoFor: 'off', setterSlot: 'auto', attackPolicy: 'smart', priority: [], opening: [], subs: [], coach: {id: null, target: 'random'}, bondStar: 5, specialty: 'auto'})}
 };
@@ -12731,7 +12735,7 @@ S.profiles = store.get('profiles', null);
 if (S.profiles && typeof S.profiles === 'object') for (const k of Object.keys(S.profiles)) {
   const pr = S.profiles[k]; if (!pr || typeof pr !== 'object') { delete S.profiles[k]; continue; }
   pr.teams = (Array.isArray(pr.teams) ? pr.teams : []).filter(t => t && typeof t === 'object');
-  if (k === 'mine' && !pr.teams.length) { if (pr.roster && Object.keys(pr.roster).length) pr.teams = [{name: S.teamName, team: S.team}]; else delete S.profiles.mine; }
+  if (k === 'mine' && !pr.teams.length) { if ((pr.roster && Object.keys(pr.roster).length) || ((pr.own || {}).chars || []).length) pr.teams = [{name: S.teamName, team: S.team}]; else delete S.profiles.mine; }
 }
 if (!S.profiles || !S.profiles.mine) {
   // first start with profiles: the earlier team tabs (or the current team and the teams saved under "Speichern") become "mine"
@@ -12739,9 +12743,9 @@ if (!S.profiles || !S.profiles.mine) {
   if (!Array.isArray(teams) || !teams.length) teams = [{name: S.teamName, team: S.team}, ...S.saved.filter(t => t.name !== S.teamName).map(t => ({name: t.name, team: t.team}))].slice(0, TEAM_MAX);
   S.profiles = {mine: {teams, cur: Math.min(Math.max(0, +store.get('cur', 0) || 0), teams.length - 1), cheer: S.cheer, coll: S.coll, coachCfg: S.coachCfg}};
 }
-if (!S.profiles.lab) { const m = S.profiles.mine; S.profiles.lab = {teams: [{name: 'Test 1', team: clone(m.teams[m.cur || 0].team)}], cur: 0, roster: clone(m.roster || rosterFrom(m.teams.filter(t => !t.fixed), 0)), cheer: clone(m.cheer), coll: clone(m.coll), bstar: clone(m.bstar || {}), coachCfg: clone(m.coachCfg || {})}; }
+if (!S.profiles.lab) { const m = S.profiles.mine; S.profiles.lab = {teams: [{name: 'Test 1', team: clone(m.teams[m.cur || 0].team)}], cur: 0, roster: clone(m.roster || rosterFrom(m.teams.filter(t => !t.fixed), 0)), cheer: clone(m.cheer || null), coll: clone(m.coll || {}), bstar: clone(m.bstar || {}), coachCfg: clone(m.coachCfg || {})}; }
 ensureFixed(S.profiles.lab);
-if (!S.profiles.best) { const l = S.profiles.lab; S.profiles.best = {teams: [], cur: 0, roster: {}, cheer: clone(l.cheer), coll: {def: 5, lv: {}}, bstar: {}, coachCfg: {}}; }
+if (!S.profiles.best) { const l = S.profiles.lab; S.profiles.best = {teams: [], cur: 0, roster: {}, cheer: clone(l.cheer || null), coll: {def: 5, lv: {}}, bstar: {}, coachCfg: {}}; }
 ensureBest(S.profiles.best);
 // 4.63.93: "Beste Teams" always gets every cheer at maximum (before, it copied the test lab's cheers once, often none at all)
 S.profiles.best.cheer = HFH.cheerMax();
@@ -12754,6 +12758,7 @@ function prepProfile(pr) {
   Object.values(pr.presets || {}).flat().forEach(x => plain(x && x.p));
   if (pr.roster) pr.roster = Object.fromEntries(Object.entries(pr.roster).filter(([, pl]) => pl && typeof pl === 'object'));   // im Kader stehen nur Karten, keine Lücken
   Object.values(pr.roster || {}).forEach(pl => { const c = ch(pl.id); if (c) fitCard(pl, c); migratePot(pl); fixRes(pl); });
+  if (pr.own) { if (typeof pr.own !== 'object') delete pr.own; else for (const k of ['chars', 'off']) if (k in pr.own && !Array.isArray(pr.own[k])) delete pr.own[k]; }   // the marks are lists or missing, whatever a broken storage holds
   pr.cur = Math.min(Math.max(0, +pr.cur || 0), pr.teams.length - 1);
   if (pr !== S.profiles.best) fillTeams(pr, pr === S.profiles.lab);
   if (!pr.roster) pr.roster = rosterFrom(pr.teams, pr.cur);
@@ -12889,17 +12894,20 @@ document.addEventListener('keydown', e => {
   if (to) { e.preventDefault(); to.focus(); }
 }, true);
 
+// true when nothing calculates any more; the search for improvements (a hand-over starts it by itself) is told to stop
+const settled = () => { if (IMP.run) IMP.run.stop = true; return !(foreign || S.running || AI.run || aiAll || IMP.run); };
 HFH.ccApi = () => ({S, PL, emptyTeam, migrateTeam, origTeam, hasCards, normalTeams, isStale, fixMems, fixRes, save, renderAll, runSim, impStart, switchTeam, toast, clone, ch, syncRoster, TEAM_MAX, guidePresets, potCalc, potSlotsFromPreset, accountImport, scanImport, switchProfile, oppForTab, switchLock, locked: () => !!(foreign || aiAll || AI.run), saveProfiles, D: () => D, rcRes: () => rcRes, rcPieces: aiPiecesRC, aiPotOf, simTeam, simTeamOf, aiOwnMems, memCopies, aiBuilds, aiPieceVal,
   // cc/konten.js (game accounts, captures, the game's lineups as tabs) and cc/comtake.js (community: help requests and suggestions)
   loadProfile: () => { loadProfile(); oppForTab(); }, newPlayer, prepProfile, newAccountProfile, openAccount, switchAccount, dropAccount, saveAccounts, accCur, accName, renderCourt, isFixedTab, teamMembers, applyRoster, linkCoach, setNav, store,
   // hub/shell.js: "CC meta" (#cc/meta) opens the profile "Best teams" on the tab against this week's opponent (17.12.2026)
   ccWeekBoss,
+  // cc/scantake.js: a team from your cards right away (bestDlg), which cards nobody has set up, and the list of your cards (24.12.2026)
+  bestDlg, cardBare, qtPut, soon: () => !!SOONV, ownIds, ownList, ownStamp, accPr, ownWechsel, applyRoster,
   // cc/scantake.js: a measured team (HFH.PTEAM) with its gear, on its region and opponent, for "For you" and "Compare two cards" (23.12.2026)
   ptTeam, setVer, setMode, setOpp, deleteTeam, VER: () => VER,
   // … and one of the "Best teams" of this page (b_g_r …), for best teams the tier list does not know yet (24.12.2026)
   fixedTeam: k => FIXED[k] ? FIXED[k].team() : null,
-  // true when nothing calculates any more; the search for improvements (a hand-over starts it by itself) is told to stop
-  settled: () => { if (IMP.run) IMP.run.stop = true; return !(foreign || S.running || AI.run || aiAll || IMP.run); }});
+  settled});
 // after every change: the active team's characters go into the roster, and from there into the other teams of the profile
 function syncRoster() {
   // a character joins the roster with the first change you make for him ("fresh" = untouched defaults)
@@ -12918,7 +12926,7 @@ const syncStale = () => { const n = document.getElementById('staleNote'); if (n)
 // Ergebnis, fragt eine Leiste. Bis zur Antwort speichert dieses Fenster nichts. Nur ein anderer offener Reiter ist kein neuer Stand.
 let foreign = false, foreignDirty = false;   // dirty: hier wurde seitdem etwas geändert, das noch nirgends steht
 const foreignBusy = () => S.running || AI.run || aiAll || IMP.run || rcBusy || document.body.classList.contains('playing');
-const foreignKeep = () => foreignDirty || !!((S.result && S.result.asked) || AI.res || aiAutoRes || IMP.res || rcRes);
+const foreignKeep = () => foreignDirty || QT.wait || !!$('#qtDlg') || !!((S.result && S.result.asked) || AI.res || aiAutoRes || IMP.res || rcRes);
 const FOREIGN_T = {q: ['In einem anderen Fenster wurde etwas geändert.', 'Something was changed in another window.', 'Quelque chose a été modifié dans une autre fenêtre.', 'Se cambió algo en otra ventana.', 'Algo foi alterado em outra janela.'],
   load: ['Neuen Stand laden', 'Load the new state', 'Charger le nouvel état', 'Cargar el nuevo estado', 'Carregar o novo estado'], keep: ['Diesen Stand behalten', 'Keep this one', 'Garder celui-ci', 'Conservar este', 'Manter este']};
 function foreignBar() {
@@ -12928,7 +12936,14 @@ function foreignBar() {
   el.innerHTML = `<span>${t('q')}</span><button type="button" class="btn small primary" id="foreignLoad">${t('load')}</button><button type="button" class="btn small ghost" id="foreignKeep">${t('keep')}</button>`;
   document.body.appendChild(el);
   el.querySelector('#foreignLoad').addEventListener('click', () => location.reload());
-  el.querySelector('#foreignKeep').addEventListener('click', () => { foreign = foreignDirty = false; owner = null; el.remove(); save(); saveAccounts(); });   // owner = null: im Speicher steht vielleicht schon ein anderer Account
+  el.querySelector('#foreignKeep').addEventListener('click', () => { foreign = foreignDirty = false; owner = null; el.remove(); foreignOwn(); });   // owner = null: im Speicher steht vielleicht schon ein anderer Account
+}
+// this window writes over what the other one saved. Only the cards somebody marked there stay yours: they are nowhere else when the other account was open there
+function foreignOwn() {
+  const a = store.get('accounts', null) || {}, p = store.get('profiles', null) || {};
+  for (const x of S.accounts.list) if (!x.com) { const o = ((x.id === a.cur ? p.mine : (a.data || {})[x.id]) || {}).own, pr = accPr(x); if (pr && o && Array.isArray(o.chars)) OWNL.backe(pr, o); }
+  let acc = ''; try { acc = JSON.parse(OWNL.roh()).acc; } catch (e) { /* no list yet */ }
+  if (acc && !S.accounts.list.some(x => x.id === acc)) { if (stored()) OWNL.nimm(S.accounts, accPr); } else { const f = OWNL.wechsel(S.accounts, accPr, OWNL.wem(S.accounts, accPr)); if (stored() && f) f(); }
 }
 const takeForeign = () => { if (!foreign) return false; if (document.getElementById('foreignBar')) return true; if (foreignBusy()) return false; if (foreignKeep()) foreignBar(); else location.reload(); return true; };
 const foreignSig = t => { try { return JSON.stringify(JSON.parse(t), (k, v) => k === 'cur' ? undefined : v); } catch (e) { return t; } };
@@ -13014,6 +13029,13 @@ const bondRowHtml = a => { const b = D.bondById[a.id] || {id: a.id, name: a.name
 
 // player rating like in game: the six hexagon stats count 1:1 (exact), the rest is estimated (HFH.RATING)
 // the fixed "Bestes JP-Team" (theoretical, everything built) counts the collection bonds on Lv 5 like the team search
+// ---- whose cards are yours (24.12.2026, hub only): one list for the whole Hub. The rule is in wiki/lib/besitz.js: what "My cards" of the Hub says comes first, then who is marked
+// or set up on "Mein Account" and not taken off. Both are read together, here and on every page. Nothing is copied when the page opens
+const OWNL = window.HFHBesitz || {fuer: () => null, wem: () => null, zaehlt: pr => { const o = pr.own || {}, off = (o.off || []).map(Number); return new Set([...(o.chars || []).map(Number), ...Object.keys(pr.roster || {}).map(Number).filter(id => !off.includes(id))]); }, sage: () => {}, ausSpiel: () => {}, backe: () => {}, wechsel: () => null, stempel: () => {}, nimm: () => {}, roh: () => ''};
+const accPr = a => a.id === S.accounts.cur ? S.profiles.mine : S.accounts.data[a.id];
+const ownList = () => OWNL.fuer(S.accounts, accPr);   // the list of "My cards", when it belongs to the open account
+// with the inventory of another profile only the marks count
+const ownIds = pr => pr === S.profiles.mine ? OWNL.zaehlt(pr, ownList()) : new Set(((pr.own || {}).chars || []).map(Number));
 // Who counts for the collection bonds: the user, 06.11.2026: the levels come by themselves from the players in the inventory (the marks under
 // "Spieler, die du hast") and their level. Up to 23.12.2026 only players set up here counted: a bond of marked ones was "aus", and taking a mark
 // off changed nothing. The open team always counts, then who is marked (not set up: a new card on Lv 80). Who is set up without a mark
@@ -13021,12 +13043,11 @@ const bondRowHtml = a => { const b = D.bondById[a.id] || {id: a.id, name: a.name
 // marked the level for all bonds counts (coll.def), or nearly every bond would be off for a new visitor.
 const collWho = () => {
   if (S.prof !== 'mine' || !S.roster) return null;
-  const o = S.profiles.mine.own || {}, own = new Set(Array.isArray(o.chars) ? o.chars.map(Number) : []), off = new Set(o.off);
+  const pr = S.profiles.mine, L = ownList(), own = ownIds(pr);
   const tm = new Map(); try { for (const p of allMembers()) tm.set(p.id, p); } catch (e) { /* noch kein Team */ }
   // the open team counts from the first visit on: up to 23.12.2026 the score jumped UP by 2.2 % with the first change (level 80 -> 79)
-  if (!own.size && (off.size || !Object.keys(S.roster).length && !tm.size)) return null;
-  const rar = o.game && Array.isArray(o.gameRar) ? o.gameRar : [];
-  return id => tm.get(id) || (own.has(id) ? S.roster[id] || {lv: 80} : !off.has(id) && !rar.includes((ch(id) || {}).rarity) && S.roster[id]) || null;
+  if (!own.size && (((pr.own || {}).off || []).length || (L && (L.off || []).length) || !tm.size)) return null;
+  return id => tm.get(id) || (own.has(id) ? S.roster[id] || {lv: 80} : null);
 };
 const collAutoNow = () => { const who = collWho(); return who && HFH.collAutoFrom(who); };
 const collSoon = () => (SOONV && S.teams && S.teams[S.cur] && SOONV.coll && SOONV.coll[S.teams[S.cur].fixed]) || {};   // "Bald in Global": the bonds that are not possible yet at that point
@@ -13141,10 +13162,8 @@ const normalTeams = () => S.teams.filter(t => !isFixedTab(t)).length;
 const LOCK = '<svg class="lock" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="10.5" width="14" height="10" rx="2"/><path d="M8.5 10.5V7.8a3.5 3.5 0 0 1 7 0v2.7"/></svg>';
 // Hub only (24.12.2026): wer noch keine sechs Karten hat, lief mit „Beste Teams aus meinem Inventar“ in eine Sackgasse (ein Fenster mit „48 bis 60 Minuten“, danach fehlt
 // ein Team). Bis dahin steht hier das Beispielteam (HFH.beispiel in cc/scantake.js), und ist es offen, der Weg zu den eigenen Karten
-const neuHier = () => S.prof === 'mine' && new Set([...Object.keys(S.roster).map(Number), ...((S.profiles.mine.own || {}).chars || []).map(Number)]).size < 6;
-// Wer seine Karten schon im Hub angehakt hat („Meine Karten“), braucht kein Beispiel: Er kommt gleich zu seinem besten Team
-const hubKarten = () => { try { return JSON.parse(localStorage.getItem('hfh:own')).chars.length; } catch (e) { return 0; } };
-const beispielBtn = () => { const da = (S.teams[S.cur] || {}).solo || hubKarten() > 5; return `<button type="button" class="tt calc" id="ttEx" data-ttex="${da ? 'inv' : 'team'}" data-noi18n ${aiAll || AI.run || S.running ? 'disabled' : ''}>${gt(da ? 'exInv' : 'ex')}</button>`; };
+const neuHier = () => S.prof === 'mine' && ownIds(S.profiles.mine).size < 6;
+const beispielBtn = () => { const da = (S.teams[S.cur] || {}).solo; return `<button type="button" class="tt calc" id="ttEx" data-ttex="${da ? 'inv' : 'team'}" data-noi18n ${aiAll || AI.run || S.running ? 'disabled' : ''}>${gt(da ? 'exInv' : 'ex')}</button>`; };
 function teamTabsHtml() {
   const tabs = S.teams.map((t, i) => tabHidden(t) ? '' : (isFixedTab(t)
     // the fixed team: a tap on the open tab asks to bring back the original
@@ -13159,8 +13178,8 @@ function teamTabsHtml() {
   const add = S.prof !== 'best' ? `<button type="button" class="tt add${normalTeams() < TEAM_MAX ? '' : ' full'}" id="ttAdd" aria-label="Neues Team" title="Neues Team">+</button>` : '';
   // 17.11.2026 (the user: "einen Knopf, wo dann die bestmöglichen Teams in My Account berechnet werden mit den Sachen aus dem Inventar"):
   // starts the Team Coach's "All 4 specialties" (one tab each for Receive, Power, Quick and Block, built from the inventory)
-  const best = S.prof !== 'mine' ? '' : neuHier() ? beispielBtn() : `<button type="button" class="tt calc" id="ttBest" data-ttbest data-noi18n ${aiAll || AI.run || S.running ? 'disabled' : ''} title="${HFH.LANG === 'de' ? 'Baut mit deinem Inventar das beste Team gegen jede Gegner-Specialty (je ein Tab), mit Potentials und Memories' : 'Builds the best team against each opponent specialty from your inventory (one tab each), with potentials and memories'}">${aiAll ? (HFH.LANG === 'de' ? `Berechne … ${aiAll.i}/${aiAll.n || 4}` : `Computing … ${aiAll.i}/${aiAll.n || 4}`) : (HFH.LANG === 'de' ? '★ Beste Teams aus meinem Inventar' : '★ Best teams from my inventory')}</button>`;
-  const pf = (k, icon, name, sub) => `<button type="button" class="pf pf-${k} ${S.prof === k ? 'on' : ''}${k === 'lab' ? advCls(S.prof === 'lab') : ''}" data-prof="${k}" aria-pressed="${S.prof === k}">${icon}<span><b>${name}</b><small>${sub}</small></span>${k === 'best' ? '' : `<i>${Object.keys(S.profiles[k].roster).length}</i>`}</button>`;
+  const best = S.prof !== 'mine' ? '' : neuHier() ? beispielBtn() : `<button type="button" class="tt calc" id="ttBest" data-ttbest data-noi18n ${aiAll || AI.run || S.running ? 'disabled' : ''} title="${HFH.LANG === 'de' ? 'Baut aus deinem Inventar in Sekunden das beste Team, oder gründlich eins gegen jede Gegner-Specialty (je ein Tab), mit Potentials und Memories' : 'Builds the best team from your inventory in seconds, or thoroughly one against each opponent specialty (one tab each), with potentials and memories'}">${aiAll ? (HFH.LANG === 'de' ? `Berechne … ${aiAll.i}/${aiAll.n || 4}` : `Computing … ${aiAll.i}/${aiAll.n || 4}`) : (HFH.LANG === 'de' ? '★ Beste Teams aus meinem Inventar' : '★ Best teams from my inventory')}</button>`;
+  const pf = (k, icon, name, sub) => `<button type="button" class="pf pf-${k} ${S.prof === k ? 'on' : ''}${k === 'lab' ? advCls(S.prof === 'lab') : ''}" data-prof="${k}" aria-pressed="${S.prof === k}">${icon}<span><b>${name}</b><small>${sub}</small></span>${k === 'best' ? '' : `<i>${k === 'mine' ? [...ownIds(S.profiles.mine)].filter(id => ch(id)).length : Object.keys(S.profiles[k].roster).length}</i>`}</button>`;
   return `<div class="profbar" role="group" aria-label="Profil"><div class="pf-wrap">${pf('mine', PF_ICON.mine, accCur().name ? `<span data-noi18n>${esc(accCur().name)}</span>` : 'Mein Account', S.accounts.list.length > 1 ? `Account ${S.accounts.list.indexOf(accCur()) + 1} ${HFH.LANG === 'de' ? 'von' : HFH.LANG === 'fr' ? 'sur' : HFH.LANG === 'es' || HFH.LANG === 'pt' ? 'de' : 'of'} ${S.accounts.list.length}` : 'Charaktere wie im Spiel')}<button type="button" class="pf-acc" id="accBtn" aria-haspopup="menu" aria-expanded="${accOpen}" aria-label="Accounts" title="Accounts wechseln, umbenennen, anlegen"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button>${accMenuHtml()}</div>${pf('lab', PF_ICON.lab, 'Testlabor', 'frei ausprobieren')}${pf('best', PF_ICON.best, 'Beste Teams', `<span data-noi18n>${VER.v === 'jp' ? 'JP' : 'Global'} · v7</span>`)}</div>
   <nav class="teamtabs" aria-label="Teams">${tabs}${add}${best}</nav>${best ? `<div class="tt-calc-m">${best.replace(/id="tt(Best|Ex)"/, '')}</div>` : ''}${S.prof === 'best' && !SOONV ? bestPotBarHtml() : ''}${guestBarHtml()}`;
 }
@@ -13173,6 +13192,7 @@ const GUEST_T = {ex: ['▶ Beispielteam ansehen', '▶ Try an example team', '�
   copy: ['In meinen Account kopieren', 'Copy to my account', 'Copier dans mon compte', 'Copiar a mi cuenta'], copied: ['Als eigener Reiter kopiert', 'Copied as a tab of its own', 'Copiée dans un nouvel onglet', 'Copiado en su propia pestaña'],
   from: ['Beim Absender: Ø {1} gegen {2}, {3} Cheers im Einsatz.', 'At the sender: avg. {1} vs {2}, {3} cheers deployed.', 'Chez l’expéditeur : Ø {1} contre {2}, {3} Cheers déployés.', 'Con el remitente: Ø {1} contra {2}, {3} Cheers desplegados.'],
   chg: ['Geändert, die Zahlen im „?“ gelten für das Original.', 'Changed, the numbers in the “?” are for the original.', 'Modifiée, les chiffres du « ? » valent pour l’original.', 'Cambiado, los números del «?» son del original.'], orig: ['Original laden', 'Load original', 'Charger l’original', 'Cargar el original'],
+  hub: ['Was du auf „Meine Karten“ angetippt hast, bleibt.', 'What you tapped on “My cards” stays.', 'Ce que tu as coché sur la page « My cards » reste.', 'Lo que marcaste en la página «My cards» se queda.'],
   full: ['Du hast schon {0} Teams', 'You already have {0} teams', 'Tu as déjà {0} équipes', 'Ya tienes {0} equipos'], fullS: ['Lösch zuerst eins.', 'Delete one first.', 'Supprimes-en une d’abord.', 'Borra uno primero.']};
 //~X_UI.13
 const gt = (k, a) => HFH.ptS(GUEST_T[k][impL()] || GUEST_T[k][1]).replace('{0}', a);
@@ -13281,7 +13301,7 @@ function setVer(v, us, focus) {
   const de = HFH.LANG === 'de', pt = HFH.LANG === 'pt';
   // a run in progress was started with the other version's values
   if (S.running || AI.run || aiAll || IMP.run) { toast(de ? 'Erst die laufende Berechnung abwarten' : pt ? 'Aguarde o cálculo em andamento' : 'Wait for the running calculation first', '', true); return; }
-  if (HFH.soonOff) HFH.soonOff();   // "Bald in Global" belongs to neither version: back to the profile from before first (24.12.2026, the view broke off with an error)
+  qtShut(); if (HFH.soonOff) HFH.soonOff();   // "Bald in Global" belongs to neither version: back to the profile from before first (24.12.2026, the view broke off with an error)
   save(); const was = VER.v; VER.v = v; VER.us = us; VD = null; store.set('gameVer', v); store.set('gameVerUS', us); verCC(S.cc);
   for (const pr of Object.values(S.profiles)) visibleCur(pr);
   loadProfile(); oppForTab();
@@ -13306,6 +13326,9 @@ HFH.openWhy = (w, title, from) => openWhy(null, from, w, title);
 const accCur = () => S.accounts.list.find(a => a.id === S.accounts.cur) || S.accounts.list[0];
 const accName = a => a && a.name ? a.name : HFH.tr('Mein Account');
 const saveAccounts = () => !foreign && (S.accounts.cur === owner ? store.set('accounts', S.accounts) : savePair());
+// Did everything reach the storage? Only then the list of "My cards" may go to another account (OWNL.wechsel): with a full storage the cards of the first one were nowhere
+const stored = () => { const a = save(), b = saveAccounts(); return a && b && !foreign && !SOONV; };
+const ownWechsel = () => { const f = OWNL.wechsel(S.accounts, accPr, OWNL.wem(S.accounts, accPr)); if (f && stored()) f(); };
 let accOpen = false, accDelAsk = null;
 function newAccountProfile() {
   const pr = {teams: [{name: 'Team 1', team: emptyTeam()}], cur: 0, roster: {}, cheer: null, coll: {def: 0, lv: {}}, coachCfg: {}, bstar: {}};
@@ -13314,6 +13337,7 @@ function newAccountProfile() {
 // Passt der andere Account nicht in den Speicher oder lässt er sich nicht zeichnen, bleibt der bisherige offen (Fehler, bei Platzmangel mit code 'room').
 // drop: Der bisherige kommt dabei weg (ein Beitrag aus der Community wird geschlossen). Dann stört es nicht, wenn er zuletzt nicht mehr in den Speicher passte
 function openAccount(id, drop) {
+  qtShut();
   if (HFH.soonOff) HFH.soonOff();   // under the open view "Bald in Global" the account left behind was written over the new one on closing (24.12.2026)
   const A = S.accounts, from = A.cur, list = A.list, left = S.profiles.mine, prof = S.prof, swap = (to, back) => { const pr = A.data[to]; A.data[back] = S.profiles.mine; S.profiles.mine = pr; delete A.data[to]; A.cur = to; };
   const show = () => {
@@ -13323,10 +13347,12 @@ function openAccount(id, drop) {
   };
   // steht im Speicher gar nichts (manche privaten Fenster), gilt der Wechsel, bis die Seite zu ist
   const keep = () => { if (!save() && pairNow()[0] !== null) throw Object.assign(new Error('room'), {code: 'room'}); };
+  const to = list.find(a => a.id === id), prev = to && to.com && to.com.prev, old = accCur(); if (to && to.com && old !== to) to.com.prev = old.com ? old.com.prev : old.id;   // back from somebody else's account goes to the one you came from
+  const h = OWNL.wem(A, accPr), cards = OWNL.roh();   // whose cards "My cards" of the Hub shows until now: they go back there, from here on it shows this account's
   if (!drop) keep(); const was = pairNow(), wants = JSON.stringify(A.data[id]); swap(id, from); if (id === from) owner = null;   // derselbe noch einmal, mit neuem Inhalt: beide Einträge schreiben
   if (drop) { A.list = list.filter(x => x.id !== from); delete A.data[from]; }
-  try { prepProfile(S.profiles.mine); S.prof = 'mine'; show(); keep(); renderAll(); }
-  catch (e) { A.list = list; A.data[from] = left; swap(from, id); if (id !== from) A.data[id] = JSON.parse(wants); S.prof = prof; show(); pairPut(was, from); save(); renderAll(); throw e; }   // wants: das Öffnen trägt schon Karten ein
+  try { prepProfile(S.profiles.mine); S.prof = 'mine'; show(); const own = OWNL.wechsel(A, accPr, h); keep(); if (own) own(); renderAll(); }
+  catch (e) { if (OWNL.roh() !== cards) OWNL.roh(cards); if (to && to.com) to.com.prev = prev; A.list = list; A.data[from] = left; swap(from, id); if (id !== from) A.data[id] = JSON.parse(wants); S.prof = prof; show(); pairPut(was, from); save(); renderAll(); throw e; }   // wants: das Öffnen trägt schon Karten ein
 }
 // sagt dem Aufrufer, ob der Account jetzt offen ist (23.12.2026): lehnt die laufende Suche ab, darf niemand in den falschen Account schreiben
 function switchAccount(id, drop) {
@@ -13339,10 +13365,12 @@ function switchAccount(id, drop) {
   if (HFH.kontenSwitched) HFH.kontenSwitched();
   return true;
 }
+// a second account is on its way: the list says from now on whose it is
+const ownStamp = () => { const h = OWNL.wem(S.accounts, accPr); if (h) OWNL.stempel(h.id, S.accounts.list); };
 function addAccount() {
   if (switchLock()) return;
   save();
-  const n = S.accounts.list.length + 1; let id = 'a' + n; while (S.accounts.list.some(a => a.id === id)) id += 'x';
+  ownStamp(); const n = S.accounts.list.length + 1; let id = 'a' + n; while (S.accounts.list.some(a => a.id === id)) id += 'x';
   S.accounts.list.push({id, name: 'Account ' + n});
   S.accounts.data[id] = newAccountProfile(); saveAccounts();
   if (!switchAccount(id)) dropAccount(id);
@@ -13351,7 +13379,9 @@ function addAccount() {
 function dropAccount(id) { S.accounts.list = S.accounts.list.filter(a => a.id !== id); delete S.accounts.data[id]; saveAccounts(); }
 function deleteAccount(id) {
   if (id === S.accounts.cur || S.accounts.list.length < 2) return;
-  accDelAsk = null; dropAccount(id); renderAll(); toast(HFH.tr('Account gelöscht'), '', true);
+  const h = OWNL.wem(S.accounts, accPr); accDelAsk = null; dropAccount(id);
+  if (stored()) { if (h && h.id === id) OWNL.nimm(S.accounts, accPr); ownStamp(); }   // its cards go with it: "My cards" shows those of the account that counts now
+  renderAll(); toast(HFH.tr('Account gelöscht'), '', true);
 }
 function renameAccount(name) {
   const a = accCur(); a.name = String(name || '').trim().slice(0, 24); accOpen = false; saveAccounts(); renderAll(); toast(accName(a), HFH.tr('Name gespeichert'), true);
@@ -13390,6 +13420,7 @@ const switchLock = () => { if (foreign) { if (!takeForeign()) foreignBar(); retu
 const searchLock = () => { if (!aiAll) return false; toast('Die Suche läuft noch', 'Sie baut gerade in diesem Reiter. Warte, bis sie fertig ist, oder tipp im Team Coach auf „Abbrechen“.'); return true; };
 function switchProfile(k) {
   if ((k === S.prof && !SOONV) || !S.profiles[k] || searchLock()) return;
+  qtShut();
   if (SOONV) { HFH.soonOff(); if (k === S.prof) return; }   // "Bald in Global" lies over the own profile: left open, nothing was saved any more (a copied or imported team was gone after a reload)
   save(); S.prof = k; loadProfile(); oppForTab();
   S.sel = {kind: 'slot', idx: 1}; S.picking = false; S.result = null; S.resultKey = null; S.lastAvg = 0; S.runTok = (S.runTok || 0) + 1; teamEdit = false;
@@ -13854,6 +13885,7 @@ function renderNav() {
   bindLangDD($('#snav'));
 }
 function setNav(k, scroll) {
+  if (k !== 'lineup') qtShut();
   if (k !== 'lineup' && PS.open) { PS.open = false; PS.menu = false; PS.target = null; }
   // 24.12.2026: inventory and potential calculator are about your own account. In "Beste Teams" and "Bald in Global" they were empty, and a piece added there was gone after a reload
   // The view ends first, also when it is switched on but still loads its data: it would start underneath the inventory a moment later
@@ -13928,15 +13960,15 @@ function ownFromGame() {
   }
   return !!o.game;
 }
-const pickOwnCan = () => { if (S.prof !== 'mine') return false; const o = S.profiles.mine.own; return !!(o && Array.isArray(o.chars) && o.chars.length); };
-const pickOwnOn = () => { if (!pickOwnCan()) return false; const o = S.profiles.mine.own; return typeof o.only === 'boolean' ? o.only : ownFromGame(); };
+const pickOwnCan = () => { if (S.prof !== 'mine') return false; const o = S.profiles.mine.own, L = ownList(); return !!((o && Array.isArray(o.chars) && o.chars.length) || (L && L.chars.length)); };
+const pickOwnOn = () => { if (!pickOwnCan()) return false; const o = S.profiles.mine.own || {}; return typeof o.only === 'boolean' ? o.only : ownFromGame(); };
 // does the account have this card: its cards, whoever stands in the open team, and rarities the import did not cover
 function pickOwnHas() {
-  const o = S.profiles.mine.own, ids = new Set(o.chars.map(Number)), rar = o.game && Array.isArray(o.gameRar) ? new Set(o.gameRar) : null;
+  const o = S.profiles.mine.own || {}, ids = ownIds(S.profiles.mine), rar = o.game && Array.isArray(o.gameRar) ? new Set(o.gameRar) : null;
   ownMembers().forEach(p => ids.add(p.id));
   return c => ids.has(c.id) || !!(rar && !rar.has(c.rarity));
 }
-function pickOwnToggle() { const o = S.profiles.mine.own; o.only = !pickOwnOn(); save(); }
+function pickOwnToggle() { const on = !pickOwnOn(); ownHave(S.profiles.mine).only = on; save(); }
 // the cards to mark "nicht im Besitz": only with all cards shown, and only when the account came from the game
 const pickOwnMark = () => { if (!pickOwnCan() || pickOwnOn() || !ownFromGame()) return null; const has = pickOwnHas(); return c => !has(c); };
 let pickQ = '', pickPos = 'auto', pickGlobal = false, pickLow = true;
@@ -14591,12 +14623,15 @@ function accountImport(o) {
     rcSave(); rcRes = null;
     pr.own = Object.assign({chars: [], mems: {}}, pr.own || {});
     // the login capture (HFH Client, app) holds every card of the account, so it covers every rarity
-    const rs = o.src === 'mitschnitt' ? new Set(RARS) : scanned(o.players, x => (ch(+x.id) || {}).rarity);
-    const keep = (pr.own.chars || []).filter(id => { const c = ch(id); return c && !rs.has(c.rarity) && !own.has(id); });
-    pr.own.chars = [...new Set([...keep, ...own])]; if (pr.own.off) pr.own.off = pr.own.off.filter(id => !own.has(id));
+    const full = o.src === 'mitschnitt', rs = full ? new Set(RARS) : scanned(o.players, x => (ch(+x.id) || {}).rarity), L = ownList();
+    // 24.12.2026 (hub only): only the capture may take cards away, it holds every one. A scan file can leave out the cards below a level, so whoever counted before stays
+    const keep = full ? [] : [...ownIds(pr)].filter(id => ch(id) && !own.has(id)), gone = full ? Object.keys(pr.roster).map(Number).filter(id => ch(id) && !own.has(id)) : [];
+    pr.own.chars = [...keep, ...own]; pr.own.off = [...new Set([...(pr.own.off || []).map(Number), ...gone])].filter(id => !pr.own.chars.includes(id));
+    delete pr.own.seit;   // when a card was tapped stands in the list of the Hub
+    if (full && !accCur().com && (L || !OWNL.roh())) OWNL.ausSpiel(own, S.accounts.cur, +o.t || Date.now()); else if (L) OWNL.sage([...own], []);
     // from the game: the player lists of "Mein Account" now offer only these cards (ownFromGame, pickOwnOn)
     if (own.size) { pr.own.game = Date.now(); pr.own.gameRar = RARS.filter(r => rs.has(r)); }
-    if (keep.length) msg.push(`${keep.length} Spieler (${RARS.filter(r => !rs.has(r)).join(', ')}) unverändert`);
+    if (keep.length) msg.push(`${keep.length} Spieler (${RARS.filter(r => keep.some(id => ch(id).rarity === r)).join(', ')}) unverändert`);
     for (const [k, v] of Object.entries(mems)) pr.own.mems[k] = Math.max(+pr.own.mems[k] || 0, v);
     msg.push(`${n} Spieler`);
   }
@@ -15030,8 +15065,9 @@ function impCands(T, cats) {
       if (c.pos !== 'Li' && (T.bench || []).some(b => !b)) add(cat, () => it('dBenchFree', impName(s.id)) + full, U => { const i = U.bench.findIndex(b => !b); if (i >= 0) U.bench[i] = s.mk(); }, cat === 'roster');
     }
   };
-  if (cats.roster) swaps(Object.keys(S.roster).map(Number).filter(id => ch(id) && inVer(id)).map(id => ({id, mk: () => clone(S.roster[id])})), 'roster');
-  if (cats.fresh) swaps(vChars().filter(c => !S.roster[c.id] && inVer(c.id) && (c.rarity === 'SP' || c.rarity === 'UR')).map(c => ({id: c.id, mk: () => impFull(c.id)})), 'fresh');
+  const yours = impOwn();   // on "Mein Account" every card that is yours, also one that is only marked
+  if (cats.roster) swaps(yours.filter(id => ch(id) && inVer(id)).map(id => ({id, mk: () => S.roster[id] ? clone(S.roster[id]) : impStd(id)})), 'roster');
+  if (cats.fresh) swaps(vChars().filter(c => !S.roster[c.id] && !yours.includes(c.id) && inVer(c.id) && (c.rarity === 'SP' || c.rarity === 'UR')).map(c => ({id: c.id, mk: () => impFull(c.id)})), 'fresh');
   if (cats.plan) {
     const ks = ['1', '2', '3', '4', '5', '6'];
     for (let i = 0; i < 6; i++) for (let j = i + 1; j < 6; j++) {
@@ -15109,11 +15145,12 @@ function impStep() {
 }
 // ± neben einem Prozentwert (x.pm: halbe Breite des 95-%-Bereichs als Anteil), gelb und mit „zu knapp“, wenn es Zufall sein kann
 const pmHtml = x => x.pm != null && isFinite(x.pm) ? HFHGenau.html.pm({d: x.pct, pct: x.pm}) : '';
+const impOwn = () => S.prof === 'mine' ? [...ownIds(S.profiles.mine)] : Object.keys(S.roster).map(Number), impStd = id => { const p = PL(id); fixRes(p); return p; };
 const IMP_CAT = {pot: 'kPot', mem: 'kMem', skill: 'kSkill', roster: 'kRoster', fresh: 'kFresh', plan: 'kPlan'};
 function impHtml() {
   const R = IMP.run, res = IMP.res, cats = [['pot', 'cPot'], ['mem', 'cMem'], ['skill', 'cSkill'], ['roster', 'cRoster'], ['fresh', 'cFresh'], ['plan', 'cPlan']];
   const stale = res && res.key !== curKey();
-  const unused = Object.keys(S.roster).map(Number).filter(id => ch(id) && !allMembers().some(m => baseName(ch(m.id).name) === baseName(ch(id).name)));
+  const unused = impOwn().filter(id => ch(id) && !allMembers().some(m => baseName(ch(m.id).name) === baseName(ch(id).name)));
   let body = '';
   if (R) body = `<div class="row imp-run"><div class="progress"><i id="impBar" style="width:${R.done / R.total * 100}%"></i></div><span class="small muted" id="impLab">${esc((R.stage === 2 ? it('stage2', R.pick.length) + ' · ' : '') + it('running', fmt(R.done), fmt(R.total)))}</span><button class="btn small ghost" id="impStop" type="button">${esc(it('cancel'))}</button></div>`;
   else if (res) {
@@ -15245,7 +15282,7 @@ const aiStepStart = () => { const k = store.get('aiStepK', null); if (AI_ORDER.i
 const AI = {step: aiStepStart(), cats: Object.assign({plan: true, chars: true, mem: true, pot: true, coach: true, upg: true}, store.get('aiCats', {}) || {}),
   run: null, res: null, open: new Set(),
   cq: '', ctags: new Set(), cpos: 'all', crar: new Set(), conly: false, mq: '', mpos: 'all', mrar: new Set(), monly: false,
-  pslot: 'all', psets: new Set(), pmain: '', psubs: [], psubN: 1, psubDlg: false, psort: 'lv', plim: 40, pdraft: null, pdel: null,
+  pslot: 'all', psets: new Set(), pmain: '', psubs: [], psubN: 1, psubDlg: false, psort: 'lv', plim: 40, pdraft: null, pdel: null, undo: null,
   copen: null, cdel: null, bshow: 'team', bq: '', bkind: 'team'};
 //~X_UI.73
 const aiMean = a => a.length ? a.reduce((x, y) => x + y, 0) / a.length : 0;
@@ -15272,21 +15309,27 @@ const invTeamIds = () => new Set(invTeamCounts() ? teamMembers(invTeam()).map(p 
 function aiOwn() {
   const pr = invProf();
   if (pr === S.profiles.lab && !pr.ownInvInit) labInvCopy();
-  if (!pr.own || !Array.isArray(pr.own.chars)) {
-    // first visit: everybody in the roster and in the teams of the profile, on "Mein Account" also every player of the scan
-    const ids = new Set(Object.keys(pr.roster || {}).map(Number)), mems = {}, teams = pr.teams.filter(t => !alone(t));
-    teams.forEach(t => teamMembers(t.team).forEach(p => ids.add(p.id)));
+  return ownHave(pr);
+}
+// the marks of a profile. The first time: everybody in its roster and in its teams, on "Mein Account" also every player of the scan. With a list on "My cards"
+// somebody who only stands in a team is not yours by that. The memories they wear are marked whenever nobody has marked any yet
+function ownHave(pr) {
+  const o = pr.own = pr.own && typeof pr.own === 'object' ? pr.own : {}, teams = pr.teams.filter(t => !alone(t)), all = () => [...Object.values(pr.roster || {}), ...teams.flatMap(t => teamMembers(t.team))];
+  if (!Array.isArray(o.chars)) {
+    const h = OWNL.wem(S.accounts, accPr), ids = new Set(Object.keys(pr.roster || {}).map(Number));
+    if (!(h && accPr(h) === pr)) all().forEach(p => ids.add(+p.id));
     if (pr === S.profiles.mine && HFH.MY_POTS && isOwner()) aiScanChars().forEach(id => ids.add(id));
-    const seen = p => { if (p && p.memory && p.memory.id && D.memById[p.memory.id]) mems[p.memory.id] = Math.max(mems[p.memory.id] || 0, Math.min(5, +p.memory.lv || 5)); };
-    Object.values(pr.roster || {}).forEach(seen); teams.forEach(t => teamMembers(t.team).forEach(seen));
-    pr.own = {chars: [...ids].filter(id => ch(id)), mems};
+    o.chars = [...ids].filter(id => ch(id));
+    if (pr === S.profiles.mine && o.chars.length) setTimeout(save, 0);   // the other pages read what is saved, or they would count fewer cards until the next change here
   }
-  if (!pr.own.mems || typeof pr.own.mems !== 'object') pr.own.mems = {};
-  return pr.own;
+  if (!o.mems || typeof o.mems !== 'object') { o.mems = {}; all().forEach(p => { if (p && p.memory && p.memory.id && D.memById[p.memory.id]) o.mems[p.memory.id] = Math.max(o.mems[p.memory.id] || 0, Math.min(5, +p.memory.lv || 5)); }); }
+  return o;
 }
 //~X_UI.75
+// Is everybody in the team yours by that? Only as long as there is no list on "My cards": then she decides, as on every page of the Hub
+const teamOwns = () => invTeamCounts() && !ownList();
 // what counts as yours: what you marked, plus on your account everybody in its team and the memories they wear
-function aiOwnChars() { const s = new Set(aiOwn().chars.filter(inVer)); invTeamIds().forEach(id => s.add(id)); return s; }
+function aiOwnChars() { aiOwn(); const s = new Set([...ownIds(invProf())].filter(id => ch(id) && inVer(id))); if (!teamOwns()) return s; invTeamIds().forEach(id => s.add(id)); return s; }
 function aiOwnMems() {
   const m = new Map(Object.entries(aiOwn().mems).map(([k, v]) => [+k, Math.max(1, Math.min(5, +v || 5))]));
   if (invTeamCounts()) teamMembers(invTeam()).forEach(p => { if (p.memory && p.memory.id && D.memById[p.memory.id] && !m.has(p.memory.id)) m.set(p.memory.id, Math.max(1, Math.min(5, +p.memory.lv || 5))); });
@@ -15502,7 +15545,8 @@ HFH.workerState = () => `\n;HFH.GLOBAL_LAST = ${JSON.stringify(HFH.GLOBAL_LAST)}
 // stutter): as a standard only about a quarter of the processor's threads play matches (half the cores of a processor with two
 // threads per core), at least 2 and at most 4 workers. "Volle Geschwindigkeit" (store 'spFull') feeds every worker as before.
 const spFull = () => !!store.get('spFull', false);
-const spUse = () => { const n = SPOOL.ws.length; return spFull() ? n : Math.min(n, Math.max(2, Math.min(4, Math.floor((navigator.hardwareConcurrency || 2) / 4)))); };
+// The quick search (SPOOL.fast, qtDlg) takes half the threads for its few seconds.
+const spUse = () => { const n = SPOOL.ws.length, k = navigator.hardwareConcurrency || 2; return spFull() ? n : Math.min(n, SPOOL.fast ? Math.max(2, Math.ceil(k / 2)) : Math.max(2, Math.min(4, Math.floor(k / 4)))); };
 function spStart() {
   if (SPOOL.state === 'on') return Promise.resolve(SPOOL.ws.length);
   if (SPOOL.state === 'off') return Promise.resolve(0);
@@ -15671,18 +15715,33 @@ const INV = {tab: ['chars', 'mems', 'pot'].includes(store.get('invTab', 'pot')) 
 //~X_UI.89
 let aiAll = null; AI.allLog = store.get('aiAllLog', null);
 //~X_UI.90
+// ---------------------------------------------------------------- a team from your own cards in seconds (24.12.2026, hub only)
+// "Best teams from my inventory" asked for six starters and at least twelve minutes, so who had only marked cards got no team at all.
+// This search starts with the measured teams (HFH.PTEAM: the best team of every card), puts one of your cards of the same position where one is
+// missing, lets all of them play a few of the same matches, the good ones more, and improves the best one round by round: other cards, places,
+// libero, substitutions, who attacks, which coach. A card with your values plays with them. One that is only marked (cardBare) counts as fully built,
+// like in the teams from "For you" (takeHub in cc/scantake.js), and so does the coach if you have saved none; a team with such cards stands for itself
+// (tab.solo), so this gear never becomes yours. The strongest teams of "For you" are among the starts (HFH.hubStarts): what it finds is never worse.
+const QT = {last: null, wait: false}, QT_STOP = {}, QT_NONE = {}, QT_KS = ['1', '2', '3', '4', '5', '6'], QT_RAR = {SP: 8, UR: 8, SSR: 4, SR: 1.5, R: 0.5, N: 0};
+//~X_UI.91
+// is the window there, or on its way (cc/scantake.js)? Then the tour and the news of a first visit wait for the next one
+const qtOpen = () => { try { return !!($('#qtDlg') || sessionStorage.getItem('hfh:quick')); } catch (e) { return false; } };
+// The window belongs to the lineup of "Mein Account": before another page, profile, account or game version opens (also from the menu of the Hub, which lies
+// outside of it), it closes. The search stops, and its best team so far is there when the window opens again
+function qtShut() { const d = $('#qtDlg'); if (d) { d.close(); d.dispatchEvent(new Event('close')); } }
+//~X_UI.92
 let aiAutoRes = null;
 // the same content gives the same text: order of the fields and empty ones do not count (opening a tab drops "memory: null")
 const aiPlain = x => !x || typeof x !== 'object' ? x : Array.isArray(x) ? x.map(aiPlain) : Object.fromEntries(Object.keys(x).filter(k => x[k] != null).sort().map(k => [k, aiPlain(x[k])]));
 const aiSame = (a, b) => JSON.stringify(aiPlain(a)) === JSON.stringify(aiPlain(b));
-//~X_UI.91
+//~X_UI.93
 // the analysis area again (when the wizard shows it); the focus moves only if it was inside the wizard
 function aiEvalDraw(focusSel) {
   if (S.tab !== 'coach' || AI.step !== AI_N - 1) return;
   const a = $('#ai'), had = a && document.activeElement && a.contains(document.activeElement);
   aiRedraw(had ? focusSel : null);
 }
-//~X_UI.92
+//~X_UI.94
 
 // One Simulate button (05.11.2026): the one under the court ("Simulieren" next to "Match starten"). Until then the
 // header had a second one. The number of simulations stands right next to it (06.11.2026, before in the header); the header
@@ -15853,7 +15912,7 @@ function renderResults() {
   // 17.12.2026 (hub only, keep with the next build): "Dieses Team verbessern" under the result opens the Team Coach with this team
   const icb = document.getElementById('impCtaBtn'); if (icb) icb.addEventListener('click', () => {
     // 23.12.2026: wer mehr Spieler hat als im Team stehen, landet gleich bei der Auswertung, und sie läuft los; die Schritte davor sind dann schon ausgefüllt
-    const own = Object.keys(S.roster).filter(id => ch(+id) && !allMembers().some(m => m.id === +id)).length >= 4;
+    const own = impOwn().filter(id => ch(id) && !allMembers().some(m => m.id === id)).length >= 4;
     AI.step = own ? AI_N - 1 : 0; store.set('aiStepK', AI_ORDER[AI.step]); setNav('coach'); if (own) aiStart();
   });
   const mwb = document.getElementById('modeWarnBtn'); if (mwb) mwb.addEventListener('click', () => { if (mwb.dataset.act === 'cc') setMode('cc'); else setOppPick('week'); save(); renderAll(); runSim(); });
@@ -15880,7 +15939,7 @@ HFH.soonView = function (tabs, opp) {
   const sig = JSON.stringify(tabs.map(t => [t.opp, t.key, t.at]));   // at too: the same team can stand for several points, and with each one the bonds change
   if (SOONV && SOONV.sig === sig) return false;
   if (!SOONV) {
-    const pr = S.profiles.best;
+    qtShut(); const pr = S.profiles.best;
     SOONV = {stash: {prof: S.prof, teams: S.teams, cur: S.cur, team: S.team, teamName: S.teamName, result: S.result, resultKey: S.resultKey, sel: S.sel, picking: S.picking,
       roster: S.roster, cheer: S.cheer, coll: S.coll, bstar: S.bstar, coachCfg: S.coachCfg, coaches: S.coaches, cc: clone(S.cc), oppBack: S.oppBack}};
     S.prof = 'best'; S.roster = pr.roster; S.cheer = pr.cheer; S.coll = pr.coll; S.bstar = pr.bstar; S.coachCfg = pr.coachCfg; S.coaches = pr.coaches;
@@ -16109,7 +16168,7 @@ const tutRect = x => { const l = Array.isArray(x) ? x : [x], rs = l.map(e => e.g
 const tutSeen = () => store.get('tutSeen', {}) || {};
 // the first visit of a page opens its tour by itself (not in automated browsers, the tests)
 function tutAuto(tab) {
-  if (store.get('tutOff', false) || navigator.webdriver || !TUT_TOURS[tab] || tutSeen()[tab] || TUT) return;
+  if (qtOpen() || store.get('tutOff', false) || navigator.webdriver || !TUT_TOURS[tab] || tutSeen()[tab] || TUT) return;
   setTimeout(() => { if (!S.modal && S.tab === tab && !TUT_SEEN_NOW.has(tab) && tutDa(tab)) tutOpen(tab); }, 450);
 }
 const TUT_SEEN_NOW = new Set();
@@ -16245,7 +16304,7 @@ setTimeout(() => { if (!S.result) { const keep = S.runs; S.runs = Math.min(+S.ru
 // the tour at the start, unless switched off with its box (and not in automated browsers, so the tests see the page)
 tutAuto(S.tab);
 // what is new since the last visit (after the tour check, so a first visit gets the tour and no popup)
-setTimeout(() => { if (!TUT && !S.modal && !document.getElementById('play')) newsPopup(); }, 600);
+setTimeout(() => { if (!TUT && !S.modal && !qtOpen() && !document.getElementById('play')) newsPopup(); }, 600);
 })();
 
 //~X_SOON.1 soon_data.js to soon.js: see data/soon.*.js
@@ -16444,6 +16503,18 @@ label.field.rng > span > .qh-btn { margin-right: auto; }
 .bt-sum { margin-right: auto; font-weight: 700; color: #fbe7a8; }
 @media (max-width: 520px) { .bt-specs { grid-template-columns: 1fr; } }
 .bt-sp > span:last-child { display: flex; flex-direction: column; }
+.bt-quick { margin-right: auto; }
+.qt-dlg .iv-db p { margin: 0; line-height: 1.45; }
+.qt-dlg .iv-dh h3 { margin: 0; flex: 1; min-width: 0; font: 700 17px/1.25 var(--f-display); color: #fff; }
+.qt-dlg [tabindex="-1"]:focus { outline: none; }
+.qt-res b { font: 700 24px/1.2 var(--f-display); color: #fbe7a8; }
+.qt-dlg .qt-note { padding: 10px 12px; border-radius: 10px; background: rgba(242, 201, 76, .10); border: 1px solid rgba(242, 201, 76, .45); }
+.qt-dlg .qt-note:empty { display: none; }
+.qt-jp { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px 12px; }
+.qt-nr { display: flex; align-items: center; gap: 8px; min-height: 40px; cursor: pointer; }
+.qt-box { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; padding: 10px 12px; border-radius: 10px; background: rgba(242, 201, 76, .10); border: 1px solid rgba(242, 201, 76, .45); }
+.qt-box p { margin: 0; flex: 1 1 200px; line-height: 1.4; }
+@media (max-width: 640px) { .qt-dlg .iv-df { padding-bottom: 26px; } }
 .bt-sp .svs, .bt-sp .svs span { flex-direction: row; }
 .mw-sk { margin: 4px 0 0; padding-left: 16px; font-size: 12px; }
 .mw-sk li { margin: 1px 0; }
@@ -16496,5 +16567,5 @@ label.field.rng > span > .qh-btn { margin-right: auto; }
 #play.flat #plExit { background: url(img/m2d/btn_stop.webp) center / 100% no-repeat; border-radius: 50%; }
 #play.flat.m3d .m2-pts { display: none; }
 </style>
-<script src="../peak/memwhy.js"></script><script src="../peak/teamwhy.js"></script><script src="teamshot.js?v=6"></script><script src="duell.js?v=1" defer></script><script src="scantake.js?v=7" defer></script><script src="konten.js?v=12" defer></script><script src="../com/lib.js?v=2" defer></script><script src="comtake.js?v=3" defer></script><script src="kontotake.js?v=13" defer></script><script src="sharetake.js?v=4" defer></script><script src="potplan.js?v=3" defer></script><script src="teamgear.js?v=4" defer></script><link rel="stylesheet" href="teamgear.css?v=2">
+<script src="../peak/memwhy.js"></script><script src="../peak/teamwhy.js"></script><script src="teamshot.js?v=6"></script><script src="duell.js?v=1" defer></script><script src="scantake.js?v=8" defer></script><script src="konten.js?v=13" defer></script><script src="../com/lib.js?v=2" defer></script><script src="comtake.js?v=4" defer></script><script src="kontotake.js?v=14" defer></script><script src="sharetake.js?v=4" defer></script><script src="potplan.js?v=3" defer></script><script src="teamgear.js?v=4" defer></script><link rel="stylesheet" href="teamgear.css?v=2">
 </body></html>
