@@ -136,7 +136,8 @@
       tz = `<div class="box hi row"><span>🐷 <b>${T('Worauf sparen?', 'What to save for?')}</b> ${R ? `CC: <b>${say(R.cc.plan, 1)}</b> · Peak: <b>${say(R.peak.plan, 0)}</b>` : T('rechnet …', 'working it out …')}</span><span class="sp"></span><button type="button" class="btn sm pri" data-go="#me/save">${T('Ganzer Plan', 'Full plan')}</button></div>`;
     } catch (e) { console.warn('save', e); }
     const oben = P.modus === 'peak' ? 'peak' : 'cc';   // was in den zwei Fragen gewählt wurde, steht oben. Umschalten geht hier
-    const kopf = head1 + imp + tz + `<div class="row" style="margin:4px 0 8px">${regSeg()}<span class="seg" role="group" aria-label="${T('Was steht oben?', 'What comes first?')}">${[['cc', 'CC'], ['peak', 'Peak']].map(([k, t]) => `<button type="button" data-modus="${k}" class="${k === oben ? 'on' : ''}" aria-pressed="${k === oben}">${t}</button>`).join('')}</span><label class="chk"><input type="checkbox" id="nrChk"${P.nr ? ' checked' : ''}> ${T('N- und R-Karten zählen als vorhanden', 'Count N and R cards as owned')}</label><span class="sp"></span><span class="small muted">${n} ${T('Karten', 'cards')}${wer} · <a href="#" data-go="#scan/account">${T('ändern', 'edit')}</a></span></div>` + nurJapan(reg, src);
+    const seit = HFHMeSeit.kasten(A, { reg, O, alle: src.alle, nr: P.nr, wer: k && !k.frage ? k.name : '', pk });   // was seit dem letzten Besuch anders ist (me/seit.js)
+    const kopf = head1 + imp + seit + tz + `<div class="row" style="margin:4px 0 8px">${regSeg()}<span class="seg" role="group" aria-label="${T('Was steht oben?', 'What comes first?')}">${[['cc', 'CC'], ['peak', 'Peak']].map(([k, t]) => `<button type="button" data-modus="${k}" class="${k === oben ? 'on' : ''}" aria-pressed="${k === oben}">${t}</button>`).join('')}</span><label class="chk"><input type="checkbox" id="nrChk"${P.nr ? ' checked' : ''}> ${T('N- und R-Karten zählen als vorhanden', 'Count N and R cards as owned')}</label><span class="sp"></span><span class="small muted">${n} ${T('Karten', 'cards')}${wer} · <a href="#" data-go="#scan/account">${T('ändern', 'edit')}</a></span></div>` + nurJapan(reg, src);
     // CC
     let h = `<h2>🏐 ${T('Deine besten Club-Contest-Teams', 'Your best Club Contest teams')}</h2>`;
     if (cp.best) {
@@ -788,7 +789,7 @@
   document.querySelector('.snav').addEventListener('click', e => { const b = e.target.closest('[data-tab]'); if (b) showPage(b.dataset.tab); });
   const mod = () => MODS.find(m => m.id === cur);
   document.addEventListener('click', e => {
-    const m = mod(); if (m && m.click && m.click(A, e) || cur === 'for-you' && HFHMeStart.click(A, e)) return;
+    const m = mod(); if (m && m.click && m.click(A, e) || cur === 'for-you' && (HFHMeStart.click(A, e) || HFHMeSeit.click(A, e))) return;
     if (e.target.closest('[data-club-region]') && !lbWeek) lbWeek = 'now';
     const g = e.target.closest('[data-go]'); if (g) { e.preventDefault(); go(g.dataset.go); return; }
     const rg = e.target.closest('[data-reg]'); if (rg) { P.reg = rg.dataset.reg; P.regT = Date.now(); fest = true; saveP(); PAGES[cur](); return; }
