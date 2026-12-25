@@ -1,5 +1,6 @@
 /* Fly High Hub – global search (command palette). Vanilla JS, no dependencies.
    Index: search/index.json (built by tools/search/build-index.cjs), fetched lazily on first open.
+   Direkte Antworten: search/antworten.json (25.12.2026). Wer „Pity“ oder „Wie viele Kopien für R4?“ tippt, liest die Antwort gleich oben, statt nur Seiten zu finden.
    API: window.HFHSearch = { open(q?), close(), addPages(list), setPageFilter(fn), setRecent(fn), onPick(cb), onMore(cb), setLang(l) }  – see search/README.md */
 (function () {
   "use strict";
@@ -11,18 +12,19 @@
   })();
   const url = (rel) => { try { return new URL(rel, SRC).href; } catch (e) { return rel; } };
   const INDEX_URL = url("index.json");
+  const ANTW_URL = url("antworten.json");
   const CSS_URL = url("search.css");
   const imgUrl = (p) => url("../" + p); // index img paths are relative to the site root
 
   // ---------- texts
   const TX = {
     de: { ph: "Spieler, Memories, Events suchen …", label: "Suche", none: "Nichts gefunden für", load: "Lade Suchindex …", fail: "Suchindex konnte nicht geladen werden.",
-      hint: "Tippe einen Namen – z. B. Hinata, Oikawa, Monsterschnell oder Battle Pass.", keys: "↑↓ wählen · Enter öffnen · Esc schließen", close: "Schließen",
-      g: { recent: "Zuletzt geöffnet", page: "Seiten", player: "Spieler", memory: "Memories", coach: "Coaches", school: "Schulen", bond: "Bonds", event: "Events", banner: "Banner" }, more: (n) => "+" + n + " weitere",
+      hint: "Tippe einen Namen oder frag nach einem Wort, z. B. Hinata, Pity oder Resonanz.", keys: "↑↓ wählen · Enter öffnen · Esc schließen", close: "Schließen",
+      quelle: "Aus den Spieltabellen und echten Matches", mehr: "Mehr dazu", g: { antwort: "Kurz erklärt", recent: "Zuletzt geöffnet", page: "Seiten", player: "Spieler", memory: "Memories", coach: "Coaches", school: "Schulen", bond: "Bonds", event: "Events", banner: "Banner" }, more: (n) => "+" + n + " weitere",
       wiki: (q) => "Im Wiki nach „" + q + "“ suchen", wikiS: "Findet auch Skills und Exercising-Fragen" },
     en: { ph: "Search players, memories, events …", label: "Search", none: "No results for", load: "Loading search index …", fail: "Could not load the search index.",
-      hint: "Type a name – e.g. Hinata, Oikawa, Freak Quick or Battle Pass.", keys: "↑↓ select · Enter open · Esc close", close: "Close",
-      g: { recent: "Recently opened", page: "Pages", player: "Players", memory: "Memories", coach: "Coaches", school: "Schools", bond: "Bonds", event: "Events", banner: "Banners" }, more: (n) => "+" + n + " more",
+      hint: "Type a name or ask about a word, e.g. Hinata, pity or resonance.", keys: "↑↓ select · Enter open · Esc close", close: "Close",
+      quelle: "From the game tables and real matches", mehr: "More about it", g: { antwort: "In short", recent: "Recently opened", page: "Pages", player: "Players", memory: "Memories", coach: "Coaches", school: "Schools", bond: "Bonds", event: "Events", banner: "Banners" }, more: (n) => "+" + n + " more",
       wiki: (q) => "Search the wiki for “" + q + "”", wikiS: "Finds skills and Exercising questions too" }
   };
   const ORDER = ["page", "player", "memory", "coach", "school", "bond", "event", "banner"];
@@ -104,6 +106,8 @@
       .then((r) => { if (!r.ok) throw new Error("HTTP " + r.status); return r.json(); })
       .then((arr) => { DATA = (Array.isArray(arr) ? arr : []).map((e, i) => { e._i = i; return prep(e); }); })
       .catch(() => { failed = true; })
+      // Fehlt die Datei mit den Antworten, sucht die Suche wie bisher
+      .then(() => fetch(ANTW_URL, { credentials: "same-origin" })).then((r) => (r.ok ? r.json() : [])).then((l) => { ANTW = l.map((a) => Object.assign(a, { _x: words(a.x) })); }).catch(() => {})
       .then(() => { loading = null; if (isOpen) render(); });
     return loading;
   }
@@ -131,6 +135,22 @@
     // groups ordered by their best hit (rounded so near-equal groups keep the fixed order: pages first)
     out.sort((a, b) => Math.round(b.top / 5) - Math.round(a.top / 5) || oi(a.k) - oi(b.k));
     return out;
+  }
+
+  // ---------- direkte Antworten
+  // Ein Eintrag passt, wenn jedes Wort der Frage, das etwas bedeutet, eins seiner Stichwörter ist (oder der Anfang davon, ab drei Buchstaben). Ein Name wie „Hinata“ findet so nie eine Antwort
+  let ANTW = [];
+  const LEER = new Set(("was ist sind ein eine einen der die das den dem des wie viel viele oft lange hoch macht bringt bedeutet heisst fur im in am zu und oder ich du man mein meine brauche braucht kann mit von bei gibt es welche welcher welches wann warum wo geht karte karten " +
+    "what is are a an the how many much often long does do i you my need needs can to of for in on and or with it mean means which when why where get work works there card cards").split(" "));
+  function antwort(q) {
+    const alle = words(q), toks = alle.filter((w) => !LEER.has(w)); if (!toks.length) return [];
+    const trifft = (t, w) => w === t ? 3 : t.length >= 3 && w.startsWith(t) ? 2 : t.length >= 5 && near(t, w) ? 1 : 0, L = [];
+    for (const a of ANTW) {
+      let sum = 0; for (const t of toks) { const p = a._x.reduce((m, w, i) => Math.max(m, trifft(t, w) - i / 100), 0); if (p <= 0) { sum = 0; break; } sum += p; }
+      if (sum) L.push([sum, a]);
+    }
+    L.sort((x, y) => y[0] - x[0]);
+    return L.slice(0, 1).map((x) => x[1]);
   }
 
   // ---------- UI
@@ -202,6 +222,11 @@
       if (!groups.length && !DATA && !failed && !loading) load();
     }
     flat = []; let html = "";
+    const A = antwort(q);
+    for (const a of A) {
+      const x = a[lang], i = a.h ? flat.push({ k: "page", h: a.h, de: a.de[0], en: a.en[0] }) - 1 : -1;
+      html += `<div class="hfhs-grp"><div class="hfhs-gh" role="presentation">${esc(t.g.antwort)}</div><div class="hfhs-antw${i < 0 ? "" : " hfhs-opt"}"${i < 0 ? "" : ` role="option" id="hfhs-o${i}" data-idx="${i}" aria-selected="false"`}><b>${esc(x[0])}</b><p>${esc(x[1])}</p><small>${esc(t.quelle)}${i < 0 ? "" : ` · <u>${esc(t.mehr)}</u>`}</small></div></div>`;
+    }
     for (const g of groups) {
       const gid = "hfhs-g" + (++uid);
       const more = !g.all && g.total > g.items.length ? `<span class="hfhs-more">${esc(t.more(g.total - g.items.length))}</span>` : "";
@@ -212,13 +237,14 @@
       }
       html += "</div>";
     }
+    const erste = A.length && A[0].h && flat.length > 1 ? 1 : 0;   // Enter öffnet wie bisher den ersten Treffer, nicht die Antwort: Die ist schon gelesen. Gibt es keinen, öffnet es die Seite zur Antwort
     // Skills und Exercising-Fragen kennt nur die Suche des Wikis, sie lädt dafür eigene Daten: mit demselben Wort dort weitersuchen
     if (moreCb && norm(q)) { const i = flat.push({ _q: q.trim() }) - 1; html += `<div class="hfhs-opt hfhs-wiki" role="option" id="hfhs-o${i}" data-idx="${i}" aria-selected="false"><span class="hfhs-badge">📖</span><span class="hfhs-txt"><span class="hfhs-t">${esc(t.wiki(q.trim()))}</span><span class="hfhs-s">${esc(t.wikiS)}</span></span></div>`; }
     list.innerHTML = html;
-    list.hidden = !flat.length;
-    status.hidden = !status.textContent;
+    list.hidden = !flat.length && !A.length;
+    status.hidden = !status.textContent || (A.length && !loading);
     root.classList.toggle("hfhs-empty", !norm(q));
-    setActive(flat.length ? (active >= 0 && active < flat.length ? active : (norm(q) ? 0 : -1)) : -1, false);
+    setActive(flat.length ? (active >= 0 && active < flat.length ? active : (norm(q) ? Math.min(erste, flat.length - 1) : -1)) : -1, false);
   }
   function setActive(i, scroll) {
     const prev = list.querySelector('[aria-selected="true"]'); if (prev) prev.setAttribute("aria-selected", "false");
