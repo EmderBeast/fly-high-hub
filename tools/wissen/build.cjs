@@ -9,7 +9,7 @@
 // Von Hand gepflegt: fest/*.md (Texte) und web-regeln.md (Regeln des Web-Chats).
 "use strict";
 const fs = require("fs"), path = require("path"), crypto = require("crypto");
-const HUB = path.resolve(__dirname, "../.."), CHAT = path.join(HUB, "chat-api");
+const HUB = path.resolve(__dirname, "../.."), CHAT = path.join(HUB, "chat-api"), { RULES, old } = require("../../hub/genau.js");
 const read = (...p) => fs.readFileSync(path.join(HUB, ...p), "utf8").replace(/\r/g, "");
 const fest = (f) => read("tools", "wissen", "fest", f).trim();
 
@@ -49,9 +49,9 @@ for (const post of JSON.parse(read("discord", "content.json")).forums["top-teams
   const keys = `best cc team club contest ${reg} ${reg === "JP" ? "japan" : ""} vs against ${opp} ${OWN[m[2]]} team lineup subs coach memories potentials settings replacement`.toLowerCase();
   const join = (list) => list.map(([t, d]) => `${t.replace(/^\P{L}+/u, "")}:\n${d}`).join("\n");
   teamChunks.push({ kind: "cc-team", max: 9000, title: `Best CC team ${reg} vs ${opp} (own specialty ${OWN[m[2]]}): lineup and settings`, keys,
-    text: `The ${name} of the CC simulator ${cc.version}, everything fully built. Page: https://fly-high-hub.pages.dev/#cc/meta\n${join(rest)}\nCoach: ${coach}.${extra.pasOf(co)}` });
+    text: `The ${name} of the CC simulator (${cc.gemessen(`b_${m[1]}_${m[2]}`)}), everything fully built. Page: https://fly-high-hub.pages.dev/#cc/meta\n${join(rest)}\nCoach: ${coach}.${extra.pasOf(co)}` });
   teamChunks.push({ kind: "cc-team", max: 7000, title: `Best CC team ${reg} vs ${opp}: why it works`, keys: `${keys} why works reason skills`,
-    text: `Why the ${name} works (CC simulator ${cc.version}):\n${inGame(join(why))}` });
+    text: `Why the ${name} works (CC simulator ${cc.stand}):\n${inGame(join(why))}` });
   const ts = stand.cc(m[1], m[2]);
   if (ts) {
     // Der Eintrag mit der Aufstellung selbst bleibt, wie er ist: Die Suche gibt zusammen höchstens etwa 16 000 Zeichen zurück, und neben einer
@@ -170,6 +170,16 @@ chunks.push(...require("./glossar.cjs")({ chars: raw.characters }));
 // Einsteigerfragen: Resonance Swap, wie viele Karten es gibt
 chunks.push(...require("./grundfragen.cjs")({ hub: HUB, raw, release: wiki.release, made: wiki.relMade, nm: extra.nm }));
 chunks.push(...swaps);
+// Gemessene Zahlen nennen die Fassung des Simulators, mit der sie gemessen sind. Liegt sie vor den letzten neuen Regeln (RULES in hub/genau.js), steht das gleich dahinter, hier an einer Stelle für alle
+// Einträge: bei jeder Fassung einmal (CC und Peak sind oft getrennt gemessen). Nicht, wo eine Fassung etwas anderes heißt (Änderungsprotokoll, geprüfte Regeln, Videos, Wochenbericht, „Wie genau ist der
+// Simulator?“) und wo cc.cjs oder extra.cjs in derselben Zeile schon mehr dazu sagen
+for (const c of chunks) if (!/^(changelog|finding|mechanic|video|report|accuracy)/.test(c.kind)) {
+  const da = new Set();
+  c.text = String(c.text || "").replace(/\b(4\.\d+\.\d{1,3})\b(?: \((?:\d{4}-\d\d-\d\d|\d\d\.\d\d\.\d{4})\)|, (?:\d{4}-\d\d-\d\d|\d\d\.\d\d\.\d{4}|\d{1,2} [A-Z][a-z]+ \d{4}))?/g, (m, ver, i, alles) => {
+    if (da.has(ver) || !old(ver)) return m; da.add(ver);
+    return /^.{0,80}new rules/.test(alles.slice(i + m.length)) ? m : `${m}, before the new rules of ${RULES}`;
+  });
+}
 const SITE = "https://fly-high-hub.pages.dev/";
 for (const c of chunks) {
   c.text = String(c.text || "").replace(/https:\/\/claude\.ai\/artifact\/Hzk2J5V4nWn73TZ7fp58Mx/g, SITE);

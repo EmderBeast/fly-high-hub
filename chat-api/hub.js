@@ -49,6 +49,8 @@ const words = (s) => norm(s).split(/[\s-]+/).filter(Boolean);
 const ofVersion = (l, w) => l.filter((p) => p.v.length && p.v.every((x) => w.includes(x)));
 export const bare = (H, t) => (/s$/.test(t) && !H._names.has(t) && H._names.has(t.slice(0, -1)) ? t.slice(0, -1) : t);
 const LATEST = /\b(latest|newest|recent|recently|lately|last|neueste|neuesten|letzte|letzten|zuletzt)\b|\bwhat s new\b|\bwhats new\b|\b(was|gibt) .*\bneue?s?\b|\bneuerungen\b/;
+// Das Änderungsprotokoll des Simulators: "last" zählt nur vor Update, Version und Ähnlichem. "How long does cc morale last", "for the last set" und "the last SP banner" meinen es nicht
+const NEWLOG = /\b(latest|newest|recent|recently|lately|neueste|neuesten|zuletzt)\b|\b(last|letzte[nrs]?) (\w+ ){0,2}(updates?|patch(es)?|versions?|chang\w+|aenderung\w*|neuerung\w*|news|weeks?|wochen?|days|tagen?)\b|\bwhat s new\b|\bwhats new\b|\b(was|gibt) .*\bneue?s?\b|\bneuerungen\b/;
 const NEWC = /\b(new|neue[nrs]?) ((sp |ur |ssr )?(cards?|characters?|banners?|karten?|charaktere?|memor(y|ies|ys))|sp|ur|ssr)\b|\b(cards?|characters?|karten|charaktere) (are|sind) (new|neu)\b/;
 const GAMEW = /\b(game|spiel|patch|global|japan|jp|characters?|charaktere?|cards?|karten?|banners?)\b/;
 const VIDEO = /\b(videos?|clips?)\b/;
@@ -1174,7 +1176,7 @@ export function searchWiki(DATA, query, max = 5, now = new Date()) {
     // Bei gleichem Treffer die neuere Version zuerst: Sie gilt
     if (c.kind === "changelog") sc -= 12 + 0.01 * c._new;
     // "latest / newest / what's new": die neuesten Versionen zuerst
-    if (c.kind === "changelog" && LATEST.test(q)) sc += Math.max(0, 30 - 6 * c._new);
+    if (c.kind === "changelog" && NEWLOG.test(q)) sc += Math.max(0, 30 - 6 * c._new);
     // "What's new in the game?", "Welche Karten sind neu in Global?": der Stand des letzten Updates im Spiel
     if (c.kind === "update" && ((LATEST.test(q) && GAMEW.test(q)) || NEWC.test(q))) sc += 40;
     res.push([sc, c]);

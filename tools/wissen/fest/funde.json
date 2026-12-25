@@ -249,7 +249,7 @@
       "proof": "Recorded matches store both results separately. Kita (Fireworks Festival) can never be critical, and his receives were still PERFECT.",
       "more": [
         "\"When he lands a PERFECT receive\" looks at the quality, \"on a critical receive\" looks at the crit. Awareness and Reflex raise the crit chance.",
-        "The simulators simplify this and treat every critical contact as PERFECT. Cards that need a PERFECT can therefore be a bit too strong or too weak there."
+        "The simulators keep both apart too since version 4.63.327: a set follows the quality of the receive, and an attack takes over the quality of the set. Before that every critical contact counted as PERFECT, so numbers stored earlier rate cards that need a PERFECT too high, for example Resonance IV of Lev (Term-End)."
       ],
       "keys": "perfect critical crit difference same quality bad normal receive reflex awareness chance krit kritisch unterschied qualität",
       "ask": [
@@ -477,6 +477,7 @@
         "The way: 2 goes to 1, 1 to 6, 6 to 5, 5 to 4, 4 to 3, 3 to 2. Opposite spots (diagonals): 1 and 4, 2 and 5, 3 and 6.",
         "So in the Club Contest put a strong server on spot 1, and the main attacker and the blockers where they should stay the whole match. Some teams give the first point away on purpose to rotate exactly once.",
         "In Peak the ball changes sides more often, so the team rotates several times. Who serves first there is not written anywhere, the simulator lets the challenger serve.",
+        "Recorded matches: the 3rd to 5th serve run of a team was served by the player from the 3rd to 5th spot in 110 of 110 cases. The simulator rotates at every point won on the opponent's serve since version 4.63.327, before that only after a lost first point.",
         "\"Server Pre-Setting\": a bench player of the same position serves for a starter and goes back as soon as the opponent scores. It does not use a substitution in the simulator.",
         "In the Infinite Challenge the opponent serves first in the fifth and last match of most series, in the first four never. Some school stages start with his serve too."
       ],
@@ -1685,10 +1686,10 @@
       "title": "How much Team Morale does the bond Blazing Beach give per round: +3 or +9?",
       "answer": "A flat +3 at the end of each rally, no matter how many Blazing Beach players are on the court. The text reads like +3 per player, up to 18. But the game counts a team mark that these players set, and this mark does not stack. By the table Ushijima (Blazing Beach) has to be on the court.",
       "sure": "strong",
-      "proof": "Game table, the same in Global and Japan. In recorded matches with two or three Blazing Beach players on the court the mark stayed at 1 in 226 of 226 cases, while similar marks that may stack count up. The line \"Bond +3\" itself is only known from a player's screenshot: no recorded match had all three bond players yet.",
+      "proof": "Game table, the same in Global and Japan. In recorded matches the mark stayed at 1 in 1,106 of 1,106 rallies, also with two or three Blazing Beach players on the court (226 of 226 cases), while similar marks that may stack count up. The line \"Bond +3\" itself is only known from a player's screenshot: no recorded match had all three bond players yet.",
       "more": [
         "The bond needs Ushijima, Shirabu and Hanamaki, all three as (Blazing Beach).",
-        "The simulator still adds 3 per bond player on the court, so up to +9. In test teams with all three that changes the Club Contest score by −1.1 to +0.2 % and the Peak win rate by at most 0.8 points, so it decides nothing.",
+        "The simulator does it like this since version 4.63.327 (before that it added 3 per bond player on the court, so up to +9). In test teams with all three that changes the Club Contest score by −1.1 to +0.2 % and the Peak win rate by at most 0.8 points, so it decides nothing.",
         "It looks like an oversight of the game and can change with an update.",
         "A recorded match with all three in the starting lineup would prove it: https://fly-high-hub.pages.dev/client/tests/"
       ],
@@ -1751,7 +1752,7 @@
         "How the Receive team works: Bokuto (School Festival) moves to position 3, Konoha (School Festival) starts on position 1, and Yamaguchi comes in for Konoha after rally 5. Bokuto only loses about 13M (534M → 521M), Yamaguchi adds about 99M with 6 serves, and Konoha keeps buffing from the bench. Against Block he only comes in after rally 8 and serves 3 times, so there is no gain.",
         "Only swapping him onto position 1 of the bench team is worse than the bench (Bokuto loses 58 to 100M there). The gain needs a team built for it.",
         "How his stacks work (game table and three recorded Japan matches): with fewer than 5 [Effort] stacks at the end of a round the stacks are counted but stay, and count again next round. In one match 3 stacks became 15 counted.",
-        "Also proven there, but not in the simulator yet: on the bench he gains [Effort] from opponent Ults too (10 of 28 stacks came from the opponent). With the Ults the Club Contest boss used in 254 recorded Global matches (1 to 3 per round in the first six rounds) the server team is +19 % (Receive), +13 % (Power), +10 % (Quick) and +2 % (Block) ahead at max skills.",
+        "Also proven there: on the bench he gains [Effort] from opponent Ults too (10 of 28 stacks came from the opponent). The simulator counts them since version 4.63.327, the other numbers of this entry were measured before that. With the Ults the Club Contest boss used in 254 recorded Global matches (1 to 3 per round in the first six rounds) the server team is +19 % (Receive), +13 % (Power), +10 % (Quick) and +2 % (Block) ahead at max skills.",
         "Resonance, server team against bench team; the higher value has the copies in his third skill. Resonance II: Receive +4 to +7 %, Power −4 to 0 %, Quick −6 to −4 %, Block −7 to −4 %. Resonance IV: Receive +12 to +15 %, Power +5 to +9 %, Quick +3 to +6 %, Block −3 to 0 %. Counting the opponent Ults adds 1 to 3 points.",
         "On the bench Resonance I gives nothing, and Resonance III and higher add nothing to Resonance II. The higher steps only count while he is on the court.",
         "Global card pool at his release, Global values, max skills: server team against bench team +10 % (Receive), +12 % (Power), +16 % (Quick), +3 % (Block); with opponent Ults counted +14, +16, +20, +6 %. The bench teams of this card pool were searched less thoroughly, so the Power and Quick gaps may shrink.",
@@ -4266,6 +4267,44 @@
         "was ist Attack Tempo"
       ],
       "must": "awareness"
+    },
+    {
+      "id": "new-rules-and-stored-numbers",
+      "date": "2026-12-25",
+      "title": "Why does a best team score less in the simulator than the stored number beside it?",
+      "answer": "The stored numbers are older than the rules. Since simulator 4.63.327 ten rules and eleven memory effects seen in recorded matches are on. With them the four best Global Club Contest teams score about 8 to 11 % less, the Japanese ones between 8 % less and 5 % more. Each stored number names the version it was measured with. They will be measured again later.",
+      "sure": "sim",
+      "prompt": false,
+      "card": false,
+      "proof": "200 Club Contest matches per best team, the same ones with and without the new rules, and the whole Peak meta ranking once with them.",
+      "more": [
+        "Change per best team: Global Receive −10.8 %, Power −8.1 %, Quick −9.1 %, Block −7.9 %. Japan Receive −6.0 %, Power −3.1 %, Quick −8.3 %, Block +5.0 %.",
+        "Peak: the best teams mostly win or hold 4 to 11 points less than the stored number. In Global the same teams stay in front, in Japan a few swap places. Hinata (Sakura) loses the most: his S3 no longer counts a free ball as a critical receive.",
+        "The biggest change: a PERFECT is a result of its own now and no longer the same as a critical hit. Resonance IV of Lev (Term-End) counts fewer PERFECT touches that way.",
+        "Whether another team is the best one now has not been searched yet.",
+        "Every new rule can be switched off on the page with the simulator rules: https://fly-high-hub.pages.dev/#cc/rules"
+      ],
+      "keys": "new rules old rules stored number old number before the new rules measured with simulator version 4.63.327 4.63.322 lower score less points fewer points than shown differs best team outdated neue regeln alte zahl gespeicherte zahl gemessen veraltet weniger punkte",
+      "weak": "new old rules rule regeln regel version number numbers score less points lower best team shown measured before simulator weniger punkte neue neuen alte zahl gemessen",
+      "phrases": [
+        "when i simulate",
+        "if i simulate",
+        "than the page says",
+        "than the page shows",
+        "before the new rules",
+        "new simulator rules",
+        "als daneben steht",
+        "als auf der seite steht",
+        "vor den neuen regeln"
+      ],
+      "ask": [
+        "What does measured with simulator 4.63.322, before the new rules mean?",
+        "Why are the stored numbers higher than what I get when I simulate?",
+        "Are the stored numbers outdated after the new simulator rules?",
+        "Why do I get fewer points than the page says?",
+        "Was heißt: Gemessen mit Simulator 4.63.322, vor den neuen Regeln?"
+      ],
+      "must": "rule|regel"
     }
   ]
 }

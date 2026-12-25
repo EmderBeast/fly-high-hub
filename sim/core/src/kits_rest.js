@@ -45,13 +45,19 @@ K[1109] = k => {
 // ---------------------------------------------------------------- Toru Oikawa (UR)
 K[1201] = k => {
   const p = k.p, sim = k.sim, P = k.P;
-  let at = 0, r2 = 0;
-  k.aura({stat: 'Awareness', val: () => at * P('S1', 3), who: () => true});
+  // [Attack Tempo] is ONE counter of the team in the game (buff 121, one Awareness aura): this S1, his memory and the bond with Iwaizumi add to
+  // it, his S3 takes from it (captures: the bonus of the memory comes at 6 stacks, S3 takes 6 of them, the bond gives its 2 to the same
+  // counter 11 of 11 times). With the second half of his memory (rule m231201Tempo) all of them use sim.attackTempo and this aura
+  // counts it for everybody (sim.tempoOne). Without that memory his stacks stay his own as before
+  let own = 0, r2 = 0;
+  const one = sim.tempoOne = !!sim.cc.m231201Tempo && sim.players.some(q => q.cfg.memory && q.cfg.memory.id === 231201);
+  const tempo = () => one ? Math.min(P('S1', 4), sim.attackTempo || 0) : own, setTempo = n => { if (one) sim.attackTempo = n; else own = n; };
+  k.aura({stat: 'Awareness', val: () => tempo() * P('S1', 3), who: () => true});
   // Attack Tempo only comes and goes while he is on the court (up to 4.36.2 also from the bench)
-  k.on('action', a => { if (p.onCourt && isSpike(a) && a.crit) at = Math.min(P('S1', 4), at + P('S1', 2)); });
+  k.on('action', a => { if (p.onCourt && isSpike(a) && a.crit) setTempo(Math.min(P('S1', 4), tempo() + P('S1', 2))); });
   k.aura({stat: 'Strength', val: P('S2', 2), who: q => q.specialty.includes('power'), when: () => p.onCourt});
   k.aura({stat: 'Awareness', val: P('S3', 1), who: () => true, when: () => p.onCourt || p.everOnCourt});   // 4.63.247: a set buff (12013113) that stays after he is subbed out
-  k.on('preAction', a => { if (p.onCourt && isPower(a) && a.isSkill && at >= P('S3', 2)) { at -= P('S3', 2); a.forceCrit = true; if (k.has('R2')) r2 = Math.min(P('R2', 2), r2 + 1); } });   // 4.63.246: one stack per consumption (12015211, Limit 5); before +6 at once
+  k.on('preAction', a => { if (p.onCourt && isPower(a) && a.isSkill && tempo() >= P('S3', 2)) { setTempo(tempo() - P('S3', 2)); sim.tempoUsed = true; a.forceCrit = true; if (k.has('R2')) r2 = Math.min(P('R2', 2), r2 + 1); } });   // 4.63.246: one stack per consumption (12015211, Limit 5); before +6 at once
   if (k.has('R2')) { k.self('oiR2', 'Serve', P('R2', 0)); k.aura({stat: 'Power', val: () => r2 * P('R2', 1), who: () => true}); }
   const js = k.sk('S4');
   if (js) js.before = a => { k.self('oiS4', 'Awareness', P('S4', 2), {dur: {touch: 1}, replace: true}); a.critStr = (a.critStr || 0) + P('S4', 3); };
@@ -76,7 +82,9 @@ K[1301] = k => {
   }
   k.self('kuS3', 'Block', P('S3', 1));
   k.on('preAction', a => { if (a.actor === p && a.type === 'block' && k.has('R4')) a.bonus.push({ref: 'Block', pct: P('R4', 0)}); });
-  k.on('action', a => { if (a.actor === p && a.type === 'block' && (a.crit || k.has('R4'))) sim.oppDebuff('front', 'kuEnrage', 8); });   // 4.63.246: [Enrage] lasts 8 net crossings (buff 1111); before 2
+  // S3: [Enrage] when his block is PERFECT = sends the ball back (13013121 OwnFormulaResult 6 = 3; captures: a critical block that was only touched gave
+  // none, a block without a critical hit that went back gave it), with R4 at every block of his. 4.63.246: it lasts 8 net crossings (buff 1111); before 2
+  k.on(HFH.touchEvt(sim), a => { if (a.actor === p && a.type === 'block' && (HFH.isPerfect(sim, a) || k.has('R4'))) sim.oppDebuff('front', 'kuEnrage', 8); });
   const rb = k.sk('S4'); if (rb) rb.before = a => { if (sim.oppHasDebuff('front')) a.bonus.push({ref: 'Block', pct: P('S4', 2)}); };
   p.spikeSub = 'quick';
 };
@@ -102,8 +110,8 @@ K[1704] = k => {
   k.on('subIn', e => { if (e.p === p) sim.addMorale(P('S1', 1)); });
   k.on('action', () => { if (p.onCourt) sim.addMorale(P('S1', 2)); });
   // Fired Up and Down Mode only while he is on the court (otherwise his R2 would buff the team from the bench)
-  k.on('awaken', () => { if (!p.onCourt) return; sim.awakenPctOverride = P('S1', 3); sim.awakening = P('S1', 4); fired = true; down = false; });
-  k.on('awakenEnd', () => { sim.awakenPctOverride = null; if (fired) { fired = false; down = true; } });
+  k.on('awaken', () => { if (!p.onCourt) return; sim.awakenPctOverride = P('S1', 3); sim.awakening = P('S1', 4); fired = true; down = false; p.st.firedUp = true; });
+  k.on('awakenEnd', () => { sim.awakenPctOverride = null; p.st.firedUp = false; if (fired) { fired = false; down = true; } });
   k.on('turnEnd', () => { down = false; });
   k.aura({stat: 'Power', val: () => (fired ? P('S3', 1) : 0), who: q => q === p});
   k.aura({stat: 'Strength', val: () => (fired ? P('S3', 2) : 0), who: q => q === p});
@@ -124,16 +132,16 @@ K[2301] = k => {
   const p = k.p, sim = k.sim, P = k.P;
   const AG = 'naAg'; const ag = () => sim.stacks(p, AG + ':Power');
   const addAg = n => { if (k.has('R4')) n += P('R4', 0); k.self(AG, ['Power', 'Receive'], P('S1', 2), {max: P('S1', 3), add: n}); };
-  k.on('action', a => { if (p.onCourt && a.crit) addAg(P('S1', 1)); });
+  k.on(HFH.touchEvt(sim), a => { if (p.onCourt && HFH.isPerfect(sim, a)) addAg(P('S1', 1)); });
   if (k.has('R2')) k.aura({stat: 'Strength', val: () => P('R2', 0) * ag(), who: q => q === p});
   const hr = k.sk('S2');
-  if (hr) hr.before = a => { a.bonus.push({ref: 'Receive', pct: P('S2', 2) * ag()}); if (sim.lastReceiveQ === 'PERFECT') a.forceCrit = true; };
+  if (hr) hr.before = a => { a.bonus.push({ref: 'Receive', pct: P('S2', 2) * ag()}); if (sim.lastReceiveQ === 'PERFECT') HFH.forcePerfect(sim, a); };
   k.on('preAction', a => {
     if (a.actor !== p) return;
     const n = ag();
     if ((a.type === 'receive' || isSpike(a)) && n > P('S3', 1)) a.forceCrit = true;
     if (isSpike(a) && n > P('S3', 3)) { a.extra.ignoreBlock = true; a.bonus.push({ref: 'Power', pct: P('S3', 4)}); }
-    if (k.has('R4') && isSpike(a) && sim.pendingSet && sim.pendingSet.crit) a.critStr = (a.critStr || 0) + P('R4', 1);
+    if (k.has('R4') && isSpike(a) && HFH.isPerfect(sim, sim.pendingSet)) a.critStr = (a.critStr || 0) + P('R4', 1);
   });
   const vam = k.sk('S4');
   if (vam) {
@@ -274,7 +282,7 @@ K[2606] = k => {
   k.on('preAction', a => { if (a.actor === p && a.type === 'serve') k.self('hgS1a', 'Awareness', P('S1', 1), {dur: {touch: 1}, replace: true}); });
   k.on('action', a => { if (p.onCourt && a.type === 'block') k.buff(a.actor, 'hgSys', 'Basic', P('S1', 3) + (a.actor === p ? P('S1', 5) : 0), {max: P('S1', 4), add: P('S1', 2)}); });
   k.on('score', () => { for (const q of sim.players) sim.removeBuff(q, 'hgSys'); });
-  let ib = 0;
+  let ib = 0; sim.immovable = () => ib;   // for his own memory (rule m222606Wall)
   k.on('nc', () => { if (p.onCourt) ib += P('S3', 1); });
   k.on('blockStart', ctx => {
     if (!p.onCourt) return;

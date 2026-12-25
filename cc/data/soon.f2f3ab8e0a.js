@@ -481,7 +481,7 @@ function setStep(v, box) {
 
 function upHtml(part) {
   const up = COMING.filter(id => CH[id]);
-  const head = `<div class="panel cs-up-intro"><p>${L.intro(CH[LAST] ? CH[LAST].name : String(LAST))}</p>${newerHtml(opp)}</div>`;
+  const head = `<div class="panel cs-up-intro"><p>${L.intro(CH[LAST] ? CH[LAST].name : String(LAST))}</p>${HFHGenau.old(SD.ver) ? `<p>${HFHGenau.html.old(SD.ver, 'cc')}</p>` : ''}${newerHtml(opp)}</div>`;
   const tl = part ? stepHtml(true) : tabsHtml() + stepHtml();
   if (part === 'top') return head + tl;
   if (!up.length) return part ? `<div class="panel"><p class="muted">${L.noUp}</p></div>` : head + tl + `<div class="panel"><p class="muted">${L.noUp}</p></div>`;

@@ -75,6 +75,9 @@ const CASES = [
   // Angriffsarten sind keine Specialty, außer bei der Frage nach einem Team
   [["best team against power attack", "best cc team vs power spikes"], { 1: ["Best CC team Global vs Power"] }],
   // das Match dauert, nicht der Buff
+  // "last" heißt hier „dauern“, "last set" und „die letzte Memory“ meinen nicht den letzten Stand: Das neueste Änderungsprotokoll des Simulators hat da vorn nichts verloren
+  [["how long does cc morale last", "how long does team morale last in cc", "how long does cc buff last", "should I save for the last set with Bokuto ScF", "last memory tier", "wie lange hält die letzte Memory", "rewards of the last SP banner"], {}, ["CC simulator update", "Peak simulator update"]],
+  [["last simulator update", "what changed in the last version of the simulator", "was hat sich im letzten Update vom Simulator geändert", "latest changes"], { 1: ["CC simulator update"] }],
   [["how long does cc morale last"], { 1: [MORALE] }], [["how long does cc buff last"], {}, [R("How many rallies")]],
   [["wie bekomme ich mehr Ausdauer", "Ausdauer erhöhen", "wie erhöhe ich Ausdauer"], { 1: ["List: stamina"] }],
   // beide Arten von Stamina: die für Stufen und die der Spieler im Match
@@ -157,7 +160,9 @@ const CASES = [
   [["what does select mean", "what is a select recruit"], { 1: [PICK] }], [["what's new", "what is new", "what's new in the game", "was ist neu", "was gibt es Neues"], { 1: ["What's new"] }],
   // "permanent", "limited" und "come back" meinen auch Wirkungen im Match, und "last banner" steht oft in Fragen nach Chancen und Pity
   [["is Kuroo Fireworks strength bonus permanent", "does Tendo's cooldown come back", "is Kageyama Jazz's speed boost limited", "how do I beat Kuroo when he comes back", "does Korai's attack boost come back after a timeout", "is the block increase of Aone permanent"], {}, [BACK, MBACK]],
-  [["odds of the last SP banner", "does the pull count reset after the last SP banner", "did I lose the 50/50 on the last banner", "does my counter from the last banner stay", "chance to get him on the last banner"], { 1: [ODDS] }, [BACK]],
+  [["odds of the last SP banner", "does the pull count reset after the last SP banner", "did I lose the 50/50 on the last banner", "does my counter from the last banner stay"], { 1: [ODDS] }, [BACK]],
+  // (hier füllt BACK mit wenigen Punkten Platz 3, seit das Änderungsprotokoll des Simulators dort nicht mehr steht)
+  [["chance to get him on the last banner"], { 1: [ODDS], 2: ["What's new"] }],
   [["is there a chance that Korai's banner comes back", "gibt es eine Chance, dass Kuroo Fireworks zurückkommt", "which card counters Korai", "is Kuroo Fireworks permanent or limited"], {}, [ODDS]], [["is there a chance that Korai's banner comes back", "is Kuroo Fireworks permanent or limited"], { 2: [BACK] }],
   // Memorys heißen "Block Boost" oder "Power ATK Boost", und "odds that he gets a rerun" fragt nach dem Banner, nicht nach Prozenten
   [["is the Block Boost memory limited", "does the Sakura attack boost memory come back", "is the Set Boost memory limited", "will the Power ATK Boost memory come back", "is the Sakura memory limited"], { 2: [MBACK] }],

@@ -35,11 +35,17 @@ M[212704] = (k, P) => {
 };
 M[212705] = (k, P) => { k.self('m1', 'Receive', P(0)); k.on('action', a => { if (me(k, a) && a.type === 'receive') { k.self('m2', 'Power', P(1), {dur: {nc: P(2)}, stackless: true}); if (a.crit) k.p.st.mGinCrit = true; } }); k.on('preAction', a => { if (me(k, a) && isSpike(a) && k.p.st.mGinCrit) { a.forceCrit = true; k.p.st.mGinCrit = false; } }); };
 M[215004] = (k, P) => { k.self('m1', 'Power', P(0)); k.on('preAction', a => { if (me(k, a) && isSpike(a) && k.sim.oppHasDebuff('front')) a.bonus.push({ref: 'Power', pct: P(1)}); }); };
-M[215005] = (k, P) => { k.self('m1', 'Power', P(0)); k.on('action', a => { if (isPower(a) && a.crit) k.self('m2', 'Strength', P(1), {max: P(2)}); }); };
+M[215005] = (k, P) => { k.self('m1', 'Power', P(0)); k.on(HFH.touchEvt(k.sim), a => { if (isPower(a) && (k.sim.cc.perfectReal ? a.lvl >= 4 : a.crit)) k.self('m2', 'Strength', P(1), {max: P(2)}); }); };   // game data 215005121: attack result above 3, so NORMAL counts too
 // Futakuchi AS memory: one [Offense and Defense] counter for the whole team, so two wearers give one stack each (tested in the game,
 // 19.11.2026, the user: Futakuchi and Tanaka both wearing it, each spiking once with a Power Ult = 2 stacks)
 M[215104] = (k, P) => { k.self('m1', 'Power', P(0)); if (!k.sim.mFutaAura) { k.sim.mFutaAura = true; k.aura({stat: 'BlockPowerQuick', val: () => P(1) * Math.min(P(2), k.sim.mFutaOD || 0), who: q => q.onCourt, bench: true}); } k.on('action', a => { if (me(k, a) && isPower(a) && a.isUlt) k.sim.mFutaOD = Math.min(P(2), (k.sim.mFutaOD || 0) + 1); }); };
-M[215201] = (k, P) => { k.self('m1', 'Strength', P(0)); k.on('preAction', a => { if (me(k, a) && isSpike(a)) a.techAdd = (a.techAdd || 0) + P(1) + (k.sim.isAwakened() ? P(3) : 0); }); };
+// rule m215201Left: the {3} % only while the awakening has at least {2} ball touches left after this one (text and captures); the lasting
+// awakening of Bokuto (School Festival) counts no touches (rule m215201Perm: it is enough / not enough, no capture yet)
+M[215201] = (k, P) => {
+  k.self('m1', 'Strength', P(0)); const sim = k.sim;
+  const more = () => sim.isAwakened() && (!sim.cc.m215201Left || (sim.permanentAwakening ? sim.cc.m215201Perm !== false : sim.awakening - (sim.awakenFree ? 0 : 1) >= P(2)));
+  k.on('preAction', a => { if (me(k, a) && isSpike(a)) a.techAdd = (a.techAdd || 0) + P(1) + (more() ? P(3) : 0); });
+};
 M[215206] = (k, P) => { k.self('m1', 'Receive', P(0)); k.on('preAction', a => { if (me(k, a) && a.type === 'receive' && !k.sim.isAwakened()) a.bonus.push({ref: 'Receive', pct: P(1)}); }); };
 M[215304] = (k, P) => { k.self('m1', 'Receive', P(0)); };
 M[215306] = (k, P) => { k.self('m1', 'Power', P(0)); k.on('action', a => { if (a.type === 'save') k.p.st.mTeruSave = true; }); k.on('preAction', a => { if (me(k, a) && isSpike(a) && k.p.st.mTeruSave) { a.bonus.push({ref: a.stat, pct: P(1)}); k.p.st.mTeruSave = false; } }); };
@@ -71,7 +77,7 @@ M[225302] = (k, P) => { k.self('m1', 'Block', P(0)); k.on('preAction', a => { if
 M[225305] = (k, P) => {};
 M[225601] = (k, P) => { k.self('m1', 'Awareness', P(0)); k.on('skillStart', a => { if (me(k, a) && a.isUlt) { k.self('m2', 'BlockQuick', P(1), {max: P(3), dur: {nc: P(4)}}); k.self('m3', 'DefTech', P(2), {max: P(3), dur: {nc: P(4)}}); } }); };
 M[225702] = (k, P) => { k.self('m1', 'Block', P(0)); k.aura({stat: 'BlockQuick', val: P(2), who: () => true, when: () => k.p.onCourt && k.sim.court().filter(q => HFH.blockTypes(q)).length >= P(1)}); };
-M[225802] = (k, P) => { k.self('m1', 'Quick', P(0)); k.on('action', a => { if (a.crit && a.type === 'set') k.self('m2', 'AtkTech', P(1), {dur: {nc: P(2)}, stackless: true}); if (a.crit && a.type === 'receive') k.self('m3', 'AtkTech', P(3), {dur: {nc: P(4)}, stackless: true}); }); };
+M[225802] = (k, P) => { k.self('m1', 'Quick', P(0)); k.on(HFH.touchEvt(k.sim), a => { const pf = HFH.isPerfect(k.sim, a); if (pf && a.type === 'set') k.self('m2', 'AtkTech', P(1), {dur: {nc: P(2)}, stackless: true}); if (pf && a.type === 'receive') k.self('m3', 'AtkTech', P(3), {dur: {nc: P(4)}, stackless: true}); }); };
 M[225901] = (k, P) => { k.self('m1', 'Quick', P(0)); k.on('preAction', a => { if (me(k, a) && isSpike(a) && a.extra.ignoreBlock) a.critStr = (a.critStr || 0) + P(1); }); };
 // rule sfMemSelf (226001 and 256002): the equipper counts himself while he is on the court, capped at the stack limit of the
 // mark (226001131: 6, 256002121: 7). Off: only his teammates and no cap, as up to 4.63.325.
@@ -110,7 +116,7 @@ M[241711] = (k, P) => { k.self('m1', ['Receive', 'Save'], P(0)); k.on('receiveEn
 M[242513] = (k, P) => { k.self('m1', 'Receive', P(0)); k.on('action', a => { if (me(k, a) && a.type === 'receive') for (const q of k.sim.backRow()) k.buff(q, 'mKomori', 'DefTech', P(1), {max: P(2)}); if (k.p.onCourt && a.type === 'receive' && a.isSkill) { k.sim.heal(a.actor, P(3), 'Memory'); k.buff(a.actor, 'mKomori2', 'PowerQuick', P(4), {dur: {nc: P(5)}, stackless: true}); } }); };
 M[242715] = (k, P) => { k.self('m1', 'Receive', P(0)); k.on('receiveEnd', e => { if (e.a.actor === k.p && e.quality !== 'BAD') for (const q of k.sim.players) k.buff(q, 'mAkagi', 'DefTech', P(1), {max: P(2), dur: {turn: P(3)}}); }); };
 M[245101] = (k, P) => { k.self('m1', 'Receive', P(0)); k.on('skillStart', a => { if (me(k, a) && a.isUlt) { k.self('m2', 'Reflex', P(1), {max: P(3)}); k.self('m3', 'Spirit', P(2), {max: P(3)}); } }); };
-M[245303] = (k, P) => { k.self('m1', 'Receive', P(0)); k.on('action', a => { if (me(k, a) && a.crit) k.self('m2', 'Spirit', P(1), {max: P(2)}); }); };
+M[245303] = (k, P) => { k.self('m1', 'Receive', P(0)); k.on(HFH.touchEvt(k.sim), a => { if (me(k, a) && HFH.isPerfect(k.sim, a)) k.self('m2', 'Spirit', P(1), {max: P(2)}); }); };
 M[245507] = (k, P) => { k.self('m1', 'Receive', P(0)); k.on('preAction', a => { if (me(k, a) && (k.sim.morale > P(1) || k.sim.isAwakened())) a.bonus.push({ref: a.stat, pct: P(2)}); }); };
 M[245903] = (k, P) => { k.self('m1', 'Receive', P(0)); k.on('action', a => { if (me(k, a)) k.self('m2', 'Spirit', P(1), {max: P(2)}); }); k.aura({stat: 'Receive', mode: 'flat', val: () => Math.min(P(4), P(3) / 100 * k.p.stat('Save')), who: q => q === k.p}); }; // whole Save stat, capped at 2000 (4.53.1; up to 4.53 the white value)
 // ---------------- OP
@@ -129,4 +135,87 @@ M[255506] = (k, P) => { k.self('m1', 'Receive', P(0)); k.on('action', a => { if 
 M[255603] = (k, P) => { k.self('m1', 'Quick', P(0)); k.on('action', a => { if (a.type === 'set') k.self('m2', 'Strength', P(1), {max: P(2), add: me(k, a) ? 1 + P(3) : 1}); }); };
 M[256002] = (k, P) => { k.self('m1', 'Power', P(0)); k.aura({stat: 'Receive', val: () => P(2) * sameSchool(k, 7) / P(1), who: q => q === k.p}); };
 
+// ------------- second halves of memories (24.12.2026, seen in captures, all off until the user says yes). The first half stands
+// above; each second half has its own switch in HFH.defaultCC. The row numbers are those of the game table (Global and JP alike)
+const half = (id, rule, f) => { const first = M[id]; M[id] = (k, P) => { if (first) first(k, P); if (k.sim.cc[rule]) f(k, P, k.sim); }; };
+const lasting = f => { f.memStay = true; return f; };   // goes on when the wearer has left the court
+const everyTouch = (k, f) => { k.on('action', f); k.on('oppTouch', f); };   // the touches of both sides
+const afterPerfect = (k, f) => k.on('receiveEnd', e => { if (e.quality === 'PERFECT') f(e); });   // the free ball too (e.free)
+// Kenma (Term-End): after a PERFECT receive his set is PERFECT and gets +{1} % of Set, as often in a rally as it happens (235802121-141)
+half(235801, 'm235801Set', (k, P, sim) => {
+  let at = -1; afterPerfect(k, () => { at = sim.ncTotal; });
+  k.on('preAction', a => { if (me(k, a) && a.type === 'set' && at === sim.ncTotal) { at = -1; HFH.forcePerfect(sim, a); a.bonus.push({ref: 'Set', pct: P(1)}); } });
+});
+// Lev (SSR): a PERFECT receive adds +{1} % of Quick to his next attack Ult, however late it comes (221311121-131)
+half(221311, 'm221311Ult', (k, P, sim) => {
+  let ready = false; afterPerfect(k, () => { ready = true; });
+  k.on('preAction', a => { if (ready && me(k, a) && isSpike(a) && a.isUlt) { ready = false; a.bonus.push({ref: 'Quick', pct: P(1)}); } });
+});
+// Yaku (SSR): his own PERFECT receive adds +{2} % of Quick to the next quick attack of the team (241303121-131)
+half(241303, 'm241303Quick', (k, P, sim) => {
+  let ready = false; afterPerfect(k, e => { if (e.a.actor === k.p) ready = true; });
+  k.on('preAction', lasting(a => { if (ready && isQuick(a) && sim.players.includes(a.actor)) { ready = false; a.bonus.push({ref: 'Quick', pct: P(2)}); } }));
+});
+// Kageyama (Jazz): every player who casts a set Ult gets +{1} % Strength, up to {2} stacks, already for this set (235902131)
+half(235902, 'm235902Str', (k, P, sim) => { k.on('preAction', a => { if (a.type === 'set' && a.isUlt && sim.players.includes(a.actor)) k.buff(a.actor, 'mKjStr', 'Strength', P(1), {max: P(2)}); }); });
+// Oikawa (UR): a critical serve gives {1} [Attack Tempo], a scoring one {4} more (231201121-131); at {5} stacks everybody on the court
+// gets +{6} % Strength and Spirit, up to {7} times. It is ready again only after the S3 of Oikawa (UR) has used stacks up: only that sets the
+// mark 12013140 (231201141-151). So without him it comes once a match (captures: 27 bonuses, all 9 later ones of a team after such an S3)
+half(231201, 'm231201Tempo', (k, P, sim) => {
+  const gain = n => { sim.attackTempo = Math.min(10, (sim.attackTempo || 0) + n); };
+  // +{2} % Awareness per stack, one aura for the team: the kits of Oikawa (UR) and (School Festival) have it, Oikawa (Practice) while he is on the court
+  if (!sim.attackTempoAura && !sim.players.some(q => q.id === 1201 || q.id === 5501)) {
+    sim.attackTempoAura = true; const oiPr = sim.players.find(q => q.id === 1231);
+    sim.aura({stat: 'Awareness', val: () => (oiPr && oiPr.onCourt ? 0 : Math.min(P(3), sim.attackTempo || 0) * P(2)), on: q => q.onCourt});
+  }
+  let armed = true;
+  k.on('action', a => { if (me(k, a) && a.type === 'serve' && a.crit) gain(P(1)); });
+  k.on('score', e => { if (e.scorer === k.p && e.action && e.action.type === 'serve') gain(P(4)); });
+  everyTouch(k, () => { const n = sim.attackTempo || 0; if (!armed && sim.tempoUsed) { armed = true; sim.tempoUsed = false; } if (armed && n >= P(5)) { armed = false; sim.tempoUsed = false; for (const q of sim.court()) k.buff(q, 'mOiUR', ['Strength', 'Spirit'], P(6), {max: P(7)}); } });
+});
+// Nishinoya (After-School): from his {5}nd Ult of a rally on every touch gives him {6} stamina and his next Ult +{7} % DEF Technique (245101126-141).
+// It ends at the first net crossing (buff Time 6, TimeValue 1, captures 4 of 4); the skill text says two
+half(245101, 'm245101Two', (k, P, sim) => {
+  let n = 0, next = false; k.on('turnStart', () => { n = 0; });
+  k.on('skillStart', a => { if (!me(k, a) || !a.isUlt) return; n++; if (next) { next = false; k.self('mNoTech', 'DefTech', P(7), {dur: {nc: 1}, replace: true}); } });
+  everyTouch(k, () => { if (n >= P(5)) { sim.heal(k.p, P(6), 'Memory'); next = true; } });
+});
+// Kenma (Sakura): a block or receive skill against a critical touch gives that player a stack, +{2} % Reflex each, up to {3}; the third
+// is used up at once for +{6} % Reflex on this touch (235003320-421). Lent for the whole match
+half(235003, 'm235003Pers', (k, P, sim) => {
+  let lent = false; k.on('turnStart', () => { lent = true; });
+  k.on('preAction', lasting(a => {
+    if (!lent || (a.type !== 'block' && a.type !== 'receive') || !a.isSkill || !(a.opp && a.opp.crit) || !sim.players.includes(a.actor)) return;
+    const q = a.actor, s = Math.min(P(3), (q.st.mPers || 0) + P(1));   // 10 of 10: two stacks before the touch that uses them up
+    if (s >= P(4)) { q.st.mPers = 0; sim.removeBuff(q, 'mPers'); k.buff(q, 'mPersNow', 'Reflex', P(6), {dur: {nc: P(7)}, replace: true}); }
+    else { q.st.mPers = s; k.buff(q, 'mPers', 'Reflex', P(2) * s, {replace: true}); }
+  }));
+});
+// Akaashi (Blazing Beach): Bokuto in his [Fired Up] state has +{2} % base stats; when it ends everybody gets +{3} % Reflex for {4} net crossings (235202211-226)
+half(235202, 'm235202Fire', (k, P, sim) => {
+  const hot = q => (q.id === 5201 || q.id === 1704) && q.onCourt && q.st.firedUp === true; let was = false;
+  k.aura({stat: 'Basic', val: P(2), who: hot, when: () => k.p.onCourt && sim.isAwakened()});
+  const end = () => { if (was) { was = false; for (const q of sim.players) k.buff(q, 'mAkReflex', 'Reflex', P(3), {dur: {nc: P(4)}, replace: true}); } };
+  everyTouch(k, () => { const on = sim.isAwakened() && sim.players.some(hot); if (on) was = true; else end(); });
+});
+// Atsumu (UR): players with Awareness and Reflex both below {1} % have +{2} % ATK and DEF Technique (232707126-131; the text says "or")
+half(232707, 'm232707Low', (k, P, sim) => { for (const stat of ['AtkTech', 'DefTech']) k.aura({stat, val: P(2), who: q => q.onCourt && q.sec('Awareness') < P(1) && q.sec('Reflex') < P(1), when: () => k.p.onCourt}); });
+// Hirugami (UR): a block of the team with [Immovable Block] gives everybody +{3} % DEF Technique and him another {4} %, {5} net crossings, up to {6} times (222606131-161)
+half(222606, 'm222606Wall', (k, P, sim) => {
+  let at = -1;
+  k.on('preAction', a => { if (a.type !== 'block' || at === sim.ncTotal || !sim.immovable || !(sim.immovable() >= 1)) return; at = sim.ncTotal;
+    for (const q of sim.court()) k.buff(q, 'mHiWall', 'DefTech', P(3), {max: P(6), dur: {nc: P(5)}}); k.self('mHiWall2', 'DefTech', P(4), {max: P(6), dur: {nc: P(5)}}); });
+});
+// Kita (Fireworks Festival): at the team's serve every player with a debuff gets a mark for this rally; his next touch after the serve turns
+// it into +{1} % of the matching stat, which lasts two net crossings (215304121-131; captures: 0 of 4 on the serve itself, 15 of 15 on the next touch)
+half(215304, 'm215304Next', (k, P, sim) => {
+  k.on('preAction', a => { if (a.type === 'serve' && sim.players.includes(a.actor)) for (const q of sim.court()) if (sim.hasDebuff(q)) q.st.mKita = sim.rally; });
+  k.on('preAction', lasting(a => { const q = a.actor; if (a.type !== 'serve' && q && q.st && q.st.mKita === sim.rally) { q.st.mKita = -1; k.pb(q, 'mKita', P(1), {dur: {nc: 2}, stackless: true}); } }));
+});
+// Suna (Fireworks Festival): starting a rally with a debuff gives +{0} % Block for the match, every debuff stack lost +{1} % Quick, up to {2} (225305111-121).
+// A debuff on two stats is one debuff (e.m; captures: 9 of 9)
+half(225305, 'm225305Debuff', (k, P, sim) => {
+  k.on('turnStart', () => { if (sim.hasDebuff(k.p)) k.self('m1', 'Block', P(0), {replace: true}); });
+  k.on('debuffLost', e => { if (e.p === k.p) k.self('m2', 'Quick', P(1), {max: P(2), add: e.m}); });
+});
 })(typeof window !== 'undefined' ? window : globalThis);
