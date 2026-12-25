@@ -18,6 +18,9 @@ const BOT_WAIT = 12, LIMIT = 20;  // in Pausen (30 Sekunden). Der Bot muss über
                                   // Nach 10 Minuten ist Schluss, auch wenn dann noch etwas offen ist: das sieht der nächste Lauf
 const OWN_MIN = 6 * MIN;          // ein Neustart ist kein Ausfall: der Bot muss zweimal nichts erreicht haben (er meldet alle 5 Minuten)
 const NEW_MAX = 5;                // höchstens so viele neue Issues je Lauf
+const SHIP = "Cloudflare Pages", SHIP_APP = "cloudflare-workers-and-pages";   // so heißt das Ergebnis einer Veröffentlichung am Commit
+const SHIP_MAX = 20, SHIP_WAIT = 6;   // länger als 20 Minuten dauert keine, normal sind 30 bis 90 Sekunden. Auf eine, die gerade läuft, wartet der Alarm sechs Pausen
+const SHIP_NOT = /^\s*\[(ci[ -]skip|skip[ -]ci|cf-pages-skip)\]/i, SHIP_OFF = ["cancelled", "skipped", "neutral"];   // beginnt die Nachricht so, veröffentlicht Cloudflare mit Absicht nichts
 
 // Wie die Hauptseiten zu erkennen sind. Fehlt eine, liefert Cloudflare eine andere Seite: darum der Titel und nicht nur „200“
 export const PAGES = { start: ["/", "Fly High Hub", "Startseite"], cc: ["/cc/", "HFH CC-Simulator", "CC-Seite"], peak: ["/peak/", "Peak Challenge", "Peak-Seite"], wiki: ["/wiki/", "HFH Wiki", "Wiki"] };
@@ -28,6 +31,7 @@ export const TEXT = {
   hub: ["Hub antwortet nicht", "Der Hub antwortet wieder."], cc: ["CC-Seite antwortet nicht", "Die CC-Seite antwortet wieder."], peak: ["Peak-Seite antwortet nicht", "Die Peak-Seite antwortet wieder."],
   wiki: ["Wiki antwortet nicht", "Das Wiki antwortet wieder."], data: ["Datendateien laden nicht", "Die Datendateien laden wieder."], video: ["Videos laden nicht", "Die Videos laden wieder."],
   api: ["Dienste des Hubs antworten nicht", "Die Dienste des Hubs antworten wieder."], login: ["Anmeldung antwortet nicht", "Die Anmeldung antwortet wieder."], client: ["Download des Clients antwortet nicht", "Der Download des Clients antwortet wieder."],
+  ship: ["Letzte Änderung ist nicht online", "Die letzte Änderung ist jetzt online."],
   db: ["Datenbank antwortet nicht", "Die Datenbank antwortet wieder."], chat: ["Web-Chat antwortet nicht", "Der Web-Chat antwortet wieder."], bot: ["Discord-Bot antwortet nicht", "Der Discord-Bot antwortet wieder."],
   ...Object.fromEntries([1, 2].map(n => ["own_" + n, [`Etwas, das nur Emder sieht (Nr. ${n}), antwortet nicht`, `Was nur Emder sieht (Nr. ${n}), antwortet wieder.`]])),   // was es ist, sagt der Hub hier nicht: /status/, angemeldet
   full: ["Datenbank ist fast voll", "Die Datenbank hat wieder Platz."], near: ["Datenbank ist fast am Tageslimit", "Das Tageslimit der Datenbank hat neu begonnen."], sim: ["Simulator-Version ist nicht überall gleich", "Die Simulator-Version ist wieder überall gleich."], err: ["Dienste melden viele Fehler", "Die Dienste melden kaum noch Fehler."],
@@ -54,12 +58,13 @@ const readJson = a => { try { return a.no ? null : JSON.parse(a.text); } catch (
 export const downloadLink = html => { const tag = (/<a\b[^>]*\bid="dl"[^>]*>/.exec(html || "") || [""])[0], m = /\bhref="(https?:\/\/[^"\s]+)"/.exec(tag); return m ? m[1].replace(/&amp;/g, "&") : ""; };
 
 const OFF = { state: "ok", why: "", off: true };   // mit Absicht abgeschaltet, oder niemand meldet es mehr: kein Ausfall, und ein gemeldeter ist damit vorbei
-/** Alles einmal ansehen. → {id: {state: "ok"|"down"|"unknown", why, since}} */
+/** Alles einmal ansehen. → {id: {state: "ok"|"down"|"unknown", why, since}}. log: nur bei Teilen mit eigenem Verlauf */
 async function look(s, now) {
   const out = Object.fromEntries(IDS.map(id => [id, { state: "unknown", why: "" }])), set = (id, no, since) => { out[id] = { state: no ? "down" : "ok", why: no || "", since }; };
   const page = async ([path, title]) => { const a = await ask(s, s.hub + path, 65536); return a.no || (!/html/.test(a.type) || !new RegExp("<title>[^<]*" + title).test(a.text) ? "unerwarteter Inhalt" : ""); };
   const names = Object.keys(PAGES), seen = {};
   await Promise.all([
+    (async () => { out.ship = await s.shipped(now); })(),
     ...names.map(async n => { seen[n] = await page(PAGES[n]); }),
     (async () => {
       const a = await ask(s, s.hub + DATA, 2e6), j = readJson(a); seen.data = a.no || (j && j.tabs ? "" : "unerwarteter Inhalt"); if (seen.data) return;
@@ -112,7 +117,7 @@ function judge(p, out, now) {
   if (p.id === "err") { if (p.code === "many") set("err", Number.isFinite(p.n) ? `${Math.round(p.n)} in den letzten 24 Stunden` : "mehr als sonst in den letzten 24 Stunden"); else if (Number.isFinite(p.n) && p.n < 10) set("err", ""); }
 }
 
-/** Wann der gemeldete Ausfall x laut Verlauf des Hubs endete, spätestens `until`. 0 = steht dort nicht. Danach kann es weitere gegeben haben, darum
+/** Wann der gemeldete Ausfall x laut Verlauf (dem eigenen des Teils oder dem des Hubs) endete, spätestens `until`. 0 = steht dort nicht. Danach kann es weitere gegeben haben, darum
  *  das früheste Ende. Nur Fehlerzahl und Füllstand schwanken um ihre Grenze: das zählt als ein Ausfall, dort ist es das letzte. */
 const SWAYS = ["err", "full"];
 function ended(x, log, until) {
@@ -124,7 +129,7 @@ function ended(x, log, until) {
  *  Beim Bot ist der Beginn sein letztes Zeichen: ein späteres beweist, dass er dazwischen da war, auch wenn im Verlauf nichts steht. */
 function over(x, look) {
   const p = look[x.id]; if (!p || p.state !== "down") return 0;
-  const end = ended(x, look.log, p.since) || (x.id === "bot" && p.since > x.since ? p.since : 0);
+  const end = ended(x, p.log || look.log, p.since) || (x.id === "bot" && p.since > x.since ? p.since : 0);
   return SWAYS.includes(x.id) && p.since - end < 24 * HOUR ? 0 : end;   // was schwankt, muss einen Tag lang gut gewesen sein
 }
 
@@ -184,11 +189,37 @@ function github(s, sleep) {
     await call("POST", `/issues/${x.n}/comments`, { body: x.id === "probe" ? TEXT.probe[1] : `${what} Dauer: etwa ${took} (${when(x.since)} bis ${day(x.since) === day(ende) ? clock(ende) + " Uhr" : when(ende)}).` }).catch(() => null);   // die Dauer steht auch im Issue selbst
     return took;
   }
-  return { mine, create, finish };
+  /** Ist die letzte Änderung am Hub online? Cloudflare veröffentlicht alles, was auf den Hauptzweig kommt, und schreibt das Ergebnis an den Commit. Scheitert es, merkt es sonst
+   *  niemand: Der Hub antwortet weiter, nur mit dem alten Stand. Der Blick geht vom Neuesten zurück bis zu dem, das online ist. Ist schon ein Ausfall gemeldet (seit `from`), dann
+   *  bis vor dessen Beginn: Vorbei ist er erst, wenn etwas gelang, das nicht älter ist. Gezählt wird ab dem Hochladen, denn Veröffentlichungen überschneiden sich. */
+  async function shipped(now, from) {
+    const all = []; let busy = false;
+    for (const { after: sha, timestamp } of await often("GET", "/activity?ref=refs/heads/main&per_page=30")) {
+      const pushed = Date.parse(timestamp), { check_runs } = await often("GET", `/commits/${sha}/check-runs?check_name=${encodeURIComponent(SHIP)}&filter=all`), each = new Map();
+      // Jede Veröffentlichung (external_id) hinterlässt ein „läuft“, das so stehen bleibt, und das Ergebnis als neuen Eintrag. Eine Wiederholung von Hand ist noch eine am selben Commit.
+      // Gelang eine davon, ist er online, sonst zählt die letzte. Was älter ist als das Hochladen, stammt von früher: Jemand hat den Hauptzweig zurückgesetzt
+      for (const r of check_runs.sort((a, b) => a.id - b.id)) if (r.app && r.app.slug === SHIP_APP && Date.parse(r.started_at) > pushed - MIN) each.set(r.external_id, r);
+      const runs = [...each.values()].filter(r => !SHIP_OFF.includes(r.conclusion)), x = runs.find(r => r.conclusion === "success") || runs.at(-1);
+      if (!x && (each.size || SHIP_NOT.test((await often("GET", "/git/commits/" + sha)).message))) continue;
+      const done = !!x && x.status === "completed", good = done && x.conclusion === "success";
+      if (!done && now - Date.parse(x ? x.started_at : timestamp) < SHIP_MAX * MIN) { busy = busy || !all.length; continue; }   // wird eine ältere wiederholt, ändert das am Neuesten nichts
+      all.push({ pushed, end: done ? Date.parse(x.completed_at) : 0, good, done, sha: sha.slice(0, 8) }); if (good && !(pushed >= from)) break;
+    }
+    const k = all.findIndex(x => x.good), live = all[k], behind = k < 0 ? all : all.slice(0, k), n = behind.length, since = n ? behind[n - 1].pushed : Infinity;
+    // Wann der gemeldete Ausfall endete: als etwas gelang und bis dahin nichts Neueres gescheitert war. Sonst fehlt weiter die letzte Änderung, und es ist derselbe Ausfall
+    const log = all.filter((x, i) => x.good && x.pushed >= from && !all.slice(0, i).some(y => !y.good && y.pushed < x.end)).map(x => ({ part: "ship", state: "down", to: x.end }));
+    if (busy && (!n || behind[0].done)) return { state: "unknown", why: "", log, wait: true };   // geht die durch, die gerade läuft, bringt sie alles mit. Hängt eine davor, kommt sie nicht dran
+    if (!n) return { state: live && !(live.pushed < from) ? "ok" : "unknown", why: "", log };
+    const [{ done, sha }] = behind, what = n === 1 ? `die Veröffentlichung abgebrochen (Commit ${sha}` : `die letzten ${n} Veröffentlichungen abgebrochen (zuletzt Commit ${sha}`;
+    return { state: "down", since, log, why: [done ? `Cloudflare hat ${what}, von dort führt ein Link zum Protokoll)` : `Cloudflare ist mit der Veröffentlichung nach ${SHIP_MAX} Minuten noch nicht fertig (Commit ${sha})`,
+      `Besucher sehen noch ${live ? "den Stand vom " + when(live.pushed) : "einen älteren Stand"}`, "Die nächste Änderung, die durchgeht, bringt alles mit", done ? "Sofort geht es von Hand: in Cloudflare „Retry deployment“" : "Woran es hängt, steht in Cloudflare beim Projekt"].join(". ") };
+  }
+  return { mine, create, finish, shipped };
 }
 
 // ---------- Ablauf ----------
 const sleep = ms => new Promise(r => setTimeout(r, ms));
+const reason = e => { const [at] = /check\.mjs:\d+/.exec((e && e.stack) || "") || []; return e && e.own ? e.message : ((e && e.name) || "Fehler") + (at ? " in " + at : ""); };   // Fremde Texte zeigt er nicht, sie könnten etwas verraten
 export async function run(env = process.env, { log = console.log, now = Date.now, rest = sleep, only = false } = {}) {
   const s = { hub: (env.HUB || "https://fly-high-hub.pages.dev").replace(/\/+$/, ""), api: env.GITHUB_API_URL || "https://api.github.com", repo: env.GITHUB_REPOSITORY || "", token: env.GITHUB_TOKEN || "",
     who: env.STATUS_WHO || "EmderBeast", pause: Number(env.STATUS_PAUSE) || 30e3, wait: Number(env.STATUS_WAIT) || 15e3 };
@@ -203,6 +234,12 @@ export async function run(env = process.env, { log = console.log, now = Date.now
       await gh.finish(x, now()); if (!x.mail || !again) code = 1;
       say(`Probealarm: Issue #${x.n} angelegt, ${again ? "wiedergefunden" : "NICHT wiedergefunden"} und geschlossen, ${x.mail ? "zugewiesen an " + s.who : "Zuweisung an " + s.who + " hat NICHT geklappt"}.`);
     }
+
+    // Läuft gerade eine Veröffentlichung, ist gleich klar, ob die letzte Änderung online ist. Darauf wartet er vorweg: Die Blicke danach sollen für alles andere bleiben, wie sie sind
+    // Sagt GitHub es nicht, ist es „unklar“, und alles andere wird trotzdem geprüft. Liegt es nicht nur gerade am Netz, wird der Lauf am Ende rot, sonst fiele nie auf, dass diese Warnung fehlt
+    let fault = null;
+    s.shipped = async t => { if (!gh) return OFF; try { const x = await gh.shipped(t, (known.find(y => y.id === "ship") || {}).since); fault = null; return x; } catch (e) { if (!e.again) fault = e; return { state: "unknown", why: "" }; } };
+    for (let i = 0; i < SHIP_WAIT && (await s.shipped(now())).wait; i++) { log(`Gerade wird eine Änderung veröffentlicht. Neuer Blick in ${Math.round(s.pause / 1000)} Sekunden.`); await rest(s.pause); }
 
     // Hinsehen, bis alles entschieden ist: Neues dreimal (den Bot über 6 Minuten), Beendetes zweimal, schon Gemeldetes und Gesundes genügt einmal
     const seen = [], at = (id, state) => seen.filter(x => x[id].state === state), latest = id => seen.findLast(x => x[id].state !== "unknown") || seen[0];
@@ -231,10 +268,11 @@ export async function run(env = process.env, { log = console.log, now = Date.now
       const x = await gh.create(id, latest(id)[id], now()); known.push(x); say(`Issue #${x.n} angelegt: ${TEXT[id][0]}${x.mail ? "" : " (ohne Zuweisung, nur mit Nennung)"}.`);
     }
     const { log: past } = seen.findLast(x => x.log) || {};
-    for (const x of known) if (x.id === "probe" || back(x.id)) await close(x, ended(x, past, now()) || now());   // wann es wirklich vorbei war, weiß der Verlauf des Hubs genauer
+    for (const x of known) if (x.id === "probe" || back(x.id)) await close(x, ended(x, (x.id !== "probe" && latest(x.id)[x.id].log) || past, now()) || now());   // wann es wirklich vorbei war, weiß der Verlauf des Hubs genauer
+    if (fault) { say(`Ob die letzte Änderung online ist, ließ sich nicht nachsehen: ${reason(fault)}.`); code = 1; }
     return code;
   } catch (e) {
-    say(e && e.own ? e.message : "Abbruch: " + ((e && e.name) || "Fehler") + ((/check\.mjs:\d+/.exec((e && e.stack) || "") || [""])[0] && " in " + /check\.mjs:\d+/.exec(e.stack)[0])); return 1;
+    say((e && e.own ? "" : "Abbruch: ") + reason(e)); return 1;
   } finally {
     if (env.GITHUB_STEP_SUMMARY) try { appendFileSync(env.GITHUB_STEP_SUMMARY, lines.map(l => "- " + l).join("\n") + "\n"); } catch (e) { /* nur die Übersicht */ }
   }
