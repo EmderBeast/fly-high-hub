@@ -25,27 +25,25 @@
   <p>Von App-Nutzern hochgeladene Matches (nur Match-Pakete 0x03xx, keine Login- oder Kontodaten). Nur für Emder sichtbar. Die Datei hat dasselbe Format wie <code>captures/garena_relay/*.jsonl</code> am PC, erste Zeile = Notiz.</p>
   <div id="out" class="msg">Lädt …</div>
 </main>
+<script src="/client/seite.js"></script>
 <script>
 (async function () {
-  const out = document.getElementById('out');
-  const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;'}[c]));
+  const {esc, num, when, rows, get, post, why} = HFHSeite, out = document.getElementById('out');
   const kb = n => n > 1e6 ? (n / 1e6).toFixed(1) + ' MB' : Math.round(n / 1e3) + ' KB';
   async function load() {
-    let r;
-    try { r = await fetch('/api/cap/list', {credentials: 'same-origin'}); } catch (e) { out.textContent = 'Keine Verbindung.'; return; }
+    const r = await get('/api/cap/list');
     if (r.status === 403) { out.innerHTML = 'Nur für Emder. <a href="/api/acct/login?back=%23home">Mit Discord anmelden</a>, dann diese Seite neu laden.'; return; }
-    if (!r.ok) { out.textContent = 'Fehler ' + r.status; return; }
-    const list = await r.json();
-    if (!list.length) { out.textContent = 'Noch keine Mitschnitte.'; return; }
+    if (!r.ok || !Array.isArray(r.data)) { out.className = 'msg'; out.textContent = why(r); return; }
+    if (!r.data.length) { out.className = 'msg'; out.textContent = 'Noch keine Mitschnitte.'; return; }
     out.className = '';
     out.innerHTML = '<table><thead><tr><th>#</th><th>Wann</th><th>Notiz</th><th>Matches</th><th>Größe</th><th></th></tr></thead><tbody>' +
-      list.map(c => `<tr><td class="n">${c.id}</td><td class="n">${new Date(c.t).toLocaleString('de-DE')}</td><td class="note">${esc(c.note) || '<i>ohne Notiz</i>'}<br><small style="color:#8b97ad">App ${esc(c.app)}</small></td><td class="n">${c.matches}</td><td class="n">${kb(c.size)}</td>` +
-      `<td class="n"><a class="dl" href="/api/cap/file?id=${c.id}">Laden</a> <button data-del="${c.id}">Löschen</button></td></tr>`).join('') + '</tbody></table>';
+      rows(r.data, c => `<tr><td class="n">${num(c.id)}</td><td class="n">${when(c.t)}</td><td class="note">${esc(c.note) || '<i>ohne Notiz</i>'}<br><small style="color:#8b97ad">App ${esc(c.app)}</small></td><td class="n">${num(c.matches)}</td><td class="n">${kb(num(c.size))}</td>` +
+      `<td class="n"><a class="dl" href="/api/cap/file?id=${num(c.id)}">Laden</a> <button data-del="${num(c.id)}">Löschen</button></td></tr>`, h => `<tr><td colspan="6">${h}</td></tr>`) + '</tbody></table>';
   }
   document.addEventListener('click', async e => {
     const id = e.target.dataset && e.target.dataset.del; if (!id) return;
     if (!confirm('Mitschnitt #' + id + ' löschen?')) return;
-    await fetch('/api/cap/delete', {method: 'POST', credentials: 'same-origin', headers: {'content-type': 'application/json'}, body: JSON.stringify({id: +id})});
+    const r = await post('/api/cap/delete', {id: +id}); if (!r.ok) alert('Nicht gelöscht. ' + why(r));
     load();
   });
   load();

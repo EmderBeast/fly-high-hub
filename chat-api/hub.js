@@ -6,9 +6,10 @@
 // + extra.json (Peak-Tierliste/-Potentials/-Rollen, Bald in Global, CC-Resonanz/Memory; tools/hub-extra.cjs)
 // Web-Fassung (Cloudflare): die Daten kommen fertig zusammengeführt aus ../chat-api/daten.js (tools/wissen/build.cjs).
 import { norm, index, each } from "./woerter.js";
+export { norm };
 
 let HUB = null;
-function load(DATA) {
+export function load(DATA) {
   if (!HUB) {
     HUB = DATA;
     for (const c of HUB.chunks) { c._k = " " + norm(c.keys); c._t = norm(c.text); c._tt = new Set(words(c.title).filter((w) => !STOP.has(w))); c._tn = [...c._tt].filter((w) => !/^\d+$/.test(w)).length; c._need = (c.need || []).map((x) => new RegExp(x)); if (c.weak) c._weak = words(c.weak); if (c.solo) c._solo = words(c.solo); if (c.weak || c.solo) c._hard = words(c.keys).filter((w) => !(c._weak || []).includes(w) && !(c._solo || []).includes(w)); if (c.kind === "list") { c._kw = words(c.keys); c._tw = words(c.title); c._t1 = c.title.toLowerCase(); } if (c.kind === "finding") { c._kw = words(c.keys); c._ph = (c.phrases || []).map((x) => ` ${words(x).join(" ")} `); } if (c.kind === "bond") c._of = ((c.title.match(/\(bond: (.*)\)$/) || [])[1] || "").split(" + "); }
@@ -46,7 +47,7 @@ const words = (s) => norm(s).split(/[\s-]+/).filter(Boolean);
 // "Kitas Memory", "Korais Ult": der Name ohne das s am Ende
 // Welche Karten eines Spielers (l) die Wörter der Frage meinen: Alle Wörter der Fassung müssen dastehen ("winter sports")
 const ofVersion = (l, w) => l.filter((p) => p.v.length && p.v.every((x) => w.includes(x)));
-const bare = (H, t) => (/s$/.test(t) && !H._names.has(t) && H._names.has(t.slice(0, -1)) ? t.slice(0, -1) : t);
+export const bare = (H, t) => (/s$/.test(t) && !H._names.has(t) && H._names.has(t.slice(0, -1)) ? t.slice(0, -1) : t);
 const LATEST = /\b(latest|newest|recent|recently|lately|last|neueste|neuesten|letzte|letzten|zuletzt)\b|\bwhat s new\b|\bwhats new\b|\b(was|gibt) .*\bneue?s?\b|\bneuerungen\b/;
 const NEWC = /\b(new|neue[nrs]?) ((sp |ur |ssr )?(cards?|characters?|banners?|karten?|charaktere?|memor(y|ies|ys))|sp|ur|ssr)\b|\b(cards?|characters?|karten|charaktere) (are|sind) (new|neu)\b/;
 const GAMEW = /\b(game|spiel|patch|global|japan|jp|characters?|charaktere?|cards?|karten?|banners?)\b/;
@@ -76,7 +77,7 @@ function apart(a, b) {
   return d[a.length][b.length];
 }
 // (nur Namen aus SP- und UR-Karten, gleicher Anfangsbuchstabe, bei fünf Buchstaben nur vertauschte oder ein fehlender: "daran" ist nicht Aran, "tends" nicht Tendo)
-const realNames = (H, q) => q.split(" ").map((w) => {
+export const realNames = (H, q) => q.split(" ").map((w) => {
   const nick = NICKS[w] || NICKS[w.replace(/s$/, "")]; if (nick) return nick;
   if (!/^[a-z]{5,14}$/.test(w) || STOP.has(w) || H._names.has(w)) return w;
   const h = hits(H, w); if (h.key.size || h.txt.size) return w;
@@ -91,7 +92,7 @@ const ALLOF = "(?:every(?:one|body|thing)?|all|alles?|jede\\w*) (?:\\S+ ){0,3}?"
 // seiner Karten vergleicht ("Bokuto beach or school", aber nicht "Aone beach and after that Lev")
 const HALFV = /^(fireworks|winter|beach|blazing|term)$/, HALFC = /^(school|after|festival|break|sports|end)$/, VSWORD = /^(or|oder|vs|versus|than|als|gegen)$/;
 const NOHALF = /(^| )(long|short|mid|this|next|last|in|in the|diesen|nachsten|im)$/, NOTCARD = /^(\d+ )?(that|this|the|an?|his|her|it|he|she|i|you|we|rall(y|ies)|rounds?|sets?|match(es)?|updates?|events?|schedule|weeks?|opponents?|boss|bonus|of)\b/, ARTW = /^(the|his|der|die|das|den|seine\w*)$/;
-function halfNames(H, q) {
+export function halfNames(H, q) {
   const w = q.split(" "), out = [...w], flat = ` ${q.replace(/-/g, " ")} `, said = new Set(), his = (t) => { const n = t && bare(H, t); return n && H._names.has(n) ? H._cards.filter((p) => p.v.length && p.who.includes(n)) : []; };
   const put = (j, l) => { if (l.length === 1 && !said.has(l[0])) { out[j] = norm(l[0].title.replace(/^[^(]*\(|\).*$/g, "")).replace(/\s+/g, " ").trim(); said.add(l[0]); } };
   for (const t of w) for (const p of his(t)) if (flat.includes(` ${p.v.join(" ")} `)) said.add(p);
@@ -1228,7 +1229,7 @@ const RARW = new Set(["sp", "ur", "ssr", "sr", "r", "n"]);
 // Titel eines Eintrags ohne Vorsatz ("Peak tier list: X" -> "X")
 const baseTitle = (t) => String(t).replace(/^[^:]*:\s*/, "").replace(/\s+CC tier test$/, "").trim();
 let VER = null, VER_KEY = null;
-function versions(H) {
+export function versions(H) {
   if (VER && VER_KEY === H) return VER;
   const by = {};
   for (const c of H.chunks) {

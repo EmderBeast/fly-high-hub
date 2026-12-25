@@ -32,7 +32,10 @@ let bad = 0; const ok = (c, msg, more) => { console.log((c ? "ok   " : "FAIL ") 
   await genau(a, "sechsmal in beiden Fenstern in derselben Millisekunde ein Team: Alle sind genau einmal da");
   for (let r = 0; r < 3; r++) {
     const fertig = b.evaluate(r => new Promise(go => { let i = 0; const t = setInterval(() => { bau("R" + r + "." + i); if (++i === 10) { clearInterval(t); go(); } }, 20); }), r); soll([...Array(10).keys()].map(i => "R" + r + "." + i));
-    await sleep(60); await a.evaluate(() => HFHShell.reloadFrames()); await sleep(200); await da(a); await a.evaluate(n => bau(n), "Danach" + r); soll(["Danach" + r]); await fertig; await sleep(300);
+    // Bis die App neu da ist, vergeht auf einem ausgelasteten Computer mehr als ein Augenblick: Die alte Seite bekommt ein Zeichen, gebaut wird erst in einer ohne es, und zwar im selben Zug
+    await sleep(60); await a.evaluate(() => { document.getElementById("panel-wiki").contentDocument.alt = true; HFHShell.reloadFrames(); });
+    await a.waitForFunction(n => { const d = document.getElementById("panel-wiki").contentDocument; if (!d || d.alt || !d.querySelector("[data-tnew]")) return false; bau(n); return true; }, "Danach" + r);
+    soll(["Danach" + r]); await fertig; await sleep(300);
   }
   await genau(a, "dreimal lädt die App im einen Fenster neu, während im anderen zehnmal gespeichert wird, dann baut man auch in ihr: Alles ist genau einmal da");
 

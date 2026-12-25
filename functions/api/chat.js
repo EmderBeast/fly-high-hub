@@ -14,6 +14,8 @@
 import { SYSTEM } from "../../chat-api/prompt.js";
 import DATA from "../../chat-api/daten.js";
 import { searchWiki, bannerOverview, prepare } from "../../chat-api/hub.js";
+import { languageOf } from "../../chat-api/sprache.js";
+import { withExtras } from "../../chat-api/zusatz.js";
 import { diamonds, gacha, PASS } from "../../chat-api/calc.js";
 import { readText } from "../../chat-api/body.js";
 import { take, spend, anon } from "../../chat-api/limit.js";
@@ -92,7 +94,7 @@ const TOOLS = [
 ];
 
 function runTool(name, input, now) {
-  if (name === "search_wiki") return searchWiki(DATA, String(input.query || ""));
+  if (name === "search_wiki") { const q = String(input.query || ""); return withExtras(DATA, q, searchWiki(DATA, q)); }
   if (name === "calc_diamonds") return diamonds(DATA, input, now);
   if (name === "gacha_odds") return gacha(DATA, input, now);
   return "This tool does not exist in the web chat.";
@@ -159,7 +161,7 @@ export async function onRequestPost({ request, env }) {
 async function ask(env, { question, history, image, now, cost }) {
   const model = env.CHAT_MODEL || "claude-haiku-5-5";
   const effort = env.CHAT_EFFORT || "high";
-  const userText = `Earlier messages in this chat (oldest first, for context only):\n${history || "(none)"}\n\nThe message to answer:\n${question}${image ? "\n(The message has 1 attached image, shown above.)" : ""}\n\n(Reply in the language of the message to answer. Only its first question. Short.)`;
+  const userText = `Earlier messages in this chat (oldest first, for context only):\n${history || "(none)"}\n\nThe message to answer:\n${question}${image ? "\n(The message has 1 attached image, shown above.)" : ""}\n\n(Reply in ${languageOf(question) || "the language of the message to answer"}. Only its first question. Short.)`;
   const messages = [{ role: "user", content: [...(image ? [{ type: "image", source: { type: "base64", ...image } }] : []), { type: "text", text: userText }] }];
   const base = {
     model,

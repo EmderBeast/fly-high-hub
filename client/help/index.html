@@ -32,37 +32,38 @@
   <div id="list"></div>
   <p><button id="more" hidden>Ältere laden</button></p>
 </main>
+<script src="/client/seite.js"></script>
 <script>
 (() => {
-  const $ = s => document.querySelector(s), out = $('#out'), list = $('#list'), more = $('#more');
-  const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const { esc, num, when, list, rows, get, why, login } = HFHSeite, $ = s => document.querySelector(s), out = $('#out'), box = $('#list'), more = $('#more');
   let last = 0;
   async function load(before) {
-    let r; try { r = await fetch('/api/client/help?all=1' + (before ? '&before=' + before : ''), { credentials: 'same-origin' }); } catch (e) { out.textContent = 'Keine Verbindung.'; return; }
-    if (r.status === 403) { out.innerHTML = 'Nur für Emder. <a href="/api/acct/login?back=%2Fclient%2Fhelp%2F">Mit Discord anmelden</a>, danach kommst du automatisch hierher zurück.'; return; }
-    if (!r.ok) { out.textContent = 'Fehler ' + r.status; return; }
-    const d = await r.json();
-    out.textContent = before ? out.textContent : `Heute ${d.today} KI-Antworten.` + (d.items.length ? '' : ' Noch keine Berichte.');
-    list.insertAdjacentHTML('beforeend', d.items.map(x => {
-      const s = x.summary || {}, m = s.mylist || {};
+    const r = await get('/api/client/help?all=1' + (before ? '&before=' + before : ''));
+    if (r.status === 403) { out.innerHTML = login('/client/help/'); return; }
+    if (!r.ok || !r.data) { out.textContent = why(r); return; }
+    const items = list(r.data.items);
+    if (!before) out.textContent = `Heute ${num(r.data.today)} KI-Antworten.` + (items.length ? '' : ' Noch keine Berichte.');
+    // Die Berichte kommen aus jeder Fassung des Clients: Felder können fehlen oder anders aussehen
+    box.insertAdjacentHTML('beforeend', rows(items, x => {
+      const s = x.summary || {}, m = s.mylist || {}, found = list(x.findings);
       return `<div class="fb ${x.ok ? '' : 'bad'}">
-        <div class="meta"><span class="tag ${x.via === 'bot' ? 'bot' : ''}">${x.via === 'bot' ? 'Bot' : 'Client'}</span><span>${new Date(x.at).toLocaleString('de-DE')}</span>
+        <div class="meta"><span class="tag ${x.via === 'bot' ? 'bot' : ''}">${x.via === 'bot' ? 'Bot' : 'Client'}</span><span>${when(x.at)}</span>
           ${x.version ? `<span>v${esc(x.version)} ${esc(s.channel || '')}</span>` : ''}${x.lang ? `<span>${esc(x.lang)}</span>` : ''}<span>${x.hub ? 'mit Hub-Konto' : 'ohne Anmeldung'}</span>${s.page ? `<span>Seite ${esc(s.page)}</span>` : ''}</div>
         <div class="q">${x.question ? esc(x.question) : '<i>(keine Frage, nur Knopf)</i>'}</div>
         ${m.status || m.ready_reason ? `<div class="meta">My list: ${esc(m.status)} ${m.ready_reason ? '· ' + esc(m.ready_reason) : ''}</div>` : ''}
-        ${x.findings.length ? `<ul class="find">${x.findings.map(f => `<li>${esc(f.title)}</li>`).join('')}</ul>` : ''}
+        ${found.length ? `<ul class="find">${found.map(f => `<li>${esc(f && f.title)}</li>`).join('')}</ul>` : ''}
         <div class="ans">${x.answer ? esc(x.answer) : '<i>keine KI-Antwort (Fehler)</i>'}</div>
-        <details data-id="${x.id}"><summary>Ganzer Bericht</summary><pre>Lade …</pre></details>
+        <details data-id="${num(x.id)}"><summary>Ganzer Bericht</summary><pre>Lade …</pre></details>
       </div>`;
-    }).join(''));
-    if (d.items.length) last = d.items[d.items.length - 1].id;
-    more.hidden = d.items.length < 100;
+    }));
+    if (items.length) last = num((items[items.length - 1] || {}).id);
+    more.hidden = items.length < 100;
   }
-  list.addEventListener('toggle', async e => {
+  box.addEventListener('toggle', async e => {
     const det = e.target; if (!det.open || det.dataset.done) return;
     det.dataset.done = 1;
-    const r = await fetch('/api/client/help?id=' + det.dataset.id, { credentials: 'same-origin' });
-    det.querySelector('pre').textContent = r.ok ? JSON.stringify((await r.json()).report, null, 2) : 'Fehler ' + r.status;
+    const r = await get('/api/client/help?id=' + det.dataset.id), ok = r.ok && r.data;
+    det.querySelector('pre').textContent = ok ? JSON.stringify(r.data.report, null, 2) : why(r); if (!ok) delete det.dataset.done;   // beim nächsten Aufklappen noch einmal
   }, true);
   more.addEventListener('click', () => load(last));
   load();
