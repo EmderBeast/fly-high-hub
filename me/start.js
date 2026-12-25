@@ -82,8 +82,8 @@
     if (wache) return; const los = () => { if (!zuSehen()) return; wache.disconnect(); wache = null; document.removeEventListener('visibilitychange', los); if (A.cur === 'for-you') A.again(); };
     wache = new IntersectionObserver(los); wache.observe(el); document.addEventListener('visibilitychange', los);
   }
-  // Gleich suchen: für Club Contest, wer nur Peak spielt, bekommt sein Angriffsteam gesucht
-  const suchen = A => { window[A.P.modus === 'peak' ? 'HFHMePeakFinder' : 'HFHMeFinder'].los = true; };
+  // Gleich suchen: für Club Contest, für Peak das Angriffsteam oder beides nacheinander
+  const suchen = A => { const m = A.P.modus; window.HFHMeFinder.los = m !== 'peak'; window.HFHMePeakFinder.los = m === 'peak' || m === 'beide'; };
   function ende(A, el) {
     if (!zuSehen()) { warte(A, el); return false; }
     // Wer hier schon selbst Karten angetippt hatte und den Rest per Screenshot oder Konto holt, behält beide. Die SR-Karten waren nur vorgeschlagen, die weiß die andere Quelle besser

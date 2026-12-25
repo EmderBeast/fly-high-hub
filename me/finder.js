@@ -78,7 +78,7 @@
   const inIds = (x, ids) => ({ b: BOSS[x.b], m: ids[x.m], s: x.s.map(i => ids[i]), e: x.e.map(i => ids[i]), r: x.r, li: ids[x.li], lf: x.lf, x: x.x.map(i => ids[i]), g: x.g || 0, z: x.z.length ? [x.z[0], ids[x.z[1]], x.z[2]] : [], f: x.f, a: x.a });
   const inNr = (x, ix) => ({ b: BOSS.indexOf(x.b), m: ix(x.m), s: x.s.map(ix), e: x.e.map(ix), r: x.r, li: ix(x.li), lf: x.lf, x: x.x.map(ix), g: x.g || 0, z: x.z.length ? [x.z[0], ix(x.z[1]), x.z[2]] : [], f: x.f, a: x.a });
   const weg = l => { if (l.weg) throw new Error('abgebrochen'); };   // nach jedem Warten: Hat inzwischen jemand abgebrochen?
-  async function suchen() {
+  async function suchen(leise) {   // leise: von selbst gestartet, während der andere Kasten schon ein Ergebnis zeigt. Dann springt die Seite nicht hierher
     if (lauf || rechnet) return;
     rechnet = NAME; andere(); const reg = K.reg, b = wahl(), st = stand(), sig = zeichen(st), k = fach(b), l = lauf = { reg, b, anteil: 0, x: null, punkte: 0, schluss: false }, a = art(), k0 = K, mit = trick(); fehler = ''; malen();
     let p = null;
@@ -100,7 +100,7 @@
     } catch (e) { if (!l.weg) { console.warn('Teamsuche', e); fehler = String(e && e.message || e); } }
     if (p) p.ende(); const war = lauf === l && !fehler; if (war) try { parent.HFHWin(PEAK ? 'me/peakfinder' : 'me/finder'); } catch (e) {}   // nur gezählt (/stats/), gefragt wird schon beim Kasten darunter
     if (lauf === l) { lauf = null; rechnet = null; }
-    malen(); andere(); if (war && ort && ort.isConnected) ort.scrollIntoView({ block: 'nearest', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+    malen(); andere(); if (war && !leise && ort && ort.isConnected) ort.scrollIntoView({ block: 'nearest', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
   }
 
   // ---------------------------------------------------------------- Anzeige
@@ -117,7 +117,7 @@
   // Peak: gegen gleich starke Teams gemessen, darum steht darunter die Siegquote gegen alle vier Stufen
   const proz = v => A.num(100 * v, 0) + ' %', STUFE = () => [T('einfache', 'easy'), T('mittlere', 'medium'), T('starke', 'strong'), T('stärkste', 'strongest')];
   const stufen = e => !e.quoten ? '' : `<table class="fstuf"><caption>${T(`Siegquote gegen Teams aus der ${K.reg === 'jp' ? 'Japan' : 'Global'}-Meta, so ausgebaut wie deine Karten`, `Win rate against teams from the ${K.reg === 'jp' ? T('Japan', 'Japan') : 'Global'} meta, built up like your cards`)}</caption><tr><td></td>${STUFE().map((t, i) => `<th scope="col"${i === e.stufe ? ' class="on"' : ''}>${t}</th>`).join('')}</tr>
-    ${e.quoten.map((q, z) => `<tr><th scope="row">${z ? T('Team aus der Liste', 'Team from the list') : T('Dieses Team', 'This team')}</th>${q.map(v => `<td>${proz(v)}</td>`).join('')}</tr>`).join('')}</table>`;
+    ${e.quoten.map((q, z) => `<tr><th scope="row">${z ? T('Listen-Team', 'List team') : T('Dieses Team', 'This team')}</th>${q.map(v => `<td>${proz(v)}</td>`).join('')}</tr>`).join('')}</table>`;
   const KONTERT = { receive: 'quick', quick: 'block', block: 'power', power: 'receive' };
   function peakGruende(e) {
     const x = e.x, geht = x.s.filter((id, k) => id !== x.e[k]), L = [];
@@ -218,17 +218,17 @@
   }
   function klick(e) {
     const k = e.target.closest('[data-fgo],[data-fstop],[data-fcc],[data-fgeg]'); if (!k) return;
-    if (k.dataset.fgo) suchen();
+    if (k.dataset.fgo) suchen(false);
     else if (k.dataset.fstop && lauf) { if (k.dataset.fstop === '2') abbrechen(); else { lauf.schluss = true; k.disabled = true; } }
     else if (k.dataset.fcc) oeffnen(k);
     else if (k.dataset.fgeg && !lauf) { if (K.waehle) K.waehle(k.dataset.fgeg[0]); else { gegner = k.dataset.fgeg; malen(); } }
   }
-  function abbrechen() { const l = lauf; lauf = null; rechnet = null; l.weg = true; if (l.pool) l.pool.ende(); malen(); andere(); }
+  function abbrechen() { const l = lauf; lauf = null; rechnet = null; l.weg = true; if (l.pool) l.pool.ende(); const f = window[PEAK ? 'HFHMeFinder' : 'HFHMePeakFinder']; if (f) f.los = false; malen(); andere(); }
   const andere = () => { const f = window[PEAK ? 'HFHMeFinder' : 'HFHMePeakFinder']; if (f) f.neu(); };   // der andere Kasten sperrt seinen Knopf, solange dieser rechnet
   window[NAME] = {
-    neu: () => { if (ort) malen(); },
+    neu: () => { if (!ort) return; malen(); if (window[NAME].los && !rechnet) { window[NAME].los = false; if (genug()) suchen(true); } },
     probe: null,   // {matches} für die Prüfung (tools/me/finder-test.cjs)
-    los: false,    // true: beim nächsten zeig() gleich suchen (me/start.js: gerade die Karten eingetragen)
+    los: false,    // true: beim nächsten zeig() gleich suchen (me/start.js: gerade die Karten eingetragen). Sucht der andere Kasten noch, geht es danach los
     // konto = {reg, O (Set der eigenen Karten), sicher (nur die eingetragenen, ohne „N- und R-Karten zählen als vorhanden“: so zählt der Simulator die
     // Sammlungs-Bonds), sk (Map Karte -> Summe der Skill-Stufen), boss (Boss-Typ aus dem Kasten darüber oder leer), liste ({r, p, q, b}: die Teams aus der Liste), waehle (stellt den Boss-Typ für beide Kästen um)}
     zeig(el, app, konto) {
@@ -236,7 +236,7 @@
       const neu = ort !== el; A = app; ort = el; const alt = K; K = Object.assign({}, konto, { O: new Set([...konto.O].filter(id => A.D.cards[id])) });   // Karten, die me/data.js noch nicht kennt, zählen nicht mit
       if (alt && alt.reg !== K.reg) { gegner = null; if (lauf) abbrechen(); }
       if (neu) { el.addEventListener('click', klick); el.addEventListener('change', x => { if (x.target.matches('[data-fart]')) { merken(m => { m.art = x.target.value; }); malen(); } else if (x.target.matches('[data-ftrick]')) { merken(m => { m.trick = x.target.checked; }); malen(); } }); }
-      malen(); if (window[NAME].los) { window[NAME].los = false; if (genug()) suchen(); }
+      malen(); if (window[NAME].los && !rechnet) { window[NAME].los = false; if (genug()) suchen(); }
     }
   };
   }
