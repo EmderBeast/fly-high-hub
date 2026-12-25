@@ -75,12 +75,20 @@ Die Liste muss einen Neustart des Bots überstehen. Kann er das nicht verspreche
 ## Der Alarm
 
 Nach Zeitplan und nach jedem „Hub smoke test“ sieht `check.mjs` von außen nach, auch nach dem, was der Hub selbst nicht merken kann: Startseite, CC, Peak,
-Wiki, eine Datendatei, ein Video, die Anmeldung, der Status-Dienst und der Download des Clients. Dazu kommt, was `/api/status` meldet.
+Wiki, eine Datendatei, ein Video, die Anmeldung, der Status-Dienst und der Download des Clients. Dazu kommt, was `/api/status` meldet, und ob die letzte Änderung online ist.
 
 - **Kein Fehlalarm:** Etwas muss dreimal fehlen, mit 30 Sekunden Pause dazwischen, und darf dabei nie da gewesen sein. Beim Bot müssen es über 6 Minuten sein, ein Server
-  muss mindestens 6 Minuten weg sein. Ein Blick ohne Auskunft zählt nicht mit. Nach 10 Minuten ist Schluss, den Rest sieht der nächste Lauf.
+  muss mindestens 6 Minuten weg sein. Ein Blick ohne Auskunft zählt nicht mit. 10 Minuten nach dem ersten Blick ist Schluss, den Rest sieht der nächste Lauf.
 - **Eine Meldung je Ausfall:** ein Issue „Status: … antwortet nicht“ für EmderBeast. Ist der ganze Hub weg, gibt es ein Issue und nicht zehn.
 - **Ende:** Antwortet es zweimal hintereinander, schließt sich das Issue, und ein Kommentar nennt die Dauer.
+- **Letzte Änderung nicht online:** Cloudflare veröffentlicht alles, was auf `main` kommt, und schreibt das Ergebnis als „Cloudflare Pages“ an den Commit. Bricht es ab, merkt man es
+  am Hub nicht, denn er antwortet weiter, nur mit dem alten Stand. Das Issue nennt den Commit und den Stand, den Besucher sehen. Läuft gerade die nächste Veröffentlichung, wartet der Alarm
+  zuerst bis zu drei Minuten auf ihr Ergebnis. Vorbei ist es erst, wenn die letzte Änderung online ist, auch durch eine Wiederholung von Hand. Normal dauert eine Veröffentlichung 30 bis 90 Sekunden
+  (gemessen an 100 Commits im Dezember 2026), nach 20 Minuten ohne Ergebnis gilt sie als hängen geblieben. Abgebrochene zählen nicht, und auch nicht, was Cloudflare mit Absicht auslässt,
+  weil die Nachricht des Commits mit `[CF-Pages-Skip]` oder `[CI Skip]` beginnt. Vorschauen von Branches sind in Cloudflare aus. Wären sie an, zählte ein Branch auf demselben Commit mit.
+  Was der Alarm nicht merkt: wenn jemand von Hand eine ältere Veröffentlichung wiederholt, obwohl schon eine neuere online ist.
+- **Was dann zu tun ist:** Kommt gleich die nächste Änderung, nichts, denn sie bringt alles mit. Sonst in Cloudflare „Retry deployment“. Warum es scheiterte, steht nur dort: „Workers & Pages“,
+  Projekt, „Deployments“, „View details“, „Build log“. Am 24. und 25.12.2026 brachen vier ab, vermutlich weil die Dienste beim Start zu lange rechneten (`tools/wissen/start-test.mjs`).
 - **Von Hand geschlossen:** Für diesen Ausfall kommt kein neues Issue, für den nächsten schon.
 - **War es zwischendurch wieder da:** Steht das Ende im Verlauf des Hubs, schließt sich das alte Issue mit der richtigen Dauer, und der neue Ausfall bekommt ein eigenes.
   Bei Seiten, Videos, Anmeldung und Download gibt es keinen Verlauf, und solange die Datenbank weg ist, für sie auch nicht. Dort zählt es als derselbe Ausfall,
@@ -111,7 +119,8 @@ Nur ansehen, ohne etwas auf GitHub zu ändern: `node tools/status/check.mjs --nu
 - **Wer die Mail zum Issue bekommt:** wer zugewiesen oder mit @ genannt ist, dazu alle, die das Repo beobachten.
   ([Quelle](https://docs.github.com/en/subscriptions-and-notifications/get-started/configuring-notifications))
 - **Wer eine Mail über einen roten Lauf bekommt:** das Konto, das den Zeitplan angelegt oder zuletzt geändert hat, oder das, das ihn wieder eingeschaltet hat,
-  und nur, wenn es Mails zu „Actions“ eingeschaltet hat. Rot wird ein Lauf hier nur, wenn das Prüfen oder Melden selbst nicht geht. Ein Ausfall des Hubs macht ihn nicht rot,
+  und nur, wenn es Mails zu „Actions“ eingeschaltet hat. Rot wird ein Lauf hier nur, wenn das Prüfen oder Melden selbst nicht geht,
+  auch wenn GitHub nicht sagen will, ob die letzte Änderung online ist (das Übrige meldet er dann trotzdem). Ein Ausfall des Hubs macht ihn nicht rot,
   sonst kämen zwei Mails. ([Quelle](https://docs.github.com/en/actions/concepts/workflows-and-actions/notifications-for-workflow-runs))
 - **Kosten:** keine. Die normalen Rechner von GitHub sind für öffentliche Repos kostenlos. ([Quelle](https://docs.github.com/en/billing/concepts/product-billing/github-actions))
 
