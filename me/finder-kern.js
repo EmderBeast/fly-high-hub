@@ -190,10 +190,10 @@
     }
     return [...L.values()].sort((p, q) => q.v - p.v).slice(0, n);
   }
-  // Die Wechsel eines Teams aus der Liste ([[Ballwechsel, raus, rein] …]) als e, r, z. null = mehr, als ein Team der Suche haben kann
+  // Die Wechsel eines Teams aus der Liste ([[Ballwechsel, raus, rein] …], bei Teams der Peak-Meta [{r, out, in} …]) als e, r, z. null = mehr, als ein Team der Suche haben kann
   function wechsel(t, nr) {
     const e = t.s.slice(), r = [1, 1, 1, 1, 1, 1]; let z = [];
-    for (const [wann, raus, rein] of (t.subs || []).slice().sort((p, q) => p[0] - q[0])) {
+    for (const [wann, raus, rein] of (t.subs || []).map(u => Array.isArray(u) ? u : [u.r, u.out, u.in]).sort((p, q) => p[0] - q[0])) {
       const k = e.indexOf(raus), w = Math.max(1, Math.min(4, wann)); if (k < 0) return null;
       if (e[k] === t.s[k]) { e[k] = rein; r[k] = w; } else if (!z.length && w > r[k]) { z = [k, nr(e[k]), w]; e[k] = rein; } else return null;
     }

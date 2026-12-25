@@ -36,6 +36,9 @@
   // ganz oder gar nicht: Reicht der Platz nicht, steht danach wieder da, was vorher da war
   const fill = all => { const old = area(); wipe(); if (Object.keys(all).every(k => ls.set(k, all[k]))) return true; wipe(); for (const k of Object.keys(old)) ls.set(k, old[k]); return false; };
   const fail = code => Object.assign(new Error(code), { code });
+  // Ein Team aus der Teamsuche spielt mit dem eigenen Inventar: Was dort inzwischen eingetragen wurde, kommt nach Hause, bevor der Bereich weg ist. inv0 = Prüfzahl vom Öffnen
+  const zahl = t => { let h = 5381; for (let i = 0; i < (t || '').length; i++) h = Math.imul(h, 33) ^ t.charCodeAt(i); return h >>> 0; };
+  const heim = () => { const c = com(), inv = ls.get(H + 'inv'); if (!c || !c.finder || inv === null || zahl(inv) === c.inv0) return; ls.del(H + 'inv'); if (!ls.set(P + 'inv', inv)) ls.set(H + 'inv', inv); };   // erst Platz machen, dann schreiben
   const isObj = v => !!v && typeof v === 'object' && !Array.isArray(v);
   const NOTE = 'hfh:com:note', later = t => { try { sessionStorage.setItem(NOTE, t); } catch (e) {} };   // eine Meldung für nach dem Neuladen
   // Ging eben noch ein Fenster zu, geht hub/wache.js gleich einen Schritt im Verlauf zurück. Das bräche das Neuladen ab, darum erst danach
@@ -52,7 +55,7 @@
     if (post.mode !== 'peak') throw fail('not_found');
     const sug = w.sug ? (await C().get('sugs/' + w.sug)).sug : null;
     const snap = post.snap ? C().safe(await C().snap(w.post)) : null, full = isObj(snap) && isObj(snap.inv);
-    const src = C().safe(sug ? sug.team : post.team), fit = HFH.peakFit, t = isObj(src) ? fit(src.t) : null; if (!t) throw fail('bad_team');
+    const src = C().safe(sug ? sug.team : post.team), fit = HFH.peakFit, t = isObj(src) ? fit(src.t) : null; if (!t) throw fail('bad_team'); heim();
     const all = {};
     for (const k of ['lang', 'adv', 'compact', 'rules', 'runs']) { const v = ls.get(P + k); if (v !== null) all[H + k] = v; }
     all[H + 'tab'] = JSON.stringify('match');
@@ -69,14 +72,14 @@
   const FUND = 'hfh:peak:team';
   function takeFund() {
     let w = null; try { w = JSON.parse(sessionStorage.getItem(FUND) || 'null'); sessionStorage.removeItem(FUND); } catch (e) {}
-    if (!w || Date.now() - (+w.t || 0) > 5 * 60e3) return false; const t = HFH.peakFit(C().safe(w.team)); if (!t) return false;
+    if (!w || Date.now() - (+w.t || 0) > 5 * 60e3) return false; const t = HFH.peakFit(C().safe(w.team)); if (!t) return false; heim();
     const all = {}, name = String(w.name || 'Team').slice(0, 40); for (const k of ['lang', 'adv', 'compact', 'rules', 'runs', 'opp', 'inv']) { const v = ls.get(P + k); if (v !== null) all[H + k] = v; }
     all[H + 'tab'] = JSON.stringify('match'); all[H + 'pool'] = JSON.stringify(w.reg === 'jp' ? 'japan' : 'global'); all[H + 'mine'] = JSON.stringify({ t, n: name });
-    all[ON] = JSON.stringify({ post: 'fund' + w.t, sug: 0, finder: w.side === 'def' ? 'def' : 'atk', title: name, from: name, t: Date.now() });
+    all[ON] = JSON.stringify({ post: 'fund' + w.t, sug: 0, finder: w.side === 'def' ? 'def' : 'atk', title: name, from: name, inv0: zahl(ls.get(P + 'inv')), t: Date.now() });
     if (!fill(all)) { say(tx('Team nicht geöffnet', 'Could not open the team'), C().errText(fail('room'))); return false; }
     neu(); return true;
   }
-  function leave() { const t = ls.get(H + 'tab'); if (t) ls.set(P + 'tab', t); wipe(); neu(); }   // die Unterseite bleibt, auf der man ist
+  function leave() { heim(); const t = ls.get(H + 'tab'); if (t) ls.set(P + 'tab', t); wipe(); neu(); }   // die Unterseite bleibt, auf der man ist
   function suggest() {
     const c = com(), m = mine(); if (!c) return;
     if (!full(m && m.t)) return say(tx('Das Team ist nicht voll', 'The team is not complete'), '');
@@ -87,6 +90,7 @@
     const c = com(), m = mine(); if (!c || !m) return;
     if (btn && btn.dataset.sure !== '1') { btn.dataset.sure = '1'; btn.textContent = tx('Mein jetziges Peak-Team ersetzen?', 'Replace my current Peak team?'); return; }
     if (!ls.set(P + 'mine', JSON.stringify({ t: m.t, n: String((c.finder ? '' : '💡 ') + (c.by || c.from)).slice(0, 40) }))) return say(tx('Nicht kopiert', 'Not copied'), C().errText(fail('room')));
+    const pool = c.finder && ls.get(H + 'pool'); if (pool) ls.set(P + 'pool', pool);   // für Japan gesucht, also rechnet die Seite damit auch dort weiter
     leave();
   }
   function mount() {

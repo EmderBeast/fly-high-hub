@@ -129,8 +129,8 @@
     if (e.spec) L.push(T(`Dein Team spielt als <b>${Gross(e.spec)}</b> und kontert damit ${Gross(KONTERT[e.spec])}-Teams.`, `Your team plays as <b>${Gross(e.spec)}</b> and counters ${Gross(KONTERT[e.spec])} teams.`));
     if (geht.length) L.push(T(`${geht.map(name).join(', ')} ${geht.length > 1 ? 'starten' : 'startet'} nur und ${geht.length > 1 ? 'gehen' : 'geht'} dann raus: Was sie dem Team am Anfang geben, zählt trotzdem.`, `${geht.map(name).join(', ')} only ${geht.length > 1 ? 'start' : 'starts'} and then ${geht.length > 1 ? 'leave' : 'leaves'}: what they give the team at the start still counts.`));
     if (x.x.length) L.push(T(`${x.x.map(name).join(', ')} ${x.x.length > 1 ? 'helfen' : 'hilft'} schon von der Bank aus.`, `${x.x.map(name).join(', ')} ${x.x.length > 1 ? 'help' : 'helps'} from the bench.`));
-    const w = (e.ohne || []).filter(o => o[1] < -.15).slice(0, 4), p = v => A.num(-v, 1);
-    if (w.length) L.push(T('Das würde fehlen, in Punkten je Match: ', 'What you would lose, in points per match: ') + w.map(o => `${name(o[0])} −${p(o[1])}`).join(', ') + ' ' + T('(bestes gemessenes Team ohne diese Karte).', '(best measured team without that card).'));
+    const w = (e.ohne || []).filter(o => o[1] < -.15).slice(0, 4);
+    if (w.length) L.push(T(`Am wichtigsten: ${w.map(o => name(o[0])).join(', ')}. Ohne ${w.length > 1 ? 'eine dieser Karten' : 'diese Karte'} fand die Suche nur schwächere Teams.`, `Most important: ${w.map(o => name(o[0])).join(', ')}. Without ${w.length > 1 ? 'one of these cards' : 'this card'} the search only found weaker teams.`));
     return `<section class="fgrund"><h3>${T('Warum dieses Team?', 'Why this team?')}</h3><ul>${L.map(t => `<li>${t}</li>`).join('')}</ul></section>`;
   }
   // Warum dieses Team? Nur, was sich an den Karten ablesen lässt oder in der Suche gemessen wurde
