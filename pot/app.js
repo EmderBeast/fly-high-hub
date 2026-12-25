@@ -183,8 +183,9 @@
     const schools = [...new Set(ALL().map(c => c.sch))].sort();
     $('#school').innerHTML = `<option value="">${T('alle', 'all')}</option>` + schools.map(s => `<option${S.school === s ? ' selected' : ''}>${esc(s)}</option>`).join('');
   }
+  const meins = id => !window.HFHMeine || HFHMeine.zeigt(id);   // „Nur meine Karten“ (hub/meine.js)
   const shown = () => { const q = fold(S.q).split(/\s+/).filter(Boolean);
-    return ALL().filter(c => (S.pos === 'all' || c.pos === S.pos) && (S.role === 'all' || c.r === S.role) && (!S.school || c.sch === S.school)
+    return ALL().filter(c => meins(c.id) && (S.pos === 'all' || c.pos === S.pos) && (S.role === 'all' || c.r === S.role) && (!S.school || c.sch === S.school)
       && (S.ver === 'all' || (S.ver === 'gl') === c.gl) && q.every(w => c._h.includes(w)))
       .sort((a, b) => M === 'peak' && S.sort === 'gain' ? (b.pk.g - a.pk.g) : 0); };
 
@@ -491,6 +492,7 @@
     : T('Das hier ist der <b>allgemeine</b> Aufbau der Karte. Was in <b>deinem</b> Team am meisten bringt, rechnet der Potential-Rechner aus: <a href="/#cc/potential-calculator" target="_top">Beste Potentials und Memories für dein Team berechnen</a> (dein Team im CC-Simulator öffnen, dann oben im Potential-Rechner auf „Berechnen“).', 'This is the card’s <b>general</b> build. What adds the most in <b>your</b> team is worked out by the potential calculator: <a href="/#cc/potential-calculator" target="_top">Calculate the best potentials and memories for your team</a> (open your team in the CC simulator, then tap “Calculate” at the top of the potential calculator).');
   function render() {
     const list = shown();
+    if (window.HFHMeine) $('#meineChips').innerHTML = HFHMeine.html(ALL().map(c => c.id), 'chip');
     $('#modeNote').innerHTML = M === 'peak' && PK ? T(`<b>Peak Challenge:</b> eigene Rechnung mit der Peak-Engine, nicht aus dem CC übernommen. Stand ${esc(PK.date)} (Engine ${esc(PK.ver)})${PK.method ? ', Global- und JP-Karten' : ', nur Global-Karten'}.`, `<b>Peak Challenge:</b> its own calculation with the Peak engine, not copied from CC. As of ${esc(PK.date)} (engine ${esc(PK.ver)})${PK.method ? ', Global and JP cards' : ', Global cards only'}.`)
       : T(`<b>Club Contest:</b> Rechnung mit dem CC-Simulator, Stand ${esc(P.date)} (Regeln ${esc(P.ver)}). Für Peak oben umschalten, dort ist oft etwas anderes besser.`, `<b>Club Contest:</b> calculated with the CC simulator, as of ${esc(P.date)} (rules ${esc(P.ver)}). Switch to Peak above, something else is often better there.`);
     $('#modeNote').innerHTML += `<br>${teamHint()}`;
@@ -533,7 +535,7 @@
       `Based on the Peak page’s potential guide (as of ${esc(PK.date)}, engine ${esc(PK.ver)}). Every card on its position’s spot in the best Global meta team, half as challenger against the top 5 defenses, half as defense against the top 5 attacks; SP, UR and SSR ${PK.seeds.hi} matches per option, others ${PK.seeds.lo}. By Emder for the Fly High Hub.`))
       : T(`Grundlage: Potential-Guide des CC-Simulators (Stand ${esc(P.date)}, Regeln ${esc(P.ver)}). Jede Karte in ihrem eigenen Bestteam (gegen Receive, Power, Quick und Block je 50 Matches mit gleichen Seeds); spielt sie dort kaum selbst den Ball, in einer festen Test-Rolle mit 200 Matches. Alle Teile Legendary +12. Von Emder für den Fly High Hub.`,
       `Based on the CC simulator’s potential guide (as of ${esc(P.date)}, rules ${esc(P.ver)}). Every card in its own best team (50 matches each against Receive, Power, Quick and Block with the same seeds); if it hardly plays the ball there itself, in a fixed test role with 200 matches. All pieces Legendary +12. By Emder for the Fly High Hub.`);
-    renderFilters(); render();
+    renderFilters(); render(); if (window.HFHMeine) HFHMeine.neu = render;
   }
 
   // ---------------------------------------------------------------- Bedienung
@@ -573,7 +575,7 @@
   function openCard(id) {
     const c = ALL().find(x => x.id === id); if (!c) return;
     S.open.add(id);
-    if (!shown().includes(c)) { S.q = ''; S.pos = 'all'; S.role = 'all'; S.school = ''; S.ver = 'all'; $('#q').value = ''; renderFilters(); }
+    if (!shown().includes(c)) { if (window.HFHMeine) HFHMeine.aus(); S.q = ''; S.pos = 'all'; S.role = 'all'; S.school = ''; S.ver = 'all'; $('#q').value = ''; renderFilters(); }
     render();
     HFHJump(() => document.querySelector(`.card[data-id="${id}"]`));
   }

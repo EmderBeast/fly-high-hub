@@ -591,6 +591,11 @@ window.HFH_JPCHG.params = {
     ["2026-12-10", "Deutlich schneller: CC-Simulator 12,3 → 7,3 MB, Wiki-Start 3 MB leichter", "Much faster: CC Simulator 12.3 → 7.3 MB, wiki start 3 MB lighter"]];
   // Neuigkeiten nur für die Startseite. Was in der Liste darüber dazukommt, schickt der Bot von selbst nach Discord (#hub-updates), das hier nicht
   const NEWS_SITE = [
+    ["2026-12-25", { de: "Neuer Knopf „Nur meine“ in den Tierlisten für Club Contest und Peak, bei „Bestes Team je Spieler“, Potentials und Resonanz: Die Liste zeigt dann nur noch deine Karten",
+      en: "New “Only mine” button in the Club Contest and Peak tier lists, best team per player, potentials and resonance: the list then shows only your cards",
+      es: "Nuevo botón «Solo las mías» en las tier lists de Club Contest y Peak, el mejor equipo por jugador, los potenciales y la resonancia: la lista muestra solo tus cartas",
+      fr: "Nouveau bouton « Seulement les miennes » dans les tier lists Club Contest et Peak, la meilleure équipe par joueur, les potentiels et la résonance : la liste n’affiche que tes cartes",
+      pt: "Novo botão “Só as minhas” nas tier lists de Club Contest e Peak, no melhor time por jogador, nos potenciais e na ressonância: a lista mostra só as suas cartas" }],
     ["2026-12-25", { de: "Neu hier? „Für dich“ fragt jetzt nur noch zwei Dinge: Club Contest oder Peak, und welche Karten du hast. Dann sucht die Seite von selbst dein bestes Team",
       en: "New here? “For you” now asks just two things: Club Contest or Peak, and which cards you have. Then the page finds your best team by itself",
       es: "¿Eres nuevo? “For you” ahora solo pregunta dos cosas: Club Contest o Peak, y qué cartas tienes. Después la página busca sola tu mejor equipo",
