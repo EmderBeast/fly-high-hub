@@ -6471,7 +6471,7 @@ function qtDlg(o = {}) {
       me.cc.oppSpecialty = spec; SPOOL.fast = me; await qtSearch(me); const l = $d('#qtLab'); if (l) l.textContent = qt('proof'); const r = await qtProof(me);
       if (was && was.a >= r.a) note = qt('nothing'); else found = r;
       result();
-    } catch (e) { if (e === QT_NONE) empty('none'); else if (e !== QT_STOP) { console.error(e); close(); toast(qt('broke'), String(e && e.message || e), true); } } finally { if (SPOOL.fast === me) SPOOL.fast = false; } };
+    } catch (e) { if (e === QT_NONE) empty('none'); else if (e !== QT_STOP) { console.error(e); close(); toast(qt('broke'), HFHKlar(e), true); } } finally { if (SPOOL.fast === me) SPOOL.fast = false; } };
   const take = () => {
     const T = clone((found || Q.best).T), name = `${qt('tab')} · ${sn}`, solo = Q.X.lentCoach || !qtMine(T); if (solo && T.coach) delete T.coach.uid;   // without a uid the coach belongs to this team only
     if (!HFH.hubFree({name, team: T})) { note = `${gt('full', TEAM_MAX)}. ${qt('room')}`; const p = $d('#qtNote'); p.textContent = note; say(note); p.scrollIntoView({block: 'nearest'}); return; }
