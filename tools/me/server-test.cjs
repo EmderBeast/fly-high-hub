@@ -1,12 +1,12 @@
 #!/usr/bin/env node
 /* Für welchen Server jemand „Für dich“, „Worauf sparen?“ und die Spielerseiten sieht (24.12.2026). node tools/me/server-test.cjs [hub-root]   (ohne Browser, unter 1 s)
    Anlass: Nach einem Login aus Japan stand der Diamanten-Rechner auf Japan, „Worauf sparen?“ aber weiter auf Global. Zweimal steht die Regel im Hub:
-   server() in me/sparen.js (Seiten unter „Ich“) und pref() in wiki/lib/staerke.js (Spielerseite, die lädt me/sparen.js nicht). Beide müssen dasselbe sagen.
+   server() in me/sparen.js (Seiten unter „Ich“) und region() in wiki/lib/besitz.js (alle anderen, die laden me/sparen.js nicht). Beide müssen dasselbe sagen.
    Im Browser prüft das tools/dia/japan-test.cjs mit „Worauf sparen?“. */
 'use strict';
-const fs = require('fs'), path = require('path'), ROOT = path.resolve(process.argv[2] || path.join(__dirname, '..', '..')), S = require(path.join(ROOT, 'me/sparen.js'));
-const src = fs.readFileSync(path.join(ROOT, 'wiki/lib/staerke.js'), 'utf8'), m = /\n {2}const pref = (\(\) => \{.*\});\n/.exec(src); if (!m) throw new Error('pref() in wiki/lib/staerke.js nicht gefunden');
-const pref = (p, k) => new Function('lies', `return (${m[1]})()`)(key => (key === 'hfhme:prefs' ? p : key === 'hfh:konto:res' ? k : null)), T = 1.8e12; let bad = 0;
+const fs = require('fs'), path = require('path'), vm = require('vm'), ROOT = path.resolve(process.argv[2] || path.join(__dirname, '..', '..')), S = require(path.join(ROOT, 'me/sparen.js'));
+const CODE = fs.readFileSync(path.join(ROOT, 'wiki/lib/besitz.js'), 'utf8'), pref = (p, k) => { const M = { 'hfhme:prefs': p, 'hfh:konto:res': k }, w = { localStorage: { getItem: x => (M[x] ? JSON.stringify(M[x]) : null) }, addEventListener() {} }; w.window = w; vm.runInNewContext(CODE, w); return w.HFHBesitz.region(); };
+const T = 1.8e12; let bad = 0;
 const L = (acc, t = T) => ({ t, acc, res: { diamonds: 1 } });
 for (const [was, p, k, soll] of [
   ['nichts gewählt, kein Login', null, null, 'gl'], ['„gl“ war nur die Vorgabe, Login aus Japan', { reg: 'gl', nr: true }, L('jp:1'), 'jp'], ['noch nichts gespeichert, Login aus Japan', null, L('jp:1'), 'jp'],

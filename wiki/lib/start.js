@@ -36,17 +36,13 @@
   const zeichen = '<svg viewBox="0 0 31 24" aria-hidden="true"><path fill="currentColor" stroke="currentColor" stroke-width=".9" stroke-linejoin="round" d="M1.4 22.4h6.4l1.98-4.4h-6.4zM4.5 15.5h9.6l1.98-4.4h-9.6zM7.6 8.6h11.2l1.98-4.4h-11.2z"/><circle cx="25.9" cy="5.4" r="4.4"/></svg>';
 
   // ---------- Dein Team ----------
-  // Deine Karten: „Meine Karten“ und „Mein Account“ im CC-Simulator, wie ownedSources() in me/app.js; dazu alle N- und R-Karten, wenn das dort so eingestellt ist
-  function karten() {
-    const m = (lies("hfh-cc-sim-v1:profiles") || {}).mine || {}, S = new Set();
-    [(lies("hfh:own") || {}).chars, (m.own || {}).chars, Object.keys(m.roster || {})].forEach((l) => liste(l).forEach((id) => { if (+id) S.add(+id); }));
-    return { ids: [...S].sort((x, y) => x - y), nr: (lies("hfhme:prefs") || {}).nr !== false };
-  }
-  const kenn = (K) => { let h = 5381; for (const c of K.ids.join() + K.nr) h = (h * 33 + c.charCodeAt(0)) >>> 0; return h.toString(36); };
+  // Deine Karten, wie auf allen Seiten (besitz.js); dazu alle N- und R-Karten, wenn das auf „Für dich“ so eingestellt ist, außer den abgewählten
+  const karten = () => { const L = HFHBesitz.liste(), zahlen = (s) => [...s].sort((x, y) => x - y); return { ids: zahlen(L.alle), nr: (lies("hfhme:prefs") || {}).nr !== false, ohne: zahlen(L.off) }; };
+  const kenn = (K) => { let h = 5381; for (const c of K.ids.join() + K.nr + (K.nr ? K.ohne.join() : "")) h = (h * 33 + c.charCodeAt(0)) >>> 0; return h.toString(36); };
   const heute = () => "2." + window.HFH_START.sig + new Date().toISOString().slice(0, 10);   // Banner und Erscheinen hängen am Tag. 2: Stand der Rechnung unten; ändert sie sich, zählt ein gemerktes Ergebnis nicht mehr
   const skript = (src) => new Promise((ok, no) => { const s = document.createElement("script"); s.src = src; s.onload = ok; s.onerror = () => { s.remove(); no(new Error(src)); }; document.head.append(s); });
   let da = null;
-  const dateien = () => da || (da = Promise.all(["/me/data.js?v=10", "/me/sparen.js?v=12"].map(skript)).catch((e) => { da = null; throw e; }));
+  const dateien = () => da || (da = Promise.all(["/me/data.js?v=10", "/me/sparen.js?v=13"].map(skript)).catch((e) => { da = null; throw e; }));
   // Eine Seite der Rechnung (cc, atk, def) als kleine Zahlen: v = dein Team heute (null = noch keins komplett), w = Karten, mit denen es am meisten mehr wird, n = ihre Namen, x = der Wert damit.
   // wert = null: Gegen diesen Gegner geht mit den Karten noch kein Team, gegen einen anderen schon
   function seite(s, wert, name) {
@@ -64,7 +60,7 @@
   }
   async function rechne(K) {
     await dateien();
-    const D = window.HFHME, O = new Set(K.ids); if (K.nr) for (const id in D.cards) if (/^[NR]$/.test(D.cards[id][1])) O.add(+id);
+    const D = window.HFHME, O = new Set(K.ids); if (K.nr) for (const id in D.cards) if (/^[NR]$/.test(D.cards[id][1]) && !K.ohne.includes(+id)) O.add(+id);
     return team(D, window.HFH_START, window.HFHSave.overview(D, "gl", O));   // Karten, die es nur in Japan gibt, zählen dort nicht mit
   }
 
@@ -109,7 +105,9 @@
       for (const n of t.dataset.n.split("|")) { weg(); t.textContent = n; if (t.offsetWidth <= platz() || (innen ? ["eng"] : ["raus", "eng"]).some(geht)) break; }
     });
   }
-  const breite = window.ResizeObserver ? new ResizeObserver(() => passt()) : null;
+  // offen: Die Karten haben sich geändert, während eine andere Seite des Hubs zu sehen war. Gerechnet wird erst, wenn die Startseite wieder da ist, sonst bremst sie jeden Tipp auf „Meine Karten“
+  let offen = false; const neu = () => { if (!breite || A.el.getClientRects().length) { offen = false; eigenes(); male(); } else offen = true; };
+  const breite = window.ResizeObserver ? new ResizeObserver(() => { if (offen) neu(); else passt(); }) : null;
   function male() { if (!A || !A.el.isConnected) return; A.el.innerHTML = inhalt(); passt(); }
 
   // Eigene Karten da: das gemerkte Ergebnis zeigen und nachrechnen, sobald die Seite ruht. Kommen die Dateien nicht an (ohne Netz), bleibt das letzte Ergebnis stehen
@@ -135,7 +133,7 @@
     male(); const n = A.el.querySelector(b.dataset.stmo ? `[data-stmo="${b.dataset.stmo}"]` : `[data-stpk="${b.dataset.stpk}"]`); if (n) n.focus({ preventScroll: true });   // der alte Knopf ist ersetzt
   });
   // Karten in einem anderen Rahmen eingetragen (Meine Karten, Scanner, Konto) oder den Schalter woanders umgestellt
-  addEventListener("storage", (e) => { if (!A || !A.el.isConnected) return; if (["hfh:own", "hfh-cc-sim-v1:profiles", "hfhme:prefs"].includes(e.key)) { eigenes(); male(); } else if (e.key === MODUS) male(); });
+  addEventListener("storage", (e) => { if (!A || !A.el.isConnected) return; if (["hfh:own", "hfh-cc-sim-v1:profiles", "hfh-cc-sim-v1:accounts", "hfhme:prefs"].includes(e.key)) neu(); else if (e.key === MODUS) male(); });
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(passt);
 
   window.HFHStart = { zeichne, zeichen, karten, team, texte, passt };

@@ -154,7 +154,7 @@
   };
   // Was ein eingelesener Mitschnitt ganz ersetzt. own.game = wann zuletzt eingelesen wurde.
   const IMPORT = ["roster", "pots", "own", "coaches", "cheer", "coll", "bstar", "gallery", "coachCfg"], game = v => isObj(v.own) && +v.own.game || 0;
-  const parts = tabs("teams", byName(ccCore), { roster: rec({}), coaches: byId(e => e.uid), pots: rec({ list: pieces }), own: rec({ chars: set, mems: rec({}) }), cheer: rec({ list: byId(e => e.id) }), coll: rec({ lv: rec({}) }), bstar: rec({}), coachCfg: quiet, presets: rec({}, byName()) });
+  const parts = tabs("teams", byName(ccCore), { roster: rec({}), coaches: byId(e => e.uid), pots: rec({ list: pieces }), own: rec({ chars: set, mems: rec({}), seit: rec({}, high) }), cheer: rec({ list: byId(e => e.id) }), coll: rec({ lv: rec({}) }), bstar: rec({}), coachCfg: quiet, presets: rec({}, byName()) });
   const profile = { ok: isObj, d: parts.d, m(b, x, y, c) {
     const was = b && isObj(b.own) && has(b.own, "game") ? b.own.game : tiny(0), read = v => tiny(game(v)) !== was, sum = v => { const o = {}; for (const f of IMPORT) if (f !== "own" && has(v, f)) o[f] = v[f]; return o; };
     // Hat eine Seite das Spielkonto neu eingelesen, gilt dieser Teil ganz von ihr (von beiden: der spätere Mitschnitt), sonst Feld für Feld
@@ -277,9 +277,27 @@
   // Peak: Beim ersten Öffnen steht von selbst ein Meta-Team da (ändert man etwas daran, ändert sich der Name). Gab es noch keinen gemeinsamen Stand, weicht es dem eigenen.
   const lineup = { d: tiny, m: (b, x, y, c) => { const own = v => !isObj(v) || !/^Meta-(Angriff|Verteidigung) \(.* & Co\.\)$/.test(v.n); return b !== null || own(x) && own(y) ? one.m(b, x, y, c) : own(y) ? y : x; } };
 
+  // „Meine Karten“ (wiki/lib/besitz.js): zu jeder Karte 1 = habe ich (chars) oder 0 = habe ich nicht (off). Sagen beide etwas anderes, gilt die spätere Wahl.
+  // Die Liste gehört zu einem Account des CC-Simulators (acc). Haben die Seiten verschiedene, wird nichts gemischt: Hier bleibt die von diesem Gerät, und die
+  // andere wartet in rest, bis der Simulator sie in ihren Account einträgt. b von vor dem 25.12.2026 = {chars: […]}, da stand noch nicht dabei, wessen Karten es sind
+  const OWN = "hfh:own", owned = v => isObj(v) && Array.isArray(v.chars), says = v => { const o = {}; for (const [f, n] of [["off", 0], ["chars", 1]]) for (const id of isObj(v) && Array.isArray(v[f]) ? v[f] : []) o[id] = n; return o; };
+  const lists = (v, acc) => { const o = {}; for (const id in v.rest || {}) o[id] = says(v.rest[id]); if (owned(v)) o[v.acc || acc] = says(v); return o; }, all = rec({}, rec({}, raw));
+  // seit = wann jemand die Karte angetippt hat (zeiten() in wiki/lib/besitz.js): von der Seite, deren Wahl gilt. In rest steht es immer dabei, denn dort gibt es kein t
+  const since = (v, q, acc, id, n) => { const s = (v.acc || acc) === q ? v : (v.rest || {})[q]; return s && says(s)[id] === n ? +(isObj(s.seit) ? s.seit[id] : s.t) || 0 : 0; };
+  const mine = { ok: isObj, d: v => { const s = [v.seit].concat(Object.keys(v.rest || {}).sort().map(q => v.rest[q].seit)); return [v.acc || "", lists(v, "")].concat(s.some(isObj) ? tiny(s) : []); }, m(b, x, y, c) {
+    if (!owned(x) || !owned(y)) return owned(x) ? x : y;
+    const [me, you] = c.mine ? [x, y] : [y, x]; if (!b && +y.t > +x.t) [x, y] = [y, x];   // beim ersten Login weiß nur die Liste selbst, welche die spätere ist
+    const acc = me.acc || you.acc || "", was = !b ? b : Array.isArray(b) ? Object.assign({}, b[1], has(b[1], "") ? { [acc]: b[1][""] } : {}) : acc === (you.acc || acc) ? { [acc]: says(b) } : {};
+    const o = all.m(was, lists(x, acc), lists(y, acc), c), to = has(o, acc) ? acc : you.acc || acc, rest = {}, n = Object.assign({}, you, me, { t: Math.max(+x.t || 0, +y.t || 0), acc: to, accT: to === me.acc ? me.accT : you.accT });
+    const put = (z, l, q) => { const seit = {}; for (const id in l) { const t = Math.max(since(x, q, acc, id, l[id]), since(y, q, acc, id, l[id])); if (t) seit[id] = t; } z.chars = []; const off = []; for (const id in l) (l[id] ? z.chars : off).push(+id); if (off.length || has(z, "off")) z.off = off; if (z === n ? isObj(x.seit) || isObj(y.seit) : Object.keys(seit).length) z.seit = seit; else delete z.seit; return z; };
+    for (const id in o) if (id !== to) rest[id] = put({}, o[id], id); put(n, o[to], to); if (!to) delete n.acc; if (Object.keys(rest).length) n.rest = rest; else delete n.rest; return n;
+  } };
+  // Heißt ein Account hier ab jetzt anders (ids aus ccPair), heißt er auch in „Meine Karten“ so
+  const cardsAs = (t, ids) => { const v = value(t), id = q => has(ids, q) ? ids[q] : q, rest = {}; if (!ids || !owned(v) || !v.acc) return t; for (const q in v.rest) rest[id(q)] = v.rest[q]; return J(Object.assign({}, v, { acc: id(v.acc) }, v.rest ? { rest } : {})); };
+
   // Welcher Schlüssel ist von welcher Art? Alles Unbekannte ist unteilbar, das ist immer sicher.
   const KIND = [
-    [/^hfh:own$/, rec({ chars: set, t: high }, quiet)], [/^hfhtools:codes-done$/, rec({}, quiet)], [/^hfhtools:teams$/, tabs("list", byName())], [/^hfhtools:(own|acc)$/, rec({})],
+    [/^hfh:own$/, mine], [/^hfhtools:codes-done$/, rec({}, quiet)], [/^hfhtools:teams$/, tabs("list", byName())], [/^hfhtools:(own|acc)$/, rec({})],
     [/^hfh:pins$/, atMost(60, byId(e => e.id, quiet))],   // Angepinntes (15.12.2026), PIN_MAX in hub/shell.js
     [/^hfh-pullplan-v1$/, planner], [/^hfh-tools-diamanten-v1$/, diamonds], [/^hfh-packs-v1$/, rec({ sel: rec({}, quiet), own: rec({}, quiet) }, quiet)], [/^hfhme:prefs$/, rec({ cop: rec({}, quiet) }, quiet)], [/^peak\.(lab\.)?(mine|opp)$/, lineup],
     [/^hfh-cc-sim-v1:(saved|compare|invPresets)$/, byName()], [/^hfh-cc-sim-v1:favs$/, set],
@@ -459,7 +477,7 @@
   // neu angelegt, zählt der alte Stand nicht mehr.
   const joined = () => { load(); return !!user && valid(meta) && meta.uid === user.id && (meta.made ? meta.made === user.created : !(meta.t && user.created > meta.t)); };
   const known = () => joined() || (cut || on === null) && !!meta.uid;   // auch ohne Netz geöffnet oder noch ohne Antwort: das Gerät gehört trotzdem zu seinem Konto
-  const num = m => m ? m[0] : "", age = (now, t) => Math.max(0, now - (t || 0)), unitOf = k => PAIR.includes(k) ? PAIR : k, keysOf = u => u === PAIR ? PAIR : [u], tooBig = v => (v || "").length > MAX_VALUE;
+  const num = m => m ? m[0] : "", age = (now, t) => Math.max(0, now - (t || 0)), unitOf = k => PAIR.includes(k) ? PAIR : k, pairFirst = keys => [...new Set(keys.map(unitOf))].sort((p, q) => (q === PAIR) - (p === PAIR)), keysOf = u => u === PAIR ? PAIR : [u], tooBig = v => (v || "").length > MAX_VALUE;
   const touched = {}, stuck = {}, told = {}, clash = []; let looked = new Map(), lookedAt = 0, only = [], room = true;   // room: Neueres (miss) passt vielleicht hinein
 
   // ---------- Offene Apps ----------
@@ -635,10 +653,11 @@
     // Haben wir selbst geschickt: ab jetzt der gemeinsame Stand. Profile und Konten des Simulators nur zusammen: Öffnen zwei Geräte dasselbe andere
     // Spielkonto, stimmen nur die Konten überein, und die Teams des vorigen Spielkontos gälten als gemeinsamer Stand des neuen
     for (const k in own) if (keysOf(unitOf(k)).every(q => !at[q] || has(own, q))) land(k, own[k], at[k].rev);
-    for (const u of new Set(Object.keys(at).map(unitOf))) {
+    let renames = null; const text = k => k === OWN && renames ? cardsAs(ls.get(k), renames) : ls.get(k);
+    for (const u of pairFirst(Object.keys(at))) {
       const keys = keysOf(u), main = keys[0], H = {}, A = {}, B = {}, p = { keys, done: {} }, partner = []; let mine = 0, theirs = 0, blind = false;
       for (const k of keys) {
-        const it = at[k], v = H[k] = ls.get(k), was = meta.h[k], same = (v === null ? "" : hashOf(k, v)) === num(was); B[k] = was ? was[2] : null;
+        const it = at[k], v = H[k] = text(k), was = meta.h[k], same = (v === null ? "" : hashOf(k, v)) === num(was); B[k] = was ? was[2] : null;
         A[k] = it ? it.v : same ? v : null; if (!it && !same && was && asked !== true && !asked.includes(k)) partner.push(k);
         if (!same) mine = Math.max(mine, meta.c[k] || 1);
         if (it && it.h !== num(was) && it.v !== v) theirs = Math.max(theirs, it.t || 1);
@@ -651,7 +670,7 @@
       else if (A[main] === null) p.out = H; else if (H[main] === null) p.out = A;   // geändert schlägt gelöscht
       else {
         const am = mine ? age(now, mine) : Infinity, there = age(r.now, theirs), f = fuse(blind ? {} : B, H, A, am < there);
-        p.out = f.out; p.other = f.other; p.ids = f.ids; p.when = now - Math.min(am, there);
+        p.out = f.out; p.other = f.other; p.ids = f.ids; p.when = now - Math.min(am, there); if (f.ids) { renames = f.ids; if (!at[OWN]) plans.push({ keys: [OWN], out: { [OWN]: text(OWN) }, done: {} }); }
       }
     }
     if (need.length) return { need };
@@ -742,7 +761,7 @@
   // Was ändert sich hier (set), worüber entscheidet der Nutzer (open)? other: Die Daten hier gehören noch einem anderen Konto
   function compare(local, remote, other) {
     const set = {}, open = [], ids = {}, fresh = !other && gameRead(local) > gameRead(remote); let differs = false;
-    for (const u of new Set(Object.keys(remote).concat(Object.keys(local)).map(unitOf))) {
+    for (const u of pairFirst(Object.keys(remote).concat(Object.keys(local)))) {
       const keys = keysOf(u).filter(k => has(remote, k) || has(local, k)), main = keys[0], pick = o => { const v = {}; for (const k of keys) v[k] = has(o, k) ? o[k] : null; return v; }, here = keys.some(k => has(local, k));
       if (keys.every(k => remote[k] === local[k])) continue;
       if (here && keys.some(k => has(remote, k))) differs = true;
@@ -752,7 +771,7 @@
       if (!has(remote, main)) continue;   // nur hier: geht danach hoch (über 1 MB bleibt es hier)
       if (!has(local, main)) { Object.assign(set, pick(remote)); continue; }
       const base = {}; for (const k of keys) base[k] = null;
-      const f = fuse(base, pick(local), pick(remote), false); if (f.other) open.push(...keys); else { Object.assign(set, f.out); Object.assign(ids, f.ids); }
+      const f = fuse(base, pick(local), pick(remote), false); if (f.other) open.push(...keys); else { Object.assign(set, f.out); if (f.ids) { Object.assign(ids, f.ids); if (local[OWN]) { set[OWN] = cardsAs(local[OWN], f.ids); local = Object.assign({}, local, { [OWN]: set[OWN] }); } } }
     }
     return { set, open, ids, differs };
   }
@@ -1104,6 +1123,6 @@
     if (!user) return tile(cut && meta.uid ? t.title : t.login, cut ? away(cut) : t.whyS);
     return tile(esc(user.name), meta.t ? t.synced(new Date(meta.t).toLocaleString(lang())) : t.never, a && `<img src="${a}" alt="" referrerpolicy="no-referrer">`);
   }
-  window.HFHAccount = { android, ready, open, close, card, checkHash, sync: () => { again(); return sync(false); }, get user() { return user; }, get on() { return on; }, _tracked: tracked, _hash: hash, _still: still,
+  window.HFHAccount = { android, ready, open, close, card, checkHash, sync: () => { again(); return sync(false); }, get user() { return user; }, get on() { return on; }, _tracked: tracked, _hash: hash, _still: still, _mine: (b, x, y) => mine.m(b, x, y, { mine: true, at: new Map(), hit() {} }),
     _fuse: (was, here, acct, newer) => fuse(Object.fromEntries(Object.keys(here).map(k => [k, was ? was[k] ? mark(k, was[k])[2] : null : undefined])), here, acct, newer) };
 })();

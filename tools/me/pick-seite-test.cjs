@@ -4,7 +4,7 @@
    - ohne Karten: beide Antworten (Club Contest und Peak) stehen da, dazu der Hinweis und genau EIN gefüllter Hauptknopf
    - Antippen einer Karte trägt sie in "Meine Karten" (hfh:own) ein, andere Einträge bleiben, die Antwort rechnet neu und die Seite springt nicht
    - Kopien aus dem CC-Konto stehen als Resonanz am Bild; hier eingetragene Kopien ändern die Rechnung; bei Korai (Winter Sports) fragt die Seite gleich danach
-   - eine Karte, die im CC-Simulator in "Mein Account" steht, wird hier nicht stillschweigend entfernt
+   - eine Karte, die im CC-Simulator in "Mein Account" steht, lässt sich hier abwählen und mit demselben Tipp wieder anwählen; beides gilt auch dort (hfh:own.off)
    - alle Karten des Banners stehen in der Reihenfolge des Global-Release-Plans; Banner vorbei: alle SP, ohne Restzeit; Messdaten fehlen: verständlicher Satz
    - nichts ist breiter als der Bildschirm, Schrift ab 12 px, am Handy sind alle Knöpfe mindestens 40 px hoch, Deutsch und Englisch haben gleich viele Bausteine
    - Hirugami (Winter Sports) steht erst vorn, wenn Korai Hoshiumi (Winter Sports) auf R4 ist; sonst sagt die Seite, was fehlt
@@ -53,7 +53,8 @@ const KORAI = 5701, HIRU = 5702, FREI = 5201, UR = 2605;
     ok(JSON.stringify(s.own.chars) === JSON.stringify([UR, HIRU]) && s.own.extra === 'x' && s.own.v === 1 && s.own.t > 1, `antippen trägt ein, der Rest bleibt (${JSON.stringify(s.own)})`);
     ok(s.da.join() === String(HIRU) && s.marken[HIRU] === 'R1', 'ohne Angabe gilt eine Kopie (R1)'); ok(Math.abs(await lage() - vor) < 2, 'die Seite springt beim Antippen nicht');
     ok(await f.evaluate(id => document.activeElement && document.activeElement.dataset.pk === String(id), HIRU), 'der Fokus bleibt auf der Karte');
-    await f.click(`[data-pk="${HIRU}"]`); s = await stand(f); ok(JSON.stringify(s.own.chars) === JSON.stringify([UR]) && !s.da.length, 'noch einmal antippen nimmt sie wieder heraus'); ok(!p.errs.length, 'keine JavaScript-Fehler'); await c.close();
+    await f.click(`[data-pk="${HIRU}"]`); s = await stand(f); ok(JSON.stringify(s.own.chars) === JSON.stringify([UR]) && !s.da.length, 'noch einmal antippen nimmt sie wieder heraus');
+    ok(!s.own.off.length, 'ein Fehltipp hinterlässt nichts: Sie gilt nicht als abgewählt'); await f.click(`[data-pk="${HIRU}"]`); s = await stand(f); ok(s.own.chars.includes(HIRU) && !s.own.off.length, 'wieder angetippt gilt sie wieder'); ok(!p.errs.length, 'keine JavaScript-Fehler'); await c.close();
   }
   { // Korai Hoshiumi (Winter Sports) angetippt: An seinen Kopien hängt die Antwort, also fragt die Seite sofort danach
     const { p, f, c } = await open({ w: 390, h: 844, handy: 1 }); await f.click(`[data-pk="${KORAI}"]`); let s = await stand(f); const q = `.pk-frage [data-pkc="${KORAI}"]`, oben = () => f.evaluate(id => document.querySelector(`[data-pk="${id}"]`).getBoundingClientRect().top, KORAI);
@@ -61,11 +62,13 @@ const KORAI = 5701, HIRU = 5702, FREI = 5201, UR = 2605;
     await f.selectOption(q, '7'); s = await stand(f); ok(s.marken[KORAI] === 'R4' && !await f.$(q) && /Hirugami/.test(s.boxen[0]) && !/Hirugami/.test(erst), `7 Kopien gewählt: R4, die Frage ist weg, die Antwort wechselt (${erst} → ${s.boxen[0]})`); ok(Math.abs(await oben() - vor) < 2, 'die Seite springt dabei nicht');
     ok(!p.errs.length, 'keine JavaScript-Fehler'); await c.close();
   }
-  { // Konto aus dem CC-Simulator: Skill-Stufen, Kopien ändern, nicht entfernbar
+  { // Konto aus dem CC-Simulator: Skill-Stufen, Kopien ändern, abwählen und zurück
     const roster = { [KORAI]: { id: KORAI, skill: { S1: 2, S2: 1, S3: 1, S4: 5 } } }, prof = JSON.stringify({ mine: { own: { chars: [KORAI, UR] }, roster } });
     const { p, f, c } = await open({ ls: { 'hfh-cc-sim-v1:profiles': prof } }); let s = await stand(f);
     ok(s.marken[KORAI] === 'R3', `Skill-Summe 9 aus dem Konto steht als R3 am Bild (${s.marken[KORAI]})`); ok(/macht R4 voll/.test(s.text), 'Korai auf R3 mit halber Stufe: „deine Kopie macht R4 voll“');
-    await f.click(`[data-pk="${KORAI}"]`); s = await stand(f); ok(s.da.includes(KORAI) && await f.evaluate(() => !document.querySelector('#toast').hidden && /CC-Simulator/.test(document.querySelector('#toast').textContent)), 'Karte aus „Mein Account“ bleibt, ein Satz sagt warum');
+    const hub = () => f.evaluate(() => { const o = JSON.parse(localStorage.getItem('hfh:own') || '{}'); return [(o.chars || []).join(), (o.off || []).join()].join('|'); });
+    await f.click(`[data-pk="${KORAI}"]`); s = await stand(f); ok(!s.da.includes(KORAI) && await hub() === `|${KORAI}`, `eine Karte aus „Mein Account“ lässt sich abwählen und ist dann auch für den Simulator weg (${await hub()})`);
+    await f.click(`[data-pk="${KORAI}"]`); s = await stand(f); ok(s.da.includes(KORAI) && s.marken[KORAI] === 'R3' && await hub() === `${KORAI}|`, 'noch ein Tipp: Sie ist wieder da, mit derselben Stufe');
     await f.evaluate(() => { document.querySelector('[data-pkd="kop"]').open = true; }); await f.selectOption(`[data-pkc="${KORAI}"]`, '1'); s = await stand(f);
     ok(s.marken[KORAI] === 'R1' && !/macht R4 voll/.test(s.text), 'Kopien auf 1 gestellt: R1, die Empfehlung rechnet neu'); ok(await f.evaluate(() => document.querySelector('[data-pkd="kop"]').open), 'die Kopien-Liste bleibt dabei offen');
     ok(!p.errs.length, 'keine JavaScript-Fehler'); await c.close();

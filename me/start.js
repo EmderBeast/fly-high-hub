@@ -4,7 +4,7 @@
 //   HFHMeStart.click(A, e)    true, wenn der Klick hierher gehört
 //   HFHMeStart.ende(A, el)    es sind Karten da: Zwischenstand auflösen und suchen lassen. false = die Seite ist gerade nicht zu sehen, dann erst beim Zurückkommen
 // Zwischenstand: A.P.start = {s: Schritt 1 oder 2, w: [Karten]}, damit nach einem Neuladen nichts weg ist. Erst am Ende landen die Karten in „Meine Karten“
-// (hfh:own), vorher zählt nichts als Besitz. Die Spielart steht in A.P.modus: Was gewählt ist, steht auf „Für dich“ oben.
+// (wiki/lib/besitz.js), vorher zählt nichts als Besitz. Die Spielart steht in A.P.modus: Was gewählt ist, steht auf „Für dich“ oben.
 // Aussehen: me/start.css. Test: node tools/me/start60-test.cjs
 (function () {
   'use strict';
@@ -19,7 +19,7 @@
   };
   // SR-Karten hat fast jeder: Sie sind angekreuzt und lassen sich abwählen. Es zählt nur, was auch zu sehen ist: Nach einem Wechsel auf Global sind Karten, die es nur
   // in Japan gibt, nicht mehr dabei
-  const wahl = A => { const s = stand(A); if (!s.w) { const da = A.ownedSources(); s.w = [...new Set([...da.mine, ...da.cc, ...karten(A, 'SR')])]; } const zeigbar = new Set(REIHEN.flatMap(r => karten(A, r))); return new Set(s.w.filter(id => zeigbar.has(id))); };
+  const wahl = A => { const s = stand(A); if (!s.w) { const da = A.ownedSources(); s.w = [...new Set([...da.alle, ...karten(A, 'SR')])]; } const zeigbar = new Set(REIHEN.flatMap(r => karten(A, r))); return new Set(s.w.filter(id => zeigbar.has(id))); };
   const merke = (A, S) => { stand(A).w = [...S].sort((a, b) => a - b); A.saveP(); };
 
   function zeig(el, A) {
@@ -68,12 +68,8 @@
     }
     return false;
   }
-  // Karten nach „Meine Karten“, zu denen, die dort oder in „Mein Account“ im CC-Simulator schon stehen: Der übernimmt danach genau diese Liste. false = der Browser hat nichts gespeichert
-  function eintragen(A, S) {
-    const alt = A.ls.get('hfh:own', null) || {}, chars = [...new Set([...(alt.chars || []).map(Number), ...A.ownedSources().cc, ...S])].sort((a, b) => a - b);
-    A.ls.set('hfh:own', Object.assign({}, alt, { v: 1, t: Date.now(), chars })); if (((A.ls.get('hfh:own', null) || {}).chars || []).length !== chars.length) return false;
-    A.ls.set('hfh:own:push', { t: Date.now() }); return true;
-  }
+  // Karten nach „Meine Karten“ (wiki/lib/besitz.js), zu denen, die dort schon stehen. false = der Browser hat nichts gespeichert
+  function eintragen(A, S) { const da = HFHBesitz.setze([...S], true).alle, l = new Set(((A.ls.get('hfh:own', null) || {}).chars || []).map(Number)); return [...S].every(id => da.has(id) && l.has(id)); }
   const voll = A => A.toast(A.T('Dein Browser speichert gerade nichts, der Speicher ist voll oder gesperrt. Deine Auswahl bleibt hier stehen, solange die Seite offen ist.', 'Your browser is not saving anything right now, its storage is full or blocked. Your selection stays here as long as this page is open.'));
   // Jemand tippt gerade in „Meine Karten“ oder scannt ein Bild, hier oder in einem anderen Tab: nicht im Hintergrund mit einer einzigen Karte suchen
   const zuSehen = () => !document.hidden && !(window.frameElement && !window.frameElement.getClientRects().length);

@@ -7,7 +7,7 @@
 <title>Team Scanner – Fly High Hub</title>
 <meta name="description" content="Team Scanner for Haikyu!! Fly High: upload a lineup screenshot, the cards are recognised and checked in the CC simulator with improvement tips. Plus: save your own cards.">
 <link rel="canonical" href="https://fly-high-hub.pages.dev/scan/">
-<link rel="stylesheet" href="scan.css?v=7">
+<link rel="stylesheet" href="scan.css?v=8">
 </head>
 <body>
 <div class="app">
@@ -42,7 +42,7 @@
       </div>
 
       <div id="prog" class="prog" hidden><div class="bar"><i id="progBar"></i></div><span id="progLab"></span></div>
-      <div id="msg" class="msg" hidden></div>
+      <div id="msg" class="msg" role="status" hidden></div>
 
       <div id="result" hidden>
         <div class="res-grid">
@@ -108,34 +108,39 @@
     <section id="pg-account" class="page" hidden>
       <header class="hero">
         <h1 data-t="accH1">Meine Karten</h1>
-        <p data-t="accLead">Markiere die Karten, die du im Spiel hast. Der CC-Simulator (Team Coach, Verbesserungen, Charaktere aus deinem Kader) rechnet dann nur noch mit deinen Karten.</p>
+        <p data-t="accLead">Tipp alle Karten an, die du im Spiel hast. Daraus baut der Hub dein bestes Team und sagt dir, welche Karte dir am meisten bringt. Der CC-Simulator benutzt dieselbe Liste.</p>
       </header>
       <div class="acc-top">
-        <div class="stat"><b id="ownN">0</b><span data-t="ownOf">von 167 Karten</span></div>
+        <div class="stat"><b id="ownN">0</b><span id="ownOf"></span></div>
         <div class="acc-btns">
-          <button type="button" id="accToCC" class="btn primary" data-t="accToCC">In den CC-Simulator übernehmen</button>
-          <button type="button" id="accFromCC" class="btn" data-t="accFromCC">Aus dem CC-Simulator laden</button>
           <button type="button" id="accScan" class="btn" data-t="accScan">Karten per Screenshot hinzufügen</button>
           <button type="button" id="accClear" class="btn ghost" data-t="accClear">Alle abwählen</button>
         </div>
       </div>
-      <div id="accMsg" class="msg" hidden></div>
+      <p class="small muted acc-fast"><span data-t="accFast">Mit der App oder dem HFH Client kommt dein ganzes Konto von selbst hierher.</span> <a href="../#scan/app" target="_top" data-t="accFastL">So geht es</a></p>
+      <p class="small acc-who" id="accWho" hidden></p>
+      <div id="accMsg" class="msg" role="status" hidden></div>
       <div class="filters">
         <input type="search" id="accQ" data-tp="search" placeholder="Name suchen …" aria-label="Name suchen">
         <div class="chips" id="accRar"></div>
         <select id="accSchool" aria-label="Schule"></select>
         <label class="opt"><input type="checkbox" id="accOnly"> <span data-t="onlyMine">nur meine</span></label>
       </div>
-      <div class="bulk small" id="accBulk"></div>
-      <div id="accGrid" class="cgrid"></div>
-      <section class="next">
+      <div class="bulk small" id="accBulk" hidden></div>
+      <div id="accGrid"></div>
+      <section class="next" id="accNext">
         <h2 data-t="nextT">Was du mit deinen Karten machen kannst</h2>
         <div class="tiles">
-          <a class="tile" href="../#cc/ai-coach" target="_top"><b data-t="t1">Dein bestes Team</b><span data-t="t1d">Team Coach im CC-Simulator: probiert jede Änderung mit deinen Karten durch.</span></a>
-          <a class="tile" href="../#cc/lineup" target="_top"><b data-t="t2">Verbesserungen finden</b><span data-t="t2d">Unter dem Simulationsergebnis: welche deiner Karten dein Team am meisten hebt.</span></a>
-          <a class="tile" href="../#wiki/banners" target="_top"><b data-t="t3">Lohnt sich ein Banner?</b><span data-t="t3d">Die Banner stehen im Wiki; die Liste unten zeigt, welche starken Karten dir noch fehlen.</span></a>
+          <a class="tile" href="../#me/for-you" target="_top"><b data-t="t1">Für dich</b><span data-t="t1d">Welche gemessenen Teams du schon stellen kannst und welche Karte dir am meisten bringt, für Club Contest und Peak.</span></a>
+          <a class="tile" href="../#cc/ai-coach" target="_top"><b data-t="t2">Team verbessern</b><span data-t="t2d">Der Team Coach im CC-Simulator probiert jede Änderung mit deinen Karten durch.</span></a>
+          <a class="tile" href="../#me/save" target="_top"><b data-t="t3">Worauf sparen?</b><span data-t="t3d">Welche Banner sich für deine Karten lohnen, mit deinen Diamanten und deiner Pity.</span></a>
         </div>
       </section>
+      <!-- bleibt beim Scrollen unten im Blick: Zahl der Karten, Rückgängig und der Weg zum Team (24.12.2026) -->
+      <div class="acc-bar" id="accBar">
+        <p><span role="status"><b id="accN">0</b> <span id="accNt"></span></span><button type="button" class="lnk" id="accUndo" data-t="undo" hidden>Rückgängig</button></p>
+        <button type="button" id="accTeam" class="btn primary" data-t="accTeam">Bestes Team suchen</button>
+      </div>
     </section>
 
     <!-- ======================= Meine Potentials (15.12.2026) ======================= -->
@@ -238,6 +243,7 @@
 <script src="/hub/klar.js?v=1"></script>
 <script src="ocr.js?v=1"></script>
 <script src="pots.js?v=5"></script>
-<script src="app.js?v=13"></script>
+<script src="../wiki/lib/besitz.js?v=1"></script>
+<script src="app.js?v=14"></script>
 </body>
 </html>

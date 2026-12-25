@@ -27,7 +27,7 @@ SEC_A, SEC_Z = '\n// ---- ui.js\n', '\n// ---- soon_data.js\n'
 
 # --- die Tore
 FENSTER = ['openWhy', 'myWhyOpen', 'fitOpen', 'whyToggle', 'bestDlg', 'openCoach', 'renderCoach', 'openModal', 'renderModal', 'openGW', 'renderGW',
-           'openPlan', 'renderPlanWin', 'openQs', 'renderQs', 'aiStart']
+           'openPlan', 'renderPlanWin', 'openQs', 'renderQs', 'aiStart', 'qtPut']
 SEITEN = {'inv': ['invHtml', 'bindInv'], 'coach': ['aiHtml', 'bindAi'], 'pots': ['potGuideHtml', 'bindPotGuide'], 'rcalc': ['rcHtml', 'bindRc'],
           'tier': ['tierHtml', 'bindTier', 'tier2Html', 'tier3Html', 'bindTier2'], 'pteam': ['pteamHtml', 'bindPteam'],
           'rules': ['rulesHtml', 'bindRules'], 'io': ['ioHtml', 'bindIO'], 'news': ['newsHtml']}
