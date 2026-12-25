@@ -326,7 +326,7 @@
     // Die besten bekommen eine kurze ganze Suche, dazu eine ohne neue Karte. Verglichen wird mit dem Team, das ohne sie am Ende vorne liegt
     R = R.slice(0, beste); const fertig = [];
     for (const t of [null, ...R]) {
-      if (ende()) break; const c = t ? t.c : null, E = await rennen({ K, O, W, b, ...kader(c), helfer: helfer.mit(c), dazu: [t ? best(t).x : x], matches, seed: 11, angreifer: 6, starts: 3, ende, melde: f => melde({ anteil: Math.min(.98, (gespielt + f.gespielt) / ganz), gespielt: gespielt + f.gespielt }) });
+      if (ende() && fertig.length > 2) break; const c = t ? t.c : null, E = await rennen({ K, O, W, b, ...kader(c), helfer: helfer.mit(c), dazu: [t ? best(t).x : x], matches, seed: 11, angreifer: 6, starts: 3, ende, melde: f => melde({ anteil: Math.min(.98, (gespielt + f.gespielt) / ganz), gespielt: gespielt + f.gespielt }) });
       gespielt += E.gespielt; fertig.push({ c, x: E.x });
     }
     const F = await helfer.spielen(fertig.map(t => ({ x: t.x, c: t.c, von: 700000, n: frisch }))), punkte = w => schnitt(w.map(zahl)), ohne = fertig.length && punkte(F[0]) > punkte(basis) ? { x: fertig[0].x, werte: F[0] } : { x, werte: basis };
