@@ -3,12 +3,12 @@
 // Link auf einen Beitrag: #com/feed/<id> (die Hülle legt den Merker hfh:com:open ab, im sessionStorage: sonst öffnete ihn ein anderer Tab, in dem die Community schon offen ist).
 (function () {
   'use strict';
-  const C = window.HFHCom, tx = C.tx, esc = C.esc, $ = s => document.querySelector(s);
+  const C = window.HFHCom, { tx, num, esc, list } = C, $ = s => document.querySelector(s);
   const main = $('#main');
-  const S = { view: 'list', mode: 'all', kind: 'all', mine: false, posts: null, more: false, me: undefined, off: false, inbox: null, post: null, err: '', reps: null };
+  const S = { view: 'list', mode: 'all', kind: 'all', mine: false, posts: null, more: false, me: undefined, off: false, inbox: null, post: null, err: '', moreErr: '', reps: null };
   const ls = { get(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }, set(k, v) { try { localStorage.setItem(k, v); } catch (e) {} } };
 
-  const tags = p => `<span class="tag ${p.kind === 'help' ? 'help' : ''}">${p.kind === 'help' ? '🙋 ' + tx('Hilfe gesucht', 'Help wanted') : '📣 Team'}</span><span class="tag ${p.mode}">${p.mode === 'peak' ? 'Peak' : 'CC'}</span>${p.ver === 'jp' ? '<span class="tag">JP</span>' : ''}${p.solved ? `<span class="tag ok">✓ ${tx('gelöst', 'solved')}</span>` : ''}${p.hidden ? `<span class="tag">${tx('ausgeblendet', 'hidden')}</span>` : ''}`;
+  const tags = p => `<span class="tag ${p.kind === 'help' ? 'help' : ''}">${p.kind === 'help' ? '🙋 ' + tx('Hilfe gesucht', 'Help wanted') : '📣 Team'}</span><span class="tag ${esc(p.mode)}">${p.mode === 'peak' ? 'Peak' : 'CC'}</span>${p.ver === 'jp' ? '<span class="tag">JP</span>' : ''}${p.solved ? `<span class="tag ok">✓ ${tx('gelöst', 'solved')}</span>` : ''}${p.hidden ? `<span class="tag">${tx('ausgeblendet', 'hidden')}</span>` : ''}`;
   const who = p => `${C.face(p.name, p.avatar)}<b>${esc(p.name)}</b><span>${C.ago(p.created)}</span>`;
 
   function chrome() {
@@ -20,17 +20,17 @@
   function repHtml() {
     if (!(S.me && S.me.admin)) return '';
     if (!S.reps) return `<p class="note"><button type="button" class="btn sm gh" data-reps>🚩 ${tx('Meldungen ansehen', 'Show reports')}</button></p>`;
-    const L = S.reps.items || [];
-    return `<section class="inbox"><h2>🚩 ${tx('Meldungen', 'Reports')} (${L.length})</h2>${L.length ? `<ul>${L.map(x => `<li><span><b>${x.n}×</b> ${Object.entries(x.reasons).map(([k, n]) => esc(tx(...(RN[k] || RN.other))) + (n > 1 ? ' ' + n + '×' : '')).join(', ')}
+    const L = list(S.reps.items), why = k => (Object.prototype.hasOwnProperty.call(RN, k) ? RN[k] : RN.other), reasons = x => Object.entries(x.reasons && typeof x.reasons === 'object' ? x.reasons : {});
+    return `<section class="inbox"><h2>🚩 ${tx('Meldungen', 'Reports')} (${L.length})</h2>${L.length ? `<ul>${L.map(x => `<li><span><b>${esc(x.n)}×</b> ${reasons(x).map(([k, n]) => esc(tx(...why(k))) + (num(n) > 1 ? ' ' + num(n) + '×' : '')).join(', ')}
         · ${x.gone ? tx('schon gelöscht', 'already deleted') : `${esc(x.name || '')}: „${esc(x.preview || '')}“${x.hidden ? ' · <i>' + tx('ausgeblendet', 'hidden') + '</i>' : ''}`}
-        ${x.notes.map(n => `<br><small>✎ ${esc(n)}</small>`).join('')}</span>
+        ${(Array.isArray(x.notes) ? x.notes : []).map(n => `<br><small>✎ ${esc(n)}</small>`).join('')}</span>
         ${x.gone ? '' : `${x.post ? `<button type="button" class="btn sm gh" data-open="${esc(x.post)}">${tx('Öffnen', 'Open')}</button>` : x.video ? `<small>Video ${esc(x.video)}</small>` : ''}<button type="button" class="btn sm gh" data-hide="${esc(x.target)}" data-on="${x.hidden ? 0 : 1}" data-inlist="1">${x.hidden ? tx('Einblenden', 'Show') : tx('Ausblenden', 'Hide')}</button>`}</li>`).join('')}</ul>` : `<p class="muted">${tx('Keine Meldungen.', 'No reports.')}</p>`}</section>`;
   }
   // ---- Liste
   function listHtml() {
     const chip = (g, k, l) => `<button type="button" class="chip${S[g] === k ? ' on' : ''}" data-f="${g}:${k}" aria-pressed="${S[g] === k}">${l}</button>`;
-    const inbox = S.inbox && S.inbox.n ? `<section class="inbox" aria-label="${tx('Neu für dich', 'New for you')}"><h2>🔔 ${tx('Neu für dich', 'New for you')} (${S.inbox.n})</h2><ul>${S.inbox.items.slice(0, 8).map(x => `<li><span>${x.kind === 'sug' ? '💡 ' + tx('Vorschlag von', 'Suggestion from') : '💬 ' + tx('Kommentar von', 'Comment from')} <b>${esc(x.from)}</b> ${tx('zu', 'on')} „${esc(x.title)}“ · ${C.ago(x.created)}</span>
-        ${x.kind === 'sug' ? `<button type="button" class="btn sm gold" data-opensug="${x.id}" data-mode="${x.mode}" data-post="${x.post}">${tx('Im Simulator zeigen', 'Show in the simulator')}</button>` : ''}<button type="button" class="btn sm gh" data-open="${x.post}">${tx('Beitrag', 'Post')}</button></li>`).join('')}</ul>
+    const inbox = S.inbox && S.inbox.n ? `<section class="inbox" aria-label="${tx('Neu für dich', 'New for you')}"><h2>🔔 ${tx('Neu für dich', 'New for you')} (${esc(S.inbox.n)})</h2><ul>${S.inbox.items.slice(0, 8).map(x => `<li><span>${x.kind === 'sug' ? '💡 ' + tx('Vorschlag von', 'Suggestion from') : '💬 ' + tx('Kommentar von', 'Comment from')} <b>${esc(x.from)}</b> ${tx('zu', 'on')} „${esc(x.title)}“ · ${C.ago(x.created)}</span>
+        ${x.kind === 'sug' ? `<button type="button" class="btn sm gold" data-opensug="${esc(x.id)}" data-mode="${esc(x.mode)}" data-post="${esc(x.post)}">${tx('Im Simulator zeigen', 'Show in the simulator')}</button>` : ''}<button type="button" class="btn sm gh" data-open="${esc(x.post)}">${tx('Beitrag', 'Post')}</button></li>`).join('')}</ul>
         <p class="note"><button type="button" class="btn sm gh" data-seen>${tx('Alles gelesen', 'Mark all as read')}</button></p></section>` : '';
     const L = S.posts;
     return `<header class="hero"><h1>Community</h1><p>${tx('Zeig dein Team oder frag um Hilfe. Bei einer Hilfe-Anfrage sehen andere dein Team und dein ganzes Inventar, bauen es im Simulator um (auch Wechsel und Libero) und schicken dir ihren Vorschlag. Du siehst ihn sofort und öffnest ihn mit einem Klick.', 'Show your team or ask for help. With a help request others see your team and your whole inventory, rework it in the simulator (subs and libero too) and send you their suggestion. You see it right away and open it with one click.')}</p></header>
@@ -45,17 +45,22 @@
       ${S.off ? `<div class="empty">${tx('Die Community ist hier gerade nicht erreichbar.', 'The community is not available here right now.')}</div>`
         : L === null ? `<div class="empty">${tx('Lädt …', 'Loading …')}</div>`
         : !L.length ? `<div class="empty">${S.mine && !S.me ? tx('Melde dich mit Discord an, um deine Beiträge zu sehen.', 'Log in with Discord to see your posts.') : tx('Noch nichts hier. Teile das erste Team.', 'Nothing here yet. Share the first team.')}${S.mine && !S.me ? `<p><button type="button" class="btn" data-login>${tx('Mit Discord anmelden', 'Log in with Discord')}</button></p>` : ''}</div>`
-        : `<div class="list">${L.map(p => `<button type="button" class="post${p.hidden ? ' hid' : ''}" data-open="${p.id}"><span><span class="meta">${who(p)}${tags(p)}</span><h3>${esc(p.title)}</h3>${p.body ? `<p>${esc(p.body)}</p>` : ''}<span class="cnt"><span>💡 ${p.sugs} ${tx('Vorschläge', 'suggestions')}</span><span>💬 ${p.comments} ${tx('Kommentare', 'comments')}</span>${p.snap ? `<span>🎒 ${tx('mit Inventar', 'with inventory')}</span>` : ''}</span></span>${C.lineup(p.heads, true)}</button>`).join('')}</div>${S.more ? `<button type="button" class="btn gh more" data-more>${tx('Mehr laden', 'Load more')}</button>` : ''}`}`;
+        : `<div class="list">${L.map(p => `<button type="button" class="post${p.hidden ? ' hid' : ''}" data-open="${esc(p.id)}"><span><span class="meta">${who(p)}${tags(p)}</span><h3>${esc(p.title)}</h3>${p.body ? `<p>${esc(p.body)}</p>` : ''}<span class="cnt"><span>💡 ${esc(p.sugs)} ${tx('Vorschläge', 'suggestions')}</span><span>💬 ${esc(p.comments)} ${tx('Kommentare', 'comments')}</span>${p.snap ? `<span>🎒 ${tx('mit Inventar', 'with inventory')}</span>` : ''}</span></span>${C.lineup(p.heads, true)}</button>`).join('')}</div>${S.moreErr ? `<p class="note" role="alert">${esc(S.moreErr)}</p>` : ''}${S.more ? `<button type="button" class="btn gh more" data-more>${tx('Mehr laden', 'Load more')}</button>` : ''}`}`;
   }
+  let asked = 0;   // die jüngste Anfrage gilt: Eine ältere Antwort darf nach schnellem Umschalten nichts mehr überschreiben
   async function load(more) {
-    const q = [];
+    const my = ++asked, q = [];
     if (S.mode !== 'all') q.push('mode=' + S.mode); if (S.kind !== 'all') q.push('kind=' + S.kind); if (S.mine) q.push('mine=1');
     if (more && S.posts && S.posts.length) q.push('before=' + S.posts[S.posts.length - 1].created);
-    try { const j = await C.get('posts' + (q.length ? '?' + q.join('&') : '')); S.posts = more ? (S.posts || []).concat(j.posts) : j.posts; S.more = !!j.more; S.me = j.me; S.off = false; }
-    catch (e) { S.off = true; S.posts = []; }
+    let j = null, err = null; try { j = await C.get('posts' + (q.length ? '?' + q.join('&') : '')); if (!j || !Array.isArray(j.posts)) throw new Error('bad'); } catch (e) { err = e; }
+    if (my !== asked) return;
+    S.moreErr = '';
+    if (!err) { S.posts = (more && S.posts || []).concat(list(j.posts)); S.more = !!j.more; S.me = j.me; S.off = false; }
+    else if (more) S.moreErr = C.errText(err);   // was schon da ist, bleibt
+    else { S.off = true; S.posts = []; }
     if (S.view === 'list') draw();
   }
-  async function loadInbox() { try { const j = await C.get('inbox'); S.inbox = j; if (S.view === 'list') draw(); } catch (e) {} }
+  async function loadInbox() { try { const j = await C.get('inbox'); S.inbox = j && Array.isArray(j.items) ? { n: j.n, items: list(j.items) } : null; if (S.view === 'list') draw(); } catch (e) {} }
 
   // ---- ein Beitrag
   function postHtml() {
@@ -67,21 +72,23 @@
         <div class="acts" style="margin-top:14px"><button type="button" class="btn gold" data-sim>${p.mine ? tx('Im Simulator ansehen', 'View in the simulator') : p.kind === 'help' ? '🛠 ' + tx(`Helfen: im ${sim}-Simulator öffnen`, `Help: open in the ${sim} simulator`) : tx(`Im ${sim}-Simulator öffnen`, `Open in the ${sim} simulator`)}</button>
           <button type="button" class="btn gh" data-link>🔗 ${tx('Link kopieren', 'Copy link')}</button>
           ${p.mine ? `<button type="button" class="btn gh" data-solved="${p.solved ? 0 : 1}">${p.solved ? tx('Wieder offen', 'Reopen') : '✓ ' + tx('Als gelöst markieren', 'Mark as solved')}</button>` : ''}
-          ${p.mine || (d.me && d.me.admin) ? `<button type="button" class="btn bad" data-delpost>${tx('Beitrag löschen', 'Delete post')}</button>` : d.me ? `<button type="button" class="btn gh" data-rep="p:${p.id}">${tx('Melden', 'Report')}</button>` : ''}
-          ${d.me && d.me.admin ? `<button type="button" class="btn gh" data-hide="p:${p.id}" data-on="${p.hidden ? 0 : 1}">${p.hidden ? 'Einblenden' : 'Ausblenden'}</button>` : ''}</div>
+          ${p.mine || (d.me && d.me.admin) ? `<button type="button" class="btn bad" data-delpost>${tx('Beitrag löschen', 'Delete post')}</button>` : d.me ? `<button type="button" class="btn gh" data-rep="p:${esc(p.id)}">${tx('Melden', 'Report')}</button>` : ''}
+          ${d.me && d.me.admin ? `<button type="button" class="btn gh" data-hide="p:${esc(p.id)}" data-on="${p.hidden ? 0 : 1}">${p.hidden ? 'Einblenden' : 'Ausblenden'}</button>` : ''}</div>
         <p class="note">${p.snap ? tx('Mit Inventar: Im Simulator siehst du alle Karten, Potentials, Memories und Coaches dieses Kontos.', 'With inventory: in the simulator you see all cards, potentials, memories and coaches of this account.') : tx('Nur das Team wurde geteilt (ohne Inventar).', 'Only the team was shared (no inventory).')}</p>
         <span id="msg" class="note" role="status"></span></article>
       <section class="panel"><h2>💡 ${tx('Vorschläge', 'Suggestions')} <small class="muted">${d.sugs.length}</small></h2>
         ${d.sugs.length ? d.sugs.map(s => `<div class="sug"><div class="meta">${C.face(s.name, s.avatar)}<b>${esc(s.name)}</b><span>${C.ago(s.created)}</span>${s.fresh ? `<span class="tag new">${tx('neu', 'new')}</span>` : ''}${s.hidden ? `<span class="tag">${tx('ausgeblendet', 'hidden')}</span>` : ''}</div>
             ${s.body ? `<p class="body" style="margin:8px 0 10px">${C.text(s.body)}</p>` : '<div style="height:8px"></div>'}${C.lineup(s.heads)}
-            <div class="acts"><button type="button" class="btn sm gold" data-opensug="${s.id}" data-mode="${p.mode}" data-post="${p.id}">${tx('Im Simulator zeigen', 'Show in the simulator')}</button>${s.can ? `<button type="button" class="btn sm bad" data-delsug="${s.id}">${tx('Löschen', 'Delete')}</button>` : ''}${!s.mine && d.me ? `<button type="button" class="btn sm gh" data-rep="s:${s.id}">${tx('Melden', 'Report')}</button>` : ''}</div></div>`).join('')
+            <div class="acts"><button type="button" class="btn sm gold" data-opensug="${esc(s.id)}" data-mode="${esc(p.mode)}" data-post="${esc(p.id)}">${tx('Im Simulator zeigen', 'Show in the simulator')}</button>${s.can ? `<button type="button" class="btn sm bad" data-delsug="${esc(s.id)}">${tx('Löschen', 'Delete')}</button>` : ''}${!s.mine && d.me ? `<button type="button" class="btn sm gh" data-rep="s:${esc(s.id)}">${tx('Melden', 'Report')}</button>` : ''}</div></div>`).join('')
           : `<p class="muted" style="margin:0">${p.mine ? tx('Noch kein Vorschlag. Sobald einer kommt, siehst du oben in der Leiste ein 🤝.', 'No suggestion yet. As soon as one arrives you see a 🤝 in the top bar.') : tx('Noch kein Vorschlag. Öffne das Team im Simulator, bau es um und drück „Send suggestion“.', 'No suggestion yet. Open the team in the simulator, rework it and press “Send suggestion”.')}</p>`}</section>
       <section class="panel" id="coms"></section>`;
   }
+  let opening = 0;
   async function openPost(id, quiet) {
-    S.view = 'post'; if (!quiet) { S.post = null; S.err = ''; draw(); scrollTo(0, 0); }
-    try { S.post = await C.get('posts/' + id); S.me = S.post.me; } catch (e) { S.post = null; S.err = C.errText(e); }
-    draw();
+    const my = ++opening; S.view = 'post'; if (!quiet) { S.post = null; S.err = ''; draw(); scrollTo(0, 0); }
+    let post = null, err = ''; try { const j = await C.get('posts/' + id); if (!j || !list([j.post]).length) throw new Error('bad'); post = { post: j.post, me: j.me, sugs: list(j.sugs), comments: list(j.comments) }; } catch (e) { err = C.errText(e); }
+    if (my !== opening) return;   // inzwischen einen anderen Beitrag geöffnet
+    S.post = post; S.err = err; if (post) S.me = post.me; draw();
   }
   function draw() {
     chrome();

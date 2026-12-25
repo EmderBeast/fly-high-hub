@@ -202,6 +202,12 @@ const LS = o => { for (const [k, v] of Object.entries(o)) localStorage.setItem(k
     ok(r.w === false && r.gesperrt, 'solange die Frage offen ist: kein Accountwechsel, Importe warten');
     await p.mouse.click(640, 700); await p.waitForTimeout(500); ok(await p.locator('#foreignBar').count() === 1 && await p.evaluate(() => HFH.ccApi().S.team.slots[1].lv) === 32, 'ein Klick daneben lädt nicht einfach neu');
     await p.click('#foreignKeep'); await p.waitForTimeout(300); ok(await p.evaluate(() => !HFH.ccApi().locked() && JSON.parse(localStorage.getItem('hfh-cc-sim-v1:profiles')).mine.teams[0].team.slots[1].lv === 32), '„Diesen Stand behalten“: gespeichert, und es geht normal weiter');
+    // … auch wenn das andere Fenster den Account gewechselt hat und kein Platz mehr ist: Name und Karten gehören danach zusammen, sonst stünden die von „Zwei“ hier
+    await p.evaluate(() => { const A = HFH.ccApi(), S = A.S; A.D().characters.slice(0, 60).forEach(x => { const q = A.newPlayer(x.id); delete q.fresh; q.lv = 71; S.roster[x.id] = q; }); A.save(); }); await q.reload({ waitUntil: 'load' }); await ready(q);
+    await q.evaluate(() => HFH.ccApi().switchAccount('zwei')); await p.waitForTimeout(300); await p.evaluate(() => { const A = HFH.ccApi(); A.S.team.slots[1].lv = 33; A.save(); }); await p.waitForSelector('#foreignBar');
+    await q.close(); await p.evaluate(() => { let n = 6e6; for (let d = n; d > 5; d >>= 1) { try { localStorage.setItem('voll', 'x'.repeat(n)); n += d >> 1; } catch (e) { n -= d >> 1; } } localStorage.setItem('voll', localStorage.getItem('voll').slice(2000)); });
+    await p.click('#foreignKeep'); await p.waitForTimeout(300); const stand = () => p.evaluate(() => { const g = k => JSON.parse(localStorage.getItem('hfh-cc-sim-v1:' + k)), a = g('accounts'), m = g('profiles').mine.roster; return [a.cur, Object.values(m).filter(x => x.lv === 71).length, Object.keys(a.data).join()].join(' '); }), da = await stand();
+    ok(/^a1 [4-6]\d zwei$/.test(da), '„Diesen Stand behalten“ bei vollem Speicher, dort ein anderer Account: Name und Karten gehören zusammen (' + da + ')');
     await c.close();
   }
   ok(!errs.length, 'keine Fehler auf der Seite' + (errs.length ? ': ' + errs.slice(0, 3).join(' | ') : ''));
