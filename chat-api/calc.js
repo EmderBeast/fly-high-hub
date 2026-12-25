@@ -20,7 +20,7 @@ const fmt = (n) => Math.round(n).toLocaleString("en-US"), pct = (p) => (p > 1 - 
 // Web-Fassung: "root" ist hier das fertige Datenobjekt (chat-api/daten.js).
 const hub = (H) => H;
 const norm = (s) => String(s || "").toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/[^a-z0-9\s]/g, " ");
-const ALIAS = { __proto__: null, ws: "winter sports", wb: "winter break", scf: "school festival", te: "term end", ff: "fireworks festival", spf: "sports festival", as: "after school", bb: "blazing beach", hw: "halloween" };
+export const ALIAS = { __proto__: null, ws: "winter sports", wb: "winter break", scf: "school festival", te: "term end", ff: "fireworks festival", spf: "sports festival", as: "after school", bb: "blazing beach", hw: "halloween" };
 // Release-Liste (UR/SP mit Daten) plus die Basiskarten SSR/SR/R/N aus den Spieler-Einträgen (gibt es in Global und JP seit Start).
 // Ohne die Basiskarten ließen sich z. B. Libero Komi (SSR) oder Tanaka (SSR) in den Simulationen nicht tauschen.
 let CARDS = null, CARDS_KEY = null;

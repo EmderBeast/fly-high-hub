@@ -109,13 +109,12 @@
     </div>
   </div>
 </main>
+<script src="/client/seite.js"></script>
 <script>
 (function () {
   'use strict';
-  const $ = id => document.getElementById(id);
+  const {txt, esc, num, fmt, list: many, of, get, why, login} = HFHSeite, $ = id => document.getElementById(id);
   const out = $('out'), app = $('app');
-  const esc = s => String(s).replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]));
-  const fmt = n => n.toLocaleString('de-DE');
   const WIN = {cc: 'CC-Simulator, eigenes Team', me_finder: 'Für dich: Teamsuche CC', me_peakfinder: 'Für dich: Teamsuche Peak', cc_example: 'CC-Simulator, Beispielteam', peak: 'Peak-Simulator', scan: 'Team aus einem Bild erkannt', scan_example: 'Beispielbild erkannt', scan_cards: 'Karten aus einem Bild eingetragen',
     'me_for-you': 'Für dich, mit Karten', me_save: 'Worauf sparen?', me_pick: 'Welche SP soll ich nehmen?', me_compare: 'Zwei Karten verglichen'};
   const EV = { cc_team_search: 'CC-Teamsuche gestartet', cc_team_search_all4: 'CC-Teamsuche alle 4 Specialties', quick_share: 'Quick share (Teambild kopiert)', team_image: 'Teambild-Fenster geöffnet',
@@ -125,6 +124,7 @@
   const FIRST = [['new', 'Client zum ersten Mal gestartet'], ['login', 'Im Spiel eingeloggt'], ['coach', 'Erstes Ergebnis vom Team Coach'], ['hub', 'Mit Discord angemeldet'],
     ['remind', 'Erinnerung per Discord eingeschaltet'], ['day2', 'An einem anderen Tag wieder da', 2], ['week', 'Nach einer Woche noch da', 8]];   // Zahl: so viele Tage muss die Installation her sein
   const COUNTRY = (() => { try { return new Intl.DisplayNames(['de'], {type: 'region'}); } catch (e) { return null; } })();
+  const land = s => { try { return COUNTRY.of(s) || s; } catch (e) { return s; } };   // kennt der Browser das Kürzel nicht, wirft er einen Fehler
   const PAGES = ['', 'wiki/home', 'cc/lineup', 'cc/best-team', 'cc/tierlist', 'cc/potential-guide', 'peak/meta', 'peak/lineup', 'wiki/events', 'wiki/banners', 'wiki/videos', 'wiki/players', 'wiki/team-builder', 'wiki/tier-list', 'pot/perfect', 'pot/perfect-peak', 'me/for-you'];
   let days = 30, data = null;
 
@@ -135,23 +135,24 @@
 
   async function load() {
     out.hidden = false; out.textContent = 'Lädt …';
-    let r; try { r = await fetch('/api/stats/sum?days=' + days, {credentials: 'same-origin'}); } catch (e) { out.textContent = 'Keine Verbindung.'; return; }
-    if (r.status === 403) { out.innerHTML = 'Nur für Emder. <a href="/api/acct/login?back=%2Fstats%2F">Mit Discord anmelden</a>, danach kommst du automatisch hierher zurück.'; app.hidden = true; return; }
-    if (!r.ok) { out.textContent = 'Fehler ' + r.status + '. Läuft die Seite auf fly-high-hub.pages.dev?'; return; }
-    data = await r.json(); out.hidden = true; app.hidden = false; render(); reports();
+    const d = days, r = await get('/api/stats/sum?days=' + d); if (d !== days) return;   // inzwischen ist ein anderer Zeitraum dran
+    if (r.status === 403) { out.innerHTML = login('/stats/'); app.hidden = true; return; }
+    if (!r.ok || !r.data || !Date.parse(r.data.from) || !Date.parse(r.data.to)) { out.textContent = why(r) + (r.status && !r.ok ? '. Läuft die Seite auf fly-high-hub.pages.dev?' : ''); return; }
+    data = r.data; data.rows = many(data.rows).map(x => ({ day: txt(x && x.day), k: txt(x && x.k), n: num(x && x.n) })).filter(x => x.day && x.k);
+    out.hidden = true; app.hidden = false; render(); reports();
   }
   // Meldungen zur Schutz-Regel (functions/api/csp.js), 30 Tage zusammengezählt, das Häufigste zuerst
   async function reports() {
-    let d; try { d = await (await fetch('/api/csp', {credentials: 'same-origin'})).json(); } catch (e) {}
-    const el = $('csp'), rows = d && d.rows; if (!rows) { el.innerHTML = '<p class="empty">Gerade nicht erreichbar.</p>'; return; }
+    const { data: d } = await get('/api/csp'), el = $('csp'), rows = d && d.rows; if (!Array.isArray(rows)) { el.innerHTML = '<p class="empty">Gerade nicht erreichbar.</p>'; return; }
     if (!rows.length) { el.innerHTML = '<p class="empty">Keine Meldungen. Alles, was die Seiten laden, ist vorgesehen.</p>'; return; }
-    el.innerHTML = '<table>' + rows.map(r => { const t = esc(`${r.what} auf ${r.page} (${r.rule}), zuletzt ${r.last.slice(8)}.${r.last.slice(5, 7)}.`); return `<tr><td><span class="lbl" title="${t}">${t}</span></td><td class="n">${fmt(r.n)}</td></tr>`; }).join('') + '</table>'
-      + (d.groups > rows.length ? `<p class="hint">Dazu ${fmt(d.groups - rows.length)} seltenere.</p>` : '');
+    const day = v => { const s = txt(v); return `${s.slice(8, 10)}.${s.slice(5, 7)}.`; };
+    el.innerHTML = '<table>' + HFHSeite.rows(rows, r => { const t = esc(`${txt(r.what)} auf ${txt(r.page)} (${txt(r.rule)}), zuletzt ${day(r.last)}`); return `<tr><td><span class="lbl" title="${t}">${t}</span></td><td class="n">${fmt(r.n)}</td></tr>`; }, h => `<tr><td colspan="2">${h}</td></tr>`) + '</table>'
+      + (num(d.groups) > rows.length ? `<p class="hint">Dazu ${fmt(num(d.groups) - rows.length)} seltenere.</p>` : '');
   }
 
   function render() {
-    const tot = {}, byDay = {};
-    for (const {day, k, n} of data.rows) { tot[k] = (tot[k] || 0) + n; (byDay[day] = byDay[day] || {})[k] = n; }
+    const tot = Object.create(null), byDay = Object.create(null);
+    for (const {day, k, n} of data.rows) { tot[k] = (tot[k] || 0) + n; (byDay[day] = byDay[day] || Object.create(null))[k] = n; }
     const g = k => tot[k] || 0;
     const visits = g('visit'), pv = g('pv'), uv = g('uv'), nw = g('new');
     const tile = (v, l, sub) => `<div class="tile"><span>${l}</span><b>${v}</b>${sub ? `<i>${sub}</i>` : ''}</div>`;
@@ -165,12 +166,12 @@
     chart(byDay);
     list('src', 'src:', visits, s => s);
     firstSteps(tot); jumpOff(); results(); errors();
-    list('ev', 'ev:', 0, s => EV[s] || (s.startsWith('out_') ? 'Link nach ' + s.slice(4) : s));
+    list('ev', 'ev:', 0, s => of(EV, s) || (s.startsWith('out_') ? 'Link nach ' + s.slice(4) : s));
     list('pg', 'pg:', pv, s => s);
     list('land', 'land:', visits, s => s);
-    list('ctry', 'ctry:', visits, s => (COUNTRY ? COUNTRY.of(s) : s) + ' (' + s + ')');
+    list('ctry', 'ctry:', visits, s => land(s) + ' (' + s + ')');
     list('dev', 'dev:', visits, s => s === 'mobile' ? 'Handy/Tablet' : 'PC');
-    list('lang', 'lang:', visits, s => ({de: 'Deutsch', en: 'Englisch', es: 'Spanisch', fr: 'Französisch', pt: 'Portugiesisch'}[s] || s));
+    list('lang', 'lang:', visits, s => of({de: 'Deutsch', en: 'Englisch', es: 'Spanisch', fr: 'Französisch', pt: 'Portugiesisch'}, s, s));
     function list(id, pre, base, name) {
       const rows = Object.keys(tot).filter(k => k.startsWith(pre) && !/^ev:(client-|win_|help_(yes|no)$)/.test(k)).map(k => [k.slice(pre.length), tot[k]]).sort((a, b) => b[1] - a[1]).slice(0, 15);
       if (!rows.length) { $(id).innerHTML = '<p class="empty">Noch keine Daten.</p>'; return; }
@@ -181,7 +182,7 @@
   const table = rows => '<table>' + rows.map(([name, n, part, bar, title]) => `<tr><td><span class="lbl" title="${esc(title || name)}">${esc(name)}</span><div class="m" style="width:${n ? Math.max(1, bar) : 0}%"></div></td><td class="n">${fmt(n)}</td><td class="p">${part}</td></tr>`).join('') + '</table>';
   // Wie weit ein Besuch kommt (hub/stats.js zählt die zweite, dritte und fünfte Seite) und welche Einstiegsseiten niemanden halten. Nur ganze Tage, seit es gezählt wird
   function jumpOff() {
-    const tot = {}; for (const {day, k, n} of data.rows) if (day >= '2026-12-25') tot[k] = (tot[k] || 0) + n;
+    const tot = Object.create(null); for (const {day, k, n} of data.rows) if (day >= '2026-12-25') tot[k] = (tot[k] || 0) + n;
     const all = tot.visit || 0, none = '<p class="empty">Noch keine Daten.</p>', pct = (n, of) => Math.min(100, Math.round(n / of * 100));
     $('deep').innerHTML = all ? table([['Besuch begonnen', 'visit'], ['Zweite Seite geöffnet', 'deep:2'], ['Dritte Seite', 'deep:3'], ['Fünfte Seite', 'deep:5']].map(([name, k]) => { const n = tot[k] || 0; return [name, n, pct(n, all) + ' %', pct(n, all)]; })) : none;
     const rows = Object.keys(tot).filter(k => k.startsWith('land:')).map(k => { const p = k.slice(5), of = tot[k]; return {p, of, n: Math.max(0, of - (tot['stay:' + p] || 0))}; }).filter(r => r.of > 4 && r.n).sort((a, b) => b.n - a.n).slice(0, 10);
@@ -189,11 +190,11 @@
   }
   // Das erste Ergebnis (HFHWin in hub/shell.js) und die Antwort auf „Hat dir das geholfen?“ (hub/erfolg.js, mit der Seite, auf der sie kam)
   function results() {
-    const tot = {}; for (const {day, k, n} of data.rows) if (day >= '2026-12-25') tot[k] = (tot[k] || 0) + n;
-    const pct = (n, of) => of ? Math.min(100, Math.round(n / of * 100)) : 0, all = tot.visit || 0;
+    const tot = Object.create(null); for (const {day, k, n} of data.rows) if (day >= '2026-12-25') tot[k] = (tot[k] || 0) + n;
+    const pct = (n, all) => all ? Math.min(100, Math.round(n / all * 100)) : 0, all = tot.visit || 0;
     const rows = Object.keys(tot).filter(k => k.startsWith('ev:win_')).map(k => [k.slice(7), tot[k]]).sort((a, b) => b[1] - a[1]);
-    $('win').innerHTML = rows.length ? table(rows.map(([k, n]) => [WIN[k] || k, n, all ? pct(n, all) + ' %' : '', n / rows[0][1] * 100, 'win_' + k])) : '<p class="empty">Noch keine Daten.</p>';
-    const yes = tot['ev:help_yes'] || 0, no = tot['ev:help_no'] || 0, by = {};
+    $('win').innerHTML = rows.length ? table(rows.map(([k, n]) => [of(WIN, k, k), n, all ? pct(n, all) + ' %' : '', n / rows[0][1] * 100, 'win_' + k])) : '<p class="empty">Noch keine Daten.</p>';
+    const yes = tot['ev:help_yes'] || 0, no = tot['ev:help_no'] || 0, by = Object.create(null);
     for (const k in tot) { const m = /^evp:help_(yes|no)\|(.+)$/.exec(k); if (m) { const x = by[m[2]] = by[m[2]] || [0, 0]; x[m[1] === 'yes' ? 0 : 1] += tot[k]; } }
     $('help').innerHTML = yes + no ? table([['👍 Ja', yes, pct(yes, yes + no) + ' %', pct(yes, yes + no)], ['👎 Nein', no, pct(no, yes + no) + ' %', pct(no, yes + no)]])
       + '<p class="hint" style="margin-top:10px">' + Object.entries(by).sort((a, b) => b[1][0] + b[1][1] - a[1][0] - a[1][1]).slice(0, 6).map(([p, [j, n]]) => `${esc(p)}: ${fmt(j)} Ja, ${fmt(n)} Nein`).join(' · ') + '</p>' : '<p class="empty">Noch keine Antworten.</p>';
@@ -201,7 +202,7 @@
   // Fehler: derselbe an derselben Stelle ist eine Zeile, egal auf welcher Seite und in welchem Browser. Der Text kommt von fremden Geräten, darum nur über esc()
   function errors() {
     const by = {};
-    for (const {day, k, n} of data.rows) { if (!k.startsWith('err:')) continue; const [page, br, kind, file, text] = k.slice(4).split('|'), id = [kind, file, text].join('|'), e = by[id] = by[id] || {kind, file, text, n: 0, pages: new Set(), br: new Set(), last: day}; e.n += n; e.pages.add(page); e.br.add(br); if (day > e.last) e.last = day; }
+    for (const {day, k, n} of data.rows) { if (!k.startsWith('err:')) continue; const [page = '', br = '', kind = '', file = '', text = ''] = k.slice(4).split('|'), id = [kind, file, text].join('|'), e = by[id] = by[id] || {kind, file, text, n: 0, pages: new Set(), br: new Set(), last: day}; e.n += n; e.pages.add(page); e.br.add(br); if (day > e.last) e.last = day; }
     const rows = Object.values(by).sort((a, b) => b.n - a.n || (a.last < b.last ? 1 : -1)), some = s => [...s].slice(0, 4).join(', ') + (s.size > 4 ? ` und ${s.size - 4} weitere` : '');
     const name = e => e.kind === 'Start' ? 'Eine App kam nicht hoch' : /^File\d+$/.test(e.kind) ? `Datei fehlt (${e.kind.slice(4)})` : e.kind + (e.text ? ': ' + e.text : '');
     $('err').innerHTML = rows.length ? '<table>' + rows.slice(0, 20).map(e => `<tr><td><b>${esc(name(e))}</b><br><span class="hint">${esc(`${e.file} · Seite ${some(e.pages)} · ${some(e.br)} · zuletzt ${e.last.slice(8)}.${e.last.slice(5, 7)}.`)}</span></td><td class="n">${fmt(e.n)}</td></tr>`).join('') + '</table>'
