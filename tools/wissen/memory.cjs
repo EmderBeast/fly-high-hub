@@ -133,5 +133,6 @@ for (const [k, mode, more] of [["c", "CC", (id) => per.has(id) ? [`In the best t
       text: `Which memory for ${n} in ${MODE[k].name}.\n${lines.join("\n")}` });
   }
 }
-return { chunks, memName };
+// die beste Memory einer Karte auf Stufe 5, mode = c (Club Contest) oder p (Peak)
+return { chunks, memName, best: (mode, id) => (((MD[mode][id] || {}).t5 || [])[0] || [0])[0] };
 };

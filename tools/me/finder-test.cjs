@@ -46,6 +46,8 @@ const gut = x => erlaubt(x.f && F.macher(K, x) < 0 ? Object.assign(F.kopie(x), {
   // Das Team, das die Seite schon kennt: Es spielt von Anfang an und bis zum Schluss mit, auch wenn das Modell gar nichts davon hält
   const bekannt = F.anfang(K, A, [...A.M][3], 1, F.zufall(5)), kb = F.schluessel(bekannt), hold = Object.assign({}, helfer(1), { spielen: async L => L.map(j => Array.from({ length: j.n }, (_, i) => (F.schluessel(j.x) === kb ? 3e8 : 1e8) + i % 3)) });
   const rb = await F.rennen({ K, O, W, lv, A, b: 1, helfer: hold, dazu: [bekannt], matches: 400, starts: 5, angreifer: 10 }); ok(F.schluessel(rb.x) === kb && rb.dazu === rb.punkte, 'Das Ergebnis ist nie schwächer als das Team aus der Liste');
+  const zusp = eigene.find(i => K.pos[i] === 3), mitZ = F.kopie(bekannt), kz = mitZ.e.findIndex((i, k) => i === mitZ.s[k] && K.pos[i] === 3); mitZ.m = kz < 0 ? zusp : mitZ.e[kz]; if (kz < 0) mitZ.s[0] = mitZ.e[0] = zusp;
+  ok(!M.haupt.gl[M.ids[mitZ.m]] && B.spielen('gl', B.team('gl', mitZ, i => F.STUFEN[lv[i]]), 1, 0, 2).every(v => v > 0), 'Hauptangreifer aus der Liste, den die Suche nicht kennt: Das Team spielt trotzdem mit');
   const sk = (id, n) => Object.values(B.skills(id, n)).join('/'), R1 = M.ids.find(id => cards[id][1] === 'R'); ok(sk(5503, 9) === '2/1/1/5' && sk(5503, 14) === '3/3/3/5' && sk(R1, 9) === '2/2/2/3' && sk(R1, 7) === '2/1/1/3', 'Skill-Stufen aus der Summe: eine volle R-Karte hat 2/2/2/3');
   const t = B.team('gl', r.x, i => F.STUFEN[lv[i]]), leute = [...Object.values(t.slots), ...t.bench, t.libero];
   ok(leute.every(p => p.pot && p.memory && D.memById[p.memory.id].pos === HFH.DATA.charById[p.id].pos), 'jeder Spieler hat Potentials und eine Memory seiner Position');

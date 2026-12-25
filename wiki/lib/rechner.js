@@ -402,7 +402,7 @@ function _chart(id, paint){
       tStep++; tutDraw(); }
   });
   tut.addEventListener('input',(e)=>{ const t = e.target;
-    if(t.dataset.t==='cur'){ S.cur = Math.max(0, Number(t.value)||0); S.own = 1; }
+    if(t.dataset.t==='cur'){ S.cur = Math.max(0, Number(t.value)||0); S.own = 1; if(S.rolled){ S.rolled = null; showRoll(); } }
     else if(t.dataset.t==='reg'){ window.HFHDia.server(t.value); return; }
     else if(t.dataset.t==='load'){ tLoad = t.checked; return; }
     else if(t.dataset.pass || t.dataset.passv){ const n = t.dataset.pass || t.dataset.passv; let s = src(n);

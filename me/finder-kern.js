@@ -289,7 +289,8 @@
       if (x.a) t.concedeFirst = true;   // der Simulator rechnet dann mit null bis zwei eigenen Schlägen, bevor der Ball fällt
       if (x.f) { const p = MACHER.find(q => [...Object.values(t.slots), ...t.bench].some(c => c.id === q)); if (p) { t.finisher = p; t.finishPoint = x.f; } }
       x.x.forEach(c => t.bench.push(spieler(c, 'X'))); t.libero = spieler(x.li, 'L'); t.liberoFor = LF[x.lf] || 'MB';
-      const g = M.haupt[reg][m][x.b], h = g[x.g || 0] || g[0], H = [...Object.values(t.slots), ...t.bench].find(p => p.id === m);
+      // Das Team aus der Liste kann mit Ersatz einen Hauptangreifer haben, den die Suche nie nähme (einen Zuspieler): Er spielt mit der Ausrüstung seiner Position
+      const g = (M.haupt[reg][m] || [])[x.b], h = g ? g[x.g || 0] || g[0] : [...M.aus[reg][x.m].B, 7], H = [...Object.values(t.slots), ...t.bench].find(p => p.id === m);
       if (!(stand(x.m) || {}).id) { H.pot = klon(M.pots[h[0]]); H.memory = h[1] ? { id: h[1], lv: 5 } : null; }
       const pos = ch(m).pos; t.coach = { id: h[2], lv: 3, level: 15, basic: 210, rating: 0, pas: M.pas[h[2] === 1 ? 'quick' : 'sonst'].map(q => ({ pos: q[0] || pos, t: q[1], v: q[2].slice() })), target: m };
       t.opening = [m, m, m, m]; t.attackRest = m; t.blockLead = BLOCK.find(q => [...Object.values(t.slots), ...t.bench].some(p => p.id === q)) || null;
