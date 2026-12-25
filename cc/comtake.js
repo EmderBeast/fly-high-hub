@@ -118,6 +118,6 @@
     take();
   }
   addEventListener('storage', e => { if (C() && e.key === C().WANT && e.newValue && e.storageArea === sessionStorage) take(); });
-  window.HFHComTake = { take, headsOf, snapOf };
+  window.HFHComTake = { take, headsOf, snapOf, leave };
   if (document.readyState === 'complete') setTimeout(start, 350); else addEventListener('load', () => setTimeout(start, 350));
 })();
