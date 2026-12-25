@@ -338,14 +338,14 @@ async function ownKonto(env, user, url) {
   const rs = await db.prepare(`SELECT id, region, game_uid, instance, name, t FROM client_caps WHERE uid = ? ORDER BY t DESC, id DESC LIMIT 300`).bind(user.id).all();
   const caps = (rs.results || []).filter(c => { const k = c.region + ":" + c.game_uid; if (seen.has(k)) return false; seen.add(k); return true; });
   const obj = t => { try { return JSON.parse(t); } catch (e) { return null; } };   // was der Abgleich dort abgelegt hat, kann alles sein
-  const item = k => db.prepare(`SELECT json_extract(v, '$.mine.own') AS own, json_extract(v, '$.mine.roster') AS roster, json_extract(v, '$.list') AS list, json_extract(v, '$.cur') AS cur
-    FROM items WHERE uid = ? AND k = ? AND v IS NOT NULL AND json_valid(v)`).bind(user.id, "hfh-cc-sim-v1:" + k).first().catch(noTable());   // ohne Abgleich gibt es die Tabelle evtl. nicht
-  const p = await item("profiles"), own = p && obj(p.own);
+  const item = (k, at) => db.prepare(`SELECT json_extract(v, ?) AS own, json_extract(v, ?) AS roster, json_extract(v, '$.list') AS list, json_extract(v, '$.cur') AS cur
+    FROM items WHERE uid = ? AND k = ? AND v IS NOT NULL AND json_valid(v)`).bind(at + ".own", at + ".roster", user.id, "hfh-cc-sim-v1:" + k).first().catch(noTable());   // ohne Abgleich gibt es die Tabelle evtl. nicht
+  // Ist im Simulator gerade ein Beitrag aus der Community offen (com), liegt in „profiles“ das Konto eines anderen und das eigene daneben in „accounts“, wie konten() in wiki/lib/besitz.js
+  const a = await item("accounts", "$"), list = a && obj(a.list), all = Array.isArray(list) ? list.filter(Boolean) : [], open = all.find(x => x.id === a.cur);
+  const hit = open && open.com ? all.find(x => x.id === open.com.prev && !x.com) || all.find(x => !x.com) : open;
+  const p = hit === open ? await item("profiles", "$.mine") : hit && /^[\w.:~-]+$/.test(hit.id) ? await item("accounts", `$.data."${hit.id}"`) : null, own = p && obj(p.own);
   let app = null;
-  if (own && own.game && Array.isArray(own.chars) && own.chars.length) {
-    const a = await item("accounts"), list = a && obj(a.list), hit = Array.isArray(list) ? list.find(x => x && x.id === a.cur) : null;
-    app = { t: +own.game || 0, name: String((hit && hit.name) || "").slice(0, 40), own, roster: obj(p.roster) || {} };
-  }
+  if (own && own.game && Array.isArray(own.chars) && own.chars.length) app = { t: +own.game || 0, name: String((hit && hit.name) || "").slice(0, 40), own, roster: obj(p.roster) || {} };
   return json({ caps, app });
 }
 async function delKonto(req, env, user) {

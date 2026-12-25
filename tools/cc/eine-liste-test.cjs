@@ -129,12 +129,14 @@ await c.close();
 
     // 7) Zwei Fenster
     async () => {
+      // Beide Seiten können in eigenen Prozessen laufen: Was die eine speichert, sieht die andere einen Moment später, auf einem vollen Rechner auch erst nach einer Sekunde
+      const bis = async f => { for (let i = 0; i < 400 && !await f(); i++) await new Promise(z => setTimeout(z, 50)); return f(); };
       const c = await kontext({ 'hfh:own': { v: 1, t: 1, chars: A1 } }), q = await auf(c, 'cc/inventory'), f = await sim(q); await f.waitForSelector('#ivTab-chars'); await klick(f, '#ivTab-chars'); await f.waitForSelector('[data-aic="1302"]', { state: 'attached' });
-      const p = await auf(c, 'scan/account'), g = await rahmen(p, /\/scan\//); await g.waitForSelector('#accGrid [data-id]', { state: 'attached' }); const profile = () => p.evaluate(k => localStorage.getItem(k), P), vor = await profile(); await klick(g, '#accGrid [data-id="1101"]'); await klick(g, '#accGrid [data-id="1204"]'); await p.waitForTimeout(700);
-      ok(await profile() === vor, 'eine Karte im Hub antippen speichert im anderen Fenster nichts');
-      ok(l((await imSim(f)).chars) === l(ohne(A1, 1204).concat(1101)), 'der Simulator im anderen Fenster kennt sie sofort'); await q.bringToFront(); const box = await f.locator('[data-aic="1302"] > .pcard').first().boundingBox(); await f.locator('[data-aic="1302"] > .pcard').first().scrollIntoViewIfNeeded(); await f.locator('[data-aic="1302"] > .pcard').first().click(); await q.waitForTimeout(300);
-      const s = await imSim(f), h = await hub(p); ok(!!box && s.chars.includes(1302) && h.chars.includes(1302) && h.chars.includes(1101) && !h.chars.includes(1204), `der erste Klick dort zählt, und nichts von vorher geht verloren (${l(h.chars)})`); ok(!await f.evaluate(() => !!document.querySelector('#foreignBar') || HFH.ccApi().locked()), 'niemand wird gefragt, welcher Stand gelten soll');
-      await p.waitForTimeout(300); ok(l(await markiert(g)) === l(h.chars), '„Meine Karten“ im ersten Fenster zeigt es auch'); ok(!c.fehler.length, 'keine JavaScript-Fehler ' + c.fehler.join(' | ')); await c.close();
+      const p = await auf(c, 'scan/account'), g = await rahmen(p, /\/scan\//); await g.waitForSelector('#accGrid [data-id]', { state: 'attached' }); const profile = () => p.evaluate(k => localStorage.getItem(k), P), vor = await profile(); await klick(g, '#accGrid [data-id="1101"]'); await klick(g, '#accGrid [data-id="1204"]');
+      const kennt = await bis(async () => l((await imSim(f)).chars) === l(ohne(A1, 1204).concat(1101))); await p.waitForTimeout(700); ok(await profile() === vor, 'eine Karte im Hub antippen speichert im anderen Fenster nichts');
+      ok(kennt, 'der Simulator im anderen Fenster kennt sie, ohne neu zu laden'); await q.bringToFront(); await f.locator('[data-aic="1302"] > .pcard').first().click(); await bis(async () => (await hub(p)).chars.includes(1302));
+      const s = await imSim(f), h = await hub(p); ok(s.chars.includes(1302) && h.chars.includes(1302) && h.chars.includes(1101) && !h.chars.includes(1204), `der erste Klick dort zählt, und nichts von vorher geht verloren (${l(h.chars)})`); ok(!await f.evaluate(() => !!document.querySelector('#foreignBar') || HFH.ccApi().locked()), 'niemand wird gefragt, welcher Stand gelten soll');
+      ok(await bis(async () => l(await markiert(g)) === l(h.chars)), '„Meine Karten“ im ersten Fenster zeigt es auch'); ok(!c.fehler.length, 'keine JavaScript-Fehler ' + c.fehler.join(' | ')); await c.close();
     },
 
     // 8) Im Inventar: Ein Fehltipp kostet nichts, „Alle Markierungen entfernen“ geht zurück

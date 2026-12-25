@@ -77,11 +77,15 @@ const MESSEN = async ({ mit, ohne, texte }) => {
       const [thema, s, w] = reihe.shift(), [adresse, ...tipps] = s.split(" > "), c = await b.newContext({ viewport: { width: w, height: 1700 }, isMobile: w < 900, hasTouch: w < 900, serviceWorkers: "block", reducedMotion: "reduce" });
       await c.addInitScript(t => { try { localStorage.setItem("hfh:ui", JSON.stringify({ theme: t, mode: "pro" })); localStorage.setItem("hfh-cc-sim-v1:tutOff", "true"); } catch (e) { /* leerer Rahmen */ } }, thema);
       await c.route(u => u.hostname !== "127.0.0.1" && /^https?:/.test(u.protocol), r => r.abort());
-      const p = await c.newPage(); await p.goto(BASE + "/#" + adresse); await p.waitForFunction(() => !document.getElementById("load").classList.contains("on"), null, { timeout: 20000 }).catch(() => {}); await p.waitForTimeout(900);
+      const p = await c.newPage();
+      // Erst messen, wenn nichts mehr lädt: Fenster wie die Karten-Auswahl holen ihre Daten beim ersten Öffnen (25.12.2026: auf GitHub wurde das halbfertige Fenster gemessen)
+      const offen = new Set(); let still = Date.now(); p.on("request", r => { offen.add(r); still = Date.now(); }); for (const e of ["requestfinished", "requestfailed"]) p.on(e, r => { offen.delete(r); still = Date.now(); });
+      const ruhe = async () => { const t = Date.now(); while ((offen.size || Date.now() - still < 400) && Date.now() - t < 15000) await p.waitForTimeout(100); };
+      await p.goto(BASE + "/#" + adresse); await p.waitForFunction(() => !document.getElementById("load").classList.contains("on"), null, { timeout: 20000 }).catch(() => {}); await p.waitForTimeout(900); await ruhe();
       const texte = [], rahmen = [], verkehrt = []; let getippt = !tipps.length;
       for (const f of p.frames()) {
         let ox = 0, oy = 0; if (f !== p.mainFrame()) { const el = await f.frameElement().catch(() => null), q = el && await el.isVisible() && await el.boundingBox(); if (!q || q.width < 50 || q.height < 50) continue; ox = q.x; oy = q.y; }
-        if (f !== p.mainFrame()) for (const q of tipps) { getippt = await f.evaluate(q => { const x = document.querySelector(q); if (x) x.click(); return !!x; }, q); await p.waitForTimeout(q === tipps[tipps.length - 1] ? 900 : 500); }
+        if (f !== p.mainFrame()) for (const q of tipps) { getippt = await f.evaluate(q => { const x = document.querySelector(q); if (x) x.click(); return !!x; }, q); await p.waitForTimeout(q === tipps[tipps.length - 1] ? 900 : 500); await ruhe(); }
         if (thema === "light") verkehrt.push(...await f.evaluate(VERKEHRT).catch(e => ["nicht gemessen: " + e.message.split("\n")[0]]));
         const t = await f.evaluate(TEXTE).catch(() => null); if (t) { rahmen.push(f); texte.push(...t.map(x => ({ ...x, x: x.x + ox, y: x.y + oy }))); }
       }

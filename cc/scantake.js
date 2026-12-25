@@ -56,8 +56,9 @@
   };
   // „Mein Account“ in der Region reg, und zwar der, dessen Karten der Hub gerade gezeigt hat (wem). Ist das geteilte Konto von jemand anderem offen, geht es in jedem Fall zurück ins eigene
   const wem = A => window.HFHBesitz ? HFHBesitz.wem(A.S.accounts, A.accPr) : null;
-  // Vor einem Mitschnitt oder einer Scan-Datei (cc/kontotake.js): false = das geteilte Konto von jemand anderem ist noch offen, dorthin gehört sie nicht
-  if (window.HFH) HFH.hubMine = () => { const A = api(); if (!A) return false; if (A.accCur().com) toMine(A); return !A.accCur().com; };
+  // Vor einem Mitschnitt, einer Scan-Datei (cc/kontotake.js) oder einem geteilten Team (cc/sharetake.js): false = das geteilte Konto von jemand anderem ist noch offen,
+  // dorthin gehören sie nicht. Gibt es kein eigenes mehr, wird dieses jetzt eins, wie beim Schließen (leave in cc/comtake.js)
+  if (window.HFH) HFH.hubMine = () => { const A = api(); if (!A) return false; if (A.accCur().com) { toMine(A); if (window.HFHComTake && !A.S.accounts.list.some(x => x && !x.com)) HFHComTake.leave(); } return !A.accCur().com; };
   function toMine(A, reg) {
     if (HFH.soonOff) HFH.soonOff(); A.setMode('cc'); A.switchProfile('mine'); const c = A.accCur(), l = A.S.accounts.list.filter(x => x && !x.com), z = wem(A) || (c && c.com && (l.find(x => x.id === c.com.prev) || l[0])); if (z && z !== c) A.switchAccount(z.id);
     if (/^(gl|jp)$/.test(reg) && A.VER().v !== reg) A.setVer(reg, A.VER().us);
