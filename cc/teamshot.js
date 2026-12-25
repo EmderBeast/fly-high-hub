@@ -6,18 +6,21 @@
 // auch, was es in der gerechneten Region noch nicht gibt. Aus der Kommandozeile: tools/cc/teambild.cjs.
 // Eigenständiges Zusatzskript (Script-Tag am Ende von cc/index.html). Liest das Team über HFH.ccApi / HFH.ccState,
 // sonst aus localStorage. Spielfeld und Bonds werden direkt aus der Seite abfotografiert. Bild per html-to-image (MIT).
+// Die Peak-Seite nutzt dasselbe Skript (25.12.2026): peak/peak-teambild.js läuft davor und bringt mit, was dort anders ist (Gewinnchance statt
+// Score, die Gegner, eigene Kästen und Texte). Feld, Pfeile, Kästen, Fenster und Abfotografieren gibt es nur hier, damit alle Bilder gleich aussehen.
 (function () {
   'use strict';
-  const LS = 'hfh-cc-sim-v1', OPT_KEY = 'hfh-teamshot-opts';
+  const PEAK = window.HFH_SHOT_PEAK || null, HERE = ((document.currentScript || {}).src || '').replace(/[^/]*$/, '');
+  const LS = 'hfh-cc-sim-v1', OPT_KEY = PEAK ? PEAK.key : 'hfh-teamshot-opts';
   const get = (k, d) => { try { const v = localStorage.getItem(LS + ':' + k); return v ? JSON.parse(v) : d; } catch (e) { return d; } };
   const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;'}[c]));
   const H = () => window.HFH || {};
-  const lang = () => { const l = H().LANG || (document.documentElement.lang || 'en').slice(0, 2); return l === 'de' ? 'de' : 'en'; };
+  const lang = () => { const l = PEAK ? PEAK.lang() : H().LANG || (document.documentElement.lang || 'en').slice(0, 2); return l === 'de' ? 'de' : 'en'; };
 
   const TX = {
     de: {link: 'Link teilen', linkWait: 'Link wird erstellt …', linkOk: 'Link kopiert – in Discord einfügen, dort erscheint das Bild als Vorschau:', linkBad: 'Link konnte nicht erstellt werden (nur auf fly-high-hub.pages.dev).', linkLimit: 'Heute schon zu viele Links von hier, bitte morgen wieder.',
       btn: 'Team herunterladen', title: 'Team als Bild herunterladen', pick: 'Was soll ins Bild?', always: 'Durchschnitt, höchster und niedrigster Score sind immer im Bild.', all: 'Alle', none: 'Keine', dl: 'Herunterladen', cancel: 'Abbrechen',
-      wait: 'Bild wird erstellt …', ok: 'Bild gespeichert ✓', bad: 'Bild konnte nicht erstellt werden.',
+      wait: 'Bild wird erstellt …', ok: 'Bild gespeichert ✓', bad: 'Bild konnte nicht erstellt werden.', gone: 'Kein Bild: Du hast die Aufstellung gewechselt, während gerechnet wurde. Drück dort noch einmal.',
       quick: 'Quick share', copy: 'Bild kopieren', copyOk: 'Bild kopiert ✓ – mit Strg+V einfügen', copyNo: 'Kopieren geht in diesem Browser nicht – Bild wurde heruntergeladen', quickBtn: 'Quick share', quickTip: 'Aufstellung mit Wechsel-Pfeilen, Wechsel-Ablauf, Score, Libero und Coach kopieren (zum Einfügen in Discord)',
       parts: {court: 'Aufstellung (Rating, Level/R, Bank)', arrows: 'Wechsel-Pfeile auf der Aufstellung', score: 'Mehr zum Score (Median, 80-%-Bereich, Rallyes)', spec: 'Lineup / Opponent Specialty', subs: 'Wechsel-Liste', libero: 'Libero-Wechsel + Auto-Wechsel', attack: 'Angriff (Spikes, Block, Punktmacher)', serve: 'Aufschlag-Voreinstellung', coach: 'Coach', cheer: 'Cheers', bonds: 'Bonds'},
       score: 'Score', avg: 'Durchschnitt', hi: 'Höchster Score', lo: 'Niedrigster Score', median: 'Median', range: '80 % der Matches', games: n => `${fmt(n)} simulierte Matches`, points: 'Rallyes pro Match', noScore: 'Noch nicht simuliert',
@@ -34,7 +37,7 @@
       cheer: 'Cheers', noCheer: 'Keine Cheers eingesetzt', cheerOff: 'Cheers aus', bonds: 'Bonds', noBonds: 'Keine Bonds aktiv', site: 'CC-Simulator'},
     en: {link: 'Share link', linkWait: 'Making the link …', linkOk: 'Link copied – paste it into Discord, the image shows up as a preview:', linkBad: 'Could not make the link (only on fly-high-hub.pages.dev).', linkLimit: 'Too many links from here today, please try again tomorrow.',
       btn: 'Download team', title: 'Download team as image', pick: 'What goes into the image?', always: 'Average, highest and lowest score are always in the image.', all: 'All', none: 'None', dl: 'Download', cancel: 'Cancel',
-      wait: 'Making image …', ok: 'Image saved ✓', bad: 'Could not make the image.',
+      wait: 'Making image …', ok: 'Image saved ✓', bad: 'Could not make the image.', gone: 'No image: you switched away from the lineup during the simulation. Press again there.',
       quick: 'Quick share', copy: 'Copy image', copyOk: 'Image copied ✓ – paste with Ctrl+V', copyNo: 'This browser cannot copy images – the image was downloaded', quickBtn: 'Quick share', quickTip: 'Copy lineup with sub arrows, sub timeline, score, libero and coach (to paste into Discord)',
       parts: {court: 'Lineup (rating, level/R, bench)', arrows: 'Sub arrows on the lineup', score: 'More about the score (median, 80% range, rallies)', spec: 'Lineup / opponent specialty', subs: 'Sub list', libero: 'Libero switch + auto switch', attack: 'Attack (spikes, block, point maker)', serve: 'Server pre-setting', coach: 'Coach', cheer: 'Cheers', bonds: 'Bonds'},
       score: 'Score', avg: 'Average', hi: 'Highest score', lo: 'Lowest score', median: 'Median', range: '80% of matches', games: n => `${fmt(n)} simulated matches`, points: 'Rallies per match', noScore: 'Not simulated yet',
@@ -50,11 +53,11 @@
       coach: 'Coach', noCoach: 'No coach', rating: 'Rating', guide: 'Expert Guidance', pa: 'Positional Advantages', rar: {1: 'Rare', 2: 'Epic', 3: 'Legendary'},
       cheer: 'Cheers', noCheer: 'No cheers deployed', cheerOff: 'Cheers off', bonds: 'Bonds', noBonds: 'No bonds active', site: 'CC Simulator'}
   };
-  const L = () => TX[lang()];
-  const PARTS = ['court', 'arrows', 'score', 'spec', 'subs', 'libero', 'attack', 'serve', 'coach', 'cheer', 'bonds'];
+  const L = () => PEAK ? Object.assign({}, TX[lang()], PEAK.text[lang()]) : TX[lang()];
+  const PARTS = PEAK ? PEAK.parts : ['court', 'arrows', 'score', 'spec', 'subs', 'libero', 'attack', 'serve', 'coach', 'cheer', 'bonds'];
   const opts = () => { let o = null; try { o = JSON.parse(localStorage.getItem(OPT_KEY) || 'null'); } catch (e) { o = null; } const r = {}; PARTS.forEach(k => { r[k] = !o || o[k] !== false; }); return r; };
   // „Quick share“: nur das Wichtigste für ein schnelles Teambild (Emder 15.12.2026): Aufstellung mit Wechsel-Pfeilen, Wechsel-Ablauf je Rallye, Score, Libero, Coach
-  const QUICK = {court: true, arrows: true, score: true, spec: false, subs: true, libero: true, attack: false, serve: false, coach: true, cheer: false, bonds: false};
+  const QUICK = PEAK ? PEAK.quick : {court: true, arrows: true, score: true, spec: false, subs: true, libero: true, attack: false, serve: false, coach: true, cheer: false, bonds: false};
   const saveOpts = o => { try { localStorage.setItem(OPT_KEY, JSON.stringify(o)); } catch (e) {} };
 
   // ---- Daten der Seite
@@ -65,6 +68,7 @@
     return coach(T) === coach(O) && all(T).every(p => was.has(p.id) && j(p.pot) === j(was.get(p.id).pot));
   };
   function state() {
+    if (PEAK) return PEAK.state();
     try { const a = H().ccApi && H().ccApi(); if (a && a.S && a.S.team) { const t = (a.S.teams || [])[a.S.cur]; return {team: a.S.team, name: a.S.teamName || 'Team', result: a.isStale && a.isStale() ? null : a.S.result, cc: a.S.cc, cheer: a.S.cheer, fix: t && t.fixed && t.pm && t.team === a.S.team && a.origTeam && asMade(t.team, a.origTeam(t.fixed)) ? t : null}; } } catch (e) {}
     try { const x = H().ccState && H().ccState(); if (x && x.team) return {team: x.team, name: x.teamName || 'Team'}; } catch (e) {}
     const pr = get('profiles', null), pk = get('prof', 'mine'), p = pr && pr[pk], t = p && p.teams && p.teams[p.cur];
@@ -72,7 +76,8 @@
     return {team: get('team', null), name: get('teamName', 'Team'), cc: get('cc', null), cheer: get('cheer', null)};
   }
   // 23.12.2026: Bild und Link zeigen nie den Score einer älteren Aufstellung: fehlt ein aktuelles Ergebnis, wird erst simuliert
-  async function fresh() {
+  async function fresh(tick) {
+    if (PEAK) return PEAK.fresh(tick);
     const a = H().ccApi && H().ccApi(); if (!a || !a.isStale || (a.S.result && !a.isStale())) return;
     if (![1, 2, 3, 4, 5, 6].every(i => a.S.team.slots[i])) return;
     // läuft gerade eine Simulation, kann sie noch zur Aufstellung davor gehören: dann ist ihr Ergebnis veraltet und es wird noch einmal gerechnet
@@ -140,6 +145,7 @@
   }
   // Durchschnitt, höchster und niedrigster Score stehen immer im Bild, dazu wie viele Matches gegen welchen Gegner; more = Zeile mit Median, 80-%-Bereich und Rallyes
   function partScore(st, l, more) {
+    if (PEAK) return PEAK.score(st, l);
     const R = st.result, box = (sub, body) => `<section class="ts-sc"><div class="ts-sch"><h3>${esc(l.score)}</h3><span>${sub}</span></div>${body}</section>`;
     if (!R) return box(esc(l.noScore), '');
     const I = specOf(st), IM = H().SPEC_IMG || {}, vs = SPN[I.opp] ? `${esc(l.vs)} ${IM[I.opp] ? `<img src="${IM[I.opp]}" alt="">` : ''}${SPN[I.opp]}` : esc(l.vsX[I.opp] || '');
@@ -175,8 +181,9 @@
     return card(l.subs + ' (' + ev.length + '/4)', [...new Set(ev.map(e => e.n))].map(n => `<div class="ts-rg"><div class="ts-rh"><b>${esc(l.after(n))}</b></div>${ev.filter(e => e.n === n).map(row).join('')}</div>`).join(''));
   }
   function partLibero(T, l) {
-    const id = T.libero && T.libero.id, lf = T.liberoFor || 'MB';
-    return card(l.li, (id ? who(id, lf === 'off' ? l.liOff : l.liFor(lf), 56) : muted(l.noLi))
+    // spielt weder in der Aufstellung noch nach einem Wechsel jemand auf dieser Position, kommt der Libero nie aufs Feld
+    const id = T.libero && T.libero.id, lf = T.liberoFor || 'MB', on = Object.values(T.slots || {}).map(p => p && p.id).concat((T.subs || []).map(x => x && x.out && x.in)).some(i => (chr(i) || {}).pos === lf);
+    return card(l.li, (id ? who(id, on ? l.liFor(lf) : l.liOff, 56) : muted(l.noLi))
       + `<div class="ts-row" style="margin-top:8px"><span>${esc(l.auto)}</span><b class="${T.autoSwitch ? 'ts-on' : 'ts-offc'}">${esc(T.autoSwitch ? l.on : l.off)}</b></div>`);
   }
   function partServe(T, l) {
@@ -320,8 +327,9 @@ ${R} .bdot{position:absolute;width:${HEAD}px;height:${HEAD}px;margin:0;zoom:1;--
     const bg = src.querySelector('.bs-svg'); if (bg) stage.appendChild(bg.cloneNode(true));
     const tl = src.querySelector('.bs-tl');
     if (tl) {   // Rad und Zeichen aus dem Ergebnis: das Bild zeigt den Gegner, gegen den gerechnet wurde
-      const c = copy(tl), I = specOf(st), IM = H().SPEC_IMG || {}, lines = c.querySelectorAll('.ls-line');
+      const c = copy(tl), I = PEAK ? null : specOf(st), IM = H().SPEC_IMG || {}, lines = c.querySelectorAll('.ls-line');
       c.querySelectorAll('.ls-btn').forEach(x => x.remove());
+      if (PEAK) PEAK.corner(c, st);
       if (I) {
         const w = c.querySelector('.bs-wh'); if (w && H().wheelSvg) w.innerHTML = H().wheelSvg(I.our ? [I.our] : [], IM[I.opp] ? I.opp : null);
         [I.our, I.opp].forEach((k, i) => { const ln = lines[i], ic = ln && ln.querySelector('.ls-ic'); if (ic) { ic.innerHTML = IM[k] ? `<img src="${IM[k]}" alt="">` : ''; ln.classList.toggle('none', !IM[k]); } });
@@ -358,7 +366,7 @@ ${R} .bdot{position:absolute;width:${HEAD}px;height:${HEAD}px;margin:0;zoom:1;--
   // ---- Bild bauen
   let libP = null;
   const lib = () => libP || (libP = window.htmlToImage ? Promise.resolve(window.htmlToImage) : new Promise((res, rej) => {
-    const s = document.createElement('script'); s.src = 'html-to-image.js';
+    const s = document.createElement('script'); s.src = HERE + 'html-to-image.js';
     s.onload = () => res(window.htmlToImage); s.onerror = () => { libP = null; rej(new Error('html-to-image')); };
     document.head.appendChild(s);
   }));
@@ -376,8 +384,8 @@ ${R} .bdot{position:absolute;width:${HEAD}px;height:${HEAD}px;margin:0;zoom:1;--
     try { await C.write([new window.ClipboardItem({'image/png': blobP})]); return true; } catch (e) { console.warn('teamshot copy', e); return false; }
   }
   // Kopieren, sonst Download. Gibt den Text für die Meldung zurück (oder wirft, wenn das Bild nicht entsteht).
-  async function share(o, mode) {
-    const l = L(), job = build(o), blobP = job.then(r => r.blob);
+  async function share(o, mode, tick) {
+    const l = L(), job = build(o, tick), blobP = job.then(r => r.blob);
     if (mode === 'copy') {
       if (await copyBlob(blobP)) return l.copyOk;
       const r = await job, s = await saveBlob(r.blob, fileName(r.name));
@@ -386,7 +394,7 @@ ${R} .bdot{position:absolute;width:${HEAD}px;height:${HEAD}px;margin:0;zoom:1;--
     const r = await job, s = await saveBlob(r.blob, fileName(r.name));
     if (s === false) throw new Error('save'); return s ? l.ok : '';
   }
-  const fileName = n => { const d = new Date(), z = x => String(x).padStart(2, '0'); return 'HFH_CC_Team_' + (String(n || 'Team').normalize('NFKD').replace(/[^\w\-]+/g, '_').replace(/^_+|_+$/g, '') || 'Team') + '_' + d.getFullYear() + '-' + z(d.getMonth() + 1) + '-' + z(d.getDate()) + '.png'; };
+  const fileName = n => { const d = new Date(), z = x => String(x).padStart(2, '0'); return (PEAK ? PEAK.file : 'HFH_CC_Team_') + (String(n || 'Team').normalize('NFKD').replace(/[^\w\-]+/g, '_').replace(/^_+|_+$/g, '') || 'Team') + '_' + d.getFullYear() + '-' + z(d.getMonth() + 1) + '-' + z(d.getDate()) + '.png'; };
   const W = 1280, NIX = 'data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7';   // NIX = ein durchsichtiges Pixel, falls ein Bild erst beim Abfotografieren nicht mehr zu holen ist
   // wartet auf alle Bilder. Eins, das nicht lädt, kommt weg: Sonst scheitert das ganze Team-Bild daran. Darunter liegt das Zeichen der Art oder nichts
   const ready = el => Promise.all([...el.querySelectorAll('img')].map(im => im.complete && im.naturalWidth ? (im.decode ? im.decode().catch(() => 0) : 0)
@@ -419,8 +427,12 @@ ${R} .bdot{position:absolute;width:${HEAD}px;height:${HEAD}px;margin:0;zoom:1;--
     const last = low.lastElementChild, luft = Math.abs(s[0] - s[1]);
     last.classList.add('ts-grow'); if (luft > 16 * last.children.length) last.classList.add('ts-top');   // nur zwei Wechsel: oben anfangen statt weit auseinanderziehen
   }
-  async function build(o) {
-    if (!o.noScore) await fresh();
+  async function build(o, tick) {
+    // Peak zeigt Angriff, Verteidigung und die anderen Reiter an derselben Stelle: Wer während der Rechnung weggeht, bekäme ein Bild ohne Feld oder
+    // das des anderen Teams. Das Ergebnis bleibt gemerkt, beim zweiten Druck ist das Bild gleich da
+    const at = PEAK && PEAK.here();
+    if (!o.noScore) await fresh(tick);
+    if (PEAK && PEAK.here() !== at) throw Object.assign(new Error('lineup left'), {gone: true});
     const l = L(), st = state(), T = st.team, h2i = await lib();
     if (!T) throw new Error('no team');
     let court = '', bonds = '';
@@ -435,16 +447,16 @@ ${R} .bdot{position:absolute;width:${HEAD}px;height:${HEAD}px;margin:0;zoom:1;--
       if (has) { const skipB = n => !(n.tagName === 'P' || (n.classList && n.classList.contains('hint'))); try { bonds = await snap(h2i, bl, (W - 36 - 14) / 2 - 34, skipB); } catch (e) { bonds = ''; } }
       bondsCard = card(l.bonds, bonds ? `<img class="ts-bonds" src="${bonds}" alt="">` : muted(l.noBonds));
     }
-    const cards = [['spec', o.spec && partSpec(st, l)], ['subs', o.subs && partSubs(T, l)], ['libero', o.libero && partLibero(T, l)], ['attack', o.attack && partAttack(T, l)], ['serve', o.serve && partServe(T, l)],
-      ['coach', o.coach && partCoach(T, l)], ['cheer', o.cheer && partCheer(st, l)], ['bonds', bondsCard]].filter(c => c[1]);
-    const box = document.createElement('div'); box.className = 'ts-box'; box.setAttribute('data-noi18n', '');
-    box.innerHTML = `<style>${CSS}</style><div class="ts-head"><b>${esc(st.name)}</b><span>fly-high-hub.pages.dev · ${esc(l.site)}</span></div>${o.noScore ? '' : partNew(st, l)}
+    const cards = PEAK ? PEAK.cards(st, l, o, bondsCard) : [['spec', o.spec && partSpec(st, l)], ['subs', o.subs && partSubs(T, l)], ['libero', o.libero && partLibero(T, l)], ['attack', o.attack && partAttack(T, l)], ['serve', o.serve && partServe(T, l)],
+      ['coach', o.coach && partCoach(T, l)], ['cheer', o.cheer && partCheer(st, l)], ['bonds', bondsCard]];
+    const show = cards.filter(c => c[1]), box = document.createElement('div'); box.className = 'ts-box'; box.setAttribute('data-noi18n', '');
+    box.innerHTML = `<style>${CSS}${PEAK ? PEAK.css : ''}</style><div class="ts-head"><b>${esc(st.name)}</b><span>fly-high-hub.pages.dev · ${esc(l.site)}</span></div>${o.noScore ? '' : partNew(st, l)}
       ${court ? `<img class="ts-court" src="${court}" alt="">` : ''}${o.noScore ? '' : partScore(st, l, o.score)}
-      ${cards.length ? `<div class="ts-grid"><div class="ts-col">${cards.map(c => c[1]).join('')}</div><div class="ts-col"></div></div>` : ''}`;
+      ${show.length ? `<div class="ts-grid"><div class="ts-col">${show.map(c => c[1]).join('')}</div><div class="ts-col"></div></div>` : ''}`;
     document.body.appendChild(box);
     try {
       await ready(box);
-      const grid = box.querySelector('.ts-grid'); if (grid) { [...grid.firstElementChild.children].forEach((x, i) => { x.dataset.c = cards[i][0]; }); arrange(grid); }
+      const grid = box.querySelector('.ts-grid'); if (grid) { [...grid.firstElementChild.children].forEach((x, i) => { x.dataset.c = show[i][0]; }); arrange(grid); }
       const o2 = {pixelRatio: 2, cacheBust: false, width: W, height: box.offsetHeight, backgroundColor: '#0d0d12', style: {left: '0', top: '0', position: 'static'}};
       await h2i.toBlob(box, o2);
       return {blob: await h2i.toBlob(box, o2), name: st.name};
@@ -473,7 +485,7 @@ ${R} .bdot{position:absolute;width:${HEAD}px;height:${HEAD}px;margin:0;zoom:1;--
 .tsd-m{padding:0 16px;color:#ffd166;font-size:14px}.tsd-m:empty{display:none}`;
     document.head.appendChild(s);
   }
-  function flash(t) { const m = document.getElementById('tshotMsg'); if (!m || !t) return; m.textContent = t; m.hidden = false; clearTimeout(flash.t); flash.t = setTimeout(() => { m.hidden = true; }, 3500); }
+  function flash(t) { if (PEAK) return t && PEAK.say(t); const m = document.getElementById('tshotMsg'); if (!m || !t) return; m.textContent = t; m.hidden = false; clearTimeout(flash.t); flash.t = setTimeout(() => { m.hidden = true; }, 3500); }
   function openDlg(btn) {
     const l = L(), o = opts();
     const d = document.createElement('div'); d.className = 'tsd'; d.setAttribute('data-noi18n', '');
@@ -497,7 +509,7 @@ ${R} .bdot{position:absolute;width:${HEAD}px;height:${HEAD}px;margin:0;zoom:1;--
     acts.forEach(b => b.addEventListener('click', async () => {
       const o2 = cur(); saveOpts(o2); if (!PARTS.some(k => o2[k])) return;
       acts.forEach(x => { x.disabled = true; }); msg.textContent = l.wait;
-      try { const t = await share(o2, b.dataset.mode); close(); flash(t); }
+      try { const t = await share(o2, b.dataset.mode, f => { msg.textContent = `${l.wait} ${Math.round(f * 100)} %`; }); close(); flash(t); }
       catch (e) { console.warn('teamshot', e); msg.textContent = l.bad; acts.forEach(x => { x.disabled = false; }); }
     }));
     // Teams teilen per Kurzlink (15.12.2026): Bild + Team an /api/share, Link /t/<id> in die Zwischenablage
@@ -505,11 +517,11 @@ ${R} .bdot{position:absolute;width:${HEAD}px;height:${HEAD}px;margin:0;zoom:1;--
     ln.addEventListener('click', async () => {
       const o2 = cur(); saveOpts(o2); ln.disabled = true; acts.forEach(x => { x.disabled = true; }); msg.textContent = l.linkWait;
       try {
-        await fresh(); const st = state(); if (!st.team) throw new Error('no team');
-        const T = Object.assign({}, st.team), sh = sharedOf(st); delete T.guest; delete T.shared; if (sh) T.shared = sh;
+        await fresh(f => { msg.textContent = `${l.linkWait} ${Math.round(f * 100)} %`; }); const st = state(); if (!st.team) throw new Error('no team');
+        const T = PEAK ? PEAK.pack(st) : Object.assign({}, st.team), sh = PEAK ? null : sharedOf(st); delete T.guest; delete T.shared; if (sh) T.shared = sh;
         let img = null;
         try { const r = await build(PARTS.some(k => o2[k]) ? o2 : {court: true}); img = await toJpeg(r.blob); } catch (e) { img = null; }
-        const res = await fetch('/api/share', {method: 'POST', headers: {'content-type': 'application/json'}, body: JSON.stringify({app: 'cc', name: st.name || 'Team', team: T, img})});
+        const res = await fetch('/api/share', {method: 'POST', headers: {'content-type': 'application/json'}, body: JSON.stringify({app: PEAK ? 'peak' : 'cc', name: st.name || 'Team', team: T, img})});
         if (res.status === 429) { msg.textContent = l.linkLimit; return; }
         const j = await res.json().catch(() => null); if (!res.ok || !j || !j.url) throw new Error('share ' + res.status);
         try { await navigator.clipboard.writeText(j.url); } catch (e) {}
@@ -528,18 +540,19 @@ ${R} .bdot{position:absolute;width:${HEAD}px;height:${HEAD}px;margin:0;zoom:1;--
     while (u.length > 1.9e6 && q > 0.4) { q -= 0.15; u = c.toDataURL('image/jpeg', q); }
     return u;
   }
-  // Knopf oben im Spielfeld, links neben der Bank; nach jedem Neuzeichnen von #court wieder einsetzen
+  // ein Klick: das Quick-share-Bild in die Zwischenablage (sonst Download)
+  async function quickShare(b) {
+    if (b.disabled) return; b.disabled = true; flash(L().wait);
+    try { flash(await share(Object.assign({}, QUICK), 'copy')); } catch (e) { console.warn('teamshot', e); flash(e.gone ? L().gone : L().bad); } finally { b.disabled = false; }
+  }
+  // Knopf oben im Spielfeld, links neben der Bank; nach jedem Neuzeichnen von #court wieder einsetzen (die Peak-Seite zeichnet ihre Knöpfe selbst)
   function mount() {
     const stage = document.querySelector('#court .bstage'); if (!stage || stage.querySelector('.tshot-w')) return;
     css();
     const l = L(), w = document.createElement('div'); w.className = 'tshot-w'; w.setAttribute('data-noi18n', '');
-    // ein Klick: Quick-share-Bild in die Zwischenablage (sonst Download)
     const q = document.createElement('button'); q.type = 'button'; q.className = 'tshot-b tshot-q'; q.setAttribute('data-noi18n', '');
     q.innerHTML = `<span aria-hidden="true">📋</span><span>${esc(l.quickBtn)}</span>`; q.title = l.quickTip; q.setAttribute('aria-label', l.quickTip);
-    q.addEventListener('click', async e => {
-      e.stopPropagation(); if (q.disabled) return; q.disabled = true; flash(l.wait);
-      try { flash(await share(Object.assign({}, QUICK), 'copy')); } catch (err) { console.warn('teamshot', err); flash(l.bad); } finally { q.disabled = false; }
-    });
+    q.addEventListener('click', e => { e.stopPropagation(); quickShare(q); });
     const b = document.createElement('button'); b.type = 'button'; b.className = 'tshot-b'; b.setAttribute('data-noi18n', '');
     b.innerHTML = `<span aria-hidden="true">📷</span><span>${esc(l.btn)}</span>`; b.title = l.btn; b.setAttribute('aria-label', l.btn); b.setAttribute('aria-haspopup', 'dialog');
     b.addEventListener('click', e => { e.stopPropagation(); openDlg(b); });
@@ -550,10 +563,11 @@ ${R} .bdot{position:absolute;width:${HEAD}px;height:${HEAD}px;margin:0;zoom:1;--
     const court = document.getElementById('court'); if (!court) return;
     mount(); new MutationObserver(mount).observe(court, {childList: true, subtree: true});
   }
-  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start); else start();
+  if (PEAK) { PEAK.init({H, esc, fmt, LOC, lang, chr, nm, face, who, card, muted, cap, partSubs, partLibero, partCoach}); css(); }
+  else if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start); else start();
   // shoot(): Bild sofort als Download, für tools/discord/shots.cjs (Kanal #top-teams, GitHub-Workflow „Discord content“).
   // Standard = Quick share ohne Score (in der Action wird nicht simuliert, noScore): Aufstellung, Wechsel-Pfeile, Wechsel-Ablauf, Libero, Coach.
   const shoot = o => share(Object.assign({}, QUICK, {score: false, noScore: true}, o || {}), 'dl');
   // plan/stage: für tools/cc/teambild-test.cjs, build/later: für tools/cc/teambild.cjs
-  window.HFH_TEAMSHOT = {plan: courtPlan, later: () => notOut(state()), stage: (o = {}) => { const st = state(); return courtStage(o.team || st.team, st, o.arrows !== false); }, build: o => build(Object.assign({}, opts(), o || {})), parts: PARTS, quick: QUICK, shoot, share: (o, mode) => share(Object.assign({}, opts(), o || {}), mode)};
+  window.HFH_TEAMSHOT = {plan: courtPlan, later: () => notOut(state()), stage: (o = {}) => { const st = state(); return courtStage(o.team || st.team, st, o.arrows !== false); }, build: o => build(Object.assign({}, opts(), o || {})), parts: PARTS, quick: QUICK, open: openDlg, quickShare, shoot, share: (o, mode) => share(Object.assign({}, opts(), o || {}), mode)};
 })();

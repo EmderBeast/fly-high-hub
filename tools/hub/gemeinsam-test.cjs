@@ -66,6 +66,9 @@ for (const [n, d] of [['CC', cc], ['Peak', pk]]) {
   l.push(...(d.rest || []).map(miss));
   ok(`${n}: alle Adressen des 3D-Zeichners gibt es (${d.models ? d.models.size : 0} Modell-Dateien, Bewegungen, Halle)`, l);
 }
+{ // derselbe Zeichner auf beiden Seiten (bis 25.12.2026 hatte Peak eine Kopie vom 12.11.); nur die Adresse der Ball-Textur gilt je Seite
+  const kern = f => (read(f) || '').replace(/^[^\n]*\n/, '').replace(/"(?:\/cc\/)?img\/x\//g, '"img/x/'), a = p3 ? kern('cc/' + p3[1]) : '', b = kern('peak/peak-3d.js');
+  ok('CC und Peak zeichnen das Match in 3D mit demselben Zeichner', !a ? 'Zeichner der CC-Seite nicht gefunden' : a === b ? [] : 'peak/peak-3d.js weicht ab: python3 tools/peak-schlank.py laufen lassen'); }
 { const a = [...(cc.models || new Map()).keys(), ...(cc.rest || [])].sort(), b = [...(pk.models || new Map()).keys(), ...(pk.rest || [])].sort();
   ok('CC und Peak laden dieselben 3D-Adressen', !a.length ? 'keine Adressen' : [...a.filter(x => !b.includes(x)).map(x => 'nur CC: ' + x), ...b.filter(x => !a.includes(x)).map(x => 'nur Peak: ' + x)]); }
 

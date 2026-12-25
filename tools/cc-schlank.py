@@ -18,7 +18,7 @@ Auf Cloudflare geht das besser. Das Skript macht acht Dinge, alle ohne Inhalte z
 
 4. 3D-Ansicht des Matches (m3d_data bis play3d: Daten und Zeichner, 0,46 MB): wandert unverändert nach
    cc/data/play3d.<hash>.js und lädt erst, wenn jemand im Match „3D“ einschaltet (wer 3D schon an hat: kurz nach dem Start
-   der Seite). Peak macht es mit peak-3d.js genauso. Modelle, Halle und Bewegungen holt der Zeichner aus /3d/ (gemeinsam mit
+   der Seite). Peak macht es mit peak-3d.js genauso (dieselbe Datei, tools/peak-schlank.py). Modelle, Halle und Bewegungen holt der Zeichner aus /3d/ (gemeinsam mit
    Peak, tools/gemeinsam.py): das Skript stellt die drei Adressen um, auch in einer schon ausgelagerten Datei.
 
 5. „Bald in Global“ (HFH.SOON_WHY und HFH.SOON_FIT, 1,3 MB Text für „?“ und „Warum passen diese Spieler zusammen?“): wandert
@@ -291,7 +291,8 @@ def adressen3d(text, files):
     t, missing = gemeinsam.drei_d(text)
     if missing:
         print('P3D: Adressen der 3D-Dateien nicht gefunden (Skript an den neuen Stand anpassen): ' + ' | '.join(missing))
-    if t != text or 'P3D' not in files:
+    # tools/sim/drei-d.py setzt einen neuen Zeichner in die Datei: Dann passt ihr Name nicht mehr zum Inhalt, und sie braucht einen neuen
+    if t != text or hashlib.sha1(t.encode('utf8')).hexdigest()[:10] not in files.get('P3D', ''):
         files['P3D'] = put('play3d', t, '3D-Ansicht des Matches (HFH.P3D, m3d_data.js bis play3d.js)')
 
 

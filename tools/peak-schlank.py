@@ -48,7 +48,7 @@ jedem neuen Peak-Stand vom PC einmal laufen lassen:
    Art, die in der Seite stehen, räumt das Skript nach; benutzt ein Skript später eine Klasse aus peak-rest.css, holt es ihre Regeln zurück.
    Kommt ein ungeteilter Stand vom PC, hält das Skript an und nennt die Regeln, die nur in diesen beiden Dateien stehen; --css-neu verwirft sie.
 
-Der 3D-Zeichner peak-3d.js holt Modelle, Halle und Bewegungen aus /3d/, gemeinsam mit der CC-Seite (tools/gemeinsam.py).
+Der 3D-Zeichner peak-3d.js ist derselbe wie auf der CC-Seite; Modelle, Halle und Bewegungen liegen für beide in /3d/ (tools/gemeinsam.py).
 
 Ändert sich ein Teil in peak/data/, bekommt er einen neuen Namen und die alte Datei verschwindet: wer die Seite noch offen hat und ihn erst
 jetzt braucht, bekommt vom Lader „Von dieser Seite gibt es eine neue Fassung“ mit einem Knopf zum Neuladen. Findet das Skript eine Stelle
@@ -104,6 +104,7 @@ TEILE = {
     'bot': ['peak-bot.js'],
     'play': ['peak-play.css', 'data/buff', 'peak-pvpg.js', 'peak-play.js'],
     'rest': ['peak-rest.css'],
+    'bild': ['peak-teambild.js', '../cc/teamshot.js'],             # Team als Bild, mit dem Tipp auf den Knopf auf dem Feld
 }
 MIT = ['peak-inv.js', 'peak-pot-data.js']      # laufen trotzdem schon mit der Seite (HFH.mit): das Inventar, wenn im Browser eines liegt; die Potentials immer
 BUFF_RE = re.compile(r'^HFH\.BUFF_IMG = (\{[^\n]*\});\n', re.M)
@@ -290,13 +291,16 @@ def bilder(s, name):
     return t
 
 
-def adressen3d():
-    """peak-3d.js auf die gemeinsamen Adressen in /3d/ umstellen."""
-    path = os.path.join(ROOT, 'peak-3d.js')
-    t, missing = gemeinsam.drei_d(lies(path))
-    neu = schreib(path, t)
-    print('peak-3d.js: ' + ('Adressen nicht gefunden (Skript anpassen): ' + ' | '.join(missing) if missing else 'umgestellt auf /3d/' if neu else 'holt schon aus /3d/'))
-
+def zeichner3d():
+    """peak-3d.js ist der 3D-Zeichner der CC-Seite (cc/data/play3d.<hash>.js), damit beide dasselbe zeigen: Bis zum 25.12.2026 lag hier eine
+    Kopie vom 12.11., in der die Verbesserungen vom 19. und 20.11. fehlten. Erst tools/cc-schlank.py laufen lassen, dann dieses Skript."""
+    m = re.search(r"P3D: '(data/play3d\.\w+\.js)'", gemeinsam.lesen(os.path.join(gemeinsam.HUB, 'cc', 'index.html')))
+    if not m:
+        print('peak-3d.js: Der 3D-Zeichner der CC-Seite wurde nicht gefunden (Skript anpassen)')
+        return
+    t = gemeinsam.lesen(os.path.join(gemeinsam.HUB, 'cc', m.group(1))).split('\n', 1)[1].replace('"img/x/', '"/cc/img/x/')
+    neu = schreib(os.path.join(ROOT, 'peak-3d.js'), "/* Peak: 3D-Ansicht des Matches, derselbe Zeichner wie auf der CC-Seite. Von tools/peak-schlank.py geschrieben, nicht von Hand ändern. */\n" + t)
+    print('peak-3d.js: ' + ('übernommen aus cc/' + m.group(1) if neu else 'wie auf der CC-Seite'))
 
 # ---------------------------------------------------------------- 2. Halbbilder
 def masse(path):
@@ -605,7 +609,7 @@ def main():
     schreib(HTML, s)
     for old in veraltet if not CHECK else []:
         os.remove(old)
-    adressen3d()
+    zeichner3d()
     print(f'peak/index.html: {vorher / 1e6:.2f} MB -> {len(s.encode("utf8")) / 1e6:.2f} MB')
     if CHECK and offen:
         print('zu tun (python3 tools/peak-schlank.py laufen lassen): ' + ', '.join(offen))

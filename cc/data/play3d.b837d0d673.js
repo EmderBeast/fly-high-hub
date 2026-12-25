@@ -529,7 +529,12 @@ function sample(clip, t, out) {
 // rest pose is the model's own (mostly an A-pose). A pose turns the bones the way it turns the joints of a built figure: the
 // lean and the turn bend the spine over its three joints, the shoulders and elbows swing the arms (an arm first turned to hang
 // straight down, so 0 means the same as for a built figure), hips and knees swing the legs from their own stance, the feet stay
-// flat, and the hips go down until the lower foot stands where it stood. Figure space: x the figure's right, y forward, z up.
+// flat, and the hips go down until the lower foot stands where it stood. Figure space: x sideways, y forward, z up.
+// MIR (25.12.2026): the page's picture of the court is mirrored, so that our half is on the left (see "camera" below). A model put into
+// it as it is came out as its own mirror picture: jersey numbers back to front, right-handers hitting with the left. So the models
+// and the game's motions are turned round once more, left to right, where they are read (animClips, attachGLB) and posed
+// (rigPose): x is the figure's left here, and in the picture everything is the right way round. MIR = 1 would be a court that is not mirrored.
+const MIR = -1;
 const RIG_BONES = ['Hips', 'Spine', 'Spine1', 'Spine2', 'Neck', 'Head', 'LeftShoulder', 'LeftArm', 'LeftForeArm', 'LeftHand', 'RightShoulder', 'RightArm',
   'RightForeArm', 'RightHand', 'LeftUpLeg', 'LeftLeg', 'LeftFoot', 'LeftToeBase', 'RightUpLeg', 'RightLeg', 'RightFoot', 'RightToeBase'];
 const RIG_PAR = [-1, 0, 1, 2, 3, 4, 3, 6, 7, 8, 3, 10, 11, 12, 0, 14, 15, 16, 0, 18, 19, 20];
@@ -565,15 +570,15 @@ function rigPrepare(bp) {
 // the bone matrices of a pose (angles in degrees as in CLIPS): out gets 3 rows of 4 per bone (rotation | translation), so that
 // a point x of the rest pose goes to R x + t
 function rigPose(rig, pose, out) {
-  const d = D2R, bp = rig.bp, A = rig.A, R = new Array(NB), Q = r3(rZ(pose.tw * d), rX(-pose.lean * d));
-  R[0] = I3; R[1] = r3(rZ(pose.tw * d / 3), rX(-pose.lean * d / 3)); R[2] = r3(rZ(pose.tw * d * 2 / 3), rX(-pose.lean * d * 2 / 3));
+  const d = D2R, bp = rig.bp, A = rig.A, R = new Array(NB), tw = MIR * pose.tw * d, Q = r3(rZ(tw), rX(-pose.lean * d));
+  R[0] = I3; R[1] = r3(rZ(tw / 3), rX(-pose.lean * d / 3)); R[2] = r3(rZ(tw * 2 / 3), rX(-pose.lean * d * 2 / 3));
   R[3] = R[4] = R[5] = R[6] = R[10] = Q;
-  const SL = r3(Q, r3(rX(pose.sL[0] * d), rY(pose.sL[1] * d))), SR = r3(Q, r3(rX(pose.sR[0] * d), rY(-pose.sR[1] * d)));
+  const SL = r3(Q, r3(rX(pose.sL[0] * d), rY(MIR * pose.sL[1] * d))), SR = r3(Q, r3(rX(pose.sR[0] * d), rY(-MIR * pose.sR[1] * d)));
   R[7] = r3(SL, A[7]); R[8] = R[9] = r3(SL, r3(rX(pose.eL * d), A[8]));
   R[11] = r3(SR, A[11]); R[12] = R[13] = r3(SR, r3(rX(pose.eR * d), A[12]));
   // an arm raised above the shoulder lifts its shoulder a little (the skin over the shoulder then stretches less)
   const lift = S => { const z = -S[8], up = Math.acos(Math.max(-1, Math.min(1, z))) / d; return Math.max(0, up - 70) * RIG.lift * d; };
-  R[6] = r3(Q, rY(lift(SL))); R[10] = r3(Q, rY(-lift(SR)));
+  R[6] = r3(Q, rY(MIR * lift(SL))); R[10] = r3(Q, rY(-MIR * lift(SR)));
   R[14] = rX(pose.hL * d); R[15] = rX((pose.hL - pose.kL) * d); R[18] = rX(pose.hR * d); R[19] = rX((pose.hR - pose.kR) * d);
   R[16] = R[17] = R[20] = R[21] = I3;
   const pp = new Float64Array(NB * 3); pp[0] = bp[0]; pp[1] = bp[1]; pp[2] = bp[2];
@@ -609,7 +614,12 @@ function animClips(kind) {
   if (!src || typeof atob !== 'function') return [];
   if (!ANIM[kind]) ANIM[kind] = src.map(e => {
     const i16 = s => { const u = b64(s); return new Int16Array(u.buffer, u.byteOffset, u.length >> 1); };
-    return {kind, name: e.name, n: e.n, c: e.c, fps: A.fps || 25, q: i16(e.q), h: i16(e.h), z: i16(e.z), b: e.b ? i16(e.b) : null};
+    const a = {kind, name: e.name, n: e.n, c: e.c, fps: A.fps || 25, q: i16(e.q), h: i16(e.h), z: i16(e.z), b: e.b ? i16(e.b) : null};
+    if (MIR < 0) { // left to right: ways and the ball change the sign of x, a turn (w, x, y, z) those of y and z
+      for (let i = 0; i < a.q.length; i += 4) { a.q[i + 2] = -a.q[i + 2]; a.q[i + 3] = -a.q[i + 3]; }
+      for (const v of [a.h, a.b]) if (v) for (let i = 0; i < v.length; i += 3) v[i] = -v[i];
+    }
+    return a;
   });
   return ANIM[kind];
 }
@@ -734,7 +744,7 @@ function gaitAt(G, f) {
   const n = G.cum.length / 2, f0 = Math.max(0, Math.min(n - 1, Math.floor(f))), f1 = Math.min(n - 1, f0 + 1), s = Math.max(0, Math.min(1, f - f0));
   return [G.cum[f0 * 2] + (G.cum[f1 * 2] - G.cum[f0 * 2]) * s, G.cum[f0 * 2 + 1] + (G.cum[f1 * 2 + 1] - G.cum[f0 * 2 + 1]) * s];
 }
-const RIG = P3D.rig = {BONES: RIG_BONES, PAR: RIG_PAR, prepare: rigPrepare, pose: rigPose, CLIPS, READY, sample, lift: 0.3,
+const RIG = P3D.rig = {BONES: RIG_BONES, PAR: RIG_PAR, prepare: rigPrepare, pose: rigPose, CLIPS, READY, sample, lift: 0.3, mir: MIR,
   anim: {clips: animClips, clip: animClip, pose: animPose, z: animZ, gait, gaitAt, gaitCw}};
 
 // ---------------------------------------------------------------- the renderer
@@ -1529,7 +1539,7 @@ P3D.create = function (host, o) {
     // a rigged model turns its bones like the joints above; a model without rig leans and turns about the hips and gets lower
     // when the legs bend
     if (F.glb && F.glb.skin) rigPose(F.glb.skin.rig, pose, F.glb.skin.M);
-    else if (F.glb) { F.glb.piv.r = [-pose.lean * d * 0.8, 0, pose.tw * d]; F.glb.lift.s = [1, 1, Math.max(0.78, Math.min(1.03, J.hips.p[2] / 0.99))]; }
+    else if (F.glb) { F.glb.piv.r = [-pose.lean * d * 0.8, 0, MIR * pose.tw * d]; F.glb.lift.s = [1, 1, Math.max(0.78, Math.min(1.03, J.hips.p[2] / 0.99))]; }
   }
   // textures from the pictures, loaded when a player comes on
   const half = HFH.HALF;
@@ -1565,22 +1575,24 @@ P3D.create = function (host, o) {
       // all were GLB_H tall, so Nishinoya (159 cm) stood as tall as Asahi (185 cm), with his head and short legs blown up to it
       const hm = HFH.M3D_HEIGHT && +HFH.M3D_HEIGHT[id], hk = hm > 1300 && hm < 2200 ? hm / 1800 : 1;
       const H = GLB_H * hk * ((!m.k && G.fit && +G.fit[id]) || 1) / Math.max(0.3, y1 - y0);
-      for (let i = 0; i < n; i++) { Pn[i * 3] = -m.pos[i * 3] * H; Pn[i * 3 + 1] = m.pos[i * 3 + 2] * H; Pn[i * 3 + 2] = (m.pos[i * 3 + 1] - y0) * H; }
+      for (let i = 0; i < n; i++) { Pn[i * 3] = -MIR * m.pos[i * 3] * H; Pn[i * 3 + 1] = m.pos[i * 3 + 2] * H; Pn[i * 3 + 2] = (m.pos[i * 3 + 1] - y0) * H; }
+      // a mirrored model: its triangles run the other way round, else its normals (and the outline) would point inwards
+      const idx = m.idx.slice(); if (MIR < 0) for (let i = 0; i + 2 < idx.length; i += 3) { const v = idx[i + 1]; idx[i + 1] = idx[i + 2]; idx[i + 2] = v; }
       if (m.k) {
         const bp = new Float32Array(NB * 3);
         // the game's skeleton fitted to this mesh (src/m3d_kfix.js, 12.11.2026): before, the joints of the small players sat in the
         // neck and on the thighs (the arms turned about the neck, the head sank between the shoulders), those of the tall ones too low
         const kf = HFH.M3D_KFIX && HFH.M3D_KFIX[id], ka = kf ? kf[0] : 1, kb = kf ? kf[1] : 0, kx = kf ? kf[2] : 1;
-        for (let k = 0; k < NB; k++) { bp[k * 3] = -m.k[k * 3] * kx * H; bp[k * 3 + 1] = m.k[k * 3 + 2] * kx * H; bp[k * 3 + 2] = (m.k[k * 3 + 1] * ka + kb - y0) * H; }
+        for (let k = 0; k < NB; k++) { bp[k * 3] = -MIR * m.k[k * 3] * kx * H; bp[k * 3 + 1] = m.k[k * 3 + 2] * kx * H; bp[k * 3 + 2] = (m.k[k * 3 + 1] * ka + kb - y0) * H; }
         const skin = {rig: rigPrepare(bp), M: new Float32Array(NB * 12)};
         rigPose(skin.rig, F.pose && F.pose.sL ? F.pose : READY, skin.M);
-        const g = upload({pos: Pn, nrm: rigNormals(Pn, m.idx, m.pc, m.pt), uv: m.uv, idx: m.idx, j: m.j, w: m.w, col: m.col, colN: 4});
+        const g = upload({pos: Pn, nrm: rigNormals(Pn, idx, m.pc, m.pt), uv: m.uv, idx, j: m.j, w: m.w, col: m.col, colN: 4});
         const ms = mesh(add(F.root, node()), g, [1, 1, 1], {tex: tex(m.bmp), out: true, spec: 0.05}); ms.skin = skin;
         F.J.hips.vis = false; // the built figure keeps its poses for the animation, but is not drawn any more
         F.glb = {skin, game: animModel(id), id};
         return;
       }
-      const g = upload({pos: Pn, nrm: glbNormals(Pn, m.idx), uv: m.uv, idx: m.idx});
+      const g = upload({pos: Pn, nrm: glbNormals(Pn, idx), uv: m.uv, idx});
       const lift = add(F.root, node([0, 0, 0])), piv = add(lift, node([0, 0, 0.96])), body = add(piv, node([0, 0, -0.96]));
       mesh(body, g, [1, 1, 1], {tex: tex(m.bmp), out: true, spec: 0.05});
       F.J.hips.vis = false; // the built figure keeps its poses for the animation, but is not drawn any more
