@@ -7,21 +7,32 @@
   const ls = { get(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }, set(k, v) { try { localStorage.setItem(k, v); return true; } catch (e) { return false; } }, del(k) { try { localStorage.removeItem(k); } catch (e) {} } };
   const de = () => ls.get('hfh:lang') === 'de';
   const tx = (d, e) => (de() ? d : e);
-  const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  // Text und Zahl werden gezeigt, alles andere (Objekt, Liste, fehlt) ist leer; num: eine Zahl, sonst 0; list: nur die lesbaren Einträge
+  const txt = s => (typeof s === 'string' ? s : typeof s === 'number' || typeof s === 'boolean' ? String(s) : '');
+  const esc = s => txt(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const num = v => +txt(v) || 0;
+  const list = v => (Array.isArray(v) ? v.filter(x => x && typeof x === 'object' && !Array.isArray(x)) : []);
   const BASE = '/api/com/';
+  // fetch mit Frist: Kommt so lange keine Antwort, gilt das wie keine Verbindung
+  async function ask(url, opt, ms) {
+    const stop = new AbortController(), uhr = setTimeout(() => stop.abort(), ms);
+    try { const r = await fetch(url, Object.assign({ credentials: 'same-origin', signal: stop.signal }, opt)); return { r, t: await r.text() }; } finally { clearTimeout(uhr); }
+  }
   let on = null;   // null = noch nicht bekannt, false = ohne Server (lokal), true = läuft
   async function req(method, path, body) {
-    let r;
-    try { r = await fetch(BASE + path, { method, credentials: 'same-origin', headers: body ? { 'content-type': 'application/json' } : {}, body: body ? JSON.stringify(body) : undefined }); }
+    let r, t;   // ein ganzes Konto hochladen darf länger dauern
+    try { ({ r, t } = await ask(BASE + path, { method, headers: body ? { 'content-type': 'application/json' } : {}, body: body ? JSON.stringify(body) : undefined }, method === 'POST' ? 90e3 : 20e3)); }
     catch (e) { on = false; const x = new Error('offline'); x.code = 'offline'; throw x; }
     const ct = r.headers.get('content-type') || '';
     if (!ct.includes('json')) { if (on === null) on = false; const x = new Error('off'); x.code = 'off'; x.status = r.status; throw x; }
-    const j = await r.json();
-    if (!r.ok) { if (j && j.error === 'off') on = false; const x = new Error((j && j.error) || String(r.status)); x.code = (j && j.error) || 'error'; x.status = r.status; throw x; }
+    const j = JSON.parse(t);
+    if (!r.ok) { if (j && j.error === 'off') on = false; const x = new Error((j && j.error) || String(r.status)); x.code = (j && j.error) || 'error'; x.status = r.status; x.limit = j && j.limit; throw x; }
     on = true; return j;
   }
   const get = p => req('GET', p), post = (p, b) => req('POST', p, b || {}), del = p => req('DELETE', p);
-  const errText = e => ({
+  // Am Tageslimit der Datenbank (chat-api/quota.js) geht es ab Mitternacht UTC weiter, als Uhrzeit von hier
+  const reset = () => new Date(Math.ceil(Date.now() / 864e5) * 864e5).toLocaleTimeString(de() ? 'de-DE' : 'en-US', { hour: 'numeric', minute: '2-digit' });
+  const errText = e => (e && e.limit === 'db' ? tx(`Für heute hat der Hub sein Tageslimit erreicht. Ab ${reset()} Uhr geht es wieder.`, `The Hub has reached its daily limit. It works again from ${reset()}.`) : {
     login: tx('Bitte zuerst mit Discord anmelden.', 'Please log in with Discord first.'),
     limit: tx('Tageslimit erreicht. Morgen geht es weiter.', 'Daily limit reached. Try again tomorrow.'),
     too_big: tx('Zu groß zum Senden.', 'Too large to send.'),
@@ -29,6 +40,9 @@
     empty: tx('Der Text ist zu kurz.', 'The text is too short.'),
     not_found: tx('Nicht gefunden (vielleicht gelöscht).', 'Not found (maybe deleted).'),
     forbidden: tx('Das darfst du hier nicht.', 'You are not allowed to do that here.'),
+    bad_team: tx('In dem Beitrag steht kein Team, das der Simulator kennt.', 'This post has no team the simulator knows.'),
+    room: tx('Im Speicher dieses Browsers ist kein Platz mehr.', 'There is no space left in this browser.'),
+    full: tx('Für ganze Konten ist gerade kein Platz. Teile nur das Team.', 'There is no space for whole accounts right now. Share only the team.'),
     off: tx('Die Community ist hier nicht erreichbar.', 'The community is not available here.'),
     offline: tx('Keine Verbindung.', 'No connection.')
   }[e && e.code] || tx('Das hat nicht geklappt.', 'That did not work.'));
@@ -37,7 +51,7 @@
   let meC = null, meT = 0;
   async function me(force) {
     if (!force && meC !== null && Date.now() - meT < 60e3) return meC || null;
-    try { const r = await fetch('/api/acct/me', { credentials: 'same-origin' }); const j = r.ok && (r.headers.get('content-type') || '').includes('json') ? await r.json() : null; meC = j && j.user ? j.user : false; }
+    try { const { r, t } = await ask('/api/acct/me', {}, 20e3), j = r.ok && (r.headers.get('content-type') || '').includes('json') ? JSON.parse(t) : null; meC = j && j.user ? j.user : false; }
     catch (e) { meC = false; }
     meT = Date.now(); return meC || null;
   }
@@ -46,9 +60,10 @@
     try { window.top.location.href = '/#account'; } catch (e) { location.href = '/#account'; }
   }
   // Bei anderen kommt eine Nummer, das Bild dazu holt der Hub. Das eigene Bild steht mit der Discord-ID im Konto
-  const avatar = a => (/^[a-z2-9]{16}$/.test(a || '') ? BASE + 'face/' + a : a && /^\d{5,25}\/(a_)?[0-9a-f]{32}$/.test(a) ? `https://cdn.discordapp.com/avatars/${a}.png?size=64` : '');
-  const face = (name, a) => { const u = avatar(a); return u ? `<img class="hc-av" src="${u}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.outerHTML='<span class=&quot;hc-av&quot;></span>'">` : `<span class="hc-av" aria-hidden="true">${esc(String(name || '?').trim().charAt(0).toUpperCase())}</span>`; };
+  const avatar = a => (typeof a !== 'string' ? '' : /^[a-z2-9]{16}$/.test(a) ? BASE + 'face/' + a : /^\d{5,25}\/(a_)?[0-9a-f]{32}$/.test(a) ? `https://cdn.discordapp.com/avatars/${a}.png?size=64` : '');
+  const face = (name, a) => { const u = avatar(a); return u ? `<img class="hc-av" src="${u}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.outerHTML='<span class=&quot;hc-av&quot;></span>'">` : `<span class="hc-av" aria-hidden="true">${esc((txt(name) || '?').trim().charAt(0).toUpperCase())}</span>`; };
   function ago(t) {
+    if (!(typeof t === 'number' && t > 0)) return '–';
     const s = Math.max(0, (Date.now() - t) / 1000), d = de();
     if (s < 90) return d ? 'gerade eben' : 'just now';
     if (s < 3600) return d ? `vor ${Math.round(s / 60)} Min.` : `${Math.round(s / 60)} min ago`;
@@ -65,9 +80,21 @@
     const b = new Uint8Array(buf); let s = ''; for (let i = 0; i < b.length; i += 0x8000) s += String.fromCharCode.apply(null, b.subarray(i, i + 0x8000));
     return btoa(s);
   }
+  // Ausgepackt höchstens 4 MB: Mehr passt ohnehin nicht in den Speicher eines Browsers, ein Konto mit allen Karten und 2000 Teilen hat rund
+  // 0,5 MB. null = nicht lesbar, dann öffnet sich nur das Team.
+  const SNAP_MAX = 4e6;
   async function snap(id) {
-    const r = await fetch(BASE + 'posts/' + id + '/snap', { credentials: 'same-origin' }); if (!r.ok || !window.DecompressionStream) return null;
-    try { return JSON.parse(await new Response(r.body.pipeThrough(new DecompressionStream('gzip'))).text()); } catch (e) { return null; }
+    const stop = new AbortController(), uhr = setTimeout(() => stop.abort(), 60e3);
+    try {
+      const r = await fetch(BASE + 'posts/' + id + '/snap', { credentials: 'same-origin', signal: stop.signal }); if (!r.ok || !window.DecompressionStream) return null;
+      const rd = r.body.pipeThrough(new DecompressionStream('gzip')).getReader(), dec = new TextDecoder(); let n = 0, s = '';
+      for (;;) {
+        const { done, value } = await rd.read(); if (done) break;
+        if ((n += value.length) > SNAP_MAX) { rd.cancel().catch(() => {}); return null; }
+        s += dec.decode(value, { stream: true });
+      }
+      return JSON.parse(s + dec.decode());
+    } catch (e) { return null; } finally { clearTimeout(uhr); }
   }
 
   // ---- Aussehen (eine Fassung für alle Seiten; Farben kommen aus hub/theme.css, sonst die Ersatzwerte)
@@ -111,48 +138,50 @@
   // ---- kleine Aufstellung aus "heads" (court mit s = Platz 1-6, wie im Spiel: vorne 4 3 2, hinten 5 6 1)
   const ROOT = location.pathname.replace(/[^/]*$/, '').replace(/\/(com|cc|peak|wiki|scan|pot|me)\/$/, '/');
   function pHtml(x, slot) {
-    if (!x || !x.i) return `<span class="hc-p"><span class="hc-ph">+</span>${slot ? `<i>${slot}</i>` : ''}</span>`;
-    return `<span class="hc-p r-${esc(x.r || '')}" title="${esc(x.n || '')}"><img src="${ROOT}wiki/img/head/${+x.i}.webp" alt="" loading="lazy" onerror="this.outerHTML='<span class=&quot;hc-ph&quot;>?</span>'">${slot ? `<i>${slot}</i>` : ''}${x.r ? `<u>${esc(x.r)}</u>` : ''}<b>${esc(x.n || '')}</b></span>`;
+    if (!x || !num(x.i)) return `<span class="hc-p"><span class="hc-ph">+</span>${slot ? `<i>${slot}</i>` : ''}</span>`;
+    return `<span class="hc-p r-${esc(x.r || '')}" title="${esc(x.n || '')}"><img src="${ROOT}wiki/img/head/${num(x.i)}.webp" alt="" loading="lazy" onerror="this.outerHTML='<span class=&quot;hc-ph&quot;>?</span>'">${slot ? `<i>${slot}</i>` : ''}${x.r ? `<u>${esc(x.r)}</u>` : ''}<b>${esc(x.n || '')}</b></span>`;
   }
   function lineup(h, small) {
     css(); if (!h) return '';
-    const by = {}; (h.court || []).forEach(x => { if (x && x.s) by[x.s] = x; });
+    const by = {}, notes = (Array.isArray(h.notes) ? h.notes : []).map(txt).filter(Boolean); list(h.court).forEach(x => { if (num(x.s)) by[num(x.s)] = x; });
     const court = [4, 3, 2, 5, 6, 1].map(s => pHtml(by[s], s)).join('');
     if (small) return `<div class="hc-lu sm"><div class="hc-court">${court}</div></div>`;
-    const bench = (h.bench || []).map(x => pHtml(x)).join('');
+    const bench = (Array.isArray(h.bench) ? h.bench : []).map(x => pHtml(x)).join('');
     return `<div class="hc-lu"><div class="hc-court">${court}</div><div class="hc-side">
-      <div class="hc-row"><span class="hc-lab">Libero${h.coach && h.coach.n ? ' · Coach' : ''}</span>${pHtml(h.libero)}${h.coach && h.coach.i ? `<span class="hc-p" title="${esc(h.coach.n)}"><img src="${ROOT}wiki/img/coach/${+h.coach.i}.webp" alt="" loading="lazy" onerror="this.outerHTML='<span class=&quot;hc-ph&quot;>C</span>'"><b>${esc(h.coach.n)}</b></span>` : ''}</div>
+      <div class="hc-row"><span class="hc-lab">Libero${h.coach && h.coach.n ? ' · Coach' : ''}</span>${pHtml(h.libero)}${h.coach && num(h.coach.i) ? `<span class="hc-p" title="${esc(h.coach.n)}"><img src="${ROOT}wiki/img/coach/${num(h.coach.i)}.webp" alt="" loading="lazy" onerror="this.outerHTML='<span class=&quot;hc-ph&quot;>C</span>'"><b>${esc(h.coach.n)}</b></span>` : ''}</div>
       ${bench ? `<div class="hc-row"><span class="hc-lab">${tx('Bank', 'Bench')}</span>${bench}</div>` : ''}
-      ${h.score ? `<div><span class="hc-lab">${tx('Ergebnis im Simulator', 'Simulator result')}</span><span class="hc-sc">${esc(h.score)}</span></div>` : ''}
-      ${(h.notes || []).length ? `<div><span class="hc-lab">${tx('Wechsel & Einstellungen', 'Subs & settings')}</span><ul class="hc-notes">${h.notes.map(n => `<li>${esc(n)}</li>`).join('')}</ul></div>` : ''}
+      ${txt(h.score) ? `<div><span class="hc-lab">${tx('Ergebnis im Simulator', 'Simulator result')}</span><span class="hc-sc">${esc(h.score)}</span></div>` : ''}
+      ${notes.length ? `<div><span class="hc-lab">${tx('Wechsel & Einstellungen', 'Subs & settings')}</span><ul class="hc-notes">${notes.map(n => `<li>${esc(n)}</li>`).join('')}</ul></div>` : ''}
     </div></div>`;
   }
 
   // ---- Kommentar-Kasten: o = {target:"v:<video>"} oder {post:"<id>", comments:[…]}; o.onCount(n) meldet die Zahl
   function comments(el, o) {
     css();
-    const st = { list: o.comments || null, me: undefined, busy: false, err: '', draft: '' };
+    const st = { list: o.comments ? list(o.comments) : null, me: undefined, busy: false, err: '', fail: '', draft: '' };
     const path = o.post ? 'posts/' + o.post + '/comments' : 'comments';
     const draw = () => {
       const L = st.list || [];
-      el.innerHTML = `<div class="hc-box"><h3 class="hc-h">💬 ${tx('Kommentare', 'Comments')} <small>${st.list ? L.length : '…'}</small></h3>
-        ${st.list === null ? '' : L.length ? `<ul class="hc-list">${L.map(c => `<li class="hc-c${c.hidden ? ' hid' : ''}" data-c="${c.id}">${face(c.name, c.avatar)}<div><div class="hc-m"><b>${esc(c.name)}</b><span>${ago(c.created)}</span>${c.hidden ? `<span>${tx('ausgeblendet', 'hidden')}</span>` : ''}
-          <span class="hc-x">${c.can ? `<button type="button" data-cdel="${c.id}">${tx('Löschen', 'Delete')}</button>` : ''}${!c.mine && st.me ? `<button type="button" data-crep="${c.id}">${tx('Melden', 'Report')}</button>` : ''}</span></div><p class="hc-t">${text(c.body)}</p></div></li>`).join('')}</ul>` : `<p class="hc-none">${tx('Noch keine Kommentare. Schreib den ersten.', 'No comments yet. Write the first one.')}</p>`}
+      el.innerHTML = `<div class="hc-box"><h3 class="hc-h">💬 ${tx('Kommentare', 'Comments')} <small>${st.list ? L.length : st.fail ? '' : '…'}</small></h3>
+        ${st.fail ? `<div class="hc-fr" role="alert"><span class="hc-none">${esc(st.fail)}</span><button type="button" class="hc-btn gh" data-cagain>${tx('Noch einmal versuchen', 'Try again')}</button></div>` : ''}
+        ${st.list === null ? '' : L.length ? `<ul class="hc-list">${L.map(c => `<li class="hc-c${c.hidden ? ' hid' : ''}" data-c="${esc(c.id)}">${face(c.name, c.avatar)}<div><div class="hc-m"><b>${esc(c.name)}</b><span>${ago(c.created)}</span>${c.hidden ? `<span>${tx('ausgeblendet', 'hidden')}</span>` : ''}
+          <span class="hc-x">${c.can ? `<button type="button" data-cdel="${esc(c.id)}">${tx('Löschen', 'Delete')}</button>` : ''}${!c.mine && st.me ? `<button type="button" data-crep="${esc(c.id)}">${tx('Melden', 'Report')}</button>` : ''}</span></div><p class="hc-t">${text(c.body)}</p></div></li>`).join('')}</ul>` : `<p class="hc-none">${tx('Noch keine Kommentare. Schreib den ersten.', 'No comments yet. Write the first one.')}</p>`}
         ${st.me === undefined ? '' : st.me ? `<form class="hc-f"><textarea maxlength="800" placeholder="${tx('Dein Kommentar …', 'Your comment …')}" aria-label="${tx('Kommentar', 'Comment')}">${esc(st.draft)}</textarea><div class="hc-fr"><button class="hc-btn" type="submit"${st.busy ? ' disabled' : ''}>${tx('Senden', 'Send')}</button><small>${tx('als', 'as')} ${esc(st.me.name)}</small>${st.err ? `<span class="hc-err" role="alert">${esc(st.err)}</span>` : ''}</div></form>`
           : `<div class="hc-fr"><button type="button" class="hc-btn gh" data-clog>${tx('Mit Discord anmelden, um zu kommentieren', 'Log in with Discord to comment')}</button></div>`}</div>`;
       if (o.onCount && st.list) o.onCount(L.length);
     };
+    el.addEventListener('input', e => { if (e.target.matches('textarea')) st.draft = e.target.value; });   // bleibt stehen, wenn der Kasten neu gezeichnet wird
     el.addEventListener('submit', async e => {
       e.preventDefault(); const ta = el.querySelector('textarea'); if (!ta || st.busy) return;
       st.draft = ta.value; if (st.draft.trim().length < 2) return;
       st.busy = true; st.err = ''; draw();
-      try { const j = await post(path, o.post ? { body: st.draft } : { target: o.target, body: st.draft }); (st.list = st.list || []).push(j.comment); st.draft = ''; }
+      try { const j = await post(path, o.post ? { body: st.draft } : { target: o.target, body: st.draft }); if (!list([j && j.comment]).length) throw new Error('bad'); (st.list = st.list || []).push(j.comment); st.draft = ''; }
       catch (x) { st.err = errText(x); }
       st.busy = false; draw();
     });
     el.addEventListener('click', async e => {
-      const t = e.target.closest('[data-cdel],[data-crep],[data-clog]'); if (!t) return;
-      if (t.hasAttribute('data-clog')) return login();
+      const t = e.target.closest('[data-cdel],[data-crep],[data-clog],[data-cagain]'); if (!t) return;
+      if (t.hasAttribute('data-clog')) return login(); if (t.hasAttribute('data-cagain')) { t.disabled = true; return load(); }
       const id = +(t.dataset.cdel || t.dataset.crep);
       if (t.dataset.cdel) {
         if (t.dataset.sure !== '1') { t.dataset.sure = '1'; t.textContent = tx('Wirklich löschen?', 'Really delete?'); return; }
@@ -160,11 +189,16 @@
         draw();
       } else reportDlg('c:' + id, () => { t.textContent = tx('Gemeldet', 'Reported'); t.disabled = true; });
     });
+    // Geht das Laden nicht, steht da, warum, und nicht „Noch keine Kommentare“. Ohne Dienst oder Verbindung gibt es den Kasten nicht
+    async function load() {
+      if (!o.target) return true;
+      try { st.list = list((await get('comments?target=' + encodeURIComponent(o.target))).comments); st.fail = ''; }
+      catch (x) { if (x.code === 'off' || x.code === 'offline') { el.innerHTML = ''; return false; } st.fail = errText(x); }
+      draw(); return true;
+    }
     (async () => {
-      draw();
-      const pm = me();
-      if (st.list === null) { try { st.list = (await get('comments?target=' + encodeURIComponent(o.target))).comments; } catch (x) { if (x.code === 'off' || x.code === 'offline') { el.innerHTML = ''; return; } st.list = []; } }
-      st.me = await pm; draw();
+      draw(); const pm = me();
+      if (await load()) { st.me = await pm; draw(); }   // die Kommentare stehen da, auch wenn der Login-Stand auf sich warten lässt
     })();
     return { add: c => { (st.list = st.list || []).push(c); draw(); } };
   }
@@ -177,7 +211,7 @@
     if (typeof v === 'number') return isFinite(v) ? v : 0;
     if (typeof v === 'boolean' || v === null) return v;
     if (Array.isArray(v)) return v.slice(0, 5000).map(x => safe(x, depth + 1));
-    if (v && typeof v === 'object') { const o = {}; for (const k of Object.keys(v)) { if (k in Object.prototype || /[<>"`]/.test(k) || k.length > 80) continue; o[k] = safe(v[k], depth + 1); } return o; }
+    if (v && typeof v === 'object') { const o = {}; for (const k of Object.keys(v).slice(0, 5000)) { if (k in Object.prototype || /[<>"`]/.test(k) || k.length > 80) continue; o[k] = safe(v[k], depth + 1); } return o; }
     return null;
   }
   // ---- Übergabe an die Simulatoren: {mode:"cc"|"peak", post, sug?} -> der Simulator holt es beim Öffnen ab (cc/comtake.js, peak/comtake.js). Im sessionStorage,
@@ -190,12 +224,22 @@
     try { if (window.top !== window) { window.top.location.hash = h; return; } } catch (e) {}
     location.href = '/' + h;
   }
-  const wanted = () => ss.get(WANT) || ls.get(WANT);
+  const wanted = () => ss.get(WANT) || ls.get(WANT), drop = () => { ss.del(WANT); ls.del(WANT); };
+  // Der Wunsch, der gerade geöffnet wird. Kommt er nicht mehr an, weil die Seite vorher neu lädt (Sprache gewechselt, Konto abgeglichen) oder keine Verbindung
+  // hat, liegt er wieder da und das nächste Laden holt ihn. Ein neuerer geht vor. Wie in cc/sharetake.js.
+  let busy = null;
+  const keep = () => { if (busy && !wanted()) ss.set(WANT, busy); };
+  addEventListener('pagehide', keep);
+  // { post, sug, done, later }: done() am Ende, mit einem Fehler gibt es den Text dazu zurück. later = er liegt danach wieder da
   function takeWant(mode) {
-    let w = null; try { w = JSON.parse(wanted() || 'null'); } catch (e) {}
+    const v = wanted(); let w = null; try { w = JSON.parse(v || 'null'); } catch (e) {}
     if (!w || w.mode !== mode) return null;
-    ss.del(WANT); ls.del(WANT);
-    return Date.now() - (+w.t || 0) < 5 * 60e3 && /^[a-z2-9]{8}$/.test(w.post || '') ? w : null;
+    drop(); if (!(Date.now() - (+w.t || 0) < 5 * 60e3) || !/^[a-z2-9]{8}$/.test(w.post || '')) return null;
+    busy = v; return { post: w.post, sug: Math.trunc(+w.sug) || 0, later: false, done(e) {
+      this.later = !!e && !e.limit && (e.code === 'offline' || e.status >= 500);
+      if (this.later) keep(); else if (wanted() === v) drop();
+      busy = null; return e ? errText(e) + (this.later ? ' ' + tx('Lade die Seite gleich neu, dann kommt er.', 'Reload the page in a moment to get it.') : '') : '';
+    } };
   }
   const goFeed = id => { const h = '#com/feed' + (id ? '/' + id : ''); try { if (window.top !== window) { if (id) ss.set('hfh:com:open', id + '|' + Date.now()); window.top.location.hash = h; return; } } catch (e) {} location.href = '/' + h; };
 
@@ -348,5 +392,5 @@
       coach: co ? { i: co.id, n: shortName(co.name) } : null, notes, score: score || '', name: String(name || '').slice(0, 40) };
   }
 
-  window.HFHCom = { de, tx, esc, text, ago, face, avatar, get, post, del, errText, me, login, gz, snap, css, lineup, comments, open, takeWant, wanted, goFeed, WANT, safe, dialog, reportDlg, shareDlg, sugDlg, bar, shareBtn, headsOf, shortName, uiCss, get on() { return on; } };
+  window.HFHCom = { de, tx, txt, num, esc, list, text, ago, face, avatar, get, post, del, errText, me, login, gz, snap, css, lineup, comments, open, takeWant, wanted, goFeed, WANT, safe, dialog, reportDlg, shareDlg, sugDlg, bar, shareBtn, headsOf, shortName, uiCss, get on() { return on; } };
 })();

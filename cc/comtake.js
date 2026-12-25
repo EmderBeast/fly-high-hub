@@ -33,51 +33,55 @@
 
   // ---- 2) + 3) Beitrag oder Vorschlag als eigener Account öffnen
   const comOf = A => { const a = A.accCur(); return a && a.com ? a.com : null; };
-  let taking = false, told = false;
+  // der eigene Account, zu dem „Schließen“ zurückgeht
+  const homeOf = A => { const { list, cur } = A.S.accounts, com = comOf(A); return (com ? list.find(x => x.id === com.prev && !x.com) : list.find(x => x.id === cur)) || list.find(x => !x.com) || null; };
+  const fail = code => Object.assign(new Error(code), { code }), sleep = ms => new Promise(r => setTimeout(r, ms));
+  let taking = false;
+  // 23.12.2026: solange eine Suche rechnet oder die Frage nach dem anderen Fenster offen ist, wartet der Beitrag und öffnet sich danach
+  async function free(A) { for (let told = false; A.locked(); await sleep(2000)) if (!told) { told = true; A.switchLock(); } }
   async function take() {
-    if (taking || !C()) return; const A = api(); if (!A) { setTimeout(take, 400); return; }
-    // 23.12.2026: solange eine Suche rechnet oder die Frage nach dem anderen Fenster offen ist, wartet der Beitrag und öffnet sich danach
-    if (A.locked()) { if (C().wanted()) { if (!told) { told = true; A.switchLock(); } setTimeout(take, 2000); } return; }
-    told = false;
-    const w = C().takeWant('cc'); if (!w) return;
-    taking = true;
+    if (taking || !C() || !C().wanted()) return; const A = api(); if (!A) { setTimeout(take, 400); return; }
+    taking = true; let w = null, err = null;
+    try { await free(A); w = C().takeWant('cc'); if (w) await openPost(A, w); } catch (e) { err = e; }
+    const why = w ? w.done(err) : '';
+    if (err) { console.warn('Community', err); try { A.toast(tx('Beitrag nicht geöffnet', 'Could not open the post'), why); } catch (e) {} }
+    taking = false; bar(); if (w && !w.later && C().wanted()) take();   // inzwischen noch einer
+  }
+  async function openPost(A, w) {
+    const post = (await C().get('posts/' + w.post)).post;
+    if (post.mode !== 'cc') throw fail('not_found');
+    const sug = w.sug ? (await C().get('sugs/' + w.sug)).sug : null, snap = post.snap ? C().safe(await C().snap(w.post)) : null;
+    const team = C().safe(sug ? sug.team : post.team); if (!team || typeof team !== 'object') throw fail('bad_team');
+    A.migrateTeam(team); A.fixMems(team); if (!A.hasCards(team)) throw fail('bad_team');   // keine einzige bekannte Karte
+    const full = !!(snap && snap.roster && typeof snap.roster === 'object'), pr = full ? snap : { roster: undefined };
+    const tab = sug ? ('💡 ' + sug.name).slice(0, 24) : String((post.heads && post.heads.name) || post.title).slice(0, 24);
+    pr.teams = [{ name: tab, team }]; pr.cur = 0;
+    if (pr.roster) A.teamMembers(team).forEach(p => { pr.roster[p.id] = A.clone(p); });   // die Karten so, wie sie im Team stehen
+    A.prepProfile(pr); await free(A);
+    if (HFH.soonOff) HFH.soonOff();   // „Bald in Global“ holt beim Schließen das Profil von vorher zurück, dann wäre der Beitrag weg
+    const acc = A.S.accounts, id = 'c' + w.post + (w.sug ? 's' + w.sug : ''), home = homeOf(A);
+    if (acc.cur === id && home) A.openAccount(home.id);   // steht schon offen: neu laden
+    const com = { post: w.post, sug: w.sug, title: post.title, from: post.name, by: sug ? sug.name : '', own: !!post.mine, kind: post.kind, full, t: Date.now(), prev: home ? home.id : acc.cur };
+    // Erst ablegen, dann wechseln. Klappt eines davon nicht, bleiben die Accounts, wie sie waren
+    const list = acc.list, data = Object.assign({}, acc.data), old = list.filter(x => x.com && x.id !== id && x.id !== acc.cur).sort((x, y) => (x.com.t || 0) - (y.com.t || 0));
+    const drop = () => { const o = old.shift(); acc.list = acc.list.filter(x => x !== o); delete acc.data[o.id]; };
+    acc.list = list.filter(x => x.id !== id).concat({ id, name: (sug ? '💡 ' + sug.name : '🤝 ' + post.name).slice(0, 24), com }); acc.data = Object.assign({}, data, { [id]: pr });
+    while (acc.list.filter(x => x.com).length > MAX_COM && old.length) drop();
     try {
-      const P = await C().get('posts/' + w.post), post = P.post;
-      if (post.mode !== 'cc') throw Object.assign(new Error('mode'), { code: 'not_found' });
-      const sug = w.sug ? (await C().get('sugs/' + w.sug)).sug : null;
-      const snap = post.snap ? C().safe(await C().snap(post.id)) : null;
-      const team = C().safe(sug ? sug.team : post.team); A.migrateTeam(team); A.fixMems(team);
-      const pr = snap && typeof snap === 'object' && snap.roster && typeof snap.roster === 'object' ? snap : { roster: undefined };
-      const tab = sug ? ('💡 ' + sug.name).slice(0, 24) : String((post.heads && post.heads.name) || post.title).slice(0, 24);
-      pr.teams = [{ name: tab, team }]; pr.cur = 0;
-      if (pr.roster) A.teamMembers(team).forEach(p => { if (p && p.id) pr.roster[p.id] = A.clone(p); });   // die Karten so, wie sie im Team stehen
-      A.prepProfile(pr);
-      const S = A.S, acc = S.accounts, id = 'c' + post.id + (sug ? 's' + sug.id : '');
-      const com = { post: post.id, sug: sug ? sug.id : 0, title: post.title, from: post.name, by: sug ? sug.name : '', own: !!post.mine, kind: post.kind, full: !!snap, t: Date.now(), prev: (comOf(A) && comOf(A).prev) || acc.cur };
-      if (HFH.soonOff) HFH.soonOff();   // „Bald in Global“ holt beim Schließen das Profil von vorher zurück, dann wäre der Beitrag weg
-      A.save();
-      let a = acc.list.find(x => x.id === id);
-      if (a && acc.cur === id) { S.profiles.mine = pr; S.prof = 'mine'; a.com = com; A.loadProfile(); S.result = null; S.resultKey = null; A.save(); A.saveAccounts(); A.renderAll(); }
-      else {
-        if (!a) { a = { id, name: ((sug ? '💡 ' + sug.name : '🤝 ' + post.name)).slice(0, 24), com }; acc.list.push(a); } else a.com = com;
-        acc.data[id] = pr;
-        const old = acc.list.filter(x => x.com && x.id !== id && x.id !== acc.cur).sort((x, y) => (x.com.t || 0) - (y.com.t || 0));
-        while (acc.list.filter(x => x.com).length > MAX_COM && old.length) { const o = old.shift(); acc.list = acc.list.filter(x => x !== o); delete acc.data[o.id]; }
-        A.saveAccounts(); if (!A.switchAccount(id)) return;
-      }
-      A.toast(sug ? tx('Vorschlag geöffnet', 'Suggestion opened') : tx('Team aus der Community geöffnet', 'Team from the community opened'), sug ? sug.name : post.name + ': ' + post.title);
-      bar();
-    } catch (e) {
-      try { A.toast(tx('Beitrag nicht geöffnet', 'Could not open the post'), C().errText(e)); } catch (x) {}
-    } finally { taking = false; }
+      // Voller Speicher: Zuerst gehen ältere Beiträge, sie lassen sich jederzeit neu öffnen. Die Pause braucht der Hub: Was in einem Zug einmal nicht
+      // hineinpasste, nimmt er ganz zurück (written in hub/login.js)
+      while (!A.saveAccounts()) { if (!old.length) throw fail('room'); await null; drop(); }
+      A.openAccount(id);
+    } catch (e) { await null; acc.list = list; acc.data = data; A.saveAccounts(); throw e; }
+    A.toast(sug ? tx('Vorschlag geöffnet', 'Suggestion opened') : tx('Team aus der Community geöffnet', 'Team from the community opened'),
+      post.snap && !full ? tx('Das Inventar ließ sich nicht lesen, du siehst nur das Team.', 'The inventory could not be read, you only see the team.') : sug ? sug.name : post.name + ': ' + post.title);
   }
   function leave() {
     const A = api(); if (!A) return;
-    const S = A.S, acc = S.accounts, a = A.accCur(); if (!a || !a.com) return;
-    const back = acc.list.find(x => x.id === a.com.prev && !x.com) || acc.list.find(x => !x.com);
+    const a = A.accCur(); if (!a || !a.com) return;
+    const back = homeOf(A);
     if (!back) { delete a.com; a.name = a.name.replace(/^(🤝|💡)\s*/, ''); A.saveAccounts(); A.renderAll(); bar(); return; }   // kein eigener Account mehr: dieser wird einer
-    if (!A.switchAccount(back.id)) return;   // läuft noch eine Suche, bleibt alles, wie es ist
-    acc.list = acc.list.filter(x => x.id !== a.id); delete acc.data[a.id]; A.saveAccounts(); A.renderAll(); bar();
+    if (A.switchAccount(back.id, true)) bar();   // läuft noch eine Suche oder ging der Wechsel nicht, bleibt alles, wie es ist
   }
   function suggest() {
     const A = api(), com = A && comOf(A); if (!com) return;
@@ -87,12 +91,13 @@
   // Vorschlag als Team-Tab in den eigenen Account kopieren
   function copyHome() {
     const A = api(), com = A && comOf(A); if (!com || A.switchLock()) return;
-    const S = A.S, acc = S.accounts, home = acc.list.find(x => x.id === com.prev && !x.com) || acc.list.find(x => !x.com); if (!home) return;
+    const S = A.S, home = homeOf(A); if (!home) return;
     A.save(); const team = A.clone(S.team), name = ('💡 ' + (com.by || com.from)).slice(0, 24);
-    const pr = acc.data[home.id]; if (!pr) return;
+    const pr = S.accounts.data[home.id], cur = pr && pr.cur; if (!pr) return;
     if (pr.teams.length >= A.TEAM_MAX) return A.toast(tx('Dein Account hat schon die Höchstzahl an Teams', 'Your account already has the maximum number of teams'), '');
-    pr.teams.push({ name, team }); pr.cur = pr.teams.length - 1; A.saveAccounts();
-    A.switchAccount(home.id);
+    pr.teams.push({ name, team }); pr.cur = pr.teams.length - 1;
+    if (!A.saveAccounts()) { pr.teams.pop(); pr.cur = cur; return A.toast(tx('Nicht kopiert', 'Not copied'), C().errText(fail('room'))); }
+    if (!A.switchAccount(home.id)) { const h = S.accounts.data[home.id]; h.teams.pop(); h.cur = cur; A.saveAccounts(); return; }   // er ging nicht auf: kein Team, das dort unbemerkt liegt
     A.toast(tx('Als Team in deinen Account kopiert', 'Copied to your account as a team'), tx('Die Karten haben hier wieder deine eigenen Werte.', 'The cards use your own values here again.'));
     bar();
   }
