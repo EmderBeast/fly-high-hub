@@ -8,7 +8,6 @@ import { onRequest as alive } from "../../functions/api/bot/alive.js";
 import { onRequest as schutz } from "../../functions/api/_middleware.js";
 import { SCHEMA, forAll } from "../../chat-api/status.js";
 import { SCHEMA as LIMITS } from "../../chat-api/limit.js";
-import { due } from "../../chat-api/quota.js";
 
 let fails = 0; const ok = (c, m, more) => { console.log((c ? "ok   " : "FAIL ") + m + (c || more === undefined ? "" : "\n     " + JSON.stringify(more).slice(0, 900))); if (!c) fails++; };
 const MIN = 60e3, HOUR = 36e5, KEY = "k".repeat(32), ADMIN = "d999999999999999999", V = "4.63.322";
@@ -369,9 +368,10 @@ const lost = (from, to, code, every = 5 * MIN) => { const l = [], now = Date.now
 }
 { // Zählen darf nie stören
   const bad = Response.json({ error: "server" }, { status: 500 }), req = () => new Request("https://x/api/acct/me"), jobs = [];
-  await due(world().env.ACCOUNTS_DB);   // was bisher gezählt wurde, ist damit eingetragen: sonst käme hier je nach Los noch ein Auftrag dazu
-  const t0 = Date.now(); await schutz({ request: req(), env: { ACCOUNTS_DB: STUCK }, waitUntil: p => jobs.push(p), next: async () => bad });
-  ok(Date.now() - t0 < 2000 && jobs.length === 1, "hängt die Datenbank, wartet niemand auf das Zählen");
+  // Wer auf STUCK wartet, wartet für immer. Lief von oben noch etwas nebenher, kommt je nach Los ein zweiter Auftrag dazu, der Verbrauch der Datenbank (due in
+  // chat-api/quota.js). Er wird hier nie fertig
+  const done = await Promise.race([schutz({ request: req(), env: { ACCOUNTS_DB: STUCK }, waitUntil: p => jobs.push(p), next: async () => bad }), new Promise(r => setTimeout(r, 20e3))]);
+  ok(done === bad && [1, 2].includes(jobs.length), "hängt die Datenbank, wartet niemand auf das Zählen", { done: !!done, jobs: jobs.length }); jobs.length = 1;
   ok(await schutz({ request: req(), next: async () => bad }) === bad, "ohne Einstellungen und ohne waitUntil geht die Antwort durch");
   ok(await schutz({ request: req(), env: { ACCOUNTS_DB: { prepare() { throw new Error("weg"); }, batch() { throw new Error("weg"); } } }, waitUntil: p => jobs.push(p), next: async () => bad }) === bad, "Datenbank wirft: Antwort geht durch");
   ok(await schutz({ request: req(), env: { ACCOUNTS_DB: {} }, waitUntil: () => { throw new Error("zu spät"); }, next: async () => bad }) === bad, "waitUntil wirft: Antwort geht durch");

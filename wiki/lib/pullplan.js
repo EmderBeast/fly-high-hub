@@ -236,7 +236,7 @@
   }
   function chart(c, x) {
     const pts = c.list.slice().sort((a, b) => a.e - b.e).map((b) => ({ v: c.R.byKey[b.k].left, w: c.R.byKey[b.k].want > 0, m: c.R.byKey[b.k].missPulls > 0, e: b.e })); if (pts.length < 2) return "";
-    const W = 640, H = 150, hi = Math.max(1, ...pts.map((p) => p.v)), X = (i) => 10 + i * (W - 20) / (pts.length - 1), Y = (v) => H - 20 - v / hi * (H - 38), line = pts.map((p, i) => (i ? "L" : "M") + X(i).toFixed(1) + " " + Y(p.v).toFixed(1)).join(" ");
+    const W = Math.max(220, Math.min(640, (window.innerWidth || 728) - 88)), H = 150, hi = Math.max(1, ...pts.map((p) => p.v)), X = (i) => 10 + i * (W - 20) / (pts.length - 1), Y = (v) => H - 20 - v / hi * (H - 38), line = pts.map((p, i) => (i ? "L" : "M") + X(i).toFixed(1) + " " + Y(p.v).toFixed(1)).join(" ");
     return `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(x.flow)}"><path d="${line} L ${X(pts.length - 1)} ${H - 20} L ${X(0)} ${H - 20} Z" fill="rgba(70,224,220,.12)"/><path d="${line}" fill="none" stroke="#46e0dc" stroke-width="2"/>
       ${pts.map((p, i) => (p.w ? `<circle cx="${X(i)}" cy="${Y(p.v)}" r="4" fill="${p.m ? "#ff6b6b" : "#5fe3a1"}"/>` : "")).join("")}<text x="${W - 6}" y="13" text-anchor="end" fill="#b2b2c2" font-size="12">${num(hi)}</text><text x="6" y="${H - 5}" fill="#b2b2c2" font-size="12">${day(pts[0].e)}</text><text x="${W - 6}" y="${H - 5}" text-anchor="end" fill="#b2b2c2" font-size="12">${day(pts[pts.length - 1].e, 1)}</text></svg>`;
   }

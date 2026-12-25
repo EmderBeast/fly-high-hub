@@ -196,8 +196,10 @@ write("discord/wissen.json", JSON.stringify({ hash: crypto.createHash("sha1").up
 
 // ---------- Web-Chat ----------
 const simChars = raw.characters.map((c) => ({ id: c.id, name: c.name, rarity: c.rarity }));
-// JSON.parse auf einen Text ist beim Start schneller als ein riesiges Objekt
-write("chat-api/daten.js", `// Erzeugt mit tools/wissen/build.cjs. Nicht von Hand ändern.\nexport default JSON.parse(${JSON.stringify(JSON.stringify({ ...hub, simChars }))});\n`);
+// JSON.parse auf einen Text ist beim Start schneller als ein riesiges Objekt, und ein Text ohne Zeichen über U+00FF braucht dort nur halb so viel Speicher.
+// Das Wortverzeichnis der Suche liegt fertig dabei: Der Start aller Dienste zusammen darf bei Cloudflare höchstens eine Sekunde rechnen (chat-api/woerter.js)
+const daten = JSON.stringify({ ...hub, simChars, woerter: require("../../chat-api/woerter.js").pack(chunks) }).replace(/[^\x00-\xff]/g, (c) => "\\u" + c.charCodeAt(0).toString(16).padStart(4, "0"));
+write("chat-api/daten.js", `// Erzeugt mit tools/wissen/build.cjs. Nicht von Hand ändern.\nexport default JSON.parse(${JSON.stringify(daten)});\n`);
 const wissen = Object.entries({ "00-ueber-emder.md": fest("00-ueber-emder.md"), ...files }).map(([f, t]) => `<datei name="${f}">\n${t}\n</datei>`).join("\n\n");
 const prompt = read("tools", "wissen", "web-regeln.md").trim().replace("{{WISSEN}}", () => wissen);
 // Über 100.000 Tokens kostet jede Anfrage an Haiku das Fünffache. Gemessen: etwa 2,1 Zeichen je Token.
