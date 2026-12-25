@@ -20,7 +20,7 @@ const OWN_MIN = 6 * MIN;          // ein Neustart ist kein Ausfall: der Bot muss
 const NEW_MAX = 5;                // höchstens so viele neue Issues je Lauf
 const SHIP = "Cloudflare Pages", SHIP_APP = "cloudflare-workers-and-pages";   // so heißt das Ergebnis einer Veröffentlichung am Commit
 const SHIP_MAX = 20, SHIP_WAIT = 6;   // länger als 20 Minuten dauert keine, normal sind 30 bis 90 Sekunden. Auf eine, die gerade läuft, wartet der Alarm sechs Pausen
-const SHIP_NOT = /^\s*\[(ci[ -]skip|skip[ -]ci|cf-pages-skip)\]/i, SHIP_OFF = ["cancelled", "skipped", "neutral"];   // beginnt die Nachricht so, veröffentlicht Cloudflare mit Absicht nichts
+const SHIP_NOT = /\[(ci[ -]skip|skip[ -]ci|cf-pages-skip)\]/i, SHIP_OFF = ["cancelled", "skipped", "neutral"];   // steht das irgendwo in der Nachricht, veröffentlicht Cloudflare nichts und schreibt auch nichts
 
 // Wie die Hauptseiten zu erkennen sind. Fehlt eine, liefert Cloudflare eine andere Seite: darum der Titel und nicht nur „200“
 export const PAGES = { start: ["/", "Fly High Hub", "Startseite"], cc: ["/cc/", "HFH CC-Simulator", "CC-Seite"], peak: ["/peak/", "Peak Challenge", "Peak-Seite"], wiki: ["/wiki/", "HFH Wiki", "Wiki"] };
@@ -200,19 +200,22 @@ function github(s, sleep) {
       // Gelang eine davon, ist er online, sonst zählt die letzte. Was älter ist als das Hochladen, stammt von früher: Jemand hat den Hauptzweig zurückgesetzt
       for (const r of check_runs.sort((a, b) => a.id - b.id)) if (r.app && r.app.slug === SHIP_APP && Date.parse(r.started_at) > pushed - MIN) each.set(r.external_id, r);
       const runs = [...each.values()].filter(r => !SHIP_OFF.includes(r.conclusion)), x = runs.find(r => r.conclusion === "success") || runs.at(-1);
-      if (!x && (each.size || SHIP_NOT.test((await often("GET", "/git/commits/" + sha)).message))) continue;
+      // Ganz vorn ist es Absicht. Sonst ist es nur ein Zitat, ein Revert oder der Rest eines zusammengefassten Commits: Cloudflare lässt auch den aus (so bei #378 und #524), und dann fehlt die Änderung
+      const hit = each.size ? null : SHIP_NOT.exec((await often("GET", "/git/commits/" + sha)).message.trim()), mark = hit && hit[0]; if (!x && (each.size || hit && !hit.index)) continue;
       const done = !!x && x.status === "completed", good = done && x.conclusion === "success";
       if (!done && now - Date.parse(x ? x.started_at : timestamp) < SHIP_MAX * MIN) { busy = busy || !all.length; continue; }   // wird eine ältere wiederholt, ändert das am Neuesten nichts
-      all.push({ pushed, end: done ? Date.parse(x.completed_at) : 0, good, done, sha: sha.slice(0, 8) }); if (good && !(pushed >= from)) break;
+      all.push({ pushed, end: done ? Date.parse(x.completed_at) : 0, good, done, mark, sha: sha.slice(0, 8) }); if (good && !(pushed >= from)) break;
     }
-    const k = all.findIndex(x => x.good), live = all[k], behind = k < 0 ? all : all.slice(0, k), n = behind.length, since = n ? behind[n - 1].pushed : Infinity;
+    const k = all.findIndex(x => x.good), live = all[k], behind = k < 0 ? all : all.slice(0, k), since = behind.length ? behind.at(-1).pushed : Infinity;
+    const tried = behind.filter(x => !x.mark), n = tried.length;   // Ausgelassenes kam nie an die Reihe: Es hält nichts auf
     // Wann der gemeldete Ausfall endete: als etwas gelang und bis dahin nichts Neueres gescheitert war. Sonst fehlt weiter die letzte Änderung, und es ist derselbe Ausfall
     const log = all.filter((x, i) => x.good && x.pushed >= from && !all.slice(0, i).some(y => !y.good && y.pushed < x.end)).map(x => ({ part: "ship", state: "down", to: x.end }));
-    if (busy && (!n || behind[0].done)) return { state: "unknown", why: "", log, wait: true };   // geht die durch, die gerade läuft, bringt sie alles mit. Hängt eine davor, kommt sie nicht dran
-    if (!n) return { state: live && !(live.pushed < from) ? "ok" : "unknown", why: "", log };
-    const [{ done, sha }] = behind, what = n === 1 ? `die Veröffentlichung abgebrochen (Commit ${sha}` : `die letzten ${n} Veröffentlichungen abgebrochen (zuletzt Commit ${sha}`;
-    return { state: "down", since, log, why: [done ? `Cloudflare hat ${what}, von dort führt ein Link zum Protokoll)` : `Cloudflare ist mit der Veröffentlichung nach ${SHIP_MAX} Minuten noch nicht fertig (Commit ${sha})`,
-      `Besucher sehen noch ${live ? "den Stand vom " + when(live.pushed) : "einen älteren Stand"}`, "Die nächste Änderung, die durchgeht, bringt alles mit", done ? "Sofort geht es von Hand: in Cloudflare „Retry deployment“" : "Woran es hängt, steht in Cloudflare beim Projekt"].join(". ") };
+    if (busy && (!n || tried[0].done)) return { state: "unknown", why: "", log, wait: true };   // geht die durch, die gerade läuft, bringt sie alles mit. Hängt eine davor, kommt sie nicht dran
+    if (!behind.length) return { state: live && !(live.pushed < from) ? "ok" : "unknown", why: "", log };
+    const [{ mark, sha }] = behind, [x] = tried, hung = !!x && !x.done, also = mark ? ["Außerdem hat Cloudflare", "Außerdem ist Cloudflare"] : ["Cloudflare hat", "Cloudflare ist"];
+    return { state: "down", since, log, why: [mark && `Cloudflare hat die letzte Änderung ausgelassen, denn in ihrer Nachricht steht „${mark}“ (Commit ${sha})`,
+      x && (hung ? `${also[1]} mit der Veröffentlichung nach ${SHIP_MAX} Minuten noch nicht fertig (Commit ${x.sha})` : `${also[0]} ${n === 1 ? "die Veröffentlichung abgebrochen (" : `die letzten ${n} Veröffentlichungen abgebrochen (zuletzt `}Commit ${x.sha}, von dort führt ein Link zum Protokoll)`),
+      `Besucher sehen noch ${live ? "den Stand vom " + when(live.pushed) : "einen älteren Stand"}`, "Die nächste Änderung, die durchgeht, bringt alles mit", hung ? "Woran es hängt, steht in Cloudflare beim Projekt" : !mark && "Sofort geht es von Hand: in Cloudflare „Retry deployment“"].filter(Boolean).join(". ") };
   }
   return { mine, create, finish, shipped };
 }

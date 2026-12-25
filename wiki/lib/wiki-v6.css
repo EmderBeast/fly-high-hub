@@ -348,7 +348,7 @@ body.sta-seite { background: var(--h-bg); }
 .dtut .tstep { font: 700 11px var(--f-display); letter-spacing: .14em; text-transform: uppercase; color: var(--g-orange, #f39a2b); }
 .dtut .tbody p { color: var(--ink-2); line-height: 1.55; margin: 0 0 12px; }
 .dtut .field { display: grid; gap: 4px; font-size: 13px; color: var(--ink-3); }
-.dtut .field input { border: 1px solid #2c2c40; background: #1c1c28; color: var(--ink); border-radius: 8px; padding: 8px 10px; font-size: 15px; width: 100%; }
+.dtut .field :is(input, select) { border: 1px solid #2c2c40; background: #1c1c28; color: var(--ink); border-radius: 8px; padding: 8px 10px; font-size: 15px; width: 100%; }
 .dtut .check { display: flex; align-items: center; gap: 8px; color: var(--ink); padding: 4px 0; }
 .dtut .trow { display: grid; grid-template-columns: 1fr 160px; gap: 12px; align-items: end; padding: 8px 0; border-top: 1px solid rgba(255,255,255,.07); }
 .dtut .tgrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 10px 14px; }

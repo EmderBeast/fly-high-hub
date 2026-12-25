@@ -86,7 +86,9 @@ Wiki, eine Datendatei, ein Video, die Anmeldung, der Status-Dienst und der Downl
   zuerst bis zu drei Minuten auf ihr Ergebnis. Vorbei ist es erst, wenn die letzte Änderung online ist, auch durch eine Wiederholung von Hand. Normal dauert eine Veröffentlichung 30 bis 90 Sekunden
   (gemessen an 100 Commits im Dezember 2026), nach 20 Minuten ohne Ergebnis gilt sie als hängen geblieben. Abgebrochene zählen nicht, und auch nicht, was Cloudflare mit Absicht auslässt,
   weil die Nachricht des Commits mit `[CF-Pages-Skip]` oder `[CI Skip]` beginnt. Vorschauen von Branches sind in Cloudflare aus. Wären sie an, zählte ein Branch auf demselben Commit mit.
-  Was der Alarm nicht merkt: wenn jemand von Hand eine ältere Veröffentlichung wiederholt, obwohl schon eine neuere online ist.
+- **Aus Versehen ausgelassen:** Cloudflare sucht diese Marken in der ganzen Nachricht, nicht nur am Anfang. Ein Zitat, ein Revert oder eine Zeile aus einem zusammengefassten Commit genügt, und die
+  Änderung geht ohne jeden Eintrag nicht online (so bei #378 und #524). Das meldet der Alarm nach 20 Minuten. Wer in einer Commit-Nachricht über die Marken schreibt, lässt die eckigen Klammern weg.
+- **Was der Alarm nicht merkt:** wenn jemand von Hand eine ältere Veröffentlichung wiederholt, obwohl schon eine neuere online ist.
 - **Was dann zu tun ist:** Kommt gleich die nächste Änderung, nichts, denn sie bringt alles mit. Sonst in Cloudflare „Retry deployment“. Warum es scheiterte, steht nur dort: „Workers & Pages“,
   Projekt, „Deployments“, „View details“, „Build log“. Am 24. und 25.12.2026 brachen vier ab, vermutlich weil die Dienste beim Start zu lange rechneten (`tools/wissen/start-test.mjs`).
 - **Von Hand geschlossen:** Für diesen Ausfall kommt kein neues Issue, für den nächsten schon.
