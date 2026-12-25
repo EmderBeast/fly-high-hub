@@ -80,7 +80,7 @@ const run = ([f, ...args]) => new Promise(done => {
       return;
     }
     red.push(r.f);
-    const lines = r.out.split('\n'), bad = lines.filter((l, i) => /FAIL|BAD|FEHLER|Error|error/.test(l) || /^\s*FEHLER/.test(lines[i - 1] || '')).slice(0, 16), tail = lines.filter(l => l.trim()).slice(-12);
+    const lines = r.out.split('\n'), bad = lines.filter((l, i) => /FAIL|BAD|FEHLER|\bROT\b|Error|error/.test(l) || /^\s*FEHLER/.test(lines[i - 1] || '')).slice(0, 16), tail = lines.filter(l => l.trim()).slice(-12);
     console.log([...new Set([...bad, ...tail])].map(l => '       ' + l.slice(0, 300)).join('\n'));
   };
   const queue = list.filter(x => x !== PAGES);

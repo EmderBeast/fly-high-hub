@@ -97,7 +97,7 @@ const SNAP = zlib.gzipSync(JSON.stringify({ teams: [], cur: 0, roster: Object.fr
 
   // ---------- Peak ----------
   const peak = async () => {
-    const c = await context("peak"), p = await c.newPage(), until = (f, a) => p.waitForFunction(f, a, { timeout: 30000 }), ready = pfx => until(x => window.PEAK_PFX === x && document.readyState === "complete" && !!document.querySelector(x === "peak." ? ".com-w" : ".com-bar"), pfx);
+    const c = await context("peak"), p = await c.newPage(), until = (f, a) => p.waitForFunction(f, a, { timeout: 30000 }), ready = pfx => until(x => window.PEAK_PFX === x && document.readyState === "complete" && !!document.querySelector(x === "peak." ? "#court .com-b" : ".com-bar"), pfx);
     const inv = k => p.evaluate(k => ((JSON.parse(localStorage.getItem(k) || "null") || {}).own || []).join(), k), post = async () => { await want(p, "peak"); await ready("peakh."); }, name = k => p.evaluate(k => (JSON.parse(localStorage.getItem(k) || "null") || {}).n, k);
     const close = async () => { await p.evaluate(() => document.querySelector('.com-bar [data-cb="x"]').click()); await ready("peak."); };
     await p.goto(B + "/peak/peak-bnav.js"); await put(p, { "peak.mine": { t: team(IDS), n: "Mein Team" } }); await p.goto(B + "/peak/", { waitUntil: "load" }); await ready("peak."); await post();

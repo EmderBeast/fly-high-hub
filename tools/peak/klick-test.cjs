@@ -94,7 +94,8 @@ let bad = 0; const ok = (x, t) => { if (!x) bad++; console.log((x ? 'ok   ' : 'F
   };
 
   const stelle = async () => {
-    const p = await seite(HANDY, {'peak.tab': '"tier"'}), id = await p.evaluate(() => { const l = [...document.querySelectorAll('[data-tlc]')]; return l[Math.min(l.length - 1, 90)].dataset.tlc; });
+    const p = await seite(HANDY, {'peak.tab': '"tier"'}); await p.waitForSelector('[data-meine]');   // der Schalter „Nur meine Karten“ lädt nach und zeichnet die Liste noch einmal
+    const id = await p.evaluate(() => { const l = [...document.querySelectorAll('[data-tlc]')]; return l[Math.min(l.length - 1, 90)].dataset.tlc; });
     await p.locator(`[data-tlc="${id}"]`).scrollIntoViewIfNeeded(); await p.click(`[data-tlc="${id}"]`); const vor = await p.evaluate(() => Math.round(scrollY));
     await p.locator(`[data-tlid="${id}"]`).first().click(); await p.waitForSelector('#luMine'); await p.waitForFunction(() => (history.state || {}).hfhWin); await p.click('#luMine'); await p.waitForFunction(() => !(history.state || {}).hfhWin); await p.waitForTimeout(250);
     const nach = await p.evaluate(() => [HFH.peakGearApi.S.tab, Math.round(scrollY)]); ok(vor > 800 && nach[0] === 'match' && nach[1] === 0, `Handy: „Als dein Team laden“ aus der Tierliste (${vor} px weit unten) beginnt die Aufstellung oben (${nach[1]} px)`);
