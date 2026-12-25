@@ -9,7 +9,8 @@ Die Teamsuche steht auf `#me/for-you` („Bestes Team aus meinen Karten suchen�
 | `me/finder-kern.js` | Schätzmodell, Teams verändern, Rennen, fertiges Team bauen (ohne Browser, auch für Tests) |
 | `me/finder-modell.js` | gelerntes Paket: Gewichte, Ausrüstung, bekannte Bestteams. Wird hier gebaut, nie von Hand ändern |
 | `tools/me/finder/` | die Werkstatt. Läuft nur beim Bauen |
-| `tools/me/finder-test.cjs` | Prüfung, läuft in `tools/smoke/alle.cjs` mit |
+| `me/finder-peak-modell.js` | dasselbe Paket für Peak, siehe „Peak“ |
+| `tools/me/finder-test.cjs`, `finder-peak-test.cjs` | Prüfungen, laufen in `tools/smoke/alle.cjs` mit |
 
 ## Wie sie sucht
 
@@ -50,6 +51,27 @@ node tools/me/finder/messen.cjs gl                            # 5. nachmessen, d
 ```
 
 Runden, deren Name mit `j` beginnt, zählen als Japan. `ausruestung.json` hier im Ordner ist die gemessene Ausrüstung aller Angreifer, `neu.cjs` misst nur, was darin fehlt.
+
+## Peak
+
+Für Peak steht derselbe Kasten bei „Dein bestes Peak-Team“ (`HFHMePeakFinder` in `me/finder.js`), mit demselben Kern und einem eigenen Paket `me/finder-peak-modell.js`. Alle Skripte hier verstehen `SPIEL=peak` davor:
+
+```
+SPIEL=peak node tools/me/finder/vorlagen.cjs --check      # stimmen Meta-Teams, Gegner und Regeln noch?
+SPIEL=peak node tools/me/finder/neu.cjs /tmp/finder-peak   # alles neu, gut eine halbe Stunde
+SPIEL=peak node tools/me/finder/messen.cjs gl              # nachmessen: Angriff und Abwehr gegen vier Stufen Gegner
+node tools/me/finder-peak-test.cjs                         # Prüfung
+```
+
+Was anders ist (`tools/me/finder/peak.cjs`):
+
+- **Seite statt Boss:** `b` ist 0 für Angriff und 1 für Abwehr. Gespielt wird mit der PvP-Klasse aus `peak/index.html`, der Worker schneidet sie dort heraus.
+- **Abstand statt Punkte:** Verglichen wird, mit wie vielen Punkten Abstand ein Match endet (−5 bis +5). Nur Sieg oder Niederlage bräuchte ein Vielfaches an Matches.
+- **Gegner:** die gemessenen Teams der Peak-Meta in vier Stufen, vom schwächsten bis zum stärksten Viertel. Sie sind so ausgebaut wie das Konto: voll oder mit einer Kopie je SP und UR. Gesucht wird gegen die Stufe, gegen die das Team aus der Liste etwa die Hälfte holt. Bei lauter 0:5 sähe die Suche keinen Unterschied.
+- **Hauptangreifer** ist, wen der Coach stärkt. Im Angriff ist er auch der Spieler für „Choose Spiker“, außer Auto ist besser (`f` = 1). Eine Abwehr spielt immer auf Auto und kennt keine Wechsel.
+- **Ausrüstung** kommt aus dem stärksten gemessenen Meta-Team mit der Karte, sonst aus dem Potential-Guide für Peak. `ausruestung.cjs` braucht es hier nicht.
+- **N-Karten:** nur Suzuki, Oritsume und Toobetsu (`PEAK_N` in `labor.cjs`), weil sie in Meta-Teams stehen.
+- **Bremse beim Lernen 100 statt 4:** Ein einzelnes Match streut um gut 3 Punkte.
 
 ## Was sie bringt (24.12.2026)
 

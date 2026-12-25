@@ -82,12 +82,14 @@
     if (wache) return; const los = () => { if (!zuSehen()) return; wache.disconnect(); wache = null; document.removeEventListener('visibilitychange', los); if (A.cur === 'for-you') A.again(); };
     wache = new IntersectionObserver(los); wache.observe(el); document.addEventListener('visibilitychange', los);
   }
+  // Gleich suchen: für Club Contest, wer nur Peak spielt, bekommt sein Angriffsteam gesucht
+  const suchen = A => { window[A.P.modus === 'peak' ? 'HFHMePeakFinder' : 'HFHMeFinder'].los = true; };
   function ende(A, el) {
     if (!zuSehen()) { warte(A, el); return false; }
     // Wer hier schon selbst Karten angetippt hatte und den Rest per Screenshot oder Konto holt, behält beide. Die SR-Karten waren nur vorgeschlagen, die weiß die andere Quelle besser
     const S = A.P.start.w ? [...wahl(A)].filter(id => A.D.cards[id][1] !== 'SR') : [];
     if (S.length && !eintragen(A, S)) { if (!gesagt) voll(A); gesagt = true; return true; }
-    delete A.P.start; A.saveP(); window.HFHMeFinder.los = A.P.modus !== 'peak'; return true;
+    delete A.P.start; A.saveP(); suchen(A); return true;
   }
   window.HFHMeStart = { zeig, click, ende };
 })();

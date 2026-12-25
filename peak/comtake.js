@@ -54,6 +54,17 @@
       location.reload();
     } catch (e) { say(tx('Beitrag nicht geöffnet', 'Could not open the post'), C().errText(e)); taking = false; }
   }
+  // 4) Ein Team aus der Teamsuche auf „Für dich“ (me/finder.js, sessionStorage hfh:peak:team = {t, team, name, reg, side}) öffnet sich genauso, im eigenen Speicherbereich
+  const FUND = 'hfh:peak:team';
+  function takeFund() {
+    let w = null; try { w = JSON.parse(sessionStorage.getItem(FUND) || 'null'); sessionStorage.removeItem(FUND); } catch (e) {}
+    if (!w || Date.now() - (+w.t || 0) > 5 * 60e3) return false; const t = C().safe(w.team); if (!full(t)) return false;
+    wipe(); for (const k of ['lang', 'adv', 'compact', 'rules', 'runs', 'opp', 'inv']) { const v = ls.get(P + k); if (v !== null) ls.set(H + k, v); }
+    ls.set(H + 'tab', JSON.stringify('match')); ls.set(H + 'pool', JSON.stringify(w.reg === 'jp' ? 'japan' : 'global'));
+    const name = String(w.name || 'Team').slice(0, 40); ls.set(H + 'mine', JSON.stringify({ t, n: name }));
+    if (!ls.set(ON, JSON.stringify({ post: 'fund' + w.t, sug: 0, finder: w.side === 'def' ? 'def' : 'atk', title: name, from: name, t: Date.now() }))) { wipe(); say(tx('Team nicht geöffnet', 'Could not open the team'), tx('Der Speicher deines Browsers ist voll.', 'Your browser storage is full.')); return false; }
+    location.reload(); return true;
+  }
   function leave() { const t = ls.get(H + 'tab'); if (t) ls.set(P + 'tab', t); wipe(); location.reload(); }   // die Unterseite bleibt, auf der man ist
   function suggest() {
     const c = com(), m = mine(); if (!c) return;
@@ -64,7 +75,7 @@
   function copyHome(btn) {
     const c = com(), m = mine(); if (!c || !m) return;
     if (btn && btn.dataset.sure !== '1') { btn.dataset.sure = '1'; btn.textContent = tx('Mein jetziges Peak-Team ersetzen?', 'Replace my current Peak team?'); return; }
-    ls.set(P + 'mine', JSON.stringify({ t: m.t, n: String('💡 ' + (c.by || c.from)).slice(0, 40) }));
+    ls.set(P + 'mine', JSON.stringify({ t: m.t, n: String((c.finder ? '' : '💡 ') + (c.by || c.from)).slice(0, 40) }));
     leave();
   }
   function mount() {
@@ -80,9 +91,9 @@
     const c = com(); if (c && Date.now() - (+c.t || 0) > 7 * 86400e3) return leave();   // vergessener Hilfe-Modus: nach einer Woche zurück zum Eigenen
     const v = document.getElementById('view'); if (!v) return;
     mount(); new MutationObserver(mount).observe(v, { childList: true, subtree: true });
-    take();
+    takeFund() || take();
   }
-  addEventListener('storage', e => { if (C() && e.key === C().WANT && e.newValue && e.storageArea === sessionStorage) take(); });
+  addEventListener('storage', e => { if (C() && e.key === FUND && e.newValue && e.storageArea === sessionStorage) return void takeFund(); if (C() && e.key === C().WANT && e.newValue && e.storageArea === sessionStorage) take(); });
   window.HFHComTakePeak = { take, com };
   if (document.readyState === 'complete') setTimeout(start, 350); else addEventListener('load', () => setTimeout(start, 350));
 })();

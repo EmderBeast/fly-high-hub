@@ -34,3 +34,7 @@
   .finder .btn.pri { width: 100%; justify-content: center; min-height: 46px; } .finder .btn.sm { min-height: 40px; } .ffuss select { font-size: 16px; min-height: 40px; margin: 4px 0 0; width: 100%; }
   .ftab > div { grid-template-columns: minmax(0, 1fr); padding: 8px 0; }
 }
+/* Peak: Siegquote gegen vier Stufen von Gegnern */
+.fstuf { width: 100%; margin-top: 14px; border-collapse: collapse; font-size: 14px; font-variant-numeric: tabular-nums; } .fstuf caption { padding-bottom: 6px; text-align: left; font-size: 13px; color: var(--ink-3); }
+.fstuf th { font-weight: 600; color: var(--ink-2); } .fstuf th[scope=row] { text-align: left; } .fstuf td, .fstuf th[scope=col] { padding: 7px 4px; text-align: center; } .fstuf tr + tr { border-top: 1px solid var(--line); } .fstuf tr:nth-child(2) td { font-weight: 700; } .fstuf .on { color: var(--accent); }
+#peakBest.zweite::before { content: attr(data-titel); display: block; grid-column: 1 / -1; font-weight: 700; }

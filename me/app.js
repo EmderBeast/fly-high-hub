@@ -109,6 +109,11 @@
     toast(opt.more ? T('Teams gehen an den CC-Simulator …', 'Sending the teams to the CC simulator …') : T('Team geht an den CC-Simulator …', 'Sending the team to the CC simulator …'));
     setTimeout(() => go('#cc/lineup'), 300);
   }
+  // Peak-Team aus der Teamsuche an den Peak-Simulator (peak/comtake.js nimmt es in einem eigenen Bereich auf, das eigene Peak-Team dort bleibt)
+  function toPeak(team, label, side) {
+    try { sessionStorage.setItem('hfh:peak:team', JSON.stringify({ t: Date.now(), team, name: label, reg: P.reg, side })); } catch (e) { return toast(T('Dein Browser blockiert den Speicher, darum geht das hier nicht.', 'Your browser blocks storage, so this does not work here.')); }
+    toast(T('Team geht an den Peak-Simulator …', 'Sending the team to the Peak simulator …')); setTimeout(() => go('#peak/lineup'), 300);
+  }
   const regSeg = (on = P.reg) => `<span class="seg" role="group" aria-label="Region"><button type="button" data-reg="gl" class="${on === 'gl' ? 'on' : ''}">Global</button><button type="button" data-reg="jp" class="${on === 'jp' ? 'on' : ''}">JP</button></span>`;   // on = gezeigte Region (ein geteilter Vergleich kann von der eigenen abweichen)
 
   // ---------------------------------------------------------------- Seite "For you"
@@ -121,7 +126,7 @@
     const srcTxt = [src.mine.size ? T(`${src.mine.size} aus „Meine Karten“`, `${src.mine.size} from “My cards”`) : '', src.cc.size ? T(`${src.cc.size} aus „Mein Account“ im CC-Simulator`, `${src.cc.size} from “My account” in the CC simulator`) : ''].filter(Boolean).join(' · ');
     const imp = importBox();
     // Noch keine Karten: zwei Fragen (me/start.js). Danach, oder wenn die Karten inzwischen per Screenshot oder Konto kamen, sucht die Seite gleich los (ende)
-    if (!n) { el._plan = null; HFHMeFinder.zeig(null); HFHMeStart.zeig(el, A); return; }
+    if (!n) { el._plan = null; HFHMeFinder.zeig(null); HFHMePeakFinder.zeig(null); HFHMeStart.zeig(el, A); return; }
     const pk = plaene(reg, O), cp = pk.cc;
     let tz = '';
     try {
@@ -153,12 +158,12 @@
     if (cp.near.length) h += `<details class="more"><summary>${T('Zwei Karten zusammen', 'Two cards together')}</summary><div class="list" style="margin-top:8px">${cp.near.map(r => `<div class="li"><span class="hd"><img src="${head(r.miss[0])}" alt=""></span><span class="t"><b>${r.miss.map(name).map(esc).join(' + ')}</b><small>${jeBoss(r, cp.best)}${jpNote(r) && ' · ' + jpNote(r)}</small></span><span class="v">${pc(r.v)}${cp.best ? `<small>+${pc(r.v - cp.base)}</small>` : ''}</span></div>`).join('')}</div></details>`;
     // Peak
     const cc = h;
-    h = `<h2>⛰️ ${T('Dein bestes Peak-Team', 'Your best Peak team')}</h2><div class="cols" style="grid-template-columns:repeat(auto-fit,minmax(min(280px,100%),1fr))">${['def', 'atk'].map(k => peakBox(k, pk[k], O)).join('')}</div>
-      <p class="small muted">${T('Aus der Peak-Meta des Simulators: Abwehr = wie oft das Team gegen die Angriffs-Teams hält, Angriff = Siegquote gegen die Abwehr-Teams derselben Region. Das sind die stärksten Teams von heute: Gegen schwächere Gegner gewinnst du öfter.', 'From the simulator’s Peak meta: defense = how often the team holds against the attack teams, attack = win rate against the defenses of the same region. Those are today’s strongest teams: against weaker opponents you win more often.')} <a href="#" data-go="#peak/meta">${T('Zur Peak-Meta', 'Open Peak meta')}</a></p>`;
+    h = `<h2>⛰️ ${T('Dein bestes Peak-Team', 'Your best Peak team')}</h2><div class="cols" id="peakBest" style="grid-template-columns:repeat(auto-fit,minmax(min(280px,100%),1fr))">${['def', 'atk'].map(k => peakBox(k, pk[k], O)).join('')}</div>
+      <p class="small muted">${T('Aus der Peak-Meta des Simulators: Abwehr = wie oft das Team gegen die Angriffs-Teams hält, Angriff = Siegquote gegen die Abwehr-Teams derselben Region. Das sind die stärksten Teams von heute: Gegen schwächere Gegner gewinnst du öfter.', 'From the simulator’s Peak meta: defense = how often the team holds against the attack teams, attack = win rate against the defenses of the same region. Those are today’s strongest teams: against weaker opponents you win more often.')} <a href="#" data-go="#peak/meta">${T('Zur Peak-Meta', 'Open Peak meta')}</a></p><div id="finderPeak"></div>`;
     h += `<h2>💎 ${T('Diese Karte bringt dir am meisten: Peak', 'This card helps you most: Peak')}</h2><div class="cols" style="grid-template-columns:repeat(auto-fit,minmax(min(280px,100%),1fr))">${['def', 'atk'].map(k => peakGainBox(k, pk[k], O)).join('')}</div>`;
     const fuss = `<p class="small muted" style="margin-top:22px">${T('Stand', 'Data')}: ${ccStand()} · Peak ${stand(D.peak.date)}.</p>`;
     el.innerHTML = kopf + (oben === 'peak' ? h + cc : cc + h) + fuss;
-    el._plan = cp;
+    el._plan = cp; el._peak = pk;
     finder();
   }
   // ---- CC mit Ersatz: je Boss-Typ ein eigenes Team aus deinen Karten (me/sparen.js, strongest). Vorgewählt ist der Boss dieser Woche, den kennt die Seite nur in Global
@@ -172,6 +177,8 @@
   function finder() {
     const { O, src } = owned(), r = ($('#pg-for-you')._plan || {}).best, I = saveInputs();
     HFHMeFinder.zeig($('#finder'), A, { reg: P.reg, O: HFHSave.zaehlt(D, P.reg, O), sicher: new Set([...src.mine, ...src.cc]), sk: I.sk, boss: r && r.boss ? OPP[bossWahl(r)].toLowerCase() : '', liste: r && r.boss, waehle: r && r.boss ? neuerBoss : null });
+    const pk = $('#pg-for-you')._peak || {}, team = k => pk[k] && pk[k].best;
+    HFHMePeakFinder.zeig($('#finderPeak'), A, { reg: P.reg, O: HFHSave.zaehlt(D, P.reg, O), sicher: new Set([...src.mine, ...src.cc]), sk: I.sk, boss: '', liste: { a: team('atk'), d: team('def') }, waehle: null });
   }
   // Boss-Typ gewählt, in der Liste oder in der Suche: Beide zeigen ihn, und der Fokus bleibt in dem Kasten, der oben steht
   function neuerBoss(o) {
@@ -722,7 +729,7 @@
   //   (window.HFHMEPAGES = window.HFHMEPAGES || []).push({ id: 'pick', nav: ['Welche SP?', 'Which SP?'], render(A, el) {…}, click(A, e) {…}, change(A, e) {…} })
   // A = Werkzeuge dieser App (Daten, eigene Karten, Texte, Bausteine). click/change geben true zurück, wenn sie den Klick behandelt haben.
   const MODS = window.HFHMEPAGES || [];
-  const A = { D, P, saveP, ls, T, esc, num, pc, md, card, name, head, pl, teamHtml, perHtml, regSeg, needCards, importBox, bannerHint, nextBanner, fmtDate, days, inDays, owned, ownedSources, plaene, saveInputs, nachladen, toCC, go, toast, $,
+  const A = { D, P, saveP, ls, T, esc, num, pc, md, card, name, head, pl, teamHtml, perHtml, regSeg, needCards, importBox, bannerHint, nextBanner, fmtDate, days, inDays, owned, ownedSources, plaene, saveInputs, nachladen, toCC, toPeak, go, toast, $,
     // Boss dieser Club-Contest-Woche in Global: { school, opp: 'r'|'p'|'q'|'b' }. Das weiß die Hülle (hub/shell.js); für JP ist die Reihenfolge nicht bekannt
     week() { try { return parent.HFHShell.week(); } catch (e) { return null; } },
     get de() { return de; }, get cur() { return cur; }, show: showPage, again: () => { if (cur) PAGES[cur](); } };
