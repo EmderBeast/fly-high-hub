@@ -238,7 +238,7 @@
       if (!el) { ort = null; if (lauf) abbrechen(); return; }
       const neu = ort !== el; A = app; ort = el; const alt = K; K = Object.assign({}, konto, { O: new Set([...konto.O].filter(id => A.D.cards[id])) });   // Karten, die me/data.js noch nicht kennt, zählen nicht mit
       if (alt && alt.reg !== K.reg) { gegner = null; if (lauf) abbrechen(); }
-      if (neu) { el.addEventListener('click', klick); el.addEventListener('change', x => { if (x.target.matches('[data-fart]')) { merken(m => { m.art = x.target.value; }); malen(); } else if (x.target.matches('[data-ftrick]')) { merken(m => { m.trick = x.target.checked; }); malen(); } }); }
+      if (neu) { el.addEventListener('click', klick); el.addEventListener('change', x => { if (x.target.matches('[data-fart]')) { merken(m => { m.art = x.target.value; }); malen(); andere(); } else if (x.target.matches('[data-ftrick]')) { merken(m => { m.trick = x.target.checked; }); malen(); } }); }
       malen(); if (window[NAME].los && !rechnet) { window[NAME].los = false; if (genug()) suchen(); }
     }
   };

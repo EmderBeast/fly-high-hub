@@ -45,7 +45,7 @@ const auf = {
   umfeld: ({ x, n }) => { const { F, K, O, W, lv, A } = S; return F.umfeld(K, O, W, x, lv, A, n); },
   // Peak: Gegner in vier Stufen, von einfach bis sehr stark. x: Welche passt zu diesem Team (passt() im Kern)? nimm: gegen diese und die nächstleichtere wird gesucht
   stufe({ x, nimm }) {
-    if (nimm != null) { S.gegen = [...S.stufen[nimm], ...S.stufen[nimm ? nimm - 1 : 1]]; return nimm; }
+    if (nimm != null) { S.gegen = S.F.mische(S.stufen[nimm], S.stufen[nimm ? nimm - 1 : 1]); return nimm; }
     const t = S.team(x || (auf.vorlagen({ n: 1 })[0] || auf.klettern({ m: [...S.A.M][0], seed: 1 })).x), d = S.stufen.map(G => S.B.spiele(S.a.reg, t, S.a.b, 0, 30, G).reduce((p, q) => p + q, 0) / 30); return S.F.passt(d);
   },
   quote: ({ x, stufe, n }) => S.B.spiele(S.a.reg, S.team(x), S.a.b, 900000, n, S.stufen[stufe]).filter(v => v > 0).length / n,

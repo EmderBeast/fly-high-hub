@@ -70,7 +70,7 @@ Was anders ist (`tools/me/finder/peak.cjs`):
 - **Gegner:** bis zu 20 gemessene Teams der Peak-Meta je Region und Seite in vier Stufen, vom schwächsten bis zum stärksten Viertel. Sie sind so ausgebaut wie das Konto: voll oder mit einer Kopie je SP und UR. Für beides misst `vorlagen.cjs` eine eigene Rangliste. In Global zählt nur, wer dort auch auf der Bank erschienen ist: Eine einzige Japan-Karte schaltet das ganze Match auf Japans Werte. Gesucht wird gegen die schwerste Stufe, gegen die das Team aus der Liste noch mithält (`passt()` im Kern), und gegen die darunter. Cheers und Sammlungs-Bonds sind wie auf der Peak-Seite für beide Seiten voll. Bei lauter 0:5 sähe die Suche keinen Unterschied.
 - **Hauptangreifer** ist, wen der Coach stärkt. Im Angriff ist er auch der Spieler für „Choose Spiker“, außer Auto ist besser (`f` = 1). Eine Abwehr spielt immer auf Auto und kennt keine Wechsel.
 - **Ausrüstung** kommt aus dem stärksten gemessenen Meta-Team mit der Karte, sonst aus dem Potential-Guide für Peak. `ausruestung.cjs` braucht es hier nicht.
-- **N-Karten:** nur Suzuki, Oritsume und Toobetsu (`PEAK_N` in `labor.cjs`), weil sie in Meta-Teams stehen.
+- **N-Karten** sind dabei (im Club Contest nicht): Toobetsu, Suzuki und Oritsume stehen in Meta-Teams, die übrigen setzt die Liste als Ersatz ein.
 - **Bremse beim Lernen 100 statt 4:** Ein einzelnes Match streut um gut 3 Punkte.
 
 ## Was sie bringt (24.12.2026)

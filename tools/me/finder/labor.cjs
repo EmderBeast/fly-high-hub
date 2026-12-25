@@ -3,13 +3,13 @@
 'use strict';
 const fs = require('fs'), os = require('os'), path = require('path'), crypto = require('crypto'), vm = require('vm'), { Worker } = require('worker_threads');
 const R = require('../../reso/lib.cjs'), F = require('../../../me/finder-kern.js'), S = require('../../../me/sparen.js');
-// In Peak spielen drei N-Karten in gemessenen Teams mit, allen voran Libero Toobetsu
-const PEAK = process.env.SPIEL === 'peak', PEAK_N = [3102, 3203, 3212], ROOT = R.ROOT, REGIONEN = ['gl', 'jp'], klon = o => JSON.parse(JSON.stringify(o));
+// In Peak spielen N-Karten mit: Toobetsu in gemessenen Teams, die übrigen als Ersatz in der Liste (me/sparen.js)
+const PEAK = process.env.SPIEL === 'peak', ROOT = R.ROOT, REGIONEN = ['gl', 'jp'], klon = o => JSON.parse(JSON.stringify(o));
 
 const g = {}; vm.runInNewContext(fs.readFileSync(path.join(ROOT, 'me/data.js'), 'utf8'), { window: g, self: g });
 const daten = g.HFHME, cards = daten.cards;
-// Alle Karten außer N, nach Nummer: Das ist die Platznummer im Modell. Neue Karten kommen irgendwo dazwischen, darum steht die Liste im Paket (M.ids)
-const ids = Object.keys(cards).map(Number).filter(id => cards[id][1] !== 'N' || PEAK && PEAK_N.includes(id)).sort((a, b) => a - b), n = ids.length;
+// Alle Karten (im Club Contest ohne N), nach Nummer: Das ist die Platznummer im Modell. Neue Karten kommen irgendwo dazwischen, darum steht die Liste im Paket (M.ids)
+const ids = Object.keys(cards).map(Number).filter(id => cards[id][1] !== 'N' || PEAK).sort((a, b) => a - b), n = ids.length;
 const K = F.tabelle(cards, ids, PEAK), O = F.plan(n), nr = id => K.ix.has(+id) ? K.ix.get(+id) : -1;
 const inGlobal = S.zaehlt(daten, 'gl', new Set(ids), new Date()), erschienen = id => inGlobal.has(id), da = reg => ids.map((id, i) => i).filter(i => reg === 'jp' || erschienen(ids[i]));
 

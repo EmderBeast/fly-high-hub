@@ -342,7 +342,9 @@
 
   // Peak: gegen welche der vier Stufen wird gesucht? Die schwerste, gegen die das Team im Schnitt noch höchstens einen halben Punkt verliert, sonst die leichteste. d = Abstand je Stufe
   const passt = d => { for (let i = d.length - 1; i > 0; i--) if (d[i] >= -.5) return i; return 0; };
+  // zwei Stufen Gegner abwechselnd: Auch wer erst wenige Matches hat, traf so beide
+  const mische = (a, b) => { const o = []; for (let i = 0; i < Math.max(a.length, b.length) * 2; i++) { const l = i % 2 ? b : a; if (l.length) o.push(l[(i >> 1) % l.length]); } return o; };
   // mulberry32: gleicher Startwert, gleiche Folge
   const zufall = a => () => { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
-  return { POS, LF, BOSS, KONTER, AB, ANKER, STUFEN, stufe, tabelle, plan, merkmale, schaetze, gewichte, kopie, drehe, schluessel, doppelt, macher, MASS, ANKERP, kader, nachbarn, anfang, anpassen, vorlagen, ausListe, ausPeakListe, klettern, umfeld, rennen, bauer, passt, zufall };
+  return { POS, LF, BOSS, KONTER, AB, ANKER, STUFEN, stufe, tabelle, plan, merkmale, schaetze, gewichte, kopie, drehe, schluessel, doppelt, macher, MASS, ANKERP, kader, nachbarn, anfang, anpassen, vorlagen, ausListe, ausPeakListe, klettern, umfeld, rennen, bauer, passt, mische, zufall };
 });

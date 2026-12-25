@@ -39,6 +39,7 @@ const erlaubt = (x, eigene) => { const alle = [...new Set([...x.s, ...x.e])].con
   // Neue Peak-Regeln oder neue Meta-Teams holt .github/workflows/finder.yml nach dem Merge ins Paket. Bis dahin ist das kein Fehler dieser Änderung
   if (JSON.stringify(M.regeln) !== JSON.stringify(H.M.rules)) console.log('Hinweis: Das Paket hat noch die alten Peak-Regeln (SPIEL=peak node tools/me/finder/vorlagen.cjs)');
 
+  ok(JSON.stringify(F.mische([1, 2, 3], [7, 8])) === '[1,7,2,8,3,7]' && F.passt([2, 1, -.4, -3]) === 2 && F.passt([-2, -3, -4, -5]) === 0, 'gesucht wird abwechselnd gegen zwei Stufen, passend zum Team');
   // ---- im Browser
   let pw; try { pw = require('playwright'); } catch (e) { console.log('Browser-Teil übersprungen (playwright fehlt)'); process.exit(bad ? 1 : 0); }
   const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8', '.json': 'application/json', '.webp': 'image/webp', '.png': 'image/png', '.jpg': 'image/jpeg', '.svg': 'image/svg+xml', '.woff2': 'font/woff2' };
@@ -70,6 +71,13 @@ const erlaubt = (x, eigene) => { const alle = [...new Set([...x.s, ...x.e])].con
   ok(JSON.stringify([1, 2, 3, 4, 5, 6].map(k => dort.t.slots[k].id)) === JSON.stringify(x.s) && JSON.stringify(B.spiele('gl', dort.t, 0, 0, 30, gegner)) === JSON.stringify(B.spiele('gl', wir, 0, 0, 30, gegner)), 'im Peak-Simulator steht dasselbe Team: 30 Matches mit gleichen Startwerten enden gleich');
   ok(/Teamsuche/.test(await pk.locator('.com-bar').innerText()), 'die Leiste dort sagt, woher das Team kommt');
   await pk.click('.com-bar [data-cb="x"]'); await p.waitForFunction(() => !localStorage.getItem('peakh:on')); const danach = await p.evaluate(() => localStorage.getItem('peak.mine')); ok(leute(danach) === leute(EIGEN), 'nach „Schließen“ ist wieder das eigene Team da');
+  // Browser-Speicher voll, während ein Beitrag aus der Community offen ist: Der bleibt stehen, wie er war
+  const voll = await pk.evaluate(t => {
+    const FREMD = JSON.stringify({ t, n: 'Beitrag' }), AN = JSON.stringify({ post: 7, title: 'Beitrag', from: 'x', t: Date.now() }), echt = Storage.prototype.setItem; let zu = true;
+    localStorage.setItem('peakh.mine', FREMD); localStorage.setItem('peakh:on', AN); sessionStorage.setItem('hfh:peak:team', JSON.stringify({ t: Date.now(), team: t, name: 'Neu', reg: 'gl', side: 'atk' }));
+    Storage.prototype.setItem = function (k, v) { if (zu && k === 'peakh.mine' && this === localStorage) { zu = false; throw new Error('voll'); } return echt.call(this, k, v); };
+    dispatchEvent(new StorageEvent('storage', { key: 'hfh:peak:team', newValue: 'x', storageArea: sessionStorage })); Storage.prototype.setItem = echt; return localStorage.getItem('peakh.mine') === FREMD && localStorage.getItem('peakh:on') === AN;
+  }, H.M.atk[6].team); ok(voll, 'Browser-Speicher voll: Ein geöffneter Beitrag bleibt, wie er war');
   ok(!fehler.length, 'keine JavaScript-Fehler ' + [...new Set(fehler)].join(' | '));
   await br.close(); srv.close(); console.log(bad ? `${bad} Fehler` : 'Alles ok'); process.exit(bad ? 1 : 0);
 })().catch(e => { console.error('ABBRUCH', e); process.exit(1); });

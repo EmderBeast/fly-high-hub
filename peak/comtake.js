@@ -59,10 +59,11 @@
   function takeFund() {
     let w = null; try { w = JSON.parse(sessionStorage.getItem(FUND) || 'null'); sessionStorage.removeItem(FUND); } catch (e) {}
     if (!w || Date.now() - (+w.t || 0) > 5 * 60e3) return false; const t = C().safe(w.team); if (!full(t)) return false;
+    const vorher = Object.keys(localStorage).filter(k => k === ON || k.indexOf(H) === 0).map(k => [k, ls.get(k)]);   // passt das neue Team nicht in den Speicher, bleibt ein schon geöffneter Beitrag, wie er war
     wipe(); for (const k of ['lang', 'adv', 'compact', 'rules', 'runs', 'opp', 'inv']) { const v = ls.get(P + k); if (v !== null) ls.set(H + k, v); }
     ls.set(H + 'tab', JSON.stringify('match')); ls.set(H + 'pool', JSON.stringify(w.reg === 'jp' ? 'japan' : 'global'));
     const name = String(w.name || 'Team').slice(0, 40); const drin = ls.set(H + 'mine', JSON.stringify({ t, n: name }));
-    if (!drin || !ls.set(ON, JSON.stringify({ post: 'fund' + w.t, sug: 0, finder: w.side === 'def' ? 'def' : 'atk', title: name, from: name, t: Date.now() }))) { wipe(); say(tx('Team nicht geöffnet', 'Could not open the team'), tx('Der Speicher deines Browsers ist voll.', 'Your browser storage is full.')); return false; }
+    if (!drin || !ls.set(ON, JSON.stringify({ post: 'fund' + w.t, sug: 0, finder: w.side === 'def' ? 'def' : 'atk', title: name, from: name, t: Date.now() }))) { wipe(); for (const [k, v] of vorher) ls.set(k, v); say(tx('Team nicht geöffnet', 'Could not open the team'), tx('Der Speicher deines Browsers ist voll.', 'Your browser storage is full.')); return false; }
     location.reload(); return true;
   }
   function leave() { const t = ls.get(H + 'tab'); if (t) ls.set(P + 'tab', t); wipe(); location.reload(); }   // die Unterseite bleibt, auf der man ist
