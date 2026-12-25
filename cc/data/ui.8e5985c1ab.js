@@ -6390,15 +6390,15 @@ const qtHubStarts = X => HFH.hubStarts ? HFH.hubStarts(VER.v === 'jp' ? 'jp' : '
 const qtNew = (X, o) => Object.assign({X, cc: clone(S.cc), stop: false, n: 0, max: 0, pass: 0, seen: new Set(), from: null, best: null, onBest() {}, onTick() {}}, o);
 // for the thorough search of somebody who has no team yet: the same without a window, and the cards play as they are in the inventory
 async function qtQuiet(o) {
-  const ids = qtOwn(), Q = qtNew(null, o); if (qtCount(ids) < 6) return null;
-  Q.X = qtCtx(ids); Q.hub = qtHubStarts(Q.X); try { SPOOL.fast = Q; await qtSearch(Q); } catch (e) { if (e !== QT_STOP && e !== QT_NONE) throw e; return null; } finally { if (SPOOL.fast === Q) SPOOL.fast = false; }
+  const ids = qtOwn(), Q = qtNew(null, o); if (qtCount(ids) < 6) return null; if (aiAll) aiAll.quick = Q;   // "Cancel" stops it
+  Q.X = qtCtx(ids); Q.hub = qtHubStarts(Q.X); try { SPOOL.fast = Q; await qtSearch(Q); } catch (e) { if (e !== QT_STOP && e !== QT_NONE) throw e; return null; } finally { if (SPOOL.fast === Q) SPOOL.fast = false; } if (Q.stop) return null;
   const T = clone(Q.best.T), own = p => p && (invRoster()[p.id] ? clone(invRoster()[p.id]) : aiNewOwned(p.id)); QT_KS.forEach(s => { T.slots[s] = own(T.slots[s]); }); T.libero = own(T.libero); T.bench = T.bench.map(own); if (Q.X.lentCoach) T.coach = {id: null, target: 'random'}; aiFix(T); return T;
 }
-// … and into the first empty tab (aiAllRun)
+// … and into the first empty tab (aiAllRun). null = cancelled, nothing has changed
 async function qtInto() {
   const i = S.teams.findIndex(t => !alone(t) && !teamMembers(t.team).length); if (i < 0 && normalTeams() >= TEAM_MAX) return false;
   aiAll = {stop: false, i: 0, n: 0, round: 0, log: [], steps: [], phase: 'first'}; aiEvalDraw('#aiAll');
-  let T = null; try { T = await qtQuiet(); } finally { aiAll = null; } if (!T) return false;
+  let T = null, off = false; try { T = await qtQuiet(); } finally { off = aiAll.stop; aiAll = null; } if (off || !T) { aiEvalDraw('#aiAll'); return off ? null : false; }
   if (i < 0) { save(); S.teams.push({name: freeTeamName(S.teams), team: T}); switchTeam(S.teams.length - 1); return true; }
   if (i !== S.cur) switchTeam(i); S.team = T; S.teams[S.cur].team = T; save(); renderAll(); return true;
 }
@@ -6598,7 +6598,7 @@ async function aiAllRun(only) {
   if (S.prof === 'best') { toast(de ? 'In „Beste Teams“ geht das nicht' : 'Not in “Best teams”', de ? 'Wechsle zu deinem Account oder ins Testlabor.' : 'Switch to your account or the test lab.', true); return; }
   // a team from the Hub or a link is not yours: the search starts from your own team
   if (lent(S.teams[S.cur])) { const j = S.teams.findIndex(t => t.team === homeTeam()); if (j >= 0) switchTeam(j); }
-  if (validate().length || alone(S.teams[S.cur])) { const j = S.teams.findIndex((t, n) => !alone(t) && n !== S.cur && (() => { const keep = S.team; S.team = t.team; const ok = !validate().length; S.team = keep; return ok; })()); if (j >= 0) switchTeam(j); else if (!await qtInto()) { toast(at('need6')); return; } }
+  if (validate().length || alone(S.teams[S.cur])) { const j = S.teams.findIndex((t, n) => !alone(t) && n !== S.cur && (() => { const keep = S.team; S.team = t.team; const ok = !validate().length; S.team = keep; return ok; })()); if (j >= 0) switchTeam(j); else { const ok = await qtInto(); if (!ok) { if (ok === false) toast(at('need6')); return; } } }
   const src = clone(S.team);
   const list = AI_ALL.filter(a => !Array.isArray(only) || only.includes(a[0]));
   aiAll = {stop: false, i: 0, n: list.length, round: 0, log: [], phase: ''}; AI.allLog = null;
@@ -6652,7 +6652,7 @@ function aiAllHtml() {
   const de = HFH.LANG === 'de';
   if (aiAll && aiAll.phase === 'auto') { const st = aiAll.steps || [];
     return `<div class="ai-auto-run" data-noi18n><p class="ai-all-run">${esc(aiAll.cmp ? at('autoCmp') : at('autoRun', aiAll.round || 1, AI_AUTO_N))}</p>${st.length ? `<details class="ai-why" open><summary>${esc(at('autoSoFar'))} (${st.length})</summary>${aiStepsHtml(st)}</details>` : ''}</div>`; }
-  if (aiAll && aiAll.phase === 'first') return `<p class="ai-all-run" data-noi18n>${esc(qt('quiet'))}</p>`;
+  if (aiAll && aiAll.phase === 'first') return `<p class="ai-all-run" data-noi18n>${esc(qt('quiet'))} <button type="button" class="btn small ghost" id="aiStop">${esc(at('cancel'))}</button></p>`;
   if (aiAll) { const ph = {free: de ? 'ohne Specialty-Pflicht' : 'without the specialty rule', spec: de ? 'mit der Specialty' : 'with the specialty', tags: de ? 'Tags für die Specialty holen' : 'getting the specialty tags', school: de ? 'Schulbonus probieren' : 'trying school bonuses', cmp: de ? 'Vergleich' : 'comparing'}[aiAll.phase] || '';
     return `<p class="ai-all-run" data-noi18n>${de ? 'Alle Specialties' : 'All specialties'}: ${esc(aiAll.name || '')} (${aiAll.i}/${aiAll.n || 4}) · ${ph}${aiAll.round && (aiAll.phase === 'free' || aiAll.phase === 'spec') ? `, ${de ? 'Runde' : 'round'} ${aiAll.round}` : ''}</p>`; }
   const log = AI.allLog;
@@ -6780,7 +6780,7 @@ function bindAiEval(root) {
     toast(pt.checked ? (de ? 'Potentials und Memories je Tab' : 'Potentials and memories per tab') : (de ? 'Potentials und Memories für alle Tabs gleich' : 'Potentials and memories shared by all tabs'),
       pt.checked ? (de ? 'Jeder Tab behält seine eigenen, der Team Coach nutzt in jedem Tab dein ganzes Inventar' : 'Every tab keeps its own; the Team Coach uses your whole inventory in every tab') : (de ? 'Wie im Spiel: Die anderen Tabs bekommen die des offenen Tabs' : 'Like in the game: the other tabs get those of the open tab'));
   });
-  const st = root.querySelector('#aiStop'); if (st) st.addEventListener('click', () => { if (AI.run) AI.run.stop = true; if (aiAll) aiAll.stop = true; });
+  const st = root.querySelector('#aiStop'); if (st) st.addEventListener('click', () => { if (AI.run) AI.run.stop = true; if (aiAll) { aiAll.stop = true; if (aiAll.quick) aiAll.quick.stop = true; } });
   const res = AI.res; if (!res) return;
   const good = aiGood(res), upg = aiUpgs(res);
   root.querySelectorAll('[data-aiapply]').forEach(b => b.addEventListener('click', () => { const x = good[+b.dataset.aiapply]; if (!x) return; aiApply([x]); const f = $('#aiT'); if (f) f.focus({preventScroll: true}); }));

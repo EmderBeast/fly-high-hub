@@ -275,10 +275,11 @@
   $('#coachSel').addEventListener('change', e => { if (S.res) S.res.coachId = +e.target.value || null; });
 
   // ---------------------------------------------------------------- Werte je Spieler (Level, R, Memory, Potentials)
-  // Vorbelegung aus dem Kader des offenen CC-Profils; sonst Standardwerte (Level 80, R6, ohne Memory/Potentials) = Schätzung
+  // Vorbelegung aus dem Kader des offenen CC-Profils, nie aus dem geteilten Konto von jemand anderem: Das Team landet in deinem (toMine in cc/scantake.js). Sonst Standardwerte (Level 80, R6, ohne Memory/Potentials) = Schätzung
   function ccRoster() {
     const pr = ls.get('hfh-cc-sim-v1:profiles', null), cur = ls.get('hfh-cc-sim-v1:prof', null);
-    const p = pr && ((cur && pr[cur]) || pr.mine); return (p && p.roster) || {};
+    const a = ls.get('hfh-cc-sim-v1:accounts', null) || {}, l = (Array.isArray(a.list) ? a.list : []).filter(Boolean), c = l.find(x => x.id === a.cur), ich = c && c.com && (l.find(x => x.id === c.com.prev && !x.com) || l.find(x => !x.com));
+    const mein = ich ? (a.data || {})[ich.id] : pr && pr.mine, p = pr && (cur && cur !== 'mine' && pr[cur] || mein); return (p && p.roster) || {};
   }
   const teamIds = () => { const r = S.res; if (!r) return []; const ids = []; ['L', 1, 2, 3, 4, 5, 6].forEach(p => { const s = r.slots.find(x => x.pos === p); if (s && s.id) ids.push(s.id); }); r.bench.forEach(b => { if (b.id && !ids.includes(b.id)) ids.push(b.id); }); return ids; };
   function prefill() {

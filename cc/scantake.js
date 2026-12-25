@@ -108,12 +108,13 @@
     const q = document.getElementById('qtDlg'); if (q) q.close();   // die schnelle Suche läge sonst über dem Team, das jemand gerade geöffnet hat
     if (HFH.soonOff) HFH.soonOff();   // „Bald in Global“ (oder „Lädt …“ dafür) läge sonst über dem Team, und nichts würde gespeichert
     if (h.src === 'me') return takeHub(A, h);
-    // Ein eigenes Team aus dem Scanner gehört nicht zu dem geteilten Konto von jemand anderem. Fehlt dir eine der Karten, ist es ein fremdes (Gast): Es behält seine Werte, und nichts davon zählt als deins
+    // Ein eigenes Team aus dem Scanner gehört nicht zu dem geteilten Konto von jemand anderem. Fehlt dir eine der Karten, ist es ein fremdes (Gast): Nichts davon zählt danach
+    // als deins. Wie auf „Meine Karten“ fehlen dir N- und R-Karten nur, wenn du sie abgewählt hast oder der Haken dafür aus ist. Wen du hast, der spielt mit deinen Werten
     if (A.S.prof === 'mine' && A.accCur().com) toMine(A);
-    const {S} = A, vals = h.vals || {}, eigen = S.prof === 'lab' ? null : A.ownIds(S.profiles.mine), ids = NR.map(p => (h.team.slots || {})[p]).concat(h.team.libero, h.team.bench || []).map(Number).filter(id => id && A.ch(id)), gast = !!eigen && ids.some(id => !eigen.has(id));
+    const {S} = A, vals = h.vals || {}, eigen = S.prof === 'lab' ? null : A.ownIds(S.profiles.mine), ids = NR.map(p => (h.team.slots || {})[p]).concat(h.team.libero, h.team.bench || []).map(Number).filter(id => id && A.ch(id)), gast = !!eigen && ids.some(id => !eigen.has(id) && !nrDa(A, id));
     const mk = id => {
       id = +id; if (!id || !A.ch(id)) return null;
-      const r = !gast && S.roster && S.roster[id], v = vals[id];
+      const r = (!gast || eigen.has(id) || nrDa(A, id)) && S.roster && S.roster[id], v = vals[id];
       const pl = r ? A.clone(r) : A.PL(id); delete pl.fresh;
       if (v) applyVals(A, pl, v);
       A.fixRes(pl); return pl;
@@ -126,6 +127,8 @@
     if (h.run && NR.every(p => T.slots[p])) simAndImprove(A, note);
     return true;
   }
+  const nrDa = (A, id) => { const c = A.ch(id), o = A.S.profiles.mine.own || {}, L = A.ownList(); if (!c || !/^[NR]$/.test(c.rarity) || [...(o.off || []), ...((L && L.off) || [])].map(Number).includes(id)) return false;
+    try { return (JSON.parse(localStorage.getItem('hfhme:prefs')) || {}).nr !== false; } catch (e) { return true; } };
   // Nur die Aufstellung: mk(id) macht aus einer Karte einen Spieler
   function plain(A, t, mk) {
     const T = A.emptyTeam();

@@ -154,7 +154,7 @@
   };
   // Was ein eingelesener Mitschnitt ganz ersetzt. own.game = wann zuletzt eingelesen wurde.
   const IMPORT = ["roster", "pots", "own", "coaches", "cheer", "coll", "bstar", "gallery", "coachCfg"], game = v => isObj(v.own) && +v.own.game || 0;
-  const parts = tabs("teams", byName(ccCore), { roster: rec({}), coaches: byId(e => e.uid), pots: rec({ list: pieces }), own: rec({ chars: set, mems: rec({}) }), cheer: rec({ list: byId(e => e.id) }), coll: rec({ lv: rec({}) }), bstar: rec({}), coachCfg: quiet, presets: rec({}, byName()) });
+  const parts = tabs("teams", byName(ccCore), { roster: rec({}), coaches: byId(e => e.uid), pots: rec({ list: pieces }), own: rec({ chars: set, mems: rec({}), seit: rec({}, high) }), cheer: rec({ list: byId(e => e.id) }), coll: rec({ lv: rec({}) }), bstar: rec({}), coachCfg: quiet, presets: rec({}, byName()) });
   const profile = { ok: isObj, d: parts.d, m(b, x, y, c) {
     const was = b && isObj(b.own) && has(b.own, "game") ? b.own.game : tiny(0), read = v => tiny(game(v)) !== was, sum = v => { const o = {}; for (const f of IMPORT) if (f !== "own" && has(v, f)) o[f] = v[f]; return o; };
     // Hat eine Seite das Spielkonto neu eingelesen, gilt dieser Teil ganz von ihr (von beiden: der spätere Mitschnitt), sonst Feld für Feld
@@ -282,13 +282,15 @@
   // andere wartet in rest, bis der Simulator sie in ihren Account einträgt. b von vor dem 25.12.2026 = {chars: […]}, da stand noch nicht dabei, wessen Karten es sind
   const OWN = "hfh:own", owned = v => isObj(v) && Array.isArray(v.chars), says = v => { const o = {}; for (const [f, n] of [["off", 0], ["chars", 1]]) for (const id of isObj(v) && Array.isArray(v[f]) ? v[f] : []) o[id] = n; return o; };
   const lists = (v, acc) => { const o = {}; for (const id in v.rest || {}) o[id] = says(v.rest[id]); if (owned(v)) o[v.acc || acc] = says(v); return o; }, all = rec({}, rec({}, raw));
+  // seit = wann jemand die Karte angetippt hat (zeiten() in wiki/lib/besitz.js): von der Seite, deren Wahl gilt
+  const since = (v, q, acc, id, n) => { const s = (v.acc || acc) === q ? v : (v.rest || {})[q]; return s && says(s)[id] === n ? +(isObj(s.seit) ? s.seit[id] : s.t) || 0 : 0; };
   const mine = { ok: isObj, d: v => [v.acc || "", lists(v, "")], m(b, x, y, c) {
     if (!owned(x) || !owned(y)) return owned(x) ? x : y;
     const [me, you] = c.mine ? [x, y] : [y, x]; if (!b && +y.t > +x.t) [x, y] = [y, x];   // beim ersten Login weiß nur die Liste selbst, welche die spätere ist
     const acc = me.acc || you.acc || "", was = !b ? b : Array.isArray(b) ? Object.assign({}, b[1], has(b[1], "") ? { [acc]: b[1][""] } : {}) : acc === (you.acc || acc) ? { [acc]: says(b) } : {};
     const o = all.m(was, lists(x, acc), lists(y, acc), c), to = has(o, acc) ? acc : you.acc || acc, rest = {}, n = Object.assign({}, you, me, { t: Math.max(+x.t || 0, +y.t || 0), acc: to, accT: to === me.acc ? me.accT : you.accT });
-    const put = (z, l) => { z.chars = []; const off = []; for (const id in l) (l[id] ? z.chars : off).push(+id); if (off.length || has(z, "off")) z.off = off; return z; };
-    for (const id in o) if (id !== to) rest[id] = put({}, o[id]); put(n, o[to]); if (!to) delete n.acc; if (Object.keys(rest).length) n.rest = rest; else delete n.rest; return n;
+    const put = (z, l, q) => { const seit = {}; for (const id in l) { const t = Math.max(since(x, q, acc, id, l[id]), since(y, q, acc, id, l[id])); if (t) seit[id] = t; } if (isObj(x.seit) || isObj(y.seit)) z.seit = seit; else delete z.seit; z.chars = []; const off = []; for (const id in l) (l[id] ? z.chars : off).push(+id); if (off.length || has(z, "off")) z.off = off; return z; };
+    for (const id in o) if (id !== to) rest[id] = put({}, o[id], id); put(n, o[to], to); if (!to) delete n.acc; if (Object.keys(rest).length) n.rest = rest; else delete n.rest; return n;
   } };
   // Heißt ein Account hier ab jetzt anders (ids aus ccPair), heißt er auch in „Meine Karten“ so
   const cardsAs = (t, ids) => { const v = value(t), id = q => has(ids, q) ? ids[q] : q, rest = {}; if (!ids || !owned(v) || !v.acc) return t; for (const q in v.rest) rest[id(q)] = v.rest[q]; return J(Object.assign({}, v, { acc: id(v.acc) }, v.rest ? { rest } : {})); };

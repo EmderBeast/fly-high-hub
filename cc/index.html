@@ -10388,7 +10388,7 @@ HFH.POT_GUIDE = {date: '18.12.2026', ver: '4.63.308', tieN: 0, groups: {"Power":
 // off() if the note was closed or, with 'still' and 'soft' (it works without them too, the note goes away by itself), if a download failed
 // ('still': also if there is no answer for 20 seconds). HFH.need.close(own): the note over the page that was opened with this last argument is not
 // wanted any more, it goes away without again() and off(). HFH.lazy(key, low, true) starts a hanging download anew.
-HFH.lazy = (function () { const files = {POT_WHY: 'data/potguide_why.2bd3780fff.js', CHANGELOG: 'data/changelog.b36355068b.js', P3D: 'data/play3d.bee74717c6.js', SOON_X: 'data/soon_extra.0eddfca6a9.js', X_UI: 'data/ui.2b65dec125.js', X_CSS: 'data/style.b8ef3f1f26.css', X_PLAY: 'data/play.5f971f2ae9.js', X_WHY: 'data/why.7f6ce15541.js', X_TIER: 'data/tierlisten.9d59b64434.js', X_GUIDE: 'data/guide.277c057663.js', X_FIT: 'data/fit.f1c3b50652.js', X_READ: 'data/potread.6d2740ffba.js', X_SOON: 'data/soon.dbf6c9d7a9.js'}, jobs = {};
+HFH.lazy = (function () { const files = {POT_WHY: 'data/potguide_why.2bd3780fff.js', CHANGELOG: 'data/changelog.b36355068b.js', P3D: 'data/play3d.bee74717c6.js', SOON_X: 'data/soon_extra.0eddfca6a9.js', X_UI: 'data/ui.8e5985c1ab.js', X_CSS: 'data/style.b8ef3f1f26.css', X_PLAY: 'data/play.5f971f2ae9.js', X_WHY: 'data/why.7f6ce15541.js', X_TIER: 'data/tierlisten.9d59b64434.js', X_GUIDE: 'data/guide.277c057663.js', X_FIT: 'data/fit.f1c3b50652.js', X_READ: 'data/potread.6d2740ffba.js', X_SOON: 'data/soon.dbf6c9d7a9.js'}, jobs = {};
   // the file is not there (404): for about a minute after an update the servers answer from the old and the new version in turn, so ask twice more.
   // Still not there: since this page was opened a newer one went online, with new file names (e.old: load the page again)
   const get = (k, o, more = 2) => fetch(files[k], o).then(r => { if (r.ok) return r.text(); const e = new Error('load ' + k); e.old = r.status === 404;
@@ -14627,6 +14627,7 @@ function accountImport(o) {
     // 24.12.2026 (hub only): only the capture may take cards away, it holds every one. A scan file can leave out the cards below a level, so whoever counted before stays
     const keep = full ? [] : [...ownIds(pr)].filter(id => ch(id) && !own.has(id)), gone = full ? Object.keys(pr.roster).map(Number).filter(id => ch(id) && !own.has(id)) : [];
     pr.own.chars = [...keep, ...own]; pr.own.off = [...new Set([...(pr.own.off || []).map(Number), ...gone])].filter(id => !pr.own.chars.includes(id));
+    delete pr.own.seit;   // when a card was tapped stands in the list of the Hub
     if (full && !accCur().com && (L || !OWNL.roh())) OWNL.ausSpiel(own, S.accounts.cur, +o.t || Date.now()); else if (L) OWNL.sage([...own], []);
     // from the game: the player lists of "Mein Account" now offer only these cards (ownFromGame, pickOwnOn)
     if (own.size) { pr.own.game = Date.now(); pr.own.gameRar = RARS.filter(r => rs.has(r)); }

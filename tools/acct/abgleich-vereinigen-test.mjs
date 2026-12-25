@@ -54,6 +54,9 @@ fall("Meine Karten ohne gemeinsamen Stand: vereinigt", "hfh:own", undefined, o(1
   for (const [was, b] of [["hier und dort ein anderer Account offen", B], ["ohne gemeinsamen Stand", undefined]]) { const x = eins("hfh:own", b, hier, dort, true).aus, y = eins("hfh:own", b, dort, hier, false).aus;
     ok(x.acc === "a1" && J(x.chars) === "[1,2,4]" && J(x.rest) === J({ a2: { chars: [50, 51] } }) && x.accT === undefined && y.acc === "a2" && J(y.chars) === "[50,51]" && J(y.rest) === J({ a1: { chars: [1, 2, 4], off: [9] } }) && y.accT === 7, `Meine Karten, ${was}: keine Karte weg, keine gemischt · ${J(x)} · ${J(y)}`); }
   const z = eins("hfh:own", dort, L("a1", [1], []), { ...dort, rest: { a1: { chars: [8], off: [] } } }, true).aus; ok(z.acc === "a1" && J(z.chars) === "[1,8]" && !z.rest, "was für einen Account schon wartet, kommt zu seiner Liste, sobald er sie zeigt (die von a2 steht dann im Profil des Simulators) · " + J(z));
+  // Wann eine Karte angetippt wurde, kommt von der Seite, deren Wahl gilt: Sonst hielte der nächste Login dort alte Fehltipps fest oder nähme neue weg
+  const S1 = L("a1", [1, 5], [], { seit: { 1: 10, 5: 90 } }), S2 = L("a1", [1], [2], { seit: { 1: 30, 2: 70 } }), S3 = eins("hfh:own", L("a1", [1, 2], [], { seit: {} }), S1, S2, true).aus, S4 = eins("hfh:own", L("a1", [1, 2], [], { seit: {} }), S2, S1, false).aus;
+  ok(J(S3.chars) === "[1,5]" && J(S3.seit) === J({ 1: 30, 2: 70, 5: 90 }) && J(S4.seit) === J(S3.seit), "Meine Karten: Wann angetippt wurde, wandert mit der Wahl, auf beiden Seiten gleich · " + J(S3.seit));
   // Ein Gerät mit der Fassung von vor dem 25.12.2026 hat als gemeinsamen Stand nur die Prüfwerte der Karten
   const alt = w.HFHAccount._mine({ v: "x", t: "y", chars: [1, 2, 3] }, L("a1", [1, 2], []), L("a1", [1, 2, 3, 4], [])); ok(J(alt.chars) === "[1,2,4]", "gemeinsamer Stand von einer älteren Fassung: Was hier weg ist, bleibt weg · " + J(alt)); }
 const p = (...ids) => ids.map(id => ({ id, t: "Pin " + id }));
