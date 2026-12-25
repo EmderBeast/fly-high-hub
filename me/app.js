@@ -94,7 +94,8 @@
   // Greift mit der Karte jemand anders an als heute? „ · Hauptangreifer Bokuto ScF“
   const neuAn = (r, alt) => { const da = new Set(alt ? HFHSave.angreifer(alt).map(a => a[0]) : []), n = HFHSave.angreifer(r).map(a => a[0]).filter(id => !da.has(id)); return n.length ? ' · ' + T('Hauptangreifer ', 'main scorer ') + n.map(name).map(esc).join(', ') : ''; };
   // Team an den CC-Simulator geben (dieselbe Übergabe wie der Team-Scanner, cc/scantake.js). Mit id und best nimmt er das gemessene Team samt Potentials,
-  // Memories, Wechseln und Coach; die Aufstellung daneben ist die Rückfallebene. opt.duel = Teams gegeneinander stellen, opt.more = das zweite, opt.reg = Region, opt.back = Adresse für „Zurück“
+  // Memories, Wechseln und Coach; die Aufstellung daneben ist die Rückfallebene. opt.duel = Teams gegeneinander stellen, opt.more = das zweite, opt.reg = Region, opt.back = Adresse für „Zurück“,
+  // opt.full = fertiges Team aus der Teamsuche gegen opt.opp, opt.fest = eigene Werte nicht einsetzen (die Suche hat „alles voll“ gerechnet)
   function toCC(r, label, opt = {}) {
     // Ein Grundteam (tak, me/sparen.js) ist für genau einen Boss gebaut (opt.opp): q sagt, wo der Simulator das gemessene Team samt Ausrüstung findet
     // (steht es dort nicht: aus), statt, wer für wen einspringt.
@@ -104,7 +105,7 @@
       return Object.assign({ name, sp: r.best, from: r.jp ? 'jp' : undefined, fehlt: O ? [...new Set(r.s.concat(bank, r.li))].filter(id => id && !O.has(id)) : undefined, team: { slots, libero: r.li || null, bench: bank, subs, coach: null } },
         r.tak ? { q: r.q, aus: r.aus, tak: r.tak, statt: Object.fromEntries((r.ers || []).map(([weg, da]) => [weg, da])) } : { pt: r.id }); };
     // sessionStorage: nur für den Simulator in diesem Tab. Aus dem localStorage nahm es ein anderer Tab, in dem er schon offen war (24.12.2026)
-    try { sessionStorage.setItem('hfh:scan:handoff', JSON.stringify(Object.assign({ v: 2, t: Date.now(), src: 'me', reg: opt.reg || P.reg, run: true, est: 0, vals: {}, opp: opt.opp }, one(r, label || 'For you'), opt.duel ? { duel: 1, back: opt.back } : {}, opt.more ? { more: [one(opt.more.r, opt.more.name)] } : {}))); } catch (e) {}
+    try { sessionStorage.setItem('hfh:scan:handoff', JSON.stringify(Object.assign({ v: 2, t: Date.now(), src: 'me', reg: opt.reg || P.reg, run: true, est: 0, vals: {}, opp: opt.opp }, one(r, label || 'For you'), opt.duel ? { duel: 1, back: opt.back } : {}, opt.full ? { full: opt.full, fest: opt.fest } : {}, opt.more ? { more: [one(opt.more.r, opt.more.name)] } : {}))); } catch (e) {}
     toast(opt.more ? T('Teams gehen an den CC-Simulator …', 'Sending the teams to the CC simulator …') : T('Team geht an den CC-Simulator …', 'Sending the team to the CC simulator …'));
     setTimeout(() => go('#cc/lineup'), 300);
   }
@@ -141,10 +142,10 @@
     // CC
     h += `<h2>🏐 ${T('Deine besten Club-Contest-Teams', 'Your best Club Contest teams')}</h2>`;
     if (cp.best) {
-      h += `<div class="box hi" id="ccBest">${bossBox(cp.best, O)}</div>`;
+      h += `<div class="box hi" id="ccBest">${bossBox(cp.best, O)}</div><div id="finder"></div>`;
       if (cp.alt.length) h += `<details class="more"><summary>${T('Andere Teams, die du schon stellen kannst', 'Other teams you can already field')}</summary>${cp.alt.map((r, i) => `<div class="box"><div class="row"><b>${pc(r.v)}</b><span class="muted small">${T('Bestteam von', 'best team of')} ${esc(name(r.id))}${jpNote(r) && ' · ' + jpNote(r)}</span><span class="sp"></span><button type="button" class="btn sm" data-cc="alt${i}">▶ CC</button></div>${teamHtml(r.s, r.e, r.li, O, { bench: r.bank })}</div>`).join('')}</details>`;
     } else {
-      h += `<div class="box"><p>${T('Mit deinen Karten geht noch keins der gemessenen Teams auf, auch nicht mit Ersatz. Am nächsten dran:', 'Your cards do not complete any of the measured teams yet, not even with stand-ins. Closest:')}</p>${cp.close.map((r, i) => `<div class="box"><div class="row"><b>${pc(r.v)}</b>${r.nur ? `<span class="small">${T('gegen', 'vs')} ${OPP[r.nur]}</span>` : ''}<span class="warn small">${T('fehlt', 'missing')}: ${r.miss.map(name).join(', ')}</span>${jpNote(r) && `<span class="muted small">${jpNote(r)}</span>`}<span class="sp"></span><button type="button" class="btn sm" data-cc="close${i}">▶ CC</button></div>${teamHtml(r.s, r.e, r.li, O, { bench: r.bank })}</div>`).join('')}</div>`;
+      h += `<div id="finder"></div><div class="box"><p>${T('Mit deinen Karten geht noch keins der gemessenen Teams auf, auch nicht mit Ersatz. Am nächsten dran:', 'Your cards do not complete any of the measured teams yet, not even with stand-ins. Closest:')}</p>${cp.close.map((r, i) => `<div class="box"><div class="row"><b>${pc(r.v)}</b>${r.nur ? `<span class="small">${T('gegen', 'vs')} ${OPP[r.nur]}</span>` : ''}<span class="warn small">${T('fehlt', 'missing')}: ${r.miss.map(name).join(', ')}</span>${jpNote(r) && `<span class="muted small">${jpNote(r)}</span>`}<span class="sp"></span><button type="button" class="btn sm" data-cc="close${i}">▶ CC</button></div>${teamHtml(r.s, r.e, r.li, O, { bench: r.bank })}</div>`).join('')}</div>`;
     }
     // Karte mit dem größten Gewinn
     h += `<h2>💎 ${T('Diese Karte bringt dir am meisten: Club Contest', 'This card helps you most: Club Contest')}</h2>`;
@@ -163,6 +164,7 @@
     h += `<p class="small muted" style="margin-top:22px">${T('Stand', 'Data')}: ${ccStand()} · Peak ${stand(D.peak.date)}.</p>`;
     el.innerHTML = h;
     el._plan = cp;
+    finder();
   }
   // ---- CC mit Ersatz: je Boss-Typ ein eigenes Team aus deinen Karten (me/sparen.js, strongest). Vorgewählt ist der Boss dieser Woche, den kennt die Seite nur in Global
   let bossTab = null;
@@ -171,6 +173,16 @@
   // Wer fehlt, und wer spielt dafür? ers = [[wer fehlt, wer dafür spielt (0 = niemand), was vom Wert bleibt], …], was am meisten kostet, zuerst
   const ersatzTxt = ers => T('Diese Karten fehlen dir, dafür spielt der beste Ersatz, den du hast: ', 'You are missing these cards, the best stand-in you own plays instead: ') + ers.slice().sort((a, b) => a[2] - b[2]).map(([raus, rein, f]) => { const k = (1 - f) * 100, wie = k >= 0.5 ? T(`kostet etwa ${pc(Math.round(k))}`, `costs about ${pc(Math.round(k))}`) : T('kostet fast nichts', 'costs next to nothing');
     return rein ? T(`${esc(name(rein))} statt <b>${esc(name(raus))}</b> (${wie})`, `${esc(name(rein))} for <b>${esc(name(raus))}</b> (${wie})`) : T(`niemand statt <b>${esc(name(raus))}</b> (${wie})`, `nobody for <b>${esc(name(raus))}</b> (${wie})`); }).join(', ') + '.';
+  // Die Teamsuche (me/finder.js) bekommt die Karten, die Skill-Stufen und die Teams aus der Liste, gegen den Boss, der hier gewählt ist
+  function finder() {
+    const { O, src } = owned(), r = ($('#pg-for-you')._plan || {}).best, I = saveInputs();
+    HFHMeFinder.zeig($('#finder'), A, { reg: P.reg, O: HFHSave.zaehlt(D, P.reg, O), sicher: new Set([...src.mine, ...src.cc]), sk: I.sk, boss: r && r.boss ? OPP[bossWahl(r)].toLowerCase() : '', liste: r && r.boss, waehle: r && r.boss ? neuerBoss : null });
+  }
+  // Boss-Typ gewählt, in der Liste oder in der Suche: Beide zeigen ihn, und der Fokus bleibt in dem Kasten, der oben steht
+  function neuerBoss(o) {
+    const pl = $('#pg-for-you')._plan, box = $('#ccBest'); bossTab = o; if (!pl || !pl.best || !pl.best.boss || !box) return;
+    box.innerHTML = bossBox(pl.best, owned().O); finder(); const k = (box.classList.contains('zweite') && $('#finder [data-fgeg].on')) || box.querySelector(`[data-boss="${o}"]`); if (k) k.focus();
+  }
   function bossBox(r, O) {
     const o = bossWahl(r), t = r.boss[o], w = wochenBoss(), viel = Object.values(r.boss).some(x => (x.ers || []).length > 3);
     return `<div class="row"><div><div class="big">${pc(r.v)}</div><div class="small muted">${T('der Punkte des stärksten Teams', 'of the strongest team’s points')} (${P.reg === 'jp' ? 'JP' : 'Global'}, ${T('Mittel der vier Boss-Typen', 'average of the four boss types')})</div></div></div>
@@ -312,7 +324,7 @@
   function saveInputs(srv = P.reg) {   // srv: „Welche SP?“ fragt immer nach Global, das Auswahl-Banner gibt es nur dort
     const { O, n } = owned();
     // Skill-Stufen (Resonanz): aus dem Konto-Mitschnitt, sonst aus "Mein Account" im CC-Simulator
-    const pr = ls.get('hfh-cc-sim-v1:profiles', null), sk = HFHSave.rosterSk(pr && pr.mine && pr.mine.roster);
+    const pr = ls.get('hfh-cc-sim-v1:profiles', null), sk = HFHSave.rosterSk(pr && pr.mine && pr.mine.roster, D.cards);
     let peakF = null, ccF = null;
     const cap = kontoCap || ls.get('hfh:konto:cap:peak', null);
     if (cap && window.HFHKonto && HFHKonto.formations) {
@@ -754,7 +766,7 @@
     const cc = e.target.closest('[data-cc]'); if (cc) { const pl = $('#pg-for-you')._plan; if (!pl) return; const k = cc.dataset.cc;
       if (k === 'boss') { const o = bossWahl(pl.best); toCC(pl.best.boss[o], T('Für dich', 'For you'), { opp: pl.best.boss[o].best }); return; }
       const r = /^alt/.test(k) ? pl.alt[+k.slice(3)] : pl.close[+k.slice(5)]; if (r) toCC(r, T('Für dich', 'For you') + ' · ' + name(r.id), r.nur ? { opp: r.best } : {}); return; }
-    const bs = e.target.closest('[data-boss]'); if (bs) { const pl = $('#pg-for-you')._plan, box = $('#ccBest'); bossTab = bs.dataset.boss; if (pl && pl.best && pl.best.boss && box) { box.innerHTML = bossBox(pl.best, owned().O); box.querySelector(`[data-boss="${bossTab}"]`).focus(); } return; }
+    const bs = e.target.closest('[data-boss]'); if (bs) { neuerBoss(bs.dataset.boss); return; }
     const js = e.target.closest('[data-jps]'); if (js) { jpSort = js.dataset.jps; renderJp(); return; }
     const review = e.target.closest('[data-review]');
     if (review && cur === 'club' && boardDownload?.account) {
