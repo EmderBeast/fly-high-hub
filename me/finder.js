@@ -29,8 +29,9 @@
     klasse = (id, s) => { const voll = A.card(id)[1] === 'R' ? 9 : 14; return Math.max(0, Math.min(5, Math.round((summe(s) - 4) / (voll - 4) * 5))); };
   // Passt ein altes Ergebnis noch zu den Karten von heute?
   const zeichen = s => {
-    const m = mein(), t = JSON.stringify([Object.keys(s).sort((a, b) => a - b).map(id => { const q = s[id]; return typeof q === 'number' ? [id, q] : [id, q.lv, q.stars, q.skill, q.memory, q.pot]; }),
-      [...K.sicher].map(Number).sort((a, b) => a - b).map(id => { const q = (m.roster || {})[id] || {}; return [id, q.lv || 80, q.stars]; }), m.cheer, m.coll, m.bstar]);
+    // Was der Simulator beim ersten Öffnen von selbst anlegt (keine Cheers, Sammlung auf 0), ist dasselbe wie nichts
+    const m = mein(), ch = ((m.cheer || {}).list || []).filter(c => c.own), co = m.coll || {}, t = JSON.stringify([Object.keys(s).sort((a, b) => a - b).map(id => { const q = s[id]; return typeof q === 'number' ? [id, q] : [id, q.lv, q.stars, q.skill, q.memory, q.pot]; }),
+      [...K.sicher].map(Number).sort((a, b) => a - b).map(id => { const q = (m.roster || {})[id] || {}; return [id, q.lv || 80, q.stars || 0]; }), ch.length ? [m.cheer.on, ch, m.cheer.slots] : 0, co.def || 0, Object.entries(co.lv || {}), !!co.scan, Object.entries(m.bstar || {})]);
     let h = 5381; for (let i = 0; i < t.length; i++) h = Math.imul(h, 33) ^ t.charCodeAt(i); return (h >>> 0).toString(36);
   };
   const woche = () => { const w = K.reg === 'gl' ? A.week() : null, b = w && BOSS.find(b => b[0] === w.opp); return b ? { b, schule: w.school } : null; };
@@ -196,7 +197,8 @@
     // Sammlungs-Bonds), sk (Map Karte -> Summe der Skill-Stufen), boss (Boss-Typ aus dem Kasten darüber oder leer), liste ({r, p, q, b}: die Teams aus der Liste), waehle (stellt den Boss-Typ für beide Kästen um)}
     zeig(el, app, konto) {
       if (!el) { if (lauf) abbrechen(); ort = null; return; }
-      const neu = ort !== el; A = app; ort = el; const alt = K; K = konto; if (alt && alt.reg !== K.reg) { gegner = null; if (lauf) abbrechen(); }
+      const neu = ort !== el; A = app; ort = el; const alt = K; K = Object.assign({}, konto, { O: new Set([...konto.O].filter(id => A.D.cards[id])) });   // Karten, die me/data.js noch nicht kennt, zählen nicht mit
+      if (alt && alt.reg !== K.reg) { gegner = null; if (lauf) abbrechen(); }
       if (neu) { el.addEventListener('click', klick); el.addEventListener('change', x => { if (x.target.matches('[data-fart]')) { merken(m => { m.art = x.target.value; }); malen(); } else if (x.target.matches('[data-ftrick]')) { merken(m => { m.trick = x.target.checked; }); malen(); } }); }
       malen(); if (window.HFHMeFinder.los) { window.HFHMeFinder.los = false; if (genug()) suchen(); }
     }
