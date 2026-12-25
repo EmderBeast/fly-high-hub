@@ -390,6 +390,8 @@ const CASES = [
   [["is Bokuto school festival resonance bugged", "is bokuto r2 bugged", "ist Bokutos R4 kaputt"], { 1: [R("Is the resonance of Bokuto (School Festival) bugged")] }],
   [["how does Bokuto scf R2 work", "what does bokuto r4 do", "what does R4 of Bokuto beach do", "is Bokuto UR resonance bugged"], {}, [R("Is the resonance of Bokuto")]],
   [["what level do bonds have", "why is my bond only level 1", "how is the bond level calculated", "wie erhöhe ich die Bond Stufe"], { 1: [R("How do I raise the level of a deployment bond")] }],
+  [["which bond should i level first", "which bonds should I upgrade first", "welchen Bond soll ich zuerst leveln"], { 1: ["What do bond stars bring"], 2: [R("How do I raise the level of a deployment bond")] }],
+  [["which bonds increase spike power", "welche Bonds verbessern die Annahme"], {}, ["What do bond stars bring", R("How do I raise the level of a deployment bond")]],
   [["what score do top players have", "what score do the best clubs get", "how much points per week do top players make", "how many points does a top 10 club have"], { 1: [SCORE] }],
   [["Kenma memory Korai", "kenma memory korai good?", "Kenma memory on Korai"], { 3: [R("Can I put a memory on a player of another position")] }],
   [["how does promote work", "can't promote my card", "karte befördern sterne"], { 2: [R("How much EXP, gold")] }],
