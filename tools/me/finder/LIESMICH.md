@@ -84,14 +84,14 @@ Fünf Zufallskonten gegen alle vier Boss-Typen, 3.000 Matches je Suche, danach 4
 
 Der Grund: Die Liste geht von voll ausgebauten Karten aus und tauscht nur, wer fehlt. Mit einer Kopie je SP lohnt sich oft ein anderer Hauptangreifer. Nachmessen: `TRICK=1 node tools/me/finder/messen.cjs gl 3000`.
 
-**Peak (25.12.2026):** dieselben fünf Konten in Global, 5.000 Matches je Suche, danach 400 frische Matches je Stufe. Siegquote über alle vier Stufen Gegner:
+**Peak (25.12.2026, Simulator 4.63.327):** dieselben fünf Konten in Global, 5.000 Matches je Suche, danach 400 frische Matches je Stufe. Siegquote über alle vier Stufen Gegner:
 
 | Global | Team aus der Liste | Suche |
 |---|---|---|
-| Angriff und Abwehr der fünf Konten (zehn Paare) | 41 % | 58 % |
-| alle Karten, voll ausgebaut | 74 % | 74 % (dasselbe Team) |
+| Angriff und Abwehr der fünf Konten (zehn Paare) | 45 % | 63 % |
+| alle Karten, voll ausgebaut | 72 % | 72 % |
 
-In zwei von zehn Fällen blieb es beim Team aus der Liste, schwächer war die Suche nie. Eine Suche dauert mit vier Workern 20 bis 30 Sekunden. Nachmessen: `SPIEL=peak node tools/me/finder/messen.cjs gl`.
+In neun von zehn Fällen fand die Suche ein stärkeres Team, einmal ein gleich starkes. Eine Suche dauert mit vier Workern 20 bis 30 Sekunden. Nachmessen: `SPIEL=peak node tools/me/finder/messen.cjs gl`.
 
 ## Welche neue Karte bringt am meisten? (25.12.2026)
 
