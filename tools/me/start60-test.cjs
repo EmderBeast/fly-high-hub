@@ -42,8 +42,25 @@ const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; ch
   // ---- Beim nächsten Mal ohne Fragen
   await p.reload(); const me2 = await rahmen(/\/me\//); await me2.waitForSelector('.finder [data-fcc]'); ok(await me2.locator('[data-start]').count() === 0 && /Peak/.test(await me2.evaluate(() => document.querySelector('#pg-for-you h2').textContent)), 'Beim nächsten Besuch steht das Team gleich da, in der gewählten Reihenfolge');
 
+  // ---- Im CC-Simulator öffnen und zurück: Der Simulator legt dabei „Mein Account“ an, das Ergebnis bleibt gültig
+  await me2.click('.finder [data-fcc]'); const cc = await rahmen(/\/cc\//); await cc.waitForFunction(() => { try { return Object.keys(JSON.parse(localStorage.getItem('hfh-cc-sim-v1:profiles')).mine.roster).length > 20; } catch (e) { return false; } }, null, { timeout: 60000 });
+  await p.goto(BASE + '/index.html#me/for-you'); await p.reload(); const me4 = await rahmen(/\/me\//); await me4.waitForSelector('.finder [data-fcc]'); ok(!/haben sich seitdem geändert/.test(await me4.locator('#finder').innerText()), 'Nach dem Besuch im CC-Simulator gilt das Ergebnis weiter');
+
+  // ---- Mitten in den Fragen zu „Meine Karten“: Im Hintergrund wird nicht gesucht, und die angetippten Karten bleiben
+  const leer = () => p.evaluate(() => { for (const k of ['hfh:own', 'hfh:own:push', 'hfhme:prefs', 'hfhme:finder', 'hfh-cc-sim-v1:profiles']) localStorage.removeItem(k); });
+  await leer(); await p.reload(); const me5 = await rahmen(/\/me\//); await me5.click('.st [data-reg="jp"]'); await me5.click('[data-start="cc"]'); await me5.waitForSelector('[data-start-karte]'); const nurJp = await me5.evaluate(() => { const alle = [...document.querySelectorAll('[data-gr="SP"] [data-start-karte]')].map(q => +q.dataset.startKarte), da = HFHSave.zaehlt(HFHME, 'gl', new Set(alle)); return alle.find(id => !da.has(id)); });
+  await me5.click(`[data-start-karte="${nurJp}"]`); await me5.click(`[data-start-karte="${sp[0]}"]`); await me5.click('[data-start-zurueck]'); await me5.click('.st [data-reg="gl"]'); await me5.click('[data-start="cc"]'); await me5.waitForSelector('[data-start-karte]');
+  const zahl = await me5.evaluate(() => [document.querySelector('.st-fuss .small').textContent, document.querySelectorAll('[aria-pressed="true"].pk-card').length]); ok(parseInt(zahl[0], 10) === zahl[1], `Von Japan auf Global: Es zählt nur, was zu sehen ist (${zahl})`);
+  await me5.evaluate(() => { HFHMeFinder.probe = { matches: 320 }; }); await me5.click('.st-schnell [data-go="#scan/account"]'); const scan = await rahmen(/\/scan\//); await p.waitForTimeout(600); await scan.evaluate(id => { localStorage.setItem('hfh:own', JSON.stringify({ v: 1, t: Date.now(), chars: [id] })); }, sp[1]); await p.waitForTimeout(900);
+  const still = await me5.evaluate(() => document.querySelectorAll('#finder').length); await p.evaluate(() => { location.hash = '#me/for-you'; }); await me5.waitForSelector('.finder [data-fcc]', { timeout: 60000 }); const beide = await lager('hfh:own');
+  ok(still === 0 && beide.chars.includes(sp[0]) && beide.chars.includes(sp[1]) && !beide.chars.includes(nurJp), 'Karten aus dem Scan und die angetippten stehen beide da, gesucht wird erst beim Zurückkommen');
+
+  // ---- Der Browser speichert nichts: Das steht da, und die Auswahl bleibt
+  await leer(); await p.reload(); const me6 = await rahmen(/\/me\//); await me6.click('[data-start="cc"]'); await me6.waitForSelector('[data-start-karte]'); await me6.evaluate(() => { Storage.prototype.setItem = () => { throw new Error('voll'); }; }); await me6.click(`[data-start-karte="${sp[0]}"]`); await me6.click('[data-start-fertig]');
+  ok(/speichert gerade nichts/.test(await me6.locator('#toast').innerText()) && await me6.locator(`[data-start-karte="${sp[0]}"][aria-pressed="true"]`).count() === 1, 'Speicher voll: Die Seite sagt es, die Auswahl bleibt stehen');
+
   // ---- Nur Peak: Club Contest wird nicht ungefragt gerechnet
-  await p.evaluate(() => { for (const k of ['hfh:own', 'hfh:own:push', 'hfhme:prefs', 'hfhme:finder', 'hfh-cc-sim-v1:profiles']) localStorage.removeItem(k); }); await p.reload(); const me3 = await rahmen(/\/me\//); await me3.click('[data-start="peak"]'); await me3.waitForSelector('[data-start-karte]'); await me3.click('[data-start-alle="UR"]'); await me3.click('[data-start-alle="SSR"]'); await me3.click('[data-start-fertig]');
+  await leer(); await p.reload(); const me3 = await rahmen(/\/me\//); await me3.click('[data-start="peak"]'); await me3.waitForSelector('[data-start-karte]'); await me3.click('[data-start-alle="UR"]'); await me3.click('[data-start-alle="SSR"]'); await me3.click('[data-start-fertig]');
   await me3.waitForSelector('#finder [data-fgo]'); ok(/Peak/.test(await me3.evaluate(() => document.querySelector('#pg-for-you h2').textContent)) && await me3.locator('[data-fstop]').count() === 0, 'Peak gewählt: Peak steht oben, und es läuft keine Suche für Club Contest');
   ok(!fehler.length, 'keine Fehler im Browser' + (fehler.length ? ': ' + fehler.slice(0, 3).join(' | ') : ''));
   await b.close(); srv.close(); console.log(bad ? `\n${bad} Fehler` : '\nAlles gut'); process.exit(bad ? 1 : 0);

@@ -2,6 +2,7 @@
 // me/app.js zeigt die Fragen, solange keine Karten bekannt sind.
 //   HFHMeStart.zeig(el, A)    die Fragen
 //   HFHMeStart.click(A, e)    true, wenn der Klick hierher gehört
+//   HFHMeStart.ende(A, el)    es sind Karten da: Zwischenstand auflösen und suchen lassen. false = die Seite ist gerade nicht zu sehen, dann erst beim Zurückkommen
 // Zwischenstand: A.P.start = {s: Schritt 1 oder 2, w: [Karten]}, damit nach einem Neuladen nichts weg ist. Erst am Ende landen die Karten in „Meine Karten“
 // (hfh:own), vorher zählt nichts als Besitz. Die Spielart steht in A.P.modus: Was gewählt ist, steht auf „Für dich“ oben.
 // Aussehen: me/start.css. Test: node tools/me/start60-test.cjs
@@ -16,8 +17,9 @@
     const jp = new Map((rel.chars || []).map(c => [c[0], c[2]])), da = HFHSave.zaehlt(A.D, A.P.reg, new Set(Object.keys(A.D.cards).map(Number))), raus = id => da.has(id) && !(jp.get(id) > heute);
     return Object.keys(A.D.cards).map(Number).filter(id => A.D.cards[id][1] === r && raus(id)).sort((a, b) => p(a) - p(b) || a - b);
   };
-  // SR-Karten hat fast jeder: Sie sind angekreuzt und lassen sich abwählen
-  const wahl = A => { const s = stand(A); if (!s.w) { const da = A.ownedSources(); s.w = [...new Set([...da.mine, ...da.cc, ...karten(A, 'SR')])]; } return new Set(s.w); };
+  // SR-Karten hat fast jeder: Sie sind angekreuzt und lassen sich abwählen. Es zählt nur, was auch zu sehen ist: Nach einem Wechsel auf Global sind Karten, die es nur
+  // in Japan gibt, nicht mehr dabei
+  const wahl = A => { const s = stand(A); if (!s.w) { const da = A.ownedSources(); s.w = [...new Set([...da.mine, ...da.cc, ...karten(A, 'SR')])]; } const zeigbar = new Set(REIHEN.flatMap(r => karten(A, r))); return new Set(s.w.filter(id => zeigbar.has(id))); };
   const merke = (A, S) => { stand(A).w = [...S].sort((a, b) => a - b); A.saveP(); };
 
   function zeig(el, A) {
@@ -61,12 +63,28 @@
     if ((k = q('[data-start-alle]'))) { const r = k.dataset.startAlle, S = wahl(A), L = karten(A, r), alle = L.every(id => S.has(id)); L.forEach(id => alle ? S.delete(id) : S.add(id)); merke(A, S); bleib(A, `[data-start-alle="${r}"]`); return true; }
     if (q('[data-start-zurueck]')) { stand(A).s--; zurueck = true; neu(A); return true; }
     if (q('[data-start-fertig]')) {
-      const alt = A.ls.get('hfh:own', null) || {}, S = wahl(A);
-      A.ls.set('hfh:own', Object.assign({}, alt, { v: 1, t: Date.now(), chars: [...S].filter(id => A.D.cards[id]).sort((a, b) => a - b) }));
-      A.ls.set('hfh:own:push', { t: Date.now() });   // der CC-Simulator übernimmt die Karten beim nächsten Öffnen in „Mein Account“
-      A.again(); window.scrollTo(0, 0); return true;   // jetzt sind Karten da: me/app.js räumt den Zwischenstand weg und lässt gleich suchen
+      if (!eintragen(A, wahl(A))) { A.toast(A.T('Dein Browser speichert gerade nichts, der Speicher ist voll oder gesperrt. Deine Auswahl bleibt hier stehen, solange die Seite offen ist.', 'Your browser is not saving anything right now, its storage is full or blocked. Your selection stays here as long as this page is open.')); return true; }
+      A.again(); window.scrollTo(0, 0); return true;
     }
     return false;
   }
-  window.HFHMeStart = { zeig, click };
+  // Karten nach „Meine Karten“, zu denen, die dort schon stehen. false = der Browser hat nichts gespeichert
+  function eintragen(A, S) {
+    const alt = A.ls.get('hfh:own', null) || {}, chars = [...new Set([...(alt.chars || []).map(Number), ...S])].filter(id => A.D.cards[id]).sort((a, b) => a - b);
+    A.ls.set('hfh:own', Object.assign({}, alt, { v: 1, t: Date.now(), chars })); if (((A.ls.get('hfh:own', null) || {}).chars || []).length !== chars.length) return false;
+    A.ls.set('hfh:own:push', { t: Date.now() }); return true;   // der CC-Simulator übernimmt die Karten beim nächsten Öffnen in „Mein Account“
+  }
+  let wache = null;
+  function ende(A, el) {
+    const f = window.frameElement;
+    if (f && !f.getClientRects().length) {   // jemand tippt gerade in „Meine Karten“ oder scannt ein Bild: nicht im Hintergrund mit einer einzigen Karte suchen
+      if (!wache) { wache = new IntersectionObserver(q => { if (q.some(x => x.isIntersecting)) { wache.disconnect(); wache = null; if (A.cur === 'for-you') A.again(); } }); wache.observe(el); }
+      return false;
+    }
+    // Wer hier schon selbst Karten angetippt hatte und den Rest per Screenshot holt, behält beide
+    const w = A.P.start.w, S = w && wahl(A); delete A.P.start; A.saveP();
+    if (S && [...S].some(id => A.D.cards[id][1] !== 'SR')) eintragen(A, S);
+    window.HFHMeFinder.los = A.P.modus !== 'peak'; return true;
+  }
+  window.HFHMeStart = { zeig, click, ende };
 })();

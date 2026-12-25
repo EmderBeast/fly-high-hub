@@ -115,13 +115,13 @@
   let acct = null;   // {on, user} aus /api/acct/me; konten = Konto-Mitschnitte vom HFH Client (neueste zuerst)
   let konten = null;
   function renderMe() {
+    if (P.start && owned().n && !HFHMeStart.ende(A, $('#pg-for-you'))) return;
     const el = $('#pg-for-you'), { O, n, src } = owned(), reg = P.reg;
     const head1 = `<header class="hero"><h1>${T('Für dich', 'For you')}</h1><p>${T('Aus den Karten, die du hast: deine besten Teams für Club Contest und Peak und die eine Karte, die dir am meisten bringt. Gerechnet mit den besten Teams aus den Simulatoren und dem eigenen Bestteam jeder Karte.', 'From the cards you own: your best teams for Club Contest and Peak, and the one card that helps you most. Worked out with the best teams from the simulators and every card’s own best team.')} ${ersatzSatz()}</p></header>`;
     const srcTxt = [src.mine.size ? T(`${src.mine.size} aus „Meine Karten“`, `${src.mine.size} from “My cards”`) : '', src.cc.size ? T(`${src.cc.size} aus „Mein Account“ im CC-Simulator`, `${src.cc.size} from “My account” in the CC simulator`) : ''].filter(Boolean).join(' · ');
     const imp = importBox();
-    // Noch keine Karten: zwei Fragen (me/start.js). Danach, oder wenn die Karten inzwischen per Screenshot oder Konto kamen, sucht die Seite gleich los
+    // Noch keine Karten: zwei Fragen (me/start.js). Danach, oder wenn die Karten inzwischen per Screenshot oder Konto kamen, sucht die Seite gleich los (ende)
     if (!n) { el._plan = null; HFHMeFinder.zeig(null); HFHMeStart.zeig(el, A); return; }
-    if (P.start) { delete P.start; saveP(); HFHMeFinder.los = P.modus !== 'peak'; }
     const pk = plaene(reg, O), cp = pk.cc;
     let tz = '';
     try {
