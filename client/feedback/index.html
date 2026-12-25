@@ -36,39 +36,36 @@
     <div id="list"></div>
   </div>
 </main>
+<script src="/client/seite.js"></script>
 <script>
 (() => {
-  const $ = s => document.querySelector(s), out = $('#out'), app = $('#app');
+  const { txt, esc, num, when, list, of, rows, get, post, why, login } = HFHSeite, $ = s => document.querySelector(s), out = $('#out'), app = $('#app');
   const KIND = { idea: 'Idee', bug: 'Fehler', other: 'Sonstiges' }, ST = { '': 'Alle', new: 'Neu', read: 'Gelesen', done: 'Erledigt' };
   let filter = 'new', data = null;
-  const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   // "hub:wiki/events" = Seite des Hubs, zum Anklicken. Bei 40 Zeichen ist die Adresse abgeschnitten, ganz steht sie dann im Text
-  const page = p => /^hub:./.test(p) && p.length < 40 ? `<a href="/#${esc(p.slice(4))}" target="_blank" rel="noopener">${esc(p.slice(4))}</a>` : esc(p);
+  const page = v => { const p = txt(v), to = esc(p.slice(4)); return /^hub:./.test(p) && p.length < 40 ? `<a href="/#${to}" target="_blank" rel="noopener">${to}</a>` : esc(p); };
   async function load() {
-    let r; try { r = await fetch('/api/client/feedback' + (filter ? '?status=' + filter : ''), { credentials: 'same-origin' }); } catch (e) { out.textContent = 'Keine Verbindung.'; return; }
-    if (r.status === 403) { out.innerHTML = 'Nur für Emder. <a href="/api/acct/login?back=%2Fclient%2Ffeedback%2F">Mit Discord anmelden</a>, danach kommst du automatisch hierher zurück.'; app.hidden = true; return; }
-    if (!r.ok) { out.textContent = 'Fehler ' + r.status; return; }
-    data = await r.json(); out.hidden = true; app.hidden = false; render();
+    const f = filter, r = await get('/api/client/feedback' + (f ? '?status=' + f : '')); if (f !== filter) return;   // inzwischen ist ein anderer Reiter dran
+    if (r.status === 403) { out.innerHTML = login('/client/feedback/'); out.hidden = false; app.hidden = true; return; }
+    if (!r.ok || !r.data) { out.textContent = why(r); out.hidden = false; return; }
+    data = r.data; out.hidden = true; app.hidden = false; render();
   }
-  async function act(body) {
-    const r = await fetch('/api/client/feedback', { method: 'POST', credentials: 'same-origin', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) });
-    if (!r.ok) alert('Fehler ' + r.status); else load();
-  }
+  async function act(body) { const r = await post('/api/client/feedback', body); if (!r.ok) alert(why(r)); else load(); }
   function render() {
     const c = data.counts || {};
-    $('#tabs').innerHTML = Object.entries(ST).map(([k, v]) => `<button data-f="${k}" aria-pressed="${k === filter}">${v}${k ? ' (' + (c[k] || 0) + ')' : ''}</button>`).join('');
-    $('#list').innerHTML = data.items.length ? data.items.map(x => `<div class="fb ${x.status}">
-      <div class="meta"><span class="k ${esc(x.kind)}">${KIND[x.kind] || x.kind}</span><span>${new Date(x.at).toLocaleString('de-DE')}</span>
+    $('#tabs').innerHTML = Object.entries(ST).map(([k, v]) => `<button data-f="${k}" aria-pressed="${k === filter}">${v}${k ? ' (' + num(c[k]) + ')' : ''}</button>`).join('');
+    $('#list').innerHTML = rows(data.items, x => `<div class="fb ${esc(x.status)}">
+      <div class="meta"><span class="k ${esc(x.kind)}">${esc(of(KIND, x.kind, x.kind))}</span><span>${when(x.at)}</span>
         <span>${x.name ? esc(x.name) : 'ohne Anmeldung'}</span>${x.page ? `<span>Seite ${page(x.page)}</span>` : ''}${x.version ? `<span>v${esc(x.version)}</span>` : ''}
-        <span class="sp"></span>${['new', 'read', 'done'].filter(s => s !== x.status).map(s => `<button data-id="${x.id}" data-s="${s}">${ST[s]}</button>`).join('')}
-        <button data-id="${x.id}" data-note="1">Notiz</button><button data-id="${x.id}" data-del="1">Löschen</button></div>
-      <div class="text">${esc(x.text)}</div>${x.note ? `<div class="note">Notiz (sieht der Nutzer): ${esc(x.note)}</div>` : ''}</div>`).join('') : '<p>Nichts in dieser Liste.</p>';
+        <span class="sp"></span>${['new', 'read', 'done'].filter(s => s !== x.status).map(s => `<button data-id="${num(x.id)}" data-s="${s}">${ST[s]}</button>`).join('')}
+        <button data-id="${num(x.id)}" data-note="1">Notiz</button><button data-id="${num(x.id)}" data-del="1">Löschen</button></div>
+      <div class="text">${esc(x.text)}</div>${x.note ? `<div class="note">Notiz (sieht der Nutzer): ${esc(x.note)}</div>` : ''}</div>`) || '<p>Nichts in dieser Liste.</p>';
   }
   document.addEventListener('click', e => {
     const b = e.target.closest('button'); if (!b) return;
     if (b.dataset.f != null) { filter = b.dataset.f; load(); }
     else if (b.dataset.s) act({ op: 'status', id: +b.dataset.id, status: b.dataset.s });
-    else if (b.dataset.note) { const x = data.items.find(i => i.id === +b.dataset.id); const n = prompt('Notiz für den Nutzer (sieht er im Client):', x.note || ''); if (n != null) act({ op: 'status', id: x.id, status: x.status === 'new' ? 'read' : x.status, note: n }); }
+    else if (b.dataset.note) { const x = list(data.items).find(i => i && i.id === +b.dataset.id); if (!x) return; const n = prompt('Notiz für den Nutzer (sieht er im Client):', x.note || ''); if (n != null) act({ op: 'status', id: x.id, status: x.status === 'new' ? 'read' : x.status, note: n }); }
     else if (b.dataset.del && confirm('Vorschlag löschen?')) act({ op: 'delete', id: +b.dataset.id });
   });
   load();

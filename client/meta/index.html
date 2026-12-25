@@ -97,96 +97,99 @@
 </main>
 <script src="/wiki/lib/hfh-data.js" defer></script>
 <script src="/wiki/lib/matchguess.js" defer></script>
+<script src="/client/seite.js"></script>
 <script>
 window.addEventListener("DOMContentLoaded", async function () {
-  const $ = id => document.getElementById(id), API = "/api/client/seen";
-  const esc = s => String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  const $ = id => document.getElementById(id), API = "/api/client/seen", { esc, txt, num, list, of, post } = HFHSeite, big = n => num(n).toLocaleString("en-US");
   const NAMES = { gl: "Global", na: "North America", jp: "Japan", tw: "Taiwan", sea: "South East Asia", kr: "Korea", cn: "China" };
   const SCH = { 1: "Karasuno", 2: "Aoba Johsai", 3: "Nekoma", 4: "Date Kogyo", 5: "Shiratorizawa", 6: "Fukurodani", 7: "Johzenji", 8: "Inarizaki" };
   const GENRE = { 0: "Power", 1: "Quick", 2: "Block", 3: "Receive" }, RAR = { 2: "SR", 3: "SSR", 4: "UR" };
-  const get = async u => { const r = await fetch(u); if (!r.ok) throw new Error(r.status); return r.json(); };
+  const get = async u => { const r = await HFHSeite.get(u); if (!r.ok || !r.data) throw new Error("http " + r.status); return r.data; };
   const RAW = window.HFH_RAW || { characters: [], memories: [] }, MG = window.HFH_MG || {};
   const CH = {}, MEM = {}; RAW.characters.forEach(c => { CH[c.id] = c; }); RAW.memories.forEach(m => { MEM[m.id] = m; });
-  const tc = s => String(s).toLowerCase().replace(/(^|[\s\-'(])([a-z])/g, (m, a, b) => a + b.toUpperCase());
-  const cname = id => (CH[id] ? tc(CH[id].name) : "Card " + id);
-  const head = id => `<img src="/wiki/img/head/${id}.webp" alt="" loading="lazy" onerror="this.style.visibility='hidden'">`;
-  const pct = (a, b) => (b ? Math.round(1000 * a / b) / 10 : 0);
+  const tc = s => txt(s).toLowerCase().replace(/(^|[\s\-'(])([a-z])/g, (m, a, b) => a + b.toUpperCase());
+  const card = id => of(CH, id), cname = id => (card(id) ? tc(card(id).name) : "Card " + txt(id));
+  const head = id => `<img src="/wiki/img/head/${num(id)}.webp" alt="" loading="lazy" onerror="this.style.visibility='hidden'">`;
+  const pct = (a, b) => (num(b) ? Math.round(1000 * num(a) / num(b)) / 10 : 0);
   let cap = { mem: {}, coach: {} }, servers, mgAll = {}, srv = "", mode = "peak", admin = false;
   try { cap = await get("/scan/data/capmap.json"); } catch (e) { /* names of memories and coaches fall back to numbers */ }
-  try { [servers, mgAll] = await Promise.all([get(API + "?servers=1"), get(API + "?mg=1").then(x => x.servers || {})]); }
+  const tidy = x => ({ codes: list(x.codes).map(txt).filter(Boolean), list: list(x.list).filter(Boolean).map(y => ({ ls: txt(y.ls), code: txt(y.code), days: num(y.days), wait: num(y.wait), teams: num(y.teams) })) });
+  try { [servers, mgAll] = await Promise.all([get(API + "?servers=1").then(tidy), get(API + "?mg=1").then(x => x.servers || {})]); }
   catch (e) { $("msg").textContent = "The data cannot be loaded right now. Please try again later."; return; }
-  fetch("/api/client/simdata?who=1", { credentials: "same-origin" }).then(r => r.json()).then(j => { admin = !!j.admin; drawAdmin(); }).catch(() => {});
+  // ---- Emder: name servers. Before the numbers: a server may be known only by days that nobody else has confirmed yet
+  HFHSeite.get("/api/client/simdata?who=1").then(r => { admin = !!(r.data && r.data.admin); drawAdmin(); });
+  function drawAdmin() {
+    const open = servers.list.filter(x => !x.code && (x.days || x.wait || x.teams));
+    $("admBox").hidden = !(admin && open.length); if ($("admBox").hidden) return;
+    $("adm").innerHTML = open.map(x => `<label>${esc(x.ls)} (${x.days} Match Guess days${x.wait ? `, ${x.wait} more seen by one user only` : ""}, ${x.teams} teams) <select data-ls="${esc(x.ls)}"><option value="">choose…</option>${servers.codes.map(c => `<option value="${esc(c)}">${esc(of(NAMES, c, c))}</option>`).join("")}</select></label>`).join("");
+  }
+  $("adm").addEventListener("change", async e => {
+    const s = e.target.closest("select[data-ls]"); if (!s || !s.value) return;
+    if (!confirm(`Name ${s.dataset.ls} "${of(NAMES, s.value, s.value)}"? Its data then counts for that server.`)) { s.value = ""; return; }
+    const r = await post(API, { op: "label", ls: s.dataset.ls, code: s.value });
+    if (r.ok) location.reload(); else { s.value = ""; alert("That did not work (" + (r.status || "no connection") + ")."); }
+  });
 
-  const keyOf = x => x.code || x.ls, label = k => NAMES[k] || "Server " + k.replace(/^.*:/, "") + " (not named yet)";
-  const groups = {};
-  for (const x of servers.list) { const g = groups[keyOf(x)] = groups[keyOf(x)] || { key: keyOf(x), days: 0, teams: 0, ls: [] }; g.days = Math.max(g.days, x.days); g.teams += x.teams; g.ls.push(x.ls); }
-  const order = Object.values(groups).filter(g => g.days || g.teams).sort((a, b) => (NAMES[b.key] ? 1 : 0) - (NAMES[a.key] ? 1 : 0) || b.teams - a.teams);
+  const keyOf = x => x.code || x.ls, label = k => of(NAMES, k) || "Server " + k.replace(/^.*:/, "") + " (not named yet)";
+  const groups = new Map();
+  for (const x of servers.list) { const k = keyOf(x), g = groups.get(k) || { key: k, days: 0, teams: 0, ls: [] }; groups.set(k, g); g.days = Math.max(g.days, x.days); g.teams += x.teams; g.ls.push(x.ls); }
+  const order = [...groups.values()].filter(g => g.days || g.teams).sort((a, b) => (of(NAMES, b.key) ? 1 : 0) - (of(NAMES, a.key) ? 1 : 0) || b.teams - a.teams);
   if (!order.length) { $("msg").textContent = "No data yet. It fills up as soon as HFH Client users log in to the game with sharing switched on."; return; }
   const want = new URLSearchParams(location.search).get("srv");
   srv = order.some(g => g.key === want) ? want : order[0].key;
   $("msg").hidden = true;
 
   function drawTabs() {
-    $("tabs").innerHTML = order.map(g => `<button type="button" class="tab" data-srv="${esc(g.key)}" aria-pressed="${g.key === srv}">${esc(label(g.key))}<small>${g.teams.toLocaleString("en-US")} teams</small></button>`).join("");
+    $("tabs").innerHTML = order.map(g => `<button type="button" class="tab" data-srv="${esc(g.key)}" aria-pressed="${g.key === srv}">${esc(label(g.key))}<small>${big(g.teams)} teams</small></button>`).join("");
   }
   $("tabs").addEventListener("click", e => { const b = e.target.closest("[data-srv]"); if (!b) return; srv = b.dataset.srv; history.replaceState(null, "", "?srv=" + encodeURIComponent(srv)); drawTabs(); drawMg(); drawUse(); });
 
   // ---- Match Guess
-  const mood = id => [-1, 0, 0, 1][(id - 1) % 4] || 0;   // matchguessmood: 4 rows per rarity (bad, normal, normal, good)
+  const mood = id => [-1, 0, 0, 1][(num(id) - 1) % 4] || 0;   // matchguessmood: 4 rows per rarity (bad, normal, normal, good)
+  const school = k => of(SCH, k) || "School " + txt(k);
   function side(t, other, done) {
-    const tot = t.support + other.support, won = done && t.score > other.score, buff = MG.buffs && MG.buffs[t.buff] ? MG.buffs[t.buff].en : "";
-    return `<div class="side"><h3>${esc(SCH[t.school] || "School " + t.school)} ${won ? '<span class="win">won</span>' : ""}</h3>
-      <div class="dim">${tot ? `Support ${pct(t.support, tot)} % (${t.support.toLocaleString("en-US")})` : "No support numbers yet"}${GENRE[t.genre] ? " · " + GENRE[t.genre] : ""}</div>
+    const tot = num(t.support) + num(other.support), won = done && num(t.score) > num(other.score), buff = (of(MG.buffs || {}, t.buff) || {}).en || "", genre = of(GENRE, t.genre);
+    return `<div class="side"><h3>${esc(school(t.school))} ${won ? '<span class="win">won</span>' : ""}</h3>
+      <div class="dim">${tot ? `Support ${pct(t.support, tot)} % (${big(t.support)})` : "No support numbers yet"}${genre ? " · " + genre : ""}</div>
       <div class="bar" aria-hidden="true"><i style="width:${pct(t.support, tot)}%"></i></div>
-      <div class="lu">${t.players.map((p, i) => `<div class="pc" title="${esc(cname(p.card))}">${head(p.card)}${mood(p.mood_id) ? `<span class="m" title="${mood(p.mood_id) > 0 ? "good mood" : "bad mood"}">${mood(p.mood_id) > 0 ? "😄" : "😞"}</span>` : ""}<span>${i === 6 ? "L · " : ""}${esc(cname(p.card).split(" ")[0])}</span></div>`).join("")}</div>
+      <div class="lu">${list(t.players).filter(Boolean).map((p, i) => `<div class="pc" title="${esc(cname(p.card))}">${head(p.card)}${mood(p.mood_id) ? `<span class="m" title="${mood(p.mood_id) > 0 ? "good mood" : "bad mood"}">${mood(p.mood_id) > 0 ? "😄" : "😞"}</span>` : ""}<span>${i === 6 ? "L · " : ""}${esc(cname(p.card).split(" ")[0])}</span></div>`).join("")}</div>
       ${buff ? `<p class="dim" style="margin:8px 0 0">Buff: ${esc(buff)}</p>` : ""}</div>`;
   }
   function drawMg() {
-    const m = mgAll[srv], box = $("mgBox");
-    box.hidden = !m; if (!m) return;
-    const recs = m.records.slice().sort((a, b) => b.day - a.day), cur = recs[0], done = r => r.team1.score + r.team2.score > 0;
-    $("mgTerm").textContent = "Round " + m.term;
-    $("mgNote").textContent = `Day ${cur.day + 1} of this round on ${label(srv)}, as the game showed it to ${cur.reports} client user${cur.reports === 1 ? "" : "s"} (last update ${new Date(m.captured).toLocaleString()}).`;
-    $("mg").innerHTML = `<div class="mg">${side(cur.team1, cur.team2, done(cur))}<div class="vs">${done(cur) ? cur.team1.score + " : " + cur.team2.score : "VS"}<small>${done(cur) ? "result" : "open"}</small></div>${side(cur.team2, cur.team1, done(cur))}</div>` +
-      (recs.length > 1 ? `<div class="past"><b>Earlier days</b>${recs.slice(1).map(r => { const a = r.team1, b = r.team2, tot = a.support + b.support, fav = a.support >= b.support ? a : b, w = a.score > b.score ? a : b;
-        return `<div><span>Day ${r.day + 1}:</span><span>${esc(SCH[a.school] || a.school)} <b>${a.score} : ${b.score}</b> ${esc(SCH[b.school] || b.school)}</span>${tot && done(r) ? `<span class="dim">${pct(fav.support, tot)} % backed ${esc(SCH[fav.school] || fav.school)} ${fav === w ? "✓" : "✗"}</span>` : ""}</div>`; }).join("")}</div>` : "");
+    const box = $("mgBox"), m = of(mgAll, srv) || {}, recs = list(m.records).filter(r => r && r.team1 && r.team2).sort((a, b) => num(b.day) - num(a.day)), cur = recs[0];
+    box.hidden = !cur; if (!cur) return;
+    const done = r => num(r.team1.score) + num(r.team2.score) > 0, day = r => num(r.day) + 1, at = Date.parse(txt(m.captured)), res = r => num(r.team1.score) + " : " + num(r.team2.score);
+    $("mgTerm").textContent = "Round " + txt(m.term);
+    $("mgNote").textContent = `Day ${day(cur)} of this round on ${label(srv)}, as the game showed it to ${num(cur.reports)} client user${num(cur.reports) === 1 ? "" : "s"}${at ? ` (last update ${new Date(at).toLocaleString()})` : ""}.`;
+    $("mg").innerHTML = `<div class="mg">${side(cur.team1, cur.team2, done(cur))}<div class="vs">${done(cur) ? res(cur) : "VS"}<small>${done(cur) ? "result" : "open"}</small></div>${side(cur.team2, cur.team1, done(cur))}</div>` +
+      (recs.length > 1 ? `<div class="past"><b>Earlier days</b>${recs.slice(1).map(r => { const a = r.team1, b = r.team2, tot = num(a.support) + num(b.support), fav = num(a.support) >= num(b.support) ? a : b, w = num(a.score) > num(b.score) ? a : b;
+        return `<div><span>Day ${day(r)}:</span><span>${esc(school(a.school))} <b>${res(r)}</b> ${esc(school(b.school))}</span>${tot && done(r) ? `<span class="dim">${pct(fav.support, tot)} % backed ${esc(school(fav.school))} ${fav === w ? "✓" : "✗"}</span>` : ""}</div>`; }).join("")}</div>` : "");
   }
 
   // ---- usage
+  let asked = 0;
   async function drawUse() {
-    const box = $("useBox"); box.hidden = false;
+    const box = $("useBox"), my = ++asked; box.hidden = false;
     document.querySelectorAll("[data-mode]").forEach(b => b.setAttribute("aria-pressed", b.dataset.mode === mode));
     $("use").innerHTML = '<p class="dim">Loading…</p>';
-    const tier = $("tier").value, key = srv;
-    let u; try { u = await get(`${API}?usage=1&srv=${encodeURIComponent(srv)}&mode=${mode}${tier ? "&tier=" + tier : ""}`); } catch (e) { $("use").innerHTML = '<div class="empty">The numbers cannot be loaded right now.</div>'; return; }
-    if (key !== srv) return;
-    if (!u.teams) { $("useInfo").textContent = ""; $("use").innerHTML = `<div class="empty"><b>No teams yet for this choice.</b><p class="dim" style="margin:4px 0 0">They appear when HFH Client users on ${esc(label(srv))} open the ${mode === "tc" ? "Triple Clash" : "Peak Challenge"} lobby.</p></div>`; return; }
-    $("useInfo").textContent = `Season ${u.season} · ${u.teams.toLocaleString("en-US")} teams of ${u.players.toLocaleString("en-US")} opponents${u.teams < 30 ? " · small sample, read with care" : ""}`;
-    const coaches = {}; for (const c of u.coaches) { const [n, r] = cap.coach[c.id] || ["Coach " + c.id, 0], k = tc(n) + (RAR[r] ? " (" + RAR[r] + ")" : ""); coaches[k] = (coaches[k] || 0) + c.n; }
-    const gsum = Object.values(u.genres).reduce((a, b) => a + b, 0);
-    const mem = c => { const id = cap.mem[c.mem]; return c.mem ? esc(MEM[id] ? MEM[id].name.replace(/^.*?:\s*/, m => m) : "Memory " + (id || c.mem)) + ` <span class="dim">${pct(c.memN, c.n)} %</span>` : '<span class="dim">–</span>'; };
-    $("use").innerHTML = `<div class="chips">${Object.entries(u.genres).sort((a, b) => b[1] - a[1]).map(([g, n]) => `<span class="chip">${GENRE[g] || "No specialty"} <b>${pct(n, gsum)} %</b></span>`).join("")}</div>
-      <div class="chips">${Object.entries(coaches).sort((a, b) => b[1] - a[1]).slice(0, 6).map(([k, n]) => `<span class="chip">${esc(k)} <b>${pct(n, u.teams)} %</b></span>`).join("")}</div>
+    const tier = $("tier").value;
+    const u = await get(`${API}?usage=1&srv=${encodeURIComponent(srv)}&mode=${mode}${tier ? "&tier=" + tier : ""}`).catch(() => null);
+    if (my !== asked) return;   // inzwischen etwas anderes gewählt
+    if (!u) { $("useInfo").textContent = ""; $("use").innerHTML = '<div class="empty">The numbers cannot be loaded right now.</div>'; return; }
+    if (!num(u.teams)) { $("useInfo").textContent = ""; $("use").innerHTML = `<div class="empty"><b>No teams yet for this choice.</b><p class="dim" style="margin:4px 0 0">They appear when HFH Client users on ${esc(label(srv))} open the ${mode === "tc" ? "Triple Clash" : "Peak Challenge"} lobby.</p></div>`; return; }
+    $("useInfo").textContent = `Season ${txt(u.season)} · ${big(u.teams)} teams of ${big(u.players)} opponents${num(u.teams) < 30 ? " · small sample, read with care" : ""}`;
+    const coaches = new Map(); for (const c of list(u.coaches).filter(Boolean)) { const [n, r] = of(cap.coach, c.id) || ["Coach " + txt(c.id), 0], k = tc(n) + (RAR[r] ? " (" + RAR[r] + ")" : ""); coaches.set(k, (coaches.get(k) || 0) + num(c.n)); }
+    const genres = Object.entries(u.genres || {}).map(([g, n]) => [g, num(n)]).sort((a, b) => b[1] - a[1]), gsum = genres.reduce((a, g) => a + g[1], 0);
+    const mem = c => { const id = of(cap.mem, c.mem), m = of(MEM, id); return num(c.mem) ? esc(m ? m.name.replace(/^.*?:\s*/, m => m) : "Memory " + txt(id || c.mem)) + ` <span class="dim">${pct(c.memN, c.n)} %</span>` : '<span class="dim">–</span>'; };
+    $("use").innerHTML = `<div class="chips">${genres.map(([g, n]) => `<span class="chip">${of(GENRE, g) || "No specialty"} <b>${pct(n, gsum)} %</b></span>`).join("")}</div>
+      <div class="chips">${[...coaches].sort((a, b) => b[1] - a[1]).slice(0, 6).map(([k, n]) => `<span class="chip">${esc(k)} <b>${pct(n, u.teams)} %</b></span>`).join("")}</div>
       <table><thead><tr><th>#</th><th>Card</th><th class="n">In teams</th><th class="n h">Starter</th><th class="n h">Avg. level</th><th class="h">Most used memory</th></tr></thead><tbody>
-      ${u.cards.slice(0, 60).map((c, i) => `<tr><td class="n">${i + 1}</td><td><div class="who">${head(c.id)}<span><b>${CH[c.id] ? `<a href="/#wiki/player-${c.id}">${esc(cname(c.id))}</a>` : esc(cname(c.id))}</b>${CH[c.id] ? ` <span class="tag">${esc(CH[c.id].rarity)}</span>` : ""}</span></div></td>
-        <td class="n"><div class="use"><div class="bar" aria-hidden="true"><i style="width:${pct(c.n, u.teams)}%"></i></div>${pct(c.n, u.teams)} %</div></td><td class="n h">${pct(c.st, c.n)} %</td><td class="n h">${c.lv}</td><td class="h">${mem(c)}</td></tr>`).join("")}
+      ${list(u.cards).filter(Boolean).slice(0, 60).map((c, i) => `<tr><td class="n">${i + 1}</td><td><div class="who">${head(c.id)}<span><b>${card(c.id) ? `<a href="/#wiki/player-${num(c.id)}">${esc(cname(c.id))}</a>` : esc(cname(c.id))}</b>${card(c.id) ? ` <span class="tag">${esc(card(c.id).rarity)}</span>` : ""}</span></div></td>
+        <td class="n"><div class="use"><div class="bar" aria-hidden="true"><i style="width:${pct(c.n, u.teams)}%"></i></div>${pct(c.n, u.teams)} %</div></td><td class="n h">${pct(c.st, c.n)} %</td><td class="n h">${num(c.lv)}</td><td class="h">${mem(c)}</td></tr>`).join("")}
       </tbody></table>`;
   }
   document.querySelector(".seg").addEventListener("click", e => { const b = e.target.closest("[data-mode]"); if (!b) return; mode = b.dataset.mode; drawUse(); });
   $("tier").addEventListener("change", drawUse);
-
-  // ---- Emder: name servers
-  function drawAdmin() {
-    const open = servers.list.filter(x => !x.code && (x.days || x.wait || x.teams));
-    $("admBox").hidden = !(admin && open.length); if ($("admBox").hidden) return;
-    $("adm").innerHTML = open.map(x => `<label>${esc(x.ls)} (${x.days} Match Guess days${x.wait ? `, ${x.wait} more seen by one user only` : ""}, ${x.teams} teams) <select data-ls="${esc(x.ls)}"><option value="">choose…</option>${servers.codes.map(c => `<option value="${c}">${esc(NAMES[c] || c)}</option>`).join("")}</select></label>`).join("");
-  }
-  $("adm").addEventListener("change", async e => {
-    const s = e.target.closest("select[data-ls]"); if (!s || !s.value) return;
-    if (!confirm(`Name ${s.dataset.ls} "${NAMES[s.value]}"? Its data then counts for that server.`)) { s.value = ""; return; }
-    const r = await fetch(API, { method: "POST", credentials: "same-origin", headers: { "content-type": "application/json" }, body: JSON.stringify({ op: "label", ls: s.dataset.ls, code: s.value }) });
-    if (r.ok) location.reload(); else { s.value = ""; alert("That did not work (" + r.status + ")."); }
-  });
 
   drawTabs(); drawMg(); drawUse();
 });

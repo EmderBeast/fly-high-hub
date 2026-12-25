@@ -59,50 +59,46 @@
     <p><button id="more" hidden>Ältere laden</button></p>
   </div>
 </main>
+<script src="/client/seite.js"></script>
 <script>
 (() => {
-  const $ = s => document.querySelector(s), API = '/api/client/people', out = $('#out');
-  const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-  const day = t => t ? new Date(t).toLocaleString('de-DE', { dateStyle: 'medium', timeStyle: 'short' }) : 'nie';
+  const { txt, esc, num, fmt, when, list, of, rows, why, login } = HFHSeite, $ = s => document.querySelector(s), API = '/api/client/people', out = $('#out');
+  const day = t => num(t) ? when(t, { dateStyle: 'medium', timeStyle: 'short' }) : 'nie';
   const WHY = { spam: 'Spam', abuse: 'Beleidigung', copyright: 'Urheberrecht', personal: 'Private Daten', illegal: 'Verbotenes', other: 'Anderes' };
   const ROOM = { main: 'Chat „main“', help: 'Chat „help“', friends: 'Freunde-Chat', private: 'Private Nachricht' };
   const say = t => { out.hidden = !t; out.textContent = t || ''; };
   let last = 0;
   async function get(q) {
-    let r; try { r = await fetch(API + q, { credentials: 'same-origin' }); } catch (e) { say('Keine Verbindung.'); return null; }
-    if (r.status === 401 || r.status === 403) { out.hidden = false; $('#all').hidden = true; out.innerHTML = 'Nur für Emder. <a href="/api/acct/login?back=%2Fclient%2Fmod%2F">Mit Discord anmelden</a>, danach kommst du automatisch hierher zurück.'; return null; }
-    if (!r.ok) { say('Fehler ' + r.status); return null; }
-    return r.json();
+    const r = await HFHSeite.get(API + q);
+    if (r.status === 401 || r.status === 403) { out.hidden = false; $('#all').hidden = true; out.innerHTML = login('/client/mod/'); return null; }
+    if (!r.ok || !r.data) { say(why(r)); return null; }
+    return r.data;
   }
-  async function post(body) {
-    try { const r = await fetch(API, { method: 'POST', credentials: 'same-origin', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) }); if (r.ok) return true; say('Nicht gespeichert, Fehler ' + r.status); }
-    catch (e) { say('Nicht gespeichert, keine Verbindung.'); }
-    return false;
-  }
-  const banBtn = (n, ban) => `<button data-ban="${n}" data-on="${ban ? 0 : 1}">${ban ? 'Sperre aufheben' : 'Schreiben sperren'}</button>`;
+  async function post(body) { const r = await HFHSeite.post(API, body); if (!r.ok) say('Nicht gespeichert. ' + why(r)); return r.ok; }
+  const banBtn = (n, ban) => `<button data-ban="${num(n)}" data-on="${ban ? 0 : 1}">${ban ? 'Sperre aufheben' : 'Schreiben sperren'}</button>`;
   async function lists() {
     const d = await get('?mod=1'); if (!d) return false;
-    $('#wait').innerHTML = d.wait.map(x => `<div class="fb"><img src="${API}?img=${esc(x.id)}" alt="Wartendes Bild von ${esc(x.name)}">
-      <b>${esc(x.name)}</b><div class="meta"><span>${x.kind === 'banner' ? 'Banner' : 'Profilbild'}</span><span>${Math.round(x.size / 1024)} KB</span><span>${day(x.at)}</span></div>
+    $('#wait').innerHTML = rows(d.wait, x => `<div class="fb"><img src="${API}?img=${esc(x.id)}" alt="Wartendes Bild von ${esc(x.name)}">
+      <b>${esc(x.name)}</b><div class="meta"><span>${x.kind === 'banner' ? 'Banner' : 'Profilbild'}</span><span>${Math.round(num(x.size) / 1024)} KB</span><span>${day(x.at)}</span></div>
       ${x.why ? `<div class="meta">Prüfung: ${esc(x.why)}</div>` : ''}
-      <div class="acts"><button class="go" data-mod="i:${esc(x.id)}" data-on="0">Freigeben</button><button class="no" data-mod="i:${esc(x.id)}" data-on="1">Ablehnen und löschen</button></div></div>`).join('') || '<p>Nichts wartet.</p>';
-    $('#reps').innerHTML = d.reports.map(x => `<div class="fb ${x.hidden ? 'bad' : ''}">
-      <div class="meta"><span class="tag">${x.target[0] === 'p' ? 'Profil' : esc(ROOM[x.room] || 'Nachricht')}</span><span>${x.n} ${x.n === 1 ? 'Meldung' : 'Meldungen'}</span><span>${day(x.last)}</span>${x.hidden ? '<span class="tag red">ausgeblendet</span>' : ''}</div>
+      <div class="acts"><button class="go" data-mod="i:${esc(x.id)}" data-on="0">Freigeben</button><button class="no" data-mod="i:${esc(x.id)}" data-on="1">Ablehnen und löschen</button></div></div>`) || '<p>Nichts wartet.</p>';
+    $('#reps').innerHTML = rows(d.reports, x => `<div class="fb ${x.hidden ? 'bad' : ''}">
+      <div class="meta"><span class="tag">${txt(x.target)[0] === 'p' ? 'Profil' : esc(of(ROOM, x.room, 'Nachricht'))}</span><span>${num(x.n)} ${num(x.n) === 1 ? 'Meldung' : 'Meldungen'}</span><span>${day(x.last)}</span>${x.hidden ? '<span class="tag red">ausgeblendet</span>' : ''}</div>
       <div class="q">${x.gone ? '<i>Inhalt ist schon gelöscht</i>' : esc(x.name)}</div>${x.text ? `<div class="ans">${esc(x.text)}</div>` : ''}
-      ${(x.pics || []).length ? `<div class="pics">${x.pics.map(i => `<img src="${API}?img=${esc(i)}" alt="Bild aus dem gemeldeten Profil">`).join('')}</div>` : ''}
-      <div class="meta">Grund: ${Object.entries(x.reasons).map(([k, n]) => esc(WHY[k] || k) + (n > 1 ? ' ×' + n : '')).join(', ')}</div>
-      ${x.notes.map(n => `<div class="ans">„${esc(n)}“</div>`).join('')}
-      <div class="acts"><button class="go" data-mod="${esc(x.target)}" data-on="0">${x.hidden ? 'Wieder zeigen' : 'In Ordnung'}</button><button class="no" data-mod="${esc(x.target)}" data-on="1">Ausblenden</button>${x.user ? banBtn(x.user, x.ban) : ''}</div></div>`).join('') || '<p>Keine offenen Meldungen.</p>';
+      ${list(x.pics).length ? `<div class="pics">${x.pics.map(i => `<img src="${API}?img=${esc(i)}" alt="Bild aus dem gemeldeten Profil">`).join('')}</div>` : ''}
+      <div class="meta">Grund: ${Object.entries(x.reasons || {}).map(([k, n]) => esc(of(WHY, k, k)) + (num(n) > 1 ? ' ×' + num(n) : '')).join(', ')}</div>
+      ${list(x.notes).map(n => `<div class="ans">„${esc(n)}“</div>`).join('')}
+      <div class="acts"><button class="go" data-mod="${esc(x.target)}" data-on="0">${x.hidden ? 'Wieder zeigen' : 'In Ordnung'}</button><button class="no" data-mod="${esc(x.target)}" data-on="1">Ausblenden</button>${x.user ? banBtn(x.user, x.ban) : ''}</div></div>`) || '<p>Keine offenen Meldungen.</p>';
     return true;
   }
   async function users(more) {
     const q = $('#q').value.trim(), d = await get('?users=1&q=' + encodeURIComponent(q) + (more ? '&before=' + last : '')); if (!d || q !== $('#q').value.trim()) return;
-    $('#sum').innerHTML = [[d.total, 'Hub-Konten'], [d.week, 'neu in 7 Tagen'], [d.client, 'mit verbundenem Client'], [d.today, 'Client in 24 Stunden'], [d.online, 'gerade online']].map(([n, t]) => `<div><b>${(+n || 0).toLocaleString('de-DE')}</b>${t}</div>`).join('');
-    const html = d.users.map(x => `<div class="usr">${/^\d+\/(a_)?[0-9a-f]{32}$/.test(x.avatar || '') ? `<img src="https://cdn.discordapp.com/avatars/${x.avatar}.png?size=64" alt="" loading="lazy">` : '<span class="no-av"></span>'}
-      <div class="who">${esc(x.name)} ${x.ban ? '<span class="tag red">gesperrt</span>' : ''} ${x.hidden ? '<span class="tag red">Profil ausgeblendet</span>' : ''}<small>Konto seit ${day(x.created)} · ${x.client ? 'Client zuletzt ' + day(x.client) : 'ohne Client'}</small></div>${banBtn(x.n, x.ban)}</div>`).join('');
+    $('#sum').innerHTML = [[d.total, 'Hub-Konten'], [d.week, 'neu in 7 Tagen'], [d.client, 'mit verbundenem Client'], [d.today, 'Client in 24 Stunden'], [d.online, 'gerade online']].map(([n, t]) => `<div><b>${fmt(n)}</b>${t}</div>`).join('');
+    const L = list(d.users), html = rows(L, x => `<div class="usr">${/^\d+\/(a_)?[0-9a-f]{32}$/.test(txt(x.avatar)) ? `<img src="https://cdn.discordapp.com/avatars/${x.avatar}.png?size=64" alt="" loading="lazy">` : '<span class="no-av"></span>'}
+      <div class="who">${esc(x.name)} ${x.ban ? '<span class="tag red">gesperrt</span>' : ''} ${x.hidden ? '<span class="tag red">Profil ausgeblendet</span>' : ''}<small>Konto seit ${day(x.created)} · ${x.client ? 'Client zuletzt ' + day(x.client) : 'ohne Client'}</small></div>${banBtn(x.n, x.ban)}</div>`);
     if (more) $('#users').insertAdjacentHTML('beforeend', html); else $('#users').innerHTML = html || '<p>Niemand gefunden.</p>';
-    if (d.users.length) last = d.users[d.users.length - 1].n;
-    $('#more').hidden = d.users.length < 100;
+    if (L.length) last = num((L[L.length - 1] || {}).n);
+    $('#more').hidden = L.length < 100;
   }
   document.addEventListener('click', async e => {
     const b = e.target.closest('button[data-mod], button[data-ban]'); if (!b) return;
@@ -113,21 +109,21 @@
   });
   let W = { region: 'gl', rows: [] };
   async function war(region) {
-    const r = await fetch('/api/client/wars?mod=1&region=' + region, { credentials: 'same-origin' }).catch(() => null);
-    if (!r || !r.ok) { $('#wars').innerHTML = '<p>Club Wars lässt sich gerade nicht laden.</p>'; return; }
-    W = await r.json(); W.region = region;
-    const fmt = n => n ? n.toLocaleString('de-DE') : '–', clubs = new Map(); W.rows.forEach(x => clubs.set(x.club, [...(clubs.get(x.club) || []), x]));
-    $('#wars').innerHTML = `<p>${region === 'jp' ? 'Japan' : 'Global'}, ${esc(W.month)}</p>` + ([...clubs].map(([c, rows]) => `<div class="fb"><div class="q">${esc(rows[0].cname || 'ohne Namen')} <small>Club ${esc(c)}, ${rows.length} dabei</small></div>
-      ${rows.sort((a, b) => Math.max(...b.weeks) - Math.max(...a.weeks)).map(x => `<div class="usr"><div class="who">${esc(x.name)} ${x.out ? '<span class="tag red">zählt nicht</span>' : ''}<small>${x.weeks.map(fmt).join(' · ')}</small></div><button data-out="${esc(x.game_uid)}" data-on="${x.out ? 0 : 1}">${x.out ? 'Wieder zählen' : 'Herausnehmen'}</button></div>`).join('')}
-      ${rows[0].cname ? `<div class="acts"><button data-cname="${esc(c)}">Clubnamen löschen</button></div>` : ''}</div>`).join('') || '<p>Noch tritt niemand an.</p>');
+    const r = await HFHSeite.get('/api/client/wars?mod=1&region=' + region);
+    if (!r.ok || !r.data) { $('#wars').innerHTML = '<p>Club Wars lässt sich gerade nicht laden.</p>'; return; }
+    W = r.data; W.region = region;
+    const week = n => num(n) ? fmt(n) : '–', best = x => Math.max(0, ...list(x.weeks).map(num)), clubs = new Map(); list(W.rows).filter(Boolean).forEach(x => clubs.set(x.club, [...(clubs.get(x.club) || []), x]));
+    $('#wars').innerHTML = `<p>${region === 'jp' ? 'Japan' : 'Global'}, ${esc(W.month)}</p>` + (rows([...clubs], ([c, L]) => `<div class="fb"><div class="q">${esc(L[0].cname || 'ohne Namen')} <small>Club ${esc(c)}, ${L.length} dabei</small></div>
+      ${rows(L.sort((a, b) => best(b) - best(a)), x => `<div class="usr"><div class="who">${esc(x.name)} ${x.out ? '<span class="tag red">zählt nicht</span>' : ''}<small>${list(x.weeks).map(week).join(' · ')}</small></div><button data-out="${esc(x.game_uid)}" data-on="${x.out ? 0 : 1}">${x.out ? 'Wieder zählen' : 'Herausnehmen'}</button></div>`)}
+      ${L[0].cname ? `<div class="acts"><button data-cname="${esc(c)}">Clubnamen löschen</button></div>` : ''}</div>`) || '<p>Noch tritt niemand an.</p>');
   }
   document.addEventListener('click', async e => {
     const b = e.target.closest('button[data-war], button[data-out], button[data-cname]'); if (!b) return;
     if (b.dataset.war) return war(b.dataset.war);
     b.disabled = true;
     const body = b.dataset.out ? { op: 'out', region: W.region, month: W.month, game_uid: b.dataset.out, on: +b.dataset.on } : { op: 'name', region: W.region, club: b.dataset.cname, name: '' };
-    const r = await fetch('/api/client/wars', { method: 'POST', credentials: 'same-origin', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) }).catch(() => null);
-    if (!r || !r.ok) { b.disabled = false; return say('Nicht gespeichert.'); }
+    const r = await HFHSeite.post('/api/client/wars', body);
+    if (!r.ok) { b.disabled = false; return say('Nicht gespeichert. ' + why(r)); }
     say(''); war(W.region);
   });
   let t; $('#q').addEventListener('input', () => { clearTimeout(t); t = setTimeout(() => users(), 250); });

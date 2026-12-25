@@ -493,7 +493,7 @@
   }
   const FB = store.get("fBank", { pos: [], rar: [], spec: [], school: [], tag: "", q: "" });
   function renderTB() {
-    const root = $("#tab-teambuilder"); if (!root) return; if (later(root, renderTB)) return;
+    const root = $("#tab-teambuilder"); if (!root) return; if (later(root, renderTB)) return; settle(root);
     const t = u(), tm = team(), used = usedIds(tm), list = CHARS.filter((c) => matchChar(c, FB));
     const court = onCourt(tm), deps = deployed(tm), depIds = new Set(deps.map((p) => p.id));
     const cnt = (sp) => court.filter((p) => (charBy(p.id) || { specialty: [] }).specialty.includes(sp)).length;
@@ -773,7 +773,7 @@
   const saveTL = () => store.set("tier", TL);
   function tlCard(c) { return headCard(c, `data-tc="${c.id}" draggable="true"`, "").replace('class="hc2"', 'class="hc2' + (tlSel === c.id ? " sel" : "") + '"'); }
   function renderTL() {
-    const root = $("#tab-tierlist"); if (!root) return; if (later(root, renderTL)) return;
+    const root = $("#tab-tierlist"); if (!root) return; if (later(root, renderTL)) return; settle(root);
     const t = u(), placed = new Set(TL.rows.flatMap((r) => r.items));
     const pool = CHARS.filter((c) => !placed.has(c.id) && (!FT.pos.length || FT.pos.includes(c.pos)) && (!FT.rar.length || FT.rar.includes(c.rarity)));
     root.innerHTML = `<p class="hint2">${t.tlHint}</p><div class="tl">${TL.rows.map((r, i) => `<div class="tl-row" data-row="${r.id}"><div class="tl-lab" style="--tc:${esc(r.color)}">${esc(r.name)}</div>
@@ -911,8 +911,11 @@
     H.loadData(D); window.HFH_RAW = D; TAGS = alleTags();
     CHARS.splice(0, CHARS.length, ...charSort()); MEMS.splice(0, MEMS.length, ...memSort());
   }
+  // Steht der Cursor noch in einem Feld, wird die Eingabe erst übernommen und dann neu gezeichnet. Sonst meldet der Browser sie, während er das Feld
+  // entfernt, und die Seite zeichnet sich mitten im Zeichnen ein zweites Mal (Seitenfehler). Suchfelder ([data-f]) übernehmen schon jeden Buchstaben.
+  function settle(root) { const a = document.activeElement; if (a && root.contains(a) && !a.matches("[data-f]")) a.blur(); }
   addEventListener("hashchange", () => { for (const [root, fn] of [...laterQ]) if (!root.hidden) fn(); });
-  function renderAll() { labels(); renderPlayers(); renderMemories(); renderCoaches(); renderTB(); renderTL(); if (modalRender && !modal.hidden) modalRender($(".mb", modal)); if (window.HFHW) window.HFHW.render(); }
+  function renderAll() { if (!modal.hidden) settle(modal); labels(); renderPlayers(); renderMemories(); renderCoaches(); renderTB(); renderTL(); if (modalRender && !modal.hidden) modalRender($(".mb", modal)); if (window.HFHW) window.HFHW.render(); }
   // Erweiterter Modus
   const sw = document.getElementById("advSw");
   function setAdv(on) { document.body.classList.toggle("adv", on); if (sw) sw.setAttribute("aria-checked", String(on)); store.set("adv", on); renderTB(); }

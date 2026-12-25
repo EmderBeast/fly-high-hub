@@ -39,12 +39,12 @@
     <div id="list"></div>
   </div>
 </main>
+<script src="/client/seite.js"></script>
 <script>
 (() => {
-  const $ = s => document.querySelector(s), out = $('#out'), app = $('#app');
+  const { txt, esc, num, when, list, of, rows, get, post, why: failed, login } = HFHSeite, $ = s => document.querySelector(s), out = $('#out'), app = $('#app');
   const SRV = { gl: 'Global', na: 'North America', sea: 'SEA', jp: 'Japan', tw: 'Taiwan', kr: 'Korea', cn: 'China' };
   let data = null, groups = [], busy = false;
-  const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const part = k => (/:/.test(k) ? k.split(':').slice(1).join(' ') : k[0] === 'b' ? 'Bond' : 'Memory');
   // Die Sätze des Prüfers (verify_tests.py, verify_decide.py) auf Deutsch; was hier nicht steht, bleibt wie es kam
   const mal = n => `${n}-mal`;
@@ -60,39 +60,34 @@
     [/^the checker does not know this test$/, () => 'Der Prüfer kennt diesen Test nicht.'],
     [/^the checker could not read this match$/, () => 'Der Prüfer konnte dieses Match nicht lesen.'],
   ];
-  const why = w => { for (const [re, f] of WHY) if (re.test(w || '')) return w.replace(re, f); return w; };
-  const line = l => String(l).replace(/^touch (\d+): /, 'Ballberührung $1: ').replace(/ on the team \(buff/, ' beim Team (Buff').replace(/ on a player \(buff/, ' bei einem Spieler (Buff').replace(/ on (.+?) \(buff/, ' bei $1 (Buff')
+  const why = w => { w = txt(w); for (const [re, f] of WHY) if (re.test(w)) return w.replace(re, f); return w; };
+  const line = l => txt(l).replace(/^touch (\d+): /, 'Ballberührung $1: ').replace(/ on the team \(buff/, ' beim Team (Buff').replace(/ on a player \(buff/, ' bei einem Spieler (Buff').replace(/ on (.+?) \(buff/, ' bei $1 (Buff')
     .replace(/; the tables give it at touch (.+)$/, '; nach der Tabelle bei Ballberührung $1').replace(/; the tables give it at another moment$/, '; nach der Tabelle zu einem anderen Zeitpunkt')
     .replace(/; the tables give it to somebody else$/, '; nach der Tabelle bei jemand anderem').replace(/; the tables do not give it in this match$/, '; nach unserer Nachrechnung in diesem Match gar nicht');
   async function load() {
-    let r; try { r = await fetch('/api/client/review', { credentials: 'same-origin' }); } catch (e) { out.hidden = false; out.textContent = 'Keine Verbindung.'; return; }
-    if (r.status === 403) { out.innerHTML = 'Nur für Emder. <a href="/api/acct/login?back=%2Fclient%2Freview%2F">Mit Discord anmelden</a>, danach kommst du automatisch hierher zurück.'; app.hidden = true; out.hidden = false; return; }
-    if (!r.ok) { out.hidden = false; out.textContent = 'Fehler ' + r.status; return; }
-    data = await r.json(); out.hidden = true; app.hidden = false; render();
+    const r = await get('/api/client/review');
+    if (r.status === 403) { out.innerHTML = login('/client/review/'); app.hidden = true; out.hidden = false; return; }
+    if (!r.ok || !r.data) { out.hidden = false; out.textContent = failed(r); return; }
+    data = r.data; data.items = list(data.items).filter(x => x && typeof x === 'object'); out.hidden = true; app.hidden = false; render();
   }
-  async function act(st, rows, b) {
+  async function act(st, todo, b) {
     if (busy) return;
-    const n = rows.length; if (n > 1 && !confirm(`${n} Belege ${st === 'y' ? 'freigeben' : 'ablehnen'}?`)) return;
+    const n = todo.length; if (n > 1 && !confirm(`${n} Belege ${st === 'y' ? 'freigeben' : 'ablehnen'}?`)) return;
     busy = true; document.querySelectorAll('.g button').forEach(x => { x.disabled = true; });
-    try {
-      for (let i = 0; i < n; i += 40) {
-        const r = await fetch('/api/client/review', { method: 'POST', credentials: 'same-origin', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ st, rows: rows.slice(i, i + 40) }) });
-        if (!r.ok) { alert('Fehler ' + r.status); break; }
-      }
-    } catch (e) { alert('Keine Verbindung.'); }
+    for (let i = 0; i < n; i += 40) { const r = await post('/api/client/review', { st, rows: todo.slice(i, i + 40) }); if (!r.ok) { alert(failed(r)); break; } }
     busy = false; load();
   }
   function render() {
     const q = $('#q').value.trim().toLowerCase(), by = new Map();
-    data.items.filter(x => !q || (x.nm + ' ' + x.ti + ' ' + x.k).toLowerCase().includes(q)).forEach(x => { const id = x.srv + ' ' + x.k; by.set(id, [...(by.get(id) || []), x]); });
+    data.items.filter(x => !q || [x.nm, x.ti, x.k].map(txt).join(' ').toLowerCase().includes(q)).forEach(x => { const id = txt(x.srv) + ' ' + txt(x.k); by.set(id, [...(by.get(id) || []), x]); });
     groups = [...by.values()].sort((a, b) => b.length - a.length);
-    $('#sum').textContent = `${data.n} unklar, ${data.waiting} noch nicht geprüft`;
-    $('#list').innerHTML = groups.length ? groups.map((g, i) => { const x = g[0];
-      const it = (y, j) => `<div class="it"><div class="x"><span class="mute">Match ${y.id} · ${new Date(y.t).toLocaleString('de-DE')}</span><div>${esc(why(y.why))}</div>${y.lines.length ? `<ul>${y.lines.map(l => `<li>${esc(line(l))}</li>`).join('')}</ul>` : ''}</div>
+    $('#sum').textContent = `${num(data.n)} unklar, ${num(data.waiting)} noch nicht geprüft`;
+    $('#list').innerHTML = groups.length ? rows(groups, (g, i) => { const x = g[0];
+      const it = (y, j) => `<div class="it"><div class="x"><span class="mute">Match ${num(y.id)} · ${when(y.t)}</span><div>${esc(why(y.why))}</div>${list(y.lines).length ? `<ul>${y.lines.map(l => `<li>${esc(line(l))}</li>`).join('')}</ul>` : ''}</div>
         <button class="y" data-a="y" data-g="${i}" data-i="${j}">Freigeben</button><button class="n" data-a="n" data-g="${i}" data-i="${j}">Ablehnen</button></div>`;
-      return `<div class="g"><div class="top"><h2>${esc(x.nm)}</h2><span>${esc(part(x.k))}${x.ti && x.ti !== 'Memory' ? ' · ' + esc(x.ti) : ''}</span><span class="srv">${esc(SRV[x.srv] || x.srv)}</span><span class="mute">${g.length} Beleg${g.length === 1 ? '' : 'e'}</span><span style="flex:1"></span>
+      return `<div class="g"><div class="top"><h2>${esc(x.nm)}</h2><span>${esc(part(txt(x.k)))}${x.ti && x.ti !== 'Memory' ? ' · ' + esc(x.ti) : ''}</span><span class="srv">${esc(of(SRV, x.srv, x.srv))}</span><span class="mute">${g.length} Beleg${g.length === 1 ? '' : 'e'}</span><span style="flex:1"></span>
         ${g.length > 1 ? `<button class="y" data-a="y" data-g="${i}">Alle freigeben</button><button class="n" data-a="n" data-g="${i}">Alle ablehnen</button>` : ''}</div>
-        ${it(x, 0)}${g.length > 1 ? `<details><summary>${g.length - 1} weitere</summary>${g.slice(1).map((y, j) => it(y, j + 1)).join('')}</details>` : ''}</div>`; }).join('') : `<div class="msg">${q ? 'Nichts gefunden.' : 'Nichts offen.'}</div>`;
+        ${it(x, 0)}${g.length > 1 ? `<details><summary>${g.length - 1} weitere</summary>${g.slice(1).map((y, j) => it(y, j + 1)).join('')}</details>` : ''}</div>`; }) : `<div class="msg">${q ? 'Nichts gefunden.' : 'Nichts offen.'}</div>`;
   }
   $('#q').addEventListener('input', render);
   $('#list').addEventListener('click', e => { const b = e.target.closest('[data-a]'); if (!b) return; const g = groups[+b.dataset.g]; act(b.dataset.a, (b.dataset.i === undefined ? g : [g[+b.dataset.i]]).map(x => ({ id: x.id, k: x.k })), b); });
