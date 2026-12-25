@@ -5,18 +5,18 @@
 // hub.json (Wiki, aus dem Hub) + tiertest.json (Tierlisten-Test des CC-Simulators, tools/tiertest-wissen.cjs)
 // + extra.json (Peak-Tierliste/-Potentials/-Rollen, Bald in Global, CC-Resonanz/Memory; tools/hub-extra.cjs)
 // Web-Fassung (Cloudflare): die Daten kommen fertig zusammengeführt aus ../chat-api/daten.js (tools/wissen/build.cjs).
+import { norm, index, each } from "./woerter.js";
+
 let HUB = null;
 function load(DATA) {
   if (!HUB) {
     HUB = DATA;
     for (const c of HUB.chunks) { c._k = " " + norm(c.keys); c._t = norm(c.text); c._tt = new Set(words(c.title).filter((w) => !STOP.has(w))); c._tn = [...c._tt].filter((w) => !/^\d+$/.test(w)).length; c._need = (c.need || []).map((x) => new RegExp(x)); if (c.weak) c._weak = words(c.weak); if (c.solo) c._solo = words(c.solo); if (c.weak || c.solo) c._hard = words(c.keys).filter((w) => !(c._weak || []).includes(w) && !(c._solo || []).includes(w)); if (c.kind === "list") { c._kw = words(c.keys); c._tw = words(c.title); c._t1 = c.title.toLowerCase(); } if (c.kind === "finding") { c._kw = words(c.keys); c._ph = (c.phrases || []).map((x) => ` ${words(x).join(" ")} `); } if (c.kind === "bond") c._of = ((c.title.match(/\(bond: (.*)\)$/) || [])[1] || "").split(" + "); }
     HUB._df = new Map();
-    // Web-Fassung: Wortverzeichnis, damit eine Suche nicht alle 3 MB Text durchgehen muss (Cloudflare rechnet CPU-Zeit knapp).
+    // Web-Fassung: Wortverzeichnis, damit eine Suche nicht alle 5 MB Text durchgehen muss (Cloudflare rechnet CPU-Zeit knapp). Es kommt fertig aus daten.js (woerter.js).
     // Ein Suchwort hat keine Leerzeichen, also gilt: txt.includes(t) <=> ein Wort des Textes enthält t,
     // key.includes(" " + t) <=> ein Wort des Schlüssels beginnt mit t. Ergebnis wie im Bot.
-    const addAll = (map, str, i) => { for (const w of str.split(/\s+/)) if (w) { let a = map.get(w); if (!a) map.set(w, (a = [])); if (a[a.length - 1] !== i) a.push(i); } };
-    HUB._tv = new Map(); HUB._kv = new Map(); HUB._hit = new Map(); HUB._pair = new Map();
-    HUB.chunks.forEach((c, i) => { addAll(HUB._tv, c._t, i); addAll(HUB._kv, c._k, i); });
+    const W = index(HUB); HUB._tv = W.text; HUB._kv = W.key; HUB._hit = new Map(); HUB._pair = new Map();
     HUB._names = new Set(HUB.chunks.filter((c) => c.kind === "player" || c.kind === "coach").flatMap((c) => norm(c.title.replace(/\(.*$/, "")).split(/\s+/)).filter((w) => w.length > 2));
     HUB._schools = HUB.chunks.filter((c) => c.kind === "school" && / \(school\)$/.test(c.title)).map((c) => c.title.replace(/ \(school\)$/, ""));
     // jede Karte mit Namen, Variante ("winter sports") und Seltenheit
@@ -42,7 +42,6 @@ function load(DATA) {
   return HUB;
 }
 
-const norm = (s) => String(s || "").toLowerCase().replace(/ß/g, "ss").normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/[^a-z0-9぀-鿿%+\s-]/g, " ");
 const words = (s) => norm(s).split(/[\s-]+/).filter(Boolean);
 // "Kitas Memory", "Korais Ult": der Name ohne das s am Ende
 // Welche Karten eines Spielers (l) die Wörter der Frage meinen: Alle Wörter der Fassung müssen dastehen ("winter sports")
@@ -664,8 +663,8 @@ function hits(H, t) {
   let r = H._hit.get(t);
   if (r) return r;
   const key = new Set(), txt = new Set();
-  for (const [w, a] of H._kv) if (w.startsWith(t)) for (const i of a) key.add(i);
-  for (const [w, a] of H._tv) if (w.includes(t)) for (const i of a) txt.add(i);
+  for (const [w, a] of H._kv) if (w.startsWith(t)) each(a, (i) => key.add(i));
+  for (const [w, a] of H._tv) if (w.includes(t)) each(a, (i) => txt.add(i));
   r = { key, txt };
   if (H._hit.size > 2000) H._hit.clear();
   H._hit.set(t, r);
