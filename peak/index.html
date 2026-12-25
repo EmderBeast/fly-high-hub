@@ -65,11 +65,12 @@ const LANGE = 20000;
 const warte = ms => new Promise(ok => setTimeout(ok, ms));
 const merker = k => { try { return localStorage.getItem(k); } catch (e) { return null; } };
 const praefix = (() => { try { return JSON.parse(merker('peakh:on')).post ? 'peakh.' : 'peak.'; } catch (e) { return 'peak.'; } })();   // wie PEAK_PFX der Seite
+const invSchluessel = (() => { try { return JSON.parse(merker('peakh:on')).finder ? 'peak.inv' : praefix + 'inv'; } catch (e) { return praefix + 'inv'; } })();   // wie PEAK_KEY('inv')
 const spart = () => { const c = navigator.connection; return !!(c && c.saveData); };
 // Ein Skript kam nicht an, ohne das die Seite nicht startet: alle des ersten Blicks, von denen aus HFH.mit nur das Inventar, wenn eines eingetragen ist
 let fehlt = false;
 W.addEventListener('error', e => { const x = e.target, u = x.nodeName === 'SCRIPT' && D.readyState === 'loading' && x.getAttribute('src');
-  if (u && (!MIT.includes(u) || u === 'peak-inv.js' && merker(praefix + 'inv'))) fehlt = true; }, true);
+  if (u && (!MIT.includes(u) || u === 'peak-inv.js' && merker(invSchluessel))) fehlt = true; }, true);
 
 const st = D.createElement('style');
 st.textContent = `#view:empty { min-height: 72vh; display: grid; place-items: center; }
@@ -142,7 +143,7 @@ H.lazy = (u, neu) => gestartet[u] || hole(u, false, neu).then(() => gelesen).the
 // Diese Dateien laufen wie früher an ihrem Platz in der Seite: die empfohlenen Potentials immer (ein neu gewählter Spieler bekommt sie gleich), das
 // Inventar, wenn eines eingetragen ist oder ein Konto zum Einlesen bereitliegt (CC-Seite, Konten). Kommt eine nicht an, startet die Seite ohne sie,
 // und nach der ersten Zeichnung (vorrat) oder mit der Ansicht kommt sie noch einmal
-const mitInventar = !!(merker(praefix + 'inv') || merker('hfh:konto:cap:peak')), amPlatz = u => u !== 'peak-inv.js' || mitInventar, melde = {};
+const mitInventar = !!(merker(invSchluessel) || merker('hfh:konto:cap:peak')), amPlatz = u => u !== 'peak-inv.js' || mitInventar, melde = {};
 H.mit = u => {
   if (!amPlatz(u)) return;
   gestartet[u] = new Promise((ok, no) => { melde[u] = gut => { if (gut) return ok(); delete gestartet[u]; delete paket[u]; schlug[u] = true; no(new Error(u)); }; });
@@ -11621,7 +11622,9 @@ const fmt = v => Math.round(v).toLocaleString(HFH.LOC());
 const fmtM = v => v >= 1e6 ? (v / 1e6).toLocaleString('de-DE', {maximumFractionDigits: 1}) + ' Mio.' : v >= 1e3 ? Math.round(v / 1e3) + ' Tsd.' : String(Math.round(v));
 // Community (peak/comtake.js, 17.12.2026): solange ein fremder Beitrag oder Vorschlag offen ist (Merker "peakh:on"), liegt alles unter "peakh." – das eigene Team und Inventar unter "peak." bleiben unberührt
 const PEAK_PFX = (() => { try { return JSON.parse(localStorage.getItem('peakh:on')).post ? 'peakh.' : 'peak.'; } catch (e) { return 'peak.'; } })(); window.PEAK_PFX = PEAK_PFX;
-const store = {get(k, d) { try { const v = localStorage.getItem(PEAK_PFX + k); return v ? JSON.parse(v) : d; } catch (e) { return d; } }, set(k, v) { try { localStorage.setItem(PEAK_PFX + k, JSON.stringify(v)); } catch (e) { /* no storage */ } }};
+// Ein eigenes Team aus der Teamsuche (Merker mit finder) spielt mit dem eigenen Inventar
+const PEAK_KEY = (() => { let f = false; try { f = !!JSON.parse(localStorage.getItem('peakh:on')).finder; } catch (e) { /* none */ } return k => (f && k === 'inv' ? 'peak.' : PEAK_PFX) + k; })(); window.PEAK_KEY = PEAK_KEY;
+const store = {get(k, d) { try { const v = localStorage.getItem(PEAK_KEY(k)); return v ? JSON.parse(v) : d; } catch (e) { return d; } }, set(k, v) { try { localStorage.setItem(PEAK_KEY(k), JSON.stringify(v)); } catch (e) { /* no storage */ } }};
 
 // ------------------------------------------------------------- pieces of the CC-Simulator's look (ui.js)
 const ROLE_COL = {S: '#3f9f48', WS: '#25a9c6', MB: '#d03a38', OP: '#a64cac', Li: '#e59a2f'};

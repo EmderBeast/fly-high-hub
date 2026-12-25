@@ -44,7 +44,7 @@ if (!isMainThread) {
     for (const c of bosse) {
       const b = +c, t0 = Date.now(); await allen({ reg, b, lv: k.lv, own: k.own, bank, trick, gegen: wer.startsWith('alles') ? 'voll' : 'kopie' });
       // Das Team, das die Seite ohne Suche zeigt (Liste der Bestteams mit Ersatz, me/sparen.js), spielt hier mit denselben Karten und derselben Ausrüstung
-      const heute = R0(reg, k.own.map(i => M.ids[i])), liste = PEAK ? heute[b ? 'def' : 'atk'].r : ((heute.cc.r || {}).boss || {})[F.BOSS[b][0]], lx = PEAK ? F.ausPeakListe(K, O, W, k.lv, bank, b, liste) : F.ausListe(K, bank, b, liste);
+      const heute = R0(reg, k.own.map(i => M.ids[i])), liste = PEAK ? heute[b ? 'def' : 'atk'].r : ((heute.cc.r || {}).boss || {})[F.BOSS[b][0]], lx = PEAK ? F.ausPeakListe(K, O, W, k.lv, bank.filter(i => k.own.includes(i)), b, liste) : F.ausListe(K, bank, b, liste);
       if (PEAK) { await peak(k, b, t0, lx); continue; }
       const E = await F.rennen({ dazu: lx ? [lx] : [], K, O, W, lv: k.lv, A: F.kader(K, k.own, bank, M.haupt[reg], trick), b, helfer, matches: +matches, seed: +process.env.SEED || 7 });
       console.log(F.BOSS[b].padEnd(8), (E.punkte / 1e6).toFixed(1) + ' M ±' + (100 * E.genau).toFixed(1) + ' %', '|', E.gespielt, 'Matches,', E.teams, 'Teams,', Math.round((Date.now() - t0) / 1000) + ' s\n   ' + zeig(E.x));

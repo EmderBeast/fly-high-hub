@@ -87,7 +87,7 @@
       const { F, M } = await laden(); weg(l); const tab = F.tabelle(A.D.cards, M.ids, PEAK), O = F.plan(M.ids.length), ix = id => tab.ix.get(id), nr = L => L.map(ix).filter(i => i != null);
       p = l.pool = pool(anzahl(), daten(reg, b, st)); await p.bereit; weg(l); const t0 = Date.now(), lv = new Uint8Array(M.ids.length); M.ids.forEach((id, i) => { lv[i] = st[id] == null ? 5 : klasse(id, st[id]); });
       const kader = F.kader(tab, nr([...k0.O]), nr(M.bank), M.haupt[reg], mit), W = F.gewichte(M, reg),
-        liste = !k0.liste || !k0.liste[b[0]] ? null : PEAK ? F.ausPeakListe(tab, O, W, lv, nr(M.bank), BOSS.indexOf(b), k0.liste[b[0]]) : F.ausListe(tab, nr(M.bank), BOSS.indexOf(b), k0.liste[b[0]]);
+        liste = !k0.liste || !k0.liste[b[0]] ? null : PEAK ? F.ausPeakListe(tab, O, W, lv, kader.X, BOSS.indexOf(b), k0.liste[b[0]]) : F.ausListe(tab, nr(M.bank), BOSS.indexOf(b), k0.liste[b[0]]);
       // Peak: gegen wen? Gegen Teams, die etwa so stark sind wie die eigenen. Bei lauter 0:5 oder 5:0 sähe die Suche keinen Unterschied
       const stufe = PEAK ? await p.gib('stufe', { x: liste }) : 0; if (PEAK) { weg(l); await Promise.all(p.alle('stufe', { nimm: stufe })); weg(l); }
       const R = await F.rennen({ K: tab, O, W, lv, A: kader, b: BOSS.indexOf(b), dazu: liste ? [liste] : [], helfer: helfer(p), matches: (window[NAME].probe || {}).matches || MATCHES, seed: 7, ende: () => l.schluss || Date.now() - t0 > HOECHSTENS * .8,

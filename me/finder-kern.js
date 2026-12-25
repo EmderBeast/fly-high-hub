@@ -210,7 +210,7 @@
   // Dasselbe für Peak: Die Liste sagt nicht, wen der Coach stärkt und wer im Angriff schlägt. Das bestimmt das Modell
   function ausPeakListe(K, O, W, lv, bank, b, t) {
     if (!t || !t.li || t.s.some(id => !id)) return null; const nr = id => K.ix.has(id) ? K.ix.get(id) : -1, w = wechsel(b ? { s: t.s } : t, nr); if (!w) return null;
-    const s = t.s.map(nr), e = w.e.map(nr), { r, z } = w, li = nr(t.li), dabei = new Set([...s, ...e, li, ...z.slice(1, 2)]), x = (t.bank || []).map(nr).filter(i => bank.includes(i) && !dabei.has(i));
+    const s = t.s.map(nr), e = w.e.map(nr), { r, z } = w, li = nr(t.li), dabei = new Set([...s, ...e, li, ...z.slice(1, 2)]), x = (t.bank || t.bench || []).map(nr).filter(i => bank.includes(i) && !dabei.has(i));
     let best = null, v = -1e9; if ([li, ...s, ...e, ...z.slice(1, 2)].some(i => i < 0) || new Set(s).size < 6 || new Set(e).size < 6) return null;
     for (const m of e) if (K.pos[m] < 3) for (let lf = 0; lf < 5; lf++) for (let f = 0; f < (b ? 1 : 2); f++) { const y = { b, m, s, e, r, li, lf, x, g: 0, z, f, a: 0 }, q = schaetze(K, O, W, y, lv); if (q > v) { v = q; best = y; } }
     return best && !doppelt(K, best) ? best : null;
