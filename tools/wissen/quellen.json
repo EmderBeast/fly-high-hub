@@ -7,6 +7,7 @@
     "peak/peak-art.js": "Bilder",
     "peak/peak-faces.js": "Bilder",
     "peak/peak-hb.js": "Bilder und Aufbau der Team-Ansicht",
+    "peak/peak-genau.js": "Sätze der Seite rund um die Zahlen (wie genau, aus wie vielen Matches); die Zahlen selbst stehen in peak/peak-meta-*.js",
     "peak/peak-mem-img.js": "Bilder",
     "peak/peak-subs.js": "Bilder und Beschriftung der Wechsel-Fenster",
     "peak/data/buff.*.js": "Bilder der Buffs im spielbaren Match",

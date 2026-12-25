@@ -12,7 +12,7 @@
  * - matches on workers with the page's own engine (the inline bundle, the PvP script and the data script).
  * Needs in peak/index.html (hub only, keep with the next Peak build from the PC sources): the line
  *   HFH.peakGearApi = {S, D, META, INVM, store, ch, short, headOf, ranking, withCheer, teamRating, rulesNow, engineTeam, render, saveTeams, markChanged};
- * before init() and the tag <script src="peak-gear.js?v=2"></script>. Works on its own otherwise (watches #view). */
+ * before init() and the tag <script src="peak-gear.js?v=3"></script>. Works on its own otherwise (watches #view). */
 (function () {
 'use strict';
 const A = window.HFH && HFH.peakGearApi; if (!A) return;
@@ -38,7 +38,9 @@ const QW = (HFH.PVP && HFH.PVP.quickWinRatio) || 1.15, TOP = 5;
 function workerSrc() {
   const find = mark => { const s = [...document.scripts].find(x => !x.src && x.textContent.slice(0, 400).indexOf(mark) >= 0); return s ? s.textContent : null; };
   const raw = document.querySelector('script[src^="data/raw."]');
-  const srcs = [find('window.HFH = window.HFH || {};'), find('HFH Peak Challenge – PvP match'), raw ? 'importScripts(' + JSON.stringify(raw.src) + ')' : find('window.HFH_RAW = ')];
+  // a worker has no release plan: what the page made of it goes along, or the same team would play with other values there from the day a new card is out in Global
+  const state = `HFH.GLOBAL_LAST = ${JSON.stringify(HFH.GLOBAL_LAST)}; HFH.GL_MISSING = ${JSON.stringify(HFH.GL_MISSING)};`;
+  const srcs = [find('window.HFH = window.HFH || {};'), state, find('HFH Peak Challenge – PvP match'), raw ? 'importScripts(' + JSON.stringify(raw.src) + ')' : find('window.HFH_RAW = ')];
   return srcs.every(Boolean) ? {srcs, dataJson: null} : null;
 }
 // the card pages' builds
