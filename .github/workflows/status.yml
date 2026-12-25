@@ -1,5 +1,5 @@
 name: Status
-# Schaut von außen nach, ob der Hub, seine Dienste, der Discord-Bot und die Simulator-Version in Ordnung sind.
+# Schaut von außen nach, ob der Hub, seine Dienste, der Discord-Bot und die Simulator-Version in Ordnung sind und ob die letzte Änderung online ist.
 # Fällt etwas aus, entsteht genau ein Issue für EmderBeast (GitHub schickt dazu eine Mail). Am Ende kommt ein Kommentar mit der Dauer, und es
 # schließt sich von selbst. Was geprüft wird und ab wann es ein Ausfall ist: tools/status/README.md. Seite dazu: /status/
 # Von Hand mit Haken bei „probe“: legt ein Probe-Issue an und schließt es gleich wieder, so sieht man, ob die Mail ankommt.
@@ -19,13 +19,14 @@ on:
         default: false
 permissions:
   contents: read
+  checks: read   # ob Cloudflare die letzte Änderung veröffentlicht hat
   issues: write
 concurrency: { group: status, cancel-in-progress: false }
 jobs:
   check:
     if: github.repository == 'EmderBeast/fly-high-hub'   # in Kopien des Repos soll niemand Mails auslösen
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 20   # bis zu 13 Minuten Hinsehen, dazu die Anfragen selbst
     steps:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803   # v6.1.0
         with: { sparse-checkout: tools/status, persist-credentials: false }
