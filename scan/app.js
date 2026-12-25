@@ -48,36 +48,40 @@
     estOk: '<b>All players have values.</b> The percentages are based on your settings.',
     navApp: 'App: account from the game', appH1: 'The "Fly High Hub" app for Android',
     appLead: 'At login the app reads your whole account from the game and puts it into the Hub: players with level, star and skills, legendary potentials, memories, coaches, cheers, plus diamonds, SP tickets and your SP pity for the pull planner. No typing, no screenshots.',
-    appDl: '⬇ Download the app (APK, 1.4 MB)', appVer: 'phone or emulator (e.g. LDPlayer)',
+    appDl: '⬇ Download the app (APK, 1.2 MB)', appVer: 'phone or emulator (e.g. LDPlayer)',
     appTestDl: '⬇ Test version for testers', appFail: 'Android says “App not installed”? Then a newer version is already on the phone (for example a test version): take the test version. If that does not help, the old app was signed differently: uninstall the old app first, then install again.',
     appNoteT: 'Global only, read only.', appNote: 'The app works with the Global version (Garena). It passes every packet to the game unchanged, sends nothing extra to Garena and changes nothing in the game. Unofficial fan tool, not made by Garena or the developers.',
     appStepsT: 'How it works',
     appS1: 'Download the APK and open it. Android asks once whether the browser may install apps: allow it. On LDPlayer just drag the file into the window.',
-    appS2: 'Open the app, choose "Game & account" at the top and tap "Read account now (Garena)".',
+    appS2: 'Open the app and tap "Me" at the bottom. The green button "Connect and play" does the rest.',
     appS3: 'Android asks about a VPN connection: allow it. The VPN is only for Haikyu Fly High and stays on your device.',
     appS4: 'The game starts. Log in as usual. If the game is already open, close it completely first, otherwise there is no new login.',
-    appS5: 'As soon as "Account read" shows up, switch back to the app. It opens the CC simulator with your account in "My account". Peak, My cards and the pull planner have the data too.',
+    appS5: 'The game shows "Fly High Hub reads along ✓" for a moment. Then your account is there: open the app again, and CC, Peak, My cards and the pull planner work with your players.',
     appArchive: 'Sign in to your Hub account in the app and choose “Save automatically” to open the last ten captures on PC too. Without a player ID, game accounts on the same device and in the same region share one archive.',
-    appS6: 'Want a fresh state later? Just tap "Read account now" again. With "Read along at every login" it also happens on the side.',
+    appS6: 'After that the app reads along at every login as long as you play through it. You can switch that off under "Me", gear, "Your account in the Hub". "Read my account now" is there too.',
     appWhatT: 'What arrives in the Hub',
     appW1: 'CC simulator "My account" and Peak "My account": your best card per character (level, star, skills, memory, equipped potentials), free legendary potentials, memories, coaches, cheers.',
     appW2: '"My cards": which cards you own.',
     appW3: 'Diamond calculator and pull planner: diamonds, SP tickets and the pity of the SP banners (pulls since your last SP).',
     appPriv: 'When signed in, the Hub syncs imported data with your account. Only “Save automatically” also archives the inventory as a capture. You can turn this off in your account and delete saved entries under “All captures”.',
     appFaqT: 'Good to know', appF1: 'Japan version: not supported yet.',
-    appF2: 'Nothing arrived? Close the game completely and tap "Read account now" in the app again. "Put the last capture into the Hub" brings the last read state over once more.',
+    appF2: 'Nothing arrived? Close the game completely and start it again with the green button. Under "Me", gear, "Your account in the Hub", "Put it into the Hub again" brings the last read state back.',
     appF3: 'On a PC without a phone: screenshots in the Team Scanner, or the HFH-Bot scan file under CC simulator → Save & load.',
     navPots: 'My potentials', potsH1: 'My potentials', potsLead: 'Every potential of your account, every rarity: set, slot, level, main stat, each substat with its kind (% or flat) and rolls, and which player wears it.', potsFile: 'Load capture file',
-    appHudT: 'New in 2.2: overlay in the game (HFH Client on your phone)',
-    appHud: 'The app can now keep count on top of the game, like the HFH Client on PC. In the app under "Game & account", switch it on in the box "HFH Client: overlay in the game", grant the "Display over other apps" permission and connect. "Show an example" lets you see what it looks like first.',
+    appDayT: 'What the app does for you every day',
+    appD1: '"Today": what is still open in the game (Peak, Triple Clash, Exercising, Club Contest, missions), what you can collect and when the reset is. With reminders if you like, and as a widget for your home screen.',
+    appD2: '"Matches": every match you play connected, with the result, morale per rally and what each of your players did. Share a match as a picture or save them all as a file for a new phone.',
+    appD3: '"Team Coach": suggestions for a better team from your own cards, separate for CC and Peak.',
+    appHudT: 'Overlay in the game (HFH Client on your phone)',
+    appHud: 'The app keeps count on top of the game, like the HFH Client on PC. The overlay is switched on and only needs the "Display over other apps" permission once. You can set it up or switch it off under "Me", gear, "Overlay in the game". "Show an example" there lets you see what it looks like first.',
     appHud1: 'In a match: score, rally, serve, ping and morale of both teams. In Club Contest also your points with a projection and your blocks. In Club Contest and Specialty Trial also which player got the Ukai buff.',
     appHud2: 'Peak: win chance against all four opponents in Peak Challenge and for your teams in Triple Clash, as soon as you open the lobby. The number is an estimate from the simulator.',
     appHud3: 'Read only: the overlay gets a copy of the packets and does the maths on your device. It taps nothing in the game and sends nothing to Garena. Touches pass through the overlay; use the "HFH" grip to move or fold it, ✕ hides it.',
     appHud4: 'Android 15 and 16: if "Display over other apps" is greyed out, open the app info of the app, tap ⋮ at the top right and then "Allow restricted settings". The app also shows you the way itself.',
     appUpdT: 'Updates',
-    appUpd: 'The app tells you about new versions when you open it, or you tap "Check for updates" at the bottom of "Game & account". From 2.6.1 on the browser then downloads the new APK: open the file and install it. Still on an older version? Download the APK from here once and install it over the old app. Your settings and the last read state are kept.',
+    appUpd: 'The app tells you about new versions when you open it, or you tap "Check for updates" under "Me", gear, "App and help". The browser then downloads the new APK: open the file and install it. Still on a version before 2.6.1? Download the APK from here once and install it over the old app. Your settings, matches and the last read state are kept.',
     appSha: 'Checksum (SHA-256):',
-    appCapT: 'Record matches for research', appCap: 'Want to show what really happens on a skill, a substitution or a libero swap? In the app under "Game & account" switch on "Record matches" (agree once), connect and play. Note briefly what to look for, then "Send to Emder". Only the match packets are kept (lineups with the names in the match, rallies, skills, substitutions, result), no login or account data. Only Emder can see the recordings; they help make the simulator calculate exactly like the game.'
+    appCapT: 'Record matches for research', appCap: 'Want to show what really happens on a skill, a substitution or a libero swap? In the app under "Me", gear, "Record a match for Emder", switch on "Record matches" (agree once), connect and play. Note briefly what to look for, then "Send to Emder". Only the match packets are kept (lineups with the names in the match, rallies, skills, substitutions, result), no login or account data. Only Emder can see the recordings; they help make the simulator calculate exactly like the game.'
   };
   const DE = {
     pos: p => p === 'L' ? 'Libero' : 'Pos ' + p, empty: 'leer', unsure: 'unsicher', sure: 'sicher', change: 'ändern',
@@ -172,7 +176,7 @@
   $$('.snav [data-tab]').forEach(b => b.addEventListener('click', () => showPage(b.dataset.tab)));
   // test channel (app/test/update.json): only shown while it is newer than the released app
   fetch('/app/test/update.json', { cache: 'no-store' }).then(r => r.ok ? r.json() : null).then(t => {
-    const rel = 20; // versionCode of /app/Fly-High-Hub.apk
+    const rel = 23; // versionCode of /app/Fly-High-Hub.apk
     if (!t || !(t.versionCode > rel) || !/^https:\/\/fly-high-hub\.pages\.dev\/app\/test\/[\w.-]+\.apk$/.test(t.url || '')) return;
     const a = document.getElementById('appTestDl'); a.href = new URL(t.url).pathname; a.setAttribute('download', a.href.split('/').pop());
     document.getElementById('appTestVer').textContent = String(t.versionName || '').replace(/[^\w.]/g, '');
