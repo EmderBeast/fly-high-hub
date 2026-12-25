@@ -36,3 +36,9 @@ button.bs-tr:hover .tr-l { text-decoration: underline; }
 .gw-play .pk-log { max-height: 46vh; background: #1b1b26; color: #e6ebf2; }
 .app[data-tab="pk-match"] .grid.pk-lineup > #side { max-width: none !important; width: auto !important; justify-self: stretch; }
 .pk-gw .pk-rtot .tr-bolt, .pk-gw .pk-rv .tr-bolt { filter: brightness(0) saturate(100%); opacity: .75; }
+/* 25.12.2026: the two buttons of the team picture on the court, same look and place as on the CC page (css() in cc/teamshot.js, which comes later) */
+.tshot-w { position: absolute; z-index: 6; bottom: 1.4cqw; left: 11cqw; display: flex; gap: .5em; }
+.tshot-b { position: relative; display: inline-flex; align-items: center; gap: .5em; padding: .45em .95em; border: 0; border-radius: 99px; background: rgba(13, 13, 18, .78); color: #fff; font: 700 max(11px, 1.05cqw) sans-serif; cursor: pointer; box-shadow: 0 2px 10px rgba(0, 0, 0, .35); }
+.tshot-q { background: rgba(240, 122, 22, .92); color: #1a0d00; }
+.tshot-b:disabled { opacity: .6; cursor: progress; }
+@media (max-width: 700px) { .tshot-w { left: auto; right: 11cqw; } .tshot-b { padding: .5em .7em; font-size: 13px; } .tshot-b span + span { display: none; } .tshot-b::after { content: ""; position: absolute; inset: -8px -4px; } }

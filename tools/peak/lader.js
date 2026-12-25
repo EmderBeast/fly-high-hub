@@ -15,7 +15,7 @@ const MIT = [];     // Dateien von Teilen, die schon mit der Seite laufen (HFH.m
 const BILDER = [];
 const GRUND = {};   // Hintergrundbilder: Selektor -> [CSS-Variable, Bild]
 const ANSICHT = {meta: 'meta', inv: 'inv', coach: 'coach', tier: 'tier', pot: 'pot', bot: 'bot'};   // Reiter -> Teil, ohne den er sich nicht zeichnen lässt
-const LEERLAUF = ['meta', 'play', 'coach', 'tier', 'inv', 'pot', 'bot', 'rest'];
+const LEERLAUF = ['meta', 'play', 'coach', 'tier', 'inv', 'pot', 'bot', 'bild', 'rest'];
 const TXT = {   // lädt, gescheitert, nochmal, dauert lange, neue Fassung, neu laden
   de: ['Lädt …', 'Dieser Teil konnte nicht geladen werden. Prüf deine Verbindung und versuch es noch einmal.', 'Noch einmal versuchen', 'Das dauert gerade lange …', 'Von dieser Seite gibt es eine neue Fassung.', 'Seite neu laden'],
   en: ['Loading …', 'This part could not be loaded. Check your connection and try again.', 'Try again', 'This is taking a while …', 'A newer version of this page is online.', 'Reload the page'],

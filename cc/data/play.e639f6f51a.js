@@ -32,7 +32,7 @@ const store = {get(k, d) { try { const v = localStorage.getItem(LS + ':' + k); r
 
 // ---------------------------------------------------------------- texts of the new parts (the rest goes through the page's translator)
 const TX = {
-  de: {us: 'Dein Team', glbHint: 'Die Modelle aus deinen Ganzkörperbildern (TRELLIS, ohne das, was sie in der Hand halten), mit Skelett: Arme, Beine und Rücken bewegen sich bei jeder Aktion wie bei den gebauten Figuren. Ohne Haken spielen die gebauten Figuren.', opp: 'Gegner', countdown: 'Countdown', rally: n => `Rallye ${n}`, morale: n => `Team Morale ${n}`, awake: n => n == null ? 'Awakening' : `Awakening · noch ${n}`,
+  de: {us: 'Dein Team', glbHint: 'Die Modelle aus den Ganzkörperbildern (TRELLIS, ohne das, was sie in der Hand halten), mit Skelett: Arme, Beine und Rücken bewegen sich bei jeder Aktion wie bei den gebauten Figuren. Ohne Haken spielen die gebauten Figuren.', opp: 'Gegner', countdown: 'Countdown', rally: n => `Rallye ${n}`, morale: n => `Team Morale ${n}`, awake: n => n == null ? 'Awakening' : `Awakening · noch ${n}`,
     buffs: 'Buffs', menu: 'Menü', subs: 'Wechsel', log: 'Verlauf', logEmpty: 'Noch keine Aktion.', manual: 'Manuell', modeTip: 'Manuell → Auto x1 → Auto x1,2 → Manuell',
     toastManual: 'Manuell: du entscheidest selbst', toastAuto: v => `Auto-Spiel x${v}`,
     v: {serve: 'schlägt auf', receive: 'nimmt an', set: 'spielt zu', spike: 'greift an', dump: 'spielt einen Setter Dump', block: 'führt den Block an', save: 'rettet den Ball'},
@@ -51,7 +51,7 @@ const TX = {
     cols: {serve: 'Aufschlag', receive: 'Annahme', set: 'Zuspiel', spike: 'Angriff', dump: 'Dump', block: 'Block', save: 'Save'},
     max: 'höchster', min: 'niedrigster', critN: n => `${n}× kritisch`, total: 'Stärke gesamt', tempo: 'Tempo', tempoHint: 'Der Knopf oben rechts schaltet Manuell → Auto x1 → Auto x1,2. Hier geht auch langsamer oder schneller.',
     rotate: 'Quer halten zeigt das Feld größer.', stamina: 'Ausdauer', instant: 'Sofort', step: 'Schritt', next: 'Nächste Aktion', nextTip: 'Nächste Aktion (Leertaste oder →)'},
-  en: {us: 'Your team', glbHint: 'The models from your full-body pictures (TRELLIS, without what they hold), with a skeleton: arms, legs and back move with every action like the built figures. Without the tick the built figures play.', opp: 'Opponent', countdown: 'Countdown', rally: n => `Rally ${n}`, morale: n => `Team Morale ${n}`, awake: n => n == null ? 'Awakening' : `Awakening · ${n} left`,
+  en: {us: 'Your team', glbHint: 'The models from the full-body pictures (TRELLIS, without what they hold), with a skeleton: arms, legs and back move with every action like the built figures. Without the tick the built figures play.', opp: 'Opponent', countdown: 'Countdown', rally: n => `Rally ${n}`, morale: n => `Team Morale ${n}`, awake: n => n == null ? 'Awakening' : `Awakening · ${n} left`,
     buffs: 'Buffs', menu: 'Menu', subs: 'Substitute', log: 'Log', logEmpty: 'No action yet.', manual: 'Manual', modeTip: 'Manual → Auto x1 → Auto x1.2 → Manual',
     toastManual: 'Manual: you decide', toastAuto: v => `Auto play x${v}`,
     v: {serve: 'serves', receive: 'receives', set: 'sets', spike: 'spikes', dump: 'plays a setter dump', block: 'leads the block', save: 'saves the ball'},
@@ -70,7 +70,7 @@ const TX = {
     cols: {serve: 'Serve', receive: 'Receive', set: 'Set', spike: 'Spike', dump: 'Dump', block: 'Block', save: 'Save'},
     max: 'highest', min: 'lowest', critN: n => `${n}× critical`, total: 'Total power', tempo: 'Speed', tempoHint: 'The button at the top right switches Manual → Auto x1 → Auto x1.2. Slower or faster speeds are here.',
     rotate: 'Turn the phone sideways for a bigger court.', stamina: 'Stamina', instant: 'Instant', step: 'Step', next: 'Next action', nextTip: 'Next action (Space or →)'},
-  fr: {us: 'Ton équipe', glbHint: 'Les modèles tirés de tes images en pied (TRELLIS, sans ce qu’ils tiennent), avec un squelette : bras, jambes et dos bougent à chaque action comme les figurines construites. Sans la coche, ce sont les figurines construites qui jouent.', opp: 'Adversaire', countdown: 'Compte à rebours', rally: n => `Échange ${n}`, morale: n => `Team Morale ${n}`, awake: n => n == null ? 'Awakening' : `Awakening · encore ${n}`,
+  fr: {us: 'Ton équipe', glbHint: 'Les modèles tirés des images en pied (TRELLIS, sans ce qu’ils tiennent), avec un squelette : bras, jambes et dos bougent à chaque action comme les figurines construites. Sans la coche, ce sont les figurines construites qui jouent.', opp: 'Adversaire', countdown: 'Compte à rebours', rally: n => `Échange ${n}`, morale: n => `Team Morale ${n}`, awake: n => n == null ? 'Awakening' : `Awakening · encore ${n}`,
     buffs: 'Buffs', menu: 'Menu', subs: 'Remplacements', log: 'Historique', logEmpty: 'Aucune action pour l’instant.', manual: 'Manuel', modeTip: 'Manuel → Auto x1 → Auto x1,2 → Manuel',
     toastManual: 'Manuel : tu décides', toastAuto: v => `Jeu auto x${v}`,
     v: {serve: 'sert', receive: 'réceptionne', set: 'fait la passe', spike: 'attaque', dump: 'fait un setter dump', block: 'mène le contre', save: 'sauve le ballon'},
@@ -89,7 +89,7 @@ const TX = {
     cols: {serve: 'Service', receive: 'Réception', set: 'Passe', spike: 'Attaque', dump: 'Dump', block: 'Contre', save: 'Sauvetage'},
     max: 'max.', min: 'min.', critN: n => `${n}× critique`, total: 'Puissance totale', tempo: 'Vitesse', tempoHint: 'Le bouton en haut à droite passe de Manuel → Auto x1 → Auto x1,2. Ici, plus lent ou plus rapide.',
     rotate: 'Tourne le téléphone pour un terrain plus grand.', stamina: 'Endurance', instant: 'Instantané', step: 'Pas à pas', next: 'Action suivante', nextTip: 'Action suivante (Espace ou →)'},
-  es: {us: 'Tu equipo', glbHint: 'Los modelos de tus imágenes de cuerpo entero (TRELLIS, sin lo que sostienen), con esqueleto: brazos, piernas y espalda se mueven en cada acción como las figuras construidas. Sin la marca juegan las figuras construidas.', opp: 'Rival', countdown: 'Cuenta atrás', rally: n => `Rally ${n}`, morale: n => `Team Morale ${n}`, awake: n => n == null ? 'Awakening' : `Awakening · quedan ${n}`,
+  es: {us: 'Tu equipo', glbHint: 'Los modelos de las imágenes de cuerpo entero (TRELLIS, sin lo que sostienen), con esqueleto: brazos, piernas y espalda se mueven en cada acción como las figuras construidas. Sin la marca juegan las figuras construidas.', opp: 'Rival', countdown: 'Cuenta atrás', rally: n => `Rally ${n}`, morale: n => `Team Morale ${n}`, awake: n => n == null ? 'Awakening' : `Awakening · quedan ${n}`,
     buffs: 'Buffs', menu: 'Menú', subs: 'Cambios', log: 'Historial', logEmpty: 'Aún ninguna acción.', manual: 'Manual', modeTip: 'Manual → Auto x1 → Auto x1,2 → Manual',
     toastManual: 'Manual: decides tú', toastAuto: v => `Juego auto x${v}`,
     v: {serve: 'saca', receive: 'recibe', set: 'coloca', spike: 'remata', dump: 'hace un setter dump', block: 'dirige el bloqueo', save: 'salva el balón'},
@@ -108,7 +108,7 @@ const TX = {
     cols: {serve: 'Saque', receive: 'Recepción', set: 'Colocación', spike: 'Remate', dump: 'Dump', block: 'Bloqueo', save: 'Salvamento'},
     max: 'máx.', min: 'mín.', critN: n => `${n}× crítico`, total: 'Potencia total', tempo: 'Velocidad', tempoHint: 'El botón de arriba a la derecha cambia Manual → Auto x1 → Auto x1,2. Aquí hay más lento o más rápido.',
     rotate: 'Gira el móvil para ver la pista más grande.', stamina: 'Resistencia', instant: 'Instantáneo', step: 'Paso a paso', next: 'Siguiente acción', nextTip: 'Siguiente acción (Espacio o →)'},
-  pt: {us: 'Seu time', glbHint: 'Os modelos das suas imagens de corpo inteiro (TRELLIS, sem o que seguram), com esqueleto: braços, pernas e costas se mexem em cada ação como nas figuras construídas. Sem a marca jogam as figuras construídas.', opp: 'Adversário', countdown: 'Tempo', rally: n => `Rally ${n}`, morale: n => `Team Morale ${n}`, awake: n => n == null ? 'Awakening' : `Awakening · restam ${n}`,
+  pt: {us: 'Seu time', glbHint: 'Os modelos das imagens de corpo inteiro (TRELLIS, sem o que seguram), com esqueleto: braços, pernas e costas se mexem em cada ação como nas figuras construídas. Sem a marca jogam as figuras construídas.', opp: 'Adversário', countdown: 'Tempo', rally: n => `Rally ${n}`, morale: n => `Team Morale ${n}`, awake: n => n == null ? 'Awakening' : `Awakening · restam ${n}`,
     buffs: 'Buffs', menu: 'Menu', subs: 'Substituições', log: 'Histórico', logEmpty: 'Nenhuma ação ainda.', manual: 'Manual', modeTip: 'Manual → Auto x1 → Auto x1,2 → Manual',
     toastManual: 'Manual: você decide', toastAuto: v => `Jogo auto x${v}`,
     v: {serve: 'saca', receive: 'recebe', set: 'levanta', spike: 'ataca', dump: 'faz um setter dump', block: 'comanda o bloqueio', save: 'salva a bola'},
@@ -2024,7 +2024,7 @@ function openSettings() {
     <p class="hint" data-noi18n>${esc(tx().glbHint)}</p>
     </div>
     <label class="check"><input type="checkbox" id="shConcede" ${M.opts.team && M.opts.team.concedeFirst ? 'checked' : ''}> Ersten Punkt abgeben (Aufschlag-Trick)</label>
-    <p class="hint">Wie im CC-Lauf deines Freundes: Der erste Ballwechsel geht verloren, der Gegner schlägt einmal auf, das Team rotiert einmal, danach geht es normal weiter und der Spieler von Position 2 schlägt auf. Gilt sofort, solange der erste Ballwechsel läuft, sonst ab „Neu starten“. Dauerhaft unter „Wechsel → Angriff“ (Knopf unter dem Feld).</p>
+    <p class="hint">Wie in einem CC-Lauf auf Video: Der erste Ballwechsel geht verloren, der Gegner schlägt einmal auf, das Team rotiert einmal, danach geht es normal weiter und der Spieler von Position 2 schlägt auf. Gilt sofort, solange der erste Ballwechsel läuft, sonst ab „Neu starten“. Dauerhaft unter „Wechsel → Angriff“ (Knopf unter dem Feld).</p>
     <div class="sh-row sh-res"><button type="button" class="pbtn" id="shRes">${esc(T.result)}</button></div>`);
   const sh = $p('#plSheet');
   sh.querySelector('#shX').addEventListener('click', closeSheet);

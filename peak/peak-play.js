@@ -30,7 +30,7 @@ const store = {get(k, d) { try { const v = localStorage.getItem(LS + ':' + k); r
 
 // ---------------------------------------------------------------- texts of the new parts (the rest goes through the page's translator)
 const TX = {
-  de: {us: 'Dein Team', glbHint: 'Die Modelle aus deinen Ganzkörperbildern (TRELLIS, ohne das, was sie in der Hand halten), mit Skelett: Arme, Beine und Rücken bewegen sich bei jeder Aktion wie bei den gebauten Figuren. Ohne Haken spielen die gebauten Figuren.', opp: 'Gegner', countdown: 'Countdown', rally: n => `Rallye ${n}`, morale: n => `Team Morale ${n}`, awake: n => n == null ? 'Awakening' : `Awakening · noch ${n}`,
+  de: {us: 'Dein Team', glbHint: 'Die Modelle aus den Ganzkörperbildern (TRELLIS, ohne das, was sie in der Hand halten), mit Skelett: Arme, Beine und Rücken bewegen sich bei jeder Aktion wie bei den gebauten Figuren. Ohne Haken spielen die gebauten Figuren.', opp: 'Gegner', countdown: 'Countdown', rally: n => `Rallye ${n}`, morale: n => `Team Morale ${n}`, awake: n => n == null ? 'Awakening' : `Awakening · noch ${n}`,
     buffs: 'Buffs', menu: 'Menü', subs: 'Wechsel', log: 'Verlauf', logEmpty: 'Noch keine Aktion.', manual: 'Manuell', modeTip: 'Manuell → Auto x1 → Auto x1,2 → Manuell',
     toastManual: 'Manuell: du entscheidest selbst', toastAuto: v => `Auto-Spiel x${v}`,
     v: {serve: 'schlägt auf', receive: 'nimmt an', set: 'spielt zu', spike: 'greift an', dump: 'spielt einen Setter Dump', block: 'führt den Block an', save: 'rettet den Ball'},
@@ -49,7 +49,7 @@ const TX = {
     cols: {serve: 'Aufschlag', receive: 'Annahme', set: 'Zuspiel', spike: 'Angriff', dump: 'Dump', block: 'Block', save: 'Save'},
     max: 'höchster', min: 'niedrigster', critN: n => `${n}× kritisch`, total: 'Stärke gesamt', tempo: 'Tempo', tempoHint: 'Der Knopf oben rechts schaltet Manuell → Auto x1 → Auto x1,2. Hier geht auch langsamer oder schneller.',
     rotate: 'Quer halten zeigt das Feld größer.', stamina: 'Ausdauer', instant: 'Sofort', step: 'Schritt', next: 'Nächste Aktion', nextTip: 'Nächste Aktion (Leertaste oder →)'},
-  en: {us: 'Your team', glbHint: 'The models from your full-body pictures (TRELLIS, without what they hold), with a skeleton: arms, legs and back move with every action like the built figures. Without the tick the built figures play.', opp: 'Opponent', countdown: 'Countdown', rally: n => `Rally ${n}`, morale: n => `Team Morale ${n}`, awake: n => n == null ? 'Awakening' : `Awakening · ${n} left`,
+  en: {us: 'Your team', glbHint: 'The models from the full-body pictures (TRELLIS, without what they hold), with a skeleton: arms, legs and back move with every action like the built figures. Without the tick the built figures play.', opp: 'Opponent', countdown: 'Countdown', rally: n => `Rally ${n}`, morale: n => `Team Morale ${n}`, awake: n => n == null ? 'Awakening' : `Awakening · ${n} left`,
     buffs: 'Buffs', menu: 'Menu', subs: 'Substitute', log: 'Log', logEmpty: 'No action yet.', manual: 'Manual', modeTip: 'Manual → Auto x1 → Auto x1.2 → Manual',
     toastManual: 'Manual: you decide', toastAuto: v => `Auto play x${v}`,
     v: {serve: 'serves', receive: 'receives', set: 'sets', spike: 'spikes', dump: 'plays a setter dump', block: 'leads the block', save: 'saves the ball'},
@@ -68,7 +68,7 @@ const TX = {
     cols: {serve: 'Serve', receive: 'Receive', set: 'Set', spike: 'Spike', dump: 'Dump', block: 'Block', save: 'Save'},
     max: 'highest', min: 'lowest', critN: n => `${n}× critical`, total: 'Total power', tempo: 'Speed', tempoHint: 'The button at the top right switches Manual → Auto x1 → Auto x1.2. Slower or faster speeds are here.',
     rotate: 'Turn the phone sideways for a bigger court.', stamina: 'Stamina', instant: 'Instant', step: 'Step', next: 'Next action', nextTip: 'Next action (Space or →)'},
-  fr: {us: 'Ton équipe', glbHint: 'Les modèles tirés de tes images en pied (TRELLIS, sans ce qu’ils tiennent), avec un squelette : bras, jambes et dos bougent à chaque action comme les figurines construites. Sans la coche, ce sont les figurines construites qui jouent.', opp: 'Adversaire', countdown: 'Compte à rebours', rally: n => `Échange ${n}`, morale: n => `Team Morale ${n}`, awake: n => n == null ? 'Awakening' : `Awakening · encore ${n}`,
+  fr: {us: 'Ton équipe', glbHint: 'Les modèles tirés des images en pied (TRELLIS, sans ce qu’ils tiennent), avec un squelette : bras, jambes et dos bougent à chaque action comme les figurines construites. Sans la coche, ce sont les figurines construites qui jouent.', opp: 'Adversaire', countdown: 'Compte à rebours', rally: n => `Échange ${n}`, morale: n => `Team Morale ${n}`, awake: n => n == null ? 'Awakening' : `Awakening · encore ${n}`,
     buffs: 'Buffs', menu: 'Menu', subs: 'Remplacements', log: 'Historique', logEmpty: 'Aucune action pour l’instant.', manual: 'Manuel', modeTip: 'Manuel → Auto x1 → Auto x1,2 → Manuel',
     toastManual: 'Manuel : tu décides', toastAuto: v => `Jeu auto x${v}`,
     v: {serve: 'sert', receive: 'réceptionne', set: 'fait la passe', spike: 'attaque', dump: 'fait un setter dump', block: 'mène le contre', save: 'sauve le ballon'},
@@ -87,7 +87,7 @@ const TX = {
     cols: {serve: 'Service', receive: 'Réception', set: 'Passe', spike: 'Attaque', dump: 'Dump', block: 'Contre', save: 'Sauvetage'},
     max: 'max.', min: 'min.', critN: n => `${n}× critique`, total: 'Puissance totale', tempo: 'Vitesse', tempoHint: 'Le bouton en haut à droite passe de Manuel → Auto x1 → Auto x1,2. Ici, plus lent ou plus rapide.',
     rotate: 'Tourne le téléphone pour un terrain plus grand.', stamina: 'Endurance', instant: 'Instantané', step: 'Pas à pas', next: 'Action suivante', nextTip: 'Action suivante (Espace ou →)'},
-  es: {us: 'Tu equipo', glbHint: 'Los modelos de tus imágenes de cuerpo entero (TRELLIS, sin lo que sostienen), con esqueleto: brazos, piernas y espalda se mueven en cada acción como las figuras construidas. Sin la marca juegan las figuras construidas.', opp: 'Rival', countdown: 'Cuenta atrás', rally: n => `Rally ${n}`, morale: n => `Team Morale ${n}`, awake: n => n == null ? 'Awakening' : `Awakening · quedan ${n}`,
+  es: {us: 'Tu equipo', glbHint: 'Los modelos de las imágenes de cuerpo entero (TRELLIS, sin lo que sostienen), con esqueleto: brazos, piernas y espalda se mueven en cada acción como las figuras construidas. Sin la marca juegan las figuras construidas.', opp: 'Rival', countdown: 'Cuenta atrás', rally: n => `Rally ${n}`, morale: n => `Team Morale ${n}`, awake: n => n == null ? 'Awakening' : `Awakening · quedan ${n}`,
     buffs: 'Buffs', menu: 'Menú', subs: 'Cambios', log: 'Historial', logEmpty: 'Aún ninguna acción.', manual: 'Manual', modeTip: 'Manual → Auto x1 → Auto x1,2 → Manual',
     toastManual: 'Manual: decides tú', toastAuto: v => `Juego auto x${v}`,
     v: {serve: 'saca', receive: 'recibe', set: 'coloca', spike: 'remata', dump: 'hace un setter dump', block: 'dirige el bloqueo', save: 'salva el balón'},
@@ -106,7 +106,7 @@ const TX = {
     cols: {serve: 'Saque', receive: 'Recepción', set: 'Colocación', spike: 'Remate', dump: 'Dump', block: 'Bloqueo', save: 'Salvamento'},
     max: 'máx.', min: 'mín.', critN: n => `${n}× crítico`, total: 'Potencia total', tempo: 'Velocidad', tempoHint: 'El botón de arriba a la derecha cambia Manual → Auto x1 → Auto x1,2. Aquí hay más lento o más rápido.',
     rotate: 'Gira el móvil para ver la pista más grande.', stamina: 'Resistencia', instant: 'Instantáneo', step: 'Paso a paso', next: 'Siguiente acción', nextTip: 'Siguiente acción (Espacio o →)'},
-  pt: {us: 'Seu time', glbHint: 'Os modelos das suas imagens de corpo inteiro (TRELLIS, sem o que seguram), com esqueleto: braços, pernas e costas se mexem em cada ação como nas figuras construídas. Sem a marca jogam as figuras construídas.', opp: 'Adversário', countdown: 'Tempo', rally: n => `Rally ${n}`, morale: n => `Team Morale ${n}`, awake: n => n == null ? 'Awakening' : `Awakening · restam ${n}`,
+  pt: {us: 'Seu time', glbHint: 'Os modelos das imagens de corpo inteiro (TRELLIS, sem o que seguram), com esqueleto: braços, pernas e costas se mexem em cada ação como nas figuras construídas. Sem a marca jogam as figuras construídas.', opp: 'Adversário', countdown: 'Tempo', rally: n => `Rally ${n}`, morale: n => `Team Morale ${n}`, awake: n => n == null ? 'Awakening' : `Awakening · restam ${n}`,
     buffs: 'Buffs', menu: 'Menu', subs: 'Substituições', log: 'Histórico', logEmpty: 'Nenhuma ação ainda.', manual: 'Manual', modeTip: 'Manual → Auto x1 → Auto x1,2 → Manual',
     toastManual: 'Manual: você decide', toastAuto: v => `Jogo auto x${v}`,
     v: {serve: 'saca', receive: 'recebe', set: 'levanta', spike: 'ataca', dump: 'faz um setter dump', block: 'comanda o bloqueio', save: 'salva a bola'},
@@ -406,41 +406,16 @@ const baseOf = id => {
   const c = D.charById[id]; if (!c) return null;
   const b = baseMap[c.name.replace(/\s*\(.*\)\s*$/, '').toUpperCase()]; return b && b !== c.id ? b : null;
 };
-const OPP_MODELS = {receive: {1: 1202, 2: 1216, 3: 1201, 4: 1204, 5: 1203, 6: 1207}, power: {1: 2202, 2: 2207, 3: 2203, 4: 2201, 5: 2204, 6: 2211}};
-// Every school of the Club Contest as the opponent (11.11.2026, the user): the eight schools and their line-ups are the game's own
-// (table of the CC stages, highest level; 09_Simulator_Export/cc_gegner.json: positions 1 to 7 are S, WS, MB, OP, WS, MB, Li).
-// Here by slot as above: 1 serves (a middle blocker), 2 the opposite, 3 the setter, 4 and 5 the wing spikers, 6 the libero.
-// Only the name and the figures change; how strong the opponent is stays with the rules of the simulator.
-const OPP_TEAMS = {
-  karasuno: {name: 'KARASUNO\nHIGH SCHOOL', label: 'Karasuno', ids: {1: 1111, 2: 1101, 3: 1109, 4: 1103, 5: 1105, 6: 1104}},
-  aoba: {name: 'AOBA JOHSAI\nHIGH SCHOOL', label: 'Aoba Johsai', ids: OPP_MODELS.receive},
-  nekoma: {name: 'NEKOMA\nHIGH SCHOOL', label: 'Nekoma', ids: {1: 1301, 2: 1302, 3: 1305, 4: 1304, 5: 1306, 6: 1303}},
-  date: {name: 'DATE TECH\nHIGH SCHOOL', label: 'Date Kogyo', ids: {1: 1507, 2: 1503, 3: 1527, 4: 1506, 5: 1512, 6: 1513}},
-  shiratorizawa: {name: 'SHIRATORIZAWA\nACADEMY', label: 'Shiratorizawa', ids: {1: 1605, 2: 1601, 3: 1610, 4: 1604, 5: 1608, 6: 1614}},
-  fukurodani: {name: 'FUKURODANI\nACADEMY', label: 'Fukurodani', ids: {1: 1702, 2: 1707, 3: 1705, 4: 1704, 5: 1703, 6: 1711}},
-  johzenji: {name: 'JOHZENJI\nHIGH SCHOOL', label: 'Johzenji', ids: OPP_MODELS.power},
-  inarizaki: {name: 'INARIZAKI\nHIGH SCHOOL', label: 'Inarizaki', ids: {1: 2710, 2: 2711, 3: 2707, 4: 2704, 5: 2705, 6: 2715}}
-};
-// '' = the school that goes with the opponent's specialty: Receive Aoba Johsai and Power Johzenji as seen in the CC videos, Block
-// Date Kogyo (the user, 11.11.2026: "Date als Block Team"; the school of the block), Quick Karasuno or Inarizaki (the user:
-// "Karasuno, Inarizaki sollten die Quick Teams sein"): Karasuno, and Inarizaki when one of our six is from Karasuno himself, so
-// that the same players do not stand on both sides
-const OPP_AUTO = {receive: 'aoba', power: 'johzenji', block: 'date', quick: 'karasuno'};
-const oppAuto = () => {
-  const k = OPP_AUTO[(M && M.opts.cc || {}).oppSpecialty];
-  if (k !== 'karasuno') return k;
-  const D = M.opts.D, t = M.opts.team || {}, ids = Object.values(t.slots || {}).concat(t.libero ? [t.libero] : []).map(p => p && p.id);
-  return ids.some(id => { const c = D && D.charById && D.charById[id]; return c && c.school === 'Karasuno'; }) ? 'inarizaki' : 'karasuno';
-};
+// The opponent's name and figures are those of the lineup that you play against (pvpOpp).
 const pvpOpp = () => { const B = M.pvp.B, ids = {}; for (const p of B.court()) ids[p.slot] = p.id; return {name: String(M.opts.oppName || tx().opp).toUpperCase(), label: M.opts.oppName || tx().opp, ids}; };
-const oppTeam = () => M && M.pvp ? pvpOpp() : OPP_TEAMS[settings.oppSchool] || (M ? OPP_TEAMS[oppAuto()] : null) || null;
+const oppTeam = () => M && M.pvp ? pvpOpp() : null;
 const oppIds = () => { const t = oppTeam(); return t ? t.ids : null; };
 const oppName = () => { const t = oppTeam(); return t ? t.name : OPP_SCHOOL[(M && M.opts.cc || {}).oppSpecialty] || tx().opp; };
 // texts that depend on the language
 function renderStatic() {
   const T = tx(), set = (s, v) => { const e = $p(s); if (e) e.textContent = v; };
   set('#plUsName', M.opts.name || T.us); set('#plOppName', oppName());
-  const on = $p('#plOppName'); if (on) on.classList.toggle('two', /\n/.test(on.textContent)); set('#plCdLab', M && M.pvp ? ({de: 'Satz bis 5', en: 'Set to 5', fr: 'Set en 5', es: 'Set a 5', pt: 'Set até 5'}[HFH.LANG] || 'Set to 5') : T.countdown);
+  const on = $p('#plOppName'); if (on) on.classList.toggle('two', /\n/.test(on.textContent)); { const n = (M.opts.rules && M.opts.rules.target) || 5; set('#plCdLab', {de: 'Satz bis ' + n, en: 'Set to ' + n, fr: 'Set en ' + n, es: 'Set a ' + n, pt: 'Set até ' + n}[HFH.LANG] || 'Set to ' + n); }
   for (const [id, t] of [['#plBuffs', T.buffs], ['#plExit', T.leaveB], ['#plSet', T.settings], ['#plLogBtn', T.log], ['#plSpeed', T.tempo]]) { const b = $p(id); if (b) { b.title = t; b.setAttribute('aria-label', t); } }
   const sp = $p('#plSpeed'); if (sp) { sp.innerHTML = SPEEDS.map(v => `<option value="${v}">${esc(speedName(v))}</option>`).join(''); sp.value = String(settings.speed); }
   const nx = $p('#plStep'); if (nx) { nx.querySelector('span').textContent = T.next; nx.title = T.nextTip; }
@@ -1873,13 +1848,10 @@ function openSettings() {
     <span class="pl-lab">Selbst entscheiden bei</span>
     <div class="sh-checks">${Object.entries(KIND_DE).map(([k, l]) => `<label class="check"><input type="checkbox" data-m="${k}" ${m[k] ? 'checked' : ''}> ${l}</label>`).join('')}</div>
     <p class="hint">Bereite Skills setzt jeder Spieler automatisch ein, wie im Spiel. Selbst wählst du, wer blockt und wer angreift, und das Timing beim Aufschlag. Alles andere entscheidet die KI wie im Simulator.</p>
-    <label class="check"><input type="checkbox" id="shClock" ${settings.clock ? 'checked' : ''}> Uhr läuft weiter, während du entscheidest (wie im Original)</label>
     <div class="sh-row" data-noi18n><span class="pl-lab">${esc(T.tempo)}</span><select class="pbtn" id="shSpeed" aria-label="${esc(T.tempo)}">${SPEEDS.map(v => `<option value="${v}" ${+settings.speed === v ? 'selected' : ''}>${esc(speedName(v))}</option>`).join('')}</select></div>
     <p class="hint" data-noi18n>${esc(T.tempoHint)}</p>
     <label class="check"><input type="checkbox" id="shFx" ${settings.fx !== false ? 'checked' : ''}> Animationen wie im Spiel</label>
     <p class="hint">Punktetafel nach jedem Punkt, Team Morale Awakening und das dunkle Feld bei „Choose Spiker“, auch auf Auto. Antippen überspringt sie. Ab 3× Tempo aus.</p>
-    <div class="sh-row"><span class="pl-lab">Gegner</span><select class="pbtn" id="shOpp" aria-label="Gegner"><option value="">Automatisch (nach Specialty des Gegners)</option>${Object.entries(OPP_TEAMS).map(([k, t]) => `<option value="${k}" ${settings.oppSchool === k ? 'selected' : ''} data-noi18n>${esc(t.label)}</option>`).join('')}</select></div>
-    <p class="hint">Welche Schule auf der anderen Seite steht: Name und, in 3D, die Spieler der Schule aus dem Club Contest des Spiels. Die Stärke des Gegners ändert sich dadurch nicht. Automatisch: Receive Aoba Johsai, Power Johzenji, Block Date Kogyo, Quick Karasuno (Inarizaki, wenn bei dir selbst Karasuno-Spieler stehen).</p>
     <div class="sh-row sh-3d"><span class="pl-lab">3D-Modus</span><button type="button" class="pbtn sh-tog${settings.d3 ? ' on' : ''}" id="shD3" data-noi18n aria-pressed="${settings.d3 ? 'true' : 'false'}">${settings.d3 ? 'An' : 'Aus'}</button></div>
     <p class="hint">Spieler als 3D-Figuren mit Animationen für jede Aktion. Jede Version ist nach ihren Bildern gebaut: Kopf aus dem Kopfbild, Oberteil aus dem Bild (Nummer, Logo, Muster), SP-Versionen in ihrem Outfit. Was sie in der Hand halten, bleibt weg. Die Bilder enden an der Hüfte, darunter geht das Outfit passend weiter.</p>
     <div class="sh-sub${settings.d3 ? '' : ' off'}" id="shSub3">
@@ -1888,13 +1860,10 @@ function openSettings() {
     <label class="check"><input type="checkbox" id="shGlb" ${settings.glb !== false ? 'checked' : ''}> Neue 3D-Modelle aus den Ganzkörperbildern</label>
     <p class="hint" data-noi18n>${esc(tx().glbHint)}</p>
     </div>
-    <label class="check"><input type="checkbox" id="shConcede" ${M.opts.team && M.opts.team.concedeFirst ? 'checked' : ''}> Ersten Punkt abgeben (Aufschlag-Trick)</label>
-    <p class="hint">Wie im CC-Lauf deines Freundes: Der erste Ballwechsel geht verloren, der Gegner schlägt einmal auf, das Team rotiert einmal, danach geht es normal weiter und der Spieler von Position 2 schlägt auf. Gilt sofort, solange der erste Ballwechsel läuft, sonst ab „Neu starten“. Dauerhaft unter „Wechsel → Angriff“ (Knopf unter dem Feld).</p>
     <div class="sh-row sh-res"><button type="button" class="pbtn" id="shRes">${esc(T.result)}</button></div>`);
   const sh = $p('#plSheet');
   sh.querySelector('#shX').addEventListener('click', closeSheet);
   sh.querySelectorAll('[data-m]').forEach(c => c.addEventListener('change', () => { settings.manual[c.dataset.m] = c.checked; saveSettings(); }));
-  sh.querySelector('#shClock').addEventListener('change', e => { settings.clock = e.target.checked; saveSettings(); });
   sh.querySelector('#shSpeed').addEventListener('change', e => setSpeed(e.target.value));
   sh.querySelector('#shFx').addEventListener('change', e => { settings.fx = e.target.checked; saveSettings(); });
   // 3D mode: one button; what belongs to it (the game's camera, the new models) sits under it and is only live with 3D on
@@ -1910,16 +1879,9 @@ function openSettings() {
     set3D(on); sync3();
   });
   sync3();
-  sh.querySelector('#shOpp').addEventListener('change', e => { settings.oppSchool = e.target.value; saveSettings(); renderStatic(); if (M && M.r3) { set3D(false, true); set3D(true, true); } });
   sh.querySelector('#shCam').addEventListener('change', e => { settings.gcam = e.target.checked; saveSettings(); });
   sh.querySelector('#shGlb').addEventListener('change', e => { settings.glb = e.target.checked; saveSettings(); if (M && M.r3) { set3D(false, true); set3D(true, true); } });
   sh.querySelector('#shRes').addEventListener('click', () => showEnd(true));
-  sh.querySelector('#shConcede').addEventListener('change', e => {
-    const on = e.target.checked;
-    M.opts.team = Object.assign({}, M.opts.team, {concedeFirst: on});
-    if (M.sim && M.sim.team) M.sim.team.concedeFirst = on;
-    if (M.opts.onConcede) M.opts.onConcede(on);
-  });
 }
 // the 3D view on or off; off when the browser has no WebGL
 function set3D(on, quiet) {

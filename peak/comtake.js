@@ -96,7 +96,7 @@
     if (!C()) return;
     const c = com();
     C().bar(barHost(), c, { sug: suggest, copy: copyHome, leave }, tx('Als mein Peak-Team übernehmen', 'Use as my Peak team'));
-    const stage = document.querySelector('#court .bstage'); if (stage && !c) C().shareBtn(stage, null, share);
+    const stage = document.querySelector('#court .bstage'); if (stage && !c) C().shareBtn(stage, stage.querySelector('.tshot-w'), share);   // in die Reihe mit „Quick share“ und „Team herunterladen“
   }
   // die Leiste steht über dem Inhalt, auf jeder Unterseite (damit niemand vergisst, dass ein fremdes Team offen ist)
   function barHost() { let h = document.getElementById('comHost'); const v = document.getElementById('view'); if (!h && v) { h = document.createElement('div'); h.id = 'comHost'; h.setAttribute('data-noi18n', ''); h.style.cssText = 'padding:0 clamp(10px,2vw,22px);margin-top:8px'; v.parentNode.insertBefore(h, v); } return h; }
