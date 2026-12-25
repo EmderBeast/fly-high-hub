@@ -183,7 +183,7 @@
       "id": "awakening-basics",
       "date": "2026-12-22",
       "title": "How does Team Morale Awakening start and how long does it last?",
-      "answer": "It starts at 120 Team Morale. Each own ball contact gives 6 (with or without a skill), a point you win 10, a point you lose 30. It lasts 8 own ball contacts, and all your players on the court get +20 % basic stats.",
+      "answer": "It starts at 120 Team Morale. Each own ball contact gives 6 (with or without a skill), a point you win gives 10, a point you lose gives 30 too (it adds, it does not cost). It lasts 8 own ball contacts, and all your players on the court get +20 % basic stats.",
       "sure": "proven",
       "proof": "Game table and recorded Club Contest matches (the start rule fits 99 of 113 awakenings, the block rule 126 of 126).",
       "more": [
@@ -221,7 +221,7 @@
         "Keep him on the court: a planned sub or the libero in his place ends it.",
         "Shirabu (Blazing Beach) also ends it with his third skill when he casts FOCUSED SET. The best teams take him out after rally 1.",
         "Resonance II does not make it longer, but adds +40 % basic stats while it runs, his skills have no cooldown, and if it ended, the next rally starts with +120 Morale. Resonance IV makes his spikes in it stronger (+100 % Power Attack each, up to 1,000 %).",
-        "Without him: 120 Team Morale start it. An own contact gives 6, a point won 10, a point lost 30. Players, bonds, cheers and memories that give more: search \"who gives Team Morale\"."
+        "Without him: 120 Team Morale start it. An own contact gives 6, a point won gives 10, a point lost gives 30 too (it adds, it does not cost). Players, bonds, cheers and memories that give more: search \"who gives Team Morale\"."
       ],
       "keys": "team morale moral awakening stay keep always permanent permanently whole match long longer active bokuto v2 school festival spirit dauerhaft dauernd immer bleiben halten so lange wie möglich ganze zeit",
       "ask": [
