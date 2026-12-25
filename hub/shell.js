@@ -149,7 +149,7 @@
   Object.assign(ALIAS, { inventory: "cc/inventory", "my-account": "cc/inventory", community: "com/feed", com: "com/feed", help: "com/feed", "team-help": "com/feed" });
   Object.assign(ALIAS, { pick: "me/pick", "which-sp": "me/pick", "welche-sp": "me/pick" });   // Auswahl-Banner (23.12.2026)
   // "For you" (15.12.2026)
-  Object.assign(ALIAS, { "for-you": "me/for-you", ich: "#me", foryou: "me/for-you", "banner-worth": "me/banners", save: "me/save", "save-for": "me/save", sparen: "me/save", "what-to-pull": "me/save", "jp-preview": "me/jp-preview", "meta-report": "me/meta", meta: "me/meta", club: "me/club", leaderboard: "me/leaderboard", leaderboards: "me/leaderboard" });
+  Object.assign(ALIAS, { "for-you": "me/for-you", "first-team": "me/for-you", ich: "#me", foryou: "me/for-you", "banner-worth": "me/banners", save: "me/save", "save-for": "me/save", sparen: "me/save", "what-to-pull": "me/save", "jp-preview": "me/jp-preview", "meta-report": "me/meta", meta: "me/meta", club: "me/club", leaderboard: "me/leaderboard", leaderboards: "me/leaderboard" });
   ALIAS.calendar = ALIAS.kalender = "wiki/events";   // darüber öffnet hub/calendar.js das Fenster „In meinen Kalender“
   Object.assign(ALIAS, { client: "client/download", "hfh-client": "client/download", download: "client/download", launcher: "client/download", "client-download": "client/download" });
   ALIAS.status = ALIAS.ausfall = ALIAS.down = ALIAS.outage = "status/live";

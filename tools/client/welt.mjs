@@ -28,7 +28,9 @@ export async function welt({ slow = true, users = 4, env: extra = {}, list = LIS
     const [svc, path = ""] = name.split(":"), u = new URL(`${O}/api/${svc}${path ? "/" + path : ""}${query}`), m = await service(svc, i), n0 = count.n;
     const headers = { "cf-connecting-ip": ip, ...(as != null ? { authorization: "Bearer " + w.tok[as] } : web != null ? { cookie: "hfh_s=" + w.ses[web], origin: O } : bot ? { authorization: "Bearer " + KEY } : {}), ...h };
     const raw = body == null || stream || typeof body === "string" || body instanceof Uint8Array, request = new Request(u, { method: method || (body == null ? "GET" : "POST"), headers, body: raw ? body : JSON.stringify(body), ...(stream ? { duplex: "half" } : {}) });
-    const jobs = [], ctx = { env: e, request, params: { path: path ? path.split("/") : [] }, waitUntil: p => { jobs.push(p); } }, run = () => (m.onRequest || m.onRequestPost)(ctx);
+    // Was ein Dienst erst nach der Antwort tut (waitUntil), gibt es nur mit ganz, und dann wird es abgewartet. Sonst liefe es mitten in einer späteren Anfrage
+    // und würde bei ihr mitgezählt: Nach dem Löschen eines Kontos räumt der Hub 25 Sekunden später noch einmal auf (24.12.2026, menge-test bei GitHub)
+    const jobs = [], ctx = { env: e, request, params: { path: path ? path.split("/") : [] }, ...(ganz ? { waitUntil: p => { jobs.push(p); } } : {}) }, run = () => (m.onRequest || m.onRequestPost)(ctx);
     let r; try { r = await (ganz ? schutz({ ...ctx, next: run }) : run()); if (ganz) await Promise.all(jobs); } catch (x) { return { s: "geworfen", j: { error: String(x && x.message) }, q: count.n - n0 }; }
     const json = r.status !== 304 && (r.headers.get("content-type") || "").startsWith("application/json");
     return { s: r.status, r, j: json ? await r.json() : null, q: count.n - n0 };
