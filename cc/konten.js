@@ -232,7 +232,8 @@
     const list = [current, named, ...acc.list].filter(opened);
     let target = list.find(a => his(a, who)) || list.find(a => !real(a).length && his(a, who) === undefined) || named;
     if (!target && !current.game && !current.com && !Object.keys(A.S.profiles.mine.roster || {}).length) target = current;
-    if (!target) {
+    const neu = !target;
+    if (neu) {
       let id = 'android';
       while (acc.list.some(a => a.id === id)) id += 'x';
       target = {id, name:'Android'};
@@ -242,6 +243,7 @@
     let open = true; switching = true;
     try { if (target !== current) open = A.switchAccount(target.id); }
     finally { switching = false; }
+    if (!open && neu) A.dropAccount(target.id);
     if (!open) return false;   // sonst überschriebe der Import den Account, der noch offen ist
     incoming = {target, t:cap.t, who};
   }

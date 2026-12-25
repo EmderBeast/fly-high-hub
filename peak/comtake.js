@@ -31,42 +31,52 @@
   }
 
   // ---- 2) Beitrag oder Vorschlag öffnen: eigener Speicherbereich, dann neu laden
-  function wipe() { try { Object.keys(localStorage).filter(k => k.indexOf(H) === 0).forEach(k => localStorage.removeItem(k)); } catch (e) {} ls.del(ON); }
+  const area = () => { const o = {}; try { for (const k of Object.keys(localStorage)) if (k === ON || k.indexOf(H) === 0) o[k] = localStorage.getItem(k); } catch (e) {} return o; };
+  function wipe() { for (const k of Object.keys(area())) ls.del(k); }
+  // ganz oder gar nicht: Reicht der Platz nicht, steht danach wieder da, was vorher da war
+  const fill = all => { const old = area(); wipe(); if (Object.keys(all).every(k => ls.set(k, all[k]))) return true; wipe(); for (const k of Object.keys(old)) ls.set(k, old[k]); return false; };
+  const fail = code => Object.assign(new Error(code), { code });
+  const isObj = v => !!v && typeof v === 'object' && !Array.isArray(v);
+  const NOTE = 'hfh:com:note', later = t => { try { sessionStorage.setItem(NOTE, t); } catch (e) {} };   // eine Meldung für nach dem Neuladen
+  // Ging eben noch ein Fenster zu, geht hub/wache.js gleich einen Schritt im Verlauf zurück. Das bräche das Neuladen ab, darum erst danach
+  const neu = () => { const los = () => location.reload(); addEventListener('popstate', los); if ((history.state || {}).hfhWin) setTimeout(los, 600); else los(); };
   let taking = false;
   async function take() {
     if (taking || !C()) return; const w = C().takeWant('peak'); if (!w) return;
-    taking = true;
-    try {
-      const post = (await C().get('posts/' + w.post)).post;
-      if (post.mode !== 'peak') throw Object.assign(new Error('mode'), { code: 'not_found' });
-      const sug = w.sug ? (await C().get('sugs/' + w.sug)).sug : null;
-      const snap = post.snap ? C().safe(await C().snap(post.id)) : null;
-      const src = C().safe(sug ? sug.team : post.team); if (!src || !full(src.t)) throw Object.assign(new Error('team'), { code: 'not_found' });
-      wipe();
-      for (const k of ['lang', 'adv', 'compact', 'rules', 'runs']) { const v = ls.get(P + k); if (v !== null) ls.set(H + k, v); }
-      ls.set(H + 'tab', JSON.stringify('match'));
-      ls.set(H + 'pool', JSON.stringify(/^[a-z]{2,12}$/.test(post.team && post.team.pool || '') ? post.team.pool : ls.json(P + 'pool') || 'global'));
-      ls.set(H + 'mine', JSON.stringify({ t: src.t, n: String(sug ? '💡 ' + sug.name : src.n || post.title).slice(0, 40) }));
-      const opp = (snap && snap.opp) || ls.json(P + 'opp'); if (opp) ls.set(H + 'opp', JSON.stringify(opp));
-      // Inventar des Fragenden; ohne Inventar das eigene, damit beim Anschauen eines Vorschlags die eigenen Karten gelten
-      const inv = snap && snap.inv ? snap.inv : post.mine ? ls.json(P + 'inv') : null; if (inv) ls.set(H + 'inv', JSON.stringify(inv));
-      ls.set(ON, JSON.stringify({ post: post.id, sug: sug ? sug.id : 0, title: post.title, from: post.name, by: sug ? sug.name : '', own: !!post.mine, kind: post.kind, full: !!(snap && snap.inv), t: Date.now() }));
-      location.reload();
-    } catch (e) { say(tx('Beitrag nicht geöffnet', 'Could not open the post'), C().errText(e)); taking = false; }
+    taking = true; let err = null; try { await openPost(w); } catch (e) { err = e; }
+    const why = w.done(err); if (!err) return neu();
+    console.warn('Community', err); say(tx('Beitrag nicht geöffnet', 'Could not open the post'), why); taking = false; if (!w.later && C().wanted()) take();   // inzwischen noch einer
+  }
+  async function openPost(w) {
+    const post = (await C().get('posts/' + w.post)).post;
+    if (post.mode !== 'peak') throw fail('not_found');
+    const sug = w.sug ? (await C().get('sugs/' + w.sug)).sug : null;
+    const snap = post.snap ? C().safe(await C().snap(w.post)) : null, full = isObj(snap) && isObj(snap.inv);
+    const src = C().safe(sug ? sug.team : post.team), fit = HFH.peakFit, t = isObj(src) ? fit(src.t) : null; if (!t) throw fail('bad_team');
+    const all = {};
+    for (const k of ['lang', 'adv', 'compact', 'rules', 'runs']) { const v = ls.get(P + k); if (v !== null) all[H + k] = v; }
+    all[H + 'tab'] = JSON.stringify('match');
+    const pool = isObj(post.team) ? post.team.pool : ''; all[H + 'pool'] = JSON.stringify(['global', 'japan'].includes(pool) ? pool : ls.json(P + 'pool') || 'global');
+    all[H + 'mine'] = JSON.stringify({ t, n: String(sug ? '💡 ' + sug.name : (typeof src.n === 'string' && src.n) || post.title).slice(0, 40) });
+    const opp = isObj(snap) && isObj(snap.opp) && fit(snap.opp.t) ? snap.opp : ls.json(P + 'opp'); if (opp) all[H + 'opp'] = JSON.stringify(opp);
+    // Inventar des Fragenden; ohne Inventar das eigene, damit beim Anschauen eines Vorschlags die eigenen Karten gelten
+    const inv = full ? snap.inv : post.mine ? ls.json(P + 'inv') : null; if (inv) all[H + 'inv'] = JSON.stringify(inv);
+    all[ON] = JSON.stringify({ post: w.post, sug: w.sug, title: post.title, from: post.name, by: sug ? sug.name : '', own: !!post.mine, kind: post.kind, full, t: Date.now() });
+    if (!fill(all)) throw fail('room');
+    if (post.snap && !full && !(isObj(snap) && !snap.inv)) later('inv');   // wer fragt, hat vielleicht gar kein Inventar eingetragen
   }
   // 4) Ein Team aus der Teamsuche auf „Für dich“ (me/finder.js, sessionStorage hfh:peak:team = {t, team, name, reg, side}) öffnet sich genauso, im eigenen Speicherbereich
   const FUND = 'hfh:peak:team';
   function takeFund() {
     let w = null; try { w = JSON.parse(sessionStorage.getItem(FUND) || 'null'); sessionStorage.removeItem(FUND); } catch (e) {}
-    if (!w || Date.now() - (+w.t || 0) > 5 * 60e3) return false; const t = C().safe(w.team); if (!full(t)) return false;
-    const vorher = Object.keys(localStorage).filter(k => k === ON || k.indexOf(H) === 0).map(k => [k, ls.get(k)]);   // passt das neue Team nicht in den Speicher, bleibt ein schon geöffneter Beitrag, wie er war
-    wipe(); for (const k of ['lang', 'adv', 'compact', 'rules', 'runs', 'opp', 'inv']) { const v = ls.get(P + k); if (v !== null) ls.set(H + k, v); }
-    ls.set(H + 'tab', JSON.stringify('match')); ls.set(H + 'pool', JSON.stringify(w.reg === 'jp' ? 'japan' : 'global'));
-    const name = String(w.name || 'Team').slice(0, 40); const drin = ls.set(H + 'mine', JSON.stringify({ t, n: name }));
-    if (!drin || !ls.set(ON, JSON.stringify({ post: 'fund' + w.t, sug: 0, finder: w.side === 'def' ? 'def' : 'atk', title: name, from: name, t: Date.now() }))) { wipe(); for (const [k, v] of vorher) ls.set(k, v); say(tx('Team nicht geöffnet', 'Could not open the team'), tx('Der Speicher deines Browsers ist voll.', 'Your browser storage is full.')); return false; }
-    location.reload(); return true;
+    if (!w || Date.now() - (+w.t || 0) > 5 * 60e3) return false; const t = HFH.peakFit(C().safe(w.team)); if (!t) return false;
+    const all = {}, name = String(w.name || 'Team').slice(0, 40); for (const k of ['lang', 'adv', 'compact', 'rules', 'runs', 'opp', 'inv']) { const v = ls.get(P + k); if (v !== null) all[H + k] = v; }
+    all[H + 'tab'] = JSON.stringify('match'); all[H + 'pool'] = JSON.stringify(w.reg === 'jp' ? 'japan' : 'global'); all[H + 'mine'] = JSON.stringify({ t, n: name });
+    all[ON] = JSON.stringify({ post: 'fund' + w.t, sug: 0, finder: w.side === 'def' ? 'def' : 'atk', title: name, from: name, t: Date.now() });
+    if (!fill(all)) { say(tx('Team nicht geöffnet', 'Could not open the team'), C().errText(fail('room'))); return false; }
+    neu(); return true;
   }
-  function leave() { const t = ls.get(H + 'tab'); if (t) ls.set(P + 'tab', t); wipe(); location.reload(); }   // die Unterseite bleibt, auf der man ist
+  function leave() { const t = ls.get(H + 'tab'); if (t) ls.set(P + 'tab', t); wipe(); neu(); }   // die Unterseite bleibt, auf der man ist
   function suggest() {
     const c = com(), m = mine(); if (!c) return;
     if (!full(m && m.t)) return say(tx('Das Team ist nicht voll', 'The team is not complete'), '');
@@ -76,7 +86,7 @@
   function copyHome(btn) {
     const c = com(), m = mine(); if (!c || !m) return;
     if (btn && btn.dataset.sure !== '1') { btn.dataset.sure = '1'; btn.textContent = tx('Mein jetziges Peak-Team ersetzen?', 'Replace my current Peak team?'); return; }
-    ls.set(P + 'mine', JSON.stringify({ t: m.t, n: String((c.finder ? '' : '💡 ') + (c.by || c.from)).slice(0, 40) }));
+    if (!ls.set(P + 'mine', JSON.stringify({ t: m.t, n: String((c.finder ? '' : '💡 ') + (c.by || c.from)).slice(0, 40) }))) return say(tx('Nicht kopiert', 'Not copied'), C().errText(fail('room')));
     leave();
   }
   function mount() {
@@ -90,7 +100,11 @@
   function start() {
     if (!C()) return;
     const c = com(); if (c && Date.now() - (+c.t || 0) > 7 * 86400e3) return leave();   // vergessener Hilfe-Modus: nach einer Woche zurück zum Eigenen
-    const v = document.getElementById('view'); if (!v) return;
+    const v = document.getElementById('view'); if (c && (window.PEAK_FAIL || !v || !v.children.length)) { later('draw'); return leave(); }   // mit diesem Beitrag startet die Seite nicht: zurück zum Eigenen
+    let note = ''; try { note = sessionStorage.getItem(NOTE) || ''; sessionStorage.removeItem(NOTE); } catch (e) {}
+    if (note === 'inv' && c) say(tx('Team aus der Community geöffnet', 'Team from the community opened'), tx('Das Inventar ließ sich nicht lesen, du siehst nur das Team.', 'The inventory could not be read, you only see the team.'));
+    if (note === 'draw' && !c) say(tx('Beitrag nicht geöffnet', 'Could not open the post'), C().errText({}));
+    if (!v) return;
     mount(); new MutationObserver(mount).observe(v, { childList: true, subtree: true });
     takeFund() || take();
   }
