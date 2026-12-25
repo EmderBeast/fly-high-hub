@@ -21,6 +21,8 @@ ok(new RegExp(`const rel = ${now.versionCode};`).test(js), 'scan/app.js kennt di
 ok(rd('client/download/index.html').includes(`id="apkVer">${now.versionName}<`), 'client/download/ nennt dieselbe Fassung');
 const law = rd('legal/index.html');   // wer das Senden ausschalten will, muss den Schalter finden: so heißt er in der App seit 2.7.0
 ok(['„Den Simulator besser machen“', '„Matches anonym schicken“', '“Make the simulator better”', '“Send matches anonymously”'].every(x => law.includes(x)), 'Datenschutz nennt den Schalter so, wie er in der App heißt');
+const items = law.split('<li>').filter(x => /^<b>(Abstürze der App|Crashes of the app):<\/b>/.test(x));   // die App meldet sie von selbst (Crash.java), das muss bei den Angaben zur App stehen
+ok(items.length === 2 && /„App und Hilfe“.*„Abstürze melden“/.test(items[0]) && /“App and help”.*“Report crashes”/.test(items[1]), 'Datenschutz: eigener Punkt zu Abstürzen der App, mit dem Schalter, auf Deutsch und Englisch');
 
 let test; const server = http.createServer((q, r) => {
   let p = decodeURIComponent(q.url.split('?')[0]); if (p.endsWith('/')) p += 'index.html'; const f = path.join(ROOT, p);
