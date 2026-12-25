@@ -37,6 +37,7 @@
     "wiki/lib/matchguess.js": "Aufstellungen und Chancen der laufenden Match-Guess-Runde; Regeln und Tipps stehen in den Videos, die Tagesergebnisse postet der Bot",
     "wiki/lib/herkunft-checks.js": "Prüfliste; die Hinweise selbst kommen aus herkunft.js",
     "me/data.js": "aus Tierlisten und Bannern gerechnet, die der Bau selbst liest",
+    "me/finder-modell.js": "gelerntes Schätzmodell und Ausrüstungen für die Teamsuche auf „Für dich“, gerechnet aus den Bestteams und dem Simulator, die der Bau selbst liest",
     "me/karten.js": "Werte und Skills je Karte für „Zwei Karten vergleichen“, aus denselben Spieldaten, die der Bau selbst liest",
     "wiki/lib/staerke-daten.js": "Auszug aus me/data.js und reso/data.js für den Kasten „Wie gut ist er?“ auf den Spielerseiten, gebaut von tools/me/build.cjs",
     "wiki/lib/start-daten.js": "Auszug aus me/data.js und ohne.json für die große Karte der Startseite, gebaut von tools/me/build.cjs",
