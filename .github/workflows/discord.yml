@@ -44,6 +44,7 @@ on:
       - tools/video/korrekturen.json
       - tools/discord/**
       - tools/wissen/**
+      - chat-api/woerter.js
       - tools/search/**
       - tools/me/**
       - tools/kalender/**
