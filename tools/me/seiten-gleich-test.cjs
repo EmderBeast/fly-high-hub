@@ -9,7 +9,7 @@ const ROOT = path.resolve(process.argv[2] || path.join(__dirname, '..', '..')), 
 const w = {}; w.window = w; vm.runInNewContext(fs.readFileSync(path.join(ROOT, 'me', 'data.js'), 'utf8'), w); const D = w.HFHME;
 // Stichtag aus den Daten, damit immer Banner anstehen (siehe jp-skala-test.cjs)
 const NOW = new Date(Math.max(...D.rel.gl.filter(b => b[2] === 'SP').map(b => Date.parse(b[0] + 'Z'))) - 14 * 864e5);
-let bad = 0, plaene = 0, raete = 0, funde = 0; const ok = (c, t) => { if (!c) bad++; console.log((c ? 'ok     ' : 'FEHLER ') + t); };
+let bad = 0, plaene = 0, raete = 0, funde = 0, vergleiche = 0; const ok = (c, t) => { if (!c) bad++; console.log((c ? 'ok     ' : 'FEHLER ') + t); };
 const cc = r => [...new Set([...r[5], ...r[6], r[7]].filter(Boolean))], pk = t => [...new Set([...t.s, ...(t.e || []), ...(t.bench || []), t.li].filter(Boolean))];
 const mime = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.webp': 'image/webp', '.png': 'image/png', '.svg': 'image/svg+xml' };
 
@@ -52,8 +52,17 @@ const pz = v => { const r = Math.abs(v) >= 10 ? Math.round(v * 10) / 10 : Math.r
       const imPlan = new Map([['CC', R.cc.plan], ['Peak', R.peak.plan]].flatMap(([t, q]) => q.pick.map(id => [D.cards[id][0] + '|' + t, 1]))), leer = [];
       for (const q of ban.rat) { const neu = q.karten.filter(k => !k[1]).map(k => k[0]), geplant = neu.filter(k => imPlan.has(k + '|CC') || imPlan.has(k + '|Peak')), auswahl = q.karten.length > 5; if (auswahl) continue; if (q.t) raete++;
         if (!neu.length ? !/already own/.test(q.t) : geplant.length ? !(/ ja$/.test(q.art) && geplant.every(k => q.t.includes(k)) && ['CC', 'Peak'].every(t => geplant.some(k => imPlan.has(k + '|' + t)) === new RegExp('for [^.]*' + t).test(q.t.split('.').slice(0, 2).join('.')))) : q.t && !/^Wait\./.test(q.t)) mies.push(`Rat „${q.t}“ für ${neu.join(', ')}, im Plan: ${geplant.join(', ')}`); else if (neu.length && !geplant.length && q.t) leer.push(neu[0]); }
-      if (leer.length) { const id = +Object.keys(D.cards).find(i => D.cards[i][0] === leer[0]); await p.evaluate(([id, ver]) => localStorage.setItem('hfhme:finder', JSON.stringify({ v: 1, gl: { p: { sig: 'x', ver, neuK: { L: [{ id, d: .254, g: .02 }] } } } })), [id, (/HFH\.VERSION = '([\d.]+)'/.exec(fs.readFileSync(path.join(ROOT, 'sim/core/src/changelog.js'), 'utf8')) || [])[1]]);
-        await p.goto(base + '/legal/'); const q = (await seite('banners')).rat.find(q => q.karten.length <= 5 && q.karten.some(k => k[0] === leer[0])); funde++; if (!/^Can be worth it/.test(q.t) || !q.t.includes(`${leer[0]} (CC: +25 %)`)) mies.push(`Fund der Teamsuche fehlt: „${q.t}“`); }
+      // „Mehr bringt dir Y (CC …)“ steht nur da, wo Y oder der ganze Plan auf derselben Seite mehr bringt als die Karten dieses Banners
+      const wert = { CC: x => x.cc, Peak: x => (x.pDef + x.pAtk) / 2 }, von = n => R.cands.find(x => D.cards[x.id][0] === n);
+      for (const q of ban.rat) { const m = /You gain more from (.*?)\. ?(?:For|See|$)/.exec(q.t.replace(/\s+/g, ' ')); if (!m) continue; vergleiche++;
+        for (const [, name, t] of m[1].matchAll(/(?:^| and )(.*?) \((CC and Peak|CC|Peak),/g)) for (const T of t.split(' and ')) { const x = Math.max(0, ...q.karten.filter(k => !k[1]).map(k => von(k[0])).filter(Boolean).map(wert[T])), P = T === 'CC' ? R.cc.plan : R.peak.plan;
+          if (!von(name) || !imPlan.has(name + '|' + T) || Math.max(wert[T](von(name)), P.d) <= x) mies.push(`„${m[1]}“: ${name} bringt in ${T} nicht mehr als ${q.karten.map(k => k[0]).join(', ')} (${x})`); } }
+      // Die Teamsuche zählt nur mit denselben Karten und nur über dem Messfehler
+      if (leer.length) { const id = +Object.keys(D.cards).find(i => D.cards[i][0] === leer[0]), ver = (/HFH\.VERSION = '([\d.]+)'/.exec(fs.readFileSync(path.join(ROOT, 'sim/core/src/changelog.js'), 'utf8')) || [])[1];
+        const marke = await p.evaluate(async () => { const G = HFHMeFinder.gewinn; let a; HFHMeFinder.gewinn = (...x) => { a = x; return G(...x); }; location.hash = 'save'; await new Promise(f => setTimeout(f, 300)); location.hash = 'banners'; for (let i = 0; i < 50 && !a; i++) await new Promise(f => setTimeout(f, 100)); return a && HFHMeFinder.stempel(a[2], a[3], a[3].size ? 'konto' : 'kopie'); });
+        for (const [m, g, soll] of [[marke, .02, true], ['anders', .02, false], [marke, .3, false]]) {
+          await p.evaluate(([id, ver, marke, g]) => localStorage.setItem('hfhme:finder', JSON.stringify({ v: 1, gl: { p: { sig: 'x', ver, neuK: { marke, L: [{ id, d: .254, g }] } } } })), [id, ver, m, g]); await p.goto(base + '/legal/');
+          const q = (await seite('banners')).rat.find(q => q.karten.length <= 5 && q.karten.some(k => k[0] === leer[0])); funde++; if (soll !== (/^Can be worth it/.test(q.t) && q.t.includes(`${leer[0]} (CC: +25 %)`))) mies.push(`Fund der Teamsuche (${soll ? 'gilt' : m === marke ? 'im Messfehler' : 'andere Karten'}): „${q.t}“`); } }
       // die eine Zeile auf der Übersicht
       const zeile = (ich.text.match(/What to save for\? CC: (.*?) · Peak: (.*?) Full plan/) || []).slice(1);
       if (zeile.length !== 2) mies.push('die Zeile „What to save for?“ fehlt');
@@ -70,7 +79,7 @@ const pz = v => { const r = Math.abs(v) >= 10 ? Math.round(v * 10) / 10 : Math.r
       ok(!mies.length && !errs.length && n > 0, `${was}: ${n} Banner-Karten und die Zeile „${zeile.join(' · ').slice(0, 110)}“ wie im Plan ${mies.slice(0, 4).join(' | ')}${errs.slice(0, 2).join(' | ')}`); await c.close();
     }));
     ok(KONTEN.length === 5 && plaene >= 2, `alle fünf Konten ließen sich aus den Daten bauen (${KONTEN.length}), ${plaene} davon mit einem Plan`);
-    ok(raete > 10 && funde > 0, `„Warten oder ziehen?“ stimmt an ${raete} Bannern mit dem Plan überein, bei ${funde} Konten auch mit einem Fund der Teamsuche`);
+    ok(raete > 10 && funde > 0 && vergleiche > 0, `„Warten oder ziehen?“ stimmt an ${raete} Bannern mit dem Plan überein, ${vergleiche}-mal stimmt „Mehr bringt dir …“, ${funde} Fälle mit einem Fund der Teamsuche`);
   } finally { await b.close(); srv.close(); }
   console.log(bad ? `\n${bad} Fehler` : '\nAlles ok'); process.exit(bad ? 1 : 0);
 })().catch(e => { console.error(e); process.exit(1); });

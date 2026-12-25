@@ -16,12 +16,14 @@
   const mio = v => A.num(v / 1e6, v < 1e8 ? 1 : 0) + ' ' + T('Mio.', 'M');
 
   // ---------------------------------------------------------------- Einstellungen und gemerkte Ergebnisse
-  const SPUERBAR = PEAK ? .05 : .03;   // ab hier ist der Gewinn einer neuen Karte mehr als Zufall
+  const SPUERBAR = PEAK ? .05 : .03, echt = z => z.d >= SPUERBAR && z.d > z.g;   // ab hier ist der Gewinn einer neuen Karte mehr als Zufall (g = Messfehler)
+  // Mit welchen Karten wurde „Welche neue Karte?“ gerechnet? „Banner-Wert“ nimmt das Ergebnis nur für dieselben Karten und Skill-Stufen
+  const stempel = (O, sk, a) => { let h = 5381; const t = JSON.stringify([a, [...O].map(Number).sort((p, q) => p - q).map(id => a === 'konto' && sk.has(id) ? [id, sk.get(id)] : id)]); for (let i = 0; i < t.length; i++) h = Math.imul(h, 33) ^ t.charCodeAt(i); return (h >>> 0).toString(36); };
   const mem = () => { const m = A.ls.get(KEY, null); return m && m.v === 1 ? m : { v: 1 }; };
   const merken = f => { const m = mem(); f(m); A.ls.set(KEY, m); };
   const mein = () => HFHBesitz.konto();   // „Mein Account“ im CC-Simulator (wiki/lib/besitz.js: der, zu dem die Karten gehören)
   // Womit wird gerechnet? konto = eigene Werte, wo welche bekannt sind, kopie = SP und UR mit einer Kopie, voll = alles voll ausgebaut
-  const art = () => { const a = mem().art; return a === 'voll' || a === 'kopie' ? a : K.sk.size ? 'konto' : 'kopie'; };
+  const artVon = (a, sk) => a === 'voll' || a === 'kopie' ? a : sk.size ? 'konto' : 'kopie', art = () => artVon(mem().art, K.sk);
   const typisch = id => { const r = A.card(id)[1]; return r === 'SP' || r === 'UR' ? 4 : r === 'SSR' ? 8 : 14; };   // alle Skill-Stufen zusammen: 4 = eine Kopie, 14 = voll
   // Je Karte die Summe der Skill-Stufen oder der ganze Spieler mit seiner Ausrüstung
   function stand() {
@@ -41,7 +43,7 @@
     let h = 5381; for (let i = 0; i < t.length; i++) h = Math.imul(h, 33) ^ t.charCodeAt(i); return (h >>> 0).toString(36);
   };
   const woche = () => { const w = !PEAK && K.reg === 'gl' ? A.week() : null, b = w && BOSS.find(b => b[0] === w.opp); return b ? { b, schule: w.school } : null; };
-  const wahl = () => lauf ? lauf.b : K.boss || gegner || (woche() || { b: BOSS[0] }).b;   // K.boss = der Boss-Typ, der im Kasten darüber gewählt ist
+  const wahl = () => lauf || nlauf ? (lauf || nlauf).b : K.boss || gegner || (woche() || { b: BOSS[0] }).b;   // K.boss = der Boss-Typ, der im Kasten darüber gewählt ist
   // Mit Aufschlag-Trick kommt ein anderes Team heraus: Beide Ergebnisse werden getrennt gemerkt. Er ist an, solange ihn niemand ausschaltet: Auch die Bestteams der Liste spielen mit ihm
   const trick = () => !PEAK && mem().trick !== false, fach = b => b[0] + (trick() ? 't' : ''), ergebnis = b => (mem()[FACH + K.reg] || {})[fach(b)] || null;
 
@@ -83,19 +85,19 @@
   // Welche SP oder UR, die ihm fehlt, bringt diesem Team am meisten? Jede kommt mit einer Kopie dazu, und das Team wird um sie herum neu gebaut (neukarten() im Kern)
   const fehlend = () => { const da = HFHSave.zaehlt(A.D, K.reg, new Set(Object.keys(A.D.cards).map(Number).filter(id => /^(SP|UR)$/.test(A.card(id)[1])))); return [...da].filter(id => !K.O.has(id)); };
   async function neueKarten() {
-    const b = wahl(), e = ergebnis(b); if (lauf || nlauf || rechnet || !e) return; const reg = K.reg, k = fach(b), st = stand(), kand = fehlend(), l = nlauf = { b, anteil: 0 }; if (e.sig !== zeichen(st)) return void (nlauf = null, malen());
+    const b = wahl(), e = ergebnis(b); if (lauf || nlauf || rechnet || !e) return; const reg = K.reg, k = fach(b), st = stand(), kand = fehlend(), mit = trick(), D0 = daten(reg, b, st), marke = stempel(K.O, K.sk, art()), l = nlauf = { b, anteil: 0 }; if (e.sig !== zeichen(st)) return void (nlauf = null, malen());
     rechnet = NAME; andere(); fehler = nfehler = ''; malen(); let p = null;
     try {
-      const { F, M } = await laden(); weg(l); const tab = F.tabelle(A.D.cards, M.ids, PEAK), ix = id => tab.ix.get(id); p = l.pool = pool(anzahl(), daten(reg, b, st)); await p.bereit; weg(l);
+      const { F, M } = await laden(); weg(l); const tab = F.tabelle(A.D.cards, M.ids, PEAK), ix = id => tab.ix.get(id); p = l.pool = pool(anzahl(), D0); await p.bereit; weg(l);
       // Peak: gegen Teams, die so stark sind wie das gefundene
       if (PEAK) { const nimm = await p.gib('stufe', { x: inNr(e.x, ix) }); await Promise.all(p.alle('stufe', { nimm })); weg(l); } const t0 = Date.now();
-      const O = F.plan(M.ids.length), W = F.gewichte(M, reg), eigene = Object.keys(st).map(Number).map(ix).filter(i => i != null), bank = M.bank.map(ix).filter(i => i != null), mit = trick(),
+      const O = F.plan(M.ids.length), W = F.gewichte(M, reg), eigene = Object.keys(st).map(Number).map(ix).filter(i => i != null), bank = M.bank.map(ix).filter(i => i != null),
         kader = c => { const lv = new Uint8Array(M.ids.length); M.ids.forEach((id, i) => { lv[i] = st[id] == null ? 5 : klasse(id, st[id]); }); if (c != null) lv[c] = 0; return { lv, A: F.kader(tab, c == null ? eigene : [...eigene, c], bank, M.haupt[reg], mit) }; };
       const R = await F.neukarten({ K: tab, O, W, b: BOSS.indexOf(b), x: inNr(e.x, ix), kand: kand.map(ix).filter(i => i != null), helfer: helfer(p), kader, frisch: PEAK ? 600 : 300, ...window[NAME].probe, ende: () => Date.now() - t0 > 1.5 * HOECHSTENS, melde: f => { l.anteil = f.anteil; fortschritt(); } }); weg(l);
       // Wie viel mehr als ohne sie, mit der halben Breite des 95-%-Bereichs: in Peak als Siegquote, sonst als Anteil der Punkte
       const siege = L => L.filter(v => v > 0).length / L.length, schnitt = L => L.reduce((a, v) => a + v, 0) / L.length, feh = L => { const m = schnitt(L); return L.reduce((a, v) => a + (v - m) ** 2, 0) / (L.length - 1) / L.length; }, s0 = R.basis, m0 = schnitt(s0);
       const L = R.karten.map(q => { const w = q.werte, m = schnitt(w); return { id: M.ids[q.c], x: inIds(q.x, M.ids), d: +(PEAK ? siege(w) - siege(s0) : m / m0 - 1).toFixed(4), g: +(1.96 * (PEAK ? Math.sqrt(.5 / w.length) : Math.sqrt(feh(w) + feh(s0)) / m0)).toFixed(4) }; }).sort((p, q) => q.d - p.d);
-      merken(m => { const z = (m[FACH + reg] || {})[k]; if (z && z.sig === e.sig) z.neuK = { L, x0: inIds(R.x, M.ids), n: s0.length, zahl: kand.length, gespielt: R.gespielt }; });
+      merken(m => { const z = (m[FACH + reg] || {})[k]; if (z && z.sig === e.sig) z.neuK = { marke, L, x0: inIds(R.x, M.ids), n: s0.length, zahl: kand.length, gespielt: R.gespielt }; });
       try { parent.HFHWin(PEAK ? 'me/peakneu' : 'me/neu'); } catch (f) {}
     } catch (f) { if (!l.weg) { console.warn('Neue Karte', f); nfehler = String(f && f.message || f); } }
     if (p) p.ende(); if (nlauf === l) { nlauf = null; rechnet = null; } malen(); andere();
@@ -194,10 +196,10 @@
     const q = e.neuK, n = fehlend().length; if (!n) return '';
     const kopf = `<h3>${T('Welche neue Karte bringt hier am meisten?', 'Which new card helps this team most?')}</h3>${nfehler ? `<p class="warn small">${T('Das Ausrechnen ist abgebrochen', 'The calculation stopped')}: ${esc(nfehler)}</p>` : ''}`, knopf = `<button type="button" class="btn sm" data-fneu="1"${rechnet ? ' disabled' : ''}>${q ? '🔄 ' + T('Karten neu vergleichen', 'Compare cards again') : '✨ ' + T('Ausrechnen', 'Find out')}</button>`;
     if (!q) return `<section class="fneu">${kopf}<p class="small muted">${T(`Dir fehlen ${n} SP und UR. Jede kommt mit einer Kopie dazu, und das Team wird um sie herum neu gebaut. So siehst du, was sie dir wirklich bringt.`, `You are missing ${n} SP and UR. Each one joins with one copy and the team is rebuilt around it, so you see what it really does for you.`)}</p><div class="row">${knopf}<span class="small muted">${rechnet ? T('Erst wird die andere Suche fertig.', 'The other search has to finish first.') : T('Rechnet auf deinem Gerät, etwa eine Minute.', 'Runs on your device, about a minute.')}</span></div></section>`;
-    const gut = q.L.filter(z => z.d >= SPUERBAR), zahl = z => PEAK ? T(`+${A.num(100 * z.d, 0)} Punkte`, `+${A.num(100 * z.d, 0)} points`) : `+${A.num(100 * z.d, 0)} %`, g = Math.max(...q.L.map(z => z.g));
+    const gut = q.L.filter(echt), zahl = z => PEAK ? T(`+${A.num(100 * z.d, 0)} Punkte`, `+${A.num(100 * z.d, 0)} points`) : `+${A.num(100 * z.d, 0)} %`, g = q.L.length ? Math.max(...q.L.map(z => z.g)) : 0;
     return `<section class="fneu">${kopf}${gut.length ? `<ol>${gut.slice(0, 5).map(z => { const wann = banner(z.id); return `<li>${A.pl(z.id)}<div><b>${zahl(z)}</b> ${PEAK ? `<span class="muted">${T('Siegquote', 'win rate')}</span>` : ''}${wann ? `<br><small class="fban">${wann}</small>` : ''}<details class="more"><summary>${T('Das Team mit dieser Karte', 'The team with this card')}</summary>${feld(z.x)}<p class="small muted">Libero: ${name(z.x.li)}${z.x.x.length ? ' · ' + T('hilft von der Bank', 'helps from the bench') + ': ' + z.x.x.map(name).join(', ') : ''}${z.x.m !== e.x.m ? ' · ' + (PEAK ? T('Coach stärkt', 'Coach boosts') : T('Hauptangreifer', 'Main scorer')) + ': ' + name(z.x.m) : ''}</p></details></div></li>`; }).join('')}</ol>`
       : `<p>${T('Gerade bringt keine einzelne Karte diesem Team spürbar mehr. Ausbauen lohnt sich hier mehr als ziehen.', 'Right now no single card makes this team noticeably stronger. Building up your cards pays off more than pulling.')}</p>`}
-      <p class="small muted">${T(`Jede neue Karte mit einer Kopie, verglichen mit deinem besten Team ohne sie. ${q.zahl} Karten verglichen, am Ende ${A.num(q.n, 0)} frische Matches je Karte, Genauigkeit rund ±${A.num(100 * g, 0)} ${PEAK ? 'Punkte' : '%'}.`, `Each new card with one copy, compared with your best team without it. ${q.zahl} cards compared, ${A.num(q.n, 0)} fresh matches per card at the end, accurate to about ±${A.num(100 * g, 0)}${PEAK ? ' points' : '%'}.`)}</p><div class="row">${knopf}</div></section>`;
+      <p class="small muted">${T(`Jede neue Karte mit einer Kopie, verglichen mit deinem besten Team ohne sie. ${q.zahl} Karten verglichen, am Ende ${A.num(q.n, 0)} frische Matches je Karte${g ? `, Genauigkeit rund ±${A.num(100 * g, 0)} ${PEAK ? 'Punkte' : '%'}` : ''}.`, `Each new card with one copy, compared with your best team without it. ${q.zahl} cards compared, ${A.num(q.n, 0)} fresh matches per card at the end${g ? `, accurate to about ±${A.num(100 * g, 0)}${PEAK ? ' points' : '%'}` : ''}.`)}</p><div class="row">${knopf}</div></section>`;
   }
   const zeug = e => !(e.zeug || []).length ? '' : `<details class="more fzeug"><summary>${T('Potentials und Memorys', 'Potentials and memories')}</summary><p class="small muted">${T('Eigene Werte stehen drin, wo dein Konto bekannt ist. Bei allen anderen steht, womit die Karte in starken Teams am besten spielt.', 'Your own values where your account is known. For all others: what the card plays best with in strong teams.')}</p>
     <div class="ftab">${e.zeug.map(z => `<div><b>${name(z.id)}</b><span>${esc(z.sets || '–')}</span><span>${esc(z.mem || T('ohne Memory', 'no memory'))}</span></div>`).join('')}</div></details>`;
@@ -213,7 +215,7 @@
     document.documentElement.toggleAttribute('data-rechnet', !!rechnet);   // Runterziehen lädt solange nicht neu (hub/handy.js)
     if (!ort || !ort.isConnected) return;
     // regeln: gesucht, bevor im Simulator neue Regeln galten (hub/genau.js; bis zum 25.12.2026 stand die Fassung nicht dabei)
-    const w = woche(), b = wahl(), e = ergebnis(b), regeln = veraltet(e), neu = e && (regeln || e.sig !== zeichen(stand()));
+    const w = woche(), b = wahl(), e = ergebnis(b), regeln = veraltet(e), neu = e && !nlauf && (regeln || e.sig !== zeichen(stand()));
     const kopf = `<div class="row fkopf"><b>${w && w.b === b ? T(`Diese Woche: ${esc(w.schule)}`, `This week: ${esc(w.schule)}`) + ` <span class="muted">(${Gross(b)})</span>` : PEAK ? T('Bestes Peak-Team aus deinen Karten', 'Best Peak team from your cards') : T(`Gegen ${Gross(b)}`, `Against ${Gross(b)}`)}</b>${K.boss && (!e || neu || lauf) ? '' : `<span class="sp"></span>${seg(b, w)}`}</div>`;   // unter der Liste reicht deren Boss-Wahl
     let h = '';
     if (lauf) {
@@ -230,7 +232,7 @@
         <div class="row"><button type="button" class="btn${PEAK || K.boss ? '' : ' pri'}" data-fgo="1"${rechnet ? ' disabled' : ''}>🔍 ${PEAK ? T(`Besten ${b === 'def' ? 'Abwehr' : 'Angriff'} aus meinen Karten suchen`, `Find the best ${b === 'def' ? 'defense' : 'attack'} from my cards`).replace('Besten Abwehr', 'Beste Abwehr') : T('Bestes Team aus meinen Karten suchen', 'Find the best team from my cards')}</button><span class="small muted">${rechnet ? T('Erst wird die andere Suche fertig.', 'The other search has to finish first.') : T('Rechnet auf deinem Gerät, etwa eine halbe Minute.', 'Runs on your device, about half a minute.')}</span></div>`;
     if (fehler) h = `<p class="warn small">${T('Die Suche ist abgebrochen', 'The search stopped')}: ${esc(fehler)}</p>` + h;
     const a = art(), opt = (v, t) => `<option value="${v}"${a === v ? ' selected' : ''}>${t}</option>`;
-    const fuss = lauf || !genug() ? '' : `<div class="ffuss small muted"><label>${T('Gerechnet mit', 'Based on')} <select data-fart>${K.sk.size ? opt('konto', T('meinen Werten aus dem Konto', 'my account’s values')) : ''}${opt('kopie', T('einer Kopie je SP und UR', 'one copy per SP and UR'))}${opt('voll', T('voll ausgebauten Karten', 'fully built cards'))}</select></label>
+    const fuss = lauf || nlauf || !genug() ? '' : `<div class="ffuss small muted"><label>${T('Gerechnet mit', 'Based on')} <select data-fart>${K.sk.size ? opt('konto', T('meinen Werten aus dem Konto', 'my account’s values')) : ''}${opt('kopie', T('einer Kopie je SP und UR', 'one copy per SP and UR'))}${opt('voll', T('voll ausgebauten Karten', 'fully built cards'))}</select></label>
       ${PEAK ? '' : `<label class="ftrick"><input type="checkbox" data-ftrick${trick() ? ' checked' : ''}><span><b>${T('Aufschlag-Trick erlauben', 'Allow the serve trick')}</b><br>${T('Den ersten Ballwechsel absichtlich abgeben. Oft stärker, aber du musst im Match daran denken.', 'Lose the first rally on purpose. Often stronger, but you have to remember it in the match.')}</span></label>`}</div>`;
     // Ist etwas gefunden, steht es über der Liste, sonst darunter
     const L = document.getElementById(PEAK ? 'peakBest' : 'ccBest'), oben = !!e && !neu && !lauf; if (L && !!(ort.compareDocumentPosition(L) & 4) !== oben) L.parentNode.insertBefore(ort, oben ? L : L.nextSibling);
@@ -268,9 +270,10 @@
   function abbrechen() { const l = lauf || nlauf; lauf = nlauf = null; rechnet = null; l.weg = true; if (l.pool) l.pool.ende(); const f = window[PEAK ? 'HFHMeFinder' : 'HFHMePeakFinder']; if (f) f.los = false; malen(); andere(); }
   const andere = () => { const f = window[PEAK ? 'HFHMeFinder' : 'HFHMePeakFinder']; if (f) f.neu(); };   // der andere Kasten sperrt seinen Knopf, solange dieser rechnet
   window[NAME] = {
-    // Für andere Seiten („Banner-Wert“): Wie viel stärker wird ein Team mit dieser neuen Karte laut der letzten Suche? 0 = nichts oder nicht gesucht
-    gewinn(id, reg) { let m = null; try { m = JSON.parse(localStorage.getItem(KEY) || 'null'); } catch (e) { /* unlesbar */ }
-      return Math.max(0, ...Object.values((m && m[FACH + reg]) || {}).filter(e => e && e.neuK && !veraltet(e)).flatMap(e => e.neuK.L.filter(z => z.id === id && z.d >= SPUERBAR).map(z => z.d))); },
+    // Für andere Seiten („Banner-Wert“): Wie viel stärker wird ein Team mit dieser neuen Karte laut der letzten Suche? 0 = nichts, nicht gesucht oder mit anderen Karten (O, sk wie bei zeig)
+    stempel,   // für die Prüfung (tools/me/seiten-gleich-test.cjs)
+    gewinn(id, reg, O, sk) { let m = null; try { m = JSON.parse(localStorage.getItem(KEY) || 'null'); } catch (e) { /* unlesbar */ } if (!m) return 0; const marke = stempel(O, sk, artVon(m.art, sk));
+      return Math.max(0, ...Object.values(m[FACH + reg] || {}).filter(e => e && e.neuK && e.neuK.marke === marke && !veraltet(e)).flatMap(e => e.neuK.L.filter(z => z.id === id && echt(z)).map(z => z.d))); },
     neu: () => { if (!ort) return; malen(); if (window[NAME].los && !rechnet) { window[NAME].los = false; if (genug()) suchen(true); } },
     probe: null,   // {matches} für die Prüfung (tools/me/finder-test.cjs)
     los: false,    // true: beim nächsten zeig() gleich suchen (me/start.js: gerade die Karten eingetragen). Sucht der andere Kasten noch, geht es danach los

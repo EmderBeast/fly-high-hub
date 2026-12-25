@@ -322,7 +322,7 @@
   // „Warten oder ziehen?“ (25.12.2026): ein Satz je Banner, aus demselben Plan wie „Worauf sparen?“, für CC und Peak getrennt. Keine eigene Rechnung daneben
   function ratgeber(O) {
     const I = saveInputs(); if (I.warte) { nachladen(); return null; }
-    const R = HFHSave.plan(D, I), plan = [['CC', R.cc.plan, c => c.cc], ['Peak', R.peak.plan, c => Math.max(c.pDef, c.pAtk)]], cand = new Map(R.cands.map(c => [c.id, c])), und = L => L.map(esc).join(T(' und ', ' and '));
+    const R = HFHSave.plan(D, I), da = new Set([...HFHSave.zaehlt(D, P.reg, O)].filter(id => D.cards[id])), plan = [['CC', R.cc.plan, c => c.cc], ['Peak', R.peak.plan, c => (c.pDef + c.pAtk) / 2]], cand = new Map(R.cands.map(c => [c.id, c])), und = L => L.map(esc).join(T(' und ', ' and '));
     return (b, run) => {
       const neu = b[4].filter(id => !O.has(id)), satz = (art, kopf, text) => `<p class="rat ${art}"><b>${kopf}</b> ${text} <a href="#" data-go="#me/save">${T('Zum Plan', 'See the plan')}</a></p>`;
       if (!neu.length) return `<p class="rat"><b>${T('Warten.', 'Wait.')}</b> ${b[4].length > 1 ? T('Du hast schon alle Karten daraus.', 'You already own every card in it.') : T('Du hast die Karte schon.', 'You already own the card.')}</p>`;
@@ -333,14 +333,16 @@
       if (ja.some(x => x[1].length)) return satz('ja', run ? T('Ziehen.', 'Pull.') : T('Dafür sparen.', 'Save for it.'), T('In deinem Plan: ', 'In your plan: ') + je(ja, (n, t) => T(`${n} für ${t}`, `${n} for ${t}`)) + '.');
       // Die Teamsuche auf „Für dich“ kennt mehr Teams als der Plan: Hat sie mit der Karte ein deutlich stärkeres gefunden, steht das hier
       const fund = [['CC', window.HFHMeFinder, d => `+${num(100 * d, 0)} %`], ['Peak', window.HFHMePeakFinder, d => T(`+${num(100 * d, 0)} Punkte Siegquote`, `+${num(100 * d, 0)} points win rate`)]]
-        .flatMap(([t, F, z]) => neu.map(id => [id, t, F && F.gewinn ? F.gewinn(id, P.reg) : 0, z])).filter(x => x[2] > 0).sort((x, y) => y[2] - x[2]).slice(0, 3);
+        .flatMap(([t, F, z]) => neu.map(id => [id, t, F && F.gewinn ? F.gewinn(id, P.reg, da, I.sk) : 0, z])).filter(x => x[2] > 0).sort((x, y) => y[2] - x[2]).slice(0, 3);
       if (fund.length) return satz('ja', T('Kann sich lohnen.', 'Can be worth it.'), T('Deine Teamsuche fand mit ', 'Your team search found a stronger team with ') + und(fund.map(([id, t, d, z]) => `${name(id)} (${t}: ${z(d)})`)) + T(' ein stärkeres Team. Im Plan steht die Karte nicht.', '. The card is not in your plan.'));
-      // nicht im Plan: Bringt sie trotzdem etwas, und wofür lohnt sich das Sparen mehr?
-      const gut = plan.map(([t, , wert]) => [t, neu.filter(id => cand.has(id) && wert(cand.get(id)) >= 1)]), hilft = gut.some(x => x[1].length), viele = new Set(gut.flatMap(x => x[1])).size > 1;
-      const vor = plan.map(([t, p]) => [t, p.pick.filter(id => cand.has(id) && !neu.includes(id)).slice(0, 1)]), besser = vor.some(x => x[1].length);
-      const lieber = besser && (run || hilft) ? T(' Mehr bringt dir ', ' You gain more from ') + je(vor, (n, t, id) => { const c = cand.get(id); return `${n} (${t}, ${c.live ? T('läuft', 'live now') : T('ab ', 'from ') + fmtDate(c.s)})`; }) + '.' : '';
-      return satz('', T('Warten.', 'Wait.'), (hilft ? je(gut, (n, t) => `${n} (${t})`) + (besser ? T(viele ? ' helfen dir zwar.' : ' hilft dir zwar.', ' would help you.') : T(viele ? ' helfen dir, dein Guthaben reicht aber noch nicht sicher.' : ' hilft dir, dein Guthaben reicht aber noch nicht sicher.', ' would help you, but your savings are not surely enough yet.'))
-        : T(neu.length > 1 ? 'Keine der Karten macht deine Teams spürbar stärker.' : 'Die Karte macht deine Teams nicht spürbar stärker.', neu.length > 1 ? 'None of the cards makes your teams noticeably stronger.' : 'The card does not make your teams noticeably stronger.')) + lieber);
+      // nicht im Plan: Bringt sie trotzdem etwas, und wofür lohnt sich das Sparen mehr? „Mehr“ steht nur da, wo es stimmt: für dieselbe Seite (CC oder Peak) und nur mit größerem Gewinn
+      const W = plan.map(([t, p, wert]) => { const x = Math.max(0, ...neu.map(id => cand.has(id) ? wert(cand.get(id)) : 0)), L = p.pick.filter(id => cand.has(id)).sort((a, b) => cand.get(a).s < cand.get(b).s ? -1 : 1), eine = L.find(id => wert(cand.get(id)) > x);   // die nächste, die mehr bringt
+        return { t, x, neu: neu.filter(id => cand.has(id) && wert(cand.get(id)) >= (t === 'CC' ? 1 : .5)), mehr: eine ? [eine] : p.d > x ? L.slice(0, 3) : [] }; });
+      const gut = W.filter(w => w.neu.length), hilft = gut.length > 0, viele = new Set(gut.flatMap(w => w.neu)).size > 1, vor = (hilft ? gut : W).filter(w => w.mehr.length), knapp = gut.filter(w => !w.mehr.length);
+      const lieber = vor.length && (run || hilft) ? T(' Mehr bringt dir ', ' You gain more from ') + je(vor.map(w => [w.t, w.mehr]), (n, t, id) => { const c = cand.get(id); return `${n} (${t}, ${c.live ? T('läuft', 'live now') : T('ab ', 'from ') + fmtDate(c.s)})`; }) + '.' : '';
+      const geld = knapp.length && vor.length ? T(` Für ${knapp[0].t} reicht dein Guthaben noch nicht sicher.`, ` For ${knapp[0].t} your savings are not surely enough yet.`) : '';
+      return satz('', T('Warten.', 'Wait.'), (hilft ? je(gut.map(w => [w.t, w.neu]), (n, t) => `${n} (${t})`) + (vor.length ? T(viele ? ' helfen dir zwar.' : ' hilft dir zwar.', ' would help you.') : T(viele ? ' helfen dir, dein Guthaben reicht aber noch nicht sicher.' : ' hilft dir, dein Guthaben reicht aber noch nicht sicher.', ' would help you, but your savings are not surely enough yet.'))
+        : T(neu.length > 1 ? 'Keine der Karten macht deine Teams spürbar stärker.' : 'Die Karte macht deine Teams nicht spürbar stärker.', neu.length > 1 ? 'None of the cards makes your teams noticeably stronger.' : 'The card does not make your teams noticeably stronger.')) + lieber + geld);
     };
   }
 
