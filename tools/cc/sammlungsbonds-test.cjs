@@ -34,7 +34,8 @@ let fail = 0; const ok = (c, m) => { console.log((c ? 'ok   ' : 'FAIL ') + m); i
   ok(await lv(W.z.id) === 2, `eingestellt mit 6 und 3 Sternen: „${W.z.name}“ Lv ${await lv(W.z.id)} (der niedrigste Rang)`);
   const chars = async () => { await p.evaluate(() => HFH.ccApi().setNav('inv')); await p.waitForTimeout(150); await p.click('[data-ivtab="chars"]'); await p.waitForSelector('#aiCgrid .ai-cw'); };
   const mark = async id => { await p.click(`[data-aic="${id}"] > .pcard`); await p.waitForTimeout(60); return p.evaluate(x => document.querySelector(`[data-aic="${x}"] > .pcard`).getAttribute('aria-pressed') === 'true', id); };
-  const bonds = async () => { await p.evaluate(() => HFH.ccApi().setNav('coach')); await p.click('[data-aistep][title="Bonds"]');   // wartet, bis der Coach gezeichnet ist (150 ms reichten auf GitHub nicht immer)
+  // the page of the Team Coach loads its parts when it is opened for the first time
+  const bonds = async () => { await p.evaluate(() => HFH.ccApi().setNav('coach')); await p.waitForSelector('[data-aistep][title="Bonds"]', { timeout: 60000 }); await p.evaluate(() => document.querySelector('[data-aistep][title="Bonds"]').click()); await p.waitForTimeout(150);
     await p.click('[data-aig="bkind"][data-aiv="coll"]'); await p.waitForTimeout(100); await p.click('[data-aig="bshow"][data-aiv="all"]'); await p.waitForTimeout(150); };
   // what the list shows for a bond: the level, and the members marked as missing
   const shown = w => p.evaluate(w => { const r = [...document.querySelectorAll('.ai-bd')].find(x => x.querySelector('b').textContent === w.name && w.ids.every(id => x.innerText.includes(HFH.shortName(HFH.ccApi().ch(id).name)))); if (!r) return null; const s = r.querySelector('select'), t = (s ? s.selectedOptions[0].textContent : (r.querySelector('.ai-bdauto') || {}).textContent) || '';
