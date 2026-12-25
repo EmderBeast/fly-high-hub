@@ -18,6 +18,10 @@ const grab = (k, open = "{") => {
   try { return JSON.parse(src); } catch { return require("vm").runInNewContext("(" + src + ")", {}); }
 };
 const VER = (html.match(/HFH\.VERSION = '([\d.]+)'/) || [])[1] || "";
+// Die Punkte der Bestteams nennen die Fassung, mit der sie gemessen sind (HFH.BEST_AVG), nicht die der Seite. Liegt sie vor den letzten neuen Regeln (hub/genau.js),
+// steht dabei, was die Regeln bei diesem Team ausmachen
+const G = require("../../hub/genau.js"), AVG = grab("root.HFH.BEST_AVG"), STAND = AVG.ver;
+const newer = (key) => { const d = G.old(STAND) && AVG.now ? AVG.now.d[key] : null; return d == null ? "" : `🕒 ${G.oldTxt(STAND, "en")}. With them this team scores about ${Math.round(Math.abs(d))} % ${d < 0 ? "less" : "more"} in the simulator.`; };
 const NOTES = (() => { try { return grab("root.HFH.BEST_NOTES"); } catch { return {}; } })();
 global.window = global; require(path.join(HUB, "wiki/lib/hfh-data.js"));
 const CH = {}; Object.values(HFH_RAW.characters).forEach((c) => { CH[c.id] = c; });
@@ -61,7 +65,7 @@ function teamPost(reg, k) {
   const img = `${SITE}/discord/img/cc-${reg}-${k}.png`;
   const dataHash = hash([B, W, notes]), imgV = dataHash.slice(0, 8);
   IMG[`cc-${reg}-${k}`] = dataHash;
-  const color = COLOR[reg], foot = { text: `Fly High Hub · CC simulator ${VER} · auto-updated` };
+  const color = COLOR[reg], foot = { text: `Fly High Hub · CC simulator ${STAND} · auto-updated` };
   const id2n = (id) => nm(id);
   const subsTxt = (B.subs || []).length ? B.subs.map((s) => `• after rally **${s.afterRally}**: ${id2n(s.out)} → **${id2n(s.in)}**`).join("\n") : "• no subs";
   const liFor = B.liberoFor === "off" ? `**off**: ${id2n(B.libero.id)} is only in the lineup (rating, specialty, bonds) and never comes in` : `libero comes in for the **${B.liberoFor}**`;
@@ -78,7 +82,7 @@ function teamPost(reg, k) {
     title: `${region} · vs ${opp} boss · ${score} M points`, url: `${SITE}/cc/best-team/`, color,
     description: [
       `The best Club Contest team our simulator found against a **${opp}** boss on **${region.slice(3)}** (lineup specialty ${W.spec}). Average **${score} million** points per match.`,
-      "",
+      newer(key) || null, "",
       `⭐ **Key player:** ${key1.n}, ${key1.s.toFixed(1)} % of all points.` + (key2 ? ` Next: ${key2.n} (${key2.s.toFixed(1)} %).` : ""),
       `🏐 **Spiking:** ${same ? restTxt : openTxt + "; " + restTxt}.`,
       B.blockLead ? `🧱 **Block leader:** ${id2n(B.blockLead)}${outAfter(B.blockLead)}.` : "",
@@ -160,7 +164,7 @@ function splitEmbeds(title, color, foot, lines) {
 const IMG = {};
 const teams = [];
 for (const reg of ["g", "jp"]) for (const k of ["p", "r", "q", "b"]) teams.push(teamPost(reg, k));
-const tips = (() => { try { return require("./tips.cjs")({ SITE, VER }); } catch (e) { if (e.code !== "MODULE_NOT_FOUND") throw e; return []; } })();
+const tips = (() => { try { return require("./tips.cjs")({ SITE, VER: STAND, old: G.old(STAND) ? `🕒 ${G.oldTxt(STAND, "en")}. The #top-teams posts say what they change for each team.` : "" }); } catch (e) { if (e.code !== "MODULE_NOT_FOUND") throw e; return []; } })();
 const youtube = (() => { try { return JSON.parse(fs.readFileSync(path.join(__dirname, "youtube.json"), "utf8")); } catch { return null; } })();
 const content = {
   made: new Date().toISOString().slice(0, 10), sim: VER,

@@ -32,7 +32,7 @@
    Mehrere Fehlende: Die Einzelverluste ergeben zusammen nicht immer die Summe. Fehlen beide guten Zuspieler, kostet es doppelt so viel, fehlt mit dem Hauptangreifer auch der, der ihm zuspielt,
    kostet der zweite fast nichts mehr. „zusammen“ spielt darum je Team 240 Zufallskonten mit dem Ersatz nach, den me/sparen.js dafür wählt, und lernt daraus, welche Paare mehr oder weniger
    kosten (z). In Peak sank der Fehler damit im Angriff von rund 11 auf 7 Punkte Siegquote, in der Abwehr von 7 auf 5.
-   Gemessen am 24.12.2026 mit Fassung 4.63.325. Eine zweite, getrennte Messung der vier Global-Bestteams lag bei 162 gemeinsamen Karten im Mittel 0,2 Punkte daneben. */
+   Gemessen am 24.12.2026 mit Fassung 4.63.325 (ver in teams.json), Peak mit 4.63.326 (pkver). Eine zweite, getrennte Messung der vier Global-Bestteams lag bei 162 gemeinsamen Karten im Mittel 0,2 Punkte daneben. */
 'use strict';
 const fs = require('fs'), path = require('path'), vm = require('vm'), crypto = require('crypto'), { isMainThread, Worker, parentPort, workerData } = require('worker_threads');
 const R = require('../reso/lib.cjs'), ZIEL = path.join(__dirname, 'teams.json'), NR = [1, 2, 3, 4, 5, 6], OPPS = ['receive', 'quick', 'power', 'block'], rd = p => fs.readFileSync(path.join(R.ROOT, p), 'utf8');
@@ -222,7 +222,9 @@ if (!isMainThread) {
     const altes = t => neu.includes(t.k) ? [] : [['v', 'g'], ['r', 'g'], ['j', 'jp']].map(([f, reg]) => [f, `b_${reg}_${t.o}`]).filter(([f, k]) => t[f] && nun.includes(k)), offen = cc.filter(t => altes(t).some(([, k]) => RU.offen.includes(k)));
     if (offen.length) { console.error(`Nichts geschrieben: Wie viel das Bestteam davor neben dem neuen schafft, hat niemand mit denselben Regeln gemessen. Diese Teams darum mit messen: ${offen.map(t => t.k).join(', ')}\nOder die beiden Bestteams mit derselben Fassung messen und in TL3_NEW mit ver eintragen (siehe README.md)`); process.exit(1); }
     for (const t of cc) for (const [f, k] of altes(t)) t[f] = r1(t[f] * (RU.teil[k] || 1));
-    schreib(alt, Object.assign(neu.some(k => /^(gl|jp)_/.test(k)) ? { ver, date: new Date().toISOString().slice(0, 10) } : {}, { davor: LIB.davorHeute(CC, { davor: alt.davor, stand }), stand, avg, cc, peak, pkgl })); console.log(`${ZIEL}: ${neu.length} Teams neu, ${cc.length + peak.length - neu.length} wie vorher`);
+    // ver = CC, pkver = Peak: Beides wird getrennt gemessen, und „Für dich“ sagt neben den Zahlen, ob sie älter sind als die letzten neuen Regeln. Peak gilt erst als neu, wenn alle Teams
+    // neu sind und auch, was Japans Meta gegen die Teams in Global schafft (pkgl)
+    schreib(alt, Object.assign(neu.some(k => /^(gl|jp)_/.test(k)) ? { ver, date: new Date().toISOString().slice(0, 10) } : {}, T.every(g => g.art === 'peak' ? neu.includes(g.k) : g.art !== 'liste' || mess(g)) ? { pkver: ver } : {}, { davor: LIB.davorHeute(CC, { davor: alt.davor, stand }), stand, avg, cc, peak, pkgl })); console.log(`${ZIEL}: ${neu.length} Teams neu, ${cc.length + peak.length - neu.length} wie vorher`);
   } else { console.error('node tools/me/grundteams.cjs <messen|sammeln|zusammen|davor|liste> … (siehe Kopf der Datei)'); process.exit(2); }
 }
 function L_CC() { return require('./lib.cjs').cc(html); }

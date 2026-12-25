@@ -42,9 +42,12 @@ K[1307] = k => {
   if (k.has('R4') && cb) {
     // PERFECT touch = critical play, a receive turned PERFECT, or a PERFECT block result without a critical blocker
     const cut = () => sim.reduceCd(cb, P('R4', 0));
-    k.on('action', a => { if (a.crit) cut(); });
-    k.on('receiveEnd', e => { if (e.quality === 'PERFECT' && !e.a.crit) cut(); });
-    k.on('blockEnd', e => { if (e.quality === 'PERFECT' && !e.acts.some(x => x.crit)) cut(); });
+    if (sim.cc.perfectReal) k.on('touchEnd', a => { if (a.quality === 'PERFECT') cut(); });
+    else {
+      k.on('action', a => { if (a.crit) cut(); });
+      k.on('receiveEnd', e => { if (e.quality === 'PERFECT' && !e.a.crit) cut(); });
+      k.on('blockEnd', e => { if (e.quality === 'PERFECT' && !e.acts.some(x => x.crit)) cut(); });
+    }
   }
 };
 

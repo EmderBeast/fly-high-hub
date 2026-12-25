@@ -1,5 +1,6 @@
 /* Prüft hub/genau.js („Ehrliche Zahlen“, 23.12.2026): node tools/hub/genau-test.cjs
    - ci, diff und rate rechnen richtig, und die Bereiche halten, was sie versprechen (rund 95 von 100, mit ausgewürfelten Matches nachgezählt)
+   - ob eine Zahl vor den letzten neuen Regeln gemessen ist, wird an den Fassungen als Zahlen verglichen
    - jeder Satz ist in allen fünf Sprachen da, ohne Platzhalter und ohne „±0,0“ */
 "use strict";
 const path = require("path"), fs = require("fs");
@@ -24,6 +25,12 @@ for (let i = 0; i < N; i++) {
 ok(hit / N > 0.93 && hit / N < 0.965, `ci: der wahre Wert liegt in ${(100 * hit / N).toFixed(1)} von 100 Fällen im Bereich`);
 ok(false1 / N < 0.065, `diff: zwei gleich gute Teams heißen nur in ${(100 * false1 / N).toFixed(1)} von 100 Fällen „sicher“ verschieden`);
 ok(hitR / N > 0.93, `rate: ${(100 * hitR / N).toFixed(1)} von 100`);
+
+// old: Fassungen als Zahlen vergleichen, nicht als Text (4.63.99 ist älter als 4.63.327)
+{ const [x, y, z] = G.RULES.split(".").map(Number), v = (a, b, c) => [a, b, c].join(".");
+  ok([v(x, y, z - 1), v(x, y, 9), v(x, y - 1, z + 50), v(x - 1, y + 9, z + 9)].every(G.old), `old: Fassungen vor ${G.RULES} sind alt`);
+  ok(![G.RULES, v(x, y, z + 1), v(x, y, z + 1000), v(x, y + 1, 0), v(x + 1, 0, 0), "", null, undefined, "4.63"].some(G.old), "old: dieselbe oder eine neuere Fassung ist nicht alt, ohne Fassung gibt es keinen Hinweis");
+  const L = [v(x, y, z - 1), G.RULES, v(x, y, 9), v(x, y, z - 1), undefined, v(x, y, z + 1)]; ok(G.olds(L).join() === [v(x, y, 9), v(x, y, z - 1)].join() && G.oldTxt(L, "en").includes(`${v(x, y, 9)} / ${v(x, y, z - 1)},`) && G.html.old(L).includes(" / ") && !G.old([G.RULES, null]) && G.oldTxt([], "de") === "", `old mit einer Liste: nennt nur die alten Fassungen, jede einmal, die älteste zuerst (${G.oldTxt(L, "de")})`); }
 
 for (const [k, v] of Object.entries(G.T)) ok(v.length === 5 && v.every(x => x && x.trim()) && new Set(v.map(x => (x.match(/\{\w\}/g) || []).sort().join())).size === 1, `Text „${k}“ in fünf Sprachen mit denselben Platzhaltern`);
 globalThis.HFH = {};

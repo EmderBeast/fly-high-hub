@@ -96,6 +96,7 @@ P.blockG = function* (def, atk, A) {
   const quality = res === 'kill' || res === 'back' ? 'PERFECT' : res === 'touch' && (!this.R.cal || tab === 'normal') ? 'GOOD' : 'BAD';
   def.markQ(a, quality);
   def.emit('blockEnd', {acts: [a], multi, res, quality, total: a.power, blockers: order, spike});
+  if (def.cc.perfectReal) { a.quality = quality; def.touchEnd(a); }
   def.blockCtx = null; def.lastBlockers = order;
   if (safe) this.safeDig = def;
   return {res, power: a.power, lead, order, spike, tab};

@@ -305,7 +305,7 @@
           <p class="small muted">${simNote(v, run)}</p></div>` : ''}
           <div class="vs-two">${[a, b].map((id, i) => `<div class="${i ? 'b' : 'a'}"><h4><i class="mk"></i>${nm(id)}</h4><p class="vs-ln"><a href="/#wiki/player-${id}" data-go="#wiki/player-${id}">${T('Spielerseite', 'Player page')}</a><a href="/#cc/potentials/${id}" data-go="#cc/potentials/${id}">${T('CC-Potentials', 'CC potentials')}</a><a href="/#peak/potentials/${id}" data-go="#peak/potentials/${id}">${T('Peak-Potentials', 'Peak potentials')}</a></p></div>`).join('')}</div></div>`;
     }
-    el.innerHTML = glue(h + '</div>');
+    el.innerHTML = glue(h + '</div>') + A.alt([A.VER.rang, A.VER.reso], [A.VER.meta, A.VER.reso]);
     if (left) el.querySelector('.vs-chips').scrollLeft = left;
     if (f) { const q = el.querySelector(`[data-f="${f}"]`); if (q) q.focus({ preventScroll: true }); }
     el.dataset.pair = key(); el.dataset.ready = busy ? '' : '1';

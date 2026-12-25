@@ -126,8 +126,9 @@ K[1702] = k => {
 K[1705] = k => {
   const p = k.p, sim = k.sim, P = k.P;
   // S1: a teammate's PERFECT Receive or PERFECT (kill) Block; his Awareness has no duration or stacking given: kept, not stacked
-  const clarity = q => { if (!p.onCourt || q === p) return; sim.removeDebuff(q, null); k.self('akaS1', 'Awareness', P('S1', 1), {stackless: true}); sim.addMorale(P('S1', 2)); };
-  k.on('receiveEnd', e => { if (e.quality === 'PERFECT') clarity(e.a.actor); });
+  // (17051118 SelfCatchResult: after a free ball the receiver keeps his debuffs, the rest comes: 17051151)
+  const clarity = (q, free) => { if (!p.onCourt || q === p) return; if (!free) sim.removeDebuff(q, null); k.self('akaS1', 'Awareness', P('S1', 1), {stackless: true}); sim.addMorale(P('S1', 2)); };
+  k.on('receiveEnd', e => { if (e.quality === 'PERFECT') clarity(e.a.actor, e.free); });
   k.on('blockEnd', e => { if (e.quality === 'PERFECT') for (const q of e.blockers) clarity(q); });
   // S2: unblockable is only marked; if the dump scores, the next serve gains power
   const tc = k.sk('S2'); let nextServe = false, nextCrit = false, mg0 = 0;

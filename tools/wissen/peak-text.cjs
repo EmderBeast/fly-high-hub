@@ -4,6 +4,7 @@
 const fs = require("fs");
 const path = require("path");
 const vm = require("vm");
+const G = require("../../hub/genau.js");
 
 
 // dir = peak/ des Hubs, release = Erscheinungstage je Karte (wiki.cjs, aus dem Release-Plan)
@@ -71,7 +72,7 @@ const notYet = (t) => {
   return `${x.last ? ` · braucht ${kurz(x.last)}, in Global ab ${x.last.gl}` : ""}${no.length ? ` · in Global so noch nicht spielbar: ${no.join(", ")}` : ""}`;
 };
 
-let txt = `# Peak Challenge – Meta und Tierliste (live auf der Seite, Engine ${M.resEngine || "?"}, Tierliste vom ${T ? T.date : "?"})
+let txt = `# Peak Challenge – Meta und Tierliste (live auf der Seite, Engine ${M.resEngine || "?"}${G.old(M.resEngine) ? ", vor den neuen Regeln, die besten Teams schaffen heute meist 4 bis 11 Punkte weniger" : ""}; Tierliste vom ${T ? T.date : "?"}${G.old(T && T.ver) ? ", vor den neuen Regeln" : ""})
 
 Quelle: Tab "Peak Challenge" auf Emders Seite (#peak). Ein Peak-Match ist ein Satz bis 5 Punkte. Der Angreifer darf wechseln (max. 4 Wechsel), die Verteidigung nur per Auto-Wechsel (müde Spieler unter 30 % Ausdauer gehen gegen einen Bankspieler derselben Position raus).
 Punkte pro Sieg (Elo, aus dem Spielcode): Sieg = max( abrunden( (1 − 1 / (1 + 10^((Gegnerpunkte − eigene Punkte) / 400))) × K ), 10 ). K = 100 bis 1874 eigene Punkte, 80 bis 3254, 60 bis 4224, danach 40. Beispiele: 2000 gegen 2200 → K 80, 10^(0,5) = 3,162 → (1 − 1/4,162) × 80 = 60,8 → 60 Punkte; 2000 gegen 2000 → 40; 2000 gegen 1800 → 19. Nachgeprüft an 30 Garena-Kampfprotokollen (Punkte um 4700–5000): Die Formel trifft alle 16 Siege genau. Eine verlorene Verteidigung kostet 4 Punkte (alle 8 Fälle); eine gehaltene Verteidigung und eine verlorene Herausforderung ändern die Punkte nicht.

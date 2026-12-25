@@ -11,19 +11,19 @@
   const TX = {
     de: { inZ: "in", vs: "Club Contest Global, diese Woche gegen", next: "Danach", best: "Bestes Team", ohne: (n) => "Ohne " + n, mit: (n) => "Mit " + n, mehr: (n) => `Mit ${n} Karten mehr`, plus: (n) => (n > 1 ? `+ ${n} Karten` : "+ 1 Karte"), du: "Dein Team", fehlt: (n) => (n > 1 ? n + " Karten fehlen" : "1 Karte fehlt"), mio: "Mio", go: "Mein bestes Team finden", see: "Mein Team ansehen", top: "Bestes Team",
       atk: ["Angriff", "Gewonnen gegen die besten Global-Teams"], def: ["Abwehr", "Gehalten gegen die besten Global-Teams"], wahl: "Club Contest oder Peak", seite: "Angriff oder Abwehr", rech: "wird gerechnet",
-      fuss: "Im Simulator gerechnet: Level 80, perfekte Potentials.", ok: (a, b) => `${a} von ${b} Wirkungen im Spiel geprüft.` },
+      fuss: "Im Simulator gerechnet: Level 80, perfekte Potentials.", alt: (v) => `Simulator ${v} (alte Regeln): Level 80, perfekte Potentials.`, ok: (a, b) => `${a} von ${b} Wirkungen im Spiel geprüft.` },
     en: { inZ: "in", vs: "Club Contest Global, this week against", next: "Next", best: "Best team", ohne: (n) => "Without " + n, mit: (n) => "With " + n, mehr: (n) => `With ${n} more cards`, plus: (n) => (n > 1 ? `+ ${n} cards` : "+ 1 card"), du: "Your team", fehlt: (n) => (n > 1 ? n + " cards missing" : "1 card missing"), mio: "M", go: "Find my best team", see: "See my team", top: "Best team",
       atk: ["Attack", "Won against the best Global teams"], def: ["Defense", "Held against the best Global teams"], wahl: "Club Contest or Peak", seite: "Attack or defense", rech: "working it out",
-      fuss: "Worked out in the simulator: level 80, perfect potentials.", ok: (a, b) => `${a} of ${b} effects confirmed in the game.` },
+      fuss: "Worked out in the simulator: level 80, perfect potentials.", alt: (v) => `Simulator ${v} (old rules): level 80, perfect potentials.`, ok: (a, b) => `${a} of ${b} effects confirmed in the game.` },
     es: { inZ: "en", vs: "Club Contest Global, esta semana contra", next: "Después", best: "Mejor equipo", ohne: (n) => "Sin " + n, mit: (n) => "Con " + n, mehr: (n) => `Con ${n} cartas más`, plus: (n) => (n > 1 ? `+ ${n} cartas` : "+ 1 carta"), du: "Tu equipo", fehlt: (n) => (n > 1 ? `faltan ${n} cartas` : "falta 1 carta"), mio: "M", go: "Encontrar mi mejor equipo", see: "Ver mi equipo", top: "Mejor equipo",
       atk: ["Ataque", "Ganados contra los mejores de Global"], def: ["Defensa", "Defendidos contra los mejores de Global"], wahl: "Club Contest o Peak", seite: "Ataque o defensa", rech: "calculando",
-      fuss: "Calculado en el simulador: nivel 80, potentials perfectos.", ok: (a, b) => `${a} de ${b} efectos confirmados en el juego.` },
+      fuss: "Calculado en el simulador: nivel 80, potentials perfectos.", alt: (v) => `Simulador ${v} (reglas antiguas): nivel 80, potentials perfectos.`, ok: (a, b) => `${a} de ${b} efectos confirmados en el juego.` },
     fr: { inZ: "dans", vs: "Club Contest Global, cette semaine contre", next: "Ensuite", best: "Meilleure équipe", ohne: (n) => "Sans " + n, mit: (n) => "Avec " + n, mehr: (n) => `Avec ${n} cartes de plus`, plus: (n) => (n > 1 ? `+ ${n} cartes` : "+ 1 carte"), du: "Ton équipe", fehlt: (n) => (n > 1 ? `il manque ${n} cartes` : "il manque 1 carte"), mio: "M", go: "Trouver ma meilleure équipe", see: "Voir mon équipe", top: "Meilleure équipe",
       atk: ["Attaque", "Gagnés contre les meilleures équipes Global"], def: ["Défense", "Tenus contre les meilleures équipes Global"], wahl: "Club Contest ou Peak", seite: "Attaque ou défense", rech: "calcul en cours",
-      fuss: "Calculé dans le simulateur : niveau 80, potentials parfaits.", ok: (a, b) => `${a} effets sur ${b} confirmés en jeu.` },
+      fuss: "Calculé dans le simulateur : niveau 80, potentials parfaits.", alt: (v) => `Simulateur ${v} (anciennes règles) : niveau 80, potentials parfaits.`, ok: (a, b) => `${a} effets sur ${b} confirmés en jeu.` },
     pt: { inZ: "em", vs: "Club Contest Global, nesta semana contra", next: "Depois", best: "Melhor time", ohne: (n) => "Sem " + n, mit: (n) => "Com " + n, mehr: (n) => `Com mais ${n} cartas`, plus: (n) => (n > 1 ? `+ ${n} cartas` : "+ 1 carta"), du: "Seu time", fehlt: (n) => (n > 1 ? `faltam ${n} cartas` : "falta 1 carta"), mio: "M", go: "Encontrar meu melhor time", see: "Ver meu time", top: "Melhor time",
       atk: ["Ataque", "Vencidas contra os melhores times do Global"], def: ["Defesa", "Seguradas contra os melhores times do Global"], wahl: "Club Contest ou Peak", seite: "Ataque ou defesa", rech: "calculando",
-      fuss: "Calculado no simulador: nível 80, potentials perfeitos.", ok: (a, b) => `${a} de ${b} efeitos confirmados no jogo.` }
+      fuss: "Calculado no simulador: nível 80, potentials perfeitos.", alt: (v) => `Simulador ${v} (regras antigas): nível 80, potentials perfeitos.`, ok: (a, b) => `${a} de ${b} efeitos confirmados no jogo.` }
   };
   const ART = { r: "Receive", p: "Power", q: "Quick", b: "Block" };
   const MODUS = "hfh:mode", SEITE = "hfh3in1:start:pk", TEAM = "hfh3in1:start:team";   // Modus: derselbe Merker wie der Schalter CC | Peak in der Hülle. hfh3in1: bleibt auf diesem Gerät
@@ -72,7 +72,7 @@
   const texte = (k, n) => { const t = T(); return (!k ? [t.ohne(n[0]), "− " + n[0], t.plus(1).replace("+", "−")] : [...(k === 1 ? [t.mit(n[0]), "+ " + n[0], n[0]] : [...(k === 2 ? [t.mit(n.join(" + "))] : []), t.mehr(k)]), t.plus(k)]).join("|"); };
   const knopf = (k, v, an, text) => `<button type="button" data-${k}="${v}" aria-pressed="${an}">${text}</button>`;
   function inhalt() {
-    const Z = window.HFH_START, t = T(), pk = peak(), k = pk ? side() : Z.opp[A.woche], S = pk ? Z.pk[k] : Z.cc[k], K = karten(), ich = K.ids.length > 0, e = ich && E ? E[k] : null, einh = pk ? "%" : t.mio;
+    const Z = window.HFH_START, t = T(), pk = peak(), k = pk ? side() : Z.opp[A.woche], S = pk ? Z.pk[k] : Z.cc[k], K = karten(), ich = K.ids.length > 0, e = ich && E ? E[k] : null, einh = pk ? "%" : t.mio, alt = (Z.alt || {})[pk ? "pk" : "cc"];   // alt: v ist älter als die letzten neuen Regeln im Simulator
     const zahl = (v) => `${v > 0 && v < 0.5 ? "&lt;1" : Math.round(v)} <small>${einh}</small>`, karte = (id) => "#player-" + id;
     const Z3 = [{ v: S.v, t: t.best, h: pk ? "/#peak/meta" : "/#cc/meta", top: 1, c: "ziel" }];
     // Mitte: der nächste Schritt. Mit eigenen Karten die eine (oder die zwei), die am meisten bringt; sonst das beste bekannte Team ohne die wichtigste Karte
@@ -91,7 +91,7 @@
       <div class="sta-kopf"><span class="sta-seg" role="group" aria-label="${t.wahl}">${knopf("stmo", "cc", !pk, "CC")}${knopf("stmo", "peak", pk, "Peak")}</span>${rechts}</div>
       <p class="sta-gegen">${pk ? t[k][1] : t.vs}</p><h2 class="sta-ti">${pk ? `<a href="/#peak/meta" target="_top">Peak</a><small>${t[k][0]}</small>` : `<a href="#clubcontest">${A.esc(A.gegner)}</a><small><img src="${A.bild("ic_" + ART[k].toLowerCase())}" alt="">${A.esc(A.art(ART[k]))}</small>`}</h2>
       <div class="sta-balken">${balken}</div>
-      <p class="sta-fuss">${t.fuss}${S.ok ? " " + t.ok(S.ok[0], S.ok[1]) : ""}</p>
+      <p class="sta-fuss">${alt ? t.alt(A.esc(alt)) : t.fuss}${S.ok ? " " + t.ok(S.ok[0], S.ok[1]) : ""}</p>
       <a class="h-btn main l sta-los" href="/#me/for-you" target="_top">${ich ? t.see : t.go}</a>
       <a class="sta-kader" href="${pk ? "/#peak/meta" : "/#cc/meta"}" target="_top"><span>${S.t.map((id) => A.kopf(id)).join("")}</span><b>${t.top} ›</b></a></div>`;
   }

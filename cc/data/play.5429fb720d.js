@@ -1174,13 +1174,13 @@ function capOne(o, inLog) {
   const val = !inLog && o.value > 0 ? `<b class="c-val">${fmt(o.value)}</b>` : '';
   const tags = [];
   // how the action went (05.11.2026): PERFECT, NORMAL or BAD like the words in the game; a serve with a chosen timing shows the
-  // timing. The crit mark only where it says more (a critical block that was only touched).
+  // timing. The crit has its own mark next to it: since 4.63.327 a crit and PERFECT come independently of each other (rule perfectReal).
   // a serve (4.63.160, the user: "ich mache beim aufschlag normal aber es kommt perfect"): the word is the timing that was
   // played (NORMAL too), and a critical serve gets the crit mark next to it; before, a critical serve with NORMAL timing read PERFECT
   const srv = o.kind === 'serve' && o.timing;
   const qw = srv ? o.timing : o.q ? (HFH.Q_WORD[o.q] || 'NORMAL') : null;
   if (qw && OWN[o.kind]) tags.push(`<em class="c-tag ${qw.toLowerCase()}">${qw}</em>`);
-  if (o.crit && (srv || qw !== 'PERFECT')) tags.push(`<em class="c-tag crit">${esc(T.crit)}</em>`);
+  if (o.crit) tags.push(`<em class="c-tag crit">${esc(T.crit)}</em>`);
   switch (o.kind) {
     case 'serve': case 'receive': case 'set': case 'spike': case 'dump': case 'block': case 'save': {
       const sk = o.skill ? `<span class="c-sk ${o.ult ? 'u' : ''}">${skSym(o.kind, o.sub)}${esc(tcase0(o.skill))}${o.ult ? '<em>ULT</em>' : ''}</span>` : `<span class="c-sk none">${esc(T.noSkill)}</span>`;

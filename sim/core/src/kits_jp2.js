@@ -8,12 +8,13 @@ const DEF = {block: true, receive: true, save: true};
 // ---------------------------------------------------------------- Yuji Terushima (Fireworks Festival)
 K[5306] = k => {
   const p = k.p, sim = k.sim, P = k.P;
-  k.on('action', a => {
-    if ((a.type === 'receive' || a.type === 'save') && a.crit && sim.players.includes(a.actor)) k.self('teS1', ['Power', 'Save'], P('S1', 1), {max: P('S1', 2) / P('S1', 1)});
+  k.on(HFH.touchEvt(sim), a => {
+    const perfect = HFH.isPerfect(sim, a);
+    if ((a.type === 'receive' || a.type === 'save') && perfect && sim.players.includes(a.actor)) k.self('teS1', ['Power', 'Save'], P('S1', 1), {max: P('S1', 2) / P('S1', 1)});
     if (a.actor !== p && p.onCourt) k.self('teFun', 'Power', P('S1', 4), {max: P('S1', 5), add: P('S1', 3)});
-    if (a.type === 'save' && a.crit) p.st.teAw = true;
-    if (k.has('R2') && a.crit) k.self('teR2', 'Power', P('R2', 1), {max: P('R2', 2) / P('R2', 1)});
-    if (k.has('R4') && a.type === 'set' && a.crit) k.self('teR4', 'Strength', P('R4', 0), {dur: {nc: P('R4', 1)}, stackless: true});
+    if (a.type === 'save' && perfect) p.st.teAw = true;
+    if (k.has('R2') && perfect) k.self('teR2', 'Power', P('R2', 1), {max: P('R2', 2) / P('R2', 1)});
+    if (k.has('R4') && a.type === 'set' && perfect) k.self('teR4', 'Strength', P('R4', 0), {dur: {nc: P('R4', 1)}, stackless: true});
     if (a.actor === p && isSpike(a)) sim.removeBuff(p, 'teR2');
   });
   const ar = k.sk('S2'); if (ar) ar.after = () => sim.addPB(p, 'teAR', P('S2', 2), {filter: isSpike, ref: 'Power', dur: {touch: 99}, stackless: true});
@@ -22,8 +23,8 @@ K[5306] = k => {
   k.on('turnEnd', () => { const n = sim.stacks(p, 'teFun'); sim.removeBuff(p, 'teFun'); if (n) sim.addPB(p, 'teS3', Math.min(P('S3', 4), n / P('S3', 2) * P('S3', 3)), {ref: null, dur: {turn: P('S3', 5) + 1}, replace: true, stackless: true}); });
   // 4.63.247: S3 part 53063111/12 and R4 part 53065421/31, missing up to 4.63.246
   let teSave = false, teNext = false;
-  k.on('action', a => { if (!sim.players.includes(a.actor)) return; if (isSpike(a) && a.isSkill) teSave = true; if (k.has('R4') && a.type === 'save' && a.crit) teNext = true; });
-  k.on('preAction', a => { if (!sim.players.includes(a.actor) || !a.actor.onCourt) return; if (teSave && a.type === 'save') { teSave = false; a.forceCrit = true; } else if (teNext && a.type !== 'save') { teNext = false; a.forceCrit = true; } });
+  k.on(HFH.touchEvt(sim), a => { if (!sim.players.includes(a.actor)) return; if (isSpike(a) && a.isSkill) teSave = true; if (k.has('R4') && a.type === 'save' && HFH.isPerfect(sim, a)) teNext = true; });
+  k.on('preAction', a => { if (!sim.players.includes(a.actor) || !a.actor.onCourt) return; if (teSave && a.type === 'save') { teSave = false; HFH.forcePerfect(sim, a); } else if (teNext && a.type !== 'save') { teNext = false; HFH.forcePerfect(sim, a); } });
   const ij = k.sk('S4');
   if (!ij) {
     k.skill({slot: 'S4', name: 'SNAP SPIKE', type: 'spike', sub: 'power', ult: true, cd: 8, pct: () => P('S4', 1)});
@@ -60,11 +61,17 @@ K[6001] = k => {
     if (n) giveAll(n);
   });
   const sr = k.sk('S2');
+  // rule perfectReal: the result of the touch counts, not of a free ball (game data 60012141-43 and 60013171: receive and save)
+  const kfPerf = a => sim.players.includes(a.actor) && !a.free && HFH.isPerfect(sim, a);
+  if (sim.cc.perfectReal) k.on('touchEnd', a => {
+    if ((a.type === 'receive' || a.type === 'save') && kfPerf(a)) for (const q of sim.court()) k.buff(q, 'kfSR', 'Set', P('S2', 2), {mode: 'flat', dur: {turn: P('S2', 3)}, stackless: true});
+    if (maint(p) >= P('S3', 5) && a.type === 'save' && kfPerf(a)) for (const q of sim.players) k.buff(q, 'kfS3b', ['AtkTech', 'DefTech'], P('S3', 6), {dur: {turn: P('S3', 7)}, stackless: true});
+  });
   k.on('action', a => {
     // 4.63.247: no court condition, the court players get it (60012141-43 AfterCast, target 100)
-    if (sim.players.includes(a.actor) && (a.type === 'receive' || a.type === 'save') && a.crit) for (const q of sim.court()) k.buff(q, 'kfSR', 'Set', P('S2', 2), {mode: 'flat', dur: {turn: P('S2', 3)}, stackless: true});
+    if (!sim.cc.perfectReal && sim.players.includes(a.actor) && (a.type === 'receive' || a.type === 'save') && a.crit) for (const q of sim.court()) k.buff(q, 'kfSR', 'Set', P('S2', 2), {mode: 'flat', dur: {turn: P('S2', 3)}, stackless: true});
     if (p.onCourt && a.actor.onCourt && a.actor.skills.some(s => s.type === 'receive' || (s.type === 'spike' && s.sub === 'quick'))) k.buff(a.actor, 'kfS3', ['AtkTech', 'DefTech'], P('S3', 1) * (one() ? maint(p) : maint(a.actor)), {dur: {nc: P('S3', 2)}, replace: true, stackless: true});
-    if (maint(p) >= P('S3', 5) && a.type === 'save' && a.crit) for (const q of sim.players) k.buff(q, 'kfS3b', ['AtkTech', 'DefTech'], P('S3', 6), {dur: {turn: P('S3', 7)}, stackless: true});
+    if (!sim.cc.perfectReal && maint(p) >= P('S3', 5) && a.type === 'save' && a.crit) for (const q of sim.players) k.buff(q, 'kfS3b', ['AtkTech', 'DefTech'], P('S3', 6), {dur: {turn: P('S3', 7)}, stackless: true});
   });
   k.on('preAction', a => {
     if (a.actor !== p) return;
@@ -241,7 +248,7 @@ K[5507] = k => {
   // R2: after a PERFECT save of his, the next spiker has +2000 Power Attack for the round (up to 4.63.3 missing)
   if (k.has('R2')) {
     let next = false;
-    k.on('action', a => { if (a.actor === p && a.type === 'save' && a.quality === 'PERFECT') next = true; });
+    k.on(HFH.touchEvt(sim), a => { if (a.actor === p && a.type === 'save' && a.quality === 'PERFECT') next = true; });
     k.on('preAction', a => { if (next && isSpike(a)) { next = false; k.buff(a.actor, 'kmR2', 'Power', P('R2', 2), {mode: 'flat', dur: {turn: P('R2', 3)}, stackless: true}); } });
   }
   const de = k.sk('S4');
@@ -297,6 +304,7 @@ K[6102] = k => {
   k.self('yaS1', ['Serve', 'Receive'], P('S1', 1));
   let effort = 0, consumed = 0;
   k.on('skillStart', a => { if (!p.onCourt && a.isUlt) effort += P('S1', 2); });
+  k.on('oppUlt', () => { if (sim.cc.yaEffOpp && !p.onCourt) effort += P('S1', 2); });   // rule yaEffOpp: "a player on either side casts an Ultimate"
   k.on('ult', () => {});
   k.on('turnEnd', () => {
     // rule yaS3Keep (4.63.291 for Global, 4.63.326 also for JP): below 5 stacks 61023112 counts the stacks but does not remove them;

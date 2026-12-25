@@ -9,16 +9,19 @@
 //   c: {gl: {id: [Stufe, Wert, Aufgabe, eigene Punkte %, Beitrag, stärker als, von, braucht R, [Wert je R], [Aufstellung], Libero, [kommt später]]}, jp: …},
 //   p: {gl: {id: [Abwehr %, Angriff %, Teams Abwehr, Teams Angriff, braucht R, [Punkte weniger je R], nur kurz]}, jp: …},   % und Punkte: Siegquote, null = dort in keinem Team
 //   top: {of: {gl: 4, jp: 4}, gl: {id: n}, jp: …},                                            in so vielen der aktuellen Bestteams spielt er, auch wer noch keinen Wert in der Liste hat
-//   soon: {id: [Datum, geschätzt]} }                                                       noch nicht in Global
+//   soon: {id: [Datum, geschätzt]},                                                         noch nicht in Global
+//   alt: {cc|pk: „4.63.307 / 4.63.322“} }                                                   nur solange Werte älter sind als die letzten neuen Regeln im Simulator (hub/genau.js, RULES): womit sie gemessen sind
 // braucht R: 0 = Resonanz fast egal, null = nicht gemessen. Gleiche Werte am Ende einer R-Reihe fallen weg, es gilt dann der letzte
 'use strict';
-const K = require('../../me/vergleich-kern.js');
+const K = require('../../me/vergleich-kern.js'), GENAU = require('../../hub/genau.js');
 const JOB = ['main', 'set', 'lib', 'help'];
 const r1 = v => Math.round(v * 10) / 10;
 const kurz = a => { a = a.map(r1); while (a.length > 1 && a[a.length - 1] === a[a.length - 2]) a.pop(); return a; };
 
 function staerke(D, RESO, now) {
   const out = { cc: D.cc.date, ver: D.cc.sim || D.cc.ver, pk: D.peak.date, neu: Object.fromEntries(Object.entries(D.cc.neu || {}).map(([g, n]) => [g, [n.date, n.from, n.to]])), teams: {}, c: {}, p: {}, top: { of: {} }, soon: {} };
+  // Die Balken R1 bis R6 kommen aus der eigenen Messung der Resonanz (reso/data.js)
+  const alt = Object.entries({ cc: [D.cc.ver, RESO.ver], pk: [D.peak.ver, RESO.ver] }).map(([k, v]) => [k, GENAU.olds(v).join(' / ')]).filter(x => x[1]); if (alt.length) out.alt = Object.fromEntries(alt);
   const ids = Object.keys(D.cards).map(Number);
   for (const reg of ['gl', 'jp']) {
     const data = { D, R: RESO, reg, now }, c = out.c[reg] = {}, p = out.p[reg] = {}, top = out.top[reg] = {}, pos = id => D.cards[id][2];
