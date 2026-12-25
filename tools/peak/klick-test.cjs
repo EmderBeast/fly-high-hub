@@ -5,6 +5,7 @@
    - Team Coach: läuft er zu Ende, während man woanders ist, sind dort alle Knöpfe wieder frei; kommt nach der ersten Runde ein Fehler, bleibt „Rückgängig“
    - Tausch auf der Bank: Wechsel, Aufschlagwechsel, „Choose Spiker“ und Blockführung nennen danach den neuen Spieler
    - Top Teams: Der Wert auf Auto gehört zum selben Server wie die Siegquote daneben
+   - Handy: Ein Fenster, das auf eine andere Seite führt, landet dort oben und nicht auf der Höhe, auf der man vorher war (hub/wache.js räumt danach den Eintrag des Fensters weg)
    - Hub: Adresse und „Zurück“ folgen der Peak-Seite, auch mit vollem Verlauf (Browser hören bei 50 Einträgen auf zu zählen) */
 'use strict';
 const {chromium} = require('playwright'), http = require('http'), fs = require('fs'), path = require('path');
@@ -92,6 +93,16 @@ let bad = 0; const ok = (x, t) => { if (!x) bad++; console.log((x ? 'ok   ' : 'F
     ok(r.length > 0 && r.every(x => x.zahl === x.gl) && r.some(x => x.gl !== x.jp), `Top Teams, Global bei Schalter auf Japan: der Wert auf Auto zählt nur Global-Verteidigungen (${r.map(x => `${x.w} %, auf Auto ${x.zahl} %, mit Japan wären es ${x.jp} %`).join('; ')})`); clean(p, 'Top Teams');
   };
 
+  const stelle = async () => {
+    const p = await seite(HANDY, {'peak.tab': '"tier"'}), id = await p.evaluate(() => { const l = [...document.querySelectorAll('[data-tlc]')]; return l[Math.min(l.length - 1, 90)].dataset.tlc; });
+    await p.locator(`[data-tlc="${id}"]`).scrollIntoViewIfNeeded(); await p.click(`[data-tlc="${id}"]`); const vor = await p.evaluate(() => Math.round(scrollY));
+    await p.locator(`[data-tlid="${id}"]`).first().click(); await p.waitForSelector('#luMine'); await p.waitForFunction(() => (history.state || {}).hfhWin); await p.click('#luMine'); await p.waitForFunction(() => !(history.state || {}).hfhWin); await p.waitForTimeout(250);
+    const nach = await p.evaluate(() => [HFH.peakGearApi.S.tab, Math.round(scrollY)]); ok(vor > 800 && nach[0] === 'match' && nach[1] === 0, `Handy: „Als dein Team laden“ aus der Tierliste (${vor} px weit unten) beginnt die Aufstellung oben (${nach[1]} px)`);
+    // Neuladen mit offenem Fenster: Der Browser merkt sich die Stelle wieder selbst
+    await p.click('#court [data-kind="slot"]'); await p.waitForFunction(() => (history.state || {}).hfhWin); const offen = await p.evaluate(() => history.scrollRestoration); await p.reload({waitUntil: 'load'}); const neu = await p.evaluate(() => history.scrollRestoration);
+    ok(offen === 'manual' && neu === 'auto', `Neuladen mit offenem Fenster: Die Seite kommt wieder an ihre Stelle (${offen}, danach ${neu})`); clean(p, 'Fenster und Stelle');
+  };
+
   const hub = async () => {
     const p = await open(HANDY, '/index.html#peak/meta'), fr = () => p.frames().find(f => /\/peak\//.test(f.url())), wo = () => p.evaluate(() => location.hash.slice(1)), tab = () => fr().evaluate(() => HFH.peakGearApi.S.tab);
     const da = async (h, t) => { await p.waitForFunction(h => location.hash === '#' + h, h, {timeout: 6000}).catch(() => {}); await p.waitForTimeout(150); return await wo() === h && await tab() === t; };
@@ -109,6 +120,6 @@ let bad = 0; const ok = (x, t) => { if (!x) bad++; console.log((x ? 'ok   ' : 'F
     await fr().evaluate(() => { document.querySelector('#pmodal').innerHTML = ''; }); await p.waitForTimeout(600); ok(await da('peak/lineup', 'match'), `Hub: ein Fenster schließen führt nie zu einer anderen Seite (${await wo()})`); clean(p, 'Hub');
   };
 
-  for (const r of await Promise.allSettled([meta(), handy().then(bank), coach(), top().then(hub)])) if (r.status === 'rejected') ok(false, String(r.reason && r.reason.stack || r.reason).split('\n').slice(0, 3).join(' | '));
+  for (const r of await Promise.allSettled([meta(), handy().then(bank).then(stelle), coach(), top().then(hub)])) if (r.status === 'rejected') ok(false, String(r.reason && r.reason.stack || r.reason).split('\n').slice(0, 3).join(' | '));
   await b.close(); server.close(); console.log(bad ? `${bad} Fehler` : 'alles ok'); process.exit(bad ? 1 : 0);
 })();

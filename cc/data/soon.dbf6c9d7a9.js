@@ -349,18 +349,25 @@ function face(id, cls, mid) {
 // --- meta over time: HFH.SOON.tl[opp] is a list of segments {a, b, s (kick-off six), e (six after the subs), li, x (bench), sc
 // (average score in millions)}: the best found team of every point a..b of the release order (a = the last SP it needs)
 const IDX = {}; ORDER.forEach((id, i) => { IDX[id] = i; });
-const NOW = Math.max(0, ORDER.indexOf(LAST));
+// still to come in Global: the ones after LAST, and one that LAST has overtaken (Global does not always keep to the order)
+const COMING = ORDER.filter(id => !H.isGlobal(id)), nth = id => COMING.indexOf(id) + 1;
 const segAt = (opp, k) => (SD.tl[opp] || []).find(g => g.a <= k && k <= g.b) || null;
 // new at point k: k is the last SP character the team needs (as a player, or for a memory somebody wears)
 const isNew = (g, k) => g.a === k && g.nd === k;
 const membersOf = g => [...new Set([...g.s, ...g.e, g.li, ...(g.x || [])].filter(Boolean))];
+// everyone Global must have for a team: its players and the cards its memories belong to (Daichi (School Flag) for a team that only wears his memory)
+const needsOf = g => [...new Set([...membersOf(g), ...Object.values(g.mm || {}).map(m => H.memChar(H.DATA.memById[m])).filter(Boolean).map(c => c.id)])];
+// who Global gets last of a team (null: it can build it), in Japan's order not always the card of the team's own point
+const lackOf = g => COMING.filter(id => needsOf(g).includes(id)).pop() || null;
+// where Global stands in the week of an opponent: the last card that is out and whose team there Global can build, so without anyone still to come
+const NOWS = {}, nowOf = o => { if (NOWS[o] == null) { let k = ORDER.length - 1; while (k > 0 && !(H.isGlobal(ORDER[k]) && (g => !g || !lackOf(g))(segAt(o, k)))) k--; NOWS[o] = k; } return NOWS[o]; };
 // 24.12.2026: Global's teams of today (point SD.now) come from a far longer search than the teams of later points with q. The gap between two such teams is only the least a
 // character brings (least1, least0), Bokuto (School Festival) looked like +5 % instead of +24 %. SD.fair compares two teams of the same search: f1 to the point before, f0 to today
 const fairAt = (o, k) => Object.entries((SD.fair || {})[o] || {}).reduce((v, [i, x]) => +i <= k ? x : v, 1);
 const fair = (o, k, j) => (fairAt(o, k) / fairAt(o, j) - 1) * 100;
 function gains(o, g) {
-  const p = segAt(o, g.a - 1), n = segAt(o, NOW), to = y => y ? (g.sc / y.sc - 1) * 100 : 0;
-  const d1 = g.d1 != null ? g.d1 : to(p), d0 = g.d0 != null && n && n.a === SD.now ? g.d0 : to(n), f1 = fair(o, g.a, g.a - 1), f0 = fair(o, g.a, NOW);
+  const p = segAt(o, g.a - 1), now = nowOf(o), n = segAt(o, now), to = y => y ? (g.sc / y.sc - 1) * 100 : 0;
+  const d1 = g.d1 != null ? g.d1 : to(p), d0 = g.d0 != null && n && n.a === SD.now ? g.d0 : to(n), f1 = fair(o, g.a, g.a - 1), f0 = fair(o, g.a, now);
   // not only for q: from Yamaguchi (Halloween) on the Power team is today's team with him swapped in, +10 % to today, and two teams of the same search are +20 % apart
   const low = (y, d, f) => !!y && y !== g && (!!(g.q && !y.q) || f >= Math.max(1, d + 1));
   return {d1, d0, least1: low(p, d1, f1), least0: low(n, d0, f0), f1, f0};
@@ -368,7 +375,7 @@ function gains(o, g) {
 // 24.12.2026: the best Global team of the week when none of the points here is that team (HFH.BEST_GL of ui.js) and it scores more than Global's point: the
 // timeline, "Die Nächsten" and "Neue Teams für Global" were then computed with the team before it. Goes away by itself with new data
 function newerHtml(o) {
-  const g = segAt(o, NOW), t = H.BEST_GL && H.BEST_GL(o); if (!g || !t || !(t.sc > g.sc * 1.01)) return '';
+  const g = segAt(o, nowOf(o)), t = H.BEST_GL && H.BEST_GL(o); if (!g || !t || !(t.sc > g.sc * 1.01)) return '';
   const key = l => l.map(Number).sort((a, b) => a - b).join(); if ((SD.tl[o] || []).some(x => key(membersOf(x)) === key(t.ids))) return '';
   return `<p class="cs-newer">${L.newer(esc(L.week(L.opp[o])), mio(t.sc), mio(g.sc), sgn((t.sc / g.sc - 1) * 100), esc(SD.date || ''))}</p>`;
 }
@@ -381,7 +388,7 @@ const fitOf = (o, g) => { const F = o && g && H.SOON_FIT ? H.SOON_FIT[`${o}_${g.
 const FIT_SVG = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="8.6" cy="12" r="5.2"/><circle cx="15.4" cy="12" r="5.2"/></svg>';
 const fitBtn = (o, g) => fitOf(o, g) && H.openFit ? `<button type="button" class="tt-why tt-fit cs-why" data-sfit="${o}_${g.a}" aria-label="${esc(L.fitT)}" title="${esc(L.fitT)}">${FIT_SVG}</button>` : '';
 const whyBtn = (o, g) => whyOf(o, g) ? `<button type="button" class="tt-why cs-why" data-swhy="${o}_${g.a}" aria-label="${esc(L.whyT)}" title="${esc(L.whyT)}">?</button>` : '';
-let step = (() => { const v = store.get('soonStep', null); return Number.isInteger(v) && v >= 0 && v < ORDER.length ? v : NOW; })();
+let step = (() => { const v = store.get('soonStep', null); return Number.isInteger(v) && v >= 0 && v < ORDER.length ? v : nowOf(opp); })();
 // the "?" of a team (16.11.2026): HFH.SOON_WHY[opp_a] (src/soon_why.js, tools/teamsearch/soonwhy.js), shown with the dialog of "Beste Teams"
 // Score and span come from the segment itself: a team found later cuts an older segment short, and the sentence in the data file kept the old end (24.12.2026)
 const SPAN = [(a, b, n) => n > 1 ? `Gilt von ${a} bis ${b} (${n} Zeitpunkte).` : `Gilt am Zeitpunkt ${a}.`, (a, b, n) => n > 1 ? `Holds from ${a} to ${b} (${n} points).` : `Holds at the point ${a}.`];
@@ -395,7 +402,7 @@ function teamRow(g, id, label, right, o, bare) {
   const r = rest(g), mm = g.mm || {};
   const q = bare ? '' : fitBtn(o, g) + whyBtn(o, g);
   // 16.11.2026: as a court picture with memories, sub rallies, settings and coach (src/soon_court.js)
-  if (H.scTeam && o) return `<div class="cs-up-r cs-ct"><div class="cs-ct-h"><span class="cs-tl-n">${svs(g, o)}${label}</span><div class="cs-up-rm">${right}${q}</div></div>${H.scTeam(g, o, g.a <= NOW, id)}</div>`;
+  if (H.scTeam && o) return `<div class="cs-up-r cs-ct"><div class="cs-ct-h"><span class="cs-tl-n">${svs(g, o)}${label}</span><div class="cs-up-rm">${right}${q}</div></div>${H.scTeam(g, o, g.a <= nowOf(o), id)}</div>`;
   return `<div class="cs-up-r"><div class="cs-up-pls"><span class="cs-tl-n">${svs(g, o)}${label}</span>${g.e.map(x => face(x, x === id ? 'cs-up-new' : '', mm[x])).join('')}${g.li ? face(g.li, g.li === id ? 'cs-up-new' : '', mm[g.li]) : ''}${r.length ? `<span class="cs-tl-rest" title="${esc(L.tlRest)}" aria-label="${esc(L.tlRest)}">${r.map(x => face(x, 'cs-up-mini' + (x === id ? ' cs-up-new' : ''), mm[x])).join('')}</span>` : ''}</div>
     <div class="cs-up-rm">${right}${q}</div></div>`;
 }
@@ -412,9 +419,9 @@ function tabsHtml() {
   return `<div class="panel cs-wk"><p class="hint">${L.weekHint}</p><nav class="teamtabs cs-wk-tabs" aria-label="${esc(L.weekT)}">${tabs}</nav></div>`;
 }
 function stepHtml(real) {
-  const k = step, id = ORDER[k], c = CH[id] || {name: String(id), pos: '', school: ''};
-  const status = k < NOW ? L.tlPast : k === NOW ? L.tlNow : L.tlFut(k - NOW);
-  const strip = ORDER.map((x, i) => `<button type="button" class="cs-tl-dot${i === k ? ' on' : ''}${i === NOW ? ' now' : ''}${i > NOW ? ' fut' : ''}" data-step="${i}" title="${esc(CH[x] ? CH[x].name : x)}" aria-label="${esc(CH[x] ? CH[x].name : x)}"${i === k ? ' aria-current="true"' : ''}>${face(x, 'cs-up-mini')}</button>`).join('');
+  const k = step, now = nowOf(opp), id = ORDER[k], c = CH[id] || {name: String(id), pos: '', school: ''};
+  const lack = k > now && segAt(opp, k) ? lackOf(segAt(opp, k)) : null, status = nth(id) ? L.tlFut(nth(id)) : k === now ? L.tlNow : lack ? `${L.from} ${esc(short(lack))}` : L.tlPast;
+  const strip = ORDER.map((x, i) => `<button type="button" class="cs-tl-dot${i === k ? ' on' : ''}${i === now ? ' now' : ''}${nth(x) ? ' fut' : ''}" data-step="${i}" title="${esc(CH[x] ? CH[x].name : x)}" aria-label="${esc(CH[x] ? CH[x].name : x)}"${i === k ? ' aria-current="true"' : ''}>${face(x, 'cs-up-mini')}</button>`).join('');
   // only the chosen week (05.12.2026)
   const g = segAt(opp, k), p = k > 0 ? segAt(opp, k - 1) : null, G = g ? gains(opp, g) : null;
   const prev = p && g && p !== g ? `<small class="muted">${g.a === SD.now ? L.tlAgain(esc(SD.search[1])) : (G.least1 ? L.least : '') + L.tlPrevD(sgn(G.d1))}</small>` : '';
@@ -422,19 +429,19 @@ function stepHtml(real) {
   // what this character changes in this week
   const notes = [];
   if (g) notes.push(isNew(g, k) ? L.tlCh(L.opp[opp]) : L.wkSame);
-  if (g && isNew(g, k) && k > NOW && G.least0) notes.push(L.tlFair(about(G.f1), about(G.f0)));
-  else if (g && !isNew(g, k) && k > NOW && fair(opp, k, k - 1) >= 1) notes.push(L.tlLate(about(fair(opp, k, k - 1))));
-  const x = k > NOW ? Object.assign({o: opp}, (SD.up[id] || {})[opp]) : null, up = x && x.d >= 1 ? [x] : [];
+  if (g && isNew(g, k) && k > now && G.least0) notes.push(L.tlFair(about(G.f1), about(G.f0)));
+  else if (g && !isNew(g, k) && k > now && fair(opp, k, k - 1) >= 1) notes.push(L.tlLate(about(fair(opp, k, k - 1))));
+  const x = nth(id) ? Object.assign({o: opp}, (SD.up[id] || {})[opp]) : null, up = x && x.d >= 1 ? [x] : [];
   const swap = up.length ? `<p class="cs-tl-sw">${L.tlSwap}</p><ul class="cs-tl-ul">${up.map(y => `<li>${gainTxt(y)}</li>`).join('')}</ul>` : '';
   const body = !g ? `<p class="muted">${L.tlNoOpp}</p>` : real
     ? `<div class="cs-tl-sc"><span class="cs-tl-n">${svs(g, opp)}${esc(L.wkTeam)}</span><b>${mio(g.sc)}</b>${isNew(g, k) ? `<span class="cs-up-tag big">${membersOf(g).includes(id) ? L.tlNew : L.tlNewMem}</span>` : ''}${prev}${SD.date && L.stand ? `<small class="muted cs-stand">${esc(L.stand((g.a >= SD.now && SD.m || SD.n).toLocaleString(L.loc), g.a < SD.now && SD.date0 || SD.date))}</small>` : ''}</div>`
     : `<h3 class="cs-tl-h">${L.wkTeam}</h3><div class="cs-up-rows cs-wk-one">${row}</div>`;
   return `<div class="panel cs-tl"><h2>${L.tl} · ${esc(L.week(L.opp[opp]))}</h2><p class="hint">${L.wkHint}</p>
     <div class="cs-tl-nav"><button type="button" class="cs-tl-arrow" data-step="${k - 1}" aria-label="${L.tlPrev}" title="${L.tlPrev}"${k <= 0 ? ' disabled' : ''}>◀</button>
-      <div class="cs-tl-cur">${face(id)}<div><b>${esc(c.name)}</b><small class="muted">${esc(L.pos[c.pos] || c.pos)} · ${esc(c.school)}</small><small><span class="cs-up-tag${k === NOW ? ' big' : ''}">${status}</span> <span class="muted">${L.tlOf(k + 1, ORDER.length)}</span></small></div></div>
+      <div class="cs-tl-cur">${face(id)}<div><b>${esc(c.name)}</b><small class="muted">${esc(L.pos[c.pos] || c.pos)} · ${esc(c.school)}</small><small><span class="cs-up-tag${k === now ? ' big' : ''}">${status}</span> <span class="muted">${L.tlOf(k + 1, ORDER.length)}</span></small></div></div>
       <button type="button" class="cs-tl-arrow" data-step="${k + 1}" aria-label="${L.tlNext}" title="${L.tlNext}"${k >= ORDER.length - 1 ? ' disabled' : ''}>▶</button></div>
     <div class="cs-tl-strip">${strip}</div>
-    ${k !== NOW ? `<button type="button" class="cs-tl-now" data-step="${NOW}">${L.tlToNow}</button>` : ''}
+    ${k !== now ? `<button type="button" class="cs-tl-now" data-step="${now}">${L.tlToNow}</button>` : ''}
     <div class="cs-tl-notes">${notes.map(n => `<p>${n}</p>`).join('')}${swap}</div>
     ${body}${real ? '' : `<p class="hint cs-tl-note">${tlNote()}</p>`}</div>`;
 }
@@ -447,14 +454,16 @@ function realTabs() {
   for (const o of OPPS) {
     const g = segAt(o, step), F = g && fitOf(o, g); if (!F) return null;
     const w = whyOf(o, g), oc = H.OPT_CMP && H.OPT_CMP.soon && H.OPT_CMP.soon[`${o}_${g.a}`];
-    out.push({opp: o, key: `${o}_${g.a}`, at: step, name: L.week(L.opp[o]), team: F.t, fit: F.M, title: whyTitle(o, g.a),
+    out.push({opp: o, key: `${o}_${g.a}`, at: step, out: step <= nowOf(o) && !lackOf(g), name: L.week(L.opp[o]), team: F.t, fit: F.M, title: whyTitle(o, g.a),
       why: w ? Object.assign({}, w, {opt: oc && oc.seg === JSON.stringify([g.s, g.e, g.li || null, g.x || []]) ? oc : null}) : null});
   }
   return out;
 }
 let real = false, refocus = null;
+// another week: whoever looks at Global's point stays on it, it need not be the same card there
+function week(o) { const here = step === nowOf(opp); opp = o; store.set('soonOpp', o); if (here) step = nowOf(o); }
 function setOpp(o, box) {
-  if (!OPPS.includes(o) || o === opp) return; opp = o; store.set('soonOpp', o);
+  if (!OPPS.includes(o) || o === opp) return; week(o);
   if (real) { apply(); return; }
   const sc = (box.querySelector('.cs-tl-strip') || {}).scrollLeft || 0; draw(box);
   const st = box.querySelector('.cs-tl-strip'); if (st) st.scrollLeft = sc;
@@ -471,7 +480,7 @@ function setStep(v, box) {
 }
 
 function upHtml(part) {
-  const up = ORDER.slice(NOW + 1).filter(id => CH[id]);
+  const up = COMING.filter(id => CH[id]);
   const head = `<div class="panel cs-up-intro"><p>${L.intro(CH[LAST] ? CH[LAST].name : String(LAST))}</p>${newerHtml(opp)}</div>`;
   const tl = part ? stepHtml(true) : tabsHtml() + stepHtml();
   if (part === 'top') return head + tl;
@@ -482,11 +491,12 @@ function upHtml(part) {
     const c = CH[id], inJp = jpIds.includes(id);
     const g = [Object.assign({o: opp}, (SD.up[id] || {})[opp])].filter(x => x.d != null);
     const top = g.filter(x => x.d >= 1), mx = g.length ? g[0].d : 0;
-    // the team of this week that becomes possible with him
-    const at = NOW + 1 + k, sg = segAt(opp, at), fresh = sg && isNew(sg, at), G = fresh ? gains(opp, sg) : null, late = fresh ? 0 : fair(opp, at, at - 1), wo = esc(L.opp[opp]);
+    // the team of this week that becomes possible with him: the strongest after today's that lacks nobody after him. A card Global has already gone past in this week (nowOf) may have none
+    const at = ORDER.indexOf(id), sg = (SD.tl[opp] || []).filter(g => g.a > nowOf(opp) && lackOf(g) === id).sort((a, b) => b.sc - a.sc)[0], own = !!sg && sg.a === at;
+    const G = sg ? gains(opp, sg) : null, late = sg || at < nowOf(opp) ? 0 : fair(opp, at, at - 1), wo = esc(L.opp[opp]);
     const to0 = G && (G.least0 ? about(G.f0) : sgn(G.d0)), to1 = G && (G.least1 ? about(G.f1) : sgn(G.d1));
-    const nb = fresh ? `<ul class="cs-up-nb"><li>${L.newBest(wo, k && to1 !== to0 ? to1 : '', to0)}</li></ul>` : late >= 1 ? `<ul class="cs-up-nb"><li>${L.newLate(wo, about(late))}</li></ul>` : '';
-    const mxAll = Math.max(mx, late, G ? (G.least1 ? G.f1 : G.d1) : 0);
+    const nb = sg ? `<ul class="cs-up-nb"><li>${L.newBest(wo, k && own && to1 !== to0 ? to1 : '', to0)}</li></ul>` : late >= 1 ? `<ul class="cs-up-nb"><li>${L.newLate(wo, about(late))}</li></ul>` : '';
+    const mxAll = Math.max(mx, late, !G ? 0 : own ? (G.least1 ? G.f1 : G.d1) : G.least0 ? G.f0 : G.d0);
     const tag = mxAll >= 5 ? `<span class="cs-up-tag big">${L.big}</span>` : mxAll >= 1 ? `<span class="cs-up-tag">${L.mid}</span>` : '';
     return `<div class="cs-up-c"><span class="cs-up-k">${esc(L.nth(k + 1))}</span>${face(id)}<div class="cs-up-b">
       <div class="cs-up-nm"><b>${esc(c.name)}</b><small class="muted">${esc(L.pos[c.pos] || c.pos)} · ${esc(c.school)}</small>${tag}</div>
@@ -495,11 +505,11 @@ function upHtml(part) {
   }).join('');
   // teams of later points that Global cannot build yet: the last coming character they need
   const soon = [];
-  for (const o of [opp]) { const g0 = segAt(o, NOW); for (const g of SD.tl[o] || []) if (g.a > NOW) soon.push({o, g, d: g0 ? gains(o, g) : null}); }
+  for (const o of [opp]) { const g0 = segAt(o, nowOf(o)); for (const g of SD.tl[o] || []) if (g.a > nowOf(o)) soon.push({o, g, d: g0 ? gains(o, g) : null}); }
   soon.sort((a, b) => a.g.a - b.g.a || OPPS.indexOf(a.o) - OPPS.indexOf(b.o));
-  const rows = soon.map(x => { const need = ORDER[x.g.a];
+  const rows = soon.map(x => { const need = lackOf(x.g) || ORDER[x.g.a];
     return teamRow(x.g, null, esc(L.vs(L.opp[x.o])), `<small class="muted">${mio(x.g.sc)}${x.d ? ` · ${x.d.least0 ? L.least : ''}${sgn(x.d.d0)}` : ''}</small>
-      <span class="cs-up-from"><small class="muted">${L.from}</small>${face(need, 'cs-up-mini')}<b>${esc(short(need))}</b><small class="muted">(${esc(L.nth(x.g.a - NOW))})</small></span>`, x.o); }).join('');
+      <span class="cs-up-from"><small class="muted">${L.from}</small>${face(need, 'cs-up-mini')}<b>${esc(short(need))}</b><small class="muted">(${esc(L.nth(nth(need)))})</small></span>`, x.o); }).join('');
   const wk = ` · ${esc(L.week(L.opp[opp]))}`;
   return (part ? `<div class="panel adv-only"><p class="hint cs-tl-note">${tlNote()}</p></div>` : head + tl) + `<div class="panel"><h2>${L.next}${wk}</h2><p class="hint">${L.wkNext}${cards.includes(L.about + '+') ? ' ' + L.nextTwo : ''}</p><div class="cs-up-list">${cards}</div></div>` +
     (rows ? `<div class="panel"><h2>${L.teams}${wk}</h2><p class="hint">${L.wkTeams}${soon.some(x => x.d && x.d.least0) ? ' ' + L.teamsTwo : ''}</p><div class="cs-up-rows cs-up-soon${H.scTeam ? ' cs-ct-grid' : ''}">${rows}</div></div>` : '');
@@ -526,7 +536,7 @@ function apply() {
   L = WT[H.LANG] || WT.en;
   let btn = bar.querySelector('.pf-soon');
   if (!btn) {
-    const n = Math.max(0, ORDER.length - 1 - NOW);
+    const n = COMING.length;
     btn = document.createElement('button'); btn.type = 'button'; btn.className = 'pf pf-soon'; btn.setAttribute('data-noi18n', '');
     btn.innerHTML = `${ICON}<span><b>${L.btn}</b><small>${L.btnSub}</small></span><i>${n}</i>`;
     best.before(btn);
@@ -546,7 +556,7 @@ function apply() {
   const without = () => { noExtra = true; later(); };
   if (H.need && !noExtra && !(H.need(H.soonTeile, later, null, '', without, 'soon') && H.need(['SOON_X'], later, null, 'soft', without, 'soon'))) return;
   // the week tab chosen on the court is the week of the view
-  if (real && H.soonCur) { const c = H.soonCur(); if (c && c !== opp) { opp = c; store.set('soonOpp', c); } }
+  if (real && H.soonCur) { const c = H.soonCur(); if (c && c !== opp) week(c); }
   const tabs = realTabs();
   if (tabs) { real = true; app.classList.add('cs-upmode', 'cs-real'); if (H.soonView(tabs, opp)) return; }   // the court is drawn anew; the observer comes back here
   else { if (real) { real = false; H.soonView(null); return; } app.classList.add('cs-upmode'); app.classList.remove('cs-real'); }

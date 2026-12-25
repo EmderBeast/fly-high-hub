@@ -28,7 +28,7 @@ if (!isMainThread) {
   const pc = {}; pc.window = pc; vm.createContext(pc); vm.runInContext(fs.readFileSync(path.join(ROOT, 'peak/peak-pot-data.js'), 'utf8'), pc);
   const clone = o => JSON.parse(JSON.stringify(o)), nm = id => HFH.shortName(D.charById[id].name), base = id => D.charById[id].name.replace(/\s*\(.*\)$/, '').toUpperCase(), pos = id => D.charById[id].pos;
   const sha = o => crypto.createHash('sha256').update(JSON.stringify(o)).digest('hex').slice(0, 16), only = (process.env.NUR || '').split(',').filter(Boolean).map(Number);
-  const cards = HFH.SP_ORDER.slice(HFH.SP_ORDER.indexOf(HFH.GLOBAL_LAST) + 1).filter(id => D.charById[id]), mine = cards.filter(id => !only.length || only.includes(id));
+  const cards = HFH.SP_ORDER.filter(id => !HFH.isGlobal(id) && D.charById[id]), mine = cards.filter(id => !only.length || only.includes(id));
 
   // Rangliste wie auf der Seite (ranking('global') in peak-up-v3.js), Schlüssel der Teams wie dort (sig)
   const sig = (side, c) => side + '|' + Object.values(c.end).map(Number).sort((a, b) => a - b).join(',') + '|' + (c.liOrig || c.li) + '|' + (c.subs || 0) + '|' + c.coach;
@@ -105,7 +105,7 @@ if (!isMainThread) {
   for (const id of mine) if (ownBest[id]) console.log(`${nm(id).padEnd(14)} ${['atk', 'def'].filter(s => ownBest[id][s]).map(s => `${s === 'atk' ? 'Angriff' : 'Abwehr'} im eigenen Team ${(100 * ownBest[id][s].w).toFixed(0)} %, ohne ihn ${(100 * ownBest[id][s].no).toFixed(0)} % (ab ${nm(ownBest[id][s].need)})`).join(' | ')}`);
   if (cmd === 'write') {
     if (mine.length !== cards.length) throw new Error('NUR ist gesetzt: nicht eintragen');
-    const info = {ver: core.version, date: M.date > new Date().toISOString().slice(0, 10) ? M.date : new Date().toISOString().slice(0, 10), last: HFH.GLOBAL_LAST, n: last.n * OPP, top: TOP, opp: OPP};
+    const info = {ver: core.version, date: M.date > new Date().toISOString().slice(0, 10) ? M.date : new Date().toISOString().slice(0, 10), last: HFH.GLOBAL_LAST, n: last.n * OPP, top: TOP, opp: OPP, teams: teams.map(x => x.sig)};
     const L = fs.readFileSync(PAGE, 'utf8').split('\n').filter(l => !/^window\.PEAK_UP_(INFO|OWN) = /.test(l)), i = L.findIndex(l => l.startsWith('window.PEAK_UP = ')); if (i < 0) throw new Error('window.PEAK_UP nicht gefunden');
     L.splice(i, 1, 'window.PEAK_UP = ' + JSON.stringify(up) + ';', 'window.PEAK_UP_OWN = ' + JSON.stringify(ownBest) + ';', 'window.PEAK_UP_INFO = ' + JSON.stringify(Object.assign(info, {best})) + ';'); fs.writeFileSync(PAGE, L.join('\n')); console.log('eingetragen: ' + PAGE);
   }
