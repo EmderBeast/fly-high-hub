@@ -2,7 +2,7 @@
 // Zahlen aus den Bestteams (BEST_WHY) werden bei jedem Lauf neu gelesen; feste Tests stehen mit Datum dabei.
 // Wird von tools/discord/build.cjs geladen. Englisch, nie Emders echten Namen.
 const fs = require("fs"), path = require("path");
-module.exports = ({ SITE, VER }) => {
+module.exports = ({ SITE, VER, old = "" }) => {
   const HUB = path.resolve(__dirname, "../..");
   const html = require("../cc-seite.cjs")();
   const grabWhy = () => { const k = "BEST_WHY = ", i = html.indexOf(k) + k.length; let d = 0, j = i, q = false, e = false;
@@ -29,7 +29,7 @@ module.exports = ({ SITE, VER }) => {
     "The boss has a specialty (Power, Receive, Quick or Block) and the best team changes with it. Average points of the best teams in the simulator:",
     `🌍 **Global:** Power ${sc("b_g_p")} M · Receive ${sc("b_g_r")} M · Quick ${sc("b_g_q")} M · Block ${sc("b_g_b")} M`,
     `🇯🇵 **Japan:** Power ${sc("b_jp_p")} M · Receive ${sc("b_jp_r")} M · Quick ${sc("b_jp_q")} M · Block ${sc("b_jp_b")} M`,
-    "",
+    ...(old ? [old] : []), "",
     "• Check the boss specialty before you enter and load the matching team.",
     "• The **lineup specialty** of your own team (e.g. Block 6) also matters, because many skills count tags.",
     `• Full teams with settings are in the #top-teams forum and in the ${link("cc/best-team", "CC simulator")}.`,

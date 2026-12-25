@@ -66,7 +66,7 @@ const pf = {}; for (const f of L.PEAK_FILES) { try { pf[f] = rd('peak/' + f); } 
 const P = L.peak(require('../peak-seite.cjs')(path.join(ROOT, 'peak')), pf);
 // date = Stand der Zahlen: der jüngere Tag, bis 24.12.2026 stand da noch „Peak 13. Nov.“, obwohl alles neu gerechnet war. such = als die Teams dazu gesucht wurden: Wer danach kam, kann
 // unterschätzt sein (me/vergleich-kern.js)
-const peakOut = { date: [P.meta.date, P.meta.timeDate].filter(Boolean).sort().pop(), such: P.meta.timeDate || P.meta.date, atk: [], def: [] };
+const peakOut = { date: [P.meta.date, P.meta.timeDate].filter(Boolean).sort().pop(), ver: P.meta.resEngine, such: P.meta.timeDate || P.meta.date, atk: [], def: [] };
 {
   const M = P.meta, ids = o => [1, 2, 3, 4, 5, 6].map(k => o && o[k] ? +o[k] : null);
   const win = {}; (M.res || []).forEach(r => { win[r[0] + ':' + r[1]] = r[2]; });
@@ -92,7 +92,7 @@ const peakOut = { date: [P.meta.date, P.meta.timeDate].filter(Boolean).sort().po
     // Dieselbe Aufstellung kann zweimal in der Meta stehen (anderer Coach): Es zählt die stärkere, sie steht zuerst
     for (const k of ['atk', 'def']) for (const x of peakOut[k]) { const id = sig(k, M[k][x.i].team), gs = (TM.pkgl || {})[id]; if (!sc.has(id)) sc.set(id, [x.g ? 'v' : 'j', x.sc]); if (!x.g && gs != null) x.gs = gs; }
     const teams = TM.peak.map(t => { const x = sc.get(L.peakSig(t.o, t.s, t.li, t.b)); if (!x) console.log(`Hinweis: ${t.k} steht nicht mehr in der Peak-Meta. Neu messen: node tools/me/grundteams.cjs`); return x ? { ...t, [x[0]]: x[1] } : t; });
-    peakOut.ersatz = { teams };
+    peakOut.ersatz = { ver: TM.pkver, teams };
   }
   // Kurznamen aus der Peak-Meta für Karten ohne Eintrag
   M.atk.concat(M.def).forEach(t => { const s = t.start || {}; (t.startNames || []).forEach((n, k) => { const id = s[k + 1]; if (id && !cards[id]) cards[id] = [n, '', '', '']; }); });
@@ -194,7 +194,7 @@ fs.writeFileSync(path.join(ZIEL, 'me', 'data.js'), js);
 { const S = require('./staerke.cjs'), t = S.datei(S.staerke(out, RESO, now.getTime())); fs.writeFileSync(path.join(ZIEL, 'wiki', 'lib', 'staerke-daten.js'), t); console.log('wiki/lib/staerke-daten.js', (t.length / 1024).toFixed(0) + ' KB'); }
 // ---- Startseite: die Balken der großen Karte (24.12.2026)
 { const S = require('./start.cjs'), week = JSON.parse(/const CC_WEEK = (\[\[[\s\S]*?\]\]);/.exec(rd('cc/index.html'))[1].replace(/'/g, '"'));
-  const t = S.datei(S.start({ D: out, C, avg: AVG, stand: require('../wissen/teststand.cjs')(ROOT), week })); fs.writeFileSync(path.join(ZIEL, 'wiki', 'lib', 'start-daten.js'), t); console.log('wiki/lib/start-daten.js', (t.length / 1024).toFixed(1) + ' KB'); }
+  const t = S.datei(S.start({ D: out, C, avg: AVG, stand: require('../wissen/teststand.cjs')(ROOT), week, pkVer: P.meta.resEngine })); fs.writeFileSync(path.join(ZIEL, 'wiki', 'lib', 'start-daten.js'), t); console.log('wiki/lib/start-daten.js', (t.length / 1024).toFixed(1) + ' KB'); }
 console.log('me/data.js', (js.length / 1024).toFixed(0) + ' KB', '| CC gl', ccOut.gl.length, 'jp', ccOut.jp.length, '| Peak atk', peakOut.atk.length, 'def', peakOut.def.length, '| Banner gl', relOut.gl.length, 'jp', relOut.jp.length);
 
 // ---- „Zwei Karten vergleichen“ (#me/compare): eigene kleine Datei, die nur diese Seite nachlädt (rund 5 KB gepackt; wiki/lib/hfh-data.js hätte 117 KB)

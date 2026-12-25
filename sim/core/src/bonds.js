@@ -25,10 +25,13 @@ function comboB(sim, b, pct, sub, extra) {
 }
 
 B[1213] = (sim, P) => { // Winter Sports
-  sim.aura({stat: 'Basic', val: P(1), on: q => sim.counter});
+  // rule wsBondStay: once started it works on with a member behind the libero or on the bench (table skill 112131111 has no
+  // ComeOnPlayer condition; captures 31 of 31 and 8 of 8)
+  const s = sim.cc.wsBondStay ? sim.always : sim;
+  s.aura({stat: 'Basic', val: P(1), on: q => sim.counter});
   // JP update of 26.11.2026: also Aran and Sugawara (Winter Sports); 4.63.323: in Global only Korai and Hirugami (row 112131121)
   const more = sim.cc.glWinterBond && !sim.debJp ? [5701, 5702] : [5701, 5702, 5703, 5704];
-  sim.aura({stat: 'Basic', val: P(2), on: q => sim.counter && more.includes(q.id)});
+  s.aura({stat: 'Basic', val: P(2), on: q => sim.counter && more.includes(q.id)});
 };
 B[1184] = (sim, P) => { // School Festival (Iwaizumi/Oikawa/Ushijima)
   const oi = by(sim, 5501);
@@ -51,12 +54,13 @@ B[1184] = (sim, P) => { // School Festival (Iwaizumi/Oikawa/Ushijima)
 };
 B[1185] = (sim, P) => { // Perfect Chemistry (SF)
   const s = combo(sim, 5501, 5502, P(0), 'power', {name: 'Perfect Chemistry'});
-  if (s) s.after = () => { by(sim, 5502).st.inspired = true; };
+  if (s) s.after = () => { const iw = by(sim, 5502); iw.st.inspired = true; iw.st.inspBond = !!sim.cc.pcInspStay; };   // rule pcInspStay: buff 111851121 has no end
 };
 B[1019] = (sim, P, b) => {
   const s = comboB(sim, b, P(0), 'power', {name: 'Perfect Chemistry'}); if (s) s.after = () => { sim.attackTempo = Math.min(99, (sim.attackTempo || 0) + P(1)); };
-  // each stack +P(2) % Awareness for your side, up to P(3) stacks (Oikawa (School Festival)'s kit has its own; this Oikawa has none)
-  if (!by(sim, 5501)) sim.aura({stat: 'Awareness', val: () => Math.min(P(3), sim.attackTempo || 0) * P(2), on: q => q.onCourt});
+  // each stack +P(2) % Awareness for your side, up to P(3) stacks (Oikawa (School Festival)'s kit has its own; this Oikawa has none, unless
+  // he counts the stacks of the whole team: sim.tempoOne, K[1201])
+  if (!by(sim, 5501)) sim.aura({stat: 'Awareness', val: () => (sim.tempoOne ? 0 : Math.min(P(3), sim.attackTempo || 0) * P(2)), on: q => q.onCourt});
 };
 B[1197] = (sim, P) => { // Long-standing Rivals
   const oi = by(sim, 5501), us = by(sim, 5503);
@@ -231,7 +235,14 @@ B[1242] = (sim, P, b) => {
 };
 // 4.63.300 rule uaBondGl: with the Global tables (sim.D.glTab) the bond's buff 111041121 raises Awareness (ModifyTarget 9) for 2 net crossings; JP: Strength
 B[1104] = (sim, P, b) => { const s = comboB(sim, b, P(0), 'power', {name: 'Undisputed Ace'}); if (s) s.before = a => { if (sim.cc.uaBondGl && sim.D && sim.D.glTab) sim.addBuff(a.actor, 'bUAaw', 'Awareness', P(1), {dur: {nc: 2}, replace: true, stackless: true}); else a.critStr = (a.critStr || 0) + P(1); }; };
-B[1241] = (sim, P) => { sim.on('turnEnd', () => sim.addMorale(Math.min(P(2), P(1) * sim.court().filter(q => [5204, 5205, 5206].includes(q.id)).length))); sim.on('awaken', () => { for (const q of sim.players) sim.addBuff(q, 'bBB2', ['AtkTech', 'DefTech'], P(3), {dur: {turn: P(4) + (sim.cc.bbBondTurns ? 0 : 1)}, stackless: true}); }); };   // 4.63.300 rule bbBondTurns: 3 rallies as buff 112411121-25
+B[1241] = (sim, P) => { // Blazing Beach
+  // rule bbBondOne: the round end counts the stacks of the team mark 112411131, which every Blazing Beach player sets but which does
+  // not stack: {1} morale, not {1} per player. The skill belongs to Ushijima, who has to be on the court; the others do not matter.
+  const us = by(sim, 5204);
+  if (sim.cc.bbBondOne) sim.always.on('turnEnd', () => { if (us && us.onCourt) sim.addMorale(Math.min(P(2), P(1))); });
+  else sim.on('turnEnd', () => sim.addMorale(Math.min(P(2), P(1) * sim.court().filter(q => [5204, 5205, 5206].includes(q.id)).length)));
+  sim.on('awaken', () => { for (const q of sim.players) sim.addBuff(q, 'bBB2', ['AtkTech', 'DefTech'], P(3), {dur: {turn: P(4) + (sim.cc.bbBondTurns ? 0 : 1)}, stackless: true}); });   // 4.63.300 rule bbBondTurns: 3 rallies as buff 112411121-25
+};
 B[1244] = (sim, P) => {
   const ki = by(sim, 5304), su = by(sim, 5305); if (ki) sim.addBuff(ki, 'bFF1', 'Receive', P(0), {mode: 'flat'}); if (su) sim.addBuff(su, 'bFF2', 'Quick', P(1), {mode: 'flat'});
   let done = false; sim.on('turnStart', () => { done = false; });
@@ -245,6 +256,8 @@ B[1254] = (sim, P) => { // School Festival (Bokuto/Konoha/Komi)
   const SF = [5501, 5502, 5503, 5506, 5507];
   sim.on('action', a => {
     if (a.actor === bo && isSpike(a) && sim.isAwakened()) for (const q of sim.players) if (SF.includes(q.id)) sim.addBuff(q, 'bSF2', 'Basic', P(0), {dur: {turn: 1}, stackless: true});
+    // rule sfBondNext: "during his next spike": that spike still counts with all stacks, then all of them are gone (skill 112541123)
+    if (sim.cc.sfBondNext && a.actor === bo && isSpike(a)) sim.removeBuff(bo, 'bSF3');
     if (SF.includes(a.actor.id) && a.isUlt && bo) { sim.heal(bo, P(2), 'Bond'); sim.addBuff(bo, 'bSF3', 'Power', P(3), {max: P(4) / P(3)}); }
   });
 };

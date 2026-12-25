@@ -78,12 +78,13 @@
     let p = null;
     try {
       await laden(); weg(l); const F = window.HFHFinder, M = window.HFHFinderModell, tab = F.tabelle(A.D.cards, M.ids), O = F.plan(M.ids.length), ix = id => tab.ix.get(id), nr = L => L.map(ix).filter(i => i != null);
-      p = l.pool = pool(anzahl(), daten(reg, b, st)); await p.bereit; weg(l); const t0 = Date.now(), lv = new Uint8Array(M.ids.length); M.ids.forEach((id, i) => { lv[i] = st[id] == null ? 5 : klasse(id, st[id]); });
+      p = l.pool = pool(anzahl(), daten(reg, b, st)); const [{ kern }] = await p.bereit; weg(l);   // kern = Fassung, mit der gespielt wird: Sie kann neuer sein als die von me/data.js, wenn die Seite schon länger offen ist
+      const t0 = Date.now(), lv = new Uint8Array(M.ids.length); M.ids.forEach((id, i) => { lv[i] = st[id] == null ? 5 : klasse(id, st[id]); });
       const kader = F.kader(tab, nr([...k0.O]), nr(M.bank), M.haupt[reg], mit), liste = k0.liste && k0.liste[b[0]] ? F.ausListe(tab, nr(M.bank), BOSS.indexOf(b), k0.liste[b[0]]) : null;
       const R = await F.rennen({ K: tab, O, W: F.gewichte(M, reg), lv, A: kader, b: BOSS.indexOf(b), dazu: liste ? [liste] : [], helfer: helfer(p), matches: (window.HFHMeFinder.probe || {}).matches || MATCHES, seed: 7, ende: () => l.schluss || Date.now() - t0 > HOECHSTENS * .8,
         melde: f => { l.anteil = Math.max(f.anteil, Math.min(1, (Date.now() - t0) / HOECHSTENS)); l.x = inIds(f.x, M.ids); l.punkte = f.punkte; l.gespielt = f.gespielt; l.teams = f.teams; fortschritt(); } });
       const fertig = await p.gib('team', { x: R.x }); weg(l);
-      merken(m => { (m[reg] = m[reg] || {})[k] = { sig, art: a, t: Date.now(), x: inIds(R.x, M.ids), punkte: Math.round(R.punkte), n: R.n, genau: +R.genau.toFixed(4), liste: R.dazu ? +(R.punkte / R.dazu - 1).toFixed(4) : null, ohneTrick: !!(liste && liste.a && !mit), gespielt: R.gespielt, teams: R.teams, ohne: R.ohne.map(o => [M.ids[o.i], +(Math.exp(o.d) - 1).toFixed(3)]), zeug: fertig.zeug, pruef: fertig.pruef, anteil: +fertig.anteil.toFixed(3),
+      merken(m => { (m[reg] = m[reg] || {})[k] = { sig, ver: kern, art: a, t: Date.now(), x: inIds(R.x, M.ids), punkte: Math.round(R.punkte), n: R.n, genau: +R.genau.toFixed(4), liste: R.dazu ? +(R.punkte / R.dazu - 1).toFixed(4) : null, ohneTrick: !!(liste && liste.a && !mit), gespielt: R.gespielt, teams: R.teams, ohne: R.ohne.map(o => [M.ids[o.i], +(Math.exp(o.d) - 1).toFixed(3)]), zeug: fertig.zeug, pruef: fertig.pruef, anteil: +fertig.anteil.toFixed(3),
         neu: [...k0.O].filter(id => A.card(id)[1] !== 'N' && !tab.ix.has(id)) }; });   // Karten, die das Modellpaket noch nicht kennt
     } catch (e) { if (!l.weg) { console.warn('Teamsuche', e); fehler = String(e && e.message || e); } }
     if (p) p.ende(); const war = lauf === l && !fehler; if (war) try { parent.HFHWin('me/finder'); } catch (e) {}   // nur gezählt (/stats/), gefragt wird schon beim Kasten darunter
@@ -140,7 +141,8 @@
   function malen() {
     document.documentElement.toggleAttribute('data-rechnet', !!lauf);   // Runterziehen lädt solange nicht neu (hub/handy.js)
     if (!ort || !ort.isConnected) return;
-    const w = woche(), b = wahl(), e = ergebnis(b), neu = e && e.sig !== zeichen(stand());
+    // regeln: gesucht, bevor im Simulator neue Regeln galten (hub/genau.js; bis zum 25.12.2026 stand die Fassung nicht dabei)
+    const w = woche(), b = wahl(), e = ergebnis(b), regeln = e && (!e.ver || !!HFHGenau.old && HFHGenau.old(e.ver)), neu = e && (regeln || e.sig !== zeichen(stand()));
     const kopf = `<div class="row fkopf"><b>${w && w.b === b ? T(`Diese Woche: ${esc(w.schule)}`, `This week: ${esc(w.schule)}`) + ` <span class="muted">(${Gross(b)})</span>` : T(`Gegen ${Gross(b)}`, `Against ${Gross(b)}`)}</b>${K.boss && (!e || neu || lauf) ? '' : `<span class="sp"></span>${seg(b, w)}`}</div>`;   // unter der Liste reicht deren Boss-Wahl
     let h = '';
     if (lauf) {
@@ -150,7 +152,7 @@
     else if (e) {
       const x = e.x;
       h = `<div class="row"><div><div class="big">${mio(e.punkte)}</div><div class="small muted">${T('Punkte im Schnitt', 'points on average')}, ${HFHGenau.html.avg({ n: e.n, pct: e.genau })}</div></div><span class="sp"></span><button type="button" class="btn pri" data-fcc="1">▶ ${T('Im CC-Simulator öffnen', 'Open in CC simulator')}</button></div>
-        ${neu ? '' : vergleich(e)}${neu ? `<p class="small warn">${T('Deine Karten haben sich seitdem geändert.', 'Your cards have changed since then.')}</p>` : ''}
+        ${neu ? '' : vergleich(e)}${neu ? `<p class="small warn">${regeln ? T('Seitdem gelten im Simulator neue Regeln aus echten Matches. Such noch einmal, heute kann ein anderes Team vorne liegen.', 'Since then the simulator has new rules from real matches. Search again, a different team may be ahead today.') : T('Deine Karten haben sich seitdem geändert.', 'Your cards have changed since then.')}</p>` : ''}
         <div class="fteam"><div>${feld(x)}</div><div class="fdaten"><div class="fneben">${neben(T('Hauptangreifer', 'Main scorer'), [x.m])}${neben('Libero', [x.li])}${x.x.length ? neben(T('Hilft von der Bank', 'Helps from the bench'), x.x) : ''}</div>${gruende(e)}${zeug(e)}<div data-ftest></div></div></div>
         <div class="row"><button type="button" class="btn sm" data-fgo="1">🔄 ${T('Neu suchen', 'Search again')}</button><span class="small muted">${T(`${A.num(e.teams, 0)} Teams verglichen, ${A.num(e.gespielt, 0)} Matches gespielt`, `${A.num(e.teams, 0)} teams compared, ${A.num(e.gespielt, 0)} matches played`)}</span></div>${(e.neu || []).length ? `<p class="small muted">${T('Ganz neu und noch nicht in der Suche', 'Brand new and not in the search yet')}: ${e.neu.map(name).join(', ')}</p>` : ''}`;
     } else h = `<p>${K.boss ? T('Geht es noch besser? Die Suche stellt aus deinen Karten viele Teams auf und lässt sie im Simulator spielen. Das Team oben spielt mit, und das beste bleibt übrig.', 'Can you do better? The search builds many teams from your cards and plays them in the simulator. The team above plays too, and the best one stays.') : T('Die Suche stellt aus deinen Karten viele Teams auf, lässt sie im Simulator spielen und behält das beste.', 'The search builds many teams from your cards, plays them in the simulator and keeps the best one.')}</p>

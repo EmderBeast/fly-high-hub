@@ -5,6 +5,7 @@
 const fs = require("fs");
 const path = require("path");
 const vm = require("vm");
+const G = require("../../hub/genau.js");
 const konst = require("./cc.cjs").grab; // Objekt hinter "const NAME = " aus der CC-Seite
 
 
@@ -241,7 +242,7 @@ for (const [key, T] of Object.entries(TEAMS)) {
   chunks.push({ kind: "peak-team", id: key, max: 9500, title: `Peak meta: ${T.label.split(" (")[0]}`,
     keys: `peak meta team ${T.win.gl ? "global" : "jp japan"} ${T.side === "atk" ? "attack offense" : "defense defence"} #${T.rank}${T.rank <= 3 ? " best top" : ""}${T.win.gl && T.jpRank ? ` jp japan #${T.jpRank}${T.jpRank <= 3 ? " best top" : ""}` : ""} ${t.names.join(" ")} ${t.liName || ""}`,
     text: [
-      `Peak Challenge meta team of the Fly High Hub (meta ${M.date}): ${T.label}.`,
+      `Peak Challenge meta team (${M.date}, simulator ${M.resEngine}): ${T.label}.`,
       `Lineup at kick-off: ${start}. Libero ${t.liName || (tm.libero ? nm(tm.libero.id) : "none")}${tm.libero && memOf(tm.libero) ? " (memory " + memOf(tm.libero) + ")" : ""}, libero plays for ${t.liberoFor || tm.liberoFor || "?"}.`,
       spikerOf(T),
       subs ? `Substitutions: ${subs}.` : T.side === "def" ? "No sub plan (a defense does not sub, only libero and auto switch)." : "No substitutions.",
@@ -251,7 +252,7 @@ for (const [key, T] of Object.entries(TEAMS)) {
       li ? (li.s ? `Libero check: without its libero (N libero ${nm(3212)} instead) the team loses only ${Math.abs(li.dd).toFixed(2)} points per set and ${(Math.abs(li.dw) * 100).toFixed(1)} % win rate (${li.n} matches), so the libero hardly matters here${T.swapped ? " and the page shows the N libero" : ""}.` : `Libero check: the libero matters here (with an N libero instead the team loses ${Math.abs(li.dd).toFixed(2)} points per set and ${(Math.abs(li.dw) * 100).toFixed(1)} % win rate).`) : "",
       solo ? `Value of each player = what the team loses with the best N/R card instead of him (${fit.n} matches): ${solo}.` : "",
       pairs ? `Pairs: ${pairs}.` : "",
-      fx ? `The page's "?" for this team (why the players fit each other: bonds, what each player gives whom, from whom he gets something):\n${fx}` : "",
+      fx ? `The page's "?" for this team (why the players fit: bonds, who gives whom what):\n${fx}` : "",
       `More per player: search "<name> peak meta role".`,
     ].filter(Boolean).join("\n") });
 }
@@ -262,7 +263,9 @@ for (const [key, T] of Object.entries(TEAMS)) {
   const extra = fs.readdirSync(path.join(dir, "cc", "data")).filter((f) => /^soon_extra\..*\.js$/.test(f)).map((f) => fs.readFileSync(path.join(dir, "cc", "data", f), "utf8")).join("\n");
   const h = require("../cc-seite.cjs")((f) => fs.readFileSync(path.join(dir, f), "utf8")) + "\n" + extra;
   const grab = (k) => { const tag = "HFH." + k + " = ", i = h.indexOf(tag); if (i < 0) return null; let j = i + tag.length, d = 0; const s = j; for (; j < h.length; j++) { const ch = h[j]; if (ch === "{" || ch === "[") d++; else if (ch === "}" || ch === "]") { d--; if (!d) { j++; break; } } } return JSON.parse(h.slice(s, j)); };
-  const S = grab("SOON"), SW = grab("SOON_WHY") || {}, ORDER = grab("SP_ORDER") || [], LAST = +((h.match(/HFH\.GLOBAL_LAST = (\d+)/) || [])[1] || 0), VER = (h.match(/HFH\.VERSION = '([^']+)'/) || [])[1] || "";
+  const S = grab("SOON"), SW = grab("SOON_WHY") || {}, ORDER = grab("SP_ORDER") || [], LAST = +((h.match(/HFH\.GLOBAL_LAST = (\d+)/) || [])[1] || 0);
+  // die Fassung, mit der diese Werte gemessen sind, nicht die der Seite; liegt sie vor den letzten neuen Regeln (hub/genau.js), steht das dabei
+  const VER = S.ver + (G.old(S.ver) ? `, before the new rules of ${G.RULES}` : "");
   const gi = ORDER.indexOf(LAST);
   // Die vier Global-Bestteams aus „Beste Teams“: wer drin ist, was der beste Ersatz auf seinem Platz kostet (c, Name a), ihr Score. Steht ein Team nicht in der Zeitachse und ist es stärker als ihr heutiger
   // Abschnitt, sind Zeitachse und Tausch-Werte noch mit dem Team davor gerechnet. Die Seite sagt das (newerHtml in „Bald in Global“), Bot und Web-Chat sagen es hier.
@@ -358,7 +361,7 @@ for (const [page, file] of [["CC simulator", path.join(dir, "cc", "data", fs.rea
     chunks.push({ kind: "changelog", id: page + " " + e.v, max: 2500, title: `${page} update ${e.v} (${e.date})`,
       // "latest changes" meint immer die neueste Version, auch wenn das Wort in ihrem Text nicht vorkommt
       keys: `${page.toLowerCase()} update changelog new feature how does it work ${e.v}${e === log[0] ? " latest changes letzte Änderungen" : ""}`,
-      text: `Update log of the ${page} page of the Fly High Hub, version ${e.v} (${e.date}). Newer versions override older ones.\n` + items.map((x) => "- " + x).join("\n") });
+      text: `What version ${e.v} (${e.date}) changed: update log of the ${page} page of the Fly High Hub. Newer versions override older ones.\n` + items.map((x) => "- " + x).join("\n") });
     const pk = items.filter((x) => /\bPeak\b/.test(x));
     if (pk.length) chunks.push({ kind: "changelog", id: "Peak simulator " + e.v, max: 2500, title: `Peak simulator update ${e.v} (${e.date})`,
       keys: `peak simulator update changelog new feature how does it work ${e.v}`,

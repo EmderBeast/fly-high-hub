@@ -169,7 +169,7 @@ HFH.potSet = function (p, sim, s, n) {
     case 'Sharp Sense': sim.addBuff(p, 'ss4', 'Awareness', 15); on('preAction', a => { if (me(a) && HFH.isQuick(a)) (a.critStr = (a.critStr || 0) + 10); }); break;
     case 'Precise Block': on('preAction', a => { if (me(a) && a.type === 'block' && a.opp && a.opp.sub === 'power') a.bonus.push({ref: 'Block', pct: 20}); }); break;
     case 'Block Movement': on('preAction', a => { if (me(a) && a.type === 'block' && sim.frontRow().some(q => q !== p && HFH.blockTypes(q))) a.bonus.push({ref: 'Block', pct: 20}); }); break;
-    case 'Assist Receive': on('receiveEnd', e => { if (e.a.actor === p && e.quality === 'PERFECT') sim.nextSpikeBonus = (sim.nextSpikeBonus || 0) + 30; }); break;
+    case 'Assist Receive': on('receiveEnd', e => { if (e.a.actor === p && !e.free && e.quality === 'PERFECT') sim.nextSpikeBonus = (sim.nextSpikeBonus || 0) + 30; }); break;   // 5052412 SelfFormulaIsCatch: not a free ball
     case 'Supreme Receive': on('preAction', a => { if (me(a) && a.type === 'receive' && a.opp && a.opp.sub === 'quick') a.bonus.push({ref: 'Receive', pct: 30}); }); break;
     case 'Morale Surge': on('action', a => { if (me(a) && a.type === 'spike') sim.addMorale(5); }); sim.aura({stat: 'Awareness', val: 10, on: q => q === p && sim.isAwakened()}); sim.aura({stat: 'Strength', val: 20, on: q => q === p && sim.isAwakened()}); break;
     case 'Awareness EnH.': sim.addBuff(p, 'ae4', 'Awareness', 22.5); on('action', a => { if (me(a) && a.crit) { sim.addBuff(p, 'ae4a', 'Awareness', -10, {max: 3}); sim.addBuff(p, 'ae4q', 'Quick', 5, {max: 3}); } }); break;

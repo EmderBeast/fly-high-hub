@@ -37,9 +37,13 @@ function aone(cc, n) {
   const dAone = def.filter(t => onCourt(t, 5203)).slice(0, 3), aSet = atk.filter(t => !onCourt(t, 5203)).slice(0, 6);
   for (const d of dAone) for (const a of aSet) for (let i = 0; i < n; i++) {
     const m = new HFH.PvP(K.D, T(a), T(d), K.M.rules, 1000 + i, {ccA: cc, ccB: cc});
-    let wait = false;
-    m.B.on('action', x => { if (x.type === 'serve') { wait = x.actor.id === 5203 && !!x.skill; if (wait) out.serves++; } });
-    m.A.on('action', x => { if (x.type !== 'set') return; if (wait) { out.firstSets++; if (x.skill) out.skillSets++; wait = false; } else { out.otherSets++; if (x.skill) out.otherSkill++; } });
+    let wait = -1;   // Netzüberquerungen beim Aufschlag, -1: kein Skill-Aufschlag offen. Kommt das Zuspiel erst, wenn der Ball schon wieder drüben war, ist die Abklingzeit vorbei
+    m.B.on('action', x => { if (x.type === 'serve') { wait = x.actor.id === 5203 && x.skill ? m.A.ncTotal : -1; if (wait >= 0) out.serves++; } });
+    m.A.on('action', x => {
+      if (x.type !== 'set') return;
+      if (wait < 0) { out.otherSets++; if (x.skill) out.otherSkill++; } else if (m.A.ncTotal <= wait + 1) { out.firstSets++; if (x.skill) out.skillSets++; }
+      wait = -1;
+    });
     m.run();
   }
   return out;

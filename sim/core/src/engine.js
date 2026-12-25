@@ -192,7 +192,12 @@ HFH.COUNTERS = {receive: 'quick', quick: 'block', block: 'power', power: 'receiv
 //   instead of 6 %), sfMemSelf (the memories of Kuroo and Daichi School Flag count the equipper himself while he is on the court),
 //   jazzHinata (bond Jazz: the team bonus only with Hinata Jazz on the court); yaS3Keep now also in JP: fewer than 5 [Effort] stacks
 //   of Yamaguchi (Halloween) are counted after a rally but stay (9 of 9 captured rallies).
-HFH.CALIB = 54;
+// CALIB 55 (24.12.2026, version 4.63.327, the user's yes 24.12.2026 to "switch on all"): what the captures of Global and Japan show and
+//   the simulator left out so far. Ten rules: perfectReal (PERFECT is a result of its own, not the critical hit) with freeNoCatch,
+//   rotateAll, sfBondNext, wsBondStay, m215201Left, yaEffOpp (with oppUlts), bbBondOne, pcInspStay, leR2Stay. Eleven second halves of memories:
+//   m235801Set, m221311Ult, m235902Str, m231201Tempo, m245101Two, m235003Pers, m235202Fire, m232707Low, m222606Wall, m215304Next,
+//   m225305Debuff. m241303Quick stays off, it is only in the game table. What each one says stands at its switch in HFH.defaultCC.
+HFH.CALIB = 55;
 HFH.RALLY_BREAK_OLD = 8.85; // the pause up to 4.63.317 (fast device, the PC of the old captures)
 HFH.calibCC = () => ({
   time: {touch: 1.24, skill: 0, ult: 0, rallyBreak: 10.6, breakSpread: 4, start: 5.5, oppBlock: true, lastDig: true},
@@ -360,6 +365,44 @@ HFH.defaultCC = () => ({
   fuAsS3Tab: true,            // Futakuchi (After-School) S3: his Power Attack rises by 6.5 % of the Block stat of each teammate with a block skill, as buff 51043132 (Args [3, 10000, 650, ..]; 1,228 of 1,228 values in the captures); false: 6 % as the text
   sfMemSelf: true,            // memories 226001 (Kuroo School Flag) and 256002 (Daichi School Flag): the equipper counts himself while he is on the court, at most 6 / 7 stacks (marks 226001131 / 256002121; JP captures: 4 stacks with 4 Nekoma players incl. him, 5 with 5 Karasuno players incl. him); false: only his teammates, no cap
   jazzHinata: true,           // bond 1228 Jazz: the bonus is given at each round start by Hinata (Jazz) alone while he is on the court, for each Jazz player on the court (mark 112281131, buff 112281121 only in his bond list; Global captures: there in 57 of 57 rallies with him on the court, gone in 113 of 113 without); false: only counted anew while all three are on the court, the last value stays
+  // on since 4.63.327 (24.12.2026, the user's yes): seen in captures (Global and JP). Off = as up to 4.63.326; each can be switched alone
+  rotateAll: true,            // the team moves on one spot at every side-out, as in volleyball; off: only at the first one after a lost first
+                              // point. Captures: our 3rd to 5th serve run is served by the 3rd to 5th spot in 110 of 110 cases (matches
+                              // against players, Peak, others; a Club Contest boss never won a second point in the captures)
+  sfBondNext: true,           // bond 1254 School Festival: Bokuto's Power stacks are used up by his next spike, all at once (skill 112541123
+                              // removes buff 112541122; 6 of 6 spikes in JP captures); off: they stay for the match
+  wsBondStay: true,           // bond 1213 Winter Sports: works on with a member behind the libero (31 of 31) or on the bench (8 of 8 rallies):
+                              // skill 112131111 has no ComeOnPlayer condition; off: only while Korai and Hirugami are both on the court
+  m215201Left: true,          // memory 215201 (Bokuto Blazing Beach): the extra {3} % ATK Technique only while the awakening has at least {2} ball
+                              // touches left after this one (skill text; 45 of 45 with 6 or more, 0 of 5 with fewer); off: all awakening long
+  m215201Perm: true,          // the same memory in the lasting awakening of Bokuto (School Festival), which counts no touches: no capture yet
+  yaEffOpp: true,             // Yamaguchi (Halloween) S1: the Ults of the OPPONENT give [Effort] too while he is on the bench ("a player on either
+                              // side", 10 of 10 in JP captures). The Club Contest boss casts oppUlts Ults in rally 1, 2, ... (Club Contest captures)
+  oppUlts: [3.15, 1.36, 2.58, 1.69, 1.8, 1.45, 0.25, 0.02],
+  bbBondOne: true,            // bond 1241 Blazing Beach: the round end gives {1} morale once, not per player: the mark 112411131 does not stack
+                              // (1,106 of 1,106 rallies, also with 2 and 3 of them on the court) and Ushijima has to be on the court
+  pcInspStay: true,           // bond 1185: the [Inspired] of Iwaizumi (School Festival) after the bond spike (buff 111851121) lasts for the match, also
+                              // after he was off the court (6 of 6 rallies); off: it ends when he leaves
+  perfectReal: true,          // PERFECT is a result of its own, not the critical hit (game data: the conditions TouchBallEvaluate and IsFormulaCrit, table
+                              // standardresult; captures: Kenma's and Lev's stacks follow the result, never the crit). The set follows the receive, the attack
+                              // takes over the result of the set (HFH.TOUCH_LEVEL); the receive of a free ball is a touch too. Off: every critical touch is PERFECT
+  freeNoCatch: true,          // a free ball is no receive for the skills that ask for one of an attack or a serve (rows with SelfFormulaIsCatch or
+                              // SelfCatchResult), captures: Hinata (Sakura) S3 after a critical one 0 of 67, Nishinoya (After-School) R4 0 of 6. It
+                              // goes with perfectReal. Off: it counts for them too, as in the Peak match up to 4.63.326
+  leR2Stay: true,             // Lev (Term-End) R2: the Basic Stats of the first [Scoring Ace] stay after Lev has left the court (31 of 31 rallies)
+  // second halves of memories, left out so far (src/mems.js; the text of the memory names both halves; all row numbers in the game table)
+  m235801Set: true,           // Kenma (Term-End): his set after a PERFECT receive is PERFECT and stronger (340 of 340 uses, all on his own set)
+  m221311Ult: true,           // Lev (SSR): his next attack Ult after a PERFECT receive is stronger (mark 64 of 64 after a PERFECT receive, use 10 of 10)
+  m235902Str: true,           // Kageyama (Jazz): Strength for every player who casts a set Ult (145 of 145)
+  m231201Tempo: true,         // Oikawa (UR): critical serves give [Attack Tempo], 6 stacks give Strength and Spirit (27 times, always 6 players)
+  m245101Two: true,           // Nishinoya (After-School): stamina and DEF Technique from his second Ult of a rally on (62 and 15 times)
+  m235003Pers: true,          // Kenma (Sakura): Reflex stacks against critical touches (138 of 138), the third is used up at once (10 of 10)
+  m235202Fire: true,          // Akaashi (Blazing Beach): base stats for Bokuto in [Fired Up], Reflex for everybody when it ends (248 and 217 times)
+  m232707Low: true,           // Atsumu (UR): ATK and DEF Technique for players with little Awareness and Reflex (437 times)
+  m222606Wall: true,          // Hirugami (UR): DEF Technique at blocks with [Immovable Block] (91 times, always 6 players)
+  m215304Next: true,          // Kita (Fireworks Festival): the next touch of players with a debuff after our serve (44 of 44)
+  m225305Debuff: true,        // Suna (Fireworks Festival): Block with a debuff, Quick for every lost one (2 matches, all rallies)
+  m241303Quick: false,        // Yaku (SSR): the next quick attack after his PERFECT receive; built like the one of Lev, in no capture yet
   bbBondTurns: true,          // bond 1241 Blazing Beach: ATK/DEF Technique after the awakening starts for 3 rallies counted from the current one (buff 112411121-25 Time 3, 3); false: 3 + 1
   fuSlotSwap: true,           // 4.63.285: Futakuchi (1506) S1/S2 as in the game data: the serve at S1's level, the block bonus at S2's level (skill lists 1506101-03 / 1506201-03 swapped against their texts); false: as the texts, up to 4.63.284
   kjS2Table: true,            // 4.63.297: Kageyama (Jazz) S2 per game version as in the tables (buff 59022111-13 ModifyTarget): JP +60/80/100 % on the serve itself (160/180/200 %), Global on his Receive for 2 net crossings and the serve at 100 %; false: everywhere like JP and the text, up to 4.63.296
@@ -668,6 +711,9 @@ HFH.migrateCC = cc => {
   if (v < 53) { cc.noLossTouch = true; cc.ts41R4Every = true; }
   // CALIB 54 (4.63.326): three proven counting rules and Yamaguchi's (Halloween) left-over [Effort] stacks in JP
   if (v < 54) for (const k of ['fuAsS3Tab', 'sfMemSelf', 'jazzHinata', 'yaS3Keep']) cc[k] = true;
+  // CALIB 55 (4.63.327): ten rules and eleven second halves of memories that the captures of Global and Japan show
+  if (v < 55) for (const k of ['perfectReal', 'freeNoCatch', 'rotateAll', 'sfBondNext', 'wsBondStay', 'm215201Left', 'yaEffOpp', 'bbBondOne', 'pcInspStay', 'leR2Stay',
+    'm235801Set', 'm221311Ult', 'm235902Str', 'm231201Tempo', 'm245101Two', 'm235003Pers', 'm235202Fire', 'm232707Low', 'm222606Wall', 'm215304Next', 'm225305Debuff']) cc[k] = true;
   cc.calib = HFH.CALIB;
   return cc;
 };
@@ -703,6 +749,21 @@ HFH.critFactor = (cc, type, skill, s) => {
 // (point or back = PERFECT, touched = NORMAL, through = BAD), a receive its PERFECT / BAD, every other action PERFECT when
 // it is critical. The effects keep reading a.quality as before; the shown value is a.q.
 HFH.Q_WORD = {PERFECT: 'PERFECT', GOOD: 'NORMAL', BAD: 'BAD'};
+// Rule perfectReal: how our touches end. Shares of the levels 3, 4 and 5: a receive at 3 or 4 is NORMAL, at 5 PERFECT; a set at 3 is BAD, at 4 NORMAL, at 5
+// (5 and 6 of the game) PERFECT. serve = receive of a serve, thru / touch = receive of an attack that our block missed / touched, free = receive of a free
+// ball, set3 set4 set5 = the set after a receive of that level, save = what follows a save. cc: 149 Club Contest captures of teams with a mean set
+// from 100,000 on (receives of the teams from 212,000 on); duel: 417 matches against players and 44 Peak matches (receives come from the match script)
+HFH.TOUCH_LEVEL = {
+  cc: {serve: [0.11, 0.32, 0.57], thru: [0.05, 0.12, 0.83], touch: [0.13, 0.40, 0.47], free: [0.18, 0.06, 0.76],
+    set3: [0.74, 0.26, 0], set4: [0.09, 0.14, 0.77], set5: [0, 0.03, 0.97], save: [0.11, 0.89, 0]},
+  duel: {free: [0.43, 0.07, 0.50], set3: [0.55, 0.45, 0], set4: [0.06, 0.16, 0.78], set5: [0, 0.10, 0.90], save: [0.11, 0.89, 0]}
+};
+// Did this touch end PERFECT? With the rule by its result, without it when it is critical. Effects that count results listen to touchEvt: the result
+// of a receive and of a block is only known at the end of the touch
+HFH.isPerfect = (sim, a) => a ? (sim.cc.perfectReal ? a.quality === 'PERFECT' : !!a.crit) : false;
+HFH.touchEvt = sim => sim.cc.perfectReal ? 'touchEnd' : 'action';
+// "is guaranteed to be PERFECT" (game data: buff type 3 changes the result, type 19 makes the hit critical)
+HFH.forcePerfect = (sim, a) => { if (sim.cc.perfectReal) a.perfect = true; else a.forceCrit = true; };
 HFH.blockersFactor = (cc, type, multi) => type === 'block' && (multi || 1) > 1 && cc.blockPerBlocker !== false && HFH.blockScoreMode(cc) === 'lead' ? multi : 1;
 HFH.staticFlat = b => { const k = b.from && b.from.kind; return k === 'set' || k === 'static' || k === 'coachpa' || (typeof b.key === 'string' && (b.key.startsWith('mem:base:') || b.key === 'coach:basic' || b.key.startsWith('cheer:'))); };
 
@@ -918,7 +979,7 @@ class Sim {
     this.debJp = this.jp || (!!(this.D && this.D.glf) && HFH.debuffJpTeam(team));
     if (this.cc.mode === 'st') { this.cc.oppSpecialty = HFH.COUNTERS[this.cc.stTrial] || 'power'; this.cc.speed = 1; }
     this.timeScale = 1.2 / (+this.cc.speed || 1.2);
-    this.rng = mulberry32(seed || 1); this.opts = opts || {};
+    this.rng = mulberry32(seed || 1); this.seed0 = seed || 1; this.opts = opts || {};
     this.log = []; this.logOn = !!(opts && opts.log);
     // where a buff comes from (for the buff list in the match): set while the kits, memories, sets, bonds and the coach
     // are applied and while their event handlers and skill callbacks run
@@ -927,7 +988,7 @@ class Sim {
     this.blockStats = {n: 0, kill: 0, back: 0, touch: 0, miss: 0, first: 0, firstHit: 0, later: 0, laterHit: 0}; this.blocksThisRally = 0; this.firstBlockHit = false;
     this.points = {us: 0, opp: 0}; this.subsUsed = 0; this.subsDone = new Set();   // the plan's subs already made (kept here, the caller's team stays as it is)
     this.rotated = false; this.rotatePending = false; this.firstPointDone = false; this.finisherScored = false; this.spikesThisMatch = 0; this.spikesThisRally = 0; this.oppAtkRally = 0;
-    this.morale = 0; this.awakening = 0; this.permanentAwakening = false;
+    this.morale = 0; this.awakening = 0; this.permanentAwakening = false; this.bossUltSum = 0;
     this.opp = {debuffs: [], morale: 0, noMoraleTurns: 0};
     this.team = team; this.players = []; this.byId = {};
     this.ended = false; this.actions = [];
@@ -1393,6 +1454,7 @@ class Sim {
     if (this.opts.explain) a.why = this.explainAct(a, p, o, {critF: a.crit ? (cs => this.cc.critAdd ? 1 + this.cc.critBase + cs / 100 : HFH.critFactor(this.cc, type, skill, cs))((a.offense ? p.sec('Strength') : p.sec('Spirit')) + (a.critStr || 0)) : 1,
       counter: this.counter && (skill || this.cc.counterAll !== false) ? this.counterPct : 0, spec: skill && this.specialty && HFH.specMatch(this.specialty, a) ? (this.cc.specialtyPct[this.specLevel] || 0) : 0, blockers: perBlocker});
     a.quality = a.crit ? 'PERFECT' : 'GOOD';
+    if (this.cc.perfectReal) this.setLevel(a);
     // bookkeeping
     this.score += pw; p.stats.power += pw; p.stats.touches++; if (a.crit) p.stats.crits++;
     const key = type + (a.isUlt ? '*' : a.isSkill ? '+' : '');
@@ -1420,10 +1482,51 @@ class Sim {
     p.lastSkillType = skill ? (skill.ctype || type) : p.lastSkillType;
     this.tick('touch');
     this.emit('action', a);
+    if (this.cc.perfectReal && type !== 'receive' && type !== 'block') this.touchEnd(a);
     if (skill) { this.emit('skill', a); if (a.isUlt) this.emit('ult', a); if (skill.after) this.withCur({kind: 'kit', p: skill.p, skill}, () => skill.after(a, this)); }
     this.lastAction = a;
     return a;
   }
+  // ------------- results of our touches (rule perfectReal, HFH.TOUCH_LEVEL); own random numbers, so the rest of the match stays the same
+  rollLevel(kind) {
+    if (!this.levelRng) this.levelRng = mulberry32((this.seed0 * 2654435761 + (this.side === 'opp' ? 977 : 0)) >>> 0);
+    const T = HFH.TOUCH_LEVEL, d = (this.other && T.duel[kind]) || T.cc[kind], u = this.levelRng();
+    return u < d[0] ? 3 : u < d[0] + d[1] ? 4 : 5;
+  }
+  // serve, set, dump, attack and save know their result at once: ballLvl is the level of our last receive or save (ballSaved).
+  // A serve is NORMAL (about 3,650 serves in captures have the result 1 or 0, never one that counts as PERFECT)
+  setLevel(a) {
+    const t = a.type; if (t === 'receive' || t === 'block') return;
+    const b = this.ballLvl || 4;
+    let l = 4;
+    if (t === 'set') l = this.rollLevel(b >= 5 ? 'set5' : this.ballSaved ? 'save' : b === 4 ? 'set4' : 'set3');
+    else if (t === 'spike') l = this.pendingSet ? this.pendingSet.lvl : this.ballSaved && b < 5 ? this.rollLevel('save') : b;
+    else if (t === 'dump') l = b;
+    if (a.perfect) l = 5;
+    a.lvl = l; a.quality = l >= 5 ? 'PERFECT' : l === 4 ? 'GOOD' : 'BAD';
+    if (t === 'save') { this.ballSaved = true; this.ballLvl = l; }
+  }
+  // a receive ends: level 2 is BAD. Skills can still lift the result at receiveEnd (NORMAL becomes PERFECT).
+  // A free ball ends the same way (e.free): a skill that waits for the result of our receive hears it too. Captures, PERFECT free
+  // balls: Lev (SSR) S1 17 of 17, Kenma (SSR) S1 13 of 13, Kenma (Term-End) S4 51 of 51; NORMAL ones: 0 of 75 with the three.
+  // Only a row that asks for a receive of an attack or a serve (SelfFormulaIsCatch, SelfCatchResult) leaves it out: Nishinoya
+  // (After-School) R4 0 of 6. Those kits check !e.free (rule freeNoCatch)
+  endReceive(a, lvl, more) {
+    if (a.perfect) lvl = 5;
+    a.lvl = lvl; a.quality = this.lastReceiveQ = lvl >= 5 ? 'PERFECT' : lvl >= 3 ? 'GOOD' : 'BAD';
+    const ev = Object.assign({a, quality: a.quality, free: !!(a.free && this.cc.freeNoCatch)}, more); this.emit('receiveEnd', ev);
+    if (ev.quality === 'PERFECT') a.lvl = 5;
+    a.quality = this.lastReceiveQ = ev.quality; this.ballLvl = a.lvl; this.ballSaved = false;
+    this.touchEnd(a);
+    return ev;
+  }
+  // a free ball: the receive has no value and no skill, but it is a touch with a result (228 of 1,334 receives in Club Contest captures)
+  freeReceive() {
+    const rec = this.chooseReceiver(null); if (!rec) { this.ballLvl = 4; this.ballSaved = false; return; }
+    const a = {actor: rec, type: 'receive', free: true, power: 0, crit: false, isUlt: false, isSkill: false, bonus: [], extra: {}};
+    this.lastAction = a; this.endReceive(a, this.rollLevel('free'));
+  }
+  touchEnd(a) { this.markQ(a, a.quality); this.emit('touchEnd', a); }
   // a critical touch already counted gets a higher crit damage afterwards (rule oiSetCrit): score, statistics and log follow
   raiseCrit(a, gain) {
     if (!a || !a.crit || !(gain > 0) || a.critAt == null || this.cc.critAdd) return;
@@ -1662,7 +1765,7 @@ class Sim {
     const spike = free ? {} : this.lastOppSpike || {};
     let blockers = free ? [] : this.chooseBlockers();
     const front = free ? [] : this.frontRow();
-    let leadChoice = 'auto';
+    let leadChoice = 'auto', touched = false;
     if (front.length) {
       const fl = this.fixedBlockLead(blockers);
       const ans = yield {kind: 'block', front, spike, def: {blockers, lead: fl ? {p: fl, skill: 'auto'} : 'auto'}};
@@ -1723,6 +1826,8 @@ class Sim {
       if (res !== 'miss') this.awakenBlockTouch(acts[0]);
       for (const x of acts) this.markQ(x, quality);
       this.emit('blockEnd', {acts, multi, res, quality, total, blockers: order, spike});
+      if (this.cc.perfectReal && acts[0]) { acts[0].quality = quality; this.touchEnd(acts[0]); }
+      touched = res === 'touch';
       this.blockCtx = null;
       this.lastBlockers = order;
       // a block kill is the block leader's point (in the game Lev TE's Scoring Ace goes to the blocker, feedback
@@ -1732,7 +1837,7 @@ class Sim {
     }
     // free ball: our setter plays it straight away, nobody receives (rule freeNoReceive, CC captures 17.11.2026: 19 of 111 sets
     // came without a receive of ours)
-    if (free && this.cc.freeNoReceive !== false) { this.lastBlockers = null; return yield* this.attackG(null, false); }
+    if (free && this.cc.freeNoReceive !== false) { this.lastBlockers = null; if (this.cc.perfectReal) this.freeReceive(); return yield* this.attackG(null, false); }
     // receive
     const rec = this.chooseReceiver(this.lastBlockers);
     this.lastBlockers = null;
@@ -1740,18 +1845,23 @@ class Sim {
     const ro = {opp: spike};
     const rs = this.readySkills(rec, 'receive');
     if (rs.length) { const ans = yield {kind: 'receive', actor: rec, skills: rs, spike, free, def: {skill: 'auto'}}; Object.assign(ro, this.skillOpt(ans && ans.skill, rec, 'receive')); }
-    const ra = this.act(rec, 'receive', ro);
+    const ra = this.act(rec, 'receive', ro); ra.free = free;   // only with freeNoReceive off a free ball gets here
     if (spike.drain) this.oppDrainHit(rec, spike.drain, 'receive');
     let bad = !free && !ra.crit && this.chance(this.cc.pReceiveBad) && !ra.extra.noLoss && !this.nextReceiveSafe;
     this.nextReceiveSafe = false;
     // giving the first point away: the receive after the opponent's 2nd attack is let drop (no save)
     const giveUp = this.conceding() && this.oppAtkRally >= this.concedeAfter() + 1;
-    if (giveUp) { ra.quality = 'BAD'; this.lastReceiveQ = 'BAD'; this.emit('receiveEnd', {a: ra, quality: 'BAD', giveUp: true}); this.markQ(ra, 'BAD'); this.L('Ball fallen gelassen: erster Punkt wird abgegeben (Plan)'); return 'opp'; }
+    // a lost receive is a touch with the result BAD for the skills too (captures: Kenma (Term-End) S4 16 of 16, Kenma (Sakura) S1 69 of 69)
+    if (giveUp) { ra.quality = 'BAD'; ra.lvl = 1; this.lastReceiveQ = 'BAD'; this.emit('receiveEnd', {a: ra, quality: 'BAD', giveUp: true}); if (this.cc.perfectReal) this.touchEnd(ra); else this.markQ(ra, 'BAD'); this.L('Ball fallen gelassen: erster Punkt wird abgegeben (Plan)'); return 'opp'; }
     let rescued = false;
+    if (ra.perfect) bad = false;
     if (bad) { const ev = {a: ra, rescue: false}; this.emit('receiveBad', ev); if (ev.rescue) { bad = false; rescued = true; } }
-    ra.quality = ra.crit || rescued ? 'PERFECT' : bad ? 'BAD' : 'GOOD';
-    this.lastReceiveQ = ra.quality;
-    const rev = {a: ra, quality: ra.quality}; this.emit('receiveEnd', rev); this.markQ(ra, rev.quality);
+    if (this.cc.perfectReal) this.endReceive(ra, rescued ? 5 : bad ? 2 : this.rollLevel(free ? 'free' : touched ? 'touch' : 'thru'));
+    else {
+      ra.quality = ra.crit || rescued ? 'PERFECT' : bad ? 'BAD' : 'GOOD';
+      this.lastReceiveQ = ra.quality;
+      const rev = {a: ra, quality: ra.quality}; this.emit('receiveEnd', rev); this.markQ(ra, rev.quality);
+    }
     let setterExclude = rec;
     if (bad) {
       // save like the game: a ready save Ult first, then the highest Save
@@ -1880,7 +1990,8 @@ class Sim {
         if (rs.length) { const ans = yield {kind: 'receive', actor: rec, skills: rs, serveReceive: true, def: {skill: 'auto'}}; Object.assign(ro, this.skillOpt(ans && ans.skill, rec, 'receive')); }
         ra = this.act(rec, 'receive', ro);
       }
-      if (ra) { this.lastReceiveQ = ra.crit ? 'PERFECT' : 'GOOD'; const rev = {a: ra, quality: this.lastReceiveQ, serveReceive: true}; this.emit('receiveEnd', rev); this.markQ(ra, rev.quality); }
+      if (ra && this.cc.perfectReal) this.endReceive(ra, this.rollLevel('serve'), {serveReceive: true});
+      else if (ra) { this.lastReceiveQ = ra.crit ? 'PERFECT' : 'GOOD'; const rev = {a: ra, quality: this.lastReceiveQ, serveReceive: true}; this.emit('receiveEnd', rev); this.markQ(ra, rev.quality); }
       winner = this.ended ? null : yield* this.attackG(rec);
     }
     let guard = 0;
@@ -1891,13 +2002,16 @@ class Sim {
     if (!winner) winner = this.ended ? null : 'us';
     if (winner === 'us') { this.points.us++; this.score += this.cc.pointBonus || 0; if (this.cc.awakenWait !== false) this.awakenHold = 'serve'; this.addMorale(this.cc.awakening.gainPoint); this.L(`Punkt für uns (${this.points.us}:${this.points.opp})`); this.emit('score', {scorer: this.lastScorer, action: this.lastScoreAction, blockers: this.lastScoreBlockers || null}); }
     else if (winner === 'opp') { this.points.opp++; this.awakenHold = null; this.addMorale(+this.cc.awakening.gainLose || 0); this.L(`Punkt für Gegner (${this.points.us}:${this.points.opp})`); this.emit('concede', {}); }
+    this.bossUlts();
     this.emit('turnEnd', {rally: this.rally, winner});
     this.tick('turn');
     if (this.opp.noMoraleTurns > 0) this.opp.noMoraleTurns--;
     // first point lost -> the team rotates once. Like in volleyball the rotation comes with the side-out, when the team wins the
     // serve back: at 0:1 the kick-off lineup is still on the court (a friend, 03.11.2026: "when they score your rotation doesn't
     // change yet, Korai should still be on front for 0-1"). rotateOnSideOut false: right after the lost point (up to 4.50).
-    if (!this.firstPointDone && winner) {
+    // (rule rotateAll; in Peak, where a second team stands in this.other, the match script rotates both teams itself)
+    if (this.cc.rotateAll && !this.other) { if (winner) this.firstPointDone = true; if (winner === 'us' && this.servingSide === 'opp') this.rotate(); }
+    else if (!this.firstPointDone && winner) {
       this.firstPointDone = true;
       if (winner === 'opp') { if (this.cc.rotateOnSideOut === false) this.rotate(); else this.rotatePending = true; }
     } else if (this.rotatePending && winner === 'us' && this.servingSide === 'opp') { this.rotatePending = false; this.rotate(); }
@@ -1909,15 +2023,23 @@ class Sim {
     { const T = this.cc.time, sp = +T.breakSpread || 0; this.spend(+T.rallyBreak + (sp ? (this.rng() * 2 - 1) * sp : 0)); }
     this.nextServe = winner === 'opp' ? 'opp' : 'us';
   }
+  // rule yaEffOpp: the boss of the Club Contest casts cc.oppUlts[rally - 1] Ults on average; parts of an Ult are carried over to the
+  // next rally, so no random number is used and all other teams play exactly the same match
+  bossUlts() {
+    if (!this.cc.yaEffOpp || this.other) return;   // in Peak the other team's real Ults count (peak/index.html, act)
+    this.bossUltSum = (this.bossUltSum || 0) + (+(this.cc.oppUlts || [])[this.rally - 1] || 0);
+    const n = Math.floor(this.bossUltSum + 1e-9); this.bossUltSum -= n;
+    for (let i = 0; i < n; i++) this.emit('oppUlt', {});
+  }
   playRally(serving) { this.drive(this.playRallyG(serving)); }
   rotate() {
-    if (this.rotated) return; this.rotated = true;
+    if (this.rotated && !this.cc.rotateAll) return; this.rotated = true;
     const li = this.libero && this.libero.onCourt ? this.libero : null;
     const rep = li ? this.players.find(p => p.replaced) : null;
     // everybody moves one spot on (the libero too); the player behind the libero moves with him
     for (const p of this.court()) p.slot = p.slot === 1 ? 6 : p.slot - 1;
     if (rep) rep.slot = li.slot;
-    this.L(this.cc.rotateOnSideOut === false ? 'Rotation (erster Punkt verloren)' : 'Rotation (Side-out nach dem verlorenen ersten Punkt)');
+    this.L(this.cc.rotateAll ? 'Rotation (Side-out)' : this.cc.rotateOnSideOut === false ? 'Rotation (erster Punkt verloren)' : 'Rotation (Side-out nach dem verlorenen ersten Punkt)');
     this.pinchBack();
     // the libero only plays on 5 and 6: on any other spot the player behind him comes on (applyLibero)
     this.applyLibero();

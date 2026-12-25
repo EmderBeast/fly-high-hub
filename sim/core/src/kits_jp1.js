@@ -249,7 +249,7 @@ K[5303] = k => {
   let analysis = 0, gained = 0;
   const addA = n => { analysis += n; gained += n; k.self('yaAn', ['Receive', 'Save'], P('S1', 3), {max: 999, add: n}); if (k.has('R2') && Math.floor(gained / P('R2', 0)) > Math.floor((gained - n) / P('R2', 0))) p.st.yaCrit = true; };
   k.on('matchStart', () => { if (k.has('R4')) addA(P('R4', 0)); });
-  k.on('action', a => { if (p.onCourt && a.crit) addA(P('S1', 2)); });
+  k.on(HFH.touchEvt(sim), a => { if (p.onCourt && HFH.isPerfect(sim, a)) addA(P('S1', 2)); });
   const as = k.sk('S2');
   if (as) as.before = a => { if (sim.lastReceiveQuality === 'PERFECT') a.forceCrit = true; };
   k.on('turnStart', () => { if (as && as.cdLeft <= 0 && p.onCourt) for (const q of sim.players) k.buff(q, 'yaAS', 'Spirit', P('S2', 2), {dur: {turn: P('S2', 3)}, stackless: true}); });
@@ -262,8 +262,11 @@ K[5303] = k => {
   k.on('action', a => { if (a.actor === p && a.type === 'receive') sim.yaRecv = 0; });
   // 4.63.247: S3 part 53033141/53033151 (missing up to 4.63.246): the first save of each round is PERFECT while he is on the court
   let yaSave = false; k.on('turnStart', () => { yaSave = p.onCourt; });
-  k.on('preAction', a => { if (yaSave && a.type === 'save' && sim.players.includes(a.actor)) { yaSave = false; a.forceCrit = true; } });
-  k.on('receiveEnd', e => { if (p.onCourt && e.quality === 'GOOD') e.quality = 'PERFECT'; sim.lastReceiveQuality = e.quality; });
+  k.on('preAction', a => { if (yaSave && a.type === 'save' && sim.players.includes(a.actor)) { yaSave = false; HFH.forcePerfect(sim, a); } });
+  const lift = e => { if (p.onCourt && e.quality === 'GOOD') e.quality = 'PERFECT'; sim.lastReceiveQuality = e.quality; };
+  if (sim.cc.perfectReal) {   // before every other effect, also for a free ball (game data 53033131-33 change the result itself)
+    (sim.handlers.receiveEnd = sim.handlers.receiveEnd || []).unshift({owner: p, fn: lift});
+  } else k.on('receiveEnd', lift);
   if (dc) dc.after = () => { if (analysis > P('S4', 2)) { analysis = 0; sim.removeBuff(p, 'yaAn'); for (const q of sim.court()) sim.heal(q, P('S4', 3), 'Yaku'); for (const q of sim.players) if (q !== p) k.buff(q, 'yaDC', 'Receive', P('S4', 4), {mode: 'flat', stackless: true}); } };
   k.on('action', a => { if (a.actor === p && a.type === 'receive') for (const q of sim.players) sim.removeBuff(q, 'yaDC'); });   // 4.63.247: 53034141
   if (k.has('R2')) k.skill({slot: 'R2', name: 'Save (R2)', type: 'save', ult: true, pct: () => P('R2', 1), cd: P('R2', 4), before: a => { a.forceCrit = true; k.self('yaR2', 'Spirit', P('R2', 2), {dur: {turn: P('R2', 3)}, stackless: true}); }});

@@ -186,7 +186,9 @@ function ownHtml(id) {
 
 function upHtml() {
   const last = LAST, up = COMING.filter(id => CH[id]);
-  const head = `<div class="panel pk-up-intro"><p>${L.intro(CH[last] ? CH[last].name : String(last))}</p></div>`;
+  // the stored win rates are older than the last new rules (hub/genau.js; an older copy of that script in a stored page does not know it)
+  const G = window.HFHGenau, alt = INFO && G && G.html.old ? G.html.old(INFO.ver, 'peak') : '';
+  const head = `<div class="panel pk-up-intro"><p>${L.intro(CH[last] ? CH[last].name : String(last))}</p>${alt ? `<p>${alt}</p>` : ''}</div>`;
   const jr = ranking('japan'), gr = ranking('global');
   const gl0 = {};
   gr.atk.forEach((x, k) => { gl0[sig('atk', META.atk[x.i])] = L.atk(k + 1); });

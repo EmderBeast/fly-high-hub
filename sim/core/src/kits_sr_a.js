@@ -139,9 +139,9 @@ K[1134] = k => {
   k.on('action', a => { if (a.actor === p && a.type === 'save' && a.quality !== 'BAD') sim.k1134next = true; });
   k.on('preAction', a => { if (isSpike(a) && sim.k1134next) { sim.k1134next = false; a.bonus.push({ref: a.stat, pct: P('S1', 1)}); } });
   // S2: Save, auto-built
-  // S3: +{1}% Receive; +{2} Team Morale for each receive of his that is not BAD
+  // S3: +{1}% Receive; +{2} Team Morale for each receive of his that is not BAD (SelfCatchResult: not a free ball)
   k.self('k1134s3', 'Receive', P('S3', 1));
-  k.on('receiveEnd', e => { if (e.a.actor === p && e.quality !== 'BAD') sim.addMorale(P('S3', 2)); });
+  k.on('receiveEnd', e => { if (e.a.actor === p && !e.free && e.quality !== 'BAD') sim.addMorale(P('S3', 2)); });
   // S4: Receive, auto-built; +{2}% of Receive against a Quick Spike (R4: {0}% more)
   const gd = k.sk('S4');
   if (gd) gd.before = a => { if (quickOpp(a)) a.bonus.push({ref: 'Receive', pct: P('S4', 2) + (k.has('R4') ? P('R4', 0) : 0)}); };
@@ -234,13 +234,14 @@ K[1203] = k => {
   k.on('action', a => { if (a.actor === p && isPower(a) && a.crit) oppDeb(sim, 'front', 'k1203s1', 1, P('S1', 2)); });
   // S2: Power Spike, auto-built, then your side gains {2} "Attack Tempo" stack(s) (shared sim.attackTempo);
   // each stack gives court players +{3}% Awareness, up to {4}: one aura per match, none when Oikawa (School Festival) is on the team
-  // and paused while Oikawa (Practice) is on court (their kits give the same Attack Tempo Awareness)
+  // and paused while Oikawa (Practice) is on court (their kits give the same Attack Tempo Awareness), nor when Oikawa (UR) counts the
+  // stacks of the whole team himself (sim.tempoOne, K[1201])
   const ps = k.sk('S2');
   if (ps) ps.after = () => { sim.attackTempo = (sim.attackTempo || 0) + P('S2', 2); };
   if (!sim.attackTempoAura && !sim.players.some(q => q.id === 5501)) {
     sim.attackTempoAura = true;
     const oiPr = sim.players.find(q => q.id === 1231);
-    k.aura({stat: 'Awareness', val: () => (oiPr && oiPr.onCourt ? 0 : Math.min(P('S2', 4), sim.attackTempo || 0) * P('S2', 3)), who: q => q.onCourt});
+    k.aura({stat: 'Awareness', val: () => (sim.tempoOne || (oiPr && oiPr.onCourt) ? 0 : Math.min(P('S2', 4), sim.attackTempo || 0) * P('S2', 3)), who: q => q.onCourt});
   }
   // S3: +{1}% Receive; receiving a Quick Spike +{2}% of Receive
   k.self('k1203s3', 'Receive', P('S3', 1));
@@ -350,8 +351,8 @@ K[1302] = k => {
   const pr = k.sk('S4');
   if (pr && k.has('R2')) pr.before = a => { if (quickOpp(a) && avgStamina(sim) < P('R2', 0)) a.extra.noLoss = true; };
   if (pr) (sim.handlers.receiveEnd = sim.handlers.receiveEnd || []).unshift({owner: p, fn: e => { if (e.a.skill === pr && e.quality === 'GOOD') e.quality = e.a.quality = sim.lastReceiveQ = 'PERFECT'; }});
-  // S3: +{2} Team Morale for each PERFECT receive of his
-  k.on('receiveEnd', e => { if (e.a.actor === p && e.quality === 'PERFECT') sim.addMorale(P('S3', 2)); });
+  // S3: +{2} Team Morale for each PERFECT receive of his (13023121 SelfFormulaIsCatch: not a free ball)
+  k.on('receiveEnd', e => { if (e.a.actor === p && !e.free && e.quality === 'PERFECT') sim.addMorale(P('S3', 2)); });
   // R4: while he is on court and your side is behind, back row players +{0}% Receive
   if (k.has('R4')) k.aura({stat: 'Receive', val: P('R4', 0), who: q => q.back, when: () => p.onCourt && sim.points.us < sim.points.opp});
 };

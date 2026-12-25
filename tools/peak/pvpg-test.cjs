@@ -24,10 +24,11 @@ const every = (l, n) => l.filter((_, i) => i % n === 0), T = x => Object.assign(
 const look = r => JSON.stringify([r.score, r.rallies, r.stats, r.A.subs, r.A.per.map(p => [p.id, Math.round(p.power), p.touches]), r.B.per.map(p => [p.id, Math.round(p.power), p.touches])]);
 const drive = m => { const g = m.runG(); let q = g.next(), n = 0; while (!q.done) { n++; q = g.next(q.value.def); } return {r: q.value, n}; };
 
-for (const [what, rules] of [['Regeln der Seite', {}], ['Regel cal2212 aus', {cal2212: false}], ['ohne gemessene Tabellen (cal aus)', {cal: false}], ['zwei Punkte Vorsprung', {winBy: 2}]]) {
+for (const [what, rules, cc] of [['Regeln der Seite', {}], ['Regel cal2212 aus', {cal2212: false}], ['ohne gemessene Tabellen (cal aus)', {cal: false}], ['zwei Punkte Vorsprung', {winBy: 2}],
+  ['Kernregel perfectReal aus', {}, {perfectReal: false}]]) {
   const R = Object.assign({}, M.rules, rules); let n = 0, same = 0, asked = 0, first = '';
   for (const a of every(M.atk, what === 'Regeln der Seite' ? 6 : 19)) for (const b of every(M.def, what === 'Regeln der Seite' ? 9 : 15)) for (let s = 0; s < N; s++) {
-    const r1 = new HFH.PvP(D, T(a), T(b), R, 1000 + s).run(), w = drive(new HFH.PvP(D, T(a), T(b), R, 1000 + s));
+    const o = cc ? {ccA: cc, ccB: cc} : undefined, r1 = new HFH.PvP(D, T(a), T(b), R, 1000 + s, o).run(), w = drive(new HFH.PvP(D, T(a), T(b), R, 1000 + s, o));
     n++; asked += w.n; if (look(r1) === look(w.r.pvp)) same++; else first = first || `${M.atk.indexOf(a)}/${M.def.indexOf(b)} Seed ${1000 + s}: run ${r1.score.join(':')} in ${r1.rallies}, runG ${w.r.pvp.score.join(':')} in ${w.r.pvp.rallies}`;
   }
   ok(same === n, `${what}: ${same} von ${n} Matches gleich (${(asked / n).toFixed(1)} Fragen je Match)${first ? '  zuerst anders: ' + first : ''}`);

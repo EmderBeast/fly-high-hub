@@ -910,7 +910,8 @@ table.actt thead th:first-child { left: 0; z-index: 2; }
 .skv-res .skv-name, .skv-bond .skv-name { text-transform: none; }
 .skv-tags { display: flex; flex-wrap: wrap; gap: 5px; }
 .skt { border-radius: 6px; padding: 2px 6px; font: 500 13.5px/1.35 var(--f-body); color: #fff; }
-.skt.u { background: #3990b9; } .skt.k { background: #5fb59d; } .skt.e2 { background: #d69e46; } .skt.e1 { background: #b84b39; }
+/* 25.12.2026: darker than in the game, so that the white words can be read (same in cc/index.html) */
+.skt.u { background: #2b7399; } .skt.k { background: #2f7a65; } .skt.e2 { background: #8f611a; } .skt.e1 { background: #b84b39; }
 .skv-cd { margin: 0; font-size: 14.5px; color: #e6e6ea; }
 .skv-cd b { color: #00e5f0; font-weight: 600; }
 .skv-d { margin: 0; font-size: 15px; line-height: 1.55; color: #e9e9ee; }
