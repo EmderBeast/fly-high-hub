@@ -20,7 +20,7 @@
   function load() {
     if (lib) return lib;
     lib = Promise.all([
-      window.HFHKonto ? Promise.resolve() : new Promise((ok, no) => { const s = document.createElement('script'); s.src = new URL('../scan/konto.js?v=8', here).href; s.onload = ok; s.onerror = () => no(new Error('scan/konto.js fehlt')); document.head.appendChild(s); }),
+      window.HFHKonto ? Promise.resolve() : new Promise((ok, no) => { const s = document.createElement('script'); s.src = new URL('../scan/konto.js?v=9', here).href; s.onload = ok; s.onerror = () => no(new Error('scan/konto.js fehlt')); document.head.appendChild(s); }),
       fetch(new URL('../scan/data/capmap.json?v=2', here).href).then(r => { if (!r.ok) throw new Error('capmap.json fehlt'); return r.json(); })
     ]).then(([, map]) => map);
     lib.catch(() => { lib = null; });
@@ -51,6 +51,9 @@
     return out;
   }
 
+  // from a file or a capture chosen on another page: that can be somebody else's, so the account notes first whose it is (cc/konten.js)
+  const byHand = () => { if (api()) window.HFHKonten?.mark?.(); };
+
   async function take(cap, from) {
     const A = api(); if (!A || !A.accountImport) throw new Error(de() ? 'CC-Sim noch nicht bereit' : 'CC sim not ready yet');
     const map = await load();
@@ -63,7 +66,8 @@
       const used = new Set(); try { for (const f of HFHKonto.formations ? HFHKonto.formations(cap) : []) if (f.coachInst && f.coachInst !== '0') used.add(String(f.coachInst)); } catch (e) {}
       scan.coachesAll = scan.coaches; scan.coaches = tidyCoaches(scan.coaches, used);
     }
-    if (from === 'app' && cap.src === 'app' && !cap.meta && window.HFHKonten?.beginAndroid(cap) === false) throw new Error(de() ? 'Der Account konnte nicht gewechselt werden' : 'Could not switch the account');
+    if (from !== 'app' || cap.src !== 'app' || cap.meta) { if (from !== 'konto') byHand(); }
+    else if (window.HFHKonten?.beginAndroid(cap, scan) === false) throw new Error(de() ? 'Der Account konnte nicht gewechselt werden' : 'Could not switch the account');
     // scanImport: same as "Scan-Datei laden" (report lines under the button, toast); accountImport throws on errors
     if (A.scanImport) {
       if (A.scanImport(scan) === false) throw new Error(de() ? 'Spielkonto konnte nicht geladen werden' : 'Could not load game account');
@@ -86,10 +90,10 @@
     if (r) {
       // Fing der Mitschnitt zu spät an, fehlen Zahlen (24.12.2026). Dann gilt die aus dem Login davor weiter: vor = {Feld: [Zahl, Login-Zeit]} (gelesen in
       // wiki/lib/diastate.js), aber nur, wenn der Login davor vom selben Spielkonto war (acc: Region und Spieler-ID, bei einer Datei ohne Spieler-ID der
-      // Account hier, "@…"). Lässt sich das nicht vergleichen: nur, wenn es hier ein einziges Spielkonto gibt. In der App ist ein neues Konto an dieser Stelle
-      // noch nicht als eins gekennzeichnet, darum zählt der offene Account mit
+      // Account hier, "@…", ebenso statt der Nummer eines Handys: die können zwei Spieler haben). Lässt sich das nicht vergleichen: nur, wenn es hier ein
+      // einziges Spielkonto gibt. In der App ist ein neues Konto an dieser Stelle noch nicht als eins gekennzeichnet, darum zählt der offene Account mit
       const alt = get('hfh:konto:res'), vor = {}, ich = (A.accCur && A.accCur()) || null, m = cap.game_uid ? cap : cap.meta || {};
-      const von = m.game_uid ? (m.region || 'gl') + ':' + m.game_uid : ich && ich.id ? '@' + ich.id : '', acc = von ? {acc: von} : {}, hier = s => s[0] === '@';
+      const von = m.game_uid ? (m.region || 'gl') + ':' + (/^android-/.test(m.game_uid) && ich ? '@' + ich.id : m.game_uid) : ich && ich.id ? '@' + ich.id : '', acc = von ? {acc: von} : {}, hier = s => s[0] === '@';
       const gleich = alt && alt.acc && von && hier(alt.acc) === hier(von) ? alt.acc === von : ((A.S && A.S.accounts && A.S.accounts.list) || []).filter(a => a && (a.game || a.androidLocal || a === ich)).length < 2;
       if (gleich && alt && alt.res) for (const k of new Set(Object.keys(alt.res).concat(Object.keys(alt.vor || {})))) if (typeof r[k] !== 'number') {
         const x = typeof alt.res[k] === 'number' ? [alt.res[k], +alt.t] : (alt.vor || {})[k]; if (Array.isArray(x)) vor[k] = x; }
@@ -142,13 +146,16 @@
       inp.value = '';
       const A = api();
       if (o && o.hfhcap) { take(o, 'datei').catch(err => A && A.toast(de() ? 'Import fehlgeschlagen' : 'Import failed', HFHKlar(err))); return; }
-      if (o && o.hfhscan && A && A.scanImport) { A.scanImport(o); return; }
+      if (o && o.hfhscan && A && A.scanImport) { byHand(); A.scanImport(o); return; }
       if (A) A.toast(de() ? 'Import fehlgeschlagen' : 'Import failed', de() ? 'Keine Scan- oder Mitschnitt-Datei' : 'No scan or capture file');
     };
     rd.readAsText(f);
   }, true);
 
-  window.HFHKontoTake = {take, check, tidyCoaches};
+  // "Export / Import" takes a scan, too
+  document.addEventListener('click', e => { if (e.target && e.target.closest && e.target.closest('#ioimport')) byHand(); }, true);
+
+  window.HFHKontoTake = {take, check, load, tidyCoaches, scan: async cap => { const map = await load(); return HFHKonto.toScan(cap, map).scan; }};
   addEventListener('storage', e => { if (e.key === KEY && e.newValue) setTimeout(check, 50); });
   addEventListener('focus', check);
   let n = 0; const t = setInterval(() => { if (api() || ++n > 80) { clearInterval(t); check(); } }, 250);

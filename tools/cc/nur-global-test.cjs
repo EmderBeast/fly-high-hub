@@ -62,7 +62,7 @@ for (const [s, was] of [['atk', 'Angriff'], ['def', 'Abwehr']]) { const l = P.M[
 // 4. Potentials und Resonanz
 { const w = {HFH_REL: sandbox('wiki/lib/release.js').HFH_REL}, jetzt = Date.now(), H = C.HFH, weg = []; new Function('window', lies('wiki/lib/relorder.js'))(w);
   for (const t of [jetzt, ...new Set(w.HFH_REL.gl.map(b => Date.parse(b.s + 'Z')).filter(x => x > jetzt))]) { const bis = H.SP_ORDER.indexOf(H.globalLastAt(t, w.HFH_REL)), fehlt = H.glMissingAt ? H.glMissingAt(t, w.HFH_REL) : {};
-    for (const c of C.D.characters) { const i = H.SP_ORDER.indexOf(c.id), kern = i >= 0 ? i <= bis : !fehlt[c.id]; if (!w.hfhInGlobal || w.hfhInGlobal(c.id, t) !== kern) weg.push(`${new Date(t).toISOString().slice(0, 10)}: ${cc.name(c.id)}, Kern sagt ${kern ? 'Global' : 'nur Japan'}`); } }
+    for (const c of C.D.characters) { const i = H.SP_ORDER.indexOf(c.id), kern = !fehlt[c.id] && i <= bis; if (!w.hfhInGlobal || w.hfhInGlobal(c.id, t) !== kern) weg.push(`${new Date(t).toISOString().slice(0, 10)}: ${cc.name(c.id)}, Kern sagt ${kern ? 'Global' : 'nur Japan'}`); } }
   ok(weg, 'Release-Plan und Rechenkern nennen heute und bei jedem geplanten Global-Banner dieselben Karten');
   for (const [d, was] of [['pot', 'Potentials'], ['reso', 'Resonanz']]) { const h = lies(d + '/index.html'), l = ['wiki/lib/release.js', 'wiki/lib/relorder.js', 'app.js'].map(f => h.indexOf(f)); ok(l[0] > 0 && l[0] < l[1] && l[1] < l[2] && /hfhInGlobal\(/.test(lies(d + '/app.js')) ? [] : [`${d}/app.js nimmt noch den gespeicherten Merker`], `${was}: „JP“ kommt aus dem Release-Plan`); }
   ok(sandbox('reso/data.js').RESO.cc.gl.filter(x => !cc.karte(x.id)).map(x => cc.name(x.id)), 'Resonanz: Global-Liste'); }

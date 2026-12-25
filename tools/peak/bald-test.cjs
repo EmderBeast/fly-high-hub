@@ -5,7 +5,7 @@ const seite = require('./seite.cjs')([], {li: true}), {c, HFH, D, M, ok, ende} =
 c.document = {getElementById: () => null, documentElement: {lang: 'de'}, readyState: 'complete', body: {}, addEventListener() {}}; c.localStorage = {getItem: () => null, setItem() {}}; c.requestAnimationFrame = () => 0;
 require('vm').runInContext(fs.readFileSync(path.join(seite.ROOT, 'peak/peak-up-v3.js'), 'utf8'), c, {filename: 'peak-up-v3.js'});
 const UP = c.PEAK_UP, OWN = c.PEAK_UP_OWN, I = c.PEAK_UP_INFO, O = HFH.SP_ORDER, nm = id => HFH.shortName(D.charById[id].name);
-const coming = O.slice(O.indexOf(HFH.GLOBAL_LAST) + 1).filter(id => D.charById[id]), sig = (side, x) => side + '|' + Object.values(x.end).map(Number).sort((a, b) => a - b).join(',') + '|' + (x.liOrig || x.li) + '|' + (x.subs || 0) + '|' + x.coach;
+const coming = O.filter(id => !HFH.isGlobal(id) && D.charById[id]), sig = (side, x) => side + '|' + Object.values(x.end).map(Number).sort((a, b) => a - b).join(',') + '|' + (x.liOrig || x.li) + '|' + (x.subs || 0) + '|' + x.coach;
 const known = new Set(['atk', 'def'].flatMap(s => M[s].map(x => sig(s, x))));
 
 ok(I && /^\d+\.\d+\.\d+$/.test(I.ver) && /^\d{4}-\d\d-\d\d$/.test(I.date) && I.n >= 1000 && I.best.atk.w > 0 && I.best.def.w > 0, `Stand dabei: ${I && I.date}, Simulator ${I && I.ver}, ${I && I.n} Matches je Wert`);
@@ -30,4 +30,8 @@ for (const l of ['de', 'en']) {
     return !show.every(u => t.includes(nm(u.out)) && t.includes(p(u.w)) && t.includes(p(u.w + u.dw))) || (!g.length && !/kein Platz|no place/.test(t)) || (g.length && (good.length > 0) === /hilft keinem|helps none/.test(t)); });
   ok(!bad.length, `${l}: Tausch mit den gemessenen Werten, „hilft“ nur, wenn es mehr als Zufall ist${bad.length ? ', nicht bei ' + bad.map(nm).join(', ') : ''}`);
 }
+// „von heute“ stimmt nur, solange die gemessenen Teams noch die drei besten sind. Sonst nennt die Seite den Tag, und ein Tausch zählt nicht mehr als besser als das beste Team
+const wann = () => { const h = HFH.peakUp.html('de'), e = HFH.peakUp.html('en'); return {heute: /drei besten (Global-)?Teams von heute/.test(h) && /today's three best/.test(e), tag: /drei besten Global-Teams von diesem Tag/.test(h) && /three best Global teams of that day/.test(e) && !/von heute/.test(h) && !/today's/.test(e)}; };
+{ const w = wann(); ok(w.heute && !w.tag, 'die Tausche sind in den drei besten Global-Teams von heute gemessen' + (w.heute ? '' : ' (nicht mehr: node tools/peak/bald.cjs)'));
+  const T = I.teams; I.teams = T.slice(1); const x = wann(); ok(x.tag && !x.heute, 'sind es andere Teams als heute, nennt die Seite den Tag der Messung'); I.teams = T; }
 ende();

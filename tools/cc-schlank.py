@@ -377,7 +377,7 @@ SOON_BTN = ("btn = document.createElement('button'); btn.type = 'button'; btn.cl
             "    best.before(btn);\n")
 SOON_ICON = re.compile(r"^const ICON = ('[^'\n]*');$", re.M)
 SOON_TX = re.compile(r"^  (\w\w): \{btn: ('(?:[^'\\\n]|\\.)*'), btnSub: ('(?:[^'\\\n]|\\.)*'),", re.M)
-SOON_N = "const n = Math.max(0, ORDER.length - 1 - NOW);"
+SOON_N = "const n = COMING.length;"
 SOON_STELL = r"""// cc-schlank: stand-in for the button of "Soon in Global" until the view (data/soon.*.js) is there. A tap loads it, a view left on loads at once.
 (function () {
   const H = window.HFH, T = {%s}, ICON = %s, court = document.getElementById('court');
@@ -385,7 +385,7 @@ SOON_STELL = r"""// cc-schlank: stand-in for the button of "Soon in Global" unti
   const open = () => { if (H.part('SOON_X')) H.lazy('SOON_X').catch(() => {}); H.need(['X_SOON'].concat(H.soonTeile), () => {}, null, '', () => set('false'), 'soon'); };
   const draw = () => {
     const best = court.querySelector('.profbar [data-prof="best"]'); if (!best || court.querySelector('.pf-soon')) return;
-    const L = T[H.LANG] || T.en, b = document.createElement('button'), n = Math.max(0, H.SP_ORDER.length - 1 - Math.max(0, H.SP_ORDER.indexOf(H.GLOBAL_LAST)));
+    const L = T[H.LANG] || T.en, b = document.createElement('button'), n = H.SP_ORDER.filter(id => !H.isGlobal(id)).length;
     b.type = 'button'; b.className = 'pf pf-soon'; b.setAttribute('data-noi18n', ''); b.setAttribute('aria-pressed', 'false');
     b.innerHTML = `${ICON}<span><b>${L[0]}</b><small>${L[1]}</small></span><i>${n}</i>`; best.before(b);
     b.addEventListener('click', () => { set('true'); window.scrollTo(0, 0); open(); });
