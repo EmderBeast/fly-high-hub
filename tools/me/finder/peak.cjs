@@ -5,9 +5,16 @@ const fs = require('fs'), path = require('path'), L = require('./labor.cjs'), { 
 
 let sim = null;
 function motor() {
-  if (!sim) { process.env.LIVE = path.relative(path.join(L.ROOT, 'tools/peak'), path.join(L.ROOT, 'peak')); const h = require('../../peak/harness9.js')(true); sim = { HFH: h.HFH, D: h.D, regeln: h.M.rules, meta: h.M, cheer: h.CHEER }; }
+  if (!sim) { process.env.LIVE = path.relative(path.join(L.ROOT, 'tools/peak'), path.join(L.ROOT, 'peak')); const h = require('../../peak/harness9.js')(true); sim = { HFH: h.HFH, D: h.D, regeln: h.M.rules, meta: h.M, cheer: h.CHEER }; heute(h); }
   return sim;
 }
+// Welche Meta-Teams in Global gehen, nach derselben Regel wie auf der Peak-Seite (peak/index.html, c.global): alle auf dem Feld und der Coach sind da. Wer nur auf der Bank
+// steht und in Global fehlt, bleibt dort weg. Eine einzige Japan-Karte schaltete sonst das ganze Match auf Japans Werte (HFH.PVP.region)
+function heute({ HFH, M }) {
+  const da = id => !id || HFH.isGlobal(+id);
+  for (const t of [...M.atk, ...M.def]) { const T = t.team; t.global = !HFH.GL_MISSING_COACH[(T.coach || {}).id] && [...Object.values(T.slots).map(p => p.id), T.libero.id, ...(T.subs || []).map(s => s.in)].every(da); t.gl = Object.assign({}, T, { bench: (T.bench || []).filter(p => da(p.id)) }); }
+}
+const von = (t, reg) => reg === 'gl' ? t.gl : t.team;
 // Wen der Coach stärkt: Das ist im Modell der Hauptangreifer. Steht er nicht am Ende auf dem Feld, zählt die seltenste Karte, die angreift
 function haupt(t) {
   const e = Object.values(t.slots).map(p => p.id); for (const s of t.subs || []) { const k = e.indexOf(s.out); if (k >= 0) e[k] = s.in; }
@@ -18,7 +25,7 @@ function haupt(t) {
 function bekannte(reg) {
   const M = motor().meta, out = [], schon = new Set(); let weg = 0;
   [M.atk, M.def].forEach((T, b) => T.forEach((t, i) => {
-    if (reg === 'gl' && !t.global) return; const x = L.alsX(Object.assign({}, t.team, { attackRest: haupt(t.team), finisher: null, concedeFirst: false }), ''); if (!x) { weg++; return; }
+    if (reg === 'gl' && !t.global) return; const x = L.alsX(Object.assign({}, von(t, reg), { attackRest: haupt(t.team), finisher: null, concedeFirst: false }), ''); if (!x) { weg++; return; }
     x.b = b; x.f = !b && !t.team.attackRest ? 1 : 0; const k = F.schluessel(x); if (!schon.has(k)) { schon.add(k); out.push({ x, id: i }); }
   }));
   return Object.assign(out, { weg });
@@ -29,7 +36,7 @@ const stufen = (id, max, summe) => { const v = { S1: 1, S2: 1, S3: 1, S4: 1 }; l
 function gegner(B, M, reg, b) {
   const { meta, HFH, D, cheer } = motor(), T = (b ? meta.atk : meta.def).filter(t => reg === 'jp' || t.global), knapp = p => p && Object.assign({}, p, { skill: stufen(p.id, HFH.skillMaxOf(D.charById[p.id]), TYPISCH[cards[p.id] && cards[p.id][1]] || 14) });
   const klein = t => Object.assign({}, t, { slots: Object.fromEntries(Object.entries(t.slots).map(([k, p]) => [k, knapp(p)])), libero: knapp(t.libero), bench: (t.bench || []).map(knapp) });
-  return [klein, t => t].map(f => T.map(t => JSON.stringify(Object.assign(f(t.team), { cheer }))));
+  return [klein, t => t].map(f => T.map(t => JSON.stringify(Object.assign(f(von(t, reg)), { cheer }))));
 }
 
 // Dieselben Gegner vom schwächsten zum stärksten, als Platz in gegner().flat()
@@ -55,14 +62,14 @@ function arbeitspaket(dir) {
 }
 // Coach-Angebote, die in allen gemessenen Peak-Teams stehen
 const PAS = { quick: [['', 'r9', [11, 5, 2]], ['', 'r10', [11, 13]], ['S', 'r3', [11, 11]], ['MB', 'r4', [11]], ['MB', 'r7', [11, 11]]], sonst: [['', 'r9', [11, 5, 2]], ['', 'r10', [11, 13]], ['S', 'r3', [11, 11]], ['S', 'r4', [11]], ['MB', 'r4', [11]]] };
-// Für die Seite: je Region und Seite 4 Stufen mit bis zu 5 Teams, gleichmäßig aus der Rangliste der gemessenen Teams, vom schwächsten zum stärksten
+// Für die Seite: je Region und Seite bis zu 20 Teams, gleichmäßig aus der Rangliste der gemessenen Teams. In Stufen teilt sie vorlagen.cjs ein, nachdem sie gegeneinander gespielt haben
 function packGegner() {
   const { meta } = motor(), gpots = [], wo = new Map(), pot = p => { if (!p) return -1; const k = JSON.stringify(p); if (!wo.has(k)) { wo.set(k, gpots.length); gpots.push(p); } return wo.get(k); }, sp = p => [p.id, pot(p.pot), p.memory ? p.memory.id : 0, p.memory ? p.memory.lv : 0];
   const gleich = { setterSlot: 'auto', attackPolicy: 'smart', priority: [], opening: [], blockLead: null, bondStar: 5, collLv: 5, collLvs: {}, concedeFirst: false, concedeSpikes: 'rand', finisher: null, finishPoint: 1 };
   const pack = t => { const r = {}; for (const k in t) if (!['slots', 'libero', 'bench'].includes(k) && JSON.stringify(t[k]) !== JSON.stringify(gleich[k])) r[k] = t[k]; return { t: r, s: [1, 2, 3, 4, 5, 6].map(k => sp(t.slots[k])), l: sp(t.libero), b: (t.bench || []).map(sp) }; };
   const gegner = {}; for (const reg of L.REGIONEN) gegner[reg] = [meta.atk, meta.def].map((T, seite) => {
-    const R = T.map((t, i) => { const r = meta.res.filter(r => r[seite] === i); return { t, v: r.reduce((a, r) => a + (seite ? 1 - r[2] : r[2]), 0) / (r.length || 1) }; }).filter(q => reg === 'jp' || q.t.global).sort((p, q) => p.v - q.v), z = R.length / 4;
-    return [0, 1, 2, 3].map(s => { const S = R.slice(Math.round(s * z), Math.round((s + 1) * z)); return (S.length <= 5 ? S : [0, 1, 2, 3, 4].map(i => S[Math.round(i * (S.length - 1) / 4)])).map(q => pack(q.t.team)); });
+    const R = T.map((t, i) => { const r = meta.res.filter(r => r[seite] === i); return { t, v: r.reduce((a, r) => a + (seite ? 1 - r[2] : r[2]), 0) / (r.length || 1) }; }).filter(q => reg === 'jp' || q.t.global).sort((p, q) => p.v - q.v);
+    return (R.length <= 20 ? R : Array.from({ length: 20 }, (_, i) => R[Math.round(i * (R.length - 1) / 19)])).map(q => pack(von(q.t, reg)));
   });
   return { gegner, gpots, gleich, regeln: meta.rules };
 }

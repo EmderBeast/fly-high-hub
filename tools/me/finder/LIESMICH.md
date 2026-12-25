@@ -66,8 +66,8 @@ node tools/me/finder-peak-test.cjs                         # Prüfung
 Was anders ist (`tools/me/finder/peak.cjs`):
 
 - **Seite statt Boss:** `b` ist 0 für Angriff und 1 für Abwehr. Gespielt wird mit der PvP-Klasse aus `peak/index.html`, der Worker schneidet sie dort heraus.
-- **Abstand statt Punkte:** Verglichen wird, mit wie vielen Punkten Abstand ein Match endet (−5 bis +5). Nur Sieg oder Niederlage bräuchte ein Vielfaches an Matches.
-- **Gegner:** die gemessenen Teams der Peak-Meta in vier Stufen, vom schwächsten bis zum stärksten Viertel. Sie sind so ausgebaut wie das Konto: voll oder mit einer Kopie je SP und UR. Gesucht wird gegen die Stufe, gegen die das Team aus der Liste etwa die Hälfte holt. Bei lauter 0:5 sähe die Suche keinen Unterschied.
+- **Abstand statt Punkte:** Verglichen wird, mit wie vielen Punkten Abstand ein Match endet (−5 bis +5). Ein Sieg zählt dabei wie zwei Punkte mehr (`MASS` im Kern): Mit dem Abstand allein lagen Teams vorne, die hoch gewinnen, aber seltener. Liegt das beste neue Team nur knapp vor dem aus der Liste, bleibt es beim bekannten.
+- **Gegner:** bis zu 20 gemessene Teams der Peak-Meta je Region und Seite in vier Stufen, vom schwächsten bis zum stärksten Viertel. Sie sind so ausgebaut wie das Konto: voll oder mit einer Kopie je SP und UR. Für beides misst `vorlagen.cjs` eine eigene Rangliste. In Global zählt nur, wer dort auch auf der Bank erschienen ist: Eine einzige Japan-Karte schaltet das ganze Match auf Japans Werte. Gesucht wird gegen die schwerste Stufe, gegen die das Team aus der Liste noch mithält (`passt()` im Kern), und gegen die darunter. Cheers und Sammlungs-Bonds sind wie auf der Peak-Seite für beide Seiten voll. Bei lauter 0:5 sähe die Suche keinen Unterschied.
 - **Hauptangreifer** ist, wen der Coach stärkt. Im Angriff ist er auch der Spieler für „Choose Spiker“, außer Auto ist besser (`f` = 1). Eine Abwehr spielt immer auf Auto und kennt keine Wechsel.
 - **Ausrüstung** kommt aus dem stärksten gemessenen Meta-Team mit der Karte, sonst aus dem Potential-Guide für Peak. `ausruestung.cjs` braucht es hier nicht.
 - **N-Karten:** nur Suzuki, Oritsume und Toobetsu (`PEAK_N` in `labor.cjs`), weil sie in Meta-Teams stehen.
@@ -84,15 +84,14 @@ Fünf Zufallskonten gegen alle vier Boss-Typen, 3.000 Matches je Suche, danach 4
 
 Der Grund: Die Liste geht von voll ausgebauten Karten aus und tauscht nur, wer fehlt. Mit einer Kopie je SP lohnt sich oft ein anderer Hauptangreifer. Nachmessen: `TRICK=1 node tools/me/finder/messen.cjs gl 3000`.
 
-**Peak (25.12.2026):** dieselben fünf Konten in Global, 5.000 Matches je Suche (Konto 3 und 8: 1.500), danach 400 frische Matches je Stufe. Siegquote über alle vier Stufen Gegner:
+**Peak (25.12.2026):** dieselben fünf Konten in Global, 5.000 Matches je Suche, danach 400 frische Matches je Stufe. Siegquote über alle vier Stufen Gegner:
 
-| | Team aus der Liste | Suche |
+| Global | Team aus der Liste | Suche |
 |---|---|---|
-| Angriff und Abwehr der fünf Konten, wo es ein Listen-Team gab (acht Paare) | 37 % | 60 % |
-| alle Karten, voll ausgebaut: Angriff | 83 % | 84 % |
-| alle Karten, voll ausgebaut: Abwehr | 74 % | 78 % |
+| Angriff und Abwehr der fünf Konten, wo es ein Listen-Team gab (acht Paare) | 24 % | 47 % |
+| alle Karten, voll ausgebaut | 73 % | 73 % (dasselbe Team) |
 
-In zwei von zehn Fällen konnte die Liste mit den Karten gar kein Team stellen. Eine Suche dauert mit vier Workern etwa 20 Sekunden. Nachmessen: `SPIEL=peak node tools/me/finder/messen.cjs gl`.
+In zwei von zehn Fällen ließ sich mit den Karten gar kein Listen-Team stellen. Eine Suche dauert mit vier Workern 20 bis 30 Sekunden. Nachmessen: `SPIEL=peak node tools/me/finder/messen.cjs gl`.
 
 ## Fallen
 

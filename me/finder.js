@@ -34,7 +34,8 @@
   // Passt ein altes Ergebnis noch zu den Karten von heute?
   const zeichen = s => {
     // Was der Simulator beim ersten Öffnen von selbst anlegt (keine Cheers, Sammlung auf 0), ist dasselbe wie nichts
-    const m = mein(), ch = ((m.cheer || {}).list || []).filter(c => c.own), co = m.coll || {}, t = JSON.stringify([Object.keys(s).sort((a, b) => a - b).map(id => { const q = s[id]; return typeof q === 'number' ? [id, q] : [id, q.lv, q.stars, q.skill, q.memory, q.pot]; }),
+    // In Peak spielen beide Seiten mit vollen Cheers und Sammlungs-Bonds wie auf der Peak-Seite, was der Simulator dazu weiß, ändert nichts
+    const m = PEAK ? {} : mein(), ch = ((m.cheer || {}).list || []).filter(c => c.own), co = m.coll || {}, t = JSON.stringify([Object.keys(s).sort((a, b) => a - b).map(id => { const q = s[id]; return typeof q === 'number' ? [id, q] : [id, q.lv, q.stars, q.skill, q.memory, q.pot]; }),
       [...K.sicher].map(Number).sort((a, b) => a - b).map(id => { const q = (m.roster || {})[id] || {}; return [id, q.lv || 80, q.stars || 0]; }), ch.length ? [m.cheer.on, ch, m.cheer.slots] : 0, co.def || 0, Object.entries(co.lv || {}), !!co.scan, Object.entries(m.bstar || {})]);
     let h = 5381; for (let i = 0; i < t.length; i++) h = Math.imul(h, 33) ^ t.charCodeAt(i); return (h >>> 0).toString(36);
   };
@@ -86,7 +87,7 @@
       const { F, M } = await laden(); weg(l); const tab = F.tabelle(A.D.cards, M.ids, PEAK), O = F.plan(M.ids.length), ix = id => tab.ix.get(id), nr = L => L.map(ix).filter(i => i != null);
       p = l.pool = pool(anzahl(), daten(reg, b, st)); await p.bereit; weg(l); const t0 = Date.now(), lv = new Uint8Array(M.ids.length); M.ids.forEach((id, i) => { lv[i] = st[id] == null ? 5 : klasse(id, st[id]); });
       const kader = F.kader(tab, nr([...k0.O]), nr(M.bank), M.haupt[reg], mit), W = F.gewichte(M, reg),
-        liste = !k0.liste || !k0.liste[b[0]] ? null : PEAK ? F.ausPeakListe(tab, O, W, lv, BOSS.indexOf(b), k0.liste[b[0]]) : F.ausListe(tab, nr(M.bank), BOSS.indexOf(b), k0.liste[b[0]]);
+        liste = !k0.liste || !k0.liste[b[0]] ? null : PEAK ? F.ausPeakListe(tab, O, W, lv, nr(M.bank), BOSS.indexOf(b), k0.liste[b[0]]) : F.ausListe(tab, nr(M.bank), BOSS.indexOf(b), k0.liste[b[0]]);
       // Peak: gegen wen? Gegen Teams, die etwa so stark sind wie die eigenen. Bei lauter 0:5 oder 5:0 sähe die Suche keinen Unterschied
       const stufe = PEAK ? await p.gib('stufe', { x: liste }) : 0; if (PEAK) { weg(l); await Promise.all(p.alle('stufe', { nimm: stufe })); weg(l); }
       const R = await F.rennen({ K: tab, O, W, lv, A: kader, b: BOSS.indexOf(b), dazu: liste ? [liste] : [], helfer: helfer(p), matches: (window[NAME].probe || {}).matches || MATCHES, seed: 7, ende: () => l.schluss || Date.now() - t0 > HOECHSTENS * .8,
@@ -116,7 +117,8 @@
   const seg = (b, w) => `<div class="seg fseg" role="group" aria-label="${T('Gegner', 'Opponent')}">${BOSS.map(o => `<button type="button" data-fgeg="${o}" class="${o === b ? 'on' : ''}" aria-pressed="${o === b}"${lauf ? ' disabled' : ''}>${Gross(o)}${w && w.b === o ? ' •' : ''}</button>`).join('')}</div>`;
   // Peak: gegen gleich starke Teams gemessen, darum steht darunter die Siegquote gegen alle vier Stufen
   const proz = v => A.num(100 * v, 0) + ' %', STUFE = () => [T('einfache', 'easy'), T('mittlere', 'medium'), T('starke', 'strong'), T('stärkste', 'strongest')];
-  const stufen = e => !e.quoten ? '' : `<table class="fstuf"><caption>${T(`Siegquote gegen Teams aus der ${K.reg === 'jp' ? 'Japan' : 'Global'}-Meta, so ausgebaut wie deine Karten`, `Win rate against teams from the ${K.reg === 'jp' ? T('Japan', 'Japan') : 'Global'} meta, built up like your cards`)}</caption><tr><td></td>${STUFE().map((t, i) => `<th scope="col"${i === e.stufe ? ' class="on"' : ''}>${t}</th>`).join('')}</tr>
+  const paar = i => { const [a, b] = i ? [i - 1, i] : [0, 1]; return STUFE()[a] + T(' und ', ' and ') + STUFE()[b]; };   // gesucht wird gegen zwei Stufen (me/finder-worker.js, stufe)
+  const stufen = e => !e.quoten ? '' : `<table class="fstuf"><caption>${T(`Siegquote gegen Teams aus der ${K.reg === 'jp' ? 'Japan' : 'Global'}-Meta, so ausgebaut wie deine Karten. Cheers sind auf beiden Seiten voll`, `Win rate against teams from the ${K.reg === 'jp' ? T('Japan', 'Japan') : 'Global'} meta, built up like your cards. Cheers are maxed on both sides`)}</caption><tr><td></td>${STUFE().map((t, i) => `<th scope="col"${[e.stufe, e.stufe ? e.stufe - 1 : 1].includes(i) ? ' class="on"' : ''}>${t}</th>`).join('')}</tr>
     ${e.quoten.map((q, z) => `<tr><th scope="row">${z ? T('Listen-Team', 'List team') : T('Dieses Team', 'This team')}</th>${q.map(v => `<td>${proz(v)}</td>`).join('')}</tr>`).join('')}</table>`;
   const KONTERT = { receive: 'quick', quick: 'block', block: 'power', power: 'receive' };
   function peakGruende(e) {
@@ -153,6 +155,7 @@
   // Wie viel besser als das Team aus der Liste? Beide spielen mit denselben Werten. Unter 3 % ist es Zufall
   function vergleich(e) {
     if (PEAK) { if (e.liste == null) return ''; const d = Math.round(100 * e.liste);   // unter 4 Punkten ist es Zufall
+      if (d <= -4) return `<p class="fvgl">${T('Das Team aus der Liste war hier stärker. Such noch einmal und lass die Suche ganz durchlaufen.', 'The team from the list was stronger here. Search again and let it run to the end.')}</p>`;
       return `<p class="fvgl">${d >= 4 ? T(`<b>+${d} Punkte Siegquote</b> gegenüber dem Team aus der Liste, beide mit denselben Werten gespielt.`, `<b>+${d} points of win rate</b> over the team from the list, both played with the same values.`)
         : T('Genauso stark wie das Team aus der Liste. Etwas Besseres geben deine Karten gerade nicht her.', 'As strong as the team from the list. Your cards have nothing better right now.')}</p>`; }
     if (e.liste == null || !K.boss) return ''; const d = Math.round(100 * e.liste);
@@ -182,7 +185,7 @@
     } else if (!genug()) h = `<p>${T('Für ein ganzes Team braucht die Suche mindestens sieben Spieler und einen Libero. Trag auch deine SR- und R-Karten ein, sie zählen für den Konter-Bonus.', 'For a full team the search needs at least seven players and a libero. Add your SR and R cards too, they count for the counter bonus.')}</p><div class="row"><button type="button" class="btn pri" data-go="#scan/account">${T('Karten eintragen', 'Add cards')}</button></div>`;
     else if (e) {
       const x = e.x;
-      h = `<div class="row"><div>${PEAK ? `<div class="big">${proz(e.quote)}</div><div class="small muted">${b === 'def' ? T('gehalten', 'held') : T('gewonnen', 'won')}, ${T(`gegen etwa gleich starke Teams, ${A.num(e.n, 0)} Matches`, `against teams of about the same strength, ${A.num(e.n, 0)} matches`)}</div>` : `<div class="big">${mio(e.punkte)}</div><div class="small muted">${T('Punkte im Schnitt', 'points on average')}, ${HFHGenau.html.avg({ n: e.n, pct: e.genau })}</div>`}</div><span class="sp"></span><button type="button" class="btn pri" data-fcc="1">▶ ${PEAK ? T('Im Peak-Simulator öffnen', 'Open in Peak simulator') : T('Im CC-Simulator öffnen', 'Open in CC simulator')}</button></div>
+      h = `<div class="row"><div>${PEAK ? `<div class="big">${proz(e.quote)}</div><div class="small muted">${b === 'def' ? T('gehalten', 'held') : T('gewonnen', 'won')}, ${T(`gegen ${paar(e.stufe)} Teams, ${A.num(e.n, 0)} Matches`, `against ${paar(e.stufe)} teams, ${A.num(e.n, 0)} matches`)}</div>` : `<div class="big">${mio(e.punkte)}</div><div class="small muted">${T('Punkte im Schnitt', 'points on average')}, ${HFHGenau.html.avg({ n: e.n, pct: e.genau })}</div>`}</div><span class="sp"></span><button type="button" class="btn pri" data-fcc="1">▶ ${PEAK ? T('Im Peak-Simulator öffnen', 'Open in Peak simulator') : T('Im CC-Simulator öffnen', 'Open in CC simulator')}</button></div>
         ${neu ? '' : vergleich(e)}${neu ? `<p class="small warn">${T('Deine Karten haben sich seitdem geändert.', 'Your cards have changed since then.')}</p>` : ''}
         <div class="fteam"><div>${feld(x)}${PEAK && !neu ? stufen(e) : ''}</div><div class="fdaten"><div class="fneben">${neben(PEAK ? T('Coach stärkt', 'Coach boosts') : T('Hauptangreifer', 'Main scorer'), [x.m])}${neben('Libero', [x.li])}${x.x.length ? neben(T('Hilft von der Bank', 'Helps from the bench'), x.x) : ''}</div>${gruende(e)}${zeug(e)}<div data-ftest></div></div></div>
         <div class="row"><button type="button" class="btn sm" data-fgo="1"${rechnet ? ' disabled' : ''}>🔄 ${T('Neu suchen', 'Search again')}</button><span class="small muted">${T(`${A.num(e.teams, 0)} Teams verglichen, ${A.num(e.gespielt, 0)} Matches gespielt`, `${A.num(e.teams, 0)} teams compared, ${A.num(e.gespielt, 0)} matches played`)}</span></div>${(e.neu || []).length ? `<p class="small muted">${T('Ganz neu und noch nicht in der Suche', 'Brand new and not in the search yet')}: ${e.neu.map(name).join(', ')}</p>` : ''}`;

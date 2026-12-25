@@ -190,23 +190,29 @@
     }
     return [...L.values()].sort((p, q) => q.v - p.v).slice(0, n);
   }
-  // Ein Team aus der Liste (me/sparen.js strongest: gemessenes Bestteam mit deinem Ersatz darin, t = {main, s, subs, li, bank, tak}) als Team der Suche. null = lässt sich hier nicht abbilden
-  function ausListe(K, bank, b, t) {
-    if (!t || !t.tak || !t.li || t.s.some(id => !id)) return null;
-    const nr = id => K.ix.has(id) ? K.ix.get(id) : -1, e = t.s.slice(), r = [1, 1, 1, 1, 1, 1]; let z = [];
-    for (const [wann, raus, rein] of t.subs.slice().sort((p, q) => p[0] - q[0])) {
+  // Die Wechsel eines Teams aus der Liste ([[Ballwechsel, raus, rein] …]) als e, r, z. null = mehr, als ein Team der Suche haben kann
+  function wechsel(t, nr) {
+    const e = t.s.slice(), r = [1, 1, 1, 1, 1, 1]; let z = [];
+    for (const [wann, raus, rein] of (t.subs || []).slice().sort((p, q) => p[0] - q[0])) {
       const k = e.indexOf(raus), w = Math.max(1, Math.min(4, wann)); if (k < 0) return null;
       if (e[k] === t.s[k]) { e[k] = rein; r[k] = w; } else if (!z.length && w > r[k]) { z = [k, nr(e[k]), w]; e[k] = rein; } else return null;
     }
+    return { e, r, z };
+  }
+  // Ein Team aus der Liste (me/sparen.js strongest: gemessenes Bestteam mit deinem Ersatz darin, t = {main, s, subs, li, bank, tak}) als Team der Suche. null = lässt sich hier nicht abbilden
+  function ausListe(K, bank, b, t) {
+    if (!t || !t.tak || !t.li || t.s.some(id => !id)) return null;
+    const nr = id => K.ix.has(id) ? K.ix.get(id) : -1, w = wechsel(t, nr); if (!w) return null; const { e, r, z } = w;
     const x = { b, m: nr(t.main), s: t.s.map(nr), e: e.map(nr), r, li: nr(t.li), lf: Math.max(0, LF.indexOf(t.tak.lf || 'off')), x: [], g: 0, z, f: K.macher.includes(nr(t.tak.fi)) ? Math.min(2, +t.tak.fp || 1) : 0, a: t.tak.cd ? 1 : 0 };
     x.x = t.bank.map(nr).filter(i => bank.includes(i) && !x.e.includes(i) && !x.s.includes(i) && x.z[1] !== i);
     return e.includes(t.main) && ![x.m, x.li, ...x.s, ...x.e, ...z.slice(1, 2)].some(i => i < 0) && new Set(x.s).size === 6 && new Set(x.e).size === 6 && !doppelt(K, x) ? x : null;
   }
-  // Dasselbe für Peak: Die Liste ({s, e, li, bench}) sagt nicht, wen der Coach stärkt und wer im Angriff schlägt. Das bestimmt das Modell
-  function ausPeakListe(K, O, W, lv, b, t) {
-    if (!t || !t.li || t.s.some(id => !id)) return null; const nr = id => K.ix.has(id) ? K.ix.get(id) : -1, s = t.s.map(nr), e = b ? s.slice() : t.s.map((id, k) => nr((t.e || [])[k] || id)), li = nr(t.li);
-    let best = null, v = -1e9; if ([li, ...s, ...e].some(i => i < 0) || new Set(s).size < 6 || new Set(e).size < 6) return null;
-    for (const m of e) if (K.pos[m] < 3) for (let lf = 0; lf < 5; lf++) for (let f = 0; f < (b ? 1 : 2); f++) { const x = { b, m, s, e, r: [1, 1, 1, 1, 1, 1], li, lf, x: [], g: 0, z: [], f, a: 0 }, w = schaetze(K, O, W, x, lv); if (w > v) { v = w; best = x; } }
+  // Dasselbe für Peak: Die Liste sagt nicht, wen der Coach stärkt und wer im Angriff schlägt. Das bestimmt das Modell
+  function ausPeakListe(K, O, W, lv, bank, b, t) {
+    if (!t || !t.li || t.s.some(id => !id)) return null; const nr = id => K.ix.has(id) ? K.ix.get(id) : -1, w = wechsel(b ? { s: t.s } : t, nr); if (!w) return null;
+    const s = t.s.map(nr), e = w.e.map(nr), { r, z } = w, li = nr(t.li), dabei = new Set([...s, ...e, li, ...z.slice(1, 2)]), x = (t.bank || []).map(nr).filter(i => bank.includes(i) && !dabei.has(i));
+    let best = null, v = -1e9; if ([li, ...s, ...e, ...z.slice(1, 2)].some(i => i < 0) || new Set(s).size < 6 || new Set(e).size < 6) return null;
+    for (const m of e) if (K.pos[m] < 3) for (let lf = 0; lf < 5; lf++) for (let f = 0; f < (b ? 1 : 2); f++) { const y = { b, m, s, e, r, li, lf, x, g: 0, z, f, a: 0 }, q = schaetze(K, O, W, y, lv); if (q > v) { v = q; best = y; } }
     return best && !doppelt(K, best) ? best : null;
   }
   // Immer zum besten Nachbarn, bis das Modell keinen besseren mehr kennt
@@ -226,21 +232,22 @@
   // ---------------------------------------------------------------- Rennen: Das Modell schlägt vor, der Simulator entscheidet
   // SM = so weit liegt das Modell bei einem einzelnen Team daneben, SP = Streuung eines einzelnen Matches (beides in log). Die Punkte eines Teams
   // werden als log(Mittel + 1 Mio.) verglichen, wie im Modell
-  // In Peak zählt der Abstand am Ende des Matches selbst (−5 bis +5)
-  const MASS = { cc: { SM: .16, SP: .22, wert: v => Math.log(v + 1e6) }, peak: { SM: .7, SP: 3.2, wert: v => v } };
+  // In Peak zählt der Abstand am Ende des Matches (−5 bis +5), dazu der Sieg selbst wie zwei Punkte mehr: Mit dem Abstand allein lägen Teams vorne, die hoch gewinnen,
+  // aber seltener. zahl ist so geteilt, dass ein Match gleich weit streut wie der Abstand, den das Modell gelernt hat
+  const MASS = { cc: { SM: .16, SP: .22, zahl: v => v, wert: v => Math.log(v + 1e6) }, peak: { SM: .7, SP: 3.2, zahl: v => (v + 2 * Math.sign(v)) / 1.55, wert: v => v } };
   // helfer rechnet (im Browser verteilt auf mehrere Worker):
   //   vorlagen(n) -> n bekannte Bestteams für dieses Konto [{x, v, m}] (m = was das Modell allein sagt)   klettern([{m, seed}] oder [{x}]) -> [{x, v}]   umfeld(x, n) -> die n besten Nachbarn laut Modell [{x, d}] (d = Abstand zu x)   spielen([{x, von, n}]) -> [[Punkte …]]
   // ende() = true: Zeit ist um, jetzt nur noch den Schluss spielen
   async function rennen({ K, O, W, lv, A, b, helfer, dazu = [], matches = 5000, seed = 1, angreifer = 10, starts = 5, melde = () => {}, ende = () => false }) {
-    const { SM, SP, wert } = MASS[K.peak ? 'peak' : 'cc'], rnd = zufall(seed), T = new Map(), schief = [0, 0, 0]; let gespielt = 0, runde = 0;
+    const { SM, SP, zahl, wert } = MASS[K.peak ? 'peak' : 'cc'], rnd = zufall(seed), T = new Map(), schief = [0, 0, 0]; let gespielt = 0, runde = 0;
     // art 0 = Vorschlag des Modells, 1 = aus einem bekannten Bestteam, 2 = Nachbar eines Teams, das schon gespielt hat
-    const rein = (x, p, s, art) => { if (!x || doppelt(K, x)) return; if (x.f && !K.peak && macher(K, x) < 0) x.f = 0; const k = schluessel(x); if (T.has(k)) return; T.set(k, { x, p, s, art, n: 0, sum: 0 }); };
+    const rein = (x, p, s, art) => { if (!x || doppelt(K, x)) return; if (x.f && !K.peak && macher(K, x) < 0) x.f = 0; const k = schluessel(x); if (T.has(k)) return; T.set(k, { x, p, s, art, n: 0, sum: 0, roh: 0 }); };
     const mittel = c => wert(c.sum / c.n);
     // Schätzung aus Modell und Matches: Je mehr ein Team gespielt hat, desto weniger zählt das Modell. schief = so viel liegt die Schätzung dieser Art
     // bei diesem Konto im Mittel daneben
     const rate = c => { const a = 1 / (c.s * c.s), d = c.n / (SP * SP), p = c.p + schief[c.art]; c.v = c.n ? (p * a + mittel(c) * d) / (a + d) : p; c.u = Math.sqrt(1 / (a + d)); return c.v; };
     const vorne = n => [...T.values()].filter(c => c.n).sort((p, q) => rate(q) - rate(p)).slice(0, n);
-    const spiele = async liste => { const R = await helfer.spielen(liste.map(j => ({ x: j.c.x, von: j.c.n, n: j.n }))); liste.forEach((j, i) => { for (const v of R[i]) { j.c.sum += v; j.c.n++; gespielt++; if (j.c.neu) j.c.neu.push(v); } }); };
+    const spiele = async liste => { const R = await helfer.spielen(liste.map(j => ({ x: j.c.x, von: j.c.n, n: j.n }))); liste.forEach((j, i) => { for (const v of R[i]) { j.c.sum += zahl(v); j.c.roh += v; j.c.n++; gespielt++; if (j.c.neu) j.c.neu.push(v); } }); };
     const gauss = () => Math.sqrt(-2 * Math.log(1 - rnd())) * Math.cos(6.283185307 * rnd());
 
     const kopf = [...A.M].map(m => [m, W[O.m + m] + W[O.ml + m * 6 + lv[m]] + W[O.mb + m * 4 + b] + W[O.g + (m * 4 + b) * 3]]).sort((p, q) => q[1] - p[1]).slice(0, angreifer);
@@ -258,7 +265,7 @@
       const alle = [...T.values()]; alle.forEach(rate); const dran = new Map();
       for (let i = 0; i < 24; i++) { let best = null, h = -1e9; for (const c of alle) { const v = c.v + c.u * gauss(); if (v > h) { h = v; best = c; } } dran.set(best, (dran.get(best) || 0) + 4); }
       await spiele([...dran].map(([c, n]) => ({ c, n })));
-      const f = vorne(1)[0]; melde({ x: f.x, punkte: f.sum / f.n, n: f.n, gespielt, teams: T.size, anteil: Math.min(1, gespielt / matches) });
+      const f = vorne(1)[0]; melde({ x: f.x, punkte: f.roh / f.n, n: f.n, gespielt, teams: T.size, anteil: Math.min(1, gespielt / matches) });
     }
     // Schluss: die besten fünf spielen es aus, danach die besten zwei. Angezeigt werden nur diese frischen Matches. Endet die Suche früher (Zeit um, „Reicht mir“),
     // ist auch der Schluss kürzer
@@ -266,7 +273,8 @@
     fuenf.forEach(c => { c.neu = []; }); await spiele(fuenf.map(c => ({ c, n: Math.ceil(rest / 2 / fuenf.length) })));
     // Das bekannte Team ist bis zuletzt dabei: So ist das Ergebnis nie schwächer als das, was ohne Suche schon dasteht
     fuenf.sort((p, q) => rate(q) - rate(p)); const zwei = [...new Set([...fuenf.slice(0, 2), ...kennt])]; await spiele(zwei.map(c => ({ c, n: Math.ceil(rest / 4) })));
-    const w = zwei.sort((p, q) => rate(q) - rate(p))[0], n = w.neu.length, punkte = w.neu.reduce((a, v) => a + v, 0) / n, streu = Math.sqrt(w.neu.reduce((a, v) => a + (v - punkte) ** 2, 0) / (n - 1));
+    // Peak: Zwei fast gleich gute Teams sind auch nach 300 Matches kaum zu trennen. Dann bleibt es beim bekannten, das viel länger gemessen ist
+    zwei.sort((p, q) => rate(q) - rate(p)); const w = K.peak && kennt[0] && rate(zwei[0]) - rate(kennt[0]) < Math.hypot(zwei[0].u, kennt[0].u) ? kennt[0] : zwei[0], n = w.neu.length, punkte = w.neu.reduce((a, v) => a + v, 0) / n, streu = Math.sqrt(w.neu.reduce((a, v) => a + (v - punkte) ** 2, 0) / (n - 1));
     // Was jede Karte bringt: Abstand zum besten Team ohne sie, das mindestens acht Matches hinter sich hat (d in log, negativ = so viel fehlt dann)
     const viel = [...T.values()].filter(c => c.n >= 8), hat = (x, i) => x.li === i || x.s.includes(i) || x.e.includes(i) || x.x.includes(i) || x.z[1] === i, top = rate(w);
     const ohne = [...new Set([...w.x.s, ...w.x.e, w.x.li, ...w.x.x, ...w.x.z.slice(1, 2)])].map(i => { const v = Math.max(...viel.filter(c => !hat(c.x, i)).map(rate)); return { i, d: v - top }; }).filter(o => isFinite(o.d)).sort((p, q) => p.d - q.d);
@@ -321,17 +329,20 @@
     const spiele = (reg, t, b, von, n, gegner) => { const s = JSON.stringify(t), o = []; for (let i = von; i < von + n; i++) {
       const wir = JSON.parse(s), sie = JSON.parse(gegner[i % gegner.length]), r = new HFH.PvP(D, b ? sie : wir, b ? wir : sie, E.regeln, seedOf(i), orte[reg]).run(); o.push((r.score[0] - r.score[1]) * (b ? -1 : 1)); } return o; };
     const orte = { gl: {}, jp: { ccA: { region: 'jp' }, ccB: { region: 'jp' } } };
-    // Die gemessenen Peak-Teams der anderen Seite in vier Stufen, vom schwächsten bis zum stärksten, so ausgebaut wie das eigene Konto: voll oder mit einer Kopie je SP und UR
-    const gegner = (reg, b, gegen) => M.gegner[reg][1 - b].map(S => S.map(g => {
+    // Die gemessenen Peak-Teams der anderen Seite in vier Stufen, vom schwächsten bis zum stärksten, so ausgebaut wie das eigene Konto: voll oder mit einer Kopie je SP und UR.
+    // Wer der stärkste ist, hängt davon ab, darum gibt es zwei Ranglisten (M.stufen: Plätze in M.gegner, gemessen beim Packen)
+    const gegner = (reg, b, gegen) => { const T = M.gegner[reg][1 - b], R = M.stufen ? M.stufen[reg][1 - b][gegen === 'voll' ? 0 : 1].map(i => T[i]) : T, z = R.length / 4; return [0, 1, 2, 3].map(s => R.slice(Math.round(s * z), Math.round((s + 1) * z))).map(S => S.map(g => {
       const p = q => { const [id, k, mem, lv] = q, c = ch(id); return { id, lv: 80, skill: skills(id, gegen === 'voll' ? 14 : c.rarity === 'SP' || c.rarity === 'UR' ? 4 : c.rarity === 'SSR' ? 8 : 14), pot: k < 0 ? null : klon(M.gpots[k]), memory: mem ? { id: mem, lv } : null }; };
-      return JSON.stringify(Object.assign(klon(M.gleich), g.t, { slots: Object.fromEntries(g.s.map((q, i) => [i + 1, p(q)])), libero: p(g.l), bench: g.b.map(p), cheer: M.cheer })); }));
+      return JSON.stringify(Object.assign(klon(M.gleich), g.t, { slots: Object.fromEntries(g.s.map((q, i) => [i + 1, p(q)])), libero: p(g.l), bench: g.b.map(p), cheer: M.cheer })); })); };
     const spielen = (reg, t, b, von, n) => { const s = JSON.stringify(t), o = []; for (let i = 0; i < n; i++) o.push(match(reg, JSON.parse(s), b, von + i).score); return o; };
     // Wie viel vom Ergebnis der Hauptangreifer selbst macht (0 bis 1), im Schnitt über n Matches
     const anteil = (reg, t, b, n) => { const s = JSON.stringify(t); let er = 0, alle = 0; for (let i = 0; i < n; i++) for (const p of match(reg, JSON.parse(s), b, i).per) { alle += p.power; if (p.id === t.attackRest) er += p.power; } return alle ? er / alle : 0; };
     return { team, spielen, spiele, gegner, anteil, skills, kontoWerte };
   }
 
+  // Peak: gegen welche der vier Stufen wird gesucht? Die schwerste, gegen die das Team im Schnitt noch höchstens einen halben Punkt verliert, sonst die leichteste. d = Abstand je Stufe
+  const passt = d => { for (let i = d.length - 1; i > 0; i--) if (d[i] >= -.5) return i; return 0; };
   // mulberry32: gleicher Startwert, gleiche Folge
   const zufall = a => () => { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
-  return { POS, LF, BOSS, KONTER, AB, ANKER, STUFEN, stufe, tabelle, plan, merkmale, schaetze, gewichte, kopie, drehe, schluessel, doppelt, macher, MASS, ANKERP, kader, nachbarn, anfang, anpassen, vorlagen, ausListe, ausPeakListe, klettern, umfeld, rennen, bauer, zufall };
+  return { POS, LF, BOSS, KONTER, AB, ANKER, STUFEN, stufe, tabelle, plan, merkmale, schaetze, gewichte, kopie, drehe, schluessel, doppelt, macher, MASS, ANKERP, kader, nachbarn, anfang, anpassen, vorlagen, ausListe, ausPeakListe, klettern, umfeld, rennen, bauer, passt, zufall };
 });

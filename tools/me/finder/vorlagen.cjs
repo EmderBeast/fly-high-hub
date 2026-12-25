@@ -17,6 +17,11 @@ const liste = reg => L.bekannte(reg).flatMap(t => t.x.a ? [t.x, F.drehe(t.x)] : 
 const gegner = () => L.PEAK ? require('./peak.cjs').packGegner() : {}, kennung = () => crypto.createHash('sha1').update(JSON.stringify([L.REGIONEN.map(r => liste(r).map(F.schluessel)), ...(L.PEAK ? [gegner()] : [])].flat(L.PEAK ? 0 : 1))).digest('hex').slice(0, 12);
 
 async function messen(M) {
+  // Peak: zuerst die Rangliste der Gegner, einmal voll ausgebaut, einmal mit einer Kopie. Jeder spielt gegen alle der anderen Seite
+  if (L.PEAK) {
+    delete M.stufen; const w = {}, J = L.REGIONEN.flatMap(reg => [0, 1].flatMap(seite => [0, 1].flatMap(g => M.gegner[reg][seite].map((_, i) => ({ gegner: 1, reg, seite, g, i }))))); await L.verteile(__filename, { M }, J, { fertig: o => { w[[o.reg, o.seite, o.g, o.i]] = o.v; } });
+    M.stufen = Object.fromEntries(L.REGIONEN.map(reg => [reg, [0, 1].map(seite => [0, 1].map(g => M.gegner[reg][seite].map((_, i) => i).sort((p, q) => w[[reg, seite, g, p]] - w[[reg, seite, g, q]])))]));
+  }
   const aufgaben = L.REGIONEN.flatMap(reg => liste(reg).map((x, i) => ({ reg, i, x }))), wert = {};
   await L.verteile(__filename, { M }, aufgaben, { fertig: o => { wert[o.reg + o.i] = o.v; } });
   const vor = {}; for (const reg of L.REGIONEN) vor[reg] = [0, 1, 2, 3].map(b => {
@@ -35,7 +40,11 @@ module.exports = { messen, schreib, kennung, gegner };
 if (!isMainThread) {
   const C = L.motor(), B = F.bauer({ HFH: C.HFH, D: C.D, regeln: C.regeln }, workerData.M);
   const G = L.PEAK && Object.fromEntries(L.REGIONEN.map(r => [r, [0, 1].map(b => B.gegner(r, b, 'voll').flat())]));   // Peak: gegen Gegner aller vier Stufen
-  if (L.PEAK) parentPort.on('message', ({ reg, i, x }) => { const p = B.spiele(reg, B.team(reg, x, () => 14), x.b, 0, MATCHES, G[reg][x.b]); parentPort.postMessage({ reg, i, v: p.reduce((a, v) => a + v, 0) / p.length }); });
+  const alle = {}, klein = (reg, b) => alle[reg + b] = alle[reg + b] || B.gegner(reg, b, 'kopie').flat();
+  if (L.PEAK) parentPort.on('message', ({ reg, i, x, gegner, seite, g }) => {
+    if (gegner) { const T = b => g ? klein(reg, b) : G[reg][b], p = B.spiele(reg, JSON.parse(T(1 - seite)[i]), seite, 0, 100, T(seite)); return parentPort.postMessage({ reg, seite, g, i, v: p.reduce((a, v) => a + v, 0) }); }
+    const p = B.spiele(reg, B.team(reg, x, () => 14), x.b, 0, MATCHES, G[reg][x.b]); parentPort.postMessage({ reg, i, v: p.reduce((a, v) => a + v, 0) / p.length });
+  });
   else parentPort.on('message', ({ reg, i, x }) => { const p = B.spielen(reg, B.team(reg, x, () => 14), x.b, 0, MATCHES); parentPort.postMessage({ reg, i, v: Math.log(p.reduce((a, v) => a + v, 0) / p.length + 1e6) }); });
 } else if (require.main === module) (async () => {
   const ziel = path.join(L.ROOT, L.DATEI), P = require(ziel), k = kennung();

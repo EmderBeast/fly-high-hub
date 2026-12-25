@@ -29,7 +29,11 @@ const erlaubt = (x, eigene) => { const alle = [...new Set([...x.s, ...x.e])].con
   const W = F.gewichte(M, 'gl');
   // ---- Paket
   ok(['gl', 'jp'].every(reg => da.every(i => M.aus[reg][i] && (M.aus[reg][i].B || K.pos[i] === 4)) && Object.values(M.haupt[reg]).every(h => [0, 1].every(b => (h[b] || []).length && h[b].every(v => M.pots[v[0]])))), 'jede Karte hat Potentials, jeder Hauptangreifer Angaben für Angriff und Abwehr');
-  const G = ['gl', 'jp'].flatMap(reg => [0, 1].map(s => M.gegner[reg][s])); ok(G.every(s => s.length === 4 && s.every(t => t.length >= 3)), 'vier Stufen Gegner je Region und Seite: ' + JSON.stringify(G.map(s => s.map(t => t.length))));
+  const G = ['gl', 'jp'].flatMap(reg => [0, 1].map(s => B.gegner(reg, s, 'kopie'))); ok(G.every(s => s.length === 4 && s.every(t => t.length >= 2)), 'vier Stufen Gegner je Region und Seite: ' + JSON.stringify(G.map(s => s.map(t => t.length))));
+  ok(M.gegner.gl.every(T => T.every(t => [...t.s, t.l, ...t.b].every(q => HFH.isGlobal(q[0])))), 'Gegner in Global: niemand, den es dort nicht gibt, auch nicht auf der Bank');
+  // Das Team aus der Liste spielt so, wie es dort steht: mit seinen Wechselzeiten und den Karten, die von der Bank helfen
+  const SV = require(path.join(ROOT, 'me/sparen.js')), alleGl = new Set(M.ids.filter(id => HFH.isGlobal(id))), lt = SV.strongest(g.HFHME, 'gl', id => alleGl.has(id)).heute.atk.r, lx = F.ausPeakListe(K, O, F.gewichte(M, 'gl'), new Uint8Array(M.ids.length).fill(5), M.bank.map(nr), 0, lt);
+  ok(lx && lx.x.length > 0 && lx.x.every(i => lt.bank.includes(M.ids[i])) && lt.subs.every(([n, raus, rein]) => lx.s.some((i, k) => M.ids[i] === raus && M.ids[lx.e[k]] === rein && lx.r[k] === n)), `Listen-Team mit Bank (${lx && lx.x.length}) und Wechseln ${JSON.stringify(lt.subs)}`);
   const mittel = L => L.reduce((a, v) => a + v, 0) / L.length, Agl = F.kader(K, KONTO.map(nr), M.bank.map(nr), M.haupt.gl, false);
   const auf = F.klettern(K, O, W, F.anfang(K, Agl, [...Agl.M][0], 0, F.zufall(1)), lv, Agl).x, st = [0, 3].map(s => mittel(B.spiele('gl', B.team('gl', auf, STAND), 0, 0, 60, B.gegner('gl', 0, 'kopie')[s]))); ok(st[0] > st[1], `einfache Gegner sind leichter als die stärksten: Abstand ${st.map(v => v.toFixed(1)).join(' gegen ')}`);
   // Neue Peak-Regeln oder neue Meta-Teams holt .github/workflows/finder.yml nach dem Merge ins Paket. Bis dahin ist das kein Fehler dieser Änderung
@@ -51,7 +55,7 @@ const erlaubt = (x, eigene) => { const alle = [...new Set([...x.s, ...x.e])].con
     await me.click(Q + `[data-fgeg="${k}"]`); await me.click(Q + '[data-fgo]'); await me.waitForSelector(Q + '[data-fstop]');
     ok(await me.locator('#finder [data-fgo]').isDisabled(), 'solange Peak sucht, wartet die Suche für den Club Contest');
     await me.waitForSelector(Q + '[data-fcc]', { timeout: 150000 }); const e = (await erg())[k[0]], t = await me.locator(Q).innerText(), x = e.x;
-    ok(erlaubt({ ...x, b, m: nr(x.m), s: x.s.map(nr), e: x.e.map(nr), li: nr(x.li), x: x.x.map(nr), z: [] }, new Set(KONTO.map(nr))) && wort.test(t) && await me.locator(Q + '.ffeld .fz').count() === 6, `${k}: ${Math.round(100 * e.quote)} % gegen Stufe ${e.stufe}, ${e.n} Matches, nur eigene Karten`);
+    ok(erlaubt({ ...x, b, m: nr(x.m), s: x.s.map(nr), e: x.e.map(nr), li: nr(x.li), x: x.x.map(nr), z: [] }, new Set([...KONTO, ...M.ids.filter(id => cards[id][1] === 'N')].map(nr))) && wort.test(t) && await me.locator(Q + '.ffeld .fz').count() === 6, `${k}: ${Math.round(100 * e.quote)} % gegen Stufe ${e.stufe}, ${e.n} Matches, nur eigene Karten (N zählt als vorhanden)`);
     ok(e.quoten.every(q => q.length === 4 && q.every(v => v >= 0 && v <= 1)) && await me.locator(Q + '.fstuf th[scope=col]').count() === 4, `${k}: Siegquote gegen vier Stufen ` + JSON.stringify(e.quoten));
     ok(!(await me.locator('#finder [data-fgo]').isDisabled()), 'danach ist die andere Suche wieder frei');
   }
@@ -61,7 +65,7 @@ const erlaubt = (x, eigene) => { const alle = [...new Set([...x.s, ...x.e])].con
   const x = (await erg()).a.x, X = { ...x, b: 0, m: nr(x.m), s: x.s.map(nr), e: x.e.map(nr), li: nr(x.li), x: x.x.map(nr), z: x.z.length ? [x.z[0], nr(x.z[1]), x.z[2]] : [] };
   await me.click(Q + '[data-fcc]'); const pk = await rahmen(/\/peak\//); await pk.waitForFunction(() => localStorage.getItem('peakh:on') && document.querySelector('.com-bar'), null, { timeout: 60000 });
   const dort = await p.evaluate(() => ({ t: JSON.parse(localStorage.getItem('peakh.mine')).t, alt: localStorage.getItem('peak.mine'), pool: localStorage.getItem('peakh.pool') })), TYP = { SP: 4, UR: 4, SSR: 8 };
-  const wir = B.team('gl', X, i => TYP[cards[M.ids[i]][1]] || 14, B.kontoWerte({}, id => KONTO.includes(id) ? { lv: 80 } : null)), gegner = B.gegner('gl', 0, 'kopie')[1];
+  const wir = B.team('gl', X, i => TYP[cards[M.ids[i]][1]] || 14), gegner = B.gegner('gl', 0, 'kopie')[1];
   ok(leute(dort.alt) === leute(EIGEN) && dort.pool === '"global"', 'das eigene Peak-Team dort bleibt, wie es war: ' + leute(dort.alt));
   ok(JSON.stringify([1, 2, 3, 4, 5, 6].map(k => dort.t.slots[k].id)) === JSON.stringify(x.s) && JSON.stringify(B.spiele('gl', dort.t, 0, 0, 30, gegner)) === JSON.stringify(B.spiele('gl', wir, 0, 0, 30, gegner)), 'im Peak-Simulator steht dasselbe Team: 30 Matches mit gleichen Startwerten enden gleich');
   ok(/Teamsuche/.test(await pk.locator('.com-bar').innerText()), 'die Leiste dort sagt, woher das Team kommt');

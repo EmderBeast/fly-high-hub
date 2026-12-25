@@ -13,6 +13,14 @@ concurrency: { group: team-finder, cancel-in-progress: false }
 jobs:
   build:
     runs-on: ubuntu-latest
+    # Nacheinander, jedes speichert für sich: Scheitert Peak, bleibt das fertige Paket für den Club Contest
+    strategy:
+      fail-fast: false
+      max-parallel: 1
+      matrix:
+        spiel: [cc, peak]
+    env:
+      SPIEL: ${{ matrix.spiel }}
     timeout-minutes: 340
     steps:
       - uses: actions/checkout@v4
@@ -28,15 +36,13 @@ jobs:
           node-version: 22
       - name: Vorlagen oder alles neu
         run: |
-          for SPIEL in cc peak; do
-            export SPIEL; s=0; node tools/me/finder/vorlagen.cjs --check || s=$?
-            if [ $s = 0 ]; then continue; fi
-            if [ $s = 2 ]; then node tools/me/finder/neu.cjs "$RUNNER_TEMP/finder-$SPIEL"; else node tools/me/finder/vorlagen.cjs; fi
-            if [ $SPIEL = cc ]; then node tools/me/finder-test.cjs; else node tools/me/finder-peak-test.cjs; fi
-          done
+          s=0; node tools/me/finder/vorlagen.cjs --check || s=$?
+          if [ $s = 0 ]; then exit 0; fi
+          if [ $s = 2 ]; then node tools/me/finder/neu.cjs "$RUNNER_TEMP/finder"; else node tools/me/finder/vorlagen.cjs; fi
+          if [ $SPIEL = cc ]; then node tools/me/finder-test.cjs; else node tools/me/finder-peak-test.cjs; fi
       - name: Speichern
         run: |
-          D="me/finder-modell.js me/finder-peak-modell.js tools/me/finder/ausruestung.json"
+          if [ $SPIEL = cc ]; then D="me/finder-modell.js tools/me/finder/ausruestung.json"; else D=me/finder-peak-modell.js; fi
           git add $D
           if git diff --cached --quiet; then echo "nichts geändert"; exit 0; fi
           mkdir -p "$RUNNER_TEMP/neu" && cp $D "$RUNNER_TEMP/neu/"
@@ -44,6 +50,6 @@ jobs:
             git -c user.name="github-actions[bot]" -c user.email="41898099+github-actions[bot]@users.noreply.github.com" commit -q -m "Daten der Teamsuche neu gebaut"
             git push && exit 0
             sleep 5; git fetch -q origin main && git reset -q --hard origin/main
-            cp "$RUNNER_TEMP/neu/"finder*.js me/; cp "$RUNNER_TEMP/neu/ausruestung.json" tools/me/finder/; git add $D
+            for f in $D; do cp "$RUNNER_TEMP/neu/$(basename $f)" $f; done; git add $D
             if git diff --cached --quiet; then exit 0; fi
           done; exit 1

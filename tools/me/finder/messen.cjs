@@ -12,7 +12,7 @@ if (!isMainThread) {
   const auf = {
     start: d => { const K = F.tabelle(L.cards, M.ids, PEAK); S = { K, O: F.plan(M.ids.length), W: F.gewichte(M, d.reg), A: F.kader(K, d.own, d.bank, M.haupt[d.reg], d.trick), d }; if (PEAK) S.stufen = B.gegner(d.reg, d.b, d.gegen); return 1; },
     // wie im Worker der Seite
-    stufe: ({ x, nimm }) => { if (nimm != null) { S.gegen = [...S.stufen[nimm], ...S.stufen[nimm ? nimm - 1 : 1]]; return nimm; } const t = bau(x || (auf.vorlagen({ n: 1 })[0] || auf.klettern({ m: [...S.A.M][0], seed: 1 })).x), v = S.stufen.map(G => Math.abs(B.spiele(S.d.reg, t, S.d.b, 0, 24, G).reduce((p, q) => p + q, 0))); return v.indexOf(Math.min(...v)); },
+    stufe: ({ x, nimm }) => { if (nimm != null) { S.gegen = [...S.stufen[nimm], ...S.stufen[nimm ? nimm - 1 : 1]]; return nimm; } const t = bau(x || (auf.vorlagen({ n: 1 })[0] || auf.klettern({ m: [...S.A.M][0], seed: 1 })).x), v = S.stufen.map(G => B.spiele(S.d.reg, t, S.d.b, 0, 30, G).reduce((p, q) => p + q, 0) / 30); return F.passt(v); },
     quote: ({ x, stufe, von = 900000, n }) => B.spiele(S.d.reg, bau(x), S.d.b, von, n, S.stufen[stufe]).filter(v => v > 0).length / n,
     vorlagen: ({ n }) => F.vorlagen(S.K, S.O, S.W, M, S.d.reg, S.d.b, S.d.lv, S.A, n),
     klettern: ({ x, m, seed }) => F.klettern(S.K, S.O, S.W, x || F.anfang(S.K, S.A, m, S.d.b, F.zufall(seed)), S.d.lv, S.A),
@@ -44,7 +44,7 @@ if (!isMainThread) {
     for (const c of bosse) {
       const b = +c, t0 = Date.now(); await allen({ reg, b, lv: k.lv, own: k.own, bank, trick, gegen: wer.startsWith('alles') ? 'voll' : 'kopie' });
       // Das Team, das die Seite ohne Suche zeigt (Liste der Bestteams mit Ersatz, me/sparen.js), spielt hier mit denselben Karten und derselben Ausrüstung
-      const heute = R0(reg, k.own.map(i => M.ids[i])), liste = PEAK ? heute[b ? 'def' : 'atk'].r : ((heute.cc.r || {}).boss || {})[F.BOSS[b][0]], lx = PEAK ? F.ausPeakListe(K, O, W, k.lv, b, liste) : F.ausListe(K, bank, b, liste);
+      const heute = R0(reg, k.own.map(i => M.ids[i])), liste = PEAK ? heute[b ? 'def' : 'atk'].r : ((heute.cc.r || {}).boss || {})[F.BOSS[b][0]], lx = PEAK ? F.ausPeakListe(K, O, W, k.lv, bank, b, liste) : F.ausListe(K, bank, b, liste);
       if (PEAK) { await peak(k, b, t0, lx); continue; }
       const E = await F.rennen({ dazu: lx ? [lx] : [], K, O, W, lv: k.lv, A: F.kader(K, k.own, bank, M.haupt[reg], trick), b, helfer, matches: +matches, seed: +process.env.SEED || 7 });
       console.log(F.BOSS[b].padEnd(8), (E.punkte / 1e6).toFixed(1) + ' M ±' + (100 * E.genau).toFixed(1) + ' %', '|', E.gespielt, 'Matches,', E.teams, 'Teams,', Math.round((Date.now() - t0) / 1000) + ' s\n   ' + zeig(E.x));
