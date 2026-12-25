@@ -127,7 +127,7 @@
     if (h.run && NR.every(p => T.slots[p])) simAndImprove(A, note);
     return true;
   }
-  const nrDa = (A, id) => { const c = A.ch(id), o = A.S.profiles.mine.own || {}, L = A.ownList(); if (!c || !/^[NR]$/.test(c.rarity) || [...(o.off || []), ...((L && L.off) || [])].map(Number).includes(id)) return false;
+  const nrDa = (A, id) => { const c = A.ch(id), o = A.S.profiles.mine.own || {}, L = A.ownList(); if (!c || !/^[NR]$/.test(c.rarity) || [...(o.off || []), ...((L && L.off) || [])].map(Number).includes(id) || (o.game && (o.gameRar || []).length >= 6)) return false;   // ein ganzes Konto aus dem Spiel weiß auch, welche N und R fehlen
     try { return (JSON.parse(localStorage.getItem('hfhme:prefs')) || {}).nr !== false; } catch (e) { return true; } };
   // Nur die Aufstellung: mk(id) macht aus einer Karte einen Spieler
   function plain(A, t, mk) {

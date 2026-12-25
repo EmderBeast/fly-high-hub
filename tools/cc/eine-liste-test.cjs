@@ -167,6 +167,7 @@ await c.close();
       const sechs = A1.slice(0, 6), mitN = await gib(h(sechs, NR)); ok(mitN === 'false,77,77,77', 'Foto mit N- und R-Karten: Es ist dein Team, mit deinen Leveln: ' + mitN);
       const fremd = await gib(h([1101, ...sechs.slice(0, 5)], [])); ok(fremd === 'true,80,77,77', 'eine Karte darin fehlt dir: Es bleibt Gast, und deine Karten spielen mit deinen Leveln: ' + fremd);
       await e.evaluate(id => { HFHBesitz.setze([id], true); HFHBesitz.setze([id], false); const o = JSON.parse(localStorage.getItem('hfh:own')); o.off = [id]; localStorage.setItem('hfh:own', JSON.stringify(o)); }, NR[0]); const ohneN = await gib(h(sechs, NR)); ok(/^true/.test(ohneN), 'hast du die N-Karte abgewählt, ist es wieder ein fremdes: ' + ohneN);
+      await e.evaluate(([ids, r]) => { const o = HFH.ccApi().S.profiles.mine.own; o.game = 5; o.gameRar = r; localStorage.setItem('hfh:own', JSON.stringify({ v: 1, t: 1, chars: ids, off: [], acc: 'a1' })); }, [A1, ['SP', 'UR', 'SSR', 'SR', 'R', 'N']]); const ganz = await gib(h(sechs, NR)); ok(/^true/.test(ganz), 'kommt dein Konto ganz aus dem Spiel, ist eine N-Karte, die dort fehlt, auch nicht deine: ' + ganz);
       ok(!d.fehler.length && !c.fehler.length, 'keine JavaScript-Fehler ' + c.fehler.concat(d.fehler).join(' ')); await d.close();
     }
   ];

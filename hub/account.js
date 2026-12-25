@@ -282,14 +282,14 @@
   // andere wartet in rest, bis der Simulator sie in ihren Account einträgt. b von vor dem 25.12.2026 = {chars: […]}, da stand noch nicht dabei, wessen Karten es sind
   const OWN = "hfh:own", owned = v => isObj(v) && Array.isArray(v.chars), says = v => { const o = {}; for (const [f, n] of [["off", 0], ["chars", 1]]) for (const id of isObj(v) && Array.isArray(v[f]) ? v[f] : []) o[id] = n; return o; };
   const lists = (v, acc) => { const o = {}; for (const id in v.rest || {}) o[id] = says(v.rest[id]); if (owned(v)) o[v.acc || acc] = says(v); return o; }, all = rec({}, rec({}, raw));
-  // seit = wann jemand die Karte angetippt hat (zeiten() in wiki/lib/besitz.js): von der Seite, deren Wahl gilt
+  // seit = wann jemand die Karte angetippt hat (zeiten() in wiki/lib/besitz.js): von der Seite, deren Wahl gilt. In rest steht es immer dabei, denn dort gibt es kein t
   const since = (v, q, acc, id, n) => { const s = (v.acc || acc) === q ? v : (v.rest || {})[q]; return s && says(s)[id] === n ? +(isObj(s.seit) ? s.seit[id] : s.t) || 0 : 0; };
-  const mine = { ok: isObj, d: v => [v.acc || "", lists(v, "")], m(b, x, y, c) {
+  const mine = { ok: isObj, d: v => { const s = [v.seit].concat(Object.keys(v.rest || {}).sort().map(q => v.rest[q].seit)); return [v.acc || "", lists(v, "")].concat(s.some(isObj) ? tiny(s) : []); }, m(b, x, y, c) {
     if (!owned(x) || !owned(y)) return owned(x) ? x : y;
     const [me, you] = c.mine ? [x, y] : [y, x]; if (!b && +y.t > +x.t) [x, y] = [y, x];   // beim ersten Login weiß nur die Liste selbst, welche die spätere ist
     const acc = me.acc || you.acc || "", was = !b ? b : Array.isArray(b) ? Object.assign({}, b[1], has(b[1], "") ? { [acc]: b[1][""] } : {}) : acc === (you.acc || acc) ? { [acc]: says(b) } : {};
     const o = all.m(was, lists(x, acc), lists(y, acc), c), to = has(o, acc) ? acc : you.acc || acc, rest = {}, n = Object.assign({}, you, me, { t: Math.max(+x.t || 0, +y.t || 0), acc: to, accT: to === me.acc ? me.accT : you.accT });
-    const put = (z, l, q) => { const seit = {}; for (const id in l) { const t = Math.max(since(x, q, acc, id, l[id]), since(y, q, acc, id, l[id])); if (t) seit[id] = t; } if (isObj(x.seit) || isObj(y.seit)) z.seit = seit; else delete z.seit; z.chars = []; const off = []; for (const id in l) (l[id] ? z.chars : off).push(+id); if (off.length || has(z, "off")) z.off = off; return z; };
+    const put = (z, l, q) => { const seit = {}; for (const id in l) { const t = Math.max(since(x, q, acc, id, l[id]), since(y, q, acc, id, l[id])); if (t) seit[id] = t; } z.chars = []; const off = []; for (const id in l) (l[id] ? z.chars : off).push(+id); if (off.length || has(z, "off")) z.off = off; if (z === n ? isObj(x.seit) || isObj(y.seit) : Object.keys(seit).length) z.seit = seit; else delete z.seit; return z; };
     for (const id in o) if (id !== to) rest[id] = put({}, o[id], id); put(n, o[to], to); if (!to) delete n.acc; if (Object.keys(rest).length) n.rest = rest; else delete n.rest; return n;
   } };
   // Heißt ein Account hier ab jetzt anders (ids aus ccPair), heißt er auch in „Meine Karten“ so
