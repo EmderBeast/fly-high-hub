@@ -195,3 +195,6 @@ details.more { margin-top: 6px; } details.more summary { cursor: pointer; color:
 }
 .me-alt { margin: 0; }
 @media (max-width: 760px), (pointer: coarse) { .me-alt .hz { min-height: 44px; } }   /* „Gemessen mit Simulator …“ lässt sich antippen, auch auf dem Tablet */
+/* „Warten oder ziehen?“ an jedem Banner (ratgeber in app.js) */
+.rat { margin: 8px 0; padding: 8px 12px; border-left: 3px solid var(--h-line-hi); border-radius: 6px; background: var(--h-card-hi); }
+.rat.ja { border-left-color: var(--h-good); }

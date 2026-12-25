@@ -591,6 +591,11 @@ window.HFH_JPCHG.params = {
     ["2026-12-10", "Deutlich schneller: CC-Simulator 12,3 → 7,3 MB, Wiki-Start 3 MB leichter", "Much faster: CC Simulator 12.3 → 7.3 MB, wiki start 3 MB lighter"]];
   // Neuigkeiten nur für die Startseite. Was in der Liste darüber dazukommt, schickt der Bot von selbst nach Discord (#hub-updates), das hier nicht
   const NEWS_SITE = [
+    ["2026-12-25", { de: "Warten oder ziehen? Unter „Banner-Wert“ steht jetzt an jedem Banner ein klarer Satz für dein Konto: „Ziehen“, „Dafür sparen“ oder „Warten“, mit Grund, für Club Contest und Peak",
+      en: "Wait or pull? “Banner worth” now has one clear sentence for your account at every banner: “Pull”, “Save for it” or “Wait”, with the reason, for Club Contest and Peak",
+      es: "¿Esperar o tirar? El valor de los banners muestra ahora en cada banner una frase clara para tu cuenta, con el motivo, para Club Contest y Peak",
+      fr: "Attendre ou tirer ? La valeur des bannières affiche maintenant pour chaque bannière une phrase claire pour ton compte, avec la raison, pour Club Contest et Peak",
+      pt: "Esperar ou puxar? O valor dos banners agora mostra em cada banner uma frase clara para a sua conta, com o motivo, para Club Contest e Peak" }],
     ["2026-12-25", { de: "Neu unter deinem Team aus der Teamsuche: „Welche neue Karte bringt hier am meisten?“ Jede SP und UR, die dir fehlt, bekommt mit einer Kopie ihr eigenes Team und spielt. Du siehst, wie viel sie dir wirklich bringt und ob gerade ein Banner mit ihr läuft, für Club Contest und Peak",
       en: "New below your team from the team search: “Which new card helps this team most?” Every SP and UR you are missing gets its own team with one copy and plays. You see how much it really gives you and whether its banner is live, for Club Contest and Peak",
       es: "Nuevo debajo de tu equipo de la búsqueda: qué carta nueva ayuda más. Cada SP y UR que te falta recibe su propio equipo con una copia y juega. Ves cuánto te aporta de verdad y si su banner está activo, para Club Contest y Peak",

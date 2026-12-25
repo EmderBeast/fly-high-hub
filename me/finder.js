@@ -16,6 +16,7 @@
   const mio = v => A.num(v / 1e6, v < 1e8 ? 1 : 0) + ' ' + T('Mio.', 'M');
 
   // ---------------------------------------------------------------- Einstellungen und gemerkte Ergebnisse
+  const SPUERBAR = PEAK ? .05 : .03;   // ab hier ist der Gewinn einer neuen Karte mehr als Zufall
   const mem = () => { const m = A.ls.get(KEY, null); return m && m.v === 1 ? m : { v: 1 }; };
   const merken = f => { const m = mem(); f(m); A.ls.set(KEY, m); };
   const mein = () => HFHBesitz.konto();   // „Mein Account“ im CC-Simulator (wiki/lib/besitz.js: der, zu dem die Karten gehören)
@@ -193,7 +194,7 @@
     const q = e.neuK, n = fehlend().length; if (!n) return '';
     const kopf = `<h3>${T('Welche neue Karte bringt hier am meisten?', 'Which new card helps this team most?')}</h3>${nfehler ? `<p class="warn small">${T('Das Ausrechnen ist abgebrochen', 'The calculation stopped')}: ${esc(nfehler)}</p>` : ''}`, knopf = `<button type="button" class="btn sm" data-fneu="1"${rechnet ? ' disabled' : ''}>${q ? '🔄 ' + T('Karten neu vergleichen', 'Compare cards again') : '✨ ' + T('Ausrechnen', 'Find out')}</button>`;
     if (!q) return `<section class="fneu">${kopf}<p class="small muted">${T(`Dir fehlen ${n} SP und UR. Jede kommt mit einer Kopie dazu, und das Team wird um sie herum neu gebaut. So siehst du, was sie dir wirklich bringt.`, `You are missing ${n} SP and UR. Each one joins with one copy and the team is rebuilt around it, so you see what it really does for you.`)}</p><div class="row">${knopf}<span class="small muted">${rechnet ? T('Erst wird die andere Suche fertig.', 'The other search has to finish first.') : T('Rechnet auf deinem Gerät, etwa eine Minute.', 'Runs on your device, about a minute.')}</span></div></section>`;
-    const gut = q.L.filter(z => z.d >= (PEAK ? .05 : .03)), zahl = z => PEAK ? T(`+${A.num(100 * z.d, 0)} Punkte`, `+${A.num(100 * z.d, 0)} points`) : `+${A.num(100 * z.d, 0)} %`, g = Math.max(...q.L.map(z => z.g));
+    const gut = q.L.filter(z => z.d >= SPUERBAR), zahl = z => PEAK ? T(`+${A.num(100 * z.d, 0)} Punkte`, `+${A.num(100 * z.d, 0)} points`) : `+${A.num(100 * z.d, 0)} %`, g = Math.max(...q.L.map(z => z.g));
     return `<section class="fneu">${kopf}${gut.length ? `<ol>${gut.slice(0, 5).map(z => { const wann = banner(z.id); return `<li>${A.pl(z.id)}<div><b>${zahl(z)}</b> ${PEAK ? `<span class="muted">${T('Siegquote', 'win rate')}</span>` : ''}${wann ? `<br><small class="fban">${wann}</small>` : ''}<details class="more"><summary>${T('Das Team mit dieser Karte', 'The team with this card')}</summary>${feld(z.x)}<p class="small muted">Libero: ${name(z.x.li)}${z.x.x.length ? ' · ' + T('hilft von der Bank', 'helps from the bench') + ': ' + z.x.x.map(name).join(', ') : ''}${z.x.m !== e.x.m ? ' · ' + (PEAK ? T('Coach stärkt', 'Coach boosts') : T('Hauptangreifer', 'Main scorer')) + ': ' + name(z.x.m) : ''}</p></details></div></li>`; }).join('')}</ol>`
       : `<p>${T('Gerade bringt keine einzelne Karte diesem Team spürbar mehr. Ausbauen lohnt sich hier mehr als ziehen.', 'Right now no single card makes this team noticeably stronger. Building up your cards pays off more than pulling.')}</p>`}
       <p class="small muted">${T(`Jede neue Karte mit einer Kopie, verglichen mit deinem besten Team ohne sie. ${q.zahl} Karten verglichen, am Ende ${A.num(q.n, 0)} frische Matches je Karte, Genauigkeit rund ±${A.num(100 * g, 0)} ${PEAK ? 'Punkte' : '%'}.`, `Each new card with one copy, compared with your best team without it. ${q.zahl} cards compared, ${A.num(q.n, 0)} fresh matches per card at the end, accurate to about ±${A.num(100 * g, 0)}${PEAK ? ' points' : '%'}.`)}</p><div class="row">${knopf}</div></section>`;
@@ -267,6 +268,9 @@
   function abbrechen() { const l = lauf || nlauf; lauf = nlauf = null; rechnet = null; l.weg = true; if (l.pool) l.pool.ende(); const f = window[PEAK ? 'HFHMeFinder' : 'HFHMePeakFinder']; if (f) f.los = false; malen(); andere(); }
   const andere = () => { const f = window[PEAK ? 'HFHMeFinder' : 'HFHMePeakFinder']; if (f) f.neu(); };   // der andere Kasten sperrt seinen Knopf, solange dieser rechnet
   window[NAME] = {
+    // Für andere Seiten („Banner-Wert“): Wie viel stärker wird ein Team mit dieser neuen Karte laut der letzten Suche? 0 = nichts oder nicht gesucht
+    gewinn(id, reg) { let m = null; try { m = JSON.parse(localStorage.getItem(KEY) || 'null'); } catch (e) { /* unlesbar */ }
+      return Math.max(0, ...Object.values((m && m[FACH + reg]) || {}).filter(e => e && e.neuK && !veraltet(e)).flatMap(e => e.neuK.L.filter(z => z.id === id && z.d >= SPUERBAR).map(z => z.d))); },
     neu: () => { if (!ort) return; malen(); if (window[NAME].los && !rechnet) { window[NAME].los = false; if (genug()) suchen(true); } },
     probe: null,   // {matches} für die Prüfung (tools/me/finder-test.cjs)
     los: false,    // true: beim nächsten zeig() gleich suchen (me/start.js: gerade die Karten eingetragen). Sucht der andere Kasten noch, geht es danach los

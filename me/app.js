@@ -296,9 +296,10 @@
     // Wer in den gemessenen Teams dieser Region steht, auch nur als Ersatz, ist hier gemessen, selbst wenn die Tierliste ihn noch nicht kennt
     const imTeam = new Set((D.cc.teams || []).filter(t => t[reg === 'jp' ? 'j' : 'v']).flatMap(t => [...t.s, ...t.b, t.li, ...Object.values(t.al).flatMap(a => a.filter((x, i) => !(i % 2)))]));
     const art = k => T(k, k.replace('-Auswahl', ' Select'));   // SP, UR, SP-Auswahl, UR-Auswahl
+    const rat = n ? ratgeber(O) : null;
     list.forEach(b => {
       const run = b[0] <= now, nm = (b[3] && (de ? b[3].de : b[3].en)) || b[2];
-      h += `<div class="ban${run ? ' now' : ''}"><h3><span class="pill ${run ? 'now' : 'soon'}">${run ? T('läuft', 'live') : inDays(days(b[0]))}</span>${esc(nm)}<span class="small muted">${esc(art(b[2]))} · ${fmtDate(b[0])} – ${fmtDate(b[1])}</span></h3>${b[2] === 'SP-Auswahl' ? `<p><button type="button" class="btn" data-go="#me/pick">☝️ ${T(`Welche der ${b[4].length} SP soll ich nehmen?`, `Which of the ${b[4].length} SPs should I pick?`)}</button></p>` : ''}<div class="list">`;
+      h += `<div class="ban${run ? ' now' : ''}"><h3><span class="pill ${run ? 'now' : 'soon'}">${run ? T('läuft', 'live') : inDays(days(b[0]))}</span>${esc(nm)}<span class="small muted">${esc(art(b[2]))} · ${fmtDate(b[0])} – ${fmtDate(b[1])}</span></h3>${b[2] === 'SP-Auswahl' ? `<p><button type="button" class="btn" data-go="#me/pick">☝️ ${T(`Welche der ${b[4].length} SP soll ich nehmen?`, `Which of the ${b[4].length} SPs should I pick?`)}</button></p>` : rat ? rat(b, run) : ''}<div class="list">`;
       b[4].forEach(id => {
         const c = card(id), g = gmap.cc.get(id), has = O.has(id), tl0 = (D.cc[reg] || []).find(x => x[0] === id);
         const tj = !tl0 && reg === 'gl' ? (D.cc.jp || []).find(x => x[0] === id) : null, tl = tl0 || tj;
@@ -316,6 +317,31 @@
     if (n) h += neuNote(reg);
     h += `<p class="small muted">${T('Release-Plan aus den Spieltabellen', 'Release plan from the game tables')} (${stand(D.rel.made)}). <a href="#" data-go="#wiki/banners">${T('Alle Banner', 'All banners')}</a></p>`;
     el.innerHTML = h + alt(n ? VER.cc : VER.rang, n && VER.pk);   // ohne Karten stehen hier nur die Ränge der Tierliste
+  }
+
+  // „Warten oder ziehen?“ (25.12.2026): ein Satz je Banner, aus demselben Plan wie „Worauf sparen?“, für CC und Peak getrennt. Keine eigene Rechnung daneben
+  function ratgeber(O) {
+    const I = saveInputs(); if (I.warte) { nachladen(); return null; }
+    const R = HFHSave.plan(D, I), plan = [['CC', R.cc.plan, c => c.cc], ['Peak', R.peak.plan, c => Math.max(c.pDef, c.pAtk)]], cand = new Map(R.cands.map(c => [c.id, c])), und = L => L.map(esc).join(T(' und ', ' and '));
+    return (b, run) => {
+      const neu = b[4].filter(id => !O.has(id)), satz = (art, kopf, text) => `<p class="rat ${art}"><b>${kopf}</b> ${text} <a href="#" data-go="#me/save">${T('Zum Plan', 'See the plan')}</a></p>`;
+      if (!neu.length) return `<p class="rat"><b>${T('Warten.', 'Wait.')}</b> ${b[4].length > 1 ? T('Du hast schon alle Karten daraus.', 'You already own every card in it.') : T('Du hast die Karte schon.', 'You already own the card.')}</p>`;
+      if (!neu.some(id => cand.has(id))) return '';
+      // [[CC, Karten], [Peak, Karten]] -> je Karte ein Eintrag: „Tendo WB für CC und Peak“
+      const je = (L, f) => { const m = new Map(); L.forEach(([t, ids]) => ids.forEach(id => m.set(id, [...(m.get(id) || []), t]))); return und([...m].map(([id, t]) => f(name(id), t.join(T(' und ', ' and ')), id))); };
+      const ja = plan.map(([t, p]) => [t, neu.filter(id => p.pick.includes(id))]);
+      if (ja.some(x => x[1].length)) return satz('ja', run ? T('Ziehen.', 'Pull.') : T('Dafür sparen.', 'Save for it.'), T('In deinem Plan: ', 'In your plan: ') + je(ja, (n, t) => T(`${n} für ${t}`, `${n} for ${t}`)) + '.');
+      // Die Teamsuche auf „Für dich“ kennt mehr Teams als der Plan: Hat sie mit der Karte ein deutlich stärkeres gefunden, steht das hier
+      const fund = [['CC', window.HFHMeFinder, d => `+${num(100 * d, 0)} %`], ['Peak', window.HFHMePeakFinder, d => T(`+${num(100 * d, 0)} Punkte Siegquote`, `+${num(100 * d, 0)} points win rate`)]]
+        .flatMap(([t, F, z]) => neu.map(id => [id, t, F && F.gewinn ? F.gewinn(id, P.reg) : 0, z])).filter(x => x[2] > 0).sort((x, y) => y[2] - x[2]).slice(0, 3);
+      if (fund.length) return satz('ja', T('Kann sich lohnen.', 'Can be worth it.'), T('Deine Teamsuche fand mit ', 'Your team search found a stronger team with ') + und(fund.map(([id, t, d, z]) => `${name(id)} (${t}: ${z(d)})`)) + T(' ein stärkeres Team. Im Plan steht die Karte nicht.', '. The card is not in your plan.'));
+      // nicht im Plan: Bringt sie trotzdem etwas, und wofür lohnt sich das Sparen mehr?
+      const gut = plan.map(([t, , wert]) => [t, neu.filter(id => cand.has(id) && wert(cand.get(id)) >= 1)]), hilft = gut.some(x => x[1].length), viele = new Set(gut.flatMap(x => x[1])).size > 1;
+      const vor = plan.map(([t, p]) => [t, p.pick.filter(id => cand.has(id) && !neu.includes(id)).slice(0, 1)]), besser = vor.some(x => x[1].length);
+      const lieber = besser && (run || hilft) ? T(' Mehr bringt dir ', ' You gain more from ') + je(vor, (n, t, id) => { const c = cand.get(id); return `${n} (${t}, ${c.live ? T('läuft', 'live now') : T('ab ', 'from ') + fmtDate(c.s)})`; }) + '.' : '';
+      return satz('', T('Warten.', 'Wait.'), (hilft ? je(gut, (n, t) => `${n} (${t})`) + (besser ? T(viele ? ' helfen dir zwar.' : ' hilft dir zwar.', ' would help you.') : T(viele ? ' helfen dir, dein Guthaben reicht aber noch nicht sicher.' : ' hilft dir, dein Guthaben reicht aber noch nicht sicher.', ' would help you, but your savings are not surely enough yet.'))
+        : T(neu.length > 1 ? 'Keine der Karten macht deine Teams spürbar stärker.' : 'Die Karte macht deine Teams nicht spürbar stärker.', neu.length > 1 ? 'None of the cards makes your teams noticeably stronger.' : 'The card does not make your teams noticeably stronger.')) + lieber);
+    };
   }
 
   // ---------------------------------------------------------------- Worauf sparen? (me/sparen.js, 15.12.2026)
