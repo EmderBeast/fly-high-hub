@@ -12,11 +12,11 @@
   const leute = t => [...new Set([...t.s, t.li, ...(t.bank || [])].filter(Boolean))].sort((a, b) => a - b);
   const stand = D => [D.cc.ver, D.cc.date, D.cc.team && D.cc.team.ver, D.cc.team && D.cc.team.date, D.peak.ver, D.peak.date].join('|');
 
-  // Was heute dasteht, klein genug zum Merken
-  function bild(D, U, u, now) {
+  // Was heute dasteht, klein genug zum Merken. o = eingetragene Karten, c = Karten, die wirklich zählen (mit dem Häkchen „N- und R-Karten“, ohne was in Global noch fehlt)
+  function bild(D, S, U, u, now) {
     const teams = {}; if (U.cc.best) for (const o in U.cc.best.boss) teams[o] = leute(U.cc.best.boss[o]);
     for (const k of ['def', 'atk']) if (U[k].best) teams[k] = leute(U[k].best);
-    return { t: +now, o: [...u.alle].sort((a, b) => a - b), v: { cc: wert(U, 'cc'), def: wert(U, 'def'), atk: wert(U, 'atk') }, teams, s: stand(D) };
+    return { t: +now, o: [...u.alle].sort((a, b) => a - b), c: [...S.zaehlt(D, u.reg, u.O, now)].sort((a, b) => a - b), v: { cc: wert(U, 'cc'), def: wert(U, 'def'), atk: wert(U, 'atk') }, teams, s: stand(D) };
   }
 
   // Karten, die seit dem letzten Besuch in dieser Region erschienen sind, neueste zuerst
@@ -28,12 +28,10 @@
 
   // null = nichts, was man wissen müsste. u = {reg, O, alle, nr}; alt = bild() von damals; U = Übersicht mit den Karten von heute
   function vergleich(D, S, alt, u, U, now) {
-    now = now || new Date(); if (!alt || !alt.v) return null;
-    // Mit dem Häkchen „N- und R-Karten“ zählten diese Karten schon vorher, auch ohne dass sie jemand antippt
-    const zaehltEh = id => u.nr && /^[NR]$/.test((D.cards[id] || [])[1]), vorher = new Set(alt.o), dazu = [...u.alle].filter(id => !vorher.has(id) && !zaehltEh(id)), weg = alt.o.filter(id => !u.alle.has(id));
-    // Was damals zählte, mit den Daten von heute. Eine Karte, die erst seitdem in Global erschienen ist, zählte noch nicht, auch wenn sie schon eingetragen war
-    const frisch = erschienen(D, S, u.reg, alt.t, now), erst = u.reg === 'jp' ? [] : frisch.filter(id => u.O.has(id) && !dazu.includes(id));
-    const O0 = new Set([...u.O].filter(id => !dazu.includes(id) && !erst.includes(id)).concat(weg)), U0 = dazu.length || weg.length || erst.length ? S.overview(D, u.reg, O0, now) : U;
+    now = now || new Date(); if (!alt || !alt.v || !alt.c) return null;
+    const heute = bild(D, S, U, u, now), vorher = new Set(alt.o.concat(alt.c)), dazu = heute.o.filter(id => !vorher.has(id)), frisch = erschienen(D, S, u.reg, alt.t, now);
+    // Was damals zählte, mit den Daten von heute
+    const U0 = alt.c.join() === heute.c.join() ? U : S.overview(D, u.reg, new Set(alt.c), now);
     const zeilen = {};
     for (const k of ['cc', 'def', 'atk']) {
       const vor = alt.v[k] || 0, mitte = wert(U0, k), jetzt = wert(U, k), daten = mitte - vor, karten = jetzt - mitte;
@@ -41,14 +39,14 @@
       zeilen[k] = { vor, mitte, jetzt, daten: Math.abs(daten) >= SPUER[k] ? daten : 0, karten: Math.abs(karten) >= SPUER[k] ? karten : 0 };
     }
     // Andere Aufstellung? Nur wo sich auch die Zahl geändert hat: Zwei gleich gute Teams zu tauschen, ist keine Nachricht
-    const neu = bild(D, U, u, now).teams, teams = [];
+    const neu = heute.teams, teams = [];
     for (const o in neu) { const a = (alt.teams || {})[o], k = o === 'def' || o === 'atk' ? o : 'cc'; if (!a || !zeilen[k]) continue;
       const rein = neu[o].filter(id => !a.includes(id)), raus = a.filter(id => !neu[o].includes(id)); if (rein.length || raus.length) teams.push({ o, rein, raus }); }
     // Was bringt eine neu erschienene Karte? Dieselben Zahlen wie bei „Diese Karte bringt dir am meisten“
     const plus = (k, id) => { const g = (U[k].gains || []).find(x => x.id === id); return g ? { d: g.d, erst: !U[k].best, v: g.v } : null; };
     const raus = frisch.map(id => ({ id, da: u.alle.has(id), cc: plus('cc', id), def: plus('def', id), atk: plus('atk', id) }));
     if (!raus.length && !Object.keys(zeilen).length) return null;
-    return { t: alt.t, dazu, weg, zeilen, teams, raus, daten: stand(D) !== alt.s };
+    return { t: alt.t, dazu, zeilen, teams, raus, daten: stand(D) !== alt.s };
   }
 
   const kern = { bild, vergleich, erschienen, stand };
@@ -62,14 +60,14 @@
   let letzte = null;   // [Schlüssel, bild von jetzt] für „Alles klar“
 
   function kasten(A, u) {
-    const { D } = A, U = u.pk, now = new Date(), key = [u.reg, u.nr ? 1 : 0, u.wer || ''].join('|'), j = lies(), alt = j[key], neu = bild(D, U, u, now);
+    const { D } = A, S = HFHSave, U = u.pk, now = new Date(), key = [u.reg, u.nr ? 1 : 0, u.wer || ''].join('|'), j = lies(), neu = bild(D, S, U, u, now); let alt = j[key];
+    if (alt && alt.g && now - alt.g > BLEIBT) alt = alt.n;   // einen Tag lang stand es da. Weiter geht es mit dem Stand, der dabei zu sehen war
     letzte = [key, neu];
-    let v = null; try { v = vergleich(D, HFHSave, alt, u, U, now); } catch (e) { console.warn('seit', e); }
+    let v = null; try { v = vergleich(D, S, alt, u, U, now); } catch (e) { console.warn('seit', e); }
     // Wer gerade Karten einträgt, weiß das selbst. Gezeigt wird es erst beim nächsten Besuch, außer es gibt auch neue Teams oder Karten
     if (v && !v.daten && !v.raus.length && now - alt.t < JUNG && !alt.g) return '';   // der alte Stand bleibt, sonst käme es nie
-    if (v && alt.g && now - alt.g > BLEIBT) v = null;   // einen Tag lang stand es da
     if (!v) { if (zuSehen()) { j[key] = neu; schreib(j); } return ''; }
-    if (!alt.g && zuSehen()) { alt.g = +now; schreib(j); }
+    if (zuSehen()) { j[key] = Object.assign({}, alt, { g: alt.g || +now, n: neu }); schreib(j); }
     return html(A, v);
   }
 

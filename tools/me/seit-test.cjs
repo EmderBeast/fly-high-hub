@@ -9,7 +9,7 @@ const w = {}; w.window = w; vm.runInNewContext(fs.readFileSync(path.join(ROOT, '
 let bad = 0; const ok = (c, t) => { if (!c) bad++; console.log((c ? 'ok     ' : 'FEHLER ') + t); }, TAG = 864e5;
 const NOW = new Date(D.peak.date + 'T12:00:00Z'), alle = Object.keys(D.cards).map(Number), gl = [...S.zaehlt(D, 'gl', new Set(alle), NOW)];
 const u = (ids, reg = 'gl') => ({ reg, O: new Set(ids), alle: new Set(ids), nr: 0 }), ov = (x, now = NOW) => S.overview(D, x.reg, x.O, now);
-const damals = (x, tage, tu) => { const b = JSON.parse(JSON.stringify(K.bild(D, ov(x), x, new Date(NOW - tage * TAG)))); if (tu) tu(b); return b; };
+const damals = (x, tage, tu) => { const b = JSON.parse(JSON.stringify(K.bild(D, S, ov(x), x, new Date(NOW - tage * TAG)))); if (tu) tu(b); return b; };
 // Konto: alle Karten, die es seit 60 Tagen gibt, ohne die Hauptangreifer der stärksten Teams
 const alt60 = [...S.zaehlt(D, 'gl', new Set(alle), new Date(NOW - 60 * TAG))], voll = ov(u(gl)), haupt = new Set(Object.values(voll.cc.best.boss).map(b => b.main));
 const klein = u(alt60.filter(id => !haupt.has(id))), gross = u([...klein.alle, ...haupt]);
@@ -23,7 +23,7 @@ const klein = u(alt60.filter(id => !haupt.has(id))), gross = u([...klein.alle, .
   ok(z && z.karten === 0 && Math.abs(z.daten + 9) < 1e-9 && v.daten, 'Neue Bestteams bei gleichen Karten: der Rückgang kommt ganz von den Daten'); }
 { const v = K.vergleich(D, S, damals(klein, 3, b => { b.v.cc -= 5; b.s = 'alt'; }), gross, ov(gross), NOW), z = v && v.zeilen.cc;
   ok(z && Math.abs(z.daten - 5) < 1e-9 && z.karten > 1 && Math.abs(z.vor + z.daten + z.karten - z.jetzt) < 1e-9, 'Beides zusammen: die zwei Teile ergeben genau den Unterschied'); }
-{ const v = K.vergleich(D, S, damals(gross, 3), klein, ov(klein), NOW); ok(v && v.zeilen.cc.karten < -1 && v.weg.length === haupt.size && !v.dazu.length, 'Abgewählte Karten: die Zahl sinkt durch die Karten'); }
+{ const v = K.vergleich(D, S, damals(gross, 3), klein, ov(klein), NOW); ok(v && v.zeilen.cc.karten < -1 && !v.dazu.length, 'Abgewählte Karten: die Zahl sinkt durch die Karten'); }
 { const wenig = u(alt60.slice(0, 3)), v = K.vergleich(D, S, damals(wenig, 3), gross, ov(gross), NOW), U = ov(wenig); ok(U.cc.best || (v && v.zeilen.cc.vor === 0 && v.zeilen.cc.jetzt > 0), 'Vorher kein Team, jetzt eins'); }
 for (const reg of ['gl', 'jp']) { const x = u(klein.alle, reg), v = K.vergleich(D, S, damals(x, 45), x, ov(x), NOW), i = reg === 'jp' ? 2 : 1, tag = n => new Date(NOW - n * TAG).toISOString().slice(0, 10);
   const soll = D.rel.chars.filter(c => c[i] && c[i].slice(0, 10) > tag(45) && Date.parse(c[i]) <= +NOW && D.cards[c[0]]).map(c => c[0]), ist = (v ? v.raus : []).map(r => r.id);
@@ -32,9 +32,13 @@ for (const reg of ['gl', 'jp']) { const x = u(klein.alle, reg), v = K.vergleich(
 { // Häkchen „N- und R-Karten“: Wer eine davon antippt, hat nichts Neues, sie zählte schon
   const nr = alle.filter(id => /^[NR]$/.test(D.cards[id][1])), ohne = klein.alle.size ? [...klein.alle].filter(id => !nr.includes(id)) : [], mit = (a) => ({ reg: 'gl', O: new Set([...a, ...nr]), alle: new Set(a), nr: 1 }), a = mit(ohne), b = mit([...ohne, ...nr]);
   ok(nr.length > 20 && K.vergleich(D, S, damals(a, .01), b, ov(b), NOW) === null, 'N- und R-Karten angetippt, die durch das Häkchen schon zählten: keine Nachricht'); }
+{ // … außer sie war abgewählt: Dann kommt der Unterschied von ihr, nicht von neuen Daten
+  const nr = alle.filter(id => /^[NR]$/.test(D.cards[id][1])), hoch = [...klein.alle].filter(id => !nr.includes(id)).filter((id, i) => i % 4 === 0), mit = weg => ({ reg: 'gl', O: new Set([...hoch, ...nr].filter(id => !weg.includes(id))), alle: new Set(hoch), nr: 1 });
+  const x = mit(nr), y = mit([]), v = K.vergleich(D, S, damals(x, 3), y, ov(y), NOW), z = v ? Object.values(v.zeilen) : [], r = K.vergleich(D, S, damals(y, 3), x, ov(x), NOW), q = r ? Object.values(r.zeilen) : [];
+  ok(z.length && z.every(l => l.karten > 0 && !l.daten) && q.length === z.length && q.every(l => l.karten < 0 && !l.daten), 'Abgewählte N- und R-Karten zurückgeholt oder weggenommen: das zählt zu den Karten'); }
 { // Eine eingetragene Karte, die erst seitdem in Global erschien, macht das Team stärker: das kommt von der Karte, nicht von neuen Daten
   const neu = D.rel.chars.filter(c => c[1] && Date.parse(c[1]) <= +NOW && Date.parse(c[1]) > NOW - 90 * TAG && D.cards[c[0]]).map(c => c[0]); let gut = 0;
-  for (const id of neu) { const x = u([...klein.alle].filter(y => !neu.includes(y)).concat(id)), t = new Date(Date.parse(D.rel.chars.find(c => c[0] === id)[1]) - TAG), tage = (NOW - t) / TAG, b = JSON.parse(JSON.stringify(K.bild(D, ov(x, t), x, t))), v = K.vergleich(D, S, b, x, ov(x), NOW), z = v && v.zeilen.cc; if (z && z.karten > 1) { gut++; if (z.daten) gut = -99; } }
+  for (const id of neu) { const x = u([...klein.alle].filter(y => !neu.includes(y)).concat(id)), t = new Date(Date.parse(D.rel.chars.find(c => c[0] === id)[1]) - TAG), tage = (NOW - t) / TAG, b = JSON.parse(JSON.stringify(K.bild(D, S, ov(x, t), x, t))), v = K.vergleich(D, S, b, x, ov(x), NOW), z = v && v.zeilen.cc; if (z && z.karten > 1) { gut++; if (z.daten) gut = -99; } }
   ok(gut > 0, `Eingetragen, bevor sie in Global da war: Gewinn zählt zu den Karten (${gut} von ${neu.length} Karten mit Gewinn)`); }
 
 let chromium; try { ({ chromium } = require('playwright')); } catch (e) { console.log('UEBERSPRUNGEN: Playwright fehlt'); process.exit(bad ? 1 : 0); }
@@ -59,7 +63,8 @@ const srv = http.createServer((q, r) => { let p = decodeURIComponent(q.url.split
       if (process.env.BILD) { await p.waitForTimeout(600); await p.screenshot({ path: `${process.env.BILD}-${br}.png` }); await p.locator('.seit summary').click().catch(() => {}); await p.locator('.seit').screenshot({ path: `${process.env.BILD}-${br}-k.png` }); }
       s = await auf(); ok(s.t, lang + ': beim Neuladen steht er noch da');
       await p.click('[data-seit]'); ok(!await p.locator('.seit').count(), lang + ': „Alles klar“ schließt ihn'); s = await auf(); ok(!s.t, lang + ': danach bleibt er weg');
-      await setz([...gross.alle], { 'gl|1|': damals(klein, 45, b => { b.g = +NOW - 2 * TAG; }) }); s = await auf(); ok(!s.t && !s.j['gl|1|'].g, lang + ': einen Tag nach dem ersten Zeigen verschwindet er von selbst');
+      const jetzt = s.j['gl|1|']; await setz([...gross.alle], { 'gl|1|': Object.assign(damals(klein, 45), { g: +NOW - 2 * TAG, n: jetzt }) }); s = await auf(); ok(!s.t && !s.j['gl|1|'].g, lang + ': einen Tag nach dem ersten Zeigen verschwindet er von selbst');
+      await setz([...gross.alle], { 'gl|1|': Object.assign(damals(klein, 45), { g: +NOW - 7 * TAG, n: damals(klein, 7) }) }); s = await auf(); ok(s.t && s.j['gl|1|'].t === NOW - 7 * TAG, lang + ': was nach dem letzten Zeigen kam, steht beim nächsten Besuch da, auch ohne „Alles klar“');
       ok(!err.length, lang + ': keine Fehler' + (err[0] ? ' ' + err[0] : '')); await c.close();
     }
   } finally { await b.close(); srv.close(); }
