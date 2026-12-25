@@ -8,6 +8,7 @@ Ohne Login ändert sich nichts: alles bleibt wie bisher nur im Browser.
 | Datei | Aufgabe |
 |---|---|
 | `functions/api/acct/[[path]].js` | Cloudflare Pages Function unter `/api/acct/…`: Login, Sitzung, Speichern, Export, Sicherungen, Löschen. Legt die Tabellen in D1 selbst an. |
+| `chat-api/konto.js` | die eine Stelle, die jede Tabelle mit Daten von Personen kennt: alles löschen (`wipe`) und alles herausgeben (`head`, `page`, `piece`). |
 | `hub/login.js` | Browser: der Konto-Knopf oben. Das lädt jeder Besucher, darum bleibt es klein. Es holt `hub/account.js` und `hub/android-sync.js`, sobald sie jemand braucht: sofort, wenn das Gerät schon angemeldet war, sonst beim Tippen auf den Knopf, bei `#account` und wenn die Android-App einen Mitschnitt übergibt. |
 | `hub/account.js` | Browser: Konto-Fenster (`#account`), Abgleich des localStorage. |
 | `tools/acct/abgleich-…-test`, `erst-test.mjs` | Tests des Abgleichs: `dienst` nur der Dienst, `vereinigen` was beim Zusammenführen herauskommt, `geraete` mehrere Geräte und Tabs, `zufall` dieselben mit Zufallsläufen (nachgebaute Browser, darum schnell), `fenster`, `tabs` und `gleichzeitig` echte Browserfenster, `erst-test.mjs` der erste Login. |
@@ -15,6 +16,8 @@ Ohne Login ändert sich nichts: alles bleibt wie bisher nur im Browser.
 | `hub/account.css` | Aussehen (wie das Fenster „Anpassen“). |
 | `hub/shell.js` | wartet beim Start kurz auf den ersten Abgleich (nur wenn das Gerät angemeldet war) und lädt die Apps neu, wenn Daten von einem anderen Gerät kommen. |
 | `tools/acct/e2e.cjs`, `mock-discord.cjs` | Test mit zwei „Geräten“ und einem Test-Discord. |
+| `tools/acct/loeschen-test.mjs`, `export-test.mjs`, `export-seite-test.mjs`, `export-legal-test.mjs` | Löschen, Herunterladen, das Konto-Fenster dazu und die Zusagen auf `/legal/`. Laufen mit `node tools/smoke/alle.cjs acct` von selbst mit. |
+| `tools/acct/konto-daten.mjs`, `loeschen-echt.mjs` | die Leute für diese Tests (Anna, Bodo, Zoe benutzen über die echten Dienste alles) und dieselbe Prüfung in der echten Cloudflare-Laufzeit. |
 
 **Was mitläuft:** alle localStorage-Schlüssel, die mit `hfh`, `peak.` oder `pk-pts-` anfangen (Meine Karten, CC-Simulator mit Teams/Profilen/Konten/Inventar, Peak, Team Builder, Rechner, Pull-Planer, Codes, Anpassen, Sprache, Profi-Ansicht). Nicht: `hfh:acct…` (Abgleich-Zustand des Geräts), `hfh:scan:handoff` (Übergabe Scanner→CC), `hfh3in1:*` (zuletzt offener Tab), `hfhchat:*`. Neue Daten einer App laufen automatisch mit, wenn ihr Schlüssel so anfängt.
 
@@ -44,7 +47,15 @@ Ohne Login ändert sich nichts: alles bleibt wie bisher nur im Browser.
 
 **Zwei Konten im selben Browser:** Jede Anfrage nennt das Konto, das die Seite zeigt (`uid`). Hat sich in einem anderen Tab inzwischen jemand anders angemeldet, antwortet der Dienst 409 `other_account`, nichts passiert, und das Fenster zeigt das andere Konto. Die offenen Apps der anderen Tabs laden gleich neu. Bis dahin nimmt der Hub von ihnen nichts mehr an, denn sie zeigen noch den Stand des vorigen Kontos. Das Zeichen dafür ist die Zeit vorn in `hfh:acct:way`. Sie steht als `line` auch im Abgleich-Zustand (`hfh:acct:2` und `hfh:acct`): Ein Zustand, der noch zur Anmeldung davor gehört, gilt nicht. `hfh:acct:2` wird bei so einem Wechsel zuletzt geschrieben: Dann ist alles da. Bricht der Wechsel mittendrin ab (Tab geschlossen), holt ihn ein offener oder der nächste Tab nach. Wem gehört, was dann hier steht, weiß niemand mehr sicher: Es fragt wie bei einem anderen Konto, und bei „Mit den Daten meines Kontos“ ist weg, was seitdem nur in diesem Browser geändert wurde. Dafür muss der Browser genau in diesem Augenblick abstürzen. Passt der Zustand nicht mehr in den Speicher, gilt der kurze (`hfh:acct`), für den der lange Platz macht.
 
-**Grenzen:** 1 MB je Eintrag, 10 MB je Konto. Was größer als 1 MB ist, bleibt in diesem Browser und liegt mit in den Sicherungen. Sitzung 180 Tage (verlängert sich bei Benutzung). Gespeichert werden Discord-ID, Anzeigename, Avatar-Kennung und die Hub-Daten. Kein Passwort, keine E-Mail, kein Discord-Token.
+**Grenzen:** 1 MB je Eintrag, 10 MB je Konto. Was größer als 1 MB ist, bleibt in diesem Browser und liegt mit in den Sicherungen. Sitzung 180 Tage (verlängert sich bei Benutzung). Dieser Dienst speichert Discord-ID, Anzeigename, Avatar-Kennung und die Hub-Daten. Kein Passwort, keine E-Mail, kein Discord-Token. Was Client, App, Community und Bot dazu speichern, steht in `chat-api/konto.js` und für alle verständlich auf `/legal/`.
+
+## Konto löschen und Daten herunterladen (23.12.2026)
+
+- **Löschen** (`POST /api/acct/delete`): erst lesen, welche Tabellen und Spalten es gibt, dann alles in einem einzigen `db.batch()`. Das ist ganz oder gar nicht und zählt bei Cloudflare als eine Abfrage (kostenloser Tarif: 50 je Aufruf). Geht etwas schief, antwortet der Dienst mit `500 {"error":"not_deleted"}`, es ist noch alles da, und man bleibt angemeldet und kann es noch einmal versuchen. 25 Sekunden später läuft dasselbe noch einmal für Anfragen, die beim Löschen gerade noch unterwegs waren. Hat sich die Person inzwischen neu angemeldet, passiert dabei nichts.
+- **Die Zähler für die Tageslimits gelten bis zum Ende des Tages weiter,** auch wenn man sich gleich neu anmeldet. Danach löscht `chat-api/limit.js` sie.
+- **Was anderen gehört, bleibt:** Ein Club geht samt Namen an ein anderes Mitglied, der Platz in der Bestenliste an den neuen Besitzer des Spielkontos, und an Beiträgen anderer ändern sich nur die Zähler, wo die Person geantwortet hatte. Vorschläge an Emder bleiben ohne Namen und Konto stehen.
+- **Herunterladen** (`GET /api/acct/export`): `?list=1` liefert alle kleinen Tabellen und eine Liste der Seiten und Dateien, `?t=…&a=…&b=…` eine Seite, `?f=…&n=…` ein Stück einer Datei (Sicherungen, Mitschnitte, Bilder). So bleibt jeder Aufruf klein, auch bei einem vollen Konto. `hub/account.js` setzt daraus eine Datei zusammen. Schlüssel, Prüfwerte von Anmeldungen und Daten anderer stehen nicht darin. Am Tag darf ein Konto dafür höchstens 200.000 Zeilen der Datenbank für die Listen ansehen und 200.000 für die Teile, danach kommt `429 {"error":"limit"}`.
+- **Neue Tabelle mit Daten von Leuten?** `loeschen-test.mjs` findet jedes `CREATE TABLE` in `functions/` und `chat-api/` und bleibt rot, bis die Tabelle in `chat-api/konto.js` steht (oben dort steht, in welche Liste) und in `konto-daten.mjs` benutzt wird. Danach die Texte auf `/legal/` nachziehen, `export-legal-test.mjs` vergleicht dort Fristen, Knöpfe und Cookies mit dem Code.
 
 **Nur auf fly-high-hub.pages.dev:** Die Worker-Adresse (workers.dev) hat keine Functions. Dort führt der Knopf zur Hauptadresse.
 
@@ -78,3 +89,19 @@ node tools/acct/e2e.cjs http://127.0.0.1:8788 shots/
 ```
 
 `DISCORD_API_BASE` wirkt nur mit einer localhost-Adresse, online also nie.
+
+Löschen und Herunterladen in derselben Laufzeit prüfen, mit einem Ausfall mitten im Löschen. Die Kopie bekommt dafür einen offenen Zugang zur Test-Datenbank, darum nie ins Repo und nie online:
+
+```bash
+node tools/acct/loeschen-echt.mjs --kopie <Kopie ohne .git und wrangler.jsonc>
+# wrangler pages dev wie oben, dazu:
+#   --binding HFH_BOT_KEY=kkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkk CLIENT_ADMINS=d999999999999999999 CAP_ADMINS=d999999999999999999 HELP_STABLE=1.2.60 TESTS_VERIFY=0
+#   ANTHROPIC_API_KEY=test ANTHROPIC_API_BASE=<Test-KI auf diesem Rechner>
+node --no-warnings tools/acct/loeschen-echt.mjs http://127.0.0.1:8788
+```
+
+Passt der Code zu den Tabellen, die es online wirklich gibt? Vor einer Änderung an `chat-api/konto.js` einmal prüfen. Dafür reichen Namen und Spalten, Daten von Leuten braucht es nicht: die Antwort auf `SELECT name, sql FROM sqlite_master WHERE type = 'table'` als JSON speichern (so, wie `wrangler d1 execute --json` sie ausgibt), dann
+
+```bash
+node --no-warnings tools/acct/loeschen-echt.mjs --tabellen <Datei>
+```

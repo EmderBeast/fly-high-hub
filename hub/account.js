@@ -366,16 +366,21 @@
     de: {
       btn: "Login", title: "Dein Konto", login: "Mit Discord anmelden", why: "Melde dich an, dann sind deine Karten, Teams und Einstellungen auf jedem Gerät gleich: am PC, am Handy und im Browser deiner Wahl.",
       what: "Was mitläuft: Meine Karten und Team-Scanner, CC-Simulator (Teams, Profile, Konten, Inventar), Peak (Inventar, Teams), Team Builder, Diamanten-, Gacha- und Pull-Planer, Codes-Häkchen, Anpassen, Sprache und Profi-Ansicht.",
-      privacy: "Gespeichert werden nur deine Discord-ID, dein Anzeigename, dein Avatar und deine Hub-Daten. Kein Passwort, keine E-Mail. Du kannst alles jederzeit exportieren oder löschen. <a href=\"/legal/#privacy\" target=\"_blank\" rel=\"noopener\">Datenschutz</a>",
+      privacy: "Gespeichert werden deine Discord-ID, dein Anzeigename, dein Avatar und deine Hub-Daten, dazu alles, was du im HFH Client, im Chat, in der Community oder mit dem Bot einträgst und hochlädst. Kein Passwort, keine E-Mail. Du kannst jederzeit alles herunterladen oder löschen. <a href=\"/legal/#privacy\" target=\"_blank\" rel=\"noopener\">Datenschutz</a>",
       without: "Ohne Login bleibt alles wie bisher nur in diesem Browser.", whyS: "Freiwillig: dann sind deine Karten und Teams auf jedem Gerät da.",
       off: "Konten sind auf dieser Seite noch nicht eingeschaltet.", other: "Login gibt es auf der Hauptadresse:",
       cut: "Dein Konto ist gerade nicht erreichbar.", cutOffline: "Du bist gerade offline.", cutKeep: "Was du hier änderst, bleibt in diesem Browser und wird abgeglichen, sobald es wieder geht.",
-      cutLogin: "Zum Anmelden brauchst du eine Verbindung.", retry: "Noch einmal versuchen", state: "Status der Dienste", limit: h => `Für heute hat der Hub sein Tageslimit erreicht. Ab ${h} Uhr geht es wieder.`,
+      cutLogin: "Zum Anmelden brauchst du eine Verbindung.", retry: "Noch einmal versuchen", state: "Status der Dienste", limit: h => `Für heute hat der Hub sein Tageslimit erreicht. Ab ${h} Uhr geht es wieder.`, much: h => `Das geht nur ein paar Mal am Tag. Ab ${h} Uhr geht es wieder.`,
       hi: n => `Angemeldet als <b>${n}</b>`, synced: t => `Zuletzt abgeglichen: ${t}`, never: "Noch nicht abgeglichen", items: (n, kb) => `${n} gespeicherte Einträge (${kb} KB)`,
       syncNow: "Jetzt abgleichen", syncing: "Gleiche ab …", ok: "Alles abgeglichen.", fail: "Abgleich fehlgeschlagen. Versuche es später noch einmal.", stay: "Abmelden hat nicht geklappt, du bist noch angemeldet. Prüf deine Verbindung und versuch es noch einmal.",
-      export: "Daten exportieren (JSON)", import: "Aus Datei laden", importOk: n => `${n} Einträge aus der Datei übernommen.`, importBad: "Diese Datei ist kein Fly-High-Hub-Export.",
+      export: "Meine Daten herunterladen", exporting: (n, all) => all ? `Deine Datei wird zusammengestellt: ${n} von ${all} Teilen …` : "Deine Datei wird zusammengestellt …",
+      exported: "Fertig, die Datei ist gespeichert. Darin steht alles, was zu deinem Konto gespeichert ist, auch deine privaten Nachrichten. Gib sie nicht weiter.", exportFail: "Das hat nicht geklappt, es wurde keine Datei gespeichert.", later: "Versuche es später noch einmal.",
+      exportApp: "In der App lässt sich keine Datei speichern. Öffne fly-high-hub.pages.dev im Browser, melde dich dort an und lade deine Daten dort herunter.", import: "Aus Datei laden", importOk: n => `${n} Einträge aus der Datei übernommen.`, importBad: "Diese Datei ist kein Fly-High-Hub-Export.",
       backups: "Sicherungen", bkFail: "Deine Sicherungen lassen sich gerade nicht laden.", noBackups: "Noch keine Sicherungen. Beim ersten Login auf einem Gerät legt der Hub automatisch eine an.", restore: "Zurückholen", restoreAsk: "Wirklich zurückholen? Der jetzige Stand wird vorher gesichert.", restored: "Sicherung zurückgeholt.",
-      logout: "Abmelden", logoutD: "Deine Daten bleiben in diesem Browser und im Konto.", del: "Konto löschen", delAsk: "Wirklich löschen? Konto, alle gespeicherten Daten und Sicherungen werden endgültig gelöscht. In diesem Browser bleibt alles erhalten.", delYes: "Ja, endgültig löschen", cancel: "Abbrechen", deleted: "Konto gelöscht.",
+      logout: "Abmelden", logoutD: "Deine Daten bleiben in diesem Browser und im Konto.", del: "Konto löschen", delAsk: "Wirklich löschen? Dein Konto und alles, was dazu gespeichert ist, wird sofort und endgültig gelöscht: Hub-Daten, Sicherungen, Mitschnitte aus dem Client, Nachrichten und deine Beiträge samt den Antworten darunter. Private Chats verschwinden auch bei der anderen Person. In diesem Browser bleibt alles erhalten.", delYes: "Ja, endgültig löschen", cancel: "Abbrechen",
+      deleting: "Dein Konto wird gelöscht …", deleted: "Konto gelöscht.", delFail: "Das Löschen hat nicht geklappt. Es ist noch alles da, und du bist weiter angemeldet.",
+      delUnsure: "Der Hub hat nicht geantwortet. Lade die Seite neu und sieh nach: Bist du dann noch angemeldet, ist noch alles da.", delOut: "Du bist nicht mehr angemeldet, deshalb wurde nichts gelöscht. Melde dich neu an und versuche es noch einmal.",
+      delMaybe: "Eine Bestätigung kam nicht an, aber du bist nicht mehr angemeldet. Dein Konto ist also wahrscheinlich gelöscht. Wenn du sichergehen willst, melde dich noch einmal an und lösche es erneut.",
       welcome: n => `Angemeldet als ${n}. Deine Karten, Teams und Einstellungen laufen jetzt auf allen Geräten mit.`, close: "Fertig", newData: "Neue Daten von einem anderen Gerät sind da.", reload: "Neu laden",
       confT: "Welcher Stand soll gelten?", confD: n => `Dieses Gerät und dein Konto haben hier unterschiedliche Stände (${n} ${n === 1 ? "Eintrag" : "Einträge"}):`, keepAcc: "Konto-Stand nehmen", keepDev: "Stand dieses Geräts nehmen",
       confNote: "Der andere Stand wird als Sicherung im Konto gespeichert und lässt sich unter „Sicherungen“ zurückholen.",
@@ -389,22 +394,27 @@
       bkDev: "Dieses Gerät vor dem ersten Login", bkAcc: "Konto-Stand vor dem Zusammenführen", bkRestore: "Vor dem Zurückholen", bkImport: "Vor dem Laden aus Datei",
       err: { cancel: "Login abgebrochen.", state: "Login abgelaufen, bitte noch einmal versuchen.", token: "Discord hat den Login nicht bestätigt. Bitte noch einmal versuchen.", busy: "Zu viele Anmeldungen hintereinander. Bitte in 10 Minuten noch einmal versuchen.", user: "Discord-Profil konnte nicht gelesen werden.", off: "Konten sind auf dieser Seite noch nicht eingeschaltet.", db: "Die Anmeldung geht gerade nicht. Bitte versuche es in ein paar Minuten noch einmal." },
       full: "Dein Konto ist voll (10 MB). Einige Daten bleiben nur in diesem Browser.",
-      nextH: "Nächster Schritt: dein Spielkonto in den Hub holen", nextD: "Nutze am PC den HFH Client oder auf Android „Konto lesen“ und aktiviere die automatische Sicherung. Danach rechnen Simulator und Team Coach mit deinem echten Konto. Sichern oder Laden aus Datei brauchst du dafür nicht.",
+      nextH: "Nächster Schritt: dein Spielkonto in den Hub holen", nextD: "Nutze am PC den HFH Client oder auf Android „Konto lesen“ und aktiviere die automatische Sicherung. Danach rechnen Simulator und Team Coach mit deinem echten Konto. Eine Datei herunterladen oder laden musst du dafür nicht.",
       nextB: "HFH Client herunterladen", nextApp: "Android-App", gameH: n => n === 1 ? "1 Spielkonto im Hub" : `${n} Spielkonten im Hub`, gameB: "Im Simulator öffnen", gameAll: "Alle Mitschnitte"
     },
     en: {
       btn: "Log in", title: "Your account", login: "Log in with Discord", why: "Log in and your cards, teams and settings are the same on every device: PC, phone and any browser.",
       what: "What syncs: My cards and Team scanner, CC simulator (teams, profiles, accounts, inventory), Peak (inventory, teams), Team Builder, diamond, gacha and pull planners, code check marks, Customize, language and Pro view.",
-      privacy: "We only store your Discord ID, display name, avatar and your Hub data. No password, no email. You can export or delete everything at any time. <a href=\"/legal/#privacy\" target=\"_blank\" rel=\"noopener\">Privacy</a>",
+      privacy: "We store your Discord ID, display name, avatar and your Hub data, plus everything you enter or upload in the HFH Client, in the chat, in the community or with the bot. No password, no email. You can download or delete everything at any time. <a href=\"/legal/#privacy\" target=\"_blank\" rel=\"noopener\">Privacy</a>",
       without: "Without logging in everything stays in this browser only, like before.", whyS: "Optional: your cards and teams are then there on every device.",
       off: "Accounts are not switched on for this site yet.", other: "Login is available on the main address:",
       cut: "Your account can't be reached right now.", cutOffline: "You are offline right now.", cutKeep: "What you change here stays in this browser and syncs as soon as it works again.",
-      cutLogin: "You need a connection to log in.", retry: "Try again", state: "Service status", limit: h => `The Hub has reached its daily limit. It works again from ${h}.`,
+      cutLogin: "You need a connection to log in.", retry: "Try again", state: "Service status", limit: h => `The Hub has reached its daily limit. It works again from ${h}.`, much: h => `This only works a few times a day. You can do it again from ${h}.`,
       hi: n => `Logged in as <b>${n}</b>`, synced: t => `Last synced: ${t}`, never: "Not synced yet", items: (n, kb) => `${n} saved entries (${kb} KB)`,
       syncNow: "Sync now", syncing: "Syncing …", ok: "Everything is synced.", fail: "Sync failed. Please try again later.", stay: "Logging out didn't work, you are still signed in. Check your connection and try again.",
-      export: "Export data (JSON)", import: "Load from file", importOk: n => `${n} entries loaded from the file.`, importBad: "This file is not a Fly High Hub export.",
+      export: "Download my data", exporting: (n, all) => all ? `Putting your file together: part ${n} of ${all} …` : "Putting your file together …",
+      exported: "Done, the file is saved. It contains everything stored with your account, including your private messages. Don't pass it on.", exportFail: "That didn't work, no file was saved.", later: "Please try again later.",
+      exportApp: "The app can't save a file. Open fly-high-hub.pages.dev in your browser, log in there and download your data there.", import: "Load from file", importOk: n => `${n} entries loaded from the file.`, importBad: "This file is not a Fly High Hub export.",
       backups: "Backups", bkFail: "Your backups can't be loaded right now.", noBackups: "No backups yet. The Hub makes one automatically the first time you log in on a device.", restore: "Restore", restoreAsk: "Restore this backup? The current state is backed up first.", restored: "Backup restored.",
-      logout: "Log out", logoutD: "Your data stays in this browser and in your account.", del: "Delete account", delAsk: "Really delete? Your account, all saved data and backups are deleted for good. Everything in this browser stays.", delYes: "Yes, delete for good", cancel: "Cancel", deleted: "Account deleted.",
+      logout: "Log out", logoutD: "Your data stays in this browser and in your account.", del: "Delete account", delAsk: "Really delete? Your account and everything stored with it is deleted right away and for good: Hub data, backups, captures from the client, messages and your posts with the replies below them. Private chats also disappear for the other person. Everything in this browser stays.", delYes: "Yes, delete for good", cancel: "Cancel",
+      deleting: "Deleting your account …", deleted: "Account deleted.", delFail: "Deleting didn't work. Everything is still there and you are still logged in.",
+      delUnsure: "The Hub didn't answer. Reload the page and have a look: if you are still logged in, everything is still there.", delOut: "You are no longer logged in, so nothing was deleted. Log in again and try once more.",
+      delMaybe: "No confirmation came back, but you are no longer logged in, so your account is probably deleted. To be sure, log in again and delete it once more.",
       welcome: n => `Logged in as ${n}. Your cards, teams and settings now sync across all your devices.`, close: "Done", newData: "New data from another device has arrived.", reload: "Reload",
       confT: "Which version should be kept?", confD: n => `This device and your account have different versions here (${n} ${n === 1 ? "entry" : "entries"}):`, keepAcc: "Keep account version", keepDev: "Keep this device's version",
       confNote: "The other version is saved as a backup in your account and can be restored under “Backups”.",
@@ -418,14 +428,14 @@
       bkDev: "This device before first login", bkAcc: "Account before merging", bkRestore: "Before restoring", bkImport: "Before loading from file",
       err: { cancel: "Login cancelled.", state: "Login expired, please try again.", token: "Discord did not confirm the login. Please try again.", busy: "Too many logins in a row. Please try again in 10 minutes.", user: "Could not read your Discord profile.", off: "Accounts are not switched on for this site yet.", db: "Logging in is not possible right now. Please try again in a few minutes." },
       full: "Your account is full (10 MB). Some data stays in this browser only.",
-      nextH: "Next step: bring your game account into the Hub", nextD: "Use the HFH Client on PC or Read account on Android and enable automatic saving. After that the simulator and the Team Coach work with your real account. You do not need Export or Load from file for this.",
+      nextH: "Next step: bring your game account into the Hub", nextD: "Use the HFH Client on PC or Read account on Android and enable automatic saving. After that the simulator and the Team Coach work with your real account. You do not need to download or load a file for this.",
       nextB: "Download the HFH Client", nextApp: "Android app", gameH: n => n === 1 ? "1 game account in the Hub" : `${n} game accounts in the Hub`, gameB: "Open in the simulator", gameAll: "All captures"
     }
   };
   const T = () => TX[lang()];
   // Am Tageslimit der Datenbank (chat-api/quota.js) steht statt text da, ab wann es wieder geht: ab Mitternacht UTC, als Uhrzeit von hier
-  const limit = () => T().limit(new Date(Math.ceil(Date.now() / 864e5) * 864e5).toLocaleTimeString(lang(), { hour: "numeric", minute: "2-digit" }));
-  const why = (e, text) => e.data && e.data.limit === "db" ? limit() : text;
+  const limit = (own) => T()[own ? "much" : "limit"](new Date(Math.ceil(Date.now() / 864e5) * 864e5).toLocaleTimeString(lang(), { hour: "numeric", minute: "2-digit" }));
+  const why = (e, text) => e.data && e.data.limit === "db" ? limit() : e.status === 429 ? limit(true) : text;   // 429: was dieses Konto am Tag darf
   const away = e => why(e, navigator.onLine === false ? T().cutOffline : T().cut);   // warum das Konto gerade nicht da ist
   const failed = e => e.message === "account_full" ? T().full : e.message === "room" ? T().room : !e.status || e.status >= 500 ? away(e) + " " + T().cutKeep : T().fail;   // und was das für den Abgleich heißt
   // Verständliche Namen für die Konfliktliste
@@ -686,7 +696,7 @@
   let pause = 0, gap = 0;   // klappt es nicht, wartet der nächste Versuch immer länger (5 Sekunden bis 5 Minuten)
   const again = () => { pause = gap = 0; room = true; for (const k in stuck) delete stuck[k]; };
   function trouble(e) {
-    lastErr = e; status = ""; gap = Math.min(300000, gap ? gap * 2 : 5000); pause = Date.now() + gap;
+    lastErr = e; if (!saving) status = ""; gap = Math.min(300000, gap ? gap * 2 : 5000); pause = Date.now() + gap;
     if (e.status === 401) { user = null; paintBtn(); }
     if (e.message === "other_account") setTimeout(boot, 0);   // in einem anderen Tab hat sich jemand anders angemeldet
   }
@@ -848,8 +858,9 @@
     clearTimeout(toastT); toastT = setTimeout(() => toastEl.classList.remove("on"), action ? 20000 : msg.length > 80 ? 10000 : 5000);
   }
 
-  let delAsk = false, restoreAsk = null, backups = null, info = "", games = null;
-  function open(msg) { mount(); info = msg || ""; status = ""; delAsk = false; restoreAsk = null; backups = null; renderPanel(); panel.classList.add("on"); const c = panel.querySelector(".pclose"); if (c) c.focus(); more(); }
+  let delAsk = false, restoreAsk = null, backups = null, info = "", games = null, saving = false;   // saving: Die Datei zum Herunterladen entsteht gerade, status sagt, wie weit sie ist
+  let dropping = false, unsure = "";   // dropping: Das Konto wird gerade gelöscht. unsure: Bei diesem Konto kam auf das Löschen keine Antwort
+  function open(msg) { mount(); info = msg || ""; if (!saving) status = ""; delAsk = false; restoreAsk = null; backups = null; renderPanel(); panel.classList.add("on"); const c = panel.querySelector(".pclose"); if (c) c.focus(); more(); }
   function more() { if (user) { loadBackups(); loadGames(); } }
   // Spielkonten aus dem HFH Client (GET /api/client/konten): 0 = „Nächster Schritt“ zeigen (17.12.2026, nach der Anmeldung wusste ein neuer Nutzer nicht weiter
   // und hielt „Export“ für den nächsten Schritt). null = unbekannt (ohne Functions, Fehler): dann ebenfalls den nächsten Schritt zeigen.
@@ -888,7 +899,7 @@
       h += android?.html() || "";
       if (games || !android?.html()) h += games ? `<div class="pnext has"><b>🎮 ${t.gameH(games)}</b><span class="pbtns"><a class="ibtn" href="#cc/inventory" data-a="go">${t.gameB}</a><a class="ibtn" href="/client/accounts/">${t.gameAll}</a></span></div>`
         : `<div class="pnext"><b>➡️ ${t.nextH}</b><span>${t.nextD}</span><span class="pbtns"><a class="ibtn hot" href="/client/download/">🖥️ ${t.nextB}</a><a class="ibtn" href="#scan/app" data-a="go">📱 ${t.nextApp}</a></span></div>`;
-      h += `<div class="pbtns"><button type="button" class="ibtn" data-a="sync">⟳ ${t.syncNow}</button><a class="ibtn" href="${API}export?uid=${user.id}" download>⬇ ${t.export}</a><label class="ibtn">⬆ ${t.import}<input type="file" accept="application/json,.json" hidden data-a="import"></label></div>`;
+      h += `<div class="pbtns"><button type="button" class="ibtn" data-a="sync">⟳ ${t.syncNow}</button><button type="button" class="ibtn" data-a="export"${saving ? " disabled" : ""}>⬇ ${t.export}</button><label class="ibtn">⬆ ${t.import}<input type="file" accept="application/json,.json" hidden data-a="import"></label></div>`;
       h += `<p class="pnote">${t.what}</p>`;
       h += `<h3>${t.backups}</h3>`;
       if (backups === null) h += `<p class="pnote">…</p>`;
@@ -897,7 +908,7 @@
       else h += `<ul class="bk">${backups.map(b => `<li><span>${esc(b.label || "#" + b.id)}<small>${new Date(b.t).toLocaleString(loc)} · ${Math.max(1, Math.round(b.size / 1024))} KB</small></span>${restoreAsk === b.id ? `<span class="ask">${t.restoreAsk}</span><button type="button" class="ibtn hot" data-a="restore2" data-id="${b.id}">${t.restore}</button><button type="button" class="ibtn" data-a="nores">${t.cancel}</button>` : `<button type="button" class="ibtn" data-a="restore" data-id="${b.id}">${t.restore}</button>`}</li>`).join("")}</ul>`;
       h += `<p class="pnote">${t.privacy}</p>`;
       h += `<div class="pfoot"><span><button type="button" class="ibtn" data-a="logout">${t.logout}</button><small>${t.logoutD}</small></span>`;
-      h += delAsk ? `<span class="del"><span>${t.delAsk}</span><button type="button" class="ibtn hot" data-a="del2">${t.delYes}</button><button type="button" class="ibtn" data-a="nodel">${t.cancel}</button></span>` : `<button type="button" class="ibtn danger" data-a="del">${t.del}</button>`;
+      h += dropping ? "" : delAsk ? `<span class="del"><span>${t.delAsk}</span><button type="button" class="ibtn hot" data-a="del2">${t.delYes}</button><button type="button" class="ibtn" data-a="nodel">${t.cancel}</button></span>` : `<button type="button" class="ibtn danger" data-a="del">${t.del}</button>`;
       h += `</div>`;
     }
     h += `</div>`;
@@ -924,8 +935,30 @@
     else if (a === "del") { delAsk = true; renderPanel(); }
     else if (a === "nodel") { delAsk = false; renderPanel(); }
     else if (a === "del2") {
-      try { await api("delete", { confirm: "DELETE", uid: user.id }); android?.reset(true); user = null; meta = { line: line() }; saveMeta(); info = t.deleted; } catch (e) { if (someoneElse(e)) return; info = why(e, t.fail); }
-      delAsk = false; paintBtn(); renderPanel();
+      if (dropping) return; dropping = true; delAsk = false; status = ""; info = t.deleting; renderPanel();
+      // Der Reihe nach mit dem Abgleich, sonst lädt dieser Browser währenddessen noch etwas hoch. Kommt keine klare Antwort, wird nachgesehen:
+      // Beim Löschen verschwindet die Anmeldung im selben Zug wie alles andere, also heißt angemeldet, dass noch alles da ist. Abgemeldet heißt nach
+      // einem Versuch ohne Antwort nur: wahrscheinlich gelöscht, denn abmelden kann man sich auch in einem anderen Tab.
+      const uid = user.id; let e = null;
+      const now = await queue(() => api("delete", { confirm: "DELETE", uid })).then(() => "deleted", x => { e = x;
+        if (x.status === 429 || x.message === "other_account") return "delFail";   // angemeldet, also ist noch alles da
+        if (x.status === 401) return unsure === uid ? "delMaybe" : "delOut";
+        if (x.data && x.data.limit || x.message === "off") return unsure === uid ? "delUnsure" : "delFail";   // diesmal ist nichts passiert
+        return api("me", undefined, { method: "GET" }).then(r => r.user ? "delFail" : r.on ? "delMaybe" : "delUnsure", () => "delUnsure"); });
+      dropping = false; unsure = now === "delUnsure" ? uid : ""; if (e && someoneElse(e)) { info = ""; return; }
+      const gone = now === "deleted" || now === "delMaybe";
+      if (gone) { android?.reset(true); meta = { line: line() }; saveMeta(); }
+      if (gone || now === "delOut") { user = null; status = ""; games = null; }
+      info = T()[now] + (now === "delFail" ? " " + why(e, T().later) : ""); paintBtn(); renderPanel();
+    }
+    else if (a === "export") {
+      if (/FlyHighHubApp\//.test(navigator.userAgent)) { status = T().exportApp; return renderPanel(); }   // ihr Fenster nimmt keine Downloads an, der Browser schon
+      if (saving) return; saving = true;
+      const say = (n, all) => { status = T().exporting(n, all); const p = panel.querySelector(".st"); if (p) p.textContent = status; };   // nur die Zeile, das Fenster bleibt bedienbar
+      say(); renderPanel();
+      const e = await saveAll(user.id, say).then(() => null, x => x); saving = false; if (e && someoneElse(e)) return;
+      status = e ? T().exportFail + " " + why(e, T().later) : T().exported;
+      if (panel.classList.contains("on")) renderPanel(); else toast(status);
     }
     else if (a === "restore") { restoreAsk = +el.dataset.id; renderPanel(); }
     else if (a === "nores") { restoreAsk = null; renderPanel(); }
@@ -946,6 +979,38 @@
       try { await applyData(data, t.bkImport); info = T().importOk(Object.keys(data).length); } catch (e) { if (someoneElse(e)) return; info = why(e, t.fail); }
       renderPanel();
     }
+  }
+  // Alles zum Konto in eine Datei (23.12.2026). Zusammen können das über 100 MB sein, zu viel für eine Antwort: Der Server gibt es
+  // stückweise heraus (functions/api/acct, exportAll), hier kommt es zusammen. Fehlt am Ende etwas, gibt es keine Datei, denn eine halbe
+  // sähe aus wie eine ganze.
+  async function saveAll(uid, say) {
+    const get = async (q, as) => {   // drei Versuche, das Netz am Handy wackelt
+      for (let n = 1; ; n++) try {
+        const r = await fetch(API + "export?uid=" + uid + "&" + q, { credentials: "same-origin", cache: "no-store" });
+        if (r.ok) return await r[as]();
+        const data = await r.json().catch(() => null); throw Object.assign(new Error(data && data.error || "http_" + r.status), { status: r.status, data });
+      } catch (e) { if (n > 2 || e.status < 500 || e.data && e.data.limit) throw e; await new Promise(ok => setTimeout(ok, n * 1000)); }
+    };
+    const { pages, files, ...all } = await get("list=1", "json"), total = pages.length + files.reduce((sum, f) => sum + f.parts, 0); let n = 0;
+    for (const [t, a, b] of pages) {
+      const { rows } = await get(`t=${t}&a=${a}&b=${b}`, "json"); say(++n, total);
+      if (t === "data") for (const r of rows) all.data[r.k] = r.v; else for (const r of rows) all.tables[t].push(r);
+    }
+    const out = [JSON.stringify(all, null, 1).slice(0, -2), ',\n "files": ['];
+    for (const [i, { name, type, parts }] of files.entries()) {
+      const got = []; let data;
+      try { for (let j = 0; j < parts; j++) { got.push(await get(`f=${encodeURIComponent(name)}&n=${j}`, "text")); say(++n, total); } } catch (e) { if (e.status !== 404) throw e; got.length = 0; }
+      const text = got.join("");
+      if (!text) data = "";   // inzwischen gelöscht oder vom Client ersetzt
+      else if (type === "application/json") data = P(text) === undefined ? JSON.stringify(text) : text;
+      else {   // Bilder und Gepacktes kommen als Hex-Text und stehen als data:-Adresse in der Datei
+        const bytes = Uint8Array.from({ length: text.length / 2 }, (_, k) => parseInt(text.substr(k * 2, 2), 16));
+        data = JSON.stringify(await new Promise((ok, no) => { const r = new FileReader(); r.onload = () => ok(r.result); r.onerror = no; r.readAsDataURL(new Blob([bytes], { type })); }));
+      }
+      out.push((i ? "," : "") + "\n  " + JSON.stringify({ name, type, ...(data ? {} : { gone: true }) }).slice(0, -1), data ? ',"data":' : "", data, "}");
+    }
+    const a = document.createElement("a"), url = URL.createObjectURL(new Blob([...out, "\n ]\n}"], { type: "application/json" }));
+    a.href = url; a.download = `fly-high-hub-account-${all.exported.slice(0, 10)}.json`; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(url), 60000);
   }
   // Datenstand einspielen (Sicherung zurückholen / Datei laden): jetzigen Stand vorher sichern (nur mit Konto), dann abgleichen
   async function applyData(data, label) {

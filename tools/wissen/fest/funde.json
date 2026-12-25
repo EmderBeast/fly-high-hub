@@ -1969,7 +1969,7 @@
         "Every card comes with 2 stars. As star material any other card works, SSR, UR and SP too (the game warns you). \"Quick Training\" only takes N, R and SR.",
         "Skill levels cost extra: 1 copy and 80,000 gold each for SSR, UR and SP (SR 60,000, R 40,000, N 20,000)."
       ],
-      "keys": "exp gold cost costs price much many need needed level up leveling max maxing star stars rank material materials cards from to 60 80 6 player karte leveln kostet kosten erfahrung sterne stern materialkarten brauche braucht bringen spieler",
+      "keys": "exp gold promote promotion befördern cost costs price much many need needed level up leveling max maxing star stars rank material materials cards from to 60 80 6 player karte leveln kostet kosten erfahrung sterne stern materialkarten brauche braucht bringen spieler",
       "weak": "gold cost costs price level up max cards player karte kostet kosten spieler 60 80 6",
       "phrases": [
         "exp to level a card",
@@ -1977,6 +1977,11 @@
         "exp for level 80",
         "to max a card",
         "to rank up a card",
+        "promote work",
+        "promote a card",
+        "promote my card",
+        "promote cards",
+        "karte befördern",
         "star up cost",
         "cards do i need for 6 stars",
         "karten brauche ich für 6 sterne",
@@ -4045,6 +4050,222 @@
       ],
       "must": "kageyama[\\s\\S]*block|block[\\s\\S]*kageyama",
       "never": "R4 (?:does|really) works? (?:on|for) korai"
+    },
+    {
+      "id": "kenma-te-maintain-bench",
+      "date": "2026-12-25",
+      "title": "Does Kenma (Term-End) keep his [Maintain] stacks when he is substituted?",
+      "answer": "Yes, they are saved, but they give nothing while he is on the bench: no Strength, no Spirit, no new stacks. The Spirit bonus of his Resonance II ends for the whole team at once. When he comes back, the saved stacks count again from the start of the next rally and grow on from there.",
+      "sure": "strong",
+      "proof": "Six substitutions in recorded matches (the bonus ended every time), one of them with a return: his 15 stacks were back. The game tables say the same.",
+      "more": [
+        "Stacks are saved at the end of a rally in which he is on the court.",
+        "So taking him out costs the bonus only as long as he is away, not the stacks he collected."
+      ],
+      "keys": "kenma kozume term-end te maintain stack stacks sub subbed out substitute bench come back lose keep stapel ausgewechselt auswechseln bank behalten verlieren",
+      "need": [
+        "\\bkenma",
+        "\\b(maintain|stacks?|stapel\\w*)\\b",
+        "\\b(sub\\w*|bench|bank|keeps?|lose|loses|lost|verlier\\w*|behalt\\w*|bleib\\w*|stay\\w*|last|\\w*wechs\\w*|out|raus|back|leaves?)\\b",
+        "^(?!.*\\b(replac\\w*|instead|statt|ersatz|ersetz\\w*|don t have|dont have)\\b)"
+      ],
+      "phrases": [
+        "maintain stacks",
+        "kenma stacks",
+        "kenmas stacks",
+        "lose his stacks",
+        "maintain on the bench",
+        "maintain stapel",
+        "keep his stacks"
+      ],
+      "ask": [
+        "do Kenma's maintain stacks stay when he is subbed out",
+        "does Kenma lose his stacks when I sub him",
+        "what happens to Kenma maintain on the bench",
+        "If you sub out Kenma will his maintain stacks stay?",
+        "bleiben Kenmas Maintain Stapel wenn er ausgewechselt wird"
+      ],
+      "must": "saved|keep|stay|kept",
+      "prompt": false,
+      "card": false
+    },
+    {
+      "id": "iwaizumi-scf-attack-tempo",
+      "date": "2026-12-25",
+      "title": "Does Iwaizumi (School Festival) give Oikawa (School Festival) [Attack Tempo] stacks too?",
+      "answer": "Yes. While Iwaizumi is [Inspired], every touch of his gives 1 stack of [Attack Tempo], not only his attacks. 10 stacks are the maximum. It is not a special effect of Ushijima: every [Inspired] teammate does it.",
+      "sure": "proven",
+      "proof": "Recorded matches: all 94 touches in Club Contest and all 436 in Peak gave a stack. The game table asks only for [Inspired].",
+      "more": [
+        "[Inspired] is the state Oikawa gives his partner: search \"Who gets [Inspired] from Oikawa\".",
+        "Not separated in the recordings: whether Iwaizumi was [Inspired] through the combo with Oikawa or through standing diagonal to him."
+      ],
+      "keys": "iwaizumi hajime oikawa toru ushijima wakatoshi school festival scf attack tempo stack stacks inspired touch gives who angriffstempo stapel gibt",
+      "need": [
+        "tempo",
+        "\\b(iwaizumi|ushijima|inspired|oikawas?)\\b",
+        "^(?!.*\\b(practice|hanamaki|sr)\\b)"
+      ],
+      "phrases": [
+        "attack tempo stacks from"
+      ],
+      "ask": [
+        "does Iwaizumi give attack tempo stacks",
+        "do Oikawas attack tempo stacks come from Iwaizumi too",
+        "does only Ushijima give attack tempo",
+        "gibt Iwaizumi auch Attack Tempo"
+      ],
+      "must": "yes|every|inspired|ja",
+      "prompt": false,
+      "card": false
+    },
+    {
+      "id": "komi-scf-counts-himself",
+      "date": "2026-12-25",
+      "title": "Does Komi (School Festival) count himself for his Skill 1?",
+      "answer": "Yes. He carries the [Team Morale] tag himself, so he is always the first of up to 6 players. Every counted player on the court gives 10 Team Morale, at most 60. The guaranteed crit needs four of them, so Komi and three others.",
+      "sure": "proven",
+      "proof": "Game table and a recorded match in Japan (19 November 2026): Bokuto and Komi alone gave 20 Team Morale.",
+      "more": [
+        "Each counted player also raises the bonus of the skill by 5, 6 or 7 %, depending on the skill level: 14 % with two players at the highest level.",
+        "Which cards have the tag: search \"who gives Team Morale\"."
+      ],
+      "keys": "haruki komi school festival scf count counts himself self include included team morale tag players guaranteed crit skill 1 zählt sich selbst mit sicherer crit",
+      "need": [
+        "\\bkomi"
+      ],
+      "phrases": [
+        "count himself",
+        "counts himself",
+        "include himself",
+        "zahlt sich selbst",
+        "komi guaranteed crit",
+        "komi sich selbst"
+      ],
+      "ask": [
+        "does Komi count himself",
+        "does Komi scf count himself for team morale",
+        "how many players for Komi guaranteed crit",
+        "zählt Komi sich selbst mit"
+      ],
+      "must": "yes|himself|ja|selbst",
+      "prompt": false,
+      "card": false
+    },
+    {
+      "id": "bokuto-scf-resonance-bug",
+      "date": "2026-12-25",
+      "title": "Is the resonance of Bokuto (School Festival) bugged?",
+      "answer": "No bug found: in 16 recorded matches from Japan everything worked as the text says. Three things only look broken. Resonance II's +40 % comes once, when the Awakening starts, for everyone on the court, opponents too. The +120 Team Morale after it never came, because his Skill 1 keeps the Awakening going. Resonance IV also removes a debuff from the opponents.",
+      "sure": "strong",
+      "proof": "16 recorded Peak and Club Contest matches in Japan of 19 November 2026 and the game tables.",
+      "more": [
+        "Who is substituted in after the start of the Awakening does not get the +40 % (seen once).",
+        "\"No cooldown\" counts for skills used after the start. An Ultimate used exactly at the start kept its cooldown (seen once).",
+        "Resonance IV takes one debuff from every player on the court at the start of a rally, 66 of 66 times. So debuffs of your own team on the opponents are lost.",
+        "The other half of Resonance IV, +100 % for each attack in the Awakening, worked 35 of 35 times."
+      ],
+      "keys": "kotaro bokuto school festival scf resonance resonanz r2 r4 bug bugged broken not working works enemy opponents 120 morale debuff kaputt fehler funktioniert gegner",
+      "need": [
+        "bokuto",
+        "\\b(bug\\w*|broken|glitch\\w*|kaputt|fehler\\w*|work(s|ing)?|funktionier\\w*|120|(enemy|enemies|opponents?|gegner\\w*))\\b",
+        "^(?!.*\\b(beach|bb|flag|urs?|practice|vs|versus)\\b)",
+        "^(?!.*\\b(how (do|does|to)|wie|instead|what (do|does))\\b)"
+      ],
+      "phrases": [
+        "resonance bugged",
+        "bokuto bugged",
+        "120 morale from bokuto",
+        "r2 bugged",
+        "r4 bugged",
+        "buff the enemy"
+      ],
+      "ask": [
+        "is Bokuto school festival resonance bugged",
+        "is Bokuto scf R2 bugged",
+        "does Bokuto scf R2 buff the enemy too",
+        "why do I not get the 120 morale from Bokuto school festival",
+        "ist Bokutos Resonanz kaputt school festival"
+      ],
+      "must": "no bug|not bugged|opponent|awakening|kein|gegner",
+      "prompt": false,
+      "card": false
+    },
+    {
+      "id": "bond-level-stars",
+      "date": "2026-12-25",
+      "title": "How do I raise the level of a deployment bond?",
+      "answer": "Raise the stars of its cards. The bond level is the star count of its lowest card minus 1: all cards at 2 stars give level 1, all at 6 stars level 5. One card with fewer stars holds the whole bond down. Copies and resonance do not count.",
+      "sure": "proven",
+      "proof": "4,678 bonds in 630 recorded matches, without an exception.",
+      "more": [
+        "To raise a star the card must be at its maximum level, and it uses up other cards with the same star count, any player, school or rarity.",
+        "3 stars: 2 cards, 100,000 gold, account level 10. 4 stars: 3 cards, 200,000, level 20. 5 stars: 3 cards, 300,000, level 30. 6 stars: 4 cards, 400,000, level 40.",
+        "How much the bond levels bring: search \"What do bond stars bring\".",
+        "The bonds of a whole school with many members follow their own rule."
+      ],
+      "keys": "bond bonds level levels star stars raise increase upgrade lowest card calculated deployment stufe sterne erhöhen steigern",
+      "need": [
+        "\\bbonds?\\b",
+        "^(?!.*\\b(collect\\w*|matters?|important|wichtig|worth|lohn\\w*|bring\\w*|gives?|gibt|vs|enough|genug|difference|unterschied|what do bond stars do)\\b)"
+      ],
+      "phrases": [
+        "raise a bond",
+        "upgrade bonds",
+        "upgrade a bond",
+        "level up bonds",
+        "increase bond",
+        "bond only level",
+        "get bond stars",
+        "bond stufe",
+        "level do bonds"
+      ],
+      "ask": [
+        "how is the bond level calculated",
+        "how do I raise the bond level",
+        "why is my bond only level 1",
+        "how do I upgrade bonds",
+        "wie erhöhe ich die Bond Stufe"
+      ],
+      "must": "star|stern",
+      "prompt": false,
+      "card": false
+    },
+    {
+      "id": "attack-tempo",
+      "date": "2026-12-25",
+      "prompt": false,
+      "card": false,
+      "title": "What is [Attack Tempo] and who gives it?",
+      "answer": "Stacks for the whole team: each one raises the Awareness of your players on the court by 1 %, up to 10. Oikawa (UR, Practice and School Festival) and Hanamaki (SR) build them up. The Oikawa UR spends 6 stacks for a guaranteed critical Power Spike, the School Festival one spends all of them from 6 on for a stronger spike.",
+      "sure": "data",
+      "proof": "Skill, memory and bond texts of the game.",
+      "more": [
+        "Oikawa (UR): 1 stack for each critical spike after his Skill 1.",
+        "Oikawa (Practice, SSR): 1 stack for each spike skill, his R4 gives 2 more per DOUBLE-EDGED SERVE.",
+        "Oikawa (School Festival, SP): 1 stack for each touch of the [Inspired] player diagonal to him and for each Ultimate of your team, 5 for his own first Ultimate of a match.",
+        "Hanamaki (SR): 1 stack with his Skill 2, 1 at the start of the match from R2 on.",
+        "Memory Oikawa (UR): 2 stacks for a critical serve, 4 more if it scores. Bonds: Perfect Chemistry and Long-standing Rivals."
+      ],
+      "keys": "attack tempo stack stacks awareness oikawa hanamaki practice school festival gives gain build consume buff meaning angriffstempo stapel bedeutet",
+      "need": [
+        "\\battack tempo\\b|\\bangriffstempo\\b"
+      ],
+      "phrases": [
+        "gives attack tempo",
+        "give attack tempo",
+        "is attack tempo",
+        "does attack tempo",
+        "attack tempo stacks"
+      ],
+      "ask": [
+        "what is attack tempo",
+        "who gives attack tempo",
+        "how does attack tempo work",
+        "how do I get attack tempo stacks",
+        "was ist Attack Tempo"
+      ],
+      "must": "awareness"
     }
   ]
 }

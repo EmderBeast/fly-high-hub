@@ -7,6 +7,7 @@
 //   const t = await take(db, wer, "teams", 1000, DAY, 16); 16 auf einmal zählen: alle oder keins
 //   return t.run(async () => { … });                     danach speichern: wirft die Arbeit einen Fehler, zählt der Versuch nicht
 //   await t.back();                                      nichts passiert (z. B. Speicher voll): wieder abziehen
+//   await t.back(19900);                                 erst geschätzt, jetzt genau: von den 20.000 gezählten waren 19.900 zu viel
 //   wer = Hub-Konto-ID, "all" für alle zusammen oder ohne Konto  await anon(req, db, "share")
 //
 // Ohne Konto zählt der Internet-Anschluss, aber nur als Hash mit einem Zufallswert, der jeden Tag neu gewürfelt und am nächsten Tag
@@ -43,7 +44,7 @@ export async function take(db, who, k, max, ms = DAY, by = 1) {
     ON CONFLICT(who, k, slot) DO UPDATE SET n = n + ?6 WHERE n + ?6 <= ?5 RETURNING n`).bind(who, k, slot, (slot + 1) * ms, max, by).first();
   if (!r) return null;
   let given = null;   // jeder Versuch lässt sich nur einmal abziehen
-  const back = () => given ||= db.prepare(`UPDATE rate_limits SET n = n - ?4 WHERE who = ?1 AND k = ?2 AND slot = ?3 AND n >= ?4`).bind(who, k, slot, by).run()
+  const back = (many = by) => given ||= db.prepare(`UPDATE rate_limits SET n = n - ?4 WHERE who = ?1 AND k = ?2 AND slot = ?3 AND n >= ?4`).bind(who, k, slot, many).run()
     .then(() => null, e => console.log(`[limit] ${k} nicht abgezogen: ${e && e.message}`));
   const run = async work => { try { return await work(); } catch (e) { await back(); throw e; } };
   return { n: r.n, left: Math.max(0, max - r.n), back, run };
