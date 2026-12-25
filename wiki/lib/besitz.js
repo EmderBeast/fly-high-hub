@@ -52,6 +52,8 @@ window.HFHBesitz = (() => {
   // alle = was zählt, off = ausdrücklich abgewählt (zählt auch dann nicht, wenn N und R sonst als vorhanden gelten)
   function liste() { const { o, pr } = stand(), alle = zaehlt(pr, o), off = new Set([...menge(o.off), ...menge((pr.own || {}).off)]); alle.forEach((id) => off.delete(id)); return { alle, off }; }
   const leg = (o) => { const n = JSON.stringify(o); selbst = n; try { localStorage.setItem(OWN, n); nurHier = ""; } catch (e) { nurHier = n; } };
+  // die Liste wieder so, wie roh() sie vorher zeigte: Ein Accountwechsel ging nicht
+  const stelle = (n) => { selbst = n; try { if (n) localStorage.setItem(OWN, n); else localStorage.removeItem(OWN); nurHier = ""; } catch (e) { nurHier = n; } };
   // t = von wann die Angaben sind (ohne: jetzt gewählt), weg = Accounts, deren Karten hier nicht mehr warten müssen
   function gib(chars, off, acc, t, weg = []) {
     const v = lies(OWN), o = Array.isArray(v) ? {} : v, rest = Object.assign({}, o.rest), r = rest[acc], an = new Set(chars), aus = new Set(off); weg.concat(acc).forEach((id) => delete rest[id]);
@@ -138,5 +140,5 @@ window.HFHBesitz = (() => {
     const wo = von(g.key) || von(k.acc), login = von(g.key) ? Math.max(+g.capT || 0, k.acc === g.key ? +k.t || 0 : 0, +o.accT || 0) : +k.t || 0;
     return (wo && login > t ? wo === "jp" : t ? p.reg === "jp" : roh("hfh-cc-sim-v1:gameVer") === '"jp"') ? "jp" : "gl";
   }
-  return { liste, setze, merke, zurueck, konto, stufen, wessen, gehoert, region, zaehlt, fuer, wem, sage, backe, einordnen, wechsel, ausSpiel, nimm, stempel, gib, roh: () => roh(OWN), selbst: () => selbst };
+  return { liste, setze, merke, zurueck, konto, stufen, wessen, gehoert, region, zaehlt, fuer, wem, sage, backe, einordnen, wechsel, ausSpiel, nimm, stempel, gib, roh: (n) => (n === undefined ? roh(OWN) : stelle(n)), selbst: () => selbst, fluechtig: () => !!nurHier };   // fluechtig = der Browser nimmt nichts an (voll oder gesperrt), die Liste gilt nur, solange die Seite offen ist
 })();

@@ -114,6 +114,8 @@ const JP = 6001, JETZT = '2026-12-24T12:00:00Z';   // Kuroo (School Flag): an di
       { const { c, f } = await open({ ls: Object.assign({ 'hfh-cc-sim-v1:accounts': { cur: 'a2', list: [{ id: 'a1', name: '' }, { id: 'a2', name: 'Zweitkonto' }], data: { a1: { teams: [], roster: {}, own: { chars: [1101], mems: {}, off: [] } } } }, 'hfh:own': { v: 1, t: 1, chars: KARTEN, off: [], acc: 'a2' } }, sim) }), w = await f.evaluate(() => { const e = document.querySelector('#accWho'); return e.hidden ? '' : e.textContent; });
         ok(/“Zweitkonto”/.test(w), 'bei zwei Spielkonten steht da, wessen Karten das sind: ' + w); await c.close(); }
       { const { c, f } = await open({ ls: sim }); ok(await f.evaluate(() => document.querySelector('#accWho').hidden), 'bei einem Konto steht das nicht da'); await c.close(); }
+      // Nimmt der Browser nichts mehr an, steht das unten in der Leiste. Sonst wären die Karten nach dem Neuladen ohne ein Wort weg
+      { const { c, f } = await open(), t = () => f.evaluate(() => document.querySelector('#accBar').innerText); const vor = await t(); await f.evaluate(() => { Storage.prototype.setItem = () => { throw new Error('voll'); }; }); await tun(f, '#accGrid [data-id="1101"]'); const nach = await t(); ok(!/not saved/.test(vor) && /23/.test(nach) && /not saved, your browser’s storage is full/.test(nach), 'voller Speicher: Es steht da, dass nichts gespeichert wird: ' + nach.replace(/\s+/g, ' ')); await c.close(); }
     },
 
     // 6) Zweimal getippt, und ein zweites Fenster daneben

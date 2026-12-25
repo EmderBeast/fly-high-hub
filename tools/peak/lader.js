@@ -26,8 +26,12 @@ const TXT = {   // lädt, gescheitert, nochmal, dauert lange, neue Fassung, neu 
 const LANGE = 20000;
 const warte = ms => new Promise(ok => setTimeout(ok, ms));
 const merker = k => { try { return localStorage.getItem(k); } catch (e) { return null; } };
-const praefix = merker('peakh:on') ? 'peakh.' : 'peak.';                             // wie PEAK_PFX der Seite
+const praefix = (() => { try { return JSON.parse(merker('peakh:on')).post ? 'peakh.' : 'peak.'; } catch (e) { return 'peak.'; } })();   // wie PEAK_PFX der Seite
 const spart = () => { const c = navigator.connection; return !!(c && c.saveData); };
+// Ein Skript kam nicht an, ohne das die Seite nicht startet: alle des ersten Blicks, von denen aus HFH.mit nur das Inventar, wenn eines eingetragen ist
+let fehlt = false;
+W.addEventListener('error', e => { const x = e.target, u = x.nodeName === 'SCRIPT' && D.readyState === 'loading' && x.getAttribute('src');
+  if (u && (!MIT.includes(u) || u === 'peak-inv.js' && merker(praefix + 'inv'))) fehlt = true; }, true);
 
 const st = D.createElement('style');
 st.textContent = `#view:empty { min-height: 72vh; display: grid; place-items: center; }
@@ -152,7 +156,9 @@ function beginne() {
   if (angefangen) return; angefangen = true;
   if (!zeichne) return kaputt();
   zielWeg(); W.addEventListener('pagehide', zielWeg);
-  grund('body'); zeichne(); vorrat();
+  // Scheitert die Zeichnung, obwohl alles da ist, kommt der Vorrat trotzdem: comtake.js schließt einen Beitrag aus der Community wieder, mit dem die
+  // Seite nicht startet
+  grund('body'); try { zeichne(); } catch (e) { setTimeout(() => { throw e; }); if (fehlt) return kaputt(); W.PEAK_FAIL = true; } vorrat();
   // das Bild hinter „Match-Einstellungen“ und dem Inventar (104 KB): sofort nur, wenn das Feld zu sehen ist, sonst mit der ersten Bewegung oder im Leerlauf
   const feld = D.getElementById('side'); if (feld && feld.getBoundingClientRect().top < innerHeight) grund('#side');
   for (const t of ['scroll', 'pointerdown', 'keydown']) W.addEventListener(t, () => grund('#side'), {capture: true, once: true, passive: true});
@@ -162,11 +168,14 @@ function beginne() {
 W.addEventListener('load', beginne);
 gelesen.then(() => warte(3000)).then(() => { if (zeichne) beginne(); });     // falls eine Nebendatei hängt
 // Eine Datei des ersten Blicks fehlt: die Seite kann nicht starten. Direkt nach dem Hochladen ist sie meist gleich da (siehe gibtEs), darum lädt
-// die Seite sich einmal von selbst neu, höchstens alle zwei Minuten; sonst Meldung mit Knopf
+// die Seite sich einmal von selbst neu, höchstens alle zwei Minuten; sonst Meldung mit Knopf. Fehlt keine, liegt es an einem offenen Beitrag aus der
+// Community: Den schließt comtake.js, sonst käme man nicht mehr an sein eigenes Team
 function kaputt() {
   const v = D.getElementById('view'); if (!v) return;
   let wann; try { wann = +sessionStorage.getItem('peak:neu') || 0; sessionStorage.setItem('peak:neu', Date.now()); } catch (e) { wann = Date.now(); }   // ohne Speicher könnte es sich im Kreis drehen: gleich die Meldung
-  if (Date.now() - wann > 120000 && navigator.onLine !== false) { setTimeout(() => location.reload(), 1500); return; }
+  const fremd = praefix === 'peakh.' && !fehlt;
+  if (!(fremd && W.PEAK_FAIL) && Date.now() - wann > 120000 && navigator.onLine !== false) { setTimeout(() => location.reload(), 1500); return; }
+  if (fremd) { W.PEAK_FAIL = true; H.teil('gleich').catch(() => { /* dann bleibt die Meldung */ }); }
   let l = null; try { l = JSON.parse(merker('peak.lang')) || (/de/.test(merker('hfh:lang')) ? 'de' : null); } catch (e) { /* nichts gemerkt */ }
   let erst = true; H.warteAuf(v, l, () => { if (erst) { erst = false; return Promise.reject(new Error('start')); } location.reload(); return new Promise(() => {}); }, () => {});
   try { if (parent !== W) parent.document.getElementById('load').classList.remove('on'); } catch (e) { /* nicht in der Hülle */ }   // sonst verdeckt „Lädt“ der Hülle den Knopf

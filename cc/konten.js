@@ -245,9 +245,10 @@
     // stay in the open account if it is his. When nobody can know whose it is, it is taken to be his, too
     const list = [current, named, ...acc.list].filter(opened);
     let target = list.find(a => his(a, who)) || list.find(a => !real(a).length && his(a, who) === undefined) || named;
-    const neu = !current.game && !current.com && leer(A, A.S.profiles.mine) ? current : empty();
-    if (!target && neu && fits(neu, who)) target = neu;
-    if (!target) {
+    const frei = !current.game && !current.com && leer(A, A.S.profiles.mine) ? current : empty();
+    if (!target && frei && fits(frei, who)) target = frei;
+    const neu = !target;
+    if (neu) {
       A.ownStamp(); let id = 'android';
       while (acc.list.some(a => a.id === id)) id += 'x';
       target = {id, name:'Android'};
@@ -257,6 +258,7 @@
     let open = true; switching = true;
     try { if (target !== current) open = A.switchAccount(target.id); }
     finally { switching = false; }
+    if (!open && neu) A.dropAccount(target.id);
     if (!open) return false;   // sonst überschriebe der Import den Account, der noch offen ist
     incoming = {target, t:cap.t, who};
   }

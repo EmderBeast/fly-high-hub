@@ -100,9 +100,9 @@ const normPiece = (q, wearer) => ({uid: q.uid || uidNew(), slot: q.slot, set: q.
   rolls: Object.fromEntries(Object.entries(q.rolls || {}).filter(([k, n]) => POT_SUBKEYS.includes(k) && +n > 0).map(([k, n]) => [k, Math.min(6, Math.round(+n))])), char: wearer != null ? wearer : q.char != null ? +q.char || null : null, lock: !!q.lock});
 function loadInv() {
   const v = store.get('inv', null) || {};
-  const own = Array.isArray(v.own) ? v.own.map(Number).filter(id => ch(id)) : [];
+  const own = Array.isArray(v.own) ? [...new Set(v.own.map(Number))].filter(id => ch(id)) : [];
   const mems = {}; for (const [k, t] of Object.entries(v.mems || {})) if (D.memById[+k]) mems[+k] = Math.max(1, Math.min(5, Math.round(+t || 1)));
-  const roster = {}; for (const [k, p] of Object.entries(v.roster || {})) if (ch(+k) && p) roster[+k] = p;
+  const roster = {}; for (const [k, p] of Object.entries(v.roster || {})) if (ch(+k) && p && typeof p === 'object') roster[+k] = p;
   const pots = (Array.isArray(v.pots) ? v.pots : []).filter(okPiece).map(q => normPiece(q));
   return {own, mems, roster, pots, scan: v.scan || null};
 }
@@ -121,7 +121,7 @@ function capToScan(cap) {
 }
 setTimeout(async () => {
   let cap = null; try { cap = JSON.parse(localStorage.getItem('hfh:konto:cap:peak') || 'null'); } catch (e) { /* none */ }
-  if (!cap) return;
+  if (!cap || root.PEAK_PFX === 'peakh.') return;   // ist gerade ein Beitrag aus der Community offen, wartet das eigene Konto, bis er zu ist
   try { localStorage.removeItem('hfh:konto:cap:peak'); } catch (e) { /* ignore */ }
   try { IV.msg = tr('Scan geladen') + ': ' + scanImport(await capToScan(cap)); api.changed(); toast(tr('Scan geladen'), IV.msg); }
   catch (e) { toast(window.HFHKlar(e)); }
