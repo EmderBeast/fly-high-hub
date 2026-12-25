@@ -33,7 +33,7 @@ require('./uebergabe.cjs')(require('playwright').chromium, ({ open, ready, ok, D
     // 1) Der große Knopf ohne ein einziges Team: Fenster, Suche, Ergebnis, übernehmen, weiter suchen
     async () => {
       const { c, p } = await open(OWN); await ready(p); await p.waitForTimeout(400); await p.evaluate(() => { HFH.ccApi().S.cc.oppSpecialty = 'power'; }); await knopf(p);   // immer derselbe Gegner: gegen den Boss der Woche hinge das Ergebnis am Kalender
-      const t0 = await text(p); ok(/Best team from your cards/i.test(t0) && t0.includes(String(KARTEN.length + nr.length)) && !(await p.locator('.toast').filter({ hasText: /six starters/i }).count()), 'der große Knopf ohne Team öffnet die schnelle Suche und nennt die Zahl der Karten: ' + t0.slice(0, 160));
+      const t0 = await text(p); ok(/Best team from your cards/i.test(t0) && t0.includes(`Your cards: ${KARTEN.length}, plus ${nr.length} N and R cards.`) && !(await p.locator('.toast').filter({ hasText: /six starters/i }).count()), 'der große Knopf ohne Team öffnet die schnelle Suche und nennt die Zahl der Karten: ' + t0.slice(0, 160));
       await klick(p, '#qtGo'); ok(await warte(p, () => document.querySelector('#qtBest .lu-court') && !document.querySelector('#qtTake').disabled, null, 60000), 'schon beim Suchen steht ein Team da, das man nehmen kann');
       ok(await warte(p, () => document.querySelector('#qtMore')), 'die Suche wird fertig'); const t = await text(p), mal = parseFloat((/([\d.]+) times as many/.exec(t) || [])[1]);
       ok(mal >= 1.2, `besser als die sechs seltensten Karten (${mal}-mal so viele Punkte)`); ok(/fully built/.test(t) && /not added a coach yet, so one on level 15/.test(t) && !/\{\d\}|undefined|NaN/.test(t), 'es steht dabei, dass die Karten als voll ausgebaut zählen und ein Coach aushilft');
@@ -79,12 +79,21 @@ require('./uebergabe.cjs')(require('playwright').chromium, ({ open, ready, ok, D
 
     // 3) Zu wenige Karten, dann die gründliche Suche ohne ein eigenes Team
     async () => {
-      const { c, p } = await open({ 'hfh:own': { v: 1, t: 1, chars: [1101, 1105, 5104] }, 'hfhme:prefs': { nr: false } }); await ready(p); await p.waitForTimeout(400); await knopf(p); const t = await text(p);
+      const { c, p } = await open({ 'hfh:own': { v: 1, t: 1, chars: [1101, 1105, 5104] }, 'hfhme:prefs': { nr: false } }, '/cc/index.html', merker()); await ready(p); await warte(p, () => document.querySelector('#qtDlg'), null, 15000); const t = await text(p);
       ok(/at least six different players/.test(t) && await p.evaluate(() => { const a = document.querySelector('#qtMark'); return a && a.getAttribute('href') === '/#scan/account' && a.target === '_top' && !document.querySelector('#qtGo'); }), 'mit drei Karten sagt das Fenster, was fehlt, und führt zu „Meine Karten“: ' + t.slice(0, 170));
       await klick(p, '#qtNr'); ok(await p.evaluate(() => !!document.querySelector('#qtGo') && document.activeElement.id === 'qtNr' && JSON.parse(localStorage.getItem('hfhme:prefs')).nr === true), 'mit dem Haken für N und R reicht es, der Haken gilt auch auf „Für dich“ und behält den Fokus');
       await klick(p, '#qtLong'); await p.waitForSelector('#btGo'); await p.click('#btGo'); ok(await warte(p, () => /First puts together a team/.test(document.body.innerText), null, 20000), 'die gründliche Suche sagt, dass sie zuerst ein Team zusammenstellt');
       ok(await warte(p, () => { const S = HFH.ccApi().S; return [1, 2, 3, 4, 5, 6].every(i => S.team.slots[i]); }), 'und hat dann sechs Starter'); const s = await team(p); ok(!s.solo && s.ids.every(id => [1101, 1105, 5104].includes(id) || nr.includes(id)), 'als eigenes Team mit eigenen Karten ' + JSON.stringify([s.name, s.start, s.solo || 0]));
       await c.close();
+    },
+
+    // Nichts angetippt: Die Seite nimmt dann nicht still die N- und R-Karten. Nur Karten, die es erst in Japan gibt: sagt es und sucht auf Wunsch dort
+    async () => {
+      { const { c, p } = await open({}, '/cc/index.html', merker()); await ready(p); await warte(p, () => document.querySelector('#qtDlg'), null, 15000); const t = await text(p); ok(/First tap the cards you own/.test(t) && await p.$('#qtMark') && !await p.$('#qtGo'), 'ohne eine Karte: erst antippen ' + t.slice(0, 120));
+        await klick(p, '#qtNo'); await p.waitForTimeout(100); ok(await p.evaluate(() => !document.querySelector('#qtDlg') && !!document.querySelector('#court [data-ttex]')), 'und danach steht dort das Beispielteam'); await c.close(); }
+      const { c, p } = await open({}); await ready(p); const jp = await p.evaluate(() => { const A = HFH.ccApi(), n = new Set(); return HFH.DATA.characters.filter(x => !HFH.isGlobal(x.id) && x.pos !== 'Li' && /^(SP|UR|SSR)$/.test(x.rarity) && !n.has(x.name.replace(/ \(.*/, '')) && n.add(x.name.replace(/ \(.*/, ''))).map(x => x.id).slice(0, 8); }); await c.close();
+      const b = await open({ 'hfh:own': { v: 1, t: 1, chars: jp }, 'hfhme:prefs': { nr: false } }); await ready(b.p); await knopf(b.p); const t = await text(b.p); ok(jp.length > 6 && t.includes(`Only released in Japan, so not used here: ${jp.length} of your cards.`), 'nur Karten aus Japan: ' + t.slice(0, 260));
+      await klick(b.p, '#qtJp'); ok(await warte(b.p, () => document.querySelector('#qtMore')), 'ein Tipp sucht mit der japanischen Fassung'); const r = await b.p.evaluate(() => ({ jp: !!document.querySelector('#qtJp'), n: document.querySelectorAll('#qtDlg .lu-court .lu-p:not(.empty)').length })); ok(!r.jp && r.n >= 6, 'und zeigt ein Team daraus ' + JSON.stringify(r)); await b.c.close();
     },
 
     // 4) Erster Besuch ohne Automatik-Kennung: Rundgang und Neuigkeiten warten. Dann die Sprachen und das Fenster der Tierliste

@@ -798,10 +798,14 @@
     });
   });
   // Region und Haken für N und R ändern auch „Meine Karten“, die Suche im CC-Simulator und ein Login: Hier gilt immer der letzte Stand
+  // Solange eine andere Seite des Hubs offen ist, wird nur gemerkt, dass sich etwas geändert hat: Sonst rechnete diese hier bei jeder Karte neu, die jemand auf „Meine Karten“ antippt, und
+  // am Handy sprang die Karte erst danach um. Gerechnet wird, sobald sie wieder zu sehen ist
+  let offen = false; const zeig = () => { if (!window.ResizeObserver || document.documentElement.getClientRects().length) { offen = false; PAGES[cur](); } else offen = true; };
+  if (window.ResizeObserver) new ResizeObserver(() => { if (offen && cur) zeig(); }).observe(document.documentElement);
   addEventListener('storage', e => {
-    const reg = P.reg; if (/^hfhme:prefs$|^hfh:konto:res$|:gameVer$/.test(e.key || '')) ladeP();
+    const reg = P.reg; if (/^hfhme:prefs$|^hfh:own$|^hfh:konto:res$|:(gameVer|accounts)$/.test(e.key || '')) ladeP();
     if (e.key === 'hfh:lang') applyLang();
-    else if (cur && (P.reg !== reg || (/^hfhme:prefs$|^hfh:own$|^hfh-cc-sim-v1:(profiles|accounts|gameVer)$|^hfh:konto:res$|^hfh-tools-diamanten-v1$|^hfh-pullplan-v1$/.test(e.key || '') && cur !== 'meta' && cur !== 'leaderboard'))) PAGES[cur]();
+    else if (cur && (P.reg !== reg || (/^hfhme:prefs$|^hfh:own$|^hfh-cc-sim-v1:(profiles|accounts|gameVer)$|^hfh:konto:res$|^hfh-tools-diamanten-v1$|^hfh-pullplan-v1$/.test(e.key || '') && cur !== 'meta' && cur !== 'leaderboard'))) zeig();
   });
   addEventListener('hashchange', () => { const h = location.hash.slice(1); if (h && h !== cur && PAGES[h]) showPage(h); });
 

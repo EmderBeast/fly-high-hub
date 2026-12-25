@@ -40,11 +40,9 @@ require('./uebergabe.cjs')(require('playwright').chromium, ({ open, ready, ok })
       const { c, p } = await open(); await ready(p); await p.evaluate(() => { const A = HFH.ccApi(); A.setVer('jp', A.VER().us); }); await p.waitForTimeout(300); await tipp(p); const f = await fertig(p), e = await da(p);
       ok(f && e.start === 6 && e.avg > 3e8 && await p.evaluate(() => HFH.ccApi().VER().v) === 'jp', `Japan: bestes Team gegen ${e.ex}, Ø ${(e.avg / 1e6).toFixed(1)} M`); ok(/^(Receive|Power|Quick|Block)$/.test(e.ex) && e.opp === e.ex.toLowerCase(), 'Japan: Specialty statt Schule in der Zeile'); await c.close();
     },
-    async () => {   // sechs eigene Karten: der alte Knopf. Fünf reichen nicht
-      for (const [n, best] of [[5, false], [6, true]]) { const { c, p } = await open({ 'hfh:own': { v: 1, t: 1, chars: [5501, 5601, 5401, 5301, 5302, 5303].slice(0, n) }, 'hfh:own:push': { t: 1 } }); await ready(p); await p.waitForTimeout(500); const a = await da(p);
-        ok(a.kader === n && a.best === best && !!a.ziel !== best, `${n} eigene Karten: ${best ? '„Best teams from my inventory“' : 'noch das Beispiel'} ` + JSON.stringify([a.kader, a.best, a.ziel])); await c.close(); }
-      // im Hub angehakt, aber noch nicht an den Simulator gegeben: kein Beispiel, sondern gleich der Weg zum eigenen Team
-      const { c, p } = await open({ 'hfh:own': { v: 1, t: 1, chars: [5501, 5601, 5401, 5301, 5302, 5303] } }); await ready(p); const a = await da(p); ok(a.kader === 0 && a.ziel === 'inv' && /your cards/.test(a.knopf), 'Karten nur im Hub angehakt: ' + a.knopf); await c.close();
+    async () => {   // sechs auf „Meine Karten“ angetippt: der Knopf zur Suche. Fünf reichen nicht
+      for (const [n, best] of [[5, false], [6, true]]) { const { c, p } = await open({ 'hfh:own': { v: 1, t: 1, chars: [5501, 5601, 5401, 5301, 5302, 5303].slice(0, n) } }); await ready(p); await p.waitForTimeout(500); const a = await da(p);
+        ok(a.kader === 0 && a.best === best && !!a.ziel !== best, `${n} eigene Karten: ${best ? '„Best teams from my inventory“' : 'noch das Beispiel'} ` + JSON.stringify([a.kader, a.best, a.ziel])); await c.close(); }
     },
     async () => {   // alle Sprachen der Seite, und im Testlabor und bei „Beste Teams“ steht der Knopf nicht
       const { c, p } = await open(); await ready(p); const t = {}; for (const l of ['de', 'fr', 'es']) { await p.evaluate(x => { HFH.LANG = x; HFH.ccApi().renderAll(); }, l); t[l] = (await da(p)).knopf; }

@@ -105,7 +105,9 @@
       for (const n of t.dataset.n.split("|")) { weg(); t.textContent = n; if (t.offsetWidth <= platz() || (innen ? ["eng"] : ["raus", "eng"]).some(geht)) break; }
     });
   }
-  const breite = window.ResizeObserver ? new ResizeObserver(() => passt()) : null;
+  // offen: Die Karten haben sich geändert, während eine andere Seite des Hubs zu sehen war. Gerechnet wird erst, wenn die Startseite wieder da ist, sonst bremst sie jeden Tipp auf „Meine Karten“
+  let offen = false; const neu = () => { if (!breite || A.el.getClientRects().length) { offen = false; eigenes(); male(); } else offen = true; };
+  const breite = window.ResizeObserver ? new ResizeObserver(() => { if (offen) neu(); else passt(); }) : null;
   function male() { if (!A || !A.el.isConnected) return; A.el.innerHTML = inhalt(); passt(); }
 
   // Eigene Karten da: das gemerkte Ergebnis zeigen und nachrechnen, sobald die Seite ruht. Kommen die Dateien nicht an (ohne Netz), bleibt das letzte Ergebnis stehen
@@ -131,7 +133,7 @@
     male(); const n = A.el.querySelector(b.dataset.stmo ? `[data-stmo="${b.dataset.stmo}"]` : `[data-stpk="${b.dataset.stpk}"]`); if (n) n.focus({ preventScroll: true });   // der alte Knopf ist ersetzt
   });
   // Karten in einem anderen Rahmen eingetragen (Meine Karten, Scanner, Konto) oder den Schalter woanders umgestellt
-  addEventListener("storage", (e) => { if (!A || !A.el.isConnected) return; if (["hfh:own", "hfh-cc-sim-v1:profiles", "hfh-cc-sim-v1:accounts", "hfhme:prefs"].includes(e.key)) { eigenes(); male(); } else if (e.key === MODUS) male(); });
+  addEventListener("storage", (e) => { if (!A || !A.el.isConnected) return; if (["hfh:own", "hfh-cc-sim-v1:profiles", "hfh-cc-sim-v1:accounts", "hfhme:prefs"].includes(e.key)) neu(); else if (e.key === MODUS) male(); });
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(passt);
 
   window.HFHStart = { zeichne, zeichen, karten, team, texte, passt };

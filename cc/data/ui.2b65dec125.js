@@ -6171,6 +6171,8 @@ function qtOwn() {
   if (qtNr()) for (const c of vChars()) if ((c.rarity === 'N' || c.rarity === 'R') && !off.has(c.id)) s.add(c.id);
   return [...s].filter(id => ch(id) && inVer(id));
 }
+// ids of qtOwn: how many you marked, how many N and R cards were added, and how many of yours only Japan has
+const qtSplit = ids => { const my = new Set([...ownIds(invProf())].map(Number).filter(ch)), own = ids.filter(id => my.has(id)).length; return {own, nr: ids.length - own, jp: [...my].filter(id => !inVer(id)).length}; };
 // so many different players, liberos not counted: six make a team
 const qtCount = ids => new Set(ids.map(ch).filter(c => c.pos !== 'Li').map(c => baseName(c.name))).size;
 const QT_OPP = ['receive', 'power', 'quick', 'block'];
@@ -6304,10 +6306,14 @@ async function qtRound(X, c, play, P) {
 }
 const QT_T = { // German, English, French, Spanish
   title: ['Bestes Team aus deinen Karten', 'Best team from your cards', 'Meilleure équipe avec tes cartes', 'Mejor equipo con tus cartas'],
-  intro: ['Die Seite stellt aus deinen {0} Karten das stärkste Team zusammen, das sie in Sekunden findet. Gegner: {1}.', 'The page puts together the strongest team it can find in seconds from your {0} cards. Opponent: {1}.', 'La page compose, avec tes {0} cartes, l’équipe la plus forte qu’elle trouve en quelques secondes. Adversaire : {1}.', 'La página forma con tus {0} cartas el equipo más fuerte que encuentra en segundos. Rival: {1}.'],
+  intro: ['Deine Karten: {0}. Daraus stellt die Seite das stärkste Team zusammen, das sie in Sekunden findet. Gegner: {1}.', 'Your cards: {0}. The page puts together the strongest team it can find from them in seconds. Opponent: {1}.', 'Tes cartes : {0}. La page compose avec elles l’équipe la plus forte qu’elle trouve en quelques secondes. Adversaire : {1}.', 'Tus cartas: {0}. Con ellas la página forma el equipo más fuerte que encuentra en segundos. Rival: {1}.'],
+  andNr: ['{0} und {1} N- und R-Karten', '{0}, plus {1} N and R cards', '{0}, plus {1} cartes N et R', '{0}, más {1} cartas N y R'],
+  zero: ['Tipp zuerst an, welche Karten du hast. Dann stellt dir die Seite in Sekunden ein Team daraus zusammen.', 'First tap the cards you own. Then the page puts together a team from them in seconds.', 'Coche d’abord les cartes que tu possèdes. La page compose ensuite une équipe avec elles en quelques secondes.', 'Marca primero las cartas que tienes. Después la página forma un equipo con ellas en segundos.'],
+  jp: ['Nur in Japan erschienen und darum hier nicht dabei: {0} von deinen Karten.', 'Only released in Japan, so not used here: {0} of your cards.', 'Sorties seulement au Japon, donc pas utilisées ici : {0} de tes cartes.', 'Solo publicadas en Japón, por eso no se usan aquí: {0} de tus cartas.'],
+  jpGo: ['Für Japan suchen', 'Search for Japan', 'Chercher pour le Japon', 'Buscar para Japón'],
   week: ['{0} ({1}), der Boss dieser Woche', '{0} ({1}), this week’s boss', '{0} ({1}), le boss de la semaine', '{0} ({1}), el jefe de esta semana'],
   nr: ['N- und R-Karten zählen als vorhanden', 'Count N and R cards as owned', 'Compter les cartes N et R comme possédées', 'Contar las cartas N y R como propias'],
-  bare: ['Karten, an denen du noch nichts eingestellt hast, zählen als voll ausgebaut (Level 80, Memory auf Stufe V, Potentials), wie bei allen Teams im Hub.', 'Cards you have not set up yet count as fully built (level 80, memory on tier V, potentials), like in every team of the Hub.', 'Les cartes que tu n’as pas encore réglées comptent comme entièrement développées (niveau 80, memory au rang V, potentiels), comme dans toutes les équipes du Hub.', 'Las cartas que aún no has ajustado cuentan como totalmente desarrolladas (nivel 80, memory en rango V, potentials), como en todos los equipos del Hub.'],
+  bare: ['Karten, an denen du noch nichts eingestellt hast, zählen als voll ausgebaut (Level 80, alle Skills wie mit 11 Kopien, Memory auf Stufe V, Potentials), wie bei allen Teams im Hub.', 'Cards you have not set up yet count as fully built (level 80, every skill as with 11 copies, memory on tier V, potentials), like in every team of the Hub.', 'Les cartes que tu n’as pas encore réglées comptent comme entièrement développées (niveau 80, toutes les compétences comme avec 11 exemplaires, memory au rang V, potentiels), comme dans toutes les équipes du Hub.', 'Las cartas que aún no has ajustado cuentan como totalmente desarrolladas (nivel 80, todas las habilidades como con 11 copias, memory en rango V, potentials), como en todos los equipos del Hub.'],
   coach: ['Du hast noch keinen Coach eingetragen, darum hilft einer auf Stufe 15.', 'You have not added a coach yet, so one on level 15 helps out.', 'Tu n’as pas encore ajouté de coach, un coach de niveau 15 aide donc.', 'Aún no has añadido ningún entrenador, así que ayuda uno de nivel 15.'],
   go: ['Team suchen', 'Find my team', 'Chercher mon équipe', 'Buscar mi equipo'],
   dur: ['Dauert etwa 20 Sekunden.', 'Takes about 20 seconds.', 'Prend environ 20 secondes.', 'Tarda unos 20 segundos.'],
@@ -6321,7 +6327,7 @@ const QT_T = { // German, English, French, Spanish
   part: ['Karten ohne eigene Werte voll ausgebaut', 'cards without values of yours fully built', 'cartes sans tes valeurs entièrement développées', 'cartas sin tus valores totalmente desarrolladas'],
   vsN: ['{0}-mal so viele wie ein Team aus deinen seltensten Karten, eine je Platz ({1}).', '{0} times as many as a team of your rarest cards, one for each place ({1}).', '{0} fois plus qu’une équipe de tes cartes les plus rares, une par poste ({1}).', '{0} veces más que un equipo con tus cartas más raras, una por puesto ({1}).'],
   vsT: ['{0} gegenüber deinem Team „{1}“ ({2}).', '{0} compared with your team “{1}” ({2}).', '{0} par rapport à ton équipe « {1} » ({2}).', '{0} respecto a tu equipo «{1}» ({2}).'],
-  vsL: ['{0} gegenüber deinem Team „{1}“, genauso voll ausgebaut ({2}).', '{0} compared with your team “{1}”, fully built in the same way ({2}).', '{0} par rapport à ton équipe « {1} », développée de la même façon ({2}).', '{0} respecto a tu equipo «{1}», igual de desarrollado ({2}).'],
+  vsL: ['{0} gegenüber deinem Team „{1}“ ({2}). Karten ohne eigene Werte zählen auch dort als voll ausgebaut.', '{0} compared with your team “{1}” ({2}). Cards without values of yours count as fully built there too.', '{0} par rapport à ton équipe « {1} » ({2}). Les cartes sans tes valeurs y comptent aussi comme entièrement développées.', '{0} respecto a tu equipo «{1}» ({2}). Allí las cartas sin tus valores también cuentan como totalmente desarrolladas.'],
   same: ['Dein Team „{0}“ ist schon das beste, das die Seite aus deinen Karten gefunden hat.', 'Your team “{0}” is already the best one the page found from your cards.', 'Ton équipe « {0} » est déjà la meilleure que la page ait trouvée avec tes cartes.', 'Tu equipo «{0}» ya es el mejor que la página ha encontrado con tus cartas.'],
   first: ['Zuerst ausbauen: {0}.', 'Build first: {0}.', 'À développer d’abord : {0}.', 'Desarrolla primero: {0}.'],
   share: ['{0} ({1} der Punkte)', '{0} ({1} of the points)', '{0} ({1} des points)', '{0} ({1} de los puntos)'],
@@ -6424,7 +6430,9 @@ function qtDlg(o = {}) {
   // same cards, same values, same opponent: then the result of the last window still counts
   const key = () => { const R = invRoster(), s = JSON.stringify([reg, spec, ids.slice().sort((a, b) => a - b).map(id => [id, R[id] || 0]), invAway() ? 0 : S.coaches]); let h = 5381; for (let i = 0; i < s.length; i++) h = Math.imul(h, 33) ^ s.charCodeAt(i); return s.length + '.' + h; };
   // gone for good, also when the phone's Back key closed it: the search stops too. The next window can still show what this one found, the best team so far included
-  const gone = () => { if (!dlg.isConnected) return; if (Q) Q.stop = true; const f = found || (Q && Q.best && {T: Q.best.T, a: Q.best.a, n: Q.best.s.length, top: []}); if (f) QT.last = {key: key(), Q, found: f}; dlg.remove(); if (from && from.isConnected && from.getClientRects().length) from.focus({preventScroll: true}); };
+  const gone = () => { if (!dlg.isConnected) return; if (Q) Q.stop = true; const f = found || (Q && Q.best && {T: Q.best.T, a: Q.best.a, n: Q.best.s.length, top: []}); if (f) QT.last = {key: key(), Q, found: f}; dlg.remove();
+    // opened by itself after "My cards", nothing had the focus: then the button that opens it again gets it
+    const to = from && from !== document.body && from.isConnected && from.getClientRects().length ? from : [...document.querySelectorAll('[data-ttbest]')].find(x => x.getClientRects().length); if (to) to.focus({preventScroll: true}); };
   if (!dlg.close) dlg.close = gone;   // iPhones before iOS 15.4 know no dialog: there it is only an element of the page
   const close = () => dlg.close();
   const pts = v => qt('pts', fmtM(v)), btn = (id, k, cls, off) => `<button type="button" class="btn ${cls}" id="${id}" ${off ? 'disabled' : ''}>${esc(qt(k))}</button>`;
@@ -6433,15 +6441,18 @@ function qtDlg(o = {}) {
   const page = (body, foot, focus = '#qtT') => {
     since = performance.now(); $d('.iv-db').innerHTML = `<p class="qt-note" id="qtNote">${esc(note)}</p>${body}`; $d('.iv-df').innerHTML = foot; $d('.iv-db').scrollTop = 0; say(note);
     const on = (id, f, e = 'click') => { const b = $d(id); if (b) b.addEventListener(e, f); };
-    on('#qtNo', close); on('#qtGo', () => search()); on('#qtMore', () => search(true)); on('#qtTake', take); on('#qtLast', () => { ({Q, found} = QT.last); result(); }); on('#qtLong', () => { close(); bestDlg({long: true}); });
+    on('#qtNo', close); on('#qtGo', () => search()); on('#qtMore', () => search(true)); on('#qtTake', take); on('#qtLast', () => { ({Q, found} = QT.last); result(); }); on('#qtJp', () => { close(); setVer('jp', VER.us); if (VER.v === 'jp') qtDlg({start: true, opp: o.opp}); }); on('#qtLong', () => { close(); bestDlg({long: true}); });
     on('#qtNr', e => { qtNr(e.target.checked); const again = !!found; found = null; note = ''; if (first() && again) search(); else { const b = $d('#qtNr'); if (b) b.focus(); } }, 'change');
     if (dlg.isConnected) $d(focus).focus({preventScroll: true}); };
   const team = T => { const L = luTeam(T, +T.attackRest || null); return `${L.courts}<div class="lu-side">${L.libero}${L.coach}${L.bench}</div>${L.subs}${L.info}`; };
-  const empty = (k, ...a) => page(`<p>${esc(qt(k, ...a))}</p>${nrBox()}`, `<a class="btn primary" id="qtMark" href="/#scan/account" target="_top">${esc(qt('mark'))}</a>${btn('qtNo', 'close', 'ghost')}`);
+  // cards that Global does not have yet stay out here: say so, and offer the search with the Japanese version
+  const jpBox = () => { const n = qtSplit(ids).jp; return n ? `<div class="qt-jp"><span>${esc(qt('jp', n))}</span>${btn('qtJp', 'jpGo', 'ghost')}</div>` : ''; };
+  const empty = (k, ...a) => page(`<p>${esc(qt(k, ...a))}</p>${jpBox()}${k === 'zero' ? '' : nrBox()}`, `<a class="btn primary" id="qtMark" href="/#scan/account" target="_top">${esc(qt('mark'))}</a>${btn('qtNo', 'close', 'ghost')}`);
   const first = () => {
-    ids = qtOwn(); const n = qtCount(ids), l = QT.last && QT.last.key === key() ? QT.last.found : null;
+    ids = qtOwn(); const n = qtCount(ids), {own, nr} = qtSplit(ids), l = QT.last && QT.last.key === key() ? QT.last.found : null;
+    if (!own) { empty('zero'); return false; }
     if (n < 6) empty('few', n);
-    else page(`<p>${esc(qt('intro', fmt(ids.length), opp))}</p>${nrBox()}<p class="small muted">${esc(qt('bare'))}</p>`, `${btn('qtGo', 'go', 'primary')}<span class="small muted">${esc(qt('dur'))}</span>${l ? `<button type="button" class="btn" id="qtLast">${esc(qt('last', pts(l.a)))}</button>` : ''}${lng()}`);
+    else page(`<p>${esc(qt('intro', nr ? qt('andNr', fmt(own), nr) : fmt(own), opp))}</p>${jpBox()}${nrBox()}<p class="small muted">${esc(qt('bare'))}</p>`, `${btn('qtGo', 'go', 'primary')}<span class="small muted">${esc(qt('dur'))}</span>${l ? `<button type="button" class="btn" id="qtLast">${esc(qt('last', pts(l.a)))}</button>` : ''}${lng()}`);
     return n >= 6; };
   // r.b is missing when the window was closed in the middle of the search: then there is a team, but nothing to compare it with
   const result = () => {
@@ -6449,13 +6460,13 @@ function qtDlg(o = {}) {
     const cmp = !x ? '' : r.same ? qt('same', r.home) : r.home ? qt(r.lent ? 'vsL' : 'vsT', `${x >= 1 ? '+' : '−'}${pct(Math.abs(x - 1))}`, r.home, fmtM(r.b)) : x >= 1.1 ? qt('vsN', dec(x), fmtM(r.b)) : '';
     const build = top.length ? qt('first', top.map(([id, v]) => qt('share', HFH.shortName(ch(id).name), pct(Math.round(v * 100) / 100))).join(', ')) : '', as = (bare ? [qt('bare')] : []).concat(Q.X.lentCoach ? [qt('coach')] : []).join(' ');
     page(`<p class="qt-res" tabindex="-1"><b>${esc(pts(r.a))}</b> <span class="small muted">${esc(qt('avg', r.n, vs) + (bare ? ', ' + qt(bare === teamMembers(r.T).length ? 'full' : 'part') : ''))}</span></p>
-      ${cmp || build ? `<p>${esc([cmp, build].filter(Boolean).join(' '))}</p>` : ''}${team(r.T)}${nr ? nrBox() : ''}${as ? `<p class="small muted">${esc(as)}</p>` : ''}`, `${r.same ? btn('qtNo', 'close', 'primary') : btn('qtTake', 'take', 'primary')}${btn('qtMore', 'more', '')}${lng()}`, '.qt-res'); };
+      ${cmp || build ? `<p>${esc([cmp, build].filter(Boolean).join(' '))}</p>` : ''}${team(r.T)}${jpBox()}${nr ? nrBox() : ''}${as ? `<p class="small muted">${esc(as)}</p>` : ''}`, `${r.same ? btn('qtNo', 'close', 'primary') : btn('qtTake', 'take', 'primary')}${btn('qtMore', 'more', '')}${lng()}`, '.qt-res'); };
   // on = the next pass of the same search: the team found before stays in view until a better one has proved itself
   const search = async on => {
     const was = on ? found : null, last = Q, show = (a, T) => `<p class="qt-res"><span class="small muted">${esc(qt('sofar'))}</span> <b>${esc(pts(a))}</b></p>${team(T)}`; let me = null; note = ''; found = was;
-    page(`<div class="ai-run"><div class="progress"><i id="qtBar" style="width:3%"></i></div><p class="small muted" id="qtLab">${esc(qt('prep'))}</p></div><div id="qtBest">${was ? show(was.a, was.T) : ''}</div>`, `${btn('qtTake', 'take', 'primary', !was)}${btn('qtNo', 'cancel', 'ghost')}`);
+    page(`<div class="ai-run"><div class="progress" role="progressbar" aria-labelledby="qtLab" aria-valuemin="0" aria-valuemax="100"><i id="qtBar" style="width:3%"></i></div><p class="small muted" id="qtLab">${esc(qt('prep'))}</p></div><div id="qtBest">${was ? show(was.a, was.T) : ''}</div>`, `${btn('qtTake', 'take', 'primary', !was)}${btn('qtNo', 'cancel', 'ghost')}`);
     try {
-      const X = on ? last.X : qtCtx(ids, spec); me = Q = qtNew(X, Object.assign({hub: qtHubStarts(X), onTick() { const b = $d('#qtBar'); if (!b) return; b.style.width = Math.min(97, me.max ? me.n / me.max * 100 : 3) + '%'; $d('#qtLab').textContent = qt('run', fmt(me.n)); },
+      const X = on ? last.X : qtCtx(ids, spec); me = Q = qtNew(X, Object.assign({hub: qtHubStarts(X), onTick() { const b = $d('#qtBar'); if (!b) return; const w = Math.min(97, me.max ? me.n / me.max * 100 : 3); b.style.width = w + '%'; b.parentNode.setAttribute('aria-valuenow', Math.round(w)); $d('#qtLab').textContent = qt('run', fmt(me.n)); },
         onBest(c) { const el = $d('#qtBest'); if (!el || was || me !== Q) return; el.innerHTML = show(c.a, c.T); say(`${qt('sofar')}: ${pts(c.a)}`); $d('#qtTake').disabled = false; }}, on ? {pass: last.pass + 1, seen: last.seen, max: last.max, from: found.T} : {}));
       me.cc.oppSpecialty = spec; SPOOL.fast = me; await qtSearch(me); const l = $d('#qtLab'); if (l) l.textContent = qt('proof'); const r = await qtProof(me);
       if (was && was.a >= r.a) note = qt('nothing'); else found = r;
@@ -6523,7 +6534,7 @@ function bestDlg$x(o) {
   const esc1 = e => { if (e.key === 'Escape') close(); };
   el.addEventListener('click', e => { if (e.target === el) close(); });
   document.addEventListener('keydown', esc1);
-  draw(); document.body.appendChild(el); const g = el.querySelector('#btGo'); if (g) g.focus();
+  draw(); document.body.appendChild(el); const g = el.querySelector('#btGo'); if (g) g.focus({preventScroll: true});
 }
 // „Automatisch verbessern“ (23.12.2026): the analysis, its best suggestion applied, the analysis again with the new team, until nothing helps
 // any more. One run finds about half of what several find (test account: +92 % after one, +194 % after five), because every change makes

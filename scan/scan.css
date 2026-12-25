@@ -95,6 +95,7 @@ h2 { font-size: 19px; margin: 0 0 8px; }
 .cg-h .lnk { margin-left: auto; min-height: 36px; padding: 0 8px; font-size: 14px; }
 #accGrid .cgrid { grid-template-columns: repeat(auto-fill, minmax(104px, 1fr)); }
 #accGrid .card i { position: absolute; top: 5px; left: 5px; padding: 1px 5px; border-radius: 6px; background: rgba(8, 14, 20, .72); color: #fff; font: 700 12px/1.3 var(--f); }
+#accGrid .card em { position: absolute; top: 28px; left: 5px; padding: 1px 5px; border-radius: 6px; background: #f2c94c; color: #111; font: 700 12px/1.3 var(--f); }
 #accGrid .card img { height: auto; }
 #accGrid .card small { font-size: 12px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .cg-more { margin: 0 0 14px; padding: 0 12px; border: 1px solid var(--line); border-radius: 12px; } .cg-more summary { display: flex; align-items: center; min-height: 46px; cursor: pointer; color: var(--ink-2); font-weight: 600; list-style: none; } .cg-more summary::-webkit-details-marker { display: none; }
