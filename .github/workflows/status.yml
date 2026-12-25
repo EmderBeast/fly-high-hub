@@ -5,7 +5,7 @@ name: Status
 # Von Hand mit Haken bei „probe“: legt ein Probe-Issue an und schließt es gleich wieder, so sieht man, ob die Mail ankommt.
 on:
   schedule:
-    - cron: "11,31,51 * * * *"   # nicht zur vollen Stunde: dann ist bei GitHub am meisten los, und Läufe kommen später oder gar nicht
+    - cron: "11,26,41,56 * * * *"   # nicht zur vollen Stunde: dann ist bei GitHub am meisten los, und Läufe kommen später oder gar nicht
   # Zeitpläne laufen hier in Wirklichkeit nur vier- bis fünfmal am Tag (gemessen, siehe tools/status/README.md). Darum auch nach jedem Test-Lauf:
   # das ist oft, und es ist auch der Moment kurz nach dem Live-Stellen, in dem am ehesten etwas ausfällt. Aus dem Test-Lauf wird nichts übernommen
   workflow_run:
