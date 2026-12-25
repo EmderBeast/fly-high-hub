@@ -86,7 +86,7 @@
     rechnet = NAME; andere(); fehler = ''; malen(); let p = null;
     try {
       const { F, M } = await laden(); weg(l); const tab = F.tabelle(A.D.cards, M.ids, PEAK), ix = id => tab.ix.get(id); p = l.pool = pool(anzahl(), daten(reg, b, st)); await p.bereit; weg(l);
-      if (PEAK) { await Promise.all(p.alle('stufe', { nimm: e.stufe })); weg(l); } const t0 = Date.now();
+      if (PEAK) { const nimm = await p.gib('stufe', { x: inNr(e.x, ix) }); await Promise.all(p.alle('stufe', { nimm })); weg(l); }   // Gegner, die so stark sind wie das gefundene Team const t0 = Date.now();
       const O = F.plan(M.ids.length), W = F.gewichte(M, reg), eigene = Object.keys(st).map(Number).map(ix).filter(i => i != null), bank = M.bank.map(ix).filter(i => i != null), mit = trick(),
         kader = c => { const lv = new Uint8Array(M.ids.length); M.ids.forEach((id, i) => { lv[i] = st[id] == null ? 5 : klasse(id, st[id]); }); if (c != null) lv[c] = 0; return { lv, A: F.kader(tab, c == null ? eigene : [...eigene, c], bank, M.haupt[reg], mit) }; };
       const R = await F.neukarten({ K: tab, O, W, b: BOSS.indexOf(b), x: inNr(e.x, ix), kand: kand.map(ix).filter(i => i != null), helfer: helfer(p), kader, frisch: 300, ...window[NAME].probe, ende: () => Date.now() - t0 > 1.5 * HOECHSTENS, melde: f => { l.anteil = f.anteil; fortschritt(); } }); weg(l);
