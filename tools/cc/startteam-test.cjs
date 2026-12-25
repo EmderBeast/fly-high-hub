@@ -85,7 +85,7 @@ require('./uebergabe.cjs')(require('playwright').chromium, ({ open, ready, ok, D
       await klick(p, '#qtLong'); await p.waitForSelector('#btGo'); await p.click('#btGo'); ok(await warte(p, () => /First puts together a team/.test(document.body.innerText), null, 20000), 'die gründliche Suche sagt, dass sie zuerst ein Team zusammenstellt');
       ok(await p.evaluate(() => { const x = document.querySelector('#aiStop'); if (x) x.click(); return !!x; }) && await warte(p, () => !document.querySelector('#aiStop') && !/First puts together a team/.test(document.body.innerText), null, 6000), 'schon dabei lässt sie sich abbrechen'); await p.waitForTimeout(1500);
       ok(await p.evaluate(() => { const S = HFH.ccApi().S; return !document.querySelector('#aiStop') && S.teams.every(t => !Object.values(t.team.slots).some(Boolean)) && !document.querySelector('.toast.bad, .toast.err'); }) && !(await p.locator('.toast').filter({ hasText: /six starters/i }).count()), '… dann läuft nichts weiter, und kein Reiter hat sich geändert');
-      await p.click('#aiAll'); await p.waitForSelector('#btGo'); await p.click('#btGo'); await warte(p, () => /First puts together a team/.test(document.body.innerText), null, 20000);
+      await p.click('#aiAll'); await warte(p, () => /First puts together a team/.test(document.body.innerText), null, 20000);
       ok(await warte(p, () => { const S = HFH.ccApi().S; return [1, 2, 3, 4, 5, 6].every(i => S.team.slots[i]); }), 'und hat dann sechs Starter'); const s = await team(p); ok(!s.solo && s.ids.every(id => [1101, 1105, 5104].includes(id) || nr.includes(id)), 'als eigenes Team mit eigenen Karten ' + JSON.stringify([s.name, s.start, s.solo || 0]));
       await c.close();
     },
