@@ -2,7 +2,7 @@
 // Oben der Rechenkern ohne Browser (module.exports für den Test), darunter der Kasten. Gerechnet wird nur mit HFHSave.overview (me/sparen.js), also mit denselben Zahlen wie der Rest der Seite.
 //   HFHMeSeit.kasten(A, U)   HTML des Kastens oder '' (U = {reg, O, alle, nr, wer, pk: Übersicht von heute})
 //   HFHMeSeit.click(A, e)    true, wenn der Klick hierher gehört
-// Gemerkt wird je Region und Spielkonto, was beim letzten Besuch dastand: Karten, Zahlen, Aufstellungen. Nur auf diesem Gerät (hfh3in1:…), das ist kein Besitz.
+// Gemerkt wird je Region, Spielkonto und Häkchen „N- und R-Karten“, was beim letzten Besuch dastand: Karten, Zahlen, Aufstellungen. Nur auf diesem Gerät (hfh3in1:…), das ist kein Besitz.
 // Warum anders? Die alten Karten werden mit den Daten von heute noch einmal gerechnet. Was sich dabei schon ändert, kommt von neuen Teams und Regeln, der Rest von den eigenen Karten.
 // Aussehen: me/me.css (.seit). Test: node tools/me/seit-test.cjs
 (function (root) {
@@ -16,7 +16,7 @@
   function bild(D, U, u, now) {
     const teams = {}; if (U.cc.best) for (const o in U.cc.best.boss) teams[o] = leute(U.cc.best.boss[o]);
     for (const k of ['def', 'atk']) if (U[k].best) teams[k] = leute(U[k].best);
-    return { t: +now, nr: u.nr ? 1 : 0, o: [...u.alle].sort((a, b) => a - b), v: { cc: wert(U, 'cc'), def: wert(U, 'def'), atk: wert(U, 'atk') }, teams, s: stand(D) };
+    return { t: +now, o: [...u.alle].sort((a, b) => a - b), v: { cc: wert(U, 'cc'), def: wert(U, 'def'), atk: wert(U, 'atk') }, teams, s: stand(D) };
   }
 
   // Karten, die seit dem letzten Besuch in dieser Region erschienen sind, neueste zuerst
@@ -28,10 +28,12 @@
 
   // null = nichts, was man wissen müsste. u = {reg, O, alle, nr}; alt = bild() von damals; U = Übersicht mit den Karten von heute
   function vergleich(D, S, alt, u, U, now) {
-    now = now || new Date(); if (!alt || !alt.v || (alt.nr || 0) !== (u.nr ? 1 : 0)) return null;
-    const vorher = new Set(alt.o), dazu = [...u.alle].filter(id => !vorher.has(id)), weg = alt.o.filter(id => !u.alle.has(id));
-    // die alten Karten mit den Daten von heute. O enthält auch die N- und R-Karten aus dem Häkchen, die gehören zu beiden
-    const O0 = new Set([...u.O].filter(id => !dazu.includes(id)).concat(weg)), U0 = dazu.length || weg.length ? S.overview(D, u.reg, O0, now) : U;
+    now = now || new Date(); if (!alt || !alt.v) return null;
+    // Mit dem Häkchen „N- und R-Karten“ zählten diese Karten schon vorher, auch ohne dass sie jemand antippt
+    const zaehltEh = id => u.nr && /^[NR]$/.test((D.cards[id] || [])[1]), vorher = new Set(alt.o), dazu = [...u.alle].filter(id => !vorher.has(id) && !zaehltEh(id)), weg = alt.o.filter(id => !u.alle.has(id));
+    // Was damals zählte, mit den Daten von heute. Eine Karte, die erst seitdem in Global erschienen ist, zählte noch nicht, auch wenn sie schon eingetragen war
+    const frisch = erschienen(D, S, u.reg, alt.t, now), erst = u.reg === 'jp' ? [] : frisch.filter(id => u.O.has(id) && !dazu.includes(id));
+    const O0 = new Set([...u.O].filter(id => !dazu.includes(id) && !erst.includes(id)).concat(weg)), U0 = dazu.length || weg.length || erst.length ? S.overview(D, u.reg, O0, now) : U;
     const zeilen = {};
     for (const k of ['cc', 'def', 'atk']) {
       const vor = alt.v[k] || 0, mitte = wert(U0, k), jetzt = wert(U, k), daten = mitte - vor, karten = jetzt - mitte;
@@ -44,7 +46,7 @@
       const rein = neu[o].filter(id => !a.includes(id)), raus = a.filter(id => !neu[o].includes(id)); if (rein.length || raus.length) teams.push({ o, rein, raus }); }
     // Was bringt eine neu erschienene Karte? Dieselben Zahlen wie bei „Diese Karte bringt dir am meisten“
     const plus = (k, id) => { const g = (U[k].gains || []).find(x => x.id === id); return g ? { d: g.d, erst: !U[k].best, v: g.v } : null; };
-    const raus = erschienen(D, S, u.reg, alt.t, now).map(id => ({ id, da: u.alle.has(id), cc: plus('cc', id), def: plus('def', id), atk: plus('atk', id) }));
+    const raus = frisch.map(id => ({ id, da: u.alle.has(id), cc: plus('cc', id), def: plus('def', id), atk: plus('atk', id) }));
     if (!raus.length && !Object.keys(zeilen).length) return null;
     return { t: alt.t, dazu, weg, zeilen, teams, raus, daten: stand(D) !== alt.s };
   }
@@ -60,11 +62,11 @@
   let letzte = null;   // [Schlüssel, bild von jetzt] für „Alles klar“
 
   function kasten(A, u) {
-    const { D } = A, U = u.pk, now = new Date(), key = u.reg + '|' + (u.wer || ''), j = lies(), alt = j[key], neu = bild(D, U, u, now);
+    const { D } = A, U = u.pk, now = new Date(), key = [u.reg, u.nr ? 1 : 0, u.wer || ''].join('|'), j = lies(), alt = j[key], neu = bild(D, U, u, now);
     letzte = [key, neu];
     let v = null; try { v = vergleich(D, HFHSave, alt, u, U, now); } catch (e) { console.warn('seit', e); }
     // Wer gerade Karten einträgt, weiß das selbst. Gezeigt wird es erst beim nächsten Besuch, außer es gibt auch neue Teams oder Karten
-    if (v && !v.daten && !v.raus.length && now - alt.t < JUNG && !alt.g) v = null;
+    if (v && !v.daten && !v.raus.length && now - alt.t < JUNG && !alt.g) return '';   // der alte Stand bleibt, sonst käme es nie
     if (v && alt.g && now - alt.g > BLEIBT) v = null;   // einen Tag lang stand es da
     if (!v) { if (zuSehen()) { j[key] = neu; schreib(j); } return ''; }
     if (!alt.g && zuSehen()) { alt.g = +now; schreib(j); }

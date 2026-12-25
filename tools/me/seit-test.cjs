@@ -29,7 +29,13 @@ for (const reg of ['gl', 'jp']) { const x = u(klein.alle, reg), v = K.vergleich(
   const soll = D.rel.chars.filter(c => c[i] && c[i].slice(0, 10) > tag(45) && Date.parse(c[i]) <= +NOW && D.cards[c[0]]).map(c => c[0]), ist = (v ? v.raus : []).map(r => r.id);
   ok(soll.length > 0 && soll.every(id => ist.includes(id)) && ist.length <= soll.length + 1, `${reg === 'jp' ? 'Japan' : 'Global'}: ${ist.length} neu erschienene Karten in 45 Tagen, wie im Release-Plan`);
   const U = ov(x); ok(v.raus.every(r => ['cc', 'def', 'atk'].every(k => { const g = U[k].gains.find(y => y.id === r.id); return g ? r[k].d === g.d : r[k] === null; })), 'Ihr Nutzen ist dieselbe Zahl wie bei „Diese Karte bringt dir am meisten“'); }
-{ const x = Object.assign(u(klein.alle), { nr: 1 }); ok(K.vergleich(D, S, damals(klein, 3), x, ov(x), NOW) === null, 'Häkchen „N- und R-Karten“ umgestellt: kein Vergleich'); }
+{ // Häkchen „N- und R-Karten“: Wer eine davon antippt, hat nichts Neues, sie zählte schon
+  const nr = alle.filter(id => /^[NR]$/.test(D.cards[id][1])), ohne = klein.alle.size ? [...klein.alle].filter(id => !nr.includes(id)) : [], mit = (a) => ({ reg: 'gl', O: new Set([...a, ...nr]), alle: new Set(a), nr: 1 }), a = mit(ohne), b = mit([...ohne, ...nr]);
+  ok(nr.length > 20 && K.vergleich(D, S, damals(a, .01), b, ov(b), NOW) === null, 'N- und R-Karten angetippt, die durch das Häkchen schon zählten: keine Nachricht'); }
+{ // Eine eingetragene Karte, die erst seitdem in Global erschien, macht das Team stärker: das kommt von der Karte, nicht von neuen Daten
+  const neu = D.rel.chars.filter(c => c[1] && Date.parse(c[1]) <= +NOW && Date.parse(c[1]) > NOW - 90 * TAG && D.cards[c[0]]).map(c => c[0]); let gut = 0;
+  for (const id of neu) { const x = u([...klein.alle].filter(y => !neu.includes(y)).concat(id)), t = new Date(Date.parse(D.rel.chars.find(c => c[0] === id)[1]) - TAG), tage = (NOW - t) / TAG, b = JSON.parse(JSON.stringify(K.bild(D, ov(x, t), x, t))), v = K.vergleich(D, S, b, x, ov(x), NOW), z = v && v.zeilen.cc; if (z && z.karten > 1) { gut++; if (z.daten) gut = -99; } }
+  ok(gut > 0, `Eingetragen, bevor sie in Global da war: Gewinn zählt zu den Karten (${gut} von ${neu.length} Karten mit Gewinn)`); }
 
 let chromium; try { ({ chromium } = require('playwright')); } catch (e) { console.log('UEBERSPRUNGEN: Playwright fehlt'); process.exit(bad ? 1 : 0); }
 const mime = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.webp': 'image/webp', '.png': 'image/png', '.svg': 'image/svg+xml' };
@@ -45,13 +51,15 @@ const srv = http.createServer((q, r) => { let p = decodeURIComponent(q.url.split
       const setz = (o, seit) => p.evaluate(([o, seit, lang]) => { localStorage.setItem('hfh:lang', lang); localStorage.setItem('hfh:own', JSON.stringify({ chars: o })); if (seit) localStorage.setItem('hfh3in1:seit', JSON.stringify(seit)); }, [o, seit, lang]);
       const auf = async () => { await p.goto(base + '/me/?x=' + Math.random() + '#for-you'); await p.waitForSelector('#pg-for-you #ccBest'); return p.evaluate(() => { const k = document.querySelector('.seit'); return { t: k && k.innerText.replace(/\s+/g, ' '), big: document.querySelector('#ccBest .big').textContent, breit: document.documentElement.scrollWidth - innerWidth, j: JSON.parse(localStorage.getItem('hfh3in1:seit') || '{}') }; }); };
       await setz([...klein.alle]); let s = await auf(); ok(!s.t && Object.keys(s.j).length === 1, lang + ': erster Besuch, kein Kasten, Stand gemerkt');
-      await setz([...gross.alle]); s = await auf(); ok(!s.t, lang + ': Karten im selben Besuch eingetragen, kein Kasten');
-      await setz([...gross.alle], { 'gl|': damals(klein, 45, b => { b.nr = 1; b.v.cc -= 3; b.s = 'alt'; }) }); s = await auf();
+      await setz([...gross.alle]); const vor = JSON.stringify(s.j); s = await auf(); ok(!s.t && JSON.stringify(s.j) === vor, lang + ': Karten im selben Besuch eingetragen, kein Kasten, der alte Stand bleibt');
+      await p.clock.setFixedTime(+NOW + 0.6 * TAG); s = await auf(); ok(s.t && /Karten|cards/.test(s.t), lang + ': beim nächsten Besuch steht da, was sie gebracht haben');
+      await p.click('#nrChk'); ok(!await p.locator('.seit').count(), lang + ': Häkchen „N- und R-Karten“ weg: dazu gibt es noch keinen Stand'); await p.click('#nrChk'); ok(await p.locator('.seit').count(), lang + ': Häkchen wieder da: die Nachricht auch'); await p.clock.setFixedTime(NOW);
+      await setz([...gross.alle], { 'gl|1|': damals(klein, 45, b => { b.v.cc -= 3; b.s = 'alt'; }) }); s = await auf();
       ok(s.t && s.t.includes(s.big.trim()) && s.breit <= 0, `${lang}: nach 45 Tagen steht er da und nennt dieselbe Zahl (${s.big.trim()})${s.t ? '' : ' ' + JSON.stringify(s).slice(0, 600)}`);
       if (process.env.BILD) { await p.waitForTimeout(600); await p.screenshot({ path: `${process.env.BILD}-${br}.png` }); await p.locator('.seit summary').click().catch(() => {}); await p.locator('.seit').screenshot({ path: `${process.env.BILD}-${br}-k.png` }); }
       s = await auf(); ok(s.t, lang + ': beim Neuladen steht er noch da');
       await p.click('[data-seit]'); ok(!await p.locator('.seit').count(), lang + ': „Alles klar“ schließt ihn'); s = await auf(); ok(!s.t, lang + ': danach bleibt er weg');
-      await setz([...gross.alle], { 'gl|': damals(klein, 45, b => { b.nr = 1; b.g = +NOW - 2 * TAG; }) }); s = await auf(); ok(!s.t && !s.j['gl|'].g, lang + ': einen Tag nach dem ersten Zeigen verschwindet er von selbst');
+      await setz([...gross.alle], { 'gl|1|': damals(klein, 45, b => { b.g = +NOW - 2 * TAG; }) }); s = await auf(); ok(!s.t && !s.j['gl|1|'].g, lang + ': einen Tag nach dem ersten Zeigen verschwindet er von selbst');
       ok(!err.length, lang + ': keine Fehler' + (err[0] ? ' ' + err[0] : '')); await c.close();
     }
   } finally { await b.close(); srv.close(); }
