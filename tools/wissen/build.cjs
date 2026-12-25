@@ -79,7 +79,7 @@ const STAND_CC = standDe.length ? `\n\n${STAND_HEAD("Beste CC-Teams")}${standDe.
 const standPeak = [];
 for (const { t: ts, reg, side, key, start, names, li } of stand.peak()) {
   const regName = reg === "gl" ? "Global" : "JP", kind = side === "atk" ? "attack" : "defense";
-  const T = extra.peakTeams[key], own = T && JSON.stringify(T.t.start || {}) === start ? extra.chunks.filter((c) => c.kind === "peak-team" && c.id === key) : [];
+  const hit = Object.entries(extra.peakTeams).find(([, T]) => T.key === key && JSON.stringify(T.t.start || {}) === start), own = hit ? extra.chunks.filter((c) => c.kind === "peak-team" && c.id === hit[0]) : [];
   const rank = own.length === 1 && (own[0].title.match(new RegExp(`\\b${regName} ${kind} team #(\\d+)`)) || [])[1];
   if (!rank) continue;
   const title = `Peak meta: ${regName} ${kind} team #${rank}`, team = `peak meta team ${regName.toLowerCase()} ${reg === "jp" ? "japan" : ""} ${kind} #${rank} ${names.join(" ")}`.replace(/\s+/g, " ");
@@ -99,6 +99,11 @@ const files = {
 
 // gemessene Memory-Vergleiche, Auswechsel-Wissen, Videos, Simulator gegen echte Matches
 const memory = require("./memory.cjs")(HUB), more = [...memory.chunks, ...["auswechslung", "videos", "genau"].flatMap((f) => require(`./${f}.cjs`)(HUB).chunks)];
+// „Welche Werte soll Korai am Ende haben?“: Zahlen zum empfohlenen Umbau, wie „Stats Info“ im Spiel sie zeigt
+{
+  const values = require("./werte.cjs")(extra.engine);
+  for (const [c, mode] of [...cc.chunks.map((c) => [c, "c"]), ...extra.chunks.map((c) => [c, "p"])]) if (c.build) { c.text += `\n- ${values(c.id, c.build, memory.best(mode, c.id), memory.memName)}`; delete c.build; }
+}
 // Sätze in Videos, die nicht stimmen: im Wissen steht das Richtige, das Video selbst bleibt, bis es neu gemacht wird
 const VIDFIX = [
   ["When your players with Scoring Ace touch the ball, each PERFECT touch by your team this round increases its power by 20 percent of the corresponding stats, up to 300 percent maximum, lasting 2 net crossings.",
@@ -151,6 +156,15 @@ const [, rallies] = chunks.find((c) => c.title.startsWith("Club Contest: how it 
 chunks.push(...require("./wechselplan.cjs")({ ...form, cards, rallies }));
 // „Was ist gerade die Meta?“: stärkste Teams und meistgenutzte Karten
 chunks.push(...require("./meta.cjs")({ auto, ...form, cards, why: cc.why, fromBench: chunks.find((c) => c.kind === "list" && c.title.startsWith("List: which skills and resonances work from the bench")).text }));
+// „Wer kontert Bokuto in Peak?“: Verteidigungen je Hauptangreifer und umgekehrt
+chunks.push(...require("./konter.cjs")({ M: extra.peakMeta, peakTeams: extra.peakTeams, nm: extra.nm }));
+// „Was ist ein guter Score?“, „Wie hart schlägt Korai?“
+chunks.push(...require("./score.cjs")({ hub: HUB, why: cc.why, keyOf, nm: extra.nm }));
+// „Welcher Coach-Bonus ist der beste?“, „Bringen die Bond-Sterne etwas?“
+const peakKeys = new Set(Object.values(extra.peakTeams).map((T) => require("./teamkey.cjs")(T.t.team)));
+chunks.push(...require("./coachboni.cjs")({ hub: HUB, H: extra.engine, nm: extra.nm, valid: (r) => (r.mode === "cc" ? r.key === keyOf("cc", r.reg, r.who) : peakKeys.has(r.key)) }));
+// Diese Messungen hängen am Team, nicht an der Fassung des Simulators: Nach neuen Regeln stünden sonst alte Punkte neben den neuen Durchschnitten der Seite
+for (const f of ["zahlen", "boni"]) { const { ver } = JSON.parse(fs.readFileSync(path.join(HUB, "tools", "wissen", "fest", `${f}.json`), "utf8")); if (ver !== extra.engine.VERSION) console.log(`${f}.json: gemessen mit Simulator ${ver}, auf der Seite läuft ${extra.engine.VERSION}. Neu messen mit tools/reso/${f}.cjs`); }
 // Wörterbuch: Positionen, Kürzel, Ultimate, Abklingzeit
 chunks.push(...require("./glossar.cjs")({ chars: raw.characters }));
 // Einsteigerfragen: Resonance Swap, wie viele Karten es gibt

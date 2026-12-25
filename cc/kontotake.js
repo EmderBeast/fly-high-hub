@@ -127,7 +127,7 @@
         try { window.parent.HFHAccount?.android?.offer(cap); } catch { /* local import still works */ }
       }
     }
-    catch (e) { if (cap.src === 'app') window.HFHKonten?.finishAndroid(false); console.warn('kontotake', e); del(KEY); A.toast(de() ? 'Konto-Übernahme fehlgeschlagen' : 'Account import failed', e.message); }
+    catch (e) { if (cap.src === 'app') window.HFHKonten?.finishAndroid(false); console.warn('kontotake', e); del(KEY); A.toast(de() ? 'Konto-Übernahme fehlgeschlagen' : 'Account import failed', HFHKlar(e)); }
     finally { busy = false; }
   }
 
@@ -141,7 +141,7 @@
       let o = null; try { o = JSON.parse(String(rd.result)); } catch (err) { /* below */ }
       inp.value = '';
       const A = api();
-      if (o && o.hfhcap) { take(o, 'datei').catch(err => A && A.toast(de() ? 'Import fehlgeschlagen' : 'Import failed', err.message)); return; }
+      if (o && o.hfhcap) { take(o, 'datei').catch(err => A && A.toast(de() ? 'Import fehlgeschlagen' : 'Import failed', HFHKlar(err))); return; }
       if (o && o.hfhscan && A && A.scanImport) { A.scanImport(o); return; }
       if (A) A.toast(de() ? 'Import fehlgeschlagen' : 'Import failed', de() ? 'Keine Scan- oder Mitschnitt-Datei' : 'No scan or capture file');
     };

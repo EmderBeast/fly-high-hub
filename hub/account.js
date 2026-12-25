@@ -348,7 +348,8 @@
     if (!ls.set(META, short)) { ls.set(STATE, seen = null); ls.set(META, short); }   // kein Platz: Der alte lange weicht dem kurzen, sonst wüsste nach dem nächsten Öffnen niemand mehr, wem die Daten hier gehören
     const undo = announce(STATE, t); if (ls.set(STATE, t)) seen = t; else undo(); neu();
   }
-  function everything() { const o = {}; ls.keys().filter(tracked).forEach(k => { const v = ls.get(k); if (v !== null) o[k] = v; }); return o; }
+  // Immer in derselben Reihenfolge: Chrome sortiert seinen Speicher um, sobald irgendein Schlüssel dazukommt, auch ein fremder. firstSync() hielt das für eine Änderung und sicherte doppelt
+  function everything() { const o = {}; ls.keys().filter(tracked).sort().forEach(k => { const v = ls.get(k); if (v !== null) o[k] = v; }); return o; }
   const lang = () => (window.hfhHubLang && window.hfhHubLang() === "de") ? "de" : "en";
   const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
   async function api(path, body, opt) {

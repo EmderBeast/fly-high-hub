@@ -75,6 +75,8 @@
       <div class="card"><h2>Einstiegsseiten</h2><p class="hint">Auf welcher Seite ein Besuch beginnt (zeigt, welche Links wirken).</p><div id="land"></div></div>
       <div class="card"><h2>Wo Leute abspringen</h2><p class="hint">Wie weit ein Besuch kommt (gezählt ab dem 25.12.2026).</p><div id="deep"></div></div>
       <div class="card"><h2>Nach einer Seite wieder weg</h2><p class="hint">Je Einstiegsseite: wie viele keine zweite Seite öffnen. Oben steht, wo die meisten verloren gehen.</p><div id="stay"></div></div>
+      <div class="card"><h2>Bekommen Leute ein Ergebnis?</h2><p class="hint">Je Besuch und Werkzeug einmal: Hat jemand bekommen, wofür er da war? Beispiele zählen für sich. Prozent = Anteil aller Besuche (gezählt ab dem 25.12.2026).</p><div id="win"></div></div>
+      <div class="card"><h2>Hat dir das geholfen?</h2><p class="hint">Der Hub fragt das jeden einmal, direkt am ersten eigenen Ergebnis.</p><div id="help"></div></div>
       <div class="card wide"><h2>Fehler im Hub</h2><p class="hint">Was bei Besuchern kaputtging: Fehler, Datei mit Zeile, Seite und Art des Browsers. Ohne Eingaben und ohne Namen. „old“ = Browser von vor 2023. Den Text einfach an Claude schicken.</p><div id="err"></div></div>
       <div class="card"><h2>Länder</h2><div id="ctry"></div></div>
       <div class="card"><h2>Gerät und Sprache</h2><div id="dev"></div><div id="lang" style="margin-top:12px"></div></div>
@@ -114,8 +116,10 @@
   const out = $('out'), app = $('app');
   const esc = s => String(s).replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]));
   const fmt = n => n.toLocaleString('de-DE');
+  const WIN = {cc: 'CC-Simulator, eigenes Team', cc_example: 'CC-Simulator, Beispielteam', peak: 'Peak-Simulator', scan: 'Team aus einem Bild erkannt', scan_example: 'Beispielbild erkannt', scan_cards: 'Karten aus einem Bild eingetragen',
+    'me_for-you': 'Für dich, mit Karten', me_save: 'Worauf sparen?', me_pick: 'Welche SP soll ich nehmen?', me_compare: 'Zwei Karten verglichen'};
   const EV = { cc_team_search: 'CC-Teamsuche gestartet', cc_team_search_all4: 'CC-Teamsuche alle 4 Specialties', quick_share: 'Quick share (Teambild kopiert)', team_image: 'Teambild-Fenster geöffnet',
-    app_download: 'App-Download (.apk)', app_install: 'Installieren-Knopf (Web-App)', app_installed: 'Web-App installiert', discord_join: 'Discord-Einladung geklickt', youtube_click: 'YouTube-Link geklickt',
+    app_download: 'App-Download (.apk)', help_share: 'Link geteilt nach „Hat geholfen“', app_install: 'Installieren-Knopf (Web-App)', app_installed: 'Web-App installiert', discord_join: 'Discord-Einladung geklickt', youtube_click: 'YouTube-Link geklickt',
     chat_open: '„Frag den Bot“ geöffnet', login: 'Login mit Discord', share_link: 'Team-Link geteilt' };
   // Schritte neuer Spieler im HFH Client (hfh_client_steps.py zählt sie), in dieser Reihenfolge
   const FIRST = [['new', 'Client zum ersten Mal gestartet'], ['login', 'Im Spiel eingeloggt'], ['coach', 'Erstes Ergebnis vom Team Coach'], ['hub', 'Mit Discord angemeldet'],
@@ -160,7 +164,7 @@
       tile(fmt(g('ev:quick_share') + g('ev:cc_team_search') + g('ev:cc_team_search_all4')), 'Team-Aktionen', 'Quick share + Teamsuche');
     chart(byDay);
     list('src', 'src:', visits, s => s);
-    firstSteps(tot); jumpOff(); errors();
+    firstSteps(tot); jumpOff(); results(); errors();
     list('ev', 'ev:', 0, s => EV[s] || (s.startsWith('out_') ? 'Link nach ' + s.slice(4) : s));
     list('pg', 'pg:', pv, s => s);
     list('land', 'land:', visits, s => s);
@@ -168,7 +172,7 @@
     list('dev', 'dev:', visits, s => s === 'mobile' ? 'Handy/Tablet' : 'PC');
     list('lang', 'lang:', visits, s => ({de: 'Deutsch', en: 'Englisch', es: 'Spanisch', fr: 'Französisch', pt: 'Portugiesisch'}[s] || s));
     function list(id, pre, base, name) {
-      const rows = Object.keys(tot).filter(k => k.startsWith(pre) && !k.startsWith('ev:client-')).map(k => [k.slice(pre.length), tot[k]]).sort((a, b) => b[1] - a[1]).slice(0, 15);
+      const rows = Object.keys(tot).filter(k => k.startsWith(pre) && !/^ev:(client-|win_|help_(yes|no)$)/.test(k)).map(k => [k.slice(pre.length), tot[k]]).sort((a, b) => b[1] - a[1]).slice(0, 15);
       if (!rows.length) { $(id).innerHTML = '<p class="empty">Noch keine Daten.</p>'; return; }
       const max = rows[0][1], sum = base || rows.reduce((s, r) => s + r[1], 0);
       $(id).innerHTML = '<table>' + rows.map(([k, n]) => `<tr><td><span class="lbl" title="${esc(k)}">${esc(name(k))}</span><div class="m" style="width:${Math.max(1, n / max * 100)}%"></div></td><td class="n">${fmt(n)}</td><td class="p">${Math.round(n / sum * 100)} %</td></tr>`).join('') + '</table>';
@@ -182,6 +186,17 @@
     $('deep').innerHTML = all ? table([['Besuch begonnen', 'visit'], ['Zweite Seite geöffnet', 'deep:2'], ['Dritte Seite', 'deep:3'], ['Fünfte Seite', 'deep:5']].map(([name, k]) => { const n = tot[k] || 0; return [name, n, pct(n, all) + ' %', pct(n, all)]; })) : none;
     const rows = Object.keys(tot).filter(k => k.startsWith('land:')).map(k => { const p = k.slice(5), of = tot[k]; return {p, of, n: Math.max(0, of - (tot['stay:' + p] || 0))}; }).filter(r => r.of > 4 && r.n).sort((a, b) => b.n - a.n).slice(0, 10);
     $('stay').innerHTML = rows.length ? table(rows.map(r => [r.p, r.n, `${pct(r.n, r.of)} % von ${fmt(r.of)}`, r.n / rows[0].n * 100])) : none;
+  }
+  // Das erste Ergebnis (HFHWin in hub/shell.js) und die Antwort auf „Hat dir das geholfen?“ (hub/erfolg.js, mit der Seite, auf der sie kam)
+  function results() {
+    const tot = {}; for (const {day, k, n} of data.rows) if (day >= '2026-12-25') tot[k] = (tot[k] || 0) + n;
+    const pct = (n, of) => of ? Math.min(100, Math.round(n / of * 100)) : 0, all = tot.visit || 0;
+    const rows = Object.keys(tot).filter(k => k.startsWith('ev:win_')).map(k => [k.slice(7), tot[k]]).sort((a, b) => b[1] - a[1]);
+    $('win').innerHTML = rows.length ? table(rows.map(([k, n]) => [WIN[k] || k, n, all ? pct(n, all) + ' %' : '', n / rows[0][1] * 100, 'win_' + k])) : '<p class="empty">Noch keine Daten.</p>';
+    const yes = tot['ev:help_yes'] || 0, no = tot['ev:help_no'] || 0, by = {};
+    for (const k in tot) { const m = /^evp:help_(yes|no)\|(.+)$/.exec(k); if (m) { const x = by[m[2]] = by[m[2]] || [0, 0]; x[m[1] === 'yes' ? 0 : 1] += tot[k]; } }
+    $('help').innerHTML = yes + no ? table([['👍 Ja', yes, pct(yes, yes + no) + ' %', pct(yes, yes + no)], ['👎 Nein', no, pct(no, yes + no) + ' %', pct(no, yes + no)]])
+      + '<p class="hint" style="margin-top:10px">' + Object.entries(by).sort((a, b) => b[1][0] + b[1][1] - a[1][0] - a[1][1]).slice(0, 6).map(([p, [j, n]]) => `${esc(p)}: ${fmt(j)} Ja, ${fmt(n)} Nein`).join(' · ') + '</p>' : '<p class="empty">Noch keine Antworten.</p>';
   }
   // Fehler: derselbe an derselben Stelle ist eine Zeile, egal auf welcher Seite und in welchem Browser. Der Text kommt von fremden Geräten, darum nur über esc()
   function errors() {

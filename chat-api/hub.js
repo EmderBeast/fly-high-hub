@@ -21,8 +21,10 @@ function load(DATA) {
     HUB._schools = HUB.chunks.filter((c) => c.kind === "school" && / \(school\)$/.test(c.title)).map((c) => c.title.replace(/ \(school\)$/, ""));
     // jede Karte mit Namen, Variante ("winter sports") und Seltenheit
     HUB._cards = HUB.chunks.filter((c) => c.kind === "player").map((c) => { const [, n, v = ""] = c.title.match(/^([^(]*)(?:\((.*)\))?/); return { title: c.title, who: words(n), v: words(v), r: ((c.text.match(/^[^–\n]*– (SP|UR|SSR|SR|R|N) /) || [])[1] || "").toLowerCase(), pos: (c.text.match(/^[^–\n]*– (?:SP|UR|SSR|SR|R|N) (WS|MB|OP|S|Li)\b/) || [])[1] || "" }; });
+    HUB._vars = new Set(HUB._cards.flatMap((p) => p.v)); // "sakura", "winter", "festival": die Wörter der Fassungen
     // Wie ein Bond oder eine Kollektion heißt ("Perfect Chemistry"), ohne Artikel. Nicht dabei: ein einzelnes Wort, der Name einer Fassung ("Blazing Beach") und "KARASUNO's Setter", das fragt eher nach dem Spieler
     for (const c of HUB.chunks) if (c.kind === "bond" || c.kind === "collection") { const n = words(c.title.replace(/ \((bond|collection):.*$/, "")).filter((w, i) => i || w !== "the"); if (n.length > 1 && !HUB._cards.some((p) => p.v.join(" ") === n.join(" ")) && !HUB._schools.some((x) => n.includes(words(x)[0]))) c._name = ` ${n.join(" ")} `; }
+    HUB._states = new Set(HUB.chunks.filter((c) => c.kind === "player").flatMap((c) => [...c.text.matchAll(/\[([A-Z][a-z]+(?: [A-Z][a-z]+)*|[A-Z]{5,})\]/g)].flatMap((m) => words(m[1]))).filter((w) => w.length > 2)); // [Maintain], [Inspired], [Scoring Ace], nicht [SP card]
     for (const c of HUB.chunks) if (c.kind === "memory") c._for = words(c.title).filter((w) => HUB._names.has(w));
     // wen ein Eintrag im Titel nennt: für Funde und für die Themen einer Karte (TOPIC). Bei Funden auch, welche Karten es genau sind: "Tanaka (SSR)"
     for (const c of HUB.chunks) if (/^(finding|player|subplan)$/.test(c.kind) || TOPIC.some((x) => x.kind.test(c.kind))) c._who = words(c.title).filter((w) => HUB._names.has(w));
@@ -43,6 +45,8 @@ function load(DATA) {
 const norm = (s) => String(s || "").toLowerCase().replace(/ß/g, "ss").normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/[^a-z0-9぀-鿿%+\s-]/g, " ");
 const words = (s) => norm(s).split(/[\s-]+/).filter(Boolean);
 // "Kitas Memory", "Korais Ult": der Name ohne das s am Ende
+// Welche Karten eines Spielers (l) die Wörter der Frage meinen: Alle Wörter der Fassung müssen dastehen ("winter sports")
+const ofVersion = (l, w) => l.filter((p) => p.v.length && p.v.every((x) => w.includes(x)));
 const bare = (H, t) => (/s$/.test(t) && !H._names.has(t) && H._names.has(t.slice(0, -1)) ? t.slice(0, -1) : t);
 const LATEST = /\b(latest|newest|recent|recently|lately|last|neueste|neuesten|letzte|letzten|zuletzt)\b|\bwhat s new\b|\bwhats new\b|\b(was|gibt) .*\bneue?s?\b|\bneuerungen\b/;
 const NEWC = /\b(new|neue[nrs]?) ((sp |ur |ssr )?(cards?|characters?|banners?|karten?|charaktere?|memor(y|ies|ys))|sp|ur|ssr)\b|\b(cards?|characters?|karten|charaktere) (are|sind) (new|neu)\b/;
@@ -83,6 +87,24 @@ const realNames = (H, q) => q.split(" ").map((w) => {
   return near.length && (near.length < 2 || near[0][0] < near[1][0]) ? near[0][1] : w;
 }).join(" ");
 const ALLOF = "(?:every(?:one|body|thing)?|all|alles?|jede\\w*) (?:\\S+ ){0,3}?", ALLBUT = `(?:(?:^|(?:i|we|ich|wir) (?:\\S+ ){0,2}?)(?:have|got|own|pulled|hab\\w*|besitz\\w*)|(?:have|own|hab\\w*|besitz\\w*) (?:i|we|ich|wir)) (?:\\S+ ){0,2}?${ALLOF}(?:except|besides|ausser|bis auf)`, HAVEALL = new RegExp(`\\b${ALLBUT}\\b`);
+// Nur ein Wort der Fassung, direkt neben dem Namen: "Kuroo fireworks", "winter Korai", "Lev term". Meint es bei ihm genau eine Karte, steht ab hier die ganze Fassung in der Frage, und alles
+// danach kennt sie (auch versionNote). "Kenma long term", "long term Kenma" und "Korai this winter" nicht. "school", "after" oder "end" stehen auch sonst neben einem Namen: Sie zählen nur, wenn die Frage zwei
+// seiner Karten vergleicht ("Bokuto beach or school", aber nicht "Aone beach and after that Lev")
+const HALFV = /^(fireworks|winter|beach|blazing|term)$/, HALFC = /^(school|after|festival|break|sports|end)$/, VSWORD = /^(or|oder|vs|versus|than|als|gegen)$/;
+const NOHALF = /(^| )(long|short|mid|this|next|last|in|in the|diesen|nachsten|im)$/, NOTCARD = /^(\d+ )?(that|this|the|an?|his|her|it|he|she|i|you|we|rall(y|ies)|rounds?|sets?|match(es)?|updates?|events?|schedule|weeks?|opponents?|boss|bonus|of)\b/, ARTW = /^(the|his|der|die|das|den|seine\w*)$/;
+function halfNames(H, q) {
+  const w = q.split(" "), out = [...w], flat = ` ${q.replace(/-/g, " ")} `, said = new Set(), his = (t) => { const n = t && bare(H, t); return n && H._names.has(n) ? H._cards.filter((p) => p.v.length && p.who.includes(n)) : []; };
+  const put = (j, l) => { if (l.length === 1 && !said.has(l[0])) { out[j] = norm(l[0].title.replace(/^[^(]*\(|\).*$/g, "")).replace(/\s+/g, " ").trim(); said.add(l[0]); } };
+  for (const t of w) for (const p of his(t)) if (flat.includes(` ${p.v.join(" ")} `)) said.add(p);
+  // "compare Bokuto beach and school": Neben "and" zählt es nur beim Vergleichen oder wenn es um einen einzigen Spieler geht
+  const and = /\b(compar\w*|differen\w*|unterschied\w*|vergleich\w*|better|besser)\b/.test(q) || new Set(w.filter((t) => his(t).length).map((t) => bare(H, t))).size === 1, isVs = (t) => VSWORD.test(t) || (and && /^(and|und)$/.test(t));
+  const vsAt = (j) => isVs(w[j - 1]) || isVs(w[j + 1]) || (ARTW.test(w[j - 1]) && isVs(w[j - 2]));
+  // Zum Namen davor, sonst zu dem dahinter, sonst (neben "or" und "vs", "which Kuroo is better, fireworks vs flag") zu allen genannten Spielern
+  const near = (j, ok) => { for (const l of [[w[j - 1]], [w[j + 1]], vsAt(j) ? w : []]) { const c = [...new Set(l.flatMap(his))].filter(ok); if (c.length) return c; } return []; };
+  w.forEach((t, j) => { if (HALFV.test(t) && !NOHALF.test(w.slice(Math.max(0, j - 2), j).join(" "))) put(j, near(j, (p) => p.v.includes(t))); });
+  if (said.size && w.some(isVs)) w.forEach((t, j) => { if (HALFC.test(t) && out[j] === t && !NOTCARD.test(w.slice(j + 1, j + 3).join(" "))) put(j, near(j, (p) => p.v.includes(t) && !said.has(p) && [...said].some((o) => o.who.join() === p.who.join()))); });
+  return out.join(" ");
+}
 function without(H, q) {
   const w = q.split(/\s+/).filter(Boolean), two = (k) => /^(other|apart|aside)$/.test(w[k]) && /^(than|from)$/.test(w[k + 1] || "");
   const i = w.findIndex((t, k) => BESIDES.test(t) || two(k)); if (i < 0 || HAVEALL.test(q)) return q;
@@ -170,7 +192,93 @@ const COACHN = "ukai|irihata|nekomata|oiwake|washijo|yamiji|kurosu|takeda";
 // "best memory for a middle blocker", "best SSR memories": was in so einer Frage neben Position und Seltenheit stehen darf
 const MEMSAY = /^(mems?|memor(y|ies|ys)|erinnerung\w*|wing|outside|middles?|opposites?|spikers?|hitters?|blockers?|setters?|zuspieler|liberos?|aussenangreifer|mittelblocker|diagonal\w*|ws|mbs?|ops?|li|sps?|urs?|ssrs?|srs?|legendary|legendare?\w*|epic|f2p|free|good|gut\w*|strong\w*|stark\w*|equip\w*|wear|tragen|trage|work\w*|fits?|passt|passen|position|main|quick|attackers?|carry|carries|angreifer|hauptangreifer)$/;
 const MEMPOS = "(?:wing spikers?|outside hitters?|(?<!(?:wing|quick|outside|opposite) )(?:spikers?|hitters?|attackers?)|(?:haupt|aussen)?angreifer|ws|middles?|middle blockers?|(?<!middle )blockers?|mittelblocker|mbs?|setters?|zuspieler|opposites?|diagonal\\w*|ops?|liberos?|li)";
+// "who counters Bokuto in peak", "wie schlage ich Korai", "best defense against the Hinata team": ein Eintrag für alle Paarungen (tools/wissen/konter.cjs). Eine einzelne Specialty, ein Gegner im
+// Club Contest oder ein Vergleich ("Lev or Yaku against Korai") ist etwas anderes: Diese Wörter stehen nicht in COUNTERSAY. "who is better, Bokuto vs Korai" und "which Kuroo is better,
+// Fireworks vs School Flag" vergleichen auch zwei Karten: Sie stehen direkt vor und direkt hinter dem "vs". "best Yaku defense vs Bokuto", "best defense with Yaku against Bokuto" und
+// "best ws against Korai" ("ws" ist hier die Position) fragen nach dem Konter
+const BETTERW = /\b(better|stronger|best|besser\w*|beste\w*|starker\w*)\b/, nameW = (t) => HUB._names.has(bare(HUB, t)), cardW = (t) => !!t && (nameW(t) || HUB._vars.has(t) || !!ALIASES[t] || RARW.has(t));
+const sides = (q, by) => { const [a, b] = q.split(by).map((s) => s.split(/[\s-]+/)); return b && cardW(a[a.length - 1]) && cardW(b[0]) ? [a, b] : null; };
+const CARDVS = (q) => {
+  const known = (l) => l.some((t) => nameW(t) || (HUB._vars.has(t) && !HALFC.test(t)) || (ALIASES[t] && !/^(ws|as)$/.test(t))), two = BETTERW.test(q) && sides(q, / (?:s )?(?:vs|versus|gegen|against) /), mate = two && two[0].findIndex((t) => /^(with|mit)$/.test(t));
+  return !!two && (mate < 0 || two[0].slice(mate).filter(nameW).length > 1) && known(two[0]) && (known(two[1]) || two[0].some(nameW));
+};
+// "who is better for my team, Korai or Bokuto": Gefragt sind die zwei Karten, kein Team
+const forTeam = (q) => (BETTERW.test(q) && !NOVS.test(q) && sides(q, / (?:or|oder|vs|versus|gegen|against) /) ? q.replace(/ (?:for|in|on|fur|im)(?: (?:my|our|the|an?|new|mein\w*|unser\w*|ein\w*|dem|das|neue\w*)){1,3} team\b/, "") : q);
+const COUNTERQ = { test: (q) => !CARDVS(q) && (/\b(counter\w*|match-?ups?|konter\w*)\b/.test(q) || (/\b(beats?|beating|stop(s|ping)?|defend\w*|handle|schlag\w*|besieg\w*|stopp\w*|aufhalt\w*|abwehren|verteidig\w*|against|vs|versus|gegen)\b|\bhalte?n?\b.*\bauf\b/.test(q) && /^(who|what|which|how|best|good|strong\w*|wer|was|welche\w*|wie|beste\w*|gute\w*|stark\w*)\b|\b(defen[cs]e|abwehr|verteidigung)\b/.test(q))) };
+const COUNTERSAY = /^(counter\w*|match-?ups?|konter\w*|beats?|beating|stop(s|ping)?|holds?|defend\w*|handle|schlag\w*|besieg\w*|stopp\w*|aufhalt\w*|halte?n?|abwehren|verteidig\w*|against|vs|versus|gegen|defen[cs]es?|abwehr\w*|verteidigung\w*|attack\w*|angriff\w*|angreifer|teams?|line-?ups?|trio|main|carry|meta|strong\w*|stark\w*|weak\w*|schwach\w*|good|gut\w*|better|besser|enemy|enemies|opponents?|gegner\w*|other|andere\w*|players?|spieler\w*|win|wins|winning|gewinn\w*|jp|japan|global|sps?|urs?|ssrs?|v[12]|sakura|jazz|winter|sports?|school|festival|break|term|end|blazing|beach|fireworks|after|flag|ws|wb|scf|spf|ff|te|bb|as|hw)$/;
+// "what is a good score", "is 150m good in cc", "why is my score different every match". "my score is too low" und "how do I raise my score" haben eigene Zeilen
+const SCOREQ = { test: (q) => (/\bscor(e|es|ed|ing)\b/.test(q) && (/\b(good|gut\w*|great|decent|solid|normal\w*|average|avg|durchschnitt\w*|typical|usual|high|hoch|hohe\w*|highest|hochste\w*|max\w*|records?|rekord\w*|top|best|beste\w*|expect\w*|enough|reicht)\b/.test(q)
+  || /\b(different|differs?|vari\w*|chang\w*|fluctuat\w*|random\w*|inconsistent|schwank\w*|anders|unterschied\w*|luck\w*|gluck\w*|servers?|(jedes|every|each) (mal|time|match|game|run))\b/.test(q) || /^(what|which|how much|wie viel|welche\w*) scores?\b/.test(q)))
+  || /\b\d{2,3} ?(m|mio|mill?|millions?|millionen)\b.*\b(good|gut|ok|okay|enough|bad|schlecht|reicht|solid|decent|normal|viel|a lot)\b|\b(good|gut|ok|okay|enough|bad|schlecht)\b.*\b\d{2,3} ?(m|mio|mill?|millions?|millionen)\b/.test(q) };
+const SCORESAY = /^(scor\w*|points?|punkte?n?|good|gut\w*|great|decent|solid|normal\w*|average|avg|durchschnitt\w*|typical|usual|high|hoch|hohe\w*|highest|hochste\w*|max\w*|records?|rekord\w*|top|expect\w*|enough|reicht|bad|schlecht|okay?|different|differs?|vari\w*|chang\w*|fluctuat\w*|random\w*|inconsistent|schwank\w*|anders|unterschied\w*|luck\w*|gluck\w*|servers?|jedes|every|each|mal|times?|match(es)?|games?|runs?|why|warum|so|much|very|sehr|stark|lot|possible|moglich\w*|ever|people|others?|andere\w*|whales?|reach\w*|erreich\w*|hit|make|makes|matters?|fully|built|maxed|voll|ausgebaut\w*|\d+(m|mio)?|m|mio|mill?|millions?|millionen)$/;
+// "how hard does Korai hit", "damage per spike", "wie viel Schaden macht Bokuto pro Schlag". Gemessen sind nur die Hauptangreifer der Bestteams (die Kurzantwort des Eintrags nennt ihre Karten).
+// Bei jedem anderen Namen und bei einer anderen Fassung ("Bokuto Blazing Beach", "the UR Korai") bleibt die Karte vorn, nach der gefragt ist
+const HITQ = /\bhow (hard|high|strong|much (damage|dmg|points?|power))\b.*\b(hits?|spikes?|attacks?|smash\w*)\b|\bhow (much|many)\b.*\b(per|each|every|a|one) (spike|hit|attack)\b|\b(damage|dmg|schaden)\b|\b(hardest|highest|strongest|biggest|max\w*|hochste\w*|starkste\w*|harteste\w*) (single )?(spike|hit|attack|schlag|angriff)\b|\bwie (hart|hoch|stark|fest)\b.*\b(schlagt|schlagen|angreif\w*|spiked?|trifft)\b/;
+const HITS = { test: (q) => {
+  if (!HITQ.test(q)) return false;
+  const c = HUB.chunks.find((x) => x.title.startsWith("How hard does the main attacker hit")), t = q.split(/[\s-]+/).flatMap((w) => (ALIASES[w] ? ALIASES[w].split(/[\s-]+/) : [bare(HUB, w)]));
+  return t.filter((w) => HUB._names.has(w)).every((a) => {
+    const his = HUB._cards.filter((p) => p.who.includes(a)), v = ofVersion(his, t), l = v.length ? v : his.filter((p) => t.includes(p.r));
+    return (l.length ? l : his).some((p) => c && c.text.includes(`, ${p.title}: `));
+  });
+} };
+// Coach-Fragen: COACHB = die ausgewürfelten Boni ("Positional Advantage"), eindeutig gesagt; "mythic" und "legendary" nur ohne den Namen eines Coaches ("is Ukai legendary" fragt nach ihm).
+// COACHT kann die Boni meinen oder das, was ein Coach selbst kann. COACHNO und COACHGET fragen nach etwas anderem (was ein Coach tut, was ein Level bringt, wie man ihn oder den Bonus bekommt)
+const COACHN1 = new RegExp(`\\b(?:${COACHN})\\b`), COACHW = "(?:coach(?:es)?|trainer)", COACHT = "(?:skills?|abilit\\w*|passives?|traits?|stats?)", COACHGET = /\b(get|bekomm\w*|how many|wie viele?|cost\w*|kost\w*|chances?|chancen?|odds|box(es)?|choose|wahlen|aussuchen)\b/, COACHNO = /\b(do|does|macht|effects?|sav(e|ing)|debuffs?|levels?|lvl)\b/;
+const COACHB = { test: (q) => /\bpositional advantages?\b/.test(q) || ((new RegExp(`\\b${COACHW}\\b`).test(q) || COACHN1.test(q)) && (/\b(bonus\w*|boni|sub stats?|substats?|nebenwerte|perks?|advantages?|vorteile?|pas?|rolls?|reroll\w*)\b/.test(q) || (/\b(mythic|legendary|epic)\b/.test(q) && !COACHN1.test(q)))) };
+const COACHSAY = /^(coach(es)?|trainer|positional|advantages?|vorteile?|bonus\w*|boni|sub|stats?|substats?|nebenwerte|perks?|traits?|passives?|skills?|abilit\w*|pas?|rolls?|reroll\w*|lock\w*|keep\w*|behalten|dismantle|zerlegen|mythic|legendary|epic|rare|levels?|leveln|lvl|leveling|max\w*|upgrad\w*|rais\w*|up|without|ohne|no|kein\w*|matters?|important|wichtig\w*|worth|lohn\w*|gives?|gibt|has|have|hat|use|need|goes|teams?|fit\w*|pass\w*|around|run|play|spielen|better|besser\w*|strong\w*|stark\w*|good|gut\w*|right|richtige\w*|want|look|aim|bad|schlecht\w*|or|oder|vs|15|ws|mbs?|s|ops?|li|setters?|zuspieler|liberos?|wing|middle|opposite|spikers?|blockers?|main|attackers?|angreifer|carry)$/;
+const BONDSAY = /^(deployment|bonds?|bindung\w*|levels?|leveln|lvl|stars?|stufen?|sterne?|[1-5]|matters?|important|wichtig|worth|lohn\w*|mach\w*|rais\w*|up|upgrad\w*|increas\w*|erhoh\w*|get|bekomm\w*|high|higher|max\w*|mean\w*|bedeut\w*|work\w*|difference|unterschied|bring\w*|gives?|gibt|vs|or|oder|than|statt|instead|enough|genug|really|etwas)$/;
 const START = [
+  { ask: COUNTERQ, not: /\b(cc|club|contest|boss|practice|or|oder|than|als|don t|dont|not|nicht|kein\w*|without|ohne|missing|lack\w*|instead|statt|replac\w*|ersetz\w*|ersatz)\b/, any: true, names: /\b(peak|pvp|arena|(attack|defen[cs]e) teams?|angriffsteams?|abwehrteams?)\b/, say: COUNTERSAY, want: [["Who counters whom in Peak", 300]] },
+  { ask: SCOREQ, not: /\b(peak|pvp|arena|ratings?|tiers?|testers?|tests?|calculat\w*|berechn\w*|counted|counts?|zahlt|works?|improv\w*|verbesser\w*|increas\w*|rais\w*|higher|hoher\w*|low|niedrig\w*|more|mehr|steiger\w*|erhoh\w*|get|bekomm\w*|simulator|sim)\b/, say: SCORESAY, want: [["What is a good Club Contest score", 130], ["Club Contest: how it works", 60]] },
+  { ask: HITS, not: /\b(power|quick) (attack|atk)\b|\b(peak|pvp|arena|stats?|werte?|formula|formel|calculat\w*|berechn\w*|bonus|memor\w*|potentials?|block\w*|receiv\w*|serve\w*|sets?|lower\w*|reduc\w*|rais\w*|increas\w*|boost\w*|who|which|wer|welche\w*|skills?|r[1-6]|resonan\w*|coach\w*)\b/, any: true, names: /./,
+    say: /^(hard|hardest|high|highest|strong|strongest|big\w*|max\w*|hits?|hitting|spikes?|spiking|spiked?|attack\w*|smash\w*|damage|dmg|schaden|points?|punkte?n?|power|per|pro|je|each|every|one|single|schlag\w*|angriff\w*|angreif\w*|trifft|hart\w*|hoch\w*|fest|stark\w*|make\w*|deal\w*|average|avg|durchschnitt\w*|millions?|m|numbers?|zahl\w*|fully|built|maxed|sps?|urs?|ssrs?|v[12]|ws|winter|sports?|school|festival|scf|spf|main|attackers?|hauptangreifer|possible|moglich\w*|ever|times?|oft|often|match(es)?)$/, want: [["How hard does the main attacker hit", 300]] },
+  // "does Oikawa's debuff make Tanaka's memory work", "does lower block count as a debuff"
+  { ask: /^(?=.*\bdebuffs?\b)(?=.*(\b(count\w*|zahl\w*|gilt|gelten)\b|\b(memor\w*|erinnerung\w*|condition|bedingung|passive|resonan\w*|bonds?)\b.*\b(work\w*|trigger\w*|activat\w*|funktionier\w*|aktivier\w*)\b|\b(trigger\w*|activat\w*|aktivier\w*)\b.*\b(memor\w*|erinnerung\w*|passive|resonan\w*|bonds?)\b))/, not: /\b(who|which|wer|welche\w*|how (long|many)|wie (lange|viele)|remov\w*|cleans\w*|entfern\w*|kurosu)\b/, any: true, names: /./, want: [["Checked rule: What counts as a debuff", 300]] },
+  { ask: /^(?=.*\b(stamina|ausdauer)\b)(?=.*\b(limited|unlimited|infinite|endless|begrenzt|unbegrenzt|unendlich)\b)/, say: /^(stamina|ausdauer|limited|unlimited|infinite|endless|begrenzt|unbegrenzt|unendlich)$/, want: [["Checked rule: How does stamina work in a match", 90], ["Checked rule: How does the stamina for stages", 60]] },
+  // "what comes after Christmas", "is it worth saving for new year": was als Nächstes erscheint
+  { ask: /^(?=.*\b(christmas|xmas|weihnacht\w*|new year\w*|neujahr\w*|silvester|january|januar)\b)(?=.*\b(comes?|coming|kommt|kommen|next|nachste\w*|banners?|sav(e|ing)|spar\w*|wait\w*|wart\w*|pull\w*|zieh\w*)\b)/, not: /\b(jp|japan|events?|codes?|rewards?|belohnung\w*|missions?|login|free|gratis)\b/, say: /^(after|nach|christmas|xmas|weihnacht\w*|new|years?|neujahr\w*|silvester|january|januar|comes?|coming|kommt|kommen|next|nachste\w*|banners?|sav\w*|spar\w*|wait\w*|wart\w*|pull\w*|zieh\w*|worth|until|bis|sps?|urs?|before|vor|in)$/, want: [["Upcoming SP cards in Global", 100]] },
+  // Echte Fragen aus dem Chat, bei denen die Suche danebenlag (24.12.2026). "what should I do today", "daily routine": die Liste für jeden Tag und jede Woche
+  { ask: /^(?=.*\b(today|daily|dailies|every ?day|each day|heute|taglich\w*|jeden tag|weekly|every week|jede woche|wochentlich\w*)\b)(?=.*\b(do|doing|to-?do|tasks?|routines?|checklist|mach\w*|tun|erledig\w*|aufgaben?|forget|vergess\w*)\b)/,
+    say: /^(today|daily|dailies|everyday|days?|each|heute|taglich\w*|jeden?|tage?|weekly|weeks?|woche|wochentlich\w*|do|doing|to-?do|tasks?|routines?|checklist|mach\w*|tun|erledig\w*|aufgaben?|forget|vergess\w*|first|zuerst|always|immer|account)$/, want: [["Checked rule: What should I do every day", 120]] },
+  // "which coach for Korai", "best coach for a Bokuto team": Die Übersicht nennt ihn je Bestteam und auf wen er wirkt
+  { ask: new RegExp(`^(?=.*\\b${COACHW}\\b)(?=.*\\b(?:which|what|best|who|welche\\w*|beste\\w*|wer|good|gut\\w*|right|richtige\\w*|strongest|stark\\w*)\\b)`), any: true, names: /./, not: { test: (q) => COACHNO.test(q) || COACHB.test(q) }, say: COACHSAY, want: [["Best coaches in Club Contest", 60]] },
+  // "which coach has the best skill", "which coach should I keep": die Übersicht, dahinter die Boni. "which coach skills should I lock", "coach skill for setter" und (mit einer Karte) "which coach
+  // skill is best for Bokuto": umgekehrt
+  { ask: new RegExp(`^(?=.*\\b${COACHW}\\b)(?=.*\\b(?:${COACHT}|keep|behalten|dismantle|zerlegen)\\b)`), any: true, names: /./, not: { test: (q) => COACHNO.test(q) || COACHB.test(q) || COACHN1.test(q) || COACHGET.test(q) }, say: COACHSAY, want: [["Best coaches in Club Contest", 130], ["Which coach bonus is best", 110]] },
+  ...[[/./, "(?=.*\\b(?:lock\\w*|keep\\w*|behalten|ws|mbs?|ops?|li|setters?|zuspieler|liberos?|wing|middle|opposite|spikers?|blockers?|attackers?|angreifer)\\b)"], [/^$/, ""]].map(([names, more]) => ({ ask: new RegExp(`^(?=.*\\b${COACHW}\\b)(?=.*\\b${COACHT}\\b)${more}`), any: true, names,
+    not: { test: (q) => COACHNO.test(q) || COACHB.test(q) || COACHN1.test(q) || COACHGET.test(q) || /\b(coach(es)?|trainer) (has|have|hat|haben)\b/.test(q) }, say: COACHSAY, want: [["Which coach bonus is best", 130], ["Best coaches in Club Contest", 110]] })),
+  // "when should I switch my coach": welcher Coach zu welchem Team gehört
+  { ask: /^(?=.*\b(coach(es)?|trainer)\b)(?=.*\b(switch\w*|chang\w*|swap\w*|replac\w*|wechs\w*|tausch\w*)\b)/, say: /^(coach(es)?|trainer|switch\w*|chang\w*|swap\w*|replac\w*|wechs\w*|tausch\w*|when|wann|another|other|andere\w*|new|neue\w*|always|immer|often|oft|different)$/, want: [["Best coaches in Club Contest", 110]] },
+  // "which coach bonus is best", "what positional advantage should I keep", "is coach level 15 worth it", "can I play without a coach": gemessen (tools/wissen/coachboni.cjs). Womit er steigt und was das kostet, steht im Fund zu den Coaches
+  { ask: COACHB, any: true, names: /./, say: COACHSAY,
+    // "what does the bonus of Coach Ukai do" meint das, was er selbst kann
+    not: { test: (q) => COACHGET.test(q) || (COACHN1.test(q) && /\b(do|does|macht|bewirk\w*|effects?|effekte?|work\w*|shorten\w*|debuffs?|skills?)\b/.test(q)) },
+    want: [["Which coach bonus is best", 130], ["Checked rule: How do I get and level coaches", 60], ["Best coaches in Club Contest", 40]] },
+  { ask: /^(?=.*\b(coach(es)?|trainer)\b)(?=.*\b(levels?|leveln|lvl|leveling|max\w*|upgrad\w*|rais\w*|without|ohne|no|kein\w*)\b)(?=.*\b(matters?|important|wichtig\w*|worth|lohn\w*|should|soll\w*|bring\w*|gives?|gibt|do|does|play|spielen|without|ohne|no|kein\w*|15|much|viel)\b)/, not: /\b(get|bekomm\w*|how (do|can|to)|cost\w*|kost\w*|exp|records?|box(es)?|which|welche\w*|unlock\w*)\b/, say: COACHSAY, want: [["Which coach bonus is best", 120], ["Checked rule: How do I get and level coaches", 110]] },
+  // "how do I raise my bond stars"
+  { ask: /^(?=.*\b(deployment )?(bonds?|bindung\w*)\b)(?=.*\b(levels?|leveln|lvl|stars?|stufen?|sterne?)\b)/, not: /\b(collection\w*|sammel\w*|memor\w*|which|welche\w*)\b/, say: BONDSAY, want: [["How bonds work", 180], ["What do bond stars bring", 140]] },
+  // "do bond stars matter", "bond level 3 vs 5": gemessen. Steht nach der Zeile darüber, die letzte passende gilt
+  { ask: /^(?=.*\b(deployment )?(bonds?|bindung\w*)\b)(?=.*\b(levels?|lvl|stars?|stufen?|sterne?)\b)(?=.*\b(matters?|important|wichtig|worth|lohn\w*|bring\w*|gives?|gibt|do|does|much|viel|difference|unterschied|vs|or|oder|than|statt|instead|enough|genug|[1-5])\b)/, not: /\b(collection\w*|sammel\w*|memor\w*|which|welche\w*|rais\w*|how (do|can|to)|wie|get|bekomm\w*|unlock\w*)\b/, say: BONDSAY, want: [["What do bond stars bring", 170], ["How bonds work", 150]] },
+  // "I have 20 SP tickets, should I pull now or wait": was kommt und was sich lohnt
+  { ask: /^(?=.*\btickets?\b)(?=.*\b(pull\w*|summon\w*|zieh\w*|use|spend|benutz\w*|nutz\w*)\b)(?=.*\b(wait|warten?|sav(e|ing)|keep|spar\w*|aufheben|behalten)\b)/, not: /\b(memor\w*|expir\w*|verfall\w*|how many|wie viele)\b/, say: { test: (t) => BUYW.test(t) || /^(\d+|sps?|urs?|tickets?|use|spend|benutz\w*|nutz\w*|keep|aufheben|behalten|or|oder|have|got|habe?|if|better|besser|should|soll\w*)$/.test(t) }, want: [["Upcoming SP cards in Global", 110], ["Checked rule: Which ticket is for which banner", 60]] },
+  // "best libero for beginners", "welcher Zuspieler für Anfänger": die Rangliste der Position, sie nennt jede Seltenheit
+  ...[["liberos?", "liberos"], ["setters?|zuspieler", "setters"], ["middle blockers?|middles?|mittelblocker", "middle blockers"], ["wing spikers?|outside hitters?|aussenangreifer", "wing spikers"], ["opposite hitters?|opposites?|diagonal\\w*", "opposite hitters"]].map(([w, t]) => (
+    { ask: new RegExp(`^(?=.*\\b(?:${w})\\b)(?=.*\\b(?:beginners?|new (?:players?|accounts?)|f2p|free to play|anfanger\\w*|einsteiger\\w*)\\b)`), not: /\b(memor\w*|potentials?|does|do|macht|how many|wie viele)\b/, say: new RegExp(`^(?:${w}|wing|outside|opposite|middle|hitters?|spikers?|blockers?|beginners?|new|accounts?|f2p|free|anfanger\\w*|einsteiger\\w*|good|gut\\w*|get|use|early|start\\w*)$`), want: [[`CC ranking: best ${t}`, 110], [`Peak ranking: best ${t}`, 108], ["CC ranking by rarity", 60]] })),
+  // "how do I get into the top 100 in peak", "why did I lose points after a win"
+  { ask: /^(?=.*\b(peak|pvp|arena)\b)(?=.*\btop ?\d{2,}\b)/, not: /\b(teams?|cards?|karten?|players? used|meta)\b/, say: /^(top|\d+|get\w*|reach\w*|into|climb\w*|komm\w*|schaff\w*|erreich\w*|ranks?|ranked|ranking|rang\w*|season|saison|rewards?|belohnung\w*|leaderboards?|unter|die|be|points?|punkte?n?)$/, want: [["Peak Challenge rules", 110], ["Checked rule: What rewards does the Peak Challenge", 60]] },
+  { ask: /^(?=.*\b(los(e|es|ing|t)|verlier\w*|verlor\w*|minus)\b)(?=.*\b(ratings?|points?|punkte?n?)\b)(?=.*\b(wins?|won|winning|sieg\w*|gewinn\w*|gewonnen|why|warum|wieso)\b)/, not: /\b(cc|club|contest)\b/, say: /^(why|warum|wieso|los(e|es|ing|t)|verlier\w*|verlor\w*|minus|ratings?|points?|punkte?n?|wins?|won|winning|sieg\w*|gewinn\w*|gewonnen|after|nach|even|though|obwohl|trotz|match(es)?|games?|less|weniger|peak)$/, want: [["Peak Challenge rules", 110]] },
+  { ask: /^(?=.*\bpeak\b)(?=.*\b(points?|punkte?n?)\b)/, say: /^(points?|punkte?n?|systems?|season|saison)$/, want: [["Peak Challenge rules", 60], ["Checked rule: What does the team rating do in a Peak match", 45], ["Checked rule: What rewards does the Peak Challenge give", 44]] },
+  // "can I play with friends", "gegen Freunde spielen"
+  { ask: /^(?=.*\b(friends?|freunde?n?)\b)(?=.*\b(play\w*|spiel\w*|fight\w*|battle\w*|duel\w*|match(es)?|games?|challeng\w*|together|zusammen)\b)/, say: /^(friends?|freunde?n?|play\w*|spiel\w*|fight\w*|battle\w*|duel\w*|match(es)?|games?|challeng\w*|together|zusammen|with|against|vs|versus|mit|gegen|online|friendly|irl|each|other|multiplayer|co-?op)$/, want: [["Checked rule: What do friends give", 120]] },
+  // "what stats for a setter", "welche Werte für einen Libero": Sets und Hauptwerte je Position, danach was die Werte tun
+  { ask: new RegExp(`^(?=.*\\b(?:stats?|substats?|main ?stats?|werte?n?|nebenwerte)\\b).*\\b${MEMPOS}\\b`), not: /\b(memor\w*|highest|hochste\w*|most|meiste\w*|buff\w*|rais\w*|boost\w*|team|teammates?|who|wer)\b/, say: new RegExp(`^(?:stats?|substats?|main|mainstats?|werte?n?|nebenwerte|${MEMPOS}|wing|outside|quick|middle|opposite|spikers?|hitters?|blockers?|important|wichtig\\w*|focus|good|gut\\w*|build\\w*|potentials?|get|look)$`), want: [["Best potentials in Club Contest and Peak", 110], ["Checked rule: What do Strength", 90]] },
+  // "which skills work from the bench", "wer kann von der Bank buffen"
+  { ask: /\b(from|von|off) (the |der )?(bench|bank)\b/, not: /\b(comes?|coming|kommt|kommen|sub\w*|\w*wechs\w*|bring\w*|start\w*|rall(y|ies))\b/, say: /^(from|von|off|bench|bank|skills?|resonan\w*|work\w*|wirk\w*|funktionier\w*|buff\w*|boost\w*|help\w*|helfen|hilft|support\w*|effects?|effekte?|some|nenn\w*|names?|tell|sag|zeig|show|character|active|aktiv|trigger\w*|still|noch|while|sitting|teams?)$/, team: true, want: [["List: which skills and resonances work from the bench", 160]] },
+  // "where do I get the boost memories": so heißen die SSR-Memories im Laden des Match Streak
+  { ask: /^(?=.*\bboost (?:memor(?:y|ies|ys)|erinnerung\w*)\b)(?=.*\b(where|how|get|buy|obtain|farm|wo|woher|wie|bekomm\w*|krieg\w*|kauf\w*)\b)/, say: /^(boost|memor(y|ies|ys)|erinnerung\w*|where|how|get|buy|obtain|farm|wo|woher|wie|bekomm\w*|krieg\w*|kauf\w*|all|alle|more|mehr|ssrs?|legendary|free)$/, want: [["Checked rule: Are SSR memories limited", 160], ["Checked rule: How does Match Streak", 60]] },
+  // "good SSR supporters for CC", "beste Unterstützer": die gemessenen Helfer der Bestteams, dann die Rangliste je Seltenheit
+  { ask: /\b(support(er|ers|s|ing|ive)?|unterstutz\w*|helfer|helpers?|buffers?)\b/, not: /\b(memor\w*|potentials?|coach\w*|discord|codes?|bench|bank|main attackers?|kofi|donat\w*|spend\w*|spons\w*)\b/, say: /^(support\w*|unterstutz\w*|helfer|helpers?|buffers?|sps?|urs?|ssrs?|srs?|f2p|budget|good|gut\w*|strong\w*|stark\w*|top|why|warum|teams?|use|get|play|build\w*|raise|level\w*|upgrad\w*|global|jp|japan)$/, team: true, want: [["Which cards of the best teams can I replace", 110], ["CC ranking by rarity", 80], ["List: team buffs: who raises Basic Stats", 40]] },
   // Zwei Positionen ("can a setter wear a libero memory"): die Regel dazu
   { ask: new RegExp(`^(?=.*\\b(?:mems?|memor(?:y|ies|ys)|erinnerung\\w*)\\b)(?=.*\\b(?:can|could|kann|konnen|darf|use|wear|put|works?|tragen|nutzen)\\b).*\\b${MEMPOS}\\b.*(?<!\\bor |\\boder |\\band |\\bund )\\b${MEMPOS}\\b`), say: MEMSAY, want: [["Checked rule: Can I put a memory on a player of another position", 300]] },
   ...[["(?<!quick |opposite )(?:attackers?|spikers?|hitters?|angreifer)|hauptangreifer|carry|carries|aussenangreifer|ws", "wing spikers"], ["middles?(?: blockers?)?|mittelblocker|mbs?|quick (?:attackers?|spikers?|hitters?|angreifer)", "middle blockers"], ["setters?|zuspieler", "setters"], ["opposites?|diagonal\\w*|ops?", "opposite"], ["liberos?|li", "liberos"]].flatMap(([w, name]) => {
@@ -226,7 +334,7 @@ const START = [
   { ask: /\b(sims?|simulators?)\b.*\b(game|in-?game|spiel|real\w*|echt\w*|actual\w*)\b|\b(game|in-?game|spiel|real\w*|echt\w*|actual\w*)\b.*\b(sims?|simulators?)\b/, not: /\b(ratings?|wertung|help|test\w*|private|server)\b/, say: /^(sims?|simulators?|in-?game|real\w*|echt\w*|actual\w*|scor\w*|points?|punkte?n?|results?|ergebnis\w*|differ\w*|unterschied\w*|anders|same|gleich\w*|higher|lower|hoher|niedriger|match(es)?|vs|versus|compar\w*|vergleich\w*|accura\w*|genau\w*|close|nah|hub|cc)$/, want: [["How accurate is the CC simulator?", 60]] },
   { ask: /^(?=.*\b(cc|club contest)\b)(?=.*\bpeak\b).*\b(differen\w*|unterschied\w*|unterscheid\w*|compar\w*|vergleich\w*|vs|versus|or|oder|important|wichtiger)\b/, say: /^(differen\w*|unterschied\w*|unterscheid\w*|compar\w*|vergleich\w*|vs|versus|between|zwischen|main|more|mehr|important|wichtiger|focus|mode|modes|modus)$/, want: [["Club Contest: how it works", 60], ["Peak Challenge rules", 58]] },
   { ask: /\b(get|reach|hit|climb|push|erreich\w*|komm\w*|schaff\w*|aufsteig\w*)\b.*\b(silver|platinum|platin|master|ace)( rank| rang)?$/, say: /^(reach|hit|climb|push|erreich\w*|schaff\w*|aufsteig\w*|silver|platinum|platin|master|ace|ranks?|rang|season|saison|fast\w*|schnell\w*)$/, want: [["Peak Challenge rules", 60], ["Hub video: Peak Challenge complete guide", 40]] },
-  { ask: /^(?=.*\bpeak\b)(?=.*\b(los(e|es|ing|t)|loosing|verlier\w*|verlor\w*|win|wins|winning|gewinn\w*|improv\w*|verbesser\w*|better|besser|stuck)\b)/, not: /\b(points?|punkte?n?|cards?|karten?|vs|or|oder)\b/, say: /^(los(e|es|ing|t)|loosing|verlier\w*|verlor\w*|wins?|winning|gewinn\w*|improv\w*|verbesser\w*|stuck|match(es)?|games?|fights?|so|always|keep|more|often|mehr|ofter|standig|dauernd|my|defen[sc]e|attack|abwehr|angriff)$/, want: [['How to use the page "Improve Peak team"', 60], ["Hub video: Peak Challenge complete guide", 50], ["Peak Challenge rules", 40]] },
+  { ask: /^(?=.*\bpeak\b)(?=.*\b(los(e|es|ing|t)|loosing|verlier\w*|verlor\w*|win|wins|winning|gewinn\w*|improv\w*|verbesser\w*|better|besser|stuck|bad|weak|schlecht|schwach)\b)/, not: { test: (q) => /\b(points?|punkte?n?|cards?|karten?|vs|or|oder|best\w*|strongest|starkste\w*)\b/.test(q) || (/\bteams?\b/.test(q) && !/\b(los(e|es|ing|t)|loosing|verlier\w*|verlor\w*|stuck|bad|weak|schlecht|schwach)\b/.test(q)) }, team: true, say: /^(los(e|es|ing|t)|loosing|verlier\w*|verlor\w*|wins?|winning|gewinn\w*|improv\w*|verbesser\w*|stuck|bad|weak|schlecht|schwach|match(es)?|games?|fights?|so|always|keep|more|often|mehr|ofter|standig|dauernd|my|mein\w*|teams?|do|tun|help|hilfe|tips?|tipps?|attacks?|defen[sc]es?|abwehr|angriff)$/, want: [['How to use the page "Improve Peak team"', 60], ["Hub video: Peak Challenge complete guide", 50], ["Peak Challenge rules", 40]] },
   { ask: /^(?=.*\b(cc|club contest)\b)(?=.*\b(scor\w*|points?|punkte?n?)\b)/, say: /^(scor\w*|points?|punkte?n?|high|highest|max\w*|hochst\w*|count\w*|zahl\w*|berechn\w*|calculat\w*|explain\w*|erklar\w*|systems?)$/, want: [["Club Contest: how it works", 60]] },
   { ask: /^(?=.*\b(scor\w*|points?|punkte?n?)\b)(?=.*\b(low|niedrig\w*|bad|schlecht\w*|improv\w*|verbesser\w*|increas\w*|rais\w*|steiger\w*|erhoh\w*|higher|hoher\w*|more|mehr|better|besser)\b)/, not: /\b(peak|pvp|arena|tester|testers|sim\w*|discord)\b/, say: /^(scor\w*|points?|punkte?n?|low|niedrig\w*|bad|schlecht\w*|improv\w*|verbesser\w*|increas\w*|rais\w*|steiger\w*|erhoh\w*|higher|hoher\w*|more|mehr|so|always|boss|friends?|freunde?|bekomm\w*|krieg\w*)$/, want: [["Club Contest: how it works", 60], ['How to use the page "Team Coach (CC)"', 50]] },
   // Wirkt der Schulbonus, zählt er im Peak, bringt eine reine Schule etwas: erst wie Boni funktionieren. "Which school has the best bonus", "all school bonuses": alle nebeneinander
@@ -346,11 +454,11 @@ const START = [
   // "wann kann ich den Club wechseln": sonst steht die Regel zum Auswechseln vorn. Nur wenn der Club selbst gewechselt wird, "was ändere ich in meinem Club-Team" meint den Club Contest
   { ask: MYCLUB, want: [["Checked rule: How do I join or create a club", 300]] },
   // "how to activate bonds", "how do I unlock bonds"
-  { ask: /\b(activat\w*|unlock\w*|trigger\w*|enabl\w*|get|level\w*|upgrad\w*|rais\w*|increas\w*|aktivier\w*|freischalt\w*|bekomm\w*|erhoh\w*)\b.*\b(bonds?|bindung(en)?)\b/, say: /^(activat\w*|unlock\w*|trigger\w*|enabl\w*|level\w*|upgrad\w*|rais\w*|increas\w*|aktivier\w*|freischalt\w*|bekomm\w*|erhoh\w*|bonds?|bindung(en)?|stars?|sterne?|more|mehr|team|match)$/, want: [["How bonds work", 60]] },
+  { ask: /\b(activat\w*|unlock\w*|trigger\w*|enabl\w*|get|level\w*|upgrad\w*|rais\w*|increas\w*|aktivier\w*|freischalt\w*|bekomm\w*|erhoh\w*)\b.*\b(bonds?|bindung(en)?)\b/, say: /^(activat\w*|unlock\w*|trigger\w*|enabl\w*|level\w*|upgrad\w*|rais\w*|increas\w*|aktivier\w*|freischalt\w*|bekomm\w*|erhoh\w*|bonds?|bindung(en)?|stars?|sterne?|more|mehr|team|match)$/, want: [["How bonds work", 180]] },
   // "how do I link my account", "Konto verknüpfen"
   { ask: /\b(link\w*|bind\w*|bound|connect\w*|verknupf\w*|verbind\w*|sav(e|ing)|secure|sicher\w*|log ?(in|out)|einlogg\w*|anmeld\w*)\b.*\b(accounts?|konto|konten)\b|\b(accounts?|konto|konten)\b.*\b(link\w*|bind\w*|bound|connect\w*|verknupf\w*|verbind\w*|sicher\w*)\b/, say: /^(link\w*|bind\w*|bound|connect\w*|verknupf\w*|verbind\w*|sav(e|ing)|secure|sicher\w*|log|login|in|out|einlogg\w*|anmeld\w*|accounts?|konto|konten|guest|gast\w*|game|spiel|google|apple|facebook|garena|email|mail|phone|handy|new|neue\w*|other|anderes?)$/, want: [["Checked rule: Can I change the server", 60]] },
   // "what is a coach", "how to unlock coaches", "best coach for beginners"
-  { ask: /\b(coach(es)?|trainer)\b/, not: /\b(ai|team coach|which|welche\w*|best|beste\w*|better|besser|who|wer|how many|wie viele)\b|^(cc|peak|club contest)? ?(coach(es)?|trainer)( (cc|peak|club contest))?$/, say: /^(coach(es)?|trainer|unlock\w*|freischalt\w*|get|bekomm\w*|krieg\w*|do|does|macht|machen|level\w*|upgrad\w*|aufwert\w*|obtain|new|neue\w*|more|mehr|bonus\w*|boni|fast|schnell\w*|there|exist|cost\w*|kost\w*)$/, want: [["Checked rule: How do I get and level coaches", 70], ["Best coaches", 60]] },
+  { ask: /\b(coach(es)?|trainer)\b/, not: { test: (q) => /\b(ai|team coach|which|welche\w*|best|beste\w*|better|besser|who|wer|how many|wie viele)\b|^(cc|peak|club contest)? ?(coach(es)?|trainer)( (cc|peak|club contest))?$/.test(q) || new RegExp(`^${COACHW} ${COACHT}$`).test(q) }, say: /^(coach(es)?|trainer|unlock\w*|freischalt\w*|get|bekomm\w*|krieg\w*|do|does|macht|machen|level\w*|upgrad\w*|aufwert\w*|obtain|new|neue\w*|more|mehr|bonus\w*|boni|fast|schnell\w*|there|exist|cost\w*|kost\w*)$/, want: [["Checked rule: How do I get and level coaches", 70], ["Best coaches", 60]] },
   { ask: /^(?=.*\b(coach(es)?|trainer)\b)(?=.*\b(beginners?|new|anfanger\w*|starter\w*|einsteiger\w*|f2p)\b)/, not: /\bteam coach\b/, say: /^(coach(es)?|trainer|beginners?|new|anfanger\w*|starter\w*|einsteiger\w*|f2p|players?|spieler\w*|accounts?)$/, want: [["Best coaches", 70], ["Checked rule: How do I get and level coaches", 60]] },
   // "how do I get Coach Ukai": Wie man Coaches bekommt, steht für alle zusammen in einer Antwort. Danach kommt sein eigener Eintrag
   { ask: new RegExp(`\\b(get|obtain|unlock\\w*|freischalt\\w*|bekomm\\w*|krieg\\w*|where|woher|wo)\\b.*\\b(${COACHN})\\b`), any: true, say: new RegExp(`^(?:coach|trainer|${COACHN}|keishin|nobuteru|yasufumi|takuro|legendary|legendar\\w*|epic|rare|get|obtain|unlock\\w*|freischalt\\w*|bekomm\\w*|krieg\\w*|from)$`), want: [["Checked rule: How do I get and level coaches", 70]] },
@@ -398,7 +506,7 @@ const HASDE = `(?! (?:(?!(?:gezogen|gepullt|gekriegt|gehabt|geholt|gekauft|gefun
 const HASEN = `(?! (?:to|past|up(?! (?:to|till|until) now)|teams?|level\\w*|max\\w*|built|working|blocked|high|enough|(?:at|on)(?! (?:all|the moment|this|my|hand|any|global|jp|japan|(?:(?:the|either|both) )?(?:\\S+ )?(?:accounts?|servers?))\\b))\\b)`;
 const GONE = new RegExp([`\\b(?:without|missing|lack\\w*|no|neither|(?:i|we) (?:skipped|missed)|ohne|kein\\w*|weder) ${ART}${THIS}`,
   `\\b${ALLBUT} ${ART}${THIS}`, `(?:^|\\b(?:have|got|own|pulled) (?:\\S+ ){0,2}?)${ALLOF}(?:but|bis auf) ${ART}${THIS}(?=$| (?:and|so|who|what|which|best|any|is there|wen|wer|was|wie|welche\\w*|und|yet|now|jetzt|can i|how|[@#])\\b)`,
-  `\\b(?:need|brauch\\w*) ${ART}${THIS}(?! teams?\\b)`, "@ (?:\\S+ ){0,2}?(?:fehlt|fehlen|missing|necessary|required|mandatory|essential|must(?: |-)?have|notig|notwendig|pflicht|unverzichtbar)\\b", `\\bfehl(?:t|en) (?:mir |uns )?${ART}${THIS}`,
+  `\\b(?:need|brauche?n?) ${ART}${THIS}(?! teams?\\b)`, "@ (?:\\S+ ){0,2}?(?:fehlt|fehlen|missing|necessary|required|mandatory|essential|must(?: |-)?have|notig|notwendig|pflicht|unverzichtbar)\\b", `\\bfehl(?:t|en) (?:mir |uns )?${ART}${THIS}`,
   `(?<![@#] )\\b(?:${NEG}|doesn t|does not|hasn t|has not) ${SMALL}${OWN} ${ART}${THIS}${HASEN}`, `@ (?:i|we|you|they) ${NEG} ${SMALL}${OWN}\\b(?! ${ART}[@#])`,
   `\\b${GET} (?:ich |wir |du |man )?${ART}@ ${NOT}\\b${HASDE}`, `@ ${GET} (?:ich|wir|du|man) ${NOT}\\b${HASDE}`, `@ ${NOT} (?:${GET}|gezogen)\\b`].join("|"));
 // "Who do I put in for Kuroo if I don't have him?": Das Fürwort steht für die genannte Karte. Gilt nur, wenn die Frage jemanden sucht: "Should I pull Korai if I don't have him?" tut das nicht
@@ -433,7 +541,7 @@ const BUDGETQ = /\b(budget|f2p|free to play|cheap\w*|beginners?|anfanger\w*|guns
 // Fragen nach dem, was dem Gegner schadet
 // Wörter, die in vielen Fragen stehen und nichts übers Thema sagen: "wie viele … brauche ich", "soll ich … nehmen". Das Wissen ist englisch, deutsche Füllwörter
 // sind dort selten und zählten deshalb wie seltene Fachwörter. Sie zählen jetzt so wenig wie das häufigste Wort (idf) und bei einer Regel gar nicht (heavy)
-const FILLW = new Set(("viel viele vielen many much need needed needs brauche brauchen braucht brauch benotige soll sollte sollen nehmen nehme nimmt wahlen wahle choose choice pick take bring brings bringt bringen insgesamt total empfehlung empfehlen recommendation recommend wunsch works work working " +
+const FILLW = new Set(("show zeig zeige nenn nenne sag sage gib please bitte mal aller viel viele vielen many much need needed needs brauche brauchen braucht brauch benotige soll sollte sollen nehmen nehme nimmt wahlen wahle choose choice pick take bring brings bringt bringen insgesamt total empfehlung empfehlen recommendation recommend wunsch works work working " +
   "funktioniert first zuerst nach noch schon eigentlich wirklich really actually bitte please denn dann wenn auch immer lieber muss darf will werden wird passiert happens meiste meisten lohnt lohnen lohnenswert worth better besser stronger starker when wann come comes coming kommt kommen find finde finden use used using benutzen verwenden every each jede jeden jeder jedes matter matters gets getting explain explained erklar erklare erklart why warum wieso weshalb together zusammen auswahlen holen hole hol picken picke").split(" "));
 const FOEL = /^list: (who \w+ the opponent|other debuffs)/, FOE = /\b(down|nerf|worse|hurt|disabl|opponent|opposing|opposition|enem|gegn|debuff|weak|lower|reduc|drain|drop|decreas|less|minus|cut|against|appl|inflict|stop|prevent|block|enrage|disrupt|pressure|silenc|tense|tranquil|lock|germaphob|impatient|schwach|senk|verring|abzieh|verhinder|stopp)/;
 // "who increases the cooldown of ultimates": gemeint sind die des Gegners. "longer cooldown reduction" nicht
@@ -478,6 +586,12 @@ const SAVES = { test: (q, H) => {
     return /^sav(e|ing)$/.test(w[j]) && !named(w[j - 1]) && card(i + 1) > 0;
   });
 } };
+// AIMQ: "what stats should Korai have at the end", "how much Strength does Bokuto need", "is 6500 power attack good for Korai": Die Zielwerte stehen bei seinen Potentials (tools/wissen/werte.cjs)
+const STATW = "(?:stats?|werte?n?|strength|spirit|awareness|reflex|tech(?:nique)?|attack|atk|receive|block|set|save|serve|crit\\w*)", NEEDW = "(?:need\\w*|should|must|have|has|brauch\\w*|soll\\w*|haben|aim\\w*|target\\w*|goals?|reach\\w*|enough|genug|good|gut\\w*|ok\\w*)";
+const AIMS = new RegExp(`\\b(?:how (?:much|high)|wie (?:viel\\w*|hoch)|(?:what|which|welche\\w*)(?= (?:\\S+ )?(?:stats?|werte?n?)\\b))\\b.*\\b${STATW}\\b.*\\b${NEEDW}\\b|\\b(?:target|final|max\\w*|perfect|end|ideal\\w*|optimal\\w*|recommended|empfohlen\\w*|good|gute\\w*) (?:stats?|stat values?|werte?n?)\\b|\\b(?:stats?|werte?n?)\\b.*\\b(?:at the end|am ende|aim|targets?|goals?|values?|max\\w*)\\b|\\b(?:is|are|ist|sind|reicht|reichen) \\d[\\d.,]*k?\\b.*\\b${STATW}\\b`);
+// "is 200 tickets enough to save for Korai", "how much do I need to save to have Korai": Hier geht es ums Sparen. "how much save does Yaku need" fragt nach dem Wert
+const SAVING = /\b(tickets?|pulls?|diamonds?|dias?|gems?|diamanten|zuge|ziehungen|pity|summons?|banners?|spar\w*|saving|save (up|for|to|until|my|more|or|and)|(better|just|to|should|can|must|i|we|(?<!\b(?:receive|spirit|reflex|block|set|serve|awareness|strength|stats?) )or) save)\b/;
+const AIMQ = { test: (q) => AIMS.test(q) && (!SAVING.test(q) || /\b(stats?|werte?n?|how much save)\b/.test(q)) };
 const TOPIC = [
   { word: /^(resonan[cz]\w*|dupes?|copies|kopien)$/, kind: /^reso$/, rule: /resonance|\br[1-6]\b/ },
   { word: /^r[1-6]$/, kind: /^reso$/, rule: /resonance|\br[1-6]\b/, not: /\br[1-5] (\S+ )?memor|memor\w* (\S+ )?r[1-5]\b/ }, // "shirabu r5 memory": Bei Memorys ist das ihre Stufe
@@ -485,6 +599,7 @@ const TOPIC = [
   { word: /^(potentials?|potentiale|potis?|substats?|nebenwerte)$/, kind: /^(cc|peak)-pot(why)?$/, rule: /potential/ },
   // "which set for Lev", "Bokuto crit or power", "how much crit does Korai need": seine Potentials. "does Kita give crit", "what set skill does Kageyama have" nicht
   { word: /^(sets?|crit\w*|krit\w*|stats?)$/, kind: /^(cc|peak)-pot(why)?$/, rule: /potential/, also: POTQ, not: KITQ },
+  { word: new RegExp(`^${STATW}$`), kind: /^(cc|peak)-pot$/, rule: /potential/, also: AIMQ, not: KITQ },
   { word: /^(role|rolle)$/, kind: /^(peak-why|tiertest)$/ },
   { word: /^(replac\w*|alternativ\w*|substitute|ersatz\w*|ersetz\w*)$/, kind: /^ersatz$/, one: true },
   { word: /^value$/, kind: /^(cc|peak)-soon$/, also: /\bglobal\b/ },
@@ -492,6 +607,7 @@ const TOPIC = [
   { word: /^(stamina|ausdauer|energy|energie)$/, kind: /^player$/ },
   { word: /^(teams?|line-?ups?|aufstellung(en)?|teammates?|mitspieler|around|fits?|passt|passen)$/, kind: /^(tiertest|peak-why)$/, one: true, not: GIVES },
   { word: /^(tiers?|tierlist|tierliste|ranks?|ranking)$/, kind: /^(tiertest|peak-tier)$/, alone: true },
+  { word: /^scor(e|es|ed)$/, kind: /^tiertest$/, alone: true }, // "highest CC score with SSR Aran": wie weit sein eigenes Bestteam kommt
   // Bei einer neuen oder kommenden Karte gehört dazu, was sie den heutigen Bestteams in Global bringt (soon)
   { word: /^(worth|pull(ing)?|lohnt|ziehen|holen)$/, kind: /^(tiertest|peak-tier|(cc|peak)-soon)$/, alone: true },
   { word: /^(sav(e|ing)|(auf)?spare?n?)$/, kind: /^(tiertest|peak-tier|(cc|peak)-soon)$/, also: SAVES, alone: true },
@@ -507,7 +623,7 @@ const FORMW = /^(tests?|steps?|stufen?|list|liste|meta|why|warum|wieso)$/, WHYQ 
 // Themen, die im Eintrag der Karte selbst stehen
 const STILLW = /^(gut\w{0,2}|schlecht\w{0,2}|bad|still|noch|immer|now|jetzt|nowadays|currently|aktuell|derzeit|momentan|mittlerweile|inzwischen|anymore|even|really|wirklich|actually|any)$/; // "is Ushijima BB still good" fragt dasselbe wie "is Ushijima BB good"
 const KIT = /^(skills?|s[1-5]|ults?|ultimates?|effects?|kit|fahigkeit(en)?|r[1-6])$/, MODE = /^(cc|peak|jp|japan|global)$/;
-const STOP = new Set("the a an is are of for in on to and or with what which who how does do i my me you your it its be best good next get should can about from at this that ist der die das und oder ein eine wie was wer welche welcher mit von für im fur des dem den einen einem einer eines vom beim zum zur sind hat haben auf ich du man es kann kannst können welches welchen welchem mein meine meinen meinem meiner ins zu am bei neben sich beste besten bester bestes wen wem wessen whom whose where wo worauf darauf wofur wozu affect affects affecting affected influence influences beeinflusst beeinflussen".split(" "));
+const STOP = new Set("mir dir uns the a an is are of for in on to and or with what which who how does do i my me you your it its be best good next get should can about from at this that ist der die das und oder ein eine wie was wer welche welcher mit von für im fur des dem den einen einem einer eines vom beim zum zur sind hat haben auf ich du man es kann kannst können welches welchen welchem mein meine meinen meinem meiner ins zu am bei neben sich beste besten bester bestes wen wem wessen whom whose where wo worauf darauf wofur wozu affect affects affecting affected influence influences beeinflusst beeinflussen".split(" "));
 // "what's", "doesn't", "I'm", "Korai's": Nach norm stehen s, t und m einzeln da und zählten als eigenes Wort der Frage. "What's new" ist ein Titel
 // Die Positionsbuchstaben aus dem Spiel stehen auch allein: "best S in peak", "which L is best", nicht "S tier"
 const POSL = /\b(best|beste\w*|top|strongest|which|good|gute\w*) (s|l)\b(?![ -]?(tiers?|ranks?|rang)\b)/g;
@@ -610,9 +726,14 @@ const BOTHW = /^(can|could|may|is|are|be|sein|it|its|possible|allowed|moglich|er
 const CMPW = /^(better|strong\w*|besser|stark\w*|use|play|run|pick|choose|take|nehm\w*|spiel\w*|benutz\w*|versions?|fassung\w*|one|new|neue\w*|old|alte\w*|good|gut\w*|right|now|jetzt|aktuell)$/;
 const PLAINW = new Set("aus only nur mono full around strong stronger top solid ideal perfect optimal great right proper recommended recommend recommendation suggest suggestion use using used play playing run take bring need needed build make setup comp comps composition field counter counters beat beats beating win wins winning defeat defeating fight fighting face facing effective please pls bitte now today current this these here there one everyone if where s t re starke starkes starker starken optimales optimale perfektes perfekte ideales ideale richtiges richtige passendes passende empfehlung empfiehlst empfehlen spielen spiele nehmen nehme nimmt brauche brauch brauchen bauen baue aufstellen stellen einsetzen kontern kontert schlagen schlage schlagt besiegen besiege gewinnen gewinnt gewinne gegen vs versus against jetzt heute aktuelle aktuelles hier we our unser unsere wir team teams lineup lineups line-up up line aufstellung aufstellungen club contest season saison attack defense defence angriff abwehr power quick receive block boss opponent opponents gegner enemy week woche school schule next nachste nachsten nachster naechste naechsten".split(" "));
 
+// "what is the best defense in peak", "beste Abwehr": gemeint ist das ganze Team, auch wenn das Wort fehlt (sonst standen die Ranglisten der einzelnen Karten vorn)
+const SIDEW = "defen[cs]es?|abwehr|verteidigung(?:en)?|offen[cs]es?|attacks?|angriffe?";
+const SIDEQ = new RegExp(`^(?=.*\\b(?:best|strongest|top|beste\\w*|starkste\\w*)\\b)(?=.*\\b(?:peak|pvp|arena|defen[cs]es?|abwehr|verteidigung(?:en)?)\\b)(?=.*\\b(?:${SIDEW})\\b)(?:(?:what|whats|which|is|are|the|s|was|welche\\w*|ist|sind|die|der|das|best|strongest|top|beste\\w*|starkste\\w*|peak|pvp|arena|global|jp|japan\\w*|in|im|on|for|fur|right|now|current\\w*|jetzt|aktuell\\w*|meta|${SIDEW})(?: |$))+$`);
+const sideTeam = (q) => q.replace(new RegExp(`\\b(?:${SIDEW})\\b`), (w) => `${/^off/.test(w) ? "attack" : w} team`);
+
 export function searchWiki(DATA, query, max = 5, now = new Date()) {
   const H = load(DATA); if (!H) return "The wiki data is not available.";
-  const q = without(H, realNames(H, norm(String(query).slice(0, 600)).replace(/\s+/g, " ").trim())).replace(/\bmem(s?)\b/g, (m, x) => (x ? "memories" : "memory")).replace(/\bdate ?(tech|kou?)\b/g, "date kogyo").replace(/^(?=.*\b(?:sp|select|banner)\b)(.*)\bwhich one\b/, "$1which one choose").replace(/\b(wofur|wozu)\b(.*) gut$/, "$1$2").replace(/\bschlag(?:e|t|st|en)\b(.*?) auf(?= (?:im|in|bei|beim|am|und|oder|wenn)\b|$)/, "aufschlag$1"); // "free SP which one": die Auswahl. "wozu ist X gut": das "gut" ist keine Wertung. "Wer schlägt auf" ist der Aufschlag, "X schlägt Y" nicht
+  const q = halfNames(H, without(H, forTeam(realNames(H, norm(String(query).slice(0, 600)).replace(/\s+/g, " ").trim())))).replace(/\bmem(s?)\b/g, (m, x) => (x ? "memories" : "memory")).replace(/\bdate ?(tech|kou?)\b/g, "date kogyo").replace(/^(?=.*\b(?:sp|select|banner)\b)(.*)\bwhich one\b/, "$1which one choose").replace(/\b(wofur|wozu)\b(.*) gut$/, "$1$2").replace(/\bschlag(?:e|t|st|en)\b(.*?) auf(?= (?:im|in|bei|beim|am|und|oder|wenn)\b|$)/, "aufschlag$1").replace(SIDEQ, sideTeam); // "free SP which one": die Auswahl. "wozu ist X gut": das "gut" ist keine Wertung. "Wer schlägt auf" ist der Aufschlag, "X schlägt Y" nicht
   // "Block-Skill", "SP-Karten", "CC-Team": Steht das Wort so in keinem Schlüssel, zählen seine Teile (vorher: kein einziger Treffer)
   const toks = expand(H, q.replace(APO, "$1$2").replace(/\b(\S+) s\b/g, (m, w) => (H._names.has(w) ? w : m)).replace(POSL, (m, a, b) => `${a} ${b === "s" ? "setter" : "libero"}`).split(/\s+/).filter((t) => t && !STOP.has(t)).map((t) => bare(H, t)))
     .flatMap((t) => (t.includes("-") && !hits(H, t).key.size ? t.split("-").filter((x) => x && !STOP.has(x)) : [t]));
@@ -642,8 +763,11 @@ export function searchWiki(DATA, query, max = 5, now = new Date()) {
   const w0 = q.split(/[\s-]+/), nameAt = (i) => { const t = w0[i] && bare(H, w0[i]); return t && H._names.has(t) ? t : null; }, rarAt = (i) => (w0[i] && w0[i].length > 1 && RARW.has(w0[i]) ? w0[i] : null);
   const rarOf = (a) => w0.flatMap((_, i) => { const l = H._cards.filter((p) => p.who.includes(a)), his = (j) => l.some((p) => p.who.includes(nameAt(j)) || p.v.includes(w0[j])); if (nameAt(i) !== a) return [];
     let x = i, y = i; while (his(x - 1)) x--; while (his(y + 1)) y++; return [rarAt(x - 1) || (!/^(tickets?|banners?|pulls?)$/.test(w0[y + 2]) && !nameAt(y + 2) && rarAt(y + 1))].filter(Boolean); });
+  // "Korai Winter Sports or Sugawara": Die Fassung steht direkt hinter Korai, Sugawara kommt erst danach, seine ist also nicht genannt. "Hinata and Kageyama Jazz" meint beide
+  const seq = several && /\b(or|oder|vs|versus|better|stronger|besser\w*|starker\w*|than|als)\b/.test(q) && !TEAMW.test(q) ? expand(H, q.split(/\s+/).map((t) => bare(H, t))).flatMap((t) => t.split("-")) : [];
+  const foreign = (p, a) => { const at = seq.flatMap((_, i) => (p.v.every((x, k) => seq[i + k] === x) ? [i] : [])); return at.length > 0 && at.every((i) => i > 0 && H._names.has(seq[i - 1]) && !p.who.includes(seq[i - 1]) && !seq.slice(0, i).includes(a)); };
   const rar = toks.filter((t) => t.length > 1 && RARW.has(t)), meant = new Map(asked.map((a) => {
-    const l = H._cards.filter((p) => p.who.includes(a)), v = l.filter((p) => p.v.length && p.v.every((w) => parts.includes(w))), at = several && new Set(rar).size > 1 ? rarOf(a) : [];
+    const l = H._cards.filter((p) => p.who.includes(a)), v = ofVersion(l, parts).filter((p) => !several || !foreign(p, a)), at = several && new Set(rar).size > 1 ? rarOf(a) : [];
     return [a, v.length ? v : l.filter((p) => (at.length ? at : rar).includes(p.r))];
   }));
   // Dieselben Karten, ohne Angabe die mit der höchsten Seltenheit (wie versionNote)
@@ -658,12 +782,12 @@ export function searchWiki(DATA, query, max = 5, now = new Date()) {
   // "SP Bokuto" allein nennt eine, auch wenn er zwei SP-Karten hat, "UR tickets for Bokuto" keine und "is there a better SSR than Kita FF" irgendeine SSR
   const him = asked.length && !several ? H._cards.filter((p) => p.who.includes(asked[0])) : [], ONE = `(?:${asked[0]}|one|version|fassung|card|karte)`;
   const itsR = (r) => new RegExp(`\\b${r} ${asked[0]}\\b|\\b(?:the|his|der|die|den|seine) ${r} ${ONE}\\b|\\b${asked[0]} ${r}\\b(?! (?:tickets?|banners?|pulls?)\\b)|\\b(?:or|oder|vs|versus|than|als) (?:the |der |die |den )?${r}$`).test(q);
-  const byV = him.filter((p) => p.v.length && p.v.every((w) => parts.includes(w))), byR = him.filter((p) => rar.includes(p.r) && itsR(p.r) && !byV.some((m) => m.r === p.r));
+  const byV = ofVersion(him, parts), byR = him.filter((p) => rar.includes(p.r) && itsR(p.r) && !byV.some((m) => m.r === p.r));
   const pair = [...new Set([...byV, ...byR])], twoOf = new Set(byV.map((p) => p.title)).size + new Set(byR.map((p) => p.r)).size > 1;
   // Nennt die Frage die Fassung ("does my team get stronger with Bokuto ScF"), sind seine anderen Karten nicht gemeint. Ihre Einträge nennen ihn aber auch und standen dann davor
   const others = /\b(normal\w*|old|older|alte\w*|other|andere\w*|versions?|fassung\w*|both|beide\w*)\b/.test(q) ? new Set() : new Set(asked.flatMap((a) => (meant.get(a).length ? H._cards.filter((p) => p.who.includes(a) && !cards.has(p.title) && !rar.includes(p.r)).map((p) => p.title) : [])));
   const plain = same.length > 0
-    && parts.every((t) => named.includes(t) || rar.includes(t) || KIT.test(t) || MODE.test(t) || STILLW.test(t) || (topic.length && (FORMW.test(t) || LISTW.has(t))) || TOPIC.some((x) => x.word.test(t) && (x.also !== SAVES || SAVES.test(q, H))) || mine.some((p) => p.v.includes(t)) || same.some((p) => p.who.includes(t)));
+    && parts.every((t) => named.includes(t) || rar.includes(t) || KIT.test(t) || MODE.test(t) || STILLW.test(t) || (topic.length && (FORMW.test(t) || LISTW.has(t))) || TOPIC.some((x) => x.word.test(t) && (!(x.also === SAVES || x.also === AIMQ) || x.also.test(q, H))) || mine.some((p) => p.v.includes(t)) || same.some((p) => p.who.includes(t)));
   const own = (c) => !names(c) || (cards.size && !cards.has(baseTitle(c.title))) ? 0 : c.kind === "player" || onTopic(c) ? (/-soon$/.test(c.kind) && !/\bvalue\b/.test(q) ? 20 : 40) : !topic.length && /^(tiertest|peak-tier)$/.test(c.kind) && mode(c) ? 20 : 0; // nur der Name: dazu die Bewertung in CC und Peak
   // Ein ganzes Team ist gefragt: die Bestteams des genannten Modus und der Region (ohne Angabe Global). Im CC gegen die genannte Specialty, sonst gegen
   // den Gegner dieser Woche; ist kein Modus genannt, dazu das beste Peak-Team. "Best team against the boss this week" zeigt vorn, welche Schule das ist
@@ -706,14 +830,21 @@ export function searchWiki(DATA, query, max = 5, now = new Date()) {
   // Überblicke und Kaufberatung (OVER, BUYV oben)
   const neutral = (t) => FILLW.has(t) || LISTW.has(t) || MODE.test(t) || /^(whats|challenge|contest|club|pvp|arena|overview|uberblick|they|them|than|als|means?|bedeutet|heisst|important|importance|wichtig|value|effects?|impact|useful|sinnvoll)$/.test(t), expl = EXPLQ(q), free = !asked.length && !schools.length && !team;
   // "should I skip Bokuto ScF", "is Terushima FF good for Global", ohne "worth", "pull" oder "save for" (die stehen in TOPIC): Was eine neue oder kommende Karte den heutigen Bestteams in Global bringt
-  if (asked.length && !several && !plain && !topic.some((x) => x.kind.test("cc-soon")) && !/\b(jp|japan)\b/.test(q) && !NOCARD.test(q) && (toks.some((t) => /^(skip\w*|global)$/.test(t)) || (GAINQ.test(q) && !GAINNO.test(q))))
-    for (const p of asked.flatMap(picks).slice(0, 2)) for (const m of modePeak === modeCC ? ["CC", "Peak"] : modePeak ? ["Peak"] : ["CC"]) want(`${m} value for Global: ${p.title}`, 13, true); // genau diese Karte: Der Anfang allein träfe bei "Bokuto UR" den Eintrag der SP-Karte
+  // (nennt sie die ganze Fassung und "Global", steht dieser Wert vor den eigenen Einträgen der Karte)
+  const forGlobal = /\bglobal\b/.test(q) && /\b(good|worth|gut|lohnt\w*|useful|strong|stark|pull|skip|buy|get|holen|ziehen)\b/.test(q);
+  if (asked.length && !several && (!plain || forGlobal) && !topic.some((x) => x.kind.test("cc-soon")) && !/\b(jp|japan)\b/.test(q) && !NOCARD.test(q) && (toks.some((t) => /^(skip\w*|global)$/.test(t)) || (GAINQ.test(q) && !GAINNO.test(q))))
+    for (const p of asked.flatMap(picks).slice(0, 2)) for (const m of modePeak === modeCC ? ["CC", "Peak"] : modePeak ? ["Peak"] : ["CC"]) want(`${m} value for Global: ${p.title}`, plain ? 45 : 13, true); // genau diese Karte: Der Anfang allein träfe bei "Bokuto UR" den Eintrag der SP-Karte
   // "what counters Power": welche Specialty und was sie bringt. "which coach against Block" fragt nach mehr
   if (vsSpec) want("Checked rule: How much does the lineup specialty bring?", !TEAMW.test(q) && toks.every((t) => SPECN.test(t) || AGAINST.test(t) || neutral(t)) ? 45 : 9);
   // "Ausdauer auffüllen", "how do I save stamina in CC": erst wer Ausdauer gibt oder spart, dann wie sie funktioniert
   if (free && /\b(stamina|ausdauer)\b/.test(q) && toks.every((t) => /^(stamina|ausdauer)$/.test(t) || STAMV.test(t) || neutral(t))) { const v = toks.some((t) => STAMV.test(t)); want("List: stamina", v ? 60 : 10); want("Checked rule: How does stamina work", v ? 12 : 40); }
   if (free) for (const o of OVER) if (!(o.not && o.not.test(q)) && !(o.also && !o.also.test(q)) && toks.some((t) => o.word.test(t)) && toks.every((t) => o.word.test(t) || o.rest.test(t) || neutral(t))) want(o.title, 60);
-  const tops = []; for (const x of START) if ((free || x.any || (x.team && !asked.length && !schools.length)) && x.ask.test(q) && !(x.not && x.not.test(q)) && (!x.say || toks.every((t) => x.say.test(t) || neutral(t)))) for (const [t, pts] of x.want) tops.push(want(t, pts));
+  // (names = Kartennamen dürfen dastehen, und der Eintrag steht vor denen der Karte. Ohne einen Namen muss die Frage zu names passen)
+  const tops = []; for (const x of START) {
+    if (!(free || x.any || (x.team && !asked.length && !schools.length)) || !x.ask.test(q) || (x.not && x.not.test(q)) || (x.names && !asked.length && !x.names.test(q))) continue;
+    if (x.say && !toks.every((t) => x.say.test(t) || neutral(t) || (x.names && (H._names.has(t) || (asked.length && H._vars.has(t)))))) continue;
+    for (const [t, pts] of x.want) { const i = want(t, pts); tops.push(i); if (x.names && i >= 0) lead.add(i); }
+  }
   // Anleitung zu einer Seite des Hubs (need = ihr Name oder eine Frage, die nur sie beantwortet): "how do I save my team", "which team can I build with my cards"
   if (!asked.length) H.chunks.forEach((c, i) => { if (c.kind === "help" && c._need.length && !best.has(i) && c._need.every((re) => re.test(q))) best.set(i, 50); });
   const buy = free && !oppQ && !/\b(diamonds?|diamanten|copy|copies|kopien?)\b/.test(q) && (BUYV.test(q) || BANNERQ.test(q)) && toks.every((t) => BUYW.test(t) || RARW.has(t) || neutral(t)) && !/\b(how many|how much|wie viele?)\b/.test(q) && (BANNERQ.test(q) ? !/\b(jp|japan)\b/.test(q) : ASKC.test(q) && (SAVEV.test(q) || (PULLV.test(q) && /\b(should|soll\w*)\b/.test(q) && !/\bget\b/.test(q)) || toks.some((t) => RARW.has(t)) || /\b(who|whom|wen|wer|cards?|characters?|players?|karten?|charakter\w*|spieler)\b/.test(q)));
@@ -752,7 +883,7 @@ export function searchWiki(DATA, query, max = 5, now = new Date()) {
   let w2 = w1 - 1; while (/^(in|im|cc|peak|then|dann|there|dort|lieber)$/.test(w0[w2])) w2--; const wEnd = w2; while (mineAt(w2)) w2--;
   const comesIn = w1 >= 0 && w2 < wEnd && asked.length > 0 && !/^(for|fur|of|von)$/.test(w0[w2]) && !SWAPQ.test(q.replace(/\b(instead(?! of\b)|stattdessen)\b/g, " ")) && !/\b(who|whom|wen|wem|wer)\b/.test(q);
   // Eine Frage zum Wechsel im Match: Jedes Wort muss dazu passen. "who comes out first, Aran or Suga" meint das Erscheinen
-  const subCard = asked.length > 0 && asked.length < 4 && !team && !gone.length && subq && !(several && OUTNOW.test(q) && !INMATCH.test(q)) && w0.every((t, i) => !t || SUBSAY.test(t) || STOP.has(t) || MODE.test(t) || t === "club" || RARW.has(t) || nameAt(i) || ALIASES[t] || H._cards.some((p) => p.v.includes(t) && asked.some((x) => p.who.includes(x))));
+  const subCard = asked.length > 0 && asked.length < 4 && !team && !gone.length && subq && !(several && OUTNOW.test(q) && !INMATCH.test(q)) && w0.every((t, i) => !t || SUBSAY.test(t) || STOP.has(t) || MODE.test(t) || t === "club" || RARW.has(t) || H._states.has(t) || nameAt(i) || ALIASES[t] || H._cards.some((p) => p.v.includes(t) && asked.some((x) => p.who.includes(x))));
   const swapQ = ((SWAPQ.test(q) && !HAPPENS.test(q) && !BUILDS.test(q) && !against && !comesIn) || lacking) && !subCard && !SWAPNO.test(q.replace(LACKQ, " ").replace(NOTOWN, " "));
   if (comesIn && !several && !lacking && /\b(instead|stattdessen)\b/.test(q) && !SWAPNO.test(q)) for (const p of picks(asked[0]).slice(0, 1)) [p.title, `${p.title} CC tier test`, `Peak tier list: ${p.title}`].forEach((t, i) => want(t, 60 - i, true));
   const has = (l) => [...new Set(l.map((p) => p.title))].map((t) => `Replacement for ${t}:`).filter((t) => H.chunks.some((c) => c.title.startsWith(t)));
@@ -929,7 +1060,7 @@ export function searchWiki(DATA, query, max = 5, now = new Date()) {
   // (nur bei einem echten Vergleich: "best teammates for Bokuto and Kuroo" und "Bokuto and Kuroo against Nekoma" wollen gemeinsame Teams)
   // ("two teams, one with SSR Aran, the other with SP Ushijima, who scores the most": das eigene Bestteam jedes der beiden)
   const twoTeams = several && /\b(one|eins|eine[ms]?) (\S+ )?(with|mit|around|um)\b.*\b(the other|another|the second|das andere|das zweite) (\S+ )?(with|mit|around|um)\b/.test(q);
-  const duel = twoTeams || (several && !memVs && !TEAMW.test(q) && /\b(or|oder|vs|versus|better|stronger|besser|starker|staerker)\b/.test(q) && !NOVS.test(q) && !schoolNamed), versus = duel && (twoTeams || topic.every((x) => x.also === SAVES)), BOND = /^(bonds?|bindung(en)?)$/, bondQ = asked.length > 0 && toks.some((t) => BOND.test(t)) && toks.every((t) => BOND.test(t) || ofCard(t) || FILLW.has(t) || LISTW.has(t) || MODE.test(t) || /^(partners?|members?|mitglied\w*|effects?|effekte?|wirkung|activ\w*|aktiv\w*|stufen?|levels?)$/.test(t));
+  const duel = twoTeams || (several && !memVs && !TEAMW.test(q) && /\b(or|oder|vs|versus|better|stronger|besser|starker|staerker)\b/.test(q) && !NOVS.test(q) && !schoolNamed), versus = duel && (twoTeams || topic.every((x) => x.alone && x.kind.test("tiertest"))), BOND = /^(bonds?|bindung(en)?)$/, bondQ = asked.length > 0 && toks.some((t) => BOND.test(t)) && toks.every((t) => BOND.test(t) || ofCard(t) || FILLW.has(t) || LISTW.has(t) || MODE.test(t) || /^(partners?|members?|mitglied\w*|effects?|effekte?|wirkung|activ\w*|aktiv\w*|stufen?|levels?)$/.test(t));
   // Karten desselben Spielers im Vergleich ("Hinata Sakura vs Hinata Jazz", "Kita SSR or Kita FF", "which Kageyama is better", "better than the normal Bokuto") oder eine Karte in beiden Modi
   // und gegen alle anderen ("is Bokuto ScF better in cc or peak", "better than any other spiker"): die Bewertung jeder dieser Karten. Vorher kamen Teams und Regeln, in denen er vorkommt. Nach dem Unterschied gefragt stehen seine Skills davor
   const ofHim = !several && asked.length > 0 && !topic.some((x) => !x.kind.test("ersatz")) && !TEAMW.test(q) && !NOVS.test(q) && !GIVE1.test(q) && !parts.some((t) => KIT.test(t)) ? him : [];
@@ -993,7 +1124,8 @@ export function searchWiki(DATA, query, max = 5, now = new Date()) {
     if (c._who && onTopic(c) && names(c)) sc += 14;
     if (c.kind === "cc-memtest" && asked.length && !names(c)) sc -= 6;
     if (c._who && others.has(baseTitle(c.title))) sc -= 15;
-    if (versus && /^(tiertest|peak-tier)$/.test(c.kind) && mode(c) && isOne(baseTitle(c.title))) sc += 30;
+    // "should I pull Lev or Kenma": die Wertungen der beiden, bei einer kommenden Karte auch ihr Wert für Global. Den anderer Karten, der einen von ihnen nur erwähnt, nicht
+    if (versus && /^(tiertest|peak-tier)$|-soon$/.test(c.kind) && mode(c)) sc += !names(c) ? -15 : isOne(baseTitle(c.title)) && (!/-soon$/.test(c.kind) || onTopic(c)) ? 30 : 0;
     if (twins.size && /^(tiertest|peak-tier|player)$/.test(c.kind) && mode(c) && twins.has(baseTitle(c.title))) { sc += versusOne ? (c.kind === "player" ? 20 : 60) : c.kind === "player" ? 40 : 30; if (c.kind !== "player") first.add(c); }
     if (bondQ && c.kind === "bond" && (shared.size ? shared.has(c) : c._of.some(isOne))) { sc += 45; first.add(c); }
     if (pairs.has(c)) { sc += 45; first.add(c); }
@@ -1044,9 +1176,12 @@ export function searchWiki(DATA, query, max = 5, now = new Date()) {
   if (!res.length && toks.every((t, i) => FILLW.has(t) || TH[i].key.size || TH[i].txt.size)) res.push(...rest);
   res.sort((a, b) => b[0] - a[0]);
   const note = memo >= 0 ? null : versionNote(H, q);
-  if (note) {
-    // die gemeinten Versionen (höchste Seltenheit) nach vorn, damit ihre Einträge sicher dabei sind
-    const want = new Set(note.pick.map((x) => x.title)), top = (c) => (want.has(baseTitle(c.title)) || first.has(c) ? 1 : 0);
+  // "Akaashi's memory next to Bokuto School Festival", "with Korai Winter Sports": Diese Karte ist nur der Zusammenhang. "Bokuto beach vs school skills": beide Karten sind gefragt
+  const beside = (p) => new RegExp(`\\b(?:with|mit|next to|neben|beside|alongside|if i have|wenn ich)(?: (?:the|my|a|dem|der|meinem?))? (?:${p.who.join("|")})\\b`).test(q), swap = /\b(compar\w*|vergleich\w*|differen\w*|unterschied\w*|replac\w*|ersetz\w*|swap\w*|switch\w*|tausch\w*)\b/.test(q), also = note && several && !TEAMW.test(q) ? mine.filter((p) => swap || !beside(p)) : [];
+  // Ein Team mit zwei Spielern ("team with Kuroo fireworks and Kenma"): die Teams bleiben vorn, wenn welche gefunden sind
+  if ((note && !(several && mine.length && TEAMW.test(q) && res.length && /-team$/.test(res[0][1].kind))) || (twoOf && !several && !TEAMW.test(q))) {
+    // die gemeinten Versionen (höchste Seltenheit) nach vorn, damit ihre Einträge sicher dabei sind. Eine zweite Karte, deren Fassung in der Frage steht, ebenso ("Aone Blazing Beach and then Lev")
+    const want = new Set((note ? [...note.pick, ...also] : mine).map((x) => x.title)), top = (c) => (want.has(baseTitle(c.title)) || first.has(c) ? 1 : 0);
     res.sort((a, b) => top(b[1]) - top(a[1]) || b[0] - a[0]);
   }
   // Dasselbe Event in mehreren Ausgaben ("Global event: Chain Pack"): erst die laufende, dann die nächste, die vorbei ist zuletzt. Sonst rechnet der Chat mit den Preisen von neulich
@@ -1055,8 +1190,10 @@ export function searchWiki(DATA, query, max = 5, now = new Date()) {
   if (!res.length) return (note ? note.text + "\n\n" : "") + `Nothing found in the wiki for "${query}".`;
   // Im Vergleich gehört jedem einer der ersten beiden Plätze, höchstens eine Regel steht davor ("switch from Kuroo FF to Kuroo Flag", "should I pull Bokuto or Hinata"). Ohne das standen
   // dort oft die CC- und die Peak-Wertung derselben Karte
-  const side = ([, c]) => (twins.size > 1 ? (twins.has(baseTitle(c.title)) ? baseTitle(c.title) : "") : duel && c._who ? asked.filter((a) => c._who.includes(a)).join() : ""), at = res.findIndex((x) => side(x));
+  const side = ([, c]) => (c.title.startsWith("Checked rule: ") ? "" : twins.size > 1 ? (twins.has(baseTitle(c.title)) ? baseTitle(c.title) : "") : (duel || (also.length && !memVs && !TEAMW.test(q))) && c._who ? asked.filter((a) => c._who.includes(a)).join() : ""), at = res.findIndex((x) => side(x));
   if (at >= 0 && at < 3 && res[at + 1] && side(res[at + 1]) === side(res[at])) { const l = res.filter((x) => side(x) && side(x) !== side(res[at])), x = l.find(([, c]) => isOne(baseTitle(c.title))) || l[0]; if (x) res.splice(at + 1, 0, ...res.splice(res.indexOf(x), 1)); }
+  // Drei oder mehr Spieler, nur einige mit Fassung: Jeder bekommt zuerst einen Eintrag, sonst füllen die Einträge der ersten beiden alle Plätze
+  if (also.length && asked.length > 2 && !first.has(res[0][1]) && !memVs && !TEAMW.test(q)) { const l = asked.map((a) => res.find((x) => side(x) === a && isOne(baseTitle(x[1].title)))).filter(Boolean).sort((a, b) => res.indexOf(a) - res.indexOf(b)); res.splice(0, res.length, ...l, ...res.filter((x) => !l.includes(x))); }
   // lange Einträge (z. B. die CC-Zeitleiste) dürfen mit c.max mehr Platz haben
   // zusammen höchstens etwa 16 000 Zeichen (die großen Team-Einträge), mindestens ein Treffer
   const out = [], seen = new Map(); let len = 0;
@@ -1097,7 +1234,7 @@ function versions(H) {
   VER = by; VER_KEY = H; return by;
 }
 export function versionNote(H, query) {
-  const raw = norm(query).split(/\s+/).filter(Boolean);
+  const raw = halfNames(H, norm(query).replace(/\s+/g, " ").trim()).split(/\s+/).filter(Boolean);
   if (raw.some((t) => RARW.has(t))) return null; // Seltenheit genannt
   const every = expand(H, raw.map((t) => bare(H, t))), people = every.filter((t) => H._names.has(t)), exact = precise(H, people);
   const toks = every.filter((t) => !people.includes(t) || exact.includes(t));
@@ -1155,8 +1292,9 @@ export function bannerOverview(DATA, now = new Date()) {
     const cur = all.filter((b) => b.s <= iso && (!b.e || iso <= b.e)).sort((x, y) => neu(x) - neu(y)), next = all.filter((b) => b.s > iso).slice(0, 8);
     return `${label} running now:\n${cur.map(line("since")).join("\n") || "- none known"}\n${label} coming next (from the game files, can still change):\n${next.map(line("from")).join("\n") || "- none known yet"}`;
   };
-  const soon = H.release.filter((c) => !c.gl && c.glEst).sort((a, b) => (a.glEst < b.glEst ? -1 : 1))
-    .map((c) => `- ${c.name}: JP ${c.jp}, Global estimated ≈ ${c.glEst}`).join("\n");
+  // Vor ihrem ersten Tag in Japan ist eine Karte nirgends zu haben: ohne den Hinweis nannte der Bot sie „nur in Japan“
+  const jpDay = gameTime(now, "jp").slice(0, 10), soon = H.release.filter((c) => !c.gl && c.glEst).sort((a, b) => (a.glEst < b.glEst ? -1 : 1))
+    .map((c) => `- ${c.name}: ${c.jp > jpDay ? "not out yet, JP from" : "JP"} ${c.jp}, Global estimated ≈ ${c.glEst}`).join("\n");
   const school = (n) => { const x = ccSchool(H, now, n), sp = (H.ccSpec || {})[x]; return x ? x + (sp ? ` (specialty ${sp}, a ${H.ccCounter[sp]} team counters it)` : "") : "?"; };
   return `Today is ${today}. Banner plan from the Fly High Hub wiki (tab Release-Plan, data ${H.relMade}):
 ${part("gl", "Global")}

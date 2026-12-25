@@ -48,7 +48,8 @@ let bad = 0; const ok = (x, t) => { if (!x) bad++; console.log((x ? 'ok   ' : 'F
 
   const coach = async () => {
     const p = await seite(PC, {'peak.tab': '"coach"', 'peak.pcStep': '"eval"', 'peak.pcEffort': '"low"'});
-    // Die Rechnung selbst prüft coach-test.cjs. Hier liefert sie auf Zuruf: erst einen Vorschlag, dann einen Fehler
+    // Die Rechnung selbst prüft coach-test.cjs. Hier liefert sie auf Zuruf: erst einen Vorschlag, dann einen Fehler. Auf der Seite steht nicht dessen Text, sondern was hilft (hub/klar.js)
+    const KLAR = /Das hat nicht geklappt\. |That did not work\. /;
     await p.evaluate(() => { const M = PEAK_META, S = HFH.peakGearApi.S; S.mine = JSON.parse(JSON.stringify(M.atk[0].team)); S.mineName = 'Probe'; HFH.peakGearApi.render(); window.nr = 0;
       HFH.peakCoachRun.run = ({team}) => new Promise((ja, nein) => { const n = ++window.nr; window.weiter = () => n === 1 && window.erst ? ja({base: {v: 0, pm: 1, w: .5, n: 10, wins: 5}, after: null, comboNo: false, near: [], tested: 1, shares: {}, n: 10, combo: [],
         list: [{c: {cat: 'plan', keys: [], needs: [], drops: [], txt: () => 'Probe-Änderung', mut: T => { T.bondStar = 4; }}, d: 1, pm: .1, sure: 1, dw: .1, pmw: .1}]}) : nein(new Error('Probe-Fehler')); }); });
@@ -56,10 +57,10 @@ let bad = 0; const ok = (x, t) => { if (!x) bad++; console.log((x ? 'ok   ' : 'F
     await p.click('#pcGo'); await bereit(1); await p.click('.snav [data-nav="match"]'); const zu = await p.isDisabled('#simBtn'); await p.evaluate(() => window.weiter());
     await p.waitForFunction(() => !HFH.peakGearApi.S.busy); const t = await p.evaluate(() => [document.querySelector('#simBtn').disabled, document.querySelector('#simBtn').textContent.trim(), (document.querySelector('.toast') || {}).textContent || '']);
     ok(zu && !t[0] && t[1] === 'Simulieren', `Team Coach endet, während man woanders ist: „${t[1]}“ geht wieder`); ok(/Team Coach/.test(t[2]) && /Ansehen/.test(t[2]), `und die Seite sagt es: ${t[2]}`);
-    await p.click('.toast button'); ok(await S(p, s => s.tab) === 'coach' && /Probe-Fehler/.test(await p.innerText('#view')), 'der Knopf darin führt zum Ergebnis');
+    await p.click('.toast button'); ok(await S(p, s => s.tab) === 'coach' && KLAR.test(await p.innerText('#view')), 'der Knopf darin führt zum Ergebnis');
     await p.evaluate(() => { window.nr = 0; window.erst = true; }); const vor = await S(p, s => s.mine.bondStar); await p.click('#pcAuto'); await bereit(1); await p.evaluate(() => { window.weiter(); }); await bereit(2); await p.evaluate(() => { window.weiter(); });
     await p.waitForFunction(() => !HFH.peakGearApi.S.busy); const nach = await S(p, s => s.mine.bondStar), text = await p.innerText('#view');
-    ok(nach === 4 && /Probe-Fehler/.test(text) && /Probe-Änderung/.test(text) && await p.locator('#pcUndo').count() === 1, 'Automatisch verbessern: nach einem Fehler steht da, was schon übernommen ist, mit „Rückgängig“');
+    ok(nach === 4 && KLAR.test(text) && /Probe-Änderung/.test(text) && await p.locator('#pcUndo').count() === 1, 'Automatisch verbessern: nach einem Fehler steht da, was schon übernommen ist, mit „Rückgängig“');
     if (await p.locator('#pcUndo').count()) await p.click('#pcUndo'); ok(await S(p, s => s.mine.bondStar) === vor, 'und „Rückgängig“ stellt das alte Team wieder her');
     // noch einmal, diesmal ist man inzwischen auf der Aufstellung und ändert dort selbst etwas
     await p.evaluate(() => { window.nr = 0; window.weiter = null; }); await p.click('#pcAuto'); await bereit(1); await p.click('.snav [data-nav="match"]'); await p.evaluate(() => { window.weiter(); }); await bereit(2);
