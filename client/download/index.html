@@ -41,6 +41,7 @@
   .f p { margin:0; font-size:14px; color:var(--dim); }
   .android { background:var(--card); border:1px solid var(--line); border-left:4px solid #3ecf8e; border-radius:10px; padding:10px 14px; margin:16px 0 0; font-size:14px; }
   .android .dla { display:inline-block; margin:8px 8px 4px 0; border:1px solid #3ecf8e; color:#3ecf8e; font-weight:800; padding:6px 12px; border-radius:9px; text-decoration:none; }
+  .android .dla[hidden] { display:none; }   /* .dla setzt display und gewinnt sonst gegen hidden */
   .android .dla:hover { background:#3ecf8e; color:#03160e; }
   .shots { display:grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap:12px; }
   .shots figure { margin:0; background:var(--card); border:1px solid var(--line); border-radius:12px; overflow:hidden; }

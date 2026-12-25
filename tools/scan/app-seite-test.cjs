@@ -4,6 +4,7 @@
    (.app-dl setzt display und gewinnt gegen das Attribut hidden).
    - app/update.json, die APK, die Seite, „const rel“ in scan/app.js und client/download/ nennen dieselbe Fassung
    - „Testversion für Tester“ ist nur zu sehen, solange im Testkanal eine neuere Fassung liegt, und führt dann zu ihr
+   - dasselbe gilt für „Test version“ auf client/download/, und der Datenschutz nennt den Schalter fürs Senden mit seinem heutigen Namen
    - jeder Text der App-Seite steht auch auf Englisch da, am Handy ist nichts breiter als der Bildschirm */
 'use strict';
 const { chromium } = require('playwright'), http = require('http'), fs = require('fs'), path = require('path'), crypto = require('crypto');
@@ -18,6 +19,8 @@ const mb = (now.size / 1e6).toFixed(1);
 ok(page.includes(`(APK, ${mb.replace('.', ',')} MB)`) && js.includes(`(APK, ${mb} MB)`), `der Knopf nennt die richtige Größe (${mb} MB)`);
 ok(new RegExp(`const rel = ${now.versionCode};`).test(js), 'scan/app.js kennt die Nummer der Fassung für alle');
 ok(rd('client/download/index.html').includes(`id="apkVer">${now.versionName}<`), 'client/download/ nennt dieselbe Fassung');
+const law = rd('legal/index.html');   // wer das Senden ausschalten will, muss den Schalter finden: so heißt er in der App seit 2.7.0
+ok(['„Den Simulator besser machen“', '„Matches anonym schicken“', '“Make the simulator better”', '“Send matches anonymously”'].every(x => law.includes(x)), 'Datenschutz nennt den Schalter so, wie er in der App heißt');
 
 let test; const server = http.createServer((q, r) => {
   let p = decodeURIComponent(q.url.split('?')[0]); if (p.endsWith('/')) p += 'index.html'; const f = path.join(ROOT, p);
@@ -36,6 +39,16 @@ let test; const server = http.createServer((q, r) => {
       to: document.getElementById('appTestDl').getAttribute('href'), texts: [...document.querySelectorAll('#pg-app [data-t]')].map(e => [e.dataset.t, e.textContent.trim()]) }));
     await c.close(); return { ...got, err };
   };
+  // derselbe Knopf auf der Download-Seite des Clients
+  const client = async code => {
+    test = { versionCode: code, versionName: '9.9.9', url: 'https://fly-high-hub.pages.dev/app/test/Fly-High-Hub-9.9.9.apk' };
+    const c = await b.newContext({ viewport: { width: 390, height: 800 } }); await c.route(u => u.origin !== BASE, r => r.abort()); const p = await c.newPage();
+    const asked = p.waitForResponse(r => r.url().includes('/app/test/update.json')); await p.goto(BASE + '/client/download/'); await (await asked).finished(); await p.waitForTimeout(100);
+    const got = await p.evaluate(() => { const a = document.getElementById('apkTest'); return { seen: a.getClientRects().length > 0, to: a.getAttribute('href') }; });
+    await c.close(); return got;
+  };
+  const cSame = await client(now.versionCode), cNewer = await client(now.versionCode + 1);
+  ok(!cSame.seen && cNewer.seen && cNewer.to === '/app/test/Fly-High-Hub-9.9.9.apk', 'client/download/: „Test version“ ist nur bei einer neueren Fassung zu sehen');
   const same = await open(now.versionCode, 'de'), newer = await open(now.versionCode + 1, 'en');
   ok(!same.test, 'gleiche Fassung im Testkanal: der Knopf „Testversion“ ist nicht zu sehen');
   ok(newer.test && newer.to === '/app/test/Fly-High-Hub-9.9.9.apk', 'neuere Fassung im Testkanal: der Knopf ist da und führt zu ihr');
