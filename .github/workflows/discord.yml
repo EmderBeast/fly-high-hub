@@ -28,6 +28,7 @@ on:
       - wiki/lib/**
       - hub/shell.js
       - hub/teamtested.js
+      - hub/genau.js
       - teams/tested.json
       - tools/teams/**
       - reso/*.js

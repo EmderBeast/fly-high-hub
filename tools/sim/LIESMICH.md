@@ -27,7 +27,16 @@ Abzug in `sim/core/` (mit Prüfsummen in `sim/core/manifest.json`). Alles andere
    aus allen Karten). Er schlägt fehl, sobald sich ein Ergebnis ändert.
    - Sollte sich nichts ändern (Umbau, schneller machen): Fehler suchen.
    - Soll sich etwas ändern (Korrektur mit Emders Ja): `node tools/sim/stand-test.cjs --update` und im PR sagen, was sich ändert.
-4. PR im Hub. Die Prüfung `node tools/sim/sync.cjs --check` läuft bei jedem PR mit und wird rot, wenn eine Stelle vom
+4. Stimmen die gespeicherten Zahlen noch? Bestteams, Peak-Meta, Tierlisten und „Bald in Global“ sind mit einer bestimmten
+   Fassung gemessen (`HFH.BEST_AVG.ver`, `resEngine` in `peak/peak-meta-cal.js` …). Ändern neue Regeln sie spürbar und wird
+   nicht gleich neu gemessen, dann `RULES` in `hub/genau.js` auf die neue Fassung setzen. An jeder dieser Stellen steht ab da
+   „Gemessen mit Simulator …, vor den neuen Regeln“: in CC, Peak, den Discord-Beiträgen und im Wissen des Bots.
+   - Dazu die acht Bestteams mit alten und neuen Regeln in denselben Matches rechnen (200 reichen) und die Prozente in
+     `HFH.BEST_AVG.now` in `cc/index.html` eintragen. Sie stehen dann neben den Scores, und die Sätze `oldCc` und `oldPeak`
+     in `hub/genau.js` nennen dieselben Zahlen.
+   - Nach einer neuen Messung geht der Hinweis von selbst weg. `node tools/hub/altstand-test.cjs` prüft beides.
+   - Ein neuer Schalter bekommt eine Zeile auf der Regeln-Seite des CC-Simulators, auf Deutsch und auf Englisch.
+5. PR im Hub. Die Prüfung `node tools/sim/sync.cjs --check` läuft bei jedem PR mit und wird rot, wenn eine Stelle vom
    Kern abweicht (zum Beispiel weil jemand nur `cc/index.html` geändert hat).
 
 ## Regeln

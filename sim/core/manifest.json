@@ -1,10 +1,10 @@
 {
  "about": "Der eine Rechenkern des HFH-Simulators. Abzug aus dem Simulator-Repo, nicht von Hand ändern: node tools/sim/sync.cjs --from <Simulator-Repo>",
- "version": "4.63.326",
- "calib": 54,
+ "version": "4.63.327",
+ "calib": 55,
  "source": {
   "repo": "hfh-cc-simulator",
-  "commit": "55859e81845027a6e332baa9081615ab4a0ec882",
+  "commit": "53d39371bbbf016b9a329806ec65dafc78165edc",
   "dirty": false
  },
  "order": [
@@ -59,64 +59,64 @@
  "news": "changelog.js",
  "files": {
   "engine.js": {
-   "sha256": "b93c16410a731e8421efa069b8309352e3e7077eaaa1388152886ea235c36e58",
-   "bytes": 193468
+   "sha256": "0a0a4bd99f6ef83290f2f2cb5bc5c330f84eafda20b385c7427748767adfa9b6",
+   "bytes": 206137
   },
   "kits_base.js": {
    "sha256": "cba47f0bc2afc75b6e0bfe98ce6e20d9d91fa4dc2a9430532cecb5fd657c387c",
    "bytes": 14349
   },
   "support.js": {
-   "sha256": "7f6aee7d73e6d65926efe38c4a89d8df0d30b928691ce4e5a372953158313669",
-   "bytes": 93652
+   "sha256": "70700549041a508fe9058c722463892665ce2ef4120c7afdff017a245d75664a",
+   "bytes": 93712
   },
   "data_index.js": {
    "sha256": "657d35ba7792d4f46c483f18ad3ed639f935b6eb85da759ae47f3a982e6a9423",
    "bytes": 11062
   },
   "kits_core.js": {
-   "sha256": "5e3bc69d3e98d7a241e5ccb52c3ccc684d1e26e54f60f5c4af293109662e1a4d",
-   "bytes": 30751
+   "sha256": "c734d96e5e2d09d764211e5d4ca310d6099df635e56d022977797815f3ba8cea",
+   "bytes": 30860
   },
   "kits_core2.js": {
    "sha256": "6111387936a78f7c1e0b02e9b5387b1cb826ff05d7045173a130c54c69b8d260",
    "bytes": 24945
   },
   "kits_jp1.js": {
-   "sha256": "4cc19052914486294ed0cccf51cc2407aff333ebdec9789eaa12b621f817d657",
-   "bytes": 30017
+   "sha256": "1596129405221c6c5477f5d100063689aa04ed1492bdb87c702b06539dd4bb64",
+   "bytes": 30298
   },
   "kits_jp2.js": {
-   "sha256": "1d55f05e63ff02a49d4b6c582bcf5c5bd330be505c496e7aa7cc19631a18cd7b",
-   "bytes": 28245
+   "sha256": "48f4423317d7e11de93ad1d65b080abf642dd0b05f819b9b2a8cb42443d3a269",
+   "bytes": 29202
   },
   "kits_jp3.js": {
-   "sha256": "de4a7fa7949029ef169086de70bba87abc3b8d12f3434dd1f63f3d00b6be738d",
-   "bytes": 21386
+   "sha256": "9942bd78737488b32b6aefd093fe72661fcea2cabdace0459d27da166a63e7da",
+   "bytes": 21410
   },
   "kits_global.js": {
-   "sha256": "1a7cf2a2a17fd2300ba529e54f0de49b8e032050d83ba155a3644b453ea5dcfc",
-   "bytes": 45199
+   "sha256": "cc65e6dfce62271736b15934e58735c3be520963b85133958a79ca9832540f07",
+   "bytes": 46052
   },
   "kits_rest.js": {
-   "sha256": "5a295fa0255e23d4712fe1252a6fc122f690efaa67e06fb9fc46bf1015e885fb",
-   "bytes": 24758
+   "sha256": "91a34832903b0b396b94bf777dd420e52895d3b64445a1b23b75437e8fd96d56",
+   "bytes": 25995
   },
   "kits_ssr_a.js": {
-   "sha256": "6950f9b108dfb22d2cacda1e4cafaf68b72c5034005600ba28a0ac50d653c4f9",
-   "bytes": 20711
+   "sha256": "766acc38ebd9f40dea429260c54050e970c7e44f799341393d2b46dadf1ec46e",
+   "bytes": 20820
   },
   "kits_ssr_b.js": {
-   "sha256": "d5d4aa82e4d220931065fa1709536edfd30ba29dfff0aca8fd7c57f03c1b1332",
-   "bytes": 23236
+   "sha256": "a10be53add4bf02a433356b79d202ca23c36c2c3b15cb6feacc7018ab122f545",
+   "bytes": 23371
   },
   "kits_sr_a.js": {
-   "sha256": "132f327ee246a3e68f04b06cac42a6f54b5428d3dcbc0926f3b4a5561c317065",
-   "bytes": 25824
+   "sha256": "cb7e74462041926b12c277c398049e57b0b08e24b8a3f7a99bc35e142f1e8023",
+   "bytes": 26041
   },
   "kits_sr_b.js": {
-   "sha256": "da60203c303ab05f4758d3a232fd8936db5b636b96b7aa6fc995f06a6d7e8fe3",
-   "bytes": 19386
+   "sha256": "2d99068bce11f1cc7abf860805edc5204a311b29d60e468f373202b47bb71b08",
+   "bytes": 19501
   },
   "kits_r_a.js": {
    "sha256": "ca56ec61a55d37e4b059db2ba69f13b38f034efa54d4356512f16633ea8c9b3b",
@@ -127,12 +127,12 @@
    "bytes": 7792
   },
   "mems.js": {
-   "sha256": "7d82a1b3eea465e08c53feaec43e4190c4f81c941595286732ce261b479010c1",
-   "bytes": 23457
+   "sha256": "6f9dd52a68dbda7f4ed878badad8ab170faf260c2279271ef3071f8d9c403771",
+   "bytes": 32139
   },
   "bonds.js": {
-   "sha256": "91c0d7c21a955e9c8100068bb496c8fb642c8383595a715242eebdb8af29ab7c",
-   "bytes": 28013
+   "sha256": "af772b43ea62baab61f544e021b30042525fc92241cb3ce1220eea6bd24ec706",
+   "bytes": 29102
   },
   "cheers.js": {
    "sha256": "44ed42acf58bc5455ad7b7fdaaa47af24faa220296e1fd8474489328260731bf",
@@ -143,8 +143,8 @@
    "bytes": 11892
   },
   "changelog.js": {
-   "sha256": "d1f0bedad9b040bf3de38f8d13bd8f5dc87a1b31e04bb396c899ed84e56a458b",
-   "bytes": 532127
+   "sha256": "c9fd52941d2e80130ec0ee65dbcff6036671449efeffa57b212db39f75fe68b5",
+   "bytes": 542361
   }
  },
  "data": {

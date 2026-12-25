@@ -200,7 +200,7 @@ if (typeof window !== 'undefined' && typeof document !== 'undefined') (function 
         : T(`Mit 💎 ${nf(dia)} und ${tix} SP-Tickets schaffst du heute ${nf(z)} Züge.`, `With 💎 ${nf(dia)} and ${tix} SP tickets you can do ${nf(z)} pulls today.`) + ' ' + reicht + (v.t ? ` <span class="small muted">${T('Stand', 'As of')} ${new Date(+v.t).toLocaleDateString(de ? 'de-DE' : 'en-GB')}${v.hoch ? T(', seitdem hochgerechnet', ', projected since then') : ''}</span>` : '')}</p>`;
     }
     h += `<div class="row pk-weiter"><button type="button" class="btn${S.offen ? '' : ' pri'}" data-go="#wiki/diamond-calculator">💎 ${box ? T(`Reichen meine Diamanten bis Zug ${box.zug}?`, `Do my diamonds last until pull ${box.zug}?`) : T('Reichen meine Diamanten?', 'Do I have enough diamonds?')}</button><a href="#" data-go="#me/save">${T('Worauf sonst sparen?', 'What else to save for?')}</a></div>`;
-    el.innerHTML = h;
+    const ver = [D.pick.ver, A.VER.reso]; el.innerHTML = h + A.alt(ver, ver);
     el.querySelectorAll('details[data-pkd]').forEach(d => { if (auf.has(d.dataset.pkd)) d.open = true; });
   }
 

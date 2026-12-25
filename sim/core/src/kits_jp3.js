@@ -24,7 +24,7 @@ K[5604] = k => {
   // touches (oppTouch) counts as not PERFECT, and the opponent gets the debuff as a marker.
   k.self('sakS1', ['Power', 'Receive'], P('S1', 1));   // buff 56041113 ModifyTarget [1, 4]: Power ATK and Receive, as the text
   const spread = () => { if (!p.onCourt) return; for (const q of sim.court()) germ(sim, q, P('S1', 2), P('S1', 3), P('S1', 4)); sim.oppDebuff('all', 'sakGerm', 99); };
-  k.on('action', a => { if (own(sim, a) && TOUCH[a.type] && !a.crit) spread(); });
+  k.on(HFH.touchEvt(sim), a => { if (own(sim, a) && TOUCH[a.type] && !HFH.isPerfect(sim, a)) spread(); });
   k.on('oppTouch', () => spread());
   // S3 NO REGRETS: every debuff stack he loses gives him a [Self-Discipline] stack (Receive +2 % each, up to 50, for the match);
   // over 10 stacks [ADVANTAGEOUS SPIKE] counts as an Ultimate with 4 net crossings more cooldown, and his spikes get +300 % of

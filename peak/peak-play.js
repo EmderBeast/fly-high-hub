@@ -1073,10 +1073,10 @@ function capOne(o, inLog) {
   const val = !inLog && o.value > 0 ? `<b class="c-val">${fmt(o.value)}</b>` : '';
   const tags = [];
   // how the action went (05.11.2026): PERFECT, NORMAL or BAD like the words in the game; a serve with a chosen timing shows the
-  // timing. The crit mark only where it says more (a critical block that was only touched).
+  // timing. The crit has its own mark next to it: since 4.63.327 a crit and PERFECT come independently of each other (rule perfectReal).
   const qw = o.kind === 'serve' && o.timing && o.timing !== 'NORMAL' ? o.timing : o.q ? (HFH.Q_WORD[o.q] || 'NORMAL') : null;
   if (qw && OWN[o.kind]) tags.push(`<em class="c-tag ${qw.toLowerCase()}">${qw}</em>`);
-  if (o.crit && qw !== 'PERFECT') tags.push(`<em class="c-tag crit">${esc(T.crit)}</em>`);
+  if (o.crit) tags.push(`<em class="c-tag crit">${esc(T.crit)}</em>`);
   switch (o.kind) {
     case 'serve': case 'receive': case 'set': case 'spike': case 'dump': case 'block': case 'save': {
       const sk = o.skill ? `<span class="c-sk ${o.ult ? 'u' : ''}">${skSym(o.kind, o.sub)}${esc(tcase0(o.skill))}${o.ult ? '<em>ULT</em>' : ''}</span>` : `<span class="c-sk none">${esc(T.noSkill)}</span>`;

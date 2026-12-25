@@ -193,3 +193,5 @@ details.more { margin-top: 6px; } details.more summary { cursor: pointer; color:
   .pk-live { position: sticky; top: 6px; z-index: 5; display: flex; flex-wrap: wrap; justify-content: space-between; gap: 2px 14px; margin: 0 0 16px; padding: 8px 12px; border: 1px solid var(--accent); border-radius: 12px; background: var(--surface-2); font-size: 14px; }
   .pk-kop select, .pk-frage select { font-size: 16px; min-height: 44px; } .pk-frage select { flex: 1 1 100%; } .pk-weiter .btn { min-height: 44px; }
 }
+.me-alt { margin: 0; }
+@media (max-width: 760px), (pointer: coarse) { .me-alt .hz { min-height: 44px; } }   /* „Gemessen mit Simulator …“ lässt sich antippen, auch auf dem Tablet */

@@ -3,7 +3,7 @@
 // Quellen: cc/index.html (BEST_WHY, HFH.TIER2, HFH.VERSION), pot/data.js (Potential-Guide), cc/data/potguide_why.*.js.
 // (bis 22.12.2026 tools/wissen-aktualisieren.js und tools/tier3-wissen.cjs im Bot-Ordner, dort von Hand gestartet)
 "use strict";
-const fs = require("fs"), path = require("path"), vm = require("vm");
+const fs = require("fs"), path = require("path"), vm = require("vm"), G = require("../../hub/genau.js");
 
 // Objekt hinter "<marke> = " aus einer großen Seite holen (Klammern zählen, Zeichenketten überspringen)
 function grab(src, mark) {
@@ -34,16 +34,21 @@ module.exports = (dir, release = []) => {
 
   // ---------- 10-beste-teams.md ----------
   const BEST_WHY = grab(page, "BEST_WHY");
+  // Mit welcher Fassung die Punkte der Bestteams gemessen sind. Liegt sie vor den letzten neuen Regeln (hub/genau.js), steht dabei, was die Regeln ausmachen (BEST_AVG.now)
+  const AVG = grab(page, "HFH.BEST_AVG"), stand = AVG.ver, neu = G.old(stand) && AVG.now ? AVG.now : null;
+  const spanne = (r) => { const l = Object.entries(neu.d).filter(([k]) => k.startsWith(`b_${r}_`)).map(([, v]) => v).sort((a, b) => a - b); return [l[0], l[l.length - 1]]; };
+  const mehr = (v) => (v < 0 ? `${Math.round(-v)} % less` : `${Math.round(v)} % more`), plusMinus = (v) => (v < 0 ? "−" : "+") + Math.round(Math.abs(v));   // der Prompt des Web-Chats ist fast voll (tools/wissen/test.mjs): kurz halten
   const LABEL = { b_g_r: "Global gegen Receive", b_g_p: "Global gegen Power", b_g_q: "Global gegen Quick", b_g_b: "Global gegen Block",
     b_jp_r: "JP gegen Receive", b_jp_p: "JP gegen Power", b_jp_q: "JP gegen Quick", b_jp_b: "JP gegen Block" };
   const pct = (v) => `${v > 0 ? "+" : ""}${de(v)} %`;
-  let teams = `# Beste CC-Teams (Club Contest) – Stand Simulator ${version}
-
-Quelle: Tab "Beste Teams" im CC-Simulator. Für jede gegnerische Specialty gibt es ein eigenes Team, getrennt für Global (nur Charaktere, die es in Global gibt) und JP (alle Charaktere).
+  let teams = `# Beste CC-Teams (Club Contest) – Stand Simulator ${stand}
+${neu ? `Vor den neuen Regeln gemessen (Simulator ${neu.ver}: Global ${spanne("g").map(plusMinus).join(" bis ")} %, Japan ${spanne("jp").map(plusMinus).join(" bis ")} % Punkte).
+` : ""}
+Quelle: Tab "Beste Teams" im CC-Simulator. Je gegnerischer Specialty ein eigenes Team, getrennt für Global (nur Charaktere, die es dort gibt) und JP (alle).
 Konter-Zyklus: Power schlägt Receive, Block schlägt Power, Receive schlägt Quick, Quick schlägt Block. Die Specialty des Gegners wechselt im CC, also vor dem Match das passende Team wählen.
 Score = Durchschnitt des Simulators (in Mio.), alle Charaktere voll ausgebaut (Lv 80, Skills max, Memory Lv 5, Potentials wie im Potential-Guide).
 Spalten: Spieler · Einsatz · Anteil am Score · Memory · "ohne ihn" = Score-Verlust, wenn man ihn durch den besten Ersatz (in Klammern) tauscht.
-Genaue Aufstellung, Wechsel-Zeitpunkte, Potentials und Coach stehen im Simulator; für Details dorthin verweisen.
+Genaue Aufstellung, Wechsel, Potentials und Coach stehen im Simulator, dorthin verweisen.
 `;
   for (const [key, label] of Object.entries(LABEL)) {
     const t = BEST_WHY[key]; if (!t) throw new Error("Bestteam fehlt: " + key);
@@ -73,7 +78,7 @@ How to raise the score:
 - Build the team around one main attacker who gets nearly all sets. In the four best Global teams of the site he makes ${span(share)} % of the score. The others feed him: strong sets, Team Morale, shorter cooldowns, buffs.
 - Use a fast device: a slow one plays fewer rallies in the same ${set("duration") / 60} minutes.
 - What helps your own team most: the Team Coach (https://fly-high-hub.pages.dev/#cc/ai-coach). The best team from your own cards: CC simulator, "★ Best teams from my inventory" (https://fly-high-hub.pages.dev/#cc/lineup).
-How high can it go: fully built, the four best Global teams average ${span(gl.map((t) => t.score))} million in the simulator (${version}), one per opponent specialty. Real matches vary.
+How high can it go: fully built, the four best Global teams average ${span(gl.map((t) => t.score))} million in the simulator (${stand}${neu ? `; with the new rules of ${neu.ver} between ${spanne("g").map(mehr).join(" and ")}` : ""}), one per opponent specialty. Real matches vary.
 How often and what for: play as often as you like. Your best score of the day opens your own chests (gold and Club Points, from difficulty 7 also Match Records), the best daily scores of all members together open the six club chests of the week. Nobody picks the difficulty, it rises by itself. Numbers: search "Club Contest rewards".` });
 
   // ---------- 11-tierliste.md und Tierlisten-Test (v3: jede Karte nur mit ihrem eigenen Bestteam) ----------
@@ -122,11 +127,11 @@ How often and what for: play as often as you like. Your best score of the day op
   const ROLLE = { m: "H", s: "M", w: "W", l: "Li" };
   const GER = { receive: "Receive", power: "Power", quick: "Quick", block: "Block" };
   const cut = (T.cut || []).filter((c) => c[1] > -1e6), md = [];
-  md.push(`# Tierliste (CC) – Tierliste v3 vom ${T.date}, Simulator ${T.ver}`, "",
+  md.push(`# Tierliste (CC) v3 vom ${T.date}, Simulator ${T.ver}${G.old(T.ver) ? ", vor den neuen Regeln" : ""}`, "",
     "Quelle: Tab \"Tierlist\" im CC-Simulator (https://fly-high-hub.pages.dev/#cc). Jeder Charakter ab SR wird NUR mit seinem EIGENEN Bestteam bewertet: Die Teamsuche baut gegen jeden der vier Gegner (Receive, Power, Quick, Block) ein ganzes Team um ihn herum (er spielt das ganze Match). Wert = Score dieses Teams in % des besten Teams der Seite, Mittel der vier Gegner (je 1000 gepaarte Matches).",
     "NIE einen Charakter bewerten, indem man ihn nur in ein Meta-Bestteam tauscht. Für Details, Zahlen je Gegner und die Aufstellung seines eigenen Teams: search_wiki \"<Name> cc tier test\" bzw. own_team_of.",
     "Jeder Spieler darf nur einmal ins Team: Zwei Karten derselben Person (z. B. Korai UR und Korai Winter Sports) können nicht zusammen spielen, deshalb liegen schwächere Zweitkarten von Hauptangreifern weit unten.",
-    "Ränge (eigenes Bestteam in % des besten Teams): " + cut.map((c, i) => `${c[0]} ab ${c[1]} %` + (i ? ` (unter ${cut[i - 1][1]} %)` : "")).join(", ") + ", F darunter. Liberos stehen in einer eigenen Reihe (der Libero ändert den CC-Score kaum).", ...Object.values(since).map((x) => x.de), "");
+    "Ränge (eigenes Bestteam in % des besten Teams): " + cut.map((c) => `${c[0]} ab ${c[1]} %`).join(", ") + ", F darunter. Liberos stehen in einer eigenen Reihe (der Libero ändert den CC-Score kaum).", ...Object.values(since).map((x) => x.de), "");
   md.push("Zeilen: Name (Seltenheit Position) Wert · Rolle im eigenen Team · stärkster Gegner. Rollen: H Hauptangreifer, M spielt das ganze Match, W Wechselspieler, Li Libero.", "");
   for (const reg of ["gl", "jp"]) {
     md.push(`## ${reg === "jp" ? "JP (alle Charaktere)" : "Global"}`);
@@ -200,13 +205,15 @@ How often and what for: play as often as you like. Your best score of the day op
     }
   }
   const order = { SSR: 0, SR: 1, R: 2, N: 3 };
-  const lower = `## SSR, SR und R in den heutigen besten CC-Teams (aus den Aufstellungen des Simulators ${version})\n` +
+  const lower = `## SSR, SR und R in den heutigen besten CC-Teams (Simulator ${version})\n` +
     Object.keys(inTeam).sort((a, b) => order[byId.get(+a).rarity] - order[byId.get(+b).rarity] || inTeam[b].length - inTeam[a].length)
       .map((id) => `- ${nm(id)} (${byId.get(+id).rarity} ${byId.get(+id).pos}): ${inTeam[id].join("; ")}`).join("\n") +
     `\nAlle anderen SSR stehen in keinem der ${teamCount} besten Teams.\n\n## SSR-Memories in den heutigen besten CC-Teams\n` +
     Object.entries(worn).sort((a, b) => b[1].teams.size - a[1].teams.size)
       .map(([id, w]) => `- ${mem.get(+id).name.replace(/[^:]*$/, title)} (${mem.get(+id).pos}): in ${w.teams.size} von ${teamCount} Teams, auf ${[...w.by].join(", ")}`).join("\n");
   const jpRank = (id) => { const x = (per[id] || []).find((q) => q.reg === "jp"); return x ? `${x.x.t === "L" ? "Libero" : x.x.t}${x.x.t === "L" ? ` Platz ${x.rk}` : ""} (${D(x.x.v)})` : ""; };
-  return { version, teams, tier, chunks, best, why: BEST_WHY, potSets: grab(page, "HFH.POTSET_TXT"), lower, jpRank, tierData: T, since, dates: { tier: T.date, pot: P.date } };
+  // der Zusatz für einen Text über das Bestteam key ("b_g_r"): womit seine Punkte gemessen sind und was die neuen Regeln daran ändern
+  const gemessen = (key) => `${stand}${neu && neu.d[key] != null ? `, new rules since: ${mehr(neu.d[key])}` : ""}`;
+  return { version, stand, gemessen, teams, tier, chunks, best, why: BEST_WHY, potSets: grab(page, "HFH.POTSET_TXT"), lower, jpRank, tierData: T, since, dates: { tier: T.date, pot: P.date } };
 };
 module.exports.grab = grab;

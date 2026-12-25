@@ -12,7 +12,7 @@ K[5001] = k => {
   k.on('action', a => { if (a.actor === p && a.crit) k.self('hsS1', 'AtkTech', P('S1', 2), {max: P('S1', 3)}); });
   const sl = k.sk('S2'); if (sl) sl.after = () => { for (const q of sim.players) k.buff(q, 'hsSL', 'Basic', P('S2', 2), {dur: {nc: P('S2', 3)}, stackless: true}); };
   k.aura({stat: 'DefTech', val: P('S3', 1), who: q => q.back, when: () => p.back});
-  k.on('receiveEnd', e => { if (e.quality !== 'BAD') k.self('hsS3q', 'Quick', P('S3', 2), {dur: {nc: P('S3', 3)}, stackless: true}); if (e.a.crit) p.st.hsAw = true; });
+  k.on('receiveEnd', e => { if (e.quality !== 'BAD') k.self('hsS3q', 'Quick', P('S3', 2), {dur: {nc: P('S3', 3)}, stackless: true}); if (e.a.crit && !e.free) p.st.hsAw = true; });   // the crit part not with a free ball (50013151/161, 0 of 67), but with a lost receive too (45 of 98, after a PERFECT one 102 of 284)
   k.on('preAction', a => { if (a.actor === p && isQuick(a) && p.st.hsAw) { p.st.hsAw = false; k.self('hsS3a', 'Awareness', P('S3', 4), {dur: {touch: 1}, stackless: true}); } });
   const ss = k.sk('S4'); if (ss) ss.before = a => { (a.critBonus = a.critBonus || []).push({ref: 'Quick', pct: P('S4', 2)}); };
   if (k.has('R2')) { k.self('hsR2', 'AtkTech', P('R2', 0)); k.on('action', a => { if (a.actor === p && isQuick(a) && a.crit) { a.extra.ignoreBlock = true; sim.oppDebuff('all', 'hsR2', P('R2', 2)); } }); }
@@ -46,9 +46,9 @@ K[5004] = k => {
   let tense = false, reduces = 0, rpUsed = 0, firstSpikeRound = true;
   const tenseHit = () => { if (tense) { reduces++; sim.oppDebuff('front', 'taTense', 4); } };
   k.on('turnStart', () => { firstSpikeRound = true; });
-  k.on('action', a => {
-    if (a.crit && a.actor.side !== 'opp') tenseHit();
-    if (k.has('R4') && a.crit) k.self('tsaR4', 'Strength', P('R4', 1), {max: P('R4', 2) / P('R4', 1)});
+  k.on(HFH.touchEvt(sim), a => {
+    if (HFH.isPerfect(sim, a) && a.actor.side !== 'opp') tenseHit();
+    if (k.has('R4') && HFH.isPerfect(sim, a)) k.self('tsaR4', 'Strength', P('R4', 1), {max: P('R4', 2) / P('R4', 1)});
   });
   if (k.has('R2')) {
     k.on('oppReceive', e => { if (!e.perfect && (p.onCourt || k.has('R4'))) tenseHit(); });
@@ -56,8 +56,8 @@ K[5004] = k => {
     sim.oppDebuff = (row, key, nc) => { orig(row, key, nc); dbs = Math.min(P('R2', 4) / P('R2', 3), dbs + 1); };
     k.aura({stat: 'Awareness', val: () => dbs * P('R2', 3), who: q => q === p}); k.aura({stat: 'Reflex', val: () => dbs * P('R2', 3), who: q => q === p});
   }
-  const rp = k.sk('S2'); if (rp) rp.before = a => { if (tense) { a.bonus.push({ref: 'Receive', pct: P('S2', 2)}); if (rpUsed < P('S2', 3)) { rpUsed++; a.forceCrit = true; } } };
-  k.on('preAction', a => { if (a.actor === p && isSpike(a) && sim.pendingSet && sim.pendingSet.crit) { a.bonus.push({ref: 'Power', pct: P('S3', 1)}); a.forceCrit = true; } });
+  const rp = k.sk('S2'); if (rp) rp.before = a => { if (tense) { a.bonus.push({ref: 'Receive', pct: P('S2', 2)}); if (rpUsed < P('S2', 3)) { rpUsed++; HFH.forcePerfect(sim, a); } } };
+  k.on('preAction', a => { if (a.actor === p && isSpike(a) && HFH.isPerfect(sim, sim.pendingSet)) { a.bonus.push({ref: 'Power', pct: P('S3', 1)}); a.forceCrit = true; } });
   const us = k.sk('S4');
   if (us) {
     us.before = a => { if (firstSpikeRound) a.bonus.push({ref: 'Power', pct: P('S4', 2)}); if (reduces > P('S4', 3)) a.bonus.push({ref: 'Power', pct: P('S4', 4)}); };
@@ -74,14 +74,16 @@ K[5005] = k => {
   const addG = n => { k.self(G, 'Basic', P('S1', 3), {max: P('S1', 4), add: n}); if (n > 0 && p.st.onGrit) p.st.onGrit(n); }; // onGrit: bond Grit and Competitive
   let perfectThisRound = 0, nextCrit = false;
   k.on('turnStart', () => { perfectThisRound = 0; });
-  k.on('action', a => {
+  k.on(HFH.touchEvt(sim), a => {
     if (!p.onCourt) return;
-    addG(P('S1', 2) + (k.has('R2') && a.crit ? P('R2', 1) : 0));
-    if (a.crit) { perfectThisRound++; k.self('yaS1a', 'Awareness', P('S1', 5), {max: P('S1', 6)}); }
-    if (k.has('R2') && isSpike(a) && a.isSkill && a.crit) p.st.yaNext = P('R2', 0);
-    if (k.has('R4') && a.crit) { sim.addPB(p, 'yaR4r', P('R4', 0), {filter: x => x.type === 'receive', ref: 'Receive', max: P('R4', 2) / P('R4', 0), dur: {turn: P('R4', 3)}}); sim.addPB(p, 'yaR4s', P('R4', 1), {filter: isSpike, ref: 'Power', max: P('R4', 2) / P('R4', 1), dur: {turn: P('R4', 3)}}); }
+    const perfect = HFH.isPerfect(sim, a);
+    // rule perfectReal: a BAD touch gives no stack (game data 50051211 TouchBallEvaluate not 0)
+    if (!sim.cc.perfectReal || a.quality !== 'BAD') addG(P('S1', 2) + (k.has('R2') && perfect ? P('R2', 1) : 0));
+    if (perfect) { perfectThisRound++; k.self('yaS1a', 'Awareness', P('S1', 5), {max: P('S1', 6)}); }
+    if (k.has('R2') && isSpike(a) && a.isSkill && perfect) p.st.yaNext = P('R2', 0);
+    if (k.has('R4') && perfect) { sim.addPB(p, 'yaR4r', P('R4', 0), {filter: x => x.type === 'receive', ref: 'Receive', max: P('R4', 2) / P('R4', 0), dur: {turn: P('R4', 3)}}); sim.addPB(p, 'yaR4s', P('R4', 1), {filter: isSpike, ref: 'Power', max: P('R4', 2) / P('R4', 1), dur: {turn: P('R4', 3)}}); }
   });
-  const ir = k.sk('S2'); if (ir) ir.before = a => { a.bonus.push({ref: 'Receive', pct: P('S2', 2) * grit()}); if (grit() >= P('S2', 3)) a.forceCrit = true; };
+  const ir = k.sk('S2'); if (ir) ir.before = a => { a.bonus.push({ref: 'Receive', pct: P('S2', 2) * grit()}); if (grit() >= P('S2', 3)) HFH.forcePerfect(sim, a); };
   k.on('preAction', a => {
     if (a.actor !== p) return;
     // 4.63.323: in Global the sure critical receive only comes when he receives an attack (buff 50053311, action 7), not a serve
@@ -125,7 +127,7 @@ K[5101] = k => {
   if (k.has('R4')) {
     k.aura({stat: 'Reflex', val: P('R4', 0), who: () => true, when: () => p.onCourt});
     k.on('preAction', a => { if (a.actor === p && a.type === 'receive' && a.opp && a.opp.sub === 'power') a.bonus.push({ref: 'Receive', pct: P('R4', 1)}); });
-    k.on('receiveEnd', e => { if (e.a.actor === p && e.quality !== 'BAD') sim.noNextSpikeCd = P('R4', 2); });
+    k.on('receiveEnd', e => { if (e.a.actor === p && !e.free && e.quality !== 'BAD') sim.noNextSpikeCd = P('R4', 2); });   // 51015431 SelfFormulaIsCatch: not a free ball (0 of 6)
     k.on('skill', a => { if (isSpike(a) && sim.noNextSpikeCd) { sim.reduceCd(a.skill, sim.noNextSpikeCd); sim.noNextSpikeCd = 0; } });
   }
 };
@@ -149,7 +151,10 @@ K[5201] = k => {
   const jd = k.sk('S2'); if (jd) jd.after = () => addU(P('S2', 2));
   // S3 states
   let fired = false, unstable = true;
-  k.on('awaken', () => { fired = true; unstable = false; });
+  // [Fired Up] ends with his next attack Ult or with the awakening (p.st.firedUp for the memory of Akaashi BB, rule m235202Fire)
+  k.on('awaken', () => { fired = true; unstable = false; p.st.firedUp = true; });
+  k.on('action', a => { if (a.actor === p && a.isUlt && isSpike(a)) p.st.firedUp = false; });
+  k.on('awakenEnd', () => { p.st.firedUp = false; });
   const ms = k.sk('S4');
   if (ms) ms.cond = () => !unstable;
   k.on('skillStart', a => {
@@ -376,7 +381,7 @@ K[5801] = k => {
   });
   // 4.63.246: the [Maintain] stacks come with every non-BAD touch of ours (58011121 / 58013121 AfterCast), whoever plays next
   // (before: only when the next player had a receive skill, never for the last touch of a rally)
-  k.on('action', a => {
+  k.on(HFH.touchEvt(sim), a => {
     if (!p.onCourt || !a.actor || !sim.players.includes(a.actor)) return;
     if (a.quality !== 'BAD') gain(P('S1', 2));
     if (a.quality === 'PERFECT') gain(P('S3', 2));
@@ -404,7 +409,7 @@ K[5801] = k => {
   if (k.has('R4')) {
     k.on('action', a => {
       if (!p.onCourt) return;
-      if (a.type === 'set' && a.crit) for (const q of sim.players) if (hasRec(q)) k.buff(q, 'kmR4', 'PowerQuick', P('R4', 0), {dur: {nc: P('R4', 1)}, stackless: true});
+      if (a.type === 'set' && HFH.isPerfect(sim, a)) for (const q of sim.players) if (hasRec(q)) k.buff(q, 'kmR4', 'PowerQuick', P('R4', 0), {dur: {nc: P('R4', 1)}, stackless: true});
       if (a.actor === p && a.type === 'receive') sim.kmR4Next = true;
     });
     k.on('preAction', a => { if (a.type === 'receive' && sim.kmR4Next) { sim.kmR4Next = false; a.bonus.push({ref: 'Receive', pct: P('R4', 2)}); } });
@@ -424,8 +429,8 @@ K[5802] = k => {
   k.on('turnEnd', () => { if (p.onCourt) r4pts = sim.points.us; });
   k.on('matchStart', () => setAce(p));
   k.on('turnStart', () => { perfectRound = 0; });
-  k.on('action', a => {
-    if (a.crit) { perfectRound++; if (p.onCourt) k.self('leS1', ['Block', 'Quick'], P('S1', 1), {max: P('S1', 2)}); }
+  k.on(HFH.touchEvt(sim), a => {
+    if (HFH.isPerfect(sim, a)) { perfectRound++; if (p.onCourt) k.self('leS1', ['Block', 'Quick'], P('S1', 1), {max: P('S1', 2)}); }
   });
   k.on('score', e => { if (p.onCourt && e.scorer && e.scorer !== sim.leAce) setAce(e.scorer); });
   // 4.63.246: [Scoring Ace] gives +1000 Basic (game data buff 58021121 Args 10000000, JP capture match_4: delta 1000); the text says {3} = 500
@@ -452,12 +457,12 @@ K[5802] = k => {
   };
   const eo = k.sk('S4');
   if (eo) eo.before = a => {
-    const setP = sim.pendingSet && sim.pendingSet.crit;
+    const setP = HFH.isPerfect(sim, sim.pendingSet);
     if (setP) a.bonus.push({ref: 'Quick', pct: P('S4', 2)});
     if (setP && sim.lastReceiveQ === 'PERFECT') { a.extra.ignoreBlock = true; a.bonus.push({ref: 'Quick', pct: P('S4', 3)}); }
   };
   if (k.has('R2')) {
-    k.aura({stat: 'Basic', val: () => P('R2', 0) + (sim.leAce === p ? P('R2', 1) : 0), who: q => q === sim.leAce && live()});
+    k.aura({stat: 'Basic', val: () => P('R2', 0) + (sim.leAce === p ? P('R2', 1) : 0), who: q => q === sim.leAce && (live() || !!sim.cc.leR2Stay)});   // rule leR2Stay
     k.on('turnEnd', () => { if (sim.leAce && live()) sim.heal(sim.leAce, P('R2', 2), 'Lev TE'); });
   }
   if (k.has('R4')) for (const st of ['Strength', 'Spirit']) k.aura({stat: st, val: () => Math.min(P('R4', 5), Math.floor((live() ? sim.points.us : r4pts) / P('R4', 3)) * P('R4', 4)), who: q => q === sim.leAce});
@@ -581,7 +586,7 @@ K[5903] = k => {
   if (da) da.before = a => { const add = P('S4', 3) * Math.floor(focus / 3 / P('S4', 2)); a.techAdd = (a.techAdd || 0) + add; if (p.sec('DefTech') + add > P('S4', 4)) a.forceCrit = true; };
   if (k.has('R2')) {
     k.self('njR2', 'Save', P('R2', 0), {mode: 'flat'}); k.self('njR2s', 'Spirit', P('R2', 1));
-    k.skill({slot: 'R2', name: 'Save (R2)', type: 'save', pct: () => P('R2', 2), cd: P('R2', 4), before: a => { a.forceCrit = true; }, after: () => sim.addMorale(P('R2', 3))});
+    k.skill({slot: 'R2', name: 'Save (R2)', type: 'save', pct: () => P('R2', 2), cd: P('R2', 4), before: a => HFH.forcePerfect(sim, a), after: () => sim.addMorale(P('R2', 3))});
   }
   // R4 only while he is on the court: from the bench or behind another player it gives nothing (the user, 06.11.2026; up to
   // 4.63.3 it also worked from the bench and gave the best CC team about 12 % through Atsumu Winter Break's sets)

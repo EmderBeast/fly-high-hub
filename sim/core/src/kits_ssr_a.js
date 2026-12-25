@@ -167,6 +167,7 @@ K[1303] = k => {
   k.on('preAction', a => { if (p.onCourt && isQuick(a) && typed(a.actor, 'quick')) a.bonus.push({ref: 'Quick', pct: P('S2', 1)}); });
   k.self('y1303s3', 'Receive', P('S3', 1));
   // S3: NORMAL -> PERFECT; this handler runs first so every other receiveEnd handler sees PERFECT
+  // (of a free ball too, rule perfectReal: game table 13033121, targets 2, 7 and 8)
   (sim.handlers.receiveEnd = sim.handlers.receiveEnd || []).unshift({owner: p, fn: e => { if (e.a.actor === p && e.quality === 'GOOD') e.quality = e.a.quality = sim.lastReceiveQ = 'PERFECT'; }});
   const rr = k.sk('S4'); if (rr && k.has('R2')) rr.before = a => a.bonus.push({ref: 'Receive', pct: P('R2', 0)});
   if (k.has('R4')) for (const st of ['Receive', 'Save']) k.aura({stat: st, val: P('R4', 0), who: q => q === p, when: () => sim.points.opp >= MATCH_POINT && sim.points.opp > sim.points.us});
@@ -182,7 +183,7 @@ K[1305] = k => {
     if (a.type === 'receive') a.bonus.push({ref: 'Receive', pct: P('S1', 1) + kia * P('S1', 3) + P('S3', 1) + (big ? P('S3', 3) : 0)});
     if (a.type === 'save' && big) a.bonus.push({ref: 'Save', pct: P('S3', 4)});
   });
-  k.on('action', a => { if (a.actor === p && a.type === 'set' && a.crit) addKia(P('S1', 2)); });
+  k.on(HFH.touchEvt(sim), a => { if (a.actor === p && a.type === 'set' && HFH.isPerfect(sim, a)) addKia(P('S1', 2)); });
   k.on('receiveEnd', e => { if (p.onCourt && e.quality === 'PERFECT') addKia(P('S1', 2)); });
   // S3: a Save never fails in the simulation, so only failed receives are converted
   k.on('receiveBad', e => { if (p.onCourt && !e.rescue && kia >= P('S3', 5)) { kia -= P('S3', 5); e.rescue = true; } });
@@ -201,7 +202,7 @@ K[1311] = k => {
     if (k.has('S3') && isQuick(a) && sim.oppHasDebuff('front')) sim.oppDebuff('front', 'l1311s3', 1);
     if (k.has('R2') && a.type === 'block' && sim.oppHasDebuff('front')) k.self('l1311r2', 'Block', P('R2', 0), {dur: {touch: 1}, stackless: true});
   });
-  const ts = k.sk('S4'); if (ts && k.has('R4')) ts.before = a => { if (a.extra.set && a.extra.set.crit) a.bonus.push({ref: 'Quick', pct: P('R4', 0)}); };
+  const ts = k.sk('S4'); if (ts && k.has('R4')) ts.before = a => { if (HFH.isPerfect(sim, a.extra.set)) a.bonus.push({ref: 'Quick', pct: P('R4', 0)}); };
   p.spikeSub = 'quick';
 };
 
