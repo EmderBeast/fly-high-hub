@@ -1,9 +1,9 @@
 {
-  "versionCode": 22,
-  "versionName": "2.7.0",
-  "url": "https://fly-high-hub.pages.dev/app/test/Fly-High-Hub-2.7.0.apk",
-  "sha256": "2870dc4b3013c2f7a5c10d1893b70d1c9d0315116f3a959401afd1b028e567f3",
-  "size": 1222163,
-  "de": "Neu aufgebaut: Unten gibt es jetzt eine Leiste mit Start, CC, Spielen, Peak und Ich. Spielen verbindet und öffnet das Spiel. Unter Ich findest du die Liste Heute (was im Spiel noch offen ist, was bald endet, Geschenkcodes zum Kopieren), deine Matches, den Team Coach und die Einstellungen. Heute gibt es auch als Widget für den Startbildschirm. Neu bei den Matches: deine Teams im Vergleich, dein Bestwert, jedes Match als Bild zum Teilen, zwei Accounts getrennt. Außerdem hält die Verbindung besser, und über „Idee oder Fehler?“ kannst du Emder direkt schreiben.",
-  "en": "Rebuilt: at the bottom there is now one bar with Home, CC, Play, Peak and Me. Play connects and opens the game. Under Me you find the Today list (what is still open in the game, what ends soon, gift codes to copy), your matches, the Team Coach and the settings. Today is also a widget for your home screen. New for the matches: your teams side by side, your best, every match as a picture to share, two accounts kept apart. The connection is also steadier, and with “An idea or a bug?” you can write to Emder directly."
+  "versionCode": 23,
+  "versionName": "2.7.1",
+  "url": "https://fly-high-hub.pages.dev/app/test/Fly-High-Hub-2.7.1.apk",
+  "sha256": "d13e44c5cdb73b93bb0811773f3b3a92c2e128cce2fd967356c3737b50810040",
+  "size": 1234698,
+  "de": "Neuer erster Bildschirm: Unter Ich zeigt eine große Karte, was heute noch offen ist: deine Angriffe in Peak, Triple Clash und Exercising, was du sofort abholen kannst und wann der Reset ist. Der grüne Knopf verbindet und öffnet das Spiel. Neu im Match-Verlauf: CC-Punkte je Schule, ältere Matches nachladen, alles als Datei sichern und auf einem neuen Handy einlesen. Stürzt die App ab, sagt sie beim nächsten Start, was war, und meldet die Stelle im Programm ohne Kontodaten an den Hub (abschaltbar in App und Hilfe). Der Hintergrund ist jetzt fast schwarz wie im HFH Client. Kommst du von 2.6.3: Die Anzeige im Spiel ist jetzt von Anfang an eingeschaltet. Ausschalten geht unter Ich, Zahnrad, Anzeige im Spiel.",
+  "en": "New first screen: under Me a big card shows what is still open today: your attacks in Peak, Triple Clash and Exercising, what you can collect right away and when the reset is. The green button connects and opens the game. New in the match history: CC scores by school, load older matches, save everything as a file and read it in on a new phone. If the app crashes, it says at the next start what happened and reports the place in the program to the Hub without account data (you can switch that off in App and help). The background is now almost black, as in the HFH Client. If you come from 2.6.3: the overlay in the game is now on from the start. You can switch it off under Me, gear, Overlay in the game."
 }

@@ -16,7 +16,7 @@
   .box { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 14px 16px; margin: 14px 0; }
   .bar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 10px 0; }
   button, select, input { background: #1e1e2e; color: var(--ink); border: 1px solid #2d2d48; border-radius: 9px; padding: 6px 11px; font: inherit; }
-  button { cursor: pointer; } input { min-width: 180px; flex: 1; }
+  button { cursor: pointer; } input { min-width: 180px; flex: 1; } ::placeholder { color: var(--mute); opacity: 1; }
   button[aria-pressed="true"] { background: var(--acc); color: #0b1d1d; border-color: var(--acc); font-weight: 700; }
   .srv { display: grid; grid-template-columns: repeat(auto-fill, minmax(165px, 1fr)); gap: 8px; }
   .srv button { text-align: left; padding: 9px 11px; }
@@ -62,7 +62,7 @@
   <div class="box">
     <h2>How it works</h2>
     <ol>
-      <li>Install the <a href="/client/download/">HFH Client</a> and connect it to your Hub account: <i>Profile → Connect Hub account</i> (Discord login).</li>
+      <li>Install the <a href="/client/download/">HFH Client</a> and sign in there: <i>Profile → Sign in with Discord</i> (<i>Connect Hub account</i> before version 1.2.72).</li>
       <li>Switch on <i>Mods → HUD on Garena + capture</i> and keep <i>Settings → Help improve the simulator</i> on.</li>
       <li><i>Join the rewards</i> (in the client under <i>Help improve the sim</i>) is on from version 1.2.13. It only works with a connected Hub account, and the client asks once before the first match is credited. Then the Hub stores which of the sent matches were yours (match hash, test, game server, time), so you get points and roles on the Fly High Hub Discord. The match data itself stays anonymous, without names or IDs. Without a Hub account, or with the switch off, nothing is linked to you and nobody can be credited.</li>
       <li>Pick an open test, put that card in your team (for “From the bench” tests: keep it on the bench for the whole match and do not sub it in; for “Court, then bench” tests: start it on the court and sub it out during the match, Club Boss is best for this) and play Club Boss, Peak Challenge, Triple Clash or a Friend match (<i>Home → Friends → Challenge</i>, costs nothing). <i>My list</i> in the client can play the Friend matches for you. In a Friend match your friend's cards on the court count for you too, once the check confirms the test. Bench tests need your own card.</li>
@@ -191,7 +191,7 @@
     if (r.status === 401) { put( `<h2>Your progress</h2><p style="margin:0"><a href="/api/acct/login?back=%2Fclient%2Ftests%2F">Log in with Discord</a> to see your points, your rank and why a match gave no reward.</p>`); return; }
     if (!r.ok) { box.hidden = true; return; }
     const d = await r.json(), next = L.tiers.find(t => t.pts > d.points), cur = [...L.tiers].reverse().find(t => t.pts <= d.points), st = d.status;
-    const hint = !d.client ? 'Your HFH Client is not connected to this Hub account yet (Profile → Connect Hub account).'
+    const hint = !d.client ? 'Your HFH Client is not connected to this Hub account yet (in the client: Profile → Sign in with Discord, before version 1.2.72 Connect Hub account).'
       : !st ? 'Your client has not reported yet. You need a client version with “Join the rewards”.'
       : st.capture === 0 ? 'Capture is off in your client. Switch on Mods → HUD on Garena + capture.'
       : st.simdata === 0 ? 'Sending is off in your client. Switch on Settings → Help improve the simulator.'

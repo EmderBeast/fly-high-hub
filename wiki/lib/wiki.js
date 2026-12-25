@@ -333,19 +333,41 @@ window.HFH_JPCHG.params = {
   const srcNote = (r) => { const n = (r && r[5]) || ""; return L() === "de" ? n : (SRC.en || {})[n] || n; };
   // Direkt unter dem Skilltext: was im Spiel anders ist als im Text, ohne den Satz zum Simulator. SRC.auto = Hinweise ohne Aussage zum Spiel
   // SRC.open = noch unbestätigt (Spielerbeobachtung oder nur in der Tabelle gefunden): andere Beschriftung und Farbe
-  const srcFact = (r) => { const f = r && r[5] && !(SRC.auto || []).includes(r[5]) ? srcNote(r).split(" Simulator ")[0] : "", o = f && (SRC.open || []).includes(r[5]); return f ? `<p class="src-fact${o ? " open" : ""}"><b>${esc(o ? srT().open : srT().fact)}</b> ${esc(f)}</p>` : ""; };
+  // Die Überschrift sagt, woher die Aussage stammt (SRC.basis, aus tools/herkunft/build.py): „Im Spiel“ nur, wenn ein Mitschnitt genau sie
+  // belegt, mit Server. Alles andere heißt Spieldaten und „noch nicht getestet“. Die Tabellennummern stehen nur noch im i (Tooltip)
+  const srcHead = (r) => { const t = srT(), x = (SRC.basis || {})[r[5]] || "data";
+    return x === "gl" || x === "jp" ? t.inGame(t[x]) : x === "gljp" ? t.inGame(`${t.gl} + ${t.jp}`) : t[{ match: "inMatch", players: "players", partly: "dataPartly" }[x] || "data"]; };
+  const srcPlain = (f, r) => f.replace(/\(([^()]*)\)/g, (all, x) => { if (!/^(table|Tabelle|laut Tabelle)\b/.test(x)) return all;
+    const rest = x.replace(/^(table|Tabelle|laut Tabelle)( [\d\/-]+)*( has no on-court check| ohne Feld-Prüfung| with the values of \w+| mit den Werten von \w+)?[,;]? */, ""); return rest ? `(${rest})` : ""; })
+    .replace(/(Japan (?:since|seit)[^:]*):/, (m, x) => ((SRC.basis || {})[r[5]] === "data" ? m : `${x} (${srT().fromData}):`)).replace(/ +([.,;:])/g, "$1");
+  const srcFact = (r) => { if (!r || !r[5] || (SRC.auto || []).includes(r[5])) return ""; const full = srcNote(r).split(" Simulator ")[0], o = (SRC.open || []).includes(r[5]);
+    let f = srcPlain(full, r); if (/^Global[: ]/.test(full) && /Japan (since|seit)/.test(full)) f = full.replace(/\((table|Tabelle)[,;] */g, "(").replace(/ \((table|Tabelle)( [\d\/-]+)*\)/g, "").replace(/(Japan (?:since|seit)[^:]*):/, (m, x) => (["data", "partly"].includes((SRC.basis || {})[r[5]] || "data") ? m : `${x} (${srT().fromData}):`));
+    if ((SRC.basis || {})[r[5]] === "gl") f = f.replace(/^Global: /, "");   // steht schon in der Überschrift
+    return `<p class="src-fact${o ? " open" : ""}"><b>${esc(o ? srT().open : srcHead(r))}</b> ${esc(f)}${f !== full ? ` <span class="src-i" title="${esc(full)}">ⓘ</span>` : ""}</p>`; };
   // r[6] = [JP, Global] Matches, in denen der Teil wirkte, während die Karte nur auf der Bank saß (Prüfer client/tests/scan.cjs)
   const srcBench = (r) => { const t = srT(), b = (r && r[6]) || [0, 0]; return b[0] || b[1] ? `${t.bench}: ${[b[0] ? `${t.jp} ${t.m(b[0])}` : "", b[1] ? `${t.gl} ${t.m(b[1])}` : ""].filter(Boolean).join(" · ")}` : ""; };
-  const srcTip = (r) => { const t = srT(), x = t.cls[r[0]]; const bits = [x[1]];
-    if (r[1] || r[2]) bits.push([r[1] ? `${t.jp}: ${t.m(r[1])}` : "", r[2] ? `${t.gl}: ${t.m(r[2])}` : ""].filter(Boolean).join(", "));
+  // Japan und Global stehen immer getrennt (die Server spielen nicht gleich). Je Server zählt, was mehr ist: die Zahl aus herkunft.js
+  // (eigene Mitschnitte) oder die Belege der geprüften Tests (CHK, auch die von anderen Spielern). k wie in CHK: c1101:S1, b1001, m221110
+  const srcSrv = (r, k) => [["gl", r[2]], ["jp", r[1]]].map(([srv, own]) => { const c = k && CHK && CHK[srv] && CHK[srv].k[k];
+    return { srv, n: Math.max(own || 0, c ? c[1] : 0), seen: c ? c[3] : 0, of: c ? c[4] : 0, out: !!k && !chkOut(srv, k.split(":")[0]) }; });
+  const srcCounts = (r, k) => { const t = srT(); return srcSrv(r, k).filter((x) => x.n).map((x) => `${t[x.srv]} ${t.m(x.n)}`); };
+  const srcTip = (r, k) => { const t = srT(), x = t.cls[r[0]]; const bits = [x[1]];
+    const n = srcCounts(r, k); if (n.length) bits.push(n.join(", "));
+    srcSrv(r, k).forEach((c) => { if (c.n && c.of && c.seen && c.seen < c.of) bits.push(`${t[c.srv]}: ${t.eff(c.seen, c.of)}`); });
     if (r[3]) bits.push(`${t.tbl}: ${[r[3] & 1 ? t.tGL : "", r[3] & 2 ? t.tJP : ""].filter(Boolean).join(" + ")}`);
     if (r[4]) bits.push(t.pairs(r[4]));
     if (r[6]) bits.push(srcBench(r));
     if (r[5]) bits.push(`${t.note}: ${srcNote(r)}`);
     return bits.join("\n"); };
-  const srcLabel = (r) => { const t = srT(); let l = t.cls[r[0]][0]; if (r[0] === "cap") l += " " + [r[1] ? t.jp : "", r[2] ? t.gl : ""].filter(Boolean).join(" + "); return l; };
-  const srcB = (r) => r ? `<span class="src-b src-${r[0]}" title="${esc(srcTip(r))}">${esc(srcLabel(r))}${r[6] ? " 🪑" : ""}${r[5] ? " ⓘ" : ""}</span>` : "";
-  const srcNoted = (r) => (r ? srcB(r) + (r[5] ? `<p class="hint2">${esc(srcNote(r))}</p>` : "") : "");
+  // Abzeichen: ohne Mitschnitt nur die Grundlage (Tabelle, Text). Sonst je Server eines, für einen erschienenen Server ohne Beleg ein blasses
+  const srcB = (r, k) => { if (!r) return ""; const t = srT(), srv = srcSrv(r, k), mark = `${r[6] ? " 🪑" : ""}${r[5] ? " ⓘ" : ""}`, bank = (srv) => ((r[6] || [])[srv === "jp" ? 0 : 1] > 0 ? " 🪑" : ""), tip = esc(srcTip(r, k));
+    const b = (cls, text) => `<span class="src-b ${cls}" title="${tip}">${esc(text)}</span>`;
+    if (!srv.some((x) => x.n)) return b("src-" + r[0], (r[0] === "cap" ? `${t.cls.cap[0]} ${[r[1] ? t.jp : "", r[2] ? t.gl : ""].filter(Boolean).join(" + ")}` : t.cls[r[0]][0]) + mark);
+    const list = srv.filter((x) => x.n || !x.out).map((x) => x.n ? ["src-cap", `${t.cls.cap[0]} ${t[x.srv]}${x.of && x.seen < x.of ? ` (${x.seen ? t.partly : t.unchecked})` : ""}${bank(x.srv)}`] : ["src-none", t.unseen(t[x.srv])]);
+    if (r[0] !== "cap") list.unshift(["src-" + r[0], t.cls[r[0]][0]]);
+    if (r[5]) list[list.length - 1][1] += " ⓘ";
+    return `<span class="src-set">${list.map(([c, x]) => b(c, x)).join(" ")}</span>`; };
+  const srcNoted = (r, k) => (r ? srcB(r, k) + (r[5] ? `<p class="hint2">${esc(srcNote(r))}</p>` : "") : "");
   const srcLegend = () => { const t = srT(); return `<div class="src-leg">${SRC_ORDER.map((k) => `<div><span class="src-b src-${k}">${esc(t.cls[k][0])}</span> <span class="hint2">${esc(t.cls[k][1])}</span></div>`).join("")}</div>`; };
   /* ---------------------------------------------------------------- Geprüft (window.HFH_CHK aus lib/herkunft-checks.js, 20.12.2026, Emders Wunsch):
      je Teil und Server, ob ein Mitschnitt ihn ganz belegt (Auslöser, Ziel, Wert, Dauer wie in den Spieltabellen) und ob der Simulator
@@ -354,7 +376,8 @@ window.HFH_JPCHG.params = {
   let CHK = window.HFH_CHK || null, chkSrv = "gl", chkF = "";
   const CHK_ORDER = ["m", "d", "v", "s", "n"];
   const chT = () => HFH_SRCT.geprueft[L()] || HFH_SRCT.geprueft.en;
-  const chkRel = (base) => { const d = chkSrv === "gl" && CHK && CHK.rel ? CHK.rel[base] : ""; return d === undefined || d === "" || (d && d <= new Date().toISOString().slice(0, 10)); };
+  const chkOut = (srv, base) => { const d = srv === "gl" && CHK && CHK.rel ? CHK.rel[base] : ""; return d === undefined || d === "" || !!(d && d <= new Date().toISOString().slice(0, 10)); };   // auf dem Server erschienen
+  const chkRel = (base) => chkOut(chkSrv, base);
   // Schlüssel wie in client/tests/list.json: c1101:S1, b1001, m221110. null = auf diesem Server noch nicht erschienen
   const chkRec = (k) => { if (!CHK || !CHK[chkSrv]) return null; const r = CHK[chkSrv].k[k]; return r || (chkRel(k.split(":")[0]) ? ["n", 0, "", 0, 0, 0, 0] : null); };
   const chkDiff = (k) => { const d = CHK && CHK.d && CHK.d[k]; return d ? (L() === "de" && d.de) || d.en : ""; };
@@ -367,8 +390,8 @@ window.HFH_JPCHG.params = {
     const t = srT(), u0 = u();
     const rows = ["S1", "S2", "S3", "S4", "R2", "R4"].filter((k) => g[k]).map((k) => { const r = g[k], s = c.skills[k];
       const nm = k[0] === "S" ? `${u0.skill} ${k.slice(1)}${s && s.name ? " · " + esc(gt(s.name)) : ""}` : `${w().res} ${k.slice(1)}`;
-      return `<tr><td class="nw">${nm}</td><td>${srcB(r)}</td><td class="hint2">${esc([r[1] ? `${t.jp} ${t.m(r[1])}` : "", r[2] ? `${t.gl} ${t.m(r[2])}` : ""].filter(Boolean).join(" · "))}${r[6] ? `<div>🪑 ${esc(srcBench(r))}</div>` : ""}${r[5] ? `<div>${esc(srcNote(r))}</div>` : ""}</td></tr>`; });
-    const bonds = (c.bonds || []).map((b) => D.bondById[b]).filter(Boolean).map((b) => { const r = srcRec("b", b.id); return r ? `<tr><td>${a("bond-" + b.id, bondN(b))}</td><td>${srcB(r)}</td><td class="hint2">${esc([r[1] ? `${t.jp} ${t.m(r[1])}` : "", r[2] ? `${t.gl} ${t.m(r[2])}` : ""].filter(Boolean).join(" · "))}${r[5] ? `<div>${esc(srcNote(r))}</div>` : ""}</td></tr>` : ""; });
+      return `<tr><td class="nw">${nm}</td><td>${srcB(r, `c${c.id}:${k}`)}</td><td class="hint2">${esc(srcCounts(r, `c${c.id}:${k}`).join(" · "))}${r[6] ? `<div>🪑 ${esc(srcBench(r))}</div>` : ""}${r[5] ? `<div>${esc(srcNote(r))}</div>` : ""}</td></tr>`; });
+    const bonds = (c.bonds || []).map((b) => D.bondById[b]).filter(Boolean).map((b) => { const r = srcRec("b", b.id); return r ? `<tr><td>${a("bond-" + b.id, bondN(b))}</td><td>${srcB(r, "b" + b.id)}</td><td class="hint2">${esc(srcCounts(r, "b" + b.id).join(" · "))}${r[5] ? `<div>${esc(srcNote(r))}</div>` : ""}</td></tr>` : ""; });
     return `<div class="src-wrap"><table class="wk-tbl src-tbl">${rows.join("")}${bonds.join("")}</table></div><p class="hint2" style="margin-top:8px">${esc(t.caps(SRC))} <a class="wl" href="#sources">${esc(t.more)} ›</a></p>`;
   }
   /* ---------------------------------------------------------------- Artikel: Spieler */
@@ -381,12 +404,12 @@ window.HFH_JPCHG.params = {
     const t = w(), u0 = u(), [n, v] = nameParts(c);
     const skills = ["S1", "S2", "S3", "S4"].filter((k) => c.skills[k]).map((k, i) => {
       const s = c.skills[k], mx = maxLv(s.params), cur = st[k] != null ? st[k] : mx - 1;
-      return `<div class="wk-skill" id="wk-${k}"><div class="skh"><span class="wk-sn">${u0.skill} ${i + 1}</span><b>${esc(gt(s.name || ""))}</b>${tags(s)}${srcB(srcRec("c", c.id, k))}${lvBtns(k, mx, cur)}</div>
+      return `<div class="wk-skill" id="wk-${k}"><div class="skh"><span class="wk-sn">${u0.skill} ${i + 1}</span><b>${esc(gt(s.name || ""))}</b>${tags(s)}${srcB(srcRec("c", c.id, k), `c${c.id}:${k}`)}${lvBtns(k, mx, cur)}</div>
         ${s.cd ? `<p class="hint2">${t.cd(s.cd)}</p>` : ""}<div class="desc">${fill(s.desc, jpP("chars", c.id, k, s.params), cur)}</div>${srcFact(srcRec("c", c.id, k))}</div>`;
     }).join("");
-    const res = ["R2", "R4"].filter((k) => c.skills[k]).map((k) => `<div class="wk-skill"><div class="skh"><b>${t.res} ${k.slice(1)}</b>${srcB(srcRec("c", c.id, k))}</div><div class="desc">${fill(c.skills[k].desc, c.skills[k].params, 0)}</div>${srcFact(srcRec("c", c.id, k))}</div>`).join("");
+    const res = ["R2", "R4"].filter((k) => c.skills[k]).map((k) => `<div class="wk-skill"><div class="skh"><b>${t.res} ${k.slice(1)}</b>${srcB(srcRec("c", c.id, k), `c${c.id}:${k}`)}</div><div class="desc">${fill(c.skills[k].desc, c.skills[k].params, 0)}</div>${srcFact(srcRec("c", c.id, k))}</div>`).join("");
     const dep = (c.bonds || []).map((b) => D.bondById[b]).filter(Boolean);
-    const depH = dep.map((b) => `<div class="wk-bond"><div class="wk-bond-h">${a("bond-" + b.id, bondN(b))} ${srcB(srcRec("b", b.id))}</div>
+    const depH = dep.map((b) => `<div class="wk-bond"><div class="wk-bond-h">${a("bond-" + b.id, bondN(b))} ${srcB(srcRec("b", b.id), "b" + b.id)}</div>
       <div class="wk-mini">${b.chars.map(charBy).filter(Boolean).map((x) => `<a href="#player-${x.id}" title="${esc(cName(x))}"><img class="head r-${x.rarity}" src="${img.head(x.id)}" alt=""></a>`).join("")}</div>
       <div class="desc">${fill(b.desc, b.params, maxLv(b.params) - 1)}</div>${srcFact(srcRec("b", b.id))}</div>`).join("");
     const coll = COLL.filter((x) => x.chars && x.chars[c.id] != null);
@@ -436,7 +459,7 @@ window.HFH_JPCHG.params = {
     const other = MEMS.filter((x) => x.id !== m.id && x.pos === m.pos);
     const otherH = other.length ? `<div class="wk-mems">${other.map((x) => `<a class="wk-mem r-${x.rarity}" href="#memory-${x.id}"><img src="${img.mem(x.id)}" alt="" loading="lazy"><span>${memName(x)}</span></a>`).join("")}</div>` : "";
     return { title: gt(m.name), crumb: [["memories", t.memories]], lead: t.leadM(memName(m), m.rarity, m.pos ? esc(posN(m.pos)) : ""),
-      secs: [["jpchg", jpTitle(), jpSec(JPC.mems[m.id], "mems", m.id)], ["eff", t.effect, eff], ["src", srT().sec, srcNoted(srcRec("m", m.id))], ["stats", t.stats, stats], ["fits", t.fits, m.pos ? `<details class="wk-det"><summary>${t.count(fits.length)}</summary>${heads(fits)}</details>` : ""], ["other", t.otherMem(m.pos ? posN(m.pos) : "–"), otherH]],
+      secs: [["jpchg", jpTitle(), jpSec(JPC.mems[m.id], "mems", m.id)], ["eff", t.effect, eff], ["src", srT().sec, srcNoted(srcRec("m", m.id), "m" + m.id)], ["stats", t.stats, stats], ["fits", t.fits, m.pos ? `<details class="wk-det"><summary>${t.count(fits.length)}</summary>${heads(fits)}</details>` : ""], ["other", t.otherMem(m.pos ? posN(m.pos) : "–"), otherH]],
       box: ibox(gt(m.name), `<img class="wk-ib-img" src="${img.mem(m.id)}" alt="">`, [[t.rarity, `${orb(m.rarity, "orb-s")} ${m.rarity}`], [t.position, m.pos ? `${posIc(m.pos, "ti")} ${esc(posN(m.pos))}` : ""], [t.gl, notGlobal([m.id % 10000])], [t.id, String(m.id)]]) };
   }
 
@@ -475,7 +498,7 @@ window.HFH_JPCHG.params = {
     const eff = `<div class="skh">${lvBtns("B", mx, cur)}</div><div class="desc">${fill(b.desc, jpP("bonds", b.id, "", b.params), cur)}</div>${srcFact(srcRec("b", b.id))}`;
     const schools = [...new Set(mem.map((c) => c.school))];
     return { title: gt(b.name), crumb: [["bonds", t.bonds]], lead: t.leadB(bondN(b), list(mem.map(pLink))),
-      secs: [["jpchg", jpTitle(), jpSec(JPC.bonds[b.id], "bonds", b.id)], ["eff", t.effect, eff], ["src", srT().sec, srcNoted(srcRec("b", b.id))], ["mem", t.members, heads(mem)]],
+      secs: [["jpchg", jpTitle(), jpSec(JPC.bonds[b.id], "bonds", b.id)], ["eff", t.effect, eff], ["src", srT().sec, srcNoted(srcRec("b", b.id), "b" + b.id)], ["mem", t.members, heads(mem)]],
       box: ibox(gt(b.name), `<div class="wk-ib-heads">${mem.map((c) => `<a href="#player-${c.id}"><img src="${img.half(c.id)}" alt="" title="${esc(cName(c))}"></a>`).join("")}</div>`,
         [[t.type, t.dep], [t.members, String(mem.length)], [t.school, schools.map(sLink).join(", ")], [t.maxLv, String(mx)], [t.gl, notGlobal(b.chars)], [t.id, String(b.id)]]) };
   }
@@ -568,6 +591,11 @@ window.HFH_JPCHG.params = {
     ["2026-12-10", "Deutlich schneller: CC-Simulator 12,3 → 7,3 MB, Wiki-Start 3 MB leichter", "Much faster: CC Simulator 12.3 → 7.3 MB, wiki start 3 MB lighter"]];
   // Neuigkeiten nur für die Startseite. Was in der Liste darüber dazukommt, schickt der Bot von selbst nach Discord (#hub-updates), das hier nicht
   const NEWS_SITE = [
+    ["2026-12-25", { de: "Neu auf „Für dich“: Die Teamsuche stellt aus deinen eigenen Karten viele Club-Contest-Teams auf, spielt sie im Simulator und zeigt das beste, mit Wechseln und Gründen. Bei fünf Beispielkonten (Global) kamen im Schnitt gut 60 % mehr Punkte heraus als mit dem Team aus der Liste",
+      en: "New on “For you”: the team search builds many Club Contest teams from your own cards, plays them in the simulator and shows the best one, with subs and reasons. For five sample accounts (Global) it scored a good 60% more on average than the team from the list",
+      es: "Nuevo en “For you”: la búsqueda de equipos arma muchos equipos de Club Contest con tus propias cartas, los juega en el simulador y muestra el mejor, con cambios y motivos. En cinco cuentas de ejemplo (Global) logró de media más de un 60 % más de puntos que el equipo de la lista",
+      fr: "Nouveau sur « For you » : la recherche compose beaucoup d’équipes de Club Contest avec tes propres cartes, les joue dans le simulateur et montre la meilleure, avec les changements et les raisons. Sur cinq comptes d’exemple (Global), elle marque en moyenne plus de 60 % de points de plus que l’équipe de la liste",
+      pt: "Novo em “For you”: a busca monta muitos times de Club Contest com as suas próprias cartas, joga todos no simulador e mostra o melhor, com trocas e motivos. Em cinco contas de exemplo (Global) ela fez em média mais de 60% a mais de pontos do que o time da lista" }],
     ["2026-12-24", { de: "Neue Startseite: Oben steht die Club-Contest-Woche, auf Wunsch Peak, mit drei Balken: das beste Team, der nächste Schritt und dein eigenes Team. Dazu kommt, was gerade im Spiel läuft, und acht Fragen für den schnellen Weg. Alles andere klappt unter „Mehr im Hub“ auf. Am Handy ist unten jetzt „Mein Team“ in der Mitte",
       en: "New main page: the Club Contest week comes first, or Peak if you like, with three bars: the best team, the next step and your own team. Next to it you see what is live in the game and eight questions for the quick way. Everything else folds out under “More in the Hub”. On phones, “My team” now sits in the middle of the bottom bar",
       es: "Nueva portada: arriba está la semana del Club Contest, o Peak si lo prefieres, con tres barras: el mejor equipo, el siguiente paso y tu propio equipo. Además ves lo que hay ahora en el juego y ocho preguntas para ir directo. Todo lo demás se despliega en “Más en el Hub”. En el móvil, “My team” está ahora en el centro de la barra inferior",
@@ -1681,7 +1709,7 @@ window.HFH_JPCHG.params = {
     colls(); EVD = window.HFH_EVENTS || null; if (window.HFH_MG) MG = window.HFH_MG;
     if (!window.HFH_SRC || !window.HFH_CHK) return;
     SRC = window.HFH_SRC; if (!CHK) CHK = window.HFH_CHK;
-    if (!chkP0) chkP0 = fetch("/api/client/tests?checks=1").then((r) => (r.ok ? r.json() : null)).then((j) => { if (j && j.gl && j.jp && j.gl.k && j.jp.k && (!CHK || j.v > CHK.v)) { CHK = j;
+    if (!chkP0) chkP0 = fetch("/api/client/tests?checks=1").then((r) => (r.ok ? r.json() : null)).then((j) => { if (j && j.gl && j.jp && j.gl.k && j.jp.k && (!CHK || j.v >= CHK.v)) { CHK = j;
       const m = AM.exec(location.hash.slice(1)), o = m && ART[m[1]](m[2]); if (location.hash === "#sources") renderSources(); else if (o && article(o) !== artHtml) rerenderArt(); } }).catch(() => {});
   }
   function renderSources() {
@@ -1696,12 +1724,12 @@ window.HFH_JPCHG.params = {
     const cc = { m: 0, d: 0, v: 0, s: 0, n: 0 }; let all = 0; allK.forEach((k) => { const r = chkRec(k); if (r) { all++; cc[r[0]]++; } });
     const q = srcQ.trim().toLowerCase();
     const okC = (c) => { const g = srcRec("c", c.id); if (!g) return false; if (q && !(cName(c) + " " + c.name + " " + c.id).toLowerCase().includes(q)) return false; return parts.some((k) => g[k] && (!srcF || g[k][0] === srcF) && okK(`c${c.id}:${k}`)); };
-    const cell = (r, k) => r ? `<td${okK(k) ? "" : ' class="chk-off"'}>${srcB(r)}${chkB(k)}</td>` : `<td class="hint2">–</td>`;
+    const cell = (r, k) => r ? `<td${okK(k) ? "" : ' class="chk-off"'}>${srcB(r, k)}${chkB(k)}</td>` : `<td class="hint2">–</td>`;
     const rows = CHARS.filter(okC).map((c) => { const g = srcRec("c", c.id);
       return `<tr><td class="nw"><a class="wl" href="#player-${c.id}"><img class="head r-${c.rarity}" src="${img.head(c.id)}" alt="" style="width:26px;height:26px;vertical-align:middle;margin-right:6px">${esc(cName(c))}</a></td>${parts.map((k) => cell(g[k], `c${c.id}:${k}`)).join("")}</tr>`; }).join("");
     const okN = (r, name) => (!q || name.toLowerCase().includes(q)) && (!srcF || r[0] === srcF);
-    const bRows = D.bonds.map((b) => [b, srcRec("b", b.id)]).filter(([b, r]) => r && okK("b" + b.id) && okN(r, gt(b.name) + " " + b.name)).map(([b, r]) => `<tr><td>${a("bond-" + b.id, bondN(b))}</td><td>${srcB(r)}</td><td>${chkB("b" + b.id)}${chkSub("b" + b.id)}</td><td class="hint2">${esc(srcNote(r))}</td></tr>`).join("");
-    const mRows = MEMS.map((m) => [m, srcRec("m", m.id)]).filter(([m, r]) => r && okK("m" + m.id) && okN(r, gt(m.name) + " " + m.name)).map(([m, r]) => `<tr><td>${a("memory-" + m.id, esc(gt(m.name)))} <span class="hint2">${esc(m.rarity)}</span></td><td>${srcB(r)}</td><td>${chkB("m" + m.id)}${chkSub("m" + m.id)}</td></tr>`).join("");
+    const bRows = D.bonds.map((b) => [b, srcRec("b", b.id)]).filter(([b, r]) => r && okK("b" + b.id) && okN(r, gt(b.name) + " " + b.name)).map(([b, r]) => `<tr><td>${a("bond-" + b.id, bondN(b))}</td><td>${srcB(r, "b" + b.id)}</td><td>${chkB("b" + b.id)}${chkSub("b" + b.id)}</td><td class="hint2">${esc(srcNote(r))}</td></tr>`).join("");
+    const mRows = MEMS.map((m) => [m, srcRec("m", m.id)]).filter(([m, r]) => r && okK("m" + m.id) && okN(r, gt(m.name) + " " + m.name)).map(([m, r]) => `<tr><td>${a("memory-" + m.id, esc(gt(m.name)))} <span class="hint2">${esc(m.rarity)}</span></td><td>${srcB(r, "m" + m.id)}</td><td>${chkB("m" + m.id)}${chkSub("m" + m.id)}</td></tr>`).join("");
     const fBtn = (k, lab) => `<button type="button" class="${srcF === k ? "on" : ""}" data-srcf="${k}">${esc(lab)}${k ? ` (${cnt[k]})` : ""}</button>`;
     const cBtn = (k) => `<button type="button" class="${chkF === k ? "on" : ""}" data-chkf="${k}">${esc(k ? ct.st[k][0] : t.all)}${k ? ` (${cc[k]})` : ""}</button>`;
     const nmK = (k) => { const [b, p] = k.split(":"), id = +b.slice(1); if (b[0] === "c") { const c = charBy(id); return c ? `<a class="wl" href="#player-${id}">${esc(cName(c))}</a> ${p[0] === "S" ? esc(u0.skill) + " " + p.slice(1) : p}` : ""; } const x = b[0] === "b" ? D.bondById[id] : MEMS.find((m) => m.id === id); return x ? (b[0] === "b" ? a("bond-" + id, bondN(x)) : a("memory-" + id, esc(gt(x.name)))) : ""; };
@@ -1769,7 +1797,7 @@ window.HFH_JPCHG.params = {
       return;
     }
     const D = saData, near = S.near, E = D.summe.eroeffnung, F = D.summe.frei, all = D.zeilen.length;
-    const col = (x) => (Math.abs(x) <= 5 ? "#5ad18a" : Math.abs(x) <= near ? "#f5c451" : "#f07a6a");
+    const col = (x) => (Math.abs(x) <= 5 ? "var(--h-good)" : Math.abs(x) <= near ? "var(--h-warn)" : "var(--h-bad)");
     const gap = (x) => `<span style="color:${col(x)};font-weight:700">${pct(x)}</span>`;
     const li = (x, o) => `<li>${esc(fill(x, o || {}))}</li>`;
     const counted = D.zeilen.filter((r) => r.gewertet), med = (a) => { const s = a.slice().sort((x, y) => x - y), n = s.length; return !n ? 0 : n % 2 ? s[(n - 1) / 2] : (s[n / 2 - 1] + s[n / 2]) / 2; };
@@ -1797,8 +1825,8 @@ window.HFH_JPCHG.params = {
     // Match für Match in der Reihenfolge der Datei, nicht gewertete grau mit Grund
     const rows = D.zeilen.map((r) => {
       const e = r.eroeffnung, f = r.frei, off = !r.gewertet, why = off ? ((t.reasonShort && t.reasonShort[r.grund]) || r.grund || "") : "";
-      return `<tr${off ? ' style="opacity:.55"' : ""}><td class="nw">${esc(fill(t.team, { t: r.team }))}${off ? `<br><span class="hint2">${esc(why)}</span>` : ""}</td><td class="r nw">${nf(r.echt, 1)} ${esc(t.unit)}</td><td class="r nw">${nf(e.sim, 1)} ${esc(t.unit)}</td>
-        <td class="r nw">${nf(e.lo, 1)}–${nf(e.hi, 1)} · <span style="color:${e.drin ? "#5ad18a" : "#f07a6a"}">${esc(e.drin ? t.inside : t.outside)}</span></td><td class="r nw">${gap(e.luecke)}</td><td class="r nw">${gap(f.luecke)}</td><td class="r nw">${gap(e.lueckeGleicheBw)}</td><td class="r nw">${r.bw} / ${nf(e.bw, 1)}</td></tr>`;
+      return `<tr${off ? ' style="color:var(--h-dim)"' : ""}><td class="nw">${esc(fill(t.team, { t: r.team }))}${off ? `<br><span class="hint2">${esc(why)}</span>` : ""}</td><td class="r nw">${nf(r.echt, 1)} ${esc(t.unit)}</td><td class="r nw">${nf(e.sim, 1)} ${esc(t.unit)}</td>
+        <td class="r nw">${nf(e.lo, 1)}–${nf(e.hi, 1)} · <span style="color:${e.drin ? "var(--h-good)" : "var(--h-bad)"}">${esc(e.drin ? t.inside : t.outside)}</span></td><td class="r nw">${gap(e.luecke)}</td><td class="r nw">${gap(f.luecke)}</td><td class="r nw">${gap(e.lueckeGleicheBw)}</td><td class="r nw">${r.bw} / ${nf(e.bw, 1)}</td></tr>`;
     }).join("");
     const ng = D.nichtGewertet || {}, ngN = Object.keys(ng).reduce((s, k) => s + ng[k], 0);
     const vars = { all, n: counted.length, teams: teamIds.length, runs, x: ngN, spread, near, bwSim: nf(E.bwSim, 1), bwReal: nf(E.bwEcht, 1), last: teamIds[teamIds.length - 1] || "", stand: D.stand ? new Date(D.stand + "T12:00:00").toLocaleDateString(de ? "de-DE" : "en-US", { day: "numeric", month: "long", year: "numeric" }) : "" };

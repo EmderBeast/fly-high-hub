@@ -49,7 +49,7 @@ body.pk-compact .pk-row.open > .pk-ln .pk-tags { display: none; }
 .pk-ms .good { color: #7ee2a0; }
 .pk-ms-c, .pk-ms-q { opacity: .92; }
 .pk-ms-r { margin-left: auto; display: inline-flex; align-items: baseline; gap: 6px; padding: 3px 10px; border-radius: 999px; background: rgba(255,255,255,.1); color: #fff; text-decoration: none; }
-.pk-ms-r b { font-size: 16px; }
+.pk-ms-r b { font-size: 16px; white-space: nowrap; }
 .pk-ms-r.pk-good b { color: #7ee2a0; } .pk-ms-r.pk-mid b { color: #ffd479; } .pk-ms-r.pk-bad b { color: #ff8f8f; }
 /* 24.12.2026: a fixed "Choose Spiker" or block leader (peak-choice.js) */
 .pk-ms-ch { min-height: 0; padding: 3px 0; border: 0; background: none; color: #ffd479; font: inherit; text-align: left; cursor: pointer; }

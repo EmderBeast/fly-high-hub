@@ -8,6 +8,10 @@ const NOTE = "erzeugt aus hub/tokens.json mit tools/design/build.cjs, nicht von 
 const keys = o => Object.keys(o).filter(k => k !== "_");
 const rgb = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16));
 const rgba = (h, a) => `rgba(${rgb(h).join(",")},${String(a).replace(/^0/, "")})`;
+// „Hell“ in den Seiten: Der Browser kehrt sie als Ganzes um (theme.css, filter: invert(1) hue-rotate(180deg)). um(x) rechnet genau das, und weil zweimal umkehren
+// wieder den Anfang ergibt, ist um(x) auch die Farbe, die ein Stylesheet nennen muss, damit x zu sehen ist
+const um = h => { const [r, g, b] = rgb(h).map(x => 255 - x);
+  return "#" + [[-.574, 1.43, .144], [.426, .43, .144], [.426, 1.43, -.856]].map(m => Math.max(0, Math.min(255, Math.round(m[0] * r + m[1] * g + m[2] * b))).toString(16).padStart(2, "0")).join(""); };
 
 function css() {
   const c = T.color, L = [];
@@ -24,12 +28,18 @@ function css() {
   L.push("}");
   // Die Hülle zeichnet "Hell" mit eigenen Farben (die Apps im Rahmen werden als Ganzes umgekehrt, siehe unten)
   L.push('html[data-hub-app="shell"][data-hub-theme="light"] {');
-  L.push("  " + keys(c).filter(k => c[k].light).map(k => `--h-${k}:${c[k].light};`).join(" ") + ` --h-sel-soft:${rgba(c.sel.light, .14)};`);
+  L.push("  " + keys(c).filter(k => c[k].light).map(k => `--h-${k}:${c[k].light};`).join(" ") + ` --h-sel-soft:${rgba(c.sel.light, .12)};`);
   L.push("}");
-  // andere Auswahlfarbe (Anpassen), in der hellen Hülle dunkler, damit sie auf Weiß lesbar bleibt
+  // Die Seiten im Rahmen: dieselben hellen Farben wie die Hülle, schon einmal umgekehrt. --h-echt kehrt ein Stück wieder zurück, damit es seine echten Farben behält
+  const innen = 'html[data-hub-theme="light"]:not([data-hub-app="shell"])';
+  L.push(innen + " {");
+  L.push("  " + keys(c).filter(k => c[k].light).map(k => `--h-${k}:${um(c[k].light)};`).join(" ") + ` --h-sel-soft:${rgba(um(c.sel.light), .12)}; --h-echt:invert(1) hue-rotate(180deg);`);
+  L.push("}");
+  // andere Auswahlfarbe (Anpassen), im Hellen dunkler, damit sie auf Weiß lesbar bleibt
   keys(T.accent).forEach(k => { const a = T.accent[k];
     L.push(`html[data-hub-acc="${k}"] { --h-sel:${a.v}; --h-sel-soft:${rgba(a.v, .17)}; }`);
-    L.push(`html[data-hub-app="shell"][data-hub-theme="light"][data-hub-acc="${k}"] { --h-sel:${a.light}; --h-sel-soft:${rgba(a.light, .14)}; }`); });
+    L.push(`html[data-hub-app="shell"][data-hub-theme="light"][data-hub-acc="${k}"] { --h-sel:${a.light}; --h-sel-soft:${rgba(a.light, .14)}; }`);
+    L.push(`${innen}[data-hub-acc="${k}"] { --h-sel:${um(a.light)}; --h-sel-soft:${rgba(um(a.light), .14)}; }`); });
   return L.join("\n");
 }
 function py() {
@@ -79,7 +89,7 @@ function themed() {
   return s.slice(0, i) + A + "\n" + css() + "\n" + s.slice(j);
 }
 const files = () => [["hub/theme.css", themed()], ["tools/design/out/hfh_tokens.py", py()], ["tools/design/out/HfhTokens.java", java()], ["tools/design/out/hfh_colors.xml", xml()]];
-module.exports = { T, files, css };
+module.exports = { T, files, css, um };
 if (require.main === module) {
   const check = process.argv.includes("--check"); let bad = 0;
   fs.mkdirSync(OUT, { recursive: true });

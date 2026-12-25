@@ -211,7 +211,9 @@ if (typeof window !== 'undefined' && typeof document !== 'undefined') (function 
   }
   // Nach dem Antippen neu zeichnen, ohne dass die Seite unter dem Finger wegrutscht
   function neu(A, sel) {
-    const q = () => document.querySelector(sel), vor = q() && q().getBoundingClientRect().top; A.again(); const n = q();
+    const q = () => document.querySelector(sel), vor = q() && q().getBoundingClientRect().top; A.again();
+    try { if (parent.HFHFrage) parent.HFHFrage.gleich(); } catch (e) {}   // „Hat dir das geholfen?“ steht über der Liste und gehört dazu, bevor gemessen wird (hub/erfolg.js)
+    const n = q();
     if (n) { if (vor != null) window.scrollBy(0, n.getBoundingClientRect().top - vor); n.focus({ preventScroll: true }); }
   }
   function click(A, e) {

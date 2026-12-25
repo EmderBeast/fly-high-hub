@@ -35,7 +35,7 @@ window.addEventListener('load',mk);
 window.addEventListener('storage',function(e){if(e.key===K)apply(e.newValue==='1')});
 })();
 </script><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1"><style>:root{color-scheme:light}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style><!-- peak-lader: von tools/peak-schlank.py aus tools/peak/lader.js eingesetzt -->
-<link rel="preload" as="style" href="/fonts/fonts.css"><link rel="preload" as="script" href="../wiki/lib/release.js"><link rel="preload" as="script" href="../wiki/lib/relorder.js"><link rel="preload" as="style" href="/hub/portrait.css?v=2"><link rel="preload" as="script" href="/hub/portrait.js?v=2"><link rel="preload" as="script" href="/hub/teamtested.js?v=1"><link rel="preload" as="script" href="/hub/wache.js?v=1"><link rel="preload" as="script" href="peak-mem-img.js"><link rel="preload" as="script" href="data/raw.e04387ab4b.js"><link rel="preload" as="script" href="data/meta.b971013a6b.js"><link rel="preload" as="style" href="peak-ui.css"><link rel="preload" as="script" href="peak-i18n-ui.js"><link rel="preload" as="script" href="peak-subs.js"><link rel="preload" as="script" href="peak-faces.js"><link rel="preload" as="script" href="peak-art.js"><link rel="preload" as="style" href="peak-lineup.css"><link rel="preload" as="script" href="peak-lineup.js"><link rel="preload" as="style" href="peak-bench.css"><link rel="preload" as="style" href="peak-team.css"><link rel="preload" as="script" href="peak-bench.js"><link rel="preload" as="script" href="peak-inv-i18n.js"><link rel="preload" as="script" href="peak-prof.js"><link rel="preload" as="script" href="peak-points.js"><link rel="preload" as="script" href="peak-choice.js"><link rel="preload" as="script" href="/hub/genau.js?v=1"><link rel="preload" as="script" href="peak-genau.js"><link rel="preload" as="style" href="peak-mobile.css"><link rel="preload" as="script" href="peak-bnav.js"><link rel="preload" as="script" href="peak-drag.js?v=1"><link rel="preload" as="script" href="peak-gear.js?v=2">
+<link rel="preload" as="style" href="/fonts/fonts.css"><link rel="preload" as="script" href="../wiki/lib/release.js"><link rel="preload" as="script" href="../wiki/lib/relorder.js"><link rel="preload" as="style" href="/hub/portrait.css?v=2"><link rel="preload" as="script" href="/hub/portrait.js?v=2"><link rel="preload" as="script" href="/hub/teamtested.js?v=1"><link rel="preload" as="script" href="/hub/wache.js?v=2"><link rel="preload" as="script" href="/hub/klar.js?v=1"><link rel="preload" as="script" href="peak-mem-img.js"><link rel="preload" as="script" href="data/raw.e04387ab4b.js"><link rel="preload" as="script" href="data/meta.b971013a6b.js"><link rel="preload" as="style" href="peak-ui.css"><link rel="preload" as="script" href="peak-i18n-ui.js"><link rel="preload" as="script" href="peak-subs.js"><link rel="preload" as="script" href="peak-faces.js"><link rel="preload" as="script" href="peak-art.js"><link rel="preload" as="style" href="peak-lineup.css"><link rel="preload" as="script" href="peak-lineup.js"><link rel="preload" as="style" href="peak-bench.css"><link rel="preload" as="style" href="peak-team.css"><link rel="preload" as="script" href="peak-bench.js"><link rel="preload" as="script" href="peak-inv-i18n.js"><link rel="preload" as="script" href="peak-prof.js"><link rel="preload" as="script" href="peak-points.js"><link rel="preload" as="script" href="peak-choice.js"><link rel="preload" as="script" href="/hub/genau.js?v=1"><link rel="preload" as="script" href="peak-genau.js"><link rel="preload" as="style" href="peak-mobile.css"><link rel="preload" as="script" href="peak-bnav.js"><link rel="preload" as="script" href="peak-drag.js?v=1"><link rel="preload" as="script" href="peak-gear.js?v=3">
 <script>/* Peak-Lader (23.12.2026): Die Seite lädt in Teilen. Quelle: tools/peak/lader.js, eingesetzt von tools/peak-schlank.py; hier nichts ändern.
  * Zuerst kommt nur, was der erste Blick braucht. Die Dateien der anderen Ansichten (TEILE) kommen mit ihrer Ansicht oder ihrem Knopf und,
  * wenn das Netz still ist, nacheinander im Leerlauf: so sind sie beim Tippen schon da und auch ohne Netz (sw.js merkt sich jede geladene
@@ -2169,7 +2169,7 @@ body {
 @media (prefers-reduced-motion: reduce) { .gb-set { transition: none; } .gb-set:hover { transform: none; } }
 </style>
 <link rel="stylesheet" data-href="peak-rest.css"><link rel="stylesheet" data-href="peak-play.css">
-<script src="../wiki/lib/release.js"></script><script src="../wiki/lib/relorder.js"></script><link rel="stylesheet" href="/hub/portrait.css?v=2"><script src="/hub/portrait.js?v=2"></script><script src="/hub/teamtested.js?v=1"></script><script src="/hub/wache.js?v=1"></script><!-- 17.12.2026: round portraits like the game -->
+<script src="../wiki/lib/release.js"></script><script src="../wiki/lib/relorder.js"></script><link rel="stylesheet" href="/hub/portrait.css?v=2"><script src="/hub/portrait.js?v=2"></script><script src="/hub/teamtested.js?v=1"></script><script src="/hub/wache.js?v=2"></script><script src="/hub/klar.js?v=1"></script><!-- 17.12.2026: round portraits like the game -->
 <div class="app" id="app" data-tab="pk-meta">
   <nav class="snav" id="snav" aria-label="Bereiche"></nav>
   <div class="navshade" id="navShade" hidden></div>
@@ -5633,17 +5633,64 @@ HFH.loadData = function (D) {
   D.bondById = {}; for (const b of D.bonds) D.bondById[b.id] = b;
   HFH.DATA = D; return D;
 };
-// release order of SP characters (JP/TW). Global is up to Yaku (Fireworks Festival) (23.12.2026). Fixed here on purpose, the CC page moves on by date.
+// release order of SP characters (JP/TW). Global data state: up to Yaku (Fireworks Festival) (23.12.2026); on the page it moves on by date (below).
 HFH.SP_ORDER = [5001, 5003, 5101, 5102, 5201, 5202, 5203, 5301, 5302, 5401, 5402, 5501, 5502, 5503, 5504, 5601, 5602, 5603, 5701, 5702, 5801, 5802, 5004, 5005, 5901, 5902, 5903, 5103, 5104, 5204, 5205, 5206, 5303, 5304, 5305, 5306, 6001, 6002, 5505, 5506, 5507, 6101, 6102, 5604, 5605, 5703, 5704];
 HFH.GLOBAL_LAST = 5303;
-// 24.12.2026: what Global does not have either: cards without SP and coaches, the same lists as in sim/core/src/data_index.js (tools/cc/nur-global-test.cjs compares them)
+// 4.63.294 (10.12.2026): on the page, Global moves forward on its own along the release plan of the wiki. The hub loads
+// wiki/lib/release.js (window.HFH_REL, made from the game tables cardlotteryconfig/lotterypoolconfig) before this script; every SP
+// character whose first Global banner has started counts as released, and HFH.GLOBAL_LAST becomes the last of them in
+// HFH.SP_ORDER. Banner times are in UTC (the tables' clock, Berlin = +1 h). Without the wiki file (the CC page on its own) the dates
+// below are used, as known from the release plan of 26.11.2026. HFH.GLOBAL_LAST never goes below the value above (the state the
+// team search and the "Soon in Global" data were computed for: HFH.GLOBAL_LAST_DATA). Node (tools, team search) keeps that value,
+// so their results do not depend on the day they run.
+HFH.GLOBAL_LAST_DATA = HFH.GLOBAL_LAST;
+// 24.12.2026: a card without SP can be missing in Global as well. Takeru Nakashima (UR, 2301) never had a Global banner (wiki/lib/release.js: five in Japan, and Global's "Ultra Select Recruit"
+// has the other eleven UR), so he, his memory and the collection bond he shares with Hinata (Jazz) count as Japan only until the plan has a Global banner with him that has started.
+// The same for the two coaches Global's tables do not have (Norimune Kurosu 7, Ittetsu Takeda 8, as HFH_COACH_JP in the wiki); nothing moves them on, take them off by hand.
 HFH.GL_MISSING = {2301: 1};
 HFH.GL_MISSING_COACH = {7: 1, 8: 1};
+HFH.GL_RELEASE = {5205: '2026-12-09T06:00', 5206: '2026-12-23T06:00', 5303: '2026-12-23T06:00', 5304: '2027-01-06T06:00'};
+// start of the first Global banner of every SP character: from the wiki's release plan when there is one, else HFH.GL_RELEASE
+HFH.glReleaseDates = function (rel) {
+  const out = Object.assign({}, HFH.GL_RELEASE);
+  if (rel && Array.isArray(rel.gl)) {
+    const sp = new Set(HFH.SP_ORDER), first = {};
+    for (const b of rel.gl) for (const id of b.c || []) if (sp.has(id) && b.s && (!first[id] || b.s < first[id])) first[id] = b.s;
+    for (const c of rel.chars || []) if (sp.has(c.id) && c.gl && !first[c.id]) first[c.id] = c.gl + 'T06:00';
+    Object.assign(out, first);
+  }
+  return out;
+};
+const started = (s, t) => !!s && Date.parse(s.length <= 10 ? s + 'T06:00Z' : s + 'Z') <= t;
+// the last SP character (in HFH.SP_ORDER) that is out in Global at the time t (ms), never before HFH.GLOBAL_LAST_DATA
+HFH.globalLastAt = function (t, rel) {
+  const dates = HFH.glReleaseDates(rel), ORDER = HFH.SP_ORDER;
+  let k = ORDER.indexOf(HFH.GLOBAL_LAST_DATA);
+  ORDER.forEach((id, i) => { if (i > k && started(dates[id], t)) k = i; });
+  return ORDER[Math.max(0, k)];
+};
+// the cards Global still misses at the time t (ms) although HFH.GLOBAL_LAST is further on: those of HFH.GL_MISSING, and every SP character
+// a later one has overtaken. Global does not always keep to the order of Japan (Kageyama (Jazz) came two weeks before Hinata (Jazz)).
+// Up to the data state (HFH.GLOBAL_LAST_DATA) only a card counts as overtaken whose first Global banner is known and still ahead
+HFH.glMissingAt = function (t, rel) {
+  const out = Object.assign({}, HFH.GL_MISSING), dates = HFH.glReleaseDates(rel), ORDER = HFH.SP_ORDER;
+  for (const b of (rel && rel.gl) || []) if (b.s && Date.parse(b.s + 'Z') <= t) for (const id of b.c || []) delete out[id];
+  const k = ORDER.indexOf(HFH.GLOBAL_LAST_DATA), on = ORDER.map(id => started(dates[id], t)), n = on.lastIndexOf(true);
+  ORDER.forEach((id, i) => { if (i < n && !on[i] && (dates[id] || i > k)) out[id] = 1; });
+  return out;
+};
+if (typeof document !== 'undefined') {
+  // ?gldate=2027-01-10 shows the page as on that day (to check the step ahead of time)
+  let t = Date.now();
+  try { const q = new URLSearchParams(location.search).get('gldate'); if (q && !isNaN(Date.parse(q))) t = Date.parse(q); } catch (e) {}
+  try { HFH.GLOBAL_LAST = HFH.globalLastAt(t, root.HFH_REL); HFH.GL_MISSING = HFH.glMissingAt(t, root.HFH_REL); } catch (e) {}
+  HFH.GLOBAL_FROM_PLAN = !!(root.HFH_REL && root.HFH_REL.gl);
+}
 // order of the player bank on hfh-builder (all 163 cards, with 'Load Low Rarity Players' on), read on 30.10.2026
 HFH.BUILDER_ORDER = [5001,5003,5101,5102,5201,5202,5203,5301,5302,5401,5402,5501,5502,5503,5504,5601,5602,5603,5701,5702,5801,5802,5004,5005,5901,5902,5903,5103,5104,5204,5205,5206,5303,5304,5305,5306,6001,6002,5505,5506,5507,6101,6102,5604,5605,5703,5704,2301,1601,1301,1201,1704,2707,2711,2605,2606,2510,2513,1109,1110,1139,1101,1103,1104,1105,1111,1605,1608,1610,1603,1604,1614,1231,1204,1216,1305,1331,1303,1311,1507,1506,1527,1503,1705,1707,1711,1702,2201,2701,2710,2704,2715,2705,1140,1131,1102,1133,1134,1135,1141,1112,1106,1234,1202,1203,1206,1207,1212,1213,1246,1335,1333,1341,1304,1302,1306,1307,1309,1537,1536,1557,1501,1502,1533,1512,1612,1703,2203,2204,2702,3202,1142,1136,1107,1108,1312,1513,1508,1511,1712,2202,2207,2205,2211,2713,2714,1404,1401,1403,1405,1409,1410,1412,2001,2021,3101,3205,3206,3106,3105,3103,3104,3102,3201,3210,3203,3212];
 // 17.12.2026: characters with a banner date re-sorted by release (Global first by Global date, then JP-only by JP date), wiki/lib/relorder.js
 if (typeof window !== 'undefined' && window.hfhRelOrder) HFH.BUILDER_ORDER = window.hfhRelOrder(HFH.BUILDER_ORDER);
-HFH.isGlobal = function (id) { const i = HFH.SP_ORDER.indexOf(id); if (i < 0) return !HFH.GL_MISSING[id]; return i <= HFH.SP_ORDER.indexOf(HFH.GLOBAL_LAST); };
+HFH.isGlobal = function (id) { return !(HFH.GL_MISSING && HFH.GL_MISSING[id]) && HFH.SP_ORDER.indexOf(id) <= HFH.SP_ORDER.indexOf(HFH.GLOBAL_LAST); };
 // 4.63.245 (26.11.2026): values per game version. The JP update of 26.11.2026 changed cards that Global already has; Global
 // (1.1.9) still has the old values. data/hfh_data.json carries the Global values of those cards, HFH.JP_VALUES the JP ones
 // (skill params per slot, training steps of +280 instead of +250). Cards Global does not have yet carry their JP values in the data.
@@ -11083,7 +11130,6 @@ const PAT = [
   [/^(.+) \(geändert\)$/, (m, a) => `${tr(a)} (changed)`],
   [/^(.+) \(importiert\)$/, (m, a) => `${tr(a)} (imported)`],
   [/^(.+) \(Link\)$/, (m, a) => `${tr(a)} (Link)`],
-  [/^Das hat nicht geklappt: (.*)$/, (m, a) => `That did not work: ${tr(a)}`],
   [/^(Lineup Specialty|Gegner|Herausforderer): (\w+)$/, (m, a, b) => `${a === 'Gegner' ? 'Opponent' : a === 'Herausforderer' ? 'Challenger' : a}: ${b === 'Keine' ? 'None' : b}`],
   [/^Herausforderer$/, () => 'Challenger'],
   [/^Position (\d): (.+), tauschen$/, (m, a, b) => `Position ${a}: ${b}, swap`],
@@ -11104,7 +11150,6 @@ Object.assign(EN, {'Rating (geschätzt)': 'Rating (estimated)', 'Eigenes Team': 
 PAT.push(
   [/^(Dein Team|Gegner), Blick vom Netz: hinten (.+), vorne (.+)$/, (m, a, b, c) => `${a === 'Gegner' ? 'Opponent' : 'Your team'}, view from the net: back ${b}, front ${c}`],
   [/^Kein Team im Text gefunden\. Im CC-Simulator: Speichern → Export \/ Import → Kopieren\.$/, () => 'No team found in the text. In the CC-Simulator: Save → Export / Import → Copy.'],
-  [/^Fehler in der Simulation: (.*)$/, (m, a) => `Error in the simulation: ${a}`],
   [/^(\d+(?:,\d+)?) Mio\.$/, (m, a) => `${a.replace(',', '.')} M`],
   [/^(\d+) Tsd\.$/, (m, a) => `${a} k`]
 );
@@ -11529,6 +11574,19 @@ body.pk-botwait .botbox > .warn { visibility: hidden; }</style>
 'use strict';
 const D = HFH.loadData(window.HFH_RAW);
 const META = window.PEAK_META;
+// Which meta teams count for Global (c.global) was written on the day of the calculation (tools/peak/global.cjs). Global moves on with the release plan (HFH.GLOBAL_LAST), so a team whose
+// players (start, subs, libero) and coach are all out by now counts as well, the same rule as there. A card on its bench that Global still lacks stays out of the Global version of the team.
+// The value comes from matches with the Japanese values and the whole bench until the table is played again, and the row says so (c.glNew: the missing cards, see glNewLine).
+// The other way round a card can be missing that counted as out on that day, when a later one has overtaken it (HFH.glMissingAt): until it is there its teams stand under Japan only, and
+// a team that has it on the bench without playing it goes without it in Global
+for (const c of [...META.atk, ...META.def]) {
+  const T = !c.hist && c.team; if (!T || !T.slots) continue;
+  const out = !HFH.GL_MISSING_COACH[c.coach] && [...Object.values(T.slots).map(p => p.id), c.li, ...(T.subs || []).map(x => x.in)].every(id => !id || HFH.isGlobal(+id));
+  if (!out) { c.global = false; continue; }
+  const lack = (T.bench || []).filter(p => p && !HFH.isGlobal(+p.id)).map(p => +p.id);
+  if (!c.global) { c.global = true; c.glNew = lack; }
+  if (lack.length) { const gl = Object.assign({}, T, {bench: T.bench.filter(p => !p || HFH.isGlobal(+p.id))}); Object.defineProperty(c, 'team', {get: () => S.pool === 'japan' ? T : gl}); }
+}
 const CHEER = HFH.cheerTeam(HFH.cheerMax());   // every cheer at 6 stars for both teams (26.11.2026: no account data in the page)
 const $ = s => document.querySelector(s);
 const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]));
@@ -11842,10 +11900,11 @@ function teamRow(c, w, k, label, btn, w1) {
     : `<div class="pk-bs">${body}</div>`;
   // 08.12.2026: compact view (one row per team: faces, specialty, rating; a tap opens the court)
   const cf = `<button type="button" class="pk-cf" aria-expanded="false" title="Spielfeld zeigen"><span class="pk-cfh">${ids.map(id => headOf(subIn[id] || id)).join('')}${c.li ? `<span class="pk-cfl">${headOf(c.li)}</span>` : ''}</span>${tags}<span class="pk-cfa" aria-hidden="true">▾</span></button>`;
-  return `<div class="pk-row pk-t${k === 0 ? ' top' : ''}" data-mukey="${muKey(c)}"><div class="pk-th"><span class="pk-rk">${k + 1}</span>
+  return `<div class="pk-row pk-t${k === 0 ? ' top' : ''}" data-mukey="${muKey(c)}" data-srv="${S.pool}"><div class="pk-th"><span class="pk-rk">${k + 1}</span>
       <div class="pk-wr"><b>${pct(w)}</b><small><span>${label}</span>${k && w1 != null ? PG.near(w1, w) : ''}</small><span class="pk-bar"><i style="width:${Math.round(w * 100)}%"></i></span></div>${btn}</div>
-    ${cf}<div class="pk-ln">${line}${tags}</div>${spikerLine(c, w)}${muBox(c)}${whyBox(c)}${HFH.teamTestedHtml ? HFH.teamTestedHtml(c.team, {lang: S.lang, mode: 'peak', srv: S.pool === 'japan' ? 'jp' : 'gl', cls: 'ttd-pk'}) : ''}</div>`;
+    ${cf}<div class="pk-ln">${line}${tags}</div>${spikerLine(c, w)}${glNewLine(c)}${muBox(c)}${whyBox(c)}${HFH.teamTestedHtml ? HFH.teamTestedHtml(c.team, {lang: S.lang, mode: 'peak', srv: S.pool === 'japan' ? 'jp' : 'gl', cls: 'ttd-pk'}) : ''}</div>`;
 }
+const glNewLine = c => c.glNew && S.pool === 'global' ? `<p class="pk-cs" data-noi18n>${esc(PG.t(c.glNew.length ? 'glNewBank' : 'glNew', {x: c.glNew.map(short).join(', ')}))}</p>` : '';
 // „Choose Spiker“ (24.12.2026): in the attack you choose who spikes. For these teams the same player every time is measurably best, so their value is only
 // true with that choice; beside it stands what the team wins on Auto (every pairing played a second time, see tools/peak/metares12.js)
 function spikerLine(c, w) {
@@ -11950,28 +12009,31 @@ function muBox(c) {
   const note = PG.t(isA ? 'pairAtk' : 'pairDef', {n: field.length, pool: S.pool === 'japan' ? HFH.peakTr('Japan', S.lang) : 'Global', m: n, x: PG.pair(n)});
   return `<div class="pk-mu" data-noi18n>${row('good', '💪', esc(PG.t('good')), good, true, none('noGood', desc[0], true))}${row('bad', '⚠️', esc(PG.t('bad')), bad, false, none('noBad', asc[0], false))}<small class="pk-mux">${esc(note)}</small></div>`;
 }
+// the box belongs to the server of its row: in the window under "Top Teams" that can be the other one than the switch above (24.12.2026)
+const whyId = (srv, key) => [S.lang, srv, key].join('|');
 function whyBox(c) {
-  const de = S.lang === 'de', key = muKey(c), w = WHY.get(key);
-  return `<details class="pk-why" data-why="${key}" data-noi18n><summary>${de ? 'Warum ist das Team stark?' : 'Why is this team strong?'}</summary><p class="pk-whyc"><b class="pk-whyk">${de ? 'Wer trägt das Team' : 'Who carries the team'}</b> <span>${w ? w : (de ? 'wird gemessen …' : 'measuring …')}</span></p></details>`;
+  const de = S.lang === 'de', key = muKey(c), w = WHY.get(whyId(S.pool, key));
+  return `<details class="pk-why" data-why="${key}" data-srv="${S.pool}" data-noi18n><summary>${de ? 'Warum ist das Team stark?' : 'Why is this team strong?'}</summary><p class="pk-whyc"><b class="pk-whyk">${de ? 'Wer trägt das Team' : 'Who carries the team'}</b> <span>${w ? w : (de ? 'wird gemessen …' : 'measuring …')}</span></p></details>`;
 }
 const whyTeam = key => (key[0] === 'a' ? META.atk : META.def)[+key.slice(1)];
 // the text itself comes when the box opens (24.12.2026): written for all teams at once it took a quarter of the drawing time of this page
 function whyFill(el) {
   const c = whyTeam(el.dataset.why), de = S.lang === 'de'; if (!c || el.dataset.da) return; el.dataset.da = '1';
   const H = {mem: 'Memories', plan: de ? 'Spielidee' : 'Game plan', chem: de ? 'Chemie' : 'Chemistry', rot: de ? 'Aufstellung und Rotation' : 'Lineup and rotation', pot: de ? 'Potentials: warum dieses Set' : 'Potentials: why this set', coach: 'Coach', bond: 'Bonds'};
-  let body; try { body = whyText(c).map(([k, t]) => ['mem', 'pot', 'coach', 'bond'].includes(k) ? `<div><b class="pk-whyk">${H[k]}</b>${t}</div>` : `<p><b class="pk-whyk">${H[k]}</b> ${t}</p>`).join(''); } catch (e) { body = ''; }
+  let body; try { body = onServer(el.dataset.srv, () => whyText(c)).map(([k, t]) => ['mem', 'pot', 'coach', 'bond'].includes(k) ? `<div><b class="pk-whyk">${H[k]}</b>${t}</div>` : `<p><b class="pk-whyk">${H[k]}</b> ${t}</p>`).join(''); } catch (e) { body = ''; }
   el.firstElementChild.insertAdjacentHTML('afterend', body);
 }
 async function whyMeasure(el) {
-  const key = el.dataset.why, isA = key[0] === 'a', c = whyTeam(key), de = S.lang === 'de'; if (!c || WHY.has(key)) return;
-  WHY.set(key, de ? 'wird gemessen …' : 'measuring …');
-  const rk = ranking(), T = withCheer(c.team), opps = (isA ? rk.def : rk.atk).slice(0, 3).map(x => withCheer((isA ? META.def[x.j] : META.atk[x.i]).team));
+  const key = el.dataset.why, srv = el.dataset.srv, id = whyId(srv, key), isA = key[0] === 'a', c = whyTeam(key), de = S.lang === 'de'; if (!c || WHY.has(id)) return;
+  WHY.set(id, de ? 'wird gemessen …' : 'measuring …');
+  const {T, opps, rules} = onServer(srv, () => { const rk = ranking(); return {T: withCheer(c.team), opps: (isA ? rk.def : rk.atk).slice(0, 3).map(x => withCheer((isA ? META.def[x.j] : META.atk[x.i]).team)), rules: rulesNow()}; });
   const tot = {};
-  for (const o of opps) { const a = isA ? await series(T, o, 6, rulesNow(), 1000) : await series(o, T, 6, rulesNow(), 1000); for (const [id, v] of Object.entries(isA ? a.perA : a.perB)) tot[id] = (tot[id] || 0) + (v.power || 0); }
+  for (const o of opps) { const a = isA ? await series(T, o, 6, rules, 1000) : await series(o, T, 6, rules, 1000); if (!a) return void WHY.delete(id); for (const [id, v] of Object.entries(isA ? a.perA : a.perB)) tot[id] = (tot[id] || 0) + (v.power || 0); }
   const sum = Object.values(tot).reduce((a, b) => a + b, 0) || 1, top = Object.entries(tot).sort((a, b) => b[1] - a[1]).slice(0, 3);
   const txt = top.map(([id, v]) => `${esc(short(+id))} ${Math.round(v / sum * 100)} %`).join(' · ') + (de ? ' (Anteil an der Leistung des Teams, 18 Matches gegen die Top 3)' : ' (share of the team’s power, 18 matches vs the top 3)');
-  WHY.set(key, txt); document.querySelectorAll(`[data-why="${key}"] .pk-whyc span`).forEach(s => { s.textContent = txt; });
+  WHY.set(id, txt); document.querySelectorAll(`[data-why="${key}"][data-srv="${srv}"] .pk-whyc span`).forEach(s => { s.textContent = txt; });
 }
+const bindWhy = root => root.querySelectorAll('details.pk-why').forEach(d => { d.firstElementChild.addEventListener('click', () => whyFill(d)); d.addEventListener('toggle', () => { if (d.open) { whyFill(d); whyMeasure(d); } }); });
 // 08.12.2026: from when the meta and the tier list are and with which engine they were computed (top of the meta page)
 function standLine() {
   const de = S.lang === 'de', d = String(META.date || ''), dd = /^\d{4}-\d\d-\d\d$/.test(d) ? d.split('-').reverse().join('.') : d, T = HFH.PEAK_TIER;
@@ -12140,9 +12202,9 @@ function bestOn(mode, pool, spec) {
 const bestName = B => `Top ${B.mode === 'atk' ? 'Angriff' : 'Verteidigung'} · ${B.pool === 'japan' ? 'JP' : 'Global'} · ${SPEC_DE[B.spec]}`;
 const accTeam = k => { const v = store.get(k, null), t = v && cleanTeam(v.t); return t ? {t, n: cleanName(v.n)} : null; };
 function loadBest() {
-  const B = S.best, r = bestFor(B.mode, B.pool, B.spec), am = accTeam('mine'), ao = accTeam('opp');
-  if (B.mode === 'atk') { if (r) { S.mine = withCheer(r.c.team); S.mineName = bestName(B); } if (ao) { S.opp = ao.t; S.oppName = ao.n; } S.side = 'mine'; }
-  else { if (r) { S.opp = withCheer(r.c.team); S.oppName = bestName(B); } if (am) { S.mine = am.t; S.mineName = am.n; } S.side = 'opp'; }
+  const B = S.best, r = bestFor(B.mode, B.pool, B.spec), T = r && onServer(B.pool, () => withCheer(r.c.team)), am = accTeam('mine'), ao = accTeam('opp');
+  if (B.mode === 'atk') { if (r) { S.mine = T; S.mineName = bestName(B); } if (ao) { S.opp = ao.t; S.oppName = ao.n; } S.side = 'mine'; }
+  else { if (r) { S.opp = T; S.oppName = bestName(B); } if (am) { S.mine = am.t; S.mineName = am.n; } S.side = 'opp'; }
   S.result = null;
 }
 function profSwitch(p) {
@@ -12183,7 +12245,9 @@ function openBestWhy(key) {
   const [pool, spec] = key.split(':'), B = Object.assign({}, S.best, {pool, spec}), r = bestFor(B.mode, pool, spec); if (!r) return;
   openWin('bwhy', bestName(B), `<div class="pk-list">${onServer(pool, () => teamRow(r.c, r.w, 0, B.mode === 'atk' ? 'Siege' : 'gehalten', ''))}</div>
     <p class="hint basic"><span>${B.mode === 'atk' ? 'Siegquote gegen alle Meta-Verteidigungen' : 'Gehaltene Meta-Angriffe'}:</span> <b data-noi18n>${pct(r.w)}</b> · ${HG.html.rate({n: r.n * META.seeds, pm: PG.RANK_PM})}</p>
-    <p class="hint basic"><span>Gegner</span> <b data-noi18n>${r.n}</b> · <span>Teams mit dieser Specialty</span> <b data-noi18n>${r.of}</b></p>`, null, `[data-bwhy="${key}"]`);
+    <p class="hint basic"><span>Gegner</span> <b data-noi18n>${r.n}</b> · <span>Teams mit dieser Specialty</span> <b data-noi18n>${r.of}</b></p>`, w => { bindWhy(w);
+    // an opponent is a button that leads to his card in the list. For a team of the other server there is no such list on the page: the server above belongs to your own team and stays
+    if (pool !== S.pool) w.querySelectorAll('[data-mujump]').forEach(b => { const x = document.createElement('span'); x.className = b.className; x.title = b.title; x.innerHTML = b.innerHTML; b.replaceWith(x); }); }, `[data-bwhy="${key}"]`);
 }
 // peak-schlank: ein Fenster oder das spielbare Match braucht einen Teil, der noch nicht da ist: solange Lade-Zustand im Fenster
 function mitWarten(hol, title, fn, from) { let w; openWin('laden', title, '<div></div>', g => { w = g.querySelector('.gw-body').firstChild; }, from); HFH.warteAuf(w, S.lang, hol, () => { closeModal(); fn(); }); }
@@ -12291,7 +12355,7 @@ function openSpecWin(which) {
 function startMatch() {
   if (!S.mine || !S.opp) return;
   let r; try { r = new HFH.PvP(D, engineTeam(S.mine), S.opp, rulesNow(), 1 + Math.floor(Math.random() * 1e6), {log: true}).run(); }
-  catch (e) { toast('Fehler in der Simulation', e.message); return; }
+  catch (e) { toast('Fehler in der Simulation', HFHKlar(e)); return; }
   const faces = T => [1, 2, 3, 4, 5, 6].map(i => T.slots[i] ? headOf(T.slots[i].id) : '').join('');
   openWin('play', 'Match', `<div class="pk-sb ${r.win ? 'win' : 'loss'}"><div class="pk-sbt"><span class="pk-vs-f">${faces(S.mine)}</span><small>Du</small></div>
       <b class="pk-sbs" data-noi18n>${r.score[0]} : ${r.score[1]}</b><div class="pk-sbt"><span class="pk-vs-f">${faces(S.opp)}</span><small>Gegner</small></div></div>
@@ -12642,9 +12706,10 @@ function cleanTeam(T) {
   X.libero = one(X.libero); X.bench = (Array.isArray(X.bench) ? X.bench : []).map(one).filter(Boolean).slice(0, 6); X.cheer = CHEER;
   return X;
 }
+const KEIN_TEAM = 'Kein Team im Text gefunden. Im CC-Simulator: Speichern → Export / Import → Kopieren.';
 function fromCC(o) {
   const T = cleanTeam(o && (o.team || o));
-  if (!T) throw new Error('Kein Team im Text gefunden. Im CC-Simulator: Speichern → Export / Import → Kopieren.');
+  if (!T) throw new Error(KEIN_TEAM);
   const coach = T.coach && T.coach.id ? {id: +T.coach.id, lv: +T.coach.lv || 3, level: HFH.coachLevel(T.coach), basic: +T.coach.basic || null, pas: (T.coach.pas || []).map(x => x ? {pos: x.pos, t: x.t, v: x.v} : null), target: T.coach.target || 'random'} : null;
   return {slots: T.slots, libero: T.libero || null, bench: (T.bench || []).filter(Boolean), liberoFor: T.liberoFor || 'MB', setterSlot: 'auto', attackPolicy: T.attackPolicy,
     priority: (T.priority || []).filter(Boolean).map(Number), opening: (T.opening || []).slice(0, 5).map(id => id ? +id : null),
@@ -12693,14 +12758,14 @@ function openIO() {
   HFH.peakI18n($('#pmodal'), S.lang);
   $('#ioX').addEventListener('click', () => closeModal());
   $('#ioLoad').addEventListener('click', () => {
-    try { takeTeam(which, JSON.parse($('#ioText').value), 'Eigenes Team', ' (importiert)'); closeModal(); toast(which === 'opp' ? 'Gegner geladen' : 'Team geladen', nameTr(S[which === 'mine' ? 'mineName' : 'oppName']), undoAct()); }
-    catch (e) { $('#ioMsg').textContent = HFH.peakTr('Das hat nicht geklappt: ' + e.message, S.lang); }
+    try { takeTeam(which, HFHKlar.lies($('#ioText').value), 'Eigenes Team', ' (importiert)'); closeModal(); toast(which === 'opp' ? 'Gegner geladen' : 'Team geladen', nameTr(S[which === 'mine' ? 'mineName' : 'oppName']), undoAct()); }
+    catch (e) { $('#ioMsg').textContent = HFH.peakTr(HFHKlar(e, {datei: KEIN_TEAM}), S.lang); }
   });
   $('#ioLink').addEventListener('click', async () => { const done = m => { $('#ioMsg').textContent = HFH.peakTr(m, S.lang); };
     try { const url = await teamLink({name: which === 'mine' ? S.mineName : S.oppName, side: which, team: t});
       $('#ioText').value = url; $('#ioText').select();
       try { await navigator.clipboard.writeText(url); done('Link kopiert. Wer ihn öffnet, hat dein Team in der Aufstellung.'); } catch (e) { done('Text ist markiert: mit Strg+C kopieren.'); } }
-    catch (e) { done('Das hat nicht geklappt: ' + e.message); } });
+    catch (e) { done(HFHKlar(e)); } });
   $('#ioCopy').addEventListener('click', () => { const ta = $('#ioText'); ta.select(); const done = m => { $('#ioMsg').textContent = HFH.peakTr(m, S.lang); }; try { navigator.clipboard.writeText(ta.value).then(() => done('Kopiert.'), () => done('Text ist markiert: mit Strg+C kopieren.')); } catch (e) { done('Text ist markiert: mit Strg+C kopieren.'); } });
 }
 
@@ -12756,8 +12821,8 @@ async function runMatch() {
   setBusy(false);
   if (!err && !r) { S.result = null; render(); return toast('Abgebrochen.'); }
   if (!err && simKey() !== key) { S.result = null; render(); return toast(HFH.peakTr('Team geändert: bitte neu simulieren.', S.lang)); }
-  S.result = r; render();
-  if (err) { const r = $('#results'); if (r) r.innerHTML = `<div class="panel"><p class="warn">${esc(HFH.peakTr('Fehler in der Simulation: ' + err.message, S.lang))}</p></div>`; }
+  S.result = r; render(); if (r && window.parent !== window) try { const w = window.parent.HFHWin; if (w) w('peak', '.pk-ms', 1); } catch (e) { /* nicht im Hub */ }   // hub/shell.js: erstes Ergebnis
+  if (err) { const r = $('#results'); if (r) r.innerHTML = `<div class="panel"><p class="warn">${esc(HFHKlar(err))}</p></div>`; }
 }
 
 // ------------------------------------------------------------- improvement search
@@ -12765,7 +12830,7 @@ function betterHtml() {
   if (S.imp && S.imp.key && S.imp.key !== simKey()) S.imp = null;
   const R = S.imp;
   const rows = R && R.good.length ? `<div class="imp-list">${R.good.map((r, i) => `<div class="imp-row"><span class="imp-cat">${r.slot === 'li' ? 'Libero' : /^b/.test(r.slot) ? 'Bank' : 'Pos ' + r.slot}</span><span class="imp-d">${pchip(r.out)} → ${pchip(r.id)}</span><span class="imp-gain">+${r.p.toLocaleString(HFH.LOC(), {minimumFractionDigits: 2, maximumFractionDigits: 2})} (±${lossPm(r.pse)}) Punkte pro Satz · ${pct(R.base)} → ${pct(r.w)}</span><button type="button" class="btn small" data-take="${i}" ${r.taken ? 'disabled' : ''}>${r.taken ? 'Übernommen' : 'Übernehmen'}</button></div>`).join('')}</div>`
-    : R ? R.err ? `<p class="warn">${esc(HFH.peakTr('Fehler in der Simulation: ' + R.err, S.lang))}</p>` : '<p class="muted">Kein einzelner Tausch macht das Team sicher besser.</p>' : '<p class="muted">Noch nicht gestartet. Bei vielen Kandidaten dauert das mehrere Minuten.</p>';
+    : R ? R.err ? `<p class="warn">${esc(R.err)}</p>` : '<p class="muted">Kein einzelner Tausch macht das Team sicher besser.</p>' : '<p class="muted">Noch nicht gestartet. Bei vielen Kandidaten dauert das mehrere Minuten.</p>';
   return `<div class="pk-page"><div class="panel" id="imp"><h2>Team verbessern</h2>
     <p class="hint basic adv-only">Die Seite tauscht nacheinander jeden deiner Startspieler und den Libero gegen jeden passenden Spieler der gleichen Position aus den Meta-Teams (gleicher Server, keine doppelten Charaktere). Jeder Tausch spielt dieselben 30 Matches pro Gegner.</p>
     <p class="hint basic">Die besten acht spielen danach noch einmal 300 frische Matches. Gezeigt wird nur, was auch dort klar besser ist.</p>
@@ -12809,7 +12874,7 @@ async function improve() {
     res.sort((a, b) => b.d1 - a.d1); const best = res.filter(r => r.d1 > 0).slice(0, KEEP), b2 = await evalTeam(T, n2, 9e6), good = [];
     for (const t of best) { const e = await evalTeam(swapped(t), n2, 9e6), p = diff(e.d, b2.d), w = diff(e.w, b2.w); if (p.m >= .1 && p.m > 2.3 * p.se) good.push(Object.assign(t, {p: p.m, pse: p.se, d: w.m, w: mean(e.w)})); }
     S.imp = simKey() === key ? {base: mean(b2.w), top, src, key, tries: tries.length, n2: n2 * field.length, good: good.sort((a, b) => b.p - a.p)} : null;
-  } catch (e) { S.imp = cut ? null : {err: e.message, good: [], base: 0, tries: 0}; }
+  } catch (e) { S.imp = cut ? null : {err: HFHKlar(e), good: [], base: 0, tries: 0}; }
   setBusy(false); render(); if (cut) toast('Abgebrochen.');
 }
 
@@ -12940,7 +13005,7 @@ async function runCoach() {
     for (let k = 0; k < steps.length; k++) { const s = await aiEval(steps[k].team, mode, field, E.f, 120000); steps[k].s = s; if (s > bs + 0.01) { bi = k; bs = s; } }
     const kept = steps.slice(0, bi + 1);
     A.res = {mode, field: mode === 'def' ? 'atk5' : A.field, before, after: bs, steps: kept, dropped: steps.length - kept.length, team: bi >= 0 ? steps[bi].team : start, n: E.f};
-  } catch (e) { if (e.message !== 'stop') A.err = e.message; else A.res = steps.length ? {mode, field: mode === 'def' ? 'atk5' : A.field, before: null, after: null, steps, team: cur, n: 0, stopped: true} : null; A.cancelled = !steps.length; }
+  } catch (e) { if (e.message !== 'stop') A.err = HFHKlar(e); else A.res = steps.length ? {mode, field: mode === 'def' ? 'atk5' : A.field, before: null, after: null, steps, team: cur, n: 0, stopped: true} : null; A.cancelled = !steps.length; }
   A.status = ''; A.stop = false; setBusy(false); render();
 }
 function aiStepHtml(x) {
@@ -12974,7 +13039,7 @@ function coachHtml() {
     ? 'Verteidigung: Dein Team wird als gespeicherte Verteidigung aufgestellt. Wie im Spiel gibt es keinen Wechsel-Plan; der Auto-Wechsel bleibt, wie du ihn eingestellt hast. Der Coach probiert andere Spieler auf jeder Position, für welche Position der Libero einspringt und die Aufschlag-Voreinstellung, gegen die Top 5 Angriffsteams mit ihren Wechseln.'
     : 'Angriff: Dein Team fordert heraus und darf wechseln, höchstens 4 Mal. Der Coach probiert andere Spieler auf jeder Position, für welche Position der Libero einspringt, einen Wechsel-Plan mit bis zu 4 Wechseln (wer raus, wer rein, nach welchem Ballwechsel) und die Aufschlag-Voreinstellung.';
   let res = '';
-  if (A.err) res = `<p class="warn">${esc(HFH.peakTr('Fehler: ' + A.err, S.lang))}</p>`;
+  if (A.err) res = `<p class="warn">${esc(A.err)}</p>`;
   else if (R) {
     const vs = R.mode === 'def' ? 'gegen die Top 5 Angriffsteams' : R.field === 'opp' ? 'gegen den gewählten Gegner' : 'gegen die Top 5 Verteidigungen';
     const key = R.mode === 'def' ? 'Gehaltene Angriffe' : 'Siegquote';
@@ -13051,7 +13116,7 @@ function tlWhere(r, mode, id) {
 function tlTeam(r, mode, id) {
   const P = HFH.PEAK_TIER.teams, idx = r && P && P[r.pool] && P[r.pool][mode === 'atk' ? 'atk' : 'def'][r.rank - 1], m = idx != null && META[mode === 'atk' ? 'atk' : 'def'][idx];
   if (!m || !m.team) return null;
-  const t = clone(m.team); if (r.occ === id) return t;
+  const t = clone(onServer(r.pool === 'g' ? 'global' : 'japan', () => m.team)); if (r.occ === id) return t;
   const p = build(id);
   if (r.sl.kind === 'start') { t.slots[r.sl.s] = p; for (const x of t.subs || []) if (+x.out === r.occ) x.out = id; }
   else if (r.sl.kind === 'in') { t.bench = (t.bench || []).map(q => q && q.id === r.occ ? p : q); for (const x of t.subs || []) { if (+x.in === r.occ) x.in = id; if (+x.out === r.occ) x.out = id; } }
@@ -13177,7 +13242,7 @@ function bind() {
   document.querySelectorAll('[data-opp]').forEach(b => b.addEventListener('click', () => { pickOpp(+b.dataset.opp); S.side = 'opp'; go('match'); toast('Gegner geladen', nameTr(S.oppName), undoAct()); }));
   document.querySelectorAll('[data-mine]').forEach(b => b.addEventListener('click', () => { pickMine(+b.dataset.mine); S.side = 'mine'; go('match'); toast('Team geladen', nameTr(S.mineName), undoAct()); }));
   document.querySelectorAll('[data-go]').forEach(b => b.addEventListener('click', () => go(b.dataset.go)));
-  document.querySelectorAll('details.pk-why').forEach(d => { d.firstElementChild.addEventListener('click', () => whyFill(d)); d.addEventListener('toggle', () => { if (d.open) { whyFill(d); whyMeasure(d); } }); });
+  bindWhy(document);
   document.querySelectorAll('[data-side]').forEach(b => b.addEventListener('click', () => { S.side = b.dataset.side; render(); }));
   document.querySelectorAll('#court [data-kind]').forEach(b => b.addEventListener('click', () => openPicker(b.dataset.kind, +b.dataset.idx, `#court [data-kind="${b.dataset.kind}"][data-idx="${b.dataset.idx}"]`)));
   on('#sbCoach', 'click', openCoach);
@@ -13225,10 +13290,11 @@ function init() {
     if (v) { S.compact = v.dataset.pkview === '1'; store.set('compact', S.compact); document.body.classList.toggle('pk-compact', S.compact); document.querySelectorAll('[data-pkview]').forEach(b => b.setAttribute('aria-pressed', String((b.dataset.pkview === '1') === S.compact))); return; }
     const sd = e.target.closest && e.target.closest('[data-pkside]'); if (sd) return metaSide(sd.dataset.pkside);
     const mj = e.target.closest && e.target.closest('[data-mujump]');
-    if (mj) { const r = document.querySelector(`#view .pk-row[data-mukey="${mj.dataset.mujump}"]`); if (!r) return;
+    if (mj) { const w = mj.closest('#pmodal .pk-row'); if (w) { closeModal(true); if (HFH.peakUp && HFH.peakUp.off) HFH.peakUp.off(); go('meta'); }
+      const r = document.querySelector(`#view .pk-row[data-mukey="${mj.dataset.mujump}"]`); if (!r) return;
       const two = r.closest('.pk-two'); if (two) metaSide(two.children[0].contains(r) ? 'def' : 'atk');
       if (S.compact && !r.classList.contains('open')) { r.classList.add('open'); const cf = r.querySelector('.pk-cf'); if (cf) cf.setAttribute('aria-expanded', 'true'); }
-      r.scrollIntoView({behavior: 'smooth', block: 'center'}); r.classList.remove('pk-muflash'); void r.offsetWidth; r.classList.add('pk-muflash'); return; }
+      r.scrollIntoView({behavior: w ? 'auto' : 'smooth', block: 'center'}); r.classList.remove('pk-muflash'); void r.offsetWidth; r.classList.add('pk-muflash'); return; }
     const f = e.target.closest && e.target.closest('.pk-cf');
     if (f) { const r = f.closest('.pk-row'), on = !r.classList.contains('open'); r.classList.toggle('open', on); f.setAttribute('aria-expanded', String(on)); }
   });
@@ -13247,7 +13313,7 @@ init();
 </script>
 <link rel="stylesheet" data-href="peak-why.css"><link rel="stylesheet" data-href="peak-up-v3.css">
 <link rel="stylesheet" href="peak-mobile.css">
-<script src="peak-bnav.js"></script><script src="peak-drag.js?v=1"></script><script src="peak-gear.js?v=2"></script>
+<script src="peak-bnav.js"></script><script src="peak-drag.js?v=1"></script><script src="peak-gear.js?v=3"></script>
 <script>/* 28.11.2026: texts of the team rating like the game (bonds, cheers) */
 if (window.HFH && HFH.peakAdd) HFH.peakAdd({
   'Einsatz-Bonds': 'Deployment bonds', 'Cheers': 'Cheers',

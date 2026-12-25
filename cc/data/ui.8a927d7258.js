@@ -571,7 +571,7 @@ function collHtml(p) {
     // 23.12.2026: a bond that cannot be active in this version of the game (rule collOut) says so and counts nothing
     const spaet = b.id in soon, on = !spaet && HFH.collOut(b, {cc: S.cc, debJp: srv.jp, D: {glf: srv.glf}, team: T}), L = HFH.collLevel(T, b.id), nm = b.name[HFH.LANG] || b.name.en, v = on ? HFH.collBonus(L, base[stat]) : 0;
     const mates = Object.keys(b.chars).filter(id => +id !== p.id), names = l => esc(l.map(id => ch(+id) ? HFH.shortName(ch(+id).name) : id).join(', '));
-    const miss = on && T.collAuto && !L ? mates.filter(id => !who(+id)) : [], out = on ? '' : spaet ? `<span>zählt hier nicht, kommt erst später</span><span data-noi18n>: ${names(Object.keys(b.chars).filter(id => HFH.SP_ORDER.indexOf(+id) > SOONV.at[S.teams[S.cur].fixed]))}</span>` : b.jp ? '<span>nur in Japan</span>' : `<span>noch nicht in Global</span><span data-noi18n>: ${names(Object.keys(b.chars).filter(id => !HFH.isGlobal(+id)))}</span>`;
+    const miss = on && T.collAuto && !L ? mates.filter(id => !who(+id)) : [], out = on ? '' : spaet ? `<span>zählt hier nicht, kommt erst später</span><span data-noi18n>: ${names(Object.keys(b.chars).filter(SOONV.lacks[S.teams[S.cur].fixed]))}</span>` : b.jp ? '<span>nur in Japan</span>' : `<span>noch nicht in Global</span><span data-noi18n>: ${names(Object.keys(b.chars).filter(id => !HFH.isGlobal(+id)))}</span>`;
     return `<div class="crow"><div class="cn"><b data-noi18n>${esc(nm)}</b><small data-noi18n>${names(mates)}</small>${miss.length ? `<small class="c-miss"><span>fehlt dir:</span> <span data-noi18n>${names(miss)}</span></small>` : ''}${out ? `<small class="c-out">${out}</small>` : ''}</div><span class="cs">${STATDE[stat]}</span>
       ${T.collAuto ? collAutoSel(b.id, T.collAuto[b.id], nm, 'data-coll') : `<select data-coll="${b.id}" aria-label="${esc(nm)}: Stufe">${[0, 1, 2, 3, 4, 5].map(l => `<option value="${l}" ${L === l ? 'selected' : ''}>${l ? 'Lv ' + l : 'aus'}</option>`).join('')}</select>`}
       <b class="cv">${v ? '+' + fmt(Math.floor(v + 1e-6)) : '–'}</b></div>`;
@@ -3481,7 +3481,7 @@ function bindIO() {
   const rs0 = $('#ioreset'); if (rs0) rs0.addEventListener('click', () => ask('reset', '#ioresetN'));
   const rsn = $('#ioresetN'); if (rsn) rsn.addEventListener('click', () => ask(null, '#ioreset'));
   const rsy = $('#ioresetY'); if (rsy) rsy.addEventListener('click', () => {
-    try { Object.keys(localStorage).filter(k => k.startsWith('hfh-cc-')).forEach(k => localStorage.removeItem(k)); } catch (e) {} OWNL.stempel('a1');
+    try { Object.keys(localStorage).filter(k => k.startsWith('hfh-cc-')).forEach(k => localStorage.removeItem(k)); } catch (e) {} OWNL.stempel('a1', []);
     location.reload();
   });
   bindBotBox($('#side'));
@@ -3494,7 +3494,8 @@ function bindIO() {
     const leer = t => !!t && !isFixedTab(t) && !teamMembers(t.team).length;
     let i = leer(S.teams[S.cur]) ? S.cur : normalTeams() < TEAM_MAX ? S.teams.length : S.teams.findIndex(leer);
     if (i < 0) { toast(gt('full', TEAM_MAX), gt('fullS'), true); return; }
-    if (teamMembers(T).some(p => S.roster[p.id] && plKey(S.roster[p.id]) !== plKey(p))) T.guest = true;   // eigene Werte, der Kader bleibt, wie er ist
+    const mine = S.prof === 'mine' ? ownIds(S.profiles.mine) : new Set();   // a team with cards you do not have is somebody else's
+    if (teamMembers(T).some(p => (S.roster[p.id] && plKey(S.roster[p.id]) !== plKey(p)) || (mine.size && !mine.has(p.id)))) T.guest = true;   // eigene Werte, der Kader bleibt, wie er ist
     if (T.coach) delete T.coach.uid; linkCoach(T);
     save(); const old = clone(S.profiles[S.prof]), cc = S.cc, name = String(o.name || 'Import').slice(0, 24) || 'Import';
     try {
@@ -4533,7 +4534,7 @@ function aiStart$x() {
     const shown = frBase || bS;
     AI.res = Object.assign(done0(), {list, base: aiMean(shown), n: shown.length, basePm: relPm(shown), tested: C, ref, combo: cChk ? Object.assign({items: combo}, cChk) : null});
     AI.run = null; aiEvalDraw('#aiGo'); aiShowRes();
-  })().catch(e => { console.error(e); AI.run = null; aiEvalDraw('#aiGo'); toast('Team Coach: ' + (e && e.message || e)); });
+  })().catch(e => { console.error(e); AI.run = null; aiEvalDraw('#aiGo'); toast('Team Coach: ' + HFHKlar(e)); });
 }
 function aiShowRes() {
   const r = AI.res; if (!r || aiAll) return;
@@ -4686,7 +4687,7 @@ function bindAiChars(root) {
     grid.innerHTML = items.map(c => aiCardHtml(c, own.has(c.id), team.has(c.id))).join('') || `<p class="ai-p muted">${esc(at('noHits'))}</p>`;
     grid.querySelectorAll('.ai-cw > .pcard').forEach(b => b.addEventListener('click', () => {
       const id = +b.closest('.ai-cw').dataset.aic;
-      if (team.has(id)) { toast(at('teamOwn', HFH.shortName(ch(id).name))); return; }
+      if (team.has(id) && teamOwns()) { toast(at('teamOwn', HFH.shortName(ch(id).name))); return; }
       aiMark([id], !own.has(id));
       save(); draw(); sum.innerHTML = aiCharSum();
       const f = grid.querySelector(`[data-aic="${id}"] > .pcard`); if (f) f.focus({preventScroll: true});
@@ -4702,9 +4703,9 @@ function bindAiChars(root) {
   }));
   const ro = root.querySelector('#aiCroster'); if (ro) ro.addEventListener('click', () => { aiMark(Object.keys(invRoster()).map(Number).filter(id => ch(id) && inVer(id)), true); save(); aiRedraw('#aiCnone'); });
   // one tap must not cost the whole list: until the next mark it comes back with "Undo"
-  root.querySelector('#aiCnone').addEventListener('click', () => { const o = aiOwn(), pr = invProf(), u = {pr, own: Object.assign({}, o), hub: pr === S.profiles.mine && ownList() ? OWNL.roh() : ''}, l = [...ownIds(pr)].filter(id => inVer(id));
-    if (!l.length) return; aiMark(l, false); AI.undo = u; save(); aiRedraw('#aiCundo'); });
-  const un = root.querySelector('#aiCundo'); if (un) un.addEventListener('click', () => { const u = AI.undo; if (!u) return; AI.undo = null; Object.assign(aiOwn(), {chars: u.own.chars, off: u.own.off}); if (u.hub && ownList()) OWNL.setz(u.hub); save(); aiRedraw('#aiCnone'); });
+  root.querySelector('#aiCnone').addEventListener('click', () => { aiOwn(); const pr = invProf(), ids = [...ownIds(pr)].filter(id => inVer(id));
+    if (!ids.length) return; aiMark(ids, false); AI.undo = {pr, ids}; save(); aiRedraw('#aiCundo'); });
+  const un = root.querySelector('#aiCundo'); if (un) un.addEventListener('click', () => { const u = AI.undo; if (!u) return; aiMark(u.ids, true); save(); aiRedraw('#aiCnone'); });
   draw();
 }
 
@@ -6551,7 +6552,7 @@ async function aiAutoRun() {
       const a = aiMean(r[0].scores), g = HFHGenau.diff(r[1].scores, r[0].scores);
       out = {steps: st, stopped, rounds, before: a, now: aiMean(r[1].scores), n: 200, d: g.d, pct: a ? g.d / a : 0, pm: a ? g.pm / a : null, secs: (Date.now() - t0) / 1000};
     } else out = {steps: [], stopped, rounds};
-  } catch (e) { console.error(e); toast('Die Suche ist mit einem Fehler abgebrochen', String(e && e.message || e), true); if (aiAll.steps.length) out = {steps: aiAll.steps, stopped: true, rounds: aiAll.round, secs: (Date.now() - t0) / 1000}; }
+  } catch (e) { console.error(e); toast('Die Suche ist mit einem Fehler abgebrochen', HFHKlar(e), true); if (aiAll.steps.length) out = {steps: aiAll.steps, stopped: true, rounds: aiAll.round, secs: (Date.now() - t0) / 1000}; }
   aiAll = null; save();
   if (out) { if (out.steps.length) out.undo = {was: T0, now: clone(S.team), list: aiAutoDiff(old, aiAutoState())}; aiAutoRes = Object.assign(out, {at: tabId()}); }
   renderAll(); aiEvalDraw('#aiAuto');
@@ -6579,7 +6580,7 @@ function aiAutoHtml() {
 // 23.12.2026: Bricht die Suche mit einem Fehler ab, muss aiAll trotzdem weg, sonst bleiben alle Reiter und Knöpfe bis zum Neuladen gesperrt
 async function aiStartAll(only) {
   if (AI.run || S.running || aiAll) return;
-  try { await aiAllRun(only); } catch (e) { console.error(e); toast('Die Suche ist mit einem Fehler abgebrochen', String(e && e.message || e), true); } finally { if (aiAll) { aiAll = null; oppForTab(); save(); renderAll(); } }
+  try { await aiAllRun(only); } catch (e) { console.error(e); toast('Die Suche ist mit einem Fehler abgebrochen', HFHKlar(e), true); } finally { if (aiAll) { aiAll = null; oppForTab(); save(); renderAll(); } }
 }
 async function aiAllRun(only) {
   const de = HFH.LANG === 'de';

@@ -18,16 +18,23 @@
   --h-m-fast:120ms; --h-m-normal:180ms; --h-m-ease:cubic-bezier(.2,.8,.2,1);
 }
 html[data-hub-app="shell"][data-hub-theme="light"] {
-  --h-bg:#f2f2f6; --h-bar:#ffffff; --h-card:#ffffff; --h-card-hi:#e9e9f2; --h-up:#dcdcea; --h-line:#d0d0de; --h-line-hi:#a8a8c0; --h-on:#13131b; --h-text:#34344a; --h-dim:#5c5c72; --h-faint:#626278; --h-sel:#127182; --h-on-sel:#ffffff; --h-good:#1c7a40; --h-warn:#8a6400; --h-bad:#c02639; --h-cc:#8a5200; --h-peak:#2c5fc0; --h-sel-soft:rgba(18,113,130,.14);
+  --h-bg:#f2f2f6; --h-bar:#ffffff; --h-card:#ffffff; --h-card-hi:#e9e9f2; --h-up:#dcdcea; --h-line:#d0d0de; --h-line-hi:#a8a8c0; --h-on:#13131b; --h-text:#34344a; --h-dim:#525268; --h-faint:#5c5c72; --h-sel:#0c5f70; --h-on-sel:#ffffff; --h-good:#15683a; --h-warn:#775500; --h-bad:#b52236; --h-cc:#8a5200; --h-peak:#2c5fc0; --h-sel-soft:rgba(12,95,112,.12);
+}
+html[data-hub-theme="light"]:not([data-hub-app="shell"]) {
+  --h-bg:#0c0c10; --h-bar:#000000; --h-card:#000000; --h-card-hi:#15151e; --h-up:#21212f; --h-line:#2d2d3b; --h-line-hi:#54546c; --h-on:#ebebf3; --h-text:#c8c8de; --h-dim:#aaaac0; --h-faint:#a0a0b6; --h-sel:#6ec1d2; --h-on-sel:#000000; --h-good:#6ec193; --h-warn:#caa853; --h-bad:#ff9baf; --h-cc:#d9a14f; --h-peak:#75a8ff; --h-sel-soft:rgba(110,193,210,.12); --h-echt:invert(1) hue-rotate(180deg);
 }
 html[data-hub-acc="orange"] { --h-sel:#f6a53a; --h-sel-soft:rgba(246,165,58,.17); }
 html[data-hub-app="shell"][data-hub-theme="light"][data-hub-acc="orange"] { --h-sel:#9a5600; --h-sel-soft:rgba(154,86,0,.14); }
+html[data-hub-theme="light"]:not([data-hub-app="shell"])[data-hub-acc="orange"] { --h-sel:#dc9842; --h-sel-soft:rgba(220,152,66,.14); }
 html[data-hub-acc="green"] { --h-sel:#5fd88a; --h-sel-soft:rgba(95,216,138,.17); }
-html[data-hub-app="shell"][data-hub-theme="light"][data-hub-acc="green"] { --h-sel:#1c7a40; --h-sel-soft:rgba(28,122,64,.14); }
+html[data-hub-app="shell"][data-hub-theme="light"][data-hub-acc="green"] { --h-sel:#15683a; --h-sel-soft:rgba(21,104,58,.14); }
+html[data-hub-theme="light"]:not([data-hub-app="shell"])[data-hub-acc="green"] { --h-sel:#6ec193; --h-sel-soft:rgba(110,193,147,.14); }
 html[data-hub-acc="violet"] { --h-sel:#ae94ff; --h-sel-soft:rgba(174,148,255,.17); }
 html[data-hub-app="shell"][data-hub-theme="light"][data-hub-acc="violet"] { --h-sel:#6a45d8; --h-sel-soft:rgba(106,69,216,.14); }
+html[data-hub-theme="light"]:not([data-hub-app="shell"])[data-hub-acc="violet"] { --h-sel:#ba95ff; --h-sel-soft:rgba(186,149,255,.14); }
 html[data-hub-acc="pink"] { --h-sel:#ff7eb6; --h-sel-soft:rgba(255,126,182,.17); }
 html[data-hub-app="shell"][data-hub-theme="light"][data-hub-acc="pink"] { --h-sel:#c0286d; --h-sel-soft:rgba(192,40,109,.14); }
+html[data-hub-theme="light"]:not([data-hub-app="shell"])[data-hub-acc="pink"] { --h-sel:#ff8cd1; --h-sel-soft:rgba(255,140,209,.14); }
 /* tokens:end */
 
 /* ---------- Bausteine (23.12.2026): gleiche Knöpfe, Karten, Marken und Zustände in Hub, Client und App ----------
@@ -106,6 +113,17 @@ html[data-hub-app="shell"][data-hub-theme="light"][data-hub-acc="pink"] { --h-se
 /* Zustände: leer, Fehler, lädt. Immer: was ist los, was jetzt tun, ein Knopf */
 .h-state { display:flex; flex-direction:column; align-items:center; gap:6px; padding:var(--h-s6) var(--h-s4); border:1px dashed var(--h-line); border-radius:var(--h-rad-l); background:color-mix(in srgb, var(--h-card) 70%, transparent); color:var(--h-dim); font:400 var(--h-t-m)/1.45 var(--h-f-ui); text-align:center; }
 .h-state > i { font-style:normal; font-size:32px; line-height:1.1; } .h-state > b { color:var(--h-on); font:italic 800 var(--h-t-l)/1.25 var(--h-f-ui); } .h-state > p { margin:0; max-width:52ch; } .h-state > :is(.h-btn, .h-btns) { margin-top:10px; }
+/* „Hat dir das geholfen?“ (hub/erfolg.js): steht am ersten Ergebnis und nimmt dessen Farben an, auf dem Spielfeld wie auf einer Seite. „frei“ = eigene Zeile unter dem Ergebnis */
+.hub-hilf { display:flex; flex-wrap:wrap; align-items:center; gap:6px 8px; min-width:0; color:inherit; font:400 var(--h-t-m)/1.35 var(--h-f-ui); animation:hubHilf .35s ease-out; }
+.hub-hilf.frei { position:relative; margin:10px 0 4px; padding:8px 48px 8px 14px; border:1px solid var(--h-line); border-radius:var(--h-rad-m); background:var(--h-card); color:var(--h-on); }
+.hub-hilf > span { flex:0 1 auto; font:inherit; }
+.hub-hilf button { flex:none; min-height:32px; margin:0; padding:3px 12px; border:1px solid color-mix(in srgb, currentColor 34%, transparent); border-radius:var(--h-rad-m); background:color-mix(in srgb, currentColor 9%, transparent); color:inherit; font:600 var(--h-t-s)/1.2 var(--h-f-ui); letter-spacing:0; text-transform:none; cursor:pointer; }
+.hub-hilf button:hover { background:color-mix(in srgb, currentColor 18%, transparent); }
+.hub-hilf button:focus-visible { outline:2px solid var(--h-sel); outline-offset:2px; }
+.hub-hilf .x { min-width:32px; padding:3px 6px; border-color:transparent; background:none; } .hub-hilf.frei .x { position:absolute; top:8px; right:6px; }
+@media (pointer:coarse) { .hub-hilf button { min-height:40px; } .hub-hilf .x { min-width:40px; } }
+@keyframes hubHilf { from { opacity:0; } }
+@media (prefers-reduced-motion:reduce) { .hub-hilf { animation:none; } }
 .h-state.err { border-style:solid; border-color:color-mix(in srgb, var(--h-bad) 45%, var(--h-line)); background:color-mix(in srgb, var(--h-bad) 7%, var(--h-card)); }
 .h-state.load > i { width:28px; height:28px; border-radius:50%; border:3px solid var(--h-line); border-top-color:var(--h-sel); animation:hSpin .8s linear infinite; }
 .h-skel { display:block; min-height:14px; border-radius:var(--h-rad-m); background:linear-gradient(100deg, var(--h-card-hi) 30%, var(--h-up) 50%, var(--h-card-hi) 70%) 0 0 / 300% 100%; animation:hSkel 1.3s linear infinite; }
@@ -133,11 +151,18 @@ html[data-hub-app="scan"] body {
 html[data-hub-app="scan"] h1, html[data-hub-app="scan"] h2 { font-style: italic; font-weight: 800; letter-spacing: .01em; }
 html[data-hub-app="scan"] h1 { text-transform: uppercase; }
 html[data-hub-app="scan"] .drop { border-color: var(--h-line-hi); background: var(--h-card); }
+/* CC und Peak bringen ihre eigenen Grundfarben mit (die Dateien kommen aus dem Simulator). Hier bekommen sie die gemeinsamen: dieselben Karten, Linien und Grautöne
+   wie überall, dunkel wie hell (24.12.2026). Fenster im Spiel-Look (.gw) setzen ihre eigenen */
+html:is([data-hub-app="cc"], [data-hub-app="peak"]), html:is([data-hub-app="cc"], [data-hub-app="peak"]) #side { --surface: var(--h-card); --surface-2: var(--h-card-hi); --line: var(--h-line); --ink-2: var(--h-text); --ink-3: var(--h-dim); --good: var(--h-good); --warn: var(--h-warn); --bad: var(--h-bad); }
 
 /* Gemeinsame Kleinigkeiten in allen Apps: Fokus-Rahmen und Scrollbalken in der Akzentfarbe */
 html[data-hub] :focus-visible { outline: 2px solid var(--accent, #63d4e2); outline-offset: 2px; }
 html[data-hub] { scrollbar-color: #373754 transparent; }
 html[data-hub] ::selection { background: var(--accent-soft, rgba(99,212,226,.3)); }
+/* „Suchen …“ in leeren Feldern: ohne eigene Farbe nimmt der Browser ein Grau, das auf unseren Feldern kaum zu lesen ist */
+html[data-hub] ::placeholder { color: var(--h-dim); opacity: 1; }
+/* Links ohne eigene Farbe sind türkis statt im Lila des Browsers. In einer Ebene, damit jede andere Regel gewinnt */
+@layer h-links { html[data-hub] a[href] { color: var(--h-sel); } }
 
 /* ---------- Akzentfarbe (Einstellung) ---------- */
 html[data-hub-acc="orange"] { --accent: #f6a53a; --accent-soft: rgba(246,165,58,.16); --g-teal-hi: #f6a53a; --hub-acc: #f6a53a; }
@@ -152,20 +177,31 @@ html[data-hub-size="l"]:not([data-hub-app="shell"]) { zoom: 1.12; }
 /* ---------- Darstellung "Schlicht": ohne Hallen-Hintergrundbild ---------- */
 html[data-hub-theme="plain"]:not([data-hub-app="shell"]) body { background: var(--h-bg) !important; }
 
-/* ---------- Darstellung "Hell" (Beta): Seiten werden umgefärbt, Bilder bleiben echt ---------- */
-html[data-hub-theme="light"]:not([data-hub-app="shell"]) { filter: invert(1) hue-rotate(180deg); background: #0d0d12; }
-html[data-hub-theme="light"]:not([data-hub-app="shell"]) body { background: #13131b !important; }
-html[data-hub-theme="light"]:not([data-hub-app="shell"]) :is(img, video, canvas, picture, iframe, [style*="background-image"], [style*="url("]) { filter: invert(1) hue-rotate(180deg); }
+/* ---------- Darstellung "Hell" (Beta): Seiten werden umgefärbt, Bilder bleiben echt ----------
+   Der Browser kehrt die ganze Seite um. Die Grundfarben dafür stehen im Block ganz oben: Aus ihnen werden dabei genau die hellen Farben der Hülle. */
+html[data-hub-theme="light"]:not([data-hub-app="shell"]) { filter: invert(1) hue-rotate(180deg); background: var(--h-bg); }
+html[data-hub-theme="light"]:not([data-hub-app="shell"]) body { background: var(--h-bg) !important; }
+/* Läuft ein Match, füllt es die ganze Seite: dann wird nichts umgekehrt (24.12.2026) */
+html[data-hub-theme="light"]:not([data-hub-app="shell"]):has(body.playing) { filter: none; --h-echt: none; }
+html[data-hub-theme="light"]:not([data-hub-app="shell"]) :is(img, svg image, video, canvas, picture, iframe, [style*="background-image"], [style*="url("], .tb.go, .pm-x) { filter: var(--h-echt); }
 /* Die Hauptaktion bleibt auch hell orange statt braun (23.12.2026) */
-html[data-hub-theme="light"]:not([data-hub-app="shell"]) :is(.btn:is(.primary, .pri, .gold):not(.small, .sm), .h-btn.main, .h-btn.go, .tt.calc) { filter: invert(1) hue-rotate(180deg); }
-html[data-hub-theme="light"][data-hub][data-hub-app="com"] .btn:not(.sm, .gh, .bad) { filter: invert(1) hue-rotate(180deg); }
+html[data-hub-theme="light"]:not([data-hub-app="shell"]) :is(.btn:is(.primary, .pri, .gold, .iv-eqbtn):not(.small, .sm, [data-ivpa]), .h-btn.main, .h-btn.go, .tt.calc, #ivPics) { filter: var(--h-echt); }
+html[data-hub-theme="light"][data-hub][data-hub-app="com"] .btn:not(.sm, .gh, .bad):is(*, :hover) { filter: var(--h-echt); }
 /* Startseite: dein Balken, der Ball, die Köpfe und die Emojis behalten ihre Farbe. Der unscharfe Ball dahinter liegt in einem SVG, dort hilft nur die Gegenfarbe */
-html[data-hub-theme="light"]:not([data-hub-app="shell"]) :is(.sta-bk.ich:not(.leer) > .b, .sta-bk.ich:not(.leer, .raus) > .t, .sta-bk.ich.innen > em, .sta-bk > .ball, .sta-p, .sta-e) { filter: invert(1) hue-rotate(180deg); }
-html[data-hub-theme="light"]:not([data-hub-app="shell"]) .sta-p img { filter: none; }
+html[data-hub-theme="light"]:not([data-hub-app="shell"]) :is(.sta-bk.ich:not(.leer) > .b, .sta-bk.ich:not(.leer, .raus) > .t, .sta-bk.ich.innen > em, .sta-bk > .ball, .sta-p, .sta-e) { filter: var(--h-echt); }
 html[data-hub-theme="light"]:not([data-hub-app="shell"]) .sta-hinten circle { fill: #af4a00; }
-/* Das Spielfeld von CC und Peak bleibt ein Spielfeld: ganz in echten Farben, die Bilder darauf dann nicht noch einmal umkehren */
-html[data-hub-theme="light"]:not([data-hub-app="shell"]) :is(.bfield, .hub-pinned .hp-go i) { filter: invert(1) hue-rotate(180deg); }
-html[data-hub-theme="light"]:not([data-hub-app="shell"]) .bfield :is(img, video, canvas, picture, iframe, .btn, [style*="background-image"], [style*="url("]) { filter: none; }
+/* Was das Spiel nachbildet, bleibt, wie es im Spiel ist: Feld, weiße Spiel-Fenster und die Spielerauswahl darunter */
+html[data-hub-theme="light"]:not([data-hub-app="shell"]) :is(.bfield, .gw, .psel, .iv-t, .iv-card, .iv-set, .iv-eff i, .iv-circ > i, .pslot, .hub-pinned .hp-go i) { filter: var(--h-echt); }
+/* Was von sich aus bunt ist, bleibt bunt (24.12.2026): Noten und Marken mit dunkler Schrift, Kacheln und Bänder der Events, Namen auf Spieler- und Memory-Karten. Umgekehrt war die Schrift darauf kaum zu lesen */
+html[data-hub-theme="light"]:not([data-hub-app="shell"]) :is(.tier, .wk .st-t, .wk-live, .sc .tr, .tg .tr, .nm .jp, .gp-tag, .fx-chip, .hb .tl-lab, .hc2 .hc-name, .mcard2 .mc-name, .hb .spc, .wk .ev-mh, .wk .ev-colh, .wk .ev-tile, .wk .ev-band, .wk .ev-bx, .pcard, .mcard, .pcard3 .pc-name) { filter: var(--h-echt); }
+html[data-hub-theme="light"]:not([data-hub-app="shell"]) .wk :is(.ev-band, .ev-bx) { background-color: #13131b; }
+html[data-hub-theme="light"]:not([data-hub-app="shell"]) .wk :is(.ev-band, .ev-bx):is(.past, .pred) { opacity: 1; filter: var(--h-echt) saturate(.6); }
+html[data-hub-theme="light"]:not([data-hub-app="shell"]) .fx { color: color-mix(in srgb, var(--fx) 75%, #fff); }
+html[data-hub-theme="light"]:not([data-hub-app="shell"]) .svs:is(.ctr, .bad) .svs-i:is(:first-child, .opp) img { filter: var(--h-echt); }
+/* Fenster aus <dialog> liegen über der Seite, ihre Umkehrung reicht nicht bis dorthin: Sie haben eine eigene */
+html[data-hub-theme="light"]:not([data-hub-app="shell"]) :is(dialog:modal, :popover-open) { filter: var(--h-echt); box-shadow: 0 20px 60px rgba(255,255,255,.4); }
+/* Und was in so einem Stück liegt, nicht noch einmal umkehren */
+html[data-hub-theme="light"]:not([data-hub-app="shell"]) :is(.bfield, .gw, .psel, .iv-t, .iv-card, .iv-set, .pslot, .pcard, .mcard, .sta-p, picture, .hb .spc, .wk .ev-tile, .wk .ev-band, .wk .ev-bx, .btn:is(.primary, .pri, .gold, .iv-eqbtn):not(.small, .sm, [data-ivpa]), .h-btn.main, .h-btn.go, [style*="background-image"], [style*="url("]) > * { --h-echt: none; }
 
 /* ---------- Anpinnen (15.12.2026): 📌-Knöpfe am Inhalt und Liste „Angepinnt“ (die Hülle setzt beides in Wiki, Perfekte Potentials und Für dich ein) ---------- */
 html[data-hub] .hubpin { appearance:none; display:inline-grid; place-items:center; width:30px; height:30px; padding:0; border:1px solid rgba(255,255,255,.18); border-radius:50%;
@@ -222,30 +258,50 @@ html[data-hub] .hub-pinned .hp-ed [data-pinrm]:hover { color:#ff7b7b; }
    Wiki, CC, Peak, Scanner, Potentials, Resonanz, Für dich und Community haben eigene Klassen aus verschiedenen Zeiten. Hier bekommen
    sie dieselben Knöpfe, Schalter und Überschriften wie die Bausteine oben. Vorher: graue Bild-Knöpfe, die wie gesperrt aussahen,
    und „ausgewählt“ war je nach Stelle weiß, orange, gelb oder türkis.
-   Unberührt bleibt alles, was das Spiel nachbildet: Feld, Karten, Inventar, Stats-Fenster, Porträts (auch dessen Knöpfe .iv-eqbtn).
+   Unberührt bleibt alles, was das Spiel nachbildet: Feld, Karten, Inventar, Stats-Fenster, Porträts.
    ========================================================================== */
-html[data-hub]:not([data-hub-app="shell"]) .btn:not(.iv-eqbtn) { position:relative; isolation:isolate; border:1px solid var(--h-line); border-image:none; border-radius:var(--h-rad-m); background:var(--h-card-hi); color:var(--h-on); font-weight:700; font-style:normal; text-shadow:none;
+html[data-hub]:not([data-hub-app="shell"]) .btn:not(.h-btn) { position:relative; isolation:isolate; border:1px solid var(--h-line); border-image:none; border-radius:var(--h-rad-m); background:var(--h-card-hi); color:var(--h-on); font-weight:700; font-style:normal; text-shadow:none;
   transition:background-color var(--h-m-fast), border-color var(--h-m-fast), transform var(--h-m-fast); }
-html[data-hub]:not([data-hub-app="shell"]) .btn:not(.iv-eqbtn):hover { border-color:var(--h-line-hi); background:var(--h-up); filter:none; }
-html[data-hub]:not([data-hub-app="shell"]) .btn:not(.iv-eqbtn):active { transform:translateY(1px); }
+html[data-hub]:not([data-hub-app="shell"]) .btn:not(.h-btn):hover { border-color:var(--h-line-hi); background:var(--h-up); filter:none; }
+html[data-hub]:not([data-hub-app="shell"]) .btn:not(.h-btn):active { transform:translateY(1px); }
 html[data-hub]:not([data-hub-app="shell"]) .btn:is(.ghost, .gh) { background:transparent; color:var(--h-text); }
 html[data-hub]:not([data-hub-app="shell"]) .btn:is(.ghost, .gh):hover { border-color:var(--h-sel); background:var(--h-sel-soft); color:var(--h-on); }
 html[data-hub]:not([data-hub-app="shell"]) .btn:is(.warnb, .bad) { border-color:color-mix(in srgb, var(--h-bad) 55%, transparent); background:transparent; color:var(--h-bad); }
 html[data-hub]:not([data-hub-app="shell"]) .btn:is(.warnb, .bad):hover { border-color:var(--h-bad); background:var(--h-bad-soft); }
 /* Kleiner wichtiger Knopf (steht oft mehrfach in einer Liste) und gewählter Knopf: Türkis getönt */
-html[data-hub]:not([data-hub-app="shell"]) .btn:is(.primary, .pri, .gold):is(.small, .sm), html[data-hub]:not([data-hub-app="shell"]) .btn.on:not(.iv-eqbtn), html[data-hub][data-hub-app="com"]:not([data-hub-app="shell"]) .btn.sm:not(.gh, .bad) { border-color:color-mix(in srgb, var(--h-sel) 55%, transparent); background:var(--h-sel-soft); color:var(--h-sel); }
-html[data-hub]:not([data-hub-app="shell"]) .btn:is(.primary, .pri, .gold):is(.small, .sm):hover, html[data-hub]:not([data-hub-app="shell"]) .btn.on:not(.iv-eqbtn), html[data-hub][data-hub-app="com"]:not([data-hub-app="shell"]) .btn.sm:not(.gh, .bad):hover { border-color:var(--h-sel); background:var(--h-sel); color:var(--h-on-sel); }
+html[data-hub]:not([data-hub-app="shell"]) .btn:is(.primary, .pri, .gold):is(.small, .sm), html[data-hub]:not([data-hub-app="shell"]) .btn.on:not(.h-btn), html[data-hub][data-hub-app="com"]:not([data-hub-app="shell"]) .btn.sm:not(.gh, .bad) { border-color:color-mix(in srgb, var(--h-sel) 55%, transparent); background:var(--h-sel-soft); color:var(--h-sel); }
+html[data-hub]:not([data-hub-app="shell"]) .btn:is(.primary, .pri, .gold):is(.small, .sm):hover, html[data-hub]:not([data-hub-app="shell"]) .btn.on:not(.h-btn), html[data-hub][data-hub-app="com"]:not([data-hub-app="shell"]) .btn.sm:not(.gh, .bad):hover { border-color:var(--h-sel); background:var(--h-sel); color:var(--h-on-sel); }
 /* Großer wichtiger Knopf ist die eine Hauptaktion: orange und schräg wie „Start“ im Spiel. In der Community ist .btn ohne Zusatz die Hauptaktion */
-html[data-hub]:not([data-hub-app="shell"]) .btn:is(.primary, .pri, .gold):not(.small, .sm), html[data-hub][data-hub-app="com"]:not([data-hub-app="shell"]) .btn:not(.sm, .gh, .bad) { border-color:transparent; background:none; color:var(--h-on-main); font-weight:800; font-style:italic; }
-html[data-hub]:not([data-hub-app="shell"]) .btn:is(.primary, .pri, .gold):not(.small, .sm)::before, html[data-hub][data-hub-app="com"]:not([data-hub-app="shell"]) .btn:not(.sm, .gh, .bad)::before { content:""; position:absolute; z-index:-1; inset:-1px 3px; border-radius:var(--h-rad-m); transform:skewX(-10deg);
+html[data-hub]:not([data-hub-app="shell"]) .btn:is(.primary, .pri, .gold, .iv-eqbtn):not(.small, .sm, [data-ivpa]), html[data-hub][data-hub-app="com"]:not([data-hub-app="shell"]) .btn:not(.sm, .gh, .bad) { border-color:transparent; background:none; color:var(--h-on-main); font-weight:800; font-style:italic; }
+html[data-hub]:not([data-hub-app="shell"]) .btn:is(.primary, .pri, .gold, .iv-eqbtn):not(.small, .sm, [data-ivpa])::before, html[data-hub][data-hub-app="com"]:not([data-hub-app="shell"]) .btn:not(.sm, .gh, .bad)::before { content:""; position:absolute; z-index:-1; inset:-1px 3px; border-radius:var(--h-rad-m); transform:skewX(-10deg);
   background:var(--h-main); }
-html[data-hub]:not([data-hub-app="shell"]) .btn:is(.primary, .pri, .gold):not(.small, .sm):hover::before, html[data-hub][data-hub-app="com"]:not([data-hub-app="shell"]) .btn:not(.sm, .gh, .bad):hover::before { background:var(--h-main-hi); }
-html[data-hub]:not([data-hub-app="shell"]) .btn:not(.iv-eqbtn):is(:disabled, [aria-disabled="true"]) { opacity:.45; filter:saturate(.4); cursor:not-allowed; transform:none; }
+html[data-hub]:not([data-hub-app="shell"]) .btn:is(.primary, .pri, .gold, .iv-eqbtn):not(.small, .sm, [data-ivpa]):hover::before, html[data-hub][data-hub-app="com"]:not([data-hub-app="shell"]) .btn:not(.sm, .gh, .bad):hover::before { background:var(--h-main-hi); }
+html[data-hub]:not([data-hub-app="shell"]) .btn:not(.h-btn):is(:disabled, [aria-disabled="true"]) { opacity:.45; filter:saturate(.4); cursor:not-allowed; transform:none; }
 
 /* Ausgewählt ist überall Türkis: Team-Reiter, Profile, Global | JP, Ansicht, Rechner-Reiter */
 html[data-hub]:not([data-hub-app="shell"]) .teamtabs { border:1px solid var(--h-line); background:color-mix(in srgb, var(--h-bg) 88%, transparent); }
 html[data-hub]:not([data-hub-app="shell"]) :is(.tt.on, .oldtool .tabs button.on, .tabs2 button.on, .pk-view button[aria-pressed="true"]) { background:var(--h-sel); color:var(--h-on-sel); font-weight:800; box-shadow:none; }
+html[data-hub]:is([data-hub-app="cc"], [data-hub-app="peak"]) :is(.chip.on, .iv-tabs button[aria-selected="true"], .iv-st.on) { background:var(--h-sel); color:var(--h-on-sel); text-shadow:none; box-shadow:none; }
+html[data-hub]:is([data-hub-app="cc"], [data-hub-app="peak"]) :is(.iv-stabs, .iv-ptabs) { background:var(--h-bar); border:1px solid var(--h-line); box-shadow:none; }
+html[data-hub]:is([data-hub-app="cc"], [data-hub-app="peak"]) .iv-st:not(.on) { color:var(--h-text); }
+html[data-hub]:is([data-hub-app="cc"], [data-hub-app="peak"]) .iv-st:hover:not(.on) { background:var(--h-card-hi); }
+html[data-hub]:is([data-hub-app="cc"], [data-hub-app="peak"]) .iv-b:not(.alt) { background:var(--h-card-hi); color:var(--h-on); border:1px solid var(--h-line); box-shadow:none; }
+html[data-hub]:is([data-hub-app="cc"], [data-hub-app="peak"]) .iv-b.on { background:var(--h-sel); color:var(--h-on-sel); border-color:transparent; }
+html[data-hub]:is([data-hub-app="cc"], [data-hub-app="peak"]) #side .iv-fsec > h4 { background:var(--h-sel-soft); color:var(--h-text); text-shadow:none; }
+html[data-hub]:is([data-hub-app="cc"], [data-hub-app="peak"]) .iv-card :is(.iv-se:not(.on), .iv-row small) { color:#5f6a78; } html[data-hub]:is([data-hub-app="cc"], [data-hub-app="peak"]) .iv-card .iv-se:not(.on) .iv-sp { color:#4d5866; }
+html[data-hub]:is([data-hub-app="cc"], [data-hub-app="peak"]) #ivPics { background:var(--h-main); color:var(--h-on-main); border-color:transparent; }
+html[data-hub]:is([data-hub-app="cc"], [data-hub-app="peak"]) #ivPics:hover { background:var(--h-main-hi); filter:var(--h-echt, none); }
 html[data-hub]:not([data-hub-app="shell"]) :is(.tt.on, .oldtool .tabs button.on)::after { border-top-color:var(--h-sel); }
+/* Auf dem Spielfeld von CC und Peak (24.12.2026): dunkle Schrift auf Türkis und Weiß, ein fester Rand um Weiß auf Sand */
+html[data-hub]:is([data-hub-app="cc"], [data-hub-app="peak"]) .tb.sim { color:#05212a; text-shadow:none; } html[data-hub]:is([data-hub-app="cc"], [data-hub-app="peak"]) .tb.go { color:var(--h-on-main); text-shadow:none; }
+html[data-hub]:is([data-hub-app="cc"], [data-hub-app="peak"]) .bs-rot span { text-shadow:0 0 2px #000, 0 0 2px #000, 0 1px 3px rgba(0,0,0,.9); }
+html[data-hub]:is([data-hub-app="cc"], [data-hub-app="peak"]) .gb-x { color:#b35900; } html[data-hub]:is([data-hub-app="cc"], [data-hub-app="peak"]) .bd-s:not(.on) .bd-sv { color:#5f6675; }
+/* Positions-Münzen: Ring und Farbe wie im Spiel, nur die Buchstaben etwas dunkler, sonst verschwimmt WS auf dem weißen Rand */
+html[data-hub] .posi text[fill="#25a9c6"] { fill:#147c95; } html[data-hub] .posi text[fill="#3f9f48"] { fill:#2c7f36; }
+/* Inventar und Spielerauswahl: Was du nicht hast oder nicht nehmen kannst, ist nur im Bild grau. Name, Version, Seltenheit und Position bleiben lesbar */
+html[data-hub]:is([data-hub-app="cc"], [data-hub-app="peak"]) :is(.ai-cw:not(.own) > .pcard, .pk-grid .pcard:disabled) { opacity:1; filter:var(--h-echt, none); }
+html[data-hub]:is([data-hub-app="cc"], [data-hub-app="peak"]) :is(.ai-cw:not(.own) > .pcard, .pk-grid .pcard:disabled) > :is(.art, .specs) { filter:grayscale(.9) brightness(.55); transition:filter .15s; }
+html[data-hub]:is([data-hub-app="cc"], [data-hub-app="peak"]) .ai-cw:not(.own) > .pcard:hover > :is(.art, .specs) { filter:grayscale(.45) brightness(.8); }
 html[data-hub]:not([data-hub-app="shell"]) .tt.on .pen, html[data-hub]:not([data-hub-app="shell"]) .tt.on:hover .pen { stroke:var(--h-on-sel); }
 html[data-hub]:not([data-hub-app="shell"]) .tt.calc { background:var(--h-main); color:var(--h-on-main); font-weight:800; font-style:italic; box-shadow:none; }
 html[data-hub]:not([data-hub-app="shell"]) .pf { border:1px solid var(--h-line); background:color-mix(in srgb, var(--h-card) 88%, transparent); color:var(--h-dim); }

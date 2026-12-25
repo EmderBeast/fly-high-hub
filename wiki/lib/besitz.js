@@ -3,7 +3,8 @@
    ihm das geteilte Konto von jemand anderem offen war, zählten auf allen Seiten dessen Karten als deine.
    Zwei Angaben werden immer zusammen gelesen, und keine wird in die andere kopiert:
    - „Meine Karten“ (hfh:own) = was jemand irgendwo im Hub oder im Inventar des Simulators angetippt hat:
-     {v, t, chars: [habe ich], off: [habe ich nicht], acc: Account im Simulator, zu dem die Liste gehört}. Was hier steht, geht vor, darum zählt immer die letzte Wahl
+     {v, t, chars: [habe ich], off: [habe ich nicht], acc: Account im Simulator, zu dem die Liste gehört}. Was hier steht, geht vor, darum zählt immer die letzte Wahl.
+     Dazu accT = seit wann sie zu ihm gehört, und rest = {anderer Account: {chars, off}}: was der Abgleich (hub/account.js) von einem Gerät mitbringt, auf dem ein anderer Account offen war
    - das Profil im CC-Simulator: was dort markiert ist (own.chars, zum Beispiel aus dem Spiel), und wer eingestellt ist (roster), ohne abgewählt zu sein (own.off)
    Prüfung: tools/me/besitz-test.cjs, mit dem Simulator zusammen tools/cc/eine-liste-test.cjs */
 window.HFHBesitz = (() => {
@@ -22,13 +23,14 @@ window.HFHBesitz = (() => {
   // Die Accounts im CC-Simulator: deine, und welcher davon gerade gilt. com = geteiltes Konto von jemand anderem, prev = der Account, von dem aus jemand es geöffnet hat
   const konten = (a) => { const l = (a && Array.isArray(a.list) ? a.list : []).filter(Boolean), c = l.find((x) => x.id === a.cur), eigene = l.filter((x) => !x.com);
     return { eigene, fremd: !!(c && c.com), offen: c && !c.com ? c : eigene.find((x) => c && x.id === c.com.prev) || eigene[0] }; };
-  // Zu welchem Account gehört die Liste? Steht es nicht darin (von vor dem 24.12.2026) oder gibt es ihn nicht mehr: zu dem, der ihre Karten schon hat, zuerst gefragt ist der offene.
+  // Zu welchem Account gehört die Liste? Steht es nicht darin (von vor dem 24.12.2026) oder gibt es ihn nicht mehr: zum offenen, wenn der alle ihre Karten hat, sonst zu dem, der die meisten
+  // hat (mindestens neun von zehn). Zwei Spielkonten haben viele Karten gemeinsam: Bis 25.12.2026 reichten dem offenen neun von zehn, auch wenn ein anderer alle hatte.
   // null = unklar. Dann fragt „Meine Karten“, und der Simulator lässt sie so lange liegen, denn zwei Spielkonten dürfen sich nicht mischen. undefined = es gibt noch keinen Account
   function heimat(a, pr, o) {
     const { eigene, offen } = konten(a); if (!o || !Array.isArray(o.chars) || !eigene.length) return offen;
     const da = eigene.find((x) => x.id === o.acc); if (da || (!o.acc && eigene.length < 2)) return da || offen;
-    const l = zahlen(menge(o.chars)), passt = (x) => { const k = imProfil(pr(x)); return l.filter((id) => k.has(id)).length >= l.length * 0.9; };
-    if (passt(offen)) return offen; const andere = eigene.filter((x) => x !== offen && passt(x)); return andere.length === 1 ? andere[0] : null;
+    const l = zahlen(menge(o.chars)), n = eigene.map((x) => { const k = imProfil(pr(x)); return l.filter((id) => k.has(id)).length; }), m = Math.max(...n);
+    if (n[eigene.indexOf(offen)] === l.length) return offen; return m >= l.length * 0.9 && n.filter((x) => x === m).length === 1 ? eigene[n.indexOf(m)] : null;
   }
 
   // ---------- Für die Seiten: alles, wie es gespeichert ist
@@ -49,9 +51,12 @@ window.HFHBesitz = (() => {
   }
   // alle = was zählt, off = ausdrücklich abgewählt (zählt auch dann nicht, wenn N und R sonst als vorhanden gelten)
   function liste() { const { o, pr } = stand(), alle = zaehlt(pr, o), off = new Set([...menge(o.off), ...menge((pr.own || {}).off)]); alle.forEach((id) => off.delete(id)); return { alle, off }; }
-  function gib(chars, off, acc) {
-    const o = lies(OWN), n = JSON.stringify(Object.assign({}, Array.isArray(o) ? {} : o, { v: 1, t: Date.now(), chars: zahlen(chars), off: zahlen(off).filter((id) => !chars.has(id)), acc }));
-    selbst = n; try { localStorage.setItem(OWN, n); nurHier = ""; } catch (e) { nurHier = n; }
+  const leg = (o) => { const n = JSON.stringify(o); selbst = n; try { localStorage.setItem(OWN, n); nurHier = ""; } catch (e) { nurHier = n; } };
+  // t = von wann die Angaben sind (ohne: jetzt gewählt), weg = Accounts, deren Karten hier nicht mehr warten müssen
+  function gib(chars, off, acc, t, weg = []) {
+    const v = lies(OWN), o = Array.isArray(v) ? {} : v, rest = Object.assign({}, o.rest), r = rest[acc], an = new Set(chars), aus = new Set(off); weg.concat(acc).forEach((id) => delete rest[id]);
+    if (r) { menge(r.chars).forEach((id) => aus.has(id) || an.add(id)); menge(r.off).forEach((id) => an.has(id) || aus.add(id)); }   // für diesen Account wartet noch etwas von einem anderen Gerät
+    leg(Object.assign({}, o, { v: 1, t: t || Date.now(), chars: zahlen(an), off: zahlen(aus).filter((id) => !an.has(id)), acc, accT: !o.acc || acc === o.acc ? o.accT : Date.now(), rest: Object.keys(rest).length ? rest : undefined }));
   }
   // Eine neue Liste gehört zu dem Account, der im Simulator gilt. Der erste heißt dort auf jedem Gerät a1
   const schreib = (chars, off) => { const { o, h } = stand(); gib(chars, off, h ? h.id : h === null ? o.acc : o.acc || "a1"); };
@@ -70,17 +75,22 @@ window.HFHBesitz = (() => {
   // Für „Rückgängig“: Was seit merke() hier angetippt wurde, steht wieder da wie davor. Wen jemand inzwischen im Simulator eingestellt hat, der bleibt
   const merke = () => { const o = lies(OWN); spur = new Set(); return { chars: menge(o.chars), off: menge(o.off), alle: liste().alle, neu: new Map(neu), spur }; };
   function zurueck(m) {
-    if (m.roh) { const o = JSON.parse(m.roh); gib(menge(o.chars), menge(o.off), o.acc); return liste(); }
     const o = lies(OWN), chars = menge(o.chars), off = menge(o.off); for (const [s, vor] of [[chars, m.chars], [off, m.off]]) m.spur.forEach((id) => (vor.has(id) ? s.add(id) : s.delete(id)));
     neu = new Map(m.neu); spur = null; schreib(chars, off); return liste();
   }
   addEventListener("storage", (e) => { if (!e.key || e.key === OWN) neu.clear(); });   // eine andere Seite oder der Simulator hat etwas geändert
   // Gibt es im Simulator mehrere Accounts: { name } = dessen Karten zählen hier (leer = „Mein Account“). { frage: [{ id, name }, …] } = unklar, wem die Liste gehört. Sonst null
   function wessen() { const { k, h } = stand(); return h === null ? { frage: k.eigene.map((x) => ({ id: x.id, name: x.name || "" })) } : k.eigene.length < 2 ? null : { name: h.name || "" }; }
-  // Die Antwort auf diese Frage. Ohne id: Die Liste gehört zu keinem davon, ab jetzt zählen die Karten des offenen. Rückgabe für zurueck()
+  // Die Antwort auf diese Frage. Ohne id: Die Liste gehört zu keinem davon, ab jetzt zählen die Karten des offenen. Zurück kommt der Weg zurück: Mit zurueck() steht die Frage
+  // wieder da, und was inzwischen angetippt wurde, bleibt. geht() = false, sobald die Liste zu wieder einem anderen Account gehört
   function gehoert(id) {
-    const { o, k } = stand(), vor = { roh: roh(OWN) }; if (id) { gib(menge(o.chars), menge(o.off), id); return vor; }
-    const a = lies(ACCOUNTS); von(k.offen, a.cur === k.offen.id ? lies(PROFILE).mine : (a.data || {})[k.offen.id]); return vor;
+    const { o, k } = stand(), a = lies(ACCOUNTS);
+    if (id) gib(menge(o.chars), menge(o.off), id); else von(k.offen, a.cur === k.offen.id ? lies(PROFILE).mine : (a.data || {})[k.offen.id]);
+    const n = lies(OWN), geht = () => lies(OWN).acc === n.acc, wahl = (x, i) => (menge(x.chars).has(i) ? 1 : menge(x.off).has(i) ? 0 : -1);
+    return { geht, zurueck() {
+      if (!geht()) return liste(); const j = lies(OWN), chars = menge(o.chars), off = menge(o.off);
+      for (const i of menge([j, n].flatMap((x) => [].concat(x.chars || [], x.off || [])))) { const w = wahl(j, i); if (w === wahl(n, i)) continue; chars.delete(i); off.delete(i); if (w >= 0) (w ? chars : off).add(i); }
+      leg(Object.assign({}, o, { t: Date.now(), chars: zahlen(chars), off: zahlen(off) })); neu.clear(); return liste(); } };
   }
 
   // ---------- Für den Simulator (ui.js), der die Accounts a und ihre Profile pr(Account) selbst im Speicher hat und erst später sichert
@@ -94,23 +104,39 @@ window.HFHBesitz = (() => {
   const wem = (a, pr) => { const o = lies(OWN); return Array.isArray(o.chars) ? heimat(a, pr, o) : undefined; };
   // Was jemand im Inventar an- oder abwählt
   const sage = (an, aus) => { const o = lies(OWN), chars = menge(o.chars), off = menge(o.off); an.forEach((id) => { chars.add(id); off.delete(id); }); aus.forEach((id) => { chars.delete(id); off.add(id); }); gib(chars, off, o.acc); };
+  // Ein Konto aus dem Spiel (ids, Login um t) kennt alle Karten, darum ersetzt es die Liste. Nur was jemand erst nach diesem Login gewählt hat, gilt weiter: Vielleicht hat er die Karte seitdem
+  // gezogen. Rückgabe = was jetzt gilt
+  function ausSpiel(ids, id, t) {
+    const o = lies(OWN), spaeter = Array.isArray(o.chars) && (o.acc || id) === id && +o.t > t, chars = new Set(ids), off = spaeter ? menge(o.off) : new Set(); if (spaeter) menge(o.chars).forEach((x) => chars.add(x));
+    off.forEach((x) => chars.delete(x)); gib(chars, off, id, spaeter ? +o.t : t); return chars;
+  }
   // Die Liste in ein Profil schreiben: nur, wenn sie danach zu einem anderen gehört oder jemand sein Konto teilt
   const backe = (pr, o) => { const v = pr.own || {}, chars = menge(v.chars), off = menge(v.off); menge(o.off).forEach((id) => { chars.delete(id); off.add(id); }); menge(o.chars).forEach((id) => { chars.add(id); off.delete(id); }); pr.own = Object.assign({}, v, { chars: zahlen(chars), off: zahlen(off) }); };
-  const von = (x, p) => { const o = (p && p.own) || {}; gib(menge(o.chars), menge(o.off), x.id); };
-  // Ein anderer eigener Account ist offen, h = wem die Liste bis eben gehörte: Dorthin kommt sie zurück, und die Karten des offenen nehmen ihren Platz ein. true = in h steht etwas Neues
+  const von = (x, p, weg) => { const q = { own: Object.assign({}, p && p.own) }, r = (lies(OWN).rest || {})[x.id]; if (r) backe(q, r); gib(menge(q.own.chars), menge(q.own.off), x.id, 0, weg); };
+  // Die nächsten beiden ändern nur die Profile im Speicher des Simulators und geben zurück, was danach mit der Liste zu tun ist (eine Funktion, null = nichts). Sie läuft erst, wenn er alles
+  // sichern konnte: Bis 25.12.2026 stand bei vollem Speicher schon der neue Account in der Liste, und die Karten des alten gab es nirgends mehr
+  // Was der Abgleich für andere Accounts mitgebracht hat (rest), kommt zu ihnen. Wen es hier nicht gibt, der wartet weiter
+  function einordnen(a, pr) {
+    const o = lies(OWN), da = a.list.filter((x) => x && !x.com && x.id !== o.acc && (o.rest || {})[x.id] && pr(x)); if (!da.length) return null; da.forEach((x) => backe(pr(x), o.rest[x.id]));
+    return () => { const n = lies(OWN); gib(menge(n.chars), menge(n.off), n.acc, n.t, da.map((x) => x.id)); };
+  }
+  // Ein anderer eigener Account ist offen, h = wem die Liste bis eben gehörte: Dorthin kommt sie zurück, und die Karten des offenen nehmen ihren Platz ein
   function wechsel(a, pr, h) {
-    const o = lies(OWN), c = a.list.find((x) => x && x.id === a.cur); if (!h || !c || c.com || h.id === c.id || !Array.isArray(o.chars)) return false;
-    const p = pr(h); if (p) backe(p, o); von(c, pr(c)); return !!p;
+    const o = lies(OWN), c = a.list.find((x) => x && x.id === a.cur), da = Object.keys(o.rest || {}).filter((id) => a.list.some((x) => x && x.id === id)); if (!h || !c || c.com || h.id === c.id || !Array.isArray(o.chars)) return einordnen(a, pr);
+    einordnen(a, pr); const p = pr(h); if (p) backe(p, o); return () => von(c, pr(c), da);
   }
   // Den Account, dem sie gehörte, gibt es nicht mehr: Sie zeigt die Karten von dem, der jetzt gilt
   const nimm = (a, pr) => { const x = konten(a).offen; if (x) von(x, pr(x)); };
-  const stempel = (id) => { const o = lies(OWN); if (Array.isArray(o.chars) && o.acc !== id) gib(menge(o.chars), menge(o.off), id); };
+  // Die Liste gehört zu id. l = welche Accounts es noch gibt: Was für andere wartete, ist weg, denn eine Nummer wie a2 bekommt später vielleicht ein neuer
+  const stempel = (id, l) => { const o = lies(OWN), weg = l ? Object.keys(o.rest || {}).filter((x) => !l.some((y) => y && y.id === x)) : []; if (Array.isArray(o.chars) && (o.acc !== id || weg.length)) gib(menge(o.chars), menge(o.off), id, +o.t, weg); };
 
   // Global oder Japan: Der letzte Login weiß, wo jemand spielt, und gilt, bis danach jemand auf „Für dich“ den anderen Server wählt (regT = wann, dieselbe Regel wie server() in
-  // me/sparen.js). Ohne beides gilt die Einstellung im CC-Simulator. Bis zum 24.12.2026 stand kein Tag dabei: „jp“ hat dann jemand gewählt, „gl“ war nur die Vorgabe
+  // me/sparen.js). Hat jemand zwei Spielkonten, zählt der Login von dem, dessen Karten hier stehen, und auch der Wechsel zu ihm (accT). Ohne beides gilt die Einstellung im CC-Simulator.
+  // Bis zum 24.12.2026 stand kein Tag dabei: „jp“ hat dann jemand gewählt, „gl“ war nur die Vorgabe
   function region() {
-    const p = lies("hfhme:prefs"), k = lies("hfh:konto:res"), wo = /^(gl|na|jp):/.exec(k.acc), t = +p.regT || (p.reg === "jp" ? Infinity : 0);
-    return (wo && +k.t > t ? wo[1] === "jp" : t ? p.reg === "jp" : roh("hfh-cc-sim-v1:gameVer") === '"jp"') ? "jp" : "gl";
+    const p = lies("hfhme:prefs"), k = lies("hfh:konto:res"), { o, h } = stand(), g = (h && h.game) || {}, von = (x) => (/^(gl|na|jp):/.exec(x) || [])[1], t = +p.regT || (p.reg === "jp" ? Infinity : 0);
+    const wo = von(g.key) || von(k.acc), login = von(g.key) ? Math.max(+g.capT || 0, k.acc === g.key ? +k.t || 0 : 0, +o.accT || 0) : +k.t || 0;
+    return (wo && login > t ? wo === "jp" : t ? p.reg === "jp" : roh("hfh-cc-sim-v1:gameVer") === '"jp"') ? "jp" : "gl";
   }
-  return { liste, setze, merke, zurueck, konto, stufen, wessen, gehoert, region, zaehlt, fuer, wem, sage, backe, wechsel, nimm, stempel, gib, setz: (r) => zurueck({ roh: r }), roh: () => roh(OWN), selbst: () => selbst };
+  return { liste, setze, merke, zurueck, konto, stufen, wessen, gehoert, region, zaehlt, fuer, wem, sage, backe, einordnen, wechsel, ausSpiel, nimm, stempel, gib, roh: () => roh(OWN), selbst: () => selbst };
 })();

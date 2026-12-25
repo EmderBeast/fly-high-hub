@@ -124,7 +124,7 @@ setTimeout(async () => {
   if (!cap) return;
   try { localStorage.removeItem('hfh:konto:cap:peak'); } catch (e) { /* ignore */ }
   try { IV.msg = tr('Scan geladen') + ': ' + scanImport(await capToScan(cap)); api.changed(); toast(tr('Scan geladen'), IV.msg); }
-  catch (e) { toast(tr('Das hat nicht geklappt: ' + e.message)); }
+  catch (e) { toast(window.HFHKlar(e)); }
 }, 1500);
 const owns = id => INVD.own.includes(+id);
 const ownMem = id => INVD.mems[+id] || 0;
@@ -738,8 +738,8 @@ function bind(root) {
   root.querySelector('#ivScan').addEventListener('click', () => sf.click());
   sf.addEventListener('change', async () => {
     const f = sf.files[0]; sf.value = ''; if (!f) return;
-    try { let o = JSON.parse(await f.text()); if (o && o.hfhcap) o = await capToScan(o); IV.msg = tr('Scan geladen') + ': ' + scanImport(o); api.changed(); }
-    catch (e) { IV.msg = tr('Das hat nicht geklappt: ' + e.message); }
+    try { let o = window.HFHKlar.lies(await f.text()); if (o && o.hfhcap) o = await capToScan(o); IV.msg = tr('Scan geladen') + ': ' + scanImport(o); api.changed(); }
+    catch (e) { IV.msg = window.HFHKlar(e); }
     redraw('#ivScan');
   });
   root.querySelector('#ivTeam').addEventListener('click', () => { IV.msg = tr('Übernommen') + ': ' + teamImport(api.myTeam()); api.changed(); redraw('#ivTeam'); });

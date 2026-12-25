@@ -35,17 +35,22 @@ HFH.glReleaseDates = function (rel) {
   }
   return out;
 };
+const started = (s, t) => !!s && Date.parse(s.length <= 10 ? s + 'T06:00Z' : s + 'Z') <= t;
 // the last SP character (in HFH.SP_ORDER) that is out in Global at the time t (ms), never before HFH.GLOBAL_LAST_DATA
 HFH.globalLastAt = function (t, rel) {
   const dates = HFH.glReleaseDates(rel), ORDER = HFH.SP_ORDER;
   let k = ORDER.indexOf(HFH.GLOBAL_LAST_DATA);
-  ORDER.forEach((id, i) => { const s = dates[id]; if (s && i > k && Date.parse(s.length <= 10 ? s + 'T06:00Z' : s + 'Z') <= t) k = i; });
+  ORDER.forEach((id, i) => { if (i > k && started(dates[id], t)) k = i; });
   return ORDER[Math.max(0, k)];
 };
-// the cards of HFH.GL_MISSING that are still missing at the time t (ms)
+// the cards Global still misses at the time t (ms) although HFH.GLOBAL_LAST is further on: those of HFH.GL_MISSING, and every SP character
+// a later one has overtaken. Global does not always keep to the order of Japan (Kageyama (Jazz) came two weeks before Hinata (Jazz)).
+// Up to the data state (HFH.GLOBAL_LAST_DATA) only a card counts as overtaken whose first Global banner is known and still ahead
 HFH.glMissingAt = function (t, rel) {
-  const out = Object.assign({}, HFH.GL_MISSING);
+  const out = Object.assign({}, HFH.GL_MISSING), dates = HFH.glReleaseDates(rel), ORDER = HFH.SP_ORDER;
   for (const b of (rel && rel.gl) || []) if (b.s && Date.parse(b.s + 'Z') <= t) for (const id of b.c || []) delete out[id];
+  const k = ORDER.indexOf(HFH.GLOBAL_LAST_DATA), on = ORDER.map(id => started(dates[id], t)), n = on.lastIndexOf(true);
+  ORDER.forEach((id, i) => { if (i < n && !on[i] && (dates[id] || i > k)) out[id] = 1; });
   return out;
 };
 if (typeof document !== 'undefined') {
@@ -59,7 +64,7 @@ if (typeof document !== 'undefined') {
 HFH.BUILDER_ORDER = [5001,5003,5101,5102,5201,5202,5203,5301,5302,5401,5402,5501,5502,5503,5504,5601,5602,5603,5701,5702,5801,5802,5004,5005,5901,5902,5903,5103,5104,5204,5205,5206,5303,5304,5305,5306,6001,6002,5505,5506,5507,6101,6102,5604,5605,5703,5704,2301,1601,1301,1201,1704,2707,2711,2605,2606,2510,2513,1109,1110,1139,1101,1103,1104,1105,1111,1605,1608,1610,1603,1604,1614,1231,1204,1216,1305,1331,1303,1311,1507,1506,1527,1503,1705,1707,1711,1702,2201,2701,2710,2704,2715,2705,1140,1131,1102,1133,1134,1135,1141,1112,1106,1234,1202,1203,1206,1207,1212,1213,1246,1335,1333,1341,1304,1302,1306,1307,1309,1537,1536,1557,1501,1502,1533,1512,1612,1703,2203,2204,2702,3202,1142,1136,1107,1108,1312,1513,1508,1511,1712,2202,2207,2205,2211,2713,2714,1404,1401,1403,1405,1409,1410,1412,2001,2021,3101,3205,3206,3106,3105,3103,3104,3102,3201,3210,3203,3212];
 // 17.12.2026: characters with a banner date re-sorted by release (Global first by Global date, then JP-only by JP date), wiki/lib/relorder.js
 if (typeof window !== 'undefined' && window.hfhRelOrder) HFH.BUILDER_ORDER = window.hfhRelOrder(HFH.BUILDER_ORDER);
-HFH.isGlobal = function (id) { const i = HFH.SP_ORDER.indexOf(id); if (i < 0) return !(HFH.GL_MISSING && HFH.GL_MISSING[id]); return i <= HFH.SP_ORDER.indexOf(HFH.GLOBAL_LAST); };
+HFH.isGlobal = function (id) { return !(HFH.GL_MISSING && HFH.GL_MISSING[id]) && HFH.SP_ORDER.indexOf(id) <= HFH.SP_ORDER.indexOf(HFH.GLOBAL_LAST); };
 // 4.63.245 (26.11.2026): values per game version. The JP update of 26.11.2026 changed cards that Global already has; Global
 // (1.1.9) still has the old values. data/hfh_data.json carries the Global values of those cards, HFH.JP_VALUES the JP ones
 // (skill params per slot, training steps of +280 instead of +250). Cards Global does not have yet carry their JP values in the data.

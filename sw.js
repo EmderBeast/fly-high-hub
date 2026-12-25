@@ -14,10 +14,10 @@ const IMG_MAX = 1500;            // so viele Bilder/Modelle höchstens, die ält
 const BIG = 12 * 1024 * 1024;    // größere Antworten nicht speichern
 const NAV_WAIT = 8000;           // so lange auf das Netz warten, wenn eine gespeicherte Seite da ist
 
-// Alles, was index.html beim Start lädt (tools/hub/offline-test.cjs vergleicht es mit der Seite)
+// Alles, was index.html beim Start lädt, und was hub/login.js auf angemeldeten Geräten nachholt (tools/hub/offline-test.cjs vergleicht es mit der Seite)
 const PRECACHE = [
   "/", "/fonts/fonts.css", "/hub/theme.css", "/hub/shell.css", "/hub/account.css", "/chat/chat.css", "/search/search.css",
-  "/hub/stats.js", "/hub/android-sync.js", "/hub/account.js", "/hub/wrong-knopf.js", "/hub/wrong.js", "/hub/calendar.js", "/hub/shell.js", "/hub/handy.js", "/hub/pwa.js", "/hub/pagehead.js",
+  "/hub/stats.js", "/hub/login.js", "/hub/android-sync.js", "/hub/account.js", "/hub/wrong-knopf.js", "/hub/wrong.js", "/hub/calendar.js", "/hub/shell.js", "/hub/handy.js", "/hub/pwa.js", "/hub/pagehead.js",
   "/chat/chat.js", "/search/search.js", "/status/hint.js", "/favicon.ico", "/favicon-32.png", "/apple-touch-icon.png",
   "/manifest.webmanifest", "/img/app/icon-192.png"
 ];

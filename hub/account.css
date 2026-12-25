@@ -1,8 +1,9 @@
-/* Fly High Hub – Konto-Knopf, Konto-Fenster und Hinweis (hub/account.js, 13.12.2026). Gleicher Look wie "Anpassen" (#prefs). */
+/* Fly High Hub – Konto-Knopf, Konto-Fenster und Hinweis (hub/login.js, hub/account.js, 13.12.2026). Gleicher Look wie "Anpassen" (#prefs). */
 #top .acctbtn { border:1px solid var(--line); padding:4px 10px 4px 5px; border-radius:20px; }
 #top .acctbtn[hidden] { display:none; }
+#top .acctbtn[aria-busy] { opacity:.6; }   /* angetippt, das Fenster lädt noch */
 #top .acctbtn img, #top .acctbtn .ini, #acct .who img, #acct .who .ini { width:26px; height:26px; border-radius:50%; flex:none; }
-#top .acctbtn .ini, #acct .who .ini { display:inline-flex; align-items:center; justify-content:center; background:var(--accent); color:#06202a; font-weight:800; font-size:13px; }
+#top .acctbtn .ini, #acct .who .ini { display:inline-flex; align-items:center; justify-content:center; background:var(--accent); color:var(--h-on-sel); font-weight:800; font-size:13px; }
 #top .acctbtn svg { width:20px; height:20px; }
 #top .acctbtn .lg { max-width:140px; overflow:hidden; text-overflow:ellipsis; }
 #top .acctbtn.login .lg { max-width:none; }   /* gekürzt werden nur Namen, nicht „Mit Discord anmelden“ */
@@ -28,7 +29,7 @@
 #acct .pbtns { display:flex; flex-wrap:wrap; gap:6px; margin:10px 0; }
 #acct .pbtns .ibtn, #acct .pfoot .ibtn, #acct .bk .ibtn { border-color:var(--line); }
 #acct label.ibtn { cursor:pointer; }
-#acct .pdone { background:var(--accent); color:#06202a; font-weight:700; }
+#acct .pdone { background:var(--accent); color:var(--h-on-sel); font-weight:700; }
 #acct .hot { background:var(--hot); color:#1a0d00; font-weight:700; }
 #acct .danger { color:#ff8a80; }
 #acct .bk { list-style:none; margin:0; padding:0; display:grid; gap:6px; }

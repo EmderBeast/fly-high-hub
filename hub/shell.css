@@ -7,7 +7,7 @@
 body { --top:calc(var(--head) + var(--barh)); }
 /* Einheitlicher Look (13.12.2026): gleiche Farben, Schrift und Überschriften wie Wiki, CC-Simulator und Peak (Türkis auf fast Schwarz, seit 24.12.2026 dieselben Flächen wie der HFH Client) */
 html[data-hub-theme="light"] { color-scheme: light; --hov:#f0f0f7; }
-html[data-hub-theme="light"][data-hub-acc=""], html[data-hub-theme="light"]:not([data-hub-acc]) { --accent:#1f9fb3; }
+html[data-hub-app="shell"][data-hub-theme="light"] { --accent:var(--h-sel); --accent-soft:var(--h-sel-soft); }
 * { box-sizing: border-box; }
 html, body { margin:0; height:100%; background:var(--bg); color:var(--fg); overflow:hidden; font:14px/1.3 var(--f-ui); }
 html[data-hub-size="s"] body { font-size:13px; } html[data-hub-size="l"] body { font-size:15.5px; }
@@ -120,7 +120,7 @@ body.m-top #side .opts { display:none; }
 .mode button { appearance:none; border:0; background:transparent; color:var(--dim); font:inherit; font-size:12.5px; font-weight:600; padding:5px 10px; cursor:pointer; white-space:nowrap; }
 .mode button + button { border-left:1px solid var(--line); }
 .mode button:hover { color:var(--on); background:var(--hov); }
-.mode button[aria-checked="true"] { background:var(--accent); color:#06202a; font-weight:800; }
+.mode button[aria-checked="true"] { background:var(--accent); color:var(--h-on-sel); font-weight:800; }
 .opt.optm { flex-direction:column; align-items:flex-start; gap:6px; }
 .opt.optm .mode { width:100%; } .opt.optm .mode button { flex:1; }
 #prefs .prow .mode button { font-size:13.5px; padding:7px 12px; }
@@ -162,10 +162,6 @@ main#main { position:fixed; top:var(--top); left:var(--side); right:0; bottom:va
 main#main iframe { position:absolute; inset:0; width:100%; height:100%; border:0; background:var(--bg); display:none; }
 main#main iframe.on { display:block; }
 .vh { position:absolute; width:1px; height:1px; margin:-1px; padding:0; overflow:hidden; clip-path:inset(50%); white-space:nowrap; border:0; }   /* nur für Screenreader */
-#load { position:absolute; inset:0; display:none; place-items:center; color:var(--dim); }
-#load.on { display:grid; }
-#load i { width:28px; height:28px; border-radius:50%; border:3px solid var(--line); border-top-color:var(--accent); animation:spin .8s linear infinite; display:block; margin:0 auto 10px; }
-@keyframes spin { to { transform:rotate(360deg); } }
 
 /* Bereichs-Übersicht (#teams, #cards …): wird von der Hülle selbst gezeichnet, lädt keine App */
 #area { position:absolute; inset:0; overflow-y:auto; padding:22px clamp(14px,3vw,36px) 40px; display:none; background:var(--bg); }
@@ -199,7 +195,7 @@ html[data-hub-theme="plain"] #area, html[data-hub-theme="light"] #area { backgro
 #prefs .seg { display:inline-flex; border:1px solid var(--line); border-radius:9px; overflow:hidden; }
 #prefs .seg button, #prefs .sw5 button { appearance:none; border:0; background:transparent; color:var(--fg); font:inherit; padding:7px 12px; cursor:pointer; }
 #prefs .seg button + button { border-left:1px solid var(--line); }
-#prefs .seg button[aria-checked="true"] { background:var(--accent); color:#06202a; font-weight:700; }
+#prefs .seg button[aria-checked="true"] { background:var(--accent); color:var(--h-on-sel); font-weight:700; }
 #prefs .sw5 { display:flex; flex-wrap:wrap; gap:6px; }
 #prefs .sw5 button { display:inline-flex; align-items:center; gap:6px; border:1px solid var(--line); border-radius:20px; padding:5px 10px 5px 6px; }
 #prefs .sw5 i { width:16px; height:16px; border-radius:50%; background:var(--c); }
@@ -242,7 +238,7 @@ html[data-hub-theme="plain"] #area, html[data-hub-theme="light"] #area { backgro
 #prefs .icopick button:hover, #prefs .icopick button[aria-pressed="true"] { border-color:var(--accent); background:var(--hov); }
 #prefs .icopick .icoin { flex:1 1 100%; margin-top:4px; background:var(--bg); color:var(--fg); border:1px solid var(--line); border-radius:8px; padding:6px 8px; font:inherit; font-size:13px; }
 #prefs .pfoot { display:flex; justify-content:space-between; margin-top:14px; padding-top:12px; border-top:1px solid var(--line); }
-#prefs .pdone { background:var(--accent); color:#06202a; font-weight:700; }
+#prefs .pdone { background:var(--accent); color:var(--h-on-sel); font-weight:700; }
 
 /* ---------- Handy ---------- */
 #bottom { display:none; }
@@ -375,7 +371,7 @@ html[data-hub-theme="light"] #area .card:hover { box-shadow:0 10px 24px rgba(19,
 #area .empty i { font-style:normal; font-size:28px; }
 #area .empty b { color:var(--on); font-size:16px; }
 #area .empty span { color:var(--dim); }
-#area .empty button { margin-top:6px; border:0; border-radius:8px; padding:8px 14px; background:var(--accent); color:#05212a; font-weight:700; cursor:pointer; }
+#area .empty button { margin-top:6px; border:0; border-radius:8px; padding:8px 14px; background:var(--accent); color:var(--h-on-sel); font-weight:700; cursor:pointer; }
 
 /* Aufklapp-Menüs wachsen aus ihrem Knopf (ease-out, kurz); Schließen ohne Animation = schneller als Öffnen */
 #bar .dd:hover > .ddp, #bar .dd:focus-within > .ddp { animation:hubDrop .16s cubic-bezier(.2,.8,.2,1); transform-origin:top left; }
@@ -394,8 +390,10 @@ html[data-hub-theme="light"] #area .card:hover { box-shadow:0 10px 24px rgba(19,
   box-shadow:0 10px 30px rgba(0,0,0,.45); transition:opacity .15s ease-in, transform .15s ease-in; }
 #toast.on { opacity:1; transform:translate(-50%, 0); transition:opacity .2s ease-out, transform .25s cubic-bezier(.2,.8,.2,1); }
 
-/* Laden: Skelett mit Schimmer statt nur Kreisel */
-#load.on { display:block; z-index:2; background:var(--bg); padding:18px clamp(14px,3vw,36px); overflow:hidden; }
+/* Laden: Skelett mit Schimmer, ab dem ersten Bild (steht in index.html). Dauert es länger, sagt es das selbst: Die Zeiten sind Verzögerungen, damit der Hinweis
+   auch ohne hub/shell.js kommt, und sie beginnen neu, sobald das Ladebild wieder erscheint. Kommt eine App gar nicht hoch, steht hier, was los ist (AUS in hub/shell.js) */
+#load { position:absolute; inset:0; z-index:2; display:none; overflow:hidden; padding:18px clamp(14px,3vw,36px); background:var(--bg); color:var(--dim); }
+#load.on { display:block; }
 #load .sk { display:flex; flex-direction:column; gap:12px; width:100%; max-width:1180px; margin:0 auto; }
 #load .sk b { display:block; border-radius:10px; background:linear-gradient(100deg, var(--bar2) 30%, color-mix(in srgb, var(--accent) 10%, var(--bar2)) 50%, var(--bar2) 70%) 0 0 / 300% 100%; animation:hubShim 1.3s linear infinite; opacity:.75; }
 #load .sk-h { height:30px; width:min(320px,60%); }
@@ -403,9 +401,17 @@ html[data-hub-theme="light"] #area .card:hover { box-shadow:0 10px 24px rgba(19,
 #load .sk-row { display:grid; grid-template-columns:repeat(auto-fill,minmax(200px,1fr)); gap:10px; margin-top:8px; }
 #load .sk-row b { height:96px; }
 #load .sk-big { height:min(300px,32vh); }
-#load .sk-txt { display:flex; align-items:center; justify-content:center; gap:10px; margin-top:16px; color:var(--dim); }
-#load .sk-txt i { width:16px; height:16px; border-width:2px; margin:0; }
+#load .sk-txt { position:absolute; left:50%; bottom:clamp(34px,10vh,110px); display:grid; justify-items:center; box-sizing:border-box; width:max-content; max-width:min(400px, calc(100% - 28px)); padding:10px 18px; border:1px solid var(--line); border-radius:12px; background:var(--card); color:var(--fg); text-align:center; transform:translateX(-50%); visibility:hidden; animation:hubDa 1ms .8s forwards; }
+#load .sk-txt p { display:flex; align-items:center; justify-content:center; gap:10px; margin:0; }
+#load .sk-txt i { flex:none; width:16px; height:16px; border:2px solid var(--line); border-top-color:var(--accent); border-radius:50%; animation:spin .8s linear infinite; }
+#load .sk-txt :is(.sk-6, .sk-20) { max-height:0; overflow:hidden; visibility:hidden; animation:hubDa 1ms 6s forwards; } #load .sk-txt .sk-20 { animation-delay:20s; }
+#load .sk-txt .sk-6 { color:var(--dim); }
+#load .sk-txt .h-btn { margin:10px 0 4px; }
+@keyframes hubDa { to { visibility:visible; max-height:200px; } }
+@keyframes spin { to { transform:rotate(360deg); } }
 @keyframes hubShim { from { background-position:100% 0; } to { background-position:0 0; } }
+#load[data-aus] :is(.sk, .sk-txt) { display:none; }
+#load .h-state { max-width:440px; margin:clamp(12px,12vh,110px) auto 0; } #load .h-state .hub-wrong { margin-top:12px; }
 
 /* Wer weniger Bewegung möchte, bekommt keine */
 @media (prefers-reduced-motion:reduce) {

@@ -23,7 +23,7 @@
     accH1: 'My cards', accLead: 'Tap every card you own in the game. The Hub builds your best team from them and tells you which card helps you most. The CC simulator uses the same list.',
     ownOf: n => `of ${n} cards`, accScan: 'Add cards from a screenshot', accClear: 'Unselect all', onlyMine: 'only mine', search: 'Search a name …',
     nextT: 'What you can do with your cards', t1: 'For you', t1d: 'Which measured teams you can already field and which card helps you most, for Club Contest and Peak.', t2: 'Improve your team', t2d: 'The Team Coach in the CC simulator tries every change with your cards.', t3: 'What to save for?', t3d: 'Which banners are worth it for your cards, with your diamonds and your pity.',
-    accFast: 'With the app or the HFH Client your whole account comes here by itself.', accFastL: 'How it works', accTeam: 'Find my best team', undo: 'Undo', whoQ: 'Your CC simulator has several accounts. Which one do these cards belong to?', whoNone: 'None of them',
+    accFast: 'With the app or the HFH Client your whole account comes here by itself.', accFastL: 'How it works', accTeam: 'Find my best team', undo: 'Undo', whoQ: 'Your CC simulator has several accounts. Which one do these cards belong to?', whoNone: 'None of them', whoSure: n => `Then this page shows the cards of the account that is open in the CC simulator, and what you tapped here (${n} card${n === 1 ? '' : 's'}) is gone. Are you sure?`, whoYes: 'Yes, drop them', whoNo: 'Back', whoChange: 'Change this answer',
     cardsN: n => n === 1 ? 'card' : 'cards', tapFirst: 'Tap the cards you own', whose: n => `These are the cards of “${n}”. You pick another account in the CC simulator.`, myAcc: 'My account', allG: 'all', noneG: 'none', nrOn: n => `N and R: ${n} cards, count as yours for team suggestions`, nrOff: n => `N and R: ${n} cards`, nrChk: 'Count N and R cards as owned', soonG: n => `Not in Global yet: ${n} card${n === 1 ? '' : 's'}`,
     pickT: 'Pick a card', pickEmpty: 'Slot is empty',
     pos: p => p === 'L' ? 'Libero' : 'Pos ' + p, empty: 'empty', unsure: 'unsure', sure: 'sure', change: 'change',
@@ -34,7 +34,7 @@
     missCCd: (d) => `CC tier list, ${d}. Contribution = how much weaker the card's own best team would be with an N card in its place.`, missPeakd: (d) => `Peak tier list, ${d}. Points = win rate above the best N or R card on the same spot.`, contrib: 'contribution', atk: 'attack', def: 'defense', jpTeams: 'measured in Japan teams', main: 'main attacker',
     missNone: 'You own all of the strong ones.', missNew: 'New on Global and not in the Global tier list yet. Rank and contribution are from the Japan list, so do not compare them with the ones above:', missMore: 'What helps your own team most: For you › What to save for',
     ownSaved: n => `${n} cards saved.`,
-    bulkAll: 'select all shown', bulkNone: 'unselect all shown', noRes: 'No card found.', scanAdd: n => `${n} cards from the screenshot added.`, err: 'Something went wrong: ',
+    bulkAll: 'select all shown', bulkNone: 'unselect all shown', noRes: 'No card found.', scanAdd: n => `${n} cards from the screenshot added.`,
     benchT: 'Bench', benchHint: 'The round heads on the right of the picture. Tap to change, "+" for another player.', coachT: 'Coach', noCoach: '– no coach –',
     coachFound: 'Recognised in the picture.', coachUnsure: 'Recognised in the picture (unsure, please check).', coachNone: 'Not found in the picture, pick it here.',
     valsT: '2. Your players\' values', valsHint: 'Without level, memory and potentials the simulator uses standard values, so the percentages are only a guess. Set what your cards really have. What you already set up in the CC simulator is filled in.',
@@ -88,9 +88,9 @@
     missCCd: (d) => `CC-Tierlist vom ${d}. Beitrag = so viel schwächer wäre das eigene Bestteam der Karte mit einer N-Karte auf ihrem Platz.`, missPeakd: (d) => `Peak-Tierlist vom ${d}. Punkte = Siegquote über der besten N- oder R-Karte auf demselben Platz.`, contrib: 'Beitrag', atk: 'Angriff', def: 'Abwehr', jpTeams: 'in Japan-Teams gemessen', main: 'Hauptangreifer',
     missNone: 'Die starken hast du alle.', missNew: 'Neu in Global und noch nicht in der Global-Tierlist. Rang und Beitrag stammen aus der Japan-Liste, also nicht mit denen oben vergleichen:', missMore: 'Was deinem eigenen Team am meisten hilft: Für dich › Worauf sparen?',
     ownSaved: n => `${n} Karten gespeichert.`,
-    whoQ: 'Dein CC-Simulator hat mehrere Accounts. Zu welchem gehören diese Karten?', whoNone: 'Zu keinem davon',
+    whoQ: 'Dein CC-Simulator hat mehrere Accounts. Zu welchem gehören diese Karten?', whoNone: 'Zu keinem davon', whoSure: n => `Dann stehen hier die Karten des Accounts, der im CC-Simulator offen ist, und was du hier angetippt hast (${n} Karte${n === 1 ? '' : 'n'}), ist weg. Sicher?`, whoYes: 'Ja, verwerfen', whoNo: 'Zurück', whoChange: 'Antwort ändern',
     ownOf: n => `von ${n} Karten`, cardsN: n => n === 1 ? 'Karte' : 'Karten', tapFirst: 'Tipp deine Karten an', whose: n => `Das sind die Karten von „${n}“. Einen anderen Account wählst du im CC-Simulator.`, myAcc: 'Mein Account', allG: 'alle', noneG: 'keine', nrOn: n => `N und R: ${n} Karten, zählen für Team-Vorschläge als vorhanden`, nrOff: n => `N und R: ${n} Karten`, nrChk: 'N- und R-Karten zählen als vorhanden', soonG: n => `Noch nicht in Global: ${n} Karte${n === 1 ? '' : 'n'}`,
-    bulkAll: 'alle gezeigten wählen', bulkNone: 'alle gezeigten abwählen', noRes: 'Keine Karte gefunden.', scanAdd: n => `${n} Karten aus dem Screenshot hinzugefügt.`, err: 'Etwas ist schiefgelaufen: ', search: 'Name suchen …',
+    bulkAll: 'alle gezeigten wählen', bulkNone: 'alle gezeigten abwählen', noRes: 'Keine Karte gefunden.', scanAdd: n => `${n} Karten aus dem Screenshot hinzugefügt.`, search: 'Name suchen …',
     noCoach: '– kein Coach –', coachFound: 'Im Bild erkannt.', coachUnsure: 'Im Bild erkannt (unsicher, bitte prüfen).', coachNone: 'Im Bild nicht gefunden, hier auswählen.',
     lv: 'Level', rk: 'R', mem: 'Memory', mlv: 'Mem.-Lv', pot: 'Potentials', memNone: '– keine –', potNone: 'keine', potHalf: 'halb (Guide-Sets, +6)', potGuide: 'voll wie im Guide (+12)', potCC: 'wie im CC-Simulator',
     srcCC: 'aus dem CC-Simulator', srcUser: 'von dir eingestellt', srcDef: 'Standardwerte', srcOcr: 'aus dem Screenshot gelesen', benchSlot: 'Bank',
@@ -183,9 +183,12 @@
   // ---------------------------------------------------------------- Scannen
   const prog = (f, lab) => { $('#prog').hidden = false; $('#progBar').style.width = Math.round(f * 100) + '%'; $('#progLab').textContent = lab || ''; };
   const say = (t, bad, el) => { const m = el || $('#msg'); m.hidden = !t; m.className = 'msg' + (bad ? ' bad' : ''); m.textContent = t || ''; };
-  async function handleFile(blob, purpose) {
+  // Ein Ergebnis steht da: Die Hülle zählt es und fragt beim ersten Mal, ob es geholfen hat (hub/shell.js). Beispielbilder zählen für sich
+  const fertig = (name, wo) => { try { if (parent !== window && parent.HFHWin) parent.HFHWin(name, wo); } catch (e) {} };
+  async function handleFile(blob, purpose, bsp) {
     if (!blob || !/^image\//.test(blob.type || 'image/')) return;
-    say(''); $('#result').hidden = purpose !== 'acc' ? true : $('#result').hidden;
+    $(purpose === 'acc' ? '#accMsg' : '#msg').before($('#prog'));   // der Balken steht dort, wo jemand getippt hat
+    say(''); if (purpose === 'acc') say('', false, $('#accMsg')); $('#result').hidden = purpose !== 'acc' ? true : $('#result').hidden;
     try {
       prog(0.02, tx('loadingData'));
       await engineReady();
@@ -197,8 +200,8 @@
       $('#prog').hidden = true;
       if (!res || res.meanE > 62 || res.dup >= 3 || res.slots.filter(s => s.sure).length < 2) { say(tx('notFound'), true, purpose === 'acc' ? $('#accMsg') : null); return; }
       if (purpose === 'acc') {
-        const vor = S.own.size; setze(res.slots.filter(s => !s.empty && s.cands[0] && s.cands[0].e < 55).concat(res.bench || []).map(x => x.cands[0].id).filter(Boolean), true);
-        renderAcc(); say(tx('scanAdd')(S.own.size - vor), false, $('#accMsg')); return;
+        const vor = S.own.size; undo = null; many(() => setze(res.slots.filter(s => !s.empty && s.cands[0] && s.cands[0].e < 55).concat(res.bench || []).map(x => x.cands[0].id).filter(Boolean), true));
+        renderAcc(); say(tx('scanAdd')(S.own.size - vor), false, $('#accMsg')); fertig('scan_cards'); return;
       }
       S.img = px; S.res = res;
       res.slots.forEach(s => { s.id = s.empty ? null : s.cands[0].id; });
@@ -206,11 +209,11 @@
       res.coachId = res.coach ? res.coach.cands[0].id : null;
       S.vals = {}; prefill();
       renderResult();
-      $('#result').hidden = false; $('#result').scrollIntoView({behavior: 'smooth', block: 'start'});
-    } catch (e) { $('#prog').hidden = true; say(tx('err') + (e && e.message || e), true); }
+      $('#result').hidden = false; $('#result').scrollIntoView({behavior: 'smooth', block: 'start'}); fertig(bsp ? 'scan_example' : 'scan', bsp ? '' : '#slots');
+    } catch (e) { $('#prog').hidden = true; say(HFHKlar(e), true, purpose === 'acc' ? $('#accMsg') : null); }
   }
   const drop = $('#drop'), file = $('#file');
-  drop.addEventListener('click', () => { file.dataset.purpose = 'team'; file.click(); });
+  drop.addEventListener('click', e => { if (e.target === file) return; file.dataset.purpose = 'team'; file.click(); });
   drop.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); file.dataset.purpose = 'team'; file.click(); } });
   file.addEventListener('change', () => { const f = file.files && file.files[0]; const p = file.dataset.purpose; file.value = ''; if (f) handleFile(f, p); });
   ['dragenter', 'dragover'].forEach(t => drop.addEventListener(t, e => { e.preventDefault(); drop.classList.add('over'); }));
@@ -220,7 +223,7 @@
     const it = [...((e.clipboardData && e.clipboardData.items) || [])].find(i => /^image\//.test(i.type)); if (!it) return;
     e.preventDefault(); const onAcc = !$('#pg-account').hidden; handleFile(it.getAsFile(), onAcc ? 'acc' : 'team');
   });
-  $$('[data-ex]').forEach(b => b.addEventListener('click', async () => { try { const r = await fetch('ex/' + b.dataset.ex + '.webp'); handleFile(await r.blob(), 'team'); } catch (e) { say(tx('err') + e.message, true); } }));
+  $$('[data-ex]').forEach(b => b.addEventListener('click', async () => { try { const r = await fetch('ex/' + b.dataset.ex + '.webp'); handleFile(await r.blob(), 'team', true); } catch (e) { say(HFHKlar(e), true); } }));
   $('#again').addEventListener('click', () => { $('#result').hidden = true; S.res = null; drop.scrollIntoView({behavior: 'smooth'}); drop.focus(); });
 
   // Ergebnis: Bild mit Rahmen + Liste der 7 Plätze
@@ -334,7 +337,7 @@
     const log = $('#ocrLog'); log.hidden = false; log.innerHTML = '';
     const add = (t, bad) => { const li = document.createElement('li'); li.textContent = t; if (bad) li.className = 'bad'; log.appendChild(li); return li; };
     const st = add(tx('ocrLoad'));
-    try { await HFHOcr.ready(); } catch (e) { st.textContent = String(e.message || e); st.className = 'bad'; return; }
+    try { await HFHOcr.ready(); } catch (e) { st.textContent = HFHKlar(e); st.className = 'bad'; return; }
     const cards = teamIds().map(id => S.byId[id]).filter(Boolean), mems = (S.extra && S.extra.mems) || [];
     let last = null, n = 0;
     for (let i = 0; i < files.length; i++) {
@@ -352,7 +355,7 @@
         if (f.pot) { v.pot = f.pot; got.push('Potentials ' + (f.pot === 'none' ? '–' : (f.sets || []).join(', ') || f.pot)); }
         if (got.length) { v.src = 'ocr'; n++; add(`${nice(c.name)}: ${got.join(' · ')}`); }
         else add(`${nice(c.name)}: ${tx('ocrNothing')}`, !/bond|manage/.test(r.kind || ''));
-      } catch (e) { add(files[i].name + ': ' + (e.message || e), true); }
+      } catch (e) { add(files[i].name + ': ' + HFHKlar(e), true); }
     }
     st.textContent = tx('ocrDone')(n);
     renderVals();
@@ -429,7 +432,7 @@
     accCount(); renderMissing();
     // Mehrere Accounts im CC-Simulator: Wessen Karten sind das? Weiß es niemand (eine Liste von vor dem 24.12.2026), fragt die Seite, denn zwei Spielkonten dürfen sich nicht mischen
     const k = HFHBesitz.wessen(), w = $('#accWho'), knopf = (id, t) => `<button type="button" class="btn" data-acc="${esc(id)}">${esc(t)}</button>`; w.hidden = !k;
-    if (k) w.innerHTML = k.frage ? `${esc(tx('whoQ'))} <span>${k.frage.map(a => knopf(a.id, a.name || tx('myAcc'))).join('')}${knopf('', tx('whoNone'))}</span>` : esc(tx('whose')(k.name || tx('myAcc')));
+    if (k) w.innerHTML = k.frage && sicher ? `${esc(tx('whoSure')(S.own.size))} <span>${knopf('', tx('whoYes'))}<button type="button" class="btn" data-who="0">${esc(tx('whoNo'))}</button></span>` : k.frage ? `${esc(tx('whoQ'))} <span>${k.frage.map(a => knopf(a.id, a.name || tx('myAcc'))).join('')}${knopf('', tx('whoNone'))}</span>` : esc(tx('whose')(k.name || tx('myAcc'))) + (antwort && antwort.geht() ? ` <button type="button" class="lnk" data-who="1">${esc(tx('whoChange'))}</button>` : '');
   }
   // Zahlen und Häkchen nach jedem Antippen, ohne die Bilder neu zu zeichnen
   function accCount() {
@@ -441,7 +444,7 @@
     $('#accTeam').disabled = !n; $('#accUndo').hidden = !undo;
   }
   // Viele Karten auf einmal: Ein falscher Tipp darf die Liste nicht kosten, darum geht es bis zum nächsten Antippen zurück
-  let undo = null;
+  let undo = null, antwort = null, sicher = false;   // antwort = der Weg zurück zur Frage, wem die Karten gehören. sicher = fragt gerade nach, bevor die angetippte Liste weg ist
   const gleich = (a, b) => a.size === b.size && [...a].every(id => b.has(id));
   const many = f => { const vor = undo || HFHBesitz.merke(); f(); undo = gleich(vor.alle, HFHBesitz.liste().alle) ? null : vor; accCount(); renderMissing(); };   // zweimal getippt: zurück geht es zum Stand vor dem ersten Mal
   // Beide Tierlisten kommen aus me/data.js, das bei jedem neuen Stand von selbst neu gebaut wird (tools/me/build.cjs). Bis 24.12.2026 lag hier eine eigene Kopie vom 11.11.
@@ -485,7 +488,11 @@
   $('#accBulk').addEventListener('click', e => { const b = e.target.closest('[data-bulk]'); if (!b) return; const l = accList(); many(() => setze(l.map(c => c.id), b.dataset.bulk === '1')); if (accOnly) renderAcc(); });
   $('#accClear').addEventListener('click', () => { many(() => setze([...HFHBesitz.liste().alle], false)); if (accOnly) renderAcc(); });
   $('#accScan').addEventListener('click', () => { file.dataset.purpose = 'acc'; file.click(); });
-  $('#accWho').addEventListener('click', e => { const b = e.target.closest('[data-acc]'); if (!b) return; undo = HFHBesitz.gehoert(b.dataset.acc); renderAcc(); $('#accTeam').focus({preventScroll: true}); });
+  $('#accWho').addEventListener('click', e => { const b = e.target.closest('[data-acc], [data-who]'); if (!b) return; const frag = () => { renderAcc(); const x = $('#accWho button'); if (x) x.focus({preventScroll: true}); };
+    if (b.dataset.who === '1') { if (antwort) antwort.zurueck(); antwort = undo = null; return frag(); }
+    if (b.dataset.who === '0') { sicher = false; return frag(); }
+    if (!b.dataset.acc && !sicher && S.own.size) { sicher = true; return frag(); }
+    sicher = false; undo = null; antwort = HFHBesitz.gehoert(b.dataset.acc); renderAcc(); $('#accTeam').focus({preventScroll: true}); });
   const inHub = () => { try { return window.parent !== window && !!window.parent.document.getElementById('main'); } catch (e) { return false; } }, goHub = h => { if (inHub()) window.parent.location.hash = h; else location.href = '../' + h; };
   // Der CC-Simulator sucht sofort ein Team daraus (cc/scantake.js). Vorher muss klar sein, in welchem Account
   $('#accTeam').addEventListener('click', () => {

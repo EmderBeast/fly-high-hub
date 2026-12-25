@@ -28,9 +28,10 @@ let bad = 0; const ok = (c, t, mehr = "") => { if (!c) bad++; console.log((c ? "
   // 1. nach dem ersten Besuch: alles, was index.html lädt, liegt schon im Speicher
   const fehlt = await p.evaluate(async () => {
     const x = new DOMParser().parseFromString(await (await fetch("/")).text(), "text/html"), l = [...x.querySelectorAll("script[src], link[rel=stylesheet], link[rel=preload], link[rel=manifest], link[rel=icon]")].map(e => new URL(e.getAttribute("src") || e.getAttribute("href"), location.origin)).filter(u => u.origin === location.origin);
+    for (const [, u] of (await (await fetch("/hub/login.js")).text()).matchAll(/"(hub\/[\w-]+\.js)"/g)) l.push(new URL(u, location.origin));   // das holt der Konto-Knopf nach, auf angemeldeten Geräten sofort
     const k = (await caches.keys()).find(n => n.startsWith("hub-shell-")), s = await caches.open(k), out = []; for (const u of l) if (!await s.match(u.pathname + u.search, { ignoreSearch: true })) out.push(u.pathname); return out;
   });
-  ok(!fehlt.length, "alles, was die Startseite lädt, ist nach dem ersten Besuch gespeichert", fehlt.join(" "));
+  ok(!fehlt.length, "alles, was die Startseite lädt, ist nach dem ersten Besuch gespeichert, auch das, was der Konto-Knopf nachholt", fehlt.join(" "));
   const skelett = () => p.evaluate(() => { const e = document.getElementById("load"); return !!e && e.classList.contains("on"); });
   const rahmen = () => p.evaluate(() => { const f = document.querySelector("#main iframe.on"); return f && f.contentDocument && f.contentDocument.body ? f.contentDocument.body.innerText : ""; });   // der sichtbare
   const warte = async (f, ms = 5000) => { for (const t = Date.now(); Date.now() - t < ms;) { if (await f().catch(() => false)) return true; await p.waitForTimeout(100); } return false; };

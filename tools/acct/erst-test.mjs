@@ -28,7 +28,7 @@ async function device(store, answer) {
     get: (_, p) => ({ getItem: k => M.get(k) ?? null, setItem: (k, v) => M.set(k, String(v)), removeItem: k => M.delete(k) })[p] });
   const later = (f, ms, again) => { jobs.push({ id: ++nr, t: clock + ms, f, ms: again && ms }); return nr; }, drop = id => { const i = jobs.findIndex(j => j.id === id); if (i >= 0) jobs.splice(i, 1); };
   const calm = async () => { for (let i = 0; i < 25; i = open ? 0 : i + 1) await new Promise(r => setImmediate(r)); };   // bis keine Anfrage mehr läuft
-  const w = { document: doc, localStorage: store2, location: { hostname: "fly-high-hub.pages.dev", hash: "" }, console, CustomEvent: Ereignis, Event: Ereignis, dispatchEvent: e => { if (e.type === "hfh:acct") dev.acct++; }, addEventListener: (t, f) => on.win.push([t, f]), hfhHubLang: () => "de",
+  const w = { document: doc, localStorage: store2, location: { hostname: "fly-high-hub.pages.dev", hash: "" }, navigator: {}, console, CustomEvent: Ereignis, Event: Ereignis, dispatchEvent: e => { if (e.type === "hfh:acct") dev.acct++; }, addEventListener: (t, f) => on.win.push([t, f]), hfhHubLang: () => "de",
     Date: class extends Date { constructor(...a) { super(...a.length ? a : [clock]); } static now() { return clock; } },
     setTimeout: (f, ms) => later(f, ms), setInterval: (f, ms) => later(f, ms, true), clearTimeout: drop,
     fetch: async (url, o = {}) => {
@@ -71,7 +71,15 @@ const KARTEN = "hfh:own", karten = async (konto, geraet) => { reset(); raw.prepa
   for (const [name, x] of [["das Gerät ist neuer", await karten(alt, neu)], ["das Konto ist neuer", await karten(neu, alt)]])
     ok(!x.d.asked && x.eins && x.chars === "1,3,4,5,7" && x.off === "2,8,9" && x.acc === "a1", `Karten auf beiden Seiten, ${name}: vereinigt, die spätere Wahl zählt, Abgewähltes bleibt abgewählt (${x.chars} | ${x.off})`);
   const x = await karten({ v: 1, t: 5, chars: [1, 2] }, { v: 1, t: 9, chars: [2, 3], acc: "a1" }); ok(!x.d.asked && x.eins && x.chars === "1,2,3" && !x.off, `eine Liste von früher (ohne Abgewählte) verliert keine Karte (${x.chars})`);
-  const y = await karten({ v: 1, t: 9, chars: [1, 2], off: [3], acc: "g2" }, { v: 1, t: 5, chars: [3, 4], acc: "a1" }); ok(!y.d.asked && y.eins && y.chars === "1,2" && y.off === "3" && y.acc === "g2", `zwei verschiedene Spielkonten: es gilt die spätere Liste, gemischt wird nichts (${y.chars}, ${y.acc})`);
+  const y = await karten({ v: 1, t: 9, chars: [1, 2], off: [3], acc: "g2" }, { v: 1, t: 5, chars: [3, 4], acc: "a1" }); const rest = JSON.parse(y.d.M.get(KARTEN)).rest || {}; ok(!y.d.asked && y.eins && y.chars === "3,4" && y.acc === "a1" && JSON.stringify(rest) === '{"g2":{"chars":[1,2],"off":[3]}}', `zwei verschiedene Spielkonten: Hier bleibt die Liste des Geräts, die andere wartet auf ihren Account, gemischt wird nichts (${y.chars}, ${y.acc}, ${JSON.stringify(rest)})`);
   const z = await karten({ v: 1, t: 5, chars: "kaputt" }, { v: 1, t: 9, chars: [1] }); ok(!z.d.asked && z.eins && z.chars === "1", `eine kaputte Liste im Konto kostet die Karten des Geräts nicht (${z.chars})`); }
+// Das Spielkonto ist auf beiden Seiten eingelesen: Diamanten, Pity und Potentials gelten von dort, wo es zuletzt geschah
+{ const L = "hfh:konto:last", R = "hfh:konto:res", A = "hfh:konto:active", P = "hfh:konto:pots", J = JSON.stringify, game = (t, n) => ({ [L]: J({ t, capT: t }), [R]: J({ t, res: { diamonds: n } }), [A]: J({ id: n }), [P]: J({ t, list: [n] }) });
+  for (const [name, here, acct, want] of [["hier später", 200, 100, 1], ["im Konto später", 100, 200, 2]]) {
+    reset(); for (const [k, v] of Object.entries(game(acct, 2))) raw.prepare(`INSERT INTO items (uid, k, v, rev, t) VALUES ('d1', ?, ?, 1, 1)`).run(k, v);
+    const d = await device({ ...HERE, ...game(here, 1) }, "acc"); await d.start(null); await d.wait(10);
+    const all = Object.keys(game(0, 0)), soll = game(want === 1 ? here : acct, want); ok(all.every(k => d.M.get(k) === soll[k] && account(k) === soll[k]) && d.M.get(LANG) === "de", `Spielkonto auf beiden Seiten eingelesen, ${name}: Gerät und Konto haben danach den neueren Stand`); }
+  reset(); for (const [k, v] of Object.entries(game(100, 2))) if (k !== P) raw.prepare(`INSERT INTO items (uid, k, v, rev, t) VALUES ('d1', ?, ?, 1, 1)`).run(k, v);
+  const d = await device({ ...HERE, ...game(200, 1) }, "acc"); await d.start(null); await d.wait(10); ok(account(P) === game(200, 1)[P] && account(R) === game(200, 1)[R], "auch wenn im Konto nur ein Teil davon liegt"); }
 
 console.log(bad ? `\n${bad} Fehler` : "\nalles ok"); process.exitCode = bad ? 1 : 0;

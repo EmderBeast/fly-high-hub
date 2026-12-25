@@ -44,8 +44,13 @@ module.exports = (HUB) => {
   };
   const plain = (html) => html.replace(/<[^>]+>/g, "").replace(/&quot;/g, '"').replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&amp;/g, "&");
   const levels = (desc, params) => { const m = String(desc || "").match(LV), v = m && (m[1] != null ? params[+m[1]] : m[2]); return v ? String(v).split("/").length : 0; };
-  // Hinweis „im Spiel anders als im Text“: { open, text } oder null (tools/wissen/spiel.cjs hängt ihn als " → In the game (this beats the text): …" an)
-  const inGame = (s) => { const m = String(s || "").match(/^ → (Not confirmed|In the game \(this beats the text\)): ([\s\S]*)$/); return m ? { open: m[1] === "Not confirmed", text: nice(m[2]) } : null; };
+  // Hinweis „im Spiel anders als im Text“: { head, text } oder null. tools/wissen/spiel.cjs hängt ihn als " → <Überschrift>: …" an; eine
+  // Überschrift, die hier fehlt, bricht den Bau ab (sonst fehlen die Hinweise still auf den Seiten)
+  const HEADS = { "Not confirmed": "Not confirmed:", "In the game (this beats the text)": "In the game it works differently:",
+    "Game data, not match-tested (this beats the text)": "From the game data, not tested in a match yet:" };
+  const inGame = (s) => { if (!s) return null; const m = String(s).match(/^ → ([^:]+): ([\s\S]*)$/);
+    if (!m || !HEADS[m[1]]) throw new Error("Unbekannte Überschrift aus tools/wissen/spiel.cjs: " + String(s).slice(0, 80));
+    return { head: HEADS[m[1]], text: nice(m[2]) }; };
 
   // ---------- Karten ----------
   const rel = new Map(wiki.release.map((r) => [r.id, r])), order = w.hfhRelOrder(D.characters.map((c) => c.id)), idx = new Map(order.map((id, i) => [id, i]));

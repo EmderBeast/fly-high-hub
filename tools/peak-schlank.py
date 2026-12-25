@@ -204,6 +204,7 @@ STIL_KOPF = {
 GRUND = [('body', '--pk-grund', re.compile(r'(?<=\nbody \{\n)(  background: linear-gradient\([^;{}]*?\),\s*)url\((/cc/img/x/[^)]+)\)(?= center top / cover)')),
          ('#side', '--pk-seite', re.compile(r'(?<=\n#side \{)([^{}]*?background-image: linear-gradient\([^;{}]*?\), )url\("(/cc/img/x/[^")]+)"\)(?=;)'))]
 STIL_CODE = ['peak/*.js', 'peak/data/*.js', 'hub/*.js', 'com/*.js', 'guide/*.js', 'chat/*.js', 'search/*.js']   # was in den Rahmen zeichnet
+STIL_FELDER = re.compile(r'\b(?:bstar|rcalc)\b')   # in hub/account.js Felder der Spieldaten, hier zufällig auch Klassen
 CSS_TOK = re.compile(r'''/\*.*?\*/|"(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*'|[{};]''', re.S)
 
 CHECK = '--check' in sys.argv
@@ -504,7 +505,7 @@ def namen(sel):
 def lebende(s):
     """Funktion name -> kommt die Klasse im Code vor, auch zusammengesetzt: `r-${…}`, 'ivs' + n, `p${n}`, `${…}-auf`."""
     code = re.sub(r'<style.*?</style>', '', s, flags=re.S) + ''.join(
-        lies(f) for g in STIL_CODE for f in sorted(glob.glob(os.path.join(ROOT, '..', g))))
+        STIL_FELDER.sub('', lies(f)) if f.endswith('account.js') else lies(f) for g in STIL_CODE for f in sorted(glob.glob(os.path.join(ROOT, '..', g))))
     worte = set(re.findall(r'[A-Za-z_][\w-]*', code))
     vorn = {p: k for k, p in re.findall(r"""(["'` ]?)([A-Za-z_][\w-]*)(?:\$\{|['"]\s*\+)""", code)}
     vorn = [p for p in vorn if len(p) > 2 or p[-1] in '-_' or f'"{p}${{' in code or f' {p}${{' in code or f"'{p}' +" in code]

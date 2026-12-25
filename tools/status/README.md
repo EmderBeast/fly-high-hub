@@ -19,7 +19,7 @@ Uhrzeiten und Fehlerzahlen, nichts über Personen und keine Adressen.
 | Teil | Ausfall (rot) | Hinweis (gelb) |
 |---|---|---|
 | Hub-Seite | Startseite, CC oder Peak lädt nicht | |
-| Datenbank | keine Antwort in 4,5 Sekunden (mit einer Wiederholung), oder Speichern geht nicht (Probe alle 10 Minuten, 3 Sekunden Geduld) | ab 80 % voll, oder langsamer als 2 Sekunden |
+| Datenbank | keine Antwort in 4,5 Sekunden (mit einer Wiederholung), oder Speichern geht nicht (Probe alle 10 Minuten, 3 Sekunden Geduld), oder ihr Tageslimit ist erreicht | ab 80 % voll, ab 70 % des Tageslimits, oder langsamer als 2 Sekunden |
 | Web-Chat | kein Schlüssel da, oder Datenbank weg. Ob die KI antwortet, prüft hier niemand, denn jede Frage kostet Geld | abgeschaltet |
 | Discord-Bot | 12 Minuten ohne Lebenszeichen | |
 | Emders Server | der Bot meldet, dass der Server keine Verbindungen annimmt | |
@@ -36,6 +36,17 @@ später nachsieht, kann nicht unterscheiden, ob der Bot schwieg oder ob seine Ze
 Geht die Datenbank nach einem Ausfall wieder, fehlt das Zeichen des Bots noch, bis er es das nächste Mal versucht, höchstens 5 Minuten. So lange steht er auf der Seite
 als „meldet sich nicht“. In den Verlauf kommt das nicht, und der Alarm wartet es ab.
 Die Vorschau eines Branches (`<Name>.fly-high-hub.pages.dev`) kann dieselbe Datenbank haben. Sie zeigt den Verlauf an, schreibt aber nichts hinein und zählt keine Fehler.
+
+## Das Tageslimit der Datenbank
+
+Im kostenlosen Tarif von Cloudflare darf D1 je Tag 5 Mio. Zeilen lesen und 100.000 schreiben. Danach lehnt sie jede Abfrage ab, bis der Tag um ist (0 Uhr UTC, bei uns 1 oder 2 Uhr
+nachts). So war es am 23.12.2026. Cloudflare warnt nur per Mail und erst kurz davor, darum zählt der Hub selbst mit (`chat-api/quota.js`, für alle Dienste unter `/api/`).
+
+- **Ab 70 %** steht auf `/status/` ein Hinweis, und der Alarm legt ein Issue an. Die Zahl sieht nur Emder, mit den Tabellen, die am meisten verbrauchen.
+- **Ist das Limit erreicht,** sagen Seite, Issue und jeder Dienst, ab wann es wieder geht: 503 mit `"limit": "db"` und `"until"` (Millisekunden).
+- Gespeichert wird je Tag und Tabelle, wie viele Zeilen gelesen und geschrieben wurden (`status_use`), 14 Tage lang. Kleine Mengen werden ausgelost, damit das Zählen selbst
+  nichts verbraucht. Die Summe stimmt so auf wenige Prozent. Was `/t/`, `/v/` und die anderen Seiten außerhalb von `/api/` lesen, fehlt darin.
+- Beim bezahlten Plan (`DB_MAX_MB` über 500) gibt es kein Tageslimit, dann fallen Hinweis und Alarm von selbst weg.
 
 ## Lebenszeichen des Bots
 
@@ -75,7 +86,7 @@ Wiki, eine Datendatei, ein Video, die Anmeldung, der Status-Dienst und der Downl
   Bei Seiten, Videos, Anmeldung und Download gibt es keinen Verlauf, und solange die Datenbank weg ist, für sie auch nicht. Dort zählt es als derselbe Ausfall,
   bis eine Prüfung sieht, dass es wieder geht.
 - **Die Server** nennt das Issue nicht, denn es ist öffentlich: „Etwas, das nur Emder sieht (Nr. 1), antwortet nicht“. Was es ist, steht auf `/status/`, angemeldet.
-- **Hinweise** melden sich nur, wenn jemand etwas tun muss: Datenbank ab 80 % voll, Simulator-Version nicht überall gleich, viele Fehler.
+- **Hinweise** melden sich nur, wenn jemand etwas tun muss: Datenbank ab 80 % voll oder ab 70 % ihres Tageslimits, Simulator-Version nicht überall gleich, viele Fehler.
 - **Gedächtnis:** nur die Issues selbst. Eine unsichtbare Zeile im Text sagt, wozu sie gehören. Es zählen nur Issues von `github-actions[bot]`, denn schreiben kann hier jeder.
 - **Grenze:** Was zwischen zwei Prüfungen anfängt und wieder endet, meldet niemand. Es steht nur im Verlauf auf `/status/`.
 - **Protokoll:** Es ist öffentlich. Darum stehen dort nur eigene Wörter, nie die Adresse des Downloads und nie die Meldung eines Fehlers.
@@ -110,6 +121,7 @@ Nur ansehen, ohne etwas auf GitHub zu ändern: `node tools/status/check.mjs --nu
 |---|---|
 | `node tools/status/dienst-test.mjs` | den Dienst: alle Zustände, Grenzen, Anmeldung, gleichzeitige Aufrufe, Ausfall der Datenbank |
 | `node tools/status/check-test.mjs` | den Alarm mit nachgestelltem Hub und nachgestelltem GitHub. `--protokoll` zeigt einen Ausfall Schritt für Schritt |
+| `node tools/client/quota-test.mjs` | das Tageslimit: Zählen, und was jeder Dienst antwortet, wenn es erreicht ist |
 | `node tools/status/seite-test.cjs` | die Seite und den Hinweis im echten Browser. `--fotos <Ordner>` macht die Bildschirmfotos |
 
 **Ein neuer Teil:** in `chat-api/status.js` (`PARTS`, `judge`), dazu Name und Sätze in allen fünf Sprachen in `status/index.html`, der Name in `status/hint.js`

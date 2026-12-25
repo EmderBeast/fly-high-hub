@@ -86,7 +86,7 @@
 
   /* Gerechnet wird je Seite (cc, def, atk) mit Feldern: {w: Gewicht, o: Boss-Typ, T: Teams, das stärkste zuerst}. In CC hat jeder der vier Boss-Typen ein Feld, die Seite ist ihr Mittel.
      Ein Team im Feld ist {v: Wert, ids: wer da sein muss, al: Ersatz, r: das Team zum Zeigen, jp: aus der JP-Liste}.
-     Grundteams (D.cc.teams, D.peak.teams, 24.12.2026): Die vollen Bestteams hat kaum jemand. Bis dahin zählte ein Team erst, wenn alle Starter da waren: Mit drei Vierteln der
+     Grundteams (D.cc.teams, D.peak.ersatz.teams, 24.12.2026): Die vollen Bestteams hat kaum jemand. Bis dahin zählte ein Team erst, wenn alle Starter da waren: Mit drei Vierteln der
      SP- und UR-Karten stand hier das zweitbeste Team, mit der Hälfte 0 %. Darum ist für Teams, die im Hub stehen, vom Einsteiger ohne SP bis zu den kommenden Karten, je Platz der beste
      Ersatz gemessen: al = Karte -> [[Ersatz, was vom Wert bleibt, Person, Kosten = −ln davon], …], der beste zuerst, Ersatz 0 = der Platz auf der Bank bleibt leer. Messung: tools/me/grundteams.cjs.
      Macht eine andere Karte ein altes Team besser, zählt sie nur als voller Ersatz (höchstens 1): Zwei solche Tausche zusammen brachten in nachgespielten Teams kaum mehr als gar keiner.
@@ -102,14 +102,16 @@
         if (t.a && l.length && (t.s.includes(+id) || +id === t.li)) { const da = new Set(l.map(e => e[0])), f = l[l.length - 1][1] * 0.8; KARTEN.forEach(c => { if (!da.has(c) && !im.has(wer(c)) && libero(c) === (+id === t.li)) rein(c, f); }); }
         return [+id, l]; }));
       const r = { id: t.m, main: t.m, s: t.s, li: t.li, bank: t.b, subs: t.u || [], tak: t.t || {}, q: t.q, aus: t.g, spec: t.spec }; r.e = ende(r.s, r.subs);
-      const ids = jeder(r); return { al, r, ids, kennt: new Set(ids.concat([...al.values()].flatMap(l => l.map(e => e[0])))), v: { gl: t.v, jp: t.j }, o: t.o, neu: t.n ? { w: t.n, q: t.r / t.v, summe: Object.values(t.n).reduce((a, x) => a + x, 0), alle: Object.keys(t.n).map(Number) } : null };
+      const ids = jeder(r), nr = new Map(ids.map((id, i) => [id, i])), z = t.z ? { n: (t.z.n || 0) / 100, p: ids.map(() => ids.map(() => 0)) } : null;
+      if (z) Object.entries(t.z).forEach(([k, x]) => { const [a, b] = k.split(',').map(id => nr.get(+id)); if (a != null && b != null) z.p[a][b] = z.p[b][a] = x / 100; });
+      return { al, r, ids, nr, z, kennt: new Set(ids.concat([...al.values()].flatMap(l => l.map(e => e[0])))), v: { gl: t.v, jp: t.j }, o: t.o, quote: X === D.peak.ersatz, neu: t.n ? { w: t.n, q: t.r ? t.r / t.v : 1, summe: Object.values(t.n).reduce((a, x) => a + x, 0), alle: Object.keys(t.n).map(Number) } : null };
     }));
     return GELESEN.get(X.teams);
   }
   // Wer steht am Ende auf dem Feld? subs = [[Ballwechsel, raus, rein], …]
   function ende(s, subs) { const e = s.slice(); subs.slice().sort((a, b) => a[0] - b[0]).forEach(([, raus, rein]) => { const i = e.indexOf(raus); if (i >= 0) e[i] = rein; }); return e; }
   function felder(D, reg) {
-    const eigen = { cc: ccRows(D, reg), def: peakRows(D, reg, 'def'), atk: peakRows(D, reg, 'atk') }, hat = (X, os) => X && os.every(o => X.some(t => t.o === o && t.v[reg] > 0)) ? X : null, GC = hat(grund(D, D.cc), BOSS), GP = hat(grund(D, D.peak), ['def', 'atk']), hier = uniq(SIDES.flatMap(k => eigen[k].flatMap(jeder)));
+    const eigen = { cc: ccRows(D, reg), def: peakRows(D, reg, 'def'), atk: peakRows(D, reg, 'atk') }, hat = (X, os) => X && os.every(o => X.some(t => t.o === o && t.v[reg] > 0)) ? X : null, GC = hat(grund(D, D.cc), BOSS), GP = hat(grund(D, D.peak.ersatz), ['def', 'atk']), hier = uniq(SIDES.flatMap(k => eigen[k].flatMap(jeder)));
     // In Global zählen immer beide Listen: Karten, die es hier noch nicht gibt (oder die die Global-Tierliste noch nicht kennt), stehen nur in den JP-Listen (CC umgerechnet, siehe
     // inGlobal; Peak: gs = gemessen gegen die Teams, die in Global gespielt werden. Fehlt es, bleibt die Siegquote gegen Japans Teams, die eher zu niedrig ist, weil sie stärker sind).
     // Ein JP-Team braucht auch seine Wechsel (und Libero oder Bankspieler, die es hier noch nicht gibt), sonst stünde ein Wert da, den hier niemand erreicht
@@ -121,8 +123,8 @@
     // In der eigenen Region ist nichts stärker als das Bestteam: Einzelne Teams der Liste liegen wegen der Streuung bis 1,9 % darüber. Teams aus Japan dürfen das, sie haben neuere Karten
     const ausListe = (k, v, voll) => eigen[k].map(r => ({ v: Math.min(100, v(r)), ids: voll ? jeder(r) : uniq(r.s), r })).concat(jp[k].map(r => ({ v: v(r), ids: voll ? jeder(r) : r.need, r, jp: true })));
     F.cc = GC ? BOSS.map(o => feld(1 / 4, o, GC.filter(t => t.o === o).map(t => Object.assign({}, t, { v: t.v[reg] || 0, neu: reg === 'gl' ? t.neu : null })).concat(ausListe('cc', r => r.gilt.includes(o) ? (r.per[o] || 0) * (skala[o] || 1) : 0, true)))) : [feld(1, '', ausListe('cc', r => r.v))];
-    for (const k of ['def', 'atk']) F[k] = [feld(1, '', (GP || []).filter(t => t.o === k).map(t => Object.assign({}, t, { v: t.v[reg] || 0 })).concat(ausListe(k, r => r.sc, !!GP)))];
-    return { F, eigen, jp, skala, hoch: { cc: (D.cc.ers || [])[0] ? D.cc.ers : null, pk: (D.peak.ers || [])[0] ? D.peak.ers : null } };
+    for (const k of ['def', 'atk']) F[k] = [feld(1, '', (GP || []).filter(t => t.o === k).map(t => Object.assign({}, t, { v: t.v[reg] || 0, neu: reg === 'gl' ? t.neu : null })).concat(ausListe(k, r => r.sc, !!GP)))];
+    return { F, eigen, jp, skala, pkErsatz: !!GP, hoch: (D.cc.ers || [])[0] ? D.cc.ers : null };
   }
   /* Was fehlt Team t, und wer kann dort einspringen? Je fehlender Karte {id, b, l: [[Ersatz, was vom Wert bleibt, Person, Kosten, b], …]}, der beste zuerst. b = Bit einer Karte, die erst noch
      dazukommt (bit, für die Plansuche), 0 = sie ist da. Je Platz genügen so viele Leute, die sicher da sind, wie Plätze frei sind: Mehr können einem die anderen Plätze nicht wegnehmen.
@@ -160,42 +162,79 @@
     }
     const o = []; p.forEach((i, j) => { if (j && i) o[i - 1] = X[i - 1][j]; }); return o;
   }
-  // Was macht Team t, wenn L fehlt (luecken) und die Karten in m (Bits) dazukommen? Für jeden, der dann noch fehlt, spielt der beste Ersatz, jeder nur einmal. Die gemessenen Verluste werden
-  // malgenommen. Fehlen mehrere, kostet es zusammen etwas mehr (hoch = Exponent nach der Zahl der Fehlenden, an zufälligen Konten gegen echte Matches angepasst). null = geht nicht oder ist nicht mehr als min
+  /* Was macht Team t, wenn L fehlt (luecken) und die Karten in m (Bits) dazukommen? Für jeden, der dann noch fehlt, spielt der beste Ersatz, jeder nur einmal. Gerechnet wird mit −ln, dann
+     sind Verluste zum Zusammenzählen da: grenze = so viel darf es höchstens kosten, sonst ist es nicht mehr als min. Teams ohne z rechnen mit hoch, dem Exponenten nach der Zahl der
+     Fehlenden. Zurück kommt der Wert v, der Verlust k und wer für wen spielt. null = geht nicht oder ist nicht mehr als min */
   function rechne(t, L, m, hoch, min) {
-    const P = m ? L.filter(p => !(p.b & m)) : L; if (!P.length) return { t, v: t.v, ers: [] }; if (!t.al) return null;
+    const P = m ? L.filter(p => !(p.b & m)) : L; if (!P.length) return { t, v: t.v, k: 0, ers: [] }; if (!t.al) return null;
     const weg = P.map(p => p.id); if (t.neu && t.neu.alle.every(id => weg.includes(id))) return null;
-    const ganz = vollWert(t, weg), e = hoch ? hoch[Math.min(weg.length, hoch.length) - 1] : 1, best = min > 0 ? Math.pow(min / ganz, 1 / e) : 0, da = x => !(x[4] & ~m);
+    const ganz = vollWert(t, weg), e = hoch && !t.z ? hoch[Math.min(weg.length, hoch.length) - 1] : 1, extra = t.z ? paare(t, weg) : 0, grenze = min > 0 ? Math.log(staerke(t, ganz) / staerke(t, min)) : Infinity, da = x => !(x[4] & ~m);
     // Reicht es nicht einmal, wenn überall der Beste spielt, dann auch nicht, wenn jeder nur einmal darf
-    let f = 1; for (const p of P) { const x = p.l.find(da); f *= x ? x[1] : 0; } if (f <= best) return null;
-    const w = zuteilen(P.map(p => p.l.filter(da)), best ? -Math.log(best) : Infinity); if (!w) return null;
-    f = w.reduce((a, x) => a * x[1], 1); return f > best ? { t, v: ganz * Math.pow(f, e), ers: weg.map((id, i) => [id, w[i][0], w[i][1]]) } : null;
+    let k = 0; for (const p of P) { const x = p.l.find(da); k += x ? x[3] : Infinity; } if (e * k + extra >= grenze) return null;
+    const M = P.map(p => p.l.filter(da)); let w = zuteilen(M, (grenze - extra) / e); if (!w) return null;
+    if (t.z) [k, w] = verteile(t, weg, M, w, extra, grenze); else k = e * w.reduce((a, x) => a + x[3], 0);
+    if (k >= grenze) return null; const rest = k => wertAus(t, staerke(t, ganz) * Math.exp(-k));
+    return { t, v: rest(k), k, ers: weg.map((id, i) => [id, w[i][0], t.quote ? 1 - (ganz - rest(w[i][3])) / 100 : w[i][1]]) };
   }
+  /* Fehlen mehrere, ist der Verlust nicht einfach die Summe: Fehlen beide guten Zuspieler, kostet es doppelt so viel. Fehlt mit dem Hauptangreifer auch der, der ihm zuspielt, kostet der zweite
+     fast nichts mehr. z = {n: je weiterer Fehlender, p: je Paar}, gelernt aus Zufallskonten, die der Simulator nachgespielt hat (tools/me/grundteams.cjs, zusammen). Unter null = mehr Verlust */
+  const paare = (t, weg) => { const n = weg.map(id => t.nr.get(id)); let s = (1 - n.length) * t.z.n; for (let i = 1; i < n.length; i++) for (let j = 0; j < i; j++) s -= t.z.p[n[i]][n[j]]; return s; };
+  // Eine Karte mehr zu haben macht ein Team nie schlechter: Es zählt der höchste Verlust, den ein Teil der Fehlenden schon allein macht. Durchprobiert wird nur, wer ihn überhaupt senken kann.
+  // Zurück kommt [Verlust, welche Fehlenden ihn machen]
+  function zusammen(t, weg, k) {
+    const n = weg.map(id => t.nr.get(id)), p = (i, j) => t.z.p[n[i]][n[j]], dazu = (T, i) => T.length ? T.reduce((a, j) => a - p(i, j), k[i] - t.z.n) : k[i], fest = [], offen = []; let s = 0, best = 0, wer = [];
+    n.forEach((_, i) => { (n.reduce((a, _, j) => j === i ? a : a - Math.max(0, p(i, j)), k[i] - Math.max(0, t.z.n)) >= 0 ? fest : offen).push(i); });
+    fest.forEach((i, x) => { s += dazu(fest.slice(0, x), i); });
+    const geh = (x, T, s) => { if (s > best) { best = s; wer = T; } for (let y = x; y < offen.length; y++) geh(y + 1, T.concat(offen[y]), s + dazu(T, offen[y])); }; geh(0, fest, s); return [best, wer];
+  }
+  /* Wer springt wo ein, wenn sie zusammenhängen? w = die Verteilung mit der kleinsten Summe. Kostet dabei schon ein Teil der Fehlenden (T) mehr als alle zusammen, zählen nur dessen Plätze, und die
+     anderen sollen ihnen niemanden wegnehmen: noch einmal verteilt, nur nach T, bis derselbe Teil wiederkommt. unten = weniger kann es nie kosten. Meist ist das schon das Beste. Sonst werden von dort
+     aus die übrigen Verteilungen durchprobiert, solange sie noch weniger kosten könnten. Höchstens 100 Schritte: Bei 14 Karten in Japan waren es 15.000, „Für dich“ stand eine halbe Minute */
+  function verteile(t, weg, M, w, extra, grenze) {
+    let [k, T] = zusammen(t, weg, w.map(x => x[3])), unten = w.reduce((a, x) => a + x[3], extra), n = 0; const war = new Set(), offen = () => Math.min(k, grenze) > unten + 1e-3;
+    while (offen() && !war.has(T.join())) {
+      war.add(T.join()); const v = zuteilen(M.map((l, i) => l.map(x => [x[0], x[1], x[2], T.includes(i) ? x[3] : 1e-6 * x[3], x])), Infinity).map(x => x[4]), [kv, Tv] = zusammen(t, weg, v.map(x => x[3]));
+      unten = Math.max(unten, T.reduce((a, i) => a + v[i][3], paare(t, T.map(i => weg[i])))); if (kv < k) { k = kv; w = v; } T = Tv;
+    }
+    const min = M.map(l => l[0][3]), geh = (l, leute) => { const i = l.length; if (i === M.length) { k = zusammen(t, weg, l.map(x => x[3]))[0]; w = l; return; }
+      for (const x of M[i]) if (!x[0] || !leute.includes(x[2])) { if (++n > 100 || zusammen(t, weg, [...l.map(y => y[3]), x[3], ...min.slice(i + 1)])[0] > Math.min(k, grenze) - 1e-9) return; geh([...l, x], [...leute, x[2]]); } };
+    if (offen()) geh([], []); return [k, w];
+  }
+  /* Womit ein Verlust malgenommen wird: in CC mit den Punkten, in Peak mit e^Punktabstand. Von 97 % Siegquote kostet eine schwächere Karte kaum etwas, weil das Team fast immer gewinnt. Fehlen
+     fünf, summiert es sich, und in Prozent malgenommen stünden dann 64 % da, wo es in nachgespielten Matches 9 % waren. Der Punktabstand je Match zählt sich dagegen zusammen. MATCH rechnet ihn
+     um: Ein Peak-Match geht bis 5 Punkte, und zu jeder Chance auf einen Punkt gehören ein mittlerer Abstand und eine Siegquote in Prozent */
+  const MATCH = Array.from({ length: 601 }, (_, i) => { const p = 1 / (1 + Math.exp(6 - i / 50)), q = 1 - p; let d = 0, v = 0; for (let k = 0, c = 1; k < 5; c = c * (5 + k) / ++k) { const a = c * p ** 5 * q ** k, b = c * q ** 5 * p ** k; v += 100 * a; d += (5 - k) * (a - b); } return [d, v]; });
+  const lies = (x, von, nach) => { let a = 0, b = MATCH.length - 1; if (!(x > MATCH[a][von])) return MATCH[a][nach]; if (x >= MATCH[b][von]) return MATCH[b][nach]; while (b - a > 1) { const m = a + b >> 1; if (MATCH[m][von] <= x) a = m; else b = m; } const [p, q] = [MATCH[a], MATCH[b]]; return p[nach] + (q[nach] - p[nach]) * (x - p[von]) / (q[von] - p[von]); };
+  const abstand = v => lies(v, 1, 0), siegquote = d => lies(d, 0, 1), staerke = (t, v) => t.quote ? Math.exp(abstand(v)) : v, wertAus = (t, x) => t.quote ? siegquote(Math.log(x)) : x;
   const wert = (t, has, hoch, min) => { const L = luecken(t, has); return L && rechne(t, L, 0, hoch, min); };
   /* Was ist Team t wert, bevor der Ersatz abgezogen wird? Ein Team mit Karten, die es in Global noch nicht gibt (neu), ist weniger gründlich gesucht als die von heute. Sein Wert v ist
      darum hochgerechnet, gemessen ist weniger (v × q). Der Aufschlag gehört zu den neuen Karten: Wer sie nicht hat, bekommt ihn nicht, jede zählt nach ihrem Anteil am Team (w).
      Ohne eine einzige neue Karte zählt so ein Team gar nicht (siehe wert): Nachgespielt an 34 Konten war es dann nicht besser als das beste Team von heute */
   function vollWert(t, weg) { return t.neu ? t.v * Math.pow(t.neu.q, weg.reduce((a, id) => a + (t.neu.w[id] || 0), 0) / t.neu.summe) : t.v; }
-  // So steht das Team auf dem Feld, mit dem Ersatz darin. ers = [[wer fehlt, wer dafür spielt (0 = niemand), was davon bleibt], …]. Fehlt der Hauptangreifer, greift sein Ersatz an, wer
-  // sonst eröffnen oder abschließen sollte, gibt an den Hauptangreifer ab: genau so ist es gemessen
-  function steht(x) {
+  // Nur dieses eine Team aus tools/me/teams.json: {ers: [[wer fehlt, wer dafür spielt], …], k: was das einzeln zusammen kostet (−ln)}, null = geht nicht. Damit spielt grundteams.cjs Zufallskonten nach
+  function ersatzFuer(D, t, has, quote) { const X = { teams: [Object.assign({}, t, { z: null, n: null })] }, w = wert(Object.assign(grund({ cards: D.cards, peak: { ersatz: quote && X } }, X)[0], { v: 50 }), has); return w && { ers: w.ers.map(x => x.slice(0, 2)), k: w.k }; }
+  // So steht das Team auf dem Feld, mit dem Ersatz darin. ers = [[wer fehlt, wer dafür spielt (0 = niemand), was bleibt, wenn nur er fehlt], …], in Peak 1 − Punkte Siegquote / 100. Fehlt der Hauptangreifer, greift sein Ersatz an, wer
+  // sonst eröffnen oder abschließen sollte, gibt an den Hauptangreifer ab: genau so ist es gemessen. Eine Specialty braucht vier Starter mit ihrem Zeichen (Receive fünf, dort zählt der Libero mit):
+  // Mit viel Ersatz sind es weniger, dann steht keine dabei
+  function steht(D, x) {
     const r = x.t.r; if (!x.t.al) return r;
     const m = new Map(x.ers), neu = id => m.has(id) ? m.get(id) : id, s = r.s.map(neu), subs = r.subs.map(([n, a, b]) => [n, neu(a), neu(b)]).filter(u => u[1] && u[2]), main = neu(r.main), da = id => m.has(id) ? main : id;
     const t = Object.assign({}, r.tak); ['ar', 'ct'].forEach(k => { if (t[k]) t[k] = da(t[k]); }); ['op', 'pr'].forEach(k => { if (t[k]) t[k] = t[k].map(da); }); if (m.has(t.bl)) delete t.bl; if (m.has(t.fi)) { delete t.fi; delete t.fp; }
-    return Object.assign({}, r, { id: main, main, v: x.v, sc: x.v, s, subs, e: ende(s, subs), li: neu(r.li), bank: r.bank.map(neu).filter(Boolean), tak: t, ers: x.ers });
+    const li = neu(r.li), z = String(r.spec || '')[0], spec = z && s.concat(z === 'r' ? li : []).filter(id => id && tagsOf(D, id).includes(z)).length >= NEED(z) ? r.spec : '';
+    return Object.assign({}, r, { id: main, main, v: x.v, sc: x.v, s, subs, e: ende(s, subs), li, bank: r.bank.map(neu).filter(Boolean), tak: t, spec, ers: x.ers });
   }
   // Dein stärkstes Team je Seite (k = cc, def, atk) mit den Karten, die du hast (has), und denen aus x dazu.
   // after(k, x) = {v, r: Team, jp: steht nur in der JP-Liste}, heute = ohne neue Karte, own = bestes Team aus der Liste der eigenen Region
   // In CC mit Grundteams ist r das Mittel der vier Boss-Typen: per = {r, p, q, b}, boss = das Team je Typ; s, e, li … gehören zum stärksten der vier
   function strongest(D, reg, has) {
-    const Z = felder(D, reg), F = Z.F, hoch = k => Z.hoch[k === 'cc' ? 'cc' : 'pk'], mit = x => x && x.size ? id => has(id) || x.has(id) : has, von = {};
+    const Z = felder(D, reg), F = Z.F, hoch = k => k === 'cc' ? Z.hoch : null, mit = x => x && x.size ? id => has(id) || x.has(id) : has, von = {};
     // das stärkste Team im Feld. b = Ergebnis ohne x: Dann genügen die Teams, die eine Karte aus x brauchen können (alle: jede)
     const suche = (k, f, x, b, nur, alle) => { const h = mit(x), passt = t => { const da = id => t.kennt ? t.kennt.has(id) : t.ids.includes(id); return alle ? [...x].every(da) : [...x].some(da); }; let best = b || null;
       for (const t of f.T) { if (best && t.v <= best.v) break; if (nur && !nur(t) || b !== undefined && x && !passt(t)) continue; const w = wert(t, h, hoch(k), best ? best.v : 0); if (w && (!best || w.v > best.v)) best = w; }
       return best; };
     const fertig = (k, P) => {
-      if (P.length === 1) return P[0] ? { v: P[0].v, r: steht(P[0]), jp: !!P[0].t.jp } : { v: 0, r: null, jp: false };
-      const boss = {}; P.forEach((p, i) => { if (p) boss[F[k][i].o] = Object.assign({}, steht(p), { v: p.v, jp: !!p.t.jp, best: OPPN[F[k][i].o].toLowerCase() }); });
+      if (P.length === 1) return P[0] ? { v: P[0].v, r: steht(D, P[0]), jp: !!P[0].t.jp } : { v: 0, r: null, jp: false };
+      const boss = {}; P.forEach((p, i) => { if (p) boss[F[k][i].o] = Object.assign({}, steht(D, p), { v: p.v, jp: !!p.t.jp, best: OPPN[F[k][i].o].toLowerCase() }); });
       const l = Object.values(boss), o = Object.keys(boss).reduce((a, b) => !a || boss[b].v > boss[a].v ? b : a, ''), v = P.reduce((a, p, i) => a + (p ? p.v * F[k][i].w : 0), 0); if (!l.length) return { v: 0, r: null, jp: false };
       return { v, jp: l.some(t => t.jp), r: Object.assign({}, boss[o], { id: boss[o].main || boss[o].id, v, per: Object.fromEntries(Object.entries(boss).map(([q, t]) => [q, t.v])), boss }) };
     };
@@ -265,9 +304,9 @@
       const best = r && zeig(r, jp), offen = S.F[k].flatMap((f, i) => { const v0 = S.von[k][i] ? S.von[k][i].v : 0; return f.T.filter(t => t.v > v0).map(t => ({ t, o: f.o, miss: fehlt(t.ids) })).filter(x => x.miss.length && (reg !== 'gl' || x.t.al || x.miss.every(holbar))); });
       const einzeln = uniq(offen.flatMap(x => x.t.al ? [...x.t.kennt] : x.miss.length === 1 ? x.miss : [])).filter(id => !O.has(id) && (reg !== 'gl' || holbar(id)));
       const gains = einzeln.filter(id => S.zahl(k, [id]) - base >= MIN_GAIN).map(id => { const a = S.after(k, new Set([id])); return { id, r: zeig(a.r, a.jp, [id]), d: a.v - base, v: a.v }; }).sort((a, b) => b.d - a.d);
-      // Mit Ersatz geht fast immer ein Team: dann zählen die Paare aus den stärksten Teams, die einem noch fehlen, eins je Boss-Typ
+      // Mit Ersatz geht fast immer ein Team: dann zählen die Paare aus dem stärksten Team, das einem noch fehlt, in CC aus einem je Boss-Typ
       const paare = new Map(), merke = (a, b) => paare.set(welche([a, b]), [a, b]); if (!voll) offen.forEach(({ miss }) => { if (miss.length === 2) merke(...miss); });
-      else if (k === 'cc') S.F.cc.forEach(f => { const x = offen.find(x => f.T.includes(x.t) && (reg !== 'gl' || x.miss.every(holbar))); if (x) x.miss.forEach((a, i) => x.miss.slice(i + 1).forEach(b => merke(a, b))); });
+      else S.F[k].forEach(f => { const x = offen.find(x => f.T.includes(x.t) && (reg !== 'gl' || x.miss.every(holbar))); if (x) x.miss.forEach((a, i) => x.miss.slice(i + 1).forEach(b => merke(a, b))); });
       const near = [...paare.values()].map(p => [p, S.zahl(k, p)]).filter(([p, v]) => v - Math.max(base, ...p.map(id => S.zahl(k, [id]))) >= MIN_GAIN).sort((x, y) => y[1] - x[1]).slice(0, 4).map(([p]) => { const a = S.after(k, new Set(p)); return zeig(a.r, a.jp, p); });
       const naechste = best ? [] : offen.filter(x => reg !== 'gl' || x.miss.every(holbar)).map(x => zeig(Object.assign({}, x.t.r, x.t.al ? { v: x.t.v, sc: x.t.v } : {}, x.o ? { v: x.t.v, nur: x.o, per: { [x.o]: x.t.v }, best: OPPN[x.o].toLowerCase() } : {}), x.t.jp, x.miss)).sort((a, b) => a.miss.length - b.miss.length);
       const nah = new Map(); naechste.forEach(r => { if (!nah.has(welche(r.miss))) nah.set(welche(r.miss), r); });
@@ -473,8 +512,8 @@
 
     // ---- Resonance Swap
     // (1) Zukunft nach dem Plan: wer steht nach den geplanten Bannern im besten Team? (CC und Peak)
-    const viele = !!heute.cc.r && !!heute.cc.r.boss, fut = { cc: after('cc', ccPlan.pick).r, pk: {}, braucht: viele ? [SV.noetig('cc'), SV.noetig('cc', ccPlan.pick)] : null };   // mit Grundteams stehen in den vier Teams bis zu 25 Karten, längst nicht jede zählt
-    ['def', 'atk'].forEach(k => { fut.pk[k] = after(k, pkPlan.pick).r; });
+    const viele = !!heute.cc.r && !!heute.cc.r.boss, fut = { cc: after('cc', ccPlan.pick).r, pk: {}, braucht: viele ? [SV.noetig('cc'), SV.noetig('cc', ccPlan.pick)] : null, brauchtPk: null };   // mit Grundteams stehen in den vier Teams bis zu 25 Karten, längst nicht jede zählt
+    ['def', 'atk'].forEach(k => { fut.pk[k] = after(k, pkPlan.pick).r; }); if (SV.pkErsatz) fut.brauchtPk = { def: [SV.noetig('def'), SV.noetig('def', pkPlan.pick)], atk: [SV.noetig('atk'), SV.noetig('atk', pkPlan.pick)] };   // auch in Peak spielt jetzt immer jemand
     R.swap = swapPlan(D, o, reg, heute.cc.r, { def: heute.def.r, atk: heute.atk.r }, has, fut, R);
     // (2)+(4) Peak-Konter-Abdeckung je Gegner-Specialty, gewichtet mit der Gegner-Meta (aus Mitschnitten, sonst Peak-Meta)
     R.cover = coverage(D, o, reg, has, cands, pBase);
@@ -488,12 +527,13 @@
 
   // Skill-Summen aus den Spielern des CC-Simulators ("Mein Account"). Manche stehen dort nur mit Standardwerten: Level 80, alle Skills voll,
   // ohne Memory und Potentials. Das ist keine Angabe des Spielers, also gelten seine Kopien als unbekannt. Nach dem ersten Speichern dort heißt „keine Potentials“ {buff: {}} statt null.
-  // spiel: Das Konto kommt aus dem Spiel, dann stimmen die Stufen immer
-  function rosterSk(ro, spiel) {
+  // cards (me/data.js) sagt, welche R oder N sind: Nur die sind mit 2/2/2/3 schon voll. spiel: Das Konto kommt aus dem Spiel, dann stimmen die Stufen immer
+  function rosterSk(ro, cards, spiel) {
     const m = new Map(), ohne = p => !p || !(p.set4 || p.set2 || Object.values(p.buff || {}).some(v => +v) || (p.slots || []).some(Boolean));
     for (const k in ro || {}) {
       const q = ro[k], x = q && (q.skill || q.skills); if (!x) continue;
-      const t = (+x.S1 || 0) + (+x.S2 || 0) + (+x.S3 || 0) + (+x.S4 || 0), std = !spiel && t === MAXSK && !(q.memory && q.memory.id) && ohne(q.pot) && (+q.lv || 80) === 80;
+      const t = (+x.S1 || 0) + (+x.S2 || 0) + (+x.S3 || 0) + (+x.S4 || 0), voll = L => ['S1', 'S2', 'S3', 'S4'].every((k, i) => !+x[k] || +x[k] === L[i]);
+      const std = !spiel && !(q.memory && q.memory.id) && ohne(q.pot) && (+q.lv || 80) === 80 && voll(/^[RN]$/.test(((cards || {})[q.id || k] || [])[1]) ? [2, 2, 2, 3] : [3, 3, 3, 5]);
       if (t && !std) m.set(+(q.id || k), t);
     }
     return m;
@@ -509,18 +549,20 @@
     // wer wird gebraucht? CC: bestes Team (Start, Ende, Libero) + seine CC-Aufstellung. Peak: seine Peak-Aufstellung (mit
     // Starter-Regel), sonst die besten Meta-Teams, die er stellen kann.
     const usedCC = new Set(), usedPk = new Set();
-    // Mit Grundteams sind es vier Teams, eins je Boss-Typ, mit bis zu 25 Karten: Gebraucht wird, wessen Fehlen im Mittel mindestens 1 % kostet. Die anderen (leicht) dürfen Kopien
-    // abgeben, aber nur, wenn das mehr bringt, und mit dem Hinweis, dass sie in einem der Teams spielen
+    // Mit Grundteams sind es vier Teams, eins je Boss-Typ, mit bis zu 25 Karten, und in Peak steht auf jedem Platz wenigstens ein Ersatz: Gebraucht wird, wessen Fehlen im Mittel mindestens
+    // 1 % kostet (Peak: einen Punkt Siegquote). Die anderen (leicht) dürfen Kopien abgeben, aber nur, wenn das mehr bringt, und mit dem Hinweis, dass sie in einem der Teams spielen
     const spielt = t => new Set(t ? t.boss ? Object.values(t.boss).flatMap(jeder) : uniq([...t.s, ...t.e, t.li]) : []), imTeam = (t, i) => fut && fut.braucht ? fut.braucht[i] : [...spielt(t)];
+    const imPeak = (k, i) => { const t = i ? fut && fut.pk[k] : pBase[k]; return !t ? [] : fut && fut.brauchtPk ? fut.brauchtPk[k][i] : jeder(t); }, alleImPeak = P => new Set(['def', 'atk'].flatMap(k => P && P[k] ? jeder(P[k]) : []));   // i: 0 = heute, 1 = nach dem Plan
     if (base) imTeam(base, 0).forEach(id => usedCC.add(id));
     if (o.ccF) [...o.ccF.court, o.ccF.libero, ...(o.ccF.bench || [])].forEach(id => id && usedCC.add(id));
     // (3) Bank-Wert: wirkt von der Bank -> genutzt, wenn er in seiner CC-Aufstellung auf der Bank sitzt (oder im besten Team steht)
     const benchUse = [];
     if (o.ccF) (o.ccF.bench || []).forEach(id => { if (BENCH[id]) { usedCC.add(id); benchUse.push({ id, why: BENCH[id][0], whyEn: BENCH[id][1] }); } });
-    const core = new Set(); ['def', 'atk'].forEach(k => { const t = pBase[k]; if (t) jeder(t).forEach(id => core.add(id)); });
-    const pu = peakUse(D, o.peakF, core);
+    const heutePk = alleImPeak(pBase), pu = peakUse(D, o.peakF, heutePk);
+    // Gebraucht wird auch, wer nur im besten Team steht und nicht in der Aufstellung aus dem Spiel: Sonst nahm der Tausch Kenma die Skill-Level weg, ohne den die beste Abwehr 9 Punkte verliert
     if (pu) pu.used.forEach(id => usedPk.add(id));
-    else ['def', 'atk'].forEach(k => { const t = pBase[k]; if (t) jeder(t).forEach(id => usedPk.add(id)); });
+    ['def', 'atk'].forEach(k => imPeak(k, 0).forEach(id => usedPk.add(id)));
+    if (pu) pu.free = pu.free.filter(x => !usedPk.has(x.id) && !usedCC.has(x.id));
     const tot = id => sk.get(id) || 0;
     // Ziel-Wert: gemessener Unterschied seiner Resonanz-Stufen (D.steps). CC in % des Scores, Peak in Punkten Siegquote.
     const ST = D.steps || {}, lvl = t => Math.max(1, rOf(t)), at = (a, t) => a[Math.min(a.length, lvl(t)) - 1];
@@ -531,13 +573,13 @@
     const listen = reg === 'jp' ? ['jp'] : R.cc.now.jp ? ['jp', 'gl'] : ['gl', 'jp'], ccMess = ST.cc || {};
     const ccArr = id => { const l = listen.find(k => ccMess[k] && ccMess[k][id]); return l && sameRole(id, l) ? ccMess[l][id] : null; }, pkArr = (id, side) => ST.pk && ST.pk[id] ? ST.pk[id][side[0]] : null;
     // Peak misst Angriff und Abwehr einzeln: Nur die Seite zählt, auf der die Karte spielt (eigene Aufstellung aus dem Spiel, sonst das beste Team dieser Seite)
-    const onSide = (id, k) => { const t = pBase[k]; return !!(pu && pu.used.has(id)) || !!t && jeder(t).includes(id); };
+    const onSide = (id, k) => { return !!(pu && pu.used.has(id)) || imPeak(k, 0).includes(id); };
     const frac = (from, to) => Math.max(0, Math.min(MAXSK, to) - Math.max(MINSK, from)) / (MAXSK - MINSK);
     const owned = [...sk.keys()].filter(id => pool[id] && has(id));
-    const sources = owned.filter(id => !usedCC.has(id) && !usedPk.has(id) && tot(id) > MINSK).sort((a, b) => tot(b) - tot(a)), heuteCC = spielt(base), leicht = id => heuteCC.has(id);
-    const futCC = new Set(), futPk = new Set(), danachCC = spielt(fut && fut.cc);
+    const sources = owned.filter(id => !usedCC.has(id) && !usedPk.has(id) && tot(id) > MINSK).sort((a, b) => tot(b) - tot(a)), heuteCC = spielt(base), leichtPk = id => !!(fut && fut.brauchtPk) && heutePk.has(id) && !['def', 'atk'].some(k => imPeak(k, 0).includes(id)), leicht = id => heuteCC.has(id) || leichtPk(id);
+    const futCC = new Set(), futPk = new Set(), danachCC = spielt(fut && fut.cc), danachPk = alleImPeak(fut && fut.pk);
     if (fut && fut.cc) imTeam(fut.cc, 1).forEach(id => futCC.add(id));
-    if (fut) ['def', 'atk'].forEach(k => { const t = fut.pk[k]; if (t) jeder(t).forEach(id => futPk.add(id)); });
+    ['def', 'atk'].forEach(k => imPeak(k, 1).forEach(id => futPk.add(id)));
     // (1) neue Karten aus dem Plan, die in der Swap-Liste stehen und im künftigen Team spielen: starten mit R1 und brauchen Resonanz
     const planNew = mode => ((mode === 'cc' ? R.cc.plan : R.peak.plan) || { pick: [] }).pick.filter(id => pool[id] && (mode === 'cc' ? futCC : futPk).has(id));
     const pairs = mode => {
@@ -552,7 +594,7 @@
           const x = { to: t, from: s, rar: pool[t], toSk: from, fromSk: to, d, at: mode === 'cc' ? stages(ccArr(t), from, to) : null, f, measured: d != null, side: mode === 'pk' ? ((gd || 0) >= (ga || 0) ? 'def' : 'atk') : null };
           // (1) nach dem Banner-Plan: Ziel fliegt raus -> lieber warten
           const pl = mode === 'cc' ? R.cc.plan : R.peak.plan;
-          x.stale = !!(pl && pl.pick.length && future.size && !(mode === 'cc' ? danachCC : futPk).has(t));
+          x.stale = !!(pl && pl.pick.length && future.size && !(mode === 'cc' ? danachCC : danachPk).has(t));
           // (5) Kosten: 1 Swap-Material der Seltenheit (Tabelle: SP 354, UR 355, SSR 356); hat er es? (Rucksack 0x0801)
           const mat = (D.swap.item || {})[pool[t]], have = o.res && o.res.swapItems ? o.res.swapItems[pool[t]] : null;
           x.cost = { item: mat, n: 1, have };
@@ -562,7 +604,7 @@
           if (rs1 < rs0) w.push({ k: 'srcR', id: s, from: rs0, to: rs1 });
           if (rt1 > rt0) w.push({ k: 'dstR', id: t, from: rt0, to: rt1 });
           if (usedPk.has(s) || usedCC.has(s)) w.push({ k: 'srcUsed', id: s });
-          if (leicht(s)) w.push({ k: 'srcLeicht', id: s });
+          if (leicht(s)) w.push({ k: 'srcLeicht', id: s, cc: heuteCC.has(s), pk: leichtPk(s) });
           if (future.has(s) || futCC.has(s) || futPk.has(s)) w.push({ k: 'srcFuture', id: s });
           const trick = pu && pu.free.find(q => q.id === s); if (trick) w.push({ k: 'srcTrick', id: s, also: trick.also });
           w.push({ k: 'keep' });   // Bonds und Memories hängen nicht an der Resonanz: bleiben
@@ -582,7 +624,7 @@
 
   // (2)+(4) Peak: gegen jede Gegner-Specialty die passende Konter-Specialty – kann er sie stellen? Wie oft trifft er den Gegner?
   // Stellen = mindestens 4 (Receive 5) Starter mit dem Tag aus seinen Peak-Karten (Peak-Aufstellung + Bank, sonst SP/UR/SSR, die er hat).
-  // Gegner-Anteile: o.oppMeta {p,q,b,r: Anzahl} aus den Lobby-/Match-Mitschnitten des Clients, sonst die Abwehr-Teams der Peak-Meta.
+  // Gegner-Anteile: o.oppMeta {p,q,b,r: Anzahl} aus den Lobby-/Match-Mitschnitten des Clients, sonst die Teams der Peak-Meta von heute (h = Team einer früheren Zeit).
   function coverage(D, o, reg, has, cands, pBase) {
     const f = o.peakF, pool = new Set();
     // Die Aufstellung kommt aus dem Spiel und zählt ganz, auch wenn es eine Karte davon bisher nur in Japan gibt: Der Text nennt, wie viele darin stehen
@@ -604,7 +646,7 @@
         let bestK = null; for (const g in n) if (n[g] >= NEED(g) && (!bestK || n[g] > n[bestK])) bestK = g;
         return bestK;
       };
-      [...(D.peak.def || []), ...(D.peak.atk || [])].filter(t => t.g === want).forEach(t => { const k = specOf(t); if (k) meta[k]++; });
+      [...(D.peak.def || []), ...(D.peak.atk || [])].filter(t => t.g === want && !t.h).forEach(t => { const k = specOf(t); if (k) meta[k]++; });
     }
     const tot = Object.values(meta).reduce((a, b) => a + (+b || 0), 0) || 1;
     const rows = Object.keys(OPPN).map(opp => {
@@ -632,14 +674,14 @@
 
   // ---------------------------------------------------------------- Kurztext (Bot / Client)
   // Eine Discord-Nachricht fasst 2.000 Zeichen. Wird der Text länger, fällt in Stufen das Unwichtigste weg: erst die hinteren Karten jeder Liste,
-  // dann abgedeckte und seltene Gegner und die Bank, zuletzt Wunschliste, Konter und Resonanztausch. Guthaben, heutiges Team und Plan bleiben immer
+  // dann abgedeckte und seltene Gegner und die Bank, dann Wunschliste und Konter, dann der Resonanztausch, zuletzt das Auswahl-Banner. Guthaben, heutiges Team und Plan bleiben immer
   function text(D, R, lang, max = 1900) {
-    for (let knapp = 0; ; knapp++) { const s = schreib(D, R, lang, knapp); if (s.length <= max || knapp >= 5) return s; }
+    for (let knapp = 0; ; knapp++) { const s = schreib(D, R, lang, knapp); if (s.length <= max || knapp >= 6) return s; }
   }
   function schreib(D, R, lang, knapp) {
-    const viele = [4, 3, 2, 1, 1, 1][knapp];
+    const viele = [4, 3, 2, 1, 1, 1, 1][knapp];
     const de = lang === 'de', t = (a, b) => de ? a : b, nm = id => (D.cards[id] || [String(id)])[0];
-    const n1 = v => (Math.round(v * 10) / 10).toFixed(1).replace('.', de ? ',' : '.'), pc = v => n1(v) + t(' %', '%');
+    const n1 = v => (Math.round(v * 10) / 10).toFixed(1).replace('.', de ? ',' : '.'), pc = v => v > 0 && v < 0.95 ? t('unter 1 %', 'under 1%') : n1(v) + t(' %', '%');
     const nf = v => Math.round(v).toLocaleString(de ? 'de-DE' : 'en-US'), num = (n, one, many) => nf(n) + ' ' + (n === 1 ? one : many);
     const and = a => a.length < 2 ? a.join('') : a.slice(0, -1).join(', ') + t(' und ', ' and ') + a[a.length - 1];
     const dt = s => new Date(ms(s)).toLocaleDateString(de ? 'de-DE' : 'en-GB', { day: 'numeric', month: 'short' });
@@ -664,8 +706,9 @@
       return voll ? t(`In CC kommen deine Teams damit auf ${pc(ccNow + x.cc)} statt ${pc(ccNow)}${add}.`, `In CC your teams then reach ${pc(ccNow + x.cc)} instead of ${pc(ccNow)}${add}.`) : ccNow > 0 ? t(`In CC kommt dein bestes Team damit auf ${pc(ccNow + x.cc)} statt ${pc(ccNow)}${add}.`, `In CC your best team then reaches ${pc(ccNow + x.cc)} instead of ${pc(ccNow)}${add}.`)
         : t(`Damit ist dein erstes CC-Team vollständig. Es kommt auf ${pc(x.ccRow ? x.ccRow.v : x.cc)}${add}.`, `That completes your first CC team. It reaches ${pc(x.ccRow ? x.ccRow.v : x.cc)}${add}.`);
     };
+    const mehrPk = (v0, v) => v - v0 >= 0.05 && (!(v0 > 0) || v >= 0.95);   // „unter 1 % statt unter 1 %“ sagt nichts
     const pkTxt = x => {
-      const a = [], d = x.pDef >= 0.05, k = x.pAtk >= 0.05, d0 = pkNow('def'), k0 = pkNow('atk');
+      const a = [], d0 = pkNow('def'), k0 = pkNow('atk'), d = mehrPk(d0, d0 + x.pDef), k = mehrPk(k0, k0 + x.pAtk);
       if (d) a.push(d0 > 0 ? t(`hält deine Abwehr ${pc(d0 + x.pDef)} statt ${pc(d0)}`, `your defense then holds ${pc(d0 + x.pDef)} instead of ${pc(d0)}`)
         : t(`ist damit dein erstes Abwehrteam vollständig, es hält ${pc(x.pDef)}${k ? ',' : ''}`, `that completes your first defense team, which holds ${pc(x.pDef)}${k ? ',' : ''}`));
       if (k) a.push(k0 > 0 ? t(`${d ? 'dein Angriff gewinnt' : 'gewinnt dein Angriff'} ${pc(k0 + x.pAtk)} statt ${pc(k0)}`, `your attack ${d ? '' : 'then '}wins ${pc(k0 + x.pAtk)} instead of ${pc(k0)}`)
@@ -693,9 +736,9 @@
       const v0 = pl.v - pl.d, d0 = pkNow('def'), k0 = pkNow('atk');
       const res = cc ? (voll ? t(`Deine CC-Teams kommen dann auf ${pc(pl.v)} vom heute stärksten Team, jetzt sind es ${pc(v0)}.`, `Your CC teams then reach ${pc(pl.v)} of today's strongest team. Right now it is ${pc(v0)}.`) : v0 > 0 ? t(`Dein bestes CC-Team kommt dann auf ${pc(pl.v)} vom heute stärksten Team, jetzt sind es ${pc(v0)}.`, `Your best CC team then reaches ${pc(pl.v)} of today's strongest team. Right now it is ${pc(v0)}.`)
         : t(`Dann ist dein erstes CC-Team vollständig. Es kommt auf ${pc(pl.v)} vom heute stärksten Team.`, `Then your first CC team is complete. It reaches ${pc(pl.v)} of today's strongest team.`))
-        : [pl.def - d0 < 0.05 ? '' : d0 > 0 ? t(`Deine Abwehr hält dann ${pc(pl.def)} der Matches, heute sind es ${pc(d0)}.`, `Your defense then holds ${pc(pl.def)} of the matches. Today it is ${pc(d0)}.`)
+        : [!mehrPk(d0, pl.def) ? '' : d0 > 0 ? t(`Deine Abwehr hält dann ${pc(pl.def)} der Matches, heute sind es ${pc(d0)}.`, `Your defense then holds ${pc(pl.def)} of the matches. Today it is ${pc(d0)}.`)
           : t(`Dann ist dein erstes Abwehrteam vollständig. Es hält ${pc(pl.def)} der Matches.`, `Then your first defense team is complete. It holds ${pc(pl.def)} of the matches.`),
-        pl.atk - k0 < 0.05 ? '' : k0 > 0 ? t(`Dein Angriff gewinnt dann ${pc(pl.atk)} der Matches, heute sind es ${pc(k0)}.`, `Your attack then wins ${pc(pl.atk)} of the matches. Today it is ${pc(k0)}.`)
+        !mehrPk(k0, pl.atk) ? '' : k0 > 0 ? t(`Dein Angriff gewinnt dann ${pc(pl.atk)} der Matches, heute sind es ${pc(k0)}.`, `Your attack then wins ${pc(pl.atk)} of the matches. Today it is ${pc(k0)}.`)
           : t(`Dann ist dein erstes Angriffsteam vollständig. Es gewinnt ${pc(pl.atk)} der Matches.`, `Then your first attack team is complete. It wins ${pc(pl.atk)} of the matches.`)].filter(Boolean).join(' ');
       return t('Zieh ', 'Pull for ') + steps.join(t(', dann ', ', then for ')) + (rest.length ? t(', danach ', ', after that for ') + and(rest) : '') + '. ' + res;
     };
@@ -717,7 +760,7 @@
     pkL.forEach(x => L.push('  • ' + (beide(x) ? `${nm(x.id)} (${t('steht oben bei CC', 'see CC above')}): ${pkTxt(x)}` : line(x, pkTxt, ccTxt))));
     L.push('  Plan: ' + planTxt(p.plan, 'pk'));
     const W = R.sel;
-    if (W && knapp < 5) {
+    if (W && knapp < 6) {
       const bn = (de ? W.name.de : W.name.en) || W.name.en || '', fuer = (id, was) => nm(id) + t(' für ', ' for ') + was, wer = W.cc && W.cc === W.pk ? [fuer(W.cc, t('CC und Peak', 'CC and Peak'))] : [W.cc && fuer(W.cc, 'CC'), W.pk && fuer(W.pk, 'Peak')].filter(Boolean), z = num(W.price.pulls, t('Zug', 'pull'), t('Zügen', 'pulls')), g = R.goal;
       const ohne = [c.plan.pick.length && !W.mit.cc && 'CC', p.plan.pick.length && !W.mit.pk && 'Peak'].filter(Boolean), kost = `(${pay(W.price.tix, W.price.dia)})`, cap = CAP - m.pity;
       L.push('');
@@ -754,15 +797,19 @@
       L.push('');
       L.push(S.last ? t('Resonanztausch: Beim nächsten Event kannst du die Skill-Level von zwei Karten tauschen. Das lohnt sich für dich:', 'Resonance Swap: In the next event you can swap the skill levels of two cards. This is worth it for you:')
         : t('Resonanztausch: Dieses Event tauscht die Skill-Level von zwei Karten. In Global gab es das noch nicht, ein Termin steht nicht fest. Wenn es kommt, lohnt sich für dich:', 'Resonance Swap: This event swaps the skill levels of two cards. Global has not had it yet and there is no date. When it comes, this is worth it for you:'));
+      const nutzen = (x, mode) => x.d == null ? t(' Wie viel das bringt, ist noch nicht gemessen.', ' How much that helps has not been measured yet.') : mode === 'cc' ? t(` Das eigene Bestteam von ${nm(x.to)} macht damit ${pc(x.at[1])} statt ${pc(x.at[0])} seiner vollen Punkte.`, ` The best team around ${nm(x.to)} then makes ${pc(x.at[1])} instead of ${pc(x.at[0])} of its full points.`)
+        : t(` ${zwei ? 'In Peak' : 'Damit'} gewinnst du ${zwei ? 'damit ' : ''}etwa ${x.d < 1 ? n1(x.d) : nf(x.d)} von 100 Matches mehr.`, ` ${zwei ? 'In Peak you' : 'You'} then win about ${x.d < 1 ? n1(x.d) : nf(x.d)} more matches out of 100.`);
+      // Derselbe Tausch für CC und Peak steht nur einmal da
+      const c0 = S.cc[0], p0 = S.pk[0], zwei = !!(c0 && p0 && c0.from === p0.from && c0.to === p0.to && c0.stale === p0.stale);
       const sw = (x, mode) => t(`Tausche ${nm(x.from)} (zusammen ${x.fromSk} Skill-Level) mit ${nm(x.to)} (${x.toSk}).`, `Swap ${nm(x.from)} (${x.fromSk} skill levels in total) with ${nm(x.to)} (${x.toSk}).`)
-        + (x.warn.some(w => w.k === 'srcLeicht') ? t(` ${nm(x.from)} spielt zwar in einem deiner CC-Teams, ist dort aber fast ohne Verlust ersetzbar.`, ` ${nm(x.from)} plays in one of your CC teams, but someone else can take over there with hardly any loss.`) : '')
-        + (x.d == null ? t(' Wie viel das bringt, ist noch nicht gemessen.', ' How much that helps has not been measured yet.') : mode === 'cc' ? t(` Das eigene Bestteam von ${nm(x.to)} macht damit ${pc(x.at[1])} statt ${pc(x.at[0])} seiner vollen Punkte.`, ` The best team around ${nm(x.to)} then makes ${pc(x.at[1])} instead of ${pc(x.at[0])} of its full points.`) : t(` Damit gewinnst du etwa ${x.d < 1 ? n1(x.d) : nf(x.d)} von 100 Matches mehr.`, ` You then win about ${x.d < 1 ? n1(x.d) : nf(x.d)} more matches out of 100.`))
+        + x.warn.filter(w => w.k === 'srcLeicht' && !(mode === 'pk' && c0 && c0.from === x.from)).map(w => { const wo = w.cc && w.pk ? ['deiner CC- und Peak-Teams', 'your CC and Peak teams'] : w.pk ? ['deiner Peak-Teams', 'your Peak teams'] : ['deiner CC-Teams', 'your CC teams']; return t(` ${nm(x.from)} spielt zwar in einem ${wo[0]}, ist dort aber fast ohne Verlust ersetzbar.`, ` ${nm(x.from)} plays in one of ${wo[1]}, but someone else can take over there with hardly any loss.`); }).join('')
+        + nutzen(x, mode) + (zwei ? nutzen(p0, 'pk') : '')
         + (x.stale ? t(` Entscheide das erst nach deinem Banner-Plan, denn danach spielt ${nm(x.to)} nicht mehr in deinem besten Team.`, ` Decide this after your banner plan, because ${nm(x.to)} no longer plays in your best team then.`) : '')
         + t(` Das kostet 1 ${x.rar}-Resonanzvolleyball`, ` It costs 1 ${x.rar} Resonance Volleyball`) + (x.cost.have != null ? t(`, du hast ${x.cost.have || 'keinen'}`, `, you have ${x.cost.have || 'none'}`) : '') + '.'
         + x.warn.filter(w => w.k === 'srcR').map(w => t(` Achtung: ${nm(w.id)} fällt dadurch von R${w.from} auf R${w.to}.`, ` Careful: ${nm(w.id)} drops from R${w.from} to R${w.to}.`)).join('');
       if (S.wait && S.wait.cc.length) L.push('  ' + t(`Warte noch mit dem Tausch: ${and(S.wait.cc.map(nm))} aus deinem CC-Plan ${S.wait.cc.length === 1 ? 'startet mit R1 und braucht' : 'starten mit R1 und brauchen'} die Skill-Level dringender.`, `Wait with the swap: ${and(S.wait.cc.map(nm))} from your CC plan ${S.wait.cc.length === 1 ? 'starts at R1 and needs' : 'start at R1 and need'} the skill levels more.`));
-      if (S.cc[0]) L.push('  CC: ' + sw(S.cc[0], 'cc'));
-      if (S.pk[0]) L.push('  Peak: ' + sw(S.pk[0], 'pk'));
+      if (c0) L.push((zwei ? t('  CC und Peak: ', '  CC and Peak: ') : '  CC: ') + sw(c0, 'cc'));
+      if (p0 && !zwei) L.push('  Peak: ' + sw(p0, 'pk'));
       if (S.benchUse && S.benchUse.length && knapp < 2) L.push('  ' + t('Diese Karten helfen deinem CC-Team schon von der Bank aus und bleiben deshalb, wie sie sind: ', 'These cards already help your CC team from the bench, so they stay as they are: ') + S.benchUse.map(b => nm(b.id) + ' (' + (de ? b.why : b.whyEn) + ')').join(', ') + '.');
     }
     return L.join('\n');
@@ -777,7 +824,7 @@
     return p.reg === 'jp' ? 'jp' : 'gl';
   }
 
-  const api = { plan, overview, zaehlt, server, text, angreifer, dist, chance, draw, most, purse, day: (s, reg) => gameDay(ms(s), reg || 'gl'), simulate, strongest, uebergabe, fromAccount, rosterSk, peakUse, upcoming, PULL, CAP, MIN_GAIN, MIN_PEAK };
+  const api = { plan, overview, zaehlt, server, text, angreifer, dist, chance, draw, most, purse, day: (s, reg) => gameDay(ms(s), reg || 'gl'), simulate, strongest, uebergabe, ersatzFuer, abstand, siegquote, fromAccount, rosterSk, peakUse, upcoming, PULL, CAP, MIN_GAIN, MIN_PEAK };
   if (typeof module === 'object' && module.exports) module.exports = api;
   else root.HFHSave = api;
 })(typeof self !== 'undefined' ? self : this);

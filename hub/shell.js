@@ -170,8 +170,8 @@
   if (store("hfh:lang") === null) store("hfh:lang", "en");   // vor dem ersten Rahmen: alle Apps starten auf Englisch
   const L = () => window.hfhHubLang() === "de" ? "de" : "en";   // Hülle: Deutsch oder Englisch (ES/FR/PT → Englisch)
   const TX = {
-    de: { h1: "Fly High Hub: Wiki, Team-Simulatoren und Tierlisten für Haikyu!! Fly High", search: "Suchen: Spieler, Events, Seiten …", searchS: "Suchen", reload: "Neu laden", reloadT: "Aktuelle Seite neu laden", menu: "Menü", home: "Start", lang: "Sprache", pro: "Profi-Ansicht", proS: "Mehr Zahlen und Einstellungen", load: "Lädt …", back: "← Zur Startseite", team: "Mein Team", more: "Weitere Seiten", start: "Gut für den Anfang", areas: "Bereiche", tbShort: "Builder", client: "Client" },
-    en: { h1: "Fly High Hub: wiki, team simulators and tier lists for Haikyu!! Fly High", search: "Search: players, events, pages …", searchS: "Search", reload: "Reload", reloadT: "Reload current page", menu: "Menu", home: "Home", lang: "Language", pro: "Pro view", proS: "More numbers and settings", load: "Loading …", back: "← Back to home", team: "My team", more: "More pages", start: "Good to start with", areas: "Sections", tbShort: "Builder", client: "Client" }
+    de: { h1: "Fly High Hub: Wiki, Team-Simulatoren und Tierlisten für Haikyu!! Fly High", search: "Suchen: Spieler, Events, Seiten …", searchS: "Suchen", reload: "Neu laden", reloadT: "Aktuelle Seite neu laden", menu: "Menü", home: "Start", lang: "Sprache", pro: "Profi-Ansicht", proS: "Mehr Zahlen und Einstellungen", back: "← Zur Startseite", team: "Mein Team", more: "Weitere Seiten", start: "Gut für den Anfang", areas: "Bereiche", tbShort: "Builder", client: "Client" },
+    en: { h1: "Fly High Hub: wiki, team simulators and tier lists for Haikyu!! Fly High", search: "Search: players, events, pages …", searchS: "Search", reload: "Reload", reloadT: "Reload current page", menu: "Menu", home: "Home", lang: "Language", pro: "Pro view", proS: "More numbers and settings", back: "← Back to home", team: "My team", more: "More pages", start: "Good to start with", areas: "Sections", tbShort: "Builder", client: "Client" }
   };
   // Discord-Einladung (wie wiki.js DISCORD); Texte auch ES/FR/PT, weil der Knopf überall steht.
   // 4. Text = Beschriftung in der Kopfleiste (17.12.2026): „Join Discord“ statt nur „Discord“, weil ein Streamer dort die Anmeldung
@@ -393,7 +393,35 @@
     if (!moved && (qi > 0 ? hv.slice(0, qi) : hv) !== h) { history.replaceState(history.state, "", "#" + h + (qi > 0 && /videos$/.test(h) && /videos$/.test(hv.slice(0, qi)) ? hv.slice(qi) : "")); hashAt = location.hash; }
     paint(); if (window.HFHHead) HFHHead.draw();
     if (window.HFHStat) HFHStat.page(raw);   // Zählung unter dem inneren Namen (pot/perfect …), damit /stats/ weiter passt   // Besucherzählung (hub/stats.js), ohne persönliche Daten
+    lesen(raw);
   }
+  // ---------- Das erste Ergebnis (24.12.2026) ----------
+  // Simulatoren und Scanner melden selbst, wenn ein Ergebnis dasteht: parent.HFHWin("cc", "#simLine", 1). Seiten, die ihres gleich beim Öffnen zeigen (LESEN), zählen, wenn jemand
+  // acht Sekunden dort bleibt. Gezählt wird je Besuch und Name einmal (win_…). Beim ersten eigenen Ergebnis auf diesem Gerät fragt hub/erfolg.js gleich daneben, ob es geholfen hat.
+  // name = App und was, "cc_example" oder "me/pick". wo = Auswahl in der App (innen: in der Zeile, sonst darunter). Ohne „wo“ wird nur gezählt: Das Beispielteam ist noch kein eigenes Ergebnis
+  const LESEN = { "me/for-you": "#ccBest", "me/save": "#pg-save .cols", "me/pick": ".pk-top", "me/compare": ".vs-v2" }, WIN = "hfh3in1:win", offen = {}; let lese = 0, gelesen = [], frageJs = null;
+  // Was dieser Besuch (dieser Tab, auch nach dem Neuladen) schon hatte: gezählte Namen und „?“ = gefragt
+  const hatte = new Set((() => { try { return sessionStorage.getItem("st:w") || ""; } catch (e) { return ""; } })().split("|")), neuBeim = was => { if (hatte.has(was)) return false; hatte.add(was); try { sessionStorage.setItem("st:w", [...hatte].join("|")); } catch (e) {} return true; };
+  const gewonnen = o => { try { const w = JSON.parse(localStorage.getItem(WIN) || "{}") || {}; if (o) localStorage.setItem(WIN, JSON.stringify(Object.assign(w, o))); return w; } catch (e) { return { a: 1 }; } };
+  const seite = id => { try { return frames[id].contentDocument; } catch (e) { return null; } };
+  // Die acht Sekunden beginnen mit einer neuen Seite oder einem neu geladenen Rahmen, nicht mit jedem setHash(): Das läuft auch auf derselben Seite jede Sekunde (syncSub)
+  function lesen(raw) {
+    if (!curArea && offen[cur]) { const o = offen[cur]; delete offen[cur]; frag(cur, ...o); }
+    const wo = !curArea && LESEN[raw], d = wo && ready[cur] ? seite(cur) : null; if (raw === gelesen[0] && d === gelesen[1]) return;
+    gelesen = [raw, d]; clearTimeout(lese); if (!d) return;
+    const schau = () => { if (!document.hidden && d.querySelector(wo)) HFHWin(raw, wo); else lese = setTimeout(schau, 8000); };   // vielleicht hakt gerade jemand seine Karten an
+    frag(cur, wo); lese = setTimeout(schau, 8000);
+  }
+  function frag(id, wo, innen) {
+    if (curArea || cur !== id) { offen[id] = [wo, innen]; return; }   // die Rechnung wurde fertig, während man woanders war: Gefragt wird, wenn man zurückkommt
+    const w = gewonnen(); if (w.a || w.n > 1 && !hatte.has("?")) return;
+    if (!frageJs) frageJs = new Promise((ja, nein) => { const s = document.createElement("script"); s.src = "hub/erfolg.js"; s.onload = ja; s.onerror = () => { frageJs = null; s.remove(); nein(); }; document.head.append(s); });
+    frageJs.then(() => { const d = cur === id && !curArea && seite(id); if (d && d.body) HFHFrage.hier(d, wo, innen); }, () => {});   // eine Datei für alle Aufrufe: zwei Fassungen stritten sich um den Platz
+  }
+  window.HFHWin = (name, wo, innen) => {
+    if (window.HFHStat && neuBeim(name)) HFHStat.event("win_" + name.replace("/", "_"));
+    if (wo) { if (!gewonnen().t) gewonnen({ t: Date.now() }); frag(name.split(/[/_]/)[0], wo, innen); }
+  };
   function syncSub(id) {
     try {
       const h = decodeURIComponent(frames[id].contentWindow.location.hash.slice(1)); if (!h) return;
@@ -431,24 +459,55 @@
   // Statt der App liegt die Offline-Seite im Rahmen (sw.js: diese App ist noch nicht gespeichert). Antwortet der Hub wieder, lädt sie sich selbst neu,
   // hook() öffnet dann die gewünschte Seite (want). Liegt der Rahmen im Hintergrund, versucht es show() beim nächsten Öffnen
   const keinNetz = id => { try { return frames[id].contentDocument.documentElement.hasAttribute("data-offline"); } catch (e) { return false; } };
+  // ---------- Laden ----------
+  // Das Ladebild steht in index.html und ist ab dem ersten Bild zu sehen; dass es länger dauert, sagt es selbst (hub/shell.css). Kommt die offene App nicht hoch,
+  // steht dort statt des Skeletts, was los ist und was hilft. Bis 24.12.2026 ging das Ladebild nach zwölf Sekunden einfach weg und zeigte eine leere Seite
+  const aus = {};   // je App: "netz" = keine Antwort, im Rahmen liegt die Fehlerseite des Browsers | "start" = die Seite ist da, startet aber nicht
+  const AUS = {
+    de: { netz: ["📡", "Keine Verbindung zum Hub", "Schau kurz nach deinem Internet. Ist es wieder da, öffnet sich die Seite von selbst.", "Nochmal versuchen"],
+      start: ["🏐", "Diese Seite startet nicht", "Einmal neu laden hilft meistens. Wenn nicht, sag uns kurz Bescheid.", "Neu laden"], heim: "Startseite" },
+    en: { netz: ["📡", "No connection to the Hub", "Check your internet. As soon as it is back, the page opens by itself.", "Try again"],
+      start: ["🏐", "This page does not start", "Reloading it once usually helps. If not, please tell us.", "Reload"], heim: "Main page" }
+  };
+  function laden(neu) {   // neu = die Offline-Seite steht noch im Rahmen, wird aber gerade ersetzt
+    if (!cur && !curArea) return;   // noch ist keine Seite gewählt (wer angemeldet ist, wartet erst auf sein Konto): Das Ladebild aus index.html bleibt stehen
+    const an = !!cur && !curArea && !ready[cur] && (neu || !keinNetz(cur)), was = an && aus[cur] || "";
+    loadEl.classList.toggle("on", an);
+    if (was) loadEl.dataset.aus = was; else delete loadEl.dataset.aus;
+    let k = loadEl.querySelector(".h-state");
+    if (!was) { if (k) k.remove(); return; }
+    const t = AUS[L()], key = was + L() + cur; if (k && k.dataset.k === key) return;
+    if (!k) { k = document.createElement("div"); k.className = "h-state"; k.setAttribute("role", "status"); loadEl.append(k); }
+    k.dataset.k = key;
+    k.innerHTML = `<i aria-hidden="true">${t[was][0]}</i><b>${t[was][1]}</b><p>${t[was][2]}</p><div class="h-btns"><button type="button" class="h-btn main">${t[was][3]}</button>${curId() === "wiki/home" ? "" : `<a class="h-btn" href="#wiki/home">${t.heim}</a>`}</div>` +
+      (was === "start" && window.HFHWrong ? HFHWrong.html("head") : "");
+    k.querySelector("button").addEventListener("click", () => document.getElementById("reload").click());
+  }
+  document.getElementById("loadNeu").onclick = () => document.getElementById("reload").click();   // nur diese App, alles andere bleibt, wo es ist
+  { const wieder = () => { if (!document.hidden && cur && !curArea && aus[cur] === "netz") reloadFrame(cur); }; addEventListener("online", wieder); document.addEventListener("visibilitychange", wieder); }
   // Eine Minute nach dem Laden noch keine Knöpfe, und es ist noch dieselbe Seite: Die App kam nicht hoch, hub/fehler.js meldet es. Nach zwölf Sekunden wäre es oft nur ein langsames Netz.
   // Ohne Dokument steht im Rahmen die Fehlerseite des Browsers: Dann war das Netz ganz weg
   function kamNicht(id) {
-    const seite = () => { try { return frames[id].contentDocument; } catch (e) { return null; } }, d = seite();
-    if (d && window.hfhF) setTimeout(() => { if (seite() === d && !keinNetz(id) && !navButtons(id).length) hfhF.push([{ hub: "Start", f: TABS[id] + "index.html" }, window]); }, 48e3);
+    const d = seite(id);
+    if (d && window.hfhF) setTimeout(() => { if (seite(id) === d && !keinNetz(id) && !navButtons(id).length) hfhF.push([{ hub: "Start", f: TABS[id] + "index.html" }, window]); }, 48e3);
   }
   const weg = {};   // je App der letzte Weg (Adresse), bis sie ihn geöffnet hat
   const hookT = {};   // laufender Takt je App: reloadFrame() beendet ihn, sonst klickt er noch in die alte Seite und verbraucht den Wunsch
   function hook(id) {
     let tries = 0;
-    embed(id); clearInterval(hookT[id]);
-    if (keinNetz(id)) { ready[id] = false; want[id] = want[id] || sub[id] || null; if (cur === id && !curArea) loadEl.classList.remove("on"); return; }   // gleich beim nächsten Laden: dieselbe Seite
+    embed(id); clearInterval(hookT[id]); delete aus[id];
+    const da = !!seite(id);
+    if (!da) aus[id] = "netz";
+    if (!da || keinNetz(id)) { ready[id] = false; want[id] = want[id] || sub[id] || null; if (cur === id) laden(); return; }   // gleich beim nächsten Laden: dieselbe Seite
+    // Erst zeigen, wenn auch das gemeinsame Aussehen da ist (höchstens anderthalb Sekunden warten), sonst springen Farben und Abstände vor den Augen um
+    const schoen = () => { try { const l = frames[id].contentDocument.getElementById("hub-theme"); return !l || !!l.sheet; } catch (e) { return true; } };
     const t = hookT[id] = setInterval(() => {
+      if (++tries > 81 && tries % 7) return;   // nach zwölf Sekunden nur noch jede Sekunde nachsehen
       embed(id);
       const bs = navButtons(id);
-      if (bs.length || ++tries > 80) {
-        clearInterval(t);
-        if (!bs.length) kamNicht(id);
+      if (!bs.length && tries === 81) { aus[id] = "start"; kamNicht(id); if (cur === id) laden(); }
+      if (bs.length && (tries > 10 || schoen())) {
+        clearInterval(t); delete aus[id];
         ready[id] = true; weg[id] = "";
         try { frames[id].contentWindow.addEventListener("hashchange", () => { zurueckBis = 0; syncSub(id); }); } catch (e) {}   // die App hat ihre Seite gerade geöffnet und HFHShell.back() schon gefragt
         try { frames[id].contentDocument.addEventListener("click", e => {
@@ -474,7 +533,7 @@
         syncPro(id); syncLang(id); watchPins(id);
         try { if (window.HFHStat) HFHStat.watch(frames[id].contentDocument, id); } catch (e) {}   // Klicks auf Teamsuche, Quick share … zählen
         if (window.HFHHandy) HFHHandy.app(frames[id].contentWindow);   // „Zurück“ schließt Fenster, Runterziehen lädt neu
-        if (cur === id && !curArea) { loadEl.classList.remove("on"); setHash(); }
+        if (cur === id && !curArea) { laden(); setHash(); }
       }
     }, 150);
   }
@@ -491,7 +550,7 @@
   }
   function show(id, page, raw) {
     if (!TABS[id]) { id = "wiki"; page = "home"; }
-    curArea = null; areaEl.classList.remove("on"); weg[id] = !ready[id] && raw || "";
+    let neu = false; curArea = null; areaEl.classList.remove("on"); weg[id] = !ready[id] && raw || "";
     if (!frames[id]) {
       const f = document.createElement("iframe");
       f.src = TABS[id] + (id === "peak" && /[?&]team=/.test(location.search) ? location.search : id === "peak" && peakSearch ? peakSearch : "");   // Team-Link aus Peak (oder angepinntes Peak-Team)
@@ -501,12 +560,11 @@
       main.appendChild(f);
       frames[id] = f;
       if (page) wish(id, page);
-      loadEl.classList.add("on");
-    } else if (keinNetz(id)) { if (page) wish(id, page); frames[id].src = frames[id].src; }   // noch ein Versuch, die Adresse bleibt (Peak: ?team=…)
+    } else if (aus[id]) { if (page) wish(id, page); reloadFrame(id); }   // kam vorhin nicht: gleich noch ein Versuch
+    else if (keinNetz(id)) { if (page) wish(id, page); neu = true; frames[id].src = frames[id].src; }   // noch ein Versuch, die Adresse bleibt (Peak: ?team=…)
     else goPage(id, page);
     for (const k in frames) frames[k].classList.toggle("on", k === id);
-    if (!ready[id]) loadEl.classList.add("on"); else loadEl.classList.remove("on");
-    cur = id;
+    cur = id; laden(neu);
     store("hfh3in1:tab", id);
     setHash();
     closeDrawer();
@@ -516,7 +574,7 @@
     if (a === "tiers" && ROUTE["wiki/tier-list"].area === a && !hidden("wiki/tier-list")) return show("wiki", "tier-list");
     curArea = a;
     for (const k in frames) frames[k].classList.remove("on");   // guide.js sucht "iframe.on": auf der Übersicht gibt es keinen
-    loadEl.classList.remove("on");
+    laden();
     renderArea();
     areaEl.classList.add("on"); areaEl.scrollTop = 0;
     setHash(); closeDrawer();
@@ -565,7 +623,7 @@
   }
   // Die Offline-Seite (sw.js) ruft das, bevor sie sich selbst neu lädt. Welche Karte, welches Video, welcher Filter gemeint war, steht in Merkern, die nur
   // ein bis fünf Minuten gelten: resolve() schreibt sie noch einmal
-  function nochmal() { if (weg[cur]) resolve(weg[cur]); loadEl.classList.add("on"); }
+  function nochmal() { if (weg[cur]) resolve(weg[cur]); laden(true); }
   function route(raw) {
     const r = resolve(raw);
     if (r && r.ext) { closeDrawer(); return location.replace(r.ext); }   // eigene Seite; die Adresse "#client/download" bleibt nicht im Verlauf stehen
@@ -1126,7 +1184,7 @@
     for (const [e, n] of [[bar, t.areas], [bottom, t.areas], [side, t.menu]]) e.setAttribute("aria-label", n);
     const pb = document.getElementById("prefBtn"); pb.title = PX[L()].title; pb.setAttribute("aria-label", PX[L()].title); document.getElementById("prefLbl").textContent = " " + PX[L()].btn;
     const db = document.getElementById("dcBtn"); if (db) { db.title = dc()[2]; db.setAttribute("aria-label", dc()[3]); const dl = document.getElementById("dcLbl"); if (dl) dl.textContent = dc()[3]; }
-    document.getElementById("loadTxt").textContent = t.load;
+    if (loadEl.lang !== L()) { loadEl.lang = L(); loadEl.querySelectorAll("[data-de]").forEach(e => { e.textContent = e.dataset[L()]; }); laden(); }
     if (window.HFHSearch && langCache !== L()) { langCache = L(); window.HFHSearch.setLang(L()); }
     fitTop();
   }
@@ -1172,8 +1230,14 @@
     el.textContent = msg; el.classList.remove("on"); void el.offsetWidth; el.classList.add("on");
     clearTimeout(toastT); toastT = setTimeout(() => el.classList.remove("on"), 2200);
   }
-  function copyLink() {
-    const u = shareUrl(), ok = () => toast("✓ " + ux().copied), bad = () => toast(ux().copyFail);
+  // Mit Herkunft „share“ (hub/stats.js): am Handy über das Teilen-Menü, sonst in die Zwischenablage
+  async function teilen() {
+    const u = new URL(shareUrl()); u.searchParams.set("ref", "share");
+    if (navigator.share && matchMedia("(pointer:coarse)").matches) { try { return await navigator.share({ title: "Fly High Hub", url: u.href }); } catch (e) { if (e && e.name === "AbortError") return; } }
+    copyLink(u.href);
+  }
+  function copyLink(link) {
+    const u = link || shareUrl(), ok = () => toast("✓ " + ux().copied), bad = () => toast(ux().copyFail);
     if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(u).then(ok, bad);
     else { try { const t = document.createElement("textarea"); t.value = u; document.body.appendChild(t); t.select(); const r = document.execCommand("copy"); t.remove(); r ? ok() : bad(); } catch (e) { bad(); } }
   }
@@ -1408,11 +1472,12 @@
   // Neuladen ist kein Schritt im Verlauf, sonst zeigt das nächste „Zurück“ nur dieselbe Seite noch einmal. Darum lädt sich der Rahmen selbst neu und bekommt
   // keine neue Adresse (src, location.replace): Chrome setzt ihn sonst beim Zurückgehen auf seine alte Seite und die Hülle zieht mit
   function reloadFrame(id) {
-    clearInterval(hookT[id]); want[id] = sub[id] || null; ready[id] = false; if (cur === id && !curArea) loadEl.classList.add("on");
-    const f = frames[id], w = f.contentWindow; let adr = TABS[id];   // für die Fehlerseite des Browsers: dort wirkt reload() nicht
-    // Noch nichts da: erst die hängende Anfrage beenden, sonst fragt Chrome kein zweites Mal. Die Adresse bleibt (Peak: ?team=…)
-    try { if (w.location.href !== "about:blank") return w.location.reload(); w.stop(); adr = f.src; } catch (e) {}
-    f.src = adr;
+    clearInterval(hookT[id]); want[id] = sub[id] || null; ready[id] = false; delete aus[id]; delete offen[id]; if (cur === id) laden(true);
+    const f = frames[id], w = f.contentWindow;
+    // Noch nichts da: erst die hängende Anfrage beenden, sonst fragt Chrome kein zweites Mal. Auf der Fehlerseite des Browsers wirkt reload() nicht (es wirft).
+    // Die Adresse bleibt in beiden Fällen (Peak: ?team=…)
+    try { if (w.location.href !== "about:blank") return w.location.reload(); w.stop(); } catch (e) {}
+    f.src = f.src;
   }
   function proOn() { return store("hfh:pro") === "1"; }
   function setPro(on) { store("hfh:pro", on ? "1" : "0"); for (const id in frames) syncPro(id); applyPrefs(); }
@@ -1492,7 +1557,7 @@
     const r = currentRoute(), art = !curArea && cur === "wiki" && ART.test(sub.wiki || "") ? artTitle() : "";
     return { app: curArea ? "" : cur, id: curArea || curId(), addr: bare(location.hash).slice(1) || "wiki/home", name: curArea ? (AREAS[curArea].l || AREAS[curArea])[L()] : art || (r ? nm(r) : ""), ver: verText() };
   }
-  window.HFHShell = { reloadFrames, nochmal, page: pageInfo, where, back: () => Date.now() < zurueckBis, neu: () => { zurueckBis = 0; }, schritt, geh, lauf: () => ({ richtung, vorn: stelle >= letzte }), video: tabVideo, fit: fitTop, week: () => ({ school: ccSchool(), opp: CC_OPP[ccI()] }) };
+  window.HFHShell = { reloadFrames, nochmal, page: pageInfo, where, back: () => Date.now() < zurueckBis, neu: () => { zurueckBis = 0; }, schritt, geh, lauf: () => ({ richtung, vorn: stelle >= letzte }), video: tabVideo, teilen, neuBeim, fit: fitTop, week: () => ({ school: ccSchool(), opp: CC_OPP[ccI()] }) };
   addEventListener("hfh:acct-applied", e => {
     prefs = loadPrefs(); applyPrefs(); side.__h = bar.__h = null; paint(); pinChanged();
     if (e.detail && e.detail.auto) reloadFrames();

@@ -88,10 +88,12 @@
   function copyHome() {
     const A = api(), com = A && comOf(A); if (!com || A.switchLock()) return;
     const S = A.S, acc = S.accounts, home = acc.list.find(x => x.id === com.prev && !x.com) || acc.list.find(x => !x.com); if (!home) return;
-    A.save(); const team = A.clone(S.team), name = ('💡 ' + (com.by || com.from)).slice(0, 24);
+    A.save(); const team = A.clone(S.team), own = window.HFHBesitz && HFHBesitz.liste().alle, name = ('💡 ' + (com.by || com.from)).slice(0, 24);
     const pr = acc.data[home.id]; if (!pr) return;
     if (pr.teams.length >= A.TEAM_MAX) return A.toast(tx('Dein Account hat schon die Höchstzahl an Teams', 'Your account already has the maximum number of teams'), '');
-    pr.teams.push({ name, team }); pr.cur = pr.teams.length - 1; A.saveAccounts();
+    // your cards play with your own values. With one you do not have the tab stands for itself (solo), or it would count as yours
+    delete team.guest; A.applyRoster(team, pr.roster || {});
+    pr.teams.push(Object.assign({ name, team }, own && A.teamMembers(team).some(p => !own.has(+p.id)) ? { solo: 1 } : {})); pr.cur = pr.teams.length - 1; A.saveAccounts();
     A.switchAccount(home.id);
     A.toast(tx('Als Team in deinen Account kopiert', 'Copied to your account as a team'), tx('Die Karten haben hier wieder deine eigenen Werte.', 'The cards use your own values here again.'));
     bar();

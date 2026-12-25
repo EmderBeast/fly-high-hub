@@ -28,6 +28,7 @@ h2 { font-size: 19px; margin: 0 0 8px; }
 .chip:hover { border-color: var(--accent); }
 .chip.on { background: var(--rc, var(--accent)); border-color: var(--rc, var(--accent)); color: #111; font-weight: 700; }
 .prog { display: flex; align-items: center; gap: 12px; margin: 16px 0; color: var(--ink-2); font-size: 14px; }
+.prog[hidden], .acc-bar[hidden] { display: none; }
 .prog .bar { flex: 1; max-width: 420px; height: 8px; background: var(--surface-2); border-radius: 99px; overflow: hidden; }
 .prog .bar i { display: block; height: 100%; width: 0; background: var(--accent); transition: width .2s; }
 .msg { margin: 14px 0; padding: 10px 14px; border-radius: 10px; background: var(--accent-soft); border: 1px solid rgba(150,150,205,.35); }
@@ -76,9 +77,9 @@ h2 { font-size: 19px; margin: 0 0 8px; }
 .lnk { border: 0; background: none; color: var(--accent); cursor: pointer; padding: 0; font-size: 13px; }
 .cgrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(118px, 1fr)); gap: 10px; }
 .cgrid.small { grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); gap: 8px; }
-.card { position: relative; display: flex; flex-direction: column; padding: 0; border: 2px solid transparent; border-radius: 12px; overflow: hidden; background: var(--surface); cursor: pointer; text-align: left; opacity: .55; transition: opacity .12s, transform .12s; }
-.card:hover { opacity: .9; transform: translateY(-1px); }
-.card.on { opacity: 1; border-color: var(--rc, var(--accent)); }
+.card { position: relative; display: flex; flex-direction: column; padding: 0; border: 2px solid transparent; border-radius: 12px; overflow: hidden; background: var(--surface); cursor: pointer; text-align: left; transition: transform .12s; }
+.card:hover { transform: translateY(-1px); }
+.card.on { border-color: var(--rc, var(--accent)); }
 .card.on::after { content: "✓"; position: absolute; top: 5px; right: 6px; width: 22px; height: 22px; border-radius: 50%; background: var(--accent); color: #0b1d1d; font-weight: 900; display: grid; place-items: center; font-size: 13px; }
 .card img { width: 100%; aspect-ratio: 117 / 150; object-fit: cover; object-position: top; background: linear-gradient(180deg, #2a2440, #3b3159); border-bottom: 3px solid var(--rc, #555); }
 .card span { display: flex; flex-direction: column; padding: 5px 7px 7px; min-width: 0; }
@@ -100,6 +101,8 @@ h2 { font-size: 19px; margin: 0 0 8px; }
 .cg-more summary::before { content: "▸"; margin-right: 10px; color: var(--accent); } .cg-more[open] summary::before { content: "▾"; }
 .acc-bar { position: sticky; bottom: 12px; z-index: 20; display: flex; align-items: center; justify-content: space-between; gap: 8px 18px; width: fit-content; min-width: min(100%, 460px); margin: 20px auto 0; padding: 8px 8px 8px 18px; background: var(--surface-2); border: 1px solid var(--line); border-radius: 16px; box-shadow: 0 10px 30px rgba(0, 0, 0, .5); }
 .acc-bar p { margin: 0; color: var(--ink-2); } .acc-bar p b { font-size: 21px; color: var(--ink); } .acc-bar .lnk { margin-left: 10px; min-height: 36px; font-size: 14px; font-weight: 700; }
+/* „Meine Karten“: was du nicht hast, ist nur im Bild blass, der Name bleibt lesbar (24.12.2026) */
+#accGrid .card:not(.on) img { opacity: .45; transition: opacity .12s; } #accGrid .card:not(.on):hover img { opacity: .85; } #accGrid .card:not(.on) b { color: var(--ink-2); }
 .next { margin-top: 30px; }
 .tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; }
 .tile { display: flex; flex-direction: column; gap: 4px; padding: 14px 16px; background: var(--surface); border: 1px solid var(--line); border-radius: 14px; color: var(--ink); text-decoration: none; }

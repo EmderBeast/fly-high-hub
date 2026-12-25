@@ -304,7 +304,17 @@
     return out;
   }
 
-  const api = {MSGS, toScan, parse, formations, skillSums};
+  // Numbers of all cards, the best first (24.12.2026). The game gives every card one of its own: three accounts, 55 recorded logins, not one number in
+  // two of them. So they say whose account a capture is when its player ID is missing (app up to 2.6.4), see cc/konten.js
+  function cardIds(cap) {
+    const msgs = {};
+    for (const [k, v] of Object.entries((cap && cap.msgs) || {})) msgs[String(k).replace(/^0x/i, '').toUpperCase().padStart(4, '0')] = v;
+    if (!msgs['0901']) return [];
+    const list = subs(parse(body(msgs['0901'])), 1).map(ci => sub(ci, 1)).filter(Boolean).map(c => ({id: big(c, 1), lv: num(c, 4, 1), star: num(c, 6, 0)}));
+    return list.sort((a, b) => b.lv - a.lv || b.star - a.star).map(c => c.id);
+  }
+
+  const api = {MSGS, toScan, parse, formations, skillSums, cardIds};
   if (typeof module === 'object' && module.exports) module.exports = api;
   else root.HFHKonto = api;
 })(typeof self !== 'undefined' ? self : this);

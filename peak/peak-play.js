@@ -290,7 +290,7 @@ function advance(answer) {
   if (!M || M.closed) return;
   M.pending = null;
   let r;
-  try { r = M.gen.next(answer); } catch (e) { console.error(e); toastP('Fehler im Match: ' + e.message); M.done = true; M.result = M.sim.result(); pump(); return; }
+  try { r = M.gen.next(answer); } catch (e) { console.error(e); toastP(window.HFHKlar(e)); M.done = true; M.result = M.sim.result(); pump(); return; }
   if (r.done) { M.done = true; M.result = r.value || M.sim.result(); } else M.pending = r.value;
   pump();
 }

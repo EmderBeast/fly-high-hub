@@ -107,7 +107,7 @@ for (const [t, yes, no] of [
 ]) { const x = textOf(t); for (const n of yes) assert.ok(x.includes(`- ${n}`), `Liste „${t}“: ${n} fehlt`); for (const n of no) assert.ok(!x.includes(`- ${n}`), `Liste „${t}“: ${n} gehört nicht hinein`); }
 // Was im Spiel anders ist als im Skilltext, steht auch in der Liste hinter der Karte, aber nur, wenn es um ihr Thema geht
 for (const [t, line, want] of [
-  ["team buffs: who raises Awareness", /^- Akinori Konoha \(SSR\), R2: .*$/m, /→ In the game: All your players on the court get Set \+10 % and Awareness \+8 %/],
+  ["team buffs: who raises Awareness", /^- Akinori Konoha \(SSR\), R2: .*$/m, /→ Game data, not match-tested: All your players on the court get Set \+10 % and Awareness \+8 %/],
   ["other debuffs", /^- Takanobu Aone \(Blazing Beach\).*, S3: .*$/m, /→ In the game: .*again in every rally/],
   ["who lowers the opponent's block", /^- Taketora Yamamoto \(Sakura\).*, S3: .*$/m, /^(?!.*→)/],
 ]) assert.match((textOf(t).match(line) || [""])[0], want, `Liste „${t}“: Hinweis zu ${line}`);
@@ -312,7 +312,8 @@ for (const [want, ...asks] of [
   ["List: team buffs: who raises Strength", "which one gives strength to the team"], ["List: who shortens the team's cooldowns", "which one shortens cooldown"], ["List: who lowers the opponent's block", "which one lowers the opponent's block"],
   ["List: team buffs: who raises Attack", "who gives the team attack"], ["List: team buffs: who raises Receive", "which cards give the team receive", "who raises block or receive"], ["List: team buffs: who raises Block", "who gives team skill block", "team block"], ["List: who gives Team Morale", "who gives morale and strength"],
   ["Checked rule: Which rewards does the Club Contest give", "club contest rewards"],
-  ["Club Contest: how it works", "how is CC score calculated", "highest cc score", "how to increase my cc score", "CC Score verbessern", "wie funktioniert Club Contest", "cc strong opponent points", "Reihenfolge der Wechsel im CC", "in which order do I sub in cc"],
+  ["What is a good Club Contest score", "highest cc score", "average cc score"],
+  ["Club Contest: how it works", "how is CC score calculated", "how to increase my cc score", "CC Score verbessern", "wie funktioniert Club Contest", "cc strong opponent points", "Reihenfolge der Wechsel im CC", "in which order do I sub in cc"],
   ["Checked rule: How many rallies does a Club Contest match have?", "club contest time limit"], ["Checked rule: How do substitutions work", "how many subs are allowed"], ["Checked rule: How does the rotation work", "how does rotation work in cc", "wer soll zuerst aufschlagen"],
   ["Club Contest opponent school", "cc boss order global", "cc boss order jp", "opponent order in club contest global", "CC boss schedule for january", "opponent after Karasuno", "who comes after Nekoma", "what skills does the Nekoma boss use", "how strong is the Shiratorizawa boss", "how good is Nekoma boss", "does Nekoma boss have good receive"],
   ["Checked rule: How much does the lineup specialty bring?", "was ist eine Specialty", "what does specialty do", "Quick gegen Receive", "does block work against quick"],
@@ -433,7 +434,7 @@ const W = {}; W.window = W; vm.createContext(W);
 for (const f of ["hfh-data", "herkunft", "wiki"]) vm.runInContext(read(`wiki/lib/${f}.js`), W);
 const RAW = W.HFH_RAW, SRC = W.HFH_SRC, JP = W.HFH_JPCHG, low = (s) => String(s).toLowerCase();
 const entry = (kind, name) => { const t = low(name) + (kind === "memory" ? " (memory)" : ""), c = DATA.chunks.find((x) => x.kind === kind && (kind === "bond" ? low(x.title).startsWith(t) : low(x.title) === t)); assert.ok(c, `kein Eintrag für ${kind} ${name}`); return c; };
-const facts = (rec) => (rec && rec[5] && !SRC.auto.includes(rec[5]) ? [(SRC.open.includes(rec[5]) ? "→ Not confirmed: " : "→ In the game (this beats the text): ") + SRC.en[rec[5]].split(" Simulator ")[0]] : []);
+const facts = (rec) => (rec && rec[5] && !SRC.auto.includes(rec[5]) ? [(SRC.open.includes(rec[5]) ? "→ Not confirmed: " : ["data", "partly"].includes(SRC.basis[rec[5]]) ? "→ Game data, not match-tested (this beats the text): " : "→ In the game (this beats the text): ") + SRC.en[rec[5]].split(" Simulator ")[0]] : []);
 for (const c of RAW.coaches) assert.equal(/Only in Japan so far/.test(DATA.chunks.find((x) => x.kind === "coach" && x.title === `${c.name} (coach)`).text), !!W.HFH_COACH_JP[c.id], `Coach ${c.name}: Hinweis „nur Japan“ falsch`);
 let nFacts = 0, nJp = 0;
 for (const [kind, list, src, jp] of [["player", RAW.characters, SRC.c, JP.chars], ["memory", RAW.memories, SRC.m, JP.mems], ["bond", RAW.bonds, SRC.b, JP.bonds]]) for (const x of list) {

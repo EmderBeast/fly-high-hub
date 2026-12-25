@@ -17,7 +17,7 @@ module.exports = ({ D, release, made, title, fill, card, note, order, notGl }) =
   const add = (t, intro, lines, keys) => {
     if (!lines.length) throw new Error("Liste ohne Karten: " + t);
     const put = (name, l, more) => {
-      const text = `${intro}${more}${l.some((x) => x.includes("→ In the game")) ? " \"→ In the game\" was checked and beats the skill text." : ""}${l.some((x) => x.includes("Global from ")) ? " \"Global from\" a day after today = not out in Global yet." : ""}${l.some((x) => x.includes("Global ≈")) ? " Global ≈ date: not out in Global yet, no fixed day, this is the estimate." : ""}\n${l.join("\n")}`;
+      const text = `${intro}${more}${l.some((x) => x.includes("→ In the game")) ? " \"→ In the game\" was checked and beats the skill text." : ""}${l.some((x) => x.includes("→ Game data")) ? " \"→ Game data\" beats the skill text, but was not tested in a match yet: say so." : ""}${l.some((x) => x.includes("Global from ")) ? " \"Global from\" a day after today = not out in Global yet." : ""}${l.some((x) => x.includes("Global ≈")) ? " Global ≈ date: not out in Global yet, no fixed day, this is the estimate." : ""}\n${l.join("\n")}`;
       if (text.length > 9000) throw new Error(`Liste zu lang (${text.length} Zeichen): ${name}`);
       out.push({ kind: "list", max: 9000, title: `List: ${name}`, keys: `${t} ${keys} list liste`.toLowerCase(), text });
     };

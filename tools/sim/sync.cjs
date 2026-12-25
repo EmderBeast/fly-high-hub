@@ -37,7 +37,6 @@ const TARGETS = [
     data: {kind: 'json-script', id: 'hfh-data'}, version: true, news: {dir: 'cc/data', key: 'CHANGELOG'}},
   {key: 'peak', name: 'Peak-Seite', file: 'peak/index.html', mark: 'star', files: CORE,
     local: {
-      'data_index.js': 'Peak hält den Global-Stand fest (HFH.GLOBAL_LAST); der Kern rückt ihn nach dem Release-Plan vor. Angleichen = eigene Entscheidung, ändert den Global-Pool in Peak.',
       'cheers.js': 'Peak rechnet ohne Konto-Cheers (alle Cheers nicht im Besitz, beide Teams mit cheerMax).'
     },
     data: {kind: 'hfh-raw'}, version: true, line: true},         // Peak zeigt „Was ist neu“ nicht: vom Abschnitt changelog.js bleibt nur die Versionszeile
