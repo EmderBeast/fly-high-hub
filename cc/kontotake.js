@@ -117,6 +117,8 @@
   }
   if (get(KEY)) quietTour();
 
+  function takeScan(A, o) { try { home(); } catch (err) { A.toast(de() ? 'Import fehlgeschlagen' : 'Import failed', HFHKlar(err)); return; } A.scanImport(o); }
+
   let told = false;
   async function check() {
     if (busy) return; const cap = get(KEY); if (!cap) return;
@@ -147,14 +149,18 @@
       inp.value = '';
       const A = api();
       if (o && o.hfhcap) { take(o, 'datei').catch(err => A && A.toast(de() ? 'Import fehlgeschlagen' : 'Import failed', HFHKlar(err))); return; }
-      if (o && o.hfhscan && A && A.scanImport) { try { home(); } catch (err) { A.toast(de() ? 'Import fehlgeschlagen' : 'Import failed', HFHKlar(err)); return; } A.scanImport(o); return; }
+      if (o && o.hfhscan && A && A.scanImport) { takeScan(A, o); return; }
       if (A) A.toast(de() ? 'Import fehlgeschlagen' : 'Import failed', de() ? 'Keine Scan- oder Mitschnitt-Datei' : 'No scan or capture file');
     };
     rd.readAsText(f);
   }, true);
 
   // "Export / Import" takes a scan, too
-  document.addEventListener('click', e => { if (e.target && e.target.closest && e.target.closest('#ioimport')) byHand(); }, true);
+  document.addEventListener('click', e => {
+    if (!e.target || !e.target.closest || !e.target.closest('#ioimport')) return;
+    const A = api(); let o = null; try { o = JSON.parse(document.getElementById('iojson').value); } catch (err) { /* the page says it */ }
+    if (o && o.hfhscan && A && A.scanImport) { e.stopImmediatePropagation(); if (!A.switchLock()) takeScan(A, o); } else byHand();
+  }, true);
 
   window.HFHKontoTake = {take, check, load, tidyCoaches, scan: async cap => { const map = await load(); return HFHKonto.toScan(cap, map).scan; }};
   addEventListener('storage', e => { if (e.key === KEY && e.newValue) setTimeout(check, 50); });

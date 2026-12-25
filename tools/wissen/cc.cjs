@@ -103,11 +103,11 @@ How often and what for: play as often as you like. Your best score of the day op
       kurz: `The ${reg === "jp" ? "JP" : "Global"} percentages compare with the best teams before ${N.date}, today's are ${N.from} to ${N.to} % stronger.`,
     };
   }
-  const per = {}; // id -> [{reg, x, rank}]
+  const per = {}; // id -> [{reg, x, rk}], rk = Platz innerhalb der Stufe ("C #2" las das Modell als zweiter Platz in ganz Global)
   for (const reg of ["gl", "jp"]) { const L = T[reg] || []; for (const t of "SABCDEFL") L.filter((x) => x.t === t).forEach((x, i) => (per[x.id] = per[x.id] || []).push({ reg, x, rk: i + 1 })); }
   for (const [id, list] of Object.entries(per)) {
     const c = byId.get(+id); if (!c) continue;
-    const L = [`CC tier list (v3, ${T.date}, simulator ${T.ver}) of ${nm(id)} (${c.rarity} ${c.pos}): ` + list.map(({ reg, x, rk }) => `${reg === "jp" ? "JP" : "Global"} rank ${x.t === "L" ? "Li" : x.t} #${rk}, own best team ${pc(x.v)} of the best team`).join("; ") + ".",
+    const L = [`CC tier list (v3, ${T.date}, simulator ${T.ver}) of ${nm(id)} (${c.rarity} ${c.pos}): ` + list.map(({ reg, x, rk }) => `${reg === "jp" ? "JP" : "Global"} ${x.t === "L" ? `#${rk} of the liberos` : `rank ${x.t} (#${rk} inside rank ${x.t})`}, own best team ${pc(x.v)} of the best team`).join("; ") + ".",
       "How he is rated: per opponent the team search built a whole team AROUND him (he plays the whole match; the other slots may take any strong card, his school mates and bond partners, with subs, libero, bench, serve trick). His value = that team's score in % of the site's best team (1000 paired matches), averaged over the four opponents. He is NEVER rated by being swapped into a best team ('only put in' below is shown only to see what the own team adds)." + list.map(({ reg }) => (since[reg] ? " " + since[reg].kurz : "")).join("")];
     for (const { reg, x } of list) {
       const R = reg === "jp" ? "JP" : "Global";

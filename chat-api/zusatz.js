@@ -18,7 +18,7 @@ const person = (V, t) => {
   return full.length || t.length < 4 || NOTNAME.has(t) ? full : L.filter((b) => b.split(" ").some((p) => p.startsWith(t)));
 };
 // Die Frage, wie auch die Suche sie versteht: Spitznamen ("noya"), Tippfehler, halbe Fassungen ("Kuroo fireworks"). Ein Komma trennt zwei Spieler wie ein "and"
-const clean = (H, query) => halfNames(H, realNames(H, norm(String(query).slice(0, 600).replace(/[,;/&+]/g, " and ")).replace(/\s+/g, " ").trim())).split(" ").map((t) => bare(H, t)).join(" ");
+const clean = (H, query) => halfNames(H, realNames(H, norm(String(query).slice(0, 600).replace(/[,;/&+\n]/g, " and ")).replace(/\s+/g, " ").trim())).split(" ").map((t) => bare(H, t)).join(" ");
 // "kita sp", "UR Bokuto": die Seltenheit neben dem Namen. Dahinter geht vor, davor zählt sie nur, wenn sie nicht zum Spieler davor gehört ("sakusa ur bokuto sp")
 const rarity = (V, q, base) => {
   const w = plain(q).split(" "), is = (t) => /^(sp|ur|ssr|sr)$/.test(t || ""), mine = (t) => base.split(" ").includes(t), i = w.findIndex(mine); if (i < 0) return "";

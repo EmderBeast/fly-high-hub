@@ -46,6 +46,14 @@ const app = (await call("a")).j.app;
 ok(app && app.t === 5000 && app.name === "Haupt" && app.own.mems["211103"] === 2 && app.roster["1101"].skill.S1 === 3, "„Mein Account“ der Handy-App kommt mit");
 ok(!("pots" in app) && !JSON.stringify(app).includes("friend"), "nur Karten und Memories, keine anderen Profile");
 ok((await call("b")).j.app === null, "fremdes Hub-Konto bekommt es nicht");
+// Ein Beitrag aus der Community ist offen: In „profiles“ liegt das Konto des anderen, das eigene wartet in „accounts“
+const fremd = { own: { chars: [9], game: 7000 }, roster: { 9: { id: 9 } } }, post = (prev, list, data) => { put("a", "profiles", JSON.stringify({ mine: fremd })); put("a", "accounts", JSON.stringify({ cur: "cabcdefgh", list: [...list, { id: "cabcdefgh", name: "Fremd", com: { post: "abcdefgh", prev } }], data })); };
+post("a2", [{ id: "a1", name: "Haupt" }, { id: "a2", name: "Zweit" }], { a1: { own: { chars: [5], game: 1 } }, a2: mine });
+const offen = (await call("a")).j.app; ok(offen && offen.t === 5000 && offen.name === "Zweit" && offen.roster["1101"].skill.S1 === 3 && !JSON.stringify(offen).includes("Fremd"), "offener Beitrag aus der Community: es kommt der eigene Account");
+post("weg", [null, { id: "a1", name: "Haupt" }], { a1: mine }); ok(((await call("a")).j.app || {}).name === "Haupt", "gibt es den Account von vorher nicht mehr, zählt der erste eigene");
+post("a1", [], {}); ok((await call("a")).j.app === null, "gar kein eigener Account: nie das Konto des anderen");
+post("x", [{ id: 'x"y', name: "Haupt" }], {}); ok((await call("a")).s === 200 && (await call("a")).j.app === null, "ein unmöglicher Name stört nicht");
+put("a", "accounts", JSON.stringify({ cur: "a1", list: [{ id: "a1", name: "Haupt" }], data: {} }));
 put("a", "profiles", JSON.stringify({ mine: { own: { chars: [1101] }, roster: {} } }));
 ok((await call("a")).j.app === null, "von Hand angekreuzte Karten zählen nicht als Konto aus dem Spiel");
 put("a", "profiles", "{kaputt");

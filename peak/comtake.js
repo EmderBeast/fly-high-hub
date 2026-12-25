@@ -84,11 +84,12 @@
     C().sugDlg(c, () => { const n = mine() || m; return { heads: heads(n), team: { t: n.t, n: n.n, pool: ls.json(H + 'pool') || 'global' } }; });
   }
   // Vorschlag als eigenes Peak-Team übernehmen (ersetzt „My team“, darum mit Rückfrage am Knopf)
-  function copyHome(btn) {
+  async function copyHome(btn) {
     const c = com(), m = mine(); if (!c || !m) return;
     if (btn && btn.dataset.sure !== '1') { btn.dataset.sure = '1'; btn.textContent = tx('Mein jetziges Peak-Team ersetzen?', 'Replace my current Peak team?'); return; }
     if (!ls.set(P + 'mine', JSON.stringify({ t: m.t, n: String((c.finder ? '' : '💡 ') + (c.by || c.from)).slice(0, 40) }))) return say(tx('Nicht kopiert', 'Not copied'), C().errText(fail('room')));
     const pool = c.finder && ls.get(H + 'pool'); if (pool) ls.set(P + 'pool', pool);   // für Japan gesucht, also rechnet die Seite damit auch dort weiter
+    if (window.HFH && HFH.teamLinkWeg) await HFH.teamLinkWeg();   // ein Team aus einem Link, das noch auf das Schließen wartet, käme sonst gleich über dieses
     leave();
   }
   function mount() {
