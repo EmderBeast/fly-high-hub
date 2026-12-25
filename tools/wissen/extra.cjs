@@ -63,13 +63,23 @@ function ranked(side, reg) {
 // Kurzliste = Aufstellung nach den Wechseln (t.names); bei Wechseln so beschriften, sonst wirkt sie wie die Startaufstellung. Gefragt ist der Wechselplan, nicht start und end:
 // Eine Verteidigung trägt in start noch das Angriffsteam, aus dem sie gebaut wurde, und wechselt nie (bis 24.12.2026 stand hier bei fast allen „after the substitutions“)
 const subbed = (t) => !!((t.team && t.team.subs) || []).length;
+// Siegquote für Angriff (gegen alle und gegen die fünf besten Verteidigungen) und Verteidigung (gehaltene Angriffe). Steht ein Team auf beiden Servern in der Liste, stehen beide Quoten da:
+// Bis 24.12.2026 nannte der Text dort nur die von Global und sagte es nicht dazu (Global #2 = JP #3: 90 und 87 %, in Japan 88 und 68 %)
+const quote = (side, win) => {
+  const p = (x) => `${(x * 100).toFixed(0)} %`, one = win.gl || win.jp, both = win.gl && win.jp;
+  if (side === "def") return both ? `holds ${p(win.gl[0])} of all meta attacks in Global and ${p(win.jp[0])} in Japan` : `holds ${p(one[0])} of all meta attacks`;
+  return `${both ? "Global: " : ""}${p(one[0])} average win rate against all meta defenses, ${p(one[1])} against the top 5 defenses${both ? `; Japan: ${p(win.jp[0])} against all, ${p(win.jp[1])} against the top 5` : ""}`;
+};
 const TEAMS = {};
 for (const side of ["atk", "def"]) for (const reg of ["jp", "gl"]) {
   ranked(side, reg).forEach(([i, w, all, auto], k) => {
-    const t = M[side][i]; if (reg === "gl" && !t.global) return;
-    // ein Global-Team steht auch in der JP-Liste: beide Ränge nennen (sonst fehlt z. B. "JP defense team #1")
-    const kind = side === "atk" ? "attack" : "defense", jp = reg === "gl" && TEAMS[sig(side, t)];
-    TEAMS[sig(side, t)] = { side, t, rank: k + 1, jpRank: jp ? jp.rank : reg === "jp" ? k + 1 : 0, win: { ...(jp && jp.win), [reg]: [w, all] }, auto: { ...(jp && jp.auto), ...(auto != null && { [reg]: auto }) }, label: `${reg === "gl" ? "Global" : "JP"} ${kind} team #${k + 1}${jp ? ` and JP ${kind} team #${jp.rank}` : ""} of the meta (${subbed(t) ? "on court after the substitutions: " : ""}${t.names.join(", ")}${t.liName ? ", libero " + t.liName : ""}; ${side === "atk" ? `${(w * 100).toFixed(0)} % average win rate against all meta defenses, ${(all * 100).toFixed(0)} % against the top 5 defenses` : `holds ${(w * 100).toFixed(0)} % of all meta attacks`})` };
+    const t = M[side][i], key = sig(side, t); if (reg === "gl" && !t.global) return;
+    // Ein Global-Team steht auch in der JP-Liste: beide Ränge nennen (sonst fehlt z. B. "JP defense team #1"). Von mehreren Teams mit derselben Endaufstellung zeigt jede Liste nur das beste,
+    // und das kann je Server ein anderes sein (24.12.2026: Global-Angriff #8 startet mit Sugawara und Ushijima, JP-Angriff #23 mit Kita und Tanaka): Dann sind es zwei Einträge
+    const kind = side === "atk" ? "attack" : "defense", alt = TEAMS[key], jp = reg === "gl" && alt && alt.t === t ? alt : null;
+    if (alt && !jp) TEAMS[key + "|jp"] = alt;
+    const win = { ...(jp && jp.win), [reg]: [w, all] };
+    TEAMS[key] = { side, t, key, rank: k + 1, jpRank: jp ? jp.rank : reg === "jp" ? k + 1 : 0, win, auto: { ...(jp && jp.auto), ...(auto != null && { [reg]: auto }) }, label: `${reg === "gl" ? "Global" : "JP"} ${kind} team #${k + 1}${jp ? ` and JP ${kind} team #${jp.rank}` : ""} of the meta (${subbed(t) ? "on court after the substitutions: " : ""}${t.names.join(", ")}${t.liName ? ", libero " + t.liName : ""}; ${quote(side, win)})` };
   });
 }
 // „Choose Spiker“: Manche Angriffsteams nehmen immer denselben Angreifer, und nur damit stimmt ihre Siegquote. Die Seite zeigt daneben den Wert auf Auto (24.12.2026)
@@ -111,6 +121,7 @@ if (POT) for (const [id, p] of Object.entries(POT.chars || {})) {
     `Role in the test: ${p.r}. Gain of the best build: ${pts(p.g)} points per set (± ${(+p.gs).toFixed(2)}).` + alts(p.f4, "4-set:") + alts(p.f2, "2-set:") + alts(p.fII, "Slot II:") + alts(p.fIV, "Slot IV:") + alts(p.fVI, "Slot VI:"),
     `How it was made: the character takes his position in the best Global meta team, half the matches as challenger against the top 5 Global defenses, half as defense against the top 5 Global attack teams; value = point difference per set, same seeds for every build (${POT.seeds ? POT.seeds.hi + " matches for SP/UR/SSR, " + POT.seeds.lo + " for the rest" : ""}).`,
   ].join("\n"), "peak potential potentials build set substats");
+  chunks.at(-1).build = { s4: p.s4, s2: p.s2, I: p.I, II: p.II, IV: p.IV, VI: p.VI, subs: (p.subs || []).map((x) => x[0]) };
 }
 
 // ---------- "Warum diese Spieler?" + "?" (Fit) je Charakter über alle Meta-Teams ----------
@@ -122,7 +133,7 @@ for (const [key, w] of Object.entries(WHY)) {
 }
 for (const [id, list] of Object.entries(inTeams)) {
   // stärkste Teams zuerst: Global vor JP, dann nach Rang
-  list.sort((a, b) => (b.T.t.global ? 1 : 0) - (a.T.t.global ? 1 : 0) || a.T.rank - b.T.rank);
+  list.sort((a, b) => (b.T.win.gl ? 1 : 0) - (a.T.win.gl ? 1 : 0) || a.T.rank - b.T.rank);
   // bis zu 3 Angriffs- und 3 Verteidigungsteams, damit sich beide Seiten vergleichen lassen
   const pick = [...list.filter((x) => x.T.side === "atk").slice(0, 3), ...list.filter((x) => x.T.side === "def").slice(0, 3)];
   const lines = pick.map(({ T, w, p, fit }) => {
@@ -222,20 +233,20 @@ for (const [key, T] of Object.entries(TEAMS)) {
   const subs = (tm.subs || []).map((x) => `${nm(+x.in)} for ${nm(+x.out)} after rally ${x.afterRally}`).join("; ");
   const ins = new Set((tm.subs || []).map((x) => +x.in));
   const bench = (tm.bench || []).filter((p) => p && !ins.has(p.id)).map((p) => `${nm(p.id)}: ${benchLine(T.side, t, p.id)}`);
-  const li = LIX[key];
-  const fit = FIT[key];
+  const li = LIX[T.key];
+  const fit = FIT[T.key];
   const solo = fit && fit.solo ? Object.entries(fit.solo).sort((a, b) => b[1][1] - a[1][1]).map(([id, v]) => `${nm(+id)} ${(+v[1]).toFixed(2)} points per set and ${(v[0] * 100).toFixed(1)} % win rate`).join(", ") : "";
   const pairs = fit && fit.pair ? fit.pair.map(([a, b, dw, dd]) => `${nm(a)} + ${nm(b)} ${dd >= 0 ? "work better together than alone (" + pts(dd) : "overlap (" + pts(dd)} points per set beyond their single values)`).join("; ") : "";
   const fx = fitText(T.side, t);
   chunks.push({ kind: "peak-team", id: key, max: 9500, title: `Peak meta: ${T.label.split(" (")[0]}`,
-    keys: `peak meta team ${T.t.global ? "global" : "jp japan"} ${T.side === "atk" ? "attack offense" : "defense defence"} #${T.rank}${T.rank <= 3 ? " best top" : ""}${T.t.global && T.jpRank ? ` jp japan #${T.jpRank}${T.jpRank <= 3 ? " best top" : ""}` : ""} ${t.names.join(" ")} ${t.liName || ""}`,
+    keys: `peak meta team ${T.win.gl ? "global" : "jp japan"} ${T.side === "atk" ? "attack offense" : "defense defence"} #${T.rank}${T.rank <= 3 ? " best top" : ""}${T.win.gl && T.jpRank ? ` jp japan #${T.jpRank}${T.jpRank <= 3 ? " best top" : ""}` : ""} ${t.names.join(" ")} ${t.liName || ""}`,
     text: [
       `Peak Challenge meta team of the Fly High Hub (meta ${M.date}): ${T.label}.`,
       `Lineup at kick-off: ${start}. Libero ${t.liName || (tm.libero ? nm(tm.libero.id) : "none")}${tm.libero && memOf(tm.libero) ? " (memory " + memOf(tm.libero) + ")" : ""}, libero plays for ${t.liberoFor || tm.liberoFor || "?"}.`,
       spikerOf(T),
       subs ? `Substitutions: ${subs}.` : T.side === "def" ? "No sub plan (a defense does not sub, only libero and auto switch)." : "No substitutions.",
       `Coach: ${tm.coach && tm.coach.id ? coachNm(tm.coach.id) + (tm.coach.target ? ", bonus on " + (tm.coach.target === "random" ? "a random player" : nm(+tm.coach.target)) : "") : "?"}.${pasOf(tm.coach)}${tm.blockLead ? " Block leader " + nm(+tm.blockLead) + "." : ""}${(tm.opening || []).length ? " Opening spikes " + [...new Set(tm.opening.map((x) => nm(+x)))].join(", ") + "." : ""}`,
-      T.t.global ? notYet(tm) : "",
+      T.win.gl ? notYet(tm) : "",
       bench.length ? `Bench players who never play: ${bench.join(" | ")}.` : "",
       li ? (li.s ? `Libero check: without its libero (N libero ${nm(3212)} instead) the team loses only ${Math.abs(li.dd).toFixed(2)} points per set and ${(Math.abs(li.dw) * 100).toFixed(1)} % win rate (${li.n} matches), so the libero hardly matters here${T.swapped ? " and the page shows the N libero" : ""}.` : `Libero check: the libero matters here (with an N libero instead the team loses ${Math.abs(li.dd).toFixed(2)} points per set and ${(Math.abs(li.dw) * 100).toFixed(1)} % win rate).`) : "",
       solo ? `Value of each player = what the team loses with the best N/R card instead of him (${fit.n} matches): ${solo}.` : "",
@@ -365,5 +376,5 @@ const soonText = (rank) => [`## Neu und bald in Global: Was bringt die Karte?`,
     const r = REL.get(+id) || {}, { cc, neu, peak, jpOnly } = soon[id], day = r.gl ? `in Global ab ${r.gl}` : r.glEst ? `in Global etwa ab ${r.glEst}` : "Global-Datum offen";
     return `- ${nm(+id)} (${CH[id].rarity} ${CH[id].pos}), ${day}: CC-Rang ${rank(+id) || "offen"}${jpOnly ? " mit den Japan-Werten, in Global ist er schwächer" : ""}, getauscht ${vier(cc)}${Object.keys(neu).length ? `, neues Team ${vier(neu)}` : ""}${soon[id].drin.length ? `, im Bestteam gegen ${soon[id].drin.map((x) => x.o[0].toUpperCase() + x.o.slice(1) + (x.c == null ? "" : ` (mit dem besten Ersatz ${zahl(x.c)} %)`)).join(", ")}` : ""}; Peak ${peak || "nicht gemessen"}`;
   })].join("\n");
-return { chunks, nm, coachNm, pasOf, soonText, peakTeams: TEAMS, tierData: TIER, sources: { tier: TIER.date, pot: POT && POT.date, meta: M.date } };
+return { chunks, nm, coachNm, pasOf, soonText, engine: H, peakPot: POT, peakTeams: TEAMS, peakMeta: M, tierData: TIER, sources: { tier: TIER.date, pot: POT && POT.date, meta: M.date } };
 };

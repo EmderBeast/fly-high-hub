@@ -25,6 +25,10 @@ let nr = 0; const hub = () => import(`../../chat-api/hub.js?laufend${++nr}`);
   // Das Banner für neue Konten bekommt kaum einer, der fragt: Es steht zuletzt und sagt es dazu
   const N = await hub(), neu = base({ banners: { gl: [], jp: [{ s: "2026-01-23T00:00", e: "", kind: "UR-Auswahl", name: "Beginner Recruit (ビギナーガチャ)", c: [1, 2] }, { s: "2026-12-20T12:00", e: "2027-01-07T23:59", kind: "SP", name: "Mit Ende", c: [3] }] } });
   assert.match(N.bannerOverview(neu, new Date("2026-12-24T12:00Z")), /JP running now:\n- 2026-12-20 – 2027-01-07: Karte Drei \(SP banner "Mit Ende"\)\n- since 2026-01-23, no end date: Karte Eins, Karte Zwei \(UR select banner "Beginner Recruit \(ビギナーガチャ\)", only for new accounts, you choose 1 of these 2\)/);
+  // Vor ihrem ersten Tag in Japan gibt es eine Karte auf keinem Server. Ohne den Hinweis nannte der Bot sie „nur in Japan“ (24.12.2026)
+  const W = await hub(), W1 = base({ release: [{ id: 1, name: "Karte Neu", r: "SP", jp: "2026-12-25", glEst: "2027-06-23" }] }), plan = (t) => W.bannerOverview(W1, new Date(t)).match(/^- Karte Neu: .*$/m)[0];
+  assert.equal(plan("2026-12-24T14:59Z"), "- Karte Neu: not out yet, JP from 2026-12-25, Global estimated ≈ 2027-06-23");
+  assert.equal(plan("2026-12-24T15:00Z"), "- Karte Neu: JP 2026-12-25, Global estimated ≈ 2027-06-23");
 }
 
 // 2) Kommt dasselbe Event mit anderen Paketen wieder, steht die laufende Fassung vorn, dann die nächste, das Vergangene zuletzt
