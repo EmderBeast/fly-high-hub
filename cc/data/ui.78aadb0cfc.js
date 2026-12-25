@@ -3048,9 +3048,11 @@ function bindRules() {
 function newsHtml() {
   if (!HFH.CHANGELOG && HFH.lazy) HFH.lazy('CHANGELOG').then(() => { if (HFH.CHANGELOG && S.tab === 'news') renderSide(); }, () => {}); // cc-schlank: the list loads on demand, then the page fills
   const list = HFH.changelog ? HFH.changelog(HFH.LANG) : [];
+  // 25.12.2026: nur die neueste Version steht offen da, die anderen klappen auf. Vorher war die Seite auf dem Handy 123.000 Pixel lang
+  const row = (e, i) => `<details class="scard news-e" data-v="${esc(e.v)}"${i === 0 ? ' open' : ''}><summary><span data-noi18n>${VER_WORD()} ${esc(e.v)}</span>${i === 0 ? ' <span class="badge full">Neu</span>' : ''}<small data-noi18n>${esc(newsDate(e.date))}</small><i data-noi18n>${esc((e.items || [])[0] || '')}</i></summary><ul data-noi18n>${(e.items || []).map(t => `<li>${esc(t)}</li>`).join('')}</ul></details>`;
   return `<div class="stack spage news" style="gap:12px">
     <div class="sp-head"><h2>Was ist neu</h2><p class="hint">Aktuelle Version: <b class="num" data-noi18n>${esc(HFH.VERSION || '–')}</b></p><p class="hint">Größere Schritte sind zusammengefasst, das Neueste steht oben.</p></div>
-    ${list.map((e, i) => `<section class="scard news-e"><h3><span data-noi18n>${VER_WORD()} ${esc(e.v)}</span>${i === 0 ? ' <span class="badge full">Neu</span>' : ''}<small data-noi18n>${esc(newsDate(e.date))}</small></h3><ul data-noi18n>${(e.items || []).map(t => `<li>${esc(t)}</li>`).join('')}</ul></section>`).join('')}
+    ${list.slice(0, 20).map(row).join('')}${list.length > 20 ? `<details class="news-old" data-v="old"><summary>Ältere Versionen <span class="num" data-noi18n>(${list.length - 20})</span></summary><div class="stack">${list.slice(20).map(x => row(x, 1)).join('')}</div></details>` : ''}
   </div>`;
 }
 // ---------------------------------------------------------------- Tierlist (11.11.2026, the owner's wish)

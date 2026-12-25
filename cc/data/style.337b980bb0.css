@@ -967,9 +967,16 @@ html[lang="pt"] .pgl-de, html[lang="pt"] .pgl-en, html[lang="pt"] .pgl-es, html[
 .specline .si { width: 20px; height: 20px; margin-right: 4px; }/*~X_CSS.99~*/
 #side .scard > .sc-h, .pw-box .scard > .sc-h { display: flex; align-items: center; justify-content: space-between; gap: 10px; }/*~X_CSS.100~*/
 /* update log ("Was ist neu") and the version under the menu */
-#side .news-e > h3 { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 10px; }
-#side .news-e > h3 small { margin-left: auto; font: 600 11.5px/1.2 var(--f-display); letter-spacing: .04em; text-transform: none; color: var(--ink-3); }
-#side .news-e > h3 .badge { letter-spacing: .04em; text-transform: none; }
+#side .news-e > summary { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 10px; min-height: 28px; cursor: pointer; list-style: none; font: 700 12.5px/1.25 var(--f-display); letter-spacing: .1em; text-transform: uppercase; color: var(--accent); }
+.news-e > summary::-webkit-details-marker { display: none; }
+.news-e > summary::before { content: "▸"; color: var(--accent); } .news-e[open] > summary::before { content: "▾"; }
+.news-e[open] > summary { margin-bottom: 8px; }
+#side .scard.news-e { display: block; padding-block: 10px; }
+.news-e > summary i { flex: 1 0 100%; min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; font: 400 13px/1.35 var(--f-body, inherit); letter-spacing: 0; text-transform: none; color: var(--ink-2); }
+.news-e[open] > summary i { display: none; }
+.news-old > summary { cursor: pointer; min-height: 44px; display: flex; align-items: center; gap: 6px; font-weight: 700; color: var(--accent); } .news-old .stack { gap: 12px; margin-top: 8px; }
+#side .news-e > summary small { margin-left: auto; font: 600 11.5px/1.2 var(--f-display); letter-spacing: .04em; text-transform: none; color: var(--ink-3); }
+#side .news-e > summary .badge { letter-spacing: .04em; text-transform: none; }
 #side .news-e ul { margin: 0; padding-left: 18px; display: grid; gap: 6px; font-size: 14px; line-height: 1.45; color: var(--ink-2); }/*~X_CSS.101~*/
 #side .scard.danger { border-color: #5b2a35; background: #221419; }
 #side .scard.danger > h3 { color: var(--bad); }

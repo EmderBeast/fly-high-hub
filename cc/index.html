@@ -39,7 +39,7 @@ try{new MutationObserver(function(){var b=document.getElementById('x3nav');if(b)
 <!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1"><style>:root{color-scheme:light}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style><style id="botbox-extra">.ai-bdauto { flex: none; padding: 6px 10px; border-radius: 8px; background: var(--surface-2, rgba(255,255,255,.06)); font-weight: 700; white-space: nowrap; } .botbox h5.botsub { margin: 12px 0 2px; font-size: .95em; } .botbox .botwarn { margin: 6px 0 10px; padding: 8px 12px; border-radius: 8px; border: 1px solid rgba(245,180,0,.55); background: rgba(245,180,0,.12); font-size: .92em; line-height: 1.45; } .botbox .attn::before { content: "\26A0\FE0E"; color: #f5b400; font-size: 1.25em; font-weight: 700; margin-right: 6px; vertical-align: -1px; } .botbox ol.botsteps { padding-left: 22px; margin: 4px 0; } .botbox ol.botsteps li { margin: 3px 0; }</style></head><body>
 
 <script>/* cc-schlank: Sprachen. English and Deutsch are in the page; the file of a saved Français, Español or Português loads here, before the page script */
-(function () { var F = window.HFH_LANGFILES = {es: 'data/i18n_es.739b8c7624.js', fr: 'data/i18n_fr.175f585c42.js', pt: 'i18n/pt.js?v=5'}, o, s;
+(function () { var F = window.HFH_LANGFILES = {es: 'data/i18n_es.d34885a1a5.js', fr: 'data/i18n_fr.9e3e6f9622.js', pt: 'i18n/pt.js?v=6'}, o, s;
   try { o = (localStorage.getItem('hfhcc:lang') || '').split('|'); s = localStorage.getItem('hfh:lang'); } catch (e) { return; }
   if (F[o[0]] && (!(s === 'de' || s === 'en') || o[1] === s)) document.write('<script src="' + F[o[0]] + '"><\/script>'); })();</script>
 <meta charset="utf-8">
@@ -10644,7 +10644,7 @@ HFH.POT_GUIDE = {date: '18.12.2026', ver: '4.63.308', tieN: 0, groups: {"Power":
 // off() if the note was closed or, with 'still' and 'soft' (it works without them too, the note goes away by itself), if a download failed
 // ('still': also if there is no answer for 20 seconds). HFH.need.close(own): the note over the page that was opened with this last argument is not
 // wanted any more, it goes away without again() and off(). HFH.lazy(key, low, true) starts a hanging download anew.
-HFH.lazy = (function () { const files = {POT_WHY: 'data/potguide_why.2bd3780fff.js', CHANGELOG: 'data/changelog.2bf3a1d184.js', P3D: 'data/play3d.b837d0d673.js', SOON_X: 'data/soon_extra.0eddfca6a9.js', X_UI: 'data/ui.445e3a6f15.js', X_CSS: 'data/style.b8ef3f1f26.css', X_PLAY: 'data/play.e639f6f51a.js', X_WHY: 'data/why.7f6ce15541.js', X_TIER: 'data/tierlisten.9d59b64434.js', X_GUIDE: 'data/guide.277c057663.js', X_FIT: 'data/fit.f1c3b50652.js', X_READ: 'data/potread.6d2740ffba.js', X_SOON: 'data/soon.f2f3ab8e0a.js'}, jobs = {};
+HFH.lazy = (function () { const files = {POT_WHY: 'data/potguide_why.2bd3780fff.js', CHANGELOG: 'data/changelog.2bf3a1d184.js', P3D: 'data/play3d.b837d0d673.js', SOON_X: 'data/soon_extra.0eddfca6a9.js', X_UI: 'data/ui.78aadb0cfc.js', X_CSS: 'data/style.337b980bb0.css', X_PLAY: 'data/play.e639f6f51a.js', X_WHY: 'data/why.7f6ce15541.js', X_TIER: 'data/tierlisten.9d59b64434.js', X_GUIDE: 'data/guide.277c057663.js', X_FIT: 'data/fit.f1c3b50652.js', X_READ: 'data/potread.6d2740ffba.js', X_SOON: 'data/soon.598a161999.js'}, jobs = {};
   // the file is not there (404): for about a minute after an update the servers answer from the old and the new version in turn, so ask twice more.
   // Still not there: since this page was opened a newer one went online, with new file names (e.old: load the page again)
   const get = (k, o, more = 2) => fetch(files[k], o).then(r => { if (r.ok) return r.text(); const e = new Error('load ' + k); e.old = r.status === 404;
@@ -11761,7 +11761,7 @@ const D = {
   'Aoba Johsai: Kyotanis Ult „Mad Dog’s Fang“ nimmt unserem Block-Führer und unserem Annehmer je 10 Ausdauer, bei einem kritischen Power-Spike 5 mehr. In einem CC-Video (03.11.2026) kam das etwa 3-mal pro Match, das sind 16 % der Gegner-Spikes. 0 = aus.': ['Aoba Johsai: Kyotani’s Ult “Mad Dog’s Fang” takes 10 stamina from our leading blocker and from our receiver, 5 more on a critical Power Spike. In a CC video (03.11.2026) it came about 3 times a match, that is 16 % of the opponent’s spikes. 0 = off.'], 'Werte-Abzug darunter %': ['Stat penalty below it %'],
   'Werte-Abzug bei 0 %': ['Stat penalty at 0 %'], 'Morale pro Ballkontakt': ['Morale per ball contact'],
   'Awakening ab Team Morale': ['Awakening at Team Morale'],
-  'Was ist neu': ['What’s new'], 'Aktuelle Version:': ['Current version:'], 'Neu': ['New'],
+  'Was ist neu': ['What’s new'], 'Aktuelle Version:': ['Current version:'], 'Ältere Versionen': ['Older versions'], 'Neu': ['New'],
   'Größere Schritte sind zusammengefasst, das Neueste steht oben.': ['Bigger steps are grouped, the newest is on top.'],
   'Extra pro Skill': ['Extra per skill'], 'Morale pro Punkt': ['Morale per point'],
   'Awakening-Dauer (Kontakte)': ['Awakening length (contacts)'], 'Awakening-Bonus Grundwerte %': ['Awakening bonus on base stats %'],
@@ -13591,11 +13591,12 @@ function setBestCoach(m) {
 }
 // the switch in the page header
 function verHtml() {
-  const t = (de, en, pt) => HFH.LANG === 'de' ? de : HFH.LANG === 'pt' ? pt : en;
+  const t = (de, en, pt, fr, es) => ({de, pt, fr, es})[HFH.LANG] || en;
   const b = (k, l, tip) => `<button type="button" class="bp-seg ${VER.v === k ? 'on' : ''}" data-ver="${k}" aria-pressed="${VER.v === k}" title="${esc(tip)}">${l}</button>`;
-  const usT = t('Ushijima und Shirabu (Blazing Beach) mit den JP-Werten vom 26.11.2026 rechnen, dazu ihr Bond-Spike immer kritisch', 'Play Ushijima and Shirabu (Blazing Beach) with the JP values of 26.11.2026, their bond spike always critical', 'Usar Ushijima e Shirabu (Blazing Beach) com os valores JP de 26.11.2026, e o spike do bond deles sempre crítico');
-  return `<span class="bp-l">${t('Version', 'Version', 'Versão')}</span><div class="bp-sw" role="group" aria-label="${t('Spielversion', 'Game version', 'Versão do jogo')}">${b('gl', 'Global', t('Werte und beste Teams der Global-Version', 'Values and best teams of the Global version', 'Valores e melhores equipes da versão Global'))}${b('jp', 'JP', t('Werte und beste Teams der JP-Version', 'Values and best teams of the JP version', 'Valores e melhores equipes da versão JP'))}</div>`
-    + (VER.v === 'gl' ? `<button type="button" class="ver-us ${VER.us ? 'on' : ''}" data-verus role="switch" aria-checked="${VER.us}" title="${esc(usT)}"><i aria-hidden="true"></i><span>${t('JP-Werte: Ushijima + Shirabu BB', 'JP values: Ushijima + Shirabu BB', 'Valores JP: Ushijima + Shirabu BB')}</span></button>` : '');
+  const usT = t('Ushijima und Shirabu (Blazing Beach) mit den JP-Werten vom 26.11.2026 rechnen, dazu ihr Bond-Spike immer kritisch', 'Play Ushijima and Shirabu (Blazing Beach) with the JP values of 26.11.2026, their bond spike always critical', 'Usar Ushijima e Shirabu (Blazing Beach) com os valores JP de 26.11.2026, e o spike do bond deles sempre crítico',
+    'Jouer Ushijima et Shirabu (Blazing Beach) avec les valeurs JP du 26.11.2026, leur spike de bond toujours critique', 'Usar a Ushijima y Shirabu (Blazing Beach) con los valores JP del 26.11.2026, su spike de bond siempre crítico');
+  return `<span class="bp-l">${t('Version', 'Version', 'Versão', 'Version', 'Versión')}</span><div class="bp-sw" role="group" aria-label="${t('Spielversion', 'Game version', 'Versão do jogo', 'Version du jeu', 'Versión del juego')}">${b('gl', 'Global', t('Werte und beste Teams der Global-Version', 'Values and best teams of the Global version', 'Valores e melhores equipes da versão Global', 'Valeurs et meilleures équipes de la version Global', 'Valores y mejores equipos de la versión Global'))}${b('jp', 'JP', t('Werte und beste Teams der JP-Version', 'Values and best teams of the JP version', 'Valores e melhores equipes da versão JP', 'Valeurs et meilleures équipes de la version JP', 'Valores y mejores equipos de la versión JP'))}</div>`
+    + (VER.v === 'gl' ? `<button type="button" class="ver-us ${VER.us ? 'on' : ''}" data-verus role="switch" aria-checked="${VER.us}" title="${esc(usT)}"><i aria-hidden="true"></i><span>${t('JP-Werte: Ushijima + Shirabu BB', 'JP values: Ushijima + Shirabu BB', 'Valores JP: Ushijima + Shirabu BB', 'Valeurs JP : Ushijima + Shirabu BB', 'Valores JP: Ushijima + Shirabu BB')}</span></button>` : '');
 }
 function renderVer() {
   let el = document.getElementById('verbar');
@@ -14221,7 +14222,12 @@ function renderSide() {
   else if (S.tab === 'pots') { side.innerHTML = back + potGuideHtml(); bindPotGuide(side); }
   else if (S.tab === 'rcalc') { side.innerHTML = back + rcHtml(); bindRc(side); }
   else if (S.tab === 'io') { side.innerHTML = back + ioHtml(); bindIO(); }
-  else if (S.tab === 'news') { side.innerHTML = back + newsHtml(); }
+  else if (S.tab === 'news') {
+    // a redraw (language, Global/JP, a running search) keeps open what the reader opened
+    const was = new Map([...side.querySelectorAll('.news details')].map(d => [d.dataset.v, d.open]));
+    side.innerHTML = back + newsHtml();
+    side.querySelectorAll('.news details').forEach(d => { if (was.has(d.dataset.v)) d.open = was.get(d.dataset.v); });
+  }
   else if (S.tab === 'coach') { side.innerHTML = back + aiHtml(); bindAi(side); }
   else if (S.tab === 'inv') { side.innerHTML = back + invHtml(); bindInv(side); }
   else if (S.tab === 'pteam' && HFH.PTEAM) { side.innerHTML = back + pteamHtml(); bindPteam(side); }
@@ -16244,7 +16250,7 @@ HFH.soonView = function (tabs, opp) {
     for (const k of SOON_OPPS) delete FIXED['s_' + k];
     Object.assign(S, st); S.runTok = (S.runTok || 0) + 1; renderAll(); return true;   // a simulation that still runs belongs to the view's team, its score must not land under the own one
   }
-  const sig = JSON.stringify(tabs.map(t => [t.opp, t.key, t.at]));   // at too: the same team can stand for several points, and with each one the bonds change
+  const sig = JSON.stringify(tabs.map(t => [t.opp, t.key, t.at, t.name]));   // name: it follows the language. at too: the same team can stand for several points, and with each one the bonds change
   if (SOONV && SOONV.sig === sig) return false;
   if (!SOONV) {
     qtShut(); const pr = S.profiles.best;
@@ -16265,7 +16271,8 @@ HFH.soonView = function (tabs, opp) {
     SOONV.lacks[k] = id => x.at != null && (HFH.SP_ORDER.indexOf(+id) > x.at || (!!x.out && !HFH.isGlobal(+id)));
     SOONV.coll[k] = Object.fromEntries(((HFH.DATA && HFH.DATA.collections) || []).filter(b => Object.keys(b.chars).some(SOONV.lacks[k])).map(b => [b.id, 0]));
     const old = keep[k];
-    return old && old.key === x.key ? old : {name: x.name, team: FIXED[k].team(), fixed: k, v: 0, key: x.key};
+    if (old && old.key === x.key) { old.name = x.name; return old; }
+    return {name: x.name, team: FIXED[k].team(), fixed: k, v: 0, key: x.key};
   });
   const i = Math.max(0, S.teams.findIndex(t => t.fixed === 's_' + (opp || (was || '').slice(2))));
   const same = S.teams[i] && keep[S.teams[i].fixed] === S.teams[i];
@@ -16618,7 +16625,7 @@ setTimeout(() => { if (!TUT && !S.modal && !qtOpen() && !document.getElementById
 //~X_SOON.1 soon_data.js to soon.js: see data/soon.*.js
 // cc-schlank: stand-in for the button of "Soon in Global" until the view (data/soon.*.js) is there. A tap loads it, a view left on loads at once.
 (function () {
-  const H = window.HFH, T = {de: ['Bald in Global', 'Meta-Änderungen aus Japan'], en: ['Soon in Global', 'meta changes from Japan']}, ICON = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>', court = document.getElementById('court');
+  const H = window.HFH, T = {de: ['Bald in Global', 'Meta-Änderungen aus Japan'], en: ['Soon in Global', 'meta changes from Japan'], fr: ['Bientôt sur Global', 'changements méta venus du Japon'], es: ['Pronto en Global', 'cambios de meta desde Japón'], pt: ['Em breve no Global', 'mudanças de meta do Japão']}, ICON = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>', court = document.getElementById('court');
   const set = v => { try { localStorage.setItem('hfhcc.soon', v); } catch (e) { /* no storage */ } };
   const open = () => { if (H.part('SOON_X')) H.lazy('SOON_X').catch(() => {}); H.need(['X_SOON'].concat(H.soonTeile), () => {}, null, '', () => set('false'), 'soon'); };
   const draw = () => {

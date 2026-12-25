@@ -713,6 +713,7 @@ D: {
 "Awakening ab Team Morale": "Awakening desde Team Morale",
 "Was ist neu": "Novedades",
 "Aktuelle Version:": "Versión actual:",
+"Ältere Versionen": "Versiones anteriores",
 "Neu": "Nuevo",
 "Größere Schritte sind zusammengefasst, das Neueste steht oben.": "Los pasos grandes están agrupados, lo más nuevo arriba.",
 "Extra pro Skill": "Extra por habilidad",
