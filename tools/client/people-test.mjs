@@ -207,7 +207,7 @@ ok(zu.name === "nimdA" && ber && (await P("adm", "?users=1&q=nimda")).j.users[0]
 
 // ---------------------------------------------------------------- Konto löschen
 const { onRequest: acct } = await import("../../functions/api/acct/[[path]].js");
-raw.exec(`CREATE TABLE IF NOT EXISTS items (uid TEXT, k TEXT, v TEXT, rev INTEGER, t INTEGER); CREATE TABLE IF NOT EXISTS backups (id INTEGER, uid TEXT, t INTEGER, label TEXT, size INTEGER); ALTER TABLE users ADD COLUMN rev INTEGER`);
+raw.exec(`CREATE TABLE IF NOT EXISTS items (uid TEXT, k TEXT, v TEXT, rev INTEGER, t INTEGER); CREATE TABLE IF NOT EXISTS backups (id INTEGER, uid TEXT, t INTEGER, label TEXT, size INTEGER, data TEXT); ALTER TABLE users ADD COLUMN rev INTEGER`);
 raw.prepare(`INSERT INTO sessions VALUES (?, 'id-a', 0, ?)`).run(await sha("sitzung-a"), Date.now() + 400 * 864e5);
 raw.prepare(`INSERT INTO sessions VALUES (?, ?, 0, ?)`).run(await sha("sitzung-x"), "d" + X, Date.now() + 400 * 864e5);
 r = await acct({ env: { ...env, DISCORD_CLIENT_ID: "1", DISCORD_CLIENT_SECRET: "2" }, request: new Request("https://x/api/acct/export", { headers: { cookie: "hfh_s=sitzung-a" } }) });

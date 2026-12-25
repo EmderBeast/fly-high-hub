@@ -12,7 +12,7 @@ const X = [
 ];
 const ONCE = new Set(["40 Belege aus 40 Matches freigeben", "Punkteabzug", "Punkteabzug, Vorschau"]);   // ohne Einträge gibt es hier nichts zu tun; danach eine Abfrage je Spielserver
 const all = [...F, ...X].filter(f => f[0].includes(only)), ask = async () => { const out = new Map(); for (const [name, svc, query, o] of all) { w.back(); const r = await w.call(svc, query, o); out.set(name, [r.q, r.s]); } return out; };
-const few = await ask();
+const few = await ask(); w.back();
 
 // ---------- viele Einträge für dieselben Konten, dazu 400 andere
 const num = (n = N) => `WITH RECURSIVE n(i) AS (SELECT 1 UNION ALL SELECT i + 1 FROM n WHERE i < ${n})`, id = x => `('d' || (100000000000001000 + ${x}))`, me = `'${uid[0]}'`, K = `json_extract('${JSON.stringify(keys)}', '$[' || (i % 20) || ']')`;

@@ -258,9 +258,9 @@ for (const [name, table, go, n1 = 1, code = 500] of [
   ok(r.status === 500 && (await r.json()).error === "server" && /GET \/api\/y: Error: kaputt/.test(seen) && !seen.includes("geheim"), "Fehler eines Dienstes: JSON statt HTML-Seite, im Protokoll ohne Angaben aus der Adresse");
   const same = new Response("x"); ok(await schutz({ request: new Request("https://x/api/y"), next: async () => same }) === same, "sonst kommt die Antwort unverändert durch"); }
 
-// ---------- Konto löschen nimmt die eigenen Zähler mit ----------
-ok(raw.prepare(`SELECT COUNT(*) AS n FROM rate_limits WHERE who = ?`).get("d" + DID).n > 0 && (await call(acct, "/api/acct/delete", { h: ses, body: { confirm: "DELETE" } })).s === 200
-  && raw.prepare(`SELECT COUNT(*) AS n FROM rate_limits WHERE who = ?`).get("d" + DID).n === 0, "Konto gelöscht: Zähler weg");
+// ---------- Konto löschen: Die Zähler gelten bis zum Ende des Tages weiter ----------
+{ const z = () => raw.prepare(`SELECT k, slot, n FROM rate_limits WHERE who = ? AND k != 'delete' ORDER BY k, slot`).all("d" + DID).map(x => Object.values(x).join(" ")).join(), vor = z(), r = await call(acct, "/api/acct/delete", { h: ses, body: { confirm: "DELETE" } });
+  ok(r.s === 200 && vor && z() === vor && raw.prepare(`SELECT MAX(ends) AS x FROM rate_limits WHERE who = ?`).get("d" + DID).x <= (Math.floor(Date.now() / 864e5) + 1) * 864e5, "Konto gelöscht: Seine Zähler gelten für heute weiter (" + vor + ")"); }
 ok(raw.prepare(`SELECT COUNT(*) AS n FROM client_feedback WHERE text LIKE '%neuer Vorschlag%'`).get().n === 1 && !raw.prepare(`SELECT * FROM client_feedback`).all().some(r => JSON.stringify(r).includes(DID)), "Vorschläge bleiben, aber nichts darin führt noch zum Konto");
 
 console.log(fails ? fails + " Fehler" : "alles ok");

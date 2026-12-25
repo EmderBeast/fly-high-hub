@@ -19,11 +19,11 @@
 //   POST /api/acct/logout
 //   GET  /api/acct/sync?since=N       → {rev, items:[{k,v,rev}]}   (v null = gelöscht)
 //   POST /api/acct/sync {items:[{k,v}]} → {rev, prev}
-//   GET  /api/acct/export             → alles als JSON-Datei
+//   GET  /api/acct/export             → alles als JSON-Datei; hub/account.js holt sie stückweise (siehe exportAll)
 //   GET  /api/acct/backups            → Liste der Sicherungen
 //   POST /api/acct/backups {label, data:{k:v}}  → neue Sicherung (höchstens 10, älteste fällt weg)
 //   GET  /api/acct/backup?id=N        → eine Sicherung
-//   POST /api/acct/delete {confirm:"DELETE"} → Konto mit allen Daten löschen
+//   POST /api/acct/delete {confirm:"DELETE"} → Konto mit allen Daten löschen, ganz oder gar nicht (dann 500 "not_deleted")
 // Jede davon darf uid=… nennen, das Konto, das die Seite gerade zeigt. Hat sich in einem anderen Tab inzwischen jemand anders angemeldet, passiert
 // nichts und es kommt 409 other_account.
 
@@ -34,6 +34,7 @@ import { cleanName } from "../../../chat-api/people.js";
 import { readJson, badBody } from "../../../chat-api/body.js";
 import { once, addColumns } from "../../../chat-api/once.js";
 import { isFull } from "../../../chat-api/quota.js";
+import { wipe, head, page, piece } from "../../../chat-api/konto.js";
 const COOKIE = "hfh_s", STATE_COOKIE = "hfh_os";
 const SESSION_DAYS = 180;
 const MAX_KEY = 160, MAX_VALUE = 1_000_000, MAX_TOTAL = 10_000_000, MAX_ITEMS = 200, MAX_BACKUPS = 10, MAX_KEPT = 20_000_000, MAX_AUTO = 5, MAX_AUTO_KEPT = 5_000_000, ROWS_PER_STMT = 32;
@@ -268,23 +269,32 @@ async function push(req, env, user) {
   if (!state) return err("login", 401);
   return json(fresh ? answer(since, now, body.dev, state, out[out.length - 2].results, { ok: parse(state.sync).m === mark }) : { rev: state.rev, prev: state.rev - 1 });
 }
-async function exportAll(env, user) {
-  const db = env.ACCOUNTS_DB;
-  const rs = await db.prepare(`SELECT k, v, t FROM items WHERE uid = ? AND v IS NOT NULL ORDER BY k`).bind(user.id).all();
-  const bs = await db.prepare(BACKUPS + ` ORDER BY t`).bind(user.id).all();
-  const data = {};
-  (rs.results || []).forEach(r => { data[r.k] = r.v; });
-  const own = q => db.prepare(q).bind(user.id).all().then(r => r.results || [], () => []);   // Tabellen anderer Dienste gibt es evtl. noch nicht
-  const duels = await db.prepare(`SELECT at, server, state, CASE WHEN a = ?1 THEN ra ELSE rb END AS mine FROM client_duels WHERE a = ?1 OR b = ?1`).bind(user.id).all().then(r => r.results || [], () => []);
-  const client = { duels, profile: (await own(`SELECT bio, vis, show FROM client_people WHERE uid = ?`))[0] || null,
-    wars: await own(`SELECT region, month, club, week FROM client_wars WHERE uid = ?`), badges: (await own(`SELECT data FROM client_badges WHERE uid = ?`)).map(b => b.data),
-    pictures: await own(`SELECT kind, type, size, at, state FROM client_media WHERE uid = ?`),
-    messages: (await own(`SELECT room, at, body FROM client_chat WHERE uid = ? ORDER BY id`)).map(m => ({ ...m, room: /^f:/.test(m.room) ? "friends" : /^d:/.test(m.room) ? "private" : m.room })) };
-  const out = { format: "fly-high-hub-account", version: 1, exported: new Date().toISOString(), user: publicUser(user), data, client, backups: bs.results || [] };
-  return new Response(JSON.stringify(out, null, 1), { headers: {
-    "content-type": "application/json; charset=utf-8", "cache-control": "no-store",
-    "content-disposition": `attachment; filename="fly-high-hub-account-${new Date().toISOString().slice(0, 10)}.json"`
-  } });
+// Alles zu diesem Konto als eine Datei (was dazugehört, steht in chat-api/konto.js). Ein Konto kann über 100 MB haben, zu viel für eine
+// Antwort. Deshalb holt hub/account.js (saveAll) es stückweise und setzt die Datei im Browser zusammen:
+//   ?list=1                  Kopf mit allen kleinen Tabellen, dazu pages (Seiten großer Tabellen) und files (Mitschnitte, Bilder …)
+//   ?t=Tabelle&a=von&b=bis   eine Seite → {rows}
+//   ?f=Name&n=Nummer         ein Stück einer Datei als Text (alles außer application/json als Hex)
+// Ganz ohne Zusatz kommen alle Tabellen auf einmal, ohne den Inhalt der files: so lädt es eine Seite, die noch von früher offen ist.
+const ABOUT = { en: "Everything the Fly High Hub stores for this account. data: your Hub data, can be loaded again with “Load from file”. tables: everything else, by database table. files: captures, pictures, backups. Times are in milliseconds since 1970, for reminders in seconds. What it all is: https://fly-high-hub.pages.dev/legal/#privacy",
+  de: "Alles, was der Fly High Hub zu diesem Konto speichert. data: deine Hub-Daten, lassen sich mit „Aus Datei laden“ wieder einspielen. tables: alles andere, nach Tabellen der Datenbank. files: Mitschnitte, Bilder, Sicherungen. Zeiten in Millisekunden seit 1970, bei Erinnerungen in Sekunden. Was das alles ist: https://fly-high-hub.pages.dev/legal/#privacy" };
+// Am Tag darf ein Konto dafür EXPORT_ROWS Zeilen der Datenbank ansehen, für die Teile noch einmal so viele: Sie kosten weniger als die Liste, darum wird
+// fertig, was angefangen hat. Zuerst zählt eine Schätzung, sie begrenzt, wie viele Anfragen zugleich laufen. Danach zählt, was es wirklich war.
+const EXPORT_ROWS = 200_000, GUESS = { export: 60_000, "export-part": 20_000 }, LEAST = 100;
+async function exportAll(env, user, q) {
+  const k = q.has("t") || q.has("f") ? "export-part" : "export", cost = { rows: 0 }, t = await take(env.ACCOUNTS_DB, user.id, k, EXPORT_ROWS, undefined, GUESS[k]);
+  if (!t) return err("limit", 429);
+  try { return await exportPart(env.ACCOUNTS_DB, user, q, cost); } finally { await t.back(GUESS[k] - Math.max(LEAST, cost.rows)); }
+}
+async function exportPart(db, user, q, cost) {
+  const int = k => Math.max(0, Math.floor(+q.get(k) || 0));
+  if (q.has("t")) { const rows = await page(db, user.id, q.get("t"), int("a"), int("b"), cost); return rows ? json({ rows }) : err("not_found", 404); }
+  if (q.has("f")) {
+    const text = await piece(db, user.id, q.get("f"), int("n"), cost);
+    return text ? new Response(text, { headers: { "content-type": "text/plain; charset=utf-8", "cache-control": "no-store", "x-content-type-options": "nosniff" } }) : err("not_found", 404);
+  }
+  const paged = q.has("list"), { tables: { users, data, ...tables }, pages, files } = await head(db, user.id, paged, cost), now = new Date().toISOString();
+  return json({ format: "fly-high-hub-account", version: 2, about: ABOUT, exported: now, user: users[0], data: Object.fromEntries(data.map(r => [r.k, r.v])), tables, ...(paged ? { pages } : {}), files }, 200,
+    { "content-disposition": `attachment; filename="fly-high-hub-account-${now.slice(0, 10)}.json"` });
 }
 // Eine Zeile in D1 fasst 2 MB, der Text einer großen Sicherung ist darum auf mehrere verteilt. Zusammen gehören die Zeilen mit derselben Zeit t: Jede
 // Sicherung bekommt eine eigene, auch wenn zwei im selben Moment kommen. id ist die der ersten Zeile.
@@ -319,49 +329,22 @@ async function getBackup(env, user, url) {
   const head = JSON.stringify({ id: rows[0].id, t: rows[0].t, label: rows[0].label });
   return new Response(head.slice(0, -1) + ',"data":' + rows.map(r => r.data).join("") + "}", { headers: { "content-type": "application/json; charset=utf-8", "cache-control": "no-store" } });   // liegt schon als JSON da
 }
-// Konto löschen = auch alles, was andere Teile des Hubs zu diesem Konto gespeichert haben (17.12.2026, Seite /legal/#privacy:
-// "Konto samt Daten löschen"). Jede Zeile einzeln und still: Tabellen, die es (noch) nicht gibt, sind kein Fehler.
-// Vorschläge aus dem Client bleiben für Emder lesbar, aber ohne Konto und Namen. Neue Tabellen mit uid hier eintragen.
-const WIPE = [
-  [`DELETE FROM client_board WHERE uid = ?`, 1], [`DELETE FROM client_board_week WHERE uid = ?`, 1],
-  [`DELETE FROM client_cap_parts WHERE cap_id IN (SELECT id FROM client_caps WHERE uid = ?)`, 1], [`DELETE FROM client_caps WHERE uid = ?`, 1],
-  [`DELETE FROM client_coach WHERE uid = ?`, 1], [`DELETE FROM client_profiles WHERE uid = ?`, 1],
-  [`DELETE FROM client_tokens WHERE uid = ?`, 1], [`DELETE FROM client_links WHERE uid = ?`, 1],
-  [`DELETE FROM client_social WHERE uid = ?`, 1], [`DELETE FROM client_friends WHERE a = ? OR b = ?`, 2], [`DELETE FROM client_invites WHERE src = ? OR dst = ?`, 2],
-  [`UPDATE client_feedback SET uid = NULL, name = NULL, src = '' WHERE uid = ?`, 1],
-  [`DELETE FROM bot_links WHERE uid = ?`, 1], [`DELETE FROM bot_rank WHERE uid = ?`, 1],
-  [`DELETE FROM st_claims WHERE uid = ?`, 1], [`DELETE FROM st_ledger WHERE uid = ?`, 1], [`DELETE FROM st_status WHERE uid = ?`, 1],
-  [`UPDATE st_items SET uid0 = NULL WHERE uid0 = ?`, 1],
-  [`DELETE FROM client_help WHERE uid = ?`, 1], [`DELETE FROM client_remind WHERE uid = ?`, 1], [`DELETE FROM client_remind_user WHERE uid = ?`, 1],
-  [`DELETE FROM client_wars WHERE uid = ?`, 1], [`DELETE FROM client_badges WHERE uid = ?`, 1], [`UPDATE client_war_clubs SET uid = NULL WHERE uid = ?`, 1],
-  [`DELETE FROM client_duels WHERE a = ? OR b = ?`, 2], [`DELETE FROM client_people WHERE uid = ?`, 1], [`DELETE FROM client_blocks WHERE a = ? OR b = ?`, 2], [`DELETE FROM client_rate WHERE uid = ?`, 1], [`DELETE FROM rate_limits WHERE who = ?`, 1],
-  [`DELETE FROM client_reports WHERE uid = ? OR target IN (SELECT 'm:' || id FROM client_chat WHERE uid = ?)`, 2],
-  [`DELETE FROM client_media_parts WHERE id IN (SELECT id FROM client_media WHERE uid = ?)`, 1], [`DELETE FROM client_media WHERE uid = ?`, 1],
-  [`DELETE FROM client_chat WHERE uid = ? OR room LIKE 'd:' || ? || ':%' OR room LIKE 'd:%:' || ?`, 3], [`DELETE FROM client_chat_seen WHERE uid = ?`, 1],
-  [`DELETE FROM client_club_week WHERE uid = ?`, 1], [`DELETE FROM club_review WHERE uid = ?`, 1],
-  [`DELETE FROM com_comments WHERE uid = ? OR target IN (SELECT 'p:' || id FROM com_posts WHERE uid = ?)`, 2],
-  [`DELETE FROM com_sugs WHERE uid = ? OR post IN (SELECT id FROM com_posts WHERE uid = ?)`, 2],
-  [`DELETE FROM com_posts WHERE uid = ?`, 1], [`DELETE FROM com_reports WHERE uid = ?`, 1], [`DELETE FROM com_rate WHERE uid = ?`, 1], [`DELETE FROM com_seen WHERE uid = ?`, 1],
-  [`UPDATE com_posts SET n_com = (SELECT COUNT(*) FROM com_comments c WHERE c.target = 'p:' || com_posts.id), n_sug = (SELECT COUNT(*) FROM com_sugs s WHERE s.post = com_posts.id)`, 0],
-  [`DELETE FROM client_faces WHERE uid = ?`, 1]   // zuletzt: bis hierher kann noch jemand einen Beitrag ansehen, der dazugehört
-];
-async function wipeElsewhere(db, uid) {
-  for (const [q, n] of WIPE) await db.prepare(q).bind(...Array(n).fill(uid)).run().catch(() => null);
-}
-async function deleteAccount(req, env, url, user) {
+// Konto löschen = auch alles, was andere Teile des Hubs zu diesem Konto gespeichert haben (17.12.2026, Seite /legal/#privacy). Was das
+// ist, steht in chat-api/konto.js. Geht dabei etwas schief, ist noch alles da, und man bleibt angemeldet und kann es noch einmal versuchen.
+const AGAIN = 25e3;   // Cloudflare lässt nach der Antwort noch 30 Sekunden Zeit
+async function deleteAccount(req, env, url, user, ctx) {
   let body; try { body = await readJson(req, 1000); } catch (e) { return badBody(e); }
   if (body.confirm !== "DELETE") return err("confirm");
   const no = elsewhere(user, body.uid); if (no) return no;
-  const db = env.ACCOUNTS_DB;
-  // Meldungen zum Profil hängen an der laufenden Nummer des Kontos: vor dem Löschen der Zeile
-  await db.prepare(`DELETE FROM client_reports WHERE target = (SELECT 'p:' || rowid FROM users WHERE id = ?)`).bind(user.id).run().catch(() => null);
-  await db.batch([
-    db.prepare(`DELETE FROM items WHERE uid = ?`).bind(user.id),
-    db.prepare(`DELETE FROM backups WHERE uid = ?`).bind(user.id),
-    db.prepare(`DELETE FROM sessions WHERE uid = ?`).bind(user.id),
-    db.prepare(`DELETE FROM users WHERE id = ?`).bind(user.id)
-  ]);
-  await wipeElsewhere(db, user.id);
+  const db = env.ACCOUNTS_DB, log = e => console.log(`[konto] löschen: ${(e && e.message) || e}`);
+  const t = await take(db, user.id, "delete", 5); if (!t) return err("limit", 429);   // so oft am Tag. Hat es nicht geklappt, zählt es nicht
+  const there = await t.run(async () => {
+    // Bei einem Fehler nachsehen, statt etwas Falsches zu sagen: Vielleicht kam nur die Antwort der Datenbank nicht an
+    try { await wipe(db, user.id); } catch (e) { log(e); return db.prepare(`SELECT 1 AS x FROM users WHERE id = ?`).bind(user.id).first(); }
+  });
+  if (there) { await t.back(); return err("not_deleted", 500); }
+  // Was der Client oder ein anderes Gerät beim Löschen gerade hochlud, landet danach noch in der Datenbank: kurz darauf noch einmal löschen
+  ctx.waitUntil?.(new Promise(ok => setTimeout(ok, AGAIN)).then(() => wipe(db, user.id, true)).catch(log));
   return json({ ok: true }, 200, { "set-cookie": setCookie(COOKIE, "", 0, isSecure(url)) });
 }
 
@@ -385,11 +368,11 @@ async function route(ctx) {
   const no = elsewhere(user, url.searchParams.get("uid")); if (no) return no;
   if (path === "sync" && m === "GET") return pull(env, user, url);
   if (path === "sync" && m === "POST") return push(req, env, user);
-  if (path === "export" && m === "GET") return exportAll(env, user);
+  if (path === "export" && m === "GET") return exportAll(env, user, url.searchParams);
   if (path === "backups" && m === "GET") return listBackups(env, user);
   if (path === "backups" && m === "POST") return addBackup(req, env, user);
   if (path === "backup" && m === "GET") return getBackup(env, user, url);
-  if (path === "delete" && m === "POST") return deleteAccount(req, env, url, user);
+  if (path === "delete" && m === "POST") return deleteAccount(req, env, url, user, ctx);
   return err("not_found", 404);
 }
 // Klappt irgendwo etwas nicht, ist auch das eine Antwort: Die Seite sieht 500 und versucht es später noch einmal. Beim Anmelden steht ein Mensch

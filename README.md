@@ -97,6 +97,7 @@ Die Startseite ist für die meisten Besucher die erste Seite, darum holt sie nur
 - Mehrere Geräte: Keine Änderung verschwindet still, verschiedene Änderungen werden je Team, Karte oder Feld zusammengeführt. Neuer Schlüssel mit Teams oder einer Liste: seine Art in `KIND` in `hub/account.js` eintragen, reine Ansichten in `QUIET`.
 - Ohne die Einstellungen in Cloudflare (`ACCOUNTS_DB`, `DISCORD_CLIENT_ID`, `DISCORD_CLIENT_SECRET`) bleibt der Knopf unsichtbar und alles läuft wie bisher.
 - Einrichtung Schritt für Schritt, Regeln beim Zusammenführen und lokaler Test: `tools/acct/README.md`.
+- **Jeder Dienst, der etwas zu einer Person speichert, steht in `chat-api/konto.js`:** Danach löscht „Konto löschen“ alles in einem Zug, und „Meine Daten herunterladen“ gibt alles heraus. Eine neue Tabelle ohne Eintrag dort macht `tools/acct/loeschen-test.mjs` rot. Was wir speichern und wie lange, steht auf `/legal/` in Deutsch und Englisch und wird mitgepflegt.
 - Neue App-Daten laufen automatisch mit, wenn ihr localStorage-Schlüssel mit `hfh`, `peak.` oder `pk-pts-` anfängt. Gerätezustände, die nicht mitlaufen sollen, in `EXCL` in `hub/account.js` eintragen.
 
 ## Alle Prüfungen mit einem Befehl
