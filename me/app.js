@@ -119,15 +119,9 @@
     const head1 = `<header class="hero"><h1>${T('Für dich', 'For you')}</h1><p>${T('Aus den Karten, die du hast: deine besten Teams für Club Contest und Peak und die eine Karte, die dir am meisten bringt. Gerechnet mit den besten Teams aus den Simulatoren und dem eigenen Bestteam jeder Karte.', 'From the cards you own: your best teams for Club Contest and Peak, and the one card that helps you most. Worked out with the best teams from the simulators and every card’s own best team.')} ${ersatzSatz()}</p></header>`;
     const srcTxt = [src.mine.size ? T(`${src.mine.size} aus „Meine Karten“`, `${src.mine.size} from “My cards”`) : '', src.cc.size ? T(`${src.cc.size} aus „Mein Account“ im CC-Simulator`, `${src.cc.size} from “My account” in the CC simulator`) : ''].filter(Boolean).join(' · ');
     const imp = importBox();
-    if (!n) {
-      el.innerHTML = head1 + imp + `<div class="box hi"><h2 style="margin-top:0">${T('Erst deine Karten eintragen', 'First add your cards')}</h2>
-        <p>${T('Die Seite weiß noch nicht, welche Karten du hast. Drei Wege, der schnellste zuerst:', 'The page doesn’t know your cards yet. Three ways, fastest first:')}</p>
-        <ol><li>${T('<b>HFH Client</b> oder <b>Android-App</b>: liest dein Konto beim Login und trägt alles ein.', '<b>HFH Client</b> or <b>Android app</b>: reads your account at login and fills in everything.')}</li>
-        <li>${T('<b>Meine Karten</b>: Karten antippen oder einen Screenshot der Sammlung hochladen.', '<b>My cards</b>: tap your cards or upload a screenshot of your collection.')}</li>
-        <li>${T('<b>Mein Account</b> im CC-Simulator, falls du dort schon Spieler eingestellt hast.', '<b>My account</b> in the CC simulator, if you already set up players there.')}</li></ol>
-        <div class="row"><button type="button" class="btn pri" data-go="#scan/account">🗂️ ${T('Meine Karten öffnen', 'Open My cards')}</button><button type="button" class="btn" data-go="#scan/app">📱 ${T('App: Konto aus dem Spiel', 'App: account from the game')}</button></div></div>`;
-      return;
-    }
+    // Noch keine Karten: zwei Fragen (me/start.js). Danach, oder wenn die Karten inzwischen per Screenshot oder Konto kamen, sucht die Seite gleich los
+    if (!n) { el._plan = null; HFHMeFinder.zeig(null); HFHMeStart.zeig(el, A); return; }
+    if (P.start) { delete P.start; saveP(); HFHMeFinder.los = P.modus !== 'peak'; }
     const pk = plaene(reg, O), cp = pk.cc;
     let tz = '';
     try {
@@ -137,10 +131,10 @@
       const say = (pl, isCC) => !pl.pick.length ? T('sparen', 'save') : pl.pick.map(name).map(esc).join(' + ') + ` (${was(pl, isCC)})`;
       tz = `<div class="box hi row"><span>🐷 <b>${T('Worauf sparen?', 'What to save for?')}</b> ${R ? `CC: <b>${say(R.cc.plan, 1)}</b> · Peak: <b>${say(R.peak.plan, 0)}</b>` : T('rechnet …', 'working it out …')}</span><span class="sp"></span><button type="button" class="btn sm pri" data-go="#me/save">${T('Ganzer Plan', 'Full plan')}</button></div>`;
     } catch (e) { console.warn('save', e); }
-    let h = head1 + imp + tz + `<div class="row" style="margin:4px 0 8px">${regSeg()}<label class="chk"><input type="checkbox" id="nrChk"${P.nr ? ' checked' : ''}> ${T('N- und R-Karten zählen als vorhanden', 'Count N and R cards as owned')}</label><span class="sp"></span><span class="small muted">${n} ${T('Karten', 'cards')}${srcTxt ? ' · ' + srcTxt : ''} · <a href="#" data-go="#scan/account">${T('ändern', 'edit')}</a></span></div>`;
-    h += nurJapan(reg, src);
+    const oben = P.modus === 'peak' ? 'peak' : 'cc';   // was in den zwei Fragen gewählt wurde, steht oben. Umschalten geht hier
+    const kopf = head1 + imp + tz + `<div class="row" style="margin:4px 0 8px">${regSeg()}<span class="seg" role="group" aria-label="${T('Was steht oben?', 'What comes first?')}">${[['cc', 'CC'], ['peak', 'Peak']].map(([k, t]) => `<button type="button" data-modus="${k}" class="${k === oben ? 'on' : ''}" aria-pressed="${k === oben}">${t}</button>`).join('')}</span><label class="chk"><input type="checkbox" id="nrChk"${P.nr ? ' checked' : ''}> ${T('N- und R-Karten zählen als vorhanden', 'Count N and R cards as owned')}</label><span class="sp"></span><span class="small muted">${n} ${T('Karten', 'cards')}${srcTxt ? ' · ' + srcTxt : ''} · <a href="#" data-go="#scan/account">${T('ändern', 'edit')}</a></span></div>` + nurJapan(reg, src);
     // CC
-    h += `<h2>🏐 ${T('Deine besten Club-Contest-Teams', 'Your best Club Contest teams')}</h2>`;
+    let h = `<h2>🏐 ${T('Deine besten Club-Contest-Teams', 'Your best Club Contest teams')}</h2>`;
     if (cp.best) {
       h += `<div class="box hi" id="ccBest">${bossBox(cp.best, O)}</div><div id="finder"></div>`;
       if (cp.alt.length) h += `<details class="more"><summary>${T('Andere Teams, die du schon stellen kannst', 'Other teams you can already field')}</summary>${cp.alt.map((r, i) => `<div class="box"><div class="row"><b>${pc(r.v)}</b><span class="muted small">${T('Bestteam von', 'best team of')} ${esc(name(r.id))}${jpNote(r) && ' · ' + jpNote(r)}</span><span class="sp"></span><button type="button" class="btn sm" data-cc="alt${i}">▶ CC</button></div>${teamHtml(r.s, r.e, r.li, O, { bench: r.bank })}</div>`).join('')}</details>`;
@@ -158,11 +152,12 @@
       + (cp.near.length ? T('Zwei zusammen schon, sie stehen gleich darunter.', 'Two together do, see right below.') : (cp.base >= 97 ? T('Du hast schon alles für die besten Teams. ', 'You already have everything for the best teams. ') : '') + T('Schau unter „Banner-Wert“, was als Nächstes kommt.', 'Check “Banner worth” for what comes next.')) : T('Dir fehlen für jedes Team noch mindestens zwei Karten.', 'You are at least two cards away from every team.')}</div>`;
     if (cp.near.length) h += `<details class="more"><summary>${T('Zwei Karten zusammen', 'Two cards together')}</summary><div class="list" style="margin-top:8px">${cp.near.map(r => `<div class="li"><span class="hd"><img src="${head(r.miss[0])}" alt=""></span><span class="t"><b>${r.miss.map(name).map(esc).join(' + ')}</b><small>${jeBoss(r, cp.best)}${jpNote(r) && ' · ' + jpNote(r)}</small></span><span class="v">${pc(r.v)}${cp.best ? `<small>+${pc(r.v - cp.base)}</small>` : ''}</span></div>`).join('')}</div></details>`;
     // Peak
-    h += `<h2>⛰️ ${T('Dein bestes Peak-Team', 'Your best Peak team')}</h2><div class="cols" style="grid-template-columns:repeat(auto-fit,minmax(min(280px,100%),1fr))">${['def', 'atk'].map(k => peakBox(k, pk[k], O)).join('')}</div>
+    const cc = h;
+    h = `<h2>⛰️ ${T('Dein bestes Peak-Team', 'Your best Peak team')}</h2><div class="cols" style="grid-template-columns:repeat(auto-fit,minmax(min(280px,100%),1fr))">${['def', 'atk'].map(k => peakBox(k, pk[k], O)).join('')}</div>
       <p class="small muted">${T('Aus der Peak-Meta des Simulators: Abwehr = wie oft das Team gegen die Angriffs-Teams hält, Angriff = Siegquote gegen die Abwehr-Teams derselben Region. Das sind die stärksten Teams von heute: Gegen schwächere Gegner gewinnst du öfter.', 'From the simulator’s Peak meta: defense = how often the team holds against the attack teams, attack = win rate against the defenses of the same region. Those are today’s strongest teams: against weaker opponents you win more often.')} <a href="#" data-go="#peak/meta">${T('Zur Peak-Meta', 'Open Peak meta')}</a></p>`;
     h += `<h2>💎 ${T('Diese Karte bringt dir am meisten: Peak', 'This card helps you most: Peak')}</h2><div class="cols" style="grid-template-columns:repeat(auto-fit,minmax(min(280px,100%),1fr))">${['def', 'atk'].map(k => peakGainBox(k, pk[k], O)).join('')}</div>`;
-    h += `<p class="small muted" style="margin-top:22px">${T('Stand', 'Data')}: ${ccStand()} · Peak ${stand(D.peak.date)}.</p>`;
-    el.innerHTML = h;
+    const fuss = `<p class="small muted" style="margin-top:22px">${T('Stand', 'Data')}: ${ccStand()} · Peak ${stand(D.peak.date)}.</p>`;
+    el.innerHTML = kopf + (oben === 'peak' ? h + cc : cc + h) + fuss;
     el._plan = cp;
     finder();
   }
@@ -759,10 +754,11 @@
   document.querySelector('.snav').addEventListener('click', e => { const b = e.target.closest('[data-tab]'); if (b) showPage(b.dataset.tab); });
   const mod = () => MODS.find(m => m.id === cur);
   document.addEventListener('click', e => {
-    const m = mod(); if (m && m.click && m.click(A, e)) return;
+    const m = mod(); if (m && m.click && m.click(A, e) || cur === 'for-you' && HFHMeStart.click(A, e)) return;
     if (e.target.closest('[data-club-region]') && !lbWeek) lbWeek = 'now';
     const g = e.target.closest('[data-go]'); if (g) { e.preventDefault(); go(g.dataset.go); return; }
     const rg = e.target.closest('[data-reg]'); if (rg) { P.reg = rg.dataset.reg; P.regT = Date.now(); saveP(); PAGES[cur](); return; }
+    const mo = e.target.closest('[data-modus]'); if (mo) { P.modus = mo.dataset.modus; saveP(); renderMe(); $(`[data-modus="${P.modus}"]`).focus(); return; }
     const cc = e.target.closest('[data-cc]'); if (cc) { const pl = $('#pg-for-you')._plan; if (!pl) return; const k = cc.dataset.cc;
       if (k === 'boss') { const o = bossWahl(pl.best); toCC(pl.best.boss[o], T('Für dich', 'For you'), { opp: pl.best.boss[o].best }); return; }
       const r = /^alt/.test(k) ? pl.alt[+k.slice(3)] : pl.close[+k.slice(5)]; if (r) toCC(r, T('Für dich', 'For you') + ' · ' + name(r.id), r.nur ? { opp: r.best } : {}); return; }
