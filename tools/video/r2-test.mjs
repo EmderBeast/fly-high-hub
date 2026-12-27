@@ -5,8 +5,7 @@ import { spawn } from "node:child_process"; import { fileURLToPath, pathToFileUR
 const HERE = path.dirname(fileURLToPath(import.meta.url)), ROOT = path.resolve(HERE, "../.."), T = fs.mkdtempSync(path.join(os.tmpdir(), "r2test-"));
 let bad = 0; const ok = (n, c, x = "") => { console.log((c ? "ok   " : "FEHLT ") + n + (c ? "" : " " + x)); if (!c) bad++; };
 const md5 = (b) => crypto.createHash("md5").update(b).digest("hex");
-fs.mkdirSync(path.join(T, "fn")); fs.copyFileSync(path.join(ROOT, "functions/wiki/vid/[[path]].js"), path.join(T, "fn/vid.mjs"));
-const { onRequest } = await import(pathToFileURL(path.join(T, "fn/vid.mjs")));
+const { onRequest } = await import(pathToFileURL(path.join(ROOT,"functions/wiki/vid/[[path]].js")));
 
 // nachgebaute Seite (veröffentlichter Stand) und nachgebautes R2
 const site = new Map(), store = new Map(); let puts = 0;

@@ -15,7 +15,20 @@ const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&
 // Ersetzte Videos: schon geteilte /v/-Links zeigen die neue Fassung (wie VIDALIAS in wiki/lib/wiki.js)
 const ALIAS = { "peak-team-nekoma-2026-12-23-v3": "peak-team-nekoma-2026-12-23-v4", "sp-6101-2026-12-13": "sp-6101-2026-12-23", "sp-long-2026-12-13": "sp-long-2026-12-23", "peak-team-nekoma-2026-12-14": "peak-team-nekoma-2026-12-23-v4", "peak-team-nekoma-2026-12-16": "peak-team-nekoma-2026-12-23-v4", "peak-team-nekoma-2026-12-22": "peak-team-nekoma-2026-12-23-v4", "peak-team-nekoma-2026-12-23": "peak-team-nekoma-2026-12-23-v4", "peak-team-nekoma-2026-12-23-v2": "peak-team-nekoma-2026-12-23-v4" };
 
+import {videoAllowed} from "../../chat-api/video-access.js";
+import {active,access} from "../../chat-api/access.js";
 export async function onRequest({ request, env, params }) {
+  if(active(env,request)){
+    if(!await videoAllowed(request,env)){
+      const state=await access(request,env);
+      const note=state.reason==="login"?"Sign in with the Discord account you use in the HFH Client.":state.features?.["discord.channels"]?"Join the Fly High Hub Discord and wait for your role to sync, then reload this page.":state.reason==="restricted"?"Video access is disabled for this account.":"Open Help the Sim in the HFH Client, join the rewards and complete open tests.";
+      return new Response(`<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Video access · Fly High Hub</title>
+<style>body{background:#10111a;color:#eee;font:18px/1.5 system-ui;margin:12vh auto;padding:24px;max-width:34em}a{color:#ffb545;display:inline-block;margin:8px 18px 8px 0}h1{font-size:1.55em}</style>
+<h1>🔒 This video requires Sim Access</h1><p>${note}</p><p>Sim Access unlocks at <strong>${Number(state.goal)} confirmed points</strong> in Help the Sim. ${state.points==null?"":"Your points: "+Number(state.points)+"."}</p>
+${state.reason==="login"?'<a href="/api/acct/login">Sign in with Discord</a>':""}<a href="/client/tests/">Help the Sim</a><a href="/client/download/">Download client</a><a href="">Check again</a>`,{status:403,headers:{"content-type":"text/html; charset=utf-8","cache-control":"private, no-store"}});
+    }
+    return new Response(null,{status:302,headers:{location:"/#video/"+encodeURIComponent(params.id),"cache-control":"private, no-store"}});
+  }
   const url = new URL(request.url);
   let id = String(params.id || "").replace(/[^\w.\-]/g, "");
   let v = null;

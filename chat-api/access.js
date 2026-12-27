@@ -1,9 +1,14 @@
 import { sessionUid, tokenUid } from "./token.js";
 
-export const goal = 50;
-export const minimum = "1.2.76";
-// Switch only after the stable download and its signature have been verified.
-export const active = env => env?.HFH_ACCESS === "enabled";
+import { goal, readRules, decide } from "./access-rules.js";
+export { goal };
+export const minimum = "1.2.77";
+// Stable 1.2.77 is available. Keep local and preview deployments opt-in.
+export function active(env, request) {
+  if (env?.HFH_ACCESS === "disabled") return false;
+  return env?.HFH_ACCESS === "enabled" ||
+    (!!request?.cf && new URL(request.url).hostname === "fly-high-hub.pages.dev");
+}
 export function supported(value) {
   if (!/^(0|[1-9]\d{0,4})\.(0|[1-9]\d{0,4})\.(0|[1-9]\d{0,4})$/.test(value || "")) return false;
   const min = minimum.split(".").map(Number);
@@ -13,14 +18,15 @@ export function supported(value) {
 export async function access(request, env) {
   const db = env.ACCOUNTS_DB;
   const client = request.headers.has("authorization");
-  const base = { active: active(env), minimum, goal, open:false };
+  const base = { active: active(env, request), minimum, goal, open:false };
   const uid = client ? await tokenUid(request, db) : await sessionUid(request, db);
+  const {global,person} = await readRules(db,uid);
+  base.goal = global.goal ?? goal;
   if (!uid) return { ...base, reason:"login" };
   if (client && !supported(request.headers.get("x-hfh-version"))) return { ...base, reason:"update" };
   const row = await db.prepare("SELECT EXISTS(SELECT 1 FROM st_status WHERE uid=?1) AS used, COALESCE((SELECT SUM(pts) FROM st_ledger WHERE uid=?1),0) AS points").bind(uid).first();
   const points = Math.max(0, row.points);
-  const reason = !row.used ? "client" : points < goal ? "points" : "";
-  return { ...base, points, reason, open:!reason };
+  return { ...base, points, ...decide(global,person,points,!!row.used) };
 }
 export function protectedPath(request) {
   if (["OPTIONS","DELETE"].includes(request.method)) return false;
@@ -31,7 +37,12 @@ export function reply(body,status=200) {
   return Response.json(body,{status,headers:{"cache-control":"private, no-store","vary":"Authorization, Cookie, X-HFH-Version"}});
 }
 export async function deny(request,env) {
-  if (!active(env) || !protectedPath(request)) return null;
+  if (!active(env, request) || !protectedPath(request)) return null;
   const decision = await access(request,env);
-  return decision.open ? null : reply({...decision,error:decision.reason},decision.reason === "update" ? 426 : 403);
+  const [,area,item] = decodeURIComponent(new URL(request.url).pathname).toLowerCase().replace(/\/+/g,"/").split("/").slice(1);
+  const feature = area==="client" ? "client."+({board:"wars",coach:"ccopt",duel:"social",people:"chat",profile:"social"}[item] || item)
+    : ({chat:"client.chat",com:"hub.com",stats:"client.stats",share:"hub.cc"}[area]);
+  const ok = decision.features?.[feature] ?? decision.open;
+  if (!ok && decision.open) decision.reason="restricted";
+  return ok ? null : reply({...decision,error:decision.reason},decision.reason === "update" ? 426 : 403);
 }

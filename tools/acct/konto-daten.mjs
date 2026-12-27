@@ -62,6 +62,10 @@ export async function welt({ base = "" } = {}) {
   W.person = async (did, name, game) => {
     const p = { did, uid: "d" + did, name, game, ses: "s".repeat(20) + did };
     await W.sql(`INSERT INTO users (id, name, avatar, created, seen) VALUES (?, ?, ?, ?, ?)`, p.uid, name, did + "/" + "ab".repeat(16), Date.now() - 30 * DAY, Date.now());
+    await W.sql("CREATE TABLE IF NOT EXISTS access_rules(uid TEXT PRIMARY KEY, config TEXT NOT NULL, rev INTEGER NOT NULL)");
+    await W.sql("CREATE TABLE IF NOT EXISTS sim_access_role(uid TEXT PRIMARY KEY,until_ms INTEGER NOT NULL)");
+    await W.sql("INSERT INTO access_rules(uid,config,rev) VALUES (?, ?, 1)",p.uid,'{"flags":{}}');
+    await W.sql("INSERT INTO sim_access_role(uid,until_ms) VALUES (?, ?)",p.uid,Date.now()+1000);
     await W.sql(`INSERT INTO sessions (th, uid, created, expires) VALUES (?, ?, ?, ?)`, await sha256(p.ses), p.uid, Date.now(), Date.now() + 180 * DAY);
     const link = async () => { const l = (await W.must("/api/client/link/start", { as: "", body: { v: 2 } })).j; await W.must("/api/client/link/approve", { who: p, body: { code: l.code, k: new URL(l.url).searchParams.get("k") } }); return l; };
     const l = await link(); p.tok = (await W.must("/api/client/link/poll", { as: "", body: { code: l.code, secret: l.secret, label: "PC von " + name } })).j.token;
