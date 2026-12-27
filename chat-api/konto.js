@@ -77,6 +77,7 @@ export const OWN = {
   client_wars: "region month game_uid club week at out", client_war_clubs: "region club name at", client_badges: "data",
   client_people: "bio vis show updated hidden ban face", client_faces: "id", client_media: "id kind type size at state why", client_social: "code presence seen", client_chat: "room at body hidden", client_chat_seen: "room id",
   client_reports: "target at reason note done", client_help: "at via version lang question report findings answer ok", client_remind: "region game_uid k at title text sent", client_remind_user: "lang t seen fail",
+  access_rules: "config rev", sim_access_role: "until_ms",
   st_status: "capture simdata rewards srv ver t", st_claims: "mh srv kind t state pts why", st_ledger: "srv k pts t src mh note first", bot_links: "linked compare t", bot_rank: "joined t",
   com_posts: "id created kind mode ver title body heads team n_com n_sug hidden solved", com_comments: "target created body hidden", com_sugs: "post created body heads team hidden",
   com_reports: "target created reason note done", com_seen: "t"

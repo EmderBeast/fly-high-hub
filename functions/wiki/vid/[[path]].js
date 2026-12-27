@@ -22,7 +22,19 @@ const headers = (type, size, etag, from) => {
   return h;
 };
 
-export async function onRequest({ request, env }) {
+import {videoAllowed} from "../../../chat-api/video-access.js";
+import {active} from "../../../chat-api/access.js";
+export async function onRequest({request,env}) {
+  const url=new URL(request.url);
+  if(!active(env,request) || /\.(?:jpg|jpeg|webp|png)$/i.test(url.pathname))return serve({request,env});
+  if(!(url.searchParams.get("sync")==="1" && env.VIDEOS && /\.(mp4|ts|m3u8)$/i.test(url.pathname)) && !await videoAllowed(request,env))
+    return none(403,{"Cache-Control":"private, no-store"});
+  const res=await serve({request,env});
+  const h=new Headers(res.headers);
+  h.set("Cache-Control","private, no-store");h.set("Vary","Cookie, Range");
+  return new Response(res.body,{status:res.status,headers:h});
+}
+async function serve({ request, env }) {
   const url = new URL(request.url);
   let key; try { key = decodeURIComponent(url.pathname).replace(/^\/wiki\/vid\//, ""); } catch (e) { return none(404, { "Cache-Control": "no-store" }); }   // z. B. "%zz"
   const type = TYPE[key.split(".").pop().toLowerCase()];

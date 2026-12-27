@@ -1,3 +1,5 @@
+import {recordRoles} from "../../../chat-api/video-access.js";
+import {discordAccess} from "../../../chat-api/access-rules.js";
 // Testliste und Belohnungen für Mitschnitte, Teil für den Discord-Bot (17.12.2026). Erklärung und Tabellen: ../client/tests.js.
 // Der Bot prüft die Uploads selbst (client/tests/scan.cjs läuft bei ihm, hier wäre es zu viel Rechenzeit) und meldet das Ergebnis.
 // Nur der Bot (wie /api/bot: Authorization: Bot <Discord-Bot-Token> oder Bearer <HFH_BOT_KEY>):
@@ -97,6 +99,7 @@ export async function onRequest({ request: req, env }) {
     const named = c => ({ k: c.k, name: L.by.has(c.k) ? `${L.by.get(c.k).nm}: ${L.by.get(c.k).ti}` : c.k, pts: c.pts, first: c.first });
     if (req.method === "GET") {
       const op = q.get("op") || "";
+      if (op === "access") return json(await discordAccess(db,q.get("after") || ""));
       if (op === "queue") return json({ items: await queue(db, L, verifyOn(env)) });
       if (op === "pending" && q.get("every")) {   // Neubewertung (22.12.2026): jedes Match mit Belegen, auch entschiedene; seitenweise ab since
         const rs = await db.prepare(`SELECT s.id, s.t, s.kind, p.srv, json_group_array(p.k) AS keys FROM st_proofs p CROSS JOIN client_simdata s ON s.id = p.sid
@@ -130,6 +133,7 @@ export async function onRequest({ request: req, env }) {
     if (req.method === "POST") {
       let b; try { b = await readJson(req, 400000); } catch (e) { return badBody(e); }
       if (b.op !== "checks" && JSON.stringify(b).length > 60000) return err("too_big", 413);
+      if (b.op === "access_roles") return await recordRoles(db,b.ids) ? json({ok:true}) : err("bad_roles");
       if (b.op === "noted") {
         await db.prepare(`UPDATE st_notes SET posted = ? WHERE id = ?`).bind(Date.now(), Math.floor(+b.id || 0)).run();
         return json({ ok: true });
