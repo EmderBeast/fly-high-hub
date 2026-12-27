@@ -143,7 +143,7 @@ export async function saveBeat(db, { lost, ...s }, now = Date.now()) {
 }
 
 // ---------- Fehler der Dienste ----------
-const GROUPS = new Set(["acct", "bot", "bot/alive", "bot/help", "bot/remind", "bot/tests", "bot/wars", "cap", "chat", "client", "client/board", "client/chat", "client/duel",
+const GROUPS = new Set(["acct", "bot", "bot/alive", "bot/help", "bot/remind", "bot/tests", "bot/wars", "cap", "chat", "client", "client/access", "client/board", "client/chat", "client/duel",
   "client/feedback", "client/help", "client/people", "client/remind", "client/review", "client/seen", "client/simdata", "client/social", "client/tests", "client/wars",
   "client/youtube", "com", "csp", "share", "stats", "status"]);
 // feste Liste statt der Adresse selbst: in Adressen stehen Kennungen von Teams, Matches und Personen
