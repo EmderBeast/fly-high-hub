@@ -35,7 +35,7 @@ window.addEventListener('load',mk);
 window.addEventListener('storage',function(e){if(e.key===K)apply(e.newValue==='1')});
 })();
 </script><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1"><style>:root{color-scheme:light}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style><!-- peak-lader: von tools/peak-schlank.py aus tools/peak/lader.js eingesetzt -->
-<link rel="preload" as="style" href="/fonts/fonts.css"><link rel="preload" as="script" href="../wiki/lib/release.js"><link rel="preload" as="script" href="../wiki/lib/relorder.js"><link rel="preload" as="style" href="/hub/portrait.css?v=2"><link rel="preload" as="script" href="/hub/portrait.js?v=2"><link rel="preload" as="script" href="/hub/teamtested.js?v=1"><link rel="preload" as="script" href="/hub/wache.js?v=3"><link rel="preload" as="script" href="/hub/klar.js?v=1"><link rel="preload" as="script" href="peak-mem-img.js"><link rel="preload" as="script" href="data/raw.e04387ab4b.js"><link rel="preload" as="script" href="data/meta.b971013a6b.js"><link rel="preload" as="style" href="peak-ui.css"><link rel="preload" as="script" href="peak-i18n-ui.js"><link rel="preload" as="script" href="peak-subs.js"><link rel="preload" as="script" href="peak-faces.js"><link rel="preload" as="script" href="peak-art.js"><link rel="preload" as="style" href="peak-lineup.css"><link rel="preload" as="script" href="peak-lineup.js"><link rel="preload" as="style" href="peak-bench.css"><link rel="preload" as="style" href="peak-team.css"><link rel="preload" as="script" href="peak-bench.js"><link rel="preload" as="script" href="peak-inv-i18n.js"><link rel="preload" as="script" href="peak-prof.js"><link rel="preload" as="script" href="peak-points.js"><link rel="preload" as="script" href="peak-choice.js"><link rel="preload" as="script" href="/hub/genau.js?v=2"><link rel="preload" as="script" href="peak-genau.js"><link rel="preload" as="style" href="peak-mobile.css"><link rel="preload" as="script" href="peak-bnav.js"><link rel="preload" as="script" href="peak-drag.js?v=1"><link rel="preload" as="script" href="peak-gear.js?v=3">
+<link rel="preload" as="style" href="/fonts/fonts.css"><link rel="preload" as="script" href="../wiki/lib/release.js"><link rel="preload" as="script" href="../wiki/lib/relorder.js"><link rel="preload" as="style" href="/hub/portrait.css?v=2"><link rel="preload" as="script" href="/hub/portrait.js?v=2"><link rel="preload" as="script" href="/hub/teamtested.js?v=1"><link rel="preload" as="script" href="/hub/wache.js?v=3"><link rel="preload" as="script" href="/hub/klar.js?v=1"><link rel="preload" as="script" href="peak-mem-img.js"><link rel="preload" as="script" href="data/raw.e04387ab4b.js"><link rel="preload" as="script" href="data/meta.11371ff89a.js"><link rel="preload" as="style" href="peak-ui.css"><link rel="preload" as="script" href="peak-i18n-ui.js"><link rel="preload" as="script" href="peak-subs.js"><link rel="preload" as="script" href="peak-faces.js"><link rel="preload" as="script" href="peak-art.js"><link rel="preload" as="style" href="peak-lineup.css"><link rel="preload" as="script" href="peak-lineup.js"><link rel="preload" as="style" href="peak-bench.css"><link rel="preload" as="style" href="peak-team.css"><link rel="preload" as="script" href="peak-bench.js"><link rel="preload" as="script" href="peak-inv-i18n.js"><link rel="preload" as="script" href="peak-prof.js"><link rel="preload" as="script" href="peak-points.js"><link rel="preload" as="script" href="peak-choice.js"><link rel="preload" as="script" href="/hub/genau.js?v=2"><link rel="preload" as="script" href="peak-genau.js"><link rel="preload" as="style" href="peak-mobile.css"><link rel="preload" as="script" href="peak-bnav.js"><link rel="preload" as="script" href="peak-drag.js?v=1"><link rel="preload" as="script" href="peak-gear.js?v=3">
 <script>/* Peak-Lader (23.12.2026): Die Seite lädt in Teilen. Quelle: tools/peak/lader.js, eingesetzt von tools/peak-schlank.py; hier nichts ändern.
  * Zuerst kommt nur, was der erste Blick braucht. Die Dateien der anderen Ansichten (TEILE) kommen mit ihrer Ansicht oder ihrem Knopf und,
  * wenn das Netz still ist, nacheinander im Leerlauf: so sind sie beim Tippen schon da und auch ohne Netz (sw.js merkt sich jede geladene
@@ -2564,7 +2564,7 @@ HFH.COUNTERS = {receive: 'quick', quick: 'block', block: 'power', power: 'receiv
 //   rotateAll, sfBondNext, wsBondStay, m215201Left, yaEffOpp (with oppUlts), bbBondOne, pcInspStay, leR2Stay. Eleven second halves of memories:
 //   m235801Set, m221311Ult, m235902Str, m231201Tempo, m245101Two, m235003Pers, m235202Fire, m232707Low, m222606Wall, m215304Next,
 //   m225305Debuff. m241303Quick stays off, it is only in the game table. What each one says stands at its switch in HFH.defaultCC.
-HFH.CALIB = 55;
+HFH.CALIB = 56;
 HFH.RALLY_BREAK_OLD = 8.85; // the pause up to 4.63.317 (fast device, the PC of the old captures)
 HFH.calibCC = () => ({
   time: {touch: 1.24, skill: 0, ult: 0, rallyBreak: 10.6, breakSpread: 4, start: 5.5, oppBlock: true, lastDig: true},
@@ -2890,11 +2890,7 @@ HFH.defaultCC = () => ({
   training: true,             // training stats from the game files (HFH.TRAIN, 4.63.100); SP cards without data keep the estimate HFH.TRAINING
   maxSubs: 4,
   autoSwitchPct: 30,          // Auto-Wechsel (the game's Auto Switch): a player on the court is replaced below this share of his max stamina (%)
-  rotateOnSideOut: true,      // the one rotation after a lost first point comes at the side-out (friend, 03.11.2026), not at once
-  subBehindLiberoOtherRole: false, // a sub of another role than the libero's for the player behind him also stays behind (to 4.50)
-  subBehindLibero: true,      // a player subbed in for the one the libero stands in for takes over the spot behind the libero
-                              // and only comes on when the libero has to leave (front row or position 1; in the CC at most one
-                              // rotation, so as good as never). the tester, 02.11.2026; up to 4.36.2 he came on at once.
+  rotateOnSideOut: true,      // legacy mode without rotateAll: rotate on regaining service
   liberoSlotFirst: 'rec',     // two players of the libero's role at the back (5 and 6): he takes the one with the lower Receive ('rec', seen in the game,
                               // 05.11.2026) or the one on position '5' / '6' (up to 4.55: '5')
   qualityMult: {PERFECT: 1.2, NORMAL: 1, BAD: 0.8}, // serve timing (JP guide)
@@ -3081,6 +3077,8 @@ HFH.migrateCC = cc => {
   // CALIB 55 (4.63.327): ten rules and eleven second halves of memories that the captures of Global and Japan show
   if (v < 55) for (const k of ['perfectReal', 'freeNoCatch', 'rotateAll', 'sfBondNext', 'wsBondStay', 'm215201Left', 'yaEffOpp', 'bbBondOne', 'pcInspStay', 'leR2Stay',
     'm235801Set', 'm221311Ult', 'm235902Str', 'm231201Tempo', 'm245101Two', 'm235003Pers', 'm235202Fire', 'm232707Low', 'm222606Wall', 'm215304Next', 'm225305Debuff']) cc[k] = true;
+  // CALIB 56: a substitution behind the libero no longer depends on the incoming role.
+  delete cc.subBehindLiberoOtherRole; delete cc.subBehindLibero;
   cc.calib = HFH.CALIB;
   return cc;
 };
@@ -3439,7 +3437,7 @@ class Sim {
     // 02.11.2026); on any other spot he has to leave and the player behind him comes on
     if (li.onCourt) {
       const rep = this.players.find(p => p.replaced);
-      const ok = rep && [5, 6].includes(li.slot) && (rep.role === role || this.cc.subBehindLibero !== false);
+      const ok = rep && [5, 6].includes(li.slot);
       if (ok) return;
       if (rep) this.liberoOut(li, rep); else { li.onCourt = false; li.slot = null; }
     }
@@ -4487,14 +4485,9 @@ class Sim {
         this.L(`Wechsel: Libero ${inn.short} für Libero ${out.short}`);
         continue;
       }
-      // the libero may currently stand in for `out`: in the game the new player only takes over the spot behind the libero
-      // and comes on when the libero has to leave (test, 02.11.2026); with subBehindLibero false he comes on at once (up to 4.36.2)
-      let slot = out.slot;
-      // only a player of the libero's role stays behind him; one of another role comes on at once and the libero leaves
-      // (your Video2, 02.11.2026: Tanaka (WS) for Onagawa (OP, libero for OP) played on position 5 at 0:1, before the
-      // rotation). subBehindLiberoOtherRole: he stays behind too (4.36.3 to 4.50)
-      const sameRole = inn.role === (this.team.liberoFor || 'MB') || !!this.cc.subBehindLiberoOtherRole;
-      if (out.replaced && this.cc.subBehindLibero !== false && sameRole) {
+      // The substitute inherits the covered place, not the libero's place on court.
+      // Even a different role waits for liberoOut at the next front-row rotation.
+      if (out.replaced) {
         const li = this.libero;
         out.replaced = false; out.onCourt = false; out.slot = null; out.subbedOut = true;
         inn.replaced = true; inn.onCourt = false; inn.slot = li.slot; inn.behindLibero = true; inn.subFor = out; inn.homeSlot = out.homeSlot;
@@ -4502,8 +4495,8 @@ class Sim {
         this.L(`Wechsel: ${inn.short} für ${out.short}, bleibt aber hinter Libero ${li.short} (Position ${li.slot})`);
         continue;
       }
-      if (out.replaced) { const li = this.libero; slot = li.slot; li.onCourt = false; li.slot = null; out.replaced = false; }
-      else if (!out.onCourt) continue;
+      if (!out.onCourt) continue;
+      const slot = out.slot;
       out.onCourt = false; out.slot = null; out.subbedOut = true;
       inn.slot = slot; inn.homeSlot = out.homeSlot; inn.onCourt = true; inn.everOnCourt = true; inn.firstEntry = !inn.wasIn; inn.wasIn = true;
       this.subsUsed++; this.subsDone.add(s); ins.push({inn, out});
@@ -5880,7 +5873,7 @@ HFH.regionData = function (D, team, cc) {
 })(typeof window !== 'undefined' ? window : globalThis);
 
 /* changelog.js */
-(typeof window !== 'undefined' ? window : globalThis).HFH.VERSION = '4.63.327';
+(typeof window !== 'undefined' ? window : globalThis).HFH.VERSION = '4.63.328';
 
 /* kits_core.js */
 /* HFH Simulator – hand-written kits (core team, part 1). */
@@ -11325,7 +11318,7 @@ HFH.pvpSeries = function (D, teamA, teamB, n, rules, seed0) {
 };
 })(typeof window !== 'undefined' ? window : globalThis);
 </script>
-<script src="data/raw.e04387ab4b.js"></script><script src="data/meta.b971013a6b.js"></script>
+<script src="data/raw.e04387ab4b.js"></script><script src="data/meta.11371ff89a.js"></script>
 <script>/* Peak Challenge – languages (11.11.2026; French, Spanish and Portuguese 12.11.2026, the same five as the CC-Simulator). The page is written in German; HFH.peakI18n(root, lang) replaces the German texts
  * of the drawn page (text nodes and the attributes aria-label, title, placeholder) like the CC-Simulator's i18n. Exact texts first,
  * then patterns with numbers and names. Elements marked data-noi18n are left alone. */

@@ -214,7 +214,8 @@ if ((D.cc.teams || []).length) {
 
   // Noch einmal gerechnet, ohne die Abkürzungen aus me/sparen.js: je Boss jedes Team mit jeder Verteilung des Ersatzes, die Verluste malgenommen (bei n Fehlenden hoch ers[n-1],
   // wo Paare gemessen sind, mit ihnen: jede Teilmenge der Fehlenden einzeln zusammengezählt, die teuerste zählt, und dafür jede Verteilung, die noch besser sein kann als die beste bisher)
-  const hoch = D.cc.ers || [1], sk = D.cc.skala.gl, listen = [...D.cc.gl.map(x => [x, 1]), ...D.cc.jp.map(x => [x, 0])].filter(x => x[0][1] !== 'L').map(([x, hier]) => ({ ids: [...new Set([...x[5], ...x[6], x[7], ...(x[10] || [])].filter(Boolean))], hier, v: o => hier ? Math.min(100, (x[9][o] || 0) * sk[o]) : (x[9][o] || 0) * sk[o] * top[o] }));
+  // Per-boss scores may come from different lineups. Only count the weeks played by these exact starters and substitutes.
+  const hoch = D.cc.ers || [1], sk = D.cc.skala.gl, listen = [...D.cc.gl.map(x => [x, 1]), ...D.cc.jp.map(x => [x, 0])].filter(x => x[0][1] !== 'L').map(([x, hier]) => ({ ids: [...new Set([...x[5], ...x[6], x[7], ...(x[10] || [])].filter(Boolean))], hier, v: o => !Array.from(x[11] || String(x[4] || '').slice(0, 1)).includes(o) ? 0 : hier ? Math.min(100, (x[9][o] || 0) * sk[o]) : (x[9][o] || 0) * sk[o] * top[o] }));
   const inHier = new Set(listen.filter(l => l.hier).flatMap(l => l.ids).concat(D.peak.def.concat(D.peak.atk).filter(t => t.g === 1).flatMap(t => [...t.s, ...(t.e || []), ...(t.bench || []), t.li])));
   // Teams mit kommenden Karten (n = wie viel jede davon ausmacht) sind hochgerechnet (v), gemessen ist weniger (r). Der Aufschlag gehört anteilig den neuen Karten, die man hat. Ohne eine
   // einzige neue zählt das Team nicht

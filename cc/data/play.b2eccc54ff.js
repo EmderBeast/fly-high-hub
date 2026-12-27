@@ -1982,7 +1982,7 @@ function openSubs() {
     const bench = sim.players.filter(p => !p.onCourt && !p.replaced && !p.isLibero && p.role !== 'Li' && !p.pinchOut && !M.subQueue.some(q => q.in === p.id));
     openSheet(`<div class="sh-head"><b>Wechsel</b><span>noch ${Math.max(0, left)} von ${sim.cc.maxSubs}</span><button class="pbtn ghost" id="shX">Schließen</button></div>
       <p class="hint">Wer raus soll, dann wer reinkommt. Der Wechsel passiert nach der laufenden Rallye.</p>
-      ${rep && sim.cc.subBehindLibero !== false ? `<p class="hint">${esc(rep.short)} wird vom Libero vertreten. Wer für ihn reinkommt, bleibt hinter dem Libero, bis der auf Position 4 oder 1 muss.</p>` : ''}
+      ${rep ? `<p class="hint">${esc(rep.short)} wird vom Libero vertreten. Wer für ihn reinkommt, wartet auf Position 6 und 5 hinter dem Libero und spielt erst ab Position 4.</p>` : ''}
       <div class="sh-cols"><div><span class="pl-lab">Raus</span>${outs.map(p => `<button class="pcard sm ${st.out === p.id ? 'on' : ''}" data-o="${p.id}" style="--rc:${ROLE_COL[p.role]}"><b>${esc(p.short)}</b><span>${p.replaced ? 'durch Libero ersetzt' : 'Pos ' + p.slot} · Ausdauer ${Math.round(p.stamina)}</span></button>`).join('')}</div>
       <div><span class="pl-lab">Rein</span>${bench.map(p => `<button class="pcard sm ${st.in === p.id ? 'on' : ''}" data-i="${p.id}" style="--rc:${ROLE_COL[p.role]}"><b>${esc(p.short)}</b><span>${p.role} · Ausdauer ${Math.round(p.stamina)}</span></button>`).join('') || '<p class="hint">Keine Bankspieler frei.</p>'}</div></div>
       ${M.subQueue.length ? `<p class="hint">Geplant: ${M.subQueue.map(q => `${esc(P(q.in).short)} für ${esc(P(q.out).short)}`).join(', ')}</p>` : ''}

@@ -47,7 +47,7 @@ ${neu ? `Vor den neuen Regeln gemessen (Simulator ${neu.ver}: Global ${spanne("g
 Quelle: Tab "Beste Teams" im CC-Simulator. Je gegnerischer Specialty ein eigenes Team, getrennt für Global (nur Charaktere, die es dort gibt) und JP (alle).
 Konter-Zyklus: Power schlägt Receive, Block schlägt Power, Receive schlägt Quick, Quick schlägt Block. Die Specialty des Gegners wechselt im CC, also vor dem Match das passende Team wählen.
 Score = Durchschnitt des Simulators (in Mio.), alle Charaktere voll ausgebaut (Lv 80, Skills max, Memory Lv 5, Potentials wie im Potential-Guide).
-Spalten: Spieler · Einsatz · Anteil am Score · Memory · "ohne ihn" = Score-Verlust, wenn man ihn durch den besten Ersatz (in Klammern) tauscht.
+Spalten: Spieler · Einsatz · Anteil am Score · Memory · "ohne ihn" = Score-Änderung, wenn man ihn durch den besten Ersatz (in Klammern) tauscht.
 Genaue Aufstellung, Wechsel, Potentials und Coach stehen im Simulator, dorthin verweisen.
 `;
   for (const [key, label] of Object.entries(LABEL)) {
@@ -55,7 +55,7 @@ Genaue Aufstellung, Wechsel, Potentials und Coach stehen im Simulator, dorthin v
     teams += `\n## ${label} – ${de(t.score)} Mio., eigene Specialty ${t.spec}\n`;
     for (const r of t.rows) {
       const role = Array.isArray(r.r) ? r.r[0] : r.r || "";
-      teams += `- ${r.n}: ${role}${r.s == null ? "" : ` · ${de(r.s)} % vom Score`}${r.mem ? ` · Memory: ${r.mem}` : ""}${r.c == null ? "" : ` · ohne ihn ${pct(r.c)}${r.a ? ` (Ersatz ${r.a})` : ""}`}\n`;
+      teams += `- ${r.n}: ${role}${r.s == null ? "" : ` · ${de(r.s)} % vom Score`}${r.mem ? ` · Memory: ${r.mem}` : ""}${r.c == null ? "" : ` · ohne ihn ${de(r.c)} %${r.a ? ` (Ersatz ${r.a})` : ""}`}\n`;
     }
   }
 

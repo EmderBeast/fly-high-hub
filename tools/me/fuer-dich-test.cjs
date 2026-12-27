@@ -63,7 +63,10 @@ global.window = {}; eval(fs.readFileSync(path.join(ROOT, 'me', 'data.js'), 'utf8
     const keine = await auf(hier); ok(!await keine.f.locator('.jpnur').count(), 'nur Global-Karten: kein Hinweis'); await keine.c.close(); }
   // Der Libero der Bestteams und ein paar SP- und UR-Karten fehlen, so dass gegen Power mindestens zwei Ersatzspieler auf dem Feld stehen: Sie bringen ihre eigene Ausrüstung mit
   { const P = D.cc.teams.find(t => t.q === 'b_g_p'), teuer = hier.filter(id => id !== P.li && id !== P.m && /SP|UR/.test(D.cards[id][1])); let w = 5, O, u, t, weg; const zuf = n => (w = (w * 48271) % 2147483647) % n;
-    for (let i = 0; i < 400 && !(t && (t.ers || []).length > 1 && t.ers.some(e => e[0] === P.li && e[1])); i++) { weg = [P.li, ...Array.from({ length: 3 + i % 8 }, () => teuer[zuf(teuer.length)])]; O = hier.filter(id => !weg.includes(id)); u = S.overview(D, 'gl', new Set(O)).cc; t = u.best.boss.p; }
+    // The strongest CC and Peak lineups change independently. Require real replacements in both Peak teams as well.
+    let sample;
+    for (let i = 0; i < 400 && !(t && (t.ers || []).length > 1 && t.ers.some(e => e[0] === P.li && e[1]) &&
+        sample.def.best.ers.length && sample.atk.best.ers.length); i++) { weg = [P.li, ...Array.from({ length: 3 + i % 8 }, () => teuer[zuf(teuer.length)])]; O = hier.filter(id => !weg.includes(id)); sample = S.overview(D, 'gl', new Set(O)); u = sample.cc; t = u.best.boss.p; }
     const x = await auf(O);
     await x.f.click('#ccBest [data-boss=p]'); const text = (await x.f.locator('#ccBest').innerText()).replace(/\s+/g, ' '), zu = new Map(t.ers.map(e => [e[0], e[1]]));
     ok(zu.size > 0 && [...zu].every(([a, z]) => text.includes(z ? `${nm(z)} for ${nm(a)} (costs` : `nobody for ${nm(a)}`)) && text.includes(`${Math.round(u.base * 10) / 10}%`) && /vs Power in the CC simulator/.test(text), `ohne ${[...new Set(weg)].map(nm).join(', ')}: ${u.base.toFixed(1)} %, und die Seite sagt, wer dafür spielt (${[...zu].map(([a, z]) => (z ? nm(z) : 'niemand') + ' für ' + nm(a)).join(', ')})`);
