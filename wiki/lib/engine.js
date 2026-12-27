@@ -198,7 +198,7 @@ HFH.COUNTERS = {receive: 'quick', quick: 'block', block: 'power', power: 'receiv
 //   rotateAll, sfBondNext, wsBondStay, m215201Left, yaEffOpp (with oppUlts), bbBondOne, pcInspStay, leR2Stay. Eleven second halves of memories:
 //   m235801Set, m221311Ult, m235902Str, m231201Tempo, m245101Two, m235003Pers, m235202Fire, m232707Low, m222606Wall, m215304Next,
 //   m225305Debuff. m241303Quick stays off, it is only in the game table. What each one says stands at its switch in HFH.defaultCC.
-HFH.CALIB = 55;
+HFH.CALIB = 56;
 HFH.RALLY_BREAK_OLD = 8.85; // the pause up to 4.63.317 (fast device, the PC of the old captures)
 HFH.calibCC = () => ({
   time: {touch: 1.24, skill: 0, ult: 0, rallyBreak: 10.6, breakSpread: 4, start: 5.5, oppBlock: true, lastDig: true},
@@ -524,11 +524,7 @@ HFH.defaultCC = () => ({
   training: true,             // training stats from the game files (HFH.TRAIN, 4.63.100); SP cards without data keep the estimate HFH.TRAINING
   maxSubs: 4,
   autoSwitchPct: 30,          // Auto-Wechsel (the game's Auto Switch): a player on the court is replaced below this share of his max stamina (%)
-  rotateOnSideOut: true,      // the one rotation after a lost first point comes at the side-out (friend, 03.11.2026), not at once
-  subBehindLiberoOtherRole: false, // a sub of another role than the libero's for the player behind him also stays behind (to 4.50)
-  subBehindLibero: true,      // a player subbed in for the one the libero stands in for takes over the spot behind the libero
-                              // and only comes on when the libero has to leave (front row or position 1; in the CC at most one
-                              // rotation, so as good as never). the tester, 02.11.2026; up to 4.36.2 he came on at once.
+  rotateOnSideOut: true,      // legacy mode without rotateAll: rotate on regaining service
   liberoSlotFirst: 'rec',     // two players of the libero's role at the back (5 and 6): he takes the one with the lower Receive ('rec', seen in the game,
                               // 05.11.2026) or the one on position '5' / '6' (up to 4.55: '5')
   qualityMult: {PERFECT: 1.2, NORMAL: 1, BAD: 0.8}, // serve timing (JP guide)
@@ -715,6 +711,8 @@ HFH.migrateCC = cc => {
   // CALIB 55 (4.63.327): ten rules and eleven second halves of memories that the captures of Global and Japan show
   if (v < 55) for (const k of ['perfectReal', 'freeNoCatch', 'rotateAll', 'sfBondNext', 'wsBondStay', 'm215201Left', 'yaEffOpp', 'bbBondOne', 'pcInspStay', 'leR2Stay',
     'm235801Set', 'm221311Ult', 'm235902Str', 'm231201Tempo', 'm245101Two', 'm235003Pers', 'm235202Fire', 'm232707Low', 'm222606Wall', 'm215304Next', 'm225305Debuff']) cc[k] = true;
+  // CALIB 56: a substitution behind the libero no longer depends on the incoming role.
+  delete cc.subBehindLiberoOtherRole; delete cc.subBehindLibero;
   cc.calib = HFH.CALIB;
   return cc;
 };
@@ -1073,7 +1071,7 @@ class Sim {
     // 02.11.2026); on any other spot he has to leave and the player behind him comes on
     if (li.onCourt) {
       const rep = this.players.find(p => p.replaced);
-      const ok = rep && [5, 6].includes(li.slot) && (rep.role === role || this.cc.subBehindLibero !== false);
+      const ok = rep && [5, 6].includes(li.slot);
       if (ok) return;
       if (rep) this.liberoOut(li, rep); else { li.onCourt = false; li.slot = null; }
     }
@@ -2121,14 +2119,9 @@ class Sim {
         this.L(`Wechsel: Libero ${inn.short} für Libero ${out.short}`);
         continue;
       }
-      // the libero may currently stand in for `out`: in the game the new player only takes over the spot behind the libero
-      // and comes on when the libero has to leave (test, 02.11.2026); with subBehindLibero false he comes on at once (up to 4.36.2)
-      let slot = out.slot;
-      // only a player of the libero's role stays behind him; one of another role comes on at once and the libero leaves
-      // (your Video2, 02.11.2026: Tanaka (WS) for Onagawa (OP, libero for OP) played on position 5 at 0:1, before the
-      // rotation). subBehindLiberoOtherRole: he stays behind too (4.36.3 to 4.50)
-      const sameRole = inn.role === (this.team.liberoFor || 'MB') || !!this.cc.subBehindLiberoOtherRole;
-      if (out.replaced && this.cc.subBehindLibero !== false && sameRole) {
+      // The substitute inherits the covered place, not the libero's place on court.
+      // Even a different role waits for liberoOut at the next front-row rotation.
+      if (out.replaced) {
         const li = this.libero;
         out.replaced = false; out.onCourt = false; out.slot = null; out.subbedOut = true;
         inn.replaced = true; inn.onCourt = false; inn.slot = li.slot; inn.behindLibero = true; inn.subFor = out; inn.homeSlot = out.homeSlot;
@@ -2136,8 +2129,8 @@ class Sim {
         this.L(`Wechsel: ${inn.short} für ${out.short}, bleibt aber hinter Libero ${li.short} (Position ${li.slot})`);
         continue;
       }
-      if (out.replaced) { const li = this.libero; slot = li.slot; li.onCourt = false; li.slot = null; out.replaced = false; }
-      else if (!out.onCourt) continue;
+      if (!out.onCourt) continue;
+      const slot = out.slot;
       out.onCourt = false; out.slot = null; out.subbedOut = true;
       inn.slot = slot; inn.homeSlot = out.homeSlot; inn.onCourt = true; inn.everOnCourt = true; inn.firstEntry = !inn.wasIn; inn.wasIn = true;
       this.subsUsed++; this.subsDone.add(s); ins.push({inn, out});

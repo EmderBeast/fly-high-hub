@@ -1008,6 +1008,13 @@ export function searchWiki(DATA, query, max = 5, now = new Date()) {
     if (!vsSpec && !rival && boss) want("Club Contest opponent school of the week", 40);
   }
   // Wer die Überschrift eines Eintrags eintippt, meint diesen Eintrag
+  // Bei kopierten Überschriften zählt die genaue Fassung.
+  const copied = String(query).slice(0, 600).trim();
+  if (/\|\s*Lv\d+\s*\|/i.test(copied)) {
+    const name = norm(copied.split("|")[0].trim().replace(/\s+(?:SP|UR|SSR|SR|R)$/i, ""));
+    const card = H.chunks.find(c => c.kind === "player" && norm(c.title) === name);
+    if (card) want(card.title, 300, true);
+  }
   if (toks.length > 4) { let own = null; for (const c of H.chunks) if (c._own && c._own.length > (own ? own._own.length : 24) && q.includes(c._own)) own = c; if (own) want(own.title, 200, true); }
   // "best Karasuno setter", "top Nekoma players": erst die Schule mit allen Spielern, dann die Ranglisten und ihre Karten, keine Regeln und keine Kollektionen ("KARASUNO's Setter")
   const topOf = !team && mates.length > 0 && WHOQ.test(q) && (BESTQ.test(q) || RANKQ.test(q));
@@ -1143,7 +1150,14 @@ export function searchWiki(DATA, query, max = 5, now = new Date()) {
     if (lead.has(ci)) first.add(c);
     if (c.kind === "help" && /\b(where|wo)\b/.test(q) && toks.some((t) => !/^(how|use|page)$/.test(t) && c._tt.has(t))) sc += 8;
     // Ein Team mit mehreren genannten Spielern: die Teams, in denen sie zusammen stehen
-    if (several && !topic.length && TEAMW.test(q) && /^(cc-team|peak-team|tiertest)$/.test(c.kind) && asked.every((a) => (meant.get(a).length ? meant.get(a) : H._cards.filter((p) => p.who.includes(a))).some((p) => txt.includes(norm(p.title))))) sc += c.kind === "tiertest" ? 14 : 24;
+    if (several && !topic.length && TEAMW.test(q) && /^(cc-team|peak-team|tiertest)$/.test(c.kind) && asked.every((a) => (meant.get(a).length ? meant.get(a) : H._cards.filter((p) => p.who.includes(a))).some((p) => txt.includes(norm(p.title))))) {
+      sc += c.kind === "tiertest" ? 14 : 24;
+      // Bei Gleichstand zuerst das Team, in dem der zuerst genannte Spieler startet.
+      if (c.kind === "cc-team") {
+        const starters = words(c.text.split("\n").filter(l => /^Pos \d+ ·/.test(l)).join(" "));
+        if (starters.includes(asked[0])) sc += 0.25;
+      }
+    }
     if (plain && c._who && own(c)) { sc += own(c); if (cards.size) first.add(c); }
     if (best.has(ci)) sc += best.get(ci);
     // Geprüfte Regeln (Einträge "Checked rule: …") sind genau für solche Fragen geschrieben: passt der größere Teil der Wörter, stehen sie vorn.
@@ -1207,14 +1221,33 @@ export function searchWiki(DATA, query, max = 5, now = new Date()) {
   if (also.length && asked.length > 2 && !first.has(res[0][1]) && !memVs && !TEAMW.test(q)) { const l = asked.map((a) => res.find((x) => side(x) === a && isOne(baseTitle(x[1].title)))).filter(Boolean).sort((a, b) => res.indexOf(a) - res.indexOf(b)); res.splice(0, res.length, ...l, ...res.filter((x) => !l.includes(x))); }
   // lange Einträge (z. B. die CC-Zeitleiste) dürfen mit c.max mehr Platz haben
   // zusammen höchstens etwa 16 000 Zeichen (die großen Team-Einträge), mindestens ein Treffer
+  if (/^Replacement for /i.test(copied)) {
+    const card = H.chunks.find(c => c.kind === "ersatz" && norm(c.title) === norm(copied));
+    if (card) {
+      const index = res.findIndex(([, c]) => c === card);
+      if (index >= 0) res.splice(index, 1);
+      res.unshift([300, card]);
+    }
+  }
   const out = [], seen = new Map(); let len = 0;
   for (const [, c] of res) {
     if (out.length >= max) break;
     // Lange Videos stehen in Teilen im Wissen (grp = Video): höchstens zwei Teile desselben Videos, sonst verdrängen sie die anderen Einträge
     if (c.grp) { const n = seen.get(c.grp) || 0; if (n >= 2) continue; seen.set(c.grp, n + 1); }
     // Spieler-Einträge ganz (bis ~4400 Zeichen), sonst fehlen bei langen Kits die letzten Potentials (R2, R4 …)
-    const L = c.max || (c.kind === "player" ? 5000 : 3000), s = `### ${c.title}\n${c.text.length > L ? c.text.slice(0, L) + " …" : c.text}`;
-    if (out.length && len + s.length > 16000) break;
+    // Keep the canonical team title for numbered lookups shared by both regions.
+    const title = c.kind === "peak-team" && !/#\s*\d/.test(copied) && /\b(jp|japan)\b/.test(q) && !/\bglobal\b/.test(q)
+      ? c.title.replace(/^Peak meta: (Global .*? team #\d+) and (JP .*? team #\d+)/, "Peak meta: $2 and $1") : c.title;
+    const L = c.max || (c.kind === "player" ? 5000 : 3000), s = `### ${title}\n${c.text.length > L ? c.text.slice(0, L) + " …" : c.text}`;
+    if (out.length && len + s.length > 16000) {
+      // Eine fast vollständige Aufstellung noch bis zum letzten ganzen Absatz zeigen.
+      const end = s.lastIndexOf("\n", 16000 - len - 2 - 2 * out.length);
+      if (c.kind === "cc-team" && end >= 0.8 * s.length) {
+        out.push(s.slice(0, end) + " …");
+        len += end + 2;
+      }
+      break;
+    }
     out.push(s); len += s.length;
   }
   const extra = perhaps && H.chunks.find((c) => c.title.startsWith(perhaps));
