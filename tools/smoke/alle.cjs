@@ -84,6 +84,11 @@ const run = ([f, ...args]) => new Promise(done => {
     console.log([...new Set([...bad, ...tail])].map(l => '       ' + l.slice(0, 300)).join('\n'));
   };
   const queue = list.filter(x => x !== PAGES);
+  // The regional comparison simulates 48 accounts. Run it alone on shared CI runners.
+  if (process.env.CI === 'true') {
+    const index = queue.findIndex(([file]) => file === 'tools/me/jp-skala-test.cjs');
+    if (index >= 0) show(await run(queue.splice(index, 1)[0]));
+  }
   await Promise.all(Array.from({ length: Math.min(JOBS, queue.length) }, async () => { while (queue.length) show(await run(queue.shift())); }));
   if (list.includes(PAGES)) show(await run(PAGES));
   if (skipped.length) console.log(`übersprungen (playwright fehlt): ${skipped.length} Browser-Tests, sie laufen in der GitHub Action: ${skipped.join(', ')}`);

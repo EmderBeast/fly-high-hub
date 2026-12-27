@@ -1,3 +1,4 @@
+import { deny } from "../../chat-api/access.js";
 // Liegt vor jedem Dienst unter /api/ (23.12.2026). Wirft ein Dienst einen Fehler, kommt trotzdem JSON zurück statt Cloudflares
 // HTML-Fehlerseite, und der Fehler steht im Cloudflare-Protokoll. Nötig, weil "return handler(…)" ohne await an einem try/catch
 // im Dienst selbst vorbeigeht. Jede Antwort sagt dem Browser außerdem, dass sie nur das ist, was in content-type steht (_headers gilt hier nicht).
@@ -8,7 +9,7 @@ import { watch, isFull, fullSince, midnight, due } from "../../chat-api/quota.js
 export async function onRequest({ request, env, next, waitUntil, data }) {
   const start = Date.now(); let r, until;
   try { watch(env); } catch (e) { /* zählen darf nie stören */ }
-  try { r = await next(); }
+  try { r = await deny(request, env) || await next(); }
   catch (e) {
     console.log(`[api] ${request.method} ${new URL(request.url).pathname}: ${(e && e.stack) || e}`);
     r = Response.json({ error: "server" }, { status: 500, headers: { "cache-control": "no-store" } }); until = isFull(e) ? midnight() : 0;
