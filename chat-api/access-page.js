@@ -42,3 +42,18 @@ export async function page({request,env,next}) {
   h.delete("content-length"); h.delete("etag"); h.delete("content-encoding");
   return new Response(html.replace("<head>",'<head><script src="/hub/free.js"></script>'),{headers:h});
 }
+
+// The CC and Peak simulators also load these files independently of the guide.
+export async function potentialData({request, env, next}) {
+  if (!active(env, request)) return next();
+  const headers = {"cache-control":"private, no-store", vary:"Cookie, Authorization", "x-content-type-options":"nosniff"};
+  let state;
+  try { state = await access(request, env); }
+  catch { return new Response(null, {status:503, headers}); }
+  const uses = new URL(request.url).pathname.startsWith("/peak/") ? ["peak","pot"] : ["cc","peak","pot"];
+  if (!uses.some(k => state.features?.["hub."+k] ?? state.open)) return new Response(null, {status:403, headers});
+  const file = await next();
+  const h = new Headers(file.headers);
+  for (const [k,v] of Object.entries(headers)) h.set(k,v);
+  return new Response(file.body, {status:file.status, headers:h});
+}

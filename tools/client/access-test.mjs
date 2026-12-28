@@ -22,6 +22,17 @@ assert.equal((await deny(req(),env)).status,403);
 assert.equal((await access(req(cookie),env)).reason,"client");
 raw.exec("INSERT INTO st_status VALUES('a')");
 assert.equal((await access(req(cookie),env)).points,49);
+import {onRequest as ccData} from "../../functions/pot/data.js.js";
+import {onRequest as peakData} from "../../functions/peak/peak-pot-data.js.js";
+const datasets = [[ccData,"pot/data.js"], [peakData,"peak/peak-pot-data.js"]];
+const dataRequest = ([serve,path],headers) => serve({env,request:new Request("https://example.test/"+path+"?v=3",{headers}),next:()=>new Response("recommendations")});
+for (const pair of datasets) {
+  for (const headers of [{},cookie]) {
+    const blocked = await dataRequest(pair, headers);
+    assert.equal(blocked.status,403);
+    assert.equal(await blocked.text(),"");
+  }
+}
 for(const key of ["client.private_global","client.private_jp"]) {
   assert.equal((await access(req(cookie),env)).features[key],false);
   assert.equal((await access(req(),env)).features,undefined);
@@ -29,6 +40,11 @@ for(const key of ["client.private_global","client.private_jp"]) {
 assert.equal((await deny(prod(cookie),live)).status,403);
 assert.equal((await deny(client("1.2.77"),env)).status,403);
 raw.exec("INSERT INTO st_ledger VALUES('a',1)");
+for (const pair of datasets) {
+  const allowed = await dataRequest(pair,cookie);
+  assert.equal(allowed.headers.get("cache-control"),"private, no-store");
+  assert.equal(await allowed.text(),"recommendations");
+}
 assert.equal(await deny(req(cookie),env),null);
 assert.equal(await deny(prod(cookie),live),null);
 for (const version of ["","1.2.76","1.2.75","1.2.77-dev","x","1.2.7"]) assert.equal((await deny(client(version),env)).status,426);

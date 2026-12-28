@@ -23,6 +23,22 @@ const TEAM = { cur: 0, list: [{ name: "Team 1", slots: Object.fromEntries([5902,
   const saved = (p, k) => p.evaluate(k => JSON.parse(localStorage.getItem("hfhtools:" + k)), k), redraw = { "Spieltexte fertig geladen": () => HFHB.gtr(), "Sprache gewechselt": () => HFHB.relang() };
   const done = async (p, good, text) => { await p.waitForTimeout(120); ok(good && !p.errs.length, text + (p.errs.length ? " -> " + [...new Set(p.errs)].join(" | ").slice(0, 200) : "")); await p.close(); };
 
+  for (const [state, modes] of [
+    [{reason:"login"}, []], [{points:49}, []], [{points:50, open:true}, ["cc","peak"]],
+    [{goal:80, points:50}, []], [{features:{"hub.cc":true,"hub.pot":true}}, ["cc"]],
+    [{open:true, features:{"hub.pot":false}}, []], [null, []]
+  ]) {
+    const p = await page("team-builder", "#tab-teambuilder [data-slot]");
+    await p.route("**/api/client/access", r => state ? r.fulfill({json:{active:true,goal:50,open:false,...state}}) : r.abort());
+    await p.locator("#tab-teambuilder [data-cfg]").first().click();
+    const box = p.locator(".hbm [data-recommendations]");
+    await box.locator("a, button").first().waitFor();
+    const hrefs = await box.locator("a").evaluateAll(a => a.map(x => x.getAttribute("href")));
+    const locked = !modes.length && await box.locator("button:disabled").count() === 1;
+    await done(p, hrefs.length === modes.length && modes.every((m,i)=>hrefs[i].startsWith("/#"+m+"/potentials/")) &&
+      (!!modes.length || locked) && (!state?.goal || (await box.innerText()).includes(String(state.goal))) &&
+      await p.locator(".hbm [data-pk=set4]").isEnabled(), "Potential-Empfehlungen "+JSON.stringify(state));
+  }
   for (const [when, f] of Object.entries(redraw)) {
     let p = await page("team-builder", "#tab-teambuilder [data-slot]"); await p.click("[data-tren]"); await p.keyboard.type("Neuer Name"); await draw(p, f);
     await done(p, (await saved(p, "teams")).list[0].name === "Neuer Name" && (await p.locator("#tab-teambuilder [data-tsel]").innerText()).includes("Neuer Name") && await p.locator("#tab-teambuilder [data-slot]").count() >= 7, `Umbenennen offen, ${when}: der neue Name ist übernommen`);
