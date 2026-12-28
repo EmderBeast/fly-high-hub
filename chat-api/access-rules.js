@@ -3,9 +3,11 @@ export const groups = {
   Discord: ["channels","bot"],
   Hub: "home cc peak wiki me pot reso scan com meta review".split(" "),
   Client: "mods cosmetics matches ccopt nextstep tidy clips perf dailies tools feedback hud social chat wars stats diary history runs diamonds pulls remind save today launcher overview deals private_global private_jp".split(" "),
-  Overlays: "score morale morale_total last_action ping clock peak_odds blocks cc_block_players cc_compare cc_receive cc_attack cc_score cc_morale cc_rallies cc_ukai cc_korai perf peak_counter peak_spec reminders".split(" ")
+  Overlays: "score morale morale_total last_action ping clock peak_odds blocks cc_block_players cc_compare cc_receive cc_attack cc_score cc_morale cc_rallies cc_ukai cc_korai perf peak_counter peak_spec reminders exercise".split(" ")
 };
 export const keys = Object.entries(groups).flatMap(([group, list]) => list.map(k => ({Discord:"discord",Hub:"hub",Client:"client",Overlays:"hud"}[group])+"."+k));
+export const defaultMods = ["cc_ukai","exercise","deals"];
+export const mods = ["exercise","deals","hud","cc_all","fps","buffer","hotkeys","garena_hud",...groups.Overlays.filter(k=>!["exercise","peak_counter","peak_spec","reminders"].includes(k))];
 export const goal = 50;
 export async function readRules(db,uid) {
   const rows = await db.prepare("SELECT uid,config,rev FROM access_rules WHERE uid IN ('*',?1)").bind(uid || "*").all().catch(noTable({results:[]}));
@@ -31,6 +33,8 @@ export function decide(global,person,points,used) {
 export function valid(obj,personal) {
   return obj && typeof obj==="object" && Number.isSafeInteger(obj.rev) && obj.rev>=0 &&
     (personal ? typeof obj.exempt==="boolean" : Number.isSafeInteger(obj.goal) && obj.goal>=0 && obj.goal<=1000000) &&
+    (obj.topMods===undefined || (!personal && Array.isArray(obj.topMods) && obj.topMods.length<=3 &&
+      new Set(obj.topMods).size===obj.topMods.length && obj.topMods.every(k=>mods.includes(k)))) &&
     obj.flags && typeof obj.flags==="object" && !Array.isArray(obj.flags) &&
     Object.entries(obj.flags).every(([k,v])=>keys.includes(k) && typeof v==="boolean");
 }

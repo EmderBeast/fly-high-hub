@@ -1,6 +1,6 @@
 import { sessionUid, tokenUid } from "./token.js";
 
-import { goal, readRules, decide } from "./access-rules.js";
+import { defaultMods, goal, readRules, decide } from "./access-rules.js";
 export { goal };
 export const minimum = "1.2.77";
 // Stable 1.2.77 is available. Keep local and preview deployments opt-in.
@@ -22,6 +22,7 @@ export async function access(request, env) {
   const uid = client ? await tokenUid(request, db) : await sessionUid(request, db);
   const {global,person} = await readRules(db,uid);
   base.goal = global.goal ?? goal;
+  base.topMods = global.topMods ?? defaultMods;
   if (!uid) return { ...base, reason:"login" };
   if (client && !supported(request.headers.get("x-hfh-version"))) return { ...base, reason:"update" };
   const row = await db.prepare("SELECT EXISTS(SELECT 1 FROM st_status WHERE uid=?1) AS used, COALESCE((SELECT SUM(pts) FROM st_ledger WHERE uid=?1),0) AS points").bind(uid).first();
