@@ -45,19 +45,19 @@ const ORDER = fs.readFileSync(path.join(ROOT, 'sim/core/src/data_index.js'), 'ut
     p.at = (o, k) => p.evaluate(async ([o, k]) => {
       const wait = () => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(() => setTimeout(r, 20)))), t = () => document.querySelector(`[data-sopp="${o}"]`) || document.querySelectorAll('.tabs [role=tab], .tt')[['receive', 'power', 'quick', 'block'].indexOf(o)];
       if (t()) t().click(); await wait(); const d = document.querySelector(`.cs-tl-dot[data-step="${k}"]`); if (d) d.click(); await wait();
-      const g = HFH.SOON.tl[o].find(g => g.a <= k && k <= g.b), x = s => (document.querySelector(s) || { innerText: '' }).innerText, cards = [...document.querySelectorAll('.cs-up-list .cs-up-c')], court = HFH.ccApi().S;
-      return { real: document.getElementById('app').classList.contains('cs-real'), sc: x('.cs-tl-sc'), notes: x('.cs-tl-notes'), g: { a: g.a, sc: g.sc, q: !!g.q }, cards: cards.map(c => c.innerText), rows: [...document.querySelectorAll('.cs-up-soon .cs-up-rm')].map(r => r.innerText), newer: !!document.querySelector('.cs-newer'), team: Object.values(court.team.slots || {}).filter(q => q && q.id).length + (court.team.libero ? 1 : 0) };
+      const g = HFH.SOON.tl[o].find(g => g.a <= k && k <= g.b), x = s => (document.querySelector(s) || { innerText: '' }).innerText,  court = HFH.ccApi().S;
+      return { real: document.getElementById('app').classList.contains('cs-real'), sc: x('.cs-tl-sc'), notes: x('.cs-tl-notes'), g: { a: g.a, sc: g.sc, q: !!g.q }, duplicates: !!document.querySelector('.cs-bot, .cs-up-list, .cs-up-soon'), newer: !!document.querySelector('.cs-newer'), team: Object.values(court.team.slots || {}).filter(q => q && q.id).length + (court.team.libero ? 1 : 0) };
     }, [o, k]);
     return p;
   };
   const p = await open('de');
   const D = await p.evaluate(() => { const H = HFH, S = H.SOON, sig = g => JSON.stringify([g.s, g.e, g.li || null, (g.x || []).slice().sort(), g.m, g.p, g.mm]), key = l => [...new Set(l.filter(Boolean).map(Number))].sort((a, b) => a - b).join(), all = g => [...g.s, ...g.e, g.li, ...(g.x || [])], ids = t => new Set([...Object.values(t.slots), t.libero, ...(t.bench || [])].filter(q => q && q.id).map(q => +q.id).concat((t.subs || []).filter(x => x && x.in).map(x => +x.in))), bad = []; let n = 0;
     for (const o of Object.keys(S.tl)) S.tl[o].forEach((g, i) => { n++; const k = `${o}_${g.a}`; if (g.a !== (i ? S.tl[o][i - 1].b + 1 : 0)) bad.push(`${k}: Lücke davor`); if (!H.SOON_WHY[k]) bad.push(`${k}: „?“ fehlt`); if (!H.SOON_FIT[k] || H.SOON_FIT[k].seg !== sig(g)) bad.push(`${k}: Fenster gehört nicht zum Team`); if (all(g).some(id => H.SP_ORDER.indexOf(id) > g.a)) bad.push(`${k}: eine Karte ist dann noch nicht da`); });
-    return { bad, n, now: S.now, today: H.SP_ORDER.indexOf(H.GLOBAL_LAST), last: H.SP_ORDER.length, bok: H.SP_ORDER.indexOf(5505), search: S.search, fair: S.fair, alle: Object.fromEntries(Object.keys(S.tl).map(o => [o, S.tl[o].filter(g => H.SOON_FIT[`${o}_${g.a}`]).map(g => { const nm = k => H.DATA.charById[H.SP_ORDER[k]].name.replace(/^[^(]+/, x => x.toLowerCase().replace(/(^|[ -])./g, y => y.toUpperCase())); return { a: g.a, sc: g.sc, q: g.q, nd: g.nd, d1: g.d1, d0: g.d0, n: ids(H.SOON_FIT[`${o}_${g.a}`].t).size, zeit: g.b > g.a ? `Gilt von ${nm(g.a)} bis ${nm(g.b)} (${g.b - g.a + 1} Zeitpunkte).` : `Gilt am Zeitpunkt ${nm(g.a)}.` }; })])), heute: Object.keys(S.tl).map(o => { const g = S.tl[o].find(g => g.a <= S.now && S.now <= g.b), t = H.BEST_GL(o); return { o, same: key(all(g)) === key(t.ids), d: (g.sc / t.sc - 1) * 100 }; }) }; });
+    return { bad, n, now: S.now, today: H.SP_ORDER.indexOf(H.GLOBAL_LAST), last: H.SP_ORDER.length, bok: H.SP_ORDER.indexOf(5505), search: S.search, fair: S.fair, alle: Object.fromEntries(Object.keys(S.tl).map(o => [o, S.tl[o].filter(g => H.SOON_FIT[`${o}_${g.a}`]).map(g => { const nm = k => H.DATA.charById[H.SP_ORDER[k]].name.replace(/^[^(]+/, x => x.toLowerCase().replace(/(^|[ -])./g, y => y.toUpperCase())); return { a: g.a, sc: g.sc, q: g.q, nd: g.nd, d1: g.d1, d0: g.d0, n: ids(H.SOON_FIT[`${o}_${g.a}`].t).size, zeit: g.b > g.a ? `Gilt von ${nm(g.a)} bis ${nm(g.b)} (${g.b - g.a + 1} Zeitpunkte).` : `Gilt am Zeitpunkt ${nm(g.a)}.` }; })])), heute: Object.keys(S.tl).map(o => { const g = S.tl[o].find(g => g.a <= S.now && S.now <= g.b), t = H.BEST_GL(o); const e = H.BEST_AVG.tabs["b_g_" + o[0]]; return { o, average: t.sc === e.cross[e.pick].avgC / 1e6, sameVersion: S.ver === H.BEST_AVG.ver, same: key(all(g)) === key(t.ids), d: (g.sc / t.sc - 1) * 100 }; }) }; });
   ok(!D.bad.length, `Zeitachse: ${D.n} Abschnitte ohne Lücke, jeder mit „?“ und Fenster${D.bad.length ? ': ' + D.bad.slice(0, 5).join(' | ') : ''}`);
-  if (D.now != null) for (const h of D.heute) { const { newer } = await p.at(h.o, D.now); ok(h.same ? Math.abs(h.d) < 1.5 && !newer : newer, `heute gegen ${h.o}: ${h.same ? `dasselbe Team wie unter „Beste Teams“ (Score ${h.d >= 0 ? '+' : ''}${h.d.toFixed(1)} %)` : 'der Hinweis auf das neuere Team steht da'}`); }
+  if (D.now != null) for (const h of D.heute) { const { newer } = await p.at(h.o, D.now); ok(h.average && (h.same ? Math.abs(h.d) < (h.sameVersion ? 1.5 : 2) && !newer : newer), `heute gegen ${h.o}: ${h.same ? `dasselbe Team wie unter „Beste Teams“ (Score ${h.d >= 0 ? '+' : ''}${h.d.toFixed(1)} %)` : 'der Hinweis auf das neuere Team steht da'}`); }
   // jeder Zeitpunkt, jede Woche: echtes Feld mit vollem Team und der Score aus den Daten
-  let n = 0; const leer = []; for (const o of OPPS) for (let k = 0; k < D.last; k += o === 'receive' || k >= D.today - 1 ? 1 : 6) { const v = await p.at(o, k); n++; if (!v.real || v.team !== 7 || !v.sc.includes(String(Math.round(v.g.sc)))) leer.push(`${o} ${k} (${v.team} Spieler, ${v.sc.split('\n')[1] || v.sc})`); }
+  let n = 0; const leer = []; for (const o of OPPS) for (let k = 0; k < D.last; k += o === 'receive' || k >= D.today - 1 ? 1 : 6) { const v = await p.at(o, k); n++; if (v.duplicates || !v.real || v.team !== 7 || !v.sc.includes(String(Math.round(v.g.sc)))) leer.push(`${o} ${k} (${v.team} Spieler, ${v.sc.split('\n')[1] || v.sc})`); }
   ok(!leer.length, `${n} Zeitpunkte zeigen das volle Team auf dem Feld${leer.length ? ': ' + leer.slice(0, 4).join(' | ') : ''}`);
   // „?“ jedes Teams: Das Fenster geht auf, beschreibt genau die Spieler dieses Teams, nennt seinen Zeitraum in der Achse und zeigt keine Lücken
   let w = 0; const frage = []; for (const o of OPPS) for (const g of D.alle[o]) {
@@ -110,13 +110,13 @@ const ORDER = fs.readFileSync(path.join(ROOT, 'sim/core/src/data_index.js'), 'ut
   if (D.fair && D.today < D.bok) for (const lang of ['de', 'en']) {
     const q = lang === 'de' ? p : await open(lang), least = lang === 'de' ? 'mindestens' : 'at least', about = lang === 'de' ? 'etwa' : 'about', none = lang === 'de' ? /kaum etwas \(unter 1 %\)\.$/ : /hardly anything to the best Global team/;
     for (const o of OPPS) {
-      const v = await q.at(o, D.bok), F = Object.entries(D.fair[o]), f = k => F.reduce((x, [i, y]) => +i <= k ? y : x, 1), pct = Math.round((f(D.bok) / f(D.bok - 1) - 1) * 100), card = v.cards[D.bok - D.today - 1] || '', txt = `${about} +${pct} %`;
-      ok(pct >= 10 && v.notes.includes(txt) && card.includes(txt) && !none.test(card.trim()), `${lang}: Bokuto (School Festival) gegen ${o}: ${txt} oben und in „Die Nächsten“`);
-      ok(v.g.a !== D.bok || (v.sc.includes(least) && v.rows.some(r => r.includes(least))), `${lang}: ${v.g.a === D.bok ? `der bloße Abstand steht dort nur mit „${least}“` : 'noch kein fertiges Team mit ihm, das steht dabei'}`);
+      const v = await q.at(o, D.bok), F = Object.entries(D.fair[o]), f = k => F.reduce((x, [i, y]) => +i <= k ? y : x, 1), pct = Math.round((f(D.bok) / f(D.bok - 1) - 1) * 100), txt = `${about} +${pct} %`;
+      ok(pct >= 10 && v.notes.includes(txt) && !v.duplicates, `${lang}: Bokuto (School Festival) gegen ${o}: ${txt} in der Zeitleiste`);
+      ok(v.g.a !== D.bok || v.sc.includes(least), `${lang}: ${v.g.a === D.bok ? `der bloße Abstand steht dort nur mit „${least}“` : 'noch kein fertiges Team mit ihm, das steht dabei'}`);
     }
     let neu = 0; const zuWenig = []; for (const o of OPPS) for (const g of D.alle[o].filter(g => g.a > D.today && g.nd === g.a && g.d0 != null)) {
       const F = Object.entries(D.fair[o]), f = k => F.reduce((x, [i, y]) => +i <= k ? y : x, 1), mehr = (d, k) => { const v = (f(g.a) / f(k) - 1) * 100; return v >= Math.max(1, d + 1) ? v : 0; }, f1 = mehr(g.d1, g.a - 1), f0 = mehr(g.d0, D.today), v = await q.at(o, g.a); neu++;
-      if ((f1 && !v.sc.includes(least)) || (f0 && !v.notes.includes(`+${Math.round(f0)} %`)) || (f0 && !v.rows.some(r => r.includes(least)))) zuWenig.push(`${o} ${g.a}`); }
+      if ((f1 && !v.sc.includes(least)) || (f0 && !v.notes.includes(`+${Math.round(f0)} %`))) zuWenig.push(`${o} ${g.a}`); }
     ok(neu > 10 && !zuWenig.length, `${lang}: bei ${neu} neuen Teams steht „${least}“ mit dem ehrlichen Vergleich, wo der gemessene Abstand zu klein ist${zuWenig.length ? ': fehlt bei ' + zuWenig.join(', ') : ''}`);
     ok(!q.errs.length, `${lang}: keine Skriptfehler${q.errs.length ? ': ' + q.errs[0] : ''}`);
   }
@@ -204,24 +204,24 @@ const ORDER = fs.readFileSync(path.join(ROOT, 'sim/core/src/data_index.js'), 'ut
     ok(!q.errs.length, `keine Skriptfehler dabei${q.errs.length ? ': ' + q.errs[0] : ''}`); await q.context().close(); }
   // Global rückt weiter: auf Kuroo (School Flag), dann auf Bokuto (School Festival). Beides darf nichts Unsinniges ergeben, „mindestens“ gilt nur gegen das gründlich gesuchte Team
   for (const id of [6001, 5505]) {
-    const q = await open('de', ORDER.slice(ORDER.indexOf(STAND) + 1, ORDER.indexOf(id) + 1), '2026-12-24'), v = await q.at('receive', 40), n = await q.evaluate(id => ({ last: HFH.GLOBAL_LAST === id, g: HFH.SOON.tl.receive.find(g => g.a <= HFH.SP_ORDER.indexOf(id) && HFH.SP_ORDER.indexOf(id) <= g.b) }), id), all = v.sc + v.notes + v.cards.join() + v.rows.join();
-    // A matched search can also show a larger gain when both teams came from the shorter search.
-    const future = D.alle.receive.filter(g => g.a > n.g.b), fair = Object.entries(D.fair?.receive || {});
-    const at = k => fair.reduce((value, [i, x]) => +i <= k ? x : value, 1);
-    const labels = future.map(g => {
-      const gain = (g.sc / n.g.sc - 1) * 100, matched = (at(g.a) / at(n.g.a) - 1) * 100;
-      return !!(g.q && !n.g.q) || matched >= Math.max(1, gain + 1);
-    });
-    ok(n.last && v.real && v.team === 7 && !/NaN|undefined|Infinity/.test(all) && labels.length === v.rows.length &&
-      labels.every((wanted, i) => /mindestens/.test(v.rows[i]) === wanted) && !q.errs.length, `Global bis ${id}: ${v.sc.split('\n').slice(-4).join(' · ')}; Liste: ${v.rows.map(r => r.split('\n')[0]).join(' | ')}`); await q.context().close(); }
+    const q = await open('de', ORDER.slice(ORDER.indexOf(STAND) + 1, ORDER.indexOf(id) + 1), '2026-12-24'), v = await q.at('receive', 40), n = await q.evaluate(id => ({ last: HFH.GLOBAL_LAST === id, g: HFH.SOON.tl.receive.find(g => g.a <= HFH.SP_ORDER.indexOf(id) && HFH.SP_ORDER.indexOf(id) <= g.b) }), id), all = v.sc + v.notes;
+
+
+
+
+
+
+
+
+    ok(n.last && v.real && v.team === 7 && !/NaN|undefined|Infinity/.test(all) && !v.duplicates && !q.errs.length, 'Global bis ' + id + ' ohne doppelte Vorschau'); await q.context().close(); }
   // Global hält sich nicht immer an die Reihenfolge von Japan (Kageyama (Jazz) kam vor Hinata (Jazz)): Wer überholt wurde, zählt weiter als kommend, im Knopf, in der Liste und im Zeitverlauf
   { const [erst, , dritt] = ORDER.slice(ORDER.indexOf(STAND) + 1), q = await open('de', [dritt], '2026-12-24'), rest = ORDER.length - ORDER.indexOf(STAND) - 2, lies = async id => { const k = ORDER.indexOf(id); await q.click(`.cs-tl-dot[data-step="${k}"]`); await q.waitForSelector(`.cs-tl-dot.on[data-step="${k}"]`);
       return q.evaluate(k => [document.querySelector('.cs-tl-cur .cs-up-tag').innerText, document.querySelector(`.cs-tl-dot[data-step="${k}"]`).classList.contains('fut')], k); };
-    const n = await q.evaluate(() => [HFH.GLOBAL_LAST, +document.querySelector('.pf-soon i').textContent, document.querySelectorAll('.cs-up-list .cs-up-c').length, [...document.querySelectorAll('.cs-up-list .cs-up-c')].slice(0, 2).map(c => c.querySelector('.cs-up-k').textContent + ' ' + c.querySelector('.cs-up-nm b').textContent)]), a = await lies(erst), d = await lies(dritt), h = await lies(STAND), g = await q.evaluate(() => [...document.querySelectorAll('.cs-up-list .cs-up-c')].slice(0, 2).map(c => c.innerText).join(' ')), name = await q.evaluate(ids => ids.map(id => HFH.isGlobal(id)), [erst, dritt]);
-    ok(n[0] === dritt && !name[0] && name[1] && n[1] === rest && n[2] === rest && /als Nächstes/.test(n[3][0]) && a[0] === 'kommt als Nächstes' && a[1] && d[0] === 'Global ist hier' && !d[1] && h[0] === 'schon in Global' && !/\+0,0 %/.test(g) && !q.errs.length, `eine Karte überholt zwei andere: ${n[1]} kommende im Knopf, ${n[2]} in der Liste (${n[3].join(', ')}), im Zeitverlauf steht beim Überholten „${a[0]}“${q.errs.length ? ' ' + q.errs[0] : ''}`); await q.context().close(); }
+    const n = await q.evaluate(() => [HFH.GLOBAL_LAST, +document.querySelector('.pf-soon i').textContent]), a = await lies(erst), d = await lies(dritt), h = await lies(STAND), name = await q.evaluate(ids => ids.map(id => HFH.isGlobal(id)), [erst, dritt]);
+    ok(n[0] === dritt && !name[0] && name[1] && n[1] === rest && a[0] === 'kommt als Nächstes' && a[1] && d[0] === 'Global ist hier' && !d[1] && h[0] === 'schon in Global' && !q.errs.length, 'Geänderte Global-Reihenfolge im Zeitverlauf'); await q.context().close(); }
   // Nur im Test trägt ein Spieler Daichis noch fehlende Memory. Alle Spieler selbst sind verfügbar.
-  { const q = await open('de', [5304, 5305, 5306, 6001, 5505], '2026-12-24', true); await q.at('block', 38); const [alle, ab] = await q.evaluate(() => { const g = HFH.SOON.tl.block.find(g => g.a === 38); return [[...g.s, ...g.e, g.li, ...(g.x || [])].filter(Boolean).every(id => HFH.isGlobal(id)), [...document.querySelectorAll('.cs-up-soon .cs-up-from')].map(x => x.innerText.replace(/\s+/g, ' '))]; });
-    ok(alle && ab.some(x => /Sawamura|Daichi/.test(x)) && !q.errs.length, `ein Team, dem nur noch eine Memory fehlt, steht weiter in der Liste (${ab.join(' | ')})${q.errs.length ? ' ' + q.errs[0] : ''}`);
+  { const q = await open('de', [5304, 5305, 5306, 6001, 5505], '2026-12-24', true); await q.at('block', 38); const alle = await q.evaluate(() => { const g = HFH.SOON.tl.block.find(g => g.a === 38); return [...g.s, ...g.e, g.li, ...(g.x || [])].filter(Boolean).every(id => HFH.isGlobal(id)); });
+    ok(alle && !q.errs.length, 'Spieler im Zeitverlauf verfügbar, Memory fehlt noch');
     // Quick kann Global dann schon bauen. Kuroo (School Flag) fehlt dort aber noch, also zählt der Sammlungs-Bond nicht, den Kenma (Term-End) mit ihm hat
     await q.context().close(); }
   { const q = await open('de', [5304, 5305, 5306], '2026-12-24');
@@ -230,15 +230,17 @@ const ORDER = fs.readFileSync(path.join(ROOT, 'sim/core/src/data_index.js'), 'ut
     ok(wo === 'Global ist hier' && stufe === 0 && /kommt erst später: [^:]*Kuroo/.test(zeile), `bei „${wo}“ zählt kein Sammlungs-Bond mit einer Karte, die Global noch fehlt (${zeile.slice(0, 90)})`); await q.context().close(); }
   // Kommt Bokuto (School Festival) vor Kuroo (School Flag), kann Global Bokutos Team gegen Receive schon bauen: Es ist das von heute, der Zugewinn der nächsten Teams zählt ab ihm,
   // und bei Kuroo steht kein „neues bestes Team“ mehr, sein eigenes ist schwächer
-  { const q = await open('de', [5304, 5305, 5306, 6002, 5505], '2026-12-24'), v = await q.at('receive', 38), [wo, dann] = await q.evaluate(() => { const l = HFH.SOON.tl.receive; return [document.querySelector('.cs-tl-cur .cs-up-tag').innerText, l.filter(g => g.a > 38).map(g => (g.sc / l.find(g => g.a === 38).sc - 1) * 100)]; }), zahl = v.rows.map(r => +(/([+−]\d+(?:,\d+)?) %/.exec(r) || [0, 'NaN'])[1].replace(',', '.'));
-    ok(wo === 'Global ist hier' && v.rows.length === dann.length && zahl.every((z, i) => Math.abs(z - dann[i]) < 0.06) && !q.errs.length, `Bokuto (School Festival) kommt vor Kuroo: „${wo}“ bei ihm, die nächsten Teams bringen ${zahl.map(z => '+' + z).join(', ')} % dazu${q.errs.length ? ' ' + q.errs[0] : ''}`);
-    ok(/KUROO/.test(v.cards[0]) && !/möglich|−/.test(v.cards[0]), `Kuroo steht als Nächster da, ohne „neues bestes Team“: ${v.cards[0].split('\n').slice(-1)}`);
+  { const q = await open('de', [5304, 5305, 5306, 6002, 5505], '2026-12-24'), v = await q.at('receive', 38), wo = await q.evaluate(() => document.querySelector('.cs-tl-cur .cs-up-tag').innerText);
+    ok(wo === 'Global ist hier' && !v.duplicates && !q.errs.length, 'Bokuto vor Kuroo im Zeitverlauf');
+
     // Der Punkt von Kuroo selbst: Dort steht er auf dem Feld, also zählen seine Sammlungs-Bonds wie sonst
     await q.evaluate(k => document.querySelector(`.cs-tl-dot[data-step="${k}"]`).click(), ORDER.indexOf(6001)); await q.waitForFunction(() => /KUROO/.test(document.querySelector('.cs-tl-cur b').innerText));
     const [auf, bond] = await q.evaluate(() => { const t = HFH.ccApi().simTeam(); const r = [JSON.stringify(t).includes('6001'), [1252, 1253].map(b => t.collLvs[b])]; document.querySelector('.cs-tl-now').click(); return r; }); ok(auf && !bond.includes(0), `bei Kuroo selbst zählen seine Sammlungs-Bonds mit Yaku und Kenma (${bond.map(x => x == null ? 'voll' : x).join(' und ')})`);
-    const reihe = []; for (const o of ['receive', 'power', 'quick', 'block']) { reihe.push(await q.evaluate(async o => { (document.querySelector(`[data-sopp="${o}"]`) || document.querySelectorAll('.tabs [role=tab], .tt')[['receive', 'power', 'quick', 'block'].indexOf(o)]).click(); await new Promise(r => setTimeout(r, 120)); for (let i = 0; i < 200 && !document.querySelector('.cs-tl-cur .cs-up-tag'); i++) await new Promise(r => setTimeout(r, 50)); const t = s => [...document.querySelectorAll(s)], nr = x => x.replace(/[()]/g, '').trim();
-      return [o, document.querySelector('.cs-tl-cur .cs-up-tag').innerText, [...new Set(t('.cs-up-soon .cs-up-from').map(x => nr(x.lastElementChild.textContent)))].sort().join(), t('.cs-up-list .cs-up-c').filter(c => /wird möglich/.test(c.innerText)).map(c => nr(c.querySelector('.cs-up-k').textContent)).sort().join()]; }, o)); }
+    const reihe = []; for (const o of ['receive', 'power', 'quick', 'block']) { reihe.push(await q.evaluate(async o => { (document.querySelector(`[data-sopp="${o}"]`) || document.querySelectorAll('.tabs [role=tab], .tt')[['receive', 'power', 'quick', 'block'].indexOf(o)]).click(); await new Promise(r => setTimeout(r, 120)); for (let i = 0; i < 200 && !document.querySelector('.cs-tl-cur .cs-up-tag'); i++) await new Promise(r => setTimeout(r, 50));
+      const team = HFH.ccApi().simTeam();
+      return [o, document.querySelector('.cs-tl-cur .cs-up-tag').innerText, !document.querySelector('.cs-bot,.cs-up-soon,.cs-up-list'), !!HFH.ccApi().S.team.coach.avg && team.coach.pas.length <= 2 &&
+        JSON.stringify(team.coach.pas) === JSON.stringify(HFH.ccApi().S.team.coach.pas.map(({pos,t,v}) => ({pos,t,v}))) && [...Object.values(team.slots), team.libero, ...team.bench].filter(p => p?.pot).every(p => p.pot.avg)]; }, o)); }
     ok(reihe.every(r => r[1] === 'Global ist hier'), `beim Wechsel der Woche geht „Global ist hier“ mit (${reihe.map(r => r[1]).join(', ')})`);
-    ok(reihe.every(r => r[2] && r[2] === r[3]), `„Die Nächsten“ nennt ein neues bestes Team bei genau denen, ab denen es in der Liste möglich ist (${reihe.map(r => `${r[0]}: ${r[2]} und ${r[3]}`).join('; ')})`); await q.context().close(); }
+    ok(reihe.every(r => r[2] && r[3]), 'Vier Wochen ohne doppelte Vorschau mit durchschnittlicher Ausrüstung ' + JSON.stringify(reihe)); await q.context().close(); }
   await b.close(); server.close(); console.log(fail ? `${fail} Fehler` : 'alles in Ordnung'); process.exit(fail ? 1 : 0);
 })().catch(e => { console.error(e); process.exit(1); });

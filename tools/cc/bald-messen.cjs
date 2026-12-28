@@ -8,7 +8,7 @@
 // Danach: node tools/wissen/build.cjs, denn Bot und Web-Chat nennen dieselben Zahlen.
 // Ohne --alle behalten die Zeitpunkte vor heute ihren alten Stand (date0, ver0). Die Tausch-Werte unter „Die Nächsten“ (SOON.up) misst dieses Werkzeug nicht.
 //
-// Alle Teams spielen dieselben Matches (die Seeds der Seite) mit den Werten des künftigen Global (region 'glf'), perfekten Potentials, Coach und Einstellungen aus HFH.SOON_FIT und allen Cheers
+// Alle Teams spielen dieselben Matches (die Seeds der Seite) mit den Werten des künftigen Global (region 'glf'), durchschnittlichen Potentials und Coach und Einstellungen aus HFH.SOON_FIT und allen Cheers
 // auf Maximum. Sammlungs-Bonds zählen nur, wenn es alle ihre Karten schon gibt. Gemessen ist jedes Team an seinem ersten Zeitpunkt. Die Ansicht (cc/index.html, soonView) nimmt den gewählten:
 // Bonds, die innerhalb eines Abschnitts dazukommen, ändern ab heute höchstens 0,1 % (davor bis 1,1 %, bei den Teams von Zeitpunkt 21 bis 27). Mit region 'gl' blieben auch die Bonds
 // der Karten aus, die es dann gibt: Jedes Team ab Bokuto (School Festival) käme 2 bis 3 % zu niedrig heraus. Zählten alle, lägen ältere Zeitpunkte bis zu 2,6 % zu hoch.
@@ -46,6 +46,10 @@ if (!isMainThread) {
 const PAGE = path.resolve(opt('--seite', EIGEN)), N = +opt('--n', 2000), html = lesen(PAGE);
 const roh = html.match(/^HFH\.SOON = (\{.*\});?\s*$/m)[1], S = JSON.parse(roh), extra = path.join(ROOT, 'cc', html.match(/SOON_X: '(data\/soon_extra\.[0-9a-f]+\.js)'/)[1]);
 const x = vm.createContext({}); x.window = x; x.HFH = {}; vm.runInContext(fs.readFileSync(extra, 'utf8'), x);
+for (const [key, {t}] of Object.entries(x.HFH.SOON_FIT)) {
+  if (!t.coach?.avg || [...Object.values(t.slots), t.libero, ...(t.bench || [])].some(p => p?.pot && !p.pot.avg))
+    throw new Error(key + ': Durchschnittswerte für Coach und Potentials erforderlich');
+}
 const jobs = []; for (const o of Object.keys(S.tl)) for (const g of S.tl[o]) if (g.a >= S.now || has('--alle')) jobs.push({o, g, n: g.a >= S.now ? N : S.n, team: JSON.stringify(x.HFH.SOON_FIT[`${o}_${g.a}`].t), s: []});
 const parts = []; jobs.forEach((j, id) => { for (let i = 0; i < j.n; i += BLOCK) parts.push({id, from: i, to: Math.min(j.n, i + BLOCK), team: j.team, opp: j.o, at: j.g.a}); });
 

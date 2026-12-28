@@ -12,8 +12,8 @@ const relIdx = id => { const i = HFH.SP_ORDER.indexOf(id); return i < 0 ? 999 : 
 const STATDE = {Power: 'Power ATK', Quick: 'Quick ATK', Set: 'Set', Serve: 'Serve', Awareness: 'Awareness', Strength: 'Strength', Block: 'Block', Receive: 'Receive', Save: 'Save', Reflex: 'Reflex', Spirit: 'Spirit', AtkTech: 'ATK Technique', DefTech: 'DEF Technique'};
 //~X_UI.5
 // 24.12.2026: the players of the four Global teams, for "Bald in Global": it says so when its numbers still compare with the teams before them
-HFH.BEST_GL = o => { const k = {receive: 'b_g_r', power: 'b_g_p', quick: 'b_g_q', block: 'b_g_b'}[o], t = FIXED[k].team();
-  return {ids: [...new Set([...Object.values(t.slots || {}), t.libero, ...(t.bench || [])].filter(p => p && p.id).map(p => +p.id).concat((t.subs || []).filter(x => x && x.in).map(x => +x.in)))], sc: (BEST_WHY[k] || {}).score}; };
+HFH.BEST_GL = o => { const k = {receive: 'b_g_r', power: 'b_g_p', quick: 'b_g_q', block: 'b_g_b'}[o], pick = bestPick(k), t = FIXED[pick].team(), entry = bestAvgOf(k);
+  return {ids: [...new Set([...Object.values(t.slots || {}), t.libero, ...(t.bench || [])].filter(p => p && p.id).map(p => +p.id).concat((t.subs || []).filter(x => x && x.in).map(x => +x.in)))], sc: (entry?.cross?.[pick]?.avgC || (pick === k && entry?.avgC) || 0) / 1e6}; };
 //~X_UI.6
 // why each team looks like it does: per player role, share of the score, best replacement on his spot and what it costs
 // what each memory worn in a fixed tab does (12.11.2026, the user: "schreibe auch zu den Memorys … eine Erklärung"), German / English;
