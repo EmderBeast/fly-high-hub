@@ -2686,6 +2686,30 @@ function apPickHtml(key, list, val, empty, lab) {
 //~X_UI.59
 const openNumHtml = () => `<label class="ap-num"><span>Spike Nr.</span><input type="number" id="openNum" min="1" max="${OPEN_MAX}" inputmode="numeric" placeholder="8"></label>`;
 const openNumSet = v => { v = Math.round(+v); if (!(v >= 1 && v <= OPEN_MAX)) return false; openExtra = v - 1; apick = 'open' + openExtra; return true; };
+function spikePlanHtml(T) {
+  const de = HFH.LANG === 'de', lang = (a,b) => de ? a : b;
+  const ids = [...Object.values(T.slots), ...T.bench.filter(p => p && (T.subs || []).some(s => +s.in === p.id && s.afterRally <= 1))].filter(Boolean).map(p=>p.id);
+  const options = [[1105,'Tanaka SSR · R4',lang('Nach Einsatz des Ults gibt ein eigener Spike-Punkt dem Team +40 % Power ATK.','After using his ultimate, a spike point gives the team +40% Power ATK.')],
+    [2201,'Terushima SSR · S4',lang('Nur ein Punkt mit dem Ult stärkt die Annahme des Teams.','Only scoring with his ultimate boosts team receive.')],
+    [2510,'Sakusa UR · R2',lang('Ein Punkt wandelt seine gesammelten Stapel in Reflex für das Team um.','A point converts his accumulated stacks into team Reflex.')]].filter(x=>ids.includes(x[0]));
+  if (!options.length && !T.spikePlan) return '';
+  const pick = T.spikePlan && options.find(x=>x[0]===T.spikePlan.id);
+  const out = pick && (T.subs||[]).find(s=>+s.out===pick[0] && s.in);
+  return `<section class="scard" id="spikePlanBox"><h3>${lang('Punktmacher bei 0:1','Scorer at 0:1')}</h3>
+    <label class="field"><span>${lang('Letzter Spike','Last spike')}</span><select id="spikePlan"><option value="0">${lang('Aus','Off')}</option>${options.map(x=>'<option value="'+x[0]+'" '+(x===pick?'selected':'')+'>'+x[1]+'</option>').join('')}</select></label>
+    <p class="hint">${pick ? pick[2] : lang('Aktiviert „Ersten Punkt abgeben“. Der Hauptangreifer beginnt, der Punktmacher übernimmt die letzte Chance.','Enables giving away point one. Your main attacker starts and the scorer takes the last chance.')}</p>
+    ${pick ? `<label class="check"><input id="spikeWait" type="checkbox" ${T.spikePlan.wait?'checked':''}> ${lang('Bis zum eigenen Spike-Punkt auf dem Feld lassen','Keep on court until scoring a spike point')}</label>
+    <p class="hint">${lang('Bei 0:1 zählt jeder direkt zurückgespielte Perfect Block als eine der drei Chancen.','At 0:1 each perfect block sent back uses one of three chances.')} ${T.spikePlan.wait?lang('Danach geht der erste Spike an den Hauptangreifer, ab dem zweiten übernimmt der Punktmacher.','In later rallies the main attacker takes spike one, the scorer takes spike two and any further spikes.'):lang('Ein geplanter Wechsel erfolgt frühestens nach Rallye 2.','A planned substitution happens after rally 2 at the earliest.')} ${out?'':lang('Lege unter Wechsel einen Ersatz fest.','Choose a replacement under Subs.')}</p>`:''}</section>`;
+}
+function bindSpikePlan(root,T,re) {
+  const pick=root.querySelector('#spikePlan'), wait=root.querySelector('#spikeWait');
+  if (pick) pick.onchange=()=>{
+    if (+pick.value) { T.spikePlan={id:+pick.value,wait:false}; T.concedeFirst=true; }
+    else delete T.spikePlan;
+    re('#spikePlan');
+  };
+  if (wait) wait.onchange=()=>{T.spikePlan.wait=wait.checked;re('#spikeWait');};
+}
 function planAttackHtml(T, all) {
   const court = Object.values(T.slots).filter(Boolean), bench = T.bench.filter(Boolean), both = court.concat(bench);
   const outs = court.concat(bench.filter(b => (T.subs || []).some(s => +s.in === b.id)));
@@ -2705,6 +2729,7 @@ function planAttackHtml(T, all) {
     </section>
     <section class="scard">
     <h3>Angriff</h3>
+    ${spikePlanHtml(T)}
     <div class="fields wide">
       <label class="field"><span>Wer greift an?</span><select id="apol"><option value="smart" ${T.attackPolicy !== 'priority' && T.attackPolicy !== 'best' ? 'selected' : ''}>Wie im Spiel (Auto)</option><option value="best" ${T.attackPolicy === 'best' ? 'selected' : ''}>Stärkster Angriff gerade (eigene Wahl)</option><option value="priority" ${T.attackPolicy === 'priority' ? 'selected' : ''}>Feste Reihenfolge</option></select></label>
     </div>
@@ -2765,7 +2790,8 @@ function bindPlanAttack(root, T, re, keep) {
   on('#apol', t => { T.attackPolicy = t.value; apick = null; }, true);
   { const x = q('#openNum'); if (x) x.addEventListener('change', e => { if (openNumSet(e.target.value)) re(`[data-ap="open${openExtra}"]`); }); }
   on('#finP', t => { T.finishPoint = FIN_MODES.includes(t.value) ? t.value : +t.value || 1; });
-  on('#concede1', t => { T.concedeFirst = t.checked; }, true);
+  bindSpikePlan(root,T,re);
+  on('#concede1', t => { T.concedeFirst = t.checked; if(!t.checked)delete T.spikePlan; }, true);
   on('#concedeK', t => { const v = t.value; T.concedeSpikes = v === 'rand' ? 'rand' : +v; });
   // the pictures: a card opens its chooser (a second tap closes it), a choice sets the player and closes it
   const showPick = () => { const pk = document.querySelector('.ap-pick'); if (pk) pk.scrollIntoView({block: 'nearest', behavior: 'smooth'}); };
@@ -2788,6 +2814,7 @@ function qsHtml(T) {
   return `<section class="scard">
       <button type="button" class="qs-sw" id="qsConcede" role="switch" aria-checked="${on}"><span class="sp-tg${on ? ' on' : ''}" aria-hidden="true"></span><span class="qs-swl"><b>Ersten Punkt immer abgeben</b><small>Aufschlag-Trick: Der erste Punkt geht an den Gegner.</small></span></button>
     </section>
+    ${spikePlanHtml(T)}
     <section class="scard">
       <div class="apg"><span class="apf-l" id="apl-open">Spikes im Match</span><div class="ap-row">${openKeys.map(k => apCardHtml(k, `${+k.slice(4) + 1}.`, st.val[k], 'frei', 'apl-open')).join('')}</div>${openNumHtml()}</div>
       ${openKeys.includes(apick) ? apPickHtml(apick, st.list[apick], st.val[apick], 'frei', 'apl-open') : ''}
@@ -2812,7 +2839,8 @@ function renderQs$x(first, focusSel) {
   el.querySelector('.pm-done').addEventListener('click', () => closeQs());
   el.querySelector('.pm-back').addEventListener('mousedown', e => { if (e.target === e.currentTarget) closeQs(); });
   const re = sel => { save(); renderCourt(); qsBusy = false; renderQs(false, sel); };
-  body.querySelector('#qsConcede').addEventListener('click', () => { T.concedeFirst = !T.concedeFirst; re('#qsConcede'); });
+  bindSpikePlan(body,T,re);
+  body.querySelector('#qsConcede').addEventListener('click', () => { T.concedeFirst = !T.concedeFirst; if(!T.concedeFirst)delete T.spikePlan; re('#qsConcede'); });
   { const x = body.querySelector('#openNum'); if (x) x.addEventListener('change', e => { if (openNumSet(e.target.value)) re(`[data-ap="open${openExtra}"]`); }); }
   // the pictures like in the plan window: a card opens its chooser (a second tap closes it), a choice sets the player
   body.querySelectorAll('[data-ap]').forEach(b => b.addEventListener('click', () => { const k = b.dataset.ap; apick = apick === k ? null : k; re(apick ? `[data-apc="${k}"][aria-pressed="true"]` : `[data-ap="${k}"]`); const pk = el.querySelector('.ap-pick'); if (pk) pk.scrollIntoView({block: 'nearest', behavior: 'smooth'}); }));

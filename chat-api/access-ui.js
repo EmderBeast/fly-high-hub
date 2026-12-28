@@ -13,7 +13,7 @@ label,footer{justify-content:space-between}label{border-top:1px solid #333445;pa
 <h1>Zugänge verwalten</h1>
 <section><div class="row"><button id="all">Alle Nutzer</button><input id="uid" inputmode="numeric" placeholder="Discord-ID" aria-label="Discord-ID" maxlength="20"><button id="find">Konto laden</button><select id="known" aria-label="Gespeicherte Ausnahmen"></select></div>
 <p>Eine Person muss sich einmal mit Discord am Hub angemeldet haben. Ihre ID findest du in Discord über „Benutzer-ID kopieren“.</p></section>
-<div id="editor" hidden><section><h2 id="who"></h2><label id="threshold">Help the Sim · bestätigte Punkte <input id="goal" type="number" min="0" max="1000000" step="1" required></label>
+<div id="editor" hidden><section><h2 id="who"></h2><div id="featured"><h3>Top-Mods für alle</h3><p>Die Auswahl steht im Windows-Client ab 1.2.78 ganz oben. Die Schalter und Zugangsrechte bleiben unverändert.</p><div class="row" id="ranks"></div></div><label id="threshold">Help the Sim · bestätigte Punkte <input id="goal" type="number" min="0" max="1000000" step="1" required></label>
 <label id="exception">Von der Punkte- und Clientpflicht befreien <input type="checkbox" id="exempt"></label>
 <p id="info"></p><p>Einzelne Schalter haben Vorrang. „Standard“ übernimmt die allgemeine Einstellung. „An“ und „Aus“ gelten unabhängig von der Punktzahl. Für beide privaten Server gilt ebenfalls die Punktegrenze. Die Schalter betreffen den Start im Client.</p>
 <p>Download, Anmeldung, Einstellungen, Help the Sim, Team Builder und Exercising Questions bleiben erreichbar.</p>
@@ -22,12 +22,22 @@ label,footer{justify-content:space-between}label{border-top:1px solid #333445;pa
 <script>
 const $=id=>document.getElementById(id);
 let data, dirty=false,busy=false;
-const names={channels:"Simulator-Kanäle",bot:"Discord-Bot",home:"Startseite",cc:"CC-Simulator",peak:"Peak-Simulator",wiki:"Wiki",pot:"Potentials",reso:"Resonance",com:"Community",me:"Meine Karten",ccopt:"Team Coach",private_global:"Private Server · Global",private_jp:"Private Server · JP",hud:"HUD bearbeiten",deals:"Garden Deals",wars:"Club",tidy:"Potentials",perf:"Performance",remind:"Erinnerungen",pulls:"Pull Planner",save:"Save for",overview:"Account",nextstep:"Next step",scan:"Scan",review:"Review",meta:"Meta"};
+const names={cc_ukai:"Ukai-Buff",exercise:"Exercising-Antworten",cc_all:"Alle Spielmodi",fps:"FPS",buffer:"Clip-Puffer",hotkeys:"Tastenkürzel",garena_hud:"Garena-HUD",cc_korai:"Korai",cc_receive:"CC Annahme",cc_attack:"CC Angriff",cc_score:"CC Punkte",cc_compare:"CC Vergleich",cc_rallies:"CC Ballwechsel",cc_morale:"CC Moral",cc_block_players:"CC Blockspieler",blocks:"Blocks",score:"Punkte",morale:"Moral",morale_total:"Gesamtmoral",last_action:"Letzte Aktion",clock:"Uhr",ping:"Ping",peak_odds:"Peak-Chancen",channels:"Simulator-Kanäle",bot:"Discord-Bot",home:"Startseite",cc:"CC-Simulator",peak:"Peak-Simulator",wiki:"Wiki",pot:"Potentials",reso:"Resonance",com:"Community",me:"Meine Karten",ccopt:"Team Coach",private_global:"Private Server · Global",private_jp:"Private Server · JP",hud:"HUD bearbeiten",deals:"Garden Deals",wars:"Club",tidy:"Potentials",perf:"Performance",remind:"Erinnerungen",pulls:"Pull Planner",save:"Save for",overview:"Account",nextstep:"Next step",scan:"Scan",review:"Review",meta:"Meta"};
 function render(d){
  data=d;dirty=false;$("editor").hidden=false;
  const personal=d.id!=="*";
  $("who").textContent=personal?d.name+" · "+d.id:"Alle Nutzer";
  $("threshold").style.display=personal?"none":"flex";$("exception").style.display=personal?"flex":"none";
+ $("featured").hidden=personal;
+ $("ranks").replaceChildren();
+ if(!personal)for(let i=0;i<3;i++){
+   const label=document.createElement("label"),s=document.createElement("select");
+   label.textContent="Platz "+(i+1)+" ";
+   s.add(new Option("Frei",""));
+   for(const k of d.mods)s.add(new Option(names[k]||k,k));
+   s.value=d.topMods[i]||"";
+   label.append(s);$("ranks").append(label);
+ }
  $("goal").value=d.goal;$("exempt").checked=!!d.rule.exempt;
  $("info").textContent=personal?"Allgemeines Ziel · "+d.goal+" Punkte. Die Ausnahme ändert den Punktestand nicht.":"Bei 0 Punkten bleibt die Verbindung mit dem Client erforderlich.";
  $("known").replaceChildren(new Option("Gespeicherte Ausnahmen",""),...d.list.map(([id,n])=>new Option(n+" · "+id,id)));
@@ -53,6 +63,10 @@ async function send(id,save=false){
  const body={action:save?"save":"load",id};
  if(save){
   if(!confirm("Einstellungen für "+$("who").textContent+" speichern?"))return;
+  if(id==="*"){
+   body.topMods=Array.from($("ranks").querySelectorAll("select"),s=>s.value).filter(Boolean);
+   if(new Set(body.topMods).size!==body.topMods.length){$("notice").textContent="Bitte jede Mod nur einmal auswählen.";return}
+  }
   Object.assign(body,{rev:data.rule.rev,goal:Number($("goal").value),exempt:$("exempt").checked,flags:{}});
   for(const x of document.querySelectorAll("[data-key]"))if(x.value)body.flags[x.dataset.key]=x.value==="yes";
  }

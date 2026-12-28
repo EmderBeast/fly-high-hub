@@ -41,7 +41,7 @@ module.exports = (dir, release = []) => {
   const LABEL = { b_g_r: "Global gegen Receive", b_g_p: "Global gegen Power", b_g_q: "Global gegen Quick", b_g_b: "Global gegen Block",
     b_jp_r: "JP gegen Receive", b_jp_p: "JP gegen Power", b_jp_q: "JP gegen Quick", b_jp_b: "JP gegen Block" };
   const pct = (v) => `${v > 0 ? "+" : ""}${de(v)} %`;
-  let teams = `# Beste CC-Teams (Club Contest) – Stand Simulator ${stand}
+  let teams = `# Beste CC-Teams (Club Contest) – gemessen mit Simulator ${stand} (aktuelle Version ${version})
 ${neu ? `Vor den neuen Regeln gemessen (Simulator ${neu.ver}: Global ${spanne("g").map(plusMinus).join(" bis ")} %, Japan ${spanne("jp").map(plusMinus).join(" bis ")} % Punkte).
 ` : ""}
 Quelle: Tab "Beste Teams" im CC-Simulator. Je gegnerischer Specialty ein eigenes Team, getrennt für Global (nur Charaktere, die es dort gibt) und JP (alle).

@@ -46,7 +46,12 @@ assert.deepEqual((await discordAccess(db)).channels,[]);
 const defaults={action:"save",id:"*",rev:0,goal:80,flags:{"client.wars":false,"hud.cc_score":true}};
 assert.equal((await manage(db,{...defaults,goal:-1})).status,400);
 assert.equal((await manage(db,{...defaults,flags:{"client.settings":false}})).status,400);
+assert.deepEqual((await access(req(cookie),env)).topMods,["cc_ukai","exercise","deals"]);
+for(const topMods of [["exercise","exercise"],["bogus"],["cc_ukai","hud","score","exercise"],null])
+  assert.equal((await manage(db,{...defaults,topMods})).status,400);
+defaults.topMods=["deals","exercise","cc_ukai"];
 assert.equal((await manage(db,defaults)).status,200);
+assert.deepEqual((await access(req(cookie),env)).topMods,defaults.topMods);
 assert.equal((await manage(db,defaults)).status,409);
 assert.equal((await access(req(cookie),env)).goal,80);
 assert.equal((await deny(req(cookie),env)).status,403);

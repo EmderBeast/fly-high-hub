@@ -1,5 +1,8 @@
 /* CC-Sim: „Was ist neu“ (HFH.CHANGELOG), von tools/cc-schlank.py aus cc/index.html ausgelagert. Nicht von Hand ändern. */
 HFH.CHANGELOG = [
+  {v: '4.63.329', date: '28.12.2026',
+    de: ["Eigener Plan für Tanaka SSR, Terushima SSR und Sakusa UR bei 0:1. Auf Wunsch wartet der Wechsel bis zum Spike-Punkt."],
+    en: ["Plan the last spike at 0:1 for Tanaka SSR, Terushima SSR or Sakusa UR. Optionally delay the substitution until a spike point."]},
   {v: '4.63.328', date: '26.12.2026',
     de: ["Ein Wechsel hinter dem Libero gilt für jede Rolle. Steht Yaku auf 6 oder 5 für Daichi, wartet Shirabu nach dem Wechsel für Daichi bis zur Rotation auf 4. Erst dann spielt er und kann Punkte erzielen."],
     en: ["Substitutes wait behind the libero regardless of role. If Yaku covers Daichi at 6 or 5, Shirabu can replace Daichi but only takes the court and scores once that spot rotates to 4."],

@@ -1,6 +1,6 @@
 import {sessionUid,isAdmin,noTable} from "../chat-api/token.js";
 import {reply} from "../chat-api/access.js";
-import {readRules,valid,keys,goal} from "../chat-api/access-rules.js";
+import {readRules,valid,keys,goal,mods,defaultMods} from "../chat-api/access-rules.js";
 import {adminHTML} from "../chat-api/access-ui.js";
 
 export async function manage(db, body) {
@@ -11,7 +11,8 @@ export async function manage(db, body) {
   if (personal && !user) return reply({error:"Dieses Konto muss sich zuerst einmal im Hub anmelden."},404);
   if (body.action === "save") {
     if (!valid(body,personal)) return reply({error:"Ungültige Eingabe."},400);
-    const config = JSON.stringify(personal ? {exempt:body.exempt,flags:body.flags} : {goal:body.goal,flags:body.flags});
+    const order = personal ? undefined : body.topMods ?? (await readRules(db,subject)).global.topMods ?? defaultMods;
+    const config = JSON.stringify(personal ? {exempt:body.exempt,flags:body.flags} : {goal:body.goal,flags:body.flags,topMods:order});
     await db.prepare("CREATE TABLE IF NOT EXISTS access_rules(uid TEXT PRIMARY KEY, config TEXT NOT NULL, rev INTEGER NOT NULL)").run();
     await db.prepare("CREATE TRIGGER IF NOT EXISTS access_cleanup AFTER DELETE ON users BEGIN DELETE FROM access_rules WHERE uid=OLD.id; END").run();
     const res = body.rev===0 ?
@@ -21,7 +22,7 @@ export async function manage(db, body) {
   } else if (body.action!=="load") return reply({error:"Unbekannte Aktion."},400);
   const {global,person}=await readRules(db,subject);
   const list=await db.prepare("SELECT uid,name FROM access_rules JOIN users ON id=uid WHERE config != ?1 ORDER BY name LIMIT 500").bind('{"exempt":false,"flags":{}}').all().catch(noTable({results:[]}));
-  return reply({id:body.id,name:user?.name,rule:personal?person:global,goal:global.goal??goal,keys,global:global.flags,list:list.results.map(x=>[x.uid.slice(1),x.name])});
+  return reply({id:body.id,name:user?.name,rule:personal?person:global,goal:global.goal??goal,keys,mods,topMods:global.topMods??defaultMods,global:global.flags,list:list.results.map(x=>[x.uid.slice(1),x.name])});
 }
 export async function onRequest({request,env}) {
   const db=env.ACCOUNTS_DB;

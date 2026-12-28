@@ -3978,6 +3978,15 @@ class Sim {
     const c = this.attackCands(setter, also);
     if (!c.length) return null;
     const T = this.team;
+    const special = this.spikePlanId();
+    if (special && !this.planScored) {
+      const target = this.finisherNow();
+      if (target && c.some(p => p.id === target)) return c.find(p => p.id === target);
+      const main = [+T.attackRest, +(T.opening || [])[0], ...(T.priority || [])].find(id => id && id !== special && c.some(p => p.id === id));
+      if (main) return c.find(p => p.id === main);
+      const others = c.filter(p => p.id !== special);
+      if (others.length) return this.autoPick(others, 'spike', p => this.spikeVal(p));
+    }
     const fin = this.finisherNow(); if (fin) { const f = c.find(p => p.id === fin); if (f) return f; }
     const forced = T.opening && T.opening[this.spikesThisMatch];
     if (forced) { const f = c.find(p => p.id === forced); if (f) return f; }
@@ -4067,6 +4076,8 @@ class Sim {
     // after the point given away, in the friend's video and as the tester describes it)
     // 'prob' (4.63.188, 6 recorded CC matches, 70 rallies): the opponent has attacked twice or more (free balls not counted):
     // our spike scores 92 %; otherwise the 1st spike of the rally 30 % (4 % since 4.63.199) and a later one 100 % (cc.pSpikeScore)
+    // In the planned 0:1 exchange the first two opportunities come back. A perfect return uses one.
+    if (this.spikePlanId() && this.planOpening() && this.planTouches() < 2) return true;
     if (f === 'prob') { const ps = this.cc.pSpikeScore || {first: 0.04, later: 1, opp2: 0.92}; const p = (this.oppRealAtk || 0) >= 2 ? ps.opp2 : this.spikesThisRally === 0 ? ps.first : ps.later; return !this.chance(p); }
     if (f === 'opp2') return this.oppAtkRally < 2;
     if (f === 'rally') return this.spikesThisRally === 0;
@@ -4095,7 +4106,29 @@ class Sim {
   // spike point, whichever of our points that is (he just has to be on the court), 'court' = every point while he is on the
   // court. Both leave the first spike of a rally to the others and take the one that is expected to score (spikeLikely, no
   // roll: in the match nobody knows the roll either). Who is not on the court is no attack candidate, so nothing happens then
+  spikePlanId() {
+    const id = this.team.spikePlan && +this.team.spikePlan.id;
+    return !this.other && this.team.concedeFirst && (id === 1105 || id === 2201 || id === 2510) && this.byId[id] ? id : 0;
+  }
+  planOpening() { return this.points.us === 0 && this.points.opp === 1 && this.rally === 2; }
+  planTouches() { return this.spikesThisRally + (this.planBacks || 0); }
+  planSubDue(s) {
+    if (!s || this.subsDone.has(s)) return false;
+    const id = this.spikePlanId();
+    if (id && +s.out === id && s.afterRally > 0) {
+      if (this.rally < Math.max(2, s.afterRally)) return false;
+      if (this.team.spikePlan.wait) return !!this.planScored;
+      return this.rally === Math.max(2, s.afterRally);
+    }
+    return s.afterRally === this.rally;
+  }
   finisherNow() {
+    const plan = this.spikePlanId();
+    if (plan) {
+      if (this.planScored || this.conceding()) return 0;
+      if (this.planOpening()) return this.planTouches() === 2 ? plan : 0;
+      return this.team.spikePlan.wait && this.rally > 2 && this.spikesThisRally >= 1 ? plan : 0;
+    }
     const T = this.team, id = +T.finisher; if (!id) return 0;
     const fp = T.finishPoint;
     if (fp === 'first' || fp === 'court') return this.conceding() || (fp === 'first' && this.finisherScored) || !this.spikeLikely() ? 0 : id;
@@ -4198,7 +4231,7 @@ class Sim {
       // a block kill is the block leader's point (in the game Lev TE's Scoring Ace goes to the blocker, feedback
       // 03.11.2026); up to 4.49 a block point had no scorer, so effects for "the player who scores" skipped it
       if (res === 'kill') { if (this.cc.blockScorer !== false) { this.lastScorer = order[0]; this.lastScoreAction = acts[0]; this.lastScoreBlockers = order; } this.nc(); return 'us'; }
-      if (res === 'back') { this.nc(); return this.oppReturn(); }
+      if (res === 'back') { this.planBacks = (this.planBacks || 0) + 1; this.nc(); return this.oppReturn(); }
     }
     // free ball: our setter plays it straight away, nobody receives (rule freeNoReceive, CC captures 17.11.2026: 19 of 111 sets
     // came without a receive of ours)
@@ -4283,7 +4316,7 @@ class Sim {
     if (returned || this.conceding()) { this.emit('spikeResult', {a, scored: false}); return this.oppReturn(); }
     let scored = this.chance(clamp(this.cc.pSpikePoint * (a.extra.pointMult || 1), 0, 1));
     this.emit('spikeResult', {a, scored});
-    if (scored) { this.lastScorer = atk; this.lastScoreAction = a; if (atk.id === +this.team.finisher) this.finisherScored = true; this.lastDig(); return 'us'; }
+    if (scored) { if (atk.id === this.spikePlanId()) this.planScored = true; this.lastScorer = atk; this.lastScoreAction = a; if (atk.id === +this.team.finisher) this.finisherScored = true; this.lastDig(); return 'us'; }
     return this.oppReturn();
   }
   // setter dump: replaces set + spike
@@ -4339,7 +4372,7 @@ class Sim {
 
   *playRallyG(serving) {
     if (this.ended) return;
-    this.rally++; this.ncRally = 0; this.lastScorer = null; this.lastScoreAction = null; this.lastScoreBlockers = null; this.servingSide = serving;
+    this.rally++; this.planBacks = 0; this.ncRally = 0; this.lastScorer = null; this.lastScoreAction = null; this.lastScoreBlockers = null; this.servingSide = serving;
     this.blocksThisRally = 0; this.firstBlockHit = false; this.freeBall = false; this.spikesThisRally = 0; this.oppAtkRally = 0; this.oppRealAtk = 0;
     for (const p of this.court()) p.stats.court++; // rallies on the court (06.11.2026, for the Rating-Rechner's order)
     this.emit('turnStart', {rally: this.rally, serving});
@@ -4445,10 +4478,11 @@ class Sim {
   autoSwitch() {
     if (!this.team.autoSwitch) return;
     const lim = (this.cc.autoSwitchPct != null ? +this.cc.autoSwitchPct : 30) / 100 * (this.cc.stamina.max || 100);
-    let n = this.subsUsed + (this.team.subs || []).filter(x => x && x.afterRally === this.rally && !this.subsDone.has(x)).length + (this.manualSubs || []).length;
+    let n = this.subsUsed + (this.team.subs || []).filter(x => this.planSubDue(x)).length + (this.manualSubs || []).length;
     const taken = new Set();
     for (const p of this.court()) {
       if (n >= this.cc.maxSubs) break;
+      if (p.id === this.spikePlanId() && (this.rally < 2 || (this.team.spikePlan.wait && !this.planScored))) continue;
       if (p.isLibero || p.stamina >= lim || (this.pinch && this.pinch.inn === p)) continue;
       const q = this.players.filter(x => !x.onCourt && !x.replaced && !x.behindLibero && !x.isLibero && !x.pinchOut && !taken.has(x) && x.role === p.role && x.stamina >= lim)
         .sort((a, b) => b.stamina - a.stamina)[0];
@@ -4459,7 +4493,7 @@ class Sim {
     }
   }
   doSubs(manualOnly) {
-    const plan = (manualOnly ? [] : (this.team.subs || []).filter(s => s && s.afterRally === this.rally && !this.subsDone.has(s))).concat((this.manualSubs || []).splice(0));
+    const plan = (manualOnly ? [] : (this.team.subs || []).filter(s => this.planSubDue(s))).concat((this.manualSubs || []).splice(0));
     if (!plan.length) return;
     // a player can come back after he was subbed out (also in the same break): subs that bring on a player who is
     // still on the court go after the others (stable order otherwise)
@@ -5873,7 +5907,7 @@ HFH.regionData = function (D, team, cc) {
 })(typeof window !== 'undefined' ? window : globalThis);
 
 /* changelog.js */
-(typeof window !== 'undefined' ? window : globalThis).HFH.VERSION = '4.63.328';
+(typeof window !== 'undefined' ? window : globalThis).HFH.VERSION = '4.63.329';
 
 /* kits_core.js */
 /* HFH Simulator – hand-written kits (core team, part 1). */
