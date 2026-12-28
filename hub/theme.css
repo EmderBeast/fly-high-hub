@@ -296,6 +296,8 @@ html[data-hub]:not([data-hub-app="shell"]) :is(.tt.on, .oldtool .tabs button.on)
 html[data-hub]:is([data-hub-app="cc"], [data-hub-app="peak"]) .tb.sim { color:#05212a; text-shadow:none; } html[data-hub]:is([data-hub-app="cc"], [data-hub-app="peak"]) .tb.go { color:var(--h-on-main); text-shadow:none; }
 html[data-hub]:is([data-hub-app="cc"], [data-hub-app="peak"]) .bs-rot span { text-shadow:0 0 2px #000, 0 0 2px #000, 0 1px 3px rgba(0,0,0,.9); }
 html[data-hub]:is([data-hub-app="cc"], [data-hub-app="peak"]) .gb-x { color:#b35900; } html[data-hub]:is([data-hub-app="cc"], [data-hub-app="peak"]) .bd-s:not(.on) .bd-sv { color:#5f6675; }
+html[data-hub]:is([data-hub-app="cc"], [data-hub-app="peak"]) .bd-s.on .bd-sv { color:#00713a; }
+html[data-hub]:is([data-hub-app="cc"], [data-hub-app="peak"]) .bdot.gp .gp-lv { background-color:#202635; border-radius:50%; color:#fff; }
 /* Positions-Münzen: Ring und Farbe wie im Spiel, nur die Buchstaben etwas dunkler, sonst verschwimmt WS auf dem weißen Rand */
 html[data-hub] .posi text[fill="#25a9c6"] { fill:#147c95; } html[data-hub] .posi text[fill="#3f9f48"] { fill:#2c7f36; }
 /* Inventar und Spielerauswahl: Was du nicht hast oder nicht nehmen kannst, ist nur im Bild grau. Name, Version, Seltenheit und Position bleiben lesbar */

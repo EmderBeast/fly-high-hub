@@ -161,7 +161,19 @@ console.log('Links und alte Adressen');
   // Weiterleitungen, gelesen wie von Cloudflare (cloudflare.cjs). Sie gelten auch dann, wenn dort eine Datei läge
   leer('Cloudflare nimmt jede Weiterleitung an', CF.weg); ok(fest.size < 1900 && CF.beweglich.length < 90, `Weiterleitungen: ${fest.size} feste, ${CF.beweglich.length} mit Platzhalter, mit Abstand zu den Grenzen`);
   const fn = fs.readdirSync(path.join(HUB, 'functions')).filter(d => !d.startsWith('_')), wild = [...out.get('_redirects').matchAll(/^\/([^\s/]+)\/\* /gm)].map(m => m[1]);
-  leer('keine verdeckt eine Seite oder einen Dienst, jedes Ziel ist da', [...[...fest].flatMap(([a, [z, c]]) => [da(a) || da(a.replace(/\/?$/, '/')) ? `${a}: dort liegt eine Seite` : '', !da(z) ? `${a} → ${z}: Ziel fehlt` : '', c !== 301 && c !== 302 ? `${a}: ${c}` : '', fn.includes(a.split('/')[1]) ? `${a}: gehört zu functions/` : '']), ...wild.map(o => (has(o) || out.has(o + '/index.html') || fn.includes(o) ? `/${o}/*: verdeckt einen Ordner` : ''))].filter(Boolean));
+  // A file route protects that path, not sibling assets. Keep namespaces with middleware
+  // or parameter routes reserved, and check top-level files as well as subdirectories.
+  const collides = a => {
+    const [, first, second] = a.split('/');
+    if (!second && fn.includes(first + '.js')) return true;
+    if (!fn.includes(first)) return false;
+    const entries = fs.readdirSync(path.join(HUB, 'functions', first));
+    return !second || entries.some(e => e.startsWith('_middleware') || e.includes('[') ||
+      e === second || e === second + '.js' || e === second + '.ts');
+  };
+  ok(collides('/peak/peak-pot-data.js') && collides('/pot/data.js') && collides('/peak') &&
+    !collides('/peak/img/card.png'), 'Datenzugriff und Bildpfade sind getrennt');
+  leer('keine verdeckt eine Seite oder einen Dienst, jedes Ziel ist da', [...[...fest].flatMap(([a, [z, c]]) => [da(a) || da(a.replace(/\/?$/, '/')) ? `${a}: dort liegt eine Seite` : '', !da(z) ? `${a} → ${z}: Ziel fehlt` : '', c !== 301 && c !== 302 ? `${a}: ${c}` : '', collides(a) ? `${a}: gehört zu functions/` : '']), ...wild.map(o => (has(o) || out.has(o + '/index.html') || fn.includes(o) ? `/${o}/*: verdeckt einen Ordner` : ''))].filter(Boolean));
   const weit = p => { let n = 0; for (let z; n < 4 && (z = CF.ziel(p)); n++) p = z[0]; return [p, n]; }, arten = { player: 'players', memory: 'memories', bond: 'bonds' };
   const eigene = out.get('_redirects').split('# --- Feste Seiten (')[1].split('# --- Ende')[0].split('\n').filter(l => l.startsWith('/')).map(l => l.split(' ')[0]);   // andere Abschnitte gehören anderen Werkzeugen
   leer('was man rät oder abkürzt, kommt an, mit und ohne Schrägstrich am Ende', [...eigene, ...wild.flatMap(o => [`/${o}/`, ...(o === 'character' || o === 'characters' || o === 'player' ? [url(X.players[0]).replace('/players/', `/${o}/`), `/${o}/${X.players[0].id}`] : [])])].flatMap(a => [a.replace(/\/$/, ''), a.replace(/\/?$/, '/')]).map(a => [a, ...weit(a)]).filter(([, z, n]) => !n || n > 2 || !(da(z) || da(z + '/'))).map(x => x.join(' → ')));
