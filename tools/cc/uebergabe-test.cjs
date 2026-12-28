@@ -63,7 +63,8 @@ require('./uebergabe.cjs')(require('playwright').chromium, ({ open, ready, row, 
     ok(laeuft && da && jp.ver === 'jp' && jp.reg !== 'gl' && jp.prof === 'lab' && jp.side.length === 2 && jp.side[0][1] > 300, 'Vergleich aus Japan, während die Suche noch lief: JP-Werte ' + JSON.stringify(jp)); await c.close(); }
 
   // 10) Zwei Übergaben kurz hintereinander: für die erste rechnet nichts mehr
-  { const { c, p } = await open(); await ready(p); await give(p, 5501); await taken(p); await give(p, 5601, 5302); await taken(p); await done(p); await p.waitForTimeout(1500);
+  { const { c, p } = await open(); await ready(p); await give(p, 5501); await taken(p); // 5601 und 5302 spielen in der Power-Woche im selben Team. Für den Vergleich zwei getrennte Aufstellungen in allen vier Wochen nehmen.
+    await give(p, 5603, 5004); ok(await taken(p), 'zweite Übergabe angekommen'); ok(await done(p), 'zweiter Vergleich fertig'); await p.waitForTimeout(1500);
     const r = await p.evaluate(() => { const S = HFH.ccApi().S, q = document.getElementById('duel').getBoundingClientRect(); return { sim: !!(S.running || S.result), suche: !!document.getElementById('impStop'), fertig: (HFH.duellState() || {}).done, top: Math.round(q.top) }; });
     ok(r.fertig && !r.sim && !r.suche && r.top > -40 && r.top < 480, 'zwei Übergaben kurz hintereinander: Simulation und Suche fürs erste Team starten nicht mehr ' + JSON.stringify(r)); await c.close(); }
 

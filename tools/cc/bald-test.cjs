@@ -26,9 +26,18 @@ const ORDER = fs.readFileSync(path.join(ROOT, 'sim/core/src/data_index.js'), 'ut
 
 (async () => {
   await new Promise(k => server.listen(0, '127.0.0.1', k)); const BASE = `http://127.0.0.1:${server.address().port}`, b = await chromium.launch();
-  const open = async (lang, plan, tag) => {   // plan: weitere Karten mit Global-Tag, als stünden sie schon im Release-Plan, tag: die Seite wie an diesem Tag
+  const open = async (lang, plan, tag, memoryCase = false) => {   // plan: weitere Karten mit Global-Tag, als stünden sie schon im Release-Plan, tag: die Seite wie an diesem Tag
     const c = await b.newContext({ viewport: { width: 1280, height: 900 }, locale: lang === 'de' ? 'de-DE' : 'en-US', serviceWorkers: 'block' }), p = await c.newPage(); p.errs = []; p.on('pageerror', e => p.errs.push(String(e.message || e)));
     await p.addInitScript(l => { try { localStorage.setItem('hfh:lang', l); localStorage.setItem('hfh-cc-sim-v1:tutOff', 'true'); } catch (e) { /* ohne Speicher */ } }, lang);
+    if (memoryCase) await p.route('**/cc/data/soon.*.js*', async r => {
+      const a = await r.fetch();
+      const body = (await a.text()).replace(/^HFH\.SOON = (.*);$/m, (_, data) => {
+        const timeline = JSON.parse(data);
+        timeline.tl.block.find(g => g.a === 38).mm[5903] = 256002;
+        return 'HFH.SOON = '+JSON.stringify(timeline)+';';
+      });
+      await r.fulfill({response: a, body});
+    });
     if (plan) await p.route('**/wiki/lib/release.js', async r => { const a = await r.fetch(); await r.fulfill({ response: a, body: `${await a.text()}\n;HFH_REL.gl.push(...${JSON.stringify(plan.map(id => ({ c: [id], s: '2026-01-01T06:00' })))});` }); });
     await p.goto(BASE + `/cc/index.html${tag ? '?gldate=' + tag : ''}#lineup`, { waitUntil: 'load' }); await p.waitForFunction(() => window.HFH && HFH.ccApi && HFH.ccApi().S && document.querySelector('.pf-soon'), null, { timeout: 60000 }); await p.waitForTimeout(800);
     await p.click('.pf-soon'); await p.waitForSelector('.cs-up-intro', { timeout: 15000 });
@@ -57,6 +66,47 @@ const ORDER = fs.readFileSync(path.join(ROOT, 'sim/core/src/data_index.js'), 'ut
     else if (!r.text.includes(g.zeit)) frage.push(`${o} ${g.a}: „${(r.text.match(/Gilt [^.]*\./) || ['kein Zeitraum'])[0]}“ statt „${g.zeit}“`);
   }
   ok(!frage.length, `„?“ der ${w} Teams: Fenster geht auf, nennt alle Spieler des Teams und seinen Zeitraum${frage.length ? ': ' + frage.slice(0, 5).join(' | ') : ''}`);
+  if (await p.evaluate(() => !!HFH.SOON.uniform)) {
+    const checked = await p.evaluate(() => {
+      const H = HFH, S = H.SOON, { from, to } = S.uniform, bad = [];
+      let n = 0;
+      if (from !== S.now || to !== H.SP_ORDER.length - 1 || S.fair) bad.push('Zeitraum oder alte Schätzung');
+      for (const o of ['receive', 'power', 'quick', 'block']) {
+        for (let k = from + 1; k <= to; k++) {
+          const g = S.tl[o].find(x => x.a <= k && k <= x.b);
+          const t = g && H.SOON_FIT[o+'_'+g.a]?.t;
+          const ready = t?.coach?.id && !H.GL_MISSING_COACH[t.coach.id];
+          if (!ready || !g.q || g.nd > g.a || !Number.isFinite(g.sc) || g.sc <= 0 ||
+              !Number.isFinite(S.up[H.SP_ORDER[k]]?.[o]?.d)) bad.push(o+' '+k);
+          n++;
+        }
+      }
+      return {bad,n};
+    });
+    ok(checked.n === 4*(D.last-1-D.now) && checked.n > 0 && !checked.bad.length,
+       checked.n+' Vergleiche mit verfügbaren Global-Trainern, passender Freigabe und Messwerten '+checked.bad.join(', '));
+    const chains = await p.evaluate(() => Object.entries(HFH.SOON.tl).flatMap(([o, seq]) =>
+      seq.filter(g => g.p?.chain).map(g => [o, g.a])));
+    for (const [o, a] of chains) {
+      await p.at(o, a);
+      const valid = await p.evaluate(([o, a]) => {
+        const g = HFH.SOON.tl[o].find(x => x.a === a);
+        const subs = HFH.ccApi().simTeam().subs;
+        const has = (out, id, at) => subs.some(s => s.out === out && s.in === id && s.afterRally === at);
+        return Object.entries(g.p.chain).every(([slot, c]) => g.x.includes(c.id) &&
+          has(g.s[slot - 1], c.id, c.at) && has(c.id, g.e[slot - 1], g.p.sa[slot]));
+      }, [o, a]);
+      ok(valid, o+' '+a+' übernimmt beide Wechsel hintereinander in den Simulator');
+    }
+    for (const lang of ['de','en']) {
+      const q = lang === 'de' ? p : await open(lang);
+      for (const o of OPPS) {
+        const v = await q.at(o,D.bok);
+        ok(v.real && v.team === 7 && !/mindestens|at least|NaN|undefined/i.test(v.sc) && !q.errs.length,
+           lang+' '+o+' nach der vollständigen Suche ohne alte Schätzung');
+      }
+    }
+  }
   if (D.fair && D.today < D.bok) for (const lang of ['de', 'en']) {
     const q = lang === 'de' ? p : await open(lang), least = lang === 'de' ? 'mindestens' : 'at least', about = lang === 'de' ? 'etwa' : 'about', none = lang === 'de' ? /kaum etwas \(unter 1 %\)\.$/ : /hardly anything to the best Global team/;
     for (const o of OPPS) {
@@ -169,16 +219,18 @@ const ORDER = fs.readFileSync(path.join(ROOT, 'sim/core/src/data_index.js'), 'ut
       return q.evaluate(k => [document.querySelector('.cs-tl-cur .cs-up-tag').innerText, document.querySelector(`.cs-tl-dot[data-step="${k}"]`).classList.contains('fut')], k); };
     const n = await q.evaluate(() => [HFH.GLOBAL_LAST, +document.querySelector('.pf-soon i').textContent, document.querySelectorAll('.cs-up-list .cs-up-c').length, [...document.querySelectorAll('.cs-up-list .cs-up-c')].slice(0, 2).map(c => c.querySelector('.cs-up-k').textContent + ' ' + c.querySelector('.cs-up-nm b').textContent)]), a = await lies(erst), d = await lies(dritt), h = await lies(STAND), g = await q.evaluate(() => [...document.querySelectorAll('.cs-up-list .cs-up-c')].slice(0, 2).map(c => c.innerText).join(' ')), name = await q.evaluate(ids => ids.map(id => HFH.isGlobal(id)), [erst, dritt]);
     ok(n[0] === dritt && !name[0] && name[1] && n[1] === rest && n[2] === rest && /als Nächstes/.test(n[3][0]) && a[0] === 'kommt als Nächstes' && a[1] && d[0] === 'Global ist hier' && !d[1] && h[0] === 'schon in Global' && !/\+0,0 %/.test(g) && !q.errs.length, `eine Karte überholt zwei andere: ${n[1]} kommende im Knopf, ${n[2]} in der Liste (${n[3].join(', ')}), im Zeitverlauf steht beim Überholten „${a[0]}“${q.errs.length ? ' ' + q.errs[0] : ''}`); await q.context().close(); }
-  // Die Memory einer Karte gehört auch dazu: Das Block-Team ab Komi (School Festival) trägt die von Sawamura (School Flag). Kommt er erst nach Komi, fehlt Global das Team noch, obwohl jeder daraus schon da ist
-  { const q = await open('de', [5304, 5305, 5306, 5505, 5506, 5507], '2026-12-24'); await q.at('block', 40); const [alle, ab] = await q.evaluate(() => { const g = HFH.SOON.tl.block.find(g => g.a === 40); return [[...g.s, ...g.e, g.li, ...(g.x || [])].filter(Boolean).every(id => HFH.isGlobal(id)), [...document.querySelectorAll('.cs-up-soon .cs-up-from')].map(x => x.innerText.replace(/\s+/g, ' '))]; });
+  // Nur im Test trägt ein Spieler Daichis noch fehlende Memory. Alle Spieler selbst sind verfügbar.
+  { const q = await open('de', [5304, 5305, 5306, 6001, 5505], '2026-12-24', true); await q.at('block', 38); const [alle, ab] = await q.evaluate(() => { const g = HFH.SOON.tl.block.find(g => g.a === 38); return [[...g.s, ...g.e, g.li, ...(g.x || [])].filter(Boolean).every(id => HFH.isGlobal(id)), [...document.querySelectorAll('.cs-up-soon .cs-up-from')].map(x => x.innerText.replace(/\s+/g, ' '))]; });
     ok(alle && ab.some(x => /Sawamura|Daichi/.test(x)) && !q.errs.length, `ein Team, dem nur noch eine Memory fehlt, steht weiter in der Liste (${ab.join(' | ')})${q.errs.length ? ' ' + q.errs[0] : ''}`);
     // Quick kann Global dann schon bauen. Kuroo (School Flag) fehlt dort aber noch, also zählt der Sammlungs-Bond nicht, den Kenma (Term-End) mit ihm hat
-    await q.at('quick', 40); await q.evaluate(() => { const api = HFH.ccApi(), S = api.S, wer = [...Object.entries(S.team.slots).map(([i, x]) => ['slot', +i, x]), ...S.team.bench.map((x, i) => ['bench', i, x])].find(x => x[2] && x[2].id === 5801); S.sel = { kind: wer[0], idx: wer[1] }; S.modal = true; S.picking = false; api.renderAll(); });
+    await q.context().close(); }
+  { const q = await open('de', [5304, 5305, 5306], '2026-12-24');
+    await q.at('quick', 35); await q.evaluate(() => { const api = HFH.ccApi(), S = api.S, wer = [...Object.entries(S.team.slots).map(([i, x]) => ['slot', +i, x]), ...S.team.bench.map((x, i) => ['bench', i, x])].find(x => x[2] && x[2].id === 5801); S.sel = { kind: wer[0], idx: wer[1] }; S.modal = true; S.picking = false; api.renderAll(); });
     await q.waitForSelector('#pColl .crow', { state: 'attached' }); const [wo, stufe, zeile] = await q.evaluate(() => [document.querySelector('.cs-tl-cur .cs-up-tag').innerText, HFH.ccApi().simTeam().collLvs[1253], document.querySelectorAll('#pColl .crow')[HFH.collOf(5801).findIndex(x => x.b.id === 1253)].textContent.replace(/\s+/g, ' ')]);
     ok(wo === 'Global ist hier' && stufe === 0 && /kommt erst später: [^:]*Kuroo/.test(zeile), `bei „${wo}“ zählt kein Sammlungs-Bond mit einer Karte, die Global noch fehlt (${zeile.slice(0, 90)})`); await q.context().close(); }
   // Kommt Bokuto (School Festival) vor Kuroo (School Flag), kann Global Bokutos Team gegen Receive schon bauen: Es ist das von heute, der Zugewinn der nächsten Teams zählt ab ihm,
   // und bei Kuroo steht kein „neues bestes Team“ mehr, sein eigenes ist schwächer
-  { const q = await open('de', [5304, 5305, 5306, 5505], '2026-12-24'), v = await q.at('receive', 38), [wo, dann] = await q.evaluate(() => { const l = HFH.SOON.tl.receive; return [document.querySelector('.cs-tl-cur .cs-up-tag').innerText, l.filter(g => g.a > 38).map(g => (g.sc / l.find(g => g.a === 38).sc - 1) * 100)]; }), zahl = v.rows.map(r => +(/([+−]\d+(?:,\d+)?) %/.exec(r) || [0, 'NaN'])[1].replace(',', '.'));
+  { const q = await open('de', [5304, 5305, 5306, 6002, 5505], '2026-12-24'), v = await q.at('receive', 38), [wo, dann] = await q.evaluate(() => { const l = HFH.SOON.tl.receive; return [document.querySelector('.cs-tl-cur .cs-up-tag').innerText, l.filter(g => g.a > 38).map(g => (g.sc / l.find(g => g.a === 38).sc - 1) * 100)]; }), zahl = v.rows.map(r => +(/([+−]\d+(?:,\d+)?) %/.exec(r) || [0, 'NaN'])[1].replace(',', '.'));
     ok(wo === 'Global ist hier' && v.rows.length === dann.length && zahl.every((z, i) => Math.abs(z - dann[i]) < 0.06) && !q.errs.length, `Bokuto (School Festival) kommt vor Kuroo: „${wo}“ bei ihm, die nächsten Teams bringen ${zahl.map(z => '+' + z).join(', ')} % dazu${q.errs.length ? ' ' + q.errs[0] : ''}`);
     ok(/KUROO/.test(v.cards[0]) && !/möglich|−/.test(v.cards[0]), `Kuroo steht als Nächster da, ohne „neues bestes Team“: ${v.cards[0].split('\n').slice(-1)}`);
     // Der Punkt von Kuroo selbst: Dort steht er auf dem Feld, also zählen seine Sammlungs-Bonds wie sonst

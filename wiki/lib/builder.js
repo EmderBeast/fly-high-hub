@@ -121,6 +121,32 @@
       ok: "OK", up: "Subir", down: "Descer", remove: "Remover", empty: "vazio", wrongPos: "outra posição" }
   };
   const u = () => U[L()] || U.en;
+  // Only link to the protected guide. Manual setup and shared teams remain free.
+  const recText = {
+    de: ["Empfohlene Potentials", n => `Mit Discord anmelden und ${n} Punkte bei Help the Sim sammeln.`, "Zugang gesperrt.", "Zugang konnte nicht geprüft werden."],
+    en: ["Recommended Potentials", n => `Sign in with Discord and earn ${n} Help the Sim points.`, "Access restricted.", "Could not verify access."],
+    es: ["Potenciales recomendados", n => `Inicia sesión con Discord y consigue ${n} puntos en Help the Sim.`, "Acceso restringido.", "No se pudo comprobar el acceso."],
+    fr: ["Potentiels recommandés", n => `Connecte-toi avec Discord et gagne ${n} points dans Help the Sim.`, "Accès restreint.", "Vérification impossible."],
+    pt: ["Potenciais recomendados", n => `Entre com o Discord e ganhe ${n} pontos no Help the Sim.`, "Acesso restrito.", "Não foi possível verificar o acesso."]
+  };
+  async function recommendations(el, id) {
+    const [label, unlock, restricted, offline] = recText[L()] || recText.en;
+    let state;
+    try {
+      const r = await fetch("/api/client/access", { cache: "no-store", credentials: "same-origin" });
+      if (r.ok) state = await r.json();
+    } catch { /* Leave the manual editor available. */ }
+    if (!el.isConnected) return;
+    const can = key => state?.active === false || (state?.features?.["hub." + key] ?? state?.open) === true;
+    const links = ["cc", "peak"].filter(k => can("pot") && can(k));
+    if (links.length) {
+      el.innerHTML = esc(label) + " " + links.map(k => `<a class="btn small" target="_top" href="/#${k}/potentials/${+id}">${k === "cc" ? "CC" : "Peak"} ›</a>`).join(" ");
+    } else {
+      const why = !Number.isSafeInteger(state?.goal) ? offline : state.open || state.denied?.includes("hub.pot") ? restricted : unlock(state.goal);
+      el.innerHTML = `<button class="btn small" type="button" disabled style="filter:grayscale(1);opacity:.7">🔒 ${esc(label)}</button> <small>${esc(why)}</small>`;
+    }
+  }
+
   // Positionen, Spezialitäten, Werte: Begriffe aus den Spieldateien
   const POSN = {
     de: { WS: "Außenangreifer", MB: "Mittelblocker", S: "Zuspieler", OP: "Diagonalspieler", Li: "Libero" },
@@ -590,7 +616,7 @@
           ${m ? `<img src="${img.mem(m.id)}" alt="" style="width:120px;border-radius:8px"><div><b>${esc(gt(m.name))}</b><br><small class="hint2">${m.pos && m.pos !== c.pos ? t.memFit : ""}</small></div>` : `<span class="hint2">${t.noMem}</span>`}
           <button type="button" class="btn small" data-pickmem>${t.pickMem}</button>${m ? `<button type="button" class="btn small" data-nomem>${t.remove}</button>` : ""}</div>
         ${m ? `<div class="cfg" style="margin-top:8px"><label>${t.memTier}<select data-mk="lv">${[1, 2, 3, 4, 5].map((i) => `<option${+p.memory.lv === i ? " selected" : ""}>${i}</option>`).join("")}</select></label><label>${t.memLv}<input type="number" min="1" max="80" data-mk="level" value="${p.memory.level || 80}"></label></div>` : ""}
-        <h3 class="sec">${t.pot}</h3><div class="cfg"><label>${t.set4}<select data-pk="set4"><option value="">${t.none}</option>${sets.map((s) => `<option${pot.set4 === s ? " selected" : ""}>${esc(s)}</option>`).join("")}</select></label>
+        <h3 class="sec">${t.pot}</h3><div data-recommendations aria-live="polite" style="margin-bottom:10px">…</div><div class="cfg"><label>${t.set4}<select data-pk="set4"><option value="">${t.none}</option>${sets.map((s) => `<option${pot.set4 === s ? " selected" : ""}>${esc(s)}</option>`).join("")}</select></label>
           <label>${t.set2}<select data-pk="set2"><option value="">${t.none}</option>${sets.map((s) => `<option${pot.set2 === s ? " selected" : ""}>${esc(s)}</option>`).join("")}</select></label></div>
         <div style="margin-top:8px">${buffRows.map(([k, v], i) => { const mm = /^(\w+?)(Flat|Pct)$/.exec(k), st = mm ? mm[1] : k, md = mm ? mm[2] : "Pct"; return `<div class="potrow" data-row="${i}"><select data-bk="st">${[...statKeys, ...H.POT_SEC].map((s) => `<option value="${s}"${s === st ? " selected" : ""}>${esc(stN(s))}</option>`).join("")}</select>
           <select data-bk="md"${H.POT_SEC.includes(st) ? " disabled" : ""}><option value="Flat"${md === "Flat" ? " selected" : ""}>${t.flat}</option><option value="Pct"${md === "Pct" ? " selected" : ""}>${t.pct}</option></select>
@@ -598,6 +624,7 @@
           <button type="button" class="btn small" data-badd>${t.addRow}</button></div>
         <p style="margin-top:14px"><button type="button" class="btn primary" data-done>${t.ok}</button></p>`;
       const commit = () => { saveTB(); draw(mb); renderTB(); };
+      void recommendations($("[data-recommendations]", mb), p.id);
       const readBuff = () => { const o = {}; $$(".potrow", mb).forEach((row) => { const st = $('[data-bk="st"]', row).value, md = $('[data-bk="md"]', row).value, v = +$('[data-bk="v"]', row).value || 0; const key = H.POT_SEC.includes(st) ? st : st + md; o[key] = (o[key] || 0) + v; }); return o; };
       mb.onchange = (e) => {
         const el = e.target;
