@@ -1,0 +1,231 @@
+{
+ "date": "2026-12-28",
+ "since": "2026-12-21",
+ "base": "b237b93",
+ "sim": [
+  "4.63.310",
+  "4.63.329"
+ ],
+ "tldr": {
+  "de": "Neu berechnet: Stand **22.12.2026** (Simulator 4.63.307), vorher 18.12.2026. Global · Receive: neu **Ushijima** für Iwaizumi ScF. Läuft (Global): **Hauptsache Spaß! Schulfest** mit Iwaizumi ScF – bis 2026-12-30.",
+  "en": "Recalculated: as of **22.12.2026** (simulator 4.63.307), before 18.12.2026. Global · Receive: **Ushijima** in for Iwaizumi ScF. Live (Global): **Enjoy the Fun! School Festival** with Iwaizumi ScF – until 2026-12-30."
+ },
+ "sections": [
+  {
+   "id": "cc-tier",
+   "ico": "🥇",
+   "title": {
+    "de": "CC-Tierliste",
+    "en": "CC tier list"
+   },
+   "items": [
+    {
+     "de": "Neu berechnet: Stand **22.12.2026** (Simulator 4.63.307), vorher 18.12.2026.",
+     "en": "Recalculated: as of **22.12.2026** (simulator 4.63.307), before 18.12.2026."
+    },
+    {
+     "de": "Global: **Higashiyama** neu in der Liste – Rang **B** (Beitrag 5,5 %).",
+     "en": "Global: **Higashiyama** new on the list – tier **B** (contribution 5.5%)."
+    },
+    {
+     "de": "Global: **Fukunaga** neu in der Liste – Rang **B** (Beitrag 5,3 %).",
+     "en": "Global: **Fukunaga** new on the list – tier **B** (contribution 5.3%)."
+    },
+    {
+     "de": "Global: **Sarukui** neu in der Liste – Rang **B** (Beitrag 5,3 %).",
+     "en": "Global: **Sarukui** new on the list – tier **B** (contribution 5.3%)."
+    },
+    {
+     "de": "Global: **Obara** neu in der Liste – Rang **B** (Beitrag 5,5 %).",
+     "en": "Global: **Obara** new on the list – tier **B** (contribution 5.5%)."
+    },
+    {
+     "de": "Global: **Hanamaki** neu in der Liste – Rang **C** (Beitrag 5,3 %).",
+     "en": "Global: **Hanamaki** new on the list – tier **C** (contribution 5.3%)."
+    },
+    {
+     "de": "Global: **Tanaka Pr** neu in der Liste – Rang **C** (Beitrag 4,4 %).",
+     "en": "Global: **Tanaka Pr** new on the list – tier **C** (contribution 4.4%)."
+    },
+    {
+     "de": "Global: **Kamasaki** neu in der Liste – Rang **C** (Beitrag 1,1 %).",
+     "en": "Global: **Kamasaki** new on the list – tier **C** (contribution 1.1%)."
+    },
+    {
+     "de": "Global: **Tsukishima Pr** neu in der Liste – Rang **C** (Beitrag 0,9 %).",
+     "en": "Global: **Tsukishima Pr** new on the list – tier **C** (contribution 0.9%)."
+    },
+    {
+     "de": "Global: **Asahi Pr** neu in der Liste – Rang **C** (Beitrag 0 %).",
+     "en": "Global: **Asahi Pr** new on the list – tier **C** (contribution 0%)."
+    },
+    {
+     "de": "Global: **Iwaizumi Pr** neu in der Liste – Rang **C** (Beitrag 0 %).",
+     "en": "Global: **Iwaizumi Pr** new on the list – tier **C** (contribution 0%)."
+    },
+    {
+     "de": "Global: **Kai** neu in der Liste – Rang **C** (Beitrag 0 %).",
+     "en": "Global: **Kai** new on the list – tier **C** (contribution 0%)."
+    },
+    {
+     "de": "Global: **Yamamoto** neu in der Liste – Rang **C** (Beitrag 0 %).",
+     "en": "Global: **Yamamoto** new on the list – tier **C** (contribution 0%)."
+    },
+    {
+     "de": "Global: **Daichi Pr** neu in der Liste – Rang **C** (Beitrag 0 %).",
+     "en": "Global: **Daichi Pr** new on the list – tier **C** (contribution 0%)."
+    },
+    {
+     "de": "… und 62 weitere.",
+     "en": "… and 62 more."
+    }
+   ]
+  },
+  {
+   "id": "cc-best",
+   "ico": "🏐",
+   "title": {
+    "de": "CC-Bestteams",
+    "en": "CC best teams"
+   },
+   "items": [
+    {
+     "de": "Global · Receive: neu **Ushijima** für Iwaizumi ScF.",
+     "en": "Global · Receive: **Ushijima** in for Iwaizumi ScF."
+    },
+    {
+     "de": "Global · Power: neu **Koganegawa SpF** für Tendo WB (Score +7,9 %).",
+     "en": "Global · Power: **Koganegawa SpF** in for Tendo WB (score +7.9%)."
+    },
+    {
+     "de": "Global · Quick: neu **Tanaka Sakura, Hanamaki BB** für Ginjima Cl, Daichi.",
+     "en": "Global · Quick: **Tanaka Sakura, Hanamaki BB** in for Ginjima Cl, Daichi."
+    },
+    {
+     "de": "Global · Block: neu **Futakuchi AS, Tsukishima FF** für Osamu WB, Atsumu WB.",
+     "en": "Global · Block: **Futakuchi AS, Tsukishima FF** in for Osamu WB, Atsumu WB."
+    },
+    {
+     "de": "JP · Receive: neu **Futakuchi AS** für Shirabu BB.",
+     "en": "JP · Receive: **Futakuchi AS** in for Shirabu BB."
+    },
+    {
+     "de": "JP · Quick: neu **Daichi Pr** für Kunimi SpF.",
+     "en": "JP · Quick: **Daichi Pr** in for Kunimi SpF."
+    }
+   ]
+  },
+  {
+   "id": "peak",
+   "ico": "⛰️",
+   "title": {
+    "de": "Peak",
+    "en": "Peak"
+   },
+   "items": [
+    {
+     "de": "Beste Abwehr Global: Atsumu WB, Lev TE, Kuroo FF, Kenma TE, Hinata Sakura, Hirugami WS (hält 67,8 %).",
+     "en": "Best Global defense: Atsumu WB, Lev TE, Kuroo FF, Kenma TE, Hinata Sakura, Hirugami WS (holds 67.8%)."
+    },
+    {
+     "de": "Beste Abwehr JP: Bokuto ScF, Tendo WB, Hirugami WS, Konoha ScF, Kenma TE, Kuroo Flag (hält 75,1 %).",
+     "en": "Best JP defense: Bokuto ScF, Tendo WB, Hirugami WS, Konoha ScF, Kenma TE, Kuroo Flag (holds 75.1%)."
+    }
+   ]
+  },
+  {
+   "id": "sim",
+   "ico": "🛠️",
+   "title": {
+    "de": "Simulator",
+    "en": "Simulator"
+   },
+   "items": [
+    {
+     "de": "**4.63.329**: Eigener Plan für Tanaka SSR, Terushima SSR und Sakusa UR bei 0:1. Auf Wunsch wartet der Wechsel bis zum Spike-Punkt.",
+     "en": "**4.63.329**: Plan the last spike at 0:1 for Tanaka SSR, Terushima SSR or Sakusa UR. Optionally delay the substitution until a spike point."
+    },
+    {
+     "de": "**4.63.328**: Ein Wechsel hinter dem Libero gilt für jede Rolle. Steht Yaku auf 6 oder 5 für Daichi, wartet Shirabu nach dem Wechsel für Daichi bis zur Rotation auf 4. Erst dann spielt er und kann Punkte erzielen.",
+     "en": "**4.63.328**: Substitutes wait behind the libero regardless of role. If Yaku covers Daichi at 6 or 5, Shirabu can replace Daichi but only takes the court and scores once that spot rotates to 4."
+    },
+    {
+     "de": "**4.63.327**: PERFECT ist jetzt wie im Spiel ein eigenes Ergebnis und nicht mehr dasselbe wie ein Crit. Jede Berührung endet BAD, NORMAL oder PERFECT, ein Crit kommt unabhängig davon. Das betrifft alle Skills, die auf PERFECT achten, zum …",
+     "en": "**4.63.327**: PERFECT is now a result of its own, as in the game, and no longer the same as a crit. Every touch ends BAD, NORMAL or PERFECT, and a crit comes independently of that. This matters for every skill that looks at PERFECT, for example …"
+    },
+    {
+     "de": "**4.63.326**: Futakuchi (After-School) S3 gibt ihm zu Beginn jedes Ballwechsels 6,5 % statt 6 % des Block-Werts jedes Mitspielers mit Block-Skill, wie Spieltabelle und Mitschnitte zeigen (1.228 von 1.228 Werten). Abschaltbar: fuAsS3Tab.",
+     "en": "**4.63.326**: Futakuchi (After-School) S3 gives him 6.5 % instead of 6 % of the Block stat of each teammate with a block skill at every round start, as the game table and the recordings show (1,228 of 1,228 values). Switch: fuAsS3Tab."
+    },
+    {
+     "de": "**4.63.325**: Discord-Bot und Werkzeuge: Global-Teams spielen jetzt immer mit den Global-Werten. Ohne Angabe des Servers bekam Shirabu (Blazing Beach), seit dem 9.12. in Global, dort noch seine Japan-Werte und Kageyama (Jazz) die Specialty …",
+     "en": "**4.63.325**: Discord bot and tools: Global teams now always play with the Global values. Without a named server, Shirabu (Blazing Beach), in Global since 9 December, still had his Japanese values there, and Kageyama (Jazz) the Power specialty …"
+    },
+    {
+     "de": "**4.63.324**: Block „mindestens NORMAL“ wie im Spiel (Aone SSR R4, Tsukishima Practice SR R4): Der Skill macht aus einem Block ins Leere einen berührten Ball, den das eigene Team annimmt. Bisher ließ der Simulator 43,5 % dieser Bälle danach …",
+     "en": "**4.63.324**: Block “at least NORMAL” like in the game (Aone SSR R4, Tsukishima Practice SR R4): the skill turns a block that misses into a touched ball that your own team receives. Up to now the simulator let 43.5 % of these balls go back to …"
+    },
+    {
+     "de": "**4.63.323**: Der Simulator rechnet schneller: rund 35 % weniger Zeit je Match im Club Contest und 29 % in Peak, bei gleichen Ergebnissen (geprüft an über 6.000 Matches). Ein Ergebnis hängt jetzt auch nicht mehr davon ab, ob die Aufschlüsselung mitläuft.",
+     "en": "**4.63.323**: The simulator is faster: about 35 % less time per match in the Club Contest and 29 % in Peak, with the same results (checked on more than 6,000 matches). A result also no longer depends on whether the breakdown is recorded."
+    },
+    {
+     "de": "**4.63.322**: Namen korrigiert: 22 Skills und 5 Memorys heißen jetzt so wie in den englischen Spieldateien, zum Beispiel Komi (School Festival) S1 „Smooth Operator“ statt „Lubricant“. An den Ergebnissen ändert sich nichts.",
+     "en": "**4.63.322**: Names corrected: 22 skills and 5 memories now use the English names from the game files, for example Komi (School Festival) S1 \"Smooth Operator\" instead of \"Lubricant\". Results do not change."
+    },
+    {
+     "de": "… und 11 weitere.",
+     "en": "… and 11 more."
+    }
+   ]
+  },
+  {
+   "id": "banners",
+   "ico": "🎴",
+   "title": {
+    "de": "Banner",
+    "en": "Banners"
+   },
+   "items": [
+    {
+     "de": "Läuft (Global): **Hauptsache Spaß! Schulfest** mit Iwaizumi ScF – bis 2026-12-30.",
+     "en": "Live (Global): **Enjoy the Fun! School Festival** with Iwaizumi ScF – until 2026-12-30."
+    },
+    {
+     "de": "Läuft (Global): **Feurig heißer Sommerkampf** mit Hanamaki BB – bis 2027-01-06.",
+     "en": "Live (Global): **Blazing Hot Summer Battle** with Hanamaki BB – until 2027-01-06."
+    },
+    {
+     "de": "Läuft (Global): **Feuerwerksnacht** mit Yaku FF – bis 2027-01-06.",
+     "en": "Live (Global): **Fireworks Night** with Yaku FF – until 2027-01-06."
+    },
+    {
+     "de": "Läuft (Global): **Überragende Auswahlrekrutierung** mit Hinata Sakura, Kenma Sakura, Tanaka Sakura, Yamamoto Sakura, Nishinoya AS, Sugawara AS, Bokuto BB, Akaashi BB, Aone BB, Tsukishima FF, Kuroo FF, Kunimi SpF, Koganegawa SpF, Oikawa ScF, Iwaizumi ScF, Ushijima ScF, Ginjima Cl, Tendo WB, Atsumu WB, Osamu WB, Korai WS, Hirugami WS, Kenma TE, Lev TE, Hinata Jazz, Kageyama Jazz, Nishinoya Jazz – bis 2027-01-20.",
+     "en": "Live (Global): **Supreme Select Recruit** with Hinata Sakura, Kenma Sakura, Tanaka Sakura, Yamamoto Sakura, Nishinoya AS, Sugawara AS, Bokuto BB, Akaashi BB, Aone BB, Tsukishima FF, Kuroo FF, Kunimi SpF, Koganegawa SpF, Oikawa ScF, Iwaizumi ScF, Ushijima ScF, Ginjima Cl, Tendo WB, Atsumu WB, Osamu WB, Korai WS, Hirugami WS, Kenma TE, Lev TE, Hinata Jazz, Kageyama Jazz, Nishinoya Jazz – until 2027-01-20."
+    },
+    {
+     "de": "Kommt (Global) am 2026-12-30: **Hauptsache Spaß! Schulfest** mit Ushijima ScF.",
+     "en": "Coming (Global) on 2026-12-30: **Enjoy the Fun! School Festival** with Ushijima ScF."
+    },
+    {
+     "de": "Neu in JP: **SP** mit Ojiro WS.",
+     "en": "New in JP: **SP** with Ojiro WS."
+    }
+   ]
+  },
+  {
+   "id": "videos",
+   "ico": "🎬",
+   "title": {
+    "de": "Neue Videos",
+    "en": "New videos"
+   },
+   "items": [
+    {
+     "de": "7 neue Erklärvideos, z. B. peak-team-global-4.63.325, peak-team-jp-4.63.325, cc-team-global-4.63.325, cc-team-jp-4.63.322.",
+     "en": "7 new explainer videos, e.g. peak-team-global-4.63.325, peak-team-jp-4.63.325, cc-team-global-4.63.325, cc-team-jp-4.63.322."
+    }
+   ]
+  }
+ ]
+}
