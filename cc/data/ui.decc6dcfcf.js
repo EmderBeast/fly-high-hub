@@ -6295,6 +6295,25 @@ function qtGear(mode, made, current) {
   };
 }
 
+function qtTransfer(T) {
+  const pool = new Map(aiPiecesRC().map(p=>[p.uid,p]));
+  const card = p => ({
+    id:+p.id,
+    pieces:(p.pot?.slots || []).filter(x=>x && x.set).map(x=>{
+      const {slot,set,lv,main,rolls} = pool.get(x.uid);
+      return {slot,set,lv,main,rolls:rolls||{}};
+    }),
+    memory:p.memory?.id ? {id:+p.memory.id,tier:+p.memory.lv} : null
+  });
+  const c=T.coach, sl=S.cheer?.slots || [];
+  return 'HFH-TEAM-1:'+JSON.stringify({
+    court:[1,2,3,4,5,6].map(i=>card(T.slots[i])),
+    bench:(T.bench||[]).filter(Boolean).map(card),
+    libero:T.libero ? card(T.libero) : null, lf:T.liberoFor||'MB',
+    coach:c?.id ? {id:+c.id,level:+c.level,rarity:+c.lv,pas:(c.pas||[]).filter(Boolean).map(({pos,t,v})=>({pos,t,v}))} : null,
+    cheers:sl.length===3 && sl.every(Boolean) ? sl.slice() : []
+  });
+}
 function qtGearDetails(T, mode) {
   const de = HFH.LANG === 'de';
   const byId = new Map(mode === 'own' ? aiPiecesRC().map(p => [p.uid,p]) : []);
@@ -6610,6 +6629,14 @@ function qtDlg(o = {}) {
       mode = e.target.value;
       Q = found = null; note = ''; first(); $d('#qtGear').focus();
     }, 'change');
+    on('#qtApply', async e => {
+      if (!found || mode!=='own') return;
+      const b=e.currentTarget, de=HFH.LANG==='de';
+      try {
+        await navigator.clipboard.writeText(qtTransfer(found.T));
+        b.textContent=de?'Kopiert · Team Coach → Hub-Import':'Copied · Team Coach → Hub import';
+      } catch (_) { b.textContent=de?'Kopieren fehlgeschlagen':'Copy failed'; }
+    });
     on('#qtNr', e => { qtNr(e.target.checked); const again = !!found; found = null; note = ''; if (first() && again) search(); else { const b = $d('#qtNr'); if (b) b.focus(); } }, 'change');
     if (dlg.isConnected) $d(focus).focus({preventScroll: true}); };
   const team = T => { const L = luTeam(T, +T.attackRest || null); return `${L.courts}<div class="lu-side">${L.libero}${L.coach}${L.bench}</div>${L.subs}${L.info}`; };
@@ -6629,7 +6656,7 @@ function qtDlg(o = {}) {
     const build = bare ? (HFH.LANG === 'de' ? 'Karten mit Startwerten' : 'Cards with starting stats') + ' · ' + bare : '';
     const as = mode === 'own' && !Q.X.coaches.length ? (HFH.LANG === 'de' ? 'Kein eigener Coach hinterlegt. Ohne Coach berechnet.' : 'No saved coach. Calculated without a coach.') : '';
     page(`<p class="qt-res" tabindex="-1"><b>${esc(pts(r.a))}</b> <span class="small muted">${esc(qt('avg', r.n, vs))}</span></p>
-      ${cmp || build ? `<p>${esc([cmp, build].filter(Boolean).join(' '))}</p>` : ''}${team(r.T)}${qtGearDetails(r.T, mode)}${jpBox()}${nr ? nrBox() : ''}${as ? `<p class="small muted">${esc(as)}</p>` : ''}`, `${r.same ? btn('qtNo', 'close', 'primary') : btn('qtTake', 'take', 'primary')}${btn('qtMore', 'more', '')}${lng()}`, '.qt-res'); };
+      ${cmp || build ? `<p>${esc([cmp, build].filter(Boolean).join(' '))}</p>` : ''}${team(r.T)}${qtGearDetails(r.T, mode)}${jpBox()}${nr ? nrBox() : ''}${as ? `<p class="small muted">${esc(as)}</p>` : ''}`, `${r.same ? btn('qtNo', 'close', 'primary') : btn('qtTake', 'take', 'primary')}${mode === 'own' ? '<button type="button" class="btn ghost" id="qtApply">'+(HFH.LANG==='de'?'Für Client kopieren':'Copy for client')+'</button>' : ''}${btn('qtMore', 'more', '')}${lng()}`, '.qt-res'); };
   // on = the next pass of the same search: the team found before stays in view until a better one has proved itself
   const search = async on => {
     const was = on ? found : null, last = Q, show = (a, T) => `<p class="qt-res"><span class="small muted">${esc(qt('sofar'))}</span> <b>${esc(pts(a))}</b></p>${team(T)}`; let me = null; note = ''; found = was;

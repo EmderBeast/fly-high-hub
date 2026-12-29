@@ -25,8 +25,14 @@ require('./uebergabe.cjs')(require('playwright').chromium,({open,ready,ok}) =>
   ok(await p.inputValue('#qtGear')===mode,mode+' proof mode');
   ok(await p.locator('#qtParts details').count()>=6, mode+' equipment breakdown');
   if(mode==='own'){
+    await p.evaluate(()=>Object.defineProperty(navigator,'clipboard',{value:{writeText:s=>window.transfer=s}}));
+    await p.waitForTimeout(410);await p.click('#qtApply');
+    const text=await p.evaluate(()=>window.transfer);
+    const plan=JSON.parse(text.slice(11));
+    ok(text.startsWith('HFH-TEAM-1:')&&!/test-|uid|account/i.test(text)&&plan.court.length===6&&plan.coach.level===9&&[...plan.court,...plan.bench,plan.libero].filter(Boolean).flatMap(x=>x.pieces).length===6,'anonymous import');
+
     await p.selectOption('#qtGear','avg');
-    ok(!(await p.locator('#qtTake,#qtLast,#qtParts').count()),'no inventory score in preview');
+    ok(!(await p.locator('#qtTake,#qtLast,#qtParts,#qtApply').count()),'no inventory score in preview');
     await p.selectOption('#qtGear','own');
     await p.waitForTimeout(410);await p.click('#qtGo');await p.waitForSelector('#qtMore',{timeout:60000});
   }

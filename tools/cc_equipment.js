@@ -50,6 +50,25 @@ function qtGear(mode, made, current) {
   };
 }
 
+function qtTransfer(T) {
+  const pool = new Map(aiPiecesRC().map(p=>[p.uid,p]));
+  const card = p => ({
+    id:+p.id,
+    pieces:(p.pot?.slots || []).filter(x=>x && x.set).map(x=>{
+      const {slot,set,lv,main,rolls} = pool.get(x.uid);
+      return {slot,set,lv,main,rolls:rolls||{}};
+    }),
+    memory:p.memory?.id ? {id:+p.memory.id,tier:+p.memory.lv} : null
+  });
+  const c=T.coach, sl=S.cheer?.slots || [];
+  return 'HFH-TEAM-1:'+JSON.stringify({
+    court:[1,2,3,4,5,6].map(i=>card(T.slots[i])),
+    bench:(T.bench||[]).filter(Boolean).map(card),
+    libero:T.libero ? card(T.libero) : null, lf:T.liberoFor||'MB',
+    coach:c?.id ? {id:+c.id,level:+c.level,rarity:+c.lv,pas:(c.pas||[]).filter(Boolean).map(({pos,t,v})=>({pos,t,v}))} : null,
+    cheers:sl.length===3 && sl.every(Boolean) ? sl.slice() : []
+  });
+}
 function qtGearDetails(T, mode) {
   const de = HFH.LANG === 'de';
   const byId = new Map(mode === 'own' ? aiPiecesRC().map(p => [p.uid,p]) : []);

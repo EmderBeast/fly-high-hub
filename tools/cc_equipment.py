@@ -80,4 +80,14 @@ def equipment(s):
     sub('const lng = () => `<button type="button" class="btn ghost" id="qtLong"', 'const lng = () => mode !== "own" ? "" : `<button type="button" class="btn ghost" id="qtLong"')
     sub("if (!(o && o.long) && ((o && o.start) || !(store.get('btLong', false) && homeTeam() && !validate().length))) return qtDlg", "if (!(o && o.long)) return qtDlg")
     sub('${team(r.T)}${jpBox()}', '${team(r.T)}${qtGearDetails(r.T, mode)}${jpBox()}')
+    sub("${btn('qtMore',", """${mode === 'own' ? '<button type="button" class="btn ghost" id="qtApply">'+(HFH.LANG==='de'?'Für Client kopieren':'Copy for client')+'</button>' : ''}${btn('qtMore',""")
+    sub("    on('#qtNr', e =>", """    on('#qtApply', async e => {
+      if (!found || mode!=='own') return;
+      const b=e.currentTarget, de=HFH.LANG==='de';
+      try {
+        await navigator.clipboard.writeText(qtTransfer(found.T));
+        b.textContent=de?'Kopiert · Team Coach → Hub-Import':'Copied · Team Coach → Hub import';
+      } catch (_) { b.textContent=de?'Kopieren fehlgeschlagen':'Copy failed'; }
+    });
+    on('#qtNr', e =>""")
     return s
