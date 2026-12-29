@@ -480,7 +480,8 @@ def teile(s, files):
         halten.update(neu)
     for x in note:
         print('Teile: ' + x + (' (Skript an den neuen Stand anpassen)' if 'nicht gefunden' in x else ''))
-    files['X_UI'] = put('ui', datei, 'die anderen Unterseiten, Fenster und ihre Texte aus ui.js (tools/cc_kapitel.py)')
+    from cc_equipment import equipment
+    files['X_UI'] = put('ui', equipment(datei), 'die anderen Unterseiten, Fenster und ihre Texte aus ui.js (tools/cc_kapitel.py)')
     for k, name, first, last, was in TEILE:
         if k not in gehen:
             print(f'{k}: bleibt eingebettet, ' + halten.get(k, f'Abschnitt {first} oder {last} nicht gefunden'))
