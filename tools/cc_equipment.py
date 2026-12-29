@@ -90,4 +90,22 @@ def equipment(s):
       } catch (_) { b.textContent=de?'Kopieren fehlgeschlagen':'Copy failed'; }
     });
     on('#qtNr', e =>""")
+    sub("U.subs = U.subs.filter(x => !it(x)); U.bench = U.bench.map(p => p && p.id === +s.in ? null : p);", "U.subs = U.subs.filter(x => !it(x));")
+    sub("  const [a, b] = r.map(x => aiMean(x.scores)), sum = Object.entries(r[0].per)", """  // Keep the bench, equipment and seeds unchanged. Remove only redundant independent swaps.
+  let winner = Q.best.T;
+  for (let i=(winner.subs||[]).length-1; i>=0; --i) {
+    const move=winner.subs[i];
+    if (winner.subs.some((s,j)=>j!==i && (+s.out===+move.in || +s.in===+move.out))) continue;
+    const trial=clone(winner);
+    trial.subs.splice(i,1);
+    const check=await spRun([{team:simTeamOf(trial),from:9000,to:9000+N,per:true}], Q.cc, ()=>{}, ()=>Q.stop);
+    if (!check) throw QT_STOP;
+    const scores=check[0].scores;
+    if (scores.length===N && scores.every((v,k)=>v===r[0].scores[k])) {
+      winner=trial;
+      r[0]=check[0];
+    }
+  }
+  const [a, b] = r.map(x => aiMean(x.scores)), sum = Object.entries(r[0].per)""")
+    sub("return {T: Q.best.T, a, b, n: N,", "return {T: winner, a, b, n: N,")
     return s

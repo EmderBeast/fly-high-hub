@@ -480,8 +480,7 @@ def teile(s, files):
         halten.update(neu)
     for x in note:
         print('Teile: ' + x + (' (Skript an den neuen Stand anpassen)' if 'nicht gefunden' in x else ''))
-    from cc_equipment import equipment
-    files['X_UI'] = put('ui', equipment(datei), 'die anderen Unterseiten, Fenster und ihre Texte aus ui.js (tools/cc_kapitel.py)')
+    files['X_UI'] = put('ui', datei, 'die anderen Unterseiten, Fenster und ihre Texte aus ui.js (tools/cc_kapitel.py)')
     for k, name, first, last, was in TEILE:
         if k not in gehen:
             print(f'{k}: bleibt eingebettet, ' + halten.get(k, f'Abschnitt {first} oder {last} nicht gefunden'))
@@ -536,7 +535,8 @@ def main():
     if re.search(r'^<<<<<<< ', s, re.M):
         return 'cc/index.html: erst die Konfliktmarken (<<<<<<<) auflösen'
     before = len(s.encode('utf8'))
-    t = images(voll(s))
+    from cc_equipment import equipment
+    t = images(equipment(voll(s)))
     if hasattr(gemeinsam, 'webp'):  # große PNG als WebP ohne Verlust, mit derselben Tabelle wie Peak: sonst lädt ein Browser beide Fassungen
         t = gemeinsam.webp(t)
     m = cc_kapitel.DATEIEN.search(t)

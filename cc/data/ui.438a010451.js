@@ -6242,20 +6242,7 @@ const qtSplit = ids => { const my = new Set([...ownIds(invProf())].map(Number).f
 // so many different players, liberos not counted: six make a team
 const qtCount = ids => new Set(ids.map(ch).filter(c => c.pos !== 'Li').map(c => baseName(c.name))).size;
 const QT_OPP = ['receive', 'power', 'quick', 'block'];
-// everything the search needs to know about your cards: mk(id) = the card as it plays, val = what it is probably worth, pos = the best first, coaches = who can coach
-// Equipment scope for one inventory search. Never mutate a saved card or a shared seed.
-const qtGearNames = HFH.LANG === 'de' ? {
-  own: 'Mein Inventar', avg: 'Durchschnitt', perfect: 'Perfekt'
-} : {own: 'My inventory', avg: 'Average', perfect: 'Perfect'};
-const qtGearHelp = HFH.LANG === 'de' ? {
-  own: 'Eigene Coaches, Memories und Potentials. Freie und getragene Teile werden für dieses Team neu verteilt. Fehlende Teile bleiben leer.',
-  avg: 'Deine Karten mit durchschnittlichen Coach-Passiven und Potential-Nebenwerten. Memories wie im Inventar.',
-  perfect: 'Deine Karten mit idealem Coach, Guide-Potentials und passender Memory auf Stufe V.'
-} : {
-  own: 'Your coaches, memories and potentials. Equipped and spare pieces are reassigned for this team. Missing slots stay empty.',
-  avg: 'Your cards with average coach passives and potential substats. Memories come from your inventory.',
-  perfect: 'Your cards with ideal coach stats, guide potentials and matching tier V memories.'
-};
+//~X_UI.92
 function qtGear(mode, made, current) {
   const pool = mode === 'own' ? [...new Map(aiPiecesRC().filter(p => p.uid && p.set).map(p => [p.uid, p])).values()] : [];
   const mems = aiOwnMems(), builds = new Map(), singles = new Map();
@@ -6442,7 +6429,7 @@ function qtMoves(X, T, per) {
   if (subs.length < 4) for (const s of QT_KS) { const o = T.slots[s].id; if (subs.some(x => +x.out === o)) continue;
     for (const i of rest(ch(o).pos, 0).slice(0, 3)) for (const r of [1, 2]) add(['c' + o, 'n' + X.nm(i)], U => { const f = U.bench.findIndex(x => !x); if (f < 0) throw QT_STOP; U.bench[f] = X.mk(i); U.subs = (U.subs || []).concat({afterRally: r, out: o, in: i}); }); }
   for (const s of subs) { const it = x => +x.out === +s.out && +x.in === +s.in;
-    add(['c' + s.in, 'c' + s.out], U => { U.subs = U.subs.filter(x => !it(x)); U.bench = U.bench.map(p => p && p.id === +s.in ? null : p); });
+    add(['c' + s.in, 'c' + s.out], U => { U.subs = U.subs.filter(x => !it(x)); });
     for (const r of [s.afterRally - 1, s.afterRally + 1]) if (r >= 1 && r <= 4) add(['c' + s.out], U => { U.subs = U.subs.map(x => it(x) ? Object.assign({}, x, {afterRally: r}) : x); }); }
   return out;
 }
@@ -6561,8 +6548,23 @@ function luTeam(t, main, me, l = impL()) {
 async function qtProof(Q) {
   const X = Q.X, N = 100, home = qtHome(X), base = home || qtSimple(X), L = [Q.best.T, base]; X.gear(base);
   const r = await spRun(L.map((T, i) => ({team: simTeamOf(T), from: 9000, to: 9000 + N, per: !i})), Q.cc, () => {}, () => Q.stop); if (!r) throw QT_STOP;
+  // Keep the bench, equipment and seeds unchanged. Remove only redundant independent swaps.
+  let winner = Q.best.T;
+  for (let i=(winner.subs||[]).length-1; i>=0; --i) {
+    const move=winner.subs[i];
+    if (winner.subs.some((s,j)=>j!==i && (+s.out===+move.in || +s.in===+move.out))) continue;
+    const trial=clone(winner);
+    trial.subs.splice(i,1);
+    const check=await spRun([{team:simTeamOf(trial),from:9000,to:9000+N,per:true}], Q.cc, ()=>{}, ()=>Q.stop);
+    if (!check) throw QT_STOP;
+    const scores=check[0].scores;
+    if (scores.length===N && scores.every((v,k)=>v===r[0].scores[k])) {
+      winner=trial;
+      r[0]=check[0];
+    }
+  }
   const [a, b] = r.map(x => aiMean(x.scores)), sum = Object.entries(r[0].per).filter(([k]) => k[0] !== 'e'), tot = sum.reduce((x, y) => x + y[1], 0) || 1;
-  return {T: Q.best.T, a, b, n: N, home: home && (homeTab(S.teams, S.cur) || {}).name, lent: X.lent, same: !!home && a <= b * 1.003, top: sum.map(([id, v]) => [+id, v / tot]).filter(x => x[1] >= 0.1).sort((x, y) => y[1] - x[1]).slice(0, 3)};
+  return {T: winner, a, b, n: N, home: home && (homeTab(S.teams, S.cur) || {}).name, lent: X.lent, same: !!home && a <= b * 1.003, top: sum.map(([id, v]) => [+id, v / tot]).filter(x => x[1] >= 0.1).sort((x, y) => y[1] - x[1]).slice(0, 3)};
 }
 // the strongest teams of "For you" from these cards, a promise; none when their files do not come
 const qtHubStarts = X => HFH.hubStarts ? HFH.hubStarts(VER.v === 'jp' ? 'jp' : 'gl', X.opp, [...X.own]) : Promise.resolve([]);
@@ -6581,7 +6583,7 @@ async function qtInto() {
   if (i < 0) { save(); S.teams.push({name: freeTeamName(S.teams), team: T}); switchTeam(S.teams.length - 1); return true; }
   if (i !== S.cur) switchTeam(i); S.team = T; S.teams[S.cur].team = T; save(); renderAll(); return true;
 }
-//~X_UI.92
+//~X_UI.93
 // Does everybody in the team play exactly as set up in your roster? Then it is a team of yours like any other. If not (gear the search assumed, a memory
 // it moved because two players had the same one) it stands for itself (tab.solo), and nothing you have set up changes
 const qtMine = T => { const R = invRoster(), w = p => JSON.stringify([p.lv, ['S1', 'S2', 'S3', 'S4'].map(k => +(p.skill || {})[k] || 0), p.memory && p.memory.id ? [p.memory.id, p.memory.lv, p.memory.level || 0] : 0, p.pot || 0]);
@@ -6738,7 +6740,7 @@ function bestDlg$x(o) {
 // exactly what the run changed itself: this team, the players, pieces and coaches it touched. It is offered as long as all of these still are
 // as the run left them, so nothing the user did afterwards (other tabs, new players, an import) gets lost.
 const AI_AUTO_N = 6;
-//~X_UI.93
+//~X_UI.94
 // everything a run can change outside the team, by its own number
 const aiAutoState = () => ({roster: S.roster, piece: Object.fromEntries(aiPotStore().list.map(q => [q.uid, q])), coach: Object.fromEntries((S.coaches || []).map(c => [c.uid, c]))});
 const aiAutoDiff = (was, now) => Object.keys(was).flatMap(g => [...new Set([...Object.keys(was[g]), ...Object.keys(now[g])])].filter(k => !aiSame(was[g][k], now[g][k])).map(k => ({g, k, was: clone(was[g][k] || null), now: clone(now[g][k] || null)})));
@@ -6895,7 +6897,7 @@ function aiProgress() {
   if (lab) lab.textContent = at('running', fmt(R.done), fmt(R.total)) + (R.nw ? at('cores', R.nw) : '');
   if (ph) ph.textContent = aiPhase(R);
 }
-//~X_UI.94
+//~X_UI.95
 const aiGood = res => res.list.filter(x => x.pct >= 0.003 && x.c.cat !== 'upg');
 const aiUpgs = res => res.list.filter(x => x.pct >= 0.003 && x.c.cat === 'upg');
 function aiResHtml(res) {
