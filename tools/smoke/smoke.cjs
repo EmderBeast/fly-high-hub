@@ -117,11 +117,13 @@ const IGNORE = [/Failed to load resource/i, /net::ERR_/i, /chat-api/i];
       await p.keyboard.press('Enter'); await p.waitForURL('**/client/download/', { timeout: 15000 });
       await p.goto(`${BASE}/index.html#status`, { waitUntil: 'load', timeout: 60000 }); await p.waitForURL('**/status/', { timeout: 15000 });
       await p.goto(`${BASE}/index.html#client`, { waitUntil: 'load', timeout: 60000 }); await p.waitForURL('**/client/download/', { timeout: 15000 });
-      // Ältere Versionen (17.12.2026): Tabelle mit mindestens einer Zeile, nur Versionen ab 1.2.10
-      const old = await p.evaluate(() => [...document.querySelectorAll('#oldTab tbody tr td.v')].map(e => e.textContent));
-      if (!old.length) errs.push('download page: no older versions listed');
-      const cmp = v => v.split('.').map(Number), lt = (a, b) => { a = cmp(a); b = cmp(b); for (let i = 0; i < 3; i++) if (a[i] !== b[i]) return a[i] < b[i]; return false; };
-      old.filter(v => lt(v, '1.2.10')).forEach(v => errs.push('download page: version ' + v + ' must not be offered (only 1.2.10 and newer)'));
+      const windows = await p.evaluate(() => ({
+        archive: !!document.querySelector('#oldTab, #older, a[href="#older"]'),
+        urls: [...document.links].filter(a => a.pathname.includes('/HFH-Client-')).map(a => a.pathname),
+        current: document.querySelector('#dl')?.pathname
+      }));
+      if (windows.archive || windows.urls.length !== 1 || windows.current !== '/hfh-client/stable/HFH-Client-latest.zip')
+        errs.push('download page must offer only the current Windows client');
     } catch (e) { errs.push('load: ' + e.message.split('\n')[0]); }
     n++; const u = [...new Set(errs)];
     console.log((u.length ? 'FAIL ' : 'ok   ') + 'client download findable' + (u.length ? '\n  ' + u.join('\n  ') : ''));
