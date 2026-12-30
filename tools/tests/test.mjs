@@ -404,10 +404,19 @@ let rv = (await call(review, UR, { headers: asUser(C) })).j; const it7 = rv.item
 ok(it7 && it7.why === "another moment" && it7.lines[0].startsWith("touch 7") && !JSON.stringify(rv).includes("1111111"), "Emder sieht Grund und Auszug, kein Konto");
 ok((await call(review, UR, { headers: asUser(C), body: { st: "y", rows: Array(41).fill({ id: v7.id, k: q1 }) } })).s === 400, "höchstens 40 auf einmal");
 ok((await call(review, UR, { headers: { ...asUser(C), origin: "https://example.com" }, body: { st: "y", rows: [{ id: v7.id, k: q1 }] } })).s === 403, "fremde Seite darf nicht freigeben");
+const deferred = (version, since=0) => call(bot, UB + "?op=deferred&version=" + version + "&since=" + since, {headers:BOT});
+const revA = "1234567890abcdef", revB = "fedcba0987654321";
+ok((await call(bot, UB + "?op=deferred&version="+revA)).s===401 && (await deferred("x")).s===400, "Neubewertung nur für den Bot mit Prüferversion");
+const batch7 = (await deferred(revA)).j.items.find(x=>x.id===v7.id);
+ok(batch7.keys.includes(q2) && !(await deferred(revA,v7.id)).j.items.some(x=>x.id===v7.id), "Unklare Belege seitenweise");
+await call(bot, UB, {headers:BOT,body:{op:"decide", id:v7.id, by:"v:"+revA, rows:[{k:q2,st:"u",why:"still unclear"}]}});
+const again7 = async rev => (await deferred(rev)).j.items.find(x=>x.id===v7.id)?.keys || [];
+ok(!(await again7(revA)).includes(q2) && (await again7(revA)).includes(q1) && (await again7(revB)).includes(q2), "Nur eine Neubewertung je Beleg und Version");
 const n7 = (await list1()).n[q1] || 0; rv = (await call(review, UR, { headers: asUser(C), body: { st: "y", rows: [{ id: v7.id, k: q1 }] } })).j;
 ok(rv.yes === 1 && (await list1()).n[q1] === n7 + 1, "freigegeben: zählt");
 rv = (await call(review, UR, { headers: asUser(C), body: { st: "n", rows: [{ id: v7.id, k: q1 }, { id: v7.id, k: q2 }] } })).j;
 ok(rv.no === 1 && rv.yes === 0 && (await list1()).n[q1] === n7 + 1, "abgelehnt: nur das noch Offene");
+ok(!(await again7(revB)).some(k=>k===q1||k===q2), "Manuelle Entscheidungen bleiben endgültig");
 delete env.CLIENT_ADMINS;
 const st0 = { v: "2026-12-20", gl: { k: { [q1]: ["m", 1] } }, jp: { k: {} } };
 ok(Object.keys((await call(client, U + "?checks=1")).j).length === 0 && (await call(bot, UB, { body: { op: "checks", data: st0 } })).s === 401 && (await call(bot, UB, { headers: BOT, body: { op: "checks", data: { v: "x" } } })).s === 400
