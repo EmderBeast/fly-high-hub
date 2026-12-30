@@ -106,6 +106,17 @@ export async function onRequest({ request: req, env }) {
           WHERE p.sid > ? GROUP BY p.sid ORDER BY p.sid LIMIT 200`).bind(Math.max(0, Math.floor(+q.get("since") || 0))).all();
         return json({ items: (rs.results || []).map(r => ({ ...r, keys: JSON.parse(r.keys) })) });
       }
+      // Only previously inconclusive proofs, never fresh uploads or settled outcomes.
+      // by holds the last checker revision for a deferred proof (decideAll stores up to 20 characters).
+      if (op === "deferred") {
+        const version = q.get("version"), since = Number(q.get("since") || 0);
+        if (!/^[a-f0-9]{16}$/.test(version || "") || !Number.isSafeInteger(since) || since < 0) return err("revision");
+        const rs = await db.prepare(`SELECT p.sid AS id, p.srv, json_group_array(p.k) AS keys
+          FROM st_proofs p JOIN client_simdata s ON s.id = p.sid
+          WHERE p.sid > ? AND p.st = 'p' AND p.by IS NOT NULL AND p.by != ?
+          GROUP BY p.sid ORDER BY p.sid LIMIT 5`).bind(since, "v:" + version).all();
+        return json({ items: (rs.results || []).map(r => ({ ...r, keys: JSON.parse(r.keys) })) });
+      }
       if (op === "pending") {
         const rs = await db.prepare(`SELECT s.id, s.t, s.kind, p.srv, json_group_array(p.k) AS keys FROM st_proofs p CROSS JOIN client_simdata s ON s.id = p.sid
           WHERE p.st = 'p' ${q.get("all") ? "" : "AND p.by IS NULL"} GROUP BY p.sid ORDER BY p.sid LIMIT ?`).bind(Math.max(1, Math.min(200, Math.floor(+q.get("limit")) || 50))).all();
