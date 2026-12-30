@@ -22,7 +22,7 @@ exports.serve = async function serve(HUB) {
       if (S.wait[u.pathname]) await new Promise(f => setTimeout(f, S.wait[u.pathname]));
       return s.writeHead(r.status, Object.fromEntries(r.headers)).end(Buffer.from(await r.arrayBuffer()));
     }
-    let f = path.join(HUB, decodeURIComponent(u.pathname)); if (f.endsWith("/")) f += "index.html";
+    let f = path.join(HUB, decodeURIComponent(u.pathname)); if (f.endsWith(path.sep)) f += "index.html";
     if (u.pathname.startsWith("/api/") || !f.startsWith(HUB) || !fs.existsSync(f) || fs.statSync(f).isDirectory()) return s.writeHead(404).end();
     s.writeHead(200, { "content-type": TYPES[path.extname(f)] || "application/octet-stream" }).end(fs.readFileSync(f));
   });
