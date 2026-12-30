@@ -90,6 +90,38 @@ async function file(db, id) {
   return new Response(out, { headers: { "content-type": "application/gzip", "cache-control": "no-store" } });
 }
 
+// Read only. Match-level claim reasons can reflect a different test, so keep them
+// separate from the per-proof ownership and the actual ledger entry.
+async function creditAudit(db, b) {
+  if (!Array.isArray(b.ids) || !b.ids.length || b.ids.length > 50 ||
+      !b.ids.every(id => Number.isSafeInteger(id) && id > 0) ||
+      typeof b.by !== "string" || !/^(?:check|checker|v:[0-9a-f]{16})$/.test(b.by)) return err("audit");
+  const rs = await db.prepare(`SELECT p.sid, p.own, p.cnt, u.mh IS NOT NULL AS upload,
+      c.uid IS NOT NULL AS claimed, c.why, l.pts, l.mh = u.mh AS same_match
+    FROM st_proofs p LEFT JOIN client_simdata u ON u.id = p.sid
+    LEFT JOIN st_claims c ON c.mh = u.mh
+    LEFT JOIN st_ledger l ON l.uid = c.uid AND l.srv = p.srv AND l.k = p.k AND l.src = 'auto'
+    WHERE p.sid IN (SELECT value FROM json_each(?)) AND p.st = 'y' AND p.by = ?`)
+    .bind(JSON.stringify(b.ids), b.by).all();
+  const rows = rs.results || [];
+  const out = { matches: new Set(rows.map(r => r.sid)).size, accepted: rows.length, paid: 0, points: 0,
+    otherMatchPaid: 0, noClaim: 0, otherTeam: 0, missingUpload: 0, notCounted: 0, needsReview: 0, claimReasons: {} };
+  for (const r of rows) {
+    if (r.cnt !== 1) out.notCounted++;
+    if (!r.upload) out.missingUpload++;
+    else if (!r.claimed) out.noClaim++;
+    else if (r.same_match) { out.paid++; out.points += r.pts; }
+    else if (r.own === 0) out.otherTeam++;
+    else if (r.pts != null) out.otherMatchPaid++;
+    else {
+      out.needsReview++;
+      const reason = ["all_confirmed", "already_yours", "ok", "not_yours"].includes(r.why) ? r.why : "other";
+      out.claimReasons[reason] = (out.claimReasons[reason] || 0) + 1;
+    }
+  }
+  return json(out);
+}
+
 export async function onRequest({ request: req, env }) {
   const db = env.ACCOUNTS_DB; if (!db) return err("off", 503);
   try {
@@ -144,6 +176,7 @@ export async function onRequest({ request: req, env }) {
     if (req.method === "POST") {
       let b; try { b = await readJson(req, 400000); } catch (e) { return badBody(e); }
       if (b.op !== "checks" && JSON.stringify(b).length > 60000) return err("too_big", 413);
+      if (b.op === "creditAudit") return await creditAudit(db, b);
       if (b.op === "access_roles") return await recordRoles(db,b.ids) ? json({ok:true}) : err("bad_roles");
       if (b.op === "noted") {
         await db.prepare(`UPDATE st_notes SET posted = ? WHERE id = ?`).bind(Date.now(), Math.floor(+b.id || 0)).run();

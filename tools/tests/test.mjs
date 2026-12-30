@@ -330,6 +330,25 @@ let de = await decideIt(v1.id, [{ k: BK, st: "y" }, { k: other, st: "n", why: "n
 cn1 = await list1();
 ok(de.credited.length === 1 && de.credited[0].k === BK && de.credited[0].first && de.discord === "111111111111111111" && cn1.n[BK] === 1 && !cn1.p[BK] && !(other in cn1.n), "passt: zählt und gibt Punkte; passt nicht: beides nicht");
 ok((await decideIt(v1.id, [{ k: BK, st: "y" }, { k: other, st: "y" }])).yes === 0 && (await list1()).n[BK] === 1, "jeder Beleg wird nur einmal entschieden");
+{
+  const audit = (ids, headers = BOT) => call(bot, UB, { headers, body: { op: "creditAudit", ids, by: "check" } });
+  ok((await audit([v1.id], {})).s === 401 && (await audit([-1])).s === 400, "Punkteprüfung nur für Bot und gültige Matches");
+  const report = (await audit([v1.id, v1.id])).j;
+  ok(report.matches === 1 && report.accepted === 1 && report.paid === 1 && report.points === de.credited[0].pts
+    && !JSON.stringify(report).includes("111111111111111111"), "Punkteprüfung zählt nur angenommene Belege einmal und ohne Kontoangaben");
+}
+{
+  const audit = async () => (await call(bot, UB, { headers: BOT, body: { op: "creditAudit", ids: [v1.id], by: "v:0123456789abcdef" } })).j;
+  raw.exec("SAVEPOINT audit_fixture");
+  raw.prepare("UPDATE st_proofs SET by = ? WHERE sid = ? AND k = ?").run("v:0123456789abcdef", v1.id, BK);
+  raw.prepare("UPDATE st_ledger SET mh = 'other' WHERE k = ?").run(BK);
+  ok((await audit()).otherMatchPaid === 1, "Gutschrift in einem anderen Match erkannt");
+  raw.prepare("UPDATE st_proofs SET own = 0 WHERE sid = ? AND k = ?").run(v1.id, BK);
+  ok((await audit()).otherTeam === 1, "Gegnernachweis erkannt");
+  raw.prepare("UPDATE st_claims SET mh = 'unlinked' WHERE mh = ?").run(v1.mh);
+  ok((await audit()).noClaim === 1, "Beleg ohne Teilnahme erkannt");
+  raw.exec("ROLLBACK TO audit_fixture; RELEASE audit_fixture");
+}
 { // Neubewertung (22.12.2026): alle Matches; ein früher abgelehnter Beleg zählt mit by "recheck"
   const every = (await call(bot, UB + "?op=pending&every=1&since=0", { headers: BOT })).j.items;
   ok(every.length === 1 && every[0].id === v1.id && every[0].keys.includes(BK) && every[0].keys.includes(other) && !(await call(bot, UB + "?op=pending&every=1&since=" + v1.id, { headers: BOT })).j.items.length, "Neubewertung: jedes Match, seitenweise");
