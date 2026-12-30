@@ -9,7 +9,7 @@ button.primary{background:#ffb446;color:#17151a;font-weight:700}input:focus,sele
 p{color:#bfc0d2;margin:8px 0}.row,footer,label{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
 label,footer{justify-content:space-between}label{border-top:1px solid #333445;padding:9px 0}summary{font-weight:bold;padding:6px}footer{position:sticky;bottom:6px;box-shadow:0 0 25px #101118}
 #notice{flex:1;min-width:120px}select[data-mode="yes"]{color:#77e4b7}select[data-mode="no"]{color:#ff969e}input[type=checkbox]{width:21px;height:21px;accent-color:#ffb446}
-</style><main><small>FLY HIGH HUB &nbsp; / &nbsp; VERWALTUNG</small>
+</style><main><a href="/admin">← Admin-Dashboard</a>
 <h1>Zugänge verwalten</h1>
 <section><div class="row"><button id="all">Alle Nutzer</button><input id="uid" inputmode="numeric" placeholder="Discord-ID" aria-label="Discord-ID" maxlength="20"><button id="find">Konto laden</button><select id="known" aria-label="Gespeicherte Ausnahmen"></select></div>
 <p>Eine Person muss sich einmal mit Discord am Hub angemeldet haben. Ihre ID findest du in Discord über „Benutzer-ID kopieren“.</p></section>

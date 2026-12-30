@@ -31,8 +31,9 @@
 <body>
 <main>
   <h1>Unklare Belege</h1>
-  <p>Nur für Emder. Der Prüfer gibt passende Belege selbst frei und lehnt unpassende ab. Hier steht, was er nicht erklären kann. Freigeben zählt den Beleg und gibt dem Spieler die Punkte. Ablehnen lässt ihn weg. Beides lässt sich hier nicht zurücknehmen.</p>
-  <p>Jeder Beleg ist <b>ein</b> Match. Gezählt wird, wie oft das Spiel die Wirkung des Skills darin vergeben hat. Passend ist eine Wirkung, wenn sie zu dem Zeitpunkt und bei dem Spieler kam, den die Spieltabellen vorgeben. Ab 80 % passend zählt der Beleg von selbst, darunter steht er hier.</p>
+  <p>Du musst hier nichts entscheiden. Die automatische Prüfung stellt unklare Belege ohne Punkte zurück. Weitere Matches werden unabhängig geprüft.</p>
+  <p>Bei vielen Skills prüft das System, ob mindestens 80 % der beobachteten Wirkungen zum Zeitpunkt und Ziel passen. Eine Skill-ID allein reicht nicht. Für Wechsel und bestimmte Memories gelten eigene Prüfungen.</p>
+  <p>Optional kannst du einen Beleg freigeben oder ablehnen. Bei Freigabe zählt er und kann Punkte bringen. Beides lässt sich hier nicht zurücknehmen.</p>
   <div id="out" class="msg">Lade …</div>
   <div id="app" hidden>
     <div class="bar"><b id="sum"></b><span class="sp" style="flex:1"></span><input type="search" id="q" placeholder="Karte oder Skill suchen" aria-label="Karte oder Skill suchen"></div>
@@ -81,7 +82,7 @@
     const q = $('#q').value.trim().toLowerCase(), by = new Map();
     data.items.filter(x => !q || [x.nm, x.ti, x.k].map(txt).join(' ').toLowerCase().includes(q)).forEach(x => { const id = txt(x.srv) + ' ' + txt(x.k); by.set(id, [...(by.get(id) || []), x]); });
     groups = [...by.values()].sort((a, b) => b.length - a.length);
-    $('#sum').textContent = `${num(data.n)} unklar, ${num(data.waiting)} noch nicht geprüft`;
+    $('#sum').textContent = `${num(data.n)} zurückgestellt, ${num(data.waiting)} noch nicht geprüft`;
     $('#list').innerHTML = groups.length ? rows(groups, (g, i) => { const x = g[0];
       const it = (y, j) => `<div class="it"><div class="x"><span class="mute">Match ${num(y.id)} · ${when(y.t)}</span><div>${esc(why(y.why))}</div>${list(y.lines).length ? `<ul>${y.lines.map(l => `<li>${esc(line(l))}</li>`).join('')}</ul>` : ''}</div>
         <button class="y" data-a="y" data-g="${i}" data-i="${j}">Freigeben</button><button class="n" data-a="n" data-g="${i}" data-i="${j}">Ablehnen</button></div>`;

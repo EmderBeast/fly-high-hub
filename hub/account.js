@@ -913,6 +913,7 @@
     } else {
       const a = avatarUrl(user), kept = Object.values(everything()).filter(v => !tooBig(v)), n = kept.length, kb = Math.round(kept.reduce((s, v) => s + v.length, 0) / 1024);
       h += `<div class="who">${a ? `<img src="${a}" alt="" referrerpolicy="no-referrer">` : `<span class="ini">${esc((user.name || "?")[0].toUpperCase())}</span>`}<div><div>${t.hi(esc(user.name))}</div><small>${meta.t ? t.synced(new Date(meta.t).toLocaleString(loc)) : t.never} · ${t.items(n, kb)}</small></div></div>`;
+      if (user.owner === true) h += '<p><a class="ibtn" href="/admin" target="_top">Admin-Dashboard ↗</a></p>';
       if (only.length) h += `<p class="pwarn">${esc(t.only([...new Set(only.map(keyName))].join(", ")))}</p>`;
       if (status || lastErr) h += `<p class="pnote st">${esc(status || failed(lastErr))}</p>`;
       h += android?.html() || "";

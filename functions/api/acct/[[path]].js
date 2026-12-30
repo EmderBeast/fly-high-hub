@@ -27,6 +27,7 @@
 // Jede davon darf uid=… nennen, das Konto, das die Seite gerade zeigt. Hat sich in einem anderen Tab inzwischen jemand anders angemeldet, passiert
 // nichts und es kommt 409 other_account.
 
+import { isAdmin } from "../../../chat-api/token.js";
 import { cookies } from "../../../chat-api/cookie.js";
 import { discordBase } from "../../../chat-api/bot.js";
 import { take, anon } from "../../../chat-api/limit.js";
@@ -363,7 +364,7 @@ async function route(ctx) {
   if (path === "logout" && m === "POST") return logout(req, env, url);
   if (path === "me" && m === "GET" && leftover(req)) { const { headers } = await logout(req, env, url); return json({ on: true, user: null }, 200, { "set-cookie": headers.get("set-cookie") }); }
   const user = await currentUser(req, env);
-  if (path === "me" && m === "GET") return json({ on: true, user: user ? Object.assign(publicUser(user), { rev: user.rev }) : null });
+  if (path === "me" && m === "GET") return json({ on: true, user: user ? Object.assign(publicUser(user), { rev: user.rev, ...((await isAdmin(user.id, {})) ? {owner:true} : {}) }) : null });
   if (!user) return err("login", 401);
   const no = elsewhere(user, url.searchParams.get("uid")); if (no) return no;
   if (path === "sync" && m === "GET") return pull(env, user, url);
