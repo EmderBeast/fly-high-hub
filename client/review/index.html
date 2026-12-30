@@ -82,7 +82,7 @@
     const q = $('#q').value.trim().toLowerCase(), by = new Map();
     data.items.filter(x => !q || [x.nm, x.ti, x.k].map(txt).join(' ').toLowerCase().includes(q)).forEach(x => { const id = txt(x.srv) + ' ' + txt(x.k); by.set(id, [...(by.get(id) || []), x]); });
     groups = [...by.values()].sort((a, b) => b.length - a.length);
-    $('#sum').textContent = `${num(data.n)} zurückgestellt, ${num(data.waiting)} noch nicht geprüft`;
+    $('#sum').textContent = `${num(data.n)} unklar und zurückgestellt, ${num(data.waiting)} noch nicht geprüft`;
     $('#list').innerHTML = groups.length ? rows(groups, (g, i) => { const x = g[0];
       const it = (y, j) => `<div class="it"><div class="x"><span class="mute">Match ${num(y.id)} · ${when(y.t)}</span><div>${esc(why(y.why))}</div>${list(y.lines).length ? `<ul>${y.lines.map(l => `<li>${esc(line(l))}</li>`).join('')}</ul>` : ''}</div>
         <button class="y" data-a="y" data-g="${i}" data-i="${j}">Freigeben</button><button class="n" data-a="n" data-g="${i}" data-i="${j}">Ablehnen</button></div>`;
