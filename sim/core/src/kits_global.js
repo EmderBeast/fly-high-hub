@@ -539,7 +539,7 @@ K[5902] = k => {
     if (!p.onCourt) return;
     if (a.type === 'set') a.bonus.push({ref: 'Set', pct: P('S1', 1)});
     // at 0 stamina S3 does not go off (exhNow): no critical, and the stacks stay
-    const s3Off = sim.cc.kjDomHalf && sim.exhAus({from: {kind: 'kit', p}, src: 'S3'}, a.actor, true);
+    const s3Off = (sim.cc.exhNow || sim.cc.kjDomHalf) && sim.exhAus({from: {kind: 'kit', p}, src: 'S3'}, a.actor, true);
     if (a.type === 'set' && a.isSkill && !s3Off && sim.stacks(a.actor, DOM) > 0) { a.forceCrit = true; a.extra.kjClear = true; }
     // rule kjDomHalf: the stacks go before the set is calculated and count 1,000 Set each (59023141), with the +% for the court and S4 already for this set
     if (sim.cc.kjDomHalf && a.extra.kjClear) { const n = clearDom(a); k.buff(a.actor, 'kjS3v', 'Set', Math.min(20000, 1000 * n), {mode: 'flat', dur: {nc: P('S3', 8)}, replace: true}); }

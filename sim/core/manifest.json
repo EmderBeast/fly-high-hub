@@ -4,7 +4,7 @@
  "calib": 63,
  "source": {
   "repo": "hfh-cc-simulator",
-  "commit": "3dad553d088c1b59582f90aab854465d924934b5",
+  "commit": "192000fa67228727d793d41b10b801c5bcd6302a",
   "dirty": false
  },
  "order": [
@@ -59,16 +59,16 @@
  "news": "changelog.js",
  "files": {
   "engine.js": {
-   "sha256": "0840b97f8ee4098d516bd5e692d9f6b8d0bf701187aa35c6a30ea14c62571c10",
-   "bytes": 216994
+   "sha256": "80d5b57ed455915604c8bccbd94c1fa6197cd04841b0888fc8be8ca5aa1259e9",
+   "bytes": 217658
   },
   "kits_base.js": {
    "sha256": "cba47f0bc2afc75b6e0bfe98ce6e20d9d91fa4dc2a9430532cecb5fd657c387c",
    "bytes": 14349
   },
   "support.js": {
-   "sha256": "c858e1b0ea591e1b7bf9dcb312c7dbc59e2f7651ddbe64c511731b4666c905e4",
-   "bytes": 97831
+   "sha256": "7ed0fc5d8967dda71edb0e15516b7b5c375d16b37d8ff7c73cec772f0a1c5b22",
+   "bytes": 97887
   },
   "data_index.js": {
    "sha256": "657d35ba7792d4f46c483f18ad3ed639f935b6eb85da759ae47f3a982e6a9423",
@@ -83,36 +83,36 @@
    "bytes": 25481
   },
   "kits_jp1.js": {
-   "sha256": "73cde143283fdf8b821b328292fad08a1e6d79aad3f97fd090d69ffedb3e75b1",
-   "bytes": 32016
+   "sha256": "c7f81a01acbc0568106b2c4f32b662c65d245ab5f9d968ab61bb43fe8d612f58",
+   "bytes": 32211
   },
   "kits_jp2.js": {
-   "sha256": "9fb4f94751a32ac01a014189c48dff45517940f755eb182330109c66718a3c3e",
-   "bytes": 31329
+   "sha256": "50054ee64b3d491a5a5c863a37710b3b6ecbc3c4c2704769b0b9306af5bd0fbb",
+   "bytes": 31335
   },
   "kits_jp3.js": {
    "sha256": "31fea7eac3902e34643893dab789a6d8e38b7a45040a3e9a7da68144d702cabd",
    "bytes": 21434
   },
   "kits_global.js": {
-   "sha256": "7b57ed6be4645e85fd7c83d95bc274b8c7db92cc943850c651d7010270b6bee7",
-   "bytes": 47801
+   "sha256": "f6424fb3e6748dde69b92b03f04523e0365abb1bd476097bab4cf0ef4b9cd855",
+   "bytes": 47820
   },
   "kits_rest.js": {
    "sha256": "6242068d5f5ffcc8d5a0fec6ec0124d17d31653fc196f1778ab4058a81c08139",
    "bytes": 27270
   },
   "kits_ssr_a.js": {
-   "sha256": "12a515de86ed7e04f5c0801da102fbb0360b592bcf3c7e88db6ef7dbfe2bfcfd",
-   "bytes": 20899
+   "sha256": "83bcfe903cd295406db87800a608899b2df7807a910a95c0ca99dea895f4733d",
+   "bytes": 20979
   },
   "kits_ssr_b.js": {
    "sha256": "801df7cf0e74f634f8879eef52f3d3163c470879392013ac7d35707e3f4952d6",
    "bytes": 23500
   },
   "kits_sr_a.js": {
-   "sha256": "4f9f04d1a99a8af4f87e8809a8c76898a8d55a12c3ade2c0703309791729a643",
-   "bytes": 26102
+   "sha256": "6861179342d760ed267294bd6683dc8b025bb66723059f859fd2873ffdc7d831",
+   "bytes": 26095
   },
   "kits_sr_b.js": {
    "sha256": "2d99068bce11f1cc7abf860805edc5204a311b29d60e468f373202b47bb71b08",

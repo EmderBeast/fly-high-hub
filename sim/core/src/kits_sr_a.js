@@ -10,7 +10,7 @@ const avgStamina = sim => { const c = sim.court(); return c.length ? c.reduce((s
 // stamina a touch costs its actor: the drain every court player pays per touch, the actor's own cost and the skill's own cost
 const touchCost = (sim, a) => sim.touchTotal(a.type, a.skill) + ((a.skill && a.skill.stamina) || 0);
 // a stamina cost reduction gives back the saved part after the touch (not a recovery: no heal event)
-const refund = (sim, q, n) => { const g = Math.min(n, q.maxStamina - q.stamina); if (g > 0) { q.stamina += g; q.drained = Math.max(q.drained0 || 0, (q.drained || 0) - g); if (q.onCourt) sim.drainTotal = Math.max(0, (sim.drainTotal || 0) - g); } };
+const refund = (sim, q, n) => { const g = Math.min(n, q.maxStamina - q.stamina, (q.drained || 0) - (q.drained0 || 0)); if (g > 0) { q.stamina += g; q.drained -= g; if (q.onCourt) sim.drainTotal = Math.max(0, (sim.drainTotal || 0) - g); } };
 // opponent stats are not simulated: an opponent debuff is only recorded (with its value) for effects that check it
 const oppDeb = (sim, row, key, nc, val) => { sim.oppDebuff(row, key, nc); const d = sim.opp.debuffs.find(x => x.key === key); if (d) d.val = val; };
 // removes n whole debuffs (every stack of one debuff) from q; multi-stat debuffs are stored as key:Stat

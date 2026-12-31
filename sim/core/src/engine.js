@@ -1045,6 +1045,8 @@ class Sim {
   emit(evt, ev) {
     if (evt === 'awaken') this.awakenCount = (this.awakenCount || 0) + 1;
     if (evt === 'turnStart') this.exhStart();   // CC and Peak: a rally begins with this event
+    // the end of a receive, block or touch belongs to that touch: the stamina before its costs counts there too (exhNow)
+    if (this.cc.exhNow && ev && !this._exhVor && (evt === 'receiveEnd' || evt === 'touchEnd' || evt === 'blockEnd')) { const x = evt === 'touchEnd' ? ev : evt === 'receiveEnd' ? ev.a : (ev.acts || [])[0]; if (x && x.exhVor) { this._exhVor = x.exhVor; try { return this.emit(evt, ev); } finally { this._exhVor = null; } } }
     const hs = this.handlers[evt]; if (!hs) { if (evt === 'turnStart') this.startDone(); return; }
     const prev = this.curSrc;
     const mb = !!this.cc.memBench;
@@ -1444,7 +1446,7 @@ if (((fr.p && fr.p.exh0) || p.exh0) && this.exhAus(a, p)) continue; }
     if (skill) {
       a.stat = skill.stat || this.statFor(type, skill.sub || sub);
       if (skill.sub) a.sub = skill.sub;
-      skill.cdLeft = skill.maxCd(); skill.uses++;
+      skill.cdLeft = skill.maxCd(); skill.uses++; skill.wasUlt = a.isUlt;
       if (skill.stamina) this.drain(p, skill.stamina);
       p.stats.skills++; if (a.isUlt) p.stats.ults++;
     } else a.stat = this.statFor(type, sub);
@@ -1540,7 +1542,7 @@ if (((fr.p && fr.p.exh0) || p.exh0) && this.exhAus(a, p)) continue; }
     this.emit('action', a);
     if (this.cc.perfectReal && type !== 'receive' && type !== 'block') this.touchEnd(a);
     if (skill) { this.emit('skill', a); if (a.isUlt) this.emit('ult', a); if (skill.after) this.withCur({kind: 'kit', p: skill.p, skill}, () => skill.after(a, this)); }
-    this._exhVor = exhVor0;   // everything this touch starts counts the stamina before its costs
+    a.exhVor = this._exhVor; this._exhVor = exhVor0;   // everything this touch starts counts the stamina before its costs
     this.lastAction = a;
     return a;
   }
@@ -1854,7 +1856,7 @@ if (((fr.p && fr.p.exh0) || p.exh0) && this.exhAus(a, p)) continue; }
     this.oppTouch('set');
     const crit = this.chance(this.cc.pOppCrit);
     // rule oppQuickSchool (4.63.336): share of Quick Spikes per school, 168 of 881 captured spikes (31.12.2026), other schools the mean 0.19
-    const sub = this.chance(this.cc.oppQuickSchool ? HFH.OPP_QUICK[HFH.oppSchoolOf(this.cc)] || 0.19 : this.cc.pOppQuick) ? 'quick' : 'power';
+    const sub = this.chance(this.cc.oppQuickSchool && this.cc.mode !== 'st' ? HFH.OPP_QUICK[HFH.oppSchoolOf(this.cc)] || 0.19 : this.cc.pOppQuick) ? 'quick' : 'power';
     this.oppTouch('spike');
     // a spike that costs our leading blocker and our receiver stamina (rule oppDrain, Kyotani of Aoba Johsai)
     const dr = this.cc.oppDrain;
@@ -1905,7 +1907,7 @@ if (((fr.p && fr.p.exh0) || p.exh0) && this.exhAus(a, p)) continue; }
         acts.push(a); total += a.power;
         for (const q of fol) this.blockFollow(q, a);
       }
-      if (spike.drain) this.oppDrainHit(order[0], spike.drain, 'block');
+      if (spike.drain) this.oppDrainHit(order[0], spike.drain, 'block', acts[0]);
       const anyCrit = acts.some(a => a.crit);
       const idx = this.blocksThisRally++;
       const pr = HFH.blockProbs(this.cc, idx, anyCrit);
@@ -1950,7 +1952,7 @@ if (((fr.p && fr.p.exh0) || p.exh0) && this.exhAus(a, p)) continue; }
     const rs = this.readySkills(rec, 'receive');
     if (rs.length) { const ans = yield {kind: 'receive', actor: rec, skills: rs, spike, free, def: {skill: 'auto'}}; Object.assign(ro, this.skillOpt(ans && ans.skill, rec, 'receive')); }
     const ra = this.act(rec, 'receive', ro); ra.free = free;   // only with freeNoReceive off a free ball gets here
-    if (spike.drain) this.oppDrainHit(rec, spike.drain, 'receive');
+    if (spike.drain) this.oppDrainHit(rec, spike.drain, 'receive', ra);
     let bad = !free && !ra.crit && this.chance(this.cc.pReceiveBad) && !ra.extra.noLoss && !this.nextReceiveSafe;
     this.nextReceiveSafe = false;
     // giving the first point away: the receive after the opponent's 2nd attack is let drop (no save)
@@ -2062,9 +2064,10 @@ if (((fr.p && fr.p.exh0) || p.exh0) && this.exhAus(a, p)) continue; }
   }
   // the opponent's spike takes stamina from our leading blocker or our receiver (rule oppDrain; Video2: "Stamina -10"
   // at Kuroo's and Korai's portraits after Kyotani's Ult)
-  oppDrainHit(p, n, role) {
+  oppDrainHit(p, n, role, a) {
     if (!p || !(n > 0)) return;
     const b = p.stamina; this.drain(p, n);
+    if (a && a.exhVor && b > 0 && p.stamina <= 0) a.exhVor = new Set(a.exhVor).add(p);   // not a cost of his own touch (exhNow)
     this.oppDrains = (this.oppDrains || 0) + 1;
     this.L(`${p.short}: Ausdauer −${b - p.stamina} durch den Gegner-Spike (${role === 'block' ? 'Block' : 'Annahme'})`);
     this.emit('oppDrain', {p, n: b - p.stamina, role});

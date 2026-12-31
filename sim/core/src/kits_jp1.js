@@ -33,7 +33,7 @@ K[5103] = k => {
   const fb = k.sk('S4');
   if (fb) fb.before = a => {
     let n = 0;
-    for (const q of sim.court()) for (const s of q.skills) if (HFH.isBlockSkill(s, sim) && s !== fb) { if (s.cdLeft <= 0) { s.cdLeft = s.maxCd(); n++; sim.emit('cdStart', {skill: s, p: q}); } else sim.reduceCd(s, P('S1', 6)); }
+    for (const q of sim.court()) for (const s of q.skills) if (HFH.isBlockSkill(s, sim) && s !== fb) { if (s.cdLeft <= 0) { s.cdLeft = s.maxCd(); s.wasUlt = s.isUlt(); n++; sim.emit('cdStart', {skill: s, p: q}); } else sim.reduceCd(s, P('S1', 6)); }
     a.bonus.push({ref: 'Block', pct: P('S1', 5) * n});
     if (a.multi >= 2) k.self('aaFBr', 'Reflex', P('S4', 2), {dur: {nc: P('S4', 3)}, stackless: true});
     for (const q of court()) k.buff(q, 'aaS3', ['Spirit', 'Reflex'], P('S3', 2), {max: P('S3', 3) / P('S3', 2)});
@@ -91,9 +91,10 @@ K[5104] = k => {
   });
   let fuNc = -1;
   k.on('cdReady', e => {
-    // rule fuAnyBlock: the end of the cooldown of any block skill of ours counts (TagTypeSkillCDComplete 2, no skill id), not only of
+    // rule fuAnyBlock: the end of the cooldown of any block Ult of ours counts, not only of (the table row, TagTypeSkillCDComplete 2, names no
+    // skill id and may mean normal block skills too, no capture shows one yet)
     // [EVER-EVOLVING BLOCK]: in the captures the stacks come in the frame in which the block Ult of Hirugami or Kuroo is ready again
-    if (sim.cc.fuAnyBlock ? !(e.skill && e.skill.type === 'block' && p.onCourt) : e.skill !== eeb) return;
+    if (sim.cc.fuAnyBlock ? !(e.skill && e.skill.type === 'block' && (e.skill === eeb || (e.skill.wasUlt != null ? e.skill.wasUlt : e.skill.isUlt())) && p.onCourt) : e.skill !== eeb) return;
     // once per net crossing (51045211-421 and 51042131 CDType 6, CDValue 1): two cooldowns that end together give one stack
     if (sim.cc.fuAnyBlock) { if (fuNc === sim.ncTotal) return; fuNc = sim.ncTotal; }
     if (us && us.cdLeft > 0) sim.reduceCd(us, P('S2', 4));

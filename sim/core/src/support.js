@@ -272,8 +272,8 @@ HFH.applySchools = function (sim) {
   const A = (stat, v) => { if (!twice) { sim.aura({stat, val: v, on: all}); return; }
     // first: part of the start value, the percentages of the match count on it; second: a fixed value on top, they do not (Korai: every 5 % stack is 307.2 = 5 % of 6,144.25, not of 6,437)
     if (!inStart) for (const q of sim.players) if (q.starter) sim.addBuff(q, 'school:' + s, stat, v, {mode: 'base'});
-    // second: only while four of the school are in the line-up (a player replaced by the libero and the libero count, a player who was subbed out does not)
-    for (const t of stat === 'PowerQuick' ? ['Power', 'Quick'] : [stat]) sim.aura({stat: t, mode: 'flat', val: q => q.base[t] * v / 100, on: q => inUp(q) && four()}); };
+    // second: for the same starters, only while four of the school are in the line-up (a player replaced by the libero and the libero count, a player who was subbed out does not)
+    for (const t of stat === 'PowerQuick' ? ['Power', 'Quick'] : [stat]) sim.aura({stat: t, mode: 'flat', val: q => q.base[t] * v / 100, on: q => q.starter && inUp(q) && four()}); };
   switch (s) {
     case 'Karasuno': A('PowerQuick', 10); break;
     case 'Aoba Johsai': A('Power', 15); break;
@@ -829,7 +829,8 @@ HFH.coachRating = c => !c || !c.id ? 0 : (+c.rating > 0 ? +c.rating : HFH.coachR
 // Skills of the Club Contest opponent that lower our players' stats (rule oppSchoolSkills, 4.63.336; needs cc.oppSchool, the school of the
 // week). Inarizaki, 21 captured matches of 12/2026:
 //   Akagi S3 [Pressure] (27153211): our player who starts a power spike has -8 % Power for 3 net crossings, one stack more for every
-//     further power spike in that time; it already counts for the same spike
+//     further power spike in that time; it already counts for the same spike. It comes after the kits' own checks at the spike's start: whether a
+//     card that asks for a debuff sees it on that same spike is open, no capture shows it
 //   Suna S3 [Misread] (27103211): his quick spike gives our front row -10 % Block for 8 net crossings (72 of 76)
 //     a further one only renews it (one stack in 1,500 of 1,521 reports, though the table allows 10)
 HFH.applyOppSchool = function (sim) {
@@ -838,7 +839,6 @@ HFH.applyOppSchool = function (sim) {
   if (sim.cc.oppOsamu && HFH.oppSchoolOf(sim.cc) === 'Inarizaki') sim.on('oppSpike', e => { if (e.osamu != null ? e.osamu : e.sub !== 'quick' && sim.chance(0.29)) for (const q of sim.backRow()) sim.addDebuff(q, 'oppOsamu', 'Receive', -10, {dur: {nc: 10}, replace: true}); });
   if (!sim.cc.oppSchoolSkills || HFH.oppSchoolOf(sim.cc) !== 'Inarizaki') return;
   sim.on('preAction', a => { if (HFH.isSpike(a) && a.sub !== 'quick') sim.addDebuff(a.actor, 'oppPress', 'Power', -8, {max: 99, dur: {nc: 3}}); });
-  const pre = sim.handlers.preAction; pre.unshift(pre.pop());   // before the kits: a card that asks for a debuff sees it on the same spike
   sim.on('oppSpike', e => { if (e.sub === 'quick') for (const q of sim.frontRow()) sim.addDebuff(q, 'oppMisread', 'Block', -10, {dur: {nc: 8}, replace: true}); });
 };
 HFH.applyCoachPA = function (sim, pa, n) {
