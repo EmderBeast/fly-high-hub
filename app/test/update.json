@@ -1,9 +1,9 @@
 {
-  "versionCode": 27,
-  "versionName": "2.9.0",
-  "url": "https://fly-high-hub.pages.dev/app/test/Fly-High-Hub-2.9.0.apk",
-  "sha256": "8416a7ef37e87bb0eb38dea871c66172802a2d5648cf5e1c0c5d6bc0f0eb36ce",
-  "size": 1288010,
-  "de": "Neu: Hilfe für offene Tests. Tippe unter Ich, Zahnrad, „Den Simulator besser machen“, „Offene Tests“ auf einen Test. Du siehst, was genau getestet wird, das ganze Team dafür aus deinen eigenen Karten als Bild, wer wann für wen eingewechselt wird, und was du in deinem Team ändern musst. Fehlt dir eine Karte oder eine Resonanz, steht es dabei. Nach dem Match sagt dir die App, ob der Test zu sehen war, und wenn nicht, warum. Aufstellen und spielen machst du selbst, die App tippt nichts im Spiel.",
-  "en": "New: help for the open tests. Under Me, gear, \"Make the simulator better\", \"Open tests\", tap a test. You see what exactly is tested, the whole team for it from your own cards as a picture, who comes on for whom and when, and what to change in your line-up. If you are missing a card or a resonance, it says so. After the match the app tells you whether the test showed, and if not, why. You set up and play yourself, the app taps nothing in the game."
+  "versionCode": 29,
+  "versionName": "2.9.2",
+  "url": "https://fly-high-hub.pages.dev/app/test/Fly-High-Hub-2.9.2.apk",
+  "sha256": "72e09c13172ee9b9c9cbd010af3e930c35db31b5bdccdafb284307e17b6c17ec",
+  "size": 1292106,
+  "de": "Version 2.9.2 ist jetzt für alle da. Neu ist die Hilfe für offene Tests: Tippe unter Ich, Zahnrad, „Den Simulator besser machen“, „Offene Tests“ auf einen Test. Du siehst, was genau getestet wird, das ganze Team dafür aus deinen eigenen Karten als Bild, wer wann für wen eingewechselt wird, und was du in deinem Team ändern musst. Fehlt dir eine Karte oder eine Resonanz, steht es dabei. Nach dem Match sagt dir die App, ob der Test zu sehen war, und wenn nicht, warum. Aufstellen und spielen machst du selbst, die App tippt nichts im Spiel. Die Gewinnchance in Peak rechnet mit dem neuesten Simulator (4.63.334).",
+  "en": "Version 2.9.2 is now out for everyone. New is the help for the open tests: under Me, gear, \"Make the simulator better\", \"Open tests\", tap a test. You see what exactly is tested, the whole team for it from your own cards as a picture, who comes on for whom and when, and what to change in your line-up. If you are missing a card or a resonance, it says so. After the match the app tells you whether the test showed, and if not, why. You set up and play yourself, the app taps nothing in the game. The win chance in Peak uses the newest simulator (4.63.334)."
 }

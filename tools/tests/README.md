@@ -64,6 +64,8 @@ Dienst: `functions/api/client/tests.js` (Liste, Zählung, eigener Stand, Melden)
   nichts). Beides zählt; geht ein Teil und bleibt ein anderer, zählt nichts (liest ein Mensch). Liste ändern: `lasting.json`,
   dann `node tools/tests/lasting.cjs`, dieselbe Datei liegt als `server/testdata/lasting.json` beim Prüfer (`server/after_sub.py`).
   Grundstock dafür: `python after_sub.py --states` auf dem PC.
+  Karten auf der Libero-Position haben kein `:out`: Ein Libero kommt und geht nur über „Switch Libero“. `scan.cjs` wertet den
+  Libero-Platz (6) darum nie als ausgewechselt, auch wenn er bis zum Schluss draußen bleibt (31.12.2026).
 - Ein Ultimate, das nur bereit wird oder verfällt (`ultimate_skills`, `deactived_ultimate_skills`), ist kein Beleg.
 - Server ohne Kennung (`srv` leer) geben keine Punkte (`no_server`); Private Server haben nie eine Kennung.
 
