@@ -6,7 +6,7 @@
 //   3. Die Meldungen des Browsers darüber kommen erst nach Sekunden an (spaet). So lange holt es niemand zurück.
 //   4. Das zweite speichert über eine Sekunde später wieder. Ihm fehlt sein Team im Speicher, und es muss wissen: gelöscht oder nie gekannt?
 // Früher stand die Herkunft nur in einem Eintrag, den beide ganz schreiben, und die des ersten war dort überschrieben. Dann galt "länger als eine Sekunde her,
-// also hat er es gekannt und gelöscht". Jetzt führt jedes Fenster dazu ein eigenes Blatt ("hfh:acct:way:<Fenster>", hub/login.js).
+// also hat er es gekannt und gelöscht". Jetzt führt jedes Fenster dazu ein eigenes Blatt ("hfh:acct:way:<Fenster>", leaf in hub/account.js).
 // Teil 2 bremst den Prozessor wirklich (Faktor 4, wie beim Fund) und speichert in beiden Fenstern zugleich und in kurzem Abstand wieder.
 // Aufruf: flock /tmp/browser.lock node tools/acct/abgleich-langsam-test.cjs [Hub-Ordner]
 const path = require("path"), { chromium } = require("playwright"), { serve } = require("./server.cjs");
@@ -25,7 +25,7 @@ let bad = 0; const ok = (c, msg, more) => { console.log((c ? "ok   " : "FAIL ") 
     Object.defineProperty(HTMLIFrameElement.prototype, "contentWindow", { configurable: true, get() {
       const w = d.get.call(this); try { if (w && !w.lahmOhr) { w.lahmOhr = true; const add = w.addEventListener; w.addEventListener = (t, f, o) => add.call(w, t, t !== "storage" ? f : e => { if (!lahm.spaet) return f(e); lahm.verspaetet++; setTimeout(() => f(e), lahm.spaet); }, o); } } catch (e) {} return w;
     } });
-    // stockt: Nach dem Eintrag zur Herkunft rechnet dieses Fenster so viele ms, bevor es den Stand selbst schreibt
+    // stockt: Nach dem Eintrag zur Herkunft rechnet dieses Fenster so viele ms, bevor es sein Blatt und den Stand selbst schreibt
     const set = Storage.prototype.setItem;
     Storage.prototype.setItem = function (k) { set.apply(this, arguments); if (k === "hfh:acct:way" && lahm.stockt) { lahm.gestockt++; const t = performance.now() + lahm.stockt; while (performance.now() < t); } };
   });
