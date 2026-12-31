@@ -193,7 +193,8 @@ export async function onRequest({ request: req, env }) {
         return json(r);
       }
       if (b.op === "decide") {
-        const rows = (Array.isArray(b.rows) ? b.rows : []).filter(r => r && L.by.has(r.k) && (r.st === "y" || r.st === "n" || r.st === "u")).slice(0, 400);
+        // Ablehnen geht auch bei einem Test, der nicht mehr in der Liste steht: sonst wartete sein Beleg für immer
+        const rows = (Array.isArray(b.rows) ? b.rows : []).filter(r => r && typeof r.k === "string" && (r.st === "n" || (L.by.has(r.k) && (r.st === "y" || r.st === "u")))).slice(0, 400);
         if (!rows.length) return err("rows");
         const r = await decide(db, L, Math.floor(+b.id || 0), rows, b.by || "bot");
         if (r.error) return err(r.error, 404);

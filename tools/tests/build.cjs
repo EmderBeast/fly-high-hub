@@ -96,7 +96,9 @@ for (const c of D.characters) {
       items.push(bi);
     }
     // "erst Feld, dann Bank": Karte spielt, wird ausgewechselt, der Effekt muss danach noch zu sehen sein
-    const so = SUBOUT[`c${c.id}:${p}`];
+    // Ein Libero lässt sich nicht auswechseln, er kommt und geht nur über „Switch Libero“ (31.12.2026: in keinem Mitschnitt anders).
+    const li = c.pos === "Li";
+    const so = !li && SUBOUT[`c${c.id}:${p}`];
     if (so) {
       const ub = baseOf(`c${c.id}:${p}:out`), useen = Object.keys(ub).length > 0;
       const ui = { k: `c${c.id}:${p}:out`, t: "u", c: c.id, p, nm: name, ti: (s.name ? nice(s.name) : it.ti) + " after the sub-out", r: c.rarity, pts: PTS.u, src: useen ? "cap" : so.src, ...av };
@@ -106,6 +108,7 @@ for (const c of D.characters) {
     if (LASTING[`c${c.id}:${p}`]) {
       const name2 = s.name ? nice(s.name) : it.ti;
       for (const [suf, t, ti, pts, how] of [["out", "u", " after the sub-out", PTS.stay, HOW.out], ["lib", "l", " after a libero swap", PTS.lib, HOW.lib]]) {
+        if (li && suf === "out") continue;
         const k = `c${c.id}:${p}:${suf}`;
         const old = items.find((x) => x.k === k);       // schon als "erst Feld, dann Bank"-Test da: nur die neue Anleitung dazu
         if (old) { old.how = how; continue; }
