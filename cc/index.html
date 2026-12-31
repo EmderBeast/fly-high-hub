@@ -2083,7 +2083,7 @@ HFH.COUNTERS = {receive: 'quick', quick: 'block', block: 'power', power: 'receiv
 //   rotateAll, sfBondNext, wsBondStay, m215201Left, yaEffOpp (with oppUlts), bbBondOne, pcInspStay, leR2Stay. Eleven second halves of memories:
 //   m235801Set, m221311Ult, m235902Str, m231201Tempo, m245101Two, m235003Pers, m235202Fire, m232707Low, m222606Wall, m215304Next,
 //   m225305Debuff. m241303Quick stays off, it is only in the game table. What each one says stands at its switch in HFH.defaultCC.
-HFH.CALIB = 59;
+HFH.CALIB = 60;
 HFH.RALLY_BREAK_OLD = 8.85; // the pause up to 4.63.317 (fast device, the PC of the old captures)
 HFH.calibCC = () => ({
   time: {touch: 1.24, skill: 0, ult: 0, rallyBreak: 10.6, breakSpread: 4, start: 5.5, oppBlock: true, lastDig: true},
@@ -2225,6 +2225,7 @@ HFH.defaultCC = () => ({
   shBaseCourt: false,         // 4.63.290: true = Shirabu BB S3 base part (+Strength for everyone) only while he stands on the court (one player's statement); false (default, the user 09.12.2026): stays with the teammates for the set after his sub, as in the data (set duration, removal only at an awakening start with him on court) and a player's test ("works from the bench, only the base, it doesn't scale")
   shR4Bench: true,            // 4.63.286: Shirabu BB R4 +Strength/+Spirit after his S3 ends an awakening only ends at an awakening that starts while he is on the court (game data 52055431 with ComeOnPlayer; the user 09.12.2026: as the table); false: ends at the next awakening wherever he is, up to 4.63.285
   shR4From: 1,                // 4.63.332: from which resonance step Shirabu BB's R4 exit buff (+40 % Strength/Spirit when his S3 ends the awakening, AfterSkill 52055421 of 52053121) works. 1 (default): every step, two Global CC captures of 29.12.2026 with him at skill level sum 4 (R1) show it on all six players on court (the user, 31.12.2026; Japan has no capture, the same rule); 2: from R2, the sim 4.63.296-331 after a report of 12.12.2026; 4: only from R4, as the table (SkillResonanceNumber >= 10). Below R4 it is never removed (52055431 is in the R4 step)
+  auR4From: 1,                // 4.63.333: from which resonance step Atsumu's (UR, 2707) first R4 part works: +3 % Set for every stack of [Precision] in his set (buff 27075414, BeforeSkill of the S3 part 27073141). 1 (default): every step, one Global capture (friendly match, skill level sum 4 = R1) shows it twice (the user, 31.12.2026; Japan has no capture, the same rule); 4: only from R4, as the text and the table's SkillResonanceNumber >= 10 (up to 4.63.332). The 5 new stacks (27075411/412) have their own trigger and stay at R4
   shR2R4: true,               // 4.63.286: Shirabu BB +100 % own Strength from 600 morale (R4 text) already at R2: game data resonance step 5205502 (R2) holds 52055411 (the user 09.12.2026: the game gives it at R2); false: only from R4, up to 4.63.285
   // 4.63.292 (the user 09.12.2026: "genau aus den Tabellen"): strict-table variants of rules that follow the game text, a capture or the
   // user. Off up to 4.63.291. 4.63.292 (the user 09.12.2026 "ok"): koS3Bench 'cd', koS1Keep, aoR2Table, fuS3Table on (Global and JP
@@ -2606,6 +2607,8 @@ HFH.migrateCC = cc => {
   if (v < 58) cc.m215201Perm = false;
   // CALIB 59 (4.63.332): Shirabu BB's exit buff from R1 again (captures of 29.12.2026). A step set by hand (4) stays
   if (v < 59 && cc.shR4From === 2) cc.shR4From = 1;
+  // CALIB 60 (4.63.333): Atsumu's (UR) +3 % Set per [Precision] from R1 (one Global capture)
+  if (v < 60) cc.auR4From = 1;
   cc.calib = HFH.CALIB;
   return cc;
 };
@@ -5575,7 +5578,7 @@ HFH.regionData = function (D, team, cc) {
 (function (root) {
 'use strict';
 const HFH = root.HFH;
-HFH.VERSION = '4.63.332';
+HFH.VERSION = '4.63.333';
 // cc-schlank: the list itself (HFH.CHANGELOG = [...]) lives in data/changelog.*.js and loads with the page "What's new"
 // or when the window "New since your last visit" has something to show (HFH.lazy('CHANGELOG')); HFH.VERSION stays here.
 HFH.changelog = lang => (HFH.CHANGELOG || []).map(e => ({v: e.v, date: e.date, items: e[lang] || e.en}));
@@ -8176,7 +8179,9 @@ K[2707] = k => {
   const p = k.p, sim = k.sim, P = k.P;
   k.self('auS3', 'Set', P('S3', 1));
   let pr = 0; const addPr = n => { pr = Math.min(P('S3', 4), pr + n); };
-  k.aura({stat: 'Set', val: () => pr * (P('S3', 3) + (k.has('R4') ? P('R4', 0) : 0)), who: q => q === p});
+  // rule auR4From (4.63.333): the extra Set per stack hangs on S3 as a BeforeSkill, the game gives it at every resonance step (one capture)
+  const r4Set = k.has('R4') || (p.R || 0) >= (+sim.cc.auR4From || 4);
+  k.aura({stat: 'Set', val: () => pr * (P('S3', 3) + (r4Set ? P('R4', 0) : 0)), who: q => q === p});
   k.on('action', a => {
     if (!a.crit && p.onCourt && sim.players.includes(a.actor) && !(a.actor === p && a.type === 'set')) addPr(P('S3', 2));   // 4.63.247: his own touches too
     if (a.actor !== p) return;
@@ -10685,7 +10690,7 @@ HFH.POT_GUIDE = {date: '31.12.2026', ver: '4.63.327', tieN: 0, groups: {"Power":
 // off() if the note was closed or, with 'still' and 'soft' (it works without them too, the note goes away by itself), if a download failed
 // ('still': also if there is no answer for 20 seconds). HFH.need.close(own): the note over the page that was opened with this last argument is not
 // wanted any more, it goes away without again() and off(). HFH.lazy(key, low, true) starts a hanging download anew.
-HFH.lazy = (function () { const files = {POT_WHY: 'data/potguide_why.820d77b919.js', CHANGELOG: 'data/changelog.f2001913d7.js', P3D: 'data/play3d.b837d0d673.js', SOON_X: 'data/soon_extra.aa8f2fc137.js', X_UI: 'data/ui.185cf32410.js', X_CSS: 'data/style.337b980bb0.css', X_PLAY: 'data/play.b2eccc54ff.js', X_WHY: 'data/why.e173ab6a30.js', X_TIER: 'data/tierlisten.9d59b64434.js', X_GUIDE: 'data/guide.d50aefbe61.js', X_FIT: 'data/fit.f1c3b50652.js', X_READ: 'data/potread.6d2740ffba.js', X_SOON: 'data/soon.b7333ae328.js'}, jobs = {};
+HFH.lazy = (function () { const files = {POT_WHY: 'data/potguide_why.820d77b919.js', CHANGELOG: 'data/changelog.979935cf0f.js', P3D: 'data/play3d.b837d0d673.js', SOON_X: 'data/soon_extra.aa8f2fc137.js', X_UI: 'data/ui.4cf770cea6.js', X_CSS: 'data/style.337b980bb0.css', X_PLAY: 'data/play.b2eccc54ff.js', X_WHY: 'data/why.e173ab6a30.js', X_TIER: 'data/tierlisten.aea0747408.js', X_GUIDE: 'data/guide.d50aefbe61.js', X_FIT: 'data/fit.f1c3b50652.js', X_READ: 'data/potread.6d2740ffba.js', X_SOON: 'data/soon.b7333ae328.js'}, jobs = {};
   // the file is not there (404): for about a minute after an update the servers answer from the old and the new version in turn, so ask twice more.
   // Still not there: since this page was opened a newer one went online, with new file names (e.old: load the page again)
   const get = (k, o, more = 2) => fetch(files[k], o).then(r => { if (r.ok) return r.text(); const e = new Error('load ' + k); e.old = r.status === 404;
@@ -11820,6 +11825,8 @@ const D = {
   'Shirabus (Blazing Beach) R4-Bonus bleibt, solange er auf der Bank sitzt': ['Shirabu’s (Blazing Beach) R4 bonus stays while he sits on the bench'],
   'Shirabu BB R4: Der Bonus nach dem Verlassen des Awakenings (+40 % Strength und Spirit, 52055421) hängt in der Tabelle an seinem S3-Teil 52053121. Beleg für Stufe 1: zwei Global-Mitschnitte vom 29.12.2026, alle 6 Feldspieler bekamen ihn mit einem R1-Shirabu. Für Japan fehlt ein Mitschnitt, dort gilt dieselbe Regel. Unter R4 bleibt der Bonus den Satz über (das Entfernen beim nächsten Awakening, 52055431, steckt nur in der R4-Stufe). 1 = wie im Spiel, 2 = erst ab R2 (Sim 4.63.296 bis 4.63.331), 4 = nur ab R4 wie die eigene Prüfung der Tabelle (SkillResonanceNumber ab 10).': ['Shirabu BB R4: in the table the bonus after leaving the Awakening (+40 % Strength and Spirit, 52055421) hangs on his S3 part 52053121. Proof for step 1: two Global captures of 29.12.2026, all 6 players on court got it with an R1 Shirabu. A capture for Japan is missing, the same rule applies there. Below R4 the bonus stays for the set (the removal at the next Awakening, 52055431, is only in the R4 level). 1 = as in the game, 2 = only from R2 (sim 4.63.296 to 4.63.331), 4 = only from R4 like the table’s own check (SkillResonanceNumber from 10).'],
   'Shirabus (Blazing Beach) R4-Bonus nach dem Awakening ab Resonanzstufe': ['Shirabu (Blazing Beach) R4 bonus after the Awakening from resonance level'],
+  'Atsumus (UR) R4-Bonus je [Precision] ab Resonanzstufe': ['Atsumu (UR) R4 bonus per [Precision] from resonance level'],
+  'Atsumu (UR, 2707) R4: Jeder Stapel [Precision] gibt bei seinem Zuspiel 3 % mehr Set. In der Tabelle hängt das (27075414) an seinem S3-Teil 27073141. Beleg für Stufe 1: ein Global-Mitschnitt, ein Atsumu mit R1 bekam es zweimal. Für Japan fehlt ein Mitschnitt, dort gilt dieselbe Regel. 1 = wie im Spiel, 4 = erst ab R4 wie im Text (bis 4.63.332). Die 5 neuen Stapel nach dem Zuspiel gibt es immer erst ab R4.': ['Atsumu (UR, 2707) R4: every stack of [Precision] gives 3 % more Set for his set. In the table this (27075414) hangs on his S3 part 27073141. Proof for step 1: one Global capture, an R1 Atsumu got it twice. A capture for Japan is missing, the same rule applies there. 1 = as in the game, 4 = only from R4 as in the text (up to 4.63.332). The 5 new stacks after his set always need R4.'],
   'Shirabu BB R4: Der Bonus nach dem Verlassen des Awakenings (+40 % Strength und Spirit) endet laut Spieltabelle beim nächsten Awakening nur, wenn Shirabu dann auf dem Feld steht (52055431 mit ComeOnPlayer). Sitzt er auf der Bank, bleibt der Bonus. An: wie die Tabelle. Aus: endet beim nächsten Awakening, egal wo er ist (bis 4.63.285).': ['Shirabu BB R4: according to the game table the bonus after leaving the Awakening (+40 % Strength and Spirit) ends at the next Awakening only if Shirabu is on the court then (52055431 with ComeOnPlayer). If he sits on the bench, the bonus stays. On: as in the table. Off: ends at the next Awakening wherever he is (up to 4.63.285).'],
   'Shirabus (Blazing Beach) R4-Bonus nach dem Awakening schon ohne R4': ['Shirabu’s (Blazing Beach) R4 bonus after the Awakening already without R4'],
   'Shirabu BB R4: Screenshot eines Spielers (09.12.2026): Shirabu mit Skills 1/1/1/1 gab "Strength&Spirit Stat Up +40 %, 1 Set(s)". In der Tabelle hängt dieser Bonus (52055421) an seinem S3-Teil 52053121 und wird so auf jeder Resonanzstufe ausgelöst. Das Entfernen beim nächsten Awakening (52055431) steckt nur in der R4-Stufe, unter R4 bleibt der Bonus also den Satz über. An: wie im Spiel. Aus: erst ab R4 (bis 4.63.285).': ['Shirabu BB R4: a player’s screenshot (09.12.2026): Shirabu with skills 1/1/1/1 gave "Strength&Spirit Stat Up +40 %, 1 Set(s)". In the table this bonus (52055421) hangs on his S3 part 52053121 and so triggers at every resonance level. The removal at the next Awakening (52055431) is only in the R4 level, so below R4 the bonus stays for the set. On: as in the game. Off: only from R4 (up to 4.63.285).'],

@@ -237,6 +237,8 @@ CUR = {
         'Text Reflex +20 % for 2 net crossings, table 1, captures 9 of 9. Simulator as the table (hoS3Nc, 4.63.310)'),
     (2605, 'R2'): ('tab', 'Die Strength/Spirit-Stapel durch eigene Aufschläge und Blocks gibt es laut Tabelle auch, wenn er auf der Bank sitzt (26055212). Simulator wie Tabelle (kuR2Bench, 4.63.284)',
         'By the table he also gains the Strength/Spirit stacks from your serves and blocks while he sits on the bench (26055212). Simulator as the table (kuR2Bench, 4.63.284)'),
+    (2707, 'R4'): ('game', 'Die 3 % mehr Set je [Precision] gibt es schon ab R1 (ein Global-Mitschnitt vom Dezember 2026: Atsumu mit R1, zweimal; für Japan noch kein Mitschnitt). Die 5 neuen Stapel nach dem Zuspiel erst ab R4 (Tabelle). Simulator so (auR4From, 4.63.333)',
+        'The 3 % more Set for each [Precision] already come from R1 (one Global capture of December 2026: Atsumu at R1, twice; no capture for Japan yet). The 5 new stacks after his set only from R4 (table). Simulator the same (auR4From, 4.63.333)'),
     (2707, 'S4'): ('tab', 'Jeder Aufschlag von ihm wechselt zwischen Float und Power, nicht nur die Ult (Tabelle 27074211/31). Simulator wie Tabelle (4.63.247)',
         'Every serve of his switches between Float and Power, not only the Ultimate (table 27074211/31). Simulator as the table (4.63.247)'),
     # ---- SSR
