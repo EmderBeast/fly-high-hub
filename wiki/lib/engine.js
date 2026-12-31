@@ -1357,6 +1357,7 @@ if (((fr.p && fr.p.exh0) || p.exh0) && this.exhAus(a, p)) continue; }
   heal(p, n, src) {
     if (n <= 0 || p.stamina >= p.maxStamina) { if (n > 0) this.emit('heal', {p, n: 0, src}); return; }
     const before = p.stamina; p.stamina = Math.min(p.maxStamina, p.stamina + n);
+    if (this._exhVor && p.stamina > 0) this._exhVor.delete(p);   // healed within the touch: his later effects come
     this.emit('heal', {p, n: p.stamina - before, raw: n, src});
   }
   // every action of either team costs the players on court S.all (the bars of the video 01.11.2026: about 0.8 per second
@@ -1439,6 +1440,7 @@ if (((fr.p && fr.p.exh0) || p.exh0) && this.exhAus(a, p)) continue; }
     // the match window's breakdown (opts.explain): remember who added each extra power (the kit, memory, bond ... running then)
     if (this.opts.explain) { const sim = this, tag = arr => { arr._src = []; arr.push = function (...xs) { for (const _ of xs) this._src.push(sim.curSrc); return Array.prototype.push.apply(this, xs); }; return arr; };
       tag(a.bonus); a.critBonus = tag([]); a.nonCritBonus = tag([]); }
+    p.drained0 = p.drained || 0;   // a refund gives back at most what this touch took
     const exhVor0 = this._exhVor || null; if (this.cc.exhNow) this._exhVor = new Set(this.players.filter(q => q.stamina <= 0));
     if (skill) {
       a.stat = skill.stat || this.statFor(type, skill.sub || sub);
@@ -3395,6 +3397,7 @@ HFH.applyOppSchool = function (sim) {
   if (sim.cc.oppOsamu && HFH.oppSchoolOf(sim.cc) === 'Inarizaki') sim.on('oppSpike', e => { if (e.osamu != null ? e.osamu : e.sub !== 'quick' && sim.chance(0.29)) for (const q of sim.backRow()) sim.addDebuff(q, 'oppOsamu', 'Receive', -10, {dur: {nc: 10}, replace: true}); });
   if (!sim.cc.oppSchoolSkills || HFH.oppSchoolOf(sim.cc) !== 'Inarizaki') return;
   sim.on('preAction', a => { if (HFH.isSpike(a) && a.sub !== 'quick') sim.addDebuff(a.actor, 'oppPress', 'Power', -8, {max: 99, dur: {nc: 3}}); });
+  const pre = sim.handlers.preAction; pre.unshift(pre.pop());   // before the kits: a card that asks for a debuff sees it on the same spike
   sim.on('oppSpike', e => { if (e.sub === 'quick') for (const q of sim.frontRow()) sim.addDebuff(q, 'oppMisread', 'Block', -10, {dur: {nc: 8}, replace: true}); });
 };
 HFH.applyCoachPA = function (sim, pa, n) {
@@ -5924,9 +5927,11 @@ K[5902] = k => {
   k.on('preAction', a => {
     if (!p.onCourt) return;
     if (a.type === 'set') a.bonus.push({ref: 'Set', pct: P('S1', 1)});
-    if (a.type === 'set' && a.isSkill && sim.stacks(a.actor, DOM) > 0) { a.forceCrit = true; a.extra.kjClear = true; }
+    // at 0 stamina S3 does not go off (exhNow): no critical, and the stacks stay
+    const s3Off = sim.cc.kjDomHalf && sim.exhAus({from: {kind: 'kit', p}, src: 'S3'}, a.actor, true);
+    if (a.type === 'set' && a.isSkill && !s3Off && sim.stacks(a.actor, DOM) > 0) { a.forceCrit = true; a.extra.kjClear = true; }
     // rule kjDomHalf: the stacks go before the set is calculated and count 1,000 Set each (59023141), with the +% for the court and S4 already for this set
-    if (sim.cc.kjDomHalf && a.extra.kjClear && !sim.exhAus({from: {kind: 'kit', p}, src: 'S3'}, a.actor, true)) { const n = clearDom(a); k.buff(a.actor, 'kjS3v', 'Set', Math.min(20000, 1000 * n), {mode: 'flat', dur: {nc: P('S3', 8)}, replace: true}); }
+    if (sim.cc.kjDomHalf && a.extra.kjClear) { const n = clearDom(a); k.buff(a.actor, 'kjS3v', 'Set', Math.min(20000, 1000 * n), {mode: 'flat', dur: {nc: P('S3', 8)}, replace: true}); }
     if (sim.cc.kjDomHalf && k.sk('S4') && a.skill === k.sk('S4')) s4Strength();
     if (isSpike(a) && sim.kjSpikeCrit) { sim.kjSpikeCrit = false; a.forceCrit = true; }
   });
@@ -6392,7 +6397,7 @@ const MARK = 3;
 // CC has no point limit: "match point for the opponent" = opponent has 24+ points and leads (25-point set)
 const MATCH_POINT = 24;
 // stamina an action does not consume after all (given back without a heal event)
-const refund = (q, n) => { const g = Math.min(n, q.maxStamina - q.stamina); if (g > 0) { q.stamina += g; q.drained = Math.max(0, (q.drained || 0) - g); } };
+const refund = (q, n) => { const g = Math.min(n, q.maxStamina - q.stamina); if (g > 0) { q.stamina += g; q.drained = Math.max(q.drained0 || 0, (q.drained || 0) - g); } };
 // opponent stamina is not simulated: estimated as the average stamina of our court (same natural drain)
 const oppStamina = sim => { const c = sim.court(); return c.length ? c.reduce((s, q) => s + q.stamina, 0) / c.length : sim.cc.stamina.max; };
 const allBlockFront = (sim, n) => { const fr = sim.frontRow(); return fr.length > 0 && (n == null || fr.length === n) && fr.every(q => typed(q, 'block')); };
@@ -7030,7 +7035,7 @@ const avgStamina = sim => { const c = sim.court(); return c.length ? c.reduce((s
 // stamina a touch costs its actor: the drain every court player pays per touch, the actor's own cost and the skill's own cost
 const touchCost = (sim, a) => sim.touchTotal(a.type, a.skill) + ((a.skill && a.skill.stamina) || 0);
 // a stamina cost reduction gives back the saved part after the touch (not a recovery: no heal event)
-const refund = (sim, q, n) => { const g = Math.min(n, q.maxStamina - q.stamina); if (g > 0) { q.stamina += g; q.drained = Math.max(0, (q.drained || 0) - g); if (q.onCourt) sim.drainTotal = Math.max(0, (sim.drainTotal || 0) - g); } };
+const refund = (sim, q, n) => { const g = Math.min(n, q.maxStamina - q.stamina); if (g > 0) { q.stamina += g; q.drained = Math.max(q.drained0 || 0, (q.drained || 0) - g); if (q.onCourt) sim.drainTotal = Math.max(0, (sim.drainTotal || 0) - g); } };
 // opponent stats are not simulated: an opponent debuff is only recorded (with its value) for effects that check it
 const oppDeb = (sim, row, key, nc, val) => { sim.oppDebuff(row, key, nc); const d = sim.opp.debuffs.find(x => x.key === key); if (d) d.val = val; };
 // removes n whole debuffs (every stack of one debuff) from q; multi-stat debuffs are stored as key:Stat

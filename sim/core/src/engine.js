@@ -1356,6 +1356,7 @@ if (((fr.p && fr.p.exh0) || p.exh0) && this.exhAus(a, p)) continue; }
   heal(p, n, src) {
     if (n <= 0 || p.stamina >= p.maxStamina) { if (n > 0) this.emit('heal', {p, n: 0, src}); return; }
     const before = p.stamina; p.stamina = Math.min(p.maxStamina, p.stamina + n);
+    if (this._exhVor && p.stamina > 0) this._exhVor.delete(p);   // healed within the touch: his later effects come
     this.emit('heal', {p, n: p.stamina - before, raw: n, src});
   }
   // every action of either team costs the players on court S.all (the bars of the video 01.11.2026: about 0.8 per second
@@ -1438,6 +1439,7 @@ if (((fr.p && fr.p.exh0) || p.exh0) && this.exhAus(a, p)) continue; }
     // the match window's breakdown (opts.explain): remember who added each extra power (the kit, memory, bond ... running then)
     if (this.opts.explain) { const sim = this, tag = arr => { arr._src = []; arr.push = function (...xs) { for (const _ of xs) this._src.push(sim.curSrc); return Array.prototype.push.apply(this, xs); }; return arr; };
       tag(a.bonus); a.critBonus = tag([]); a.nonCritBonus = tag([]); }
+    p.drained0 = p.drained || 0;   // a refund gives back at most what this touch took
     const exhVor0 = this._exhVor || null; if (this.cc.exhNow) this._exhVor = new Set(this.players.filter(q => q.stamina <= 0));
     if (skill) {
       a.stat = skill.stat || this.statFor(type, skill.sub || sub);

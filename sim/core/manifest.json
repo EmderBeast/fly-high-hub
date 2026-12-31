@@ -4,7 +4,7 @@
  "calib": 63,
  "source": {
   "repo": "hfh-cc-simulator",
-  "commit": "ccd9677580b85c8a210bba3ce94ee8e95cefb44f",
+  "commit": "3dad553d088c1b59582f90aab854465d924934b5",
   "dirty": false
  },
  "order": [
@@ -59,16 +59,16 @@
  "news": "changelog.js",
  "files": {
   "engine.js": {
-   "sha256": "9d77f2020b85f6872b13c9b6030a24f00bfbbe83f9b001162158687a486e6868",
-   "bytes": 216791
+   "sha256": "0840b97f8ee4098d516bd5e692d9f6b8d0bf701187aa35c6a30ea14c62571c10",
+   "bytes": 216994
   },
   "kits_base.js": {
    "sha256": "cba47f0bc2afc75b6e0bfe98ce6e20d9d91fa4dc2a9430532cecb5fd657c387c",
    "bytes": 14349
   },
   "support.js": {
-   "sha256": "19d18e570d990c381427c975159b2037ad74b0ad3b4187e7928b6da0f7805073",
-   "bytes": 97691
+   "sha256": "c858e1b0ea591e1b7bf9dcb312c7dbc59e2f7651ddbe64c511731b4666c905e4",
+   "bytes": 97831
   },
   "data_index.js": {
    "sha256": "657d35ba7792d4f46c483f18ad3ed639f935b6eb85da759ae47f3a982e6a9423",
@@ -95,24 +95,24 @@
    "bytes": 21434
   },
   "kits_global.js": {
-   "sha256": "f3eb26c20acb78a4fc404863dcdd1af6b164e539e6762553988ef3ff19b20eef",
-   "bytes": 47674
+   "sha256": "7b57ed6be4645e85fd7c83d95bc274b8c7db92cc943850c651d7010270b6bee7",
+   "bytes": 47801
   },
   "kits_rest.js": {
    "sha256": "6242068d5f5ffcc8d5a0fec6ec0124d17d31653fc196f1778ab4058a81c08139",
    "bytes": 27270
   },
   "kits_ssr_a.js": {
-   "sha256": "b15c4b3e30e0202ef0fe8bcfe6bf49ede3a8e8bf66a7ed47bd5a8f722870f625",
-   "bytes": 20885
+   "sha256": "12a515de86ed7e04f5c0801da102fbb0360b592bcf3c7e88db6ef7dbfe2bfcfd",
+   "bytes": 20899
   },
   "kits_ssr_b.js": {
    "sha256": "801df7cf0e74f634f8879eef52f3d3163c470879392013ac7d35707e3f4952d6",
    "bytes": 23500
   },
   "kits_sr_a.js": {
-   "sha256": "fa407d57c9678adb0919dd29392338b83954ad1c2e727456e133d5edf3fdafdc",
-   "bytes": 26088
+   "sha256": "4f9f04d1a99a8af4f87e8809a8c76898a8d55a12c3ade2c0703309791729a643",
+   "bytes": 26102
   },
   "kits_sr_b.js": {
    "sha256": "2d99068bce11f1cc7abf860805edc5204a311b29d60e468f373202b47bb71b08",
