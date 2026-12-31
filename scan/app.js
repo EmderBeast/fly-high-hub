@@ -48,7 +48,7 @@
     estOk: '<b>All players have values.</b> The percentages are based on your settings.',
     navApp: 'App: account from the game', appH1: 'The "Fly High Hub" app for Android',
     appLead: 'At login the app reads your whole account from the game and puts it into the Hub: players with level, star and skills, legendary potentials, memories, coaches, cheers, plus diamonds, SP tickets and your SP pity for the pull planner. No typing, no screenshots.',
-    appDl: '⬇ Download the app (APK, 1.2 MB)', appVer: 'phone or emulator (e.g. LDPlayer)',
+    appDl: '⬇ Download the app (APK, 1.3 MB)', appVer: 'phone or emulator (e.g. LDPlayer)',
     appTestDl: '⬇ Test version for testers', appFail: 'Android says “App not installed”? Then a newer version is already on the phone (for example a test version): take the test version. If that does not help, the old app was signed differently: uninstall the old app first, then install again.',
     appNoteT: 'Global only, read only.', appNote: 'The app works with the Global version (Garena). It passes every packet to the game unchanged, sends nothing extra to Garena and changes nothing in the game. Unofficial fan tool, not made by Garena or the developers.',
     appStepsT: 'How it works',
@@ -176,7 +176,7 @@
   $$('.snav [data-tab]').forEach(b => b.addEventListener('click', () => showPage(b.dataset.tab)));
   // test channel (app/test/update.json): only shown while it is newer than the released app
   fetch('/app/test/update.json', { cache: 'no-store' }).then(r => r.ok ? r.json() : null).then(t => {
-    const rel = 24; // versionCode of /app/Fly-High-Hub.apk
+    const rel = 26; // versionCode of /app/Fly-High-Hub.apk
     if (!t || !(t.versionCode > rel) || !/^https:\/\/fly-high-hub\.pages\.dev\/app\/test\/[\w.-]+\.apk$/.test(t.url || '')) return;
     const a = document.getElementById('appTestDl'); a.href = new URL(t.url).pathname; a.setAttribute('download', a.href.split('/').pop());
     document.getElementById('appTestVer').textContent = String(t.versionName || '').replace(/[^\w.]/g, '');
