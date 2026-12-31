@@ -1,9 +1,9 @@
 {
-  "versionCode": 23,
-  "versionName": "2.7.1",
+  "versionCode": 24,
+  "versionName": "2.7.2",
   "url": "https://fly-high-hub.pages.dev/app/Fly-High-Hub.apk",
-  "sha256": "d13e44c5cdb73b93bb0811773f3b3a92c2e128cce2fd967356c3737b50810040",
-  "size": 1234698,
-  "de": "Version 2.7.1 ist jetzt für alle da. Neu: eine Leiste unten mit Start, CC, Spielen, Peak und Ich. Unter Ich zeigt eine große Karte, was heute im Spiel noch offen ist, auch als Widget für den Startbildschirm. Der Match-Verlauf zeigt Bestwerte und CC-Punkte je Schule, und du kannst ein Match als Bild teilen. Die App friert beim Start nicht mehr ein und sagt nach einem Absturz, was war (die Meldung an den Hub kannst du in App und Hilfe ausschalten). Wichtig: Die Anzeige im Spiel ist jetzt von Anfang an eingeschaltet. Ausschalten geht unter Ich, Zahnrad, Anzeige im Spiel.",
-  "en": "Version 2.7.1 is now out for everyone. New: a bar at the bottom with Home, CC, Play, Peak and Me. Under Me a big card shows what is still open in the game today, also as a widget for your home screen. The match history shows best results and CC scores by school, and you can share a match as a picture. The app no longer freezes at the start and tells you after a crash what happened (you can switch off the report to the Hub in App and help). Important: the overlay in the game is now on from the start. You can switch it off under Me, gear, Overlay in the game."
+  "sha256": "f4ba866c9e66c013303be1a26351aebcedb7b46838a6556d384bf4af4c5ae3ab",
+  "size": 1246986,
+  "de": "Version 2.7.2 ist jetzt für alle da. Die Schätzung, mit wie vielen CC-Punkten dein Match endet, war in der Anzeige im Spiel etwa doppelt so hoch. Jetzt rechnet sie mit der Spieluhr (5 Minuten) statt bis 20 Punkte und verschwindet nach dem Match. Die Gewinnchance in Peak rechnet mit dem neuesten Simulator (4.63.330).",
+  "en": "Version 2.7.2 is now out for everyone. The estimate of the CC score your match will end with was about twice too high in the overlay in the game. It now goes by the match clock (5 minutes) instead of up to 20 points, and it disappears after the match. The win chance in Peak uses the newest simulator (4.63.330)."
 }
