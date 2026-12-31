@@ -3390,7 +3390,7 @@ class Sim {
   emit(evt, ev) {
     if (evt === 'awaken') this.awakenCount = (this.awakenCount || 0) + 1;
     if (evt === 'turnStart') this.exhStart();   // CC and Peak: a rally begins with this event
-    const hs = this.handlers[evt]; if (!hs) return;
+    const hs = this.handlers[evt]; if (!hs) { if (evt === 'turnStart') this.startDone(); return; }
     const prev = this.curSrc;
     const mb = !!this.cc.memBench;
     for (let i = 0, n = hs.length; i < n; i++) { const h = hs[i];   // handlers added meanwhile do not run in this event
@@ -3401,7 +3401,11 @@ class Sim {
       this.curSrc = h.src || prev; h.fn(ev || {}, this);
     }
     this.curSrc = prev;
+    if (evt === 'turnStart') this.startDone();
   }
+  // 'startDone' comes when the 'turnStart' of every team is through: in the Club Contest right after it, in Peak after the second team's
+  // (both teams count the same rallies). For what the game's table puts behind the other effects of the rally start (TriggerOrder 1)
+  startDone() { const o = this.other; if (!o || !o.handlers) this.emit('startDone', {}); else if (o.rally === this.rally) { o.emit('startDone', {}); this.emit('startDone', {}); } }
   withCur(src, fn) { const b = this.curSrc; this.curSrc = src; try { return fn(); } finally { this.curSrc = b; } }
   withSrc(src, fn) { const a = this.regSrc, b = this.curSrc; this.regSrc = this.curSrc = src; try { return fn(); } finally { this.regSrc = a; this.curSrc = b; } }
   // ------------- roster helpers
@@ -3732,13 +3736,14 @@ class Sim {
   awakenRelease() { this.awakenHold = null; if (this.awakenReady) this.addMorale(0); }
   awakenBlockTouch(a) { if (a && a.awakeTouch) { a.awakeTouch = false; if (this.awakening > 0 && !this.permanentAwakening) { this.awakening--; if (this.awakening === 0) this.emit('awakenEnd', {}); } } }
   exitAwakening() { if (this.awakening > 0 || this.permanentAwakening) { this.awakening = 0; this.permanentAwakening = false; this.emit('awakenEnd', {}); } }
-  oppDebuff(row, key, nc) { this.opp.debuffs = this.opp.debuffs.filter(d => d.key !== key); this.opp.debuffs.push({row, key, nc, from: this.curSrc}); }
+  // add, max: a debuff that stacks and lasts (Sakusa (Winter Break)'s [Germaphobe]) counts its stacks in st, only oppLoseMark reads them
+  oppDebuff(row, key, nc, add, max) { const o = add ? this.opp.debuffs.find(d => d.key === key) : null; this.opp.debuffs = this.opp.debuffs.filter(d => d.key !== key); const d = {row, key, nc, from: this.curSrc}; if (add) d.st = Math.min(max || add, (o && o.st || 0) + add); this.opp.debuffs.push(d); }
   // one mark less for each opponent (rule boR4Debuff): the marks hang on a row, so each row loses one at random; a mark on both rows
-  // stays on the other row. Gives back the rows that lost one.
+  // stays on the other row, one with stacks loses one stack (half of it for each row). Gives back the rows that lost one.
   oppLoseMark() {
     const L = this.opp.debuffs, hit = new Map(), rows = [];
     for (const row of ['front', 'back']) { const c = L.filter(d => d.row === row || d.row === 'all'); if (!c.length) continue; const d = c.length > 1 ? this.pick(c) : c[0]; hit.set(d, (hit.get(d) || []).concat(row)); rows.push(row); }
-    if (rows.length) this.opp.debuffs = L.filter(d => { const h = hit.get(d); if (!h) return true; if (d.row !== 'all' || h.length > 1) return false; d.row = h[0] === 'front' ? 'back' : 'front'; return true; });
+    if (rows.length) this.opp.debuffs = L.filter(d => { const h = hit.get(d); if (!h) return true; if (d.st) { d.st -= h.length / (d.row === 'all' ? 2 : 1); return d.st > 0; } if (d.row !== 'all' || h.length > 1) return false; d.row = h[0] === 'front' ? 'back' : 'front'; return true; });
     return rows;
   }
   oppHasDebuff(row) { return this.opp.debuffs.some(d => d.row === row || d.row === 'all' || (row === 'any')); }
@@ -7170,19 +7175,22 @@ K[5505] = k => {
   if (k.has('R2')) {
     // rule boR2Start (4.63.334, JP captures 16 of 16): the players on the court when the awakening starts get it, on both sides; a
     // player who comes in later does not (1 case). Off: everyone of our side who stands on the court at the moment
-    let start = null;
-    const oppOff = () => { start = null; const o = sim.other; if (o && o.players) for (const q of o.players) o.removeBuff(q, 'boR2opp'); };
-    k.aura({stat: 'Basic', val: P('R2', 0), who: q => sim.cc.boR2Start ? !!start && start.has(q) && q.onCourt : q.onCourt, when: () => p.onCourt && sim.isAwakened()});
-    k.on('awaken', () => { if (!sim.cc.boR2Start) return; oppOff(); if (!p.onCourt) return; start = new Set(sim.court()); const o = sim.other; if (o && o.court) for (const q of o.court()) o.addBuff(q, 'boR2opp', 'Basic', P('R2', 0), {stackless: true}); });
-    k.on('awakenEnd', () => { if (sim.cc.boR2Start) oppOff(); });
-    k.on('subOut', e => { if (e.p === p && sim.cc.boR2Start) oppOff(); });
+    // As in the game (55055211 our side, 55055212 the opponent) it is a buff on both sides, so an exhausted Bokuto starts it for nobody,
+    // and one that is already there stays
+    const both = () => [sim, sim.other].filter(S => S && S.players), off = () => { for (const S of both()) for (const q of S.players) S.removeBuff(q, S === sim ? 'boR2own' : 'boR2opp'); };
+    k.aura({stat: 'Basic', val: P('R2', 0), who: q => q.onCourt, when: () => !sim.cc.boR2Start && p.onCourt && sim.isAwakened()});
+    k.on('awaken', () => { if (!sim.cc.boR2Start) return; off(); const from = {kind: 'kit', p}; if (!p.onCourt || sim.rally > 0 && sim.exhAus({from, src: 'R2'}, p)) return;
+      for (const S of both()) for (const q of S.court()) S.addBuff(q, S === sim ? 'boR2own' : 'boR2opp', 'Basic', P('R2', 0), {stackless: true, from, src: 'R2'}); });
+    k.on('awakenEnd', () => { if (sim.cc.boR2Start) off(); });
+    k.on('subOut', e => { if (e.p === p && sim.cc.boR2Start) off(); });
     k.aura({stat: 'Strength', val: P('R2', 1), who: q => q === p, when: () => sim.isAwakened()});
     k.on('skill', a => { if (a.actor === p && sim.isAwakened()) a.skill.cdLeft = 0; });
   }
   // rule boR4Debuff (4.63.334): at the rally start each player on the court loses one debuff, on both sides (55055413 our side, 55055414
   // the opponent; JP captures: the opponent 66 of 66, our side had none on the court). What a team puts on the opponent is a mark on a row
-  // in its own sim (opp.debuffs), what a card puts on its own players is a real debuff; one of the two goes
-  if (k.has('R4')) k.on('turnStart', () => {
+  // in its own sim (opp.debuffs), what a card puts on its own players is a real debuff; one of the two goes. TriggerOrder 1 in the table:
+  // after the effects without an order, e.g. Komori (Winter Break) R4, whichever team serves
+  if (k.has('R4')) k.on('startDone', () => {
     if (!sim.cc.boR4Debuff || !p.onCourt || !sim.isAwakened()) return;
     const drop = (S, by) => { const rows = by ? by.oppLoseMark() : [], fr = S && S.court ? S.frontRow() : []; if (S && S.court) for (const q of S.court()) if (!rows.includes(fr.includes(q) ? 'front' : 'back')) S.removeRandomDebuff(q, P('R4', 2)); };
     drop(sim, sim.other); drop(sim.other, sim);
@@ -7379,7 +7387,7 @@ K[5604] = k => {
   // [Germaphobe] (Basic -2 % each, up to 10, for the match). The opponent's touches are not simulated one by one: each of its
   // touches (oppTouch) counts as not PERFECT, and the opponent gets the debuff as a marker.
   k.self('sakS1', ['Power', 'Receive'], P('S1', 1));   // buff 56041113 ModifyTarget [1, 4]: Power ATK and Receive, as the text
-  const spread = () => { if (!p.onCourt) return; for (const q of sim.court()) germ(sim, q, P('S1', 2), P('S1', 3), P('S1', 4)); sim.oppDebuff('all', 'sakGerm', 99); };
+  const spread = () => { if (!p.onCourt) return; for (const q of sim.court()) germ(sim, q, P('S1', 2), P('S1', 3), P('S1', 4)); sim.oppDebuff('all', 'sakGerm', 99, P('S1', 2), P('S1', 4)); };
   k.on(HFH.touchEvt(sim), a => { if (own(sim, a) && TOUCH[a.type] && !HFH.isPerfect(sim, a)) spread(); });
   k.on('oppTouch', () => spread());
   // S3 NO REGRETS: every debuff stack he loses gives him a [Self-Discipline] stack (Receive +2 % each, up to 50, for the match);
@@ -7685,7 +7693,7 @@ K[5004] = k => {
   if (k.has('R2')) {
     k.on('oppReceive', e => { if (!e.perfect && (p.onCourt || k.has('R4'))) tenseHit(); });
     let dbs = 0; const orig = sim.oppDebuff.bind(sim);
-    sim.oppDebuff = (row, key, nc) => { orig(row, key, nc); dbs = Math.min(P('R2', 4) / P('R2', 3), dbs + 1); };
+    sim.oppDebuff = (...a) => { orig(...a); dbs = Math.min(P('R2', 4) / P('R2', 3), dbs + 1); };
     k.aura({stat: 'Awareness', val: () => dbs * P('R2', 3), who: q => q === p}); k.aura({stat: 'Reflex', val: () => dbs * P('R2', 3), who: q => q === p});
   }
   const rp = k.sk('S2'); if (rp) rp.before = a => { if (tense) { a.bonus.push({ref: 'Receive', pct: P('S2', 2)}); if (rpUsed < P('S2', 3)) { rpUsed++; HFH.forcePerfect(sim, a); } } };

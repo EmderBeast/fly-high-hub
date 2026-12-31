@@ -53,7 +53,7 @@ K[5004] = k => {
   if (k.has('R2')) {
     k.on('oppReceive', e => { if (!e.perfect && (p.onCourt || k.has('R4'))) tenseHit(); });
     let dbs = 0; const orig = sim.oppDebuff.bind(sim);
-    sim.oppDebuff = (row, key, nc) => { orig(row, key, nc); dbs = Math.min(P('R2', 4) / P('R2', 3), dbs + 1); };
+    sim.oppDebuff = (...a) => { orig(...a); dbs = Math.min(P('R2', 4) / P('R2', 3), dbs + 1); };
     k.aura({stat: 'Awareness', val: () => dbs * P('R2', 3), who: q => q === p}); k.aura({stat: 'Reflex', val: () => dbs * P('R2', 3), who: q => q === p});
   }
   const rp = k.sk('S2'); if (rp) rp.before = a => { if (tense) { a.bonus.push({ref: 'Receive', pct: P('S2', 2)}); if (rpUsed < P('S2', 3)) { rpUsed++; HFH.forcePerfect(sim, a); } } };

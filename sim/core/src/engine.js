@@ -1023,7 +1023,7 @@ class Sim {
   emit(evt, ev) {
     if (evt === 'awaken') this.awakenCount = (this.awakenCount || 0) + 1;
     if (evt === 'turnStart') this.exhStart();   // CC and Peak: a rally begins with this event
-    const hs = this.handlers[evt]; if (!hs) return;
+    const hs = this.handlers[evt]; if (!hs) { if (evt === 'turnStart') this.startDone(); return; }
     const prev = this.curSrc;
     const mb = !!this.cc.memBench;
     for (let i = 0, n = hs.length; i < n; i++) { const h = hs[i];   // handlers added meanwhile do not run in this event
@@ -1034,7 +1034,11 @@ class Sim {
       this.curSrc = h.src || prev; h.fn(ev || {}, this);
     }
     this.curSrc = prev;
+    if (evt === 'turnStart') this.startDone();
   }
+  // 'startDone' comes when the 'turnStart' of every team is through: in the Club Contest right after it, in Peak after the second team's
+  // (both teams count the same rallies). For what the game's table puts behind the other effects of the rally start (TriggerOrder 1)
+  startDone() { const o = this.other; if (!o || !o.handlers) this.emit('startDone', {}); else if (o.rally === this.rally) { o.emit('startDone', {}); this.emit('startDone', {}); } }
   withCur(src, fn) { const b = this.curSrc; this.curSrc = src; try { return fn(); } finally { this.curSrc = b; } }
   withSrc(src, fn) { const a = this.regSrc, b = this.curSrc; this.regSrc = this.curSrc = src; try { return fn(); } finally { this.regSrc = a; this.curSrc = b; } }
   // ------------- roster helpers
@@ -1365,13 +1369,14 @@ class Sim {
   awakenRelease() { this.awakenHold = null; if (this.awakenReady) this.addMorale(0); }
   awakenBlockTouch(a) { if (a && a.awakeTouch) { a.awakeTouch = false; if (this.awakening > 0 && !this.permanentAwakening) { this.awakening--; if (this.awakening === 0) this.emit('awakenEnd', {}); } } }
   exitAwakening() { if (this.awakening > 0 || this.permanentAwakening) { this.awakening = 0; this.permanentAwakening = false; this.emit('awakenEnd', {}); } }
-  oppDebuff(row, key, nc) { this.opp.debuffs = this.opp.debuffs.filter(d => d.key !== key); this.opp.debuffs.push({row, key, nc, from: this.curSrc}); }
+  // add, max: a debuff that stacks and lasts (Sakusa (Winter Break)'s [Germaphobe]) counts its stacks in st, only oppLoseMark reads them
+  oppDebuff(row, key, nc, add, max) { const o = add ? this.opp.debuffs.find(d => d.key === key) : null; this.opp.debuffs = this.opp.debuffs.filter(d => d.key !== key); const d = {row, key, nc, from: this.curSrc}; if (add) d.st = Math.min(max || add, (o && o.st || 0) + add); this.opp.debuffs.push(d); }
   // one mark less for each opponent (rule boR4Debuff): the marks hang on a row, so each row loses one at random; a mark on both rows
-  // stays on the other row. Gives back the rows that lost one.
+  // stays on the other row, one with stacks loses one stack (half of it for each row). Gives back the rows that lost one.
   oppLoseMark() {
     const L = this.opp.debuffs, hit = new Map(), rows = [];
     for (const row of ['front', 'back']) { const c = L.filter(d => d.row === row || d.row === 'all'); if (!c.length) continue; const d = c.length > 1 ? this.pick(c) : c[0]; hit.set(d, (hit.get(d) || []).concat(row)); rows.push(row); }
-    if (rows.length) this.opp.debuffs = L.filter(d => { const h = hit.get(d); if (!h) return true; if (d.row !== 'all' || h.length > 1) return false; d.row = h[0] === 'front' ? 'back' : 'front'; return true; });
+    if (rows.length) this.opp.debuffs = L.filter(d => { const h = hit.get(d); if (!h) return true; if (d.st) { d.st -= h.length / (d.row === 'all' ? 2 : 1); return d.st > 0; } if (d.row !== 'all' || h.length > 1) return false; d.row = h[0] === 'front' ? 'back' : 'front'; return true; });
     return rows;
   }
   oppHasDebuff(row) { return this.opp.debuffs.some(d => d.row === row || d.row === 'all' || (row === 'any')); }

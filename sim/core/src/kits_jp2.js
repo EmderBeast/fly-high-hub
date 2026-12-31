@@ -165,19 +165,22 @@ K[5505] = k => {
   if (k.has('R2')) {
     // rule boR2Start (4.63.334, JP captures 16 of 16): the players on the court when the awakening starts get it, on both sides; a
     // player who comes in later does not (1 case). Off: everyone of our side who stands on the court at the moment
-    let start = null;
-    const oppOff = () => { start = null; const o = sim.other; if (o && o.players) for (const q of o.players) o.removeBuff(q, 'boR2opp'); };
-    k.aura({stat: 'Basic', val: P('R2', 0), who: q => sim.cc.boR2Start ? !!start && start.has(q) && q.onCourt : q.onCourt, when: () => p.onCourt && sim.isAwakened()});
-    k.on('awaken', () => { if (!sim.cc.boR2Start) return; oppOff(); if (!p.onCourt) return; start = new Set(sim.court()); const o = sim.other; if (o && o.court) for (const q of o.court()) o.addBuff(q, 'boR2opp', 'Basic', P('R2', 0), {stackless: true}); });
-    k.on('awakenEnd', () => { if (sim.cc.boR2Start) oppOff(); });
-    k.on('subOut', e => { if (e.p === p && sim.cc.boR2Start) oppOff(); });
+    // As in the game (55055211 our side, 55055212 the opponent) it is a buff on both sides, so an exhausted Bokuto starts it for nobody,
+    // and one that is already there stays
+    const both = () => [sim, sim.other].filter(S => S && S.players), off = () => { for (const S of both()) for (const q of S.players) S.removeBuff(q, S === sim ? 'boR2own' : 'boR2opp'); };
+    k.aura({stat: 'Basic', val: P('R2', 0), who: q => q.onCourt, when: () => !sim.cc.boR2Start && p.onCourt && sim.isAwakened()});
+    k.on('awaken', () => { if (!sim.cc.boR2Start) return; off(); const from = {kind: 'kit', p}; if (!p.onCourt || sim.rally > 0 && sim.exhAus({from, src: 'R2'}, p)) return;
+      for (const S of both()) for (const q of S.court()) S.addBuff(q, S === sim ? 'boR2own' : 'boR2opp', 'Basic', P('R2', 0), {stackless: true, from, src: 'R2'}); });
+    k.on('awakenEnd', () => { if (sim.cc.boR2Start) off(); });
+    k.on('subOut', e => { if (e.p === p && sim.cc.boR2Start) off(); });
     k.aura({stat: 'Strength', val: P('R2', 1), who: q => q === p, when: () => sim.isAwakened()});
     k.on('skill', a => { if (a.actor === p && sim.isAwakened()) a.skill.cdLeft = 0; });
   }
   // rule boR4Debuff (4.63.334): at the rally start each player on the court loses one debuff, on both sides (55055413 our side, 55055414
   // the opponent; JP captures: the opponent 66 of 66, our side had none on the court). What a team puts on the opponent is a mark on a row
-  // in its own sim (opp.debuffs), what a card puts on its own players is a real debuff; one of the two goes
-  if (k.has('R4')) k.on('turnStart', () => {
+  // in its own sim (opp.debuffs), what a card puts on its own players is a real debuff; one of the two goes. TriggerOrder 1 in the table:
+  // after the effects without an order, e.g. Komori (Winter Break) R4, whichever team serves
+  if (k.has('R4')) k.on('startDone', () => {
     if (!sim.cc.boR4Debuff || !p.onCourt || !sim.isAwakened()) return;
     const drop = (S, by) => { const rows = by ? by.oppLoseMark() : [], fr = S && S.court ? S.frontRow() : []; if (S && S.court) for (const q of S.court()) if (!rows.includes(fr.includes(q) ? 'front' : 'back')) S.removeRandomDebuff(q, P('R4', 2)); };
     drop(sim, sim.other); drop(sim.other, sim);
