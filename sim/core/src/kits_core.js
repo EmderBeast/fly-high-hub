@@ -12,11 +12,17 @@ K[5701] = k => {
   // S1 Dominant Player. 4.63.196: the stack comes before the touch and already counts for it (server, match team2b, 17.11.2026:
   // the buff 57011123/57011133 arrives 17-22 frames before the player's block or spike; Kuroo's Block W was 12 % of his base
   // value too low when it came after the action)
-  k.on('preAction', a => {
+  const s1Touch = a => {
     if (!p.onCourt) return; const q = a.actor; if (!HFH.hasBlockSkill(q)) return;
     k.buff(q, 'korS1', 'BlockPowerQuick', P('S1', 1), {max: P('S1', 2), dur: {turn: P('S1', 3)}, own: k.sim.cc.stackTimers !== false});
     if (q.hasBlockUlt()) k.buff(q, 'korS1u', 'BlockPowerQuick', P('S1', 4), {max: P('S1', 5), dur: {turn: P('S1', 6)}, own: k.sim.cc.stackTimers !== false});
-  });
+  };
+  // rule korS1Block: a block is calculated before the stack it gives (609 of 609 blocks where one can tell), a spike after it (all others)
+  k.on('preAction', a => { if (!(sim.cc.korS1Block && a.type === 'block')) s1Touch(a); });
+  k.on('action', a => { if (sim.cc.korS1Block && a.type === 'block') s1Touch(a); });
+  k.on('freeRecv', a => { if (sim.cc.korS1Free) s1Touch(a); });   // rule korS1Free: a received free ball is a touch as well (166 of 169)
+  // rule korS1Won (raw captures 31.12.2026): each stack runs 2 rallies on its own, won or lost, and a full stack takes no new one: 5,688 of
+  // 5,688 gains and 4,786 of 4,786 rally ends in 94 matches
   // The stacks go when we win the rally (rule korS1Won, 4.55). Kuroo-Blocks video 03.11.2026: on Kuroo they stood at his 2nd
   // block of a rally ("2 Scoring Turn(s)") and were gone at the 1st block of the next rally after each of the 7 won rallies;
   // after the lost 1st rally they still stood there with "1 Scoring Turn(s)". Up to 4.54 they lasted 2 rallies after each touch.
@@ -40,7 +46,9 @@ K[5701] = k => {
       k.self('korR2c', 'Power', P('R2', 6));
       // "matching specialty stats": the stat of the specialty that is countered (in the game: Power 5 against a Receive
       // opponent gives Power ATK +20 % and Receive +20 %, buff window 31.10.2026)
-      const m = {power: 'Power', quick: 'Quick', block: 'Block', receive: 'Receive'}[HFH.COUNTERS[sim.counterSpec]];
+      // rule korR2Own: it is the stat of our own specialty (skills 57017121-24 TeamSpecific 0-3; 431 of 431 captures with the bonus,
+      // 17.11.-24.12.2026: Power team buff 57017121 Power, Quick 57017122, Block 57017123, Receive 57017124), so a Power team gets Power twice
+      const m = {power: 'Power', quick: 'Quick', block: 'Block', receive: 'Receive'}[sim.cc.korR2Own ? sim.counterSpec : HFH.COUNTERS[sim.counterSpec]];
       if (m) k.self('korR2c2', m, P('R2', 7));
     }
   });
@@ -72,17 +80,33 @@ K[5701] = k => {
   // 57013164/65 Time 3/1, OverlayLimit 1; no R4 row touches them. korS3Pos1: false = the rule of 4.63.302 (korS3R4: R4 = every rally).
   const every = () => sim.cc.korS3Pos1 !== false ? !(p.starter && p.homeSlot === 1) : (sim.cc.korS3R4 !== false && k.has('R4'));
   let s3Next = null, s3Had = {s: false, p: false};
+  // rule korS3Cd (captures 18.11.-16.12.2026): the check runs whenever Awareness/Reflex are over the limit and is free again after each rally end
+  // (57013162/63 CDType 3). If it finds the buff at a rally end, it only renews it: on Platz 1 the buff then goes all the same (entry
+  // count 0, time 1), so the next one can come at the following rally end; on any other place it stays. If the values are too low at the
+  // rally end, the buff ends and the check stays free: it comes in the next rally as soon as a value is over the limit, for the serve too.
+  const pos1 = p.starter && p.homeSlot === 1, s3St = {s: {on: false, free: true}, p: {on: false, free: true}};
+  const s3Of = {s: ['korS3s', 'Strength', 9, 'Awareness', 8], p: ['korS3p', 'Spirit', 12, 'Reflex', 11]};
+  const s3Run = end => { for (const x of ['s', 'p']) {
+    const st = s3St[x], [key, stat, val, prop, lim] = s3Of[x], high = p.sec(prop) > Math.min(100, P('S3', lim));   // the table has 100 % for both, the text 105 % for Awareness
+    if (end) { const was = st.on; st.free = !high; st.on = high && !(was && pos1); if (was && !st.on) sim.removeBuff(p, key); if (st.on && !was) k.self(key, stat, P('S3', val), {stackless: true}); }
+    else if (high && st.free) { st.free = false; if (!st.on) { st.on = true; k.self(key, stat, P('S3', val), {stackless: true}); } }
+  } };
   const liveCheck = () => {
     if (sim.cc.korS3Round === false) return;
+    if (sim.cc.korS3Cd) { s3Run(false); return; }
     if (!every() && !(sim.cc.korS3R1 !== false && sim.rally === 1)) return;
     if (!sim.stacks(p, 'korS3s') && p.sec('Awareness') > P('S3', 8)) { k.self('korS3s', 'Strength', P('S3', 9), {stackless: true}); s3Had.s = true; }
     if (!sim.stacks(p, 'korS3p') && p.sec('Reflex') > P('S3', 11)) { k.self('korS3p', 'Spirit', P('S3', 12), {stackless: true}); s3Had.p = true; }
   };
   k.on('turnEnd', () => {
     if (sim.cc.korS3Round === false) return;
+    if (sim.cc.korS3Cd) return;   // endCheck
     const e = every();
     s3Next = {s: (e || !s3Had.s) && p.sec('Awareness') > P('S3', 8), p: (e || !s3Had.p) && p.sec('Reflex') > P('S3', 11)};
   });
+  // the end check comes behind the other effects of the rally end: Hirugami's R4 (57025421, +50 to +120 % Reflex) already counts,
+  // and what ends with the rally (Kenma's [Maintain], 58011124) still counts (captures)
+  k.on('endCheck', () => { if (sim.cc.korS3Cd && sim.cc.korS3Round !== false) s3Run(true); });
   k.on('turnStart', () => { if (sim.cc.korS3Round === false || !s3Next) return; sim.removeBuff(p, 'korS3s'); sim.removeBuff(p, 'korS3p'); if (s3Next.s) k.self('korS3s', 'Strength', P('S3', 9), {stackless: true}); if (s3Next.p) k.self('korS3p', 'Spirit', P('S3', 12), {stackless: true}); s3Had = {s: s3Next.s, p: s3Next.p}; s3Next = null; });
   // 4.63.247: R4 makes every serve, receive and block of his critical (57018111-13, formulas 1, 2, 6, 7), skill or not
   if (k.has('R4')) k.on('preAction', a => { if (a.actor === p && ['serve', 'receive', 'block'].includes(a.type)) a.forceCrit = true; });
@@ -102,6 +126,8 @@ K[5701] = k => {
     if (sim.cc.korS3Round === false) strCheck(); else liveCheck();
   });
   k.on('preAction', a => { if (a.actor !== p || a.isSkill) return; if (sim.cc.korS3Round === false) strCheck(); else liveCheck(); });
+  // rule korS3Cd: every change of the values counts, a teammate's buff too (55013132 of Oikawa raises it in the middle of a rally)
+  for (const ev of ['preAction', 'skill', 'action', 'ballCross']) k.on(ev, () => { if (sim.cc.korS3Cd && sim.cc.korS3Round !== false) s3Run(false); });
   // S4 Scoring Machine
   const sm = k.sk('S4');
   if (sm) sm.before = (a) => {
@@ -144,13 +170,18 @@ K[5702] = k => {
   // turn only, and its value follows the stacks of the last turn (40 % after 8 touches, 30 % after 6), it does not
   // add up over the match. A double or triple block counts as one touch.
   sim.hiruTech = sim.hiruTech || 0;
-  k.on('action', a => { if (p.onCourt && !(a.type === 'block' && a.blockers && a.blockers[0] !== a.actor)) k.self('hiruRS', 'Block', P('S3', 2), {max: 99}); });
+  // rule hiS3Exh: with no stamina left he neither gains stacks nor uses them at the rally end, they wait (57023111/121 RemainEnergy 10000; captures
+  // 31.12.2026: no stack in 569 of 569 actions at 0 stamina, one in 3,824 of 3,833 above; not used up in 156 of 156 rally ends at 0, used up in 427 of 427 above)
+  let live = true; k.on('preAction', () => { live = !sim.cc.hiS3Exh || p.stamina > 0; });
+  k.on('action', a => { if (live && p.onCourt && !(a.type === 'block' && a.blockers && a.blockers[0] !== a.actor)) k.self('hiruRS', 'Block', P('S3', 2), {max: 99}); });
+  // rule hiS3Free: a received free ball counts like any receive (57023112: 63 of 63, captures 31.12.2026)
+  k.on('freeRecv', () => { if (sim.cc.hiS3Free && p.onCourt && (!sim.cc.hiS3Exh || p.stamina > 0)) k.self('hiruRS', 'Block', P('S3', 2), {max: 99}); });
   // Only the players on the court when the stacks are consumed get the buffs: in the video the four players who came in
   // after rally 1 had none of them in rally 2 (Oikawa at 4:05: Reflex 4.8 %, Spirit 43.2 %, DEF Technique 6 %; Kuroo no
   // Role Swap in his buff list), Korai had "Role Swap" +40 % ATK/DEF Technique.
   sim.hiruTechOn = sim.hiruTechOn || new Set();
   k.on('turnEnd', () => {
-    const n = sim.stacks(p, 'hiruRS'); sim.hiruTech = 0; sim.hiruTechOn = new Set(); if (!n) return; sim.removeBuff(p, 'hiruRS');
+    const n = sim.stacks(p, 'hiruRS'); sim.hiruTech = 0; sim.hiruTechOn = new Set(); if (!n || (sim.cc.hiS3Exh && p.stamina <= 0)) return; sim.removeBuff(p, 'hiruRS');
     sim.hiruTech = Math.min(P('S3', 5), Math.floor(n / P('S3', 3)) * P('S3', 4)); sim.hiruTechOn = new Set(sim.court());
     if (k.has('R4')) for (const q of sim.court()) { k.buff(q, 'hiruR4r', 'Reflex', P('R4', 4) * n, {dur: {turn: 2}, replace: true}); k.buff(q, 'hiruR4s', 'Spirit', P('R4', 5) * n, {dur: {turn: 2}, replace: true}); }
   });

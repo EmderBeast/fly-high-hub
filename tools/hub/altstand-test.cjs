@@ -7,6 +7,7 @@
    4. im echten Browser: Der Hinweis steht an jeder Stelle, solange ihre Zahl älter ist, auch ohne „Erweiterten Modus“. Ist nichts mehr älter, ist er überall weg
    5. jeder Schalter, den „Was ist neu“ seit den neuen Regeln nennt, und jeder für eine einzelne Memory hat auf der Regeln-Seite eine Zeile, auf Deutsch und auf Englisch */
 "use strict";
+const woVon = require("../wissen/alt.cjs");
 const { chromium } = require("playwright"), http = require("http"), fs = require("fs"), path = require("path");
 const ROOT = path.resolve(process.argv[2] || path.join(__dirname, "..", ".."));
 const lies = f => fs.readFileSync(path.join(ROOT, f), "utf8"), G = require(path.join(ROOT, "hub/genau.js"));
@@ -33,27 +34,27 @@ ok(fassung(G.RULES) && zahl(G.RULES) <= zahl(KERN) && lies("sim/core/src/changel
 const KEYS = ["b_g_r", "b_g_p", "b_g_q", "b_g_b", "b_jp_r", "b_jp_p", "b_jp_q", "b_jp_b"], alt = G.old(AVG.ver), now = AVG.now;
 if (alt) {
   ok(now && now.ver === G.RULES && now.n >= 100 && KEYS.every(k => Number.isFinite(now.d[k])), `HFH.BEST_AVG.now: ${now ? `${now.n} gleiche Matches mit ${now.ver}, ${KEYS.map(k => now.d[k]).join(" / ")} %` : "fehlt"}`);
-  const r = l => { const x = l.map(k => now.d[k]); return [Math.min(...x), Math.max(...x)].map(v => Math.round(Math.abs(v))); }, [g, j] = [r(KEYS.slice(0, 4)), r(KEYS.slice(4))];
-  const satz = G.T.oldCc[G.LANGS.indexOf("en")]; ok(satz.includes(`${g[1]} to ${g[0]} %`) && satz.includes(`${j[0]} %`) && satz.includes(`${j[1]} %`), `die Erklärung nennt dieselben Zahlen: „${satz}“`);
+  const r = l => { const x = l.map(k => now.d[k]); return [Math.min(...x), Math.max(...x)].map(v => `${Math.round(Math.abs(v))} % ${v < 0 ? "less" : "more"}`); }, [g, j] = [r(KEYS.slice(0, 4)), r(KEYS.slice(4))];
+  const satz = G.T.oldCc[G.LANGS.indexOf("en")]; ok(satz.includes(`${g[0]} and ${g[1]}`) && satz.includes(`${j[0]} and ${j[1]}`), `die Erklärung nennt dieselben Zahlen: „${satz}“`);
 }
 
 // 3. Discord und Wissen
 { const d = lies("discord/content.json"), w = lies("chat-api/daten.js"), nenn = [...new Set((d.match(/CC simulator \d+\.\d+\.\d+/g) || []).map(x => x.split(" ")[2]))];
   ok(nenn.length === 1 && nenn[0] === AVG.ver, `Discord-Beiträge nennen Simulator ${nenn.join(", ")}, gemessen ist mit ${AVG.ver}`);
   const n = (d.match(/🕒 Measured with simulator [\d.]+, before the new rules\. With them this team/g) || []).length; ok(n === (alt ? 8 : 0), `${n} Bestteam-Beiträge sagen, was die neuen Regeln ändern`);
-  const m = (w.match(/new rules since: \d+ % (?:less|more)/g) || []).length; ok(alt ? m >= 8 : m === 0, `${m} Einträge im Wissen sagen es auch`);
+  const m = (w.match(/new rules since: \d+ % (?:less|more)|new rules since: about the same/g) || []).length; ok(alt ? m >= 8 : m === 0, `${m} Einträge im Wissen sagen es auch`);
   // Jeder andere Eintrag mit gemessenen Zahlen aus einer Fassung vor den neuen Regeln sagt es ebenfalls, zu jeder solchen Fassung (tools/wissen/build.cjs), und keiner sagt es zu einer von heute.
   // Peak-Teams nennen ihre Fassung immer
   const C = JSON.parse(JSON.parse(w.slice(w.indexOf("JSON.parse(") + 11, w.lastIndexOf(")")))).chunks.filter(c => !/^(changelog|finding|mechanic|video|report|accuracy)/.test(c.kind)), stumm = [];
-  let gesagt = 0; for (const c of C) { const v = [...new Set(c.text.match(/\b4\.\d+\.\d{1,3}\b/g))], alte = v.filter(G.old), da = alte.every(x => c.text.split(x).slice(1).some(t => /^.{0,110}new rules/.test(t))); if (alte.length && da) gesagt++; if (!da || (!alte.length && /before the new rules/.test(c.text)) || (c.kind === "peak-team" && !v.includes(PK.M.resEngine))) stumm.push(c.title); }
+  let gesagt = 0; for (const c of C) { const v = [...new Set(c.text.match(/\b4\.\d+\.\d{1,3}\b/g))], alte = v.filter(x => [...c.text.matchAll(new RegExp(x.replace(/\./g, "\\.") + "\\b", "g"))].some(m => G.old(x, woVon(c, m.index)))), da = alte.every(x => c.text.split(x).slice(1).some(t => /^.{0,110}new rules/.test(t))); if (alte.length && da) gesagt++; if (!da || (!alte.length && /before the new rules/.test(c.text)) || (c.kind === "peak-team" && !v.includes(PK.M.resEngine))) stumm.push(c.title); }
   ok(C.length > 1000 && !stumm.length, `${gesagt} Einträge mit älteren Zahlen sagen „before the new rules“${stumm.length ? `, falsch sind ${stumm.length}: ${stumm.slice(0, 5).join(" | ")}` : ""}`);
   // die drei Texte, die Bot und Web-Chat immer dabei haben (prompt.js), auf Deutsch: Der Hinweis steht im Kopf so oft, wie dort alte Fassungen stehen. Was Peak angeht, dasselbe wie in der Erklärung auf der Seite
-  const P = lies("chat-api/prompt.js"), kopf = (k, ver) => { const z = (P.match(new RegExp(k + "[^\\\\]*(?:\\\\n[^\\\\]+)?")) || [""])[0]; return (z.match(/vor den neuen regeln/gi) || []).length === ver.filter(G.old).length ? "" : k; }, fehlt = [["# Beste CC-Teams", [AVG.ver]], ["# Tierliste \\(CC\\)", [STAND["HFH.TIER2"]]], ["# Peak Challenge –", [PK.M.resEngine, STAND["Peak-Tierliste"]]]].map(x => kopf(...x)).filter(Boolean);
-  const [, a, b] = /meist (\d+) bis (\d+) Punkte weniger/.exec(G.T.oldPeak[0]) || []; ok(!fehlt.length && P.includes(`meist ${a} bis ${b} Punkte weniger`) === G.old(PK.M.resEngine), `die Texte im Prompt sagen es auch${fehlt.length ? `, es fehlt: ${fehlt.join(", ")}` : ""}`); }
+  const P = lies("chat-api/prompt.js"), kopf = (k, ver) => { const z = (P.match(new RegExp(k + "[^\\\\]*(?:\\\\n[^\\\\]+)?")) || [""])[0]; return (z.match(/vor den neuen regeln/gi) || []).length === ver.filter(x => G.old(x, /Peak/.test(k) ? "peak" : "cc")).length ? "" : k; }, fehlt = [["# Beste CC-Teams", [AVG.ver]], ["# Tierliste \\(CC\\)", [STAND["HFH.TIER2"]]], ["# Peak Challenge –", [PK.M.resEngine, STAND["Peak-Tierliste"]]]].map(x => kopf(...x)).filter(Boolean);
+  const [, a, b] = /meist (\d+) bis (\d+) Punkte weniger/.exec(G.T.oldPeak[0]) || []; ok(!fehlt.length && P.includes(`meist ${a} bis ${b} Punkte weniger`) === G.old(PK.M.resEngine, "peak"), `die Texte im Prompt sagen es auch${fehlt.length ? `, es fehlt: ${fehlt.join(", ")}` : ""}`); }
 
 // 5. (die Liste, geprüft wird sie unten im Browser) Schalter aus „Was ist neu“ seit RULES und die für einzelne Memories (m und ihre Nummer)
 const neu = box("sim/core/src/changelog.js").HFH.CHANGELOG.filter(e => zahl(e.v.split(/[–-]/).pop()) >= zahl(G.RULES)), CC = PK.HFH.defaultCC();
-const SCHALTER = [...new Set([...(neu.flatMap(e => [...e.de, ...e.en]).join(" ").match(/\b[a-z]\w*[A-Z]\w*\b/g) || []), ...Object.keys(CC).filter(k => /^m\d{6}[A-Z]/.test(k))])].filter(k => typeof CC[k] === "boolean");
+const SCHALTER = [...new Set([...(neu.flatMap(e => [...e.de, ...e.en]).join(" ").match(/\b[a-z]\w*[A-Z]\w*\b/g) || []), ...Object.keys(CC).filter(k => /^m\d{6}[A-Z]/.test(k))])].filter(k => typeof CC[k] === "boolean" || PK.HFH.PEAK_RULES_OFF.includes(k));
 
 // 4. im Browser
 const TYPES = { ".html": "text/html; charset=utf-8", ".js": "text/javascript; charset=utf-8", ".css": "text/css; charset=utf-8", ".json": "application/json", ".png": "image/png", ".jpg": "image/jpeg", ".webp": "image/webp", ".svg": "image/svg+xml", ".woff2": "font/woff2" };
@@ -62,7 +63,7 @@ const server = http.createServer((q, r) => {
   let p = decodeURIComponent(q.url.split("?")[0]); if (p.endsWith("/")) p += "index.html";
   const f = path.join(ROOT, p); if (!f.startsWith(ROOT) || !fs.existsSync(f) || fs.statSync(f).isDirectory()) { r.writeHead(404); return r.end(); }
   r.writeHead(200, { "content-type": TYPES[path.extname(f).toLowerCase()] || "application/octet-stream" });
-  if (p === "/hub/genau.js") return r.end(fs.readFileSync(f, "utf8").replace(`RULES = "${G.RULES}"`, `RULES = "${regeln}"`));
+  if (p === "/hub/genau.js") return r.end(fs.readFileSync(f, "utf8").replace(`RULES = "${G.RULES}", RULES_PK = "${G.RULES_PK}"`, `RULES = "${regeln}", RULES_PK = "${regeln === G.RULES ? G.RULES_PK : regeln}"`));
   fs.createReadStream(f).pipe(r);
 });
 
@@ -75,14 +76,14 @@ const server = http.createServer((q, r) => {
   };
   // die sichtbaren Hinweise in einem Bereich
   const hinweis = (p, in_) => p.evaluate(s => [...document.querySelectorAll(`${s} .hz-old`)].filter(e => e.offsetParent).map(e => e.textContent), in_ || "body");
-  const pruefe = (wo, da, ver) => { const soll = G.old(ver) && regeln === G.RULES ? G.oldTxt(ver, "en") : ""; ok(soll ? da.length > 0 && da.every(t => t === soll) : !da.length, `${wo}: ${da.length ? `„${da[0]}“` : "kein Hinweis"}`); };
+  const pruefe = (wo, da, ver) => { const was = /peak/i.test(wo) ? "peak" : "cc", soll = G.old(ver, was) && regeln === G.RULES ? G.oldTxt(ver, "en", was) : ""; ok(soll ? da.length > 0 && da.every(t => t === soll) : !da.length, `${wo}: ${da.length ? `„${da[0]}“` : "kein Hinweis"}`); };
 
   const club = async () => {
     const [p, zu] = await seite("/cc/index.html", "en", { "hfhcc.bpOpen": "true" }); await p.waitForFunction(() => window.HFH && HFH.ccApi && HFH.ccApi().S);
     const reiter = async (k, da) => { await p.evaluate(k => { HFH.ccApi().S.tab = k; HFH.ccApi().renderAll(); }, k); await p.waitForSelector(da, { state: "attached" }); };
     await p.click('[data-prof="best"]'); await p.waitForSelector(".bp-rank", { state: "attached" }); await p.evaluate(() => { document.querySelector(".bp-det").open = true; });
     pruefe("Club Contest, Rangfolge der Bestteams", await hinweis(p, ".bp-det"), AVG.ver);
-    const pz = await p.evaluate(() => [...document.querySelectorAll(".bp-new")].map(e => e.textContent).filter(Boolean)); ok(alt && regeln === G.RULES ? pz.length === 4 && pz.every(t => /^new rules: [−+]\d+ %$/.test(t)) : !pz.length, `Club Contest, je Bestteam: ${pz.join(", ") || "keine Prozente"}`);
+    const pz = await p.evaluate(() => [...document.querySelectorAll(".bp-new")].map(e => e.textContent).filter(Boolean)); ok(alt && regeln === G.RULES ? pz.length === 4 && pz.every(t => /^new rules: [−+±]\d+ %$/.test(t)) : !pz.length, `Club Contest, je Bestteam: ${pz.join(", ") || "keine Prozente"}`);
     await p.evaluate(() => [...document.querySelectorAll("[data-why]")].find(e => e.offsetParent).click()); await p.waitForSelector(".why-x"); await p.waitForTimeout(500);
     pruefe("Club Contest, Fenster „?“ am Bestteam", await hinweis(p, ".why-old"), AVG.ver); await p.evaluate(() => document.querySelector(".why-x").click());
     await reiter("tier", "#side .tl-tab"); pruefe("Club Contest, Tierliste", await hinweis(p, "#side"), STAND["HFH.TIER2"]);
@@ -99,17 +100,17 @@ const server = http.createServer((q, r) => {
   ok(pk === STAND["Peak-Meta"], `me/data.js nennt den Stand der Peak-Teams: ${pk}`);
   const mich = async () => { await Promise.all([["Für dich", "for-you", teams, duell], ["Worauf sparen?", "save", [...teams, reso], [...duell, reso]], ["Banner-Wert", "banners", teams, duell], ["Banner-Wert ohne Karten", "banners", liste, null, {}], ["JP-Vorschau", "jp-preview", liste], ["Karten vergleichen", "compare", [liste, reso], [pk, reso]], ["Welche SP?", "pick", wahl, wahl]].map(async ([wo, adresse, cc, peak, merker]) => {
     const [p, zu] = await seite("/me/index.html#" + adresse, "en", merker || eigen); await p.waitForFunction(() => document.querySelectorAll("#app h1, main h1, h1").length > 0); await p.waitForTimeout(700);
-    const da = await p.evaluate(() => [...document.querySelectorAll(".me-alt")].filter(e => e.offsetParent).map(e => e.textContent)), satz = v => v && regeln === G.RULES ? G.oldTxt(v, "en") : ""; await zu();
-    const soll = cc === peak ? [satz(cc)].filter(Boolean) : [satz(cc) && "CC: " + satz(cc), satz(peak) && "Peak: " + satz(peak)].filter(Boolean);
+    const da = await p.evaluate(() => [...document.querySelectorAll(".me-alt")].filter(e => e.offsetParent).map(e => e.textContent)), satz = (v, was) => v && regeln === G.RULES ? G.oldTxt(v, "en", was) : ""; await zu();
+    const soll = cc === peak && satz(cc) === satz(peak, "peak") ? [satz(cc)].filter(Boolean) : [satz(cc) && "CC: " + satz(cc), satz(peak, "peak") && "Peak: " + satz(peak, "peak")].filter(Boolean);
     ok(da.join("|") === soll.join("|"), `${wo}: ${da.length ? da.map(t => `„${t}“`).join(" ") : "kein Hinweis"}${da.join("|") === soll.join("|") ? "" : `, erwartet: ${soll.join(" ") || "keiner"}`}`); })); };
   // die große Karte der Startseite: Von welcher bis zu welcher Fassung ihre Zahlen gemessen sind, steht in wiki/lib/start-daten.js (tools/me/start.cjs)
   const START = box("wiki/lib/start-daten.js").HFH_START;
   const start = async () => { for (const [wo, modus, alle, k] of [["Startseite, Club Contest", "cc", [AVG.ver, ...teams], "cc"], ["Startseite, Peak", "peak", duell, "pk"]]) {
-    const [p, zu] = await seite("/wiki/index.html", "en", { "hfh:mode": modus }); await p.waitForSelector(".sta-fuss"); const t = await p.textContent(".sta-fuss"), l = G.olds(alle), soll = l.length > 1 ? new RegExp(`^${l[0]}–(${l[l.length - 1]}|${l[l.length - 1].split(".").pop()})$`) : new RegExp(`^${l[0]}$`), da = (START.alt || {})[k]; await zu();
+    const [p, zu] = await seite("/wiki/index.html", "en", { "hfh:mode": modus }); await p.waitForSelector(".sta-fuss"); const t = await p.textContent(".sta-fuss"), l = G.olds(alle, k === "pk" ? "peak" : "cc"), soll = l.length > 1 ? new RegExp(`^${l[0]}–(${l[l.length - 1]}|${l[l.length - 1].split(".").pop()})$`) : new RegExp(`^${l[0]}$`), da = (START.alt || {})[k]; await zu();
     ok(l.length ? soll.test(da) && t.includes(`Simulator ${da} (old rules)`) : !da && !/old rules/.test(t), `${wo}: „${t.trim()}“ (${l.join(", ")})`); } };
   // „Wie gut ist er?“ auf den Spielerseiten, genauso (wiki/lib/staerke-daten.js, tools/me/staerke.cjs): ein Starter des Bestteams, und eine Karte, die nur in Peak gemessen ist
   const STAERKE = box("wiki/lib/staerke-daten.js").HFH_STAERKE, nurPeak = Object.keys(STAERKE.p.gl).find(id => !STAERKE.c.gl[id]);
-  const spieler = async () => { const cc_ = G.olds([liste, reso]).join(" / "), pk_ = G.olds([pk, reso]).join(" / "); ok(JSON.stringify(STAERKE.alt || {}) === JSON.stringify({ ...(cc_ ? { cc: cc_ } : {}), ...(pk_ ? { pk: pk_ } : {}) }), `Spielerseiten: alle Stände stehen in wiki/lib/staerke-daten.js (${cc_}, ${pk_})`);
+  const spieler = async () => { const cc_ = G.olds([liste, reso]).join(" / "), pk_ = G.olds([pk, reso], "peak").join(" / "); ok(JSON.stringify(STAERKE.alt || {}) === JSON.stringify({ ...(cc_ ? { cc: cc_ } : {}), ...(pk_ ? { pk: pk_ } : {}) }), `Spielerseiten: alle Stände stehen in wiki/lib/staerke-daten.js (${cc_}, ${pk_})`);
     await Promise.all([[ME.cc.best.b_g_r.s[0], 1], [nurPeak, 0]].filter(([id]) => id).map(async ([id, cc]) => { const [p, zu] = await seite(`/wiki/index.html#player-${id}`, "en"); await p.waitForSelector(".wk-st"); const t = await p.evaluate(() => (document.querySelector(".wk-st .hint2") || {}).textContent || ""); await zu();
       const da = [cc && cc_ && `Club Contest: ${cc_}`, STAERKE.p.gl[id] && pk_ && `Peak: ${pk_}`].filter(Boolean).join(", ");
       ok(da ? t.includes(`Measured before the new simulator rules (${da}).`) : !/new simulator rules/.test(t), `Spielerseite ${id}, „Wie gut ist er?“: „${t.trim()}“`); })); };

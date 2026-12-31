@@ -254,8 +254,10 @@ function openWhy$x(k, from, wx, title) {
   document.body.appendChild(el); el.querySelector('.why-x').focus();
 }
 //~X_UI.16
-const SPEC_COL = {power: '#ff7a3d', quick: '#a06bff', block: '#3d8bff', receive: '#2fc286'};
+function setSchoolPick(v) { S.cc.oppSchoolMine = v; if (v) setOppPick(HFH.SCHOOL_SPEC[v]); syncSchool(!!tabOpp(S.teams[S.cur])); }
 //~X_UI.17
+const SPEC_COL = {power: '#ff7a3d', quick: '#a06bff', block: '#3d8bff', receive: '#2fc286'};
+//~X_UI.18
 // a character not yet in the roster opens as a draft; it joins the roster with the first change (see syncRoster)
 // The window can step through the list it was opened from (06.11.2026, the owner's wish): the inventory's "Spieler" (also the
 // Team Coach's) pass the characters you own in the order of the grid; the arrows in the head go one to the left or right
@@ -273,7 +275,7 @@ function rosterStep(d) {
   openRoster(nav[(i + d + nav.length) % nav.length], nav);
   const f = $(`#pmodal [data-pmnav="${d}"]`); if (f) f.focus();
 }
-//~X_UI.18
+//~X_UI.19
 function openModal$x(kind, idx) {
   if (gwOpen) closeGW(true);
   if (coachOpen) closeCoach(true);
@@ -284,7 +286,7 @@ function openModal$x(kind, idx) {
   renderCourt(); if (S.tab === 'lineup') renderSide();
   renderModal();
 }
-//~X_UI.19
+//~X_UI.20
 function renderModal$x() {
   const el = $('#pmodal'); if (!S.modal) { if (!coachOpen) el.innerHTML = ''; return; }
   const view = !S.picking && getSel() ? (S.memPick ? 'mem' : 'edit') : 'pick';
@@ -315,12 +317,12 @@ function renderModal$x() {
   if (first) { const fine = window.matchMedia && matchMedia('(pointer: fine)').matches; const f = view === 'pick' && fine ? body.querySelector('.pk-q') : el.querySelector('.pm-x'); if (f) f.focus(); }
   const mb = el.querySelector('.mem-back'); if (mb) mb.addEventListener('click', () => memScreen(false));
 }
-//~X_UI.20
-const selLabel = () => S.sel.kind === 'roster' ? 'Kader' : S.sel.kind === 'slot' ? `Position ${S.sel.idx} (${SLOT_ROLE[S.sel.idx]})` : S.sel.kind === 'libero' ? 'Libero' : `Bankplatz ${S.sel.idx + 1}`;
 //~X_UI.21
+const selLabel = () => S.sel.kind === 'roster' ? 'Kader' : S.sel.kind === 'slot' ? `Position ${S.sel.idx} (${SLOT_ROLE[S.sel.idx]})` : S.sel.kind === 'libero' ? 'Libero' : `Bankplatz ${S.sel.idx + 1}`;
+//~X_UI.22
 const memRel = m => (window.hfhRelIdx ? window.hfhRelIdx(m.id % 10000) : 9999);   // Memories nach Erscheinen ihres Charakters (relorder.js, 20.12.2026)
 const POS_CHIPS = [['auto', 'Passend'], ['Li', 'Libero'], ['MB', 'Middle Blocker'], ['OP', 'Opposite Hitter'], ['S', 'Setter'], ['WS', 'Wing Spiker'], ['all', 'Alle']];
-//~X_UI.22
+//~X_UI.23
 const SPEC_CHIPS = [['Block', 'Block'], ['Power', 'Power Attack'], ['Quick', 'Quick Attack'], ['Receive', 'Receive'], ['Serve', 'Serve'], ['Set', 'Set']];
 const SCHOOLS = ['Karasuno', 'Aoba Johsai', 'Nekoma', 'Date Kogyo', 'Shiratorizawa', 'Fukurodani', 'Johzenji', 'Inarizaki', 'Kamomedai', 'Itachiyama', 'Tokonami', 'Ogiminami', 'Yukigaoka', 'Kitagawa Daiichi', 'Wakutani Minami'];
 const chipOn = (g, v) => g === 'pos' ? pickPos === v : g === 'glob' ? pickGlobal : g === 'low' ? pickLow : g === 'own' ? pickOwnOn() : (g === 'rar' ? pickRar : g === 'spec' ? pickSpec : pickSchool).has(v);
@@ -339,7 +341,7 @@ function pickerHtml(mode) {
     ${mode === 'modal' && getSel() ? '<div class="row"><button class="btn small pk-back" type="button">Zurück zum Spieler</button></div>' : ''}
   </div>`;
 }
-//~X_UI.23
+//~X_UI.24
 // "Zurücksetzen" in the player window: the character goes back to the defaults of a new one (level 80, skills on 1 with S3
 // locked, no memory, empty "Eigene Werte" for the potentials) and out of the roster, so the tick goes. Every copy of him in the teams of
 // this profile is reset too; otherwise the next save would put the old settings back into the roster.
@@ -371,7 +373,7 @@ function choosePlayer(id) {
   if (old && old.id !== id && S.sel.kind !== 'roster' && planDrop(S.team, old.id)) toast('Wechselplan angepasst');
   S.picking = false; save(); return true;
 }
-//~X_UI.24
+//~X_UI.25
 let ALL_TAGS = null;
 const allTags = () => ALL_TAGS || (ALL_TAGS = [...new Set(D.characters.flatMap(c => [...charTags(c)]))]);
 // where the typed text sits in a tag: at its start, at the start of a later word, anywhere
@@ -429,7 +431,7 @@ function bindTagSearch(input, chipsEl, st, base, onChange) {
   });
   chips(); compute();
 }
-//~X_UI.25
+//~X_UI.26
 const favIdx = id => { const i = FAV.indexOf(+id); return i < 0 ? Infinity : i; };
 const favCmp = (a, b) => { const x = favIdx(a.id), y = favIdx(b.id); return x === y ? 0 : x - y; };
 function toggleFav(id) {
@@ -526,7 +528,7 @@ const SEC_DE = {Awareness: 'Awareness', Strength: 'Strength', AtkTech: 'Attack T
 // in-game style numbers: one decimal for base values, percent truncated to two decimals (18.66 %)
 const fmt1 = v => (Math.floor(v * 10 + 1e-6) / 10).toLocaleString(LOC(), {minimumFractionDigits: 1, maximumFractionDigits: 1});
 const fmtP = v => (Math.floor(v * 100 + 1e-6) / 100).toLocaleString(LOC(), {maximumFractionDigits: 2}) + (HFH.LANG === 'en' ? '%' : ' %');
-//~X_UI.26
+//~X_UI.27
 function rateHtml(p) {
   const rt = ratingOf(p); if (!rt) return '';
   const s = rt.stats;
@@ -594,14 +596,14 @@ function potEditorHtml(p, setSel4) {
     <table class="btbl"><thead><tr><th>Wert</th><td>flach</td><td>%</td></tr></thead><tbody>${rows}</tbody></table>
     <p class="hint">Die Boni der 2er- und 4er-Sets stehen nicht in dieser Liste. Sie kommen über die Sets oben dazu, wie unter Set Effect im Spiel.</p>`;
 }
-//~X_UI.27
-const POT_ROMAN = ['I', 'II', 'III', 'IV', 'V', 'VI'];
 //~X_UI.28
+const POT_ROMAN = ['I', 'II', 'III', 'IV', 'V', 'VI'];
+//~X_UI.29
 const POT_STAT_NAME = {Power: 'Power Attack', Quick: 'Quick Attack', Set: 'Set', Serve: 'Serve', Receive: 'Receive', Block: 'Block', Save: 'Save', Awareness: 'Awareness', Reflex: 'Reflex', Strength: 'Strength', Spirit: 'Spirit', AtkTech: 'Attack Technique', DefTech: 'Defense Technique'};
 const potKeyName = k => { const m = String(k).match(/^(\w+?)(Flat|Pct)$/); return m ? POT_STAT_NAME[m[1]] + (m[2] === 'Pct' ? ' %' : '') : POT_STAT_NAME[k] || k; };
-//~X_UI.29
-const potValTxt = (k, v) => /Flat$/.test(k) ? '+' + fmt(Math.round(v)) : '+' + (Math.floor(v * 100 + 1e-6) / 100).toLocaleString(LOC(), {maximumFractionDigits: 2}) + (HFH.LANG === 'en' ? '%' : ' %');
 //~X_UI.30
+const potValTxt = (k, v) => /Flat$/.test(k) ? '+' + fmt(Math.round(v)) : '+' + (Math.floor(v * 100 + 1e-6) / 100).toLocaleString(LOC(), {maximumFractionDigits: 2}) + (HFH.LANG === 'en' ? '%' : ' %');
+//~X_UI.31
 // the six pieces of a player; without pieces yet they come from the preset the list matches (Korai's real ones), else they are worked out from the list (potInfer)
 function potSlots(p) {
   const pot = p.pot;
@@ -611,7 +613,7 @@ function potSlots(p) {
   if (k !== 'custom' && POT[k].raw) return potSlotsFromPreset(POT[k].raw);
   return clone(potInfer(pot).slots);
 }
-//~X_UI.31
+//~X_UI.32
 // pieces for potentials that only exist as list totals: the main stats on II, IV and VI and the levels that explain the totals
 // best (a main stat at +12 is 12.5 rolls, so it never looks like whole rolls), the rest as substat rolls spread over the pieces.
 // Which roll sits on which piece is a guess; the totals stay the same. ok: the totals fit six pieces.
@@ -663,19 +665,19 @@ function potFit(buff, mains) {
   if (tot > cap) { score += 5 * (tot - cap); clean = false; }
   return {score, lv, rolls, clean};
 }
-//~X_UI.32
+//~X_UI.33
 // what a guide build has: main stats per slot and the substats of every piece
 function guideInfo(gp) {
   const sl = potSlotsFromPreset(gp.raw), sub = k => potKeyName(k) + (/Flat$/.test(k) ? ' flach' : '');
   const ms = HFH.POT_SLOTS.map((slot, i) => `${slot} ${potKeyName(potMainKey(slot, potMainOf(slot, sl[i])))}${HFH.POT_FLATSLOT[slot] ? ' +300' : ''}`);
   return `Alle sechs Teile +12. Hauptwerte: ${ms.join(' · ')}. Nebenwerte auf jedem Teil: ${sub(gp.top[0])} 5×, ${gp.top.slice(1).map(sub).join(', ')} je 1×.`;
 }
-//~X_UI.33
+//~X_UI.34
 function avgInfo(gp) {
   const sub = k => potKeyName(k) + (/Flat$/.test(k) ? ' flach' : '');
   return `Alle sechs Teile +12, Hauptwerte wie im Guide. Nebenwerte wie auf guten echten Teilen: je Teil 2 bis 3 gute (aus ${gp.top.map(sub).join(', ')}), davon einer mit 2 Extra-Würfen und manchmal einer mit 1, der Rest auf ${gp.bad.map(sub).join(' und ')} (bringt nichts). Zusammen 30 von 45 Würfen auf guten Werten, perfekt wären 48 von 48.`;
 }
-//~X_UI.34
+//~X_UI.35
 function potSlotHtml(pc, j) {
   const I = HFH.POTIMG, on = pc && pc.set, sel = j === potSlot;
   return `<button type="button" class="pslot ps${j} ${sel ? 'on' : ''}" data-pslot="${j}" aria-pressed="${sel}" aria-label="Platz ${POT_ROMAN[j]}${on ? `: ${esc(pc.set)} +${pc.lv}` : ''}">
@@ -1005,7 +1007,7 @@ function bindPotPreset(root, p, rerender) {
   });
   opts.forEach(o => o.addEventListener('click', () => pick(o.dataset.pk)));
 }
-//~X_UI.35
+//~X_UI.36
 function bindPlayer(root) {
   const p = getSel();
   // re-render the editor and the court, keep focus on the changed control
@@ -1078,17 +1080,17 @@ function bindPlayer(root) {
 // plan
 // ------------------------------------------------------------- coach like in the game: a coach card in the lineup and a coach window
 const CO_RAR = {1: 'Rare', 2: 'Epic', 3: 'Legendary'};
-//~X_UI.36
+//~X_UI.37
 const coachShort = co => co.name.split(' ').pop();
 const coachDesc = (co, lv) => esc(co.desc).replace(/\{(\d+)\}/g, (_, i) => { const parts = String(co.params[+i]).split('/'); return '<b>' + (parts[Math.min(parts.length, +lv || 3) - 1] || parts[0]) + '</b>'; });
 const coachRateTxt = c => fmt(+c.rating > 0 ? +c.rating : HFH.coachRatingEst(c));
-//~X_UI.37
+//~X_UI.38
 // ---------------------------------------------------------------- game windows (06.11.2026)
 // The lineup's windows like the game's (the user, 06.11.2026, with pictures of the game): Team Cheer, Team-Rating, Aufschlag-
 // Voreinstellung, Libero einwechseln, Lineup Specialty and Bonds. One at a time in #pmodal; Escape, the × and a tap outside
 // close it, and the focus goes back to the button that opened it.
 const GW = {};
-//~X_UI.38
+//~X_UI.39
 const X_SVG = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 7l10 10M17 7 7 17"/></svg>';
 function openGW$x(key, from) {
   if (S.modal) closeModal();
@@ -1099,7 +1101,7 @@ function openGW$x(key, from) {
   if (subsOpen) subsMenu(false, true);
   gwOpen = key; gwFrom = from || null; renderGW(true);
 }
-//~X_UI.39
+//~X_UI.40
 // draw the open window (again): its scroll positions stay, focusSel gets the focus
 function renderGW$x(first, focusSel) {
   const el = $('#pmodal'), w = GW[gwOpen]; if (!w || gwBusy) return;
@@ -1217,7 +1219,7 @@ function cwTap(i) {
   }
   gwRe(`[data-cwc="${i}"]`);
 }
-//~X_UI.40
+//~X_UI.41
 function cwDown(e) {
   if (cwDrag || drag || (e.pointerType === 'mouse' && e.button !== 0)) return;
   const el = e.currentTarget, st = S.cheer, from = el.dataset.cwp != null ? +el.dataset.cwp : null, c = from == null ? st.list[+el.dataset.cwc] : null;
@@ -1260,7 +1262,7 @@ function cwMove(e) {
   }
   e.preventDefault(); cwPos();
 }
-//~X_UI.41
+//~X_UI.42
 function cwStop() {
   const d = cwDrag; if (!d) return;
   cwClear(); cwDrag = null;
@@ -1279,7 +1281,7 @@ function cwUp(e) {
     gwRe(`[data-cwp="${to}"]`);
   } else if (d.out) { sl[d.from] = null; cwSel = d.from; gwRe(`[data-cwp="${d.from}"]`); }
 }
-//~X_UI.42
+//~X_UI.43
 GW.rating = {
   title: () => 'Team-Rating',
   html() {
@@ -1291,14 +1293,14 @@ GW.rating = {
   },
   bind(box) { box.querySelector('.gw-body').addEventListener('click', () => closeGW()); }
 };
-//~X_UI.43
+//~X_UI.44
 
 // ---- Aufschlag-Voreinstellung like the game's Server Pre-Setting (06.11.2026): a player of the bench serves for a weaker
 // server of the court. Left the starters, right the bench, each with his Serve; in the middle the pair (both of the same
 // position, like in the game). "Auto" pairs the weakest server on the court with the strongest of his position on the bench
 // (the user). In the match he comes on for the service and goes back to the bench at the next rotation (engine: pinchServe).
 const serveOf = p => { try { const s = HFH.staticStats(p, ratingCtx()); return s ? Math.round(s.basic.Serve) : 0; } catch (e) { return 0; } };
-//~X_UI.44
+//~X_UI.45
 function svAuto(T) {
   const bench = svBench(T);
   for (const a of svCourt(T).slice().sort((x, y) => serveOf(x) - serveOf(y))) {
@@ -1373,7 +1375,7 @@ GW.libero = {
     }));
   }
 };
-//~X_UI.45
+//~X_UI.46
 GW.spec = {
   title: () => 'Lineup Specialty',
   focus: '.ls-r.on, #lsAuto',
@@ -1437,24 +1439,24 @@ GW.bond = {
     bindBstar(box, sel => gwRe(sel));
   }
 };
-//~X_UI.46
+//~X_UI.47
 // the team takes one of the profile's saved coaches; save() writes changes back into that saved coach
 function pickCoach(uid) {
   const cur = S.team.coach || {}, inst = uid && S.coaches.find(x => x.uid === uid);
   S.team.coach = inst ? Object.assign(coachData(inst), {uid: inst.uid, target: cur.uid === inst.uid ? cur.target : 'random'}) : {id: null, target: 'random'};
 }
-//~X_UI.47
+//~X_UI.48
 function deleteCoach(uid) {
   if (!uid) { S.team.coach = {id: null, target: 'random'}; return; }   // a coach that belongs to this team only (Hub, 23.12.2026): the others without a saved coach keep theirs
   S.coaches = S.coaches.filter(x => x.uid !== uid);
   S.teams.forEach(t => { if (t.team.coach && t.team.coach.uid === uid) t.team.coach = {id: null, target: 'random'}; });
   if (S.team.coach && S.team.coach.uid === uid) S.team.coach = {id: null, target: 'random'};
 }
-//~X_UI.48
-const coachUsedIn = uid => S.teams.filter(t => t.team.coach && t.team.coach.uid === uid).map(t => t.name);
 //~X_UI.49
-function openCoach$x() { if (S.modal) closeModal(); if (planOpen) closePlan(true); if (qsOpen) closeQs(true); if (gwOpen) closeGW(true); if (subsOpen) subsMenu(false, true); coachOpen = true; coachDelAsk = false; renderCoach(true); }
+const coachUsedIn = uid => S.teams.filter(t => t.team.coach && t.team.coach.uid === uid).map(t => t.name);
 //~X_UI.50
+function openCoach$x() { if (S.modal) closeModal(); if (planOpen) closePlan(true); if (qsOpen) closeQs(true); if (gwOpen) closeGW(true); if (subsOpen) subsMenu(false, true); coachOpen = true; coachDelAsk = false; renderCoach(true); }
+//~X_UI.51
 function coachModalHtml() {
   const T = S.team, c = T.coach || {}, co = coachOf(c);
   // left: the profile's saved coaches (several of the same coach possible), below them buttons to add one
@@ -1628,7 +1630,7 @@ const ukaiSet = v => { const c = S.team.coach; if (c) c.target = v === 'random' 
 // ---------------------------------------------------------------- team cheer
 const fmtH = v => (+v).toLocaleString(LOC(), {maximumFractionDigits: 1});
 const splitName = n => { const m = n.match(/^(.*?)\s*\((.*)\)$/); return m ? [m[1], m[2]] : [n, '']; };
-//~X_UI.51
+//~X_UI.52
 function chRow(c, i) {
   const inf = HFH.cheerInfo(c.id), [nm, sub] = splitName(inf.name), est = HFH.CHEER_STARS[inf.r].est;
   return `<div class="chr ${inf.r} ${c.own ? '' : 'off'}">
@@ -1643,7 +1645,7 @@ function chRow(c, i) {
     </div>
   </div>`;
 }
-//~X_UI.52
+//~X_UI.53
 const PG_ROLE = {power: 'Power-Angreifer', quick: 'Quick-Angreifer', block: 'Blocker', receive: 'Annahme-Spieler', set: 'Zuspieler', dump: 'Setter Dump', serve: 'Aufschläger'};
 const PG_STAT = {Power: 'Power Attack', Quick: 'Quick Attack', Set: 'Set', Serve: 'Serve', Block: 'Block', Receive: 'Receive', Save: 'Save', Awareness: 'Awareness', Strength: 'Strength', Reflex: 'Reflex', Spirit: 'Spirit', AtkTech: 'ATK Technique', DefTech: 'DEF Technique'};
 const PG_BONUS = {Power: 'Power Attack +15 %', Quick: 'Quick Attack +15 %', Set: 'Set +15 %', Block: 'Block +15 %', Receive: 'Receive +15 %', Awareness: 'Awareness +7,5 %', Reflex: 'Reflex +7,5 %'};
@@ -1676,7 +1678,7 @@ const PG_SET4 = {
   'Precise Set': '4 Teile: Zuspiele bekommen +15 % der Zuspiel-Stärke.',
   'Setter Dump': '4 Teile: +10 % Awareness, Setter Dumps bekommen +30 % Strength.'
 };
-//~X_UI.53
+//~X_UI.54
 const PG_SET4W = {
   'Status EnH.': w => `Bei ihm im Schnitt ${pgN(w.a)} von 3 Strength-Stapeln, Stamina unter 70 bei ${w.b} % seiner Aktionen.`,
   'Power Vibe': w => `Bei ihm sind ${w.a} % seiner Power-Spikes kritisch und bekommen die +10 % Strength.`,
@@ -1993,7 +1995,7 @@ function bindPotGuide(root) {
   }));
   draw();
 }
-//~X_UI.54
+//~X_UI.55
 const rcByPrio = () => RC.mode === 'team' && RC.order === 'prio';
 // by the match (no own order yet, or "Nach Spielzeit und Score ordnen")
 const rcAuto = () => !(Array.isArray(RC.prio) && RC.prio.length);
@@ -2581,7 +2583,7 @@ function bindRcOut(root) {
     bindRcOut(root);
   }));
 }
-//~X_UI.55
+//~X_UI.56
 // who stands on the court right before the subs after rally r: the starters, then every earlier sub in time order. A sub
 // that cannot happen (its player is not on the court, or the new one already plays) changes nothing, like in the engine,
 // which also lets subs that bring back a player still on the court go last within one break.
@@ -2673,14 +2675,14 @@ function subWarnHtml(T) {
   const tieWarn = back2.length && back2.every(c => c && c.pos === (T.liberoFor || 'MB')) ? `<p class="hint warn">Achtung: Nach den Wechseln stehen ${esc(HFH.shortName(back2[0].name))} (Position 5) und ${esc(HFH.shortName(back2[1].name))} (Position 6) hinten, beide ${esc(T.liberoFor || 'MB')}. Der Libero vertritt nur einen davon, ${['5', '6'].includes(String(S.cc.liberoSlotFirst)) ? `im Simulator den auf Position ${S.cc.liberoSlotFirst} (einstellbar unter Regeln → Weitere Annahmen). Im Spiel vertritt er den mit dem kleineren Receive-Wert.` : 'wie im Spiel den mit dem kleineren Receive-Wert (einstellbar unter Regeln → Weitere Annahmen).'}</p>` : '';
   return libWarn + tieWarn;
 }
-//~X_UI.56
+//~X_UI.57
 const PLAN_TABS = [['subs', 'Wechsel'], ['attack', 'Angriff']];
 function openPlan$x(tab) { if (S.modal) closeModal(); if (qsOpen) closeQs(true); if (coachOpen) closeCoach(true); if (gwOpen) closeGW(true); if (subsOpen) subsMenu(false, true); if (tab) planTab = tab; planOpen = true; subPick = null; apick = null; renderPlanWin(true); }
-//~X_UI.57
+//~X_UI.58
 function planSubsHtml(T) {
   return `<section class="scard">${subsEditorHtml(T)}</section>`;
 }
-//~X_UI.58
+//~X_UI.59
 function apCardHtml(key, label, id, empty, lab) {
   const c = id && ch(+id), open = apick === key;
   return `<button type="button" class="sbp ap${c ? ' r-' + c.rarity.toLowerCase() : ' empty'}${open ? ' on' : ''}" id="ap-${key}" data-ap="${key}" aria-expanded="${open}" aria-labelledby="${lab} ap-${key}" ${c ? `style="--rc:${ROLE_COL[c.pos]};--sc:${SCHOOL_COL[c.school] || '#777'}"` : ''}>
@@ -2694,7 +2696,7 @@ function apPickHtml(key, list, val, empty, lab) {
       ${list.map(p => { const c = ch(p.id), on = +val === p.id; return `<button type="button" class="sbp-o r-${c.rarity.toLowerCase()}${on ? ' on' : ''}" data-apc="${key}" data-id="${p.id}" aria-pressed="${on}" style="--rc:${ROLE_COL[c.pos]};--sc:${SCHOOL_COL[c.school] || '#777'}"><span class="art sbp-art">${HFH.ART.half(c)}</span><span class="sbp-nm" data-noi18n>${esc(HFH.shortName(c.name))}</span><small>${c.pos}</small></button>`; }).join('')}
     </div>`;
 }
-//~X_UI.59
+//~X_UI.60
 const openNumHtml = () => `<label class="ap-num"><span>Spike Nr.</span><input type="number" id="openNum" min="1" max="${OPEN_MAX}" inputmode="numeric" placeholder="8"></label>`;
 const openNumSet = v => { v = Math.round(+v); if (!(v >= 1 && v <= OPEN_MAX)) return false; openExtra = v - 1; apick = 'open' + openExtra; return true; };
 function spikePlanHtml(T) {
@@ -2817,7 +2819,7 @@ function bindPlanAttack(root, T, re, keep) {
     apick = null; re(`[data-ap="${k}"]`);
   }));
 }
-//~X_UI.60
+//~X_UI.61
 function qsHtml(T) {
   const st = qsState(T), on = !!T.concedeFirst, fp = st.val.fin && FIN_MODES.includes(T.finishPoint) ? T.finishPoint : [2, 3].includes(+T.finishPoint) && st.val.fin ? +T.finishPoint : 1;
   const one = (k, label) => `<div class="apf"><span class="apf-l" id="apl-${k}">${label}</span>${apCardHtml(k, '', st.val[k], 'Auto', 'apl-' + k)}</div>`;
@@ -2836,7 +2838,7 @@ function qsHtml(T) {
     </section>`;
 }
 function openQs$x() { if (S.modal) closeModal(); if (planOpen) closePlan(true); if (coachOpen) closeCoach(true); if (gwOpen) closeGW(true); if (subsOpen) subsMenu(false, true); qsOpen = true; apick = null; openExtra = null; renderQs(true); }
-//~X_UI.61
+//~X_UI.62
 function renderQs$x(first, focusSel) {
   const el = $('#pmodal'); if (!qsOpen || qsBusy) return;
   qsBusy = true;
@@ -2870,187 +2872,9 @@ function renderQs$x(first, focusSel) {
   const f = (focusSel && el.querySelector(focusSel)) || (first ? el.querySelector('#qsConcede') : null);
   if (f) f.focus({preventScroll: !first});
 }
-
-// rules
-const RULES = [
-  ['Block-Chancen', [
-    ['blockHit1', 'Block bekommt den Ball: 1. Gegnerangriff im Ballwechsel', 'r', 'Aus 48 Club-Contest-Mitschnitten (792 eigene Blocks): Der Block bekommt den Ball beim 1. Gegnerangriff eines Ballwechsels in 44 % (199 von 453), danach in 34 % (114 von 339). Bis 4.63.313 standen hier 95 %, dadurch wurde aus fast jedem Block ins Leere ein berührter Ball. Punkte und zurückgespielte Bälle je Block bleiben fast gleich, deshalb sind die Anteile darunter höher als vorher.'],
-    ['blockHit2', 'Block bekommt den Ball: ab dem 2. Gegnerangriff', 'r'],
-    ['blockKill1', 'Davon direkter Punkt beim 1. Gegnerangriff', 'r'],
-    ['blockKill', 'Davon direkter Punkt ab dem 2. Gegnerangriff', 'r', 'Bei jedem Gegnerangriff wird geblockt. Die Regler sagen, wie oft der Block den Ball bekommt und wie viele dieser Bälle direkt Punkt sind. Der Rest fällt auf unsere Seite, und wir nehmen an.'],
-    ['blockBack', 'Vom Rest geht der Ball zurück zum Gegner (er nimmt an und greift wieder an)', 'r'],
-    ['blockBack1', 'Beim 1. Gegnerangriff: vom Rest geht der Ball zurück zum Gegner', 'r', 'Server-Mitschnitte (6 Matches, 118 Blocks): Beim 1. Block eines Ballwechsels ging der Ball in 20 % zurück und der Gegner griff erneut an, ab dem 2. Block nie. Leer: wie der Regler darüber.'],
-    ['pSpikeScore.first', 'Unser 1. Angriff im Ballwechsel punktet (Gegner hat höchstens einmal angegriffen)', 'p', 'Server-Mitschnitte (6 Matches): 2 von 57, ein späterer Angriff 14 von 14, nach 2 echten Gegnerangriffen 37 von 40. Bis 4.63.198: 30 %.'],
-    ['blockKillCrit', 'Kritischer Block: Faktor auf die Punktchance (1 = kein Einfluss)', 'n'],
-    ['blockStreak', 'Block-Serie: Bekommt der Block den 1. Gegnerangriff, bekommt er auch den 2.', 'b'],
-    ['freeNoReceive', 'Freien Ball ohne Annahme direkt zuspielen', 'b', 'Aus 7 mitgeschnittenen CC-Matches: Kommt der Ball ohne Angriff vom Gegner zurück, spielt unser Zuspieler ihn direkt, niemand von uns nimmt an.'],
-    ['spikeSkillFirst', 'Angreifer: Spieler mit bereitem Spike-Skill vor dem stärksten Angreifer', 'b', 'Aus 7 mitgeschnittenen CC-Matches: Ist keine Spike-Ult bereit, greift ein Spieler mit bereitem Spike-Skill an (zum Beispiel Hirugamis FOLLOW-UP SPIKE), sonst der mit dem höchsten Angriffswert.'],
-    ['setSkillFirst', 'Zuspieler: Spieler mit bereitem Zuspiel-Skill vor dem mit dem höchsten Set', 'b', 'Garena-Mitschnitte (7 CC-Matches): Ist keine Zuspiel-Ult bereit, spielt ein Zuspieler mit bereitem Zuspiel-Skill. Nach Oikawas Ult im selben Ballwechsel ging das nächste Zuspiel 25 von 29 Mal an Sugawara, Koganegawa oder einen dritten Zuspieler mit Skill, nur 4 Mal an Oikawa ohne Skill.'],
-    ['setterCdOnly', 'Zuspieler-Wahl schaut nur auf die Abklingzeit, nicht auf die Ausdauer', 'b', 'Garena-Mitschnitte: Oikawas späte Zuspiele ohne Skill kamen bei Ausdauer 0 bis 1, obwohl seine Ult abgeklungen war und Sugawara mit bereitem S4 auf dem Feld stand. Das Spiel wählt also nach der Abklingzeit; ob die Ausdauer für den Skill reicht, entscheidet sich erst beim Kontakt.'],
-    ['serveNcFirst', 'Unser Aufschlag zählt seine Netzüberquerung vor dem Aufschlag', 'b', 'Garena-Mitschnitte: Die kurzen ATK-Technique-Buffs auf Korai (Memory 212510121, Kuroo R2, Sugawara S4) enden 72 Mal genau im Frame seines Aufschlags. Korais Aufschlag-Technik auf Garena 1,95, mit diesen Buffs 2,15. Aus: die Überquerung zählt erst nach dem Aufschlag, wie bis 4.63.251.'],
-    ['pOppFreeBall1', 'Wie oben, aber beim ersten Gegnerball eines Ballwechsels (nach unserem Aufschlag)', 'r', 'Garena-Mitschnitte (129 CC-Ballwechsel): 29 von 129 ersten Gegnerbällen kamen ohne Angriff zurück (22,5 %), von den späteren 9 von 102 (8,8 %). Leer: wie die Zeile darunter.'],
-    ['pOppFreeBall', 'Gegner nimmt schlecht an, der Ball kommt ohne Angriff zurück (kein Block)', 'r', 'Dann kommt keine Blockwahl: Die Blocker nutzen keinen Skill, er geht nicht auf Cooldown und gibt auch keine Buffs. Die Annahme dieses freien Balls gelingt immer. Im CC-Video vom 01.11.2026 kamen 4 von 18 Gegnerbällen ohne „Choose Blocker“ zurück (ab dem 2. Ballwechsel).'],
-    ['blockers.2', 'Dreierblock (Anteil)', 'r'], ['blockers.1', 'Doppelblock (Anteil)', 'r'], ['blockers.0', 'Einzelblock (Anteil)', 'r', 'Im CC-Video vom 01.11.2026 standen bei 15 von 16 Blocks drei Namensschilder am Netz, einmal nur zwei: Wer zu weit weg steht, schafft es nicht ans Netz. Steht ein Libero vorne oder fehlt jemand, blocken entsprechend weniger.'],
-    ['blockScore', 'Mehrfach-Block im Score', 's', 'Im Spiel zeigt ein Block eine Zahl mit einer Krit-Markierung. „Wie im Spiel“ (getestet am 02.11.2026): Nur der Block des Anführers zählt, mit seinem Block-Wert, seinem Skill, seinem Krit und seiner DEF Technique. Wer mitspringt, ändert die Zahl nicht. Seit 4.55 zählt ein Mehrfach-Block einmal pro Blocker (Regel weiter unten). Von 4.36 bis 4.38 blockten alle Blocker mit dem Skill des Anführers, das traf die Zahlen im Video.', [['lead', 'Wie im Spiel: nur der Block des Anführers'], ['pool', 'Alle Blocker mit dem Skill des Anführers (4.36 bis 4.38)'], ['sum', 'Jeder Blocker mit eigenem Block (bis 4.34)']]],
-    ['blockPerBlocker', 'Mehrfach-Block zählt einmal pro Blocker', 'b', 'In den Testvideos vom 03.11.2026 (Kuroo führt jeden Block) brachte jeder Dreierblock das Dreifache von Kuroos eigenem Block, mit schwachen Partnern wie mit starken und auch mit einem Partner ohne Block-Skill (Oikawa). Nur im Modus „Wie im Spiel“. Aus: Der Block zählt einmal (bis 4.54).'],
-    ['critPlainBlock', 'Krit-Block ohne Skill: × (1 + 2 × Spirit)', 'b', 'In den Testvideos kamen kritische Blocks ohne Skill auf × (1 + 2 × Spirit), kritische Ults auf × 2 × (1 + Spirit). Aus: wie Skills (bis 4.54).'],
-    ['blockFollowTouch', 'Mitspringende Blocker zählen als eigener Ballkontakt (Ausdauer, Morale)', 'b', 'Aus. Im CC-Video kostete ein Block alle sechs Balken 1, den Anführer mehr (Kuroo „Stamina −2“, mit Ult „−7“). Wer nur mitspringt, verliert nur dieses eine, wie vermutet.'],
-    ['oppBlockTouch', 'Gegnerischer Block bei jedem eigenen Angriff zählt als Ballkontakt (Ausdauer)', 'b', 'Im CC-Video verloren nach jedem Spike von uns alle sechs Balken sofort 1 mehr, auch wenn der Spike direkt Punkt war.']]],
-  ['Match', [
-    ['duration', 'Matchdauer (Sekunden)', 'n', 'Der CC endet nach Zeit. In der JP-Version dauert ein Lauf 5 Minuten. Stell die Dauer so ein, dass die Rallye-Zahl zu deinen Matches passt.'],
-    ['pointBonus', 'Score pro eigenem Punkt', 'n'],
-    ['earlyFinish', 'Vorzeitiges Ende bei Rückstand (Punkte, 0 = aus)', 'n', 'Spieldatei (stage EarlyFinish 3): Liegt der Gegner so viele Punkte vorne, endet der Club Contest sofort, gezählt wird der Score bis dahin. 0 schaltet es aus.'],
-    ['time.touch', 'Zeit pro Ballkontakt (s)', 'n'], ['time.skill', 'Extra pro Skill (s)', 'n'], ['time.ult', 'Extra pro Ultimate (s)', 'n'], ['time.rallyBreak', 'Pause nach Punkt (s)', 'n', 'Zeit zwischen zwei Ballwechseln, die nicht an den Ballkontakten hängt (Pause nach dem Punkt, Aufstellen, Aufschlag). Seit 4.63.318 sind es 10,6 Sekunden: In den Uploads anderer Spieler läuft ein Ballwechsel 1 bis 4 Sekunden langsamer als auf dem PC der alten Mitschnitte (16 Matches, 10,8 Ballwechsel je Match). Der Simulator spielt damit etwa 11,0 statt 11,7 Ballwechsel und zeigt bei den besten Teams 6 bis 8 % weniger Punkte. Läuft dein Spiel schnell (11 bis 12 Ballwechsel je Match), stell 8,85 ein, den Wert bis 4.63.317.'], ['time.breakSpread', 'Schwankung der Pause (± s)', 'n'],
-    ['time.start', 'Zeit bis zum ersten Aufschlag (s)', 'n'], ['time.oppBlock', 'Der gegnerische Block gegen unsere Angriffe kostet Zeit wie ein Ballkontakt', 'b'], ['time.lastDig', 'Der missglückte Abwehrversuch des Gegners bei unserem Punkt kostet Zeit wie ein Ballkontakt', 'b'], ['finishLastRally', 'Uhr zählt erst am Ende eines Ballwechsels (der letzte wird zu Ende gespielt)', 'b'],
-    ['blockTimeOnce', 'Doppel- und Dreierblock kosten die Zeit nur einmal (ein Sprung)', 'b']]],
-  ['Gegner-KI', [
-    ['firstSpikeReceived', 'Die KI nimmt immer an', 's', 'Nach deinem Aufschlag nahm der Gegner in beiden CC-Videos (vom 01.11. und vom 02.11.2026) den ersten Spike jedes Ballwechsels an, 18 von 18. Nach seinem eigenen Aufschlag nimmt er die ersten zwei an, der dritte macht den Punkt (der Ballwechsel nach dem abgegebenen ersten Punkt). Bis 4.59 galt das nur für den ersten Spike, bis 4.40 nur für den ersten Spike des Matches.', [['prob', 'nach Wahrscheinlichkeit wie in 6 CC-Matches (1. Spike 30 %, späterer 100 %, nach 2 Gegnerangriffen 92 %)'], ['opp2', 'bis der Gegner zweimal angegriffen hat (bis 4.63.187)'], ['rally', 'den 1. Spike jedes Ballwechsels (bis 4.59)'], ['match', 'nur den 1. Spike des Matches (bis 4.40)'], ['off', 'nie']]],
-    ['dumps', 'Setter nutzen bereite Setter-Dump-Skills (außer ein Angreifer hat seine Spike-Ult bereit)', 'b'],
-    ['pSpikePoint', 'Punktchance der weiteren Spikes', 'p', 'Gilt für jeden Spike, den die KI nicht ohnehin annimmt. In beiden Videos machte nach deinem Aufschlag der zweite Spike eines Ballwechsels immer den Punkt (13 von 13), einen dritten gab es dort nie. Endet ein Ballwechsel nach dem ersten Spike, dann durch einen Block-Punkt beim 2. Angriff des Gegners. Bis 4.40: 45 % ab dem 2. Spike des Matches.'],
-
-    ['pReceiveBad', 'Chance schlechte Annahme', 'p'], ['pConcedeOnBad', 'Punktverlust nach schlechter Annahme', 'p'], ['pOppCrit', 'Gegner-Spike kritisch', 'p'],
-    ['pOppPerfectReceive', 'Gegner nimmt Aufschlag PERFECT an', 'p'], ['pOppQuick', 'Anteil Schnellangriffe des Gegners', 'p'],
-    ['oppDrain.p', 'Gegner-Spikes, die unserem Blocker und Annehmer Ausdauer nehmen', 'p', 'Aoba Johsai: Kyotanis Ult „Mad Dog’s Fang“ nimmt unserem Block-Führer und unserem Annehmer je 10 Ausdauer, bei einem kritischen Power-Spike 5 mehr. In einem CC-Video (03.11.2026) kam das etwa 3-mal pro Match, das sind 16 % der Gegner-Spikes. 0 = aus.'],
-    ['oppDrain.n', 'Ausdauer-Verlust dabei', 'n'], ['oppDrain.crit', 'Extra bei kritischem Gegner-Spike', 'n']]],
-  ['Formel', [
-    ['oppSpecialty', 'Specialty des Gegners', 's', 'Steht im Spiel unter „Opponent Specialty“. Konter-Kreis laut Spiel: Receive schlägt Quick, Quick schlägt Block, Block schlägt Power, Power schlägt Receive.'], ['counterPct.0', 'Konter-Bonus bei 4 Tags (Receive 5) in %', 'n'], ['counterPct.1', 'Konter-Bonus bei 5 Tags (Receive 6) in %', 'n'], ['counterPct.2', 'Konter-Bonus bei 6 Tags (Receive 7) in %', 'n'], ['counterAll', 'Konter-Bonus gilt für alle Aktionen (sonst nur Skills)', 'b'],
-    ['kAll', 'Server-Formel: Krit = 1,5 + Strength/Spirit, jede Aktion × 2', 'b', 'Aus einem mitgeschnittenen CC-Match (17.11.2026): Der Server rechnet bei Krit × (1,5 + Strength bzw. Spirit), ohne Krit × 1, und zählt danach jede Aktion doppelt. Aus: alte Regel mit dem Krit-Faktor darunter.'],
-    ['critMult', 'Krit-Faktor: kritische Aktion × Faktor × (1 + Strength)', 'n', 'Aus dem CC-Video nachgerechnet: Eine kritische Aktion bringt × 2 × (1 + Strength), bei Annahme, Block und Save Spirit statt Strength. Mit Korais Werten im Buff-Fenster trifft das seine Spikes, seine Annahmen und Oikawas Zuspiele auf wenige Prozent.'],
-    ['lateFlat', 'Feste Werte aus Skills kommen erst nach den Prozenten dazu (wie Stats Info im Spiel)', 'b', 'Im Spiel vervielfachen die Prozent-Buffs im Match nur die eigenen Werte (Grundwert, Memory, Potentials, Cheers, Coach). Feste Werte aus Skills wie +1000 aus Korais Jump Serve oder +1600 von Kuroo kommen danach obendrauf. Erschöpfung zählt als −20 % in der Summe der Prozente.'],
-    ['critAdd', 'Altes Krit-Modell: × (1 + Grundbonus + Strength)', 'b'], ['critBase', 'Kritischer Grundbonus im alten Modell (0,5 = +50 %)', 'n'],
-    ['specialtyPct.4', 'Specialty Stufe 4: Skill-Bonus %', 'n'], ['specialtyPct.5', 'Specialty Stufe 5: Skill-Bonus %', 'n'], ['specialtyPct.6', 'Specialty Stufe 6: Skill-Bonus %', 'n']]],
-  ['Ausdauer', [
-    ['stamina.max', 'Start-Ausdauer', 'n'], ['stamina.all', 'Jede Aktion beider Teams: Verlust für alle auf dem Feld', 'n'],
-    ['stamina.countOpp', 'Aktionen des Gegners zählen mit', 'b'],
-    ['stamina.digDrain', 'Der missglückte Abwehrversuch des Gegners kostet Ausdauer wie ein Kontakt', 'b', 'Garena-Mitschnitte: Oikawa verlor pro Ballwechsel 14,7 Mal 1 Ausdauer bei 15,0 Ballkontakten beider Teams, also auch beim Abwehrversuch des Gegners, wenn unser Angriff punktet.'],
-    ['stamina.ult', 'Am Ball: echte Ult (Spike, Zuspiel, Block, Annahme …)', 'n'], ['stamina.byType.serve', 'Am Ball: Aufschlag mit Skill', 'n'],
-    ['stamina.byType.set', 'Am Ball: Zuspiel mit Skill', 'n'], ['stamina.byType.receive', 'Am Ball: Annahme mit Skill', 'n'], ['stamina.byType.save', 'Am Ball: Save mit Skill', 'n'],
-    ['stamina.byType.block', 'Am Ball: Block mit Skill', 'n'], ['stamina.byType.spike', 'Am Ball: Spike mit Skill', 'n'], ['stamina.byType.dump', 'Am Ball: Setter Dump mit Skill', 'n'],
-    ['stamina.basic', 'Am Ball: Aktion ohne Skill', 'n'],
-    ['stamina.ultMin', 'Echte Ult nur ab dieser Ausdauer', 'n', 'Spieldateien: remainEnergy 5 bei echten Ults. Im Mitschnitt (17.11.2026) setzte Oikawa alle 63 Ults mit mindestens 5 Ausdauer vor dem Abzug, seine 7 späten Zuspiele ohne Skill kamen bei 0 oder 1. Die Kosten fallen bei der Entscheidung an, kurz vor dem Kontakt. Darunter spielt der Spieler die Aktion ohne Skill. 0 = keine Sperre (bis 4.63.196).'],
-    ['stamina.skillMin', 'Normaler Skill nur ab dieser Ausdauer', 'n', 'Spieldateien: remainEnergy 1 bei normalen Skills. Darunter spielt der Spieler die Aktion ohne Skill. 0 = keine Sperre (bis 4.63.196).'],
-    ['stamina.actorTotal', 'Die Werte „Am Ball“ sind der ganze Verlust des Spielers am Ball (die 1 für jede Aktion ist enthalten)', 'b', 'Wie auf dem Server (Mitschnitt 17.11.2026): Jeder Ballkontakt beider Teams kostet alle auf dem Feld 1, auch den Spieler am Ball. Für eine echte Ult zahlt er 5 dazu, für einen normalen Skill 1, ohne Skill nichts. Am Ball also: echte Ult −6, jede Aktion mit Skill −2, ohne Skill −1. Kosten aus dem Skilltext kommen dazu (Sugawaras Confirmed Signal: „15 additional“). Korais Versatile Attacks zählen nur als Ult und kosten wie Skills. Ohne Haken zahlt der Spieler am Ball die 1 zusätzlich (wie in 4.37). Bis 4.63.196: Ult −7, Aufschlag, Annahme und Save mit Skill −3.'],
-    ['stamina.low', 'Schwelle niedrige Ausdauer', 'n', 'Im Spiel heißt das „Fatigue – Low Stamina: Basic stats reduced by 20 %“. Laut Spieldateien ab 20 % der Max-Ausdauer (24 von 120). In deinen Block-Videos (03.11.2026) kam Kuroos rotes Symbol erst bei 24 und darunter, bei 26–28 noch nicht. Der Wert gilt „unter“: 25 = ab 24. Bis 4.63.91: unter 30.'], ['stamina.lowPct', 'Werte-Abzug darunter %', 'n'],
-    ['stamina.exh', 'Schwelle „Exhausted“ (sehr niedrige Ausdauer)', 'n', '„Exhausted – Very low Stamina: Basic stats reduced by 50 %“: laut Spieldateien ab 5 % der Max-Ausdauer (6 von 120). Der Wert gilt „unter“: 7 = ab 6. Bei 8 sieht man es nur, wenn der Spieler vorher tiefer war (siehe „bleibt bis Matchende“). 0 = erst bei 0 Ausdauer. Bis 4.63.91: unter 10.'], ['stamina.zeroPct', 'Werte-Abzug bei 0 %', 'n'],
-    ['stamina.sticky', 'Erschöpfung bleibt bis Matchende', 'b', 'In deinen Block-Videos (03.11.2026) blieb Kuroos rotes Symbol (Fatigue, später Exhausted) bis zum Matchende, auch nachdem er wieder auf 29–32 Ausdauer geheilt war und über Punkte hinweg. Aus: nur solange die Ausdauer unter der Schwelle ist (bis 4.63.91).']]],
-  ['Team-Morale', [
-    ['awakening.at', 'Awakening ab Team Morale', 'n'], ['awakening.gainTouch', 'Morale pro Ballkontakt', 'n'], ['awakening.gainSkill', 'Extra pro Skill', 'n'], ['awakening.gainPoint', 'Morale pro Punkt', 'n'], ['awakening.touches', 'Awakening-Dauer (Kontakte)', 'n'], ['awakening.statPct', 'Awakening-Bonus Grundwerte %', 'n']]],
-  ['Memories: zweite Hälfte', [
-    ['m215201Left', 'Bokuto (Blazing Beach): Der Zusatz braucht noch genug Rest vom Erwachen', 'b', 'Die zusätzliche ATK Technique beim Spike gibt es nur, solange das [Team Morale Awakening] noch mindestens 6 Berührungen dauert. Beleg: 45 von 45 Fällen mit 6 oder mehr, 0 von 5 mit weniger. Aus: Sie gilt das ganze Erwachen lang (bis 4.63.326).'],
-    ['m215201Perm', 'Bokuto (Blazing Beach): Der Zusatz gilt auch im dauerhaften Erwachen', 'b', 'Das Erwachen von Bokuto (School Festival) endet nicht mehr und zählt keine Berührungen. An: Der Zusatz gilt dort immer. Aus: nie. Dafür gibt es noch keinen Mitschnitt. Wirkt nur zusammen mit dem Schalter darüber.'],
-    ['m235801Set', 'Kenma (Term-End): sicheres PERFECT beim Zuspiel nach einer PERFECT-Annahme', 'b', 'Nach jeder PERFECT-Annahme des Teams ist sein Zuspiel sicher PERFECT und stärker, auch mehrmals im selben Ballwechsel. Beleg: 340 von 340. Aus: nur der erste Teil der Memory (bis 4.63.326).'],
-    ['m221311Ult', 'Lev (SSR): stärkere Quick-Ult nach einer PERFECT-Annahme', 'b', 'Nach einer PERFECT-Annahme des Teams ist die nächste Quick-Ult des Trägers stärker. Beleg: 10 von 10. Aus: nur der erste Teil der Memory (bis 4.63.326).'],
-    ['m235902Str', 'Kageyama (Jazz): Strength bei jeder Zuspiel-Ult', 'b', 'Jeder Spieler, der eine Zuspiel-Ult spielt, bekommt Strength, höchstens zweimal. Beleg: 145 von 145. Aus: nur der erste Teil der Memory (bis 4.63.326).'],
-    ['m231201Tempo', 'Oikawa (UR): [Attack Tempo] bei kritischen Aufschlägen', 'b', 'Kritische Aufschläge des Trägers geben [Attack Tempo]. Jeder Stapel gibt dem Team Awareness, ab 6 Stapeln kommen Strength und Spirit dazu. Bei Oikawa (UR) füllen sein Skill, diese Memory und der Bond mit Iwaizumi denselben Zähler. Beleg: 27-mal, immer für alle 6 Spieler auf dem Feld. Aus: nur der erste Teil der Memory (bis 4.63.326).'],
-    ['m245101Two', 'Nishinoya (After-School): Ausdauer und DEF Technique ab der zweiten Ult', 'b', 'Ab der zweiten Ult des Trägers im selben Ballwechsel gibt es 10 Ausdauer und DEF Technique für die nächste Ult. Beleg: 62- und 15-mal. Aus: nur die ersten beiden Teile der Memory (bis 4.63.326).'],
-    ['m235003Pers', 'Kenma (Sakura): [Perseverance] gegen kritische Spikes', 'b', 'Wer nach einem kritischen Spike des Gegners mit einem Skill blockt oder annimmt, bekommt einen Stapel mit Reflex. Der dritte wird sofort für viel Reflex verbraucht. Beleg: 138 von 138 und 10 von 10. Aus: nur der erste Teil der Memory (bis 4.63.326).'],
-    ['m235202Fire', 'Akaashi (Blazing Beach): Grundwerte in [Fired Up]', 'b', 'Wer [Fired Up] ist, bekommt Grundwerte. Endet es, bekommen alle Mitspieler für 8 Netzüberquerungen Reflex. Beleg: 248- und 217-mal. Aus: nur die ersten beiden Teile der Memory (bis 4.63.326).'],
-    ['m232707Low', 'Atsumu (UR): Technique für Spieler mit wenig Awareness oder Reflex', 'b', 'Mitspieler mit weniger als 20 % Awareness oder Reflex bekommen ATK und DEF Technique, solange der Träger auf dem Feld steht. Beleg: 437-mal. Aus: nur die anderen Teile der Memory (bis 4.63.326).'],
-    ['m222606Wall', 'Hirugami (UR): DEF Technique mit [Immovable Block]', 'b', 'Hat das Team [Immovable Block], geben Blocks allen DEF Technique, dem Träger noch einmal mehr. Beleg: 91-mal, immer für 6 Spieler. Aus: nur die ersten beiden Teile der Memory (bis 4.63.326).'],
-    ['m215304Next', 'Kita (Fireworks Festival): stärkere nächste Berührung mit Debuff', 'b', 'Schlägt dein Team auf, ist die nächste Berührung jedes Mitspielers mit einem Debuff stärker. Beleg: 44 von 44. Aus: nur der erste Teil der Memory (bis 4.63.326).'],
-    ['m225305Debuff', 'Suna (Fireworks Festival): Block mit Debuff, Quick für jeden verlorenen', 'b', 'Hat der Träger zu Beginn des Ballwechsels einen Debuff, steigt sein Block. Jeder Debuff, den er verliert, gibt ihm Quick Attack, höchstens 10-mal. Beleg: zwei Matches, in allen Ballwechseln. Aus: ohne diese Teile (bis 4.63.326).'],
-    ['m241303Quick', 'Yaku (SSR): stärkerer Quick nach seiner PERFECT-Annahme', 'b', 'Nach einer PERFECT-Annahme des Trägers ist der nächste Quick des Teams stärker. Das steht bisher nur in der Spieltabelle, ein Mitschnitt fehlt noch. Darum ist der Schalter aus.']]],
-  ['Weitere Annahmen', [
-    ['skillsStartReady', 'Skills sind beim Anpfiff bereit', 'b'], ['coachPermanent', 'Coach-Cooldown-Bonus bleibt dauerhaft', 'b'], ['coachBasic', 'Coach-Grundwerte zählen im Match', 'b'], ['cdIsMax', '„Cooldown duration“ ändert den maximalen Cooldown', 'b'],
-    ['cdEarlyReady', 'Ein verkürzter oder zurückgesetzter Cooldown zählt als abgelaufen', 'b', 'Effekte für „finishes cooldown“ greifen auch, wenn ein Cooldown durch Verkürzen auf 0 oder Zurücksetzen endet. Aone (After-School): Seine Ult verkürzt die anderen Block-Cooldowns um 4. Endet einer davon so, setzt sein S3 die Ult zurück, so kann er sie fast bei jedem Block nutzen. Im Spiel bestätigt (Testvideo 12.11.2026): Er bekam die Ult bei 8 von 11 Blocks, einmal gleich nach seiner eigenen. Futakuchi (After-School): ULTRA SPIKE setzt EVER-EVOLVING BLOCK zurück, das zählt als abgelaufen. Aus: Nur ein Cooldown, der Netzüberquerung für Netzüberquerung abläuft, zählt (bis 4.52.1).'],
-    ['blockTagSkills', 'Korais Annahme und Aufschlag zählen für Aone AS als Block-Skills', 'b', 'Korais Versatile Attacks ist im Spiel ein Skill mit den Tags Serve, Receive und Block. An: Aones Ult schickt Korais Annahme und Aufschlag in den Cooldown, und jedes Ende dieser Cooldowns setzt Aones Ult zurück. Wieder aus seit 4.63.150: Im Testvideo vom 12.11.2026 nahm Korai direkt nach Aones Ult weiter mit Versatile Attacks an (5 von 5).'],
-    ['kuS3Spirit', 'Kuroos S3-Spirit zählt für seinen eigenen nächsten Block', 'b', 'Kuroo FF bekommt nach jeder Ballberührung bis zu +100 % Spirit. Für seinen nächsten Block zählt das im Spiel nicht: Der 2. Block eines Ballwechsels passt nur mit der Spirit des 1. (48 Blocks aus vier Testvideos). An: wie bis 4.54.'],
-    ['koR4Ult', 'Koganegawas R4 zählt für die auslösende Ult', 'b', 'Koganegawa SpF R4 gibt dem Ult-Nutzer Strength und Spirit (+45 % bei Spielern mit Block-Skill). Im mitgeschnittenen CC-Match (17.11.2026) ist der Buff bei jeder Ult von Kuroo und Korai aktiv. Aus: wie 4.55 bis 4.63.186.'],
-    ['oiSetCrit', 'Oikawa (School Festival) S3: der [Leading]-Stapel des Angriffs zählt schon für das Zuspiel davor', 'b', 'Garena-Mitschnitte: Krit-Schaden seines ersten Zuspiels 2,97, also mit den +15 % Strength, die erst der folgende Angriff bringt (242 von 284 Zuspielen mit neuem Stapel). Aus: der Stapel zählt erst ab dem nächsten Zuspiel.'],
-    ['oiDebuffPre', 'Oikawa (School Festival) S4: der Debuff steht vor dem Zuspiel', 'b', 'Garena-Mitschnitte: Debuff 55014116 und Tsukishimas (Fireworks Festival) +10 % Technique kommen vor der Berechnung des Zuspiels. Aus: erst danach.'],
-    ['oiR2Touch', 'Oikawa (School Festival) R2: Set/Serve +2 % je gewonnenem [Attack Tempo] bei jeder Ballberührung eines Zuspielers', 'b', 'Spieltabelle: Buff 55015231 = 2 % × Zähler 55011171 (bis 10 Stapel, ganzes Match), gesetzt bei der Ballberührung eines Zuspielers, 2 Netzüberquerungen. Garena: bei 84 von 128 Ult-Zuspielen +20 %, früh im Match 4 bis 10 %. Aus: nur die Stapel des letzten Gewinns, wie bis 4.63.251.'],
-    ['kjS2Table', 'Kageyama (Jazz) S2: Bonus je Spielfassung wie in der Spieltabelle', 'b', 'Spieltabelle: Buff 59022111-13 (+60/80/100 % Aktionskraft, 2 Netzüberquerungen, auf ihm) zielt in JP auf Serve, in Global auf Receive. An: JP schlägt mit 160/180/200 % auf, Global mit 100 % und Kageyama bekommt +60/80/100 % auf seine Annahme. Aus: überall wie JP und der Skilltext, wie bis 4.63.296.'],
-    ['koS1Self', 'Koganegawa (Sports Festival) S1: Bonus fürs nächste Zuspiel nach einem Mehrfachblock nur für sein eigenes Zuspiel', 'b', 'Spieltabelle: 54021161 ist sein eigener Skill (nicht verliehen), Ziel er selbst, Bedingung eigenes Zuspiel. Garena (7 CC-Matches): Set +10 % (54021162) immer nur bei Koganegawa. Aus: das nächste Zuspiel egal von wem, wie bis 4.63.251.'],
-    ['dfS1Touch', 'Daichis (School Flag) S1 stärkt bei jedem Ballkontakt zusätzlich zu S3', 'b', 'Daichi SP S1: Mitgeschnittene JP-Matches (19.11.2026): Bei jedem Ballkontakt der eigenen Spieler gibt der Server neben dem S3-Buff einen eigenen S1-Buff, Basiswerte +1/1,5/2 % je [Fly] für 2 Netzüberquerungen (z. B. 9 % neben 12 % aus S3). Aus: nur der S3-Buff (bis 4.63.223).'],
-    ['dfHeal6', 'Daichis (School Flag) Ausdauer beim Punkt erst ab 6 [Fly]', 'b', 'Daichi SP S3: Mitgeschnittene JP-Matches (19.11.2026), sein Team gewann jeden Ballwechsel: Mit 6 [Fly] bekamen die Spieler nach jedem Punkt 5 Ausdauer, mit 4 [Fly] nie. Aus: bei jedem Punkt (bis 4.63.223).'],
-    ['fuR2Keep', 'Futakuchis R2/R4-Stapel bleiben nach dem Auswechseln', 'b', 'Futakuchi AS R2/R4: Mitgeschnittenes JP-Match (19.11.2026): Er hatte 2 Stapel R2 (Basiswerte) und 2 Stapel R4 (Strength) an seine Mitspieler gegeben und wurde dann ausgewechselt. Die Stapel blieben bis zum Matchende, die Werte der Spieler sanken nicht. Neue Stapel gibt es von der Bank aus keine. Aus: Die Stapel enden, sobald er nicht auf dem Feld steht (bis 4.63.219).'],
-    ['fuSlotSwap', 'Futakuchi S1/S2 wie in der Spieltabelle', 'b', 'Futakuchi (1506): In der Spieltabelle (Global und JP gleich) liegt der Sprungaufschlag auf Slot 1 und der Blockkraft-Teil auf Slot 2, die Texte sind andersherum. An: wie die Tabelle, der Aufschlag richtet sich nach der Stufe von S1, der Block-Bonus nach der Stufe von S2 (auf Stufe 3/3 kein Unterschied). Aus: wie die Texte (bis 4.63.284).'],
-    ['fuR2Serve', 'Futakuchi R2: Serve-Bonus nur mit seinem Sprungaufschlag-Skill', 'b', 'Futakuchi (1506) R2: Die +10 % Serve sind kein dauerhafter Bonus. Sie kommen mit dem Aufschlag aus seinem Sprungaufschlag-Skill und halten 2 Netzüberquerungen, ohne zu stapeln (Spieltabelle und 4 geprüfte Global-Matches). Aus: dauerhaft (bis 4.63.314).'],
-    ['noLossTouch', 'Block „mindestens NORMAL“ bleibt eine Berührung', 'b', 'Aone (SSR) R4 und Tsukishima (Practice) SR R4: Der Skill macht aus einem Block ins Leere einen berührten Ball, den das eigene Team annimmt. Mitgeschnittene Freundschaftsspiele mit Tsukishima (Practice) auf R4 (23.12.2026): 7 von 7 dieser Blocks blieben berührt, keiner ging zurück zum Gegner. Die Spieltabelle nennt für beide Karten dieselben Werte. Aus: Der erzwungene Ball wird wie jede Berührung weitergewürfelt und geht beim 1. Gegnerangriff in 43,5 % zurück zum Gegner (bis 4.63.323).'],
-    ['ts41R4Every', 'Tsukishima (Practice) R4 bei jedem DELAYED BLOCK gegen Power', 'b', 'Tsukishima (Practice, 1141) R4: Mitgeschnittene Freundschaftsspiele (23.12.2026): Der Effekt kam bei 7 von 7 Ults gegen einen Power-Angriff, in einem Match zweimal, und bei 0 von 4 gegen einen Quick-Angriff. Der Skilltext nennt 1-mal je Match, die Spieltabelle 1-mal je Satz. In den Mitschnitten kam der Effekt trotzdem zweimal im selben Satz. [Enrage] hielt jedes Mal 8 Netzüberquerungen. Aus: 1-mal je Match und 2 Netzüberquerungen (bis 4.63.323).'],
-    ['fuAsS3Tab', 'Futakuchi (After-School) S3 mit 6,5 % wie in der Spieltabelle', 'b', 'Futakuchi (After-School, 5104) S3: Zu Beginn jedes Ballwechsels steigt sein Power Attack um einen Teil des Block-Werts jedes Mitspielers auf dem Feld, der einen Block-Skill hat. Der Skilltext nennt 6 %, die Spieltabelle 6,5 %. In den Mitschnitten waren es in 1.228 von 1.228 Fällen 6,5 %. Aus: 6 % (bis 4.63.325).'],
-    ['sfMemSelf', 'Memories Kuroo und Daichi (School Flag) zählen den Träger mit', 'b', 'Die Memories „Kuroo (School Flag)“ und „Daichi (School Flag)“ geben eine Stufe für jeden Spieler auf dem Feld, der von der Schule des Trägers ist. Der Träger zählt selbst mit, solange er auf dem Feld steht, höchstens 6 bzw. 7 Stufen. Beleg: Japan-Mitschnitte, 20 Fälle. Aus: Er zählt nicht mit (bis 4.63.325).'],
-    ['jazzHinata', 'Bond Jazz: Team-Bonus nur mit Hinata auf dem Feld', 'b', 'Bond Jazz (1228): Den Bonus auf Quick Attack und Set gibt Hinata (Jazz) zu Beginn jedes Ballwechsels, aber nur, wenn er dann auf dem Feld steht. Gezählt werden die Jazz-Spieler auf dem Feld. Steht er hinter dem Libero, fehlt der Bonus, nur Nishinoya (Jazz) behält seinen zusätzlichen Set. Beleg: 170 Ballwechsel von 9 Teams. Aus: Der Bonus gilt in jedem Ballwechsel (bis 4.63.325).'],
-    ['yaS3Keep', 'Yamaguchi (Halloween): weniger als 5 [Effort] bleiben liegen', 'b', 'Yamaguchi (Halloween, 6102) S3: Am Ende eines Ballwechsels verbraucht er bis zu 5 [Effort] für seinen Aufschlag. Hat er weniger als 5, zählen sie, bleiben ihm aber für den nächsten Ballwechsel. In Global steht das so in der Spieltabelle, in Japan zeigen es die Mitschnitte mit ihm auf der Bank (9 von 9 Ballwechseln). Aus: Sie sind danach weg (in Japan bis 4.63.325).'],
-    ['perfectReal', 'PERFECT ist ein eigenes Ergebnis, nicht der Crit', 'b', 'Jede Berührung endet BAD, NORMAL oder PERFECT, ein Crit kommt unabhängig davon. Das Zuspiel richtet sich nach der Annahme, der Angriff übernimmt das Ergebnis des Zuspiels. Auch die Annahme eines freien Balls hat ein Ergebnis, eine verlorene Annahme ist BAD. Das betrifft alle Skills, die auf PERFECT achten, zum Beispiel Lev (Term-End) S1 und R4 und Kenma (Term-End) S1 und R4. Beleg: In 312 von 330 Ballwechseln zählt Levs R4 genau die PERFECT-Berührungen, in den übrigen 18 geht es nur um die letzte Berührung. Aus: Jede kritische Berührung zählt als PERFECT (bis 4.63.326).'],
-    ['freeNoCatch', 'Ein freier Ball ist keine Annahme eines Angriffs', 'b', 'Skills, die auf die Annahme eines Angriffs oder Aufschlags warten, zählen einen freien Ball nicht mit. Das betrifft vor allem Hinata (Sakura) S3 nach einer kritischen Annahme und Nishinoya (After-School) R4. Beleg: 0 von 67 und 0 von 6 freien Bällen. Gilt zusammen mit „PERFECT ist ein eigenes Ergebnis“. Aus: Der freie Ball zählt auch für sie (in Peak bis 4.63.326).'],
-    ['sfBondNext', 'Bond School Festival: Bokutos Power-Stapel nur für seinen nächsten Spike', 'b', 'Bond School Festival (1254): Nach Bokutos nächstem Spike sind alle gesammelten Power-Stapel verbraucht. Beleg: Japan-Mitschnitte, 6 von 6 Spikes, und die Spieltabelle. Aus: Sie bleiben das ganze Match (bis 4.63.326).'],
-    ['wsBondStay', 'Bond Winter Sports gilt auch hinter dem Libero und auf der Bank', 'b', 'Bond Winter Sports (1213): Der Bonus bleibt, wenn Korai oder Hirugami hinter dem Libero steht (31 von 31 Ballwechseln) oder auf der Bank sitzt (8 von 8). Aus: Er gilt nur, solange beide auf dem Feld stehen (bis 4.63.326).'],
-    ['bbBondOne', 'Bond Blazing Beach: Moral am Ende des Ballwechsels nur einmal', 'b', 'Bond Blazing Beach (1241): Am Ende des Ballwechsels gibt es einmal 3 Moral, auch wenn zwei oder drei seiner Spieler auf dem Feld stehen. Ushijima muss dafür auf dem Feld sein. Beleg: In 1.106 von 1.106 Ballwechseln steht die Marke dafür auf 1, und ein Bild aus dem Spiel zeigt „Bond +3“. Aus: 3 Moral je Spieler (bis 4.63.326).'],
-    ['pcInspStay', 'Bond Perfect Chemistry: Iwaizumis [Inspired] bleibt bis zum Ende des Matches', 'b', 'Bond Perfect Chemistry (1185): Nach dem Bond-Spike bleibt Iwaizumi (School Festival) [Inspired], auch wenn er zwischendurch ausgewechselt war. Beleg: 6 von 6 Ballwechseln. Aus: Es endet, sobald er das Feld verlässt (bis 4.63.326).'],
-    ['leR2Stay', 'Lev (Term-End) R2: Die Grundwerte bleiben, wenn er das Feld verlässt', 'b', 'Lev (Term-End, 5802) R2: Die Grundwerte aus seinem ersten [Scoring Ace] behält das Team, auch wenn Lev ausgewechselt wird. Beleg: 31 von 31 Ballwechseln. Aus: Sie enden mit seiner Auswechslung (bis 4.63.326).'],
-    ['yaEffOpp', 'Yamaguchi (Halloween): [Effort] auch für Ults des Gegners', 'b', 'Yamaguchi (Halloween, 6102) S1: Auf der Bank sammelt er auch bei Ults des Gegners [Effort], wie es sein Skilltext sagt. Beleg: Japan-Mitschnitte, 10 von 10. Im Club Contest macht der Boss dafür so viele Ults je Ballwechsel, wie im echten Spiel gezählt. Aus: Nur die Ults des eigenen Teams zählen (bis 4.63.326).'],
-    ['exhNoPassive', 'Ohne Ausdauer keine Skills (Karte startet den Ballwechsel bei 0)', 'b', 'Spieltabelle: Jeder Skill braucht eine Mindest-Ausdauer seines Besitzers, auch passive Skills. Startet eine Karte einen Ballwechsel mit 0 Ausdauer, lösen ihre Skills mit Bedarf nicht aus: Skills, Resonanzen, ihre Memory und ihr Anteil an Bonds. Was schon gesetzt ist, bleibt. Coach und Potential-Sets laufen weiter. Näherung je Karte und Platz. Quelle: 48 nachgespielte Club-Contest-Mitschnitte, 0 von 320 Gegenfälle. Teams mit Auswechslungen merken nichts. Aus: Skills wirken auch bei 0 Ausdauer (bis 4.63.315).'],
-    ['debuffSrv', 'Debuffs wie im Spielstand des Matches (Japan zählt mehr Buffs als Debuff)', 'b', 'Spieltabelle: Ob ein Buff als Debuff zählt, steht in der Buff-Tabelle. Japan hat diese Marken mit dem Update vom 26.11.2026 von 123 auf 235 erhöht, Global hat noch die 123. In einem JP-Match (und in „Global Zukunft“, sobald eine Karte dieses Updates im Team ist: Sakusa oder Komori Winter Break, Aran oder Sugawara Winter Sports) zählen deshalb auch diese Abzüge eigener Karten als Debuff: Osamu Miya S1 und Hinata (Sakura) R4 (Awareness), Kita (Fireworks Festival) R4 (Awareness), Tendo (Winter Break) S1 (Reflex), S3 (Awareness) und S4 (längere Abklingzeit), Kunimi (Sports Festival) S1 (maximale Ausdauer). Was Debuffs entfernt, nimmt sie weg, der Bonus dazu bleibt. Was nach Debuffs schaut, sieht sie. Global-Matches rechnen wie bisher. Aus: überall die Marken bis 4.63.320.'],
-    ['kurDebuff', 'Kurosus −30 % Awareness ist in Japan ein Debuff', 'b', 'Coach Kurosu: Sein Abzug von 30 % Awareness trägt in der Japan-Tabelle seit dem 26.11.2026 die Debuff-Marke, in Global nicht (dort gibt es Kurosu noch nicht). Er wird einmal beim Anpfiff gesetzt. Entfernt ihn etwas, zum Beispiel Komori (Winter Break), ist er für den Rest des Matches weg, die +30 % Strength bleiben. Beleg: Spieltabelle und Screenshots aus Japan vom 22.12.2026. Aus: nie ein Debuff (bis 4.63.320).'],
-    ['glKagS3', 'Kageyama (Practice) S3 in Global: Awareness nur für ihn selbst', 'b', 'Kageyama (Practice) S3: Laut Text bekommen alle Mitspieler Awareness. In Global bekommt sie nur Kageyama selbst, die Spike-Kraft geht an alle. Beleg: 69 von 69 Fällen in Global-Mitschnitten und die Global-Spieltabelle. Japan rechnet wie der Text. Aus: überall wie der Text (bis 4.63.322).'],
-    ['glIzaS1', 'Izaka S1 auf Stufe 1 in Global: Quick Attack statt Block', 'b', 'Nobuyoshi Izaka (R) S1: Auf Stufe 1 erhöht der Skill in Global den Quick Attack statt des Blocks. Auf Stufe 2 erhöht er den Block wie im Text. Beleg: 3 von 3 Global-Mitschnitten und die Global-Spieltabelle. Japan rechnet wie der Text. Aus: immer Block wie im Text (bis 4.63.322).'],
-    ['glAkaS3', 'Akagi S3 in Global: Save statt Receive', 'b', 'Michinari Akagi (SSR) S3: Der dauerhafte Bonus geht in Global auf Save statt auf Receive. Beleg: 13 von 13 Fällen in Global-Mitschnitten und die Global-Spieltabelle. Japan rechnet wie der Text. Aus: Receive wie im Text (bis 4.63.322).'],
-    ['glYamS3', 'Yamamoto (Sakura) S3 in Global: sicherer Krit nur bei der Annahme eines Angriffs', 'b', 'Taketora Yamamoto (Sakura) S3: Die sicher kritische Annahme gibt es in Global nur nach einem Angriff (15 von 17 waren kritisch), nicht nach einem Aufschlag (22 von 36). Beleg: Global-Mitschnitte und die Global-Spieltabelle. Japan rechnet wie der Text. Aus: auch bei Aufschlägen (bis 4.63.322).'],
-    ['glNoyaMem', 'Memory von Nishinoya (Practice) in Global: Reflex statt Defense Technique', 'b', 'Memory „Defense Boost“ von Yu Nishinoya (Practice): In Global erhöht sie Reflex statt Defense Technique. Beleg: 16 von 16 Fällen in Global-Mitschnitten und die Global-Spieltabelle. Japan rechnet wie der Text. Aus: Defense Technique wie im Text (bis 4.63.322).'],
-    ['glWinterBond', 'Bond „Winter Sports“ in Global: der Zusatz gilt nur für Korai und Hirugami', 'b', 'Bond „Winter Sports“: Die zusätzlichen +20 % Basiswerte bekommen in Global nur Korai und Hirugami (Winter Sports), nicht Aran und Sugawara (Winter Sports). Beleg: 2.200 von 2.202 Werten in Global-Mitschnitten und die Global-Spieltabelle. In Japan zählen seit dem 26.11.2026 alle vier. Aus: überall alle vier (bis 4.63.322).'],
-    ['collOut', 'Sammlungs-Bonds in Global nur mit Karten, die es dort gibt', 'b', 'Ein Sammlungs-Bond braucht alle seine Spieler im Konto. Gibt es einen davon in Global noch nicht, zählt der Bond in Global-Matches nicht. Bonds, die es nur in Japan gibt, zählen nur dort. Rechnet der Simulator die Stufen aus deinen eigenen Spielern, gelten diese Stufen. Aus: alle zählen überall (bis 4.63.322).'],
-    ['shMorCourt', 'Shirabus (Blazing Beach) S3-Moral-Teil nur auf dem Feld', 'b', 'Shirabu BB S3: Die Strength-Boni ab 600 und 1200 gesammelter Team-Moral gibt das Spiel nur, solange er auf dem Feld steht (Beobachtung im Spiel, 09.12.2026). Spieltabelle: Sie kommen beim Ballwechselstart (52053131 -> 52053171/172) oder am Ende des Awakenings (52053151 -> 52053161/162), beide mit ComeOnPlayer, und würden laut Tabelle für den Satz bleiben. Im Spiel gehen sie verloren, sobald er nicht mehr auf dem Feld steht (Beobachtung 09.12.2026); so rechnet der Simulator. Ein Teil ohne Feld-Prüfung (52053181, nur der 600er-Bonus) zeigt sich im Spiel nicht. An: nur auf dem Feld. Aus: auch von der Bank (bis 4.63.285).'],
-    ['shBaseCourt', 'Shirabus (Blazing Beach) S3-Grundteil nur auf dem Feld', 'b', 'Shirabu BB S3: Den Grundteil (+Strength für alle) gibt es im Spiel nur, solange er auf dem Feld steht; wird er ausgewechselt, ist er weg (Beobachtung im Spiel, 09.12.2026). Spieltabelle: Der Buff hat die Dauer „Satz“ und wird nur bei einem Awakening-Start mit ihm auf dem Feld entfernt (52053141), bliebe also nach dem Auswechseln. An: nur auf dem Feld (eine Spieler-Aussage). Aus (Standard, wie Tabelle und Test eines Spielers 09.12.2026: „wirkt von der Bank, nur der Grundteil“): bleibt nach dem Auswechseln bei den Mitspielern.'],
-    ['shR4Bench', 'Shirabus (Blazing Beach) R4-Bonus bleibt, solange er auf der Bank sitzt', 'b', 'Shirabu BB R4: Der Bonus nach dem Verlassen des Awakenings (+40 % Strength und Spirit) endet laut Spieltabelle beim nächsten Awakening nur, wenn Shirabu dann auf dem Feld steht (52055431 mit ComeOnPlayer). Sitzt er auf der Bank, bleibt der Bonus. An: wie die Tabelle. Aus: endet beim nächsten Awakening, egal wo er ist (bis 4.63.285).'],
-    ['shR4From', 'Shirabus (Blazing Beach) R4-Bonus nach dem Awakening ab Resonanzstufe', 'n', 'Shirabu BB R4: Der Bonus nach dem Verlassen des Awakenings (+40 % Strength und Spirit, 52055421) hängt in der Tabelle an seinem S3-Teil 52053121. Beleg für Stufe 1: zwei Global-Mitschnitte vom 29.12.2026, alle 6 Feldspieler bekamen ihn mit einem R1-Shirabu. Für Japan fehlt ein Mitschnitt, dort gilt dieselbe Regel. Unter R4 bleibt der Bonus den Satz über (das Entfernen beim nächsten Awakening, 52055431, steckt nur in der R4-Stufe). 1 = wie im Spiel, 2 = erst ab R2 (Sim 4.63.296 bis 4.63.331), 4 = nur ab R4 wie die eigene Prüfung der Tabelle (SkillResonanceNumber ab 10).'],
-    ['auR4From', 'Atsumus (UR) R4-Bonus je [Precision] ab Resonanzstufe', 'n', 'Atsumu (UR, 2707) R4: Jeder Stapel [Precision] gibt bei seinem Zuspiel 3 % mehr Set. In der Tabelle hängt das (27075414) an seinem S3-Teil 27073141. Beleg für Stufe 1: ein Global-Mitschnitt, ein Atsumu mit R1 bekam es zweimal. Für Japan fehlt ein Mitschnitt, dort gilt dieselbe Regel. 1 = wie im Spiel, 4 = erst ab R4 wie im Text (bis 4.63.332). Die 5 neuen Stapel nach dem Zuspiel gibt es immer erst ab R4.'],
-    ['freeForm8', 'Freie Bälle zählen für Skills, die auf jede Annahme reagieren', 'b', 'Club Contest: Kommt der Ball ohne Angriff zurück, nimmt ihn trotzdem ein Spieler an. Das zählt jetzt für Kita (SSR) S3 und R2, Komori (UR) S3, Sugawara (After-School) S1, Kuroo (Fireworks Festival) S3 und Sakusa (UR) S1. Beleg: 462 von 464 freien Bällen in Global-Mitschnitten. Für Japan fehlt ein Mitschnitt aus dem Club Contest, dort gilt dieselbe Regel. Aus: freie Bälle zählen dort nicht (bis 4.63.333).'],
-    ['oiS1All', 'Oikawas (UR) [Attack Tempo] bei jeder kritischen Berührung', 'b', 'Oikawa (UR) S1: Der Text nennt nur kritische Spikes. Im Spiel gibt jede kritische Berührung deiner Seite einen Stapel, solange er auf dem Feld steht, auch Zuspiel, Annahme, Aufschlag, Block und Save. Beleg: rund 200 Fälle in Global-Mitschnitten. Aus: nur kritische Spikes (bis 4.63.333).'],
-    ['boR2Start', 'Bokutos (School Festival) R2 für die Spieler beim Beginn des Awakenings', 'b', 'Bokuto (School Festival) R2: Die Basiswerte bekommen die Spieler, die beim Beginn des Awakenings auf dem Feld stehen, in Peak auf beiden Seiten. Beleg: 16 von 16 in JP-Mitschnitten. Wer später eingewechselt wird, bekommt sie nicht (1 Fall). Aus: jeder, der gerade auf dem Feld steht, und nur die eigene Seite (bis 4.63.333).'],
-    ['boR4Debuff', 'Bokutos (School Festival) R4 nimmt jedem auf dem Feld einen Debuff', 'b', 'Bokuto (School Festival) R4: Im Awakening verliert zu Beginn des Ballwechsels jeder Spieler auf dem Feld einen Debuff, auf beiden Seiten. Beleg: 66 von 66 beim Gegner in JP-Mitschnitten. Auf der eigenen Seite hatte dort niemand einen Debuff, das folgt aus Text und Spieltabelle. Aus: kein Debuff geht weg (bis 4.63.333).'],
-    ['kmR2Court', 'Kenmas (Term-End) R2 endet mit seiner Auswechslung', 'b', 'Kenma (Term-End) R2: Der Spirit-Bonus fällt beim ganzen Team weg, sobald er das Feld verlässt. Beleg: 5 von 5 in Mitschnitten. Aus: Er bleibt nach der Auswechslung (bis 4.63.333).'],
-    ['kuS1Power', 'Kuroos (Fireworks Festival) S1 gibt +40 % Kraft wie im Text', 'b', 'Kuroo (Fireworks Festival) S1: Laut Text bekommt nach seiner Berührung die nächste gleiche Aktion deiner Seite +40 % Kraft. Im Spiel kommt der Bonus nie an: 1.748 Auslösungen in 383 Matches, kein einziger Bonus. In der Spieltabelle fehlt, wer ihn bekommt. Der Spirit für seine Reihe und [Enrage] zählen weiter. An: Der Bonus zählt wie im Text (bis 4.63.334).'],
-    ['shR2R4', 'Shirabus (Blazing Beach) +100 % Strength ab 600 Moral schon ab R2', 'b', 'Shirabu BB R2/R4: Der Text nennt +100 % Strength für ihn ab 600 gesammelter Moral bei R4. In der Spieltabelle steckt dieser Teil (52055411) aber in der R2-Stufe (5205502), R4 (5205504) hat nur den Bonus nach dem Verlassen des Awakenings. Im Spiel wirkt er deshalb schon bei R2. An: ab R2 wie im Spiel. Aus: erst ab R4 (bis 4.63.285).'],
-    ['kgS3Bench', 'Kageyamas S3-Stapel auch von der Bank', 'b', 'Kageyama S3: Spieltabelle (Global und JP gleich): Der Teil, der bei kritischem Aufschlag, Finte oder Spike des Gegners einen Stapel [Competitive Spirit] gibt (11093131), prüft nicht, ob er auf dem Feld steht. Der Text sagt "while on the court". An: wie die Tabelle, Stapel auch auf der Bank (verbraucht werden sie erst, wenn er auf dem Feld steht). Aus: nur auf dem Feld (bis 4.63.283).'],
-    ['yaR4Bench', 'Yakus R4-Teambonus bleibt nach dem Auswechseln', 'b', 'Yaku FF R4: Spieltabelle (Global und JP gleich): +30 % DEF-/ATK-Technik ab 10/20 [Analysis] (53035411/21) prüfen nur die Stapel, nicht, ob er auf dem Feld steht. Der Text sagt "while on court". An: wie die Tabelle, wirkt auch nach dem Auswechseln. Aus: nur auf dem Feld (bis 4.63.283).'],
-    ['kuR2Bench', 'Hoshiumis R2-Stapel auch von der Bank', 'b', 'Hoshiumi R2: Spieltabelle (Global und JP gleich): Die Teile, die bei Aufschlag oder Block der Mitspieler +10 % Strength/Spirit geben, werden jede Rallye ohne Feld-Prüfung verliehen (26055212). Der Text sagt "while on the court". An: wie die Tabelle, Stapel auch auf der Bank. Aus: nur auf dem Feld (bis 4.63.283).'],
-    ['fuS3Bench', 'Futakuchis S3-Spike-Bonus läuft auf der Bank weiter', 'b', 'Futakuchi AS S3: Solange [ULTRA SPIKE] Cooldown hat, bekommen alle Spikes Power dazu. Mitgeschnittene CC-Matches (18.11.2026): Ultra Spike in Rallye 3 und 4, ab Rallye 5 auf der Bank, danach hatte Hirugamis Quick-Spike in allen 9 Spikes der übrigen 18 Rallyes ×1,6 statt ×1,0; dasselbe Team ohne ihn ×1,0. Sein Cooldown steht auf der Bank still. Aus: nur solange er auf dem Feld steht (bis 4.63.206).'],
-    ['kiS4Before', 'Kitas S4 wirkt schon vor seiner eigenen Annahme', 'b', 'Kita FF S4 (RALLY THE TROOPS): Mitgeschnittene JP-Challenges (19.11.2026), 4 von 4 Fällen: Beim Auslösen entfernt der Server sofort die Debuff-Stapel, gibt +15 % ATK/DEF Technique, und Kitas S3-[Defense]-Stapel steigen, 6 bis 13 Frames vor seiner S4-Annahme. Die Annahme zählt also schon mit. Aus: erst nach der Annahme (bis 4.63.216).'],
-    ['kuS3Pre', 'Kuroos S3-Spirit zählt schon für die Ballberührung, die sie auslöst', 'b', 'Mitgeschnittenes CC-Match (17.11.2026): Kuroo hat bei allen 17 Blocks seine +100 % Spirit, auch beim ersten Block eines Ballwechsels.'],
-    ['korRecvMinCd', 'Korais Versatile: Receive kommt frühestens nach so vielen Netzüberquerungen wieder (0 = wie die Tabelle)', 'n', 'Garena-Mitschnitte (6 CC-Matches, 82 Annahmen): Die erste Annahme eines Ballwechsels war 58 von 60 Mal Versatile, eine zweite im selben Ballwechsel nie (22 von 22). Mit Hirugamis S1 (−4) wäre die Abklingzeit laut Tabelle 2.'],
-    ['koRandomType', 'Komoris (Winter Break) S2 und S3 entfernen 1 Stapel von einem zufälligen Debuff', 'b', 'Skilltext („1 Debuff stack(s) are randomly removed“) und JP-Spieltabelle (Skills 56052131 und 56053141: RemoveRandomTypeBuff, 1 Stapel; Kitas S4 hat dagegen RemoveAllTypeBuff = 1 Stapel von jedem Debuff). Ein CC-Video mit Sakusa und Komori (alle R1): Sakusas [Self-Discipline] über 10 nach etwa 140 s, am Ende 27. Aus: 1 Stapel von jedem Debuff des Spielers (bis 4.63.306, über 10 schon nach 66 s).'],
-    ['sakSdOnce', 'Sakusas (Winter Break) [Self-Discipline] zählt einen Debuff auf zwei Werten einmal', 'b', 'Kitas [Tranquil] (Awareness und Reflex) ist im Spiel ein einziger Debuff (Buff 53041121). Verliert Sakusa davon einen Stapel, gibt sein S3 (Skill 56043111, „wenn ich einen Debuff verliere“) einen Stapel [Self-Discipline]. Aus: zwei Stapel, einer je Wert (bis 4.63.306).'],
-    ['m2704Stack', "Memory „Ausdauer“ (212704): Power stapelt je 6 Ausdauer", 'b', "Spieltabelle (212704121-25): je 6 zurückgewonnene Ausdauer 1 Stapel, jeder hält 5 Netzüberquerungen, höchstens 99. Garena-Mitschnitte: bis 22 Stapel. Aus: nur ein Stapel (bis 4.63.308)."],
-    ['m2704Tech', "Memory „Ausdauer“ (212704): auch die Angriffstechnik stapelt", 'b', "Spieltabelle (212704131-35): jede Erholung über 10 Ausdauer gibt 1 Stapel, jeder hält 5 Netzüberquerungen. Garena-Mitschnitte: bis 3 Stapel. Aus: nur einmal (bis 4.63.308)."],
-    ['hoS3Nc', "Hoshiumis S3: Reflex nach der Annahme nur 1 Netzüberquerung", 'b', "Spieltabelle (26053141-43): 1 Netzüberquerung, Garena-Mitschnitte 9 von 9. Der Skilltext sagt 2. Aus: 2 (bis 4.63.308)."],
-    ['hjR2Table', "Hinatas (Jazz) R2: Angriffstechnik bis 8 Stapel, beim Spike höchstens 20 %", 'b', "Spieltabelle: vor dem Spike bis 8 Stapel zu 5 % (59015221, Mitschnitte bis 6). Beim Spike werden daraus höchstens 20 % für 2 Netzüberquerungen (59015231). Aus: höchstens 4 Stapel bis zum Spike (bis 4.63.308)."],
-    ['hjS1Nc', "Hinatas (Jazz) S1: Quick-Bonus hält ab dem Spike 2 Netzüberquerungen", 'b', "Spieltabelle (59011131), Garena- und JP-Mitschnitte 27 von 27. Aus: weg direkt nach dem Spike (bis 4.63.308)."],
-    ['njS1Max', "Nishinoyas (Jazz) S1: höchstens 3 Stapel [Steadfast]", 'b', "Spieltabelle (59031121): Grenze 3, Mitschnitte bis 3. Aus: keine Grenze (bis 4.63.308)."],
-    ['saS1Nc', "Sakusas (SSR) S1: Receive +15 % nur bei der nächsten Annahme", 'b', "Spieltabelle (25101142): Der Bonus kommt mit der Annahme und hält 1 Netzüberquerung, Mitschnitte 15 von 15. Aus: vom Spike bis zur Annahme (bis 4.63.308)."],
-    ['oiS2Nc', "Oikawas (Practice) S2: 9 statt 8 Netzüberquerungen", 'b', "Spieltabelle (12312111-13): 9 Netzüberquerungen, JP-Mitschnitte 13 von 13. Der Skilltext sagt 8. Aus: 8 (bis 4.63.308)."],
-    ['aoS3Round', 'Aones (Blazing Beach) S3: [Lock Down] jeden Ballwechsel neu, R2 an alle Gegner', 'b', 'Garena-Mitschnitte (06.-09.12.2026, 63 Matches mit Aone auf dem Feld): Der Start-Stapel (Spieltabelle 52033211) kommt zu Beginn jedes Ballwechsels, [Lock Down] endet mit dem Ballwechsel (Buff 52033111, 1 Runde), jeder Gegner startet also jeden Ballwechsel mit 1 Stapel. R2 (52035211, Gegner punktet) gibt allen sechs Gegnern einen Stapel. Im Spiel 1,77 [Resilient Block] je Ballwechsel ohne Gegnerpunkt (Simulator vorher etwa 0,9, jetzt 1,5), mit Gegnerpunkt 6,0. Aus: Start-Stapel einmal je Match, R2 nur für den letzten Angreifer (bis 4.63.307).'],
-    ['korS3Pos1', 'Korais S3-Strength/Spirit nur jeden zweiten Ballwechsel, wenn er auf Platz 1 startet', 'b', '303 Garena-CC-Mitschnitte mit Korai (06.-09.12.2026): Startet Korai auf Platz 1 der Aufstellung (erster Aufschläger), nimmt das Spiel den erneuerten Buff an jedem zweiten Ballwechsel-Ende gleich wieder weg (372 von 386 Fällen). Auf jedem anderen Platz bleibt er (946 von 948), mit und ohne R4. Aus: R4 entscheidet (Regel aus 4.63.302).'],
-    ['korS3R4', 'Mit Korais R4: S3-Strength/Spirit jeden Ballwechsel', 'b', 'Garena-Mitschnitte (CC, 08./09.12.2026, Korai S3 Lv3 mit R4): Am Ende jedes Ballwechsels läuft der Buff aus und kommt sofort wieder, solange Awareness/Reflex über der Grenze liegen (22 von 22 Ballwechseln). Ohne R4 (Mitschnitte 06./07.12.) bleibt es jeder zweite Ballwechsel. Aus: auch mit R4 nur jeder zweite.'],
-    ['korS3R1', 'Korais S3-Strength/Spirit schon in Ballwechsel 1', 'b', 'Garena-Mitschnitte (10 CC-Matches, 06.-09.12.2026): Korai bekommt den Buff mitten in Ballwechsel 1, sobald Awareness/Reflex nach seiner ersten Ballberührung über der Grenze liegen. Aus: erst ab Ballwechsel 2.'],
-    ['korS3Round', 'Korais S3-Strength/Spirit nur jeden zweiten Ballwechsel', 'b', 'Mitgeschnittenes CC-Match (17.11.2026): Die Prüfung läuft am Ende eines Ballwechsels und gilt für den nächsten; ist der Buff noch aktiv, läuft er stattdessen aus. Aus: bei jedem Skill geprüft (bis 4.63.186).'],
-    ['korS1Won', 'Korais S1-Stapel bleiben nach einem gewonnenen Ballwechsel', 'b', 'Korai WS S1 (+6 % Block, Power und Quick je Stapel): Im Kuroo-Blocks-Video waren die Stapel nach jedem gewonnenen Ballwechsel weg, nach dem verlorenen blieben sie. An: Sie halten nach jeder Berührung 2 Ballwechsel (bis 4.54).'],
-    ['aoneMemLead', 'Aone-BB-Memory gibt den Mehrfach-Block-Bonus auch dem Anführer', 'b', 'DEF Technique & Block Boost: Aone BB (+15 % für den Träger, +12 % für die vordere Reihe). Kuroo hat damit rund 50 Mehrfach-Blocks angeführt, der Bonus stand nie im Buff-Fenster und passt nicht zu den Zahlen. An: wie bis 4.54.'],
-    ['hwCdCut', 'Hirugamis S1 verkürzt auch Koganegawas High Wall', 'b', 'High Wall (+100 % Block-Stärke für die Block-Ult eines Mitspielers). Server-Mitschnitte (6 Matches, 72 Block-Ults): ab der 7. Netzüberquerung bereit, dann alle 8 (12 − 4), immer bei der ersten Block-Ult eines Mitspielers. Aus: wie 4.55 bis 4.63.197.'],
-    ['stackTimers', 'Jeder Stapel läuft einzeln ab (Sugawara After-School R4)', 'b', 'Server-Mitschnitt: Sugawaras +4 % ATK Technique pro Punkt läuft je Stapel nach 8 Netzüberquerungen ab; bei Korais Ult-Spikes war immer genau 1 Stapel aktiv. Aus: alle Stapel teilen eine Uhr, die jeder neue Punkt neu startet (bis 4.63.200, dann fast immer 3 Stapel).'],
-    ['blockLeadNear','Keine Block-Ult bereit: Zufall zwischen den zwei höchsten Block-Werten, wenn sie so viel % beieinander liegen', 'n', 'Server-Mitschnitte (6 Matches): Ohne bereite Ult führte Kuroo 19-, Hirugami 13-mal an, bei fast gleichem Block-Wert. Mit 10: normale Blocks pro Match Kuroo 3,8 / Hirugami 3,2 wie auf dem Server (vorher 4,5 / 2,3). 0 = immer der höhere (bis 4.63.199).'],
-    ['blockUltRand', 'Zwei bereite Block-Ults: Zufall, wer den Block anführt', 'b', 'Haben mehrere Spieler vorne ihre Block-Ult bereit, führt einer von ihnen zufällig an (Server: Hirugami 11-, Kuroo 9-mal). Aus: der mit dem höheren Block-Wert (bis 4.63.197); dann bekam Kuroo High Wall fast immer.'],
-    ['pickSkillFirst', 'Block und Annahme: Spieler mit bereitem Skill vor dem höheren Wert', 'b', 'Wie die Auto-Wahl im Spiel (Spielcode und Club-Contest-Mitschnitte mit Auto): erst eine bereite echte Ult für die Aktion, dann ein anderer bereiter Skill dafür, dann der höchste Block- oder Receive-Wert. Beim Angriff gilt das schon. Aus: Ohne bereite Ult zählt nur der Wert (bis 4.63.311). Für die ganze Reihenfolge des Spiels gehören dazu: kein Zufall bei zwei Block-Ults und 0 beim fast gleichen Block-Wert.'],
-    ['ukaiAllUlts', 'Coach Ukai verkürzt jede Ult seines Ziels', 'b', 'Aus dem Nachspiel von 48 Club-Contest-Mitschnitten: Ukais −2 Netzüberquerungen gelten für jede Ult des Spielers, auf dem der Bonus liegt. Bei Korai (Winter Sports) mit R4 zählen auch die drei Versatile-Kontakte als Ult: Mit Ukai auf Korai kam sein Annahme-Skill 24-mal schon nach 2 Netzüberquerungen wieder (9 Matches), mit einem anderen Coach nie (14 Matches). Aus: nur S4 (bis 4.63.312).'],
-    ['shS4Now', 'Shirabu (Blazing Beach) S4: Die Buffs zählen schon für das eigene Zuspiel', 'b', 'Aus dem Nachspiel von 15 Club-Contest-Mitschnitten: Spielt Shirabu im Awakening seinen FOCUSED SET, zählen Strength und Awareness aus S3 schon für dieses Zuspiel (43 Zuspiele). Die Dauer bleibt 2 Netzüberquerungen. Aus: erst nach dem Zuspiel (bis 4.63.312).'],
-    ['awakenWait', 'Awakening: Eine volle Leiste wartet auf unser Zuspiel oder unseren Aufschlag', 'b', 'Aus dem Nachspiel von 48 Club-Contest-Mitschnitten (passt bei 99 von 113 Starts): Ist die Leiste nach unserer Annahme oder Rettung voll, beginnt das Awakening erst mit unserem Zuspiel. Ist sie nach unserem Punkt voll, beginnt es mit unserem Aufschlag. Dieses Zuspiel oder dieser Aufschlag ist schon verstärkt und verbraucht keinen der 8 Kontakte. Dasselbe gilt, wenn Zuspiel oder Aufschlag die Leiste selbst füllen. Ein Block oder Angriff, der die Leiste füllt, startet das Awakening sofort und ist nicht verstärkt. Ein Aufschlag als letzter der 8 Kontakte ist nicht mehr verstärkt. Aus: Das Awakening beginnt bei jedem Kontakt sofort (bis 4.63.313).'],
-    ['awakenTouchOnly', 'Awakening: Ein Block ohne Ballberührung verbraucht keinen der 8 Kontakte', 'b', 'Aus dem Nachspiel von 48 Club-Contest-Mitschnitten: Geht der Block ins Leere, bleibt der Zähler der 8 Kontakte stehen (126 von 126). Ein Block mit Berührung zählt (86 von 90). Weil 6 von 10 Blocks den Ball nicht berühren, hält ein Awakening damit im Mittel gut einen Kontakt länger. Gehört zu den Block-Chancen oben. Aus: Jeder Block zählt (bis 4.63.313).'],
-    ['amS4This', 'Atsumus PGS (Winter Break) ist selbst kritisch statt seines nächsten Passes', 'b', 'Atsumu WB S4: „guarantees the next set is Critical“. Aus (Standard): Ein PGS mit genug ATK Technique macht seinen nächsten Pass kritisch. An: der PGS selbst (bis 4.63.123).'],
-    ['amR2Skills', 'Atsumus R2 (Winter Break) zählt jeden aktiven Pass-Skill', 'b', 'Atsumu WB R2: Mitgeschnittene JP-Matches (19.11.2026): Auch aktive Pass-Skills ohne Ult, z. B. Osamus (Winter Break) S2 und Nishinoyas (Jazz) S2, gaben einen R2-Stapel (+10 % Set für den PGS) und PGS-Cooldown −1, 7 von 7. Aus: nur Set-Ults (bis 4.63.227).'],
-    ['amR2Others', 'Atsumus R2 (Winter Break) zählt nur Set-Ults der anderen', 'b', 'Atsumu WB R2: Jede Set-Ult verkürzt den PGS-Cooldown und gibt dem PGS +10 % Set. Aus (Standard): auch sein eigener PGS zählt. An: nur Set-Ults anderer Spieler.'],
-    ['amS3First', 'Atsumus S3-Technique (Winter Break) zählt schon für die S4-Prüfung', 'b', 'Atsumu WB: Mitgeschnittene JP-Challenges (19.11.2026), 7 PGS: Beim PGS gibt der Server die +20 % ATK / +15 % DEF Technique aus S3 sofort, und erst danach prüft S4 „ATK Technique ≥ 40 %“ (21,1 % → 41,1 % und 39,8 % → 59,8 %, beide Male ist der nächste Pass kritisch). Aus: S3 erst nach dem PGS und nach der Prüfung (bis 4.63.218).'],
-    ['amR2Once', 'Atsumus R2-Bonus (Winter Break) gilt nur für den nächsten PGS', 'b', 'Aus (Standard): Der +10 %-Set-Bonus je Set-Ult sammelt sich für den Rest des Matches. An: Er gilt nur für den nächsten PGS und beginnt danach wieder bei 0.'],
-    ['osS1MemAw', 'Osamus S1 (Winter Break) rechnet auch die Awareness seiner Memory um', 'b', 'Osamu WB S1 senkt zum Anpfiff seine Awareness auf 0 % und gibt je 1 % +2 % Quick-Spike-Stärke. Aus (Standard): Die Awareness aus seiner Memory (z. B. Ushijima UR) zählt dabei nicht. An: Sie zählt mit.'],
-    ['hjR4Tab', 'Hinata Jazz R4 senkt Awareness um 60 % je Stapel für 2 Netzüberquerungen', 'b', 'Spieltabelle (Buff 59015421): -60 % je Yearning-Stapel, hält 2 Netzüberquerungen. Zwei Mitschnitte vom 20./21.12.2026 bestätigen die 60 %, die Dauer steht nur in der Tabelle. Aus: -100 % (Skilltext) nur für den eigenen Angriff.'],
-    ['memBench', 'Memories wirken auch von der Bank', 'b', 'Aus (Standard): Eine Memory wirkt nur, solange ihr Träger auf dem Feld steht. Auf der Bank löst sie nichts aus und gibt keine Boni, kommt er wieder rein, wirkt sie wieder. An: Memories wirken auch von der Bank (bis 4.59).'],
-    ['benchBonds', 'Bonds zählen auch mit Bankspielern', 'b'], ['bondsOnEntry', 'Ein Bond startet auch im Match, sobald alle Mitglieder gemeinsam auf dem Feld stehen', 'b', 'In einem CC-Video (02.11.2026) kam „Competitive Power Up – Source: Term-End“ erst, als Kenma TE eingewechselt war und mit Lev TE auf dem Feld stand.'], ['bondsEndOnExit', 'Ein Bond endet, sobald eins seiner Mitglieder das Feld verlässt', 'b', 'Im CC-Video vom 03.11.2026 stand beim Anpfiff mit Oikawa, Iwaizumi und Ushijima (alle School Festival) „Strength&Spirit Stat Up – Source: Player Bond – 12 %“ für einen Ballwechsel im Buff-Fenster. Nachdem Ushijima ausgewechselt war, kam es nicht mehr, obwohl Oikawa und Iwaizumi noch spielten. Kommen alle Mitglieder wieder zusammen aufs Feld, wirkt der Bond wieder.'], ['training', 'Training aus den Spieldateien (ab R; mit freiem Skill 3 alle Schritte)', 'b'], ['gallery', 'Player Gallery: Collection Value (0 bis 20000)', 'n', 'Die Zahl aus der Player Gallery im Spiel („Gallery Rewards“). Ihre Belohnungsstufen geben jedem Spieler feste Grundwerte nach Position, bei 10000 zum Beispiel +150 Power und +190 Block. Standard 10000 (alles gesammelt); trag hier deine eigene Zahl ein.'], ['bokutoAlwaysAwake', 'Bokuto (School Festival) startet im Awakening', 'b'],
-    ['rotateOnSideOut', 'Die Rotation nach dem verlorenen ersten Punkt kommt erst beim Side-out', 'b', 'Wie im Volleyball (CC-Match vom 03.11.2026): Punktet der Gegner, bleibt die Aufstellung, bis das Team den Aufschlag zurückholt. Bei 0:1 steht noch die Startaufstellung auf dem Feld. Aus: Das Team rotiert gleich nach dem verlorenen Punkt (bis 4.50).'],
-    ['rotateAll', 'Das Team rotiert bei jedem Side-out', 'b', 'Wie im Volleyball: Holt dein Team den Punkt nach einem Aufschlag des Gegners, rückt jeder einen Platz weiter. Beleg: In 110 von 110 Fällen schlägt in der 3. bis 5. Aufschlagserie der Spieler vom 3. bis 5. Platz auf. Aus: Nur nach dem verlorenen ersten Punkt (bis 4.63.326).'],
-    ['liberoSlotFirst', 'Stehen hinten zwei Spieler der Libero-Rolle, vertritt der Libero', 's', 'Wichtig, wenn nach den Wechseln zwei MBs hinten stehen: Den einen vertritt der Libero, der andere spielt. Im Spiel vertritt er den mit dem kleineren Receive-Wert.', [['rec', 'den mit dem kleineren Receive'], ['5', 'den auf Position 5'], ['6', 'den auf Position 6']]],
-    ['liberoBench', 'Wer für den Libero rausgeht, zählt als Bankspieler', 'b', 'Bank-Effekte wirken auch hinter dem Libero (z. B. Kunimi SpF R2). Rausgehen für den Libero zählt wie eine Auswechslung, Zurückkommen wie eine Einwechslung (z. B. Tendo WB R4, Yamaguchi Halloween R4, Oikawas Inspired, Bokuto ScF). Wer beim Anpfiff hinter dem Libero steht, startet auf der Bank. Aus: wie bis 4.56.']]]
-];
-const OFF_RULES = ['blockStreak', 'finishLastRally', 'blockTimeOnce', 'kuS3Spirit', 'koR4Ult', 'korS1Won', 'aoneMemLead', 'memBench', 'amS4This', 'amR2Others', 'amR2Once', 'osS1MemAw', 'blockTagSkills']; // switches that are off when not set
-//~X_UI.62
+//~X_UI.63
+const OFF_RULES = ['blockStreak', 'finishLastRally', 'blockTimeOnce', 'kuS3Spirit', 'koR4Ult', 'memBench', 'amS4This', 'amR2Others', 'amR2Once', 'osS1MemAw', 'blockTagSkills']; // switches that are off when not set
+//~X_UI.64
 const getPath = (o, path) => path.split('.').reduce((a, k) => a == null ? a : a[k], o);
 const setPath = (o, path, v) => { const ks = path.split('.'); let a = o; for (let i = 0; i < ks.length - 1; i++) a = a[ks[i]] = a[ks[i]] || {}; a[ks[ks.length - 1]] = v; };
 function rulesHtml() {
@@ -3075,7 +2899,7 @@ function rulesHtml() {
 }
 function bindRules() {
   $('#side').querySelectorAll('[data-rule]').forEach(inp => inp.addEventListener('change', e => {
-    const t = inp.dataset.t; if (t === 's') { if (inp.dataset.rule === 'oppSpecialty') setOppPick(inp.value); else setPath(S.cc, inp.dataset.rule, inp.value); save(); return; }
+    const t = inp.dataset.t; if (t === 's') { if (inp.dataset.rule === 'oppSpecialty') { setOppPick(inp.value); renderSide(); } else if (inp.dataset.rule === 'oppSchool') { setSchoolPick(inp.value); renderSide(); } else setPath(S.cc, inp.dataset.rule, inp.value); save(); return; }
     let v = t === 'b' ? inp.checked : parseFloat(inp.value);
     if (t !== 'b' && isNaN(v)) return; if (t === 'p' || t === 'r') v = Math.max(0, Math.min(100, v)) / 100;
     setPath(S.cc, inp.dataset.rule, v); save();
@@ -3088,7 +2912,7 @@ function bindRules() {
   const ot = $('#rtimeobs'); if (ot) ot.addEventListener('click', () => { const c = HFH.calibCC(); S.cc.time = Object.assign({}, c.time); S.cc.finishLastRally = true; S.cc.blockTimeOnce = true; save(); renderSide(); toast('Zeit-Werte aus dem CC-Video gesetzt'); });
   $('#rreset').addEventListener('click', () => { S.cc = pageCC(); S.cc.oppWeek = true; S.oppBack = null; syncWeekOpp(); oppForTab(); const g = (S.profiles.mine || {}).gallery; if (g != null) S.cc.gallery = g; save(); renderSide(); toast('Regeln zurückgesetzt'); });
 }
-//~X_UI.63
+//~X_UI.65
 function newsHtml() {
   if (!HFH.CHANGELOG && HFH.lazy) HFH.lazy('CHANGELOG').then(() => { if (HFH.CHANGELOG && S.tab === 'news') renderSide(); }, () => {}); // cc-schlank: the list loads on demand, then the page fills
   const list = HFH.changelog ? HFH.changelog(HFH.LANG) : [];
@@ -3333,9 +3157,9 @@ function bindTier2(side) {
     const id = +b.dataset.tl2c; TL2.sel = TL2.sel === id ? null : id; const y = b.getBoundingClientRect().top; renderSide();
     const nb = $(`#side [data-tl2c="${id}"]`); if (nb) { window.scrollBy(0, nb.getBoundingClientRect().top - y); nb.focus(); } }));
 }
-//~X_UI.64
+//~X_UI.66
 const ptDe = () => HFH.LANG === 'de';
-//~X_UI.65
+//~X_UI.67
 function ptList() {
   const T2 = HFH.TIER2 && HFH.TIER2[PT.reg] || [], R = HFH.PTEAM[PT.reg], seen = new Set(), out = [];
   for (const x of T2) if (R.T[x.id]) { out.push({id: x.id, t: x.t, best: x.best}); seen.add(x.id); }
@@ -3447,7 +3271,7 @@ function bindPteam(side) {
   side.querySelectorAll('[data-ptload]').forEach(b => b.addEventListener('click', () => ptLoad(+b.dataset.ptload, b.dataset.ptloadsp)));
   side.querySelectorAll('[data-ptshow]').forEach(b => b.addEventListener('click', () => lineupDlg(PT.reg, +b.dataset.ptshow, b.dataset.ptloadsp)));
 }
-//~X_UI.66
+//~X_UI.68
 // 13.11.2026 (the owner): the bot is no longer inside the page; it lives in its own public repository on GitHub
 const BOT_URL = 'https://github.com/EmderBeast/hfh-bot';
 function botBoxHtml() {
@@ -3484,7 +3308,7 @@ function bindBotBox(root) {
     });
   }
 }
-//~X_UI.67
+//~X_UI.69
 
 // save / load. Order (11.11.2026, the owner's wish): HFH-Bot, Export / Import, then account, teams, presets, owner data, reset
 function ioHtml() {
@@ -3590,7 +3414,7 @@ function bindIO() {
     toast('Importiert');
   } catch (e) { toast('Import fehlgeschlagen', 'Der Text ist kein Team aus diesem Simulator. Kopier ihn noch einmal ganz.'); } });
 }
-//~X_UI.68
+//~X_UI.70
 function whyAcc() { return {n: 0, scores: [], per: {}, ral: 0, awk: 0, kill: 0, bonds: [], spec: ''}; }
 function whyAdd(A, r) {
   A.n++; A.scores.push(r.score); A.ral += r.rallies; A.awk += (r.morale && r.morale.awakenings) || 0; A.kill += (r.blocks && r.blocks.kill) || 0;
@@ -3598,7 +3422,7 @@ function whyAdd(A, r) {
   for (const p of r.per) { const a = A.per[p.id] = A.per[p.id] || {pw: 0, ult: 0, spike: 0, block: 0, receive: 0, serve: 0, court: 0}; a.court += p.court || 0;
     a.pw += p.power; a.ult += p.ults || 0; for (const k of ['spike', 'block', 'receive', 'serve']) a[k] += (p.acts && p.acts[k] && p.acts[k].n) || 0; }
 }
-//~X_UI.69
+//~X_UI.71
 function whyDraw(c) { const id = WHY.ids.get(c); document.querySelectorAll(`[data-whybox="${id}"]`).forEach(el => { el.innerHTML = whyBody(c); }); }
 // play the team of the search and the team with the change, in slices of about 40 ms
 function whyRun() {
@@ -3630,7 +3454,7 @@ function whyToggle$x(id) {
     const row = b.closest('.imp-row, .ai-sg'); if (!row) return; const old = row.querySelector('[data-whybox]'); if (old) old.remove(); if (st.open) row.insertAdjacentHTML('beforeend', whyBox(c)); });
   if (st.open && !st.done && !st.fail && !WHY.queue.includes(c)) { WHY.queue.push(c); whyRun(); }
 }
-//~X_UI.70
+//~X_UI.72
 
 // ---------------------------------------------------------------- Team Coach (05.11.2026)
 // A tab of its own, also in basic mode, step by step with a "Weiter" arrow: the team with its bench, the subs and the
@@ -3895,22 +3719,22 @@ const AI_T = { // German, English, French, Spanish
 };
 const aiL = () => { const i = {de: 0, en: 1, fr: 2, es: 3}[HFH.LANG]; return i == null ? 1 : i; };
 const at = (k, ...a) => { const r = AI_T[k]; let s = r ? HFH.ptS(r[aiL()] != null ? r[aiL()] : r[1]) : k; a.forEach((v, i) => { s = s.split('{' + i + '}').join(String(v)); }); return s; };
-//~X_UI.71
+//~X_UI.73
 // the text keys of each step: t<k> title, n<k> name
 const AI_TK = {team: 0, subs: 1, atk: 'A', chars: 2, mems: 3, pots: 4, coaches: 5, coll: 6, eval: 7};
 const aiTk = i => AI_TK[AI_ORDER[i]];
-//~X_UI.72
+//~X_UI.74
 // effort of the Team Coach (08.11.2026): 0 Niedrig, 1 Mittel (recommended, standard), 2 Hoch, 3 Extra hoch, 4 Maximal
 const aiDeep = () => { const v = +store.get('aiEffort', 1); return [0, 1, 2, 3, 4].includes(v) ? v : 1; };
 const AI_PAIRS_N = [0, 20, 60, 120, Infinity];
-//~X_UI.73
+//~X_UI.75
 const AI_GEAR = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2.2"/><circle cx="9" cy="17" r="2.2"/></svg>';
 const AI_X = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 7l10 10M17 7 7 17"/></svg>';
-//~X_UI.74
+//~X_UI.76
 // "Übernehmen" in the Team Coach moves no pieces when the team is not the inventory's (the test lab with the account's
 // inventory, or the fixed "Bestes JP-Team"): its players get copies, the inventory stays as it is
 const invNoMove = () => invAway() || alone(S.teams[S.cur]);
-//~X_UI.75
+//~X_UI.77
 // marks on or off. A mark taken off is kept in own.off, so a player who is set up does not count any more. On "Mein Account" it counts on every page of the Hub (ownList)
 function aiMark(ids, on) {
   const L = invProf() === S.profiles.mine && ownList(), o = aiOwn(), own = new Set(o.chars.map(Number)), off = new Set((o.off || []).map(Number));
@@ -3918,17 +3742,17 @@ function aiMark(ids, on) {
   o.chars = [...own]; o.off = [...off]; AI.undo = null;
   if (L) OWNL.sage(on ? ids : [], on ? [] : ids);
 }
-//~X_UI.76
+//~X_UI.78
 // who wears which memory: in the team the Team Coach works on, and (for the lists of what you own) in the counted team
 const aiMemWearers = () => { const m = new Map(); teamMembers(S.team).forEach(p => { if (p.memory && p.memory.id) m.set(p.memory.id, p.id); }); return m; };
 const invWearers = () => { const m = new Map(); if (invTeamCounts()) teamMembers(invTeam()).forEach(p => { if (p.memory && p.memory.id) m.set(p.memory.id, p.id); }); return m; };
-//~X_UI.77
+//~X_UI.79
 function labInvSet(on) {
   const lab = S.profiles.lab; if (!lab || !!lab.ownInv === !!on) return;
   if (on && !lab.ownInvInit) labInvCopy();
   lab.ownInv = !!on; save();
 }
-//~X_UI.78
+//~X_UI.80
 // the owner enters his password once: his scan goes into the inventory of "Mein Account" (pieces already there stay), the
 // characters of the scan count as his, and an empty cheer state gets his cheers
 function ownerUnlock(pw) {
@@ -3962,7 +3786,7 @@ function bindOwnerBox(root, after) {
   });
   const off = root.querySelector('#ownOff'); if (off) off.addEventListener('click', () => { ownerLock(); renderAll(); toast('Besitzer-Modus beendet', 'Deine gespeicherten Daten bleiben'); if (after) after(); });
 }
-//~X_UI.79
+//~X_UI.81
 // change a character of the profile: his copy in the active team when he is in it (save() carries it into the roster and
 // the other teams), else his roster entry
 function aiEditChar(id, fn) {
@@ -3987,11 +3811,11 @@ function aiCircleDrop(pl, piece) {
   sl[j] = null; potCommit(pl, sl); if (pl.pot) pl.pot.own = true;
 }
 const aiStored = p => ({uid: /^c/.test(p.uid) ? aiUid() : p.uid, slot: p.slot, set: p.set, lv: p.lv, main: p.main, rolls: Object.assign({}, p.rolls), char: null, lock: !!p.lock});
-//~X_UI.80
+//~X_UI.82
 // a piece into the stored list; a stored copy with the same uid (the scan's entry of a player who now has his own
 // circle, hidden while he has it) goes, so the piece is never there twice
 const aiPutStored = q => { const st = aiPotStore(); st.list = st.list.filter(x => x.uid !== q.uid); st.list.unshift(q); return q; };
-//~X_UI.81
+//~X_UI.83
 // a piece out of every circle the inventory reads with potentials per tab: the open team, every tab of the profile, the roster
 function aiDropAll(uid) {
   const pr = invProf(), seen = new Set();
@@ -4061,7 +3885,7 @@ function aiNewOwned(id) {
   if (on.length) pl.pot = aiPotOf(on);
   return pl;
 }
-//~X_UI.82
+//~X_UI.84
 // every skill a member really has: S1 to S4 from level 1, R2 and R4 from their Resonance (the libero only when he plays)
 // 17.11.2026 (the user: "außerdem soll er sagen, warum jeder Spieler da ist, wie beim Best Team mit dem ?"): the "?" of an own tab
 // (also the Team Coach's tabs). Computed in the browser with the match pool: one base run (who makes how much of the score), then
@@ -4107,7 +3931,7 @@ function myWhyOpen$x() {
 // bring at least 1 % alone without their skills (at most 10 of them), 40 matches each with the same seeds. The texts show at once,
 // the numbers follow; the result is kept for the same team and rules.
 const FIT = {key: null, res: null, run: null};
-//~X_UI.83
+//~X_UI.85
 function fitOpen$x(from) {
   const de = HFH.LANG === 'de', Tm = S.team, team = simTeamOf(Tm), cc = JSON.parse(JSON.stringify(S.cc)), key = JSON.stringify([team, cc]), N = 40;
   const el = document.createElement('div'); el.className = 'why-bg cf-bg'; el.setAttribute('data-noi18n', '');
@@ -4186,7 +4010,7 @@ function myWhyHtml(R, T) {
     <div class="why-tbl"><table><thead><tr><th>${de ? 'Spieler' : 'Player'}</th><th>${de ? 'Rolle' : 'Role'}</th><th class="num">${de ? 'Anteil' : 'Share'}</th><th class="num">${de ? 'ohne seine Fähigkeiten' : 'without his skills'}</th></tr></thead><tbody>${rows}</tbody></table></div>
     <p class="why-foot">${de ? 'Je 40 Matches mit denselben Würfen wie das ganze Team. „Anteil“ ist sein Teil der Punkte. „Ohne seine Fähigkeiten“: so viel Score fehlt, wenn alle seine Skills und Resonanzen aus sind (seine Werte bleiben). Darunter seine wichtigsten Fähigkeiten einzeln. Gelb heißt: zu knapp, das kann Zufall sein.' : '40 matches each with the same dice as the whole team. "Share" is his part of the points. "Without his skills": how much score is missing with all his skills and resonances off (his stats stay). Below, his most important skills on their own. Yellow means: too close, it may be luck.'}</p>`;
 }
-//~X_UI.84
+//~X_UI.86
 // two changes that cannot go together: the same thing changed twice, or a player taken out whom the other one changes
 const aiClash = (a, b) => a.keys.some(k => b.keys.includes(k)) || a.drops.some(d => b.needs.includes(d) || b.drops.includes(d)) || b.drops.some(d => a.needs.includes(d));
 // the pieces a player wears in a team, as inventory uids (a circle piece without a uid of its own is c<id>.<slot>), and taking
@@ -4437,7 +4261,7 @@ async function aiPotTeam(T0, cc, share, stays, baseS, n, R, stopped) {
   }
   return {acc, none, scores: uS, avg: uAvg};
 }
-//~X_UI.85
+//~X_UI.87
 function aiStart$x() {
   if (AI.run || S.running) return;
   if (validate().length) { toast(at('need6')); return; }
@@ -4693,7 +4517,7 @@ function bindAi(root) {
   bindLabInv(root, sel => aiRedraw(sel));
   ({team: bindAiTeam, subs: bindAiSubs, atk: bindAiAtk, chars: bindAiChars, mems: bindAiMems, pots: bindAiPots, coaches: bindAiCoaches, coll: bindAiColl, eval: bindAiEval})[AI_ORDER[AI.step]](root);
 }
-//~X_UI.86
+//~X_UI.88
 // after a change that the court shows too (team, plan, coach, bonds)
 function aiUp(focusSel) { save(); renderCourt(); renderResults(); aiRedraw(focusSel); }
 const aiChip = (g, v, l, on) => `<button type="button" class="chip ${on ? 'on' : ''}" data-aig="${g}" data-aiv="${esc(v)}" aria-pressed="${on}">${esc(l)}</button>`;
@@ -4918,7 +4742,7 @@ function aiPieceFormHtml(d) {
     <div class="ai-qb"><button type="button" class="btn primary" id="aiFsave" ${d.set ? '' : 'disabled'}>${esc(at('savePiece'))}</button></div>
   </section>`;
 }
-//~X_UI.87
+//~X_UI.89
 let aiDzBusy = false;
 const aiDzSame = (a, b) => a.slot === b.slot && a.set === b.set && +a.lv === +b.lv && a.main === b.main && JSON.stringify(Object.entries(a.rolls || {}).sort()) === JSON.stringify(Object.entries(b.rolls || {}).sort());
 const AI_DZ_ISS = {level: 'dzIssLv', set: 'dzIssSet', setUnsure: 'dzIssSet', slot: 'dzIssSlot', main: 'dzIssMain', slotMain: 'dzIssMain', setMain: 'dzIssMain', sub: 'dzIssSub', subValue: 'dzIssSub', rolls: 'dzIssRolls'};
@@ -5271,9 +5095,9 @@ const IV_UNLOCK = '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="10
 const IV_PIC = '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="9" cy="10" r="1.8"/><path d="m4 17 5-4.5 3.5 3 3-2.5L20 17"/></svg>';
 const IV_FILT = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M7 12h10M10 18h4"/></svg>';
 const IV_SORT = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14M5 16l3 3 3-3M16 19V5M13 8l3-3 3 3"/></svg>';
-//~X_UI.88
+//~X_UI.90
 const IV_SORTS = () => [['lvD', at('ivSortLvD')], ['lvA', at('ivSortLvA')], ['set', at('sortSet')], ['new', at('sortNew')]];
-//~X_UI.89
+//~X_UI.91
 // the potential pictures once as CSS classes, so a page of tiles does not repeat the image data
 let ivCssEl = null;
 function invCss() {
@@ -6193,7 +6017,7 @@ function aiPhase(R) { return R.phase === 'D' ? at('phD', fmt(R.n)) : R.phase ===
 const AI_ALL = [['receive', /^(receive|annahme)$/i, 'Receive', 'quick'], ['power', /^power( ?attack)?$/i, 'Power Attack', 'receive'],
   ['quick', /^quick( ?attack)?$/i, 'Quick Attack', 'block'], ['block', /^block$/i, 'Block', 'power']];
 const SPEC_NEED = k => k === 'receive' ? 5 : 4;
-//~X_UI.90
+//~X_UI.92
 // what changed between two teams on the court and the libero ("Pos 3: A → B"), for the steps of "Alle 4 Specialties"
 function aiDiffTxt(A, B) {
   const nm = p => p ? impName(p.id) : '–', out = [];
@@ -6267,7 +6091,7 @@ async function aiForceSchool(sc, k, cc) {
 }
 // schools you could field: at least 4 owned players (libero included), the engine's exception Kamomedai left out
 function aiSchools() { const c = {}; for (const p of aiChars().values()) { const x = ch(p.id); if (x && x.school && x.school !== 'Kamomedai') c[x.school] = (c[x.school] || 0) + 1; } return Object.keys(c).filter(k => c[k] >= 4); }
-//~X_UI.91
+//~X_UI.93
 const QT_SEC = 18, QT_MIN = 1200, QT_MAX = 5500;   // how long it searches, and how many matches that is at least and at most
 // starts = matches / div, how many teams are improved side by side and for how many rounds, cards per place, matches of the first and the second look, how many get the second
 const QT_PAR = {div: 36, beam: 2, narrow: 1, per: 5, n1: 8, n2: 40, top: 10};
@@ -6643,7 +6467,7 @@ async function qtInto() {
   if (i < 0) { save(); S.teams.push({name: freeTeamName(S.teams), team: T}); switchTeam(S.teams.length - 1); return true; }
   if (i !== S.cur) switchTeam(i); S.team = T; S.teams[S.cur].team = T; save(); renderAll(); return true;
 }
-//~X_UI.92
+//~X_UI.94
 // Does everybody in the team play exactly as set up in your roster? Then it is a team of yours like any other. If not (gear the search assumed, a memory
 // it moved because two players had the same one) it stands for itself (tab.solo), and nothing you have set up changes
 const qtMine = T => { const R = invRoster(), w = p => JSON.stringify([p.lv, ['S1', 'S2', 'S3', 'S4'].map(k => +(p.skill || {})[k] || 0), p.memory && p.memory.id ? [p.memory.id, p.memory.lv, p.memory.level || 0] : 0, p.pot || 0]);
@@ -6800,7 +6624,7 @@ function bestDlg$x(o) {
 // exactly what the run changed itself: this team, the players, pieces and coaches it touched. It is offered as long as all of these still are
 // as the run left them, so nothing the user did afterwards (other tabs, new players, an import) gets lost.
 const AI_AUTO_N = 6;
-//~X_UI.93
+//~X_UI.95
 // everything a run can change outside the team, by its own number
 const aiAutoState = () => ({roster: S.roster, piece: Object.fromEntries(aiPotStore().list.map(q => [q.uid, q])), coach: Object.fromEntries((S.coaches || []).map(c => [c.uid, c]))});
 const aiAutoDiff = (was, now) => Object.keys(was).flatMap(g => [...new Set([...Object.keys(was[g]), ...Object.keys(now[g])])].filter(k => !aiSame(was[g][k], now[g][k])).map(k => ({g, k, was: clone(was[g][k] || null), now: clone(now[g][k] || null)})));
@@ -6957,7 +6781,7 @@ function aiProgress() {
   if (lab) lab.textContent = at('running', fmt(R.done), fmt(R.total)) + (R.nw ? at('cores', R.nw) : '');
   if (ph) ph.textContent = aiPhase(R);
 }
-//~X_UI.94
+//~X_UI.96
 const aiGood = res => res.list.filter(x => x.pct >= 0.003 && x.c.cat !== 'upg');
 const aiUpgs = res => res.list.filter(x => x.pct >= 0.003 && x.c.cat === 'upg');
 function aiResHtml(res) {

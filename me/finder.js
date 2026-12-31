@@ -210,7 +210,7 @@
     const { team, D } = e.pruef; D.characters.forEach(c => { c.name = A.name(c.id); });
     if (q.isConnected) q.innerHTML = window.HFH.teamTestedHtml(team, { D, mode: PEAK ? 'peak' : 'cc', srv: K.reg, lang: A.de ? 'de' : 'en' });
   }
-  const veraltet = e => !!e && (!e.ver || !!HFHGenau.old && HFHGenau.old(e.ver));   // gesucht mit alten Regeln
+  const veraltet = e => !!e && (!e.ver || !!HFHGenau.old && HFHGenau.old(e.ver, PEAK ? 'peak' : 'cc'));   // gesucht mit alten Regeln
   function malen() {
     document.documentElement.toggleAttribute('data-rechnet', !!rechnet);   // Runterziehen lädt solange nicht neu (hub/handy.js)
     if (!ort || !ort.isConnected) return;

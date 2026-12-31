@@ -32,6 +32,9 @@ ok(hitR / N > 0.93, `rate: ${(100 * hitR / N).toFixed(1)} von 100`);
   ok(![G.RULES, v(x, y, z + 1), v(x, y, z + 1000), v(x, y + 1, 0), v(x + 1, 0, 0), "", null, undefined, "4.63"].some(G.old), "old: dieselbe oder eine neuere Fassung ist nicht alt, ohne Fassung gibt es keinen Hinweis");
   const L = [v(x, y, z - 1), G.RULES, v(x, y, 9), v(x, y, z - 1), undefined, v(x, y, z + 1)]; ok(G.olds(L).join() === [v(x, y, 9), v(x, y, z - 1)].join() && G.oldTxt(L, "en").includes(`${v(x, y, 9)} / ${v(x, y, z - 1)},`) && G.html.old(L).includes(" / ") && !G.old([G.RULES, null]) && G.oldTxt([], "de") === "", `old mit einer Liste: nennt nur die alten Fassungen, jede einmal, die älteste zuerst (${G.oldTxt(L, "de")})`); }
 
+// Peak hat seit 4.63.336 eigene Regeln: dieselbe Fassung kann im Club Contest alt sein und in Peak nicht
+ok(G.old(G.RULES_PK) === (G.RULES_PK !== G.RULES) && !G.old(G.RULES_PK, "peak") && G.old("4.63.9", "peak") && G.html.old(G.RULES_PK, "peak") === "" && G.oldTxt("4.63.9", "en", "peak").includes("4.63.9,"), `old: Peak fragt nach ${G.RULES_PK}, Club Contest nach ${G.RULES}`);
+
 for (const [k, v] of Object.entries(G.T)) ok(v.length === 5 && v.every(x => x && x.trim()) && new Set(v.map(x => (x.match(/\{\w\}/g) || []).sort().join())).size === 1, `Text „${k}“ in fünf Sprachen mit denselben Platzhaltern`);
 globalThis.HFH = {};
 for (const l of G.LANGS) {

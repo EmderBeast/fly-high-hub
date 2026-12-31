@@ -89,8 +89,13 @@ K[5104] = k => {
     if (a.type === 'block' && a.isUlt) k.self('fuS1s', 'Strength', P('S1', 4), {dur: {nc: P('S1', 5)}, stackless: true});
     if (a.type === 'block' && a.actor !== p) k.self('fuS2', ['Awareness', 'Reflex'], P('S2', 2), {dur: {turn: P('S2', 3)}, stackless: true});
   });
+  let fuNc = -1;
   k.on('cdReady', e => {
-    if (e.skill !== eeb) return;
+    // rule fuAnyBlock: the end of the cooldown of any block skill of ours counts (TagTypeSkillCDComplete 2, no skill id), not only of
+    // [EVER-EVOLVING BLOCK]: in the captures the stacks come in the frame in which the block Ult of Hirugami or Kuroo is ready again
+    if (sim.cc.fuAnyBlock ? !(e.skill && e.skill.type === 'block' && p.onCourt) : e.skill !== eeb) return;
+    // once per net crossing (51045211-421 and 51042131 CDType 6, CDValue 1): two cooldowns that end together give one stack
+    if (sim.cc.fuAnyBlock) { if (fuNc === sim.ncTotal) return; fuNc = sim.ncTotal; }
     if (us && us.cdLeft > 0) sim.reduceCd(us, P('S2', 4));
     if (!p.onCourt) return;
     // 4.63.246: only the players on the court (51045211 / 51045411 target 100); before: the bench too
@@ -105,11 +110,16 @@ K[5104] = k => {
     // the whole Block stat of the block players, capped at 1000 each (4.53.1; up to 4.53 the white value)
     // rule fuAsS3Tab: 6.5 % as the table (buff 51043132), the text says P('S3', 5) = 6 %
     const pct = sim.cc.fuAsS3Tab !== false ? 6.5 : P('S3', 5);
-    const v = blockers(sim).filter(q => q.onCourt && q !== p).reduce((s, q) => s + Math.min(P('S3', 6), pct / 100 * q.stat('Block')), 0);
+    // rule fuS3Team: every player of ours with a block skill counts, he himself and the bench too (51043131 target 28 with tag 2; the
+    // buff sits on 7 of 13 players in every capture, 3 of them on the bench)
+    // rule fuS3Order (with fuS3Team): since the update of 12/2026 the sum starts again when his own turn comes, so only he himself and the
+    // players after him in the line-up (positions 1-6, libero, bench) count: 53 of 53 first rallies (Global), before the update 42 of 42 full
+    const me = sim.players.indexOf(p);
+    const v = blockers(sim).filter(q => sim.cc.fuS3Team ? !sim.cc.fuS3Order || sim.players.indexOf(q) >= me : q.onCourt && q !== p).reduce((s, q) => s + Math.min(P('S3', 6), pct / 100 * q.stat('Block')), 0);
     k.self('fuS3', 'Power', v, {mode: 'flat', dur: {turn: P('S3', 7)}, replace: true});
   });
   if (us) {
-    us.before = a => { if (eeb && eeb.cdLeft > P('S4', 2)) a.bonus.push({ref: 'Power', pct: P('S4', 3)}); };
+    us.before = a => { if (eeb && eeb.cdLeft > P('S4', 2) || sim.cc.fuAnyBlock && sim.players.some(q => q.skills.some(s => s.type === 'block' && s.cdLeft > P('S4', 2)))) a.bonus.push({ref: 'Power', pct: P('S4', 3)}); };
     // rule fuS3Table (strict table, 51043121: SkillEnterCD of Ultra Spike -> +100 % spike power as a buff of 1 set for the players on
     // the court at that moment): it does not end with the cooldown, and players who come on later do not get it
     us.after = () => { if (sim.cc.fuS3Table) for (const q of sim.court()) q.st.fuS3T = true; for (const q of sim.players) k.buff(q, 'fuS3u', 'PowerQuick', P('S3', 1), {max: P('S3', 2) / P('S3', 1), dur: {turn: P('S3', 3)}, own: k.sim.cc.stackTimers !== false}); if (eeb) sim.resetCd(eeb); };
@@ -202,7 +212,11 @@ K[5205] = k => {
     k.on('awaken', () => { if (k.has('R4') && (p.onCourt || sim.cc.shR4Bench === false)) exitBuff = false; if (k.has('R2')) { sim.resetCd(fs); k.self('shR2s', 'Set', P('R2', 2), {dur: {nc: P('R2', 3)}, stackless: true}); } });
   }
   k.on('preAction', a => { if (isPower(a) && sim.nextPowerSpikeBonus) { a.bonus.push({ref: 'Power', pct: sim.nextPowerSpikeBonus}); sim.nextPowerSpikeBonus = 0; } });
-  k.on('action', a => { if (isSpike(a) && sim.shExitAfterSpike) { sim.shExitAfterSpike = false; sim.exitAwakening(); if (k.has('R4') || r4Any) exitBuff = true; } });
+  // rule shExitPre: the exit runs with the spike after his FOCUSED SET, not after it (52053121 TimePoint 5): [Awakening] 300 and 52053113 go,
+  // the S3 base part 52053131-33 and the exit buff 52055421 come before the spike, so it already has them
+  const shExit = a => { if (isSpike(a) && sim.shExitAfterSpike) { sim.shExitAfterSpike = false; sim.exitAwakening(); if (k.has('R4') || r4Any) exitBuff = true; } };
+  k.on('preAction', a => { if (sim.cc.shExitPre) shExit(a); });
+  k.on('action', shExit);
   // 4.63.286 (rule shR2R4): the game data put the R4 text's first part (+100 % Strength for him once 600 morale are gathered,
   // 52055411) into the R2 step (resonanceskilldetail 5205502 AddSkill 52055221, 52055411); R4 (5205504) only holds the exit buff
   // 52055421/431. So it already works at R2, as players see in the game. Off: only from R4, as up to 4.63.285.
