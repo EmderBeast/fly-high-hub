@@ -1,6 +1,6 @@
 (function () {
   const wiki = location.pathname.indexOf("/wiki/") === 0;
-  const paths = {"team-builder":"teambuilder","exercising-questions":"exercising","client/download":"/client/download/","client/tests":"/client/tests/"};
+  const paths = {"team-builder":"teambuilder","exercising-questions":"exercising","client/download":"/client/download/","client/tests":"/client/tests/","scan/app":"/client/download/#android"};
   function route() {
     const key = location.hash.slice(1).replace(/^wiki\//, "");
     if (wiki) {
