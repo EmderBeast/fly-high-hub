@@ -47,8 +47,7 @@
   // wartet: Fenster zu und sofort die nächste Seite gewählt, während geh() noch unterwegs ist. Der Browser landet danach trotzdem auf der alten Seite. Darum hält
   // halte() die neue an, bis der Schritt angekommen ist (Browser ohne window.navigation können das nicht)
   let getippt = false, taste = false, lauf = 0, uhr = 0, ruhe = 0, ziel = 0, mit = "", wartet = null;
-  // neuer: in der App kam nach dem Schritt eines Fensters schon der nächste (Fenster zu und sofort weitergetippt, pruefe() lief noch nicht). Dann geht geh()
-  // nicht mehr zurück, es nähme sonst den Tipp zurück. Der Schritt bleibt liegen und wird später übersprungen
+  // neuer: die App ist nach dem Schritt eines Fensters schon weiter (31.12.2026). Zurückgehen nähme den Tipp zurück, der Schritt wird später übersprungen
   let neuer = false;
   const nummer = () => (history.state || {}).hub;
   const bald = () => { if (!uhr) uhr = setTimeout(() => { uhr = 0; pruefe(); }, 80); };
