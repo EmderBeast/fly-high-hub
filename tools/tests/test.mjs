@@ -513,4 +513,15 @@ ok((await call(client, U, { headers: asUser(A), body: { op: "claim", mh: uf.mh, 
   ok(got.credited.some((c) => c.k === "b1215") && (await again()).j.added === 0, "Neulesen: gibt die Punkte, ein zweites Mal ändert nichts");
   ok((await call(bot, UB, { body: { op: "rescan", id: w.id, scan: sc } })).s === 401, "Neulesen nur für den Bot");
 }
+{ // 31.12.2026: genug Aufnahmen, aber nicht entscheidbar: "hold", damit niemand den Test umsonst spielt
+  resetMemo(); resetList();
+  const open = (await call(client, U + "?server=sea")).j, [k1, k2, k3] = LIST.items.filter((x) => x.t === "s" && !(open.n || {})[x.k] && x.g && x.g < "2026-01-01").map((x) => x.k);
+  const add = raw.prepare(`INSERT INTO st_proofs (sid, k, srv, st, why, by) VALUES (?, ?, 'sea', ?, ?, 'bot')`);
+  for (let i = 0; i < 5; i++) { add.run(900000 + i, k1, "p", "value only fits in part"); add.run(900000 + i, k2, "p", "3 markers of the skill came as expected, its effect itself did not show"); add.run(900000 + i, k3, "p", "value only fits in part"); }
+  add.run(900005, k3, "y", "value fits");
+  resetMemo();
+  const got = (await call(client, U + "?server=sea")).j;
+  ok(got.hold[k1] === 1 && got.p[k1] === 5, "hold: fünf unklare Belege, kein angenommener");
+  ok(!got.hold[k2] && !got.hold[k3], "hold: nicht bei nur Markern und nicht, wenn schon einmal ein Beleg angenommen wurde");
+}
 console.log(fails ? `${fails} FEHLER` : "alles ok"); process.exit(fails ? 1 : 0);
