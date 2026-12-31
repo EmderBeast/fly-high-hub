@@ -1,5 +1,5 @@
 /* Hub-Helfer (31.12.2026): eine Figur aus dem Spiel (alle Spieler mit Chibi in den Spieldateien samt ihren SP-Outfits, dazu
-   alle Mädchen; nur Yachi und Kiyoko haben im Spiel ein animiertes Bild, die anderen sind Standbilder mit CSS-Bewegung), unten rechts. Sie fragt, wobei man Hilfe braucht, und führt
+   alle Mädchen; im Spiel haben nur Yachi und Kiyoko einen Chibi, die der anderen neun sind aus deren Skelett und Teilen gebaut), unten rechts. Sie fragt, wobei man Hilfe braucht, und führt
    Schritt für Schritt auf der Seite dorthin (Adresse öffnen, Stelle umranden, kurz erklären). Ohne KI-Aufrufe; freie Fragen
    gehen an den vorhandenen Chat "Frag den Bot" (chat/chat.js). Figur, An/Aus und die eigenen Einstellungen
    (Name, Größe, Seite, Art zu reden, wie lebhaft, Vorlesen) liegen in "hfh:helper".
@@ -50,6 +50,8 @@
     ushijima: { w: 190, idle: A, walk: W, jump: J }, yachi: { w: 196, idle: [20, 1.67], walk: W }, kiyoko: { w: 132, idle: A, walk: W } };
   // alle übrigen Figuren: [w, idle Bilder, Sekunden, walk Bilder, Sekunden, jump Bilder, Sekunden]; 0 = gibt es nicht
   const MORE = { daichi:[206,16,2,10,1,14,1.4], sugawara:[194,16,2,10,1,14,1.4], asahi:[188,16,2,10,1,14,1.4], nishinoya:[202,16,2,10,1,14,1.4], tanaka:[196,16,2,10,1,14,1.4], ennoshita:[180,16,2,10,1,14,1.4], kinoshita:[196,16,2,10,1,14,1.4], narita:[194,16,2,10,1,14,1.4], tsukishima:[204,16,2,10,1,14,1.4], yamaguchi:[172,16,2,10,1,14,1.4], kuroo:[212,16,2,10,1,14,1.4], kai:[190,16,2,10,1,14,1.4], yaku:[198,16,2,10,1,14,1.4], yamamoto:[178,16,2,10,1,14,1.4], fukunaga:[194,16,2,10,1,14,1.4], inuoka:[208,16,2,10,1,14,1.4], teshiro:[192,16,2,10,1,14,1.4], lev:[188,16,2,10,1,14,1.4], shibayama:[192,16,2,10,1,14,1.4], oikawa:[208,16,2,10,1,14,1.4], matsukawa:[196,16,2,10,1,14,1.4], hanamaki:[188,16,2,10,1,14,1.4], iwaizumi:[206,16,2,10,1,14,1.4], yahaba:[184,16,2,10,1,14,1.4], watari:[190,16,2,10,1,14,1.4], kindaichi:[168,16,2,10,1,14,1.4], kunimi:[188,16,2,10,1,14,1.4], kyotani:[190,16,2,10,1,14,1.4], kamasaki:[194,16,2,10,1,14,1.4], moniwa:[212,16,2,10,1,14,1.4], sasaya:[208,16,2,10,1,14,1.4], futakuchi:[192,16,2,10,1,14,1.4], aone:[202,16,2,10,1,14,1.4], fukiage:[194,16,2,10,1,14,1.4], obara:[192,16,2,10,1,14,1.4], sakunami:[184,16,2,10,1,14,1.4], koganegawa:[204,16,2,10,1,14,1.4], semi:[194,16,2,10,1,14,1.4], ohira:[196,16,2,10,1,14,1.4], tendo:[208,16,2,10,1,14,1.4], goshiki:[188,16,2,10,1,14,1.4], shirabu:[194,16,2,10,1,14,1.4], kawanishi:[190,16,2,10,1,14,1.4], yamagata:[198,16,2,10,1,14,1.4], washio:[220,16,2,10,1,14,1.4], sarukui:[196,16,2,10,1,14,1.4], bokuto:[206,16,2,10,1,14,1.4], akaashi:[200,16,2,10,1,14,1.4], konoha:[192,16,2,10,1,14,1.4], komi:[208,16,2,10,1,14,1.4], onaga:[200,16,2,10,1,14,1.4], kita:[188,16,2,10,1,14,1.4], omimi:[190,16,2,10,1,14,1.4], aran:[196,16,2,10,1,14,1.4], ginjima:[194,16,2,10,1,14,1.4], atsumu:[188,16,2,10,1,14,1.4], suna:[204,16,2,10,1,14,1.4], osamu:[188,16,2,10,1,14,1.4], kosaku:[196,16,2,10,1,14,1.4], riseki:[182,16,2,10,1,14,1.4], akagi:[196,16,2,10,1,14,1.4], hoshiumi:[214,16,2,10,1,14,1.4], hirugami:[198,16,2,10,1,14,1.4], sakusa:[194,16,2,10,1,14,1.4], komori:[176,16,2,10,1,14,1.4], terushima:[204,16,2,10,1,14,1.4], bobata:[178,16,2,10,1,14,1.4], futamata:[184,16,2,10,1,14,1.4], higashiyama:[202,16,2,10,1,14,1.4], izaka:[196,16,2,10,1,14,1.4], numajiri:[198,16,2,10,1,14,1.4], tsuchiyu:[196,16,2,10,1,14,1.4], komaki:[198,16,2,10,1,14,1.4], chaya:[204,16,2,10,1,14,1.4], ikejiri:[196,16,2,10,1,14,1.4], tamagawa:[188,16,2,10,1,14,1.4], haga:[192,16,2,10,1,14,1.4], shibuya:[196,16,2,10,1,14,1.4], sakurai:[206,16,2,10,1,14,1.4], suzuki:[196,16,2,10,1,14,1.4], kawashima:[194,16,2,10,1,14,1.4], mori:[184,16,2,10,1,14,1.4], sekimukai:[198,16,2,10,1,14,1.4], izumi:[208,16,2,10,1,14,1.4], hashikami:[194,16,2,10,1,14,1.4], oritsume:[204,16,2,10,1,14,1.4], tashiro:[200,16,2,10,1,14,1.4], toobetsu:[202,16,2,10,1,14,1.4], nakashima:[192,16,2,10,1,14,1.4], hyakuzawa:[190,16,2,10,1,14,1.4] };
+  // die Mädchen ohne Chibi im Spiel (aus Kiyokos und Yachis Skelett und Teilen gebaut): wie oben, ohne Sprung
+  Object.assign(MORE, { yuki:[126,16,2,10,1,0,0], kanoka:[126,16,2,10,1,0,0], kaori:[164,16,2,10,1,0,0], hana:[126,16,2,10,1,0,0], mai:[126,16,2,10,1,0,0], saeko:[126,16,2,10,1,0,0], yui:[124,16,2,10,1,0,0], akane:[178,16,2,10,1,0,0], alisa:[168,16,2,10,1,0,0] });
   for (const id in MORE) { const [w, ...n] = MORE[id]; const a = ANIM[id] = { w }; ["idle", "walk", "jump"].forEach((k, i) => { if (n[2 * i]) a[k] = [n[2 * i], n[2 * i + 1]]; }); }
   const skinsOf = (id) => (SKINS[id] ? SKINS[id].split(" ").map((s) => { const [k, w] = s.split("="); return { key: k, id: id + "-" + k, w: +w }; }) : []);
   for (const id in SKINS) for (const s of skinsOf(id)) ANIM[s.id] = { w: s.w, idle: [16, 2], walk: [10, 1], jump: [14, 1.4] };
@@ -253,12 +255,16 @@
   function load() { try { const o = JSON.parse(localStorage.getItem(KEY) || "{}"); return o && typeof o === "object" ? o : {}; } catch (e) { return {}; } }
   const st = load();
   if (!known(st.c)) st.c = "hinata";
+  // Extrafiguren, die erst ein eigenes Skript nach der Anmeldung nachreicht (hub/helper-own.js): in st.x gewählt, st.c bleibt der Rückfall
+  const EXTRA = {};
+  const cur = () => (EXTRA[st.x] ? st.x : st.c);
+  const nameOf = (c) => (EXTRA[c] ? EXTRA[c].name : CHARS[base(c)]);
   const save = () => { try { localStorage.setItem(KEY, JSON.stringify(st)); } catch (e) {} };
   const pref = (k) => (PREFS[k].some(([v]) => v === st[k]) ? st[k] : DEF[k]);
   const say1 = (k) => tx((TALK[pref("talk")] || UI)[k]);   // Satz in der gewählten Art zu reden
-  const myName = () => String(st.name || "").trim().slice(0, 20) || CHARS[base(st.c)];
+  const myName = () => String(st.name || "").trim().slice(0, 20) || nameOf(cur());
   const onLeft = () => pref("side") === "l";
-  const img = (id, head) => "hub/helper/" + id + (head ? "-head" : "") + ".webp";
+  const img = (id, head) => (EXTRA[id] ? EXTRA[id].url(head ? "head" : "stand") : "hub/helper/" + id + (head ? "-head" : "") + ".webp");
 
   const css = document.createElement("link"); css.rel = "stylesheet"; css.href = "hub/helper.css"; document.head.appendChild(css);
   const make = (tag, id, html) => { const e = document.createElement(tag); e.id = id; if (html) e.innerHTML = html; document.body.appendChild(e); return e; };
@@ -274,7 +280,7 @@
   function say(text, ms) {
     clearTimeout(hintTimer); hint.textContent = text; hint.hidden = false;
     hintTimer = setTimeout(() => { hint.hidden = true; }, ms);
-    hop();
+    if (EXTRA[cur()]) gest("talk"); else hop();
   }
 
   // ---------- Bewegung ----------
@@ -283,8 +289,8 @@
   const loaded = {};
   let over = 0, pos = { x: 0, y: 0 }, mode = "idle", player = null, walkTimer = 0, actTimer = 0;
   function strip(id, name) {
-    const url = "hub/helper/" + id + "-" + name + ".webp";
-    if (!loaded[url]) { const i = new Image(); loaded[url] = { i, ok: false }; i.onload = () => { loaded[url].ok = true; if (st.c === id) play(mode); }; i.src = url; }
+    const url = EXTRA[id] ? EXTRA[id].url(name) : "hub/helper/" + id + "-" + name + ".webp";
+    if (!loaded[url]) { const i = new Image(); loaded[url] = { i, ok: false }; i.onload = () => { loaded[url].ok = true; if (cur() === id) play(mode); }; i.src = url; }
     return loaded[url].ok ? url : "";
   }
   // Vorlesen: immer nur ein Satz, nur aus einem Klick heraus aufgerufen
@@ -305,15 +311,17 @@
     const d = document.body.classList;
     d.toggle("hlp-s", pref("size") === "s"); d.toggle("hlp-l", pref("size") === "l"); d.toggle("hlp-left", onLeft());
   }
-  // "idle" | "walk" | "jump"
+  // "idle" | "walk" | "jump", bei Extrafiguren auch "talk", "wave", "cheer", "angry", "point". Was eine Figur nicht hat, spielt sie nicht
+  const ONCE = ["jump", "talk", "wave", "cheer", "angry"];
+  function gest(name) { const a = ANIM[cur()]; if (a && a[name] && !calm.matches && !fig.hidden && mode !== "walk") play(name); }
   function play(name) {
     mode = name;
     if (player) { player.cancel(); player = null; }
-    const a = ANIM[st.c], clip = a && a[name];
+    const id = cur(), a = ANIM[id], clip = a && a[name];
     // alle Streifen der gewählten Figur gleich holen; beim Datensparen keine
     const moving = a && !calm.matches && !st.off && !(navigator.connection || {}).saveData;
-    if (moving) for (const k in a) if (k !== "w") strip(st.c, k);
-    const url = moving && clip ? strip(st.c, name) : "";
+    if (moving) for (const k in a) if (k !== "w") strip(id, k);
+    const url = moving && clip ? strip(id, name) : "";
     moveEl.className = "m" + (url ? "" : " m-" + name);
     spr.hidden = !url; still.hidden = !!url;
     if (!url) return;
@@ -323,8 +331,8 @@
     document.body.style.setProperty("--hlp-over", Math.ceil(over) + "px");
     Object.assign(spr.style, { width: w + "px", height: h + "px", backgroundImage: `url("${url}")`, backgroundSize: (w * clip[0]) + "px " + h + "px" });
     player = spr.animate([{ backgroundPositionX: "0px" }, { backgroundPositionX: (-w * clip[0]) + "px" }],
-      { duration: clip[1] * 1000, iterations: name === "jump" ? 1 : Infinity, easing: `steps(${clip[0]})` });
-    if (name === "jump") player.onfinish = () => play("idle");
+      { duration: clip[1] * 1000, iterations: ONCE.includes(name) ? 1 : Infinity, easing: `steps(${clip[0]})` });
+    if (ONCE.includes(name)) player.onfinish = () => play("idle");
   }
   let hopTimer = 0;
   function hop() {
@@ -365,7 +373,7 @@
     const nx = Math.round(x - hx), ny = Math.round(y - hy);
     if (spot && Math.abs(nx - pos.x) < 10 && Math.abs(ny - pos.y) < 10 && spot === point) return;
     spot = point; delete fig.dataset.point;
-    walkTo(nx, ny, () => { face(point === "l"); fig.dataset.point = point; hop(); });
+    walkTo(nx, ny, () => { face(point === "l"); fig.dataset.point = point; if (EXTRA[cur()]) gest("point"); else hop(); });
   }
   // ab und zu von selbst etwas tun
   function idleAct() {
@@ -382,7 +390,7 @@
     box.hidden = !on; fig.setAttribute("aria-expanded", on ? "true" : "false");
     hint.hidden = true;
     if (!on) hush();
-    if (on) { home(); render(); hop(); } else { stopRing(); if (view.v !== "pick") view = { v: "top" }; }
+    if (on) { home(); render(); if (EXTRA[cur()]) gest("wave"); else hop(); } else { stopRing(); if (view.v !== "pick") view = { v: "top" }; }
   }
   function setOff(off) {
     st.off = off ? 1 : 0; save();
@@ -393,27 +401,27 @@
 
   const btn = (act, label, cls, extra) => `<button type="button" data-act="${act}"${extra || ""} class="${cls || ""}">${label}</button>`;
   function render() {
-    let h = `<header><img alt="" src="${img(st.c, true)}" width="34" height="34"><b>${esc(myName())}</b>${btn("close", "✕", "x", ` aria-label="${esc(tx(UI.close))}" title="${esc(tx(UI.close))}"`)}</header><div class="body">`;
+    let h = `<header><img alt="" src="${img(cur(), true)}" width="34" height="34"><b>${esc(myName())}</b>${btn("close", "✕", "x", ` aria-label="${esc(tx(UI.close))}" title="${esc(tx(UI.close))}"`)}</header><div class="body">`;
     let foot = btn("pickchar", esc(tx(UI.change)), "link") + btn("custom", "⚙️ " + esc(tx(UI.custom)), "link") + btn("off", esc(tx(UI.hide)), "link");
     if (view.v === "pick") {
-      const person = (id) => btn("char", `<img alt="" src="${img(id, true)}" width="56" height="56" loading="lazy"><span>${esc(CHARS[id])}</span>${SKINS[id] ? `<em>+${skinsOf(id).length}</em>` : ""}`, id === base(st.c) ? "on" : "", ` data-id="${id}" title="${esc(FULL[id])}" data-q="${esc((FULL[id] + " " + SCHOOL[id]).toLowerCase())}" aria-pressed="${id === base(st.c)}"`);
+      const person = (id) => btn("char", `<img alt="" src="${img(id, true)}" width="56" height="56" loading="lazy"><span>${esc(CHARS[id])}</span>${SKINS[id] ? `<em>+${skinsOf(id).length}</em>` : ""}`, id === base(cur()) ? "on" : "", ` data-id="${id}" title="${esc(FULL[id])}" data-q="${esc((FULL[id] + " " + SCHOOL[id]).toLowerCase())}" aria-pressed="${id === base(cur())}"`);
       const group = (title, ids, cls) => `<section${cls}><h4>${esc(title)}</h4><div class="chars">${ids.map(person).join("")}</div></section>`;
       const sections = () => group(tx(UI.girls), GIRLS, ' class="girls"')
         + SCHOOLS.map(([school, list]) => [school, list.split(",").map((e) => e.split(":")[0]).filter((id) => !GIRLS.includes(id))])
           .filter((s) => s[1].length).map(([school, ids]) => group(school, ids, "")).join("");
       // Outfits der gewählten Figur (SP-Karten), falls das Spiel welche hat
-      const me = base(st.c);
+      const me = base(cur());
       const outfits = SKINS[me] ? `<div class="outfits"><h4>${esc(tx(UI.outfit))}: ${esc(CHARS[me])}</h4><div class="chars">${[{ id: me }, ...skinsOf(me)].map((s) => btn("skin",
-        `<img alt="" src="${img(s.id, true)}" width="56" height="56" loading="lazy"><span>${esc(s.key ? OUTFIT[s.key] : tx(UI.normal))}</span>`, s.id === st.c ? "on" : "", ` data-id="${s.id}" aria-pressed="${s.id === st.c}"`)).join("")}</div></div>` : "";
+        `<img alt="" src="${img(s.id, true)}" width="56" height="56" loading="lazy"><span>${esc(s.key ? OUTFIT[s.key] : tx(UI.normal))}</span>`, s.id === cur() ? "on" : "", ` data-id="${s.id}" aria-pressed="${s.id === cur()}"`)).join("")}</div></div>` : "";
       h += `<p>${esc(tx(UI.pick))}</p><input type="search" class="find" placeholder="${esc(tx(UI.search))}" aria-label="${esc(tx(UI.search))}" autocomplete="off">`
-        + outfits + sections()
+        + (mine() ? mine().pick() : "") + outfits + sections()
         + `<p class="none" hidden>${esc(tx(UI.none))}</p>`;
       foot = btn("top", "← " + esc(tx(UI.back)), "link");
     } else if (view.v === "custom") {
-      h += `<label class="own"><span>${esc(tx(UI.name))}</span><input type="text" class="name" maxlength="20" autocomplete="off" placeholder="${esc(CHARS[base(st.c)])}" value="${esc(st.name || "")}"></label>`
+      h += `<label class="own"><span>${esc(tx(UI.name))}</span><input type="text" class="name" maxlength="20" autocomplete="off" placeholder="${esc(nameOf(cur()))}" value="${esc(st.name || "")}"></label>`
         + Object.keys(PREFS).map((k) => { const title = esc(tx(UI[k])); return `<div class="hlp-opt"><h4>${title}</h4><div class="hlp-seg" role="radiogroup" aria-label="${title}">${PREFS[k].map(([v, label]) =>
           btn("pref", esc(tx(UI[label])), "", ` role="radio" data-k="${k}" data-v="${v}" aria-checked="${pref(k) === v}"`)).join("")}</div></div>`; }).join("");
-      h += btn("test", esc(tx(UI.test)), "test", pref("voice") !== "off" ? "" : " hidden");
+      h += btn("test", esc(tx(UI.test)), "test", pref("voice") !== "off" ? "" : " hidden") + (mine() ? mine().custom() : "");
       foot = btn("top", "← " + esc(tx(UI.back)), "link");
     } else if (view.v === "tour") {
       const steps = TOURS[view.id], s = steps[view.i], last = view.i === steps.length - 1;
@@ -433,7 +441,7 @@
     box.classList.toggle("pick", view.v === "pick");
   }
   function paintFig() {
-    still.src = img(st.c);
+    still.src = img(cur());
     play("idle");
     fig.setAttribute("aria-label", tx(UI.open)); fig.title = tx(UI.open);
   }
@@ -470,6 +478,7 @@
   function note(k) {
     const l = box.querySelector(".lost"); if (!l || (l.dataset.k || "") === k) return;
     l.dataset.k = k; l.textContent = k ? tx(UI[k]) : ""; l.hidden = !k;
+    if (k) gest("angry");
   }
   function stopRing() { cancelAnimationFrame(raf); raf = 0; target = null; shownFor = null; ring.hidden = true; box.classList.remove("up", "left"); if (view.v !== "tour" || box.hidden) home(); }
   let nextLook = 0, foundAt = 0, scrolled = false;
@@ -556,14 +565,16 @@
     if (act === "test") { speak(clip("hi")); return; }
     if (act === "custom") view = { v: "custom" };
     else if (act === "pickchar") view = { v: "pick" };
-    else if (act === "char") { st.c = b.dataset.id; save(); paintFig(); view = { v: SKINS[st.c] ? "pick" : "top" }; }   // mit Outfits: Auswahl bleibt offen
-    else if (act === "skin") { st.c = b.dataset.id; save(); paintFig(); view = { v: "top" }; }
+    else if (act === "char") { st.c = b.dataset.id; st.x = ""; save(); paintFig(); view = { v: SKINS[st.c] ? "pick" : "top" }; }   // mit Outfits: Auswahl bleibt offen
+    else if (act === "skin") { st.c = b.dataset.id; st.x = ""; save(); paintFig(); view = { v: "top" }; }
+    else if (act === "extra") { st.x = b.dataset.id; save(); paintFig(); view = { v: view.v }; }
     else if (act === "sub") view = { v: "sub", i: +b.dataset.i };
     else if (act === "top" || act === "end") view = { v: "top" };
     else if (act === "go") view = { v: "tour", id: b.dataset.id, i: 0 };
     else if (act === "prev") view = { v: "tour", id: view.id, i: view.i - 1 };
     else if (act === "next") view = view.i + 1 < TOURS[view.id].length ? { v: "tour", id: view.id, i: view.i + 1 } : { v: "end" };
     stopRing(); render(); speakView();
+    if (view.v === "end") gest("cheer");
     if (view.v === "tour") startStep();
     const f = box.querySelector("footer .main, .body button, .body a"); if (f) f.focus({ preventScroll: true });
   });
@@ -602,11 +613,33 @@
 
   // Sprache und Abgleich vom Konto (anderes Gerät) mitbekommen
   let seenLang = lang();
-  const sync = () => { room(); const l = lang(); if (l !== seenLang) { seenLang = l; paintFig(); if (isOpen()) render(); } };
+  const sync = () => { private_(); room(); const l = lang(); if (l !== seenLang) { seenLang = l; paintFig(); if (isOpen()) render(); } };
   setInterval(sync, 1000);
   addEventListener("hashchange", () => setTimeout(room, 100));
   addEventListener("storage", (e) => { if (e.key === KEY) { Object.assign(st, load()); if (!known(st.c)) st.c = "hinata"; fig.hidden = !!st.off; dress(); paintFig(); chatter(); } });
 
+  // Nur für das Konto des Inhabers (sagt der Server in /api/acct/me): sein Skript bringt die Extrafiguren mit. Die Sperre selbst sitzt im Server
+  let own = null, owner = false;
+  const mine = () => (owner && own) || null;
+  function private_() {
+    const a = window.HFHAccount, is = !!(a && a.user && a.user.owner);
+    if (is === owner) return;
+    owner = is;
+    if (own) return void (is ? own.load() : own.clear());
+    if (!is) return;
+    const s = document.createElement("script"); s.src = "hub/helper-own.js";
+    s.onload = () => { own = window.HFHOwn({
+      st, save, btn, esc, cur: () => cur(), tx, t5,
+      // looks = {id: {name, url(datei), anim, …}}: die Liste ersetzen und neu zeichnen
+      set(looks) {
+        for (const id in EXTRA) { delete EXTRA[id]; delete ANIM[id]; }
+        for (const id in looks) { EXTRA[id] = looks[id]; ANIM[id] = looks[id].anim; }
+        for (const u in loaded) if (u.startsWith("/api/")) delete loaded[u];
+        paintFig(); if (isOpen()) render();
+      }
+    }); };
+    document.head.appendChild(s);
+  }
   // „Oft“: meldet sich auch zwischendurch mit seiner Frage
   let chatterTimer = 0;
   function chatter() {
@@ -619,6 +652,7 @@
   chatter();
   room();
   idleAct();
+  private_();
   calm.addEventListener("change", () => { walkTo(0, 0); play("idle"); });
   addEventListener("resize", () => { spot = null; delete fig.dataset.point; walkTo(0, 0); });
   const inFrame = (sel) => { try { return document.querySelector("main#main iframe.on").contentDocument.querySelector(sel); } catch (e) { return null; } };
