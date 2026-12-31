@@ -127,7 +127,7 @@ function chunks(text) {
   for (const s of text.match(/[^.!?]+(?:[.!?]+(?!\S)|[.!?]+|$)/g) || []) {
     const part = s.trim(); if (!part) continue;
     if (m.ids(part).length <= max) { push(part); continue; }
-    for (const piece of part.split(/(?<=[,;:])\s+/)) if (m.ids(piece).length <= max) push(piece); else piece.split(" ").forEach(push);
+    for (const piece of (part.match(/[^,;:]+[,;:]*/g) || []).map((x) => x.trim()).filter(Boolean)) if (m.ids(piece).length <= max) push(piece); else piece.split(" ").forEach(push);
   }
   if (now) out.push(now);
   return out;
