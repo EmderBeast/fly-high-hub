@@ -50,6 +50,8 @@ const WIPE = [
   `DELETE FROM com_comments WHERE target IN (SELECT 'p:' || id FROM com_posts WHERE uid = ?1)`, `DELETE FROM com_sugs WHERE post IN (${posts})`,
   `DELETE FROM client_cap_parts WHERE cap_id IN (SELECT id FROM client_caps WHERE uid = ?1)`, `DELETE FROM client_media_parts WHERE id IN (SELECT id FROM client_media WHERE uid = ?1)`,
   `DELETE FROM client_link_strict WHERE code IN (SELECT code FROM client_links WHERE uid = ?1)`,
+  // Antworten und Meldungen anderer zu eigenen Szenen gehen mit den Szenen (client/scenes.js)
+  `DELETE FROM client_scene_answers WHERE scene IN (SELECT id FROM client_scenes WHERE uid = ?1)`, `DELETE FROM client_scene_flags WHERE scene IN (SELECT id FROM client_scenes WHERE uid = ?1)`,
   // Was zwei Leuten gehört
   `DELETE FROM client_chat WHERE ${room}`, `DELETE FROM client_chat_seen WHERE ${room}`, `DELETE FROM client_friends WHERE a = ?1 OR b = ?1`,
   `DELETE FROM client_blocks WHERE a = ?1 OR b = ?1`, `DELETE FROM client_duels WHERE a = ?1 OR b = ?1`, `DELETE FROM client_invites WHERE src = ?1 OR dst = ?1`,
@@ -75,6 +77,8 @@ export const OWN = {
   sessions: "created expires", items: "k t", client_tokens: "label created seen", client_links: "created",
   client_profiles: "region game_uid name cos updated seen", client_caps: "id region game_uid instance name t size", client_coach: "region game_uid instance t data",
   client_board_week: "kind region week game_uid value at", client_club_week: "region week game_uid club updated", club_review: "region week game_uid club value details",
+  client_scenes: "id created kind region club topic title body options solution why plan hidden", client_scene_answers: "scene pick at", client_scene_flags: "scene at",
+  client_club_topics: "region club week topic", client_forecasts: "mh region sim made played p10 mean p90 score",
   client_wars: "region month game_uid club week at out", client_war_clubs: "region club name at", client_badges: "data",
   client_people: "bio vis show updated hidden ban face", client_faces: "id", client_media: "id kind type size at state why", client_social: "code presence seen", client_chat: "room at body hidden", client_chat_seen: "room id",
   client_reports: "target at reason note done", client_help: "at via version lang question report findings answer ok", client_remind: "region game_uid k at title text sent", client_remind_user: "lang t seen fail",
