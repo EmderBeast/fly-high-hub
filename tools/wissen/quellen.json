@@ -4,6 +4,7 @@
     "*/models/*.json": "3D-Figuren",
     "*/anim/*.json": "Bewegungen der 3D-Figuren",
     "*/hall/*.json": "3D-Halle",
+    "client/tests/guide.json": "Hilfe der Handy-App zu offenen Tests: Skilltexte und Karten, die der Bot schon aus wiki/lib/hfh-data.js kennt",
     "peak/peak-art.js": "Bilder",
     "peak/peak-faces.js": "Bilder",
     "peak/peak-hb.js": "Bilder und Aufbau der Team-Ansicht",
