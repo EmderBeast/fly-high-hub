@@ -13,6 +13,8 @@ let fails = 0; const ok = (c, m) => { console.log((c ? 'ok   ' : 'FAIL ') + m); 
   await new Promise(k => server.listen(0, '127.0.0.1', k)); const BASE = `http://127.0.0.1:${server.address().port}`;
   const b = await chromium.launch(); const c = await b.newContext({ viewport: { width: 1360, height: 900 }, locale: 'en-US' });
   const page = await c.newPage(), errs = []; page.on('pageerror', e => errs.push(e.message)); page.on('dialog', d => d.dismiss());
+  // Ein geschlossenes Fenster nimmt kurz danach seinen Eintrag aus dem Verlauf (hub/wache.js, history.back). Fällt das Neuladen genau hinein, bricht der Browser es ab
+  const zu = () => page.waitForFunction(() => !(history.state || {}).hfhWin, null, { timeout: 20000 });
   await page.goto(BASE + '/cc/index.html'); await page.waitForTimeout(2500);
   await page.evaluate(() => { const x = document.querySelector('#advSw'); if (x && !x.classList.contains('on')) x.click(); });
   await page.getByText(/Best teams|Beste Teams/).first().click(); await page.waitForTimeout(1200);
@@ -35,7 +37,7 @@ let fails = 0; const ok = (c, m) => { console.log((c ? 'ok   ' : 'FAIL ') + m); 
   }
   await page.click('#pmodal .pm-done'); await page.waitForTimeout(300);
   // reload: the choice is saved
-  await page.reload(); await page.waitForTimeout(2500);
+  await zu(); await page.reload(); await page.waitForTimeout(2500);
   ok(await page.evaluate(() => HFH.ccApi().S.team.finishPoint === 'first' && !!HFH.ccApi().S.team.finisher), 'after a reload the choice is still there');
   ok(await page.evaluate(() => HFH.ccApi().simTeam().finishPoint === 'first'), 'the engine gets finishPoint first');
   await page.click('#sbSet'); await page.waitForTimeout(400);
@@ -56,7 +58,7 @@ let fails = 0; const ok = (c, m) => { console.log((c ? 'ok   ' : 'FAIL ') + m); 
   await page.check('#spikeWait');
   ok(await page.evaluate(()=>{const t=HFH.ccApi().simTeam();return t.concedeFirst && t.spikePlan?.id===1105 && t.spikePlan.wait}), '0:1 plan reaches engine');
   await page.click('#pmodal .pm-done');
-  await page.reload();await page.waitForTimeout(2500);
+  await zu(); await page.reload();await page.waitForTimeout(2500);
   await page.click('#sbSet');await page.waitForSelector('#spikeWait');
   ok(await page.isChecked('#spikeWait') && await page.inputValue('#spikePlan')==='1105','Tanaka plan survives reload');
   await page.click('#qsConcede');
