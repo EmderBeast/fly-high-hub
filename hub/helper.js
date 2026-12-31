@@ -108,6 +108,8 @@
     calm: t5("Ruhig", "Quiet", "Tranquilo", "Calme", "Calmo"),
     some: t5("Ab und zu", "Now and then", "A veces", "De temps en temps", "Às vezes"),
     often: t5("Oft", "Often", "A menudo", "Souvent", "Sempre"),
+    bau: t5("✨ Eigene Figur bauen", "✨ Build your own", "✨ Crea la tuya", "✨ Crée la tienne", "✨ Crie a sua"),
+    mine: t5("Eigene Figur", "My character", "Mi personaje", "Mon personnage", "Meu personagem"),
     voice: t5("Tipps vorlesen (KI-Stimme, Englisch)", "Read tips aloud (AI voice)", "Leer consejos (voz IA, inglés)", "Lire les conseils (voix IA, anglais)", "Ler dicas (voz de IA, inglês)"),
     mute: t5("Ton aus", "Mute", "Silenciar", "Couper le son", "Silenciar"),
     unmute: t5("Ton an", "Unmute", "Activar sonido", "Remettre le son", "Ativar som"),
@@ -476,14 +478,14 @@
       const outfits = SKINS[me] ? `<div class="outfits"><h4>${esc(tx(UI.outfit))}: ${esc(CHARS[me])}</h4><div class="chars">${[{ id: me }, ...skinsOf(me)].map((s) => btn("skin",
         `<img alt="" src="${img(s.id, true)}" width="56" height="56" loading="lazy"><span>${esc(s.key ? OUTFIT[s.key] : tx(UI.normal))}</span>`, s.id === cur() ? "on" : "", ` data-id="${s.id}" aria-pressed="${s.id === cur()}"`)).join("")}</div></div>` : "";
       h += `<p>${esc(tx(UI.pick))}</p><input type="search" class="find" placeholder="${esc(tx(UI.search))}" aria-label="${esc(tx(UI.search))}" autocomplete="off">`
-        + (mine() ? mine().pick() : "") + outfits + sections()
+        + btn("bau", esc(tx(UI.bau)), "bau") + (mine() ? mine().pick() : "") + outfits + sections()
         + `<p class="none" hidden>${esc(tx(UI.none))}</p>`;
       foot = btn("top", "← " + esc(tx(UI.back)), "link");
     } else if (view.v === "custom") {
       h += `<label class="own"><span>${esc(tx(UI.name))}</span><input type="text" class="name" maxlength="20" autocomplete="off" placeholder="${esc(nameOf(cur()))}" value="${esc(st.name || "")}"></label>`
         + Object.keys(PREFS).map((k) => { const title = esc(tx(UI[k])); return `<div class="hlp-opt"><h4>${title}</h4><div class="hlp-seg" role="radiogroup" aria-label="${title}">${PREFS[k].map(([v, label]) =>
           btn("pref", esc(tx(UI[label])), "", ` role="radio" data-k="${k}" data-v="${v}" aria-checked="${pref(k) === v}"`)).join("")}</div></div>`; }).join("");
-      h += btn("test", esc(tx(UI.test)), "test", pref("voice") !== "off" ? "" : " hidden") + (reader ? reader.custom() : "") + (mine() ? mine().custom() : "");
+      h += btn("test", esc(tx(UI.test)), "test", pref("voice") !== "off" ? "" : " hidden") + btn("bau", esc(tx(UI.bau)), "bau") + (reader ? reader.custom() : "") + (mine() ? mine().custom() : "");
       foot = btn("top", "← " + esc(tx(UI.back)), "link");
     } else if (view.v === "talk") {
       foot = btn("top", "← " + esc(tx(UI.back)), "link") + foot;
@@ -644,6 +646,7 @@
       return;
     }
     if (act === "test") { speak(clip("hi")); return; }
+    if (act === "bau") { builder((bau) => { setOpen(false); bau.open({ name: st.name, done(look, name) { st.name = name; st.x = "bau"; save(); wear(look); } }); }); return; }
     if (act === "read") { reader.choose(b.dataset.do); sound_(); repaint(); return; }
     if (act === "custom") { view = { v: "custom" }; needReader(); }
     else if (act === "pickchar") view = { v: "pick" };
@@ -696,10 +699,10 @@
 
   // Sprache und Abgleich vom Konto (anderes Gerät) mitbekommen
   let seenLang = lang();
-  const sync = () => { private_(); room(); const l = lang(); if (l !== seenLang) { seenLang = l; paintFig(); if (isOpen()) render(); } };
+  const sync = () => { private_(); dressUp(); room(); const l = lang(); if (l !== seenLang) { seenLang = l; paintFig(); if (isOpen()) render(); } };
   setInterval(sync, 1000);
   addEventListener("hashchange", () => setTimeout(room, 100));
-  addEventListener("storage", (e) => { if (e.key === KEY) { Object.assign(st, load()); if (!known(st.c)) st.c = "hinata"; fig.hidden = !!st.off; dress(); paintFig(); chatter(); } });
+  addEventListener("storage", (e) => { if (e.key === KEY) { Object.assign(st, load()); if (!known(st.c)) st.c = "hinata"; fig.hidden = !!st.off; dress(); paintFig(); chatter(); dressUp(); } });
 
   // Nur für das Konto des Inhabers (sagt der Server in /api/acct/me): sein Skript bringt die Extrafiguren mit. Die Sperre selbst sitzt im Server
   let own = null, owner = false;
@@ -715,13 +718,36 @@
       st, save, btn, esc, cur: () => cur(), tx, t5,
       // looks = {id: {name, url(datei), anim, …}}: die Liste ersetzen und neu zeichnen
       set(looks) {
-        for (const id in EXTRA) { delete EXTRA[id]; delete ANIM[id]; }
+        for (const id in EXTRA) if (id !== "bau") { delete EXTRA[id]; delete ANIM[id]; }
         for (const id in looks) { EXTRA[id] = looks[id]; ANIM[id] = looks[id].anim; }
         for (const u in loaded) if (u.startsWith("/api/")) delete loaded[u];
         paintFig(); if (isOpen()) render();
       }
     }); };
     document.head.appendChild(s);
+  }
+  // Eigene Figur aus Teilen (hub/helper-bau.js, gewählt mit st.x = "bau"): erst laden, wenn gebraucht
+  let bau = null, bauJob = null, worn = "";
+  function builder(then) {
+    if (bau) return then(bau);
+    if (!bauJob) bauJob = new Promise((ok, no) => {
+      const s = document.createElement("script"); s.src = "hub/helper-bau.js";
+      s.onload = () => ok(bau = window.HFHBau({ st, save, esc, tx, t5 }));
+      s.onerror = () => { bauJob = null; s.remove(); no(); };
+      document.head.appendChild(s);
+    });
+    bauJob.then(then, () => {});
+  }
+  function wear(look) {
+    worn = JSON.stringify(st.bau || {});
+    EXTRA.bau = { name: tx(UI.mine), url: look.url }; ANIM.bau = look.anim;
+    paintFig(); if (isOpen()) render();
+  }
+  // beim Start und wenn das Konto eine andere Wahl bringt
+  function dressUp() {
+    if (st.x !== "bau" || JSON.stringify(st.bau || {}) === worn) return;
+    worn = JSON.stringify(st.bau || {});
+    builder((b) => b.build(st.bau).then(wear, () => { worn = ""; }));
   }
   // „Oft“: meldet sich auch zwischendurch mit seiner Frage
   let chatterTimer = 0;
@@ -737,6 +763,7 @@
   room();
   idleAct();
   private_();
+  dressUp();
   calm.addEventListener("change", () => { walkTo(0, 0); play("idle"); });
   addEventListener("resize", () => { spot = null; delete fig.dataset.point; walkTo(0, 0); });
   const inFrame = (sel) => { try { return document.querySelector("main#main iframe.on").contentDocument.querySelector(sel); } catch (e) { return null; } };
