@@ -16,7 +16,7 @@
   'use strict';
   const P = window.POTP, PK = window.PEAK_POT || null;
   // „JP“ und „nur Global“ nach dem Release-Plan von heute: Der Merker in data.js ist vom Tag der Berechnung, neue Global-Karten standen dort noch Wochen als JP (24.12.2026)
-  P.chars.forEach(c => { const g = window.hfhInGlobal ? window.hfhInGlobal(c.id) : null; if (g != null) c.gl = g; });
+  P.chars.forEach(c => { if (c.gl0 === undefined) c.gl0 = c.gl; const g = window.hfhInGlobal ? window.hfhInGlobal(c.id) : null; if (g != null) c.gl = g; });
   const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
   const ls = { get(k, d) { try { const v = localStorage.getItem(k); return v == null ? d : v; } catch (e) { return d; } }, set(k, v) { try { localStorage.setItem(k, v); } catch (e) {} } };
   const lang = () => ls.get('hfh:lang', 'en') === 'de' ? 'de' : 'en';   // Englisch ist Standard (13.12.2026), ES/FR/PT -> Englisch
@@ -32,6 +32,13 @@
   const isTie = x => M === 'peak' ? x[1] > -Math.max(0.05, 2 * (x[2] || 0)) : x[1] > -TIE;
   const subOk = x => M === 'peak' ? x[1] > Math.max(0.03, 1.5 * (x[2] || 0)) : x[1] > 0.005;
   const unit = v => M === 'peak' ? num(v, 2) + ' ' + T('Pkt. pro Satz', 'pts per set') : num(v) + PC();
+  // Bei Gleichstand entscheidet die Rolle (25.12.2026, Regel und Daten: tools/pot/rolle.cjs). Das Empfohlene steht in seiner Liste vorne und behält seinen Abstand aus
+  // dem Test. Liegt dort etwas anderes davor, war beides gleich gut: ahead() nennt es, tieNote() sagt es dazu, mit der Rolle als Grund, wo sie entschieden hat (c.rl).
+  const ahead = list => { const l = list || [], x = l.slice(1).sort((p, q) => q[1] - p[1])[0]; return x && x[1] - l[0][1] > 0.004 ? { o: x[0], d: x[1] - l[0][1] } : null; };
+  const tieNote = (a, name, role) => { const by = M === 'peak' ? num(a.d, 2) + ' ' + T('Pkt. pro Satz', 'pts per set') : num(a.d, 2) + PC();
+    return T(`Im Test lag ${name} um ${by} vorn. Das ist kein sicherer Vorsprung${role ? ', deshalb entscheidet seine Rolle' : ': Hast du es schon, behalte es'}.`,
+      `${name} was ${by} ahead in the test. That is not a reliable lead${role ? ', so his role decides' : ': if you already have it, keep it'}.`); };
+  const byRole = (c, k) => (c.rl || []).includes(k);
 
   // ---------------------------------------------------------------- Spielbegriffe (bleiben in allen Sprachen englisch)
   const STAT = { Power: 'Power Attack', Quick: 'Quick Attack', Set: 'Set', Serve: 'Serve', Block: 'Block', Receive: 'Receive', Save: 'Save',
@@ -93,7 +100,7 @@
 
   // ---------------------------------------------------------------- Rechnen
   // the build of a card at a resonance level: no own entry = the same as R4 (like pgBuildAt in the CC guide)
-  const buildAt = (c, lv) => (lv === 'r0' && (c.b.r0 || c.b.r2)) || (lv === 'r2' && c.b.r2) || c.b.r4;   // unter R2 ohne eigenen Eintrag: wie R2–R3
+  const buildAt = (c, lv) => (lv !== 'r4' && c.b[lv]) || c.b.r4;   // ohne eigenen Eintrag wie R4: gemessen wird jede Stufe für sich (pruefen.cjs --ohne r0), genauso rechnet pgBuildAt
   // the four substats of the perfect piece (like guidePresets in the CC: the best four by gain per roll)
   const top4 = b => (b.subs || []).slice().sort((x, y) => y[1] - x[1]).slice(0, 4);
   // Nebenwerte zum Anzeigen (Emder 20.12.2026: in Peak nicht nur "fast egal", sondern trotzdem die wahrscheinlich beste Reihenfolge):
@@ -163,7 +170,7 @@
   // Peak: dieselben Karten, Aufbau aus dem Peak-Potential-Guide (nur Global, eine Fassung für jede Resonanz)
   const CHP = PK ? CH.filter(c => PK.chars[c.id]).map(c => { const p = PK.chars[c.id];
     const o = Object.assign({}, c, { r: p.r, R2: false, R4: false, pk: p, b: { r4: { s4: p.s4, two: p.b2, I: p.I, II: p.II, IV: p.IV, VI: p.VI, subs: p.subs || [] } },
-      f4: p.f4, f2: p.f2, fI: p.fI, fII: p.fII, fIV: p.fIV, fVI: p.fVI, z: [], tip: {}, x: p.x || [], t3: p.t3 ? [p.t3[0], p.t3[2], p.t3[3]] : null });
+      f4: p.f4, f2: p.f2, fI: p.fI, fII: p.fII, fIV: p.fIV, fVI: p.fVI, z: [], tip: {}, x: p.x || [], rl: p.rl || [], t3: p.t3 ? [p.t3[0], p.t3[2], p.t3[3]] : null });
     o._h = hay(o); return o; }) : [];
   const ALL = () => M === 'peak' ? CHP : CH;
   const tc = s => String(s || '').replace(/\b([A-Z][A-Z'’-]+)\b/g, w => w[0] + w.slice(1).toLowerCase());
@@ -231,10 +238,11 @@
   const gainTag = c => c.pk ? (lowGain(c.pk) ? `<span class="rs gn low">${T('Potentials: kaum messbar', 'Potentials: hardly measurable')}</span>`
     : `<span class="rs gn" title="${T('So viel bringen die Potentials dieser Karte in Peak (gegen keine Potentials).', 'What this card’s potentials bring in Peak (vs. no potentials).')}">${c.pk.g > 0 ? '+' : '−'}${num(Math.abs(c.pk.g), 2)} ${T('Pkt. pro Satz', 'pts per set')}</span>`) : '';
   const dl = v => Math.abs(v) < 0.005 ? '±0' : (v > 0 ? '+' : '−') + num(Math.abs(v), 2) + (M === 'peak' ? '' : PC());
-  // all tested options of one choice, best first; the ones inside the noise are marked as equal
-  function cmpHtml(list, label) {
+  // all tested options of one choice, the recommended one first (with its distance when something else was ahead), then best first; the ones inside the noise are marked as equal
+  function cmpHtml(list, label, role) {
     if (!list || list.length < 2) return '';
-    return `<p class="cmp">${list.map((x, i) => `<span class="${i === 0 ? 'on' : isTie(x) ? 'eq' : ''}">${esc(label(x[0]))}${i === 0 ? '' : ' ' + dl(x[1])}</span>`).join('')}</p>`;
+    const a = ahead(list);
+    return `<p class="cmp">${list.map((x, i) => `<span class="${i === 0 ? 'on' : isTie(x) ? 'eq' : ''}">${esc(label(x[0]))}${i || a ? ' ' + dl(x[1]) : ''}</span>`).join('')}</p>${a ? `<p class="small muted">${tieNote(a, esc(label(a.o)), role)}</p>` : ''}`;
   }
   const ACT = { spike: ['Spikes', 'spikes'], serve: ['Aufschläge', 'serves'], set: ['Zuspiele', 'sets'], dump: ['Setter Dumps', 'setter dumps'], receive: ['Annahmen', 'receives'], block: ['Blocks', 'blocks'], save: ['Saves', 'saves'] };
   // CC: "Warum?"-Texte des Guides (HFH.POT_WHY, 2 MB) erst laden, wenn jemand die Rechnung aufklappt
@@ -250,7 +258,7 @@
   function calcHtml(c) {
     const b = c.b.r4, W = M === 'cc' && WHY() ? WHY().chars[c.id] : null;
     const para = k => W ? W.filter(p => p[0] === k).map(p => `<p>${esc(p[de ? 1 : 2] || p[2] || '').replace(/^(II|IV|VI|I):/, '<b>$1</b>')}</p>`).join('') : '';
-    const blk = (k, title, list, label) => { const t = para(k), l = cmpHtml(list, label); return t || l ? `<div class="cb"><h4>${title}</h4>${t}${l}</div>` : ''; };
+    const blk = (k, title, list, label) => { const t = para(k), l = cmpHtml(list, label, byRole(c, k)); return t || l ? `<div class="cb"><h4>${title}</h4>${t}${l}</div>` : ''; };
     let head = '';
     if (M === 'peak') {
       const pk = c.pk;
@@ -319,11 +327,12 @@
     // 4) einzelnes Teil bewerten
     const good = T4.map(([k]) => esc(keyName(k))).join(', ');
     // 5) warum
+    const up = k => b === r4 ? ahead(c[k]) : null, a4 = up('f4'), a2 = up('f2'), aI = up('fI');   // was im Test vor dem Empfohlenen lag
     const next4 = (c.f4 || []).find(([o]) => o !== b.s4);
-    const set4Why = `${esc((SET4[b.s4] || ['', ''])[de ? 0 : 1])}${next4 && b === r4 ? ' ' + (isTie(next4) ? T(`Fast gleich gut: ${dot(esc(next4[0]))}`, `Almost as good: ${dot(esc(next4[0]))}`) : T(`Im Simulator ${unit(-next4[1])} vor ${dot(esc(next4[0]))}`, `In the simulator ${unit(-next4[1])} ahead of ${dot(esc(next4[0]))}`)) : ''}`;
-    const alt2 = b === r4 ? (c.f2 || []).filter(x => x[0] !== b.two && isTie(x) && !useless(c, x[0])).map(([o]) => twoTxt(o)) : [];
-    const mainWhy = ['II', 'IV', 'VI'].map(k => { const t = ties(c, b, k);
-      return `<li><b>${k}</b> ${t.any ? (M === 'peak' ? T('Alle Hauptwerte liegen hier im Rahmen der Messgenauigkeit, nimm, was du hast.', 'All main stats are within the measuring accuracy here, use what you have.') : T('Alle Hauptwerte liegen hier unter 0,3 % auseinander, nimm, was du hast.', 'All main stats are less than 0.3% apart here, use what you have.')) : `${esc(mainName(b[k]))}: ${statWhy(b[k])}.${t.list.length > 1 ? ' ' + T('Fast gleich gut: ', 'Almost as good: ') + dot(esc(t.list.slice(1).map(mainName).join(', '))) : ''}`}</li>`; }).join('');
+    const set4Why = `${esc((SET4[b.s4] || ['', ''])[de ? 0 : 1])}${a4 ? ' ' + tieNote(a4, esc(a4.o), byRole(c, 's4')) : next4 && b === r4 ? ' ' + (isTie(next4) ? T(`Fast gleich gut: ${dot(esc(next4[0]))}`, `Almost as good: ${dot(esc(next4[0]))}`) : T(`Im Simulator ${unit(-next4[1])} vor ${dot(esc(next4[0]))}`, `In the simulator ${unit(-next4[1])} ahead of ${dot(esc(next4[0]))}`)) : ''}`;
+    const alt2 = b === r4 ? (c.f2 || []).filter(x => x[0] !== b.two && !(a2 && a2.o === x[0]) && isTie(x) && !useless(c, x[0])).map(([o]) => twoTxt(o)) : [];
+    const mainWhy = ['II', 'IV', 'VI'].map(k => { const t = ties(c, b, k), a = up('f' + k), more = t.list.slice(1).filter(o => !(a && a.o === o));
+      return `<li><b>${k}</b> ${t.any ? (M === 'peak' ? T('Alle Hauptwerte liegen hier im Rahmen der Messgenauigkeit, nimm, was du hast.', 'All main stats are within the measuring accuracy here, use what you have.') : T('Alle Hauptwerte liegen hier unter 0,3 % auseinander, nimm, was du hast.', 'All main stats are less than 0.3% apart here, use what you have.')) : `${esc(mainName(b[k]))}: ${statWhy(b[k])}.${a ? ' ' + tieNote(a, esc(mainName(a.o)), byRole(c, k)) : ''}${more.length ? ' ' + (a ? T('Auch fast gleich gut: ', 'Also almost as good: ') : T('Fast gleich gut: ', 'Almost as good: ')) + dot(esc(more.map(mainName).join(', '))) : ''}`}</li>`; }).join('');
     const gains = (b.subs || []).slice().sort((x, y) => y[1] - x[1]).map(([k, v]) => `${esc(keyName(k))} ${v >= 0.01 ? '+' + (M === 'peak' ? num(v, 2) + ' ' + T('Pkt.', 'pts') : num(v, 2) + PC()) : '≈ 0'}`).join(' · ');
     // Tipps aller Stufen, die hier zusammengefasst sind (ohne doppelte)
     const tips = [...new Set([c.tip.all, ...gNow.lv.map(k => c.tip[k])].filter(Boolean))].map(t => `<li>${esc(t[de ? 0 : 1])}</li>`).join('');
@@ -349,8 +358,8 @@
         <ul class="why">
           <li><b>${T('Rolle', 'Role')}</b> ${esc((ROLEWHY[c.r] || ['', ''])[de ? 0 : 1])}</li>
           <li><b>${T('4er-Set', '4-set')} ${esc(b.s4)}</b> ${set4Why}</li>
-          <li><b>${T('2er-Set', '2-set')}</b> ${esc(twoTxt(b.two))}${BASIC.includes(b.two) ? ' ' + T('(auf den Grundwert)', '(on the base stat)') : ''}${alt2.length ? ' · ' + T('fast gleich gut: ', 'almost as good: ') + esc(alt2.join(', ')) : ''}</li>
-          ${mainWhy}
+          <li><b>${T('2er-Set', '2-set')}</b> ${esc(twoTxt(b.two))}${BASIC.includes(b.two) ? ' ' + T('(auf den Grundwert)', '(on the base stat)') : ''}${a2 ? '. ' + tieNote(a2, esc(twoTxt(a2.o)), byRole(c, 'two')) : ''}${alt2.length ? (a2 ? ' ' + T('Auch fast gleich gut: ', 'Also almost as good: ') : ' · ' + T('fast gleich gut: ', 'almost as good: ')) + esc(alt2.join(', ')) : ''}</li>
+          ${aI ? `<li><b>I</b> ${esc(STAT[b.I])}: ${tieNote(aI, esc(STAT[aI.o]), byRole(c, 'I'))}</li>` : ''}${mainWhy}
           <li><b>${T('Nebenwerte', 'Substats')}</b> ${T('Gewinn je Wurf im Simulator', 'gain per roll in the simulator')}: ${gains}</li>
           ${xNotes(c)}${t3Html(c)}
           ${tips}
@@ -377,6 +386,7 @@
   const memTie = x => x[1] > -Math.max(M === 'peak' ? 0.05 : TIE, 2 * (x[2] || 0));
   const MEM_ALT = () => M === 'peak' ? 0.15 : 1;   // "also good": at most this far behind the best (CC % team score, Peak points per set)
   const memMatters = d => d && d.n5 && -d.n5[0] > Math.max(M === 'peak' ? 0.05 : TIE, 2 * (d.n5[1] || 0));
+  const memGain = d => Math.max(0, Math.abs(d.n5[0]) + d.t5[0][1]);   // was die empfohlene bringt: n5 misst gegen die beste im Test, sie selbst kann knapp dahinter liegen
   const memAlts = d => d.t5.slice(1).filter(x => x[1] > -MEM_ALT() || memTie(x)).slice(0, 4);
   const memDl = v => M === 'peak' ? dl(v) + ' ' + T('Pkt.', 'pts') : dl(v);
   const ownMemOf = (c, id) => { const m = mInfo(id); return !!(m && m[1] && m[1].toUpperCase().startsWith(String(c.n).replace(/\s*\(.*$/, '').toUpperCase())); };
@@ -391,14 +401,14 @@
     set: /\bSet|toss|Basic Stats/i, dump: /\bSet|Dump|Basic Stats/i, serve: /Serve|Basic Stats/i };
   // the "why" of the best memory, from the effect and the measured numbers
   function memWhy(c, d) {
-    const b = d.t5[0], mi = mInfo(b[0]) || [], eff = mi[4] || '', second = d.t5[1];
+    const b = d.t5[0], mi = mInfo(b[0]) || [], eff = mi[4] || '', second = d.t5[1], a = ahead(d.t5);
     if (!memMatters(d)) return T(`Seine Memory macht hier kaum einen Unterschied: Ohne jede Memory ${M === 'peak' ? 'verliert sein Team nur ' + num(Math.abs(d.n5[0]), 2) + ' Pkt. pro Satz' : 'sinkt der Team-Score nur um ' + num(Math.abs(d.n5[0])) + ' %'}. Nimm irgendeine Memory seiner Position, die du schon hast. Eine neue extra für ihn lohnt sich nicht.`,
       `His memory hardly makes a difference here: without any memory ${M === 'peak' ? 'his team only loses ' + num(Math.abs(d.n5[0]), 2) + ' pts per set' : 'the team score only drops ' + num(Math.abs(d.n5[0])) + '%'}. Use any memory of his position you already have. Getting a new one just for him is not worth it.`);
     const fit = (ACTRX[c.r] || /x^/).test(eff) ? T(`Der Effekt wirkt genau auf das, was er am meisten macht: ${ACTW[c.r][0]}.`, `The effect works on exactly what he does most: ${ACTW[c.r][1]}.`)
       : /all players|your side|teammates|Morale|allies/i.test(eff) ? T('Der Effekt hilft dem ganzen Team, nicht nur ihm.', 'The effect helps the whole team, not just him.') : '';
     const own = ownMemOf(c, b[0]) ? T(' Es ist seine eigene Memory.', ' It is his own memory.') : '';
-    const gain = M === 'peak' ? T(`+${num(Math.abs(d.n5[0]), 2)} Punkte pro Satz`, `+${num(Math.abs(d.n5[0]), 2)} points per set`) : T(`+${num(Math.abs(d.n5[0]))} % Team-Score`, `+${num(Math.abs(d.n5[0]))}% team score`);
-    const vs = !second ? '' : memTie(second) ? T(` ${esc(memWho(second[0]))} ist praktisch genauso gut (${memDl(second[1])}): Hast du sie schon, behalte sie.`, ` ${esc(memWho(second[0]))} is practically as good (${memDl(second[1])}): if you already have it, keep it.`)
+    const gain = M === 'peak' ? T(`+${num(memGain(d), 2)} Punkte pro Satz`, `+${num(memGain(d), 2)} points per set`) : T(`+${num(memGain(d))} % Team-Score`, `+${num(memGain(d))}% team score`);
+    const vs = a ? ` ${tieNote(a, esc(memWho(a.o)), true)} ${T(`Hast du ${esc(memWho(a.o))} schon, behalte sie.`, `If you already have ${esc(memWho(a.o))}, keep it.`)}` : !second ? '' : memTie(second) ? T(` ${esc(memWho(second[0]))} ist praktisch genauso gut (${memDl(second[1])}): Hast du sie schon, behalte sie.`, ` ${esc(memWho(second[0]))} is practically as good (${memDl(second[1])}): if you already have it, keep it.`)
       : T(` Die nächstbeste, ${esc(memWho(second[0]))}, liegt ${memDl(-second[1]).replace('+', '')} dahinter.`, ` The next best, ${esc(memWho(second[0]))}, is ${memDl(-second[1]).replace('+', '')} behind.`);
     return `${fit ? fit + ' ' : ''}${T(`Im Simulator bringt sie ${gain} gegenüber keiner Memory.`, `In the simulator it gives ${gain} compared with no memory.`)}${own}${vs}`;
   }
@@ -420,7 +430,7 @@
     const b = d.t5[0], mi = mInfo(b[0]) || ['', '', '', '', '', ''], alts = memAlts(d), t1 = memT1(d), worn = id => (d.w && d.w[id] || []).map(x => tc(x)).join(', ');
     const kind = M === 'peak' ? (d.k === 'meta' ? T('Getestet im besten Peak-Meta-Team, das ihn spielt (Angriff und/oder Abwehr).', 'Tested in the best Peak meta team that plays him (attack and/or defense).') : T('Kein Meta-Team spielt ihn, deshalb auf dem Platz seiner Position im besten Team getestet.', 'No meta team plays him, so he was tested on his position’s spot in the best team.'))
       : d.k === 'own' ? T('Getestet in seinem eigenen Bestteam (gegen Receive, Power, Quick und Block).', 'Tested in his own best team (against Receive, Power, Quick and Block).') : T('In seinem eigenen Bestteam spielt er kaum selbst den Ball, deshalb in einer festen Test-Rolle getestet.', 'In his own best team he hardly plays the ball himself, so he was tested in a fixed test role.');
-    const row = (x, i) => `<tr${i && !memTie(x) && x[1] < -MEM_ALT() ? ' class="meh"' : ''}><td><img src="${memImg(x[0])}" alt="" loading="lazy" decoding="async" onerror="this.remove()"></td><td><b>${esc(memWho(x[0]))}</b>${jpTag(x[0])} <span class="rb">${esc((mInfo(x[0]) || [])[2] || '')}</span><small class="blk">${esc((mInfo(x[0]) || [''])[0])}${d.w && d.w[x[0]] ? ' · ' + T('trägt im Team schon: ', 'already worn in the team by: ') + esc(worn(x[0])) : ''}</small></td><td class="dl">${i ? (memTie(x) ? '≈ ' + memDl(x[1]) : memDl(x[1])) : T('beste', 'best')}</td></tr>`;
+    const row = (x, i) => `<tr${i && !memTie(x) && x[1] < -MEM_ALT() ? ' class="meh"' : ''}><td><img src="${memImg(x[0])}" alt="" loading="lazy" decoding="async" onerror="this.remove()"></td><td><b>${esc(memWho(x[0]))}</b>${jpTag(x[0])} <span class="rb">${esc((mInfo(x[0]) || [])[2] || '')}</span><small class="blk">${esc((mInfo(x[0]) || [''])[0])}${d.w && d.w[x[0]] ? ' · ' + T('trägt im Team schon: ', 'already worn in the team by: ') + esc(worn(x[0])) : ''}</small></td><td class="dl">${i ? (memTie(x) ? '≈ ' + memDl(x[1]) : memDl(x[1])) : x[1] < -0.004 ? T('passt zur Rolle', 'fits his role') : T('beste', 'best')}</td></tr>`;
     const tbl = list => `<table class="t mt">${list.map(row).join('')}</table>`;
     const noMem = d.n5 ? `<p class="small muted">${T('Ohne Memory', 'No memory')}: ${memDl(d.n5[0])} ${T('gegenüber der besten', 'vs. the best')}.</p>` : '';
     return `<section class="box wide mem"><h3>${T('3. Memory', '3. Memory')}</h3>
@@ -447,7 +457,7 @@
   function ogMem(c, d, pk) {
       const bm = d.t5[0], mi = mInfo(bm[0]) || ['', '', '', '', '', ''], matters = memMatters(d), alts = memAlts(d), eff = mi[4] || '';
       const fit = (ACTRX[c.r] || /x^/).test(eff) ? `Boosts what he does most: ${ACTW[c.r][1]}.` : /all players|your side|teammates|Morale|allies/i.test(eff) ? 'Helps the whole team, not just him.' : '';
-      const gain = M === 'peak' ? `+${num(Math.abs(d.n5[0]), 2)} pts per set` : `+${num(Math.abs(d.n5[0]))}% team score`;
+      const gain = M === 'peak' ? `+${num(memGain(d), 2)} pts per set` : `+${num(memGain(d))}% team score`;
       const why = pk ? `Any memory works in Peak (no memory: ${+pk ? 'only −' + pk + ' pts per set' : 'no measurable loss'}), so here is the best one from Club Contest: ${fit} ${gain} there.` : matters ? `${fit} ${gain} vs. no memory in the simulator.` : `His memory barely changes the result (no memory: only ${memDl(d.n5[0])}). Keep any ${c.pos} memory you already have.`;
       return `<div class="om-best"><img src="${memImg(bm[0])}" alt=""><div class="om-tag">${pk ? 'Best memory · Club Contest' : matters ? 'Best memory · Tier 5' : 'Any memory works'}</div></div>
         <p class="om-n">${matters ? '' : '<small>e.g. </small>'}<b>${esc(memWho(bm[0]))}</b> <span class="rb">${esc(mi[2])}</span></p>
@@ -455,6 +465,12 @@
         <p class="om-w"><b>Why:</b> ${esc(why.trim())}</p>
         ${matters && d.t1 && d.t1.length ? `<p class="om-a"><b>Best at Tier 1:</b> ${memT1(d) ? esc(memWho(memT1(d)[0])) : esc(memWho(bm[0])) + ' <small>(same)</small>'}</p>` : ''}
         ${matters && alts.length ? `<p class="om-a"><b>Also good if you have it:</b> ${alts.slice(0, pk ? 2 : 3).map(x => `${esc(memWho(x[0]))} <small>${memTie(x) ? '≈ same' : memDl(x[1])}</small>`).join(' · ')}</p>` : ''}`;
+  }
+  // noch nicht in Global: der Tag, an dem sie dort erscheint, sonst „JP“. Aus dem festen Merker in data.js und dem Release-Plan, damit ein Bild nicht am nächsten Tag veraltet ist
+  function ogWhen(c) {
+    if (c.gl0) return '';
+    const r = ((window.HFH_REL || {}).chars || []).find(x => x.id === c.id), m = /^(\d{4})-(\d\d)-(\d\d)/.exec(r && r.gl || '');
+    return `<span class="jp">${m ? `Global ${+m[3]} ${['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'][m[2] - 1]} ${m[1]}` : 'JP'}</span>`;
   }
   function ogHtml(c) {
     const b = c.b.r4, two = (P.groups[b.two] || []).filter(s => s !== b.s4), d = memOf(c);
@@ -467,7 +483,7 @@
     return `<div class="ogc r-${c.rar.toLowerCase()}">
       <div class="oa"><img src="${img}" alt=""></div>
       <div class="ob">
-        <div class="ot"><span class="omode">${M === 'peak' ? 'Peak Challenge build' : 'Club Contest build'}</span>${c.gl ? '' : '<span class="jp">JP</span>'}</div>
+        <div class="ot"><span class="omode">${M === 'peak' ? 'Peak Challenge build' : 'Club Contest build'}</span>${ogWhen(c)}</div>
         <h1>${esc(tc(c.n))}</h1>
         <p class="osub">${c.v ? esc(c.v) + ' · ' : ''}<span class="rb">${c.rar}</span> ${c.pos} · ${esc(ROLE[c.r][1])}</p>
         <h2>Potentials${low ? ' <small>(hardly measurable in Peak)</small>' : ''}</h2>
@@ -511,6 +527,7 @@
       <li>${T('<b>Nebenwerte:</b> Bis +12 hat jedes Teil 4 Nebenwerte und 8 Würfe (4 zum Start, dann je einer auf +3, +6, +9 und +12). Ein Wurf gibt immer genau gleich viel:', '<b>Substats:</b> by +12 every piece has 4 substats and 8 rolls (4 at the start, then one each on +3, +6, +9 and +12). A roll always gives exactly the same:')}
         ${T('Grundwert', 'basic stat')} % +${num(P.sub.pct)}${PC()}, ${T('Grundwert flach', 'basic stat flat')} +${P.sub.flat}, ${ex.map(([a, b2]) => `${STAT[a]}/${STAT[b2]} +${num(P.sub[a])}${PC()}`).join(', ')}.</li>
       ${six}
+      <li>${T('<b>Bei Gleichstand entscheidet die Rolle.</b> Liegt im Test etwas vorn, das nicht zur Rolle der Karte passt, und etwas Passendes ist gleich gut, empfiehlt die Seite das Passende, zum Beispiel Set bei einem Zuspieler. In der Karte steht dann dabei, was im Test wie weit vorn lag. Ist etwas messbar besser, bleibt es dabei.', '<b>In a tie the role decides.</b> If something that does not fit the card’s role was ahead in the test and something fitting is equally good, the page recommends the fitting one, for example Set for a setter. The card then says what was ahead in the test and by how much. If something is measurably better, it stays.')}</li>
       <li>${T('<b>„egal“</b> heißt: Alle Möglichkeiten liegen im Simulator weniger als 0,3 % auseinander.', '<b>“any”</b> means: all options are less than 0.3% apart in the simulator.')}</li>
       ${M === 'peak' && PK ? `<li>${T('<b>Was Potentials in Peak im Schnitt bringen</b>, in Punkten pro Satz (in Klammern: Zahl der Karten):', '<b>What potentials bring in Peak on average</b>, in points per set (in brackets: number of cards):')} ${roleAvg().map(([r, v, n]) => `${esc((ROLE[r] || [r, r])[de ? 0 : 1])} ${v > 0 ? '+' : '−'}${num(Math.abs(v), 2)} (${n})`).join(' · ')}. ${T('Bei Angreifern entscheiden Potentials am meisten. Bei Zuspielern, Aufschlägern und den meisten Annahme-Spielern ändern die eigenen Potentials das Ergebnis kaum, dort ist die Wahl des Sets fast egal.', 'Potentials matter most for attackers. For setters, servers and most receivers their own potentials hardly change the result, so the choice of set barely matters there.')}</li>` : ''}
       ${M === 'peak' ? `<li>${T('<b>Peak:</b> Die Zahlen sind Punkte pro Satz (Satz bis 5). Ein Satz ist kurz, deshalb zählt alles im Rahmen der Messgenauigkeit als „fast gleich“ oder „egal“.', '<b>Peak:</b> the numbers are points per set (set to 5). A set is short, so anything within the measuring accuracy counts as “almost as good” or “any”.')}</li>`
@@ -530,6 +547,7 @@
     document.body.dataset.pm = M;
     $$('.snav [data-tab]').forEach(b => { if ((b.dataset.tab === 'perfect-peak') === (M === 'peak')) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current'); });
     $('#howB').innerHTML = howHtml();
+    if (window.HFHRating && $('#rat')) { const x = HFHRating.html(M, de); $('#rat').hidden = !x; $('#ratT').textContent = HFHRating.title(de); $('#ratB').innerHTML = x; }   // was niedrigere Stufen kosten (pot/rating.js)
     $('#foot').innerHTML = M === 'peak' && PK ? (PK.method ? T(`Grundlage: Potential-Guide der Peak-Seite (Stand ${esc(PK.date)}, Engine ${esc(PK.ver)}). Jede Karte im besten Angriffs- und im besten Verteidigungs-Team ihrer Region, das sie wirklich spielt (gegen die Top 5 der Gegenseite). Spielt sie kein Meta-Team (oder nur als Starter-Trick), auf dem Platz ihrer Position im besten Team. SP, UR und SSR je ${PK.seeds.hi} Matches pro Variante, sonst ${PK.seeds.lo}. Von Emder für den Fly High Hub.`,
       `Based on the Peak page’s potential guide (as of ${esc(PK.date)}, engine ${esc(PK.ver)}). Every card in the best attack and the best defense team of its region that really plays it (against the other side’s top 5). If no meta team plays it (or only as a starter trick), on its position’s spot in the best team. SP, UR and SSR ${PK.seeds.hi} matches per option, others ${PK.seeds.lo}. By Emder for the Fly High Hub.`)
       : T(`Grundlage: Potential-Guide der Peak-Seite (Stand ${esc(PK.date)}, Engine ${esc(PK.ver)}). Jede Karte auf dem Platz ihrer Position im besten Global-Meta-Team, halb als Herausforderer gegen die Top 5 Verteidigungen, halb als Verteidigung gegen die Top 5 Angriffe; SP, UR und SSR je ${PK.seeds.hi} Matches pro Variante, sonst ${PK.seeds.lo}. Von Emder für den Fly High Hub.`,

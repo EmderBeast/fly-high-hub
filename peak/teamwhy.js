@@ -74,7 +74,9 @@ HFH.teamWhy = function (team, o) {
     const g = PP && PP[p.id];
     if (g && g.f4 && g.f4.length) { const best = g.f4[0][0], me = g.f4.find(x => x[0] === q.set4);
       if (best === q.set4) meas = de ? 'Im Potential-Guide gemessen: auch dort das beste 4er-Set.' : 'Measured in the potential guide: also the best 4-set there.';
-      else if (me) { const d = Math.round(me[1] * 100) / 100, near = Math.abs(me[1]) <= Math.max(0.1, 2 * (me[2] || 0));
+      // the guide's first option was not ahead in the test: a tie, there his role may have decided (tools/pot/rolle.cjs)
+      else if (me && me[1] >= g.f4[0][1]) meas = de ? `Im Potential-Guide gemessen genauso gut wie ${esc(best)}, das der Guide ${(g.rl || []).includes('s4') ? 'wegen seiner Rolle ' : ''}empfiehlt.` : `Measured in the potential guide just as good as ${esc(best)}, which the guide recommends${(g.rl || []).includes('s4') ? ' because of his role' : ''}.`;
+      else if (me) { const v = me[1] - g.f4[0][1], d = Math.round(v * 100) / 100, near = Math.abs(v) <= Math.max(0.1, 2 * (me[2] || 0));
         meas = de ? `Im Potential-Guide gemessen ist ${esc(best)} am besten; ${esc(q.set4)} liegt ${fmt(Math.abs(d), de).replace("+", "")} Punkte pro Satz dahinter${near ? ', das ist fast gleich (Messgenauigkeit)' : ''}. Das Meta-Team nutzt es trotzdem, weil es im ganzen Team gesucht wurde.`
           : `Measured in the potential guide ${esc(best)} is best; ${esc(q.set4)} is ${fmt(Math.abs(d), de).replace("+", "")} points per set behind${near ? ', which is about equal (measuring accuracy)' : ''}. The meta team still uses it because it was searched with the whole team.`; }
       else meas = de ? `Im Potential-Guide ist ${esc(best)} das beste 4er-Set.` : `In the potential guide ${esc(best)} is the best 4-set.`; }

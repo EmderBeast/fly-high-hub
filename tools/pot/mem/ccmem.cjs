@@ -68,7 +68,7 @@ const key = v => v ? v.id + ':' + v.lv : 'none';
         const pick = new Set(['none', key(r.cur)]);
         for (const lv of [5, 1]) r.vars.map((v, i) => ({v, i})).filter(x => x.v && x.v.lv === lv).sort((p, q) => st1.m[q.i] - st1.m[p.i]).slice(0, TOP).forEach(x => { pick.add(x.v.id + ':5'); pick.add(x.v.id + ':1'); });
         const vars2 = r.vars.filter(v => pick.has(key(v)));
-        const s2 = await page.evaluate(async ({id, few, role, pot, vars, N2}) => { const info = MEMT.contexts(id, few, role, pot); return MEMT.play(id, info, vars, N2); }, {id: c.id, few, role: c.r, pot: potOf(c), vars: vars2, N2});
+        const s2 = await page.evaluate(async ({id, few, role, pot, vars, N2}) => { const info = MEMT.contexts(id, few, role, pot); return MEMT.play(id, info, vars, N2); }, {id: c.id, few, role: c.r, pot: potOf(c), vars: vars2, N2}), eng = await page.evaluate(() => HFH.VERSION);
         const ref2 = Math.max(0, vars2.findIndex(v => key(v) === key(r.cur)));
         const baseM2 = s2[ref2].map(ctx => ctx.reduce((x, y) => x + y, 0) / ctx.length);
         const st2 = stats(s2, baseM2);
@@ -76,7 +76,7 @@ const key = v => v ? v.id + ':' + v.lv : 'none';
         const best = lv => vars2.map((v, i) => ({v, i})).filter(x => x.v && x.v.lv === lv).sort((p, q) => st2.m[q.i] - st2.m[p.i]);
         const tier = lv => { const L = best(lv); if (!L.length) return []; const top = L[0].i; return L.map(x => [x.v.id, r1(st2.m[x.i] - st2.m[top]), r1(x.i === top ? 0 : st2.se(x.i, top))]); };
         const noneI = vars2.findIndex(v => !v), b5 = best(5)[0], b1 = best(1)[0];
-        out[c.id] = {id: c.id, n: c.n, v: c.v, kind: r.kind, reg: r.reg, specs: r.specs, cur: r.cur, N: [N1, N2], t5: tier(5), t1: tier(1),
+        out[c.id] = {id: c.id, n: c.n, v: c.v, kind: r.kind, eng, reg: r.reg, specs: r.specs, cur: r.cur, N: [N1, N2], t5: tier(5), t1: tier(1),
           none5: b5 ? [r1(st2.m[noneI] - st2.m[b5.i]), r1(st2.se(noneI, b5.i))] : null, none1: b1 ? [r1(st2.m[noneI] - st2.m[b1.i]), r1(st2.se(noneI, b1.i))] : null,
           worn: r.worn, r1: r.vars.filter(Boolean).map((v, i) => [v.id, v.lv, r1(st1.m[i + 1] - Math.max(...st1.m))])};
       } catch (e) { out[c.id] = {id: c.id, n: c.n, error: String(e.message || e).slice(0, 300)}; }

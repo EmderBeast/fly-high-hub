@@ -102,7 +102,8 @@ const isOwn = (mid, id) => mems.get(mid).name.split(": ").slice(1).join(": ").to
 function pageTest(id, k) {
   const m = MODE[k], d = MD[k][id]; if (!d) return [];
   const worn = (x) => d.w && d.w[x[0]] ? `, already worn there by ${d.w[x[0]].map(charName).join(" and ")}` : "";
-  const row = (x, i) => memName(x[0]) + (i ? ` ${tied(x, m) ? "≈ " : ""}${m.val(x[1])} (±${Math.max(k === "c" ? 0.1 : 0.01, 2 * x[2]).toFixed(k === "c" ? 1 : 2)})` : " (best)") + worn(x);
+  // steht vorne eine, die im Test nicht vorne lag, war es ein Gleichstand und seine Rolle entschied (tools/pot/rolle.cjs)
+  const row = (x, i) => memName(x[0]) + (!i && x[1] < -0.004 ? ` (recommended because it fits his role, ${m.val(x[1])} in the test, a tie)` : i ? ` ${tied(x, m) ? "≈ " : ""}${m.val(x[1])} (±${Math.max(k === "c" ? 0.1 : 0.01, 2 * x[2]).toFixed(k === "c" ? 1 : 2)})` : " (best)") + worn(x);
   const best = d.t5[0], b = memName(best[0]), equal = d.t5.slice(1).filter((x) => tied(x, m)), low = d.t1[0], bestAt1 = d.t1.find((x) => x[0] === best[0]);
   const how = `${d.k === "own" || d.k === "meta" ? m.own : m.other} Only his memory changes; every memory of his position from SR up was tried (Global cards with Global memories only).`;
   const page = `Page: #${m.page}/potentials/${id}, part 3 (simulator ${m.ver}, ${MD.date}).`;

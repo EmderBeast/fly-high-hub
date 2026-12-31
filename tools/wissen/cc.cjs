@@ -151,16 +151,18 @@ How often and what for: play as often as you like. Your best score of the day op
   const st = (k) => STAT[k] || k || "any";
   const build = (b) => {
     const two = (P.groups[b.two] || []).find((x) => x !== b.s4), subs = (b.subs || []).filter((x) => x[1] > 0.01).map((x) => st(x[0])).join(" > ");
-    return `4x ${b.s4} + 2x ${two || b.s4} (any other ${b.two} set works the same) · main stats: I ${st(b.I)}, II ${st(b.II)}, IV ${st(b.IV)}, VI ${st(b.VI)}${subs ? ` · substats in order of value: ${subs}` : ""}`;
+    return `4x ${b.s4} + 2x ${two || b.s4} (any other ${b.two} set works the same) · main stats: I ${st(b.I)}, II ${st(b.II)}, IV ${st(b.IV)}, VI ${st(b.VI)}${subs ? ` · substats in order of value: ${subs}` : " · substats: none makes a measurable difference"}`;
   };
-  const alts = (list, label) => (list && list.length > 1 ? `${label} ${list.slice(1).map(([k, v]) => `${st(k)} ${v > 0 ? "+" : ""}${v} %`).join(", ")}` : "");
+  // gegen das Empfohlene gerechnet; lag etwas anderes davor, war es kein sicherer Vorsprung und seine Rolle entschied (tools/pot/rolle.cjs)
+  const alts = (p, list, label, slot) => (list && list.length > 1 ? `${label} ${list.slice(1).map(([k, v]) => [st(k), +(v - list[0][1]).toFixed(2)]).map(([k, v]) => `${k} ${v > 0 ? "+" : ""}${v} %${v > 0 ? ` (no reliable lead${(p.rl || []).includes(slot) ? ", so his role decides" : ""})` : ""}`).join(", ")}` : "");
   for (const p of P.chars) {
     const L = [`Best CC potentials of ${nm(p.id)} (${p.rar} ${p.pos}; CC potential guide of the Fly High Hub, ${P.date}, simulator ${P.ver}, all pieces +12, page #cc/potentials/${p.id}):`,
       `- From R4: ${build(p.b.r4)}`];
     if (p.b.r2) L.push(`- With R2 or R3 only: ${build(p.b.r2)}`);
     if (p.b.r0) L.push(`- Below R2: ${build(p.b.r0)}`);
+    if (!p.b.r2 !== !p.b.r0) L.push(`- ${p.b.r2 ? "Below R2" : "With R2 or R3 only"}: the same build as from R4.`);
     if (!p.b.r2 && !p.b.r0) L.push("- The same build is best at lower resonance too.");
-    const other = [alts(p.f4, "other 4-sets:"), alts(p.f2, "other 2-set groups:"), alts(p.fII, "slot II:"), alts(p.fIV, "slot IV:"), alts(p.fVI, "slot VI:")].filter(Boolean);
+    const other = [alts(p, p.f4, "other 4-sets:", "s4"), alts(p, p.f2, "other 2-set groups:", "two"), alts(p, p.fII, "slot II:", "II"), alts(p, p.fIV, "slot IV:", "IV"), alts(p, p.fVI, "slot VI:", "VI")].filter(Boolean);
     if (other.length) L.push(`- What another choice costs (his own value): ${other.join("; ")}.`);
     if ((p.x || []).includes("aw")) L.push("- Awareness brings him nothing.");
     if ((p.x || []).includes("rf")) L.push("- Reflex brings him nothing.");

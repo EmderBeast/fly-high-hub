@@ -24,7 +24,11 @@ module.exports = (ROOT) => {
   const coach = (lv, level, pas) => H.coachRating({ id: 1, lv, level, pas });
   const team = [...Object.values(best.slots), best.libero], players = team.reduce((a, p) => a + rate(p), 0), cheers = H.cheerRating(H.cheerTeam(H.cheerMax()), best);
   const bond = H.bondRating(best).list.map((b) => b.pts);
-  return { chunks: [{ kind: "rating", title: "What gives how much rating (player rating and team rating)", max: 5000,
+  // Was weniger als das Maximum im Match kostet, gemessen von tools/pot/rating.cjs (dieselbe Tabelle steht auf den Seiten Potentials und Resonance)
+  const w = {}; new Function("window", fs.readFileSync(path.join(ROOT, "pot", "rating-data.js"), "utf8"))(w);
+  const R = w.HFH_RATING, sg = (v) => (v > 0 ? "+" : "") + v, WHAT = { p9: "potentials at +9 instead of +12", p6: "potentials at +6 instead of +12", m1: "memories at Tier 1 instead of 5", ssr: "the best SSR memory instead of SP or UR", r4: "resonance 4 instead of 6", r2: "resonance 2 instead of 6" };
+  const kostet = Object.keys(WHAT).map((k) => `${WHAT[k]}: rating ${sg(R.cc.rows[k][0])} %, CC score ${sg(R.cc.rows[k][1])} % (${sg(R.cc.rows[k][2])} to ${sg(R.cc.rows[k][3])} depending on the team), Peak win rate ${sg(R.peak.atk.rows[k][1])} points attacking and ${sg(R.peak.def.rows[k][1])} defending`).join("; ");
+  return { chunks: [{ kind: "rating", title: "What gives how much rating (player rating and team rating)", max: 6000,
     keys: "rating team rating player rating ovr power level overall how to increase raise higher more what gives points per level memory potentials skills resonance coach cheers collection bonds school bonus bewertung stärke kampfkraft erhöhen steigern bekommen wie viel bringt gibt zählt berechnet formel",
     text: [`How the rating adds up, from the formula of the game client (the simulator uses the same one; simulator ${H.VERSION}). Averages, rounded to 10. Team rating = the 7 players of the lineup (6 starters + libero) + coach + cheers + school bonus + bonds. The bench does not count.`,
       `- The card itself, level 80, all skills maxed, no memory, no potentials: ${RAR.map((r) => `${r} ${n(full[r])}`).join(", ")}.`,
@@ -36,5 +40,6 @@ module.exports = (ROOT) => {
       `- Cheers: about +${n(cheers)} for the whole team with everything maxed.`,
       `- Bonds: only +${n(Math.min(...bond))} per active bond at 5 stars (a few big ones up to about five times as much). School bonus: 4 or more players of one school in the lineup.`,
       `Example: the best Global CC team against Receive, everything maxed: players ${n(players)}, coach ${n(H.coachRating(best.coach))}, cheers ${n(cheers)}, bonds ${n(H.bondRating(best).total)}.`,
+      `- What lower levels cost when ALL players have them, the same best teams in the same matches (simulator ${R.ver}, ${R.date}; table on the pages #cc/potentials and #cc/resonance): ${kostet}.`,
       `What a rating is good for: it does not change the points in Club Contest. In Peak it only counts for Quick Win (115 % of the opponent's team rating). So never swap in a card only because the number goes up.`].join("\n") }] };
 };

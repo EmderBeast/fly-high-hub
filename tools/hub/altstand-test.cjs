@@ -113,8 +113,9 @@ const server = http.createServer((q, r) => {
     await Promise.all([[ME.cc.best.b_g_r.s[0], 1], [nurPeak, 0]].filter(([id]) => id).map(async ([id, cc]) => { const [p, zu] = await seite(`/wiki/index.html#player-${id}`, "en"); await p.waitForSelector(".wk-st"); const t = await p.evaluate(() => (document.querySelector(".wk-st .hint2") || {}).textContent || ""); await zu();
       const da = [cc && cc_ && `Club Contest: ${cc_}`, STAERKE.p.gl[id] && pk_ && `Peak: ${pk_}`].filter(Boolean).join(", ");
       ok(da ? t.includes(`Measured before the new simulator rules (${da}).`) : !/new simulator rules/.test(t), `Spielerseite ${id}, „Wie gut ist er?“: „${t.trim()}“`); })); };
-  await Promise.all([club(), peak(), mich(), start(), spieler()]);
-  console.log("     jetzt so, als wäre alles neu gemessen"); regeln = "1.0.0"; await Promise.all([club(), peak(), mich()]); regeln = G.RULES;
+  const resonanz = () => Promise.all(["cc", "peak"].map(async m => { const [p, zu] = await seite(`/reso/index.html#${m}`, "en"); await p.waitForSelector("#list .card"); pruefe(`Resonance (${m})`, await hinweis(p, "#modeNote"), box("reso/data.js").RESO.ver); await zu(); }));
+  await Promise.all([club(), peak(), mich(), start(), spieler(), resonanz()]);
+  console.log("     jetzt so, als wäre alles neu gemessen"); regeln = "1.0.0"; await Promise.all([club(), peak(), mich(), resonanz()]); regeln = G.RULES;
 
   // 5. die Regeln-Seite: Zeile je Schalter, und die englische Fassung ist nicht die deutsche
   const zeilen = async lang => { const [p, zu] = await seite("/cc/index.html", lang); await p.waitForFunction(() => window.HFH && HFH.ccApi && HFH.ccApi().S); await p.evaluate(() => { HFH.ccApi().S.tab = "rules"; HFH.ccApi().renderAll(); }); await p.waitForSelector("[data-rule]", { state: "attached" }); await p.waitForTimeout(400);

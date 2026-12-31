@@ -114,12 +114,13 @@ for (const e of TIER.list) {
 
 // ---------- Peak-Potential-Guide ----------
 if (POT) for (const [id, p] of Object.entries(POT.chars || {})) {
-  const alts = (arr, label) => { if (!arr || arr.length < 2) return ""; const near = arr.slice(1).filter((o) => Math.abs(o[1]) <= Math.max(0.03, 2 * (o[2] || 0))); return near.length ? ` ${label} just as good within the noise: ${near.map((o) => o[0]).join(", ")}.` : ""; };
+  const alts = (arr, label, slot) => { if (!arr || arr.length < 2) return ""; const near = arr.slice(1).filter((o) => Math.abs(o[1]) <= Math.max(0.03, 2 * (o[2] || 0))); const up = arr.slice(1).filter((o) => o[1] - arr[0][1] > 0.004).sort((a, b) => b[1] - a[1])[0];   // lag etwas anderes davor, war es ein Gleichstand; rl nennt die Plätze, auf denen dann die Rolle entschied (tools/pot/rolle.cjs)
+    return (near.length ? ` ${label} just as good within the noise: ${near.map((o) => o[0]).join(", ")}.` : "") + (up ? ` (${up[0]} was ${(up[1] - arr[0][1]).toFixed(2)} ahead there, no reliable lead${(p.rl || []).includes(slot) ? ", so his role decides" : ""}.)` : ""); };
   const subs = (p.subs || []).map((s) => s[0]).join(" > ");
   add("peak-pot", +id, `Peak potentials: ${nm(+id)}`, [
     `Peak Challenge potential guide of the Fly High Hub (${POT.date}, engine ${POT.ver}) for ${nm(+id)}: the best potential build in Peak matches (not Club Contest).`,
     `4-set ${p.s4}, 2-set ${p.s2}${p.b2 && p.b2 !== p.s2 ? " (2-set stat " + p.b2 + ")" : ""}. Main stats: I ${p.I || "-"}, II ${p.II || "-"}, IV ${p.IV || "-"}, VI ${p.VI || "-"}.${subs ? " Substats in this order: " + subs + "." : ""}`,
-    `Role in the test: ${p.r}. Gain of the best build: ${pts(p.g)} points per set (± ${(+p.gs).toFixed(2)}).` + alts(p.f4, "4-set:") + alts(p.f2, "2-set:") + alts(p.fII, "Slot II:") + alts(p.fIV, "Slot IV:") + alts(p.fVI, "Slot VI:"),
+    `Role in the test: ${p.r}. Gain of the best build: ${pts(p.g)} points per set (± ${(+p.gs).toFixed(2)}).` + alts(p.f4, "4-set:", "s4") + alts(p.f2, "2-set:", "two") + alts(p.fII, "Slot II:", "II") + alts(p.fIV, "Slot IV:", "IV") + alts(p.fVI, "Slot VI:", "VI"),
     `How it was made: the character takes his position in the best Global meta team, half the matches as challenger against the top 5 Global defenses, half as defense against the top 5 Global attack teams; value = point difference per set, same seeds for every build (${POT.seeds ? POT.seeds.hi + " matches for SP/UR/SSR, " + POT.seeds.lo + " for the rest" : ""}).`,
   ].join("\n"), "peak potential potentials build set substats");
   chunks.at(-1).build = { s4: p.s4, s2: p.s2, I: p.I, II: p.II, IV: p.IV, VI: p.VI, subs: (p.subs || []).map((x) => x[0]) };
