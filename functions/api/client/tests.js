@@ -20,7 +20,8 @@
 // Je Konto, Server und Eintrag höchstens einmal. Behauptungen ohne Mitschnitt geben nichts (nur Emder kann von Hand vergeben).
 //
 // Öffentlich:
-//   GET  /api/client/tests?server=gl        → {srv, need, n:{key: Matches aus Uploads}, p:{key: Belege, die auf die Prüfung warten}}
+//   GET  /api/client/tests?server=gl        → {srv, need, n:{key: Matches aus Uploads}, p:{key: Belege, die auf die Prüfung warten},
+//                                             hold:{key: 1} genug Aufnahmen, noch nicht entscheidbar}
 //     (bestätigte, aber vom Prüfer nie belegte Einträge: n so, dass base + n = need - 1, siehe reopened())
 //   GET  /api/client/tests?summary=1        → {servers:[{id, total, done, part}], testers, credits}
 // Mit Client-Token (Authorization: Bearer …) oder Hub-Sitzung (Cookie):
@@ -433,11 +434,23 @@ export async function allCounts(db, L) {
   for (const r of (await db.prepare(`SELECT srv, k, n FROM st_items`).all()).results || []) if (by[r.srv]) by[r.srv][r.k] = r.n;
   return by;
 }
-// wartende Belege je Eintrag
-export async function waiting(db, srv) {
-  const rs = await db.prepare(`SELECT k, COUNT(*) AS n FROM st_proofs WHERE st = 'p' AND srv = ? GROUP BY k`).bind(srv).all();
-  const n = {}; for (const r of rs.results || []) n[r.k] = r.n;
-  return n;
+// Wartende Belege je Eintrag (p). stuck = Einträge mit mindestens HOLD Belegen, die der Prüfer gesehen und nicht entschieden hat.
+// "Nur Marker" zählt dabei nicht mit: die Wirkung kam nicht vor, ein neues Match kann sie zeigen. Beides in einem Durchgang (Lesezeilen).
+const HOLD = 5;
+export async function pending(db, srv) {
+  const rs = await db.prepare(`SELECT k, COUNT(*) AS n, SUM(why != '' AND why NOT GLOB '[0-9]* marker*') AS u FROM st_proofs WHERE st = 'p' AND srv = ? GROUP BY k`).bind(srv).all();
+  const p = {}, stuck = []; for (const r of rs.results || []) { p[r.k] = r.n; if (r.u >= HOLD) stuck.push(r.k); }
+  return { p, stuck };
+}
+export const waiting = async (db, srv) => (await pending(db, srv)).p;
+// Genug Aufnahmen, noch nicht entscheidbar (31.12.2026): offen, viele unklare Belege und noch nie einer angenommen. Noch ein Match bringt
+// dort vermutlich nichts, Seite, Client und App stellen den Test nach unten. Ändert weder Zählung noch Punkte.
+export async function holding(db, L, srv, n, stuck) {
+  const s = L.srv.get(srv), out = {}, ask = stuck.filter(k => L.by.has(k) && baseOf(L.by.get(k), s) + (n[k] || 0) < L.need);
+  if (!ask.length) return out;
+  const rs = await db.prepare(`SELECT value AS k FROM json_each(?2) c WHERE NOT EXISTS (SELECT 1 FROM st_proofs y WHERE y.st = 'y' AND y.srv = ?1 AND y.k = c.value)`).bind(srv, JSON.stringify(ask)).all();
+  for (const r of rs.results || []) out[r.k] = 1;
+  return out;
 }
 export async function summary(db, L) {
   const today = day(), by = await allCounts(db, L), again = await reopenedAll(db, L, by);
@@ -476,7 +489,7 @@ async function stored(db, key, make) {
   return ready(body, tag);
 }
 // FORM erhöhen, wenn sich der Aufbau einer dieser Antworten ändert: Sonst käme nach dem Veröffentlichen bis zu 30 Minuten lang noch der alte Text
-const FORM = 1, cached = (req, db, L, name, make) => { const key = `${FORM}|${name}|${day()}|${L.id}`; return M.reply(req, db, key, () => stored(db, key, make)); };
+const FORM = 2, cached = (req, db, L, name, make) => { const key = `${FORM}|${name}|${day()}|${L.id}`; return M.reply(req, db, key, () => stored(db, key, make)); };
 const data = async (db, key, make) => JSON.parse((await M.get(db, key, () => stored(db, key, make))).body);
 
 export async function onRequest({ request: req, env }) {
@@ -496,7 +509,10 @@ export async function onRequest({ request: req, env }) {
       }
       const srv = q.get("server") || "gl";
       if (!L.srv.has(srv)) return err("server");
-      return await cached(req, db, L, "srv:" + srv, async () => ({ srv, need: L.need, n: await openCounts(db, L, srv), p: await waiting(db, srv) }));
+      return await cached(req, db, L, "srv:" + srv, async () => {
+        const n = await openCounts(db, L, srv), w = await pending(db, srv);
+        return { srv, need: L.need, n, p: w.p, hold: await holding(db, L, srv, n, w.stuck) };
+      });
     }
     if (req.method === "POST") {
       const uid = await tokenUid(req, db); if (!uid) return err("token", 401);
