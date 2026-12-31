@@ -5,7 +5,7 @@ import { fakeD1 } from "./d1.mjs";
 import http from "node:http";
 import { onRequest as help, cleanReport } from "../../functions/api/client/help.js";
 import { onRequest as botHelp } from "../../functions/api/bot/help.js";
-import { scrubText, scrubReport, checkReport, verCmp } from "../../chat-api/clienthelp.js";
+import { scrubText, scrubReport, checkReport, startCrash, verCmp } from "../../chat-api/clienthelp.js";
 
 const LIVE = process.argv.includes("--live");
 const { db, raw } = fakeD1({ slow: false });
@@ -169,6 +169,14 @@ ok((await bot("GET", "?discord=" + DID)).j.version === "1.2.28", "Bot-Antworten 
 ok((await bot("GET", "?discord=111111111111111111")).j.error === "not_linked", "Bot: fremde Person ohne /link nichts");
 raw.prepare(`INSERT INTO bot_links VALUES (?, 1, 0, 0)`).run("d222222222222222222");
 ok((await bot("GET", "?discord=222222222222222222")).s === 404, "Bot: gelinkt, aber kein Bericht -> 404");
+// Startfehler in 1.2.78 bis 1.2.81: feste Antwort, auch ohne /link und ohne KI
+for (const q of ["my hfh client closes right after i open it, what can i do?", "HFH client doesn't open anymore", "the client won't start after the update", "client crashes on startup", "Der Client öffnet sich nicht", "mein hfh client startet nicht mehr", "Client stürzt beim Start ab", "der client geht sofort wieder zu"]) {
+  const n = seen.length, x = await bot("POST", "", { discord: "111111111111111111", question: q });
+  ok(x.s === 200 && /1\.2\.78 to 1\.2\.81/.test(x.j.answer) && /client\/download/.test(x.j.answer) && seen.length === n, "Bot: Startfehler, feste Antwort: " + q);
+}
+for (const q of ["why does My list not start?", "the overlay does not open", "LDPlayer does not start", "my points are missing", "the app closes when i open it", "Das Spiel startet nicht", "how do I open the client settings"]) ok(!startCrash(q), "Bot: kein Startfehler: " + q);
+ok(!startCrash("client doesn't open", "1.2.82") && startCrash("client doesn't open", "1.2.81"), "Bot: ab 1.2.82 wieder die KI");
+ok((await bot("POST", "", { discord: "111111111111111111", question: "where are my points" })).j.error === "not_linked", "Bot: andere Frage ohne /link bleibt not_linked");
 
 if (LIVE) { console.log("\n--- echte Antwort (leer, de) ---\n" + (await call("u", berro)).j.answer); console.log("\n--- echte Antwort (en Frage) ---\n" + (await call("u", { ...berro, question: "Start in My list does nothing, why?" })).j.answer); }
 srv.close();
