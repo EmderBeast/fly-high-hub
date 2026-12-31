@@ -1,4 +1,4 @@
-/* Hub-Helfer (31.12.2026): eine Chibi-Figur aus dem Spiel, unten rechts. Sie fragt, wobei man Hilfe braucht, und führt
+/* Hub-Helfer (31.12.2026): eine Figur aus dem Spiel (Chibi; für Saeko, Alisa, Kanoka, Yuki und Yui gibt es im Spiel keins), unten rechts. Sie fragt, wobei man Hilfe braucht, und führt
    Schritt für Schritt auf der Seite dorthin (Adresse öffnen, Stelle umranden, kurz erklären). Ohne KI-Aufrufe; freie Fragen
    gehen an den vorhandenen Chat "Frag den Bot" (chat/chat.js). Figur und An/Aus liegen in "hfh:helper".
    Die Apps laufen in Rahmen gleicher Herkunft: gesucht wird im sichtbaren Rahmen, gezeichnet wird in der Hülle.
@@ -7,7 +7,8 @@
   "use strict";
   const KEY = "hfh:helper";
   // Reihenfolge = Auswahl. Neue Figur: Bild hub/helper/<id>.webp (ganze Figur, 320 px hoch) + <id>-head.webp (120 px), hier eintragen.
-  const CHARS = { hinata: "Hinata", kageyama: "Kageyama", kenma: "Kenma", ushijima: "Ushijima", yachi: "Hitoka Yachi", kiyoko: "Kiyoko Shimizu" };
+  const CHARS = { hinata: "Hinata", kageyama: "Kageyama", kenma: "Kenma", ushijima: "Ushijima", yachi: "Hitoka Yachi", kiyoko: "Kiyoko Shimizu",
+    saeko: "Saeko Tanaka", alisa: "Alisa Haiba", kanoka: "Kanoka Amani", yuki: "Yuki Shirofuku", yui: "Yui Michimiya" };
   const LANGS = ["de", "en", "es", "fr", "pt"];
   const t5 = (de, en, es, fr, pt) => ({ de, en, es, fr, pt });
 

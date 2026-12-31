@@ -22,10 +22,10 @@
 #hlpbox .list > * { display:block; min-height:40px; padding:8px 10px; text-align:left; text-decoration:none; background:var(--h-card-hi); border:1px solid var(--h-line-hi); border-radius:10px; line-height:1.35; }
 #hlpbox .list > *:hover { border-color:var(--h-sel); }
 #hlpbox .list > .chat { background:none; }
-#hlpbox .chars { display:grid; grid-template-columns:repeat(3, 1fr); gap:6px; }
+#hlpbox .chars { display:grid; grid-template-columns:repeat(4, 1fr); gap:6px; }
 #hlpbox .chars button { display:flex; flex-direction:column; align-items:center; gap:4px; padding:8px 2px; background:var(--h-card-hi); border:2px solid transparent; border-radius:12px; font-size:var(--h-t-xs); line-height:1.25; text-align:center; }
 #hlpbox .chars button.on { border-color:var(--h-sel); background:var(--h-sel-soft); }
-#hlpbox .chars img { width:64px; height:64px; }
+#hlpbox .chars img { width:56px; height:56px; }
 #hlpbox footer { display:flex; flex-wrap:wrap; align-items:center; justify-content:flex-end; gap:6px; padding:8px 12px; border-top:1px solid var(--h-line); }
 #hlpbox footer .link { min-height:34px; padding:0 4px; border:0; background:none; color:var(--h-dim); font-size:var(--h-t-s); text-decoration:underline; }
 #hlpbox footer .link:first-child { margin-right:auto; }
