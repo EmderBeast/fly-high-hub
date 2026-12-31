@@ -20,13 +20,18 @@ const check = (ok, what) => { if (!ok) { bad++; console.log('FAIL ' + what); } }
     await c.addInitScript(() => { try { if (!sessionStorage.getItem('t')) { sessionStorage.setItem('t', '1'); localStorage.setItem('hfh:lang', 'de'); localStorage.setItem('hfh-tools-diamanten-v1-tut', '1'); } } catch (e) {} });
     let atSpot = 0;
     const p = await c.newPage(); const errs = []; p.on('pageerror', (e) => errs.push(e.message));
-    // Auf der Startseite kommt die Figur erst mit der ersten Berührung (index.html), hier direkt geholt
+    // Die Figur steht auch auf der Startseite von selbst da, ohne Berührung
     const da = () => p.waitForFunction(() => { if (window.hfhHilfe) window.hfhHilfe(); return window.HFHHelper; });
     await p.goto(BASE + '/#wiki/home'); await p.waitForTimeout(1500);
-    check(await p.evaluate(() => !window.HFHHelper), `${w}: helper loads before the first touch`);
-    await (await p.waitForSelector('#panel-wiki')).click({ position: { x: 5, y: 200 } });
-    check(await p.waitForFunction(() => window.HFHHelper, null, { timeout: 8000 }).then(() => true, () => false), `${w}: helper missing after the first touch`);
+    check(await p.locator('#hlpvor').isVisible(), `${w}: figure missing without a touch`);
     await da();
+    check(await p.waitForFunction(() => !document.getElementById('hlpvor') && !document.querySelector('#hlp').hidden, null, { timeout: 8000 }).then(() => true, () => false), `${w}: still picture not replaced`);
+    // Tipp auf die Figur öffnet den Chat, dort oben stehen die Führungen
+    await p.click('#hlp'); check(await p.locator('#hfhchat.open').isVisible() && await p.locator('#hlpbox').isHidden(), `${w}: figure does not open the chat`);
+    check(await p.locator('#hlp').isVisible() === (w > 700), `${w}: figure next to the open chat`);
+    if (w > 700) check(await p.evaluate(() => document.querySelector('#hfhchat').getBoundingClientRect().right <= document.querySelector('#hlp').getBoundingClientRect().left + 8), `${w}: chat covers the figure`);
+    await p.click('#hfhchat .guides'); check(await p.locator('#hlpbox').isVisible() && await p.locator('#hfhchat.open').count() === 0, `${w}: guides not reachable from the chat`);
+    await p.click(w > 700 ? '#hlp' : '#hlpbox .x'); check(await p.locator('#hlpbox').isHidden(), `${w}: guides do not close`);
     for (const f of Object.keys(await p.evaluate(() => HFHHelper.chars))) {
       for (const n of [f, f + '-head']) check(fs.existsSync(path.join(ROOT, 'hub/helper', n + '.webp')), 'image ' + n);
     }
@@ -35,11 +40,14 @@ const check = (ok, what) => { if (!ok) { bad++; console.log('FAIL ' + what); } }
     for (const [name, fw, frames] of strips) {
       const size = await p.evaluate((u) => new Promise((ok) => { const i = new Image(); i.onload = () => ok([i.width, i.height]); i.onerror = () => ok(null); i.src = u; }), BASE + '/hub/helper/' + name + '.webp');
       check(size && size[0] === fw * frames && size[1] === 240, `strip ${name}: ${size}`);
+      // abgeschnitten? Kein Bild darf den Rand seiner Zelle berühren (unten stehen die Füße auf der Kante)
+      const cut = await p.evaluate(([u, fw]) => new Promise((ok) => { const i = new Image(); i.onload = () => { const c = document.createElement('canvas'); c.width = i.width; c.height = i.height; const g = c.getContext('2d'); g.drawImage(i, 0, 0); const d = g.getImageData(0, 0, c.width, c.height).data; let n = 0; for (let y = 0; y < c.height; y++) for (let x = 0; x < c.width; x++) if ((y === 0 || x % fw === 0 || x % fw === fw - 1) && d[(y * c.width + x) * 4 + 3] > 60) n++; ok(n); }; i.src = u; }), [BASE + '/hub/helper/' + name + '.webp', fw]);
+      check(cut < 3, `strip ${name}: figure touches the cell edge (${cut})`);
     }
     // Bewegung: Bildstreifen läuft
     check(await p.waitForFunction(() => { const s = document.querySelector('#hlp .spr'); return !s.hidden && s.getAnimations().length > 0; }, null, { timeout: 8000 }).then(() => true, () => false), `${w}: figure is not animated`);
     // Figur wechseln bleibt gespeichert
-    await p.click('#hlp'); await p.click('[data-act=pickchar]');
+    await p.evaluate(() => HFHHelper.open()); await p.click('[data-act=pickchar]');
     // Suche in der Auswahl
     const shown = () => p.locator('#hlpbox [data-act=char]:visible').count();
     const all = await shown();

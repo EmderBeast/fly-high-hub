@@ -8,7 +8,7 @@
    huggingface.co/kyutai/tts-voices: 3973, Haku, 4b70), auch wenn die Seite eine andere Sprache zeigt.
    Wer einen englischen Satz ändert, muss seine Datei neu erzeugen.
    Bewegung: die Chibis spielen Bildstreifen aus dem Spiel (ANIM, MORE), die übrigen werden per CSS bewegt. In einer Führung
-   läuft die Figur neben die umrandete Stelle und zeigt darauf, sonst hüpft sie ab und zu oder geht ein paar Schritte.
+   läuft die Figur neben die umrandete Stelle und zeigt darauf, sonst hüpft sie ab und zu bleibt aber in ihrer Ecke. Ein Tipp auf die Figur öffnet den Chat, die Führungen stehen dort unter 💡.
    Bei "Bewegung reduzieren" steht alles still.
    Die Apps laufen in Rahmen gleicher Herkunft: gesucht wird im sichtbaren Rahmen, gezeichnet wird in der Hülle.
    Prüfung: node tools/hub/helper-test.cjs */
@@ -40,16 +40,16 @@
   // SP-Outfits aus den Spieldateien, Name wie die Karte: Bilder hub/helper/<id>-<kurz>*.webp. "kurz=Breite je Bild"
   const OUTFIT = { sakura: "Sakura", after: "After-School", beach: "Blazing Beach", fireworks: "Fireworks Festival", sports: "Sports Festival",
     festival: "School Festival", cleanup: "Cleanup", winterbreak: "Winter Break", winter: "Winter Sports", termend: "Term-End", jazz: "Jazz", flag: "School Flag" };
-  const SKINS = { shirabu: "beach=128", kita: "fireworks=125", akaashi: "beach=153", futakuchi: "after=126", osamu: "winterbreak=129", atsumu: "winterbreak=131", kunimi: "sports=124", kenma: "termend=140 sakura=152", kuroo: "fireworks=137 flag=136", hanamaki: "beach=131", koganegawa: "sports=148", lev: "termend=171", sugawara: "after=142", suna: "fireworks=159", oikawa: "festival=256", bokuto: "beach=134", ushijima: "festival=132 beach=131", aone: "beach=137 after=137", hinata: "jazz=174 sakura=174", yamamoto: "sakura=119", tendo: "winterbreak=143", tanaka: "sakura=130", nishinoya: "after=131 jazz=131", hoshiumi: "winter=138", iwaizumi: "festival=183", yaku: "fireworks=135", ginjima: "cleanup=218", kageyama: "jazz=132", tsukishima: "fireworks=137", daichi: "flag=137", terushima: "fireworks=138", hirugami: "winter=134" };
+  const SKINS = { shirabu: "beach=194", kita: "fireworks=188", akaashi: "beach=200", futakuchi: "after=150", osamu: "winterbreak=188", atsumu: "winterbreak=188", kunimi: "sports=188", kenma: "termend=196 sakura=198", kuroo: "fireworks=210 flag=212", hanamaki: "beach=184", koganegawa: "sports=202", lev: "termend=188", sugawara: "after=194", suna: "fireworks=204", oikawa: "festival=192", bokuto: "beach=206", ushijima: "festival=190 beach=188", aone: "beach=202 after=200", hinata: "jazz=200 sakura=200", yamamoto: "sakura=178", tendo: "winterbreak=208", tanaka: "sakura=196", nishinoya: "after=204 jazz=204", hoshiumi: "winter=216", iwaizumi: "festival=218", yaku: "fireworks=190", ginjima: "cleanup=196", kageyama: "jazz=192", tsukishima: "fireworks=204", daichi: "flag=206", terushima: "fireworks=204", hirugami: "winter=200" };
   const CHARS = {}, FULL = {}, SCHOOL = {};
   for (const [, list] of SCHOOLS) for (const e of list.split(",")) { const [id, name, full] = e.split(":"); CHARS[id] = name; FULL[id] = full || name; }
   for (const [school, list] of SCHOOLS) for (const e of list.split(",")) SCHOOL[e.split(":")[0]] = school;
   // Bildstreifen hub/helper/<id>-<name>.webp: alle Bilder nebeneinander, 240 px hoch, w px je Bild. [Bilder, Sekunden]
   const A = [24, 2], W = [12, 1], J = [17, 1.4];
-  const ANIM = { hinata: { w: 142, idle: A, walk: W, jump: J }, kageyama: { w: 132, idle: A, walk: W, jump: J }, kenma: { w: 145, idle: A, walk: W, jump: J },
-    ushijima: { w: 132, idle: A, walk: W, jump: J }, yachi: { w: 159, idle: [20, 1.67], walk: W }, kiyoko: { w: 132, idle: A, walk: W } };
+  const ANIM = { hinata: { w: 196, idle: A, walk: W, jump: J }, kageyama: { w: 194, idle: A, walk: W, jump: J }, kenma: { w: 198, idle: A, walk: W, jump: J },
+    ushijima: { w: 190, idle: A, walk: W, jump: J }, yachi: { w: 196, idle: [20, 1.67], walk: W }, kiyoko: { w: 132, idle: A, walk: W } };
   // alle übrigen Figuren: [w, idle Bilder, Sekunden, walk Bilder, Sekunden, jump Bilder, Sekunden]; 0 = gibt es nicht
-  const MORE = { daichi:[137,16,2,10,1,14,1.4], sugawara:[142,16,2,10,1,14,1.4], asahi:[121,16,2,10,1,14,1.4], nishinoya:[129,16,2,10,1,14,1.4], tanaka:[131,16,2,10,1,14,1.4], ennoshita:[121,16,2,10,1,14,1.4], kinoshita:[138,16,2,10,1,14,1.4], narita:[132,16,2,10,1,14,1.4], tsukishima:[137,16,2,10,1,14,1.4], yamaguchi:[131,16,2,10,1,14,1.4], kuroo:[136,16,2,10,1,14,1.4], kai:[125,16,2,10,1,14,1.4], yaku:[132,16,2,10,1,14,1.4], yamamoto:[119,16,2,10,1,14,1.4], fukunaga:[132,16,2,10,1,14,1.4], inuoka:[141,16,2,10,1,14,1.4], teshiro:[129,16,2,10,1,14,1.4], lev:[171,16,2,10,1,14,1.4], shibayama:[130,16,2,10,1,14,1.4], oikawa:[153,16,2,10,1,14,1.4], matsukawa:[172,16,2,10,1,14,1.4], hanamaki:[135,16,2,10,1,14,1.4], iwaizumi:[137,16,2,10,1,14,1.4], yahaba:[124,16,2,10,1,14,1.4], watari:[127,16,2,10,1,14,1.4], kindaichi:[100,16,2,10,1,14,1.4], kunimi:[124,16,2,10,1,14,1.4], kyotani:[128,16,2,10,1,14,1.4], kamasaki:[133,16,2,10,1,14,1.4], moniwa:[140,16,2,10,1,14,1.4], sasaya:[134,16,2,10,1,14,1.4], futakuchi:[127,16,2,10,1,14,1.4], aone:[137,16,2,10,1,14,1.4], fukiage:[134,16,2,10,1,14,1.4], obara:[130,16,2,10,1,14,1.4], sakunami:[136,16,2,10,1,14,1.4], koganegawa:[148,16,2,10,1,14,1.4], semi:[144,16,2,10,1,14,1.4], ohira:[128,16,2,10,1,14,1.4], tendo:[143,16,2,10,1,14,1.4], goshiki:[185,16,2,10,1,14,1.4], shirabu:[128,16,2,10,1,14,1.4], kawanishi:[132,16,2,10,1,14,1.4], yamagata:[127,16,2,10,1,14,1.4], washio:[137,16,2,10,1,14,1.4], sarukui:[139,16,2,10,1,14,1.4], bokuto:[134,16,2,10,1,14,1.4], akaashi:[153,16,2,10,1,14,1.4], konoha:[131,16,2,10,1,14,1.4], komi:[131,16,2,10,1,14,1.4], onaga:[133,16,2,10,1,14,1.4], kita:[125,16,2,10,1,14,1.4], omimi:[125,16,2,10,1,14,1.4], aran:[130,16,2,10,1,14,1.4], ginjima:[128,16,2,10,1,14,1.4], atsumu:[131,16,2,10,1,14,1.4], suna:[158,16,2,10,1,14,1.4], osamu:[129,16,2,10,1,14,1.4], kosaku:[126,16,2,10,1,14,1.4], riseki:[118,16,2,10,1,14,1.4], akagi:[128,16,2,10,1,14,1.4], hoshiumi:[138,16,2,10,1,14,1.4], hirugami:[133,16,2,10,1,14,1.4], sakusa:[139,16,2,10,1,14,1.4], komori:[133,16,2,10,1,14,1.4], terushima:[138,16,2,10,1,14,1.4], bobata:[125,16,2,10,1,14,1.4], futamata:[135,16,2,10,1,14,1.4], higashiyama:[136,16,2,10,1,14,1.4], izaka:[129,16,2,10,1,14,1.4], numajiri:[132,16,2,10,1,14,1.4], tsuchiyu:[130,16,2,10,1,14,1.4], komaki:[137,16,2,10,1,14,1.4], chaya:[135,16,2,10,1,14,1.4], ikejiri:[141,16,2,10,1,14,1.4], tamagawa:[141,16,2,10,1,14,1.4], haga:[139,16,2,10,1,14,1.4], shibuya:[132,16,2,10,1,14,1.4], sakurai:[156,16,2,10,1,14,1.4], suzuki:[136,16,2,10,1,14,1.4], kawashima:[131,16,2,10,1,14,1.4], mori:[153,16,2,10,1,14,1.4], sekimukai:[128,16,2,10,1,14,1.4], izumi:[137,16,2,10,1,14,1.4], hashikami:[131,16,2,10,1,14,1.4], oritsume:[139,16,2,10,1,14,1.4], tashiro:[127,16,2,10,1,14,1.4], toobetsu:[143,16,2,10,1,14,1.4], nakashima:[129,16,2,10,1,14,1.4], hyakuzawa:[124,16,2,10,1,14,1.4] };
+  const MORE = { daichi:[206,16,2,10,1,14,1.4], sugawara:[194,16,2,10,1,14,1.4], asahi:[188,16,2,10,1,14,1.4], nishinoya:[202,16,2,10,1,14,1.4], tanaka:[196,16,2,10,1,14,1.4], ennoshita:[180,16,2,10,1,14,1.4], kinoshita:[196,16,2,10,1,14,1.4], narita:[194,16,2,10,1,14,1.4], tsukishima:[204,16,2,10,1,14,1.4], yamaguchi:[172,16,2,10,1,14,1.4], kuroo:[212,16,2,10,1,14,1.4], kai:[190,16,2,10,1,14,1.4], yaku:[198,16,2,10,1,14,1.4], yamamoto:[178,16,2,10,1,14,1.4], fukunaga:[194,16,2,10,1,14,1.4], inuoka:[208,16,2,10,1,14,1.4], teshiro:[192,16,2,10,1,14,1.4], lev:[188,16,2,10,1,14,1.4], shibayama:[192,16,2,10,1,14,1.4], oikawa:[208,16,2,10,1,14,1.4], matsukawa:[196,16,2,10,1,14,1.4], hanamaki:[188,16,2,10,1,14,1.4], iwaizumi:[206,16,2,10,1,14,1.4], yahaba:[184,16,2,10,1,14,1.4], watari:[190,16,2,10,1,14,1.4], kindaichi:[168,16,2,10,1,14,1.4], kunimi:[188,16,2,10,1,14,1.4], kyotani:[190,16,2,10,1,14,1.4], kamasaki:[194,16,2,10,1,14,1.4], moniwa:[212,16,2,10,1,14,1.4], sasaya:[208,16,2,10,1,14,1.4], futakuchi:[192,16,2,10,1,14,1.4], aone:[202,16,2,10,1,14,1.4], fukiage:[194,16,2,10,1,14,1.4], obara:[192,16,2,10,1,14,1.4], sakunami:[184,16,2,10,1,14,1.4], koganegawa:[204,16,2,10,1,14,1.4], semi:[194,16,2,10,1,14,1.4], ohira:[196,16,2,10,1,14,1.4], tendo:[208,16,2,10,1,14,1.4], goshiki:[188,16,2,10,1,14,1.4], shirabu:[194,16,2,10,1,14,1.4], kawanishi:[190,16,2,10,1,14,1.4], yamagata:[198,16,2,10,1,14,1.4], washio:[220,16,2,10,1,14,1.4], sarukui:[196,16,2,10,1,14,1.4], bokuto:[206,16,2,10,1,14,1.4], akaashi:[200,16,2,10,1,14,1.4], konoha:[192,16,2,10,1,14,1.4], komi:[208,16,2,10,1,14,1.4], onaga:[200,16,2,10,1,14,1.4], kita:[188,16,2,10,1,14,1.4], omimi:[190,16,2,10,1,14,1.4], aran:[196,16,2,10,1,14,1.4], ginjima:[194,16,2,10,1,14,1.4], atsumu:[188,16,2,10,1,14,1.4], suna:[204,16,2,10,1,14,1.4], osamu:[188,16,2,10,1,14,1.4], kosaku:[196,16,2,10,1,14,1.4], riseki:[182,16,2,10,1,14,1.4], akagi:[196,16,2,10,1,14,1.4], hoshiumi:[214,16,2,10,1,14,1.4], hirugami:[198,16,2,10,1,14,1.4], sakusa:[194,16,2,10,1,14,1.4], komori:[176,16,2,10,1,14,1.4], terushima:[204,16,2,10,1,14,1.4], bobata:[178,16,2,10,1,14,1.4], futamata:[184,16,2,10,1,14,1.4], higashiyama:[202,16,2,10,1,14,1.4], izaka:[196,16,2,10,1,14,1.4], numajiri:[198,16,2,10,1,14,1.4], tsuchiyu:[196,16,2,10,1,14,1.4], komaki:[198,16,2,10,1,14,1.4], chaya:[204,16,2,10,1,14,1.4], ikejiri:[196,16,2,10,1,14,1.4], tamagawa:[188,16,2,10,1,14,1.4], haga:[192,16,2,10,1,14,1.4], shibuya:[196,16,2,10,1,14,1.4], sakurai:[206,16,2,10,1,14,1.4], suzuki:[196,16,2,10,1,14,1.4], kawashima:[194,16,2,10,1,14,1.4], mori:[184,16,2,10,1,14,1.4], sekimukai:[198,16,2,10,1,14,1.4], izumi:[208,16,2,10,1,14,1.4], hashikami:[194,16,2,10,1,14,1.4], oritsume:[204,16,2,10,1,14,1.4], tashiro:[200,16,2,10,1,14,1.4], toobetsu:[202,16,2,10,1,14,1.4], nakashima:[192,16,2,10,1,14,1.4], hyakuzawa:[190,16,2,10,1,14,1.4] };
   for (const id in MORE) { const [w, ...n] = MORE[id]; const a = ANIM[id] = { w }; ["idle", "walk", "jump"].forEach((k, i) => { if (n[2 * i]) a[k] = [n[2 * i], n[2 * i + 1]]; }); }
   const skinsOf = (id) => (SKINS[id] ? SKINS[id].split(" ").map((s) => { const [k, w] = s.split("="); return { key: k, id: id + "-" + k, w: +w }; }) : []);
   for (const id in SKINS) for (const s of skinsOf(id)) ANIM[s.id] = { w: s.w, idle: [16, 2], walk: [10, 1], jump: [14, 1.4] };
@@ -262,6 +262,7 @@
 
   const css = document.createElement("link"); css.rel = "stylesheet"; css.href = "hub/helper.css"; document.head.appendChild(css);
   const make = (tag, id, html) => { const e = document.createElement(tag); e.id = id; if (html) e.innerHTML = html; document.body.appendChild(e); return e; };
+  const vor = document.getElementById("hlpvor"); if (vor) vor.remove();   // Standbild aus index.html
   const fig = make("button", "hlp", '<span class="m"><span class="f"><img alt="" width="74" height="110"><i class="spr"></i></span></span>');
   fig.type = "button"; fig.setAttribute("aria-controls", "hlpbox"); fig.setAttribute("aria-expanded", "false");
   const box = make("section", "hlpbox"); box.setAttribute("role", "dialog"); box.hidden = true;
@@ -280,7 +281,7 @@
   const calm = matchMedia("(prefers-reduced-motion: reduce)");
   const moveEl = fig.querySelector(".m"), flipEl = fig.querySelector(".f"), still = fig.querySelector("img"), spr = fig.querySelector(".spr");
   const loaded = {};
-  let pos = { x: 0, y: 0 }, mode = "idle", player = null, walkTimer = 0, actTimer = 0;
+  let over = 0, pos = { x: 0, y: 0 }, mode = "idle", player = null, walkTimer = 0, actTimer = 0;
   function strip(id, name) {
     const url = "hub/helper/" + id + "-" + name + ".webp";
     if (!loaded[url]) { const i = new Image(); loaded[url] = { i, ok: false }; i.onload = () => { loaded[url].ok = true; if (st.c === id) play(mode); }; i.src = url; }
@@ -317,6 +318,9 @@
     spr.hidden = !url; still.hidden = !!url;
     if (!url) return;
     const h = fig.clientHeight || 110, w = a.w * h / 240;
+    // Bilder sind breiter als der Knopf (Arme beim Springen): so weit vom Fensterrand wegrücken, dass nichts abgeschnitten wird
+    over = Math.max(0, (w - (fig.clientWidth || 74)) / 2);
+    document.body.style.setProperty("--hlp-over", Math.ceil(over) + "px");
     Object.assign(spr.style, { width: w + "px", height: h + "px", backgroundImage: `url("${url}")`, backgroundSize: (w * clip[0]) + "px " + h + "px" });
     player = spr.animate([{ backgroundPositionX: "0px" }, { backgroundPositionX: (-w * clip[0]) + "px" }],
       { duration: clip[1] * 1000, iterations: name === "jump" ? 1 : Infinity, easing: `steps(${clip[0]})` });
@@ -354,7 +358,7 @@
     const clamp = (v, lo, hi) => Math.min(Math.max(v, lo), Math.max(lo, hi));
     const by = clamp(y2 - h, 56, innerHeight - h - 4), bx = clamp((x1 + x2) / 2 - w / 2, 4, innerWidth - w - 4);
     const free = [["r", x1 - w - gap, by], ["l", x2 + gap, by], ["u", bx, y2 + gap], ["d", bx, y1 - h - gap]].find(([, x, y]) =>
-      x >= 4 && x + w <= innerWidth - 4 && y >= 52 && y + h <= innerHeight - 4 &&
+      x >= 4 + over && x + w <= innerWidth - 4 - over && y >= 52 && y + h <= innerHeight - 4 &&
       (box.hidden || x + w < br.left || x > br.right || y + h < br.top || y > br.bottom));
     if (!free) { home(); return; }
     const [point, x, y] = free;
@@ -369,9 +373,7 @@
     actTimer = setTimeout(() => {
       idleAct();
       if (document.hidden || calm.matches || pref("lively") === "calm" || fig.hidden || !box.hidden || mode !== "idle" || pos.x || pos.y) return;
-      if (Math.random() < 0.45) return hop();
-      const far = (onLeft() ? 1 : -1) * (innerWidth <= 700 ? 40 + Math.random() * 60 : 80 + Math.random() * 160);
-      walkTo(Math.round(far), 0, () => { hop(); walkTimer = setTimeout(() => walkTo(0, 0, () => face(false)), 2200); });
+      hop();   // sie bleibt in ihrer Ecke und läuft nur in einer Führung los
     }, pref("lively") === "often" ? 3500 + Math.random() * 4000 : 7000 + Math.random() * 9000);
   }
 
@@ -518,7 +520,12 @@
   }
 
   // ---------- Bedienung ----------
-  fig.addEventListener("click", () => { setOpen(!isOpen()); if (isOpen()) speakView(); });
+  // Tipp auf die Figur: Chat auf oder zu. Läuft eine Führung oder ist ihr Fenster offen, gilt der Tipp diesem Fenster.
+  fig.addEventListener("click", () => {
+    const c = document.querySelector(".chatbtn");
+    if (isOpen() || !c) { setOpen(!isOpen()); if (isOpen()) speakView(); return; }
+    hint.hidden = true; hop(); c.click();
+  });
   // Suche in der Auswahl: jedes Wort muss im Namen oder in der Schule vorkommen
   box.addEventListener("input", (e) => {
     if (e.target.classList.contains("name")) { st.name = e.target.value; save(); box.querySelector("header b").textContent = myName(); box.setAttribute("aria-label", myName()); return; }
@@ -623,5 +630,14 @@
     setTimeout(() => { if (!isOpen() && !st.off) say(say1("hi"), 8000); }, 2500);
   }
   hint.addEventListener("click", () => { if (!st.off) { setOpen(true); speakView(); } });
+  // Die Führungen stehen oben im Chat (ein Tipp auf die Figur öffnet ihn); der Knopf kommt von hier, damit die Startseite leicht bleibt
+  const guides = document.createElement("button"), head = document.querySelector("#hfhchat header");
+  if (head) {
+    guides.type = "button"; guides.className = "guides";
+    const label = () => { guides.textContent = tx(t5("💡 Zeig mir", "💡 Show me", "💡 Guíame", "💡 Montre-moi", "💡 Me mostre")); };
+    label(); setInterval(label, 1000);
+    head.insertBefore(guides, head.querySelector(".clr"));
+    guides.addEventListener("click", () => { head.querySelector(".x").click(); setOpen(true); speakView(); });
+  }
   window.HFHHelper = { open: () => { setOff(false); setOpen(true); }, setOff, chars: CHARS, anim: ANIM, tours: TOURS };
 })();

@@ -47,10 +47,10 @@ try { (function (u, h) { if (u.theme === "light") h.setAttribute("data-hub-theme
 <main id="main"><h1 id="pgH1" class="vh">Fly High Hub: wiki, team simulators and tier lists for Haikyu!! Fly High</h1><div id="load" class="on"><div class="sk" aria-hidden="true"><b class="sk-h"></b><b class="sk-l"></b><span class="sk-row"><b></b><b></b><b></b><b></b></span><b class="sk-big"></b></div><div class="sk-txt"><p><i></i><span data-en="Loading …" data-de="Lädt …">Loading …</span></p><p class="sk-6" data-en="The first visit takes longest." data-de="Beim ersten Besuch dauert es am längsten.">The first visit takes longest.</p><p class="sk-20"><button type="button" class="h-btn" id="loadNeu" onclick="location.reload()" data-en="Reload" data-de="Neu laden">Reload</button></p></div></div><script>try { if (localStorage.getItem("hfh:lang") === "de") document.querySelectorAll("#load [data-de]").forEach(function (e) { e.textContent = e.dataset.de; }); } catch (e) {}</script><section id="area" aria-live="polite"></section><noscript><div style="max-width:720px;margin:0 auto;padding:24px 16px;line-height:1.7"><p>The simulators need JavaScript. These pages work without it:</p><p><a href="/tier-list/">Tier lists</a> · <a href="/best-teams/">Best teams</a> · <a href="/players/">Players</a> · <a href="/memories/">Memories</a> · <a href="/bonds/">Bonds</a> · <a href="/schools/">Schools</a> · <a href="/coaches/">Coaches</a> · <a href="/collections/">Collections</a> · <a href="/banners/">Banners</a> · <a href="/release-plan/">Release plan</a> · <a href="/codes/">Gift codes</a> · <a href="/club-contest/">Club Contest schedule</a> · <a href="/exercising/">Exercising answers</a></p></div></noscript></main>
 <nav id="bottom" aria-label="Sections"></nav>
 <script>
-// Adressen bleiben wie bisher "#<app>/<seite>" (wiki, cc, peak): Bot, Discord-Links, Teilen-Seiten und guide.js hängen daran.
-// Neu dazu: Bereichs-Übersichten "#cc-home", "#peak-home", "#pulls", "#cards", "#events", "#more", "#pro" und Kurzadressen wie "#players" (siehe hub/shell.js).
+// Adressen "#<app>/<seite>" nicht ändern: Bot, Discord-Links, Teilen-Seiten, guide.js.
+// Bereichs-Übersichten und Kurzadressen: siehe hub/shell.js.
 const TABS = { wiki:"wiki/", cc:"cc/", peak:"peak/", scan:"scan/", pot:"pot/", reso:"reso/", me:"me/", com:"com/" };
-// Unterseiten-Adressen: #wiki/players, #cc/tierlist, #peak/meta ... (Reihenfolge = Knöpfe in der linken Leiste)
+// Unterseiten (Reihenfolge = linke Leiste)
 const PAGES = {
   wiki: ["home","team-builder","videos","cc-videos","peak-videos","players","memories","coaches","schools","bonds","banners","release-plan","codes","events","club-contest","formula","sources","substitutions","sim-accuracy","tier-list","diamond-calculator","gacha-calculator","exercising-questions","exercising-bot","exercising-cards"],
   cc:   ["lineup","inventory","ai-coach","potential-guide","potential-calculator","tierlist","best-team","rules","save","new"],
@@ -61,9 +61,9 @@ const PAGES = {
   me:   ["for-you","save","pick","banners","jp-preview","meta","club","leaderboard","compare"],
   com:  ["feed"]
 };
-// Zuletzt verlangte Adresse: Die Hülle klickt eine Unterseite erst nach dem Laden der App an. Mit diesem Merker zeichnet die Peak-Seite gleich die richtige (tools/peak/lader.js)
+// Zuletzt verlangte Adresse für tools/peak/lader.js
 window.hfhZiel = location.hash; addEventListener("hashchange", () => { window.hfhZiel = location.hash; });
-// Alte deutsche Adressen (bis 10.12.2026) leiten auf die englischen weiter, damit Links aus Bot und Discord weiter gehen
+// Alte deutsche Adressen leiten weiter
 const OLD = {
   wiki: { "startseite":"home", "spieler":"players", "schulen":"schools", "banner":"banners", "kommende-events":"events", "formel":"formula", "herkunft":"sources", "auswechslung":"substitutions", "sim-genauigkeit":"sim-accuracy", "diamanten-rechner":"diamond-calculator", "gacha-rechner":"gacha-calculator", "exercising-fragen":"exercising-questions", "exercising-karten":"exercising-cards" },
   cc:   { "inventar":"inventory", "potential-rechner":"potential-calculator", "bestes-team":"best-team", "regeln":"rules", "speichern":"save", "neu":"new" },
@@ -71,11 +71,11 @@ const OLD = {
 };
 </script>
 <script>
-// Die Kurzhilfe steht nur auf Unterseiten. Wer auf der Startseite beginnt, holt sie erst mit der ersten Berührung (wiki/index.html, vorholen) oder der ersten Unterseite (hub/pagehead.js).
+// Kurzhilfe: nur Unterseiten, auf der Startseite erst mit der ersten Berührung (wiki/index.html) oder Unterseite (hub/pagehead.js)
 (function () {
   let da = false, tab = null;
   const hol = () => { if (da) return; da = true; const s = document.createElement("script"); s.src = "guide/guide.js"; s.onload = () => { if (window.HFHHead) HFHHead.draw(); }; document.head.appendChild(s); };
-  // Die Hilfe-Figur (hub/helper.js) bremst keine App: Startseite erst mit der ersten Berührung, Unterseiten erst, wenn die App steht
+  // Hilfe-Figur (hub/helper.js): nach der App
   let figurDa = false;
   const figur = () => { if (figurDa) return; figurDa = true; const f = document.createElement("script"); f.src = "hub/helper.js"; document.head.appendChild(f); };
   const danach = () => {
@@ -86,6 +86,14 @@ const OLD = {
   try { tab = localStorage.getItem("hfh3in1:tab"); } catch (e) {}   // ohne Adresse öffnet der Hub die zuletzt benutzte App
   if (location.hash.length > 1 ? !/^#(wiki|(wiki\/)?(home|startseite))$/.test(location.hash) : tab && tab !== "wiki") { danach(); return hol(); }
   window.hfhHilfe = () => { figur(); hol(); };
+  // Standbild bis zur ersten Berührung
+  let o = {}; try { o = JSON.parse(localStorage.getItem("hfh:helper")) || {}; } catch (e) {}
+  if (o.off) return;
+  const v = document.createElement("button");
+  v.id = "hlpvor"; v.ariaLabel = "Chat"; if (o.size) v.className = o.size; if (o.side === "l") v.dataset.l = 1;
+  v.style.backgroundImage = `url(hub/helper/${encodeURIComponent(o.c || "hinata")}.webp)`;
+  v.onclick = () => { window.hfhHilfe(); document.querySelector(".chatbtn")?.click(); };
+  document.body.appendChild(v);
 })();
 </script>
 <script src="hub/stats.js"></script>
