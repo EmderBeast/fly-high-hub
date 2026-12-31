@@ -89,7 +89,7 @@ async function browser() {
   // Eine App ohne Knöpfe: So sieht der CC-Simulator aus, wenn sein Skript nicht läuft (die Knöpfe baut es selbst)
   const leer = fremd => [["**/cc/", r => r.fulfill({ contentType: "text/html", body: `<!doctype html><html><head>${ZEILE}</head><body><nav class="snav"></nav><script src="/cc/data/fehlt.js"></script></body></html>` })], ["**/cc/data/fehlt.js", r => fremd ? r.abort() : r.fulfill({ status: 404, body: "" })]];
   // Die Hülle wartet eine Minute, hier zwei Sekunden
-  const flott = ["**/hub/shell.js*", r => r.fetch().then(async x => { const t = await x.text(); ok(t.includes("}, 48e3);"), "die Hülle meldet erst nach einer Minute"); return r.fulfill({ response: x, body: t.replace("}, 48e3);", "}, 2e3);") }); })];
+  const flott = ["**/hub/shell.min.js*", r => r.fetch().then(async x => { const t = await x.text(); ok(t.includes("}, 48e3);"), "die Hülle meldet erst nach einer Minute"); return r.fulfill({ response: x, body: t.replace("}, 48e3);", "}, 2e3);") }); })];
   const weg = async () => { const { p, m, zu } = await open("#cc/lineup", [flott, ...leer(false)]); await warte(p); await kurz(p); ok(F(m).length === 1, "nach zwölf Sekunden ist es noch keine Meldung", F(m)); await kurz(p, 2000); const f = F(m);
     ok(f.length === 2 && f[0].k === "File404" && f[0].f === "cc/data/fehlt.js" && f[1].k === "Start" && f[1].f === "cc/index.html" && f[1].p === "cc/lineup", "eine Datei fehlt, die App kommt nicht hoch: beides kommt an", f); await zu(); };
   const netz = async () => { const { p, m, zu } = await open("#cc/lineup", [flott, ...leer(true)]); await warte(p); await kurz(p, 2900); ok(!F(m).length, "schwaches Netz: keine Meldung, auch wenn die App deshalb nicht hochkommt", F(m)); await zu(); };

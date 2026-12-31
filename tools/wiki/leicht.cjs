@@ -6,8 +6,12 @@
 //   wiki/lib/hfh-kern.js  was die Startseite aus wiki/lib/hfh-data.js und events.js zeigt (21 statt 141 KB), die vollen Daten kommen
 //                       mit der ersten anderen Seite dazu. Braucht die Startseite einmal mehr, hier in KERN eintragen.
 //   wiki/lib/tr-kern-*.js  die Übersetzungen dieser Texte aus wiki/lib/tr-game.js und events.js, je Sprache eine Datei
+//   hub/shell.min.js, wiki/lib/wiki.min.js, wiki/lib/builder.min.js   (31.12.2026) dieselben Skripte ohne ihre Kommentare, sonst Zeichen für
+//                       Zeichen gleich. Die Seiten laden diese Fassung, gearbeitet wird weiter in hub/shell.js, wiki/lib/wiki.js und
+//                       wiki/lib/builder.js. Liste: OHNE_KOMMENTARE unten.
 //
-//   node tools/wiki/leicht.cjs           neu bauen (nach neuen Spieldaten oder einem neuen Kern: wiki/lib/hfh-data.js, events.js, tr-game.js, engine.js)
+//   node tools/wiki/leicht.cjs           neu bauen (nach neuen Spieldaten oder einem neuen Kern: wiki/lib/hfh-data.js, events.js, tr-game.js, engine.js,
+//                                        und NACH JEDER ÄNDERUNG an hub/shell.js, wiki/lib/wiki.js oder wiki/lib/builder.js)
 //   node tools/wiki/leicht.cjs --check   nichts schreiben; Exit 1, wenn eine Datei nicht zu ihrer Quelle passt
 //
 // Der Prüfer läuft in tools/hub/leicht-wiki-test.cjs mit, gebaut wird auch in .github/workflows/discord.yml.
@@ -107,13 +111,42 @@ function trKern(sprache) {
     + '(function(N){var i=0;(function f(v){if(!v||typeof v!=="object")return;if(typeof v.en==="string"){if(N[i])v.' + sprache + '=N[i];i++}else for(var k in v)f(v[k])})(HFH_EVENTS.kern&&HFH_EVENTS)})(' + JSON.stringify(N) + ');\n';
 }
 
+// ---------------------------------------------------------------- shell.min.js, wiki.min.js, builder.min.js
+// Erklärungen im Code sind gewollt und lang: in den drei größten Skripten der Startseite waren es am 31.12.2026 gepackt 25 KB von 187, und
+// jede neue Zeile Erklärung zählte gegen die Grenze der Startseite (tools/hub/leicht-wiki-test.cjs). Darum lädt die Seite eine Fassung ohne sie.
+// Weg bleiben nur die Kommentare und die Leerzeichen davor. Jede Zeile steht an derselben Stelle wie in der Quelle, Zeilen und Spalten in
+// Fehlermeldungen und im Vergleich zweier Stände passen also weiter. Gefunden werden die Kommentare mit einem echten Parser
+// (tools/vendor/acorn), und zum Schluss muss der Aufbau beider Fassungen (alle Anweisungen, Namen und Texte) genau gleich sein, sonst bricht es ab.
+// Noch ein Skript der Startseite so ausliefern: hier eintragen, auf der Seite, in sw.js und im Test die Adresse umstellen.
+const OHNE_KOMMENTARE = { 'hub/shell.min.js': 'hub/shell.js', 'wiki/lib/wiki.min.js': 'wiki/lib/wiki.js', 'wiki/lib/builder.min.js': 'wiki/lib/builder.js' };
+function ohneKommentare(quelle) {
+  const acorn = require('../vendor/acorn/acorn.js'), src = lies('../../' + quelle), stellen = [];
+  const baum = (t, merk) => JSON.stringify(acorn.parse(t, { ecmaVersion: 'latest', sourceType: 'script', onComment: merk }), (k, v) => (k === 'start' || k === 'end' ? undefined : typeof v === 'bigint' ? v + 'n' : v));
+  const vorher = baum(src, (block, text, a, b) => stellen.push([a, b]));
+  let aus = '', pos = 0;
+  for (const [a, b] of stellen) {
+    aus += src.slice(pos, a); pos = b;
+    const zeilen = src.slice(a, b).replace(/[^\n]/g, '');
+    if (!zeilen && !/^\s*(\n|$)/.test(src.slice(b, b + 200).split('\n')[0] + '\n')) { aus += ' '; continue; }   // Kommentar mitten in der Zeile: ein Leerzeichen hält die Nachbarn getrennt
+    aus = aus.replace(/[ \t]+$/, '') + zeilen;   // sonst nur seine Zeilenumbrüche, und davor kein Rest aus Leerzeichen
+  }
+  aus += src.slice(pos);
+  const kopf = `// Erzeugt von tools/wiki/leicht.cjs aus ${quelle} (dort stehen die Erklärungen), nicht von Hand ändern.`;
+  if (!aus.startsWith('\n')) throw new Error(`${quelle} beginnt nicht mit einem Kommentar: für die Zeile „Erzeugt von …“ ist kein Platz`);
+  aus = kopf + aus;
+  if (aus.split('\n').length !== src.split('\n').length) throw new Error(`${quelle}: die Fassung ohne Kommentare hat andere Zeilen`);
+  if (baum(aus) !== vorher) throw new Error(`${quelle}: ohne Kommentare ist der Aufbau ein anderer. Nichts geschrieben.`);
+  return aus;
+}
+
 const DATEIEN = { 'werte.js': werte, 'hfh-kern.js': kern };
 for (const s of SPRACHEN) DATEIEN[`tr-kern-${s}.js`] = () => trKern(s);
+for (const ziel in OHNE_KOMMENTARE) DATEIEN['../../' + ziel] = () => ohneKommentare(OHNE_KOMMENTARE[ziel]);
 const pruefen = process.argv.includes('--check'); let schlecht = 0;
 for (const [f, bau] of Object.entries(DATEIEN)) {
-  const neu = bau(), alt = fs.existsSync(path.join(LIB, f)) ? lies(f) : '';
-  if (neu === alt) { console.log(`wiki/lib/${f}: passt (${(neu.length / 1024).toFixed(1)} KB)`); continue; }
-  if (pruefen) { schlecht++; console.log(`wiki/lib/${f}: passt nicht mehr zur Quelle. Bitte „node tools/wiki/leicht.cjs“ laufen lassen und mit einchecken.`); continue; }
-  fs.writeFileSync(path.join(LIB, f), neu); console.log(`wiki/lib/${f}: neu gebaut (${(neu.length / 1024).toFixed(1)} KB)`);
+  const name = path.posix.join('wiki/lib', f), neu = bau(), alt = fs.existsSync(path.join(LIB, f)) ? lies(f) : '';
+  if (neu === alt) { console.log(`${name}: passt (${(neu.length / 1024).toFixed(1)} KB)`); continue; }
+  if (pruefen) { schlecht++; console.log(`${name}: passt nicht mehr zur Quelle${OHNE_KOMMENTARE[name] ? ' ' + OHNE_KOMMENTARE[name] : ''}. Bitte „node tools/wiki/leicht.cjs“ laufen lassen und mit einchecken.`); continue; }
+  fs.writeFileSync(path.join(LIB, f), neu); console.log(`${name}: neu gebaut (${(neu.length / 1024).toFixed(1)} KB)`);
 }
 process.exit(schlecht ? 1 : 0);
