@@ -1,5 +1,5 @@
 {
- "made": "2026-12-24",
+ "made": "2026-12-31",
  "limit": 9961472,
  "videos": {
   "beginner-2026-12-13": {
@@ -3827,6 +3827,27 @@
      "t": "Full calendar on Fly High Hub"
     }
    ]
+  },
+  "help-sim-phone-2026-12-31": {
+   "t": "Help the sim with just your phone",
+   "voice": "f",
+   "sig": "st2:f:6943411",
+   "d": 62,
+   "parts": [
+    {
+     "u": "wiki/vid/dc/help-sim-phone-2026-12-31/1.mp4",
+     "b": 7179293,
+     "s": 0,
+     "e": 62
+    }
+   ],
+   "full": {
+    "u": "wiki/vid/dc/help-sim-phone-2026-12-31/1.mp4",
+    "b": 7179293,
+    "w": 1920,
+    "h": 1080
+   },
+   "ch": []
   },
   "hub-tour-2026-12-15": {
    "t": "Welcome to Fly High Hub – tour, HFH Client, Discord + bot",
