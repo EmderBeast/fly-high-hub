@@ -31,6 +31,42 @@
      ]
     }
    ]
+  },
+  {
+   "key": "update-2026-12-31-jp",
+   "date": "2026-12-31",
+   "region": "Japan",
+   "ping": false,
+   "embeds": [
+    {
+     "title": "🇯🇵 Japan update · 31 December",
+     "url": "https://fly-high-hub.pages.dev/#wiki/events",
+     "color": 16096779,
+     "description": "**This update is for the Japan server only. Global is unchanged.**",
+     "fields": [
+      {
+       "name": "👀 Coming later",
+       "value": "Two new videos in the game files point to a **second SP Sugawara** and an **SP Ojiro Aran**. There is no card data yet."
+      },
+      {
+       "name": "🔧 Skills and effects",
+       "value": "• Skill changes for Koganegawa (Sports Festival), Konoha (School Festival), Hirugami (Winter Sports) and Atsumu (Winter Break)\n• 64 cooldown effects have a new or shorter duration\n• The Kenma + Kuroo bond text now names only the two players, not their specific versions\nWe have not checked yet what this changes in matches."
+      },
+      {
+       "name": "🌙 Night Treasure Hunt",
+       "value": "The biggest part of the update: a duo mode, 53 new items, more bots and loot, new prices."
+      },
+      {
+       "name": "✉️ Also",
+       "value": "Texts for a returning player invite code and for the 3rd anniversary pre-registration."
+      },
+      {
+       "name": "📌 Not in this update",
+       "value": "No new characters, banners, memories or coaches in the game tables."
+      }
+     ]
+    }
+   ]
   }
  ]
 }

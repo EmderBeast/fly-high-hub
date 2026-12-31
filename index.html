@@ -75,9 +75,17 @@ const OLD = {
 (function () {
   let da = false, tab = null;
   const hol = () => { if (da) return; da = true; const s = document.createElement("script"); s.src = "guide/guide.js"; s.onload = () => { if (window.HFHHead) HFHHead.draw(); }; document.head.appendChild(s); };
+  // Die Hilfe-Figur (hub/helper.js) bremst keine App: Startseite erst mit der ersten Berührung, Unterseiten erst, wenn die App steht
+  let figurDa = false;
+  const figur = () => { if (figurDa) return; figurDa = true; const f = document.createElement("script"); f.src = "hub/helper.js"; document.head.appendChild(f); };
+  const danach = () => {
+    const l = document.getElementById("load"), f = document.querySelector("main#main iframe.on");
+    let fertig = false; try { fertig = !!f && f.contentDocument.readyState === "complete" && !(l && l.classList.contains("on")); } catch (e) {}
+    if (fertig) setTimeout(figur, 200); else setTimeout(danach, 200);
+  };
   try { tab = localStorage.getItem("hfh3in1:tab"); } catch (e) {}   // ohne Adresse öffnet der Hub die zuletzt benutzte App
-  if (location.hash.length > 1 ? !/^#(wiki|(wiki\/)?(home|startseite))$/.test(location.hash) : tab && tab !== "wiki") return hol();
-  window.hfhHilfe = hol;
+  if (location.hash.length > 1 ? !/^#(wiki|(wiki\/)?(home|startseite))$/.test(location.hash) : tab && tab !== "wiki") { danach(); return hol(); }
+  window.hfhHilfe = () => { figur(); hol(); };
 })();
 </script>
 <script src="hub/stats.js"></script>

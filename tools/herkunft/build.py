@@ -455,7 +455,7 @@ def basis(note, key, rec):
     if not re.search(r'not seen in a capture|not checked in a match|no capture yet', fact, re.I) and re.search(r'captur|\d+ (Global )?matches|\bcases\b', fact, re.I):
         if 'JP and Global' in fact: return 'gljp'
         if re.search(r'JP captures?', fact): return 'jp'
-        if re.search(r'Global (captures|matches)', fact) or fact.startswith('Global:'): return 'gl'
+        if re.search(r'Global (captures?|match(es)?)\b', fact) or fact.startswith('Global:'): return 'gl'
         jp, gl = rec[1], rec[2]
         return 'gl' if gl and not jp else 'jp' if jp and not gl else 'match'
     return 'partly' if (len(rec) > 6 or key in PARTLY_KEYS) else 'data'
