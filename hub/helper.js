@@ -412,42 +412,21 @@
     });
   }
 
-  // Eine Leiste, die unten auf der Seite klebt (Meine Karten im Team-Scanner), bleibt frei: die Figur rückt darüber
-  const BARS = "#accBar";
-  let watched = null;
-  function lift(d, f) {
-    let up = 0;
-    const bar = d.querySelector(BARS);
-    if (bar && visible(bar)) {
-      const fr = f.getBoundingClientRect(), r = bar.getBoundingClientRect(), base = innerHeight - (parseFloat(getComputedStyle(fig).bottom) || 0) + (parseFloat(fig.style.getPropertyValue("--hlp-up")) || 0);
-      if (fr.top + r.bottom > base - fig.offsetHeight && fr.top + r.top < base) up = Math.max(0, Math.ceil(base - (fr.top + r.top) + 4));
-    }
-    const v = up + "px";
-    if (fig.style.getPropertyValue("--hlp-up") !== v) fig.style.setProperty("--hlp-up", v);
-    // die Leiste kommt erst mit den Daten: jede Größenänderung der Seite prüft neu
-    if (watched !== d && d.body) {
-      watched = d; const again = () => lift(d, f);
-      d.addEventListener("scroll", again, { passive: true }); d.defaultView.addEventListener("resize", again);
-      try { new d.defaultView.ResizeObserver(again).observe(d.body); } catch (e) {}
-    }
-  }
-
-  // Der „nach oben“-Knopf des Wikis säße sonst unter der Figur
+  // Der „nach oben“-Knopf des Wikis und die Leiste unter „Meine Karten“ (#accBar) säßen sonst unter der Figur: sie machen rechts Platz
   function room() {
     const f = document.querySelector("main#main iframe.on");
     let d = null; try { d = f && f.contentDocument; } catch (e) {}
     if (!d || !d.head) return;
     let s = d.getElementById("hlp-room");
     if (!s) { s = d.createElement("style"); s.id = "hlp-room"; d.head.appendChild(s); }
-    const css = st.off ? "" : ".totop{right:92px!important}@media (max-width:700px){.totop{right:60px!important}}";
+    const css = st.off ? "" : ".totop{right:92px!important}#accBar{padding-right:88px!important}@media (max-width:700px){.totop{right:60px!important}#accBar{padding-right:58px!important}}";
     if (s.textContent !== css) s.textContent = css;
-    lift(d, f);
   }
 
   // Sprache und Abgleich vom Konto (anderes Gerät) mitbekommen
   let seenLang = lang();
   const sync = () => { room(); const l = lang(); if (l !== seenLang) { seenLang = l; paintFig(); if (isOpen()) render(); } };
-  setInterval(sync, 400);
+  setInterval(sync, 1000);
   addEventListener("hashchange", () => setTimeout(room, 100));
   addEventListener("storage", (e) => { if (e.key === KEY) { Object.assign(st, load()); if (!CHARS[st.c]) st.c = "hinata"; fig.hidden = !!st.off; paintFig(); } });
 
@@ -457,8 +436,12 @@
   idleAct();
   calm.addEventListener("change", () => { walkTo(0, 0); play("idle"); });
   addEventListener("resize", () => { spot = null; delete fig.dataset.point; walkTo(0, 0); });
-  if (!st.off && !st.seen) {
-    st.seen = 1; save();
+  const inFrame = (sel) => { try { return document.querySelector("main#main iframe.on").contentDocument.querySelector(sel); } catch (e) { return null; } };
+  // „schon begrüßt“ gilt nur für dieses Gerät (hfh3in1: gleicht hub/account.js nicht ab), Figur und An/Aus gehen mit dem Konto
+  const SEEN = "hfh3in1:helperSeen";
+  let seen = true; try { seen = !!localStorage.getItem(SEEN); } catch (e) {}
+  if (!st.off && !seen && !inFrame("#accBar")) {
+    try { localStorage.setItem(SEEN, "1"); } catch (e) {}
     setTimeout(() => { if (!isOpen() && !st.off) say(tx(UI.hi), 8000); }, 2500);
   }
   hint.addEventListener("click", () => { if (!st.off) setOpen(true); });
