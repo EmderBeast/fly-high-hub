@@ -163,10 +163,28 @@ K[5505] = k => {
   k.on('awakenEnd', () => { sim.removeBuff(p, 'boS3'); sim.removeBuff(p, 'boR4'); if (k.has('R2') && p.onCourt) r2Morale = true; });
   const fe = k.sk('S4'); if (fe) fe.before = a => { if (sim.isAwakened()) a.bonus.push({ref: 'Power', pct: P('S4', 2)}); };
   if (k.has('R2')) {
-    k.aura({stat: 'Basic', val: P('R2', 0), who: q => q.onCourt, when: () => p.onCourt && sim.isAwakened()});
+    // rule boR2Start (4.63.334, JP captures 16 of 16): the players on the court when the awakening starts get it, on both sides; a
+    // player who comes in later does not (1 case). Off: everyone of our side who stands on the court at the moment
+    // As in the game (55055211 our side, 55055212 the opponent) it is a buff on both sides, so an exhausted Bokuto starts it for nobody,
+    // and one that is already there stays
+    const both = () => [sim, sim.other].filter(S => S && S.players), off = () => { for (const S of both()) for (const q of S.players) S.removeBuff(q, S === sim ? 'boR2own' : 'boR2opp'); };
+    k.aura({stat: 'Basic', val: P('R2', 0), who: q => q.onCourt, when: () => !sim.cc.boR2Start && p.onCourt && sim.isAwakened()});
+    k.on('awaken', () => { if (!sim.cc.boR2Start) return; off(); const from = {kind: 'kit', p}; if (!p.onCourt || sim.rally > 0 && sim.exhAus({from, src: 'R2'}, p)) return;
+      for (const S of both()) for (const q of S.court()) S.addBuff(q, S === sim ? 'boR2own' : 'boR2opp', 'Basic', P('R2', 0), {stackless: true, from, src: 'R2'}); });
+    k.on('awakenEnd', () => { if (sim.cc.boR2Start) off(); });
+    k.on('subOut', e => { if (e.p === p && sim.cc.boR2Start) off(); });
     k.aura({stat: 'Strength', val: P('R2', 1), who: q => q === p, when: () => sim.isAwakened()});
     k.on('skill', a => { if (a.actor === p && sim.isAwakened()) a.skill.cdLeft = 0; });
   }
+  // rule boR4Debuff (4.63.334): at the rally start each player on the court loses one debuff, on both sides (55055413 our side, 55055414
+  // the opponent; JP captures: the opponent 66 of 66, our side had none on the court). What a team puts on the opponent is a mark on a row
+  // in its own sim (opp.debuffs), what a card puts on its own players is a real debuff; one of the two goes. TriggerOrder 1 in the table:
+  // after the effects without an order, e.g. Komori (Winter Break) R4, whichever team serves
+  if (k.has('R4')) k.on('startDone', () => {
+    if (!sim.cc.boR4Debuff || !p.onCourt || !sim.isAwakened() || sim.exhAus({from: {kind: 'kit', p}, src: 'R4'}, p)) return;   // both rows need stamina
+    const drop = (S, by) => { const rows = by ? by.oppLoseMark() : [], fr = S && S.court ? S.frontRow() : []; if (S && S.court) for (const q of S.court()) if (!rows.includes(fr.includes(q) ? 'front' : 'back')) S.removeRandomDebuff(q, P('R4', 2)); };
+    drop(sim, sim.other); drop(sim.other, sim);
+  });
   // 4.63.246: the stack comes before the spike and counts for it (55055411 BeforeSelectSkill); before: after the spike
   if (k.has('R4')) k.on('preAction', a => { if (a.actor === p && isSpike(a) && sim.isAwakened()) sim.addPB(p, 'boR4', P('R4', 0), {filter: isSpike, ref: 'Power', max: P('R4', 1) / P('R4', 0)}); });
 };

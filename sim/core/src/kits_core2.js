@@ -83,6 +83,8 @@ K[5102] = k => {
     if (a.type === 'block' && a.isSkill && q.front) { const tot = sim.frontRow().filter(x => x !== q).reduce((s, x) => s + x.stat('Block'), 0); k.buff(q, 'suS1b', 'Block', Math.min(P('S1', 2), P('S1', 1) / 100 * tot), {mode: 'flat', dur: {nc: P('S1', 3)}, replace: true}); }
     if (a.type === 'receive' && q.back) { const tot = sim.backRow().filter(x => x !== q).reduce((s, x) => s + x.stat('Receive'), 0); k.buff(q, 'suS1r', 'Receive', Math.min(P('S1', 5), P('S1', 4) / 100 * tot), {mode: 'flat', dur: {nc: P('S1', 6)}, replace: true}); }
   });
+  // rule freeForm8 (4.63.334): a received free ball counts for S1 too (50 of 51 in Global CC captures)
+  k.on('freeRecv', a => { const q = a.actor; if (p.onCourt && q.back) { const tot = sim.backRow().filter(x => x !== q).reduce((t, x) => t + x.stat('Receive'), 0); k.buff(q, 'suS1r', 'Receive', Math.min(P('S1', 5), P('S1', 4) / 100 * tot), {mode: 'flat', dur: {nc: P('S1', 6)}, replace: true}); } });
   // S2 Ambush Serve
   const as = k.sk('S2'); if (as) as.after = () => { sim.addMorale(P('S2', 2)); for (const q of sim.court()) k.buff(q, 'suAS', 'Basic', P('S2', 3), {dur: {turn: P('S2', 4)}, stackless: true}); };
   // S3 first entry: "your side's players" means the bench too (Video2, 03.11.2026: Oikawa ScF came in for rally 3 with 75
@@ -149,6 +151,7 @@ K[5302] = k => {
     k.self('kuS3s', 'Spirit', Math.min(P('S3', 4), others.reduce((s, q) => s + q.sec('Spirit') * P('S3', 3) / 100, 0)), {replace: true, stackless: true, dur: {turn: sim.cc.kuS3Turns || 1}});
   };
   k.on('preAction', a => { if (a.actor === p && sim.cc.kuS3Pre !== false && sim.cc.kuS3Spirit) kuS3Set(); });
+  k.on('freeRecv', a => { if (a.actor === p && sim.cc.kuS3Spirit) kuS3Set(); });   // rule freeForm8 (18 of 19)
   k.on('action', a => {
     if (a.actor !== p) return;
     sim.kuNext = {type: a.type};

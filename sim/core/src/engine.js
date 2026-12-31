@@ -197,7 +197,7 @@ HFH.COUNTERS = {receive: 'quick', quick: 'block', block: 'power', power: 'receiv
 //   rotateAll, sfBondNext, wsBondStay, m215201Left, yaEffOpp (with oppUlts), bbBondOne, pcInspStay, leR2Stay. Eleven second halves of memories:
 //   m235801Set, m221311Ult, m235902Str, m231201Tempo, m245101Two, m235003Pers, m235202Fire, m232707Low, m222606Wall, m215304Next,
 //   m225305Debuff. m241303Quick stays off, it is only in the game table. What each one says stands at its switch in HFH.defaultCC.
-HFH.CALIB = 60;
+HFH.CALIB = 61;
 HFH.RALLY_BREAK_OLD = 8.85; // the pause up to 4.63.317 (fast device, the PC of the old captures)
 HFH.calibCC = () => ({
   time: {touch: 1.24, skill: 0, ult: 0, rallyBreak: 10.6, breakSpread: 4, start: 5.5, oppBlock: true, lastDig: true},
@@ -391,6 +391,11 @@ HFH.defaultCC = () => ({
   freeNoCatch: true,          // a free ball is no receive for the skills that ask for one of an attack or a serve (rows with SelfFormulaIsCatch or
                               // SelfCatchResult), captures: Hinata (Sakura) S3 after a critical one 0 of 67, Nishinoya (After-School) R4 0 of 6. It
                               // goes with perfectReal. Off: it counts for them too, as in the Peak match up to 4.63.326
+  freeForm8: true,            // 4.63.334: a received free ball counts for skills that react to every receive: Kita (SSR) S3/R2 310 of 310, Komori (UR) S3 70 of 70, Sugawara (After-School) S1 50 of 51, Kuroo (Fireworks Festival) S3 18 of 19, Sakusa (UR) S1 14 of 14 (Global CC captures)
+  oiS1All: true,              // 4.63.334: Oikawa (UR) S1 gives [Attack Tempo] for every critical touch of our side, not only for spikes (about 200 cases, Global)
+  boR2Start: true,            // 4.63.334: Bokuto (School Festival) R2 goes to the players on the court when the awakening starts, on both sides (JP, 16 of 16)
+  boR4Debuff: true,           // 4.63.334: Bokuto (School Festival) R4 takes one debuff from each player on the court at the rally start, on both sides (JP, 66 of 66 opponents)
+  kmR2Court: true,            // 4.63.334: Kenma (Term-End) R2 Spirit ends for the whole team when he leaves the court (captures, 5 of 5)
   teStay: true,               // 4.63.330, bond 1215 Term-End: the PERFECT-receive stacks (team buffs 111215121/122, max 5) stay after Kenma or Lev has left the court. Game table only (the user 31.12.2026), no capture of such a sub yet
   leR2Stay: true,             // Lev (Term-End) R2: the Basic Stats of the first [Scoring Ace] stay after Lev has left the court (31 of 31 rallies)
   // second halves of memories, left out so far (src/mems.js; the text of the memory names both halves; all row numbers in the game table)
@@ -723,6 +728,8 @@ HFH.migrateCC = cc => {
   if (v < 59 && cc.shR4From === 2) cc.shR4From = 1;
   // CALIB 60 (4.63.333): Atsumu's (UR) +3 % Set per [Precision] from R1 (one Global capture)
   if (v < 60) cc.auR4From = 1;
+  // CALIB 61 (4.63.334): four more proven rules (the user, 31.12.2026)
+  if (v < 61) for (const k of ['freeForm8', 'oiS1All', 'boR2Start', 'boR4Debuff', 'kmR2Court']) cc[k] = true;
   cc.calib = HFH.CALIB;
   return cc;
 };
@@ -1016,7 +1023,7 @@ class Sim {
   emit(evt, ev) {
     if (evt === 'awaken') this.awakenCount = (this.awakenCount || 0) + 1;
     if (evt === 'turnStart') this.exhStart();   // CC and Peak: a rally begins with this event
-    const hs = this.handlers[evt]; if (!hs) return;
+    const hs = this.handlers[evt]; if (!hs) { if (evt === 'turnStart') this.startDone(); return; }
     const prev = this.curSrc;
     const mb = !!this.cc.memBench;
     for (let i = 0, n = hs.length; i < n; i++) { const h = hs[i];   // handlers added meanwhile do not run in this event
@@ -1027,7 +1034,11 @@ class Sim {
       this.curSrc = h.src || prev; h.fn(ev || {}, this);
     }
     this.curSrc = prev;
+    if (evt === 'turnStart') this.startDone();
   }
+  // 'startDone' comes when the 'turnStart' of every team is through: in the Club Contest right after it, in Peak after the second team's
+  // (both teams count the same rallies). For what the game's table puts behind the other effects of the rally start (TriggerOrder 1)
+  startDone() { const o = this.other; if (!o || !o.handlers) this.emit('startDone', {}); else if (o.rally === this.rally) { o.emit('startDone', {}); this.emit('startDone', {}); } }
   withCur(src, fn) { const b = this.curSrc; this.curSrc = src; try { return fn(); } finally { this.curSrc = b; } }
   withSrc(src, fn) { const a = this.regSrc, b = this.curSrc; this.regSrc = this.curSrc = src; try { return fn(); } finally { this.regSrc = a; this.curSrc = b; } }
   // ------------- roster helpers
@@ -1358,7 +1369,16 @@ class Sim {
   awakenRelease() { this.awakenHold = null; if (this.awakenReady) this.addMorale(0); }
   awakenBlockTouch(a) { if (a && a.awakeTouch) { a.awakeTouch = false; if (this.awakening > 0 && !this.permanentAwakening) { this.awakening--; if (this.awakening === 0) this.emit('awakenEnd', {}); } } }
   exitAwakening() { if (this.awakening > 0 || this.permanentAwakening) { this.awakening = 0; this.permanentAwakening = false; this.emit('awakenEnd', {}); } }
-  oppDebuff(row, key, nc) { this.opp.debuffs = this.opp.debuffs.filter(d => d.key !== key); this.opp.debuffs.push({row, key, nc, from: this.curSrc}); }
+  // add, max: a debuff that stacks and lasts (Sakusa (Winter Break)'s [Germaphobe]) counts its stacks in st, only oppLoseMark reads them
+  oppDebuff(row, key, nc, add, max) { const o = add ? this.opp.debuffs.find(d => d.key === key) : null; this.opp.debuffs = this.opp.debuffs.filter(d => d.key !== key); const d = {row, key, nc, from: this.curSrc}; if (add) d.st = Math.min(max || add, (o && o.st || 0) + add); this.opp.debuffs.push(d); }
+  // one mark less for each opponent (rule boR4Debuff): the marks hang on a row, so each row loses one at random; a mark on both rows
+  // stays on the other row, one with stacks loses one stack (half of it for each row). Gives back the rows that lost one.
+  oppLoseMark() {
+    const L = this.opp.debuffs, hit = new Map(), rows = [];
+    for (const row of ['front', 'back']) { const c = L.filter(d => d.row === row || d.row === 'all'); if (!c.length) continue; const d = c.length > 1 ? this.pick(c) : c[0]; hit.set(d, (hit.get(d) || []).concat(row)); rows.push(row); }
+    if (rows.length) this.opp.debuffs = L.filter(d => { const h = hit.get(d); if (!h) return true; if (d.st) { d.st -= h.length / (d.row === 'all' ? 2 : 1); return d.st > 0; } if (d.row !== 'all' || h.length > 1) return false; d.row = h[0] === 'front' ? 'back' : 'front'; return true; });
+    return rows;
+  }
   oppHasDebuff(row) { return this.opp.debuffs.some(d => d.row === row || d.row === 'all' || (row === 'any')); }
   // ------------- net crossing
   nc() {
@@ -1533,7 +1553,8 @@ class Sim {
   freeReceive() {
     const rec = this.chooseReceiver(null); if (!rec) { this.ballLvl = 4; this.ballSaved = false; return; }
     const a = {actor: rec, type: 'receive', free: true, power: 0, crit: false, isUlt: false, isSkill: false, bonus: [], extra: {}};
-    this.lastAction = a; this.endReceive(a, this.rollLevel('free'));
+    this.lastAction = a; if (this.cc.freeForm8) this.emit('freeRecv', a);   // rule freeForm8: skills that react to every receive
+    this.endReceive(a, this.rollLevel('free'));
   }
   touchEnd(a) { this.markQ(a, a.quality); this.emit('touchEnd', a); }
   // a critical touch already counted gets a higher crit damage afterwards (rule oiSetCrit): score, statistics and log follow
