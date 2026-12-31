@@ -20,6 +20,7 @@ import { diamonds, gacha, PASS } from "../../chat-api/calc.js";
 import { readText } from "../../chat-api/body.js";
 import { take, spend, anon } from "../../chat-api/limit.js";
 import { claude } from "../../chat-api/claude.js";
+import { TOOL, clientOf, about, chosen } from "../../chat-api/clienttun.js";
 
 // Suchverzeichnis gleich beim Start der Instanz bauen, nicht in der ersten Anfrage
 prepare(DATA);
@@ -128,10 +129,11 @@ export async function onRequestPost({ request, env }) {
 
   if (!env.ACCOUNTS_DB) return reply(request, 503, { error: "not_configured" });
 
-  let question, history, image = null;
+  let question, history, image = null, client = null;
   try {
     const body = JSON.parse(await readText(request, MAX_BODY)), pic = body.image;
     question = String(body.question || "").trim();
+    client = clientOf(body.client);   // die Helferfigur im HFH Client, siehe chat-api/clienttun.js
     if (pic && typeof pic.data === "string") {
       if (!/^image\/(jpeg|png|webp)$/.test(pic.media_type) || pic.data.length > 1_500_000) return reply(request, 400, { error: "bad_image" });
       image = { media_type: String(pic.media_type), data: pic.data };
@@ -145,20 +147,21 @@ export async function onRequestPost({ request, env }) {
   // Erst zählen, dann die KI fragen: so kommen auch viele Anfragen zur selben Zeit nicht über die Grenzen
   const perVisitor = Number(env.CHAT_PER_VISITOR) || 15, perDay = Number(env.CHAT_PER_DAY) || 300, db = env.ACCOUNTS_DB;
   let r;
+  const out = {};
   try {
     const vis = await anon(request, db, "chat");
     if (!(await take(db, vis, "chat-min", PER_MIN, 60e3))) return reply(request, 429, { error: "slow_down" });
-    r = await spend(db, vis, "chat", perVisitor, perDay, (cost) => ask(env, { question, history, image, now: new Date(), cost }));
+    r = await spend(db, vis, "chat", perVisitor, perDay, (cost) => ask(env, { question, history, image, client, out, now: new Date(), cost }));
   } catch (e) {
     console.log("[chat] Zähler: " + (e && e.message));
     return reply(request, 503, { error: "busy" });
   }
   if (r.full) return reply(request, 429, r.full === "all" ? { error: "day_full" } : { error: "visitor_full", max: perVisitor });
   if (r.error) { console.log("[chat] " + r.error.message); return reply(request, 502, { error: "ai_error" }); }
-  return reply(request, 200, { answer: r.answer, left: r.left });
+  return reply(request, 200, { answer: r.answer, left: r.left, ...(out.do ? { do: out.do } : {}) });
 }
 
-async function ask(env, { question, history, image, now, cost }) {
+async function ask(env, { question, history, image, client, out, now, cost }) {
   const model = env.CHAT_MODEL || "claude-haiku-5-5";
   const effort = env.CHAT_EFFORT || "high";
   const userText = `Earlier messages in this chat (oldest first, for context only):\n${history || "(none)"}\n\nThe message to answer:\n${question}${image ? "\n(The message has 1 attached image, shown above.)" : ""}\n\n(Reply in ${languageOf(question) || "the language of the message to answer"}. Only its first question. Short.)`;
@@ -167,11 +170,12 @@ async function ask(env, { question, history, image, now, cost }) {
     model,
     max_tokens: MAX_TOKENS,
     output_config: { effort },
-    tools: TOOLS,
+    tools: client ? [...TOOLS, TOOL] : TOOLS,
     // System-Prompt ist immer gleich -> gecacht; der <today>-Block danach ändert sich täglich
     system: [
       { type: "text", text: SYSTEM, cache_control: { type: "ephemeral" } },
       { type: "text", text: `<today>\n${bannerOverview(DATA, now)}\n</today>` },
+      ...(client ? [{ type: "text", text: about(client) }] : []),
     ],
   };
   const call = (params) => claude(env, params, { cost });
@@ -181,6 +185,11 @@ async function ask(env, { question, history, image, now, cost }) {
   for (let round = 0; ; round++) {
     response = await call({ ...base, messages, ...(round >= MAX_SEARCHES ? { tool_choice: { type: "none" } } : {}) });
     if (response.stop_reason !== "tool_use") break;
+    const act = client && response.content.find((b) => b.type === "tool_use" && b.name === TOOL.name), done = act && chosen(act.input);
+    if (done) {   // eine Handlung beendet die Antwort: kein zweiter Aufruf der KI nötig
+      out.do = { action: done.do, target: done.target };
+      return done.say || textOf(response) || "OK!";
+    }
     messages.push({ role: "assistant", content: response.content });
     const results = [];
     for (const b of response.content.filter((x) => x.type === "tool_use")) {
