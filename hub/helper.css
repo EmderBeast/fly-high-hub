@@ -1,8 +1,27 @@
 /* Hub-Helfer (hub/helper.js). Farben aus hub/theme.css. */
-#hlp { position:fixed; right:10px; bottom:calc(var(--bot, 0px) + 6px + env(safe-area-inset-bottom)); z-index:45; width:74px; height:110px; padding:0; border:0; background:none; cursor:pointer; filter:drop-shadow(0 4px 8px rgba(0,0,0,.55)); }
-#hlp img { width:100%; height:100%; object-fit:contain; object-position:bottom; animation:hlp-bob 3.2s ease-in-out infinite; }
+#hlp { position:fixed; right:10px; bottom:calc(var(--bot, 0px) + var(--hlp-up, 0px) + 6px + env(safe-area-inset-bottom)); z-index:45; width:74px; height:110px; padding:0; border:0; background:none; cursor:pointer; filter:drop-shadow(0 4px 8px rgba(0,0,0,.55)); }
+#hlp span { display:block; width:100%; height:100%; }
+#hlp .m { transform-origin:50% 100%; }
+#hlp img { width:100%; height:100%; object-fit:contain; object-position:bottom; }
+#hlp .spr { display:block; position:absolute; left:50%; bottom:0; transform:translateX(-50%); background-repeat:no-repeat; }
+#hlp .spr[hidden], #hlp img[hidden] { display:none; }
+#hlp .f { position:relative; }
+/* ohne Bildstreifen (oder solange er lädt) bewegt CSS die Figur */
+#hlp .m-idle { animation:hlp-bob 3.2s ease-in-out infinite; }
+#hlp .m-walk { animation:hlp-walk .5s ease-in-out infinite; }
+#hlp .m-jump { animation:hlp-hop .9s ease-in-out 1; }
+/* zeigt auf die Stelle und lässt Klicks durch */
+#hlp[data-point] { pointer-events:none; }
+#hlp[data-point]::after { position:absolute; font-size:26px; line-height:1; animation:hlp-point .8s ease-in-out infinite; }
+#hlp[data-point=r]::after { content:"👉"; left:100%; top:40%; }
+#hlp[data-point=l]::after { content:"👈"; right:100%; top:40%; }
+#hlp[data-point=u]::after { content:"👆"; left:calc(50% - 13px); bottom:100%; }
+#hlp[data-point=d]::after { content:"👇"; left:calc(50% - 13px); top:100%; }
 #hlp:focus-visible { outline:3px solid var(--h-sel); border-radius:12px; }
-@keyframes hlp-bob { 0%,100% { transform:translateY(0); } 50% { transform:translateY(-4px); } }
+@keyframes hlp-bob { 0%,100% { transform:translateY(0) scale(1,1); } 50% { transform:translateY(-3px) scale(.99,1.015); } }
+@keyframes hlp-walk { 0%,100% { transform:translateY(0) rotate(-4deg); } 50% { transform:translateY(-6px) rotate(4deg); } }
+@keyframes hlp-hop { 0%,100% { transform:translateY(0) scale(1,1); } 15% { transform:scale(1.06,.92); } 45% { transform:translateY(-26px) scale(.96,1.05); } 75% { transform:scale(1.05,.94); } }
+@keyframes hlp-point { 50% { translate:0 -5px; } }
 
 #hlpbox { position:fixed; right:92px; bottom:calc(var(--bot, 0px) + 12px); z-index:55; display:flex; flex-direction:column; width:340px; max-height:min(520px, calc(100% - 90px)); background:var(--h-card); color:var(--h-text); border:1px solid var(--h-line-hi); border-radius:16px; box-shadow:0 14px 40px rgba(0,0,0,.5); font-family:var(--h-f-ui); font-size:var(--h-t-m); }
 #hlpbox[hidden], #hlp[hidden], #hlpring[hidden], #hlphint[hidden] { display:none; }
@@ -48,8 +67,8 @@ body.drawer #hlp, body.drawer #hlpbox, body.drawer #hlpring, body.drawer #hlphin
   #hlpbox { left:8px; right:8px; width:auto; bottom:calc(var(--bot, 0px) + var(--ragt, 0px) + 8px); max-height:58vh; }
   #hlpbox.tour { max-height:38vh; }
   #hlpbox.up { top:calc(var(--top, 48px) + 8px); bottom:auto; }
-  :root:has(#hlpbox:not([hidden])) #hlp { display:none; }
+  :root:has(#hlpbox:not([hidden])) #hlp:not([data-point]) { visibility:hidden; }
   #hlphint { right:56px; bottom:calc(var(--bot, 0px) + var(--ragt, 0px) + 22px); }
 }
 @media print { #hlp, #hlpbox, #hlpring, #hlphint { display:none; } }
-@media (prefers-reduced-motion:reduce) { #hlp img, #hlpring { animation:none; } }
+@media (prefers-reduced-motion:reduce) { #hlp .m, #hlp::after, #hlpring { animation:none !important; } }

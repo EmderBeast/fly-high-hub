@@ -1,5 +1,5 @@
 /* Der Hub-Helfer (hub/helper.js) im echten Browser: jede Führung muss am PC und am Handy ihre Stelle finden.
-   node tools/hub/helper-test.cjs [Hub-Ordner]   (braucht playwright, rund 3 Minuten) */
+   node tools/hub/helper-test.cjs [Hub-Ordner]   (braucht playwright, rund 4 Minuten) */
 const { chromium } = require('playwright'); const http = require('http'); const fs = require('fs'); const path = require('path');
 const ROOT = path.resolve(process.argv[2] || path.join(__dirname, '..', '..'));
 const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.png': 'image/png', '.jpg': 'image/jpeg', '.webp': 'image/webp', '.svg': 'image/svg+xml', '.woff2': 'font/woff2' };
@@ -18,11 +18,25 @@ const check = (ok, what) => { if (!ok) { bad++; console.log('FAIL ' + what); } }
     const c = await b.newContext({ viewport: { width: w, height: h }, isMobile: w < 700, hasTouch: w < 700, serviceWorkers: 'block' });
     // Die eigenen Einführungen der Seiten (Diamanten-Rechner) gelten als gesehen, sonst liegt ihr Fenster über der Stelle
     await c.addInitScript(() => { try { if (!sessionStorage.getItem('t')) { sessionStorage.setItem('t', '1'); localStorage.setItem('hfh:lang', 'de'); localStorage.setItem('hfh-tools-diamanten-v1-tut', '1'); } } catch (e) {} });
+    let atSpot = 0;
     const p = await c.newPage(); const errs = []; p.on('pageerror', (e) => errs.push(e.message));
-    await p.goto(BASE + '/#wiki/home'); await p.waitForFunction(() => window.HFHHelper);
+    // Auf der Startseite kommt die Figur erst mit der ersten Berührung (index.html), hier direkt geholt
+    const da = () => p.waitForFunction(() => { if (window.hfhHilfe) window.hfhHilfe(); return window.HFHHelper; });
+    await p.goto(BASE + '/#wiki/home'); await p.waitForTimeout(1500);
+    check(await p.evaluate(() => !window.HFHHelper), `${w}: helper loads before the first touch`);
+    await (await p.waitForSelector('#panel-wiki')).click({ position: { x: 5, y: 200 } });
+    check(await p.waitForFunction(() => window.HFHHelper, null, { timeout: 8000 }).then(() => true, () => false), `${w}: helper missing after the first touch`);
+    await da();
     for (const f of Object.keys(await p.evaluate(() => HFHHelper.chars))) {
       for (const n of [f, f + '-head']) check(fs.existsSync(path.join(ROOT, 'hub/helper', n + '.webp')), 'image ' + n);
     }
+    const strips = await p.evaluate(() => Object.keys(HFHHelper.anim).flatMap((f) => Object.keys(HFHHelper.anim[f]).filter((k) => k !== 'w').map((k) => [f + '-' + k, HFHHelper.anim[f].w, HFHHelper.anim[f][k][0]])));
+    for (const [name, fw, frames] of strips) {
+      const size = await p.evaluate((u) => new Promise((ok) => { const i = new Image(); i.onload = () => ok([i.width, i.height]); i.onerror = () => ok(null); i.src = u; }), BASE + '/hub/helper/' + name + '.webp');
+      check(size && size[0] === fw * frames && size[1] === 240, `strip ${name}: ${size}`);
+    }
+    // Bewegung: Bildstreifen läuft
+    check(await p.waitForFunction(() => { const s = document.querySelector('#hlp .spr'); return !s.hidden && s.getAnimations().length > 0; }, null, { timeout: 8000 }).then(() => true, () => false), `${w}: figure is not animated`);
     // Figur wechseln bleibt gespeichert
     await p.click('#hlp'); await p.click('[data-act=pickchar]'); await p.click('[data-act=char][data-id=kenma]');
     check(await p.evaluate(() => JSON.parse(localStorage.getItem('hfh:helper')).c === 'kenma'), 'character saved');
@@ -41,11 +55,22 @@ const check = (ok, what) => { if (!ok) { bad++; console.log('FAIL ' + what); } }
       for (let s = 1; s <= n; s++) {
         const ring = await p.waitForFunction(() => !document.getElementById('hlpring').hidden, null, { timeout: 12000 }).then(() => true, () => false);
         check(ring, `${w} ${id} step ${s}: spot not marked`);
+        if (ring && w > 700) {
+          await p.waitForTimeout(2200);
+          const o = await p.evaluate(() => { const f = document.getElementById('hlp'), r = document.getElementById('hlpring').getBoundingClientRect(), a = f.getBoundingClientRect(); return { at: !!f.dataset.point, over: a.left < r.right - 2 && a.right > r.left + 2 && a.top < r.bottom - 2 && a.bottom > r.top + 2, out: a.left < 0 || a.top < 0 || a.right > innerWidth || a.bottom > innerHeight }; });
+          if (o.at) atSpot++;
+          check(!o.out && !(o.at && o.over), `${w} ${id} step ${s}: figure covers the spot or leaves the screen`);
+        }
         await p.click('#hlpbox [data-act=next]');
       }
     }
+    if (w > 700) check(atSpot > 10, `figure stood next to the spot only ${atSpot} times`);
+    // „Bewegung reduzieren“: nichts läuft
+    await p.emulateMedia({ reducedMotion: 'reduce' }); await p.waitForTimeout(300);
+    check(await p.evaluate(() => document.querySelector('#hlp .spr').hidden && !document.getElementById('hlp').getAnimations({ subtree: true }).length), `${w}: still moving with reduced motion`);
+    await p.emulateMedia({ reducedMotion: 'no-preference' });
     // Ausblenden bleibt nach dem Neuladen, ⚙️ Anpassen holt die Figur zurück
-    await p.evaluate(() => HFHHelper.open()); await p.click('[data-act=off]'); await p.reload(); await p.waitForFunction(() => window.HFHHelper);
+    await p.evaluate(() => HFHHelper.open()); await p.click('[data-act=off]'); await p.reload(); await da();
     check(await p.locator('#hlp').isHidden(), `${w}: hidden after reload`);
     if (w < 700) { await p.click('#menuBtn'); await p.click('#side .prefOpen'); } else await p.click('#prefBtn');
     await p.click('#prefs [data-hlp="0"]'); await p.click('#prefs .pclose');

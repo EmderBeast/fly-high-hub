@@ -1,6 +1,9 @@
 /* Hub-Helfer (31.12.2026): eine Figur aus dem Spiel (Chibi; für Saeko, Alisa, Kanoka, Yuki und Yui gibt es im Spiel keins), unten rechts. Sie fragt, wobei man Hilfe braucht, und führt
    Schritt für Schritt auf der Seite dorthin (Adresse öffnen, Stelle umranden, kurz erklären). Ohne KI-Aufrufe; freie Fragen
    gehen an den vorhandenen Chat "Frag den Bot" (chat/chat.js). Figur und An/Aus liegen in "hfh:helper".
+   Bewegung: die sechs Chibis spielen Bildstreifen aus dem Spiel (ANIM), die anderen werden per CSS bewegt. In einer Führung
+   läuft die Figur neben die umrandete Stelle und zeigt darauf, sonst hüpft sie ab und zu oder geht ein paar Schritte.
+   Bei "Bewegung reduzieren" steht alles still.
    Die Apps laufen in Rahmen gleicher Herkunft: gesucht wird im sichtbaren Rahmen, gezeichnet wird in der Hülle.
    Prüfung: node tools/hub/helper-test.cjs */
 (function () {
@@ -9,6 +12,10 @@
   // Reihenfolge = Auswahl. Neue Figur: Bild hub/helper/<id>.webp (ganze Figur, 320 px hoch) + <id>-head.webp (120 px), hier eintragen.
   const CHARS = { hinata: "Hinata", kageyama: "Kageyama", kenma: "Kenma", ushijima: "Ushijima", yachi: "Hitoka Yachi", kiyoko: "Kiyoko Shimizu",
     saeko: "Saeko Tanaka", alisa: "Alisa Haiba", kanoka: "Kanoka Amani", yuki: "Yuki Shirofuku", yui: "Yui Michimiya" };
+  // Bildstreifen hub/helper/<id>-<name>.webp: alle Bilder nebeneinander, 240 px hoch, w px je Bild. [Bilder, Sekunden]
+  const A = [24, 2], W = [12, 1], J = [17, 1.4];
+  const ANIM = { hinata: { w: 142, idle: A, walk: W, jump: J }, kageyama: { w: 132, idle: A, walk: W, jump: J }, kenma: { w: 145, idle: A, walk: W, jump: J },
+    ushijima: { w: 132, idle: A, walk: W, jump: J }, yachi: { w: 159, idle: [20, 1.67], walk: W }, kiyoko: { w: 132, idle: A, walk: W } };
   const LANGS = ["de", "en", "es", "fr", "pt"];
   const t5 = (de, en, es, fr, pt) => ({ de, en, es, fr, pt });
 
@@ -145,7 +152,7 @@
 
   const css = document.createElement("link"); css.rel = "stylesheet"; css.href = "hub/helper.css"; document.head.appendChild(css);
   const make = (tag, id, html) => { const e = document.createElement(tag); e.id = id; if (html) e.innerHTML = html; document.body.appendChild(e); return e; };
-  const fig = make("button", "hlp", '<img alt="" width="74" height="110">');
+  const fig = make("button", "hlp", '<span class="m"><span class="f"><img alt="" width="74" height="110"><i class="spr"></i></span></span>');
   fig.type = "button"; fig.setAttribute("aria-controls", "hlpbox"); fig.setAttribute("aria-expanded", "false");
   const box = make("section", "hlpbox"); box.setAttribute("role", "dialog"); box.hidden = true;
   const ring = make("div", "hlpring"); ring.hidden = true; ring.setAttribute("aria-hidden", "true");
@@ -156,18 +163,98 @@
   function say(text, ms) {
     clearTimeout(hintTimer); hint.textContent = text; hint.hidden = false;
     hintTimer = setTimeout(() => { hint.hidden = true; }, ms);
+    hop();
+  }
+
+  // ---------- Bewegung ----------
+  const calm = matchMedia("(prefers-reduced-motion: reduce)");
+  const moveEl = fig.querySelector(".m"), flipEl = fig.querySelector(".f"), still = fig.querySelector("img"), spr = fig.querySelector(".spr");
+  const loaded = {};
+  let pos = { x: 0, y: 0 }, mode = "idle", player = null, walkTimer = 0, actTimer = 0;
+  function strip(id, name) {
+    const url = "hub/helper/" + id + "-" + name + ".webp";
+    if (!loaded[url]) { const i = new Image(); loaded[url] = { i, ok: false }; i.onload = () => { loaded[url].ok = true; if (st.c === id) play(mode); }; i.src = url; }
+    return loaded[url].ok ? url : "";
+  }
+  // "idle" | "walk" | "jump"
+  function play(name) {
+    mode = name;
+    if (player) { player.cancel(); player = null; }
+    const a = ANIM[st.c], clip = a && a[name];
+    const url = clip && !calm.matches && !st.off ? strip(st.c, name) : "";
+    moveEl.className = "m" + (url ? "" : " m-" + name);
+    spr.hidden = !url; still.hidden = !!url;
+    if (!url) return;
+    const h = fig.clientHeight || 110, w = a.w * h / 240;
+    Object.assign(spr.style, { width: w + "px", height: h + "px", backgroundImage: `url("${url}")`, backgroundSize: (w * clip[0]) + "px " + h + "px" });
+    player = spr.animate([{ backgroundPositionX: "0px" }, { backgroundPositionX: (-w * clip[0]) + "px" }],
+      { duration: clip[1] * 1000, iterations: name === "jump" ? 1 : Infinity, easing: `steps(${clip[0]})` });
+    if (name === "jump") player.onfinish = () => play("idle");
+  }
+  let hopTimer = 0;
+  function hop() {
+    if (calm.matches || fig.hidden || mode === "walk") return;
+    play("jump");
+    clearTimeout(hopTimer);
+    if (!player) hopTimer = setTimeout(() => { if (mode === "jump") play("idle"); }, 900);
+  }
+  const face = (left) => { flipEl.style.transform = left ? "scaleX(-1)" : ""; };
+  // x/y = Versatz zum Stammplatz unten rechts
+  function walkTo(x, y, then) {
+    clearTimeout(walkTimer);
+    const d = Math.hypot(x - pos.x, y - pos.y);
+    const sec = calm.matches || d < 2 ? 0 : Math.min(1.6, Math.max(0.35, d / 280));
+    if (sec) { face(x < pos.x); play("walk"); }
+    fig.style.transition = sec ? `transform ${sec}s linear` : "none";
+    fig.style.transform = x || y ? `translate(${x}px, ${y}px)` : "";
+    pos = { x, y };
+    walkTimer = setTimeout(() => { play("idle"); if (then) then(); }, sec * 1000);
+  }
+  let spot = null;
+  function home() {
+    if (!spot && !pos.x && !pos.y) return;
+    spot = null; delete fig.dataset.point;
+    walkTo(0, 0, () => face(false));
+  }
+  // neben die umrandete Stelle stellen: links, rechts, darunter oder darüber, ohne sie oder das Fenster zu verdecken
+  function goTo(x1, y1, x2, y2) {
+    const w = fig.offsetWidth, h = fig.offsetHeight, br = box.getBoundingClientRect();
+    const hx = fig.offsetLeft, hy = fig.offsetTop, gap = 30;
+    const clamp = (v, lo, hi) => Math.min(Math.max(v, lo), Math.max(lo, hi));
+    const by = clamp(y2 - h, 56, innerHeight - h - 4), bx = clamp((x1 + x2) / 2 - w / 2, 4, innerWidth - w - 4);
+    const free = [["r", x1 - w - gap, by], ["l", x2 + gap, by], ["u", bx, y2 + gap], ["d", bx, y1 - h - gap]].find(([, x, y]) =>
+      x >= 4 && x + w <= innerWidth - 4 && y >= 52 && y + h <= innerHeight - 4 &&
+      (box.hidden || x + w < br.left || x > br.right || y + h < br.top || y > br.bottom));
+    if (!free) { home(); return; }
+    const [point, x, y] = free;
+    const nx = Math.round(x - hx), ny = Math.round(y - hy);
+    if (spot && Math.abs(nx - pos.x) < 10 && Math.abs(ny - pos.y) < 10 && spot === point) return;
+    spot = point; delete fig.dataset.point;
+    walkTo(nx, ny, () => { face(point === "l"); fig.dataset.point = point; hop(); });
+  }
+  // ab und zu von selbst etwas tun
+  function idleAct() {
+    clearTimeout(actTimer);
+    actTimer = setTimeout(() => {
+      idleAct();
+      if (document.hidden || calm.matches || fig.hidden || !box.hidden || mode !== "idle" || pos.x || pos.y) return;
+      if (Math.random() < 0.45) return hop();
+      const far = -(innerWidth <= 700 ? 40 + Math.random() * 60 : 80 + Math.random() * 160);
+      walkTo(Math.round(far), 0, () => { hop(); walkTimer = setTimeout(() => walkTo(0, 0, () => face(false)), 2200); });
+    }, 7000 + Math.random() * 9000);
   }
 
   const isOpen = () => !box.hidden;
   function setOpen(on) {
     box.hidden = !on; fig.setAttribute("aria-expanded", on ? "true" : "false");
     hint.hidden = true;
-    if (on) { render(); } else { stopRing(); if (view.v !== "pick") view = { v: "top" }; }
+    if (on) { home(); render(); hop(); } else { stopRing(); if (view.v !== "pick") view = { v: "top" }; }
   }
   function setOff(off) {
     st.off = off ? 1 : 0; save();
     if (off) setOpen(false);
     fig.hidden = !!off;
+    play("idle");
   }
 
   const btn = (act, label, cls, extra) => `<button type="button" data-act="${act}"${extra || ""} class="${cls || ""}">${label}</button>`;
@@ -194,7 +281,8 @@
     box.classList.toggle("tour", view.v === "tour");
   }
   function paintFig() {
-    fig.firstChild.src = img(st.c);
+    still.src = img(st.c);
+    play("idle");
     fig.setAttribute("aria-label", tx(UI.open)); fig.title = tx(UI.open);
   }
 
@@ -231,7 +319,7 @@
     const l = box.querySelector(".lost"); if (!l || (l.dataset.k || "") === k) return;
     l.dataset.k = k; l.textContent = k ? tx(UI[k]) : ""; l.hidden = !k;
   }
-  function stopRing() { cancelAnimationFrame(raf); raf = 0; target = null; shownFor = null; ring.hidden = true; box.classList.remove("up", "left"); }
+  function stopRing() { cancelAnimationFrame(raf); raf = 0; target = null; shownFor = null; ring.hidden = true; box.classList.remove("up", "left"); if (view.v !== "tour" || box.hidden) home(); }
   let nextLook = 0, foundAt = 0, scrolled = false;
   function follow(now) {
     const s = curStep();
@@ -242,7 +330,7 @@
       if (now < nextLook) return;
       nextLook = now + 200;
       target = find(s); foundAt = now; scrolled = false;
-      if (!target && Date.now() > lostAt) note("lost");
+      if (!target && Date.now() > lostAt) { note("lost"); home(); }
       return;
     }
     // kurz warten, bis die Seite fertig gezeichnet ist, dann einmal in die Mitte holen
@@ -254,7 +342,7 @@
     // liegt ein Fenster der Seite darüber (z. B. Spielerauswahl), wird nichts umrandet
     const d = target.frame.contentDocument, cx = (x1 + x2) / 2 - fr.left, cy = (y1 + y2) / 2 - fr.top, top = d.elementFromPoint(cx, cy);
     if (top && !target.el.contains(top) && !top.contains(target.el)) {
-      ring.hidden = true; note("covered");
+      ring.hidden = true; note("covered"); home();
       box.classList.toggle("left", innerWidth > 700); box.classList.toggle("up", innerWidth <= 700);
       return;
     }
@@ -262,6 +350,7 @@
     ring.hidden = false;
     Object.assign(ring.style, { left: x1 + "px", top: y1 + "px", width: (x2 - x1) + "px", height: (y2 - y1) + "px" });
     dodge(x1, y1, x2, y2);
+    goTo(x1, y1, x2, y2);
   }
   // Fenster darf die umrandete Stelle nicht verdecken: am PC nach links, am Handy nach oben
   function dodge(x1, y1, x2, y2) {
@@ -311,12 +400,28 @@
     after.after(row);
   }
   if (prefs) {
+    prefRow();
     new MutationObserver(prefRow).observe(prefs, { childList: true, subtree: true });
     prefs.addEventListener("click", (e) => {
       const b = e.target.closest("[data-hlp]"); if (!b) return;
       setOff(b.dataset.hlp === "1");
       b.parentNode.querySelectorAll("[data-hlp]").forEach((x) => x.setAttribute("aria-checked", x === b ? "true" : "false"));
     });
+  }
+
+  // Eine Leiste, die unten auf der Seite klebt (Meine Karten im Team-Scanner), bleibt frei: die Figur rückt darüber
+  const BARS = "#accBar";
+  let watched = null;
+  function lift(d, f) {
+    let up = 0;
+    const bar = d.querySelector(BARS);
+    if (bar && visible(bar)) {
+      const fr = f.getBoundingClientRect(), r = bar.getBoundingClientRect(), base = innerHeight - (parseFloat(getComputedStyle(fig).bottom) || 0) + (parseFloat(fig.style.getPropertyValue("--hlp-up")) || 0);
+      if (fr.top + r.bottom > base - fig.offsetHeight && fr.top + r.top < base) up = Math.max(0, Math.ceil(base - (fr.top + r.top) + 4));
+    }
+    const v = up + "px";
+    if (fig.style.getPropertyValue("--hlp-up") !== v) fig.style.setProperty("--hlp-up", v);
+    if (watched !== d) { watched = d; d.addEventListener("scroll", () => lift(d, f), { passive: true }); }
   }
 
   // Der „nach oben“-Knopf des Wikis säße sonst unter der Figur
@@ -328,20 +433,25 @@
     if (!s) { s = d.createElement("style"); s.id = "hlp-room"; d.head.appendChild(s); }
     const css = st.off ? "" : ".totop{right:92px!important}@media (max-width:700px){.totop{right:60px!important}}";
     if (s.textContent !== css) s.textContent = css;
+    lift(d, f);
   }
 
   // Sprache und Abgleich vom Konto (anderes Gerät) mitbekommen
   let seenLang = lang();
   const sync = () => { room(); const l = lang(); if (l !== seenLang) { seenLang = l; paintFig(); if (isOpen()) render(); } };
-  setInterval(sync, 1000);
+  setInterval(sync, 400);
+  addEventListener("hashchange", () => setTimeout(room, 100));
   addEventListener("storage", (e) => { if (e.key === KEY) { Object.assign(st, load()); if (!CHARS[st.c]) st.c = "hinata"; fig.hidden = !!st.off; paintFig(); } });
 
-  paintFig();
   fig.hidden = !!st.off;
+  paintFig();
+  idleAct();
+  calm.addEventListener("change", () => { walkTo(0, 0); play("idle"); });
+  addEventListener("resize", () => { spot = null; delete fig.dataset.point; walkTo(0, 0); });
   if (!st.off && !st.seen) {
     st.seen = 1; save();
     setTimeout(() => { if (!isOpen() && !st.off) say(tx(UI.hi), 8000); }, 2500);
   }
   hint.addEventListener("click", () => { if (!st.off) setOpen(true); });
-  window.HFHHelper = { open: () => { setOff(false); setOpen(true); }, setOff, chars: CHARS, tours: TOURS };
+  window.HFHHelper = { open: () => { setOff(false); setOpen(true); }, setOff, chars: CHARS, anim: ANIM, tours: TOURS };
 })();
