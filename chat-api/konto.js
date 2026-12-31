@@ -112,6 +112,7 @@ export const PARTS = {
   client_link_strict: "Prüfwert zu einem Anmelde-Code", st_notes: "Meldungen des Bots über mehrere Leute; was die Person angeht, steht in st_ledger"
 };
 export const OHNE = {
+  priv_files: "Bilder der privaten Extrafigur des Inhabers",
   bot_token: "Prüfwert des Bot-Schlüssels", rate_salt: "Zufallswert des Tages", stat_days: "Tagessummen der Besucherzählung", shares: "geteilte Teams, ohne Absender",
   caps: "Match-Mitschnitte aus der Android-App, ohne Konto", cap_parts: "Stücke dazu", client_extras: "Zusatzdateien für den Client", client_extra_parts: "Stücke dazu", client_youtube: "neue Videos",
   client_simdata: "Match-Daten ohne Namen und Konto", client_simdata_parts: "Stücke dazu", client_simdata_sum: "Summen darüber", client_seen_srv: "Spielserver", client_seen_mg: "Match Guess", client_seen_rep: "Zählung dazu", client_seen_teams: "Teams aus Matches, ohne Namen", client_seen_cards: "Karten dazu",
