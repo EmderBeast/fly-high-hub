@@ -30,6 +30,7 @@ const check = (ok, what) => { if (!ok) { bad++; console.log('FAIL ' + what); } }
     for (const f of Object.keys(await p.evaluate(() => HFHHelper.chars))) {
       for (const n of [f, f + '-head']) check(fs.existsSync(path.join(ROOT, 'hub/helper', n + '.webp')), 'image ' + n);
     }
+    for (const f of Object.keys(await p.evaluate(() => HFHHelper.anim))) for (const n of [f, f + '-head']) check(fs.existsSync(path.join(ROOT, 'hub/helper', n + '.webp')), 'image ' + n);
     const strips = await p.evaluate(() => Object.keys(HFHHelper.anim).flatMap((f) => Object.keys(HFHHelper.anim[f]).filter((k) => k !== 'w').map((k) => [f + '-' + k, HFHHelper.anim[f].w, HFHHelper.anim[f][k][0]])));
     for (const [name, fw, frames] of strips) {
       const size = await p.evaluate((u) => new Promise((ok) => { const i = new Image(); i.onload = () => ok([i.width, i.height]); i.onerror = () => ok(null); i.src = u; }), BASE + '/hub/helper/' + name + '.webp');
@@ -47,8 +48,14 @@ const check = (ok, what) => { if (!ok) { bad++; console.log('FAIL ' + what); } }
     await p.fill('#hlpbox .find', 'nekoma ken'); check(await shown() === 1, `${w}: search by school and name`);
     await p.fill('#hlpbox .find', 'zzz'); check(await shown() === 0 && await p.locator('#hlpbox .none').isVisible(), `${w}: empty search`);
     await p.fill('#hlpbox .find', '');
+    await p.fill('#hlpbox .find', 'karasuno'); check(await p.locator('#hlpbox .girls [data-act=char]:visible').count() === 4, `${w}: girls found by school`);
+    await p.fill('#hlpbox .find', '');
     await p.click('[data-act=char][data-id=kenma]');
     check(await p.evaluate(() => JSON.parse(localStorage.getItem('hfh:helper')).c === 'kenma'), 'character saved');
+    check(await p.locator('#hlpbox [data-act=skin]').count() === 3, `${w}: outfits offered`);
+    await p.click('[data-act=skin][data-id=kenma-sakura]');
+    check(await p.evaluate(() => JSON.parse(localStorage.getItem('hfh:helper')).c === 'kenma-sakura'), 'outfit saved');
+    check(await p.waitForFunction(() => document.querySelector('#hlp .spr').style.backgroundImage.includes('kenma-sakura'), null, { timeout: 8000 }).then(() => true, () => false), `${w}: outfit not animated`);
     const tours = await p.evaluate(() => Object.fromEntries(Object.entries(HFHHelper.tours).map(([k, v]) => [k, v.length])));
     for (const [id, n] of Object.entries(tours)) {
       await p.evaluate(() => { HFHHelper.setOff(true); HFHHelper.open(); });

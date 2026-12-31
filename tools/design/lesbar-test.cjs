@@ -16,7 +16,9 @@ const TYPES = { ".html": "text/html; charset=utf-8", ".js": "text/javascript; ch
 const SEITEN = ["wiki/home", "wiki/player-5501", "wiki/events", "wiki/team-builder", "wiki/tier-list", "wiki/sim-accuracy", "cc/inventory", "cc/meta", "peak/inventory", "peak/meta", "me/for-you", "me/compare/5501-5902", "scan/account",
   // Hinter dem > steht, was vorher angetippt wird: Fenster, Auswahl, Match. Beim Match zählen nur die Bilder: Das Feld wird dort mit Absicht dunkel, solange man zielt
   "cc/meta > .bslot.p1", "cc/meta > #sbPick", "cc/meta > #sbBond", "peak/lineup > #sbPick", "peak/lineup > #sbPlay", "wiki/events > [data-evview=list]",
-  "cc/inventory > #ivTab-pot > #ivAdd", "cc/inventory > #ivTab-pot > #ivFbtn", "cc/inventory > #ivTab-pot > #ivFbtn > [data-ivfv=sets]", "peak/inventory > #ivTab-pot > #ivFbtn"];
+  "cc/inventory > #ivTab-pot > #ivAdd", "cc/inventory > #ivTab-pot > #ivFbtn", "cc/inventory > #ivTab-pot > #ivFbtn > [data-ivfv=sets]", "peak/inventory > #ivTab-pot > #ivFbtn",
+  // Die Sprechblase der Hilfe-Figur kommt und geht per Zeituhr: Überall sonst bleibt sie aus, hier steht sie fest da
+  "wiki/home > @blase"];
 const NUR = (process.env.NUR || "").replace(/^#/, ""), KLEIN = 3.7, GROSS = 2.6;
 let bad = 0; const ok = (c, t, mehr = "") => { if (!c) bad++; console.log((c ? "ok  " : "FEHLER ") + t + (c || !mehr ? "" : "\n       " + mehr)); };
 const server = http.createServer((q, r) => {
@@ -75,7 +77,7 @@ const MESSEN = async ({ mit, ohne, texte }) => {
   await Promise.all([0, 1, 2].map(async () => {
     while (reihe.length) {
       const [thema, s, w] = reihe.shift(), [adresse, ...tipps] = s.split(" > "), c = await b.newContext({ viewport: { width: w, height: 1700 }, isMobile: w < 900, hasTouch: w < 900, serviceWorkers: "block", reducedMotion: "reduce" });
-      await c.addInitScript(t => { try { localStorage.setItem("hfh:ui", JSON.stringify({ theme: t, mode: "pro" })); localStorage.setItem("hfh-cc-sim-v1:tutOff", "true"); } catch (e) { /* leerer Rahmen */ } }, thema);
+      await c.addInitScript(t => { try { localStorage.setItem("hfh:ui", JSON.stringify({ theme: t, mode: "pro" })); localStorage.setItem("hfh-cc-sim-v1:tutOff", "true"); localStorage.setItem("hfh3in1:helperSeen", "1"); } catch (e) { /* leerer Rahmen */ } }, thema);
       await c.route(u => u.hostname !== "127.0.0.1" && /^https?:/.test(u.protocol), r => r.abort());
       const p = await c.newPage();
       // Erst messen, wenn nichts mehr lädt: Fenster wie die Karten-Auswahl holen ihre Daten beim ersten Öffnen (25.12.2026: auf GitHub wurde das halbfertige Fenster gemessen)
@@ -83,6 +85,12 @@ const MESSEN = async ({ mit, ohne, texte }) => {
       const ruhe = async () => { const t = Date.now(); while ((offen.size || Date.now() - still < 400) && Date.now() - t < 15000) await p.waitForTimeout(100); };
       await p.goto(BASE + "/#" + adresse); await p.waitForFunction(() => !document.getElementById("load").classList.contains("on"), null, { timeout: 20000 }).catch(() => {}); await p.waitForTimeout(900); await ruhe();
       const texte = [], rahmen = [], verkehrt = []; let getippt = !tipps.length;
+      if (tipps[0] === "@blase") {
+        await p.evaluate(() => { if (!window.HFHHelper) { const f = document.createElement("script"); f.src = "hub/helper.js"; document.head.appendChild(f); } });
+        getippt = await p.waitForSelector("#hlphint", { state: "attached", timeout: 10000 }).then(() => true, () => false); await ruhe();
+        if (getippt) await p.evaluate(() => { const h = document.getElementById("hlphint"); h.textContent = "Need a hand?"; h.hidden = false; });
+        tipps.length = 0;
+      }
       for (const f of p.frames()) {
         let ox = 0, oy = 0; if (f !== p.mainFrame()) { const el = await f.frameElement().catch(() => null), q = el && await el.isVisible() && await el.boundingBox(); if (!q || q.width < 50 || q.height < 50) continue; ox = q.x; oy = q.y; }
         if (f !== p.mainFrame()) for (const q of tipps) { getippt = await f.evaluate(q => { const x = document.querySelector(q); if (x) x.click(); return !!x; }, q); await p.waitForTimeout(q === tipps[tipps.length - 1] ? 900 : 500); await ruhe(); }
@@ -96,6 +104,7 @@ const MESSEN = async ({ mit, ohne, texte }) => {
   for (const [thema, s, w] of auftraege) {
     const { alle, verkehrt, getippt } = erg.get([thema, s, w].join()), blass = /#sbPlay/.test(s) ? [] : alle.filter(t => t.k < (t.gross ? GROSS : KLEIN)).sort((x, y) => x.k - y.k), zeile = t => `${t.k.toFixed(2)} „${t.t}“ ${t.f} auf ${t.g} (${t.wer})`;
     ok(alle.length > 12 && !blass.length, `${thema === "light" ? "hell  " : "dunkel"} ${w} #${s}: ${alle.length} Texte lesbar`, alle.length > 12 ? `${blass.length} zu blass: ` + blass.slice(0, 6).map(zeile).join("\n       ") : "die Seite zeigt fast keinen Text, die Messung sagt so nichts");
+    if (/@blase/.test(s)) ok(alle.some(t => /hlphint/.test(t.wer)), `${thema === "light" ? "hell  " : "dunkel"} ${w} #${s}: die Sprechblase ist mitgemessen`);
     if (!getippt) ok(false, `#${s}: der Knopf ist nicht da`); if (thema === "light" && verkehrt.length) ok(false, `hell   ${w} #${s}: Bilder richtig herum`, `${verkehrt.length} verkehrt: ` + verkehrt.slice(0, 6).join("\n       "));
     if (process.env.ALLES) for (const t of alle.filter(t => t.k < (t.gross ? 3 : 4.5)).sort((x, y) => x.k - y.k).slice(0, 12)) console.log("       knapp " + zeile(t));
   }
