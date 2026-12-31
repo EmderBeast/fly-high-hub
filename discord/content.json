@@ -1,6 +1,6 @@
 {
  "made": "2026-12-31",
- "sim": "4.63.335",
+ "sim": "4.63.336",
  "forums": {
   "top-teams": {
    "topic": "The best Club Contest teams from the Hub simulator, Global and Japan. Updated automatically when the simulator finds better teams.",
@@ -27,7 +27,7 @@
          "title": "🌍 Global · vs Power boss · 355 M points",
          "url": "https://fly-high-hub.pages.dev/p/cc/best-team?ref=discord",
          "color": 3900150,
-         "description": "The best Club Contest team our simulator found against a **Power** boss on **Global** (lineup specialty block 6). Average **355 million** points per match.\n\n⭐ **Key player:** Korai Hoshiumi (Winter Sports), 87.6 % of all points. Next: Sachiro Hirugami (Winter Sports) (5.2 %).\n🏐 **Spiking:** **Korai Hoshiumi (Winter Sports)** spikes every ball he can reach for the whole match (“Choose Spiker” each time).\n🧱 **Block leader:** Takanobu Aone (After-School) while he is on court (he goes out after rally 2, then the game picks).\n\nThe messages below explain every player, the settings, why it works, what each replacement costs and the usual mistakes.\n🔗 [Open in the CC simulator](https://fly-high-hub.pages.dev/p/cc/best-team?ref=discord) · [Potential guide](https://fly-high-hub.pages.dev/p/cc/potential-guide?ref=discord)",
+         "description": "The best Club Contest team our simulator found against a **Power** boss on **Global** (lineup specialty block 6). Average **355 million** points per match.\n🕒 Measured with simulator 4.63.328, before the new rules. With them this team scores about 5 % less in the simulator.\n\n⭐ **Key player:** Korai Hoshiumi (Winter Sports), 87.6 % of all points. Next: Sachiro Hirugami (Winter Sports) (5.2 %).\n🏐 **Spiking:** **Korai Hoshiumi (Winter Sports)** spikes every ball he can reach for the whole match (“Choose Spiker” each time).\n🧱 **Block leader:** Takanobu Aone (After-School) while he is on court (he goes out after rally 2, then the game picks).\n\nThe messages below explain every player, the settings, why it works, what each replacement costs and the usual mistakes.\n🔗 [Open in the CC simulator](https://fly-high-hub.pages.dev/p/cc/best-team?ref=discord) · [Potential guide](https://fly-high-hub.pages.dev/p/cc/potential-guide?ref=discord)",
          "image": {
           "url": "https://fly-high-hub.pages.dev/discord/img/cc-g-p.png?v=a14aab0c"
          },
@@ -115,7 +115,7 @@
        ]
       }
      ],
-     "hash": "85f9c45d5724"
+     "hash": "a5863bc3bfb2"
     },
     {
      "key": "cc-g-r",
@@ -131,7 +131,7 @@
          "title": "🌍 Global · vs Receive boss · 317 M points",
          "url": "https://fly-high-hub.pages.dev/p/cc/best-team?ref=discord",
          "color": 3900150,
-         "description": "The best Club Contest team our simulator found against a **Receive** boss on **Global** (lineup specialty power 4). Average **317 million** points per match.\n\n⭐ **Key player:** Korai Hoshiumi (Winter Sports), 83.3 % of all points. Next: Sachiro Hirugami (Winter Sports) (8.5 %).\n🏐 **Spiking:** **Korai Hoshiumi (Winter Sports)** spikes every ball he can reach for the whole match (“Choose Spiker” each time).\n\n\nThe messages below explain every player, the settings, why it works, what each replacement costs and the usual mistakes.\n🔗 [Open in the CC simulator](https://fly-high-hub.pages.dev/p/cc/best-team?ref=discord) · [Potential guide](https://fly-high-hub.pages.dev/p/cc/potential-guide?ref=discord)",
+         "description": "The best Club Contest team our simulator found against a **Receive** boss on **Global** (lineup specialty power 4). Average **317 million** points per match.\n🕒 Measured with simulator 4.63.328, before the new rules. With them this team scores about 5 % more in the simulator.\n\n⭐ **Key player:** Korai Hoshiumi (Winter Sports), 83.3 % of all points. Next: Sachiro Hirugami (Winter Sports) (8.5 %).\n🏐 **Spiking:** **Korai Hoshiumi (Winter Sports)** spikes every ball he can reach for the whole match (“Choose Spiker” each time).\n\n\nThe messages below explain every player, the settings, why it works, what each replacement costs and the usual mistakes.\n🔗 [Open in the CC simulator](https://fly-high-hub.pages.dev/p/cc/best-team?ref=discord) · [Potential guide](https://fly-high-hub.pages.dev/p/cc/potential-guide?ref=discord)",
          "image": {
           "url": "https://fly-high-hub.pages.dev/discord/img/cc-g-r.png?v=f0a5ca42"
          },
@@ -219,7 +219,7 @@
        ]
       }
      ],
-     "hash": "50fa30acef4a"
+     "hash": "5f5bc6f115b8"
     },
     {
      "key": "cc-g-q",
@@ -235,7 +235,7 @@
          "title": "🌍 Global · vs Quick boss · 309 M points",
          "url": "https://fly-high-hub.pages.dev/p/cc/best-team?ref=discord",
          "color": 3900150,
-         "description": "The best Club Contest team our simulator found against a **Quick** boss on **Global** (lineup specialty receive 5). Average **309 million** points per match.\n\n⭐ **Key player:** Korai Hoshiumi (Winter Sports), 87.5 % of all points. Next: Sachiro Hirugami (Winter Sports) (6.5 %).\n🏐 **Spiking:** **Korai Hoshiumi (Winter Sports)** spikes every ball he can reach for the whole match (“Choose Spiker” each time).\n🧱 **Block leader:** Takanobu Aone (After-School) while he is on court (he goes out after rally 1, then the game picks).\n\nThe messages below explain every player, the settings, why it works, what each replacement costs and the usual mistakes.\n🔗 [Open in the CC simulator](https://fly-high-hub.pages.dev/p/cc/best-team?ref=discord) · [Potential guide](https://fly-high-hub.pages.dev/p/cc/potential-guide?ref=discord)",
+         "description": "The best Club Contest team our simulator found against a **Quick** boss on **Global** (lineup specialty receive 5). Average **309 million** points per match.\n🕒 Measured with simulator 4.63.328, before the new rules. With them this team scores about 1 % less in the simulator.\n\n⭐ **Key player:** Korai Hoshiumi (Winter Sports), 87.5 % of all points. Next: Sachiro Hirugami (Winter Sports) (6.5 %).\n🏐 **Spiking:** **Korai Hoshiumi (Winter Sports)** spikes every ball he can reach for the whole match (“Choose Spiker” each time).\n🧱 **Block leader:** Takanobu Aone (After-School) while he is on court (he goes out after rally 1, then the game picks).\n\nThe messages below explain every player, the settings, why it works, what each replacement costs and the usual mistakes.\n🔗 [Open in the CC simulator](https://fly-high-hub.pages.dev/p/cc/best-team?ref=discord) · [Potential guide](https://fly-high-hub.pages.dev/p/cc/potential-guide?ref=discord)",
          "image": {
           "url": "https://fly-high-hub.pages.dev/discord/img/cc-g-q.png?v=05357345"
          },
@@ -323,7 +323,7 @@
        ]
       }
      ],
-     "hash": "a3683d711d29"
+     "hash": "ead49617e52a"
     },
     {
      "key": "cc-g-b",
@@ -339,7 +339,7 @@
          "title": "🌍 Global · vs Block boss · 305 M points",
          "url": "https://fly-high-hub.pages.dev/p/cc/best-team?ref=discord",
          "color": 3900150,
-         "description": "The best Club Contest team our simulator found against a **Block** boss on **Global** (lineup specialty quick 4). Average **305 million** points per match.\n\n⭐ **Key player:** Korai Hoshiumi (Winter Sports), 84.3 % of all points. Next: Sachiro Hirugami (Winter Sports) (7.6 %).\n🏐 **Spiking:** **Korai Hoshiumi (Winter Sports)** spikes every ball he can reach for the whole match (“Choose Spiker” each time).\n🧱 **Block leader:** Takanobu Aone (After-School) while he is on court (he goes out after rally 2, then the game picks).\n\nThe messages below explain every player, the settings, why it works, what each replacement costs and the usual mistakes.\n🔗 [Open in the CC simulator](https://fly-high-hub.pages.dev/p/cc/best-team?ref=discord) · [Potential guide](https://fly-high-hub.pages.dev/p/cc/potential-guide?ref=discord)",
+         "description": "The best Club Contest team our simulator found against a **Block** boss on **Global** (lineup specialty quick 4). Average **305 million** points per match.\n🕒 Measured with simulator 4.63.328, before the new rules. With them this team scores about 6 % more in the simulator.\n\n⭐ **Key player:** Korai Hoshiumi (Winter Sports), 84.3 % of all points. Next: Sachiro Hirugami (Winter Sports) (7.6 %).\n🏐 **Spiking:** **Korai Hoshiumi (Winter Sports)** spikes every ball he can reach for the whole match (“Choose Spiker” each time).\n🧱 **Block leader:** Takanobu Aone (After-School) while he is on court (he goes out after rally 2, then the game picks).\n\nThe messages below explain every player, the settings, why it works, what each replacement costs and the usual mistakes.\n🔗 [Open in the CC simulator](https://fly-high-hub.pages.dev/p/cc/best-team?ref=discord) · [Potential guide](https://fly-high-hub.pages.dev/p/cc/potential-guide?ref=discord)",
          "image": {
           "url": "https://fly-high-hub.pages.dev/discord/img/cc-g-b.png?v=d50a65d6"
          },
@@ -427,7 +427,7 @@
        ]
       }
      ],
-     "hash": "47f864e05eca"
+     "hash": "ca9c5164d0ba"
     },
     {
      "key": "cc-jp-p",
@@ -443,7 +443,7 @@
          "title": "🇯🇵 Japan · vs Power boss · 515 M points",
          "url": "https://fly-high-hub.pages.dev/p/cc/best-team?ref=discord",
          "color": 15680580,
-         "description": "The best Club Contest team our simulator found against a **Power** boss on **\uddf5 Japan** (lineup specialty block 4). Average **515 million** points per match.\n\n⭐ **Key player:** Kotaro Bokuto (School Festival), 83.6 % of all points. Next: Haruki Komi (School Festival) (7.5 %).\n🏐 **Spiking:** **Kotaro Bokuto (School Festival)** spikes every ball he can reach for the whole match (“Choose Spiker” each time).\n🧱 **Block leader:** Tetsuro Kuroo (Fireworks Festival).\n\nThe messages below explain every player, the settings, why it works, what each replacement costs and the usual mistakes.\n🔗 [Open in the CC simulator](https://fly-high-hub.pages.dev/p/cc/best-team?ref=discord) · [Potential guide](https://fly-high-hub.pages.dev/p/cc/potential-guide?ref=discord)",
+         "description": "The best Club Contest team our simulator found against a **Power** boss on **\uddf5 Japan** (lineup specialty block 4). Average **515 million** points per match.\n🕒 Measured with simulator 4.63.328, before the new rules. With them this team scores about the same in the simulator.\n\n⭐ **Key player:** Kotaro Bokuto (School Festival), 83.6 % of all points. Next: Haruki Komi (School Festival) (7.5 %).\n🏐 **Spiking:** **Kotaro Bokuto (School Festival)** spikes every ball he can reach for the whole match (“Choose Spiker” each time).\n🧱 **Block leader:** Tetsuro Kuroo (Fireworks Festival).\n\nThe messages below explain every player, the settings, why it works, what each replacement costs and the usual mistakes.\n🔗 [Open in the CC simulator](https://fly-high-hub.pages.dev/p/cc/best-team?ref=discord) · [Potential guide](https://fly-high-hub.pages.dev/p/cc/potential-guide?ref=discord)",
          "image": {
           "url": "https://fly-high-hub.pages.dev/discord/img/cc-jp-p.png?v=9991877f"
          },
@@ -531,7 +531,7 @@
        ]
       }
      ],
-     "hash": "b7ae2b8a146e"
+     "hash": "1c0267716891"
     },
     {
      "key": "cc-jp-r",
@@ -547,7 +547,7 @@
          "title": "🇯🇵 Japan · vs Receive boss · 646 M points",
          "url": "https://fly-high-hub.pages.dev/p/cc/best-team?ref=discord",
          "color": 15680580,
-         "description": "The best Club Contest team our simulator found against a **Receive** boss on **\uddf5 Japan** (lineup specialty power 6). Average **646 million** points per match.\n\n⭐ **Key player:** Kotaro Bokuto (School Festival), 78.9 % of all points. Next: Haruki Komi (School Festival) (9.4 %).\n🏐 **Spiking:** **Keiji Akaashi** spikes every ball he can reach for the whole match (“Choose Spiker” each time).\n🧱 **Block leader:** Tetsuro Kuroo (Fireworks Festival).\n\nThe messages below explain every player, the settings, why it works, what each replacement costs and the usual mistakes.\n🔗 [Open in the CC simulator](https://fly-high-hub.pages.dev/p/cc/best-team?ref=discord) · [Potential guide](https://fly-high-hub.pages.dev/p/cc/potential-guide?ref=discord)",
+         "description": "The best Club Contest team our simulator found against a **Receive** boss on **\uddf5 Japan** (lineup specialty power 6). Average **646 million** points per match.\n🕒 Measured with simulator 4.63.328, before the new rules. With them this team scores about 1 % more in the simulator.\n\n⭐ **Key player:** Kotaro Bokuto (School Festival), 78.9 % of all points. Next: Haruki Komi (School Festival) (9.4 %).\n🏐 **Spiking:** **Keiji Akaashi** spikes every ball he can reach for the whole match (“Choose Spiker” each time).\n🧱 **Block leader:** Tetsuro Kuroo (Fireworks Festival).\n\nThe messages below explain every player, the settings, why it works, what each replacement costs and the usual mistakes.\n🔗 [Open in the CC simulator](https://fly-high-hub.pages.dev/p/cc/best-team?ref=discord) · [Potential guide](https://fly-high-hub.pages.dev/p/cc/potential-guide?ref=discord)",
          "image": {
           "url": "https://fly-high-hub.pages.dev/discord/img/cc-jp-r.png?v=67a8cc6b"
          },
@@ -635,7 +635,7 @@
        ]
       }
      ],
-     "hash": "15a3cc3ffcb3"
+     "hash": "d225413cd940"
     },
     {
      "key": "cc-jp-q",
@@ -651,7 +651,7 @@
          "title": "🇯🇵 Japan · vs Quick boss · 547 M points",
          "url": "https://fly-high-hub.pages.dev/p/cc/best-team?ref=discord",
          "color": 15680580,
-         "description": "The best Club Contest team our simulator found against a **Quick** boss on **\uddf5 Japan** (lineup specialty receive 6). Average **547 million** points per match.\n\n⭐ **Key player:** Kotaro Bokuto (School Festival), 82.5 % of all points. Next: Haruki Komi (School Festival) (13.1 %).\n🏐 **Spiking:** **Kotaro Bokuto (School Festival)** spikes every ball he can reach for the whole match (“Choose Spiker” each time).\n\n\nThe messages below explain every player, the settings, why it works, what each replacement costs and the usual mistakes.\n🔗 [Open in the CC simulator](https://fly-high-hub.pages.dev/p/cc/best-team?ref=discord) · [Potential guide](https://fly-high-hub.pages.dev/p/cc/potential-guide?ref=discord)",
+         "description": "The best Club Contest team our simulator found against a **Quick** boss on **\uddf5 Japan** (lineup specialty receive 6). Average **547 million** points per match.\n🕒 Measured with simulator 4.63.328, before the new rules. With them this team scores about 4 % more in the simulator.\n\n⭐ **Key player:** Kotaro Bokuto (School Festival), 82.5 % of all points. Next: Haruki Komi (School Festival) (13.1 %).\n🏐 **Spiking:** **Kotaro Bokuto (School Festival)** spikes every ball he can reach for the whole match (“Choose Spiker” each time).\n\n\nThe messages below explain every player, the settings, why it works, what each replacement costs and the usual mistakes.\n🔗 [Open in the CC simulator](https://fly-high-hub.pages.dev/p/cc/best-team?ref=discord) · [Potential guide](https://fly-high-hub.pages.dev/p/cc/potential-guide?ref=discord)",
          "image": {
           "url": "https://fly-high-hub.pages.dev/discord/img/cc-jp-q.png?v=157abbb0"
          },
@@ -739,7 +739,7 @@
        ]
       }
      ],
-     "hash": "6ce3d07c5683"
+     "hash": "38388b259c4b"
     },
     {
      "key": "cc-jp-b",
@@ -755,7 +755,7 @@
          "title": "🇯🇵 Japan · vs Block boss · 532 M points",
          "url": "https://fly-high-hub.pages.dev/p/cc/best-team?ref=discord",
          "color": 15680580,
-         "description": "The best Club Contest team our simulator found against a **Block** boss on **\uddf5 Japan** (lineup specialty quick 5). Average **532 million** points per match.\n\n⭐ **Key player:** Kotaro Bokuto (School Festival), 85.4 % of all points. Next: Haruki Komi (School Festival) (7.3 %).\n🏐 **Spiking:** **Kotaro Bokuto (School Festival)** spikes every ball he can reach for the whole match (“Choose Spiker” each time).\n🧱 **Block leader:** Tetsuro Kuroo (Fireworks Festival).\n\nThe messages below explain every player, the settings, why it works, what each replacement costs and the usual mistakes.\n🔗 [Open in the CC simulator](https://fly-high-hub.pages.dev/p/cc/best-team?ref=discord) · [Potential guide](https://fly-high-hub.pages.dev/p/cc/potential-guide?ref=discord)",
+         "description": "The best Club Contest team our simulator found against a **Block** boss on **\uddf5 Japan** (lineup specialty quick 5). Average **532 million** points per match.\n🕒 Measured with simulator 4.63.328, before the new rules. With them this team scores about 2 % less in the simulator.\n\n⭐ **Key player:** Kotaro Bokuto (School Festival), 85.4 % of all points. Next: Haruki Komi (School Festival) (7.3 %).\n🏐 **Spiking:** **Kotaro Bokuto (School Festival)** spikes every ball he can reach for the whole match (“Choose Spiker” each time).\n🧱 **Block leader:** Tetsuro Kuroo (Fireworks Festival).\n\nThe messages below explain every player, the settings, why it works, what each replacement costs and the usual mistakes.\n🔗 [Open in the CC simulator](https://fly-high-hub.pages.dev/p/cc/best-team?ref=discord) · [Potential guide](https://fly-high-hub.pages.dev/p/cc/potential-guide?ref=discord)",
          "image": {
           "url": "https://fly-high-hub.pages.dev/discord/img/cc-jp-b.png?v=adfe0e72"
          },
@@ -843,7 +843,7 @@
        ]
       }
      ],
-     "hash": "e09b0177f899"
+     "hash": "438d878d9179"
     }
    ]
   },
@@ -914,7 +914,7 @@
         {
          "title": "1 · Build a team for the boss, not one team for all",
          "color": 16347926,
-         "description": "The boss has a specialty (Power, Receive, Quick or Block) and the best team changes with it. Average points of the best teams in the simulator:\n🌍 **Global:** Power 355 M · Receive 317 M · Quick 309 M · Block 305 M\n🇯🇵 **Japan:** Power 515 M · Receive 646 M · Quick 547 M · Block 532 M\n\n• Check the boss specialty before you enter and load the matching team.\n• The **lineup specialty** of your own team (e.g. Block 6) also matters, because many skills count tags.\n• Full teams with settings are in the #top-teams forum and in the [CC simulator](https://fly-high-hub.pages.dev/p/cc/best-team?ref=discord).",
+         "description": "The boss has a specialty (Power, Receive, Quick or Block) and the best team changes with it. Average points of the best teams in the simulator:\n🌍 **Global:** Power 355 M · Receive 317 M · Quick 309 M · Block 305 M\n🇯🇵 **Japan:** Power 515 M · Receive 646 M · Quick 547 M · Block 532 M\n🕒 Measured with simulator 4.63.328, before the new rules. The #top-teams posts say what they change for each team.\n\n• Check the boss specialty before you enter and load the matching team.\n• The **lineup specialty** of your own team (e.g. Block 6) also matters, because many skills count tags.\n• Full teams with settings are in the #top-teams forum and in the [CC simulator](https://fly-high-hub.pages.dev/p/cc/best-team?ref=discord).",
          "footer": {
           "text": "Fly High Hub · CC simulator 4.63.328 · auto-updated"
          }
@@ -922,7 +922,7 @@
        ]
       }
      ],
-     "hash": "5e6d41d1218b"
+     "hash": "886070200168"
     },
     {
      "key": "tip-spiker",

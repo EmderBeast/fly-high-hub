@@ -21,7 +21,7 @@ const kurz = a => { a = a.map(r1); while (a.length > 1 && a[a.length - 1] === a[
 function staerke(D, RESO, now) {
   const out = { cc: D.cc.date, ver: D.cc.sim || D.cc.ver, pk: D.peak.date, neu: Object.fromEntries(Object.entries(D.cc.neu || {}).map(([g, n]) => [g, [n.date, n.from, n.to]])), teams: {}, c: {}, p: {}, top: { of: {} }, soon: {} };
   // Die Balken R1 bis R6 kommen aus der eigenen Messung der Resonanz (reso/data.js)
-  const alt = Object.entries({ cc: [D.cc.ver, RESO.ver], pk: [D.peak.ver, RESO.ver] }).map(([k, v]) => [k, GENAU.olds(v).join(' / ')]).filter(x => x[1]); if (alt.length) out.alt = Object.fromEntries(alt);
+  const alt = Object.entries({ cc: [D.cc.ver, RESO.ver], pk: [D.peak.ver, RESO.ver] }).map(([k, v]) => [k, GENAU.olds(v, k === 'pk' ? 'peak' : 'cc').join(' / ')]).filter(x => x[1]); if (alt.length) out.alt = Object.fromEntries(alt);
   const ids = Object.keys(D.cards).map(Number);
   for (const reg of ['gl', 'jp']) {
     const data = { D, R: RESO, reg, now }, c = out.c[reg] = {}, p = out.p[reg] = {}, top = out.top[reg] = {}, pos = id => D.cards[id][2];

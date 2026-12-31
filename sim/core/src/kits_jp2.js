@@ -169,7 +169,7 @@ K[5505] = k => {
     // and one that is already there stays
     const both = () => [sim, sim.other].filter(S => S && S.players), off = () => { for (const S of both()) for (const q of S.players) S.removeBuff(q, S === sim ? 'boR2own' : 'boR2opp'); };
     k.aura({stat: 'Basic', val: P('R2', 0), who: q => q.onCourt, when: () => !sim.cc.boR2Start && p.onCourt && sim.isAwakened()});
-    k.on('awaken', () => { if (!sim.cc.boR2Start) return; off(); const from = {kind: 'kit', p}; if (!p.onCourt || sim.rally > 0 && sim.exhAus({from, src: 'R2'}, p)) return;
+    k.on('awaken', () => { if (!sim.cc.boR2Start) return; off(); const from = {kind: 'kit', p}; if (!p.onCourt || sim.rally > 0 && sim.exhAus({from, src: 'R2'}, p, true)) return;
       for (const S of both()) for (const q of S.court()) S.addBuff(q, S === sim ? 'boR2own' : 'boR2opp', 'Basic', P('R2', 0), {stackless: true, from, src: 'R2'}); });
     k.on('awakenEnd', () => { if (sim.cc.boR2Start) off(); });
     k.on('subOut', e => { if (e.p === p && sim.cc.boR2Start) off(); });

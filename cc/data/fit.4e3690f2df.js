@@ -136,7 +136,7 @@ const RULES = [
   R(5103, 'R4', ['Hat das Team mehr als drei Spieler mit Block-Skill auf dem Feld, haben alle +10 % Block.', 'With more than three players with a block skill on the court, everyone has +10 % block.']),
   R(5104, 'S1,S3', ['Solange sein Block-Skill oder sein Ultimate abklingt, sind die Schläge aller 100 % stärker. Sein Angriff wächst mit den Block-Werten der Spieler mit Block-Skill: {N}.',
     'While his block skill or his ultimate is on cooldown, everyone\'s spikes are 100 % stronger. His attack grows with the block stats of the players with a block skill: {N}.'], x => x.o.filter(i => has(i, 'Block')), {rev: true}),
-  R(5104, 'R2,R4', ['Wird sein Block-Skill wieder bereit, bekommen alle +10 % Grundwerte (bis 30 %) und +10 % Strength (bis 20 %).', 'When his block skill is ready again, everyone gets +10 % basic stats (up to 30 %) and +10 % Strength (up to 20 %).']),
+  R(5104, 'R2,R4', ['Wird eine Block-Ult deiner Seite wieder bereit, auch seine, bekommen alle +10 % Grundwerte (bis 30 %) und +10 % Strength (bis 20 %).', 'When a block ultimate of your side is ready again, his included, everyone gets +10 % basic stats (up to 30 %) and +10 % Strength (up to 20 %).']),
   R(1105, 'R4', ['Punktet er mit seinem Ultimate, haben alle +40 % Power Attack (einmal pro Satz).', 'When he scores with his ultimate, everyone has +40 % Power Attack (once per set).']),
   R(1207, 'S4,R4', ['Trifft sein Annahme-Ultimate perfekt, haben Power-Spikes des Teams eine Runde lang +10 bis 20 % Strength.', 'When his receive ultimate is perfect, the team\'s power spikes have +10 to 20 % Strength for a round.']),
   R(1207, 'R2', ['Die hintere Reihe nimmt um 5 % stärker an.', 'The back row receives 5 % stronger.']),

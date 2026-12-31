@@ -9,7 +9,7 @@
 // Von Hand gepflegt: fest/*.md (Texte) und web-regeln.md (Regeln des Web-Chats).
 "use strict";
 const fs = require("fs"), path = require("path"), crypto = require("crypto");
-const HUB = path.resolve(__dirname, "../.."), CHAT = path.join(HUB, "chat-api"), { RULES, old } = require("../../hub/genau.js");
+const HUB = path.resolve(__dirname, "../.."), CHAT = path.join(HUB, "chat-api"), { RULES, RULES_PK, old } = require("../../hub/genau.js"), woVon = require("./alt.cjs");
 const read = (...p) => fs.readFileSync(path.join(HUB, ...p), "utf8").replace(/\r/g, "");
 const fest = (f) => read("tools", "wissen", "fest", f).trim();
 
@@ -185,10 +185,10 @@ chunks.push(...swaps);
 // Einträge: bei jeder Fassung einmal (CC und Peak sind oft getrennt gemessen). Nicht, wo eine Fassung etwas anderes heißt (Änderungsprotokoll, geprüfte Regeln, Videos, Wochenbericht, „Wie genau ist der
 // Simulator?“) und wo cc.cjs oder extra.cjs in derselben Zeile schon mehr dazu sagen
 for (const c of chunks) if (!/^(changelog|finding|mechanic|video|report|accuracy)/.test(c.kind)) {
-  const da = new Set();
+  const da = new Set(), e = { kind: c.kind, title: c.title, text: c.text };
   c.text = String(c.text || "").replace(/\b(4\.\d+\.\d{1,3})\b(?: \((?:\d{4}-\d\d-\d\d|\d\d\.\d\d\.\d{4})\)|, (?:\d{4}-\d\d-\d\d|\d\d\.\d\d\.\d{4}|\d{1,2} [A-Z][a-z]+ \d{4}))?/g, (m, ver, i, alles) => {
-    if (da.has(ver) || !old(ver)) return m; da.add(ver);
-    return /^.{0,80}new rules/.test(alles.slice(i + m.length)) ? m : `${m}, before the new rules of ${RULES}`;
+    const wo = woVon(e, i); if (da.has(ver) || !old(ver, wo)) return m; da.add(ver);
+    return /^.{0,80}new rules/.test(alles.slice(i + m.length)) ? m : `${m}, before the new rules of ${wo === "peak" ? RULES_PK : RULES}`;
   });
 }
 const SITE = "https://fly-high-hub.pages.dev/";

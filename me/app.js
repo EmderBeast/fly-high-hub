@@ -33,8 +33,8 @@
   const ccStand = () => [D.cc.team && [T('CC-Teams', 'CC teams'), D.cc.team], [D.cc.team ? T('CC-Tierliste', 'CC tier list') : 'CC', D.cc]].filter(Boolean).map(([was, x]) => `${was} ${stand(x.date)}${x.ver ? ` (Sim ${esc(x.ver)})` : ''}`).join(' · ');
   // Die gemessenen Zahlen liegen fertig in me/data.js. Gelten im Simulator seitdem neue Regeln, steht es dabei (RULES in hub/genau.js; eine ältere Fassung davon aus dem Zwischenspeicher kennt old nicht)
   const alt = (cc, pk) => {
-    const G = window.HFHGenau, eins = (ver, vor) => { const x = ver && G && G.html.old ? G.html.old(ver) : ''; return x ? `<p class="small muted me-alt">${vor}${x}</p>` : ''; };
-    return cc === pk ? eins(cc, '') : eins(cc, 'CC: ') + eins(pk, 'Peak: ');
+    const G = window.HFHGenau, eins = (ver, vor, wo) => { const x = ver && G && G.html.old ? G.html.old(ver, wo) : ''; return x ? `<p class="small muted me-alt">${vor}${x}</p>` : ''; };
+    return cc === pk && eins(cc, '').replace(/data-hz="[^"]*"/, '') === eins(pk, '', 'pk').replace(/data-hz="[^"]*"/, '') ? eins(cc, '') : eins(cc, 'CC: ') + eins(pk, 'Peak: ', 'pk');
   };
   // Welche Messungen stecken in den Zahlen? Tierliste (Ränge, Bestteam je Karte), neuere CC-Teams, Peak-Meta, die Teams mit Ersatz dazu, Resonanz-Stufen
   const VER = { rang: D.cc.ver, cc: [D.cc.ver, D.cc.team && D.cc.team.ver], meta: D.peak.ver, pk: [D.peak.ver, D.peak.ersatz && D.peak.ersatz.ver], reso: D.steps && D.steps.ver };

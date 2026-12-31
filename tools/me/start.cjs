@@ -36,7 +36,7 @@ function start({ D, C, avg, stand, week, pkVer }) {
   // Das beste Team, „Ohne …“ und „Dein Team“ kommen aus mehreren Messungen: Punkte der Bestteams, Ersatz für Fehlende (tools/me/teams.json) und die Tierliste, in Peak Meta und Ersatz. Unter der
   // Karte ist nur Platz für eine kurze Zeile, darum steht dort von wann bis wann statt jeder einzelnen Fassung
   const bis = l => { const a = l[0], b = l[l.length - 1]; return !a || a === b ? a : `${a}–${a.replace(/\d+$/, '') === b.replace(/\d+$/, '') ? b.split('.').pop() : b}`; };
-  const alt = Object.fromEntries(Object.entries({ cc: [C.bestAvg.ver, D.cc.ver, (D.cc.team || {}).ver], pk: [pkVer, (D.peak.ersatz || {}).ver] }).map(([k, v]) => [k, bis(GENAU.olds(v))]).filter(([, v]) => v));
+  const alt = Object.fromEntries(Object.entries({ cc: [C.bestAvg.ver, D.cc.ver, (D.cc.team || {}).ver], pk: [pkVer, (D.peak.ersatz || {}).ver] }).map(([k, v]) => [k, bis(GENAU.olds(v, k === 'pk' ? 'peak' : 'cc'))]).filter(([, v]) => v));
   const { made, ...rest } = D;   // ohne den Tag des Baus: Die Kennung soll nur wechseln, wenn sich etwas geändert hat
   return { sig: crypto.createHash('sha1').update(JSON.stringify(rest)).digest('hex').slice(0, 8), opp: week.map(x => x[1][0]).join(''), given: C.given, cc, pk, ...(Object.keys(alt).length ? { alt } : {}) };
 }

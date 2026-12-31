@@ -386,7 +386,13 @@ K[5801] = k => {
     if (a.quality !== 'BAD') gain(P('S1', 2));
     if (a.quality === 'PERFECT') gain(P('S3', 2));
   });
-  k.on('turnEnd', () => { if (p.onCourt) { lastConsumed = maint; maint = 0; } });
+  // rule korS3Cd: the S1 bonus (58011124) ends behind the checks of the rally end
+  // rule kmS3Exh (4.63.336): with 0 stamina at the rally end the stacks are not turned into the Strength / Spirit of the next rally (58013141 / 58013131
+  // need 1 stamina; captures 31.12.2026: 25 of 26 rallies without it)
+  let leer = false;
+  const reset = () => { if (p.onCourt) { lastConsumed = leer ? 0 : maint; maint = 0; } };
+  k.on('turnEnd', () => { leer = !!sim.cc.kmS3Exh && p.stamina <= 0; if (!sim.cc.korS3Cd) reset(); });
+  k.on('endDone', () => { if (sim.cc.korS3Cd) reset(); });
   k.on('receiveBad', e => { if (p.onCourt && rescueRound !== sim.rally && maint > 0) { rescueRound = sim.rally; lastConsumed += maint; maint = 0; e.rescue = true; } });
   k.on('turnStart', () => {
     if (!p.onCourt) return;
@@ -432,6 +438,9 @@ K[5802] = k => {
   k.on(HFH.touchEvt(sim), a => {
     if (HFH.isPerfect(sim, a)) { perfectRound++; if (p.onCourt) k.self('leS1', ['Block', 'Quick'], P('S1', 1), {max: P('S1', 2)}); }
   });
+  // rule leAceEach: every point renews the 2 stronger touches of the player who made it, also of the one who already is the ace
+  // (58023151: RoundEnd, Score, OwnLastTouchBallManIsSelf -> 58023161 twice, no other condition; captures 11/12 2026)
+  k.on('score', e => { if (sim.cc.leAceEach && p.onCourt && e.scorer && e.scorer === sim.leAce) setAce(e.scorer); });
   k.on('score', e => { if (p.onCourt && e.scorer && e.scorer !== sim.leAce) setAce(e.scorer); });
   // 4.63.246: [Scoring Ace] gives +1000 Basic (game data buff 58021121 Args 10000000, JP capture match_4: delta 1000); the text says {3} = 500
   k.aura({stat: 'Basic', mode: 'flat', val: 1000, who: q => q === sim.leAce && q.onCourt && live()});
@@ -517,12 +526,24 @@ K[5902] = k => {
   const DOM = 'kjDom';
   const addDom = (q, n) => k.buff(q, DOM, 'Set', P('S3', 2), {mode: 'flat', max: 999, add: n});
   let consumed = 0, serveSkillBy = null;
+  const clearDom = a => {
+    const n = sim.stacks(a.actor, DOM); sim.removeBuff(a.actor, DOM);
+    consumed += n; sim.kjSpikeCrit = true;
+    for (const q of sim.court()) { k.buff(q, 'kjS3s', 'Set', Math.min(P('S3', 5), Math.floor(n / P('S3', 3)) * P('S3', 4)), {dur: {nc: P('S3', 8)}, replace: true}); k.buff(q, 'kjS3q', 'Quick', Math.min(P('S3', 7), Math.floor(n / P('S3', 3)) * P('S3', 6)), {dur: {nc: P('S3', 8)}, replace: true}); }
+    return n;
+  };
+  const s4Strength = () => { const v = Math.min(P('S4', 4), Math.floor(consumed / P('S4', 2)) * P('S4', 3)); if (v > 0) for (const q of sim.players) k.buff(q, 'kjS4', 'Strength', v, {dur: {nc: P('S4', 5)}, replace: true}); };
   k.on('matchStart', () => { if (k.has('R2')) addDom(p, P('R2', 0)); });
   k.on('turnStart', () => { serveSkillBy = null; });
   k.on('preAction', a => {
     if (!p.onCourt) return;
     if (a.type === 'set') a.bonus.push({ref: 'Set', pct: P('S1', 1)});
-    if (a.type === 'set' && a.isSkill && sim.stacks(a.actor, DOM) > 0) { a.forceCrit = true; a.extra.kjClear = true; }
+    // at 0 stamina S3 does not go off (exhNow): no critical, and the stacks stay
+    const s3Off = (sim.cc.exhNow || sim.cc.kjDomHalf) && sim.exhAus({from: {kind: 'kit', p}, src: 'S3'}, a.actor, true);
+    if (a.type === 'set' && a.isSkill && !s3Off && sim.stacks(a.actor, DOM) > 0) { a.forceCrit = true; a.extra.kjClear = true; }
+    // rule kjDomHalf: the stacks go before the set is calculated and count 1,000 Set each (59023141), with the +% for the court and S4 already for this set
+    if (sim.cc.kjDomHalf && a.extra.kjClear) { const n = clearDom(a); k.buff(a.actor, 'kjS3v', 'Set', Math.min(20000, 1000 * n), {mode: 'flat', dur: {nc: P('S3', 8)}, replace: true}); }
+    if (sim.cc.kjDomHalf && k.sk('S4') && a.skill === k.sk('S4')) s4Strength();
     if (isSpike(a) && sim.kjSpikeCrit) { sim.kjSpikeCrit = false; a.forceCrit = true; }
   });
   k.on('skillStart', a => {
@@ -536,9 +557,7 @@ K[5902] = k => {
     if (a.extra.kjClear) {
       // 4.63.246: the setter uses up only his own stacks (59023131 AddBuffBySelfBuffValue, 59023132 removes his), the bonus goes to the
       // court (target 100); [Domination] stacks only for the court players (59023121 target 100)
-      const n = sim.stacks(a.actor, DOM); sim.removeBuff(a.actor, DOM);
-      consumed += n; sim.kjSpikeCrit = true;
-      for (const q of sim.court()) { k.buff(q, 'kjS3s', 'Set', Math.min(P('S3', 5), Math.floor(n / P('S3', 3)) * P('S3', 4)), {dur: {nc: P('S3', 8)}, replace: true}); k.buff(q, 'kjS3q', 'Quick', Math.min(P('S3', 7), Math.floor(n / P('S3', 3)) * P('S3', 6)), {dur: {nc: P('S3', 8)}, replace: true}); }
+      if (!sim.cc.kjDomHalf) clearDom(a);
     }
     for (const q of sim.court()) if (q !== a.actor) addDom(q, P('S3', 1));
   });
@@ -560,7 +579,7 @@ K[5902] = k => {
     };
   }
   const os = k.sk('S4');
-  if (os) os.after = () => { const v = Math.min(P('S4', 4), Math.floor(consumed / P('S4', 2)) * P('S4', 3)); if (v > 0) for (const q of sim.players) k.buff(q, 'kjS4', 'Strength', v, {dur: {nc: P('S4', 5)}, replace: true}); };
+  if (os) os.after = () => { if (!sim.cc.kjDomHalf) s4Strength(); };
 };
 
 // ---------------------------------------------------------------- Yu Nishinoya (Jazz)
