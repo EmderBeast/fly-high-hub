@@ -160,7 +160,7 @@ K[2510] = k => {
   k.self('saS1', 'Power', P('S1', 1)); k.self('saS1r', 'Receive', P('S1', 2));
   let pf = 0, consumed = 0, bt = 0, scoredRound = false;
   // 4.63.310 rule saS1Nc: the spike only leaves a mark (25101141), his next receive gets the bonus for 1 net crossing (25101142)
-  k.on('freeRecv', a => { if (a.actor === p) k.self('saS1p', 'Power', P('S1', 3), {max: P('S1', 4)}); });   // rule freeForm8 (14 of 14)
+  k.on('freeRecv', a => { if (a.actor === p) k.self('saS1p', 'Power', P('S1', 3), {max: P('S1', 4)}); });   // rule freeForm8 (14 of 14); the Receive below stays: 25101142 asks for a real receive, it has no row for free balls (form 8)
   let saMark = false; k.on('preAction', a => { if (saMark && a.actor === p && a.type === 'receive') { saMark = false; k.self('saS1q', 'Receive', P('S1', 5), {dur: {nc: 1}, stackless: true}); } });
   const cap = k.has('R2') ? Math.max(P('S3', 4), P('R2', 3)) : P('S3', 4);
   const addPf = n => { pf = Math.min(cap, pf + n); };

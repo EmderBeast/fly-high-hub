@@ -181,7 +181,7 @@ K[5505] = k => {
   // in its own sim (opp.debuffs), what a card puts on its own players is a real debuff; one of the two goes. TriggerOrder 1 in the table:
   // after the effects without an order, e.g. Komori (Winter Break) R4, whichever team serves
   if (k.has('R4')) k.on('startDone', () => {
-    if (!sim.cc.boR4Debuff || !p.onCourt || !sim.isAwakened()) return;
+    if (!sim.cc.boR4Debuff || !p.onCourt || !sim.isAwakened() || sim.exhAus({from: {kind: 'kit', p}, src: 'R4'}, p)) return;   // both rows need stamina
     const drop = (S, by) => { const rows = by ? by.oppLoseMark() : [], fr = S && S.court ? S.frontRow() : []; if (S && S.court) for (const q of S.court()) if (!rows.includes(fr.includes(q) ? 'front' : 'back')) S.removeRandomDebuff(q, P('R4', 2)); };
     drop(sim, sim.other); drop(sim.other, sim);
   });
