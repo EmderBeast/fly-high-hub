@@ -3411,7 +3411,7 @@ function bindIO() {
     try {
       if (o.cc) S.cc = verCC(Object.assign(HFH.defaultCC(), HFH.migrateCC(o.cc)));
       S.teams[i] = Object.assign({}, S.teams[i], {name, team: T, solo: undefined});
-      if (i === S.cur) { S.team = T; S.teamName = name; S.result = null; S.resultKey = null; S.lastAvg = 0; renderAll(); save(); } else switchTeam(i);   // erst zeichnen, dann speichern
+      if (i === S.cur) { S.team = T; S.teamName = name; oppForTab(); S.result = null; S.resultKey = null; S.lastAvg = 0; renderAll(); save(); } else switchTeam(i);   // erst zeichnen, dann speichern
     } catch (e) { S.cc = cc; S.profiles[S.prof] = old; loadProfile(); save(); renderAll(); throw e; }
     toast('Importiert');
   } catch (e) { toast('Import fehlgeschlagen', 'Der Text ist kein Team aus diesem Simulator. Kopier ihn noch einmal ganz.'); } });
@@ -6454,7 +6454,8 @@ async function qtProof(Q) {
 }
 // the strongest teams of "For you" from these cards, a promise; none when their files do not come
 const qtHubStarts = X => HFH.hubStarts ? HFH.hubStarts(VER.v === 'jp' ? 'jp' : 'gl', X.opp, [...X.own]) : Promise.resolve([]);
-const qtNew = (X, o) => Object.assign({X, cc: clone(S.cc), stop: false, n: 0, max: 0, pass: 0, seen: new Set(), from: null, best: null, onBest() {}, onTick() {}}, o);
+// the new team gets a tab with a fixed opponent, those have no school (syncSchool)
+const qtNew = (X, o) => Object.assign({X, cc: Object.assign(clone(S.cc), {oppSchool: ''}), stop: false, n: 0, max: 0, pass: 0, seen: new Set(), from: null, best: null, onBest() {}, onTick() {}}, o);
 // for the thorough search of somebody who has no team yet: the same without a window, and the cards play as they are in the inventory
 async function qtQuiet(o) {
   const ids = qtOwn(), Q = qtNew(null, o); if (qtCount(ids) < 6) return null; if (aiAll) aiAll.quick = Q;   // "Cancel" stops it
