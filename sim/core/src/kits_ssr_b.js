@@ -229,13 +229,15 @@ K[2701] = k => {
   // R2: every non-critical receive of your players counts, also while Kita sits on the bench, and the +10 % ATK Technique
   // then still goes to the front row (the user is sure it works from the bench, 06.11.2026; neither S3 nor R2 names the
   // court; up to 4.63.9 the other players' receives only counted while he was on the court)
-  k.on('action', a => {
+  // rule freeForm8 (4.63.334): received free balls count too (310 of 310)
+  const kitaRec = a => {
     if (a.type !== 'receive' || a.crit || !(a.actor === p || k.has('R2'))) return;
     k.self(RA, 'Receive', P('S3', 3), {max: P('S3', 4), add: P('S3', 2)});
     if (sim.stacks(p, RA) < P('S3', 5)) return;
     useStacks(sim, p, RA, P('S3', 6));
     for (const q of sim.frontRow()) k.buff(q, 'kitaS3t', 'AtkTech', P('S3', 7), {dur: {nc: P('S3', 8)}, stackless: true});
-  });
+  };
+  k.on('action', kitaRec); k.on('freeRecv', kitaRec);
   if (k.has('R4')) {
     // "without conceding a point" = his receive is not BAD
     k.on('receiveEnd', e => { if (e.a.actor === p && e.quality !== 'BAD') sim.addMorale(P('R4', 0)); });

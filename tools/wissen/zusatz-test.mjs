@@ -41,7 +41,7 @@ const empty = { ...DATA, chunks: DATA.chunks.filter((c) => !/^(cc-team|tiertest|
 
 // Von der Bank
 const bench = (q) => { const m = /ON THE BENCH[^]*?(?=\n\n|$)/.exec(block(q)); return m ? m[0] : ""; };
-ok(/Shinsuke Kita \(SSR\).*helps himself/.test(bench("does kita r2 work from the bench")), "Kita SSR von der Bank"); ok(/Fireworks Festival/.test(bench("kita sp bench")) && !/Kita \(SSR\)/.test(bench("kita sp bench")), "nur Kita SP");
+ok(/Shinsuke Kita \(SSR\).*front row gets its bonus then too/.test(bench("does kita r2 work from the bench")), "Kita SSR von der Bank"); ok(/Fireworks Festival/.test(bench("kita sp bench")) && !/Kita \(SSR\)/.test(bench("kita sp bench")), "nur Kita SP");
 for (const q of ["does r4 take effect from the bench", "how many bench players can I have", "best bench players in cc", "kita r2 effect"]) ok(!bench(q), `kein Bank-Block bei „${q}“`);
 
 // CC und Peak nebeneinander
