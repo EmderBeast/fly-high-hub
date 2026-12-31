@@ -2,7 +2,11 @@
    alle Mädchen; nur Yachi und Kiyoko haben im Spiel ein animiertes Bild, die anderen sind Standbilder mit CSS-Bewegung), unten rechts. Sie fragt, wobei man Hilfe braucht, und führt
    Schritt für Schritt auf der Seite dorthin (Adresse öffnen, Stelle umranden, kurz erklären). Ohne KI-Aufrufe; freie Fragen
    gehen an den vorhandenen Chat "Frag den Bot" (chat/chat.js). Figur, An/Aus und die eigenen Einstellungen
-   (Name, Größe, Seite, Art zu reden, wie lebhaft) liegen in "hfh:helper".
+   (Name, Größe, Seite, Art zu reden, wie lebhaft, Vorlesen) liegen in "hfh:helper".
+   Vorlesen ist ab Werk aus und spielt nur nach einem Klick: fertige englische Sätze in
+   hub/helper/voice/<v1|v2|v3>/<Satz>.mp3 (Chatterbox Turbo, KI-Stimmen nach CC0-Stimmspenden von
+   huggingface.co/kyutai/tts-voices: 3973, Haku, 4b70), auch wenn die Seite eine andere Sprache zeigt.
+   Wer einen englischen Satz ändert, muss seine Datei neu erzeugen.
    Bewegung: die Chibis spielen Bildstreifen aus dem Spiel (ANIM, MORE), die übrigen werden per CSS bewegt. In einer Führung
    läuft die Figur neben die umrandete Stelle und zeigt darauf, sonst hüpft sie ab und zu oder geht ein paar Schritte.
    Bei "Bewegung reduzieren" steht alles still.
@@ -100,7 +104,18 @@
     lively: t5("Wie lebhaft", "How lively", "Qué tan activo", "Vivacité", "Quão animado"),
     calm: t5("Ruhig", "Quiet", "Tranquilo", "Calme", "Calmo"),
     some: t5("Ab und zu", "Now and then", "A veces", "De temps en temps", "Às vezes"),
-    often: t5("Oft", "Often", "A menudo", "Souvent", "Sempre")
+    often: t5("Oft", "Often", "A menudo", "Souvent", "Sempre"),
+    voice: t5("Vorlesen (KI-Stimme, Englisch)", "Read aloud (AI voice)", "Leer en voz alta (voz IA, inglés)", "Lire à voix haute (voix IA, anglais)", "Ler em voz alta (voz de IA, inglês)"),
+    volume: t5("Lautstärke", "Volume", "Volumen", "Volume", "Volume"),
+    quiet: t5("Leise", "Low", "Bajo", "Bas", "Baixo"),
+    loud: t5("Laut", "Loud", "Alto", "Fort", "Alto"),
+    speed: t5("Tempo", "Speed", "Velocidad", "Vitesse", "Velocidade"),
+    slow: t5("Langsam", "Slow", "Lento", "Lent", "Devagar"),
+    fast: t5("Schnell", "Fast", "Rápido", "Rapide", "Rápido"),
+    v1: t5("Stimme 1", "Voice 1", "Voz 1", "Voix 1", "Voz 1"),
+    v2: t5("Stimme 2", "Voice 2", "Voz 2", "Voix 2", "Voz 2"),
+    v3: t5("Stimme 3", "Voice 3", "Voz 3", "Voix 3", "Voz 3"),
+    test: t5("▶ Probe hören", "▶ Play a sample", "▶ Escuchar muestra", "▶ Écouter un essai", "▶ Ouvir amostra")
   };
   // Art zu reden: nur Begrüßung, Fragen und Abschluss klingen anders, die Erklärungen in den Führungen bleiben gleich
   const TALK = {
@@ -111,8 +126,8 @@
       end1: t5("Passt! Sonst noch was?", "All good! Anything else?", "¡Listo! ¿Algo más?", "Nickel ! Autre chose ?", "Fechou! Mais alguma coisa?")
     },
     short: {
-      hi: t5("Hilfe?", "Help?", "¿Ayuda?", "De l'aide ?", "Ajuda?"),
-      ask: t5("Thema?", "Topic?", "¿Tema?", "Sujet ?", "Assunto?"),
+      hi: t5("Hilfe nötig?", "Need help?", "¿Ayuda?", "De l'aide ?", "Ajuda?"),
+      ask: t5("Welches Thema?", "Topic?", "¿Tema?", "Sujet ?", "Assunto?"),
       what: t5("Und was?", "Which one?", "¿Cuál?", "Lequel ?", "Qual?"),
       end1: t5("Fertig. Mehr?", "Done. More?", "Listo. ¿Más?", "Fini. Encore ?", "Pronto. Mais?")
     },
@@ -128,9 +143,13 @@
     size: [["s", "small"], ["m", "mid"], ["l", "big"]],
     side: [["l", "left"], ["r", "right"]],
     talk: [["normal", "normalTalk"], ["casual", "casual"], ["short", "short"], ["cheer", "cheer"]],
-    lively: [["calm", "calm"], ["some", "some"], ["often", "often"]]
+    lively: [["calm", "calm"], ["some", "some"], ["often", "often"]],
+    voice: [["off", "off"], ["v1", "v1"], ["v2", "v2"], ["v3", "v3"]],
+    volume: [["low", "quiet"], ["mid", "mid"], ["high", "loud"]],
+    speed: [["slow", "slow"], ["normal", "normalTalk"], ["fast", "fast"]]
   };
-  const DEF = { size: "m", side: "r", talk: "normal", lively: "some" };
+  const DEF = { size: "m", side: "r", talk: "normal", lively: "some", voice: "off", volume: "mid", speed: "normal" };
+  const VOLUME = { low: 0.35, mid: 0.7, high: 1 }, SPEED = { slow: 0.85, normal: 1, fast: 1.2 };
 
   // Schritt: [Adresse, Stelle im Rahmen (CSS, mehrere mit Komma = erste sichtbare), Text, Adresse, die die Hülle daraus macht (nur wenn anders)].
   // Spielbegriffe bleiben englisch.
@@ -267,6 +286,19 @@
     if (!loaded[url]) { const i = new Image(); loaded[url] = { i, ok: false }; i.onload = () => { loaded[url].ok = true; if (st.c === id) play(mode); }; i.src = url; }
     return loaded[url].ok ? url : "";
   }
+  // Vorlesen: immer nur ein Satz, nur aus einem Klick heraus aufgerufen
+  let sound = null;
+  function hush() { if (sound) { sound.pause(); sound = null; } }
+  function speak(id) {
+    hush();
+    if (pref("voice") === "off") return;
+    sound = new Audio("hub/helper/voice/" + pref("voice") + "/" + id + ".mp3");
+    sound.volume = VOLUME[pref("volume")]; sound.defaultPlaybackRate = sound.playbackRate = SPEED[pref("speed")];
+    sound.play().catch(() => {});
+  }
+  const clip = (k) => (pref("talk") === "normal" ? k : pref("talk") + "-" + k);
+  // der Satz, der gerade oben im Fenster steht
+  const speakView = () => { if (view.v === "tour") speak(view.id + "-" + view.i); else if (view.v === "sub") speak(clip("what")); else if (view.v === "end") speak(clip("end1")); else if (view.v === "top") speak(clip("ask")); else hush(); };
   // Größe und Seite: die Maße stehen in helper.css
   function dress() {
     const d = document.body.classList;
@@ -347,6 +379,7 @@
   function setOpen(on) {
     box.hidden = !on; fig.setAttribute("aria-expanded", on ? "true" : "false");
     hint.hidden = true;
+    if (!on) hush();
     if (on) { home(); render(); hop(); } else { stopRing(); if (view.v !== "pick") view = { v: "top" }; }
   }
   function setOff(off) {
@@ -378,6 +411,7 @@
       h += `<label class="own"><span>${esc(tx(UI.name))}</span><input type="text" class="name" maxlength="20" autocomplete="off" placeholder="${esc(CHARS[base(st.c)])}" value="${esc(st.name || "")}"></label>`
         + Object.keys(PREFS).map((k) => { const title = esc(tx(UI[k])); return `<div class="hlp-opt"><h4>${title}</h4><div class="hlp-seg" role="radiogroup" aria-label="${title}">${PREFS[k].map(([v, label]) =>
           btn("pref", esc(tx(UI[label])), "", ` role="radio" data-k="${k}" data-v="${v}" aria-checked="${pref(k) === v}"`)).join("")}</div></div>`; }).join("");
+      h += btn("test", esc(tx(UI.test)), "test", pref("voice") !== "off" ? "" : " hidden");
       foot = btn("top", "← " + esc(tx(UI.back)), "link");
     } else if (view.v === "tour") {
       const steps = TOURS[view.id], s = steps[view.i], last = view.i === steps.length - 1;
@@ -484,7 +518,7 @@
   }
 
   // ---------- Bedienung ----------
-  fig.addEventListener("click", () => setOpen(!isOpen()));
+  fig.addEventListener("click", () => { setOpen(!isOpen()); if (isOpen()) speakView(); });
   // Suche in der Auswahl: jedes Wort muss im Namen oder in der Schule vorkommen
   box.addEventListener("input", (e) => {
     if (e.target.classList.contains("name")) { st.name = e.target.value; save(); box.querySelector("header b").textContent = myName(); box.setAttribute("aria-label", myName()); return; }
@@ -508,8 +542,11 @@
     if (act === "pref") {   // bleibt in der Ansicht, ohne neu zu zeichnen (Fokus bleibt)
       st[b.dataset.k] = b.dataset.v; save(); dress(); play("idle"); room(); idleAct(); chatter();
       b.parentNode.querySelectorAll("[data-v]").forEach((x) => x.setAttribute("aria-checked", x === b ? "true" : "false"));
+      box.querySelector(".test").hidden = pref("voice") === "off";
+      if (["voice", "volume", "speed", "talk"].includes(b.dataset.k)) speak(clip("hi"));
       return;
     }
+    if (act === "test") { speak(clip("hi")); return; }
     if (act === "custom") view = { v: "custom" };
     else if (act === "pickchar") view = { v: "pick" };
     else if (act === "char") { st.c = b.dataset.id; save(); paintFig(); view = { v: SKINS[st.c] ? "pick" : "top" }; }   // mit Outfits: Auswahl bleibt offen
@@ -519,7 +556,7 @@
     else if (act === "go") view = { v: "tour", id: b.dataset.id, i: 0 };
     else if (act === "prev") view = { v: "tour", id: view.id, i: view.i - 1 };
     else if (act === "next") view = view.i + 1 < TOURS[view.id].length ? { v: "tour", id: view.id, i: view.i + 1 } : { v: "end" };
-    stopRing(); render();
+    stopRing(); render(); speakView();
     if (view.v === "tour") startStep();
     const f = box.querySelector("footer .main, .body button, .body a"); if (f) f.focus({ preventScroll: true });
   });
@@ -585,6 +622,6 @@
     try { localStorage.setItem(SEEN, "1"); } catch (e) {}
     setTimeout(() => { if (!isOpen() && !st.off) say(say1("hi"), 8000); }, 2500);
   }
-  hint.addEventListener("click", () => { if (!st.off) setOpen(true); });
+  hint.addEventListener("click", () => { if (!st.off) { setOpen(true); speakView(); } });
   window.HFHHelper = { open: () => { setOff(false); setOpen(true); }, setOff, chars: CHARS, anim: ANIM, tours: TOURS };
 })();
