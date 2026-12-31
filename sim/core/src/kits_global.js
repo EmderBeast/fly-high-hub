@@ -53,7 +53,7 @@ K[5004] = k => {
   if (k.has('R2')) {
     k.on('oppReceive', e => { if (!e.perfect && (p.onCourt || k.has('R4'))) tenseHit(); });
     let dbs = 0; const orig = sim.oppDebuff.bind(sim);
-    sim.oppDebuff = (row, key, nc) => { orig(row, key, nc); dbs = Math.min(P('R2', 4) / P('R2', 3), dbs + 1); };
+    sim.oppDebuff = (...a) => { orig(...a); dbs = Math.min(P('R2', 4) / P('R2', 3), dbs + 1); };
     k.aura({stat: 'Awareness', val: () => dbs * P('R2', 3), who: q => q === p}); k.aura({stat: 'Reflex', val: () => dbs * P('R2', 3), who: q => q === p});
   }
   const rp = k.sk('S2'); if (rp) rp.before = a => { if (tense) { a.bonus.push({ref: 'Receive', pct: P('S2', 2)}); if (rpUsed < P('S2', 3)) { rpUsed++; HFH.forcePerfect(sim, a); } } };
@@ -397,7 +397,7 @@ K[5801] = k => {
       else if (sim.points.us < sim.points.opp) { gain(P('R2', 1)); for (const q of sim.players) k.buff(q, 'kmR2r', 'Receive', P('R2', 2), {dur: {turn: 1}, stackless: true}); }
     }
   });
-  if (k.has('R2')) k.aura({stat: 'Spirit', val: () => Math.min(P('R2', 5), Math.floor(gainedTotal / P('R2', 3)) * P('R2', 4)), who: () => true});
+  if (k.has('R2')) k.aura({stat: 'Spirit', val: () => Math.min(P('R2', 5), Math.floor(gainedTotal / P('R2', 3)) * P('R2', 4)), who: () => true, when: () => !sim.cc.kmR2Court || p.onCourt});   // rule kmR2Court (4.63.334): gone for the whole team once he leaves the court (5 of 5)
   const dt = k.sk('S2');
   if (dt) dt.after = () => { for (const q of sim.players) k.buff(q, 'kmS2', 'Set', P('S2', 2), {dur: {nc: P('S2', 4)}, stackless: true}); sim.kmHealUntil = sim.ncTotal + P('S2', 4); };
   k.on('action', a => { if (a.type === 'set' && sim.kmHealUntil != null && sim.ncTotal < sim.kmHealUntil) sim.heal(a.actor, P('S2', 3), 'Kenma TE'); });

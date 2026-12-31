@@ -84,7 +84,10 @@ ok(debuff.keys.includes("c5501:S4:bench") && debuff.keys.includes("c5501:S3:benc
   const LASTING = JSON.parse(fs.readFileSync(new URL("./lasting.json", import.meta.url), "utf8"));
   ok(JSON.stringify(S.LASTING) === JSON.stringify(LASTING), "scan.cjs trägt dieselbe Liste der dauerhaften Effekte wie tools/tests/lasting.json (node tools/tests/lasting.cjs)");
   const by = new Map(LIST.items.map((x) => [x.k, x]));
-  ok(Object.keys(LASTING.buffs).every((k) => ["out", "lib"].every((s) => by.get(`${k}:${s}`)?.how)) && by.get("b1001:lib")?.t === "l" && by.get("b1001:out")?.t === "u" && !by.has("b1213:out"),
+  const pos = new Map(Object.entries(JSON.parse(fs.readFileSync(new URL("../../client/tests/guide.json", import.meta.url), "utf8")).cards).map(([c, x]) => [c, x[1]]));
+  const libero = (k) => pos.get((/^c(\d+):/.exec(k) || [])[1]) === "Li";
+  ok(Object.keys(LASTING.buffs).some(libero) && !LIST.items.some((x) => x.t === "u" && libero(x.k)), "ein Libero lässt sich nicht auswechseln: für seine Karte gibt es keinen Test \"nach dem Auswechseln\"");
+  ok(Object.keys(LASTING.buffs).every((k) => (libero(k) ? ["lib"] : ["out", "lib"]).every((s) => by.get(`${k}:${s}`)?.how)) && by.get("b1001:lib")?.t === "l" && by.get("b1001:out")?.t === "u" && !by.has("b1213:out"),
     "jeder dauerhafte Effekt hat einen Test für Auswechslung und Libero-Wechsel mit Anleitung; Effekte, die nur einen Ballwechsel halten, nicht");
   const A = [0, 1, 2, 3, 4, 5, 13, 14, 15, 16, 17, 18], B = [0, 7, 2, 3, 4, 5, 13, 14, 15, 16, 17, 18], LIB = [0, 6, 2, 3, 4, 5, 13, 14, 15, 16, 17, 18];
   const mine = [1001, 5702, 5701, 1102, 1103, 1104, 1105, 1106], opp = [1601, 1301, 1201, 1704, 2707, 2711, 1109];
@@ -106,6 +109,11 @@ ok(debuff.keys.includes("c5501:S4:bench") && debuff.keys.includes("c5501:S3:benc
   const back = { round: 1, idx: 1, setup: LIB }, later = (rally, setup, subs = []) => [{ round: rally, idx: 1, setup, subs }, { round: rally, idx: 20, hits: [2] }];
   const early = S.scanText(F.match({ home: mine, away: opp, rallies: [[back, give], later(2, A), later(3, LIB, [[1, 6]])] }));
   ok(!early.keys.includes("c5702:S1:lib"), "der Libero stand schon da, als der Skill kam: ein späterer Tausch belegt nichts");
+  // 31.12.2026, Komori (2513) im Mitschnitt vom 19.12.: Der Libero ging kurz vor Schluss und kam nicht mehr wieder
+  const komori = [1001, 5702, 5701, 1102, 1103, 1104, 2513, 1106], rest = Array.from({ length: 30 }, (_, i) => ({ round: 3, idx: 2 + i, court: A, hits: [2] }));
+  const goes = (home, on, buff) => S.scanText(F.match({ home, away: opp, rallies: [[{ round: 1, idx: 1, court: on, hits: [2] }], [{ round: 3, idx: 1, court: A, hits: [2] }, ...rest, { round: 3, idx: 40, court: A, buffs: [[buff, 2, 0, 1]] }]] })).keys;
+  ok(!goes(komori, LIB, 25131221).includes("c2513:S1:out"), "der Libero geht zum Schluss vom Feld: kein Beleg für eine Auswechslung");
+  ok(goes([1001, 5702, 5701, 1102, 1103, 1104, 1105, 5203], B, 52032141).includes("c5203:S2:out"), "ein Feldspieler, der genauso geht, zählt weiter");
   const friend = state(second(B, [[1, 7]]), { pvp: 21, home: opp, away: mine });
   ok(friend.own.length === 0, "im Freundesteam gibt es dafür keine Punkte (kein Wechsel steuerbar)");
 }
@@ -349,6 +357,13 @@ ok((await decideIt(v1.id, [{ k: BK, st: "y" }, { k: other, st: "y" }])).yes === 
   ok((await audit()).noClaim === 1, "Beleg ohne Teilnahme erkannt");
   raw.exec("ROLLBACK TO audit_fixture; RELEASE audit_fixture");
 }
+{ // 31.12.2026: Ein Beleg wartet noch, sein Test steht aber nicht mehr in der Liste (Liberos haben kein ":out" mehr)
+  const old = ["c2513:S1:out"], state = (k) => raw.prepare("SELECT st FROM st_proofs WHERE sid = ? AND k = ?").get(v1.id, k).st;
+  for (const k of old) raw.prepare("INSERT INTO st_proofs (sid, k, srv, st, t, own) VALUES (?, ?, 'gl', 'p', 1, 1)").run(v1.id, k);
+  ok(!by.has(old[0]) && (await call(bot, UB, { headers: BOT, body: { op: "decide", id: v1.id, by: "check", rows: [{ k: old[0], st: "y" }] } })).s === 400 && state(old[0]) === "p", "Test nicht mehr in der Liste: annehmen geht nicht");
+  ok((await decideIt(v1.id, [{ k: old[0], st: "n" }])).no === 1 && state(old[0]) === "n", "Test nicht mehr in der Liste: der Bot kann den wartenden Beleg ablehnen");
+  for (const k of old) raw.prepare("DELETE FROM st_proofs WHERE sid = ? AND k = ?").run(v1.id, k);
+}
 { // Neubewertung (22.12.2026): alle Matches; ein früher abgelehnter Beleg zählt mit by "recheck"
   const every = (await call(bot, UB + "?op=pending&every=1&since=0", { headers: BOT })).j.items;
   ok(every.length === 1 && every[0].id === v1.id && every[0].keys.includes(BK) && every[0].keys.includes(other) && !(await call(bot, UB + "?op=pending&every=1&since=" + v1.id, { headers: BOT })).j.items.length, "Neubewertung: jedes Match, seitenweise");
@@ -435,6 +450,9 @@ const n7 = (await list1()).n[q1] || 0; rv = (await call(review, UR, { headers: a
 ok(rv.yes === 1 && (await list1()).n[q1] === n7 + 1, "freigegeben: zählt");
 rv = (await call(review, UR, { headers: asUser(C), body: { st: "n", rows: [{ id: v7.id, k: q1 }, { id: v7.id, k: q2 }] } })).j;
 ok(rv.no === 1 && rv.yes === 0 && (await list1()).n[q1] === n7 + 1, "abgelehnt: nur das noch Offene");
+raw.prepare("INSERT INTO st_proofs (sid, k, srv, st, t, own, by) VALUES (?, 'c2513:S1:out', 'gl', 'p', 1, 1, 'check')").run(v7.id);
+ok((await call(review, UR, { headers: asUser(C), body: { st: "y", rows: [{ id: v7.id, k: "c2513:S1:out" }] } })).s === 400
+  && (await call(review, UR, { headers: asUser(C), body: { st: "n", rows: [{ id: v7.id, k: "c2513:S1:out" }] } })).j.no === 1, "Test nicht mehr in der Liste: Emder kann den wartenden Beleg ablehnen, annehmen nicht");
 ok(!(await again7(revB)).some(k=>k===q1||k===q2), "Manuelle Entscheidungen bleiben endgültig");
 delete env.CLIENT_ADMINS;
 const st0 = { v: "2026-12-20", gl: { k: { [q1]: ["m", 1] } }, jp: { k: {} } };
