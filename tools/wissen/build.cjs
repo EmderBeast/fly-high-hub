@@ -120,6 +120,14 @@ const news = JSON.parse(read("discord", "update.json")).posts.slice(-3).map((p) 
   kind: "update", max: 4000, title: `What's new: ${plain(p.embeds[0].title)}`, keys: `what's new game update latest patch neu neues ${p.date}`,
   text: `Game update on ${p.date} (${p.region || "Global"}).\n` + p.embeds.flatMap((e) => [plain(e.description), ...(e.fields || []).map((f) => `${plain(f.name)}:\n${plain(f.value).replace(/<t:(\d+):\w>/g, (m, t) => new Date(t * 1000).toISOString().slice(0, 10))}`)]).filter(Boolean).join("\n"),
 }));
+// Help the sim: die festen Beiträge aus #help-the-sim-guide (discord/guide.json). Punkte und Rollen kommen aus derselben Quelle wie auf der Seite
+const GUIDE = { what: ["What gets sent to the Hub from my matches, is it anonymous, and why it matters", "anonymous privacy data sent help the sim daten gesendet anonym was ist"],
+  pc: ["Sim tests on PC: HFH Client with BlueStacks or LDPlayer, step by step", "help the sim pc computer windows client bluestacks ldplayer emulator set up start einrichten anleitung schritte"],
+  android: ["Sim tests on an Android phone: no PC needed, step by step", "help the sim android phone app mobile no pc handy ohne pc anleitung schritte"],
+  points: ["Sim Access: how many points unlock the Hub, the simulators and the team videos", "points roles sim helper tester analyst expert legend sim access unlock locked hub simulator punkte rollen freischalten zugang gesperrt warum"] };
+const guide = JSON.parse(read("discord", "guide.json")).posts.map((p) => ({ kind: "help", max: 2500, title: GUIDE[p.key][0], keys: GUIDE[p.key][1],
+  text: plain(p.text.replace(/^# .*\n/, "").replace(/(?<!\*)\*([^*\n]+)\*(?!\*)/g, "$1").replace("{roles}", JSON.parse(read("client", "tests", "list.json")).tiers.map((t) => `${t.name} ${t.pts}`).join(", "))
+    .replace(/\{goal\}/g, read("chat-api", "access-rules.js").match(/^export const goal = (\d+);/m)[1]).replace(/\{(#[\w-]+)\}/g, "$1")) }));
 // "Reicht R2 oder braucht die Karte R4?" je Karte (reso/data.js, tools/reso/build.cjs)
 const reso = require("./reso.cjs")(HUB).chunks;
 // laufende und kommende Events mit Belohnungen; die kurze Liste (hub.events) kommt in den <today>-Block
@@ -131,7 +139,7 @@ const help = [...money.chunks, ...["packs", "rating", "ziehen", "programme", "hi
 const cards = new Map(raw.characters.map((c) => [c.id, { name: extra.nm(c.id), rarity: c.rarity, pos: c.pos }]));
 const ranks = require("./rang.cjs").rankings({ cards, release: wiki.release, made: wiki.relMade, cc: cc.tierData, peak: extra.tierData,
   verdict: (id) => ((extra.chunks.find((c) => c.kind === "cc-soon" && c.id === id) || { text: "" }).text.match(/^Verdict: (.*)$/m) || [])[1] });
-const chunks = [...wiki.chunks, ...funde.chunks, ...teamChunks, ...standChunks, ...ranks, ...cc.chunks, ...extra.chunks, ...reso, ...more, ...help, ...news, ...events.chunks];
+const chunks = [...wiki.chunks, ...funde.chunks, ...teamChunks, ...standChunks, ...ranks, ...cc.chunks, ...extra.chunks, ...reso, ...more, ...help, ...guide, ...news, ...events.chunks];
 // Neue und kommende Karten: Das Urteil für Global steht auch in ihren Tierlisten-Einträgen, gleich in der zweiten Zeile. Anlass: Auf „Lohnt sich Shirabu
 // (Blazing Beach)?“ las der Bot nur seinen Test aus den Japan-Teams, sah das Urteil nicht und rechnete stattdessen fast zwei Minuten selbst.
 for (const [kind, mode, test] of [["cc-soon", "CC", (n) => `${n} CC tier test`], ["peak-soon", "Peak", (n) => `Peak tier list: ${n}`]]) {

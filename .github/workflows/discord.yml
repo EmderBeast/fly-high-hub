@@ -38,6 +38,8 @@ on:
       - app/update.json
       - client/download/index.html
       - client/tests/**
+      - discord/guide.json
+      - chat-api/access-rules.js
       - me/reports/**
       - me/vergleich-kern.js
       - me/sparen.js

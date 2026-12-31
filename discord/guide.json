@@ -1,0 +1,24 @@
+{
+ "about": "Feste Beiträge im Kanal #help-the-sim-guide. Der Bot legt sie einmal an und bearbeitet sie, wenn sich hier etwas ändert.",
+ "channel": "help-the-sim-guide",
+ "above": "help-the-sim",
+ "posts": [
+  {
+   "key": "what",
+   "text": "# 🧪 What is Help the sim?\nThe simulators on the Fly High Hub calculate with the game's own data. But some skills, resonances, bonds and memories have never been seen in a real match, so nobody knows yet if they work the way the text says.\n\n**Your matches show it.** You play a normal match with a card from the test list, the app or the client reads along, and the bot checks what really happened. Every confirmed test makes the simulators more exact for everyone.\n\n**What gets sent:** what happens in the match. No player names, no player IDs, no chat. If you join the rewards, the Hub also remembers which matches were yours, so you get your points.\n\n**Choose your way, one is enough:**\n📱 Android phone: the **Fly High Hub** app\n💻 Windows PC: the **HFH Client**, with **BlueStacks or LDPlayer**\n\nQuestions? Ask in {#ask-emder-bot}."
+  },
+  {
+   "key": "pc",
+   "text": "# 💻 On PC\n**Works with BlueStacks 5 and with LDPlayer 9 or 14.** You do not need LDPlayer if you already play on BlueStacks, and no root. Tested on the Global server. Japan needs LDPlayer and the server **Japan (official)** in step 2.\n\n1. [Download the HFH Client](https://fly-high-hub.pages.dev/client/download/). Right-click the zip → *Properties* → **Unblock**, extract everything, start **HFH Client.exe**.\n2. Next to **PLAY**, choose your emulator from the list, with the server **Garena (official)**. Press **PLAY** and log in to the game.\n3. Open **Help the sim** on the left and press **Sign in with Discord**.\n4. On the same page, **Capture** and **Sending** have to be on. If one is off, press **Turn on**. Keep **Join the rewards** ticked.\n5. Pick a test. **Only what I can do** shows the tests that fit your cards.\n6. Put the card in your team and play the match to the end. Club Contest, Peak Challenge, Triple Clash, Friend Challenge and Practice Match all count.\n7. A few minutes later your points show up in the thread **verified-tests** in {#help-the-sim}. Nothing there? Press **Why no reward?** in {#help-the-sim}.\n\n**First time with BlueStacks:** the client asks once, press **Set up and play**. If it asks you to, close BlueStacks completely one time. Another VPN app inside BlueStacks has to be off."
+  },
+  {
+   "key": "android",
+   "video": "/wiki/vid/help-sim-phone-2026-12-31-f.mp4",
+   "text": "# 📱 On Android\nNo PC needed. Android 5 or newer, Global server.\n\n1. [Download the Fly High Hub app](https://fly-high-hub.pages.dev/#scan/app) and install it.\n2. Open **Me** → the gear → **Make the simulator better**.\n3. Press **Connect my Hub account** and log in with Discord.\n4. Switch on **Send matches anonymously** and **Friend Challenge and Practice Match too**. Keep **Join the rewards** on.\n5. Start the game with **Connect and play**. The first time, Android asks for a VPN connection: allow it. It is only for Haikyu Fly High and stays on your phone.\n6. Tap **Show the open tests**, pick one and tap **Play this test**.\n7. Set up the team in the game and play the match to the end, without skipping. You play yourself, the app taps nothing.\n\nAfterwards the page of the test tells you whether it showed up, and if not, why."
+  },
+  {
+   "key": "points",
+   "text": "# 🏅 Points and roles\n**Points** come after the bot has checked your match. The first proof of a test gives full points, the next ones half. After 3 matches on a server the test is done.\n\n**Roles on this server:**\n{roles}\n\n**{goal} confirmed points unlock the simulators and the rest of the Hub**, together with the team videos. All weeks count together.\n\n**Good to know**\n• **From the bench:** keep the card on the bench for the whole match, do not sub it in.\n• **Court, then bench:** start with the card on the court and sub it out during the match.\n• Each test counts once per account and server. N, R and SR cards give no points.\n• No points after a match? Press **Why no reward?** in {#help-the-sim}.\n\n[All open tests](https://fly-high-hub.pages.dev/client/tests/)"
+  }
+ ]
+}
