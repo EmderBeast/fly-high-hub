@@ -95,6 +95,19 @@ export function verCmp(a, b) {
 }
 const older = (v, than) => verCmp(v, than) === -1;
 
+// 31.12.2026: 1.2.78 bis 1.2.81 gehen beim Start sofort wieder zu. Dort hilft kein Bericht aus dem Client, also feste Antwort,
+// auch für Leute ohne /link. Ab dem ersten Bericht aus einer neueren Fassung antwortet wieder die KI.
+const START_FIXED = "1.2.82";
+export function startCrash(question, version) {
+  const q = String(question || "");
+  if (version && verCmp(version, START_FIXED) >= 0) return "";
+  const opens = /(?<![\wäöü])(?:(?:doesn'?t|does not|don'?t|won'?t|will not|can'?t|cannot|not|never|no longer) (?:even )?(?:open|start|launch|load)(?:s|ing)?\b|(?:clos|crash|quit|stopp?|shut)\w*\b.{0,40}\b(?:open|start|launch)|(?:open|start|launch)\w*\b.{0,40}\b(?:clos|crash|quit|stop|shut)|instantly closes|client\b.{0,30}\bcrash|(?:startet|öffnet|geht|läuft).{0,30}\bnicht|nicht (?:mehr )?(?:starten|öffnen|auf\b)|stürzt.{0,40}\bab\b|geht (?:sofort |gleich |direkt )?(?:wieder )?zu\b)/i;
+  const other = /\b(?:game|spiel|ldplayer|bluestacks|emulator|overlay|hud|captures?|mitschnitte?|app|phone|handy|my list|tests?|coach|teams?|match(?:es)?|play|videos?|page|seite|login|log in)\b/i;
+  if (!opens.test(q) || other.test(q.replace(/fly high hub|haikyu\S*/gi, ""))) return "";
+  return "HFH Client 1.2.78 to 1.2.81 close right at the start. This is a bug in those versions, not your PC. They cannot update themselves, so please download the client once more: https://fly-high-hub.pages.dev/client/download/ . Extract the new zip into a new folder and start it from there. If a newer version closes too, right-click the zip, open Properties, tick Unblock, extract everything again and write which version you have.";
+}
+
+
 // ---------- Datenschutz: alles, was nach Namen/IDs aussieht, raus ----------
 const PRIVATE_IP = /^(127\.|10\.|192\.168\.|172\.(1[6-9]|2\d|3[01])\.|0\.)/;
 // So schreibt der Client seine Instanz in die Diagnose. Nur der Name geht weg: ohne adb/adbDebug rät die Hilfe zum Falschen
