@@ -6328,7 +6328,7 @@ function qtCtx(ids, spec = S.cc.oppSpecialty, mode = "own") {
   const current = aiChars(), gear = qtGear(mode, made, current);
   const mk = id => {
     if (!made.has(id)) {
-      const r = current.get(id) || roster[id], p = r ? clone(r) : newPlayer(id);
+      const r = current.get(id) || roster[id], p = r ? clone(r) : PL(id);   // only ticked: level 80 with every skill, as "My cards" counts it
       if (!r || cardBare(r)) bare.add(id);
       delete p.fresh;
       fixRes(p);
@@ -6481,7 +6481,7 @@ const QT_T = { // German, English, French, Spanish
   hOwn: ['Eigene Coaches, Memories und Potentials. Freie und getragene Teile werden für dieses Team neu verteilt. Fehlende Teile bleiben leer.', 'Your coaches, memories and potentials. Equipped and spare pieces are reassigned for this team. Missing slots stay empty.', 'Tes coachs, memories et potentiels. Les pièces portées et libres sont redistribuées pour cette équipe. Ce qui manque reste vide.', 'Tus coaches, memories y potentials. Las piezas puestas y libres se reparten de nuevo para este equipo. Lo que falta queda vacío.'],
   hAvg: ['Deine Karten mit durchschnittlichen Coach-Passiven und Potential-Nebenwerten. Memories wie im Inventar.', 'Your cards with average coach passives and potential substats. Memories come from your inventory.', 'Tes cartes avec des passifs de coach et des stats secondaires de potentiel moyens. Les memories viennent de ton inventaire.', 'Tus cartas con pasivas de coach y estadísticas secundarias de potential promedio. Las memories salen de tu inventario.'],
   hPerfect: ['Deine Karten mit idealem Coach, Guide-Potentials und passender Memory auf Stufe V.', 'Your cards with ideal coach stats, guide potentials and matching tier V memories.', 'Tes cartes avec un coach idéal, les potentiels du guide et la memory adaptée au rang V.', 'Tus cartas con un coach ideal, los potentials de la guía y la memory adecuada en rango V.'],
-  start: ['Karten ohne eigene Werte (Level 80, alle Skills): {0}.', 'Cards without values of yours (level 80, every skill): {0}.', 'Cartes sans valeurs à toi (niveau 80, toutes les compétences) : {0}.', 'Cartas sin valores tuyos (nivel 80, todas las habilidades): {0}.'],
+  noVals: ['Karten ohne eigene Werte (Level 80, alle Skills): {0}.', 'Cards without values of yours (level 80, every skill): {0}.', 'Cartes sans valeurs à toi (niveau 80, toutes les compétences) : {0}.', 'Cartas sin valores tuyos (nivel 80, todas las habilidades): {0}.'],
   noCoach: ['Kein eigener Coach hinterlegt. Ohne Coach berechnet.', 'No saved coach. Calculated without a coach.', 'Aucun coach enregistré. Calculé sans coach.', 'No hay coach guardado. Calculado sin coach.'],
   inv: ['Inventar', 'Inventory', 'Inventaire', 'Inventario'],
   parts: ['Potentials und Memories pro Spieler', 'Potentials and memories per player', 'Potentiels et memories par joueur', 'Potentials y memories por jugador'],
@@ -6672,7 +6672,7 @@ function qtDlg(o = {}) {
   const result = () => {
     const r = found, x = r.b ? r.a / r.b : 0, bare = bareN(r.T), top = r.top.filter(([id]) => Q.X.bare.has(id)), dec = v => v.toLocaleString(HFH.LOC(), {maximumFractionDigits: 1}), nr = !qtNr() || teamMembers(r.T).some(p => ['N', 'R'].includes(ch(p.id).rarity));
     const cmp = !x ? '' : r.same ? qt('same', r.home) : r.home ? qt(r.lent ? 'vsL' : 'vsT', `${x >= 1 ? '+' : '−'}${pct(Math.abs(x - 1))}`, r.home, fmtM(r.b)) : x >= 1.1 ? qt('vsN', dec(x), fmtM(r.b)) : '';
-    const build = bare ? qt('start', bare) : '';
+    const build = bare ? qt('noVals', bare) : '';
     const as = mode === 'own' && !Q.X.coaches.length ? qt('noCoach') : '';
     page(`<p class="qt-res" tabindex="-1"><b>${esc(pts(r.a))}</b> <span class="small muted">${esc(qt('avg', r.n, vs))}</span></p>
       ${cmp || build ? `<p>${esc([cmp, build].filter(Boolean).join(' '))}</p>` : ''}${team(r.T)}${qtGearDetails(r.T, mode)}${jpBox()}${nr ? nrBox() : ''}${as ? `<p class="small muted">${esc(as)}</p>` : ''}`, `${r.same ? btn('qtNo', 'close', 'primary') : btn('qtTake', 'take', 'primary')}${mode === 'own' && qtOwner() ? '<button type="button" class="btn ghost" id="qtApply">'+esc(qt('copy'))+'</button>' : ''}${btn('qtMore', 'more', '')}${lng()}`, '.qt-res'); };
