@@ -106,7 +106,7 @@ function pageTest(id, k) {
   const row = (x, i) => memName(x[0]) + (!i && x[1] < -0.004 ? ` (recommended because it fits his role, ${m.val(x[1])} in the test, a tie)` : i ? ` ${tied(x, m) ? "≈ " : ""}${m.val(x[1])} (±${Math.max(k === "c" ? 0.1 : 0.01, 2 * x[2]).toFixed(k === "c" ? 1 : 2)})` : " (best)") + worn(x);
   const best = d.t5[0], b = memName(best[0]), equal = d.t5.slice(1).filter((x) => tied(x, m)), low = d.t1[0], bestAt1 = d.t1.find((x) => x[0] === best[0]);
   const how = `${d.k === "own" || d.k === "meta" ? m.own : m.other} Only his memory changes; every memory of his position from SR up was tried (Global cards with Global memories only).`;
-  const page = `Page: #${m.page}/potentials/${id}, part 3 (simulator ${m.ver}, ${MD.date}).`;
+  const page = `Page: #${m.page}/potentials/${id}, part 3 (simulator ${d.v || m.ver}, ${MD.date}).`;
   const effect = (x) => `- What ${memName(x)}${isOwn(x, id) ? " (his own memory)" : ""} does at Tier 5: ${MD.m[x][4].replace(/\s+/g, " ")}`;
   if (!matters(d, m)) {
     // kein messbarer Unterschied: keine Rangliste, sonst nennt der Bot eine zufällige Reihenfolge als Empfehlung (wie auf der Seite)

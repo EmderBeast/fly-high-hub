@@ -40,10 +40,10 @@ M[215005] = (k, P) => { k.self('m1', 'Power', P(0)); k.on(HFH.touchEvt(k.sim), a
 // 19.11.2026, the user: Futakuchi and Tanaka both wearing it, each spiking once with a Power Ult = 2 stacks)
 M[215104] = (k, P) => { k.self('m1', 'Power', P(0)); if (!k.sim.mFutaAura) { k.sim.mFutaAura = true; k.aura({stat: 'BlockPowerQuick', val: () => P(1) * Math.min(P(2), k.sim.mFutaOD || 0), who: q => q.onCourt, bench: true}); } k.on('action', a => { if (me(k, a) && isPower(a) && a.isUlt) k.sim.mFutaOD = Math.min(P(2), (k.sim.mFutaOD || 0) + 1); }); };
 // rule m215201Left: the {3} % only while the awakening has at least {2} ball touches left after this one (text and captures); the lasting
-// awakening of Bokuto (School Festival) counts no touches (rule m215201Perm: it is enough / not enough, no capture yet)
+// awakening of Bokuto (School Festival) counts no touches (rule m215201Perm, off: not enough; an assumption, no capture yet)
 M[215201] = (k, P) => {
   k.self('m1', 'Strength', P(0)); const sim = k.sim;
-  const more = () => sim.isAwakened() && (!sim.cc.m215201Left || (sim.permanentAwakening ? sim.cc.m215201Perm !== false : sim.awakening - (sim.awakenFree ? 0 : 1) >= P(2)));
+  const more = () => sim.isAwakened() && (!sim.cc.m215201Left || (sim.permanentAwakening ? !!sim.cc.m215201Perm : sim.awakening - (sim.awakenFree ? 0 : 1) >= P(2)));
   k.on('preAction', a => { if (me(k, a) && isSpike(a)) a.techAdd = (a.techAdd || 0) + P(1) + (more() ? P(3) : 0); });
 };
 M[215206] = (k, P) => { k.self('m1', 'Receive', P(0)); k.on('preAction', a => { if (me(k, a) && a.type === 'receive' && !k.sim.isAwakened()) a.bonus.push({ref: 'Receive', pct: P(1)}); }); };
