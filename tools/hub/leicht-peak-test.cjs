@@ -14,8 +14,9 @@ const ROOT = path.resolve(process.argv[2] || path.join(__dirname, '..', '..'));
 // und die Bilder. Wächst der erste Blick mit Absicht (neue Karten, Motor), hier anheben; sonst gehört das Neue in einen Teil (TEILE in
 // tools/peak-schlank.py). Die Hülle des Hubs hat ihre eigene Grenze: was dort dazukommt, bremst jede App; besser erst nach der App laden.
 // Stand 25.12.2026: Seite 357, lineup 594 / 690 / 552, meta 668 / 780 / 138, Hülle 209 (dazu seit dem 24.: zehn Regeln und elf Memory-Hälften im
-// Motor, Simulator 4.63.327: 13 KB; davor Match auf Global und Japan, „Bald in Global“, Block-Anführer, „Im Spiel getestet?“ mit der Testliste)
-const GRENZE = { seite: 370, huelle: 220, lineup: [605, 700, 620], meta: [680, 790, 180] };
+// Motor, Simulator 4.63.327: 13 KB; davor Match auf Global und Japan, „Bald in Global“, Block-Anführer, „Im Spiel getestet?“ mit der Testliste).
+// 31.12.2026: Seite 359, meta 791 danach (vier Regeln im Motor, Simulator 4.63.334); die Grenze von meta stand bei 790, jetzt 800
+const GRENZE = { seite: 370, huelle: 220, lineup: [605, 700, 620], meta: [680, 800, 180] };
 const HUELLE = /^\/(index\.html$|hub\/|chat\/|guide\/|search\/|discord\/|api\/|favicon|manifest|img\/app\/)/;
 const ANSICHT = { lineup: '#court .bslot', meta: '#view .pk-list .pk-row' };
 const NIE = {
