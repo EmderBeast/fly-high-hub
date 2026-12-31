@@ -3411,7 +3411,7 @@ function bindIO() {
     try {
       if (o.cc) S.cc = verCC(Object.assign(HFH.defaultCC(), HFH.migrateCC(o.cc)));
       S.teams[i] = Object.assign({}, S.teams[i], {name, team: T, solo: undefined});
-      if (i === S.cur) { S.team = T; S.teamName = name; oppForTab(); S.result = null; S.resultKey = null; S.lastAvg = 0; renderAll(); save(); } else switchTeam(i);   // erst zeichnen, dann speichern
+      if (i === S.cur) { S.team = T; S.teamName = name; syncSchool(!!tabOpp(S.teams[i])); S.result = null; S.resultKey = null; S.lastAvg = 0; renderAll(); save(); } else switchTeam(i);   // erst zeichnen, dann speichern
     } catch (e) { S.cc = cc; S.profiles[S.prof] = old; loadProfile(); save(); renderAll(); throw e; }
     toast('Importiert');
   } catch (e) { toast('Import fehlgeschlagen', 'Der Text ist kein Team aus diesem Simulator. Kopier ihn noch einmal ganz.'); } });
@@ -6363,7 +6363,7 @@ const QT_T = { // German, English, French, Spanish
   zero: ['Tipp zuerst an, welche Karten du hast. Dann stellt dir die Seite in Sekunden ein Team daraus zusammen.', 'First tap the cards you own. Then the page puts together a team from them in seconds.', 'Coche d’abord les cartes que tu possèdes. La page compose ensuite une équipe avec elles en quelques secondes.', 'Marca primero las cartas que tienes. Después la página forma un equipo con ellas en segundos.'],
   jp: ['Nur in Japan erschienen und darum hier nicht dabei: {0} von deinen Karten.', 'Only released in Japan, so not used here: {0} of your cards.', 'Sorties seulement au Japon, donc pas utilisées ici : {0} de tes cartes.', 'Solo publicadas en Japón, por eso no se usan aquí: {0} de tus cartas.'],
   jpGo: ['Für Japan suchen', 'Search for Japan', 'Chercher pour le Japon', 'Buscar para Japón'],
-  week: ['{0} ({1}), der Boss dieser Woche', '{0} ({1}), this week’s boss', '{0} ({1}), le boss de la semaine', '{0} ({1}), el jefe de esta semana'],
+  week: ['{1}, die Specialty des Bosses dieser Woche', '{1}, the specialty of this week’s boss', '{1}, la spécialité du boss de la semaine', '{1}, la especialidad del jefe de esta semana'],
   nr: ['N- und R-Karten zählen als vorhanden', 'Count N and R cards as owned', 'Compter les cartes N et R comme possédées', 'Contar las cartas N y R como propias'],
   bare: ['Karten, an denen du noch nichts eingestellt hast, zählen als voll ausgebaut (Level 80, alle Skills wie mit 11 Kopien, Memory auf Stufe V, Potentials), wie bei allen Teams im Hub.', 'Cards you have not set up yet count as fully built (level 80, every skill as with 11 copies, memory on tier V, potentials), like in every team of the Hub.', 'Les cartes que tu n’as pas encore réglées comptent comme entièrement développées (niveau 80, toutes les compétences comme avec 11 exemplaires, memory au rang V, potentiels), comme dans toutes les équipes du Hub.', 'Las cartas que aún no has ajustado cuentan como totalmente desarrolladas (nivel 80, todas las habilidades como con 11 copias, memory en rango V, potentials), como en todos los equipos del Hub.'],
   coach: ['Du hast noch keinen Coach eingetragen, darum hilft einer auf Stufe 15.', 'You have not added a coach yet, so one on level 15 helps out.', 'Tu n’as pas encore ajouté de coach, un coach de niveau 15 aide donc.', 'Aún no has añadido ningún entrenador, así que ayuda uno de nivel 15.'],

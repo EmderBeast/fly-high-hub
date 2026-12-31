@@ -4279,7 +4279,8 @@
       "proof": "1,000 Club Contest matches per best team, the same ones with simulator 4.63.328 and 4.63.336. 54 recorded matches replayed touch by touch: the error per touch falls from 8.6 to 5.9 %.",
       "more": [
         "Change per best team: Global Receive +5.3 %, Power −4.8 %, Quick −0.8 %, Block +5.5 %. Japan Receive +1.1 %, Power −0.4 %, Quick +4.1 %, Block −1.5 %.",
-        "Peak numbers measured before 4.63.328 (tier list, resonance steps) are older than the rules of 4.63.327: with those the best Peak teams mostly win or hold 4 to 11 points less.",
+        "Club Contest numbers measured before 4.63.327 also miss the ten rules of that version: with them the best Global teams scored about 8 to 11 % less, the Japanese ones between 8 % less and 5 % more.",
+          "Peak numbers measured before 4.63.328 (tier list, resonance steps) are older than the rules of 4.63.327: with those the best Peak teams mostly win or hold 4 to 11 points less.",
         "The rules with the most effect: stamina costs as in the game, Korai (Winter Sports) S1 to S3 and R2, the school bonus, and the coach's percent passives.",
         "Whether another team is the best one now has not been searched yet.",
         "Every new rule can be switched off on the page with the simulator rules: https://fly-high-hub.pages.dev/#cc/rules"
