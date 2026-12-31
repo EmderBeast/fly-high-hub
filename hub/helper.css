@@ -78,5 +78,29 @@ body.drawer #hlp, body.drawer #hlpbox, body.drawer #hlpring, body.drawer #hlphin
   :root:has(#hlpbox:not([hidden])) #hlp:not([data-point]) { visibility:hidden; }
   #hlphint { right:56px; bottom:calc(var(--bot, 0px) + var(--ragt, 0px) + 22px); }
 }
+/* Eigene Einstellungen: Größe (body.hlp-s/.hlp-l) und Seite (body.hlp-left) */
+body.hlp-s #hlp { width:56px; height:83px; }
+body.hlp-l #hlp { width:100px; height:148px; }
+body.hlp-l #hlpbox { right:118px; }
+body.hlp-l #hlphint { right:118px; }
+body.hlp-left #hlp { right:auto; left:calc(var(--side, 0px) + 10px); }
+body.hlp-left #hlpbox { right:auto; left:calc(var(--side, 0px) + 92px); }
+body.hlp-left #hlpbox.left { left:auto; right:12px; }
+body.hlp-left.hlp-l #hlpbox:not(.left), body.hlp-left.hlp-l #hlphint { left:calc(var(--side, 0px) + 118px); }
+body.hlp-left #hlphint { right:auto; left:calc(var(--side, 0px) + 92px); border-radius:14px 14px 14px 4px; }
+#hlpbox .own span, #hlpbox .hlp-opt h4 { display:block; margin:0 0 6px; font-size:var(--h-t-s); color:var(--h-faint); }
+#hlpbox .name { width:100%; box-sizing:border-box; min-height:40px; padding:8px 10px; background:var(--h-card-hi); color:var(--h-text); border:1px solid var(--h-line-hi); border-radius:10px; font:inherit; font-size:16px; }
+#hlpbox .hlp-opt { margin-top:10px; }
+#hlpbox .hlp-seg { display:flex; flex-wrap:wrap; gap:6px; }
+#hlpbox .hlp-seg button { flex:1 1 auto; min-height:36px; padding:4px 10px; background:var(--h-card-hi); border:2px solid transparent; border-radius:10px; }
+#hlpbox .hlp-seg button[aria-checked=true] { border-color:var(--h-sel); background:var(--h-sel-soft); }
+@media (max-width:700px) {
+  body.hlp-s #hlp { width:40px; height:60px; }
+  body.hlp-l #hlp { width:62px; height:93px; }
+  body.hlp-l #hlphint { right:70px; }
+  body.hlp-left #hlp { left:4px; }
+  body.hlp-left #hlpbox, body.hlp-left #hlpbox.left, body.hlp-left.hlp-l #hlpbox:not(.left) { left:8px; right:8px; }
+  body.hlp-left #hlphint, body.hlp-left.hlp-l #hlphint { right:auto; left:56px; }
+}
 @media print { #hlp, #hlpbox, #hlpring, #hlphint { display:none; } }
 @media (prefers-reduced-motion:reduce) { #hlp .m, #hlp::after, #hlpring { animation:none !important; } }

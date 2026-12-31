@@ -1,7 +1,8 @@
 /* Hub-Helfer (31.12.2026): eine Figur aus dem Spiel (alle Spieler mit Chibi in den Spieldateien samt ihren SP-Outfits, dazu
    alle Mädchen; nur Yachi und Kiyoko haben im Spiel ein animiertes Bild, die anderen sind Standbilder mit CSS-Bewegung), unten rechts. Sie fragt, wobei man Hilfe braucht, und führt
    Schritt für Schritt auf der Seite dorthin (Adresse öffnen, Stelle umranden, kurz erklären). Ohne KI-Aufrufe; freie Fragen
-   gehen an den vorhandenen Chat "Frag den Bot" (chat/chat.js). Figur und An/Aus liegen in "hfh:helper".
+   gehen an den vorhandenen Chat "Frag den Bot" (chat/chat.js). Figur, An/Aus und die eigenen Einstellungen
+   (Name, Größe, Seite, Art zu reden, wie lebhaft) liegen in "hfh:helper".
    Bewegung: die Chibis spielen Bildstreifen aus dem Spiel (ANIM, MORE), die übrigen werden per CSS bewegt. In einer Führung
    läuft die Figur neben die umrandete Stelle und zeigt darauf, sonst hüpft sie ab und zu oder geht ein paar Schritte.
    Bei "Bewegung reduzieren" steht alles still.
@@ -81,8 +82,55 @@
     row: t5("Hilfe-Figur", "Helper character", "Ayudante", "Assistant", "Ajudante"),
     on: t5("An", "On", "Sí", "Oui", "Sim"),
     off: t5("Aus", "Off", "No", "Non", "Não"),
-    dl: t5("Zur Download-Seite (Windows)", "Open the download page (Windows)", "Ir a la descarga (Windows)", "Page de téléchargement (Windows)", "Página de download (Windows)")
+    dl: t5("Zur Download-Seite (Windows)", "Open the download page (Windows)", "Ir a la descarga (Windows)", "Page de téléchargement (Windows)", "Página de download (Windows)"),
+    custom: t5("Anpassen", "Customize", "Personalizar", "Personnaliser", "Personalizar"),
+    name: t5("Eigener Name", "Own name", "Nombre propio", "Nom perso", "Nome próprio"),
+    size: t5("Größe", "Size", "Tamaño", "Taille", "Tamanho"),
+    small: t5("Klein", "Small", "Pequeño", "Petit", "Pequeno"),
+    mid: t5("Mittel", "Medium", "Mediano", "Moyen", "Médio"),
+    big: t5("Groß", "Large", "Grande", "Grand", "Grande"),
+    side: t5("Seite", "Side", "Lado", "Côté", "Lado"),
+    left: t5("Links", "Left", "Izquierda", "Gauche", "Esquerda"),
+    right: t5("Rechts", "Right", "Derecha", "Droite", "Direita"),
+    talk: t5("Art zu reden", "Way of talking", "Forma de hablar", "Façon de parler", "Jeito de falar"),
+    normalTalk: t5("Normal", "Normal", "Normal", "Normal", "Normal"),
+    casual: t5("Locker", "Casual", "Informal", "Détendu", "Descontraído"),
+    short: t5("Kurz", "Short", "Breve", "Court", "Curto"),
+    cheer: t5("Motivierend", "Motivating", "Motivador", "Motivant", "Motivador"),
+    lively: t5("Wie lebhaft", "How lively", "Qué tan activo", "Vivacité", "Quão animado"),
+    calm: t5("Ruhig", "Quiet", "Tranquilo", "Calme", "Calmo"),
+    some: t5("Ab und zu", "Now and then", "A veces", "De temps en temps", "Às vezes"),
+    often: t5("Oft", "Often", "A menudo", "Souvent", "Sempre")
   };
+  // Art zu reden: nur Begrüßung, Fragen und Abschluss klingen anders, die Erklärungen in den Führungen bleiben gleich
+  const TALK = {
+    casual: {
+      hi: t5("Hey, kann ich helfen?", "Hey, need a hand?", "Ey, ¿te echo una mano?", "Salut, un coup de main ?", "E aí, quer uma força?"),
+      ask: t5("Was liegt an?", "What's up?", "¿Qué pasa?", "Quoi de neuf ?", "O que manda?"),
+      what: t5("Worauf hast du Bock?", "What are you up for?", "¿Qué te apetece?", "Tu veux faire quoi ?", "O que tá a fim de fazer?"),
+      end1: t5("Passt! Sonst noch was?", "All good! Anything else?", "¡Listo! ¿Algo más?", "Nickel ! Autre chose ?", "Fechou! Mais alguma coisa?")
+    },
+    short: {
+      hi: t5("Hilfe?", "Help?", "¿Ayuda?", "De l'aide ?", "Ajuda?"),
+      ask: t5("Thema?", "Topic?", "¿Tema?", "Sujet ?", "Assunto?"),
+      what: t5("Und was?", "Which one?", "¿Cuál?", "Lequel ?", "Qual?"),
+      end1: t5("Fertig. Mehr?", "Done. More?", "Listo. ¿Más?", "Fini. Encore ?", "Pronto. Mais?")
+    },
+    cheer: {
+      hi: t5("Du schaffst das! Soll ich helfen?", "You've got this! Want a hand?", "¡Tú puedes! ¿Te ayudo?", "Tu vas y arriver ! Je t'aide ?", "Você consegue! Quer ajuda?"),
+      ask: t5("Los geht's! Womit fangen wir an?", "Let's go! Where do we start?", "¡Vamos! ¿Por dónde empezamos?", "C'est parti ! On commence par quoi ?", "Vamos lá! Por onde começamos?"),
+      what: t5("Gute Wahl! Was genau?", "Great pick! What exactly?", "¡Buena elección! ¿Qué exactamente?", "Bon choix ! Quoi exactement ?", "Boa escolha! O quê exatamente?"),
+      end1: t5("Stark gemacht! Weiter geht's?", "Nice work! Keep going?", "¡Muy bien! ¿Seguimos?", "Bien joué ! On continue ?", "Mandou bem! Bora continuar?")
+    }
+  };
+  // eigene Einstellungen in Anzeige-Reihenfolge, DEF = Standard
+  const PREFS = {
+    size: [["s", "small"], ["m", "mid"], ["l", "big"]],
+    side: [["l", "left"], ["r", "right"]],
+    talk: [["normal", "normalTalk"], ["casual", "casual"], ["short", "short"], ["cheer", "cheer"]],
+    lively: [["calm", "calm"], ["some", "some"], ["often", "often"]]
+  };
+  const DEF = { size: "m", side: "r", talk: "normal", lively: "some" };
 
   // Schritt: [Adresse, Stelle im Rahmen (CSS, mehrere mit Komma = erste sichtbare), Text, Adresse, die die Hülle daraus macht (nur wenn anders)].
   // Spielbegriffe bleiben englisch.
@@ -187,6 +235,10 @@
   const st = load();
   if (!known(st.c)) st.c = "hinata";
   const save = () => { try { localStorage.setItem(KEY, JSON.stringify(st)); } catch (e) {} };
+  const pref = (k) => (PREFS[k].some(([v]) => v === st[k]) ? st[k] : DEF[k]);
+  const say1 = (k) => tx((TALK[pref("talk")] || UI)[k]);   // Satz in der gewählten Art zu reden
+  const myName = () => String(st.name || "").trim().slice(0, 20) || CHARS[base(st.c)];
+  const onLeft = () => pref("side") === "l";
   const img = (id, head) => "hub/helper/" + id + (head ? "-head" : "") + ".webp";
 
   const css = document.createElement("link"); css.rel = "stylesheet"; css.href = "hub/helper.css"; document.head.appendChild(css);
@@ -214,6 +266,11 @@
     const url = "hub/helper/" + id + "-" + name + ".webp";
     if (!loaded[url]) { const i = new Image(); loaded[url] = { i, ok: false }; i.onload = () => { loaded[url].ok = true; if (st.c === id) play(mode); }; i.src = url; }
     return loaded[url].ok ? url : "";
+  }
+  // Größe und Seite: die Maße stehen in helper.css
+  function dress() {
+    const d = document.body.classList;
+    d.toggle("hlp-s", pref("size") === "s"); d.toggle("hlp-l", pref("size") === "l"); d.toggle("hlp-left", onLeft());
   }
   // "idle" | "walk" | "jump"
   function play(name) {
@@ -279,11 +336,11 @@
     clearTimeout(actTimer);
     actTimer = setTimeout(() => {
       idleAct();
-      if (document.hidden || calm.matches || fig.hidden || !box.hidden || mode !== "idle" || pos.x || pos.y) return;
+      if (document.hidden || calm.matches || pref("lively") === "calm" || fig.hidden || !box.hidden || mode !== "idle" || pos.x || pos.y) return;
       if (Math.random() < 0.45) return hop();
-      const far = -(innerWidth <= 700 ? 40 + Math.random() * 60 : 80 + Math.random() * 160);
+      const far = (onLeft() ? 1 : -1) * (innerWidth <= 700 ? 40 + Math.random() * 60 : 80 + Math.random() * 160);
       walkTo(Math.round(far), 0, () => { hop(); walkTimer = setTimeout(() => walkTo(0, 0, () => face(false)), 2200); });
-    }, 7000 + Math.random() * 9000);
+    }, pref("lively") === "often" ? 3500 + Math.random() * 4000 : 7000 + Math.random() * 9000);
   }
 
   const isOpen = () => !box.hidden;
@@ -301,8 +358,8 @@
 
   const btn = (act, label, cls, extra) => `<button type="button" data-act="${act}"${extra || ""} class="${cls || ""}">${label}</button>`;
   function render() {
-    let h = `<header><img alt="" src="${img(st.c, true)}" width="34" height="34"><b>${esc(CHARS[base(st.c)])}</b>${btn("close", "✕", "x", ` aria-label="${esc(tx(UI.close))}" title="${esc(tx(UI.close))}"`)}</header><div class="body">`;
-    let foot = btn("pickchar", esc(tx(UI.change)), "link") + btn("off", esc(tx(UI.hide)), "link");
+    let h = `<header><img alt="" src="${img(st.c, true)}" width="34" height="34"><b>${esc(myName())}</b>${btn("close", "✕", "x", ` aria-label="${esc(tx(UI.close))}" title="${esc(tx(UI.close))}"`)}</header><div class="body">`;
+    let foot = btn("pickchar", esc(tx(UI.change)), "link") + btn("custom", "⚙️ " + esc(tx(UI.custom)), "link") + btn("off", esc(tx(UI.hide)), "link");
     if (view.v === "pick") {
       const person = (id) => btn("char", `<img alt="" src="${img(id, true)}" width="56" height="56" loading="lazy"><span>${esc(CHARS[id])}</span>${SKINS[id] ? `<em>+${skinsOf(id).length}</em>` : ""}`, id === base(st.c) ? "on" : "", ` data-id="${id}" title="${esc(FULL[id])}" data-q="${esc((FULL[id] + " " + SCHOOL[id]).toLowerCase())}" aria-pressed="${id === base(st.c)}"`);
       const group = (title, ids, cls) => `<section${cls}><h4>${esc(title)}</h4><div class="chars">${ids.map(person).join("")}</div></section>`;
@@ -317,20 +374,25 @@
         + outfits + sections()
         + `<p class="none" hidden>${esc(tx(UI.none))}</p>`;
       foot = btn("top", "← " + esc(tx(UI.back)), "link");
+    } else if (view.v === "custom") {
+      h += `<label class="own"><span>${esc(tx(UI.name))}</span><input type="text" class="name" maxlength="20" autocomplete="off" placeholder="${esc(CHARS[base(st.c)])}" value="${esc(st.name || "")}"></label>`
+        + Object.keys(PREFS).map((k) => { const title = esc(tx(UI[k])); return `<div class="hlp-opt"><h4>${title}</h4><div class="hlp-seg" role="radiogroup" aria-label="${title}">${PREFS[k].map(([v, label]) =>
+          btn("pref", esc(tx(UI[label])), "", ` role="radio" data-k="${k}" data-v="${v}" aria-checked="${pref(k) === v}"`)).join("")}</div></div>`; }).join("");
+      foot = btn("top", "← " + esc(tx(UI.back)), "link");
     } else if (view.v === "tour") {
       const steps = TOURS[view.id], s = steps[view.i], last = view.i === steps.length - 1;
       h += `<small>${esc(tx(UI.step))} ${view.i + 1} ${esc(tx(UI.of))} ${steps.length}</small><p>${esc(tx(s[2]))}</p><p class="lost" hidden></p>`;
       foot = btn("end", esc(tx(UI.end)), "link") + (view.i ? btn("prev", esc(tx(UI.back)), "sec") : "") + btn("next", esc(tx(last ? UI.done : UI.next)), "main");
     } else if (view.v === "sub") {
-      h += `<p>${esc(tx(UI.what))}</p><div class="list">${TOPICS[view.i][1].map((q, j) => q[1].href
+      h += `<p>${esc(say1("what"))}</p><div class="list">${TOPICS[view.i][1].map((q, j) => q[1].href
         ? `<a href="${q[1].href}">${esc(tx(q[0]))} →</a>` : btn("go", esc(tx(q[0])), "", ` data-id="${q[1]}"`)).join("")}</div>`;
       foot = btn("top", "← " + esc(tx(UI.back)), "link") + foot;
     } else {
-      h += `<p>${esc(tx(view.v === "end" ? UI.end1 : UI.ask))}</p><div class="list two">${TOPICS.map((q, i) => btn("sub", esc(tx(q[0])), "", ` data-i="${i}"`)).join("")}</div>`
+      h += `<p>${esc(say1(view.v === "end" ? "end1" : "ask"))}</p><div class="list two">${TOPICS.map((q, i) => btn("sub", esc(tx(q[0])), "", ` data-i="${i}"`)).join("")}</div>`
         + `<div class="list">${btn("chat", esc(tx(UI.other)), "chat")}</div>`;
     }
     box.innerHTML = h + `</div><footer>${foot}</footer>`;
-    box.lang = lang(); box.setAttribute("aria-label", CHARS[base(st.c)]);
+    box.lang = lang(); box.setAttribute("aria-label", myName());
     box.classList.toggle("tour", view.v === "tour");
     box.classList.toggle("pick", view.v === "pick");
   }
@@ -416,8 +478,8 @@
       const high = y1 < h + 70;
       box.classList.toggle("up", low && !high);
     } else {
-      const right = x2 > innerWidth - w - 24 && y2 > innerHeight - h - bot - 120;
-      box.classList.toggle("left", right);
+      const near = onLeft() ? x1 < w + 110 : x2 > innerWidth - w - 24;
+      box.classList.toggle("left", near && y2 > innerHeight - h - bot - 120);   // "left" = auf die andere Seite
     }
   }
 
@@ -425,6 +487,7 @@
   fig.addEventListener("click", () => setOpen(!isOpen()));
   // Suche in der Auswahl: jedes Wort muss im Namen oder in der Schule vorkommen
   box.addEventListener("input", (e) => {
+    if (e.target.classList.contains("name")) { st.name = e.target.value; save(); box.querySelector("header b").textContent = myName(); box.setAttribute("aria-label", myName()); return; }
     if (!e.target.classList.contains("find")) return;
     const words = e.target.value.toLowerCase().split(/\s+/).filter(Boolean);
     let any = false;
@@ -442,7 +505,13 @@
     if (act === "close") { view = { v: "top" }; setOpen(false); fig.focus(); return; }
     if (act === "off") { setOff(true); say(tx(UI.hidden), 6000); return; }
     if (act === "chat") { view = { v: "top" }; setOpen(false); const c = document.querySelector(".chatbtn"); if (c) c.click(); return; }
-    if (act === "pickchar") view = { v: "pick" };
+    if (act === "pref") {   // bleibt in der Ansicht, ohne neu zu zeichnen (Fokus bleibt)
+      st[b.dataset.k] = b.dataset.v; save(); dress(); play("idle"); room(); idleAct(); chatter();
+      b.parentNode.querySelectorAll("[data-v]").forEach((x) => x.setAttribute("aria-checked", x === b ? "true" : "false"));
+      return;
+    }
+    if (act === "custom") view = { v: "custom" };
+    else if (act === "pickchar") view = { v: "pick" };
     else if (act === "char") { st.c = b.dataset.id; save(); paintFig(); view = { v: SKINS[st.c] ? "pick" : "top" }; }   // mit Outfits: Auswahl bleibt offen
     else if (act === "skin") { st.c = b.dataset.id; save(); paintFig(); view = { v: "top" }; }
     else if (act === "sub") view = { v: "sub", i: +b.dataset.i };
@@ -483,7 +552,7 @@
     if (!d || !d.head) return;
     let s = d.getElementById("hlp-room");
     if (!s) { s = d.createElement("style"); s.id = "hlp-room"; d.head.appendChild(s); }
-    const css = st.off ? "" : ".totop{right:92px!important}#accBar{padding-right:88px!important}@media (max-width:700px){.totop{right:60px!important}#accBar{padding-right:58px!important}}";
+    const css = st.off || onLeft() ? "" : ".totop{right:92px!important}#accBar{padding-right:88px!important}@media (max-width:700px){.totop{right:60px!important}#accBar{padding-right:58px!important}}";
     if (s.textContent !== css) s.textContent = css;
   }
 
@@ -492,10 +561,18 @@
   const sync = () => { room(); const l = lang(); if (l !== seenLang) { seenLang = l; paintFig(); if (isOpen()) render(); } };
   setInterval(sync, 1000);
   addEventListener("hashchange", () => setTimeout(room, 100));
-  addEventListener("storage", (e) => { if (e.key === KEY) { Object.assign(st, load()); if (!known(st.c)) st.c = "hinata"; fig.hidden = !!st.off; paintFig(); } });
+  addEventListener("storage", (e) => { if (e.key === KEY) { Object.assign(st, load()); if (!known(st.c)) st.c = "hinata"; fig.hidden = !!st.off; dress(); paintFig(); chatter(); } });
 
+  // „Oft“: meldet sich auch zwischendurch mit seiner Frage
+  let chatterTimer = 0;
+  function chatter() {
+    clearInterval(chatterTimer);
+    if (pref("lively") === "often") chatterTimer = setInterval(() => { if (!document.hidden && !fig.hidden && !isOpen()) say(say1("hi"), 6000); }, 180000);
+  }
   fig.hidden = !!st.off;
+  dress();
   paintFig();
+  chatter();
   room();
   idleAct();
   calm.addEventListener("change", () => { walkTo(0, 0); play("idle"); });
@@ -504,9 +581,9 @@
   // „schon begrüßt“ gilt nur für dieses Gerät (hfh3in1: gleicht hub/account.js nicht ab), Figur und An/Aus gehen mit dem Konto
   const SEEN = "hfh3in1:helperSeen";
   let seen = true; try { seen = !!localStorage.getItem(SEEN); } catch (e) {}
-  if (!st.off && !seen && !inFrame("#accBar")) {
+  if (!st.off && !seen && pref("lively") !== "calm" && !inFrame("#accBar")) {
     try { localStorage.setItem(SEEN, "1"); } catch (e) {}
-    setTimeout(() => { if (!isOpen() && !st.off) say(tx(UI.hi), 8000); }, 2500);
+    setTimeout(() => { if (!isOpen() && !st.off) say(say1("hi"), 8000); }, 2500);
   }
   hint.addEventListener("click", () => { if (!st.off) setOpen(true); });
   window.HFHHelper = { open: () => { setOff(false); setOpen(true); }, setOff, chars: CHARS, anim: ANIM, tours: TOURS };
