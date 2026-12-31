@@ -106,9 +106,10 @@ const day = (t = Date.now()) => new Date(t).toISOString().slice(0, 10);
 // ---------- wieder offen (22.12.2026, Emders Auftrag) ----------
 // "Bestätigt" (need Matches zeigen den Schlüssel), aber der Prüfer hat die Wirkung in keinem davon belegt: der Test steht wieder
 // offen (es fehlt genau ein Beleg), neue Matches werden geprüft. Zu ist er, sobald der Gesamtstand des Prüfers ihn als belegt führt
-// oder ein Beleg seit REOPEN_FROM angenommen wurde. Gutschriften von früher bleiben. Bank-Tests führt der Gesamtstand nicht.
+// oder ein Beleg seit REOPEN_FROM angenommen wurde. Gutschriften von früher bleiben. Den Gesamtstand-Schlüssel gibt es für Bank-Tests
+// (:bench) nicht, sie bleiben außen vor. Wechsel- und Libero-Tests (:out, :lib) zählen mit: dort gilt nur ein angenommener Beleg.
 const REOPEN_FROM = Date.parse("2026-12-22T13:00:00Z");
-const REOPEN_TYPES = new Set(["s", "r", "b", "m"]);
+const REOPEN_TYPES = new Set(["s", "r", "b", "m", "u", "l"]);   // u, l = Wechsel und Libero (31.12.2026)
 // have = { Server: Zählung }, except = Upload, dessen eigene Belege nicht zählen (er wird gerade gutgeschrieben) → { Server: Set der Einträge }
 export async function reopenedAll(db, L, have, except = 0) {
   const c = await db.prepare(`SELECT data FROM st_checks WHERE id = 1`).first(), out = {}, ask = [], today = day();
