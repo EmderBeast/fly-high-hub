@@ -198,7 +198,7 @@ HFH.COUNTERS = {receive: 'quick', quick: 'block', block: 'power', power: 'receiv
 //   rotateAll, sfBondNext, wsBondStay, m215201Left, yaEffOpp (with oppUlts), bbBondOne, pcInspStay, leR2Stay. Eleven second halves of memories:
 //   m235801Set, m221311Ult, m235902Str, m231201Tempo, m245101Two, m235003Pers, m235202Fire, m232707Low, m222606Wall, m215304Next,
 //   m225305Debuff. m241303Quick stays off, it is only in the game table. What each one says stands at its switch in HFH.defaultCC.
-HFH.CALIB = 62;
+HFH.CALIB = 63;
 HFH.RALLY_BREAK_OLD = 8.85; // the pause up to 4.63.317 (fast device, the PC of the old captures)
 HFH.calibCC = () => ({
   time: {touch: 1.24, skill: 0, ult: 0, rallyBreak: 10.6, breakSpread: 4, start: 5.5, oppBlock: true, lastDig: true},
@@ -397,6 +397,14 @@ HFH.defaultCC = () => ({
   boR2Start: true,            // 4.63.334: Bokuto (School Festival) R2 goes to the players on the court when the awakening starts, on both sides (JP, 16 of 16)
   boR4Debuff: true,           // 4.63.334: Bokuto (School Festival) R4 takes one debuff from each player on the court at the rally start, on both sides (JP, 66 of 66 opponents)
   kmR2Court: true,            // 4.63.334: Kenma (Term-End) R2 Spirit ends for the whole team when he leaves the court (captures, 5 of 5)
+  kjDomHalf: true,            // 4.63.336: Kageyama (Jazz) S3: a cleared [Domination] stack counts 1,000 Set instead of 2,000 for that set (row 59023141, captures)
+  // 4.63.336 (the user's yes 31.12.2026, Club Contest only: HFH.PEAK_RULES_OFF names them all): rules from the replay of 54 captured matches,
+  // what each one says stands where it is used. Error per contact 8.55 -> 5.94 %. With kjDomHalf, korS1Won and aoneMemLead below
+  korS3Cd: true, korR2Own: true, freeTouch: true, koR4Free: true, fuAnyBlock: true, fuS3Team: true, fuS3Order: true, korS1Free: true, korS1Block: true, coachPaPct: true, coachPaBlock: true, leAceEach: true, m251101Own: true, schoolStart: true, oppSchoolSkills: true, hiS3Free: true, hiS3Exh: true, coachPaLead: true, exhNow: true, kmS3Exh: true, oppQuickSchool: true,
+  stActor: true,              // 4.63.336: the player at the ball loses the 1 of every action on top of his own cost: 2 without a skill, 3 with one, 7 with an Ult
+                              // (captures: 1,185 of 1,297, 767 of 812, 1,433 of 1,545; Japan 485 of 490, 194 of 212, 348 of 400); false: 1 / 2 / 6
+  oppSchool: '',              // school of the Club Contest opponent, '' = not named (rules oppSchoolSkills, oppQuickSchool)
+  ownFull: false, shExitPre: false, oppOsamu: false,   // candidates of the same replay, not better or not clear yet
   kuS1Power: false,           // 4.63.335: Kuroo (Fireworks Festival) S1, power +40 % for the next action of the same type. false: as in the game, where the bonus never arrives
                               // (rows 53021231-91 name no receiver; 1,748 casts in 383 matches, no buff, same power factor in 137 of 162 pairs); true: as the text, up to 4.63.334
   teStay: true,               // 4.63.330, bond 1215 Term-End: the PERFECT-receive stacks (team buffs 111215121/122, max 5) stay after Kenma or Lev has left the court. Game table only (the user 31.12.2026), no capture of such a sub yet
@@ -423,8 +431,8 @@ HFH.defaultCC = () => ({
   fuS3Bench: true,            // 4.63.207: Futakuchi AS S3 spike bonus (Ultra Spike on cooldown) goes on from the bench, his cooldowns stand still there (CC captures 18.11.2026)
   koR4Ult: true,              // 4.63.187: on (CC capture 17.11.2026: Koganegawa's +45 % Strength/Spirit are active at every Ult of Kuroo and Korai). Koganegawa SpF R4 Strength/Spirit count for the Ultimate that triggers them (false: not, as in the
                               // videos 03.11.2026; true: up to 4.54)
-  korS1Won: false,            // Korai WS S1 stacks stay after a won rally (false: they go, Kuroo-Blocks video 03.11.2026; true: up to 4.54)
-  aoneMemLead: false,         // Aone BB's memory gives its multi-block bonuses also when its holder leads (false: not; true: up to 4.54)
+  korS1Won: true,             // Korai WS S1 stacks stay after a won rally too, each for two rallies (4.63.336: 4,786 of 4,786 ends in captures; false: they go, 4.55 to 4.63.335)
+  aoneMemLead: true,          // Aone BB's memory gives its multi-block bonuses also when its holder leads (4.63.336: 318 of 318 in captures; false: not, 4.55 to 4.63.335)
   amS4This: false,            // Atsumu WB S4: the PGS itself is critical (false: his next set, 4.63.124; true: up to 4.63.123)
   amR2Skills: true,           // 4.63.228: Atsumu WB R2 counts every active Set skill, not only Set Ultimates (JP capture 19.11.2026); false: only Ultimates
   amR2Others: false,          // Atsumu WB R2: only other players' Set Ultimates count (false: his own PGS counts too)
@@ -735,6 +743,8 @@ HFH.migrateCC = cc => {
   if (v < 61) for (const k of ['freeForm8', 'oiS1All', 'boR2Start', 'boR4Debuff', 'kmR2Court']) cc[k] = true;
   // CALIB 62 (4.63.335): Kuroo (Fireworks Festival) S1 without the power bonus that never arrives in the game
   if (v < 62) cc.kuS1Power = false;
+  // CALIB 63 (4.63.336): 25 rules from the replay of captured matches, Club Contest only (the user, 31.12.2026)
+  if (v < 63) for (const k of ['kjDomHalf', 'korS1Won', 'aoneMemLead', 'stActor', 'korS3Cd', 'korR2Own', 'freeTouch', 'koR4Free', 'fuAnyBlock', 'fuS3Team', 'fuS3Order', 'korS1Free', 'korS1Block', 'coachPaPct', 'coachPaBlock', 'leAceEach', 'm251101Own', 'schoolStart', 'oppSchoolSkills', 'hiS3Free', 'hiS3Exh', 'coachPaLead', 'exhNow', 'kmS3Exh', 'oppQuickSchool']) cc[k] = true;
   cc.calib = HFH.CALIB;
   return cc;
 };
@@ -834,6 +844,14 @@ HFH.debuffJpTeam = function (team) {
   if (!team) return false; const ps = [...Object.values(team.slots || {}), team.libero, ...(team.bench || [])];
   return ps.some(q => q && HFH.DEBUFF_JP_CARDS[q.id]);
 };
+// Rule exhNow (4.63.336): the stamina is asked when a skill goes off, not at the start of the rally (captures 31.12.2026: with 0 stamina at that
+// moment 158 effects with a condition are missing, 20 are rarer, 10 go on). What is already set stays. The stamina before the costs of
+// the contact counts. EXH_ROW = effects whose own row has no such condition (RemainEnergy 0) although the slot has one.
+HFH.EXH_ROW = new Set(['5501oiR2t', '5702hiruR4b', '5801kmS1', '5801kmS3', '5102suS1r', '5102suS1b', '5701korS1', '5701korS1u', '5402koS1set', '5402koS1set2']);
+HFH.OPP_QUICK = {'Aoba Johsai': 0.03, Fukurodani: 0.12, 'Date Kogyo': 0.2, Inarizaki: 0.27};
+// the school of the Club Contest opponent (cc.oppSchool) counts only when it fits the chosen specialty and not in a Specialty Trial
+HFH.SCHOOL_SPEC = {Karasuno: 'quick', 'Aoba Johsai': 'power', Nekoma: 'receive', 'Date Kogyo': 'block', Shiratorizawa: 'power', Fukurodani: 'power', Johzenji: 'power', Inarizaki: 'quick'};
+HFH.oppSchoolOf = cc => { const s = cc.oppSchool || '', w = cc.oppSpecialty; return s && cc.mode !== 'st' && (!w || w === 'always' || w === 'none' || w === HFH.SCHOOL_SPEC[s]) ? s : ''; };
 HFH.EXH_TAB = (() => {
   const G = {S3: [5301], 'S1/S3': [1512], 'S1/S3/R2/R4': [1101, 1204, 1507, 2606, 2701, 5003], 'R2/R4': [1103, 1134, 1135, 1201, 1216, 1234, 1311, 1536, 1603, 1610, 1612, 1614, 1702, 1703, 1705, 1707, 1711, 2605, 2707, 2711, 5101, 5102, 5601],
     'S3/R2/R4': [1104, 1704, 2202, 2203, 5201, 5203, 5401, 5503], R4: [1105, 1106, 1111, 1133, 1140, 1141, 1202, 1203, 1207, 1331, 1537, 3202], 'S1/S2/S3/R4': [1110], 'S3/R4': [1131, 1304, 1608, 2510, 5202],
@@ -1028,6 +1046,8 @@ class Sim {
   emit(evt, ev) {
     if (evt === 'awaken') this.awakenCount = (this.awakenCount || 0) + 1;
     if (evt === 'turnStart') this.exhStart();   // CC and Peak: a rally begins with this event
+    // the end of a receive, block or touch belongs to that touch: the stamina before its costs counts there too (exhNow)
+    if (this.cc.exhNow && ev && !this._exhVor && (evt === 'receiveEnd' || evt === 'touchEnd' || evt === 'blockEnd')) { const x = evt === 'touchEnd' ? ev : evt === 'receiveEnd' ? ev.a : (ev.acts || [])[0]; if (x && x.exhVor) { this._exhVor = x.exhVor; try { return this.emit(evt, ev); } finally { this._exhVor = null; } } }
     const hs = this.handlers[evt]; if (!hs) { if (evt === 'turnStart') this.startDone(); return; }
     const prev = this.curSrc;
     const mb = !!this.cc.memBench;
@@ -1040,6 +1060,7 @@ class Sim {
     }
     this.curSrc = prev;
     if (evt === 'turnStart') this.startDone();
+    if (evt === 'turnEnd') { this.emit('endCheck', ev); this.emit('endDone', ev); }   // behind the 'turnEnd' of every card: first the checks of the values (TimePoint 7), then what ends with the rally
   }
   // 'startDone' comes when the 'turnStart' of every team is through: in the Club Contest right after it, in Peak after the second team's
   // (both teams count the same rallies). For what the game's table puts behind the other effects of the rally start (TriggerOrder 1)
@@ -1082,7 +1103,7 @@ class Sim {
     if (HFH.applyTraining) for (const p of this.players) this.withSrc({kind: 'static'}, () => HFH.applyTraining(p, this));
     if (HFH.applyGallery) for (const p of this.players) this.withSrc({kind: 'static'}, () => HFH.applyGallery(p, this));
     this.withSrc({kind: 'bond'}, () => HFH.applyBonds(this)); this.withSrc({kind: 'school'}, () => HFH.applySchools(this));
-    this.withSrc({kind: 'coach'}, () => HFH.applyCoach(this)); if (HFH.applyCheer) this.withSrc({kind: 'static'}, () => HFH.applyCheer(this));
+    this.withSrc({kind: 'coach'}, () => HFH.applyCoach(this)); HFH.applyOppSchool(this); if (HFH.applyCheer) this.withSrc({kind: 'static'}, () => HFH.applyCheer(this));
     if (!this.cc.skillsStartReady) for (const p of this.players) for (const s of p.skills) s.cdLeft = s.maxCd();
     this.applyLibero();
   }
@@ -1130,12 +1151,13 @@ class Sim {
   // (up to 4.63.322: then a card that ran dry during the rally could count as empty, and the breakdown, which reads more stats,
   // changed the result of the match)
   exhStart() { this._exhR = this.rally; for (const q of this.players) q.exh0 = q.stamina <= 0; }
-  exhAus(x, ziel) { const f = x && x.from; if (!f || !this.cc.exhNoPassive) return false; const E = HFH.exhTabOf(this.cc);
+  exhLeer(q, jetzt) { return jetzt && this.cc.exhNow ? (this._exhVor ? this._exhVor.has(q) : q.stamina <= 0) : q.exh0; }
+  exhAus(x, ziel, jetzt, key) { if (jetzt && this.cc.exhNow && key && HFH.EXH_ROW.has(key)) return false; const f = x && x.from; if (!f || !this.cc.exhNoPassive) return false; const E = HFH.exhTabOf(this.cc);
     if (this._exhR !== this.rally) this.exhStart();
-    if (f.kind === 'kit') { if (!f.p || !f.p.exh0) return false; if (!E) return true; const fr = E.frei[f.p.id]; if (!fr) return true; const sl = x.src || (f.skill && f.skill.slot) || ''; return !(sl && String(sl).split('/').every(s => fr.includes(s))); }
+    if (f.kind === 'kit') { if (!f.p || !this.exhLeer(f.p, jetzt)) return false; if (!E) return true; const fr = E.frei[f.p.id]; if (!fr) return true; const sl = x.src || (f.skill && f.skill.slot) || ''; return !(sl && String(sl).split('/').every(s => fr.includes(s))); }
     if (!E) return false;
-    if (f.kind === 'mem') return !!(f.p && f.p.exh0 && f.p.cfg && f.p.cfg.memory && E.mem[f.p.cfg.memory.id]);
-    if (f.kind === 'bond') return !!(ziel && ziel.exh0 && E.bond[f.id]);
+    if (f.kind === 'mem') return !!(f.p && this.exhLeer(f.p, jetzt) && f.p.cfg && f.p.cfg.memory && E.mem[f.p.cfg.memory.id]);
+    if (f.kind === 'bond') return !!(ziel && this.exhLeer(ziel, jetzt) && E.bond[f.id]);
     return false; }
   modsFor(p, stat) {
     // base: percent of the base value only (static sources such as potentials, collection bonds, resonance, like the in-game Stats Info)
@@ -1158,7 +1180,7 @@ class Sim {
     const exhOn = !!this.cc.exhNoPassive, al = aurasOf(this, stat, groups);
     for (let i = 0; i < al.length; i++) { const a = al[i], fr = a.from; if (!(mb || a.bench || !fr || fr.kind !== 'mem' || !fr.p || fr.p.onCourt)) continue;
       if (exhOn && fr) { if (this._exhR !== this.rally) this.exhStart();   // as at the start of exhAus
-        if (((fr.p && fr.p.exh0) || p.exh0) && this.exhAus(a, p)) continue; }
+if (((fr.p && fr.p.exh0) || p.exh0) && this.exhAus(a, p)) continue; }
       if (!a.on(p)) continue; let v;
       if (typeof a.val !== 'function') v = a.val;
       else if (st.length && (a.copies || st.includes(a))) v = a.mode === 'mul' ? 1 : 0;
@@ -1240,7 +1262,7 @@ class Sim {
     if (typeof val === 'number' && val !== val) val = 0; if (o.max !== undefined && o.max !== o.max) o = Object.assign({}, o, {max: 1});
     const stats = Array.isArray(stat) ? stat : [stat];
     const slot = o.src || !this.slotSrc ? '' : this.slotSrc(o.from || this.curSrc);
-    if (this.cc.exhNoPassive && !o.debuff && this.rally > 0 && this.exhAus({from: o.from || this.curSrc, src: o.src || slot}, p)) return;
+    if (this.cc.exhNoPassive && !o.debuff && this.rally > 0 && this.exhAus({from: o.from || this.curSrc, src: o.src || slot}, p, true, ((o.from || this.curSrc || {}).p || {}).id + key)) return;
     // rule debuffSrv (4.63.321): a buff the JP table marks as a debuff counts as one in a match with those marks
     if (!o.debuff && this.debJp && this.cc.debuffSrv && HFH.DEBUFF_JP[key]) return this.addDebuff(p, key, stat, val, o);
     for (const st of stats) {
@@ -1248,7 +1270,7 @@ class Sim {
       let b; { const bl = p.buffs; for (let i = 0; i < bl.length; i++) if (bl[i].ki === ki) { b = bl[i]; break; } }
       if (b && b.timers && o.dur) {
         // own: every stack has its own timer (4.63.201); at the limit the oldest stack goes
-        for (let i = 0; i < (o.add || 1); i++) b.timers.push(Object.assign({}, o.dur));
+        for (let i = 0; i < (o.add || 1); i++) if (!this.cc.ownFull || b.timers.length < (o.max || 1)) b.timers.push(Object.assign({}, o.dur));   // rule ownFull: a full stack takes no new one, the old timers run on
         while (b.timers.length > (o.max || 1)) b.timers.shift();
         b.stacks = b.timers.length; if (o.replace) b.val = val;
       } else if (b) {
@@ -1330,13 +1352,14 @@ class Sim {
   // ------------- stamina
   drain(p, n) {
     // stFloor: the stamina does not fall below it (Aran WS R2, 4.63.242)
-    if (n <= 0) return; const b = p.stamina; p.stamina = Math.max(Math.min(b, p.stFloor || 0), p.stamina - n); if (p.onCourt) this.drainTotal = (this.drainTotal || 0) + (b - p.stamina);
+    if (n <= 0) return; const b = p.stamina; p.stamina = Math.max(Math.min(b, p.stFloor || 0), p.stamina - n); p.drained = (p.drained || 0) + (b - p.stamina); if (p.onCourt) this.drainTotal = (this.drainTotal || 0) + (b - p.stamina);
     // 4.63.92: remember the lowest fatigue level reached in this match (rule stamina.sticky)
     const S = this.cc.stamina; if (S && S.sticky !== false) { const exh = S.exh != null ? +S.exh : 0; const lvl = (exh > 0 ? p.stamina < exh : p.stamina <= 0) ? 2 : p.stamina < +S.low ? 1 : 0; if (lvl > (p.tiredLvl || 0)) p.tiredLvl = lvl; }
   }
   heal(p, n, src) {
     if (n <= 0 || p.stamina >= p.maxStamina) { if (n > 0) this.emit('heal', {p, n: 0, src}); return; }
     const before = p.stamina; p.stamina = Math.min(p.maxStamina, p.stamina + n);
+    if (this._exhVor && p.stamina > 0) this._exhVor.delete(p);   // healed within the touch: his later effects come
     this.emit('heal', {p, n: p.stamina - before, raw: n, src});
   }
   // every action of either team costs the players on court S.all (the bars of the video 01.11.2026: about 0.8 per second
@@ -1344,11 +1367,11 @@ class Sim {
   // or on top of S.all without actorTotal (4.37)
   touchDrain(actor, type, skill) {
     const S = this.cc.stamina;
-    for (const q of this.players) if (q.onCourt && !(S.actorTotal && q === actor)) this.drain(q, S.all);
+    for (const q of this.players) if (q.onCourt && !(S.actorTotal && !this.cc.stActor && q === actor)) this.drain(q, S.all);
     if (actor) this.drain(actor, this.actorCost(type, skill));
   }
   // the whole stamina an action costs the player at the ball, without the skill text's own cost (kits that cut it)
-  touchTotal(type, skill) { return this.actorCost(type, skill) + (this.cc.stamina.actorTotal ? 0 : +this.cc.stamina.all); }
+  touchTotal(type, skill) { return this.actorCost(type, skill) + (this.cc.stamina.actorTotal && !this.cc.stActor ? 0 : +this.cc.stamina.all); }
   // what an action costs the player at the ball (without the skill text's own cost): a real Ultimate S.ult (not one that
   // only counts as Ult, like Korai's Versatile Attacks), a (non-Ult) skill S.byType[type], no skill S.basic; with
   // actorTotal his whole loss, else on top of S.all. Rules saved before 4.37 without `basic`: every action its type's
@@ -1419,10 +1442,12 @@ class Sim {
     // the match window's breakdown (opts.explain): remember who added each extra power (the kit, memory, bond ... running then)
     if (this.opts.explain) { const sim = this, tag = arr => { arr._src = []; arr.push = function (...xs) { for (const _ of xs) this._src.push(sim.curSrc); return Array.prototype.push.apply(this, xs); }; return arr; };
       tag(a.bonus); a.critBonus = tag([]); a.nonCritBonus = tag([]); }
+    p.drained0 = p.drained || 0;   // a refund gives back at most what this touch took
+    const exhVor0 = this._exhVor || null; if (this.cc.exhNow) this._exhVor = new Set(this.players.filter(q => q.stamina <= 0));
     if (skill) {
       a.stat = skill.stat || this.statFor(type, skill.sub || sub);
       if (skill.sub) a.sub = skill.sub;
-      skill.cdLeft = skill.maxCd(); skill.uses++;
+      skill.cdLeft = skill.maxCd(); skill.uses++; skill.wasUlt = a.isUlt;
       if (skill.stamina) this.drain(p, skill.stamina);
       p.stats.skills++; if (a.isUlt) p.stats.ults++;
     } else a.stat = this.statFor(type, sub);
@@ -1518,6 +1543,7 @@ class Sim {
     this.emit('action', a);
     if (this.cc.perfectReal && type !== 'receive' && type !== 'block') this.touchEnd(a);
     if (skill) { this.emit('skill', a); if (a.isUlt) this.emit('ult', a); if (skill.after) this.withCur({kind: 'kit', p: skill.p, skill}, () => skill.after(a, this)); }
+    a.exhVor = this._exhVor; this._exhVor = exhVor0;   // everything this touch starts counts the stamina before its costs
     this.lastAction = a;
     return a;
   }
@@ -1559,7 +1585,19 @@ class Sim {
     const rec = this.chooseReceiver(null); if (!rec) { this.ballLvl = 4; this.ballSaved = false; return; }
     const a = {actor: rec, type: 'receive', free: true, power: 0, crit: false, isUlt: false, isSkill: false, bonus: [], extra: {}};
     this.lastAction = a; if (this.cc.freeForm8) this.emit('freeRecv', a);   // rule freeForm8: skills that react to every receive
+    this.freeTouched(rec);
     this.endReceive(a, this.rollLevel('free'));
+  }
+  // rule freeTouch: it is one of our touches like any receive: +6 morale (captures: 161 of 168 outside an awakening), 1 stamina, and it
+  // uses up one of the 8 touches of the awakening
+  freeTouched(rec) {
+    if (!this.cc.freeTouch) return;
+    this.touchDrain(rec, 'receive', null);
+    const wasAwake = this.isAwakened();
+    if (this.cc.awakenWait !== false) this.awakenHold = 'set';
+    this.addMorale(this.cc.awakening.gainTouch);
+    if (wasAwake && this.awakening > 0 && !this.permanentAwakening) { this.awakening--; if (this.awakening === 0) this.emit('awakenEnd', {}); }
+    this.tick('touch');
   }
   touchEnd(a) { this.markQ(a, a.quality); this.emit('touchEnd', a); }
   // a critical touch already counted gets a higher crit damage afterwards (rule oiSetCrit): score, statistics and log follow
@@ -1818,7 +1856,8 @@ class Sim {
     this.oppRealAtk = (this.oppRealAtk || 0) + 1;
     this.oppTouch('set');
     const crit = this.chance(this.cc.pOppCrit);
-    const sub = this.chance(this.cc.pOppQuick) ? 'quick' : 'power';
+    // rule oppQuickSchool (4.63.336): share of Quick Spikes per school, 168 of 881 captured spikes (31.12.2026), other schools the mean 0.19
+    const sub = this.chance(this.cc.oppQuickSchool && this.cc.mode !== 'st' ? HFH.OPP_QUICK[HFH.oppSchoolOf(this.cc)] || 0.19 : this.cc.pOppQuick) ? 'quick' : 'power';
     this.oppTouch('spike');
     // a spike that costs our leading blocker and our receiver stamina (rule oppDrain, Kyotani of Aoba Johsai)
     const dr = this.cc.oppDrain;
@@ -1869,7 +1908,7 @@ class Sim {
         acts.push(a); total += a.power;
         for (const q of fol) this.blockFollow(q, a);
       }
-      if (spike.drain) this.oppDrainHit(order[0], spike.drain, 'block');
+      if (spike.drain) this.oppDrainHit(order[0], spike.drain, 'block', acts[0]);
       const anyCrit = acts.some(a => a.crit);
       const idx = this.blocksThisRally++;
       const pr = HFH.blockProbs(this.cc, idx, anyCrit);
@@ -1914,7 +1953,7 @@ class Sim {
     const rs = this.readySkills(rec, 'receive');
     if (rs.length) { const ans = yield {kind: 'receive', actor: rec, skills: rs, spike, free, def: {skill: 'auto'}}; Object.assign(ro, this.skillOpt(ans && ans.skill, rec, 'receive')); }
     const ra = this.act(rec, 'receive', ro); ra.free = free;   // only with freeNoReceive off a free ball gets here
-    if (spike.drain) this.oppDrainHit(rec, spike.drain, 'receive');
+    if (spike.drain) this.oppDrainHit(rec, spike.drain, 'receive', ra);
     let bad = !free && !ra.crit && this.chance(this.cc.pReceiveBad) && !ra.extra.noLoss && !this.nextReceiveSafe;
     this.nextReceiveSafe = false;
     // giving the first point away: the receive after the opponent's 2nd attack is let drop (no save)
@@ -2026,9 +2065,10 @@ class Sim {
   }
   // the opponent's spike takes stamina from our leading blocker or our receiver (rule oppDrain; Video2: "Stamina -10"
   // at Kuroo's and Korai's portraits after Kyotani's Ult)
-  oppDrainHit(p, n, role) {
+  oppDrainHit(p, n, role, a) {
     if (!p || !(n > 0)) return;
     const b = p.stamina; this.drain(p, n);
+    if (a && a.exhVor && b > 0 && p.stamina <= 0) a.exhVor = new Set(a.exhVor).add(p);   // not a cost of his own touch (exhNow)
     this.oppDrains = (this.oppDrains || 0) + 1;
     this.L(`${p.short}: Ausdauer −${b - p.stamina} durch den Gegner-Spike (${role === 'block' ? 'Block' : 'Annahme'})`);
     this.emit('oppDrain', {p, n: b - p.stamina, role});
@@ -2783,7 +2823,19 @@ HFH.applySchools = function (sim) {
   if (!s) return;
   sim.activeSchool = s;
   const all = q => q.onCourt;
-  const A = (stat, v) => sim.aura({stat, val: v, on: all});
+  // rule schoolStart (captures 11/12 2026, 107 matches with the bonus): the game gives the bonus to the players who start the match
+  // (the libero too, nobody on the bench) as a share of the card's bare base value, once in the start value and once more at the
+  // beginning of the match (Korai Power 7,391.4 -> 7,684.2 -> 7,977.0 = twice 15 % of 1,952). schuleImStartwert: start values out of a
+  // capture already hold the first of the two.
+  const twice = sim.cc.schoolStart && ['Karasuno', 'Aoba Johsai', 'Nekoma', 'Date Kogyo', 'Johzenji'].includes(s),
+    // the second one does not count Futakuchi (After-School) and Kenma (Term-End): with them as the fourth player it never came (51 and 3 matches)
+    inUp = q => q.onCourt || q.isLibero || q.replaced,
+    four = () => { let c = 0; for (const p of sim.players) if (p.school === s && p.id !== 5104 && p.id !== 5801 && inUp(p)) c++; return c >= 4; }, inStart = !!(sim.team && sim.team.schuleImStartwert);
+  const A = (stat, v) => { if (!twice) { sim.aura({stat, val: v, on: all}); return; }
+    // first: part of the start value, the percentages of the match count on it; second: a fixed value on top, they do not (Korai: every 5 % stack is 307.2 = 5 % of 6,144.25, not of 6,437)
+    if (!inStart) for (const q of sim.players) if (q.starter) sim.addBuff(q, 'school:' + s, stat, v, {mode: 'base'});
+    // second: for the same starters, only while four of the school are in the line-up (a player replaced by the libero and the libero count, a player who was subbed out does not)
+    for (const t of stat === 'PowerQuick' ? ['Power', 'Quick'] : [stat]) sim.aura({stat: t, mode: 'flat', val: q => q.base[t] * v / 100, on: q => q.starter && inUp(q) && four()}); };
   switch (s) {
     case 'Karasuno': A('PowerQuick', 10); break;
     case 'Aoba Johsai': A('Power', 15); break;
@@ -3336,6 +3388,21 @@ HFH.paForce = pa => { const d = HFH.paById(pa && pa.t); if (!d) return 0;
 // the coach's rating from the tables (name kept for older callers; exact, no longer an estimate)
 HFH.coachRatingEst = c => !c || !c.id ? 0 : 42 * HFH.coachBasic(c) + HFH.COACH.force[HFH.coachRarity(c)] + HFH.coachPAs(c).reduce((a, pa) => a + HFH.paForce(pa), 0);
 HFH.coachRating = c => !c || !c.id ? 0 : (+c.rating > 0 ? +c.rating : HFH.coachRatingEst(c));
+// Skills of the Club Contest opponent that lower our players' stats (rule oppSchoolSkills, 4.63.336; needs cc.oppSchool, the school of the
+// week). Inarizaki, 21 captured matches of 12/2026:
+//   Akagi S3 [Pressure] (27153211): our player who starts a power spike has -8 % Power for 3 net crossings, one stack more for every
+//     further power spike in that time; it already counts for the same spike. It comes after the kits' own checks at the spike's start: whether a
+//     card that asks for a debuff sees it on that same spike is open, no capture shows it
+//   Suna S3 [Misread] (27103211): his quick spike gives our front row -10 % Block for 8 net crossings (72 of 76)
+//     a further one only renews it (one stack in 1,500 of 1,521 reports, though the table allows 10)
+HFH.applyOppSchool = function (sim) {
+  // rule oppOsamu (off): Osamu Miya S3 lowers the Receive of our back row by 10 % for 10 net crossings (27113131, buff 1511). Captures
+  // 31.12.2026: 53 of 53 of his Ults and 16 of 24 of his spikes without a set; together 29 % of Inarizaki's Power Spikes. A replay names him (e.osamu)
+  if (sim.cc.oppOsamu && HFH.oppSchoolOf(sim.cc) === 'Inarizaki') sim.on('oppSpike', e => { if (e.osamu != null ? e.osamu : e.sub !== 'quick' && sim.chance(0.29)) for (const q of sim.backRow()) sim.addDebuff(q, 'oppOsamu', 'Receive', -10, {dur: {nc: 10}, replace: true}); });
+  if (!sim.cc.oppSchoolSkills || HFH.oppSchoolOf(sim.cc) !== 'Inarizaki') return;
+  sim.on('preAction', a => { if (HFH.isSpike(a) && a.sub !== 'quick') sim.addDebuff(a.actor, 'oppPress', 'Power', -8, {max: 99, dur: {nc: 3}}); });
+  sim.on('oppSpike', e => { if (e.sub === 'quick') for (const q of sim.frontRow()) sim.addDebuff(q, 'oppMisread', 'Block', -10, {dur: {nc: 8}, replace: true}); });
+};
 HFH.applyCoachPA = function (sim, pa, n) {
   const d = HFH.paById(pa.t); if (!d) return;
   const v = HFH.paVals(pa), key = 'cpa' + n + ':', pos = pa.pos;
@@ -3347,11 +3414,13 @@ HFH.applyCoachPA = function (sim, pa, n) {
   if (['r3', 'o3', 'r5', 'o5'].includes(d.id)) sim.on('preAction', a => { if (HFH.isSpike(a) && next.length) { next.splice(0).forEach((x, i) => sim.addBuff(a.actor, key + 'n' + i + x.stat, x.stat, x.val, {dur: {touch: 1}, replace: true})); } });
   switch (d.id) {
     case 'r1': case 'o1':
-      sim.on('action', a => { if (a.type === 'block' && here(a.actor)) sim.addBuff(a.actor, key + 'def', 'DefTech', v[0], {dur: {nc: v[1]}, replace: true}); });
+      // rule coachPaBlock: it already counts for the block that starts it (6112151-158 TimePoint 2, before the formula)
+      sim.on(sim.cc.coachPaBlock ? 'preAction' : 'action', a => { if (a.type === 'block' && here(a.actor)) sim.addBuff(a.actor, key + 'def', 'DefTech', v[0], {dur: {nc: v[1]}, replace: true}); });
       if (d.id === 'r1') sim.on('blockEnd', e => { if (e.quality === 'PERFECT') for (const p of (e.blockers || [])) if (here(p)) sim.removeDebuff(p); });
       break;
     case 'r2': case 'o2':
-      sim.on('blockEnd', e => { if (e.quality === 'BAD' && (e.blockers || []).some(here)) for (const q of sim.court()) if (q.back) sim.addPB(q, key + 'rec', v[0], {filter: x => x.type === 'receive', ref: 'Receive', dur: {nc: v[1]}, replace: true}); });
+      // rule coachPaLead: only the player who blocks counts, not those who jump along (Iwaizumi beside the blocker: 0 of 41 receives with the bonus, captures 31.12.2026)
+      sim.on('blockEnd', e => { if (e.quality === 'BAD' && (sim.cc.coachPaLead ? (e.blockers || []).slice(0, 1) : e.blockers || []).some(here)) for (const q of sim.court()) if (q.back) sim.addPB(q, key + 'rec', v[0], {filter: x => x.type === 'receive', ref: 'Receive', dur: {nc: v[1]}, replace: true}); });
       break;
     case 'r3': case 'o3':
       sim.on('action', a => { if (a.type === 'set' && here(a.actor)) { nextSpike('AtkTech', v[0]); if (d.id === 'r3') nextSpike('PowerQuick', v[1]); } });
@@ -3377,7 +3446,10 @@ HFH.applyCoachPA = function (sim, pa, n) {
       if (d.id === 'r10') sim.on('score', e => { const a = e.action; if (here(e.scorer) && a && (a.type === 'spike' || a.type === 'dump')) sim.heal(e.scorer, v[1], 'Coach PA'); });
       break;
     default:
-      if (d.t === 'p') for (const p of team) sim.addBuff(p, key + 'pct', d.stat, v[0], {mode: 'base'});
+      if (d.t === 'p') for (const p of team) { sim.addBuff(p, key + 'pct', d.stat, v[0], {mode: 'base'});
+        // rule coachPaPct: the start value already holds the percentage of the base value; in the match the same percentage comes once more
+        // on the whole start value (captures 12/2026: buffs 6111001-6111064, e.g. Kuroo Block 5,001.5 with it, then +300.1 = 6 %)
+        if (sim.cc.coachPaPct) sim.addBuff(p, key + 'pctM', d.stat, v[0]); }
       else if (d.t === 'b') for (const p of team) sim.addBuff(p, key + 'flat', d.stat, v[0], {mode: 'flat'});
   }
 };
@@ -3591,11 +3663,17 @@ K[5701] = k => {
   // S1 Dominant Player. 4.63.196: the stack comes before the touch and already counts for it (server, match team2b, 17.11.2026:
   // the buff 57011123/57011133 arrives 17-22 frames before the player's block or spike; Kuroo's Block W was 12 % of his base
   // value too low when it came after the action)
-  k.on('preAction', a => {
+  const s1Touch = a => {
     if (!p.onCourt) return; const q = a.actor; if (!HFH.hasBlockSkill(q)) return;
     k.buff(q, 'korS1', 'BlockPowerQuick', P('S1', 1), {max: P('S1', 2), dur: {turn: P('S1', 3)}, own: k.sim.cc.stackTimers !== false});
     if (q.hasBlockUlt()) k.buff(q, 'korS1u', 'BlockPowerQuick', P('S1', 4), {max: P('S1', 5), dur: {turn: P('S1', 6)}, own: k.sim.cc.stackTimers !== false});
-  });
+  };
+  // rule korS1Block: a block is calculated before the stack it gives (609 of 609 blocks where one can tell), a spike after it (all others)
+  k.on('preAction', a => { if (!(sim.cc.korS1Block && a.type === 'block')) s1Touch(a); });
+  k.on('action', a => { if (sim.cc.korS1Block && a.type === 'block') s1Touch(a); });
+  k.on('freeRecv', a => { if (sim.cc.korS1Free) s1Touch(a); });   // rule korS1Free: a received free ball is a touch as well (166 of 169)
+  // rule korS1Won (raw captures 31.12.2026): each stack runs 2 rallies on its own, won or lost, and a full stack takes no new one: 5,688 of
+  // 5,688 gains and 4,786 of 4,786 rally ends in 94 matches
   // The stacks go when we win the rally (rule korS1Won, 4.55). Kuroo-Blocks video 03.11.2026: on Kuroo they stood at his 2nd
   // block of a rally ("2 Scoring Turn(s)") and were gone at the 1st block of the next rally after each of the 7 won rallies;
   // after the lost 1st rally they still stood there with "1 Scoring Turn(s)". Up to 4.54 they lasted 2 rallies after each touch.
@@ -3619,7 +3697,9 @@ K[5701] = k => {
       k.self('korR2c', 'Power', P('R2', 6));
       // "matching specialty stats": the stat of the specialty that is countered (in the game: Power 5 against a Receive
       // opponent gives Power ATK +20 % and Receive +20 %, buff window 31.10.2026)
-      const m = {power: 'Power', quick: 'Quick', block: 'Block', receive: 'Receive'}[HFH.COUNTERS[sim.counterSpec]];
+      // rule korR2Own: it is the stat of our own specialty (skills 57017121-24 TeamSpecific 0-3; 431 of 431 captures with the bonus,
+      // 17.11.-24.12.2026: Power team buff 57017121 Power, Quick 57017122, Block 57017123, Receive 57017124), so a Power team gets Power twice
+      const m = {power: 'Power', quick: 'Quick', block: 'Block', receive: 'Receive'}[sim.cc.korR2Own ? sim.counterSpec : HFH.COUNTERS[sim.counterSpec]];
       if (m) k.self('korR2c2', m, P('R2', 7));
     }
   });
@@ -3651,17 +3731,33 @@ K[5701] = k => {
   // 57013164/65 Time 3/1, OverlayLimit 1; no R4 row touches them. korS3Pos1: false = the rule of 4.63.302 (korS3R4: R4 = every rally).
   const every = () => sim.cc.korS3Pos1 !== false ? !(p.starter && p.homeSlot === 1) : (sim.cc.korS3R4 !== false && k.has('R4'));
   let s3Next = null, s3Had = {s: false, p: false};
+  // rule korS3Cd (captures 18.11.-16.12.2026): the check runs whenever Awareness/Reflex are over the limit and is free again after each rally end
+  // (57013162/63 CDType 3). If it finds the buff at a rally end, it only renews it: on Platz 1 the buff then goes all the same (entry
+  // count 0, time 1), so the next one can come at the following rally end; on any other place it stays. If the values are too low at the
+  // rally end, the buff ends and the check stays free: it comes in the next rally as soon as a value is over the limit, for the serve too.
+  const pos1 = p.starter && p.homeSlot === 1, s3St = {s: {on: false, free: true}, p: {on: false, free: true}};
+  const s3Of = {s: ['korS3s', 'Strength', 9, 'Awareness', 8], p: ['korS3p', 'Spirit', 12, 'Reflex', 11]};
+  const s3Run = end => { for (const x of ['s', 'p']) {
+    const st = s3St[x], [key, stat, val, prop, lim] = s3Of[x], high = p.sec(prop) > Math.min(100, P('S3', lim));   // the table has 100 % for both, the text 105 % for Awareness
+    if (end) { const was = st.on; st.free = !high; st.on = high && !(was && pos1); if (was && !st.on) sim.removeBuff(p, key); if (st.on && !was) { k.self(key, stat, P('S3', val), {stackless: true}); if (!(st.on = sim.stacks(p, key) > 0)) st.free = true; } }
+    else if (high && st.free) { st.free = false; if (!st.on) { k.self(key, stat, P('S3', val), {stackless: true}); st.on = sim.stacks(p, key) > 0; if (!st.on) st.free = true; } }
+  } };
   const liveCheck = () => {
     if (sim.cc.korS3Round === false) return;
+    if (sim.cc.korS3Cd) { s3Run(false); return; }
     if (!every() && !(sim.cc.korS3R1 !== false && sim.rally === 1)) return;
     if (!sim.stacks(p, 'korS3s') && p.sec('Awareness') > P('S3', 8)) { k.self('korS3s', 'Strength', P('S3', 9), {stackless: true}); s3Had.s = true; }
     if (!sim.stacks(p, 'korS3p') && p.sec('Reflex') > P('S3', 11)) { k.self('korS3p', 'Spirit', P('S3', 12), {stackless: true}); s3Had.p = true; }
   };
   k.on('turnEnd', () => {
     if (sim.cc.korS3Round === false) return;
+    if (sim.cc.korS3Cd) return;   // endCheck
     const e = every();
     s3Next = {s: (e || !s3Had.s) && p.sec('Awareness') > P('S3', 8), p: (e || !s3Had.p) && p.sec('Reflex') > P('S3', 11)};
   });
+  // the end check comes behind the other effects of the rally end: Hirugami's R4 (57025421, +50 to +120 % Reflex) already counts,
+  // and what ends with the rally (Kenma's [Maintain], 58011124) still counts (captures)
+  k.on('endCheck', () => { if (sim.cc.korS3Cd && sim.cc.korS3Round !== false) s3Run(true); });
   k.on('turnStart', () => { if (sim.cc.korS3Round === false || !s3Next) return; sim.removeBuff(p, 'korS3s'); sim.removeBuff(p, 'korS3p'); if (s3Next.s) k.self('korS3s', 'Strength', P('S3', 9), {stackless: true}); if (s3Next.p) k.self('korS3p', 'Spirit', P('S3', 12), {stackless: true}); s3Had = {s: s3Next.s, p: s3Next.p}; s3Next = null; });
   // 4.63.247: R4 makes every serve, receive and block of his critical (57018111-13, formulas 1, 2, 6, 7), skill or not
   if (k.has('R4')) k.on('preAction', a => { if (a.actor === p && ['serve', 'receive', 'block'].includes(a.type)) a.forceCrit = true; });
@@ -3681,6 +3777,8 @@ K[5701] = k => {
     if (sim.cc.korS3Round === false) strCheck(); else liveCheck();
   });
   k.on('preAction', a => { if (a.actor !== p || a.isSkill) return; if (sim.cc.korS3Round === false) strCheck(); else liveCheck(); });
+  // rule korS3Cd: every change of the values counts, a teammate's buff too (55013132 of Oikawa raises it in the middle of a rally)
+  for (const ev of ['preAction', 'skill', 'action', 'ballCross']) k.on(ev, () => { if (sim.cc.korS3Cd && sim.cc.korS3Round !== false) s3Run(false); });
   // S4 Scoring Machine
   const sm = k.sk('S4');
   if (sm) sm.before = (a) => {
@@ -3723,13 +3821,18 @@ K[5702] = k => {
   // turn only, and its value follows the stacks of the last turn (40 % after 8 touches, 30 % after 6), it does not
   // add up over the match. A double or triple block counts as one touch.
   sim.hiruTech = sim.hiruTech || 0;
-  k.on('action', a => { if (p.onCourt && !(a.type === 'block' && a.blockers && a.blockers[0] !== a.actor)) k.self('hiruRS', 'Block', P('S3', 2), {max: 99}); });
+  // rule hiS3Exh: with no stamina left he neither gains stacks nor uses them at the rally end, they wait (57023111/121 RemainEnergy 10000; captures
+  // 31.12.2026: no stack in 569 of 569 actions at 0 stamina, one in 3,824 of 3,833 above; not used up in 156 of 156 rally ends at 0, used up in 427 of 427 above)
+  let live = true; k.on('preAction', () => { live = !sim.cc.hiS3Exh || p.stamina > 0; });
+  k.on('action', a => { if (live && p.onCourt && !(a.type === 'block' && a.blockers && a.blockers[0] !== a.actor)) k.self('hiruRS', 'Block', P('S3', 2), {max: 99}); });
+  // rule hiS3Free: a received free ball counts like any receive (57023112: 63 of 63, captures 31.12.2026)
+  k.on('freeRecv', () => { if (sim.cc.hiS3Free && p.onCourt && (!sim.cc.hiS3Exh || p.stamina > 0)) k.self('hiruRS', 'Block', P('S3', 2), {max: 99}); });
   // Only the players on the court when the stacks are consumed get the buffs: in the video the four players who came in
   // after rally 1 had none of them in rally 2 (Oikawa at 4:05: Reflex 4.8 %, Spirit 43.2 %, DEF Technique 6 %; Kuroo no
   // Role Swap in his buff list), Korai had "Role Swap" +40 % ATK/DEF Technique.
   sim.hiruTechOn = sim.hiruTechOn || new Set();
   k.on('turnEnd', () => {
-    const n = sim.stacks(p, 'hiruRS'); sim.hiruTech = 0; sim.hiruTechOn = new Set(); if (!n) return; sim.removeBuff(p, 'hiruRS');
+    const n = sim.stacks(p, 'hiruRS'); sim.hiruTech = 0; sim.hiruTechOn = new Set(); if (!n || (sim.cc.hiS3Exh && p.stamina <= 0)) return; sim.removeBuff(p, 'hiruRS');
     sim.hiruTech = Math.min(P('S3', 5), Math.floor(n / P('S3', 3)) * P('S3', 4)); sim.hiruTechOn = new Set(sim.court());
     if (k.has('R4')) for (const q of sim.court()) { k.buff(q, 'hiruR4r', 'Reflex', P('R4', 4) * n, {dur: {turn: 2}, replace: true}); k.buff(q, 'hiruR4s', 'Spirit', P('R4', 5) * n, {dur: {turn: 2}, replace: true}); }
   });
@@ -4322,7 +4425,7 @@ K[5103] = k => {
   const fb = k.sk('S4');
   if (fb) fb.before = a => {
     let n = 0;
-    for (const q of sim.court()) for (const s of q.skills) if (HFH.isBlockSkill(s, sim) && s !== fb) { if (s.cdLeft <= 0) { s.cdLeft = s.maxCd(); n++; sim.emit('cdStart', {skill: s, p: q}); } else sim.reduceCd(s, P('S1', 6)); }
+    for (const q of sim.court()) for (const s of q.skills) if (HFH.isBlockSkill(s, sim) && s !== fb) { if (s.cdLeft <= 0) { s.cdLeft = s.maxCd(); s.wasUlt = s.isUlt(); n++; sim.emit('cdStart', {skill: s, p: q}); } else sim.reduceCd(s, P('S1', 6)); }
     a.bonus.push({ref: 'Block', pct: P('S1', 5) * n});
     if (a.multi >= 2) k.self('aaFBr', 'Reflex', P('S4', 2), {dur: {nc: P('S4', 3)}, stackless: true});
     for (const q of court()) k.buff(q, 'aaS3', ['Spirit', 'Reflex'], P('S3', 2), {max: P('S3', 3) / P('S3', 2)});
@@ -4378,8 +4481,14 @@ K[5104] = k => {
     if (a.type === 'block' && a.isUlt) k.self('fuS1s', 'Strength', P('S1', 4), {dur: {nc: P('S1', 5)}, stackless: true});
     if (a.type === 'block' && a.actor !== p) k.self('fuS2', ['Awareness', 'Reflex'], P('S2', 2), {dur: {turn: P('S2', 3)}, stackless: true});
   });
+  let fuNc = -1;
   k.on('cdReady', e => {
-    if (e.skill !== eeb) return;
+    // rule fuAnyBlock: the end of the cooldown of any block Ult of ours counts, not only of (the table row, TagTypeSkillCDComplete 2, names no
+    // skill id and may mean normal block skills too, no capture shows one yet)
+    // [EVER-EVOLVING BLOCK]: in the captures the stacks come in the frame in which the block Ult of Hirugami or Kuroo is ready again
+    if (sim.cc.fuAnyBlock ? !(e.skill && e.skill.type === 'block' && (e.skill === eeb || (e.skill.wasUlt != null ? e.skill.wasUlt : e.skill.isUlt())) && p.onCourt) : e.skill !== eeb) return;
+    // once per net crossing (51045211-421 and 51042131 CDType 6, CDValue 1): two cooldowns that end together give one stack
+    if (sim.cc.fuAnyBlock) { if (fuNc === sim.ncTotal) return; fuNc = sim.ncTotal; }
     if (us && us.cdLeft > 0) sim.reduceCd(us, P('S2', 4));
     if (!p.onCourt) return;
     // 4.63.246: only the players on the court (51045211 / 51045411 target 100); before: the bench too
@@ -4394,11 +4503,16 @@ K[5104] = k => {
     // the whole Block stat of the block players, capped at 1000 each (4.53.1; up to 4.53 the white value)
     // rule fuAsS3Tab: 6.5 % as the table (buff 51043132), the text says P('S3', 5) = 6 %
     const pct = sim.cc.fuAsS3Tab !== false ? 6.5 : P('S3', 5);
-    const v = blockers(sim).filter(q => q.onCourt && q !== p).reduce((s, q) => s + Math.min(P('S3', 6), pct / 100 * q.stat('Block')), 0);
+    // rule fuS3Team: every player of ours with a block skill counts, he himself and the bench too (51043131 target 28 with tag 2; the
+    // buff sits on 7 of 13 players in every capture, 3 of them on the bench)
+    // rule fuS3Order (with fuS3Team): since the update of 12/2026 the sum starts again when his own turn comes, so only he himself and the
+    // players after him in the line-up (positions 1-6, libero, bench) count: 53 of 53 first rallies (Global), before the update 42 of 42 full
+    const me = sim.players.indexOf(p);
+    const v = blockers(sim).filter(q => sim.cc.fuS3Team ? !sim.cc.fuS3Order || sim.players.indexOf(q) >= me : q.onCourt && q !== p).reduce((s, q) => s + Math.min(P('S3', 6), pct / 100 * q.stat('Block')), 0);
     k.self('fuS3', 'Power', v, {mode: 'flat', dur: {turn: P('S3', 7)}, replace: true});
   });
   if (us) {
-    us.before = a => { if (eeb && eeb.cdLeft > P('S4', 2)) a.bonus.push({ref: 'Power', pct: P('S4', 3)}); };
+    us.before = a => { if (eeb && eeb.cdLeft > P('S4', 2) || sim.cc.fuAnyBlock && sim.players.some(q => q.skills.some(s => s.type === 'block' && s.cdLeft > P('S4', 2)))) a.bonus.push({ref: 'Power', pct: P('S4', 3)}); };
     // rule fuS3Table (strict table, 51043121: SkillEnterCD of Ultra Spike -> +100 % spike power as a buff of 1 set for the players on
     // the court at that moment): it does not end with the cooldown, and players who come on later do not get it
     us.after = () => { if (sim.cc.fuS3Table) for (const q of sim.court()) q.st.fuS3T = true; for (const q of sim.players) k.buff(q, 'fuS3u', 'PowerQuick', P('S3', 1), {max: P('S3', 2) / P('S3', 1), dur: {turn: P('S3', 3)}, own: k.sim.cc.stackTimers !== false}); if (eeb) sim.resetCd(eeb); };
@@ -4491,7 +4605,11 @@ K[5205] = k => {
     k.on('awaken', () => { if (k.has('R4') && (p.onCourt || sim.cc.shR4Bench === false)) exitBuff = false; if (k.has('R2')) { sim.resetCd(fs); k.self('shR2s', 'Set', P('R2', 2), {dur: {nc: P('R2', 3)}, stackless: true}); } });
   }
   k.on('preAction', a => { if (isPower(a) && sim.nextPowerSpikeBonus) { a.bonus.push({ref: 'Power', pct: sim.nextPowerSpikeBonus}); sim.nextPowerSpikeBonus = 0; } });
-  k.on('action', a => { if (isSpike(a) && sim.shExitAfterSpike) { sim.shExitAfterSpike = false; sim.exitAwakening(); if (k.has('R4') || r4Any) exitBuff = true; } });
+  // rule shExitPre: the exit runs with the spike after his FOCUSED SET, not after it (52053121 TimePoint 5): [Awakening] 300 and 52053113 go,
+  // the S3 base part 52053131-33 and the exit buff 52055421 come before the spike, so it already has them
+  const shExit = a => { if (isSpike(a) && sim.shExitAfterSpike) { sim.shExitAfterSpike = false; sim.exitAwakening(); if (k.has('R4') || r4Any) exitBuff = true; } };
+  k.on('preAction', a => { if (sim.cc.shExitPre) shExit(a); });
+  k.on('action', shExit);
   // 4.63.286 (rule shR2R4): the game data put the R4 text's first part (+100 % Strength for him once 600 morale are gathered,
   // 52055411) into the R2 step (resonanceskilldetail 5205502 AddSkill 52055221, 52055411); R4 (5205504) only holds the exit buff
   // 52055421/431. So it already works at R2, as players see in the game. Off: only from R4, as up to 4.63.285.
@@ -4814,7 +4932,7 @@ K[5505] = k => {
     // and one that is already there stays
     const both = () => [sim, sim.other].filter(S => S && S.players), off = () => { for (const S of both()) for (const q of S.players) S.removeBuff(q, S === sim ? 'boR2own' : 'boR2opp'); };
     k.aura({stat: 'Basic', val: P('R2', 0), who: q => q.onCourt, when: () => !sim.cc.boR2Start && p.onCourt && sim.isAwakened()});
-    k.on('awaken', () => { if (!sim.cc.boR2Start) return; off(); const from = {kind: 'kit', p}; if (!p.onCourt || sim.rally > 0 && sim.exhAus({from, src: 'R2'}, p)) return;
+    k.on('awaken', () => { if (!sim.cc.boR2Start) return; off(); const from = {kind: 'kit', p}; if (!p.onCourt || sim.rally > 0 && sim.exhAus({from, src: 'R2'}, p, true)) return;
       for (const S of both()) for (const q of S.court()) S.addBuff(q, S === sim ? 'boR2own' : 'boR2opp', 'Basic', P('R2', 0), {stackless: true, from, src: 'R2'}); });
     k.on('awakenEnd', () => { if (sim.cc.boR2Start) off(); });
     k.on('subOut', e => { if (e.p === p && sim.cc.boR2Start) off(); });
@@ -5661,7 +5779,13 @@ K[5801] = k => {
     if (a.quality !== 'BAD') gain(P('S1', 2));
     if (a.quality === 'PERFECT') gain(P('S3', 2));
   });
-  k.on('turnEnd', () => { if (p.onCourt) { lastConsumed = maint; maint = 0; } });
+  // rule korS3Cd: the S1 bonus (58011124) ends behind the checks of the rally end
+  // rule kmS3Exh (4.63.336): with 0 stamina at the rally end the stacks are not turned into the Strength / Spirit of the next rally (58013141 / 58013131
+  // need 1 stamina; captures 31.12.2026: 25 of 26 rallies without it)
+  let leer = false;
+  const reset = () => { if (p.onCourt) { lastConsumed = leer ? 0 : maint; maint = 0; } };
+  k.on('turnEnd', () => { leer = !!sim.cc.kmS3Exh && p.stamina <= 0; if (!sim.cc.korS3Cd) reset(); });
+  k.on('endDone', () => { if (sim.cc.korS3Cd) reset(); });
   k.on('receiveBad', e => { if (p.onCourt && rescueRound !== sim.rally && maint > 0) { rescueRound = sim.rally; lastConsumed += maint; maint = 0; e.rescue = true; } });
   k.on('turnStart', () => {
     if (!p.onCourt) return;
@@ -5707,6 +5831,9 @@ K[5802] = k => {
   k.on(HFH.touchEvt(sim), a => {
     if (HFH.isPerfect(sim, a)) { perfectRound++; if (p.onCourt) k.self('leS1', ['Block', 'Quick'], P('S1', 1), {max: P('S1', 2)}); }
   });
+  // rule leAceEach: every point renews the 2 stronger touches of the player who made it, also of the one who already is the ace
+  // (58023151: RoundEnd, Score, OwnLastTouchBallManIsSelf -> 58023161 twice, no other condition; captures 11/12 2026)
+  k.on('score', e => { if (sim.cc.leAceEach && p.onCourt && e.scorer && e.scorer === sim.leAce) setAce(e.scorer); });
   k.on('score', e => { if (p.onCourt && e.scorer && e.scorer !== sim.leAce) setAce(e.scorer); });
   // 4.63.246: [Scoring Ace] gives +1000 Basic (game data buff 58021121 Args 10000000, JP capture match_4: delta 1000); the text says {3} = 500
   k.aura({stat: 'Basic', mode: 'flat', val: 1000, who: q => q === sim.leAce && q.onCourt && live()});
@@ -5792,12 +5919,24 @@ K[5902] = k => {
   const DOM = 'kjDom';
   const addDom = (q, n) => k.buff(q, DOM, 'Set', P('S3', 2), {mode: 'flat', max: 999, add: n});
   let consumed = 0, serveSkillBy = null;
+  const clearDom = a => {
+    const n = sim.stacks(a.actor, DOM); sim.removeBuff(a.actor, DOM);
+    consumed += n; sim.kjSpikeCrit = true;
+    for (const q of sim.court()) { k.buff(q, 'kjS3s', 'Set', Math.min(P('S3', 5), Math.floor(n / P('S3', 3)) * P('S3', 4)), {dur: {nc: P('S3', 8)}, replace: true}); k.buff(q, 'kjS3q', 'Quick', Math.min(P('S3', 7), Math.floor(n / P('S3', 3)) * P('S3', 6)), {dur: {nc: P('S3', 8)}, replace: true}); }
+    return n;
+  };
+  const s4Strength = () => { const v = Math.min(P('S4', 4), Math.floor(consumed / P('S4', 2)) * P('S4', 3)); if (v > 0) for (const q of sim.players) k.buff(q, 'kjS4', 'Strength', v, {dur: {nc: P('S4', 5)}, replace: true}); };
   k.on('matchStart', () => { if (k.has('R2')) addDom(p, P('R2', 0)); });
   k.on('turnStart', () => { serveSkillBy = null; });
   k.on('preAction', a => {
     if (!p.onCourt) return;
     if (a.type === 'set') a.bonus.push({ref: 'Set', pct: P('S1', 1)});
-    if (a.type === 'set' && a.isSkill && sim.stacks(a.actor, DOM) > 0) { a.forceCrit = true; a.extra.kjClear = true; }
+    // at 0 stamina S3 does not go off (exhNow): no critical, and the stacks stay
+    const s3Off = (sim.cc.exhNow || sim.cc.kjDomHalf) && sim.exhAus({from: {kind: 'kit', p}, src: 'S3'}, a.actor, true);
+    if (a.type === 'set' && a.isSkill && !s3Off && sim.stacks(a.actor, DOM) > 0) { a.forceCrit = true; a.extra.kjClear = true; }
+    // rule kjDomHalf: the stacks go before the set is calculated and count 1,000 Set each (59023141), with the +% for the court and S4 already for this set
+    if (sim.cc.kjDomHalf && a.extra.kjClear) { const n = clearDom(a); k.buff(a.actor, 'kjS3v', 'Set', Math.min(20000, 1000 * n), {mode: 'flat', dur: {nc: P('S3', 8)}, replace: true}); }
+    if (sim.cc.kjDomHalf && k.sk('S4') && a.skill === k.sk('S4')) s4Strength();
     if (isSpike(a) && sim.kjSpikeCrit) { sim.kjSpikeCrit = false; a.forceCrit = true; }
   });
   k.on('skillStart', a => {
@@ -5811,9 +5950,7 @@ K[5902] = k => {
     if (a.extra.kjClear) {
       // 4.63.246: the setter uses up only his own stacks (59023131 AddBuffBySelfBuffValue, 59023132 removes his), the bonus goes to the
       // court (target 100); [Domination] stacks only for the court players (59023121 target 100)
-      const n = sim.stacks(a.actor, DOM); sim.removeBuff(a.actor, DOM);
-      consumed += n; sim.kjSpikeCrit = true;
-      for (const q of sim.court()) { k.buff(q, 'kjS3s', 'Set', Math.min(P('S3', 5), Math.floor(n / P('S3', 3)) * P('S3', 4)), {dur: {nc: P('S3', 8)}, replace: true}); k.buff(q, 'kjS3q', 'Quick', Math.min(P('S3', 7), Math.floor(n / P('S3', 3)) * P('S3', 6)), {dur: {nc: P('S3', 8)}, replace: true}); }
+      if (!sim.cc.kjDomHalf) clearDom(a);
     }
     for (const q of sim.court()) if (q !== a.actor) addDom(q, P('S3', 1));
   });
@@ -5835,7 +5972,7 @@ K[5902] = k => {
     };
   }
   const os = k.sk('S4');
-  if (os) os.after = () => { const v = Math.min(P('S4', 4), Math.floor(consumed / P('S4', 2)) * P('S4', 3)); if (v > 0) for (const q of sim.players) k.buff(q, 'kjS4', 'Strength', v, {dur: {nc: P('S4', 5)}, replace: true}); };
+  if (os) os.after = () => { if (!sim.cc.kjDomHalf) s4Strength(); };
 };
 
 // ---------------------------------------------------------------- Yu Nishinoya (Jazz)
@@ -6100,6 +6237,11 @@ K[2513] = k => {
   });
   // rule freeForm8 (4.63.334): a received free ball uses [Receive the Next] up as well (70 of 70)
   k.on('freeRecv', () => { if (p.onCourt && rtn >= P('S3', 2)) { rtn -= P('S3', 2); nextSpike('koS3n', 'PowerQuick', P('S3', 4), 0); } });
+  // rule koR4Free: R4 also comes on a received free ball (25135414, GetSelfFormulaType 8), for the players who were on the court with him
+  // when the rally began (they carry the part 25135414): 19 of 19 with the part, 0 of 267 without it
+  let r4Court = [];
+  k.on('turnStart', () => { r4Court = p.onCourt ? sim.court().slice() : []; });
+  k.on('freeRecv', a => { if (sim.cc.koR4Free && k.has('R4') && r4Court.includes(a.actor)) k.buff(a.actor, 'koR4', 'Strength', Math.min(P('R4', 2), P('R4', 1) / 100 * a.actor.sec('Reflex')), {dur: {nc: P('R4', 3)}, replace: true}); });
   k.on('action', a => { if (a.extra.koUsed && a.actor !== p && a.crit) addR(P('S3', 5)); });
   const ps = k.sk('S2'); if (ps) ps.after = () => { sim.addMorale(P('S2', 2)); nextSpike('koS2n', 'Awareness', P('S2', 3), P('S2', 4)); };
   const ri = k.sk('S4'); if (ri) ri.after = () => nextSpike('koS4n', 'AtkTech', P('S4', 2), P('S4', 3));
@@ -6259,7 +6401,7 @@ const MARK = 3;
 // CC has no point limit: "match point for the opponent" = opponent has 24+ points and leads (25-point set)
 const MATCH_POINT = 24;
 // stamina an action does not consume after all (given back without a heal event)
-const refund = (q, n) => { if (n > 0) q.stamina = Math.min(q.maxStamina, q.stamina + n); };
+const refund = (sim, q, n) => { const g = Math.min(n, q.maxStamina - q.stamina, (q.drained || 0) - (q.drained0 || 0)); if (g > 0) { q.stamina += g; q.drained -= g; if (q.onCourt) sim.drainTotal = Math.max(0, (sim.drainTotal || 0) - g); } };
 // opponent stamina is not simulated: estimated as the average stamina of our court (same natural drain)
 const oppStamina = sim => { const c = sim.court(); return c.length ? c.reduce((s, q) => s + q.stamina, 0) / c.length : sim.cc.stamina.max; };
 const allBlockFront = (sim, n) => { const fr = sim.frontRow(); return fr.length > 0 && (n == null || fr.length === n) && fr.every(q => typed(q, 'block')); };
@@ -6277,7 +6419,7 @@ K[1101] = k => {
     if (sim.dsRD4 && isPower(a) && a.isSkill) { sim.dsRD4 = false; a.bonus.push({ref: 'Power', pct: P('R4', 0)}); a.extra.dsCut = true; }
   });
   // R4: the spike's own Stamina use (extra touch drain + skill cost) is cut by {1} %
-  k.on('action', a => { if (a.extra.dsCut) refund(a.actor, (sim.touchTotal(a.type, a.skill) + (a.skill.stamina || 0)) * P('R4', 1) / 100); });
+  k.on('action', a => { if (a.extra.dsCut) refund(sim, a.actor, (sim.touchTotal(a.type, a.skill) + (a.skill.stamina || 0)) * P('R4', 1) / 100); });
   // R2: checked at the start of every turn; a running cooldown is cut to the new maximum
   if (k.has('R2') && rd) { const cd = rd.baseCd; k.on('turnStart', () => { rd.baseCd = behind(sim) ? P('R2', 0) : cd; rd.cdLeft = Math.min(rd.cdLeft, rd.maxCd()); }); }
 };
@@ -6293,7 +6435,7 @@ K[1103] = k => {
     cs.after = () => { charge += P('S4', 3); };
   }
   // R2: the receive skill's own Stamina use (extra touch drain) drops to {0}
-  const pd = k.sk('S1'); if (pd && k.has('R2')) pd.after = () => refund(p, sim.touchTotal(pd.type || 'receive', pd) + (pd.stamina || 0) - P('R2', 0));
+  const pd = k.sk('S1'); if (pd && k.has('R2')) pd.after = () => refund(sim, p, sim.touchTotal(pd.type || 'receive', pd) + (pd.stamina || 0) - P('R2', 0));
 };
 
 // ---------------------------------------------------------------- Yu Nishinoya (SSR)
@@ -6897,7 +7039,7 @@ const avgStamina = sim => { const c = sim.court(); return c.length ? c.reduce((s
 // stamina a touch costs its actor: the drain every court player pays per touch, the actor's own cost and the skill's own cost
 const touchCost = (sim, a) => sim.touchTotal(a.type, a.skill) + ((a.skill && a.skill.stamina) || 0);
 // a stamina cost reduction gives back the saved part after the touch (not a recovery: no heal event)
-const refund = (sim, q, n) => { const g = Math.min(n, q.maxStamina - q.stamina); if (g > 0) { q.stamina += g; if (q.onCourt) sim.drainTotal = Math.max(0, (sim.drainTotal || 0) - g); } };
+const refund = (sim, q, n) => { const g = Math.min(n, q.maxStamina - q.stamina, (q.drained || 0) - (q.drained0 || 0)); if (g > 0) { q.stamina += g; q.drained -= g; if (q.onCourt) sim.drainTotal = Math.max(0, (sim.drainTotal || 0) - g); } };
 // opponent stats are not simulated: an opponent debuff is only recorded (with its value) for effects that check it
 const oppDeb = (sim, row, key, nc, val) => { sim.oppDebuff(row, key, nc); const d = sim.opp.debuffs.find(x => x.key === key); if (d) d.val = val; };
 // removes n whole debuffs (every stack of one debuff) from q; multi-stat debuffs are stored as key:Stat
@@ -8028,7 +8170,11 @@ M[245903] = (k, P) => { k.self('m1', 'Receive', P(0)); k.on('action', a => { if 
 // ---------------- OP
 // 4.63.300 rule opMemTable: buff 250001111-15 lasts 2 rallies (text {1} = 3)
 M[250001] = (k, P) => { const T = () => k.sim.cc.opMemTable ? 2 : P(1); k.on('subIn', e => { if (e.p === k.p && e.first) k.self('m1', 'Receive', P(0), {dur: {turn: T()}, stackless: true}); }); k.on('matchStart', () => { if (k.p.onCourt) k.self('m1', 'Receive', P(0), {dur: {turn: T()}, stackless: true}); }); };
-M[251101] = (k, P) => { k.self('m1', 'Receive', P(0)); let last = 0; k.on('action', () => { if (!k.p.onCourt) return; const d = (k.sim.drainTotal || 0) - last; const n = Math.floor(d / P(1)); if (n > 0) { last += n * P(1); k.sim.mGrit = Math.min(P(4), (k.sim.mGrit || 0) + n * P(2)); } }); const grit = a => { if (!a.mGritDone && isPower(a) && a.actor.specialty.includes('power') && k.sim.mGrit) { a.mGritDone = true; a.bonus.push({ref: 'Power', pct: P(3) * k.sim.mGrit}); } }; grit.memStay = true; k.on('preAction', grit); };
+// rule m251101Own: every player gets [Grit] for the stamina HE spent himself, not for the sum of the team (buff 251101131-135 and stat 135
+// of the captures 12/2026: 54 of 55 stacks come exactly at 20, 40, 60 ... of his own)
+M[251101] = (k, P) => { k.self('m1', 'Receive', P(0)); if (k.sim.cc.m251101Own) { const n = q => Math.min(P(4), q.mGritN || 0); k.on('action', () => { if (k.p.onCourt) for (const q of k.sim.players) if (q.onCourt) q.mGritN = Math.floor((q.drained || 0) / P(1)) * P(2); });
+  const g = a => { if (!a.mGritDone && isPower(a) && a.actor.specialty.includes('power') && n(a.actor)) { a.mGritDone = true; a.bonus.push({ref: 'Power', pct: P(3) * n(a.actor)}); } }; g.memStay = true; k.on('preAction', g); return; }
+  let last = 0; k.on('action', () => { if (!k.p.onCourt) return; const d = (k.sim.drainTotal || 0) - last; const n = Math.floor(d / P(1)); if (n > 0) { last += n * P(1); k.sim.mGrit = Math.min(P(4), (k.sim.mGrit || 0) + n * P(2)); } }); const grit = a => { if (!a.mGritDone && isPower(a) && a.actor.specialty.includes('power') && k.sim.mGrit) { a.mGritDone = true; a.bonus.push({ref: 'Power', pct: P(3) * k.sim.mGrit}); } }; grit.memStay = true; k.on('preAction', grit); };
 M[251216] = (k, P) => { k.aura({stat: 'Strength', val: P(0), who: q => q.onCourt && q.specialty.includes('power'), when: () => k.p.onCourt}); };
 M[251503] = (k, P) => { k.self('m1', ['Power', 'Block'], P(0)); k.on('preAction', a => { if (me(k, a) && isPower(a) && k.sim.points.us < k.sim.points.opp) a.bonus.push({ref: 'Power', pct: P(1)}); }); };
 M[251601] = (k, P) => { k.self('m1', 'Awareness', P(0)); k.aura({stat: 'Strength', val: () => Math.min(P(4), Math.max(0, k.p.sec('Awareness') - P(1)) * P(3) / P(2)), who: q => q === k.p}); };

@@ -10,7 +10,7 @@ const MARK = 3;
 // CC has no point limit: "match point for the opponent" = opponent has 24+ points and leads (25-point set)
 const MATCH_POINT = 24;
 // stamina an action does not consume after all (given back without a heal event)
-const refund = (q, n) => { if (n > 0) q.stamina = Math.min(q.maxStamina, q.stamina + n); };
+const refund = (sim, q, n) => { const g = Math.min(n, q.maxStamina - q.stamina, (q.drained || 0) - (q.drained0 || 0)); if (g > 0) { q.stamina += g; q.drained -= g; if (q.onCourt) sim.drainTotal = Math.max(0, (sim.drainTotal || 0) - g); } };
 // opponent stamina is not simulated: estimated as the average stamina of our court (same natural drain)
 const oppStamina = sim => { const c = sim.court(); return c.length ? c.reduce((s, q) => s + q.stamina, 0) / c.length : sim.cc.stamina.max; };
 const allBlockFront = (sim, n) => { const fr = sim.frontRow(); return fr.length > 0 && (n == null || fr.length === n) && fr.every(q => typed(q, 'block')); };
@@ -28,7 +28,7 @@ K[1101] = k => {
     if (sim.dsRD4 && isPower(a) && a.isSkill) { sim.dsRD4 = false; a.bonus.push({ref: 'Power', pct: P('R4', 0)}); a.extra.dsCut = true; }
   });
   // R4: the spike's own Stamina use (extra touch drain + skill cost) is cut by {1} %
-  k.on('action', a => { if (a.extra.dsCut) refund(a.actor, (sim.touchTotal(a.type, a.skill) + (a.skill.stamina || 0)) * P('R4', 1) / 100); });
+  k.on('action', a => { if (a.extra.dsCut) refund(sim, a.actor, (sim.touchTotal(a.type, a.skill) + (a.skill.stamina || 0)) * P('R4', 1) / 100); });
   // R2: checked at the start of every turn; a running cooldown is cut to the new maximum
   if (k.has('R2') && rd) { const cd = rd.baseCd; k.on('turnStart', () => { rd.baseCd = behind(sim) ? P('R2', 0) : cd; rd.cdLeft = Math.min(rd.cdLeft, rd.maxCd()); }); }
 };
@@ -44,7 +44,7 @@ K[1103] = k => {
     cs.after = () => { charge += P('S4', 3); };
   }
   // R2: the receive skill's own Stamina use (extra touch drain) drops to {0}
-  const pd = k.sk('S1'); if (pd && k.has('R2')) pd.after = () => refund(p, sim.touchTotal(pd.type || 'receive', pd) + (pd.stamina || 0) - P('R2', 0));
+  const pd = k.sk('S1'); if (pd && k.has('R2')) pd.after = () => refund(sim, p, sim.touchTotal(pd.type || 'receive', pd) + (pd.stamina || 0) - P('R2', 0));
 };
 
 // ---------------------------------------------------------------- Yu Nishinoya (SSR)

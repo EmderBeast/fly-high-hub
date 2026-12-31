@@ -37,7 +37,7 @@ module.exports = (dir, release = []) => {
   // Mit welcher Fassung die Punkte der Bestteams gemessen sind. Liegt sie vor den letzten neuen Regeln (hub/genau.js), steht dabei, was die Regeln ausmachen (BEST_AVG.now)
   const AVG = grab(page, "HFH.BEST_AVG"), stand = AVG.ver, neu = G.old(stand) && AVG.now ? AVG.now : null;
   const spanne = (r) => { const l = Object.entries(neu.d).filter(([k]) => k.startsWith(`b_${r}_`)).map(([, v]) => v).sort((a, b) => a - b); return [l[0], l[l.length - 1]]; };
-  const mehr = (v) => (v < 0 ? `${Math.round(-v)} % less` : `${Math.round(v)} % more`), plusMinus = (v) => (v < 0 ? "−" : "+") + Math.round(Math.abs(v));   // der Prompt des Web-Chats ist fast voll (tools/wissen/test.mjs): kurz halten
+  const mehr = (v) => (!Math.round(v) ? "about the same" : v < 0 ? `${Math.round(-v)} % less` : `${Math.round(v)} % more`), plusMinus = (v) => (v < 0 ? "−" : "+") + Math.round(Math.abs(v));   // der Prompt des Web-Chats ist fast voll (tools/wissen/test.mjs): kurz halten
   const LABEL = { b_g_r: "Global gegen Receive", b_g_p: "Global gegen Power", b_g_q: "Global gegen Quick", b_g_b: "Global gegen Block",
     b_jp_r: "JP gegen Receive", b_jp_p: "JP gegen Power", b_jp_q: "JP gegen Quick", b_jp_b: "JP gegen Block" };
   const pct = (v) => `${v > 0 ? "+" : ""}${de(v)} %`;

@@ -261,7 +261,19 @@ HFH.applySchools = function (sim) {
   if (!s) return;
   sim.activeSchool = s;
   const all = q => q.onCourt;
-  const A = (stat, v) => sim.aura({stat, val: v, on: all});
+  // rule schoolStart (captures 11/12 2026, 107 matches with the bonus): the game gives the bonus to the players who start the match
+  // (the libero too, nobody on the bench) as a share of the card's bare base value, once in the start value and once more at the
+  // beginning of the match (Korai Power 7,391.4 -> 7,684.2 -> 7,977.0 = twice 15 % of 1,952). schuleImStartwert: start values out of a
+  // capture already hold the first of the two.
+  const twice = sim.cc.schoolStart && ['Karasuno', 'Aoba Johsai', 'Nekoma', 'Date Kogyo', 'Johzenji'].includes(s),
+    // the second one does not count Futakuchi (After-School) and Kenma (Term-End): with them as the fourth player it never came (51 and 3 matches)
+    inUp = q => q.onCourt || q.isLibero || q.replaced,
+    four = () => { let c = 0; for (const p of sim.players) if (p.school === s && p.id !== 5104 && p.id !== 5801 && inUp(p)) c++; return c >= 4; }, inStart = !!(sim.team && sim.team.schuleImStartwert);
+  const A = (stat, v) => { if (!twice) { sim.aura({stat, val: v, on: all}); return; }
+    // first: part of the start value, the percentages of the match count on it; second: a fixed value on top, they do not (Korai: every 5 % stack is 307.2 = 5 % of 6,144.25, not of 6,437)
+    if (!inStart) for (const q of sim.players) if (q.starter) sim.addBuff(q, 'school:' + s, stat, v, {mode: 'base'});
+    // second: for the same starters, only while four of the school are in the line-up (a player replaced by the libero and the libero count, a player who was subbed out does not)
+    for (const t of stat === 'PowerQuick' ? ['Power', 'Quick'] : [stat]) sim.aura({stat: t, mode: 'flat', val: q => q.base[t] * v / 100, on: q => q.starter && inUp(q) && four()}); };
   switch (s) {
     case 'Karasuno': A('PowerQuick', 10); break;
     case 'Aoba Johsai': A('Power', 15); break;
@@ -814,6 +826,21 @@ HFH.paForce = pa => { const d = HFH.paById(pa && pa.t); if (!d) return 0;
 // the coach's rating from the tables (name kept for older callers; exact, no longer an estimate)
 HFH.coachRatingEst = c => !c || !c.id ? 0 : 42 * HFH.coachBasic(c) + HFH.COACH.force[HFH.coachRarity(c)] + HFH.coachPAs(c).reduce((a, pa) => a + HFH.paForce(pa), 0);
 HFH.coachRating = c => !c || !c.id ? 0 : (+c.rating > 0 ? +c.rating : HFH.coachRatingEst(c));
+// Skills of the Club Contest opponent that lower our players' stats (rule oppSchoolSkills, 4.63.336; needs cc.oppSchool, the school of the
+// week). Inarizaki, 21 captured matches of 12/2026:
+//   Akagi S3 [Pressure] (27153211): our player who starts a power spike has -8 % Power for 3 net crossings, one stack more for every
+//     further power spike in that time; it already counts for the same spike. It comes after the kits' own checks at the spike's start: whether a
+//     card that asks for a debuff sees it on that same spike is open, no capture shows it
+//   Suna S3 [Misread] (27103211): his quick spike gives our front row -10 % Block for 8 net crossings (72 of 76)
+//     a further one only renews it (one stack in 1,500 of 1,521 reports, though the table allows 10)
+HFH.applyOppSchool = function (sim) {
+  // rule oppOsamu (off): Osamu Miya S3 lowers the Receive of our back row by 10 % for 10 net crossings (27113131, buff 1511). Captures
+  // 31.12.2026: 53 of 53 of his Ults and 16 of 24 of his spikes without a set; together 29 % of Inarizaki's Power Spikes. A replay names him (e.osamu)
+  if (sim.cc.oppOsamu && HFH.oppSchoolOf(sim.cc) === 'Inarizaki') sim.on('oppSpike', e => { if (e.osamu != null ? e.osamu : e.sub !== 'quick' && sim.chance(0.29)) for (const q of sim.backRow()) sim.addDebuff(q, 'oppOsamu', 'Receive', -10, {dur: {nc: 10}, replace: true}); });
+  if (!sim.cc.oppSchoolSkills || HFH.oppSchoolOf(sim.cc) !== 'Inarizaki') return;
+  sim.on('preAction', a => { if (HFH.isSpike(a) && a.sub !== 'quick') sim.addDebuff(a.actor, 'oppPress', 'Power', -8, {max: 99, dur: {nc: 3}}); });
+  sim.on('oppSpike', e => { if (e.sub === 'quick') for (const q of sim.frontRow()) sim.addDebuff(q, 'oppMisread', 'Block', -10, {dur: {nc: 8}, replace: true}); });
+};
 HFH.applyCoachPA = function (sim, pa, n) {
   const d = HFH.paById(pa.t); if (!d) return;
   const v = HFH.paVals(pa), key = 'cpa' + n + ':', pos = pa.pos;
@@ -825,11 +852,13 @@ HFH.applyCoachPA = function (sim, pa, n) {
   if (['r3', 'o3', 'r5', 'o5'].includes(d.id)) sim.on('preAction', a => { if (HFH.isSpike(a) && next.length) { next.splice(0).forEach((x, i) => sim.addBuff(a.actor, key + 'n' + i + x.stat, x.stat, x.val, {dur: {touch: 1}, replace: true})); } });
   switch (d.id) {
     case 'r1': case 'o1':
-      sim.on('action', a => { if (a.type === 'block' && here(a.actor)) sim.addBuff(a.actor, key + 'def', 'DefTech', v[0], {dur: {nc: v[1]}, replace: true}); });
+      // rule coachPaBlock: it already counts for the block that starts it (6112151-158 TimePoint 2, before the formula)
+      sim.on(sim.cc.coachPaBlock ? 'preAction' : 'action', a => { if (a.type === 'block' && here(a.actor)) sim.addBuff(a.actor, key + 'def', 'DefTech', v[0], {dur: {nc: v[1]}, replace: true}); });
       if (d.id === 'r1') sim.on('blockEnd', e => { if (e.quality === 'PERFECT') for (const p of (e.blockers || [])) if (here(p)) sim.removeDebuff(p); });
       break;
     case 'r2': case 'o2':
-      sim.on('blockEnd', e => { if (e.quality === 'BAD' && (e.blockers || []).some(here)) for (const q of sim.court()) if (q.back) sim.addPB(q, key + 'rec', v[0], {filter: x => x.type === 'receive', ref: 'Receive', dur: {nc: v[1]}, replace: true}); });
+      // rule coachPaLead: only the player who blocks counts, not those who jump along (Iwaizumi beside the blocker: 0 of 41 receives with the bonus, captures 31.12.2026)
+      sim.on('blockEnd', e => { if (e.quality === 'BAD' && (sim.cc.coachPaLead ? (e.blockers || []).slice(0, 1) : e.blockers || []).some(here)) for (const q of sim.court()) if (q.back) sim.addPB(q, key + 'rec', v[0], {filter: x => x.type === 'receive', ref: 'Receive', dur: {nc: v[1]}, replace: true}); });
       break;
     case 'r3': case 'o3':
       sim.on('action', a => { if (a.type === 'set' && here(a.actor)) { nextSpike('AtkTech', v[0]); if (d.id === 'r3') nextSpike('PowerQuick', v[1]); } });
@@ -855,7 +884,10 @@ HFH.applyCoachPA = function (sim, pa, n) {
       if (d.id === 'r10') sim.on('score', e => { const a = e.action; if (here(e.scorer) && a && (a.type === 'spike' || a.type === 'dump')) sim.heal(e.scorer, v[1], 'Coach PA'); });
       break;
     default:
-      if (d.t === 'p') for (const p of team) sim.addBuff(p, key + 'pct', d.stat, v[0], {mode: 'base'});
+      if (d.t === 'p') for (const p of team) { sim.addBuff(p, key + 'pct', d.stat, v[0], {mode: 'base'});
+        // rule coachPaPct: the start value already holds the percentage of the base value; in the match the same percentage comes once more
+        // on the whole start value (captures 12/2026: buffs 6111001-6111064, e.g. Kuroo Block 5,001.5 with it, then +300.1 = 6 %)
+        if (sim.cc.coachPaPct) sim.addBuff(p, key + 'pctM', d.stat, v[0]); }
       else if (d.t === 'b') for (const p of team) sim.addBuff(p, key + 'flat', d.stat, v[0], {mode: 'flat'});
   }
 };

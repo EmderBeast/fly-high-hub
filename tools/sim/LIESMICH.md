@@ -31,9 +31,10 @@ Abzug in `sim/core/` (mit Prüfsummen in `sim/core/manifest.json`). Alles andere
    Fassung gemessen (`HFH.BEST_AVG.ver`, `resEngine` in `peak/peak-meta-cal.js` …). Ändern neue Regeln sie spürbar und wird
    nicht gleich neu gemessen, dann `RULES` in `hub/genau.js` auf die neue Fassung setzen. An jeder dieser Stellen steht ab da
    „Gemessen mit Simulator …, vor den neuen Regeln“: in CC, Peak, den Discord-Beiträgen und im Wissen des Bots.
-   - Dazu die acht Bestteams mit alten und neuen Regeln in denselben Matches rechnen (200 reichen) und die Prozente in
+   - Dazu die acht Bestteams mit alten und neuen Regeln in denselben Matches rechnen (200 reichen, bei Änderungen unter 3 % besser 1.000) und die Prozente in
      `HFH.BEST_AVG.now` in `cc/index.html` eintragen. Sie stehen dann neben den Scores, und die Sätze `oldCc` und `oldPeak`
      in `hub/genau.js` nennen dieselben Zahlen.
+   - Regeln, die nur im Club Contest gelten (`HFH.PEAK_RULES_OFF`), erhöhen nur `RULES`. Für Peak gilt `RULES_PK` in derselben Datei.
    - Nach einer neuen Messung geht der Hinweis von selbst weg. `node tools/hub/altstand-test.cjs` prüft beides.
    - Ein neuer Schalter bekommt eine Zeile auf der Regeln-Seite des CC-Simulators, auf Deutsch und auf Englisch.
 5. PR im Hub. Die Prüfung `node tools/sim/sync.cjs --check` läuft bei jedem PR mit und wird rot, wenn eine Stelle vom
@@ -47,7 +48,7 @@ Abzug in `sim/core/` (mit Prüfsummen in `sim/core/manifest.json`). Alles andere
   Team-Wertung). `sync.cjs` baut ihn beim Eintragen mit (`node tools/wiki/leicht.cjs`), auch er wird nie von Hand geändert.
 - Alles außerhalb der Kern-Abschnitte (Oberfläche, Nur-Hub-Stellen, Texte, Bestteams) fasst `sync.cjs` nicht an.
 - Peak-Regeln: `HFH.PEAK_RULES_OFF` im Peak-Match-Skript von `peak/index.html` nennt Regeln des Kerns, die in Peak aus
-  bleiben. Seit 22.12.2026 ist die Liste leer (Emder: „Jetzt heben“), Peak rechnet mit allen Regeln des Kerns. Eine Regel
+  bleiben. Seit 31.12.2026 stehen dort die 25 Regeln von 4.63.336: Emder hat sie nur für den Club Contest eingeschaltet. Eine Regel
   eintragen oder streichen heißt: Peak rechnet anders (Meta und Tierliste neu). Nur mit Emders Ja.
 - „Angehalten“ (`pin` in `sync.cjs`): So kann eine Stelle bewusst auf einem alten Stand bleiben, bis ihre Umstellung gemessen
   und entschieden ist. Zurzeit ist keine Stelle angehalten.

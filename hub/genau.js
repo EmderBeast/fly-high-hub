@@ -5,7 +5,9 @@
    rate(w, n)      Siegquote: {n, p, pm} in Punkten (Wilson, auch bei 0 % und 100 % richtig)
    avgTxt, diffTxt, rateTxt   dasselbe als kurzer Satz in der Sprache der Seite; html: mit Farbe und Erklärung beim Zeigen
       html.pm         nur „±1,2 %“ neben einer Zahl, gelb mit „zu knapp“, wenn der Unterschied Zufall sein kann
-   old(ver)        ist die Zahl mit einer Fassung vor den letzten neuen Regeln (RULES) gemessen? oldTxt(ver, Sprache), html.old(ver, "cc" oder "peak") sagen es, sonst "".
+   old(ver, wo)    ist die Zahl mit einer Fassung vor den letzten neuen Regeln gemessen? oldTxt(ver, Sprache, wo), html.old(ver, wo) sagen es, sonst "".
+      wo: "peak" fragt nach den Regeln für Peak (RULES_PK), alles andere nach denen für Club Contest (RULES). Seit 4.63.336 sind das nicht mehr dieselben.
+      html.old nennt mit "cc" und "peak" auch, was die Regeln ausmachen. "pk" ist Peak ohne diesen Satz, ohne wo ist es Club Contest ohne ihn.
       ver kann auch eine Liste sein (eine Seite mit Zahlen aus mehreren Messungen): Der Satz nennt dann alle alten davon, olds(ver) gibt sie zurück.
       Jede gespeicherte Zahl nennt so ihren Stand (25.12.2026). Nach einer neuen Messung steht ihre neue Fassung daneben, und der Hinweis ist von selbst weg.
    Läuft auch in Node (tools/hub/genau-test.cjs). */
@@ -39,12 +41,12 @@
       "Depuis le simulateur {r}, de nouvelles règles tirées de vrais matchs s’appliquent, ces chiffres ont été mesurés avant.",
       "Desde el simulador {r} rigen reglas nuevas sacadas de partidos reales, estos números se midieron antes.",
       "Desde o simulador {r} valem novas regras tiradas de partidas reais, estes números foram medidos antes."],
-    // Wirkung: dieselben Matches mit und ohne die Regeln, 200 je Bestteam im Club Contest, die ganze Meta-Rangliste in Peak (24.12.2026)
-    oldCc: ["Rechnest du heute nach, kommt etwas anderes heraus: bei den vier besten Global-Teams rund 19 bis 23 % weniger, bei den vier japanischen zwischen 8 % weniger und 4 % mehr.",
-      "If you simulate today you get something else: about 19 to 23 % less for the four best Global teams, between 8 % less and 4 % more for the four Japanese ones.",
-      "Si tu simules aujourd’hui, le résultat change : environ 19 à 23 % de moins pour les quatre meilleures équipes de Global, entre 8 % de moins et 4 % de plus pour les quatre japonaises.",
-      "Si simulas hoy, sale otra cosa: entre un 19 y un 23 % menos en los cuatro mejores equipos de Global, y entre un 8 % menos y un 4 % más en los cuatro japoneses.",
-      "Se você simular hoje, o resultado muda: cerca de 19 a 23 % a menos nos quatro melhores times do Global, entre 8 % a menos e 4 % a mais nos quatro japoneses."],
+    // Wirkung: dieselben Matches mit und ohne die Regeln, 1.000 je Bestteam im Club Contest (31.12.2026), die ganze Meta-Rangliste in Peak (24.12.2026)
+    oldCc: ["Rechnest du heute nach, kommt etwas anderes heraus: bei den vier besten Global-Teams zwischen 5 % weniger und 6 % mehr, bei den vier japanischen zwischen 2 % weniger und 4 % mehr.",
+      "If you simulate today you get something else: between 5 % less and 6 % more for the four best Global teams, between 2 % less and 4 % more for the four Japanese ones.",
+      "Si tu simules aujourd’hui, le résultat change : entre 5 % de moins et 6 % de plus pour les quatre meilleures équipes de Global, entre 2 % de moins et 4 % de plus pour les quatre japonaises.",
+      "Si simulas hoy, sale otra cosa: entre un 5 % menos y un 6 % más en los cuatro mejores equipos de Global, y entre un 2 % menos y un 4 % más en los cuatro japoneses.",
+      "Se você simular hoje, o resultado muda: entre 5 % a menos e 6 % a mais nos quatro melhores times do Global, entre 2 % a menos e 4 % a mais nos quatro japoneses."],
     oldPeak: ["Rechnest du heute nach, gewinnen oder halten die besten Teams meist 4 bis 11 Punkte weniger. In einer Probe blieben in Global dieselben Teams vorne, in Japan tauschen einzelne den Platz.",
       "If you simulate today, the best teams mostly win or hold 4 to 11 points less. In a test run the same teams stayed in front in Global, in Japan a few swap places.",
       "Si tu simules aujourd’hui, les meilleures équipes gagnent ou tiennent le plus souvent 4 à 11 points de moins. Lors d’un essai, les mêmes équipes sont restées devant sur Global, au Japon quelques-unes échangent leur place.",
@@ -54,7 +56,9 @@
   };
   // Die letzte Fassung, deren Regeln gespeicherte Zahlen spürbar ändern (nicht bei jeder kleinen Fassung erhöhen). Wer sie erhöht, misst auch HFH.BEST_AVG.now in
   // cc/index.html neu und passt oldCc und oldPeak an: tools/sim/LIESMICH.md, geprüft von tools/hub/altstand-test.cjs
-  var RULES = "4.63.328";
+  // RULES_PK: dasselbe für Peak. Regeln, die Peak auslässt (HFH.PEAK_RULES_OFF in peak/index.html), erhöhen nur RULES
+  var RULES = "4.63.336", RULES_PK = "4.63.328";
+  var rules = function (wo) { return wo === "peak" || wo === "pk" ? RULES_PK : RULES; };
   var lang = function () { var l = (root.HFH && root.HFH.LANG) || (root.document && root.document.documentElement.lang) || "en"; l = String(l).slice(0, 2); return LANGS.indexOf(l) < 0 ? "en" : l; };
   var t = function (k, v) { return T[k][LANGS.indexOf(lang())].replace(/\{(\w)\}/g, function (_, q) { return v[q]; }); };
   var num = function (v, d) { return Number(v).toLocaleString(LOC[lang()], { minimumFractionDigits: d, maximumFractionDigits: d }); };
@@ -83,9 +87,9 @@
   function rateTxt(o) { return fromTxt(o.n) + (isFinite(o.pm) ? ", " + t("pm", { x: ptsX(o.pm) }) : ""); }
   function diffTxt(o) { var s = o.sure != null ? o.sure : sure(o.d, o.pct != null ? o.pct : o.pm); return (o.n ? fromTxt(o.n) + ", " : "") + t(s > 0 ? "up" : s < 0 ? "dn" : "eq", {}); }
   var cmp = function (x, y) { var a = String(x || "").split("."), b = String(y).split("."); if (a.length !== 3) return 0; for (var i = 0; i < 3; i++) if (+a[i] !== +b[i]) return +a[i] - +b[i]; return 0; };
-  function olds(ver) { return [].concat(ver).filter(function (v, i, l) { return cmp(v, RULES) < 0 && l.indexOf(v) === i; }).sort(cmp); }
-  function old(ver) { return olds(ver).length > 0; }
-  function oldTxt(ver, l) { return old(ver) ? T.old[LANGS.indexOf(l || lang())].replace("{v}", olds(ver).join(" / ")) : ""; }
+  function olds(ver, wo) { return [].concat(ver).filter(function (v, i, l) { return cmp(v, rules(wo)) < 0 && l.indexOf(v) === i; }).sort(cmp); }
+  function old(ver, wo) { return olds(ver, wo).length > 0; }
+  function oldTxt(ver, l, wo) { return old(ver, wo) ? T.old[LANGS.indexOf(l || lang())].replace("{v}", olds(ver, wo).join(" / ")) : ""; }
   // Antippen oder Enter klappt die Erklärung darunter auf (am Handy gibt es keinen Hinweis beim Zeigen)
   var box = function (cls, txt, tip) { return tip ? '<button type="button" class="hz ' + cls + '" data-noi18n data-hz="' + esc(tip) + '" aria-expanded="false">' + esc(txt) + "</button>" : '<span class="hz ' + cls + '" data-noi18n>' + esc(txt) + "</span>"; };
   var html = {
@@ -95,9 +99,9 @@
     pm: function (o) { var s = sure(o.d, o.pct != null ? o.pct : o.pm), x = o.pct != null ? pctX(o.pct) : ptsX(o.pm); return box(s > 0 ? "up" : s < 0 ? "dn" : "eq", "±" + x + (s ? "" : " · " + t("near", {})), t("whyD", { x: x })); },
     diff: function (o) { var s = o.sure != null ? o.sure : sure(o.d, o.pct != null ? o.pct : o.pm); return box(s > 0 ? "up" : s < 0 ? "dn" : "eq", diffTxt(o), t("whyD", { x: o.pct != null ? pctX(o.pct) : ptsX(o.pm) })); },
     // was: "cc" oder "peak" nennt dazu, was die Regeln bei den besten Teams ausmachen; ohne was nur, dass die Zahl älter ist
-    old: function (ver, was) { return old(ver) ? box("eq hz-old", oldTxt(ver), [t("oldWhy", { r: RULES }), was ? t(was === "peak" ? "oldPeak" : "oldCc", {}) : "", t("oldEnd", {})].filter(Boolean).join(" ")) : ""; },
+    old: function (ver, was) { return old(ver, was) ? box("eq hz-old", oldTxt(ver, null, was), [t("oldWhy", { r: rules(was) }), was && was !== "pk" ? t(was === "peak" ? "oldPeak" : "oldCc", {}) : "", t("oldEnd", {})].filter(Boolean).join(" ")) : ""; },
   };
-  var api = { ci: ci, diff: diff, rate: rate, sure: sure, avgTxt: avgTxt, rateTxt: rateTxt, diffTxt: diffTxt, fromTxt: fromTxt, old: old, olds: olds, oldTxt: oldTxt, RULES: RULES, html: html, t: function (k) { return t(k, {}); }, T: T, LANGS: LANGS };
+  var api = { ci: ci, diff: diff, rate: rate, sure: sure, avgTxt: avgTxt, rateTxt: rateTxt, diffTxt: diffTxt, fromTxt: fromTxt, old: old, olds: olds, oldTxt: oldTxt, RULES: RULES, RULES_PK: RULES_PK, html: html, t: function (k) { return t(k, {}); }, T: T, LANGS: LANGS };
   root.HFHGenau = api;
   if (root.document && root.document.head) {
     var css = root.document.createElement("style");

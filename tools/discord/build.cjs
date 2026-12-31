@@ -21,7 +21,7 @@ const VER = (html.match(/HFH\.VERSION = '([\d.]+)'/) || [])[1] || "";
 // Die Punkte der Bestteams nennen die Fassung, mit der sie gemessen sind (HFH.BEST_AVG), nicht die der Seite. Liegt sie vor den letzten neuen Regeln (hub/genau.js),
 // steht dabei, was die Regeln bei diesem Team ausmachen
 const G = require("../../hub/genau.js"), AVG = grab("root.HFH.BEST_AVG"), STAND = AVG.ver;
-const newer = (key) => { const d = G.old(STAND) && AVG.now ? AVG.now.d[key] : null; return d == null ? "" : `🕒 ${G.oldTxt(STAND, "en")}. With them this team scores about ${Math.round(Math.abs(d))} % ${d < 0 ? "less" : "more"} in the simulator.`; };
+const newer = (key) => { const d = G.old(STAND) && AVG.now ? AVG.now.d[key] : null; return d == null ? "" : `🕒 ${G.oldTxt(STAND, "en")}. With them this team scores about ${Math.round(d) ? `${Math.round(Math.abs(d))} % ${d < 0 ? "less" : "more"}` : "the same"} in the simulator.`; };
 const NOTES = (() => { try { return grab("root.HFH.BEST_NOTES"); } catch { return {}; } })();
 global.window = global; require(path.join(HUB, "wiki/lib/hfh-data.js"));
 const CH = {}; Object.values(HFH_RAW.characters).forEach((c) => { CH[c.id] = c; });

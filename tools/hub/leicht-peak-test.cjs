@@ -16,7 +16,8 @@ const ROOT = path.resolve(process.argv[2] || path.join(__dirname, '..', '..'));
 // Stand 25.12.2026: Seite 357, lineup 594 / 690 / 552, meta 668 / 780 / 138, Hülle 209 (dazu seit dem 24.: zehn Regeln und elf Memory-Hälften im
 // Motor, Simulator 4.63.327: 13 KB; davor Match auf Global und Japan, „Bald in Global“, Block-Anführer, „Im Spiel getestet?“ mit der Testliste).
 // 31.12.2026: Seite 359, meta 791 danach (vier Regeln im Motor, Simulator 4.63.334); die Grenze von meta stand bei 790, jetzt 800
-const GRENZE = { seite: 370, huelle: 220, lineup: [605, 700, 620], meta: [680, 800, 180] };
+// 31.12.2026: 5 bis 8 KB mehr, der gemeinsame Rechenkern hat mit 4.63.336 25 Regeln mehr (Peak lässt sie aus, der Code ist derselbe)
+const GRENZE = { seite: 370, huelle: 220, lineup: [610, 708, 620], meta: [688, 803, 180] };
 const HUELLE = /^\/(index\.html$|hub\/|chat\/|guide\/|search\/|discord\/|api\/|favicon|manifest|img\/app\/)/;
 const ANSICHT = { lineup: '#court .bslot', meta: '#view .pk-list .pk-row' };
 const NIE = {
