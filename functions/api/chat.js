@@ -20,7 +20,7 @@ import { diamonds, gacha, PASS } from "../../chat-api/calc.js";
 import { readText } from "../../chat-api/body.js";
 import { take, spend, anon } from "../../chat-api/limit.js";
 import { claude } from "../../chat-api/claude.js";
-import { TOOL, clientOf, about, chosen } from "../../chat-api/clienttun.js";
+import { TOOL, toolOf, clientOf, about, chosen } from "../../chat-api/clienttun.js";
 
 // Suchverzeichnis gleich beim Start der Instanz bauen, nicht in der ersten Anfrage
 prepare(DATA);
@@ -170,7 +170,7 @@ async function ask(env, { question, history, image, client, out, now, cost }) {
     model,
     max_tokens: MAX_TOKENS,
     output_config: { effort },
-    tools: client ? [...TOOLS, TOOL] : TOOLS,
+    tools: client ? [...TOOLS, toolOf(client)] : TOOLS,
     // System-Prompt ist immer gleich -> gecacht; der <today>-Block danach ändert sich täglich
     system: [
       { type: "text", text: SYSTEM, cache_control: { type: "ephemeral" } },
@@ -185,7 +185,7 @@ async function ask(env, { question, history, image, client, out, now, cost }) {
   for (let round = 0; ; round++) {
     response = await call({ ...base, messages, ...(round >= MAX_SEARCHES ? { tool_choice: { type: "none" } } : {}) });
     if (response.stop_reason !== "tool_use") break;
-    const act = client && response.content.find((b) => b.type === "tool_use" && b.name === TOOL.name), done = act && chosen(act.input);
+    const act = client && response.content.find((b) => b.type === "tool_use" && b.name === TOOL.name), done = act && chosen(act.input, client);
     if (done) {   // eine Handlung beendet die Antwort: kein zweiter Aufruf der KI nötig
       out.do = { action: done.do, target: done.target };
       return done.say || textOf(response) || "OK!";
