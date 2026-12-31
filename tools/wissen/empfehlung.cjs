@@ -107,19 +107,21 @@ module.exports = ({ hub, chunks, cards, release, made, memories, memName, tier, 
     }
     return { all: all.length, of: ids.length, rows: [...n].map(([id, v]) => ({ id: +id, n: v, rarity: mem.get(+id).rarity })).sort((a, b) => b.n - a.n || a.id - b.id) };
   };
+  // Gleich viele wie die letzte gezeigte: auch zeigen. Sonst fehlte im Peak bei den WS Tanaka (Sakura), der mit den ersten beiden gleichauf liegt
+  const shown = (k, p) => { const { rows } = wide(k, p), last = rows[Math.min(MODE[k].top, rows.length) - 1]; return rows.filter((x) => last && x.n >= last.n && (x.n > 2 || x.n === rows[0].n)); };
   const line = (x, of) => `  - ${memName(x.id)}: good on at least ${x.n} of ${of}. ${MEMWHY[x.id] || cut(MD.m[x.id][4])}`;
   const block = (k) => POS.flatMap((p) => {
-    const W = wide(k, p), rows = W.rows.slice(0, MODE[k].top), ssr = W.rows.find((x) => x.rarity === "SSR"); if (!rows.length) return [];
+    const W = wide(k, p), rows = shown(k, p), ssr = W.rows.find((x) => x.rarity === "SSR"); if (!rows.length) return [];
     if (ssr && ssr.n > 2 && !rows.some((x) => x.rarity === "SSR")) rows.push(ssr);
     return [`- ${POSN[p]}, ${k === "c" ? `${W.of} cards` : `it matters for only ${W.of} of ${W.all} cards`}:`, ...rows.map((x) => line(x, W.of))];
   });
   const first = Object.fromEntries(POS.map((p) => [p, wide("c", p).rows[0]]).filter(([, x]) => x)), cheap = Object.keys(first).filter((p) => first[p].rarity === "SSR"), dear = Object.keys(first).filter((p) => !cheap.includes(p));
   const sel = (chunks.find((c) => c.title.startsWith("Memory banners (Supreme Memory) in Global: running")) || { text: "" }).text.split("\n").filter((l) => /selection banner, one of/.test(l));
-  const listed = [...new Set(["c", "p"].flatMap((k) => POS.flatMap((p) => wide(k, p).rows.slice(0, MODE[k].top).map((x) => x.id))))];
+  const listed = [...new Set(["c", "p"].flatMap((k) => POS.flatMap((p) => shown(k, p).map((x) => x.id))))];
   const banner = sel.map((l) => { const has = listed.filter((id) => l.includes(mem.get(id).name)); return has.length ? `- ${l.match(/^- (.*?):/)[1]}, selection banner (you choose one memory). From the lists above it has: ${has.map(memName).join("; ")}.` : ""; }).filter(Boolean);
   const names = (l) => l.map((p) => `${p} ${wide("c", p).rows.filter((x) => x.n === first[p].n).map((x) => memName(x.id)).join(" or ")}`).join(", "), out = [];
   out.push({
-    kind: "overview", max: 7000, title: "Universal memories: good on many cards (Club Contest and Peak)", keys: "universal memories memory universell universelle allround",
+    kind: "overview", max: 8000, title: "Universal memories: good on many cards (Club Contest and Peak)", keys: "universal memories memory universell universelle allround",
     text: [
       `Short answer (Club Contest, Global): ${names(dear)}.${cheap.length ? ` For ${cheap.join(" and ")} the best all-rounder is an SSR memory: ${names(cheap)}.` : ""} So spend memory pulls on ${dear.join(", ")} first.`,
       "No memory is universal for a whole team: a memory only works on its own position. \"Universal\" here = good on many different cards of that position. The best memory for one card can be another one: search \"<name> memory test\".",

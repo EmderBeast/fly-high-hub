@@ -34,7 +34,7 @@ const top = () => raw.prepare(`SELECT MAX(id) AS n FROM client_simdata`).get().n
 
 // ---------- Stand der Liste ----------
 const says = async m => JSON.stringify([(await call(m.onRequest, "client/tests?summary=1")).j, (await call(m.onRequest, "client/tests?server=gl")).j]);
-const fresh = async () => { const L = await eins.loadList(env, new Request("https://x/")); return JSON.stringify([await eins.summary(d1, L), { srv: "gl", need: L.need, n: await eins.openCounts(d1, L, "gl"), p: await eins.waiting(d1, "gl") }]); };
+const fresh = async () => { const L = await eins.loadList(env, new Request("https://x/")), n = await eins.openCounts(d1, L, "gl"), w = await eins.pending(d1, "gl"); return JSON.stringify([await eins.summary(d1, L), { srv: "gl", need: L.need, n, p: w.p, hold: await eins.holding(d1, L, "gl", n, w.stuck) }]); };
 const later = () => { shift += 21e3; }, same = async () => { later(); const want = await fresh(); return (await says(eins)) === want && (await says(zwei)) === want && (await says(drei)) === want; };
 const asks = async f => { log = []; await f(); return log.filter(q => !/^\s*CREATE|PRAGMA/.test(q)).join("\n"); }, BIG = /st_items|st_proofs|st_ledger|st_checks|st_scans/;
 {

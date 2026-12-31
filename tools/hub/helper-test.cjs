@@ -81,6 +81,19 @@ const check = (ok, what) => { if (!ok) { bad++; console.log('FAIL ' + what); } }
       }
     }
     if (w > 700) check(atSpot > 10, `figure stood next to the spot only ${atSpot} times`);
+    // Anpassen: Name, Größe, Seite, Art zu reden bleiben nach dem Neuladen, die Figur bleibt im Bild
+    const stand = () => p.evaluate(() => { const r = document.getElementById('hlp').getBoundingClientRect(); return { x: r.x, r: r.right, h: r.height, out: r.left < 0 || r.right > innerWidth || r.bottom > innerHeight }; });
+    await p.reload(); await da(); await p.waitForTimeout(600); const vorher = await stand();   // frisch geladen steht die Figur auf ihrem Platz
+    await p.evaluate(() => HFHHelper.open());
+    await p.click('[data-act=custom]');
+    await p.fill('#hlpbox .name', 'Sunny'); for (const [k, v] of [['side', 'l'], ['size', 'l'], ['talk', 'short']]) await p.click(`[data-k=${k}][data-v=${v}]`);
+    check(await p.textContent('#hlpbox header b') === 'Sunny', `${w}: own name in the header`);
+    await p.reload(); await da(); await p.waitForTimeout(600); const nachher = await stand();
+    check(nachher.x < w / 3 && vorher.x > w / 2 && nachher.h > vorher.h && !nachher.out, `${w}: left and large ${JSON.stringify([vorher, nachher])}`);
+    await p.evaluate(() => HFHHelper.open());
+    check(await p.textContent('#hlpbox header b') === 'Sunny' && await p.textContent('#hlpbox .body p') === 'Thema?', `${w}: name and way of talking after reload`);
+    const b2 = await p.locator('#hlpbox').boundingBox(); check(b2.x >= 0 && b2.x + b2.width <= w, `${w}: box on screen on the left`);
+    await p.click('[data-act=custom]'); for (const [k, v] of [['side', 'r'], ['size', 'm'], ['talk', 'normal']]) await p.click(`[data-k=${k}][data-v=${v}]`); await p.click('#hlpbox .x');
     // „Bewegung reduzieren“: nichts läuft
     await p.emulateMedia({ reducedMotion: 'reduce' }); await p.waitForTimeout(300);
     check(await p.evaluate(() => document.querySelector('#hlp .spr').hidden && !document.getElementById('hlp').getAnimations({ subtree: true }).length), `${w}: still moving with reduced motion`);
