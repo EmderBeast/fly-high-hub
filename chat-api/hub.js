@@ -1247,9 +1247,9 @@ export function searchWiki(DATA, query, max = 5, now = new Date()) {
     const title = c.kind === "peak-team" && !/#\s*\d/.test(copied) && /\b(jp|japan)\b/.test(q) && !/\bglobal\b/.test(q)
       ? c.title.replace(/^Peak meta: (Global .*? team #\d+) and (JP .*? team #\d+)/, "Peak meta: $2 and $1") : c.title;
     const L = c.max || (c.kind === "player" ? 5000 : 3000), s = `### ${title}\n${c.text.length > L ? c.text.slice(0, L) + " …" : c.text}`;
-    if (out.length && len + s.length > 16000) {
+    if (out.length && len + s.length > 16500) {
       // Eine fast vollständige Aufstellung noch bis zum letzten ganzen Absatz zeigen.
-      const end = s.lastIndexOf("\n", 16000 - len - 2 - 2 * out.length);
+      const end = s.lastIndexOf("\n", 16500 - len - 2 - 2 * out.length);
       if (c.kind === "cc-team" && end >= 0.8 * s.length) {
         out.push(s.slice(0, end) + " …");
         len += end + 2;
@@ -1261,7 +1261,7 @@ export function searchWiki(DATA, query, max = 5, now = new Date()) {
   const extra = perhaps && H.chunks.find((c) => c.title.startsWith(perhaps));
   if (extra && !out.some((s) => s.startsWith(`### ${extra.title}`))) {
     const s = `### ${extra.title}\n${extra.text}`;
-    while (out.length > 1 && (out.length >= max || len + s.length > 16000)) len -= out.pop().length;
+    while (out.length > 1 && (out.length >= max || len + s.length > 16500)) len -= out.pop().length;
     out.push(s);
   }
   return (note ? note.text + "\n\n" : "") + out.join("\n\n");

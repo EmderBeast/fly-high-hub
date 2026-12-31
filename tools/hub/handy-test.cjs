@@ -1,3 +1,12 @@
+// hub/handy.js, hierher verlegt, weil die Startseite die Datei beim ersten Besuch lädt (Grenze in leicht-wiki-test.cjs):
+//   Fly High Hub – am Handy bedienen wie gewohnt (24.12.2026). Emders Video „Jakob's Law“: Leute verbringen ihre Zeit in anderen Apps und erwarten,
+//   dass sich deine genauso bedient.
+//   1. „Zurück“ (Taste oder Wischen vom Rand) schließt zuerst das offene Fenster: Menü, Suche, Anpassen, Konto, Kalender, „Stimmt nicht?“, Chat, Video
+//   und die Fenster in den Apps. Vorher wechselte dahinter die Seite, und das Fenster blieb stehen.
+//   2. Runterziehen ganz oben lädt die offene Seite neu. Die Hülle scrollt nicht selbst, darum tat der Browser das hier nie. Nur auf Seiten zum Lesen:
+//   in Simulatoren, Rechnern und Scanner gäbe es nichts Neues zu laden, aber ein Ergebnis zu verlieren.
+//   Am PC tut diese Datei nichts. Eingebunden in index.html nach shell.js, die Hülle meldet jede geladene App mit HFHHandy.app(). Dass eine Seite selbst nur
+//   einen Eintrag im Verlauf anlegt und welche Nummer er trägt, regelt shell.js (press, schau, schritt).
 /* Bedienung am Handy wie gewohnt (hub/handy.js, press() in hub/shell.js), im echten Browser (24.12.2026).
    node tools/hub/handy-test.cjs [hub-root]   (braucht playwright, rund 40 s)
 

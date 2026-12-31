@@ -222,6 +222,11 @@ K[2513] = k => {
   });
   // rule freeForm8 (4.63.334): a received free ball uses [Receive the Next] up as well (70 of 70)
   k.on('freeRecv', () => { if (p.onCourt && rtn >= P('S3', 2)) { rtn -= P('S3', 2); nextSpike('koS3n', 'PowerQuick', P('S3', 4), 0); } });
+  // rule koR4Free: R4 also comes on a received free ball (25135414, GetSelfFormulaType 8), for the players who were on the court with him
+  // when the rally began (they carry the part 25135414): 19 of 19 with the part, 0 of 267 without it
+  let r4Court = [];
+  k.on('turnStart', () => { r4Court = p.onCourt ? sim.court().slice() : []; });
+  k.on('freeRecv', a => { if (sim.cc.koR4Free && k.has('R4') && r4Court.includes(a.actor)) k.buff(a.actor, 'koR4', 'Strength', Math.min(P('R4', 2), P('R4', 1) / 100 * a.actor.sec('Reflex')), {dur: {nc: P('R4', 3)}, replace: true}); });
   k.on('action', a => { if (a.extra.koUsed && a.actor !== p && a.crit) addR(P('S3', 5)); });
   const ps = k.sk('S2'); if (ps) ps.after = () => { sim.addMorale(P('S2', 2)); nextSpike('koS2n', 'Awareness', P('S2', 3), P('S2', 4)); };
   const ri = k.sk('S4'); if (ri) ri.after = () => nextSpike('koS4n', 'AtkTech', P('S4', 2), P('S4', 3));
