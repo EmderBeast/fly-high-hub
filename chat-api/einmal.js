@@ -60,3 +60,14 @@ export async function zaehlen(db) {
   const rs = await db.batch([...p.map(r => r.zaehlen), ...info.map(i => i[1])].map(q => db.prepare(q))), zahl = i => rs[i].results[0].n;
   return { n: p.map((r, i) => [r.t, zahl(i)]), info: Object.fromEntries(info.map(([k], i) => [k, zahl(p.length + i)])), read: rs.reduce((s, r) => s + (r.meta?.rows_read || 0), 0), tables: [...have].sort() };
 }
+
+/** Was wirklich dran ist, mit der Zahl vom Zählen am 31.12.2026 als Obergrenze: zu gelöschten Konten gab es nichts mehr, übrig sind nur Kennungen von
+ *  früher und die Zähler von früher. Steht irgendwo mehr als gezählt, passiert nichts. */
+export const GRENZE = { client_seen_rep: 319, share_rate: 1, cap_rate: 0, client_simdata_rate: 37, client_seen_rate: 32, client_rate: 0, com_rate: 1 };
+/** Alles in einem Zug, ganz oder gar nicht → {vorher, getan: [[Tabelle, geänderte Zeilen] …]} oder {zuviel: [[Tabelle, Zahl] …]}, dann ist nichts geändert. */
+export async function aufraeumen(db) {
+  const p = plan(await tabellen(db)).filter(r => r.t in GRENZE), vorher = (await db.batch(p.map(r => db.prepare(r.zaehlen)))).map((r, i) => [p[i].t, r.results[0].n]), zuviel = vorher.filter(([t, n]) => n > GRENZE[t]);
+  if (zuviel.length) return { zuviel };
+  const rs = p.length ? await db.batch(p.map(r => db.prepare(r.tun))) : [];
+  return { vorher, getan: rs.map((r, i) => [p[i].t, r.meta?.changes ?? 0]) };
+}

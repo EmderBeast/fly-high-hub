@@ -3,7 +3,7 @@
 // Aufruf: node --no-warnings tools/acct/einmal-test.mjs
 import { welt, plain, spuren } from "./konto-daten.mjs";
 import { wipe } from "../../chat-api/konto.js";
-import { plan, zaehlen, REGELN, GANZ, BLEIBT, ALT } from "../../chat-api/einmal.js";
+import { plan, zaehlen, REGELN, GANZ, BLEIBT, ALT, GRENZE } from "../../chat-api/einmal.js";
 import { onRequest } from "../../functions/api/einmal.js";
 import { DatabaseSync } from "node:sqlite";
 
@@ -51,7 +51,20 @@ ok(info.gone === 1 && info.users === ist.users.length, `ein Konto fehlt, ${info.
   const r = await ruf(), j = await r.json(), nur = x => { const o = { ...x }; delete o.rate_limits; delete o.rate_salt; return plain(o); };
   ok(r.status === 200 && j.n.length > 40 && j.n.every(x => x.length === 2 && Number.isInteger(x[1])) && Object.values(j.info).every(x => x === null || Number.isInteger(x)), "Antwort: nur Zahlen je Tabelle");
   ok(!A.marks || !spuren({ antwort: [{ t: JSON.stringify(j) }] }, A.marks).length, "keine Kennung in der Antwort"); ok(nur(JSON.parse(s)) === nur(alles(raw)), "der Dienst ändert nichts");
-  ok((await ruf(undefined, "POST")).status === 405 && (await ruf("https://abc.fly-high-hub.pages.dev/api/einmal")).status === 404, "nur lesen, und nur auf der richtigen Seite");
+  ok((await ruf(undefined, "DELETE")).status === 405 && (await ruf("https://abc.fly-high-hub.pages.dev/api/einmal")).status === 404, "andere Wege gibt es nicht, und nur auf der richtigen Seite");
   for (let i = 0; i < 11; i++) await ruf(); ok((await ruf()).status === 429, "höchstens zwölfmal am Tag"); }
+
+// ---------- wirklich aufräumen, genau einmal ----------
+{ const post = (url = "https://x/api/einmal") => onRequest({ request: new Request(url, { method: "POST" }), env: W.env }), OHNE = t => ({ ...GRENZE, rate_limits: 1, rate_salt: 1 })[t] === undefined, rest = o => plain(Object.fromEntries(Object.entries(o).filter(([t]) => OHNE(t))));
+  raw.exec(`CREATE TABLE share_rate (day INTEGER, iph TEXT, n INTEGER); INSERT INTO share_rate VALUES (1, 'x', 1); INSERT INTO client_seen_rep (ls, term, day, fix, k, t) VALUES ('x:1', 1, 1, 'f', '4beef', 3), ('x:1', 1, 1, 'f', '6cafe', 4); DELETE FROM client_rate; DELETE FROM com_rate`);
+  const v = alles(raw), steht = async (r, s, wo) => { const n = alles(raw); ok(r.status === s && rest(n) === rest(v) && plain(n.client_seen_rep) === plain(v.client_seen_rep) && "share_rate" in n, wo); };
+  await steht(await post("https://abc.fly-high-hub.pages.dev/api/einmal"), 404, "auf einer Vorschau passiert nichts");
+  raw.exec(`INSERT INTO share_rate VALUES (1, 'y', 1)`); v.share_rate = alles(raw).share_rate; const zuviel = await post(); await steht(zuviel, 409, "mehr Zeilen als gezählt: nichts passiert"); ok(plain((await zuviel.json()).zuviel) === `[["share_rate",2]]`, "und es steht da, wo");
+  raw.exec(`DELETE FROM share_rate WHERE iph = 'y'; CREATE TRIGGER kaputt BEFORE UPDATE ON client_seen_rep BEGIN SELECT RAISE(ABORT, 'kaputt'); END`); await steht(await post(), 500, "Fehler mittendrin: ganz oder gar nicht"); raw.exec(`DROP TRIGGER kaputt`);
+  const rs = await Promise.all([post(), post(), post()]), gut = rs.filter(r => r.status === 200), n = alles(raw);
+  ok(gut.length === 1 && rs.filter(r => r.status === 410).length === 2, "dreimal zugleich: es läuft genau einmal"); const j = await gut[0].json();
+  ok(plain(j.getan.find(x => x[0] === "client_seen_rep")) === `["client_seen_rep",2]` && !ALT.some(t => t in n) && rest(n) === rest(v), "alte Kennungen und Zähler sind weg, in allen anderen Tabellen steht dasselbe wie vorher");
+  ok(plain(n.client_seen_rep.map(z => z.k).filter(k => /:heute|:gestern/.test(k))) === plain(["4a:heute", "6a:heute", "a:gestern"]) && !n.client_seen_rep.some(z => !z.k.includes(":")) && n.client_seen_rep.length === v.client_seen_rep.length, "keine Meldung geht verloren");
+  ok((await post()).status === 410, "ein zweites Mal geht es nicht"); }
 { const t = namen(raw); t.delete("client_wars"); ok(!plan(t).some(r => /client_wars/.test(r.zaehlen)), "fehlt eine Tabelle, fehlen nur die Regeln dazu"); }
 console.log(fails ? `${fails} FEHLER` : "alles ok"); process.exit(fails ? 1 : 0);
