@@ -10679,7 +10679,7 @@ HFH.POT_GUIDE = {date: '31.12.2026', ver: '4.63.327', tieN: 0, groups: {"Power":
 // off() if the note was closed or, with 'still' and 'soft' (it works without them too, the note goes away by itself), if a download failed
 // ('still': also if there is no answer for 20 seconds). HFH.need.close(own): the note over the page that was opened with this last argument is not
 // wanted any more, it goes away without again() and off(). HFH.lazy(key, low, true) starts a hanging download anew.
-HFH.lazy = (function () { const files = {POT_WHY: 'data/potguide_why.820d77b919.js', CHANGELOG: 'data/changelog.812194d453.js', P3D: 'data/play3d.b837d0d673.js', SOON_X: 'data/soon_extra.74df65944b.js', X_UI: 'data/ui.b73b08fa7f.js', X_CSS: 'data/style.337b980bb0.css', X_PLAY: 'data/play.b2eccc54ff.js', X_WHY: 'data/why.8b26e2e372.js', X_TIER: 'data/tierlisten.9d59b64434.js', X_GUIDE: 'data/guide.d50aefbe61.js', X_FIT: 'data/fit.f1c3b50652.js', X_READ: 'data/potread.6d2740ffba.js', X_SOON: 'data/soon.ae5c415906.js'}, jobs = {};
+HFH.lazy = (function () { const files = {POT_WHY: 'data/potguide_why.820d77b919.js', CHANGELOG: 'data/changelog.812194d453.js', P3D: 'data/play3d.b837d0d673.js', SOON_X: 'data/soon_extra.74df65944b.js', X_UI: 'data/ui.3067762d07.js', X_CSS: 'data/style.337b980bb0.css', X_PLAY: 'data/play.b2eccc54ff.js', X_WHY: 'data/why.8b26e2e372.js', X_TIER: 'data/tierlisten.9d59b64434.js', X_GUIDE: 'data/guide.d50aefbe61.js', X_FIT: 'data/fit.f1c3b50652.js', X_READ: 'data/potread.6d2740ffba.js', X_SOON: 'data/soon.ae5c415906.js'}, jobs = {};
   // the file is not there (404): for about a minute after an update the servers answer from the old and the new version in turn, so ask twice more.
   // Still not there: since this page was opened a newer one went online, with new file names (e.old: load the page again)
   const get = (k, o, more = 2) => fetch(files[k], o).then(r => { if (r.ok) return r.text(); const e = new Error('load ' + k); e.old = r.status === 404;
@@ -16074,9 +16074,10 @@ let aiAll = null; AI.allLog = store.get('aiAllLog', null);
 // "Best teams from my inventory" asked for six starters and at least twelve minutes, so who had only marked cards got no team at all.
 // This search starts with the measured teams (HFH.PTEAM: the best team of every card), puts one of your cards of the same position where one is
 // missing, lets all of them play a few of the same matches, the good ones more, and improves the best one round by round: other cards, places,
-// libero, substitutions, who attacks, which coach. A card with your values plays with them. One that is only marked (cardBare) counts as fully built,
-// like in the teams from "For you" (takeHub in cc/scantake.js), and so does the coach if you have saved none; a team with such cards stands for itself
-// (tab.solo), so this gear never becomes yours. The strongest teams of "For you" are among the starts (HFH.hubStarts): what it finds is never worse.
+// libero, substitutions, who attacks, which coach.
+// What the cards wear is the choice "Equipment" (29.12.2026, qtGear): your own inventory (the default, missing parts stay empty), average or perfect.
+// A card that is only marked (cardBare) is level 80 with every skill. A team with gear that is not yours stands for itself (tab.solo), so it never
+// becomes yours. The strongest teams of "For you" are among the starts (HFH.hubStarts).
 const QT = {last: null, wait: false}, QT_STOP = {}, QT_NONE = {}, QT_KS = ['1', '2', '3', '4', '5', '6'], QT_RAR = {SP: 8, UR: 8, SSR: 4, SR: 1.5, R: 0.5, N: 0};
 //~X_UI.91
 // is the window there, or on its way (cc/scantake.js)? Then the tour and the news of a first visit wait for the next one

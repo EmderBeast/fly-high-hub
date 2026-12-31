@@ -33,23 +33,23 @@ require('./uebergabe.cjs')(require('playwright').chromium, ({ open, ready, ok, D
     // 1) Der große Knopf ohne ein einziges Team: Fenster, Suche, Ergebnis, übernehmen, weiter suchen
     async () => {
       const { c, p } = await open(OWN); await ready(p); await p.waitForTimeout(400); await p.evaluate(() => { HFH.ccApi().S.cc.oppSpecialty = 'power'; }); await knopf(p);   // immer derselbe Gegner: gegen den Boss der Woche hinge das Ergebnis am Kalender
-      const t0 = await text(p); ok(/Best team from your cards/i.test(t0) && t0.includes(`Your cards: ${KARTEN.length}, plus ${nr.length} N and R cards.`) && !(await p.locator('.toast').filter({ hasText: /six starters/i }).count()), 'der große Knopf ohne Team öffnet die schnelle Suche und nennt die Zahl der Karten: ' + t0.slice(0, 160));
+      const t0 = await text(p); ok(/Best team from your cards/i.test(t0) && t0.includes(`Your cards: ${KARTEN.length}.`) && !(await p.locator('.toast').filter({ hasText: /six starters/i }).count()), 'der große Knopf ohne Team öffnet die schnelle Suche und nennt die Zahl der Karten: ' + t0.slice(0, 160));
       await klick(p, '#qtGo'); ok(await warte(p, () => document.querySelector('#qtBest .lu-court') && !document.querySelector('#qtTake').disabled, null, 60000), 'schon beim Suchen steht ein Team da, das man nehmen kann');
       ok(await warte(p, () => document.querySelector('#qtMore')), 'die Suche wird fertig'); const t = await text(p), mal = parseFloat((/([\d.]+) times as many/.exec(t) || [])[1]);
-      ok(mal >= 1.2, `besser als die sechs seltensten Karten (${mal}-mal so viele Punkte)`); ok(/fully built/.test(t) && /not added a coach yet, so one on level 15/.test(t) && !/\{\d\}|undefined|NaN/.test(t), 'es steht dabei, dass die Karten als voll ausgebaut zählen und ein Coach aushilft');
-      const kl = await schrift(p, '#qtDlg'), co = await p.evaluate(() => document.querySelector('#qtDlg .lu-co').innerText.replace(/\s+/g, ' ')); ok(kl >= 12, `keine Schrift im Fenster ist kleiner als 12 Pixel (${kl})`); ok(/15/.test(co) && /boosts/.test(co), 'welcher Coach mitspielt und wen er stärkt, steht dabei: ' + co);
+      ok(mal >= 1.2, `besser als die sechs seltensten Karten (${mal}-mal so viele Punkte)`); ok(/Cards without values of yours \(level 80, every skill\): \d+/.test(t) && /Without a coach|without a coach/.test(t) && !/fully built|undefined|NaN/.test(t), 'Startwerte und fehlender Coach sind klar benannt');
+      const kl = await schrift(p, '#qtDlg'); ok(kl >= 12 && !(await p.locator('#qtDlg .lu-co').count()), 'lesbare Anzeige ohne Leihcoach');
       // Weiter suchen: nie schlechter
       const a = await punkte(p); await klick(p, '#qtMore');
       ok(await p.evaluate(() => !!document.querySelector('#qtBest .lu-court') && !document.querySelector('#qtTake').disabled), 'beim Weitersuchen bleibt das gefundene Team stehen'); await warte(p, () => document.querySelector('#qtMore')); const b = await punkte(p); ok(b >= a, `danach nie schlechter (${a} -> ${b} Mio.)`);
       const vor = await mine(p); await klick(p, '#qtTake'); await kam(p); const s = await team(p), nach = await mine(p);
-      ok(s.start === 6 && s.solo === 1 && s.opp && s.hub && s.prof === 'mine' && s.avg > 1e6 && /^Start team/.test(s.name) && !(await text(p)), 'das Team steht als eigener Reiter da und ist gespielt ' + JSON.stringify(s));
-      const fremd = s.ids.filter(id => !KARTEN.includes(id) && !nr.includes(id)); ok(!fremd.length, 'nur eigene Karten und N/R' + (fremd.length ? ': ' + fremd.map(id => D.cards[id][0]) : ''));
+      ok(s.start === 6 && s.solo === 1 && s.opp && s.hub && s.prof === 'mine' && s.avg > 0 && /^Start team/.test(s.name) && !(await text(p)), 'das Team steht als eigener Reiter da und ist gespielt ' + JSON.stringify(s));
+      const fremd = s.ids.filter(id => !KARTEN.includes(id)); ok(!fremd.length, 'nur eigene Karten' + (fremd.length ? ': ' + fremd.map(id => D.cards[id][0]) : ''));
       ok(JSON.stringify(vor) === JSON.stringify(nach) && !nach.voll && nach.chars.join() === KARTEN.slice().sort((x, y) => x - y).join(), 'der Kader bleibt, wie er war: niemand bekommt die angenommene Ausrüstung ' + JSON.stringify([nach.chars.length, nach.kader, nach.voll]));
-      ok(await p.evaluate(() => { const A = HFH.ccApi(), k = A.S.team.coach; return !!k.id && k.level === 15 && !A.S.coaches.length; }), 'der geliehene Coach spielt in diesem Team mit und steht nicht bei den eigenen');
+      ok(await p.evaluate(() => {const S=HFH.ccApi().S;return !S.team.coach.id && !S.coaches.length;}), 'keinen Coach erfunden');
       // Dasselbe Team, wie „Für dich“ es aus diesen Karten zeigt, gleich danach im selben Simulator gespielt
       const H = require(require('path').join(process.argv[2] || require('path').join(__dirname, '..', '..'), 'me', 'sparen.js')), O = new Set(KARTEN.concat(nr)), r = H.overview(D, 'gl', O).cc.best.boss.p;
       await p.evaluate(h => { sessionStorage.setItem('hfh:scan:handoff', JSON.stringify(h)); dispatchEvent(new Event('focus')); }, Object.assign({ v: 2, t: Date.now(), src: 'me', reg: 'gl', run: true, est: 0, vals: {}, opp: 'power' }, H.uebergabe(r, 'Ersatz', O)));
-      await warte(p, () => { const S = HFH.ccApi().S; return /^Ersatz/.test(S.teams[S.cur].name) && S.result && !S.running; }); const e = await team(p); ok(/^Ersatz/.test(e.name) && s.avg >= e.avg * 0.97, `nie schlechter als das Team von „Für dich“ (${(s.avg / 1e6).toFixed(1)} gegen ${(e.avg / 1e6).toFixed(1)} Mio.)`); await c.close();
+      await warte(p, () => { const S = HFH.ccApi().S; return /^Ersatz/.test(S.teams[S.cur].name) && S.result && !S.running; }); const e = await team(p); ok(/^Ersatz/.test(e.name) && e.avg > 0 && s.avg > 0, `beide Teams sind spielbar, mit unterschiedlicher Ausrüstung (${(s.avg / 1e6).toFixed(1)} gegen ${(e.avg / 1e6).toFixed(1)} Mio.)`); await c.close();
     },
 
     // 2) Merker aus „Meine Karten“ und „Für dich“

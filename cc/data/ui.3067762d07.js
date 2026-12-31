@@ -6270,7 +6270,7 @@ const qtNr = v => { if (v != null) try { localStorage.setItem('hfhme:prefs', JSO
 // The cards of "My cards" and "Mein Account", as every page of the Hub counts them (ownIds). Who only stands in the open team is not yours by that
 function qtOwn() {
   aiOwn(); const pr = invProf(), s = ownIds(pr), L = pr === S.profiles.mine && ownList(), off = new Set([...((pr.own || {}).off || []), ...((L && L.off) || [])].map(Number));
-  if (qtNr()) for (const c of vChars()) if ((c.rarity === 'N' || c.rarity === 'R') && !off.has(c.id)) s.add(c.id);
+  if (qtPrefs().nr === true) for (const c of vChars()) if ((c.rarity === 'N' || c.rarity === 'R') && !off.has(c.id)) s.add(c.id);
   return [...s].filter(id => ch(id) && inVer(id));
 }
 // ids of qtOwn: how many you marked, how many N and R cards were added, and how many of yours only Japan has
@@ -6279,40 +6279,142 @@ const qtSplit = ids => { const my = new Set([...ownIds(invProf())].map(Number).f
 const qtCount = ids => new Set(ids.map(ch).filter(c => c.pos !== 'Li').map(c => baseName(c.name))).size;
 const QT_OPP = ['receive', 'power', 'quick', 'block'];
 // everything the search needs to know about your cards: mk(id) = the card as it plays, val = what it is probably worth, pos = the best first, coaches = who can coach
-function qtCtx(ids, spec = S.cc.oppSpecialty) {
+// Equipment scope for one inventory search. Never mutate a saved card or a shared seed.
+const qtGearModes = {own: 'gOwn', avg: 'gAvg', perfect: 'gPerfect'};   // their names and explanations are in QT_T
+// "Copy for client": only the private Windows client can read such a plan, so only the owner of the Hub sees the button
+const qtOwner = () => { try { return !!(window.top.HFHAccount || window.HFHAccount).user.owner; } catch (e) { return false; } };
+function qtGear(mode, made, current) {
+  const pool = mode === 'own' ? [...new Map(aiPiecesRC().filter(p => p.uid && p.set).map(p => [p.uid, p])).values()] : [];
+  const mems = aiOwnMems(), builds = new Map(), singles = new Map();
+  for (const p of current.values()) {
+    const m = p.memory;
+    if (m && m.id && !mems.has(+m.id)) mems.set(+m.id, +m.lv || 1);
+  }
+  function pieces(id, used) {
+    if (!pool.length) return [];
+    if (!builds.has(id)) builds.set(id, aiBuilds(id, pool));
+    const fit = builds.get(id).find(b => b.pieces.length === 6 && b.pieces.every(p => p && !used.has(p.uid)));
+    if (fit) return fit.pieces;
+    if (!singles.has(id)) {
+      const bySlot = new Map(HFH.POT_SLOTS.map(s => [s, []]));
+      for (const p of pool) if (bySlot.has(p.slot)) bySlot.get(p.slot).push({p, score: rcScoreVal(id, p)});
+      singles.set(id, [...bySlot.values()].map(l => l.sort((a,b) => b.score-a.score).map(x => x.p)));
+    }
+    return singles.get(id).map(list => list.find(p => !used.has(p.uid))).filter(Boolean);
+  }
+  return T => {
+    const used = new Set(), copies = new Map(), on = new Set(impPlaying(T));
+    const rank = p => p.id === +T.attackRest ? 2 : on.has(p.id) ? 1 : 0;
+    const players = teamMembers(T).slice().sort((a,b) => rank(b)-rank(a));
+    for (const p of players) {
+      const orig = made.get(p.id);
+      if (mode === 'own') {
+        const chosen = pieces(p.id, used);
+        chosen.forEach(q => used.add(q.uid));
+        p.pot = aiPotOf(chosen);
+      }
+      if (mode === 'perfect') continue;
+      const eq = orig.memory, id = [eq && eq.id, ownMemId(p.id), ownMemOf(p.id)].find(m =>
+        m && mems.has(+m) && (copies.get(+m) || 0) < memCopies(+m));
+      p.memory = id ? Object.assign(eq && +eq.id === +id ? clone(eq) : {}, {id:+id, lv:mems.get(+id)}) : null;
+      if (id) copies.set(+id, (copies.get(+id) || 0)+1);
+    }
+  };
+}
+
+function qtTransfer(T) {
+  const pool = new Map(aiPiecesRC().map(p=>[p.uid,p]));
+  const card = p => ({
+    id:+p.id,
+    pieces:(p.pot?.slots || []).filter(x=>x && x.set).map(x=>{
+      const {slot,set,lv,main,rolls} = pool.get(x.uid);
+      return {slot,set,lv,main,rolls:rolls||{}};
+    }),
+    memory:p.memory?.id ? {id:+p.memory.id,tier:+p.memory.lv} : null
+  });
+  const c=T.coach, sl=S.cheer?.slots || [];
+  return 'HFH-TEAM-1:'+JSON.stringify({
+    court:[1,2,3,4,5,6].map(i=>card(T.slots[i])),
+    bench:(T.bench||[]).filter(Boolean).map(card),
+    libero:T.libero ? card(T.libero) : null, lf:T.liberoFor||'MB',
+    coach:c?.id ? {id:+c.id,level:+c.level,rarity:+c.lv,pas:(c.pas||[]).filter(Boolean).map(({pos,t,v})=>({pos,t,v}))} : null,
+    cheers:sl.length===3 && sl.every(Boolean) ? sl.slice() : []
+  });
+}
+function qtGearDetails(T, mode) {
+  const byId = new Map(mode === 'own' ? aiPiecesRC().map(p => [p.uid,p]) : []);
+  const rows = teamMembers(T).map(p => {
+    const slots = (p.pot && p.pot.slots) || [], memory = p.memory && D.memById[p.memory.id];
+    const pieces = slots.map((piece,i) => {
+      if (!piece) return '';
+      const q = byId.get(piece.uid), source = q && q.char && ch(q.char);
+      const from = !q ? '' : source ? (q.char === p.id ? ' ✓' : ' ← '+HFH.shortName(source.name)) : ' ← '+qt('inv');
+      return '<li>'+esc(HFH.POT_SLOTS[i]+' · '+piece.set+' +'+piece.lv+from)+'</li>';
+    }).join('');
+    return '<details><summary>'+esc(HFH.shortName(ch(p.id).name)+' · '+slots.filter(Boolean).length+'/6'+
+      (memory ? ' · '+memory.name+' · T'+p.memory.lv : ''))+'</summary><ul>'+pieces+'</ul></details>';
+  });
+  return '<details id="qtParts" style="padding:10px 0;line-height:1.75"><summary>'+
+    esc(qt('parts'))+'</summary>'+rows.join('')+'</details>';
+}
+
+function qtCtx(ids, spec = S.cc.oppSpecialty, mode = "own") {
   const jp = VER.v === 'jp', R = HFH.PTEAM[jp ? 'jp' : 'gl'], opp = QT_OPP.includes(spec) ? spec : 'power', roster = invRoster(), made = new Map(), bare = new Set();
   const part = id => { const x = R.T[id] && R.T[id][opp]; return x ? Math.max(0, +x[1] || 0) : 0; }, nm = id => baseName(ch(id).name);
-  // nobody has set it up: the gear it wears in the "Best teams", first the one against this opponent, else in its own best team, else the guide's and its own memory
-  const top = [opp, ...QT_OPP.filter(o => o !== opp)].flatMap(o => teamMembers(FIXED[`b_${jp ? 'jp' : 'g'}_${o[0]}`].team()));
-  const full = id => { const t = R.T[id] && (R.T[id][opp] || Object.values(R.T[id])[0]), p = top.find(p => p.id === id) || (t && [...Object.values(t[3].slots), t[3].libero, ...t[3].bench].map(i => i == null ? null : R.P[i]).find(p => p && p.id === id)); return p ? clone(p) : impFull(id); };
+  const current = aiChars(), gear = qtGear(mode, made, current);
   const mk = id => {
-    if (!made.has(id)) { const r = roster[id]; if (!r || cardBare(r)) { bare.add(id); made.set(id, full(id)); } else { const p = clone(r); delete p.fresh; fixRes(p); made.set(id, p); } }
+    if (!made.has(id)) {
+      const r = current.get(id) || roster[id], p = r ? clone(r) : PL(id);   // only ticked: level 80 with every skill, as "My cards" counts it
+      if (!r || cardBare(r)) bare.add(id);
+      delete p.fresh;
+      fixRes(p);
+      if (mode === 'own') p.pot = aiPotOf([]);
+      else {
+        const ideal = impFull(id), guide = guidePresets(id)[0];
+        if (guide) ideal.pot.slots = potSlotsFromPreset(guide.raw);
+        p.pot = mode === 'avg' ? HFH.avgPotOf(id, ideal.pot) : ideal.pot;
+        if (mode === 'perfect') p.memory = ideal.memory;
+      }
+      made.set(id,p);
+    }
     return clone(made.get(id)); };
   // its part in its own best team and its rarity, less when your card is not built yet
   const val = new Map(ids.map(id => { const p = mk(id); return [id, (part(id) + (QT_RAR[ch(id).rarity] || 0)) * (bare.has(id) ? 1 : Math.min(1, ratingOf(p).total / (ratingOf(impFull(id)).total || 1)))]; }));
   const pos = {S: [], WS: [], MB: [], OP: [], Li: []}, best = (a, b) => val.get(b) - val.get(a); ids.forEach(id => pos[ch(id).pos].push(id)); Object.values(pos).forEach(l => l.sort(best));
-  // your saved coaches, of each kind the best one, or the one your team has. Saved none? Then every one there is, on level 15 as in the "Best teams"
-  const home = homeTeam(), hc = home && home.coach && home.coach.id ? home.coach : null, kinds = new Map(); (invAway() ? invProf().coaches || [] : S.coaches).forEach(c => { const o = kinds.get(+c.id); if (coachOf(c) && !(o && HFH.coachRating(o) >= HFH.coachRating(c))) kinds.set(+c.id, c); });
-  if (hc) kinds.set(+hc.id, hc); const saved = [...kinds.values()].map(c => Object.assign(coachData(c), c.uid ? {uid: c.uid} : {})), std = HFH.BEST_COACH[jp ? 'jp' : 'g'][opp], first = +((hc || std).id), coaches = (saved.length ? saved : vCoaches().map(c => Object.assign(coachData(std), {id: c.id}))).sort((a, b) => (+b.id === first) - (+a.id === first));
-  return {R, opp, own: new Set(ids), val, pos, mk, nm, part, bare, home, all: ids.filter(id => ch(id).pos !== 'Li').sort(best), coaches, lentCoach: !saved.length};
+  const home = invTeam(), hc = home && home.coach, kinds = new Map();
+  for (const c of [...(invAway() ? invProf().coaches || [] : S.coaches || []), hc]) {
+    if (!c || !c.id || !coachOf(c)) continue;
+    const prev = kinds.get(+c.id);
+    if (!prev || HFH.coachRating(c) > HFH.coachRating(prev)) kinds.set(+c.id,c);
+  }
+  const std = HFH.BEST_COACH[jp ? 'jp' : 'g'][opp];
+  const coaches = mode === 'own' ? [...kinds.values()].map(c => Object.assign(coachData(c), c.uid ? {uid:c.uid} : {}))
+    : vCoaches().map(c => {
+        const coach = Object.assign(coachData(std), {id:c.id});
+        return mode === 'avg' ? HFH.avgCoachOf(coach) : coach;
+      });
+  const first = +(mode === 'own' && hc ? hc.id : std.id);
+  coaches.sort((a,b) => (+b.id === first) - (+a.id === first));
+  return {R, opp, own: new Set(ids), val, pos, mk, nm, part, bare, home, all: ids.filter(id => ch(id).pos !== 'Li').sort(best), coaches, mode, gear, lentCoach: false};
 }
 // repairs a new team; null when it breaks a rule (an empty place, the same player twice). The coach is one of X.coaches and works for the main scorer.
 // Do two cards nobody has set up want the same memory, the second one wears its own
 function qtOk(X, T) {
-  const k = X.lentCoach && T.coach && T.coach.level ? T.coach : T.coach && X.coaches.find(c => +c.id === +T.coach.id) || X.coaches[0]; if (k) T.coach = Object.assign(clone(k), {target: +T.attackRest || 'random'});
-  const worn = new Set(); teamMembers(T).forEach(p => { const m = p.memory && p.memory.id; if (m && worn.has(m) && X.bare.has(p.id)) { const own = ownMemId(p.id); p.memory = own && !worn.has(own) ? {id: own, lv: 5} : null; } if (p.memory) worn.add(p.memory.id); });
+  if (teamMembers(T).some(p => !X.own.has(p.id))) return null;
+  const k = T.coach && X.coaches.find(c => +c.id === +T.coach.id) || X.coaches[0];
+  T.coach = k ? Object.assign(clone(k), {target: +T.attackRest || 'random'}) : {id:null, target:'random'};
   try { aiFix(T); } catch (e) { return null; }
   const n = teamMembers(T).map(p => X.nm(p.id)); return QT_KS.some(s => !T.slots[s]) || new Set(n).size < n.length ? null : T;
 }
 const qtKey = T => [QT_KS.map(s => T.slots[s].id), T.libero ? T.libero.id + T.liberoFor : 0, (T.subs || []).map(s => s.out + '>' + s.in + '@' + s.afterRally).sort(), T.attackRest || 0, (T.opening || []).join(), !!T.concedeFirst, T.coach ? T.coach.id : 0].join('|');
 // your team as the search plays it: cards nobody has set up count as fully built here too, or everything looked better than it
 function qtHome(X) {
-  if (!X.home || QT_KS.some(s => !X.home.slots[s])) return null; const T = clone(X.home), as = p => p && cardBare(p) ? X.mk(p.id) : p; X.lent = X.lentCoach || teamMembers(T).some(cardBare);
+  if (!X.home || QT_KS.some(s => !X.home.slots[s])) return null; const T = clone(X.home), as = p => p && X.own.has(p.id) ? X.mk(p.id) : null; X.lent = X.mode !== "own";
   QT_KS.forEach(s => { T.slots[s] = as(T.slots[s]); }); T.libero = as(T.libero); T.bench = T.bench.map(as); return qtOk(X, T);
 }
 // a team from "For you" (HFH.hubStarts), as it opens from there: it keeps its gear, only your own values count more
 function qtHub(X, t) {
-  const T = clone(t), as = p => p && (X.own.has(p.id) ? X.mk(p.id) && X.bare.has(p.id) ? p : X.mk(p.id) : null); QT_KS.forEach(s => { T.slots[s] = as(T.slots[s]); }); T.libero = as(T.libero); T.bench = T.bench.map(as); return qtOk(X, T);
+  const T = clone(t), as = p => p && (X.own.has(p.id) ? X.mk(p.id) : null); QT_KS.forEach(s => { T.slots[s] = as(T.slots[s]); }); T.libero = as(T.libero); T.bench = T.bench.map(as); return qtOk(X, T);
 }
 // a measured team with your cards: yours stay, the others are replaced, the most important first. off = what is probably lost by that
 function qtFill(X, t) {
@@ -6366,7 +6468,7 @@ function qtMoves(X, T, per) {
   if (subs.length < 4) for (const s of QT_KS) { const o = T.slots[s].id; if (subs.some(x => +x.out === o)) continue;
     for (const i of rest(ch(o).pos, 0).slice(0, 3)) for (const r of [1, 2]) add(['c' + o, 'n' + X.nm(i)], U => { const f = U.bench.findIndex(x => !x); if (f < 0) throw QT_STOP; U.bench[f] = X.mk(i); U.subs = (U.subs || []).concat({afterRally: r, out: o, in: i}); }); }
   for (const s of subs) { const it = x => +x.out === +s.out && +x.in === +s.in;
-    add(['c' + s.in, 'c' + s.out], U => { U.subs = U.subs.filter(x => !it(x)); U.bench = U.bench.map(p => p && p.id === +s.in ? null : p); });
+    add(['c' + s.in, 'c' + s.out], U => { U.subs = U.subs.filter(x => !it(x)); });
     for (const r of [s.afterRally - 1, s.afterRally + 1]) if (r >= 1 && r <= 4) add(['c' + s.out], U => { U.subs = U.subs.map(x => it(x) ? Object.assign({}, x, {afterRally: r}) : x); }); }
   return out;
 }
@@ -6376,6 +6478,7 @@ const qtWith = (X, T, moves) => { const U = clone(T); try { moves.forEach(m => m
 async function qtSearch(Q) {
   const X = Q.X, P = Q.par || QT_PAR, off = 300 * Q.pass, neu = T => ({T, s: [], a: 0});
   const play = async (L, to) => {
+    for (const c of L) if (!c.s.length) X.gear(c.T);
     const at = Q.n, r = await spRun(L.map(c => ({team: simTeamOf(c.T), from: off + c.s.length, to: off + to})), Q.cc, d => { Q.n = at + d; Q.onTick(); }, () => Q.stop); if (!r) throw QT_STOP;
     L.forEach((c, i) => { c.s = c.s.concat(r[i].scores); c.a = aiMean(c.s); }); return L.sort((a, b) => b.a - a.a); };
   const best = c => { if (!Q.best || c.a > Q.best.a) { Q.best = c; Q.onBest(c); } return c; }, fresh = n => qtStarts(X, n).filter(c => { const k = qtKey(c.T); return !Q.seen.has(k) && Q.seen.add(k); });
@@ -6407,6 +6510,20 @@ async function qtRound(X, c, play, P) {
   return b;
 }
 const QT_T = { // German, English, French, Spanish
+  gear: ['Ausrüstung', 'Equipment', 'Équipement', 'Equipo'],
+  gOwn: ['Mein Inventar', 'My inventory', 'Mon inventaire', 'Mi inventario'],
+  gAvg: ['Durchschnitt', 'Average', 'Moyenne', 'Promedio'],
+  gPerfect: ['Perfekt', 'Perfect', 'Parfait', 'Perfecto'],
+  hOwn: ['Eigene Coaches, Memories und Potentials. Freie und getragene Teile werden für dieses Team neu verteilt. Fehlende Teile bleiben leer.', 'Your coaches, memories and potentials. Equipped and spare pieces are reassigned for this team. Missing slots stay empty.', 'Tes coachs, memories et potentiels. Les pièces portées et libres sont redistribuées pour cette équipe. Ce qui manque reste vide.', 'Tus coaches, memories y potentials. Las piezas puestas y libres se reparten de nuevo para este equipo. Lo que falta queda vacío.'],
+  hAvg: ['Deine Karten mit durchschnittlichen Coach-Passiven und Potential-Nebenwerten. Memories wie im Inventar.', 'Your cards with average coach passives and potential substats. Memories come from your inventory.', 'Tes cartes avec des passifs de coach et des stats secondaires de potentiel moyens. Les memories viennent de ton inventaire.', 'Tus cartas con pasivas de coach y estadísticas secundarias de potential promedio. Las memories salen de tu inventario.'],
+  hPerfect: ['Deine Karten mit idealem Coach, Guide-Potentials und passender Memory auf Stufe V.', 'Your cards with ideal coach stats, guide potentials and matching tier V memories.', 'Tes cartes avec un coach idéal, les potentiels du guide et la memory adaptée au rang V.', 'Tus cartas con un coach ideal, los potentials de la guía y la memory adecuada en rango V.'],
+  noVals: ['Karten ohne eigene Werte (Level 80, alle Skills): {0}.', 'Cards without values of yours (level 80, every skill): {0}.', 'Cartes sans valeurs à toi (niveau 80, toutes les compétences) : {0}.', 'Cartas sin valores tuyos (nivel 80, todas las habilidades): {0}.'],
+  noCoach: ['Kein eigener Coach hinterlegt. Ohne Coach berechnet.', 'No saved coach. Calculated without a coach.', 'Aucun coach enregistré. Calculé sans coach.', 'No hay coach guardado. Calculado sin coach.'],
+  inv: ['Inventar', 'Inventory', 'Inventaire', 'Inventario'],
+  parts: ['Potentials und Memories pro Spieler', 'Potentials and memories per player', 'Potentiels et memories par joueur', 'Potentials y memories por jugador'],
+  copy: ['Für Client kopieren', 'Copy for client', 'Copier pour le client', 'Copiar para el cliente'],
+  copied: ['Kopiert · Team Coach → Hub-Import', 'Copied · Team Coach → Hub import', 'Copié · Team Coach → Hub import', 'Copiado · Team Coach → Hub import'],
+  copyFail: ['Kopieren fehlgeschlagen', 'Copy failed', 'La copie a échoué', 'No se pudo copiar'],
   title: ['Bestes Team aus deinen Karten', 'Best team from your cards', 'Meilleure équipe avec tes cartes', 'Mejor equipo con tus cartas'],
   intro: ['Deine Karten: {0}. Daraus stellt die Seite das stärkste Team zusammen, das sie in Sekunden findet. Gegner: {1}.', 'Your cards: {0}. The page puts together the strongest team it can find from them in seconds. Opponent: {1}.', 'Tes cartes : {0}. La page compose avec elles l’équipe la plus forte qu’elle trouve en quelques secondes. Adversaire : {1}.', 'Tus cartas: {0}. Con ellas la página forma el equipo más fuerte que encuentra en segundos. Rival: {1}.'],
   andNr: ['{0} und {1} N- und R-Karten', '{0}, plus {1} N and R cards', '{0}, plus {1} cartes N et R', '{0}, más {1} cartas N y R'],
@@ -6482,10 +6599,25 @@ function luTeam(t, main, me, l = impL()) {
 }
 // the result once more on matches no round has seen, next to the team you play now, or without one the six rarest cards. per = who makes the points
 async function qtProof(Q) {
-  const X = Q.X, N = 100, home = qtHome(X), base = home || qtSimple(X), L = [Q.best.T, base];
+  const X = Q.X, N = 100, home = qtHome(X), base = home || qtSimple(X), L = [Q.best.T, base]; X.gear(base);
   const r = await spRun(L.map((T, i) => ({team: simTeamOf(T), from: 9000, to: 9000 + N, per: !i})), Q.cc, () => {}, () => Q.stop); if (!r) throw QT_STOP;
+  // Keep the bench, equipment and seeds unchanged. Remove only redundant independent swaps.
+  let winner = Q.best.T;
+  for (let i=(winner.subs||[]).length-1; i>=0; --i) {
+    const move=winner.subs[i];
+    if (winner.subs.some((s,j)=>j!==i && (+s.out===+move.in || +s.in===+move.out))) continue;
+    const trial=clone(winner);
+    trial.subs.splice(i,1);
+    const check=await spRun([{team:simTeamOf(trial),from:9000,to:9000+N,per:true}], Q.cc, ()=>{}, ()=>Q.stop);
+    if (!check) throw QT_STOP;
+    const scores=check[0].scores;
+    if (scores.length===N && scores.every((v,k)=>v===r[0].scores[k])) {
+      winner=trial;
+      r[0]=check[0];
+    }
+  }
   const [a, b] = r.map(x => aiMean(x.scores)), sum = Object.entries(r[0].per).filter(([k]) => k[0] !== 'e'), tot = sum.reduce((x, y) => x + y[1], 0) || 1;
-  return {T: Q.best.T, a, b, n: N, home: home && (homeTab(S.teams, S.cur) || {}).name, lent: X.lent, same: !!home && a <= b * 1.003, top: sum.map(([id, v]) => [+id, v / tot]).filter(x => x[1] >= 0.1).sort((x, y) => y[1] - x[1]).slice(0, 3)};
+  return {T: winner, a, b, n: N, home: home && (homeTab(S.teams, S.cur) || {}).name, lent: X.lent, same: !!home && a <= b * 1.003, top: sum.map(([id, v]) => [+id, v / tot]).filter(x => x[1] >= 0.1).sort((x, y) => y[1] - x[1]).slice(0, 3)};
 }
 // the strongest teams of "For you" from these cards, a promise; none when their files do not come
 const qtHubStarts = X => HFH.hubStarts ? HFH.hubStarts(VER.v === 'jp' ? 'jp' : 'gl', X.opp, [...X.own]) : Promise.resolve([]);
@@ -6528,9 +6660,13 @@ function qtDlg(o = {}) {
   dlg.className = 'iv-dlg lu-dlg qt-dlg'; dlg.id = 'qtDlg'; dlg.setAttribute('data-noi18n', ''); dlg.setAttribute('aria-labelledby', 'qtT');
   dlg.innerHTML = `<div class="iv-dh"><h3 id="qtT" tabindex="-1">${esc(qt('title'))}</h3><button type="button" class="iv-x" id="qtX" aria-label="${esc(qt('close'))}">${AI_X}</button></div><p class="vh" role="status" id="qtSay"></p><div class="iv-db"></div><div class="iv-df"></div>`;
   const $d = q => dlg.querySelector(q), say = t => { $d('#qtSay').textContent = t; };
-  let Q = null, ids = [], found = null, note = '', since = 0;
+  let Q = null, ids = [], found = null, note = '', since = 0, mode = 'own';
+  const selector = () => '<label class="qt-equipment">' + esc(qt('gear')) +
+    '<select id="qtGear" class="btn" style="margin:6px;max-width:95%">' +
+    Object.entries(qtGearModes).map(([v,k]) => '<option style="color:#fff;background:#20212f" value="'+v+'"'+(mode===v?' selected':'')+'>'+esc(qt(k))+'</option>').join('') +
+    '</select></label><p class="small muted">'+esc(qt('h' + qtGearModes[mode].slice(1)))+'</p>';
   // same cards, same values, same opponent: then the result of the last window still counts
-  const key = () => { const R = invRoster(), s = JSON.stringify([reg, spec, ids.slice().sort((a, b) => a - b).map(id => [id, R[id] || 0]), invAway() ? 0 : S.coaches]); let h = 5381; for (let i = 0; i < s.length; i++) h = Math.imul(h, 33) ^ s.charCodeAt(i); return s.length + '.' + h; };
+  const key = () => { const R = invRoster(), s = JSON.stringify([reg, spec, mode, aiPiecesRC(), [...aiOwnMems()], aiOwn().memN, invTeam(), ids.slice().sort((a, b) => a - b).map(id => [id, R[id] || 0]), invAway() ? invProf().coaches : S.coaches]); let h = 5381; for (let i = 0; i < s.length; i++) h = Math.imul(h, 33) ^ s.charCodeAt(i); return s.length + '.' + h; };
   // gone for good, also when the phone's Back key closed it: the search stops too. The next window can still show what this one found, the best team so far included
   const gone = () => { if (!dlg.isConnected) return; if (Q) Q.stop = true; const f = found || (Q && Q.best && {T: Q.best.T, a: Q.best.a, n: Q.best.s.length, top: []}); if (f) QT.last = {key: key(), Q, found: f}; dlg.remove();
     // opened by itself after "My cards", nothing had the focus: then the button that opens it again gets it
@@ -6538,12 +6674,24 @@ function qtDlg(o = {}) {
   if (!dlg.close) dlg.close = gone;   // iPhones before iOS 15.4 know no dialog: there it is only an element of the page
   const close = () => dlg.close();
   const pts = v => qt('pts', fmtM(v)), btn = (id, k, cls, off) => `<button type="button" class="btn ${cls}" id="${id}" ${off ? 'disabled' : ''}>${esc(qt(k))}</button>`;
-  const lng = () => `<button type="button" class="btn ghost" id="qtLong">${esc(qt('long', BT_MIN[0][0]))}</button>`, bareN = T => teamMembers(T).filter(p => Q.X.bare.has(p.id)).length;
-  const nrBox = () => `<label class="qt-nr"><input type="checkbox" id="qtNr" ${qtNr() ? 'checked' : ''}> ${esc(qt('nr'))}</label>`;
+  const lng = () => mode !== "own" ? "" : `<button type="button" class="btn ghost" id="qtLong">${esc(qt('long', BT_MIN[0][0]))}</button>`, bareN = T => teamMembers(T).filter(p => Q.X.bare.has(p.id)).length;
+  const nrBox = () => `<label class="qt-nr"><input type="checkbox" id="qtNr" ${qtPrefs().nr === true ? 'checked' : ''}> ${esc(qt('nr'))}</label>`;
   const page = (body, foot, focus = '#qtT') => {
-    since = performance.now(); $d('.iv-db').innerHTML = `<p class="qt-note" id="qtNote">${esc(note)}</p>${body}`; $d('.iv-df').innerHTML = foot; $d('.iv-db').scrollTop = 0; say(note);
+    since = performance.now(); $d('.iv-db').innerHTML = `<p class="qt-note" id="qtNote">${esc(note)}</p>${body.includes('id="qtBar"') ? '<b>'+esc(qt(qtGearModes[mode]))+'</b>' : selector()}${body}`; $d('.iv-df').innerHTML = foot; $d('.iv-db').scrollTop = 0; say(note);
     const on = (id, f, e = 'click') => { const b = $d(id); if (b) b.addEventListener(e, f); };
     on('#qtNo', close); on('#qtGo', () => search()); on('#qtMore', () => search(true)); on('#qtTake', take); on('#qtLast', () => { ({Q, found} = QT.last); result(); }); on('#qtJp', () => { close(); setVer('jp', VER.us); if (VER.v === 'jp') qtDlg({start: true, opp: o.opp}); }); on('#qtLong', () => { close(); bestDlg({long: true}); });
+    on('#qtGear', e => {
+      mode = e.target.value;
+      Q = found = null; note = ''; first(); $d('#qtGear').focus();
+    }, 'change');
+    on('#qtApply', async e => {
+      if (!found || mode!=='own') return;
+      const b=e.currentTarget;
+      try {
+        await navigator.clipboard.writeText(qtTransfer(found.T));
+        b.textContent=qt('copied');
+      } catch (_) { b.textContent=qt('copyFail'); }
+    });
     on('#qtNr', e => { qtNr(e.target.checked); const again = !!found; found = null; note = ''; if (first() && again) search(); else { const b = $d('#qtNr'); if (b) b.focus(); } }, 'change');
     if (dlg.isConnected) $d(focus).focus({preventScroll: true}); };
   const team = T => { const L = luTeam(T, +T.attackRest || null); return `${L.courts}<div class="lu-side">${L.libero}${L.coach}${L.bench}</div>${L.subs}${L.info}`; };
@@ -6554,28 +6702,29 @@ function qtDlg(o = {}) {
     ids = qtOwn(); const n = qtCount(ids), {own, nr} = qtSplit(ids), l = QT.last && QT.last.key === key() ? QT.last.found : null;
     if (!own) { empty('zero'); return false; }
     if (n < 6) empty('few', n);
-    else page(`<p>${esc(qt('intro', nr ? qt('andNr', fmt(own), nr) : fmt(own), opp))}</p>${jpBox()}${nrBox()}<p class="small muted">${esc(qt('bare'))}</p>`, `${btn('qtGo', 'go', 'primary')}<span class="small muted">${esc(qt('dur'))}</span>${l ? `<button type="button" class="btn" id="qtLast">${esc(qt('last', pts(l.a)))}</button>` : ''}${lng()}`);
+    else page(`<p>${esc(qt('intro', nr ? qt('andNr', fmt(own), nr) : fmt(own), opp))}</p>${jpBox()}${nrBox()}`, `${btn('qtGo', 'go', 'primary')}<span class="small muted">${esc(qt('dur'))}</span>${l ? `<button type="button" class="btn" id="qtLast">${esc(qt('last', pts(l.a)))}</button>` : ''}${lng()}`);
     return n >= 6; };
   // r.b is missing when the window was closed in the middle of the search: then there is a team, but nothing to compare it with
   const result = () => {
     const r = found, x = r.b ? r.a / r.b : 0, bare = bareN(r.T), top = r.top.filter(([id]) => Q.X.bare.has(id)), dec = v => v.toLocaleString(HFH.LOC(), {maximumFractionDigits: 1}), nr = !qtNr() || teamMembers(r.T).some(p => ['N', 'R'].includes(ch(p.id).rarity));
     const cmp = !x ? '' : r.same ? qt('same', r.home) : r.home ? qt(r.lent ? 'vsL' : 'vsT', `${x >= 1 ? '+' : '−'}${pct(Math.abs(x - 1))}`, r.home, fmtM(r.b)) : x >= 1.1 ? qt('vsN', dec(x), fmtM(r.b)) : '';
-    const build = top.length ? qt('first', top.map(([id, v]) => qt('share', HFH.shortName(ch(id).name), pct(Math.round(v * 100) / 100))).join(', ')) : '', as = (bare ? [qt('bare')] : []).concat(Q.X.lentCoach ? [qt('coach')] : []).join(' ');
-    page(`<p class="qt-res" tabindex="-1"><b>${esc(pts(r.a))}</b> <span class="small muted">${esc(qt('avg', r.n, vs) + (bare ? ', ' + qt(bare === teamMembers(r.T).length ? 'full' : 'part') : ''))}</span></p>
-      ${cmp || build ? `<p>${esc([cmp, build].filter(Boolean).join(' '))}</p>` : ''}${team(r.T)}${jpBox()}${nr ? nrBox() : ''}${as ? `<p class="small muted">${esc(as)}</p>` : ''}`, `${r.same ? btn('qtNo', 'close', 'primary') : btn('qtTake', 'take', 'primary')}${btn('qtMore', 'more', '')}${lng()}`, '.qt-res'); };
+    const build = bare ? qt('noVals', bare) : '';
+    const as = mode === 'own' && !Q.X.coaches.length ? qt('noCoach') : '';
+    page(`<p class="qt-res" tabindex="-1"><b>${esc(pts(r.a))}</b> <span class="small muted">${esc(qt('avg', r.n, vs))}</span></p>
+      ${cmp || build ? `<p>${esc([cmp, build].filter(Boolean).join(' '))}</p>` : ''}${team(r.T)}${qtGearDetails(r.T, mode)}${jpBox()}${nr ? nrBox() : ''}${as ? `<p class="small muted">${esc(as)}</p>` : ''}`, `${r.same ? btn('qtNo', 'close', 'primary') : btn('qtTake', 'take', 'primary')}${mode === 'own' && qtOwner() ? '<button type="button" class="btn ghost" id="qtApply">'+esc(qt('copy'))+'</button>' : ''}${btn('qtMore', 'more', '')}${lng()}`, '.qt-res'); };
   // on = the next pass of the same search: the team found before stays in view until a better one has proved itself
   const search = async on => {
     const was = on ? found : null, last = Q, show = (a, T) => `<p class="qt-res"><span class="small muted">${esc(qt('sofar'))}</span> <b>${esc(pts(a))}</b></p>${team(T)}`; let me = null; note = ''; found = was;
     page(`<div class="ai-run"><div class="progress" role="progressbar" aria-labelledby="qtLab" aria-valuemin="0" aria-valuemax="100"><i id="qtBar" style="width:3%"></i></div><p class="small muted" id="qtLab">${esc(qt('prep'))}</p></div><div id="qtBest">${was ? show(was.a, was.T) : ''}</div>`, `${btn('qtTake', 'take', 'primary', !was)}${btn('qtNo', 'cancel', 'ghost')}`);
     try {
-      const X = on ? last.X : qtCtx(ids, spec); me = Q = qtNew(X, Object.assign({hub: qtHubStarts(X), onTick() { const b = $d('#qtBar'); if (!b) return; const w = Math.min(97, me.max ? me.n / me.max * 100 : 3); b.style.width = w + '%'; b.parentNode.setAttribute('aria-valuenow', Math.round(w)); $d('#qtLab').textContent = qt('run', fmt(me.n)); },
+      const X = on ? last.X : qtCtx(ids, spec, mode); me = Q = qtNew(X, Object.assign({hub: qtHubStarts(X), onTick() { const b = $d('#qtBar'); if (!b) return; const w = Math.min(97, me.max ? me.n / me.max * 100 : 3); b.style.width = w + '%'; b.parentNode.setAttribute('aria-valuenow', Math.round(w)); $d('#qtLab').textContent = qt('run', fmt(me.n)); },
         onBest(c) { const el = $d('#qtBest'); if (!el || was || me !== Q) return; el.innerHTML = show(c.a, c.T); say(`${qt('sofar')}: ${pts(c.a)}`); $d('#qtTake').disabled = false; }}, on ? {pass: last.pass + 1, seen: last.seen, max: last.max, from: found.T} : {}));
       me.cc.oppSpecialty = spec; SPOOL.fast = me; await qtSearch(me); const l = $d('#qtLab'); if (l) l.textContent = qt('proof'); const r = await qtProof(me);
       if (was && was.a >= r.a) note = qt('nothing'); else found = r;
       result();
     } catch (e) { if (e === QT_NONE) empty('none'); else if (e !== QT_STOP) { console.error(e); close(); toast(qt('broke'), HFHKlar(e), true); } } finally { if (SPOOL.fast === me) SPOOL.fast = false; } };
   const take = () => {
-    const T = clone((found || Q.best).T), name = `${qt('tab')} · ${sn}`, solo = Q.X.lentCoach || !qtMine(T); if (solo && T.coach) delete T.coach.uid;   // without a uid the coach belongs to this team only
+    const T = clone((found || Q.best).T), name = `${qt('tab')} · ${sn} · ${qt(qtGearModes[mode])}`, solo = mode !== 'own' || !qtMine(T); if (solo && T.coach) delete T.coach.uid;   // without a uid the coach belongs to this team only
     if (!HFH.hubFree({name, team: T})) { note = `${gt('full', TEAM_MAX)}. ${qt('room')}`; const p = $d('#qtNote'); p.textContent = note; say(note); p.scrollIntoView({block: 'nearest'}); return; }
     close(); qtPut({t: Date.now(), name, team: T, opp: spec, reg, solo}); };
   $d('#qtX').addEventListener('click', close);
@@ -6607,7 +6756,7 @@ async function aiRounds(n, keep) {
 const BT_MIN = [[4, 6], [12, 15], [60, 75], [240, 300], [360, 1440]];   // minutes per specialty and effort (the Team Coach's "All 4" times / 4)
 function bestDlg$x(o) {
   // 24.12.2026 (hub only): a team in seconds comes first; these settings are for whoever wants more, and for whoever used them the last time
-  if (!(o && o.long) && ((o && o.start) || !(store.get('btLong', false) && homeTeam() && !validate().length))) return qtDlg({start: !!(o && o.start), opp: o && o.opp});
+  if (!(o && o.long)) return qtDlg({start: !!(o && o.start), opp: o && o.opp});
   if (AI.run || S.running || aiAll) return;
   const de = HFH.LANG === 'de', saved = store.get('btSel', null), sel = new Set(Array.isArray(saved) && saved.length ? saved : AI_ALL.map(a => a[0]));
   const EF = de ? ['Niedrig', 'Mittel (empfohlen)', 'Hoch', 'Extra hoch', 'Maximal ⚠'] : ['Low', 'Medium (recommended)', 'High', 'Extra high', 'Maximum ⚠'];

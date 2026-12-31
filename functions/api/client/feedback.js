@@ -8,6 +8,10 @@
 //   GET  /api/client/feedback?mine=1   eigene Vorschläge mit Status (nur mit Token)
 //   GET  /api/client/feedback?who=1    {admin} – darf dieses Konto die Liste sehen?
 //   GET  /api/client/feedback[?status=new|read|done]   alle Vorschläge (nur Emder: Token oder Hub-Sitzung)
+//   POST /api/client/feedback mit {report?, shot?}: Knopf „An Emder senden?“ des Clients nach einer fehlgeschlagenen Automatik
+//        (31.12.2026). report = Bericht als Text ohne Namen, shot = Bild vom Spiel (JPEG, base64). Beides liegt FILE_DAYS Tage,
+//        höchstens FILE_MAX Stück, in client_feedback_file.
+//   GET  /api/client/feedback?file=<id>   {report, shot} dazu (nur Emder)
 //   POST /api/client/feedback {op:"status", id, status, note?} / {op:"delete", id}   (nur Emder)
 //   POST /api/client/feedback mit  Authorization: Bot <Discord-Bot-Token>  (oder Bearer <HFH_BOT_KEY>): Knopf "Wrong?" unter
 //        Antworten des HFH-Discord-Bots (15.12.2026). Geprüft wie /api/bot (chat-api/bot.js);
@@ -22,14 +26,19 @@ import { take, anon } from "../../../chat-api/limit.js";
 import { tokenUser, sessionUid, isAdmin, fromHere } from "../../../chat-api/token.js";
 import { tables } from "../../../chat-api/once.js";
 import { readJson } from "../../../chat-api/body.js";
+import { hasRoom } from "../../../chat-api/room.js";
 const KINDS = new Set(["idea", "bug", "other"]), STATUS = new Set(["new", "read", "done"]);
-const MAX_TEXT = 2000, MIN_TEXT = 5, DAY_ANON = 5, DAY_USER = 20, DAY_BOT = 200, LIST_MAX = 500, MAX_BODY = 200e3, DAY = 864e5;
+const MAX_TEXT = 2000, MIN_TEXT = 5, DAY_ANON = 5, DAY_USER = 20, DAY_BOT = 200, LIST_MAX = 500, MAX_BODY = 500e3, DAY = 864e5;
+const FILE_DAYS = 30, FILE_MAX = 300, MAX_REPORT = 20000, MAX_SHOT = 320000;
+const SHOT = /^\/9j\/[A-Za-z0-9+/]+={0,2}$/;   // ein JPEG als base64
 const SCHEMA = [
   `CREATE TABLE IF NOT EXISTS client_feedback (id INTEGER PRIMARY KEY AUTOINCREMENT, at INTEGER NOT NULL, kind TEXT, text TEXT NOT NULL,
      page TEXT, version TEXT, lang TEXT, uid TEXT, name TEXT, src TEXT, status TEXT NOT NULL DEFAULT 'new', note TEXT)`,
   `CREATE INDEX IF NOT EXISTS client_feedback_at ON client_feedback(at)`,
   `CREATE INDEX IF NOT EXISTS client_feedback_src ON client_feedback(src, at)`,
-  `CREATE INDEX IF NOT EXISTS client_feedback_uid ON client_feedback(uid, at)`
+  `CREATE INDEX IF NOT EXISTS client_feedback_uid ON client_feedback(uid, at)`,
+  `CREATE TABLE IF NOT EXISTS client_feedback_file (id INTEGER PRIMARY KEY, at INTEGER NOT NULL, report TEXT, shot TEXT)`,
+  `CREATE INDEX IF NOT EXISTS client_feedback_file_at ON client_feedback_file(at)`
 ];
 const ensure = tables(SCHEMA);
 const json = (d, s = 200) => new Response(JSON.stringify(d), { status: s, headers: { "content-type": "application/json; charset=utf-8", "cache-control": "no-store" } });
@@ -62,7 +71,9 @@ const scrub = s => {
 // <<<
 
 const row = r => ({ id: r.id, at: r.at, kind: r.kind, text: r.text, page: r.page || "", version: r.version || "", lang: r.lang || "",
-  name: r.name || "", status: r.status, note: r.note || "" });
+  name: r.name || "", status: r.status, note: r.note || "", ...(r.file ? { file: r.file } : {}) });
+// file: 1 = Bericht, 2 = Bericht und Bild (nur in der Liste für Emder)
+const FILE = `(SELECT CASE WHEN shot IS NULL THEN 1 ELSE 2 END FROM client_feedback_file x WHERE x.id = client_feedback.id) AS file`;
 
 export const SECOND = "https://fly-high-hub.emder.workers.dev";   // zweite Adresse des Hubs: schickt ihre Meldungen hierher und darf die Antwort lesen
 export async function onRequest({ request: req, env }) {
@@ -98,9 +109,13 @@ async function answer(req, env, db) {
       return json({ items: (r.results || []).map(row) });
     }
     if (!await emder()) return err("nur für Emder", 403);
+    if (url.searchParams.get("file")) {
+      const x = await db.prepare(`SELECT report, shot FROM client_feedback_file WHERE id = ?`).bind(Math.floor(+url.searchParams.get("file")) || 0).first();
+      return x ? json({ report: x.report || "", shot: x.shot || "" }) : err("unbekannt", 404);
+    }
     const st = url.searchParams.get("status");
     const [r, c] = await db.batch([
-      STATUS.has(st) ? db.prepare(`SELECT * FROM client_feedback WHERE status = ? ORDER BY at DESC LIMIT ?`).bind(st, LIST_MAX) : db.prepare(`SELECT * FROM client_feedback ORDER BY at DESC LIMIT ?`).bind(LIST_MAX),
+      STATUS.has(st) ? db.prepare(`SELECT *, ${FILE} FROM client_feedback WHERE status = ? ORDER BY at DESC LIMIT ?`).bind(st, LIST_MAX) : db.prepare(`SELECT *, ${FILE} FROM client_feedback ORDER BY at DESC LIMIT ?`).bind(LIST_MAX),
       db.prepare(`SELECT status, COUNT(*) AS n FROM client_feedback GROUP BY status`)]);
     const counts = { new: 0, read: 0, done: 0 }; (c.results || []).forEach(x => { counts[x.status] = x.n; });
     return json({ items: (r.results || []).map(row), counts });
@@ -118,7 +133,7 @@ async function answer(req, env, db) {
       return r.meta && r.meta.changes ? json({ ok: true }) : err("unbekannt", 404);
     }
     if (b.op === "delete") {
-      await db.prepare(`DELETE FROM client_feedback WHERE id = ?`).bind(id).run();
+      await db.batch([db.prepare(`DELETE FROM client_feedback_file WHERE id = ?`).bind(id), db.prepare(`DELETE FROM client_feedback WHERE id = ?`).bind(id)]);
       return json({ ok: true });
     }
     return err("unbekannte Aktion");
@@ -138,6 +153,21 @@ async function answer(req, env, db) {
         WHERE NOT EXISTS (SELECT 1 FROM client_feedback WHERE src = ?9 AND text = ?3 AND at >= ?10)`)
       .bind(now, kind, text, str(b.page, 40), str(b.version, 30), str(b.lang, 8), user ? user.id : null, bot ? "Discord bot" : user ? str(user.name, 60) : "", src, now - DAY), again]));
   const id = got.results[0].id;
-  if (put.meta.changes) return json({ ok: true, id });
+  if (put.meta.changes) return json({ ok: true, id, ...(bot ? {} : await attach(db, env, id, b, now)) });
   await t.back(); return json({ ok: true, id, dup: true });
+}
+// Bericht und Bild zu einer Meldung. Klappt das nicht (Datenbank voll), ist die Meldung selbst trotzdem da: {file: false}
+async function attach(db, env, id, b, now) {
+  const report = str(b.report, MAX_REPORT).replace(MAIL, "[email]") || null;
+  const shot = typeof b.shot === "string" && b.shot.length <= MAX_SHOT && SHOT.test(b.shot) ? b.shot : null;
+  if (!report && !shot) return {};
+  try {
+    if (!await hasRoom(db, env, (shot || "").length + (report || "").length)) return { file: false };
+    await db.batch([
+      db.prepare(`INSERT OR REPLACE INTO client_feedback_file (id, at, report, shot) VALUES (?, ?, ?, ?)`).bind(id, now, report, shot),
+      db.prepare(`DELETE FROM client_feedback_file WHERE at < ?`).bind(now - FILE_DAYS * DAY),
+      db.prepare(`DELETE FROM client_feedback_file WHERE id <= (SELECT id FROM client_feedback_file ORDER BY id DESC LIMIT 1 OFFSET ?)`).bind(FILE_MAX)
+    ]);
+    return { file: true };
+  } catch (e) { console.log("feedback file:", String(e && e.message || e).slice(0, 200)); return { file: false }; }
 }

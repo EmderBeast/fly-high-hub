@@ -40,6 +40,23 @@ for (let i = 0; i < 5; i++) await call(null, { text: "Idee Nummer " + i }, "", "
 ok((await call(null, { text: "Idee zu viel" }, "", "9.9.9.9")).s === 429, "ohne Anmeldung höchstens 5 am Tag");
 ok((await call(null, { text: "andere IP geht" }, "", "8.8.8.8")).s === 200, "andere IP eigener Zähler");
 ok((await call("boss", { op: "delete", id: bug.id })).s === 200 && (await call("u", null, "?mine=1")).j.items.length === 0, "löschen");
+// „An Emder senden?“: Bericht und Bild
+{
+  const jpg = "/9j/" + "A".repeat(400), r = await call("u", { text: "My list did not work: home screen not reached", kind: "bug", page: "mylist", report: "Bericht max@test.de", shot: jpg }, "", "7.7.7.7");
+  ok(r.s === 200 && r.j.file === true, "Bericht und Bild angenommen");
+  const item = (await call("boss")).j.items.find((x) => x.id === r.j.id);
+  ok(item && item.file === 2, "die Liste zeigt, dass Bericht und Bild dabei sind");
+  ok((await call("u", null, "?file=" + r.j.id)).s === 403 && (await call(null, null, "?file=" + r.j.id)).s === 403, "Bild und Bericht nur für Emder");
+  const f = (await call("boss", null, "?file=" + r.j.id)).j;
+  ok(f.shot === jpg && /\[email\]/.test(f.report), "Emder bekommt beides, E-Mail unkenntlich");
+  ok(!((await call("u", null, "?mine=1")).j.items[0] || {}).file, "beim Absender steht nichts davon");
+  const bad = await call(null, { text: "Falsches Bild dabei", report: "x", shot: "<script>" }, "", "7.7.7.8");
+  ok((await call("boss", null, "?file=" + bad.j.id)).j.shot === "", "was kein JPEG ist, fällt weg");
+  raw.prepare(`UPDATE client_feedback_file SET at = 0 WHERE id = ?`).run(r.j.id);
+  await call(null, { text: "Noch ein Bericht", report: "y" }, "", "7.7.7.9");
+  ok((await call("boss", null, "?file=" + r.j.id)).s === 404, "nach 30 Tagen weg, sobald der nächste kommt");
+  ok((await call("boss", { op: "delete", id: bad.j.id })).s === 200 && raw.prepare(`SELECT COUNT(*) AS n FROM client_feedback_file WHERE id = ?`).get(bad.j.id).n === 0, "löschen nimmt beides mit");
+}
 // Discord-Bot (Knopf "Wrong?"): echter Discord-Token-Check über einen Test-Server auf localhost (DISCORD_API_BASE)
 {
   const http = await import("node:http");

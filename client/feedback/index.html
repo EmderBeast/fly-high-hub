@@ -59,11 +59,19 @@
         <span>${x.name ? esc(x.name) : 'ohne Anmeldung'}</span>${x.page ? `<span>Seite ${page(x.page)}</span>` : ''}${x.version ? `<span>v${esc(x.version)}</span>` : ''}
         <span class="sp"></span>${['new', 'read', 'done'].filter(s => s !== x.status).map(s => `<button data-id="${num(x.id)}" data-s="${s}">${ST[s]}</button>`).join('')}
         <button data-id="${num(x.id)}" data-note="1">Notiz</button><button data-id="${num(x.id)}" data-del="1">Löschen</button></div>
-      <div class="text">${esc(x.text)}</div>${x.note ? `<div class="note">Notiz (sieht der Nutzer): ${esc(x.note)}</div>` : ''}</div>`) || '<p>Nichts in dieser Liste.</p>';
+      <div class="text">${esc(x.text)}</div>${x.file ? `<div><button data-file="${num(x.id)}">${x.file === 2 ? 'Bericht und Bild' : 'Bericht'} ansehen</button></div><div id="f${num(x.id)}"></div>` : ''}${x.note ? `<div class="note">Notiz (sieht der Nutzer): ${esc(x.note)}</div>` : ''}</div>`) || '<p>Nichts in dieser Liste.</p>';
+  }
+  async function file(id) {
+    const box = $('#f' + id); if (!box) return;
+    if (box.firstChild) { box.replaceChildren(); return; }   // zweiter Klick schließt
+    const r = await get('/api/client/feedback?file=' + id); if (!r.ok || !r.data) { alert(why(r)); return; }
+    if (r.data.shot) { const i = new Image(); i.src = 'data:image/jpeg;base64,' + r.data.shot; i.alt = 'Bild vom Spiel'; i.style.cssText = 'max-width:100%;border-radius:8px;margin-top:8px'; box.append(i); }
+    const p = document.createElement('pre'); p.textContent = r.data.report || ''; p.style.cssText = 'white-space:pre-wrap;overflow-wrap:anywhere;font-size:12px;max-height:420px;overflow:auto;color:var(--soft)'; box.append(p);
   }
   document.addEventListener('click', e => {
     const b = e.target.closest('button'); if (!b) return;
     if (b.dataset.f != null) { filter = b.dataset.f; load(); }
+    else if (b.dataset.file) file(+b.dataset.file);
     else if (b.dataset.s) act({ op: 'status', id: +b.dataset.id, status: b.dataset.s });
     else if (b.dataset.note) { const x = list(data.items).find(i => i && i.id === +b.dataset.id); if (!x) return; const n = prompt('Notiz für den Nutzer (sieht er im Client):', x.note || ''); if (n != null) act({ op: 'status', id: x.id, status: x.status === 'new' ? 'read' : x.status, note: n }); }
     else if (b.dataset.del && confirm('Vorschlag löschen?')) act({ op: 'delete', id: +b.dataset.id });
