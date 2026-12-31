@@ -6,7 +6,7 @@
 // Fehler: not_linked (403), no_report (404: noch nie "What's wrong?" im Client gedrückt oder älter als 30 Tage), limit (429).
 import { isBot } from "../../../chat-api/bot.js";
 import { ensure, json, err, askHelp, stableVersion, store, limits } from "../client/help.js";
-import { checkReport, scrubText, summarize } from "../../../chat-api/clienthelp.js";
+import { checkReport, scrubText, startCrash, summarize } from "../../../chat-api/clienthelp.js";
 import { spend } from "../../../chat-api/limit.js";
 import { readJson, badBody } from "../../../chat-api/body.js";
 import { noTable } from "../../../chat-api/token.js";
@@ -36,8 +36,9 @@ export async function onRequest({ request: req, env }) {
     } else return err("method", 405);
     if (!validDiscord(did)) return err("bad_discord");
     const uid = "d" + did;
-    if (!(await linked(db, uid))) return err("not_linked", 403);
-    const row = await latest(db, uid);
+    const row = await linked(db, uid) ? await latest(db, uid) : undefined, known = startCrash(question, row && row.version);
+    if (known) return json({ answer: known, findings: [], age_min: 0, version: "" });
+    if (row === undefined) return err("not_linked", 403);
     if (!row) return err("no_report", 404);
     let report = {}; try { report = JSON.parse(row.report || "{}"); } catch (e) { return err("broken", 500); }
     const age_min = Math.round((now - row.at) / 60e3);

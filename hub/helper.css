@@ -70,6 +70,26 @@ body.drawer #hlp, body.drawer #hlpbox, body.drawer #hlpring, body.drawer #hlphin
 :root:has(#prefs.on) :is(#hlp, #hlpbox, #hlpring, #hlphint),
 :root:has(main#main iframe.on[data-spielt]) :is(#hlp, #hlpbox, #hlpring, #hlphint) { display:none; }
 
+/* Freies Fragen in der Sprechblase: chat/chat.js, hier umgehängt */
+#hlpbox .ask { margin:10px -12px 0; }
+#hlpbox .ask:empty { margin:0; }
+#hfhchat.hlp-in { display:flex; position:static; width:auto; height:auto; border:0; border-radius:0; box-shadow:none; background:none; color:inherit; overflow:visible; }
+#hfhchat.hlp-in header { padding:0 8px; justify-content:flex-end; background:none; border:0; }
+#hfhchat.hlp-in header :is(b, .x, .guides), #hfhchat.hlp-in .msg.note, #hlpbox:not(.talk) #hfhchat :is(header, .log, .count) { display:none; }
+#hfhchat.hlp-in .log { overflow:visible; padding:0 12px 8px; }
+#hfhchat.hlp-in .msg.bot { max-width:100%; }
+#hfhchat.hlp-in form, #hfhchat.hlp-in .count { background:none; }
+#hfhchat.hlp-in form { padding:6px 12px; border:0; }
+#hfhchat.hlp-in textarea { font-size:16px; }
+#hlpbox .ai { margin:0; color:var(--h-faint); font-size:var(--h-t-xs); }
+#hlpbox.talk { width:380px; max-height:min(600px, calc(100% - 90px)); }
+/* im Gespräch bleibt das Eingabefeld unten stehen */
+#hlpbox.talk #hfhchat.hlp-in form { position:sticky; bottom:-10px; z-index:1; background:var(--h-card); }
+/* kleiner Zipfel zur Figur */
+#hlpbox::after { content:""; position:absolute; right:-7px; bottom:26px; width:12px; height:12px; background:var(--h-card); border:solid var(--h-line-hi); border-width:1px 1px 0 0; transform:rotate(45deg); }
+body.hlp-left #hlpbox::after { right:auto; left:-7px; border-width:0 0 1px 1px; }
+@media (max-width:700px) { #hlpbox::after { display:none; } #hlpbox.talk { width:auto; max-height:70vh; } }
+
 /* Chat offen: am PC steht die Figur neben dem Fenster in ihrer Ecke, sonst macht sie ihm Platz */
 @media (min-width:701px) {
   :root:has(#hlp:not([hidden])) body:not(.hlp-left) #hfhchat { right:96px; }
