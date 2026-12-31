@@ -142,8 +142,8 @@ CUR = {
         'The Strength parts from 600 and 1200 Team Morale only count while he is on the court and end when he leaves it (seen by players in the game; by the table the part from 600 would also come from the bench). Simulator as observed (shMorCourt, 4.63.286)'),
     (5205, 'R2'): ('game', 'Die Strength +100 % ab 600 Teammoral, die bei R4 steht, wirkt schon ab R2 (Tabelle 5205502, im Spiel bestätigt). Simulator so',
         'The Strength +100 % from 600 Team Morale that is written under R4 already works from R2 (table 5205502, confirmed in the game). Simulator the same'),
-    (5205, 'R4'): ('game', 'Strength und Spirit +40 % nach dem Ende des Teammoralschubs durch Skill 3 gibt es schon ab R2 (seit Garenas Änderung am 12.12.2026, davor schon ab R1). Unter R4 bleiben sie den ganzen Satz; mit R4 enden sie beim nächsten Teammoralschub, der beginnt, während er auf dem Feld steht (im Spiel gemeldet, Tabelle). Simulator so (shR4From/shR4Bench, 4.63.296)',
-        'Strength and Spirit +40 % after skill 3 ends the Team Morale Awakening already come from R2 (since a change by Garena on 12 Dec 2026, before that from R1). Below R4 they stay for the whole set; with R4 they end at the next Awakening that starts while he is on the court (reported in the game, table). Simulator the same (shR4From/shR4Bench, 4.63.296)'),
+    (5205, 'R4'): ('game', 'Strength und Spirit +40 % nach dem Ende des Teammoralschubs durch Skill 3 gibt es schon ab R1 (zwei Global-Mitschnitte vom 29.12.2026: alle 6 Feldspieler, Shirabu mit R1; für Japan noch kein Mitschnitt). Unter R4 bleiben sie den ganzen Satz; mit R4 enden sie beim nächsten Teammoralschub, der beginnt, während er auf dem Feld steht (im Spiel gemeldet, Tabelle). Simulator so (shR4From/shR4Bench, 4.63.332)',
+        'Strength and Spirit +40 % after skill 3 ends the Team Morale Awakening already come from R1 (two Global captures of 29 Dec 2026: all 6 players on court, Shirabu at R1; no capture for Japan yet). Below R4 they stay for the whole set; with R4 they end at the next Awakening that starts while he is on the court (reported in the game, table). Simulator the same (shR4From/shR4Bench, 4.63.332)'),
     (5303, 'R4'): ('tab', 'Das Team behält die Technik-Boni, nachdem er ausgewechselt wurde (Tabelle 53035411/21 ohne Feld-Prüfung). Simulator wie Tabelle (yaR4Bench, 4.63.284)',
         'The team keeps the Technique bonuses after he is subbed out (table 53035411/21 has no on-court check). Simulator as the table (yaR4Bench, 4.63.284)'),
     (5304, 'S4'): ('cap', 'Debuffs gehen weg und die Techniken +15 % kommen schon vor seiner Annahme und zählen für sie (JP-Mitschnitte 4 von 4). Simulator so (kiS4Before, 4.63.217)',
@@ -237,6 +237,8 @@ CUR = {
         'Text Reflex +20 % for 2 net crossings, table 1, captures 9 of 9. Simulator as the table (hoS3Nc, 4.63.310)'),
     (2605, 'R2'): ('tab', 'Die Strength/Spirit-Stapel durch eigene Aufschläge und Blocks gibt es laut Tabelle auch, wenn er auf der Bank sitzt (26055212). Simulator wie Tabelle (kuR2Bench, 4.63.284)',
         'By the table he also gains the Strength/Spirit stacks from your serves and blocks while he sits on the bench (26055212). Simulator as the table (kuR2Bench, 4.63.284)'),
+    (2707, 'R4'): ('game', 'Die 3 % mehr Set je [Precision] gibt es schon ab R1 (ein Global-Mitschnitt vom Dezember 2026: Atsumu mit R1, zweimal; für Japan noch kein Mitschnitt). Die 5 neuen Stapel nach dem Zuspiel erst ab R4 (Tabelle). Simulator so (auR4From, 4.63.333)',
+        'The 3 % more Set for each [Precision] already come from R1 (one Global capture of December 2026: Atsumu at R1, twice; no capture for Japan yet). The 5 new stacks after his set only from R4 (table). Simulator the same (auR4From, 4.63.333)'),
     (2707, 'S4'): ('tab', 'Jeder Aufschlag von ihm wechselt zwischen Float und Power, nicht nur die Ult (Tabelle 27074211/31). Simulator wie Tabelle (4.63.247)',
         'Every serve of his switches between Float and Power, not only the Ultimate (table 27074211/31). Simulator as the table (4.63.247)'),
     # ---- SSR
@@ -453,7 +455,7 @@ def basis(note, key, rec):
     if not re.search(r'not seen in a capture|not checked in a match|no capture yet', fact, re.I) and re.search(r'captur|\d+ (Global )?matches|\bcases\b', fact, re.I):
         if 'JP and Global' in fact: return 'gljp'
         if re.search(r'JP captures?', fact): return 'jp'
-        if re.search(r'Global (captures|matches)', fact) or fact.startswith('Global:'): return 'gl'
+        if re.search(r'Global (captures?|match(es)?)\b', fact) or fact.startswith('Global:'): return 'gl'
         jp, gl = rec[1], rec[2]
         return 'gl' if gl and not jp else 'jp' if jp and not gl else 'match'
     return 'partly' if (len(rec) > 6 or key in PARTLY_KEYS) else 'data'

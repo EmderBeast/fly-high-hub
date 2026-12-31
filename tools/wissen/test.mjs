@@ -444,7 +444,7 @@ for (const [kind, list, src, jp] of [["player", RAW.characters, SRC.c, JP.chars]
   // Bonds gleichen Namens gibt es mehrfach: der richtige Eintrag nennt die Karten
   const c = kind === "bond" ? DATA.chunks.filter((y) => y.kind === kind && low(y.title).startsWith(low(x.name))).find((y) => [...want, ...rows.map((r) => r[2])].every((t) => y.text.includes(t))) || entry(kind, x.name) : entry(kind, x.name);
   for (const t of want) { nFacts++; assert.ok(c.text.includes(t), `${c.title}: im Eintrag fehlt „${t}“`); }
-  for (const r of rows) { nJp++; assert.ok(c.text.includes(r[2]) && c.text.includes(JP.date), `${c.title}: JP-Änderung fehlt „${r[2]}“`); }
+  for (const r of rows) { nJp++; assert.ok(c.text.includes(r[2]) && c.text.includes(r[3] || JP.date), `${c.title}: JP-Änderung fehlt „${r[2]}“`); }
 }
 assert.ok(nFacts > 80 && nJp > 25, `zu wenige Hinweise (${nFacts}) oder JP-Änderungen (${nJp})`);
 const lev = entry("player", "Lev Haiba (Term-End)").text;

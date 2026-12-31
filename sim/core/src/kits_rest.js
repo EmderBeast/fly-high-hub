@@ -314,7 +314,9 @@ K[2707] = k => {
   const p = k.p, sim = k.sim, P = k.P;
   k.self('auS3', 'Set', P('S3', 1));
   let pr = 0; const addPr = n => { pr = Math.min(P('S3', 4), pr + n); };
-  k.aura({stat: 'Set', val: () => pr * (P('S3', 3) + (k.has('R4') ? P('R4', 0) : 0)), who: q => q === p});
+  // rule auR4From (4.63.333): the extra Set per stack hangs on S3 as a BeforeSkill, the game gives it at every resonance step (one capture)
+  const r4Set = k.has('R4') || (p.R || 0) >= (+sim.cc.auR4From || 4);
+  k.aura({stat: 'Set', val: () => pr * (P('S3', 3) + (r4Set ? P('R4', 0) : 0)), who: q => q === p});
   k.on('action', a => {
     if (!a.crit && p.onCourt && sim.players.includes(a.actor) && !(a.actor === p && a.type === 'set')) addPr(P('S3', 2));   // 4.63.247: his own touches too
     if (a.actor !== p) return;

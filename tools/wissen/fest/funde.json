@@ -4305,6 +4305,27 @@
         "Was heißt: Gemessen mit Simulator 4.63.322, vor den neuen Regeln?"
       ],
       "must": "rule|regel"
+    },
+    {
+      "id": "jp-update-2026-12-31",
+      "prompt": false,
+      "date": "2026-12-31",
+      "title": "What did the Japan update of 31 December change in matches? Did the cooldowns get shorter?",
+      "answer": "Mostly no. Most changed cooldown entries are display only: the line in the effect window goes away sooner, cooldowns did not get shorter. Real changes, Japan only: Tsukishima (Halloween) now only resets his block cooldown instead of lowering its maximum, Koganegawa (Sports Festival) Resonance IV, and a small fix for Atsumu (Winter Break). Konoha (School Festival) and Hirugami (Winter Sports) play the same.",
+      "sure": "proven",
+      "proof": "Japanese game tables before and after the update. Not yet checked in a match.",
+      "more": [
+        "The Japan notes on the player pages of the hub say what changed for each card."
+      ],
+      "keys": "japan jp update 31 december dezember cooldown cooldowns shorter new 64 skills changed konoha tsukishima halloween koganegawa atsumu hirugami abklingzeit kürzer geändert patch",
+      "ask": [
+        "did the Japan update make cooldowns shorter",
+        "what changed in the JP update of December 31",
+        "is Konoha School Festival better after the Japan update",
+        "64 skills have new or shorter cooldown?",
+        "Was hat das Japan-Update vom 31.12. geändert?"
+      ],
+      "must": "display|only|reset|unchanged"
     }
   ]
 }

@@ -1,7 +1,8 @@
-/* Hub-Helfer (31.12.2026): eine Figur aus dem Spiel (Chibi; für Saeko, Alisa, Kanoka, Yuki und Yui gibt es im Spiel keins), unten rechts. Sie fragt, wobei man Hilfe braucht, und führt
+/* Hub-Helfer (31.12.2026): eine Figur aus dem Spiel (alle Spieler mit Chibi in den Spieldateien, dazu Yachi und Kiyoko; für
+   Saeko, Alisa, Kanoka, Yuki und Yui gibt es im Spiel keins), unten rechts. Sie fragt, wobei man Hilfe braucht, und führt
    Schritt für Schritt auf der Seite dorthin (Adresse öffnen, Stelle umranden, kurz erklären). Ohne KI-Aufrufe; freie Fragen
    gehen an den vorhandenen Chat "Frag den Bot" (chat/chat.js). Figur und An/Aus liegen in "hfh:helper".
-   Bewegung: die sechs Chibis spielen Bildstreifen aus dem Spiel (ANIM), die anderen werden per CSS bewegt. In einer Führung
+   Bewegung: die Chibis spielen Bildstreifen aus dem Spiel (ANIM, MORE), die übrigen werden per CSS bewegt. In einer Führung
    läuft die Figur neben die umrandete Stelle und zeigt darauf, sonst hüpft sie ab und zu oder geht ein paar Schritte.
    Bei "Bewegung reduzieren" steht alles still.
    Die Apps laufen in Rahmen gleicher Herkunft: gesucht wird im sichtbaren Rahmen, gezeichnet wird in der Hülle.
@@ -9,13 +10,35 @@
 (function () {
   "use strict";
   const KEY = "hfh:helper";
-  // Reihenfolge = Auswahl. Neue Figur: Bild hub/helper/<id>.webp (ganze Figur, 320 px hoch) + <id>-head.webp (120 px), hier eintragen.
-  const CHARS = { hinata: "Hinata", kageyama: "Kageyama", kenma: "Kenma", ushijima: "Ushijima", yachi: "Hitoka Yachi", kiyoko: "Kiyoko Shimizu",
-    saeko: "Saeko Tanaka", alisa: "Alisa Haiba", kanoka: "Kanoka Amani", yuki: "Yuki Shirofuku", yui: "Yui Michimiya" };
+  // Auswahl nach Schulen: [Schule, "id:Anzeigename:voller Name (für die Suche), …"]. Neue Figur: Bild hub/helper/<id>.webp
+  // (ganze Figur, 320 px hoch) + <id>-head.webp (120 px), hier eintragen. Ohne Chibi im Spiel: Saeko, Alisa, Kanoka, Yuki, Yui.
+  const SCHOOLS = [
+    ["Karasuno", "daichi:Daichi:Daichi Sawamura,sugawara:Sugawara:Koshi Sugawara,asahi:Asahi:Asahi Azumane,nishinoya:Nishinoya:Yu Nishinoya,tanaka:Tanaka:Ryunosuke Tanaka,ennoshita:Ennoshita:Chikara Ennoshita,kinoshita:Kinoshita:Hisashi Kinoshita,narita:Narita:Kazuhito Narita,kageyama:Kageyama:Tobio Kageyama,hinata:Hinata:Shoyo Hinata,tsukishima:Tsukishima:Kei Tsukishima,yamaguchi:Yamaguchi:Tadashi Yamaguchi,kiyoko:Kiyoko Shimizu:,yachi:Hitoka Yachi:,saeko:Saeko Tanaka:,yui:Yui Michimiya:"],
+    ["Nekoma", "kuroo:Kuroo:Tetsuro Kuroo,kai:Kai:Nobuyuki Kai,yaku:Yaku:Morisuke Yaku,yamamoto:Yamamoto:Taketora Yamamoto,kenma:Kenma:Kenma Kozume,fukunaga:Fukunaga:Shohei Fukunaga,inuoka:Inuoka:So Inuoka,teshiro:Teshiro:Tamahiko Teshiro,lev:Lev:Lev Haiba,shibayama:Shibayama:Yuki Shibayama,alisa:Alisa Haiba:"],
+    ["Aoba Johsai", "oikawa:Oikawa:Toru Oikawa,matsukawa:Matsukawa:Issei Matsukawa,hanamaki:Hanamaki:Takahiro Hanamaki,iwaizumi:Iwaizumi:Hajime Iwaizumi,yahaba:Yahaba:Shigeru Yahaba,watari:Watari:Shinji Watari,kindaichi:Kindaichi:Yutaro Kindaichi,kunimi:Kunimi:Akira Kunimi,kyotani:Kyotani:Kentaro Kyotani"],
+    ["Date Kogyo", "kamasaki:Kamasaki:Yasushi Kamasaki,moniwa:Moniwa:Kaname Moniwa,sasaya:Sasaya:Takehito Sasaya,futakuchi:Futakuchi:Kenji Futakuchi,aone:Aone:Takanobu Aone,fukiage:Fukiage:Jingo Fukiage,obara:Obara:Yutaka Obara,sakunami:Sakunami:Kosuke Sakunami,koganegawa:Koganegawa:Kanji Koganegawa"],
+    ["Shiratorizawa", "ushijima:Ushijima:Wakatoshi Ushijima,semi:Semi:Eita Semi,ohira:Ohira:Reon Ohira,tendo:Tendo:Satori Tendo,goshiki:Goshiki:Tsutomu Goshiki,shirabu:Shirabu:Kenjiro Shirabu,kawanishi:Kawanishi:Taichi Kawanishi,yamagata:Yamagata:Hayato Yamagata"],
+    ["Fukurodani", "washio:Washio:Tatsuki Washio,sarukui:Sarukui:Yamato Sarukui,bokuto:Bokuto:Kotaro Bokuto,akaashi:Akaashi:Keiji Akaashi,konoha:Konoha:Akinori Konoha,komi:Komi:Haruki Komi,onaga:Onaga:Wataru Onaga,yuki:Yuki Shirofuku:"],
+    ["Inarizaki", "kita:Kita:Shinsuke Kita,omimi:Omimi:Ren Omimi,aran:Aran:Aran Ojiro,ginjima:Ginjima:Hitoshi Ginjima,atsumu:Atsumu:Atsumu Miya,suna:Suna:Rintaro Suna,osamu:Osamu:Osamu Miya,kosaku:Kosaku:Yuto Kosaku,riseki:Riseki:Heisuke Riseki,akagi:Akagi:Michinari Akagi"],
+    ["Kamomedai", "hoshiumi:Hoshiumi:Korai Hoshiumi,hirugami:Hirugami:Sachiro Hirugami"],
+    ["Itachiyama", "sakusa:Sakusa:Kiyoomi Sakusa,komori:Komori:Motoya Komori"],
+    ["Johzenji", "terushima:Terushima:Yuji Terushima,bobata:Bobata:Kazuma Bobata,futamata:Futamata:Takeharu Futamata,higashiyama:Higashiyama:Katsumichi Higashiyama,izaka:Izaka:Nobuyoshi Izaka,numajiri:Numajiri:Rintaro Numajiri,tsuchiyu:Tsuchiyu:Arata Tsuchiyu"],
+    ["Tokonami", "komaki:Komaki:Hikaru Komaki,chaya:Chaya:Kazuma Chaya,ikejiri:Ikejiri:Hayato Ikejiri,tamagawa:Tamagawa:Hiroki Tamagawa,haga:Haga:Yoshiharu Haga,shibuya:Shibuya:Rikuto Shibuya,sakurai:Sakurai:Taiga Sakurai"],
+    ["Yukigaoka", "suzuki:Suzuki:Saiya Suzuki,kawashima:Kawashima:Yuki Kawashima,mori:Mori:Tatsuya Mori,sekimukai:Sekimukai:Koji Sekimukai,izumi:Izumi:Yukitaka Izumi"],
+    ["Kitagawa Daiichi", "hashikami:Hashikami:Kaito Hashikami,oritsume:Oritsume:Raimu Oritsume,tashiro:Tashiro:Kosuke Tashiro,toobetsu:Toobetsu:Keigo Toobetsu"],
+    ["Niiyama", "kanoka:Kanoka Amani:"],
+    ["Wakutani Minami", "nakashima:Nakashima:Takeru Nakashima"],
+    ["Kakugawa", "hyakuzawa:Hyakuzawa:Yudai Hyakuzawa"]
+  ];
+  const CHARS = {}, FULL = {};
+  for (const [, list] of SCHOOLS) for (const e of list.split(",")) { const [id, name, full] = e.split(":"); CHARS[id] = name; FULL[id] = full || name; }
   // Bildstreifen hub/helper/<id>-<name>.webp: alle Bilder nebeneinander, 240 px hoch, w px je Bild. [Bilder, Sekunden]
   const A = [24, 2], W = [12, 1], J = [17, 1.4];
   const ANIM = { hinata: { w: 142, idle: A, walk: W, jump: J }, kageyama: { w: 132, idle: A, walk: W, jump: J }, kenma: { w: 145, idle: A, walk: W, jump: J },
     ushijima: { w: 132, idle: A, walk: W, jump: J }, yachi: { w: 159, idle: [20, 1.67], walk: W }, kiyoko: { w: 132, idle: A, walk: W } };
+  // alle übrigen Figuren: [w, idle Bilder, Sekunden, walk Bilder, Sekunden, jump Bilder, Sekunden]; 0 = gibt es nicht
+  const MORE = { daichi:[137,16,2,10,1,14,1.4], sugawara:[142,16,2,10,1,14,1.4], asahi:[121,16,2,10,1,14,1.4], nishinoya:[129,16,2,10,1,14,1.4], tanaka:[131,16,2,10,1,14,1.4], ennoshita:[121,16,2,10,1,14,1.4], kinoshita:[138,16,2,10,1,14,1.4], narita:[132,16,2,10,1,14,1.4], tsukishima:[137,16,2,10,1,14,1.4], yamaguchi:[131,16,2,10,1,14,1.4], kuroo:[136,16,2,10,1,14,1.4], kai:[125,16,2,10,1,14,1.4], yaku:[132,16,2,10,1,14,1.4], yamamoto:[119,16,2,10,1,14,1.4], fukunaga:[132,16,2,10,1,14,1.4], inuoka:[141,16,2,10,1,14,1.4], teshiro:[129,16,2,10,1,14,1.4], lev:[171,16,2,10,1,14,1.4], shibayama:[130,16,2,10,1,14,1.4], oikawa:[153,16,2,10,1,14,1.4], matsukawa:[172,16,2,10,1,14,1.4], hanamaki:[135,16,2,10,1,14,1.4], iwaizumi:[137,16,2,10,1,14,1.4], yahaba:[124,16,2,10,1,14,1.4], watari:[127,16,2,10,1,14,1.4], kindaichi:[100,16,2,10,1,14,1.4], kunimi:[124,16,2,10,1,14,1.4], kyotani:[128,16,2,10,1,14,1.4], kamasaki:[133,16,2,10,1,14,1.4], moniwa:[140,16,2,10,1,14,1.4], sasaya:[134,16,2,10,1,14,1.4], futakuchi:[127,16,2,10,1,14,1.4], aone:[137,16,2,10,1,14,1.4], fukiage:[134,16,2,10,1,14,1.4], obara:[130,16,2,10,1,14,1.4], sakunami:[136,16,2,10,1,14,1.4], koganegawa:[148,16,2,10,1,14,1.4], semi:[144,16,2,10,1,14,1.4], ohira:[128,16,2,10,1,14,1.4], tendo:[143,16,2,10,1,14,1.4], goshiki:[185,16,2,10,1,14,1.4], shirabu:[128,16,2,10,1,14,1.4], kawanishi:[132,16,2,10,1,14,1.4], yamagata:[127,16,2,10,1,14,1.4], washio:[137,16,2,10,1,14,1.4], sarukui:[139,16,2,10,1,14,1.4], bokuto:[134,16,2,10,1,14,1.4], akaashi:[153,16,2,10,1,14,1.4], konoha:[131,16,2,10,1,14,1.4], komi:[131,16,2,10,1,14,1.4], onaga:[133,16,2,10,1,14,1.4], kita:[125,16,2,10,1,14,1.4], omimi:[125,16,2,10,1,14,1.4], aran:[130,16,2,10,1,14,1.4], ginjima:[128,16,2,10,1,14,1.4], atsumu:[131,16,2,10,1,14,1.4], suna:[158,16,2,10,1,14,1.4], osamu:[129,16,2,10,1,14,1.4], kosaku:[126,16,2,10,1,14,1.4], riseki:[118,16,2,10,1,14,1.4], akagi:[128,16,2,10,1,14,1.4], hoshiumi:[138,16,2,10,1,14,1.4], hirugami:[133,16,2,10,1,14,1.4], sakusa:[139,16,2,10,1,14,1.4], komori:[133,16,2,10,1,14,1.4], terushima:[138,16,2,10,1,14,1.4], bobata:[125,16,2,10,1,14,1.4], futamata:[135,16,2,10,1,14,1.4], higashiyama:[136,16,2,10,1,14,1.4], izaka:[129,16,2,10,1,14,1.4], numajiri:[132,16,2,10,1,14,1.4], tsuchiyu:[130,16,2,10,1,14,1.4], komaki:[137,16,2,10,1,14,1.4], chaya:[135,16,2,10,1,14,1.4], ikejiri:[141,16,2,10,1,14,1.4], tamagawa:[141,16,2,10,1,14,1.4], haga:[139,16,2,10,1,14,1.4], shibuya:[132,16,2,10,1,14,1.4], sakurai:[156,16,2,10,1,14,1.4], suzuki:[136,16,2,10,1,14,1.4], kawashima:[131,16,2,10,1,14,1.4], mori:[153,16,2,10,1,14,1.4], sekimukai:[128,16,2,10,1,14,1.4], izumi:[137,16,2,10,1,14,1.4], hashikami:[131,16,2,10,1,14,1.4], oritsume:[139,16,2,10,1,14,1.4], tashiro:[127,16,2,10,1,14,1.4], toobetsu:[143,16,2,10,1,14,1.4], nakashima:[129,16,2,10,1,14,1.4], hyakuzawa:[124,16,2,10,1,14,1.4] };
+  for (const id in MORE) { const [w, ...n] = MORE[id]; const a = ANIM[id] = { w }; ["idle", "walk", "jump"].forEach((k, i) => { if (n[2 * i]) a[k] = [n[2 * i], n[2 * i + 1]]; }); }
   const LANGS = ["de", "en", "es", "fr", "pt"];
   const t5 = (de, en, es, fr, pt) => ({ de, en, es, fr, pt });
 
@@ -32,6 +55,8 @@
     of: t5("von", "of", "de", "sur", "de"),
     change: t5("Figur wechseln", "Change character", "Cambiar personaje", "Changer de personnage", "Trocar personagem"),
     pick: t5("Wer soll dir helfen?", "Who should help you?", "¿Quién te ayuda?", "Qui doit t'aider ?", "Quem vai te ajudar?"),
+    search: t5("Name oder Schule suchen", "Search name or school", "Buscar nombre o escuela", "Chercher un nom ou une école", "Buscar nome ou escola"),
+    none: t5("Niemanden gefunden.", "No one found.", "No se encontró a nadie.", "Personne trouvé.", "Ninguém encontrado."),
     hide: t5("Ausblenden", "Hide", "Ocultar", "Masquer", "Ocultar"),
     hidden: t5("Alles klar. Du holst mich unter ⚙️ Anpassen zurück.", "Okay. You can bring me back under ⚙️ Customize.", "Vale. Puedes volver a activarme en ⚙️ Personalizar.", "D'accord. Tu peux me réactiver dans ⚙️ Personnaliser.", "Certo. Você me traz de volta em ⚙️ Personalizar."),
     close: t5("Einklappen", "Collapse", "Plegar", "Réduire", "Recolher"),
@@ -265,7 +290,9 @@
     let h = `<header><img alt="" src="${img(st.c, true)}" width="34" height="34"><b>${esc(CHARS[st.c])}</b>${btn("close", "✕", "x", ` aria-label="${esc(tx(UI.close))}" title="${esc(tx(UI.close))}"`)}</header><div class="body">`;
     let foot = btn("pickchar", esc(tx(UI.change)), "link") + btn("off", esc(tx(UI.hide)), "link");
     if (view.v === "pick") {
-      h += `<p>${esc(tx(UI.pick))}</p><div class="chars">${Object.keys(CHARS).map((id) => btn("char", `<img alt="" src="${img(id, true)}" width="64" height="64" loading="lazy"><span>${esc(CHARS[id])}</span>`, id === st.c ? "on" : "", ` data-id="${id}" aria-pressed="${id === st.c}"`)).join("")}</div>`;
+      h += `<p>${esc(tx(UI.pick))}</p><input type="search" class="find" placeholder="${esc(tx(UI.search))}" aria-label="${esc(tx(UI.search))}" autocomplete="off">`
+        + SCHOOLS.map(([school, list]) => `<section><h4>${esc(school)}</h4><div class="chars">${list.split(",").map((e) => e.split(":")[0]).map((id) => btn("char", `<img alt="" src="${img(id, true)}" width="56" height="56" loading="lazy"><span>${esc(CHARS[id])}</span>`, id === st.c ? "on" : "", ` data-id="${id}" title="${esc(FULL[id])}" data-q="${esc((FULL[id] + " " + school).toLowerCase())}" aria-pressed="${id === st.c}"`)).join("")}</div></section>`).join("")
+        + `<p class="none" hidden>${esc(tx(UI.none))}</p>`;
       foot = btn("top", "← " + esc(tx(UI.back)), "link");
     } else if (view.v === "tour") {
       const steps = TOURS[view.id], s = steps[view.i], last = view.i === steps.length - 1;
@@ -282,6 +309,7 @@
     box.innerHTML = h + `</div><footer>${foot}</footer>`;
     box.lang = lang(); box.setAttribute("aria-label", CHARS[st.c]);
     box.classList.toggle("tour", view.v === "tour");
+    box.classList.toggle("pick", view.v === "pick");
   }
   function paintFig() {
     still.src = img(st.c);
@@ -372,6 +400,18 @@
 
   // ---------- Bedienung ----------
   fig.addEventListener("click", () => setOpen(!isOpen()));
+  // Suche in der Auswahl: jedes Wort muss im Namen oder in der Schule vorkommen
+  box.addEventListener("input", (e) => {
+    if (!e.target.classList.contains("find")) return;
+    const words = e.target.value.toLowerCase().split(/\s+/).filter(Boolean);
+    let any = false;
+    for (const sec of box.querySelectorAll("section")) {
+      let n = 0;
+      for (const b of sec.querySelectorAll("[data-q]")) { const ok = words.every((w) => b.dataset.q.includes(w)); b.hidden = !ok; if (ok) n++; }
+      sec.hidden = !n; any = any || !!n;
+    }
+    box.querySelector(".none").hidden = any;
+  });
   box.addEventListener("click", (e) => {
     const b = e.target.closest("[data-act]");
     if (!b) { const a = e.target.closest("a[href]"); if (a) setOpen(false); return; }
