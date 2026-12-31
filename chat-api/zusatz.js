@@ -47,7 +47,7 @@ function vonDerBank(H, V, query, found, names) {
   const q = ` ${plain(query)} `, lines = c.text.split("\n");
   const L = names.slice(0, 3).flatMap((n) => { const l = V[n], r = rarity(V, q, n), g = l.filter((x) => x.r === r || (x.variant && q.includes(plain(x.variant)))); return g.length ? g : l; }).slice(0, 5).flatMap((x) => {
     const z = lines.filter((l) => l.startsWith(`- ${x.title} (${x.r}`));
-    return z.length ? z.map((l) => cut(l, 300)) : [`- ${x.title} (${x.r}): nothing listed. As a rule a skill needs him on the court; how long a buff he already gave lasts is in his own entry`];
+    return z.length ? [...z.map((l) => cut(l, 300)), `- ${x.title} (${x.r}): nothing else listed. As a rule his other skills and resonances need him on the court; how long a buff he already gave lasts is in his own entry`] : [`- ${x.title} (${x.r}): nothing listed. As a rule a skill needs him on the court; how long a buff he already gave lasts is in his own entry`];
   });
   return L.length ? `ON THE BENCH (from "${BENCHLIST}"):\n${L.join("\n")}` : "";
 }

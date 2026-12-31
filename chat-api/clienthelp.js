@@ -222,7 +222,7 @@ export function checkReport(r, ctx = {}) {
   if (s.ld_found === false) {
     if (s.emulators && Object.values(s.emulators).some(n => n > 0)) { /* einer ist da */ }
     else if (s.emulators) add("no_emulator", "Neither LDPlayer nor BlueStacks was found", "Install LDPlayer 9 or 14 (ldplayer.net) or BlueStacks 5 (bluestacks.com), start it once, then restart the client.");
-    else add("no_ldplayer", "LDPlayer was not found", "Install LDPlayer 9 or 14 (ldplayer.net), start it once, then restart the client.");
+    else add("no_ldplayer", "LDPlayer was not found", "Install LDPlayer 9 or 14 (ldplayer.net), start it once, then restart the client. Playing on BlueStacks 5? Update the client: newer versions work with BlueStacks too.");
   }
   if (s.capture_on === false || s.garena_hud_on === false) add("capture_off", "Capture / \"HUD on Garena + capture\" is off", "Mods → turn on \"HUD on Garena + capture\". Then start the game with PLAY. Overlays, Help improve the sim and the account upload need it.");
   if (s.game_running && s.relay_running === false && /garena/.test(lower(s.target))) add("started_outside", "The game runs, but not through the client", `Close the game in ${bs ? "BlueStacks" : "LDPlayer"} and start it with PLAY in the client, so the client can read along.`);
