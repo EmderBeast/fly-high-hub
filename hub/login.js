@@ -86,18 +86,34 @@
   // lädt gleich neu. moving: In einem anderen Tab ist das passiert, und hier ist vielleicht noch nicht alles davon angekommen. over: Hier passiert es gerade, und
   // was dabei überschrieben wird, soll weg sein, auch wenn wir es nicht kannten
   let line = 0, moving = false, over = false, told = null;
-  const note = () => set(WAY, told = JSON.stringify([line].concat([...from].slice(-60).map(([c, p]) => [c].concat(p)))));
+  // WAY schreibt jedes Fenster ganz. Schreiben zwei im selben Augenblick, überschreibt eins, was das andere dort eben eingetragen hat, und auf einem ausgelasteten
+  // Computer merkt das sekundenlang keins (31.12.2026: So ging ein eben gebautes Team verloren). Darum führt jedes Fenster dazu ein eigenes Blatt (MINE), das kein
+  // anderes überschreibt: [line, geschrieben am, [Prüfsumme, die davor …], …] für seine letzten 20 Stände. Es steht vor dem Stand selbst im Speicher
+  const MINE = WAY + ":" + Math.random().toString(36).slice(2, 10), trail = []; let got = {}, gots = 0;
+  const note = () => {
+    if (trail.length) set(MINE, JSON.stringify([line, Date.now()].concat(trail.map(c => [c].concat(from.get(c) || [])))));
+    set(WAY, told = JSON.stringify([line].concat([...from].slice(-60).map(([c, p]) => [c].concat(p)))));
+  };
+  const sheet = (k, f) => { let L = null; try { L = JSON.parse(get(k)); } catch (e) {} return Array.isArray(L) ? f ? f(L) : L : null; };
+  const sheets = () => { let L = []; try { L = Object.keys(localStorage).filter(k => !k.indexOf(WAY + ":") && k !== MINE); } catch (e) {} return L; };
+  function peers() {   // was in den Blättern der anderen Fenster steht
+    for (const k of sheets()) {
+      const t = get(k); if (t === got[k]) continue; const L = sheet(k); if (!L || L[0] > line) continue;   // > line: Dass sich jemand anders angemeldet hat, sagt uns erst WAY
+      if (++gots > 99) { got = {}; gots = 0; } got[k] = t; if (L[0] === line) for (const e of L.slice(2)) if (Array.isArray(e)) link(e[0], e.slice(1));
+    }
+  }
   const link = (c, p) => { from.set(c, [...new Set((from.get(c) || []).concat(p))].slice(-8)); if (from.size > 999) from.delete(from.keys().next().value); };
   const learnt = t => {
     if (t === told) return; let l = 0, L = []; try { [l, ...L] = JSON.parse(t || "[0]"); } catch (e) {}
     if (l < line) { if (get(WAY) === t) note(); return; }   // von einem Tab, der es noch nicht wusste
-    told = t; if (l > line) { line = l; moving = true; setTimeout(() => { moving = false; renew(); }, 9000); from.clear(); good = null; for (const k in latest) { delete latest[k]; delete past[k]; } for (const z of Object.values(sent)) z.past = [z.knew]; }
+    told = t; if (l > line) { line = l; moving = true; setTimeout(() => { moving = false; renew(); }, 9000); from.clear(); trail.length = 0; good = null; for (const k in latest) { delete latest[k]; delete past[k]; } for (const z of Object.values(sent)) z.past = [z.knew]; }
     for (const [c, ...p] of L) link(c, p);
   };
-  const now = () => { learnt(get(WAY)); return line; }, fresh = () => { learnt(JSON.stringify([Math.max(now() + 1, Date.now())])); moving = false; over = true; Promise.resolve().then(() => { over = false; }); note(); };
+  const now = () => { learnt(get(WAY)); peers(); return line; }, fresh = () => { learnt(JSON.stringify([Math.max(now() + 1, Date.now())])); moving = false; over = true; Promise.resolve().then(() => { over = false; }); note(); };
   function trace(o, before) {
     const c = sum(o), p = before.map(sum).filter(x => x !== c); if (!p.length) return; now();
-    const old = from.get(c) || []; from.delete(c); link(c, old.concat(p)); note();   // kommt ein Stand wieder, ist er wieder der jüngste
+    const old = from.get(c) || []; from.delete(c); link(c, old.concat(p));   // kommt ein Stand wieder, ist er wieder der jüngste
+    const i = trail.indexOf(c); if (i >= 0) trail.splice(i, 1); trail.push(c); if (trail.length > 20) trail.shift(); note();
   }
   const way = o => { now(); const all = new Set([sum(o)]); for (const c of all) for (const p of from.get(c) || []) all.add(p); return all; };
   const stamp = (more = [], was = good) => { const o = view(PAIR); trace(o, (was ? [was] : []).concat(more)); good = o; set(SUM, sum(o)); }, whole = () => { const t = seal(); return t === null || t === sum(); };
@@ -123,7 +139,7 @@
     latest[m] = z; z.L.push(e); z.own = Object.assign({}, here, { [k]: v }); z.t = at; z.line = now(); return () => { z.L = z.L.filter(x => x !== e); z.own = here; };
   }
   function hear(e) {
-    hears = true; if (e.key === WAY) return learnt(e.newValue); if (e.key === "hfh:acct:2" && (/"line":(\d+)/.exec(e.newValue) || [])[1] >= line) moving = false; const z = e.key && sent[keysOf(e.key)[0]], own = x => x[0] === e.key && x[1] === e.newValue; if (!z) return;
+    hears = true; if (e.key === WAY) return learnt(e.newValue); if (e.key && !e.key.indexOf(WAY + ":")) return void now(); if (e.key === "hfh:acct:2" && (/"line":(\d+)/.exec(e.newValue) || [])[1] >= line) moving = false; const z = e.key && sent[keysOf(e.key)[0]], own = x => x[0] === e.key && x[1] === e.newValue; if (!z) return;
     const one = z.keys.length < 2, theirs = v => { const o = { [e.key]: v }; z.theirs[e.key] = v; if (one && traced(o)) { const w = way(o); z.seen = z.seen.filter(x => !w.has(sum(x))).concat(o); } };
     let i = z.L.findIndex(x => own(x) && x[2] === e.oldValue); if (i < 0) i = z.L.findIndex(own);   // hin und zurück gewechselt steht derselbe Text zweimal da
     if (i < 0) { theirs(e.newValue); z.late = one; if (!one && z.L.length) z.other = [e.key, e.newValue]; return; }   // das war ein anderer
@@ -207,7 +223,10 @@
     look(0); f.addEventListener("load", () => look(0));
   }
   function follow() {
-    if (following) return; following = true; base = sum(); now(); moving = false; ear(); const main = document.getElementById("main"), open = main.querySelectorAll("iframe"); open.forEach(f => join(f));
+    if (following) return; following = true; base = sum();
+    // Blätter von Fenstern, die es längst nicht mehr gibt: über eine Stunde alt, oder mehr als die 16 jüngsten
+    sheets().map(k => [sheet(k, L => L[1]) || 0, k]).sort((a, b) => b[0] - a[0]).forEach((x, i) => { if (i > 15 || !(x[0] > Date.now() - 36e5)) set(x[1], null); });
+    now(); moving = false; ear(); const main = document.getElementById("main"), open = main.querySelectorAll("iframe"); open.forEach(f => join(f));
     new MutationObserver(L => { for (const m of L) m.addedNodes.forEach(f => join(f)); }).observe(main, { childList: true });
     if (open.length) window.HFHShell.reloadFrames();   // was sie bis jetzt gelesen haben, weiß hier niemand
   }
