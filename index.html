@@ -92,7 +92,7 @@ const OLD = {
   const v = document.createElement("button");
   v.id = "hlpvor"; v.ariaLabel = "Chat"; if (o.size) v.className = o.size; if (o.side === "l") v.dataset.l = 1;
   v.style.backgroundImage = o.x ? `url(api/priv/${encodeURIComponent(o.x)}/stand.webp)` : `url(hub/helper/${encodeURIComponent(o.c || "hinata")}.webp)`;
-  v.onclick = () => { window.hfhHilfe(); document.querySelector(".chatbtn")?.click(); };
+  v.onclick = () => { window.hfhAuf = 1; window.hfhHilfe(); };
   document.body.appendChild(v);
 })();
 </script>

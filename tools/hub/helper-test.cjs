@@ -26,12 +26,19 @@ const check = (ok, what) => { if (!ok) { bad++; console.log('FAIL ' + what); } }
     check(await p.locator('#hlpvor').isVisible(), `${w}: figure missing without a touch`);
     await da();
     check(await p.waitForFunction(() => !document.getElementById('hlpvor') && !document.querySelector('#hlp').hidden, null, { timeout: 8000 }).then(() => true, () => false), `${w}: still picture not replaced`);
-    // Tipp auf die Figur öffnet den Chat, dort oben stehen die Führungen
-    await p.click('#hlp'); check(await p.locator('#hfhchat.open').isVisible() && await p.locator('#hlpbox').isHidden(), `${w}: figure does not open the chat`);
-    check(await p.locator('#hlp').isVisible() === (w > 700), `${w}: figure next to the open chat`);
-    if (w > 700) check(await p.evaluate(() => document.querySelector('#hfhchat').getBoundingClientRect().right <= document.querySelector('#hlp').getBoundingClientRect().left + 8), `${w}: chat covers the figure`);
-    await p.click('#hfhchat .guides'); check(await p.locator('#hlpbox').isVisible() && await p.locator('#hfhchat.open').count() === 0, `${w}: guides not reachable from the chat`);
-    await p.click(w > 700 ? '#hlp' : '#hlpbox .x'); check(await p.locator('#hlpbox').isHidden(), `${w}: guides do not close`);
+    // Tipp auf die Figur öffnet ihre Sprechblase: Fragen, Feld zum freien Fragen, kein getrenntes Chatfenster
+    await p.route('**/api/chat', (r) => r.fulfill({ json: { answer: 'Antwort vom Bot', left: 9 } }));
+    await p.click('#hlp'); check(await p.locator('#hlpbox').isVisible() && await p.locator('#hfhchat.open').count() === 0, `${w}: figure does not open its speech box`);
+    check(await p.locator('#hlpbox [data-act=sub]').count() > 3 && await p.locator('#hlpbox textarea').isVisible() && await p.locator('#hlpbox [data-act=custom]').isVisible(), `${w}: questions, input or customize missing`);
+    await p.fill('#hlpbox textarea', 'Wer ist gut?'); await p.click('#hlpbox .send');
+    check(await p.waitForFunction(() => /Antwort vom Bot/.test(document.querySelector('#hlpbox .msg.bot')?.textContent || ''), null, { timeout: 8000 }).then(() => true, () => false), `${w}: answer not in the speech box`);
+    check(await p.locator('#hlpbox .pic').isVisible() && await p.locator('#hlpbox .clr').isVisible() && await p.locator('#hlpbox .ai').isVisible(), `${w}: screenshot, clear or AI note missing`);
+    await p.click('#hlpbox footer [data-act=top]'); check(await p.locator('#hlpbox [data-act=talk]').isVisible(), `${w}: no way back to the conversation`);
+    await p.click('#hlpbox [data-act=talk]'); await p.click('#hlpbox .clr'); check(await p.locator('#hlpbox [data-act=sub]').count() > 3, `${w}: clear does not return to the questions`);
+    await p.click('#hlpbox .x'); check(await p.locator('#hlpbox').isHidden(), `${w}: speech box does not close`);
+    // das große Fenster gibt es weiter über die Leiste
+    await p.click('#hlp'); await p.click('#hlpbox .x'); await p.click('.chatbtn'); check(await p.locator('#hfhchat.open textarea').isVisible() && await p.locator('#hlpbox').isHidden(), `${w}: chat window from the top bar`);
+    await p.click('#hfhchat .x');
     for (const f of Object.keys(await p.evaluate(() => HFHHelper.chars))) {
       for (const n of [f, f + '-head']) check(fs.existsSync(path.join(ROOT, 'hub/helper', n + '.webp')), 'image ' + n);
     }
