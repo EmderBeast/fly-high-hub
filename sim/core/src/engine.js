@@ -197,7 +197,7 @@ HFH.COUNTERS = {receive: 'quick', quick: 'block', block: 'power', power: 'receiv
 //   rotateAll, sfBondNext, wsBondStay, m215201Left, yaEffOpp (with oppUlts), bbBondOne, pcInspStay, leR2Stay. Eleven second halves of memories:
 //   m235801Set, m221311Ult, m235902Str, m231201Tempo, m245101Two, m235003Pers, m235202Fire, m232707Low, m222606Wall, m215304Next,
 //   m225305Debuff. m241303Quick stays off, it is only in the game table. What each one says stands at its switch in HFH.defaultCC.
-HFH.CALIB = 60;
+HFH.CALIB = 61;
 HFH.RALLY_BREAK_OLD = 8.85; // the pause up to 4.63.317 (fast device, the PC of the old captures)
 HFH.calibCC = () => ({
   time: {touch: 1.24, skill: 0, ult: 0, rallyBreak: 10.6, breakSpread: 4, start: 5.5, oppBlock: true, lastDig: true},
@@ -391,6 +391,11 @@ HFH.defaultCC = () => ({
   freeNoCatch: true,          // a free ball is no receive for the skills that ask for one of an attack or a serve (rows with SelfFormulaIsCatch or
                               // SelfCatchResult), captures: Hinata (Sakura) S3 after a critical one 0 of 67, Nishinoya (After-School) R4 0 of 6. It
                               // goes with perfectReal. Off: it counts for them too, as in the Peak match up to 4.63.326
+  freeForm8: true,            // 4.63.334: a received free ball counts for skills that react to every receive: Kita (SSR) S3/R2 310 of 310, Komori (UR) S3 70 of 70, Sugawara (After-School) S1 50 of 51, Kuroo (Fireworks Festival) S3 18 of 19, Sakusa (UR) S1 14 of 14 (Global CC captures)
+  oiS1All: true,              // 4.63.334: Oikawa (UR) S1 gives [Attack Tempo] for every critical touch of our side, not only for spikes (about 200 cases, Global)
+  boR2Start: true,            // 4.63.334: Bokuto (School Festival) R2 goes to the players on the court when the awakening starts, on both sides (JP, 16 of 16)
+  boR4Debuff: true,           // 4.63.334: Bokuto (School Festival) R4 takes one debuff from each player on the court at the rally start (JP, 66 of 66)
+  kmR2Court: true,            // 4.63.334: Kenma (Term-End) R2 Spirit ends for the whole team when he leaves the court (captures, 5 of 5)
   teStay: true,               // 4.63.330, bond 1215 Term-End: the PERFECT-receive stacks (team buffs 111215121/122, max 5) stay after Kenma or Lev has left the court. Game table only (the user 31.12.2026), no capture of such a sub yet
   leR2Stay: true,             // Lev (Term-End) R2: the Basic Stats of the first [Scoring Ace] stay after Lev has left the court (31 of 31 rallies)
   // second halves of memories, left out so far (src/mems.js; the text of the memory names both halves; all row numbers in the game table)
@@ -723,6 +728,8 @@ HFH.migrateCC = cc => {
   if (v < 59 && cc.shR4From === 2) cc.shR4From = 1;
   // CALIB 60 (4.63.333): Atsumu's (UR) +3 % Set per [Precision] from R1 (one Global capture)
   if (v < 60) cc.auR4From = 1;
+  // CALIB 61 (4.63.334): four more proven rules (the user, 31.12.2026)
+  if (v < 61) for (const k of ['freeForm8', 'oiS1All', 'boR2Start', 'boR4Debuff', 'kmR2Court']) cc[k] = true;
   cc.calib = HFH.CALIB;
   return cc;
 };
@@ -1533,7 +1540,8 @@ class Sim {
   freeReceive() {
     const rec = this.chooseReceiver(null); if (!rec) { this.ballLvl = 4; this.ballSaved = false; return; }
     const a = {actor: rec, type: 'receive', free: true, power: 0, crit: false, isUlt: false, isSkill: false, bonus: [], extra: {}};
-    this.lastAction = a; this.endReceive(a, this.rollLevel('free'));
+    this.lastAction = a; if (this.cc.freeForm8) this.emit('freeRecv', a);   // rule freeForm8: skills that react to every receive
+    this.endReceive(a, this.rollLevel('free'));
   }
   touchEnd(a) { this.markQ(a, a.quality); this.emit('touchEnd', a); }
   // a critical touch already counted gets a higher crit damage afterwards (rule oiSetCrit): score, statistics and log follow

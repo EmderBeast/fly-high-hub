@@ -163,10 +163,19 @@ K[5505] = k => {
   k.on('awakenEnd', () => { sim.removeBuff(p, 'boS3'); sim.removeBuff(p, 'boR4'); if (k.has('R2') && p.onCourt) r2Morale = true; });
   const fe = k.sk('S4'); if (fe) fe.before = a => { if (sim.isAwakened()) a.bonus.push({ref: 'Power', pct: P('S4', 2)}); };
   if (k.has('R2')) {
-    k.aura({stat: 'Basic', val: P('R2', 0), who: q => q.onCourt, when: () => p.onCourt && sim.isAwakened()});
+    // rule boR2Start (4.63.334, JP captures 16 of 16): the players on the court when the awakening starts get it, on both sides; a
+    // player who comes in later does not (1 case). Off: everyone of our side who stands on the court at the moment
+    let start = null;
+    const oppOff = () => { start = null; const o = sim.other; if (o && o.players) for (const q of o.players) o.removeBuff(q, 'boR2opp'); };
+    k.aura({stat: 'Basic', val: P('R2', 0), who: q => sim.cc.boR2Start ? !!start && start.has(q) && q.onCourt : q.onCourt, when: () => p.onCourt && sim.isAwakened()});
+    k.on('awaken', () => { if (!sim.cc.boR2Start) return; oppOff(); if (!p.onCourt) return; start = new Set(sim.court()); const o = sim.other; if (o && o.court) for (const q of o.court()) o.addBuff(q, 'boR2opp', 'Basic', P('R2', 0), {stackless: true}); });
+    k.on('awakenEnd', () => { if (sim.cc.boR2Start) oppOff(); });
+    k.on('subOut', e => { if (e.p === p && sim.cc.boR2Start) oppOff(); });
     k.aura({stat: 'Strength', val: P('R2', 1), who: q => q === p, when: () => sim.isAwakened()});
     k.on('skill', a => { if (a.actor === p && sim.isAwakened()) a.skill.cdLeft = 0; });
   }
+  // rule boR4Debuff (4.63.334, JP captures 66 of 66): at the rally start each player on the court loses one debuff
+  if (k.has('R4')) k.on('turnStart', () => { if (sim.cc.boR4Debuff && p.onCourt && sim.isAwakened()) for (const q of sim.court()) sim.removeRandomDebuff(q, P('R4', 2)); });
   // 4.63.246: the stack comes before the spike and counts for it (55055411 BeforeSelectSkill); before: after the spike
   if (k.has('R4')) k.on('preAction', a => { if (a.actor === p && isSpike(a) && sim.isAwakened()) sim.addPB(p, 'boR4', P('R4', 0), {filter: isSpike, ref: 'Power', max: P('R4', 1) / P('R4', 0)}); });
 };

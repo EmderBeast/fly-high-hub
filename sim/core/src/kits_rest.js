@@ -54,7 +54,7 @@ K[1201] = k => {
   const tempo = () => one ? Math.min(P('S1', 4), sim.attackTempo || 0) : own, setTempo = n => { if (one) sim.attackTempo = n; else own = n; };
   k.aura({stat: 'Awareness', val: () => tempo() * P('S1', 3), who: () => true});
   // Attack Tempo only comes and goes while he is on the court (up to 4.36.2 also from the bench)
-  k.on('action', a => { if (p.onCourt && isSpike(a) && a.crit) setTempo(Math.min(P('S1', 4), tempo() + P('S1', 2))); });
+  k.on('action', a => { if (p.onCourt && (isSpike(a) || sim.cc.oiS1All) && a.crit) setTempo(Math.min(P('S1', 4), tempo() + P('S1', 2))); });
   k.aura({stat: 'Strength', val: P('S2', 2), who: q => q.specialty.includes('power'), when: () => p.onCourt});
   k.aura({stat: 'Awareness', val: P('S3', 1), who: () => true, when: () => p.onCourt || p.everOnCourt});   // 4.63.247: a set buff (12013113) that stays after he is subbed out
   k.on('preAction', a => { if (p.onCourt && isPower(a) && a.isSkill && tempo() >= P('S3', 2)) { setTempo(tempo() - P('S3', 2)); sim.tempoUsed = true; a.forceCrit = true; if (k.has('R2')) r2 = Math.min(P('R2', 2), r2 + 1); } });   // 4.63.246: one stack per consumption (12015211, Limit 5); before +6 at once
@@ -160,6 +160,7 @@ K[2510] = k => {
   k.self('saS1', 'Power', P('S1', 1)); k.self('saS1r', 'Receive', P('S1', 2));
   let pf = 0, consumed = 0, bt = 0, scoredRound = false;
   // 4.63.310 rule saS1Nc: the spike only leaves a mark (25101141), his next receive gets the bonus for 1 net crossing (25101142)
+  k.on('freeRecv', a => { if (a.actor === p) k.self('saS1p', 'Power', P('S1', 3), {max: P('S1', 4)}); });   // rule freeForm8 (14 of 14)
   let saMark = false; k.on('preAction', a => { if (saMark && a.actor === p && a.type === 'receive') { saMark = false; k.self('saS1q', 'Receive', P('S1', 5), {dur: {nc: 1}, stackless: true}); } });
   const cap = k.has('R2') ? Math.max(P('S3', 4), P('R2', 3)) : P('S3', 4);
   const addPf = n => { pf = Math.min(cap, pf + n); };
@@ -219,6 +220,8 @@ K[2513] = k => {
     if (consume && rtn >= P('S3', 2)) { rtn -= P('S3', 2); a.bonus.push({ref: 'Receive', pct: P('S3', 3)}); nextSpike('koS3n', 'PowerQuick', P('S3', 4), 0); a.extra.koUsed = true; }
     if (k.has('R4')) k.buff(a.actor, 'koR4', 'Strength', Math.min(P('R4', 2), P('R4', 1) / 100 * a.actor.sec('Reflex')), {dur: {nc: P('R4', 3)}, replace: true});
   });
+  // rule freeForm8 (4.63.334): a received free ball uses [Receive the Next] up as well (70 of 70)
+  k.on('freeRecv', () => { if (p.onCourt && rtn >= P('S3', 2)) { rtn -= P('S3', 2); nextSpike('koS3n', 'PowerQuick', P('S3', 4), 0); } });
   k.on('action', a => { if (a.extra.koUsed && a.actor !== p && a.crit) addR(P('S3', 5)); });
   const ps = k.sk('S2'); if (ps) ps.after = () => { sim.addMorale(P('S2', 2)); nextSpike('koS2n', 'Awareness', P('S2', 3), P('S2', 4)); };
   const ri = k.sk('S4'); if (ri) ri.after = () => nextSpike('koS4n', 'AtkTech', P('S4', 2), P('S4', 3));
