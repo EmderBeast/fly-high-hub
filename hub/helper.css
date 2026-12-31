@@ -130,7 +130,9 @@ body.hlp-left #hlphint { right:auto; left:calc(var(--side, 0px) + 92px); border-
 }
 #hlpbox .test { display:block; width:100%; margin-top:10px; min-height:38px; background:var(--h-card-hi); border:1px solid var(--h-line-hi); border-radius:10px; }
 #hlpbox .test[hidden] { display:none; }
+#hlpbox .bau { display:block; width:100%; margin-top:10px; min-height:40px; background:var(--h-card-hi); border:1px solid var(--h-sel); border-radius:10px; font-weight:700; }
 body.drawer #hlpvor, :root:has(#prefs.on) #hlpvor { display:none; }
 @media (max-width:700px) { :root:has(#hfhchat.open) #hlpvor { display:none; } }
+body:has(#hlpbau) :is(#hlp, #hlpbox, #hlpring, #hlphint) { display:none; }
 @media print { #hlpvor, #hlp, #hlpbox, #hlpring, #hlphint { display:none; } }
 @media (prefers-reduced-motion:reduce) { #hlp .m, #hlp::after, #hlpring { animation:none !important; } }
