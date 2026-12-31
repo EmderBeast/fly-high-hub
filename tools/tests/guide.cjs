@@ -7,13 +7,14 @@
 //   mems   Memory (Nummer der Testliste) -> [Name, Position, Text englisch, Text deutsch]
 //   own    Memory-Nummer im Konto (recalling conf_id) -> Nummer der Testliste
 //   when   Test -> was er außer der Karte braucht: {court: [eine dieser Karten aufs Feld], en, de}. Gleiche Bedeutung wie
-//          CONDITIONS im HFH Client (hfh_client_testplan.py)
+//          CONDITIONS im HFH Client (hfh_client_testplan.py); nie dieselbe Figur wie die Testkarte (5501 und 1201 sind beide
+//          Oikawa, das Spiel lässt jede Figur nur einmal in ein Team)
 "use strict";
 const fs = require("fs"), path = require("path"), vm = require("vm");
 const ROOT = path.resolve(__dirname, "..", "..");
 
 const WHEN = {
-  "c5501:S3:bench": { court: [1203, 1201], en: "Needs Attack Tempo on the court: Hanamaki (S2) or Oikawa (S1).", de: "Braucht Attack Tempo auf dem Feld: Hanamaki (S2) oder Oikawa (S1)." },
+  "c5501:S3:bench": { court: [1203], en: "Needs Attack Tempo on the court. That comes from Hanamaki (S2).", de: "Braucht Attack Tempo auf dem Feld. Das bringt Hanamaki (S2)." },
   "c1101:R2": { en: "Only while your side is behind.", de: "Nur solange deine Seite zurückliegt." },
   "c1231:S2": { en: "Only while your side is behind at the start of a turn.", de: "Nur wenn deine Seite zu Beginn eines Ballwechsels zurückliegt." },
   "c1527:R2": { en: "Only while he stands in the front row. That comes with the rotation.", de: "Nur solange er in der vorderen Reihe steht. Das kommt mit der Rotation." },

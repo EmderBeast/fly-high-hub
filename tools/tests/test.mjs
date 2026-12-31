@@ -523,6 +523,8 @@ ok((await call(client, U, { headers: asUser(A), body: { op: "claim", mh: uf.mh, 
   ok(!miss.length, "Hilfe: zu jedem Test gibt es Text und Karte: " + miss.slice(0, 5));
   ok(!raw.length, "Hilfe: keine Platzhalter mehr im Text: " + raw.slice(0, 5));
   ok(Object.values(G.cards).every((c) => ["WS", "MB", "OP", "S", "Li"].includes(c[1])), "Hilfe: jede Karte hat eine Position");
+  const who = (c) => G.cards[c][0].split(" (")[0];
+  ok(Object.entries(G.when).every(([k, w]) => (w.court || []).every((c) => who(c) !== who(/^c(\d+)/.exec(k)[1]))), "Hilfe: wer dazu aufs Feld soll, ist nie dieselbe Figur wie die Testkarte");
   ok(Object.keys(G.when).every((k) => LIST.items.some((i) => i.k === k)) && G.own[2] === "230005", "Hilfe: Bedingungen gehören zu Tests, Memory-Nummern sind da");
 }
 console.log(fails ? `${fails} FEHLER` : "alles ok"); process.exit(fails ? 1 : 0);
