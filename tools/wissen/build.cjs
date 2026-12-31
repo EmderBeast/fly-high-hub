@@ -118,7 +118,7 @@ for (const [a, b] of VIDFIX) { let n = 0; for (const c of more) if (/^video/.tes
 // "Was ist neu" nach Spiel-Updates (discord/update.json, dieselben Texte wie in #announcements): die letzten drei
 const news = JSON.parse(read("discord", "update.json")).posts.slice(-3).map((p) => ({
   kind: "update", max: 4000, title: `What's new: ${plain(p.embeds[0].title)}`, keys: `what's new game update latest patch neu neues ${p.date}`,
-  text: `Game update on ${p.date} (Global).\n` + p.embeds.flatMap((e) => [plain(e.description), ...(e.fields || []).map((f) => `${plain(f.name)}:\n${plain(f.value).replace(/<t:(\d+):\w>/g, (m, t) => new Date(t * 1000).toISOString().slice(0, 10))}`)]).filter(Boolean).join("\n"),
+  text: `Game update on ${p.date} (${p.region || "Global"}).\n` + p.embeds.flatMap((e) => [plain(e.description), ...(e.fields || []).map((f) => `${plain(f.name)}:\n${plain(f.value).replace(/<t:(\d+):\w>/g, (m, t) => new Date(t * 1000).toISOString().slice(0, 10))}`)]).filter(Boolean).join("\n"),
 }));
 // "Reicht R2 oder braucht die Karte R4?" je Karte (reso/data.js, tools/reso/build.cjs)
 const reso = require("./reso.cjs")(HUB).chunks;
