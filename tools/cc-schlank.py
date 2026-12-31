@@ -535,8 +535,7 @@ def main():
     if re.search(r'^<<<<<<< ', s, re.M):
         return 'cc/index.html: erst die Konfliktmarken (<<<<<<<) auflösen'
     before = len(s.encode('utf8'))
-    from cc_equipment import equipment
-    t = images(equipment(voll(s)))
+    t = images(voll(s))
     if hasattr(gemeinsam, 'webp'):  # große PNG als WebP ohne Verlust, mit derselben Tabelle wie Peak: sonst lädt ein Browser beide Fassungen
         t = gemeinsam.webp(t)
     m = cc_kapitel.DATEIEN.search(t)

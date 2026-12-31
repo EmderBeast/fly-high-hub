@@ -25,6 +25,11 @@ require('./uebergabe.cjs')(require('playwright').chromium,({open,ready,ok}) =>
   ok(await p.inputValue('#qtGear')===mode,mode+' proof mode');
   ok(await p.locator('#qtParts details').count()>=6, mode+' equipment breakdown');
   if(mode==='own'){
+    // only the owner of the Hub has a client that reads such a plan
+    ok(!(await p.locator('#qtApply').count()),'guests get no copy button');
+    await p.evaluate(()=>{window.HFHAccount={user:{owner:true}};});
+    await p.selectOption('#qtGear','avg'); await p.selectOption('#qtGear','own');
+    await p.waitForTimeout(410);await p.click('#qtGo');await p.waitForSelector('#qtApply',{timeout:60000});
     await p.evaluate(()=>Object.defineProperty(navigator,'clipboard',{value:{writeText:s=>window.transfer=s}}));
     await p.waitForTimeout(410);await p.click('#qtApply');
     const text=await p.evaluate(()=>window.transfer);

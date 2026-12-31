@@ -36,7 +36,7 @@ require('./uebergabe.cjs')(require('playwright').chromium, ({ open, ready, ok, D
       const t0 = await text(p); ok(/Best team from your cards/i.test(t0) && t0.includes(`Your cards: ${KARTEN.length}.`) && !(await p.locator('.toast').filter({ hasText: /six starters/i }).count()), 'der große Knopf ohne Team öffnet die schnelle Suche und nennt die Zahl der Karten: ' + t0.slice(0, 160));
       await klick(p, '#qtGo'); ok(await warte(p, () => document.querySelector('#qtBest .lu-court') && !document.querySelector('#qtTake').disabled, null, 60000), 'schon beim Suchen steht ein Team da, das man nehmen kann');
       ok(await warte(p, () => document.querySelector('#qtMore')), 'die Suche wird fertig'); const t = await text(p), mal = parseFloat((/([\d.]+) times as many/.exec(t) || [])[1]);
-      ok(mal >= 1.2, `besser als die sechs seltensten Karten (${mal}-mal so viele Punkte)`); ok(/Cards with starting stats/.test(t) && /Without a coach|without a coach/.test(t) && !/fully built|undefined|NaN/.test(t), 'Startwerte und fehlender Coach sind klar benannt');
+      ok(mal >= 1.2, `besser als die sechs seltensten Karten (${mal}-mal so viele Punkte)`); ok(/Cards without values of yours \(level 80, every skill\): \d+/.test(t) && /Without a coach|without a coach/.test(t) && !/fully built|undefined|NaN/.test(t), 'Startwerte und fehlender Coach sind klar benannt');
       const kl = await schrift(p, '#qtDlg'); ok(kl >= 12 && !(await p.locator('#qtDlg .lu-co').count()), 'lesbare Anzeige ohne Leihcoach');
       // Weiter suchen: nie schlechter
       const a = await punkte(p); await klick(p, '#qtMore');
