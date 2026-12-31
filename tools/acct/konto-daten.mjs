@@ -4,6 +4,7 @@
 //   const W = await welt();             Dienste direkt aufgerufen, D1 als node:sqlite (tools/client/d1.mjs), KI als Ersatz für fetch
 //   const W = await welt({ base });     dieselbe Geschichte gegen die echte Cloudflare-Laufzeit, siehe loeschen-echt.mjs
 // Neue Tabelle mit Daten von Leuten? Die Tests melden sie. Dann hier benutzen und in chat-api/konto.js eintragen.
+import { ADMIN_H } from "../../chat-api/token.js";
 import { gzipSync, gunzipSync } from "node:zlib";
 import { readFileSync, readdirSync } from "node:fs";
 import { fakeD1, sha256 } from "../client/d1.mjs";
@@ -161,7 +162,9 @@ export async function welt({ base = "" } = {}) {
     await W.must("/api/client/help", { as: "", body: { client: {}, question: "ohne Konto" } }); await W.must("/api/client/feedback", { as: "", body: { text: "ohne Konto geschrieben" } });
     // Dienste, die nichts zu einem Konto speichern, legen hier nur ihre Tabellen an
     await bot("/wars"); await W.must("/api/client/youtube", { as: "bot", method: "PUT", body: { videos: [], live: [] } }); await W.must("/api/client/seen?mg=1"); await W.must("/api/stats/hit", { body: `{"p":"wiki/home"}`, h: base ? {} : { origin: "https://fly-high-hub.pages.dev" } });
-    await W.must("/api/share", { body: { name: "Team", team: { slots: {} } } }); await W.must("/api/cap/list", { who: W.emder }); await W.call("/api/bot/user?discord=1", { as: "", h: { authorization: "Bot " + "x".repeat(40) } });
+    await W.must("/api/share", { body: { name: "Team", team: { slots: {} } } }); await W.must("/api/cap/list", { who: W.emder });
+    ADMIN_H.push(await sha256(W.emder.uid)); await W[base ? "call" : "must"]("/api/priv", { who: W.emder }); ADMIN_H.pop();
+    await W.call("/api/bot/user?discord=1", { as: "", h: { authorization: "Bot " + "x".repeat(40) } });
     await W.must("/api/csp", { as: "", body: { "csp-report": { "effective-directive": "img-src", "document-uri": W.base + "/cc/?von=" + encodeURIComponent(A.name), "blocked-uri": "https://example.com/" + A.did } } });   // davon bleiben nur Seite und Rechnername
     if (S["/api/status"]) await W.call("/api/status", { as: "" });   // die Statusseite, sobald es sie gibt (sie kommt mit einem eigenen Paket)
     // Zähler von vor dem 23.12.2026, die in der echten Datenbank noch liegen können
