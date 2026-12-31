@@ -6,7 +6,7 @@ export function landing(state) {
   const destinations = {home:["/","Home"],cc:["/cc/","CC"],peak:["/peak/","Peak"],wiki:["/wiki/#players","Wiki"],me:["/me/","My cards"],pot:["/pot/","Potentials"],reso:["/reso/","Resonance"],scan:["/scan/","Scan"],com:["/com/","Community"],meta:["/client/meta/","Meta"],review:["/client/review/","Review"]};
   const links = Object.entries(destinations).filter(([k])=>state.features?.["hub."+k]).map(([, [url,label]])=>'<a href="'+url+'">'+label+'</a>').join("");
   const has = Number.isSafeInteger(state.points), n = has ? state.points : 0;
-  const title = state.reason === "restricted" ? "This section is unavailable" : state.reason === "login" ? "Sign in with Discord" : state.reason === "client" ? "Connect your Windows client" :
+  const title = state.reason === "restricted" ? "This section is unavailable" : state.reason === "login" ? "Sign in with Discord" : state.reason === "client" ? "Connect your Windows client or Android app" :
     has && n<goal ? (goal-n)+" more "+(goal-n===1?"point":"points")+" to unlock the Hub" : "Could not check your points";
   const locked = Object.entries(destinations).filter(([k])=>!state.features?.["hub."+k]).map(([k,[,label]])=>{
     const why = state.denied?.includes("hub."+k) ? "Ask the owner for access" : title;
@@ -17,10 +17,10 @@ export function landing(state) {
 <style>*{box-sizing:border-box}body{margin:0;background:#10111a;color:#fff;font:16px/1.5 system-ui}main{max-width:820px;margin:6vh auto;padding:20px}section{border:1px solid #ffc359;border-radius:20px;background:#221e25;padding:clamp(16px,4vw,36px);margin:24px 0}strong{font-size:21px;font-style:italic}b{color:#ffc359}h1{font-size:clamp(24px,5vw,36px);line-height:1.15}p{color:#d0d1dc}progress{width:100%;accent-color:#ffc359}nav{display:flex;flex-wrap:wrap;gap:10px}a,button{font:inherit;font-weight:650;border:1px solid #545366;border-radius:10px;background:#282938;padding:10px 14px;text-decoration:none;color:white;cursor:pointer}a:hover,button:hover{border-color:#ffc359}.primary{color:#241b18;background:#ffc359}footer{margin-top:24px}footer a{border:none;background:none;padding:0;text-decoration:underline}.locked{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:8px}.locked button{font:600 15px system-ui;background:#1a1b24;border:1px solid #373846;color:#b1b1c2;padding:12px;border-radius:10px;text-align:left}.locked small{display:block;font:13px system-ui;color:#aaaabc;margin-top:6px}</style>
 <main><strong><b>▰</b> Fly High Hub</strong><section><b>HELP THE SIM</b><h1>${title}</h1>
 ${has ? '<strong>'+n+' / '+goal+'</strong> confirmed points<progress aria-label="Confirmed points" max="'+goal+'" value="'+Math.min(goal,n)+'"></progress>' : ""}
-<p>Use the same Discord account here and in the Windows client. In Help the sim, turn on “Join the rewards” and complete open tests. The Hub unlocks at ${goal} confirmed points across all weeks.</p>
+<p>Use the same Discord account here and in the Windows client or the Android app (one of them is enough). In Help the sim, turn on “Join the rewards” and complete open tests. The Hub unlocks at ${goal} confirmed points across all weeks.</p>
 <nav>${state.reason==="login"?'<a class="primary" href="/api/acct/login">Sign in with Discord</a>':""}<a class="primary" href="/client/tests/">Help the sim →</a><a href="/">Check again</a></nav></section>
 ${links ? "<h2>Available to you</h2><nav>"+links+"</nav>" : ""}
-<h2>Free access</h2><nav><a href="/client/download/">Download client</a><a href="/wiki/#teambuilder">Team Builder</a><a href="/wiki/#exercising">Exercising Questions</a></nav>
+<h2>Free access</h2><nav><a href="/client/download/">Download client or app</a><a href="/wiki/#teambuilder">Team Builder</a><a href="/wiki/#exercising">Exercising Questions</a></nav>
 <h2>Video guides</h2><nav>${guides.map(([id,t])=>'<a href="/v/'+id+'">▶ '+t+'</a>').join("")}</nav>
 ${locked ? '<h2>Locked</h2><div class="locked">'+locked+'</div>' : ''}
 <footer><a href="/legal/">Privacy</a> · <a href="/status/">Service status</a>${has?' <button id="leave">Sign out</button>':""}</footer></main>
