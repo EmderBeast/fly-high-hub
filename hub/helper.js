@@ -181,7 +181,10 @@
     mode = name;
     if (player) { player.cancel(); player = null; }
     const a = ANIM[st.c], clip = a && a[name];
-    const url = clip && !calm.matches && !st.off ? strip(st.c, name) : "";
+    // alle Streifen der gewählten Figur gleich holen; beim Datensparen keine
+    const moving = a && !calm.matches && !st.off && !(navigator.connection || {}).saveData;
+    if (moving) for (const k in a) if (k !== "w") strip(st.c, k);
+    const url = moving && clip ? strip(st.c, name) : "";
     moveEl.className = "m" + (url ? "" : " m-" + name);
     spr.hidden = !url; still.hidden = !!url;
     if (!url) return;
@@ -421,7 +424,12 @@
     }
     const v = up + "px";
     if (fig.style.getPropertyValue("--hlp-up") !== v) fig.style.setProperty("--hlp-up", v);
-    if (watched !== d) { watched = d; d.addEventListener("scroll", () => lift(d, f), { passive: true }); }
+    // die Leiste kommt erst mit den Daten: jede Größenänderung der Seite prüft neu
+    if (watched !== d && d.body) {
+      watched = d; const again = () => lift(d, f);
+      d.addEventListener("scroll", again, { passive: true }); d.defaultView.addEventListener("resize", again);
+      try { new d.defaultView.ResizeObserver(again).observe(d.body); } catch (e) {}
+    }
   }
 
   // Der „nach oben“-Knopf des Wikis säße sonst unter der Figur
@@ -445,6 +453,7 @@
 
   fig.hidden = !!st.off;
   paintFig();
+  room();
   idleAct();
   calm.addEventListener("change", () => { walkTo(0, 0); play("idle"); });
   addEventListener("resize", () => { spot = null; delete fig.dataset.point; walkTo(0, 0); });
