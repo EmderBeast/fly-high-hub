@@ -439,4 +439,4 @@ function scanGzip(buf) {
   return scanText(raw.toString("utf8"));
 }
 
-module.exports = { scanText, scanGzip, keyOf, frame, lineup, each, varint, LASTING };
+module.exports = { scanText, scanGzip, keyOf, frame, lineup, each, varint, LASTING, MEMORY };
