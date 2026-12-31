@@ -166,6 +166,27 @@ near(D.chance("sp", 90), 0.001); near(D.chance("sp", 91), 0.0042); near(D.chance
   const p = D.plan([ev("2027-01-02", "2027-01-30"), ev("2027-05-02", "2027-05-30")], from, {}), s = D.stock({ start: from, have: {}, sources: src, plan: p }, D.dn("2027-06-30"));
   assert.deepStrictEqual([s.sp, s.mem], [4 * 5, 4 * 5 + 16]); ok("Pauschale „Other events“ zählt in den Monaten zwischen zwei Events weiter"); } // Februar, März, April, Juni
 
+// ---------------------------------------------------------------- Vorsichtig (Schalter im Rechner), eigene Datei, Eingaben = "in" aus fixture.json
+const CAREFUL = path.join(__dirname, "fixture-careful.json");
+function carefulCases(I) {
+  const out = [], N = I.now;
+  for (const srv of ["gl", "jp"]) {
+    const D = srv === "jp" ? JP : GL, add = (f, a) => out.push(Object.assign(srv === "jp" ? { f, srv } : { f }, a)), S = D.sources({ careful: true }), pl = { rank: 0, careful: true };
+    add("sources", { opt: { careful: true } }); add("sources", { opt: { careful: true, ranks: false, shops: false, extra_daily: "55.9" } });
+    for (const c of D.CUR) add("perDay", { sources: S, cur: c });
+    add("plan", { from: N, opt: { careful: true } }); add("plan", { from: N, opt: pl });
+    const inp = { start: N, done: true, have: { dia: 12345, sp: 17, ur: 4, mem: 33 }, sources: S, plan: pl, passes: [] };
+    add("walk", { inp, until: N + 30 }); add("stock", { inp, until: N + 180 });
+  }
+  return out;
+}
+if (WRITE) {
+  const I = JSON.parse(fs.readFileSync(FILE, "utf8")).in, list = carefulCases(I).map(plain).map((c) => Object.assign(c, { r: plain(run(I, c)) }));
+  fs.writeFileSync(CAREFUL, `{"about":"Schalter Vorsichtig: gleiche Eingaben wie fixture.json (in), erzeugt mit node tools/dia/test.cjs --write",\n"cases":[\n${list.map((c) => JSON.stringify(c)).join(",\n")}\n]}\n`);
+}
+{ const I = JSON.parse(fs.readFileSync(FILE, "utf8")).in, C = JSON.parse(fs.readFileSync(CAREFUL, "utf8")).cases;
+  C.forEach((c, i) => assert.deepStrictEqual(plain(run(I, c)), c.r, `Vorsichtig-Fall ${i} (${c.f}) rechnet anders als in fixture-careful.json`)); ok(`${C.length} Fälle „Vorsichtig“ wie in fixture-careful.json`); }
+
 // ---------------------------------------------------------------- Datei
 if (WRITE) {
   const old = fs.existsSync(FILE) && !process.argv.includes("--fresh") ? JSON.parse(fs.readFileSync(FILE, "utf8")) : null, I = old ? Object.assign({ evjp: plain(inputs()).evjp }, old.in) : plain(inputs());
