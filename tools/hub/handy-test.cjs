@@ -176,6 +176,12 @@ const warte = ms => new Promise(f => setTimeout(f, ms));
     // Menü zu, gleich wieder auf und dort ein Link: der Schritt des ersten Menüs räumt sich noch weg
     await menue(); await p.locator("#menuBtn").tap(); await warte(150); await p.locator('#side a[href="#wiki/players"]:visible').first().tap({ timeout: 4000 }); await warte(1500); const ba = await p.wo(), za = await wege(p, ["zurueck"]);
     ok(ba === "wiki/players" && za === "wiki/memories", "langsam: Menü zu, gleich wieder auf und dort weiter, ein Zurück führt zur Seite davor", ba + " | " + za);
+    // Fenster zu und im selben Augenblick weiter in der App: der Schritt des Fensters ging nach hinten und nahm den Tipp zurück (31.12.2026). So war es auf
+    // einem vollen Gerät, wenn die Hülle die neue Adresse erst nach der Wache nachzog, hier mit Absicht gebremst
+    { const r = await auf("wiki/players"); await r.geh("wiki/memories"); await r.locator("#menuBtn").tap(); await warte(400);
+      await r.evaluate(() => { const rs = history.replaceState; history.replaceState = function (s, t, u) { if (String(u).includes("coaches")) setTimeout(() => rs.call(history, s, t, u), 400); else rs.call(history, s, t, u); };
+        document.getElementById("shade").click(); document.querySelector("#main iframe.on").contentWindow.location.hash = "coaches"; });
+      await warte(1500); const wo = await r.wo() + " " + await r.rahmen(); ok(wo === "wiki/coaches wiki#coaches", "Menü zu und sofort weiter in der App: der Tipp geht nicht verloren", wo); await r.zu(); }
     const q = await auf("wiki/players"); await q.geh("wiki/memories"); await q.evaluate(() => { const go = History.prototype.go; History.prototype.go = function (n) { setTimeout(() => go.call(this, n), 600); }; });
     await q.locator("#menuBtn").tap(); await warte(400); await q.touchscreen.tap(380, 500); await warte(200); await q.locator("#menuBtn").tap(); await warte(150);
     await q.evaluate(() => { const a = document.createElement("a"); a.href = "/status/"; a.id = "fort"; a.textContent = "Status"; document.getElementById("side").prepend(a); }); await q.locator("#fort").tap(); await q.waitForURL("**/status/", { timeout: 8000 }).catch(() => {}); const st = new URL(q.url()).pathname;

@@ -143,8 +143,8 @@ export async function saveBeat(db, { lost, ...s }, now = Date.now()) {
 }
 
 // ---------- Fehler der Dienste ----------
-const GROUPS = new Set(["acct", "bot", "bot/alive", "bot/help", "bot/remind", "bot/tests", "bot/wars", "cap", "chat", "client", "client/access", "client/board", "client/chat", "client/duel",
-  "client/feedback", "client/help", "client/people", "client/remind", "client/review", "client/seen", "client/simdata", "client/social", "client/tests", "client/wars",
+const GROUPS = new Set(["acct", "bot", "bot/alive", "bot/help", "bot/remind", "bot/tests", "bot/wars", "cap", "chat", "client", "client/access", "client/accuracy", "client/board", "client/chat", "client/duel",
+  "client/feedback", "client/help", "client/people", "client/remind", "client/review", "client/scenes", "client/seen", "client/simdata", "client/social", "client/tests", "client/wars",
   "client/youtube", "com", "csp", "priv", "share", "stats", "status"]);
 // feste Liste statt der Adresse selbst: in Adressen stehen Kennungen von Teams, Matches und Personen
 const groupOf = path => { const [a, b] = path.replace(/^\/api\//, "").split("/"); return GROUPS.has(a + "/" + b) ? a + "/" + b : GROUPS.has(a) ? a : "other"; };
