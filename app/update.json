@@ -1,9 +1,9 @@
 {
-  "versionCode": 26,
-  "versionName": "2.8.1",
+  "versionCode": 29,
+  "versionName": "2.9.2",
   "url": "https://fly-high-hub.pages.dev/app/Fly-High-Hub.apk",
-  "sha256": "704104f4d3c433d665c1c86617410dd87224c5888e38ab2b9b2cd1e5175be71e",
-  "size": 1255178,
-  "de": "Version 2.8.1 ist jetzt für alle da. Unter Ich, Zahnrad, „Den Simulator besser machen“ gibt es jetzt die Seite „Offene Tests“: Sie zeigt, welche Matches dem Simulator noch helfen, auch nur für dein Team aus dem Spiel. Solange du verbunden bist, steht eine Benachrichtigung in der Leiste, mit einem Knopf zum Trennen. So beendet dein Handy die Verbindung seltener. Bricht sie doch ab, sagt die App es dir. Und unter „Ich“ steht jetzt, mit welchem Hub-Konto du angemeldet bist.",
-  "en": "Version 2.8.1 is now out for everyone. Under Me, gear, \"Make the simulator better\" there is now the page \"Open tests\": it shows which matches still help the simulator, also just for your line-up in the game. While you are connected there is a notification in the status bar with a button to disconnect. That way your phone ends the connection less often. If it still breaks off, the app tells you. And \"Me\" now shows which Hub account you are logged in with."
+  "sha256": "72e09c13172ee9b9c9cbd010af3e930c35db31b5bdccdafb284307e17b6c17ec",
+  "size": 1292106,
+  "de": "Version 2.9.2 ist jetzt für alle da. Neu ist die Hilfe für offene Tests: Tippe unter Ich, Zahnrad, „Den Simulator besser machen“, „Offene Tests“ auf einen Test. Du siehst, was genau getestet wird, das ganze Team dafür aus deinen eigenen Karten als Bild, wer wann für wen eingewechselt wird, und was du in deinem Team ändern musst. Fehlt dir eine Karte oder eine Resonanz, steht es dabei. Nach dem Match sagt dir die App, ob der Test zu sehen war, und wenn nicht, warum. Aufstellen und spielen machst du selbst, die App tippt nichts im Spiel. Die Gewinnchance in Peak rechnet mit dem neuesten Simulator (4.63.334).",
+  "en": "Version 2.9.2 is now out for everyone. New is the help for the open tests: under Me, gear, \"Make the simulator better\", \"Open tests\", tap a test. You see what exactly is tested, the whole team for it from your own cards as a picture, who comes on for whom and when, and what to change in your line-up. If you are missing a card or a resonance, it says so. After the match the app tells you whether the test showed, and if not, why. You set up and play yourself, the app taps nothing in the game. The win chance in Peak uses the newest simulator (4.63.334)."
 }
