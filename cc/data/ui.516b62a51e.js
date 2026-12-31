@@ -4249,6 +4249,27 @@ function aiCharCands(T) {
 // 24.12.2026: a step names whom it needs (needs), whom it takes out (drops) and which character it brings (keys, "char:" with the name, not the card). Up to
 // then two cards of the same character counted as two people, and the coach could suggest both together (tools/cc/coach-schritte-test.cjs)
 HFH.coachSteps = {cands: (T, share) => aiCands(T, share), clash: aiClash};
+// Term-End (Kenma 5801 and Lev 5802, both on the court): their stacks from PERFECT receives stay on the team after one of the two has
+// left (rule teStay, 4.63.330), so one of them can make room for a bench player later, also instead of the other one's substitution
+function aiTeSubs(T) {
+  const out = [], subs = T.subs || [], on = Object.values(T.slots).filter(Boolean).map(p => p.id);
+  if (!on.includes(5801) || !on.includes(5802)) return out;
+  for (const m of [5801, 5802]) {
+    if (subs.some(s => s.in && +s.out === m)) continue;
+    const other = 11603 - m, drop = subs.find(s => s.in && +s.out === other);
+    for (const b of T.bench || []) {
+      if (!b || !ch(b.id) || ch(b.id).pos === 'Li') continue;
+      for (const d of drop ? [null, drop] : [null]) {
+        const rest = subs.filter(s => s !== d);
+        if (rest.some(s => +s.in === b.id || +s.out === b.id) || rest.filter(s => s.in && s.out).length >= 4) continue;
+        for (let r = 1; r <= 5; r++) out.push({cat: 'plan', txt: () => it(d ? 'dTeSubX' : 'dTeSub', impName(b.id), impName(m), r, impName(other)),
+          keys: ['tesub', ...(d ? ['sub:' + subs.indexOf(d)] : [])], needs: [m, b.id], drops: [],
+          mut: U => { U.subs = (U.subs || []).filter(s => !(d && +s.out === other && +s.in === +d.in)).concat({in: b.id, out: m, afterRally: r}); }});
+      }
+    }
+  }
+  return out;
+}
 function aiCands(T, share) {
   const out = [], cats = AI.cats, add = (o) => out.push(Object.assign({keys: [], needs: [], drops: []}, o));
   const playing = impPlaying(T), byShare = playing.slice().sort((a, b) => share(b) - share(a));
@@ -4270,7 +4291,10 @@ function aiCands(T, share) {
     });
     for (const id of playing) if (ch(id).pos === 'MB' && +T.blockLead !== id && canLeadBlock(T, id)) add({cat: 'plan', txt: () => it('dLead', impName(id)), keys: ['blead'], needs: [id], mut: U => { U.blockLead = id; }});
     if (T.blockLead) add({cat: 'plan', txt: () => it('dLeadAuto'), keys: ['blead'], mut: U => { U.blockLead = null; }});
-    add({cat: 'plan', txt: () => it(T.concedeFirst ? 'dConcedeOff' : 'dConcedeOn'), keys: ['concede'], mut: U => { U.concedeFirst = !U.concedeFirst; }});
+    // giving the first point away is the player's choice (checkbox in the analysis and in the step "Angriff"): the coach plans with it
+    // and only says when the team is better without it, it never turns it on by itself (31.12.2026)
+    if (T.concedeFirst) add({cat: 'plan', txt: () => it('dConcedeOff'), keys: ['concede'], mut: U => { U.concedeFirst = false; delete U.spikePlan; }});
+    aiTeSubs(T).forEach(add);
     // the substitution settings (08.11.2026): Aufschlag-Voreinstellung off or any pair of the same position, Auto-Wechsel on/off
     const svCur = serveSubOk(T) ? T.serveSub : null, nmS = id => impName(+id);
     if (svCur) add({cat: 'plan', txt: () => it('dServeOff', nmS(svCur.in), nmS(svCur.out)), keys: ['serve'], needs: [+svCur.out, +svCur.in], mut: U => { U.serveSub = null; }});
@@ -6141,6 +6165,7 @@ function aiEvalHtml() {
       <p><b>${esc(at('sumOwnT'))}</b> ${esc(CT.collAuto ? at('sumOwnA', fmt(own.size), fmt(mems.size), fmt(pieces.length), S.coaches.length, fmt((HFH.DATA.collections || []).filter(b => HFH.collLevel(CT, b.id)).length)) : at('sumOwn', fmt(own.size), fmt(mems.size), fmt(pieces.length), S.coaches.length, S.coll.def, Object.keys(S.coll.lv).length))}</p></div>
     ${AI.cats.pot && preset.length ? `<p class="ai-warn" data-noi18n>${esc(at('presetWarn', preset.map(p => impName(p.id)).join(', ')))}</p>` : ''}
     <div class="ai-cats">${AI_CATS.map(([k, l]) => `<label class="check"><input type="checkbox" data-aicat="${k}" ${AI.cats[k] ? 'checked' : ''} ${AI.run ? 'disabled' : ''}> ${esc(at(l))}</label>`).join('')}</div>
+    <label class="check" data-noi18n><input type="checkbox" id="aiConcede" ${T.concedeFirst ? 'checked' : ''} ${AI.run ? 'disabled' : ''}> ${esc(it('dConcedeOn'))}</label>
     <div id="aiEval" aria-live="polite">${aiEvalBody()}</div>
     <div id="aiPsug">${AI.run ? '' : aiPotSugHtml()}</div>`;
 }
@@ -6827,6 +6852,7 @@ function aiResHtml(res) {
 function bindAiEval(root) {
   root.querySelectorAll('[data-aipsg]').forEach(b => b.addEventListener('click', () => { const x = aiPotView().rows[+b.dataset.aipsg]; if (x && x.kind !== 'none' && !x.done && !x.miss) aiPotTake([x]); }));
   const pa = root.querySelector('#aiPsAll'); if (pa) pa.addEventListener('click', () => aiPotTake(aiPotView().rows.filter(x => x.kind !== 'none' && !x.done && !x.miss)));
+  const cf = root.querySelector('#aiConcede'); if (cf) cf.addEventListener('change', () => { S.team.concedeFirst = cf.checked; if (!cf.checked) delete S.team.spikePlan; save(); renderAll(); });
   root.querySelectorAll('[data-aicat]').forEach(b => b.addEventListener('change', e => { AI.cats[b.dataset.aicat] = e.target.checked; store.set('aiCats', AI.cats); aiRedraw(`[data-aicat="${b.dataset.aicat}"]`); }));
   const go = root.querySelector('#aiGo'); if (go) go.addEventListener('click', aiStart);
   const ga = root.querySelector('#aiAll'); if (ga) ga.addEventListener('click', aiStartAll);
