@@ -125,9 +125,10 @@ const GUIDE = { what: ["What gets sent to the Hub from my matches, is it anonymo
   pc: ["Sim tests on PC: HFH Client with BlueStacks or LDPlayer, step by step", "help the sim pc computer windows client bluestacks ldplayer emulator set up start einrichten anleitung schritte"],
   android: ["Sim tests on an Android phone: no PC needed, step by step", "help the sim android phone app mobile no pc handy ohne pc anleitung schritte"],
   points: ["Sim Access: how many points unlock the Hub, the simulators and the team videos", "points roles sim helper tester analyst expert legend sim access unlock locked hub simulator punkte rollen freischalten zugang gesperrt warum"] };
+const GOAL = read("chat-api", "access-rules.js").match(/^export const goal = (\d+);/m)[1];
 const guide = JSON.parse(read("discord", "guide.json")).posts.map((p) => ({ kind: "help", max: 2500, title: GUIDE[p.key][0], keys: GUIDE[p.key][1],
-  text: plain(p.text.replace(/^# .*\n/, "").replace(/(?<!\*)\*([^*\n]+)\*(?!\*)/g, "$1").replace("{roles}", JSON.parse(read("client", "tests", "list.json")).tiers.map((t) => `${t.name} ${t.pts}`).join(", "))
-    .replace(/\{goal\}/g, read("chat-api", "access-rules.js").match(/^export const goal = (\d+);/m)[1]).replace(/\{(#[\w-]+)\}/g, "$1")) }));
+  text: (p.key === "points" ? "The Hub is not down. The simulators, most pages and the team videos are locked on purpose until you have Sim Access. You get it for free with {goal} confirmed points from Help the sim.\n".replace("{goal}", GOAL) : "") + plain(p.text.replace(/^# .*\n/, "").replace(/(?<!\*)\*([^*\n]+)\*(?!\*)/g, "$1").replace("{roles}", JSON.parse(read("client", "tests", "list.json")).tiers.map((t) => `${t.name} ${t.pts}`).join(", "))
+    .replace(/\{goal\}/g, GOAL).replace(/\{(#[\w-]+)\}/g, "$1")) }));
 // "Reicht R2 oder braucht die Karte R4?" je Karte (reso/data.js, tools/reso/build.cjs)
 const reso = require("./reso.cjs")(HUB).chunks;
 // laufende und kommende Events mit Belohnungen; die kurze Liste (hub.events) kommt in den <today>-Block
