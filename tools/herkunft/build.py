@@ -241,6 +241,8 @@ CUR = {
         'In the game every critical touch of your side gives [Attack Tempo], not only a critical spike, while he is on the court (about 200 cases in Global captures). Simulator the same (oiS1All, 4.63.334)'),
     (5505, 'R2'): ('cap', 'Die Grundwerte bekommen die Spieler, die beim Beginn des Awakenings auf dem Feld stehen, auf beiden Seiten (JP-Mitschnitte 16 von 16). Wer später eingewechselt wird, bekommt sie nicht. Simulator so (boR2Start, 4.63.334)',
         'The Basic Stats go to the players who are on the court when the awakening starts, on both sides (JP captures 16 of 16). A player who comes in later does not get them. Simulator the same (boR2Start, 4.63.334)'),
+    (5302, 'S1'): ('cap', 'Die +40 % Kraft für die nächste gleiche Aktion kommen im Spiel nie an (1.748 Auslösungen in 383 Mitschnitten, kein einziger Bonus). Der Spirit für seine Reihe und [Enrage] wirken. Simulator so (kuS1Power, 4.63.335)',
+        'The +40 % power for the next action of the same type never arrives in the game (1,748 casts in 383 captures and not one bonus). The Spirit for his row and [Enrage] work. Simulator the same (kuS1Power, 4.63.335)'),
     (5801, 'R2'): ('cap', 'Der Spirit-Bonus fällt beim ganzen Team weg, sobald er das Feld verlässt (Mitschnitte 5 von 5). Simulator so (kmR2Court, 4.63.334)',
         'The Spirit bonus ends for the whole team as soon as he leaves the court (captures 5 of 5). Simulator the same (kmR2Court, 4.63.334)'),
     (2707, 'R4'): ('game', 'Die 3 % mehr Set je [Precision] gibt es schon ab R1 (ein Global-Mitschnitt vom Dezember 2026: Atsumu mit R1, zweimal; für Japan noch kein Mitschnitt). Die 5 neuen Stapel nach dem Zuspiel erst ab R4 (Tabelle). Simulator so (auR4From, 4.63.333)',
