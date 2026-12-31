@@ -39,17 +39,20 @@ const check = (ok, what) => { if (!ok) { bad++; console.log('FAIL ' + what); } }
     // das große Fenster gibt es weiter über die Leiste
     await p.click('#hlp'); await p.click('#hlpbox .x'); await p.click('.chatbtn'); check(await p.locator('#hfhchat.open textarea').isVisible() && await p.locator('#hlpbox').isHidden(), `${w}: chat window from the top bar`);
     await p.click('#hfhchat .x');
-    for (const f of Object.keys(await p.evaluate(() => HFHHelper.chars))) {
-      for (const n of [f, f + '-head']) check(fs.existsSync(path.join(ROOT, 'hub/helper', n + '.webp')), 'image ' + n);
-    }
-    for (const f of Object.keys(await p.evaluate(() => HFHHelper.anim))) for (const n of [f, f + '-head']) check(fs.existsSync(path.join(ROOT, 'hub/helper', n + '.webp')), 'image ' + n);
-    const strips = await p.evaluate(() => Object.keys(HFHHelper.anim).flatMap((f) => Object.keys(HFHHelper.anim[f]).filter((k) => k !== 'w').map((k) => [f + '-' + k, HFHHelper.anim[f].w, HFHHelper.anim[f][k][0]])));
-    for (const [name, fw, frames] of strips) {
-      const size = await p.evaluate((u) => new Promise((ok) => { const i = new Image(); i.onload = () => ok([i.width, i.height]); i.onerror = () => ok(null); i.src = u; }), BASE + '/hub/helper/' + name + '.webp');
-      check(size && size[0] === fw * frames && size[1] === 240, `strip ${name}: ${size}`);
-      // abgeschnitten? Kein Bild darf den Rand seiner Zelle berühren (unten stehen die Füße auf der Kante)
-      const cut = await p.evaluate(([u, fw]) => new Promise((ok) => { const i = new Image(); i.onload = () => { const c = document.createElement('canvas'); c.width = i.width; c.height = i.height; const g = c.getContext('2d'); g.drawImage(i, 0, 0); const d = g.getImageData(0, 0, c.width, c.height).data; let n = 0; for (let y = 0; y < c.height; y++) for (let x = 0; x < c.width; x++) if ((y === 0 || x % fw === 0 || x % fw === fw - 1) && d[(y * c.width + x) * 4 + 3] > 60) n++; ok(n); }; i.src = u; }), [BASE + '/hub/helper/' + name + '.webp', fw]);
-      check(cut < 3, `strip ${name}: figure touches the cell edge (${cut})`);
+    // Die Dateien sind am PC und am Handy dieselben: einmal prüfen reicht (sonst läuft die Prüfung in ihre Zeitgrenze)
+    if (w > 700) {
+      for (const f of Object.keys(await p.evaluate(() => HFHHelper.chars))) {
+        for (const n of [f, f + '-head']) check(fs.existsSync(path.join(ROOT, 'hub/helper', n + '.webp')), 'image ' + n);
+      }
+      for (const f of Object.keys(await p.evaluate(() => HFHHelper.anim))) for (const n of [f, f + '-head']) check(fs.existsSync(path.join(ROOT, 'hub/helper', n + '.webp')), 'image ' + n);
+      const strips = await p.evaluate(() => Object.keys(HFHHelper.anim).flatMap((f) => Object.keys(HFHHelper.anim[f]).filter((k) => k !== 'w').map((k) => [f + '-' + k, HFHHelper.anim[f].w, HFHHelper.anim[f][k][0]])));
+      for (const [name, fw, frames] of strips) {
+        const size = await p.evaluate((u) => new Promise((ok) => { const i = new Image(); i.onload = () => ok([i.width, i.height]); i.onerror = () => ok(null); i.src = u; }), BASE + '/hub/helper/' + name + '.webp');
+        check(size && size[0] === fw * frames && size[1] === 240, `strip ${name}: ${size}`);
+        // abgeschnitten? Kein Bild darf den Rand seiner Zelle berühren (unten stehen die Füße auf der Kante)
+        const cut = await p.evaluate(([u, fw]) => new Promise((ok) => { const i = new Image(); i.onload = () => { const c = document.createElement('canvas'); c.width = i.width; c.height = i.height; const g = c.getContext('2d'); g.drawImage(i, 0, 0); const d = g.getImageData(0, 0, c.width, c.height).data; let n = 0; for (let y = 0; y < c.height; y++) for (let x = 0; x < c.width; x++) if ((y === 0 || x % fw === 0 || x % fw === fw - 1) && d[(y * c.width + x) * 4 + 3] > 60) n++; ok(n); }; i.src = u; }), [BASE + '/hub/helper/' + name + '.webp', fw]);
+        check(cut < 3, `strip ${name}: figure touches the cell edge (${cut})`);
+      }
     }
     // Bewegung: Bildstreifen läuft
     check(await p.waitForFunction(() => { const s = document.querySelector('#hlp .spr'); return !s.hidden && s.getAnimations().length > 0; }, null, { timeout: 8000 }).then(() => true, () => false), `${w}: figure is not animated`);
