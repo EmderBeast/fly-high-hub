@@ -15,6 +15,8 @@ const ROOT = path.resolve(process.argv[2] || path.join(__dirname, '..', '..')), 
 const srv = http.createServer((q, r) => { let p = decodeURIComponent(q.url.split('?')[0]); if (p.endsWith('/')) p += 'index.html'; const f = path.join(ROOT, p);
   if (!f.startsWith(ROOT) || !fs.existsSync(f) || fs.statSync(f).isDirectory()) { r.writeHead(404); return r.end(); } r.writeHead(200, { 'content-type': TY[path.extname(f)] || 'application/octet-stream' }); fs.createReadStream(f).pipe(r); });
 let bad = 0; const ok = (c, t, x) => { if (!c) bad++; console.log((c ? 'ok     ' : 'FEHLER ') + t + (c || x === undefined ? '' : '  ' + JSON.stringify(x))); }, gleich = (a, b, t) => ok(JSON.stringify(a) === JSON.stringify(b), t, { ist: a, soll: b });
+// Kein Geld-Stand, nur Merker dieses Geräts: was „Für dich“ beim letzten Besuch zeigte (me/seit.js) und ob die Hilfe-Figur schon gegrüßt hat (hub/helper.js)
+const MERKER = new Set(['hfh3in1:seit', 'hfh3in1:helperSeen']);
 const RK = 'hfh-tools-diamanten-v1', PK = 'hfh-pullplan-v1', T0 = Date.parse('2026-12-23T14:00:00Z'), TAG = 864e5;
 const w = {}; w.window = w; vm.runInNewContext(fs.readFileSync(path.join(ROOT, 'me/data.js'), 'utf8'), w); const D = w.HFHME, da = new Map(D.rel.chars.map(x => [x[0], x[1]]));
 const CHARS = Object.keys(D.cards).map(Number).filter(id => !da.has(id) || da.get(id) && da.get(id) <= new Date(T0).toISOString());   // alle Karten, die es in Global gibt: Dann bringt die nächste etwas, und es gibt einen Plan
@@ -51,7 +53,7 @@ const login = (t, res) => ({ 'hfh:konto:res': JSON.stringify({ t, res }) }), pre
     ok(/nicht aus dem Spiel/.test(text) && g.dia === 0 && g.tix === 0 && g.pity === 0, 'ohne Angaben: 0 und der Hinweis, woher Zahlen kommen', [g, text.slice(0, 90)]);
     const r = await W.rechner(), s = await soll(r); gleich([g.perDay, g.tixDay], [s.perDay, s.tixDay], `Einnahmen am Tag wie im Rechner ohne eigene Angaben (${s.perDay} und ${s.tixDay} Tickets)`);
     ok(/604|60\d/.test(text) && /SP-Tickets dazu/.test(text) && /Diamanten-Rechner/.test(text), 'die Einnahmen stehen als Satz da, mit Weg zum Rechner', text);
-    const nach = await speicher(m.p); gleich(Object.keys(nach).filter(k => nach[k] !== vor[k] && k !== 'hfh:lang' && k !== 'hfh3in1:seit'), [], 'Ansehen speichert nichts'); ok(!(RK in nach) && !(PK in nach), 'auch kein leerer Stand des Rechners');
+    const nach = await speicher(m.p); gleich(Object.keys(nach).filter(k => nach[k] !== vor[k] && k !== 'hfh:lang' && !MERKER.has(k)), [], 'Ansehen speichert nichts'); ok(!(RK in nach) && !(PK in nach), 'auch kein leerer Stand des Rechners');
     ok(!W.errs.length, 'keine JavaScript-Fehler', W.errs); await W.c.close(); });
 
   teile.push(async () => { // nur ein Login, heute und vor fünf Tagen
@@ -69,8 +71,7 @@ const login = (t, res) => ({ 'hfh:konto:res': JSON.stringify({ t, res }) }), pre
     ok(/eingetragen am 23\.12\.2026/.test(await box(m.f)), 'steht dabei: eingetragen, mit Tag', (await box(m.f)).slice(0, 90)); const alt = await speicher(m.p);
     const W2 = await welt({ now: T0 + 6 * TAG, ls: alt }), m2 = await W2.me(), g2 = await geld(m2.f), vor = await speicher(m2.p), r2 = await W2.rechner(), s2 = await soll(r2);
     gleich(ohnePlan(g2), s2, 'sechs Tage später: beide rechnen gleich weiter'); ok(g2.dia > 23456 && /eingetragen am 23\.12\.2026, seitdem hochgerechnet/.test(await box(m2.f)), 'sechs Tage später: der Tag der Eingabe bleibt', [g2.dia, (await box(m2.f)).slice(0, 90)]);
-    // hfh3in1:seit ist kein Geld-Stand: „Für dich“ merkt sich auf diesem Gerät, was beim letzten Besuch dastand (me/seit.js)
-    gleich(Object.keys(vor).filter(k => vor[k] !== alt[k] && k !== 'hfh3in1:seit'), [], 'Ansehen speichert auch dann nichts'); ok(!W.errs.concat(W2.errs).length, 'keine JavaScript-Fehler', W.errs.concat(W2.errs)); await W.c.close(); await W2.c.close();
+    gleich(Object.keys(vor).filter(k => vor[k] !== alt[k] && !MERKER.has(k)), [], 'Ansehen speichert auch dann nichts'); ok(!W.errs.concat(W2.errs).length, 'keine JavaScript-Fehler', W.errs.concat(W2.errs)); await W.c.close(); await W2.c.close();
     // Der Stand gehört zu einem Konto: Bis heute zählen die Events der Fassung, die im Rechner steht, auch wenn hier gerade Japan gewählt ist
     const alt12 = { [RK]: JSON.stringify({ cur: 5000, startDate: '2026-12-11', todayDone: true, tix: { sp: [3, '2026-12-12'], ur: [0, '2026-12-12'], mem: [0, '2026-12-12'] }, v: 2 }) }, zahlen = p => p.evaluate(() => { const S = HFHDia.state(); return [Math.round(S.cur), S.tix.sp, S.tix.ur, S.tix.mem]; });
     const WG = await welt({ ls: alt12 }), nurGl = await zahlen(await WG.rechner()); await WG.c.close(); const WJ = await welt({ ls: Object.assign({}, alt12, prefs({ reg: 'jp' })) }), mj = await WJ.me(), gj = await geld(mj.f), rj = await WJ.rechner();
