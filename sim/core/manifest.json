@@ -1,10 +1,10 @@
 {
  "about": "Der eine Rechenkern des HFH-Simulators. Abzug aus dem Simulator-Repo, nicht von Hand ändern: node tools/sim/sync.cjs --from <Simulator-Repo>",
- "version": "4.63.329",
- "calib": 56,
+ "version": "4.63.330",
+ "calib": 57,
  "source": {
   "repo": "hfh-cc-simulator",
-  "commit": "5d02415cbe2b55d388372c5ea73c1efe87905ca4",
+  "commit": "c855ac9e23089d4ee9b01964b5e1f8a9daa12eff",
   "dirty": false
  },
  "order": [
@@ -59,8 +59,8 @@
  "news": "changelog.js",
  "files": {
   "engine.js": {
-   "sha256": "4150cd50201050b73c8e968b74d7df298b77fe6d4859697147dd2cf6e13ad7e7",
-   "bytes": 206936
+   "sha256": "ffd8c3565df4ae63e9dfd9d7f677f28c8cd79e683584f4d099ecab38cfaf6b88",
+   "bytes": 207289
   },
   "kits_base.js": {
    "sha256": "cba47f0bc2afc75b6e0bfe98ce6e20d9d91fa4dc2a9430532cecb5fd657c387c",
@@ -131,8 +131,8 @@
    "bytes": 32139
   },
   "bonds.js": {
-   "sha256": "af772b43ea62baab61f544e021b30042525fc92241cb3ce1220eea6bd24ec706",
-   "bytes": 29102
+   "sha256": "39ee0ffdc3968a5b0c57625bb966dc572299dd4b357dabeb8a03570342555797",
+   "bytes": 29368
   },
   "cheers.js": {
    "sha256": "44ed42acf58bc5455ad7b7fdaaa47af24faa220296e1fd8474489328260731bf",
@@ -143,8 +143,8 @@
    "bytes": 11892
   },
   "changelog.js": {
-   "sha256": "c04c5cdc24642fb4aa640ee2ab7dbd58c861d7b8f7cca84d94d5ac9af2ea83d0",
-   "bytes": 543713
+   "sha256": "130ac5e06695c7fe285a742735c9c93c658d738d70ec080a687a976b078b12da",
+   "bytes": 544249
   }
  },
  "data": {

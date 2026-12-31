@@ -1706,8 +1706,10 @@ const PG_STATWHY = {
 };
 // one tested option: name and distance to the best ("±0 %" when practically the same)
 const pgDelta = d => Math.abs(d) < 0.05 ? '±0 %' : `−${pgN(Math.abs(d))} %`;
-// noBest: all options count as equal, so none is marked as the chosen one
-const pgCmp = (list, label, noBest) => list && list.length > 1 ? `<p class="pgcmp"><span class="pgk">Im Test:</span> ${list.map(([o, d], i) => `<span class="pgv${i === 0 && !noBest ? ' on' : ''}">${i === 0 ? esc(label(o)) : `${esc(label(o))} (${pgDelta(d)})`}</span>`).join('')}</p>` : '';
+// noBest: all options count as equal, so none is marked as the chosen one. The recommended one shows its distance only where something else was ahead (pgAhead)
+const pgCmp = (list, label, noBest) => list && list.length > 1 ? `<p class="pgcmp"><span class="pgk">Im Test:</span> ${list.map(([o, d], i) => `<span class="pgv${i === 0 && !noBest ? ' on' : ''}">${i === 0 && !pgAhead(list) ? esc(label(o)) : `${esc(label(o))} (${pgDelta(d)})`}</span>`).join('')}</p>` : '';
+// what was ahead of the recommended option in the test: [option, by how much], null when it was the best itself (pgList above: the role decided)
+const pgAhead = list => { const l = list || [], x = l.slice(1).sort((a, b) => b[1] - a[1])[0]; return x && x[1] - l[0][1] > 0.004 ? [x[0], x[1] - l[0][1]] : null; };
 // what the two numbers of the 4-set activity are (for min / max per match); '% ' marks a share in percent
 const PG_SET4MM = {'Status EnH.': ['Strength-Stapel', '% unter 70 Stamina'], 'Power Vibe': ['% kritische Power-Spikes'], 'Power Rise': ['Power-Spikes', '5 Stamina zurück'],
   'Morale Surge': ['% im Awakening'], 'Rapid Quick Attack': ['Stapel'], 'Sharp Sense': ['% kritische Quick-Spikes'], 'Awareness EnH.': ['Stapel'], 'Precise Block': ['% gegen Power-Spikes'],
@@ -1861,13 +1863,17 @@ const PGD_T = {
   why: ['Warum? – alle Details', 'Why? – all details', '¿Por qué? – todos los detalles', 'Pourquoi ? – tous les détails', 'Por quê? – todos os detalhes'],
   mine: ['Deine Karte', 'Your card', 'Tu carta', 'Ta carte', 'Sua carta'],
   chg: ['Markiert: anders als ab R4.', 'Marked: different from R4.', 'Marcado: distinto de R4.', 'Marqué : différent de R4.', 'Marcado: diferente de R4.'],
+  s4: ['4er-Set', '4-set', 'Set de 4', 'Set de 4', 'Set de 4'],
+  two: ['2er-Set', '2-set', 'Set de 2', 'Set de 2', 'Set de 2'],
+  slot: ['Platz {0}', 'Slot {0}', 'Ranura {0}', 'Emplacement {0}', 'Slot {0}'],
+  role: ['{0}: Im Test lag {1} um {2} % vorn. Das ist kein sicherer Vorsprung, deshalb entscheidet seine Rolle.', '{0}: {1} was {2} % ahead in the test. That is not a reliable lead, so his role decides.', '{0}: en la prueba {1} iba un {2} % por delante. No es una ventaja segura, así que decide su rol.', '{0} : dans le test, {1} était devant de {2} %. Ce n’est pas une avance fiable, c’est donc son rôle qui décide.', '{0}: no teste, {1} ficou {2} % à frente. Não é uma vantagem segura, então quem decide é a função dele.'],
   aw: ['Awareness kaum nötig: Im Team trifft er schon fast immer kritisch.', 'Awareness is hardly needed: in a team he already crits almost every time.', 'Awareness apenas hace falta: en equipo ya acierta crítico casi siempre.', 'L’Awareness n’est presque pas nécessaire : en équipe, il fait déjà presque toujours un critique.', 'Awareness quase não é necessária: no time ele já acerta crítico quase sempre.']
 };
 const PG_NOTE = ["Spielt eine Karte in ihrem Bestteam kaum selbst den Ball (etwa weil der Libero hinten für sie steht), rechnet der Guide sie in einer festen Test-Rolle: Angreifer schlagen jeden Ball, Blocker spielen auf Position 3, Zuspieler stellen von Position 4, Aufschläger schlagen von Position 1 auf, Annahme-Spieler stehen auf Position 5 ohne Libero (200 Matches je Variante). Unterschiede unter 0,3 % sind praktisch gleich. Werte, die bei einer Karte nichts bewirken können (z. B. Awareness, wenn ihre Crits durch Skills erzwungen sind), empfiehlt der Guide bei Gleichstand nicht.", "If a card hardly plays the ball itself in its best team (for example because the libero replaces it in the back row), the guide uses a fixed test role: attackers spike every ball, blockers play position 3, setters set from position 4, servers serve from position 1, receivers stand on position 5 without a libero (200 matches per option). Differences below 0.3 % are practically equal. Values that cannot do anything for a card (e.g. Awareness when its crits are forced by skills) are not recommended when it is a tie.", "Si una carta apenas toca el balón en su mejor equipo (por ejemplo porque el líbero la sustituye atrás), la guía usa un rol de prueba fijo: los atacantes rematan cada balón, los bloqueadores juegan en la posición 3, los colocadores colocan desde la 4, los sacadores sacan desde la 1, los receptores están en la 5 sin líbero (200 partidos por opción). Diferencias por debajo del 0,3 % son prácticamente iguales. Valores que no pueden hacer nada por una carta (p. ej. Awareness si sus críticos están forzados por habilidades) no se recomiendan en caso de empate.", "Si une carte touche à peine le ballon dans sa meilleure équipe (par exemple parce que le libéro la remplace à l’arrière), le guide utilise un rôle de test fixe : les attaquants smashent chaque ballon, les contreurs jouent en position 3, les passeurs passent depuis la 4, les serveurs servent depuis la 1, les réceptionneurs sont en 5 sans libéro (200 matchs par option). Les écarts sous 0,3 % sont pratiquement égaux. Les valeurs qui ne peuvent rien apporter à une carte (p. ex. l’Awareness si ses critiques sont forcés par des compétences) ne sont pas recommandées en cas d’égalité.", "Se uma carta quase não toca na bola no seu melhor time (por exemplo porque o líbero a substitui atrás), o guia usa uma função de teste fixa: atacantes cortam toda bola, bloqueadores jogam na posição 3, levantadores levantam da 4, sacadores sacam da 1, receptores ficam na 5 sem líbero (200 partidas por opção). Diferenças abaixo de 0,3 % são praticamente iguais. Valores que não podem fazer nada por uma carta (ex.: Awareness quando os críticos são forçados por habilidades) não são recomendados em caso de empate."];
 const PG_EGAL = ["„egal“ heißt: Alle möglichen Hauptwerte auf diesem Platz liegen weniger als 0,3 % auseinander. Bei Annahme-Spielern und Blockern ist das oft so, weil ihre eigenen Aktionen neben den Spikes ihres Teams wenig zählen. Bei ihnen kommt es vor allem auf Set-Effekte an, die den Angreifer stärker machen, etwa Assist Receive.", "“any” means: all possible main stats on this slot are less than 0.3 % apart. That is common for receivers and blockers, because their own actions count little next to their team’s spikes. For them the set effects that make the attacker stronger matter most, such as Assist Receive.", "“da igual” significa: todos los valores principales posibles en esta ranura están a menos de un 0,3 % de diferencia. Pasa a menudo con receptores y bloqueadores, porque sus propias acciones cuentan poco junto a los remates de su equipo. Para ellos importan sobre todo los efectos de set que hacen más fuerte al atacante, como Assist Receive.", "« peu importe » signifie : toutes les valeurs principales possibles sur cet emplacement sont à moins de 0,3 % d’écart. C’est fréquent pour les réceptionneurs et les contreurs, car leurs propres actions comptent peu à côté des smashs de leur équipe. Pour eux, ce sont surtout les effets de set qui renforcent l’attaquant qui comptent, comme Assist Receive.", "“tanto faz” significa: todos os valores principais possíveis neste slot ficam a menos de 0,3 % de diferença. Isso é comum em receptores e bloqueadores, porque as próprias ações contam pouco ao lado das cortadas do time. Para eles importam sobretudo os efeitos de set que deixam o atacante mais forte, como Assist Receive."];
 // 18.12.2026: flags of the audit (make.js x) and the best 2+2+2 (t3) in the guide window
 const PG_X = {"aw": ["Awareness bringt bei ihm nichts: Seine Angriffs-Crits sind durch Skills erzwungen.", "Awareness does nothing for him: his attack crits are forced by skills.", "Awareness no le aporta nada: sus críticos de ataque están forzados por habilidades.", "L’Awareness ne lui apporte rien : ses critiques en attaque sont forcés par des compétences.", "Awareness não faz nada por ele: os críticos de ataque são forçados por habilidades."], "rf": ["Reflex bringt bei ihm nichts: Seine Abwehr-Crits sind durch Skills erzwungen.", "Reflex does nothing for him: his defence crits are forced by skills.", "Reflex no le aporta nada: sus críticos de defensa están forzados por habilidades.", "Le Reflex ne lui apporte rien : ses critiques en défense sont forcés par des compétences.", "Reflex não faz nada por ele: os críticos de defesa são forçados por habilidades."], "s4": ["Der Sondereffekt des 4er-Sets kam im Test bei ihm nie zum Zug, es wirkt nur der 2er-Bonus des Sets.", "The 4-set’s special effect never triggered for him in the test, only the set’s 2-piece bonus works.", "El efecto especial del set de 4 nunca se activó para él en la prueba; solo funciona el bonus de 2 piezas.", "L’effet spécial du set de 4 ne s’est jamais déclenché pour lui dans le test, seul le bonus 2 pièces agit.", "O efeito especial do set de 4 nunca ativou para ele no teste; só o bônus de 2 peças funciona."], "few": ["In seinem eigenen Bestteam spielt er kaum selbst den Ball, deshalb in fester Test-Rolle gerechnet.", "In his own best team he hardly plays the ball himself, so he was calculated in a fixed test role.", "En su propio mejor equipo apenas toca el balón, por eso se calculó en un rol de prueba fijo.", "Dans sa propre meilleure équipe, il touche à peine le ballon : calculé dans un rôle de test fixe.", "No seu próprio melhor time ele quase não toca na bola, por isso foi calculado numa função de teste fixa."], "t3": ["2+2+2 (drei 2er-Sets: {0}): {1} gegenüber 4+2.", "2+2+2 (three 2-sets: {0}): {1} vs. 4+2.", "2+2+2 (tres sets de 2: {0}): {1} frente a 4+2.", "2+2+2 (trois sets de 2 : {0}) : {1} par rapport à 4+2.", "2+2+2 (três sets de 2: {0}): {1} contra 4+2."]};
-const PG_LVLAB = {r4: 'R4+', r2: 'R2–R3', r0: 'R0–R1'};
+const PG_LVLAB = {r4: 'R4+', r2: 'R2–R3', r0: 'R0–R1'}, PG_LOC = ['de-DE', 'en-US', 'es-ES', 'fr-FR', 'pt-BR'];
 const pgLevels = c => { const L = ['r4']; if (c.skills.R4) L.push('r2'); if (c.skills.R2) L.push('r0'); return L; };
 const pgBuildAt = (c, g, lv) => (lv !== 'r4' && HFH.POT_RES && HFH.POT_RES.st[lv] && HFH.POT_RES.st[lv][c.id]) || g;
 // 18.12.2026 (Emder): resonance levels with the same build are one button ("R0–R3"); all the same = no buttons, only
@@ -1881,6 +1887,10 @@ function pgGroups(c, g) {
   return out.map((x, i) => { const lo = i ? PG_N[x.lv[0]] : 0, nx = out[i + 1], hi = nx ? PG_N[nx.lv[0]] - 1 : null;
     return {lv: x.lv, top: x.lv[x.lv.length - 1], label: hi == null ? 'R' + lo + '+' : lo === hi ? 'R' + lo : 'R' + lo + '–R' + hi}; }).reverse();   // R4 first
 }
+// where the test was a tie and his role decided (25.12.2026, tools/pot/rolle.cjs, field rl): what was ahead there and by how much
+const pgRoleTips = (g, j) => [['s4', 'f4'], ['two', 'f2'], ['I', 'fI'], ['II', 'fII'], ['IV', 'fIV'], ['VI', 'fVI']].map(([k, f]) => { const a = (g.rl || []).includes(k) && pgAhead(g[f]); if (!a) return '';
+  const set = k === 's4' || k === 'two', opt = k === 's4' ? a[0] : PG_STAT[a[0]] + (!set && k !== 'I' && pgBasic(a[0]) ? ' %' : '');
+  return PGD_T.role[j].replace('{0}', set ? PGD_T[k][j] : PGD_T.slot[j].replace('{0}', k)).replace('{1}', opt).replace('{2}', a[1].toLocaleString(PG_LOC[j], {minimumFractionDigits: 2, maximumFractionDigits: 2})); }).filter(Boolean);
 function pgShortHtml(c, g, lv, j) {
   const b = pgBuildAt(c, g, lv), d = b === g ? {} : b.d || {}, grp = HFH.POT_GUIDE.groups, two = (grp[b.two] || []).filter(x => x !== b.s4);
   const mk = (k, t) => d[k] != null ? '<mark>' + t + '</mark>' : t;
@@ -1893,8 +1903,9 @@ function pgShortHtml(c, g, lv, j) {
   const T = HFH.POT_TIPS && HFH.POT_TIPS[c.id] || {}, tips = [T.all, T[lv]].filter(Boolean).map(t => t[j]);
   const off = ['power', 'quick', 'set', 'dump', 'serve'].includes(g.r), aw = (g.subs || []).find(([k]) => k === 'Awareness');
   if (lv === 'r4' && off && aw && aw[1] <= 0.005 && !tips.length && !(g.x || []).includes('aw')) tips.push(PGD_T.aw[j]);
+  if (b === g) tips.push(...pgRoleTips(g, j));
   for (const k of g.x || []) if (PG_X[k]) tips.push(PG_X[k][j]);
-  if (g.t3) { const d = +g.t3[1]; tips.push(PG_X.t3[j].replace('{0}', g.t3[0].join(' / ')).replace('{1}', (d > 0 ? '+' : d < 0 ? '−' : '±') + Math.abs(d).toLocaleString(['de-DE', 'en-US', 'es-ES', 'fr-FR', 'pt-BR'][j], {maximumFractionDigits: 2}) + ' %')); }
+  if (g.t3) { const d = +g.t3[1]; tips.push(PG_X.t3[j].replace('{0}', g.t3[0].join(' / ')).replace('{1}', (d > 0 ? '+' : d < 0 ? '−' : '±') + Math.abs(d).toLocaleString(PG_LOC[j], {maximumFractionDigits: 2}) + ' %')); }
   return `<dl class="pgb pgd-b">
     <dt>${PGD_T.sets[j]}</dt><dd><b>4×</b> ${mk('s4', esc(b.s4))} <b>+ 2×</b> ${mk('two', esc(two.join(' / ')))}</dd>
     ${showI ? `<dt>${PGD_T.I[j]}</dt><dd>${mk('I', pgMain(b.I))} <small>(${st4 === b.I ? PGD_T.from4[j] : PGD_T.from2[j]})</small></dd>` : ''}
@@ -4249,6 +4260,27 @@ function aiCharCands(T) {
 // 24.12.2026: a step names whom it needs (needs), whom it takes out (drops) and which character it brings (keys, "char:" with the name, not the card). Up to
 // then two cards of the same character counted as two people, and the coach could suggest both together (tools/cc/coach-schritte-test.cjs)
 HFH.coachSteps = {cands: (T, share) => aiCands(T, share), clash: aiClash};
+// Term-End (Kenma 5801 and Lev 5802, both on the court): their stacks from PERFECT receives stay on the team after one of the two has
+// left (rule teStay, 4.63.330), so one of them can make room for a bench player later, also instead of the other one's substitution
+function aiTeSubs(T) {
+  const out = [], subs = T.subs || [], on = Object.values(T.slots).filter(Boolean).map(p => p.id);
+  if (!on.includes(5801) || !on.includes(5802)) return out;
+  for (const m of [5801, 5802]) {
+    if (subs.some(s => s.in && +s.out === m)) continue;
+    const other = 11603 - m, drop = subs.find(s => s.in && +s.out === other);
+    for (const b of T.bench || []) {
+      if (!b || !ch(b.id) || ch(b.id).pos === 'Li') continue;
+      for (const d of drop ? [null, drop] : [null]) {
+        const rest = subs.filter(s => s !== d);
+        if (rest.some(s => +s.in === b.id || +s.out === b.id) || rest.filter(s => s.in && s.out).length >= 4) continue;
+        for (let r = 1; r <= 5; r++) out.push({cat: 'plan', txt: () => it(d ? 'dTeSubX' : 'dTeSub', impName(b.id), impName(m), r, impName(other)),
+          keys: ['tesub', ...(d ? ['sub:' + subs.indexOf(d)] : [])], needs: [m, b.id], drops: [],
+          mut: U => { U.subs = (U.subs || []).filter(s => !(d && +s.out === other && +s.in === +d.in)).concat({in: b.id, out: m, afterRally: r}); }});
+      }
+    }
+  }
+  return out;
+}
 function aiCands(T, share) {
   const out = [], cats = AI.cats, add = (o) => out.push(Object.assign({keys: [], needs: [], drops: []}, o));
   const playing = impPlaying(T), byShare = playing.slice().sort((a, b) => share(b) - share(a));
@@ -4270,7 +4302,10 @@ function aiCands(T, share) {
     });
     for (const id of playing) if (ch(id).pos === 'MB' && +T.blockLead !== id && canLeadBlock(T, id)) add({cat: 'plan', txt: () => it('dLead', impName(id)), keys: ['blead'], needs: [id], mut: U => { U.blockLead = id; }});
     if (T.blockLead) add({cat: 'plan', txt: () => it('dLeadAuto'), keys: ['blead'], mut: U => { U.blockLead = null; }});
-    add({cat: 'plan', txt: () => it(T.concedeFirst ? 'dConcedeOff' : 'dConcedeOn'), keys: ['concede'], mut: U => { U.concedeFirst = !U.concedeFirst; }});
+    // giving the first point away is the player's choice (checkbox in the analysis and in the step "Angriff"): the coach plans with it
+    // and only says when the team is better without it, it never turns it on by itself (31.12.2026)
+    if (T.concedeFirst) add({cat: 'plan', txt: () => it('dConcedeOff'), keys: ['concede'], mut: U => { U.concedeFirst = false; delete U.spikePlan; }});
+    aiTeSubs(T).forEach(add);
     // the substitution settings (08.11.2026): Aufschlag-Voreinstellung off or any pair of the same position, Auto-Wechsel on/off
     const svCur = serveSubOk(T) ? T.serveSub : null, nmS = id => impName(+id);
     if (svCur) add({cat: 'plan', txt: () => it('dServeOff', nmS(svCur.in), nmS(svCur.out)), keys: ['serve'], needs: [+svCur.out, +svCur.in], mut: U => { U.serveSub = null; }});
@@ -6062,7 +6097,7 @@ function aiBuildVal(id, pieces) {
   const W = {}; for (const [k, w] of g.subs || []) if (w > 0) W[k] = w;
   const n = {}; pieces.forEach(p => { n[p.set] = (n[p.set] || 0) + 1; });
   const s4 = Object.keys(n).find(x => n[x] >= 4), s2 = Object.keys(n).find(x => x !== s4 && n[x] >= 2) || (s4 && n[s4] >= 6 ? s4 : null);
-  const four = [[g.s4, 0], ...(g.f4 || [])], twos = g.f2 && g.f2.length ? g.f2 : [[g.two, 0]];
+  const four = pgList(g.f4, g.s4), twos = pgList(g.f2, g.two);
   const low = l => Math.min(0, ...l.map(x => +x[1] || 0)) - 1;
   const e4 = s4 && four.find(([x]) => x === s4), grp = s2 && Object.keys(G.groups).find(k => G.groups[k].includes(s2)), e2 = grp && twos.find(([k]) => k === grp);
   let v = (e4 ? +e4[1] : low(four)) + (e2 ? +e2[1] : low(twos));
@@ -6141,6 +6176,7 @@ function aiEvalHtml() {
       <p><b>${esc(at('sumOwnT'))}</b> ${esc(CT.collAuto ? at('sumOwnA', fmt(own.size), fmt(mems.size), fmt(pieces.length), S.coaches.length, fmt((HFH.DATA.collections || []).filter(b => HFH.collLevel(CT, b.id)).length)) : at('sumOwn', fmt(own.size), fmt(mems.size), fmt(pieces.length), S.coaches.length, S.coll.def, Object.keys(S.coll.lv).length))}</p></div>
     ${AI.cats.pot && preset.length ? `<p class="ai-warn" data-noi18n>${esc(at('presetWarn', preset.map(p => impName(p.id)).join(', ')))}</p>` : ''}
     <div class="ai-cats">${AI_CATS.map(([k, l]) => `<label class="check"><input type="checkbox" data-aicat="${k}" ${AI.cats[k] ? 'checked' : ''} ${AI.run ? 'disabled' : ''}> ${esc(at(l))}</label>`).join('')}</div>
+    <label class="check" data-noi18n><input type="checkbox" id="aiConcede" ${T.concedeFirst ? 'checked' : ''} ${AI.run ? 'disabled' : ''}> ${esc(it('dConcedeOn'))}</label>
     <div id="aiEval" aria-live="polite">${aiEvalBody()}</div>
     <div id="aiPsug">${AI.run ? '' : aiPotSugHtml()}</div>`;
 }
@@ -6976,6 +7012,7 @@ function aiResHtml(res) {
 function bindAiEval(root) {
   root.querySelectorAll('[data-aipsg]').forEach(b => b.addEventListener('click', () => { const x = aiPotView().rows[+b.dataset.aipsg]; if (x && x.kind !== 'none' && !x.done && !x.miss) aiPotTake([x]); }));
   const pa = root.querySelector('#aiPsAll'); if (pa) pa.addEventListener('click', () => aiPotTake(aiPotView().rows.filter(x => x.kind !== 'none' && !x.done && !x.miss)));
+  const cf = root.querySelector('#aiConcede'); if (cf) cf.addEventListener('change', () => { S.team.concedeFirst = cf.checked; if (!cf.checked) delete S.team.spikePlan; save(); renderAll(); });
   root.querySelectorAll('[data-aicat]').forEach(b => b.addEventListener('change', e => { AI.cats[b.dataset.aicat] = e.target.checked; store.set('aiCats', AI.cats); aiRedraw(`[data-aicat="${b.dataset.aicat}"]`); }));
   const go = root.querySelector('#aiGo'); if (go) go.addEventListener('click', aiStart);
   const ga = root.querySelector('#aiAll'); if (ga) ga.addEventListener('click', aiStartAll);

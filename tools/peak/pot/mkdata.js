@@ -1,5 +1,7 @@
 // 18.12.2026: pk*.json of peakpot.js -> peak/peak-pot-data.js (window.PEAK_POT, read by peak/peak-pot.js and pot/app.js).
 // usage: node mkdata.js <date> <engine version> <seeds per opponent> pk0.json pk1.json ...   (later files win)
+// Only after a full new search with peakpot.js: since 25.12.2026 re-checks after new rules (tools/pot/pruefen.cjs) go straight into
+// peak/peak-pot-data.js with tools/pot/rolle.cjs --neu, the pk*.json in this folder are the search of 18.12.2026.
 const fs = require('fs'), path = require('path');
 const [date, ver, NS, ...files] = process.argv.slice(2);
 // cards whose attack (aw) or defence (rf) crits are forced by skills (audit of the CC guide, tools/potguide/audit.js in the simulator,
@@ -34,4 +36,5 @@ const head = `/* Peak Challenge – data of the potential guide (peak-pot.js, po
    A card plays in the best attack and defense team of his region that already uses him (own: 1); a card no such team really plays
    (st: 1 = only a starter trick or unused on the bench) goes on his position's spot in the best team. Global and JP cards. */\n`;
 fs.writeFileSync(path.join(__dirname, '../../../peak/peak-pot-data.js'), head + 'window.PEAK_POT = ' + JSON.stringify(out) + ';\n');
+const byRole = require('../../pot/rolle.cjs').run(true).peak.length; if (byRole) console.log(`${byRole} Karten: bei Gleichstand entscheidet die Rolle (tools/pot/rolle.cjs)`);
 console.log(fixes.join('\n')); console.log(Object.keys(chars).length, 'cards');

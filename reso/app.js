@@ -242,6 +242,8 @@
     $('#modeNote').innerHTML = M === 'peak' && !R.peak.length ? T('Peak hat noch kein eigenes Bestteam je Karte. Gemessen werden deshalb zuerst die Karten, die ein Peak-Meta-Team wirklich einsetzt.', 'Peak has no own best team per card yet. So the cards a Peak meta team really plays are measured first.') : M === 'peak' ? T(`Peak hat noch kein eigenes Bestteam je Karte. Hier stehen deshalb nur die ${R.peak.length} Karten, die ein Peak-Meta-Team wirklich einsetzt. Die anderen ${R.peakNone.length} folgen mit der neuen Peak-Tierliste, statt sie in ein fremdes Team zu setzen.`,
       `Peak has no own best team per card yet. So this lists only the ${R.peak.length} cards a Peak meta team really plays. The other ${R.peakNone.length} follow with the new Peak tier list instead of being put into a foreign team.`)
       : T('Die Zahlen gelten für Club Contest. In Peak kann dieselbe Karte ganz andere Stufen brauchen.', 'These numbers are for Club Contest. In Peak the same card can need very different steps.') + ` <a href="#peak" data-mode="peak">Peak →</a>`;
+    if (window.HFHGenau && HFHGenau.old(R.ver)) $('#modeNote').innerHTML += `<br>${HFHGenau.html.old(R.ver)}`;   // vor den neuen Regeln gemessen (hub/genau.js)
+    if (window.HFHRating && $('#rat')) { const x = HFHRating.html(M, de); $('#rat').hidden = !x; $('#ratT').textContent = HFHRating.title(de); $('#ratB').innerHTML = x; }   // was niedrigere Stufen kosten (pot/rating.js)
     $('#foot').textContent = T(`Stand ${R.date} · Simulator ${R.ver} · CC-Teams aus der Tierliste vom ${R.tierDate}.`, `As of ${R.date} · simulator ${R.ver} · CC teams from the tier list of ${R.tierDate}.`);
   }
   function setMode(m, push) {

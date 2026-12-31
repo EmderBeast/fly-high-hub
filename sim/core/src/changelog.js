@@ -4,8 +4,11 @@
 (function (root) {
 'use strict';
 const HFH = root.HFH;
-HFH.VERSION = '4.63.329';
+HFH.VERSION = '4.63.330';
 HFH.CHANGELOG = [
+  {v: '4.63.330', date: '31.12.2026',
+    de: ["Term-End-Bond (Kenma und Lev): Die bis zu 5 Stapel aus PERFECT-Annahmen bleiben jetzt, wenn einer der beiden ausgewechselt wird. Neue Stapel gibt es dann nicht mehr. Grundlage ist die Spieltabelle, ein Mitschnitt mit so einem Wechsel fehlt noch."],
+    en: ["Term-End bond (Kenma and Lev): the up to 5 stacks from PERFECT receives now stay when one of the two is substituted out. No new stacks come after that. This follows the game table; a capture with such a sub is still missing."]},
   {v: '4.63.329', date: '28.12.2026',
     de: ["Eigener Plan für Tanaka SSR, Terushima SSR und Sakusa UR bei 0:1. Auf Wunsch wartet der Wechsel bis zum Spike-Punkt."],
     en: ["Plan the last spike at 0:1 for Tanaka SSR, Terushima SSR or Sakusa UR. Optionally delay the substitution until a spike point."]},

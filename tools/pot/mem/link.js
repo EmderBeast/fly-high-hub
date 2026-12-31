@@ -21,7 +21,7 @@ export async function buildPage(request, env, mode, id) {
   const hash = `#${mode === "peak" ? "peak" : "cc"}/potentials/${id}`, go = `${url.origin}/${refQuery(request, url)}${hash}`;
   if (!e) return null;
   const what = mode === "peak" ? "Peak build" : "Club Contest build";
-  const title = `${e.t} – ${what} | Fly High Hub`, img = `${url.origin}/img/build/${mode}/${id}.jpg?v=${e.b || 0}`;
+  const title = `${e.t} – ${what} | Fly High Hub`, img = `${url.origin}/img/build/${mode}/${id}.jpg?v=${e.h || e.b || 0}`;   // neuer Inhalt = neue Adresse, sonst zeigt Discord das alte Bild aus seinem Speicher
   return page(n => `<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>${esc(title)}</title><meta name="description" content="${escN(e.d)}">
 <meta property="og:site_name" content="Fly High Hub"><meta property="og:type" content="website"><meta property="og:title" content="${esc(title)}"><meta property="og:description" content="${escN(e.d)}">

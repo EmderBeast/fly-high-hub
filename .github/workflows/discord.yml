@@ -24,6 +24,7 @@ on:
       - tools/peak-seite.cjs
       - pot/data.js
       - pot/mem-data.js
+      - pot/rating-data.js
       - wiki/index.html
       - wiki/lib/**
       - hub/shell.js

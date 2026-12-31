@@ -150,7 +150,10 @@ B[1001] = (sim, P, b) => { const s = comboB(sim, b, P(0), 'quick', {name: 'Freak
 B[1215] = (sim, P) => { // Term-End
   sim.aura({stat: 'Awareness', val: P(0), on: () => true}); sim.aura({stat: 'Reflex', val: P(0), on: () => true});
   let st = 0; sim.on('receiveEnd', e => { if (e.quality === 'PERFECT') st = Math.min(P(3), st + 1); });
-  sim.on('preAction', a => { if (a.type === 'receive') a.bonus.push({ref: 'Receive', pct: P(1) * st}); if (isSpike(a)) a.bonus.push({ref: a.stat, pct: P(2) * st}); });
+  // rule teStay: the stacks are team buffs 111215121/122, and the table takes them away only when a
+  // member COMES ONTO the court (skill 111215131, ToPosition 4), not when one leaves; new stacks need both on the court
+  const s = sim.cc.teStay ? sim.always : sim;
+  s.on('preAction', a => { if (a.type === 'receive') a.bonus.push({ref: 'Receive', pct: P(1) * st}); if (isSpike(a)) a.bonus.push({ref: a.stat, pct: P(2) * st}); });
 };
 B[1216] = (sim, P) => { // Grit and Competitive: when Yamamoto gains [Gritty Spirit], Kenma (Term-End) gains {1} stack(s), each +{2} % Basic Stats, up to {3}
   const y = by(sim, 5005), ke = by(sim, 5801); if (y) sim.addBuff(y, 'bGC', 'Receive', P(0), {mode: 'flat'});

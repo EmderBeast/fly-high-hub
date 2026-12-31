@@ -59,7 +59,7 @@ function test(c) {
     const top = L[0].i; return L.map(x => [x.v.id, r3(mean(a2[x.i]) - mean(a2[top])), r3(x.i === top ? 0 : seOf(a2[x.i], a2[top]))]); };
   const t5 = tier(5), t1 = tier(1), ni = vars2.findIndex(v => !v), bi = lv => vars2.findIndex(v => v && v.lv === lv && v.id === (lv === 5 ? t5 : t1)[0][0]);
   const worn = {}; for (const x of ctx) for (const p of members(x.team)) if (p.id !== c.id && p.memory) (worn[p.memory.id] = worn[p.memory.id] || []).includes(p.id) || worn[p.memory.id].push(p.id);
-  return {id: c.id, n: c.name, gl, sd: ctx.map(x => x.side).join(''), own: ctx.every(x => x.own), cur, N: [NS1, NS2], m: a2[0].length, t5, t1,
+  return {id: c.id, n: c.name, eng: HFH.VERSION, gl, sd: ctx.map(x => x.side).join(''), own: ctx.every(x => x.own), cur, N: [NS1, NS2], m: a2[0].length, t5, t1,
     none5: t5.length ? [r3(mean(a2[ni]) - mean(a2[bi(5)])), r3(seOf(a2[ni], a2[bi(5)]))] : null, none1: t1.length ? [r3(mean(a2[ni]) - mean(a2[bi(1)])), r3(seOf(a2[ni], a2[bi(1)]))] : null,
     worn, r1: vars.map((v, i) => v ? [v.id, v.lv, r3(a1[i] - Math.max(...a1))] : null).filter(Boolean)};
 }
