@@ -9,7 +9,7 @@
 // - Vorab geladen wird nur die kleine Hülle. Wiki/CC/Peak landen erst nach dem ersten Besuch im Cache (CC ist mehrere MB groß).
 // Neue Fassung: VERSION hochzählen, dann räumt "activate" die alten Caches weg.
 const VERSION = "2026-12-24a";
-const SHELL = "hub-shell-" + VERSION, PAGES = "hub-pages-" + VERSION, IMG = "hub-img-" + VERSION;
+const SHELL = "hub-shell-" + VERSION, PAGES = "hub-pages-" + VERSION, IMG = "hub-img-" + VERSION + "-2";
 const IMG_MAX = 1500;            // so viele Bilder/Modelle höchstens, die ältesten fliegen raus
 const BIG = 12 * 1024 * 1024;    // größere Antworten nicht speichern
 const NAV_WAIT = 8000;           // so lange auf das Netz warten, wenn eine gespeicherte Seite da ist
