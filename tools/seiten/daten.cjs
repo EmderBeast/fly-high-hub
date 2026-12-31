@@ -80,11 +80,11 @@ module.exports = (HUB) => {
   const SK = { S1: "Skill 1", S2: "Skill 2", S3: "Skill 3", S4: "Skill 4", R2: "Resonance 2", R4: "Resonance 4" };
   const players = D.characters.map((c) => {
     const n = name(c.name), v = (n.match(/\(([^)]+)\)$/) || [])[1] || "", half = path.join(HUB, "wiki", "img", "photo", `${c.id}.webp`);
-    const jpRows = ((JPC.chars[c.id] || {}).rows || []).map((r) => [r[0], nice(r[2])]);
+    const jpRows = ((JPC.chars[c.id] || {}).rows || []).map((r) => [r[0], nice(r[2]), r[3] || JPC.date]);   // r[3]: Zeile aus einem späteren Update
     return { id: c.id, kind: "player", name: n, short: n.replace(/\s*\([^)]*\)$/, ""), variant: v, rarity: c.rarity, pos: c.pos, posName: POS[c.pos], school: c.school, spec: c.specialty || [], base: base(c.name),
       stats: c.lv80 ? Object.entries(c.lv80) : [],
-      skills: Object.keys(SK).filter((k) => c.skills && c.skills[k]).map((k) => { const s = c.skills[k]; return { k, label: SK[k], name: s.name ? skillName(s.name) : "", tags: s.tags || [], cd: s.cd || 0, levels: levels(s.desc, s.params), text: text(s.desc, s.params), note: inGame(spiel.player(c.id, k)), jp: jpRows.filter((r) => r[0] === k).map((r) => r[1]) }; }),
-      jpAll: jpRows.filter((r) => !SK[r[0]]).map((r) => r.filter(Boolean).join(": ")), jpDate: jpRows.length ? JPC.date : "",
+      skills: Object.keys(SK).filter((k) => c.skills && c.skills[k]).map((k) => { const s = c.skills[k]; return { k, label: SK[k], name: s.name ? skillName(s.name) : "", tags: s.tags || [], cd: s.cd || 0, levels: levels(s.desc, s.params), text: text(s.desc, s.params), note: inGame(spiel.player(c.id, k)), jp: jpRows.filter((r) => r[0] === k).map((r) => [r[1], r[2]]) }; }),
+      jpAll: jpRows.filter((r) => !SK[r[0]]).map((r) => [[r[0], r[1]].filter(Boolean).join(": "), r[2]]),
       rel: rel.get(c.id) || null, gl: [], jp: [],
       bonds: D.bonds.filter((b) => b.chars.includes(c.id)).map((b) => b.id), colls: COLLS.filter((b) => b.chars && b.chars[c.id] != null).map((b) => ({ id: b.id, name: nice((b.name && (b.name.en || Object.values(b.name)[0])) || String(b.id)), stat: b.chars[c.id], jp: !!b.jp })),
       cc: tierCC[c.id] || {}, peak: tierPk.get(c.id) || null, mem: { cc: memTest(c.id, "c"), peak: memTest(c.id, "p") }, reso: reso(c.id), build: { cc: build(c.id, "cc"), peak: build(c.id, "peak") },

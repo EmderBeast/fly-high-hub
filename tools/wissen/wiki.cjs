@@ -54,7 +54,7 @@ const notGl = (ids) => {
 };
 
 // Änderungen nur für Japan, Zeilen [Slot, deutsch, englisch]
-const jpChange = (rows) => (rows && rows.length ? `\nJapan since ${JPC.date} (Global does not have this yet unless noted): ${rows.map((r) => (r[0] ? r[0] + ": " : "") + r[2]).join(" ")}` : "");
+const jpChange = (rows) => (rows && rows.length ? `\nJapan since ${[...new Set(rows.map((r) => r[3] || JPC.date))].sort().join(" and ")} (Global does not have this yet unless noted): ${rows.map((r) => (r[0] ? r[0] + ": " : "") + r[2]).join(" ")}` : "");
 
 const chunks = [];
 const add = (kind, t, text, keys = "") => chunks.push({ kind, title: t, keys: (t + " " + keys).toLowerCase(), text: text.replace(/[ \t]+\n/g, "\n").trim() });
