@@ -40,6 +40,7 @@ const MAY = [
   ["st_ledger", /^SELECT (l\.uid, l\.k|id, uid, k, pts FROM)/, "Punkteabzug: Vorschau für Emder, und nach einem neuen Gesamtstand des Prüfers"],
   ["client_badges", /WHERE data LIKE/, "Siegerclub für die Discord-Rolle: eine Zeile je Konto, das einmal auf dem Treppchen stand"],
   ["client_simdata", /^UPDATE client_simdata SET srv/, "einmal je Spielserver, wenn er einen Namen bekommt"],
+  ["client_feedback", /AS file FROM client_feedback ORDER BY at DESC LIMIT/, "in der Reihenfolge des Index bis zum LIMIT, nur für Emder"],
   ["client_feedback", /GROUP BY status$/, "Zahl der Vorschläge, nur für Emder"],
   ["client_feedback", /WHERE status = \? ORDER BY at DESC/, "Vorschläge mit einem Status, nur für Emder"],
   ...["mg", "rep", "teams", "cards"].map(t => ["client_seen_" + t, /^DELETE FROM client_seen_\w+ WHERE ls = \?$/, "Emder leert einen Spielserver"]),

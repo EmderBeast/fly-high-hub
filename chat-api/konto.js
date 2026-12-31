@@ -54,6 +54,7 @@ const WIPE = [
   `DELETE FROM client_chat WHERE ${room}`, `DELETE FROM client_chat_seen WHERE ${room}`, `DELETE FROM client_friends WHERE a = ?1 OR b = ?1`,
   `DELETE FROM client_blocks WHERE a = ?1 OR b = ?1`, `DELETE FROM client_duels WHERE a = ?1 OR b = ?1`, `DELETE FROM client_invites WHERE src = ?1 OR dst = ?1`,
   // Was ohne Konto und Namen stehen bleibt: Vorschläge, wer einen Test zuerst gezeigt hat, Meldungen des Bots über mehrere Leute
+  `DELETE FROM client_feedback_file WHERE id IN (SELECT id FROM client_feedback WHERE uid = ?1 OR src = 'u:' || ?1)`,   // Bericht und Bild dazu gehen mit dem Konto
   `UPDATE client_feedback SET uid = NULL, name = NULL, note = NULL, src = '' WHERE uid = ?1 OR src = 'u:' || ?1`, `UPDATE st_items SET uid0 = NULL WHERE uid0 = ?1`,
   `UPDATE st_notes SET text = replace(${whole}, '<@' || ${did} || '>', 'a tester'),
      users = (SELECT json_group_array(value) FROM json_each(CASE WHEN json_valid(users) THEN users ELSE '[]' END) WHERE value != ${did}) WHERE instr(users, ${did}) > 0 OR instr(text, ${did}) > 0`
@@ -101,6 +102,8 @@ export const MORE = {
   client_invites: { cols: same("data at"), where: "src = ?1" },
   client_duels: { cols: { ...same("state server at done"), mine: "CASE WHEN a = ?1 THEN ra ELSE rb END" }, where: "a = ?1 OR b = ?1" },
   client_feedback: { cols: same("at kind text page version lang status note"), where: "uid = ?1 OR src = 'u:' || ?1" },
+  client_feedback_file: { from: "client_feedback_file JOIN client_feedback ON client_feedback.id = client_feedback_file.id", key: "client_feedback_file.id",
+    cols: { id: "client_feedback_file.id", at: "client_feedback_file.at", report: "client_feedback_file.report", shot: "client_feedback_file.shot" }, where: "uid = ?1 OR src = 'u:' || ?1" },
   st_items: { cols: same("srv k t0"), where: "uid0 = ?1" },
   rate_limits: { cols: same("k n ends"), where: "who = ?1", key: "ends" }   // hat keine rowid
 };
