@@ -1,11 +1,8 @@
-// Chat-Fenster "Frag den Bot": dieselbe KI und dasselbe Wissen wie Emders Discord-Bot.
-// Spricht mit der Cloudflare-Funktion /api/chat (functions/api/chat.js). Auf fly-high-hub.pages.dev direkt,
-// auf anderen Adressen (z. B. workers.dev) über die volle pages.dev-Adresse.
+// Chat "Frag den Bot" wie Emders Discord-Bot, über /api/chat (auf anderen Adressen die volle pages.dev-Adresse)
 (function () {
   const API = /(^|\.)fly-high-hub\.pages\.dev$|^localhost$|^127\.0\.0\.1$/.test(location.hostname)
     ? "/api/chat" : "https://fly-high-hub.pages.dev/api/chat";
-  // Texte in den fünf Sprachen der Seite. Die Sprache kommt aus dem offenen Tab (Wiki/CC/Peak setzen <html lang>),
-  // sonst aus dem Browser. Wechselt man die Sprache auf der Seite, wechselt der Chat mit.
+  // Sprache: vom offenen Tab, sonst vom Browser; wechselt mit der Seite
   const LANGS = ["de", "en", "es", "fr", "pt"];
   const TX = {
     de: {

@@ -1,5 +1,5 @@
 /* Hub-Helfer (hub/helper.js). Farben aus hub/theme.css. */
-#hlp { position:fixed; right:10px; bottom:calc(var(--bot, 0px) + 6px + env(safe-area-inset-bottom)); z-index:45; width:74px; height:110px; padding:0; border:0; background:none; cursor:pointer; filter:drop-shadow(0 4px 8px rgba(0,0,0,.55)); }
+#hlp { position:fixed; right:max(10px, calc(var(--hlp-over, 0px) + 2px)); bottom:calc(var(--bot, 0px) + 6px + env(safe-area-inset-bottom)); z-index:45; width:74px; height:110px; padding:0; border:0; background:none; cursor:pointer; filter:drop-shadow(0 4px 8px rgba(0,0,0,.55)); }
 #hlp span { display:block; width:100%; height:100%; }
 #hlp .m { transform-origin:50% 100%; }
 #hlp img { width:100%; height:100%; object-fit:contain; object-position:bottom; }
@@ -66,12 +66,18 @@
 
 /* Platz machen: Chat, Menü, Anpassen, Video und laufendes Match */
 body.drawer #hlp, body.drawer #hlpbox, body.drawer #hlpring, body.drawer #hlphint,
-:root:has(#hfhchat.open) :is(#hlp, #hlpbox, #hlpring, #hlphint),
+:root:has(#hfhchat.open) :is(#hlpbox, #hlpring, #hlphint),
 :root:has(#prefs.on) :is(#hlp, #hlpbox, #hlpring, #hlphint),
 :root:has(main#main iframe.on[data-spielt]) :is(#hlp, #hlpbox, #hlpring, #hlphint) { display:none; }
 
+/* Chat offen: am PC steht die Figur neben dem Fenster in ihrer Ecke, sonst macht sie ihm Platz */
+@media (min-width:701px) {
+  :root:has(#hlp:not([hidden])) body:not(.hlp-left) #hfhchat { right:96px; }
+  :root:has(#hlp:not([hidden])) body.hlp-l:not(.hlp-left) #hfhchat { right:128px; }
+}
 @media (max-width:700px) {
-  #hlp { width:48px; height:72px; right:4px; }
+  :root:has(#hfhchat.open) #hlp { display:none; }
+  #hlp { width:48px; height:72px; right:max(4px, calc(var(--hlp-over, 0px) + 1px)); }
   #hlpbox { left:8px; right:8px; width:auto; bottom:calc(var(--bot, 0px) + var(--ragt, 0px) + 8px); max-height:58vh; }
   #hlpbox.tour { max-height:38vh; }
   #hlpbox.up { top:calc(var(--top, 48px) + 8px); bottom:auto; }
@@ -83,7 +89,7 @@ body.hlp-s #hlp { width:56px; height:83px; }
 body.hlp-l #hlp { width:100px; height:148px; }
 body.hlp-l #hlpbox { right:118px; }
 body.hlp-l #hlphint { right:118px; }
-body.hlp-left #hlp { right:auto; left:calc(var(--side, 0px) + 10px); }
+body.hlp-left #hlp { right:auto; left:calc(var(--side, 0px) + max(10px, calc(var(--hlp-over, 0px) + 2px))); }
 body.hlp-left #hlpbox { right:auto; left:calc(var(--side, 0px) + 92px); }
 body.hlp-left #hlpbox.left { left:auto; right:12px; }
 body.hlp-left.hlp-l #hlpbox:not(.left), body.hlp-left.hlp-l #hlphint { left:calc(var(--side, 0px) + 118px); }
@@ -98,11 +104,13 @@ body.hlp-left #hlphint { right:auto; left:calc(var(--side, 0px) + 92px); border-
   body.hlp-s #hlp { width:40px; height:60px; }
   body.hlp-l #hlp { width:62px; height:93px; }
   body.hlp-l #hlphint { right:70px; }
-  body.hlp-left #hlp { left:4px; }
+  body.hlp-left #hlp { left:max(4px, calc(var(--hlp-over, 0px) + 1px)); }
   body.hlp-left #hlpbox, body.hlp-left #hlpbox.left, body.hlp-left.hlp-l #hlpbox:not(.left) { left:8px; right:8px; }
   body.hlp-left #hlphint, body.hlp-left.hlp-l #hlphint { right:auto; left:56px; }
 }
 #hlpbox .test { display:block; width:100%; margin-top:10px; min-height:38px; background:var(--h-card-hi); border:1px solid var(--h-line-hi); border-radius:10px; }
 #hlpbox .test[hidden] { display:none; }
-@media print { #hlp, #hlpbox, #hlpring, #hlphint { display:none; } }
+body.drawer #hlpvor, :root:has(#prefs.on) #hlpvor { display:none; }
+@media (max-width:700px) { :root:has(#hfhchat.open) #hlpvor { display:none; } }
+@media print { #hlpvor, #hlp, #hlpbox, #hlpring, #hlphint { display:none; } }
 @media (prefers-reduced-motion:reduce) { #hlp .m, #hlp::after, #hlpring { animation:none !important; } }
