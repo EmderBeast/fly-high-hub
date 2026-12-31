@@ -78,14 +78,14 @@ async function welt() {
     // Tab für jede Meldung. Im Speicher steht dann schon der letzte Stand, während er noch die erste hört: Wie in Chrome, wenn er gerade beschäftigt ist
     // prozesse = jeder Tab hat seinen eigenen, mit seiner Abschrift des Speichers (T.M). Was ein anderer schreibt, steht dort etwas später, jeder Eintrag
     // für sich (nach je 3 ms, oder prozesse = so viele). Bis der Browser es bestätigt (T.eigen), geht vor, was der Tab selbst geschrieben hat. Am Ende gilt
-    // die Reihenfolge beim Browser (M)
+    // die Reihenfolge beim Browser (M). T.zaeh = dieser Tab stockt: Seine Stände kommen so viele ms nach dem beim Browser an, was er dazu unter hfh:acct schreibt
     G.setze = (k, v, von, T = von?.T) => {
       const S = T ? T.M : M, vorher = S.get(k) ?? null; if (v !== null) v = String(v); if (v === vorher) return;
       lege(S, k, v); if (v !== null && belegt(S) > G.platz) { lege(S, k, vorher); throw new Error("QuotaExceededError"); }
       const sag = (t, alt) => { for (const d of t.dokumente()) if (d !== von) { const f = () => { for (const f of d.hoert) f({ key: k, oldValue: alt, newValue: v }); }; if (G.traege) spaeter(f, (t.frei = Math.max(t.frei || 0, uhr) + G.traege) - uhr, t, false, true); else setImmediate(f); } };
       if (S === M) { for (const t of G.tabs) sag(t, vorher); return; }
       T.eigen[k] = (T.eigen[k] || 0) + 1; spaeter(() => { const alt = M.get(k) ?? null; lege(M, k, v);
-        for (const t of G.tabs) spaeter(() => { if (t === T) t.eigen[k]--; else if (!t.eigen[k]) lege(t.M, k, v); if (alt !== v) sag(t, alt); }, (t.post = Math.max(t.post || 0, uhr) + (+G.prozesse > 1 ? G.prozesse : 3)) - uhr); }, 1);
+        for (const t of G.tabs) spaeter(() => { if (t === T) t.eigen[k]--; else if (!t.eigen[k]) lege(t.M, k, v); if (alt !== v) sag(t, alt); }, (t.post = Math.max(t.post || 0, uhr) + (+G.prozesse > 1 ? G.prozesse : 3)) - uhr); }, 1 + (T.zaeh && !/^hfh:acct/.test(k) ? T.zaeh : 0));
     };
     G.anmelden = async u => { G.uid = u; G.tok = (name + u + ++nr).replace(/\W/g, "").padEnd(40, "s"); raw.prepare(`INSERT INTO sessions (th, uid, created, expires) VALUES (?, ?, 1, 9e15)`).run(await sha256(G.tok), u); };
     G.auf = async ohneHub => { const T = await tab(G); G.tabs.push(T); await T.start(ohneHub); return T; };   // ohneHub = nur diese App, unter ihrer eigenen Adresse geöffnet
@@ -625,6 +625,23 @@ const SZENEN = {
     { const rot = []; for (const s of [2, 4, 8]) for (const um of [false, true]) { const W = await welt(), B = buch(), pc = await W.geraet("PC", { prozesse: true, traege: 1 }), t2 = pc.tab; await W.warte(5 * S); const t1 = await pc.auf(); t1.frei = uhr + (s + 1) * S;
         const los = [() => auf.tbNeu(t2, B), () => auf.tbNeu(t1, B)]; if (um) los.reverse(); for (const f of los) await f(); await W.warte(s * S); await auf.tbNeu(t1, B); await W.warte(MIN); await ausklingen(W); if (rest(W, B)) rot.push(s + " s" + (um ? " umgekehrt" : "") + rest(W, B)); }
       ok(!rot.length, "beide speichern zugleich, eins ist dabei noch beim Laden und hört erst Sekunden später davon" + kurz(rot)); }
+    // 31.12.2026, so ging im echten Browser ein eben gebautes Team verloren: Beide legen im selben Augenblick eins an (im Team Builder sind das zwei Schritte:
+    // anlegen, benennen). Das zweite Fenster stockt zwischen seiner Herkunft und seinem Stand (zaeh), darum steht am Ende seine Herkunft nicht mehr in WAY und
+    // sein Stand ohne das Team des ersten da. Das erste hört davon nichts und speichert über eine Sekunde später wieder
+    { const rot = []; for (const lag of [3, 30]) for (const traege of [0, 2500]) for (const p of [300, 1200, 2100]) for (const voll of [false, true]) {
+        const W = await welt(), pc = await W.geraet("PC", { prozesse: lag, traege }), t1 = pc.tab; await W.warte(5 * S); const t2 = await pc.auf(); await W.warte(5 * S); t2.zaeh = 60;
+        const neu = async (T, name) => { const d = T.app("wiki"), L = d.app[TB].list, t = { name: "Team " + (L.length + 1), slots: {}, libero: null, bench: {}, coach: null }; L.push(t); d.schreib(); await null; t.name = name; d.schreib(); await null; if (voll) { await W.warte(40); t.slots[1] = { id: ++marke }; d.schreib(); await null; } };
+        await neu(t2, "Y"); await W.warte(20); await neu(t1, "X"); await W.warte(p); await neu(t1, "X2"); await W.warte(400); await neu(t2, "Y2");
+        await W.warte(MIN); await ausklingen(W); const da = teams(W.konto(TB)), falsch = ["X", "Y", "X2", "Y2"].filter(n => da.filter(x => x === n).length !== 1).map(n => n + " " + da.filter(x => x === n).length + "-mal");
+        if (falsch.length || da.length !== 5 || ungleich(W).length) rot.push(`Abschrift ${lag} ms, Meldung ${traege} ms, Pause ${p} ms${voll ? ", mit Spieler" : ""}: ${falsch.join(", ")} [${da.join(", ")}]` + kurz(ungleich(W))); }
+      ok(!rot.length, "beide legen zugleich ein Team an und benennen es, eins stockt dabei, das andere speichert Sekunden später wieder: Keins fehlt" + (rot.length ? "\n  " + rot.join("\n  ") : "")); }
+    // Dasselbe, nur hat das stockende Fenster das Team des anderen gekannt und gelöscht: Dann bleibt es weg, wie lange das auch her ist
+    { const rot = []; for (const lag of [3, 30]) for (const traege of [0, 2500]) for (const p of [300, 1200, 2100]) {
+        const W = await welt(), B = buch(), pc = await W.geraet("PC", { prozesse: lag, traege }), t1 = pc.tab; await W.warte(5 * S); const t2 = await pc.auf(); await W.warte(5 * S); t2.zaeh = 60;
+        const m = await auf.tbNeu(t1, B, "X"); await W.warte(6 * S); await t2.lade("wiki"); const i = t2.app("wiki").app[TB].list.findIndex(t => t.slots[1]?.id === m); if (i >= 0) await auf.tbWeg(t2, B, i); await W.warte(20); await auf.tbNeu(t1, B, "Z");
+        await W.warte(p); await auf.tbNeu(t1, B, "Z2"); await W.warte(400); await auf.tbNeu(t2, B, "V"); await W.warte(MIN); await ausklingen(W);
+        if (i < 0 || rest(W, B)) rot.push(`Abschrift ${lag} ms, Meldung ${traege} ms, Pause ${p} ms` + (i < 0 ? " · die Szene passt nicht mehr" : "") + rest(W, B) + " [" + teams(W.konto(TB)).join(", ") + "]"); }
+      ok(!rot.length, "eins löscht dabei ein Team des anderen, das es kannte: Das bleibt weg, und sonst fehlt keins" + (rot.length ? "\n  " + rot.join("\n  ") : "")); }
   },
   "Zwei Hub-Konten in einem Browser": async () => {
     // Ein Tab von vorhin zeigt noch die Teams des vorigen Kontos. Was man dort jetzt anlegt, gehört dem Konto, das inzwischen angemeldet ist. Alles andere nicht
