@@ -110,7 +110,10 @@
     often: t5("Oft", "Often", "A menudo", "Souvent", "Sempre"),
     bau: t5("✨ Eigene Figur bauen", "✨ Build your own", "✨ Crea la tuya", "✨ Crée la tienne", "✨ Crie a sua"),
     mine: t5("Eigene Figur", "My character", "Mi personaje", "Mon personnage", "Meu personagem"),
-    voice: t5("Vorlesen (KI-Stimme, Englisch)", "Read aloud (AI voice)", "Leer en voz alta (voz IA, inglés)", "Lire à voix haute (voix IA, anglais)", "Ler em voz alta (voz de IA, inglês)"),
+    voice: t5("Tipps vorlesen (KI-Stimme, Englisch)", "Read tips aloud (AI voice)", "Leer consejos (voz IA, inglés)", "Lire les conseils (voix IA, anglais)", "Ler dicas (voz de IA, inglês)"),
+    mute: t5("Ton aus", "Mute", "Silenciar", "Couper le son", "Silenciar"),
+    unmute: t5("Ton an", "Unmute", "Activar sonido", "Remettre le son", "Ativar som"),
+    readOn: t5("Antworten vorlesen", "Read answers aloud", "Leer respuestas", "Lire les réponses", "Ler respostas"),
     volume: t5("Lautstärke", "Volume", "Volumen", "Volume", "Volume"),
     quiet: t5("Leise", "Low", "Bajo", "Bas", "Baixo"),
     loud: t5("Laut", "Loud", "Alto", "Fort", "Alto"),
@@ -301,7 +304,7 @@
   function hush() { if (sound) { sound.pause(); sound = null; } }
   function speak(id) {
     hush();
-    if (pref("voice") === "off") return;
+    if (pref("voice") === "off" || st.mute) return;
     sound = new Audio("hub/helper/voice/" + pref("voice") + "/" + id + ".mp3");
     sound.volume = VOLUME[pref("volume")]; sound.defaultPlaybackRate = sound.playbackRate = SPEED[pref("speed")];
     sound.play().catch(() => {});
@@ -392,19 +395,63 @@
   function setOpen(on) {
     box.hidden = !on; fig.setAttribute("aria-expanded", on ? "true" : "false");
     hint.hidden = true;
-    if (!on) { hush(); park(); }
+    if (!on) { hush(); park(); if (reader) reader.stop(); }
     if (on) { home(); render(); if (EXTRA[cur()]) gest("wave"); else hop(); } else { stopRing(); if (view.v !== "pick") view = { v: "top" }; }
   }
+  // ---------- Chat-Antworten vorlesen (hub/tts/) und Stumm ----------
+  let reader = null, readerWanted = false;
+  function needReader() {
+    if (readerWanted) return; readerWanted = true;
+    const s = document.createElement("script"); s.src = "hub/tts/tts.js";
+    s.onload = () => {
+      reader = window.HFHRead({
+        st, save, tx, t5, esc, btn, voice: () => pref("voice"),
+        paint() { sound_(); if (isOpen() && view.v === "custom") repaint(); },
+        talking(on) { if (on === talking) return; talking = on; if (EXTRA[cur()]) gest("talk"); else if (on) hop(); }
+      });
+      if (isOpen() && view.v === "custom") repaint();
+    };
+    s.onerror = () => { readerWanted = false; };
+    document.head.appendChild(s);
+  }
+  let talking = false;
+  const repaint = () => { const b = box.querySelector(".body"), y = b ? b.scrollTop : 0; render(); box.querySelector(".body").scrollTop = y; };
+  // Ein Knopf an der Figur und einer im Chat: ein Tipp stoppt sofort jeden Ton, die Wahl bleibt gespeichert
+  const muteFig = make("button", "hlpmute"), muteChat = document.createElement("button");
+  muteFig.type = muteChat.type = "button"; muteChat.className = "snd";
+  function sound_() {
+    const on = pref("voice") !== "off" || !!st.read, label = tx(UI[st.mute ? "unmute" : "mute"]), icon = st.mute ? "🔇" : "🔊";
+    muteFig.hidden = !on || !!st.off; muteFig.textContent = icon; muteFig.title = label; muteFig.setAttribute("aria-label", label);
+    const title = st.read ? label : tx(UI.readOn);
+    muteChat.textContent = st.read ? icon : "🔈"; muteChat.title = title; muteChat.setAttribute("aria-label", title);
+  }
+  function mute() { st.mute = st.mute ? 0 : 1; save(); if (st.mute) { hush(); if (reader) reader.stop(); } sound_(); }
+  muteFig.addEventListener("click", mute);
+  muteChat.addEventListener("click", () => {
+    if (st.read) return mute();
+    const x = document.querySelector("#hfhchat.open .x"); if (x) x.click();   // Einschalten: unter ⚙️ Anpassen
+    needReader(); view = { v: "custom" }; setOpen(true);
+    const row = box.querySelector(".read"); if (row) row.scrollIntoView({ block: "nearest" });
+  });
+  if (st.read) needReader();
+
   function setOff(off) {
     st.off = off ? 1 : 0; save();
     if (off) setOpen(false);
     fig.hidden = !!off;
-    play("idle");
+    play("idle"); sound_(); if (off && reader) reader.stop();
   }
 
   // Freies Fragen: das Eingabefeld und die Antworten von chat/chat.js stehen in der Sprechblase (dasselbe Element, umgehängt).
   // Über "Frag den Bot" in der Leiste geht weiter das eigene Fenster auf.
   const chat = document.getElementById("hfhchat");
+  if (chat) {
+    chat.querySelector("header").insertBefore(muteChat, chat.querySelector("header .clr"));
+    chat.addEventListener("hfh:answer", (e) => { if (reader) reader.answer(e.detail); });
+    // Abschicken und „Leeren“ sind Klicks: dabei darf der Ton freigeschaltet und der alte Satz beendet werden
+    chat.querySelector("form").addEventListener("submit", () => { if (reader && st.read) { reader.stop(); reader.unlock(); } });
+    chat.querySelector(".clr").addEventListener("click", () => { if (reader) reader.stop(); });
+  }
   const talked = () => { if (chat && chat.querySelector(".msg.user")) return true; try { return JSON.parse(sessionStorage.getItem("hfhchat:log")).length > 0; } catch (e) { return false; } };
   function park() {
     if (!chat || !box.contains(chat)) return;
@@ -438,7 +485,7 @@
       h += `<label class="own"><span>${esc(tx(UI.name))}</span><input type="text" class="name" maxlength="20" autocomplete="off" placeholder="${esc(nameOf(cur()))}" value="${esc(st.name || "")}"></label>`
         + Object.keys(PREFS).map((k) => { const title = esc(tx(UI[k])); return `<div class="hlp-opt"><h4>${title}</h4><div class="hlp-seg" role="radiogroup" aria-label="${title}">${PREFS[k].map(([v, label]) =>
           btn("pref", esc(tx(UI[label])), "", ` role="radio" data-k="${k}" data-v="${v}" aria-checked="${pref(k) === v}"`)).join("")}</div></div>`; }).join("");
-      h += btn("test", esc(tx(UI.test)), "test", pref("voice") !== "off" ? "" : " hidden") + btn("bau", esc(tx(UI.bau)), "bau") + (mine() ? mine().custom() : "");
+      h += btn("test", esc(tx(UI.test)), "test", pref("voice") !== "off" ? "" : " hidden") + btn("bau", esc(tx(UI.bau)), "bau") + (reader ? reader.custom() : "") + (mine() ? mine().custom() : "");
       foot = btn("top", "← " + esc(tx(UI.back)), "link");
     } else if (view.v === "talk") {
       foot = btn("top", "← " + esc(tx(UI.back)), "link") + foot;
@@ -594,13 +641,14 @@
     if (act === "pref") {   // bleibt in der Ansicht, ohne neu zu zeichnen (Fokus bleibt)
       st[b.dataset.k] = b.dataset.v; save(); dress(); play("idle"); room(); idleAct(); chatter();
       b.parentNode.querySelectorAll("[data-v]").forEach((x) => x.setAttribute("aria-checked", x === b ? "true" : "false"));
-      box.querySelector(".test").hidden = pref("voice") === "off";
+      box.querySelector(".test").hidden = pref("voice") === "off"; sound_(); if (st.mute && b.dataset.k === "voice") mute();
       if (["voice", "volume", "speed", "talk"].includes(b.dataset.k)) speak(clip("hi"));
       return;
     }
     if (act === "test") { speak(clip("hi")); return; }
     if (act === "bau") { builder((bau) => { setOpen(false); bau.open({ name: st.name, done(look, name) { st.name = name; st.x = "bau"; save(); wear(look); } }); }); return; }
-    if (act === "custom") view = { v: "custom" };
+    if (act === "read") { reader.choose(b.dataset.do); sound_(); repaint(); return; }
+    if (act === "custom") { view = { v: "custom" }; needReader(); }
     else if (act === "pickchar") view = { v: "pick" };
     else if (act === "char") { st.c = b.dataset.id; st.x = ""; save(); paintFig(); view = { v: SKINS[st.c] ? "pick" : "top" }; }   // mit Outfits: Auswahl bleibt offen
     else if (act === "skin") { st.c = b.dataset.id; st.x = ""; save(); paintFig(); view = { v: "top" }; }
@@ -709,6 +757,7 @@
   }
   fig.hidden = !!st.off;
   dress();
+  sound_();
   paintFig();
   chatter();
   room();

@@ -169,6 +169,10 @@ ok((await bot("GET", "?discord=" + DID)).j.version === "1.2.28", "Bot-Antworten 
 ok((await bot("GET", "?discord=111111111111111111")).j.error === "not_linked", "Bot: fremde Person ohne /link nichts");
 raw.prepare(`INSERT INTO bot_links VALUES (?, 1, 0, 0)`).run("d222222222222222222");
 ok((await bot("GET", "?discord=222222222222222222")).s === 404, "Bot: gelinkt, aber kein Bericht -> 404");
+// "The program folder is still in use" bis 1.2.82: von Hand neu laden, ab 1.2.83 nicht mehr
+{ const fix = v => (checkReport({ ...berro, client: { version: v } }, { stable: "1.2.90" }).find(f => f.id === "update") || {}).fix || "";
+  ok(/still in use/.test(fix("1.2.82")) && /client\/download/.test(fix("1.2.82")), "Regeln: Update-Rat bis 1.2.82 nennt das Neuladen");
+  ok(fix("1.2.83") && !/still in use/.test(fix("1.2.83")), "Regeln: ab 1.2.83 ohne diesen Hinweis"); }
 // Startfehler in 1.2.78 bis 1.2.81: feste Antwort, auch ohne /link und ohne KI
 for (const q of ["my hfh client closes right after i open it, what can i do?", "HFH client doesn't open anymore", "the client won't start after the update", "client crashes on startup", "Der Client öffnet sich nicht", "mein hfh client startet nicht mehr", "Client stürzt beim Start ab", "der client geht sofort wieder zu",
   "mein client geht beim starten gleich wieder zu, was kann ich machen?", "client schließt sich sofort", "hfh client keeps closing", "the client closes immediately", "nothing happens when i open the client", "i open the client and it is gone", "client isn't opening", "client crasht beim öffnen", "client shuts itself down"]) {

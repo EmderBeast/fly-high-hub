@@ -23,6 +23,7 @@ export const KNOW = `# HFH Client knowledge base (from the client team; the user
 
 ## Versions and updates
 - The client updates itself at start from its update channel (stable for everyone). Newest stable: see <stable_version>. To update: start the client, wait a moment, close it, start it again. Settings and "My list" stay.
+- "The program folder is still in use" during an update (versions up to 1.2.82, mostly when the client was opened with a double click or a shortcut): this is a bug in those versions, fixed in 1.2.83. Close the client, download the zip once from the download page and extract it over the old folder. From 1.2.83 on it updates itself again.
 - From 1.2.34 there is Settings → "Update channel: Stable / Test". Test = newest builds first (may have bugs). Before 1.2.34 there is no switch: an older client can only reach new features when a new stable comes out.
 - Download page: https://fly-high-hub.pages.dev/client/download/ (install steps, older versions).
 
@@ -178,7 +179,8 @@ export function checkReport(r, ctx = {}) {
 
   if (v && stable && older(v, stable)) {
     add("update", `Client ${v} is older than the newest stable ${stable}`,
-      "Start the client, wait a moment, close it and start it again: it updates itself. Settings and My list stay.");
+      "Start the client, wait a moment, close it and start it again: it updates itself. Settings and My list stay."
+      + (older(v, "1.2.83") ? ' If it says "the program folder is still in use", close the client, download it once more from https://fly-high-hub.pages.dev/client/download/ and extract the zip over the old folder.' : ""));
   }
   const items = Array.isArray(m.items) ? m.items : [];
   const friendTest = items.some(i => i && (i.friend || i.via_friend)) || /friend'?s team|from the friend|freundes-?team|vom freund|\bagainst [^\n:]{1,40}:/i.test(ml);

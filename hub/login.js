@@ -86,7 +86,7 @@
   // lädt gleich neu. moving: In einem anderen Tab ist das passiert, und hier ist vielleicht noch nicht alles davon angekommen. over: Hier passiert es gerade, und
   // was dabei überschrieben wird, soll weg sein, auch wenn wir es nicht kannten
   let line = 0, moving = false, over = false, told = null;
-  const note = () => set(WAY, told = JSON.stringify([line].concat([...from].slice(-60).map(([c, p]) => [c].concat(p)))));
+  const note = c => { set(WAY, told = JSON.stringify([line].concat([...from].slice(-60).map(x => x.flat())))); self.leaf?.(from, link, c); };
   const link = (c, p) => { from.set(c, [...new Set((from.get(c) || []).concat(p))].slice(-8)); if (from.size > 999) from.delete(from.keys().next().value); };
   const learnt = t => {
     if (t === told) return; let l = 0, L = []; try { [l, ...L] = JSON.parse(t || "[0]"); } catch (e) {}
@@ -97,7 +97,7 @@
   const now = () => { learnt(get(WAY)); return line; }, fresh = () => { learnt(JSON.stringify([Math.max(now() + 1, Date.now())])); moving = false; over = true; Promise.resolve().then(() => { over = false; }); note(); };
   function trace(o, before) {
     const c = sum(o), p = before.map(sum).filter(x => x !== c); if (!p.length) return; now();
-    const old = from.get(c) || []; from.delete(c); link(c, old.concat(p)); note();   // kommt ein Stand wieder, ist er wieder der jüngste
+    const old = from.get(c) || []; from.delete(c); link(c, old.concat(p)); note(c);   // kommt ein Stand wieder, ist er wieder der jüngste
   }
   const way = o => { now(); const all = new Set([sum(o)]); for (const c of all) for (const p of from.get(c) || []) all.add(p); return all; };
   const stamp = (more = [], was = good) => { const o = view(PAIR); trace(o, (was ? [was] : []).concat(more)); good = o; set(SUM, sum(o)); }, whole = () => { const t = seal(); return t === null || t === sum(); };
