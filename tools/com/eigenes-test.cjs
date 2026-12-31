@@ -55,7 +55,8 @@ const SNAP = zlib.gzipSync(JSON.stringify({ teams: [], cur: 0, roster: Object.fr
     s = await give({ "hfh:konto:cap": cap(OWN, 60) }, "hfh:konto:cap");
     ok(s.cur === "a1" && OWN.every(id => s.roster.split(",").includes(String(id))) && kept(s), `CC: Konto aus dem Spiel: kommt in den eigenen Account, der Beitrag bleibt, wie er war (offen ${s.cur}, eigene Karten ${s.roster})`);
     // Scan des HFH-Bots als Text
-    const scan = async lv => { await p.evaluate(lv => { HFH.ccApi().setNav("io"); document.getElementById("iojson").value = JSON.stringify({ hfhscan: 1, players: [{ id: 5203, lv, skill: { S1: 1, S2: 1, S3: 0, S4: 1 } }] }); document.getElementById("ioimport").click(); }, lv); await p.waitForTimeout(400); };
+    // Die Seite „Export / Import“ kommt mit einem Teil des Simulators, der erst bei Bedarf lädt: auf das Feld warten (31.12.2026, auf einem ausgelasteten Rechner war es noch nicht da)
+    const scan = async lv => { await p.evaluate(() => HFH.ccApi().setNav("io")); await p.waitForFunction(() => !!document.getElementById("iojson") && !!document.getElementById("ioimport"), null, { timeout: 30000 }); await p.evaluate(lv => { document.getElementById("iojson").value = JSON.stringify({ hfhscan: 1, players: [{ id: 5203, lv, skill: { S1: 1, S2: 1, S3: 0, S4: 1 } }] }); document.getElementById("ioimport").click(); }, lv); await p.waitForTimeout(400); };
     await post(); await scan(44); s = await state();
     ok(s.cur === "a1" && s.lv5203 === 44 && kept(s), `CC: Scan-Text unter „Export / Import“: kommt in den eigenen Account (offen ${s.cur}, eigene Karten ${s.roster})`);
     // geteilter Link, während im Beitrag eine Suche läuft: Er wartet, bis sie fertig ist, und kommt genau einmal, auch wenn man kurz weiter- und zurückblättert
