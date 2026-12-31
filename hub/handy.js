@@ -47,10 +47,13 @@
   // wartet: Fenster zu und sofort die nächste Seite gewählt, während geh() noch unterwegs ist. Der Browser landet danach trotzdem auf der alten Seite. Darum hält
   // halte() die neue an, bis der Schritt angekommen ist (Browser ohne window.navigation können das nicht)
   let getippt = false, taste = false, lauf = 0, uhr = 0, ruhe = 0, ziel = 0, mit = "", wartet = null;
+  // neuer: in der App kam nach dem Schritt eines Fensters schon der nächste (Fenster zu und sofort weitergetippt, pruefe() lief noch nicht). Dann geht geh()
+  // nicht mehr zurück, es nähme sonst den Tipp zurück. Der Schritt bleibt liegen und wird später übersprungen
+  let neuer = false;
   const nummer = () => (history.state || {}).hub;
   const bald = () => { if (!uhr) uhr = setTimeout(() => { uhr = 0; pruefe(); }, 80); };
   const geh = n => { ruhe = Date.now() + 3000; ziel = nummer() + n; history.go(n); };   // bis der Browser dort ist, sieht pruefe() noch den alten Eintrag
-  const da = () => { ruhe = ziel = 0; bald(); };
+  const da = () => { ruhe = ziel = 0; neuer = false; bald(); };
   const halte = seite => { if (ziel) wartet = seite; return !!ziel; };
   const weiter = ja => { const seite = wartet; wartet = null; if (seite && ja) seite(); };
   function pruefe() {
@@ -58,11 +61,12 @@
     if (ziel) { ziel = 0; const s = Object.assign({}, history.state); delete s.fenster; history.replaceState(s, ""); if (wartet) { weiter(true); return bald(); } }   // dorthin geht es nicht: nicht immer wieder versuchen
     const f = schild(), k = soll(), w = offene().length, vor = lauf > 0; lauf = 0;   // die Richtung gilt nur für die Prüfung direkt nach dem Schritt
     if (w > k && getippt) try {
-      S.schritt(); history.replaceState(Object.assign({ fenster: { ort: hier(), k: k + 1, n: history.length, innen: fremd() } }, history.state), "");
+      S.schritt(); history.replaceState(Object.assign({ fenster: { ort: hier(), k: k + 1, n: history.length, innen: fremd() } }, history.state), ""); neuer = false;
       if (w > k + 1) bald();   // noch ein Fenster ohne Schritt
     } catch (e) {}
     if (w >= k && w || !f || fremd() && !f.innen) return;
     const ende = S.lauf().vorn && history.length <= f.n;   // danach kommt nichts mehr
+    if (neuer) return;
     if (k) geh(vor && !ende ? 1 : w - k);
     else if (ende && history.length === f.n && seite(f.ort) === seite(hier())) { mit = location.hash; geh(-f.k); }   // im Fenster gewählt, dieselbe Seite: neue Adresse mitnehmen
   }
@@ -88,6 +92,7 @@
     for (const t of ["pointerup", "keydown", "click"]) d.addEventListener(t, e => { if (e.isTrusted && e.key !== "Escape") getippt = true; }, true);   // die Sprachausgabe schickt nur „click“
     for (const t of ["click", "keyup", "close"]) d.addEventListener(t, bald, true);   // close: <dialog>, das jemand mit Esc schließt
     if (nav) nav.addEventListener("navigate", e => {   // kommt vor „popstate“
+      if (win !== window && e.navigationType === "push") neuer = true;
       if (e.navigationType === "traverse") { taste = e.userInitiated; if (taste) getippt = false; }
       else if (e.navigationType === "push" && e.hashChange && halte(() => { S.neu(); win.location.hash = new URL(e.destination.url).hash; })) e.preventDefault();
     });
