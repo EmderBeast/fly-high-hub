@@ -88,8 +88,8 @@ K[5701] = k => {
   const s3Of = {s: ['korS3s', 'Strength', 9, 'Awareness', 8], p: ['korS3p', 'Spirit', 12, 'Reflex', 11]};
   const s3Run = end => { for (const x of ['s', 'p']) {
     const st = s3St[x], [key, stat, val, prop, lim] = s3Of[x], high = p.sec(prop) > Math.min(100, P('S3', lim));   // the table has 100 % for both, the text 105 % for Awareness
-    if (end) { const was = st.on; st.free = !high; st.on = high && !(was && pos1); if (was && !st.on) sim.removeBuff(p, key); if (st.on && !was) k.self(key, stat, P('S3', val), {stackless: true}); }
-    else if (high && st.free) { st.free = false; if (!st.on) { st.on = true; k.self(key, stat, P('S3', val), {stackless: true}); } }
+    if (end) { const was = st.on; st.free = !high; st.on = high && !(was && pos1); if (was && !st.on) sim.removeBuff(p, key); if (st.on && !was) { k.self(key, stat, P('S3', val), {stackless: true}); if (!(st.on = sim.stacks(p, key) > 0)) st.free = true; } }
+    else if (high && st.free) { st.free = false; if (!st.on) { k.self(key, stat, P('S3', val), {stackless: true}); st.on = sim.stacks(p, key) > 0; if (!st.on) st.free = true; } }
   } };
   const liveCheck = () => {
     if (sim.cc.korS3Round === false) return;

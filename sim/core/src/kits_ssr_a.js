@@ -10,7 +10,7 @@ const MARK = 3;
 // CC has no point limit: "match point for the opponent" = opponent has 24+ points and leads (25-point set)
 const MATCH_POINT = 24;
 // stamina an action does not consume after all (given back without a heal event)
-const refund = (q, n) => { if (n > 0) q.stamina = Math.min(q.maxStamina, q.stamina + n); };
+const refund = (q, n) => { const g = Math.min(n, q.maxStamina - q.stamina); if (g > 0) { q.stamina += g; q.drained = Math.max(0, (q.drained || 0) - g); } };
 // opponent stamina is not simulated: estimated as the average stamina of our court (same natural drain)
 const oppStamina = sim => { const c = sim.court(); return c.length ? c.reduce((s, q) => s + q.stamina, 0) / c.length : sim.cc.stamina.max; };
 const allBlockFront = (sim, n) => { const fr = sim.frontRow(); return fr.length > 0 && (n == null || fr.length === n) && fr.every(q => typed(q, 'block')); };

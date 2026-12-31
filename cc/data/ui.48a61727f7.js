@@ -254,7 +254,9 @@ function openWhy$x(k, from, wx, title) {
   document.body.appendChild(el); el.querySelector('.why-x').focus();
 }
 //~X_UI.16
-function setSchoolPick(v) { S.cc.oppSchoolMine = v; if (v) setOppPick(HFH.SCHOOL_SPEC[v]); syncSchool(!!tabOpp(S.teams[S.cur])); }
+// a fixed opponent or the Specialty Trial: no school to choose, the field is switched off
+const schoolFix = () => (S.cc.mode || 'cc') !== 'cc' || !!tabOpp(S.teams[S.cur]);
+function setSchoolPick(v) { if (schoolFix()) return; S.cc.oppSchoolMine = v; if (v) setOppPick(HFH.SCHOOL_SPEC[v]); syncSchool(); }
 //~X_UI.17
 const SPEC_COL = {power: '#ff7a3d', quick: '#a06bff', block: '#3d8bff', receive: '#2fc286'};
 //~X_UI.18
@@ -2889,7 +2891,7 @@ function rulesHtml() {
         const shown = Math.round(eff * 1000) / 10;
         return `<label class="field rng" style="grid-column:1/-1"><span>${esc(label)} <b class="num" data-rv="${path}">${pct(shown / 100)}</b></span><input type="range" min="0" max="100" step="0.5" data-rule="${path}" data-t="r" value="${shown}"></label>${hint ? `<p class="hint" style="grid-column:1/-1">${esc(hint)}</p>` : ''}`;
       }
-      if (t === 's') { const cur = path === 'blockScore' ? HFH.blockScoreMode(S.cc) : v; return `<label class="field"${opts ? ' style="grid-column:1/-1"' : ''}><span>${esc(label)}</span><select data-rule="${path}" data-t="s">${(opts || SPEC_OPTS).map(([k, l]) => `<option value="${k}" ${cur === k ? 'selected' : ''}>${esc(l)}</option>`).join('')}</select></label>${hint ? `<p class="hint" style="grid-column:1/-1">${esc(hint)}</p>` : ''}`; }
+      if (t === 's') { const cur = path === 'blockScore' ? HFH.blockScoreMode(S.cc) : v; return `<label class="field"${opts ? ' style="grid-column:1/-1"' : ''}><span>${esc(label)}</span><select data-rule="${path}" data-t="s"${path === 'oppSchool' && schoolFix() ? ' disabled' : ''}>${(opts || SPEC_OPTS).map(([k, l]) => `<option value="${k}" ${cur === k ? 'selected' : ''}>${esc(l)}</option>`).join('')}</select></label>${hint ? `<p class="hint" style="grid-column:1/-1">${esc(hint)}</p>` : ''}`; }
       const vv = v == null ? getPath(DEFCC, path) : v;
       const shown = t === 'p' ? Math.round((vv || 0) * 1000) / 10 : vv == null ? '' : vv;
       return `<label class="field"><span>${esc(label)}${t === 'p' ? ' (%)' : ''}</span><input type="number" step="any" data-rule="${path}" data-t="${t}" value="${esc(shown)}"></label>${hint ? `<p class="hint" style="grid-column:1/-1">${esc(hint)}</p>` : ''}`;

@@ -22,11 +22,12 @@ let bad = 0; const ok = (c, t, more) => { console.log((c ? 'ok   ' : 'FAIL ') + 
   ok(kette.join(' ') === 'Inarizaki|quick|false Date Kogyo|block|false', 'Eigene Wahl stellt auch die Specialty', kette.join(' '));
   ok(await p.$eval('[data-rule="oppSpecialty"]', e => e.value) === 'block' && await p.$eval('[data-rule="oppSchool"]', e => e.value) === 'Date Kogyo', 'beide Felder zeigen es');
   const bild = process.argv[2]; if (bild) { await p.locator('[data-rule="oppSchool"]').scrollIntoViewIfNeeded(); await p.screenshot({path: bild}); }
-  await p.evaluate(() => { HFH.ccApi().S.tab = 'lineup'; HFH.ccApi().renderAll(); }); await p.click('[data-prof="best"]'); await p.waitForTimeout(300); const fest = await cc(); ok(fest.startsWith('|'), 'Bestteam mit festem Gegner: keine Schule', fest);
+  await p.evaluate(() => { HFH.ccApi().S.tab = 'lineup'; HFH.ccApi().renderAll(); }); await p.click('[data-prof="best"]'); await p.waitForTimeout(300); const fest = await cc(); ok(fest.startsWith('|'), 'Bestteam mit festem Gegner: keine Schule', fest); await regeln(); ok(await p.$eval('[data-rule="oppSchool"]', e => e.disabled), 'dort ist das Feld aus'); await p.evaluate(() => { HFH.ccApi().S.tab = 'lineup'; HFH.ccApi().renderAll(); });
   await p.click('[data-prof="mine"]'); await p.waitForTimeout(300); ok(await cc() === 'Date Kogyo|block|false', 'zurück bei „Meine Teams“ gilt die eigene Wahl wieder', await cc());
   await regeln(); await p.selectOption('[data-rule="oppSpecialty"]', 'power'); await auf(); ok((await cc()).startsWith('|power'), 'andere Specialty: die Schule passt nicht mehr und zählt nicht', await cc());
   await p.selectOption('[data-rule="oppSpecialty"]', 'block'); await auf(); await p.selectOption('[data-rule="oppSchool"]', ''); ok((await cc()) === '|block|false', '„Nicht festgelegt“ nimmt sie weg, die Specialty bleibt', await cc());
   await p.click('#rreset'); ok(await cc() === woche, 'Standardwerte: wieder die Schule der Woche', await cc());
+  await regeln(); await p.evaluate(() => { HFH.ccApi().S.tab = 'lineup'; HFH.ccApi().renderAll(); }); await p.click('.pf-soon').catch(() => 0); await p.waitForSelector('.cs-up-intro'); ok((await cc()).startsWith('|'), '„Bald in Global“: keine Schule', await cc());
   ok(!errs.length, 'keine Fehler auf der Seite', errs.join(' | '));
   await b.close(); server.close(); console.log(bad ? `${bad} Fehler` : 'alles ok'); process.exit(bad ? 1 : 0);
 })().catch(e => { console.error(e); process.exit(1); });

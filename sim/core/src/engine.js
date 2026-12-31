@@ -1438,6 +1438,7 @@ if (((fr.p && fr.p.exh0) || p.exh0) && this.exhAus(a, p)) continue; }
     // the match window's breakdown (opts.explain): remember who added each extra power (the kit, memory, bond ... running then)
     if (this.opts.explain) { const sim = this, tag = arr => { arr._src = []; arr.push = function (...xs) { for (const _ of xs) this._src.push(sim.curSrc); return Array.prototype.push.apply(this, xs); }; return arr; };
       tag(a.bonus); a.critBonus = tag([]); a.nonCritBonus = tag([]); }
+    const exhVor0 = this._exhVor || null; if (this.cc.exhNow) this._exhVor = new Set(this.players.filter(q => q.stamina <= 0));
     if (skill) {
       a.stat = skill.stat || this.statFor(type, skill.sub || sub);
       if (skill.sub) a.sub = skill.sub;
@@ -1452,7 +1453,6 @@ if (((fr.p && fr.p.exh0) || p.exh0) && this.exhAus(a, p)) continue; }
       const w = this.cc.stWeekly; if (+w.all) a.bonus.push({pct: +w.all});
       if (+w.extra && HFH.specMatch(this.cc.stTrial, a)) a.bonus.push({pct: +w.extra});
     }
-    if (this.cc.exhNow) this._exhVor = new Set(this.players.filter(q => q.stamina <= 0));
     this.emit('preAction', a);
     if (skill && skill.before) this.withCur({kind: 'kit', p: skill.p, skill}, () => skill.before(a, this));
     if (skill) this.emit('skillStart', a);
@@ -1535,9 +1535,10 @@ if (((fr.p && fr.p.exh0) || p.exh0) && this.exhAus(a, p)) continue; }
     if (type !== 'receive' && type !== 'save') this.awakenRelease();
     p.lastSkillType = skill ? (skill.ctype || type) : p.lastSkillType;
     this.tick('touch');
-    this.emit('action', a); this._exhVor = null;
+    this.emit('action', a);
     if (this.cc.perfectReal && type !== 'receive' && type !== 'block') this.touchEnd(a);
     if (skill) { this.emit('skill', a); if (a.isUlt) this.emit('ult', a); if (skill.after) this.withCur({kind: 'kit', p: skill.p, skill}, () => skill.after(a, this)); }
+    this._exhVor = exhVor0;   // everything this touch starts counts the stamina before its costs
     this.lastAction = a;
     return a;
   }
