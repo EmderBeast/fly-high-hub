@@ -1,9 +1,9 @@
 {
-  "versionCode": 23,
-  "versionName": "2.7.1",
-  "url": "https://fly-high-hub.pages.dev/app/test/Fly-High-Hub-2.7.1.apk",
-  "sha256": "d13e44c5cdb73b93bb0811773f3b3a92c2e128cce2fd967356c3737b50810040",
-  "size": 1234698,
-  "de": "Neuer erster Bildschirm: Unter Ich zeigt eine große Karte, was heute noch offen ist: deine Angriffe in Peak, Triple Clash und Exercising, was du sofort abholen kannst und wann der Reset ist. Der grüne Knopf verbindet und öffnet das Spiel. Neu im Match-Verlauf: CC-Punkte je Schule, ältere Matches nachladen, alles als Datei sichern und auf einem neuen Handy einlesen. Stürzt die App ab, sagt sie beim nächsten Start, was war, und meldet die Stelle im Programm ohne Kontodaten an den Hub (abschaltbar in App und Hilfe). Der Hintergrund ist jetzt fast schwarz wie im HFH Client. Kommst du von 2.6.3: Die Anzeige im Spiel ist jetzt von Anfang an eingeschaltet. Ausschalten geht unter Ich, Zahnrad, Anzeige im Spiel.",
-  "en": "New first screen: under Me a big card shows what is still open today: your attacks in Peak, Triple Clash and Exercising, what you can collect right away and when the reset is. The green button connects and opens the game. New in the match history: CC scores by school, load older matches, save everything as a file and read it in on a new phone. If the app crashes, it says at the next start what happened and reports the place in the program to the Hub without account data (you can switch that off in App and help). The background is now almost black, as in the HFH Client. If you come from 2.6.3: the overlay in the game is now on from the start. You can switch it off under Me, gear, Overlay in the game."
+  "versionCode": 24,
+  "versionName": "2.7.2",
+  "url": "https://fly-high-hub.pages.dev/app/test/Fly-High-Hub-2.7.2.apk",
+  "sha256": "f4ba866c9e66c013303be1a26351aebcedb7b46838a6556d384bf4af4c5ae3ab",
+  "size": 1246986,
+  "de": "Version 2.7.2 ist jetzt für alle da. Die Schätzung, mit wie vielen CC-Punkten dein Match endet, war in der Anzeige im Spiel etwa doppelt so hoch. Jetzt rechnet sie mit der Spieluhr (5 Minuten) statt bis 20 Punkte und verschwindet nach dem Match. Die Gewinnchance in Peak rechnet mit dem neuesten Simulator (4.63.330).",
+  "en": "Version 2.7.2 is now out for everyone. The estimate of the CC score your match will end with was about twice too high in the overlay in the game. It now goes by the match clock (5 minutes) instead of up to 20 points, and it disappears after the match. The win chance in Peak uses the newest simulator (4.63.330)."
 }
