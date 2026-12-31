@@ -53,7 +53,7 @@ export async function onRequest({ request: req, env }) {
     let b; try { b = await readJson(req, 20000); } catch (e) { return badBody(e); }
     if (b.op === "revoke") return json(await revoke(db, L, { force: true, emder: uid => isAdmin(uid, env) }));
     if (b.st !== "y" && b.st !== "n") return err("st");
-    const rows = (Array.isArray(b.rows) ? b.rows : []).filter(r => r && Number.isInteger(r.id) && L.by.has(r.k));
+    const rows = (Array.isArray(b.rows) ? b.rows : []).filter(r => r && Number.isInteger(r.id) && typeof r.k === "string" && (b.st === "n" || L.by.has(r.k)));   // ablehnen geht auch bei einem Test, der nicht mehr in der Liste steht
     if (!rows.length || rows.length > MAX) return err("rows");
     const why = String(b.why || (b.st === "y" ? "approved by Emder" : "Emder: the match does not show it")).replace(/\s+/g, " ").slice(0, 200);
     const by = new Map(); for (const r of rows) by.set(r.id, [...(by.get(r.id) || []), { k: r.k, st: b.st, why }]);
