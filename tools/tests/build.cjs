@@ -207,6 +207,8 @@ fs.mkdirSync(path.dirname(file), { recursive: true });
 let old = null; try { old = JSON.parse(fs.readFileSync(file, "utf8")); } catch (e) { /* neu */ }
 if (old && JSON.stringify({ ...old, v: "" }) === JSON.stringify({ ...out, v: "" })) out.v = old.v;
 fs.writeFileSync(file, JSON.stringify(out) + "\n");
+// Texte, Karten und Bedingungen dazu für die Hilfe der Handy-App (guide.cjs)
+fs.writeFileSync(path.join(path.dirname(file), "guide.json"), JSON.stringify(require("./guide.cjs").guide(D, items, nice)) + "\n");
 const cnt = {}; for (const it of items) cnt[it.t] = (cnt[it.t] || 0) + 1;
 const open = (srv) => { const s = SERVERS.find((x) => x.id === srv), today = new Date().toISOString().slice(0, 10); let n = 0, done = 0;
   for (const it of items) { const a = s.pool === "all" ? "" : it[s.pool === "gl" ? "g" : "j"]; if (a === null || a > today) continue; n++; if (((it.base || {})[s.base] || 0) >= NEED) done++; } return `${done}/${n}`; };

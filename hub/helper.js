@@ -1,5 +1,5 @@
-/* Hub-Helfer (31.12.2026): eine Figur aus dem Spiel (alle Spieler mit Chibi in den Spieldateien, dazu Yachi und Kiyoko; für
-   Saeko, Alisa, Kanoka, Yuki und Yui gibt es im Spiel keins), unten rechts. Sie fragt, wobei man Hilfe braucht, und führt
+/* Hub-Helfer (31.12.2026): eine Figur aus dem Spiel (alle Spieler mit Chibi in den Spieldateien samt ihren SP-Outfits, dazu
+   alle Mädchen; nur Yachi und Kiyoko haben im Spiel ein animiertes Bild, die anderen sind Standbilder mit CSS-Bewegung), unten rechts. Sie fragt, wobei man Hilfe braucht, und führt
    Schritt für Schritt auf der Seite dorthin (Adresse öffnen, Stelle umranden, kurz erklären). Ohne KI-Aufrufe; freie Fragen
    gehen an den vorhandenen Chat "Frag den Bot" (chat/chat.js). Figur und An/Aus liegen in "hfh:helper".
    Bewegung: die Chibis spielen Bildstreifen aus dem Spiel (ANIM, MORE), die übrigen werden per CSS bewegt. In einer Führung
@@ -11,18 +11,18 @@
   "use strict";
   const KEY = "hfh:helper";
   // Auswahl nach Schulen: [Schule, "id:Anzeigename:voller Name (für die Suche), …"]. Neue Figur: Bild hub/helper/<id>.webp
-  // (ganze Figur, 320 px hoch) + <id>-head.webp (120 px), hier eintragen. Ohne Chibi im Spiel: Saeko, Alisa, Kanoka, Yuki, Yui.
+  // (ganze Figur, 320 px hoch) + <id>-head.webp (120 px), hier eintragen; Mädchen zusätzlich in GIRLS.
   const SCHOOLS = [
     ["Karasuno", "daichi:Daichi:Daichi Sawamura,sugawara:Sugawara:Koshi Sugawara,asahi:Asahi:Asahi Azumane,nishinoya:Nishinoya:Yu Nishinoya,tanaka:Tanaka:Ryunosuke Tanaka,ennoshita:Ennoshita:Chikara Ennoshita,kinoshita:Kinoshita:Hisashi Kinoshita,narita:Narita:Kazuhito Narita,kageyama:Kageyama:Tobio Kageyama,hinata:Hinata:Shoyo Hinata,tsukishima:Tsukishima:Kei Tsukishima,yamaguchi:Yamaguchi:Tadashi Yamaguchi,kiyoko:Kiyoko Shimizu:,yachi:Hitoka Yachi:,saeko:Saeko Tanaka:,yui:Yui Michimiya:"],
-    ["Nekoma", "kuroo:Kuroo:Tetsuro Kuroo,kai:Kai:Nobuyuki Kai,yaku:Yaku:Morisuke Yaku,yamamoto:Yamamoto:Taketora Yamamoto,kenma:Kenma:Kenma Kozume,fukunaga:Fukunaga:Shohei Fukunaga,inuoka:Inuoka:So Inuoka,teshiro:Teshiro:Tamahiko Teshiro,lev:Lev:Lev Haiba,shibayama:Shibayama:Yuki Shibayama,alisa:Alisa Haiba:"],
+    ["Nekoma", "kuroo:Kuroo:Tetsuro Kuroo,kai:Kai:Nobuyuki Kai,yaku:Yaku:Morisuke Yaku,yamamoto:Yamamoto:Taketora Yamamoto,kenma:Kenma:Kenma Kozume,fukunaga:Fukunaga:Shohei Fukunaga,inuoka:Inuoka:So Inuoka,teshiro:Teshiro:Tamahiko Teshiro,lev:Lev:Lev Haiba,shibayama:Shibayama:Yuki Shibayama,alisa:Alisa Haiba:,akane:Akane Yamamoto:"],
     ["Aoba Johsai", "oikawa:Oikawa:Toru Oikawa,matsukawa:Matsukawa:Issei Matsukawa,hanamaki:Hanamaki:Takahiro Hanamaki,iwaizumi:Iwaizumi:Hajime Iwaizumi,yahaba:Yahaba:Shigeru Yahaba,watari:Watari:Shinji Watari,kindaichi:Kindaichi:Yutaro Kindaichi,kunimi:Kunimi:Akira Kunimi,kyotani:Kyotani:Kentaro Kyotani"],
-    ["Date Kogyo", "kamasaki:Kamasaki:Yasushi Kamasaki,moniwa:Moniwa:Kaname Moniwa,sasaya:Sasaya:Takehito Sasaya,futakuchi:Futakuchi:Kenji Futakuchi,aone:Aone:Takanobu Aone,fukiage:Fukiage:Jingo Fukiage,obara:Obara:Yutaka Obara,sakunami:Sakunami:Kosuke Sakunami,koganegawa:Koganegawa:Kanji Koganegawa"],
+    ["Date Kogyo", "kamasaki:Kamasaki:Yasushi Kamasaki,moniwa:Moniwa:Kaname Moniwa,sasaya:Sasaya:Takehito Sasaya,futakuchi:Futakuchi:Kenji Futakuchi,aone:Aone:Takanobu Aone,fukiage:Fukiage:Jingo Fukiage,obara:Obara:Yutaka Obara,sakunami:Sakunami:Kosuke Sakunami,koganegawa:Koganegawa:Kanji Koganegawa,mai:Mai Nametsu:"],
     ["Shiratorizawa", "ushijima:Ushijima:Wakatoshi Ushijima,semi:Semi:Eita Semi,ohira:Ohira:Reon Ohira,tendo:Tendo:Satori Tendo,goshiki:Goshiki:Tsutomu Goshiki,shirabu:Shirabu:Kenjiro Shirabu,kawanishi:Kawanishi:Taichi Kawanishi,yamagata:Yamagata:Hayato Yamagata"],
-    ["Fukurodani", "washio:Washio:Tatsuki Washio,sarukui:Sarukui:Yamato Sarukui,bokuto:Bokuto:Kotaro Bokuto,akaashi:Akaashi:Keiji Akaashi,konoha:Konoha:Akinori Konoha,komi:Komi:Haruki Komi,onaga:Onaga:Wataru Onaga,yuki:Yuki Shirofuku:"],
+    ["Fukurodani", "washio:Washio:Tatsuki Washio,sarukui:Sarukui:Yamato Sarukui,bokuto:Bokuto:Kotaro Bokuto,akaashi:Akaashi:Keiji Akaashi,konoha:Konoha:Akinori Konoha,komi:Komi:Haruki Komi,onaga:Onaga:Wataru Onaga,yuki:Yuki Shirofuku:,kaori:Kaori Suzumeda:"],
     ["Inarizaki", "kita:Kita:Shinsuke Kita,omimi:Omimi:Ren Omimi,aran:Aran:Aran Ojiro,ginjima:Ginjima:Hitoshi Ginjima,atsumu:Atsumu:Atsumu Miya,suna:Suna:Rintaro Suna,osamu:Osamu:Osamu Miya,kosaku:Kosaku:Yuto Kosaku,riseki:Riseki:Heisuke Riseki,akagi:Akagi:Michinari Akagi"],
     ["Kamomedai", "hoshiumi:Hoshiumi:Korai Hoshiumi,hirugami:Hirugami:Sachiro Hirugami"],
     ["Itachiyama", "sakusa:Sakusa:Kiyoomi Sakusa,komori:Komori:Motoya Komori"],
-    ["Johzenji", "terushima:Terushima:Yuji Terushima,bobata:Bobata:Kazuma Bobata,futamata:Futamata:Takeharu Futamata,higashiyama:Higashiyama:Katsumichi Higashiyama,izaka:Izaka:Nobuyoshi Izaka,numajiri:Numajiri:Rintaro Numajiri,tsuchiyu:Tsuchiyu:Arata Tsuchiyu"],
+    ["Johzenji", "terushima:Terushima:Yuji Terushima,bobata:Bobata:Kazuma Bobata,futamata:Futamata:Takeharu Futamata,higashiyama:Higashiyama:Katsumichi Higashiyama,izaka:Izaka:Nobuyoshi Izaka,numajiri:Numajiri:Rintaro Numajiri,tsuchiyu:Tsuchiyu:Arata Tsuchiyu,hana:Hana Misaki:"],
     ["Tokonami", "komaki:Komaki:Hikaru Komaki,chaya:Chaya:Kazuma Chaya,ikejiri:Ikejiri:Hayato Ikejiri,tamagawa:Tamagawa:Hiroki Tamagawa,haga:Haga:Yoshiharu Haga,shibuya:Shibuya:Rikuto Shibuya,sakurai:Sakurai:Taiga Sakurai"],
     ["Yukigaoka", "suzuki:Suzuki:Saiya Suzuki,kawashima:Kawashima:Yuki Kawashima,mori:Mori:Tatsuya Mori,sekimukai:Sekimukai:Koji Sekimukai,izumi:Izumi:Yukitaka Izumi"],
     ["Kitagawa Daiichi", "hashikami:Hashikami:Kaito Hashikami,oritsume:Oritsume:Raimu Oritsume,tashiro:Tashiro:Kosuke Tashiro,toobetsu:Toobetsu:Keigo Toobetsu"],
@@ -30,8 +30,15 @@
     ["Wakutani Minami", "nakashima:Nakashima:Takeru Nakashima"],
     ["Kakugawa", "hyakuzawa:Hyakuzawa:Yudai Hyakuzawa"]
   ];
-  const CHARS = {}, FULL = {};
+  // Mädchen: in der Auswahl eine eigene Gruppe ganz oben (oben stehen ihre Schulen nur für die Suche)
+  const GIRLS = "kiyoko,yachi,saeko,yui,alisa,akane,yuki,kaori,hana,mai,kanoka".split(",");
+  // SP-Outfits aus den Spieldateien, Name wie die Karte: Bilder hub/helper/<id>-<kurz>*.webp. "kurz=Breite je Bild"
+  const OUTFIT = { sakura: "Sakura", after: "After-School", beach: "Blazing Beach", fireworks: "Fireworks Festival", sports: "Sports Festival",
+    festival: "School Festival", cleanup: "Cleanup", winterbreak: "Winter Break", winter: "Winter Sports", termend: "Term-End", jazz: "Jazz", flag: "School Flag" };
+  const SKINS = { shirabu: "beach=128", kita: "fireworks=125", akaashi: "beach=153", futakuchi: "after=126", osamu: "winterbreak=129", atsumu: "winterbreak=131", kunimi: "sports=124", kenma: "termend=140 sakura=152", kuroo: "fireworks=137 flag=136", hanamaki: "beach=131", koganegawa: "sports=148", lev: "termend=171", sugawara: "after=142", suna: "fireworks=159", oikawa: "festival=256", bokuto: "beach=134", ushijima: "festival=132 beach=131", aone: "beach=137 after=137", hinata: "jazz=174 sakura=174", yamamoto: "sakura=119", tendo: "winterbreak=143", tanaka: "sakura=130", nishinoya: "after=131 jazz=131", hoshiumi: "winter=138", iwaizumi: "festival=183", yaku: "fireworks=135", ginjima: "cleanup=218", kageyama: "jazz=132", tsukishima: "fireworks=137", daichi: "flag=137", terushima: "fireworks=138", hirugami: "winter=134" };
+  const CHARS = {}, FULL = {}, SCHOOL = {};
   for (const [, list] of SCHOOLS) for (const e of list.split(",")) { const [id, name, full] = e.split(":"); CHARS[id] = name; FULL[id] = full || name; }
+  for (const [school, list] of SCHOOLS) for (const e of list.split(",")) SCHOOL[e.split(":")[0]] = school;
   // Bildstreifen hub/helper/<id>-<name>.webp: alle Bilder nebeneinander, 240 px hoch, w px je Bild. [Bilder, Sekunden]
   const A = [24, 2], W = [12, 1], J = [17, 1.4];
   const ANIM = { hinata: { w: 142, idle: A, walk: W, jump: J }, kageyama: { w: 132, idle: A, walk: W, jump: J }, kenma: { w: 145, idle: A, walk: W, jump: J },
@@ -39,6 +46,10 @@
   // alle übrigen Figuren: [w, idle Bilder, Sekunden, walk Bilder, Sekunden, jump Bilder, Sekunden]; 0 = gibt es nicht
   const MORE = { daichi:[137,16,2,10,1,14,1.4], sugawara:[142,16,2,10,1,14,1.4], asahi:[121,16,2,10,1,14,1.4], nishinoya:[129,16,2,10,1,14,1.4], tanaka:[131,16,2,10,1,14,1.4], ennoshita:[121,16,2,10,1,14,1.4], kinoshita:[138,16,2,10,1,14,1.4], narita:[132,16,2,10,1,14,1.4], tsukishima:[137,16,2,10,1,14,1.4], yamaguchi:[131,16,2,10,1,14,1.4], kuroo:[136,16,2,10,1,14,1.4], kai:[125,16,2,10,1,14,1.4], yaku:[132,16,2,10,1,14,1.4], yamamoto:[119,16,2,10,1,14,1.4], fukunaga:[132,16,2,10,1,14,1.4], inuoka:[141,16,2,10,1,14,1.4], teshiro:[129,16,2,10,1,14,1.4], lev:[171,16,2,10,1,14,1.4], shibayama:[130,16,2,10,1,14,1.4], oikawa:[153,16,2,10,1,14,1.4], matsukawa:[172,16,2,10,1,14,1.4], hanamaki:[135,16,2,10,1,14,1.4], iwaizumi:[137,16,2,10,1,14,1.4], yahaba:[124,16,2,10,1,14,1.4], watari:[127,16,2,10,1,14,1.4], kindaichi:[100,16,2,10,1,14,1.4], kunimi:[124,16,2,10,1,14,1.4], kyotani:[128,16,2,10,1,14,1.4], kamasaki:[133,16,2,10,1,14,1.4], moniwa:[140,16,2,10,1,14,1.4], sasaya:[134,16,2,10,1,14,1.4], futakuchi:[127,16,2,10,1,14,1.4], aone:[137,16,2,10,1,14,1.4], fukiage:[134,16,2,10,1,14,1.4], obara:[130,16,2,10,1,14,1.4], sakunami:[136,16,2,10,1,14,1.4], koganegawa:[148,16,2,10,1,14,1.4], semi:[144,16,2,10,1,14,1.4], ohira:[128,16,2,10,1,14,1.4], tendo:[143,16,2,10,1,14,1.4], goshiki:[185,16,2,10,1,14,1.4], shirabu:[128,16,2,10,1,14,1.4], kawanishi:[132,16,2,10,1,14,1.4], yamagata:[127,16,2,10,1,14,1.4], washio:[137,16,2,10,1,14,1.4], sarukui:[139,16,2,10,1,14,1.4], bokuto:[134,16,2,10,1,14,1.4], akaashi:[153,16,2,10,1,14,1.4], konoha:[131,16,2,10,1,14,1.4], komi:[131,16,2,10,1,14,1.4], onaga:[133,16,2,10,1,14,1.4], kita:[125,16,2,10,1,14,1.4], omimi:[125,16,2,10,1,14,1.4], aran:[130,16,2,10,1,14,1.4], ginjima:[128,16,2,10,1,14,1.4], atsumu:[131,16,2,10,1,14,1.4], suna:[158,16,2,10,1,14,1.4], osamu:[129,16,2,10,1,14,1.4], kosaku:[126,16,2,10,1,14,1.4], riseki:[118,16,2,10,1,14,1.4], akagi:[128,16,2,10,1,14,1.4], hoshiumi:[138,16,2,10,1,14,1.4], hirugami:[133,16,2,10,1,14,1.4], sakusa:[139,16,2,10,1,14,1.4], komori:[133,16,2,10,1,14,1.4], terushima:[138,16,2,10,1,14,1.4], bobata:[125,16,2,10,1,14,1.4], futamata:[135,16,2,10,1,14,1.4], higashiyama:[136,16,2,10,1,14,1.4], izaka:[129,16,2,10,1,14,1.4], numajiri:[132,16,2,10,1,14,1.4], tsuchiyu:[130,16,2,10,1,14,1.4], komaki:[137,16,2,10,1,14,1.4], chaya:[135,16,2,10,1,14,1.4], ikejiri:[141,16,2,10,1,14,1.4], tamagawa:[141,16,2,10,1,14,1.4], haga:[139,16,2,10,1,14,1.4], shibuya:[132,16,2,10,1,14,1.4], sakurai:[156,16,2,10,1,14,1.4], suzuki:[136,16,2,10,1,14,1.4], kawashima:[131,16,2,10,1,14,1.4], mori:[153,16,2,10,1,14,1.4], sekimukai:[128,16,2,10,1,14,1.4], izumi:[137,16,2,10,1,14,1.4], hashikami:[131,16,2,10,1,14,1.4], oritsume:[139,16,2,10,1,14,1.4], tashiro:[127,16,2,10,1,14,1.4], toobetsu:[143,16,2,10,1,14,1.4], nakashima:[129,16,2,10,1,14,1.4], hyakuzawa:[124,16,2,10,1,14,1.4] };
   for (const id in MORE) { const [w, ...n] = MORE[id]; const a = ANIM[id] = { w }; ["idle", "walk", "jump"].forEach((k, i) => { if (n[2 * i]) a[k] = [n[2 * i], n[2 * i + 1]]; }); }
+  const skinsOf = (id) => (SKINS[id] ? SKINS[id].split(" ").map((s) => { const [k, w] = s.split("="); return { key: k, id: id + "-" + k, w: +w }; }) : []);
+  for (const id in SKINS) for (const s of skinsOf(id)) ANIM[s.id] = { w: s.w, idle: [16, 2], walk: [10, 1], jump: [14, 1.4] };
+  const base = (c) => String(c).split("-")[0];
+  const known = (c) => !!CHARS[base(c)] && (c === base(c) || skinsOf(base(c)).some((s) => s.id === c));
   const LANGS = ["de", "en", "es", "fr", "pt"];
   const t5 = (de, en, es, fr, pt) => ({ de, en, es, fr, pt });
 
@@ -57,6 +68,9 @@
     pick: t5("Wer soll dir helfen?", "Who should help you?", "¿Quién te ayuda?", "Qui doit t'aider ?", "Quem vai te ajudar?"),
     search: t5("Name oder Schule suchen", "Search name or school", "Buscar nombre o escuela", "Chercher un nom ou une école", "Buscar nome ou escola"),
     none: t5("Niemanden gefunden.", "No one found.", "No se encontró a nadie.", "Personne trouvé.", "Ninguém encontrado."),
+    outfit: t5("Outfit", "Outfit", "Atuendo", "Tenue", "Visual"),
+    girls: t5("Mädchen", "Girls", "Chicas", "Filles", "Garotas"),
+    normal: t5("Normal", "Normal", "Normal", "Normal", "Normal"),
     hide: t5("Ausblenden", "Hide", "Ocultar", "Masquer", "Ocultar"),
     hidden: t5("Alles klar. Du holst mich unter ⚙️ Anpassen zurück.", "Okay. You can bring me back under ⚙️ Customize.", "Vale. Puedes volver a activarme en ⚙️ Personalizar.", "D'accord. Tu peux me réactiver dans ⚙️ Personnaliser.", "Certo. Você me traz de volta em ⚙️ Personalizar."),
     close: t5("Einklappen", "Collapse", "Plegar", "Réduire", "Recolher"),
@@ -171,7 +185,7 @@
   const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
   function load() { try { const o = JSON.parse(localStorage.getItem(KEY) || "{}"); return o && typeof o === "object" ? o : {}; } catch (e) { return {}; } }
   const st = load();
-  if (!CHARS[st.c]) st.c = "hinata";
+  if (!known(st.c)) st.c = "hinata";
   const save = () => { try { localStorage.setItem(KEY, JSON.stringify(st)); } catch (e) {} };
   const img = (id, head) => "hub/helper/" + id + (head ? "-head" : "") + ".webp";
 
@@ -287,11 +301,20 @@
 
   const btn = (act, label, cls, extra) => `<button type="button" data-act="${act}"${extra || ""} class="${cls || ""}">${label}</button>`;
   function render() {
-    let h = `<header><img alt="" src="${img(st.c, true)}" width="34" height="34"><b>${esc(CHARS[st.c])}</b>${btn("close", "✕", "x", ` aria-label="${esc(tx(UI.close))}" title="${esc(tx(UI.close))}"`)}</header><div class="body">`;
+    let h = `<header><img alt="" src="${img(st.c, true)}" width="34" height="34"><b>${esc(CHARS[base(st.c)])}</b>${btn("close", "✕", "x", ` aria-label="${esc(tx(UI.close))}" title="${esc(tx(UI.close))}"`)}</header><div class="body">`;
     let foot = btn("pickchar", esc(tx(UI.change)), "link") + btn("off", esc(tx(UI.hide)), "link");
     if (view.v === "pick") {
+      const person = (id) => btn("char", `<img alt="" src="${img(id, true)}" width="56" height="56" loading="lazy"><span>${esc(CHARS[id])}</span>${SKINS[id] ? `<em>+${skinsOf(id).length}</em>` : ""}`, id === base(st.c) ? "on" : "", ` data-id="${id}" title="${esc(FULL[id])}" data-q="${esc((FULL[id] + " " + SCHOOL[id]).toLowerCase())}" aria-pressed="${id === base(st.c)}"`);
+      const group = (title, ids, cls) => `<section${cls}><h4>${esc(title)}</h4><div class="chars">${ids.map(person).join("")}</div></section>`;
+      const sections = () => group(tx(UI.girls), GIRLS, ' class="girls"')
+        + SCHOOLS.map(([school, list]) => [school, list.split(",").map((e) => e.split(":")[0]).filter((id) => !GIRLS.includes(id))])
+          .filter((s) => s[1].length).map(([school, ids]) => group(school, ids, "")).join("");
+      // Outfits der gewählten Figur (SP-Karten), falls das Spiel welche hat
+      const me = base(st.c);
+      const outfits = SKINS[me] ? `<div class="outfits"><h4>${esc(tx(UI.outfit))}: ${esc(CHARS[me])}</h4><div class="chars">${[{ id: me }, ...skinsOf(me)].map((s) => btn("skin",
+        `<img alt="" src="${img(s.id, true)}" width="56" height="56" loading="lazy"><span>${esc(s.key ? OUTFIT[s.key] : tx(UI.normal))}</span>`, s.id === st.c ? "on" : "", ` data-id="${s.id}" aria-pressed="${s.id === st.c}"`)).join("")}</div></div>` : "";
       h += `<p>${esc(tx(UI.pick))}</p><input type="search" class="find" placeholder="${esc(tx(UI.search))}" aria-label="${esc(tx(UI.search))}" autocomplete="off">`
-        + SCHOOLS.map(([school, list]) => `<section><h4>${esc(school)}</h4><div class="chars">${list.split(",").map((e) => e.split(":")[0]).map((id) => btn("char", `<img alt="" src="${img(id, true)}" width="56" height="56" loading="lazy"><span>${esc(CHARS[id])}</span>`, id === st.c ? "on" : "", ` data-id="${id}" title="${esc(FULL[id])}" data-q="${esc((FULL[id] + " " + school).toLowerCase())}" aria-pressed="${id === st.c}"`)).join("")}</div></section>`).join("")
+        + outfits + sections()
         + `<p class="none" hidden>${esc(tx(UI.none))}</p>`;
       foot = btn("top", "← " + esc(tx(UI.back)), "link");
     } else if (view.v === "tour") {
@@ -307,7 +330,7 @@
         + `<div class="list">${btn("chat", esc(tx(UI.other)), "chat")}</div>`;
     }
     box.innerHTML = h + `</div><footer>${foot}</footer>`;
-    box.lang = lang(); box.setAttribute("aria-label", CHARS[st.c]);
+    box.lang = lang(); box.setAttribute("aria-label", CHARS[base(st.c)]);
     box.classList.toggle("tour", view.v === "tour");
     box.classList.toggle("pick", view.v === "pick");
   }
@@ -420,7 +443,8 @@
     if (act === "off") { setOff(true); say(tx(UI.hidden), 6000); return; }
     if (act === "chat") { view = { v: "top" }; setOpen(false); const c = document.querySelector(".chatbtn"); if (c) c.click(); return; }
     if (act === "pickchar") view = { v: "pick" };
-    else if (act === "char") { st.c = b.dataset.id; save(); paintFig(); view = { v: "top" }; }
+    else if (act === "char") { st.c = b.dataset.id; save(); paintFig(); view = { v: SKINS[st.c] ? "pick" : "top" }; }   // mit Outfits: Auswahl bleibt offen
+    else if (act === "skin") { st.c = b.dataset.id; save(); paintFig(); view = { v: "top" }; }
     else if (act === "sub") view = { v: "sub", i: +b.dataset.i };
     else if (act === "top" || act === "end") view = { v: "top" };
     else if (act === "go") view = { v: "tour", id: b.dataset.id, i: 0 };
@@ -468,7 +492,7 @@
   const sync = () => { room(); const l = lang(); if (l !== seenLang) { seenLang = l; paintFig(); if (isOpen()) render(); } };
   setInterval(sync, 1000);
   addEventListener("hashchange", () => setTimeout(room, 100));
-  addEventListener("storage", (e) => { if (e.key === KEY) { Object.assign(st, load()); if (!CHARS[st.c]) st.c = "hinata"; fig.hidden = !!st.off; paintFig(); } });
+  addEventListener("storage", (e) => { if (e.key === KEY) { Object.assign(st, load()); if (!known(st.c)) st.c = "hinata"; fig.hidden = !!st.off; paintFig(); } });
 
   fig.hidden = !!st.off;
   paintFig();
