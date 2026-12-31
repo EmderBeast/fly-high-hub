@@ -1,6 +1,6 @@
 # Gute SSR-Karten für den Club Contest (CC): welcher Skill nützt und wann man sie einsetzt
 
-Für Fragen wie „welche SSR sind gut für CC?“, „gute SSR-Supporter?“, „lohnt sich SSR X?“. Hier steht pro Karte kurz, WAS an ihr nützlich ist (Skill/R-Stufe/Memory) und WANN bzw. WO man sie einsetzt. Werte aus den Spieltexten (höchste Skill-Stufe). Wer heute wirklich in einem der besten CC-Teams steht, sagt nur die Liste weiter unten; steht eine Karte dort nicht, sag das auch so. Keine Scores nennen.
+Für „welche SSR sind gut für CC?“ ZUERST „good ssr cc“ suchen (für Japan „good ssr cc japan“): dort steht je Position gemessen, wer was bringt und gegen welche Schule. Hier steht nur, WAS der Skill tut und WANN man sie einsetzt (Spieltexte, höchste Stufe). Wer heute wirklich in einem der besten CC-Teams steht, sagt nur die Liste weiter unten; steht eine Karte dort nicht, sag das auch so. Keine Scores nennen.
 Wichtig: In den besten Teams spielen fast nur SP-Karten. Seltenheiten darunter sind dort vor allem Starter für den ersten Ballwechsel und Liberos. Viel öfter kommen SSR-Memories vor, auf SP-Karten. Für Spieler ohne die SP-Karten sind viele SSRs auch als feste Spieler gut.
 
 ## Starter für den ersten Punkt (beginnen, machen den ersten Punkt, gehen nach Rallye 1 raus)
