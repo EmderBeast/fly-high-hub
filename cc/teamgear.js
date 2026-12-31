@@ -36,7 +36,7 @@
   // the card pages' build for a player at his resonance, as a preset the engine reads
   function guidePot(p) {
     const G = window.POTP, c = G && G.chars.find(x => +x.id === +p.id), b = (c && c.b) || {}, R = +p.R || 0;
-    const g = (R < 2 && b.r0) || (R < 4 && b.r2) || b.r4 || b.r2 || b.r0;
+    const g = (R < 2 ? b.r0 : R < 4 ? b.r2 : null) || b.r4;   // ohne eigenen Aufbau für seine Resonanz gilt der normale, wie auf der Seite „Potentials“
     if (!g || !g.s4) { const pr = api().guidePresets(p.id)[0]; return pr ? clone(pr.raw) : null; }
     const top = (g.subs || []).slice().sort((x, y) => y[1] - x[1]).slice(0, 4).map(x => x[0]), rolls = {}; top.forEach((k, i) => { rolls[k] = i ? 6 : 30; });
     const grp = (G.groups || {})[g.two] || [], out = {set4: g.s4, set2: grp.find(x => x !== g.s4) || grp[0] || g.s4, II: g.II, IV: g.IV, VI: g.VI, lvl: 12, rolls};

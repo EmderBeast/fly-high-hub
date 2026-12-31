@@ -65,14 +65,14 @@ const rate = T => { let s = 0; for (const p of [...Object.values(T.slots), T.lib
 let SEEDS = [];
 const seedsFor = c => Array.from({length: ['SP', 'UR', 'SSR'].includes(c.rarity) ? 2 * NS : NS}, (_, i) => 1000 + i * 7919);
 // per-match point differences (his team's view) for one build, in a fixed order: context, opponent, seed
-function play(ctx, c, pot) {
+function play(ctx, c, pot, seeds = SEEDS) {
   const out = [];
   for (const x of ctx) {
     const t = clone(x.team); meOf(t, c.id).pot = pot; const T = wc(t), rt = rate(t);
     for (const o of x.opp) {
       const O = wc(o), ro = rate(o);
       const qa = x.side === 'a' ? rt >= ro * 1.15 : ro >= rt * 1.15;   // Quick Win of the attacker
-      for (const seed of SEEDS) {
+      for (const seed of seeds) {
         if (qa) { out.push(x.side === 'a' ? 5 : -5); continue; }
         const r = x.side === 'a' ? new HFH.PvP(D, T, O, M.rules, seed).run() : new HFH.PvP(D, O, T, M.rules, seed).run();
         const d = r.score[0] - r.score[1]; out.push(x.side === 'a' ? d : -d);
@@ -146,7 +146,7 @@ function search(c) {
     st: trick || undefined, t222,
     f4: last('set4b') || last('set4'), f2: last('set2'), fI: last('I'), fII: last('II'), fIV: last('IV'), fVI: last('VI'), subs, cfgs: cache.size};
 }
-module.exports = {contexts, search, D, M, HFH};
+module.exports = {contexts, search, play, D, M, HFH};
 if (require.main === module) {
   const chars = D.characters.filter((c, i) => (ONLY ? ONLY.includes(c.id) : i % shards === shard) && (ROLES[c.id] || ONLY));
   const out = fs.existsSync(outPath) ? JSON.parse(fs.readFileSync(outPath, 'utf8')) : {};

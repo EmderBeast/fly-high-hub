@@ -73,7 +73,7 @@ module.exports = (HUB) => {
   const build = (id, mode) => {
     const e = BUILD[mode] && BUILD[mode][id]; if (!e) return null;
     const rows = e.d.split("\n").map((l) => { const i = l.indexOf(": "); return [l.slice(0, i), l.slice(i + 2)]; });
-    return { rows: rows.filter(([k]) => !/memory/i.test(k)), img: `/img/build/${mode}/${id}.jpg?v=${e.b || 0}` };
+    return { rows: rows.filter(([k]) => !/memory/i.test(k)), img: `/img/build/${mode}/${id}.jpg?v=${e.h || e.b || 0}` };
   };
   const COLLS = [...D.collections, ...(D.collectionsJp || []).map((b) => ({ ...b, jp: true }))];
   const base = (n) => n.replace(/\s*\([^)]*\)\s*$/, "").trim().toUpperCase();

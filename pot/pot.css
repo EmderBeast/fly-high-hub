@@ -172,3 +172,12 @@ body.og { margin: 0; width: 1200px; height: 630px; overflow: hidden; background:
 .om-a + .om-a { margin-top: 4px; }
 .om-n small { color: var(--ink-3); font-size: 17px; }
 .orole b { color: var(--gold); font-weight: 700; }
+/* „Was kostet weniger als das Maximum?“ (pot/rating.js, auch auf reso/) */
+.how p { margin: 10px 0; color: var(--ink-2); }
+.rt { width: 100%; max-width: 760px; border-collapse: collapse; margin: 6px 0 10px; font-variant-numeric: tabular-nums; }
+.rt th, .rt td { padding: 7px 10px; border-top: 1px solid var(--line); text-align: right; vertical-align: top; }
+.rt thead th { border-top: 0; font-size: 13px; color: var(--ink-2); font-weight: 600; }
+.rt th:first-child { text-align: left; font-weight: 600; }
+.rt td { white-space: nowrap; }
+.rt td small { display: block; font-size: 12px; color: var(--ink-2); white-space: nowrap; }
+@media (max-width: 560px) { .rt th, .rt td { padding: 7px 5px; font-size: 13px; } .rt td small { font-size: 11px; } }
