@@ -358,12 +358,11 @@ ok((await decideIt(v1.id, [{ k: BK, st: "y" }, { k: other, st: "y" }])).yes === 
   raw.exec("ROLLBACK TO audit_fixture; RELEASE audit_fixture");
 }
 { // 31.12.2026: Ein Beleg wartet noch, sein Test steht aber nicht mehr in der Liste (Liberos haben kein ":out" mehr)
-  raw.exec("SAVEPOINT weg");
-  const old = ["c2513:S1:out", "c2513:S3:out"], state = (k) => raw.prepare("SELECT st FROM st_proofs WHERE sid = ? AND k = ?").get(v1.id, k).st;
+  const old = ["c2513:S1:out"], state = (k) => raw.prepare("SELECT st FROM st_proofs WHERE sid = ? AND k = ?").get(v1.id, k).st;
   for (const k of old) raw.prepare("INSERT INTO st_proofs (sid, k, srv, st, t, own) VALUES (?, ?, 'gl', 'p', 1, 1)").run(v1.id, k);
   ok(!by.has(old[0]) && (await call(bot, UB, { headers: BOT, body: { op: "decide", id: v1.id, by: "check", rows: [{ k: old[0], st: "y" }] } })).s === 400 && state(old[0]) === "p", "Test nicht mehr in der Liste: annehmen geht nicht");
   ok((await decideIt(v1.id, [{ k: old[0], st: "n" }])).no === 1 && state(old[0]) === "n", "Test nicht mehr in der Liste: der Bot kann den wartenden Beleg ablehnen");
-  raw.exec("ROLLBACK TO weg; RELEASE weg");
+  for (const k of old) raw.prepare("DELETE FROM st_proofs WHERE sid = ? AND k = ?").run(v1.id, k);
 }
 { // Neubewertung (22.12.2026): alle Matches; ein früher abgelehnter Beleg zählt mit by "recheck"
   const every = (await call(bot, UB + "?op=pending&every=1&since=0", { headers: BOT })).j.items;
