@@ -17,6 +17,7 @@
     "img/og/index.json": "Liste der Vorschaubilder der festen Seiten",
     "search/seiten.json": "Namen und Adressen der festen Seiten (tools/seiten), aus denselben Daten gebaut",
     "hub/tokens.json": "Farben und Abstände",
+    "hub/helper/bau/data.json": "Bildteile des Figurenbaukastens",
     "cc/i18n/*.js": "Übersetzung der Seite, das Wissen ist englisch",
     "cc/data/i18n_*.js": "Übersetzung der Seite, das Wissen ist englisch",
     "wiki/lib/tr-game.js": "Übersetzung der Spieltexte, das Wissen ist englisch",
