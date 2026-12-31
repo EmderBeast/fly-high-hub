@@ -41,6 +41,7 @@ const T = {
     any: (s) => `${s} +300, egal aus welchem der Sets`, must: (s, from, other, os) => `${s} +300: nur ein Teil aus ${from}. Ein Teil aus ${other} gäbe hier ${os}.`,
     soft: (s, from, other, os) => `${s} +300 aus ${from}. Ein Teil aus ${other} gäbe hier ${os}, das macht aber kaum einen Unterschied.`, set4of: s => `dem 4er-Set (${s})`, set2of: s => `dem 2er-Set (${s})`,
     egal: 'egal', near: 'fast gleich', all4: 'Alle getesteten 4er-Sets sind fast gleich gut.', subNone: 'kein Nebenwert hebt sich messbar ab', flat: 'flach', pts: 'Pkt.', l4: '4er-Set', l2: '2er-Bonus', lsub: 'Nebenwerte (+15 Würfe)',
+    tieRole: (o, d, r) => `Im Test lag ${o} um ${d} Punkte pro Satz vorn. Das ist kein sicherer Vorsprung${r ? ', deshalb entscheidet seine Rolle' : ': Hast du es schon, behalte es'}.`,
     sides: {a: 'Nur als Herausforderer getestet.', d: 'Nur als Verteidigung getestet.'}},
   en: {loc: 'en-US', title: 'Potentials for the Peak Challenge',
     mode: 'Peak only. In Club Contest another build is often better: switch to “CC” at the top.', cc: 'CC version', perfect: 'Perfect potentials (Peak)',
@@ -60,6 +61,7 @@ const T = {
     any: (s) => `${s} +300, from either set`, must: (s, from, other, os) => `${s} +300: only a piece from ${from}. A piece from ${other} would give ${os} here.`,
     soft: (s, from, other, os) => `${s} +300 from ${from}. A piece from ${other} would give ${os} here, but that hardly matters.`, set4of: s => `the 4-set (${s})`, set2of: s => `the 2-set (${s})`,
     egal: 'any', near: 'nearly equal', all4: 'All tested 4-sets are nearly equally good.', subNone: 'no substat stands out measurably', flat: 'flat', pts: 'pts', l4: '4-set', l2: '2-set bonus', lsub: 'Substats (+15 rolls)',
+    tieRole: (o, d, r) => `${o} was ${d} points per set ahead in the test. That is not a reliable lead${r ? ', so his role decides' : ': if you already have it, keep it'}.`,
     sides: {a: 'Only tested as challenger.', d: 'Only tested as defense.'}},
   fr: {loc: 'fr-FR', title: 'Potentials pour le Peak Challenge',
     mode: 'Seulement pour Peak. En Club Contest, un autre build est souvent meilleur : passe sur « CC » en haut.', cc: 'Version CC', perfect: 'Potentials parfaits (Peak)',
@@ -79,6 +81,7 @@ const T = {
     any: (s) => `${s} +300, peu importe le set`, must: (s, from, other, os) => `${s} +300 : seulement une pièce ${from}. Une pièce de ${other} donnerait ici ${os}.`,
     soft: (s, from, other, os) => `${s} +300 avec une pièce ${from}. Une pièce de ${other} donnerait ici ${os}, mais cela ne change presque rien.`, set4of: s => `du set de 4 (${s})`, set2of: s => `du set de 2 (${s})`,
     egal: 'au choix', near: 'presque égal', all4: 'Tous les sets de 4 testés se valent presque.', subNone: 'aucune sous-stat ne se détache de façon mesurable', flat: 'fixe', pts: 'pts', l4: 'Set de 4', l2: 'Bonus de 2 pièces', lsub: 'Sous-stats (+15 tirages)',
+    tieRole: (o, d, r) => `Au test, ${o} était devant de ${d} point par set. Ce n’est pas une avance fiable${r ? ', c’est donc son rôle qui décide' : ' : si tu l’as déjà, garde-le'}.`,
     sides: {a: 'Testé seulement comme challenger.', d: 'Testé seulement en défense.'}},
   es: {loc: 'es-ES', title: 'Potentials para el Peak Challenge',
     mode: 'Solo para Peak. En Club Contest suele ser mejor otra build: cambia a «CC» arriba.', cc: 'Versión CC', perfect: 'Potentials perfectos (Peak)',
@@ -98,6 +101,7 @@ const T = {
     any: (s) => `${s} +300, de cualquiera de los sets`, must: (s, from, other, os) => `${s} +300: solo una pieza ${from}. Una pieza de ${other} daría aquí ${os}.`,
     soft: (s, from, other, os) => `${s} +300 con una pieza ${from}. Una pieza de ${other} daría aquí ${os}, pero apenas cambia nada.`, set4of: s => `del set de 4 (${s})`, set2of: s => `del set de 2 (${s})`,
     egal: 'cualquiera', near: 'casi igual', all4: 'Todos los sets de 4 probados son casi igual de buenos.', subNone: 'ninguna substat destaca de forma medible', flat: 'fijo', pts: 'pts', l4: 'Set de 4', l2: 'Bonus de 2 piezas', lsub: 'Substats (+15 tiradas)',
+    tieRole: (o, d, r) => `En la prueba, ${o} quedó ${d} puntos por set por delante. No es una ventaja segura${r ? ', así que decide su rol' : ': si ya lo tienes, quédatelo'}.`,
     sides: {a: 'Probado solo como retador.', d: 'Probado solo en defensa.'}},
   pt: {loc: 'pt-BR', title: 'Potentials para o Peak Challenge',
     mode: 'Só para Peak. No Club Contest outra build costuma ser melhor: mude para “CC” no topo.', cc: 'Versão CC', perfect: 'Potentials perfeitos (Peak)',
@@ -117,6 +121,7 @@ const T = {
     any: (s) => `${s} +300, de qualquer um dos sets`, must: (s, from, other, os) => `${s} +300: só uma peça ${from}. Uma peça de ${other} daria aqui ${os}.`,
     soft: (s, from, other, os) => `${s} +300 com uma peça ${from}. Uma peça de ${other} daria aqui ${os}, mas isso quase não faz diferença.`, set4of: s => `do set de 4 (${s})`, set2of: s => `do set de 2 (${s})`,
     egal: 'tanto faz', near: 'quase igual', all4: 'Todos os sets de 4 testados são quase igualmente bons.', subNone: 'nenhum substat se destaca de forma mensurável', flat: 'fixo', pts: 'pts', l4: 'Set de 4', l2: 'Bônus de 2 peças', lsub: 'Substats (+15 rolagens)',
+    tieRole: (o, d, r) => `No teste, ${o} ficou ${d} ponto por set à frente. Não é uma vantagem segura${r ? ', então a função dele decide' : ': se você já tem, mantenha'}.`,
     sides: {a: 'Testado só como desafiante.', d: 'Testado só na defesa.'}}
 };
 let L = T.de;
@@ -125,6 +130,9 @@ const sgn = v => (v > 0 ? '+' : v < 0 ? '−' : '±') + num(Math.abs(v));
 // an option is as good as the best when its distance is inside the noise of the test
 const tied = x => x[1] > -Math.max(0.05, 2 * (x[2] || 0));
 const ties = list => (list || []).filter((x, i) => i === 0 || tied(x)).map(x => x[0]);
+// In a tie the role decides (25.12.2026, tools/pot/rolle.cjs, field rl: the slots where it did): the recommended option stands first and keeps its distance;
+// what was ahead of it in the test
+const ahead = list => { const l = list || [], x = l.slice(1).sort((p, q) => q[1] - p[1])[0]; return x && x[1] - l[0][1] > 0.004 ? x : null; };
 const subName = k => { const m = String(k).match(/^(\w+?)(Pct|Flat)$/); return m ? STAT[m[1]] + (m[2] === 'Pct' ? ' %' : ' ' + L.flat) : STAT[k] || k; };
 const ROLE_COL = {S: '#3f9f48', WS: '#25a9c6', MB: '#d03a38', OP: '#a64cac', Li: '#e59a2f'};
 const POS_TXT = {Li: [22, 20, '#9a5a12'], S: [12, 22, '#1d6427'], WS: [33, 18.5], OP: [31, 18.5], MB: [33, 18.5]};
@@ -139,9 +147,10 @@ function face(c) {
 }
 const St = {q: '', pos: 'all', rar: 'all', role: 'all', open: new Set()};
 const RAR = ['SP', 'UR', 'SSR', 'SR', 'R', 'N'];
-function cmp(list, label, cls) {
+function cmp(list, label, role) {
   if (!list || list.length < 2) return '';
-  return `<p class="pp-t">${list.map((x, i) => `<span class="${i === 0 ? 'on' : tied(x) ? 'eq' : ''}">${esc(label(x[0]))}${i === 0 ? '' : ' ' + (Math.abs(x[1]) < 0.005 ? '±0' : sgn(x[1]))}</span>`).join('')}</p>`;
+  const a = ahead(list);
+  return `<p class="pp-t">${list.map((x, i) => `<span class="${i === 0 ? 'on' : tied(x) ? 'eq' : ''}">${esc(label(x[0]))}${i === 0 && !a ? '' : ' ' + (Math.abs(x[1]) < 0.005 ? '±0' : sgn(x[1]))}</span>`).join('')}</p>${a ? `<p class="small">${esc(L.tieRole(label(a[0]), num(a[1] - list[0][1]), role))}</p>` : ''}`;
 }
 function card(c, g) {
   const two = (GROUPS2[g.b2] || []).filter(s => s !== g.s4), st4 = H.setStat(g.s4), st2 = H.setStat(g.s2);
@@ -154,6 +163,7 @@ function card(c, g) {
   const low = !(g.g > Math.max(0.1, 2 * (g.gs || 0)));
   const t4 = ties(g.f4).filter(x => x !== g.s4), eq4 = !t4.length ? '' : `<br><small>${g.f4 && t4.length === g.f4.length - 1 ? L.all4 : L.near + ': ' + esc(t4.join(', '))}</small>`;
   const sideNote = (g.sd === 'a' || g.sd === 'd' ? `<small>${L.sides[g.sd]}</small> ` : '') + (g.own === 0 ? `<small>${g.st ? L.trick : L.spot}</small>` : '') + (g.x || []).map(k => L.xn && L.xn[k] ? ` <small>${L.xn[k]}</small>` : '').join('');
+  const by = k => (g.rl || []).includes(k);   // a tie where his role decided
   const t3 = g.t3 ? (() => { const [sets, , d, se] = g.t3, lim = Math.max(0.05, 2 * (se || 0)); return `<div class="pp-tl">2+2+2</div><p class="pp-t"><span class="${d > -lim ? 'eq' : ''}">${esc(L.t3(sets.join(' / '), Math.abs(d) < 0.005 ? '±0' : sgn(d), L.t3v[d > lim ? 0 : d > -lim ? 1 : 2]))}</span></p>`; })() : '';
   return `<details class="pp-c" data-pp="${c.id}" ${St.open.has(c.id) ? 'open' : ''}><summary>${face(c)}
       <span class="pp-nm"><b>${esc(c.name)}</b><small>${c.rarity} · ${c.pos} · ${L.role[g.r] || g.r}${(H.isGlobal ? H.isGlobal(c.id) : g.gl !== 0) ? '' : ' · ' + L.jp}</small><span class="pp-sets"><b>4×</b> ${esc(g.s4)} <b>+ 2×</b> ${esc(two.join(' / '))}</span></span>
@@ -164,9 +174,9 @@ function card(c, g) {
       <dt>${L.mains}</dt><dd class="pp-m">${main('II', g.fII, g.II)}${main('IV', g.fIV, g.IV)}${main('VI', g.fVI, g.VI)}</dd>
       <dt>${L.subs}</dt><dd class="pp-sub">${good.length ? good.map(x => `<span>${esc(subName(x[0]))}</span>`).join('<span class="sep" aria-hidden="true">›</span>') : `<small>${L.subNone}</small>`}</dd>
       <dt>${L.test}</dt><dd>${sideNote}
-        <div class="pp-tl">${L.l4}</div>${cmp(g.f4, x => x)}
-        <div class="pp-tl">${L.l2}</div>${cmp(g.f2, x => bonus(x))}
-        <div class="pp-tl">II</div>${cmp(g.fII, mainName)}<div class="pp-tl">IV</div>${cmp(g.fIV, mainName)}<div class="pp-tl">VI</div>${cmp(g.fVI, mainName)}
+        <div class="pp-tl">${L.l4}</div>${cmp(g.f4, x => x, by('s4'))}
+        <div class="pp-tl">${L.l2}</div>${cmp(g.f2, x => bonus(x), by('two'))}
+        <div class="pp-tl">II</div>${cmp(g.fII, mainName, by('II'))}<div class="pp-tl">IV</div>${cmp(g.fIV, mainName, by('IV'))}<div class="pp-tl">VI</div>${cmp(g.fVI, mainName, by('VI'))}
         ${t3}<div class="pp-tl">${L.lsub}</div><p class="pp-t">${g.subs.map(x => `<span>${esc(subName(x[0]))} ${Math.abs(x[1]) < 0.005 ? '±0' : sgn(x[1])}</span>`).join('')}</p></dd>
     </dl></details>`;
 }

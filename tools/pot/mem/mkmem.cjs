@@ -3,7 +3,8 @@
 // Per card and mode: kind (own team / fixed role / Peak meta team or spot), best memories at Tier 5 and Tier 1 as
 // [memory id, distance to the best, standard error] (best first, at most 8), no memory [distance, SE], and who else in the
 // team wears a listed memory. m: name parts, rarity and the effect text at Tier 5 and Tier 1 of every memory used.
-// usage: node tools/pot/mem/mkmem.cjs <cc-mem.json> <peak-mem.json|peak-mem0.json,peak-mem1.json,…>
+// usage: node tools/pot/mem/mkmem.cjs <cc-mem.json> <peak-mem.json|peak-mem0.json,peak-mem1.json,…> [<engine version>]
+// The engine version comes from the measurement itself (field eng), the third argument is only for older files without it.
 const fs = require('fs'), path = require('path');
 const ROOT = path.join(__dirname, '..', '..', '..');
 const read = f => JSON.parse(fs.readFileSync(f, 'utf8'));
@@ -11,8 +12,9 @@ const CC = read(process.argv[2]), PK = Object.assign({}, ...String(process.argv[
 const html = fs.readFileSync(path.join(ROOT, 'cc', 'index.html'), 'utf8');
 const a = html.indexOf('id="hfh-data">') + 'id="hfh-data">'.length;
 const D = JSON.parse(html.slice(a, html.indexOf('</script>', a)));
-const ver = (html.match(/HFH\.VERSION = '([^']+)'/) || [])[1];
-const pv = fs.readFileSync(path.join(ROOT, 'peak', 'peak-pot-data.js'), 'utf8'), pver = (pv.match(/"ver":"([^"]+)"/) || [])[1];
+const engine = (set, what) => { const v = [...new Set(Object.values(set).filter(x => !x.error).map(x => x.eng || process.argv[4]))];
+  if (v.length !== 1 || !v[0]) throw new Error(`${what}: measured with ${v.map(x => x || 'an unknown version').join(' and ')}, one version is needed`); return v[0]; };
+const ver = engine(CC, 'CC'), pver = engine(PK, 'Peak');
 const memById = new Map(D.memories.map(m => [m.id, m])), used = new Set();
 const KEEP = 8;
 // the effect with the numbers of one tier: "{0}" -> the tier's value of params[0]
@@ -37,3 +39,4 @@ for (const id of used) { const m = memById.get(+id); if (!m) continue; const i =
 const txt = `// Erzeugt von tools/pot/mem/mkmem.cjs aus den Memory-Tests (ccmem.cjs, peakmem.js), ${out.date}. Nicht von Hand ändern.\nwindow.POT_MEM = ${JSON.stringify(out)};\n`;
 fs.writeFileSync(path.join(ROOT, 'pot', 'mem-data.js'), txt);
 console.log('pot/mem-data.js', (txt.length / 1024).toFixed(0), 'KB, CC', Object.keys(out.c).length, 'Peak', Object.keys(out.p).length, 'memories', Object.keys(out.m).length);
+const tie = require('../rolle.cjs').run(true).mem.length; if (tie) console.log(`${tie} Listen: bei Gleichstand entscheidet die Rolle (tools/pot/rolle.cjs)`);
