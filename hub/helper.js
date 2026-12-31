@@ -8,7 +8,7 @@
    huggingface.co/kyutai/tts-voices: 3973, Haku, 4b70), auch wenn die Seite eine andere Sprache zeigt.
    Wer einen englischen Satz ändert, muss seine Datei neu erzeugen.
    Bewegung: die Chibis spielen Bildstreifen aus dem Spiel (ANIM, MORE), die übrigen werden per CSS bewegt. In einer Führung
-   läuft die Figur neben die umrandete Stelle und zeigt darauf, sonst hüpft sie ab und zu bleibt aber in ihrer Ecke. Ein Tipp auf die Figur öffnet den Chat, die Führungen stehen dort unter 💡.
+   läuft die Figur neben die umrandete Stelle und zeigt darauf, sonst hüpft sie ab und zu bleibt aber in ihrer Ecke. Ein Tipp auf die Figur öffnet ihre Sprechblase mit Fragen, Führungen und einem Feld zum freien Fragen.
    Bei "Bewegung reduzieren" steht alles still.
    Die Apps laufen in Rahmen gleicher Herkunft: gesucht wird im sichtbaren Rahmen, gezeichnet wird in der Hülle.
    Prüfung: node tools/hub/helper-test.cjs */
@@ -81,7 +81,8 @@
     hide: t5("Ausblenden", "Hide", "Ocultar", "Masquer", "Ocultar"),
     hidden: t5("Alles klar. Du holst mich unter ⚙️ Anpassen zurück.", "Okay. You can bring me back under ⚙️ Customize.", "Vale. Puedes volver a activarme en ⚙️ Personalizar.", "D'accord. Tu peux me réactiver dans ⚙️ Personnaliser.", "Certo. Você me traz de volta em ⚙️ Personalizar."),
     close: t5("Einklappen", "Collapse", "Plegar", "Réduire", "Recolher"),
-    other: t5("💬 Etwas anderes: frag den Bot", "💬 Something else: ask the bot", "💬 Otra cosa: pregunta al bot", "💬 Autre chose : demande au bot", "💬 Outra coisa: pergunte ao bot"),
+    talked: t5("💬 Unser Gespräch", "💬 Our conversation", "💬 Nuestra conversación", "💬 Notre conversation", "💬 Nossa conversa"),
+    ai: t5("Freie Antworten kommen von einer KI und können Fehler haben.", "Free answers come from an AI and can be wrong.", "Las respuestas libres vienen de una IA y pueden tener errores.", "Les réponses libres viennent d'une IA et peuvent se tromper.", "As respostas livres vêm de uma IA e podem ter erros."),
     covered: t5("Auf der Seite ist noch ein Fenster offen. Schließ es zuerst, dann zeige ich dir die Stelle.", "A window is still open on the page. Close it first, then I will show you the spot.", "Hay una ventana abierta en la página. Ciérrala y te muestro el sitio.", "Une fenêtre est encore ouverte sur la page. Ferme-la, puis je te montre l'endroit.", "Há uma janela aberta na página. Feche-a e eu mostro o lugar."),
     lost: t5("Ich finde die Stelle gerade nicht. Sie sollte auf dieser Seite sein.", "I can't find the spot right now. It should be on this page.", "Ahora no encuentro el sitio. Debería estar en esta página.", "Je ne trouve pas l'endroit. Il devrait être sur cette page.", "Não achei o lugar agora. Deve estar nesta página."),
     end1: t5("Das war's. Noch etwas?", "That's it. Anything else?", "¡Eso es todo! ¿Algo más?", "C'est tout. Autre chose ?", "É isso. Mais alguma coisa?"),
@@ -389,7 +390,7 @@
   function setOpen(on) {
     box.hidden = !on; fig.setAttribute("aria-expanded", on ? "true" : "false");
     hint.hidden = true;
-    if (!on) hush();
+    if (!on) { hush(); park(); }
     if (on) { home(); render(); if (EXTRA[cur()]) gest("wave"); else hop(); } else { stopRing(); if (view.v !== "pick") view = { v: "top" }; }
   }
   function setOff(off) {
@@ -399,8 +400,22 @@
     play("idle");
   }
 
+  // Freies Fragen: das Eingabefeld und die Antworten von chat/chat.js stehen in der Sprechblase (dasselbe Element, umgehängt).
+  // Über "Frag den Bot" in der Leiste geht weiter das eigene Fenster auf.
+  const chat = document.getElementById("hfhchat");
+  const talked = () => { if (chat && chat.querySelector(".msg.user")) return true; try { return JSON.parse(sessionStorage.getItem("hfhchat:log")).length > 0; } catch (e) { return false; } };
+  function park() {
+    if (!chat || !box.contains(chat)) return;
+    chat.classList.remove("hlp-in"); document.body.appendChild(chat);
+  }
+  function seat() {
+    const slot = box.querySelector(".ask"); if (!slot || !chat) return;
+    chat.classList.add("hlp-in"); slot.appendChild(chat);
+    chat.dispatchEvent(new Event("hfh:draw"));
+  }
   const btn = (act, label, cls, extra) => `<button type="button" data-act="${act}"${extra || ""} class="${cls || ""}">${label}</button>`;
   function render() {
+    park();
     let h = `<header><img alt="" src="${img(cur(), true)}" width="34" height="34"><b>${esc(myName())}</b>${btn("close", "✕", "x", ` aria-label="${esc(tx(UI.close))}" title="${esc(tx(UI.close))}"`)}</header><div class="body">`;
     let foot = btn("pickchar", esc(tx(UI.change)), "link") + btn("custom", "⚙️ " + esc(tx(UI.custom)), "link") + btn("off", esc(tx(UI.hide)), "link");
     if (view.v === "pick") {
@@ -423,6 +438,8 @@
           btn("pref", esc(tx(UI[label])), "", ` role="radio" data-k="${k}" data-v="${v}" aria-checked="${pref(k) === v}"`)).join("")}</div></div>`; }).join("");
       h += btn("test", esc(tx(UI.test)), "test", pref("voice") !== "off" ? "" : " hidden") + (mine() ? mine().custom() : "");
       foot = btn("top", "← " + esc(tx(UI.back)), "link");
+    } else if (view.v === "talk") {
+      foot = btn("top", "← " + esc(tx(UI.back)), "link") + foot;
     } else if (view.v === "tour") {
       const steps = TOURS[view.id], s = steps[view.i], last = view.i === steps.length - 1;
       h += `<small>${esc(tx(UI.step))} ${view.i + 1} ${esc(tx(UI.of))} ${steps.length}</small><p>${esc(tx(s[2]))}</p><p class="lost" hidden></p>`;
@@ -433,9 +450,13 @@
       foot = btn("top", "← " + esc(tx(UI.back)), "link") + foot;
     } else {
       h += `<p>${esc(say1(view.v === "end" ? "end1" : "ask"))}</p><div class="list two">${TOPICS.map((q, i) => btn("sub", esc(tx(q[0])), "", ` data-i="${i}"`)).join("")}</div>`
-        + `<div class="list">${btn("chat", esc(tx(UI.other)), "chat")}</div>`;
+        + (talked() ? `<div class="list">${btn("talk", esc(tx(UI.talked)), "chat")}</div>` : "");
     }
+    // unter den Fragen und im Gespräch: selbst etwas fragen
+    if (chat && (view.v === "top" || view.v === "end" || view.v === "talk")) h += `<div class="ask"></div><p class="ai">${esc(tx(UI.ai))}</p>`;
     box.innerHTML = h + `</div><footer>${foot}</footer>`;
+    seat();
+    box.classList.toggle("talk", view.v === "talk");
     box.lang = lang(); box.setAttribute("aria-label", myName());
     box.classList.toggle("tour", view.v === "tour");
     box.classList.toggle("pick", view.v === "pick");
@@ -529,12 +550,26 @@
   }
 
   // ---------- Bedienung ----------
-  // Tipp auf die Figur: Chat auf oder zu. Läuft eine Führung oder ist ihr Fenster offen, gilt der Tipp diesem Fenster.
-  fig.addEventListener("click", () => {
-    const c = document.querySelector(".chatbtn");
-    if (isOpen() || !c) { setOpen(!isOpen()); if (isOpen()) speakView(); return; }
-    hint.hidden = true; hop(); c.click();
-  });
+  // Tipp auf die Figur: ihre Sprechblase auf oder zu
+  fig.addEventListener("click", () => { setOpen(!isOpen()); if (isOpen()) speakView(); });
+  // Nach dem Abschicken (chat.js ist zuerst dran) wird aus den Fragen das Gespräch
+  if (chat) {
+    chat.querySelector("form").addEventListener("submit", () => {
+      if (!box.contains(chat) || view.v === "talk" || !talked()) return;
+      view = { v: "talk" }; render(); chat.querySelector("textarea").focus({ preventScroll: true });
+      const log = chat.querySelector(".log"); log.scrollTop = log.scrollHeight; gest("talk");
+    });
+    // „Leeren“ führt zu den Fragen zurück; „Frag den Bot“ in der Leiste holt sich sein Fenster zurück
+    chat.querySelector(".clr").addEventListener("click", () => { if (box.contains(chat) && !talked()) { view = { v: "top" }; render(); } });
+    document.querySelector(".chatbtn")?.addEventListener("click", () => { if (isOpen()) setOpen(false); });
+  }
+  // Handy-Tastatur: die Blase bleibt über ihr
+  const vv = window.visualViewport;
+  function lift() {
+    const up = vv && innerWidth <= 700 && chat && box.contains(chat) && box.contains(document.activeElement) ? innerHeight - vv.height - vv.offsetTop : 0;
+    box.style.bottom = up > 80 ? up + 6 + "px" : ""; box.style.maxHeight = up > 80 ? vv.height - 16 + "px" : "";
+  }
+  if (vv) { vv.addEventListener("resize", lift); box.addEventListener("focusin", lift); box.addEventListener("focusout", () => setTimeout(lift, 100)); }
   // Suche in der Auswahl: jedes Wort muss im Namen oder in der Schule vorkommen
   box.addEventListener("input", (e) => {
     if (e.target.classList.contains("name")) { st.name = e.target.value; save(); box.querySelector("header b").textContent = myName(); box.setAttribute("aria-label", myName()); return; }
@@ -554,7 +589,6 @@
     const act = b.dataset.act;
     if (act === "close") { view = { v: "top" }; setOpen(false); fig.focus(); return; }
     if (act === "off") { setOff(true); say(tx(UI.hidden), 6000); return; }
-    if (act === "chat") { view = { v: "top" }; setOpen(false); const c = document.querySelector(".chatbtn"); if (c) c.click(); return; }
     if (act === "pref") {   // bleibt in der Ansicht, ohne neu zu zeichnen (Fokus bleibt)
       st[b.dataset.k] = b.dataset.v; save(); dress(); play("idle"); room(); idleAct(); chatter();
       b.parentNode.querySelectorAll("[data-v]").forEach((x) => x.setAttribute("aria-checked", x === b ? "true" : "false"));
@@ -568,6 +602,7 @@
     else if (act === "char") { st.c = b.dataset.id; st.x = ""; save(); paintFig(); view = { v: SKINS[st.c] ? "pick" : "top" }; }   // mit Outfits: Auswahl bleibt offen
     else if (act === "skin") { st.c = b.dataset.id; st.x = ""; save(); paintFig(); view = { v: "top" }; }
     else if (act === "extra") { st.x = b.dataset.id; save(); paintFig(); view = { v: view.v }; }
+    else if (act === "talk") view = { v: "talk" };
     else if (act === "sub") view = { v: "sub", i: +b.dataset.i };
     else if (act === "top" || act === "end") view = { v: "top" };
     else if (act === "go") view = { v: "tour", id: b.dataset.id, i: 0 };
@@ -664,7 +699,7 @@
     setTimeout(() => { if (!isOpen() && !st.off) say(say1("hi"), 8000); }, 2500);
   }
   hint.addEventListener("click", () => { if (!st.off) { setOpen(true); speakView(); } });
-  // Die Führungen stehen oben im Chat (ein Tipp auf die Figur öffnet ihn); der Knopf kommt von hier, damit die Startseite leicht bleibt
+  // Auch im großen Chatfenster führt ein Knopf zu den Führungen; er kommt von hier, damit die Startseite leicht bleibt
   const guides = document.createElement("button"), head = document.querySelector("#hfhchat header");
   if (head) {
     guides.type = "button"; guides.className = "guides";
@@ -673,5 +708,6 @@
     head.insertBefore(guides, head.querySelector(".clr"));
     guides.addEventListener("click", () => { head.querySelector(".x").click(); setOpen(true); speakView(); });
   }
+  if (window.hfhAuf) { window.hfhAuf = 0; setOpen(true); speakView(); }   // Tipp auf das Standbild
   window.HFHHelper = { open: () => { setOff(false); setOpen(true); }, setOff, chars: CHARS, anim: ANIM, tours: TOURS };
 })();

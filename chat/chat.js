@@ -94,6 +94,7 @@
     if (box.classList.contains("open") && !busy) render();
   }
   applyLang();
+  box.addEventListener("hfh:draw", () => busy || render());   // hub/helper.js zeigt den Chat auch in seiner Sprechblase
   // Sprachwechsel auf der Seite oder Tabwechsel mitbekommen
   const sync = () => { const l = pageLang(); if (l !== LANG) { LANG = l; applyLang(); } };
   setInterval(sync, 1000);
