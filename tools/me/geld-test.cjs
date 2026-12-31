@@ -52,7 +52,7 @@ const login = (t, res) => ({ 'hfh:konto:res': JSON.stringify({ t, res }) }), pre
     ok(!W.geholt.some(x => /^(diacore|diastate|stand|evpred)/.test(x)), 'ohne eigene Angaben holt die Seite nichts vom Rechner', W.geholt);
     ok(/nicht aus dem Spiel/.test(text) && g.dia === 0 && g.tix === 0 && g.pity === 0, 'ohne Angaben: 0 und der Hinweis, woher Zahlen kommen', [g, text.slice(0, 90)]);
     const r = await W.rechner(), s = await soll(r); gleich([g.perDay, g.tixDay], [s.perDay, s.tixDay], `Einnahmen am Tag wie im Rechner ohne eigene Angaben (${s.perDay} und ${s.tixDay} Tickets)`);
-    ok(/604|60\d/.test(text) && /SP-Tickets dazu/.test(text) && /Diamanten-Rechner/.test(text), 'die Einnahmen stehen als Satz da, mit Weg zum Rechner', text);
+    ok(new RegExp("\\b" + s.perDay + "\\b").test(text) && /SP-Tickets dazu/.test(text) && /Diamanten-Rechner/.test(text), 'die Einnahmen stehen als Satz da, mit Weg zum Rechner', text);
     const nach = await speicher(m.p); gleich(Object.keys(nach).filter(k => nach[k] !== vor[k] && k !== 'hfh:lang' && !MERKER.has(k)), [], 'Ansehen speichert nichts'); ok(!(RK in nach) && !(PK in nach), 'auch kein leerer Stand des Rechners');
     ok(!W.errs.length, 'keine JavaScript-Fehler', W.errs); await W.c.close(); });
 
