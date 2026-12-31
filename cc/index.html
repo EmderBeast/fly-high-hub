@@ -2083,7 +2083,7 @@ HFH.COUNTERS = {receive: 'quick', quick: 'block', block: 'power', power: 'receiv
 //   rotateAll, sfBondNext, wsBondStay, m215201Left, yaEffOpp (with oppUlts), bbBondOne, pcInspStay, leR2Stay. Eleven second halves of memories:
 //   m235801Set, m221311Ult, m235902Str, m231201Tempo, m245101Two, m235003Pers, m235202Fire, m232707Low, m222606Wall, m215304Next,
 //   m225305Debuff. m241303Quick stays off, it is only in the game table. What each one says stands at its switch in HFH.defaultCC.
-HFH.CALIB = 56;
+HFH.CALIB = 57;
 HFH.RALLY_BREAK_OLD = 8.85; // the pause up to 4.63.317 (fast device, the PC of the old captures)
 HFH.calibCC = () => ({
   time: {touch: 1.24, skill: 0, ult: 0, rallyBreak: 10.6, breakSpread: 4, start: 5.5, oppBlock: true, lastDig: true},
@@ -2275,6 +2275,7 @@ HFH.defaultCC = () => ({
   freeNoCatch: true,          // a free ball is no receive for the skills that ask for one of an attack or a serve (rows with SelfFormulaIsCatch or
                               // SelfCatchResult), captures: Hinata (Sakura) S3 after a critical one 0 of 67, Nishinoya (After-School) R4 0 of 6. It
                               // goes with perfectReal. Off: it counts for them too, as in the Peak match up to 4.63.326
+  teStay: true,               // 4.63.330, bond 1215 Term-End: the PERFECT-receive stacks (team buffs 111215121/122, max 5) stay after Kenma or Lev has left the court. Game table only (the user 31.12.2026), no capture of such a sub yet
   leR2Stay: true,             // Lev (Term-End) R2: the Basic Stats of the first [Scoring Ace] stay after Lev has left the court (31 of 31 rallies)
   // second halves of memories, left out so far (src/mems.js; the text of the memory names both halves; all row numbers in the game table)
   m235801Set: true,           // Kenma (Term-End): his set after a PERFECT receive is PERFECT and stronger (340 of 340 uses, all on his own set)
@@ -2598,6 +2599,8 @@ HFH.migrateCC = cc => {
     'm235801Set', 'm221311Ult', 'm235902Str', 'm231201Tempo', 'm245101Two', 'm235003Pers', 'm235202Fire', 'm232707Low', 'm222606Wall', 'm215304Next', 'm225305Debuff']) cc[k] = true;
   // CALIB 56: a substitution behind the libero no longer depends on the incoming role.
   delete cc.subBehindLiberoOtherRole; delete cc.subBehindLibero;
+  // CALIB 57 (4.63.330): the Term-End stacks stay after a member has left the court
+  if (v < 57) cc.teStay = true;
   cc.calib = HFH.CALIB;
   return cc;
 };
@@ -5567,7 +5570,7 @@ HFH.regionData = function (D, team, cc) {
 (function (root) {
 'use strict';
 const HFH = root.HFH;
-HFH.VERSION = '4.63.329';
+HFH.VERSION = '4.63.330';
 // cc-schlank: the list itself (HFH.CHANGELOG = [...]) lives in data/changelog.*.js and loads with the page "What's new"
 // or when the window "New since your last visit" has something to show (HFH.lazy('CHANGELOG')); HFH.VERSION stays here.
 HFH.changelog = lang => (HFH.CHANGELOG || []).map(e => ({v: e.v, date: e.date, items: e[lang] || e.en}));
@@ -10247,7 +10250,10 @@ B[1001] = (sim, P, b) => { const s = comboB(sim, b, P(0), 'quick', {name: 'Freak
 B[1215] = (sim, P) => { // Term-End
   sim.aura({stat: 'Awareness', val: P(0), on: () => true}); sim.aura({stat: 'Reflex', val: P(0), on: () => true});
   let st = 0; sim.on('receiveEnd', e => { if (e.quality === 'PERFECT') st = Math.min(P(3), st + 1); });
-  sim.on('preAction', a => { if (a.type === 'receive') a.bonus.push({ref: 'Receive', pct: P(1) * st}); if (isSpike(a)) a.bonus.push({ref: a.stat, pct: P(2) * st}); });
+  // rule teStay: the stacks are team buffs 111215121/122, and the table takes them away only when a
+  // member COMES ONTO the court (skill 111215131, ToPosition 4), not when one leaves; new stacks need both on the court
+  const s = sim.cc.teStay ? sim.always : sim;
+  s.on('preAction', a => { if (a.type === 'receive') a.bonus.push({ref: 'Receive', pct: P(1) * st}); if (isSpike(a)) a.bonus.push({ref: a.stat, pct: P(2) * st}); });
 };
 B[1216] = (sim, P) => { // Grit and Competitive: when Yamamoto gains [Gritty Spirit], Kenma (Term-End) gains {1} stack(s), each +{2} % Basic Stats, up to {3}
   const y = by(sim, 5005), ke = by(sim, 5801); if (y) sim.addBuff(y, 'bGC', 'Receive', P(0), {mode: 'flat'});
@@ -10671,7 +10677,7 @@ HFH.POT_GUIDE = {date: '18.12.2026', ver: '4.63.308', tieN: 0, groups: {"Power":
 // off() if the note was closed or, with 'still' and 'soft' (it works without them too, the note goes away by itself), if a download failed
 // ('still': also if there is no answer for 20 seconds). HFH.need.close(own): the note over the page that was opened with this last argument is not
 // wanted any more, it goes away without again() and off(). HFH.lazy(key, low, true) starts a hanging download anew.
-HFH.lazy = (function () { const files = {POT_WHY: 'data/potguide_why.72e21c98db.js', CHANGELOG: 'data/changelog.7f7313de28.js', P3D: 'data/play3d.b837d0d673.js', SOON_X: 'data/soon_extra.74df65944b.js', X_UI: 'data/ui.d35c24437e.js', X_CSS: 'data/style.337b980bb0.css', X_PLAY: 'data/play.b2eccc54ff.js', X_WHY: 'data/why.8b26e2e372.js', X_TIER: 'data/tierlisten.9d59b64434.js', X_GUIDE: 'data/guide.277c057663.js', X_FIT: 'data/fit.f1c3b50652.js', X_READ: 'data/potread.6d2740ffba.js', X_SOON: 'data/soon.ae5c415906.js'}, jobs = {};
+HFH.lazy = (function () { const files = {POT_WHY: 'data/potguide_why.72e21c98db.js', CHANGELOG: 'data/changelog.812194d453.js', P3D: 'data/play3d.b837d0d673.js', SOON_X: 'data/soon_extra.74df65944b.js', X_UI: 'data/ui.516b62a51e.js', X_CSS: 'data/style.337b980bb0.css', X_PLAY: 'data/play.b2eccc54ff.js', X_WHY: 'data/why.8b26e2e372.js', X_TIER: 'data/tierlisten.9d59b64434.js', X_GUIDE: 'data/guide.277c057663.js', X_FIT: 'data/fit.f1c3b50652.js', X_READ: 'data/potread.6d2740ffba.js', X_SOON: 'data/soon.ae5c415906.js'}, jobs = {};
   // the file is not there (404): for about a minute after an update the servers answer from the old and the new version in turn, so ask twice more.
   // Still not there: since this page was opened a newer one went online, with new file names (e.old: load the page again)
   const get = (k, o, more = 2) => fetch(files[k], o).then(r => { if (r.ok) return r.text(); const e = new Error('load ' + k); e.old = r.status === 404;
@@ -15272,6 +15278,8 @@ const IMP_T = { // German, English, French, Spanish
   dLead: ['Den Block führt immer {0} an', 'Always let {0} lead the block', '{0} mène toujours le contre', '{0} dirige siempre el bloqueo'],
   dLeadAuto: ['Block-Anführer wie im Spiel (Auto)', 'Block leader as in the game (auto)', 'Meneur du contre comme dans le jeu (auto)', 'Líder del bloqueo como en el juego (auto)'],
   dConcedeOn: ['Ersten Punkt abgeben (Aufschlag-Trick)', 'Give away the first point (serve trick)', 'Céder le premier point (astuce au service)', 'Ceder el primer punto (truco de saque)'],
+  dTeSub: ['Nach Rallye {2} {0} für {1} einwechseln (die Term-End-Stapel bleiben)', 'Sub {0} in for {1} after rally {2} (the Term-End stacks stay)', 'Faire entrer {0} pour {1} après l’échange {2} (les cumuls Term-End restent)', 'Meter a {0} por {1} tras el punto {2} (las acumulaciones Term-End se mantienen)'],
+  dTeSubX: ['Nach Rallye {2} {0} für {1} einwechseln statt für {3} (die Term-End-Stapel bleiben)', 'Sub {0} in for {1} after rally {2} instead of for {3} (the Term-End stacks stay)', 'Faire entrer {0} pour {1} après l’échange {2} au lieu de {3} (les cumuls Term-End restent)', 'Meter a {0} por {1} tras el punto {2} en lugar de por {3} (las acumulaciones Term-End se mantienen)'],
   dConcedeOff: ['Ersten Punkt nicht abgeben', 'Do not give away the first point', 'Ne pas céder le premier point', 'No ceder el primer punto'],
   dServe: ['Aufschlag-Voreinstellung: {0} schlägt für {1} auf', 'Server pre-setting: {0} serves for {1}', 'Pré-réglage du service : {0} sert pour {1}', 'Preajuste de saque: {0} saca por {1}'],
   dServeOff: ['Aufschlag-Voreinstellung aus ({0} schlägt nicht mehr für {1} auf)', 'Server pre-setting off ({0} no longer serves for {1})', 'Pré-réglage du service désactivé ({0} ne sert plus pour {1})', 'Preajuste de saque desactivado ({0} ya no saca por {1})'],
