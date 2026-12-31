@@ -4327,6 +4327,37 @@
         "Was hat das Japan-Update vom 31.12. geändert?"
       ],
       "must": "display|only|reset|unchanged"
+    },
+    {
+      "id": "client-folder-in-use",
+      "date": "2026-12-31",
+      "prompt": false,
+      "card": false,
+      "title": "The HFH Client update says \"the program folder is still in use\", what now?",
+      "answer": "That is a bug in client versions up to 1.2.82, not your PC. It mostly happens when the client was opened with a double click or a shortcut. Close the client, download it once more from https://fly-high-hub.pages.dev/client/download/ and extract the zip over the old folder. Version 1.2.83 fixes it, from then on the client updates itself again.",
+      "sure": "proven",
+      "proof": "Found and repaired in HFH Client 1.2.83 (31 December 2026).",
+      "more": [
+        "If 1.2.78 to 1.2.81 closes right at the start, the same helps: download it once more. Those versions cannot update themselves."
+      ],
+      "keys": "client update updates updating fails failed program folder still use used hfh programmordner ordner benutzt verwendet aktualisieren aktualisiert klappt",
+      "need": [
+        "\\bfolder\\b.{0,30}\\buse\\b|\\bprogram folder\\b|ordner.{0,40}(?:benutzt|verwendet|verwendung|gebrauch|benutzung)|\\bclient\\b.{0,40}\\b(?:not|doesn'?t|won'?t|can'?t|cannot|nicht) (?:be )?(?:update|updated|updating|aktualisier\\w*)|\\bclient\\b.{0,30}\\bupdate\\b.{0,30}\\b(?:fail\\w*|error|stuck|fehler|klappt nicht|geht nicht)"
+      ],
+      "phrases": [
+        "program folder is still in use",
+        "folder is still in use",
+        "client update fails",
+        "programmordner wird noch benutzt"
+      ],
+      "ask": [
+        "the program folder is still in use",
+        "hfh client update fails, it says the program folder is still in use",
+        "my client does not update",
+        "client update failed what can i do",
+        "Client Update klappt nicht, Programmordner wird noch verwendet"
+      ],
+      "must": "download"
     }
   ]
 }
