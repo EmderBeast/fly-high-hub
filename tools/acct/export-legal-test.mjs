@@ -17,6 +17,7 @@ for (const [f, code, ...saetze] of [
   ["functions/api/client/chat.js", /\bDAYS = \{ open: (\d+), own: (\d+) \}/, "„main“ und „help“ löschen wir nach $1 Tagen, „friends“ und private Nachrichten nach $2 Tagen.", "We delete “main” and “help” after $1 days, “friends” and private messages after $2 days."],
   ["functions/api/client/duel.js", /\bKEEP = (\d+) \* 864e5/, "Nach $1 Tagen löschen wir das, sobald wieder jemand zu einem 1v1 einlädt.", "After $1 days we delete this as soon as someone sends the next 1v1 invitation."],
   ["functions/api/client/help.js", /\bKEEP_DAYS = (\d+)/, "Was älter als $1 Tage ist, löschen wir, sobald der nächste Bericht ankommt.", "We delete what is older than $1 days as soon as the next report arrives."],
+  ["functions/api/client/feedback.js", /\bFILE_DAYS = (\d+)/, "Nach $1 Tagen löschen wir es, sobald der nächste Bericht ankommt.", "After $1 days we delete it as soon as the next report arrives."],
   ["functions/api/client/[[path]].js", /\bCAPS_KEEP = (10)\b/, "je Spieler-ID die letzten zehn", "the last ten per player ID"],
   ["functions/api/acct/[[path]].js", /\bSESSION_DAYS = (\d+)/, "$1 Tage lang (Browser)", "for $1 days (browser)"],
   ["chat-api/token.js", /\bYEAR = (\d+) \* 864e5/, "$1 Tage lang (Client und App)", "$1 days (client and app)"],

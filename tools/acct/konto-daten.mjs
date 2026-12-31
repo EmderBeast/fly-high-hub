@@ -94,7 +94,7 @@ export async function welt({ base = "" } = {}) {
     await cl(x, "social", { op: "presence", state: "match", detail: T("spielt") }); await cl(x, "social", { op: "invite", code: y.code, note: T("komm") });
     for (const room of ["main", "help", "friends", y.code]) await cl(x, "chat", { op: "send", room, body: T(room === y.code ? "privat" : "Nachricht") });
     await cl(x, "help", { client: { version: "1.2.60" }, question: T("warum") });
-    const fb = (await cl(x, "feedback", { text: "Bitte mehr davon " + n, kind: "idea" })).j; await web(W.emder, "client/feedback", { op: "status", id: fb.id, status: "read", note: T("Danke") });
+    const fb = (await cl(x, "feedback", { text: "Bitte mehr davon " + n, kind: "idea", report: T("Bericht") })).j; await web(W.emder, "client/feedback", { op: "status", id: fb.id, status: "read", note: T("Danke") });
     await cl(x, "remind", { v: 1, ...g, list: [{ k: "peak:1", at: soon(), title: "Peak", text: T("offen") }] }, PUT);
     await bot("/link", { discord: x.did, on: true, compare: true }); await bot("/rank", { discord: x.did, on: true });
     await cl(x, "tests", { op: "status", capture: 1, simdata: 1, rewards: 1, srv: "gl", ver: "1.2.60" });
