@@ -1,9 +1,9 @@
 {
-  "versionCode": 24,
-  "versionName": "2.7.2",
-  "url": "https://fly-high-hub.pages.dev/app/test/Fly-High-Hub-2.7.2.apk",
-  "sha256": "f4ba866c9e66c013303be1a26351aebcedb7b46838a6556d384bf4af4c5ae3ab",
-  "size": 1246986,
-  "de": "Version 2.7.2 ist jetzt für alle da. Die Schätzung, mit wie vielen CC-Punkten dein Match endet, war in der Anzeige im Spiel etwa doppelt so hoch. Jetzt rechnet sie mit der Spieluhr (5 Minuten) statt bis 20 Punkte und verschwindet nach dem Match. Die Gewinnchance in Peak rechnet mit dem neuesten Simulator (4.63.330).",
-  "en": "Version 2.7.2 is now out for everyone. The estimate of the CC score your match will end with was about twice too high in the overlay in the game. It now goes by the match clock (5 minutes) instead of up to 20 points, and it disappears after the match. The win chance in Peak uses the newest simulator (4.63.330)."
+  "versionCode": 25,
+  "versionName": "2.8.0",
+  "url": "https://fly-high-hub.pages.dev/app/test/Fly-High-Hub-2.8.0.apk",
+  "sha256": "2d22dfe92fd6564a8092f80128128f052d6754756f37f95cb75874f7667764ba",
+  "size": 1255178,
+  "de": "Zum Ausprobieren: Unter Ich, Zahnrad, „Den Simulator besser machen“ gibt es jetzt die Seite „Offene Tests“. Sie zeigt, welche Matches dem Simulator noch helfen, auch nur für dein Team aus dem Spiel. Solange du verbunden bist, steht eine Benachrichtigung in der Leiste, mit einem Knopf zum Trennen. So beendet dein Handy die Verbindung seltener. Bricht sie doch ab, sagt die App es dir.",
+  "en": "To try out: under Me, gear, \"Make the simulator better\" there is now the page \"Open tests\". It shows which matches still help the simulator, also just for your line-up in the game. While you are connected there is a notification in the status bar with a button to disconnect. That way your phone ends the connection less often. If it still breaks off, the app tells you."
 }

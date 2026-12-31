@@ -89,6 +89,9 @@ Wiki, eine Datendatei, ein Video, die Anmeldung, der Status-Dienst und der Downl
 - **Aus Versehen ausgelassen:** Cloudflare sucht diese Marken in der ganzen Nachricht, nicht nur am Anfang. Ein Zitat, ein Revert oder eine Zeile aus einem zusammengefassten Commit genügt, und die
   Änderung geht ohne jeden Eintrag nicht online (so bei #378 und #524). Das meldet der Alarm nach 20 Minuten. Wer in einer Commit-Nachricht über die Marken schreibt, lässt die eckigen Klammern weg.
 - **Was der Alarm nicht merkt:** wenn jemand von Hand eine ältere Veröffentlichung wiederholt, obwohl schon eine neuere online ist.
+- **Schneller, privat an Emder (seit 31.12.2026):** Der Discord-Bot fragt `/api/status` alle 2,5 Minuten ab und schreibt Emder eine private Nachricht, wenn ein Teil zweimal hintereinander
+  `down` ist oder die Adresse zweimal nicht richtig antwortet, bei der Datenbank auch bei `near` und `full`. `unknown` meldet er nie. Es gibt eine Nachricht je Ausfall und eine am Ende mit der
+  Dauer. Fällt der Bot selbst aus, meldet das nur der Alarm auf GitHub. Wer die Felder `parts`, `state` oder `code` in der Antwort ändert, muss den Bot mit ändern.
 - **Was dann zu tun ist:** Kommt gleich die nächste Änderung, nichts, denn sie bringt alles mit. Sonst in Cloudflare „Retry deployment“. Warum es scheiterte, steht nur dort: „Workers & Pages“,
   Projekt, „Deployments“, „View details“, „Build log“. Am 24. und 25.12.2026 brachen vier ab, vermutlich weil die Dienste beim Start zu lange rechneten (`tools/wissen/start-test.mjs`).
 - **Von Hand geschlossen:** Für diesen Ausfall kommt kein neues Issue, für den nächsten schon.
