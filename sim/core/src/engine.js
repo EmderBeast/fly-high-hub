@@ -197,7 +197,7 @@ HFH.COUNTERS = {receive: 'quick', quick: 'block', block: 'power', power: 'receiv
 //   rotateAll, sfBondNext, wsBondStay, m215201Left, yaEffOpp (with oppUlts), bbBondOne, pcInspStay, leR2Stay. Eleven second halves of memories:
 //   m235801Set, m221311Ult, m235902Str, m231201Tempo, m245101Two, m235003Pers, m235202Fire, m232707Low, m222606Wall, m215304Next,
 //   m225305Debuff. m241303Quick stays off, it is only in the game table. What each one says stands at its switch in HFH.defaultCC.
-HFH.CALIB = 61;
+HFH.CALIB = 62;
 HFH.RALLY_BREAK_OLD = 8.85; // the pause up to 4.63.317 (fast device, the PC of the old captures)
 HFH.calibCC = () => ({
   time: {touch: 1.24, skill: 0, ult: 0, rallyBreak: 10.6, breakSpread: 4, start: 5.5, oppBlock: true, lastDig: true},
@@ -396,6 +396,8 @@ HFH.defaultCC = () => ({
   boR2Start: true,            // 4.63.334: Bokuto (School Festival) R2 goes to the players on the court when the awakening starts, on both sides (JP, 16 of 16)
   boR4Debuff: true,           // 4.63.334: Bokuto (School Festival) R4 takes one debuff from each player on the court at the rally start, on both sides (JP, 66 of 66 opponents)
   kmR2Court: true,            // 4.63.334: Kenma (Term-End) R2 Spirit ends for the whole team when he leaves the court (captures, 5 of 5)
+  kuS1Power: false,           // 4.63.335: Kuroo (Fireworks Festival) S1, power +40 % for the next action of the same type. false: as in the game, where the bonus never arrives
+                              // (rows 53021231-91 name no receiver; 1,748 casts in 383 matches, no buff, same power factor in 137 of 162 pairs); true: as the text, up to 4.63.334
   teStay: true,               // 4.63.330, bond 1215 Term-End: the PERFECT-receive stacks (team buffs 111215121/122, max 5) stay after Kenma or Lev has left the court. Game table only (the user 31.12.2026), no capture of such a sub yet
   leR2Stay: true,             // Lev (Term-End) R2: the Basic Stats of the first [Scoring Ace] stay after Lev has left the court (31 of 31 rallies)
   // second halves of memories, left out so far (src/mems.js; the text of the memory names both halves; all row numbers in the game table)
@@ -730,6 +732,8 @@ HFH.migrateCC = cc => {
   if (v < 60) cc.auR4From = 1;
   // CALIB 61 (4.63.334): four more proven rules (the user, 31.12.2026)
   if (v < 61) for (const k of ['freeForm8', 'oiS1All', 'boR2Start', 'boR4Debuff', 'kmR2Court']) cc[k] = true;
+  // CALIB 62 (4.63.335): Kuroo (Fireworks Festival) S1 without the power bonus that never arrives in the game
+  if (v < 62) cc.kuS1Power = false;
   cc.calib = HFH.CALIB;
   return cc;
 };

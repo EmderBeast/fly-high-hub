@@ -136,7 +136,7 @@ K[5302] = k => {
   // S1 "players in the same row gain 30% Spirit": Kuroo himself too (the Kuroo-Blocks test video 03.11.2026: "Spirit Up – TETSURO
   // KUROO (Fireworks Festival) – Increases your front row players' Spirit by 30%" in Kuroo's own buff list, Spirit +122.2 %)
   k.aura({stat: 'Spirit', val: P('S1', 1), who: q => q.onCourt && p.onCourt && q.front === p.front});
-  k.on('preAction', a => { if (sim.kuNext && sim.kuNext.type === a.type && a.actor !== p) { a.bonus.push({ref: a.stat, pct: P('S1', 2)}); sim.kuNext = null; } });
+  k.on('preAction', a => { if (sim.cc.kuS1Power && sim.kuNext && sim.kuNext.type === a.type && a.actor !== p) { a.bonus.push({ref: a.stat, pct: P('S1', 2)}); sim.kuNext = null; } });
   // S3 Spirit from his last touch does not count for his own next touch (rule kuS3Spirit, 4.55). Multiblock videos 03.11.2026,
   // Kuroo leads every block: the 2nd block of a rally shows "Spirit +100 %" from his 1st block in the Stats Info, but its number
   // fits only with the Spirit of the 1st block (strong partners 6 blocks, Aone + Lv1 7, Hirugami + Lv1 5, Kuroo-Blocks video 4;

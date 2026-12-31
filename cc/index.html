@@ -2083,7 +2083,7 @@ HFH.COUNTERS = {receive: 'quick', quick: 'block', block: 'power', power: 'receiv
 //   rotateAll, sfBondNext, wsBondStay, m215201Left, yaEffOpp (with oppUlts), bbBondOne, pcInspStay, leR2Stay. Eleven second halves of memories:
 //   m235801Set, m221311Ult, m235902Str, m231201Tempo, m245101Two, m235003Pers, m235202Fire, m232707Low, m222606Wall, m215304Next,
 //   m225305Debuff. m241303Quick stays off, it is only in the game table. What each one says stands at its switch in HFH.defaultCC.
-HFH.CALIB = 61;
+HFH.CALIB = 62;
 HFH.RALLY_BREAK_OLD = 8.85; // the pause up to 4.63.317 (fast device, the PC of the old captures)
 HFH.calibCC = () => ({
   time: {touch: 1.24, skill: 0, ult: 0, rallyBreak: 10.6, breakSpread: 4, start: 5.5, oppBlock: true, lastDig: true},
@@ -2282,6 +2282,8 @@ HFH.defaultCC = () => ({
   boR2Start: true,            // 4.63.334: Bokuto (School Festival) R2 goes to the players on the court when the awakening starts, on both sides (JP, 16 of 16)
   boR4Debuff: true,           // 4.63.334: Bokuto (School Festival) R4 takes one debuff from each player on the court at the rally start, on both sides (JP, 66 of 66 opponents)
   kmR2Court: true,            // 4.63.334: Kenma (Term-End) R2 Spirit ends for the whole team when he leaves the court (captures, 5 of 5)
+  kuS1Power: false,           // 4.63.335: Kuroo (Fireworks Festival) S1, power +40 % for the next action of the same type. false: as in the game, where the bonus never arrives
+                              // (rows 53021231-91 name no receiver; 1,748 casts in 383 matches, no buff, same power factor in 137 of 162 pairs); true: as the text, up to 4.63.334
   teStay: true,               // 4.63.330, bond 1215 Term-End: the PERFECT-receive stacks (team buffs 111215121/122, max 5) stay after Kenma or Lev has left the court. Game table only (the user 31.12.2026), no capture of such a sub yet
   leR2Stay: true,             // Lev (Term-End) R2: the Basic Stats of the first [Scoring Ace] stay after Lev has left the court (31 of 31 rallies)
   // second halves of memories, left out so far (src/mems.js; the text of the memory names both halves; all row numbers in the game table)
@@ -2616,6 +2618,8 @@ HFH.migrateCC = cc => {
   if (v < 60) cc.auR4From = 1;
   // CALIB 61 (4.63.334): four more proven rules (the user, 31.12.2026)
   if (v < 61) for (const k of ['freeForm8', 'oiS1All', 'boR2Start', 'boR4Debuff', 'kmR2Court']) cc[k] = true;
+  // CALIB 62 (4.63.335): Kuroo (Fireworks Festival) S1 without the power bonus that never arrives in the game
+  if (v < 62) cc.kuS1Power = false;
   cc.calib = HFH.CALIB;
   return cc;
 };
@@ -5599,7 +5603,7 @@ HFH.regionData = function (D, team, cc) {
 (function (root) {
 'use strict';
 const HFH = root.HFH;
-HFH.VERSION = '4.63.334';
+HFH.VERSION = '4.63.335';
 // cc-schlank: the list itself (HFH.CHANGELOG = [...]) lives in data/changelog.*.js and loads with the page "What's new"
 // or when the window "New since your last visit" has something to show (HFH.lazy('CHANGELOG')); HFH.VERSION stays here.
 HFH.changelog = lang => (HFH.CHANGELOG || []).map(e => ({v: e.v, date: e.date, items: e[lang] || e.en}));
@@ -6130,7 +6134,7 @@ K[5302] = k => {
   // S1 "players in the same row gain 30% Spirit": Kuroo himself too (the Kuroo-Blocks test video 03.11.2026: "Spirit Up – TETSURO
   // KUROO (Fireworks Festival) – Increases your front row players' Spirit by 30%" in Kuroo's own buff list, Spirit +122.2 %)
   k.aura({stat: 'Spirit', val: P('S1', 1), who: q => q.onCourt && p.onCourt && q.front === p.front});
-  k.on('preAction', a => { if (sim.kuNext && sim.kuNext.type === a.type && a.actor !== p) { a.bonus.push({ref: a.stat, pct: P('S1', 2)}); sim.kuNext = null; } });
+  k.on('preAction', a => { if (sim.cc.kuS1Power && sim.kuNext && sim.kuNext.type === a.type && a.actor !== p) { a.bonus.push({ref: a.stat, pct: P('S1', 2)}); sim.kuNext = null; } });
   // S3 Spirit from his last touch does not count for his own next touch (rule kuS3Spirit, 4.55). Multiblock videos 03.11.2026,
   // Kuroo leads every block: the 2nd block of a rally shows "Spirit +100 %" from his 1st block in the Stats Info, but its number
   // fits only with the Spirit of the 1st block (strong partners 6 blocks, Aone + Lv1 7, Hirugami + Lv1 5, Kuroo-Blocks video 4;
@@ -10737,7 +10741,7 @@ HFH.POT_GUIDE = {date: '31.12.2026', ver: '4.63.327', tieN: 0, groups: {"Power":
 // off() if the note was closed or, with 'still' and 'soft' (it works without them too, the note goes away by itself), if a download failed
 // ('still': also if there is no answer for 20 seconds). HFH.need.close(own): the note over the page that was opened with this last argument is not
 // wanted any more, it goes away without again() and off(). HFH.lazy(key, low, true) starts a hanging download anew.
-HFH.lazy = (function () { const files = {POT_WHY: 'data/potguide_why.820d77b919.js', CHANGELOG: 'data/changelog.26a806aa4e.js', P3D: 'data/play3d.b837d0d673.js', SOON_X: 'data/soon_extra.aa8f2fc137.js', X_UI: 'data/ui.1a3581e936.js', X_CSS: 'data/style.337b980bb0.css', X_PLAY: 'data/play.b2eccc54ff.js', X_WHY: 'data/why.e173ab6a30.js', X_TIER: 'data/tierlisten.aea0747408.js', X_GUIDE: 'data/guide.d50aefbe61.js', X_FIT: 'data/fit.f1c3b50652.js', X_READ: 'data/potread.6d2740ffba.js', X_SOON: 'data/soon.b7333ae328.js'}, jobs = {};
+HFH.lazy = (function () { const files = {POT_WHY: 'data/potguide_why.820d77b919.js', CHANGELOG: 'data/changelog.d34ab782ee.js', P3D: 'data/play3d.b837d0d673.js', SOON_X: 'data/soon_extra.aa8f2fc137.js', X_UI: 'data/ui.4fec73322f.js', X_CSS: 'data/style.337b980bb0.css', X_PLAY: 'data/play.b2eccc54ff.js', X_WHY: 'data/why.e173ab6a30.js', X_TIER: 'data/tierlisten.aea0747408.js', X_GUIDE: 'data/guide.d50aefbe61.js', X_FIT: 'data/fit.f1c3b50652.js', X_READ: 'data/potread.6d2740ffba.js', X_SOON: 'data/soon.b7333ae328.js'}, jobs = {};
   // the file is not there (404): for about a minute after an update the servers answer from the old and the new version in turn, so ask twice more.
   // Still not there: since this page was opened a newer one went online, with new file names (e.old: load the page again)
   const get = (k, o, more = 2) => fetch(files[k], o).then(r => { if (r.ok) return r.text(); const e = new Error('load ' + k); e.old = r.status === 404;
@@ -11872,6 +11876,7 @@ const D = {
   'Shirabus (Blazing Beach) R4-Bonus bleibt, solange er auf der Bank sitzt': ['Shirabu’s (Blazing Beach) R4 bonus stays while he sits on the bench'],
   'Shirabu BB R4: Der Bonus nach dem Verlassen des Awakenings (+40 % Strength und Spirit, 52055421) hängt in der Tabelle an seinem S3-Teil 52053121. Beleg für Stufe 1: zwei Global-Mitschnitte vom 29.12.2026, alle 6 Feldspieler bekamen ihn mit einem R1-Shirabu. Für Japan fehlt ein Mitschnitt, dort gilt dieselbe Regel. Unter R4 bleibt der Bonus den Satz über (das Entfernen beim nächsten Awakening, 52055431, steckt nur in der R4-Stufe). 1 = wie im Spiel, 2 = erst ab R2 (Sim 4.63.296 bis 4.63.331), 4 = nur ab R4 wie die eigene Prüfung der Tabelle (SkillResonanceNumber ab 10).': ['Shirabu BB R4: in the table the bonus after leaving the Awakening (+40 % Strength and Spirit, 52055421) hangs on his S3 part 52053121. Proof for step 1: two Global captures of 29.12.2026, all 6 players on court got it with an R1 Shirabu. A capture for Japan is missing, the same rule applies there. Below R4 the bonus stays for the set (the removal at the next Awakening, 52055431, is only in the R4 level). 1 = as in the game, 2 = only from R2 (sim 4.63.296 to 4.63.331), 4 = only from R4 like the table’s own check (SkillResonanceNumber from 10).'],
   'Shirabus (Blazing Beach) R4-Bonus nach dem Awakening ab Resonanzstufe': ['Shirabu (Blazing Beach) R4 bonus after the Awakening from resonance level'],
+  'Kuroos (Fireworks Festival) S1 gibt +40 % Kraft wie im Text': ['Kuroo\'s (Fireworks Festival) S1 gives +40 % power as in the text'], 'Kuroo (Fireworks Festival) S1: Laut Text bekommt nach seiner Berührung die nächste gleiche Aktion deiner Seite +40 % Kraft. Im Spiel kommt der Bonus nie an: 1.748 Auslösungen in 383 Matches, kein einziger Bonus. In der Spieltabelle fehlt, wer ihn bekommt. Der Spirit für seine Reihe und [Enrage] zählen weiter. An: Der Bonus zählt wie im Text (bis 4.63.334).': ['Kuroo (Fireworks Festival) S1: by the text, your side\'s next action of the same type gets +40 % power after his touch. In the game the bonus never arrives: 1,748 casts in 383 matches and not one bonus. The game table does not say who gets it. The Spirit for his row and [Enrage] still count. On: the bonus counts as in the text (up to 4.63.334).'],
   'Freie Bälle zählen für Skills, die auf jede Annahme reagieren': ['Free balls count for skills that react to every receive'], 'Club Contest: Kommt der Ball ohne Angriff zurück, nimmt ihn trotzdem ein Spieler an. Das zählt jetzt für Kita (SSR) S3 und R2, Komori (UR) S3, Sugawara (After-School) S1, Kuroo (Fireworks Festival) S3 und Sakusa (UR) S1. Beleg: 462 von 464 freien Bällen in Global-Mitschnitten. Für Japan fehlt ein Mitschnitt aus dem Club Contest, dort gilt dieselbe Regel. Aus: freie Bälle zählen dort nicht (bis 4.63.333).': ['Club Contest: when the ball comes back without an attack, a player still receives it. This now counts for Kita (SSR) S3 and R2, Komori (UR) S3, Sugawara (After-School) S1, Kuroo (Fireworks Festival) S3 and Sakusa (UR) S1. Proof: 462 of 464 free balls in Global captures. There is no Club Contest capture for Japan yet, the same rule applies there. Off: free balls do not count there (up to 4.63.333).'],
   'Oikawas (UR) [Attack Tempo] bei jeder kritischen Berührung': ['Oikawa\'s (UR) [Attack Tempo] for every critical touch'], 'Oikawa (UR) S1: Der Text nennt nur kritische Spikes. Im Spiel gibt jede kritische Berührung deiner Seite einen Stapel, solange er auf dem Feld steht, auch Zuspiel, Annahme, Aufschlag, Block und Save. Beleg: rund 200 Fälle in Global-Mitschnitten. Aus: nur kritische Spikes (bis 4.63.333).': ['Oikawa (UR) S1: the text only names critical spikes. In the game every critical touch of your side gives a stack while he is on the court, also sets, receives, serves, blocks and saves. Proof: about 200 cases in Global captures. Off: critical spikes only (up to 4.63.333).'],
   'Bokutos (School Festival) R2 für die Spieler beim Beginn des Awakenings': ['Bokuto\'s (School Festival) R2 for the players at the start of the awakening'], 'Bokuto (School Festival) R2: Die Basiswerte bekommen die Spieler, die beim Beginn des Awakenings auf dem Feld stehen, in Peak auf beiden Seiten. Beleg: 16 von 16 in JP-Mitschnitten. Wer später eingewechselt wird, bekommt sie nicht (1 Fall). Aus: jeder, der gerade auf dem Feld steht, und nur die eigene Seite (bis 4.63.333).': ['Bokuto (School Festival) R2: the Basic Stats go to the players who are on the court when the awakening starts, in Peak on both sides. Proof: 16 of 16 in JP captures. A player who comes in later does not get them (1 case). Off: everyone who is on the court at the moment, and only your own side (up to 4.63.333).'],
