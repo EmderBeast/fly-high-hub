@@ -347,6 +347,32 @@
   // frühere Fassung hatte ihn ungesehen überschrieben}, t letzter Abgleich, old = Zustand einer früheren Fassung, einmal alles nachsehen.
   // line = für welche Anmeldung er gilt (hub/login.js). Ein Tab, der von der neuesten noch nichts gehört hat, schreibt vielleicht seinen alten darüber
   const lite = window.HFHAccount || {}, line = lite.line || (() => 0), valid = m => m.line >= line();
+  // Woraus ein Stand entstanden ist, steht unter WAY (hub/login.js). Den Eintrag schreibt jedes Fenster ganz: Speichern zwei im selben Augenblick, überschreibt
+  // eins, was das andere dort eben eingetragen hat, und auf einem ausgelasteten Computer merkt das sekundenlang keins. Dann wusste ein Fenster nicht mehr, ob
+  // das andere sein Team gelöscht oder nie gekannt hat, und schrieb es weg (31.12.2026). Darum führt jedes Fenster dazu ein eigenes Blatt (MINE), das kein
+  // anderes überschreibt: [line, geschrieben am, [Prüfsumme, die davor …], …] für seine letzten 20 Stände. hub/login.js ruft leaf vor jedem Schreiben mit
+  // seinem neuen Stand c: Das Blatt steht also vor dem Stand selbst im Speicher. peers liest die Blätter der anderen Fenster. Der Code steht hier und nicht
+  // in hub/login.js, weil das jeder Besucher lädt (tools/hub/leicht-wiki-test.cjs)
+  const WAY = "hfh:acct:way", MINE = WAY + ":" + Math.random().toString(36).slice(2, 10), trail = []; let got = {}, gots = 0, trailLine = 0, linked = null, reading = false;
+  const peek = k => { try { return localStorage.getItem(k); } catch (e) { return null; } }, leafOf = k => { let L = null; try { L = JSON.parse(peek(k)); } catch (e) {} return Array.isArray(L) ? L : null; };
+  const leaves = () => { try { return Object.keys(localStorage).filter(k => !k.indexOf(WAY + ":") && k !== MINE); } catch (e) { return []; } };
+  function peers() {
+    if (!linked || reading) return; reading = true;   // reading: line() schreibt manchmal selbst (note in hub/login.js), und das käme wieder hierher
+    try {
+      const at = line(); if (at !== trailLine) { trailLine = at; trail.length = 0; }   // jemand anders hat sich angemeldet: Was davor war, sagt nichts mehr
+      for (const k of leaves()) {
+        const t = peek(k); if (t === got[k]) continue; const L = leafOf(k); if (!L || L[0] > at) continue;   // > at: Dass sich jemand anders angemeldet hat, sagt erst WAY
+        if (++gots > 99) { got = {}; gots = 0; } got[k] = t; if (L[0] === at) for (const e of L.slice(2)) if (Array.isArray(e)) linked(e[0], e.slice(1));
+      }
+    } finally { reading = false; }
+  }
+  lite.leaf = (from, link, c) => {
+    linked = link; peers(); if (!c || reading) return;
+    const i = trail.indexOf(c); if (i >= 0) trail.splice(i, 1); trail.push(c); if (trail.length > 20) trail.shift();
+    try { localStorage.setItem(MINE, JSON.stringify([trailLine, Date.now()].concat(trail.map(c => [c].concat(from.get(c) || []))))); } catch (e) {}
+  };
+  // Blätter von Fenstern, die es längst nicht mehr gibt: über eine Stunde alt, oder mehr als die 16 jüngsten
+  leaves().map(k => [(leafOf(k) || [])[1] || 0, k]).sort((a, b) => b[0] - a[0]).forEach((x, i) => { if (i > 15 || !(x[0] > Date.now() - 36e5)) try { localStorage.removeItem(x[1]); } catch (e) {} });
   const fill = m => { const d = { line: 0, uid: "", made: 0, rev: 0, h: {}, c: {}, dev: "", n: 0, out: [], miss: {}, done: {}, t: 0 }; for (const k in d) if (m[k] === undefined || m[k] === null) m[k] = d[k]; if (!m.dev) m.dev = Math.random().toString(36).slice(2, 12).padEnd(8, "0"); return m; };
   function readMeta() {
     const s = P(ls.get(STATE) || "null"), o = P(ls.get(META) || "null"), old = isObj(o) ? o : {};
@@ -486,7 +512,7 @@
   const apps = lite.apps || {}, lost = lite.lost || [];
   const stale = () => Object.values(apps).filter(lite.alive || (() => false)).flatMap(a => [...a.knows].filter(([k, v]) => !still(k) && v !== ls.get(k)).map(z => z[0]));
   function mend() {
-    if (lost.length) load();
+    if (lost.length) { load(); peers(); }
     for (let z; z = lost.shift();) {
       if (z.gone) { if (z.line === line()) keep(z.gone, "reset"); continue; }   // im CC-Simulator alles zurückgesetzt
       if (z.keys[0] === STATE) { rejoin(P(z.knew[STATE] || "null"), P(z.put[STATE] || "null")); continue; }
@@ -1098,6 +1124,7 @@
   // In einem anderen Tab hat sich jemand anders angemeldet: Was die Apps hier zeigen, gehört noch dem vorigen Konto. Das merkt sonst erst die nächste Anfrage
   const foreign = () => { load(); return strange() || !!user && !!meta.uid && meta.uid !== user.id; };
   addEventListener("storage", e => {
+    peers(); if (e.key && !e.key.indexOf(WAY + ":")) return;   // die Blätter der anderen Fenster lesen, bevor hub/login.js die Meldung über ihren Stand hört
     if (e.key === STATE && foreign()) emit(stale(), true);
     if (e.key === META && !user) return void booted.then(() => user || restart());   // in einem anderen Tab hat sich jemand angemeldet
     if (!e.key || !tracked(e.key)) return;

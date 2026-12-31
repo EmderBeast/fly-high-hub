@@ -17,7 +17,7 @@
 # Dienste (functions/) bauen ihre Kopfzeilen selbst: chat-api/page.js und functions/api/_middleware.js.
 /*
   Content-Security-Policy: frame-ancestors 'self'; base-uri 'self'; object-src 'none'
-  Content-Security-Policy-Report-Only: default-src 'none'; script-src 'self' 'unsafe-inline' 'unsafe-eval' https://static.cloudflareinsights.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://cdn.discordapp.com; media-src 'self' blob:; font-src 'self'; connect-src 'self' https://fly-high-hub.pages.dev http://127.0.0.1:* https://cloudflareinsights.com; worker-src 'self' blob:; frame-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'self'; report-uri /api/csp; report-to csp
+  Content-Security-Policy-Report-Only: default-src 'none'; script-src 'self' 'unsafe-inline' 'unsafe-eval' https://static.cloudflareinsights.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://cdn.discordapp.com; media-src 'self' blob:; font-src 'self'; connect-src 'self' https://huggingface.co https://*.hf.co https://fly-high-hub.pages.dev http://127.0.0.1:* https://cloudflareinsights.com; worker-src 'self' blob:; frame-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'self'; report-uri /api/csp; report-to csp
   Reporting-Endpoints: csp="/api/csp"
   X-Frame-Options: SAMEORIGIN
   Referrer-Policy: strict-origin-when-cross-origin

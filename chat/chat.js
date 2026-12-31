@@ -1,4 +1,4 @@
-// Chat "Frag den Bot" wie Emders Discord-Bot, über /api/chat (auf anderen Adressen die volle pages.dev-Adresse)
+// Chat "Frag den Bot" wie Emders Discord-Bot, über /api/chat
 (function () {
   const API = /(^|\.)fly-high-hub\.pages\.dev$|^localhost$|^127\.0\.0\.1$/.test(location.hostname)
     ? "/api/chat" : "https://fly-high-hub.pages.dev/api/chat";
@@ -110,7 +110,7 @@
   btn.addEventListener("click", () => open(!isOpen()));
   $(".x").addEventListener("click", () => open(false));
   $(".clr").addEventListener("click", () => { if (busy) return; log = []; save(); render(); ta.focus(); });
-  // Esc schließt (solange der Fokus nicht in einem der Tabs steckt). Am Handy bleibt Tab im Vollbild-Fenster.
+  // Esc schließt. Am Handy bleibt Tab im Vollbild-Fenster.
   document.addEventListener("keydown", (e) => {
     if (!isOpen() || e.defaultPrevented) return;
     if (e.key === "Escape") { const had = box.contains(document.activeElement) || document.activeElement === document.body; open(false); if (had) btn.focus(); return; }
@@ -120,7 +120,7 @@
     else if (e.shiftKey && document.activeElement === a) { e.preventDefault(); z.focus(); }
     else if (!e.shiftKey && document.activeElement === z) { e.preventDefault(); a.focus(); }
   });
-  // Handy-Tastatur: Fenster auf den sichtbaren Bereich legen, damit Eingabefeld und Kopfzeile sichtbar bleiben
+  // Handy-Tastatur: Fenster auf den sichtbaren Bereich legen
   const vv = window.visualViewport;
   function fit() {
     if (!vv || !isOpen() || !phone()) { box.style.top = box.style.height = box.style.bottom = ""; return; }
@@ -130,7 +130,7 @@
   }
   if (vv) { vv.addEventListener("resize", fit); vv.addEventListener("scroll", fit); }
   addEventListener("resize", fit);
-  // Links auf den Hub selbst (#cc/best-team …) im selben Fenster öffnen statt die ganze Seite neu zu laden
+  // Links auf den Hub selbst (#cc/best-team …) im selben Fenster öffnen
   logEl.addEventListener("click", (e) => {
     const a = e.target.closest && e.target.closest("a"); if (!a) return;
     const m = /^https?:\/\/fly-high-hub\.pages\.dev\/?(?:#([a-z0-9\/-]*))?$/i.exec(a.getAttribute("href") || "");
@@ -170,7 +170,7 @@
     logEl.scrollTop = !last ? end : Math.min(end, prev && prev.classList.contains("user") && last.offsetHeight + prev.offsetHeight + 30 < logEl.clientHeight ? top(prev) : top(last));
   }
 
-  // Bild verkleinern (max. 1280 px, JPEG), damit es klein bleibt
+  // Bild verkleinern (max. 1280 px, JPEG)
   file.addEventListener("change", () => {
     const f = file.files && file.files[0]; file.value = "";
     if (!f) return;
@@ -216,7 +216,7 @@
       if (r.ok && j.answer) {
         log.push({ role: "assistant", text: j.answer });
         if (log.length && log[log.length - 2] && log[log.length - 2].img) log[log.length - 2].img = undefined; // Bild nicht speichern
-        save(); render(); ok = true;
+        save(); render(); ok = true; box.dispatchEvent(new CustomEvent("hfh:answer", { detail: j.answer }));
         if (typeof j.left === "number") { lastLeft = j.left; count.textContent = T.left(j.left); }
       } else failed(j.limit === "db" ? T.limit(new Date(j.until).toLocaleTimeString(LANG, { hour: "numeric", minute: "2-digit" })) : T.errors[j.error] || T.errors.other);   // limit: chat-api/quota.js
     } catch (err) {
