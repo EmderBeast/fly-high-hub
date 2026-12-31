@@ -391,6 +391,7 @@ function scanText(text) {
   const out = new Set(), subOff = new Map();   // player_id -> letzter Frame im Bild
   for (const [p, [a, l]] of pdSeen) {
     if (l >= frames - 20) continue;            // bis (fast) zum Ende im Bild: nicht ausgewechselt
+    if (p % 13 === LIBERO) continue;           // der Libero geht nur beim Libero-Wechsel, auch wenn er bis zum Schluss draußen bleibt (31.12.)
     const s = p >= 13 ? 1 : 0;
     const inc = [...pdSeen].some(([q, [qa]]) => q !== p && (q >= 13 ? 1 : 0) === s && qa > a && qa >= l - 5 && qa <= l + 40);
     if (inc) subOff.set(p, l);
