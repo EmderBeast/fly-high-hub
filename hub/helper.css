@@ -102,5 +102,7 @@ body.hlp-left #hlphint { right:auto; left:calc(var(--side, 0px) + 92px); border-
   body.hlp-left #hlpbox, body.hlp-left #hlpbox.left, body.hlp-left.hlp-l #hlpbox:not(.left) { left:8px; right:8px; }
   body.hlp-left #hlphint, body.hlp-left.hlp-l #hlphint { right:auto; left:56px; }
 }
+#hlpbox .test { display:block; width:100%; margin-top:10px; min-height:38px; background:var(--h-card-hi); border:1px solid var(--h-line-hi); border-radius:10px; }
+#hlpbox .test[hidden] { display:none; }
 @media print { #hlp, #hlpbox, #hlpring, #hlphint { display:none; } }
 @media (prefers-reduced-motion:reduce) { #hlp .m, #hlp::after, #hlpring { animation:none !important; } }

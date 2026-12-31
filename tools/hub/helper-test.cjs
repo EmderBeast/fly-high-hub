@@ -91,9 +91,18 @@ const check = (ok, what) => { if (!ok) { bad++; console.log('FAIL ' + what); } }
     await p.reload(); await da(); await p.waitForTimeout(600); const nachher = await stand();
     check(nachher.x < w / 3 && vorher.x > w / 2 && nachher.h > vorher.h && !nachher.out, `${w}: left and large ${JSON.stringify([vorher, nachher])}`);
     await p.evaluate(() => HFHHelper.open());
-    check(await p.textContent('#hlpbox header b') === 'Sunny' && await p.textContent('#hlpbox .body p') === 'Thema?', `${w}: name and way of talking after reload`);
+    check(await p.textContent('#hlpbox header b') === 'Sunny' && await p.textContent('#hlpbox .body p') === 'Welches Thema?', `${w}: name and way of talking after reload`);
     const b2 = await p.locator('#hlpbox').boundingBox(); check(b2.x >= 0 && b2.x + b2.width <= w, `${w}: box on screen on the left`);
     await p.click('[data-act=custom]'); for (const [k, v] of [['side', 'r'], ['size', 'm'], ['talk', 'normal']]) await p.click(`[data-k=${k}][data-v=${v}]`); await p.click('#hlpbox .x');
+    // Vorlesen: ab Werk kein Ton, eingeschaltet kommt nach jedem Klick der passende Satz, und jeder Satz hat seine Datei
+    const toene = []; p.on('request', (r) => { if (r.url().endsWith('.mp3')) toene.push(r.url().split('/voice/')[1]); });
+    await p.evaluate(() => HFHHelper.open()); await p.click('[data-act=custom]');
+    check(!toene.length && await p.locator('#hlpbox .test').isHidden(), `${w}: sound although reading aloud is off`);
+    await p.click('[data-k=voice][data-v=v2]'); await p.click('footer [data-act=top]'); await p.click('[data-act=sub][data-i="0"]'); await p.click('[data-act=go][data-id=ccTeam]'); await p.waitForTimeout(400);
+    check(['v2/hi.mp3', 'v2/ask.mp3', 'v2/what.mp3', 'v2/ccTeam-0.mp3'].every((x) => toene.includes(x)), `${w}: sentences read ${toene}`);
+    const saetze = ['hi', 'ask', 'what', 'end1'].flatMap((k) => [k, 'casual-' + k, 'short-' + k, 'cheer-' + k]).concat(await p.evaluate(() => Object.entries(HFHHelper.tours).flatMap(([id, s]) => s.map((x, i) => id + '-' + i))));
+    for (const v of ['v1', 'v2', 'v3']) for (const s of saetze) check(fs.existsSync(path.join(ROOT, 'hub/helper/voice', v, s + '.mp3')), `voice ${v}/${s}`);
+    await p.click('#hlpbox [data-act=end]'); await p.click('[data-act=custom]'); await p.click('[data-k=voice][data-v=off]'); await p.click('#hlpbox .x');
     // „Bewegung reduzieren“: nichts läuft
     await p.emulateMedia({ reducedMotion: 'reduce' }); await p.waitForTimeout(300);
     check(await p.evaluate(() => document.querySelector('#hlp .spr').hidden && !document.getElementById('hlp').getAnimations({ subtree: true }).length), `${w}: still moving with reduced motion`);
