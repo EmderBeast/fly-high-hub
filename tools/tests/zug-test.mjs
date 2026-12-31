@@ -3,7 +3,7 @@
 // Lauf: node --no-warnings tools/tests/zug-test.mjs
 import fs from "node:fs";
 import { fakeD1, sha256 } from "../client/d1.mjs";
-import { onRequest as client, revoke, loadList } from "../../functions/api/client/tests.js";
+import { onRequest as client, revoke, loadList, reopenedAll, allCounts } from "../../functions/api/client/tests.js";
 import { onRequest as bot } from "../../functions/api/bot/tests.js";
 import { onRequest as review } from "../../functions/api/client/review.js";
 let fails = 0, n = 0; const ok = (c, m) => { n++; if (!c) fails++; console.log((c ? "ok  " : "FEHLER ") + m); };
@@ -108,5 +108,17 @@ for (const [i, [what, re]] of [["Entscheiden", /UPDATE st_proofs SET st = /], ["
   const v1 = await match(23, [a]), v2 = await match(24, [a]), v3 = await match(22, [a]), q = [23, 24, 22].map(points);
   await approve([v1, v2, v3].map(u => ({ id: u.id, k: a }))); const got = [23, 24, 22].map((i, x) => points(i) - q[x]);
   ok(got.join() === [half(a), 0, half(a)].join(), `wieder offener Test, drei Belege in einem Klick: ${got.join(", ")} (der Dritte bekommt seine abgezogenen Punkte zurück)`);
+}
+// ---------- 31.12.2026: Wechsel- und Libero-Tests ohne Beleg sind wieder offen, Bank-Tests nicht ----------
+{
+  const pick = end => LIST.items.find(x => x.k.endsWith(end) && x.g !== null && x.g <= today).k, lib = pick(":lib"), out = pick(":out"), bench = pick(":bench");
+  const K = Object.fromEntries(Array.from({ length: 250 }, (_, i) => ["x" + i, ["s", 1]]));   // ein voller Gesamtstand
+  raw.prepare(`INSERT OR REPLACE INTO st_checks (id, v, data, t) VALUES (1, 'w', ?, 0)`).run(JSON.stringify({ gl: { k: K } }));
+  for (const k of [lib, out, bench]) { raw.prepare(`DELETE FROM st_proofs WHERE k = ?`).run(k); raw.prepare(`INSERT OR REPLACE INTO st_items (srv, k, n) VALUES ('gl', ?, ?)`).run(k, LIST.need); }
+  const L = await loadList(env, new Request(UC));
+  const open1 = (await reopenedAll(db, L, await allCounts(db, L))).gl;
+  ok(open1.has(lib) && open1.has(out) && !open1.has(bench), "ohne angenommenen Beleg: Libero- und Wechsel-Test offen, Bank-Test nicht");
+  raw.prepare(`INSERT INTO st_proofs (sid, k, srv, own, cnt, st, why, t, by) VALUES (1, ?, 'gl', 1, 0, 'y', '', ?, 'x')`).run(lib, Date.now());
+  ok(!(await reopenedAll(db, L, await allCounts(db, L))).gl.has(lib), "  mit angenommenem Beleg wieder zu");
 }
 console.log(fails ? `${fails} von ${n} FEHLER` : `alle ${n} ok`); process.exit(fails ? 1 : 0);
