@@ -1,9 +1,9 @@
 {
-  "versionCode": 27,
-  "versionName": "2.9.0",
-  "url": "https://fly-high-hub.pages.dev/app/test/Fly-High-Hub-2.9.0.apk",
-  "sha256": "8416a7ef37e87bb0eb38dea871c66172802a2d5648cf5e1c0c5d6bc0f0eb36ce",
-  "size": 1288010,
-  "de": "Neu: Hilfe für offene Tests. Tippe unter Ich, Zahnrad, „Den Simulator besser machen“, „Offene Tests“ auf einen Test. Du siehst, was genau getestet wird, das ganze Team dafür aus deinen eigenen Karten als Bild, wer wann für wen eingewechselt wird, und was du in deinem Team ändern musst. Fehlt dir eine Karte oder eine Resonanz, steht es dabei. Nach dem Match sagt dir die App, ob der Test zu sehen war, und wenn nicht, warum. Aufstellen und spielen machst du selbst, die App tippt nichts im Spiel.",
-  "en": "New: help for the open tests. Under Me, gear, \"Make the simulator better\", \"Open tests\", tap a test. You see what exactly is tested, the whole team for it from your own cards as a picture, who comes on for whom and when, and what to change in your line-up. If you are missing a card or a resonance, it says so. After the match the app tells you whether the test showed, and if not, why. You set up and play yourself, the app taps nothing in the game."
+  "versionCode": 28,
+  "versionName": "2.9.1",
+  "url": "https://fly-high-hub.pages.dev/app/test/Fly-High-Hub-2.9.1.apk",
+  "sha256": "9ee026d179992dd8ef8a5056d8d127dc303247d3ce6dd4f9abe28972fcfdbb17",
+  "size": 1292106,
+  "de": "Neu: Hilfe für offene Tests. Tippe unter Ich, Zahnrad, „Den Simulator besser machen“, „Offene Tests“ auf einen Test. Du siehst, was genau getestet wird, das ganze Team dafür aus deinen eigenen Karten als Bild, wer wann für wen eingewechselt wird, und was du in deinem Team ändern musst. Fehlt dir eine Karte oder eine Resonanz, steht es dabei. Nach dem Match sagt dir die App, ob der Test zu sehen war, und wenn nicht, warum. Aufstellen und spielen machst du selbst, die App tippt nichts im Spiel. Seit 2.9.1: Tests, die mit einem Libero nicht gehen, schlägt die App nicht mehr vor, und die Zurück-Taste wirkt gleich beim ersten Druck.",
+  "en": "New: help for the open tests. Under Me, gear, \"Make the simulator better\", \"Open tests\", tap a test. You see what exactly is tested, the whole team for it from your own cards as a picture, who comes on for whom and when, and what to change in your line-up. If you are missing a card or a resonance, it says so. After the match the app tells you whether the test showed, and if not, why. You set up and play yourself, the app taps nothing in the game. Since 2.9.1: the app no longer suggests tests that cannot be done with a libero, and the back key works at the first press."
 }
