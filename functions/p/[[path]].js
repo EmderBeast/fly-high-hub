@@ -5,6 +5,7 @@
 // Daten: discord/tabs.json (tools/video/tab/tabs-json.cjs: Name, Text, Video-id, Länge d, Größe b, Bild).
 import { buildPage, parseBuild } from "../../tools/pot/mem/link.js";
 import { page } from "../../chat-api/page.js";
+import { watch, hubOpen } from "../../chat-api/video-watch.js";
 const refQuery = (req, url) => {
   let r = (url.searchParams.get("ref") || url.searchParams.get("utm_source") || "").toLowerCase().replace(/[^a-z0-9._\-]/g, "").slice(0, 32);
   if (!r) { try { const h = new URL(req.headers.get("referer") || "").hostname; if (h && !/fly-high-hub/.test(h)) r = h.replace(/[^a-z0-9._\-]/g, "").slice(0, 32); } catch (e) {} }
@@ -34,14 +35,18 @@ export async function onRequest({ request, env, params }) {
 <meta name="twitter:card" content="player"><meta name="twitter:player" content="${esc(video)}"><meta name="twitter:player:stream" content="${esc(video)}">
 <meta name="twitter:player:stream:content_type" content="video/mp4"><meta name="twitter:player:width" content="${w}"><meta name="twitter:player:height" content="${h}">`
     : `<meta property="og:type" content="website"><meta name="twitter:card" content="summary_large_image">`;
+  // Tab-Videos sind frei (chat-api/video-free.js): Wer den Tab noch nicht öffnen darf, sieht das Video gleich hier
+  const app = parts[0] || "", feature = "hub." + (["cc", "peak", "wiki", "me", "pot", "reso", "scan", "com"].includes(app) ? app : "home");
+  const free = ["wiki/team-builder", "wiki/exercising-questions", "client/download", "client/tests"].includes(tab);   // ohne Sim Access offen (hub/free.js)
+  const here = !!v && !free && !(await hubOpen(request, env, feature) && await hubOpen(request, env));
   return page(n => `<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>${esc(title)}</title><meta name="description" content="${esc(desc)}">
 <meta property="og:site_name" content="Fly High Hub"><meta property="og:title" content="${esc(title)}"><meta property="og:description" content="${esc(desc)}">
 <meta property="og:url" content="${esc(url.origin + "/p/" + tab)}"><meta property="og:image" content="${esc(img)}">
 <meta property="og:image:width" content="1280"><meta property="og:image:height" content="720"><meta name="twitter:title" content="${esc(title)}"><meta name="twitter:image" content="${esc(img)}">
 ${vt}
-<meta name="theme-color" content="#f5a524"><meta http-equiv="refresh" content="0;url=${esc(go)}"><link rel="canonical" href="${esc(url.origin + "/" + hash)}"><link rel="icon" href="/favicon.ico">
+<meta name="theme-color" content="#f5a524">${here ? "" : `<meta http-equiv="refresh" content="0;url=${esc(go)}">`}<link rel="canonical" href="${esc(url.origin + "/" + hash)}"><link rel="icon" href="/favicon.ico">
 </head><body style="background:#0c0c10;color:#cdcdd9;font:16px system-ui,sans-serif;padding:32px">
-<p>Opening <a style="color:#f5a524" href="${esc(go)}">${esc(t.en)}</a> on the Fly High Hub …</p>
-<script nonce="${n}">location.replace(${JSON.stringify(go)});</script></body></html>`, { embed: true });
+${here ? watch({ title, video, img }) : `<p>Opening <a style="color:#f5a524" href="${esc(go)}">${esc(t.en)}</a> on the Fly High Hub …</p>
+<script nonce="${n}">location.replace(${JSON.stringify(go)});</script>`}</body></html>`, { embed: true, watch: here });
 }

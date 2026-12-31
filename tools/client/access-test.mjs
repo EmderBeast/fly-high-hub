@@ -76,6 +76,10 @@ const save={action:"save",id,rev:0,exempt:true,flags:{"client.wars":true,"hub.pe
 const saved=await (await manage(db,save)).json();
 assert.equal(saved.list.length,1);
 import {videoAllowed,recordRoles} from "../../chat-api/video-access.js";
+// Nobody reports the Discord roles yet: the points (here an exemption) decide, a visitor without account stays out
+assert.equal(await videoAllowed(req(cookie),env),true);
+assert.equal(await videoAllowed(req(),env),false);
+assert(await recordRoles(db,[]));
 assert.equal(await videoAllowed(req(cookie),env),false);
 import {onRequest as videoPage} from "../../functions/v/[id].js";
 const watch=headers=>videoPage({request:req(headers),params:{id:"test"},env});
@@ -103,6 +107,8 @@ raw.prepare("DELETE FROM st_ledger WHERE uid=?").run(uid);
 assert.equal(await videoAllowed(req(),env),false);
 assert(await recordRoles(db,[]));
 assert.equal(await videoAllowed(req(cookie),env),false);
+raw.exec("UPDATE sim_access_role SET until_ms=1");   // report too old
+assert.equal(await videoAllowed(req(cookie),env),true);
 assert.deepEqual(await discordAccess(db),{goal:80,channels:[id],bot:[id],beta:[],next:""});
 assert.equal(await deny(req(cookie),env),null);
 const state=await access(req(cookie),env);
@@ -117,6 +123,7 @@ assert.equal((await manage(db,{...save,rev:1,exempt:false,flags:{"hub.cc":true,"
 assert.equal(await route("cc/"),"passed");
 assert.equal((await deny(req(cookie),env)).status,403);
 assert.equal((await access(req(cookie),env)).open,false);
+assert.equal(await videoAllowed(req(cookie),env),false);   // no report and not enough points
 assert.deepEqual(await discordAccess(db),{goal:80,channels:[],bot:[id],beta:[],next:""});
 raw.prepare("DELETE FROM users WHERE id=?").run(uid);
 assert.equal(raw.prepare("SELECT count(*) n FROM access_rules WHERE uid=?").get(uid).n,0);

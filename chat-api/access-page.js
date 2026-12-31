@@ -1,4 +1,5 @@
 import { access, active } from "./access.js";
+import { guides } from "./video-watch.js";
 const headers = {"content-type":"text/html; charset=utf-8","cache-control":"private, no-store","vary":"Cookie, Authorization","x-content-type-options":"nosniff"};
 export function landing(state) {
   const goal = state.goal ?? 50;
@@ -20,6 +21,7 @@ ${has ? '<strong>'+n+' / '+goal+'</strong> confirmed points<progress aria-label=
 <nav>${state.reason==="login"?'<a class="primary" href="/api/acct/login">Sign in with Discord</a>':""}<a class="primary" href="/client/tests/">Help the sim →</a><a href="/">Check again</a></nav></section>
 ${links ? "<h2>Available to you</h2><nav>"+links+"</nav>" : ""}
 <h2>Free access</h2><nav><a href="/client/download/">Download client or app</a><a href="/wiki/#teambuilder">Team Builder</a><a href="/wiki/#exercising">Exercising Questions</a></nav>
+<h2>Video guides</h2><nav>${guides.map(([id,t])=>'<a href="/v/'+id+'">▶ '+t+'</a>').join("")}</nav>
 ${locked ? '<h2>Locked</h2><div class="locked">'+locked+'</div>' : ''}
 <footer><a href="/legal/">Privacy</a> · <a href="/status/">Service status</a>${has?' <button id="leave">Sign out</button>':""}</footer></main>
 <script src="/hub/free.js"></script></html>`,{headers});

@@ -10,6 +10,8 @@
       }
       return;
     }
+    const video = /^video\/([\w.\-]+)/.exec(key);   // shared video link: guides play there without access
+    if (video) { location.replace("/v/" + video[1]); return; }
     const target = Object.prototype.hasOwnProperty.call(paths,key) && paths[key];
     if (target) location.replace(target[0] === "/" ? target : "/wiki/#"+target);
   }
