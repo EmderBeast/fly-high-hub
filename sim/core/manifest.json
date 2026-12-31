@@ -4,7 +4,7 @@
  "calib": 61,
  "source": {
   "repo": "hfh-cc-simulator",
-  "commit": "f8c5d7c6a1833ae63e03339e26603a6cf543b70e",
+  "commit": "7a3f314a9123e92e70b4cd169508fa0cfad5d17e",
   "dirty": false
  },
  "order": [
@@ -59,8 +59,8 @@
  "news": "changelog.js",
  "files": {
   "engine.js": {
-   "sha256": "ae198a168334ec053825465c28149ce646f2011c90508adfb6288a331890f233",
-   "bytes": 209628
+   "sha256": "225762dffde770cd9a9cf045e1d060f7d9e9e137d87a947436c35b08fe298421",
+   "bytes": 210397
   },
   "kits_base.js": {
    "sha256": "cba47f0bc2afc75b6e0bfe98ce6e20d9d91fa4dc2a9430532cecb5fd657c387c",
@@ -87,8 +87,8 @@
    "bytes": 30391
   },
   "kits_jp2.js": {
-   "sha256": "262f4a0c663d07668d824734b485e471b732bbb085785b070b7547a36363cc6a",
-   "bytes": 30357
+   "sha256": "33b11f1f0154487c381f27c8f47eb4b2c7520a51107b80faae7a289e5b5ff9e9",
+   "bytes": 30875
   },
   "kits_jp3.js": {
    "sha256": "9942bd78737488b32b6aefd093fe72661fcea2cabdace0459d27da166a63e7da",
@@ -143,8 +143,8 @@
    "bytes": 11892
   },
   "changelog.js": {
-   "sha256": "eb0f9097f13ba7296f63b312007dbea23bc2f8ab49f56807d5cf14e3464dbbd3",
-   "bytes": 547997
+   "sha256": "8e3590adc52118575c4a76615abbe4839782dddef1fba85a5635d16ab705a754",
+   "bytes": 548035
   }
  },
  "data": {

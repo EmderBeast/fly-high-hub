@@ -174,8 +174,14 @@ K[5505] = k => {
     k.aura({stat: 'Strength', val: P('R2', 1), who: q => q === p, when: () => sim.isAwakened()});
     k.on('skill', a => { if (a.actor === p && sim.isAwakened()) a.skill.cdLeft = 0; });
   }
-  // rule boR4Debuff (4.63.334, JP captures 66 of 66): at the rally start each player on the court loses one debuff
-  if (k.has('R4')) k.on('turnStart', () => { if (sim.cc.boR4Debuff && p.onCourt && sim.isAwakened()) for (const q of sim.court()) sim.removeRandomDebuff(q, P('R4', 2)); });
+  // rule boR4Debuff (4.63.334): at the rally start each player on the court loses one debuff, on both sides (55055413 our side, 55055414
+  // the opponent; JP captures: the opponent 66 of 66, our side had none on the court). What a team puts on the opponent is a mark on a row
+  // in its own sim (opp.debuffs), what a card puts on its own players is a real debuff; one of the two goes
+  if (k.has('R4')) k.on('turnStart', () => {
+    if (!sim.cc.boR4Debuff || !p.onCourt || !sim.isAwakened()) return;
+    const drop = (S, by) => { const rows = by ? by.oppLoseMark() : [], fr = S && S.court ? S.frontRow() : []; if (S && S.court) for (const q of S.court()) if (!rows.includes(fr.includes(q) ? 'front' : 'back')) S.removeRandomDebuff(q, P('R4', 2)); };
+    drop(sim, sim.other); drop(sim.other, sim);
+  });
   // 4.63.246: the stack comes before the spike and counts for it (55055411 BeforeSelectSkill); before: after the spike
   if (k.has('R4')) k.on('preAction', a => { if (a.actor === p && isSpike(a) && sim.isAwakened()) sim.addPB(p, 'boR4', P('R4', 0), {filter: isSpike, ref: 'Power', max: P('R4', 1) / P('R4', 0)}); });
 };

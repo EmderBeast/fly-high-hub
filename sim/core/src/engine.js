@@ -394,7 +394,7 @@ HFH.defaultCC = () => ({
   freeForm8: true,            // 4.63.334: a received free ball counts for skills that react to every receive: Kita (SSR) S3/R2 310 of 310, Komori (UR) S3 70 of 70, Sugawara (After-School) S1 50 of 51, Kuroo (Fireworks Festival) S3 18 of 19, Sakusa (UR) S1 14 of 14 (Global CC captures)
   oiS1All: true,              // 4.63.334: Oikawa (UR) S1 gives [Attack Tempo] for every critical touch of our side, not only for spikes (about 200 cases, Global)
   boR2Start: true,            // 4.63.334: Bokuto (School Festival) R2 goes to the players on the court when the awakening starts, on both sides (JP, 16 of 16)
-  boR4Debuff: true,           // 4.63.334: Bokuto (School Festival) R4 takes one debuff from each player on the court at the rally start (JP, 66 of 66)
+  boR4Debuff: true,           // 4.63.334: Bokuto (School Festival) R4 takes one debuff from each player on the court at the rally start, on both sides (JP, 66 of 66 opponents)
   kmR2Court: true,            // 4.63.334: Kenma (Term-End) R2 Spirit ends for the whole team when he leaves the court (captures, 5 of 5)
   teStay: true,               // 4.63.330, bond 1215 Term-End: the PERFECT-receive stacks (team buffs 111215121/122, max 5) stay after Kenma or Lev has left the court. Game table only (the user 31.12.2026), no capture of such a sub yet
   leR2Stay: true,             // Lev (Term-End) R2: the Basic Stats of the first [Scoring Ace] stay after Lev has left the court (31 of 31 rallies)
@@ -1366,6 +1366,14 @@ class Sim {
   awakenBlockTouch(a) { if (a && a.awakeTouch) { a.awakeTouch = false; if (this.awakening > 0 && !this.permanentAwakening) { this.awakening--; if (this.awakening === 0) this.emit('awakenEnd', {}); } } }
   exitAwakening() { if (this.awakening > 0 || this.permanentAwakening) { this.awakening = 0; this.permanentAwakening = false; this.emit('awakenEnd', {}); } }
   oppDebuff(row, key, nc) { this.opp.debuffs = this.opp.debuffs.filter(d => d.key !== key); this.opp.debuffs.push({row, key, nc, from: this.curSrc}); }
+  // one mark less for each opponent (rule boR4Debuff): the marks hang on a row, so each row loses one at random; a mark on both rows
+  // stays on the other row. Gives back the rows that lost one.
+  oppLoseMark() {
+    const L = this.opp.debuffs, hit = new Map(), rows = [];
+    for (const row of ['front', 'back']) { const c = L.filter(d => d.row === row || d.row === 'all'); if (!c.length) continue; const d = c.length > 1 ? this.pick(c) : c[0]; hit.set(d, (hit.get(d) || []).concat(row)); rows.push(row); }
+    if (rows.length) this.opp.debuffs = L.filter(d => { const h = hit.get(d); if (!h) return true; if (d.row !== 'all' || h.length > 1) return false; d.row = h[0] === 'front' ? 'back' : 'front'; return true; });
+    return rows;
+  }
   oppHasDebuff(row) { return this.opp.debuffs.some(d => d.row === row || d.row === 'all' || (row === 'any')); }
   // ------------- net crossing
   nc() {
