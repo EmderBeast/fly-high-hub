@@ -513,4 +513,18 @@ ok((await call(client, U, { headers: asUser(A), body: { op: "claim", mh: uf.mh, 
   ok(got.credited.some((c) => c.k === "b1215") && (await again()).j.added === 0, "Neulesen: gibt die Punkte, ein zweites Mal ändert nichts");
   ok((await call(bot, UB, { body: { op: "rescan", id: w.id, scan: sc } })).s === 401, "Neulesen nur für den Bot");
 }
+{ // 31.12.2026: guide.json, die Hilfe der Handy-App: zu jedem Test Karte, Text und Position, nichts Unausgefülltes
+  const G = JSON.parse(fs.readFileSync(new URL("../../client/tests/guide.json", import.meta.url), "utf8")), miss = [], raw = [];
+  for (const it of LIST.items) {
+    const head = it.k.split(":")[0], t = head[0] === "b" ? G.bonds[head.slice(1)] : it.t === "m" ? G.mems[head.slice(1)] : it.p ? G.parts[`${it.c}:${it.p}`] : it.mem ? G.mems[it.mem] : null;
+    if (!t || !t[t === G.mems[it.mem || head.slice(1)] ? 2 : 1]) miss.push(it.k); else if (t.some((x) => /\{\d+\}|\[LV/i.test(x || ""))) raw.push(it.k);
+    for (const c of it.cs || (it.c && it.t !== "m" ? [it.c] : [])) if (!G.cards[c]) miss.push("card " + c);
+  }
+  ok(!miss.length, "Hilfe: zu jedem Test gibt es Text und Karte: " + miss.slice(0, 5));
+  ok(!raw.length, "Hilfe: keine Platzhalter mehr im Text: " + raw.slice(0, 5));
+  ok(Object.values(G.cards).every((c) => ["WS", "MB", "OP", "S", "Li"].includes(c[1])), "Hilfe: jede Karte hat eine Position");
+  const who = (c) => G.cards[c][0].split(" (")[0];
+  ok(Object.entries(G.when).every(([k, w]) => (w.court || []).every((c) => who(c) !== who(/^c(\d+)/.exec(k)[1]))), "Hilfe: wer dazu aufs Feld soll, ist nie dieselbe Figur wie die Testkarte");
+  ok(Object.keys(G.when).every((k) => LIST.items.some((i) => i.k === k)) && G.own[2] === "230005", "Hilfe: Bedingungen gehören zu Tests, Memory-Nummern sind da");
+}
 console.log(fails ? `${fails} FEHLER` : "alles ok"); process.exit(fails ? 1 : 0);

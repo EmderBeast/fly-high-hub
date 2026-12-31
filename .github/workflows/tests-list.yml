@@ -4,7 +4,7 @@ name: Sim test list
 on:
   push:
     branches: [main]
-    paths: [wiki/lib/hfh-data.js, wiki/lib/herkunft.js, wiki/lib/release.js, "tools/tests/**", client/tests/scan.cjs, functions/api/client/tests.js, functions/api/bot/tests.js]
+    paths: [wiki/lib/hfh-data.js, wiki/lib/herkunft.js, wiki/lib/release.js, wiki/lib/tr-game.js, "tools/tests/**", client/tests/scan.cjs, functions/api/client/tests.js, functions/api/bot/tests.js]
   workflow_dispatch:
 permissions:
   contents: write
@@ -31,13 +31,13 @@ jobs:
         run: node tools/tests/test.mjs
       - name: Speichern
         run: |
-          git add client/tests/list.json
+          git add client/tests/list.json client/tests/guide.json
           if git diff --cached --quiet; then echo "nichts geändert"; exit 0; fi
           git -c user.name="github-actions[bot]" -c user.email="41898099+github-actions[bot]@users.noreply.github.com" commit -q -m "Testliste neu gebaut"
           for i in 1 2 3; do
             git push && exit 0
             git fetch -q origin main && git reset -q --hard origin/main
-            node tools/tests/build.cjs && git add client/tests/list.json
+            node tools/tests/build.cjs && git add client/tests/list.json client/tests/guide.json
             if git diff --cached --quiet; then echo "nichts mehr zu tun"; exit 0; fi
             git -c user.name="github-actions[bot]" -c user.email="41898099+github-actions[bot]@users.noreply.github.com" commit -q -m "Testliste neu gebaut"
             sleep 5
