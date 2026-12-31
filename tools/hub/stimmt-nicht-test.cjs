@@ -281,7 +281,7 @@ const sprachen = async (b, vp, sprache) => {
   await new Promise(f => server.listen(0, "127.0.0.1", f)); BASE = `http://127.0.0.1:${server.address().port}`; const b = await chromium.launch();
   try {
     const halb = Math.ceil(SEITEN.length / 2);
-    await Promise.all([seiten(b, PC, SEITEN.slice(0, halb)), seiten(b, HANDY, SEITEN.slice(0, halb)), maus(b), ohneNetz(b), fehler(b), zweiteAdresse(b), vorschau(b)]);
+    await Promise.all([seiten(b, PC, SEITEN.slice(0, halb)), seiten(b, HANDY, SEITEN.slice(0, halb)), maus(b), ohneNetz(b), fehler(b).then(() => vorschau(b)), zweiteAdresse(b)]);   // nacheinander: beide kopieren, und der Browser hat nur eine Zwischenablage
     await Promise.all([seiten(b, PC, SEITEN.slice(halb)), seiten(b, HANDY, SEITEN.slice(halb)), tastatur(b), handy(b)]);
     await Promise.all([sprachen(b, HANDY, "de"), sprachen(b, HANDY, "fr"), sprachen(b, { width: 360, height: 640 }, "es"), sprachen(b, { width: 1920, height: 1080 }, "pt"), sprachen(b, { width: 2560, height: 1440 }, "de")]);
   } catch (e) { bad++; console.error(e); }

@@ -1,9 +1,17 @@
 /* Balance changes of the Japanese update of 26.11.2026 to cards, memories and bonds that existed before (from the JP game
    tables before/after the update; Global 1.1.9 still has the old values unless noted). The values elsewhere in the wiki stay
-   on the Global state; these rows are shown as a note in the article. Row: [slot, German, English]. spec = specialties added. */
+   on the Global state; these rows are shown as a note in the article. Row: [slot, German, English, date if it is from a later update]. spec = specialties added. */
 window.HFH_JPCHG = {
   date: "2026-11-26",
   chars: {
+    6101: { rows: [
+      ["S4, R4", "Wirft ein Mitspieler ein Block-Ultimate, wird die Abklingzeit von RAPIDLY IMPROVING BLOCK jetzt nur noch zurückgesetzt, wie der Text sagt. Vorher senkte die Spieltabelle ihre maximale Abklingzeit für den Rest des Matches, wodurch auch die +100 % Spirit aus Resonanz IV dauerhaft an waren. Diese +100 % gibt es jetzt nur noch, wenn etwas anderes die maximale Abklingzeit ändert.", "When a teammate casts a Block Ultimate, the cooldown of RAPIDLY IMPROVING BLOCK is now only reset, as the text says. Before, the game tables lowered its maximum cooldown for the rest of the match, which also kept the +100% Spirit of Resonance IV on for good. Now that +100% only applies if something else changes the maximum cooldown.", "2026-12-31"]] },
+    5402: { rows: [
+      ["R4", "Kommt Koganegawa in die vordere Reihe, sinkt die laufende Abklingzeit von HIGH WALL einmal um 8 Netzüberquerungen. Laut Spieltabelle jetzt bei jedem neuen Eintritt und ohne Ausdauerkosten, vorher vermutlich nur einmal pro Match. Noch nicht in einem Match nachgeprüft.", "When Koganegawa moves into the front row, the running cooldown of HIGH WALL drops once by 8 net crossings. By the game tables this now happens every time he moves to the front and costs no Stamina; before, it apparently worked only once per match. Not yet checked in a match.", "2026-12-31"]] },
+    5506: { rows: [
+      ["S3", "Nur Anzeige: Das Effekt-Fenster zeigt jetzt, wenn ADAPTIVE SPIKE in die Abklingzeit geht. Im Match ändert sich nichts.", "Display only: the effect window now shows when ADAPTIVE SPIKE goes on cooldown. Nothing changes in the match.", "2026-12-31"]] },
+    5702: { rows: [
+      ["S2", "Nur Anzeige: Das Effekt-Fenster zeigt jetzt, wenn FOLLOW-UP SPIKE in die Abklingzeit geht. Im Match ändert sich nichts.", "Display only: the effect window now shows when FOLLOW-UP SPIKE goes on cooldown. Nothing changes in the match.", "2026-12-31"]] },
     5304: { spec: ["Power"], rows: [
       ["", "Zusätzliche Spezialität: Kraftangriff (vorher nur Annahme).", "Additional specialty: Power (before: Receive only)."]] },
     5902: { spec: ["Power"], rows: [
@@ -38,7 +46,9 @@ window.HFH_JPCHG = {
       ["Training", "Vier Trainingsstufen geben +280 statt +250 auf einen Grundwert.", "Four training steps give +280 instead of +250 to a base stat."]] },
     5305: { rows: [["R2", "Obergrenze des Schmetter-Bonus in den Daten 100000 % → 1000 % (wie im Text).", "Cap of the spike bonus in the data 100000% → 1000% (as in the text)."]] },
     5103: { rows: [["Training", "Vier Trainingsstufen geben +280 statt +250 auf einen Grundwert.", "Four training steps give +280 instead of +250 to a base stat."]] },
-    5602: { rows: [["Training", "Vier Trainingsstufen geben +280 statt +250 auf einen Grundwert.", "Four training steps give +280 instead of +250 to a base stat."]] }
+    5602: { rows: [
+      ["R2", "Tabellenfehler behoben: Ein Teil der Senkung der Abklingzeit von PRECISELY GUIDED SET (−1 Netzüberquerung) zeigte auf das falsche Ziel. In unseren Japan-Matches kam die −1 schon vorher an.", "Table fix: one part of the cooldown cut on PRECISELY GUIDED SET (−1 net crossing) pointed at the wrong target. In our Japan matches the −1 already applied before.", "2026-12-31"],
+      ["Training", "Vier Trainingsstufen geben +280 statt +250 auf einen Grundwert.", "Four training steps give +280 instead of +250 to a base stat."]] }
   },
   mems: {
     226102: [["", "Angezeigte Aufschlag-Kraft bei Kritisch: 80/110/140/170/200 % → 90/105/120/135/150 %. Die Wirkung war schon vorher so, nur der Text war falsch.", "Displayed serve power on Critical: 80/110/140/170/200% → 90/105/120/135/150%. The effect already was like this, only the text was wrong."]],
@@ -77,12 +87,13 @@ window.HFH_JPCHG.params = {
   const JPP = JPC.params || { chars: {}, mems: {}, bonds: {} };
   let jpReg = false; try { jpReg = localStorage.getItem("hfhwiki:reg") === "jp"; } catch (e) {}
   const jpL = () => ((typeof S !== "undefined" && S.lang) || "de") === "de" ? 0 : 1;
-  const jpDate = () => { const p = String(JPC.date || "").split("-"); return p.length === 3 ? p[2] + "." + p[1] + "." + p[0] : ""; };
-  const jpTitle = () => "🇯🇵 " + (jpL() ? "Changes in Japan (" + jpDate() + ")" : "Änderungen in Japan (" + jpDate() + ")");
+  const jpDate = (d) => { const p = String(d || JPC.date || "").split("-"); return p.length === 3 ? p[2] + "." + p[1] + "." + p[0] : ""; };
+  const jpDays = (rows) => [...new Set((rows || []).map((r) => r[3] || JPC.date))].sort();   // je Zeile: aus welchem Update
+  const jpTitle = (rows) => { const d = jpDays(rows).map(jpDate).join(", ") || jpDate(); return "🇯🇵 " + (jpL() ? "Changes in Japan (" + d + ")" : "Änderungen in Japan (" + d + ")"); };
   const jpP = (kind, id, slot, params) => (jpReg && JPP[kind] && JPP[kind][id] && JPP[kind][id][slot]) || params;
   const jpSwitch = (kind, id) => !(JPP[kind] && JPP[kind][id]) ? "" : `<div class="skh" style="margin-bottom:8px"><span style="font-weight:700">${jpL() ? "Values on this page" : "Werte auf dieser Seite"}</span><span class="lvls">
       <button type="button" class="${jpReg ? "" : "on"}" data-wreg="gl">🌍 Global</button><button type="button" class="${jpReg ? "on" : ""}" data-wreg="jp">🇯🇵 Japan</button></span></div>`;
-  const jpSec = (rows, kind, id) => !rows || !rows.length ? "" : `${jpSwitch(kind, id)}<table class="wk-tbl">${rows.map((r) => `<tr>${rows.some((x) => x[0]) ? `<td class="nw"><b>${r[0] || ""}</b></td>` : ""}<td>${r[1 + jpL()]}</td></tr>`).join("")}</table>
+  const jpSec = (rows, kind, id) => !rows || !rows.length ? "" : `${jpSwitch(kind, id)}<table class="wk-tbl">${rows.map((r) => `<tr>${rows.some((x) => x[0]) ? `<td class="nw"><b>${r[0] || ""}</b></td>` : ""}<td>${r[1 + jpL()]}${jpDays(rows).length > 1 ? ` <span class="hint2">(${jpDate(r[3])})</span>` : ""}</td></tr>`).join("")}</table>
     <p class="hint" style="margin-top:6px">${jpL() ? "From the Japanese game files. Global does not have this change yet unless noted." : "Aus den japanischen Spieldateien. Global hat diese Änderung noch nicht, außer wo es dabeisteht."} ${
       JPP[kind] && JPP[kind][id] ? (jpReg ? (jpL() ? "The skill texts below show the values of Japan." : "Die Skilltexte unten zeigen gerade die Werte von Japan.") : (jpL() ? "The skill texts below show the Global values; switch above to see Japan." : "Die Skilltexte unten zeigen die Global-Werte; oben auf Japan umschalten."))
         : (jpL() ? "The texts on this page are unchanged." : "Die Texte auf dieser Seite sind dadurch nicht anders.")}</p>`;
@@ -429,9 +440,9 @@ window.HFH_JPCHG.params = {
     const pic = `<div class="pcard3 wk-pc"><img class="pc-bg" src="${ui("card_" + c.rarity)}" alt=""><img class="pc-img" src="${img.photo(c.id)}" alt="">
       <span class="pc-spec">${c.specialty.map((sp) => specIc(sp, "pc-sp")).join("")}</span>${posIc(c.pos, "pc-pos")}<span class="pc-name">${esc(n)}${v ? `<small>(${esc(v)})</small>` : ""}</span></div>`;
     return { title: n, sub: v, top: S ? S.box(c.id) : "", crumb: [["players", t.players]], lead: t.leadP(esc(cName(c)), c.rarity, esc(posN(c.pos)), sLink(c.school), c.specialty.map((s) => esc(specN(s))).join(", ")),
-      secs: [["vid", "Video", evVid("player:" + c.id)], ["jpchg", jpTitle(), jpSec((JPC.chars[c.id] || {}).rows, "chars", c.id)], ["skills", t.skills, skills], ["res", t.res, res], ["dep", t.depBonds, depH], ["src", srT().sec, srcPlayerSec(c)], ["coll", t.collBonds, collH], ["stats", t.stats, stats], ["ban", t.banHist, bansH], ["ver", t.versions, vers.length ? heads(vers) : ""], ["mates", t.mates, heads(mates)]],
+      secs: [["vid", "Video", evVid("player:" + c.id)], ["jpchg", jpTitle((JPC.chars[c.id] || {}).rows), jpSec((JPC.chars[c.id] || {}).rows, "chars", c.id)], ["skills", t.skills, skills], ["res", t.res, res], ["dep", t.depBonds, depH], ["src", srT().sec, srcPlayerSec(c)], ["coll", t.collBonds, collH], ["stats", t.stats, stats], ["ban", t.banHist, bansH], ["ver", t.versions, vers.length ? heads(vers) : ""], ["mates", t.mates, heads(mates)]],
       box: ibox(cName(c), pic, [...(S ? S.zeilen(c.id) : []), [t.rarity, `${orb(c.rarity, "orb-s")} ${c.rarity}`], [t.position, `${posIc(c.pos, "ti")} ${esc(posN(c.pos))}`], [t.school, sLink(c.school)],
-        [t.specialty, c.specialty.map((s) => `<span class="wk-ic">${specIc(s, "ti")} ${esc(specN(s))}</span>`).join("") + ((JPC.chars[c.id] || {}).spec || []).filter((s) => !c.specialty.includes(s)).map((s) => `<span class="wk-ic" title="${esc(jpTitle())}">${specIc(s, "ti")} ${esc(specN(s))} 🇯🇵</span>`).join("")], [t.variant, v ? esc(v) : ""], ...(RELC[c.id] ? [["🇯🇵 " + t.jp, relDateCell(RELC[c.id], "jp")], ["🌍 " + t.gl, relDateCell(RELC[c.id], "gl")]] : [[t.firstBan, first ? fmtD(first) : ""]]),
+        [t.specialty, c.specialty.map((s) => `<span class="wk-ic">${specIc(s, "ti")} ${esc(specN(s))}</span>`).join("") + ((JPC.chars[c.id] || {}).spec || []).filter((s) => !c.specialty.includes(s)).map((s) => `<span class="wk-ic" title="${esc(jpTitle((JPC.chars[c.id] || {}).rows))}">${specIc(s, "ti")} ${esc(specN(s))} 🇯🇵</span>`).join("")], [t.variant, v ? esc(v) : ""], ...(RELC[c.id] ? [["🇯🇵 " + t.jp, relDateCell(RELC[c.id], "jp")], ["🌍 " + t.gl, relDateCell(RELC[c.id], "gl")]] : [[t.firstBan, first ? fmtD(first) : ""]]),
         [t.depBonds, dep.length ? String(dep.length) : ""], [t.id, String(c.id)]],
         `<a class="h-btn" href="/#me/compare/${c.id}" target="_top"><span aria-hidden="true">⚖️</span> ${t.cmpGo}</a>`) };   // „Zwei Karten vergleichen“ (me/vergleich.js), diese Karte ist schon gewählt
   }
@@ -592,6 +603,7 @@ window.HFH_JPCHG.params = {
   // Neuigkeiten nur für die Startseite. Was in der Liste darüber dazukommt, schickt der Bot von selbst nach Discord (#hub-updates), das hier nicht
   // Die Startseite zeigt die neuesten fünf: Ältere hier herausnehmen, sie laden sonst nur mit
   const NEWS_SITE = [
+    ["2026-12-31", { de: "Japan-Update 31.12.: Neues bei Tsukishima (Halloween), Koganegawa (Sports Festival) und Atsumu (Winter Break), Details auf ihren Seiten. Die Abklingzeiten sind nicht kürzer geworden, das ist fast nur Anzeige", en: "Japan update 31 December: changes for Tsukishima (Halloween), Koganegawa (Sports Festival) and Atsumu (Winter Break), details on their pages. Cooldowns did not get shorter, that is almost all display only", es: "Japón 31.12: cambian Tsukishima (Halloween), Koganegawa (Sports Festival) y Atsumu (Winter Break). Los enfriamientos no son más cortos", fr: "Japon 31.12 : Tsukishima (Halloween), Koganegawa (Sports Festival) et Atsumu (Winter Break) changent. Les recharges ne sont pas plus courtes", pt: "Japão 31.12: mudam Tsukishima (Halloween), Koganegawa (Sports Festival) e Atsumu (Winter Break). As recargas não ficaram mais curtas" }],
     ["2026-12-25", { de: "Die Suche antwortet jetzt direkt: Tipp „Pity“, „Resonanz“ oder „Wie viele Kopien für R4?“ ein, und die Antwort steht gleich oben, belegt aus den Spieltabellen",
       en: "The search now answers directly: type “pity”, “resonance” or “how many copies for R4”, and the answer is right at the top, taken from the game tables",
       es: "La búsqueda ahora responde directamente (en inglés): escribe “pity”, “resonance” o “how many copies for R4”",
@@ -612,21 +624,6 @@ window.HFH_JPCHG.params = {
       es: "La búsqueda de equipos en “For you” ahora también sirve para Peak: arma un ataque y una defensa con tus cartas y muestra cuántas veces ganan contra equipos fáciles y muy fuertes. En cinco cuentas de ejemplo (Global) la tasa de victorias subió de media del 45 % al 63 %",
       fr: "La recherche d’équipe sur « For you » couvre maintenant aussi Peak : elle compose une attaque et une défense avec tes cartes et montre leur taux de victoire contre des équipes faciles à très fortes. Sur cinq comptes d’exemple (Global), il passe en moyenne de 45 à 63 %",
       pt: "A busca de times em “For you” agora também vale para o Peak: ela monta um ataque e uma defesa com as suas cartas e mostra quantas vezes vencem times fáceis até muito fortes. Em cinco contas de exemplo (Global) a taxa de vitória subiu em média de 45% para 63%" }],
-    ["2026-12-25", { de: "Neuer Knopf „Nur meine“ in den Tierlisten für Club Contest und Peak, bei „Bestes Team je Spieler“, Potentials und Resonanz: Die Liste zeigt dann nur noch deine Karten",
-      en: "New “Only mine” button in the Club Contest and Peak tier lists, best team per player, potentials and resonance: the list then shows only your cards",
-      es: "Nuevo botón «Solo las mías» en las tier lists de Club Contest y Peak, el mejor equipo por jugador, los potenciales y la resonancia: la lista muestra solo tus cartas",
-      fr: "Nouveau bouton « Seulement les miennes » dans les tier lists Club Contest et Peak, la meilleure équipe par joueur, les potentiels et la résonance : la liste n’affiche que tes cartes",
-      pt: "Novo botão “Só as minhas” nas tier lists de Club Contest e Peak, no melhor time por jogador, nos potenciais e na ressonância: a lista mostra só as suas cartas" }],
-    ["2026-12-25", { de: "Neu hier? „Für dich“ fragt jetzt nur noch zwei Dinge: Club Contest oder Peak, und welche Karten du hast. Dann sucht die Seite von selbst dein bestes Team",
-      en: "New here? “For you” now asks just two things: Club Contest or Peak, and which cards you have. Then the page finds your best team by itself",
-      es: "¿Eres nuevo? “For you” ahora solo pregunta dos cosas: Club Contest o Peak, y qué cartas tienes. Después la página busca sola tu mejor equipo",
-      fr: "Nouveau ici ? « For you » ne pose plus que deux questions : Club Contest ou Peak, et quelles cartes tu as. Ensuite, la page cherche toute seule ta meilleure équipe",
-      pt: "Novo por aqui? “For you” agora só faz duas perguntas: Club Contest ou Peak, e quais cartas você tem. Depois a página acha sozinha o seu melhor time" }],
-    ["2026-12-25", { de: "Neu auf „Für dich“: Die Teamsuche stellt aus deinen eigenen Karten viele Club-Contest-Teams auf, spielt sie im Simulator und zeigt das beste, mit Wechseln und Gründen. Bei fünf Beispielkonten (Global) kamen im Schnitt gut 60 % mehr Punkte heraus als mit dem Team aus der Liste",
-      en: "New on “For you”: the team search builds many Club Contest teams from your own cards, plays them in the simulator and shows the best one, with subs and reasons. For five sample accounts (Global) it scored a good 60% more on average than the team from the list",
-      es: "Nuevo en “For you”: la búsqueda de equipos arma muchos equipos de Club Contest con tus propias cartas, los juega en el simulador y muestra el mejor, con cambios y motivos. En cinco cuentas de ejemplo (Global) logró de media más de un 60 % más de puntos que el equipo de la lista",
-      fr: "Nouveau sur « For you » : la recherche compose beaucoup d’équipes de Club Contest avec tes propres cartes, les joue dans le simulateur et montre la meilleure, avec les changements et les raisons. Sur cinq comptes d’exemple (Global), elle marque en moyenne plus de 60 % de points de plus que l’équipe de la liste",
-      pt: "Novo em “For you”: a busca monta muitos times de Club Contest com as suas próprias cartas, joga todos no simulador e mostra o melhor, com trocas e motivos. Em cinco contas de exemplo (Global) ela fez em média mais de 60% a mais de pontos do que o time da lista" }],
   ];
   // Übersetzungen der News (ES/FR/PT), Schlüssel = englischer Text. Fehlt einer, wird Englisch gezeigt.
   const HUBNEWS_TR = {

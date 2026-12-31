@@ -85,8 +85,10 @@ const check = (ok, what) => { if (!ok) { bad++; console.log('FAIL ' + what); } }
     await p.emulateMedia({ reducedMotion: 'reduce' }); await p.waitForTimeout(300);
     check(await p.evaluate(() => document.querySelector('#hlp .spr').hidden && !document.getElementById('hlp').getAnimations({ subtree: true }).length), `${w}: still moving with reduced motion`);
     await p.emulateMedia({ reducedMotion: 'no-preference' });
+    // Erst neu laden, wenn hub/handy.js den Verlaufseintrag des Fensters weggeräumt hat (80 ms nach dem Klick): history.go() bricht ein Neuladen ab, das noch auf die Seite wartet
     // Ausblenden bleibt nach dem Neuladen, ⚙️ Anpassen holt die Figur zurück
-    await p.evaluate(() => HFHHelper.open()); await p.click('[data-act=off]'); await p.reload(); await da();
+    await p.evaluate(() => HFHHelper.open()); await p.click('[data-act=off]');
+    await p.waitForFunction(() => !(history.state || {}).fenster); await p.waitForTimeout(300); await p.reload(); await da();
     check(await p.locator('#hlp').isHidden(), `${w}: hidden after reload`);
     if (w < 700) { await p.click('#menuBtn'); await p.click('#side .prefOpen'); } else await p.click('#prefBtn');
     await p.click('#prefs [data-hlp="0"]'); await p.click('#prefs .pclose');

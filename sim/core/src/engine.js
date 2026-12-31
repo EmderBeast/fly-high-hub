@@ -197,7 +197,7 @@ HFH.COUNTERS = {receive: 'quick', quick: 'block', block: 'power', power: 'receiv
 //   rotateAll, sfBondNext, wsBondStay, m215201Left, yaEffOpp (with oppUlts), bbBondOne, pcInspStay, leR2Stay. Eleven second halves of memories:
 //   m235801Set, m221311Ult, m235902Str, m231201Tempo, m245101Two, m235003Pers, m235202Fire, m232707Low, m222606Wall, m215304Next,
 //   m225305Debuff. m241303Quick stays off, it is only in the game table. What each one says stands at its switch in HFH.defaultCC.
-HFH.CALIB = 57;
+HFH.CALIB = 60;
 HFH.RALLY_BREAK_OLD = 8.85; // the pause up to 4.63.317 (fast device, the PC of the old captures)
 HFH.calibCC = () => ({
   time: {touch: 1.24, skill: 0, ult: 0, rallyBreak: 10.6, breakSpread: 4, start: 5.5, oppBlock: true, lastDig: true},
@@ -338,7 +338,8 @@ HFH.defaultCC = () => ({
   shMorCourt: true,           // 'table' (4.63.292): as the table, 600 also from the bench, both kept for the set after he leaves. 4.63.286: Shirabu BB S3 morale parts (+Strength from 600 / 1200 gathered morale) only count while he stands on the court and are lost when he leaves it (the user 09.12.2026, game; data 52053131/151 -> 171/172/161/162 with ComeOnPlayer); false: also from the bench (bench path 52053181), up to 4.63.285
   shBaseCourt: false,         // 4.63.290: true = Shirabu BB S3 base part (+Strength for everyone) only while he stands on the court (one player's statement); false (default, the user 09.12.2026): stays with the teammates for the set after his sub, as in the data (set duration, removal only at an awakening start with him on court) and a player's test ("works from the bench, only the base, it doesn't scale")
   shR4Bench: true,            // 4.63.286: Shirabu BB R4 +Strength/+Spirit after his S3 ends an awakening only ends at an awakening that starts while he is on the court (game data 52055431 with ComeOnPlayer; the user 09.12.2026: as the table); false: ends at the next awakening wherever he is, up to 4.63.285
-  shR4From: 2,                // 4.63.296: from which resonance step Shirabu BB's R4 exit buff (+40 % Strength/Spirit when his S3 ends the awakening, AfterSkill 52055421 of 52053121) works. 2 (default): from R2, Garena changed it on 12.12.2026 (the user: before it came from R1, now from R2); 1: every step, as Garena up to 11.12.2026 (a player's screenshot at skills 1/1/1/1) and the sim 4.63.286-295; 4: only from R4, as the table (SkillResonanceNumber >= 10). Below R4 it is never removed (52055431 is in the R4 step)
+  shR4From: 1,                // 4.63.332: from which resonance step Shirabu BB's R4 exit buff (+40 % Strength/Spirit when his S3 ends the awakening, AfterSkill 52055421 of 52053121) works. 1 (default): every step, two Global CC captures of 29.12.2026 with him at skill level sum 4 (R1) show it on all six players on court (the user, 31.12.2026; Japan has no capture, the same rule); 2: from R2, the sim 4.63.296-331 after a report of 12.12.2026; 4: only from R4, as the table (SkillResonanceNumber >= 10). Below R4 it is never removed (52055431 is in the R4 step)
+  auR4From: 1,                // 4.63.333: from which resonance step Atsumu's (UR, 2707) first R4 part works: +3 % Set for every stack of [Precision] in his set (buff 27075414, BeforeSkill of the S3 part 27073141). 1 (default): every step, one Global capture (friendly match, skill level sum 4 = R1) shows it twice (the user, 31.12.2026; Japan has no capture, the same rule); 4: only from R4, as the text and the table's SkillResonanceNumber >= 10 (up to 4.63.332). The 5 new stacks (27075411/412) have their own trigger and stay at R4
   shR2R4: true,               // 4.63.286: Shirabu BB +100 % own Strength from 600 morale (R4 text) already at R2: game data resonance step 5205502 (R2) holds 52055411 (the user 09.12.2026: the game gives it at R2); false: only from R4, up to 4.63.285
   // 4.63.292 (the user 09.12.2026: "genau aus den Tabellen"): strict-table variants of rules that follow the game text, a capture or the
   // user. Off up to 4.63.291. 4.63.292 (the user 09.12.2026 "ok"): koS3Bench 'cd', koS1Keep, aoR2Table, fuS3Table on (Global and JP
@@ -375,7 +376,8 @@ HFH.defaultCC = () => ({
                               // skill 112131111 has no ComeOnPlayer condition; off: only while Korai and Hirugami are both on the court
   m215201Left: true,          // memory 215201 (Bokuto Blazing Beach): the extra {3} % ATK Technique only while the awakening has at least {2} ball
                               // touches left after this one (skill text; 45 of 45 with 6 or more, 0 of 5 with fewer); off: all awakening long
-  m215201Perm: true,          // the same memory in the lasting awakening of Bokuto (School Festival), which counts no touches: no capture yet
+  m215201Perm: false,         // the same memory in the lasting awakening of Bokuto (School Festival), which counts no touches. Off = the extra {3} %
+                              // does not work there: an assumption of the user (31.12.2026), no capture yet
   yaEffOpp: true,             // Yamaguchi (Halloween) S1: the Ults of the OPPONENT give [Effort] too while he is on the bench ("a player on either
                               // side", 10 of 10 in JP captures). The Club Contest boss casts oppUlts Ults in rally 1, 2, ... (Club Contest captures)
   oppUlts: [3.15, 1.36, 2.58, 1.69, 1.8, 1.45, 0.25, 0.02],
@@ -715,6 +717,12 @@ HFH.migrateCC = cc => {
   delete cc.subBehindLiberoOtherRole; delete cc.subBehindLibero;
   // CALIB 57 (4.63.330): the Term-End stacks stay after a member has left the court
   if (v < 57) cc.teStay = true;
+  // CALIB 58 (4.63.331): memory 215201 gives no extra ATK Technique in the lasting awakening until a capture shows it
+  if (v < 58) cc.m215201Perm = false;
+  // CALIB 59 (4.63.332): Shirabu BB's exit buff from R1 again (captures of 29.12.2026). A step set by hand (4) stays
+  if (v < 59 && cc.shR4From === 2) cc.shR4From = 1;
+  // CALIB 60 (4.63.333): Atsumu's (UR) +3 % Set per [Precision] from R1 (one Global capture)
+  if (v < 60) cc.auR4From = 1;
   cc.calib = HFH.CALIB;
   return cc;
 };

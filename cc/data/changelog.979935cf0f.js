@@ -1,5 +1,14 @@
 /* CC-Sim: „Was ist neu“ (HFH.CHANGELOG), von tools/cc-schlank.py aus cc/index.html ausgelagert. Nicht von Hand ändern. */
 HFH.CHANGELOG = [
+  {v: '4.63.333', date: '31.12.2026',
+    de: ["Atsumu (UR) R4: Das zusätzliche Set je [Precision] (+3 %) gilt jetzt schon ab R1 statt ab R4. Beleg: ein Global-Mitschnitt, in dem ein Atsumu mit R1 es zweimal bekam. Für Japan gibt es noch keinen Mitschnitt, dort gilt dieselbe Regel. Die 5 neuen Stapel nach dem Zuspiel gibt es weiter erst ab R4."],
+    en: ["Atsumu (UR) R4: the extra Set for each [Precision] (+3%) now works from R1 instead of R4. Proof: one Global capture in which an R1 Atsumu got it twice. There is no capture for Japan yet, the same rule applies there. The 5 new stacks after his set still need R4."]},
+  {v: '4.63.332', date: '31.12.2026',
+    de: ["Shirabu (Blazing Beach) R4: Der Bonus nach dem Awakening (+40 % Strength und Spirit für alle) gilt jetzt schon ab R1 statt ab R2. Beleg: zwei Global-Mitschnitte vom 29.12.2026, in denen ihn alle 6 Feldspieler mit einem R1-Shirabu bekamen. Für Japan gibt es noch keinen Mitschnitt, dort gilt dieselbe Regel."],
+    en: ["Shirabu (Blazing Beach) R4: the bonus after the awakening (+40% Strength and Spirit for everyone) now works from R1 instead of R2. Proof: two Global captures of 29.12.2026 in which all 6 players on court got it with an R1 Shirabu. There is no capture for Japan yet, the same rule applies there."]},
+  {v: '4.63.331', date: '31.12.2026',
+    de: ["Memory von Bokuto (Blazing Beach) auf Bokuto (School Festival): Der Zusatz „+20 % ATK Technique, wenn das Awakening noch mindestens 6 Ballkontakte dauert“ zählt dort vorerst nicht. Sein Dauer-Awakening hat keinen Zähler. Das ist eine Annahme, ein Mitschnitt fehlt noch. Das gilt auch für Mitspieler mit dieser Memory, solange sein Dauer-Awakening läuft. In allen anderen Teams bleibt sie wie bisher."],
+    en: ["Memory of Bokuto (Blazing Beach) on Bokuto (School Festival): the extra \"+20% ATK Technique while the awakening lasts at least 6 more ball touches\" does not count there for now. His lasting awakening has no counter. This is an assumption, a capture is still missing. This also applies to teammates with this memory while his lasting awakening is on. In every other team it works as before."]},
   {v: '4.63.330', date: '31.12.2026',
     de: ["Term-End-Bond (Kenma und Lev): Die bis zu 5 Stapel aus PERFECT-Annahmen bleiben jetzt, wenn einer der beiden ausgewechselt wird. Neue Stapel gibt es dann nicht mehr. Grundlage ist die Spieltabelle, ein Mitschnitt mit so einem Wechsel fehlt noch."],
     en: ["Term-End bond (Kenma and Lev): the up to 5 stacks from PERFECT receives now stay when one of the two is substituted out. No new stacks come after that. This follows the game table; a capture with such a sub is still missing."]},

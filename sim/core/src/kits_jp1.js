@@ -174,10 +174,11 @@ K[5205] = k => {
   let exitBuff = false;
   // 4.63.296 (rule shR4From): the exit buff 52055421 is an AfterSkill of the S3 part 52053121. Up to 11.12.2026 it ran in the game
   // at every resonance step (a player's screenshot 09.12.2026: skills 1/1/1/1 gave "Strength&Spirit Stat Up +40 %, 1 Set(s)"; sim
-  // 4.63.286-295, rule shR4Any); on 12.12.2026 Garena changed it to R2 and up (the user). The table's own check is
+  // 4.63.286-295, rule shR4Any); on 12.12.2026 players reported it only from R2 (sim 4.63.296-331); two captures of 29.12.2026
+  // show it at R1 again on all six players (4.63.332). The table's own check is
   // SkillResonanceNumber >= 10 (= R4), value 4. The removal at the next awakening (52055431) is only in the R4 step, so below R4 the
   // buff stays for the set. Older saves with shR4Any false read as 4.
-  const r4From = sim.cc.shR4Any === false ? 4 : (+sim.cc.shR4From || 2);
+  const r4From = sim.cc.shR4Any === false ? 4 : (+sim.cc.shR4From || 1);
   const r4Any = (p.R || 0) >= Math.min(4, Math.max(1, Math.round(r4From)));
   if (fs) {
     // rule shS4Now (4.63.313): in an awakening the +Strength and +Awareness of S3 already count for the
