@@ -120,9 +120,10 @@
   // ---------------------------------------------------------------- Der Kern für einen Server
   function kern(server) {
     const { ITEM, COST, PASS, CURVE, REW, SOURCES } = RULES[server];
-    // Einnahmen nach eingeschalteten Gruppen, dazu ein eigener Betrag am Tag
+    // Einnahmen nach eingeschalteten Gruppen, dazu ein eigener Betrag am Tag.
+    // careful (31.12., Standard im Rechner): nur, was man ohne Siege, Ränge, Codes und Minispiele bekommt: ohne die Zeilen mit v und, bei den Events, ohne Sterne und Stufen
     function sources(opt) {
-      const o = opt || {}, out = SOURCES.filter((s) => o[s.g] !== false).map((s) => Object.assign({}, s));
+      const o = opt || {}, out = SOURCES.filter((s) => o[s.g] !== false && !(o.careful && s.v)).map((s) => Object.assign({}, s));
       if (+o.extra_daily) out.push({ n: "Extra per day", f: "daily", dia: Math.trunc(+o.extra_daily) });
       return out;
     }
@@ -163,7 +164,7 @@
         for (const [id, n] of items || []) if (ITEM[id]) c[ITEM[id]] += n;
         if (c.dia || c.sp || c.ur || c.mem) out.push(c); };
       for (const sec of e.sec || []) {
-        if (!FREE.has(sec.t)) continue;
+        if (!FREE.has(sec.t) || (o.careful && (sec.t === "stars" || sec.t === "stages"))) continue;
         const rows = sec.rows || [];
         if (sec.t === "signFree" || sec.t === "signFest") rows.forEach(([l, it]) => add(s + Math.max(0, (+l[1] || 1) - 1), it, sec.t));
         else if (sec.t === "stars") rows.forEach(([, it], i) => add(s + Math.round((i + 1) / rows.length * (D - 1)), it, "stars"));

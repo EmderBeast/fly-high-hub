@@ -125,10 +125,10 @@
   let M = null; // {sig, list:[{e,key,cr,sum}], day:{iso:{dia,sp,ur}}, hz:{streak2,..}, until, predUntil}
   function build(force) {
     const c = cfg(), W = root.HFHW; if (!c || !W || !W.evList) return null;
-    const sig = JSON.stringify([c.on, c.pred, c.reg, c.rank, c.off, L()]);
+    const careful = !!root.HFHDia.state().careful, sig = JSON.stringify([c.on, c.pred, c.reg, c.rank, c.off, careful, L()]);
     if (M && M.sig === sig && !force) return M;
     // Gutschriften, Tage und ersetzte Pauschalen kommen aus dem gemeinsamen Kern (lib/diacore.js)
-    const C = root.HFHDiaCore, pl = C.of(c.reg).plan(events(c), C.dn(isoOf(new Date())), { rank: c.rank, off: c.off, pred: !!c.pred }), day = {}, iv = {}, hz = {};
+    const C = root.HFHDiaCore, pl = C.of(c.reg).plan(events(c), C.dn(isoOf(new Date())), { rank: c.rank, off: c.off, pred: !!c.pred, careful }), day = {}, iv = {}, hz = {};
     const list = pl.rows.map((q) => ({ e: q.e, key: q.key, cr: q.cr.map((y) => Object.assign({}, y, { d: C.iso(y.d) })), sum: q.sum, on: q.on }));
     if (c.on !== false) for (const d in pl.day) day[C.iso(+d)] = pl.day[d];
     for (const k in pl.iv) { iv[k] = pl.iv[k].map(([a, b]) => [C.iso(a), C.iso(b)]); hz[k] = C.iso(Math.max(...pl.iv[k].map((y) => y[1]))); }
@@ -156,8 +156,8 @@
     const C = root.HFHDiaCore, D = root.HFHDia, S = D && D.state && D.state(), c = cfg(); if (!C || !S) return null;
     const N = (v) => { v = Number(v); return v === v ? Math.min(1e9, Math.max(0, v)) : 0; }, start = C.dn(S.startDate || isoOf(new Date())), sources = D.sources ? D.sources() : [], from = Math.min(start, D.tixFrom());
     const W = root.HFHW, on = c.on !== false && W && W.evList;
-    const ps = JSON.stringify([c.pred, c.reg, c.rank, c.off, from]);
-    if (on && (!PL || PL.sig !== ps)) PL = { sig: ps, plan: C.of(c.reg).plan(events(c), from, { rank: c.rank, off: c.off, pred: !!c.pred }) };
+    const ps = JSON.stringify([c.pred, c.reg, c.rank, c.off, from, !!S.careful]);
+    if (on && (!PL || PL.sig !== ps)) PL = { sig: ps, plan: C.of(c.reg).plan(events(c), from, { rank: c.rank, off: c.off, pred: !!c.pred, careful: !!S.careful }) };
     const plan = on ? PL.plan : null, done = !!S.todayDone;
     return { start, done, have: Object.assign({ dia: N(S.cur) }, D.tixAt(done ? start + 1 : start, { sources, plan })), sources, plan, pity: pity || {} };
   }

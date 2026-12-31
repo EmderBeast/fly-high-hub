@@ -8,7 +8,7 @@
    Gespeichert wird nur, was jemand tippt (wiki/lib/stand.js). Prüfung: tools/me/geld-test.cjs */
 window.HFHGeld = (() => {
   'use strict';
-  const RK = 'hfh-tools-diamanten-v1', PK = 'hfh-pullplan-v1', KK = 'hfh:konto:res', FILES = ['diacore.js?v=3', 'stand.js', 'diastate.js', 'events.js', 'evpred.js'];
+  const RK = 'hfh-tools-diamanten-v1', PK = 'hfh-pullplan-v1', KK = 'hfh:konto:res', FILES = ['diacore.js?v=4', 'stand.js', 'diastate.js', 'events.js', 'evpred.js'];
   const lies = k => { try { const o = JSON.parse(localStorage.getItem(k)); return o && typeof o === 'object' && !Array.isArray(o) ? o : null; } catch (e) { return null; } };
   const zahl = v => typeof v === 'number' && v === v, tagVon = t => { const d = new Date(+t); return Date.UTC(d.getFullYear(), d.getMonth(), d.getDate(), 12); };   // Mittag des Tages hier: für den Rechner zählt der Tag auf der Uhr des Spielers
   const iso = t => new Date(tagVon(t)).toISOString().slice(0, 10);

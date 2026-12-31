@@ -121,7 +121,7 @@ const login = (t, res) => ({ 'hfh:konto:res': JSON.stringify({ t, res }) }), pre
 
   teile.push(async () => { // Dateien des Rechners nicht erreichbar
     const W = await welt({ ohneRechner: 1, ls: { [RK]: JSON.stringify({ cur: 6500, startDate: '2026-12-23', todayDone: true, tix: { sp: [9, '2026-12-24'] }, sources: [], v: 2 }), [PK]: JSON.stringify({ v: 2, pity: 33 }) } }), m = await W.me(), g = await geld(m.f), text = await box(m.f);
-    gleich([g.dia, g.tix, g.pity], [6500, 9, 33], 'ohne Dateien: die gespeicherten Zahlen'); ok(/konnte nicht geladen werden/.test(text) && g.perDay > 500, 'und ein ehrlicher Satz zu den Einnahmen', text.slice(0, 120));
+    gleich([g.dia, g.tix, g.pity], [6500, 9, 33], 'ohne Dateien: die gespeicherten Zahlen'); ok(/konnte nicht geladen werden/.test(text) && g.perDay > 250, 'und ein ehrlicher Satz zu den Einnahmen', text.slice(0, 120));
     const vor = await speicher(m.p); await m.f.fill('[data-sv="dia"]', '7000'); await m.f.press('[data-sv="dia"]', 'Tab'); await m.p.waitForTimeout(500); const nach = await speicher(m.p); ok(nach[RK] === vor[RK] && /nicht speichern/.test(await m.f.evaluate(() => document.body.innerText)), 'Tippen ohne Dateien: Hinweis statt stiller Verlust'); ok(!W.errs.length, 'keine JavaScript-Fehler', W.errs); await W.c.close(); });
 
   teile.push(async () => { // Kasten zum Auswahl-Banner und „Welche SP?“
