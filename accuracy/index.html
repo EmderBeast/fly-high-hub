@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="en" data-hub data-hub-app="shell">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Simulator accuracy · Fly High Hub</title>
+<meta name="description" content="How well did the Haikyuu Fly High simulator's forecasts match real Club Contest matches? Method and current state.">
+<link rel="canonical" href="https://fly-high-hub.pages.dev/accuracy/">
+<link rel="icon" href="/favicon.ico" sizes="any"><link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png">
+<!-- 31.12.2026, Idee H10: Daten aus /api/client/accuracy (functions/api/client/accuracy.js). Aussehen wie /status/. -->
+<script>
+(function () {
+  var p = {}, h = document.documentElement;
+  try { p = JSON.parse(localStorage.getItem('hfh:ui') || '{}') || {}; } catch (e) {}
+  h.setAttribute('data-hub-theme', p.theme === 'light' || p.theme === 'plain' ? p.theme : 'hall');
+})();
+</script>
+<link rel="stylesheet" href="/hub/theme.css">
+<style>
+  :root { color-scheme:dark; } html[data-hub-theme="light"] { color-scheme:light; }
+  * { box-sizing:border-box; } html { background:var(--h-bg); }
+  body { margin:0; min-height:100vh; padding:var(--h-s4) var(--h-s4) var(--h-s7); background:var(--h-bg); color:var(--h-text); font:400 var(--h-t-m)/1.45 var(--h-f-ui); }
+  main { max-width:760px; margin:0 auto; } a { color:var(--h-sel); }
+  section { border:1px solid var(--h-line); border-radius:12px; padding:var(--h-s4); margin:var(--h-s3) 0; background:var(--h-card); }
+  h1 { margin:var(--h-s3) 0; } h2 { margin:0 0 var(--h-s2); font-size:1.05em; } .big { font-size:2em; font-weight:800; } .dim { color:var(--h-dim); }
+</style>
+</head>
+<body>
+<main>
+  <a href="/">← Fly High Hub</a>
+  <h1 id="h"></h1>
+  <p id="intro"></p>
+  <div id="out" aria-live="polite"></div>
+  <section><h2 id="mh"></h2><ul id="method"></ul></section>
+</main>
+<script>
+(function () {
+  var lang = ''; try { lang = localStorage.getItem('hfh:lang') || localStorage.getItem('hfhtools:lang') || ''; } catch (e) {}
+  var de = (lang || navigator.language || 'en').slice(0, 2) === 'de';
+  var T = de ? {
+    h: 'Wie genau ist der Simulator?', intro: 'Verglichen werden Prognosen, die vor einem echten Club-Contest-Match gespeichert wurden, mit dem Ergebnis dieses Matches.',
+    gl: 'Global', jp: 'Japan', inside: 'der echten Ergebnisse lagen im vorhergesagten mittleren 80-Prozent-Bereich', typical: 'typischer Abstand zum vorhergesagten Durchschnitt',
+    basis: function (s) { return s.matches + ' echte Matches von ' + s.people + ' Spielern, ' + s.versions + ' Simulator-Versionen'; },
+    not: function (m) { return 'Noch keine Zahl: Sie erscheint erst ab ' + m.people + ' Spielern und ' + m.matches + ' Matches.'; }, fail: 'Der Stand lässt sich gerade nicht laden.', mh: 'So wird gerechnet',
+    method: ['Nur Prognosen, die vor dem Match im HFH Client gespeichert wurden. Nachrechnungen zählen nicht.', 'Nur Spieler, die das Teilen selbst eingeschaltet haben, und höchstens die neuesten 20 Matches je Konto.', 'Jede Prognose beruht auf 2000 oder mehr simulierten Matches derselben Aufstellung.', 'Der Client meldet die Werte selbst. Der Hub kann sie nicht nachprüfen.', 'Der Simulator wird mit gespendeten Matches weiterentwickelt. Einzelne davon können auch hier mitzählen.', 'Nur Club Contest. Für Peak gibt es noch keine gespeicherten Prognosen.', 'Lücken im Modell: nicht jede Fähigkeit ist belegt, und der Gegner wird angenommen.']
+  } : {
+    h: 'How accurate is the simulator?', intro: 'Forecasts saved before a real Club Contest match are compared with the result of that match.',
+    gl: 'Global', jp: 'Japan', inside: 'of real results were inside the forecast middle 80% range', typical: 'typical distance to the forecast average',
+    basis: function (s) { return s.matches + ' real matches from ' + s.people + ' players, ' + s.versions + ' simulator versions'; },
+    not: function (m) { return 'No number yet: it appears from ' + m.people + ' players and ' + m.matches + ' matches on.'; }, fail: 'The current state cannot be loaded right now.', mh: 'How it is calculated',
+    method: ['Only forecasts saved in the HFH Client before the match. Later recalculations do not count.', 'Only players who switched sharing on, and at most the newest 20 matches per account.', 'Each forecast rests on 2000 or more simulated matches of the same line-up.', 'The client reports the values itself. The Hub cannot verify them.', 'The simulator is improved with donated matches. Some of those may also count here.', 'Club Contest only. There are no saved Peak forecasts yet.', 'Gaps in the model: not every skill is proven, and the opponent is assumed.']
+  };
+  var $ = function (i) { return document.getElementById(i); }, add = function (el, tag, text, cls) { var e = document.createElement(tag); e.textContent = text; if (cls) e.className = cls; el.appendChild(e); return e; };
+  document.documentElement.lang = de ? 'de' : 'en'; $('h').textContent = T.h; $('intro').textContent = T.intro; $('mh').textContent = T.mh;
+  T.method.forEach(function (m) { add($('method'), 'li', m); });
+  fetch('/api/client/accuracy').then(function (r) { if (!r.ok) throw 0; return r.json(); }).then(function (d) {
+    ['gl', 'jp'].forEach(function (k) {
+      var s = d.regions[k], box = add($('out'), 'section', ''); add(box, 'h2', T[k]);
+      if (!s) return add(box, 'p', T.not(d.min), 'dim');
+      add(box, 'div', s.inside + '%', 'big'); add(box, 'p', T.inside);
+      add(box, 'div', '±' + s.typical + '%', 'big'); add(box, 'p', T.typical); add(box, 'p', T.basis(s), 'dim');
+    });
+  }).catch(function () { add($('out'), 'p', T.fail, 'dim'); });
+})();
+</script>
+</body>
+</html>

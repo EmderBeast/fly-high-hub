@@ -49,6 +49,7 @@ const lose = () => Object.entries({   // Stücke, Codes und Meldungen ohne das, 
   "Prüfung von Anmelde-Codes": n("client_link_strict", "code NOT IN (SELECT code FROM client_links)"), "Vorschläge ohne Beitrag": n("com_sugs", "post NOT IN (SELECT id FROM com_posts)"),
   "Kommentare ohne Beitrag": n("com_comments", "target LIKE 'p:%' AND substr(target, 3) NOT IN (SELECT id FROM com_posts)"),
   "Meldungen in der Community": n("com_reports", "target NOT IN (SELECT 'p:' || id FROM com_posts UNION SELECT 'c:' || id FROM com_comments UNION SELECT 's:' || id FROM com_sugs)"),
+  "Antworten ohne Szene": n("client_scene_answers", "scene NOT IN (SELECT id FROM client_scenes)"), "Meldungen ohne Szene": n("client_scene_flags", "scene NOT IN (SELECT id FROM client_scenes)"),
   "Meldungen im Client": n("client_reports", "target NOT IN (SELECT 'p:' || rowid FROM users UNION SELECT 'm:' || id FROM client_chat)") }).filter(x => x[1]).map(x => x.join(" "));
 ok(!lose().length, "nichts bleibt lose zurück" + list(lose()));
 
@@ -56,7 +57,8 @@ ok(!lose().length, "nichts bleibt lose zurück" + list(lose()));
 // Fehlen darf nur, was unter Annas Beitrag stand, und Meldungen über Annas Sachen. Ihre Antworten zählen bei Bodo nicht mehr mit
 const unter = q => q.target === "p:" + A.post || q.post === A.post, ids = (t, k, f) => vorher[t].filter(f).map(q => k + q.id), ihre = q => q.uid === A.uid || unter(q);
 const ziele = new Set([...ids("com_posts", "p:", ihre), ...ids("com_comments", "c:", ihre), ...ids("com_sugs", "s:", ihre), "p:" + nummer, ...ids("client_chat", "m:", q => q.uid === A.uid || q.room.includes(A.uid))]);
-const zeile = (t, q) => plain(t === "com_posts" ? { ...q, n_com: 0, n_sug: 0 } : q), darf = (t, q) => /^com_(comments|sugs)$/.test(t) && unter(q) || /_reports$/.test(t) && ziele.has(q.target);
+const szenen = new Set(vorher.client_scenes.filter(q => q.uid === A.uid).map(q => q.id));
+const zeile = (t, q) => plain(t === "com_posts" ? { ...q, n_com: 0, n_sug: 0 } : q), darf = (t, q) => /^com_(comments|sugs)$/.test(t) && unter(q) || /_reports$/.test(t) && ziele.has(q.target) || /^client_scene_(answers|flags)$/.test(t) && szenen.has(q.scene);
 for (const p of [B, Z, C, W.emder]) {
   const x = Object.entries(vorher).flatMap(([t, l]) => { const da = new Set(nachher[t].map(q => zeile(t, q))); return l.filter(q => plain(q).includes(p.did) && !spuren({ [t]: [q] }, A.marks).length && !darf(t, q) && !da.has(zeile(t, q))).map(q => t + " " + plain(q).slice(0, 120)); });
   ok(!x.length, `${p.name} behält alles, was nicht an Annas Beiträgen hing${list(x)}`);

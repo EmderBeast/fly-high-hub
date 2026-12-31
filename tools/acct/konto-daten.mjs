@@ -97,6 +97,10 @@ export async function welt({ base = "" } = {}) {
     await cl(x, "help", { client: { version: "1.2.60" }, question: T("warum") });
     const fb = (await cl(x, "feedback", { text: "Bitte mehr davon " + n, kind: "idea", report: T("Bericht") })).j; await web(W.emder, "client/feedback", { op: "status", id: fb.id, status: "read", note: T("Danke") });
     await cl(x, "remind", { v: 1, ...g, list: [{ k: "peak:1", at: soon(), title: "Peak", text: T("offen") }] }, PUT);
+    const cg = { region: "gl", game_uid: x.game, club: "771" }, sec = Math.floor(Date.now() / 1000);
+    await cl(x, "scenes", { op: "add", ...cg, kind: "club", topic: "receive", title: T("Szene"), body: T("Lage"), options: ["a", "b"], solution: 0, why: T("Grund") });
+    await cl(x, "scenes", { op: "topic", ...cg, topic: "receive" });
+    await cl(x, "accuracy", { region: "gl", sim: "1", made: sec - 100, played: sec - 10, p10: 1, mean: 2, p90: 3, score: 2, mh: "ab".repeat(8) + n });
     await bot("/link", { discord: x.did, on: true, compare: true }); await bot("/rank", { discord: x.did, on: true });
     await cl(x, "tests", { op: "status", capture: 1, simdata: 1, rewards: 1, srv: "gl", ver: "1.2.60" });
     // ein Match hochladen, melden, prüfen lassen: das gibt Punkte
@@ -113,6 +117,9 @@ export async function welt({ base = "" } = {}) {
     x.sug = (await web(x, `com/posts/${y.post}/sugs`, { body: T("Vorschlag"), heads: { court: [] }, team: { a: x.name } })).j.id;
     await web(x, `com/posts/${x.post}/comments`, { body: T("eigener Kommentar") });
     await cl(x, "chat", { op: "seen", room: y.code, id: (await cl(x, "chat?room=" + y.code)).j.last });
+    const cq = { region: "gl", game_uid: x.game, club: "771" };
+    const scene = (await cl(x, `scenes?region=gl&game_uid=${x.game}&club=771`)).j.scenes.find(v => v.title.includes(y.name));
+    await cl(x, "scenes", { op: "answer", ...cq, id: scene.id, pick: 1 }); await cl(x, "scenes", { op: "flag", ...cq, id: scene.id });
     await cl(x, "wars", { op: "join", region: "gl", game_uid: x.game, club: "771", name: "Die Krähen" });   // wer zuerst kommt, gibt den Namen
   };
   /** x meldet alles von y. */
