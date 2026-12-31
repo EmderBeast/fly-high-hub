@@ -1,0 +1,346 @@
+/* Hub-Helfer (31.12.2026): eine Chibi-Figur aus dem Spiel, unten rechts. Sie fragt, wobei man Hilfe braucht, und führt
+   Schritt für Schritt auf der Seite dorthin (Adresse öffnen, Stelle umranden, kurz erklären). Ohne KI-Aufrufe; freie Fragen
+   gehen an den vorhandenen Chat "Frag den Bot" (chat/chat.js). Figur und An/Aus liegen in "hfh:helper".
+   Die Apps laufen in Rahmen gleicher Herkunft: gesucht wird im sichtbaren Rahmen, gezeichnet wird in der Hülle.
+   Prüfung: node tools/hub/helper-test.cjs */
+(function () {
+  "use strict";
+  const KEY = "hfh:helper";
+  // Reihenfolge = Auswahl. Neue Figur: Bild hub/helper/<id>.webp (ganze Figur, 320 px hoch) + <id>-head.webp (120 px), hier eintragen.
+  const CHARS = { hinata: "Hinata", kageyama: "Kageyama", kenma: "Kenma", ushijima: "Ushijima", yachi: "Hitoka Yachi", kiyoko: "Kiyoko Shimizu" };
+  const LANGS = ["de", "en", "es", "fr", "pt"];
+  const t5 = (de, en, es, fr, pt) => ({ de, en, es, fr, pt });
+
+  const UI = {
+    open: t5("Hilfe-Figur öffnen", "Open the helper", "Abrir el ayudante", "Ouvrir l'assistant", "Abrir o ajudante"),
+    hi: t5("Brauchst du Hilfe?", "Need a hand?", "¿Necesitas ayuda?", "Besoin d'aide ?", "Precisa de ajuda?"),
+    ask: t5("Womit kann ich dir helfen?", "What can I help you with?", "¿Con qué te ayudo?", "Je peux t'aider pour quoi ?", "Com o que posso ajudar?"),
+    what: t5("Was möchtest du machen?", "What do you want to do?", "¿Qué quieres hacer?", "Qu'est-ce que tu veux faire ?", "O que você quer fazer?"),
+    back: t5("Zurück", "Back", "Atrás", "Retour", "Voltar"),
+    next: t5("Weiter", "Next", "Siguiente", "Suivant", "Próximo"),
+    done: t5("Fertig", "Done", "Listo", "Terminé", "Pronto"),
+    end: t5("Abbrechen", "Stop", "Salir", "Arrêter", "Parar"),
+    step: t5("Schritt", "Step", "Paso", "Étape", "Passo"),
+    of: t5("von", "of", "de", "sur", "de"),
+    change: t5("Figur wechseln", "Change character", "Cambiar personaje", "Changer de personnage", "Trocar personagem"),
+    pick: t5("Wer soll dir helfen?", "Who should help you?", "¿Quién te ayuda?", "Qui doit t'aider ?", "Quem vai te ajudar?"),
+    hide: t5("Ausblenden", "Hide", "Ocultar", "Masquer", "Ocultar"),
+    hidden: t5("Alles klar. Du holst mich unter ⚙️ Anpassen zurück.", "Okay. You can bring me back under ⚙️ Customize.", "Vale. Puedes volver a activarme en ⚙️ Personalizar.", "D'accord. Tu peux me réactiver dans ⚙️ Personnaliser.", "Certo. Você me traz de volta em ⚙️ Personalizar."),
+    close: t5("Einklappen", "Collapse", "Plegar", "Réduire", "Recolher"),
+    other: t5("💬 Etwas anderes: frag den Bot", "💬 Something else: ask the bot", "💬 Otra cosa: pregunta al bot", "💬 Autre chose : demande au bot", "💬 Outra coisa: pergunte ao bot"),
+    covered: t5("Auf der Seite ist noch ein Fenster offen. Schließ es zuerst, dann zeige ich dir die Stelle.", "A window is still open on the page. Close it first, then I will show you the spot.", "Hay una ventana abierta en la página. Ciérrala y te muestro el sitio.", "Une fenêtre est encore ouverte sur la page. Ferme-la, puis je te montre l'endroit.", "Há uma janela aberta na página. Feche-a e eu mostro o lugar."),
+    lost: t5("Ich finde die Stelle gerade nicht. Sie sollte auf dieser Seite sein.", "I can't find the spot right now. It should be on this page.", "Ahora no encuentro el sitio. Debería estar en esta página.", "Je ne trouve pas l'endroit. Il devrait être sur cette page.", "Não achei o lugar agora. Deve estar nesta página."),
+    end1: t5("Das war's. Noch etwas?", "That's it. Anything else?", "¡Eso es todo! ¿Algo más?", "C'est tout. Autre chose ?", "É isso. Mais alguma coisa?"),
+    row: t5("Hilfe-Figur", "Helper character", "Ayudante", "Assistant", "Ajudante"),
+    on: t5("An", "On", "Sí", "Oui", "Sim"),
+    off: t5("Aus", "Off", "No", "Non", "Não"),
+    dl: t5("Zur Download-Seite (Windows)", "Open the download page (Windows)", "Ir a la descarga (Windows)", "Page de téléchargement (Windows)", "Página de download (Windows)")
+  };
+
+  // Schritt: [Adresse, Stelle im Rahmen (CSS, mehrere mit Komma = erste sichtbare), Text, Adresse, die die Hülle daraus macht (nur wenn anders)].
+  // Spielbegriffe bleiben englisch.
+  const TOURS = {
+    ccTeam: [
+      ["cc/lineup", "#sbPick", t5("Hier baust du dein Team: auf ein Feld tippen, dann über „Spielerauswahl“ den Spieler wählen.", "Build your team here: tap a slot, then pick the player with “Player selection”.", "Arma tu equipo aquí: toca una posición y elige al jugador con “Player selection”.", "Compose ton équipe ici : touche un poste, puis choisis le joueur avec « Player selection ».", "Monte seu time aqui: toque numa posição e escolha o jogador em “Seleção de jogadores”.")],
+      ["cc/lineup", "#sbSim", t5("Dann „Simulieren“ tippen. Du siehst, wie viele Punkte dein Team im Schnitt macht.", "Then tap “Simulate”. You see how many points your team scores on average.", "Luego toca “Simulate”. Verás los puntos medios de tu equipo.", "Puis touche « Simulate ». Tu vois le score moyen de ton équipe.", "Depois toque em “Simular”. Você vê a pontuação média do time.")],
+      ["cc/ai-coach", "#aiQuick, #aiNext", t5("Der Team Coach sucht ein besseres Team für dich. Tippe hier und folge seinen Schritten.", "The Team Coach looks for a better team for you. Tap here and follow its steps.", "El Team Coach busca un equipo mejor. Toca aquí y sigue sus pasos.", "Le Team Coach cherche une meilleure équipe. Touche ici et suis ses étapes.", "O Team Coach procura um time melhor. Toque aqui e siga os passos.")]
+    ],
+    ccBest: [
+      ["cc/lineup", ".pf-best", t5("Unter „Best teams“ liegen fertige, durchgerechnete Teams zum Übernehmen.", "“Best teams” has ready-made, simulated teams you can take over.", "En “Best teams” hay equipos ya simulados que puedes usar.", "« Best teams » contient des équipes déjà simulées à reprendre.", "Em “Best teams” há times prontos e simulados para usar.")],
+      ["cc/best-team", "#ptq", t5("Du willst ein Team um eine bestimmte Karte? Such den Spieler hier und tippe ihn an.", "Want a team around one card? Search the player here and tap them.", "¿Un equipo alrededor de una carta? Busca al jugador aquí y tócalo.", "Une équipe autour d'une carte ? Cherche le joueur ici et touche-le.", "Quer um time em volta de uma carta? Procure o jogador aqui e toque.")]
+    ],
+    ccCards: [
+      ["scan/team", "#drop", t5("Am schnellsten: Screenshot deiner Aufstellung hier hineinziehen oder einfügen.", "Fastest way: drop or paste a screenshot of your lineup here.", "Lo más rápido: suelta o pega aquí una captura de tu alineación.", "Le plus rapide : dépose ou colle ici une capture de ton équipe.", "Mais rápido: solte ou cole aqui uma captura da sua escalação.")],
+      ["cc/inventory", "#ivTab-chars", t5("Oder trag von Hand ein, was du hast: Spieler, Memories und Potentials in diesen drei Reitern.", "Or enter what you own by hand: players, memories and potentials in these three tabs.", "O anota a mano lo que tienes: jugadores, Memories y Potentials en estas pestañas.", "Ou saisis à la main : joueurs, Memories et Potentials dans ces trois onglets.", "Ou marque à mão: jogadores, Memories e Potentials nestas três abas.")]
+    ],
+    ccWeek: [
+      ["wiki/club-contest", "#tab-clubcontest .wk-cols", t5("Hier stehen der Gegner dieser Woche, der nächste und die Reihenfolge aller Schulen.", "Here are this week's opponent, the next one and the order of all schools.", "Aquí está el rival de esta semana, el siguiente y el orden de las escuelas.", "Voici l'adversaire de la semaine, le suivant et l'ordre des écoles.", "Aqui está o adversário da semana, o próximo e a ordem das escolas.")]
+    ],
+    peakTeam: [
+      ["peak/lineup", "#sbPick", t5("Stell hier dein Peak-Team auf: Feld antippen, dann „Spielerauswahl“.", "Set up your Peak team here: tap a slot, then “Player selection”.", "Arma tu equipo de Peak: toca una posición y “Player selection”.", "Compose ton équipe Peak : touche un poste puis « Player selection ».", "Monte seu time de Peak: toque numa posição e “Seleção de jogadores”.")],
+      ["peak/lineup", "#simBtn", t5("„Simulieren“ zeigt deine Siegchance gegen den gewählten Gegner.", "“Simulate” shows your win chance against the chosen opponent.", "“Simulate” muestra tu probabilidad de ganar.", "« Simulate » montre tes chances de victoire.", "“Simular” mostra sua chance de vitória.")],
+      ["peak/ai-coach", "#pcNext", t5("Der Team Coach fragt dich nach Angriff oder Abwehr und sucht dann ein besseres Team.", "The Team Coach asks for attack or defense, then looks for a better team.", "El Team Coach pregunta ataque o defensa y busca un equipo mejor.", "Le Team Coach demande attaque ou défense, puis cherche une meilleure équipe.", "O Team Coach pergunta ataque ou defesa e procura um time melhor.")]
+    ],
+    peakBest: [
+      ["peak/meta", "#view .btn.small", t5("Hier siehst du die stärksten Abwehr- und Angriffsteams. Mit diesem Knopf übernimmst du eins als Gegner oder als dein Team.", "These are the strongest defense and attack teams. This button takes one over as opponent or as your team.", "Estos son los equipos más fuertes. Con este botón usas uno como rival o como tu equipo.", "Voici les équipes les plus fortes. Ce bouton en reprend une comme adversaire ou comme ton équipe.", "Estes são os times mais fortes. Este botão usa um como adversário ou como seu time.")]
+    ],
+    peakCards: [
+      ["peak/inventory", "#ivTab-chars", t5("Markiere hier, welche Spieler, Memories und Potentials du hast. Dann rechnet Peak nur mit deinen Sachen.", "Mark the players, memories and potentials you own. Peak then works with your stuff only.", "Marca lo que tienes. Así Peak calcula solo con tus cosas.", "Coche ce que tu possèdes. Peak calcule alors seulement avec ça.", "Marque o que você tem. Assim o Peak calcula só com isso.")]
+    ],
+    diaHave: [
+      ["wiki/diamond-calculator", "#cur", t5("Trag hier ein, wie viele Diamanten du jetzt hast.", "Enter how many diamonds you have right now.", "Pon aquí cuántos diamantes tienes.", "Indique combien de diamants tu as.", "Coloque quantos diamantes você tem.")],
+      ["wiki/diamond-calculator", "#goalPanel", t5("Und hier dein Ziel: Der Rechner sagt dir, wann du genug hast.", "And your goal here: the calculator tells you when you will have enough.", "Y aquí tu meta: la calculadora dice cuándo tendrás suficientes.", "Et ton objectif ici : le calculateur dit quand tu en auras assez.", "E aqui sua meta: a calculadora diz quando você terá o bastante.")]
+    ],
+    diaSave: [
+      ["me/save", "#pg-save .btn.pri, #pg-save", t5("„Worauf sparen?“ sagt dir, welche Karte sich als Nächstes lohnt. Dafür zuerst deine Karten eintragen.", "“What to save for?” tells you which card is worth it next. Add your cards first.", "“¿Para qué ahorrar?” dice qué carta conviene. Primero añade tus cartas.", "« Pour quoi économiser ? » indique la prochaine carte utile. Ajoute d'abord tes cartes.", "“Para o que guardar?” diz qual carta vale a pena. Primeiro adicione suas cartas.")]
+    ],
+    diaBanner: [
+      ["wiki/banners", ".ev-predsw", t5("Hier siehst du laufende und kommende Banner. Dieser Schalter zeigt auch die Vorhersagen.", "Running and upcoming banners are here. This switch also shows predictions.", "Aquí están los banners actuales y próximos. Este botón muestra también previsiones.", "Les bannières en cours et à venir sont ici. Ce bouton montre aussi les prévisions.", "Aqui estão os banners atuais e futuros. Este botão mostra as previsões.")]
+    ],
+    charInfo: [
+      ["wiki/players", "#tab-players .fsearch", t5("Such den Spieler hier. Ein Tipp auf die Karte zeigt Skills, Werte und Video.", "Search the player here. Tap the card for skills, stats and video.", "Busca al jugador. Toca la carta para ver skills, stats y video.", "Cherche le joueur ici. Touche la carte pour les skills, stats et vidéo.", "Procure o jogador. Toque na carta para ver skills, stats e vídeo.")]
+    ],
+    charBuild: [
+      ["pot/perfect", "#q", t5("Such die Karte: Hier stehen die perfekten Potentials und die beste Memory für CC und Peak.", "Search the card: you get the perfect potentials and best memory for CC and Peak.", "Busca la carta: verás los potenciales perfectos y la mejor Memory.", "Cherche la carte : potentiels parfaits et meilleure Memory.", "Procure a carta: potenciais perfeitos e a melhor Memory."), "cc/potentials"]
+    ],
+    charTeam: [
+      ["wiki/team-builder", "#tab-teambuilder h3.b2-h", t5("Aus der Spielerbank ziehst du Karten aufs Feld. Unten siehst du, welche Bonds aktiv sind.", "Drag cards from the player bank onto the court. Active bonds show below.", "Arrastra cartas a la cancha. Abajo ves los Bonds activos.", "Fais glisser des cartes sur le terrain. Les Bonds actifs s'affichent en bas.", "Arraste cartas para a quadra. Os Bonds ativos aparecem embaixo.")]
+    ],
+    codes: [
+      ["wiki/codes", "#tab-codes .btn.small", t5("Code kopieren und im Spiel unter den Einstellungen beim Geschenkcode einfügen.", "Copy a code and paste it in the game's gift code box in the settings.", "Copia un código y pégalo en el canje de códigos del juego.", "Copie un code et colle-le dans la case code cadeau du jeu.", "Copie um código e cole no campo de códigos do jogo.")]
+    ],
+    events: [
+      ["wiki/events", "#tab-events h2.wk-h2", t5("Alle Events mit Datum, als Zeitleiste oder Liste, für Global und Japan.", "Every event with its date, as timeline or list, for Global and Japan.", "Todos los eventos con fecha, para Global y Japón.", "Tous les événements avec leur date, Global et Japon.", "Todos os eventos com data, Global e Japão.")]
+    ],
+    exercising: [
+      ["wiki/exercising-questions", "#q", t5("Tipp ein Stück der Frage ein. Die grün markierte Antwort ist die bessere.", "Type part of the question. The highlighted answer is the better one.", "Escribe parte de la pregunta. La respuesta marcada es la mejor.", "Tape un bout de la question. La réponse en surbrillance est la meilleure.", "Digite parte da pergunta. A resposta marcada é a melhor.")]
+    ],
+    app: [
+      ["scan/app", "#appDl", t5("Die Android-App holt dein Konto aus dem Spiel in den Hub. Hier lädst du sie.", "The Android app brings your account from the game into the Hub. Download it here.", "La app de Android trae tu cuenta al Hub. Descárgala aquí.", "L'app Android amène ton compte dans le Hub. Télécharge-la ici.", "O app Android traz sua conta para o Hub. Baixe aqui.")]
+    ]
+  };
+
+  // Fragen: [Knopftext, Tour | Unterfragen | {href}]
+  const TOPICS = [
+    [t5("🏐 Club Contest", "🏐 Club Contest", "🏐 Club Contest", "🏐 Club Contest", "🏐 Club Contest"), [
+      [t5("Mein Team besser machen", "Improve my team", "Mejorar mi equipo", "Améliorer mon équipe", "Melhorar meu time"), "ccTeam"],
+      [t5("Die besten Teams sehen", "See the best teams", "Ver los mejores equipos", "Voir les meilleures équipes", "Ver os melhores times"), "ccBest"],
+      [t5("Meine Karten eintragen", "Enter my cards", "Anotar mis cartas", "Saisir mes cartes", "Marcar minhas cartas"), "ccCards"],
+      [t5("Gegner dieser Woche", "This week's opponent", "Rival de esta semana", "Adversaire de la semaine", "Adversário da semana"), "ccWeek"]]],
+    [t5("🏔️ Peak Challenge", "🏔️ Peak Challenge", "🏔️ Peak Challenge", "🏔️ Peak Challenge", "🏔️ Peak Challenge"), [
+      [t5("Mein Team besser machen", "Improve my team", "Mejorar mi equipo", "Améliorer mon équipe", "Melhorar meu time"), "peakTeam"],
+      [t5("Die besten Teams sehen", "See the best teams", "Ver los mejores equipos", "Voir les meilleures équipes", "Ver os melhores times"), "peakBest"],
+      [t5("Meine Karten eintragen", "Enter my cards", "Anotar mis cartas", "Saisir mes cartes", "Marcar minhas cartas"), "peakCards"]]],
+    [t5("💎 Diamanten & Ziehen", "💎 Diamonds & pulls", "💎 Diamantes y tiradas", "💎 Diamants et tirages", "💎 Diamantes e giros"), [
+      [t5("Wann habe ich genug?", "When do I have enough?", "¿Cuándo tendré suficientes?", "Quand en aurai-je assez ?", "Quando terei o bastante?"), "diaHave"],
+      [t5("Welche Karte lohnt sich?", "Which card is worth it?", "¿Qué carta conviene?", "Quelle carte vaut le coup ?", "Qual carta vale a pena?"), "diaSave"],
+      [t5("Welche Banner kommen?", "Which banners are coming?", "¿Qué banners vienen?", "Quelles bannières arrivent ?", "Quais banners vêm?"), "diaBanner"]]],
+    [t5("🃏 Charaktere", "🃏 Characters", "🃏 Personajes", "🃏 Personnages", "🃏 Personagens"), [
+      [t5("Was kann eine Karte?", "What does a card do?", "¿Qué hace una carta?", "Que fait une carte ?", "O que uma carta faz?"), "charInfo"],
+      [t5("Wie baue ich sie?", "How do I build it?", "¿Cómo la armo?", "Comment la monter ?", "Como montar?"), "charBuild"],
+      [t5("Ein Team ausprobieren", "Try out a team", "Probar un equipo", "Essayer une équipe", "Testar um time"), "charTeam"]]],
+    [t5("📅 Events & Codes", "📅 Events & codes", "📅 Eventos y códigos", "📅 Événements et codes", "📅 Eventos e códigos"), [
+      [t5("Geschenkcodes holen", "Get gift codes", "Códigos de regalo", "Codes cadeaux", "Códigos de presente"), "codes"],
+      [t5("Was läuft gerade?", "What is running now?", "¿Qué hay ahora?", "Qu'y a-t-il en ce moment ?", "O que está rolando?"), "events"],
+      [t5("Exercising-Antworten", "Exercising answers", "Respuestas de Exercising", "Réponses Exercising", "Respostas do Exercising"), "exercising"]]],
+    [t5("📱 App & HFH Client", "📱 App & HFH Client", "📱 App y HFH Client", "📱 App et HFH Client", "📱 App e HFH Client"), [
+      [t5("Konto in den Hub holen (Android)", "Bring my account over (Android)", "Traer mi cuenta (Android)", "Importer mon compte (Android)", "Trazer minha conta (Android)"), "app"],
+      [t5("HFH Client für den PC", "HFH Client for PC", "HFH Client para PC", "HFH Client pour PC", "HFH Client para PC"), { href: "client/download/" }]]]
+  ];
+
+  const lang = () => {
+    let l = "";
+    try { l = window.hfhHubLang ? window.hfhHubLang() : navigator.language; } catch (e) {}
+    l = String(l || "").slice(0, 2).toLowerCase();
+    return LANGS.includes(l) ? l : "en";
+  };
+  const tx = (o) => o[lang()] || o.en;
+  const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+  function load() { try { const o = JSON.parse(localStorage.getItem(KEY) || "{}"); return o && typeof o === "object" ? o : {}; } catch (e) { return {}; } }
+  const st = load();
+  if (!CHARS[st.c]) st.c = "hinata";
+  const save = () => { try { localStorage.setItem(KEY, JSON.stringify(st)); } catch (e) {} };
+  const img = (id, head) => "hub/helper/" + id + (head ? "-head" : "") + ".webp";
+
+  const css = document.createElement("link"); css.rel = "stylesheet"; css.href = "hub/helper.css"; document.head.appendChild(css);
+  const make = (tag, id, html) => { const e = document.createElement(tag); e.id = id; if (html) e.innerHTML = html; document.body.appendChild(e); return e; };
+  const fig = make("button", "hlp", '<img alt="" width="74" height="110">');
+  fig.type = "button"; fig.setAttribute("aria-controls", "hlpbox"); fig.setAttribute("aria-expanded", "false");
+  const box = make("section", "hlpbox"); box.setAttribute("role", "dialog"); box.hidden = true;
+  const ring = make("div", "hlpring"); ring.hidden = true; ring.setAttribute("aria-hidden", "true");
+  const hint = make("div", "hlphint"); hint.hidden = true; hint.setAttribute("role", "status");
+
+  let view = { v: "top" };   // {v:"top"} | {v:"sub", i} | {v:"pick"} | {v:"tour", id, i} | {v:"end"}
+  let hintTimer = 0;
+  function say(text, ms) {
+    clearTimeout(hintTimer); hint.textContent = text; hint.hidden = false;
+    hintTimer = setTimeout(() => { hint.hidden = true; }, ms);
+  }
+
+  const isOpen = () => !box.hidden;
+  function setOpen(on) {
+    box.hidden = !on; fig.setAttribute("aria-expanded", on ? "true" : "false");
+    hint.hidden = true;
+    if (on) { render(); } else { stopRing(); if (view.v !== "pick") view = { v: "top" }; }
+  }
+  function setOff(off) {
+    st.off = off ? 1 : 0; save();
+    if (off) setOpen(false);
+    fig.hidden = !!off;
+  }
+
+  const btn = (act, label, cls, extra) => `<button type="button" data-act="${act}"${extra || ""} class="${cls || ""}">${label}</button>`;
+  function render() {
+    let h = `<header><img alt="" src="${img(st.c, true)}" width="34" height="34"><b>${esc(CHARS[st.c])}</b>${btn("close", "✕", "x", ` aria-label="${esc(tx(UI.close))}" title="${esc(tx(UI.close))}"`)}</header><div class="body">`;
+    let foot = btn("pickchar", esc(tx(UI.change)), "link") + btn("off", esc(tx(UI.hide)), "link");
+    if (view.v === "pick") {
+      h += `<p>${esc(tx(UI.pick))}</p><div class="chars">${Object.keys(CHARS).map((id) => btn("char", `<img alt="" src="${img(id, true)}" width="64" height="64" loading="lazy"><span>${esc(CHARS[id])}</span>`, id === st.c ? "on" : "", ` data-id="${id}" aria-pressed="${id === st.c}"`)).join("")}</div>`;
+      foot = btn("top", "← " + esc(tx(UI.back)), "link");
+    } else if (view.v === "tour") {
+      const steps = TOURS[view.id], s = steps[view.i], last = view.i === steps.length - 1;
+      h += `<small>${esc(tx(UI.step))} ${view.i + 1} ${esc(tx(UI.of))} ${steps.length}</small><p>${esc(tx(s[2]))}</p><p class="lost" hidden></p>`;
+      foot = btn("end", esc(tx(UI.end)), "link") + (view.i ? btn("prev", esc(tx(UI.back)), "sec") : "") + btn("next", esc(tx(last ? UI.done : UI.next)), "main");
+    } else if (view.v === "sub") {
+      h += `<p>${esc(tx(UI.what))}</p><div class="list">${TOPICS[view.i][1].map((q, j) => q[1].href
+        ? `<a href="${q[1].href}">${esc(tx(q[0]))} →</a>` : btn("go", esc(tx(q[0])), "", ` data-id="${q[1]}"`)).join("")}</div>`;
+      foot = btn("top", "← " + esc(tx(UI.back)), "link") + foot;
+    } else {
+      h += `<p>${esc(tx(view.v === "end" ? UI.end1 : UI.ask))}</p><div class="list two">${TOPICS.map((q, i) => btn("sub", esc(tx(q[0])), "", ` data-i="${i}"`)).join("")}</div>`
+        + `<div class="list">${btn("chat", esc(tx(UI.other)), "chat")}</div>`;
+    }
+    box.innerHTML = h + `</div><footer>${foot}</footer>`;
+    box.lang = lang(); box.setAttribute("aria-label", CHARS[st.c]);
+    box.classList.toggle("tour", view.v === "tour");
+  }
+  function paintFig() {
+    fig.firstChild.src = img(st.c);
+    fig.setAttribute("aria-label", tx(UI.open)); fig.title = tx(UI.open);
+  }
+
+  // ---------- Führung ----------
+  let target = null, lostAt = 0, raf = 0, shownFor = null;
+  const curStep = () => view.v === "tour" ? TOURS[view.id][view.i] : null;
+  function frameFor(route) {
+    const f = document.querySelector("main#main iframe.on");
+    return f && f.id === "panel-" + route.split("/")[0] ? f : null;
+  }
+  function visible(el) {
+    if (!el || !el.isConnected) return false;
+    const r = el.getBoundingClientRect();
+    return r.width > 0 && r.height > 0;
+  }
+  function find(s) {
+    const f = frameFor(s[0]);
+    let d = null; try { d = f && f.contentDocument; } catch (e) {}
+    if (!d) return null;
+    // Unterseite muss offen sein, sonst träfe z. B. ".btn.small" noch die vorige Seite
+    if (!location.hash.startsWith("#" + s[0]) && !(s[3] && location.hash.startsWith("#" + s[3]))) return null;
+    for (const sel of s[1].split(",")) {
+      for (const el of d.querySelectorAll(sel.trim())) if (visible(el)) return { el, frame: f };
+    }
+    return null;
+  }
+  function startStep() {
+    const s = curStep(); if (!s) return;
+    target = null; shownFor = s; lostAt = Date.now() + 9000; ring.hidden = true;
+    if (location.hash !== "#" + s[0]) location.hash = s[0];
+    cancelAnimationFrame(raf); raf = requestAnimationFrame(follow);
+  }
+  function note(k) {
+    const l = box.querySelector(".lost"); if (!l || (l.dataset.k || "") === k) return;
+    l.dataset.k = k; l.textContent = k ? tx(UI[k]) : ""; l.hidden = !k;
+  }
+  function stopRing() { cancelAnimationFrame(raf); raf = 0; target = null; shownFor = null; ring.hidden = true; box.classList.remove("up", "left"); }
+  let nextLook = 0, foundAt = 0, scrolled = false;
+  function follow(now) {
+    const s = curStep();
+    if (!s || s !== shownFor || box.hidden) return;
+    raf = requestAnimationFrame(follow);
+    if (!target || !visible(target.el) || target.frame !== frameFor(s[0])) {
+      ring.hidden = true;
+      if (now < nextLook) return;
+      nextLook = now + 200;
+      target = find(s); foundAt = now; scrolled = false;
+      if (!target && Date.now() > lostAt) note("lost");
+      return;
+    }
+    // kurz warten, bis die Seite fertig gezeichnet ist, dann einmal in die Mitte holen
+    if (!scrolled && now - foundAt > 350) { scrolled = true; try { target.el.scrollIntoView({ block: target.el.offsetHeight > target.frame.clientHeight * 0.6 ? "start" : "center", inline: "center" }); } catch (e) {} }
+    const fr = target.frame.getBoundingClientRect(), r = target.el.getBoundingClientRect();
+    const x1 = Math.max(fr.left + r.left - 5, fr.left + 2), y1 = Math.max(fr.top + r.top - 5, fr.top + 2);
+    const x2 = Math.min(fr.left + r.right + 5, fr.right - 2), y2 = Math.min(fr.top + r.bottom + 5, fr.bottom - 2);
+    if (!scrolled || x2 - x1 < 8 || y2 - y1 < 8) { ring.hidden = true; return; }
+    // liegt ein Fenster der Seite darüber (z. B. Spielerauswahl), wird nichts umrandet
+    const d = target.frame.contentDocument, cx = (x1 + x2) / 2 - fr.left, cy = (y1 + y2) / 2 - fr.top, top = d.elementFromPoint(cx, cy);
+    if (top && !target.el.contains(top) && !top.contains(target.el)) {
+      ring.hidden = true; note("covered");
+      box.classList.toggle("left", innerWidth > 700); box.classList.toggle("up", innerWidth <= 700);
+      return;
+    }
+    note("");
+    ring.hidden = false;
+    Object.assign(ring.style, { left: x1 + "px", top: y1 + "px", width: (x2 - x1) + "px", height: (y2 - y1) + "px" });
+    dodge(x1, y1, x2, y2);
+  }
+  // Fenster darf die umrandete Stelle nicht verdecken: am PC nach links, am Handy nach oben
+  function dodge(x1, y1, x2, y2) {
+    const phone = innerWidth <= 700;
+    const w = box.offsetWidth, h = box.offsetHeight, cs = getComputedStyle(document.documentElement);
+    const bot = (parseFloat(cs.getPropertyValue("--bot")) || 0) + 8;
+    if (phone) {
+      const low = y2 > innerHeight - bot - h - 6 && y1 < innerHeight - bot;
+      const high = y1 < h + 70;
+      box.classList.toggle("up", low && !high);
+    } else {
+      const right = x2 > innerWidth - w - 24 && y2 > innerHeight - h - bot - 120;
+      box.classList.toggle("left", right);
+    }
+  }
+
+  // ---------- Bedienung ----------
+  fig.addEventListener("click", () => setOpen(!isOpen()));
+  box.addEventListener("click", (e) => {
+    const b = e.target.closest("[data-act]");
+    if (!b) { const a = e.target.closest("a[href]"); if (a) setOpen(false); return; }
+    const act = b.dataset.act;
+    if (act === "close") { view = { v: "top" }; setOpen(false); fig.focus(); return; }
+    if (act === "off") { setOff(true); say(tx(UI.hidden), 6000); return; }
+    if (act === "chat") { view = { v: "top" }; setOpen(false); const c = document.querySelector(".chatbtn"); if (c) c.click(); return; }
+    if (act === "pickchar") view = { v: "pick" };
+    else if (act === "char") { st.c = b.dataset.id; save(); paintFig(); view = { v: "top" }; }
+    else if (act === "sub") view = { v: "sub", i: +b.dataset.i };
+    else if (act === "top" || act === "end") view = { v: "top" };
+    else if (act === "go") view = { v: "tour", id: b.dataset.id, i: 0 };
+    else if (act === "prev") view = { v: "tour", id: view.id, i: view.i - 1 };
+    else if (act === "next") view = view.i + 1 < TOURS[view.id].length ? { v: "tour", id: view.id, i: view.i + 1 } : { v: "end" };
+    stopRing(); render();
+    if (view.v === "tour") startStep();
+    const f = box.querySelector("footer .main, .body button, .body a"); if (f) f.focus({ preventScroll: true });
+  });
+  document.addEventListener("keydown", (e) => { if (e.key === "Escape" && isOpen() && box.contains(document.activeElement)) { setOpen(false); fig.focus(); } });
+
+  // Zeile unter ⚙️ Anpassen -> Aussehen (hub/shell.js zeichnet das Fenster bei jeder Änderung neu)
+  const prefs = document.getElementById("prefs");
+  function prefRow() {
+    if (!prefs || prefs.querySelector(".hlp-row")) return;
+    const after = prefs.querySelector(".pmenu") || prefs.querySelector(".prow"); if (!after) return;
+    const row = document.createElement("div"); row.className = "prow hlp-row";
+    row.innerHTML = `<span>${esc(tx(UI.row))}</span><div class="seg" role="radiogroup">${[0, 1].map((off) =>
+      `<button type="button" role="radio" data-hlp="${off}" aria-checked="${!!st.off === !!off}">${esc(tx(off ? UI.off : UI.on))}</button>`).join("")}</div>`;
+    after.after(row);
+  }
+  if (prefs) {
+    new MutationObserver(prefRow).observe(prefs, { childList: true, subtree: true });
+    prefs.addEventListener("click", (e) => {
+      const b = e.target.closest("[data-hlp]"); if (!b) return;
+      setOff(b.dataset.hlp === "1");
+      b.parentNode.querySelectorAll("[data-hlp]").forEach((x) => x.setAttribute("aria-checked", x === b ? "true" : "false"));
+    });
+  }
+
+  // Der „nach oben“-Knopf des Wikis säße sonst unter der Figur
+  function room() {
+    const f = document.querySelector("main#main iframe.on");
+    let d = null; try { d = f && f.contentDocument; } catch (e) {}
+    if (!d || !d.head) return;
+    let s = d.getElementById("hlp-room");
+    if (!s) { s = d.createElement("style"); s.id = "hlp-room"; d.head.appendChild(s); }
+    const css = st.off ? "" : ".totop{right:92px!important}@media (max-width:700px){.totop{right:60px!important}}";
+    if (s.textContent !== css) s.textContent = css;
+  }
+
+  // Sprache und Abgleich vom Konto (anderes Gerät) mitbekommen
+  let seenLang = lang();
+  const sync = () => { room(); const l = lang(); if (l !== seenLang) { seenLang = l; paintFig(); if (isOpen()) render(); } };
+  setInterval(sync, 1000);
+  addEventListener("storage", (e) => { if (e.key === KEY) { Object.assign(st, load()); if (!CHARS[st.c]) st.c = "hinata"; fig.hidden = !!st.off; paintFig(); } });
+
+  paintFig();
+  fig.hidden = !!st.off;
+  if (!st.off && !st.seen) {
+    st.seen = 1; save();
+    setTimeout(() => { if (!isOpen() && !st.off) say(tx(UI.hi), 8000); }, 2500);
+  }
+  hint.addEventListener("click", () => { if (!st.off) setOpen(true); });
+  window.HFHHelper = { open: () => { setOff(false); setOpen(true); }, setOff, chars: CHARS, tours: TOURS };
+})();
