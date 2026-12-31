@@ -17,9 +17,13 @@ const ALIAS = { "peak-team-nekoma-2026-12-23-v3": "peak-team-nekoma-2026-12-23-v
 
 import {videoAllowed} from "../../chat-api/video-access.js";
 import {active,access} from "../../chat-api/access.js";
+import {freeVideo} from "../../chat-api/video-free.js";
+import {watch,hubOpen} from "../../chat-api/video-watch.js";
 export async function onRequest({ request, env, params }) {
+  let here=false;   // guides and news: whoever cannot open the Hub yet watches on this page
   if(active(env,request)){
-    if(!await videoAllowed(request,env)){
+    const free=freeVideo(params.id);
+    if(!free && !await videoAllowed(request,env)){
       const state=await access(request,env);
       const note=state.reason==="login"?"Sign in with the Discord account you use in the HFH Client.":state.features?.["discord.channels"]?"Join the Fly High Hub Discord and wait for your role to sync, then reload this page.":state.reason==="restricted"?"Video access is disabled for this account.":"Open Help the Sim in the HFH Client, join the rewards and complete open tests.";
       return new Response(`<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Video access · Fly High Hub</title>
@@ -27,7 +31,8 @@ export async function onRequest({ request, env, params }) {
 <h1>🔒 This video requires Sim Access</h1><p>${note}</p><p>Sim Access unlocks at <strong>${Number(state.goal)} confirmed points</strong> in Help the Sim. ${state.points==null?"":"Your points: "+Number(state.points)+"."}</p>
 ${state.reason==="login"?'<a href="/api/acct/login">Sign in with Discord</a>':""}<a href="/client/tests/">Help the Sim</a><a href="/client/download/">Download client</a><a href="">Check again</a>`,{status:403,headers:{"content-type":"text/html; charset=utf-8","cache-control":"private, no-store"}});
     }
-    return new Response(null,{status:302,headers:{location:"/#video/"+encodeURIComponent(params.id),"cache-control":"private, no-store"}});
+    here=!await hubOpen(request,env);
+    if(!here)return new Response(null,{status:302,headers:{location:"/#video/"+encodeURIComponent(params.id),"cache-control":"private, no-store"}});
   }
   const url = new URL(request.url);
   let id = String(params.id || "").replace(/[^\w.\-]/g, "");
@@ -40,7 +45,7 @@ ${state.reason==="login"?'<a href="/api/acct/login">Sign in with Discord</a>':""
   } catch (e) {}
   const t = /^\d+$/.test(url.searchParams.get("t") || "") ? url.searchParams.get("t") : "";   // ?t=98: Kapitel, springt auf der Seite an die Stelle
   const target = `${url.origin}/#video/${encodeURIComponent(id)}${t ? "/" + t : ""}`, go = `${url.origin}/${refQuery(request, url)}#video/${encodeURIComponent(id)}${t ? "/" + t : ""}`;
-  if (!v || !v.full) return Response.redirect(go, 302);
+  if (!v || !v.full) return Response.redirect(here ? url.origin + "/" : go, 302);
   const title = v.t || id, video = `${url.origin}/${v.full.u}?v=${v.full.b}`, img = `${url.origin}/wiki/vid/${id}.jpg`;
   const mins = v.d ? `${Math.floor(v.d / 60)}:${String(v.d % 60).padStart(2, "0")} min · ` : "";
   const desc = `${mins}Fly High Hub video by Emder. Tap play to watch it right here, or open it on the Hub.`;
@@ -67,10 +72,10 @@ ${state.reason==="login"?'<a href="/api/acct/login">Sign in with Discord</a>':""
 <meta name="twitter:player:stream:content_type" content="video/mp4">
 <meta name="twitter:player:width" content="${v.full.w || 1280}"><meta name="twitter:player:height" content="${v.full.h || 720}">
 <meta name="theme-color" content="#a855f7">
-<meta http-equiv="refresh" content="0;url=${esc(go)}">
+${here ? '<meta name="viewport" content="width=device-width,initial-scale=1">' : `<meta http-equiv="refresh" content="0;url=${esc(go)}">`}
 <link rel="canonical" href="${esc(target)}">
 </head><body style="font-family:system-ui;background:#111;color:#eee;padding:24px">
-<p><a href="${esc(go)}" style="color:#c4b5fd">${esc(title)}</a> – opening the video on the Fly High Hub …</p>
-<script nonce="${n}">location.replace(${JSON.stringify(go)});</script>
-</body></html>`, { embed: true });
+${here ? watch({title,video,img}) : `<p><a href="${esc(go)}" style="color:#c4b5fd">${esc(title)}</a> – opening the video on the Fly High Hub …</p>
+<script nonce="${n}">location.replace(${JSON.stringify(go)});</script>`}
+</body></html>`, { embed: true, watch: here });
 }

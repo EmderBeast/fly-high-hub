@@ -24,9 +24,10 @@ const headers = (type, size, etag, from) => {
 
 import {videoAllowed} from "../../../chat-api/video-access.js";
 import {active} from "../../../chat-api/access.js";
+import {freeFile} from "../../../chat-api/video-free.js";
 export async function onRequest({request,env}) {
   const url=new URL(request.url);
-  if(!active(env,request) || /\.(?:jpg|jpeg|webp|png)$/i.test(url.pathname))return serve({request,env});
+  if(!active(env,request) || /\.(?:jpg|jpeg|webp|png)$/i.test(url.pathname) || freeFile(url.pathname))return serve({request,env});
   if(!(url.searchParams.get("sync")==="1" && env.VIDEOS && /\.(mp4|ts|m3u8)$/i.test(url.pathname)) && !await videoAllowed(request,env))
     return none(403,{"Cache-Control":"private, no-store"});
   const res=await serve({request,env});
