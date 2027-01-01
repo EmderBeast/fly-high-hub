@@ -78,7 +78,7 @@ const DATA = { moods: { slot: 'oben', idle: 'gold', talk: 'gold' }, name: 'Test'
     check(await page.evaluate(() => JSON.parse(localStorage.getItem('hfh3in1:garderobe')).frisur === 'bob'), at + 'Wahl gemerkt');
     // die Bildfolge: 12 Bilder beim Warten, nur das letzte zeigt die Stimmung (gelb statt grün)
     const idle = await page.waitForFunction(() => { const a = window.HFHHelper.anim.garderobe; return a && a.idle && (document.querySelector('#hlp .spr').style.backgroundImage.includes('data:image') && a.idle.join()); }, null, { timeout: 5000 }).then((h) => h.jsonValue()).catch(() => '');
-    check(idle === '12,6', at + 'Warten läuft als Bildfolge: ' + idle);
+    check(idle === '12,3.6', at + 'Warten läuft als Bildfolge: ' + idle);
     const frames = await page.evaluate(() => new Promise((ok) => { const u = document.querySelector('#hlp .spr').style.backgroundImage.slice(5, -2), i = new Image();
       i.onload = () => { const c = document.createElement('canvas'); c.width = i.width; c.height = i.height; const g = c.getContext('2d'); g.drawImage(i, 0, 0);
         const s = Math.min(160 / 60, 240 / 110), y = Math.round(240 - 110 * s + 30 * s);
