@@ -14,6 +14,7 @@
 // Der Freundescode ("ABCD-EFGH") wird beim ersten Aufruf angelegt. Status sehen nur bestätigte Freunde.
 import { ensureDuel, duelsQ, duelList } from "./duel.js";
 import { ensurePeople, line, nameOf, faces, ONLINE_MS } from "../../../chat-api/people.js";
+import { looks } from "./people.js";
 import { take } from "../../../chat-api/limit.js";
 import { tokenUser } from "../../../chat-api/token.js";
 import { tables } from "../../../chat-api/once.js";
@@ -79,9 +80,10 @@ async function view(db, user) {
   const friends = [], outgoing = [], incoming = inc.results || [], vs = duels.results || [];
   for (const r of out.results || []) (r.state === "ok" ? friends : outgoing).push(r);
   await faces(db, [...friends, ...incoming, ...vs]);
+  const look = await looks(db, friends.map(r => r.uid));
   return json({
     me: { code, name: nameOf(user.name), avatar: user.avatar }, duels: duelList(vs, user.id),
-    friends: friends.map(r => person(r, now)).sort((x, y) => (y.online - x.online) || (y.seen - x.seen)),
+    friends: friends.map(r => ({ ...person(r, now), ...look.get(r.uid) })).sort((x, y) => (y.online - x.online) || (y.seen - x.seen)),
     incoming: incoming.map(r => ({ code: r.code, name: r.name, avatar: r.avatar || "", at: r.at })),
     outgoing: outgoing.map(r => ({ code: r.code, name: nameOf(r.name), at: r.at })),
     invites: (inv.results || []).map(r => { let d = {}; try { d = JSON.parse(r.data || "{}"); } catch (e) {} return Object.assign({ id: r.id, at: r.at, from: { code: r.code, name: nameOf(r.name) } }, d); })
