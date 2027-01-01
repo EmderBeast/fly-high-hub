@@ -12,12 +12,15 @@ const server = http.createServer((q, r) => {
 let bad = 0;
 const check = (ok, what) => { if (!ok) { bad++; console.log('FAIL ' + what); } };
 // je Teil ein Streifen in eigener Farbe an eigener Höhe
-const PARTS = { kopf: [0, '#ff0000'], shirt: [1, '#00ff00'], gold: [1, '#ffff00'], hose: [2, '#0000ff'], rock: [2, '#ff00ff'], jacke: [3, '#00ffff'], zopf: [4, '#ffff00'], bob: [4, '#ff00ff'] };
+const PARTS = { kopf: [0, '#ff0000'], shirt: [1, '#00ff00'], gold: [1, '#ffff00'], hose: [2, '#0000ff'], rock: [2, '#ff00ff'], jacke: [3, '#00ffff'], zopf: [4, '#ffff00'], bob: [4, '#ff00ff'], anzug: [1, '#ffffff'] };
 const O = (id, ...parts) => ({ id, label: id, parts });
+const mit = (o, extra) => Object.assign(o, extra);
 const DATA = { name: 'Test', w: 60, h: 110, stand: [0, 0, 60, 110], head: [0, 0, 15], order: Object.keys(PARTS), base: ['kopf'],
   slots: [{ id: 'oben', label: 'Oben', default: 'shirt', options: [O('shirt', 'shirt'), O('gold', 'gold')] },
     { id: 'unten', label: 'Unten', default: 'hose', options: [O('hose', 'hose'), O('rock', 'rock')] },
     { id: 'jacke', label: 'Jacke', default: 'keine', options: [O('keine'), O('an', 'jacke')] },
+    { id: 'anzug', label: 'Anzug', default: 'aus', options: [O('aus'), mit(O('an', 'anzug'), { drop: ['oben', 'unten'] })] },
+    { id: 'muetze', label: 'Muetze', default: 'keine', options: [O('keine'), mit(O('an'), { without: ['zopf', 'bob'] })] },
     { id: 'frisur', label: 'Frisur', default: 'zopf', keep: true, options: [O('zopf', 'zopf'), O('bob', 'bob')] }],
   presets: [{ label: 'Alles', pick: { oben: 'gold', unten: 'rock', jacke: 'an' } }, { label: 'Grund', pick: {} }] };
 (async () => {
@@ -74,6 +77,23 @@ const DATA = { name: 'Test', w: 60, h: 110, stand: [0, 0, 60, 110], head: [0, 0,
     await page.waitForFunction(() => (document.querySelector('#hlp img').getAttribute('src') || '').startsWith('data:image/png'), null, { timeout: 5000 }).catch(() => check(false, at + 'Figur übernimmt die Wahl'));
     check(await page.evaluate(() => JSON.parse(localStorage.getItem('hfh3in1:garderobe')).frisur === 'bob'), at + 'Wahl gemerkt');
     check(!errors.length, at + 'keine Fehler: ' + errors.join(' | '));
+    await ctx.close();
+  }
+  {
+    const { ctx, page } = await run({ owner: true });
+    await page.click('#hlpbox .own-wardrobe');
+    await page.click('#gdb [data-slot="anzug"][data-opt="an"]');
+    await shows(page, '100 111 - - 110', 'Komplett-Outfit ersetzt Ober- und Unterteil');
+    await page.click('#gdb [data-slot="oben"][data-opt="gold"]');
+    await shows(page, '100 110 001 - 110', 'Oberteil wählen legt das Komplett-Outfit ab');
+    await page.click('#gdb [data-slot="muetze"][data-opt="an"]');
+    await shows(page, '100 110 001 - -', 'Mütze blendet das Haarteil aus');
+    await ctx.close();
+  }
+  {
+    const { ctx, page } = await run({ owner: true, broken: ['anzug'] });
+    await page.click('#hlpbox .own-wardrobe'); await page.click('#gdb [data-slot="anzug"][data-opt="an"]'); await page.waitForTimeout(600);
+    await shows(page, '100 010 001 - 110', 'Komplett-Outfit lädt nicht: Grundkleidung bleibt');
     await ctx.close();
   }
   {
