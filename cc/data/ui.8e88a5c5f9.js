@@ -2758,6 +2758,7 @@ function planAttackHtml(T, all) {
     </div>
     ${pick(['rest', 'lead', 'fin'])}
     <p class="hint basic">Punktmacher: fast nur für Tanaka (SSR) gedacht. Sein R4 gibt dem ganzen Team +40 % Power ATK, sobald er mit seinem Ult (oder danach) einen Spike-Punkt macht.</p>
+      <p class="hint basic">Wählst du keinen Punktmacher, macht Tanaka mit R4 seinen ersten Punkt von selbst, auch vor den geplanten Spikes. Abschalten: Regeln, „Tanaka (SSR) mit R4“.</p>
     ${T.attackPolicy === 'priority' ? `<div class="apg"><span class="apf-l" id="apl-prio">Feste Reihenfolge</span><div class="ap-row">${prioKeys.map((k, i) => apCardHtml(k, `${i + 1}.`, prio[i], '–', 'apl-prio')).join('')}</div></div>${pick(prioKeys)}` : ''}
     </section>`;
 }
@@ -2837,6 +2838,7 @@ function qsHtml(T) {
       ${st.list[apick] && !openKeys.includes(apick) ? apPickHtml(apick, st.list[apick], st.val[apick], 'Auto', 'apl-' + apick) : ''}
       <p class="hint basic">Auto und frei: Das Spiel wählt selbst. Dieselben Felder stehen unter „Wechsel“ im „Wechsel-Plan“, dort auch die Wechsel.</p>
       <p class="hint basic">Punktmacher: fast nur für Tanaka (SSR) gedacht. Sein R4 gibt dem ganzen Team +40 % Power ATK, sobald er mit seinem Ult (oder danach) einen Spike-Punkt macht.</p>
+      <p class="hint basic">Wählst du keinen Punktmacher, macht Tanaka mit R4 seinen ersten Punkt von selbst, auch vor den geplanten Spikes. Abschalten: Regeln, „Tanaka (SSR) mit R4“.</p>
     </section>`;
 }
 function openQs$x() { if (S.modal) closeModal(); if (planOpen) closePlan(true); if (coachOpen) closeCoach(true); if (gwOpen) closeGW(true); if (subsOpen) subsMenu(false, true); qsOpen = true; apick = null; openExtra = null; renderQs(true); }
