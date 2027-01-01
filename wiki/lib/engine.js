@@ -510,8 +510,8 @@ HFH.defaultCC = () => ({
   rq4Now: false,              // Rapid Quick Attack (4 pieces): the stack already counts for the spike that gives it, spikes without a skill give none (63 of 63)
   kmServeOnce: false,         // Kenma (Term-End): no bonus for the server who still carries it from the rally before, or when Kenma was not on the court then
   kmS3Rec: false,             // Kenma (Term-End) S3: Strength and Spirit at the round start only for players with a Receive skill of their own (belongs to leCopyFull)
-  korS1Full: false,           // Korai (Wild Smile) S1: a full stack takes no new one (171 of 171; older matches fit worse, reason open)
-  korS4Exact: false,          // Korai (Wild Smile) S4: Power from Quick without rounding down to steps of 500 (57014121)
+  korS1Full: false,           // Korai (Winter Sports) S1: a full stack takes no new one (171 of 171; older matches fit worse, reason open)
+  korS4Exact: false,          // Korai (Winter Sports) S4: Power from Quick without rounding down to steps of 500 (57014121)
   oppKinBlock: false,         // opponent Aoba Johsai: Kindaichi's quick spike gives our front row -10 % Block for 2 net crossings (26 of 27)
   blk2Opp: false,             // our 2nd block of a rally the opponent serves is perfect in 10 of 13
   taR4Stay: false,            // his planned substitution waits for that point (off: the free play hits the captures a little worse)
@@ -1684,12 +1684,14 @@ if (((fr.p && fr.p.exh0) || p.exh0) && this.exhAus(a, p)) continue; }
     const b = this.ballLvl || 4;
     let l = 4;
     if (t === 'set') l = this.rollLevel(b >= 5 ? 'set5' : this.ballSaved ? 'save' : b === 4 ? 'set4' : 'set3');
-    else if (t === 'spike') l = this.pendingSet ? this.pendingSet.lvl : this.ballSaved && b < 5 ? this.rollLevel('save') : b;
+    else if (t === 'spike') l = this.pendingSet ? this.pendingSet.lvl : this.spikeLvl || this.looseLevel(b);
     else if (t === 'dump') l = b;
     if (a.perfect) l = 5;
     a.lvl = l; a.quality = l >= 5 ? 'PERFECT' : l === 4 ? 'GOOD' : 'BAD';
     if (t === 'save') { this.ballSaved = true; this.ballLvl = l; }
   }
+  // a spike without a set: after a save its level is rolled like the one of a set
+  looseLevel(b) { return this.ballSaved && b < 5 ? this.rollLevel('save') : b; }
   // the rules of the rally flow count in the Club Contest only, not in Peak and not in the Specialty Trial
   flow(k) { return !!this.cc[k] && !this.other && this.cc.mode !== 'st'; }
   // a receive ends: level 2 is BAD. Skills can still lift the result at receiveEnd (NORMAL becomes PERFECT).
@@ -1917,8 +1919,8 @@ if (((fr.p && fr.p.exh0) || p.exh0) && this.exhAus(a, p)) continue; }
     if (this.spikePlanId() && this.planOpening() && this.planTouches() < 2) return true;
     if (f === 'prob' && this.flow('spNc4')) {
       if (this.ncRally < 4) return true;
-      if (!this.cc.lvlPoint) return !this.chance((this.cc.pSpikeScore || {opp2: 0.92}).opp2);
-      const l = this.pendingSet ? this.pendingSet.lvl : this.ballLvl || 4;
+      if (!this.cc.lvlPoint || !this.cc.perfectReal) return !this.chance((this.cc.pSpikeScore || {opp2: 0.92}).opp2);   // without perfectReal a set has no level
+      const l = this.pendingSet ? this.pendingSet.lvl : this.spikeLvl || this.ballLvl || 4;
       return !this.chance(HFH.LVL_POINT[this.rally === 1 ? 'first' : 'later'][Math.max(0, Math.min(2, l - 3))]);
     }
     if (f === 'prob') { const ps = this.cc.pSpikeScore || {first: 0.04, later: 1, opp2: 0.92}; const p = (this.oppRealAtk || 0) >= 2 ? ps.opp2 : this.spikesThisRally === 0 ? ps.first : ps.later; return !this.chance(p); }
@@ -2166,14 +2168,15 @@ if (((fr.p && fr.p.exh0) || p.exh0) && this.exhAus(a, p)) continue; }
     const sa = setter ? this.act(setter, 'set', Object.assign({extra: {target: atk}}, this.skillOpt(ans && ans.set, setter, 'set'))) : null;
     if (this.ended) return null;
     this.pendingSet = sa;
+    this.spikeLvl = !sa && this.cc.perfectReal && this.flow('lvlPoint') ? this.looseLevel(this.ballLvl || 4) : 0;   // rolled once: for the point and for the spike itself
     const first = this.spikesThisMatch === 0;
     const returned = this.spikeReturned(first);
     const a = this.act(atk, 'spike', Object.assign({first, extra: {set: sa}}, this.skillOpt(ans && ans.spike, atk, 'spike')));
     this.spikesThisMatch++; this.spikesThisRally++;
-    this.pendingSet = null;
+    this.pendingSet = null; this.spikeLvl = 0;
     this.nc(); this.oppBlockContact();
     if (returned && this.flow('oppBlkBack') && !this.conceding()) {
-      const B = HFH.OPP_BLOCK, l = sa ? sa.lvl : this.ballLvl || 4;
+      const B = HFH.OPP_BLOCK, l = a.lvl || 4;
       if (l <= 4 && this.levelRng() < B.share[Math.max(0, l - 3)]) {
         this.emit('spikeResult', {a, scored: false}); this.nc(); this.L('Gegner blockt perfekt, der Ball kommt direkt zurück');
         const w = B[this.rally === 1 ? 'first' : 'later'], u = this.levelRng(), sv = this.autoPick(this.court().filter(p => p !== atk), 'save', p => p.stat('Save'));
@@ -3569,9 +3572,9 @@ HFH.applyOppSchool = function (sim) {
   // 31.12.2026: 53 of 53 of his Ults and 16 of 24 of his spikes without a set; together 29 % of Inarizaki's Power Spikes. A replay names him (e.osamu)
   if (sim.cc.oppOsamu && HFH.oppSchoolOf(sim.cc) === 'Inarizaki') sim.on('oppSpike', e => { if (e.osamu != null ? e.osamu : e.sub !== 'quick' && sim.chance(0.29)) for (const q of sim.backRow()) sim.addDebuff(q, 'oppOsamu', 'Receive', -10, {dur: {nc: 10}, replace: true}); });
   // rule oppKinBlock (4.63.341, off): the quick spike skill of Aoba Johsai's Kindaichi (12124111, buff 12121111) gives our front row -10 % Block for 2 net
-  // crossings (26 of 27). A replay names the skill (e.sk); in free play each quick spike of Aoba Johsai counts as his
+  // crossings (26 of 27). A replay names the skill (e.sk); in free play it is 14 % of the spikes (35 of 244)
   if (HFH.oppSchoolOf(sim.cc) === 'Aoba Johsai' && sim.cc.oppKinBlock) {
-    let until = 0; sim.on('oppSpike', e => { if (sim.flow('oppKinBlock') && (e.sk ? Math.floor(e.sk / 1e4) === 1212 : e.sub === 'quick')) until = sim.ncTotal + 2; });
+    let until = 0; sim.on('oppSpike', e => { if (sim.flow('oppKinBlock') && (e.sk != null ? Math.floor(e.sk / 1e4) === 1212 : sim.chance(0.14))) until = sim.ncTotal + 2; });
     sim.on('preAction', x => { if (x.type === 'block' && sim.ncTotal < until) x.bonus.push({ref: 'Block', pct: -10}); });
   }
   if (!sim.cc.oppSchoolSkills || HFH.oppSchoolOf(sim.cc) !== 'Inarizaki') return;

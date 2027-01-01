@@ -843,9 +843,9 @@ HFH.applyOppSchool = function (sim) {
   // 31.12.2026: 53 of 53 of his Ults and 16 of 24 of his spikes without a set; together 29 % of Inarizaki's Power Spikes. A replay names him (e.osamu)
   if (sim.cc.oppOsamu && HFH.oppSchoolOf(sim.cc) === 'Inarizaki') sim.on('oppSpike', e => { if (e.osamu != null ? e.osamu : e.sub !== 'quick' && sim.chance(0.29)) for (const q of sim.backRow()) sim.addDebuff(q, 'oppOsamu', 'Receive', -10, {dur: {nc: 10}, replace: true}); });
   // rule oppKinBlock (4.63.341, off): the quick spike skill of Aoba Johsai's Kindaichi (12124111, buff 12121111) gives our front row -10 % Block for 2 net
-  // crossings (26 of 27). A replay names the skill (e.sk); in free play each quick spike of Aoba Johsai counts as his
+  // crossings (26 of 27). A replay names the skill (e.sk); in free play it is 14 % of the spikes (35 of 244)
   if (HFH.oppSchoolOf(sim.cc) === 'Aoba Johsai' && sim.cc.oppKinBlock) {
-    let until = 0; sim.on('oppSpike', e => { if (sim.flow('oppKinBlock') && (e.sk ? Math.floor(e.sk / 1e4) === 1212 : e.sub === 'quick')) until = sim.ncTotal + 2; });
+    let until = 0; sim.on('oppSpike', e => { if (sim.flow('oppKinBlock') && (e.sk != null ? Math.floor(e.sk / 1e4) === 1212 : sim.chance(0.14))) until = sim.ncTotal + 2; });
     sim.on('preAction', x => { if (x.type === 'block' && sim.ncTotal < until) x.bonus.push({ref: 'Block', pct: -10}); });
   }
   if (!sim.cc.oppSchoolSkills || HFH.oppSchoolOf(sim.cc) !== 'Inarizaki') return;

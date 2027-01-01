@@ -2395,8 +2395,8 @@ HFH.defaultCC = () => ({
   rq4Now: false,              // Rapid Quick Attack (4 pieces): the stack already counts for the spike that gives it, spikes without a skill give none (63 of 63)
   kmServeOnce: false,         // Kenma (Term-End): no bonus for the server who still carries it from the rally before, or when Kenma was not on the court then
   kmS3Rec: false,             // Kenma (Term-End) S3: Strength and Spirit at the round start only for players with a Receive skill of their own (belongs to leCopyFull)
-  korS1Full: false,           // Korai (Wild Smile) S1: a full stack takes no new one (171 of 171; older matches fit worse, reason open)
-  korS4Exact: false,          // Korai (Wild Smile) S4: Power from Quick without rounding down to steps of 500 (57014121)
+  korS1Full: false,           // Korai (Winter Sports) S1: a full stack takes no new one (171 of 171; older matches fit worse, reason open)
+  korS4Exact: false,          // Korai (Winter Sports) S4: Power from Quick without rounding down to steps of 500 (57014121)
   oppKinBlock: false,         // opponent Aoba Johsai: Kindaichi's quick spike gives our front row -10 % Block for 2 net crossings (26 of 27)
   blk2Opp: false,             // our 2nd block of a rally the opponent serves is perfect in 10 of 13
   taR4Stay: false,            // his planned substitution waits for that point (off: the free play hits the captures a little worse)
@@ -3569,12 +3569,14 @@ if (((fr.p && fr.p.exh0) || p.exh0) && this.exhAus(a, p)) continue; }
     const b = this.ballLvl || 4;
     let l = 4;
     if (t === 'set') l = this.rollLevel(b >= 5 ? 'set5' : this.ballSaved ? 'save' : b === 4 ? 'set4' : 'set3');
-    else if (t === 'spike') l = this.pendingSet ? this.pendingSet.lvl : this.ballSaved && b < 5 ? this.rollLevel('save') : b;
+    else if (t === 'spike') l = this.pendingSet ? this.pendingSet.lvl : this.spikeLvl || this.looseLevel(b);
     else if (t === 'dump') l = b;
     if (a.perfect) l = 5;
     a.lvl = l; a.quality = l >= 5 ? 'PERFECT' : l === 4 ? 'GOOD' : 'BAD';
     if (t === 'save') { this.ballSaved = true; this.ballLvl = l; }
   }
+  // a spike without a set: after a save its level is rolled like the one of a set
+  looseLevel(b) { return this.ballSaved && b < 5 ? this.rollLevel('save') : b; }
   // the rules of the rally flow count in the Club Contest only, not in Peak and not in the Specialty Trial
   flow(k) { return !!this.cc[k] && !this.other && this.cc.mode !== 'st'; }
   // a receive ends: level 2 is BAD. Skills can still lift the result at receiveEnd (NORMAL becomes PERFECT).
@@ -3802,8 +3804,8 @@ if (((fr.p && fr.p.exh0) || p.exh0) && this.exhAus(a, p)) continue; }
     if (this.spikePlanId() && this.planOpening() && this.planTouches() < 2) return true;
     if (f === 'prob' && this.flow('spNc4')) {
       if (this.ncRally < 4) return true;
-      if (!this.cc.lvlPoint) return !this.chance((this.cc.pSpikeScore || {opp2: 0.92}).opp2);
-      const l = this.pendingSet ? this.pendingSet.lvl : this.ballLvl || 4;
+      if (!this.cc.lvlPoint || !this.cc.perfectReal) return !this.chance((this.cc.pSpikeScore || {opp2: 0.92}).opp2);   // without perfectReal a set has no level
+      const l = this.pendingSet ? this.pendingSet.lvl : this.spikeLvl || this.ballLvl || 4;
       return !this.chance(HFH.LVL_POINT[this.rally === 1 ? 'first' : 'later'][Math.max(0, Math.min(2, l - 3))]);
     }
     if (f === 'prob') { const ps = this.cc.pSpikeScore || {first: 0.04, later: 1, opp2: 0.92}; const p = (this.oppRealAtk || 0) >= 2 ? ps.opp2 : this.spikesThisRally === 0 ? ps.first : ps.later; return !this.chance(p); }
@@ -4051,14 +4053,15 @@ if (((fr.p && fr.p.exh0) || p.exh0) && this.exhAus(a, p)) continue; }
     const sa = setter ? this.act(setter, 'set', Object.assign({extra: {target: atk}}, this.skillOpt(ans && ans.set, setter, 'set'))) : null;
     if (this.ended) return null;
     this.pendingSet = sa;
+    this.spikeLvl = !sa && this.cc.perfectReal && this.flow('lvlPoint') ? this.looseLevel(this.ballLvl || 4) : 0;   // rolled once: for the point and for the spike itself
     const first = this.spikesThisMatch === 0;
     const returned = this.spikeReturned(first);
     const a = this.act(atk, 'spike', Object.assign({first, extra: {set: sa}}, this.skillOpt(ans && ans.spike, atk, 'spike')));
     this.spikesThisMatch++; this.spikesThisRally++;
-    this.pendingSet = null;
+    this.pendingSet = null; this.spikeLvl = 0;
     this.nc(); this.oppBlockContact();
     if (returned && this.flow('oppBlkBack') && !this.conceding()) {
-      const B = HFH.OPP_BLOCK, l = sa ? sa.lvl : this.ballLvl || 4;
+      const B = HFH.OPP_BLOCK, l = a.lvl || 4;
       if (l <= 4 && this.levelRng() < B.share[Math.max(0, l - 3)]) {
         this.emit('spikeResult', {a, scored: false}); this.nc(); this.L('Gegner blockt perfekt, der Ball kommt direkt zurück');
         const w = B[this.rally === 1 ? 'first' : 'later'], u = this.levelRng(), sv = this.autoPick(this.court().filter(p => p !== atk), 'save', p => p.stat('Save'));
@@ -5454,9 +5457,9 @@ HFH.applyOppSchool = function (sim) {
   // 31.12.2026: 53 of 53 of his Ults and 16 of 24 of his spikes without a set; together 29 % of Inarizaki's Power Spikes. A replay names him (e.osamu)
   if (sim.cc.oppOsamu && HFH.oppSchoolOf(sim.cc) === 'Inarizaki') sim.on('oppSpike', e => { if (e.osamu != null ? e.osamu : e.sub !== 'quick' && sim.chance(0.29)) for (const q of sim.backRow()) sim.addDebuff(q, 'oppOsamu', 'Receive', -10, {dur: {nc: 10}, replace: true}); });
   // rule oppKinBlock (4.63.341, off): the quick spike skill of Aoba Johsai's Kindaichi (12124111, buff 12121111) gives our front row -10 % Block for 2 net
-  // crossings (26 of 27). A replay names the skill (e.sk); in free play each quick spike of Aoba Johsai counts as his
+  // crossings (26 of 27). A replay names the skill (e.sk); in free play it is 14 % of the spikes (35 of 244)
   if (HFH.oppSchoolOf(sim.cc) === 'Aoba Johsai' && sim.cc.oppKinBlock) {
-    let until = 0; sim.on('oppSpike', e => { if (sim.flow('oppKinBlock') && (e.sk ? Math.floor(e.sk / 1e4) === 1212 : e.sub === 'quick')) until = sim.ncTotal + 2; });
+    let until = 0; sim.on('oppSpike', e => { if (sim.flow('oppKinBlock') && (e.sk != null ? Math.floor(e.sk / 1e4) === 1212 : sim.chance(0.14))) until = sim.ncTotal + 2; });
     sim.on('preAction', x => { if (x.type === 'block' && sim.ncTotal < until) x.bonus.push({ref: 'Block', pct: -10}); });
   }
   if (!sim.cc.oppSchoolSkills || HFH.oppSchoolOf(sim.cc) !== 'Inarizaki') return;
@@ -12347,6 +12350,19 @@ const D = {
   'Tanaka bleibt auf dem Feld, bis er gepunktet hat': ['Tanaka stays on the court until he has scored'], 'Zählt nur zusammen mit der Zeile „macht von selbst seinen ersten Punkt“. Sein geplanter Wechsel wartet. Der Bonus kommt dann immer, das Ergebnis trifft echte Matches aber etwas schlechter, darum ab Werk aus.': ['Only counts together with the row “makes his first point by himself”. His planned substitution waits. The bonus then always comes, but the result fits real matches a little worse, so it is off by default.'],
   'Annahme nach dem Block, der das Erwachen startet: noch kein Erwachen-Bonus': ['Receive after the block that starts the awakening: no awakening bonus yet'], 'Sie verbraucht trotzdem einen der acht Ballkontakte. Mitschnitte 26 von 26. Aus: wie bis 4.63.339.': ['It still uses up one of the eight touches. Captures 26 of 26. Off: as up to 4.63.339.'],
   'Iwaizumi (School Festival) R2: geliehene Moral geht schon beim Punkt zurück': ['Iwaizumi (School Festival) R2: the lent morale goes back in the moment of the point'], 'War die Leiste nur durch diesen Punkt voll, startet das Erwachen danach nicht. Mitschnitte 3 von 3, die Tabelle nennt das Ende des Ballwechsels. Aus: wie bis 4.63.339.': ['If only that point filled the bar, no awakening starts after it. Captures 3 of 3, the table names the end of the rally. Off: as up to 4.63.339.'],
+  'Vor der vierten Netzüberquerung macht kein eigener Spike einen Punkt': ['Before the fourth net crossing no spike of ours scores'], 'Nur Club Contest. Ein Ballwechsel hat darum meist zwei eigene Spikes, direkt nach einem verlorenen Punkt drei. Mitschnitte: 0 Punkte bei 664 frühen Spikes. Ersetzt den Regler „Unser 1. Angriff im Ballwechsel punktet“. Aus: wie bis 4.63.340.': ['Club Contest only. So a rally mostly has two spikes of ours, three right after a lost point. Captures: 0 points in 664 early spikes. Replaces the slider "Our 1st attack of a rally scores". Off: as up to 4.63.340.'],
+  'Ein perfekter Block vor der vierten Netzüberquerung macht noch keinen Punkt': ['A perfect block before the fourth net crossing scores no point yet'], 'Nur Club Contest. Der Ball geht zurück zum Gegner, er greift noch einmal an. Aus: wie bis 4.63.340.': ['Club Contest only. The ball goes back to the opponent, who attacks again. Off: as up to 4.63.340.'],
+  'Danach entscheidet die Güte des Zuspiels, ob der Spike punktet': ['After that the quality of the set decides whether the spike scores'], 'Zählt nur zusammen mit der Zeile „Vor der vierten Netzüberquerung“. Nach einem perfekten Zuspiel punktet fast jeder Spike, nach einem schlechten keiner. Aus: 92 % für alle.': ['Only counts together with the row "Before the fourth net crossing". After a perfect set almost every spike scores, after a bad one none. Off: 92 % for all.'],
+  'Im ersten Ballwechsel sind Zuspiele öfter schwach': ['In the first rally sets are weak more often'], 'Nur Club Contest, aus Mitschnitten gezählt. Aus: in allen Ballwechseln gleich, wie bis 4.63.340.': ['Club Contest only, counted in captures. Off: the same in every rally, as up to 4.63.340.'],
+  'Perfekter Block des Gegners schickt unseren schwachen Spike zurück': ['A perfect block of the opponent sends our weak spike back'], 'Nur Club Contest, nur nach einem Zuspiel ohne PERFECT. Mitschnitte 53 von 53. Das Ergebnis trifft echte Matches damit etwas schlechter, darum ab Werk aus.': ['Club Contest only, only after a set that is not PERFECT. Captures 53 of 53. The result then hits real matches a little worse, so it is off by default.'],
+  'Kenma und Lev (Term-End) auf dem Feld: Karten mit Quick-Spike-Skill nehmen mit +100 % an': ['Kenma and Lev (Term-End) on the court: cards with a Quick Spike skill receive with +100 %'], 'Nur Club Contest. Mitschnitte 176 von 176. Ab Werk noch aus.': ['Club Contest only. Captures 176 of 176. Still off by default.'],
+  'Levs S3 (Term-End) kopiert die ganze Strength des Scoring Ace': ['Lev\'s S3 (Term-End) copies the whole Strength of the Scoring Ace'], 'Nur Club Contest. Auch den Teil, den der Scoring Ace selbst von Oikawa (School Festival) hat. Ab Werk noch aus.': ['Club Contest only. Also the part the Scoring Ace has from Oikawa (School Festival). Still off by default.'],
+  'Rapid Quick Attack (4 Teile): Der Stapel zählt schon für den Spike, der ihn gibt': ['Rapid Quick Attack (4 pieces): the stack already counts for the spike that gives it'], 'Nur Club Contest. Spikes ohne Skill geben keinen. Mitschnitte 63 von 63. Ab Werk noch aus.': ['Club Contest only. Spikes without a skill give none. Captures 63 of 63. Still off by default.'],
+  'Kenma (Term-End): Sein Bonus kommt beim Aufschlag nicht doppelt': ['Kenma (Term-End): his bonus does not come twice at the serve'], 'Nur Club Contest. Kein Bonus, wenn der Aufschläger ihn aus dem Ballwechsel davor noch trägt oder Kenma da nicht auf dem Feld war. Ab Werk noch aus.': ['Club Contest only. No bonus when the server still carries it from the rally before or Kenma was not on the court then. Still off by default.'],
+  'Kenmas S3 (Term-End): Der Bonus am Anfang geht nur an Karten mit eigenem Annahme-Skill': ['Kenma\'s S3 (Term-End): the bonus at the start goes only to cards with a Receive skill of their own'], 'Nur Club Contest. Trifft nur zusammen mit der Zeile „Levs S3 kopiert die ganze Strength“. Ab Werk noch aus.': ['Club Contest only. Only fits together with the row "Lev\'s S3 copies the whole Strength". Still off by default.'],
+  'Korais S1 (Winter Sports): Ein voller Stapel nimmt keinen neuen an': ['Korai\'s S1 (Winter Sports): a full stack takes no new one'], 'Nur Club Contest. Mitschnitte 171 von 171, ältere Matches trifft der Simulator damit etwas schlechter. Ab Werk noch aus.': ['Club Contest only. Captures 171 of 171, older matches fit a little worse with it. Still off by default.'],
+  'Korais S4 (Winter Sports): Power aus Quick wird nicht auf 500er-Schritte abgerundet': ['Korai\'s S4 (Winter Sports): Power from Quick is not rounded down to steps of 500'], 'Nur Club Contest. Ab Werk noch aus.': ['Club Contest only. Still off by default.'],
+  'Gegner Aoba Johsai: Kindaichis Quick-Skill schwächt unseren Block': ['Opponent Aoba Johsai: Kindaichi\'s quick skill weakens our block'], 'Nur Club Contest. Vordere Reihe −10 % Block für zwei Netzüberquerungen. Mitschnitte 26 von 27. Ab Werk noch aus.': ['Club Contest only. Front row −10 % Block for two net crossings. Captures 26 of 27. Still off by default.'],
   'Levs R2 (Term-End): Auch der alte Scoring Ace bekommt am Ende die 5 Ausdauer': ['Lev\'s R2 (Term-End): the old Scoring Ace also gets the 5 stamina at the rally end'], 'Mitschnitte 36 von 41, wenn seine stärkeren Berührungen verbraucht sind. Aus: wie bis 4.63.336.': ['Captures 36 of 41, when his stronger touches are used up. Off: as up to 4.63.336.'],
   'Oikawas S1 (School Festival): [Attack Tempo] zählt schon für den eigenen Angriff': ['Oikawa\'s S1 (School Festival): [Attack Tempo] already counts for the player\'s own spike'], 'In Mitschnitten nicht ausgezählt (Vermutung), die Werte passen damit besser. Aus: wie bis 4.63.336.': ['Not counted in captures (assumption), the values fit better with it. Off: as up to 4.63.336.'],
   'Oikawas R4 (School Festival): Die Kopie seiner Strength kommt vor dem neuen [Leading]-Stapel': ['Oikawa\'s R4 (School Festival): the copy of his Strength comes before the new [Leading] stack'], 'Mitschnitte: 52 Ballkontakte werden genauer, 12 ungenauer. Aus: wie bis 4.63.336.': ['Captures: 52 touches become more exact, 12 less. Off: as up to 4.63.336.'],
@@ -15599,6 +15615,19 @@ const RULES = [
     ['taR4Stay', 'Tanaka bleibt auf dem Feld, bis er gepunktet hat', 'b', 'Zählt nur zusammen mit der Zeile „macht von selbst seinen ersten Punkt“. Sein geplanter Wechsel wartet. Der Bonus kommt dann immer, das Ergebnis trifft echte Matches aber etwas schlechter, darum ab Werk aus.'],
     ['awBlockRec', 'Annahme nach dem Block, der das Erwachen startet: noch kein Erwachen-Bonus', 'b', 'Sie verbraucht trotzdem einen der acht Ballkontakte. Mitschnitte 26 von 26. Aus: wie bis 4.63.339.'],
     ['iwR2Point', 'Iwaizumi (School Festival) R2: geliehene Moral geht schon beim Punkt zurück', 'b', 'War die Leiste nur durch diesen Punkt voll, startet das Erwachen danach nicht. Mitschnitte 3 von 3, die Tabelle nennt das Ende des Ballwechsels. Aus: wie bis 4.63.339.'],
+    ['spNc4', 'Vor der vierten Netzüberquerung macht kein eigener Spike einen Punkt', 'b', 'Nur Club Contest. Ein Ballwechsel hat darum meist zwei eigene Spikes, direkt nach einem verlorenen Punkt drei. Mitschnitte: 0 Punkte bei 664 frühen Spikes. Ersetzt den Regler „Unser 1. Angriff im Ballwechsel punktet“. Aus: wie bis 4.63.340.'],
+    ['blkNc4', 'Ein perfekter Block vor der vierten Netzüberquerung macht noch keinen Punkt', 'b', 'Nur Club Contest. Der Ball geht zurück zum Gegner, er greift noch einmal an. Aus: wie bis 4.63.340.'],
+    ['lvlPoint', 'Danach entscheidet die Güte des Zuspiels, ob der Spike punktet', 'b', 'Zählt nur zusammen mit der Zeile „Vor der vierten Netzüberquerung“. Nach einem perfekten Zuspiel punktet fast jeder Spike, nach einem schlechten keiner. Aus: 92 % für alle.'],
+    ['r1Level', 'Im ersten Ballwechsel sind Zuspiele öfter schwach', 'b', 'Nur Club Contest, aus Mitschnitten gezählt. Aus: in allen Ballwechseln gleich, wie bis 4.63.340.'],
+    ['oppBlkBack', 'Perfekter Block des Gegners schickt unseren schwachen Spike zurück', 'b', 'Nur Club Contest, nur nach einem Zuspiel ohne PERFECT. Mitschnitte 53 von 53. Das Ergebnis trifft echte Matches damit etwas schlechter, darum ab Werk aus.'],
+    ['teLevRec', 'Kenma und Lev (Term-End) auf dem Feld: Karten mit Quick-Spike-Skill nehmen mit +100 % an', 'b', 'Nur Club Contest. Mitschnitte 176 von 176. Ab Werk noch aus.'],
+    ['leCopyFull', 'Levs S3 (Term-End) kopiert die ganze Strength des Scoring Ace', 'b', 'Nur Club Contest. Auch den Teil, den der Scoring Ace selbst von Oikawa (School Festival) hat. Ab Werk noch aus.'],
+    ['rq4Now', 'Rapid Quick Attack (4 Teile): Der Stapel zählt schon für den Spike, der ihn gibt', 'b', 'Nur Club Contest. Spikes ohne Skill geben keinen. Mitschnitte 63 von 63. Ab Werk noch aus.'],
+    ['kmServeOnce', 'Kenma (Term-End): Sein Bonus kommt beim Aufschlag nicht doppelt', 'b', 'Nur Club Contest. Kein Bonus, wenn der Aufschläger ihn aus dem Ballwechsel davor noch trägt oder Kenma da nicht auf dem Feld war. Ab Werk noch aus.'],
+    ['kmS3Rec', 'Kenmas S3 (Term-End): Der Bonus am Anfang geht nur an Karten mit eigenem Annahme-Skill', 'b', 'Nur Club Contest. Trifft nur zusammen mit der Zeile „Levs S3 kopiert die ganze Strength“. Ab Werk noch aus.'],
+    ['korS1Full', 'Korais S1 (Winter Sports): Ein voller Stapel nimmt keinen neuen an', 'b', 'Nur Club Contest. Mitschnitte 171 von 171, ältere Matches trifft der Simulator damit etwas schlechter. Ab Werk noch aus.'],
+    ['korS4Exact', 'Korais S4 (Winter Sports): Power aus Quick wird nicht auf 500er-Schritte abgerundet', 'b', 'Nur Club Contest. Ab Werk noch aus.'],
+    ['oppKinBlock', 'Gegner Aoba Johsai: Kindaichis Quick-Skill schwächt unseren Block', 'b', 'Nur Club Contest. Vordere Reihe −10 % Block für zwei Netzüberquerungen. Mitschnitte 26 von 27. Ab Werk noch aus.'],
     ['leR2Both', 'Levs R2 (Term-End): Auch der alte Scoring Ace bekommt am Ende die 5 Ausdauer', 'b', 'Mitschnitte 36 von 41, wenn seine stärkeren Berührungen verbraucht sind. Aus: wie bis 4.63.336.'],
     ['oiTempoStart', 'Oikawas S1 (School Festival): [Attack Tempo] zählt schon für den eigenen Angriff', 'b', 'In Mitschnitten nicht ausgezählt (Vermutung), die Werte passen damit besser. Aus: wie bis 4.63.336.'],
     ['oiLeadLate', 'Oikawas R4 (School Festival): Die Kopie seiner Strength kommt vor dem neuen [Leading]-Stapel', 'b', 'Mitschnitte: 52 Ballkontakte werden genauer, 12 ungenauer. Aus: wie bis 4.63.336.'],
