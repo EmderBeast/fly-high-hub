@@ -62,8 +62,12 @@ function alleTeams() {
   for (const x of alt.cc.filter(x => /^ohne_/.test(x.k))) { const o = OPPS.find(p => p[0] === x.o), w = x.t || {}, pl = id => id ? karte('gl', id, o, null, x.g) : null, F = HEUTE['gl' + o].coach;
     T.push({ k: x.k, art: 'ohne', reg: 'gl', o, at: JETZT, main: x.m, g: x.g, n: 160, t: page({ slots: Object.fromEntries(NR.map((n, i) => [n, pl(x.s[i])])), libero: pl(x.li), bench: x.b.map(pl), subs: (x.u || []).map(([r, a, z]) => ({ afterRally: r, out: a, in: z })), liberoFor: w.lf || 'MB', opening: w.op || [],
       attackRest: w.ar || null, blockLead: w.bl || null, concedeFirst: !!w.cd, priority: w.pr || [], attackPolicy: w.ap || 'smart', finisher: w.fi || null, finishPoint: w.fp, setterSlot: w.ss, coach: Object.assign(clone(F), { id: w.co, target: w.ct || 'random' }, w.cp ? { pas: w.cp } : {}), bondStar: 5 }) }); }
-  for (const g of T) g.main = g.main || g.t.attackRest || (g.t.opening || [])[0] || null; return T;
+  // Ohne festen Angreifer wählt das Spiel: Dann ist es nicht, wer eröffnet, sondern wer die meisten Punkte macht (bis 01.01.2027 stand in Japan gegen Power „null“ da)
+  // frei: Fehlt dann jemand, übernimmt sein Ersatz selbst, was er sollte (eröffnen, Ziel des Coachs), nicht der Hauptangreifer. So sind diese Teams gemessen
+  for (const g of T) { g.main = g.main || g.t.attackRest; if (!g.main) { g.main = punktmacher(g); g.frei = true; } } return T;
 }
+function punktmacher(g) { const P = {}; for (let i = 0; i < 20; i++) for (const p of new HFH.Sim(D, clone(g.t), Object.assign(HFH.defaultCC(), { oppSpecialty: g.o, region: g.reg }), 1000 + i * 7919, {}).run().per) P[p.id] = (P[p.id] || 0) + p.power;
+  return +Object.keys(P).reduce((a, b) => P[b] > P[a] ? b : a); }
 // Was außer der Aufstellung zum Team gehört: Libero für wen, wer eröffnet, wer danach angreift, Block, erster Punkt, wer den letzten Punkt macht, Coach und sein Ziel
 function taktik(t) {
   const o = {}, setz = (k, v) => { if (v !== undefined && v !== null && v !== false && v !== '' && !(Array.isArray(v) && !v.length)) o[k] = v; };
@@ -134,7 +138,7 @@ function pkKarte(id, alt) {
 }
 // Das Team g mit c auf dem Platz von weg (null = der Platz auf der Bank bleibt leer, der Starter spielt weiter)
 function tausch(g, weg, c) {
-  const t = clone(g.t), alt = leute(t).find(p => p.id === weg), p = c ? g.pk ? pkKarte(c, alt) : karte(g.reg === 'jp' ? 'jp' : 'gl', c, g.o, alt, null) : null, neu = q => q && q.id === weg ? p && clone(p) : q, ziel = weg === g.main ? c : g.main;
+  const t = clone(g.t), alt = leute(t).find(p => p.id === weg), p = c ? g.pk ? pkKarte(c, alt) : karte(g.reg === 'jp' ? 'jp' : 'gl', c, g.o, alt, null) : null, neu = q => q && q.id === weg ? p && clone(p) : q, ziel = weg === g.main || g.frei ? c : g.main;
   NR.forEach(k => { t.slots[k] = neu(t.slots[k]); }); t.libero = neu(t.libero); t.bench = t.bench.map(neu).filter(Boolean); t.subs = (t.subs || []).filter(u => c || u.in !== weg && u.out !== weg).map(u => Object.assign({}, u, { out: u.out === weg ? c : u.out, in: u.in === weg ? c : u.in }));
   if (t.coach && t.coach.target === weg) t.coach.target = ziel; for (const k of ['opening', 'priority']) if (Array.isArray(t[k])) t[k] = t[k].map(i => i === weg ? ziel : i);
   if (t.attackRest === weg) t.attackRest = ziel; if (t.blockLead === weg) t.blockLead = null; if (t.finisher === weg) t.finisher = null; return t;
@@ -199,7 +203,7 @@ if (!isMainThread) {
     const verlust = (g, l) => g.pk ? l.map(([id, , d]) => [id, 100 * Math.expm1(d)]).sort((a, b) => b[1] - a[1]) : l;
     // Was nicht (ganz) gemessen ist, bleibt, wie es war
     const zeilen = (l, wert) => l.map(g => { const m = mess(g), ids = [...new Set(leute(g.t).map(p => p.id))], e = ids.map(id => mess(g, id)), a = vorher.get(g.k), w = m && e.every(Boolean) && wert(g, m, a, id => e[ids.indexOf(id)]); if (!w) { if (!a) console.log(`${g.k}: noch nicht (ganz) gemessen, fehlt`); return a; } neu.push(g.k);
-      return { k: g.k, o: g.pk ? g.o : g.o[0], ...w, ...(g.q ? { q: g.q } : {}), m: g.main, ...steht(g),
+      return { k: g.k, o: g.pk ? g.o : g.o[0], ...w, ...(g.q ? { q: g.q } : {}), m: g.main, ...(g.frei ? { fr: 1 } : {}), ...steht(g),
         ...(g.pk ? g.t.specialty && g.t.specialty !== 'auto' ? { spec: g.t.specialty } : {} : { t: Object.assign(taktik(g.t), a && a.t && a.t.cp ? { cp: a.t.cp } : {}) }), ...(g.g ? { g: g.g } : {}), ...(g.arm ? { a: 1 } : {}), al: Object.fromEntries(ids.map((id, i) => [id, kurz(verlust(g, e[i].l), g.arm && NR.some(k => (g.t.slots[k] || {}).id === id))])) }; }).filter(Boolean);
     const cc = zeilen(T.filter(g => !g.pk), (g, m, a, l) => { const jp = g.reg === 'jp', t = top[(jp ? 'jp' : 'gl') + g.o]; if (!t) return null; if (jp) return { j: r1(100 * m.sc / t) };
       // „fair“ (Bald in Global) = Abstand zweier Teams derselben Suche: Die Teams der kommenden Karten sind weniger gründlich gesucht als die von heute, der bloße Abstand (r) wäre zu
