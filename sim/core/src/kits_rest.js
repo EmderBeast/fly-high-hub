@@ -363,6 +363,7 @@ K[2711] = k => {
   const s1 = more => { s1Off = true; if (s1Own > 0) { k.self('omS1a', 'Awareness', -s1Own); k.self('omS1t', 'AtkTech', (s1Own + more) / P('S1', 3) * P('S1', 4)); } };
   k.on('matchStart', () => { s1Own = p.sec('Awareness') - P('S1', 2); if (!sim.cc.omS1Enter || p.onCourt) s1(0); });
   k.on('turnStart', () => { if (sim.cc.omS1Enter && !s1Off && p.onCourt) s1(sim.oiAware ? sim.oiAware() : 0); });
+  k.on('subIn', e => { if (sim.cc.omS1Enter && !s1Off && e.p === p && e.pinch) s1(sim.oiAware ? sim.oiAware() : 0); });   // a substitute for the serve comes after turnStart
   const sup = () => hasOppDebuff(sim, 'omSup');
   const ss = k.sk('S2'); if (ss) ss.before = () => { if (sup()) k.self('omS2', 'AtkTech', P('S2', 2), {dur: {nc: P('S2', 3)}, stackless: true}); };
   const fq = k.sk('S4'); if (fq) fq.before = () => { k.self('omS4', 'Quick', P('S4', 2) / 100 * p.sec('AtkTech'), {dur: {nc: P('S4', 3)}, replace: true}); };

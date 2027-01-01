@@ -2866,15 +2866,15 @@ HFH.defaultCC = () => ({
                               // not start at once as it does otherwise (captures: 9 of 9 late, before the 4th crossing 1 of 8, later awakenings 2 of 42; the reason in the game is unknown)
   tsDefFull: true,           // Tsukishima (FF) S3 [Defense]: his [TOWERING SPIKE] keeps its whole power, against the text (captures 18 of 18) (4.63.339)
   exhBonus: true,            // extra power for a teammate's touch: not from a card that started the rally with 0 stamina (4.63.339)
-  omS1Enter: true,           // Osamu (WB) S1 when his first round on the court starts, with the running Awareness of Oikawa (SF) (4.63.339)
-  omR2Late: true,            // Osamu (WB) R2 comes after the power of his spike is worked out (4.63.339)
+  omS1Enter: true,           // Osamu (UR) S1 when his first round on the court starts, with the running Awareness of Oikawa (SF) (4.63.339)
+  omR2Late: true,            // Osamu (UR) R2 comes after the power of his spike is worked out (4.63.339)
   tsNoTempo: true,           // the spike Ult of Tsukishima (FF) gives no [Attack Tempo] (4.63.339)
   tsS1Start: true,           // Tsukishima (FF) S1 is also checked at the start of every touch, so it counts for the serve (4.63.339)
   m210004: true, m230002: true, m240004: true, m250002: true, m250004: true,   // SR memories with their whole effect (4.63.339)
   psDump: true,              // potential set [Precise Set]: the +15 % of Set also for setter dumps (4.63.339)
   m235501Sec: true,          // memory 235501 (Oikawa SF): its +10 % also on Awareness, Strength and ATK Technique, as the text says (4.63.339)
   kiFreeCrit: true,          // Kita S3: a critically received free ball gives no [Reliable Action] (4.63.339)
-  arS1Cost: true,            // Aran (WS) S1: the stamina of his own touch already counts for its power (4.63.339)
+  arS1Cost: true,            // Aran (SSR) S1: the stamina of his own touch already counts for its power (4.63.339)
   kjDump: true,              // Kageyama (Jazz) S1: the + % of Set also for setter dumps while he is on the court (4.63.339)
   shR4First: true,           // Shirabu (Blazing Beach) R4 exit buff only when the first player of the team list on the court has R4, see kits_jp1.js (4.63.339)
   awakenTouchOnly: true,      // 4.63.314 (the user's yes 22.12.2026): a block that does not touch the ball does not use up one of the 8
@@ -4030,7 +4030,7 @@ if (((fr.p && fr.p.exh0) || p.exh0) && this.exhAus(a, p)) continue; }
     return ev;
   }
   // rule kiFreeCrit: whether a received free ball is critical, by the Reflex like every receive (Korai 14 of 15, cards with little Reflex 0 of 60)
-  freeCrit(q) { return this.rng() * 100 < q.sec('Reflex'); }
+  freeCrit(q) { return this.rng() * 100 < (q.st.defAw ? q.sec('Awareness') : q.sec('Reflex')); }
   // a free ball: the receive has no value and no skill, but it is a touch with a result (228 of 1,334 receives in Club Contest captures)
   freeReceive() {
     const rec = this.chooseReceiver(null); if (!rec) { this.ballLvl = 4; this.ballSaved = false; return; }
@@ -8908,6 +8908,7 @@ K[2711] = k => {
   const s1 = more => { s1Off = true; if (s1Own > 0) { k.self('omS1a', 'Awareness', -s1Own); k.self('omS1t', 'AtkTech', (s1Own + more) / P('S1', 3) * P('S1', 4)); } };
   k.on('matchStart', () => { s1Own = p.sec('Awareness') - P('S1', 2); if (!sim.cc.omS1Enter || p.onCourt) s1(0); });
   k.on('turnStart', () => { if (sim.cc.omS1Enter && !s1Off && p.onCourt) s1(sim.oiAware ? sim.oiAware() : 0); });
+  k.on('subIn', e => { if (sim.cc.omS1Enter && !s1Off && e.p === p && e.pinch) s1(sim.oiAware ? sim.oiAware() : 0); });   // a substitute for the serve comes after turnStart
   const sup = () => hasOppDebuff(sim, 'omSup');
   const ss = k.sk('S2'); if (ss) ss.before = () => { if (sup()) k.self('omS2', 'AtkTech', P('S2', 2), {dur: {nc: P('S2', 3)}, stackless: true}); };
   const fq = k.sk('S4'); if (fq) fq.before = () => { k.self('omS4', 'Quick', P('S4', 2) / 100 * p.sec('AtkTech'), {dur: {nc: P('S4', 3)}, replace: true}); };
@@ -9464,8 +9465,8 @@ K[2701] = k => {
   // rule freeForm8 (4.63.334): received free balls count too (310 of 310)
   const kitaRec = a => {
     if (a.type !== 'receive' || a.crit || !(a.actor === p || k.has('R2'))) return;
-    // rule kiFreeCrit: a free ball can be received critically too and then gives no stack (0 of 35, without crit 82 of 82)
-    if (sim.cc.kiFreeCrit && a.free && (a.freeCrit == null ? (a.freeCrit = sim.freeCrit(a.actor)) : a.freeCrit)) return;
+    // rule kiFreeCrit: a free ball can be received critically too and then gives no stack (0 of 35, without crit 82 of 82); Kita himself never crits (0 of 4)
+    if (sim.cc.kiFreeCrit && a.free && a.actor !== p && (a.freeCrit == null ? (a.freeCrit = sim.freeCrit(a.actor)) : a.freeCrit)) return;
     k.self(RA, 'Receive', P('S3', 3), {max: P('S3', 4), add: P('S3', 2)});
     if (sim.stacks(p, RA) < P('S3', 5)) return;
     useStacks(sim, p, RA, P('S3', 6));

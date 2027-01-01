@@ -2385,15 +2385,15 @@ HFH.defaultCC = () => ({
                               // not start at once as it does otherwise (captures: 9 of 9 late, before the 4th crossing 1 of 8, later awakenings 2 of 42; the reason in the game is unknown)
   tsDefFull: true,           // Tsukishima (FF) S3 [Defense]: his [TOWERING SPIKE] keeps its whole power, against the text (captures 18 of 18) (4.63.339)
   exhBonus: true,            // extra power for a teammate's touch: not from a card that started the rally with 0 stamina (4.63.339)
-  omS1Enter: true,           // Osamu (WB) S1 when his first round on the court starts, with the running Awareness of Oikawa (SF) (4.63.339)
-  omR2Late: true,            // Osamu (WB) R2 comes after the power of his spike is worked out (4.63.339)
+  omS1Enter: true,           // Osamu (UR) S1 when his first round on the court starts, with the running Awareness of Oikawa (SF) (4.63.339)
+  omR2Late: true,            // Osamu (UR) R2 comes after the power of his spike is worked out (4.63.339)
   tsNoTempo: true,           // the spike Ult of Tsukishima (FF) gives no [Attack Tempo] (4.63.339)
   tsS1Start: true,           // Tsukishima (FF) S1 is also checked at the start of every touch, so it counts for the serve (4.63.339)
   m210004: true, m230002: true, m240004: true, m250002: true, m250004: true,   // SR memories with their whole effect (4.63.339)
   psDump: true,              // potential set [Precise Set]: the +15 % of Set also for setter dumps (4.63.339)
   m235501Sec: true,          // memory 235501 (Oikawa SF): its +10 % also on Awareness, Strength and ATK Technique, as the text says (4.63.339)
   kiFreeCrit: true,          // Kita S3: a critically received free ball gives no [Reliable Action] (4.63.339)
-  arS1Cost: true,            // Aran (WS) S1: the stamina of his own touch already counts for its power (4.63.339)
+  arS1Cost: true,            // Aran (SSR) S1: the stamina of his own touch already counts for its power (4.63.339)
   kjDump: true,              // Kageyama (Jazz) S1: the + % of Set also for setter dumps while he is on the court (4.63.339)
   shR4First: true,           // Shirabu (Blazing Beach) R4 exit buff only when the first player of the team list on the court has R4, see kits_jp1.js (4.63.339)
   awakenTouchOnly: true,      // 4.63.314 (the user's yes 22.12.2026): a block that does not touch the ball does not use up one of the 8
@@ -3549,7 +3549,7 @@ if (((fr.p && fr.p.exh0) || p.exh0) && this.exhAus(a, p)) continue; }
     return ev;
   }
   // rule kiFreeCrit: whether a received free ball is critical, by the Reflex like every receive (Korai 14 of 15, cards with little Reflex 0 of 60)
-  freeCrit(q) { return this.rng() * 100 < q.sec('Reflex'); }
+  freeCrit(q) { return this.rng() * 100 < (q.st.defAw ? q.sec('Awareness') : q.sec('Reflex')); }
   // a free ball: the receive has no value and no skill, but it is a touch with a result (228 of 1,334 receives in Club Contest captures)
   freeReceive() {
     const rec = this.chooseReceiver(null); if (!rec) { this.ballLvl = 4; this.ballSaved = false; return; }
@@ -8572,6 +8572,7 @@ K[2711] = k => {
   const s1 = more => { s1Off = true; if (s1Own > 0) { k.self('omS1a', 'Awareness', -s1Own); k.self('omS1t', 'AtkTech', (s1Own + more) / P('S1', 3) * P('S1', 4)); } };
   k.on('matchStart', () => { s1Own = p.sec('Awareness') - P('S1', 2); if (!sim.cc.omS1Enter || p.onCourt) s1(0); });
   k.on('turnStart', () => { if (sim.cc.omS1Enter && !s1Off && p.onCourt) s1(sim.oiAware ? sim.oiAware() : 0); });
+  k.on('subIn', e => { if (sim.cc.omS1Enter && !s1Off && e.p === p && e.pinch) s1(sim.oiAware ? sim.oiAware() : 0); });   // a substitute for the serve comes after turnStart
   const sup = () => hasOppDebuff(sim, 'omSup');
   const ss = k.sk('S2'); if (ss) ss.before = () => { if (sup()) k.self('omS2', 'AtkTech', P('S2', 2), {dur: {nc: P('S2', 3)}, stackless: true}); };
   const fq = k.sk('S4'); if (fq) fq.before = () => { k.self('omS4', 'Quick', P('S4', 2) / 100 * p.sec('AtkTech'), {dur: {nc: P('S4', 3)}, replace: true}); };
@@ -9128,8 +9129,8 @@ K[2701] = k => {
   // rule freeForm8 (4.63.334): received free balls count too (310 of 310)
   const kitaRec = a => {
     if (a.type !== 'receive' || a.crit || !(a.actor === p || k.has('R2'))) return;
-    // rule kiFreeCrit: a free ball can be received critically too and then gives no stack (0 of 35, without crit 82 of 82)
-    if (sim.cc.kiFreeCrit && a.free && (a.freeCrit == null ? (a.freeCrit = sim.freeCrit(a.actor)) : a.freeCrit)) return;
+    // rule kiFreeCrit: a free ball can be received critically too and then gives no stack (0 of 35, without crit 82 of 82); Kita himself never crits (0 of 4)
+    if (sim.cc.kiFreeCrit && a.free && a.actor !== p && (a.freeCrit == null ? (a.freeCrit = sim.freeCrit(a.actor)) : a.freeCrit)) return;
     k.self(RA, 'Receive', P('S3', 3), {max: P('S3', 4), add: P('S3', 2)});
     if (sim.stacks(p, RA) < P('S3', 5)) return;
     useStacks(sim, p, RA, P('S3', 6));
@@ -11075,7 +11076,7 @@ HFH.POT_GUIDE = {date: '31.12.2026', ver: '4.63.327', tieN: 0, groups: {"Power":
 // off() if the note was closed or, with 'still' and 'soft' (it works without them too, the note goes away by itself), if a download failed
 // ('still': also if there is no answer for 20 seconds). HFH.need.close(own): the note over the page that was opened with this last argument is not
 // wanted any more, it goes away without again() and off(). HFH.lazy(key, low, true) starts a hanging download anew.
-HFH.lazy = (function () { const files = {POT_WHY: 'data/potguide_why.820d77b919.js', CHANGELOG: 'data/changelog.604c820baa.js', P3D: 'data/play3d.b837d0d673.js', SOON_X: 'data/soon_extra.aa8f2fc137.js', X_UI: 'data/ui.b9f743b514.js', X_CSS: 'data/style.337b980bb0.css', X_PLAY: 'data/play.b2eccc54ff.js', X_WHY: 'data/why.e173ab6a30.js', X_TIER: 'data/tierlisten.aea0747408.js', X_GUIDE: 'data/guide.d50aefbe61.js', X_FIT: 'data/fit.4e3690f2df.js', X_READ: 'data/potread.6d2740ffba.js', X_SOON: 'data/soon.b7333ae328.js'}, jobs = {};
+HFH.lazy = (function () { const files = {POT_WHY: 'data/potguide_why.820d77b919.js', CHANGELOG: 'data/changelog.59e0f2d1a5.js', P3D: 'data/play3d.b837d0d673.js', SOON_X: 'data/soon_extra.aa8f2fc137.js', X_UI: 'data/ui.b9f743b514.js', X_CSS: 'data/style.337b980bb0.css', X_PLAY: 'data/play.b2eccc54ff.js', X_WHY: 'data/why.e173ab6a30.js', X_TIER: 'data/tierlisten.aea0747408.js', X_GUIDE: 'data/guide.d50aefbe61.js', X_FIT: 'data/fit.4e3690f2df.js', X_READ: 'data/potread.6d2740ffba.js', X_SOON: 'data/soon.b7333ae328.js'}, jobs = {};
   // the file is not there (404): for about a minute after an update the servers answer from the old and the new version in turn, so ask twice more.
   // Still not there: since this page was opened a newer one went online, with new file names (e.old: load the page again)
   const get = (k, o, more = 2) => fetch(files[k], o).then(r => { if (r.ok) return r.text(); const e = new Error('load ' + k); e.old = r.status === 404;
@@ -12241,18 +12242,18 @@ const D = {
   'Tsukishima (Fireworks) S1 zählt schon beim Aufschlag': ['Tsukishima (Fireworks) S1 already counts for the serve'], 'In Mitschnitten 22 Ballkontakte näher am Spiel, 4 weiter weg. Aus: wie bis 4.63.338.': ['In captures 22 touches closer to the game, 4 further away. Off: as up to 4.63.338.'],
   'Tsukishimas (Fireworks) Spike-Ult gibt kein [Attack Tempo]': ['The spike Ult of Tsukishima (Fireworks) gives no [Attack Tempo]'], 'Betrifft Oikawa (School Festival). Mitschnitte 7 von 8. Aus: wie bis 4.63.338.': ['Concerns Oikawa (School Festival). Captures 7 of 8. Off: as up to 4.63.338.'],
   'Kageyama (Jazz) S1 zählt auch, wenn der Zuspieler den Ball selbst ablegt': ['Kageyama (Jazz) S1 also counts when the setter dumps the ball himself'], 'Mitschnitte 7 von 7. Aus: wie bis 4.63.338.': ['Captures 7 of 7. Off: as up to 4.63.338.'],
-  'Kageyama (Jazz) und Koganegawa (Sports Festival): kein Bonus für andere bei 0 Ausdauer': ['Kageyama (Jazz) and Koganegawa (Sports Festival): no bonus for others at 0 stamina'], 'Es zählt die Ausdauer am Anfang des Ballwechsels. In Mitschnitten 17 Ballkontakte näher, keiner weiter weg. Aus: wie bis 4.63.338.': ['The stamina at the start of the rally counts. In captures 17 touches closer, none further away. Off: as up to 4.63.338.'],
+  'Kageyama (Jazz) und Koganegawa (SSR): kein Bonus für andere bei 0 Ausdauer': ['Kageyama (Jazz) and Koganegawa (SSR): no bonus for others at 0 stamina'], 'Es zählt die Ausdauer am Anfang des Ballwechsels. In Mitschnitten 17 Ballkontakte näher, keiner weiter weg. Aus: wie bis 4.63.338.': ['The stamina at the start of the rally counts. In captures 17 touches closer, none further away. Off: as up to 4.63.338.'],
   'Set Precise Set zählt auch, wenn der Zuspieler den Ball selbst ablegt': ['Set Precise Set also counts when the setter dumps the ball himself'], 'Mitschnitte 10 von 12. Aus: wie bis 4.63.338.': ['Captures 10 of 12. Off: as up to 4.63.338.'],
-  'Osamu (Winter Break) S1 liest seine Awareness, wenn er das Feld betritt': ['Osamu (Winter Break) S1 reads his Awareness when he enters the court'], 'Auch das, was Oikawa (School Festival) ihm dann schon gibt. Mitschnitte 2 von 2, die Tabelle sagt dasselbe. Aus: am Matchbeginn, wie bis 4.63.338.': ['Including what Oikawa (School Festival) already gives him then. Captures 2 of 2, the table says the same. Off: at the match start, as up to 4.63.338.'],
-  'Osamu (Winter Break) R2 kommt erst nach seinem eigenen Spike': ['Osamu (Winter Break) R2 only comes after his own spike'], 'Mitschnitte 5 von 5, die Tabelle löst R2 erst bei der Annahme des Gegners aus. Aus: wie bis 4.63.338.': ['Captures 5 of 5, the table triggers R2 only at the opponent’s receive. Off: as up to 4.63.338.'],
+  'Osamu (UR) S1 liest seine Awareness, wenn er das Feld betritt': ['Osamu (UR) S1 reads his Awareness when he enters the court'], 'Auch das, was Oikawa (School Festival) ihm dann schon gibt. Mitschnitte 2 von 2, die Tabelle sagt dasselbe. Aus: am Matchbeginn, wie bis 4.63.338.': ['Including what Oikawa (School Festival) already gives him then. Captures 2 of 2, the table says the same. Off: at the match start, as up to 4.63.338.'],
+  'Osamu (UR) R2 kommt erst nach seinem eigenen Spike': ['Osamu (UR) R2 only comes after his own spike'], 'Mitschnitte 5 von 5, die Tabelle löst R2 erst bei der Annahme des Gegners aus. Aus: wie bis 4.63.338.': ['Captures 5 of 5, the table triggers R2 only at the opponent’s receive. Off: as up to 4.63.338.'],
   'Memory von Oikawa (School Festival): auch Awareness, Strength und ATK Technique +10 %': ['Memory of Oikawa (School Festival): also Awareness, Strength and ATK Technique +10 %'], '47 Zuspiele in Mitschnitten hatten genau diese Lücke. Aus: wie bis 4.63.338.': ['47 sets in captures had exactly this gap. Off: as up to 4.63.338.'],
   'SR-Memory 210004: Strength nach jeder kritischen Aktion': ['SR memory 210004: Strength after every critical action'], 'In 3 Mitschnitten gesehen. Aus: vereinfacht, wie bis 4.63.338.': ['Seen in 3 captures. Off: simplified, as up to 4.63.338.'],
   'SR-Memory 230002: mehr Serve für Quick-Karten': ['SR memory 230002: more Serve for Quick cards'], 'In 4 Mitschnitten gesehen. Aus: vereinfacht, wie bis 4.63.338.': ['Seen in 4 captures. Off: simplified, as up to 4.63.338.'],
   'SR-Memory 240004: stärkerer nächster Spike nach einer Annahme': ['SR memory 240004: stronger next spike after a receive'], 'In einem Mitschnitt 3 Ballkontakte. Aus: vereinfacht, wie bis 4.63.338.': ['3 touches in one capture. Off: simplified, as up to 4.63.338.'],
   'SR-Memory 250002: kritischer Aufschlag +20 %': ['SR memory 250002: critical serve +20 %'], 'In 2 Mitschnitten 4 Ballkontakte. Aus: vereinfacht, wie bis 4.63.338.': ['4 touches in 2 captures. Off: simplified, as up to 4.63.338.'],
   'SR-Memory 250004: stärkerer nächster Spike nach der eigenen Annahme': ['SR memory 250004: stronger next spike after an own receive'], 'In einem Mitschnitt 7 von 7. Aus: vereinfacht, wie bis 4.63.338.': ['7 of 7 in one capture. Off: simplified, as up to 4.63.338.'],
-  'Kita (SSR): Ein kritisch angenommener freier Ball gibt kein [Reliable Action]': ['Kita (SSR): a free ball received critically gives no [Reliable Action]'], 'Mitschnitte: mit Krit 0 von 35, ohne 82 von 82. Aus: wie bis 4.63.338.': ['Captures: with crit 0 of 35, without 82 of 82. Off: as up to 4.63.338.'],
-  'Aran (Winter Sports) S1: Die Ausdauer der eigenen Aktion zählt sofort': ['Aran (Winter Sports) S1: the stamina of his own action counts at once'], 'In Mitschnitten 73 Ballkontakte näher am Spiel, 43 weiter weg. Aus: wie bis 4.63.338.': ['In captures 73 touches closer to the game, 43 further away. Off: as up to 4.63.338.'],
+  'Kita (SSR) R2: Ein freier Ball, den ein Mitspieler kritisch annimmt, gibt kein [Reliable Action]': ['Kita (SSR) R2: a free ball a teammate receives critically gives no [Reliable Action]'], 'Mitschnitte: mit Krit 0 von 35, ohne 82 von 82. Aus: wie bis 4.63.338.': ['Captures: with crit 0 of 35, without 82 of 82. Off: as up to 4.63.338.'],
+  'Aran (SSR) S1: Die Ausdauer der eigenen Aktion zählt sofort': ['Aran (SSR) S1: the stamina of his own action counts at once'], 'In Mitschnitten 73 Ballkontakte näher am Spiel, 43 weiter weg. Aus: wie bis 4.63.338.': ['In captures 73 touches closer to the game, 43 further away. Off: as up to 4.63.338.'],
   'Levs R2 (Term-End): Auch der alte Scoring Ace bekommt am Ende die 5 Ausdauer': ['Lev\'s R2 (Term-End): the old Scoring Ace also gets the 5 stamina at the rally end'], 'Mitschnitte 36 von 41, wenn seine stärkeren Berührungen verbraucht sind. Aus: wie bis 4.63.336.': ['Captures 36 of 41, when his stronger touches are used up. Off: as up to 4.63.336.'],
   'Oikawas S1 (School Festival): [Attack Tempo] zählt schon für den eigenen Angriff': ['Oikawa\'s S1 (School Festival): [Attack Tempo] already counts for the player\'s own spike'], 'In Mitschnitten nicht ausgezählt (Vermutung), die Werte passen damit besser. Aus: wie bis 4.63.336.': ['Not counted in captures (assumption), the values fit better with it. Off: as up to 4.63.336.'],
   'Oikawas R4 (School Festival): Die Kopie seiner Strength kommt vor dem neuen [Leading]-Stapel': ['Oikawa\'s R4 (School Festival): the copy of his Strength comes before the new [Leading] stack'], 'Mitschnitte: 52 Ballkontakte werden genauer, 12 ungenauer. Aus: wie bis 4.63.336.': ['Captures: 52 touches become more exact, 12 less. Off: as up to 4.63.336.'],
@@ -15489,18 +15490,18 @@ const RULES = [
     ['tsS1Start', 'Tsukishima (Fireworks) S1 zählt schon beim Aufschlag', 'b', 'In Mitschnitten 22 Ballkontakte näher am Spiel, 4 weiter weg. Aus: wie bis 4.63.338.'],
     ['tsNoTempo', 'Tsukishimas (Fireworks) Spike-Ult gibt kein [Attack Tempo]', 'b', 'Betrifft Oikawa (School Festival). Mitschnitte 7 von 8. Aus: wie bis 4.63.338.'],
     ['kjDump', 'Kageyama (Jazz) S1 zählt auch, wenn der Zuspieler den Ball selbst ablegt', 'b', 'Mitschnitte 7 von 7. Aus: wie bis 4.63.338.'],
-    ['exhBonus', 'Kageyama (Jazz) und Koganegawa (Sports Festival): kein Bonus für andere bei 0 Ausdauer', 'b', 'Es zählt die Ausdauer am Anfang des Ballwechsels. In Mitschnitten 17 Ballkontakte näher, keiner weiter weg. Aus: wie bis 4.63.338.'],
+    ['exhBonus', 'Kageyama (Jazz) und Koganegawa (SSR): kein Bonus für andere bei 0 Ausdauer', 'b', 'Es zählt die Ausdauer am Anfang des Ballwechsels. In Mitschnitten 17 Ballkontakte näher, keiner weiter weg. Aus: wie bis 4.63.338.'],
     ['psDump', 'Set Precise Set zählt auch, wenn der Zuspieler den Ball selbst ablegt', 'b', 'Mitschnitte 10 von 12. Aus: wie bis 4.63.338.'],
-    ['omS1Enter', 'Osamu (Winter Break) S1 liest seine Awareness, wenn er das Feld betritt', 'b', 'Auch das, was Oikawa (School Festival) ihm dann schon gibt. Mitschnitte 2 von 2, die Tabelle sagt dasselbe. Aus: am Matchbeginn, wie bis 4.63.338.'],
-    ['omR2Late', 'Osamu (Winter Break) R2 kommt erst nach seinem eigenen Spike', 'b', 'Mitschnitte 5 von 5, die Tabelle löst R2 erst bei der Annahme des Gegners aus. Aus: wie bis 4.63.338.'],
+    ['omS1Enter', 'Osamu (UR) S1 liest seine Awareness, wenn er das Feld betritt', 'b', 'Auch das, was Oikawa (School Festival) ihm dann schon gibt. Mitschnitte 2 von 2, die Tabelle sagt dasselbe. Aus: am Matchbeginn, wie bis 4.63.338.'],
+    ['omR2Late', 'Osamu (UR) R2 kommt erst nach seinem eigenen Spike', 'b', 'Mitschnitte 5 von 5, die Tabelle löst R2 erst bei der Annahme des Gegners aus. Aus: wie bis 4.63.338.'],
     ['m235501Sec', 'Memory von Oikawa (School Festival): auch Awareness, Strength und ATK Technique +10 %', 'b', '47 Zuspiele in Mitschnitten hatten genau diese Lücke. Aus: wie bis 4.63.338.'],
     ['m210004', 'SR-Memory 210004: Strength nach jeder kritischen Aktion', 'b', 'In 3 Mitschnitten gesehen. Aus: vereinfacht, wie bis 4.63.338.'],
     ['m230002', 'SR-Memory 230002: mehr Serve für Quick-Karten', 'b', 'In 4 Mitschnitten gesehen. Aus: vereinfacht, wie bis 4.63.338.'],
     ['m240004', 'SR-Memory 240004: stärkerer nächster Spike nach einer Annahme', 'b', 'In einem Mitschnitt 3 Ballkontakte. Aus: vereinfacht, wie bis 4.63.338.'],
     ['m250002', 'SR-Memory 250002: kritischer Aufschlag +20 %', 'b', 'In 2 Mitschnitten 4 Ballkontakte. Aus: vereinfacht, wie bis 4.63.338.'],
     ['m250004', 'SR-Memory 250004: stärkerer nächster Spike nach der eigenen Annahme', 'b', 'In einem Mitschnitt 7 von 7. Aus: vereinfacht, wie bis 4.63.338.'],
-    ['kiFreeCrit', 'Kita (SSR): Ein kritisch angenommener freier Ball gibt kein [Reliable Action]', 'b', 'Mitschnitte: mit Krit 0 von 35, ohne 82 von 82. Aus: wie bis 4.63.338.'],
-    ['arS1Cost', 'Aran (Winter Sports) S1: Die Ausdauer der eigenen Aktion zählt sofort', 'b', 'In Mitschnitten 73 Ballkontakte näher am Spiel, 43 weiter weg. Aus: wie bis 4.63.338.'],
+    ['kiFreeCrit', 'Kita (SSR) R2: Ein freier Ball, den ein Mitspieler kritisch annimmt, gibt kein [Reliable Action]', 'b', 'Mitschnitte: mit Krit 0 von 35, ohne 82 von 82. Aus: wie bis 4.63.338.'],
+    ['arS1Cost', 'Aran (SSR) S1: Die Ausdauer der eigenen Aktion zählt sofort', 'b', 'In Mitschnitten 73 Ballkontakte näher am Spiel, 43 weiter weg. Aus: wie bis 4.63.338.'],
     ['leR2Both', 'Levs R2 (Term-End): Auch der alte Scoring Ace bekommt am Ende die 5 Ausdauer', 'b', 'Mitschnitte 36 von 41, wenn seine stärkeren Berührungen verbraucht sind. Aus: wie bis 4.63.336.'],
     ['oiTempoStart', 'Oikawas S1 (School Festival): [Attack Tempo] zählt schon für den eigenen Angriff', 'b', 'In Mitschnitten nicht ausgezählt (Vermutung), die Werte passen damit besser. Aus: wie bis 4.63.336.'],
     ['oiLeadLate', 'Oikawas R4 (School Festival): Die Kopie seiner Strength kommt vor dem neuen [Leading]-Stapel', 'b', 'Mitschnitte: 52 Ballkontakte werden genauer, 12 ungenauer. Aus: wie bis 4.63.336.'],
