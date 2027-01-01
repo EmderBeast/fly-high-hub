@@ -1,9 +1,9 @@
 {
-  "versionCode": 32,
-  "versionName": "2.10.2",
-  "url": "https://fly-high-hub.pages.dev/app/test/Fly-High-Hub-2.10.2.apk",
-  "sha256": "b108083ee6ac9a52e092806db1bf17937390badeb9709a78fa8d71439a0edee2",
+  "versionCode": 33,
+  "versionName": "2.10.3",
+  "url": "https://fly-high-hub.pages.dev/app/test/Fly-High-Hub-2.10.3.apk",
+  "sha256": "0e3c43ecbb00b79b69ab565903926cb708bb1e5aa9753d9871e1640051d00e7b",
   "size": 1304394,
-  "de": "Für Spieler, bei denen das Spiel normal läuft, die App aber „noch nicht verbunden“ sagt (z. B. NA): Die Verbindung nimmt jetzt alle Adressen des Spiels. Klappt es nicht, schick uns „Diagnose kopieren“.",
-  "en": "For players whose game runs normally while the app says it is not connected (NA, for example): the connection now takes every address the game uses. If it still fails, send us \"Copy diagnostics\"."
+  "de": "Die App sagt jetzt „Wartet auf das Spiel“, bis das Spiel wirklich verbunden ist. Ist die Frage zum Mithelfen noch offen, steht das unter „Noch zu tun“, denn bis dahin geht kein Match an den Hub.",
+  "en": "The app now says \"Waiting for the game\" until the game is really connected. While the question about helping is still open, it is listed under \"Still to do\", because no match is sent to the Hub until then."
 }
