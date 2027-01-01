@@ -21,6 +21,10 @@ const DATA = { moods: { slot: 'oben', idle: 'gold', talk: 'gold' }, name: 'Test'
     { id: 'jacke', label: 'Jacke', default: 'keine', options: [O('keine'), O('an', 'jacke')] },
     { id: 'anzug', label: 'Anzug', default: 'aus', options: [O('aus'), mit(O('an', 'anzug'), { drop: ['oben', 'unten'] })] },
     { id: 'muetze', label: 'Muetze', default: 'keine', options: [O('keine'), mit(O('an'), { without: ['zopf', 'bob'] })] },
+    { id: 'farbe', label: 'Farbe', default: 'aus', keep: true, options: [O('aus'), mit(O('haut'), { recolor: { parts: ['kopf'], mul: [0, 1, 1] } }),
+      mit(O('haar'), { recolor: { parts: ['shirt'], ramp: [[255, 0, 0], [255, 0, 0]] } }), mit(O('augen'), { recolor: { parts: ['gold'], hue: 0.66 } })] },
+    { id: 'statur', label: 'Statur', default: 'normal', keep: true, options: [O('normal'), mit(O('schmal'), { widen: { factor: 0.5, from: 0, keep: ['hose'] } }),
+      mit(O('klein'), { grow: { factor: 0.5, feet: 110 } })] },
     { id: 'frisur', label: 'Frisur', default: 'zopf', keep: true, options: [O('zopf', 'zopf'), O('bob', 'bob')] }],
   presets: [{ label: 'Alles', pick: { oben: 'gold', unten: 'rock', jacke: 'an' } }, { label: 'Grund', pick: {} }] };
 (async () => {
@@ -114,6 +118,25 @@ const DATA = { moods: { slot: 'oben', idle: 'gold', talk: 'gold' }, name: 'Test'
     const { ctx, page } = await run({ owner: true, broken: ['rock', 'hose'] });
     await page.click('#hlpbox .own-wardrobe'); await page.waitForTimeout(600);
     check(await colors(page) === '- - - - -', 'ohne Unterteil wird nichts gezeichnet');
+    await ctx.close();
+  }
+  {
+    const { ctx, page } = await run({ owner: true });
+    await page.click('#hlpbox .own-wardrobe');
+    await page.click('#gdb [data-slot="farbe"][data-opt="haut"]');
+    await shows(page, '000 010 001 - 110', 'Hautfarbe');
+    await page.click('#gdb [data-slot="farbe"][data-opt="haar"]');
+    await shows(page, '100 100 001 - 110', 'Haarfarbe');
+    await page.click('#gdb [data-slot="farbe"][data-opt="augen"]');
+    await page.click('#gdb [data-slot="oben"][data-opt="gold"]');
+    await shows(page, '100 001 001 - 110', 'Augenfarbe');
+    const deckt = (x, y) => page.evaluate(([x, y]) => document.querySelector('#gdb canvas').getContext('2d').getImageData(x, y, 1, 1).data[3] > 0, [x, y]);
+    await page.click('#gdb [data-slot="statur"][data-opt="schmal"]'); await page.waitForTimeout(500);
+    check(!(await deckt(5, 10)) && await deckt(30, 10) && await deckt(5, 50), 'Statur: schmaler, ausgenommene Teile bleiben');
+    await page.click('#gdb [data-slot="statur"][data-opt="klein"]'); await page.waitForTimeout(500);
+    check(!(await deckt(30, 10)) && await deckt(30, 60), 'Größe: kleiner, von den Füßen aus');
+    await page.click('#gdb [data-preset="1"]'); await page.waitForTimeout(500);
+    check(!(await deckt(30, 10)), 'Komplettlook lässt den Körper stehen');
     await ctx.close();
   }
   {

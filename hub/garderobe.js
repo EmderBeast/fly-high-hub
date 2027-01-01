@@ -8,6 +8,9 @@
    Eine Wahl kann drop:[slot-ids] haben (diese Slots werden dabei nicht gezeichnet, z. B. ein Komplett-Outfit statt Ober- und
    Unterteil) und without:[Teile] (diese Teile fallen weg, z. B. ein Haarteil unter einer Mütze). Wer in einem ausgeblendeten Slot
    etwas wählt, legt die ausblendende Wahl ab.
+   Körper (auch je als Wahl eines Slots): recolor:{parts:[…], mul:[r,g,b] (Hauttöne) | ramp:[dunkel,hell] (Haare) | hue:0..1 (gelbe
+   Augen)}, widen:{factor, from, keep:[Teile]} (unterhalb der Zeile from breiter oder schmaler, außer keep) und grow:{factor, feet}
+   (alles von der Fußlinie aus kleiner oder größer).
    Ein Slot mit keep:true bleibt beim Wählen eines Komplettlooks, wie er ist.
    moods macht aus der Wahl kurze Bildstreifen: Atmen, Hüpfer, Schritte und Schwingen sind Versatz, dazu zeigt sie je Anlass
    der Hilfe-Figur die genannte Option (beim Warten z. B. kurz geschlossene Augen).
@@ -32,6 +35,46 @@ window.HFHGarderobe = function (data, h) {
     return images.get(id);
   }
   const option = (slot, id) => slot.options.find((o) => o.id === id) || slot.options.find((o) => o.id === slot.default);
+  // Farbton (0..1), Helligkeit und Sättigung eines Bildpunkts
+  function hls(r, g, b) {
+    const max = Math.max(r, g, b) / 255, min = Math.min(r, g, b) / 255, l = (max + min) / 2, d = max - min;
+    if (!d) return [0, l, 0];
+    const R = r / 255, G = g / 255, B = b / 255;
+    const hh = max === R ? ((G - B) / d + 6) % 6 : max === G ? (B - R) / d + 2 : (R - G) / d + 4;
+    return [hh / 6, l, d / (1 - Math.abs(2 * l - 1))];
+  }
+  function rgb(h, l, s) {
+    const a = s * Math.min(l, 1 - l);
+    return [0, 8, 4].map((n) => { const k = (n + h * 12) % 12; return 255 * (l - a * Math.max(-1, Math.min(k - 3, 9 - k, 1))); });
+  }
+  function change(p, i, how) {
+    const r = p[i], g = p[i + 1], b = p[i + 2];
+    let out = null;
+    if (how.mul) {   // nur Hauttöne
+      const [h, l] = hls(r, g, b);
+      if ((h < 0.11 || h > 0.97) && l > 0.25 && r > b + 20) out = [r * how.mul[0], g * how.mul[1], b * how.mul[2]];
+    } else if (how.ramp) {   // Haare nach Helligkeit einfärben; Konturen und warme Töne bleiben
+      const l = (r * 0.3 + g * 0.59 + b * 0.11) / 255;
+      if (l >= 0.16 && r <= b + 25) { const t = Math.min(1, Math.max(0, (l - 0.25) / 0.68)); out = how.ramp[0].map((v, k) => v + (how.ramp[1][k] - v) * t); }
+    } else if (how.hue !== undefined) {   // nur das Gelb der Augen
+      const [h, l, s] = hls(r, g, b);
+      if (h > 0.07 && h < 0.17 && s > 0.5 && l > 0.2) out = rgb(how.hue, l, s * 0.85);
+    }
+    if (out) { p[i] = out[0]; p[i + 1] = out[1]; p[i + 2] = out[2]; }
+  }
+  const painted = new Map();   // umgefärbte Teile nur einmal rechnen
+  function colored(img, id, how) {
+    const key = id + "|" + JSON.stringify([how.mul, how.ramp, how.hue]);
+    if (!painted.has(key)) {
+      const c = document.createElement("canvas"); c.width = img.width; c.height = img.height;
+      const g = c.getContext("2d", { willReadFrequently: true }); g.drawImage(img, 0, 0);
+      const d = g.getImageData(0, 0, c.width, c.height), p = d.data;
+      for (let i = 0; i < p.length; i += 4) if (p[i + 3]) change(p, i, how);
+      g.putImageData(d, 0, 0);
+      painted.set(key, c);
+    }
+    return painted.get(key);
+  }
   const complete = async (parts) => (await Promise.all(parts.map(image))).every(Boolean);
 
   // die Figur in voller Größe, oder null
@@ -49,8 +92,24 @@ window.HFHGarderobe = function (data, h) {
     for (const [, o] of worn) (o.without || []).forEach((p) => parts.delete(p));
     const c = document.createElement("canvas"); c.width = data.w; c.height = data.h;
     const g = c.getContext("2d");
-    for (const id of data.order) if (parts.has(id)) g.drawImage(await image(id), sway && sway.includes(id) ? SWAY : 0, 0);
-    return c;
+    const colors = worn.map(([, o]) => o.recolor).filter(Boolean), wide = worn.map(([, o]) => o.widen).find(Boolean);
+    const size = worn.map(([, o]) => o.grow).find(Boolean);
+    g.imageSmoothingEnabled = false;
+    for (const id of data.order) if (parts.has(id)) {
+      let img = await image(id);
+      for (const how of colors) if (how.parts.includes(id)) img = colored(img, id, how);
+      const dx = sway && sway.includes(id) ? SWAY : 0;
+      if (!wide || (wide.keep || []).includes(id)) { g.drawImage(img, dx, 0); continue; }
+      const y = wide.from, w = img.width * wide.factor;
+      if (y) g.drawImage(img, 0, 0, img.width, y, dx, 0, img.width, y);
+      g.drawImage(img, 0, y, img.width, img.height - y, dx + (img.width - w) / 2, y, w, img.height - y);
+    }
+    if (!size) return c;
+    const small = document.createElement("canvas"); small.width = data.w; small.height = data.h;
+    const s = small.getContext("2d"), f = size.factor; s.imageSmoothingEnabled = false;
+    s.drawImage(c, data.w * (1 - f) / 2, size.feet * (1 - f), data.w * f, data.h * f);
+    small.grow = size;
+    return small;
   }
   function cut(src, x, y, w, hh, outW, outH) {
     const c = document.createElement("canvas"); c.width = outW; c.height = outH;
@@ -87,7 +146,9 @@ window.HFHGarderobe = function (data, h) {
     const small = (src) => { const k = document.createElement("canvas"); k.width = 160; k.height = 240;
       const g = k.getContext("2d"), [x, y, w, hh] = data.stand, s = Math.min(160 / w, 240 / hh);
       g.imageSmoothingQuality = "high"; g.drawImage(src, x, y, w, hh, (160 - w * s) / 2, 240 - hh * s, w * s, hh * s); return k; };
-    const calm = small(c), stand = calm.toDataURL("image/png"), [x, y, s] = data.head, head = cut(c, x, y, s, s, 112, 112);
+    let [x, y, s] = data.head;
+    if (c.grow) { const { factor: f, feet } = c.grow; x = data.w / 2 + (x - data.w / 2) * f; y = feet - (feet - y) * f; s *= f; }   // der Kopf rückt mit
+    const calm = small(c), stand = calm.toDataURL("image/png"), head = cut(c, x, y, s, s, 112, 112);
     const anim = { w: 160 }, urls = { stand, head }, m = data.moods;
     if (m) {
       const made = new Map([["|false", calm]]);
