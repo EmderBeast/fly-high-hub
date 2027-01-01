@@ -48,7 +48,7 @@ Abzug in `sim/core/` (mit Prüfsummen in `sim/core/manifest.json`). Alles andere
   Team-Wertung). `sync.cjs` baut ihn beim Eintragen mit (`node tools/wiki/leicht.cjs`), auch er wird nie von Hand geändert.
 - Alles außerhalb der Kern-Abschnitte (Oberfläche, Nur-Hub-Stellen, Texte, Bestteams) fasst `sync.cjs` nicht an.
 - Peak-Regeln: `HFH.PEAK_RULES_OFF` im Peak-Match-Skript von `peak/index.html` nennt Regeln des Kerns, die in Peak aus
-  bleiben. Seit 31.12.2026 stehen dort die 25 Regeln von 4.63.336: Emder hat sie nur für den Club Contest eingeschaltet. Eine Regel
+  bleiben. Seit 31.12.2026 stehen dort die 25 Regeln von 4.63.336, seit 01.01.2027 auch die 31 von 4.63.337 und die zwei von 4.63.338: Emder hat sie nur für den Club Contest eingeschaltet. Eine Regel
   eintragen oder streichen heißt: Peak rechnet anders (Meta und Tierliste neu). Nur mit Emders Ja.
 - „Angehalten“ (`pin` in `sync.cjs`): So kann eine Stelle bewusst auf einem alten Stand bleiben, bis ihre Umstellung gemessen
   und entschieden ist. Zurzeit ist keine Stelle angehalten.

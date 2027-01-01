@@ -363,9 +363,12 @@ K[1304] = k => {
   // S1: his Power Spikes +{1}% of Power ATK
   k.on('preAction', a => { if (a.actor === p && isPower(a)) a.bonus.push({ref: 'Power', pct: P('S1', 1)}); });
   const es = k.sk('S4'), mine = pointsOf(k, p);
+  const yaHeal = () => { const q = lowest(sim.court().filter(x => x !== p)); if (q) sim.heal(q, P('S3', 1), 'Yamamoto S3'); };
+  let yaWon = false;
+  k.on('endCheck', () => { if (yaWon && p.onCourt) yaHeal(); yaWon = false; });   // rule yaS3End
   k.on('score', e => {
     // S1: while he is on court +{2} Team Morale per point; S3: the teammate with the lowest stamina recovers {1}
-    if (p.onCourt) { sim.addMorale(P('S1', 2)); const q = lowest(sim.court().filter(x => x !== p)); if (q) sim.heal(q, P('S3', 1), 'Yamamoto S3'); }
+    if (p.onCourt) { sim.addMorale(P('S1', 2)); if (sim.cc.yaS3End) yaWon = true; else yaHeal(); }
     if (!mine(e)) return;
     // S4: +{2} Team Morale when EXHAUST SPIKE scores
     // R2: his points clear every debuff of the back row players

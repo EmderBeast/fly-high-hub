@@ -241,7 +241,7 @@ K[2701] = k => {
   if (k.has('R4')) {
     // "without conceding a point" = his receive is not BAD
     k.on('receiveEnd', e => { if (e.a.actor === p && e.quality !== 'BAD') sim.addMorale(P('R4', 0)); });
-    k.on('ult', a => { if (p.onCourt && a.actor) sim.heal(a.actor, P('R4', 1), 'Kita R4'); });   // 4.63.247: Kita too (27015413)
+    k.on(sim.cc.paHealFirst ? 'midDrain' : 'ult', a => { if ((a.isUlt || !sim.cc.paHealFirst) && p.onCourt && a.actor && !(sim.cc.kiR4Bond && a.skill && a.skill.slot === 'BOND')) sim.heal(a.actor, P('R4', 1), 'Kita R4'); });   // 4.63.247: Kita too (27015413)
   }
 };
 

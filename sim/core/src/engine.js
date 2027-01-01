@@ -197,7 +197,7 @@ HFH.COUNTERS = {receive: 'quick', quick: 'block', block: 'power', power: 'receiv
 //   rotateAll, sfBondNext, wsBondStay, m215201Left, yaEffOpp (with oppUlts), bbBondOne, pcInspStay, leR2Stay. Eleven second halves of memories:
 //   m235801Set, m221311Ult, m235902Str, m231201Tempo, m245101Two, m235003Pers, m235202Fire, m232707Low, m222606Wall, m215304Next,
 //   m225305Debuff. m241303Quick stays off, it is only in the game table. What each one says stands at its switch in HFH.defaultCC.
-HFH.CALIB = 63;
+HFH.CALIB = 65;
 HFH.RALLY_BREAK_OLD = 8.85; // the pause up to 4.63.317 (fast device, the PC of the old captures)
 HFH.calibCC = () => ({
   time: {touch: 1.24, skill: 0, ult: 0, rallyBreak: 10.6, breakSpread: 4, start: 5.5, oppBlock: true, lastDig: true},
@@ -402,8 +402,44 @@ HFH.defaultCC = () => ({
   korS3Cd: true, korR2Own: true, freeTouch: true, koR4Free: true, fuAnyBlock: true, fuS3Team: true, fuS3Order: true, korS1Free: true, korS1Block: true, coachPaPct: true, coachPaBlock: true, leAceEach: true, m251101Own: true, schoolStart: true, oppSchoolSkills: true, hiS3Free: true, hiS3Exh: true, coachPaLead: true, exhNow: true, kmS3Exh: true, oppQuickSchool: true,
   stActor: true,              // 4.63.336: the player at the ball loses the 1 of every action on top of his own cost: 2 without a skill, 3 with one, 7 with an Ult
                               // (captures: 1,185 of 1,297, 767 of 812, 1,433 of 1,545; Japan 485 of 490, 194 of 212, 348 of 400); false: 1 / 2 / 6
+  // 4.63.337 (the user's yes 01.01.2027, Club Contest only: HFH.PEAK_RULES_OFF names them all): 31 rules of the error search in 43 captured matches, ten more
+  // kept apart. Error per contact 5.79 -> 2.77 %, the ten 5.63 -> 3.59 %. Still off: shS2Ult (makes one of the ten much worse, reason open)
+  kuR2Rally: true,           // Kuroo (Fireworks Festival) R2: the mark ends with the rally, the first spike of a later rally gets nothing (0 of 16)
+  kuR2Mark: true,            // Kuroo R2: once the mark is set, it no longer depends on his stamina when the spike comes
+  blockDig: true,            // the opponent's failed dig after our block point costs our court players 1 stamina, like the one after a spike (112 of 113 block points have this contact)
+  blockCarry: true,          // a block Ult sends the ball back and the opponent attacks again without a touch of ours between: the next block of the same leader has the Ult's power again (13 of 13; other leader 0 of 10)
+  fgOwn: true,               // Forceful Guard (4-set): the +20 % after a critical block waits for his next block, after a critical receive for his next receive; no other action uses it up (87 of 87 blocks, 0 of 10 other actions)
+  kgFiwStart: true,          // Koganegawa (School Festival) [Forged Iron Wall]: the stacks of a serve or block come at its start, so his R4 and S3 already count them for that action
+  seHeal: true,              // Status EnH. (4-set): one Strength stack per moment, however many sources give stamina then, also with full stamina (146 of 146 rally ends);
+                              // none for stamina that comes with an action itself (coach passives r4 / o4, Iwaizumi R2: 0 of 93)
+  m215701Side: true,         // Memory Korai (Winter Sports): one stack for the wearer's first action, skill or not, each time the ball is on our side (158 of 158, second action 0 of 36); a receive does not yet count its own stack
+  m212510Free: true,         // Memory Sakusa (212510): a received free ball gives its stacks too (8 of 8)
+  oiTempoStart: true,        // Oikawa (School Festival) S1: an [Inspired] player's touch gives its [Attack Tempo] at the start, his own spike counts it
+  leAceNc: true,             // Lev (Term-End) S3: the stronger touches of [Scoring Ace] last 2 net crossings each, every touch in them counts
+  oiLeadLate: true,          // Oikawa (School Festival) R4: the [Inspired] spiker's copy of his Strength comes before the new [Leading] stack
+  kuS4Nc: true,              // Kuroo (Fireworks Festival) S4: the 8 net crossings start before the spike he blocks (53024131: 8 at the jump, 36 of 36)
+  kuR2Early: true,           // Kuroo (Fireworks Festival) R2: his Block stat is read at the very start of his touch, before all that the touch itself gives (184 of 184)
+  m231610Nc: true,           // Memory Shirabu (231610): the mark for the next Power Spike is gone with the next net crossing (buff 231610115, 1 crossing)
+  paHealFirst: true,         // stamina an own touch gives back (coach passives r4 / o4, Kita R4, Iwaizumi ScF R2, Sugawara AS R2) comes between the skill's own cost and the 1 that every touch costs, so the maximum cuts it earlier
+  paO4Once: true,            // coach passive o4: only the first Ultimate of a player per net crossing (none after his own receive Ult 85 of 85, else 47 of 47)
+  tiredNow: true,            // fatigue counts as it stands at the very start of a touch, before its skill takes stamina (67 of 76 touches that cross a limit)
+  leR2Both: true,            // Lev (Term-End) R2: at the rally end the 5 stamina also go to the old [Scoring Ace] whose stronger touches are used up (36 of 41 rally ends right)
+  yaS3End: true,             // Yamamoto S3: the teammate with the lowest stamina is picked at the rally end, after the other recoveries (11 of 11)
+  kiR4Bond: true,            // Kita (SSR) R4: a bond's Ultimate gives no stamina (0 of 5, own Ultimates 223 of 223)
+  iwR2All: true,             // Iwaizumi (School Festival) R2: the 5 stamina also for the players on the bench (73 of 73 below the maximum)
+  suR2Free: true,            // Sugawara (After-School) R2: a received free ball counts as a ball contact (9 of 9 below 80 stamina, 0 of 1 above)
+  shS2Ult: false,             // Shirabu (Blazing Beach) S2: the setter dump is an Ultimate: 5 more stamina (8 of 8)
+  kgR2Once: true,            // Koganegawa (Sports Festival) R2: the 2 stamina come only at the first [HIGH WALL] cooldown of a match (16 of 16, later ones 0 of 48)
+  iriNow: true,              // Coach Irihata: a Power Spike already counts the stack it gives
+  shFillSet: true,           // Shirabu (Blazing Beach): a [FOCUSED SET] that fills the bar itself is no set in the awakening: no S3 / S4 awakening part, no exit after the spike (2 of 2, 30 of 30 exits belong to sets cast in a running awakening)
+  boShortBonus: true,        // Bokuto (UR) S1's short awakening (4 touches) is made longer by his memory too (4 + 2, 3 of 3)
+  kgS2Start: true,           // Koganegawa S2: its Team Morale comes at the start of the set, the awakening it fills already counts this set (3 of 3)
+  iwR2Start: true,            // 4.63.338: Iwaizumi (School Festival) R2: its Team Morale comes at the start of his receive, before our block (the bar fills at the block, 7 of 7)
+  kgS3Round: true,           // Koganegawa S3: how many [Forged Iron Wall] the team has is read once at the start of a rally (1,777 of 1,777 buffs)
+  kgR4Nc: true,              // Koganegawa R4: Strength/Spirit last 2 net crossings; the part per stack adds up, the part for block skills is not renewed while it runs
   oppSchool: '',              // school of the Club Contest opponent, '' = not named (rules oppSchoolSkills, oppQuickSchool)
-  ownFull: false, shExitPre: false, oppOsamu: false,   // candidates of the same replay, not better or not clear yet
+  shExitPre: true,            // Shirabu (Blazing Beach) S3: the awakening ends with the spike after his FOCUSED SET, not after it (table 52053121; the moment is not counted in captures; only right together with shFillSet)
+  ownFull: false, oppOsamu: false,   // candidates of the same replay, not better or not clear yet
   kuS1Power: false,           // 4.63.335: Kuroo (Fireworks Festival) S1, power +40 % for the next action of the same type. false: as in the game, where the bonus never arrives
                               // (rows 53021231-91 name no receiver; 1,748 casts in 383 matches, no buff, same power factor in 137 of 162 pairs); true: as the text, up to 4.63.334
   teStay: true,               // 4.63.330, bond 1215 Term-End: the PERFECT-receive stacks (team buffs 111215121/122, max 5) stay after Kenma or Lev has left the court. Game table only (the user 31.12.2026), no capture of such a sub yet
@@ -459,6 +495,8 @@ HFH.defaultCC = () => ({
                               // boosted and does not use up one of the 8 touches. The same when the set or serve fills the bar itself. A block or
                               // attack that fills the bar awakens at once and is not boosted (as before). A serve as the last of the 8 touches is
                               // no longer boosted. Replay of 48 captured CC matches: fits 99 of 113 starts
+  awakenFirst: true,          // 4.63.338 (the user's yes 01.01.2027, Club Contest only, with iwR2Start: error per contact 2.93 -> 2.49 %): the first awakening of a match: when our block or attack fills the bar from the 4th net crossing of the rally on, it does
+                              // not start at once as it does otherwise (captures: 9 of 9 late, before the 4th crossing 1 of 8, later awakenings 2 of 42; the reason in the game is unknown)
   awakenTouchOnly: true,      // 4.63.314 (the user's yes 22.12.2026): a block that does not touch the ball does not use up one of the 8
                               // touches of the awakening (game: 126 of 126; a block with a touch counts, 86 of 90)
   exhNoPassive: true,         // 4.63.316 (the user's yes 22.12.2026): a card that starts a rally with 0 stamina triggers none of its skills that need
@@ -744,6 +782,10 @@ HFH.migrateCC = cc => {
   if (v < 62) cc.kuS1Power = false;
   // CALIB 63 (4.63.336): 25 rules from the replay of captured matches, Club Contest only (the user, 31.12.2026)
   if (v < 63) for (const k of ['kjDomHalf', 'korS1Won', 'aoneMemLead', 'stActor', 'korS3Cd', 'korR2Own', 'freeTouch', 'koR4Free', 'fuAnyBlock', 'fuS3Team', 'fuS3Order', 'korS1Free', 'korS1Block', 'coachPaPct', 'coachPaBlock', 'leAceEach', 'm251101Own', 'schoolStart', 'oppSchoolSkills', 'hiS3Free', 'hiS3Exh', 'coachPaLead', 'exhNow', 'kmS3Exh', 'oppQuickSchool']) cc[k] = true;
+  // CALIB 64 (4.63.337): 31 rules of the error search, Club Contest only (the user, 01.01.2027)
+  if (v < 64) for (const k of ['kuR2Rally', 'kuR2Mark', 'blockDig', 'blockCarry', 'fgOwn', 'kgFiwStart', 'kgR4Nc', 'kgS3Round', 'seHeal', 'kgS2Start', 'shExitPre', 'boShortBonus', 'shFillSet', 'm215701Side', 'm212510Free', 'iriNow', 'oiTempoStart', 'leAceNc', 'oiLeadLate', 'kuS4Nc', 'kuR2Early', 'm231610Nc', 'kgR2Once', 'paHealFirst', 'iwR2All', 'suR2Free', 'paO4Once', 'yaS3End', 'kiR4Bond', 'tiredNow', 'leR2Both']) cc[k] = true;
+  // CALIB 65 (4.63.338): two rules about the start of the awakening, Club Contest only (the user, 01.01.2027)
+  if (v < 65) for (const k of ['iwR2Start', 'awakenFirst']) cc[k] = true;
   cc.calib = HFH.CALIB;
   return cc;
 };
@@ -1047,7 +1089,7 @@ class Sim {
     if (evt === 'turnStart') this.exhStart();   // CC and Peak: a rally begins with this event
     // the end of a receive, block or touch belongs to that touch: the stamina before its costs counts there too (exhNow)
     if (this.cc.exhNow && ev && !this._exhVor && (evt === 'receiveEnd' || evt === 'touchEnd' || evt === 'blockEnd')) { const x = evt === 'touchEnd' ? ev : evt === 'receiveEnd' ? ev.a : (ev.acts || [])[0]; if (x && x.exhVor) { this._exhVor = x.exhVor; try { return this.emit(evt, ev); } finally { this._exhVor = null; } } }
-    const hs = this.handlers[evt]; if (!hs) { if (evt === 'turnStart') this.startDone(); return; }
+    const hs = this.handlers[evt]; if (!hs) { if (evt === 'turnStart') this.startDone(); if (evt === 'turnEnd') { this.emit('endCheck', ev); this.emit('endDone', ev); } return; }
     const prev = this.curSrc;
     const mb = !!this.cc.memBench;
     for (let i = 0, n = hs.length; i < n; i++) { const h = hs[i];   // handlers added meanwhile do not run in this event
@@ -1197,7 +1239,7 @@ if (((fr.p && fr.p.exh0) || p.exh0) && this.exhAus(a, p)) continue; }
     // 4.63.182: sticky is off by default (game files: the malus ends above 20 % / 5 % of max stamina).
     // 4.63.92: once a player was below a threshold the malus stays to the end of the match (sticky; block videos 03.11.2026:
     // Kuroo kept the red icon after being healed to 29-32 and across points); the game files say 20 % / 5 % of max stamina
-    let lvl = (exh > 0 ? p.stamina < exh : p.stamina <= 0) ? 2 : p.stamina < S.low ? 1 : 0;
+    const pS = p.tiredAt != null ? p.tiredAt : p.stamina; let lvl = (exh > 0 ? pS < exh : pS <= 0) ? 2 : pS < S.low ? 1 : 0;
     if (S.sticky !== false) { if (lvl > (p.tiredLvl || 0)) p.tiredLvl = lvl; lvl = p.tiredLvl || 0; }
     const tired = lvl === 2 ? S.zeroPct : lvl === 1 ? S.lowPct : 0;
     // fitted to the game's Stats Info (video 01.11.2026): fixed values from skills come on top after the percentages,
@@ -1225,7 +1267,7 @@ if (((fr.p && fr.p.exh0) || p.exh0) && this.exhAus(a, p)) continue; }
       if (this.isAwakened() && (p.onCourt || !this.awakenPctOverride)) out.awaken = this.awakenPctOverride != null ? this.awakenPctOverride : this.cc.awakening.statPct;
       // 4.63.313: the same level as statOf counts with (up to 4.63.312 the explanation only named the malus with the old rule sticky)
       const S = this.cc.stamina, exh = S.exh != null ? +S.exh : 0;
-      let lvl = (exh > 0 ? p.stamina < exh : p.stamina <= 0) ? 2 : p.stamina < S.low ? 1 : 0;
+      const pS = p.tiredAt != null ? p.tiredAt : p.stamina; let lvl = (exh > 0 ? pS < exh : pS <= 0) ? 2 : pS < S.low ? 1 : 0;
       if (S.sticky !== false) lvl = Math.max(lvl, p.tiredLvl || 0);
       if (lvl) out.tired = lvl === 2 ? S.zeroPct : S.lowPct;
     }
@@ -1245,7 +1287,7 @@ if (((fr.p && fr.p.exh0) || p.exh0) && this.exhAus(a, p)) continue; }
       critS: {name: a.offense ? 'Strength' : 'Spirit', ...sec(a.offense ? 'Strength' : 'Spirit'), add: a.critStr || 0}, critF: x.critF,
       tech: {name: a.offense ? 'AtkTech' : 'DefTech', ...sec(a.offense ? 'AtkTech' : 'DefTech'), add: a.techAdd || 0},
       pool: a.pool || 0, x2: this.cc.kAll !== false ? 2 : 1, counter: x.counter, spec: x.spec, blockers: x.blockers, mult: a.mult, power: a.power,
-      stamina: Math.round(p.stamina), maxStamina: p.maxStamina, awake: this.isAwakened(), morale: Math.round(this.morale)};
+      stamina: p.tiredAt != null ? p.tiredAt : Math.round(p.stamina), maxStamina: p.maxStamina, awake: this.isAwakened(), morale: Math.round(this.morale)};
     return HFH.whyPlain ? HFH.whyPlain(this, p, w) : w;
   }
   secOf(p, name) {
@@ -1261,7 +1303,7 @@ if (((fr.p && fr.p.exh0) || p.exh0) && this.exhAus(a, p)) continue; }
     if (typeof val === 'number' && val !== val) val = 0; if (o.max !== undefined && o.max !== o.max) o = Object.assign({}, o, {max: 1});
     const stats = Array.isArray(stat) ? stat : [stat];
     const slot = o.src || !this.slotSrc ? '' : this.slotSrc(o.from || this.curSrc);
-    if (this.cc.exhNoPassive && !o.debuff && this.rally > 0 && this.exhAus({from: o.from || this.curSrc, src: o.src || slot}, p, true, ((o.from || this.curSrc || {}).p || {}).id + key)) return;
+    if (this.cc.exhNoPassive && !o.debuff && !o.mark && this.rally > 0 && this.exhAus({from: o.from || this.curSrc, src: o.src || slot}, p, true, ((o.from || this.curSrc || {}).p || {}).id + key)) return;
     // rule debuffSrv (4.63.321): a buff the JP table marks as a debuff counts as one in a match with those marks
     if (!o.debuff && this.debJp && this.cc.debuffSrv && HFH.DEBUFF_JP[key]) return this.addDebuff(p, key, stat, val, o);
     for (const st of stats) {
@@ -1355,19 +1397,26 @@ if (((fr.p && fr.p.exh0) || p.exh0) && this.exhAus(a, p)) continue; }
     // 4.63.92: remember the lowest fatigue level reached in this match (rule stamina.sticky)
     const S = this.cc.stamina; if (S && S.sticky !== false) { const exh = S.exh != null ? +S.exh : 0; const lvl = (exh > 0 ? p.stamina < exh : p.stamina <= 0) ? 2 : p.stamina < +S.low ? 1 : 0; if (lvl > (p.tiredLvl || 0)) p.tiredLvl = lvl; }
   }
-  heal(p, n, src) {
-    if (n <= 0 || p.stamina >= p.maxStamina) { if (n > 0) this.emit('heal', {p, n: 0, src}); return; }
+  // own: the stamina comes with the action itself (coach passives r4 / o4, Iwaizumi R2); rule seHeal: no stack of Status EnH. for it
+  heal(p, n, src, own) {
+    if (n <= 0 || p.stamina >= p.maxStamina) { if (n > 0) this.emit('heal', {p, n: 0, src, own: !!own}); return; }
     const before = p.stamina; p.stamina = Math.min(p.maxStamina, p.stamina + n);
     if (this._exhVor && p.stamina > 0) this._exhVor.delete(p);   // healed within the touch: his later effects come
-    this.emit('heal', {p, n: p.stamina - before, raw: n, src});
+    this.emit('heal', {p, n: p.stamina - before, raw: n, src, own: !!own});
   }
   // every action of either team costs the players on court S.all (the bars of the video 01.11.2026: about 0.8 per second
   // during rallies); the player at the ball pays his action's cost instead (the list from the game, 02.11.2026: the 1 is included),
   // or on top of S.all without actorTotal (4.37)
-  touchDrain(actor, type, skill) {
-    const S = this.cc.stamina;
-    for (const q of this.players) if (q.onCourt && !(S.actorTotal && !this.cc.stActor && q === actor)) this.drain(q, S.all);
-    if (actor) this.drain(actor, this.actorCost(type, skill));
+  // rule paHealFirst: the skill's own cost first, then the coach passive's stamina (never above the maximum), then the 1 of every touch
+  touchDrain(actor, type, skill, a) {
+    const S = this.cc.stamina, total = S.actorTotal && !this.cc.stActor;
+    let cost = actor ? this.actorCost(type, skill) : 0;
+    if (a && this.cc.paHealFirst) {
+      const own = skill ? Math.max(0, cost - (total ? +S.all : +S.basic || 0)) : 0;
+      this.drain(actor, own); cost -= own; this.emit('midDrain', a);
+    }
+    for (const q of this.players) if (q.onCourt && !(total && q === actor)) this.drain(q, S.all);
+    if (actor) this.drain(actor, cost);
   }
   // the whole stamina an action costs the player at the ball, without the skill text's own cost (kits that cut it)
   touchTotal(type, skill) { return this.actorCost(type, skill) + (this.cc.stamina.actorTotal && !this.cc.stActor ? 0 : +this.cc.stamina.all); }
@@ -1390,9 +1439,14 @@ if (((fr.p && fr.p.exh0) || p.exh0) && this.exhAus(a, p)) continue; }
     if (n > 0) { this.moraleGained = (this.moraleGained || 0) + n; if (this.permanentAwakening || this.awakening > 0) this.moraleAwake = (this.moraleAwake || 0) + n; }
     if (this.permanentAwakening || this.awakening > 0) return;
     this.morale += n;
-    if (this.morale >= (this.cc.awakening.at != null ? +this.cc.awakening.at : 120)) { if (this.cc.awakenWait !== false && this.awakenHold) { this.awakenReady = true; return; } this.awakenReady = false; this.morale = 0; this.awakenedOnce = true; /* Bokuto (UR)'s memory: +touches once its wearer stands or has stood on the court; it goes on after he is subbed out (the tester, 11.11.2026) */ this.awakening = this.cc.awakening.touches + (this.awakenBonusTouches || 0) + (this.awakenBonusSrc || []).reduce((t, x) => t + (this.cc.memBench || x.p.onCourt || x.p.everOnCourt ? x.n : 0), 0); this.L('Team-Morale-Awakening!'); this.emit('awaken', {}); }
+    if (this.morale >= (this.cc.awakening.at != null ? +this.cc.awakening.at : 120)) { if (this.cc.awakenWait !== false && this.awakenHold) { this.awakenReady = true; return; } if (this.awakenTooLate()) { this.awakenReady = true; this.awakenHold = 'serve'; this.awLate = this.rally; return; } this.awakenReady = false; this.morale = 0; this.awakenedOnce = true; /* Bokuto (UR)'s memory: +touches once its wearer stands or has stood on the court; it goes on after he is subbed out (the tester, 11.11.2026) */ this.awakening = this.cc.awakening.touches + this.awakenMore(); this.L('Team-Morale-Awakening!'); this.emit('awaken', {}); }
   }
   // a forced exit (e.g. Shirabu BB's Focused Set) also ends a lasting awakening such as Bokuto (School Festival)'s; it is entered again from morale
+  // extra touches of the awakening (memories)
+  awakenMore() { return (this.awakenBonusTouches || 0) + (this.awakenBonusSrc || []).reduce((t, x) => t + (this.cc.memBench || x.p.onCourt || x.p.everOnCourt ? x.n : 0), 0); }
+  // rule awakenFirst: the first awakening of a match does not start any more when a receive, block or attack fills the bar from the 4th net crossing
+  // of the rally on; it waits for the next rally (there it also starts when the bar was lowered meanwhile, one capture). Sets and morale for a point are not meant
+  awakenTooLate() { return !!this.cc.awakenFirst && this.cc.awakenWait !== false && !this.awakenedOnce && (this.actType && this.awLate === this.rally || this.ncRally >= 4 && (this.actType === 'receive' || this.actType === 'block' || this.actType === 'spike' || this.actType === 'dump')); }
   awakenRelease() { this.awakenHold = null; if (this.awakenReady) this.addMorale(0); }
   awakenBlockTouch(a) { if (a && a.awakeTouch) { a.awakeTouch = false; if (this.awakening > 0 && !this.permanentAwakening) { this.awakening--; if (this.awakening === 0) this.emit('awakenEnd', {}); } } }
   exitAwakening() { if (this.awakening > 0 || this.permanentAwakening) { this.awakening = 0; this.permanentAwakening = false; this.emit('awakenEnd', {}); } }
@@ -1431,8 +1485,8 @@ if (((fr.p && fr.p.exh0) || p.exh0) && this.exhAus(a, p)) continue; }
   }
   // ------------- the core action
   act(p, type, o) {
-    o = o || {};
-    if (this.cc.awakenWait !== false && (type === 'set' || type === 'serve') && !this.isAwakened()) { const at = this.cc.awakening.at != null ? +this.cc.awakening.at : 120; if (this.awakenReady || this.morale + this.cc.awakening.gainTouch >= at) { this.awakenHold = null; this.morale = Math.max(this.morale, at); this.addMorale(0); this.awakenFree = true; } }
+    o = o || {}; this.actNo = (this.actNo || 0) + 1; this.actType = type; const wasFull = !!this.awakenReady;
+    if (this.cc.awakenWait !== false && (type === 'set' || type === 'serve') && !this.isAwakened()) { const at = this.cc.awakening.at != null ? +this.cc.awakening.at : 120; if ((this.awakenReady || this.morale + this.cc.awakening.gainTouch >= at) && !(this.cc.awakenFirst && this.awLate === this.rally)) { this.awakenHold = null; this.morale = Math.max(this.morale, at); this.addMorale(0); this.awakenFree = true; this.awakenSelf = !wasFull; } }
     if (this.cc.awakenWait !== false && type === 'serve' && this.awakening === 1 && !this.permanentAwakening && !this.awakenFree) this.awakenPause = true;
     const sub = o.sub || (type === 'spike' ? p.spikeSub || 'power' : null);
     let skill = o.noSkill ? null : (o.skill || this.pickSkill(p, type, sub));
@@ -1441,6 +1495,9 @@ if (((fr.p && fr.p.exh0) || p.exh0) && this.exhAus(a, p)) continue; }
     // the match window's breakdown (opts.explain): remember who added each extra power (the kit, memory, bond ... running then)
     if (this.opts.explain) { const sim = this, tag = arr => { arr._src = []; arr.push = function (...xs) { for (const _ of xs) this._src.push(sim.curSrc); return Array.prototype.push.apply(this, xs); }; return arr; };
       tag(a.bonus); a.critBonus = tag([]); a.nonCritBonus = tag([]); }
+    // rule tiredNow: fatigue as it stands at the very start of the touch 
+    if (this.cc.tiredNow) p.tiredAt = p.stamina;
+    this.emit('actBegin', a);   // before anything of this touch: stamina, buffs at its start
     p.drained0 = p.drained || 0;   // a refund gives back at most what this touch took
     const exhVor0 = this._exhVor || null; if (this.cc.exhNow) this._exhVor = new Set(this.players.filter(q => q.stamina <= 0));
     if (skill) {
@@ -1460,6 +1517,12 @@ if (((fr.p && fr.p.exh0) || p.exh0) && this.exhAus(a, p)) continue; }
     this.emit('preAction', a);
     if (skill && skill.before) this.withCur({kind: 'kit', p: skill.p, skill}, () => skill.before(a, this));
     if (skill) this.emit('skillStart', a);
+    // rule blockCarry: the power of his block Ult stays for his next block as long as no other action of ours comes between
+    if (this.cc.blockCarry) {
+      const c = this.ultCarry; this.ultCarry = null;
+      if (type === 'block' && !skill && c && c.p === p && c.rally === this.rally) { a.bonus.push({pct: c.pct}); a.carry = c.pct; if (c.hw) a.bonus.push({ref: 'Block', pct: c.hw}); this.ultCarry = c; }
+      if (type === 'block' && a.isUlt) this.ultCarry = {p, pct: a.pct - 100, hw: a.hwPct || 0, rally: this.rally};
+    }
     // crit
     const chance = (a.offense || p.st.defAw) ? p.sec('Awareness') : p.sec('Reflex');
     a.crit = !a.noCrit && (a.forceCrit || this.rng() * 100 < chance);
@@ -1491,7 +1554,7 @@ if (((fr.p && fr.p.exh0) || p.exh0) && this.exhAus(a, p)) continue; }
     // (skills, potentials) does not count, only the leader's.
     if (o.pool && o.pool.length) {
       a.pool = 0;
-      for (const q of o.pool) a.pool += q.stat('Block') * a.pct / 100 * (a.crit ? (this.cc.kAll !== false ? 1.5 + q.sec('Spirit') / 100 : (this.cc.critMult != null ? +this.cc.critMult : 2) * (1 + q.sec('Spirit') / 100)) : 1) * (1 + q.sec('DefTech') / 100);
+      for (const q of o.pool) a.pool += q.stat('Block') * (a.pct + (a.carry || 0)) / 100 * (a.crit ? (this.cc.kAll !== false ? 1.5 + q.sec('Spirit') / 100 : (this.cc.critMult != null ? +this.cc.critMult : 2) * (1 + q.sec('Spirit') / 100)) : 1) * (1 + q.sec('DefTech') / 100);
       pw += a.pool;
     }
     // 4.63.184 (rule kAll): every action counts double like on the server (k = 2 for receive and block, x2 when summing up
@@ -1511,6 +1574,7 @@ if (((fr.p && fr.p.exh0) || p.exh0) && this.exhAus(a, p)) continue; }
     a.power = pw;
     if (this.opts.explain) a.why = this.explainAct(a, p, o, {critF: a.crit ? (cs => this.cc.critAdd ? 1 + this.cc.critBase + cs / 100 : HFH.critFactor(this.cc, type, skill, cs))((a.offense ? p.sec('Strength') : p.sec('Spirit')) + (a.critStr || 0)) : 1,
       counter: this.counter && (skill || this.cc.counterAll !== false) ? this.counterPct : 0, spec: skill && this.specialty && HFH.specMatch(this.specialty, a) ? (this.cc.specialtyPct[this.specLevel] || 0) : 0, blockers: perBlocker});
+    p.tiredAt = null;
     a.quality = a.crit ? 'PERFECT' : 'GOOD';
     if (this.cc.perfectReal) this.setLevel(a);
     // bookkeeping
@@ -1524,7 +1588,7 @@ if (((fr.p && fr.p.exh0) || p.exh0) && this.exhAus(a, p)) continue; }
     a.logAt = this.logOn ? this.log.length - 1 : -1; this.markQ(a, a.quality);
     if (a.why && a.logAt >= 0) (this.whyLog || (this.whyLog = {}))[a.logAt] = a.why;
     // stamina & time & morale
-    this.touchDrain(p, type, skill);
+    this.touchDrain(p, type, skill, a);
     // a multi-block is one jump: with blockTimeOnce only the leading blocker costs touch time ('sum' mode)
     const sameJump = type === 'block' && this.cc.blockTimeOnce && o.blockers && o.blockers[0] !== p;
     this.spend((sameJump ? 0 : this.cc.time.touch) + (skill ? this.cc.time.skill : 0) + (a.isUlt ? this.cc.time.ult : 0));
@@ -1938,7 +2002,7 @@ if (((fr.p && fr.p.exh0) || p.exh0) && this.exhAus(a, p)) continue; }
       this.lastBlockers = order;
       // a block kill is the block leader's point (in the game Lev TE's Scoring Ace goes to the blocker, feedback
       // 03.11.2026); up to 4.49 a block point had no scorer, so effects for "the player who scores" skipped it
-      if (res === 'kill') { if (this.cc.blockScorer !== false) { this.lastScorer = order[0]; this.lastScoreAction = acts[0]; this.lastScoreBlockers = order; } this.nc(); return 'us'; }
+      if (res === 'kill') { if (this.cc.blockScorer !== false) { this.lastScorer = order[0]; this.lastScoreAction = acts[0]; this.lastScoreBlockers = order; } this.blockDig(); this.nc(); return 'us'; }
       if (res === 'back') { this.planBacks = (this.planBacks || 0) + 1; this.nc(); return this.oppReturn(); }
     }
     // free ball: our setter plays it straight away, nobody receives (rule freeNoReceive, CC captures 17.11.2026: 19 of 111 sets
@@ -2048,6 +2112,8 @@ if (((fr.p && fr.p.exh0) || p.exh0) && this.exhAus(a, p)) continue; }
   // 4.63.250: the opponent's failed dig on our scoring attack (Garena captures: a 'catchfail' touch of the opponent, 0.89 per rally); time only
   // 4.63.252 (rule stamina.digDrain): it costs our court players 1 like every other contact (Garena: Oikawa -1 for 14.7 of 15.0 contacts per rally)
   lastDig() { if (this.cc.stamina.digDrain && this.cc.stamina.countOpp) this.touchDrain(null); if (this.cc.time.lastDig) this.spend(this.cc.time.touch); }
+  // rule blockDig: the same failed dig after a point of our block (stamina only, the clock is measured as a whole)
+  blockDig() { if (this.cc.blockDig && this.cc.stamina.digDrain && this.cc.stamina.countOpp) this.touchDrain(null); }
   // a player who only jumps with the leading blocker: no ball contact of his own (video 01.11.2026: no stamina loss at his
   // portrait, the bars only lose the 1 of the block itself); with blockFollowTouch he counts as one, as up to 4.35
   blockFollow(q, lead) {
@@ -2106,6 +2172,7 @@ if (((fr.p && fr.p.exh0) || p.exh0) && this.exhAus(a, p)) continue; }
     this.finishRally(winner);
   }
   finishRally(winner) {
+    this.actType = null;   // rule awakenFirst: morale for the point belongs to no touch
     if (!winner) winner = this.ended ? null : 'us';
     if (winner === 'us') { this.points.us++; this.score += this.cc.pointBonus || 0; if (this.cc.awakenWait !== false) this.awakenHold = 'serve'; this.addMorale(this.cc.awakening.gainPoint); this.L(`Punkt für uns (${this.points.us}:${this.points.opp})`); this.emit('score', {scorer: this.lastScorer, action: this.lastScoreAction, blockers: this.lastScoreBlockers || null}); }
     else if (winner === 'opp') { this.points.opp++; this.awakenHold = null; this.addMorale(+this.cc.awakening.gainLose || 0); this.L(`Punkt für Gegner (${this.points.us}:${this.points.opp})`); this.emit('concede', {}); }

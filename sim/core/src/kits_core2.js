@@ -10,36 +10,52 @@ K[5402] = k => {
   k.self('koS1', 'Set', P('S1', 1));
   sim.fiw = sim.fiw || 0;
   const addFIW = n => { sim.fiw = Math.min(P('S3', 4), sim.fiw + n); };
-  k.on('action', a => {
-    if (!p.onCourt) return;
-    if (a.type === 'serve') { k.buff(a.actor, 'koS1aw', 'Awareness', P('S1', 2), {stackless: true}); addFIW(P('S1', 5) + (a.isSkill ? P('S1', 6) : 0)); }
+  // rule kgFiwStart: the stacks come at the start of the serve or block (captures: every rise of 54023111 in the frame the action starts)
+  k.on('preAction', a => {
+    if (!sim.cc.kgFiwStart || !p.onCourt) return;
+    if (a.type === 'serve') addFIW(P('S1', 5) + (a.isSkill ? P('S1', 6) : 0));
     if (a.type === 'block' && a.isSkill) addFIW(P('S3', 3));
   });
-  k.on('blockEnd', e => { if (!p.onCourt || e.multi < 2) return; addFIW(P('S3', 3)); sim.koNextSet = true; });
+  // the stack for the multi-player block comes after R4 has counted (16 of 20 block Ults)
+  const fiwMulti = a => { if (sim.cc.kgFiwStart && p.onCourt && a.type === 'block' && a.multi > 1) addFIW(P('S3', 3)); };
+  k.on('action', fiwMulti);
+  // rule kgS3Round: the limits of S3 (more than 3 / 10 stacks) are read once at the start of a rally (buffs 54023131/133/142: 1,777 of 1,777 there)
+  let fiwR = 0; const fiwS3 = () => sim.cc.kgS3Round ? fiwR : sim.fiw;
+  k.on('action', a => {
+    if (!p.onCourt) return;
+    if (a.type === 'serve') { k.buff(a.actor, 'koS1aw', 'Awareness', P('S1', 2), {stackless: true}); if (!sim.cc.kgFiwStart) addFIW(P('S1', 5) + (a.isSkill ? P('S1', 6) : 0)); }
+    if (a.type === 'block' && a.isSkill && !sim.cc.kgFiwStart) addFIW(P('S3', 3));
+  });
+  k.on('blockEnd', e => { if (!p.onCourt || e.multi < 2) return; if (!sim.cc.kgFiwStart) addFIW(P('S3', 3)); sim.koNextSet = true; });
   // 4.63.252 (rule koS1Self): "the next set" is Koganegawa's own next set. Game data 54021161 is his own skill (not lent), target
   // self, condition own formula type set and counter 54021151 > 0; Garena (7 CC matches): 54021162 (+10 % Set) only ever on him
   k.on('preAction', a => { if (a.type === 'set' && sim.koNextSet && (a.actor === p || sim.cc.koS1Self === false)) { sim.koNextSet = false; k.buff(a.actor, 'koS1set', 'Awareness', P('S1', 7), {dur: {touch: 1}, stackless: true}); k.buff(a.actor, 'koS1set2', 'Set', P('S1', 8), {dur: {touch: 1}, stackless: true}); } });
   // S2 Short Set
   const ss = k.sk('S2');
+  // rule kgS2Start: the +6 Team Morale comes when the set starts; if it fills the bar, this set already uses up one of the 8 touches
+  if (ss) k.on('skillStart', a => { if (a.skill === ss && sim.cc.kgS2Start && sim.awakenFree && sim.awakenSelf) sim.awakenFree = false; });
   if (ss) ss.after = a => { const t = a.extra.target; if (t) { k.buff(t, 'koSS', 'Awareness', P('S2', 2), {dur: {nc: P('S2', 4)}, stackless: true}); k.buff(t, 'koSS2', 'PowerQuick', P('S2', 3), {dur: {nc: P('S2', 4)}, stackless: true}); } sim.addMorale(P('S2', 5)); };
   // S3 thresholds
   k.on('turnStart', () => {
+    fiwR = sim.fiw;
     if (!p.onCourt) return;
     for (const q of sim.court()) if (q.sec('Reflex') > P('S3', 1)) k.buff(q, 'koS3t', ['AtkTech', 'DefTech'], P('S3', 2), {dur: {turn: 1}, stackless: true});
     if (sim.fiw > P('S3', 8)) for (const q of sim.frontRow()) k.buff(q, 'koS3b', 'Block', Math.min(P('S3', 10), P('S3', 9) / 100 * p.stat('Block')), {mode: 'flat', dur: {turn: 1}, stackless: true});
   });
-  k.aura({stat: 'Awareness', val: P('S3', 6), who: q => q.onCourt, when: () => p.onCourt && sim.fiw > P('S3', 5)});
-  k.aura({stat: 'Reflex', val: P('S3', 6), who: q => q.onCourt, when: () => p.onCourt && sim.fiw > P('S3', 5)});
-  k.aura({stat: 'Awareness', val: P('S3', 7), who: q => q === p, when: () => sim.fiw > P('S3', 5)});
-  k.aura({stat: 'Reflex', val: P('S3', 7), who: q => q === p, when: () => sim.fiw > P('S3', 5)});
-  k.on('action', () => {
-    if (!p.onCourt || sim.fiw <= P('S3', 11)) return;
+  k.aura({stat: 'Awareness', val: P('S3', 6), who: q => q.onCourt, when: () => p.onCourt && fiwS3() > P('S3', 5)});
+  k.aura({stat: 'Reflex', val: P('S3', 6), who: q => q.onCourt, when: () => p.onCourt && fiwS3() > P('S3', 5)});
+  k.aura({stat: 'Awareness', val: P('S3', 7), who: q => q === p, when: () => fiwS3() > P('S3', 5)});
+  k.aura({stat: 'Reflex', val: P('S3', 7), who: q => q === p, when: () => fiwS3() > P('S3', 5)});
+  const koS3Last = () => {
+    if (!p.onCourt || fiwS3() <= P('S3', 11)) return;
     for (const q of sim.players) {
       // whoever has them keeps them to the end of the match: no need to look again after every action
       if (!sim.stacks(q, 'koS3str') && q.sec('Awareness') > P('S3', 12)) k.buff(q, 'koS3str', 'Strength', P('S3', 13), {stackless: true});
       if (!sim.stacks(q, 'koS3spi') && q.sec('Reflex') > P('S3', 15)) k.buff(q, 'koS3spi', 'Spirit', P('S3', 16), {stackless: true});
     }
-  });
+  };
+  k.on('action', () => { if (!sim.cc.kgS3Round) koS3Last(); });
+  k.on('startDone', () => { if (sim.cc.kgS3Round) koS3Last(); });
   // S4 High Wall
   const hw = k.sk('S4');
   // Hirugami S1's cooldown cut reaches High Wall unless rule hwCdCut is off (4.63.198: server captures, High Wall every 8 net
@@ -48,10 +64,11 @@ K[5402] = k => {
   if (hw) hw.noHiruCut = true;
   if (hw) {
     hw.before = a => { if (a.multi >= 2) k.self('koHWr', 'Reflex', P('S4', 2), {dur: {touch: 1}, stackless: true}); };
-    k.on('skillStart', a => { if (a.actor !== p && a.type === 'block' && a.isUlt && p.onCourt && hw.cdLeft <= 0) { a.bonus.push({ref: 'Block', pct: P('S4', 3)}); hw.cdLeft = hw.maxCd(); onHWcd(); } });
+    k.on('skillStart', a => { if (a.actor !== p && a.type === 'block' && a.isUlt && p.onCourt && hw.cdLeft <= 0) { a.bonus.push({ref: 'Block', pct: P('S4', 3)}); a.hwPct = P('S4', 3); hw.cdLeft = hw.maxCd(); onHWcd(); } });
     if (k.has('R4')) hw.cond = () => true;
   }
-  const onHWcd = () => { if (k.has('R2')) { if (ss) sim.reduceCd(ss, P('R2', 2)); sim.heal(p, P('R2', 3), 'Koganegawa R2'); } };
+  let r2Healed = false;   // rule kgR2Once: the 2 stamina come only the first time in a match
+  const onHWcd = () => { if (k.has('R2')) { if (ss) sim.reduceCd(ss, P('R2', 2)); if (!(sim.cc.kgR2Once && r2Healed)) sim.heal(p, P('R2', 3), 'Koganegawa R2'); r2Healed = true; } };
   if (hw) { const prev = hw.after; hw.after = (a, s) => { if (prev) prev(a, s); onHWcd(); }; }
   if (k.has('R4') && hw) k.on('turnStart', () => { hw.baseCd = p.front ? P('R4', 0) : 12; });
   // R2
@@ -67,6 +84,16 @@ K[5402] = k => {
   // +45 % Spirit they would be ~18 % higher; the replicas of the CC videos 01.11 and 02.11.2026 come closer to the scores too
   if (k.has('R4')) k.on('skillStart', a => {
     if (!a.isUlt || !p.onCourt || !sim.cc.koR4Ult) return;
+    // rule kgR4Nc: buffs 54025421 (per stack; a second one in the same net crossing does nothing, a later one adds up) and 54025431 (block
+    // skills, not renewed while it runs), each 2 net crossings. The crossing of our serve is counted before the serve here (rule serveNcFirst),
+    // in the game it comes at the hit: one crossing less is left, and a part that ends at that crossing was still there at the start. Before
+    // a block the crossing of the spike is counted here too, in the game it comes after the block starts (-0.5)
+    if (sim.cc.kgR4Nc) {
+      const q = a.actor, srv = a.type === 'serve' && sim.cc.serveNcFirst ? 1 : 0, now = sim.ncTotal - (a.type === 'block' ? 0.5 : srv), w = Math.min(P('R4', 2), sim.fiw * P('R4', 1)), dur = {nc: 2 - srv};
+      if (w > 0 && q.st.koR4At !== now) { q.st.koR4At = now; k.buff(q, 'koR4' + (q.st.koR4n = (q.st.koR4n || 0) % 2 + 1), ['Strength', 'Spirit'], w, {dur, replace: true}); }
+      if (HFH.hasBlockSkill(q) && !(q.st.koR4bAt + 2 > now)) { q.st.koR4bAt = now; k.buff(q, 'koR4b', ['Strength', 'Spirit'], P('R4', 3), {dur, stackless: true}); }
+      return;
+    }
     const v = Math.min(P('R4', 2), sim.fiw * P('R4', 1)) + (HFH.hasBlockSkill(a.actor) ? P('R4', 3) : 0);
     k.buff(a.actor, 'koR4', ['Strength', 'Spirit'], v, {dur: {touch: 1}, replace: true});
   });
@@ -108,7 +135,8 @@ K[5102] = k => {
   const cs = k.sk('S4'); if (cs) cs.after = a => { const t = a.extra.target; if (t) k.buff(t, 'suCS', 'AtkTech', P('S4', 3), {dur: {nc: P('S4', 4)}, stackless: true}); };
   // R2
   if (k.has('R2')) {
-    k.on('action', a => { if (a.actor === p && p.stamina < P('R2', 0)) sim.heal(p, P('R2', 1), 'Sugawara R2'); });
+    k.on(sim.cc.paHealFirst ? 'midDrain' : 'action', a => { if (a.actor === p && p.stamina < P('R2', 0)) sim.heal(p, P('R2', 1), 'Sugawara R2'); });
+    k.on('freeRecv', a => { if (sim.cc.suR2Free && a.actor === p && p.stamina < P('R2', 0)) sim.heal(p, P('R2', 1), 'Sugawara R2'); });
     k.on('score', e => { if (p.onCourt && e.scorer) { sim.heal(e.scorer, P('R2', 2), 'Sugawara R2'); k.buff(e.scorer, 'suR2', ['Awareness', 'Reflex'], P('R2', 3), {max: P('R2', 5)}); } });
   }
   // R4
@@ -150,6 +178,7 @@ K[5302] = k => {
     k.self('kuS3r', 'Reflex', Math.min(P('S3', 2), others.reduce((s, q) => s + q.sec('Reflex') * P('S3', 1) / 100, 0)), {replace: true, stackless: true, dur: {turn: sim.cc.kuS3Turns || 1}});
     k.self('kuS3s', 'Spirit', Math.min(P('S3', 4), others.reduce((s, q) => s + q.sec('Spirit') * P('S3', 3) / 100, 0)), {replace: true, stackless: true, dur: {turn: sim.cc.kuS3Turns || 1}});
   };
+  let blk0 = null; k.on('actBegin', a => { if (a.actor === p) blk0 = sim.cc.kuR2Early ? p.stat('Block') : null; });
   k.on('preAction', a => { if (a.actor === p && sim.cc.kuS3Pre !== false && sim.cc.kuS3Spirit) kuS3Set(); });
   k.on('freeRecv', a => { if (a.actor === p && sim.cc.kuS3Spirit) kuS3Set(); });   // rule freeForm8 (18 of 19)
   k.on('action', a => {
@@ -163,15 +192,17 @@ K[5302] = k => {
     // stayed until his next touch, so late in a match he carried the 100 % cap from rally to rally)
     k.self('kuS3r', 'Reflex', Math.min(P('S3', 2), others.reduce((s, q) => s + q.sec('Reflex') * P('S3', 1) / 100, 0)), {replace: true, stackless: true, dur: {turn: sim.cc.kuS3Turns || 1}});
     k.self('kuS3s', 'Spirit', Math.min(P('S3', 4), others.reduce((s, q) => s + q.sec('Spirit') * P('S3', 3) / 100, 0)), {replace: true, stackless: true, dur: {turn: sim.cc.kuS3Turns || 1}});
-    if (k.has('R2')) sim.kuSpike = {flat: Math.min(P('R2', 1), P('R2', 0) / 100 * p.stat('Block'))};
+    if (k.has('R2') && !(sim.cc.kuR2Mark && sim.exhLeer(p, true))) sim.kuSpike = {flat: Math.min(P('R2', 1), P('R2', 0) / 100 * (blk0 == null ? p.stat('Block') : blk0))};
   });
+  // rule kuR2Rally: the mark (53025432, one round) is gone when the next rally starts
+  k.on('turnStart', () => { if (sim.cc.kuR2Rally) sim.kuSpike = null; });
   k.on('preAction', a => {
     if (a.type === 'spike' && sim.kuSpike && a.actor !== p) {
-      k.buff(a.actor, 'kuR2', 'PowerQuick', sim.kuSpike.flat, {mode: 'flat', dur: {touch: 1}, replace: true});
+      k.buff(a.actor, 'kuR2', 'PowerQuick', sim.kuSpike.flat, {mode: 'flat', dur: {touch: 1}, replace: true, mark: !!sim.cc.kuR2Mark});
       // 4.63.250: to the spiker when he is in the back row (4.63.247 gave it to Kuroo). 53025422 is the BeforeSkill of 53025421,
       // the part Kuroo lends to every team-mate (buff 53025411, type 7, target 102): it runs on the spiker, so PlayerPosition(8)
       // and target 1 are the spiker's; skill text "When the spiker is in the back row". Garena check (6 CC matches): total -8.6 % -> -5.4 %
-      if (a.actor.back) k.buff(a.actor, 'kuR2t', 'AtkTech', P('R2', 2), {dur: {nc: P('R2', 3)}, stackless: true});
+      if (a.actor.back) k.buff(a.actor, 'kuR2t', 'AtkTech', P('R2', 2), {dur: {nc: P('R2', 3)}, stackless: true, mark: !!sim.cc.kuR2Mark});
       sim.kuSpike = null;
     }
   });
@@ -183,7 +214,7 @@ K[5302] = k => {
   const db = k.sk('S4');
   k.on('blockEnd', e => {
     if (!e.acts.some(a => a.actor === p && a.skill === db)) return;
-    if (e.quality === 'PERFECT') for (const q of sim.players) k.buff(q, 'kuDB', 'Basic', P('S4', 2), {dur: {nc: P('S4', 3)}, stackless: true});
+    if (e.quality === 'PERFECT') for (const q of sim.players) k.buff(q, 'kuDB', 'Basic', P('S4', 2), {dur: {nc: P('S4', 3) - (sim.cc.kuS4Nc ? 1 : 0)}, stackless: true});   // rule kuS4Nc: it starts with the jump, the crossing of the blocked spike is the first of the 8
     else if (e.res === 'touch') sim.nextReceiveSafe = true;
   });
   if (k.has('R4')) {
