@@ -357,11 +357,17 @@ K[2707] = k => {
 K[2711] = k => {
   const p = k.p, sim = k.sim, P = k.P;
   k.self('omS1', 'Quick', P('S1', 1)); k.self('omS3', 'AtkTech', P('S3', 1));
-  k.on('matchStart', () => { const cut = p.sec('Awareness') - P('S1', 2); if (cut > 0) { k.self('omS1a', 'Awareness', -cut); k.self('omS1t', 'AtkTech', cut / P('S1', 3) * P('S1', 4)); } });
+  // rule omS1Enter: S1 reads his Awareness when his first round on the court starts (27111122 = 124.26 and 123.26 at his entry in rally 7
+  // and 6): his own value plus the running [Attack Tempo] and [Leading] of Oikawa (SF); only his own value is taken away (27111131)
+  let s1Own = 0, s1Off = false;
+  const s1 = more => { s1Off = true; if (s1Own > 0) { k.self('omS1a', 'Awareness', -s1Own); k.self('omS1t', 'AtkTech', (s1Own + more) / P('S1', 3) * P('S1', 4)); } };
+  k.on('matchStart', () => { s1Own = p.sec('Awareness') - P('S1', 2); if (!sim.cc.omS1Enter || p.onCourt) s1(0); });
+  k.on('turnStart', () => { if (sim.cc.omS1Enter && !s1Off && p.onCourt) s1(sim.oiAware ? sim.oiAware() : 0); });
   const sup = () => hasOppDebuff(sim, 'omSup');
   const ss = k.sk('S2'); if (ss) ss.before = () => { if (sup()) k.self('omS2', 'AtkTech', P('S2', 2), {dur: {nc: P('S2', 3)}, stackless: true}); };
   const fq = k.sk('S4'); if (fq) fq.before = () => { k.self('omS4', 'Quick', P('S4', 2) / 100 * p.sec('AtkTech'), {dur: {nc: P('S4', 3)}, replace: true}); };
-  if (k.has('R2')) k.on('preAction', a => { if (a.actor === p && isSpike(a) && sup()) a.bonus.push({ref: 'Quick', pct: P('R2', 0)}); });
+  // rule omR2Late: the game adds R2 (27115212) one frame after the power of the spike is worked out, so it is never in it (5 of 5 spikes)
+  if (k.has('R2') && !sim.cc.omR2Late) k.on('preAction', a => { if (a.actor === p && isSpike(a) && sup()) a.bonus.push({ref: 'Quick', pct: P('R2', 0)}); });
   k.on('action', a => { if (a.actor === p && (isQuick(a) || a.type === 'serve')) sim.oppDebuff('back', 'omSup', P('S3', 4)); });
   if (k.has('R4')) {
     let left = 0;

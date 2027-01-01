@@ -197,7 +197,7 @@ HFH.COUNTERS = {receive: 'quick', quick: 'block', block: 'power', power: 'receiv
 //   rotateAll, sfBondNext, wsBondStay, m215201Left, yaEffOpp (with oppUlts), bbBondOne, pcInspStay, leR2Stay. Eleven second halves of memories:
 //   m235801Set, m221311Ult, m235902Str, m231201Tempo, m245101Two, m235003Pers, m235202Fire, m232707Low, m222606Wall, m215304Next,
 //   m225305Debuff. m241303Quick stays off, it is only in the game table. What each one says stands at its switch in HFH.defaultCC.
-HFH.CALIB = 65;
+HFH.CALIB = 66;
 HFH.RALLY_BREAK_OLD = 8.85; // the pause up to 4.63.317 (fast device, the PC of the old captures)
 HFH.calibCC = () => ({
   time: {touch: 1.24, skill: 0, ult: 0, rallyBreak: 10.6, breakSpread: 4, start: 5.5, oppBlock: true, lastDig: true},
@@ -495,8 +495,21 @@ HFH.defaultCC = () => ({
                               // boosted and does not use up one of the 8 touches. The same when the set or serve fills the bar itself. A block or
                               // attack that fills the bar awakens at once and is not boosted (as before). A serve as the last of the 8 touches is
                               // no longer boosted. Replay of 48 captured CC matches: fits 99 of 113 starts
-  awakenFirst: true,          // 4.63.338 (the user's yes 01.01.2027, Club Contest only, with iwR2Start: error per contact 2.93 -> 2.49 %): the first awakening of a match: when our block or attack fills the bar from the 4th net crossing of the rally on, it does
+  awakenFirst: false,         // on only in 4.63.338, off again since 4.63.339: misread, the app asks for the awakening (102 of 102 starts follow its request) and the player decides when. The first awakening of a match: when our block or attack fills the bar from the 4th net crossing of the rally on, it does
                               // not start at once as it does otherwise (captures: 9 of 9 late, before the 4th crossing 1 of 8, later awakenings 2 of 42; the reason in the game is unknown)
+  tsDefFull: true,           // Tsukishima (FF) S3 [Defense]: his [TOWERING SPIKE] keeps its whole power, against the text (captures 18 of 18) (4.63.339)
+  exhBonus: true,            // extra power for a teammate's touch: not from a card that started the rally with 0 stamina (4.63.339)
+  omS1Enter: true,           // Osamu (WB) S1 when his first round on the court starts, with the running Awareness of Oikawa (SF) (4.63.339)
+  omR2Late: true,            // Osamu (WB) R2 comes after the power of his spike is worked out (4.63.339)
+  tsNoTempo: true,           // the spike Ult of Tsukishima (FF) gives no [Attack Tempo] (4.63.339)
+  tsS1Start: true,           // Tsukishima (FF) S1 is also checked at the start of every touch, so it counts for the serve (4.63.339)
+  m210004: true, m230002: true, m240004: true, m250002: true, m250004: true,   // SR memories with their whole effect (4.63.339)
+  psDump: true,              // potential set [Precise Set]: the +15 % of Set also for setter dumps (4.63.339)
+  m235501Sec: true,          // memory 235501 (Oikawa SF): its +10 % also on Awareness, Strength and ATK Technique, as the text says (4.63.339)
+  kiFreeCrit: true,          // Kita S3: a critically received free ball gives no [Reliable Action] (4.63.339)
+  arS1Cost: true,            // Aran (WS) S1: the stamina of his own touch already counts for its power (4.63.339)
+  kjDump: true,              // Kageyama (Jazz) S1: the + % of Set also for setter dumps while he is on the court (4.63.339)
+  shR4First: true,           // Shirabu (Blazing Beach) R4 exit buff only when the first player of the team list on the court has R4, see kits_jp1.js (4.63.339)
   awakenTouchOnly: true,      // 4.63.314 (the user's yes 22.12.2026): a block that does not touch the ball does not use up one of the 8
                               // touches of the awakening (game: 126 of 126; a block with a touch counts, 86 of 90)
   exhNoPassive: true,         // 4.63.316 (the user's yes 22.12.2026): a card that starts a rally with 0 stamina triggers none of its skills that need
@@ -786,6 +799,8 @@ HFH.migrateCC = cc => {
   if (v < 64) for (const k of ['kuR2Rally', 'kuR2Mark', 'blockDig', 'blockCarry', 'fgOwn', 'kgFiwStart', 'kgR4Nc', 'kgS3Round', 'seHeal', 'kgS2Start', 'shExitPre', 'boShortBonus', 'shFillSet', 'm215701Side', 'm212510Free', 'iriNow', 'oiTempoStart', 'leAceNc', 'oiLeadLate', 'kuS4Nc', 'kuR2Early', 'm231610Nc', 'kgR2Once', 'paHealFirst', 'iwR2All', 'suR2Free', 'paO4Once', 'yaS3End', 'kiR4Bond', 'tiredNow', 'leR2Both']) cc[k] = true;
   // CALIB 65 (4.63.338): two rules about the start of the awakening, Club Contest only (the user, 01.01.2027)
   if (v < 65) for (const k of ['iwR2Start', 'awakenFirst']) cc[k] = true;
+  // CALIB 66 (4.63.339): 17 rules from the worst captured matches on, awakenFirst off again, Club Contest only (the user, 01.01.2027)
+  if (v < 66) { for (const k of ['shR4First', 'tsDefFull', 'tsS1Start', 'tsNoTempo', 'kjDump', 'exhBonus', 'psDump', 'omS1Enter', 'omR2Late', 'm235501Sec', 'm210004', 'm230002', 'm240004', 'm250002', 'm250004', 'kiFreeCrit', 'arS1Cost']) cc[k] = true; cc.awakenFirst = false; }
   cc.calib = HFH.CALIB;
   return cc;
 };
@@ -888,6 +903,7 @@ HFH.debuffJpTeam = function (team) {
 // Rule exhNow (4.63.336): the stamina is asked when a skill goes off, not at the start of the rally (captures 31.12.2026: with 0 stamina at that
 // moment 158 effects with a condition are missing, 20 are rarer, 10 go on). What is already set stays. The stamina before the costs of
 // the contact counts. EXH_ROW = effects whose own row has no such condition (RemainEnergy 0) although the slot has one.
+HFH.EXH_BONUS = new Set([5902, 1527]);
 HFH.EXH_ROW = new Set(['5501oiR2t', '5702hiruR4b', '5801kmS1', '5801kmS3', '5102suS1r', '5102suS1b', '5701korS1', '5701korS1u', '5402koS1set', '5402koS1set2']);
 HFH.OPP_QUICK = {'Aoba Johsai': 0.03, Fukurodani: 0.12, 'Date Kogyo': 0.2, Inarizaki: 0.27};
 // the school of the Club Contest opponent (cc.oppSchool) counts only when it fits the chosen specialty and not in a Specialty Trial
@@ -1495,6 +1511,9 @@ if (((fr.p && fr.p.exh0) || p.exh0) && this.exhAus(a, p)) continue; }
     // the match window's breakdown (opts.explain): remember who added each extra power (the kit, memory, bond ... running then)
     if (this.opts.explain) { const sim = this, tag = arr => { arr._src = []; arr.push = function (...xs) { for (const _ of xs) this._src.push(sim.curSrc); return Array.prototype.push.apply(this, xs); }; return arr; };
       tag(a.bonus); a.critBonus = tag([]); a.nonCritBonus = tag([]); }
+    // rule exhBonus: the extra power Kageyama (Jazz, S1) and Koganegawa lend to teammates is not given when the lender started the rally with 0
+    // stamina (captures: sets 11 of 11, blocks 7 of 7; cards outside EXH_BONUS: no proof, Oikawa SF S3 and Shirabu BB keep theirs)
+    if (this.cc.exhBonus) { const sim = this, alt = a.bonus.push; a.bonus.push = function (...xs) { const c = sim.curSrc; return c && c.kind === 'kit' && c.p && c.p !== p && HFH.EXH_BONUS.has(c.p.id) && sim.exhAus({from: c}, p, false) ? this.length : alt.apply(this, xs); }; }
     // rule tiredNow: fatigue as it stands at the very start of the touch 
     if (this.cc.tiredNow) p.tiredAt = p.stamina;
     this.emit('actBegin', a);   // before anything of this touch: stamina, buffs at its start
@@ -1643,6 +1662,8 @@ if (((fr.p && fr.p.exh0) || p.exh0) && this.exhAus(a, p)) continue; }
     this.touchEnd(a);
     return ev;
   }
+  // rule kiFreeCrit: whether a received free ball is critical, by the Reflex like every receive (Korai 14 of 15, cards with little Reflex 0 of 60)
+  freeCrit(q) { return this.rng() * 100 < q.sec('Reflex'); }
   // a free ball: the receive has no value and no skill, but it is a touch with a result (228 of 1,334 receives in Club Contest captures)
   freeReceive() {
     const rec = this.chooseReceiver(null); if (!rec) { this.ballLvl = 4; this.ballSaved = false; return; }

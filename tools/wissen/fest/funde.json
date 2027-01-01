@@ -4280,7 +4280,7 @@
       "more": [
         "Change per best team: Global Receive +6.7 %, Power −3.8 %, Quick +1.4 %, Block +6.8 %. Japan Receive +1.1 %, Power −0.4 %, Quick +3.4 %, Block −1.4 %.",
         "Club Contest numbers measured before 4.63.327 also miss the ten rules of that version: with them the best Global teams scored about 8 to 11 % less, the Japanese ones between 8 % less and 5 % more.",
-          "Peak numbers measured before 4.63.328 (tier list, resonance steps) are older than the rules of 4.63.327: with those the best Peak teams mostly win or hold 4 to 11 points less.",
+        "Peak numbers measured before 4.63.328 (tier list, resonance steps) are older than the rules of 4.63.327: with those the best Peak teams mostly win or hold 4 to 11 points less.",
         "The rules with the most effect: stamina costs as in the game, Korai (Winter Sports) S1 to S3 and R2, the school bonus, and the coach's percent passives.",
         "When the simulator plays a match on its own it still ends about 7 % below the real result on average, because rallies go differently.",
         "Whether another team is the best one now has not been searched yet.",
@@ -4359,6 +4359,36 @@
         "Client Update klappt nicht, Programmordner wird noch verwendet"
       ],
       "must": "download"
+    },
+    {
+      "id": "shirabu-beach-r4-first-player",
+      "date": "2027-01-01",
+      "prompt": false,
+      "card": false,
+      "title": "When does the R4 bonus of Shirabu (Blazing Beach) work?",
+      "answer": "The +40 % Strength and Spirit after he ends the awakening only come when the FIRST player of your line-up who is on the court (mostly position 1) has R4. Shirabu's own resonance does not matter for it. So put a player with R4 on position 1.",
+      "sure": "proven",
+      "proof": "64 of 64 recorded cases in 42 Global matches fit, and the game table checks for 10 skill levels without naming a player. No Japan capture yet.",
+      "more": [
+        "The rest of his R4 text, +100 % Strength for himself from 600 Team Morale, already works from his own R2."
+      ],
+      "keys": "shirabu kenjiro blazing beach sp r4 r1 r2 resonance bonus strength spirit awakening exit position 1 first player line-up resonanz aufstellung",
+      "need": [
+        "shirabu.{0,60}\\b(?:r4|r1|r2|resonan\\w*|position 1)\\b|\\b(?:r4|r1|r2|resonan\\w*)\\b.{0,60}shirabu"
+      ],
+      "phrases": [
+        "shirabu r4 bonus",
+        "shirabu position 1",
+        "shirabu resonance"
+      ],
+      "ask": [
+        "when does the R4 bonus of Shirabu Blazing Beach work",
+        "does Shirabu beach need R4",
+        "shirabu r4 bonus strength spirit does not come",
+        "who has to be R4 for the Shirabu bonus",
+        "Ab welcher Resonanz wirkt Shirabus R4 Bonus?"
+      ],
+      "must": "first|position 1"
     }
   ]
 }

@@ -191,6 +191,11 @@ K[5205] = k => {
   // buff stays for the set. Older saves with shR4Any false read as 4.
   const r4From = sim.cc.shR4Any === false ? 4 : (+sim.cc.shR4From || 1);
   const r4Any = (p.R || 0) >= Math.min(4, Math.max(1, Math.round(r4From)));
+  // rule shR4First (4.63.339): the exit skill 52053121 runs on the first player of the team list who is on the court (64 of 64 captured exits:
+  // the lowest seat), and the table's check SkillResonanceNumber >= 10 looks at that player. So the buff comes when he has R4 (Club
+  // Contest: 41 with it, 8 without it, no exception); Shirabu's own step does not matter. This also explains the older reports about R1 and R2
+  const first = () => sim.players.filter(q => q.onCourt).sort((a, b) => (a.starter ? a.homeSlot : 9) - (b.starter ? b.homeSlot : 9))[0];
+  const exitOk = () => { if (!sim.cc.shR4First) return k.has('R4') || r4Any; const q = first(); return !!q && (q.R || 0) >= 4; };
   if (fs) {
     // rule shS4Now (4.63.313): in an awakening the +Strength and +Awareness of S3 already count for the
     // FOCUSED SET that casts them, like Iwaizumi's iwS4Now (captures: 43 awakening sets of 15 matches carry the +150 % themselves, their
@@ -216,14 +221,14 @@ K[5205] = k => {
   k.on('preAction', a => { if (isPower(a) && sim.nextPowerSpikeBonus) { a.bonus.push({ref: 'Power', pct: sim.nextPowerSpikeBonus}); sim.nextPowerSpikeBonus = 0; } });
   // rule shExitPre: the exit runs with the spike after his FOCUSED SET, not after it (52053121 TimePoint 5): [Awakening] 300 and 52053113 go,
   // the S3 base part 52053131-33 and the exit buff 52055421 come before the spike, so it already has them
-  const shExit = a => { if (isSpike(a) && sim.shExitAfterSpike) { sim.shExitAfterSpike = false; sim.exitAwakening(); if (k.has('R4') || r4Any) exitBuff = true; } };
+  const shExit = a => { if (isSpike(a) && sim.shExitAfterSpike) { sim.shExitAfterSpike = false; sim.exitAwakening(); if (exitOk()) exitBuff = true; } };
   k.on('preAction', a => { if (sim.cc.shExitPre) shExit(a); });
   k.on('action', shExit);
   // 4.63.286 (rule shR2R4): the game data put the R4 text's first part (+100 % Strength for him once 600 morale are gathered,
   // 52055411) into the R2 step (resonanceskilldetail 5205502 AddSkill 52055221, 52055411); R4 (5205504) only holds the exit buff
   // 52055421/431. So it already works at R2, as players see in the game. Off: only from R4, as up to 4.63.285.
   if (sim.cc.shR2R4 !== false ? k.has('R2') : k.has('R4')) k.aura({stat: 'Strength', val: P('R4', 1), who: q => q === p, when: () => mg() >= P('R4', 0)});
-  if (k.has('R4') || r4Any) {
+  if (k.has('R4') || r4Any || sim.cc.shR4First) {
     k.aura({stat: 'Strength', val: P('R4', 2), who: () => true, when: () => exitBuff});
     k.aura({stat: 'Spirit', val: P('R4', 3), who: () => true, when: () => exitBuff});
   }
