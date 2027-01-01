@@ -17,6 +17,8 @@ assert.ok(read.filter((m) => m && /^(?:Global|nur Global)/.test(m[2])).length > 
 const teams = files["10-beste-teams.md"], parts = teams.split(/\n(?=## )/).filter((x) => /^## (?:Global|JP) gegen \w+ – /.test(x));
 assert.equal(parts.length, 8, `10-beste-teams.md: ${parts.length} statt 8 Abschnitte „## Global gegen …“`);
 assert.ok(teams.includes('Spalten: Spieler · Einsatz · Anteil am Score · Memory · "ohne ihn"'), "10-beste-teams.md: Die Zeile „Spalten: …“ ist anders");
+// Sind die Punkte vor den letzten neuen Regeln gemessen, steht die Zahl von heute dabei: der Bot nannte sonst die alte (01.01.2027)
+if (/Vor den neuen Regeln/.test(teams)) for (const p of parts) assert.match(p.split("\n")[0], / – [\d,]+ Mio\. \(heute \d+\), eigene Specialty /, "10-beste-teams.md: Punktzahl von heute fehlt");
 // (Anteil und Memory fehlen, wenn es keine gibt)
 for (const p of parts) {
   const l = p.match(/^- .+$/gm) || [], no = l.filter((x) => !/^- .+?: [^·]+(?: · -?[\d.,]+ % vom Score)?(?: · Memory: .+)? · ohne ihn -?[\d.,]+ %(?: \(Ersatz .+\))?$/.test(x));
