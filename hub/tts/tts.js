@@ -8,7 +8,10 @@ window.HFHRead = function (h) {
   let gain = null, worker = null, decoder = null, have = false, ask = false, got = 0, total = 0, problem = "", ctx = null, next = 0, playing = [], run = 0, started = 0, made = 0, warned = false;
 
   const stored = async () => { try { return (await (await caches.open(CACHE)).keys()).length >= FILES; } catch (e) { return false; } };
-  const check = () => stored().then((ok) => { have = ok; if (!ok && st.read && !worker) { st.read = 0; save(); } h.paint(); });
+  const check = () => stored().then((ok) => {   // neu zeichnen nur, wenn sich etwas ändert: sonst ersetzt es Felder, in die gerade getippt wird
+    const off = !ok && st.read && !worker, changed = off || ok !== have;
+    have = ok; if (off) { st.read = 0; save(); } if (changed) h.paint();
+  });
 
   // ---------- Ton ----------
   function unlock() {
