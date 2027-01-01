@@ -452,7 +452,7 @@
       "sure": "strong",
       "proof": "30 recorded Club Contest matches with about 270 rallies.",
       "more": [
-        "Some players give the first point away on purpose: a lost point brings 30 Team Morale, and the team rotates once. In the simulator this is the setting \"Give the first point away\". Whether it pays off depends on the team."
+        "Some players give the first rally away on purpose: a lost point brings 30 Team Morale, and the team rotates once. In the simulator this is the setting \"Give the first rally away\". Whether it pays off depends on the team."
       ],
       "keys": "boss opponent scores point win lose first rally give away first point serve trick cc club contest verliert punkt abgeben gegner",
       "ask": [
@@ -475,7 +475,7 @@
       "proof": "Help text \"Player Rotation\" of the game, and recorded matches.",
       "more": [
         "The way: 2 goes to 1, 1 to 6, 6 to 5, 5 to 4, 4 to 3, 3 to 2. Opposite spots (diagonals): 1 and 4, 2 and 5, 3 and 6.",
-        "So in the Club Contest put a strong server on spot 1, and the main attacker and the blockers where they should stay the whole match. Some teams give the first point away on purpose to rotate exactly once.",
+        "So in the Club Contest put a strong server on spot 1, and the main attacker and the blockers where they should stay the whole match. Some teams give the first rally away on purpose to rotate exactly once.",
         "In Peak the ball changes sides more often, so the team rotates several times. Who serves first there is not written anywhere, the simulator lets the challenger serve.",
         "Recorded matches: the 3rd to 5th serve run of a team was served by the player from the 3rd to 5th spot in 110 of 110 cases. The simulator rotates at every point won on the opponent's serve since version 4.63.327, before that only after a lost first point.",
         "\"Server Pre-Setting\": a bench player of the same position serves for a starter and goes back as soon as the opponent scores. It does not use a substitution in the simulator.",
