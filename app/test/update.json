@@ -1,9 +1,9 @@
 {
-  "versionCode": 31,
-  "versionName": "2.10.1",
-  "url": "https://fly-high-hub.pages.dev/app/test/Fly-High-Hub-2.10.1.apk",
-  "sha256": "9fef5a114a5c149bf5c5e00f9e1dbef7ca020e7cfb0b2f9be405ef919bb02caa",
+  "versionCode": 32,
+  "versionName": "2.10.2",
+  "url": "https://fly-high-hub.pages.dev/app/test/Fly-High-Hub-2.10.2.apk",
+  "sha256": "b108083ee6ac9a52e092806db1bf17937390badeb9709a78fa8d71439a0edee2",
   "size": 1304394,
-  "de": "Bleibt das Spiel bei „noch nicht verbunden“? Diese Fassung kennt mehr Spielserver. Hilft das nicht, schick uns „Diagnose kopieren“: Darin steht jetzt, wohin sich das Spiel verbunden hat.",
-  "en": "Does the app keep saying the game is not connected? This version knows more game servers. If that does not help, send us \"Copy diagnostics\": it now shows where the game connected to."
+  "de": "Für Spieler, bei denen das Spiel normal läuft, die App aber „noch nicht verbunden“ sagt (z. B. NA): Die Verbindung nimmt jetzt alle Adressen des Spiels. Klappt es nicht, schick uns „Diagnose kopieren“.",
+  "en": "For players whose game runs normally while the app says it is not connected (NA, for example): the connection now takes every address the game uses. If it still fails, send us \"Copy diagnostics\"."
 }
