@@ -288,7 +288,7 @@
   const onLeft = () => pref("side") === "l";
   const img = (id, head) => (EXTRA[id] ? EXTRA[id].url(head ? "head" : "stand") : "hub/helper/" + id + (head ? "-head" : "") + ".webp");
 
-  const css = document.createElement("link"); css.rel = "stylesheet"; css.href = "hub/helper.css"; document.head.appendChild(css);
+  const css = document.createElement("link"); css.rel = "stylesheet"; css.href = "hub/helper.css"; css.onload = () => { if (st.at) place(); }; document.head.appendChild(css);   // erst mit den Maßen stimmt ihr Platz
   const make = (tag, id, html) => { const e = document.createElement(tag); e.id = id; if (html) e.innerHTML = html; document.body.appendChild(e); return e; };
   const vor = document.getElementById("hlpvor"); if (vor) vor.remove();   // Standbild aus index.html
   const fig = make("button", "hlp", '<span class="m"><span class="f"><img alt="" width="74" height="110"><i class="spr"></i></span></span>');
@@ -300,7 +300,7 @@
   let view = { v: "top" };   // {v:"top"} | {v:"sub", i} | {v:"pick"} | {v:"tour", id, i} | {v:"end"}
   let hintTimer = 0;
   function say(text, ms) {
-    clearTimeout(hintTimer); hint.textContent = text; hint.hidden = false;
+    clearTimeout(hintTimer); hint.textContent = text; hint.hidden = false; placeHint();
     hintTimer = setTimeout(() => { hint.hidden = true; }, ms);
     if (EXTRA[cur()]) gest("talk"); else hop();
   }
@@ -414,7 +414,76 @@
     hint.hidden = true;
     if (!on) { hush(); park(); if (reader) reader.stop(); }
     if (on) { home(); render(); if (EXTRA[cur()]) gest("wave"); else hop(); } else { stopRing(); if (view.v !== "pick") view = { v: "top" }; }
+    placeBox();
   }
+  // ---------- Selbst hingestellt ----------
+  // st.at = Platz in Prozent des freien Raums (0/0 links oben, 100/100 rechts unten); ohne at steht sie in ihrer Ecke
+  const where = () => {
+    const a = st.at; if (!a || !Number.isFinite(a.x) || !Number.isFinite(a.y)) return null;
+    const w = fig.offsetWidth || 74, h = fig.offsetHeight || 110, H = innerHeight - (parseFloat(getComputedStyle(fig).getPropertyValue("--bot")) || 0);
+    const part = (v, space) => Math.min(100, Math.max(0, v)) / 100 * Math.max(0, space);
+    return { l: part(a.x, innerWidth - w), t: part(a.y, H - h), w, h, H };
+  };
+  const put = (el, o) => Object.assign(el.style, { left: "", right: "", top: "", bottom: "" }, o);
+  const px = (n) => Math.round(n) + "px";
+  function place() {
+    const p = where();
+    put(fig, p ? { left: px(p.l), top: px(p.t), right: "auto", bottom: "auto" } : {});
+    put(muteFig, p ? { left: px(Math.min(Math.max(4, p.l + p.w - 28), innerWidth - 36)), top: px(p.t > 40 ? p.t - 34 : p.t + p.h + 2), right: "auto", bottom: "auto" } : {});
+    placeBox(); placeHint();
+  }
+  // am PC geht das Fenster neben ihr auf; in einer Führung und am Handy bleibt es, wo es sonst ist
+  function placeBox() {
+    const p = view.v === "tour" || innerWidth <= 700 || box.hidden ? null : where();
+    if (!p) {
+      if (box.dataset.at) { delete box.dataset.at; put(box, { maxHeight: "" }); box.classList.remove("at-l", "at-r", "at-top"); }
+      return;
+    }
+    box.dataset.at = 1;
+    const bw = box.offsetWidth || 340, before = p.l - bw - 10, after = p.l + p.w + 10;
+    const left = (p.l + p.w / 2 > innerWidth / 2 && before >= 8) || after + bw > innerWidth - 8;
+    const low = p.t + p.h / 2 > p.H / 2, top = Math.max(56, p.t);
+    box.classList.toggle("at-l", left); box.classList.toggle("at-r", !left); box.classList.toggle("at-top", !low);
+    put(box, { left: px(Math.min(Math.max(8, left ? before : after), innerWidth - bw - 8)), right: "auto",
+      top: low ? "auto" : px(top), bottom: low ? px(Math.max(8, innerHeight - p.t - p.h)) : "auto",
+      maxHeight: px(Math.max(220, Math.min(520, low ? p.t + p.h - 56 : innerHeight - top - 12))) });
+  }
+  function placeHint() {
+    const p = where(); if (!p) { put(hint, { maxWidth: "" }); return; }
+    const left = p.l + p.w / 2 > innerWidth / 2, space = left ? p.l : innerWidth - p.l - p.w;
+    put(hint, { left: left ? "auto" : px(p.l + p.w + 6), right: left ? px(innerWidth - p.l + 6) : "auto", top: "auto", bottom: px(innerHeight - p.t - p.h + 20), maxWidth: px(Math.min(260, Math.max(120, space - 16))) });
+  }
+  // Festhalten und verschieben, mit Maus oder Finger. Erst ab 6 Punkten Weg: darunter bleibt es ein Klick
+  let grab = null, dragged = false;
+  fig.addEventListener("pointerdown", (e) => {
+    dragged = false;
+    if (e.button || (view.v === "tour" && !box.hidden)) return;
+    const r = fig.getBoundingClientRect();
+    grab = { id: e.pointerId, x: e.clientX, y: e.clientY, dx: e.clientX - r.left, dy: e.clientY - r.top };
+    try { fig.setPointerCapture(e.pointerId); } catch (err) {}
+  });
+  fig.addEventListener("pointermove", (e) => {
+    if (!grab || e.pointerId !== grab.id) return;
+    if (!dragged) {
+      if (Math.hypot(e.clientX - grab.x, e.clientY - grab.y) < 6) return;
+      dragged = true; hint.hidden = true; fig.classList.add("drag");
+      clearTimeout(walkTimer); spot = null; delete fig.dataset.point; pos = { x: 0, y: 0 };
+      fig.style.transition = "none"; fig.style.transform = ""; face(false); play("idle");
+    }
+    const H = innerHeight - (parseFloat(getComputedStyle(fig).getPropertyValue("--bot")) || 0);
+    const pct = (v, space) => Math.round(Math.min(1, Math.max(0, v / Math.max(1, space))) * 1000) / 10;
+    st.at = { x: pct(e.clientX - grab.dx, innerWidth - fig.offsetWidth), y: pct(e.clientY - grab.dy, H - fig.offsetHeight) };
+    place();
+  });
+  const drop = (e) => {
+    if (!grab || e.pointerId !== grab.id) return;
+    grab = null;
+    if (dragged) { fig.classList.remove("drag"); save(); }
+  };
+  fig.addEventListener("pointerup", drop); fig.addEventListener("pointercancel", drop); fig.addEventListener("lostpointercapture", drop);
+  fig.addEventListener("dragstart", (e) => e.preventDefault());   // sonst zieht die Maus nur eine Kopie des Bildes
+  fig.addEventListener("contextmenu", (e) => { if (grab) e.preventDefault(); });
+
   // ---------- Chat-Antworten vorlesen (hub/tts/) und Stumm ----------
   let reader = null, readerWanted = false;
   function needReader() {
@@ -446,6 +515,7 @@
     muteFig.hidden = !on || !!st.off; muteFig.textContent = icon; muteFig.title = label; muteFig.setAttribute("aria-label", label);
     const title = st.read ? label : tx(UI.readOn);
     muteChat.textContent = st.read ? icon : "🔈"; muteChat.title = title; muteChat.setAttribute("aria-label", title);
+    place();
   }
   function mute() { st.mute = st.mute ? 0 : 1; save(); if (st.mute) { hush(); if (reader) reader.stop(); } sound_(); }
   muteFig.addEventListener("click", mute);
@@ -532,6 +602,7 @@
     box.lang = lang(); box.setAttribute("aria-label", myName());
     box.classList.toggle("tour", view.v === "tour");
     box.classList.toggle("pick", view.v === "pick");
+    placeBox();
   }
   function paintFig() {
     const wait = waiting(), old = wait ? kept() : "";
@@ -626,7 +697,7 @@
 
   // ---------- Bedienung ----------
   // Tipp auf die Figur: ihre Sprechblase auf oder zu
-  fig.addEventListener("click", () => { setOpen(!isOpen()); if (isOpen()) speakView(); });
+  fig.addEventListener("click", (e) => { if (dragged && e.detail) { dragged = false; return; } setOpen(!isOpen()); if (isOpen()) speakView(); });
   // Nach dem Abschicken (chat.js ist zuerst dran) wird aus den Fragen das Gespräch
   if (chat) {
     chat.querySelector("form").addEventListener("submit", () => {
@@ -678,7 +749,7 @@
     if (act === "close") { view = { v: "top" }; setOpen(false); fig.focus(); return; }
     if (act === "off") { setOff(true); say(tx(UI.hidden), 6000); return; }
     if (act === "pref") {   // bleibt in der Ansicht, ohne neu zu zeichnen (Fokus bleibt)
-      st[b.dataset.k] = b.dataset.v; save(); dress(); play("idle"); room(); idleAct(); chatter();
+      st[b.dataset.k] = b.dataset.v; if (b.dataset.k === "side") delete st.at; save();   // Seite wählen stellt sie wieder in die Ecke dress(); play("idle"); room(); idleAct(); chatter();
       b.parentNode.querySelectorAll("[data-v]").forEach((x) => x.setAttribute("aria-checked", x === b ? "true" : "false"));
       box.querySelector(".test").hidden = pref("voice") === "off"; sound_(); if (st.mute && b.dataset.k === "voice") mute();
       if (["voice", "talk"].includes(b.dataset.k)) speak(clip("hi"));
@@ -811,7 +882,7 @@
   setTimeout(settle, 8000);
   dressUp();
   calm.addEventListener("change", () => { walkTo(0, 0); play("idle"); });
-  addEventListener("resize", () => { spot = null; delete fig.dataset.point; walkTo(0, 0); });
+  addEventListener("resize", () => { spot = null; delete fig.dataset.point; walkTo(0, 0); place(); });
   const inFrame = (sel) => { try { return document.querySelector("main#main iframe.on").contentDocument.querySelector(sel); } catch (e) { return null; } };
   // „schon begrüßt“ gilt nur für dieses Gerät (hfh3in1: gleicht hub/account.js nicht ab), Figur und An/Aus gehen mit dem Konto
   const SEEN = "hfh3in1:helperSeen";
