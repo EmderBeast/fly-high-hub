@@ -15,7 +15,7 @@ const check = (ok, what) => { if (!ok) { bad++; console.log('FAIL ' + what); } }
 const PARTS = { kopf: [0, '#ff0000'], shirt: [1, '#00ff00'], gold: [1, '#ffff00'], hose: [2, '#0000ff'], rock: [2, '#ff00ff'], jacke: [3, '#00ffff'], zopf: [4, '#ffff00'], bob: [4, '#ff00ff'], anzug: [1, '#ffffff'] };
 const O = (id, ...parts) => ({ id, label: id, parts });
 const mit = (o, extra) => Object.assign(o, extra);
-const DATA = { name: 'Test', w: 60, h: 110, stand: [0, 0, 60, 110], head: [0, 0, 15], order: Object.keys(PARTS), base: ['kopf'],
+const DATA = { moods: { slot: 'oben', idle: 'gold', talk: 'gold' }, name: 'Test', w: 60, h: 110, stand: [0, 0, 60, 110], head: [0, 0, 15], order: Object.keys(PARTS), base: ['kopf'],
   slots: [{ id: 'oben', label: 'Oben', default: 'shirt', options: [O('shirt', 'shirt'), O('gold', 'gold')] },
     { id: 'unten', label: 'Unten', default: 'hose', options: [O('hose', 'hose'), O('rock', 'rock')] },
     { id: 'jacke', label: 'Jacke', default: 'keine', options: [O('keine'), O('an', 'jacke')] },
@@ -76,6 +76,14 @@ const DATA = { name: 'Test', w: 60, h: 110, stand: [0, 0, 60, 110], head: [0, 0,
     await page.click('#gdb .use');
     await page.waitForFunction(() => (document.querySelector('#hlp img').getAttribute('src') || '').startsWith('data:image/png'), null, { timeout: 5000 }).catch(() => check(false, at + 'Figur übernimmt die Wahl'));
     check(await page.evaluate(() => JSON.parse(localStorage.getItem('hfh3in1:garderobe')).frisur === 'bob'), at + 'Wahl gemerkt');
+    // die Bildfolge: 12 Bilder beim Warten, nur das letzte zeigt die Stimmung (gelb statt grün)
+    const idle = await page.waitForFunction(() => { const a = window.HFHHelper.anim.garderobe; return a && a.idle && (document.querySelector('#hlp .spr').style.backgroundImage.includes('data:image') && a.idle.join()); }, null, { timeout: 5000 }).then((h) => h.jsonValue()).catch(() => '');
+    check(idle === '12,6', at + 'Warten läuft als Bildfolge: ' + idle);
+    const frames = await page.evaluate(() => new Promise((ok) => { const u = document.querySelector('#hlp .spr').style.backgroundImage.slice(5, -2), i = new Image();
+      i.onload = () => { const c = document.createElement('canvas'); c.width = i.width; c.height = i.height; const g = c.getContext('2d'); g.drawImage(i, 0, 0);
+        const s = Math.min(160 / 60, 240 / 110), y = Math.round(240 - 110 * s + 30 * s);
+        ok([i.width, g.getImageData(80, y, 1, 1).data[0] > 127, g.getImageData(11 * 160 + 80, y, 1, 1).data[0] > 127].join()); }; i.src = u; }));
+    check(frames === '1920,false,true', at + 'Stimmung im letzten Bild: ' + frames);
     check(!errors.length, at + 'keine Fehler: ' + errors.join(' | '));
     await ctx.close();
   }

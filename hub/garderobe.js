@@ -1,13 +1,16 @@
 /* Garderobe der privaten Extrafigur. hub/helper-own.js lädt diese Datei nur, wenn der Server für das Inhaberkonto eine Garderobe hat.
    Hier stehen KEINE Bilder, Namen oder Kleidungsstücke: alles kommt aus /api/priv/garderobe/ (teile.json und je Teil eine <id>.webp).
    teile.json: {name, w, h, stand:[x,y,breite,höhe], head:[x,y,kante], order:[Teile von hinten nach vorne], base:[Teile, die immer da sind],
-     slots:[{id, label, default, options:[{id, label, parts:[…]}]}], presets:[{label, pick:{slot:option}}]}
+     slots:[{id, label, default, options:[{id, label, parts:[…]}]}], presets:[{label, pick:{slot:option}}],
+     moods:{slot, idle, wave, talk, cheer, angry, point} (je Anlass eine Option dieses Slots, z. B. ein Gesicht)}
    Regeln: ein Slot zeigt immer genau eine Wahl, ohne eigene Wahl die Standardwahl (Grundkleidung). Lädt ein Teil einer Wahl nicht,
    gilt die Standardwahl; fehlt auch dort etwas oder ein festes Teil, wird gar nichts gezeichnet. So ist die Figur nie nur halb angezogen.
    Eine Wahl kann drop:[slot-ids] haben (diese Slots werden dabei nicht gezeichnet, z. B. ein Komplett-Outfit statt Ober- und
    Unterteil) und without:[Teile] (diese Teile fallen weg, z. B. ein Haarteil unter einer Mütze). Wer in einem ausgeblendeten Slot
    etwas wählt, legt die ausblendende Wahl ab.
    Ein Slot mit keep:true bleibt beim Wählen eines Komplettlooks, wie er ist.
+   moods macht aus der Wahl kurze Bildstreifen: beim Warten schließt sie kurz die Augen (moods.idle), bei den anderen Anlässen
+   der Hilfe-Figur zeigt sie die genannte Option.
    Neue Kleidung = neues ZIP mit mehr Optionen, ohne Änderung hier. */
 window.HFHGarderobe = function (data, h) {
   "use strict";
@@ -31,11 +34,12 @@ window.HFHGarderobe = function (data, h) {
   const complete = async (parts) => (await Promise.all(parts.map(image))).every(Boolean);
 
   // die Figur in voller Größe, oder null
-  async function compose() {
+  async function compose(over) {
+    const chosen = { ...pick, ...over };
     if (!(await complete(data.base))) return null;
     const worn = [];
     for (const slot of data.slots) {
-      let o = option(slot, pick[slot.id]);
+      let o = option(slot, chosen[slot.id]);
       if (!(await complete(o.parts))) { o = option(slot, slot.default); if (!(await complete(o.parts))) return null; }
       worn.push([slot, o]);
     }
@@ -54,12 +58,35 @@ window.HFHGarderobe = function (data, h) {
     g.drawImage(src, x, y, w, hh, (outW - w * s) / 2, outH - hh * s, w * s, hh * s);
     return c.toDataURL("image/png");
   }
-  // als Look für die Hilfe-Figur: ein Standbild, keine Bewegungsstreifen
+  // je Anlass: wie viele Bilder, wie viele Sekunden, welche davon zeigen die Stimmung
+  const CLIPS = { idle: [12, 6, (i) => i === 11], wave: [2, 1.6, () => true], talk: [8, 2, (i) => i % 2 === 1],
+    cheer: [2, 1.8, () => true], angry: [2, 1.8, () => true], point: [2, 2.4, () => true] };
+  // die Figur als Bildfolge nebeneinander, 160 x 240 je Bild; beim Warten hebt sie sich dabei leicht (Atmen)
+  function strip(calm, mood, [frames, , shows], breathe) {
+    const c = document.createElement("canvas"); c.width = 160 * frames; c.height = 240;
+    const g = c.getContext("2d");
+    for (let i = 0; i < frames; i++) g.drawImage(shows(i) ? mood : calm, 160 * i, breathe && i >= 3 && i < 9 ? -1 : 0);
+    return c.toDataURL("image/webp", 0.92);
+  }
+  // als Look für die Hilfe-Figur: ein Standbild, mit moods dazu die Bildstreifen
   async function look() {
     const c = await compose(); if (!c) return null;
-    const stand = cut(c, ...data.stand, 160, 240), [x, y, s] = data.head, head = cut(c, x, y, s, s, 112, 112);
-    return { name: String(data.name), style: tx(t5("Garderobe", "Wardrobe", "Armario", "Garde-robe", "Guarda-roupa")), view: "pixel", anim: { w: 160 },
-      url: (n) => (n === "head" ? head : stand) };
+    const small = (src) => { const k = document.createElement("canvas"); k.width = 160; k.height = 240;
+      const g = k.getContext("2d"), [x, y, w, hh] = data.stand, s = Math.min(160 / w, 240 / hh);
+      g.imageSmoothingQuality = "high"; g.drawImage(src, x, y, w, hh, (160 - w * s) / 2, 240 - hh * s, w * s, hh * s); return k; };
+    const calm = small(c), stand = calm.toDataURL("image/png"), [x, y, s] = data.head, head = cut(c, x, y, s, s, 112, 112);
+    const anim = { w: 160 }, urls = { stand, head }, m = data.moods;
+    if (m) {
+      const made = new Map();
+      for (const name in CLIPS) {
+        if (!m[name]) continue;
+        if (!made.has(m[name])) { const v = await compose({ [m.slot]: m[name] }); made.set(m[name], v ? small(v) : calm); }
+        urls[name] = strip(calm, made.get(m[name]), CLIPS[name], name === "idle");
+        anim[name] = CLIPS[name].slice(0, 2);
+      }
+    }
+    return { name: String(data.name), style: tx(t5("Garderobe", "Wardrobe", "Armario", "Garde-robe", "Guarda-roupa")), view: "pixel", anim,
+      url: (n) => urls[n] || stand };
   }
 
   // ---------- Fenster ----------
