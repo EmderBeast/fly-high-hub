@@ -3,9 +3,11 @@
 // Anlass: calc.js hatte eine eigene Einnahmen-Liste vom November, ohne Tickets und ohne Gratis-Kopien. Auf „Wie viele Züge habe ich bis zum Banner?“ fehlte rund ein Viertel,
 // und fünf Kopien einer SP kosteten im Chat 17.000 Diamanten mehr als im Pull-Planer.
 import fs from "node:fs"; import path from "node:path"; import vm from "node:vm"; import { createRequire } from "node:module"; import { fileURLToPath } from "node:url";
-import { diamonds, gacha, nextBanner, findPlayer } from "../../chat-api/calc.js"; import DATA from "../../chat-api/daten.js";
+import { diamonds as roh, gacha, nextBanner, findPlayer } from "../../chat-api/calc.js"; import DATA from "../../chat-api/daten.js";
 const HUB = path.join(path.dirname(fileURLToPath(import.meta.url)), "..", ".."), LIB = path.join(HUB, "wiki", "lib"), req = createRequire(import.meta.url);
 globalThis.window = globalThis; const C = req(path.join(LIB, "diacore.js")), PRED = req(path.join(LIB, "evpred.js")); req(path.join(LIB, "events.js")); const EV = globalThis.HFH_EVENTS;
+// Die Vergleiche unten rechnen mit allem („Take everything“); den Standard „vorsichtig“ prüft Abschnitt 2a
+const diamonds = (d, i, t) => roh(d, { everything: true, ...i }, t);
 let bad = 0, n = 0; const ok = (c, t, d) => { n++; if (!c) { bad++; console.log(`FEHLER ${t}${d ? `: ${d}` : ""}`); } };
 const fmt = (x) => Math.round(x).toLocaleString("en-US");
 
@@ -37,6 +39,13 @@ for (const region of ["gl", "jp"]) for (const [was, opt, src] of [["alles", {}, 
   const K = C.of(region), st = K.stock({ start, done: true, have: HAVE, sources: K.sources(src), plan: opt.extras ? null : plan[opt.ranks ? `${region}-` : region] }, start + days);
   const out = last(diamonds(DATA, { current: HAVE.dia, sp_tickets: HAVE.sp, ur_tickets: HAVE.ur, memory_tickets: HAVE.mem, date: C.iso(start + days), region, ...opt }, now)), soll = `${fmt(st.dia)} diamonds, ${fmt(st.sp)} SP tickets, ${fmt(st.ur)} UR tickets, ${fmt(st.mem)} Memory tickets`;
   ok(out.includes(soll) && out.includes(`= ${fmt(K.pull("sp", K.PULL_MAX, st.sp, st.dia).made)} SP pulls`), `Stand ${region}, ${was}, ab ${C.iso(start)}, nach ${days} Tagen`, `„${out}“, soll ${soll}`);
+}
+// 2a) Ohne everything rechnet der Chat vorsichtig, wie der Rechner ab Werk
+for (const region of ["gl", "jp"]) for (const days of [9, 40, 120]) {
+  const now = new Date((from + 1) * 864e5 + 12 * 36e5), start = C.gameDay(now.getTime(), region), K = C.of(region);
+  const st = K.stock({ start, done: true, have: HAVE, sources: K.sources({ careful: true }), plan: K.plan(lists[region], from, { careful: true }) }, start + days), soll = `${fmt(st.dia)} diamonds, ${fmt(st.sp)} SP tickets`;
+  const out = roh(DATA, { current: HAVE.dia, sp_tickets: HAVE.sp, ur_tickets: HAVE.ur, memory_tickets: HAVE.mem, date: C.iso(start + days), region }, now);
+  ok(last(out).includes(soll) && /careful numbers/.test(out), `Vorsichtig ${region}, nach ${days} Tagen`, `„${out}“, soll ${soll}`);
 }
 // Eine einzelne Event-Quelle abgeschaltet oder mit eigenem Betrag: Dann zählen auch die Belohnungen dieser Events nicht mehr aus dem Kalender. Kam sie bisher jeden Monat
 // und jetzt alle zwei Wochen, bringt jedes Mal weniger Tickets

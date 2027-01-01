@@ -244,7 +244,7 @@
   const income = byName(e => isObj(e) ? rate(e) : null), early = byName(e => isObj(e) ? given(e) ? e.name : rate(e) : null), untouched = Object.values(GIVEN).flatMap(o => Object.keys(o)).map(n => [n, tiny(n)]);
   const START = { mode: tiny("goal"), goal: tiny(5000), pull: tiny(""), ev: { on: tiny(true), reg: tiny("gl"), rank: tiny(""), off: {} } };
   const lines = Object.assign({}, income, { m: (b, x, y, c) => b ? weave(income, b, x, y, c) : weave(early, untouched, x, y, c, true) });   // sources = die Einnahmen auf Global, jp = die in Japan
-  const calc = rec(Object.assign(quietly(STAND.concat("target", "tLabel", "mode")), { v: high, ev: rec({ off: rec({}, quiet) }, quiet),
+  const calc = rec(Object.assign(quietly(STAND.concat("target", "tLabel", "mode", "careful")), { v: high, ev: rec({ off: rec({}, quiet) }, quiet),
     cp: { d: tiny, m: (b, x, y, c) => !y || !y.id ? x : !x || !x.id ? y : one.m(b, x, y, c) },   // Charakter-Planer ohne Charakter
     sources: lines, jp: lines }));
   // Ab v = 2 hat der Rechner Beträge und Zeilen von früher umgestellt und die Prognosen eingeschaltet (lift). Ist nur eine Seite so weit, gilt ihre Wahl dabei.

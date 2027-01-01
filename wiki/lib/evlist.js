@@ -73,6 +73,11 @@
         const glHas = new Set(); ls.forEach((e) => { (e.chars || []).forEach((id) => glHas.add(id)); });
         const isNew = (id) => id && !glHas.has(id), named = (n) => n && (n.en || n.de);
         const jpAll = evList("jp");
+        // Belohnungen einer Prognose kommen nie aus Japan: Dort gibt es mehr (SP-Event 150 statt 75 Stern-Diamanten, Fest-Check-in mit 400, den es in Global
+        // noch nie gab), der Diamanten-Rechner zeigte darum zu viel (Fix 31.12.). SP-Events bekommen die Gratis-Teile des letzten echten Global-SP-Events.
+        const GRATIS = new Set(["signFree", "signFest", "stars", "stages", "rank", "chain"]), lastSp = ls.filter((e) => e.k === "sp" && !e.pred && e.s < "2040" && (e.sec || []).some((x) => GRATIS.has(x.t))).sort((a, b) => a.s < b.s ? -1 : 1).pop();
+        const glSpSec = (sec) => !lastSp ? sec : (sec || []).filter((x) => !GRATIS.has(x.t)).concat(lastSp.sec.filter((x) => GRATIS.has(x.t)));
+        const ohneDia = (sec) => sec && sec.map((x) => GRATIS.has(x.t) ? Object.assign({}, x, { rows: (x.rows || []).map(([l, it]) => [l, (it || []).filter(([id]) => id !== 108)]) }) : x);
         jpAll.forEach((j) => { if (REC.has(j.k)) return;
           if (j.k === "banner" && !(j.chars || []).some(isNew)) return;
           if ((j.k === "luck" || j.k === "mem") && !isNew(j.char)) return;
@@ -80,7 +85,7 @@
           if (RHY.has(j.k)) return; // kommen aus dem Global-Rhythmus (unten)
           if (j.k === "fest") return; // Feste hängen an Jahreszeit/Jubiläum der Fassung (Halloween, Neujahr …), nicht an den Abstand
           if (!j.char && !(j.chars || []).length && !named(j.n)) return; // Global-Takt: Start 06:00 UTC, Ende 05:59 UTC am Folgetag des japanischen Endtags
-        const s2 = sh(j.s, "06:00"); if (s2 <= after(j.k)) return; const x = Object.assign({}, j, { n: named(j.n) || j.k === "banner" ? j.n : null, s: s2, e: j.e === j.s ? s2 : sh(j.e, "05:59", 1), pred: true, jpS: j.s }); delete x.newC; if (x.draw) x.draw = addDays(x.draw, LAG) + x.draw.slice(10); /* 20:00 in beiden Tabellen (28 von 28 Global-Terminen) */ ls.push(x); });
+        const s2 = sh(j.s, "06:00"); if (s2 <= after(j.k)) return; const x = Object.assign({}, j, { n: named(j.n) || j.k === "banner" ? j.n : null, s: s2, e: j.e === j.s ? s2 : sh(j.e, "05:59", 1), pred: true, jpS: j.s }); delete x.newC; if (x.k === "sp") x.sec = glSpSec(x.sec); if (x.draw) x.draw = addDays(x.draw, LAG) + x.draw.slice(10); /* 20:00 in beiden Tabellen (28 von 28 Global-Terminen) */ ls.push(x); });
         const horizon = jpAll.reduce((m, e) => e.s < "2040" && e.s > m ? e.s : m, "").slice(0, 10), hz = horizon ? addDays(horizon, LAG) : addDays(last.slice(0, 10), 180);
         // Global-Rhythmus: je Event (Art + Name) typischer Abstand (Median der letzten 5) ab dem letzten Termin weiterführen
         const byK = {}; ls.forEach((e) => { if (!RHY.has(e.k) || e.pred || e.e >= "2040") return; const key = e.k + "|" + ((e.n && e.n.en) || "") + "|" + (e.sub || ""); (byK[key] = byK[key] || []).push(e); });
@@ -105,7 +110,7 @@
           const d = addDays(a1.s.slice(0, 10), Math.round((n - 1) * 2) * 182), s2 = d + "T06:00"; if (d > addDays(hz, 60) || ls.some((e) => !e.pred && e.k === "fest" && /anniv/i.test((e.n && e.n.en) || "") && Math.abs(days(e.s, d)) <= 35)) continue;
           const jf = fy("jp", EVLAUNCH.jp, n), jd = jf ? jf.s.slice(0, 10) : "";
           const also = jd ? [...new Set(jpAll.filter((e) => e !== jf && Math.abs(days(e.s, jd)) <= 3 && !REC.has(e.k)).map((e) => txt(e.n) || "").filter((x) => x && !/[\u3040-\u30ff\u4e00-\u9fff]/.test(x)))] : [];
-          ls.push(Object.assign({}, jf || {}, { k: "fest", n: { de: (String(n).replace(".", ",")) + "-jähriges Jubiläum", en: n + " Anniversary", ja: "" }, s: s2, e: addDays(d, 28) + "T05:59", pred: true, anniv: n, jpS: jf ? jf.s : "", jpAlso: also, newC: undefined }));
+          ls.push(Object.assign({}, jf || {}, { k: "fest", n: { de: (String(n).replace(".", ",")) + "-jähriges Jubiläum", en: n + " Anniversary", ja: "" }, s: s2, e: addDays(d, 28) + "T05:59", pred: true, anniv: n, jpS: jf ? jf.s : "", jpAlso: also, newC: undefined }, jf && jf.sec ? { sec: ohneDia(jf.sec) } : {}));
         }
       }
       ls.sort(order);

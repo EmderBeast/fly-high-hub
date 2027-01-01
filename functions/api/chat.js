@@ -60,6 +60,7 @@ const TOOLS = [
         date: { type: "string", description: "Target date YYYY-MM-DD (instead of player)." },
         goal: { type: "number", description: "Diamond goal: returns the date it is reached." },
         today_done: { type: "boolean", description: "Today's rewards already collected (default true)." },
+        everything: { type: "boolean", description: "Default false = careful: only income without wins, ranks, codes and mini games, like the Diamond calculator. true = the user says he takes everything (all stars, ranks, codes, mini games)." },
         extra_daily: { type: "number", description: "Extra diamonds per day on top (e.g. the user's own estimate)." },
         use_defaults: { type: "boolean", description: "false = only the given sources." },
         monthly_pass: { type: "number", description: `Paid Monthly Pass: diamonds per day (${PASS.month}; 0 or missing = no pass).` },

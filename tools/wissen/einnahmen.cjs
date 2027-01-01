@@ -10,11 +10,11 @@ module.exports = (ROOT) => {
   require(path.join(LIB, "events.js")); const E = global.HFH_EVENTS, PRED = require(path.join(LIB, "evpred.js")); if (had === undefined) delete global.window;
 
   // ---------- Events Tag für Tag und je Art, wie der Kern sie unterscheidet: { sp: { "20811": [Diamanten, SP-, UR-, Memory-Tickets] }, … }. Wer eine Art nicht bekommt oder eigene Zahlen nennt, rechnet ohne sie ----------
-  const from = C.dn(E.made), days = (list, reg) => Object.fromEntries(Object.entries(C.of(reg).plan(list, from, {}).day).map(([d, v]) => [d, C.CUR.map((c) => v[c])]));
+  const from = C.dn(E.made), days = (list, reg, opt) => Object.fromEntries(Object.entries(C.of(reg).plan(list, from, opt || {}).day).map(([d, v]) => [d, C.CUR.map((c) => v[c])]));
   // Zeiträume, die sich berühren, zu einem zusammenfassen: covers() fragt nur, ob ein Tag drin liegt
   const join = (l) => l.sort((a, b) => a[0] - b[0]).reduce((out, [a, b]) => { const p = out[out.length - 1]; if (p && a <= p[1] + 1) p[1] = Math.max(p[1], b); else out.push([a, b]); return out; }, []);
   const income = Object.fromEntries([["gl", E.gl.concat(PRED.gl)], ["jp", E.jp]].map(([reg, list]) => { const iv = Object.fromEntries(Object.entries(C.of(reg).plan(list, from, {}).iv).map(([k, l]) => [k, join(l)]));
-    return [reg, { day: Object.fromEntries(Object.keys(iv).map((k) => [k, days(list.filter((e) => C.srcKey(e) === k), reg)])), iv }]; }));
+    return [reg, { day: Object.fromEntries(Object.keys(iv).map((k) => [k, days(list.filter((e) => C.srcKey(e) === k), reg)])), careful: Object.fromEntries(Object.keys(iv).map((k) => [k, days(list.filter((e) => C.srcKey(e) === k), reg, { careful: true })])), iv }]; }));
 
   // ---------- Eintrag: jede Quelle mit Takt, je Gruppe und zusammen ----------
   const n = (v) => Math.round(v).toLocaleString("en-US"), EVERY = { daily: "a day", "20h": "every 20 hours", weekly: "a week", biweekly: "every two weeks", monthly: "a month" };
@@ -35,6 +35,7 @@ module.exports = (ROOT) => {
       need: ["\\b(dia(mond)?s?|gems?|diamant\\w*|tickets?|income|einnahmen|pulls?|zuge)\\b", ...(jp ? [JPNEED] : [])],
       text: [jp ? `The free income on the Japanese server, from its game tables of 12 December 2026 (not checked on a Japan account yet). An active player who takes everything gets about ${about(K, S)}`
         : `The free income in Global, the same list the Diamond calculator uses (#wiki/diamond-calculator), checked against the game tables where they name an amount. An active player who takes everything gets about ${about(K, S)}`,
+      `The calculator starts in careful mode: only what you get without wins, ranks, codes and mini games, about ${n(K.perDay(K.sources({ careful: true }), "dia"))} diamonds a day before events. "Take everything" counts all of it.`,
       `One pull costs ${K.COST.sp} diamonds or 1 ticket${jp ? ` (Global: ${C.COST.sp})` : ""}, so that is about ${n(pulls(S) * 30)} SP pulls in 30 days, and a guaranteed SP (pull ${K.CURVE.sp.cap}, ${back} of them paid with tickets the banner gives back) takes about ${until(S)} days. With only the daily things and the weekly mission, weekend, check-in and maintenance: ${n(day(base, "dia"))} diamonds a day, about ${n(pulls(base) * 30)} pulls in 30 days, ${until(base)} days for a guaranteed SP.`,
       "* = depends on your rank, wins, stars or club: the amount is that of a good active player.",
       ...Object.entries(GROUP).map(([g, t]) => `- ${t} (${sum(of(g))}): ${of(g).map(line).join(", ")}.`),

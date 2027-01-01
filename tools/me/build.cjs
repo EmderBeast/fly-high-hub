@@ -131,13 +131,13 @@ const CORE = require('../../wiki/lib/diacore.js'), heute = CORE.dn(iso(now));
   const hat = new Set(relOut.est.map(e => e[0])), erstes = id => (REL.jp || []).filter(b => b.kind === 'UR' && (b.c || []).includes(id)).map(b => b.s.slice(0, 10)).sort()[0];
   for (const c of relOut.chars) if (!c[1] && c[2] && !relOut.glPlan[c[0]] && !hat.has(c[0])) relOut.est.push([c[0], CORE.iso(CORE.dn(erstes(c[0]) || c[2]) + lag)]);
 }
-// Was ein aktiver Spieler je Spieltag bekommt (Diamanten, SP-Tickets), mit allen Events und Prognosen: das Guthaben im Diamanten-Rechner ohne eigene
+// Was man je Spieltag vorsichtig gerechnet bekommt (wie der Rechner ab Werk) (Diamanten, SP-Tickets), mit allen Events und Prognosen: das Guthaben im Diamanten-Rechner ohne eigene
 // Angaben. from = erster Tag als Zahl; er rückt nur einmal im Monat weiter, damit die Datei nicht jeden Tag neu ist
 const EVENTS = L.wikiVar(rd('wiki/lib/events.js'), 'HFH_EVENTS') || {}, PROGNOSE = L.wikiVar(rd('wiki/lib/evpred.js'), 'HFH_EVPRED') || {};
 const inc = Object.fromEntries(['gl', 'jp'].map(reg => {
   const from = CORE.dn(iso(new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth() - 1, 1)))), dia = [], sp = []; let v = { dia: 0, sp: 0 };
   const K = CORE.of(reg);   // jeder Server hat eigene Einnahmen
-  K.walk({ start: from, sources: K.SOURCES, plan: K.plan((EVENTS[reg] || []).concat(PROGNOSE[reg] || []), from, {}) }, from + 299, (d, s) => { dia.push(s.dia - v.dia); sp.push(s.sp - v.sp); v = { dia: s.dia, sp: s.sp }; });
+  K.walk({ start: from, sources: K.sources({ careful: true }), plan: K.plan((EVENTS[reg] || []).concat(PROGNOSE[reg] || []), from, { careful: true }) }, from + 299, (d, s) => { dia.push(s.dia - v.dia); sp.push(s.sp - v.sp); v = { dia: s.dia, sp: s.sp }; });
   return [reg, { from, dia, sp }];
 }));
 
