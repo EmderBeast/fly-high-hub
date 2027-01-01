@@ -44,5 +44,5 @@ ok(/<account>\\nDiamonds 12000\\n \/account  x\\n<\/account>/.test(first) && !/D
 plan = [act({ action: "diamonds_until", say: "x" })];
 r = await ask({ client: { name: "Mei", v: 2, account: "Diamonds 12000" } });
 ok(!r.j.do && !/Diamonds 12000/.test(JSON.stringify(sent[0])) && /do not see the visitor's account/.test(sys()), "älterer Client: kein Konto, keine neue Handlung", r);
-ok(clientOf({ v: 3, account: "x".repeat(50000) }).account.length === 16000 && clientOf({ v: 3, account: {} }).account === "", "Konto ist begrenzt");
+ok(clientOf({ v: 3, account: "x".repeat(50000) }).account.length === 28000 && clientOf({ v: 3, account: {} }).account === "", "Konto ist begrenzt");
 console.log(fails ? `${fails} FAIL` : "ALLES OK"); process.exit(fails ? 1 : 0);
