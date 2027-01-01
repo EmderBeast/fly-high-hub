@@ -1,9 +1,9 @@
 {
-  "versionCode": 30,
-  "versionName": "2.10.0",
+  "versionCode": 33,
+  "versionName": "2.10.3",
   "url": "https://fly-high-hub.pages.dev/app/Fly-High-Hub.apk",
-  "sha256": "525f82f76971ef8d810e5349b049b74e62c26fc3c3af23bf4d25702de631141e",
-  "size": 1300298,
-  "de": "Fehlende Ballwechsel sind markiert. War die App mitten im Match nicht verbunden, steht jetzt am Match, welche Ballwechsel fehlen. Ergebnis und Punkte zählen weiter. Nur der Block-Schnitt lässt diese Matches weg.\nNimm deinen Plan vom PC mit aufs Handy. Öffne im HFH Client ab 1.2.82 den Team Builder, dann „CC-Score“, und tippe auf „Für Discord kopieren“. Schick dir den Text, kopiere ihn auf dem Handy und füge ihn in der App ein: Ich, Zahnrad, „Plan vom PC“.\nDu siehst die Aufstellung, die Wechsel und eine Sache, auf die du achten kannst, auch ohne Internet.",
-  "en": "Missing rallies are marked. If the app lost its connection in the middle of a match, the match now shows which rallies are missing. Result and points still count. Only the block average leaves these matches out.\nTake your plan from the PC to your phone. In HFH Client 1.2.82 or newer, open the Team Builder, then \"CC score\", and press \"Copy for Discord\". Send yourself the text, copy it on your phone and paste it in the app: Me, gear, \"Plan from the PC\".\nYou see the line-up, the subs and one thing to watch, also offline."
+  "sha256": "0e3c43ecbb00b79b69ab565903926cb708bb1e5aa9753d9871e1640051d00e7b",
+  "size": 1304394,
+  "de": "Für Spieler, bei denen das Spiel läuft, die App aber „nicht verbunden“ sagt (zum Beispiel NA): Die Verbindung nimmt jetzt alle Adressen des Spiels.\nDie App sagt „Wartet auf das Spiel“, bis das Spiel wirklich verbunden ist. Ist die Frage zum Mithelfen noch offen, steht das unter „Noch zu tun“.\n„Diagnose kopieren“ zeigt jetzt, wohin sich das Spiel verbunden hat.",
+  "en": "For players whose game runs while the app says it is not connected (NA, for example): the connection now takes every address the game uses.\nThe app says \"Waiting for the game\" until the game is really connected. While the question about helping is still open, it is listed under \"Still to do\".\n\"Copy diagnostics\" now shows where the game connected to."
 }
