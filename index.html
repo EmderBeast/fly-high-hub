@@ -91,7 +91,7 @@ const OLD = {
   if (o.off) return;
   const v = document.createElement("button");
   v.id = "hlpvor"; v.ariaLabel = "Chat"; if (o.size) v.className = o.size; if (o.side === "l") v.dataset.l = 1;
-  v.style.backgroundImage = `url(${o.x == "bau" ? localStorage["hfh3in1:bauStand"] : o.x ? `api/priv/${encodeURIComponent(o.x)}/stand.webp` : `hub/helper/${encodeURIComponent(o.c || "hinata")}.webp`})`;
+  v.style.backgroundImage = `url(${o.x ? localStorage[o.x == "bau" ? "hfh3in1:bauStand" : "hfh3in1:ownStand"] || "" : `hub/helper/${encodeURIComponent(o.c || "hinata")}.webp`})`;
   v.onclick = () => { window.hfhAuf = 1; window.hfhHilfe(); };
   document.body.appendChild(v);
 })();

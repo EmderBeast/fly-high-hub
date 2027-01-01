@@ -117,6 +117,25 @@ const DATA = { moods: { slot: 'oben', idle: 'gold', talk: 'gold' }, name: 'Test'
     await ctx.close();
   }
   {
+    // nach dem Neuladen steht sofort die eigene Figur da, auch solange die Bilder noch nicht da sind; ohne Konto verschwindet das Bild
+    const { ctx, page } = await run({ owner: true });
+    await page.click('#hlpbox .own-wardrobe'); await page.click('#gdb .use');
+    await page.waitForFunction(() => (localStorage.getItem('hfh3in1:ownStand') || '').startsWith('data:image/'));
+    let frei; const halt = new Promise((ok) => { frei = ok; });
+    await page.route('**/api/priv/**', async (r) => { await halt; r.fulfill({ status: 404, body: '' }); });
+    await page.reload(); await page.waitForSelector('#hlpvor, #hlp', { state: 'attached' });
+    const bild = () => page.evaluate(() => { const v = document.querySelector('#hlpvor'), i = document.querySelector('#hlp img'); return v ? v.style.backgroundImage : i.getAttribute('src'); });
+    check((await bild()).includes('data:image/'), 'Standbild vor dem Laden: ' + (await bild()).slice(0, 60));
+    if (await page.$('#hlpvor')) { await page.click('#hlpvor'); await page.waitForSelector('#hlp', { state: 'attached' }); }
+    check(((await page.getAttribute('#hlp img', 'src')) || '').startsWith('data:image/'), 'keine fremde Figur, solange die eigene lädt');
+    frei();
+    await page.unroute('**/api/**'); await page.route('**/api/**', (r) => (new URL(r.request().url()).pathname === '/api/acct/me' ? r.fulfill({ json: { on: true, user: null } }) : r.fulfill({ status: 404, json: {} })));
+    await page.reload(); await page.waitForSelector('#hlpvor, #hlp', { state: 'attached' });
+    if (await page.$('#hlpvor')) await page.click('#hlpvor');
+    await page.waitForFunction(() => !localStorage.getItem('hfh3in1:ownStand'), null, { timeout: 15000 }).catch(() => check(false, 'abgemeldet: gemerktes Bild weg'));
+    await ctx.close();
+  }
+  {
     // noch nichts geladen: der Ladeknopf steht schon in der Figurenauswahl und bleibt beim Suchen stehen
     const { ctx, page } = await run({ owner: true, empty: true });
     await page.click('#hlpbox [data-act="top"]'); await page.click('#hlpbox [data-act="pickchar"]');

@@ -264,6 +264,24 @@
   // Extrafiguren, die erst ein eigenes Skript nach der Anmeldung nachreicht (hub/helper-own.js): in st.x gewählt, st.c bleibt der Rückfall
   const EXTRA = {};
   const cur = () => (EXTRA[st.x] ? st.x : st.c);
+  // Ist eine Extrafigur gewählt, aber noch nicht geladen, steht nie kurz die normale Figur da: ihr gemerktes Standbild oder nichts
+  const OWN = "hfh3in1:ownStand";
+  let settled = false;
+  const waiting = () => !settled && !!st.x && st.x !== "bau" && !EXTRA[st.x];
+  const kept = () => { try { return localStorage.getItem(OWN) || ""; } catch (e) { return ""; } };
+  function keep(url) { try { if (url) localStorage.setItem(OWN, url); else localStorage.removeItem(OWN); } catch (e) {} }
+  let keptFor = "";
+  function remember() {
+    const id = cur(); if (id === "bau" || !EXTRA[id]) return;
+    const url = EXTRA[id].url("stand"); if (url === keptFor) return;
+    keptFor = url;
+    if (url.startsWith("data:")) return keep(url);
+    fetch(url, { credentials: "same-origin" }).then((r) => (r.ok ? r.blob() : null)).then((b) => {
+      if (!b) return;
+      const f = new FileReader(); f.onload = () => { if (keptFor === url) keep(f.result); }; f.readAsDataURL(b);
+    }).catch(() => {});
+  }
+  function forget() { keptFor = ""; keep(""); }
   const nameOf = (c) => (EXTRA[c] ? EXTRA[c].name : CHARS[base(c)]);
   const save = () => { try { localStorage.setItem(KEY, JSON.stringify(st)); } catch (e) {} };
   const pref = (k) => (PREFS[k].some(([v]) => v === st[k]) ? st[k] : DEF[k]);
@@ -323,6 +341,7 @@
   function play(name) {
     mode = name;
     if (player) { player.cancel(); player = null; }
+    if (waiting()) { moveEl.className = "m"; spr.hidden = true; still.hidden = false; return; }
     const id = cur(), a = ANIM[id], clip = a && a[name];
     // alle Streifen der gewählten Figur gleich holen; beim Datensparen keine
     const moving = a && !calm.matches && !st.off && !(navigator.connection || {}).saveData;
@@ -511,7 +530,10 @@
     box.classList.toggle("pick", view.v === "pick");
   }
   function paintFig() {
-    still.src = img(cur());
+    const wait = waiting(), old = wait ? kept() : "";
+    if (!wait) still.src = img(cur()); else if (old) still.src = old;
+    fig.style.visibility = wait && !old ? "hidden" : "";
+    remember();
     play("idle");
     fig.setAttribute("aria-label", tx(UI.open)); fig.title = tx(UI.open);
   }
@@ -711,6 +733,7 @@
     const a = window.HFHAccount, is = !!(a && a.user && a.user.owner);
     if (is === owner) return;
     owner = is;
+    if (!is) forget();
     if (own) return void (is ? own.load() : own.clear());
     if (!is) return;
     const s = document.createElement("script"); s.src = "hub/helper-own.js";
@@ -721,6 +744,7 @@
         for (const id in EXTRA) if (id !== "bau") { delete EXTRA[id]; delete ANIM[id]; }
         for (const id in looks) { EXTRA[id] = looks[id]; ANIM[id] = looks[id].anim; }
         for (const u in loaded) if (u.startsWith("/api/")) delete loaded[u];
+        settled = true;
         paintFig(); if (isOpen()) render();
       }
     }); };
@@ -763,6 +787,11 @@
   room();
   idleAct();
   private_();
+  // Konto bekannt: sofort nachsehen; ist es nicht der Inhaber, verschwindet das gemerkte Bild. Spätestens nach 8 s gilt die normale Figur
+  const settle = () => { if (!settled) { settled = true; paintFig(); } };
+  const acct = window.HFHAccount;
+  if (acct && acct.ready) acct.ready.then(() => { private_(); if (!owner) { forget(); settle(); } });
+  setTimeout(settle, 8000);
   dressUp();
   calm.addEventListener("change", () => { walkTo(0, 0); play("idle"); });
   addEventListener("resize", () => { spot = null; delete fig.dataset.point; walkTo(0, 0); });
