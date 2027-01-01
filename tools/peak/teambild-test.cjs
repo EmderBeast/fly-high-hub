@@ -2,8 +2,9 @@
 //   1. Angriff: Feld mit Wechsel-Pfeilen, Memory und Resonanz bei jedem Spieler, Durchschnitt, leichtester und schwerster Gegner mit der Zahl der Matches,
 //      und die Zahlen im Bild sind die der Rechnung. Nachgerechnet wird mit dem Match der Seite, ohne das Skript
 //   2. Verteidigung: die Gewinnchance ist die der Verteidigung, die Specialty steht im Bild, Wechsel und „Choose Spiker“ nicht (die gibt es dort im Spiel nicht)
-//   3. Die drei Knöpfe auf dem Feld liegen nebeneinander, die Namen unter „Top Teams“ stoßen nicht an das „?“
-//   4. Kurzlink /t/<id>: functions/t/[id].js führt ein Peak-Team auf die Aufstellung, Angriff und Verteidigung jeweils auf ihre Seite
+//   3. Die vier Knöpfe auf dem Feld liegen nebeneinander, die Namen unter „Top Teams“ stoßen nicht an das „?“
+//   4. „Teamcode“: Code und Link stehen im Fenster, beides lässt sich kopieren, dasselbe Team gibt denselben Code, ein unbekannter Code wird gemeldet
+//   5. Kurzlink /t/<id>: functions/t/[id].js führt ein Peak-Team auf die Aufstellung, Angriff und Verteidigung jeweils auf ihre Seite
 'use strict';
 const { chromium } = require('playwright'), http = require('http'), fs = require('fs'), path = require('path'), { pathToFileURL } = require('url');
 const ROOT = path.resolve(process.argv[2] || path.join(__dirname, '..', '..')), EACH = 4;
@@ -46,6 +47,23 @@ let fail = 0; const ok = (c, m, x) => { console.log((c ? 'ok   ' : 'FAIL ') + m 
     ok(r.heads.includes('Specialty') && r.spec[0].includes('Power'), who + ': die Specialty steht im Bild', r.spec);
   };
   let links = [];
+  // der Link-Dienst läuft hier nicht: /api/share wird nachgestellt, gezählt wird, wie oft ein neuer Link angelegt wird
+  const teamCode = async p => {
+    let posts = 0, body = null;
+    await p.context().grantPermissions(['clipboard-read', 'clipboard-write']);
+    await p.route('**/api/share', r => { posts++; body = JSON.parse(r.request().postData()); r.fulfill({ contentType: 'application/json', body: JSON.stringify({ id: 'abc2def', url: BASE + '/t/abc2def' }) }); });
+    await p.route('**/api/share/zzzzzzz', r => r.fulfill({ status: 404, contentType: 'application/json', body: '{"error":"not_found"}' }));
+    const make = async () => { await p.click('#sbCode'); await p.waitForSelector('.tsc-code:not([hidden])', { timeout: 60000 }); };
+    await make();
+    ok(await p.textContent('.tsc-id') === 'abc2def' && (await p.textContent('.tsc-url')).endsWith('/t/abc2def'), 'Teamcode: Code und Link stehen im Fenster');
+    ok(body && body.app === 'peak' && body.team && body.team.slots && /^data:image\/jpeg/.test(body.img || ''), 'Teamcode: Team und Vorschaubild gehen an den Link-Dienst');
+    const clip = () => p.evaluate(() => navigator.clipboard.readText());
+    ok((await clip()).endsWith('/t/abc2def'), 'Teamcode: der Link liegt gleich in der Zwischenablage');
+    await p.click('[data-copy="id"]'); await p.waitForTimeout(100); ok(await clip() === 'abc2def', 'Teamcode: „Code kopieren“');
+    await p.fill('.tsc-open input', 'zzzzzzz'); await p.click('.tsc-open button'); await p.waitForFunction(() => document.querySelector('.tsc-err').textContent, null, { timeout: 10000 });
+    ok((await p.textContent('.tsc-err')).includes('gibt es nicht'), 'Teamcode: unbekannter Code wird gemeldet');
+    await p.click('.tsd-x'); await make(); ok(posts === 1, 'Teamcode: dasselbe Team, derselbe Code, kein neuer Link', posts); await p.click('.tsd-x');
+  };
   await Promise.all([false, true].map(async def => {
     const p = await open(def); await p.click('[data-prof="best"]'); const r = await read(p), who = def ? 'Verteidigung' : 'Angriff'; common(r, who);
     if (def) ok(r.court.arrows === 0 && !r.heads.some(h => /Wechsel \(|Im Match/.test(h)) && r.sub.includes('Angriffe'), 'Verteidigung: keine Wechsel, kein „Choose Spiker“, gegen Angriffe', r.heads);
@@ -54,8 +72,9 @@ let fail = 0; const ok = (c, m, x) => { console.log((c ? 'ok   ' : 'FAIL ') + m 
     if (!def) {
       const lay = await p.evaluate(() => { const box = x => x.getBoundingClientRect(), cut = [...document.querySelectorAll('.pk-best .tt-wrap')].filter(w => { const s = w.querySelector('.tt span'), q = w.querySelector('.tt-why'); return q && box(s).right > box(q).left; }).map(w => w.innerText);
         const bs = [...document.querySelectorAll('#court .tshot-w button')].map(box); return { cut, n: bs.length, over: bs.some((r, i) => i && r.left < bs[i - 1].right) }; });
-      ok(!lay.cut.length, 'die Namen unter „Top Teams“ enden vor dem „?“', lay.cut); ok(lay.n === 3 && !lay.over, 'drei Knöpfe nebeneinander', lay);
-      // Handy: dieselben drei Knöpfe, und das Fenster passt auf den Bildschirm
+      ok(!lay.cut.length, 'die Namen unter „Top Teams“ enden vor dem „?“', lay.cut); ok(lay.n === 4 && !lay.over, 'vier Knöpfe nebeneinander', lay);
+      await teamCode(p);
+      // Handy: dieselben Knöpfe, und das Fenster passt auf den Bildschirm
       const h = await open(false, true); await h.click('#sbShot'); await h.waitForSelector('.tsd-box', { timeout: 30000 }); const w = await h.evaluate(() => { const r = document.querySelector('.tsd-box').getBoundingClientRect(); return [r.left >= 0, r.right <= innerWidth, r.top >= 0, r.bottom <= innerHeight, document.querySelectorAll('.tsd [data-k]').length]; });
       ok(w.slice(0, 4).every(Boolean) && w[4] === 9, 'Handy: das Fenster mit neun Häkchen passt auf den Bildschirm', w); await h.context().close();
     }

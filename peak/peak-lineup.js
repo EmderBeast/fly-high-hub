@@ -32,12 +32,14 @@ if (window.HFH && HFH.peakAdd) HFH.peakAdd({
   'Gegner-Specialty': 'Opponent specialty', 'Herausforderer-Specialty': 'Challenger specialty', 'Match starten': 'Start match',
   'Die sechs Werte jedes Spielers zählen wie im Spiel, der Rest ist geschätzt. Schneller Sieg ab 115 % des Gegner-Ratings.': 'Each player’s six stats count as in the game, the rest is estimated. Quick win from 115 % of the opponent’s rating.',
   'Ab 4 Startern mit demselben Tag (Receive ab 5, der Libero zählt mit). Kontert sie die des Gegners, steigt die Stärke aller Aktionen um 15/20/25 %.': 'From 4 starters with the same tag (Receive from 5, the libero counts). If it counters the opponent’s, all actions get 15/20/25 % stronger.',
-  'Team herunterladen': 'Download team', 'Bild der Aufstellung mit Gewinnchance kopieren': 'Copy an image of the lineup with its win chance', 'Quick share: Bild der Aufstellung mit Gewinnchance kopieren': 'Quick share: copy an image of the lineup with its win chance',
+  'Teamcode': 'Team code', 'Teamcode zum Kopieren und Weiterleiten': 'Team code to copy and forward', 'Team herunterladen': 'Download team', 'Bild der Aufstellung mit Gewinnchance kopieren': 'Copy an image of the lineup with its win chance', 'Quick share: Bild der Aufstellung mit Gewinnchance kopieren': 'Quick share: copy an image of the lineup with its win chance',
   'Du': 'You', 'Sieg': 'Win', 'Niederlage': 'Loss', 'Noch ein Match': 'One more match', 'Aktiv': 'Active', 'Fehler in der Simulation': 'Error in the simulation'
 }, [], {
   'View Team Rating': ['Voir la valeur d’équipe', 'Ver valor del equipo', 'Ver avaliação do time'], 'Start match': ['Lancer le match', 'Empezar partido', 'Iniciar partida'],
   'Opponent specialty': ['Specialty adverse', 'Specialty del rival', 'Specialty do adversário'], 'Challenger specialty': ['Specialty du challenger', 'Specialty del retador', 'Specialty do desafiante'],
   'Download team': ['Télécharger l’équipe', 'Descargar equipo', 'Baixar time'],
+  'Team code': ['Code d’équipe', 'Código de equipo', 'Código do time'],
+  'Team code to copy and forward': ['Code d’équipe à copier et à transmettre', 'Código de equipo para copiar y reenviar', 'Código do time para copiar e encaminhar'],
   'Copy an image of the lineup with its win chance': ['Copier une image de la composition avec ses chances de victoire', 'Copiar una imagen de la alineación con su probabilidad de victoria', 'Copiar uma imagem da escalação com a chance de vitória'],
   'Quick share: copy an image of the lineup with its win chance': ['Quick share : copier une image de la composition avec ses chances de victoire', 'Quick share: copiar una imagen de la alineación con su probabilidad de victoria', 'Quick share: copiar uma imagem da escalação com a chance de vitória'],
   'You': ['Toi', 'Tú', 'Você'], 'Win': ['Victoire', 'Victoria', 'Vitória'], 'Loss': ['Défaite', 'Derrota', 'Derrota'], 'One more match': ['Encore un match', 'Otro partido', 'Mais uma partida'],

@@ -18,7 +18,7 @@
   const lang = () => { const l = PEAK ? PEAK.lang() : H().LANG || (document.documentElement.lang || 'en').slice(0, 2); return l === 'de' ? 'de' : 'en'; };
 
   const TX = {
-    de: {link: 'Link teilen', linkWait: 'Link wird erstellt …', linkOk: 'Link kopiert – in Discord einfügen, dort erscheint das Bild als Vorschau:', linkBad: 'Link konnte nicht erstellt werden (nur auf fly-high-hub.pages.dev).', linkLimit: 'Heute schon zu viele Links von hier, bitte morgen wieder.',
+    de: {teamEmpty: 'Das Team ist noch leer.', code: 'Teamcode', codeTip: 'Teamcode zum Kopieren und Weiterleiten', codeWait: 'Code wird erstellt …', codeOk: 'Link kopiert ✓ – einfach weiterleiten.', codeMade: 'Code ist fertig – kopiere ihn zum Weiterleiten.', codeBad: 'Code konnte nicht erstellt werden (nur auf fly-high-hub.pages.dev).', codeCopy: 'Code kopieren', linkCopy: 'Link kopieren', copied: 'Kopiert ✓', copyFail: 'Kopieren geht hier nicht – bitte markieren und selbst kopieren.', codeIn: 'Code von jemandem bekommen?', codeOpen: 'Team öffnen', codeNone: 'Diesen Code gibt es nicht.', codeNet: 'Gerade nicht zu erreichen. Versuch es gleich noch einmal.', close: 'Schließen', link: 'Link teilen', linkWait: 'Link wird erstellt …', linkOk: 'Link kopiert – in Discord einfügen, dort erscheint das Bild als Vorschau:', linkBad: 'Link konnte nicht erstellt werden (nur auf fly-high-hub.pages.dev).', linkLimit: 'Heute schon zu viele Links von hier, bitte morgen wieder.',
       btn: 'Team herunterladen', title: 'Team als Bild herunterladen', pick: 'Was soll ins Bild?', always: 'Durchschnitt, höchster und niedrigster Score sind immer im Bild.', all: 'Alle', none: 'Keine', dl: 'Herunterladen', cancel: 'Abbrechen',
       wait: 'Bild wird erstellt …', ok: 'Bild gespeichert ✓', bad: 'Bild konnte nicht erstellt werden.', gone: 'Kein Bild: Du hast die Aufstellung gewechselt, während gerechnet wurde. Drück dort noch einmal.',
       quick: 'Quick share', copy: 'Bild kopieren', copyOk: 'Bild kopiert ✓ – mit Strg+V einfügen', copyNo: 'Kopieren geht in diesem Browser nicht – Bild wurde heruntergeladen', quickBtn: 'Quick share', quickTip: 'Aufstellung mit Wechsel-Pfeilen, Wechsel-Ablauf, Score, Libero und Coach kopieren (zum Einfügen in Discord)',
@@ -35,7 +35,7 @@
       serve: 'Aufschlag-Voreinstellung', noServe: 'Kein Pinch Server gesetzt',
       coach: 'Coach', noCoach: 'Kein Coach', rating: 'Rating', guide: 'Expert Guidance', pa: 'Positional Advantages', rar: {1: 'Rare', 2: 'Epic', 3: 'Legendary'},
       cheer: 'Cheers', noCheer: 'Keine Cheers eingesetzt', cheerOff: 'Cheers aus', bonds: 'Bonds', noBonds: 'Keine Bonds aktiv', site: 'CC-Simulator'},
-    en: {link: 'Share link', linkWait: 'Making the link …', linkOk: 'Link copied – paste it into Discord, the image shows up as a preview:', linkBad: 'Could not make the link (only on fly-high-hub.pages.dev).', linkLimit: 'Too many links from here today, please try again tomorrow.',
+    en: {teamEmpty: 'The team is still empty.', code: 'Team code', codeTip: 'Team code to copy and forward', codeWait: 'Making the code …', codeOk: 'Link copied ✓ – just forward it.', codeMade: 'Your code is ready – copy it to forward it.', codeBad: 'Could not make the code (only on fly-high-hub.pages.dev).', codeCopy: 'Copy code', linkCopy: 'Copy link', copied: 'Copied ✓', copyFail: 'Copying does not work here – select it and copy it yourself.', codeIn: 'Got a code from someone?', codeOpen: 'Open team', codeNone: 'There is no team with this code.', codeNet: 'Can’t reach it right now. Try again in a moment.', close: 'Close', link: 'Share link', linkWait: 'Making the link …', linkOk: 'Link copied – paste it into Discord, the image shows up as a preview:', linkBad: 'Could not make the link (only on fly-high-hub.pages.dev).', linkLimit: 'Too many links from here today, please try again tomorrow.',
       btn: 'Download team', title: 'Download team as image', pick: 'What goes into the image?', always: 'Average, highest and lowest score are always in the image.', all: 'All', none: 'None', dl: 'Download', cancel: 'Cancel',
       wait: 'Making image …', ok: 'Image saved ✓', bad: 'Could not make the image.', gone: 'No image: you switched away from the lineup during the simulation. Press again there.',
       quick: 'Quick share', copy: 'Copy image', copyOk: 'Image copied ✓ – paste with Ctrl+V', copyNo: 'This browser cannot copy images – the image was downloaded', quickBtn: 'Quick share', quickTip: 'Copy lineup with sub arrows, sub timeline, score, libero and coach (to paste into Discord)',
@@ -482,7 +482,11 @@ ${R} .bdot{position:absolute;width:${HEAD}px;height:${HEAD}px;margin:0;zoom:1;--
 .tsd-q{display:flex;gap:8px;margin:4px 0 6px}.tsd-q button{border:1px solid rgba(255,255,255,.2);background:none;color:#cfe3ee;border-radius:99px;padding:3px 12px;font:600 13px sans-serif;cursor:pointer}
 .tsd-f{position:sticky;bottom:0;background:#1b1b26;display:flex;flex-wrap:wrap;justify-content:flex-end;gap:10px;padding:12px 16px;border-top:1px solid rgba(255,255,255,.08)}
 .tsd-f button{border:0;border-radius:10px;padding:9px 16px;font:700 15px sans-serif;cursor:pointer}.tsd-c{background:rgba(255,255,255,.1);color:#fff}.tsd-cp{background:#36b3c6;color:#04161a}.tsd-ln{background:#48486b;color:#fff}.tsd-ln:disabled{opacity:.6;cursor:progress}.tsd-cp:disabled{opacity:.6;cursor:progress}.tsd-q .tsd-qs{border-color:#ffb04a;color:#ffd166}.tsd-ok{background:linear-gradient(180deg,#ffb04a,#f07a16);color:#1a0d00}.tsd-ok:disabled{opacity:.6;cursor:progress}
-.tsd-m{padding:0 16px;color:#ffd166;font-size:14px}.tsd-m:empty{display:none}`;
+.tsd-m{padding:0 16px;color:#ffd166;font-size:14px}.tsd-m:empty{display:none}
+.tsc-code{display:flex;flex-direction:column;align-items:center;gap:8px}.tsc-code[hidden]{display:none}.tsc-id{font:800 32px/1.2 ui-monospace,Consolas,monospace;letter-spacing:.14em;user-select:all;color:#fff}.tsc-url{color:#63d4e2;font-size:14px;word-break:break-all;text-align:center}
+.tsc-row{display:flex;flex-wrap:wrap;justify-content:center;gap:10px}.tsc-row button,.tsc-open button{border:0;border-radius:10px;padding:9px 16px;font:700 15px sans-serif;cursor:pointer;background:#48486b;color:#fff}.tsc-row .tsc-main{background:#36b3c6;color:#04161a}
+.tsc-msg{margin:10px 0;color:#ffd166;font-size:14px;text-align:center}.tsc-open{display:flex;flex-wrap:wrap;align-items:flex-end;gap:10px;border-top:1px solid rgba(255,255,255,.08);padding-top:12px}.tsc-open label{flex:1 1 180px;display:flex;flex-direction:column;gap:4px;color:#adadc0;font-size:13px}.tsc-open input{width:100%;box-sizing:border-box;padding:8px 10px;border-radius:10px;border:1px solid rgba(255,255,255,.2);background:#0d0d12;color:#fff;font:600 16px ui-monospace,Consolas,monospace}
+.tsc-err{color:#ff9b8a;font-size:14px;margin-top:6px}.tsc-err:empty{display:none}`;
     document.head.appendChild(s);
   }
   function flash(t) { if (PEAK) return t && PEAK.say(t); const m = document.getElementById('tshotMsg'); if (!m || !t) return; m.textContent = t; m.hidden = false; clearTimeout(flash.t); flash.t = setTimeout(() => { m.hidden = true; }, 3500); }
@@ -517,19 +521,72 @@ ${R} .bdot{position:absolute;width:${HEAD}px;height:${HEAD}px;margin:0;zoom:1;--
     ln.addEventListener('click', async () => {
       const o2 = cur(); saveOpts(o2); ln.disabled = true; acts.forEach(x => { x.disabled = true; }); msg.textContent = l.linkWait;
       try {
-        await fresh(f => { msg.textContent = `${l.linkWait} ${Math.round(f * 100)} %`; }); const st = state(); if (!st.team) throw new Error('no team');
-        const T = PEAK ? PEAK.pack(st) : Object.assign({}, st.team), sh = PEAK ? null : sharedOf(st); delete T.guest; delete T.shared; if (sh) T.shared = sh;
-        let img = null;
-        try { const r = await build(PARTS.some(k => o2[k]) ? o2 : {court: true}); img = await toJpeg(r.blob); } catch (e) { img = null; }
-        const res = await fetch('/api/share', {method: 'POST', headers: {'content-type': 'application/json'}, body: JSON.stringify({app: PEAK ? 'peak' : 'cc', name: st.name || 'Team', team: T, img})});
-        if (res.status === 429) { msg.textContent = l.linkLimit; return; }
-        const j = await res.json().catch(() => null); if (!res.ok || !j || !j.url) throw new Error('share ' + res.status);
+        const j = await makeLink(PARTS.some(k => o2[k]) ? o2 : {court: true}, f => { msg.textContent = `${l.linkWait} ${Math.round(f * 100)} %`; });
         try { await navigator.clipboard.writeText(j.url); } catch (e) {}
         msg.innerHTML = esc(l.linkOk) + ` <a href="${esc(j.url)}" target="_blank" rel="noopener" style="color:#63d4e2;word-break:break-all">${esc(j.url)}</a>`;
-      } catch (e) { console.warn('teamshot share', e); msg.textContent = l.linkBad; }
+      } catch (e) { console.warn('teamshot share', e); msg.textContent = e.empty ? l.teamEmpty : e.limit ? l.linkLimit : e.gone ? l.gone : l.linkBad; }
       finally { ln.disabled = false; sync(); }
     });
     sync(); ok.focus({preventScroll: true});
+  }
+  // Team an /api/share: {id, url}. Dasselbe Team (gleicher Name, gleiche Karten und Einstellungen) bekommt denselben Code wieder,
+  // sonst verbraucht jedes Drücken einen der 40 neuen Links am Tag.
+  const CODE_KEY = 'hfh-teamcodes';
+  async function makeLink(parts, tick) {
+    const has = t => !!t && Object.values(t.slots || {}).some(Boolean), none = () => Object.assign(new Error('empty'), {empty: true});
+    if (!has(state().team)) throw none();   // sonst gäbe es einen Code für ein leeres Feld
+    await fresh(tick); const st = state(); if (!has(st.team)) throw none();
+    const T = PEAK ? PEAK.pack(st) : Object.assign({}, st.team), sh = PEAK ? null : sharedOf(st); delete T.guest; delete T.shared; if (sh) T.shared = sh;
+    const body = {app: PEAK ? 'peak' : 'cc', name: st.name || 'Team', team: T};
+    const text = JSON.stringify(body); let h = 0x811c9dc5; for (let i = 0; i < text.length; i++) h = Math.imul(h ^ text.charCodeAt(i), 16777619);
+    const key = `${body.app}:${text.length}:${(h >>> 0).toString(36)}`;
+    let had = {}; try { had = JSON.parse(localStorage.getItem(CODE_KEY) || '{}') || {}; } catch (e) {}
+    if (/^[a-z2-9]{7}$/.test(had[key])) return {id: had[key], url: location.origin + '/t/' + had[key]};
+    let img = null;
+    try { const r = await build(parts); img = await toJpeg(r.blob); } catch (e) { img = null; }
+    const res = await fetch('/api/share', {method: 'POST', headers: {'content-type': 'application/json'}, body: JSON.stringify(Object.assign(body, {img}))});
+    if (res.status === 429) throw Object.assign(new Error('limit'), {limit: true});
+    const j = await res.json().catch(() => null); if (!res.ok || !j || !j.url) throw new Error('share ' + res.status);
+    // ohne Bild (ging gerade nicht) nicht merken: beim nächsten Mal soll der Link eine Vorschau bekommen
+    if (img) try { const all = Object.entries(had).slice(-29); all.push([key, j.id]); localStorage.setItem(CODE_KEY, JSON.stringify(Object.fromEntries(all))); } catch (e) {}
+    return j;
+  }
+  // Knopf „Teamcode“ (01.01.2027, Emder): Code und Link zum Weiterleiten, dazu ein Feld für den Code von jemand anderem
+  function openCode(btn) {
+    css();
+    const l = L(), d = document.createElement('div'); d.className = 'tsd'; d.setAttribute('data-noi18n', '');
+    d.innerHTML = `<div class="tsd-box" role="dialog" aria-modal="true" aria-label="${esc(l.code)}"><div class="tsd-h"><b>${esc(l.code)}</b><button type="button" class="tsd-x" aria-label="${esc(l.close)}">×</button></div>
+      <div class="tsd-b"><div class="tsc-code" hidden><output class="tsc-id"></output><a class="tsc-url" target="_blank" rel="noopener"></a>
+      <div class="tsc-row"><button type="button" class="tsc-main" data-copy="id">📋 ${esc(l.codeCopy)}</button><button type="button" data-copy="url">🔗 ${esc(l.linkCopy)}</button></div></div>
+      <div class="tsc-msg" aria-live="polite">${esc(l.codeWait)}</div>
+      <form class="tsc-open"><label>${esc(l.codeIn)}<input type="text" autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="200" placeholder="abc2def"></label><button type="submit">${esc(l.codeOpen)}</button></form>
+      <div class="tsc-err" aria-live="polite"></div></div></div>`;
+    document.body.appendChild(d);
+    const msg = d.querySelector('.tsc-msg'), err = d.querySelector('.tsc-err'); let made = null;
+    const onKey = e => { if (e.key === 'Escape') close(); };
+    const close = () => { d.remove(); document.removeEventListener('keydown', onKey); btn.focus(); };
+    document.addEventListener('keydown', onKey);
+    const copy = async t => { try { await navigator.clipboard.writeText(t); return true; } catch (e) { return false; } };
+    d.addEventListener('click', async e => {
+      if (e.target === d || e.target.closest('.tsd-x')) { close(); return; }
+      const c = e.target.closest('[data-copy]'); if (!c || !made) return;
+      const ok = await copy(made[c.dataset.copy]); msg.textContent = ok ? l.copied : l.copyFail;
+    });
+    // Code oder ganzer Link: erst nachsehen, ob es ihn gibt, dann öffnet /t/<id> den richtigen Simulator (CC oder Peak)
+    d.querySelector('.tsc-open').addEventListener('submit', async e => {
+      e.preventDefault(); err.textContent = '';
+      const v = d.querySelector('input').value.trim().toLowerCase(), m = /\/t\/([a-z2-9]{7})(?![a-z0-9])/.exec(v) || /^([a-z2-9]{7})$/.exec(v);
+      if (!m) { err.textContent = l.codeNone; return; }
+      const r = await fetch('/api/share/' + m[1]).catch(() => null);
+      if (!r || !r.ok) { err.textContent = r && r.status === 404 ? l.codeNone : l.codeNet; return; }
+      (window.top || window).location.assign('/t/' + m[1]);
+    });
+    d.querySelector('.tsd-x').focus({preventScroll: true});
+    makeLink(Object.assign({}, QUICK), f => { msg.textContent = `${l.codeWait} ${Math.round(f * 100)} %`; }).then(async j => {
+      made = j; d.querySelector('.tsc-code').hidden = false; d.querySelector('.tsc-id').textContent = j.id;
+      const a = d.querySelector('.tsc-url'); a.href = j.url; a.textContent = j.url;
+      msg.textContent = await copy(j.url) ? l.codeOk : l.codeMade;
+    }).catch(e => { console.warn('teamshot code', e); msg.textContent = e.empty ? l.teamEmpty : e.limit ? l.linkLimit : e.gone ? l.gone : l.codeBad; });
   }
   // PNG -> JPEG, höchstens 1280 px breit (Vorschaubild für Discord, klein genug für den Link-Dienst)
   async function toJpeg(blob) {
@@ -557,7 +614,10 @@ ${R} .bdot{position:absolute;width:${HEAD}px;height:${HEAD}px;margin:0;zoom:1;--
     b.innerHTML = `<span aria-hidden="true">📷</span><span>${esc(l.btn)}</span>`; b.title = l.btn; b.setAttribute('aria-label', l.btn); b.setAttribute('aria-haspopup', 'dialog');
     b.addEventListener('click', e => { e.stopPropagation(); openDlg(b); });
     const m = document.createElement('span'); m.id = 'tshotMsg'; m.hidden = true; m.setAttribute('data-noi18n', ''); m.setAttribute('aria-live', 'polite');
-    w.appendChild(q); w.appendChild(b); stage.appendChild(w); stage.appendChild(m);
+    const k = document.createElement('button'); k.type = 'button'; k.className = 'tshot-b tshot-k'; k.setAttribute('data-noi18n', '');
+    k.innerHTML = `<span aria-hidden="true">🔢</span><span>${esc(l.code)}</span>`; k.title = l.codeTip; k.setAttribute('aria-label', l.codeTip); k.setAttribute('aria-haspopup', 'dialog');
+    k.addEventListener('click', e => { e.stopPropagation(); openCode(k); });
+    w.appendChild(q); w.appendChild(k); w.appendChild(b); stage.appendChild(w); stage.appendChild(m);
   }
   function start() {
     const court = document.getElementById('court'); if (!court) return;
@@ -569,5 +629,5 @@ ${R} .bdot{position:absolute;width:${HEAD}px;height:${HEAD}px;margin:0;zoom:1;--
   // Standard = Quick share ohne Score (in der Action wird nicht simuliert, noScore): Aufstellung, Wechsel-Pfeile, Wechsel-Ablauf, Libero, Coach.
   const shoot = o => share(Object.assign({}, QUICK, {score: false, noScore: true}, o || {}), 'dl');
   // plan/stage: für tools/cc/teambild-test.cjs, build/later: für tools/cc/teambild.cjs
-  window.HFH_TEAMSHOT = {plan: courtPlan, later: () => notOut(state()), stage: (o = {}) => { const st = state(); return courtStage(o.team || st.team, st, o.arrows !== false); }, build: o => build(Object.assign({}, opts(), o || {})), parts: PARTS, quick: QUICK, open: openDlg, quickShare, shoot, share: (o, mode) => share(Object.assign({}, opts(), o || {}), mode)};
+  window.HFH_TEAMSHOT = {plan: courtPlan, later: () => notOut(state()), stage: (o = {}) => { const st = state(); return courtStage(o.team || st.team, st, o.arrows !== false); }, build: o => build(Object.assign({}, opts(), o || {})), parts: PARTS, quick: QUICK, open: openDlg, openCode, quickShare, shoot, share: (o, mode) => share(Object.assign({}, opts(), o || {}), mode)};
 })();
