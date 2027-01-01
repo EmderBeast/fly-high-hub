@@ -2862,17 +2862,11 @@ HFH.defaultCC = () => ({
                               // boosted and does not use up one of the 8 touches. The same when the set or serve fills the bar itself. A block or
                               // attack that fills the bar awakens at once and is not boosted (as before). A serve as the last of the 8 touches is
                               // no longer boosted. Replay of 48 captured CC matches: fits 99 of 113 starts
-  awakenFirst: false,         // on only in 4.63.338, off again since 4.63.339: misread, the app asks for the awakening (102 of 102 starts follow its request) and the player decides when. The first awakening of a match: when our block or attack fills the bar from the 4th net crossing of the rally on, it does
-                              // not start at once as it does otherwise (captures: 9 of 9 late, before the 4th crossing 1 of 8, later awakenings 2 of 42; the reason in the game is unknown)
-  taR4Auto: true,             // 4.63.340: Tanaka (SSR) with R4 in a team without a chosen point maker: he is the point maker for his first point (finishPoint 'first'),
-                              // as players play him (captures: R4 came in 20 of 24 matches he was played in and taken out again, 17 of 20 points with the 2nd spike of a rally)
-  taR4Stay: false,            // (stays off: his point always comes, but the others come in later and the free play hits the captures a little worse) and his planned substitution waits until he has made that point (captures: taken out after the rally of his point in 19 of 20)
-  iwR2Point: true,            // 4.63.340: Iwaizumi (School Festival) R2: the Team Morale it lent goes back in the moment of the point, right after the morale for
-                              // that point. A bar that only the point filled is then not full any more, no awakening in the next rally (captures: 3 of
-                              // 3); a bar that was full before the point still awakens (2 of 2)
-  awBlockRec: true,           // 4.63.340: our block fills the bar and starts the awakening: the receive right after it (ours, before any other touch) is not
-                              // boosted yet, but uses up one of the 8 touches (captures: 26 of 26 not boosted, 31 of 31 count). In the game that
-                              // receive is announced before the awakening starts
+  awakenFirst: false,         // only on in 4.63.338 (misread: the player decides when the awakening starts, 102 of 102): the first awakening waits for the next rally
+  taR4Auto: true,             // 4.63.340: Tanaka (SSR) with R4 makes his first point by himself when no point maker is chosen (captures: R4 in 20 of 24 matches)
+  taR4Stay: false,            // his planned substitution waits for that point (off: the free play hits the captures a little worse)
+  iwR2Point: true,            // 4.63.340: Iwaizumi (SF) R2: the lent morale goes back at the point; a bar only that point filled is not full any more (3 of 3)
+  awBlockRec: true,           // 4.63.340: no awakening yet for the receive right after the block that starts it, but it uses up a touch (26 of 26)
   tsDefFull: true,           // Tsukishima (FF) S3 [Defense]: his [TOWERING SPIKE] keeps its whole power, against the text (captures 18 of 18) (4.63.339)
   exhBonus: true,            // extra power for a teammate's touch: not from a card that started the rally with 0 stamina (4.63.339)
   omS1Enter: true,           // Osamu (UR) S1 when his first round on the court starts, with the running Awareness of Oikawa (SF) (4.63.339)
