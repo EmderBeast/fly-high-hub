@@ -24,7 +24,7 @@ import {discordAccess} from "../../../chat-api/access-rules.js";
 //   GET  /api/bot/tests?op=board[&since=ms][&limit=N] → {rows:[{discord, pts, n, firsts}]}
 //   GET  /api/bot/tests?op=notes                      → {items:[{id, text, users}]}  Meldungen für #help-the-sim (Punkteabzug)
 //   POST /api/bot/tests {op:"noted", id}              → gepostet
-//   POST /api/bot/tests {op:"grant", discord, pts, note, k?, srv?}   Punkte von Hand (der Bot lässt das nur Emder auslösen)
+//   POST /api/bot/tests {op:"grant", discord, pts, note, k?, srv?}   Punkte von Hand (der Bot lässt das nur Emder auslösen); ein Testkürzel in note gilt wie k
 import { isBot } from "../../../chat-api/bot.js";
 import { isAdmin, noTable } from "../../../chat-api/token.js";
 import { memo } from "../../../chat-api/memo.js";
@@ -213,8 +213,9 @@ export async function onRequest({ request: req, env }) {
         const did = String(b.discord || ""); if (!validDiscord(did)) return err("bad_discord");
         const pts = Math.round(+b.pts);
         if (!Number.isFinite(pts) || pts === 0 || Math.abs(pts) > 5000) return err("bad_pts");
-        const k = typeof b.k === "string" && L.by.has(b.k) ? b.k : "", srv = L.srv.has(String(b.srv || "")) ? b.srv : "";
-        const note = String(b.note || "").replace(/\s+/g, " ").slice(0, 200);
+        const note = String(b.note || "").replace(/\s+/g, " ").slice(0, 200), srv = L.srv.has(String(b.srv || "")) ? b.srv : "";
+        // "!reward" des Bots schickt nur die Notiz: ein Testkürzel darin (z. B. c5003:S1:out) zählt als k, damit eine spätere Aufnahme nicht noch einmal zahlt
+        const k = [String(b.k || ""), ...note.split(/[\s,;()]+/)].find(w => L.by.has(w)) || "";
         // dasselbe noch einmal innerhalb einer Minute heißt: der Bot hat die Antwort nicht bekommen. Dann gilt die erste Vergabe
         const arg = ["d" + did, srv, k, pts, Date.now(), note], same = `uid = ?1 AND srv = ?2 AND k = ?3 AND pts = ?4 AND t > ?5 - 60000 AND note = ?6 AND src = 'grant'`;
         const [, { results: [now] }] = await change(db, [

@@ -78,6 +78,14 @@ for (const [i, [what, re]] of [["Entscheiden", /UPDATE st_proofs SET st = /], ["
   ok(wait.length > 25 && r.j.unclear === wait.length && r.j.left === wait.length && r.n <= 8 && !(await open(u)), `${wait.length} unklare Belege in einem Match: ${r.n} Abfragen`);
 }
 
+{ // von Hand vergeben (Video statt Mitschnitt): die spätere Aufnahme zählt für den Test, gibt derselben Person aber nichts mehr
+  const k = key(), other = key(), g = await call(bot, UB, BOT, { op: "grant", discord: uid(44).slice(1), pts: full(k), note: `Video statt Mitschnitt ${k}` }), p0 = points(44);
+  const u = await match(44, [k, other]); await decide(u, [{ k, st: "y" }, { k: other, st: "y" }]);
+  ok(g.j.ok && p0 === full(k) && points(44) === full(k) + full(other) && item(k) === 1, "von Hand vergeben, dann aufgenommen: dieser Test nur einmal, der andere normal");
+  const v = await match(44, [k]); await decide(v, [{ k, st: "y" }]);
+  ok(points(44) === full(k) + full(other) && report(v).why === "already_yours", "  und der Spieler liest „schon deins“");
+}
+
 // ---------- gleichzeitig ----------
 { // zwei gleiche Entscheidungen im selben Moment
   const k = key(), u = await match(19, [k]), p0 = points(19), rs = await Promise.all([1, 2, 3].map(() => decide(u, [{ k, st: "y" }])));
