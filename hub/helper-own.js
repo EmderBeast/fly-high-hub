@@ -6,7 +6,24 @@ window.HFHOwn = function (h) {
   "use strict";
   const { st, save, btn, esc, tx, t5 } = h;
   const FILE = /(?:^|\/)([a-z0-9-]{1,30})\/([a-z0-9-]{1,20}\.(?:webp|png|json))$/;
-  let looks = {}, note = "", v = 0;
+  let looks = {}, note = "", v = 0, wardrobe = null, script = null;
+
+  // Garderobe (hub/garderobe.js): nur, wenn für dieses Konto eine hochgeladen ist
+  async function dresser() {
+    const r = await fetch("/api/priv/garderobe/teile.json", { credentials: "same-origin", cache: "no-store" });
+    if (!r.ok) return null;
+    const data = await r.json();
+    script = script || new Promise((ok, no) => {
+      const s = document.createElement("script"); s.src = "hub/garderobe.js";
+      s.onload = ok; s.onerror = () => { script = null; no(new Error("garderobe")); }; document.head.appendChild(s);
+    });
+    await script;
+    return window.HFHGarderobe(data, { tx, t5, changed: async (use) => {
+      if (use) { st.x = "garderobe"; save(); }
+      const l = await wardrobe.look(); if (!l) return;
+      looks.garderobe = l; h.set(looks);
+    } });
+  }
 
   async function refresh() {
     const r = await fetch("/api/priv", { credentials: "same-origin", cache: "no-store" });
@@ -19,6 +36,11 @@ window.HFHOwn = function (h) {
       looks[id] = { name: String(l.name), style: String(l.style || id), view: l.view === "3d" ? "3d" : "pixel", anim,
         url: (n) => "/api/priv/" + id + "/" + (anim[n] ? n + "-" + anim[n][0] : n) + ".webp" + (ver ? "?v=" + ver : "") };
     }
+    try {
+      wardrobe = await dresser();
+      const l = wardrobe && await wardrobe.look();
+      if (l) looks.garderobe = l;
+    } catch (e) { wardrobe = null; /* ohne Garderobe geht alles andere weiter */ }
     // als Standard: solange noch nie etwas anderes gewählt wurde
     const first = Object.keys(looks)[0];
     if (first && st.x === undefined) { st.x = first; save(); }
@@ -49,7 +71,8 @@ window.HFHOwn = function (h) {
       const list = await unzip(file);
       if (!list.length) throw new Error("empty");
       // look.json zuletzt: ein Look erscheint erst, wenn alle seine Bilder da sind
-      list.sort((a, b) => (a.file === "look.json") - (b.file === "look.json"));
+      const last = (f) => f.file === "look.json" || f.file === "teile.json";
+      list.sort((a, b) => last(a) - last(b));
       let n = 0;
       for (const f of list) {
         const r = await fetch("/api/priv/" + f.look + "/" + f.file, { method: "POST", credentials: "same-origin", body: f.data });
@@ -65,6 +88,8 @@ window.HFHOwn = function (h) {
     tell("…"); upload(i.files[0]);
   });
 
+  document.addEventListener("click", (e) => { if (wardrobe && e.target.closest && e.target.closest("#hlpbox .own-wardrobe")) wardrobe.open(); });
+
   // ---------- Auswahl ----------
   const seg = (title, items) => `<div class="hlp-opt"><h4>${esc(title)}</h4><div class="hlp-seg" role="radiogroup" aria-label="${esc(title)}">${items.map(([id, label, on]) =>
     btn("extra", esc(label), "", ` role="radio" data-id="${esc(id)}" aria-checked="${on}"`)).join("")}</div></div>`;
@@ -74,7 +99,7 @@ window.HFHOwn = function (h) {
   refresh().catch(() => {});
   return {
     load: () => refresh().catch(() => {}),
-    clear() { looks = {}; h.set({}); },
+    clear() { looks = {}; wardrobe = null; document.getElementById("gdb")?.remove(); h.set({}); },
     // oben in der Figurenauswahl: je Name eine Kachel
     pick() {
       const ids = Object.keys(looks), names = uniq(ids.map((i) => looks[i].name));
@@ -93,6 +118,7 @@ window.HFHOwn = function (h) {
         html += seg("Style", uniq(same.map((i) => looks[i].style)).map((s) => [find(s, c.view), s, s === c.style]))
           + seg(tx(t5("Ansicht", "View", "Vista", "Vue", "Visual")), same.filter((i) => looks[i].style === c.style).map((i) => [i, VIEW[looks[i].view], i === h.cur()]));
       }
+      if (wardrobe) html += `<button type="button" class="own-wardrobe">${esc(tx(t5("👗 Garderobe", "👗 Wardrobe", "👗 Armario", "👗 Garde-robe", "👗 Guarda-roupa")))}</button>`;
       return html + `<label class="own"><span>${esc(tx(t5("Eigene Figur laden (ZIP)", "Load your own character (ZIP)", "Cargar tu personaje (ZIP)", "Charger ton personnage (ZIP)", "Carregar seu personagem (ZIP)")))}</span><input type="file" class="own-zip" accept=".zip"></label><p class="own-note" role="status">${esc(note)}</p>`;
     }
   };

@@ -163,3 +163,4 @@ Weg gehört in diese Liste**, dann prüfen ihn alle diese Tests mit:
 | `merker-test.mjs` | Was sich eine Instanz kurz merkt, ist nach einer Änderung wieder richtig. |
 | `namen-test.mjs` | Keine Antwort nennt die Konto-ID eines anderen, jeder Name ist eine Zeile lesbarer Text. |
 | `once-test.mjs` | Ein abgebrochener erster Aufruf hält die nächsten nicht auf (`chat-api/once.js`). |
+| `helfer-test.mjs` | Die Helferfigur im Client: Mit `client` darf der Web-Chat eine Handlung aus fester Liste nennen (`chat-api/clienttun.js`), ohne bleibt er wie auf der Seite. |
