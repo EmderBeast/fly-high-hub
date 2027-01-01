@@ -1,6 +1,8 @@
 {
   "_": "Datendateien der Seite, die das Wissen von Bot und Web-Chat absichtlich NICHT liest, mit Grund (geprüft von quellen-test.mjs). * steht für beliebige Zeichen.",
   "ohne": {
+    "client/tests/cc-days.json": "nur die Spieltage des Club Contest für die Testliste; der Bot braucht sie nicht",
+    "client/tests/wanted.json": "Anzeige der zehn nützlichsten Matches auf der Testseite, keine Spieldaten",
     "*/models/*.json": "3D-Figuren",
     "*/anim/*.json": "Bewegungen der 3D-Figuren",
     "*/hall/*.json": "3D-Halle",

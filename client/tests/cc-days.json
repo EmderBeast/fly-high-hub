@@ -1,0 +1,4 @@
+{
+  "note": "Days with a Club Contest in the real game, per game server. A game day starts at resetUtcHour (UTC). open: 0 = Sunday. Servers that are not listed: not known, nothing gets locked. Global checked in the game on 31.12.2026.",
+  "gl": { "resetUtcHour": 6, "open": [0, 1, 3, 5, 6] }
+}
