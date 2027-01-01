@@ -359,8 +359,9 @@ export async function onRequest({ request: req, env }) {
   const db = env.ACCOUNTS_DB, url = new URL(req.url), q = url.searchParams;
   if (!db || env.PEOPLE_OFF === "1") return err("off", 503);
   try {
-    await ensurePeople(db); await ensureMedia(db); await ensureExtra(db);
+    await ensurePeople(db); await ensureMedia(db);
     const u = await userOf(req, env); if (!u) return err("token", 401);
+    await ensureExtra(db);
     if (req.method === "GET") {
       if (q.get("img")) return await image(db, u, q.get("img"));
       if (q.get("mod") || q.get("users")) return u.admin ? (q.get("mod") ? await modList(db) : await users(db, q)) : err("forbidden", 403);
