@@ -2219,6 +2219,43 @@
       "must": "practice|club store|KARASUNO|dismantle"
     },
     {
+      "id": "potential-substats",
+      "date": "2027-01-01",
+      "prompt": false,
+      "card": false,
+      "title": "How do potential substats work, and how high can one go?",
+      "answer": "A substat grows by rolls of a fixed size, and one piece can put at most 5 rolls into the same substat. So the maximum on one Legendary piece is 16 % Strength or Spirit, 8 % Awareness or Reflex, 6 % ATK or DEF Technique, 10 % of a basic stat, or 120 flat.",
+      "sure": "data",
+      "proof": "Main and substat values read in the game on 31 October 2026, as the simulator uses them.",
+      "more": [
+        "A Legendary piece has 3 or 4 substats at +0. At +3, +6, +9 and +12 it gets one roll each: a new substat while there are fewer than 4, otherwise one more roll on one of the 4.",
+        "One roll is always the same size: Strength and Spirit 3.2 %, Awareness and Reflex 1.6 %, ATK and DEF Technique 1.2 %, a basic stat 2 % or 24 flat.",
+        "So 16 % Strength means: the piece started with 4 substats, Strength was one of them, and all four upgrades hit Strength. You cannot choose it, it is luck. A piece that starts with 3 substats reaches at most 4 rolls (12.8 %)."
+      ],
+      "keys": "potential substats max maximum roll rolls substat sub stat stats strength spirit awareness reflex technique percent piece pieces pots upgrade nebenwert nebenwerte wurf 16 12.8 9.6 6.4 3.2 8 4.8",
+      "weak": "potential potentials work high one go piece pieces stat stats",
+      "phrases": [
+        "16 strength",
+        "16 spirit",
+        "strength spirit pots",
+        "max substat",
+        "maximum substat",
+        "substat roll",
+        "substat rolls",
+        "substats work",
+        "strength spirit roll",
+        "perfect substat",
+        "how many rolls"
+      ],
+      "ask": [
+        "How to get 16% strength/spirit pots",
+        "what is the max strength substat on one potential piece",
+        "how do substats work",
+        "Strength 16% potential substat roll"
+      ],
+      "must": "3\\.2"
+    },
+    {
       "id": "shops",
       "date": "2026-12-24",
       "prompt": false,

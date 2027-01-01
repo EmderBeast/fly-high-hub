@@ -124,6 +124,8 @@ const check = (ok, what) => { if (!ok) { bad++; console.log('FAIL ' + what); } }
     check(['v2/hi.mp3', 'v2/ask.mp3', 'v2/what.mp3', 'v2/ccTeam-0.mp3'].every((x) => toene.includes(x)), `${w}: sentences read ${toene}`);
     const saetze = ['hi', 'ask', 'what', 'end1'].flatMap((k) => [k, 'casual-' + k, 'short-' + k, 'cheer-' + k]).concat(await p.evaluate(() => Object.entries(HFHHelper.tours).flatMap(([id, s]) => s.map((x, i) => id + '-' + i))));
     for (const v of ['v1', 'v2', 'v3']) for (const s of saetze) check(fs.existsSync(path.join(ROOT, 'hub/helper/voice', v, s + '.mp3')), `voice ${v}/${s}`);
+    // Sobald die Stelle gefunden ist, rückt das Fenster am Handy nach oben. Ein Klick genau in dem Moment trifft die Seite dahinter
+    await p.waitForFunction(() => !document.getElementById('hlpring').hidden, null, { timeout: 12000 }).catch(() => {}); await p.waitForTimeout(300);
     await p.click('#hlpbox [data-act=end]'); await p.click('[data-act=custom]'); await p.click('[data-k=voice][data-v=off]'); await p.click('#hlpbox .x');
     // „Bewegung reduzieren“: nichts läuft
     await p.emulateMedia({ reducedMotion: 'reduce' }); await p.waitForTimeout(300);
