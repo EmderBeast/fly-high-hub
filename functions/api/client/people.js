@@ -5,7 +5,12 @@
 //   GET  /api/client/people?code=ABCD-EFGH       → {person}       ein anderer, über seinen Freundescode
 //   GET  /api/client/people?msg=<nr>             → {person}       der Absender einer Chat-Nachricht, die man sehen kann
 //   GET  /api/client/people?img=<id>             → das Bild, wenn man das Profil sehen darf; mit der Nummer aus avatar das von Discord
-//   POST {op:"save", bio, vis:"friends"|"all"|"off", show:{sim,cc,peak}}
+//   POST {op:"save", bio, vis:"friends"|"all"|"off", show:{sim,cc,peak}, extra?}
+//        extra (Karte wie bei Discord, 01.01.2027): {theme:[#farbe,#farbe], color:[#farbe,#farbe], font, nfx, frame, fx, plate, fav, cc:[Karten], peak:[Karten]}.
+//        font, nfx, frame, fx, plate sind kurze Namen, die nur der Client zeichnet (kein freier Text, neue Designs brauchen den Hub nicht).
+//        Manche gibt es erst mit einer Rolle oder einem Erfolg (LOCKS): ohne bleiben sie weg. Nur mitgeschickte Felder ändern sich.
+//   POST {op:"ach", list:[…]}   die im Client freigeschalteten Erfolge (nur die bekannten Namen, keiner geht wieder weg)
+//   Jedes Profil nennt außerdem roles (höchste „Help the sim“-Rolle nach Punkten, Admin), ach, extra und für Freunde status.
 //   POST ?up=pic|banner   (Bilddaten als Body)   PNG/JPG bis 2 MB, GIF bis 4 MB → {id, state:"ok"|"wait"} | 422 {error:"not_allowed", why}
 //   POST {op:"unset", kind:"pic"|"banner"}
 //   POST {op:"block"|"unblock", code | msg}      blockieren beendet auch die Freundschaft
@@ -19,12 +24,12 @@
 // ja → sofort sichtbar, nein → nicht gespeichert, unsicher oder Prüfung nicht möglich → wartet auf Emder. Animierte GIFs warten
 // immer: die KI sieht nur das erste Bild. Bis zur Freigabe sieht es nur der Besitzer.
 // Einstellungen (alle optional): PEOPLE_OFF=1 schaltet ab, PEOPLE_MODEL (claude-haiku-5-5), PEOPLE_AI_DAY (200 Prüfungen am Tag).
-import { json, err, userOf, ensurePeople, readJson, rate, clean, lines, nameOf, newId, faces, faceOf, PICTURE, hasLink, isNew, areFriends, blocked, uidOfCode, report, ONLINE_MS } from "../../../chat-api/people.js";
+import { json, err, userOf, ensurePeople, ADMIN_H, sha256, readJson, rate, clean, lines, nameOf, newId, faces, faceOf, PICTURE, hasLink, isNew, areFriends, blocked, uidOfCode, report, ONLINE_MS } from "../../../chat-api/people.js";
 import { readBytes, badBody } from "../../../chat-api/body.js";
 import { claude } from "../../../chat-api/claude.js";
 import { take } from "../../../chat-api/limit.js";
 import { hasRoom } from "../../../chat-api/room.js";
-import { tables } from "../../../chat-api/once.js";
+import { tables, once, addColumns } from "../../../chat-api/once.js";
 import { noTable } from "../../../chat-api/token.js";
 
 const BIO = 190, BIO_LINES = 6, PART = 900_000, SIZE = { gif: 4 * 1024 * 1024, img: 2 * 1024 * 1024 }, SIDE = 4096, KINDS = ["pic", "banner"];
@@ -35,6 +40,36 @@ const ensureMedia = tables([
   `CREATE TABLE IF NOT EXISTS client_media_parts (id TEXT NOT NULL, n INTEGER NOT NULL, data BLOB, PRIMARY KEY (id, n))`
 ]);
 const IMG = /^[a-z2-9]{16}$/;
+const ensureExtra = once(db => addColumns(db, { client_people: { extra: "TEXT" } }));
+// Wie die Rollen im Discord (client/tests/list.json, tiers; people-test.mjs vergleicht beide)
+export const TIERS = [["legend", "Sim Legend", 2000], ["expert", "Sim Expert", 750], ["analyst", "Sim Analyst", 300], ["tester", "Sim Tester", 100], ["helper", "Sim Helper", 10]];
+// Die Namen aus hfh_client_plus.ACHIEVEMENTS (Client)
+export const ACHIEVEMENTS = "first_match matches_50 matches_200 streak_5 streak_10 cc_10 kills_5 peak_10 clips_10 days_7 friend_1 share_1".split(" ");
+const HEX = /^#[0-9a-f]{6}$/i, KEY = /^[a-z][a-z0-9_]{0,15}$/, STYLE = ["font", "nfx", "frame", "fx", "plate"], PARTS = ["theme", "color", ...STYLE, "fav", "cc", "peak"];
+const card = x => Number.isInteger(x) && x >= 1000 && x <= 9999;
+const pair = x => Array.isArray(x) && x.length === 2 && x.every(c => typeof c === "string" && HEX.test(c)) ? x.map(c => c.toLowerCase()) : null;
+// Was es nur mit einer „Help the sim“-Rolle (Schlüssel aus TIERS) oder einem Erfolg aus dem Client gibt
+export const LOCKS = { "frame:laurel": { role: "tester" }, "frame:crown": { role: "expert" }, "frame:blaze": { ach: "streak_10" },
+  "fx:lightning": { ach: "streak_5" }, "fx:goldrain": { role: "analyst" }, "fx:confetti": { role: "legend" },
+  "plate:circuit": { role: "helper" }, "plate:champion": { ach: "matches_200" }, "plate:legend": { role: "legend" } };
+/** Die gesperrten Designs, die dieses Konto noch nicht hat. Rollen zählen hier auch, wenn man seine Punkte nicht zeigt. */
+async function lockedFor(db, uid, admin, ach) {
+  if (admin) return {};
+  const r = await one(db, `SELECT SUM(pts) AS n FROM st_ledger WHERE uid = ?`, uid), pts = r && r.n || 0;
+  const have = l => l.role ? pts >= TIERS.find(t => t[0] === l.role)[2] : (ach || []).includes(l.ach);
+  return Object.fromEntries(Object.entries(LOCKS).filter(([, l]) => !have(l)));
+}
+/** Nur was bekannt und harmlos ist: Farben, kurze Namen, Kartennummern, Erfolge aus der Liste. */
+export function cleanExtra(x) {
+  const out = {};
+  if (!x || typeof x !== "object") return out;
+  for (const k of ["theme", "color"]) if (pair(x[k])) out[k] = pair(x[k]);
+  for (const k of STYLE) if (typeof x[k] === "string" && KEY.test(x[k])) out[k] = x[k];
+  if (card(x.fav)) out.fav = x.fav;
+  for (const k of ["cc", "peak"]) if (Array.isArray(x[k])) { const ids = x[k].slice(0, 7).filter(card); if (ids.length) out[k] = ids; }
+  if (Array.isArray(x.ach)) { const a = ACHIEVEMENTS.filter(id => x.ach.includes(id)); if (a.length) out.ach = a; }
+  return out;
+}
 
 // ---------------------------------------------------------------- Bilddaten: Art erkennen, nur behalten, was zum Bild gehört
 // Farben, Durchsicht, Bewegung bleiben. Ort, Gerät, Namen, Pfade, Vorschaubilder und alles hinter dem Bild fallen weg.
@@ -161,6 +196,19 @@ async function mediaOf(db, uid, all) {
   return out;
 }
 const one = (db, q, ...a) => db.prepare(q).bind(...a).first().catch(noTable());   // Tabellen anderer Dienste gibt es evtl. noch nicht
+/** Die Rollen neben dem Namen: Admin und die höchste aus „Help the sim“. pts = die Punkte aus stats(), also nur, wenn man sie zeigt. */
+async function rolesOf(uid, pts) {
+  const out = ADMIN_H.includes(await sha256(uid)) ? [{ k: "admin", name: "Admin" }] : [];
+  const t = TIERS.find(x => pts >= x[2]);
+  if (t) out.push({ k: t[0], name: t[1] });
+  return out;
+}
+/** Nur für Freunde und für einen selbst: gerade online oder im Match (was der Client seinen Freunden ohnehin meldet). */
+async function statusOf(db, uid) {
+  const r = await one(db, `SELECT presence, seen FROM client_social WHERE uid = ?`, uid), p = parse(r && r.presence);
+  if (!r || !r.seen || Date.now() - r.seen >= ONLINE_MS || !p.state || p.state === "offline") return "";
+  return p.state === "match" ? "match" : "online";
+}
 async function stats(db, uid, show) {
   const best = k => show[k] && one(db, `SELECT b.value, b.region FROM client_profiles p CROSS JOIN client_board b ON b.kind = ?2 AND b.region = p.region AND b.game_uid = p.game_uid AND b.uid = p.uid
     WHERE p.uid = ?1 ORDER BY b.value DESC LIMIT 1`, uid, k), out = {};
@@ -175,16 +223,41 @@ async function personOf(db, u, uid) {
   await faces(db, [who]);
   const base = { name: who.name, avatar: who.avatar || "", friend: s.friend, self: uid === u.id };
   if (!s.ok) return { ...base, closed: true };
-  const [m, badges, st] = await Promise.all([mediaOf(db, uid, false), one(db, `SELECT data FROM client_badges WHERE uid = ?`, uid), stats(db, uid, showOf(s.p.show))]);
+  const show = showOf(s.p.show);
+  const [m, badges, st, status] = await Promise.all([mediaOf(db, uid, false), one(db, `SELECT data FROM client_badges WHERE uid = ?`, uid), stats(db, uid, show),
+    s.friend || uid === u.id ? statusOf(db, uid) : ""]);
+  const roles = await rolesOf(uid, st.sim || 0);
+  const { ach, ...extra } = cleanExtra(parse(s.p.extra));
   return { ...base, bio: lines(s.p.bio, BIO_LINES), since: who.created || 0, pic: m.pic ? m.pic.id : "", banner: m.banner ? m.banner.id : "",
-    badges: badges ? parse(badges.data).list || [] : [], stats: st };
+    badges: badges ? parse(badges.data).list || [] : [], stats: st, roles, ach: ach || [], extra, status };
+}
+/** Für die Freundesliste (social.js): Namensschild, Namensstil, Rahmen und Bild der Freunde, die ihr Profil nicht zu haben. */
+export async function looks(db, uids) {
+  const out = new Map(); if (!uids.length) return out;
+  await ensureMedia(db); await ensureExtra(db);
+  const list = JSON.stringify(uids);
+  const [ps, ms] = await db.batch([
+    db.prepare(`SELECT uid, vis, hidden, extra FROM client_people WHERE uid IN (SELECT value FROM json_each(?))`).bind(list),
+    db.prepare(`SELECT uid, id FROM client_media WHERE +kind = 'pic' AND +state = 'ok' AND uid IN (SELECT value FROM json_each(?)) ORDER BY at`).bind(list)]);
+  const rows = new Map((ps.results || []).map(r => [r.uid, r])), pics = new Map((ms.results || []).map(r => [r.uid, r.id]));
+  for (const uid of uids) {
+    const p = rows.get(uid); if (p && (p.hidden || p.vis === "off")) continue;
+    const x = cleanExtra(parse(p && p.extra)), look = Object.fromEntries(["color", "font", "nfx", "frame", "plate"].filter(k => x[k]).map(k => [k, x[k]]));
+    const pic = pics.get(uid) || "";
+    if (pic || Object.keys(look).length) out.set(uid, { pic, look });
+  }
+  return out;
 }
 const named = rows => (rows || []).map(r => ({ ...r, name: nameOf(r.name) }));   // Namen anderer immer geputzt
 async function mine(db, u) {
   const p = await db.prepare(`SELECT * FROM client_people WHERE uid = ?`).bind(u.id).first() || {};
-  const [bl, media, st] = await Promise.all([db.prepare(`SELECT s.code, us.name FROM client_blocks b JOIN users us ON us.id = b.b LEFT JOIN client_social s ON s.uid = b.b WHERE b.a = ? ORDER BY b.at DESC LIMIT 100`).bind(u.id).all(),
-    mediaOf(db, u.id, true), stats(db, u.id, showOf(p.show))]);
-  return json({ me: { name: u.name, avatar: u.avatar, bio: lines(p.bio, BIO_LINES), vis: p.vis || "friends", show: showOf(p.show), hidden: !!p.hidden, ban: u.ban, admin: u.admin, media, blocks: named(bl.results), stats: st } });
+  const show = showOf(p.show), { ach, ...extra } = cleanExtra(parse(p.extra));
+  const [bl, media, st, badges, who] = await Promise.all([db.prepare(`SELECT s.code, us.name FROM client_blocks b JOIN users us ON us.id = b.b LEFT JOIN client_social s ON s.uid = b.b WHERE b.a = ? ORDER BY b.at DESC LIMIT 100`).bind(u.id).all(),
+    mediaOf(db, u.id, true), stats(db, u.id, show), one(db, `SELECT data FROM client_badges WHERE uid = ?`, u.id),
+    db.prepare(`SELECT created FROM users WHERE id = ?`).bind(u.id).first()]);
+  const roles = await rolesOf(u.id, st.sim || 0);
+  return json({ me: { name: u.name, avatar: u.avatar, bio: lines(p.bio, BIO_LINES), vis: p.vis || "friends", show, hidden: !!p.hidden, ban: u.ban, admin: u.admin, media, blocks: named(bl.results), stats: st,
+    roles, ach: ach || [], extra, locked: await lockedFor(db, u.id, u.admin, ach), since: who && who.created || 0, badges: badges ? parse(badges.data).list || [] : [] } });
 }
 const row = (db, uid) => db.prepare(`INSERT OR IGNORE INTO client_people (uid) VALUES (?)`).bind(uid);
 /** Wen eine Anfrage meint: Freundescode oder Absender einer Nachricht aus einem Raum, den man lesen darf. */
@@ -202,9 +275,30 @@ async function save(db, u, b) {
   const bio = lines(clean(b.bio, BIO).replace(/\n+/g, "\n"), BIO_LINES);
   if (hasLink(bio) && isNew(u)) return err("no_links_yet");
   const t = await take(db, u.id, "p-save", 30, 36e5); if (!t) return err("limit", 429);
-  await t.run(() => db.prepare(`INSERT INTO client_people (uid, bio, vis, show, updated) VALUES (?, ?, ?, ?, ?) ON CONFLICT(uid) DO UPDATE SET bio = excluded.bio, vis = excluded.vis, show = excluded.show, updated = excluded.updated`)
-    .bind(u.id, bio, ["friends", "all", "off"].includes(b.vis) ? b.vis : "friends", JSON.stringify(showOf(JSON.stringify(b.show || {}))), Date.now()).run());
+  let extra = null;   // null = nicht mitgeschickt, bleibt
+  if (b.extra && typeof b.extra === "object") {
+    const old = cleanExtra(parse((await db.prepare(`SELECT extra FROM client_people WHERE uid = ?`).bind(u.id).first() || {}).extra));
+    const next = { ...old };
+    for (const k of PARTS) if (k in b.extra) delete next[k];
+    const got = cleanExtra(b.extra); delete got.ach;
+    const locked = await lockedFor(db, u.id, u.admin, old.ach);
+    for (const k of STYLE) if (locked[k + ":" + got[k]]) delete got[k];
+    extra = JSON.stringify({ ...next, ...got });
+  }
+  await t.run(() => db.prepare(`INSERT INTO client_people (uid, bio, vis, show, updated, extra) VALUES (?, ?, ?, ?, ?, ?) ON CONFLICT(uid) DO UPDATE SET bio = excluded.bio, vis = excluded.vis, show = excluded.show, updated = excluded.updated,
+    extra = COALESCE(excluded.extra, client_people.extra)`)
+    .bind(u.id, bio, ["friends", "all", "off"].includes(b.vis) ? b.vis : "friends", JSON.stringify(showOf(JSON.stringify(b.show || {}))), Date.now(), extra).run());
   return mine(db, u);
+}
+/** Im Client freigeschaltete Erfolge. Geschrieben wird nur, wenn etwas Neues dabei ist. */
+async function achieved(db, u, list) {
+  const old = cleanExtra(parse((await db.prepare(`SELECT extra FROM client_people WHERE uid = ?`).bind(u.id).first() || {}).extra));
+  const ach = cleanExtra({ ach: [...(old.ach || []), ...(Array.isArray(list) ? list : [])] }).ach || [];
+  if (ach.length > (old.ach || []).length) {
+    const t = await take(db, u.id, "p-ach", 20); if (!t) return err("limit", 429);
+    await t.run(() => db.batch([row(db, u.id), db.prepare(`UPDATE client_people SET extra = ? WHERE uid = ?`).bind(JSON.stringify({ ...old, ach }), u.id)]));
+  }
+  return json({ ok: true, ach });
 }
 async function block(db, u, uid, on) {
   if (!on) { await db.prepare(`DELETE FROM client_blocks WHERE a = ? AND b = ?`).bind(u.id, uid).run(); return json({ ok: true }); }
@@ -265,7 +359,7 @@ export async function onRequest({ request: req, env }) {
   const db = env.ACCOUNTS_DB, url = new URL(req.url), q = url.searchParams;
   if (!db || env.PEOPLE_OFF === "1") return err("off", 503);
   try {
-    await ensurePeople(db); await ensureMedia(db);
+    await ensurePeople(db); await ensureMedia(db); await ensureExtra(db);
     const u = await userOf(req, env); if (!u) return err("token", 401);
     if (req.method === "GET") {
       if (q.get("img")) return await image(db, u, q.get("img"));
@@ -281,6 +375,7 @@ export async function onRequest({ request: req, env }) {
     if (q.get("up")) return u.ban ? err("banned", 403) : await upload(req, env, db, u, q.get("up"));
     let b; try { b = await readJson(req, 4000); } catch (e) { return badBody(e); }
     if (b.op === "save") return await save(db, u, b);
+    if (b.op === "ach") return await achieved(db, u, b.list);
     if (b.op === "unset") { if (!KINDS.includes(b.kind)) return err("bad_kind"); await db.batch(drop(db, `uid = ? AND kind = ?`, u.id, b.kind)); return await mine(db, u); }
     if (b.op === "block" || b.op === "unblock" || b.op === "report") {
       const uid = await who(db, u, b.code, b.msg); if (!uid) return err("not_found", 404);

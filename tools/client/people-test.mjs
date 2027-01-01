@@ -205,6 +205,41 @@ ok(zu.name === "nimdA" && ber && (await P("adm", "?users=1&q=nimda")).j.users[0]
   ok(cleanName("ශ්\u200dරී") === cleanName("ශ්රී") && cleanName("👩‍🚀 Mia") === "👩‍🚀 Mia" && cleanLine(" a\n\u200b b ", 9) === "a b" && cleanLine(7, 9) === "" && cleanLine(undefined, 9) === "" && clean("a\tb\r\nc\u2028d") === "a b\nc\nd" && clean("a\n \n\t\n \u2029b") === "a\n\nb", "zwei Namen, die gleich aussehen, sind gleich; ein kurzer Text ist eine Zeile, ein langer hat höchstens eine Leerzeile am Stück");
   const t0 = performance.now(); clean("a\u200d\ufe0f\u0301".repeat(5000), 500); ok(performance.now() - t0 < 200, "ein langer Text aus solchen Zeichen hält nichts auf"); }
 
+// ---------------------------------------------------------------- Karte wie bei Discord: Farben, Lieblingsspieler, Teams, Erfolge, Rollen
+{ const { TIERS, LOCKS, cleanExtra, ACHIEVEMENTS } = await import("../../functions/api/client/people.js");
+  const list = JSON.parse((await import("node:fs")).readFileSync(new URL("../../client/tests/list.json", import.meta.url), "utf8"));
+  ok(JSON.stringify(TIERS.map(t => [t[0], t[1], t[2]]).reverse()) === JSON.stringify(list.tiers.map(t => [t.key, t.name, t.pts])), "Rollen und Punkte wie in der Testliste");
+  ok(Object.values(LOCKS).every(l => l.role ? TIERS.some(t => t[0] === l.role) : ACHIEVEMENTS.includes(l.ach)), "jede Sperre nennt eine echte Rolle oder einen echten Erfolg");
+  const cl = cleanExtra({ theme: ["#112233", "#AABBCC"], color: ["red", "#000000"], frame: "<b>", font: "bangers", fav: 1704, cc: [1704, "x", 5, 2605], ach: ["cc_10", "root"], more: 1 });
+  ok(JSON.stringify(cl) === '{"theme":["#112233","#aabbcc"],"font":"bangers","fav":1704,"cc":[1704,2605],"ach":["cc_10"]}', "nur Bekanntes bleibt " + JSON.stringify(cl));
+  const add = async u => { raw.prepare(`INSERT INTO users VALUES (?, ?, '', ?, 0)`).run("id-" + u, "Karte " + u, OLD); raw.prepare(`INSERT INTO client_tokens (th, uid, seen) VALUES (?, ?, ${Date.now()})`).run(await sha(tok(u)), "id-" + u); code[u] = (await call(social, u)).j.me.code; };
+  for (const u of ["k", "l", "m"]) await add(u);
+  await befriend("k", "l");
+  raw.exec(`CREATE TABLE IF NOT EXISTS st_ledger (uid TEXT, pts INTEGER)`);
+  const save = async (extra, more = {}) => (await P("k", "", { op: "save", bio: "Hi", vis: "friends", ...(extra ? { extra } : {}), ...more })).j.me;
+  let v = await save({ color: ["#ff0000", "#00ff00"], fav: 1704, peak: [2605], frame: "crown", fx: "lightning", plate: "court" });
+  ok(v.extra.color[0] === "#ff0000" && v.extra.fav === 1704 && v.extra.peak[0] === 2605 && v.extra.plate === "court" && v.since > 0, "Karte gespeichert");
+  ok(!v.extra.frame && !v.extra.fx && v.locked["frame:crown"] && v.locked["fx:lightning"], "Gesperrtes gibt es ohne Rolle und Erfolg nicht");
+  raw.prepare(`INSERT INTO st_ledger (uid, pts) VALUES ('id-k', 800)`).run();
+  ok((await P("k", "", { op: "ach", list: ["cc_10", "nix"] })).j.ach.join() === "cc_10" && (await P("k", "", { op: "ach", list: ["streak_5"] })).j.ach.join() === "streak_5,cc_10", "Erfolge kommen dazu, keiner geht weg");
+  v = await save({ frame: "crown", fx: "lightning" });
+  ok(v.extra.frame === "crown" && v.extra.fx === "lightning" && v.extra.fav === 1704 && !v.locked["frame:crown"] && v.locked["plate:legend"], "mit Rolle und Erfolg frei, nur Mitgeschicktes ändert sich");
+  ok((await save(null)).extra.fav === 1704, "ein älterer Client ohne extra lässt die Karte stehen");
+  ok(!(await save({ fav: 0 })).extra.fav, "Lieblingsspieler wieder weg");
+  await call(social, "k", "", { op: "presence", state: "match" });
+  let p = (await P("l", "?code=" + code.k)).j.person;
+  ok(p.roles.map(r => r.name).join() === "Sim Expert" && p.ach.includes("cc_10") && p.extra.frame === "crown" && p.status === "match", "der Freund sieht Rolle, Erfolge, Rahmen und den Status " + JSON.stringify([p.roles, p.status]));
+  let f = (await call(social, "l")).j.friends.find(x => x.code === code.k);
+  ok(f.look.plate === "court" && f.look.frame === "crown", "die Freundesliste bekommt Namensschild und Rahmen " + JSON.stringify(f.look));
+  await save(null, { vis: "all", show: { sim: false } });
+  p = (await P("m", "?code=" + code.k)).j.person;
+  ok(!p.roles.length && p.status === "" && !p.stats.sim && p.extra.frame === "crown", "ohne Punkte keine Rolle, Fremde sehen keinen Status");
+  ok((await P("adm")).j.me.roles[0].name === "Admin" && !Object.keys((await P("adm")).j.me.locked).length, "Admin: Rolle und alles frei");
+  await save(null, { vis: "off" });
+  p = (await P("l", "?code=" + code.k)).j.person;
+  f = (await call(social, "l")).j.friends.find(x => x.code === code.k);
+  ok(p.closed && !p.extra && !p.roles && !f.look, "geschlossenes Profil zeigt nichts davon"); }
+
 // ---------------------------------------------------------------- Konto löschen
 const { onRequest: acct } = await import("../../functions/api/acct/[[path]].js");
 raw.exec(`CREATE TABLE IF NOT EXISTS items (uid TEXT, k TEXT, v TEXT, rev INTEGER, t INTEGER); CREATE TABLE IF NOT EXISTS backups (id INTEGER, uid TEXT, t INTEGER, label TEXT, size INTEGER, data TEXT); ALTER TABLE users ADD COLUMN rev INTEGER`);
