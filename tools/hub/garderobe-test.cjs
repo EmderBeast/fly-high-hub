@@ -33,7 +33,7 @@ const DATA = { moods: { slot: 'oben', idle: 'gold', talk: 'gold' }, name: 'Test'
     const c = document.createElement('canvas'); c.width = 60; c.height = 110; const g = c.getContext('2d'); g.fillStyle = color; g.fillRect(0, row * 20, 60, 20); return c.toDataURL('image/webp', 1);
   }, [row, color])).split(',')[1], 'base64');
   await make.close();
-  async function run({ owner, broken = [], vp }) {
+  async function run({ owner, broken = [], vp, empty }) {
     const ctx = await browser.newContext({ viewport: vp || { width: 1200, height: 800 } }), page = await ctx.newPage(), errors = [], asked = [];
     page.on('pageerror', (e) => errors.push(e.message));
     await page.route('**/api/**', (r) => {
@@ -42,7 +42,7 @@ const DATA = { moods: { slot: 'oben', idle: 'gold', talk: 'gold' }, name: 'Test'
       if (u.startsWith('/api/priv')) {
         asked.push(u);
         if (u === '/api/priv') return r.fulfill({ json: { looks: [] } });
-        if (u === '/api/priv/garderobe/teile.json') return r.fulfill({ json: DATA });
+        if (u === '/api/priv/garderobe/teile.json') return empty ? r.fulfill({ status: 404, body: '' }) : r.fulfill({ json: DATA });
         const id = u.split('/').pop().replace('.webp', '');
         return files[id] && !broken.includes(id) ? r.fulfill({ body: files[id], contentType: 'image/webp' }) : r.fulfill({ status: 404, body: '' });
       }
@@ -114,6 +114,14 @@ const DATA = { moods: { slot: 'oben', idle: 'gold', talk: 'gold' }, name: 'Test'
     const { ctx, page } = await run({ owner: true, broken: ['rock', 'hose'] });
     await page.click('#hlpbox .own-wardrobe'); await page.waitForTimeout(600);
     check(await colors(page) === '- - - - -', 'ohne Unterteil wird nichts gezeichnet');
+    await ctx.close();
+  }
+  {
+    // noch nichts geladen: der Ladeknopf steht schon in der Figurenauswahl und bleibt beim Suchen stehen
+    const { ctx, page } = await run({ owner: true, empty: true });
+    await page.click('#hlpbox [data-act="top"]'); await page.click('#hlpbox [data-act="pickchar"]');
+    await page.fill('#hlpbox .find', 'zzz');
+    check(await page.isVisible('#hlpbox .own-zip'), 'Ladeknopf in der Figurenauswahl');
     await ctx.close();
   }
   {
