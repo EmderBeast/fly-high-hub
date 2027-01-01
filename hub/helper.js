@@ -115,11 +115,7 @@
     unmute: t5("Ton an", "Unmute", "Activar sonido", "Remettre le son", "Ativar som"),
     readOn: t5("Antworten vorlesen", "Read answers aloud", "Leer respuestas", "Lire les réponses", "Ler respostas"),
     volume: t5("Lautstärke", "Volume", "Volumen", "Volume", "Volume"),
-    quiet: t5("Leise", "Low", "Bajo", "Bas", "Baixo"),
-    loud: t5("Laut", "Loud", "Alto", "Fort", "Alto"),
     speed: t5("Tempo", "Speed", "Velocidad", "Vitesse", "Velocidade"),
-    slow: t5("Langsam", "Slow", "Lento", "Lent", "Devagar"),
-    fast: t5("Schnell", "Fast", "Rápido", "Rapide", "Rápido"),
     v1: t5("Stimme 1", "Voice 1", "Voz 1", "Voix 1", "Voz 1"),
     v2: t5("Stimme 2", "Voice 2", "Voz 2", "Voix 2", "Voz 2"),
     v3: t5("Stimme 3", "Voice 3", "Voz 3", "Voix 3", "Voz 3"),
@@ -152,12 +148,11 @@
     side: [["l", "left"], ["r", "right"]],
     talk: [["normal", "normalTalk"], ["casual", "casual"], ["short", "short"], ["cheer", "cheer"]],
     lively: [["calm", "calm"], ["some", "some"], ["often", "often"]],
-    voice: [["off", "off"], ["v1", "v1"], ["v2", "v2"], ["v3", "v3"]],
-    volume: [["low", "quiet"], ["mid", "mid"], ["high", "loud"]],
-    speed: [["slow", "slow"], ["normal", "normalTalk"], ["fast", "fast"]]
+    voice: [["off", "off"], ["v1", "v1"], ["v2", "v2"], ["v3", "v3"]]
   };
-  const DEF = { size: "m", side: "r", talk: "normal", lively: "some", voice: "off", volume: "mid", speed: "normal" };
-  const VOLUME = { low: 0.35, mid: 0.7, high: 1 }, SPEED = { slow: 0.85, normal: 1, fast: 1.2 };
+  const DEF = { size: "m", side: "r", talk: "normal", lively: "some", voice: "off" };
+  const SLIDERS = { volume: 70, speed: 50 };   // 0 bis 100; Tempo 50 = normal
+  const BEFORE = { low: 35, mid: 70, high: 100, slow: 25, normal: 50, fast: 70 };   // die früheren drei Knöpfe, gleich laut und gleich schnell
 
   // Schritt: [Adresse, Stelle im Rahmen (CSS, mehrere mit Komma = erste sichtbare), Text, Adresse, die die Hülle daraus macht (nur wenn anders)].
   // Spielbegriffe bleiben englisch.
@@ -285,12 +280,15 @@
   const nameOf = (c) => (EXTRA[c] ? EXTRA[c].name : CHARS[base(c)]);
   const save = () => { try { localStorage.setItem(KEY, JSON.stringify(st)); } catch (e) {} };
   const pref = (k) => (PREFS[k].some(([v]) => v === st[k]) ? st[k] : DEF[k]);
+  const level = (k) => { const n = typeof st[k] === "number" ? st[k] : BEFORE[st[k]]; return Number.isFinite(n) ? Math.min(100, Math.max(0, Math.round(n))) : SLIDERS[k]; };
+  const loud = () => level("volume") / 100;
+  const rate = () => { const n = level("speed"); return n < 50 ? 0.7 + n * 0.006 : 1 + (n - 50) * 0.01; };   // 0,7- bis 1,5-fach
   const say1 = (k) => tx((TALK[pref("talk")] || UI)[k]);   // Satz in der gewählten Art zu reden
   const myName = () => String(st.name || "").trim().slice(0, 20) || nameOf(cur());
   const onLeft = () => pref("side") === "l";
   const img = (id, head) => (EXTRA[id] ? EXTRA[id].url(head ? "head" : "stand") : "hub/helper/" + id + (head ? "-head" : "") + ".webp");
 
-  const css = document.createElement("link"); css.rel = "stylesheet"; css.href = "hub/helper.css"; document.head.appendChild(css);
+  const css = document.createElement("link"); css.rel = "stylesheet"; css.href = "hub/helper.css"; css.onload = () => { if (st.at) place(); }; document.head.appendChild(css);   // erst mit den Maßen stimmt ihr Platz
   const make = (tag, id, html) => { const e = document.createElement(tag); e.id = id; if (html) e.innerHTML = html; document.body.appendChild(e); return e; };
   const vor = document.getElementById("hlpvor"); if (vor) vor.remove();   // Standbild aus index.html
   const fig = make("button", "hlp", '<span class="m"><span class="f"><img alt="" width="74" height="110"><i class="spr"></i></span></span>');
@@ -302,7 +300,7 @@
   let view = { v: "top" };   // {v:"top"} | {v:"sub", i} | {v:"pick"} | {v:"tour", id, i} | {v:"end"}
   let hintTimer = 0;
   function say(text, ms) {
-    clearTimeout(hintTimer); hint.textContent = text; hint.hidden = false;
+    clearTimeout(hintTimer); hint.textContent = text; hint.hidden = false; placeHint();
     hintTimer = setTimeout(() => { hint.hidden = true; }, ms);
     if (EXTRA[cur()]) gest("talk"); else hop();
   }
@@ -324,7 +322,7 @@
     hush();
     if (pref("voice") === "off" || st.mute) return;
     sound = new Audio("hub/helper/voice/" + pref("voice") + "/" + id + ".mp3");
-    sound.volume = VOLUME[pref("volume")]; sound.defaultPlaybackRate = sound.playbackRate = SPEED[pref("speed")];
+    sound.volume = loud(); sound.defaultPlaybackRate = sound.playbackRate = rate();
     sound.play().catch(() => {});
   }
   const clip = (k) => (pref("talk") === "normal" ? k : pref("talk") + "-" + k);
@@ -416,7 +414,76 @@
     hint.hidden = true;
     if (!on) { hush(); park(); if (reader) reader.stop(); }
     if (on) { home(); render(); if (EXTRA[cur()]) gest("wave"); else hop(); } else { stopRing(); if (view.v !== "pick") view = { v: "top" }; }
+    placeBox();
   }
+  // ---------- Selbst hingestellt ----------
+  // st.at = Platz in Prozent des freien Raums (0/0 links oben, 100/100 rechts unten); ohne at steht sie in ihrer Ecke
+  const where = () => {
+    const a = st.at; if (!a || !Number.isFinite(a.x) || !Number.isFinite(a.y)) return null;
+    const w = fig.offsetWidth || 74, h = fig.offsetHeight || 110, H = innerHeight - (parseFloat(getComputedStyle(fig).getPropertyValue("--bot")) || 0);
+    const part = (v, space) => Math.min(100, Math.max(0, v)) / 100 * Math.max(0, space);
+    return { l: part(a.x, innerWidth - w), t: part(a.y, H - h), w, h, H };
+  };
+  const put = (el, o) => Object.assign(el.style, { left: "", right: "", top: "", bottom: "" }, o);
+  const px = (n) => Math.round(n) + "px";
+  function place() {
+    const p = where();
+    put(fig, p ? { left: px(p.l), top: px(p.t), right: "auto", bottom: "auto" } : {});
+    put(muteFig, p ? { left: px(Math.min(Math.max(4, p.l + p.w - 28), innerWidth - 36)), top: px(p.t > 40 ? p.t - 34 : p.t + p.h + 2), right: "auto", bottom: "auto" } : {});
+    placeBox(); placeHint();
+  }
+  // am PC geht das Fenster neben ihr auf; in einer Führung und am Handy bleibt es, wo es sonst ist
+  function placeBox() {
+    const p = view.v === "tour" || innerWidth <= 700 || box.hidden ? null : where();
+    if (!p) {
+      if (box.dataset.at) { delete box.dataset.at; put(box, { maxHeight: "" }); box.classList.remove("at-l", "at-r", "at-top"); }
+      return;
+    }
+    box.dataset.at = 1;
+    const bw = box.offsetWidth || 340, before = p.l - bw - 10, after = p.l + p.w + 10;
+    const left = (p.l + p.w / 2 > innerWidth / 2 && before >= 8) || after + bw > innerWidth - 8;
+    const low = p.t + p.h / 2 > p.H / 2, top = Math.max(56, p.t);
+    box.classList.toggle("at-l", left); box.classList.toggle("at-r", !left); box.classList.toggle("at-top", !low);
+    put(box, { left: px(Math.min(Math.max(8, left ? before : after), innerWidth - bw - 8)), right: "auto",
+      top: low ? "auto" : px(top), bottom: low ? px(Math.max(8, innerHeight - p.t - p.h)) : "auto",
+      maxHeight: px(Math.max(220, Math.min(520, low ? p.t + p.h - 56 : innerHeight - top - 12))) });
+  }
+  function placeHint() {
+    const p = where(); if (!p) { put(hint, { maxWidth: "" }); return; }
+    const left = p.l + p.w / 2 > innerWidth / 2, space = left ? p.l : innerWidth - p.l - p.w;
+    put(hint, { left: left ? "auto" : px(p.l + p.w + 6), right: left ? px(innerWidth - p.l + 6) : "auto", top: "auto", bottom: px(innerHeight - p.t - p.h + 20), maxWidth: px(Math.min(260, Math.max(120, space - 16))) });
+  }
+  // Festhalten und verschieben, mit Maus oder Finger. Erst ab 6 Punkten Weg: darunter bleibt es ein Klick
+  let grab = null, dragged = false;
+  fig.addEventListener("pointerdown", (e) => {
+    dragged = false;
+    if (e.button || (view.v === "tour" && !box.hidden)) return;
+    const r = fig.getBoundingClientRect();
+    grab = { id: e.pointerId, x: e.clientX, y: e.clientY, dx: e.clientX - r.left, dy: e.clientY - r.top };
+    try { fig.setPointerCapture(e.pointerId); } catch (err) {}
+  });
+  fig.addEventListener("pointermove", (e) => {
+    if (!grab || e.pointerId !== grab.id) return;
+    if (!dragged) {
+      if (Math.hypot(e.clientX - grab.x, e.clientY - grab.y) < 6) return;
+      dragged = true; hint.hidden = true; fig.classList.add("drag");
+      clearTimeout(walkTimer); spot = null; delete fig.dataset.point; pos = { x: 0, y: 0 };
+      fig.style.transition = "none"; fig.style.transform = ""; face(false); play("idle");
+    }
+    const H = innerHeight - (parseFloat(getComputedStyle(fig).getPropertyValue("--bot")) || 0);
+    const pct = (v, space) => Math.round(Math.min(1, Math.max(0, v / Math.max(1, space))) * 1000) / 10;
+    st.at = { x: pct(e.clientX - grab.dx, innerWidth - fig.offsetWidth), y: pct(e.clientY - grab.dy, H - fig.offsetHeight) };
+    place();
+  });
+  const drop = (e) => {
+    if (!grab || e.pointerId !== grab.id) return;
+    grab = null;
+    if (dragged) { fig.classList.remove("drag"); save(); }
+  };
+  fig.addEventListener("pointerup", drop); fig.addEventListener("pointercancel", drop); fig.addEventListener("lostpointercapture", drop);
+  fig.addEventListener("dragstart", (e) => e.preventDefault());   // sonst zieht die Maus nur eine Kopie des Bildes
+  fig.addEventListener("contextmenu", (e) => { if (grab) e.preventDefault(); });
+
   // ---------- Chat-Antworten vorlesen (hub/tts/) und Stumm ----------
   let reader = null, readerWanted = false;
   function needReader() {
@@ -424,7 +491,7 @@
     const s = document.createElement("script"); s.src = "hub/tts/tts.js";
     s.onload = () => {
       reader = window.HFHRead({
-        st, save, tx, t5, esc, btn, voice: () => pref("voice"),
+        st, save, tx, t5, esc, btn, voice: () => pref("voice"), loud, rate,
         paint() { sound_(); if (isOpen() && view.v === "custom") repaint(); },
         talking(on) { if (on === talking) return; talking = on; if (EXTRA[cur()]) gest("talk"); else if (on) hop(); }
       });
@@ -448,6 +515,7 @@
     muteFig.hidden = !on || !!st.off; muteFig.textContent = icon; muteFig.title = label; muteFig.setAttribute("aria-label", label);
     const title = st.read ? label : tx(UI.readOn);
     muteChat.textContent = st.read ? icon : "🔈"; muteChat.title = title; muteChat.setAttribute("aria-label", title);
+    place();
   }
   function mute() { st.mute = st.mute ? 0 : 1; save(); if (st.mute) { hush(); if (reader) reader.stop(); } sound_(); }
   muteFig.addEventListener("click", mute);
@@ -509,6 +577,7 @@
       h += `<label class="own"><span>${esc(tx(UI.name))}</span><input type="text" class="name" maxlength="20" autocomplete="off" placeholder="${esc(nameOf(cur()))}" value="${esc(st.name || "")}"></label>`
         + Object.keys(PREFS).map((k) => { const title = esc(tx(UI[k])); return `<div class="hlp-opt"><h4>${title}</h4><div class="hlp-seg" role="radiogroup" aria-label="${title}">${PREFS[k].map(([v, label]) =>
           btn("pref", esc(tx(UI[label])), "", ` role="radio" data-k="${k}" data-v="${v}" aria-checked="${pref(k) === v}"`)).join("")}</div></div>`; }).join("");
+      h += Object.keys(SLIDERS).map((k) => { const title = esc(tx(UI[k])); return `<div class="hlp-opt"><h4>${title}</h4><div class="hlp-range"><input type="range" min="0" max="100" step="1" data-r="${k}" value="${level(k)}" aria-label="${title}"><input type="number" min="0" max="100" step="1" inputmode="numeric" data-r="${k}" value="${level(k)}" aria-label="${title} (0–100)"></div></div>`; }).join("");
       h += btn("test", esc(tx(UI.test)), "test", pref("voice") !== "off" ? "" : " hidden") + btn("bau", esc(tx(UI.bau)), "bau") + (reader ? reader.custom() : "") + (mine() ? mine().custom() : "");
       foot = btn("top", "← " + esc(tx(UI.back)), "link");
     } else if (view.v === "talk") {
@@ -533,6 +602,7 @@
     box.lang = lang(); box.setAttribute("aria-label", myName());
     box.classList.toggle("tour", view.v === "tour");
     box.classList.toggle("pick", view.v === "pick");
+    placeBox();
   }
   function paintFig() {
     const wait = waiting(), old = wait ? kept() : "";
@@ -627,7 +697,7 @@
 
   // ---------- Bedienung ----------
   // Tipp auf die Figur: ihre Sprechblase auf oder zu
-  fig.addEventListener("click", () => { setOpen(!isOpen()); if (isOpen()) speakView(); });
+  fig.addEventListener("click", (e) => { if (dragged && e.detail) { dragged = false; return; } setOpen(!isOpen()); if (isOpen()) speakView(); });
   // Nach dem Abschicken (chat.js ist zuerst dran) wird aus den Fragen das Gespräch
   if (chat) {
     chat.querySelector("form").addEventListener("submit", () => {
@@ -659,6 +729,19 @@
     }
     box.querySelector(".none").hidden = any;
   });
+  // Regler und Zahl gehören zusammen. Beim Tippen wird mitgeschoben, beim Loslassen gespeichert, begrenzt und kurz vorgesprochen
+  function slide(e, done) {
+    const f = e.target, k = f.dataset && f.dataset.r; if (!k) return;
+    const typed = f.value.trim() === "" ? NaN : Number(f.value);
+    if (Number.isFinite(typed)) st[k] = Math.min(100, Math.max(0, Math.round(typed)));
+    else if (!done) return;
+    for (const x of box.querySelectorAll(`[data-r="${k}"]`)) if (x !== f || done) x.value = level(k);
+    if (reader) reader.tune();
+    if (done) { save(); speak(clip("hi")); }
+  }
+  box.addEventListener("input", (e) => slide(e, false));
+  box.addEventListener("change", (e) => slide(e, true));
+
   box.addEventListener("click", (e) => {
     const b = e.target.closest("[data-act]");
     if (!b) { const a = e.target.closest("a[href]"); if (a) setOpen(false); return; }
@@ -666,10 +749,10 @@
     if (act === "close") { view = { v: "top" }; setOpen(false); fig.focus(); return; }
     if (act === "off") { setOff(true); say(tx(UI.hidden), 6000); return; }
     if (act === "pref") {   // bleibt in der Ansicht, ohne neu zu zeichnen (Fokus bleibt)
-      st[b.dataset.k] = b.dataset.v; save(); dress(); play("idle"); room(); idleAct(); chatter();
+      st[b.dataset.k] = b.dataset.v; if (b.dataset.k === "side") delete st.at; save();   // Seite wählen stellt sie wieder in die Ecke dress(); play("idle"); room(); idleAct(); chatter();
       b.parentNode.querySelectorAll("[data-v]").forEach((x) => x.setAttribute("aria-checked", x === b ? "true" : "false"));
       box.querySelector(".test").hidden = pref("voice") === "off"; sound_(); if (st.mute && b.dataset.k === "voice") mute();
-      if (["voice", "volume", "speed", "talk"].includes(b.dataset.k)) speak(clip("hi"));
+      if (["voice", "talk"].includes(b.dataset.k)) speak(clip("hi"));
       return;
     }
     if (act === "test") { speak(clip("hi")); return; }
@@ -799,7 +882,7 @@
   setTimeout(settle, 8000);
   dressUp();
   calm.addEventListener("change", () => { walkTo(0, 0); play("idle"); });
-  addEventListener("resize", () => { spot = null; delete fig.dataset.point; walkTo(0, 0); });
+  addEventListener("resize", () => { spot = null; delete fig.dataset.point; walkTo(0, 0); place(); });
   const inFrame = (sel) => { try { return document.querySelector("main#main iframe.on").contentDocument.querySelector(sel); } catch (e) { return null; } };
   // „schon begrüßt“ gilt nur für dieses Gerät (hfh3in1: gleicht hub/account.js nicht ab), Figur und An/Aus gehen mit dem Konto
   const SEEN = "hfh3in1:helperSeen";

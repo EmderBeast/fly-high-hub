@@ -9,11 +9,11 @@ const server = http.createServer((q, r) => {
   const f = path.join(ROOT, p); if (!f.startsWith(ROOT) || !fs.existsSync(f) || fs.statSync(f).isDirectory()) { r.writeHead(404); return r.end(); }
   r.writeHead(200, { 'content-type': TYPES[path.extname(f)] || 'application/octet-stream' }); fs.createReadStream(f).pipe(r);
 });
-// Stellvertreter für hub/tts/worker.js: "Laden" bleibt bei der Hälfte stehen, bis die Prüfung weiter will, und spricht eine halbe Sekunde Stille
+// Stellvertreter für hub/tts/worker.js: "Laden" bleibt bei der Hälfte stehen, bis die Prüfung weiter will, und spricht eine halbe Minute Stille (lang, damit Stumm auch auf langsamen Rechnern noch etwas zu stoppen hat)
 const FAKE = `let go;
 onmessage = async (e) => { const d = e.data;
   if (d.cmd === "load") { postMessage({ type: "progress", done: 60e6, total: 125e6 }); setTimeout(async () => { const c = await caches.open("hfh-voice"); for (let i = 0; i < 7; i++) await c.put("/voice-test-" + i, new Response("x")); postMessage({ type: "ready" }); }, 700); }
-  if (d.cmd === "speak") postMessage({ type: "audio", id: d.id, rate: 24000, pcm: new Float32Array(48000) });
+  if (d.cmd === "speak") postMessage({ type: "audio", id: d.id, rate: 24000, pcm: new Float32Array(24000 * 30) });
 };`;
 let bad = 0;
 const check = (ok, what) => { if (!ok) { bad++; console.log('FAIL ' + what); } };
@@ -61,7 +61,7 @@ const check = (ok, what) => { if (!ok) { bad++; console.log('FAIL ' + what); } }
     await p.click('#hlpmute'); check(await wait(() => window.__stopped >= 1) && await p.evaluate(() => JSON.parse(localStorage.getItem('hfh:helper')).mute === 1), `${w}: mute does not stop`);
     await ask('And muted?');
     check(await p.evaluate(() => window.__said.length) === 1, `${w}: spoken although muted`);
-    await p.reload(); await da();
+    await p.reload(); await da(); await p.waitForFunction(() => window.HFHRead);   // hub/tts/tts.js kommt nachgeladen, vorher liest niemand vor
     check(await wait(() => document.getElementById('hlpmute')?.textContent === '🔇'), `${w}: mute not kept after reload`);
     await p.click('#hlpmute'); await p.waitForTimeout(500);
     answer = 'Nimm Hinata und den Libero, das ist für dich nicht schwer und geht mit der Aufstellung.';
@@ -71,6 +71,20 @@ const check = (ok, what) => { if (!ok) { bad++; console.log('FAIL ' + what); } }
     check(await wait(() => window.__said[0]?.text === 'No, Keep your setter.'), `${w}: ${await p.evaluate(() => JSON.stringify(window.__said.map((m) => m.text)))}`);
     await p.evaluate(() => HFHHelper.open()); await p.click('[data-act=custom]'); await p.click('[data-do=delete]');
     check(await wait(async () => !(await caches.keys()).includes('hfh-voice')) && await p.evaluate(() => !JSON.parse(localStorage.getItem('hfh:helper')).read), `${w}: not deleted`);
+    // Lautstärke und Tempo: Regler und Zahl gehören zusammen, 0 bis 100, die früheren drei Knöpfe gelten weiter
+    const gespeichert = () => p.evaluate(() => JSON.parse(localStorage.getItem('hfh:helper')));
+    await p.evaluate(() => localStorage.setItem('hfh:helper', JSON.stringify({ volume: 'low', speed: 'fast' }))); await p.reload(); await da();
+    await p.evaluate(() => HFHHelper.open()); await p.click('[data-act=custom]');
+    await p.waitForSelector('#hlpbox .read');   // erst dann steht die Seite: mit hub/tts/tts.js zeichnet sie sich noch einmal, und die Felder sind andere
+    const wert = (k) => p.evaluate((k) => [...document.querySelectorAll(`#hlpbox [data-r=${k}]`)].map((x) => x.value).join('/'), k);
+    check(await wert('volume') === '35/35' && await wert('speed') === '70/70', `${w}: old settings ${await wert('volume')} ${await wert('speed')}`);
+    const zahl = p.locator('#hlpbox [type=number][data-r=volume]');
+    await zahl.fill('150'); await zahl.press('Enter'); check(await wert('volume') === '100/100' && (await gespeichert()).volume === 100, `${w}: not limited ${await wert('volume')}`);
+    await zahl.fill('-5'); await zahl.press('Enter'); check(await wert('volume') === '0/0', `${w}: below zero ${await wert('volume')}`);
+    await zahl.fill(''); await zahl.press('Tab'); check(await wert('volume') === '0/0', `${w}: empty field ${await wert('volume')}`);
+    await p.locator('#hlpbox [type=range][data-r=speed]').focus(); await p.keyboard.press('ArrowRight'); await p.keyboard.press('ArrowRight');
+    check(await wert('speed') === '72/72' && (await gespeichert()).speed === 72, `${w}: keyboard ${await wert('speed')}`);
+    await p.locator('#hlpbox [data-r=speed]').first().scrollIntoViewIfNeeded(); if (process.env.BILD) await p.screenshot({ path: `${process.env.BILD}-${w}.png` });
     check(!fremd.length, `${w}: ${fremd}`);
     check(!errs.length, `${w}: ${errs}`);
     await c.close();
