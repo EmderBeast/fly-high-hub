@@ -92,6 +92,7 @@ window.HFHLade = (() => {
   } catch (e) {}
   const leitet = (h) => { try { return h === "releases" || (/videos$/.test(h) && !!sessionStorage.getItem("hfh:vidOpen")); } catch (e) { return false; } };
 
+  Object.assign(ADR, { builder: "lib/builder.min.js", wiki: "lib/wiki.min.js" });   // die Seite lädt beide ohne ihre Kommentare (tools/wiki/leicht.cjs)
   const adr = (d) => ADR[d] || "lib/" + d + ".js";
   function vorab(d) { if (da.has(d) || vorgeladen.has(d)) return; vorgeladen.add(d); const l = document.createElement("link"); l.rel = "preload"; l.as = "script"; l.href = adr(d); document.head.appendChild(l); }
   const start0 = () => { const l = braucht(kommt || hier()); return l.length && l !== PLAN.wiki ? l : [...KERN, ...PLAN.wiki]; };   // Dateien der ersten Seite
@@ -1251,10 +1252,10 @@ showTab();
 <script>HFHLade.daten();</script>
 <script src="lib/release.js"></script>
 <script src="lib/relorder.js"></script>
-<script src="lib/builder.js"></script>
+<script src="lib/builder.min.js"></script>
 <script src="lib/codes.js"></script>
 <script src="lib/evlist.js"></script>
-<script src="lib/wiki.js"></script>
+<script src="lib/wiki.min.js"></script>
 <script>HFHLade.schreib();</script>
 <script>HFHLade.los();</script>
 </body>

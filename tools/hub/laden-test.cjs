@@ -43,7 +43,7 @@ const HELL = JSON.stringify({ theme: "light" });
     p.offen = () => p.evaluate(() => !document.getElementById("load").classList.contains("on") && !!document.querySelector("#main iframe.on"));
     return p;
   }
-  const spaet = ms => (p, n) => p === "/hub/shell.js" ? ms : 0, leer = "<!doctype html><title>x</title><p>leer</p>";
+  const spaet = ms => (p, n) => p === "/hub/shell.min.js" ? ms : 0, leer = "<!doctype html><title>x</title><p>leer</p>";
 
   const F = {
     async "erstes Bild"() {
@@ -58,8 +58,8 @@ const HELL = JSON.stringify({ theme: "light" });
       }
     },
     async "hub/shell.js hängt"() {
-      const p = await fall({ regel: (q, n) => q === "/hub/shell.js" && n === 1 ? 60000 : 0 }); await p.auf("#wiki/home"); await p.waitForFunction(() => performance.getEntriesByName("first-contentful-paint").length);
-      await p.vor(21); await p.click("#loadNeu"); ok(await p.warte(p.offen) && p.fragen["/hub/shell.js"] === 2, "der Knopf lädt den ganzen Hub neu, wenn die Hülle selbst fehlt", JSON.stringify(p.fragen["/hub/shell.js"]));
+      const p = await fall({ regel: (q, n) => q === "/hub/shell.min.js" && n === 1 ? 60000 : 0 }); await p.auf("#wiki/home"); await p.waitForFunction(() => performance.getEntriesByName("first-contentful-paint").length);
+      await p.vor(21); await p.click("#loadNeu"); ok(await p.warte(p.offen) && p.fragen["/hub/shell.min.js"] === 2, "der Knopf lädt den ganzen Hub neu, wenn die Hülle selbst fehlt", JSON.stringify(p.fragen["/hub/shell.min.js"]));
     },
     async "eine App hängt"() {
       const p = await fall({ regel: (q, n) => q === "/me/index.html" && n === 1 ? 60000 : 0 }); await p.auf("#me/save"); await p.waitForFunction(() => window.HFHShell && document.querySelector("#main iframe"));
