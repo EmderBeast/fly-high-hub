@@ -57,7 +57,7 @@
   // Die letzte Fassung, deren Regeln gespeicherte Zahlen spürbar ändern (nicht bei jeder kleinen Fassung erhöhen). Wer sie erhöht, misst auch HFH.BEST_AVG.now in
   // cc/index.html neu und passt oldCc und oldPeak an: tools/sim/LIESMICH.md, geprüft von tools/hub/altstand-test.cjs
   // RULES_PK: dasselbe für Peak. Regeln, die Peak auslässt (HFH.PEAK_RULES_OFF in peak/index.html), erhöhen nur RULES
-  var RULES = "4.63.337", RULES_PK = "4.63.328";
+  var RULES = "4.63.338", RULES_PK = "4.63.328";
   var rules = function (wo) { return wo === "peak" || wo === "pk" ? RULES_PK : RULES; };
   var lang = function () { var l = (root.HFH && root.HFH.LANG) || (root.document && root.document.documentElement.lang) || "en"; l = String(l).slice(0, 2); return LANGS.indexOf(l) < 0 ? "en" : l; };
   var t = function (k, v) { return T[k][LANGS.indexOf(lang())].replace(/\{(\w)\}/g, function (_, q) { return v[q]; }); };

@@ -197,7 +197,7 @@ HFH.COUNTERS = {receive: 'quick', quick: 'block', block: 'power', power: 'receiv
 //   rotateAll, sfBondNext, wsBondStay, m215201Left, yaEffOpp (with oppUlts), bbBondOne, pcInspStay, leR2Stay. Eleven second halves of memories:
 //   m235801Set, m221311Ult, m235902Str, m231201Tempo, m245101Two, m235003Pers, m235202Fire, m232707Low, m222606Wall, m215304Next,
 //   m225305Debuff. m241303Quick stays off, it is only in the game table. What each one says stands at its switch in HFH.defaultCC.
-HFH.CALIB = 64;
+HFH.CALIB = 65;
 HFH.RALLY_BREAK_OLD = 8.85; // the pause up to 4.63.317 (fast device, the PC of the old captures)
 HFH.calibCC = () => ({
   time: {touch: 1.24, skill: 0, ult: 0, rallyBreak: 10.6, breakSpread: 4, start: 5.5, oppBlock: true, lastDig: true},
@@ -403,7 +403,7 @@ HFH.defaultCC = () => ({
   stActor: true,              // 4.63.336: the player at the ball loses the 1 of every action on top of his own cost: 2 without a skill, 3 with one, 7 with an Ult
                               // (captures: 1,185 of 1,297, 767 of 812, 1,433 of 1,545; Japan 485 of 490, 194 of 212, 348 of 400); false: 1 / 2 / 6
   // 4.63.337 (the user's yes 01.01.2027, Club Contest only: HFH.PEAK_RULES_OFF names them all): 31 rules of the error search in 43 captured matches, ten more
-  // kept apart. Error per contact 5.79 -> 2.77 %, the ten 5.63 -> 3.59 %. Still off: shS2Ult and iwR2Start (each makes one of the ten much worse, reason open)
+  // kept apart. Error per contact 5.79 -> 2.77 %, the ten 5.63 -> 3.59 %. Still off: shS2Ult (makes one of the ten much worse, reason open)
   kuR2Rally: true,           // Kuroo (Fireworks Festival) R2: the mark ends with the rally, the first spike of a later rally gets nothing (0 of 16)
   kuR2Mark: true,            // Kuroo R2: once the mark is set, it no longer depends on his stamina when the spike comes
   blockDig: true,            // the opponent's failed dig after our block point costs our court players 1 stamina, like the one after a spike (112 of 113 block points have this contact)
@@ -434,7 +434,7 @@ HFH.defaultCC = () => ({
   shFillSet: true,           // Shirabu (Blazing Beach): a [FOCUSED SET] that fills the bar itself is no set in the awakening: no S3 / S4 awakening part, no exit after the spike (2 of 2, 30 of 30 exits belong to sets cast in a running awakening)
   boShortBonus: true,        // Bokuto (UR) S1's short awakening (4 touches) is made longer by his memory too (4 + 2, 3 of 3)
   kgS2Start: true,           // Koganegawa S2: its Team Morale comes at the start of the set, the awakening it fills already counts this set (3 of 3)
-  iwR2Start: false,           // Iwaizumi (School Festival) R2: its Team Morale comes at the start of his receive, before our block (the bar fills at the block, 7 of 7)
+  iwR2Start: true,            // 4.63.338: Iwaizumi (School Festival) R2: its Team Morale comes at the start of his receive, before our block (the bar fills at the block, 7 of 7)
   kgS3Round: true,           // Koganegawa S3: how many [Forged Iron Wall] the team has is read once at the start of a rally (1,777 of 1,777 buffs)
   kgR4Nc: true,              // Koganegawa R4: Strength/Spirit last 2 net crossings; the part per stack adds up, the part for block skills is not renewed while it runs
   oppSchool: '',              // school of the Club Contest opponent, '' = not named (rules oppSchoolSkills, oppQuickSchool)
@@ -495,6 +495,8 @@ HFH.defaultCC = () => ({
                               // boosted and does not use up one of the 8 touches. The same when the set or serve fills the bar itself. A block or
                               // attack that fills the bar awakens at once and is not boosted (as before). A serve as the last of the 8 touches is
                               // no longer boosted. Replay of 48 captured CC matches: fits 99 of 113 starts
+  awakenFirst: true,          // 4.63.338 (the user's yes 01.01.2027, Club Contest only, with iwR2Start: error per contact 2.93 -> 2.49 %): the first awakening of a match: when our block or attack fills the bar from the 4th net crossing of the rally on, it does
+                              // not start at once as it does otherwise (captures: 9 of 9 late, before the 4th crossing 1 of 8, later awakenings 2 of 42; the reason in the game is unknown)
   awakenTouchOnly: true,      // 4.63.314 (the user's yes 22.12.2026): a block that does not touch the ball does not use up one of the 8
                               // touches of the awakening (game: 126 of 126; a block with a touch counts, 86 of 90)
   exhNoPassive: true,         // 4.63.316 (the user's yes 22.12.2026): a card that starts a rally with 0 stamina triggers none of its skills that need
@@ -782,6 +784,8 @@ HFH.migrateCC = cc => {
   if (v < 63) for (const k of ['kjDomHalf', 'korS1Won', 'aoneMemLead', 'stActor', 'korS3Cd', 'korR2Own', 'freeTouch', 'koR4Free', 'fuAnyBlock', 'fuS3Team', 'fuS3Order', 'korS1Free', 'korS1Block', 'coachPaPct', 'coachPaBlock', 'leAceEach', 'm251101Own', 'schoolStart', 'oppSchoolSkills', 'hiS3Free', 'hiS3Exh', 'coachPaLead', 'exhNow', 'kmS3Exh', 'oppQuickSchool']) cc[k] = true;
   // CALIB 64 (4.63.337): 31 rules of the error search, Club Contest only (the user, 01.01.2027)
   if (v < 64) for (const k of ['kuR2Rally', 'kuR2Mark', 'blockDig', 'blockCarry', 'fgOwn', 'kgFiwStart', 'kgR4Nc', 'kgS3Round', 'seHeal', 'kgS2Start', 'shExitPre', 'boShortBonus', 'shFillSet', 'm215701Side', 'm212510Free', 'iriNow', 'oiTempoStart', 'leAceNc', 'oiLeadLate', 'kuS4Nc', 'kuR2Early', 'm231610Nc', 'kgR2Once', 'paHealFirst', 'iwR2All', 'suR2Free', 'paO4Once', 'yaS3End', 'kiR4Bond', 'tiredNow', 'leR2Both']) cc[k] = true;
+  // CALIB 65 (4.63.338): two rules about the start of the awakening, Club Contest only (the user, 01.01.2027)
+  if (v < 65) for (const k of ['iwR2Start', 'awakenFirst']) cc[k] = true;
   cc.calib = HFH.CALIB;
   return cc;
 };
@@ -1435,11 +1439,14 @@ if (((fr.p && fr.p.exh0) || p.exh0) && this.exhAus(a, p)) continue; }
     if (n > 0) { this.moraleGained = (this.moraleGained || 0) + n; if (this.permanentAwakening || this.awakening > 0) this.moraleAwake = (this.moraleAwake || 0) + n; }
     if (this.permanentAwakening || this.awakening > 0) return;
     this.morale += n;
-    if (this.morale >= (this.cc.awakening.at != null ? +this.cc.awakening.at : 120)) { if (this.cc.awakenWait !== false && this.awakenHold) { this.awakenReady = true; return; } this.awakenReady = false; this.morale = 0; this.awakenedOnce = true; /* Bokuto (UR)'s memory: +touches once its wearer stands or has stood on the court; it goes on after he is subbed out (the tester, 11.11.2026) */ this.awakening = this.cc.awakening.touches + this.awakenMore(); this.L('Team-Morale-Awakening!'); this.emit('awaken', {}); }
+    if (this.morale >= (this.cc.awakening.at != null ? +this.cc.awakening.at : 120)) { if (this.cc.awakenWait !== false && this.awakenHold) { this.awakenReady = true; return; } if (this.awakenTooLate()) { this.awakenReady = true; this.awakenHold = 'serve'; this.awLate = this.rally; return; } this.awakenReady = false; this.morale = 0; this.awakenedOnce = true; /* Bokuto (UR)'s memory: +touches once its wearer stands or has stood on the court; it goes on after he is subbed out (the tester, 11.11.2026) */ this.awakening = this.cc.awakening.touches + this.awakenMore(); this.L('Team-Morale-Awakening!'); this.emit('awaken', {}); }
   }
   // a forced exit (e.g. Shirabu BB's Focused Set) also ends a lasting awakening such as Bokuto (School Festival)'s; it is entered again from morale
   // extra touches of the awakening (memories)
   awakenMore() { return (this.awakenBonusTouches || 0) + (this.awakenBonusSrc || []).reduce((t, x) => t + (this.cc.memBench || x.p.onCourt || x.p.everOnCourt ? x.n : 0), 0); }
+  // rule awakenFirst: the first awakening of a match does not start any more when a receive, block or attack fills the bar from the 4th net crossing
+  // of the rally on; it waits for the next rally (there it also starts when the bar was lowered meanwhile, one capture). Sets and morale for a point are not meant
+  awakenTooLate() { return !!this.cc.awakenFirst && this.cc.awakenWait !== false && !this.awakenedOnce && (this.actType && this.awLate === this.rally || this.ncRally >= 4 && (this.actType === 'receive' || this.actType === 'block' || this.actType === 'spike')); }
   awakenRelease() { this.awakenHold = null; if (this.awakenReady) this.addMorale(0); }
   awakenBlockTouch(a) { if (a && a.awakeTouch) { a.awakeTouch = false; if (this.awakening > 0 && !this.permanentAwakening) { this.awakening--; if (this.awakening === 0) this.emit('awakenEnd', {}); } } }
   exitAwakening() { if (this.awakening > 0 || this.permanentAwakening) { this.awakening = 0; this.permanentAwakening = false; this.emit('awakenEnd', {}); } }
@@ -1478,8 +1485,8 @@ if (((fr.p && fr.p.exh0) || p.exh0) && this.exhAus(a, p)) continue; }
   }
   // ------------- the core action
   act(p, type, o) {
-    o = o || {}; this.actNo = (this.actNo || 0) + 1; const wasFull = !!this.awakenReady;
-    if (this.cc.awakenWait !== false && (type === 'set' || type === 'serve') && !this.isAwakened()) { const at = this.cc.awakening.at != null ? +this.cc.awakening.at : 120; if (this.awakenReady || this.morale + this.cc.awakening.gainTouch >= at) { this.awakenHold = null; this.morale = Math.max(this.morale, at); this.addMorale(0); this.awakenFree = true; this.awakenSelf = !wasFull; } }
+    o = o || {}; this.actNo = (this.actNo || 0) + 1; this.actType = type; const wasFull = !!this.awakenReady;
+    if (this.cc.awakenWait !== false && (type === 'set' || type === 'serve') && !this.isAwakened()) { const at = this.cc.awakening.at != null ? +this.cc.awakening.at : 120; if ((this.awakenReady || this.morale + this.cc.awakening.gainTouch >= at) && !(this.cc.awakenFirst && this.awLate === this.rally)) { this.awakenHold = null; this.morale = Math.max(this.morale, at); this.addMorale(0); this.awakenFree = true; this.awakenSelf = !wasFull; } }
     if (this.cc.awakenWait !== false && type === 'serve' && this.awakening === 1 && !this.permanentAwakening && !this.awakenFree) this.awakenPause = true;
     const sub = o.sub || (type === 'spike' ? p.spikeSub || 'power' : null);
     let skill = o.noSkill ? null : (o.skill || this.pickSkill(p, type, sub));
@@ -2165,6 +2172,7 @@ if (((fr.p && fr.p.exh0) || p.exh0) && this.exhAus(a, p)) continue; }
     this.finishRally(winner);
   }
   finishRally(winner) {
+    this.actType = null;   // rule awakenFirst: morale for the point belongs to no touch
     if (!winner) winner = this.ended ? null : 'us';
     if (winner === 'us') { this.points.us++; this.score += this.cc.pointBonus || 0; if (this.cc.awakenWait !== false) this.awakenHold = 'serve'; this.addMorale(this.cc.awakening.gainPoint); this.L(`Punkt für uns (${this.points.us}:${this.points.opp})`); this.emit('score', {scorer: this.lastScorer, action: this.lastScoreAction, blockers: this.lastScoreBlockers || null}); }
     else if (winner === 'opp') { this.points.opp++; this.awakenHold = null; this.addMorale(+this.cc.awakening.gainLose || 0); this.L(`Punkt für Gegner (${this.points.us}:${this.points.opp})`); this.emit('concede', {}); }

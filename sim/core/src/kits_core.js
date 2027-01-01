@@ -318,7 +318,8 @@ K[5502] = k => {
   };
   // registered after the Awareness stack of S3 above, so the Reflex of this receive counts the new stack like the game
   if (dr) k.on('skillStart', a => { if (a.skill === dr && sim.cc.iwS4Now) { iwPen(); iwBuffs(); } });
-  // rule iwR2Start: the Team Morale of R2 comes when his receive starts, still before our block touches the ball, so a full bar awakens at once
+  // rule iwR2Start: the Team Morale of R2 comes when his receive starts, so a full bar awakens at once and not at the next set. In the game his receive starts
+  // before our block touches the ball; the sim plays the block first, so that block is not boosted here. Giving it after the receive was measured and is worse
   if (dr && k.has('R2')) k.on('skillStart', a => { if (a.skill === dr && sim.cc.iwR2Start) { sim.awakenHold = null; sim.addMorale(P('R2', 2)); } });
   if (dr) dr.after = a => {
     if (!sim.cc.iwS4Now) iwPen();
