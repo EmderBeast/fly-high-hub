@@ -1648,14 +1648,18 @@
       "answer": "When Tanaka scores with a spike after he has used SUPER INNER CROSS in this set. The text sounds as if the Ultimate itself had to score, but a normal spike later in the set counts too. The bonus comes once per set.",
       "sure": "strong",
       "proof": "Recorded matches: 10 of 10 points with the Ultimate, 4 of 4 with a normal spike after it, 0 of 3 without the Ultimate before.",
-      "more": [],
-      "keys": "tanaka ryunosuke ssr r4 resonance iv resonance 4 super inner cross power attack 40 team bonus when trigger triggers score scores normal spike wann bekommt punkt resonanz",
+      "more": [
+        "First point: In the Club Contest simulator Tanaka (SSR) with R4 goes for his first point by himself if no point maker is chosen (since version 4.63.340, recorded matches: R4 in 20 of 24). The Peak simulator does not have this rule."
+      ],
+      "keys": "tanaka ryunosuke ssr r4 resonance iv resonance 4 super inner cross power attack 40 team bonus when trigger triggers score scores normal spike wann bekommt punkt resonanz first point maker by himself simulator peak rule regel ersten punkt punktmacher selbst",
       "ask": [
         "when does Tanaka SSR R4 trigger",
         "Tanaka SSR resonance 4 power attack 40%",
         "does Tanaka have to score with super inner cross for R4",
         "Tanaka R4 bonus normal spike",
-        "Wann gibt Tanaka SSR R4 die 40 % Power Attack?"
+        "Wann gibt Tanaka SSR R4 die 40 % Power Attack?",
+        "does the new tanaka r4 rule also count in the peak simulator",
+        "does Tanaka make the first point by himself in the simulator"
       ],
       "must": "SUPER INNER CROSS|Ultimate|Ult"
     },
