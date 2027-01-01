@@ -1,7 +1,7 @@
 {
- "_quelle": "In-App-Käufe von HAIKYU!! FLY HIGH (id6737688139) je Länder-App-Store, abgelesen am 22.12.2026. Nur Preise, die der Store zeigt, keine Umrechnung. Schlüssel = US-Preisstufe. Der Store zeigt je Land nur 10 Käufe, fehlende Stufen sind unbekannt.",
+ "_quelle": "In-App-Käufe von HAIKYU!! FLY HIGH (id6737688139) je Länder-App-Store, abgelesen am 22.12.2026. Nur Preise, die der Store zeigt, keine Umrechnung. Schlüssel = US-Preisstufe. Der Store zeigt je Land nur 10 Käufe, fehlende Stufen sind unbekannt. Ausnahme de: die Stufen 12.99, 19.99, 29.99 und 99.99 sind mit echten Store-Preisen in Deutschland ergänzt (01.01.2027).",
  "us": ["USD", {"0.99": 0.99, "4.99": 4.99, "9.99": 9.99, "12.99": 12.99, "14.99": 14.99, "49.99": 49.99}],
- "de": ["EUR", {"0.99": 1.09, "4.99": 5.49, "9.99": 10.99, "14.99": 15.99, "49.99": 54.99}],
+ "de": ["EUR", {"0.99": 1.09, "4.99": 5.49, "9.99": 10.99, "12.99": 13.99, "14.99": 15.99, "19.99": 20.99, "29.99": 31.99, "49.99": 54.99, "99.99": 109.99}],
  "at": ["EUR", {"0.99": 0.99, "4.99": 5.99, "9.99": 9.99, "14.99": 17.99, "49.99": 59.99}],
  "ch": ["CHF", {"0.99": 1, "4.99": 4, "9.99": 9, "12.99": 10, "14.99": 14, "49.99": 40}],
  "gb": ["GBP", {"0.99": 0.99, "4.99": 4.59, "9.99": 8.99, "14.99": 13.49, "49.99": 46.49}],
