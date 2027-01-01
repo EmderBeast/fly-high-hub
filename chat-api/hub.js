@@ -1212,7 +1212,8 @@ export function searchWiki(DATA, query, max = 5, now = new Date()) {
   res.sort((a, b) => b[0] - a[0]);
   const note = memo >= 0 ? null : versionNote(H, q);
   // "Akaashi's memory next to Bokuto School Festival", "with Korai Winter Sports": Diese Karte ist nur der Zusammenhang. "Bokuto beach vs school skills": beide Karten sind gefragt
-  const beside = (p) => new RegExp(`\\b(?:with|mit|next to|neben|beside|alongside|if i have|wenn ich)(?: (?:the|my|a|dem|der|meinem?))? (?:${p.who.join("|")})\\b`).test(q), swap = /\b(compar\w*|vergleich\w*|differen\w*|unterschied\w*|replac\w*|ersetz\w*|swap\w*|switch\w*|tausch\w*)\b/.test(q), also = note && several && !TEAMW.test(q) ? mine.filter((p) => swap || !beside(p)) : [];
+  const beside = (p) => new RegExp(`\\b(?:with|mit|next to|neben|beside|alongside|if i have|wenn ich)(?: (?:the|my|a|dem|der|meinem?))? (?:${p.who.join("|")})\\b`).test(q), swap = /\b(compar\w*|vergleich\w*|differen\w*|unterschied\w*|replac\w*|ersetz\w*|swap\w*|switch\w*|tausch\w*)\b/.test(q), noTeam = several && TEAMW.test(q) && res.length > 0 && !/-team$/.test(res[0][1].kind), // „best team Bokuto beach and Korai“, und kein Team hat beide: Dann bekommt jede der zwei Karten ihren Eintrag
+    also = note && several && (!TEAMW.test(q) || noTeam) ? mine.filter((p) => swap || noTeam || !beside(p)) : [];
   // Ein Team mit zwei Spielern ("team with Kuroo fireworks and Kenma"): die Teams bleiben vorn, wenn welche gefunden sind
   if ((note && !(several && mine.length && TEAMW.test(q) && res.length && /-team$/.test(res[0][1].kind))) || (twoOf && !several && !TEAMW.test(q))) {
     // die gemeinten Versionen (höchste Seltenheit) nach vorn, damit ihre Einträge sicher dabei sind. Eine zweite Karte, deren Fassung in der Frage steht, ebenso ("Aone Blazing Beach and then Lev")
@@ -1225,7 +1226,7 @@ export function searchWiki(DATA, query, max = 5, now = new Date()) {
   if (!res.length) return (note ? note.text + "\n\n" : "") + `Nothing found in the wiki for "${query}".`;
   // Im Vergleich gehört jedem einer der ersten beiden Plätze, höchstens eine Regel steht davor ("switch from Kuroo FF to Kuroo Flag", "should I pull Bokuto or Hinata"). Ohne das standen
   // dort oft die CC- und die Peak-Wertung derselben Karte
-  const side = ([, c]) => (c.title.startsWith("Checked rule: ") ? "" : twins.size > 1 ? (twins.has(baseTitle(c.title)) ? baseTitle(c.title) : "") : (duel || (also.length && !memVs && !TEAMW.test(q))) && c._who ? asked.filter((a) => c._who.includes(a)).join() : ""), at = res.findIndex((x) => side(x));
+  const side = ([, c]) => (c.title.startsWith("Checked rule: ") ? "" : twins.size > 1 ? (twins.has(baseTitle(c.title)) ? baseTitle(c.title) : "") : (duel || (also.length && !memVs && (!TEAMW.test(q) || noTeam))) && c._who ? asked.filter((a) => c._who.includes(a)).join() : ""), at = res.findIndex((x) => side(x));
   if (at >= 0 && at < 3 && res[at + 1] && side(res[at + 1]) === side(res[at])) { const l = res.filter((x) => side(x) && side(x) !== side(res[at])), x = l.find(([, c]) => isOne(baseTitle(c.title))) || l[0]; if (x) res.splice(at + 1, 0, ...res.splice(res.indexOf(x), 1)); }
   // Drei oder mehr Spieler, nur einige mit Fassung: Jeder bekommt zuerst einen Eintrag, sonst füllen die Einträge der ersten beiden alle Plätze
   if (also.length && asked.length > 2 && !first.has(res[0][1]) && !memVs && !TEAMW.test(q)) { const l = asked.map((a) => res.find((x) => side(x) === a && isOne(baseTitle(x[1].title)))).filter(Boolean).sort((a, b) => res.indexOf(a) - res.indexOf(b)); res.splice(0, res.length, ...l, ...res.filter((x) => !l.includes(x))); }
