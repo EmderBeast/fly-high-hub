@@ -93,8 +93,8 @@ function jobsOf(T, HFH) {
     const x = T.res[k], add = (id, team) => jobs.push({id: k + '|' + id, team: JSON.stringify(team), cc: x.cc});
     if (!COACH) add('perfect|' + x.modes.perfect.coach.id, x.modes.perfect); // nur das Team selbst, zum Vergleich mit den Substats
     else for (const m of Object.keys(MODES)) for (const co of T.coaches) { if (!k.startsWith('b_jp') && T.nurJp.includes(co)) continue; const t = JSON.parse(JSON.stringify(x.modes[m])); t.coach.id = co; add(m + '|' + co, t); }
-    // the substats, in the team as it was searched
-    const t0 = x.modes.perfect, rolls = {}, rOf = p => { const r = {}; for (const s of p.pot && p.pot.slots || []) for (const [q, n] of Object.entries(s && s.subs || {})) r[q] = (r[q] || 0) + (+n || 0); return r; };
+    // the substats, in the team as it was searched; a piece set without its six pieces only has the rolls of all six together (pot.rolls)
+    const t0 = x.modes.perfect, rolls = {}, rOf = p => { const r = {}; for (const s of p.pot && p.pot.slots || []) for (const [q, n] of Object.entries(s && s.subs || {})) r[q] = (r[q] || 0) + (+n || 0); if (!Object.keys(r).length) Object.assign(r, p.pot && p.pot.rolls); return r; };
     for (const p of members(t0)) for (const [q, n] of Object.entries(rOf(p))) rolls[q] = (rolls[q] || 0) + n;
     for (const q of Object.keys(rolls)) {
       const t = JSON.parse(JSON.stringify(t0));
