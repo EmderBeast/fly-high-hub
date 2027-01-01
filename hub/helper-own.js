@@ -96,14 +96,17 @@ window.HFHOwn = function (h) {
   const VIEW = { pixel: "Pixel", "3d": "3D" };
   const uniq = (list) => list.filter((x, i) => list.indexOf(x) === i);
 
+  const loader = () => `<label class="own"><span>${esc(tx(t5("Eigene Figur laden (ZIP)", "Load your own character (ZIP)", "Cargar tu personaje (ZIP)", "Charger ton personnage (ZIP)", "Carregar seu personagem (ZIP)")))}</span><input type="file" class="own-zip" accept=".zip"></label><p class="own-note" role="status">${esc(note)}</p>`;
+
   refresh().catch(() => {});
   return {
     load: () => refresh().catch(() => {}),
     clear() { looks = {}; wardrobe = null; document.getElementById("gdb")?.remove(); h.set({}); },
-    // oben in der Figurenauswahl: je Name eine Kachel
+    // oben in der Figurenauswahl: je Name eine Kachel; ist noch nichts geladen, steht hier gleich der Ladeknopf
+    // (außerhalb der <section>, damit die Suche ihn nie ausblendet)
     pick() {
       const ids = Object.keys(looks), names = uniq(ids.map((i) => looks[i].name));
-      if (!ids.length) return "";
+      if (!ids.length) return loader();
       return `<section class="own-sec"><h4>${esc(tx(t5("Nur für dich", "Only for you", "Solo para ti", "Rien que pour toi", "Só para você")))}</h4><div class="chars">${names.map((name) => {
         const id = ids.find((i) => looks[i].name === name), on = !!looks[h.cur()] && looks[h.cur()].name === name;
         return btn("extra", `<img alt="" src="${looks[id].url("head")}" width="56" height="56"><span>${esc(name)}</span>`, on ? "on" : "", ` data-id="${esc(id)}" data-q="${esc(name.toLowerCase())}" aria-pressed="${on}"`);
@@ -119,7 +122,7 @@ window.HFHOwn = function (h) {
           + seg(tx(t5("Ansicht", "View", "Vista", "Vue", "Visual")), same.filter((i) => looks[i].style === c.style).map((i) => [i, VIEW[looks[i].view], i === h.cur()]));
       }
       if (wardrobe) html += `<button type="button" class="own-wardrobe">${esc(tx(t5("👗 Garderobe", "👗 Wardrobe", "👗 Armario", "👗 Garde-robe", "👗 Guarda-roupa")))}</button>`;
-      return html + `<label class="own"><span>${esc(tx(t5("Eigene Figur laden (ZIP)", "Load your own character (ZIP)", "Cargar tu personaje (ZIP)", "Charger ton personnage (ZIP)", "Carregar seu personagem (ZIP)")))}</span><input type="file" class="own-zip" accept=".zip"></label><p class="own-note" role="status">${esc(note)}</p>`;
+      return html + loader();
     }
   };
 };

@@ -1,17 +1,21 @@
 /* Garderobe der privaten Extrafigur. hub/helper-own.js lädt diese Datei nur, wenn der Server für das Inhaberkonto eine Garderobe hat.
    Hier stehen KEINE Bilder, Namen oder Kleidungsstücke: alles kommt aus /api/priv/garderobe/ (teile.json und je Teil eine <id>.webp).
    teile.json: {name, w, h, stand:[x,y,breite,höhe], head:[x,y,kante], order:[Teile von hinten nach vorne], base:[Teile, die immer da sind],
-     slots:[{id, label, default, options:[{id, label, parts:[…]}]}], presets:[{label, pick:{slot:option}}]}
+     slots:[{id, label, default, options:[{id, label, parts:[…]}]}], presets:[{label, pick:{slot:option}}],
+     moods:{slot, idle, wave, talk, cheer, angry, point (je Anlass eine Option dieses Slots, z. B. ein Gesicht), sway:[Teile, die mitschwingen]}}
    Regeln: ein Slot zeigt immer genau eine Wahl, ohne eigene Wahl die Standardwahl (Grundkleidung). Lädt ein Teil einer Wahl nicht,
    gilt die Standardwahl; fehlt auch dort etwas oder ein festes Teil, wird gar nichts gezeichnet. So ist die Figur nie nur halb angezogen.
    Eine Wahl kann drop:[slot-ids] haben (diese Slots werden dabei nicht gezeichnet, z. B. ein Komplett-Outfit statt Ober- und
    Unterteil) und without:[Teile] (diese Teile fallen weg, z. B. ein Haarteil unter einer Mütze). Wer in einem ausgeblendeten Slot
    etwas wählt, legt die ausblendende Wahl ab.
    Ein Slot mit keep:true bleibt beim Wählen eines Komplettlooks, wie er ist.
+   moods macht aus der Wahl kurze Bildstreifen: Atmen, Hüpfer, Schritte und Schwingen sind Versatz, dazu zeigt sie je Anlass
+   der Hilfe-Figur die genannte Option (beim Warten z. B. kurz geschlossene Augen).
    Neue Kleidung = neues ZIP mit mehr Optionen, ohne Änderung hier. */
 window.HFHGarderobe = function (data, h) {
   "use strict";
   const { tx, t5, changed } = h;
+  const SWAY = Math.max(1, Math.round((data.h || 1536) / 300));   // so weit schwingen Haare und Jacke, in Bildpunkten der Teile
   const KEY = "hfh3in1:garderobe";   // hfh3in1: gleicht hub/account.js nicht ab, die Wahl gilt je Gerät
   const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
   const images = new Map();
@@ -31,11 +35,12 @@ window.HFHGarderobe = function (data, h) {
   const complete = async (parts) => (await Promise.all(parts.map(image))).every(Boolean);
 
   // die Figur in voller Größe, oder null
-  async function compose() {
+  async function compose(over, sway) {
+    const chosen = { ...pick, ...over };
     if (!(await complete(data.base))) return null;
     const worn = [];
     for (const slot of data.slots) {
-      let o = option(slot, pick[slot.id]);
+      let o = option(slot, chosen[slot.id]);
       if (!(await complete(o.parts))) { o = option(slot, slot.default); if (!(await complete(o.parts))) return null; }
       worn.push([slot, o]);
     }
@@ -44,7 +49,7 @@ window.HFHGarderobe = function (data, h) {
     for (const [, o] of worn) (o.without || []).forEach((p) => parts.delete(p));
     const c = document.createElement("canvas"); c.width = data.w; c.height = data.h;
     const g = c.getContext("2d");
-    for (const id of data.order) if (parts.has(id)) g.drawImage(await image(id), 0, 0);
+    for (const id of data.order) if (parts.has(id)) g.drawImage(await image(id), sway && sway.includes(id) ? SWAY : 0, 0);
     return c;
   }
   function cut(src, x, y, w, hh, outW, outH) {
@@ -54,12 +59,54 @@ window.HFHGarderobe = function (data, h) {
     g.drawImage(src, x, y, w, hh, (outW - w * s) / 2, outH - hh * s, w * s, hh * s);
     return c.toDataURL("image/png");
   }
-  // als Look für die Hilfe-Figur: ein Standbild, keine Bewegungsstreifen
+  // je Anlass: wie viele Bilder, wie viele Sekunden, welche davon zeigen die Stimmung
+  const hop = [0, -6, -10, -6, 0, -4, -6, -3];
+  const CLIPS = {
+    idle: { n: 12, s: 3.6, mood: (i) => i === 11, move: (i) => [0, i >= 3 && i < 9 ? -1 : 0], sway: (i) => i >= 6 },
+    walk: { n: 4, s: 0.6, move: (i) => [0, i % 2 ? -3 : 0], sway: (i) => i >= 2, own: true },
+    wave: { n: 8, s: 1.2, mood: () => true, move: (i) => [0, hop[i]], sway: (i) => i >= 4 },
+    talk: { n: 8, s: 2, mood: (i) => i % 2 === 1, move: (i) => [0, i % 4 === 1 ? -2 : 0], sway: (i) => i >= 4 },
+    cheer: { n: 8, s: 1.1, mood: () => true, move: (i) => [0, hop[i] * 1.6], sway: (i) => i % 4 >= 2 },
+    angry: { n: 8, s: 1, mood: () => true, move: (i) => [i < 6 ? (i % 2 ? 3 : -3) : 0, 0] },
+    point: { n: 4, s: 2.4, mood: () => true, move: (i) => [0, i === 1 ? -3 : 0] } };
+  // die Figur als Bildfolge nebeneinander, 160 x 240 je Bild
+  function strip(frame, clip) {
+    const c = document.createElement("canvas"); c.width = 160 * clip.n; c.height = 240;
+    const g = c.getContext("2d");
+    for (let i = 0; i < clip.n; i++) {
+      const [x, y] = clip.move(i);
+      g.save(); g.beginPath(); g.rect(160 * i, 0, 160, 240); g.clip();
+      g.drawImage(frame(!!(clip.mood && clip.mood(i)), !!(clip.sway && clip.sway(i))), 160 * i + x, y);
+      g.restore();
+    }
+    return c.toDataURL("image/webp", 0.92);
+  }
+  // als Look für die Hilfe-Figur: ein Standbild, mit moods dazu die Bildstreifen
   async function look() {
     const c = await compose(); if (!c) return null;
-    const stand = cut(c, ...data.stand, 160, 240), [x, y, s] = data.head, head = cut(c, x, y, s, s, 112, 112);
-    return { name: String(data.name), style: tx(t5("Garderobe", "Wardrobe", "Armario", "Garde-robe", "Guarda-roupa")), view: "pixel", anim: { w: 160 },
-      url: (n) => (n === "head" ? head : stand) };
+    const small = (src) => { const k = document.createElement("canvas"); k.width = 160; k.height = 240;
+      const g = k.getContext("2d"), [x, y, w, hh] = data.stand, s = Math.min(160 / w, 240 / hh);
+      g.imageSmoothingQuality = "high"; g.drawImage(src, x, y, w, hh, (160 - w * s) / 2, 240 - hh * s, w * s, hh * s); return k; };
+    const calm = small(c), stand = calm.toDataURL("image/png"), [x, y, s] = data.head, head = cut(c, x, y, s, s, 112, 112);
+    const anim = { w: 160 }, urls = { stand, head }, m = data.moods;
+    if (m) {
+      const made = new Map([["|false", calm]]);
+      const get = async (face, sway) => {
+        const key = (face || "") + "|" + sway;
+        if (!made.has(key)) { const v = await compose(face ? { [m.slot]: face } : {}, sway ? m.sway : null); made.set(key, v ? small(v) : calm); }
+        return made.get(key);
+      };
+      for (const name in CLIPS) {
+        const clip = CLIPS[name], face = m[name];
+        if (!face && !clip.own) continue;
+        const f = {};
+        for (const a of [false, true]) for (const b of [false, true]) f[a + "|" + b] = await get(a ? face : null, b);
+        urls[name] = strip((mood, sway) => f[(mood && !!face) + "|" + sway], clip);
+        anim[name] = [clip.n, clip.s];
+      }
+    }
+    return { name: String(data.name), style: tx(t5("Garderobe", "Wardrobe", "Armario", "Garde-robe", "Guarda-roupa")), view: "pixel", anim,
+      url: (n) => urls[n] || stand };
   }
 
   // ---------- Fenster ----------

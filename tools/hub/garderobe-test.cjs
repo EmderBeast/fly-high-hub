@@ -15,7 +15,7 @@ const check = (ok, what) => { if (!ok) { bad++; console.log('FAIL ' + what); } }
 const PARTS = { kopf: [0, '#ff0000'], shirt: [1, '#00ff00'], gold: [1, '#ffff00'], hose: [2, '#0000ff'], rock: [2, '#ff00ff'], jacke: [3, '#00ffff'], zopf: [4, '#ffff00'], bob: [4, '#ff00ff'], anzug: [1, '#ffffff'] };
 const O = (id, ...parts) => ({ id, label: id, parts });
 const mit = (o, extra) => Object.assign(o, extra);
-const DATA = { name: 'Test', w: 60, h: 110, stand: [0, 0, 60, 110], head: [0, 0, 15], order: Object.keys(PARTS), base: ['kopf'],
+const DATA = { moods: { slot: 'oben', idle: 'gold', talk: 'gold' }, name: 'Test', w: 60, h: 110, stand: [0, 0, 60, 110], head: [0, 0, 15], order: Object.keys(PARTS), base: ['kopf'],
   slots: [{ id: 'oben', label: 'Oben', default: 'shirt', options: [O('shirt', 'shirt'), O('gold', 'gold')] },
     { id: 'unten', label: 'Unten', default: 'hose', options: [O('hose', 'hose'), O('rock', 'rock')] },
     { id: 'jacke', label: 'Jacke', default: 'keine', options: [O('keine'), O('an', 'jacke')] },
@@ -33,7 +33,7 @@ const DATA = { name: 'Test', w: 60, h: 110, stand: [0, 0, 60, 110], head: [0, 0,
     const c = document.createElement('canvas'); c.width = 60; c.height = 110; const g = c.getContext('2d'); g.fillStyle = color; g.fillRect(0, row * 20, 60, 20); return c.toDataURL('image/webp', 1);
   }, [row, color])).split(',')[1], 'base64');
   await make.close();
-  async function run({ owner, broken = [], vp }) {
+  async function run({ owner, broken = [], vp, empty }) {
     const ctx = await browser.newContext({ viewport: vp || { width: 1200, height: 800 } }), page = await ctx.newPage(), errors = [], asked = [];
     page.on('pageerror', (e) => errors.push(e.message));
     await page.route('**/api/**', (r) => {
@@ -42,7 +42,7 @@ const DATA = { name: 'Test', w: 60, h: 110, stand: [0, 0, 60, 110], head: [0, 0,
       if (u.startsWith('/api/priv')) {
         asked.push(u);
         if (u === '/api/priv') return r.fulfill({ json: { looks: [] } });
-        if (u === '/api/priv/garderobe/teile.json') return r.fulfill({ json: DATA });
+        if (u === '/api/priv/garderobe/teile.json') return empty ? r.fulfill({ status: 404, body: '' }) : r.fulfill({ json: DATA });
         const id = u.split('/').pop().replace('.webp', '');
         return files[id] && !broken.includes(id) ? r.fulfill({ body: files[id], contentType: 'image/webp' }) : r.fulfill({ status: 404, body: '' });
       }
@@ -76,6 +76,14 @@ const DATA = { name: 'Test', w: 60, h: 110, stand: [0, 0, 60, 110], head: [0, 0,
     await page.click('#gdb .use');
     await page.waitForFunction(() => (document.querySelector('#hlp img').getAttribute('src') || '').startsWith('data:image/png'), null, { timeout: 5000 }).catch(() => check(false, at + 'Figur übernimmt die Wahl'));
     check(await page.evaluate(() => JSON.parse(localStorage.getItem('hfh3in1:garderobe')).frisur === 'bob'), at + 'Wahl gemerkt');
+    // die Bildfolge: 12 Bilder beim Warten, nur das letzte zeigt die Stimmung (gelb statt grün)
+    const idle = await page.waitForFunction(() => { const a = window.HFHHelper.anim.garderobe; return a && a.idle && (document.querySelector('#hlp .spr').style.backgroundImage.includes('data:image') && a.idle.join()); }, null, { timeout: 5000 }).then((h) => h.jsonValue()).catch(() => '');
+    check(idle === '12,3.6', at + 'Warten läuft als Bildfolge: ' + idle);
+    const frames = await page.evaluate(() => new Promise((ok) => { const u = document.querySelector('#hlp .spr').style.backgroundImage.slice(5, -2), i = new Image();
+      i.onload = () => { const c = document.createElement('canvas'); c.width = i.width; c.height = i.height; const g = c.getContext('2d'); g.drawImage(i, 0, 0);
+        const s = Math.min(160 / 60, 240 / 110), y = Math.round(240 - 110 * s + 30 * s);
+        ok([i.width, g.getImageData(80, y, 1, 1).data[0] > 127, g.getImageData(11 * 160 + 80, y, 1, 1).data[0] > 127].join()); }; i.src = u; }));
+    check(frames === '1920,false,true', at + 'Stimmung im letzten Bild: ' + frames);
     check(!errors.length, at + 'keine Fehler: ' + errors.join(' | '));
     await ctx.close();
   }
@@ -106,6 +114,33 @@ const DATA = { name: 'Test', w: 60, h: 110, stand: [0, 0, 60, 110], head: [0, 0,
     const { ctx, page } = await run({ owner: true, broken: ['rock', 'hose'] });
     await page.click('#hlpbox .own-wardrobe'); await page.waitForTimeout(600);
     check(await colors(page) === '- - - - -', 'ohne Unterteil wird nichts gezeichnet');
+    await ctx.close();
+  }
+  {
+    // nach dem Neuladen steht sofort die eigene Figur da, auch solange die Bilder noch nicht da sind; ohne Konto verschwindet das Bild
+    const { ctx, page } = await run({ owner: true });
+    await page.click('#hlpbox .own-wardrobe'); await page.click('#gdb .use');
+    await page.waitForFunction(() => (localStorage.getItem('hfh3in1:ownStand') || '').startsWith('data:image/'));
+    let frei; const halt = new Promise((ok) => { frei = ok; });
+    await page.route('**/api/priv/**', async (r) => { await halt; r.fulfill({ status: 404, body: '' }); });
+    await page.reload(); await page.waitForSelector('#hlpvor, #hlp', { state: 'attached' });
+    const bild = () => page.evaluate(() => { const v = document.querySelector('#hlpvor'), i = document.querySelector('#hlp img'); return v ? v.style.backgroundImage : i.getAttribute('src'); });
+    check((await bild()).includes('data:image/'), 'Standbild vor dem Laden: ' + (await bild()).slice(0, 60));
+    if (await page.$('#hlpvor')) { await page.click('#hlpvor'); await page.waitForSelector('#hlp', { state: 'attached' }); }
+    check(((await page.getAttribute('#hlp img', 'src')) || '').startsWith('data:image/'), 'keine fremde Figur, solange die eigene lädt');
+    frei();
+    await page.unroute('**/api/**'); await page.route('**/api/**', (r) => (new URL(r.request().url()).pathname === '/api/acct/me' ? r.fulfill({ json: { on: true, user: null } }) : r.fulfill({ status: 404, json: {} })));
+    await page.reload(); await page.waitForSelector('#hlpvor, #hlp', { state: 'attached' });
+    if (await page.$('#hlpvor')) await page.click('#hlpvor');
+    await page.waitForFunction(() => !localStorage.getItem('hfh3in1:ownStand'), null, { timeout: 15000 }).catch(() => check(false, 'abgemeldet: gemerktes Bild weg'));
+    await ctx.close();
+  }
+  {
+    // noch nichts geladen: der Ladeknopf steht schon in der Figurenauswahl und bleibt beim Suchen stehen
+    const { ctx, page } = await run({ owner: true, empty: true });
+    await page.click('#hlpbox [data-act="top"]'); await page.click('#hlpbox [data-act="pickchar"]');
+    await page.fill('#hlpbox .find', 'zzz');
+    check(await page.isVisible('#hlpbox .own-zip'), 'Ladeknopf in der Figurenauswahl');
     await ctx.close();
   }
   {
