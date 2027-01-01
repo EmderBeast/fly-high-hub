@@ -34,6 +34,9 @@ for (const c of entries(build())) {
     else { // eine Karte für alles („X: 9 to 12 % …“, „X loses only 2 % …“, „X does it as well“), oder niemand ersetzt sie
       const name = (part.match(/^(.*?)(?:: \d| loses only | does it as well| will do| do(?:es)?$)/) || [])[1];
       if (!/^nobody replaces/.test(part)) assert.ok(name, `${c.title}, ${mode}: nicht lesbar: „${part}“`);
+      // „X against Receive and Block, Y against Power will do, nothing is lost“: niemand verliert etwas, aber je Gegner eine andere Karte
+      const je = name && / against /.test(name) ? [...name.matchAll(/(\S.*?) against ((?:\w+(?:, | and ))*\w+)(?:, |$)/g)] : [];
+      if (je.length) { assert.equal(je.reduce((n, x) => n + x[2].split(/, | and /).length, 0), rows.length, `${c.title}, ${mode}: nicht jeder Gegner genannt`); for (const [, n, at] of je) check(at.split(/, | and /), n, "nothing lost"); continue; }
       check(rows.map((x) => x.at), name && name !== "any other card" ? name : "", (part.match(/\d+(?: to \d+)? (?:%|points)/) || ["nothing lost"])[0]);
     }
   }
