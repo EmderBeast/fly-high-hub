@@ -214,6 +214,7 @@ function worth(L, { srv, keys, own, t, again }) {
     return { k, b: baseOf(it, s), f: it.pts, h: Math.ceil(it.pts * (L.half || 0.5)), m: +(!mine || mine.has(k)), o: +again.has(k) };
   });
 }
+// Was Emder für diesen Eintrag schon von Hand vergeben hat (grant mit k, z. B. nach einem Video), gibt es nicht noch einmal ("already_yours").
 // Befehle am Ende jedes Zugs: gutschreiben, Meldung abschließen (sie wartet, solange ein Beleg offen ist und es noch keine Punkte gab),
 // Stand lesen. none = Grund, wenn kein Eintrag übrig war. Je Konto, Server und Eintrag gibt es nur eine Gutschrift (st_ledger_once).
 function finish(db, L, { sid, mh, srv, t, rows, approved, none, ask = rows }) {
@@ -222,7 +223,8 @@ function finish(db, L, { sid, mh, srv, t, rows, approved, none, ask = rows }) {
   const back = `CAST(substr(back, 9) AS INTEGER)`;   // aus "revoked:<Punkte>"
   return [
     db.prepare(`INSERT OR IGNORE INTO st_ledger (uid, srv, k, pts, t, src, mh, note, first)
-      SELECT uid, ?3, k, CASE WHEN ${back} > 0 THEN ${back} WHEN seen <= 0 THEN f ELSE h END, ?7, 'auto', ?2, '', seen <= 0 FROM (${WORTH}) WHERE m AND ${OPEN} RETURNING id, k, pts, first`).bind(...p(rows), t),
+      SELECT uid, ?3, k, CASE WHEN ${back} > 0 THEN ${back} WHEN seen <= 0 THEN f ELSE h END, ?7, 'auto', ?2, '', seen <= 0 FROM (${WORTH}) AS w WHERE m AND ${OPEN}
+      AND COALESCE((SELECT SUM(g.pts) FROM st_ledger g WHERE g.uid = w.uid AND g.k = w.k AND g.srv IN (?3, '') AND g.src = 'grant'), 0) <= 0 RETURNING id, k, pts, first`).bind(...p(rows), t),
     db.prepare(`UPDATE st_claims SET sid = ?1, srv = ?3, pts = ${pts}, state = CASE WHEN ${pts} > 0 OR NOT ${waits} THEN 1 ELSE 0 END,
       why = CASE WHEN ${pts} > 0 THEN 'ok' WHEN ${waits} THEN '${WAIT}' ELSE COALESCE(${REASON}, ?7) END WHERE mh = ?2`).bind(...p(rows), none),
     db.prepare(`SELECT (SELECT COUNT(*) FROM st_proofs WHERE sid = ?1 AND +st = 'p') AS open, (SELECT uid FROM st_claims WHERE mh = ?2) AS uid, ${REASON} AS why`).bind(...p(ask))
