@@ -12,12 +12,13 @@ const server = http.createServer((q, r) => {
 let bad = 0;
 const check = (ok, what) => { if (!ok) { bad++; console.log('FAIL ' + what); } };
 // je Teil ein Streifen in eigener Farbe an eigener Höhe
-const PARTS = { kopf: [0, '#ff0000'], shirt: [1, '#00ff00'], gold: [1, '#ffff00'], hose: [2, '#0000ff'], rock: [2, '#ff00ff'], jacke: [3, '#00ffff'] };
+const PARTS = { kopf: [0, '#ff0000'], shirt: [1, '#00ff00'], gold: [1, '#ffff00'], hose: [2, '#0000ff'], rock: [2, '#ff00ff'], jacke: [3, '#00ffff'], zopf: [4, '#ffff00'], bob: [4, '#ff00ff'] };
 const O = (id, ...parts) => ({ id, label: id, parts });
-const DATA = { name: 'Test', w: 60, h: 90, stand: [0, 0, 60, 90], head: [0, 0, 15], order: Object.keys(PARTS), base: ['kopf'],
+const DATA = { name: 'Test', w: 60, h: 110, stand: [0, 0, 60, 110], head: [0, 0, 15], order: Object.keys(PARTS), base: ['kopf'],
   slots: [{ id: 'oben', label: 'Oben', default: 'shirt', options: [O('shirt', 'shirt'), O('gold', 'gold')] },
     { id: 'unten', label: 'Unten', default: 'hose', options: [O('hose', 'hose'), O('rock', 'rock')] },
-    { id: 'jacke', label: 'Jacke', default: 'keine', options: [O('keine'), O('an', 'jacke')] }],
+    { id: 'jacke', label: 'Jacke', default: 'keine', options: [O('keine'), O('an', 'jacke')] },
+    { id: 'frisur', label: 'Frisur', default: 'zopf', keep: true, options: [O('zopf', 'zopf'), O('bob', 'bob')] }],
   presets: [{ label: 'Alles', pick: { oben: 'gold', unten: 'rock', jacke: 'an' } }, { label: 'Grund', pick: {} }] };
 (async () => {
   await new Promise((ok) => server.listen(0, ok));
@@ -26,7 +27,7 @@ const DATA = { name: 'Test', w: 60, h: 90, stand: [0, 0, 60, 90], head: [0, 0, 1
   const make = await browser.newPage();
   const files = {};
   for (const [id, [row, color]] of Object.entries(PARTS)) files[id] = Buffer.from((await make.evaluate(([row, color]) => {
-    const c = document.createElement('canvas'); c.width = 60; c.height = 90; const g = c.getContext('2d'); g.fillStyle = color; g.fillRect(0, row * 20, 60, 20); return c.toDataURL('image/webp', 1);
+    const c = document.createElement('canvas'); c.width = 60; c.height = 110; const g = c.getContext('2d'); g.fillStyle = color; g.fillRect(0, row * 20, 60, 20); return c.toDataURL('image/webp', 1);
   }, [row, color])).split(',')[1], 'base64');
   await make.close();
   async function run({ owner, broken = [], vp }) {
@@ -50,7 +51,7 @@ const DATA = { name: 'Test', w: 60, h: 90, stand: [0, 0, 60, 90], head: [0, 0, 1
     return { ctx, page, errors, asked };
   }
   const colors = (page) => page.evaluate(() => { const g = document.querySelector('#gdb canvas').getContext('2d');
-    return [0, 1, 2, 3].map((row) => { const d = g.getImageData(30, row * 20 + 10, 1, 1).data; return d[3] ? [0, 1, 2].map((i) => (d[i] > 127 ? 1 : 0)).join('') : '-'; }).join(' '); });
+    return [0, 1, 2, 3, 4].map((row) => { const d = g.getImageData(30, row * 20 + 10, 1, 1).data; return d[3] ? [0, 1, 2].map((i) => (d[i] > 127 ? 1 : 0)).join('') : '-'; }).join(' '); });
   const shows = async (page, want, what) => {
     await page.waitForFunction(() => document.querySelector('#gdb canvas'));
     let got = ''; for (let i = 0; i < 50 && got !== want; i++) { got = await colors(page); if (got !== want) await page.waitForTimeout(100); }
@@ -60,28 +61,31 @@ const DATA = { name: 'Test', w: 60, h: 90, stand: [0, 0, 60, 90], head: [0, 0, 1
   for (const vp of [{ width: 1200, height: 800 }, { width: 375, height: 740 }]) {
     const { ctx, page, errors } = await run({ owner: true, vp }), at = vp.width + 'px ';
     await page.click('#hlpbox .own-wardrobe');
-    await shows(page, '100 010 001 -', at + 'Grundwahl');
+    await shows(page, '100 010 001 - 110', at + 'Grundwahl');
     await page.click('#gdb [data-preset="0"]');
-    await shows(page, '100 110 101 011', at + 'Alles');
+    await shows(page, '100 110 101 011 110', at + 'Alles');
     await page.click('#gdb [data-slot="oben"][data-opt="shirt"]');
-    await shows(page, '100 010 101 011', at + 'einzeln umziehen');
+    await shows(page, '100 010 101 011 110', at + 'einzeln umziehen');
+    await page.click('#gdb [data-slot="frisur"][data-opt="bob"]');
+    await page.click('#gdb [data-preset="1"]');
+    await shows(page, '100 010 001 - 101', at + 'Komplettlook lässt die Frisur stehen');
     check(await page.evaluate(() => { const r = document.querySelector('#gdb > div').getBoundingClientRect(); return r.left >= 0 && r.right <= innerWidth && document.querySelector('#gdb > div').scrollWidth <= document.querySelector('#gdb > div').clientWidth + 1; }), at + 'Fenster passt');
     await page.click('#gdb .use');
     await page.waitForFunction(() => (document.querySelector('#hlp img').getAttribute('src') || '').startsWith('data:image/png'), null, { timeout: 5000 }).catch(() => check(false, at + 'Figur übernimmt die Wahl'));
-    check(await page.evaluate(() => JSON.parse(localStorage.getItem('hfh3in1:garderobe')).unten === 'rock'), at + 'Wahl gemerkt');
+    check(await page.evaluate(() => JSON.parse(localStorage.getItem('hfh3in1:garderobe')).frisur === 'bob'), at + 'Wahl gemerkt');
     check(!errors.length, at + 'keine Fehler: ' + errors.join(' | '));
     await ctx.close();
   }
   {
     const { ctx, page } = await run({ owner: true, broken: ['rock'] });
     await page.click('#hlpbox .own-wardrobe'); await page.click('#gdb [data-preset="0"]');
-    await shows(page, '100 110 001 011', 'Rock lädt nicht: Hose bleibt an');
+    await shows(page, '100 110 001 011 110', 'Rock lädt nicht: Hose bleibt an');
     await ctx.close();
   }
   {
     const { ctx, page } = await run({ owner: true, broken: ['rock', 'hose'] });
     await page.click('#hlpbox .own-wardrobe'); await page.waitForTimeout(600);
-    check(await colors(page) === '- - - -', 'ohne Unterteil wird nichts gezeichnet');
+    check(await colors(page) === '- - - - -', 'ohne Unterteil wird nichts gezeichnet');
     await ctx.close();
   }
   {

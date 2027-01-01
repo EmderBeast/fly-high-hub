@@ -4,6 +4,7 @@
      slots:[{id, label, default, options:[{id, label, parts:[…]}]}], presets:[{label, pick:{slot:option}}]}
    Regeln: ein Slot zeigt immer genau eine Wahl, ohne eigene Wahl die Standardwahl (Grundkleidung). Lädt ein Teil einer Wahl nicht,
    gilt die Standardwahl; fehlt auch dort etwas oder ein festes Teil, wird gar nichts gezeichnet. So ist die Figur nie nur halb angezogen.
+   Ein Slot mit keep:true bleibt beim Wählen eines Komplettlooks, wie er ist.
    Neue Kleidung = neues ZIP mit mehr Optionen, ohne Änderung hier. */
 window.HFHGarderobe = function (data, h) {
   "use strict";
@@ -91,7 +92,10 @@ window.HFHGarderobe = function (data, h) {
       if (!t) { if (e.target === box) close(); return; }
       if (t.classList.contains("shut")) return close();
       if (t.classList.contains("use")) { close(); return void changed(true); }
-      if (t.dataset.preset !== undefined) pick = { ...data.presets[+t.dataset.preset].pick };
+      if (t.dataset.preset !== undefined) {   // ein Komplettlook lässt Slots mit keep (z. B. Frisur) stehen
+        const kept = data.slots.filter((s) => s.keep && pick[s.id]).map((s) => [s.id, pick[s.id]]);
+        pick = { ...Object.fromEntries(kept), ...data.presets[+t.dataset.preset].pick };
+      }
       else pick[t.dataset.slot] = t.dataset.opt;
       store();
     });
