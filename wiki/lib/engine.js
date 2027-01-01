@@ -1260,7 +1260,7 @@ if (((fr.p && fr.p.exh0) || p.exh0) && this.exhAus(a, p)) continue; }
   statOf(p, stat) {
     const m = this.modsFor(p, stat);
     let pct = m.pct;
-    if (this.isAwakened() && !this.awRecvLate() && (p.onCourt || !this.awakenPctOverride)) pct += this.awakenPctOverride != null ? this.awakenPctOverride : this.cc.awakening.statPct;
+    if (this.isAwakened() && (p.onCourt || !this.awakenPctOverride)) pct += this.awakenPctOverride != null ? this.awakenPctOverride : this.cc.awakening.statPct;
     const S = this.cc.stamina;
     // "Exhausted" below exh (rules without exh: only at 0, up to 4.46), "Fatigue" below low
     const exh = S.exh != null ? +S.exh : 0;
@@ -1292,7 +1292,7 @@ if (((fr.p && fr.p.exh0) || p.exh0) && this.exhAus(a, p)) continue; }
     }
     const out = {stat, items, base: sec ? (p.secBase[stat] || 0) : p.base[stat], value: sec ? this.secOf(p, stat) : this.statOf(p, stat)};
     if (!sec) {
-      if (this.isAwakened() && !this.awRecvLate() && (p.onCourt || !this.awakenPctOverride)) out.awaken = this.awakenPctOverride != null ? this.awakenPctOverride : this.cc.awakening.statPct;
+      if (this.isAwakened() && (p.onCourt || !this.awakenPctOverride)) out.awaken = this.awakenPctOverride != null ? this.awakenPctOverride : this.cc.awakening.statPct;
       // 4.63.313: the same level as statOf counts with (up to 4.63.312 the explanation only named the malus with the old rule sticky)
       const S = this.cc.stamina, exh = S.exh != null ? +S.exh : 0;
       const pS = p.tiredAt != null ? p.tiredAt : p.stamina; let lvl = (exh > 0 ? pS < exh : pS <= 0) ? 2 : pS < S.low ? 1 : 0;
@@ -1324,7 +1324,8 @@ if (((fr.p && fr.p.exh0) || p.exh0) && this.exhAus(a, p)) continue; }
   }
   // rule awBlockRec: the receive after the block that started the awakening (awNew: net crossings at that start)
   awRecvLate() { return this.actType === 'receive' && this.awNew === this.ncTotal && !!this.cc.awBlockRec; }
-  isAwakened() { return this.permanentAwakening || (this.awakening > 0 && !this.awakenPause); }
+  isAwakened() { return !this.awRecvLate() && this.awakeNow(); }
+  awakeNow() { return this.permanentAwakening || (this.awakening > 0 && !this.awakenPause); }
 
   // ------------- buffs
   addBuff(p, key, stat, val, o) {
@@ -1927,11 +1928,14 @@ if (((fr.p && fr.p.exh0) || p.exh0) && this.exhAus(a, p)) continue; }
   }
   planOpening() { return this.points.us === 0 && this.points.opp === 1 && this.rally === 2; }
   planTouches() { return this.spikesThisRally + (this.planBacks || 0); }
-  // rule taR4Auto: the point maker of the team, or Tanaka (SSR) with R4 when none is chosen (Club Contest only)
+  // rule taR4Auto: like a chosen point maker he comes before the planned spikes (T.opening, attackRest). The point maker of the team, or Tanaka (SSR) with R4 when none is chosen (Club Contest only)
   autoFin() { if (+this.team.finisher || this.other || !this.cc.taR4Auto) return false; const p = this.byId[1105]; return !!(p && p.R >= 4); }
+  // rule taR4Stay: his replacement comes in later, so a planned substitution that takes that player out waits for him
+  taWaits(s) { const t = this.cc.taR4Stay && !this.spikePlanId() && this.autoFin() && (this.team.subs || []).find(x => +x.out === 1105 && x.afterRally > 0); return !!t && +t.in === +s.out && s.afterRally >= t.afterRally; }
   planSubDue(s) {
     if (!s || this.subsDone.has(s)) return false;
     if (this.cc.taR4Stay && +s.out === 1105 && s.afterRally > 0 && !this.spikePlanId() && this.autoFin()) return this.rally >= s.afterRally && !!this.finisherScored;
+    if (s.afterRally > 0 && this.taWaits(s)) { const q = this.byId[+s.out]; return this.rally >= s.afterRally && !!(q && q.onCourt); }
     const id = this.spikePlanId();
     if (id && +s.out === id && s.afterRally > 0) {
       if (this.rally < Math.max(2, s.afterRally)) return false;
@@ -2223,7 +2227,7 @@ if (((fr.p && fr.p.exh0) || p.exh0) && this.exhAus(a, p)) continue; }
     if (!winner) winner = this.ended ? null : 'us';
     const full0 = !!this.awakenReady;
     if (winner === 'us') { this.points.us++; this.score += this.cc.pointBonus || 0; if (this.cc.awakenWait !== false) this.awakenHold = 'serve'; this.addMorale(this.cc.awakening.gainPoint); this.lentBack(full0); this.L(`Punkt für uns (${this.points.us}:${this.points.opp})`); this.emit('score', {scorer: this.lastScorer, action: this.lastScoreAction, blockers: this.lastScoreBlockers || null}); }
-    else if (winner === 'opp') { this.points.opp++; const lent = !!this.cc.iwR2Point && !this.isAwakened() && this.players.some(p => p.st.iwR2back); this.awakenHold = lent ? 'serve' : null; this.addMorale(+this.cc.awakening.gainLose || 0); if (lent) { this.lentBack(full0); this.awakenRelease(); } this.L(`Punkt für Gegner (${this.points.us}:${this.points.opp})`); this.emit('concede', {}); }
+    else if (winner === 'opp') { this.points.opp++; const lent = !!this.cc.iwR2Point && !this.isAwakened() && this.players.some(p => p.st.iwR2back); this.awakenHold = lent ? 'serve' : null; this.addMorale(+this.cc.awakening.gainLose || 0); if (lent) { this.lentBack(full0); if (full0) this.morale = Math.max(this.morale, this.cc.awakening.at != null ? +this.cc.awakening.at : 120); this.awakenRelease(); } this.L(`Punkt für Gegner (${this.points.us}:${this.points.opp})`); this.emit('concede', {}); }
     this.bossUlts();
     this.emit('turnEnd', {rally: this.rally, winner});
     this.tick('turn');
