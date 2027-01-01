@@ -48,7 +48,7 @@ HFH.applyMemory = function (p, sim) {
   for (const [st, v] of Object.entries(HFH.memStats(m, mc.level, null, mc.unbroken))) sim.addBuff(p, 'mem:base:' + st, st, v, {mode: 'flat'});
   if (m.pos !== p.role) { p.memNote = 'Position passt nicht – nur Grundwerte'; return; }
   const P = i => pv(m.params[i], lv);
-  const custom = HFH.MEMS[m.id];
+  const custom = HFH.MEMS[m.id] || (sim.cc['m' + m.id] && (HFH.MEMS_SR || {})[m.id]);   // SR memories: each with its own switch (proposal, off)
   if (custom) { p.memKind = 'full'; custom(HFH.kitApi(p, sim), P); return; }
   p.memKind = 'generic';
   const clauses = m.desc.replace(/\\n/g, ';').split(/;|\. /);
@@ -162,7 +162,7 @@ HFH.potSet = function (p, sim, s, n) {
   if (n < 4) return;
   switch (s) {
     case 'Precise Serve': on('preAction', a => { if (me(a) && a.type === 'serve') a.techAdd = (a.techAdd || 0) + 15, sim.addBuff(p, 'ps4', 'AtkTech', 15, {dur: {touch: 1}}); }); break;
-    case 'Precise Set': on('preAction', a => { if (me(a) && a.type === 'set') a.bonus.push({ref: 'Set', pct: 15}); }); break;
+    case 'Precise Set': on('preAction', a => { if (me(a) && (a.type === 'set' || (sim.cc.psDump && a.type === 'dump'))) a.bonus.push({ref: 'Set', pct: 15}); }); break;
     case 'Power Vibe': sim.addBuff(p, 'pv4', 'Awareness', 15); on('preAction', a => { if (me(a) && HFH.isPower(a)) (a.critStr = (a.critStr || 0) + 10); }); break;
     case 'Power Rise': on('preAction', a => { if (me(a) && HFH.isPower(a)) sim.addBuff(p, 'pr4', 'AtkTech', 10, {dur: {nc: 1}}); }); on('score', e => { if (e.scorer === p && e.action && HFH.isPower(e.action)) sim.heal(p, 5, 'Power Rise'); }); break;
     case 'Rapid Quick Attack': on('action', a => { if (me(a) && HFH.isQuick(a)) sim.addBuff(p, 'rq4', 'Quick', 5, {max: 5}); }); break;

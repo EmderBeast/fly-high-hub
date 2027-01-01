@@ -547,7 +547,7 @@ K[5902] = k => {
   k.on('turnStart', () => { serveSkillBy = null; });
   k.on('preAction', a => {
     if (!p.onCourt) return;
-    if (a.type === 'set') a.bonus.push({ref: 'Set', pct: P('S1', 1)});
+    if (a.type === 'set' || (sim.cc.kjDump && a.type === 'dump')) a.bonus.push({ref: 'Set', pct: P('S1', 1)});   // rule kjDump: setter dumps too (captures: 7 of 7 of Koganegawa's)
     // at 0 stamina S3 does not go off (exhNow): no critical, and the stacks stay
     const s3Off = (sim.cc.exhNow || sim.cc.kjDomHalf) && sim.exhAus({from: {kind: 'kit', p}, src: 'S3'}, a.actor, true);
     if (a.type === 'set' && a.isSkill && !s3Off && sim.stacks(a.actor, DOM) > 0) { a.forceCrit = true; a.extra.kjClear = true; }

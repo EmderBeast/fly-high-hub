@@ -232,6 +232,8 @@ K[2701] = k => {
   // rule freeForm8 (4.63.334): received free balls count too (310 of 310)
   const kitaRec = a => {
     if (a.type !== 'receive' || a.crit || !(a.actor === p || k.has('R2'))) return;
+    // rule kiFreeCrit: a free ball can be received critically too and then gives no stack (0 of 35, without crit 82 of 82); Kita himself never crits (0 of 4)
+    if (sim.cc.kiFreeCrit && a.free && a.actor !== p && (a.freeCrit == null ? (a.freeCrit = sim.freeCrit(a.actor)) : a.freeCrit)) return;
     k.self(RA, 'Receive', P('S3', 3), {max: P('S3', 4), add: P('S3', 2)});
     if (sim.stacks(p, RA) < P('S3', 5)) return;
     useStacks(sim, p, RA, P('S3', 6));
@@ -251,14 +253,21 @@ K[2704] = k => {
   const SW = 'aranSW';
   const gain = n => { if (n > 0) k.self(SW, 'AtkTech', P('S1', 3), {max: 999, add: n}); };
   // S1: count the stamina he loses (touches, skill costs, S3)
-  let used = 0; const drain0 = sim.drain.bind(sim);
-  sim.drain = (q, n) => { const b = q.stamina; drain0(q, n); if (q !== p) return; used += b - q.stamina; const st = Math.floor(used / P('S1', 1)); if (st > 0) { used -= st * P('S1', 1); gain(st * P('S1', 2)); } };
+  // rule arS1Cost: the cost of his own touch is paid in the frame of the announcement, so its stacks count for the power of that very touch.
+  // pre = what was counted ahead and comes off the real costs later
+  let used = 0, pre = 0; const drain0 = sim.drain.bind(sim);
+  sim.drain = (q, n) => { const b = q.stamina; drain0(q, n); if (q !== p) return; let l = b - q.stamina; const v = Math.min(pre, l); pre -= v; l -= v; used += l; const st = Math.floor(used / P('S1', 1)); if (st > 0) { used -= st * P('S1', 1); gain(st * P('S1', 2)); } };
   k.on('turnEnd', () => { const n = sim.stacks(p, SW); if (!n) return; sim.removeBuff(p, SW); sim.heal(p, Math.floor(n / P('S1', 4)) * P('S1', 5), 'Aran S1'); });
   // S2: opponent receivers' Receive down (no score effect)
   const ps = k.sk('S2'); if (ps) ps.after = () => sim.oppDebuff('back', 'aranS2', P('S2', 3));
   k.self('aranS3p', 'Power', P('S3', 1)); k.self('aranS3s', 'Serve', P('S3', 2));
   // S3: "consumes {3}% Stamina" read as that share of his current stamina, paid when the spike starts
   k.on('preAction', a => { if (a.actor === p && isPower(a)) { sim.drain(p, p.stamina * P('S3', 3) / 100); a.bonus.push({ref: 'Power', pct: P('S3', 4)}); } });
+  k.on('preAction', a => {
+    if (!sim.cc.arS1Cost || a.actor !== p) return;
+    pre = Math.min(Math.max(0, p.stamina), sim.touchTotal(a.type, a.skill)); used += pre;
+    const st = Math.floor(used / P('S1', 1)); if (st > 0) { used -= st * P('S1', 1); gain(st * P('S1', 2)); }
+  });
   if (k.has('R2')) k.on('turnStart', () => { if (p.onCourt) gain(P('R2', 0)); });
   if (k.has('R4')) {
     let n = 0;

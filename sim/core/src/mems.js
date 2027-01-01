@@ -103,7 +103,7 @@ M[235102] = (k, P) => { k.self('m1', 'Basic', P(0)); k.on('action', a => { if (m
 M[235202] = (k, P) => { k.self('m1', 'Set', P(0)); k.aura({stat: 'Awareness', val: P(1), who: q => q === k.p && k.sim.isAwakened()}); };
 M[235205] = (k, P) => { k.self('m1', 'Set', P(0)); k.on('preAction', a => { if (k.p.onCourt && !k.sim.isAwakened()) k.buff(a.actor, 'mShirabuBB', 'Strength', P(1), {dur: {nc: P(2)}, stackless: true}); }); };
 M[235402] = (k, P) => { k.self('m1', 'Block', P(0)); k.on('blockEnd', e => { if (e.multi >= 2 && e.blockers.includes(k.p)) k.self('m2', 'Set', P(1), {max: P(2)}); }); k.on('action', a => { if (a.type === 'serve' && k.p.onCourt) for (const q of k.sim.frontRow()) k.buff(q, 'mKoga', 'DefTech', P(3), {dur: {turn: P(4)}, stackless: true}); }); };
-M[235501] = (k, P) => { k.self('m1', 'Set', P(0)); k.on('turnStart', () => { if ((k.sim.attackTempo || 0) > P(1)) k.self('m2', 'Offense', P(2), {dur: {turn: P(3)}, stackless: true}); }); };
+M[235501] = (k, P) => { k.self('m1', 'Set', P(0)); k.on('turnStart', () => { if ((k.sim.attackTempo || 0) > P(1)) k.self('m2', k.sim.cc.m235501Sec ? ['Offense', 'Awareness', 'Strength', 'AtkTech'] : 'Offense', P(2), {dur: {turn: P(3)}, stackless: true}); }); };
 M[235602] = (k, P) => { k.self('m1', 'Set', P(0)); k.on('turnStart', () => { for (const q of k.sim.court()) { const aw = q.sec('Awareness'); if (aw <= P(1)) k.buff(q, 'mAtsu1', 'Basic', P(2), {dur: {turn: 1}, stackless: true}); if (aw <= P(3)) k.buff(q, 'mAtsu2', 'PowerQuick', P(4), {dur: {turn: 1}, stackless: true}); } }); };
 M[235801] = (k, P) => { k.self('m1', 'Set', P(0)); };
 M[235902] = (k, P) => { k.on('preAction', a => { if (me(k, a) && a.type === 'set') a.techAdd = (a.techAdd || 0) + P(0); }); };
@@ -222,4 +222,13 @@ half(225305, 'm225305Debuff', (k, P, sim) => {
   k.on('turnStart', () => { if (sim.hasDebuff(k.p)) k.self('m1', 'Block', P(0), {replace: true}); });
   k.on('debuffLost', e => { if (e.p === k.p) k.self('m2', 'Quick', P(1), {max: P(2), add: e.m}); });
 });
+
+// ---------------- SR memories with a condition, so far read only from their text without it. Each has its own rule m<id> (cc), all seen in captures.
+const SR = HFH.MEMS_SR = {};
+const nextSpike = (k, pct) => { let on = false; return {set() { on = true; }, init() { k.on('preAction', a => { if (on && isSpike(a) && k.sim.players.includes(a.actor)) { on = false; a.bonus.push({ref: a.stat, pct}); } }); k.on('turnStart', () => { on = false; }); }}; };
+SR[210004] = (k, P) => { k.self('m1', 'Awareness', P(0)); k.on('action', a => { if (me(k, a) && a.crit) k.self('m2', 'Strength', P(1), {max: P(2)}); }); };
+SR[230002] = (k, P) => { k.self('m1', 'Serve', P(0)); if (k.p.specialty.includes('quick')) k.self('m2', 'Serve', P(1)); };
+SR[240004] = (k, P) => { const n = nextSpike(k, P(0)); n.init(); k.on('receiveEnd', e => { if (me(k, e.a) && e.quality !== 'BAD') n.set(); }); };
+SR[250002] = (k, P) => { k.self('m1', 'Serve', P(0)); k.on('preAction', a => { if (me(k, a) && a.type === 'serve') (a.critBonus = a.critBonus || []).push({ref: 'Serve', pct: P(1)}); }); };
+SR[250004] = (k, P) => { const n = nextSpike(k, P(0)); n.init(); k.on('receiveEnd', e => { if (me(k, e.a)) n.set(); }); };
 })(typeof window !== 'undefined' ? window : globalThis);

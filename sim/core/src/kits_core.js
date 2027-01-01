@@ -231,10 +231,11 @@ K[5501] = k => {
   const insp = q => q.onCourt && q.st.inspired && !(sim.cc.exhNoPassive && p.exh0);
   k.aura({stat: 'Awareness', val: P('S1', 2), who: insp}); k.aura({stat: 'Reflex', val: P('S1', 3), who: insp}); k.aura({stat: 'Basic', val: P('S1', 4), who: insp});
   k.aura({stat: 'Awareness', val: () => Math.min(P('S1', 7), sim.attackTempo) * P('S1', 6), who: q => q.onCourt});
+  // rule tsNoTempo: Tsukishima's (FF) spike Ult gives no stack, every other Ult does (4 matches, 8 of 8 counts)
   k.on('action', a => {
     sim.oiLeadNew = 0;
     if (!sim.cc.oiTempoStart && insp(a.actor)) gainTempo(P('S1', 5));
-    if (sim.cc.oiTempoStart !== 2 && p.onCourt && a.isUlt) gainTempo(P('S1', 8));
+    if (sim.cc.oiTempoStart !== 2 && p.onCourt && a.isUlt && !(sim.cc.tsNoTempo && a.actor.id === 5301 && a.type === 'spike')) gainTempo(P('S1', 8));
     // R2 "when your side's players perform exceptionally, Synchronized Pass's cooldown decreases by 1 net crossing". Rule oiR2:
     // 'act' = every critical action of a teammate (up to 4.63.194), 'nc' = at most once per net crossing (TEST)
     if (k.has('R2') && a.crit && a.actor !== p) { const sp = k.sk('S4'); const mode = sim.cc.oiR2 || 'act';
@@ -244,6 +245,7 @@ K[5501] = k => {
   sim.leading = 0;
   const leadAw = [0, P('S3', 7), P('S3', 7) + P('S3', 9), P('S3', 7) + P('S3', 9) + P('S3', 11), P('S3', 7) + P('S3', 9) + P('S3', 11) + P('S3', 13)];
   k.aura({stat: 'Awareness', val: () => leadAw[Math.min(4, sim.leading)], who: q => true});
+  sim.oiAware = () => leadAw[Math.min(4, sim.leading)] + Math.min(P('S1', 7), sim.attackTempo) * P('S1', 6);   // for Osamu WB S1 (rule omS1Enter)
   k.aura({stat: 'Strength', val: () => Math.min(P('S3', 15), sim.leading * P('S3', 14)), who: q => q === p});
   // rule oiTempoStart: the touch of an [Inspired] player gives its stack when it starts, so his own spike already counts it
   k.on('preAction', a => { if (sim.cc.oiTempoStart && a.actor && sim.players.includes(a.actor)) { if (insp(a.actor)) gainTempo(P('S1', 5)); if (sim.cc.oiTempoStart === 2 && p.onCourt && a.isUlt) gainTempo(P('S1', 8)); } });

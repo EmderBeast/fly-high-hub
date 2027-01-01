@@ -289,6 +289,8 @@ K[5301] = k => {
     for (const q of sim.players) k.buff(q, 'tsS1t', ['AtkTech', 'DefTech'], P('S1', 2), {dur: {turn: P('S1', 3)}, stackless: true});
   };
   k.on('action', s1);
+  // rule tsS1Start: the check runs at the start of every touch too, so it is already there for the serve (53011114 in the frame of the serve)
+  k.on('actBegin', () => { if (sim.cc.tsS1Start) s1(); });
   // a debuff the set skill itself puts on the opponent before the set (Oikawa SF S4) already counts for that set (53011114, same frame)
   k.on('skillStart', a => { if (a.type === 'set' && sim.cc.oiDebuffPre !== false) s1(); });
   k.on('action', a => {
@@ -305,7 +307,9 @@ K[5301] = k => {
     else { if (tw) sim.addCdMod(tw, -P('S3', 7), 'Rational'); k.self('tsS3b', 'Block', P('S3', 9)); if (k.has('R2')) { k.self('tsR2a', 'DefTech', P('R2', 2)); k.self('tsR2b', 'AtkTech', P('R2', 3)); } }
   });
   if (bs) bs.before = a => { if (mode === 'atk') a.bonus.push({ref: 'Block', pct: -P('S3', 2)}); };
-  if (tw) tw.before = a => { if (mode === 'def') a.bonus.push({ref: 'Quick', pct: -P('S3', 8)}); if (sim.oppHasDebuff('any')) a.bonus.push({ref: 'Quick', pct: P('S4', 2)}); };
+  // rule tsDefFull: the [Defense] state does not take the 100 % off his [TOWERING SPIKE] (captures: 18 of 18 attacks without it;
+  // the table has the cut, 53013231, but asks for TouchBallSkillUnique, and this buff never shows up in the captures)
+  if (tw) tw.before = a => { if (mode === 'def' && !sim.cc.tsDefFull) a.bonus.push({ref: 'Quick', pct: -P('S3', 8)}); if (sim.oppHasDebuff('any')) a.bonus.push({ref: 'Quick', pct: P('S4', 2)}); };
   k.on('preAction', a => {
     if (a.actor !== p) return;
     if (mode === 'atk' && isQuick(a)) k.self('tsS3aw', 'Awareness', Math.min(P('S3', 5), P('S3', 4) / 100 * p.sec('Reflex')), {dur: {nc: P('S3', 6)}, replace: true});
