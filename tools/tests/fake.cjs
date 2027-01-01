@@ -22,8 +22,9 @@ const buffOf = (x) => { const [id, p, t, n] = who(x); return B(1, cat(p === "T" 
 // ready/expired = Ultimate wird bereit / verfällt, ohne Einsatz
 // Für "bleibt der Effekt nach dem Wechsel?": round = Ballwechsel (Satz 1), idx = frame_index, setup = player_ids auf dem Feld
 // beim Aufstellungsbild (alle anderen tragen clear_curve), subs = [[raus, rein]], Buffs mit Zähler als [id, player_id, 0, n]
-const frame = ({ court = [], cast = [], buffs = [], failed = [], cd = [], hits = [], spikes = [], ready = [], expired = [], round, idx, setup, subs = [] }) => cat(
-  idx ? V(1, idx) : [], round ? cat(V(8, 1), V(9, round)) : [],
+// score = [Heim, Gast] (Stand im Paket, für den angehaltenen Timer)
+const frame = ({ score, court = [], cast = [], buffs = [], failed = [], cd = [], hits = [], spikes = [], ready = [], expired = [], round, idx, setup, subs = [] }) => cat(
+  idx ? V(1, idx) : [], round ? cat(V(8, 1), V(9, round)) : [], score ? B(6, B(3, cat(V(1, score[0]), V(2, score[1])))) : [],
   setup ? Array.from({ length: 26 }, (_, p) => B(3, cat(V(1, p), setup.includes(p) ? [] : V(7, 1)))) : [],
   subs.length ? B(4, B(2, cat(subs.map(([off, on]) => cat(V(1, on), V(2, off)))))) : [],
   court.map((p) => B(3, V(1, p))),
