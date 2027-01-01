@@ -2564,7 +2564,7 @@ HFH.COUNTERS = {receive: 'quick', quick: 'block', block: 'power', power: 'receiv
 //   rotateAll, sfBondNext, wsBondStay, m215201Left, yaEffOpp (with oppUlts), bbBondOne, pcInspStay, leR2Stay. Eleven second halves of memories:
 //   m235801Set, m221311Ult, m235902Str, m231201Tempo, m245101Two, m235003Pers, m235202Fire, m232707Low, m222606Wall, m215304Next,
 //   m225305Debuff. m241303Quick stays off, it is only in the game table. What each one says stands at its switch in HFH.defaultCC.
-HFH.CALIB = 67;
+HFH.CALIB = 68;
 HFH.RALLY_BREAK_OLD = 8.85; // the pause up to 4.63.317 (fast device, the PC of the old captures)
 HFH.calibCC = () => ({
   time: {touch: 1.24, skill: 0, ult: 0, rallyBreak: 10.6, breakSpread: 4, start: 5.5, oppBlock: true, lastDig: true},
@@ -2864,6 +2864,22 @@ HFH.defaultCC = () => ({
                               // no longer boosted. Replay of 48 captured CC matches: fits 99 of 113 starts
   awakenFirst: false,         // only on in 4.63.338 (misread: the player decides when the awakening starts, 102 of 102): the first awakening waits for the next rally
   taR4Auto: true,             // 4.63.340: Tanaka (SSR) with R4 makes his first point by himself when no point maker is chosen (captures: R4 in 20 of 24 matches)
+  // 4.63.341 (the user's yes 02.01.2027, Club Contest only): how a rally runs, from 53 captured matches, checked on 67 new ones. blk2Opp and oppBlkBack are off
+  spNc4: true,                // our spike before the 4th crossing never scores (0 of 339), from it on 92 % (245 of 267)
+  blkNc4: true,               // a perfect block before the 4th crossing sends the ball back instead (64 of 65)
+  lvlPoint: true,             // from the 4th crossing on the result of the set decides, not the power: HFH.LVL_POINT (434 spikes); needs spNc4
+  r1Level: true,              // rally 1: receives and sets end worse than later: HFH.TOUCH_LEVEL.cc1
+  oppBlkBack: false,          // a PERFECT block of the opponent sends our weak spike back to us: after a set of level 3 or 4 only (HFH.OPP_BLOCK, 53 of 53)
+  // found in 11 captured matches of 01.01.2027 (off, waiting for the user's yes, Club Contest only)
+  teLevRec: false,            // Term-End bond (buff 111215131): while Kenma and Lev (Term-End) both stand on the court, players with a Quick Spike skill receive with +100 % (176 of 176)
+  leCopyFull: false,          // Lev (Term-End) S3 copies half of the ace holder's whole Strength, also the part the holder has from another copy (buff 58023149)
+  rq4Now: false,              // Rapid Quick Attack (4 pieces): the stack already counts for the spike that gives it, spikes without a skill give none (63 of 63)
+  kmServeOnce: false,         // Kenma (Term-End): no bonus for the server who still carries it from the rally before, or when Kenma was not on the court then
+  kmS3Rec: false,             // Kenma (Term-End) S3: Strength and Spirit at the round start only for players with a Receive skill of their own (belongs to leCopyFull)
+  korS1Full: false,           // Korai (Wild Smile) S1: a full stack takes no new one (171 of 171; older matches fit worse, reason open)
+  korS4Exact: false,          // Korai (Wild Smile) S4: Power from Quick without rounding down to steps of 500 (57014121)
+  oppKinBlock: false,         // opponent Aoba Johsai: Kindaichi's quick spike gives our front row -10 % Block for 2 net crossings (26 of 27)
+  blk2Opp: false,             // our 2nd block of a rally the opponent serves is perfect in 10 of 13
   taR4Stay: false,            // his planned substitution waits for that point (off: the free play hits the captures a little worse)
   iwR2Point: true,            // 4.63.340: Iwaizumi (SF) R2: the lent morale goes back at the point; a bar only that point filled is not full any more (3 of 3)
   awBlockRec: true,           // 4.63.340: no awakening yet for the receive right after the block that starts it, but it uses up a touch (26 of 26)
@@ -3173,6 +3189,8 @@ HFH.migrateCC = cc => {
   if (v < 66) { for (const k of ['shR4First', 'tsDefFull', 'tsS1Start', 'tsNoTempo', 'kjDump', 'exhBonus', 'psDump', 'omS1Enter', 'omR2Late', 'm235501Sec', 'm210004', 'm230002', 'm240004', 'm250002', 'm250004', 'kiFreeCrit', 'arS1Cost']) cc[k] = true; cc.awakenFirst = false; }
   // CALIB 67 (4.63.340): Tanaka (SSR) makes his first point by himself, two rules around the start of the awakening, Club Contest only (the user, 01.01.2027)
   if (v < 67) for (const k of ['taR4Auto', 'awBlockRec', 'iwR2Point']) cc[k] = true;
+  // CALIB 68 (4.63.341): no point before the 4th net crossing, then the result of the set decides, weaker receives and sets in rally 1; Club Contest only (the user, 02.01.2027)
+  if (v < 68) for (const k of ['spNc4', 'blkNc4', 'lvlPoint', 'r1Level']) cc[k] = true;
   cc.calib = HFH.CALIB;
   return cc;
 };
@@ -3215,8 +3233,15 @@ HFH.Q_WORD = {PERFECT: 'PERFECT', GOOD: 'NORMAL', BAD: 'BAD'};
 HFH.TOUCH_LEVEL = {
   cc: {serve: [0.11, 0.32, 0.57], thru: [0.05, 0.12, 0.83], touch: [0.13, 0.40, 0.47], free: [0.18, 0.06, 0.76],
     set3: [0.74, 0.26, 0], set4: [0.09, 0.14, 0.77], set5: [0, 0.03, 0.97], save: [0.11, 0.89, 0]},
+  cc1: {serve: [0.11, 0.32, 0.57], thru: [0.41, 0.13, 0.46], touch: [0.35, 0.31, 0.34], free: [0.04, 0.09, 0.87],
+    set3: [0.49, 0.51, 0], set4: [0.09, 0.18, 0.73], set5: [0, 0.09, 0.91], save: [0.67, 0.33, 0]},
   duel: {free: [0.43, 0.07, 0.50], set3: [0.55, 0.45, 0], set4: [0.06, 0.16, 0.78], set5: [0, 0.10, 0.90], save: [0.11, 0.89, 0]}
 };
+// rule oppBlkBack: share of our held spikes of level 3 and 4 that the opponent's block stops (27 of 82, 26 of 123; level 5 and 6: 0 of 892), and what our
+// save does with the ball in rally 1 and later: lost, back over the net, kept for a set (24 and 22 cases in captures of teams with a mean set from 100,000 on)
+HFH.OPP_BLOCK = {share: [0.33, 0.21], first: [0.58, 0.13, 0.29], later: [0, 0.27, 0.73]};
+// rule lvlPoint: how often a spike of level 3, 4, 5 scores from the 4th crossing on, in rally 1 and later (53 captures)
+HFH.LVL_POINT = {first: [0, 0.36, 0.91], later: [0, 0.78, 0.987]};
 // Did this touch end PERFECT? With the rule by its result, without it when it is critical. Effects that count results listen to touchEvt: the result
 // of a receive and of a block is only known at the end of the touch
 HFH.isPerfect = (sim, a) => a ? (sim.cc.perfectReal ? a.quality === 'PERFECT' : !!a.crit) : false;
@@ -3612,8 +3637,8 @@ class Sim {
 if (((fr.p && fr.p.exh0) || p.exh0) && this.exhAus(a, p)) continue; }
       if (!a.on(p)) continue; let v;
       if (typeof a.val !== 'function') v = a.val;
-      else if (st.length && (a.copies || st.includes(a))) v = a.mode === 'mul' ? 1 : 0;
-      else { st.push(a); try { v = a.val(p); } finally { st.pop(); } if (st.length && a.copies) v = a.mode === 'mul' ? 1 : 0; } if (v !== v) v = a.mode === 'mul' ? 1 : 0; if (a.mode === 'flat') late += v; else if (a.mode === 'mul') mul *= v; else if (a.mode === 'base') base += v; else pct += v; }
+      else if (st.length && (a.copies || st.includes(a)) && !(this.flow('leCopyFull') && st.length === 1 && st[0].from && st[0].from.p && st[0].from.p.id === 5802 && !st.includes(a))) v = a.mode === 'mul' ? 1 : 0;
+      else { st.push(a); try { v = a.val(p); } finally { st.pop(); } if (st.length && a.copies && !(this.flow('leCopyFull') && st.length === 1 && st[0].from && st[0].from.p && st[0].from.p.id === 5802 && !st.includes(a))) v = a.mode === 'mul' ? 1 : 0; } if (v !== v) v = a.mode === 'mul' ? 1 : 0; if (a.mode === 'flat') late += v; else if (a.mode === 'mul') mul *= v; else if (a.mode === 'base') base += v; else pct += v; }
     if (!this.cc.lateFlat) { flat += late; late = 0; }
     const M = this._mods || (this._mods = {flat: 0, late: 0, pct: 0, mul: 1, base: 0}); M.flat = flat; M.late = late; M.pct = pct; M.mul = mul; M.base = base; return M;   // one object, read at once by the caller
   }
@@ -3646,7 +3671,7 @@ if (((fr.p && fr.p.exh0) || p.exh0) && this.exhAus(a, p)) continue; }
       items.push({key: b.key, src: b.src, from: b.from, mode: b.mode === 'flat' ? (HFH.staticFlat(b) ? 'flat' : 'late') : b.mode || 'pct', v, stacks: b.stacks || 1, max: b.max || 0, debuff: !!b.debuff}); }
     const mb = !!this.cc.memBench, st = this._aStack || (this._aStack = []);
     for (const a of this.auras) if (match(a.stat) && (mb || a.bench || !a.from || a.from.kind !== 'mem' || !a.from.p || a.from.p.onCourt) && !this.exhAus(a, p) && a.on(p)) {   // exhAus like modsFor
-      let v; if (typeof a.val !== 'function') v = a.val; else if (st.length && (a.copies || st.includes(a))) v = a.mode === 'mul' ? 1 : 0; else { st.push(a); try { v = a.val(p); } finally { st.pop(); } if (st.length && a.copies) v = a.mode === 'mul' ? 1 : 0; }
+      let v; if (typeof a.val !== 'function') v = a.val; else if (st.length && (a.copies || st.includes(a)) && !(this.flow('leCopyFull') && st.length === 1 && st[0].from && st[0].from.p && st[0].from.p.id === 5802 && !st.includes(a))) v = a.mode === 'mul' ? 1 : 0; else { st.push(a); try { v = a.val(p); } finally { st.pop(); } if (st.length && a.copies && !(this.flow('leCopyFull') && st.length === 1 && st[0].from && st[0].from.p && st[0].from.p.id === 5802 && !st.includes(a))) v = a.mode === 'mul' ? 1 : 0; }
       if (v !== v || (!v && a.mode !== 'mul') || (a.mode === 'mul' && v === 1)) continue;
       items.push({key: a.key || '', src: a.src || '', from: a.from, mode: a.mode === 'flat' ? (this.cc.lateFlat ? 'late' : 'flat') : a.mode || 'pct', v, aura: true});
     }
@@ -3702,7 +3727,7 @@ if (((fr.p && fr.p.exh0) || p.exh0) && this.exhAus(a, p)) continue; }
       let b; { const bl = p.buffs; for (let i = 0; i < bl.length; i++) if (bl[i].ki === ki) { b = bl[i]; break; } }
       if (b && b.timers && o.dur) {
         // own: every stack has its own timer (4.63.201); at the limit the oldest stack goes
-        for (let i = 0; i < (o.add || 1); i++) if (!this.cc.ownFull || b.timers.length < (o.max || 1)) b.timers.push(Object.assign({}, o.dur));   // rule ownFull: a full stack takes no new one, the old timers run on
+        for (let i = 0; i < (o.add || 1); i++) if (!(this.cc.ownFull || (/^korS1/.test(key) && this.flow('korS1Full'))) || b.timers.length < (o.max || 1)) b.timers.push(Object.assign({}, o.dur));   // rule ownFull: a full stack takes no new one, the old timers run on
         while (b.timers.length > (o.max || 1)) b.timers.shift();
         b.stacks = b.timers.length; if (o.replace) b.val = val;
       } else if (b) {
@@ -4015,7 +4040,7 @@ if (((fr.p && fr.p.exh0) || p.exh0) && this.exhAus(a, p)) continue; }
   // ------------- results of our touches (rule perfectReal, HFH.TOUCH_LEVEL); own random numbers, so the rest of the match stays the same
   rollLevel(kind) {
     if (!this.levelRng) this.levelRng = mulberry32((this.seed0 * 2654435761 + (this.side === 'opp' ? 977 : 0)) >>> 0);
-    const T = HFH.TOUCH_LEVEL, d = (this.other && T.duel[kind]) || T.cc[kind], u = this.levelRng();
+    const T = HFH.TOUCH_LEVEL, d = (this.other && T.duel[kind]) || (this.flow('r1Level') && this.rally === 1 && T.cc1[kind]) || T.cc[kind], u = this.levelRng();
     return u < d[0] ? 3 : u < d[0] + d[1] ? 4 : 5;
   }
   // serve, set, dump, attack and save know their result at once: ballLvl is the level of our last receive or save (ballSaved).
@@ -4031,6 +4056,8 @@ if (((fr.p && fr.p.exh0) || p.exh0) && this.exhAus(a, p)) continue; }
     a.lvl = l; a.quality = l >= 5 ? 'PERFECT' : l === 4 ? 'GOOD' : 'BAD';
     if (t === 'save') { this.ballSaved = true; this.ballLvl = l; }
   }
+  // the rules of the rally flow count in the Club Contest only, not in Peak and not in the Specialty Trial
+  flow(k) { return !!this.cc[k] && !this.other && this.cc.mode !== 'st'; }
   // a receive ends: level 2 is BAD. Skills can still lift the result at receiveEnd (NORMAL becomes PERFECT).
   // A free ball ends the same way (e.free): a skill that waits for the result of our receive hears it too. Captures, PERFECT free
   // balls: Lev (SSR) S1 17 of 17, Kenma (SSR) S1 13 of 13, Kenma (Term-End) S4 51 of 51; NORMAL ones: 0 of 75 with the three.
@@ -4254,6 +4281,12 @@ if (((fr.p && fr.p.exh0) || p.exh0) && this.exhAus(a, p)) continue; }
     // our spike scores 92 %; otherwise the 1st spike of the rally 30 % (4 % since 4.63.199) and a later one 100 % (cc.pSpikeScore)
     // In the planned 0:1 exchange the first two opportunities come back. A perfect return uses one.
     if (this.spikePlanId() && this.planOpening() && this.planTouches() < 2) return true;
+    if (f === 'prob' && this.flow('spNc4')) {
+      if (this.ncRally < 4) return true;
+      if (!this.cc.lvlPoint) return !this.chance((this.cc.pSpikeScore || {opp2: 0.92}).opp2);
+      const l = this.pendingSet ? this.pendingSet.lvl : this.ballLvl || 4;
+      return !this.chance(HFH.LVL_POINT[this.rally === 1 ? 'first' : 'later'][Math.max(0, Math.min(2, l - 3))]);
+    }
     if (f === 'prob') { const ps = this.cc.pSpikeScore || {first: 0.04, later: 1, opp2: 0.92}; const p = (this.oppRealAtk || 0) >= 2 ? ps.opp2 : this.spikesThisRally === 0 ? ps.first : ps.later; return !this.chance(p); }
     if (f === 'opp2') return this.oppAtkRally < 2;
     if (f === 'rally') return this.spikesThisRally === 0;
@@ -4272,6 +4305,7 @@ if (((fr.p && fr.p.exh0) || p.exh0) && this.exhAus(a, p)) continue; }
   // (rule 'prob': it scores 4 %), a later one scores (100 %, or 92 % once the opponent has attacked twice)
   spikeLikely() {
     const f = this.cc.firstSpikeReceived;
+    if (f === 'prob' && this.flow('spNc4')) return this.ncRally >= 4;
     if (f === 'prob') { const ps = this.cc.pSpikeScore || {first: 0.04, later: 1, opp2: 0.92}; return ((this.oppRealAtk || 0) >= 2 ? ps.opp2 : this.spikesThisRally === 0 ? ps.first : ps.later) >= 0.5; }
     if (f === 'opp2') return this.oppAtkRally >= 2;
     if (f === 'rally') return this.spikesThisRally > 0;
@@ -4319,7 +4353,7 @@ if (((fr.p && fr.p.exh0) || p.exh0) && this.exhAus(a, p)) continue; }
     const T = this.team, auto = this.autoFin(), id = auto ? 1105 : +T.finisher; if (!id) return 0;
     const fp = auto ? 'first' : T.finishPoint;
     if (fp === 'first' || fp === 'court') return this.conceding() || (fp === 'first' && this.finisherScored) || !this.spikeLikely() ? 0 : id;
-    if (this.points.us + 1 !== (+fp || 1) || this.conceding() || this.spikeReturned(this.spikesThisMatch === 0)) return 0;
+    if (this.points.us + 1 !== (+fp || 1) || this.conceding() || (this.flow('spNc4') ? !this.spikeLikely() : this.spikeReturned(this.spikesThisMatch === 0))) return 0;
     return id;
   }
   oppAttack() {
@@ -4391,6 +4425,7 @@ if (((fr.p && fr.p.exh0) || p.exh0) && this.exhAus(a, p)) continue; }
       const anyCrit = acts.some(a => a.crit);
       const idx = this.blocksThisRally++;
       const pr = HFH.blockProbs(this.cc, idx, anyCrit);
+      if (this.flow('blk2Opp') && idx === 1 && this.ncRally === 5) Object.assign(pr, {kill: 10 / 13, touch: 0});
       let res = this.chance(pr.kill) ? 'kill' : this.chance(pr.touch) ? 'touch' : 'miss';
       // a block that "will not lose the point" (bond Halloween: Tsukishima's first block in the round of SIGNATURE WEAPON)
       const safe = order.find(q => q.st.hwSafe); if (safe) { safe.st.hwSafe = false; if (res === 'miss') res = 'touch'; }
@@ -4399,6 +4434,8 @@ if (((fr.p && fr.p.exh0) || p.exh0) && this.exhAus(a, p)) continue; }
       // type 4 with Args [0,2,1,2], the results 0 and 1 become 2 = touched; captures: 7 of 7 forced blocks ended as touched
       let forced = false;
       if (this.blockCtx.forceNoLoss && res === 'miss') { res = 'touch'; forced = this.cc.noLossTouch !== false; }
+      const early = res === 'kill' && this.flow('blkNc4') && this.ncRally < 4;   // rule blkNc4
+      if (early) res = 'back';
       if (this.conceding() && (res === 'kill' || res === 'back')) res = 'touch';
       // block streak (option): the 2nd block of a rally gets the ball when the 1st one did
       if (this.cc.blockStreak && idx === 1 && this.firstBlockHit && res === 'miss') res = 'touch';
@@ -4501,6 +4538,16 @@ if (((fr.p && fr.p.exh0) || p.exh0) && this.exhAus(a, p)) continue; }
     this.spikesThisMatch++; this.spikesThisRally++;
     this.pendingSet = null;
     this.nc(); this.oppBlockContact();
+    if (returned && this.flow('oppBlkBack') && !this.conceding()) {
+      const B = HFH.OPP_BLOCK, l = sa ? sa.lvl : this.ballLvl || 4;
+      if (l <= 4 && this.levelRng() < B.share[Math.max(0, l - 3)]) {
+        this.emit('spikeResult', {a, scored: false}); this.nc(); this.L('Gegner blockt perfekt, der Ball kommt direkt zurück');
+        const w = B[this.rally === 1 ? 'first' : 'later'], u = this.levelRng(), sv = this.autoPick(this.court().filter(p => p !== atk), 'save', p => p.stat('Save'));
+        if (!sv || u < w[0]) return 'opp';
+        this.act(sv, 'save'); if (this.ended) return null;
+        return u < w[0] + w[1] ? (this.nc(), this.oppReturn()) : yield* this.attackG(sv, false);
+      }
+    }
     if (returned || this.conceding()) { this.emit('spikeResult', {a, scored: false}); return this.oppReturn(); }
     let scored = this.chance(clamp(this.cc.pSpikePoint * (a.extra.pointMult || 1), 0, 1));
     this.emit('spikeResult', {a, scored});
@@ -5210,7 +5257,9 @@ HFH.potSet = function (p, sim, s, n) {
     case 'Precise Set': on('preAction', a => { if (me(a) && (a.type === 'set' || (sim.cc.psDump && a.type === 'dump'))) a.bonus.push({ref: 'Set', pct: 15}); }); break;
     case 'Power Vibe': sim.addBuff(p, 'pv4', 'Awareness', 15); on('preAction', a => { if (me(a) && HFH.isPower(a)) (a.critStr = (a.critStr || 0) + 10); }); break;
     case 'Power Rise': on('preAction', a => { if (me(a) && HFH.isPower(a)) sim.addBuff(p, 'pr4', 'AtkTech', 10, {dur: {nc: 1}}); }); on('score', e => { if (e.scorer === p && e.action && HFH.isPower(e.action)) sim.heal(p, 5, 'Power Rise'); }); break;
-    case 'Rapid Quick Attack': on('action', a => { if (me(a) && HFH.isQuick(a)) sim.addBuff(p, 'rq4', 'Quick', 5, {max: 5}); }); break;
+    case 'Rapid Quick Attack':
+      on('preAction', a => { if (sim.flow('rq4Now') && me(a) && HFH.isQuick(a) && a.skill) sim.addBuff(p, 'rq4', 'Quick', 5, {max: 5}); });   // rule rq4Now
+      on('action', a => { if (!sim.flow('rq4Now') && me(a) && HFH.isQuick(a)) sim.addBuff(p, 'rq4', 'Quick', 5, {max: 5}); }); break;
     case 'Sharp Sense': sim.addBuff(p, 'ss4', 'Awareness', 15); on('preAction', a => { if (me(a) && HFH.isQuick(a)) (a.critStr = (a.critStr || 0) + 10); }); break;
     case 'Precise Block': on('preAction', a => { if (me(a) && a.type === 'block' && a.opp && a.opp.sub === 'power') a.bonus.push({ref: 'Block', pct: 20}); }); break;
     case 'Block Movement': on('preAction', a => { if (me(a) && a.type === 'block' && sim.frontRow().some(q => q !== p && HFH.blockTypes(q))) a.bonus.push({ref: 'Block', pct: 20}); }); break;
@@ -5885,6 +5934,12 @@ HFH.applyOppSchool = function (sim) {
   // rule oppOsamu (off): Osamu Miya S3 lowers the Receive of our back row by 10 % for 10 net crossings (27113131, buff 1511). Captures
   // 31.12.2026: 53 of 53 of his Ults and 16 of 24 of his spikes without a set; together 29 % of Inarizaki's Power Spikes. A replay names him (e.osamu)
   if (sim.cc.oppOsamu && HFH.oppSchoolOf(sim.cc) === 'Inarizaki') sim.on('oppSpike', e => { if (e.osamu != null ? e.osamu : e.sub !== 'quick' && sim.chance(0.29)) for (const q of sim.backRow()) sim.addDebuff(q, 'oppOsamu', 'Receive', -10, {dur: {nc: 10}, replace: true}); });
+  // rule oppKinBlock (4.63.341, off): the quick spike skill of Aoba Johsai's Kindaichi (12124111, buff 12121111) gives our front row -10 % Block for 2 net
+  // crossings (26 of 27). A replay names the skill (e.sk); in free play each quick spike of Aoba Johsai counts as his
+  if (HFH.oppSchoolOf(sim.cc) === 'Aoba Johsai' && sim.cc.oppKinBlock) {
+    let until = 0; sim.on('oppSpike', e => { if (sim.flow('oppKinBlock') && (e.sk ? Math.floor(e.sk / 1e4) === 1212 : e.sub === 'quick')) until = sim.ncTotal + 2; });
+    sim.on('preAction', x => { if (x.type === 'block' && sim.ncTotal < until) x.bonus.push({ref: 'Block', pct: -10}); });
+  }
   if (!sim.cc.oppSchoolSkills || HFH.oppSchoolOf(sim.cc) !== 'Inarizaki') return;
   sim.on('preAction', a => { if (HFH.isSpike(a) && a.sub !== 'quick') sim.addDebuff(a.actor, 'oppPress', 'Power', -8, {max: 99, dur: {nc: 3}}); });
   sim.on('oppSpike', e => { if (e.sub === 'quick') for (const q of sim.frontRow()) sim.addDebuff(q, 'oppMisread', 'Block', -10, {dur: {nc: 8}, replace: true}); });
@@ -6141,7 +6196,7 @@ HFH.regionData = function (D, team, cc) {
 })(typeof window !== 'undefined' ? window : globalThis);
 
 /* changelog.js */
-(typeof window !== 'undefined' ? window : globalThis).HFH.VERSION = '4.63.340';
+(typeof window !== 'undefined' ? window : globalThis).HFH.VERSION = '4.63.341';
 
 /* kits_core.js */
 /* HFH Simulator – hand-written kits (core team, part 1). */
@@ -6278,7 +6333,7 @@ K[5701] = k => {
   const sm = k.sk('S4');
   if (sm) sm.before = (a) => {
     const bq = sim.specActive('block') || sim.specActive('quick'), pr = sim.specActive('power') || sim.specActive('receive');
-    if (bq) { const v = Math.min(P('S4', 4), Math.floor(p.stat('Quick') / P('S4', 2)) * P('S4', 3)); k.self('korSMq', 'Power', v, {dur: {nc: P('S4', 5)}, replace: true}); }
+    if (bq) { const n = p.stat('Quick') / P('S4', 2), v = Math.min(P('S4', 4), (sim.flow('korS4Exact') ? n : Math.floor(n)) * P('S4', 3)); k.self('korSMq', 'Power', v, {dur: {nc: P('S4', 5)}, replace: true}); }
     if (pr) { a.bonus.push({ref: 'Power', pct: P('S4', 6)}); (a.critBonus = a.critBonus || []).push({ref: 'Power', pct: P('S4', 7)}); }
   };
   if (sm) sm.alsoSub = 'quick';
@@ -8307,6 +8362,8 @@ K[5801] = k => {
   // of 58011131 on 5702/5802/5601/1109 in captures, never on a player with neither)
   const hasRec = q => q.skills.some(s => s.type === 'receive' || (s.type === 'spike' && s.sub === 'quick'));
   let maint = 0, gained = 0, gainedTotal = 0, lastConsumed = 0, rescueRound = -1;
+  const kmUntil = new Map(); let kmWasOn = false, kmSrvBlock = new Set();
+  k.on('turnEnd', () => { kmWasOn = p.onCourt; kmSrvBlock = new Set(sim.players.filter(q => (kmUntil.get(q) || 0) > sim.ncTotal)); });
   const gain = n => { if (n <= 0) return; maint += n; gained += n; gainedTotal += n; };
   k.aura({stat: 'Awareness', val: () => Math.min(P('S1', 4), maint * P('S1', 3)), who: q => q.onCourt, when: () => p.onCourt});
   k.aura({stat: 'Reflex', val: () => Math.min(P('S1', 4), maint * P('S1', 3)), who: q => q.onCourt, when: () => p.onCourt});
@@ -8318,6 +8375,7 @@ K[5801] = k => {
   k.on('preAction', a => {
     if (!p.onCourt || !hasRec(a.actor)) return;
     const last = sim.lastAction; if (!last) return;
+    if (sim.flow('kmServeOnce') && a.type === 'serve' && (!kmWasOn || kmSrvBlock.has(a.actor))) return; kmUntil.set(a.actor, sim.ncTotal + 2);
     if (last.quality !== 'BAD') k.buff(a.actor, 'kmS1', 'Basic', P('S1', 1), {dur: {touch: 1}, replace: true});
     if (last.quality === 'PERFECT') k.buff(a.actor, 'kmS3', 'Basic', P('S3', 1), {dur: {touch: 1}, replace: true});
   });
@@ -8338,7 +8396,7 @@ K[5801] = k => {
   k.on('receiveBad', e => { if (p.onCourt && rescueRound !== sim.rally && maint > 0) { rescueRound = sim.rally; lastConsumed += maint; maint = 0; e.rescue = true; } });
   k.on('turnStart', () => {
     if (!p.onCourt) return;
-    if (lastConsumed > 0) for (const q of sim.players) if (hasRec(q)) k.buff(q, 'kmS3b', ['Strength', 'Spirit'], Math.min(P('S3', 7), Math.floor(lastConsumed / P('S3', 5)) * P('S3', 6)), {dur: {turn: P('S3', 8)}, replace: true});
+    if (lastConsumed > 0) for (const q of sim.players) if (sim.flow('kmS3Rec') ? q.skills.some(x => x.type === 'receive') : hasRec(q)) k.buff(q, 'kmS3b', ['Strength', 'Spirit'], Math.min(P('S3', 7), Math.floor(lastConsumed / P('S3', 5)) * P('S3', 6)), {dur: {turn: P('S3', 8)}, replace: true});
     lastConsumed = 0;
     if (k.has('R2')) {
       if (sim.points.us > sim.points.opp) gain(P('R2', 0));
@@ -11016,6 +11074,7 @@ B[1215] = (sim, P) => { // Term-End
   // member COMES ONTO the court (skill 111215131, ToPosition 4), not when one leaves; new stacks need both on the court
   const s = sim.cc.teStay ? sim.always : sim;
   s.on('preAction', a => { if (a.type === 'receive') a.bonus.push({ref: 'Receive', pct: P(1) * st}); if (isSpike(a)) a.bonus.push({ref: a.stat, pct: P(2) * st}); });
+  sim.always.on('preAction', a => { if (!sim.flow('teLevRec') || a.type !== 'receive' || !a.actor || !sim.players.includes(a.actor)) return; if (![5801, 5802].every(id => sim.players.some(q => q.id === id && q.onCourt))) return; const bq = sim.specActive('block') || sim.specActive('quick'); if (a.actor.skills.some(x => x.type === 'spike' && (x.sub === 'quick' || (x.alsoSub === 'quick' && bq)))) a.bonus.push({ref: 'Receive', pct: P(4) - 100}); });
 };
 B[1216] = (sim, P) => { // Grit and Competitive: when Yamamoto gains [Gritty Spirit], Kenma (Term-End) gains {1} stack(s), each +{2} % Basic Stats, up to {3}
   const y = by(sim, 5005), ke = by(sim, 5801); if (y) sim.addBuff(y, 'bGC', 'Receive', P(0), {mode: 'flat'});
@@ -11396,7 +11455,7 @@ const HFH = root.HFH = root.HFH || {};
 // Bis dahin fehlten Peak diese 11: osS2Cd, hiS2Cd, lvS2Cd, giS2Cd, keMemTable, tsMemTable, opMemTable, ennoMem, uaBondGl,
 // bbBondTurns, hjR4Tab. Eine Regel hier eintragen oder streichen ändert Peak-Ergebnisse (Meta, Tierliste): nur mit Emders Ja.
 // 31.12.2026: die 25 Regeln von 4.63.336 gelten nur im Club Contest (Emders Wahl, in Peak noch nicht gemessen). 01.01.2027: ebenso die 31 von 4.63.337, die zwei von 4.63.338, die 17 von 4.63.339 und die drei von 4.63.340.
-HFH.PEAK_RULES_OFF = ['kjDomHalf', 'korS1Won', 'aoneMemLead', 'stActor', 'korS3Cd', 'korR2Own', 'freeTouch', 'koR4Free', 'fuAnyBlock', 'fuS3Team', 'fuS3Order', 'korS1Free', 'korS1Block', 'coachPaPct', 'coachPaBlock', 'leAceEach', 'm251101Own', 'schoolStart', 'oppSchoolSkills', 'hiS3Free', 'hiS3Exh', 'coachPaLead', 'exhNow', 'kmS3Exh', 'oppQuickSchool', 'kuR2Rally', 'kuR2Mark', 'blockDig', 'blockCarry', 'fgOwn', 'kgFiwStart', 'kgR4Nc', 'kgS3Round', 'seHeal', 'kgS2Start', 'shExitPre', 'boShortBonus', 'shFillSet', 'm215701Side', 'm212510Free', 'iriNow', 'oiTempoStart', 'leAceNc', 'oiLeadLate', 'kuS4Nc', 'kuR2Early', 'm231610Nc', 'kgR2Once', 'paHealFirst', 'iwR2All', 'suR2Free', 'paO4Once', 'yaS3End', 'kiR4Bond', 'tiredNow', 'leR2Both', 'iwR2Start', 'awakenFirst', 'shR4First', 'tsDefFull', 'tsS1Start', 'tsNoTempo', 'kjDump', 'exhBonus', 'psDump', 'omS1Enter', 'omR2Late', 'm235501Sec', 'm210004', 'm230002', 'm240004', 'm250002', 'm250004', 'kiFreeCrit', 'arS1Cost', 'taR4Auto', 'awBlockRec', 'iwR2Point'];
+HFH.PEAK_RULES_OFF = ['kjDomHalf', 'korS1Won', 'aoneMemLead', 'stActor', 'korS3Cd', 'korR2Own', 'freeTouch', 'koR4Free', 'fuAnyBlock', 'fuS3Team', 'fuS3Order', 'korS1Free', 'korS1Block', 'coachPaPct', 'coachPaBlock', 'leAceEach', 'm251101Own', 'schoolStart', 'oppSchoolSkills', 'hiS3Free', 'hiS3Exh', 'coachPaLead', 'exhNow', 'kmS3Exh', 'oppQuickSchool', 'kuR2Rally', 'kuR2Mark', 'blockDig', 'blockCarry', 'fgOwn', 'kgFiwStart', 'kgR4Nc', 'kgS3Round', 'seHeal', 'kgS2Start', 'shExitPre', 'boShortBonus', 'shFillSet', 'm215701Side', 'm212510Free', 'iriNow', 'oiTempoStart', 'leAceNc', 'oiLeadLate', 'kuS4Nc', 'kuR2Early', 'm231610Nc', 'kgR2Once', 'paHealFirst', 'iwR2All', 'suR2Free', 'paO4Once', 'yaS3End', 'kiR4Bond', 'tiredNow', 'leR2Both', 'iwR2Start', 'awakenFirst', 'shR4First', 'tsDefFull', 'tsS1Start', 'tsNoTempo', 'kjDump', 'exhBonus', 'psDump', 'omS1Enter', 'omR2Late', 'm235501Sec', 'm210004', 'm230002', 'm240004', 'm250002', 'm250004', 'kiFreeCrit', 'arS1Cost', 'taR4Auto', 'awBlockRec', 'iwR2Point', 'spNc4', 'blkNc4', 'lvlPoint', 'r1Level', 'blk2Opp', 'oppBlkBack', 'teLevRec', 'leCopyFull', 'rq4Now', 'kmServeOnce', 'kmS3Rec', 'korS1Full', 'korS4Exact', 'oppKinBlock'];
 if (!HFH.defaultCC.peak) {
   const coreCC = HFH.defaultCC;
   HFH.defaultCC = () => { const cc = coreCC(); for (const k of HFH.PEAK_RULES_OFF) delete cc[k]; return cc; };

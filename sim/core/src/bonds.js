@@ -154,6 +154,7 @@ B[1215] = (sim, P) => { // Term-End
   // member COMES ONTO the court (skill 111215131, ToPosition 4), not when one leaves; new stacks need both on the court
   const s = sim.cc.teStay ? sim.always : sim;
   s.on('preAction', a => { if (a.type === 'receive') a.bonus.push({ref: 'Receive', pct: P(1) * st}); if (isSpike(a)) a.bonus.push({ref: a.stat, pct: P(2) * st}); });
+  sim.always.on('preAction', a => { if (!sim.flow('teLevRec') || a.type !== 'receive' || !a.actor || !sim.players.includes(a.actor)) return; if (![5801, 5802].every(id => sim.players.some(q => q.id === id && q.onCourt))) return; const bq = sim.specActive('block') || sim.specActive('quick'); if (a.actor.skills.some(x => x.type === 'spike' && (x.sub === 'quick' || (x.alsoSub === 'quick' && bq)))) a.bonus.push({ref: 'Receive', pct: P(4) - 100}); });
 };
 B[1216] = (sim, P) => { // Grit and Competitive: when Yamamoto gains [Gritty Spirit], Kenma (Term-End) gains {1} stack(s), each +{2} % Basic Stats, up to {3}
   const y = by(sim, 5005), ke = by(sim, 5801); if (y) sim.addBuff(y, 'bGC', 'Receive', P(0), {mode: 'flat'});
