@@ -959,6 +959,38 @@
       "never": "(one|1|every|each) (more |extra |further )?cop(y|ies) (is|=|gives|raises) (\\+ ?1|one|a|its) resonance"
     },
     {
+      "id": "select-banner-which-memory",
+      "date": "2027-01-01",
+      "prompt": false,
+      "card": false,
+      "title": "Which memory should I pick or take from the memory selector, the memory select banner (Supreme Memory Select Recruit)?",
+      "answer": "It depends on your players and the memories you own. Without that, in Club Contest Tanaka Sakura's memory gains the most (best on a power wing spiker such as SP Sakusa, about +21 % score with one copy, +31 % at Tier 5), then Ushijima School Festival and Korai Winter Sports. In Peak memories change very little. Check your own cards: https://fly-high-hub.pages.dev/#me/pick/memory",
+      "sure": "sim",
+      "proof": "Memory test of the Hub (pot/mem-data.js, simulator 4.63.327): every memory on every card of its position, Tier 1 and Tier 5; pool of the memory select banner running until January 20, 2027 (game table recallgachaconf).",
+      "more": [
+        "The page takes your SP and UR cards and the memories you already own (from your game login, or tap them), for Club Contest and Peak separately, at Tier 1 and Tier 5.",
+        "A memory only helps as much as it beats the best one you already have, and one copy can be worn by only one player."
+      ],
+      "keys": "memory memories memory select selector selector auswahl auswahlbanner memorybanner supreme wishlist pick choose nehmen wählen",
+      "need": [
+        "memor"
+      ],
+      "phrases": [
+        "memory select",
+        "memory selector",
+        "select memory banner",
+        "memory select banner",
+        "memory auswahl"
+      ],
+      "ask": [
+        "which memory should I pick on the memory select banner",
+        "what memory to choose from the supreme memory select recruit",
+        "which memory to choose on the memory select banner",
+        "welche memory aus dem memory selector nehmen"
+      ],
+      "must": "me/pick/memory"
+    },
+    {
       "id": "select-banner-which-sp",
       "date": "2026-12-24",
       "title": "Which SP should I pick on the select banner (Supreme Select Recruit), and how does it work?",

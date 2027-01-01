@@ -107,9 +107,19 @@ if (typeof window !== 'undefined' && typeof document !== 'undefined') (function 
     return { cc: id => [cc.filter(s => s.has(id)).length, cc.length], pk: id => [pk.filter(s => s.has(id)).length, pk.length] };
   }
 
+  // Umschalter SP-Karte / Memory (me/pickmem.js). Die Wahl bleibt gespeichert; ein Link #me/pick/memory (hub/shell.js) stellt sie über hfhme:pickart um
+  function umschalter(A) {
+    let art = null; try { const m = String(sessionStorage.getItem('hfhme:pickart') || '').split('|'); if (m[1] && Date.now() - m[1] < 3e5) art = m[0]; sessionStorage.removeItem('hfhme:pickart'); } catch (e) {}
+    if (art) { A.P.pickArt = art; A.saveP(); }
+    const mem = A.P.pickArt === 'memory' && !!window.HFHPickMemPage, b = (w, on, t) => `<button type="button" data-pkart="${w}"${on ? ' class="on" aria-current="page"' : ''}>${t}</button>`;
+    try { parent.HFHShell.extra('me/pick', mem ? 'memory' : ''); } catch (e) {}
+    return { mem, html: window.HFHPickMemPage ? `<div class="row pk-art"><span class="seg">${b('sp', !mem, A.T('SP-Karte', 'SP card'))}${b('memory', mem, 'Memory')}</span></div>` : '' };
+  }
+
   function render(A, el) {
-    const { D, T, esc, name, card, head, P } = A, de = A.de;
+    const { D, T, esc, name, card, head, P } = A, de = A.de, U = umschalter(A);
     const auf = new Set([...el.querySelectorAll('details[open][data-pkd]')].map(d => d.dataset.pkd));
+    if (U.mem) return window.HFHPickMemPage.render(A, el, U.html);
     const titel = `<h1>${T('Welche SP soll ich nehmen?', 'Which SP should I pick?')}</h1>`;
     if (!D.pick || !D.pick.cc) { el.innerHTML = `<header class="hero">${titel}</header><div class="box need"><p>${T('Die Messdaten konnten nicht geladen werden.', 'The measured data could not be loaded.')}</p><button type="button" class="btn pri" data-pkneu>${T('Neu laden', 'Reload')}</button></div>`; return; }
     const B = K.banner(D), S = stand(A, B), R = K.rate(D, { ids: B.ids, O: S.O, sk: S.sk }), Z = zaehle(D), n = B.ids.length, bn = B.name ? (de ? B.name.de : B.name.en) || B.name.en : '', box = BOX[B.start];
@@ -121,7 +131,7 @@ if (typeof window !== 'undefined' && typeof document !== 'undefined') (function 
     if (B.live) { const d = tage(B.ende); h += (box ? T(`Beim ${box.zug}. Zug von „${esc(bn)}“ bekommst du eine Box und suchst dir <b>eine von ${n} SP-Karten</b> aus.`, `On pull ${box.zug} of “${esc(bn)}” you get a box and choose <b>one of ${n} SP cards</b>.`) : T(`Bei „${esc(bn)}“ suchst du dir <b>eine von ${n} SP-Karten</b> aus.`, `In “${esc(bn)}” you choose <b>one of ${n} SP cards</b>.`)) + ` <span class="pill now">${d <= 1 ? T('endet heute', 'ends today') : T(`noch ${d} Tage`, `${d} days left`)}</span>` + (box ? ' ' + T('Laut Spieltabellen legst du dich schon vor dem ersten Zug auf eine davon fest. Genau die kommt dann spätestens bei Pity 140, die Box gibt es zusätzlich.', 'By the game tables you also choose one of them before your first pull. That one then comes at pity 140 at the latest, and the box is on top.') : ''); }
     else if (B.name) h += T(`Das nächste Auswahl-Banner „${esc(bn)}“ startet am ${A.fmtDate(B.start)}. Dann suchst du dir <b>eine von ${n} SP-Karten</b> aus.`, `The next select banner “${esc(bn)}” starts on ${A.fmtDate(B.start)}. You then choose <b>one of ${n} SP cards</b>.`) + ` <span class="pill soon">${A.inDays(tage(B.start))}</span>`;
     else h += T('Gerade läuft kein Auswahl-Banner. Für das nächste siehst du hier schon, welche SP-Karte dir am meisten bringt.', 'There is no select banner right now. For the next one you can already see which SP card helps you most.');
-    h += '</p></header>';
+    h += '</p></header>' + U.html;
     if (S.offen) h += `<div class="box hi need"><p>${T('<b>Noch ohne deine Karten gerechnet.</b> Tippe an, welche SP du hast. Dann passt die Antwort zu deinem Konto.', '<b>Not using your cards yet.</b> Tap the SPs you have. Then the answer fits your account.')}</p><div class="row"><button type="button" class="btn pri" data-pkgo>☝️ ${T('Meine SP antippen', 'Tap my SPs')}</button><button type="button" class="btn" data-pkno>${T('Ich habe noch keine SP', 'I have no SP yet')}</button></div></div>`;
 
     // ---- 2. Zwei Antworten: Club Contest und Peak
@@ -217,6 +227,8 @@ if (typeof window !== 'undefined' && typeof document !== 'undefined') (function 
     if (n) { if (vor != null) window.scrollBy(0, n.getBoundingClientRect().top - vor); n.focus({ preventScroll: true }); }
   }
   function click(A, e) {
+    const a = e.target.closest('[data-pkart]'); if (a) { A.P.pickArt = a.dataset.pkart; A.saveP(); A.again(); const n = document.querySelector(`[data-pkart="${a.dataset.pkart}"]`); if (n) n.focus({ preventScroll: true }); return true; }
+    if (window.HFHPickMemPage && window.HFHPickMemPage.click(A, e)) return true;
     const k = e.target.closest('[data-pk]'); if (k) { tippe(A, +k.dataset.pk); neu(A, `[data-pk="${+k.dataset.pk}"]`); return true; }
     if (e.target.closest('[data-pkgo]')) { document.getElementById('pk-pool').scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' }); return true; }
     if (e.target.closest('[data-pkno]')) { A.P.spNo = true; A.saveP(); A.again(); return true; }
