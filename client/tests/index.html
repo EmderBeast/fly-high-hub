@@ -35,6 +35,23 @@
   ol { margin: 0; padding-left: 20px; color: var(--soft); } li { margin: 3px 0; }
   .roles { display: flex; flex-wrap: wrap; gap: 8px; } .roles span { border-radius: 99px; padding: 2px 10px; border: 1px solid; font-size: 13px; }
   @media (max-width: 640px) { th.h, td.h { display: none; } }
+  button.tname { background: none; border: 0; padding: 0; color: var(--ink); font-weight: 700; text-align: left; text-decoration: underline; text-decoration-color: var(--acc); text-underline-offset: 3px; }
+  /* Ansicht je Test (view.js) */
+  #testview { width: min(560px, 100% - 16px); max-height: 92vh; padding: 0; border: 1px solid var(--line); border-radius: 14px; background: var(--card); color: var(--ink); }
+  #testview::backdrop { background: rgba(0,0,0,.65); }
+  .tv { padding: 16px; } .tv h2 { padding-right: 40px; } .tv h3 { font-size: 15px; margin: 16px 0 6px; } .tv-x { float: right; }
+  .tv blockquote { margin: 0 0 10px; border-left: 3px solid var(--line); padding-left: 10px; color: var(--soft); }
+  .tv-court { background: #8a5a34; border: 2px solid #e9e1d2; border-radius: 8px; padding: 4px; }
+  .tv-net { text-align: center; font-size: 11px; color: #f3ead9; border-bottom: 3px solid #f3ead9; margin-bottom: 4px; }
+  .tv-row { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 4px; margin-top: 10px; }
+  .tv-p { text-align: center; font-size: 12px; line-height: 1.25; background: rgba(13,13,17,.72); border-radius: 8px; padding: 10px 3px 6px; overflow-wrap: anywhere; }
+  .tv-p.any { background: rgba(13,13,17,.45); } .tv-p.mark { outline: 2px solid var(--hot); }
+  .tv-p b, .tv-p small { display: block; } .tv-p small { color: var(--soft); font-size: 11px; } .tv-p .tv-need { color: var(--hot); }
+  .tv-p .bdot { display: block; position: relative; width: 52px; height: 52px; margin: 0 auto 4px; border-radius: 50%; background: #2d2d48; }
+  .tv-p.any .bdot:not(.empty) { opacity: .6; } .tv-ini { display: grid; place-items: center; height: 100%; }
+  .tv-lib, .tv-bench { display: flex; gap: 10px; align-items: center; margin-top: 8px; } .tv-lib .tv-p, .tv-bench .tv-p { width: 33%; background: #1e1e2e; }
+  .tv-sub { display: grid; grid-template-columns: 1fr auto 1fr; gap: 8px; align-items: center; } .tv-sub .tv-p { background: #1e1e2e; }
+  .tv-arrow { font-size: 30px; color: var(--hot); text-align: center; line-height: 1; max-width: 110px; } .tv-arrow small { display: block; font-size: 11px; line-height: 1.25; }
 </style>
 </head>
 <body>
@@ -48,6 +65,7 @@
     <video controls playsinline preload="none" poster="/wiki/vid/help-sim-phone-2026-12-31.jpg" src="/wiki/vid/help-sim-phone-2026-12-31-f.mp4" style="width:100%;border-radius:8px"></video>
   </div>
 
+  <div class="box" id="wantbox" hidden></div>
   <div class="box" id="mebox" hidden></div>
 
   <div class="srv" id="servers"></div>
@@ -56,9 +74,11 @@
   <div class="bar">
     <button data-f="open" aria-pressed="true">Open</button><button data-f="wanted">Most wanted</button><button data-f="done">Confirmed</button><button data-f="all">All</button>
     <select id="kind" aria-label="Type"><option value="">All types</option></select>
-    <select id="where" aria-label="Where"><option value="">Everywhere</option><option value="bc">CC better</option><option value="bf">Friends better</option><option value="cc">Has to be CC</option><option value="can_f">Can be vs friends</option><option value="f">Has to be vs friends</option></select>
+    <span id="where" role="group" aria-label="Where do you play"><button data-w="friends" aria-pressed="true">Friends</button><button data-w="cc" aria-pressed="false">CC</button></span>
     <input id="q" type="search" placeholder="Search a player or skill" aria-label="Search">
   </div>
+  <p class="sub note" id="ccnow" hidden></p>
+  <p class="sub" style="margin-bottom:4px">Tap a name to see the line-up, the substitutions and what is tested.</p>
   <div class="sub" id="count"></div>
   <div class="box" style="padding:4px 8px">
     <table><thead><tr><th>Player / test</th><th class="h">Type</th><th>Reward</th><th>Matches</th></tr></thead><tbody id="rows"><tr><td colspan="4">Loading …</td></tr></tbody></table>
@@ -91,12 +111,16 @@
   </div>
   <p class="sub" id="foot"></p>
 </main>
+<link rel="stylesheet" href="/hub/portrait.css?v=2">
 <script src="/client/seite.js"></script>
+<script src="/hub/portrait.js?v=2"></script>
+<script src="/wiki/lib/besitz.js?v=1"></script>
+<script src="/client/tests/view.js?v=1"></script>
 <script>
 (() => {
   const $ = s => document.querySelector(s), { esc, txt, num, of, get } = HFHSeite, items = v => HFHSeite.list(v).filter(Boolean);
   const CAP = { yes: 'The HFH Client can record matches on this server today.', untested: 'Not tried yet: the HFH Client records through the Garena app. If your server uses the same app it may work. Tell us on Discord if it does.', no: 'The HFH Client cannot record matches on this server yet. The list shows what would be open.' };
-  const WHY = { ok: 'counted', no_items: 'nothing from the list in this match', all_confirmed: 'everything in it was already confirmed', not_yours: 'the open tests in it came from your opponent\'s cards (they count for the list, points are for your own team, in a friend match also for your friend\'s cards on the court)', already_yours: 'you already had credit for everything in it', no_server: 'the game server was not recognised', unreadable: 'the file could not be read' };
+  const WHY = { ok: 'counted', no_items: 'nothing from the list in this match', all_confirmed: 'everything in it was already confirmed', not_yours: 'the open tests in it came from your opponent\'s cards (they count for the list, points are for your own team, in a friend match also for your friend\'s cards on the court)', already_yours: 'you already had credit for everything in it', no_server: 'the game server was not recognised', unreadable: 'the file could not be read', timer_stopped: 'the match timer was stopped, so this match does not count. Play it again with the timer running.' };
   let L = null, sum = null, n = {}, wait = {}, hold = {}, live = 'wait', srv = 'gl', filter = 'open', shown = 150;   // live: ließ sich der Stand der Tests zuletzt laden? 'wait' = noch keine Antwort
   const q = new URLSearchParams(location.search);
   try { srv = q.get('server') || localStorage.getItem('hfh:tests:srv') || 'gl'; } catch (e) {}
@@ -109,23 +133,30 @@
       return `<button data-srv="${s.id}" aria-pressed="${s.id === srv}">${s.flag} ${esc(s.name)}<small>${x ? num(x.done) + ' of ' + all + ' confirmed' : '&nbsp;'}</small><div class="meter"><i style="width:${all ? Math.round(100 * num(x.done) / all) : 0}%"></i></div></button>`; }).join('');
     $('#capnote').textContent = srv === 'jp' ? 'New: the HFH Client can record Japan too (choose “Japan (official)” on its start page). Not tried with a real Japan login yet, tell us on Discord how it goes.' : CAP[server().cap] || '';
   }
-  // Club Contest: Global has none on the Tuesday game day (daily reset 06:00 UTC), other servers are not known.
-  const ccClosed = (now = Date.now()) => { if (srv !== 'gl') return 0; const h = 6 * 3600e3, day = Math.floor((now - h) / 86400e3);
-    return new Date(day * 86400e3).getUTCDay() === 2 ? (day + 1) * 86400e3 + h : 0; };
+  // Club Contest: die Spieltage je Server stehen in cc-days.json (Global: Mo, Mi, Fr, Sa, So; Tagesbeginn 06:00 UTC). Andere Server:
+  // nicht bekannt, nichts wird gesperrt. Ergebnis: 0 = heute offen, sonst der Zeitpunkt, ab dem er wieder läuft.
+  let DAYS = { gl: { resetUtcHour: 6, open: [0, 1, 3, 5, 6] } };
+  const ccClosed = (now = Date.now()) => { const c = of(DAYS, srv); if (!c || !items(c.open).length) return 0; const h = num(c.resetUtcHour) * 3600e3, day = Math.floor((now - h) / 86400e3);
+    for (let d = day; d < day + 8; d++) if (c.open.includes(new Date(d * 86400e3).getUTCDay())) return d === day ? 0 : d * 86400e3 + h;
+    return 0; };
+  const when = t => new Date(t).toLocaleString('en-GB', { weekday: 'long', hour: '2-digit', minute: '2-digit' });
+  const countdown = t => { const m = Math.max(1, Math.ceil((t - Date.now()) / 60e3)), d = Math.floor(m / 1440), h = Math.floor(m % 1440 / 60);
+    return `Opens in ${d ? d + ' d ' : ''}${d || h ? h + ' h ' : ''}${m % 60} min`; };
+  async function ccDays() { const r = await get('/client/tests/cc-days.json', { cache: 'no-cache' }); if (r.ok && r.data && r.data.gl) { DAYS = r.data; if (L) rows(); } }
   // nur in Club Contest (it.cc, aus Mitschnitten): außerhalb gesperrt; it.ccq: noch unklar, nicht gesperrt
   const ccNote = (it, until) => { if (!it.cc) return it.ccq ? 'Not sure yet whether a friend match is long enough for this one.' : '';
-    const m = Math.ceil((until - Date.now()) / 60e3);
-    return 'Only in Club Contest: a friend match is too short for this one.' + (until ? ` 🔒 No Club Contest today (Tuesday). Opens again in ${m >= 60 ? Math.floor(m / 60) + ' h ' : ''}${m % 60} min.` : ''); };
+    return 'Only in Club Contest: a friend match is too short for this one.' + (until ? ` 🔒 Not possible right now: no Club Contest today. ${countdown(until)} (${when(until)} your time).` : ''); };
   // Wo spielt man den Test? wh/why/wn kommen aus list.json (tools/tests/where_stats.cjs); dieselben Texte wie im Client.
   const WHERE = { '': 'CC or friends', cc: 'CC only', f: 'Friends only', bc: 'CC better', bf: 'Friends better' };
   const WHERE_WHY = { '': 'You can play this one in both.', long: 'A friend match ends at 5 points, this usually needs longer: play it in Club Contest.',
     cc: 'So far it showed much more often in Club Contest than in friend matches.',
     lose: 'Your side has to lose points or fall behind for this. That happens more in friend matches than in Club Contest.',
     friend: 'So far it showed much more often in friend matches than in Club Contest.' };
-  const fits = (it, pick) => { const w = it.wh || ''; return !pick || (pick === 'can_f' ? w !== 'cc' : w === pick); };
-  // leere Auswahl "muss": sagen, warum da nichts steht
-  const NONE = { cc: 'No test has to be played in Club Contest right now: each one also works in a friend match.',
-    f: 'No test has to be played against friends for everyone. For a card you do not own, only a friend match works: the HFH Client marks those.' };
+  // Nur zwei Wahlen (01.01.2027, Emder): "Friends" = alles, was gegen Freunde geht, "CC" = alles, was im Club Contest geht;
+  // das dort Bessere steht jeweils oben.
+  let where = 'friends';
+  const fits = it => (it.wh || '') !== (where === 'cc' ? 'f' : 'cc');
+  const better = it => +(where === 'cc' ? it.wh === 'cc' || it.wh === 'bc' : it.wh === 'f' || it.wh === 'bf');
   const whereNote = (it) => (WHERE_WHY[it.why || ''] || WHERE_WHY['']) + (it.wn ? ` Seen so far: in ${it.wn[2]} of ${it.wn[3]} Club Contest matches with this card on court, in ${it.wn[0]} of ${it.wn[1]} friend matches.` : '')
     + (it.wh === 'cc' || it.wh === 'bc' ? ' A try in Club Contest uses one of your plays of the day.' : '');
   // wichtigste Tests (it.imp, tools/tests/wichtig.cjs): welches Bestteam hängt daran?
@@ -135,23 +166,40 @@
   const impNote = (it) => { const t = String(it.imp.team), seen = ((it.base || {}).gl || 0) + ((it.base || {}).jp || 0) + (n[it.k] || 0);
     return `Important: in the simulator the ${teamName(t)} ${t.startsWith('peak') ? 'wins ' + it.imp.loss + ' points less often' : 'loses ' + it.imp.loss + ' % of its score'} without this, and ${seen ? 'only ' + seen + (seen === 1 ? ' match has' : ' matches have') : 'no real match has'} shown it yet.`; };
   function rows() {
-    const s = server(), need = L.need, kind = $('#kind').value, where = $('#where').value, text = $('#q').value.trim().toLowerCase();
+    const s = server(), need = L.need, kind = $('#kind').value, text = $('#q').value.trim().toLowerCase();
     let list = L.items.filter(it => avail(it, s)).map(it => ({ it, h: have(it, s) }));
     const open = list.filter(x => x.h < need).length;
-    list = list.filter(x => (filter === 'all' || (filter === 'done' ? x.h >= need : x.h < need)) && (filter !== 'wanted' || x.it.w) && (!kind || x.it.t === kind) && fits(x.it, where) && (!text || (x.it.nm + ' ' + x.it.ti).toLowerCase().includes(text)));
+    list = list.filter(x => (filter === 'all' || (filter === 'done' ? x.h >= need : x.h < need)) && (filter !== 'wanted' || x.it.w) && (!kind || x.it.t === kind) && fits(x.it) && (!text || (x.it.nm + ' ' + x.it.ti).toLowerCase().includes(text)));
     const rank = it => it.imp ? it.imp.n : 1e9;
     const held = x => x.h < need && !!of(hold, x.it.k);   // genug Aufnahmen, wird geprüft: ans Ende der offenen
-    list.sort((a, b) => (a.h >= need) - (b.h >= need) || held(a) - held(b) || rank(a.it) - rank(b.it) || (b.it.w || 0) - (a.it.w || 0) || b.it.pts - a.it.pts || a.it.nm.localeCompare(b.it.nm));
+    const closed = ccClosed(), shut = x => closed && x.h < need && !!x.it.cc;   // CC zu: Tests, die auch gegen Freunde gehen, zuerst
+    $('#ccnow').hidden = !closed;
+    if (closed) $('#ccnow').textContent = `🔒 No Club Contest today on ${s.name}. ${countdown(closed)} (${when(closed)} your time).${where === 'cc' ? ' Play the friend match tests meanwhile.' : ''}`;
+    list.sort((a, b) => (a.h >= need) - (b.h >= need) || held(a) - held(b) || shut(a) - shut(b) || better(b.it) - better(a.it) || rank(a.it) - rank(b.it) || (b.it.w || 0) - (a.it.w || 0) || b.it.pts - a.it.pts || a.it.nm.localeCompare(b.it.nm));
     $('#count').textContent = `${s.name}: ${open} open tests, ${list.length} shown.${live === true ? '' : ` The latest progress of the tests ${live ? 'is still loading' : 'cannot be loaded right now'}, so some of them may already be confirmed.`}`;
-    const closed = ccClosed();
     $('#rows').innerHTML = list.slice(0, shown).map(({ it, h }) => { const d = h >= need, stuck = held({ it, h }), left = Math.min(h, need), cc = d ? '' : ccNote(it, closed);
       const hint = (t) => (L.hints || {})[t] || (L.hints2 || {})[t];
-      return `<tr${!d && it.cc && closed ? ' class="locked"' : ''}><td><b>${esc(it.nm)}</b> <span class="sub">${esc(it.r || '')}</span><br><span class="sub">${esc(it.ti)}${it.p && it.t !== 'r' ? ' · ' + esc(it.p) : ''}</span> <span class="tag ${({ cc: 'n', bc: 'n', f: 'l', bf: 'l' })[it.wh] || 'r'}" title="${esc(whereNote(it))}">${esc(WHERE[it.wh || ''])}</span>${it.imp && !d ? '<br><span class="hint imp">' + esc(impNote(it)) + '</span>' : ''}${(it.how || hint(it.t)) && !d ? '<br><span class="hint">' + esc(it.how || hint(it.t)) + '</span>' : ''}${cc ? '<br><span class="hint">' + esc(cc) + '</span>' : ''}${it.wh && !d ? '<br><span class="hint">' + esc(whereNote(it)) + '</span>' : ''}</td>
+      return `<tr${!d && it.cc && closed ? ' class="locked"' : ''}><td><button type="button" class="tname" data-test="${esc(it.k)}">${esc(it.nm)}</button> <span class="sub">${esc(it.r || '')}</span><br><span class="sub">${esc(it.ti)}${it.p && it.t !== 'r' ? ' · ' + esc(it.p) : ''}</span> <span class="tag ${({ cc: 'n', bc: 'n', f: 'l', bf: 'l' })[it.wh] || 'r'}" title="${esc(whereNote(it))}">${esc(WHERE[it.wh || ''])}</span>${it.imp && !d ? '<br><span class="hint imp">' + esc(impNote(it)) + '</span>' : ''}${(it.how || hint(it.t)) && !d ? '<br><span class="hint">' + esc(it.how || hint(it.t)) + '</span>' : ''}${cc ? '<br><span class="hint">' + esc(cc) + '</span>' : ''}${it.wh && !d ? '<br><span class="hint">' + esc(whereNote(it)) + '</span>' : ''}</td>
         <td class="h"><span class="tag ${it.t}">${esc(L.kinds[it.t] || it.t)}</span>${it.w ? ' <span class="tag w">wanted</span>' : ''}</td>
         <td class="n">${d ? '<span class="sub">done</span>' : `<span class="pts">${h > 0 ? Math.ceil(it.pts * L.half) : it.pts}</span> <span class="sub">pts</span>`}</td>
-        <td class="n">${d ? '<span class="done">✓ confirmed</span>' : `<span class="dots"><b>${'●'.repeat(left)}</b>${'○'.repeat(need - left)}</span>${stuck ? '<br><span class="sub">Enough recordings, being checked.<br>No need to play it now.</span>' : num(of(wait, it.k)) ? `<br><span class="sub">${num(of(wait, it.k))} waiting for check</span>` : ''}`}</td></tr>`; }).join('') || `<tr><td colspan="4">${esc((!kind && !text && NONE[where]) || 'Nothing in this view.')}</td></tr>`;
+        <td class="n">${d ? '<span class="done">✓ confirmed</span>' : `<span class="dots"><b>${'●'.repeat(left)}</b>${'○'.repeat(need - left)}</span>${stuck ? '<br><span class="sub">Enough recordings, being checked.<br>No need to play it now.</span>' : num(of(wait, it.k)) ? `<br><span class="sub">${num(of(wait, it.k))} waiting for check</span>` : ''}`}</td></tr>`; }).join('') || `<tr><td colspan="4">Nothing in this view.</td></tr>`;
     $('#more').hidden = list.length <= shown;
+    wanted();
   }
+  // Die zehn nützlichsten Matches für die Genauigkeit des Simulators (01.01.2027, client/tests/wanted.json). Nur Anzeige: die
+  // Punkte kommen wie sonst aus den offenen Tests der Karten.
+  let W = null, wantSeen = '';
+  function wanted() {
+    const box = $('#wantbox'), s = server();
+    if (!W || s.pool !== W.pool) { box.hidden = true; return; }
+    const open = cards => L.items.filter(it => cards.includes(it.c) && avail(it, s) && have(it, s) < L.need && !of(hold, it.k)).length;
+    const closed = ccClosed();
+    const html = `<h2>${esc(txt(W.title))}</h2><p>${esc(txt(W.intro))}${closed ? ' <b class="w">🔒 No Club Contest today. ' + esc(countdown(closed)) + ' (' + esc(when(closed)) + ' your time).</b>' : ''}</p><ol>${items(W.matches).map((m, i) => { const n = open(items(m.cards));
+      return `<li><button type="button" class="tname" data-match="${i}">${esc(txt(m.text))}</button><br><span class="sub">${esc(txt(m.why))}${n ? ' ' + n + (n === 1 ? ' open test' : ' open tests') + ' of these cards can also earn points.' : ''}</span></li>`; }).join('')}</ol>`;
+    box.hidden = false;
+    if (html !== wantSeen) { wantSeen = html; box.innerHTML = html; }
+  }
+  async function wantedList() { const r = await get('/client/tests/wanted.json', { cache: 'no-cache' }); if (r.ok && r.data && Array.isArray(r.data.matches)) { W = r.data; if (L) wanted(); } }
   // Live: die Seite fragt selbst nach (nur solange sie sichtbar ist). Der Dienst antwortet mit ETag, unverändert = 304.
   const POLL = 60e3;
   let seen = '', meSeen = '', listSeen = '', busy = false, polls = 0;
@@ -190,6 +238,7 @@
     not_triggered: 'did not happen: the effect never took place in this match. Play it again and meet its condition.',
     only_marker: 'only started: the skill showed up, but its effect did not happen. Play it again.',
     other_value: 'does not count: the game showed another value than our tables', no_fit: 'did not fit in the check',
+    timer_stopped: 'does not count: the match timer was stopped. Play it again with the timer running.',
     cannot_check: 'we cannot recalculate this yet. Not your mistake, it stays open.' };
   const played = m => `${num(m.t) ? new Date(num(m.t)).toLocaleDateString('en-GB') : '–'} ${esc((txt(m.srv) || '?').toUpperCase())}`;
   function tried(matches) {
@@ -211,13 +260,23 @@
       ${hint ? `<p class="note">${esc(hint)}</p>` : ''}
       ${matches.length ? '<p class="sub" style="margin:0">Your last matches: ' + matches.map(m => `${played(m)}: ${m.state ? (num(m.pts) ? '+' + num(m.pts) + ' pts' : esc(txt(of(WHY, m.why, m.why)) || 'no points')) : 'waiting for the check'}`).join(' · ') + '</p>' : '<p class="sub" style="margin:0">No match of yours has arrived yet.</p>'}${tried(matches)}`);
   }
+  const ccShut = () => { const t = ccClosed(); return t ? `🔒 No Club Contest today on ${server().name}. ${countdown(t)} (${when(t)} your time).` : ''; };
+  function view(key) {
+    const it = L.items.find(x => x.k === key); if (!it) return;
+    const h = have(it, server()), open = h < L.need;
+    HFHTestView.test(it, { have: h, need: L.need, imp: it.imp && open ? impNote(it) : '', where: WHERE[it.wh || ''], cc: open && it.cc ? ccShut() : '' });
+  }
   document.addEventListener('click', e => {
     const b = e.target.closest('button'); if (!b) return;
     if (b.dataset.srv) pick(b.dataset.srv);
     else if (b.dataset.f) { filter = b.dataset.f; shown = 150; document.querySelectorAll('[data-f]').forEach(x => x.setAttribute('aria-pressed', x === b)); rows(); }
     else if (b.id === 'more') { shown += 300; rows(); }
+    else if (b.dataset.test) view(b.dataset.test);
+    else if (b.dataset.match) { const m = items(W && W.matches)[+b.dataset.match]; if (m) HFHTestView.match({ cards: items(m.cards), text: txt(m.text), why: txt(m.why) }, { cc: ccShut() }); }
   });
-  $('#where').addEventListener('change', rows); $('#kind').addEventListener('change', rows); $('#q').addEventListener('input', rows);
+  $('#where').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; where = b.dataset.w; shown = 150;
+    for (const x of $('#where').querySelectorAll('button')) x.setAttribute('aria-pressed', String(x === b)); rows(); });
+  setInterval(() => { if (L && document.visibilityState === 'visible' && ($('#ccnow').hidden === false || ccClosed())) rows(); }, 30e3);   // der Countdown läuft mit $('#kind').addEventListener('change', rows); $('#q').addEventListener('input', rows);
   function head() {
     const kind = $('#kind'), was = kind.value;
     kind.length = 1; kind.innerHTML += Object.entries(L.kinds).map(([k, v]) => `<option value="${k}">${esc(v)}</option>`).join(''); kind.value = was;
@@ -228,7 +287,7 @@
   (async () => {
     if (!(await list())) { $('#rows').innerHTML = '<tr><td colspan="4">Could not load the list.</td></tr>'; return; }
     if (!L.servers.some(s => s.id === srv)) srv = 'gl';
-    pick(srv); me(); summary();
+    pick(srv); me(); summary(); wantedList(); ccDays();
     setInterval(poll, POLL); document.addEventListener('visibilitychange', poll);
   })();
 })();

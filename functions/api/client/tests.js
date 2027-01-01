@@ -276,6 +276,8 @@ export async function decideAll(db, L, list, by) {
 }
 export const decide = async (db, L, sid, rows, by) => (await decideAll(db, L, [{ sid, rows }], by))[0];
 
+// Warum ein Match als Ganzes nicht zählt: nicht lesbar, oder der Timer war angehalten (scan.cjs, 01.01.2027)
+const badWhy = err => (err === "timer_stopped" ? "timer_stopped" : "unreadable");
 // Ergebnis des Prüfers für einen Upload (vom Bot). Einmal je Upload; ein zweiter Aufruf ändert nichts.
 export async function applyScan(db, L, sid, scan, verify = false) {
   const up = await db.prepare(`SELECT * FROM client_simdata WHERE id = ?`).bind(sid).first();
@@ -299,7 +301,7 @@ export async function applyScan(db, L, sid, scan, verify = false) {
   const uid = claim ? claim.uid : null, twice = { ok: true, dup: true, credited: [] };   // zwei Ergebnisse zum selben Upload im selben Moment: das erste gilt
   const save = cmds => change(db, cmds).catch(e => { if (/UNIQUE constraint failed: st_scans/i.test(String(e && e.message))) return null; throw e; });
   if (bad || !srv) {
-    const why = bad ? "unreadable" : "no_server";
+    const why = bad ? badWhy(bad) : "no_server";
     if (!await save([...mark, db.prepare(`UPDATE st_claims SET state = 1, sid = ?, srv = ?, pts = 0, why = ? WHERE mh = ?`).bind(sid, srv, why, up.mh)])) return twice;
     return { ok: true, sid, srv, uid, valid: 0, credited: [], why };
   }
@@ -355,7 +357,7 @@ async function claim(req, db, L, uid, b, verify) {
   const sc = await db.prepare(`SELECT keys, err, srv, own FROM st_scans WHERE sid = ?`).bind(up.id).first();
   if (!sc) return again ? answer(old) : json({ ok: true, state: 0 });
   const s2 = sc.srv || srv, cmds = [];
-  if (sc.err || !s2) cmds.push(db.prepare(`UPDATE st_claims SET state = 1, srv = ?, pts = 0, why = ? WHERE mh = ?`).bind(s2, sc.err ? "unreadable" : "no_server", mh));
+  if (sc.err || !s2) cmds.push(db.prepare(`UPDATE st_claims SET state = 1, srv = ?, pts = 0, why = ? WHERE mh = ?`).bind(s2, sc.err ? badWhy(sc.err) : "no_server", mh));
   else {
     const held = (await db.prepare(`SELECT k, own FROM st_proofs WHERE sid = ?`).bind(up.id).all()).results || [], checked = verify || held.length > 0;
     const keys = parseKeys(sc.keys) || [], own = parseKeys(sc.own), late = !sc.srv, back = await reopened(db, L, s2, up.id);   // late = der Server war beim Prüfen noch unbekannt
@@ -397,6 +399,7 @@ export const topList = (db, since, limit) => TOP.get(db, `${since}|${limit}`, as
 // "not_triggered" / "only_marker" = die Wirkung kam im Match nicht vor. Client und Seite machen daraus den Text.
 export function verdictCode(r) {
   const why = String(r.why || "");
+  if (why === "timer_stopped") return "timer_stopped";
   if (r.st === "y") return r.own === 0 ? "other_team" : "counted";
   if (r.st === "p") return !why ? "waiting" : /^\d+ markers /.test(why) ? "only_marker" : "cannot_check";
   if (/nothing took effect/.test(why)) return "not_triggered";

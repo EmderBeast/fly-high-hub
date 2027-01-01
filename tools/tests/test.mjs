@@ -172,6 +172,15 @@ ok(spikes(7).keys.includes("c5505:R4:long") && spikes(7).own.includes("c5505:R4:
 const combo = (mem, awake) => S.scanText(F.match({ home: [[5505, 0, mem], 5802, 5005, 5004], away, rallies: [[
   { court: PLAY, hits: PLAY, buffs: awake ? [[321, "T", 0, 1]] : [] }, { court: PLAY, hits: PLAY, buffs: [[215201131, 0, 0, 1]] }]] }));
 ok(combo(215201, true).keys.includes("c5505:M215201") && combo(215201, true).own.includes("c5505:M215201") && !combo(215201, false).keys.includes("c5505:M215201") && !combo(215504, true).keys.includes("c5505:M215201"), "Memory im Awakening: " + combo(215201, true).keys);
+{ // 01.01.2027: angehaltener Timer (nur Club Contest): mehr als 20 Ballwechsel, Stand 20 oder über 345 s Spielzeit zählt nicht
+  const play = (n, f = () => ({})) => Array.from({ length: n }, (_, i) => [{ round: i + 1, idx: 1, court: PLAY }, { round: i + 1, idx: 101, court: PLAY, hits: PLAY, ...f(i) }]);
+  const run = (rallies, extra = {}) => S.scanText(F.match({ home, away, rallies, ...extra }));
+  ok(run(play(20)).ok && run(play(12, () => ({ score: [19, 13] }))).ok, "Timer: 20 Ballwechsel und Stand 19 sind normal");
+  ok(run(play(21)).error === "timer_stopped" && run(play(12, (i) => ({ score: [i === 11 ? 20 : 5, 3] }))).error === "timer_stopped", "Timer: 21 Ballwechsel oder Stand 20 zählen nicht");
+  const long = (n, len) => play(n).map((r) => [r[0], { ...r[1], idx: 1 + len }]);
+  ok(run(long(15, 240)).ok && run(long(15, 260)).error === "timer_stopped", "Timer: 336 s Spielzeit sind noch normal, 364 s nicht");
+  ok(run(play(25), { pvp: 2 }).ok && run(play(25), { pvp: 21 }).ok, "Timer: andere Modi werden nicht abgelehnt");
+}
 ok(S.scanText("kaputt").ok === false && S.scanGzip(Buffer.from("x")).ok === false, "kaputte Datei wird sauber abgelehnt");
 ok(S.scanGzip(F.gz(text)).keys.length === r.keys.length, "gzip-Weg");
 
@@ -260,6 +269,12 @@ ok((await botRun()).length === 0 && (await call(client, U + "?server=na")).j.n[B
 const u8 = upload("gl", "kaputt"); await call(client, U, { headers: asUser(C), body: { op: "claim", mh: u8.mh, kind: "cc", srv: "gl" } });
 res = await botRun();
 ok(res[0].why === "unreadable", "unlesbarer Upload: Grund unreadable");
+{ // angehaltener Timer: eigener Grund, keine Belege, keine Punkte
+  const u = upload("gl", F.match({ home: [5801, 5802, 5005, 5004], away, rallies: Array.from({ length: 22 }, (_, i) => [{ round: i + 1, idx: 1, court: PLAY, hits: PLAY, cast: [111215111] }]) }));
+  await call(client, U, { headers: asUser(C), body: { op: "claim", mh: u.mh, kind: "cc", srv: "gl" } });
+  res = await botRun();
+  ok(res[0].why === "timer_stopped" && res[0].credited.length === 0 && !res[0].held, "angehaltener Timer: keine Punkte, Grund timer_stopped");
+}
 
 // 19.12.2026: Test-Matches aus "My list" (Practice Match = pm, Friend Challenge = fr) geben genauso Punkte
 const upKind = (kind, srv) => { const u = upload(srv); raw.prepare(`UPDATE client_simdata SET kind = ? WHERE id = ?`).run(kind, u.id); return u; };

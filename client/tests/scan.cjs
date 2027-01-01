@@ -66,7 +66,7 @@ function lineup(body) {
   const info = sub(body, 2);
   if (!info) return null;
   const args = sub(info, 1);
-  return { replay: num(info, 12) > 0, pvp: args ? num(args, 1) : 0, home: team(sub(info, 2)), away: team(sub(info, 3)) };
+  return { replay: num(info, 12) > 0, time: num(info, 14), pvp: args ? num(args, 1) : 0, home: team(sub(info, 2)), away: team(sub(info, 3)) };
 }
 
 // ---------- ein Frame ----------
@@ -291,6 +291,32 @@ function changes(lu, rallies) {
   return out;
 }
 
+// ---------- Angehaltener Timer (01.01.2027, Emders Auftrag: solche Matches zählen nicht) ----------
+// Nur Club Contest: dort läuft die Raumzeit (300 s). Steht der Timer, spielt das Match bis 20 Punkte weiter. Gleiche Grenzen wie im
+// Nachspiel-Werkzeug (an 309 Matches geprüft: normale 225 bis 313 s reine Spielzeit, angehaltene ab 372 s): mehr als 20 Ballwechsel,
+// ein Stand ab 20, oder der letzte Ballwechsel beginnt nach mehr als 1,15 mal der Raumzeit. Pausen zwischen den Ballwechseln zählen
+// nicht mit. Ein Stillstand unter etwa 30 s fällt nicht auf. Rund 10 Frames je Sekunde.
+const CC = 9, ROOM = 300;
+// Dauer (Frames), Ballkontakt und Stand eines Pakets (= eines Ballwechsels)
+function clockOf(list) {
+  let first = Infinity, last = -1, score = 0;
+  for (const v of list) {
+    const idx = num(v, 1), game = sub(v, 6), points = game && sub(game, 3);   // FrameData {frame_index 1, game_data 6 {score 3}}
+    if (points) score = Math.max(score, num(points, 1), num(points, 2));
+    first = Math.min(first, idx);
+    const round = sub(v, 5);
+    if (round && (sub(round, 5) || sub(round, 6))) last = Math.max(last, idx);
+  }
+  return { len: last < 0 ? 0 : last - first, hit: last >= 0, score };
+}
+function timerStopped(lu, clocks) {
+  if (lu.pvp !== CC) return false;
+  const room = lu.time > 0 && lu.time <= 600 ? lu.time : ROOM;   // der Launcher schreibt dem Spiel auch 99999 hinein
+  const rallies = clocks.filter((c) => c.hit);
+  const before = rallies.slice(0, -1).reduce((a, c) => a + c.len, 0) / 10;
+  return rallies.length > 20 || clocks.some((c) => c.score >= 20) || before > room * 1.15;
+}
+
 // ---------- ganze Datei ----------
 function bodyOf(line) {
   let b = Buffer.from(line.body || "", "base64");
@@ -321,6 +347,7 @@ function scanText(text) {
   const npc = [false, false];          // Seite ist ein Computer-Team (Karten-Nummern 50000 + Karte)
   const rallies = new Map();           // "Satz:Ballwechsel" -> Frames für changes(); neu geschickte Rally ersetzt die alte
   const attacks = new Map();           // "Satz:Ballwechsel" -> player_ids der Angriffe (für LONG), ebenso ersetzt
+  const clocks = new Map();            // "Satz:Ballwechsel" -> clockOf() (für den angehaltenen Timer), ebenso ersetzt
   // Kommt dieser Beleg aus dem eigenen Team? Ein Einsatz nur von einem eigenen Spieler. Ein Buff kann auch beim Gegner wirken
   // (Schwächung): er gehört mir, wenn nur mein Team die Karte oder Memory hat; haben sie beide, zählt er nur auf meiner Seite.
   // Ein Bond zählt, wenn er bei mir an ist und auf meiner Seite wirkt.
@@ -347,10 +374,10 @@ function scanText(text) {
       }
       const fno = FRAMES[mid];
       if (!fno || !lu) continue;
-      const packet = [], spikes = [];
+      const packet = [], spikes = [], raw = [];
       each(bodyOf(o), (n, v) => {
         if (n !== fno || typeof v === "number") return;
-        packet.push(changeFrame(v));
+        packet.push(changeFrame(v)); raw.push(v);
         const f = frame(v); frames++; hits += f.hits; spikes.push(...f.spikes);
         for (const p of f.pd) { const r = pdSeen.get(p); if (r) r[1] = frames; else pdSeen.set(p, [frames, frames]); }
         for (const p of f.court) everOn.add(p);
@@ -374,10 +401,12 @@ function scanText(text) {
           if (own || (e.buff && !npc[e.side])) cand.set(key.k + ":bench", key.card);
         }
       });
-      if (packet.length) { const at = `${packet[0].game}:${packet[0].round}`; rallies.set(at, packet); attacks.set(at, spikes); }
+      if (packet.length) { const at = `${packet[0].game}:${packet[0].round}`; rallies.set(at, packet); attacks.set(at, spikes); clocks.set(at, clockOf(raw)); }
     } catch (e) { bad++; }
   }
   if (!lu) return { ok: false, error: "no_lineup", kind: head.kind };
+  const order = (a, b) => a[0].game - b[0].game || a[0].round - b[0].round;
+  if (timerStopped(lu, [...rallies].sort(([, a], [, b]) => order(a, b)).map(([at]) => clocks.get(at)))) return { ok: false, error: "timer_stopped", kind: head.kind };
   // Ein Bank-Beleg zählt nur, wenn die Karte im GANZEN Match nie auf dem Feld stand, auch nicht später eingewechselt:
   // manche Effekte kommen einen Frame, bevor der eingewechselte Spieler im Bild ist (17.12.: 3 solche Fehltreffer), und
   // steht dieselbe Karte beim Gegner auf dem Feld, kommen ihre Effekte von dort (17.12.: 24 Fehltreffer durch Computer-Gegner).
@@ -417,7 +446,7 @@ function scanText(text) {
     const c = /^c(\d+):/.exec(k);
     return !c || copies(+c[1]).some((p) => p >= 13 && everOn.has(p));
   };
-  const inOrder = [...rallies.values()].sort((a, b) => a[0].game - b[0].game || a[0].round - b[0].round);
+  const inOrder = [...rallies.values()].sort(order);
   const state = changes(lu, inOrder);
   const long = new Map(), made = new Map();   // "<Test>:long" und COMBO -> war es die eigene Karte?  player_id -> Angriffe
   for (const [k, mine] of awakened(lu, inOrder)) long.set(k, mine && !lu.replay);

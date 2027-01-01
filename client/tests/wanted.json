@@ -1,0 +1,18 @@
+{
+  "v": "2027-01-01",
+  "pool": "gl",
+  "title": "The 10 most useful matches right now",
+  "intro": "These matches make the simulator more accurate than any other recording. One normal Club Contest match per line is enough, with Auto on and the match timer running. Missing a card? Leave it out, the others still help.",
+  "matches": [
+    {"cards": [5205, 5204, 5601], "text": "Shirabu and Ushijima (Blazing Beach), Tendo (Winter Break)", "why": "The biggest remaining error in the simulator, two new cards."},
+    {"cards": [5502, 5501, 5206], "text": "Iwaizumi and Oikawa (School Festival), Hanamaki (Blazing Beach)", "why": "Settles an open Iwaizumi start rule and both second skills."},
+    {"cards": [5602, 5603, 5504], "text": "Atsumu and Osamu (Winter Break), Ginjima (Cleanup)", "why": "Three new cards and Osamu's debuff."},
+    {"cards": [5201, 5202, 1702], "text": "Bokuto and Akaashi (Blazing Beach), Washio (SSR)", "why": "Two new cards."},
+    {"cards": [5402, 5103, 5104], "text": "Koganegawa (Sports Festival) as setter, Aone and Futakuchi (After-School)", "why": "Koganegawa's fourth skill and the new Aone card."},
+    {"cards": [5003, 5005, 5303, 1301], "text": "Kenma and Yamamoto (Sakura), Yaku (Fireworks Festival), Kuroo (UR)", "why": "Four cards not measured yet."},
+    {"cards": [5901, 5004, 1109], "text": "Hinata (Jazz), Tanaka (Sakura), Kageyama (UR)", "why": "Two new cards and Kageyama's second and fourth skill."},
+    {"cards": [2605, 2606, 5102], "text": "Hoshiumi (UR), Hirugami (UR), Sugawara (After-School)", "why": "Two new cards and Sugawara's second skill."},
+    {"cards": [5503, 1603, 1605], "text": "Ushijima (School Festival), Semi (SSR), Tendo (SSR)", "why": "Three new cards."},
+    {"cards": [5701, 5702, 5302], "text": "Hoshiumi and Hirugami (Winter Sports), Kuroo (Fireworks Festival), all three at resonance R3", "why": "First values at resonance R3 for three main cards."}
+  ]
+}
