@@ -24,7 +24,7 @@
 // ja → sofort sichtbar, nein → nicht gespeichert, unsicher oder Prüfung nicht möglich → wartet auf Emder. Animierte GIFs warten
 // immer: die KI sieht nur das erste Bild. Bis zur Freigabe sieht es nur der Besitzer.
 // Einstellungen (alle optional): PEOPLE_OFF=1 schaltet ab, PEOPLE_MODEL (claude-haiku-5-5), PEOPLE_AI_DAY (200 Prüfungen am Tag).
-import { json, err, userOf, ensurePeople, ADMIN_H, sha256, readJson, rate, clean, lines, nameOf, newId, faces, faceOf, PICTURE, hasLink, isNew, areFriends, blocked, uidOfCode, report, ONLINE_MS } from "../../../chat-api/people.js";
+import { json, err, userOf, ensurePeople, ADMIN_H, sha256, readJson, rate, clean, lines, nameOf, newId, faces, faceOf, ensureDiscordLook, PICTURE, hasLink, isNew, areFriends, blocked, uidOfCode, report, ONLINE_MS } from "../../../chat-api/people.js";
 import { readBytes, badBody } from "../../../chat-api/body.js";
 import { claude } from "../../../chat-api/claude.js";
 import { take } from "../../../chat-api/limit.js";
@@ -170,9 +170,13 @@ async function checkAndKeep(env, db, u, kind, img) {
   await db.batch([...st, ...drop(db, `uid = ? AND kind = ? AND id != ?${state === "ok" ? "" : ` AND state IN ('wait', 'no')`}`, u.id, kind, id)]);
   return json({ id, state });
 }
-async function image(db, u, id) {
+async function image(db, u, id, banner) {
   if (!IMG.test(id)) return err("not_found", 404);
-  const face = await faceOf(db, id); if (face) return face;
+  if (banner) {   // das Discord-Banner gehört zum Profil: nur, wer das sehen darf
+    const f = await one(db, `SELECT uid FROM client_faces WHERE id = ?`, id);
+    return f && (u.admin || (await maySee(db, u, f.uid)).ok) && await faceOf(db, id, "banner") || err("not_found", 404);
+  }
+  const face = await faceOf(db, id, "move"); if (face) return face;
   const m = await db.prepare(`SELECT * FROM client_media WHERE id = ?`).bind(id).first(); if (!m) return err("not_found", 404);
   if (!u.admin && m.uid !== u.id && (m.state !== "ok" || !(await maySee(db, u, m.uid)).ok)) return err("not_found", 404);
   const rs = await db.prepare(`SELECT data FROM client_media_parts WHERE id = ? ORDER BY n`).bind(id).all(), data = join((rs.results || []).map(r => new Uint8Array(r.data)));
@@ -181,6 +185,7 @@ async function image(db, u, id) {
 }
 
 // ---------------------------------------------------------------- Profile
+const accentOf = n => Number.isInteger(n) ? "#" + n.toString(16).padStart(6, "0") : "";
 const parse = s => { try { return s ? JSON.parse(s) : {}; } catch (e) { return {}; } };
 const showOf = s => { const x = parse(s); return { sim: x.sim !== false, cc: x.cc !== false, peak: x.peak !== false }; };
 async function maySee(db, u, uid) {
@@ -218,7 +223,7 @@ async function stats(db, uid, show) {
   return out;
 }
 async function personOf(db, u, uid) {
-  const [who, s] = await Promise.all([db.prepare(`SELECT id AS uid, name, avatar, created FROM users WHERE id = ?`).bind(uid).first(), maySee(db, u, uid)]);
+  const [who, s] = await Promise.all([db.prepare(`SELECT id AS uid, name, avatar, banner, accent, created FROM users WHERE id = ?`).bind(uid).first(), maySee(db, u, uid)]);
   if (!who || s.gone) return null;
   await faces(db, [who]);
   const base = { name: who.name, avatar: who.avatar || "", friend: s.friend, self: uid === u.id };
@@ -229,6 +234,7 @@ async function personOf(db, u, uid) {
   const roles = await rolesOf(uid, st.sim || 0);
   const { ach, ...extra } = cleanExtra(parse(s.p.extra));
   return { ...base, bio: lines(s.p.bio, BIO_LINES), since: who.created || 0, pic: m.pic ? m.pic.id : "", banner: m.banner ? m.banner.id : "",
+    dbanner: !m.banner && who.banner && who.face || "", accent: accentOf(who.accent),
     badges: badges ? parse(badges.data).list || [] : [], stats: st, roles, ach: ach || [], extra, status };
 }
 /** Für die Freundesliste (social.js): Namensschild, Namensstil, Rahmen und Bild der Freunde, die ihr Profil nicht zu haben. */
@@ -254,9 +260,10 @@ async function mine(db, u) {
   const show = showOf(p.show), { ach, ...extra } = cleanExtra(parse(p.extra));
   const [bl, media, st, badges, who] = await Promise.all([db.prepare(`SELECT s.code, us.name FROM client_blocks b JOIN users us ON us.id = b.b LEFT JOIN client_social s ON s.uid = b.b WHERE b.a = ? ORDER BY b.at DESC LIMIT 100`).bind(u.id).all(),
     mediaOf(db, u.id, true), stats(db, u.id, show), one(db, `SELECT data FROM client_badges WHERE uid = ?`, u.id),
-    db.prepare(`SELECT created FROM users WHERE id = ?`).bind(u.id).first()]);
+    db.prepare(`SELECT created, banner, accent FROM users WHERE id = ?`).bind(u.id).first()]);
   const roles = await rolesOf(u.id, st.sim || 0);
   return json({ me: { name: u.name, avatar: u.avatar, bio: lines(p.bio, BIO_LINES), vis: p.vis || "friends", show, hidden: !!p.hidden, ban: u.ban, admin: u.admin, media, blocks: named(bl.results), stats: st,
+    dbanner: who && who.banner || "", accent: accentOf(who && who.accent),
     roles, ach: ach || [], extra, locked: await lockedFor(db, u.id, u.admin, ach), since: who && who.created || 0, badges: badges ? parse(badges.data).list || [] : [] } });
 }
 const row = (db, uid) => db.prepare(`INSERT OR IGNORE INTO client_people (uid) VALUES (?)`).bind(uid);
@@ -361,9 +368,9 @@ export async function onRequest({ request: req, env }) {
   try {
     await ensurePeople(db); await ensureMedia(db);
     const u = await userOf(req, env); if (!u) return err("token", 401);
-    await ensureExtra(db);
+    await ensureExtra(db); await ensureDiscordLook(db);
     if (req.method === "GET") {
-      if (q.get("img")) return await image(db, u, q.get("img"));
+      if (q.get("img")) return await image(db, u, q.get("img"), q.get("banner"));
       if (q.get("mod") || q.get("users")) return u.admin ? (q.get("mod") ? await modList(db) : await users(db, q)) : err("forbidden", 403);
       if (q.get("code") || q.get("msg")) {
         if (!(await rate(db, u.id, "look", 120, 6e4))) return err("limit", 429);

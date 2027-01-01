@@ -95,7 +95,7 @@ const SHOW = { client_chat: { room: place }, client_chat_seen: { room: place }, 
 const other = (t, on) => `${t} JOIN users ON users.id = ${on} LEFT JOIN client_social ON client_social.uid = users.id`, person = { name: "users.name", code: "client_social.code" };
 const same = s => Object.fromEntries(s.split(" ").map(c => [c, c]));
 export const MORE = {
-  users: { cols: same("id name avatar created seen"), where: "id = ?1" },
+  users: { cols: same("id name avatar banner accent created seen"), where: "id = ?1" },
   data: { from: "items", cols: same("k v"), where: "uid = ?1 AND v IS NOT NULL" },   // die Hub-Daten selbst, items dazu nur: wann zuletzt geändert
   backups: { from: "(SELECT MIN(id) AS id, t, label, SUM(size) AS size FROM backups WHERE uid = ?1 GROUP BY t)", key: "id", cols: same("id t label size"), where: "1" },   // eine große liegt auf mehreren Zeilen mit derselben Zeit t
   client_friends: { from: other("client_friends", "CASE WHEN client_friends.a = ?1 THEN client_friends.b ELSE client_friends.a END"), key: "client_friends.rowid",

@@ -14,12 +14,12 @@ raw.exec(`CREATE TABLE users (id TEXT PRIMARY KEY, name TEXT, avatar TEXT, creat
 const sha = async s => [...new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(s)))].map(x => x.toString(16).padStart(2, "0")).join("");
 const OLD = Date.now() - 30 * 864e5, tok = u => u.repeat(30).slice(0, 30);
 for (const u of ["a", "b", "c", "d", "e", "n"]) {
-  raw.prepare(`INSERT INTO users VALUES (?, ?, '', ?, 0)`).run("id-" + u, "Nutzer " + u.toUpperCase(), u === "n" ? Date.now() : OLD);
+  raw.prepare(`INSERT INTO users (id, name, avatar, created, seen) VALUES (?, ?, '', ?, 0)`).run("id-" + u, "Nutzer " + u.toUpperCase(), u === "n" ? Date.now() : OLD);
   raw.prepare(`INSERT INTO client_tokens (th, uid, seen) VALUES (?, ?, ${Date.now()})`).run(await sha(tok(u)), "id-" + u);
 }
 // Aufsicht: das echte Konto kennt hier niemand, darum bekommt der Test eine eigene Kennung in der Liste
 const { ADMIN_H } = await import("../../chat-api/people.js");
-raw.prepare(`INSERT INTO users VALUES ('id-adm', 'Emder', '', ?, 0)`).run(OLD); ADMIN_H.push(await sha("id-adm"));
+raw.prepare(`INSERT INTO users (id, name, avatar, created, seen) VALUES ('id-adm', 'Emder', '', ?, 0)`).run(OLD); ADMIN_H.push(await sha("id-adm"));
 raw.prepare(`INSERT INTO sessions VALUES (?, 'id-adm', 0, ?)`).run(await sha("sitzung-adm"), Date.now() + 1e9);
 
 let verdict = "ok", asked = 0;
@@ -184,7 +184,7 @@ ok(!/[\u200b\u202e\u3164]/.test(JSON.stringify(seen)) && req.name === "nimdA", "
 const mx = seen.Chat.find(m => m.body === "Hallo vom X"), mt = seen.Chat.find(m => m.body === "Hallo vom Team"); ok(mt.team === true && !mx.team && mx.who !== mt.who, "wer zum Hub gehört, steht an der Nachricht, nicht im Namen");
 ok([mx, mt].every(m => /^[a-z2-9]{16}$/.test(m.who)) && seen.privat[0].who === mx.who, "wer von wem ist, sagt eine zufällige Nummer, in jedem Raum dieselbe");
 const real = globalThis.fetch, got = []; globalThis.fetch = async (u, o) => /^https:\/\/cdn\.discordapp\.com\//.test(u) ? (got.push(String(u)), new Response(png())) : real(u, o);
-const face = await P("d", "?img=" + mx.avatar); ok(/^[a-z2-9]{16}$/.test(mx.avatar) && face.s === 200 && face.r.headers.get("content-type") === "image/png" && got[0] === `https://cdn.discordapp.com/avatars/${X}/${H}.png?size=64`, "das Bild kommt über die Nummer vom Hub");
+const face = await P("d", "?img=" + mx.avatar); ok(/^[a-z2-9]{16}$/.test(mx.avatar) && face.s === 200 && face.r.headers.get("content-type") === "image/png" && got[0] === `https://cdn.discordapp.com/avatars/${X}/${H}.png?size=128`, "das Bild kommt über die Nummer vom Hub");
 ok((await P(null, "?img=" + mx.avatar)).s === 401 && (await P("d", "?img=aaaaaaaaaaaaaaaa")).s === 404, "nicht ohne Anmeldung, unbekannte Nummer gibt nichts"); globalThis.fetch = real;
 raw.exec(`DELETE FROM client_faces`); d1fail.on = /client_faces/; const bare = await C("d", "?room=main"); d1fail.on = null;
 ok(bare.s === 200 && bare.j.msgs.some(m => m.body === "Hallo vom X") && bare.j.msgs.every(m => !m.avatar), "geht das Nachschlagen der Bilder nicht, kommt der Chat ohne Bilder"); mx.avatar = (await C("d", "?room=main")).j.msgs.find(m => m.body === "Hallo vom X").avatar;
@@ -212,7 +212,7 @@ ok(zu.name === "nimdA" && ber && (await P("adm", "?users=1&q=nimda")).j.users[0]
   ok(Object.values(LOCKS).every(l => l.role ? TIERS.some(t => t[0] === l.role) : ACHIEVEMENTS.includes(l.ach)), "jede Sperre nennt eine echte Rolle oder einen echten Erfolg");
   const cl = cleanExtra({ theme: ["#112233", "#AABBCC"], color: ["red", "#000000"], frame: "<b>", font: "bangers", fav: 1704, cc: [1704, "x", 5, 2605], ach: ["cc_10", "root"], more: 1 });
   ok(JSON.stringify(cl) === '{"theme":["#112233","#aabbcc"],"font":"bangers","fav":1704,"cc":[1704,2605],"ach":["cc_10"]}', "nur Bekanntes bleibt " + JSON.stringify(cl));
-  const add = async u => { raw.prepare(`INSERT INTO users VALUES (?, ?, '', ?, 0)`).run("id-" + u, "Karte " + u, OLD); raw.prepare(`INSERT INTO client_tokens (th, uid, seen) VALUES (?, ?, ${Date.now()})`).run(await sha(tok(u)), "id-" + u); code[u] = (await call(social, u)).j.me.code; };
+  const add = async u => { raw.prepare(`INSERT INTO users (id, name, avatar, created, seen) VALUES (?, ?, '', ?, 0)`).run("id-" + u, "Karte " + u, OLD); raw.prepare(`INSERT INTO client_tokens (th, uid, seen) VALUES (?, ?, ${Date.now()})`).run(await sha(tok(u)), "id-" + u); code[u] = (await call(social, u)).j.me.code; };
   for (const u of ["k", "l", "m"]) await add(u);
   await befriend("k", "l");
   raw.exec(`CREATE TABLE IF NOT EXISTS st_ledger (uid TEXT, pts INTEGER)`);
@@ -239,6 +239,19 @@ ok(zu.name === "nimdA" && ber && (await P("adm", "?users=1&q=nimda")).j.users[0]
   p = (await P("l", "?code=" + code.k)).j.person;
   f = (await call(social, "l")).j.friends.find(x => x.code === code.k);
   ok(p.closed && !p.extra && !p.roles && !f.look, "geschlossenes Profil zeigt nichts davon"); }
+
+// ---------------------------------------------------------------- Banner von Discord, bewegte Bilder
+{ const ID = "333333333333333333", AV = "a_" + "cd".repeat(16), BA = "a_" + "ef".repeat(16), got = [], real = globalThis.fetch;
+  globalThis.fetch = async (u, o) => /^https:\/\/cdn\.discordapp\.com\//.test(u) ? (got.push(String(u)), new Response(png())) : real(u, o);
+  raw.prepare(`UPDATE users SET avatar = ?, banner = ?, accent = ? WHERE id = 'id-l'`).run(ID + "/" + AV, ID + "/" + BA, 0x336699);
+  const p = (await P("k", "?code=" + code.l)).j.person, mine = (await P("l")).j.me;
+  ok(/^[a-z2-9]{16}$/.test(p.dbanner) && p.accent === "#336699" && !JSON.stringify(p).includes(ID), "ohne eigenes Banner nennt das Profil das von Discord nur als Nummer");
+  ok(mine.dbanner === ID + "/" + BA && mine.accent === "#336699", "man selbst bekommt das eigene Discord-Banner");
+  const a = await P("k", "?img=" + p.avatar), b = await P("k", "?banner=1&img=" + p.dbanner);
+  ok(a.r.headers.get("content-type") === "image/gif" && b.r.headers.get("content-type") === "image/gif" && got.join() === `https://cdn.discordapp.com/avatars/${ID}/${AV}.gif?size=128,https://cdn.discordapp.com/banners/${ID}/${BA}.gif?size=600`,
+    "bewegt bei Discord heißt bewegt im Client " + got);
+  ok((await P("m", "?banner=1&img=" + p.dbanner)).s === 404, "das Banner nur für den, der das Profil sehen darf");
+  globalThis.fetch = real; }
 
 // ---------------------------------------------------------------- Konto löschen
 const { onRequest: acct } = await import("../../functions/api/acct/[[path]].js");

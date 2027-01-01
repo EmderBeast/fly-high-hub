@@ -31,7 +31,7 @@ import { isAdmin } from "../../../chat-api/token.js";
 import { cookies } from "../../../chat-api/cookie.js";
 import { discordBase } from "../../../chat-api/bot.js";
 import { take, anon } from "../../../chat-api/limit.js";
-import { cleanName } from "../../../chat-api/people.js";
+import { cleanName, ensureDiscordLook } from "../../../chat-api/people.js";
 import { readJson, badBody } from "../../../chat-api/body.js";
 import { once, addColumns } from "../../../chat-api/once.js";
 import { isFull } from "../../../chat-api/quota.js";
@@ -146,10 +146,13 @@ async function callback(req, env, url) {
   const db = env.ACCOUNTS_DB, now = Date.now(), uid = "d" + du.id;
   const name = cleanName(du.global_name) || cleanName(du.username) || "Player";
   const avatar = du.avatar && /^(a_)?[0-9a-f]{32}$/.test(du.avatar) ? du.id + "/" + du.avatar : "";
+  const banner = du.banner && /^(a_)?[0-9a-f]{32}$/.test(du.banner) ? du.id + "/" + du.banner : "";
+  const accent = Number.isInteger(du.accent_color) && du.accent_color >= 0 && du.accent_color <= 0xffffff ? du.accent_color : null;
   const sess = randomToken(32), th = await sha256(sess);
+  await ensureDiscordLook(db);
   await db.batch([
-    db.prepare(`INSERT INTO users (id, name, avatar, created, seen, rev) VALUES (?, ?, ?, ?, ?, 0)
-      ON CONFLICT(id) DO UPDATE SET name = excluded.name, avatar = excluded.avatar, seen = excluded.seen`).bind(uid, name, avatar, now, now),
+    db.prepare(`INSERT INTO users (id, name, avatar, banner, accent, created, seen, rev) VALUES (?, ?, ?, ?, ?, ?, ?, 0)
+      ON CONFLICT(id) DO UPDATE SET name = excluded.name, avatar = excluded.avatar, banner = excluded.banner, accent = excluded.accent, seen = excluded.seen`).bind(uid, name, avatar, banner, accent, now, now),
     db.prepare(`INSERT INTO sessions (th, uid, created, expires) VALUES (?, ?, ?, ?)`).bind(th, uid, now, now + SESSION_DAYS * 864e5),
     db.prepare(`DELETE FROM sessions WHERE uid = ? AND expires < ?`).bind(uid, now)
   ]);
