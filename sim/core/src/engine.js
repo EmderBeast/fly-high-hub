@@ -1322,7 +1322,7 @@ if (((fr.p && fr.p.exh0) || p.exh0) && this.exhAus(a, p)) continue; }
     return ((p.secBase[name] || 0) + m.flat + m.late + m.pct + m.base) * m.mul;
   }
   // rule awBlockRec: the receive after the block that started the awakening (awNew: net crossings at that start)
-  awRecvLate() { return this.actType === 'receive' && this.awNew === this.ncTotal && !!this.cc.awBlockRec; }
+  awRecvLate() { return (this.actType === 'receive' || !!this.awPick) && this.awNew === this.ncTotal && !!this.cc.awBlockRec; }
   isAwakened() { return !this.awRecvLate() && this.awakeNow(); }
   awakeNow() { return this.permanentAwakening || (this.awakening > 0 && !this.awakenPause); }
 
@@ -1929,12 +1929,17 @@ if (((fr.p && fr.p.exh0) || p.exh0) && this.exhAus(a, p)) continue; }
   planTouches() { return this.spikesThisRally + (this.planBacks || 0); }
   // rule taR4Auto: like a chosen point maker he comes before the planned spikes (T.opening, attackRest). The point maker of the team, or Tanaka (SSR) with R4 when none is chosen (Club Contest only)
   autoFin() { if (+this.team.finisher || this.other || !this.cc.taR4Auto) return false; const p = this.byId[1105]; return !!(p && p.R >= 4); }
-  // rule taR4Stay: his replacement comes in later, so a planned substitution that takes that player out waits for him
-  taWaits(s) { const t = this.cc.taR4Stay && !this.spikePlanId() && this.autoFin() && (this.team.subs || []).find(x => +x.out === 1105 && x.afterRally > 0); return !!t && +t.in === +s.out && s.afterRally >= t.afterRally; }
+  // rule taR4Stay: his replacement comes in later, so the planned substitutions that follow on that player (one after the other) wait too
+  taWaits(s) {
+    if (!this.cc.taR4Stay || this.spikePlanId() || !this.autoFin()) return false;
+    const L = (this.team.subs || []).filter(x => x.afterRally > 0); let t = L.find(x => +x.out === 1105); const seen = new Set();
+    while (t && !seen.has(t)) { seen.add(t); const p = t; t = L.find(x => +x.out === +p.in && x.afterRally >= p.afterRally && !seen.has(x)); if (t === s) return true; }
+    return false;
+  }
   planSubDue(s) {
     if (!s || this.subsDone.has(s)) return false;
     if (this.cc.taR4Stay && +s.out === 1105 && s.afterRally > 0 && !this.spikePlanId() && this.autoFin()) return this.rally >= s.afterRally && !!this.finisherScored;
-    if (s.afterRally > 0 && this.taWaits(s)) { const q = this.byId[+s.out]; return this.rally >= s.afterRally && !!(q && q.onCourt); }
+    if (s.afterRally > 0 && this.taWaits(s)) { const q = this.byId[+s.out]; return this.rally >= s.afterRally && !!(q && (q.onCourt || q.replaced)); }
     const id = this.spikePlanId();
     if (id && +s.out === id && s.afterRally > 0) {
       if (this.rally < Math.max(2, s.afterRally)) return false;
@@ -2059,11 +2064,11 @@ if (((fr.p && fr.p.exh0) || p.exh0) && this.exhAus(a, p)) continue; }
     // came without a receive of ours)
     if (free && this.cc.freeNoReceive !== false) { this.lastBlockers = null; if (this.cc.perfectReal) this.freeReceive(); return yield* this.attackG(null, false); }
     // receive
-    const rec = this.chooseReceiver(this.lastBlockers);
-    this.lastBlockers = null;
+    this.awPick = true;   // rule awBlockRec: who receives and with what is chosen in the same state as the receive itself
+    const rec = this.chooseReceiver(this.lastBlockers), rs = rec ? this.readySkills(rec, 'receive') : [];
+    this.awPick = false; this.lastBlockers = null;
     if (!rec) return 'opp';
     const ro = {opp: spike};
-    const rs = this.readySkills(rec, 'receive');
     if (rs.length) { const ans = yield {kind: 'receive', actor: rec, skills: rs, spike, free, def: {skill: 'auto'}}; Object.assign(ro, this.skillOpt(ans && ans.skill, rec, 'receive')); }
     const ra = this.act(rec, 'receive', ro); ra.free = free;   // only with freeNoReceive off a free ball gets here
     if (spike.drain) this.oppDrainHit(rec, spike.drain, 'receive', ra);
