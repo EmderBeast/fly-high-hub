@@ -535,10 +535,18 @@
         return join(knew, was(z.own), put, true);
       };
       // Hat danach noch jemand geschrieben, ohne unseren Stand zu kennen, fällt es ihm selbst auf, und er holt ihn nach. Sonst kommt nur dazu, was er nicht kennt
-      if (raw && (later && !knows(at, z, now, 0) || at.has(seal(z.own)) && at.has(seal(z.put)))) continue;
-      let put = raw ? to(z.put) : z.put; if (last && !same(put, last.own) && !knows(from, last, put, Date.now() - last.t)) put = add(last, put);
-      let out = raw ? add(z, put) : join(to(z.knew), to(z.own), put, true); if (later) out = join(to(z.own), out, now, false);
-      if (z.done = write(out, [z.knew, z.put, z.own].concat(last ? last.own : []))) continue;
+      if (raw && at.has(seal(z.own)) && at.has(seal(z.put))) continue;
+      if (raw && later && !knows(at, z, now, 0)) {
+        // Unseren Stand holt der andere selbst nach: Er hört, dass er ihn überschrieben hat. Was WIR überschrieben haben (put), steht aber nur noch hier.
+        // Warteten wir damit auf ihn, wartete jeder auf den anderen (1.1.2027: So ging ein Team verloren, wenn das überschriebene Fenster gleich danach
+        // seine App neu lud und weiterspeicherte). Dazu kommt, was put seit dem jüngsten Stand geändert hat, den beide kennen. Unser eigener bleibt draußen
+        const i = at.has(seal(z.put)) ? -1 : z.past.findIndex(o => from.has(seal(o)) && at.has(seal(o))); if (i < 0) continue;
+        if (z.done = write(join(was(z.past[i]), to(z.put), now, false), [z.put])) continue;
+      } else {
+        let put = raw ? to(z.put) : z.put; if (last && !same(put, last.own) && !knows(from, last, put, Date.now() - last.t)) put = add(last, put);
+        let out = raw ? add(z, put) : join(to(z.knew), to(z.own), put, true); if (later) out = join(to(z.own), out, now, false);
+        if (z.done = write(out, [z.knew, z.put, z.own].concat(last ? last.own : []))) continue;
+      }
       const knew = to(z.knew); for (const k of keys) { meta.miss[k] = 1; if (knew[k] === null) delete meta.h[k]; else meta.h[k] = mark(k, knew[k]); } saveMeta();   // passt nicht hinein: noch einmal aus dem Konto holen
     }
   }

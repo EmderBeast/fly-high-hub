@@ -4,6 +4,9 @@
 //   node tools/acct/abgleich-geraete-test.mjs [Hub-Ordner] [Teil des Namens]   die Szenen, etwa eine Minute
 //   node tools/acct/abgleich-zufall-test.mjs [Hub-Ordner]                      die Zufallsläufe, noch eine
 //   node tools/acct/abgleich-geraete-test.mjs <Hub-Ordner> lauf <Startwert> [alt|konten|prozesse]   ein Zufallslauf mit seinem Ablauf (alt = mit einem Gerät früherer Fassung, konten = mit mehreren Spielkonten)
+//   node tools/acct/abgleich-zweifenster-test.mjs [Hub-Ordner]                 Zufallsläufe mit zwei Fenstern auf einem langsamen Computer, noch eine
+//   node tools/acct/abgleich-geraete-test.mjs <Hub-Ordner> lauf <Startwert> haengt|traeger|hart     einer davon mit seinem Ablauf
+//   node tools/acct/abgleich-geraete-test.mjs <Hub-Ordner> fenstersuche <von> <Anzahl> [Art]        neue suchen: nennt die roten
 import vm from "node:vm";
 import fs from "node:fs";
 import path from "node:path";
@@ -743,15 +746,62 @@ async function lauf(seed, { alt = false, konten = false, prozesse = false, zeig 
   return { aend, weg: weg.length, her: her.length, irr: irr.length, un: un.length, sich: W.auto().length };
 }
 
+// Zwei Fenster nebeneinander auf einem ausgelasteten Computer (1.1.2027), jedes mit eigenem Prozess. In beiden wird gebaut, auch im selben Augenblick und
+// zehnmal kurz hintereinander, die App lädt neu, und ein Team, das älter als 20 Sekunden ist und das die App zeigt, wird gelöscht. Danach fehlt keins,
+// kein gelöschtes ist wieder da, und die Liste wächst nicht von allein. art sagt, wie der Computer bremst:
+//   haengt   Ein Fenster hängt 0,1 bis 5 Sekunden ganz und holt danach alles auf einmal nach, so wie ein echter langsamer Rechner. Die Abschrift des
+//            Speichers braucht 3 ms je Eintrag. Das muss immer grün sein
+//   traeger  dasselbe, die Abschrift braucht auch mal 30 ms je Eintrag. Nach zehn Teams am Stück liegt ein Fenster damit Sekunden zurück: noch nicht
+//            überall grün (1.1.2027: 5 von 300 Läufen rot, Startwerte 120, 170, 182, 241, 259)
+//   hart     Abschrift bis 1200 ms je Eintrag und Meldungen bis 2500 ms je Stück, eins nach dem anderen. Der Rückstand wächst ohne Grenze, härter als jeder
+//            echte Rechner: zum Suchen neuer Wege gut, als Ganzes nicht grün. Fest geprüft werden die Startwerte, an denen ein Weg gefunden wurde
+async function laufFenster(seed, zeig, art = "haengt") {
+  let z = seed * 7919 >>> 0 || 1; const rnd = () => { z = (z + 0x6D2B79F5) | 0; let t = Math.imul(z ^ (z >>> 15), 1 | z); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }, wahl = a => a[Math.floor(rnd() * a.length)];
+  uhr = Date.parse("2026-12-23T12:00:00Z") + (seed % 1e5) * 48 * STD; marke = 900000000;
+  const W = await welt(), B = buch(), spur = [], t0 = uhr, sag = t => { if (zeig) { spur.push(`${((uhr - t0) / 1000).toFixed(2)} s ${t}`); } }, haengt = art !== "hart", prozesse = wahl(art === "haengt" ? [3, 3, 3] : haengt ? [3, 3, 30] : [3, 30, 200, 1200]), traege = wahl(haengt ? [0, 0, 8] : [0, 60, 800, 2500]);
+  const pc = await W.geraet("PC", { prozesse, traege }), t1 = pc.tab; await W.warte(5 * S); const t2 = await pc.auf(); await W.warte(5 * S); sag(`Abschrift ${prozesse} ms, Meldung ${traege} ms`);
+  const tabs = [t1, t2], seit = new Map(), liste = T => T.app("wiki").app[TB].list, warte = async ms => { for (const ziel = uhr + ms; ;) { const T = tabs.filter(T => T.starr && T.taut <= ziel).sort((a, b) => a.taut - b.taut)[0]; if (!T) { await W.warte(Math.max(0, ziel - uhr)); break; } await W.warte(Math.max(0, T.taut - uhr)); T.starr = false; sag(`Fenster ${tabs.indexOf(T) + 1} läuft wieder`); } }, flut = () => tabs.some(T => (JSON.parse(T.M.get("hfhtools:teams") || "{}").list || []).length > seit.size + 60), baue = async T => { const m = await auf.tbNeu(T, B); seit.set(m, uhr); if (rnd() < 0.7) await auf.tb(T, B, liste(T).findIndex(t => t.slots[1]?.id === m), t => { t.name = "N" + m; }); return m; };
+  for (let i = 0; i < 40; i++) {
+    let T = wahl(tabs); const w0 = rnd(), dauer = haengt ? wahl([100, 400, 1500, 5000]) : 0; if (T.starr) T = tabs.find(x => !x.starr); if (!T) { await warte(300); continue; }
+    const n = tabs.indexOf(T) + 1, was = tabs.some(x => x.starr) && w0 >= 0.47 && w0 < 0.6 ? 0 : w0;   // hängt eins, baut das andere allein
+    if (was < 0.35) sag(`Fenster ${n} baut ${await baue(T)}`);
+    else if (was < 0.47) { const k = wahl([3, 10]), L = []; for (let j = 0; j < k; j++) { L.push(await baue(T)); await W.warte(20); } sag(`Fenster ${n} baut ${k}-mal schnell: ${L.join(", ")}`); }
+    else if (was < 0.6) { const a = await baue(t1), b = await baue(t2); sag(`beide zugleich: ${a}, ${b}`); }
+    else if (was < 0.72) { T.lade("wiki"); sag(`Fenster ${n}: App lädt neu`); }
+    else if (was < 0.82) { const L = liste(T), alt = L.map((t, i) => seit.has(t.slots[1]?.id) && uhr - seit.get(t.slots[1].id) > 20 * S ? i : -1).filter(i => i >= 0); if (alt.length) sag(`Fenster ${n} löscht ${await auf.tbWeg(T, B, wahl(alt))}`); }
+    else if (was < 0.88 && haengt) { T.starr = true; T.taut = uhr + dauer; sag(`Fenster ${n} hängt ${dauer} ms`); }
+    else if (was < 0.88) { T.zaeh = wahl([0, 60, 300]); sag(`Fenster ${n} stockt ${T.zaeh} ms`); }
+    else { const ms = wahl([100, 400, 1200, 3000, 8000, 25000]); await warte(ms); sag(`${ms / 1000} s später`); }
+    await warte(wahl([0, 0, 20, 60, 200, 700]));
+    if (flut()) break;
+  }
+  // Schaukeln sich die Fenster auf, wächst die Liste ohne Ende (jede Runde neue Kopien), und der Lauf käme nie zur Ruhe: dann hier abbrechen und es so melden
+  for (let i = 0; i < 6 && !flut(); i++) await warte(10 * S);
+  if (flut()) return { aend: seit.size, weg: 0, her: 0, irr: 0, un: 0, flut: 1, sich: 0, wie: `Abschrift ${prozesse} ms, Meldung ${traege} ms` };
+  await ausklingen(W); await ausklingen(W);
+  const weg = fehlt(W, B), un = ungleich(W), her = zurück(W, B);
+  if (zeig) console.log(spur.join("\n") + `\nverloren: ${weg.join(", ") || "nichts"}; wieder da: ${her.join(", ") || "nichts"}; verschieden: ${un.join(", ") || "nichts"}; ${W.auto().length} Sicherungen vom Abgleich`);
+  return { aend: seit.size, weg: weg.length, her: her.length, irr: 0, un: un.length, sich: W.auto().length, wie: `Abschrift ${prozesse} ms, Meldung ${traege} ms` };
+}
+
 const t0 = performance.now();
+if (process.argv[3] === "lauf" && /^(haengt|traeger|hart)$/.test(process.argv[5])) { const r = await laufFenster(+process.argv[4] || 1, true, process.argv[5]); process.exit(r.weg || r.un || r.her || r.flut ? 1 : 0); }
+if (process.argv[3] === "fenstersuche") { const von = +process.argv[4] || 1, n = +process.argv[5] || 100, rot = []; for (let i = von; i < von + n; i++) { let r; try { r = await laufFenster(i, false, process.argv[6]); } catch (e) { r = { weg: 0, her: 0, un: 1, f: String(e.stack || e).split("\n").slice(0, 2).join(" ") }; } if (r.weg || r.her || r.un || r.flut) { rot.push(i); console.log(`Lauf ${i}: verloren ${r.weg}, wieder da ${r.her}, verschieden ${r.un}${r.flut ? ", Kopien ohne Ende" : ""} ${r.f || ""} · ${r.wie || ""}`); } } console.log(`${n} Läufe ab ${von}: rot ${rot.join(", ") || "keiner"}`); process.exit(0); }
 if (process.argv[3] === "lauf") { const art = process.argv[5], r = await lauf(+process.argv[4] || 1, { alt: art === "alt", konten: art === "konten" || art === "prozesse", prozesse: art === "prozesse", zeig: true }); process.exit(r.weg || r.un || r.her || r.irr ? 1 : 0); }
+const fenster = process.argv[3] === "fenster";   // siehe abgleich-zweifenster-test.mjs
 const zufall = process.argv[3] === "zufall";   // zufall [Anzahl] [erster Startwert] [Art], siehe abgleich-zufall-test.mjs
-if (!zufall) for (const [name, f] of Object.entries(SZENEN)) { if (!name.includes(process.argv[3] || "")) continue; console.log(name); try { await f(); } catch (e) { ok(false, name + ": " + (e.stack || e).split("\n").slice(0, 3).join(" ")); } }
+if (!zufall && !fenster) for (const [name, f] of Object.entries(SZENEN)) { if (!name.includes(process.argv[3] || "")) continue; console.log(name); try { await f(); } catch (e) { ok(false, name + ": " + (e.stack || e).split("\n").slice(0, 3).join(" ")); } }
 if (zufall) for (const [art, wie, zahl] of [["", {}, 45], [" mit einem Gerät früherer Fassung", { alt: true }, 15], [" mit mehreren Spielkonten und verspäteten Meldungen", { konten: true }, 30], [" mit mehreren Spielkonten, jeder Tab mit eigenem Prozess", { konten: true, prozesse: true }, 30]]) {
   if (process.argv[6] && process.argv[6] !== Object.keys(wie).at(-1)) continue;
   const n = +process.argv[4] || zahl, von = +process.argv[5] || 1, sum = { aend: 0, weg: 0, her: 0, irr: 0, un: 0, sich: 0 }, rot = [];
   for (let i = von; i < von + n; i++) { let r; try { r = await lauf(i, wie); } catch (e) { console.log(`Lauf ${i}: ${(e.stack || e).split("\n").slice(0, 3).join(" ")}`); r = { aend: 0, weg: 0, her: 0, irr: 0, un: 1, sich: 0 }; } for (const k in sum) sum[k] += r[k]; if (r.weg || r.her || r.irr || r.un) rot.push(i); }
   ok(!rot.length, `${n} Zufallsläufe${art}: ${sum.aend} Änderungen, ${sum.weg} verloren, ${wie.alt ? "" : `${sum.her} Gelöschte wieder da, `}${wie.konten ? `${sum.irr} im falschen Spielkonto, ` : ""}Geräte ${sum.un ? "verschieden" : "gleich"}, ${sum.sich}-mal dasselbe auf zwei Geräten geändert${rot.length ? `; rot: ${rot.slice(0, 12).join(", ")}` : ""}`);
+}
+// 81, 132 und 181 (haengt, die einzigen roten unter 300) sowie die vier harten: Dort ging am 1.1.2027 ein Team verloren, weil jedes Fenster das Nachtragen dem anderen überließ (mend in hub/account.js)
+if (fenster) for (const [art, text, L] of [["haengt", "ein Fenster hängt zeitweise", [81, 132, 181].concat(Array.from({ length: 60 }, (_, i) => i + 1))], ["hart", "Abschrift und Meldungen stark verspätet", [53, 128, 271, 319]]]) {
+  const sum = { aend: 0, weg: 0, her: 0, un: 0, flut: 0 }, rot = [];
+  for (const i of L) { let r; try { r = await laufFenster(i, false, art); } catch (e) { console.log(`Lauf ${i}: ${(e.stack || e).split("\n").slice(0, 3).join(" ")}`); r = { un: 1 }; } for (const k in sum) sum[k] += r[k] || 0; if (r.weg || r.her || r.un || r.flut) rot.push(i); }
+  ok(!rot.length, `${L.length} Zufallsläufe mit zwei Fenstern, ${text}: ${sum.aend} Teams gebaut, ${sum.weg} verloren, ${sum.her} Gelöschte wieder da, Fenster ${sum.un ? "verschieden" : "gleich"}${sum.flut ? ", die Liste wächst ohne Ende" : ""}${rot.length ? `; rot: ${rot.join(", ")} (Ablauf: lauf <Startwert> ${art})` : ""}`);
 }
 ok(!verschluckt.size, "kein Fehler blieb unbehandelt" + kurz([...verschluckt]));
 console.log(`${bad ? `\n${bad} Fehler` : "\nalles ok"} (${((performance.now() - t0) / 1000).toFixed(0)} s)`); process.exit(bad ? 1 : 0);
