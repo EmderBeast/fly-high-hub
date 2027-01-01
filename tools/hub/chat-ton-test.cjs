@@ -61,7 +61,7 @@ const check = (ok, what) => { if (!ok) { bad++; console.log('FAIL ' + what); } }
     await p.click('#hlpmute'); check(await wait(() => window.__stopped >= 1) && await p.evaluate(() => JSON.parse(localStorage.getItem('hfh:helper')).mute === 1), `${w}: mute does not stop`);
     await ask('And muted?');
     check(await p.evaluate(() => window.__said.length) === 1, `${w}: spoken although muted`);
-    await p.reload(); await da();
+    await p.reload(); await da(); await p.waitForFunction(() => window.HFHRead);   // hub/tts/tts.js kommt nachgeladen, vorher liest niemand vor
     check(await wait(() => document.getElementById('hlpmute')?.textContent === '🔇'), `${w}: mute not kept after reload`);
     await p.click('#hlpmute'); await p.waitForTimeout(500);
     answer = 'Nimm Hinata und den Libero, das ist für dich nicht schwer und geht mit der Aufstellung.';
@@ -75,6 +75,7 @@ const check = (ok, what) => { if (!ok) { bad++; console.log('FAIL ' + what); } }
     const gespeichert = () => p.evaluate(() => JSON.parse(localStorage.getItem('hfh:helper')));
     await p.evaluate(() => localStorage.setItem('hfh:helper', JSON.stringify({ volume: 'low', speed: 'fast' }))); await p.reload(); await da();
     await p.evaluate(() => HFHHelper.open()); await p.click('[data-act=custom]');
+    await p.waitForSelector('#hlpbox .read');   // erst dann steht die Seite: mit hub/tts/tts.js zeichnet sie sich noch einmal, und die Felder sind andere
     const wert = (k) => p.evaluate((k) => [...document.querySelectorAll(`#hlpbox [data-r=${k}]`)].map((x) => x.value).join('/'), k);
     check(await wert('volume') === '35/35' && await wert('speed') === '70/70', `${w}: old settings ${await wert('volume')} ${await wert('speed')}`);
     const zahl = p.locator('#hlpbox [type=number][data-r=volume]');
