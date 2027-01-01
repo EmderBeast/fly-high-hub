@@ -132,7 +132,7 @@ const PAGE = 400_000, SLICE = 500_000;   // Zeichen je Antwort: so bleibt jeder 
 function source(t, have) {
   const m = MORE[t] || { cols: { ...same(OWN[t]), ...SHOW[t] }, where: "uid = ?1" }, { from = t, key = "rowid" } = m;
   const rest = `FROM ${from} WHERE (${m.where})`; if (!fits(rest, have)) return null;
-  const cols = Object.entries(m.cols).filter(([c]) => MORE[t] || have.get(t).has(c));
+  const cols = Object.entries(m.cols).filter(([c]) => (MORE[t] && t !== "users") || have.get(t).has(c))   // users: Spalten kommen erst mit der Zeit dazu;
   return { t, rows: `SELECT ${cols.map(([c, x]) => `${x} AS "${c}"`).join(", ")} ${rest}`, key,
     // Seiten zu höchstens PAGE Zeichen: x = was vor dieser Zeile kommt
     size: `SELECT MIN(r) AS a, MAX(r) AS b, COUNT(*) AS n, SUM(s) AS size FROM (SELECT r, s, SUM(s) OVER (ORDER BY r) - s AS x FROM (SELECT ${key} AS r, LENGTH(json_array(${cols.map(c => c[1]).join(", ")})) AS s ${rest})) GROUP BY x / ${PAGE} ORDER BY a` };

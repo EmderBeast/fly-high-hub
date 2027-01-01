@@ -36,7 +36,7 @@ const real = globalThis.fetch, asked = []; let answer = () => new Response(new U
 globalThis.fetch = async (u, o) => String(u).startsWith("https://cdn.discordapp.com/") ? (asked.push(String(u)), answer()) : real(u, o);
 const img = (id, o = as(3)) => w.call("client/people", "?img=" + id, o);
 { const r = await img(face), b = new Uint8Array(await r.r.arrayBuffer());
-  ok(r.s === 200 && b[0] === 0x89 && r.r.headers.get("content-type") === "image/png" && r.r.headers.get("x-content-type-options") === "nosniff" && asked.length === 1 && asked[0] === `https://cdn.discordapp.com/avatars/${uid[1].slice(1)}/${"1".repeat(32)}.png?size=64`, "der Hub holt das Bild bei Discord");
+  ok(r.s === 200 && b[0] === 0x89 && r.r.headers.get("content-type") === "image/png" && r.r.headers.get("x-content-type-options") === "nosniff" && asked.length === 1 && asked[0] === `https://cdn.discordapp.com/avatars/${uid[1].slice(1)}/${"1".repeat(32)}.png?size=128`, "der Hub holt das Bild bei Discord");
   ok((await img(face, {})).s === 401 && asked.length === 1, "ohne Anmeldung gibt es kein Bild"); }
 { const r = await img(face.replace(/^./, c => c === "a" ? "b" : "a")); ok(r.s === 404 && asked.length === 1, "unbekannte Nummer: 404, ohne Discord zu fragen"); }
 { answer = () => new Response("weg", { status: 404 }); const x = (await img(face)).s; answer = () => new Response("kaputt", { status: 503 }); const y = (await img(face)).s; answer = () => { throw new Error("kein Netz"); }; const z = (await img(face)).s;
