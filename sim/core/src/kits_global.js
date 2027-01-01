@@ -457,7 +457,7 @@ K[5802] = k => {
       return;
     }
     if (a.actor !== sim.leAce) return;
-    if (aceTouches > 0) { aceTouches--; a.bonus.push({pct: P('S3', 2)}); }
+    if (aceTouches > 0) { aceTouches--; if (a.actor.st.leT > 0) a.actor.st.leT--; a.bonus.push({pct: P('S3', 2)}); }
   });
   // copy 50 % of the ace's stats
   // rule leSelfAce (4.63.232, JP captures 19.11.2026: ch1911 m11, atsumu m1): while Lev holds [Scoring Ace] himself he copies 50 % of his

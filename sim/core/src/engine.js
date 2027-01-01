@@ -1085,7 +1085,7 @@ class Sim {
     if (evt === 'turnStart') this.exhStart();   // CC and Peak: a rally begins with this event
     // the end of a receive, block or touch belongs to that touch: the stamina before its costs counts there too (exhNow)
     if (this.cc.exhNow && ev && !this._exhVor && (evt === 'receiveEnd' || evt === 'touchEnd' || evt === 'blockEnd')) { const x = evt === 'touchEnd' ? ev : evt === 'receiveEnd' ? ev.a : (ev.acts || [])[0]; if (x && x.exhVor) { this._exhVor = x.exhVor; try { return this.emit(evt, ev); } finally { this._exhVor = null; } } }
-    const hs = this.handlers[evt]; if (!hs) { if (evt === 'turnStart') this.startDone(); return; }
+    const hs = this.handlers[evt]; if (!hs) { if (evt === 'turnStart') this.startDone(); if (evt === 'turnEnd') { this.emit('endCheck', ev); this.emit('endDone', ev); } return; }
     const prev = this.curSrc;
     const mb = !!this.cc.memBench;
     for (let i = 0, n = hs.length; i < n; i++) { const h = hs[i];   // handlers added meanwhile do not run in this event
@@ -1478,8 +1478,8 @@ if (((fr.p && fr.p.exh0) || p.exh0) && this.exhAus(a, p)) continue; }
   }
   // ------------- the core action
   act(p, type, o) {
-    o = o || {}; this.actNo = (this.actNo || 0) + 1;
-    if (this.cc.awakenWait !== false && (type === 'set' || type === 'serve') && !this.isAwakened()) { const at = this.cc.awakening.at != null ? +this.cc.awakening.at : 120; if (this.awakenReady || this.morale + this.cc.awakening.gainTouch >= at) { this.awakenHold = null; this.morale = Math.max(this.morale, at); this.addMorale(0); this.awakenFree = true; } }
+    o = o || {}; this.actNo = (this.actNo || 0) + 1; const wasFull = !!this.awakenReady;
+    if (this.cc.awakenWait !== false && (type === 'set' || type === 'serve') && !this.isAwakened()) { const at = this.cc.awakening.at != null ? +this.cc.awakening.at : 120; if (this.awakenReady || this.morale + this.cc.awakening.gainTouch >= at) { this.awakenHold = null; this.morale = Math.max(this.morale, at); this.addMorale(0); this.awakenFree = true; this.awakenSelf = !wasFull; } }
     if (this.cc.awakenWait !== false && type === 'serve' && this.awakening === 1 && !this.permanentAwakening && !this.awakenFree) this.awakenPause = true;
     const sub = o.sub || (type === 'spike' ? p.spikeSub || 'power' : null);
     let skill = o.noSkill ? null : (o.skill || this.pickSkill(p, type, sub));
@@ -1513,7 +1513,7 @@ if (((fr.p && fr.p.exh0) || p.exh0) && this.exhAus(a, p)) continue; }
     // rule blockCarry: the power of his block Ult stays for his next block as long as no other action of ours comes between
     if (this.cc.blockCarry) {
       const c = this.ultCarry; this.ultCarry = null;
-      if (type === 'block' && !skill && c && c.p === p && c.rally === this.rally) { a.bonus.push({pct: c.pct}); if (c.hw) a.bonus.push({ref: 'Block', pct: c.hw}); this.ultCarry = c; }
+      if (type === 'block' && !skill && c && c.p === p && c.rally === this.rally) { a.bonus.push({pct: c.pct}); a.carry = c.pct; if (c.hw) a.bonus.push({ref: 'Block', pct: c.hw}); this.ultCarry = c; }
       if (type === 'block' && a.isUlt) this.ultCarry = {p, pct: a.pct - 100, hw: a.hwPct || 0, rally: this.rally};
     }
     // crit
@@ -1547,7 +1547,7 @@ if (((fr.p && fr.p.exh0) || p.exh0) && this.exhAus(a, p)) continue; }
     // (skills, potentials) does not count, only the leader's.
     if (o.pool && o.pool.length) {
       a.pool = 0;
-      for (const q of o.pool) a.pool += q.stat('Block') * a.pct / 100 * (a.crit ? (this.cc.kAll !== false ? 1.5 + q.sec('Spirit') / 100 : (this.cc.critMult != null ? +this.cc.critMult : 2) * (1 + q.sec('Spirit') / 100)) : 1) * (1 + q.sec('DefTech') / 100);
+      for (const q of o.pool) a.pool += q.stat('Block') * (a.pct + (a.carry || 0)) / 100 * (a.crit ? (this.cc.kAll !== false ? 1.5 + q.sec('Spirit') / 100 : (this.cc.critMult != null ? +this.cc.critMult : 2) * (1 + q.sec('Spirit') / 100)) : 1) * (1 + q.sec('DefTech') / 100);
       pw += a.pool;
     }
     // 4.63.184 (rule kAll): every action counts double like on the server (k = 2 for receive and block, x2 when summing up

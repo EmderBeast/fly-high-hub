@@ -33,7 +33,7 @@ K[5402] = k => {
   // S2 Short Set
   const ss = k.sk('S2');
   // rule kgS2Start: the +6 Team Morale comes when the set starts; if it fills the bar, this set already uses up one of the 8 touches
-  if (ss) k.on('skillStart', a => { if (a.skill === ss && sim.cc.kgS2Start && sim.awakenFree) sim.awakenFree = false; });
+  if (ss) k.on('skillStart', a => { if (a.skill === ss && sim.cc.kgS2Start && sim.awakenFree && sim.awakenSelf) sim.awakenFree = false; });
   if (ss) ss.after = a => { const t = a.extra.target; if (t) { k.buff(t, 'koSS', 'Awareness', P('S2', 2), {dur: {nc: P('S2', 4)}, stackless: true}); k.buff(t, 'koSS2', 'PowerQuick', P('S2', 3), {dur: {nc: P('S2', 4)}, stackless: true}); } sim.addMorale(P('S2', 5)); };
   // S3 thresholds
   k.on('turnStart', () => {
@@ -86,10 +86,11 @@ K[5402] = k => {
     if (!a.isUlt || !p.onCourt || !sim.cc.koR4Ult) return;
     // rule kgR4Nc: buffs 54025421 (per stack; a second one in the same net crossing does nothing, a later one adds up) and 54025431 (block
     // skills, not renewed while it runs), each 2 net crossings. The crossing of our serve is counted before the serve here (rule serveNcFirst),
-    // in the game it comes at the hit: one crossing less is left, and a part that ends at that crossing was still there at the start
+    // in the game it comes at the hit: one crossing less is left, and a part that ends at that crossing was still there at the start. Before
+    // a block the crossing of the spike is counted here too, in the game it comes after the block starts (-0.5)
     if (sim.cc.kgR4Nc) {
-      const q = a.actor, srv = a.type === 'serve' && sim.cc.serveNcFirst ? 1 : 0, now = sim.ncTotal - srv, w = Math.min(P('R4', 2), sim.fiw * P('R4', 1)), dur = {nc: 2 - srv};
-      if (w > 0 && q.st.koR4At !== now) { q.st.koR4At = now; k.buff(q, 'koR4', ['Strength', 'Spirit'], w, {dur, own: true, max: 2}); }
+      const q = a.actor, srv = a.type === 'serve' && sim.cc.serveNcFirst ? 1 : 0, now = sim.ncTotal - (a.type === 'block' ? 0.5 : srv), w = Math.min(P('R4', 2), sim.fiw * P('R4', 1)), dur = {nc: 2 - srv};
+      if (w > 0 && q.st.koR4At !== now) { q.st.koR4At = now; k.buff(q, 'koR4' + (q.st.koR4n = (q.st.koR4n || 0) % 2 + 1), ['Strength', 'Spirit'], w, {dur, replace: true}); }
       if (HFH.hasBlockSkill(q) && !(q.st.koR4bAt + 2 > now)) { q.st.koR4bAt = now; k.buff(q, 'koR4b', ['Strength', 'Spirit'], P('R4', 3), {dur, stackless: true}); }
       return;
     }

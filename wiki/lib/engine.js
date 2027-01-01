@@ -1086,7 +1086,7 @@ class Sim {
     if (evt === 'turnStart') this.exhStart();   // CC and Peak: a rally begins with this event
     // the end of a receive, block or touch belongs to that touch: the stamina before its costs counts there too (exhNow)
     if (this.cc.exhNow && ev && !this._exhVor && (evt === 'receiveEnd' || evt === 'touchEnd' || evt === 'blockEnd')) { const x = evt === 'touchEnd' ? ev : evt === 'receiveEnd' ? ev.a : (ev.acts || [])[0]; if (x && x.exhVor) { this._exhVor = x.exhVor; try { return this.emit(evt, ev); } finally { this._exhVor = null; } } }
-    const hs = this.handlers[evt]; if (!hs) { if (evt === 'turnStart') this.startDone(); return; }
+    const hs = this.handlers[evt]; if (!hs) { if (evt === 'turnStart') this.startDone(); if (evt === 'turnEnd') { this.emit('endCheck', ev); this.emit('endDone', ev); } return; }
     const prev = this.curSrc;
     const mb = !!this.cc.memBench;
     for (let i = 0, n = hs.length; i < n; i++) { const h = hs[i];   // handlers added meanwhile do not run in this event
@@ -1479,8 +1479,8 @@ if (((fr.p && fr.p.exh0) || p.exh0) && this.exhAus(a, p)) continue; }
   }
   // ------------- the core action
   act(p, type, o) {
-    o = o || {}; this.actNo = (this.actNo || 0) + 1;
-    if (this.cc.awakenWait !== false && (type === 'set' || type === 'serve') && !this.isAwakened()) { const at = this.cc.awakening.at != null ? +this.cc.awakening.at : 120; if (this.awakenReady || this.morale + this.cc.awakening.gainTouch >= at) { this.awakenHold = null; this.morale = Math.max(this.morale, at); this.addMorale(0); this.awakenFree = true; } }
+    o = o || {}; this.actNo = (this.actNo || 0) + 1; const wasFull = !!this.awakenReady;
+    if (this.cc.awakenWait !== false && (type === 'set' || type === 'serve') && !this.isAwakened()) { const at = this.cc.awakening.at != null ? +this.cc.awakening.at : 120; if (this.awakenReady || this.morale + this.cc.awakening.gainTouch >= at) { this.awakenHold = null; this.morale = Math.max(this.morale, at); this.addMorale(0); this.awakenFree = true; this.awakenSelf = !wasFull; } }
     if (this.cc.awakenWait !== false && type === 'serve' && this.awakening === 1 && !this.permanentAwakening && !this.awakenFree) this.awakenPause = true;
     const sub = o.sub || (type === 'spike' ? p.spikeSub || 'power' : null);
     let skill = o.noSkill ? null : (o.skill || this.pickSkill(p, type, sub));
@@ -1514,7 +1514,7 @@ if (((fr.p && fr.p.exh0) || p.exh0) && this.exhAus(a, p)) continue; }
     // rule blockCarry: the power of his block Ult stays for his next block as long as no other action of ours comes between
     if (this.cc.blockCarry) {
       const c = this.ultCarry; this.ultCarry = null;
-      if (type === 'block' && !skill && c && c.p === p && c.rally === this.rally) { a.bonus.push({pct: c.pct}); if (c.hw) a.bonus.push({ref: 'Block', pct: c.hw}); this.ultCarry = c; }
+      if (type === 'block' && !skill && c && c.p === p && c.rally === this.rally) { a.bonus.push({pct: c.pct}); a.carry = c.pct; if (c.hw) a.bonus.push({ref: 'Block', pct: c.hw}); this.ultCarry = c; }
       if (type === 'block' && a.isUlt) this.ultCarry = {p, pct: a.pct - 100, hw: a.hwPct || 0, rally: this.rally};
     }
     // crit
@@ -1548,7 +1548,7 @@ if (((fr.p && fr.p.exh0) || p.exh0) && this.exhAus(a, p)) continue; }
     // (skills, potentials) does not count, only the leader's.
     if (o.pool && o.pool.length) {
       a.pool = 0;
-      for (const q of o.pool) a.pool += q.stat('Block') * a.pct / 100 * (a.crit ? (this.cc.kAll !== false ? 1.5 + q.sec('Spirit') / 100 : (this.cc.critMult != null ? +this.cc.critMult : 2) * (1 + q.sec('Spirit') / 100)) : 1) * (1 + q.sec('DefTech') / 100);
+      for (const q of o.pool) a.pool += q.stat('Block') * (a.pct + (a.carry || 0)) / 100 * (a.crit ? (this.cc.kAll !== false ? 1.5 + q.sec('Spirit') / 100 : (this.cc.critMult != null ? +this.cc.critMult : 2) * (1 + q.sec('Spirit') / 100)) : 1) * (1 + q.sec('DefTech') / 100);
       pw += a.pool;
     }
     // 4.63.184 (rule kAll): every action counts double like on the server (k = 2 for receive and block, x2 when summing up
@@ -2795,7 +2795,7 @@ HFH.potSet = function (p, sim, s, n) {
     case 'Morale Surge': on('action', a => { if (me(a) && a.type === 'spike') sim.addMorale(5); }); sim.aura({stat: 'Awareness', val: 10, on: q => q === p && sim.isAwakened()}); sim.aura({stat: 'Strength', val: 20, on: q => q === p && sim.isAwakened()}); break;
     case 'Awareness EnH.': sim.addBuff(p, 'ae4', 'Awareness', 22.5); on('action', a => { if (me(a) && a.crit) { sim.addBuff(p, 'ae4a', 'Awareness', -10, {max: 3}); sim.addBuff(p, 'ae4q', 'Quick', 5, {max: 3}); } }); break;
     case 'Setter Dump': sim.addBuff(p, 'sd4', 'Awareness', 10); on('preAction', a => { if (me(a) && a.type === 'dump') a.critStr = (a.critStr || 0) + 30; }); break;
-    case 'Forceful Guard': sim.addBuff(p, 'fg4', 'Spirit', 15); on('action', a => { if (me(a) && a.crit && (a.type === 'receive' || a.type === 'block')) p.st.fgNext = a.type; }); on('preAction', a => { if (me(a) && (a.isSkill || sim.cc.fgAll) && p.st.fgNext && (!sim.cc.fgOwn || p.st.fgNext === a.type)) { a.bonus.push({pct: 20}); p.st.fgNext = false; } }); break;
+    case 'Forceful Guard': sim.addBuff(p, 'fg4', 'Spirit', 15); on('action', a => { if (me(a) && a.crit && (a.type === 'receive' || a.type === 'block')) { p.st.fgNext = a.type; (p.st.fgW = p.st.fgW || {})[a.type] = true; } }); on('preAction', a => { if (me(a) && (a.isSkill || sim.cc.fgAll) && (sim.cc.fgOwn ? p.st.fgW && p.st.fgW[a.type] : p.st.fgNext)) { a.bonus.push({pct: 20}); p.st.fgNext = false; if (p.st.fgW) p.st.fgW[a.type] = false; } }); break;
     case 'Status EnH.': sim.aura({stat: 'Awareness', val: 10, on: q => q === p && q.stamina < 70}); on('heal', e => {
       if (e.p !== p) return;
       if (sim.cc.seHeal) { if (e.own || p.st.seAt === sim.actNo) return; p.st.seAt = sim.actNo; } else if (!(e.n > 0)) return;
@@ -3489,9 +3489,10 @@ HFH.applyCoachPA = function (sim, pa, n) {
       break;
     case 'r4': sim.on(sim.cc.paHealFirst ? 'midDrain' : 'skill', a => { if ((a.skill || !sim.cc.paHealFirst) && here(a.actor)) sim.heal(a.actor, v[0], 'Coach PA', true); }); break;
     case 'o4': sim.on(sim.cc.paHealFirst ? 'midDrain' : 'ult', a => {
-      // rule paO4Once: a second Ultimate of the same player before the ball crosses the net gives nothing
-      if ((sim.cc.paHealFirst && !a.isUlt) || !here(a.actor) || (sim.cc.paO4Once && a.actor.st.o4nc === sim.ncTotal)) return;
-      a.actor.st.o4nc = sim.ncTotal; sim.heal(a.actor, v[0], 'Coach PA', true);
+      // rule paO4Once: a second Ultimate of the same player before the ball crosses the net gives nothing (the crossing before a block is already counted here)
+      const nc = sim.ncTotal - (a.type === 'block' ? 0.5 : 0);
+      if ((sim.cc.paHealFirst && !a.isUlt) || !here(a.actor) || (sim.cc.paO4Once && a.actor.st.o4nc === nc)) return;
+      a.actor.st.o4nc = nc; sim.heal(a.actor, v[0], 'Coach PA', true);
     }); break;
     case 'r5': case 'o5':
       sim.on('action', a => { if (a.type === 'receive' && here(a.actor)) { nextSpike('AtkTech', v[0]); if (d.id === 'r5') nextSpike('Strength', v[1]); } });
@@ -4178,7 +4179,7 @@ K[5402] = k => {
   // S2 Short Set
   const ss = k.sk('S2');
   // rule kgS2Start: the +6 Team Morale comes when the set starts; if it fills the bar, this set already uses up one of the 8 touches
-  if (ss) k.on('skillStart', a => { if (a.skill === ss && sim.cc.kgS2Start && sim.awakenFree) sim.awakenFree = false; });
+  if (ss) k.on('skillStart', a => { if (a.skill === ss && sim.cc.kgS2Start && sim.awakenFree && sim.awakenSelf) sim.awakenFree = false; });
   if (ss) ss.after = a => { const t = a.extra.target; if (t) { k.buff(t, 'koSS', 'Awareness', P('S2', 2), {dur: {nc: P('S2', 4)}, stackless: true}); k.buff(t, 'koSS2', 'PowerQuick', P('S2', 3), {dur: {nc: P('S2', 4)}, stackless: true}); } sim.addMorale(P('S2', 5)); };
   // S3 thresholds
   k.on('turnStart', () => {
@@ -4231,10 +4232,11 @@ K[5402] = k => {
     if (!a.isUlt || !p.onCourt || !sim.cc.koR4Ult) return;
     // rule kgR4Nc: buffs 54025421 (per stack; a second one in the same net crossing does nothing, a later one adds up) and 54025431 (block
     // skills, not renewed while it runs), each 2 net crossings. The crossing of our serve is counted before the serve here (rule serveNcFirst),
-    // in the game it comes at the hit: one crossing less is left, and a part that ends at that crossing was still there at the start
+    // in the game it comes at the hit: one crossing less is left, and a part that ends at that crossing was still there at the start. Before
+    // a block the crossing of the spike is counted here too, in the game it comes after the block starts (-0.5)
     if (sim.cc.kgR4Nc) {
-      const q = a.actor, srv = a.type === 'serve' && sim.cc.serveNcFirst ? 1 : 0, now = sim.ncTotal - srv, w = Math.min(P('R4', 2), sim.fiw * P('R4', 1)), dur = {nc: 2 - srv};
-      if (w > 0 && q.st.koR4At !== now) { q.st.koR4At = now; k.buff(q, 'koR4', ['Strength', 'Spirit'], w, {dur, own: true, max: 2}); }
+      const q = a.actor, srv = a.type === 'serve' && sim.cc.serveNcFirst ? 1 : 0, now = sim.ncTotal - (a.type === 'block' ? 0.5 : srv), w = Math.min(P('R4', 2), sim.fiw * P('R4', 1)), dur = {nc: 2 - srv};
+      if (w > 0 && q.st.koR4At !== now) { q.st.koR4At = now; k.buff(q, 'koR4' + (q.st.koR4n = (q.st.koR4n || 0) % 2 + 1), ['Strength', 'Spirit'], w, {dur, replace: true}); }
       if (HFH.hasBlockSkill(q) && !(q.st.koR4bAt + 2 > now)) { q.st.koR4bAt = now; k.buff(q, 'koR4b', ['Strength', 'Spirit'], P('R4', 3), {dur, stackless: true}); }
       return;
     }
@@ -4696,7 +4698,7 @@ K[5205] = k => {
     // power in the sim -35.8 % against the game, with the rule -2.3 %). The duration stays 2 net crossings
     const s3Buffs = () => { for (const q of sim.players) { k.buff(q, 'shS3a', 'Awareness', P('S3', 1), {dur: {nc: P('S3', 3)}, stackless: true}); k.buff(q, 'shS3s', 'Strength', P('S3', 2), {dur: {nc: P('S3', 3)}, stackless: true}); } };
     let s3Now = false;
-    let fill = false;   // rule shFillSet: this set filled the bar itself
+    let fill = false;   // rule shFillSet: this set starts the awakening, also when the bar was already full before it (counted in the captures: leaving that case out makes them worse)
     k.on('skillStart', a => { if (a.skill !== fs) return; fill = !!(sim.cc.shFillSet && sim.awakenFree); if (sim.cc.shS4Now && sim.isAwakened() && !fill) { s3Buffs(); s3Now = true; } });
     fs.after = a => {
       const now = s3Now; s3Now = false;
@@ -5958,7 +5960,7 @@ K[5802] = k => {
       return;
     }
     if (a.actor !== sim.leAce) return;
-    if (aceTouches > 0) { aceTouches--; a.bonus.push({pct: P('S3', 2)}); }
+    if (aceTouches > 0) { aceTouches--; if (a.actor.st.leT > 0) a.actor.st.leT--; a.bonus.push({pct: P('S3', 2)}); }
   });
   // copy 50 % of the ace's stats
   // rule leSelfAce (4.63.232, JP captures 19.11.2026: ch1911 m11, atsumu m1): while Lev holds [Scoring Ace] himself he copies 50 % of his
