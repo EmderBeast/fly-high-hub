@@ -112,9 +112,10 @@ const day = (t = Date.now()) => new Date(t).toISOString().slice(0, 10);
 const REOPEN_FROM = Date.parse("2026-12-22T13:00:00Z");
 const REOPEN_TYPES = new Set(["s", "r", "b", "m", "u", "l"]);   // u, l = Wechsel und Libero (31.12.2026)
 // have = { Server: Zählung }, except = Upload, dessen eigene Belege nicht zählen (er wird gerade gutgeschrieben) → { Server: Set der Einträge }
-export async function reopenedAll(db, L, have, except = 0) {
-  const c = await db.prepare(`SELECT data FROM st_checks WHERE id = 1`).first(), out = {}, ask = [], today = day();
-  let all = {}; try { all = JSON.parse(c.data) || {}; } catch (e) { /* noch kein Gesamtstand */ }
+// data = ein Gesamtstand, der noch nicht gespeichert ist (Vorschau)
+export async function reopenedAll(db, L, have, except = 0, data = null) {
+  const c = data || await db.prepare(`SELECT data FROM st_checks WHERE id = 1`).first(), out = {}, ask = [], today = day();
+  let all = data || {}; if (!data) try { all = JSON.parse(c.data) || {}; } catch (e) { /* noch kein Gesamtstand */ }
   for (const srv of Object.keys(have)) {
     const K = all[srv] && all[srv].k, s = L.srv.get(srv); out[srv] = new Set(); if (!K || !s) continue;
     const full = Object.keys(K).length > 200;   // ein halber Gesamtstand macht nicht alles wieder auf, was darin fehlt
@@ -143,13 +144,22 @@ export async function openCounts(db, L, srv, except = 0) {
 // Wer für einen wieder offenen Eintrag Punkte bekam, verliert sie: die Zeile bleibt als src 'revoked' (pts 0, note "revoked:<Punkte>"),
 // der Bot schreibt die Meldung. Belegt dieselbe Person den Test später, bekommt sie genau diese Punkte zurück.
 const AUTO_MAX = 10;   // mehr auf einmal zieht nur Emder ab: ein kaputter Gesamtstand nimmt nicht allen die Punkte
+// Wechsel- und Libero-Tests (:out, :lib) stehen in keinem Gesamtstand. Dass sie darin fehlen, sagt also nichts: Dafür zieht nur Emder ab (01.01.2027)
+const BY_HAND = new Set(["u", "l"]);
+// Vorschau für den Bot: Was nähme dieser Gesamtstand zurück? Ändert nichts, nennt keine Personen
+export async function revokePreview(db, L, data) { await ensure(db); const { rows } = await owed(db, L, false, data); return { credits: rows.length, pts: rows.reduce((a, r) => a + r.pts, 0), tests: [...new Map(rows.map(r => [r.srv + " " + r.k, { srv: r.srv, k: r.k }])).values()] }; }
+async function owed(db, L, force, data = null) {
+  const again = await reopenedAll(db, L, await allCounts(db, L), 0, data), rows = []; let tests = 0;
+  if (!force) for (const ks of Object.values(again)) for (const k of ks) if (BY_HAND.has(L.by.get(k).t)) ks.delete(k);
+  for (const [srv, ks] of Object.entries(again)) if (ks.size) {
+    tests += ks.size; const rs = await db.prepare(`SELECT id, uid, k, pts FROM st_ledger WHERE src = 'auto' AND srv = ? AND pts > 0`).bind(srv).all();
+    rows.push(...(rs.results || []).filter(r => ks.has(r.k)).map(r => ({ ...r, srv })));
+  }
+  return { tests, rows };
+}
 export async function revoke(db, L, { emder, force = false } = {}) {
   await ensure(db);
-  const again = await reopenedAll(db, L, await allCounts(db, L)), tests = Object.values(again).reduce((n, x) => n + x.size, 0), rows = [];
-  for (const [srv, ks] of Object.entries(again)) if (ks.size) {
-    const rs = await db.prepare(`SELECT id, uid, k, pts FROM st_ledger WHERE src = 'auto' AND srv = ? AND pts > 0`).bind(srv).all();
-    rows.push(...(rs.results || []).filter(r => ks.has(r.k)));
-  }
+  const { tests, rows } = await owed(db, L, force);
   if (!rows.length) return { revoked: 0 };
   if (!force && rows.length > AUTO_MAX) return { revoked: 0, held: rows.length };
   const tier = p => [...(L.tiers || [])].sort((a, b) => b.pts - a.pts).find(t => p >= t.pts);

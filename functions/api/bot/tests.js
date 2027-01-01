@@ -19,6 +19,7 @@ import {discordAccess} from "../../../chat-api/access-rules.js";
 //   GET  /api/bot/tests?op=scans&since=N              → {items:[{id, srv}]}  alle gelesenen Uploads, seitenweise (zum Neulesen)
 //   POST /api/bot/tests {op:"rescan", id, scan}       → fehlende Belege eines alten Uploads nachtragen (../client/tests.js rescan)
 //   POST /api/bot/tests {op:"checks", data}           → Gesamtstand je Test für die Herkunft-Seite (wie HFH_CHK)
+//   POST /api/bot/tests {op:"checks-preview", data}   → {ok, credits, pts, tests:[{srv, k}]}: was "checks" damit an Punkten zurücknähme, ändert nichts
 //   GET  /api/bot/tests?op=user&discord=ID            → Stand einer Person (Punkte, Rang, Client-Status, letzte Matches mit Grund)
 //   GET  /api/bot/tests?op=board[&since=ms][&limit=N] → {rows:[{discord, pts, n, firsts}]}
 //   GET  /api/bot/tests?op=notes                      → {items:[{id, text, users}]}  Meldungen für #help-the-sim (Punkteabzug)
@@ -28,7 +29,7 @@ import { isBot } from "../../../chat-api/bot.js";
 import { isAdmin, noTable } from "../../../chat-api/token.js";
 import { memo } from "../../../chat-api/memo.js";
 import { readJson, badBody } from "../../../chat-api/body.js";
-import { ensure, json, err, loadList, applyScan, decide, diag, topList, change, verifyOn, revoke, rescan } from "../client/tests.js";
+import { ensure, json, err, loadList, applyScan, decide, diag, topList, change, verifyOn, revoke, revokePreview, rescan } from "../client/tests.js";
 
 const validDiscord = s => typeof s === "string" && /^\d{15,21}$/.test(s);
 const discordOf = uid => (/^d\d{15,21}$/.test(uid || "") ? uid.slice(1) : null);
@@ -175,7 +176,7 @@ export async function onRequest({ request: req, env }) {
     }
     if (req.method === "POST") {
       let b; try { b = await readJson(req, 400000); } catch (e) { return badBody(e); }
-      if (b.op !== "checks" && JSON.stringify(b).length > 60000) return err("too_big", 413);
+      if (b.op !== "checks" && b.op !== "checks-preview" && JSON.stringify(b).length > 60000) return err("too_big", 413);
       if (b.op === "creditAudit") return await creditAudit(db, b);
       if (b.op === "access_roles") return await recordRoles(db,b.ids) ? json({ok:true}) : err("bad_roles");
       if (b.op === "noted") {
@@ -200,8 +201,9 @@ export async function onRequest({ request: req, env }) {
         if (r.error) return err(r.error, 404);
         return json({ ok: true, srv: r.srv, discord: discordOf(r.uid), yes: r.yes, no: r.no, unclear: r.unclear, left: r.left, why: r.why, credited: r.credited.map(named) });
       }
-      if (b.op === "checks") {
+      if (b.op === "checks" || b.op === "checks-preview") {
         const d = b.data; if (!d || typeof d.v !== "string" || !["gl", "jp"].every(s => d[s] && d[s].k && typeof d[s].k === "object")) return err("data");
+        if (b.op === "checks-preview") return json({ ok: true, ...await revokePreview(db, L, d) });
         await change(db, [db.prepare(`INSERT INTO st_checks (id, v, data, t) VALUES (1, ?1, ?2, ?3) ON CONFLICT (id) DO UPDATE SET v = ?1, data = ?2, t = ?3`).bind(d.v.slice(0, 20), JSON.stringify(d), Date.now())]);
         // neu "nie belegt": Punkte zurücknehmen (höchstens AUTO_MAX Gutschriften auf einmal), Meldung schreibt der Bot
         const rv = await revoke(db, L, { emder: uid => isAdmin(uid, env) }).catch(e => { console.log("bot/tests: Punkteabzug " + (e && e.message)); return { revoked: 0 }; });   // holt der nächste Gesamtstand nach

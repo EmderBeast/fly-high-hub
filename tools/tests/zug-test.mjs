@@ -121,4 +121,21 @@ for (const [i, [what, re]] of [["Entscheiden", /UPDATE st_proofs SET st = /], ["
   raw.prepare(`INSERT INTO st_proofs (sid, k, srv, own, cnt, st, why, t, by) VALUES (1, ?, 'gl', 1, 0, 'y', '', ?, 'x')`).run(lib, Date.now());
   ok(!(await reopenedAll(db, L, await allCounts(db, L))).gl.has(lib), "  mit angenommenem Beleg wieder zu");
 }
+// ---------- 01.01.2027: Wechsel- und Libero-Tests stehen in keinem Gesamtstand: er nimmt dafür keine Punkte zurück, nur Emder von Hand. Vorschau ohne Folgen ----------
+{
+  const free = end => LIST.items.find(x => x.k.endsWith(end) && x.g !== null && x.g <= today && !raw.prepare(`SELECT 1 FROM st_ledger WHERE k = ?`).get(x.k)).k, lib = free(":lib"), out = free(":out");
+  const skill = LIST.items.find(x => x.t === "s" && x.g !== null && x.g <= today && !raw.prepare(`SELECT 1 FROM st_ledger WHERE k = ?`).get(x.k)).k, want = new Map([[lib, 7], [out, 9], [skill, 11]]);
+  raw.prepare(`DELETE FROM st_ledger WHERE src = 'auto'`).run(); raw.prepare(`DELETE FROM st_notes`).run();
+  for (const [k, pts] of want) { raw.prepare(`DELETE FROM st_proofs WHERE k = ?`).run(k); raw.prepare(`INSERT OR REPLACE INTO st_items (srv, k, n) VALUES ('gl', ?, ?)`).run(k, LIST.need);
+    raw.prepare(`INSERT INTO st_ledger (uid, srv, k, pts, t, src, mh, note, first) VALUES ('d123456789012345678', 'gl', ?, ?, 0, 'auto', 'm', '', 0)`).run(k, pts); }
+  const has = k => raw.prepare(`SELECT pts FROM st_ledger WHERE k = ? AND src = 'auto'`).get(k)?.pts || 0, send = async (op, x) => (await call(bot, UB, BOT, { op, data: { v: "neu", gl: { k: { ...Object.fromEntries(Array.from({ length: 250 }, (_, i) => ["x" + i, ["s", 1]])), [skill]: ["s", x] } }, jp: { k: {} } } })).j;
+  const before = raw.prepare(`SELECT data FROM st_checks`).get().data, v1 = await send("checks-preview", 1), v2 = await send("checks-preview", 0);
+  ok(v1.ok && v1.credits === 0 && v1.pts === 0 && v1.tests.length === 0, `Vorschau, alles belegt: nichts fiele weg (${JSON.stringify(v1)})`);
+  ok(v2.ok && v2.credits === 1 && v2.pts === 11 && JSON.stringify(v2.tests) === JSON.stringify([{ srv: "gl", k: skill }]), `Vorschau, ein Skill nicht belegt: genau diese Gutschrift (${JSON.stringify(v2)})`);
+  ok(raw.prepare(`SELECT data FROM st_checks`).get().data === before && [...want].every(([k, p]) => has(k) === p) && !raw.prepare(`SELECT COUNT(*) AS n FROM st_notes`).get().n, "  die Vorschau ändert nichts");
+  const real = await send("checks", 0);
+  ok(real.revoked === 1 && !has(skill) && has(lib) === 7 && has(out) === 9 && /−11 \([^,]+\)\./.test(raw.prepare(`SELECT text FROM st_notes`).get().text), `Gesamtstand: nur der Skill, Wechsel und Libero behalten ihre Punkte (${JSON.stringify(real)})`);
+  const hand = await revoke(db, await loadList(env, new Request(UC)), { force: true });
+  ok(hand.revoked === 2 && !has(lib) && !has(out), "  von Hand nimmt Emder auch die zurück");
+}
 console.log(fails ? `${fails} von ${n} FEHLER` : `alle ${n} ok`); process.exit(fails ? 1 : 0);
