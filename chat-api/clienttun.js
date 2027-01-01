@@ -8,7 +8,7 @@ export const DO2 = ["plan_pulls", "check_plan"];
 // Ab Client 1.2.88 (schickt "v": 3 und in "account" die Spielzahlen des Besuchers, ohne Konto-Nummer). Gerechnet wird im Client, mit derselben Rechnung wie auf den Seiten.
 export const DO3 = ["diamonds_until"];
 const known = (c) => [...DO, ...(c && c.v >= 2 ? DO2 : []), ...(c && c.v >= 3 ? DO3 : [])];
-const ACCOUNT_MAX = 12000;
+const ACCOUNT_MAX = 16000;
 const PAGES = "home, ccopt (Team Coach), teams (Team Builder), nextstep (next upgrade), tidy (potentials), today, remind (reminders, timers), dailies (daily missions automation), overview (account), profile (sign-in), matches (match history), stats, diary (team diary), history (progress), runs (club contest runs, Ukai buff), tests (Help the Sim, My list), diamonds (diamond calculator), pulls (pull planner), save (which card to save for), wars (my club), social (friends), chat, mods (all overlays), hud (overlay layout), clips, perf (lag, FPS), cosmetics (skins), tools, launcher, feedback (report a bug), settings";
 const MODS = "score, morale, morale_total, last_action, ping, clock, perf (PC load), peak_odds (Peak win chance), blocks, cc_block_players, cc_compare, cc_receive, cc_attack, cc_score (live CC score), cc_morale, cc_rallies, cc_ukai (Ukai buff), cc_korai (Korai counter), exercise (Exercising answers), deals (Garden deals button)";
 const TOURS = "start (start the game), team (make the team better), hud (things over the game), clips, pulls (diamonds and pulls), bug (something does not work)";
