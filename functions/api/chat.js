@@ -20,7 +20,7 @@ import { diamonds, gacha, PASS } from "../../chat-api/calc.js";
 import { readText } from "../../chat-api/body.js";
 import { take, spend, anon } from "../../chat-api/limit.js";
 import { claude } from "../../chat-api/claude.js";
-import { TOOL, toolOf, clientOf, about, chosen } from "../../chat-api/clienttun.js";
+import { TOOL, toolOf, clientOf, about, accountOf, chosen } from "../../chat-api/clienttun.js";
 
 // Suchverzeichnis gleich beim Start der Instanz bauen, nicht in der ersten Anfrage
 prepare(DATA);
@@ -165,7 +165,7 @@ export async function onRequestPost({ request, env }) {
 async function ask(env, { question, history, image, client, out, now, cost }) {
   const model = env.CHAT_MODEL || "claude-haiku-5-5";
   const effort = env.CHAT_EFFORT || "high";
-  const userText = `Earlier messages in this chat (oldest first, for context only):\n${history || "(none)"}\n\nThe message to answer:\n${question}${image ? "\n(The message has 1 attached image, shown above.)" : ""}\n\n(Reply in ${languageOf(question) || "the language of the message to answer"}. Only its first question. Short.)`;
+  const userText = `Earlier messages in this chat (oldest first, for context only):\n${history || "(none)"}${accountOf(client)}\n\nThe message to answer:\n${question}${image ? "\n(The message has 1 attached image, shown above.)" : ""}\n\n(Reply in ${languageOf(question) || "the language of the message to answer"}. Only its first question. Short.)`;
   const messages = [{ role: "user", content: [...(image ? [{ type: "image", source: { type: "base64", ...image } }] : []), { type: "text", text: userText }] }];
   const base = {
     model,
