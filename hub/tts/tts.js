@@ -5,7 +5,7 @@ window.HFHRead = function (h) {
   const { st, save, tx, t5, esc, btn } = h;
   const CACHE = "hfh-voice", FILES = 7, VOICES = ["v1", "v2", "v3"];
   const can = !!(window.WebAssembly && window.caches && window.Worker && window.AudioContext && window.isSecureContext);
-  let worker = null, decoder = null, have = false, ask = false, got = 0, total = 0, problem = "", ctx = null, next = 0, playing = [], run = 0, started = 0, made = 0, warned = false;
+  let gain = null, worker = null, decoder = null, have = false, ask = false, got = 0, total = 0, problem = "", ctx = null, next = 0, playing = [], run = 0, started = 0, made = 0, warned = false;
 
   const stored = async () => { try { return (await (await caches.open(CACHE)).keys()).length >= FILES; } catch (e) { return false; } };
   const check = () => stored().then((ok) => { have = ok; if (!ok && st.read && !worker) { st.read = 0; save(); } h.paint(); });
@@ -23,14 +23,42 @@ window.HFHRead = function (h) {
     if (worker) { worker.postMessage({ cmd: "stop" }); decoder.postMessage({ cmd: "stop", id: run - 1 }); }
     h.talking(false);
   }
+  function tune() { if (gain) gain.gain.value = h.loud(); }
+  // Tempo ändern, ohne die Stimme höher oder tiefer zu machen: Stücke von 40 ms neu übereinanderlegen, jedes dort, wo es am besten anschließt
+  function stretch(x, speed) {
+    const N = 960, H = N / 2, R = 240;
+    if (Math.abs(speed - 1) < 0.02 || x.length < N * 3) return x;
+    const y = new Float32Array(Math.ceil(x.length / speed) + N);
+    let from = 0, end = 0;
+    for (let i = 0; i < N; i++) y[i] = x[i] * (i < H ? 1 : (N - i) / H);
+    for (let out = H; ; out += H) {
+      const want = Math.round(out * speed), tail = from + H;   // tail: so ginge der letzte Abschnitt ohne Sprung weiter
+      if (want + R + N > x.length || tail + H > x.length) break;
+      let best = want, top = -Infinity;
+      for (let at = Math.max(0, want - R); at <= want + R; at += 4) {
+        let c = 0; for (let i = 0; i < H; i += 4) c += x[at + i] * x[tail + i];
+        if (c > top) { top = c; best = at; }
+      }
+      for (let i = 0; i < N; i++) y[out + i] += x[best + i] * (i < H ? i / H : (N - i) / H);
+      from = best; end = out + H;
+    }
+    const rest = x.subarray(from + H);   // der Schluss bleibt ganz
+    const z = new Float32Array(end + rest.length);
+    z.set(y.subarray(0, end));
+    for (let i = 0; i < rest.length; i++) z[end + i] = rest[i];
+    return z;
+  }
   function note(text) {
     const log = document.querySelector("#hfhchat .log"); if (!log) return;
     const d = document.createElement("div"); d.className = "msg info"; d.textContent = text; log.appendChild(d); d.scrollIntoView({ block: "nearest" });
   }
   function onAudio(d) {
     if (d.id !== run || !ctx || st.mute) return;
-    const b = ctx.createBuffer(1, d.pcm.length, d.rate); b.copyToChannel(d.pcm, 0);
-    const s = ctx.createBufferSource(); s.buffer = b; s.connect(ctx.destination);
+    const pcm = stretch(d.pcm, h.rate());
+    const b = ctx.createBuffer(1, pcm.length, d.rate); b.copyToChannel(pcm, 0);
+    const s = ctx.createBufferSource(); s.buffer = b;
+    if (!gain) { gain = ctx.createGain(); gain.connect(ctx.destination); }
+    gain.gain.value = h.loud(); s.connect(gain);
     next = Math.max(ctx.currentTime + 0.05, next); s.start(next); next += b.duration;
     playing.push(s); h.talking(true);
     s.onended = () => { playing = playing.filter((x) => x !== s); if (!playing.length) h.talking(false); };
@@ -114,5 +142,5 @@ window.HFHRead = function (h) {
   }
 
   check();
-  return { custom, choose, answer, stop, unlock };
+  return { custom, choose, answer, stop, unlock, tune };
 };

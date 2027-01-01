@@ -130,6 +130,9 @@ body.hlp-left #hlphint { right:auto; left:calc(var(--side, 0px) + 92px); border-
 #hlpbox .own span, #hlpbox .hlp-opt h4 { display:block; margin:0 0 6px; font-size:var(--h-t-s); color:var(--h-faint); }
 #hlpbox .name { width:100%; box-sizing:border-box; min-height:40px; padding:8px 10px; background:var(--h-card-hi); color:var(--h-text); border:1px solid var(--h-line-hi); border-radius:10px; font:inherit; font-size:16px; }
 #hlpbox .hlp-opt { margin-top:10px; }
+#hlpbox .hlp-range { display:flex; align-items:center; gap:10px; }
+#hlpbox .hlp-range [type=range] { flex:1; min-width:0; height:36px; margin:0; accent-color:var(--h-sel); }
+#hlpbox .hlp-range [type=number] { width:72px; min-height:40px; box-sizing:border-box; padding:6px 8px; text-align:center; background:var(--h-card-hi); color:var(--h-text); border:1px solid var(--h-line-hi); border-radius:10px; font:inherit; font-size:16px; }
 #hlpbox .hlp-seg { display:flex; flex-wrap:wrap; gap:6px; }
 #hlpbox .hlp-seg button { flex:1 1 auto; min-height:36px; padding:4px 10px; background:var(--h-card-hi); border:2px solid transparent; border-radius:10px; }
 #hlpbox .hlp-seg button[aria-checked=true] { border-color:var(--h-sel); background:var(--h-sel-soft); }

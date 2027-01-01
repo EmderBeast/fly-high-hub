@@ -115,11 +115,7 @@
     unmute: t5("Ton an", "Unmute", "Activar sonido", "Remettre le son", "Ativar som"),
     readOn: t5("Antworten vorlesen", "Read answers aloud", "Leer respuestas", "Lire les réponses", "Ler respostas"),
     volume: t5("Lautstärke", "Volume", "Volumen", "Volume", "Volume"),
-    quiet: t5("Leise", "Low", "Bajo", "Bas", "Baixo"),
-    loud: t5("Laut", "Loud", "Alto", "Fort", "Alto"),
     speed: t5("Tempo", "Speed", "Velocidad", "Vitesse", "Velocidade"),
-    slow: t5("Langsam", "Slow", "Lento", "Lent", "Devagar"),
-    fast: t5("Schnell", "Fast", "Rápido", "Rapide", "Rápido"),
     v1: t5("Stimme 1", "Voice 1", "Voz 1", "Voix 1", "Voz 1"),
     v2: t5("Stimme 2", "Voice 2", "Voz 2", "Voix 2", "Voz 2"),
     v3: t5("Stimme 3", "Voice 3", "Voz 3", "Voix 3", "Voz 3"),
@@ -152,12 +148,11 @@
     side: [["l", "left"], ["r", "right"]],
     talk: [["normal", "normalTalk"], ["casual", "casual"], ["short", "short"], ["cheer", "cheer"]],
     lively: [["calm", "calm"], ["some", "some"], ["often", "often"]],
-    voice: [["off", "off"], ["v1", "v1"], ["v2", "v2"], ["v3", "v3"]],
-    volume: [["low", "quiet"], ["mid", "mid"], ["high", "loud"]],
-    speed: [["slow", "slow"], ["normal", "normalTalk"], ["fast", "fast"]]
+    voice: [["off", "off"], ["v1", "v1"], ["v2", "v2"], ["v3", "v3"]]
   };
-  const DEF = { size: "m", side: "r", talk: "normal", lively: "some", voice: "off", volume: "mid", speed: "normal" };
-  const VOLUME = { low: 0.35, mid: 0.7, high: 1 }, SPEED = { slow: 0.85, normal: 1, fast: 1.2 };
+  const DEF = { size: "m", side: "r", talk: "normal", lively: "some", voice: "off" };
+  const SLIDERS = { volume: 70, speed: 50 };   // 0 bis 100; Tempo 50 = normal
+  const BEFORE = { low: 35, mid: 70, high: 100, slow: 25, normal: 50, fast: 70 };   // die früheren drei Knöpfe, gleich laut und gleich schnell
 
   // Schritt: [Adresse, Stelle im Rahmen (CSS, mehrere mit Komma = erste sichtbare), Text, Adresse, die die Hülle daraus macht (nur wenn anders)].
   // Spielbegriffe bleiben englisch.
@@ -285,6 +280,9 @@
   const nameOf = (c) => (EXTRA[c] ? EXTRA[c].name : CHARS[base(c)]);
   const save = () => { try { localStorage.setItem(KEY, JSON.stringify(st)); } catch (e) {} };
   const pref = (k) => (PREFS[k].some(([v]) => v === st[k]) ? st[k] : DEF[k]);
+  const level = (k) => { const n = typeof st[k] === "number" ? st[k] : BEFORE[st[k]]; return Number.isFinite(n) ? Math.min(100, Math.max(0, Math.round(n))) : SLIDERS[k]; };
+  const loud = () => level("volume") / 100;
+  const rate = () => { const n = level("speed"); return n < 50 ? 0.7 + n * 0.006 : 1 + (n - 50) * 0.01; };   // 0,7- bis 1,5-fach
   const say1 = (k) => tx((TALK[pref("talk")] || UI)[k]);   // Satz in der gewählten Art zu reden
   const myName = () => String(st.name || "").trim().slice(0, 20) || nameOf(cur());
   const onLeft = () => pref("side") === "l";
@@ -324,7 +322,7 @@
     hush();
     if (pref("voice") === "off" || st.mute) return;
     sound = new Audio("hub/helper/voice/" + pref("voice") + "/" + id + ".mp3");
-    sound.volume = VOLUME[pref("volume")]; sound.defaultPlaybackRate = sound.playbackRate = SPEED[pref("speed")];
+    sound.volume = loud(); sound.defaultPlaybackRate = sound.playbackRate = rate();
     sound.play().catch(() => {});
   }
   const clip = (k) => (pref("talk") === "normal" ? k : pref("talk") + "-" + k);
@@ -424,7 +422,7 @@
     const s = document.createElement("script"); s.src = "hub/tts/tts.js";
     s.onload = () => {
       reader = window.HFHRead({
-        st, save, tx, t5, esc, btn, voice: () => pref("voice"),
+        st, save, tx, t5, esc, btn, voice: () => pref("voice"), loud, rate,
         paint() { sound_(); if (isOpen() && view.v === "custom") repaint(); },
         talking(on) { if (on === talking) return; talking = on; if (EXTRA[cur()]) gest("talk"); else if (on) hop(); }
       });
@@ -509,6 +507,7 @@
       h += `<label class="own"><span>${esc(tx(UI.name))}</span><input type="text" class="name" maxlength="20" autocomplete="off" placeholder="${esc(nameOf(cur()))}" value="${esc(st.name || "")}"></label>`
         + Object.keys(PREFS).map((k) => { const title = esc(tx(UI[k])); return `<div class="hlp-opt"><h4>${title}</h4><div class="hlp-seg" role="radiogroup" aria-label="${title}">${PREFS[k].map(([v, label]) =>
           btn("pref", esc(tx(UI[label])), "", ` role="radio" data-k="${k}" data-v="${v}" aria-checked="${pref(k) === v}"`)).join("")}</div></div>`; }).join("");
+      h += Object.keys(SLIDERS).map((k) => { const title = esc(tx(UI[k])); return `<div class="hlp-opt"><h4>${title}</h4><div class="hlp-range"><input type="range" min="0" max="100" step="1" data-r="${k}" value="${level(k)}" aria-label="${title}"><input type="number" min="0" max="100" step="1" inputmode="numeric" data-r="${k}" value="${level(k)}" aria-label="${title} (0–100)"></div></div>`; }).join("");
       h += btn("test", esc(tx(UI.test)), "test", pref("voice") !== "off" ? "" : " hidden") + btn("bau", esc(tx(UI.bau)), "bau") + (reader ? reader.custom() : "") + (mine() ? mine().custom() : "");
       foot = btn("top", "← " + esc(tx(UI.back)), "link");
     } else if (view.v === "talk") {
@@ -659,6 +658,19 @@
     }
     box.querySelector(".none").hidden = any;
   });
+  // Regler und Zahl gehören zusammen. Beim Tippen wird mitgeschoben, beim Loslassen gespeichert, begrenzt und kurz vorgesprochen
+  function slide(e, done) {
+    const f = e.target, k = f.dataset && f.dataset.r; if (!k) return;
+    const typed = f.value.trim() === "" ? NaN : Number(f.value);
+    if (Number.isFinite(typed)) st[k] = Math.min(100, Math.max(0, Math.round(typed)));
+    else if (!done) return;
+    for (const x of box.querySelectorAll(`[data-r="${k}"]`)) if (x !== f || done) x.value = level(k);
+    if (reader) reader.tune();
+    if (done) { save(); speak(clip("hi")); }
+  }
+  box.addEventListener("input", (e) => slide(e, false));
+  box.addEventListener("change", (e) => slide(e, true));
+
   box.addEventListener("click", (e) => {
     const b = e.target.closest("[data-act]");
     if (!b) { const a = e.target.closest("a[href]"); if (a) setOpen(false); return; }
@@ -669,7 +681,7 @@
       st[b.dataset.k] = b.dataset.v; save(); dress(); play("idle"); room(); idleAct(); chatter();
       b.parentNode.querySelectorAll("[data-v]").forEach((x) => x.setAttribute("aria-checked", x === b ? "true" : "false"));
       box.querySelector(".test").hidden = pref("voice") === "off"; sound_(); if (st.mute && b.dataset.k === "voice") mute();
-      if (["voice", "volume", "speed", "talk"].includes(b.dataset.k)) speak(clip("hi"));
+      if (["voice", "talk"].includes(b.dataset.k)) speak(clip("hi"));
       return;
     }
     if (act === "test") { speak(clip("hi")); return; }
