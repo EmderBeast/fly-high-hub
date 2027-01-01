@@ -107,24 +107,27 @@ const list = (a) => (a.length > 1 ? `${a.slice(0, -1).join(", ")} and ${a[a.leng
 
 // ---------- Diamanten ----------
 // Gratis-Belohnungen der Events und Prognosen Tag für Tag (tools/wissen/einnahmen.cjs) in der Form, die der Kern erwartet. skip: Event-Arten, die nicht aus dem Kalender zählen
-function eventPlan(H, region, skip) {
+function eventPlan(H, region, skip, careful) {
   const I = (H.income || {})[region]; if (!I) return null;
-  const day = {}, iv = {};
-  for (const k in I.iv) if (!skip.has(k)) { iv[k] = I.iv[k]; for (const d in I.day[k]) { const t = day[d] || (day[d] = { dia: 0, sp: 0, ur: 0, mem: 0 }); C.CUR.forEach((c, i) => { t[c] += I.day[k][d][i]; }); } }
+  const day = {}, iv = {}, days = (careful && I.careful) || I.day;
+  for (const k in I.iv) if (!skip.has(k)) { iv[k] = I.iv[k]; for (const d in days[k]) { const t = day[d] || (day[d] = { dia: 0, sp: 0, ur: 0, mem: 0 }); C.CUR.forEach((c, i) => { t[c] += days[k][d][i]; }); } }
   return { day, iv };
 }
 const DAYS = { daily: 1, "20h": 20 / 24, weekly: 7, biweekly: 14, monthly: 365.25 / 12 };
 const FAR = 3650; // so viele Tage rechnet er höchstens voraus
 const FREQ = { daily: "daily", weekly: "weekly", biweekly: "every 2 weeks", monthly: "monthly", once: "once", "20h": "every 20 hours" };
 
-// input: { current, sp_tickets?, ur_tickets?, memory_tickets?, pity?, copies?, date?, goal?, player?, region?, today_done?, use_defaults?, dailies?, ranks?, extras?, shops?, off?, sources?, extra_daily?, monthly_pass?, premium_pass? }
+// input: { current, sp_tickets?, ur_tickets?, memory_tickets?, pity?, copies?, date?, goal?, player?, region?, today_done?, use_defaults?, dailies?, ranks?, extras?, shops?, everything?, off?, sources?, extra_daily?, monthly_pass?, premium_pass? }
 export function diamonds(root, input = {}, now = new Date()) {
   const H = hub(root), region = input.region === "jp" ? "jp" : "gl", K = C.of(region), start = K.gameDay(now.getTime()), lines = [], none = (k) => input[k] === "none";
-  let sources = input.use_defaults === false ? [] : K.sources({ dailies: !none("dailies"), ranks: !none("ranks"), extras: !none("extras"), shops: !none("shops") });
+  const careful = input.everything !== true;
+  let sources = input.use_defaults === false ? [] : K.sources({ careful, dailies: !none("dailies"), ranks: !none("ranks"), extras: !none("extras"), shops: !none("shops") });
   // eigene Quellen mit gleichem Namen ersetzen Betrag und Takt der Startwerte (ihre Tickets bleiben), neue kommen dazu. Ohne Datum: alle zwei Wochen ab dem nächsten Mittwoch, einmalig ab morgen
   const own = (Array.isArray(input.sources) ? input.sources : []).filter((s) => s && FREQ[s.freq] && Number.isFinite(Number(s.amount)));
   const skip = new Set(none("ranks") ? ["streak2", "streak3"] : []); // Events, die er nicht bekommt oder für die er eigene Zahlen nennt
   for (const s of own) {
+    // Eine eigene Zahl für eine Quelle, die vorsichtig nicht zählt, bringt deren Tickets mit
+    if (careful && input.use_defaults !== false && !sources.some((x) => s.name && norm(x.n) === norm(s.name))) { const v = K.SOURCES.find((x) => x.v && s.name && norm(x.n) === norm(s.name)); if (v && !none(v.g)) sources.push({ ...v }); }
     const i = sources.findIndex((x) => s.name && norm(x.n) === norm(s.name)), a = DAY.test(s.date) ? s.date.slice(0, 10) : C.iso(start + (s.freq === "once" ? 1 : (3 - C.dow(start) + 7) % 7)), x = { n: s.name || "Own income", f: s.freq, dia: num(s.amount), a };
     if (i < 0) { sources.push(x); continue; }
     // Anderer Takt: in derselben Zeit gleich viele Tickets. day ist je nach Takt der Wochentag oder der Tag im Monat, gilt also nur im alten
@@ -135,7 +138,7 @@ export function diamonds(root, input = {}, now = new Date()) {
   const offs = (Array.isArray(input.off) ? input.off : []).map((o) => norm(o).trim().replace(/s$/, "")).filter(Boolean), off = sources.filter((s) => offs.some((o) => norm(s.n).includes(o)));
   sources = sources.filter((s) => !off.includes(s)); for (const s of off) if (s.ev) skip.add(s.ev);
   const passes = [["monthly_pass", "Monthly Pass"], ["premium_pass", "Premium Monthly Pass"]].filter(([k]) => num(input[k])).map(([k, n]) => ({ n, f: "daily", dia: num(input[k]) }));
-  const events = input.use_defaults === false || none("extras") ? null : eventPlan(H, region, skip);
+  const events = input.use_defaults === false || none("extras") ? null : eventPlan(H, region, skip, careful);
   const have = { dia: num(input.current), sp: num(input.sp_tickets), ur: num(input.ur_tickets), mem: num(input.memory_tickets) };
   const inp = { start, done: input.today_done !== false, have, sources: [...sources, ...passes], plan: events }, tix = (st) => C.CUR.slice(1).filter((c) => Math.floor(st[c])).map((c) => `${fmt(st[c])} ${TIX[c]}`).join(", ");
 
@@ -150,7 +153,7 @@ export function diamonds(root, input = {}, now = new Date()) {
   }
   const next30 = C.stock({ ...inp, done: true, have: {} }, start + 30), each = C.perDay(inp.sources, "dia");
   if (region === "jp") lines.push(NOTJP);
-  lines.push(`Income with ${input.use_defaults === false ? "the given sources" : `the site's example of an active player${region === "jp" ? " in Japan" : ""}${own.length ? ", the user's own numbers included" : ""}`}: about ${fmt(each)} diamonds a day, ${fmt(each * 7)} a week. In the next 30 days ${fmt(next30.dia)} diamonds${tix(next30) ? ` and ${tix(next30)}` : ""}${events ? " (free rewards of running and forecast events included)" : ""}.`);
+  lines.push(`Income with ${input.use_defaults === false ? "the given sources" : `${careful ? "the site's careful numbers (no wins, ranks, codes or mini games; everything=true counts all of it)" : "the site's example of an active player who takes everything"}${region === "jp" ? " in Japan" : ""}${own.length ? ", the user's own numbers included" : ""}`}: about ${fmt(each)} diamonds a day, ${fmt(each * 7)} a week. In the next 30 days ${fmt(next30.dia)} diamonds${tix(next30) ? ` and ${tix(next30)}` : ""}${events ? " (free rewards of running and forecast events included)" : ""}.`);
   if (target != null) {
     lines.push(`Start: ${fmt(have.dia)} diamonds${tix(have) ? `, ${tix(have)}` : ""} on ${C.iso(start)}${inp.done ? " (today's rewards already collected)" : ""}.`);
     const kind = card && KIND[card.r], word = card ? `${card.r === "SSR" ? "pulls on the SSR wish banner" : `${card.r} pulls`}` : "", pity = num(input.pity), copies = Math.max(1, Math.min(11, Math.floor(num(input.copies)) || 1)), cdf = card && (kind || card.r === "SSR") ? curve(K, kind, copies, pity, false) : null;

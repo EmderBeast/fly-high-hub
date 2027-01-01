@@ -57,7 +57,9 @@
     if (neu.server === "jp" && !S.jp) S.jp = nachJapan(S.sources); return true;
   }
   // Zeilen der Tabelle für den Kern; Tickets der bekannten Quellen kommen über den Namen dazu
-  const sources = (S, r) => rows(S, r).filter((s) => s && s.on).map((s) => { const k = ROW[r || reg(S)][s.name] || {}; return { n: s.name, f: s.freq, day: s.day, a: s.date || heuteIso(), dia: num(s.amount, 1), sp: k.sp || 0, ur: k.ur || 0, mem: k.mem || 0, ev: s.ev || k.ev }; });
+  // „Vorsichtig“ (S.careful): Zeilen, die vom Spieler abhängen (v), zählen nicht. Wer dort selbst einen Betrag eingetragen hat, meint ihn: Der zählt
+  const skipped = (S, s, r) => { const k = ROW[r || reg(S)][s.name]; return !!(S.careful && k && k.v && s.amount !== "" && +s.amount === (k.dia || 0)); };
+  const sources = (S, r) => rows(S, r).filter((s) => s && s.on && !skipped(S, s, r)).map((s) => { const k = ROW[r || reg(S)][s.name] || {}; return { n: s.name, f: s.freq, day: s.day, a: s.date || heuteIso(), dia: num(s.amount, 1), sp: k.sp || 0, ur: k.ur || 0, mem: k.mem || 0, ev: s.ev || k.ev }; });
 
   // ---------------------------------------------------------------- Stand öffnen
   const DAY = /^\d{4}-\d\d-\d\d$/, FREQ = ["daily", "20h", "weekly", "biweekly", "monthly", "once"];
@@ -65,11 +67,12 @@
   const EVSRC = { "Match Streak 2v2": "streak2", "Match Streak 3v3": "streak3", "Character Event": "sp" };
   const KRES = { sp: "spTickets", ur: "ultraTickets", mem: "memoryTickets" }, KINDS = Object.keys(KRES);
   const plus = (n) => { const d = new Date(); d.setDate(d.getDate() + n); return iso(d); };
-  const defaults = () => ({ cur: 0, startDate: heuteIso(), todayDone: true, mode: "goal", goal: 5000, pull: "", target: plus(30), sources: preset("gl"), v: 3 });
+  const defaults = () => ({ cur: 0, startDate: heuteIso(), todayDone: true, mode: "goal", goal: 5000, pull: "", target: plus(30), sources: preset("gl"), careful: true, v: 3 });
   // Was ohne Zutun passiert, beim Öffnen und wenn woanders gespeichert wurde: Unsinn heilen, alte Fassungen umstellen, neuester Login
   function heal(S) {
     const D = defaults(), today = heuteIso();
     for (const k in D) if (k !== "v" && S[k] === undefined) S[k] = D[k];
+    S.careful = S.careful !== false;
     if (!Array.isArray(S.sources)) S.sources = preset("gl");
     for (const k of ["jp", "alt"]) if (S[k] !== undefined && !Array.isArray(S[k])) delete S[k];
     for (const k of ["sources", "jp", "alt"]) if (S[k] && S[k].some((s) => !s || typeof s !== "object")) S[k] = S[k].filter((s) => s && typeof s === "object");
@@ -101,7 +104,7 @@
   function vorgabe(S) {
     const r = S.rolled, zahl = r ? r.old : S.cur, bis = r ? r.from : S.startDate, von = S.sources.map((s) => (s.freq === "daily" && s.date) || "9").sort()[0];
     if (S.kontoT || typeof S.cur === "string") return false;
-    return zahl === 1000 || (DAY.test(von) && von < bis && C.walk({ start: C.dn(von), done: true, have: { dia: 1000 }, sources: sources(S, "gl") }, C.dn(bis) - 1).dia === zahl);
+    return zahl === 1000 || (DAY.test(von) && von < bis && C.walk({ start: C.dn(von), done: true, have: { dia: 1000 }, sources: sources(Object.assign({}, S, { careful: false }), "gl") }, C.dn(bis) - 1).dia === zahl);
   }
   // Alte Stände (bis 23.12.2026) auf die neue Liste heben: nur Zeilen, die noch genau die alte Vorgabe haben. Eigene Zeilen und geänderte Beträge bleiben.
   function lift(S) {
@@ -169,7 +172,7 @@
   // Eingaben für den Kern. list = Events und Prognosen des Servers in Tabellenzeit; ohne sie zählen nur die Zeilen. r = ein anderer Server als der im Stand
   function input(S, list, pity, r) {
     const c = S.ev, start = C.dn(S.startDate), done = !!S.todayDone, src = sources(S, r);
-    const plan = c.on !== false && list ? C.of(r || reg(S)).plan(list, Math.min(start, tixFrom(S)), { rank: c.rank, off: c.off, pred: !!c.pred }) : null;
+    const plan = c.on !== false && list ? C.of(r || reg(S)).plan(list, Math.min(start, tixFrom(S)), { rank: c.rank, off: c.off, pred: !!c.pred, careful: !!S.careful }) : null;
     return { start, done, have: Object.assign({ dia: num(S.cur) }, tixAt(S, done ? start + 1 : start, { sources: src, plan })), sources: src, plan, pity: pity || {} };
   }
   /* Bis heute hochrechnen, inp() = die Eingaben zum Stand in S. Weitergerechnet wird jedes Mal von dem Tag, bis zu dem es schon gemacht ist (ROLL, nur auf
@@ -185,7 +188,7 @@
     if (JSON.stringify(now()) !== base) try { root.localStorage.setItem(ROLL, JSON.stringify({ base, reg: reg(S), now: now() })); } catch (e) { /* voll oder gesperrt */ }
   }
 
-  const api = { KEY, SETS, PKEY, PSETS, KINDS, PASSES, reg, core, server, rows, setRows, row: (S, n) => ROW[reg(S)][n], mkRow, preset, defaults, copy, read, num, cnt, sources, leer, heal, pity, firstDay, tixAt, tixFrom, input, heute };
+  const api = { KEY, SETS, PKEY, PSETS, KINDS, PASSES, reg, core, server, rows, setRows, row: (S, n) => ROW[reg(S)][n], mkRow, preset, defaults, copy, read, num, cnt, sources, skipped, leer, heal, pity, firstDay, tixAt, tixFrom, input, heute };
   if (typeof module !== "undefined" && module.exports) module.exports = api;
   root.HFHDiaState = api;
 })(typeof window !== "undefined" ? window : globalThis);
