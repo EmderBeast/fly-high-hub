@@ -4,6 +4,9 @@
      slots:[{id, label, default, options:[{id, label, parts:[…]}]}], presets:[{label, pick:{slot:option}}]}
    Regeln: ein Slot zeigt immer genau eine Wahl, ohne eigene Wahl die Standardwahl (Grundkleidung). Lädt ein Teil einer Wahl nicht,
    gilt die Standardwahl; fehlt auch dort etwas oder ein festes Teil, wird gar nichts gezeichnet. So ist die Figur nie nur halb angezogen.
+   Eine Wahl kann drop:[slot-ids] haben (diese Slots werden dabei nicht gezeichnet, z. B. ein Komplett-Outfit statt Ober- und
+   Unterteil) und without:[Teile] (diese Teile fallen weg, z. B. ein Haarteil unter einer Mütze). Wer in einem ausgeblendeten Slot
+   etwas wählt, legt die ausblendende Wahl ab.
    Ein Slot mit keep:true bleibt beim Wählen eines Komplettlooks, wie er ist.
    Neue Kleidung = neues ZIP mit mehr Optionen, ohne Änderung hier. */
 window.HFHGarderobe = function (data, h) {
@@ -29,13 +32,16 @@ window.HFHGarderobe = function (data, h) {
 
   // die Figur in voller Größe, oder null
   async function compose() {
-    const parts = new Set(data.base);
     if (!(await complete(data.base))) return null;
+    const worn = [];
     for (const slot of data.slots) {
       let o = option(slot, pick[slot.id]);
       if (!(await complete(o.parts))) { o = option(slot, slot.default); if (!(await complete(o.parts))) return null; }
-      o.parts.forEach((p) => parts.add(p));
+      worn.push([slot, o]);
     }
+    const dropped = new Set(worn.flatMap(([, o]) => o.drop || [])), parts = new Set(data.base);
+    for (const [slot, o] of worn) if (!dropped.has(slot.id)) o.parts.forEach((p) => parts.add(p));
+    for (const [, o] of worn) (o.without || []).forEach((p) => parts.delete(p));
     const c = document.createElement("canvas"); c.width = data.w; c.height = data.h;
     const g = c.getContext("2d");
     for (const id of data.order) if (parts.has(id)) g.drawImage(await image(id), 0, 0);
@@ -96,7 +102,10 @@ window.HFHGarderobe = function (data, h) {
         const kept = data.slots.filter((s) => s.keep && pick[s.id]).map((s) => [s.id, pick[s.id]]);
         pick = { ...Object.fromEntries(kept), ...data.presets[+t.dataset.preset].pick };
       }
-      else pick[t.dataset.slot] = t.dataset.opt;
+      else {
+        for (const s of data.slots) if ((option(s, pick[s.id]).drop || []).includes(t.dataset.slot)) delete pick[s.id];
+        pick[t.dataset.slot] = t.dataset.opt;
+      }
       store();
     });
     document.body.appendChild(box);

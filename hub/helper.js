@@ -415,7 +415,12 @@
     document.head.appendChild(s);
   }
   let talking = false;
-  const repaint = () => { const b = box.querySelector(".body"), y = b ? b.scrollTop : 0; render(); box.querySelector(".body").scrollTop = y; };
+  // Wer gerade seinen Namen tippt, tippt danach an derselben Stelle weiter
+  const repaint = () => {
+    const b = box.querySelector(".body"), y = b ? b.scrollTop : 0, a = document.activeElement, at = a && box.contains(a) && a.classList.contains("name") ? [a.selectionStart, a.selectionEnd] : null;
+    render(); box.querySelector(".body").scrollTop = y;
+    const n = at && box.querySelector(".name"); if (n) { n.focus({ preventScroll: true }); n.setSelectionRange(...at); }
+  };
   // Ein Knopf an der Figur und einer im Chat: ein Tipp stoppt sofort jeden Ton, die Wahl bleibt gespeichert
   const muteFig = make("button", "hlpmute"), muteChat = document.createElement("button");
   muteFig.type = muteChat.type = "button"; muteChat.className = "snd";
