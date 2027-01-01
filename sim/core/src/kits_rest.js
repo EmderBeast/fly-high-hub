@@ -110,7 +110,7 @@ K[1704] = k => {
   k.on('subIn', e => { if (e.p === p) sim.addMorale(P('S1', 1)); });
   k.on('action', () => { if (p.onCourt) sim.addMorale(P('S1', 2)); });
   // Fired Up and Down Mode only while he is on the court (otherwise his R2 would buff the team from the bench)
-  k.on('awaken', () => { if (!p.onCourt) return; sim.awakenPctOverride = P('S1', 3); sim.awakening = P('S1', 4); fired = true; down = false; p.st.firedUp = true; });
+  k.on('awaken', () => { if (!p.onCourt) return; sim.awakenPctOverride = P('S1', 3); sim.awakening = P('S1', 4) + (sim.cc.boShortBonus ? sim.awakenMore() : 0); fired = true; down = false; p.st.firedUp = true; });
   k.on('awakenEnd', () => { sim.awakenPctOverride = null; p.st.firedUp = false; if (fired) { fired = false; down = true; } });
   k.on('turnEnd', () => { down = false; });
   k.aura({stat: 'Power', val: () => (fired ? P('S3', 1) : 0), who: q => q === p});

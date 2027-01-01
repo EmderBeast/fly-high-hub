@@ -41,12 +41,12 @@
       "Depuis le simulateur {r}, de nouvelles règles tirées de vrais matchs s’appliquent, ces chiffres ont été mesurés avant.",
       "Desde el simulador {r} rigen reglas nuevas sacadas de partidos reales, estos números se midieron antes.",
       "Desde o simulador {r} valem novas regras tiradas de partidas reais, estes números foram medidos antes."],
-    // Wirkung: dieselben Matches mit und ohne die Regeln, 1.000 je Bestteam im Club Contest (31.12.2026), die ganze Meta-Rangliste in Peak (24.12.2026)
-    oldCc: ["Rechnest du heute nach, kommt etwas anderes heraus: bei den vier besten Global-Teams zwischen 5 % weniger und 6 % mehr, bei den vier japanischen zwischen 2 % weniger und 4 % mehr.",
-      "If you simulate today you get something else: between 5 % less and 6 % more for the four best Global teams, between 2 % less and 4 % more for the four Japanese ones.",
-      "Si tu simules aujourd’hui, le résultat change : entre 5 % de moins et 6 % de plus pour les quatre meilleures équipes de Global, entre 2 % de moins et 4 % de plus pour les quatre japonaises.",
-      "Si simulas hoy, sale otra cosa: entre un 5 % menos y un 6 % más en los cuatro mejores equipos de Global, y entre un 2 % menos y un 4 % más en los cuatro japoneses.",
-      "Se você simular hoje, o resultado muda: entre 5 % a menos e 6 % a mais nos quatro melhores times do Global, entre 2 % a menos e 4 % a mais nos quatro japoneses."],
+    // Wirkung: dieselben Matches mit und ohne die Regeln, 1.000 je Bestteam im Club Contest (01.01.2027), die ganze Meta-Rangliste in Peak (24.12.2026)
+    oldCc: ["Rechnest du heute nach, kommt etwas anderes heraus: bei den vier besten Global-Teams zwischen 4 % weniger und 7 % mehr, bei den vier japanischen zwischen 1 % weniger und 3 % mehr.",
+      "If you simulate today you get something else: between 4 % less and 7 % more for the four best Global teams, between 1 % less and 3 % more for the four Japanese ones.",
+      "Si tu simules aujourd’hui, le résultat change : entre 4 % de moins et 7 % de plus pour les quatre meilleures équipes de Global, entre 1 % de moins et 3 % de plus pour les quatre japonaises.",
+      "Si simulas hoy, sale otra cosa: entre un 4 % menos y un 7 % más en los cuatro mejores equipos de Global, y entre un 1 % menos y un 3 % más en los cuatro japoneses.",
+      "Se você simular hoje, o resultado muda: entre 4 % a menos e 7 % a mais nos quatro melhores times do Global, entre 1 % a menos e 3 % a mais nos quatro japoneses."],
     oldPeak: ["Rechnest du heute nach, gewinnen oder halten die besten Teams meist 4 bis 11 Punkte weniger. In einer Probe blieben in Global dieselben Teams vorne, in Japan tauschen einzelne den Platz.",
       "If you simulate today, the best teams mostly win or hold 4 to 11 points less. In a test run the same teams stayed in front in Global, in Japan a few swap places.",
       "Si tu simules aujourd’hui, les meilleures équipes gagnent ou tiennent le plus souvent 4 à 11 points de moins. Lors d’un essai, les mêmes équipes sont restées devant sur Global, au Japon quelques-unes échangent leur place.",
@@ -57,7 +57,7 @@
   // Die letzte Fassung, deren Regeln gespeicherte Zahlen spürbar ändern (nicht bei jeder kleinen Fassung erhöhen). Wer sie erhöht, misst auch HFH.BEST_AVG.now in
   // cc/index.html neu und passt oldCc und oldPeak an: tools/sim/LIESMICH.md, geprüft von tools/hub/altstand-test.cjs
   // RULES_PK: dasselbe für Peak. Regeln, die Peak auslässt (HFH.PEAK_RULES_OFF in peak/index.html), erhöhen nur RULES
-  var RULES = "4.63.336", RULES_PK = "4.63.328";
+  var RULES = "4.63.337", RULES_PK = "4.63.328";
   var rules = function (wo) { return wo === "peak" || wo === "pk" ? RULES_PK : RULES; };
   var lang = function () { var l = (root.HFH && root.HFH.LANG) || (root.document && root.document.documentElement.lang) || "en"; l = String(l).slice(0, 2); return LANGS.indexOf(l) < 0 ? "en" : l; };
   var t = function (k, v) { return T[k][LANGS.indexOf(lang())].replace(/\{(\w)\}/g, function (_, q) { return v[q]; }); };

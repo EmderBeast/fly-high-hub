@@ -232,8 +232,9 @@ K[5501] = k => {
   k.aura({stat: 'Awareness', val: P('S1', 2), who: insp}); k.aura({stat: 'Reflex', val: P('S1', 3), who: insp}); k.aura({stat: 'Basic', val: P('S1', 4), who: insp});
   k.aura({stat: 'Awareness', val: () => Math.min(P('S1', 7), sim.attackTempo) * P('S1', 6), who: q => q.onCourt});
   k.on('action', a => {
-    if (insp(a.actor)) gainTempo(P('S1', 5));
-    if (p.onCourt && a.isUlt) gainTempo(P('S1', 8));
+    sim.oiLeadNew = 0;
+    if (!sim.cc.oiTempoStart && insp(a.actor)) gainTempo(P('S1', 5));
+    if (sim.cc.oiTempoStart !== 2 && p.onCourt && a.isUlt) gainTempo(P('S1', 8));
     // R2 "when your side's players perform exceptionally, Synchronized Pass's cooldown decreases by 1 net crossing". Rule oiR2:
     // 'act' = every critical action of a teammate (up to 4.63.194), 'nc' = at most once per net crossing (TEST)
     if (k.has('R2') && a.crit && a.actor !== p) { const sp = k.sk('S4'); const mode = sim.cc.oiR2 || 'act';
@@ -244,6 +245,8 @@ K[5501] = k => {
   const leadAw = [0, P('S3', 7), P('S3', 7) + P('S3', 9), P('S3', 7) + P('S3', 9) + P('S3', 11), P('S3', 7) + P('S3', 9) + P('S3', 11) + P('S3', 13)];
   k.aura({stat: 'Awareness', val: () => leadAw[Math.min(4, sim.leading)], who: q => true});
   k.aura({stat: 'Strength', val: () => Math.min(P('S3', 15), sim.leading * P('S3', 14)), who: q => q === p});
+  // rule oiTempoStart: the touch of an [Inspired] player gives its stack when it starts, so his own spike already counts it
+  k.on('preAction', a => { if (sim.cc.oiTempoStart && a.actor && sim.players.includes(a.actor)) { if (insp(a.actor)) gainTempo(P('S1', 5)); if (sim.cc.oiTempoStart === 2 && p.onCourt && a.isUlt) gainTempo(P('S1', 8)); } });
   // 4.63.247: the evaluation of [Attack Tempo] is lent to the court players every round (55013111, no trigger), Oikawa may sit on the bench
   k.on('preAction', a => {
     if (a.type !== 'spike' || !a.actor || !a.actor.onCourt || !sim.players.includes(a.actor)) return;
@@ -252,7 +255,10 @@ K[5501] = k => {
       // rule oiSetCrit: Garena works the set out when the spike is announced, so the +15 % Strength of this spike's [Leading] stack
       // (55013133) is already in Oikawa's critical set before it (first set 2.97 = 1.5 + 1.32 + 0.15; 242 of 284 sets with a new stack)
       const ls = sim.lastAction, str0 = p.sec('Strength');
+      const lead0 = sim.leading;
       sim.leading = Math.min(P('S3', 3), sim.leading + P('S3', 2));
+      // rule oiLeadLate: the [Inspired] spiker's share of his Strength (R4) does not yet know the stack of this very spike
+      if (sim.cc.oiLeadLate) sim.oiLeadNew = P('S3', 14) * (sim.leading - lead0);
       if (sim.cc.oiSetCrit !== false && ls && ls.type === 'set' && ls.actor === p && ls.crit) sim.raiseCrit(ls, p.sec('Strength') - str0);
       a.bonus.push({ref: a.stat, pct: P('S3', 5) * n / P('S3', 4)});
     }
@@ -277,7 +283,7 @@ K[5501] = k => {
     const f = P('R4', 1) / 100, cap = P('R4', 2);
     for (const st of ['Power', 'Quick', 'Set', 'Serve']) k.aura({stat: st, mode: 'flat', val: () => Math.min(cap, f * p.stat(st)), who: q => insp(q) && q !== p});
     k.aura({stat: 'Awareness', val: () => f * p.sec('Awareness'), who: q => insp(q) && q !== p});
-    k.aura({stat: 'Strength', val: () => Math.min(P('R4', 3), f * p.sec('Strength')), who: q => insp(q) && q !== p});
+    k.aura({stat: 'Strength', val: () => Math.min(P('R4', 3), f * (p.sec('Strength') - (sim.oiLeadNew || 0))), who: q => insp(q) && q !== p});
     k.aura({stat: 'AtkTech', val: () => Math.min(P('R4', 4), f * p.sec('AtkTech')), who: q => insp(q) && q !== p});
   }
 };
@@ -294,6 +300,8 @@ K[5502] = k => {
   k.on('turnEnd', () => { if (p.st.iwR2back) { if (!sim.isAwakened()) sim.morale = Math.max(0, sim.morale - p.st.iwR2back); p.st.iwR2back = 0; } });
   k.on('skillStart', a => { if (a.actor === p) k.self('iwS3a', 'Awareness', P('S3', 2), {max: P('S3', 3)}); });
   const dr = k.sk('S4');
+  const iwHeal = () => { for (const q of sim.cc.iwR2All ? sim.players : sim.court()) sim.heal(q, P('R2', 1), 'Iwaizumi', true); };
+  if (dr && k.has('R2') && sim.cc.paHealFirst) k.on('midDrain', a => { if (a.skill === dr) iwHeal(); });
   // 4.63.311 (rule iwS4Now, 22.12.2026): in the game the ult's buffs already count for the receive that casts them. Game table:
   // skill 55024111 first casts 55023121 (the Awareness stack) and 55023131 (the S3 penalty, -50 % Receive power), its own buffs
   // are Reflex (55024121) and Spirit (55024131); R2 (55025221) and R4 (55025411) are in its second list and come after it.
@@ -310,11 +318,13 @@ K[5502] = k => {
   };
   // registered after the Awareness stack of S3 above, so the Reflex of this receive counts the new stack like the game
   if (dr) k.on('skillStart', a => { if (a.skill === dr && sim.cc.iwS4Now) { iwPen(); iwBuffs(); } });
+  // rule iwR2Start: the Team Morale of R2 comes when his receive starts, still before our block touches the ball, so a full bar awakens at once
+  if (dr && k.has('R2')) k.on('skillStart', a => { if (a.skill === dr && sim.cc.iwR2Start) { sim.awakenHold = null; sim.addMorale(P('R2', 2)); } });
   if (dr) dr.after = a => {
     if (!sim.cc.iwS4Now) iwPen();
     sim.resetCd(dr);
     if (!sim.cc.iwS4Now) iwBuffs();
-    if (k.has('R2')) { for (const q of sim.court()) sim.heal(q, P('R2', 1), 'Iwaizumi'); sim.addMorale(P('R2', 2)); if (!sim.players.some(q => q.id === 5201)) p.st.iwR2back = (p.st.iwR2back || 0) + P('R2', 2); }
+    if (k.has('R2')) { if (!sim.cc.paHealFirst) iwHeal(); if (!sim.cc.iwR2Start) sim.addMorale(P('R2', 2)); if (!sim.players.some(q => q.id === 5201)) p.st.iwR2back = (p.st.iwR2back || 0) + P('R2', 2); }
     if (k.has('R4')) k.self('iwR4', 'Receive', P('R4', 0), {max: P('R4', 1), dur: {turn: P('R4', 2)}, own: k.sim.cc.stackTimers !== false});
   };
   if (k.has('R4')) k.aura({stat: 'Spirit', val: () => Math.min(P('R4', 6), Math.max(0, p.sec('Awareness') - P('R4', 3)) * P('R4', 5) / P('R4', 4)), who: q => q === p});

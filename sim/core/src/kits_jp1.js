@@ -158,7 +158,7 @@ K[5205] = k => {
   k.aura({stat: 'Awareness', val: () => Math.min(P('S1', 5), Math.floor(mg() / P('S1', 1)) * P('S1', 4)), who: q => q === p});
   k.on('skillStart', a => { if (p.onCourt && a.isUlt) k.buff(a.actor, 'shS1', 'Power', P('S1', 6), {max: P('S1', 7) / P('S1', 6)}); });
   k.on('turnStart', () => { if (!p.onCourt) for (const q of sim.players) sim.removeBuff(q, 'shS1'); });   // 4.63.247: 52051151 RoundStart & ComeOnPlayer NIF
-  const td = k.sk('S2'); if (td) td.after = () => { for (const q of sim.players) for (const s of q.skills) if (s.type === 'spike') sim.resetCd(s); };
+  const td = k.sk('S2'); if (td && sim.cc.shS2Ult) td.ultBase = true; if (td) td.after = () => { for (const q of sim.players) for (const s of q.skills) if (s.type === 'spike') sim.resetCd(s); };
   // 4.63.247 (game data 52053131 / 52053141 / 52053161-191): set buffs; the base part once he stood on the court; the awakening removes
   // them only while he is on the court.
   // 4.63.286 (rule shMorCourt, the user 09.12.2026: in the game the 600/1200 morale parts only come while he is on the court): the
@@ -197,10 +197,11 @@ K[5205] = k => {
     // power in the sim -35.8 % against the game, with the rule -2.3 %). The duration stays 2 net crossings
     const s3Buffs = () => { for (const q of sim.players) { k.buff(q, 'shS3a', 'Awareness', P('S3', 1), {dur: {nc: P('S3', 3)}, stackless: true}); k.buff(q, 'shS3s', 'Strength', P('S3', 2), {dur: {nc: P('S3', 3)}, stackless: true}); } };
     let s3Now = false;
-    k.on('skillStart', a => { if (a.skill === fs && sim.cc.shS4Now && sim.isAwakened()) { s3Buffs(); s3Now = true; } });
+    let fill = false;   // rule shFillSet: this set filled the bar itself
+    k.on('skillStart', a => { if (a.skill !== fs) return; fill = !!(sim.cc.shFillSet && sim.awakenFree); if (sim.cc.shS4Now && sim.isAwakened() && !fill) { s3Buffs(); s3Now = true; } });
     fs.after = a => {
       const now = s3Now; s3Now = false;
-      if (sim.isAwakened()) {
+      if (sim.isAwakened() && !fill) {
         sim.nextPowerSpikeBonus = P('S4', 2);
         if (!now) s3Buffs();
         sim.shExitAfterSpike = true;

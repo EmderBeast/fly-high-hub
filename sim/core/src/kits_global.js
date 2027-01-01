@@ -426,7 +426,7 @@ K[5801] = k => {
 K[5802] = k => {
   const p = k.p, sim = k.sim, P = k.P;
   let perfectRound = 0, aceTouches = 0;
-  const setAce = q => { sim.leAce = q; aceTouches = P('S3', 1); };
+  const setAce = q => { sim.leAce = q; aceTouches = P('S3', 1); q.st.leT = P('S3', 1); };
   // rule leAceNeedsLev (4.63.236, JP capture 22.11.2026, lev2211: Lev out after rally 4, the ace moves to the scorer at the end of rally 4,
   // at frame 1 of rally 5 buff 58021121 is taken from him and 58025221 is not set again, no ace buff in rallies 5-8): the ace bonuses of
   // S1, R2 and R4 need Lev on the court. The R4 stacks stop growing (the stacks already given stay: 58025222 has no end). The two
@@ -448,6 +448,14 @@ K[5802] = k => {
   // without the ace), not only to the ace holder
   k.on('preAction', a => {
     if (k.has('R4') && perfectRound && live() && a.actor && a.actor.onCourt && sim.players.includes(a.actor)) a.bonus.push({pct: Math.min(P('R4', 1), P('R4', 0) * perfectRound)});
+    // rule leAceNc: each of the 2 touches starts a buff of 2 net crossings (58023131-33), so a further touch within them is stronger too, and a
+    // former holder keeps the touches he has left. The crossing of a serve and of a block is already counted here, in the game it comes after
+    if (sim.cc.leAceNc) {
+      const q = a.actor; if (!q || !sim.players.includes(q)) return;
+      if (q.st.leT > 0) { q.st.leT--; q.st.leTo = sim.ncTotal + (a.type === 'serve' && sim.cc.serveNcFirst || a.type === 'block' ? 1 : 2); }
+      if (q.st.leTo > sim.ncTotal) a.bonus.push({pct: P('S3', 2)});
+      return;
+    }
     if (a.actor !== sim.leAce) return;
     if (aceTouches > 0) { aceTouches--; a.bonus.push({pct: P('S3', 2)}); }
   });
@@ -472,7 +480,9 @@ K[5802] = k => {
   };
   if (k.has('R2')) {
     k.aura({stat: 'Basic', val: () => P('R2', 0) + (sim.leAce === p ? P('R2', 1) : 0), who: q => q === sim.leAce && (live() || !!sim.cc.leR2Stay)});   // rule leR2Stay
-    k.on('turnEnd', () => { if (sim.leAce && live()) sim.heal(sim.leAce, P('R2', 2), 'Lev TE'); });
+    // rule leR2Both: the ace of this rally who has used up his stronger touches recovers too, also when a new one takes over at its end
+    let aceStart = null; k.on('turnStart', () => { aceStart = sim.leAce || null; });
+    k.on('turnEnd', () => { if (!live()) return; for (const q of new Set(sim.cc.leR2Both ? [aceStart && !(aceStart.st.leT > 0) ? aceStart : null, sim.leAce] : [sim.leAce])) if (q) sim.heal(q, P('R2', 2), 'Lev TE'); });
   }
   if (k.has('R4')) for (const st of ['Strength', 'Spirit']) k.aura({stat: st, val: () => Math.min(P('R4', 5), Math.floor((live() ? sim.points.us : r4pts) / P('R4', 3)) * P('R4', 4)), who: q => q === sim.leAce});
 };

@@ -174,8 +174,11 @@ HFH.potSet = function (p, sim, s, n) {
     case 'Morale Surge': on('action', a => { if (me(a) && a.type === 'spike') sim.addMorale(5); }); sim.aura({stat: 'Awareness', val: 10, on: q => q === p && sim.isAwakened()}); sim.aura({stat: 'Strength', val: 20, on: q => q === p && sim.isAwakened()}); break;
     case 'Awareness EnH.': sim.addBuff(p, 'ae4', 'Awareness', 22.5); on('action', a => { if (me(a) && a.crit) { sim.addBuff(p, 'ae4a', 'Awareness', -10, {max: 3}); sim.addBuff(p, 'ae4q', 'Quick', 5, {max: 3}); } }); break;
     case 'Setter Dump': sim.addBuff(p, 'sd4', 'Awareness', 10); on('preAction', a => { if (me(a) && a.type === 'dump') a.critStr = (a.critStr || 0) + 30; }); break;
-    case 'Forceful Guard': sim.addBuff(p, 'fg4', 'Spirit', 15); on('action', a => { if (me(a) && a.crit && (a.type === 'receive' || a.type === 'block')) p.st.fgNext = true; }); on('preAction', a => { if (me(a) && (a.isSkill || sim.cc.fgAll) && p.st.fgNext) { a.bonus.push({pct: 20}); p.st.fgNext = false; } }); break;
-    case 'Status EnH.': sim.aura({stat: 'Awareness', val: 10, on: q => q === p && q.stamina < 70}); on('heal', e => { if (e.p === p && e.n > 0) sim.addBuff(p, 'se4', 'Strength', 10, {max: 3}); }); break;
+    case 'Forceful Guard': sim.addBuff(p, 'fg4', 'Spirit', 15); on('action', a => { if (me(a) && a.crit && (a.type === 'receive' || a.type === 'block')) p.st.fgNext = a.type; }); on('preAction', a => { if (me(a) && (a.isSkill || sim.cc.fgAll) && p.st.fgNext && (!sim.cc.fgOwn || p.st.fgNext === a.type)) { a.bonus.push({pct: 20}); p.st.fgNext = false; } }); break;
+    case 'Status EnH.': sim.aura({stat: 'Awareness', val: 10, on: q => q === p && q.stamina < 70}); on('heal', e => {
+      if (e.p !== p) return;
+      if (sim.cc.seHeal) { if (e.own || p.st.seAt === sim.actNo) return; p.st.seAt = sim.actNo; } else if (!(e.n > 0)) return;
+      sim.addBuff(p, 'se4', 'Strength', 10, {max: 3}); }); break;
   }
 };
 
@@ -863,8 +866,12 @@ HFH.applyCoachPA = function (sim, pa, n) {
     case 'r3': case 'o3':
       sim.on('action', a => { if (a.type === 'set' && here(a.actor)) { nextSpike('AtkTech', v[0]); if (d.id === 'r3') nextSpike('PowerQuick', v[1]); } });
       break;
-    case 'r4': sim.on('skill', a => { if (here(a.actor)) sim.heal(a.actor, v[0], 'Coach PA'); }); break;
-    case 'o4': sim.on('ult', a => { if (here(a.actor)) sim.heal(a.actor, v[0], 'Coach PA'); }); break;
+    case 'r4': sim.on(sim.cc.paHealFirst ? 'midDrain' : 'skill', a => { if ((a.skill || !sim.cc.paHealFirst) && here(a.actor)) sim.heal(a.actor, v[0], 'Coach PA', true); }); break;
+    case 'o4': sim.on(sim.cc.paHealFirst ? 'midDrain' : 'ult', a => {
+      // rule paO4Once: a second Ultimate of the same player before the ball crosses the net gives nothing
+      if ((sim.cc.paHealFirst && !a.isUlt) || !here(a.actor) || (sim.cc.paO4Once && a.actor.st.o4nc === sim.ncTotal)) return;
+      a.actor.st.o4nc = sim.ncTotal; sim.heal(a.actor, v[0], 'Coach PA', true);
+    }); break;
     case 'r5': case 'o5':
       sim.on('action', a => { if (a.type === 'receive' && here(a.actor)) { nextSpike('AtkTech', v[0]); if (d.id === 'r5') nextSpike('Strength', v[1]); } });
       break;
@@ -920,7 +927,8 @@ HFH.applyCoach = function (sim) {
       break;
     case 2: // Irihata
       pbAll('coach:iri', P(0), a => HFH.isPower(a), 'Power');
-      sim.on('action', a => { if (HFH.isPower(a)) sim.addPB(a.actor, 'coach:iri2', P(1), {filter: x => HFH.isPower(x), ref: 'Power', max: P(2)}); });
+      // rule iriNow: the stack comes at the start of the Power Spike and counts for it (buff 6100123)
+      sim.on(sim.cc.iriNow ? 'preAction' : 'action', a => { if (HFH.isPower(a)) sim.addPB(a.actor, 'coach:iri2', P(1), {filter: x => HFH.isPower(x), ref: 'Power', max: P(2)}); });
       break;
     case 3: // Nekomata
       pbAll('coach:neko', P(0), a => a.type === 'receive', 'Receive');
