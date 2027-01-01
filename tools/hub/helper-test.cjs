@@ -102,8 +102,12 @@ const check = (ok, what) => { if (!ok) { bad++; console.log('FAIL ' + what); } }
     // Anpassen: Name, Größe, Seite, Art zu reden bleiben nach dem Neuladen, die Figur bleibt im Bild
     const stand = () => p.evaluate(() => { const r = document.getElementById('hlp').getBoundingClientRect(); return { x: r.x, r: r.right, h: r.height, out: r.left < 0 || r.right > innerWidth || r.bottom > innerHeight }; });
     await p.reload(); await da(); await p.waitForTimeout(600); const vorher = await stand();   // frisch geladen steht die Figur auf ihrem Platz
+    // Das Vorlesen lädt nach und zeichnet die Seite neu: mitten im Tippen darf der Name dabei nicht verloren gehen
+    await p.route('**/hub/tts/tts.js', async (r) => { await new Promise((ok) => setTimeout(ok, 700)); await r.continue(); });
     await p.evaluate(() => HFHHelper.open());
     await p.click('[data-act=custom]');
+    await p.click('#hlpbox .name'); await p.keyboard.type('Su'); await p.waitForFunction(() => window.HFHRead, null, { timeout: 8000 }).catch(() => {}); await p.waitForTimeout(200); await p.keyboard.type('nny');
+    check(await p.inputValue('#hlpbox .name') === 'Sunny', `${w}: typing is interrupted when reading aloud has loaded`);
     await p.fill('#hlpbox .name', 'Sunny'); for (const [k, v] of [['side', 'l'], ['size', 'l'], ['talk', 'short']]) await p.click(`[data-k=${k}][data-v=${v}]`);
     check(await p.textContent('#hlpbox header b') === 'Sunny', `${w}: own name in the header`);
     await p.reload(); await da(); await p.waitForTimeout(600); const nachher = await stand();

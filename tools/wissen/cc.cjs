@@ -36,23 +36,24 @@ module.exports = (dir, release = []) => {
   const BEST_WHY = grab(page, "BEST_WHY");
   // Mit welcher Fassung die Punkte der Bestteams gemessen sind. Liegt sie vor den letzten neuen Regeln (hub/genau.js), steht dabei, was die Regeln ausmachen (BEST_AVG.now)
   const AVG = grab(page, "HFH.BEST_AVG"), stand = AVG.ver, neu = G.old(stand) && AVG.now ? AVG.now : null;
+  // Mit dem Tag der neuen Regeln: ohne ihn nannte der Bot als Grund für andere Punkte oft die neuen Teams vom 27.12.
+  const regelTag = neu ? (rd("cc/data/" + fs.readdirSync(path.join(dir, "cc/data")).find((f) => /^changelog\./.test(f))).match(new RegExp(`v: ["']${neu.ver.replace(/\./g, "\\.")}["'], date: ["']([\\d.]+)["']`)) || [])[1] : "";
   const spanne = (r) => { const l = Object.entries(neu.d).filter(([k]) => k.startsWith(`b_${r}_`)).map(([, v]) => v).sort((a, b) => a - b); return [l[0], l[l.length - 1]]; };
-  const mehr = (v) => (!Math.round(v) ? "about the same" : v < 0 ? `${Math.round(-v)} % less` : `${Math.round(v)} % more`), plusMinus = (v) => (v < 0 ? "−" : "+") + Math.round(Math.abs(v));   // der Prompt des Web-Chats ist fast voll (tools/wissen/test.mjs): kurz halten
+  const mehr = (v) => (!Math.round(v) ? "about the same" : v < 0 ? `${Math.round(-v)} % less` : `${Math.round(v)} % more`);   // der Prompt des Web-Chats ist fast voll (tools/wissen/test.mjs): kurz halten
   const LABEL = { b_g_r: "Global gegen Receive", b_g_p: "Global gegen Power", b_g_q: "Global gegen Quick", b_g_b: "Global gegen Block",
     b_jp_r: "JP gegen Receive", b_jp_p: "JP gegen Power", b_jp_q: "JP gegen Quick", b_jp_b: "JP gegen Block" };
   const pct = (v) => `${v > 0 ? "+" : ""}${de(v)} %`;
   let teams = `# Beste CC-Teams (Club Contest) – gemessen mit Simulator ${stand} (aktuelle Version ${version})
-${neu ? `Vor den neuen Regeln gemessen (Simulator ${neu.ver}: Global ${spanne("g").map(plusMinus).join(" bis ")} %, Japan ${spanne("jp").map(plusMinus).join(" bis ")} % Punkte).
-` : ""}
-Quelle: Tab "Beste Teams" im CC-Simulator. Je gegnerischer Specialty ein eigenes Team, getrennt für Global (nur Charaktere, die es dort gibt) und JP (alle).
-Konter-Zyklus: Power schlägt Receive, Block schlägt Power, Receive schlägt Quick, Quick schlägt Block. Die Specialty des Gegners wechselt im CC, also vor dem Match das passende Team wählen.
-Score = Durchschnitt des Simulators (in Mio.), alle Charaktere voll ausgebaut (Lv 80, Skills max, Memory Lv 5, Potentials wie im Potential-Guide).
+${neu ? `Vor den neuen Regeln${regelTag ? ` vom ${regelTag}` : ""} gemessen, gleiche Teams. Als Punktzahl „heute“ nennen.\n` : ""}
+Quelle: Tab "Beste Teams" im CC-Simulator. Je Gegner-Specialty ein Team, getrennt für Global (nur Karten, die es dort gibt) und JP (alle).
+Konter-Zyklus: Power schlägt Receive, Block schlägt Power, Receive schlägt Quick, Quick schlägt Block. Die Gegner-Specialty wechselt, also vor dem Match das passende Team wählen.
+Score = Durchschnitt im Simulator (Mio.), alle voll ausgebaut (Lv 80, Skills max, Memory Lv 5, Potentials wie im Guide).
 Spalten: Spieler · Einsatz · Anteil am Score · Memory · "ohne ihn" = Score-Änderung, wenn man ihn durch den besten Ersatz (in Klammern) tauscht.
-Genaue Aufstellung, Wechsel, Potentials und Coach stehen im Simulator, dorthin verweisen.
+Aufstellung, Wechsel, Potentials und Coach stehen im Simulator, dorthin verweisen.
 `;
   for (const [key, label] of Object.entries(LABEL)) {
     const t = BEST_WHY[key]; if (!t) throw new Error("Bestteam fehlt: " + key);
-    teams += `\n## ${label} – ${de(t.score)} Mio., eigene Specialty ${t.spec}\n`;
+    teams += `\n## ${label} – ${de(t.score)} Mio.${neu ? ` (heute ${Math.round(t.score * (1 + neu.d[key] / 100))})` : ""}, eigene Specialty ${t.spec}\n`;
     for (const r of t.rows) {
       const role = Array.isArray(r.r) ? r.r[0] : r.r || "";
       teams += `- ${r.n}: ${role}${r.s == null ? "" : ` · ${de(r.s)} % vom Score`}${r.mem ? ` · Memory: ${r.mem}` : ""}${r.c == null ? "" : ` · ohne ihn ${de(r.c)} %${r.a ? ` (Ersatz ${r.a})` : ""}`}\n`;
@@ -98,8 +99,8 @@ How often and what for: play as often as you like. Your best score of the day op
     const miss = [...byId.values()].filter((x) => ["SP", "UR", "SSR", "SR"].includes(x.rarity) && named.has(nm(x.id)) && !rated.has(x.id)).map((x) => x.id), names = miss.map(nm);
     since[reg] = {
       date: N.date, from: N.from, to: N.to, opp, miss,
-      de: `Seit dem ${N.date} gibt es für ${reg === "jp" ? "JP" : "Global"} neue Bestteams gegen ${join(opp, "und")}, ${N.from} bis ${N.to} % stärker als die davor. Die Prozente dieser Liste vergleichen noch mit den Bestteams davor. Gegen die neuen wären sie niedriger, die Reihenfolge der Karten bleibt ein guter Anhaltspunkt.${miss.length ? ` In den neuen Teams, aber noch nicht in der Liste: ${join(names, "und")}.` : ""}`,
-      en: `New ${reg === "jp" ? "JP" : "Global"} best teams against ${join(opp, "and")} since ${N.date}, ${N.from} to ${N.to} % stronger than the ones before. The percentages of the tier list still compare with the best teams before that. Against the new ones they would be lower, the order of the cards remains a good guide.${miss.length ? ` In the new teams, but not in the list yet: ${join(names, "and")}.` : ""}`,
+      de: `${reg === "jp" ? "JP" : "Global"}${opp.length < 4 ? ` gegen ${join(opp, "und")}` : ""} ${N.from} bis ${N.to} % stärker${miss.length ? `, darin noch ohne Wert in der Liste: ${join(names, "und")}` : ""}`,
+      en: `Only for the tier list: its ${reg === "jp" ? "Japan" : "Global"} percentages still compare with older best teams. The site already has newer ones against ${join(opp, "and")}, ${N.from} to ${N.to} % stronger. Against those the percentages would be lower, the order of the cards remains a good guide.${miss.length ? ` In the new teams, but not in the list yet: ${join(names, "and")}.` : ""}`,
       kurz: `The ${reg === "jp" ? "JP" : "Global"} percentages compare with the best teams before ${N.date}, today's are ${N.from} to ${N.to} % stronger.`,
     };
   }
@@ -131,7 +132,7 @@ How often and what for: play as often as you like. Your best score of the day op
     "Quelle: Tab \"Tierlist\" im CC-Simulator (https://fly-high-hub.pages.dev/#cc). Jeder Charakter ab SR wird NUR mit seinem EIGENEN Bestteam bewertet: Die Teamsuche baut gegen jeden der vier Gegner (Receive, Power, Quick, Block) ein ganzes Team um ihn herum (er spielt das ganze Match). Wert = Score dieses Teams in % des besten Teams der Seite, Mittel der vier Gegner (je 1000 gepaarte Matches).",
     "NIE einen Charakter bewerten, indem man ihn nur in ein Meta-Bestteam tauscht. Für Details, Zahlen je Gegner und die Aufstellung seines eigenen Teams: search_wiki \"<Name> cc tier test\" bzw. own_team_of.",
     "Jeder Spieler darf nur einmal ins Team: Zwei Karten derselben Person (z. B. Korai UR und Korai Winter Sports) können nicht zusammen spielen, deshalb liegen schwächere Zweitkarten von Hauptangreifern weit unten.",
-    "Ränge (eigenes Bestteam in % des besten Teams): " + cut.map((c) => `${c[0]} ab ${c[1]} %`).join(", ") + ", F darunter. Liberos stehen in einer eigenen Reihe (der Libero ändert den CC-Score kaum).", ...Object.values(since).map((x) => x.de), "");
+    "Ränge (eigenes Bestteam in % des besten Teams): " + cut.map((c) => `${c[0]} ab ${c[1]} %`).join(", ") + ", F darunter. Liberos stehen in einer eigenen Reihe (der Libero ändert den CC-Score kaum).", ...(Object.keys(since).length ? [`Nur für diese Tierliste: Ihre Prozente vergleichen noch mit älteren Bestteams. In 10-beste-teams.md stehen schon die neuen (${Object.values(since).map((x) => x.de).join("; ")}). Gegen sie wären die Prozente niedriger, die Reihenfolge der Karten bleibt ein guter Anhaltspunkt.`] : []), "");
   md.push("Zeilen: Name (Seltenheit Position) Wert · Rolle im eigenen Team · stärkster Gegner. Rollen: H Hauptangreifer, M spielt das ganze Match, W Wechselspieler, Li Libero.", "");
   for (const reg of ["gl", "jp"]) {
     md.push(`## ${reg === "jp" ? "JP (alle Charaktere)" : "Global"}`);
