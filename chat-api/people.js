@@ -4,7 +4,7 @@
 // oder über eine Nachrichten-Nummer.
 import { take } from "./limit.js";
 import { tokenUser, sessionUser, sha256, ADMIN_H } from "./token.js";
-import { tables } from "./once.js";
+import { addColumns, once, tables } from "./once.js";
 export { ADMIN_H, sha256 };
 export { readJson } from "./body.js";
 
@@ -122,12 +122,16 @@ export async function faces(db, rows) {
 /** Kopfzeilen für Bilder von Nutzern: der Browser zeigt sie nur als Bild und führt nie etwas darin aus. */
 export const PICTURE = { "x-content-type-options": "nosniff", "content-security-policy": "default-src 'none'; sandbox", "content-disposition": "inline" };
 /** Das Bild zu so einer Nummer, null = die Nummer gehört zu keinem Discord-Bild. Der Hub holt es selbst: so sieht Discord nicht, wer es ansieht. */
-export async function faceOf(db, id) {
+/* Das Discord-Banner und seine Farbe, beim Anmelden gemerkt (acct). Neue Spalten an users: erst anlegen, dann benutzen. */
+export const ensureDiscordLook = once(db => addColumns(db, { users: { banner: "TEXT", accent: "INTEGER" } }));
+/** what: "" = das kleine Bild wie bisher, "move" = größer und bewegt, wenn es bei Discord bewegt ist, "banner" = das Banner bei Discord. */
+export async function faceOf(db, id, what = "") {
   await ensureFaces(db);
-  const f = await db.prepare(`SELECT u.avatar FROM client_faces f JOIN users u ON u.id = f.uid WHERE f.id = ?`).bind(id).first(); if (!f) return null;
-  if (!/^\d{5,25}\/(a_)?[0-9a-f]{32}$/.test(f.avatar || "")) return err("not_found", 404);
-  const r = await fetch(`https://cdn.discordapp.com/avatars/${f.avatar}.png?size=64`, { signal: AbortSignal.timeout(8000), cf: { cacheEverything: true, cacheTtlByStatus: { "200-299": 86400, "300-599": 0 } } }).catch(() => null);
-  if (r && r.ok) return new Response(r.body, { headers: { ...PICTURE, "content-type": "image/png", "cache-control": "private, max-age=86400" } });
+  const banner = what === "banner", f = await db.prepare(`SELECT u.${banner ? "banner" : "avatar"} AS pic FROM client_faces f JOIN users u ON u.id = f.uid WHERE f.id = ?`).bind(id).first(); if (!f) return null;
+  if (!/^\d{5,25}\/(a_)?[0-9a-f]{32}$/.test(f.pic || "")) return err("not_found", 404);
+  const type = what && f.pic.includes("/a_") ? "gif" : "png", size = banner ? 600 : what ? 128 : 64;
+  const r = await fetch(`https://cdn.discordapp.com/${banner ? "banners" : "avatars"}/${f.pic}.${type}?size=${size}`, { signal: AbortSignal.timeout(8000), cf: { cacheEverything: true, cacheTtlByStatus: { "200-299": 86400, "300-599": 0 } } }).catch(() => null);
+  if (r && r.ok) return new Response(r.body, { headers: { ...PICTURE, "content-type": "image/" + type, "cache-control": "private, max-age=86400" } });
   if (r && r.body) await r.body.cancel();
   return r && r.status === 404 ? err("not_found", 404) : err("discord", 504);   // antwortet Discord gerade nicht, gibt es das Bild trotzdem noch
 }

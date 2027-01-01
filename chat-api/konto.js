@@ -95,7 +95,7 @@ const SHOW = { client_chat: { room: place }, client_chat_seen: { room: place }, 
 const other = (t, on) => `${t} JOIN users ON users.id = ${on} LEFT JOIN client_social ON client_social.uid = users.id`, person = { name: "users.name", code: "client_social.code" };
 const same = s => Object.fromEntries(s.split(" ").map(c => [c, c]));
 export const MORE = {
-  users: { cols: same("id name avatar created seen"), where: "id = ?1" },
+  users: { cols: same("id name avatar banner accent created seen"), where: "id = ?1" },
   data: { from: "items", cols: same("k v"), where: "uid = ?1 AND v IS NOT NULL" },   // die Hub-Daten selbst, items dazu nur: wann zuletzt geändert
   backups: { from: "(SELECT MIN(id) AS id, t, label, SUM(size) AS size FROM backups WHERE uid = ?1 GROUP BY t)", key: "id", cols: same("id t label size"), where: "1" },   // eine große liegt auf mehreren Zeilen mit derselben Zeit t
   client_friends: { from: other("client_friends", "CASE WHEN client_friends.a = ?1 THEN client_friends.b ELSE client_friends.a END"), key: "client_friends.rowid",
@@ -132,7 +132,7 @@ const PAGE = 400_000, SLICE = 500_000;   // Zeichen je Antwort: so bleibt jeder 
 function source(t, have) {
   const m = MORE[t] || { cols: { ...same(OWN[t]), ...SHOW[t] }, where: "uid = ?1" }, { from = t, key = "rowid" } = m;
   const rest = `FROM ${from} WHERE (${m.where})`; if (!fits(rest, have)) return null;
-  const cols = Object.entries(m.cols).filter(([c]) => MORE[t] || have.get(t).has(c));
+  const cols = Object.entries(m.cols).filter(([c]) => (MORE[t] && t !== "users") || have.get(t).has(c))   // users: Spalten kommen erst mit der Zeit dazu;
   return { t, rows: `SELECT ${cols.map(([c, x]) => `${x} AS "${c}"`).join(", ")} ${rest}`, key,
     // Seiten zu höchstens PAGE Zeichen: x = was vor dieser Zeile kommt
     size: `SELECT MIN(r) AS a, MAX(r) AS b, COUNT(*) AS n, SUM(s) AS size FROM (SELECT r, s, SUM(s) OVER (ORDER BY r) - s AS x FROM (SELECT ${key} AS r, LENGTH(json_array(${cols.map(c => c[1]).join(", ")})) AS s ${rest})) GROUP BY x / ${PAGE} ORDER BY a` };
