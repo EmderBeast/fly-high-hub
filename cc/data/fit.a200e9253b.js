@@ -324,6 +324,8 @@ function subRun(team, cc, cut, at) {
   try { sim.run(); } catch (e) { /* a broken sim gives no info */ }
   return {snap: snap || {}, sim};
 }
+// effects with a fixed number that no skill slot is read for: Lev (Term-End), [Scoring Ace] +1000 Basic is from S1
+const SUB_SRC = {'5802:Basic': 'S1'};
 HFH.fitSubs = function (team, cc) {
   const t = JSON.parse(JSON.stringify(team)); t.bench = (t.bench || []).filter(Boolean); t.subs = (t.subs || []).filter(x => x && x.out && x.in);
   const key = JSON.stringify([t, cc || {}]); if (SUBC[key]) return SUBC[key];
@@ -335,7 +337,7 @@ HFH.fitSubs = function (team, cc) {
     const bondNames = bondIds.map(id => HFH.DATA.bondById[id].name);
     const mine = x => x.from && ((x.from.p && x.from.p.id === out0) || (x.from.kind === 'bond' && bondNames.includes(x.from.name)));
     const lab = x => { if (x.from && x.from.kind === 'bond') return {bond: x.from.name, name: 'Bond „' + x.from.name + '“', sub: ''};
-      let l = null; try { l = HFH.whyLabel ? HFH.whyLabel(A.sim, x, null) : null; } catch (e) { l = null; }
+      let l = null; try { l = HFH.whyLabel ? HFH.whyLabel(A.sim, x.src || !x.from || !x.from.p || !SUB_SRC[x.from.p.id + ':' + x.stat] ? x : Object.assign({}, x, {src: SUB_SRC[x.from.p.id + ':' + x.stat]}), null) : null; } catch (e) { l = null; }
       // the source next to the player: skill slot and name, resonance step, memory or set bonus (4.63.288)
       const k = x.from && x.from.kind, sub = !l ? '' : k === 'kit' ? l.sub : k === 'mem' || k === 'set' ? l.name : l.sub;
       return {name: x.from && x.from.p ? short(x.from.p.id) : l ? l.name : '?', sub}; };

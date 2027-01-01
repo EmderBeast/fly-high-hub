@@ -30,7 +30,7 @@ const COACH = {}; (HFH_RAW.coaches || []).forEach((c) => { COACH[c.id] = c; });
 const tc = (s) => s.toLowerCase().replace(/(^|[\s\-'(])([a-z])/g, (m, a, b) => a + b.toUpperCase());
 const nm = (id) => { const c = CH[id]; if (!c) return "#" + id; const m = c.name.match(/^(.*?)(?: \((.+)\))?$/); return tc(m[1]) + (m[2] ? ` (${m[2]})` : ""); };
 const posOf = (id) => (CH[id] || {}).pos || "";
-const memName = (m) => m ? (MEM[m.id] ? MEM[m.id].name.replace(/: ([A-Z' ]+)( \(|$)/, (x, n, t) => ": " + tc(n) + t) : "#" + m.id) : "–";
+const memName = (m) => m ? (MEM[m.id] ? MEM[m.id].name.replace(/: ([A-Z' ]{3,})( \(|$)/, (x, n, t) => ": " + tc(n) + t) : "#" + m.id) : "–";
 const pct = (x) => (x > 0 ? "+" : x < 0 ? "−" : "±") + Math.abs(x).toFixed(1).replace(/\.0$/, "") + " %";
 const cut = (s, n) => { s = String(s || "").replace(/\\n|\n/g, " ").replace(/\s+/g, " ").trim(); return s.length > n ? s.slice(0, n - 1).replace(/\s\S*$/, "") + " …" : s; };
 const STAT = { Strength: "Strength", Spirit: "Spirit", Reflex: "Reflex", Power: "Power ATK", Quick: "Quick ATK", Set: "Set", Receive: "Receive", Block: "Block", Serve: "Serve", Save: "Save", DefTech: "Def Tech", AtkTech: "Atk Tech" };
