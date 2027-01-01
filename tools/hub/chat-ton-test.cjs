@@ -36,8 +36,6 @@ const check = (ok, what) => { if (!ok) { bad++; console.log('FAIL ' + what); } }
     const geladen = []; p.on('request', (r) => { if (/\/hub\/tts\//.test(r.url())) geladen.push(r.url().split('/hub/tts/')[1]); });
     let answer = 'Sure! Start with **Kageyama** and the best team you have:\n- level the ultimate first\n- keep the libero 😀';
     await p.route('**/api/chat', (r) => r.fulfill({ json: { answer, left: 9 } }));
-    // Die Hülle schreibt nach dem Laden ihre Adresse um (history.replaceState). Fällt das genau in ein Neuladen, bricht Chromium es ab: dann noch einmal
-    const neuLaden = () => p.reload().catch((e) => { if (!/ERR_ABORTED/.test(e.message)) throw e; return p.reload(); });
     const da = () => p.waitForFunction(() => { if (window.hfhHilfe) window.hfhHilfe(); return window.HFHHelper; });
     const wait = (fn, arg) => p.waitForFunction(fn, arg, { timeout: 8000 }).then(() => true, () => false);
     const ask = async (q) => { await p.evaluate(() => HFHHelper.open()); if (await p.locator('#hlpbox footer [data-act=top]').count()) await p.click('#hlpbox footer [data-act=top]'); const n = await p.locator('#hfhchat .msg.bot').count(); await p.fill('#hlpbox textarea', q); await p.click('#hlpbox .send'); await wait((n) => document.querySelectorAll('#hfhchat .msg.bot').length > n, n); await p.waitForTimeout(150); };
@@ -63,7 +61,7 @@ const check = (ok, what) => { if (!ok) { bad++; console.log('FAIL ' + what); } }
     await p.click('#hlpmute'); check(await wait(() => window.__stopped >= 1) && await p.evaluate(() => JSON.parse(localStorage.getItem('hfh:helper')).mute === 1), `${w}: mute does not stop`);
     await ask('And muted?');
     check(await p.evaluate(() => window.__said.length) === 1, `${w}: spoken although muted`);
-    await neuLaden(); await da();
+    await p.reload(); await da(); await p.waitForFunction(() => window.HFHRead);   // hub/tts/tts.js kommt nachgeladen, vorher liest niemand vor
     check(await wait(() => document.getElementById('hlpmute')?.textContent === '🔇'), `${w}: mute not kept after reload`);
     await p.click('#hlpmute'); await p.waitForTimeout(500);
     answer = 'Nimm Hinata und den Libero, das ist für dich nicht schwer und geht mit der Aufstellung.';
@@ -75,12 +73,11 @@ const check = (ok, what) => { if (!ok) { bad++; console.log('FAIL ' + what); } }
     check(await wait(async () => !(await caches.keys()).includes('hfh-voice')) && await p.evaluate(() => !JSON.parse(localStorage.getItem('hfh:helper')).read), `${w}: not deleted`);
     // Lautstärke und Tempo: Regler und Zahl gehören zusammen, 0 bis 100, die früheren drei Knöpfe gelten weiter
     const gespeichert = () => p.evaluate(() => JSON.parse(localStorage.getItem('hfh:helper')));
-    await p.evaluate(() => localStorage.setItem('hfh:helper', JSON.stringify({ volume: 'low', speed: 'fast' }))); await neuLaden(); await da();
+    await p.evaluate(() => localStorage.setItem('hfh:helper', JSON.stringify({ volume: 'low', speed: 'fast' }))); await p.reload(); await da();
     await p.evaluate(() => HFHHelper.open()); await p.click('[data-act=custom]');
+    await p.waitForSelector('#hlpbox .read');   // erst dann steht die Seite: mit hub/tts/tts.js zeichnet sie sich noch einmal, und die Felder sind andere
     const wert = (k) => p.evaluate((k) => [...document.querySelectorAll(`#hlpbox [data-r=${k}]`)].map((x) => x.value).join('/'), k);
     check(await wert('volume') === '35/35' && await wert('speed') === '70/70', `${w}: old settings ${await wert('volume')} ${await wert('speed')}`);
-    // Das Vorlesen lädt nach und malt das Kästchen dabei bis zu zweimal neu (Skript da, Speicher geprüft). Erst danach tippen, sonst landet die Zahl im alten Feld
-    check(await wait(() => { const f = document.querySelector('#hlpbox [type=number][data-r=volume]'), t = Date.now(); if (!window.HFHRead || window.__feld !== f) { window.__feld = f; window.__seit = t; } return window.HFHRead && t - window.__seit > 500; }), `${w}: settings never settle`);
     const zahl = p.locator('#hlpbox [type=number][data-r=volume]');
     await zahl.fill('150'); await zahl.press('Enter'); check(await wert('volume') === '100/100' && (await gespeichert()).volume === 100, `${w}: not limited ${await wert('volume')}`);
     await zahl.fill('-5'); await zahl.press('Enter'); check(await wert('volume') === '0/0', `${w}: below zero ${await wert('volume')}`);
