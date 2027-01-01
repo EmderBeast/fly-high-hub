@@ -123,7 +123,7 @@ module.exports = ({ hub, chunks, cards, release, made, memories, memName, tier, 
   out.push({
     kind: "overview", max: 8000, title: "Universal memories: good on many cards (Club Contest and Peak)", keys: "universal memories memory universell universelle allround",
     text: [
-      `Short answer (Club Contest, Global): ${names(dear)}.${cheap.length ? ` For ${cheap.join(" and ")} the best all-rounder is an SSR memory: ${names(cheap)}.` : ""} So spend memory pulls on ${dear.join(", ")} first.`,
+      `Short answer (Club Contest, Global): ${names(dear)}.${cheap.length ? ` For ${cheap.join(" and ")} the best all-rounder is an SSR memory: ${names(cheap)}.` : ""} So spend memory pulls on ${dear.join(", ")} first. In Peak the memory hardly changes anything for most cards, so do not pull one only for Peak.`,
       "No memory is universal for a whole team: a memory only works on its own position. \"Universal\" here = good on many different cards of that position. The best memory for one card can be another one: search \"<name> memory test\".",
       `Counted from the memory tests of all Global cards (Tier 5, simulator ${MD.cc.ver}). Good = at most ${MODE.c.near} % behind the best memory of that card. Cards of the memory's own character are not counted. The tests list only the best 6 to 8 memories per card, so the real number can be higher; where two are close, take the one you have.`,
       "CLUB CONTEST:", ...block("c"),
