@@ -24,6 +24,12 @@ for (const e of full) { const t = P.trim(e); assert.strictEqual(D.evKey(t), D.ev
   for (const o of [{}, { rank: 1 }, { rank: 30 }, { rank: 250 }, { rank: 5000 }, { noShop: 1 }]) assert.deepStrictEqual(D.credits(t, o), D.credits(e, o), D.evKey(e)); }
 ok(`${full.length} Prognosen mit Diamanten oder Tickets, gekürzt gleich viel wert`);
 
+// Eine Prognose verspricht nie mehr als Global bisher gegeben hat (31.12.: Japans Belohnungen standen drin, der Rechner zeigte zu viel)
+const dia = (e) => D.credits(e).reduce((a, c) => a + c.dia, 0), echt = gl.filter((e) => e.k === "sp" && !e.pred && D.credits(e).length).pop();
+for (const e of full.filter((x) => x.k === "sp")) assert.strictEqual(dia(e), dia(echt), `SP-Event ${e.s}`);
+assert(!full.some((e) => e.k === "fest" && dia(e)), "Fest-Prognose mit Diamanten, das gab es in Global noch nie");
+ok(`SP-Prognosen wie das letzte Global-SP-Event (${dia(echt)} Diamanten), Feste ohne Diamanten`);
+
 // Jede SP-Karte, die Global noch fehlt, hat ihr SP-Event am Tag ihres erwarteten Banners (Abstand Japan -> Global)
 const est = R.chars.filter((c) => c.r === "SP" && !c.gl && c.jp), sp = new Map(full.filter((e) => e.k === "sp").map((e) => [e.char, e.s.slice(0, 10)]));
 assert.strictEqual(all.LAG, D.lag(R.chars), "Abstand anders als im Rechenkern");

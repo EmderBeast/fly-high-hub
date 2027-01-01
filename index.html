@@ -19,8 +19,8 @@
 <meta name="theme-color" content="#13131b">
 <link rel="manifest" href="/manifest.webmanifest">
 <meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black"><meta name="apple-mobile-web-app-title" content="Fly High Hub">
-<script>if (/\bLeiste\/\d/.test(navigator.userAgent)) document.documentElement.setAttribute("data-leiste", "app");   // Android-App ab 2.7: Leiste unten kommt von der App
-try { (function (u, h) { if (u.theme === "light") h.setAttribute("data-hub-theme", "light"); if (u.acc && u.acc !== "teal") h.setAttribute("data-hub-acc", u.acc); })(JSON.parse(localStorage.getItem("hfh:ui") || "{}"), document.documentElement); } catch (e) {}   // gewähltes Aussehen schon beim ersten Bild, sonst kommt es erst mit hub/shell.js (themeDoc)</script>
+<script>if (/\bLeiste\/\d/.test(navigator.userAgent)) document.documentElement.setAttribute("data-leiste", "app");   // App ab 2.7: eigene Leiste unten
+try { (function (u, h) { if (u.theme === "light") h.setAttribute("data-hub-theme", "light"); if (u.acc && u.acc !== "teal") h.setAttribute("data-hub-acc", u.acc); })(JSON.parse(localStorage.getItem("hfh:ui") || "{}"), document.documentElement); } catch (e) {}   // Aussehen schon beim ersten Bild (sonst erst mit themeDoc in hub/shell.js)</script>
 <link rel="stylesheet" href="/fonts/fonts.css">
 <link rel="stylesheet" href="hub/theme.css">
 <link rel="stylesheet" href="hub/shell.css"><noscript><style>#load.on { display:none; }</style></noscript>
@@ -83,15 +83,15 @@ const OLD = {
     let fertig = false; try { fertig = !!f && f.contentDocument.readyState === "complete" && !(l && l.classList.contains("on")); } catch (e) {}
     if (fertig) setTimeout(figur, 200); else setTimeout(danach, 200);
   };
-  try { tab = localStorage.getItem("hfh3in1:tab"); } catch (e) {}   // ohne Adresse öffnet der Hub die zuletzt benutzte App
+  try { tab = localStorage.getItem("hfh3in1:tab"); } catch (e) {}   // sonst die zuletzt benutzte App
   if (location.hash.length > 1 ? !/^#(wiki|(wiki\/)?(home|startseite))$/.test(location.hash) : tab && tab !== "wiki") { danach(); return hol(); }
   window.hfhHilfe = () => { figur(); hol(); };
-  // Standbild bis zur ersten Berührung
+  // Standbild
   let o = {}; try { o = JSON.parse(localStorage.getItem("hfh:helper")) || {}; } catch (e) {}
   if (o.off) return;
   const v = document.createElement("button");
   v.id = "hlpvor"; v.ariaLabel = "Chat"; if (o.size) v.className = o.size; if (o.side === "l") v.dataset.l = 1;
-  v.style.backgroundImage = o.x ? `url(api/priv/${encodeURIComponent(o.x)}/stand.webp)` : `url(hub/helper/${encodeURIComponent(o.c || "hinata")}.webp)`;
+  v.style.backgroundImage = `url(${o.x == "bau" ? localStorage["hfh3in1:bauStand"] : o.x ? `api/priv/${encodeURIComponent(o.x)}/stand.webp` : `hub/helper/${encodeURIComponent(o.c || "hinata")}.webp`})`;
   v.onclick = () => { window.hfhAuf = 1; window.hfhHilfe(); };
   document.body.appendChild(v);
 })();
