@@ -129,5 +129,11 @@ raw.prepare("DELETE FROM users WHERE id=?").run(uid);
 assert.equal(raw.prepare("SELECT count(*) n FROM access_rules WHERE uid=?").get(uid).n,0);
 raw.exec("DELETE FROM sessions");
 assert.equal((await deny(req(cookie),env)).status,403);
+// pages the gate builds itself carry the same rules as every file
+const { landing } = await import("../../chat-api/access-page.js");
+const lock = landing({reason:"login",features:{}});
+for (const [k,v] of [["x-frame-options","SAMEORIGIN"],["referrer-policy","strict-origin-when-cross-origin"],["x-content-type-options","nosniff"],["content-security-policy","frame-ancestors 'self'; base-uri 'self'; object-src 'none'"]]) assert.equal(lock.headers.get(k),v);
+const hard = /^\/\*\n((?:  .+\n)+)/m.exec((await import("node:fs")).readFileSync(new URL("../../_headers",import.meta.url),"utf8"))[1];
+for (const k of ["content-security-policy","x-frame-options","referrer-policy"]) assert.equal(new RegExp("^  "+k+": (.+)$","im").exec(hard)[1],lock.headers.get(k));
 raw.close();
 console.log("Access checks passed");

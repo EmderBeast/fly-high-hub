@@ -4,6 +4,7 @@
 // schickt Menschen per Weiterleitung auf die Videoseite im Hub (#video/<id>).
 // Daten: discord/videos.json (tools/discord/dcvid.cjs): Titel, Länge, full = eine mp4 <= 24 MiB.
 import { page } from "../../chat-api/page.js";
+import { shield } from "../../chat-api/access-page.js";
 // Herkunft für die Besucherzählung (hub/stats.js) mitgeben: ?ref=… aus dem Link, sonst die Seite, von der man kam
 const refQuery = (req, url) => {
   let r = (url.searchParams.get("ref") || url.searchParams.get("utm_source") || "").toLowerCase().replace(/[^a-z0-9._\-]/g, "").slice(0, 32);
@@ -29,7 +30,7 @@ export async function onRequest({ request, env, params }) {
       return new Response(`<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Video access · Fly High Hub</title>
 <style>body{background:#10111a;color:#eee;font:18px/1.5 system-ui;margin:12vh auto;padding:24px;max-width:34em}a{color:#ffb545;display:inline-block;margin:8px 18px 8px 0}h1{font-size:1.55em}</style>
 <h1>🔒 This video requires Sim Access</h1><p>${note}</p><p>Sim Access unlocks at <strong>${Number(state.goal)} confirmed points</strong> in Help the Sim. ${state.points==null?"":"Your points: "+Number(state.points)+"."}</p>
-${state.reason==="login"?'<a href="/api/acct/login">Sign in with Discord</a>':""}<a href="/client/tests/">Help the Sim</a><a href="/client/download/">Download client or app</a><a href="">Check again</a>`,{status:403,headers:{"content-type":"text/html; charset=utf-8","cache-control":"private, no-store"}});
+${state.reason==="login"?'<a href="/api/acct/login">Sign in with Discord</a>':""}<a href="/client/tests/">Help the Sim</a><a href="/client/download/">Download client or app</a><a href="">Check again</a>`,{status:403,headers:{"content-type":"text/html; charset=utf-8","cache-control":"private, no-store",...shield}});
     }
     here=!await hubOpen(request,env);
     if(!here)return new Response(null,{status:302,headers:{location:"/#video/"+encodeURIComponent(params.id),"cache-control":"private, no-store"}});

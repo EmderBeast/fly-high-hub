@@ -1,6 +1,8 @@
 import { access, active } from "./access.js";
 import { guides } from "./video-watch.js";
-const headers = {"content-type":"text/html; charset=utf-8","cache-control":"private, no-store","vary":"Cookie, Authorization","x-content-type-options":"nosniff"};
+// Pages built here do not pass through _headers, so they carry the same rules themselves.
+export const shield = {"content-security-policy":"frame-ancestors 'self'; base-uri 'self'; object-src 'none'","x-frame-options":"SAMEORIGIN","referrer-policy":"strict-origin-when-cross-origin","x-content-type-options":"nosniff"};
+const headers = {"content-type":"text/html; charset=utf-8","cache-control":"private, no-store","vary":"Cookie, Authorization",...shield};
 export function landing(state) {
   const goal = state.goal ?? 50;
   const destinations = {home:["/","Home"],cc:["/cc/","CC"],peak:["/peak/","Peak"],wiki:["/wiki/#players","Wiki"],me:["/me/","My cards"],pot:["/pot/","Potentials"],reso:["/reso/","Resonance"],scan:["/scan/","Scan"],com:["/com/","Community"],meta:["/client/meta/","Meta"],review:["/client/review/","Review"]};
