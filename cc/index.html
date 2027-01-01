@@ -3332,7 +3332,7 @@ if (((fr.p && fr.p.exh0) || p.exh0) && this.exhAus(a, p)) continue; }
   awakenMore() { return (this.awakenBonusTouches || 0) + (this.awakenBonusSrc || []).reduce((t, x) => t + (this.cc.memBench || x.p.onCourt || x.p.everOnCourt ? x.n : 0), 0); }
   // rule awakenFirst: the first awakening of a match does not start any more when a receive, block or attack fills the bar from the 4th net crossing
   // of the rally on; it waits for the next rally (there it also starts when the bar was lowered meanwhile, one capture). Sets and morale for a point are not meant
-  awakenTooLate() { return !!this.cc.awakenFirst && this.cc.awakenWait !== false && !this.awakenedOnce && (this.actType && this.awLate === this.rally || this.ncRally >= 4 && (this.actType === 'receive' || this.actType === 'block' || this.actType === 'spike')); }
+  awakenTooLate() { return !!this.cc.awakenFirst && this.cc.awakenWait !== false && !this.awakenedOnce && (this.actType && this.awLate === this.rally || this.ncRally >= 4 && (this.actType === 'receive' || this.actType === 'block' || this.actType === 'spike' || this.actType === 'dump')); }
   awakenRelease() { this.awakenHold = null; if (this.awakenReady) this.addMorale(0); }
   awakenBlockTouch(a) { if (a && a.awakeTouch) { a.awakeTouch = false; if (this.awakening > 0 && !this.permanentAwakening) { this.awakening--; if (this.awakening === 0) this.emit('awakenEnd', {}); } } }
   exitAwakening() { if (this.awakening > 0 || this.permanentAwakening) { this.awakening = 0; this.permanentAwakening = false; this.emit('awakenEnd', {}); } }
