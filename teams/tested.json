@@ -3,7 +3,7 @@
  "from": "live",
  "checks": "2026-12-27",
  "sim": "4.63.328",
- "list": "2026-12-31",
+ "list": "2027-01-01",
  "need": 3,
  "teams": [
   { "id": "b_g_r", "sig": "2pwoaj9w", "mode": "cc", "region": "gl", "name": "Global · Receive", "opp": "receive", "sum": { "ok": 73, "diff": 0, "seen": 9, "open": 9, "none": 6, "all": 97, "after": 18, "afterOk": 5, "other": 0 }, "rows": [
