@@ -2175,7 +2175,7 @@ if (((fr.p && fr.p.exh0) || p.exh0) && this.exhAus(a, p)) continue; }
     this.spikesThisMatch++; this.spikesThisRally++;
     this.pendingSet = null; this.spikeLvl = 0;
     this.nc(); this.oppBlockContact();
-    if (returned && this.flow('oppBlkBack') && !this.conceding()) {
+    if (returned && this.cc.perfectReal && this.flow('oppBlkBack') && !this.conceding()) {
       const B = HFH.OPP_BLOCK, l = a.lvl || 4;
       if (l <= 4 && this.levelRng() < B.share[Math.max(0, l - 3)]) {
         this.emit('spikeResult', {a, scored: false}); this.nc(); this.L('Gegner blockt perfekt, der Ball kommt direkt zurück');
