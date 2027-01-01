@@ -101,7 +101,7 @@
         // Das Einsteiger-Team (a) nimmt auf dem Feld jeden, sonst hätte ein Konto mit 30 Karten gegen manchen Boss kein Team. Wer nicht gemessen ist, zählt vorsichtig: ein Fünftel weniger als der letzte der Liste
         if (t.a && l.length && (t.s.includes(+id) || +id === t.li)) { const da = new Set(l.map(e => e[0])), f = l[l.length - 1][1] * 0.8; KARTEN.forEach(c => { if (!da.has(c) && !im.has(wer(c)) && libero(c) === (+id === t.li)) rein(c, f); }); }
         return [+id, l]; }));
-      const r = { id: t.m, main: t.m, s: t.s, li: t.li, bank: t.b, subs: t.u || [], tak: t.t || {}, q: t.q, aus: t.g, spec: t.spec }; r.e = ende(r.s, r.subs);
+      const r = { id: t.m, main: t.m, s: t.s, li: t.li, bank: t.b, subs: t.u || [], tak: t.t || {}, q: t.q, aus: t.g, spec: t.spec, frei: t.fr }; r.e = ende(r.s, r.subs);
       const ids = jeder(r), nr = new Map(ids.map((id, i) => [id, i])), z = t.z ? { n: (t.z.n || 0) / 100, p: ids.map(() => ids.map(() => 0)) } : null;
       if (z) Object.entries(t.z).forEach(([k, x]) => { const [a, b] = k.split(',').map(id => nr.get(+id)); if (a != null && b != null) z.p[a][b] = z.p[b][a] = x / 100; });
       return { al, r, ids, nr, z, kennt: new Set(ids.concat([...al.values()].flatMap(l => l.map(e => e[0])))), v: { gl: t.v, jp: t.j }, o: t.o, quote: X === D.peak.ersatz, neu: t.n ? { w: t.n, q: t.r ? t.r / t.v : 1, summe: Object.values(t.n).reduce((a, x) => a + x, 0), alle: Object.keys(t.n).map(Number) } : null };
@@ -214,11 +214,11 @@
   // Nur dieses eine Team aus tools/me/teams.json: {ers: [[wer fehlt, wer dafür spielt], …], k: was das einzeln zusammen kostet (−ln)}, null = geht nicht. Damit spielt grundteams.cjs Zufallskonten nach
   function ersatzFuer(D, t, has, quote) { const X = { teams: [Object.assign({}, t, { z: null, n: null })] }, w = wert(Object.assign(grund({ cards: D.cards, peak: { ersatz: quote && X } }, X)[0], { v: 50 }), has); return w && { ers: w.ers.map(x => x.slice(0, 2)), k: w.k }; }
   // So steht das Team auf dem Feld, mit dem Ersatz darin. ers = [[wer fehlt, wer dafür spielt (0 = niemand), was bleibt, wenn nur er fehlt], …], in Peak 1 − Punkte Siegquote / 100. Fehlt der Hauptangreifer, greift sein Ersatz an, wer
-  // sonst eröffnen oder abschließen sollte, gibt an den Hauptangreifer ab: genau so ist es gemessen. Eine Specialty braucht vier Starter mit ihrem Zeichen (Receive fünf, dort zählt der Libero mit):
+  // sonst eröffnen oder abschließen sollte, gibt an den Hauptangreifer ab, außer das Spiel wählt den Angreifer (frei), dann übernimmt es der Ersatz selbst: genau so ist es gemessen. Eine Specialty braucht vier Starter mit ihrem Zeichen (Receive fünf, dort zählt der Libero mit):
   // Mit viel Ersatz sind es weniger, dann steht keine dabei
   function steht(D, x) {
     const r = x.t.r; if (!x.t.al) return r;
-    const m = new Map(x.ers), neu = id => m.has(id) ? m.get(id) : id, s = r.s.map(neu), subs = r.subs.map(([n, a, b]) => [n, neu(a), neu(b)]).filter(u => u[1] && u[2]), main = neu(r.main), da = id => m.has(id) ? main : id;
+    const m = new Map(x.ers), neu = id => m.has(id) ? m.get(id) : id, s = r.s.map(neu), subs = r.subs.map(([n, a, b]) => [n, neu(a), neu(b)]).filter(u => u[1] && u[2]), main = neu(r.main), da = id => m.has(id) ? r.frei && m.get(id) || main : id;
     const t = Object.assign({}, r.tak); ['ar', 'ct'].forEach(k => { if (t[k]) t[k] = da(t[k]); }); ['op', 'pr'].forEach(k => { if (t[k]) t[k] = t[k].map(da); }); if (m.has(t.bl)) delete t.bl; if (m.has(t.fi)) { delete t.fi; delete t.fp; }
     const li = neu(r.li), z = String(r.spec || '')[0], spec = z && s.concat(z === 'r' ? li : []).filter(id => id && tagsOf(D, id).includes(z)).length >= NEED(z) ? r.spec : '';
     return Object.assign({}, r, { id: main, main, v: x.v, sc: x.v, s, subs, e: ende(s, subs), li, bank: r.bank.map(neu).filter(Boolean), tak: t, spec, ers: x.ers });
