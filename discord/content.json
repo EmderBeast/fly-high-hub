@@ -29,7 +29,7 @@
          "color": 3900150,
          "description": "The best Club Contest team our simulator found against a **Power** boss on **Global** (lineup specialty block 6). Average **356 million** points per match.\n\n⭐ **Key player:** Korai Hoshiumi (Winter Sports), 82.1 % of all points. Next: Sachiro Hirugami (Winter Sports) (7.8 %).\n🏐 **Spiking:** **Korai Hoshiumi (Winter Sports)** spikes every ball he can reach for the whole match (“Choose Spiker” each time).\n🧱 **Block leader:** Takanobu Aone (After-School) while he is on court (he goes out after rally 2, then the game picks).\n\nThe messages below explain every player, the settings, why it works, what each replacement costs and the usual mistakes.\n🔗 [Open in the CC simulator](https://fly-high-hub.pages.dev/p/cc/best-team?ref=discord) · [Potential guide](https://fly-high-hub.pages.dev/p/cc/potential-guide?ref=discord)",
          "image": {
-          "url": "https://fly-high-hub.pages.dev/discord/img/cc-g-p.png?v=0193ac2e"
+          "url": "https://fly-high-hub.pages.dev/discord/img/cc-g-p.png?v=05d6cfb2"
          },
          "footer": {
           "text": "Fly High Hub · CC simulator 4.63.340 · auto-updated"
@@ -42,7 +42,7 @@
         {
          "title": "👥 Lineup and roles",
          "color": 3900150,
-         "description": "**Pos 1 · Kenji Futakuchi (After-School)** (WS) · **1.1 %** of points\nPos 1, out after rally 2 · memory: Power ATK Boost: Kenji Futakuchi (After-School) · pots: Status EnH. ×4 + Morale Surge ×2 · mains Strength / Spirit / Power ATK\n\n**Pos 2 · Korai Hoshiumi (Winter Sports)** (WS) · **82.1 %** of points\nPos 2, whole match · memory: ATK & DEF Boost: Korai Hoshiumi (Winter Sports) · pots: Status EnH. ×4 + Morale Surge ×2\n\n**Pos 3 · Sachiro Hirugami (Winter Sports)** (MB) · **7.8 %** of points\nPos 3, whole match · memory: Block Boost: Satori Tendo · pots: Block Movement ×4 + Precise Block ×2 · mains Block / Spirit / Block\n\n**Pos 4 · Takanobu Aone (After-School)** (MB) · **1.2 %** of points\nPos 4, out after rally 2 · memory: Block Boost: Tatsuki Washio · pots: Forceful Guard ×4 + Precise Block ×2 · mains Strength / Spirit / Block\n\n**Pos 5 · Satori Tendo (Winter Break)** (MB)\nPos 5, out after rally 2 · memory: Quick ATK & Block Boost: Kei Tsukishima (Fireworks Festival) · pots: Forceful Guard ×4 + Precise Block ×2 · mains Strength / Spirit / Def Tech\n\n**Pos 6 · Yasushi Kamasaki** (MB)\nPos 6, out after rally 4 · memory: Quick Attack Boost: MB · pots: Rapid Quick Attack ×4 + Sharp Sense ×2 · mains Strength / Receive / Quick ATK\n\n\n\n**Libero · Morisuke Yaku (Fireworks Festival)**: memory Receive Boost: Haruki Komi · pots: Assist Receive ×4 + Forceful Guard ×2 · mains Strength / Spirit / Def Tech",
+         "description": "**Pos 1 · Kenji Futakuchi (After-School)** (WS) · **1.1 %** of points\nPos 1, out after rally 2 · memory: Power ATK Boost: Kenji Futakuchi (After-School) · pots: Status EnH. ×4 + Morale Surge ×2 · mains Strength / Spirit / Power ATK\n\n**Pos 2 · Korai Hoshiumi (Winter Sports)** (WS) · **82.1 %** of points\nPos 2, whole match · memory: ATK & DEF Boost: Korai Hoshiumi (Winter Sports) · pots: Status EnH. ×4 + Morale Surge ×2 · mains Power ATK / Spirit / Power ATK\n\n**Pos 3 · Sachiro Hirugami (Winter Sports)** (MB) · **7.8 %** of points\nPos 3, whole match · memory: Block Boost: Satori Tendo · pots: Block Movement ×4 + Precise Block ×2 · mains Block / Spirit / Block\n\n**Pos 4 · Takanobu Aone (After-School)** (MB) · **1.2 %** of points\nPos 4, out after rally 2 · memory: Block Boost: Tatsuki Washio · pots: Forceful Guard ×4 + Precise Block ×2 · mains Strength / Spirit / Block\n\n**Pos 5 · Satori Tendo (Winter Break)** (MB)\nPos 5, out after rally 2 · memory: Quick ATK & Block Boost: Kei Tsukishima (Fireworks Festival) · pots: Forceful Guard ×4 + Precise Block ×2 · mains Strength / Spirit / Def Tech\n\n**Pos 6 · Yasushi Kamasaki** (MB)\nPos 6, out after rally 4 · memory: Quick Attack Boost: MB · pots: Rapid Quick Attack ×4 + Sharp Sense ×2 · mains Strength / Receive / Quick ATK\n\n\n\n**Libero · Morisuke Yaku (Fireworks Festival)**: memory Receive Boost: Haruki Komi · pots: Assist Receive ×4 + Forceful Guard ×2 · mains Strength / Spirit / Def Tech",
          "footer": {
           "text": "Fly High Hub · CC simulator 4.63.340 · auto-updated"
          }
@@ -115,7 +115,7 @@
        ]
       }
      ],
-     "hash": "136378b49edf"
+     "hash": "a00336aa4641"
     },
     {
      "key": "cc-g-r",
