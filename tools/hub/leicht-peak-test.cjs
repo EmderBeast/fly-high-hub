@@ -199,8 +199,9 @@ const kb = (n) => Math.round(n / 1024);
     };
     let p = await auf('/#peak/lineup', { sparen: true }), f = await p.bereit(ANSICHT.lineup);
     pruef(...((x) => [x[0], 'ein neuer Spieler steht gleich mit seinen empfohlenen Potentials im Team', x[1]])(await neuer(f))); await p.zu();
+    // Zweimal reißt die Verbindung ab, dann kommt die Datei. Auf einem langsamen Rechner fragt der Browser sie beim Starten noch ein viertes Mal an (GitHub, 01.01.2027)
     let n = 0; bremse = (u) => (/\/peak-pot-data\.js$/.test(u) && n++ < 2 ? -1 : 0); p = await auf('/#peak/lineup', { sparen: true }); f = await p.bereit(ANSICHT.lineup); await f.waitForFunction(() => window.PEAK_POT, null, { timeout: 5000 }).catch(() => {});
-    pruef(...((x) => [x[0] && n === 3, 'auch wenn die Datei dafür beim Öffnen nicht ankam: die Seite holt sie gleich noch einmal', n + ' Anfragen ' + x[1]])(await neuer(f))); await p.zu();
+    pruef(...((x) => [x[0] && (n === 3 || n === 4), 'auch wenn die Datei dafür beim Öffnen nicht ankam: die Seite holt sie gleich noch einmal', n + ' Anfragen ' + x[1]])(await neuer(f))); await p.zu();
     bremse = (u) => (/\/peak-pot-data\.js$/.test(u) ? -1 : 0); p = await auf('/#peak/lineup', { sparen: true }); f = await p.bereit(ANSICHT.lineup); await f.locator('#court .bstage .com-b').waitFor({ timeout: 8000 }).catch(() => {});
     pruef(await f.locator('#court .bstage .com-b').count() === 1 && await f.evaluate(() => !!HFH.peakInv && !window.PEAK_POT), 'kommt sie gar nicht an, gehen „Share & get help“ und das Inventar trotzdem'); pruef(!p.fehler.length, 'keine Skriptfehler', p.fehler.join(' | ')); await p.zu(); bremse = null;
 
