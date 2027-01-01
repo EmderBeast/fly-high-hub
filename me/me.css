@@ -185,6 +185,10 @@ details.more { margin-top: 6px; } details.more summary { cursor: pointer; color:
 .pk-tab { max-width: 640px; } .pk-tab .lb td { padding: 5px 6px; } .pk-tab .lb th:not(:first-child) { text-align: right; } .pk-tab .lb td.n { color: var(--ink); font-weight: 700; }
 .pk-rest { display: flex; flex-wrap: wrap; gap: 8px 16px; margin: 6px 0 12px; } .pk-rest span:not(.pk-mini) { display: inline-flex; align-items: center; gap: 8px; font-size: 13px; }
 .pk-zeile { display: flex; align-items: center; gap: 10px; font-weight: 600; }
+.pk-art { margin: 10px 0 0; } .pk-art .seg button { min-height: 40px; padding-left: 16px; padding-right: 16px; }
+.pm-big, .pm-mini { flex: none; display: block; overflow: hidden; border-radius: 12px; border: 2px solid var(--line); background: #13131b; } .pm-big { width: 104px; height: 104px; } .pm-mini { width: 38px; height: 38px; border-radius: 8px; }
+.pm-big img, .pm-mini img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.pk-card.pm-card .f, .pk-card.pm-card .f img { border-radius: 10px; }
 .pk-geld { margin: 22px 0 0; } .pk-weiter { margin-top: 12px; gap: 10px 20px; } .pk-weiter a { padding: 10px 0; font-weight: 700; }
 @media (max-width: 760px) {
   .pk-face { width: 88px; height: 88px; } .pk-win { gap: 12px; } .pk-name { font-size: 21px; }

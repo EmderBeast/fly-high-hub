@@ -37,6 +37,16 @@ const KORAI = 5701, HIRU = 5702, FREI = 5201, UR = 2605;
     boxen: $$('.pk-box').map(e => e.querySelector('.pk-name') && e.querySelector('.pk-name').textContent), pri: $$('.btn.pri').filter(e => e.offsetParent).map(e => e.textContent.trim()), karten: $$('[data-pk]').map(e => +e.dataset.pk), da: $$('[data-pk][aria-pressed="true"]').map(e => +e.dataset.pk),
     marken: Object.fromEntries($$('[data-pk] i').map(e => [e.closest('[data-pk]').dataset.pk, e.textContent])), win: $$('.pk-card.win').map(e => +e.dataset.pk), pill: $$('.hero .pill').map(e => e.textContent), text: document.querySelector('#pg-pick').textContent.replace(/\s+/g, ' '), own: JSON.parse(localStorage.getItem('hfh:own') || 'null') }; });
 
+  { // Memory-Auswahl: Umschalter, Link, Antippen, zurück zur SP-Karte
+    const { p, f, c } = await open({ hash: 'me/pick/memory', w: 390, h: 844, handy: 1 }); await f.waitForSelector('[data-pkmem]', { timeout: 20000 });
+    const t = () => f.evaluate(() => document.querySelector('#pg-pick').textContent.replace(/\s+/g, ' '));
+    ok(/Welche Memory soll ich nehmen\?/.test(await t()) && (await f.$$('#pg-pick .pk-box')).length === 2 && (await f.$$('[data-pkmem]')).length === 27, 'Link #me/pick/memory: zwei Antworten und 27 Memorys');
+    const m = await f.evaluate(() => +document.querySelector('[data-pkmem]').dataset.pkmem), tier = () => f.evaluate(id => (document.querySelector(`[data-pkmem="${id}"] i`) || {}).textContent || '', m);
+    for (const soll of ['T1', 'T5', '']) { await f.click(`[data-pkmem="${m}"]`); ok(await tier() === soll, `antippen: ${soll || 'nicht vorhanden'}`); }
+    ok(await f.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1), 'nichts ist breiter als der Bildschirm');
+    await f.click('[data-pkart="sp"]'); await f.waitForSelector('[data-pk]'); ok((await f.$$('[data-pk]')).length === 27 && !/hfh.*memory/.test(p.url()) && !p.url().endsWith('/memory'), 'zurück auf SP-Karte, auch in der Adresse');
+    ok(!p.errs.length, 'keine JavaScript-Fehler' + (p.errs.length ? ': ' + p.errs[0] : '')); await c.close();
+  }
   { // ohne Karten
     const { p, f, c } = await open(); let s = await stand(f); const order = await f.evaluate(() => window.HFHME.rel.order);
     ok(s.boxen.length === 2 && s.boxen.every(Boolean), `ohne Karten: zwei Antworten (${s.boxen.join(' / ')})`);

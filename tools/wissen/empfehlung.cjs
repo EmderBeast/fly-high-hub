@@ -129,6 +129,7 @@ module.exports = ({ hub, chunks, cards, release, made, memories, memName, tier, 
       "CLUB CONTEST:", ...block("c"),
       `PEAK (good = at most ${MODE.p.near} points behind the best). For most cards the memory hardly changes anything there, so do not pull a memory only for Peak:`, ...block("p"),
       ...(banner.length ? ["WHERE TO GET THE SP AND UR ONES (compare the dates with today):", ...banner] : []),
+      "Which memory to pick on the select banner for your own cards and memories: https://fly-high-hub.pages.dev/#me/pick/memory",
       "Not measured: how a memory does on cards that are only out in Japan, and any mix of several memories in one team.",
     ].join("\n"),
   });
