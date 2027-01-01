@@ -80,7 +80,7 @@ export const OWN = {
   client_scenes: "id created kind region club topic title body options solution why plan hidden", client_scene_answers: "scene pick at", client_scene_flags: "scene at",
   client_club_topics: "region club week topic", client_forecasts: "mh region sim made played p10 mean p90 score",
   client_wars: "region month game_uid club week at out", client_war_clubs: "region club name at", client_badges: "data",
-  client_people: "bio vis show updated hidden ban face", client_faces: "id", client_media: "id kind type size at state why", client_social: "code presence seen", client_chat: "room at body hidden", client_chat_seen: "room id",
+  client_people: "bio vis show updated hidden ban face extra", client_faces: "id", client_media: "id kind type size at state why", client_social: "code presence seen", client_chat: "room at body hidden", client_chat_seen: "room id",
   client_reports: "target at reason note done", client_help: "at via version lang question report findings answer ok", client_remind: "region game_uid k at title text sent", client_remind_user: "lang t seen fail",
   access_rules: "config rev", sim_access_role: "until_ms",
   st_status: "capture simdata rewards srv ver t", st_claims: "mh srv kind t state pts why", st_ledger: "srv k pts t src mh note first", bot_links: "linked compare t", bot_rank: "joined t",
