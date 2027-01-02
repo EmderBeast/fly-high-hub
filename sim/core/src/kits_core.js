@@ -15,7 +15,7 @@ K[5701] = k => {
   let own = 0, ownAt = -1, ownSk = -1; k.on('skillStart', a => { if (a.actor === p) ownSk = sim.rally; });
   const s1Touch = a => {
     if (!p.onCourt) return; const q = a.actor; if (!HFH.hasBlockSkill(q)) return;
-    if (q === p && sim.flow('korS1Full')) { if (ownAt !== sim.rally) { ownAt = sim.rally; own = 0; } if (++own > (sim.rally === 1 && sim.flow('korS1Third') && !(k.has('R4') && ownSk === 1) ? 3 : 2)) return; }   // rule korS1Full: Korai himself gains at most 2 stacks a rally (27 of 27; in rally 1 of one account 3, reason open)
+    if (q === p && sim.flow('korS1Full')) { if (ownAt !== sim.rally) { ownAt = sim.rally; own = 0; } if (++own > (sim.rally === 1 && sim.flow('korS1Third') && !(k.has('R4') && (ownSk === 1 || a.isSkill)) ? 3 : 2)) return; }   // rule korS1Full: Korai himself gains at most 2 stacks a rally (27 of 27; in rally 1 of one account 3; korS1Third)
     k.buff(q, 'korS1', 'BlockPowerQuick', P('S1', 1), {max: P('S1', 2), dur: {turn: P('S1', 3)}, own: k.sim.cc.stackTimers !== false});
     if (q.hasBlockUlt()) k.buff(q, 'korS1u', 'BlockPowerQuick', P('S1', 4), {max: P('S1', 5), dur: {turn: P('S1', 6)}, own: k.sim.cc.stackTimers !== false});
   };
@@ -93,7 +93,7 @@ K[5701] = k => {
   const s3Of = {s: ['korS3s', 'Strength', 9, 'Awareness', 8], p: ['korS3p', 'Spirit', 12, 'Reflex', 11]};
   const s3Run = end => { const spiOld = end && s3St.p.on && s3St.p.since; for (const x of ['s', 'p']) {
     const st = s3St[x], [key, stat, val, prop, lim] = s3Of[x], high = p.sec(prop) > Math.min(100, P('S3', lim));   // the table has 100 % for both, the text 105 % for Awareness
-    if (end) { const was = st.on; st.free = !high; st.on = high && !(was && pos1 && !(sim.flow('korS3Stay') && st.since && !s1Left && !(x === 's' && spiOld))); if (was && !st.on) sim.removeBuff(p, key); if (st.on && !was) { k.self(key, stat, P('S3', val), {stackless: true}); if (!(st.on = sim.stacks(p, key) > 0)) st.free = true; } st.since = st.on; }
+    if (end) { const was = st.on; st.free = !high; st.on = high && !(was && pos1 && !(sim.flow('korS3Stay') && sim.flow('korS1Full') && sim.flow('korS1Third') && st.since && !s1Left && !(x === 's' && spiOld))); if (was && !st.on) sim.removeBuff(p, key); if (st.on && !was) { k.self(key, stat, P('S3', val), {stackless: true}); if (!(st.on = sim.stacks(p, key) > 0)) st.free = true; } st.since = st.on; }
     else if (high && st.free) { st.free = false; if (!st.on) { st.since = false; k.self(key, stat, P('S3', val), {stackless: true}); st.on = sim.stacks(p, key) > 0; if (!st.on) st.free = true; } }
   } };
   const liveCheck = () => {

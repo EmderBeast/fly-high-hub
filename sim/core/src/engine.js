@@ -514,7 +514,7 @@ HFH.defaultCC = () => ({
   oiTempoServe: true,         // Oikawa (School Festival) S1: the [Attack Tempo] of an [Inspired] player's touch comes before all other checks of that touch (120 of 120 serves on 01.01.2027)
   korS4Exact: true,           // Korai (Winter Sports) S4: Power from Quick without rounding down to steps of 500 (57014121)
   oppKinBlock: true,          // opponent Aoba Johsai: Kindaichi's quick spike gives our front row -10 % Block for 2 net crossings (26 of 27)
-  // found in the captures after that (off, waiting for the user's yes, Club Contest only)
+  // 4.63.343 (the user's yes 02.01.2027, Club Contest only), together with korS1Full above
   korS1Third: true,           // Korai (Winter Sports) S1: in rally 1 he can gain 3 stacks himself, with R4 and an own skill in rally 1 only 2 (61 of 61); needs korS1Full
   korS3Stay: true,            // Korai (Winter Sports) S3 on slot 1: when the renewed bonus stays at the rally end (355 of 355); needs korS1Full and korS1Third
   oiFreeTempo: true,          // Oikawa (School Festival) S1: a free ball received by an [Inspired] player gives [Attack Tempo] as well (29 of 32)
@@ -1727,7 +1727,7 @@ if (((fr.p && fr.p.exh0) || p.exh0) && this.exhAus(a, p)) continue; }
     const a = {actor: rec, type: 'receive', free: true, power: 0, crit: false, isUlt: false, isSkill: false, bonus: [], extra: {}};
     this.lastAction = a; if (this.cc.freeForm8) this.emit('freeRecv', a);   // rule freeForm8: skills that react to every receive
     this.freeTouched(rec);
-    this.endReceive(a, this.rollLevel('free'));
+    this.endReceive(a, this.rollLevel('free')); return rec;
   }
   // rule freeTouch: it is one of our touches like any receive: +6 morale (captures: 161 of 168 outside an awakening), 1 stamina, and it
   // uses up one of the 8 touches of the awakening
@@ -2112,7 +2112,7 @@ if (((fr.p && fr.p.exh0) || p.exh0) && this.exhAus(a, p)) continue; }
     }
     // free ball: our setter plays it straight away, nobody receives (rule freeNoReceive, CC captures 17.11.2026: 19 of 111 sets
     // came without a receive of ours)
-    if (free && this.cc.freeNoReceive !== false) { this.lastBlockers = null; if (this.cc.perfectReal) this.freeReceive(); return yield* this.attackG(null, false); }
+    if (free && this.cc.freeNoReceive !== false) { this.lastBlockers = null; const rec = this.cc.perfectReal ? this.freeReceive() : null; return yield* this.attackG(this.flow('freeBack') ? rec : null, false); }   // rule freeBack: who took the free ball does not set it as well
     // receive
     this.awPick = true;   // rule awBlockRec: who receives and with what is chosen in the same state as the receive itself
     const rec = this.chooseReceiver(this.lastBlockers), rs = rec ? this.readySkills(rec, 'receive') : [];

@@ -4,7 +4,7 @@
  "calib": 70,
  "source": {
   "repo": "hfh-cc-simulator",
-  "commit": "c1fa497a39dfadf7f2dfaaaad326c3d48290d19c",
+  "commit": "1da97b299a46068ad2d16bfd95af543ad7ec5553",
   "dirty": false
  },
  "order": [
@@ -59,8 +59,8 @@
  "news": "changelog.js",
  "files": {
   "engine.js": {
-   "sha256": "0e9c428150a9132df923ea0b0a2ecb800e18d7f537b06eb3efb1102e60476e2e",
-   "bytes": 241997
+   "sha256": "928f6ee3580f8ce41055ebfabf0af70a9695dbe1e60270e46f5bd8c9e0ef484e",
+   "bytes": 242123
   },
   "kits_base.js": {
    "sha256": "cba47f0bc2afc75b6e0bfe98ce6e20d9d91fa4dc2a9430532cecb5fd657c387c",
@@ -75,8 +75,8 @@
    "bytes": 11062
   },
   "kits_core.js": {
-   "sha256": "ac9bfb86ef196857202ea0f46ae0549b49541b7118c078f847d360b3bdb52030",
-   "bytes": 37960
+   "sha256": "28ddab38616ee47b0cdcb12bfe7333daf9f23f6b144516c7645a703e303ad6b7",
+   "bytes": 38025
   },
   "kits_core2.js": {
    "sha256": "752d7eed36b565f6b4c38693c25578d1fb43cdfc9ffd5c2ec5b7a1c5fe59126f",

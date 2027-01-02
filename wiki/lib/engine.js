@@ -515,7 +515,7 @@ HFH.defaultCC = () => ({
   oiTempoServe: true,         // Oikawa (School Festival) S1: the [Attack Tempo] of an [Inspired] player's touch comes before all other checks of that touch (120 of 120 serves on 01.01.2027)
   korS4Exact: true,           // Korai (Winter Sports) S4: Power from Quick without rounding down to steps of 500 (57014121)
   oppKinBlock: true,          // opponent Aoba Johsai: Kindaichi's quick spike gives our front row -10 % Block for 2 net crossings (26 of 27)
-  // found in the captures after that (off, waiting for the user's yes, Club Contest only)
+  // 4.63.343 (the user's yes 02.01.2027, Club Contest only), together with korS1Full above
   korS1Third: true,           // Korai (Winter Sports) S1: in rally 1 he can gain 3 stacks himself, with R4 and an own skill in rally 1 only 2 (61 of 61); needs korS1Full
   korS3Stay: true,            // Korai (Winter Sports) S3 on slot 1: when the renewed bonus stays at the rally end (355 of 355); needs korS1Full and korS1Third
   oiFreeTempo: true,          // Oikawa (School Festival) S1: a free ball received by an [Inspired] player gives [Attack Tempo] as well (29 of 32)
@@ -1728,7 +1728,7 @@ if (((fr.p && fr.p.exh0) || p.exh0) && this.exhAus(a, p)) continue; }
     const a = {actor: rec, type: 'receive', free: true, power: 0, crit: false, isUlt: false, isSkill: false, bonus: [], extra: {}};
     this.lastAction = a; if (this.cc.freeForm8) this.emit('freeRecv', a);   // rule freeForm8: skills that react to every receive
     this.freeTouched(rec);
-    this.endReceive(a, this.rollLevel('free'));
+    this.endReceive(a, this.rollLevel('free')); return rec;
   }
   // rule freeTouch: it is one of our touches like any receive: +6 morale (captures: 161 of 168 outside an awakening), 1 stamina, and it
   // uses up one of the 8 touches of the awakening
@@ -2113,7 +2113,7 @@ if (((fr.p && fr.p.exh0) || p.exh0) && this.exhAus(a, p)) continue; }
     }
     // free ball: our setter plays it straight away, nobody receives (rule freeNoReceive, CC captures 17.11.2026: 19 of 111 sets
     // came without a receive of ours)
-    if (free && this.cc.freeNoReceive !== false) { this.lastBlockers = null; if (this.cc.perfectReal) this.freeReceive(); return yield* this.attackG(null, false); }
+    if (free && this.cc.freeNoReceive !== false) { this.lastBlockers = null; const rec = this.cc.perfectReal ? this.freeReceive() : null; return yield* this.attackG(this.flow('freeBack') ? rec : null, false); }   // rule freeBack: who took the free ball does not set it as well
     // receive
     this.awPick = true;   // rule awBlockRec: who receives and with what is chosen in the same state as the receive itself
     const rec = this.chooseReceiver(this.lastBlockers), rs = rec ? this.readySkills(rec, 'receive') : [];
@@ -3867,7 +3867,7 @@ K[5701] = k => {
   let own = 0, ownAt = -1, ownSk = -1; k.on('skillStart', a => { if (a.actor === p) ownSk = sim.rally; });
   const s1Touch = a => {
     if (!p.onCourt) return; const q = a.actor; if (!HFH.hasBlockSkill(q)) return;
-    if (q === p && sim.flow('korS1Full')) { if (ownAt !== sim.rally) { ownAt = sim.rally; own = 0; } if (++own > (sim.rally === 1 && sim.flow('korS1Third') && !(k.has('R4') && ownSk === 1) ? 3 : 2)) return; }   // rule korS1Full: Korai himself gains at most 2 stacks a rally (27 of 27; in rally 1 of one account 3, reason open)
+    if (q === p && sim.flow('korS1Full')) { if (ownAt !== sim.rally) { ownAt = sim.rally; own = 0; } if (++own > (sim.rally === 1 && sim.flow('korS1Third') && !(k.has('R4') && (ownSk === 1 || a.isSkill)) ? 3 : 2)) return; }   // rule korS1Full: Korai himself gains at most 2 stacks a rally (27 of 27; in rally 1 of one account 3; korS1Third)
     k.buff(q, 'korS1', 'BlockPowerQuick', P('S1', 1), {max: P('S1', 2), dur: {turn: P('S1', 3)}, own: k.sim.cc.stackTimers !== false});
     if (q.hasBlockUlt()) k.buff(q, 'korS1u', 'BlockPowerQuick', P('S1', 4), {max: P('S1', 5), dur: {turn: P('S1', 6)}, own: k.sim.cc.stackTimers !== false});
   };
@@ -3945,7 +3945,7 @@ K[5701] = k => {
   const s3Of = {s: ['korS3s', 'Strength', 9, 'Awareness', 8], p: ['korS3p', 'Spirit', 12, 'Reflex', 11]};
   const s3Run = end => { const spiOld = end && s3St.p.on && s3St.p.since; for (const x of ['s', 'p']) {
     const st = s3St[x], [key, stat, val, prop, lim] = s3Of[x], high = p.sec(prop) > Math.min(100, P('S3', lim));   // the table has 100 % for both, the text 105 % for Awareness
-    if (end) { const was = st.on; st.free = !high; st.on = high && !(was && pos1 && !(sim.flow('korS3Stay') && st.since && !s1Left && !(x === 's' && spiOld))); if (was && !st.on) sim.removeBuff(p, key); if (st.on && !was) { k.self(key, stat, P('S3', val), {stackless: true}); if (!(st.on = sim.stacks(p, key) > 0)) st.free = true; } st.since = st.on; }
+    if (end) { const was = st.on; st.free = !high; st.on = high && !(was && pos1 && !(sim.flow('korS3Stay') && sim.flow('korS1Full') && sim.flow('korS1Third') && st.since && !s1Left && !(x === 's' && spiOld))); if (was && !st.on) sim.removeBuff(p, key); if (st.on && !was) { k.self(key, stat, P('S3', val), {stackless: true}); if (!(st.on = sim.stacks(p, key) > 0)) st.free = true; } st.since = st.on; }
     else if (high && st.free) { st.free = false; if (!st.on) { st.since = false; k.self(key, stat, P('S3', val), {stackless: true}); st.on = sim.stacks(p, key) > 0; if (!st.on) st.free = true; } }
   } };
   const liveCheck = () => {
