@@ -146,4 +146,18 @@ for (const [i, [what, re]] of [["Entscheiden", /UPDATE st_proofs SET st = /], ["
   const hand = await revoke(db, await loadList(env, new Request(UC)), { force: true });
   ok(hand.revoked === 2 && !has(lib) && !has(out), "  von Hand nimmt Emder auch die zurück");
 }
+// ---------- 02.01.2027: falsch angenommene Belege berichtigen, die Punkte bleiben ----------
+{
+  const [a, b] = [key(), key()], u1 = await match(31, [a, b]), u2 = await match(32, [a]), u3 = await match(33, [a]); await decide(u1, [{ k: a, st: "y" }, { k: b, st: "y" }]); await decide(u2, [{ k: a, st: "y" }]);
+  const had = [31, 32].map(points), rows = [{ id: u1.id, k: a }, { id: u1.id, k: b }, { id: u2.id, k: a }], send = (rows, x = {}) => call(bot, UB, BOT, { op: "correct", rows, why: "substitution, not a libero swap", ...x }), st = (u, k) => raw.prepare(`SELECT st, by, cnt, why FROM st_proofs WHERE sid = ? AND k = ?`).get(u.id, k);
+  const show = await send(rows); ok(show.j.ok && show.j.changed === 0 && show.j.rows.length === 3 && show.j.rows[0].n === 2 && item(a) === 2 && st(u1, a).st === "y", "Berichtigen ohne apply zeigt nur, was sich ändern würde");
+  const bad = await send([...rows, { id: u3.id, k: a }], { apply: true }); ok(bad.s === 409 && item(a) === 2 && item(b) === 1 && st(u1, a).st === "y", "  ist einer davon nicht angenommen, ändert sich nichts");
+  ok((await call(bot, UB, {}, { op: "correct", rows, why: "x", apply: true })).s === 401 && (await send(rows, { apply: true, why: "" })).s === 400, "  nur der Bot, und nur mit Grund");
+  fail.on = /UPDATE st_proofs SET st = 'n'/; const broken = await send(rows, { apply: true }); fail.on = null; ok(broken.s === 500 && item(a) === 2 && item(b) === 1, "  fällt die Datenbank dabei aus, ist nichts passiert");
+  const real = await send(rows, { apply: true }), twice = await send(rows, { apply: true });
+  ok(real.j.changed === 3 && twice.s === 409 && item(a) === 0 && item(b) === 0 && st(u1, a).st === "n" && st(u1, a).by === "emder" && st(u1, a).cnt === 0, `  berichtigt: drei Belege zählen nicht mehr, genau einmal (${JSON.stringify([real.j.changed, item(a), item(b)])})`);
+  ok([31, 32].map(points).join() === had.join() && had[0] === full(a) + full(b), "  die Punkte bleiben");
+  await call(bot, UB, BOT, { op: "decide", id: u1.id, by: "recheck", rows: [{ k: a, st: "y" }] }); ok(st(u1, a).st === "n" && item(a) === 0, "  ein neuer Prüflauf ändert sie nicht wieder");
+  await decide(u3, [{ k: a, st: "y" }]); ok(item(a) === 1 && points(33) === full(a), "  der nächste richtige Beleg zählt als erster");
+}
 console.log(fails ? `${fails} von ${n} FEHLER` : `alle ${n} ok`); process.exit(fails ? 1 : 0);
