@@ -1,7 +1,7 @@
 // "Team herunterladen" im CC-Simulator: ein Team-Steckbrief als PNG (12./13.12.2026).
 // Ein Fenster mit Häkchen wählt die Teile (gemerkt in localStorage): Aufstellung (Spielfeld der Seite mit Team-Rating,
 // Level/R, Rating je Karte und Bank), Lineup/Opponent Specialty, Wechsel, Libero-Wechsel + Auto-Wechsel, Angriff (Spikes 1.–5.,
-// Danach greift an, Block, Punktmacher, Aufschlag-Trick), Aufschlag-Voreinstellung, Coach (Level, Expert Guidance, Positional
+// Danach greift an, Block, Punktmacher, ersten Ballwechsel abgeben), Aufschlag-Voreinstellung, Coach (Level, Expert Guidance, Positional
 // Advantages), Cheers und Bonds. Durchschnitt, höchster und niedrigster Score stehen immer im Bild (Emder 24.12.2026), unter dem Namen
 // auch, was es in der gerechneten Region noch nicht gibt. Aus der Kommandozeile: tools/cc/teambild.cjs.
 // Eigenständiges Zusatzskript (Script-Tag am Ende von cc/index.html). Liest das Team über HFH.ccApi / HFH.ccState,
@@ -31,7 +31,7 @@
       subs: 'Wechsel', noSubs: 'Keine Wechsel geplant', after: n => `nach Rallye ${n}`, forX: (a, b) => `${a} für ${b}`, forW: 'für', inTxt: 'kommt rein', pos: s => s === 'L' ? 'Libero' : `Pos ${s}`,
       li: 'Libero-Wechsel', liFor: x => `Libero für ${x} (hintere Reihe)`, liOff: 'Libero spielt nicht', noLi: 'Kein Libero', auto: 'Auto-Wechsel', on: 'AN', off: 'AUS',
       atk: 'Angriff', who: 'Wer greift an?', pol: {smart: 'Wie im Spiel (Auto)', best: 'Stärkster Angriff gerade', priority: 'Feste Reihenfolge'}, spikes: 'Spikes im Match', free: 'frei',
-      rest: 'Danach greift immer an', lead: 'Führt immer den Block', fin: 'Punktmacher', finP: n => n === 'first' ? 'punktet, sobald er auf dem Feld ist (einmal)' : n === 'court' ? 'punktet immer, solange er auf dem Feld ist' : `macht unseren ${n}. Punkt`, autoW: 'Auto', nobody: 'keiner', concede: 'Ersten Punkt abgeben (Aufschlag-Trick)', prio: 'Feste Reihenfolge',
+      rest: 'Danach greift immer an', lead: 'Führt immer den Block', fin: 'Punktmacher', finP: n => n === 'first' ? 'punktet, sobald er auf dem Feld ist (einmal)' : n === 'court' ? 'punktet immer, solange er auf dem Feld ist' : `macht unseren ${n}. Punkt`, autoW: 'Auto', nobody: 'keiner', concede: 'Ersten Ballwechsel abgeben', prio: 'Feste Reihenfolge',
       serve: 'Aufschlag-Voreinstellung', noServe: 'Kein Pinch Server gesetzt',
       coach: 'Coach', noCoach: 'Kein Coach', rating: 'Rating', guide: 'Expert Guidance', pa: 'Positional Advantages', rar: {1: 'Rare', 2: 'Epic', 3: 'Legendary'},
       cheer: 'Cheers', noCheer: 'Keine Cheers eingesetzt', cheerOff: 'Cheers aus', bonds: 'Bonds', noBonds: 'Keine Bonds aktiv', site: 'CC-Simulator'},
@@ -48,7 +48,7 @@
       subs: 'Subs', noSubs: 'No subs planned', after: n => `after rally ${n}`, forX: (a, b) => `${a} for ${b}`, forW: 'for', inTxt: 'comes in', pos: s => s === 'L' ? 'libero' : `pos ${s}`,
       li: 'Libero switch', liFor: x => `Libero for ${x} (back row)`, liOff: 'Libero does not play', noLi: 'No libero', auto: 'Auto switch', on: 'ON', off: 'OFF',
       atk: 'Attack', who: 'Who attacks?', pol: {smart: 'Like the game (auto)', best: 'Strongest attack right now', priority: 'Fixed order'}, spikes: 'Spikes of the match', free: 'free',
-      rest: 'After that, always attacks', lead: 'Always leads the block', fin: 'Point maker', finP: n => n === 'first' ? 'scores as soon as he is on the court (once)' : n === 'court' ? 'scores every time while he is on the court' : `makes our ${n === 1 ? '1st' : n === 2 ? '2nd' : '3rd'} point`, autoW: 'Auto', nobody: 'nobody', concede: 'Give the first point away (serve trick)', prio: 'Fixed order',
+      rest: 'After that, always attacks', lead: 'Always leads the block', fin: 'Point maker', finP: n => n === 'first' ? 'scores as soon as he is on the court (once)' : n === 'court' ? 'scores every time while he is on the court' : `makes our ${n === 1 ? '1st' : n === 2 ? '2nd' : '3rd'} point`, autoW: 'Auto', nobody: 'nobody', concede: 'Give the first rally away', prio: 'Fixed order',
       serve: 'Server pre-setting', noServe: 'No pinch server set',
       coach: 'Coach', noCoach: 'No coach', rating: 'Rating', guide: 'Expert Guidance', pa: 'Positional Advantages', rar: {1: 'Rare', 2: 'Epic', 3: 'Legendary'},
       cheer: 'Cheers', noCheer: 'No cheers deployed', cheerOff: 'Cheers off', bonds: 'Bonds', noBonds: 'No bonds active', site: 'CC Simulator'}

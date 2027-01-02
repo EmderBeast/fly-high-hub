@@ -2023,7 +2023,7 @@ function openSettings() {
     <label class="check"><input type="checkbox" id="shGlb" ${settings.glb !== false ? 'checked' : ''}> Neue 3D-Modelle aus den Ganzkörperbildern</label>
     <p class="hint" data-noi18n>${esc(tx().glbHint)}</p>
     </div>
-    <label class="check"><input type="checkbox" id="shConcede" ${M.opts.team && M.opts.team.concedeFirst ? 'checked' : ''}> Ersten Punkt abgeben (Aufschlag-Trick)</label>
+    <label class="check"><input type="checkbox" id="shConcede" ${M.opts.team && M.opts.team.concedeFirst ? 'checked' : ''}> Ersten Ballwechsel abgeben</label>
     <p class="hint">Wie in einem CC-Lauf auf Video: Der erste Ballwechsel geht verloren, der Gegner schlägt einmal auf, das Team rotiert einmal, danach geht es normal weiter und der Spieler von Position 2 schlägt auf. Gilt sofort, solange der erste Ballwechsel läuft, sonst ab „Neu starten“. Dauerhaft unter „Wechsel → Angriff“ (Knopf unter dem Feld).</p>
     <div class="sh-row sh-res"><button type="button" class="pbtn" id="shRes">${esc(T.result)}</button></div>`);
   const sh = $p('#plSheet');

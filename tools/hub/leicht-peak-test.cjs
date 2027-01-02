@@ -20,7 +20,8 @@ const ROOT = path.resolve(process.argv[2] || path.join(__dirname, '..', '..'));
 // 01.01.2027: 2 KB mehr, 31 weitere Regeln im Rechenkern (Simulator 4.63.337), die Grenzen von meta je 5 höher
 // 01.01.2027: Seite 371, lineup 610 / 708, zwei weitere Regeln im Rechenkern (Simulator 4.63.338), die Grenzen je 5 höher
 // 02.01.2027: Seite 376, lineup 616, meta 695, vier Regeln an und neun Schalter mehr im Rechenkern (Simulator 4.63.341), die Grenzen je 4 höher
-const GRENZE = { seite: 379, huelle: 220, lineup: [619, 713, 620], meta: [697, 808, 180] };
+// 02.01.2027: 1 KB mehr für die Regel friendBand (aus), danach-Grenzen je 2 höher
+const GRENZE = { seite: 379, huelle: 220, lineup: [619, 715, 620], meta: [697, 810, 180] };
 const HUELLE = /^\/(index\.html$|hub\/|chat\/|guide\/|search\/|discord\/|api\/|favicon|manifest|img\/app\/)/;
 const ANSICHT = { lineup: '#court .bslot', meta: '#view .pk-list .pk-row' };
 const NIE = {

@@ -197,7 +197,7 @@ HFH.COUNTERS = {receive: 'quick', quick: 'block', block: 'power', power: 'receiv
 //   rotateAll, sfBondNext, wsBondStay, m215201Left, yaEffOpp (with oppUlts), bbBondOne, pcInspStay, leR2Stay. Eleven second halves of memories:
 //   m235801Set, m221311Ult, m235902Str, m231201Tempo, m245101Two, m235003Pers, m235202Fire, m232707Low, m222606Wall, m215304Next,
 //   m225305Debuff. m241303Quick stays off, it is only in the game table. What each one says stands at its switch in HFH.defaultCC.
-HFH.CALIB = 68;
+HFH.CALIB = 69;
 HFH.RALLY_BREAK_OLD = 8.85; // the pause up to 4.63.317 (fast device, the PC of the old captures)
 HFH.calibCC = () => ({
   time: {touch: 1.24, skill: 0, ult: 0, rallyBreak: 10.6, breakSpread: 4, start: 5.5, oppBlock: true, lastDig: true},
@@ -503,15 +503,17 @@ HFH.defaultCC = () => ({
   lvlPoint: true,             // from the 4th crossing on the result of the set decides, not the power: HFH.LVL_POINT (434 spikes); needs spNc4
   r1Level: true,              // rally 1: receives and sets end worse than later: HFH.TOUCH_LEVEL.cc1
   oppBlkBack: false,          // a PERFECT block of the opponent sends our weak spike back to us: after a set of level 3 or 4 only (HFH.OPP_BLOCK, 53 of 53)
-  // found in 11 captured matches of 01.01.2027 (off, waiting for the user's yes, Club Contest only)
-  teLevRec: false,            // Term-End bond (buff 111215131): while Kenma and Lev (Term-End) both stand on the court, players with a Quick Spike skill receive with +100 % (176 of 176)
-  leCopyFull: false,          // Lev (Term-End) S3 copies half of the ace holder's whole Strength, also the part the holder has from another copy (buff 58023149)
-  rq4Now: false,              // Rapid Quick Attack (4 pieces): the stack already counts for the spike that gives it, spikes without a skill give none (63 of 63)
-  kmServeOnce: false,         // Kenma (Term-End): no bonus for the server who still carries it from the rally before, or when Kenma was not on the court then
-  kmS3Rec: false,             // Kenma (Term-End) S3: Strength and Spirit at the round start only for players with a Receive skill of their own (belongs to leCopyFull)
-  korS1Full: false,           // Korai (Winter Sports) S1: a full stack takes no new one (171 of 171; older matches fit worse, reason open)
-  korS4Exact: false,          // Korai (Winter Sports) S4: Power from Quick without rounding down to steps of 500 (57014121)
-  oppKinBlock: false,         // opponent Aoba Johsai: Kindaichi's quick spike gives our front row -10 % Block for 2 net crossings (26 of 27)
+  // 4.63.342 (the user's yes 02.01.2027, Club Contest only): nine rules found in 11 captured matches of 01.01.2027; korS1Full stays off (one account only)
+  teLevRec: true,             // Term-End bond (buff 111215131): while Kenma and Lev (Term-End) both stand on the court, players with a Quick Spike skill receive with +100 % (176 of 176)
+  leCopyFull: true,           // Lev (Term-End) S3 copies half of the ace holder's whole Strength, also the part the holder has from another copy (buff 58023149)
+  rq4Now: true,               // Rapid Quick Attack (4 pieces): the stack already counts for the spike that gives it, spikes without a skill give none (63 of 63)
+  kmServeOnce: true,          // Kenma (Term-End): no bonus for the server who still carries it from the rally before, or when Kenma was not on the court then
+  kmS3Rec: true,              // Kenma (Term-End) S3: Strength and Spirit at the round start only for players with a Receive skill of their own (belongs to leCopyFull)
+  korS1Full: false,           // Korai (Winter Sports) S1: a full stack takes no new one (171 of 171), and Korai himself gains at most 2 a rally (27 of 27)
+  m215701First: true,         // Memory Korai (Winter Sports, 215701): the stacks begin with the wearer's first skill of the match (979 of 979 touches, before 758)
+  oiTempoServe: true,         // Oikawa (School Festival) S1: the [Attack Tempo] of an [Inspired] player's touch comes before all other checks of that touch (120 of 120 serves on 01.01.2027)
+  korS4Exact: true,           // Korai (Winter Sports) S4: Power from Quick without rounding down to steps of 500 (57014121)
+  oppKinBlock: true,          // opponent Aoba Johsai: Kindaichi's quick spike gives our front row -10 % Block for 2 net crossings (26 of 27)
   blk2Opp: false,             // our 2nd block of a rally the opponent serves is perfect in 10 of 13
   taR4Stay: false,            // his planned substitution waits for that point (off: the free play hits the captures a little worse)
   iwR2Point: true,            // 4.63.340: Iwaizumi (SF) R2: the lent morale goes back at the point; a bar only that point filled is not full any more (3 of 3)
@@ -824,6 +826,8 @@ HFH.migrateCC = cc => {
   if (v < 67) for (const k of ['taR4Auto', 'awBlockRec', 'iwR2Point']) cc[k] = true;
   // CALIB 68 (4.63.341): no point before the 4th net crossing, then the result of the set decides, weaker receives and sets in rally 1; Club Contest only (the user, 02.01.2027)
   if (v < 68) for (const k of ['spNc4', 'blkNc4', 'lvlPoint', 'r1Level']) cc[k] = true;
+  // CALIB 69 (4.63.342): nine rules found in the captures of 01.01.2027; Club Contest only (the user, 02.01.2027)
+  if (v < 69) for (const k of ['teLevRec', 'leCopyFull', 'kmS3Rec', 'rq4Now', 'kmServeOnce', 'korS4Exact', 'oppKinBlock', 'm215701First', 'oiTempoServe']) cc[k] = true;
   cc.calib = HFH.CALIB;
   return cc;
 };

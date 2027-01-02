@@ -3,7 +3,7 @@ HFH.soonDa();
 //~X_SOON.1
 // ---- soon_data.js
 /* "Bald in Global" – data for src/soon.js (2026-12-05, tools/teamsearch/tl_data.js).
-   tl[opp]: segments {a, b, s (kick-off six), e (six after the subs), li, x (bench), m (main attacker), nd (index of the last SP character it needs, as a player or for a worn memory; -1 none), mm (memory of each member), p (match settings: sa sub rally per slot, lf libero for, cd give away the first point, fin first-point scorer, op opening, bl block leader), sc (average score in millions,
+   tl[opp]: segments {a, b, s (kick-off six), e (six after the subs), li, x (bench), m (main attacker), nd (index of the last SP character it needs, as a player or for a worn memory; -1 none), mm (memory of each member), p (match settings: sa sub rally per slot, lf libero for, cd give the first rally away, fin first-point scorer, op opening, bl block leader), sc (average score in millions,
    400 matches)}: the best found Club Contest team of every point a..b of HFH.SP_ORDER against that opponent specialty.
    up[charId][opp]: {d (percent on the average score of the best Global team), how, out}: the best spot for a coming character.
    date, ver: when and with which simulator the sc were measured with the teams of HFH.SOON_FIT, every point only with the cards out by then (its collection bonds too). date0, ver0: the
@@ -138,19 +138,19 @@ const chr = id => HFH.DATA && HFH.DATA.charById && HFH.DATA.charById[id];
 const rar = c => P.card[c.rarity] ? c.rarity : 'N';
 const T = {
   de: {coach: 'Coach', pa: 'Positional Advantages', lv: 'Lv', from: g => g ? 'aus dem besten Global-Team' : 'aus dem besten Japan-Team', subs: 'Wechsel', noSubs: 'Keine Wechsel',
-    after: n => `nach Rallye ${n}`, for: s => `auf Pos ${s}`, set: 'Settings', li: x => `Libero für ${x}`, liOff: 'Libero spielt nicht', cd: 'Ersten Punkt abgeben: an', cdOff: 'Ersten Punkt abgeben: aus',
+    after: n => `nach Rallye ${n}`, for: s => `auf Pos ${s}`, set: 'Settings', li: x => `Libero für ${x}`, liOff: 'Libero spielt nicht', cd: 'Ersten Ballwechsel abgeben: an', cdOff: 'Ersten Ballwechsel abgeben: aus',
     fin: 'Macht den ersten Punkt', op: 'Eröffnung (erste Angriffe)', bl: 'Block-Anführer', auto: 'automatisch', mems: 'Memories', out: 'geht raus', inn: 'kommt rein', none: 'keine'},
   en: {coach: 'Coach', pa: 'Positional Advantages', lv: 'Lv', from: g => g ? 'from the best Global team' : 'from the best Japan team', subs: 'Subs', noSubs: 'No subs',
-    after: n => `after rally ${n}`, for: s => `on pos ${s}`, set: 'Settings', li: x => `Libero for ${x}`, liOff: 'Libero does not play', cd: 'Give away the first point: on', cdOff: 'Give away the first point: off',
+    after: n => `after rally ${n}`, for: s => `on pos ${s}`, set: 'Settings', li: x => `Libero for ${x}`, liOff: 'Libero does not play', cd: 'Give the first rally away: on', cdOff: 'Give the first rally away: off',
     fin: 'Scores the first point', op: 'Opening (first attacks)', bl: 'Block leader', auto: 'automatic', mems: 'Memories', out: 'goes out', inn: 'comes in', none: 'none'},
   fr: {coach: 'Coach', pa: 'Positional Advantages', lv: 'Lv', from: g => g ? 'de la meilleure équipe Global' : 'de la meilleure équipe du Japon', subs: 'Remplacements', noSubs: 'Aucun remplacement',
     after: n => `après l’échange ${n}`, for: s => `en pos. ${s}`, set: 'Réglages', li: x => `Libéro pour ${x}`, liOff: 'Le libéro ne joue pas', cd: 'Laisser le premier point : oui', cdOff: 'Laisser le premier point : non',
     fin: 'Marque le premier point', op: 'Ouverture (premières attaques)', bl: 'Contreur principal', auto: 'automatique', mems: 'Memories', out: 'sort', inn: 'entre', none: 'aucun'},
   es: {coach: 'Coach', pa: 'Positional Advantages', lv: 'Lv', from: g => g ? 'del mejor equipo de Global' : 'del mejor equipo de Japón', subs: 'Cambios', noSubs: 'Sin cambios',
-    after: n => `tras el rally ${n}`, for: s => `en pos. ${s}`, set: 'Ajustes', li: x => `Líbero por ${x}`, liOff: 'El líbero no juega', cd: 'Ceder el primer punto: sí', cdOff: 'Ceder el primer punto: no',
+    after: n => `tras el rally ${n}`, for: s => `en pos. ${s}`, set: 'Ajustes', li: x => `Líbero por ${x}`, liOff: 'El líbero no juega', cd: 'Ceder el primer peloteo: sí', cdOff: 'Ceder el primer peloteo: no',
     fin: 'Marca el primer punto', op: 'Apertura (primeros ataques)', bl: 'Líder de bloqueo', auto: 'automático', mems: 'Memories', out: 'sale', inn: 'entra', none: 'ninguno'},
   pt: {coach: 'Técnico', pa: 'Positional Advantages', lv: 'Lv', from: g => g ? 'da melhor equipe Global' : 'da melhor equipe do Japão', subs: 'Substituições', noSubs: 'Sem substituições',
-    after: n => `após o rali ${n}`, for: s => `na pos. ${s}`, set: 'Configurações', li: x => `Líbero no lugar de ${x}`, liOff: 'O líbero não joga', cd: 'Ceder o primeiro ponto: sim', cdOff: 'Ceder o primeiro ponto: não',
+    after: n => `após o rali ${n}`, for: s => `na pos. ${s}`, set: 'Configurações', li: x => `Líbero no lugar de ${x}`, liOff: 'O líbero não joga', cd: 'Ceder o primeiro rali: sim', cdOff: 'Ceder o primeiro rali: não',
     fin: 'Marca o primeiro ponto', op: 'Abertura (primeiros ataques)', bl: 'Líder do bloqueio', auto: 'automático', mems: 'Memories', out: 'sai', inn: 'entra', none: 'nenhum'}
 };
 const L = () => T[HFH.LANG] || T.en;

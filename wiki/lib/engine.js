@@ -198,7 +198,7 @@ HFH.COUNTERS = {receive: 'quick', quick: 'block', block: 'power', power: 'receiv
 //   rotateAll, sfBondNext, wsBondStay, m215201Left, yaEffOpp (with oppUlts), bbBondOne, pcInspStay, leR2Stay. Eleven second halves of memories:
 //   m235801Set, m221311Ult, m235902Str, m231201Tempo, m245101Two, m235003Pers, m235202Fire, m232707Low, m222606Wall, m215304Next,
 //   m225305Debuff. m241303Quick stays off, it is only in the game table. What each one says stands at its switch in HFH.defaultCC.
-HFH.CALIB = 68;
+HFH.CALIB = 69;
 HFH.RALLY_BREAK_OLD = 8.85; // the pause up to 4.63.317 (fast device, the PC of the old captures)
 HFH.calibCC = () => ({
   time: {touch: 1.24, skill: 0, ult: 0, rallyBreak: 10.6, breakSpread: 4, start: 5.5, oppBlock: true, lastDig: true},
@@ -504,15 +504,17 @@ HFH.defaultCC = () => ({
   lvlPoint: true,             // from the 4th crossing on the result of the set decides, not the power: HFH.LVL_POINT (434 spikes); needs spNc4
   r1Level: true,              // rally 1: receives and sets end worse than later: HFH.TOUCH_LEVEL.cc1
   oppBlkBack: false,          // a PERFECT block of the opponent sends our weak spike back to us: after a set of level 3 or 4 only (HFH.OPP_BLOCK, 53 of 53)
-  // found in 11 captured matches of 01.01.2027 (off, waiting for the user's yes, Club Contest only)
-  teLevRec: false,            // Term-End bond (buff 111215131): while Kenma and Lev (Term-End) both stand on the court, players with a Quick Spike skill receive with +100 % (176 of 176)
-  leCopyFull: false,          // Lev (Term-End) S3 copies half of the ace holder's whole Strength, also the part the holder has from another copy (buff 58023149)
-  rq4Now: false,              // Rapid Quick Attack (4 pieces): the stack already counts for the spike that gives it, spikes without a skill give none (63 of 63)
-  kmServeOnce: false,         // Kenma (Term-End): no bonus for the server who still carries it from the rally before, or when Kenma was not on the court then
-  kmS3Rec: false,             // Kenma (Term-End) S3: Strength and Spirit at the round start only for players with a Receive skill of their own (belongs to leCopyFull)
-  korS1Full: false,           // Korai (Winter Sports) S1: a full stack takes no new one (171 of 171; older matches fit worse, reason open)
-  korS4Exact: false,          // Korai (Winter Sports) S4: Power from Quick without rounding down to steps of 500 (57014121)
-  oppKinBlock: false,         // opponent Aoba Johsai: Kindaichi's quick spike gives our front row -10 % Block for 2 net crossings (26 of 27)
+  // 4.63.342 (the user's yes 02.01.2027, Club Contest only): nine rules found in 11 captured matches of 01.01.2027; korS1Full stays off (one account only)
+  teLevRec: true,             // Term-End bond (buff 111215131): while Kenma and Lev (Term-End) both stand on the court, players with a Quick Spike skill receive with +100 % (176 of 176)
+  leCopyFull: true,           // Lev (Term-End) S3 copies half of the ace holder's whole Strength, also the part the holder has from another copy (buff 58023149)
+  rq4Now: true,               // Rapid Quick Attack (4 pieces): the stack already counts for the spike that gives it, spikes without a skill give none (63 of 63)
+  kmServeOnce: true,          // Kenma (Term-End): no bonus for the server who still carries it from the rally before, or when Kenma was not on the court then
+  kmS3Rec: true,              // Kenma (Term-End) S3: Strength and Spirit at the round start only for players with a Receive skill of their own (belongs to leCopyFull)
+  korS1Full: false,           // Korai (Winter Sports) S1: a full stack takes no new one (171 of 171), and Korai himself gains at most 2 a rally (27 of 27)
+  m215701First: true,         // Memory Korai (Winter Sports, 215701): the stacks begin with the wearer's first skill of the match (979 of 979 touches, before 758)
+  oiTempoServe: true,         // Oikawa (School Festival) S1: the [Attack Tempo] of an [Inspired] player's touch comes before all other checks of that touch (120 of 120 serves on 01.01.2027)
+  korS4Exact: true,           // Korai (Winter Sports) S4: Power from Quick without rounding down to steps of 500 (57014121)
+  oppKinBlock: true,          // opponent Aoba Johsai: Kindaichi's quick spike gives our front row -10 % Block for 2 net crossings (26 of 27)
   blk2Opp: false,             // our 2nd block of a rally the opponent serves is perfect in 10 of 13
   taR4Stay: false,            // his planned substitution waits for that point (off: the free play hits the captures a little worse)
   iwR2Point: true,            // 4.63.340: Iwaizumi (SF) R2: the lent morale goes back at the point; a bar only that point filled is not full any more (3 of 3)
@@ -825,6 +827,8 @@ HFH.migrateCC = cc => {
   if (v < 67) for (const k of ['taR4Auto', 'awBlockRec', 'iwR2Point']) cc[k] = true;
   // CALIB 68 (4.63.341): no point before the 4th net crossing, then the result of the set decides, weaker receives and sets in rally 1; Club Contest only (the user, 02.01.2027)
   if (v < 68) for (const k of ['spNc4', 'blkNc4', 'lvlPoint', 'r1Level']) cc[k] = true;
+  // CALIB 69 (4.63.342): nine rules found in the captures of 01.01.2027; Club Contest only (the user, 02.01.2027)
+  if (v < 69) for (const k of ['teLevRec', 'leCopyFull', 'kmS3Rec', 'rq4Now', 'kmServeOnce', 'korS4Exact', 'oppKinBlock', 'm215701First', 'oiTempoServe']) cc[k] = true;
   cc.calib = HFH.CALIB;
   return cc;
 };
@@ -3571,7 +3575,7 @@ HFH.applyOppSchool = function (sim) {
   // rule oppOsamu (off): Osamu Miya S3 lowers the Receive of our back row by 10 % for 10 net crossings (27113131, buff 1511). Captures
   // 31.12.2026: 53 of 53 of his Ults and 16 of 24 of his spikes without a set; together 29 % of Inarizaki's Power Spikes. A replay names him (e.osamu)
   if (sim.cc.oppOsamu && HFH.oppSchoolOf(sim.cc) === 'Inarizaki') sim.on('oppSpike', e => { if (e.osamu != null ? e.osamu : e.sub !== 'quick' && sim.chance(0.29)) for (const q of sim.backRow()) sim.addDebuff(q, 'oppOsamu', 'Receive', -10, {dur: {nc: 10}, replace: true}); });
-  // rule oppKinBlock (4.63.341, off): the quick spike skill of Aoba Johsai's Kindaichi (12124111, buff 12121111) gives our front row -10 % Block for 2 net
+  // rule oppKinBlock (4.63.342): the quick spike skill of Aoba Johsai's Kindaichi (12124111, buff 12121111) gives our front row -10 % Block for 2 net
   // crossings (26 of 27). A replay names the skill (e.sk); in free play it is 14 % of the spikes (35 of 244)
   if (HFH.oppSchoolOf(sim.cc) === 'Aoba Johsai' && sim.cc.oppKinBlock) {
     let until = 0; sim.on('oppSpike', e => { if (sim.flow('oppKinBlock') && (e.sk != null ? Math.floor(e.sk / 1e4) === 1212 : sim.chance(0.14))) until = sim.ncTotal + 2; });
@@ -3847,8 +3851,10 @@ K[5701] = k => {
   // S1 Dominant Player. 4.63.196: the stack comes before the touch and already counts for it (server, match team2b, 17.11.2026:
   // the buff 57011123/57011133 arrives 17-22 frames before the player's block or spike; Kuroo's Block W was 12 % of his base
   // value too low when it came after the action)
+  let own = 0, ownAt = -1;
   const s1Touch = a => {
     if (!p.onCourt) return; const q = a.actor; if (!HFH.hasBlockSkill(q)) return;
+    if (q === p && sim.flow('korS1Full')) { if (ownAt !== sim.rally) { ownAt = sim.rally; own = 0; } if (++own > 2) return; }   // rule korS1Full: Korai himself gains at most 2 stacks a rally (27 of 27; in rally 1 of one account 3, reason open)
     k.buff(q, 'korS1', 'BlockPowerQuick', P('S1', 1), {max: P('S1', 2), dur: {turn: P('S1', 3)}, own: k.sim.cc.stackTimers !== false});
     if (q.hasBlockUlt()) k.buff(q, 'korS1u', 'BlockPowerQuick', P('S1', 4), {max: P('S1', 5), dur: {turn: P('S1', 6)}, own: k.sim.cc.stackTimers !== false});
   };
@@ -4083,7 +4089,10 @@ K[5501] = k => {
   sim.oiAware = () => leadAw[Math.min(4, sim.leading)] + Math.min(P('S1', 7), sim.attackTempo) * P('S1', 6);   // for Osamu WB S1 (rule omS1Enter)
   k.aura({stat: 'Strength', val: () => Math.min(P('S3', 15), sim.leading * P('S3', 14)), who: q => q === p});
   // rule oiTempoStart: the touch of an [Inspired] player gives its stack when it starts, so his own spike already counts it
-  k.on('preAction', a => { if (sim.cc.oiTempoStart && a.actor && sim.players.includes(a.actor)) { if (insp(a.actor)) gainTempo(P('S1', 5)); if (sim.cc.oiTempoStart === 2 && p.onCourt && a.isUlt) gainTempo(P('S1', 8)); } });
+  const tempoAt = a => { if (sim.cc.oiTempoStart && a.actor && sim.players.includes(a.actor)) { if (insp(a.actor)) gainTempo(P('S1', 5)); if (sim.cc.oiTempoStart === 2 && p.onCourt && a.isUlt) gainTempo(P('S1', 8)); } };
+  k.on('preAction', a => { if (!sim.flow('oiTempoServe')) tempoAt(a); });
+  // rule oiTempoServe: the stack comes before all other checks of the touch (Korai's S3 already sees its +1 % Awareness)
+  k.on('preAction', a => { if (sim.flow('oiTempoServe')) tempoAt(a); }); { const hs = sim.handlers.preAction; hs.unshift(hs.pop()); }
   // 4.63.247: the evaluation of [Attack Tempo] is lent to the court players every round (55013111, no trigger), Oikawa may sit on the bench
   k.on('preAction', a => {
     if (a.type !== 'spike' || !a.actor || !a.actor.onCourt || !sim.players.includes(a.actor)) return;
@@ -6009,7 +6018,7 @@ K[5801] = k => {
   k.on('preAction', a => {
     if (!p.onCourt || !hasRec(a.actor)) return;
     const last = sim.lastAction; if (!last) return;
-    if (sim.flow('kmServeOnce') && a.type === 'serve' && (!kmWasOn || kmSrvBlock.has(a.actor))) return; kmUntil.set(a.actor, sim.ncTotal + 2);
+    if (sim.flow('kmServeOnce') && a.type === 'serve' && (!kmWasOn || kmSrvBlock.has(a.actor))) return; if (last.quality !== 'BAD') kmUntil.set(a.actor, sim.ncTotal + 2);   // carried only when the bonus is really given
     if (last.quality !== 'BAD') k.buff(a.actor, 'kmS1', 'Basic', P('S1', 1), {dur: {touch: 1}, replace: true});
     if (last.quality === 'PERFECT') k.buff(a.actor, 'kmS3', 'Basic', P('S3', 1), {dur: {touch: 1}, replace: true});
   });
@@ -8370,7 +8379,7 @@ M[215306] = (k, P) => { k.self('m1', 'Power', P(0)); k.on('action', a => { if (a
 M[215502] = (k, P) => { k.self('m1', 'Receive', P(0)); k.on('preAction', a => { if (me(k, a) && a.type === 'receive' && a.isUlt) a.bonus.push({ref: 'Receive', pct: P(1)}); }); k.on('action', a => { if (me(k, a) && a.type === 'receive' && a.isUlt) k.self('m2', 'Power', P(2), {max: P(3)}); if (me(k, a) && isSpike(a)) k.sim.removeBuff(k.p, 'm2'); }); };
 M[215504] = (k, P) => { k.self('m1', 'Power', P(0)); let n = 0; k.on('preAction', a => { if (me(k, a) && isSpike(a) && n < P(1)) { n++; k.self('m2', 'PowerQuick', P(2), {dur: {touch: 1}, stackless: true}); } }); k.on('score', e => { if (e.scorer === k.p && e.action && isSpike(e.action)) { k.sim.mGinBasic = Math.min(P(4), (k.sim.mGinBasic || 0) + 1); } }); k.aura({stat: 'Basic', val: () => P(3) * (k.sim.mGinBasic || 0), who: () => true}); };
 M[215505] = (k, P) => { k.self('m1', 'AtkTech', P(0)); k.on('turnEnd', () => { if (k.sim.isAwakened()) k.self('m2', 'Strength', P(1), {max: Math.round(P(2) / P(1))}); else k.sim.removeBuff(k.p, 'm2'); }); };
-M[215701] = (k, P) => { k.self('m1', 'Basic', P(0)); let last = null, at = null, late = false; k.on('preAction', a => { const sim = k.sim; if (!sim.cc.m215701Side || !me(k, a) || at === sim.ncTotal) return; at = sim.ncTotal - (a.type === 'block' ? 0.5 : 0); if (a.type === 'receive' || a.type === 'block') late = true; else k.self('m2', ['AtkTech', 'DefTech'], P(1), {max: P(2)}); }); k.on('freeRecv', a => { const sim = k.sim; if (sim.cc.m215701Side && me(k, a) && at !== sim.ncTotal) { at = sim.ncTotal; late = false; k.self('m2', ['AtkTech', 'DefTech'], P(1), {max: P(2)}); } }); k.on('action', a => { if (late && me(k, a)) { late = false; k.self('m2', ['AtkTech', 'DefTech'], P(1), {max: P(2)}); } }); k.on('skillStart', a => { if (k.sim.cc.m215701Side || !me(k, a)) return; const t = a.skill.ctype || a.type; if (last !== t) k.self('m2', ['AtkTech', 'DefTech'], P(1), {max: P(2)}); last = t; }); };   // the first skill counts too (4.63.162: Stats Info in the game, 14.11.2026, Iwaizumi (School Festival) after his first skill: ATK Technique 12 %, DEF Technique 11.6 %, 2 % more than before)
+M[215701] = (k, P) => { k.self('m1', 'Basic', P(0)); let last = null, at = null, late = false, on = false; k.on('preAction', a => { const sim = k.sim; if (!sim.cc.m215701Side || !me(k, a) || at === sim.ncTotal) return; if (a.skill) on = true; if (!on && sim.flow('m215701First')) return; at = sim.ncTotal - (a.type === 'block' ? 0.5 : 0); if (a.type === 'receive' || a.type === 'block') late = true; else k.self('m2', ['AtkTech', 'DefTech'], P(1), {max: P(2)}); }); k.on('freeRecv', a => { const sim = k.sim; if (sim.cc.m215701Side && me(k, a) && at !== sim.ncTotal && (on || !sim.flow('m215701First'))) { at = sim.ncTotal; late = false; k.self('m2', ['AtkTech', 'DefTech'], P(1), {max: P(2)}); } }); k.on('action', a => { if (late && me(k, a)) { late = false; k.self('m2', ['AtkTech', 'DefTech'], P(1), {max: P(2)}); } }); k.on('skillStart', a => { if (k.sim.cc.m215701Side || !me(k, a)) return; const t = a.skill.ctype || a.type; if (last !== t) k.self('m2', ['AtkTech', 'DefTech'], P(1), {max: P(2)}); last = t; }); };   // the first skill counts too (4.63.162: Stats Info in the game, 14.11.2026, Iwaizumi (School Festival) after his first skill: ATK Technique 12 %, DEF Technique 11.6 %, 2 % more than before)
 // ---------------- MB
 M[220001] = (k, P) => { k.self('m1', 'Quick', P(0) + P(2) * 1); };
 M[221110] = (k, P) => { k.self('m1', 'Awareness', P(0)); k.aura({stat: 'Awareness', val: P(2), who: q => q === k.p && (q.secBase.Awareness + P(0)) > P(1)}); };
