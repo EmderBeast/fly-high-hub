@@ -72,7 +72,8 @@ for (const [d, x] of Object.entries(DAYS).sort((a, b) => (a[0] < b[0] ? -1 : 1))
         `⏰ Closes <t:${close}:t> (<t:${close}:R>)\n💡 ${x.why || short(A, B, x.a, x.b, p)}\n\n[Lineups & details](${SITE}/wiki/events/)`,
       footer: { text: `Fly High Hub · Match Guess ${sn}${sn === "NA" ? " (North America server)" : " round 6"}` } }] });
   }
-  if (x.res) {
+  // NA: das Ergebnis eines alten Tages ebenso nicht, auch wenn der Tag von Hand eingetragen ist
+  if (x.res && !(kp && Date.parse(d + "T00:00Z") < Date.now() - 3 * 864e5)) {
     const wa = x.res[0] > x.res[1], right = (p >= 50) === wa;
     out.push({ key: "mg-" + kp + "res-" + d, date: d, embeds: [{
       title: `🏁 Match Guess ${sn} result ${day(d)}: ${SCH[a]} ${x.res[0]} : ${x.res[1]} ${SCH[b]}`, url: `${SITE}/wiki/events/`, color: right ? 0x22c55e : 0xef4444,
