@@ -44,7 +44,7 @@
   };
   const woche = () => { const w = !PEAK && K.reg === 'gl' ? A.week() : null, b = w && BOSS.find(b => b[0] === w.opp); return b ? { b, schule: w.school } : null; };
   const wahl = () => lauf || nlauf ? (lauf || nlauf).b : K.boss || gegner || (woche() || { b: BOSS[0] }).b;   // K.boss = der Boss-Typ, der im Kasten darüber gewählt ist
-  // Mit Aufschlag-Trick kommt ein anderes Team heraus: Beide Ergebnisse werden getrennt gemerkt. Er ist an, solange ihn niemand ausschaltet: Auch die Bestteams der Liste spielen mit ihm
+  // Mit Abgeben des ersten Ballwechsels kommt ein anderes Team heraus: Beide Ergebnisse werden getrennt gemerkt. Er ist an, solange ihn niemand ausschaltet: Auch die Bestteams der Liste spielen mit ihm
   const trick = () => !PEAK && mem().trick !== false, fach = b => b[0] + (trick() ? 't' : ''), ergebnis = b => (mem()[FACH + K.reg] || {})[fach(b)] || null;
 
   // ---------------------------------------------------------------- Worker
@@ -79,8 +79,8 @@
   // Peak: Sind die Gegner voll ausgebaut oder haben sie je SP und UR eine Kopie? So wie die eigenen SP- und UR-Karten im Schnitt (neun der vierzehn Skill-Stufen sind etwa zwei Kopien mehr)
   const stark = st => { const a = art(); if (a !== 'konto') return a; const L = Object.keys(st).filter(id => /^(SP|UR)$/.test(A.card(id)[1])).map(id => summe(st[id])).sort((x, y) => y - x).slice(0, 7); return L.length && L.reduce((x, y) => x + y, 0) / L.length >= 9 ? 'voll' : 'kopie'; };
   // Platznummern <-> Karten-Nummern: gemerkt wird mit Karten-Nummern, die ändern sich nie
-  const inIds = (x, ids) => ({ b: BOSS[x.b], m: ids[x.m], s: x.s.map(i => ids[i]), e: x.e.map(i => ids[i]), r: x.r, li: ids[x.li], lf: x.lf, x: x.x.map(i => ids[i]), g: x.g || 0, z: x.z.length ? [x.z[0], ids[x.z[1]], x.z[2]] : [], f: x.f, a: x.a });
-  const inNr = (x, ix) => ({ b: BOSS.indexOf(x.b), m: ix(x.m), s: x.s.map(ix), e: x.e.map(ix), r: x.r, li: ix(x.li), lf: x.lf, x: x.x.map(ix), g: x.g || 0, z: x.z.length ? [x.z[0], ix(x.z[1]), x.z[2]] : [], f: x.f, a: x.a });
+  const inIds = (x, ids) => ({ b: BOSS[x.b], m: ids[x.m], s: x.s.map(i => ids[i]), e: x.e.map(i => ids[i]), r: x.r, li: ids[x.li], lf: x.lf, x: x.x.map(i => ids[i]), g: x.g || 0, z: x.z.length ? [x.z[0], ids[x.z[1]], x.z[2]] : [], f: x.f, a: x.a, ...(x.o && { o: 1 }) });
+  const inNr = (x, ix) => ({ b: BOSS.indexOf(x.b), m: ix(x.m), s: x.s.map(ix), e: x.e.map(ix), r: x.r, li: ix(x.li), lf: x.lf, x: x.x.map(ix), g: x.g || 0, z: x.z.length ? [x.z[0], ix(x.z[1]), x.z[2]] : [], f: x.f, a: x.a, ...(x.o && { o: 1 }) });
   const weg = l => { if (l.weg) throw new Error('abgebrochen'); };   // nach jedem Warten: Hat inzwischen jemand abgebrochen?
   // Welche SP oder UR, die ihm fehlt, bringt diesem Team am meisten? Jede kommt mit einer Kopie dazu, und das Team wird um sie herum neu gebaut (neukarten() im Kern)
   const fehlend = () => { const da = HFHSave.zaehlt(A.D, K.reg, new Set(Object.keys(A.D.cards).map(Number).filter(id => /^(SP|UR)$/.test(A.card(id)[1])))); return [...da].filter(id => !K.O.has(id)); };
@@ -161,7 +161,8 @@
   function gruende(e) {
     if (PEAK) return peakGruende(e);
     const x = e.x, b = x.b, teil = e.anteil ? T(`<b>${name(x.m)}</b> macht ${A.num(100 * e.anteil, 0)} % eurer Punkte. Level, Skills und Potentials bringen hier am meisten:`, `<b>${name(x.m)}</b> scores ${A.num(100 * e.anteil, 0)}% of your points. Level, skills and potentials pay off most here:`) : T(`Level, Skills und Potentials bringen bei <b>${name(x.m)}</b> am meisten:`, `Level, skills and potentials pay off most on <b>${name(x.m)}</b>:`), spec = KONTER[b], hat = id => (A.card(id)[4] || '').includes(spec[0]), vorn = [...x.s, x.li].filter(hat), geht = x.s.filter((id, k) => id !== x.e[k] && hat(id)), L = [`${teil} <a href="#" data-go="#pot/perfect/${x.m}">${T('beste Potentials', 'best potentials')}</a>`];
-    if (x.a) L.push(T(`<b>Aufschlag-Trick:</b> Gib den ersten Ballwechsel absichtlich ab. Danach dreht sich dein Team einen Platz weiter, und ${name(x.e[1])} schlägt den Rest des Matches auf.`, `<b>Serve trick:</b> lose the first rally on purpose. Your team then rotates by one spot and ${name(x.e[1])} serves for the rest of the match.`));
+    if (x.o) L.push(T(`<b>Im Match:</b> Lass das Spiel wählen, wer angreift. Das brachte hier mehr, als jedes Mal ${name(x.m)} anzutippen.`, `<b>In the match:</b> let the game choose who attacks. Here that scored more than tapping ${name(x.m)} every time.`));
+    if (x.a) L.push(T(`<b>Ersten Ballwechsel abgeben:</b> Verlier ihn absichtlich. Danach dreht sich dein Team einen Platz weiter, und ${name(x.e[1])} schlägt den Rest des Matches auf.`, `<b>Give the first rally away:</b> lose it on purpose. Your team then rotates by one spot and ${name(x.e[1])} serves for the rest of the match.`));
     if (vorn.length >= AB[spec]) L.push(T(`${vorn.length} Karten mit ${Gross(spec)} in der Startaufstellung kontern den Gegner: +${PLUS[Math.min(2, vorn.length - AB[spec])]} % auf alle Punkte.`, `${vorn.length} cards with ${Gross(spec)} in the starting lineup counter the opponent: +${PLUS[Math.min(2, vorn.length - AB[spec])]}% on all points.`)
       + (geht.length ? ' ' + T(`${geht.map(name).join(', ')} ${geht.length > 1 ? 'starten' : 'startet'} dafür und ${geht.length > 1 ? 'machen' : 'macht'} dann Platz: Der Bonus bleibt das ganze Match.`, `${geht.map(name).join(', ')} ${geht.length > 1 ? 'start' : 'starts'} for that and then ${geht.length > 1 ? 'make' : 'makes'} room: the bonus stays for the whole match.`) : ''));
     const schule = {}; for (const id of [...x.s, x.li]) { const s = A.card(id)[3]; schule[s] = (schule[s] || 0) + 1; } const gross = Object.keys(schule).find(s => schule[s] >= 4); if (gross) L.push(T(`Vier Karten von ${esc(gross)}: Schul-Bonus.`, `Four cards from ${esc(gross)}: school bonus.`));
@@ -185,7 +186,7 @@
     if (e.liste == null || !K.boss) return ''; const d = Math.round(100 * e.liste);
     return `<p class="fvgl">${d >= 3 ? T(`<b>+${d} %</b> gegenüber dem Team aus der Liste, beide mit denselben Werten gespielt.`, `<b>+${d}%</b> over the team from the list, both played with the same values.`)
       : d > -3 ? T('Genauso stark wie das Team aus der Liste. Etwas Besseres geben deine Karten gegen diesen Boss gerade nicht her.', 'As strong as the team from the list. Your cards have nothing better against this boss right now.')
-      : e.ohneTrick ? T('Das Team aus der Liste macht mehr Punkte. Es spielt mit dem Aufschlag-Trick, der hier ausgeschaltet ist.', 'The team from the list scores more. It uses the serve trick, which is switched off here.')
+      : e.ohneTrick ? T('Das Team aus der Liste macht mehr Punkte. Es gibt den ersten Ballwechsel absichtlich ab, und das ist hier ausgeschaltet.', 'The team from the list scores more. It gives the first rally away on purpose, which is switched off here.')
       : T('Das Team aus der Liste war hier stärker. Such noch einmal und lass die Suche ganz durchlaufen.', 'The team from the list was stronger here. Search again and let it run to the end.')}</p>`;
   }
   // „Welche neue Karte bringt hier am meisten?“ unter dem fertigen Team. Läuft oder kommt ein Banner mit der Karte, steht das dabei
@@ -233,7 +234,7 @@
     if (fehler) h = `<p class="warn small">${T('Die Suche ist abgebrochen', 'The search stopped')}: ${esc(fehler)}</p>` + h;
     const a = art(), opt = (v, t) => `<option value="${v}"${a === v ? ' selected' : ''}>${t}</option>`;
     const fuss = lauf || nlauf || !genug() ? '' : `<div class="ffuss small muted"><label>${T('Gerechnet mit', 'Based on')} <select data-fart>${K.sk.size ? opt('konto', T('meinen Werten aus dem Konto', 'my account’s values')) : ''}${opt('kopie', T('einer Kopie je SP und UR', 'one copy per SP and UR'))}${opt('voll', T('voll ausgebauten Karten', 'fully built cards'))}</select></label>
-      ${PEAK ? '' : `<label class="ftrick"><input type="checkbox" data-ftrick${trick() ? ' checked' : ''}><span><b>${T('Aufschlag-Trick erlauben', 'Allow the serve trick')}</b><br>${T('Den ersten Ballwechsel absichtlich abgeben. Oft stärker, aber du musst im Match daran denken.', 'Lose the first rally on purpose. Often stronger, but you have to remember it in the match.')}</span></label>`}</div>`;
+      ${PEAK ? '' : `<label class="ftrick"><input type="checkbox" data-ftrick${trick() ? ' checked' : ''}><span><b>${T('Ersten Ballwechsel abgeben erlauben', 'Allow giving the first rally away')}</b><br>${T('Du verlierst ihn absichtlich. Oft stärker, aber du musst im Match daran denken.', 'You lose it on purpose. Often stronger, but you have to remember it in the match.')}</span></label>`}</div>`;
     // Ist etwas gefunden, steht es über der Liste, sonst darunter
     const L = document.getElementById(PEAK ? 'peakBest' : 'ccBest'), oben = !!e && !neu && !lauf; if (L && !!(ort.compareDocumentPosition(L) & 4) !== oben) L.parentNode.insertBefore(ort, oben ? L : L.nextSibling);
     if (L) { L.classList.toggle('zweite', oben); const k = L.querySelector('[data-cc="boss"]'); if (k) k.classList.toggle('pri', !oben); L.dataset.titel = PEAK ? T('Zum Vergleich: die Teams aus der Liste der Bestteams', 'For comparison: the teams from the list of best teams') : T('Zum Vergleich: das Team aus der Liste der Bestteams', 'For comparison: the team from the list of best teams'); }

@@ -132,7 +132,7 @@ K[5701] = k => {
   const sm = k.sk('S4');
   if (sm) sm.before = (a) => {
     const bq = sim.specActive('block') || sim.specActive('quick'), pr = sim.specActive('power') || sim.specActive('receive');
-    if (bq) { const v = Math.min(P('S4', 4), Math.floor(p.stat('Quick') / P('S4', 2)) * P('S4', 3)); k.self('korSMq', 'Power', v, {dur: {nc: P('S4', 5)}, replace: true}); }
+    if (bq) { const n = p.stat('Quick') / P('S4', 2), v = Math.min(P('S4', 4), (sim.flow('korS4Exact') ? n : Math.floor(n)) * P('S4', 3)); k.self('korSMq', 'Power', v, {dur: {nc: P('S4', 5)}, replace: true}); }
     if (pr) { a.bonus.push({ref: 'Power', pct: P('S4', 6)}); (a.critBonus = a.critBonus || []).push({ref: 'Power', pct: P('S4', 7)}); }
   };
   if (sm) sm.alsoSub = 'quick';

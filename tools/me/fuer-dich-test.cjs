@@ -4,7 +4,7 @@
    - Japan-Banner laufen nach japanischer Zeit (12:00 in Tokio = 03:00 UTC), egal in welcher Zeitzone der Spieler sitzt; vorher standen sie 9 Stunden zu spät
    - „Diese Karte bringt dir am meisten": die Karte aus der Rechnung (me/sparen.js), und die Bank des Teams steht dabei, nicht nur die sechs Starter
    - wer alle Karten hat, steht bei 100 %, und das Team gegen den Boss dieser Woche öffnet sich im CC-Simulator genau so, wie es dort unter „Beste Teams" steht
-     (Potentials, Memory, Coach, Wechsel, Libero, Aufschlag-Trick)
+     (Potentials, Memory, Coach, Wechsel, Libero, ersten Ballwechsel abgeben)
    - fehlen Karten, sagt die Seite, welche und wer dafür spielt, und im Simulator steht der Ersatz mit eigener Ausrüstung. Die Boss-Kacheln wechseln Team und Gegner
    - Karten, die es bisher nur in Japan gibt, zählen in Global nicht mit: Alle drei Seiten sagen, welche, und der Knopf daneben stellt auf Japan um
    - ein Team zu öffnen, dessen Karten man nicht hat, trägt sie nirgends als vorhanden ein, obwohl es in „Mein Account" steht
@@ -51,7 +51,7 @@ global.window = {}; eval(fs.readFileSync(path.join(ROOT, 'me', 'data.js'), 'utf8
   const leute = t => [...new Set([...t.s, ...t.e, t.li, ...t.bank].filter(Boolean))];
   for (const [reg, alle] of [['gl', hier], ['jp', Object.keys(D.cards).map(Number)]]) {
     const x = await auf(alle, reg), wo = await x.f.evaluate(() => document.querySelector('#ccBest [data-boss][aria-pressed=true]').dataset.boss), T = D.cc.teams.find(t => t.q === `b_${reg === 'jp' ? 'jp' : 'g'}_${wo}`);
-    ok(/^100% of the strongest team/.test(x.text) && /You own every card of this team/.test(x.text) && /Serve trick: on/.test(x.text) === !!T.t.cd, `${reg === 'jp' ? 'Japan' : 'Global'}, alle ${alle.length} Karten: 100 %, gezeigt wird das Team gegen ${wo}${reg === 'jp' ? '' : ' (Boss dieser Woche)'}`);
+    ok(/^100% of the strongest team/.test(x.text) && /You own every card of this team/.test(x.text) && /give the first rally away/.test(x.text) === !!T.t.cd, `${reg === 'jp' ? 'Japan' : 'Global'}, alle ${alle.length} Karten: 100 %, gezeigt wird das Team gegen ${wo}${reg === 'jp' ? '' : ' (Boss dieser Woche)'}`);
     const cc = await hin(x), [ist, wie, opp, woche] = await cc.evaluate(k => { const A = HFH.ccApi(), t = q => q && [q.id, q.skill, q.memory, q.pot && [q.pot.set4, q.pot.set2, q.pot.buff]], alles = T => JSON.stringify([[1, 2, 3, 4, 5, 6].map(i => t(T.slots[i])), t(T.libero), T.bench.filter(Boolean).map(t), T.liberoFor, T.subs, T.coach && [T.coach.id, T.coach.level, T.coach.target, T.coach.pas], T.opening, T.attackRest, T.blockLead || null, !!T.concedeFirst, T.finisher || null, T.finisher ? T.finishPoint : null, T.priority, T.attackPolicy, T.setterSlot]), F = A.fixedTeam(k); A.migrateTeam(F); return [alles(A.S.team), alles(F), A.S.teams[A.S.cur].opp, A.ccWeekBoss().spec]; }, T.q);
     ok(ist === wie && ist.length > 900 && opp[0] === wo && (reg === 'jp' || opp === woche), `es öffnet sich genau so, wie es im CC-Simulator unter „Beste Teams" steht, gegen ${opp}` + (ist === wie ? '' : `\n   ist  ${ist}\n   soll ${wie}`)); ok(!x.err.length, 'keine JavaScript-Fehler ' + x.err.join(' | ')); await x.c.close(); }
   // Alle Karten eingetragen, auch die nur aus Japan. Bis 24.12.2026 stand hier in Global 161 % und auf der Startseite fast das Doppelte vom besten Global-Team

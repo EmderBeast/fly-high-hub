@@ -365,6 +365,8 @@ K[5801] = k => {
   // of 58011131 on 5702/5802/5601/1109 in captures, never on a player with neither)
   const hasRec = q => q.skills.some(s => s.type === 'receive' || (s.type === 'spike' && s.sub === 'quick'));
   let maint = 0, gained = 0, gainedTotal = 0, lastConsumed = 0, rescueRound = -1;
+  const kmUntil = new Map(); let kmWasOn = false, kmSrvBlock = new Set();
+  k.on('turnEnd', () => { kmWasOn = p.onCourt; kmSrvBlock = new Set(sim.players.filter(q => (kmUntil.get(q) || 0) > sim.ncTotal)); });
   const gain = n => { if (n <= 0) return; maint += n; gained += n; gainedTotal += n; };
   k.aura({stat: 'Awareness', val: () => Math.min(P('S1', 4), maint * P('S1', 3)), who: q => q.onCourt, when: () => p.onCourt});
   k.aura({stat: 'Reflex', val: () => Math.min(P('S1', 4), maint * P('S1', 3)), who: q => q.onCourt, when: () => p.onCourt});
@@ -376,6 +378,7 @@ K[5801] = k => {
   k.on('preAction', a => {
     if (!p.onCourt || !hasRec(a.actor)) return;
     const last = sim.lastAction; if (!last) return;
+    if (sim.flow('kmServeOnce') && a.type === 'serve' && (!kmWasOn || kmSrvBlock.has(a.actor))) return; kmUntil.set(a.actor, sim.ncTotal + 2);
     if (last.quality !== 'BAD') k.buff(a.actor, 'kmS1', 'Basic', P('S1', 1), {dur: {touch: 1}, replace: true});
     if (last.quality === 'PERFECT') k.buff(a.actor, 'kmS3', 'Basic', P('S3', 1), {dur: {touch: 1}, replace: true});
   });
@@ -396,7 +399,7 @@ K[5801] = k => {
   k.on('receiveBad', e => { if (p.onCourt && rescueRound !== sim.rally && maint > 0) { rescueRound = sim.rally; lastConsumed += maint; maint = 0; e.rescue = true; } });
   k.on('turnStart', () => {
     if (!p.onCourt) return;
-    if (lastConsumed > 0) for (const q of sim.players) if (hasRec(q)) k.buff(q, 'kmS3b', ['Strength', 'Spirit'], Math.min(P('S3', 7), Math.floor(lastConsumed / P('S3', 5)) * P('S3', 6)), {dur: {turn: P('S3', 8)}, replace: true});
+    if (lastConsumed > 0) for (const q of sim.players) if (sim.flow('kmS3Rec') ? q.skills.some(x => x.type === 'receive') : hasRec(q)) k.buff(q, 'kmS3b', ['Strength', 'Spirit'], Math.min(P('S3', 7), Math.floor(lastConsumed / P('S3', 5)) * P('S3', 6)), {dur: {turn: P('S3', 8)}, replace: true});
     lastConsumed = 0;
     if (k.has('R2')) {
       if (sim.points.us > sim.points.opp) gain(P('R2', 0));

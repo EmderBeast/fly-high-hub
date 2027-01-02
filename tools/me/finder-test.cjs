@@ -4,7 +4,7 @@
    - Kein Spieler steht zweimal im Team, auch nicht in zwei Fassungen (Aone und Aone BB). Das erlaubt das Spiel nicht
    - Das Team steht nur aus eigenen Karten, und jede Karte hat Potentials und eine Memory ihrer Position
    - Im Browser: suchen, Ergebnis lesen, im CC-Simulator öffnen. Dort steht dieselbe Zahl wie in der Suche (gleiche Startwerte), der Boss stimmt
-   - Doppelter Wechsel auf einem Platz, Punktmacher (Tanaka) und Aufschlag-Trick kommen genauso im Simulator an
+   - Doppelter Wechsel auf einem Platz, Punktmacher (Tanaka) und Abgeben des ersten Ballwechsels kommen genauso im Simulator an
    Wie das Paket me/finder-modell.js entsteht: tools/me/finder/LIESMICH.md */
 'use strict';
 const fs = require('fs'), path = require('path'), http = require('http'), vm = require('vm');
@@ -28,7 +28,7 @@ const gut = x => erlaubt(x.f && F.macher(K, x) < 0 ? Object.assign(F.kopie(x), {
   // ---- Rechenkern
   const m = [...A.M][0], start = F.anfang(K, A, m, 0, F.zufall(3)); let n = 0, falsch = 0, trick = 0, mit = 0;
   const auf = F.klettern(K, O, W, start, lv, A); for (const x of [start, auf.x]) { F.nachbarn(x, A, y => { n++; if (!gut(y)) falsch++; if (y.a) trick++; }); F.nachbarn(x, AT, y => { if (!gut(y)) falsch++; if (y.a) mit++; }); }
-  ok(n > 1000 && !falsch && !trick && mit === 4, `${n} Nachbarn, alle erlaubt (${falsch} falsch), Aufschlag-Trick nur, wenn er erlaubt ist (${trick}, ${mit})`);
+  ok(n > 1000 && !falsch && !trick && mit === 4, `${n} Nachbarn, alle erlaubt (${falsch} falsch), Abgeben des ersten Ballwechsels nur, wenn er erlaubt ist (${trick}, ${mit})`);
   ok(auf.v >= F.schaetze(K, O, W, start, lv) && erlaubt(auf.x), 'Klettern macht das Team nie schlechter');
   const noch = F.klettern(K, O, W, F.anfang(K, A, m, 0, F.zufall(3)), lv, A); ok(F.schluessel(noch.x) === F.schluessel(auf.x), 'gleicher Startwert, gleiches Team');
   ok(M.ids.every((a, i) => M.ids.every((c, j) => (figur(i) === figur(j)) === (K.fig[i] === K.fig[j]))), 'Der Rechenkern kennt dieselben Figuren wie der CC-Simulator');
@@ -56,9 +56,10 @@ const gut = x => erlaubt(x.f && F.macher(K, x) < 0 ? Object.assign(F.kopie(x), {
   // Doppelter Wechsel: Der Startspieler geht für Tanaka, Tanaka zwei Ballwechsel später für die Karte, die bleibt. Tanaka macht den ersten Punkt
   const tan = K.ix.get(TANAKA), WS = eigene.filter(i => K.pos[i] === 0 && i !== tan && !r.x.s.includes(i) && !r.x.e.includes(i) && !r.x.x.includes(i)), dop = F.kopie(r.x), platz = [0, 1, 2, 3, 4, 5].find(k => dop.e[k] !== dop.m);
   dop.x = []; dop.s = dop.e.map((i, k) => k === platz ? WS[0] : i === tan ? WS[1] : i); dop.e = dop.s.map((i, k) => k === platz ? WS[2] : i); dop.r = [1, 1, 1, 1, 1, 1]; dop.z = [platz, tan, 3]; dop.f = 1;
-  dop.a = 1; const zurueck = F.drehe(dop); ok(zurueck.a === 0 && zurueck.s[0] === dop.s[1] && zurueck.s[5] === dop.s[0] && F.schluessel(F.drehe(zurueck)) === F.schluessel(dop), 'Aufschlag-Trick: Wer auf Platz 2 beginnt, steht ohne ihn auf Platz 1');
+  dop.a = 1; const zurueck = F.drehe(dop); ok(zurueck.a === 0 && zurueck.s[0] === dop.s[1] && zurueck.s[5] === dop.s[0] && F.schluessel(F.drehe(zurueck)) === F.schluessel(dop), 'Abgeben des ersten Ballwechsels: Wer auf Platz 2 beginnt, steht ohne ihn auf Platz 1');
   const td = B.team('gl', dop, i => F.STUFEN[lv[i]]), id = i => M.ids[i];
-  ok(erlaubt(dop) && JSON.stringify(td.subs.map(u => [u.afterRally, u.out, u.in])) === JSON.stringify([[1, id(WS[0]), TANAKA], [3, TANAKA, id(WS[2])]]) && td.finisher === TANAKA && td.finishPoint === 1 && td.concedeFirst === true && !t.concedeFirst && [TANAKA, id(WS[2])].every(i => td.bench.some(p => p.id === i)), 'doppelter Wechsel, Punktmacher und Aufschlag-Trick stehen richtig im Team');
+  ok(erlaubt(dop) && JSON.stringify(td.subs.map(u => [u.afterRally, u.out, u.in])) === JSON.stringify([[1, id(WS[0]), TANAKA], [3, TANAKA, id(WS[2])]]) && td.finisher === TANAKA && td.finishPoint === 1 && td.concedeFirst === true && !t.concedeFirst && [TANAKA, id(WS[2])].every(i => td.bench.some(p => p.id === i)), 'doppelter Wechsel, Punktmacher und Abgeben des ersten Ballwechsels stehen richtig im Team');
+  const to = B.team('gl', Object.assign(F.kopie(dop), { o: 1 }), () => 14); ok(to.attackRest === null && !to.opening.length && td.attackRest && F.kopie({ ...dop, o: 1 }).o === 1 && !('o' in F.kopie(dop)) && F.schluessel({ ...dop, o: 1 }) !== F.schluessel(dop), 'Das Spiel wählt den Angreifer: kein fester im Team, und die Kopie behält es');
   // jede Karte beider Regionen hat Ausrüstung, jeder mögliche Hauptangreifer drei Angaben je Boss
   ok(['gl', 'jp'].every(reg => M.ids.every((id, i) => M.aus[reg][i] && (M.aus[reg][i].B || K.pos[i] === 4))) && Object.values(M.haupt.gl).every(h => h.length === 4 && h.every(v => v.length && v.every(f => M.pots[f[0]]))), 'Paket ist vollständig');
 
@@ -121,7 +122,7 @@ const gut = x => erlaubt(x.f && F.macher(K, x) < 0 ? Object.assign(F.kopie(x), {
   const zwei = { b: BOSS, m: id(dop.m), s: dop.s.map(id), e: dop.e.map(id), r: dop.r, li: id(dop.li), lf: dop.lf, x: [], g: 0, z: [dop.z[0], TANAKA, dop.z[2]], f: 1, a: 1 };
   await p.evaluate(x => { const m = JSON.parse(localStorage.getItem('hfhme:finder')); m.gl.b = Object.assign({}, m.gl.b, { x }); m.gl.bt = m.gl.b; delete m.gl.b; delete m.trick; localStorage.setItem('hfhme:finder', JSON.stringify(m)); }, zwei); await p.goto(BASE + '/index.html#me/for-you'); await p.reload();
   const me2 = await rahmen(/\/me\//); await me2.waitForSelector('#ccBest [data-boss]'); await me2.click(`#ccBest [data-boss=\"${BOSS[0]}\"]`); const t3 = await me2.locator('#finder').innerText();
-  ok(/Ballwechsel 1 und 3/.test(t3) && await me2.locator('#finder .fteam .ffeld .raus .pl').count() === 2 && /euren 1\. Punkt/.test(t3) && /Aufschlag-Trick: Gib den ersten/.test(t3) && await me2.isChecked('#finder [data-ftrick]'), 'Anzeige: beide Wechsel auf einem Platz, dazu Punktmacher und Aufschlag-Trick');
+  ok(/Ballwechsel 1 und 3/.test(t3) && await me2.locator('#finder .fteam .ffeld .raus .pl').count() === 2 && /euren 1\. Punkt/.test(t3) && /Ersten Ballwechsel abgeben: Verlier ihn/.test(t3) && await me2.isChecked('#finder [data-ftrick]'), 'Anzeige: beide Wechsel auf einem Platz, dazu Punktmacher und Abgeben des ersten Ballwechsels');
   // Haken weg: Ohne Trick steht hier noch kein Ergebnis, jedes hat sein eigenes Fach
   await me2.click('#finder [data-ftrick]'); ok(await me2.locator('#finder [data-fcc]').count() === 0 && await me2.locator('#finder [data-fgo]').count() === 1, 'ohne Haken wird das Team mit Trick nicht gezeigt'); await me2.click('#finder [data-ftrick]');
   await oeffne(zwei, 'doppelter Wechsel mit Trick');
