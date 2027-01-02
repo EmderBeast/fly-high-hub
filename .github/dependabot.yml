@@ -1,0 +1,10 @@
+# Keeps the building blocks of the workflows current. They are pinned to a full commit id, so a moved tag cannot change
+# what runs here. Dependabot opens one pull request a month with the newer ids; the checks run on it like on any other.
+version: 2
+updates:
+  - package-ecosystem: github-actions
+    directory: /
+    schedule: { interval: monthly }
+    groups:
+      actions: { patterns: ["*"] }
+    open-pull-requests-limit: 2
