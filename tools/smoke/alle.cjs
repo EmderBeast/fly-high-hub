@@ -29,7 +29,7 @@ const PAGES = ['tools/smoke/smoke.cjs', '.'];                       // der Seite
 const LIMIT = { 'tools/smoke/smoke.cjs': 900, 'tools/hub/cc-laden-test.cjs': 420, 'tools/hub/handy-test.cjs': 420, 'tools/hub/handy-safari-test.cjs': 420, 'tools/cc/bald-test.cjs': 600, 'tools/hub/leicht-peak-test.cjs': 480,
   'tools/acct/abgleich-geraete-test.mjs': 420, 'tools/acct/abgleich-zweifenster-test.mjs': 420, 'tools/com/konto-test.cjs': 600, 'tools/cc/startteam-test.cjs': 480, 'tools/cc/eine-liste-test.cjs': 480, 'tools/hub/helper-test.cjs': 420, 'tools/me/finder-test.cjs': 420 };   // die drei letzten suchen mit dem echten Simulator: hier rund 90 Sekunden
 // Mit --schnell nur bei Änderungen in diesen Ordnern: beide spielen Tausende Peak-Matches und brauchen 15 bis 45 Sekunden
-const ONLY_IF = { 'tools/peak/cal2212-test.cjs': /^(sim|peak|tools\/(sim|peak))\//, 'tools/peak/oppcd-test.cjs': /^(sim|peak|tools\/(sim|peak))\//, 'tools/cc/teambild-plan-test.cjs': /^(cc\/teamshot\.js|tools\/cc\/teambild)/ };
+const ONLY_IF = { 'tools/peak/cal2212-test.cjs': /^(sim|peak|tools\/(sim|peak))\//, 'tools/peak/friendband-test.cjs': /^(sim|peak|tools\/(sim|peak))\//, 'tools/peak/oppcd-test.cjs': /^(sim|peak|tools\/(sim|peak))\//, 'tools/cc/teambild-plan-test.cjs': /^(cc\/teamshot\.js|tools\/cc\/teambild)/ };
 
 function find(dir, out = []) {
   for (const e of fs.readdirSync(path.join(ROOT, dir), { withFileTypes: true })) {

@@ -11489,9 +11489,14 @@ HFH.PVP = {
     // the save after a bad serve receive fails in 0.688 (240 cases), after a bad dig in 0.366 (257 cases); before 0.57 / 0.42
     calSaveFailServe: 0.688, calSaveFailDig: 0.366,
     calBlockBack: 0.146, // after a PERFECT block the attacker's save holds the ball (22.12.2026: 618 cases; before 0.23, 25 of 108); otherwise block point
-    cal2212: true       // 22.12.2026: the tables bad / normal / serve and the three values above from the 365 matches. Off: the tables and
+    cal2212: true,      // 22.12.2026: the tables bad / normal / serve and the three values above from the 365 matches. Off: the tables and
                         // values of 29.11.2026 (4 captures; HFH.PVP.calTabsOld, HFH.PVP.calOld), as up to and including simulator 4.63.317
+    // rule friendBand (02.01.2027, off): friendly match (matchType 'friendly', strengths strA / strB), gap above the band: 257 of 257 to the stronger team
+    friendBand: false, matchType: null, strA: 0, strB: 0
   }),
+  // rule friendBand: band in points (powercanwin, strength x PowerFactor); chances by own / other strength, rows below .8, below 1, up to 1.25, more
+  friendBand: {gl: 9950, jp: 15900},
+  strTabs: {block:[[.29,.508,.162,.04],[.226,.519,.183,.072],[.004,.429,.277,.29],[.005,.487,.24,.268]],bad:[[.69,.12,.055,.135],[.592,.099,.024,.285],[.063,.176,.091,.67],[.029,.051,.031,.889]],normal:[[.317,.14,.221,.323],[.209,.053,.19,.548],[.006,.083,.084,.827],[.02,.028,.029,.923]],serve:[[.09,.152,.052,.707],[.045,.149,.009,.798],[.004,.044,.002,.951],[.002,.039,.001,.958]],saveServe:[.624,.71,.408,.349],saveDig:[.578,.547,.063,.081],blockBack:[.07,.045,.544,.584]},
   // the three values of 29.11.2026, used when the rule cal2212 is off and the caller has not set them himself
   calOld: {calSaveFailServe: 0.57, calSaveFailDig: 0.42, calBlockBack: 0.23},
   // measured chances per power ratio (defender / attacker, the numbers shown at the ball contact), anchors in log10 of the ratio
@@ -11571,9 +11576,15 @@ class PvP {
     this.B = new HFH.Sim(D, B0, ccB, seed * 2 + 2, {log: this.logOn});
     this.A.side = 'A'; this.B.side = 'B'; this.A.other = this.B; this.B.other = this.A;
     for (const s of [this.A, this.B]) { s.firstPointDone = true; s.rotatePending = false; }
+    { const R = this.R, a = +R.strA || 0, b = +R.strB || 0; this.str = null;
+      if (R.friendBand && R.cal && R.matchType === 'friendly' && a > 0 && b > 0 && Math.abs(a - b) > HFH.PVP.friendBand[region]) {
+        const row = q => q < .8 ? 0 : q < 1 ? 1 : q < 1.25 ? 2 : 3; this.str = {A: row(a / b), B: row(b / a)}; } }
     this.rally = 0; this.ended = false; this.winner = null;
     this.stats = {A: this.blank(), B: this.blank()};
   }
+  // rule friendBand: chances by team strength instead of the two values
+  tab(side, tab, ratio) { return this.str ? HFH.PVP.strTabs[tab][this.str[side.side]] : HFH.PVP.cal(tab, ratio, !this.R.cal2212); }
+  one(side, key, v) { return this.str ? HFH.PVP.strTabs[key][this.str[side.side]] : v; }
   blank() { return {aces: 0, serveFaults: 0, spikePts: 0, blockPts: 0, dumpPts: 0, oppErrors: 0, attacks: 0, blocks: 0, digs: 0, badRecv: 0, saves: 0}; }
   L(msg) { if (this.logOn) this.log.push(`R${this.rally} ${this.A.points.us}:${this.B.points.us}  ${msg}`); }
   chance(p) { return this.rng() < p; }
@@ -11613,7 +11624,7 @@ class PvP {
     side.nextReceiveSafe = false; if (this.safeDig === side) this.safeDig = null;
     // the crit is already in the receive's value (act); it only makes a successful receive PERFECT
     if (R.cal) {
-      const tab = (o && o.calTab) || 'bad', pr = HFH.PVP.cal(tab, ra.power / Math.max(1, incoming), !R.cal2212), u = this.rng();
+      const tab = (o && o.calTab) || 'bad', pr = this.tab(side, tab, ra.power / Math.max(1, incoming)), u = this.rng();
       res = u < pr[0] ? 'fail' : u < pr[0] + pr[1] ? 'bad' : u < pr[0] + pr[1] + pr[2] ? 'over' : 'ok';
       if (safe) res = 'ok';
       // the level of a playable receive (3 BAD, 4 NORMAL, 5 PERFECT) does not follow the crit (captures: 35 / 25 / 40 %, serve receive 12 / 26 / 62 %)
@@ -11687,11 +11698,11 @@ class PvP {
     const idx = def.blocksThisRally++;
     let res, tab = 'bad';
     if (this.R.cal) {
-      const pr = HFH.PVP.cal('block', a.power / Math.max(1, A)), u = this.rng();
+      const pr = this.tab(def, 'block', a.power / Math.max(1, A)), u = this.rng();
       if (u < pr[0]) res = 'thru';
       else if (u < pr[0] + pr[1]) res = 'touch';
       else if (u < pr[0] + pr[1] + pr[2]) { res = 'touch'; tab = 'normal'; }
-      else res = this.chance(this.R.calBlockBack) ? 'back' : 'kill';
+      else res = this.chance(this.one(atk, 'blockBack', this.R.calBlockBack)) ? 'back' : 'kill';
     }
     else if (this.chance(HFH.PVP.chance(a.power, A, this.R.blockKill, this.R.k))) res = 'kill';
     else if (this.chance(Math.min(0.9, a.power / Math.max(1, A)))) res = 'touch';
@@ -11751,7 +11762,7 @@ class PvP {
     // the ball is now on the receiving side: attack, block, dig ... until a point
     let att = Rv, lastRecv = r1, guard = 0;
     if (R.cal && (r1.res === 'bad' || r1.res === 'over')) {
-      if (r1.res === 'bad' && !this.calSave(Rv, r1, R.calSaveFailServe)) return this.point(S, 'ace', server, sv);
+      if (r1.res === 'bad' && !this.calSave(Rv, r1, this.one(Rv, 'saveServe', R.calSaveFailServe))) return this.point(S, 'ace', server, sv);
       att = S; lastRecv = this.freeRecv(S);
     }
     while (guard++ < R.rallyGuard) {
@@ -11782,7 +11793,7 @@ class PvP {
       const dg = this.receive(def, digger, left, R.spikeFail, {opp: bl.spike, calTab: bl.tab || 'bad'});
       if (dg.res === 'fail') { att.emit('spikeResult', {a: at.a, scored: true}); return this.point(att, at.dump ? 'dump' : 'spike', at.scorer, at.a); }
       if (R.cal && (dg.res === 'bad' || dg.res === 'over')) {
-        if (dg.res === 'bad' && !this.calSave(def, dg, R.calSaveFailDig)) { att.emit('spikeResult', {a: at.a, scored: true}); return this.point(att, at.dump ? 'dump' : 'spike', at.scorer, at.a); }
+        if (dg.res === 'bad' && !this.calSave(def, dg, this.one(def, 'saveDig', R.calSaveFailDig))) { att.emit('spikeResult', {a: at.a, scored: true}); return this.point(att, at.dump ? 'dump' : 'spike', at.scorer, at.a); }
         // the ball comes back over the net as a free ball: the attacker attacks again
         att.emit('spikeResult', {a: at.a, scored: false}); lastRecv = this.freeRecv(att); continue;
       }

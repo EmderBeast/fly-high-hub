@@ -32,7 +32,7 @@ node tools/peak/meta-test.cjs && node tools/peak/bald-test.cjs                  
 ```
 
 **Tests** laufen ohne Browser über `seite.cjs` (lädt Kern, Match-Skript, Daten und Meta wie die Seite): `region-test` (ein Match, ein Server), `meta-test` (gespeicherte
-Paarungen nachgespielt), `bald-test`, `choice-test` („Choose Spiker“, Block-Anführer), `coach-test` (Team Coach), `genau-test` (Genauigkeit), `block-regel-test`, `cal2212-test`,
+Paarungen nachgespielt), `bald-test`, `choice-test` („Choose Spiker“, Block-Anführer), `coach-test` (Team Coach), `genau-test` (Genauigkeit), `block-regel-test`, `cal2212-test`, `friendband-test` (Teamstärke in Freundschaftsspielen, aus),
 `oppcd-test`, `pvpg-test`. Dazu einer im Browser: `klick-test` klickt sich durch die Seite, allein und im Hub (Adresse, „Zurück“, Fenster, Knöpfe nach dem Team Coach).
 Alle zusammen mit dem Rest des Hubs: `node tools/smoke/alle.cjs`.
 

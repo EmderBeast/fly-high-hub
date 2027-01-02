@@ -77,11 +77,11 @@ P.blockG = function* (def, atk, A) {
   const idx = def.blocksThisRally++;
   let res, tab = 'bad';
   if (this.R.cal) {
-    const pr = HFH.PVP.cal('block', a.power / Math.max(1, A)), u = this.rng();
+    const pr = this.tab(def, 'block', a.power / Math.max(1, A)), u = this.rng();
     if (u < pr[0]) res = 'thru';
     else if (u < pr[0] + pr[1]) res = 'touch';
     else if (u < pr[0] + pr[1] + pr[2]) { res = 'touch'; tab = 'normal'; }
-    else res = this.chance(this.R.calBlockBack) ? 'back' : 'kill';
+    else res = this.chance(this.one(atk, 'blockBack', this.R.calBlockBack)) ? 'back' : 'kill';
   }
   else if (this.chance(HFH.PVP.chance(a.power, A, this.R.blockKill, this.R.k))) res = 'kill';
   else if (this.chance(Math.min(0.9, a.power / Math.max(1, A)))) res = 'touch';
@@ -126,7 +126,7 @@ P.playRallyG = function* (S) {
   let att = Rv, lastRecv = r1, guard = 0;
   // the ball comes over without an attack (a bad receive that was saved, or straight over the net): a free ball for the serving side
   if (R.cal && (r1.res === 'bad' || r1.res === 'over')) {
-    if (r1.res === 'bad' && !this.calSave(Rv, r1, R.calSaveFailServe)) return this.point(S, 'ace', server, sv);
+    if (r1.res === 'bad' && !this.calSave(Rv, r1, this.one(Rv, 'saveServe', R.calSaveFailServe))) return this.point(S, 'ace', server, sv);
     att = S; lastRecv = this.freeRecv(S);
   }
   while (guard++ < R.rallyGuard) {
@@ -157,7 +157,7 @@ P.playRallyG = function* (S) {
     const dg = yield* this.receiveG(def, digger, left, R.spikeFail, {opp: bl.spike, calTab: bl.tab || 'bad'});
     if (dg.res === 'fail') { att.emit('spikeResult', {a: at.a, scored: true}); return this.point(att, at.dump ? 'dump' : 'spike', at.scorer, at.a); }
     if (R.cal && (dg.res === 'bad' || dg.res === 'over')) {
-      if (dg.res === 'bad' && !this.calSave(def, dg, R.calSaveFailDig)) { att.emit('spikeResult', {a: at.a, scored: true}); return this.point(att, at.dump ? 'dump' : 'spike', at.scorer, at.a); }
+      if (dg.res === 'bad' && !this.calSave(def, dg, this.one(def, 'saveDig', R.calSaveFailDig))) { att.emit('spikeResult', {a: at.a, scored: true}); return this.point(att, at.dump ? 'dump' : 'spike', at.scorer, at.a); }
       // the ball comes back over the net as a free ball: the attacker attacks again
       att.emit('spikeResult', {a: at.a, scored: false}); lastRecv = this.freeRecv(att); continue;
     }
