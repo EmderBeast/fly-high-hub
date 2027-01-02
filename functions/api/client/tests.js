@@ -288,6 +288,21 @@ export async function decideAll(db, L, list, by) {
 }
 export const decide = async (db, L, sid, rows, by) => (await decideAll(db, L, [{ sid, rows }], by))[0];
 
+// Angenommene Belege berichtigen (02.01.2027, Emders Auftrag): Der Prüfer hatte normale Auswechslungen als Libero-Wechsel bestätigt. Aus "passt" wird "passt nicht", und der Beleg
+// zählt nicht mehr mit. Als Emders Entscheidung eingetragen, damit sie kein Prüflauf wieder ändert. Die Punkte bleiben: Der Fehler lag beim Prüfer, nicht beim Tester.
+// Alles in einem Zug, und nur, wenn noch jeder genannte Beleg auf "passt" steht oder mitzählt (ein früher von Hand abgelehnter kann noch im Zähler stecken). dry = nur zeigen. rows = Stand davor
+export async function correct(db, list, why, dry) {
+  const ids = JSON.stringify(list.map(r => [r.id, r.k])), want = `SELECT json_extract(value, '$[0]') AS sid, json_extract(value, '$[1]') AS k FROM json_each(?1)`, hit = `p JOIN (${want}) w ON w.sid = p.sid AND w.k = p.k WHERE (p.st = 'y' OR p.cnt = 1)`;
+  const rows = (await db.prepare(`SELECT p.sid, p.k, p.srv, p.st, p.cnt, p.by, p.why, p.t, COALESCE((SELECT n FROM st_items i WHERE i.srv = p.srv AND i.k = p.k), 0) AS n FROM st_proofs ${hit} ORDER BY p.sid, p.k`).bind(ids).all()).results || [];
+  if (rows.length !== list.length) return { error: "not_accepted", rows };
+  if (dry) return { ok: true, changed: 0, rows };
+  const all = `(SELECT COUNT(*) FROM st_proofs ${hit}) = ?2`;
+  const [, out] = await change(db, [
+    db.prepare(`UPDATE st_items SET n = MAX(0, n - (SELECT COUNT(*) FROM st_proofs ${hit} AND p.cnt = 1 AND p.srv = st_items.srv AND p.k = st_items.k)) WHERE k IN (SELECT k FROM (${want})) AND ${all}`).bind(ids, list.length),
+    db.prepare(`UPDATE st_proofs SET st = 'n', cnt = 0, why = ?3, t = ?4, by = 'emder' WHERE (sid, k) IN (${want}) AND ${all} RETURNING sid`).bind(ids, list.length, why, Date.now())]);
+  return { ok: true, changed: (out.results || []).length, rows };
+}
+
 // Warum ein Match als Ganzes nicht zählt: nicht lesbar, oder der Timer war angehalten (scan.cjs, 01.01.2027)
 const badWhy = err => (err === "timer_stopped" ? "timer_stopped" : "unreadable");
 // Ergebnis des Prüfers für einen Upload (vom Bot). Einmal je Upload; ein zweiter Aufruf ändert nichts.

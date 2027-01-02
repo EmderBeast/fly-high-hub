@@ -20,6 +20,8 @@ import {discordAccess} from "../../../chat-api/access-rules.js";
 //   POST /api/bot/tests {op:"rescan", id, scan}       → fehlende Belege eines alten Uploads nachtragen (../client/tests.js rescan)
 //   POST /api/bot/tests {op:"checks", data}           → Gesamtstand je Test für die Herkunft-Seite (wie HFH_CHK)
 //   POST /api/bot/tests {op:"checks-preview", data}   → {ok, credits, pts, tests:[{srv, k}]}: was "checks" damit an Punkten zurücknähme, ändert nichts
+//   POST /api/bot/tests {op:"correct", rows:[{id, k}], why, apply:true}  angenommene Belege berichtigen, Punkte bleiben → {ok, changed, rows: Stand davor};
+//                                                       ohne apply nur zeigen; 409, wenn einer davon weder auf "passt" steht noch mitzählt
 //   GET  /api/bot/tests?op=user&discord=ID            → Stand einer Person (Punkte, Rang, Client-Status, letzte Matches mit Grund)
 //   GET  /api/bot/tests?op=board[&since=ms][&limit=N] → {rows:[{discord, pts, n, firsts}]}
 //   GET  /api/bot/tests?op=notes                      → {items:[{id, text, users}]}  Meldungen für #help-the-sim (Punkteabzug)
@@ -29,7 +31,7 @@ import { isBot } from "../../../chat-api/bot.js";
 import { isAdmin, noTable } from "../../../chat-api/token.js";
 import { memo } from "../../../chat-api/memo.js";
 import { readJson, badBody } from "../../../chat-api/body.js";
-import { ensure, json, err, loadList, applyScan, decide, diag, topList, change, verifyOn, revoke, revokePreview, rescan } from "../client/tests.js";
+import { ensure, json, err, loadList, applyScan, decide, diag, topList, change, verifyOn, revoke, revokePreview, rescan, correct } from "../client/tests.js";
 
 const validDiscord = s => typeof s === "string" && /^\d{15,21}$/.test(s);
 const discordOf = uid => (/^d\d{15,21}$/.test(uid || "") ? uid.slice(1) : null);
@@ -200,6 +202,13 @@ export async function onRequest({ request: req, env }) {
         const r = await decide(db, L, Math.floor(+b.id || 0), rows, b.by || "bot");
         if (r.error) return err(r.error, 404);
         return json({ ok: true, srv: r.srv, discord: discordOf(r.uid), yes: r.yes, no: r.no, unclear: r.unclear, left: r.left, why: r.why, credited: r.credited.map(named) });
+      }
+      if (b.op === "correct") {
+        const rows = [...new Map((Array.isArray(b.rows) ? b.rows : []).filter(r => r && Number.isSafeInteger(r.id) && r.id > 0 && typeof r.k === "string" && r.k.length < 40).map(r => [r.id + " " + r.k, r])).values()];
+        const why = String(b.why || "").replace(/\s+/g, " ").trim().slice(0, 200);
+        if (!rows.length || rows.length > 40 || rows.length !== b.rows.length || !why) return err("rows");
+        const r = await correct(db, rows, why, b.apply !== true);
+        return json(r, r.error ? 409 : 200);
       }
       if (b.op === "checks" || b.op === "checks-preview") {
         const d = b.data; if (!d || typeof d.v !== "string" || !["gl", "jp"].every(s => d[s] && d[s].k && typeof d[s].k === "object")) return err("data");
