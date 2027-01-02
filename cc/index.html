@@ -8051,7 +8051,7 @@ K[5801] = k => {
   k.on('preAction', a => {
     if (!p.onCourt || !hasRec(a.actor)) return;
     const last = sim.lastAction; if (!last) return;
-    if (sim.flow('kmServeOnce') && a.type === 'serve' && (!kmWasOn || kmSrvBlock.has(a.actor))) return; kmUntil.set(a.actor, sim.ncTotal + 2);
+    if (sim.flow('kmServeOnce') && a.type === 'serve' && (!kmWasOn || kmSrvBlock.has(a.actor))) return; if (last.quality !== 'BAD') kmUntil.set(a.actor, sim.ncTotal + 2);   // carried only when the bonus is really given
     if (last.quality !== 'BAD') k.buff(a.actor, 'kmS1', 'Basic', P('S1', 1), {dur: {touch: 1}, replace: true});
     if (last.quality === 'PERFECT') k.buff(a.actor, 'kmS3', 'Basic', P('S3', 1), {dur: {touch: 1}, replace: true});
   });
@@ -11176,7 +11176,7 @@ HFH.POT_GUIDE = {date: '31.12.2026', ver: '4.63.327', tieN: 0, groups: {"Power":
 // off() if the note was closed or, with 'still' and 'soft' (it works without them too, the note goes away by itself), if a download failed
 // ('still': also if there is no answer for 20 seconds). HFH.need.close(own): the note over the page that was opened with this last argument is not
 // wanted any more, it goes away without again() and off(). HFH.lazy(key, low, true) starts a hanging download anew.
-HFH.lazy = (function () { const files = {POT_WHY: 'data/potguide_why.820d77b919.js', CHANGELOG: 'data/changelog.568bced7dc.js', P3D: 'data/play3d.b837d0d673.js', SOON_X: 'data/soon_extra.aa8f2fc137.js', X_UI: 'data/ui.80f49920f9.js', X_CSS: 'data/style.2fa5ecc309.css', X_PLAY: 'data/play.e4fa0fa8a1.js', X_WHY: 'data/why.b95669e9ad.js', X_TIER: 'data/tierlisten.aea0747408.js', X_GUIDE: 'data/guide.d50aefbe61.js', X_FIT: 'data/fit.a200e9253b.js', X_READ: 'data/potread.6d2740ffba.js', X_SOON: 'data/soon.2757093867.js'}, jobs = {};
+HFH.lazy = (function () { const files = {POT_WHY: 'data/potguide_why.820d77b919.js', CHANGELOG: 'data/changelog.568bced7dc.js', P3D: 'data/play3d.b837d0d673.js', SOON_X: 'data/soon_extra.aa8f2fc137.js', X_UI: 'data/ui.80f49920f9.js', X_CSS: 'data/style.2fa5ecc309.css', X_PLAY: 'data/play.e4fa0fa8a1.js', X_WHY: 'data/why.1ddb4991e6.js', X_TIER: 'data/tierlisten.aea0747408.js', X_GUIDE: 'data/guide.d50aefbe61.js', X_FIT: 'data/fit.a200e9253b.js', X_READ: 'data/potread.6d2740ffba.js', X_SOON: 'data/soon.2757093867.js'}, jobs = {};
   // the file is not there (404): for about a minute after an update the servers answer from the old and the new version in turn, so ask twice more.
   // Still not there: since this page was opened a newer one went online, with new file names (e.old: load the page again)
   const get = (k, o, more = 2) => fetch(files[k], o).then(r => { if (r.ok) return r.text(); const e = new Error('load ' + k); e.old = r.status === 404;

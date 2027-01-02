@@ -378,7 +378,7 @@ K[5801] = k => {
   k.on('preAction', a => {
     if (!p.onCourt || !hasRec(a.actor)) return;
     const last = sim.lastAction; if (!last) return;
-    if (sim.flow('kmServeOnce') && a.type === 'serve' && (!kmWasOn || kmSrvBlock.has(a.actor))) return; kmUntil.set(a.actor, sim.ncTotal + 2);
+    if (sim.flow('kmServeOnce') && a.type === 'serve' && (!kmWasOn || kmSrvBlock.has(a.actor))) return; if (last.quality !== 'BAD') kmUntil.set(a.actor, sim.ncTotal + 2);   // carried only when the bonus is really given
     if (last.quality !== 'BAD') k.buff(a.actor, 'kmS1', 'Basic', P('S1', 1), {dur: {touch: 1}, replace: true});
     if (last.quality === 'PERFECT') k.buff(a.actor, 'kmS3', 'Basic', P('S3', 1), {dur: {touch: 1}, replace: true});
   });
