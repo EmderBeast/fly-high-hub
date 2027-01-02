@@ -276,7 +276,9 @@ K[5303] = k => {
   if (as) as.before = a => { if (sim.lastReceiveQuality === 'PERFECT') a.forceCrit = true; };
   k.on('turnStart', () => { if (as && as.cdLeft <= 0 && p.onCourt) for (const q of sim.players) k.buff(q, 'yaAS', 'Spirit', P('S2', 2), {dur: {turn: P('S2', 3)}, stackless: true}); });
   const dc = k.sk('S4');
-  k.on('skillStart', a => { if (p.onCourt && a.actor !== p && a.type === 'receive') { if (dc) sim.resetCd(dc); sim.yaRecv = P('S3', 1); } });
+  // rule yaRecvNow: the teammate's receive skill that starts S3 has the bonus itself (53033115, 53 of 53), then every receive up to Yaku's next one (53033118)
+  const now = () => sim.flow('yaRecvNow');
+  k.on('skillStart', a => { if (p.onCourt && a.actor !== p && a.type === 'receive') { if (dc) sim.resetCd(dc); const had = sim.yaRecv; sim.yaRecv = P('S3', 1); if (now() && !had) a.bonus.push({ref: 'Receive', pct: sim.yaRecv}); } });
   k.on('preAction', a => {
     if (a.type === 'receive' && sim.yaRecv) a.bonus.push({ref: 'Receive', pct: sim.yaRecv});
     if (a.actor === p && a.type === 'receive') { if (p.st.yaCrit) { a.forceCrit = true; p.st.yaCrit = false; } }

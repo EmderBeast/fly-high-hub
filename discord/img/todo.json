@@ -1,10 +1,14 @@
 {
- "todo": [],
+ "todo": [
+  "cc-g-p",
+  "cc-g-r",
+  "cc-g-b"
+ ],
  "hashes": {
-  "cc-g-p": "b1558f36ade4",
-  "cc-g-r": "1fdc1d89c551",
+  "cc-g-p": "7e1308432bff",
+  "cc-g-r": "a9758f4693de",
   "cc-g-q": "4ef4471ea8ea",
-  "cc-g-b": "2f9516381a50",
+  "cc-g-b": "51f018c7869b",
   "cc-jp-p": "4f845a3d3438",
   "cc-jp-r": "649237820d00",
   "cc-jp-q": "736c773c7f10",
