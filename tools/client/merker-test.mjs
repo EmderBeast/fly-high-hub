@@ -61,7 +61,7 @@ await teil("Prüfliste, alles zugleich", async () => {
 // Ein Bot, der fragt, der Reihe nach die Dateien holt und prüft. Zu den Matches in hard meldet er nichts (crash: dort bricht er ab, off: er prüft gerade gar nichts, nur: so viele schafft er)
 const good = id => w.call("bot/tests", "", { bot: true, body: { op: "result", id, scan: { ok: true, keys: [] } } }), MIN = 60e3, HALF = 30 * MIN + 1e3;
 const bot = async (hard, { crash, off, nur = 99 } = {}) => { const l = (await queue()).map(x => x.id); shift += 1e3; for (const id of off ? [] : l.slice(0, nur)) { await w.call("bot/tests", "?op=file&id=" + id, { bot: true }); if (!hard.has(id)) await good(id); else if (crash) break; } return l; };
-const fresh = n => { seed(n, Date.now()); return top() - n + 1; }, left = () => w.n(`SELECT COUNT(*) FROM client_simdata s LEFT JOIN st_scans x ON x.sid = s.id WHERE x.sid IS NULL`), closed = () => w.n(`SELECT COUNT(*) FROM st_scans WHERE err = 'no_result'`);
+const fresh = n => { seed(n, Date.now()); raw.exec(`INSERT OR IGNORE INTO client_simdata_parts (id, n, data) SELECT id, 0, x'1f8b' FROM client_simdata`); return top() - n + 1; }, left = () => w.n(`SELECT COUNT(*) FROM client_simdata s LEFT JOIN st_scans x ON x.sid = s.id WHERE x.sid IS NULL`), closed = () => w.n(`SELECT COUNT(*) FROM st_scans WHERE err = 'no_result'`);
 const tries = () => { try { return w.n(`SELECT COUNT(*) FROM st_tries`); } catch (e) { return "keine Tabelle"; } };
 await teil("Prüfliste, eins lässt sich nie prüfen", async () => {
   const a = fresh(300), hard = new Set([a]); done(a + 1, a + 299); shift += DAY + 1; let n = 0;

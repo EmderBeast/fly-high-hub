@@ -85,8 +85,9 @@ async function queue(db, L, verify) {
 async function file(db, id) {
   const c = await db.prepare(`SELECT id FROM client_simdata WHERE id = ?`).bind(id).first();
   if (!c) return err("not_found", 404);
-  await db.prepare(`UPDATE st_tries SET got = 1 WHERE sid = ?`).bind(id).run().catch(e => console.log("bot/tests: geholt " + (e && e.message)));   // die Datei kommt trotzdem
   const rs = await db.prepare(`SELECT data FROM client_simdata_parts WHERE id = ? ORDER BY n`).bind(id).all();
+  if (!(rs.results || []).length) return err("moved", 410);   // ausgelagert: der Eintrag bleibt, die Daten nicht. Leer geschickt gälte das Match als kaputt
+  await db.prepare(`UPDATE st_tries SET got = 1 WHERE sid = ?`).bind(id).run().catch(e => console.log("bot/tests: geholt " + (e && e.message)));   // die Datei kommt trotzdem
   const chunks = (rs.results || []).map(x => new Uint8Array(x.data));
   const out = new Uint8Array(chunks.reduce((a, b) => a + b.length, 0));
   let p = 0; for (const ch of chunks) { out.set(ch, p); p += ch.length; }
