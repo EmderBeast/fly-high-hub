@@ -12,8 +12,10 @@ K[5701] = k => {
   // S1 Dominant Player. 4.63.196: the stack comes before the touch and already counts for it (server, match team2b, 17.11.2026:
   // the buff 57011123/57011133 arrives 17-22 frames before the player's block or spike; Kuroo's Block W was 12 % of his base
   // value too low when it came after the action)
+  let own = 0, ownAt = -1;
   const s1Touch = a => {
     if (!p.onCourt) return; const q = a.actor; if (!HFH.hasBlockSkill(q)) return;
+    if (q === p && sim.flow('korS1Full')) { if (ownAt !== sim.rally) { ownAt = sim.rally; own = 0; } if (++own > 2) return; }   // rule korS1Full: Korai himself gains at most 2 stacks a rally (27 of 27; in rally 1 of one account 3, reason open)
     k.buff(q, 'korS1', 'BlockPowerQuick', P('S1', 1), {max: P('S1', 2), dur: {turn: P('S1', 3)}, own: k.sim.cc.stackTimers !== false});
     if (q.hasBlockUlt()) k.buff(q, 'korS1u', 'BlockPowerQuick', P('S1', 4), {max: P('S1', 5), dur: {turn: P('S1', 6)}, own: k.sim.cc.stackTimers !== false});
   };
@@ -248,7 +250,10 @@ K[5501] = k => {
   sim.oiAware = () => leadAw[Math.min(4, sim.leading)] + Math.min(P('S1', 7), sim.attackTempo) * P('S1', 6);   // for Osamu WB S1 (rule omS1Enter)
   k.aura({stat: 'Strength', val: () => Math.min(P('S3', 15), sim.leading * P('S3', 14)), who: q => q === p});
   // rule oiTempoStart: the touch of an [Inspired] player gives its stack when it starts, so his own spike already counts it
-  k.on('preAction', a => { if (sim.cc.oiTempoStart && a.actor && sim.players.includes(a.actor)) { if (insp(a.actor)) gainTempo(P('S1', 5)); if (sim.cc.oiTempoStart === 2 && p.onCourt && a.isUlt) gainTempo(P('S1', 8)); } });
+  const tempoAt = a => { if (sim.cc.oiTempoStart && a.actor && sim.players.includes(a.actor)) { if (insp(a.actor)) gainTempo(P('S1', 5)); if (sim.cc.oiTempoStart === 2 && p.onCourt && a.isUlt) gainTempo(P('S1', 8)); } };
+  k.on('preAction', a => { if (!sim.flow('oiTempoServe')) tempoAt(a); });
+  // rule oiTempoServe: the stack comes before all other checks of the touch (Korai's S3 already sees its +1 % Awareness)
+  k.on('preAction', a => { if (sim.flow('oiTempoServe')) tempoAt(a); }); { const hs = sim.handlers.preAction; hs.unshift(hs.pop()); }
   // 4.63.247: the evaluation of [Attack Tempo] is lent to the court players every round (55013111, no trigger), Oikawa may sit on the bench
   k.on('preAction', a => {
     if (a.type !== 'spike' || !a.actor || !a.actor.onCourt || !sim.players.includes(a.actor)) return;

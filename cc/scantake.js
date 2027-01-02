@@ -168,7 +168,7 @@
       Object.entries(statt || {}).forEach(([weg, da]) => { const alt = leute(F).find(x => x.id === +weg), p = alt && +da ? voll(+da, sp, alt) : null, neu = x => x && x.id === +weg ? p && A.clone(p) : x;
         NR.forEach(k => { F.slots[k] = neu(F.slots[k]); }); F.libero = neu(F.libero); F.bench = (F.bench || []).map(neu); });
       return F; };
-    // Wie das Team spielt: Libero für wen, wer eröffnet, danach angreift, den Block führt und den letzten Punkt macht, Aufschlag-Trick, Coach (me/sparen.js, steht).
+    // Wie das Team spielt: Libero für wen, wer eröffnet, danach angreift, den Block führt und den letzten Punkt macht, ersten Ballwechsel abgeben, Coach (me/sparen.js, steht).
     // Den Coach bringt das gemessene Team mit. Hat es keinen, zählt der aus den „Besten Teams“ gegen denselben Boss, mit dem Boost seines eigenen
     const taktik = (T, x, sp) => { const K = [T, tabs(sp)[0]].map(t => t && t.coach).find(k => k && k.level) || {};
       Object.assign(T, {opening: x.op || [], attackRest: x.ar || null, blockLead: x.bl || null, concedeFirst: !!x.cd, priority: x.pr || [], attackPolicy: x.ap || 'smart', setterSlot: x.ss || 'auto', coach: Object.assign(A.clone(K), {id: x.co || null, target: x.ct || 'random'}, x.cp ? {pas: x.cp} : {})}, x.lf ? {liberoFor: x.lf} : {});

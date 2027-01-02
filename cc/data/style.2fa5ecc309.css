@@ -1935,7 +1935,7 @@ html[lang="pt"] .pgl-de, html[lang="pt"] .pgl-en, html[lang="pt"] .pgl-es, html[
 @media (prefers-reduced-motion: reduce) { .iv-t { transition: none; } .iv-t:hover { transform: none; } }
 
 /* ---------------------------------------------------------------- plan window (05.11.2026)
-   "Wechsel" under the court opens it: subs, attack (with giving the first point away) and team settings in three tabs.
+   "Wechsel" under the court opens it: subs, attack (with giving the first rally away) and team settings in three tabs.
    The side panel's colours and cards, tabs like the inventory's. */
 .pw-box { --surface: #1d1d26; --surface-2: #282833; --ink: #eeeef4; --ink-2: #c9c9d6; --ink-3: #a0a0b2; --line: #3a3a48; --accent: #46e0dc; --accent-soft: rgba(70, 224, 220, .14); --navy: #9aa6ff; --warn: #f3b33d; --good: #4bd37b; --bad: #ff6b7a;
   width: min(820px, 100%); min-height: min(540px, 88dvh); background: #121218; color: var(--ink); }
