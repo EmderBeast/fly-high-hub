@@ -516,7 +516,7 @@ HFH.defaultCC = () => ({
   korS4Exact: true,           // Korai (Winter Sports) S4: Power from Quick without rounding down to steps of 500 (57014121)
   oppKinBlock: true,          // opponent Aoba Johsai: Kindaichi's quick spike gives our front row -10 % Block for 2 net crossings (26 of 27)
   // 4.63.343 (the user's yes 02.01.2027, Club Contest only), together with korS1Full above
-  korS1Third: true,           // Korai (Winter Sports) S1: in rally 1 he can gain 3 stacks himself, with R4 and an own skill in rally 1 only 2 (61 of 61); needs korS1Full
+  korS1Third: true,           // Korai (Winter Sports) S1: in rally 1 he can gain 3 stacks himself, with R4 and a skill at his first touch of the match only 2 (61 of 61); needs korS1Full
   korS3Stay: true,            // Korai (Winter Sports) S3 on slot 1: when the renewed bonus stays at the rally end (355 of 355); needs korS1Full and korS1Third
   oiFreeTempo: true,          // Oikawa (School Festival) S1: a free ball received by an [Inspired] player gives [Attack Tempo] as well (29 of 32)
   freeBack: true,             // a free ball goes to the back row by slot: 1 19 %, 5 42 %, 6 39 % (160 of 160), before nearly always to the best receiver
@@ -3864,10 +3864,10 @@ K[5701] = k => {
   // S1 Dominant Player. 4.63.196: the stack comes before the touch and already counts for it (server, match team2b, 17.11.2026:
   // the buff 57011123/57011133 arrives 17-22 frames before the player's block or spike; Kuroo's Block W was 12 % of his base
   // value too low when it came after the action)
-  let own = 0, ownAt = -1, ownSk = -1; k.on('skillStart', a => { if (a.actor === p) ownSk = sim.rally; });
+  let own = 0, ownAt = -1, sk1 = false;
   const s1Touch = a => {
     if (!p.onCourt) return; const q = a.actor; if (!HFH.hasBlockSkill(q)) return;
-    if (q === p && sim.flow('korS1Full')) { if (ownAt !== sim.rally) { ownAt = sim.rally; own = 0; } if (++own > (sim.rally === 1 && sim.flow('korS1Third') && !(k.has('R4') && (ownSk === 1 || a.isSkill)) ? 3 : 2)) return; }   // rule korS1Full: Korai himself gains at most 2 stacks a rally (27 of 27; in rally 1 of one account 3; korS1Third)
+    if (q === p && sim.flow('korS1Full')) { if (ownAt !== sim.rally) { ownAt = sim.rally; own = 0; } if (++own === 1) sk1 = !!a.isSkill; if (own > (sim.rally === 1 && sim.flow('korS1Third') && !(k.has('R4') && sk1) ? 3 : 2)) return; }   // rule korS1Full: Korai himself gains at most 2 stacks a rally (27 of 27; in rally 1 of one account 3; korS1Third)
     k.buff(q, 'korS1', 'BlockPowerQuick', P('S1', 1), {max: P('S1', 2), dur: {turn: P('S1', 3)}, own: k.sim.cc.stackTimers !== false});
     if (q.hasBlockUlt()) k.buff(q, 'korS1u', 'BlockPowerQuick', P('S1', 4), {max: P('S1', 5), dur: {turn: P('S1', 6)}, own: k.sim.cc.stackTimers !== false});
   };
