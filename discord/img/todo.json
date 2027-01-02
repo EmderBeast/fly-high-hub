@@ -1,14 +1,5 @@
 {
- "todo": [
-  "cc-g-p",
-  "cc-g-r",
-  "cc-g-q",
-  "cc-g-b",
-  "cc-jp-p",
-  "cc-jp-r",
-  "cc-jp-q",
-  "cc-jp-b"
- ],
+ "todo": [],
  "hashes": {
   "cc-g-p": "b1558f36ade4",
   "cc-g-r": "1fdc1d89c551",
