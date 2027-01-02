@@ -290,10 +290,10 @@ export const decide = async (db, L, sid, rows, by) => (await decideAll(db, L, [{
 
 // Angenommene Belege berichtigen (02.01.2027, Emders Auftrag): Der Prüfer hatte normale Auswechslungen als Libero-Wechsel bestätigt. Aus "passt" wird "passt nicht", und der Beleg
 // zählt nicht mehr mit. Als Emders Entscheidung eingetragen, damit sie kein Prüflauf wieder ändert. Die Punkte bleiben: Der Fehler lag beim Prüfer, nicht beim Tester.
-// Alles in einem Zug, und nur, wenn noch jeder genannte Beleg auf "passt" steht. dry = nur zeigen. rows = Stand davor
+// Alles in einem Zug, und nur, wenn noch jeder genannte Beleg auf "passt" steht oder mitzählt (ein früher von Hand abgelehnter kann noch im Zähler stecken). dry = nur zeigen. rows = Stand davor
 export async function correct(db, list, why, dry) {
-  const ids = JSON.stringify(list.map(r => [r.id, r.k])), want = `SELECT json_extract(value, '$[0]') AS sid, json_extract(value, '$[1]') AS k FROM json_each(?1)`, hit = `p JOIN (${want}) w ON w.sid = p.sid AND w.k = p.k WHERE p.st = 'y'`;
-  const rows = (await db.prepare(`SELECT p.sid, p.k, p.srv, p.cnt, p.by, p.why, p.t, COALESCE((SELECT n FROM st_items i WHERE i.srv = p.srv AND i.k = p.k), 0) AS n FROM st_proofs ${hit} ORDER BY p.sid, p.k`).bind(ids).all()).results || [];
+  const ids = JSON.stringify(list.map(r => [r.id, r.k])), want = `SELECT json_extract(value, '$[0]') AS sid, json_extract(value, '$[1]') AS k FROM json_each(?1)`, hit = `p JOIN (${want}) w ON w.sid = p.sid AND w.k = p.k WHERE (p.st = 'y' OR p.cnt = 1)`;
+  const rows = (await db.prepare(`SELECT p.sid, p.k, p.srv, p.st, p.cnt, p.by, p.why, p.t, COALESCE((SELECT n FROM st_items i WHERE i.srv = p.srv AND i.k = p.k), 0) AS n FROM st_proofs ${hit} ORDER BY p.sid, p.k`).bind(ids).all()).results || [];
   if (rows.length !== list.length) return { error: "not_accepted", rows };
   if (dry) return { ok: true, changed: 0, rows };
   const all = `(SELECT COUNT(*) FROM st_proofs ${hit}) = ?2`;

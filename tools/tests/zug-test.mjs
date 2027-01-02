@@ -158,6 +158,8 @@ for (const [i, [what, re]] of [["Entscheiden", /UPDATE st_proofs SET st = /], ["
   ok(real.j.changed === 3 && twice.s === 409 && item(a) === 0 && item(b) === 0 && st(u1, a).st === "n" && st(u1, a).by === "emder" && st(u1, a).cnt === 0, `  berichtigt: drei Belege zählen nicht mehr, genau einmal (${JSON.stringify([real.j.changed, item(a), item(b)])})`);
   ok([31, 32].map(points).join() === had.join() && had[0] === full(a) + full(b), "  die Punkte bleiben");
   await call(bot, UB, BOT, { op: "decide", id: u1.id, by: "recheck", rows: [{ k: a, st: "y" }] }); ok(st(u1, a).st === "n" && item(a) === 0, "  ein neuer Prüflauf ändert sie nicht wieder");
+  raw.prepare(`UPDATE st_proofs SET cnt = 1 WHERE sid = ? AND k = ?`).run(u1.id, b); raw.prepare(`UPDATE st_items SET n = 1 WHERE srv = 'gl' AND k = ?`).run(b);
+  const old = await send([{ id: u1.id, k: b }], { apply: true }); ok(old.j.changed === 1 && old.j.rows[0].st === "n" && item(b) === 0, "  abgelehnt, steckt aber noch im Zähler: fällt ebenso heraus");
   await decide(u3, [{ k: a, st: "y" }]); ok(item(a) === 1 && points(33) === full(a), "  der nächste richtige Beleg zählt als erster");
 }
 console.log(fails ? `${fails} von ${n} FEHLER` : `alle ${n} ok`); process.exit(fails ? 1 : 0);

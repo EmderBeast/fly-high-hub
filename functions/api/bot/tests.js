@@ -21,7 +21,7 @@ import {discordAccess} from "../../../chat-api/access-rules.js";
 //   POST /api/bot/tests {op:"checks", data}           → Gesamtstand je Test für die Herkunft-Seite (wie HFH_CHK)
 //   POST /api/bot/tests {op:"checks-preview", data}   → {ok, credits, pts, tests:[{srv, k}]}: was "checks" damit an Punkten zurücknähme, ändert nichts
 //   POST /api/bot/tests {op:"correct", rows:[{id, k}], why, apply:true}  angenommene Belege berichtigen, Punkte bleiben → {ok, changed, rows: Stand davor};
-//                                                       ohne apply nur zeigen; 409, wenn einer davon nicht (mehr) auf "passt" steht
+//                                                       ohne apply nur zeigen; 409, wenn einer davon weder auf "passt" steht noch mitzählt
 //   GET  /api/bot/tests?op=user&discord=ID            → Stand einer Person (Punkte, Rang, Client-Status, letzte Matches mit Grund)
 //   GET  /api/bot/tests?op=board[&since=ms][&limit=N] → {rows:[{discord, pts, n, firsts}]}
 //   GET  /api/bot/tests?op=notes                      → {items:[{id, text, users}]}  Meldungen für #help-the-sim (Punkteabzug)
