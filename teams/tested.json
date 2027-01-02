@@ -1122,7 +1122,7 @@
   { "k": "c1605:S2", "kind": "skill", "card": 1605, "part": "S2", "who": "Tendo", "title": "Surprise Quick Attack", "role": "start", "st": "ok", "n": 26, "eff": [ 1, 1 ], "last": "2027-01-02", "cmp": "part" },
   { "k": "c1605:S3", "kind": "skill", "card": 1605, "part": "S3", "who": "Tendo", "title": "Mind Game Block", "role": "start", "st": "ok", "n": 27, "eff": [ 1, 1 ], "last": "2027-01-02", "cmp": "part" },
   { "k": "c1605:S4", "kind": "skill", "card": 1605, "part": "S4", "who": "Tendo", "title": "Wild Instinct", "role": "start", "st": "ok", "n": 57, "eff": [ 2, 2 ], "last": "2027-01-02", "cmp": "same" },
-  { "k": "c1605:R2", "kind": "reso", "card": 1605, "part": "R2", "who": "Tendo", "title": "Resonance 2", "role": "start", "st": "open", "n": 0, "trig": 2 },
+  { "k": "c1605:R2", "kind": "reso", "card": 1605, "part": "R2", "who": "Tendo", "title": "Resonance 2", "role": "start", "st": "open", "n": 0, "trig": 32 },
   { "k": "c1605:R4", "kind": "reso", "card": 1605, "part": "R4", "who": "Tendo", "title": "Resonance 4", "role": "start", "st": "seen", "n": 0, "eff": [ 1, 2 ] },
   { "k": "m225601", "kind": "memory", "card": 1605, "part": "M", "who": "Tendo", "title": "Awareness Boost: SATORI TENDO (Winter Break)", "role": "start", "st": "ok", "n": 141, "eff": [ 3, 3 ], "last": "2027-01-02", "cmp": "same", "mem": 225601 },
   { "k": "c5802:S1", "kind": "skill", "card": 5802, "part": "S1", "who": "Lev TE", "title": "Scorer", "role": "start", "st": "ok", "n": 279, "eff": [ 1, 1 ], "last": "2027-01-02", "cmp": "same" },

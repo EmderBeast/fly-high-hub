@@ -197,7 +197,7 @@ HFH.COUNTERS = {receive: 'quick', quick: 'block', block: 'power', power: 'receiv
 //   rotateAll, sfBondNext, wsBondStay, m215201Left, yaEffOpp (with oppUlts), bbBondOne, pcInspStay, leR2Stay. Eleven second halves of memories:
 //   m235801Set, m221311Ult, m235902Str, m231201Tempo, m245101Two, m235003Pers, m235202Fire, m232707Low, m222606Wall, m215304Next,
 //   m225305Debuff. m241303Quick stays off, it is only in the game table. What each one says stands at its switch in HFH.defaultCC.
-HFH.CALIB = 70;
+HFH.CALIB = 71;
 HFH.RALLY_BREAK_OLD = 8.85; // the pause up to 4.63.317 (fast device, the PC of the old captures)
 HFH.calibCC = () => ({
   time: {touch: 1.24, skill: 0, ult: 0, rallyBreak: 10.6, breakSpread: 4, start: 5.5, oppBlock: true, lastDig: true},
@@ -518,6 +518,14 @@ HFH.defaultCC = () => ({
   korS1Third: true,           // Korai (Winter Sports) S1: in rally 1 he can gain 3 stacks himself, with R4 and a skill at his first touch of the match only 2 (61 of 61); needs korS1Full
   korS3Stay: true,            // Korai (Winter Sports) S3 on slot 1: when the renewed bonus stays at the rally end (355 of 355); needs korS1Full and korS1Third
   oiFreeTempo: true,          // Oikawa (School Festival) S1: a free ball received by an [Inspired] player gives [Attack Tempo] as well (29 of 32)
+  // 4.63.344 (the user's yes 02.01.2027, Club Contest only): the seven up to setterS
+  blkLate: true,              // our block from the 4th crossing on: point 29 % (Aoba Johsai 24, Inarizaki 40), touched 4 % (503 blocks), in rally 1 point 3 %, touched 32 % (100), never back over the net, a crit does not help: HFH.BLOCK_LATE
+  lvlNew: true,               // results of our receives and sets counted again in 110 captures, far fewer weak sets: HFH.TOUCH_LEVEL.new1 and .new2
+  recLoss1: true,             // rally 1: some receives of a spike are lost and end the rally at once (HFH.REC_LOSS1), later never; not while the first point is given away by plan
+  yaRecvNow: true,            // Yaku (Fireworks Festival) S3: the teammate's receive skill that starts it has the bonus itself, not only the receives after it
+  serveRec: true,             // who takes the opponent's serve: anybody on the court by slot (HFH.SERVE_SLOT, 28 captured ones, front row 16), not the best receiver of the back row
+  drainSchool: true,          // stamina the opponent's spikes take: only two schools have such a skill (HFH.OPP_DRAIN), 0 of 592 spikes of all others; replaces oppDrain in the Club Contest
+  setterS: true,              // who sets: a free setter (position S) always; without one the highest Set apart from who received and who will attack (52 of 53, before 31)
   freeBack: true,             // a free ball goes to the back row by slot: 1 19 %, 5 42 %, 6 39 % (160 of 160), before nearly always to the best receiver
   blk2Opp: false,             // our 2nd block of a rally the opponent serves is perfect in 10 of 13
   taR4Stay: false,            // his planned substitution waits for that point (off: the free play hits the captures a little worse)
@@ -835,6 +843,7 @@ HFH.migrateCC = cc => {
   if (v < 69) for (const k of ['teLevRec', 'leCopyFull', 'kmS3Rec', 'rq4Now', 'kmServeOnce', 'korS4Exact', 'oppKinBlock', 'm215701First', 'oiTempoServe']) cc[k] = true;
   // CALIB 70 (4.63.343): Korai's S1 and S3, Oikawa's S1 at a free ball, free balls to the back row; Club Contest only (the user, 02.01.2027)
   if (v < 70) for (const k of ['korS1Full', 'korS1Third', 'korS3Stay', 'oiFreeTempo', 'freeBack']) cc[k] = true;
+  if (v < 71) for (const k of ['setterS', 'blkLate', 'lvlNew', 'drainSchool', 'serveRec', 'yaRecvNow', 'recLoss1']) cc[k] = true;
   cc.calib = HFH.CALIB;
   return cc;
 };
@@ -879,6 +888,10 @@ HFH.TOUCH_LEVEL = {
     set3: [0.74, 0.26, 0], set4: [0.09, 0.14, 0.77], set5: [0, 0.03, 0.97], save: [0.11, 0.89, 0]},
   cc1: {serve: [0.11, 0.32, 0.57], thru: [0.41, 0.13, 0.46], touch: [0.35, 0.31, 0.34], free: [0.04, 0.09, 0.87],
     set3: [0.49, 0.51, 0], set4: [0.09, 0.18, 0.73], set5: [0, 0.09, 0.91], save: [0.67, 0.33, 0]},
+  // rule lvlNew: 110 Club Contest captures (43 older, 67 of 01.01.2027), rally 1 and from rally 2 on; what is not listed stays (serve and save: under 21 cases)
+  new1: {set4: [0.21, 0.15, 0.64]},
+  // late: the receive of an opponent's attack from the 4th crossing on (272 and 15 cases), before that 213 and 76
+  new2: {thru: [0.08, 0.26, 0.66], touch: [0.08, 0.41, 0.51], thruLate: [0.01, 0.03, 0.96], touchLate: [0, 0.87, 0.13], free: [0.03, 0.14, 0.83], set3: [0.41, 0.59, 0], set4: [0.05, 0.13, 0.82], set5: [0, 0.03, 0.97]},
   duel: {free: [0.43, 0.07, 0.50], set3: [0.55, 0.45, 0], set4: [0.06, 0.16, 0.78], set5: [0, 0.10, 0.90], save: [0.11, 0.89, 0]}
 };
 // rule oppBlkBack: share of our held spikes of level 3 and 4 that the opponent's block stops (27 of 82, 26 of 123; level 5 and 6: 0 of 892), and what our
@@ -946,7 +959,12 @@ HFH.debuffJpTeam = function (team) {
 // the contact counts. EXH_ROW = effects whose own row has no such condition (RemainEnergy 0) although the slot has one.
 HFH.EXH_BONUS = new Set([5902, 1527]);
 HFH.EXH_ROW = new Set(['5501oiR2t', '5702hiruR4b', '5801kmS1', '5801kmS3', '5102suS1r', '5102suS1b', '5701korS1', '5701korS1u', '5402koS1set', '5402koS1set2']);
+HFH.BLOCK_LATE = {first: {kill: 0.03, touch: 0.33}, later: {kill: 0.29, touch: 0.052}, school: {'Aoba Johsai': 0.24, Inarizaki: 0.4}};   // rally 1 and later; touch: share of what is no point; school: points from rally 2 on against that school (50 of 207, 48 of 120; all others 51 of 176)
+HFH.REC_LOSS1 = {skill: 3 / 48, early: 1 / 15, late: 10 / 30};   // rule recLoss1: lost receives in rally 1 with a receive skill, without one before and from the 4th net crossing on (61 captures that went on); critical receives are lost as well (5 of 47)
+HFH.SERVE_SLOT = {1: 7, 2: 12, 3: 1, 4: 3, 5: 4, 6: 1};   // rule serveRec: receives of the opponent's serve in rally 2 by slot
 HFH.FREE_SLOT = {1: 30, 5: 67, 6: 63};
+// rule drainSchool: share of the school's spikes, first = its first real attack in rally 1 and 2 (60 of 89; others 38 of 268); Karasuno 5 of 25 in 2 matches
+HFH.OPP_DRAIN = {'Aoba Johsai': {first: 0.67, p: 0.14, n: 10}, Karasuno: {first: 0.2, p: 0.2, n: 5}};
 HFH.OPP_QUICK = {'Aoba Johsai': 0.03, Fukurodani: 0.12, 'Date Kogyo': 0.2, Inarizaki: 0.27};
 // the school of the Club Contest opponent (cc.oppSchool) counts only when it fits the chosen specialty and not in a Specialty Trial
 HFH.SCHOOL_SPEC = {Karasuno: 'quick', 'Aoba Johsai': 'power', Nekoma: 'receive', 'Date Kogyo': 'block', Shiratorizawa: 'power', Fukurodani: 'power', Johzenji: 'power', Inarizaki: 'quick'};
@@ -1685,7 +1703,7 @@ if (((fr.p && fr.p.exh0) || p.exh0) && this.exhAus(a, p)) continue; }
   // ------------- results of our touches (rule perfectReal, HFH.TOUCH_LEVEL); own random numbers, so the rest of the match stays the same
   rollLevel(kind) {
     if (!this.levelRng) this.levelRng = mulberry32((this.seed0 * 2654435761 + (this.side === 'opp' ? 977 : 0)) >>> 0);
-    const T = HFH.TOUCH_LEVEL, d = (this.other && T.duel[kind]) || (this.flow('r1Level') && this.rally === 1 && T.cc1[kind]) || T.cc[kind], u = this.levelRng();
+    const T = HFH.TOUCH_LEVEL, N = T[this.rally === 1 ? 'new1' : 'new2'], d = (this.other && T.duel[kind]) || (this.flow('lvlNew') && ((this.ncRally >= 4 && N[kind + 'Late']) || N[kind])) || (this.flow('r1Level') && this.rally === 1 && T.cc1[kind]) || T.cc[kind], u = this.levelRng();
     return u < d[0] ? 3 : u < d[0] + d[1] ? 4 : 5;
   }
   // serve, set, dump, attack and save know their result at once: ballLvl is the level of our last receive or save (ballSaved).
@@ -1805,7 +1823,14 @@ if (((fr.p && fr.p.exh0) || p.exh0) && this.exhAus(a, p)) continue; }
       if (s) return s;
     }
     // like the game: a ready set Ult first, then the highest Set (a libero only with a set skill)
-    const nl = c.filter(p => !p.isLibero || p.hasSkillType('set'));
+    let nl = c.filter(p => !p.isLibero || p.hasSkillType('set'));
+    // rule setterS: with a setter (S) free one of them sets, also when another card has the higher Set (50 of 54); without one the attacker is chosen first
+    // and the highest Set of the others plays the ball, whatever skills are ready
+    if (this.flow('setterS')) {
+      const ss = nl.filter(p => p.role === 'S');
+      if (ss.length) { const u = nl.filter(p => p.role !== 'S' && this.hasUltReady(p, 'set')); nl = [...ss, ...u]; }   // another position with a ready set Ult (Osamu (Winter Break), Japan only): no capture, so as before
+      else { const at = this.chooseAttacker(null, null), l = nl.filter(p => p !== at); if (l.length) return l.reduce((b, p) => (p.stat('Set') > b.stat('Set') ? p : b)); }
+    }
     // rule setterNoUlt 'rand' (TEST 17.11.2026, server: without a ready set Ult Oikawa set 2.0 and Sugawara 1.7 times per match,
     // not always the higher Set): without a ready set Ult a random one of the setters (position S) on the court
     if (this.cc.setterNoUlt === 'rand' && !nl.some(p => this.hasUltReady(p, 'set'))) { const ss = nl.filter(p => p.role === 'S'); if (ss.length > 1) return ss[Math.floor(this.rng() * ss.length)]; }
@@ -1868,8 +1893,8 @@ if (((fr.p && fr.p.exh0) || p.exh0) && this.exhAus(a, p)) continue; }
   // receive like the game: only the back row receives (test); among them a ready receive Ult first, then the highest Receive
   // nobody plays the ball twice in a row (test, 02.11.2026): a player who just blocked does not receive the ball that falls behind him
   // rule freeBack: a free ball goes to the back row by slot (160 of 160 captured ones: slot 1 30, slot 5 67, slot 6 63), not to the best receiver
-  freeReceiver() {
-    const b = this.backRow(), w = q => HFH.FREE_SLOT[q.slot] || 0, tot = b.reduce((t, q) => t + w(q), 0); if (!tot) return this.chooseReceiver(null);
+  freeReceiver(serve) {
+    const b = serve ? this.court() : this.backRow(), w = q => (serve ? HFH.SERVE_SLOT : HFH.FREE_SLOT)[q.slot] || 0, tot = b.reduce((t, q) => t + w(q), 0); if (!tot) return this.chooseReceiver(null);
     let u = this.rng() * tot; for (const q of b) if ((u -= w(q)) < 0) return q; return b[b.length - 1];
   }
   chooseReceiver(exclude) {
@@ -2025,7 +2050,7 @@ if (((fr.p && fr.p.exh0) || p.exh0) && this.exhAus(a, p)) continue; }
     const sub = this.chance(this.cc.oppQuickSchool && this.cc.mode !== 'st' ? HFH.OPP_QUICK[HFH.oppSchoolOf(this.cc)] || 0.19 : this.cc.pOppQuick) ? 'quick' : 'power';
     this.oppTouch('spike');
     // a spike that costs our leading blocker and our receiver stamina (rule oppDrain, Kyotani of Aoba Johsai)
-    const dr = this.cc.oppDrain;
+    const ds = this.flow('drainSchool') ? HFH.OPP_DRAIN[HFH.oppSchoolOf(this.cc)] || {p: 0} : null, dr = ds ? {p: this.rally <= 2 && this.oppRealAtk === 1 ? ds.first : ds.p, n: ds.n} : this.cc.oppDrain;
     const drain = dr && +dr.p > 0 && this.chance(+dr.p) ? (+dr.n || 0) + (crit ? +dr.crit || 0 : 0) : 0;
     this.lastOppSpike = {crit, sub, drain};
     this.emit('oppSpike', {crit, sub});
@@ -2078,6 +2103,7 @@ if (((fr.p && fr.p.exh0) || p.exh0) && this.exhAus(a, p)) continue; }
       const idx = this.blocksThisRally++;
       const pr = HFH.blockProbs(this.cc, idx, anyCrit);
       if (this.flow('blk2Opp') && idx === 1 && this.ncRally === 5) Object.assign(pr, {kill: 10 / 13, touch: 0});
+      const late = this.flow('blkLate') && this.ncRally >= 4; if (late) { const sk = HFH.BLOCK_LATE.school[HFH.oppSchoolOf(this.cc)]; Object.assign(pr, HFH.BLOCK_LATE[this.rally === 1 ? 'first' : 'later'], this.rally > 1 && sk ? {kill: sk} : {}); }   // rule blkLate
       let res = this.chance(pr.kill) ? 'kill' : this.chance(pr.touch) ? 'touch' : 'miss';
       // a block that "will not lose the point" (bond Halloween: Tsukishima's first block in the round of SIGNATURE WEAPON)
       const safe = order.find(q => q.st.hwSafe); if (safe) { safe.st.hwSafe = false; if (res === 'miss') res = 'touch'; }
@@ -2094,7 +2120,7 @@ if (((fr.p && fr.p.exh0) || p.exh0) && this.exhAus(a, p)) continue; }
       if (idx === 0) this.firstBlockHit = res !== 'miss';
       // a blocked ball can also go back over the net: the opponent receives it and attacks again
       const bb = idx === 0 && this.cc.blockBack1 != null ? +this.cc.blockBack1 : this.cc.blockBack;   // 4.63.199: own value for the 1st block
-      if (res === 'touch' && !forced && bb > 0 && this.chance(bb)) res = 'back';
+      if (res === 'touch' && !forced && !late && bb > 0 && this.chance(bb)) res = 'back';
       this.blockStats.n++; this.blockStats[res]++; if (idx === 0) { this.blockStats.first++; if (res !== 'miss') this.blockStats.firstHit++; } else { this.blockStats.later++; if (res !== 'miss') this.blockStats.laterHit++; }
       // a block that wins the point or sends the ball back is PERFECT (seen in the game)
       const quality = res === 'kill' || res === 'back' ? 'PERFECT' : res === 'touch' ? 'GOOD' : 'BAD';
@@ -2123,8 +2149,10 @@ if (((fr.p && fr.p.exh0) || p.exh0) && this.exhAus(a, p)) continue; }
     const ra = this.act(rec, 'receive', ro); ra.free = free;   // only with freeNoReceive off a free ball gets here
     if (spike.drain) this.oppDrainHit(rec, spike.drain, 'receive', ra);
     let bad = !free && !ra.crit && this.chance(this.cc.pReceiveBad) && !ra.extra.noLoss && !this.nextReceiveSafe;
-    this.nextReceiveSafe = false;
+    const safe = this.nextReceiveSafe; this.nextReceiveSafe = false;
     // giving the first point away: the receive after the opponent's 2nd attack is let drop (no save)
+    const r1 = this.rally === 1 && !free && !this.conceding() && this.flow('recLoss1') ? HFH.REC_LOSS1 : null;
+    if (r1) bad = !ra.extra.noLoss && !safe && this.chance(ra.skill ? r1.skill : this.ncRally >= 4 ? r1.late : r1.early);
     const giveUp = this.conceding() && this.oppAtkRally >= this.concedeAfter() + 1;
     // a lost receive is a touch with the result BAD for the skills too (captures: Kenma (Term-End) S4 16 of 16, Kenma (Sakura) S1 69 of 69)
     if (giveUp) { ra.quality = 'BAD'; ra.lvl = 1; this.lastReceiveQ = 'BAD'; this.emit('receiveEnd', {a: ra, quality: 'BAD', giveUp: true}); if (this.cc.perfectReal) this.touchEnd(ra); else this.markQ(ra, 'BAD'); this.L('Ball fallen gelassen: erster Punkt wird abgegeben (Plan)'); return 'opp'; }
@@ -2140,9 +2168,10 @@ if (((fr.p && fr.p.exh0) || p.exh0) && this.exhAus(a, p)) continue; }
     let setterExclude = rec;
     if (bad) {
       // save like the game: a ready save Ult first, then the highest Save
+      if (r1 && +this.cc.pConcedeOnBad !== 0) return 'opp';   // 0: Yaku (Practice) R4 keeps the ball alive, so a teammate saves it
       const savers = this.court().filter(p => p !== rec);
       const sv = this.autoPick(savers, 'save', p => p.stat('Save'));
-      if (!sv || this.chance(this.cc.pConcedeOnBad)) return 'opp';
+      if (!sv || this.chance(this.cc.pConcedeOnBad) && !this.flow('recLoss1')) return 'opp';   // rule recLoss1: after rally 1 the opponent never scored (0 of 731)
       this.act(sv, 'save'); setterExclude = sv;
     }
     return yield* this.attackG(setterExclude, bad);
@@ -2271,7 +2300,7 @@ if (((fr.p && fr.p.exh0) || p.exh0) && this.exhAus(a, p)) continue; }
     if (serving === 'us') { this.pinchServe(); winner = (yield* this.serveG()) || null; if (!winner && !this.ended) this.oppAttack(); }
     else {
       this.oppTouch('serve'); this.nc();
-      const rec = this.chooseReceiver();
+      const rec = this.flow('serveRec') ? this.freeReceiver(true) : this.chooseReceiver();
       let ra = null;
       if (rec) {
         const ro = {serveReceive: true};
