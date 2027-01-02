@@ -6,6 +6,7 @@ import { fakeD1, sha256 } from "../client/d1.mjs";
 import { onRequest as client, revoke, loadList, reopenedAll, allCounts } from "../../functions/api/client/tests.js";
 import { onRequest as bot } from "../../functions/api/bot/tests.js";
 import { onRequest as review } from "../../functions/api/client/review.js";
+import { onRequest as simdata } from "../../functions/api/client/simdata.js";
 let fails = 0, n = 0; const ok = (c, m) => { n++; if (!c) fails++; console.log((c ? "ok  " : "FEHLER ") + m); };
 const LIST = JSON.parse(fs.readFileSync(new URL("../../client/tests/list.json", import.meta.url), "utf8"));
 const { db, raw, count, fail } = fakeD1();
@@ -146,6 +147,17 @@ for (const [i, [what, re]] of [["Entscheiden", /UPDATE st_proofs SET st = /], ["
   const hand = await revoke(db, await loadList(env, new Request(UC)), { force: true });
   ok(hand.revoked === 2 && !has(lib) && !has(out), "  von Hand nimmt Emder auch die zurück");
 }
+// ---------- 02.01.2027: ausgelagerte Mitschnitte ----------
+{
+  const u = upload(), get = (f, url, h) => f({ env, request: new Request(url, { headers: h }) }), parts = raw.prepare(`INSERT INTO client_simdata_parts VALUES (?, ?, ?)`);
+  const both = async () => [await get(bot, UB + "?op=file&id=" + u.id, BOT), await get(simdata, "https://x/api/client/simdata?id=" + u.id, EMDER)];
+  parts.run(u.id, 0, new Uint8Array([1, 2])); parts.run(u.id, 1, new Uint8Array([3]));
+  const there = await both(); ok(there.every(r => r.status === 200) && (await Promise.all(there.map(r => r.arrayBuffer()))).every(b => [...new Uint8Array(b)].join() === "1,2,3"), "Mitschnitt da: Bot und Emder bekommen ihn ganz");
+  raw.prepare(`DELETE FROM client_simdata_parts WHERE id = ?`).run(u.id);
+  const gone = await both(); ok(gone.every(r => r.status === 410) && (await gone[0].json()).error === "moved", "  ausgelagert: 410 statt einer leeren Datei, die als kaputt gälte");
+  ok((await get(bot, UB + "?op=file&id=99999999", BOT)).status === 404, "  nie dagewesen: weiter 404");
+}
+
 // ---------- 02.01.2027: falsch angenommene Belege berichtigen, die Punkte bleiben ----------
 {
   const [a, b] = [key(), key()], u1 = await match(31, [a, b]), u2 = await match(32, [a]), u3 = await match(33, [a]); await decide(u1, [{ k: a, st: "y" }, { k: b, st: "y" }]); await decide(u2, [{ k: a, st: "y" }]);
