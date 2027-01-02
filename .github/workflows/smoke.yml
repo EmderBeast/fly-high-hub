@@ -1,6 +1,6 @@
 name: Hub smoke test
 # checks: every test of tools/ (…-test.cjs/.mjs, name check, simulator core), several at the same time. New tests join by themselves.
-#   Split over two machines (24.12.2026): one alone needed 11 to 15 minutes. "checks" at the end is green only when both halves are.
+#   Split over three machines (two since 24.12.2026, three since 02.01.2027). "checks" at the end is green only when all parts are.
 # smoke: opens every Hub sub page (PAGES in index.html) in headless Chromium and fails on JavaScript errors.
 # All jobs run side by side. Locally: node tools/smoke/alle.cjs
 on:
@@ -20,7 +20,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        part: [1/2, 2/2]
+        part: [1/3, 2/3, 3/3]   # seit 02.01.2027 drei Teile: zwei brauchten 13 bis 22 Minuten, ein langsames Laden von Chromium (5 Minuten) lief in die Grenze von 25
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262   # v4.4.0
         with:
@@ -44,7 +44,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
-      - name: Both halves are green
+      - name: All parts are green
         run: test "${{ needs.half.result }}" = success
   smoke:
     runs-on: ubuntu-latest

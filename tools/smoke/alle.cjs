@@ -1,7 +1,7 @@
 // Alle Prüfungen des Hubs mit einem Befehl, mehrere gleichzeitig (23.12.2026).
 //   node tools/smoke/alle.cjs                 alles, zum Schluss der Seitentest (smoke.cjs)
 //   node tools/smoke/alle.cjs --ohne-seiten   alles außer smoke.cjs (so läuft es in .github/workflows/smoke.yml, dort hat smoke.cjs einen eigenen Rechner)
-//   node tools/smoke/alle.cjs --teil 1/2      jede zweite Prüfung: die Action teilt sie auf zwei Rechner auf (24.12.2026, vorher bis zu 15 Minuten)
+//   node tools/smoke/alle.cjs --teil 1/2      jede zweite Prüfung: die Action teilt sie auf drei Rechner auf (seit 02.01.2027 mit 1/3, 2/3 und 3/3)
 //   node tools/smoke/alle.cjs --schnell       nur Prüfungen ohne Browser, die zu den geänderten Dateien passen (so ruft es der Test-Hook vor jedem Commit)
 //   node tools/smoke/alle.cjs reso wissen     nur Prüfungen mit diesen Wörtern im Pfad
 //   node tools/smoke/alle.cjs --liste         zeigt nur, was laufen würde
