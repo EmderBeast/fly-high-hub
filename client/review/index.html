@@ -54,6 +54,8 @@
   const WHY = [
     [/^(\d+) of (\d+) effects fit, the others: (.+)$/, (m, a, n, t) => `Die Wirkung kam in diesem Match ${mal(n)}. ${mal(a)} passte sie. Die anderen ${mal(n - a)} kam sie${REST[t] || ' ' + t}. Wenn mehrere Gründe vorkommen, steht hier der häufigste.`],
     [/^(\d+) effects came, but: (.+)$/, (m, n, t) => `Die Wirkung kam in diesem Match ${mal(n)}, passte aber nie: Sie kam${REST[t] || ' ' + t}.`],
+    [/^(\d+) of (\d+) casts came without exactly the effect of the table in the same moment$/, (m, a, n) => `Im Match wurde es ${mal(n)} ausgelöst. ${mal(a)} kam dabei nicht genau die Wirkung aus der Spieltabelle.`],
+    [/^(\d+) of \1 casts came while the effect was already there: nothing could show$/, (m, n) => `Im Match wurde es ${mal(n)} ausgelöst, aber jedes Mal war die Wirkung schon da (Zähler voll). Zeigen konnte sich darum nichts.`],
     [/^(\d+) markers of the skill came as expected, its effect itself did not show$/, (m, n) => `Der Skill wurde ${mal(n)} wie erwartet ausgelöst, seine eigentliche Wirkung war im Match aber nicht zu sehen.`],
     [/^lasts (\S+) instead of (\S+) \(buff (\d+)\)$/, (m, a, b, c) => `Die Wirkung dauerte ${a} statt ${b}, wie es in der Spieltabelle steht (Buff ${c}).`],
     [/^used, but the power differs in (\d+) of (\d+)$/, (m, a, n) => `Der Skill wurde eingesetzt, aber bei ${a} von ${n} Einsätzen war die Stärke anders als in der Spieltabelle.`],
