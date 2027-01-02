@@ -198,7 +198,7 @@ HFH.COUNTERS = {receive: 'quick', quick: 'block', block: 'power', power: 'receiv
 //   rotateAll, sfBondNext, wsBondStay, m215201Left, yaEffOpp (with oppUlts), bbBondOne, pcInspStay, leR2Stay. Eleven second halves of memories:
 //   m235801Set, m221311Ult, m235902Str, m231201Tempo, m245101Two, m235003Pers, m235202Fire, m232707Low, m222606Wall, m215304Next,
 //   m225305Debuff. m241303Quick stays off, it is only in the game table. What each one says stands at its switch in HFH.defaultCC.
-HFH.CALIB = 69;
+HFH.CALIB = 70;
 HFH.RALLY_BREAK_OLD = 8.85; // the pause up to 4.63.317 (fast device, the PC of the old captures)
 HFH.calibCC = () => ({
   time: {touch: 1.24, skill: 0, ult: 0, rallyBreak: 10.6, breakSpread: 4, start: 5.5, oppBlock: true, lastDig: true},
@@ -504,17 +504,22 @@ HFH.defaultCC = () => ({
   lvlPoint: true,             // from the 4th crossing on the result of the set decides, not the power: HFH.LVL_POINT (434 spikes); needs spNc4
   r1Level: true,              // rally 1: receives and sets end worse than later: HFH.TOUCH_LEVEL.cc1
   oppBlkBack: false,          // a PERFECT block of the opponent sends our weak spike back to us: after a set of level 3 or 4 only (HFH.OPP_BLOCK, 53 of 53)
-  // 4.63.342 (the user's yes 02.01.2027, Club Contest only): nine rules found in 11 captured matches of 01.01.2027; korS1Full stays off (one account only)
+  // 4.63.342 (the user's yes 02.01.2027, Club Contest only): nine rules found in 11 captured matches of 01.01.2027; korS1Full and the four below since 4.63.343 (the user's yes 02.01.2027)
   teLevRec: true,             // Term-End bond (buff 111215131): while Kenma and Lev (Term-End) both stand on the court, players with a Quick Spike skill receive with +100 % (176 of 176)
   leCopyFull: true,           // Lev (Term-End) S3 copies half of the ace holder's whole Strength, also the part the holder has from another copy (buff 58023149)
   rq4Now: true,               // Rapid Quick Attack (4 pieces): the stack already counts for the spike that gives it, spikes without a skill give none (63 of 63)
   kmServeOnce: true,          // Kenma (Term-End): no bonus for the server who still carries it from the rally before, or when Kenma was not on the court then
   kmS3Rec: true,              // Kenma (Term-End) S3: Strength and Spirit at the round start only for players with a Receive skill of their own (belongs to leCopyFull)
-  korS1Full: false,           // Korai (Winter Sports) S1: a full stack takes no new one (171 of 171), and Korai himself gains at most 2 a rally (27 of 27)
+  korS1Full: true,            // Korai (Winter Sports) S1: a full stack takes no new one (171 of 171), and Korai himself gains at most 2 a rally (27 of 27)
   m215701First: true,         // Memory Korai (Winter Sports, 215701): the stacks begin with the wearer's first skill of the match (979 of 979 touches, before 758)
   oiTempoServe: true,         // Oikawa (School Festival) S1: the [Attack Tempo] of an [Inspired] player's touch comes before all other checks of that touch (120 of 120 serves on 01.01.2027)
   korS4Exact: true,           // Korai (Winter Sports) S4: Power from Quick without rounding down to steps of 500 (57014121)
   oppKinBlock: true,          // opponent Aoba Johsai: Kindaichi's quick spike gives our front row -10 % Block for 2 net crossings (26 of 27)
+  // found in the captures after that (off, waiting for the user's yes, Club Contest only)
+  korS1Third: true,           // Korai (Winter Sports) S1: in rally 1 he can gain 3 stacks himself, with R4 and an own skill in rally 1 only 2 (61 of 61); needs korS1Full
+  korS3Stay: true,            // Korai (Winter Sports) S3 on slot 1: when the renewed bonus stays at the rally end (355 of 355); needs korS1Full and korS1Third
+  oiFreeTempo: true,          // Oikawa (School Festival) S1: a free ball received by an [Inspired] player gives [Attack Tempo] as well (29 of 32)
+  freeBack: true,             // a free ball goes to the back row by slot: 1 19 %, 5 42 %, 6 39 % (160 of 160), before nearly always to the best receiver
   blk2Opp: false,             // our 2nd block of a rally the opponent serves is perfect in 10 of 13
   taR4Stay: false,            // his planned substitution waits for that point (off: the free play hits the captures a little worse)
   iwR2Point: true,            // 4.63.340: Iwaizumi (SF) R2: the lent morale goes back at the point; a bar only that point filled is not full any more (3 of 3)
@@ -829,6 +834,8 @@ HFH.migrateCC = cc => {
   if (v < 68) for (const k of ['spNc4', 'blkNc4', 'lvlPoint', 'r1Level']) cc[k] = true;
   // CALIB 69 (4.63.342): nine rules found in the captures of 01.01.2027; Club Contest only (the user, 02.01.2027)
   if (v < 69) for (const k of ['teLevRec', 'leCopyFull', 'kmS3Rec', 'rq4Now', 'kmServeOnce', 'korS4Exact', 'oppKinBlock', 'm215701First', 'oiTempoServe']) cc[k] = true;
+  // CALIB 70 (4.63.343): Korai's S1 and S3, Oikawa's S1 at a free ball, free balls to the back row; Club Contest only (the user, 02.01.2027)
+  if (v < 70) for (const k of ['korS1Full', 'korS1Third', 'korS3Stay', 'oiFreeTempo', 'freeBack']) cc[k] = true;
   cc.calib = HFH.CALIB;
   return cc;
 };
@@ -940,6 +947,7 @@ HFH.debuffJpTeam = function (team) {
 // the contact counts. EXH_ROW = effects whose own row has no such condition (RemainEnergy 0) although the slot has one.
 HFH.EXH_BONUS = new Set([5902, 1527]);
 HFH.EXH_ROW = new Set(['5501oiR2t', '5702hiruR4b', '5801kmS1', '5801kmS3', '5102suS1r', '5102suS1b', '5701korS1', '5701korS1u', '5402koS1set', '5402koS1set2']);
+HFH.FREE_SLOT = {1: 30, 5: 67, 6: 63};
 HFH.OPP_QUICK = {'Aoba Johsai': 0.03, Fukurodani: 0.12, 'Date Kogyo': 0.2, Inarizaki: 0.27};
 // the school of the Club Contest opponent (cc.oppSchool) counts only when it fits the chosen specialty and not in a Specialty Trial
 HFH.SCHOOL_SPEC = {Karasuno: 'quick', 'Aoba Johsai': 'power', Nekoma: 'receive', 'Date Kogyo': 'block', Shiratorizawa: 'power', Fukurodani: 'power', Johzenji: 'power', Inarizaki: 'quick'};
@@ -1716,7 +1724,7 @@ if (((fr.p && fr.p.exh0) || p.exh0) && this.exhAus(a, p)) continue; }
   freeCrit(q) { return this.rng() * 100 < (q.st.defAw ? q.sec('Awareness') : q.sec('Reflex')); }
   // a free ball: the receive has no value and no skill, but it is a touch with a result (228 of 1,334 receives in Club Contest captures)
   freeReceive() {
-    const rec = this.chooseReceiver(null); if (!rec) { this.ballLvl = 4; this.ballSaved = false; return; }
+    const rec = this.flow('freeBack') ? this.freeReceiver() : this.chooseReceiver(null); if (!rec) { this.ballLvl = 4; this.ballSaved = false; return; }
     const a = {actor: rec, type: 'receive', free: true, power: 0, crit: false, isUlt: false, isSkill: false, bonus: [], extra: {}};
     this.lastAction = a; if (this.cc.freeForm8) this.emit('freeRecv', a);   // rule freeForm8: skills that react to every receive
     this.freeTouched(rec);
@@ -1860,6 +1868,11 @@ if (((fr.p && fr.p.exh0) || p.exh0) && this.exhAus(a, p)) continue; }
   }
   // receive like the game: only the back row receives (test); among them a ready receive Ult first, then the highest Receive
   // nobody plays the ball twice in a row (test, 02.11.2026): a player who just blocked does not receive the ball that falls behind him
+  // rule freeBack: a free ball goes to the back row by slot (160 of 160 captured ones: slot 1 30, slot 5 67, slot 6 63), not to the best receiver
+  freeReceiver() {
+    const b = this.backRow(), w = q => HFH.FREE_SLOT[q.slot] || 0, tot = b.reduce((t, q) => t + w(q), 0); if (!tot) return this.chooseReceiver(null);
+    let u = this.rng() * tot; for (const q of b) if ((u -= w(q)) < 0) return q; return b[b.length - 1];
+  }
   chooseReceiver(exclude) {
     const ex = exclude || [], back = this.backRow().filter(p => !ex.includes(p)), all = this.court().filter(p => !ex.includes(p));
     return this.autoPick(back.length ? back : all.length ? all : this.court(), 'receive', p => p.stat('Receive'));
@@ -3851,10 +3864,10 @@ K[5701] = k => {
   // S1 Dominant Player. 4.63.196: the stack comes before the touch and already counts for it (server, match team2b, 17.11.2026:
   // the buff 57011123/57011133 arrives 17-22 frames before the player's block or spike; Kuroo's Block W was 12 % of his base
   // value too low when it came after the action)
-  let own = 0, ownAt = -1;
+  let own = 0, ownAt = -1, ownSk = -1; k.on('skillStart', a => { if (a.actor === p) ownSk = sim.rally; });
   const s1Touch = a => {
     if (!p.onCourt) return; const q = a.actor; if (!HFH.hasBlockSkill(q)) return;
-    if (q === p && sim.flow('korS1Full')) { if (ownAt !== sim.rally) { ownAt = sim.rally; own = 0; } if (++own > 2) return; }   // rule korS1Full: Korai himself gains at most 2 stacks a rally (27 of 27; in rally 1 of one account 3, reason open)
+    if (q === p && sim.flow('korS1Full')) { if (ownAt !== sim.rally) { ownAt = sim.rally; own = 0; } if (++own > (sim.rally === 1 && sim.flow('korS1Third') && !(k.has('R4') && ownSk === 1) ? 3 : 2)) return; }   // rule korS1Full: Korai himself gains at most 2 stacks a rally (27 of 27; in rally 1 of one account 3, reason open)
     k.buff(q, 'korS1', 'BlockPowerQuick', P('S1', 1), {max: P('S1', 2), dur: {turn: P('S1', 3)}, own: k.sim.cc.stackTimers !== false});
     if (q.hasBlockUlt()) k.buff(q, 'korS1u', 'BlockPowerQuick', P('S1', 4), {max: P('S1', 5), dur: {turn: P('S1', 6)}, own: k.sim.cc.stackTimers !== false});
   };
@@ -3926,11 +3939,14 @@ K[5701] = k => {
   // count 0, time 1), so the next one can come at the following rally end; on any other place it stays. If the values are too low at the
   // rally end, the buff ends and the check stays free: it comes in the next rally as soon as a value is over the limit, for the serve too.
   const pos1 = p.starter && p.homeSlot === 1, s3St = {s: {on: false, free: true}, p: {on: false, free: true}};
+  // rule korS3Stay: on slot 1 the renewed bonus stays when it stands since the last rally end and his own S1 stack was empty after that end; with both bonuses
+  // standing only Spirit stays (355 of 355 rally ends in 49 matches). Needs korS1Full and korS1Third, else the stack never runs empty in time
+  let s1Left = 0; k.on('turnStart', () => { s1Left = sim.stacks(p, 'korS1'); });
   const s3Of = {s: ['korS3s', 'Strength', 9, 'Awareness', 8], p: ['korS3p', 'Spirit', 12, 'Reflex', 11]};
-  const s3Run = end => { for (const x of ['s', 'p']) {
+  const s3Run = end => { const spiOld = end && s3St.p.on && s3St.p.since; for (const x of ['s', 'p']) {
     const st = s3St[x], [key, stat, val, prop, lim] = s3Of[x], high = p.sec(prop) > Math.min(100, P('S3', lim));   // the table has 100 % for both, the text 105 % for Awareness
-    if (end) { const was = st.on; st.free = !high; st.on = high && !(was && pos1); if (was && !st.on) sim.removeBuff(p, key); if (st.on && !was) { k.self(key, stat, P('S3', val), {stackless: true}); if (!(st.on = sim.stacks(p, key) > 0)) st.free = true; } }
-    else if (high && st.free) { st.free = false; if (!st.on) { k.self(key, stat, P('S3', val), {stackless: true}); st.on = sim.stacks(p, key) > 0; if (!st.on) st.free = true; } }
+    if (end) { const was = st.on; st.free = !high; st.on = high && !(was && pos1 && !(sim.flow('korS3Stay') && st.since && !s1Left && !(x === 's' && spiOld))); if (was && !st.on) sim.removeBuff(p, key); if (st.on && !was) { k.self(key, stat, P('S3', val), {stackless: true}); if (!(st.on = sim.stacks(p, key) > 0)) st.free = true; } st.since = st.on; }
+    else if (high && st.free) { st.free = false; if (!st.on) { st.since = false; k.self(key, stat, P('S3', val), {stackless: true}); st.on = sim.stacks(p, key) > 0; if (!st.on) st.free = true; } }
   } };
   const liveCheck = () => {
     if (sim.cc.korS3Round === false) return;
@@ -4089,6 +4105,7 @@ K[5501] = k => {
   sim.oiAware = () => leadAw[Math.min(4, sim.leading)] + Math.min(P('S1', 7), sim.attackTempo) * P('S1', 6);   // for Osamu WB S1 (rule omS1Enter)
   k.aura({stat: 'Strength', val: () => Math.min(P('S3', 15), sim.leading * P('S3', 14)), who: q => q === p});
   // rule oiTempoStart: the touch of an [Inspired] player gives its stack when it starts, so his own spike already counts it
+  k.on('freeRecv', a => { if (sim.flow('oiFreeTempo') && a.actor && sim.players.includes(a.actor) && insp(a.actor)) gainTempo(P('S1', 5)); });   // rule oiFreeTempo: a received free ball is a touch as well (29 of 32)
   const tempoAt = a => { if (sim.cc.oiTempoStart && a.actor && sim.players.includes(a.actor)) { if (insp(a.actor)) gainTempo(P('S1', 5)); if (sim.cc.oiTempoStart === 2 && p.onCourt && a.isUlt) gainTempo(P('S1', 8)); } };
   k.on('preAction', a => { if (!sim.flow('oiTempoServe')) tempoAt(a); });
   // rule oiTempoServe: the stack comes before all other checks of the touch (Korai's S3 already sees its +1 % Awareness)

@@ -197,7 +197,7 @@ HFH.COUNTERS = {receive: 'quick', quick: 'block', block: 'power', power: 'receiv
 //   rotateAll, sfBondNext, wsBondStay, m215201Left, yaEffOpp (with oppUlts), bbBondOne, pcInspStay, leR2Stay. Eleven second halves of memories:
 //   m235801Set, m221311Ult, m235902Str, m231201Tempo, m245101Two, m235003Pers, m235202Fire, m232707Low, m222606Wall, m215304Next,
 //   m225305Debuff. m241303Quick stays off, it is only in the game table. What each one says stands at its switch in HFH.defaultCC.
-HFH.CALIB = 69;
+HFH.CALIB = 70;
 HFH.RALLY_BREAK_OLD = 8.85; // the pause up to 4.63.317 (fast device, the PC of the old captures)
 HFH.calibCC = () => ({
   time: {touch: 1.24, skill: 0, ult: 0, rallyBreak: 10.6, breakSpread: 4, start: 5.5, oppBlock: true, lastDig: true},
@@ -503,17 +503,22 @@ HFH.defaultCC = () => ({
   lvlPoint: true,             // from the 4th crossing on the result of the set decides, not the power: HFH.LVL_POINT (434 spikes); needs spNc4
   r1Level: true,              // rally 1: receives and sets end worse than later: HFH.TOUCH_LEVEL.cc1
   oppBlkBack: false,          // a PERFECT block of the opponent sends our weak spike back to us: after a set of level 3 or 4 only (HFH.OPP_BLOCK, 53 of 53)
-  // 4.63.342 (the user's yes 02.01.2027, Club Contest only): nine rules found in 11 captured matches of 01.01.2027; korS1Full stays off (one account only)
+  // 4.63.342 (the user's yes 02.01.2027, Club Contest only): nine rules found in 11 captured matches of 01.01.2027; korS1Full and the four below since 4.63.343 (the user's yes 02.01.2027)
   teLevRec: true,             // Term-End bond (buff 111215131): while Kenma and Lev (Term-End) both stand on the court, players with a Quick Spike skill receive with +100 % (176 of 176)
   leCopyFull: true,           // Lev (Term-End) S3 copies half of the ace holder's whole Strength, also the part the holder has from another copy (buff 58023149)
   rq4Now: true,               // Rapid Quick Attack (4 pieces): the stack already counts for the spike that gives it, spikes without a skill give none (63 of 63)
   kmServeOnce: true,          // Kenma (Term-End): no bonus for the server who still carries it from the rally before, or when Kenma was not on the court then
   kmS3Rec: true,              // Kenma (Term-End) S3: Strength and Spirit at the round start only for players with a Receive skill of their own (belongs to leCopyFull)
-  korS1Full: false,           // Korai (Winter Sports) S1: a full stack takes no new one (171 of 171), and Korai himself gains at most 2 a rally (27 of 27)
+  korS1Full: true,            // Korai (Winter Sports) S1: a full stack takes no new one (171 of 171), and Korai himself gains at most 2 a rally (27 of 27)
   m215701First: true,         // Memory Korai (Winter Sports, 215701): the stacks begin with the wearer's first skill of the match (979 of 979 touches, before 758)
   oiTempoServe: true,         // Oikawa (School Festival) S1: the [Attack Tempo] of an [Inspired] player's touch comes before all other checks of that touch (120 of 120 serves on 01.01.2027)
   korS4Exact: true,           // Korai (Winter Sports) S4: Power from Quick without rounding down to steps of 500 (57014121)
   oppKinBlock: true,          // opponent Aoba Johsai: Kindaichi's quick spike gives our front row -10 % Block for 2 net crossings (26 of 27)
+  // found in the captures after that (off, waiting for the user's yes, Club Contest only)
+  korS1Third: true,           // Korai (Winter Sports) S1: in rally 1 he can gain 3 stacks himself, with R4 and an own skill in rally 1 only 2 (61 of 61); needs korS1Full
+  korS3Stay: true,            // Korai (Winter Sports) S3 on slot 1: when the renewed bonus stays at the rally end (355 of 355); needs korS1Full and korS1Third
+  oiFreeTempo: true,          // Oikawa (School Festival) S1: a free ball received by an [Inspired] player gives [Attack Tempo] as well (29 of 32)
+  freeBack: true,             // a free ball goes to the back row by slot: 1 19 %, 5 42 %, 6 39 % (160 of 160), before nearly always to the best receiver
   blk2Opp: false,             // our 2nd block of a rally the opponent serves is perfect in 10 of 13
   taR4Stay: false,            // his planned substitution waits for that point (off: the free play hits the captures a little worse)
   iwR2Point: true,            // 4.63.340: Iwaizumi (SF) R2: the lent morale goes back at the point; a bar only that point filled is not full any more (3 of 3)
@@ -828,6 +833,8 @@ HFH.migrateCC = cc => {
   if (v < 68) for (const k of ['spNc4', 'blkNc4', 'lvlPoint', 'r1Level']) cc[k] = true;
   // CALIB 69 (4.63.342): nine rules found in the captures of 01.01.2027; Club Contest only (the user, 02.01.2027)
   if (v < 69) for (const k of ['teLevRec', 'leCopyFull', 'kmS3Rec', 'rq4Now', 'kmServeOnce', 'korS4Exact', 'oppKinBlock', 'm215701First', 'oiTempoServe']) cc[k] = true;
+  // CALIB 70 (4.63.343): Korai's S1 and S3, Oikawa's S1 at a free ball, free balls to the back row; Club Contest only (the user, 02.01.2027)
+  if (v < 70) for (const k of ['korS1Full', 'korS1Third', 'korS3Stay', 'oiFreeTempo', 'freeBack']) cc[k] = true;
   cc.calib = HFH.CALIB;
   return cc;
 };
@@ -939,6 +946,7 @@ HFH.debuffJpTeam = function (team) {
 // the contact counts. EXH_ROW = effects whose own row has no such condition (RemainEnergy 0) although the slot has one.
 HFH.EXH_BONUS = new Set([5902, 1527]);
 HFH.EXH_ROW = new Set(['5501oiR2t', '5702hiruR4b', '5801kmS1', '5801kmS3', '5102suS1r', '5102suS1b', '5701korS1', '5701korS1u', '5402koS1set', '5402koS1set2']);
+HFH.FREE_SLOT = {1: 30, 5: 67, 6: 63};
 HFH.OPP_QUICK = {'Aoba Johsai': 0.03, Fukurodani: 0.12, 'Date Kogyo': 0.2, Inarizaki: 0.27};
 // the school of the Club Contest opponent (cc.oppSchool) counts only when it fits the chosen specialty and not in a Specialty Trial
 HFH.SCHOOL_SPEC = {Karasuno: 'quick', 'Aoba Johsai': 'power', Nekoma: 'receive', 'Date Kogyo': 'block', Shiratorizawa: 'power', Fukurodani: 'power', Johzenji: 'power', Inarizaki: 'quick'};
@@ -1715,7 +1723,7 @@ if (((fr.p && fr.p.exh0) || p.exh0) && this.exhAus(a, p)) continue; }
   freeCrit(q) { return this.rng() * 100 < (q.st.defAw ? q.sec('Awareness') : q.sec('Reflex')); }
   // a free ball: the receive has no value and no skill, but it is a touch with a result (228 of 1,334 receives in Club Contest captures)
   freeReceive() {
-    const rec = this.chooseReceiver(null); if (!rec) { this.ballLvl = 4; this.ballSaved = false; return; }
+    const rec = this.flow('freeBack') ? this.freeReceiver() : this.chooseReceiver(null); if (!rec) { this.ballLvl = 4; this.ballSaved = false; return; }
     const a = {actor: rec, type: 'receive', free: true, power: 0, crit: false, isUlt: false, isSkill: false, bonus: [], extra: {}};
     this.lastAction = a; if (this.cc.freeForm8) this.emit('freeRecv', a);   // rule freeForm8: skills that react to every receive
     this.freeTouched(rec);
@@ -1859,6 +1867,11 @@ if (((fr.p && fr.p.exh0) || p.exh0) && this.exhAus(a, p)) continue; }
   }
   // receive like the game: only the back row receives (test); among them a ready receive Ult first, then the highest Receive
   // nobody plays the ball twice in a row (test, 02.11.2026): a player who just blocked does not receive the ball that falls behind him
+  // rule freeBack: a free ball goes to the back row by slot (160 of 160 captured ones: slot 1 30, slot 5 67, slot 6 63), not to the best receiver
+  freeReceiver() {
+    const b = this.backRow(), w = q => HFH.FREE_SLOT[q.slot] || 0, tot = b.reduce((t, q) => t + w(q), 0); if (!tot) return this.chooseReceiver(null);
+    let u = this.rng() * tot; for (const q of b) if ((u -= w(q)) < 0) return q; return b[b.length - 1];
+  }
   chooseReceiver(exclude) {
     const ex = exclude || [], back = this.backRow().filter(p => !ex.includes(p)), all = this.court().filter(p => !ex.includes(p));
     return this.autoPick(back.length ? back : all.length ? all : this.court(), 'receive', p => p.stat('Receive'));
